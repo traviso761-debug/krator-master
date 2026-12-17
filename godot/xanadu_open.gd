@@ -552,6 +552,11 @@ func _setup_world() -> void:
 			keep_rects.append(Rect2(float(sd["x"]) - hf, float(sd["z"]) - hf, hf * 2.0, hf * 2.0))
 		for c_v: Variant in (region.get("town_cuts") as Array):
 			keep_rects.append((c_v as Dictionary)["box"])
+		# every station a builder ran in place (God's Hearth, Oidong and the High Rift, the Twins and the Catch, the dam): the
+		# drawn world's region has no sites, so its keep-outs are the boxes the stations register with the gate
+		# (xanadu/xa_site_gate.gd gate_box, each look's page box), grown 12 m for the builders' scatter past the box
+		var station_rects := station_keep_rects(anchor)
+		keep_rects.append_array(station_rects)
 		var keep_discs: Array = []
 		if flora != null:
 			for t_v: Variant in (flora.get("towns_r") as Array):
@@ -561,7 +566,7 @@ func _setup_world() -> void:
 		rocks.name = "Rocks"
 		anchor.add_child(rocks)
 		rocks.call("setup", region, {"seed": 0x524F434B, "slope_shift": 0.15, "keep_rects": keep_rects, "keep_discs": keep_discs})
-		metrics["rocks"] = {"keep_rects": keep_rects.size(), "keep_discs": keep_discs.size()}
+		metrics["rocks"] = {"keep_rects": keep_rects.size(), "station_rects": station_rects.size(), "keep_discs": keep_discs.size()}
 	# the first look: the origin at the start, the rings round it built before the scene is shown
 	var start := _start_point()
 	region.call("rebase_to", start.x, start.y)
@@ -765,6 +770,32 @@ func town_record(key: String) -> Dictionary:
 
 
 ## the start (scene frame): --start=<town>|x,z, else just south of Erehwon's seat (its quay is 82 m north)
+## the stations' boxes in the anchor's frame: every look under a site root (one level down) that registered a gate_box with
+## xa_site_gate.gd, its box's corners through the root's and the look's transforms, as an axis-aligned Rect2 grown 12 m
+static func station_keep_rects(anchor_node: Node3D) -> Array:
+	var out: Array = []
+	for root_n: Node in anchor_node.get_children():
+		var root := root_n as Node3D
+		if root == null:
+			continue
+		for c: Node in root.get_children():
+			var look := c as Node3D
+			if look == null or not look.has_meta("gate_box"):
+				continue
+			var b: Vector4 = look.get_meta("gate_box")
+			var xf := root.transform * look.transform
+			var r := Rect2()
+			var first := true
+			for q: Vector2 in [Vector2(b.x, b.y), Vector2(b.z, b.y), Vector2(b.z, b.w), Vector2(b.x, b.w)]:
+				var w := xf * Vector3(q.x, 0.0, q.y)
+				if first:
+					r = Rect2(w.x, w.z, 0.0, 0.0)
+					first = false
+				else:
+					r = r.expand(Vector2(w.x, w.z))
+			out.append(r.grow(12.0))
+	return out
+
 func _start_point() -> Vector2:
 	if _cli_start != "":
 		if _cli_start.contains(","):

@@ -12,12 +12,13 @@ extends "res://guari.gd"
 ##   - the region's trails, apachetas, megaliths and caravans: krator/ehighlands_trails.gd.
 ## The frame is Guari's (metres east and south of its seat, px 1095,911), so Guari's town, trails and fauna stand as in
 ## res://guari.tscn; the others are placed at their own seats in it.
-##   godot --path godot res://ehighlands.tscn [-- --start=<site>|x,z] [--no-towns]
+##   godot --path godot res://ehighlands.tscn [-- --start=<site>|x,z] [--no-towns] [--no-rocks]
 
 const RegionGround := preload("res://krator/eh_region_ground.gd")
 const EhTrails := preload("res://krator/ehighlands_trails.gd")
 const EhSampler := preload("res://krator/eh_sampler.gd")
 const LoadScreen := preload("res://krator/load_screen.gd")
+const KRockStream := preload("res://krator/rocks/krock_stream.gd")
 
 ## the towns the open world mounts: each settlement's own builders and laid records (godot/data/<site>/), as its own scene does
 const TOWNS := {
@@ -39,6 +40,7 @@ var region: RefCounted = null        # the streamed ground (also `ground`)
 var towns := {}                      # site -> {"node": Node3D, "town": RefCounted, "state": 0 none 1 built}
 var _mats_cache := {}                # materials script path -> the built materials (shared by the towns of one culture)
 var trails: Node3D = null
+var rocks: Node3D = null             # the rock packs on the puna (krator/rocks/krock_stream.gd), as in xanadu_open; --no-rocks
 var _cli_start := ""
 var _no_towns := false
 var _settle_ms := 0
@@ -319,6 +321,45 @@ func _setup_life() -> void:
 	world_root.add_child(apachetas)
 	apachetas.call("build", self, region)
 	metrics["trails_ms"] = Time.get_ticks_msec() - t0
+	_setup_rocks()
+
+
+## THE ROCKS (krator/rocks/krock_stream.gd, as xanadu_open.gd runs it): the owner's rock packs by the ground's own roles (talus
+## under the rock the ground draws, riverbed bars, erratics, tors and outcrops on the crests). Kept out of every settlement's
+## seat box (its own bake and town place its stones: rule 8), off the region's trails (EhTrails.trail_near), clear of the
+## cairns and the megaliths. Idle without the licensed submodule. --no-rocks
+func _setup_rocks() -> void:
+	if OS.get_cmdline_user_args().has("--no-rocks"):
+		return
+	var opts := rock_opts(region, trails)
+	rocks = KRockStream.new()
+	rocks.name = "Rocks"
+	world_root.add_child(rocks)
+	rocks.call("setup", region, opts)
+	metrics["rocks"] = {"keep_rects": (opts["keep_rects"] as Array).size(), "keep_discs": (opts["keep_discs"] as Array).size(),
+		"off": (rocks.get("stats") as Dictionary).get("off", "")}
+	print("ehighlands: rocks ", metrics["rocks"])
+
+
+## the streamer's options: the keep-outs above and the trails' distance (tests/third_party/ehighlands_rocks_test.gd reads it)
+static func rock_opts(region: Object, trails: Object) -> Dictionary:
+	var keep_rects: Array = []
+	for s_v: Variant in (region.get("sites") as Array):
+		var sd: Dictionary = s_v
+		var hf := float(sd["half"])
+		keep_rects.append(Rect2(float(sd["x"]) - hf, float(sd["z"]) - hf, hf * 2.0, hf * 2.0))
+	var keep_discs: Array = []
+	if trails != null:
+		for C_v: Variant in (trails.get("cairn_recs") as Array):
+			var c: Vector2 = (C_v as Dictionary)["c"]
+			keep_discs.append([c.x, c.y, 4.0])
+		for M_v: Variant in (trails.get("mega_recs") as Array):
+			var c: Vector2 = (M_v as Dictionary)["c"]
+			keep_discs.append([c.x, c.y, float(((M_v as Dictionary)["rec"] as Dictionary).get("r", 12.0)) + 4.0])
+	var opts := {"seed": 0x524F434B ^ 0x4548, "slope_shift": 0.15, "keep_rects": keep_rects, "keep_discs": keep_discs}
+	if trails != null:
+		opts["trail_near"] = Callable(trails, "trail_near")
+	return opts
 
 
 ## things the puna's plants and the sward keep off (guari/gu_puna.gd's far hash, which both read through _ex_at): boxes
@@ -399,6 +440,14 @@ func _process(dt: float) -> void:
 	_update_towns(cp)
 	if trails != null:
 		trails.call("update", cp)
+	if rocks != null:
+		rocks.call("update", cp, walker.global_position if walker != null else cp)
+		if Engine.get_process_frames() % 120 == 0 and OS.get_environment("KRATOR_ROCK_DEBUG") == "1":
+			print("ehighlands: rocks at ", cp, " ", rocks.get("stats"))
+			for cls: String in ["talus", "outcrop", "erratic", "meadow"]:
+				var nr: Dictionary = rocks.call("nearest", cls, cp, 0.0)
+				if not nr.is_empty():
+					print("ehighlands: nearest ", cls, " ", (nr["xf"] as Transform3D).origin, " r ", nr["r"], " ", nr["key"])
 	if Engine.get_process_frames() % 30 == 0:
 		for k: String in (region.get("stats") as Dictionary).keys():
 			stats[k] = (region.get("stats") as Dictionary)[k]
