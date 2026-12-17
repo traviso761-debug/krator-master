@@ -6,7 +6,7 @@ extends Node3D
 ## patches, a fine one clumps them. Seeded from KRand by (seed, grid cell, salt), never by draw order.
 ##   setup(seed, centre, radius, height_fn(x, z) -> float, water_fn(x, z) -> bool [, palette])
 ##   configure({layout: scatter|clusters, coverage, cluster_m, scatter_k, palette: meadow|psychedelic, density})
-##   rebuild(): lays them; stats {heads, spikes, in_clusters, threshold, ms}
+##   follow(eye_fn): lays the ring round the walker on a worker as it moves (or rebuild() once, at centre); stats {heads, spikes, in_clusters, threshold, ms}
 ## The node sits under the open world's anchor (the scene frame), as krator/lplant/lplant_field.gd does.
 
 const SHADER := preload("res://shaders/wildflower.gdshader")
@@ -31,8 +31,8 @@ const FLOWERS := {
 
 ## the drifts' mixes: each patch takes one, by its cell's value ([flower, weight] pairs)
 ## the psychedelic carpets' hues (magenta, turquoise, violet, tangerine, gold, rose, cobalt), on the wheel without its greens
-## (0.17 to 0.43), which would vanish into the sward
-const PSY_HUES := [0.86, 0.47, 0.74, 0.06, 0.13, 0.95, 0.62]
+## (0.17 to 0.48), which would vanish into the sward
+const PSY_HUES := [0.86, 0.5, 0.74, 0.06, 0.13, 0.95, 0.62]
 
 const MIXES := [
 	[["yellow", 0.82], ["red", 0.1], ["white", 0.08]],
@@ -54,7 +54,8 @@ var layout := "scatter"
 var coverage := 0.1
 var cluster_m := 50.0
 var scatter_k := 0.15
-## the palette: "meadow" (the reference's flowers) or "psychedelic" (Xanadu: each carpet one saturated hue turning in
+## the palette: "meadow" (the reference's flowers), "iridescent" (jewel tones that turn toward a second colour with the
+## light, as the prism gum's leaves do) or "psychedelic" (Xanadu: each carpet one saturated hue turning in
 ## soft rings toward its heart, drifting slowly in time; the meadow's flowers between the carpets)
 var palette := "meadow"
 ## points well inside a carpet (one in 23 x 23 grid cells), for a camera to find one
@@ -80,13 +81,79 @@ func configure(opts: Dictionary) -> void:
 		set(k, opts[k])
 
 func rebuild() -> void:
-	var t0 := Time.get_ticks_msec()
+	_apply(_compute(centre))
+
+
+## the material, its fade at the ring's rim and its palette's switches (made on the first apply, whichever path lays it)
+func _ensure_mat() -> void:
 	if _mat == null:
 		_mat = ShaderMaterial.new()
 		_mat.shader = SHADER
 	_mat.set_shader_parameter("fade_start", radius * 0.78)
 	_mat.set_shader_parameter("fade_end", radius * 0.98)
 	_mat.set_shader_parameter("hue_drift", 0.035 if palette == "psychedelic" else 0.0)
+	_mat.set_shader_parameter("irid", 1.0 if palette == "iridescent" else 0.0)
+
+
+## lays the ring round the walker as it moves: eye_fn() gives the eye (x, z) in this node's frame; the ring is laid again on
+## a worker once the eye has gone move_k of the radius from the last centre (the flowers are the world grid's, so the new
+## ring keeps every flower the old one had)
+var eye_fn: Callable
+var move_k := 0.3
+var _task := -1
+var _res := {}
+var _meshes: Array = []
+
+
+func follow(p_eye: Callable) -> void:
+	eye_fn = p_eye
+	set_process(true)
+
+
+func _process(_dt: float) -> void:
+	if _task != -1:
+		if WorkerThreadPool.is_task_completed(_task):
+			WorkerThreadPool.wait_for_task_completion(_task)
+			_task = -1
+			_apply(_res)
+		return
+	if not eye_fn.is_valid():
+		return
+	var e: Vector2 = eye_fn.call()
+	if stats.is_empty() or e.distance_to(centre) > radius * move_k:
+		centre = e
+		_task = WorkerThreadPool.add_task(func() -> void: _res = _compute(e), true, "wildflowers")
+
+
+## the worker joined (tests, and before the scene frees)
+func settle() -> void:
+	if _task != -1:
+		WorkerThreadPool.wait_for_task_completion(_task)
+		_task = -1
+		_apply(_res)
+
+
+func _exit_tree() -> void:
+	if _task != -1:
+		WorkerThreadPool.wait_for_task_completion(_task)
+		_task = -1
+
+
+func _apply(R: Dictionary) -> void:
+	_ensure_mat()
+	var at: Vector2 = R["centre"]
+	if _meshes.is_empty():
+		_meshes = [_head_mesh(), _spike_mesh()]
+	_mm_head = _fill(_mm_head, "Heads", _meshes[0], R["heads"], at)
+	_mm_spike = _fill(_mm_spike, "Spikes", _meshes[1], R["spikes"], at)
+	cluster_points = R["cpts"]
+	stats = R["stats"]
+
+
+## the flowers of a disc round at: [transform, custom] lists, from the world grid's hashes alone (safe on a worker: it
+## reads only this node's settings, the noise it makes and the two callables)
+func _compute(at: Vector2) -> Dictionary:
+	var t0 := Time.get_ticks_msec()
 	var cell := FastNoiseLite.new()
 	cell.noise_type = FastNoiseLite.TYPE_CELLULAR
 	cell.cellular_return_type = FastNoiseLite.RETURN_CELL_VALUE
@@ -118,17 +185,17 @@ func rebuild() -> void:
 	var heads: Array = []
 	var spikes: Array = []
 	var in_cluster := 0
-	cluster_points = PackedVector2Array()
+	var cpts := PackedVector2Array()
 	# a world grid, so a flower is the same wherever the disc is centred (a ring that follows the walker relays the same)
-	var i0 := int(floor((centre.x - radius) / STEP))
-	var i1 := int(ceil((centre.x + radius) / STEP))
-	var j0 := int(floor((centre.y - radius) / STEP))
-	var j1 := int(ceil((centre.y + radius) / STEP))
+	var i0 := int(floor((at.x - radius) / STEP))
+	var i1 := int(ceil((at.x + radius) / STEP))
+	var j0 := int(floor((at.y - radius) / STEP))
+	var j1 := int(ceil((at.y + radius) / STEP))
 	for j in range(j0, j1 + 1):
 		for i in range(i0, i1 + 1):
 			var x := (float(i) + _u(i, j, 1)) * STEP
 			var z := (float(j) + _u(i, j, 2)) * STEP
-			if Vector2(x, z).distance_to(centre) > radius:
+			if Vector2(x, z).distance_to(at) > radius:
 				continue
 			var cl := 0.5 + 0.5 * clump.get_noise_2d(x, z)
 			var p := 0.0
@@ -180,8 +247,12 @@ func rebuild() -> void:
 				c = f[1]
 				hrng = f[2]
 				rrng = f[3]
+				if palette == "iridescent":
+					# jewel tones: a drift's (or a carpet's) hue from its cell, each flower a little off it, never a green
+					var cv := bigcell.get_noise_2d(x, z) if (clusters and inside > 0.5) else cell.get_noise_2d(x, z)
+					c = Color.from_hsv(_no_green(cv * 0.5 + 0.5 + (_u(i, j, 14) - 0.5) * 0.22), lerpf(0.7, 0.92, _u(i, j, 12)), lerpf(0.86, 1.0, _u(i, j, 13)))
 			if inside > 0.9 and (i % 23 == 0) and (j % 23 == 0):
-				cluster_points.append(Vector2(x, z))
+				cpts.append(Vector2(x, z))
 			var h := lerpf(hrng.x, hrng.y, _u(i, j, 6))
 			var hr := lerpf(rrng.x, rrng.y, _u(i, j, 7))
 			var y := float(height_fn.call(x, z)) - 0.03
@@ -193,15 +264,13 @@ func rebuild() -> void:
 			var v := 0.92 + 0.16 * _u(i, j, 10)
 			var cust := Color(cl2.r * v, cl2.g * v, cl2.b * v, float(form) + _u(i, j, 11) * 0.98)
 			(spikes if form == SPIKE else heads).append([Transform3D(b, Vector3(x, y, z)), cust])
-	_mm_head = _fill(_mm_head, "Heads", _head_mesh(), heads)
-	_mm_spike = _fill(_mm_spike, "Spikes", _spike_mesh(), spikes)
-	stats = {"heads": heads.size(), "spikes": spikes.size(), "in_clusters": in_cluster, "threshold": snappedf(thr, 0.001), "ms": Time.get_ticks_msec() - t0}
+	return {"centre": at, "heads": _pack(heads), "spikes": _pack(spikes), "cpts": cpts, "stats": {"heads": heads.size(), "spikes": spikes.size(), "in_clusters": in_cluster, "threshold": snappedf(thr, 0.001), "ms": Time.get_ticks_msec() - t0}}
 
 
-## a hue on the wheel with the greens (0.17 to 0.43) cut out: the rest of the wheel stretched over the turn
+## a hue on the wheel with the greens and green-cyans (0.17 to 0.48) cut out: the rest of the wheel stretched over the turn
 static func _no_green(h: float) -> float:
-	var g := fposmod(h, 1.0) * 0.74
-	return g if g < 0.17 else g + 0.26
+	var g := fposmod(h, 1.0) * 0.69
+	return g if g < 0.17 else g + 0.31
 
 
 ## the field's value above which the given share of the land lies: its quantile over a seeded 64 x 64 sample of a
@@ -231,7 +300,24 @@ static func _pick(mix: Array, u: float) -> String:
 	return str((mix[mix.size() - 1] as Array)[0])
 
 
-func _fill(mmi: MultiMeshInstance3D, nm: String, mesh: Mesh, items: Array) -> MultiMeshInstance3D:
+## [transform, custom] pairs as a MultiMesh buffer (12 floats of transform by rows, then 4 of custom data)
+static func _pack(items: Array) -> PackedFloat32Array:
+	var buf := PackedFloat32Array()
+	buf.resize(items.size() * 16)
+	var o := 0
+	for it: Array in items:
+		var tr: Transform3D = it[0]
+		var c: Color = it[1]
+		var b := tr.basis
+		buf[o] = b.x.x; buf[o + 1] = b.y.x; buf[o + 2] = b.z.x; buf[o + 3] = tr.origin.x
+		buf[o + 4] = b.x.y; buf[o + 5] = b.y.y; buf[o + 6] = b.z.y; buf[o + 7] = tr.origin.y
+		buf[o + 8] = b.x.z; buf[o + 9] = b.y.z; buf[o + 10] = b.z.z; buf[o + 11] = tr.origin.z
+		buf[o + 12] = c.r; buf[o + 13] = c.g; buf[o + 14] = c.b; buf[o + 15] = c.a
+		o += 16
+	return buf
+
+
+func _fill(mmi: MultiMeshInstance3D, nm: String, mesh: Mesh, buf: PackedFloat32Array, at: Vector2) -> MultiMeshInstance3D:
 	if mmi == null:
 		mmi = MultiMeshInstance3D.new()
 		mmi.name = nm
@@ -242,11 +328,9 @@ func _fill(mmi: MultiMeshInstance3D, nm: String, mesh: Mesh, items: Array) -> Mu
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_custom_data = true
 	mm.mesh = mesh
-	mm.instance_count = items.size()
-	for k in range(items.size()):
-		mm.set_instance_transform(k, items[k][0])
-		mm.set_instance_custom_data(k, items[k][1])
-	mm.custom_aabb = AABB(Vector3(centre.x - radius - 2.0, -10000.0, centre.y - radius - 2.0), Vector3(radius * 2.0 + 4.0, 20000.0, radius * 2.0 + 4.0))
+	mm.instance_count = buf.size() / 16
+	mm.buffer = buf
+	mm.custom_aabb = AABB(Vector3(at.x - radius - 2.0, -10000.0, at.y - radius - 2.0), Vector3(radius * 2.0 + 4.0, 20000.0, radius * 2.0 + 4.0))
 	mmi.multimesh = mm
 	return mmi
 

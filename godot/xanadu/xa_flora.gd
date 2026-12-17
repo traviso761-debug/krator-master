@@ -186,6 +186,14 @@ func _adopt_lib() -> void:
 	if lib_ok and not lp_sp.is_empty():
 		var lp: Dictionary = preload("res://krator/lplant/lplant_graft.gd").graft_protos(protos, by_species, lp_sp, 1215)
 		print("xa_flora: lplant grafts: %d prototypes, %d sprays, %d triangles in %d ms" % [lp["protos"], lp["sprays"], lp["tris"], lp["ms"]])
+	# KLPLANT'S TREES IN PLACE OF THE KIT'S (krator/lplant/lplant_swap.gd), off unless asked (the owner, 2026-12-16):
+	# KRATOR_LPLANT_TREES=* (every species KLPLANT grows but the kit's dawn redwood) or <species>,...
+	var lt_sp := OS.get_environment("KRATOR_LPLANT_TREES").split(",", false)
+	if lib_ok and not lt_sp.is_empty():
+		var Swap: Script = load("res://krator/lplant/lplant_swap.gd")
+		var sw: Dictionary = Swap.call("swap_protos", protos, by_species, Swap.call("keys_for", lt_sp), 7)
+		print("xa_flora: lplant trees: %d prototypes of %d species, %d triangles in %d ms" % [sw["protos"], sw["species"], sw["tris"], sw["ms"]])
+	_ensure_wildflowers()
 	_centre = Vector2(INF, INF)
 	if lib_ok:
 		_request(_eye())
@@ -2568,6 +2576,31 @@ func _ensure_dream_air() -> void:
 		return
 	_dream_air = XaDreamAir.new()
 	cam.add_child(_dream_air)
+
+
+## THE STYLISED WILDFLOWERS (krator/wildflowers), off unless asked (the owner, 2026-12-16): KRATOR_XA_WILDFLOWERS=
+## scatter (the meadow's drifts), clusters (carpets over 10% of the open land) or psychedelic (carpets of one turning hue,
+## Xanadu's subtle touch), with iridescent for the prism gum's sheen ("scatter,iridescent", "clusters,iridescent"), a ring of 60 m round the walker laid again on a worker as it moves
+var wildflowers: Node3D = null
+
+
+func _ensure_wildflowers() -> void:
+	var mode := OS.get_environment("KRATOR_XA_WILDFLOWERS")
+	if wildflowers != null or cam == null or mode == "" or mode == "0":
+		return
+	wildflowers = (load("res://krator/wildflowers/wildflowers.gd") as Script).new()
+	wildflowers.name = "Wildflowers"
+	# a layout and a palette ("clusters,iridescent"); psychedelic alone means its carpets
+	var mw := mode.split(",", false)
+	var lay := "clusters" if mw.has("clusters") or mw.has("psychedelic") else "scatter"
+	var pal := "psychedelic" if mw.has("psychedelic") else ("iridescent" if mw.has("iridescent") else "meadow")
+	var opts := {"layout": lay, "palette": pal}
+	wildflowers.call("configure", opts)
+	var g := ground
+	wildflowers.call("setup", 7, _eye(), 60.0, func(x: float, z: float) -> float: return float(g.call("height_at", x, z)),
+		func(x: float, z: float) -> bool: return not (g.call("lake_at", x, z) as Dictionary).is_empty())
+	add_child(wildflowers)
+	wildflowers.call("follow", _eye)
 
 
 ## still reading the library: a caller waits by letting frames pass (xanadu_open holds its shot batch), never by joining it

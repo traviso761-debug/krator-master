@@ -8,6 +8,10 @@ extends SceneTree
 ##   --mode=graft   (with KRATOR_LPLANT_GRAFT=<species> in the environment) the nearest tree of a grafted prototype
 ##   --mode=flowers (with --drawn) the stylised wildflowers (krator/wildflowers) in drifts round the spot: eye, knee, close;
 ##                  --layout=clusters [--coverage=0.1] [--palette=psychedelic] big carpets over 110 m, shot at the nearest
+##   --mode=wired   (with KRATOR_XA_WILDFLOWERS and/or KRATOR_LPLANT_TREES set) Xanadu as the switches draw it: the walker's eye,
+##                  the knee, from 14 m up, and a look over the trees
+##   --mode=protos  (with --drawn) the kit's own prototypes named by --only=<pkey,pkey> (e.g. 0|40|0|2), each on its studio disc,
+##                  whole and close
 ##   --mode=lineup  (with --drawn) every Xanadu species' pair, the kit's left and KLPLANT's right; --only=<key,key> a few
 ## --hour=<h> sets the sky's hour (15.0).
 
@@ -85,6 +89,9 @@ func _look(eye: Vector3, at: Vector3) -> void:
 func _settled() -> bool:
 	var fl: Object = scene.get("flora")
 	if fl == null or not bool(fl.get("lib_ok")) or bool(fl.call("stale")):
+		return false
+	var wfn: Object = fl.get("wildflowers")
+	if wfn != null and (wfn.get("stats") as Dictionary).is_empty():
 		return false
 	return bool(region.call("is_settled"))
 
@@ -235,6 +242,21 @@ func _prepare() -> void:
 		var e6 := spot + side2 * 3.0
 		var a6 := spot + side2 * 3.0 + dir * 4.0
 		shots.append(["flowers_close", Vector3(e6.x, _h(e6.x, e6.y) + 0.9, e6.y), Vector3(a6.x, _h(a6.x, a6.y) + 0.2, a6.y)])
+		return
+	if mode == "wired":
+		var wfn: Object = fl.get("wildflowers")
+		print("lplant shots: wired: wildflowers %s, KRATOR_LPLANT_TREES=%s" % [JSON.stringify(wfn.get("stats")) if wfn != null else "off", OS.get_environment("KRATOR_LPLANT_TREES")])
+		var e7 := spot - dir * 2.0
+		var a7 := spot + dir * 30.0
+		shots.append(["wired_eye", Vector3(e7.x, _h(e7.x, e7.y) + 1.7, e7.y), Vector3(a7.x, _h(a7.x, a7.y) + 1.2, a7.y)])
+		shots.append(["wired_knee", Vector3(e7.x, _h(e7.x, e7.y) + 0.75, e7.y), Vector3(a7.x, _h(a7.x, a7.y) + 0.9, a7.y)])
+		var e8 := spot - dir * 20.0
+		shots.append(["wired_rise", Vector3(e8.x, _h(e8.x, e8.y) + 14.0, e8.y), Vector3(spot.x + dir.x * 25.0, _h(spot.x, spot.y), spot.y + dir.y * 25.0)])
+		var a9 := spot + dir * 90.0
+		shots.append(["wired_trees", Vector3(e7.x, _h(e7.x, e7.y) + 6.0, e7.y), Vector3(a9.x, _h(a9.x, a9.y) + 8.0, a9.y)])
+		return
+	if mode == "protos":
+		_protos_row()
 		return
 	if mode == "lineup":
 		_lineup()
@@ -449,3 +471,52 @@ func _lineup() -> void:
 		shots.append(["lineup_" + str(r["key"]), Vector3(e.x, Y + 1.7 + tH * 0.12, e.y), Vector3(mid.x, Y + tH * 0.45, mid.y)])
 		print("lplant lineup: %-14s kit %s %.1f m r %.1f | KLPLANT %.1f m r %.1f, %s tris, %d cards" % [r["key"], r["kpk"] if r["kpk"] != "" else "(none)", r["kH"], r["kR"], r["lH"], r["lR"], str(lp["tris"]), lp["leaves"]])
 	print("lplant lineup: a studio row of %.0f m at %.0f m" % [total, Y])
+
+
+## the kit's prototypes named by --only, each on a flat disc 400 m over the meadow (as the lineup's studio), whole and close
+func _protos_row() -> void:
+	var fl: Object = scene.get("flora")
+	var kprotos: Dictionary = fl.get("protos")
+	var tanchor: Node3D = scene.get("anchor")
+	var Y := _h(spot.x, spot.y) + 400.0
+	var tan := Vector2(-dir.y, dir.x)
+	var gm := StandardMaterial3D.new()
+	gm.albedo_color = Color(0.36, 0.40, 0.24)
+	gm.roughness = 1.0
+	var at := 0.0
+	for pk in only_keys:
+		if not kprotos.has(pk):
+			print("lplant shots: no prototype %s" % pk)
+			continue
+		var pr: Dictionary = kprotos[pk]
+		var H := float(pr.get("H", 8.0))
+		var R := float(pr.get("crown_r", 3.0))
+		var w := 2.0 * R + 30.0
+		var mid := spot + tan * (at + w * 0.5)
+		at += w
+		var disc := MeshInstance3D.new()
+		var pm := CylinderMesh.new()
+		pm.top_radius = w * 0.5 - 1.0
+		pm.bottom_radius = pm.top_radius
+		pm.height = 0.4
+		pm.material = gm
+		disc.mesh = pm
+		disc.position = Vector3(mid.x, Y - 0.2, mid.y)
+		tanchor.add_child(disc)
+		var hk := Node3D.new()
+		hk.position = Vector3(mid.x, Y - 0.05, mid.y)
+		tanchor.add_child(hk)
+		for pt_v: Variant in (pr.get("parts", []) as Array):
+			var pt: Dictionary = pt_v
+			var mi := MeshInstance3D.new()
+			mi.mesh = pt["mesh"]
+			if pt.get("material") != null:
+				mi.material_override = pt["material"]
+			hk.add_child(mi)
+		var nm := pk.replace("|", "_")
+		var d1 := maxf(H * 1.5, R * 2.6) + 3.0
+		var e1 := mid - dir * d1
+		shots.append(["proto_%s" % nm, Vector3(e1.x, Y + H * 0.35, e1.y), Vector3(mid.x, Y + H * 0.5, mid.y)])
+		var e2 := mid - dir * (R + H * 0.45) + tan * (R * 0.3)
+		shots.append(["proto_%s_close" % nm, Vector3(e2.x, Y + H * 0.85, e2.y), Vector3(mid.x, Y + H * 0.72, mid.y)])
+		print("lplant shots: proto %s  H %.1f m  crown %.1f m" % [pk, H, R])

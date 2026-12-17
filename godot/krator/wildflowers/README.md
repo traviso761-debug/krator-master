@@ -27,5 +27,12 @@ meshes (a stemmed head, a spike of crossed cards), one MultiMesh each, and every
   through the wheel in rings toward its heart, and the shader's `hue_drift` slowly breathes the hues across the ground
   in time (never a flicker). Between the carpets the meadow's flowers. 110 m at 10%: about 50k heads, 6k spikes, 8 s.
 
-Shot: `tests/lplant/lplant_shots.gd --mode=flowers` (`--layout=clusters [--coverage=0.1] [--palette=psychedelic]`) (with --drawn), on the RTX lane. Not wired into the biome yet:
-the next step is a ring that follows the walker (like the sward's), behind a switch.
+- **Iridescent** (`palette: "iridescent"`, with either layout): jewel tones from each drift's cell, and the shader's `irid`
+  turns each petal toward a second colour (its own hue turned a third to a half of the wheel, whichever way lands further
+  from green, its green capped) with the eye's angle to the sun, in thin-film bands that slide as the walker moves, with
+  a soft specular sheen, after the prism gum's leaves.
+- **In Xanadu** (`xanadu/xa_flora.gd`, off unless set): `KRATOR_XA_WILDFLOWERS=scatter|clusters|psychedelic`, or a layout
+  and a palette (`clusters,iridescent`): a 60 m ring round the walker, laid again on a worker (`follow`) once the eye has
+  gone 18 m, the same flowers wherever it is centred (the world grid's hashes). A ring costs about 1.6 to 2.4 s on the worker.
+
+Shot: `tests/lplant/lplant_shots.gd --mode=flowers` (`--layout=clusters [--coverage=0.1] [--palette=psychedelic]`) (with --drawn), on the RTX lane. 

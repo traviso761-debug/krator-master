@@ -317,6 +317,73 @@ func _process(_dt: float) -> bool:
 	ok("the shader keeps the page's wood test, alpha scissor 0.4 and cull_disabled, and sets distance_from_center_factor",
 		sh.contains("cull_disabled") and sh.contains("leaf_alpha_scissors_threshold : hint_range(0.0, 1.0, 0.01) = 0.4") and sh.contains("uniform float distance_from_center_factor = 1.0;") and sh.contains("c.r > 0.99"))
 
+	# THE TREE SWAP: a kit prototype's parts become a KLPLANT variant at the prototype's own height; the dawn redwood is
+	# never swapped; a second swap changes nothing
+	var Swap: Script = load("res://krator/lplant/lplant_swap.gd")
+	var ks: PackedStringArray = Swap.call("keys_for", PackedStringArray(["*"]))
+	ok("the swap's keys skip the kit's keepers (%d keys)" % ks.size(), ks.size() > 10 and not ks.has("dawnredwood") and ks.has("flamecypress"))
+	var kmesh := BoxMesh.new()
+	var protos := {"xa|ginkgo|2": {"H": 14.0, "crown_r": 4.0, "parts": [{"mesh": kmesh, "material": null}]},
+		"xa|ginkgo|1": {"H": 9.0, "crown_r": 3.0, "parts": [{"mesh": kmesh, "material": null}]},
+		"xa|dawnredwood|2": {"H": 30.0, "crown_r": 5.0, "parts": [{"mesh": kmesh, "material": null}]}}
+	var bys := {"ginkgo": {"hero": ["xa|ginkgo|2"], "mid": ["xa|ginkgo|1"]}, "dawnredwood": {"hero": ["xa|dawnredwood|2"], "mid": []}}
+	var sw: Dictionary = Swap.call("swap_protos", protos, bys, Swap.call("keys_for", PackedStringArray(["ginkgo", "dawnredwood"])), 7)
+	var hp: Dictionary = (protos["xa|ginkgo|2"]["parts"] as Array)[0]
+	var mp: Dictionary = (protos["xa|ginkgo|1"]["parts"] as Array)[0]
+	var hh := (hp["mesh"] as Mesh).get_aabb().end.y
+	var mh := (mp["mesh"] as Mesh).get_aabb().end.y
+	ok("the swap stands a KLPLANT ginkgo at each prototype's height (hero %.1f of 14, mid %.1f of 9 m; %d protos, %d ms)" % [hh, mh, sw["protos"], sw["ms"]],
+		bool(hp.get("lplant_tree", false)) and absf(hh - 14.0) < 0.6 and absf(mh - 9.0) < 0.6 and (hp["material"] as ShaderMaterial) != null and int(sw["protos"]) == 2)
+	ok("  negative: the dawn redwood keeps the kit's mesh", ((protos["xa|dawnredwood|2"]["parts"] as Array)[0] as Dictionary)["mesh"] == kmesh)
+	var sw2: Dictionary = Swap.call("swap_protos", protos, bys, PackedStringArray(["ginkgo"]), 7)
+	ok("  a second swap changes nothing (%d protos)" % sw2["protos"], int(sw2["protos"]) == 0 and (protos["xa|ginkgo|2"]["parts"] as Array)[0] == hp)
+
+	# THE WILDFLOWERS: the same flower wherever the ring is centred; clusters cover about the share asked
+	var WF: Script = load("res://krator/wildflowers/wildflowers.gd")
+	var w1: Node3D = WF.new()
+	w1.call("setup", 7, Vector2(0.0, 0.0), 20.0, func(_x: float, _z: float) -> float: return 0.0)
+	var r1: Dictionary = w1.call("_compute", Vector2(0.0, 0.0))
+	var r2: Dictionary = w1.call("_compute", Vector2(8.0, 0.0))
+	var heads1 := {}
+	var b1: PackedFloat32Array = r1["heads"]
+	for i in range(0, b1.size(), 16):
+		if b1[i + 3] > 0.0 and b1[i + 3] < 10.0 and absf(b1[i + 11]) < 10.0:
+			heads1["%.3f,%.3f" % [b1[i + 3], b1[i + 11]]] = true
+	var b2: PackedFloat32Array = r2["heads"]
+	var both := 0
+	var in2b := 0
+	for i in range(0, b2.size(), 16):
+		if b2[i + 3] > 0.0 and b2[i + 3] < 10.0 and absf(b2[i + 11]) < 10.0:
+			in2b += 1
+			if heads1.has("%.3f,%.3f" % [b2[i + 3], b2[i + 11]]):
+				both += 1
+	ok("two flower rings lay the same flowers where they overlap (%d of %d)" % [both, in2b], in2b > 50 and both == in2b and heads1.size() == in2b)
+	var w2: Node3D = WF.new()
+	w2.call("configure", {"layout": "clusters", "coverage": 0.1, "palette": "psychedelic"})
+	w2.call("setup", 7, Vector2(0.0, 0.0), 150.0, func(_x: float, _z: float) -> float: return 0.0)
+	var r3: Dictionary = w2.call("_compute", Vector2(0.0, 0.0))
+	var s3: Dictionary = r3["stats"]
+	var share := float(s3["in_clusters"]) / float(int(s3["heads"]) + int(s3["spikes"]))
+	ok("psychedelic carpets: most flowers stand in them, the rest a thin scatter (%d heads, %.0f%% in carpets, %d ms)" % [s3["heads"], share * 100.0, s3["ms"]],
+		int(s3["in_clusters"]) > 1000 and share > 0.5)
+	var g_hits := 0
+	var b3: PackedFloat32Array = r3["heads"]
+	for i in range(0, b3.size(), 16):
+		var fc := Color(b3[i + 12], b3[i + 13], b3[i + 14])
+		if fc.s > 0.5 and fc.h > 0.19 and fc.h < 0.41 and fc.g > fc.r and fc.g > fc.b:
+			g_hits += 1
+	ok("  no carpet flower is green (%d of %d)" % [g_hits, b3.size() / 16], g_hits == 0)
+	# the ring the walker's eye lays (follow's path: _compute on a worker, then _apply) draws with the flower shader, not
+	# Godot's default white (2026-12-17: only rebuild() made the material, and the open world's ring drew white cards)
+	w1.call("_apply", r1)
+	var fhm: MultiMeshInstance3D = w1.get("_mm_head")
+	ok("the follow path's flowers draw with the flower shader", fhm != null and fhm.material_override is ShaderMaterial
+		and (fhm.material_override as ShaderMaterial).shader != null and (fhm.material_override as ShaderMaterial).shader.resource_path.ends_with("wildflower.gdshader"))
+	w1.free()
+	w2.free()
+	ok("xa_flora's tree and flower switches are there and off by default", xf.contains("KRATOR_LPLANT_TREES") and xf.contains("KRATOR_XA_WILDFLOWERS")
+		and OS.get_environment("KRATOR_LPLANT_TREES") == "" and OS.get_environment("KRATOR_XA_WILDFLOWERS") == "")
+
 	print("%d passed, %d failed" % [passes, fails])
 	quit(1 if fails > 0 else 0)
 	return true

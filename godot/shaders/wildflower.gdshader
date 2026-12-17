@@ -12,6 +12,7 @@ render_mode cull_disabled, diffuse_lambert_wrap, specular_disabled;
 global uniform vec2 atm_wind;
 global uniform float atm_gust_amp;
 global uniform float atm_time;
+global uniform vec3 atm_sun_dir;
 
 uniform vec3 stream_origin = vec3(0.0);
 uniform float fade_start = 34.0;
@@ -21,6 +22,8 @@ uniform vec3 eye_daisy : source_color = vec3(0.98, 0.72, 0.10);
 uniform vec3 eye_poppy : source_color = vec3(0.08, 0.06, 0.05);
 uniform float sway_k = 1.0;
 uniform float hue_drift = 0.0;         // psychedelic carpets: a slow turn of each petal's hue in time and across the ground (0 off)
+uniform float irid = 0.0;              // iridescent flowers (the prism gum's sheen): each petal turns toward a second colour with the
+                                       // angle to the sun, in thin-film bands across the petal and a slow shimmer (0 off, 1 full)
 uniform float face_eye = 0.7;        // how far a head turns from the sky toward the eye
 
 varying float v_part;
@@ -155,8 +158,29 @@ void fragment() {
 		float w = sin(atm_time * 0.12 + dot(v_reg, vec2(0.031, 0.023))) + 0.5 * sin(atm_time * 0.07 - dot(v_reg, vec2(0.017, -0.029)));
 		col = hue_turn(col, hue_drift * 6.2831853 * w);
 	}
+	float sheen = 0.0;
+	if (irid > 0.0 && v_part > 0.25) {
+		// the prism gum's two colours (foliage.gdshaderinc fol_irid), on a flower: the second is the petal's own hue turned a
+		// third to a half of the wheel (each flower its own turn); the mix follows the eye's angle to the sun, bands across the
+		// petal like a thin film's (from the eye's elevation, so they slide as the walker moves) and a slow shimmer
+		vec3 sun_v = normalize((VIEW_MATRIX * vec4(normalize(atm_sun_dir + vec3(0.0, 1e-4, 0.0)), 0.0)).xyz);
+		vec3 view_w = (INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz;
+		float sf = dot(VIEW, sun_v) * 0.5 + 0.5;
+		float rr = v_part < 0.75 ? length(UV * 2.0 - 1.0) : UV.y;
+		float film = sin(rr * 7.0 + view_w.y * 9.0 + v_var * 6.2831853 + atm_time * 0.6 + dot(v_reg, vec2(0.21, 0.17)));
+		float k = smoothstep(0.15, 0.85, 0.55 * sf + 0.45 * (film * 0.5 + 0.5));
+		// the turn either way round the wheel, whichever lands further from green (a green petal vanishes into the sward)
+		float turn = 6.2831853 * (0.33 + 0.2 * fract(v_var * 7.31));
+		vec3 ca = hue_turn(col, turn);
+		vec3 cb = hue_turn(col, -turn);
+		vec3 c2 = (ca.g - max(ca.r, ca.b)) < (cb.g - max(cb.r, cb.b)) ? ca : cb;
+		// and never green at all: its green held under its strongest other channel
+		c2.g = min(c2.g, max(c2.r, c2.b) * 0.92);
+		col = mix(col, c2, k * irid);
+		sheen = irid * (1.0 - abs(film)) * 0.5;
+	}
 	ALBEDO = col;
-	ROUGHNESS = 0.85;
-	SPECULAR = 0.0;
+	ROUGHNESS = mix(0.85, 0.35, sheen);
+	SPECULAR = 0.45 * sheen;
 	BACKLIGHT = col * 0.35;
 }
