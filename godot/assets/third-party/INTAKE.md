@@ -263,7 +263,7 @@ in `licensed/`.
 
 | Pack | Licence | Taken | Set |
 |---|---|---|---|
-| Aurelia: Ancient Rome Modular Pack | **none in the download, maker unrecorded**: kept private until the owner records the terms | the 159 individual GLBs | `rome` |
+| Aurelia: Ancient Rome Mega Pack (Sandial, itch.io) | royalty-free, modify and ship in games; no redistribution (the store page: the zips carry no licence) | the 159 individual GLBs | `rome` |
 | Maya Sacred Metropolis (V2KID) | use and modify in games; no redistribution of the files | the 38 GLBs | `maya` |
 | Amber Stillness: Moon Court (Cozy Ronin) | use and modify; no redistribution, original or modified | the 50 GLBs | `amber-court` |
 

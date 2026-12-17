@@ -1045,7 +1045,7 @@
    "own_maps": true,
    "collision": "trimesh",
    "materials": {},
-   "note": "Aurelia: Ancient Rome Modular Pack (licensed, no licence file: the owner to confirm the terms): 159 pieces on a 4 m grid, ground tiles 0.2 m tall; the amphitheatre segments share the ring centre as origin (24 copies turned 15 degrees); doors and gates carry their own hinge clips; maps shared into textures/",
+   "note": "Aurelia: Ancient Rome Mega Pack (Sandial, licensed: royalty-free in games, no redistribution): 159 pieces on a 4 m grid, ground tiles 0.2 m tall; the amphitheatre segments share the ring centre as origin (24 copies turned 15 degrees); doors and gates carry their own hinge clips; maps shared into textures/",
    "flat": [
     "ROM_Fire",
     "ROM_Ember"

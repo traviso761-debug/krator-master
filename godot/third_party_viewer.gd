@@ -26,7 +26,7 @@ const PACKS := {
 	"set:psx": ["PSX Tech v1.2.3", "Pizza Doggy", "licensed: any game, edit freely, no redistribution"],
 	"set:tavern": ["Medieval Interior, the tavern", "SOI", "licensed: free for any purpose, kept private"],
 	"set:scifi-cave": ["Sci-Fi Cave Environment", "Alvens", "licensed: kept private"],
-	"set:rome": ["Aurelia: Ancient Rome Modular Pack", "", "licensed: terms unrecorded, kept private"],
+	"set:rome": ["Aurelia: Ancient Rome Mega Pack", "Sandial", "licensed: royalty-free in games, no redistribution"],
 	"set:maya": ["Maya Sacred Metropolis", "V2KID", "licensed: games use and modify, no redistribution"],
 	"set:amber-court": ["Amber Stillness: Moon Court", "Cozy Ronin", "licensed: use and modify, no redistribution"],
 	"set:canyon": ["Desert Canyon Kit v1.1", "MCreative", "licensed: games use, no redistribution, no AI training"],
