@@ -3498,6 +3498,9 @@ func _compute_staged_lattice(centre: Vector2) -> Dictionary:
 			# the Opal stations' floor species keep their pages' own size (their instances' median scale), a narrower spread
 			if (by_species[sp] as Dictionary).has("ug_scale"):
 				sc_c = float(by_species[sp]["ug_scale"]) * lerpf(0.8, 1.2, u_cg)
+			# the jewel-bell mushrooms at a little over half size (the owner, 2026-12-16: "less rough if they were smaller")
+			if sp == "xa_jewelbells":
+				sc_c *= 0.55
 			var r_ug_pad := 0.45 * sc_c if sp == "xa_boulder" else (0.72 * sc_c)
 			if _excl_blocked(excl_bins, x, z, r_ug_pad, true):
 				continue

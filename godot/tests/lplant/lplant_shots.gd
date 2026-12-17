@@ -6,6 +6,7 @@ extends SceneTree
 ##   --mode=info    the trees within 60 m of the spot, by prototype (which species to graft)
 ##   --mode=bush    a field of bushes round the spot (40 m), shot from a walker's eye at the nearest bush, and wider
 ##   --mode=graft   (with KRATOR_LPLANT_GRAFT=<species> in the environment) the nearest tree of a grafted prototype
+##   --mode=flowers (with --drawn) the stylised wildflowers (krator/wildflowers) in drifts round the spot: eye, knee, close
 ##   --mode=lineup  (with --drawn) every Xanadu species' pair, the kit's left and KLPLANT's right; --only=<key,key> a few
 ## --hour=<h> sets the sky's hour (15.0).
 
@@ -13,6 +14,7 @@ var only_keys := PackedStringArray()
 
 const KLPlantField := preload("res://krator/lplant/lplant_field.gd")
 const KLPlantGraft := preload("res://krator/lplant/lplant_graft.gd")
+const KWildflowersScript := preload("res://krator/wildflowers/wildflowers.gd")
 
 var scene: Node3D = null
 var region: RefCounted = null
@@ -192,6 +194,26 @@ func _prepare() -> void:
 		shots.append(["bush_near", Vector3(e2.x, _h(e2.x, e2.y) + 1.6, e2.y), best + Vector3(0.0, 0.75, 0.0)])
 		var e3 := spot - dir * 4.0
 		shots.append(["bush_field", Vector3(e3.x, _h(e3.x, e3.y) + 1.7, e3.y), Vector3(spot.x + dir.x * 30.0, _h(spot.x + dir.x * 30.0, spot.y + dir.y * 30.0) + 1.0, spot.y + dir.y * 30.0)])
+	if mode == "flowers":
+		# the stylised wildflowers (krator/wildflowers) in drifts round the spot, seen as the owner's reference is: from a
+		# walker's knee and eye along the meadow, and a close look at one drift
+		var wf: Node3D = KWildflowersScript.new()
+		wf.name = "Wildflowers"
+		var rg2 := region
+		wf.call("setup", 7, spot, 45.0, func(x: float, z: float) -> float: return float(rg2.call("height_at", x, z)),
+			func(x: float, z: float) -> bool: return not (rg2.call("lake_at", x, z) as Dictionary).is_empty())
+		(scene.get("anchor") as Node3D).add_child(wf)
+		wf.call("rebuild")
+		print("lplant shots: wildflowers %s" % JSON.stringify(wf.get("stats")))
+		var side2 := Vector2(dir.y, -dir.x)
+		var e5 := spot - dir * 6.0
+		var a5 := spot + dir * 24.0
+		shots.append(["flowers_eye", Vector3(e5.x, _h(e5.x, e5.y) + 1.5, e5.y), Vector3(a5.x, _h(a5.x, a5.y) + 0.6, a5.y)])
+		shots.append(["flowers_knee", Vector3(e5.x, _h(e5.x, e5.y) + 0.7, e5.y), Vector3(a5.x, _h(a5.x, a5.y) + 0.9, a5.y)])
+		var e6 := spot + side2 * 3.0
+		var a6 := spot + side2 * 3.0 + dir * 4.0
+		shots.append(["flowers_close", Vector3(e6.x, _h(e6.x, e6.y) + 0.9, e6.y), Vector3(a6.x, _h(a6.x, a6.y) + 0.2, a6.y)])
+		return
 	if mode == "lineup":
 		_lineup()
 		return
