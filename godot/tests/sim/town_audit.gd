@@ -409,8 +409,8 @@ func _hold_pts(h: Array) -> Array:
 
 
 ## two carriers' hand-over through a store in one minute (one sets the goods down at its door, the other takes them
-## up): the store's count does not move, so the runner sees one carrier's fall and the other's rise. Passed when a place
-## that holds the good (before the minute or after it: the last of it may have been taken) stands within reach of both
+## up): the store's count does not move (it may hold none of it before or after), so the runner sees one carrier's fall
+## and the other's rise. Passed when a place (a store the adapter reports, empty or not) stands within reach of both
 func _through_store(h0: Dictionary, h1: Dictionary, g: String, from: String, to: String, fl: Array, r: Array) -> bool:
 	if not from.begins_with("cit:") or not to.begins_with("cit:"):
 		return false
@@ -422,9 +422,6 @@ func _through_store(h0: Dictionary, h1: Dictionary, g: String, from: String, to:
 		if k.begins_with("cit:"):
 			continue
 		var b: Array = h1[k]
-		var b0: Array = h0.get(k, b)
-		if float((b[1] as Dictionary).get(g, 0.0)) <= EPS and float((b0[1] as Dictionary).get(g, 0.0)) <= EPS:
-			continue
 		var pk := _hold_pts(b)
 		if _pts_gap(pk, pf) <= HAND_M and _pts_gap(pk, r[2]) <= HAND_M:
 			return true

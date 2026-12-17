@@ -193,8 +193,12 @@ func holders() -> Variant:
 	for id: String in places:
 		var p: Dictionary = places[id]
 		var st: Dictionary = p["stock"]
-		if not st.is_empty():
-			out["place:" + id] = [p["door"], st.duplicate(), (p.get("spots", []) as Array).duplicate()]
+		if not st.is_empty() or not (p.get("containers", []) as Array).is_empty():
+			# (taken and set down at its door, the spots its hands stand at, and its containers)
+			var p_pts: Array = (p.get("spots", []) as Array).duplicate()
+			for cr: Dictionary in (p.get("containers", []) as Array):
+				p_pts.append(Vector2(float(cr["x"]), float(cr["z"])))
+			out["place:" + id] = [p["door"], st.duplicate(), p_pts]
 	for hh: Dictionary in (sim.get("households") as Array):
 		var home: Dictionary = places[str(hh["home"])]
 		var h_pts: Array = (home.get("spots", []) as Array).duplicate()
