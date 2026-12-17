@@ -15,7 +15,8 @@ extends SceneTree
 ##   P  piece: every piece XaFurnish.plan_lot places, inside its room and over a drawn floor (within 0.7 m of the room's)
 ##   F  unfurnished: an indoor room of 6 m2 and more holding no piece
 ## Writes <out>/FINDINGS.md and <out>/findings.json. Units: --units=a,b (key#v), else the Theodiga province's new interiors
-## (db682d69e: Misṭ-Gārḍan's works and grange, the scrap drum houses).
+## (db682d69e: Misṭ-Gārḍan's works and grange, the scrap drum houses). --packs=<prefix>=<path>;... adds or replaces a key
+## prefix's pack (an absolute path: a subset pack exported with kit_pack.py --only); the longest matching prefix wins.
 ##   & godot_console --headless --path godot --script res://tests/xa_asbuilt_probe.gd -- --out=../settlements/theodiga/asbuilt
 
 const XaRooms := preload("res://xanadu/xa_rooms.gd")
@@ -41,7 +42,7 @@ func _initialize() -> void:
 func _arg(name: String, d: String) -> String:
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("--" + name + "="):
-			return a.get_slice("=", 1)
+			return a.substr(name.length() + 3)
 	return d
 
 
@@ -51,13 +52,18 @@ func _run() -> void:
 	var docs := {}
 	var origin := {}
 	var placed := 0
+	var packs := PACKS.duplicate()
+	for pp: String in _arg("packs", "").split(";", false):
+		packs[pp.get_slice("=", 0)] = pp.substr(pp.find("=") + 1)
 	for ui in range(units.size()):
 		var u: String = units[ui]
 		var key := u.get_slice("#", 0)
 		var pack := ""
-		for pre: String in PACKS.keys():
-			if key.begins_with(pre):
-				pack = PACKS[pre]
+		var best := -1
+		for pre: String in packs.keys():
+			if key.begins_with(pre) and pre.length() > best:
+				pack = packs[pre]
+				best = pre.length()
 		if pack == "" or not FileAccess.file_exists(pack):
 			print("SKIP  %s: no pack (%s)" % [u, pack])
 			continue

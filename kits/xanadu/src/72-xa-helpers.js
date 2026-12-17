@@ -329,8 +329,34 @@ function xnStackAt(w,d,hs,dy){let ww=w,dd=d,yy=0;
  return{w:ww,d:dd};}
 // the twig band (penbey): a maroon box a little proud of the wall top, white lines above and below, gold roundels
 // along the front if o.gold
-function xnBand(x,y,z,w,d,ry,h,c,o){o=o||{};h=h||.7;vB('xBandB',x,y,z,w+.18,h,d+.18,ry,c||xC(xPick(XPAL.maroon)));
- vB('xPaint',x,y-.06,z,w+.3,.08,d+.3,ry,xC(XPAL.white));vB('xPaint',x,y+h-.02,z,w+.3,.08,d+.3,ry,xC(XPAL.white));
+// Over a hollow body (a def with planned rooms, VERN.cur.hollow: 69e vnBody, 69e6 VAUTO) the band and its lines are each a
+// RING round the room, its inner face on the wall's inner face (xnBandRing): drawn as solid boxes they capped every room under
+// a flat roof 0.75 m below its recorded ceiling (Viridian's as-built probe, 2026-12-16; every Xanadu kit, 2026-12-17). The
+// outside is the box's own faces; the rand draws are as before. A band over no hollow body is the solid box it always was.
+function xnBandBody(x,y,z,h){const C=VERN.cur;if(!C||!C.hollow||!C.hollow.length)return null;
+ for(const B of C.hollow){const dx=x-B.x,dz=z-B.z,c=Math.cos(B.ry),s=Math.sin(B.ry),lx=dx*c-dz*s,lz=dx*s+dz*c;
+  if(Math.abs(lx)>B.w/2-B.t||Math.abs(lz)>B.d/2-B.t)continue;
+  if(Math.min(y+h,B.y+B.h)-Math.max(y,B.y)>.02)return B;}
+ return null;}
+// a ring with the outline of the box (w x h x d at x,z turned ry, standing on y), open over the body B's room: each side as
+// thick as from the box's face to B's inner wall face at the ring's foot (a battered wall recedes as it rises, so higher up
+// the ring's inside lies in the wall). A body turned off the box's axes gets the solid box.
+function xnBandRing(B,item,x,y,z,w,h,d,ry,c){const a=(((ry||0)-B.ry)%(Math.PI/2)+Math.PI/2)%(Math.PI/2);
+ if(Math.min(a,Math.PI/2-a)>.02){vB(item,x,y,z,w,h,d,ry,c);return;}
+ const f=B.k?Math.max(0,Math.min(1,(y-B.y)/B.h)):0,iw=B.w/2*(1-B.k*f)-B.t,id=B.d/2*(1-B.k*f)-B.t;
+ // the band's centre in the body's frame, then the body's inner half-extents and that offset along the band's own axes
+ const dx=x-B.x,dz=z-B.z,cb=Math.cos(B.ry),sb=Math.sin(B.ry),bx=dx*cb-dz*sb,bz=dx*sb+dz*cb,q=Math.round(((ry||0)-B.ry)/(Math.PI/2)),
+  cq=Math.round(Math.cos(q*Math.PI/2)),sq=Math.round(Math.sin(q*Math.PI/2)),ox=bx*cq-bz*sq,oz=bx*sq+bz*cq,
+  hx=Math.abs(cq)?iw:id,hz=Math.abs(cq)?id:iw;
+ // a side whose face lies inside the room (a roof over part of the body: xa_mod_*'s front step under a set-back storey) is
+ // left out: it would hang through the room as a downstand, and nothing outside sees it
+ const T=v=>v<.02?0:v,tx1=T(w/2-(hx-ox)),tx0=T(w/2-(hx+ox)),tz1=T(d/2-(hz-oz)),tz0=T(d/2-(hz+oz));
+ if(tx1+tx0>w-.2||tz1+tz0>d-.2){vB(item,x,y,z,w,h,d,ry,c);return;}
+ for(const [s,t] of[[1,tz1],[-1,tz0]])if(t){const p=loc(x,z,0,s*(d/2-t/2),ry);vB(item,p[0],y,p[1],w,h,t,ry,c);}
+ for(const [s,t] of[[1,tx1],[-1,tx0]])if(t){const p=loc(x,z,s*(w/2-t/2),(tz0-tz1)/2,ry);vB(item,p[0],y,p[1],t,h,d-tz0-tz1,ry,c);}}
+function xnBand(x,y,z,w,d,ry,h,c,o){o=o||{};h=h||.7;const B=xnBandBody(x,y,z,h),bx=B?(it,yy,ww,hh,dd,cc)=>xnBandRing(B,it,x,yy,z,ww,hh,dd,ry,cc):(it,yy,ww,hh,dd,cc)=>vB(it,x,yy,z,ww,hh,dd,ry,cc);
+ bx('xBandB',y,w+.18,h,d+.18,c||xC(xPick(XPAL.maroon)));
+ bx('xPaint',y-.06,w+.3,.08,d+.3,xC(XPAL.white));bx('xPaint',y+h-.02,w+.3,.08,d+.3,xC(XPAL.white));
  if(o.gold){const n=Math.max(1,Math.round(w/2.6));for(let i=0;i<n;i++){const p=loc(x,z,-w/2+w*(i+.5)/n,d/2+.12,ry);kput('xDiscG',[p[0],y+h/2,p[1]],qEuler(0,ry,0).multiply(qEuler(Math.PI/2,0,0)),[h*.32,.06,h*.32],xC(xPick(XPAL.gold)));}}}
 // parapet round a roof edge: four low walls with a darker coping
 function xnParapet(x,y,z,w,d,ry,h,c,capC){h=h||.6;const t=.3;
