@@ -71,6 +71,7 @@ func step(m: float) -> void:
 		_walk_acc[1] += m
 		if t0 < float(c["t1"]):
 			_walk_acc[0] += m
+			_walk_by[str(c["act"])] = float(_walk_by.get(str(c["act"]), 0.0)) + m
 	sim.call("step_minutes", m)
 	for c: Dictionary in cits:
 		# the layer counts each meal and drink where it is had (_complete): a rise in the lazy need missed a meal begun
@@ -219,6 +220,7 @@ func homeless() -> int:
 ## the layer keeps no count of time on the way (no walk_share): MISS
 ## the share of the town's time on the way, counted by step (every citizen each minute, walking until its t1)
 var _walk_acc := [0.0, 0.0]
+var _walk_by := {}
 func walk_share() -> float:
 	return float(_walk_acc[0]) / maxf(1.0, float(_walk_acc[1]))
 
@@ -486,6 +488,12 @@ func extra_report() -> void:
 	print("  containers: %d store pieces, %.0f kg of room, %.0f held; %.0f kg that did not fit, %d works hours full, waits: %d porter, %d cart, %d cradle" % [
 		int(mc.get("store_pieces_laid", 0)), cap_t, held_t, float(mc.get("over_room", 0.0)), int(mc.get("works_full_hours", 0)),
 		int(mc.get("porter_waits", 0)), int(mc.get("cart_waits", 0)), int(mc.get("cradle_waits", 0))])
+	var wb: Array = _walk_by.keys()
+	wb.sort_custom(func(a: String, b: String) -> bool: return float(_walk_by[a]) > float(_walk_by[b]))
+	var wl: Array = []
+	for k: String in wb.slice(0, 8):
+		wl.append("%s %.1f%%" % [k, 100.0 * float(_walk_by[k]) / maxf(1.0, float(_walk_acc[1]))])
+	print("  walking by what for: " + ", ".join(wl))
 	print("  goods: %d ships in, %d out, %d porter trips, %d hoist runs (%.0f up, %.0f down), %d cart trips, %.0f made" % [
 		int(mt.get("caravan_arrivals", 0)), int(mt.get("caravan_departures", 0)), int(mt.get("porter_trips", 0)), int(mt.get("hoist_runs", 0)),
 		float(mt.get("hoist_goods_up", 0.0)), float(mt.get("hoist_goods_down", 0.0)), int(mt.get("cart_trips", 0)), float(mt.get("produced", 0.0))])
