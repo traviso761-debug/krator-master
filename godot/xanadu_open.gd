@@ -306,6 +306,11 @@ func _setup_world() -> void:
 		push_error("xanadu_open: no ground (python openworld/xanadu-sphere/tools/%s.py)" % ("bake_drawn_ground" if drawn else "bake_xanadu_ground"))
 		return
 	region.call("build", terrain_root, water_root)
+	# the ranges' shadow past the sun's shadow map (krator/khorizon_march.gd, lib/klight klight_horizon; --no-horizon)
+	var hz: Node = preload("res://krator/khorizon_march.gd").new()
+	hz.name = "HorizonMarch"
+	add_child(hz)
+	hz.call("setup", region)
 	ground_look(region.get("mat_ground"), region.get("meta"))
 	if _cli_ground_debug > 0:
 		(region.get("mat_ground") as ShaderMaterial).set_shader_parameter("debug_mode", _cli_ground_debug)
@@ -899,7 +904,14 @@ static func ground_look(mat: ShaderMaterial, meta: Dictionary) -> void:
 	mat.set_shader_parameter("site_rain", float(clim.get("rain_mm", 1150.0)))
 	mat.set_shader_parameter("site_temp", float(clim.get("tm", 20.0)))
 	mat.set_shader_parameter("site_h", float(meta.get("datum_m", -512.0)))
-	mat.set_shader_parameter("snow_line", float(clim.get("snowline_m", 99999.0)))
+	var sn_line := float(clim.get("snowline_m", 99999.0))
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--snow-line="): sn_line = float(a.substr(12))  # a test override: ground and plants together
+	mat.set_shader_parameter("snow_line", sn_line)
+	# the same line for the plants and the towns (lib/ksnow: snow on crowns, limbs and roofs above it; --no-snow: none)
+	RenderingServer.global_shader_parameter_set("k_snow_line", 99999.0 if OS.get_cmdline_user_args().has("--no-snow") else sn_line)
+	var sn_soft: Variant = mat.get_shader_parameter("snow_soft")
+	RenderingServer.global_shader_parameter_set("k_snow_soft", float(sn_soft) if sn_soft != null else 140.0)
 	# THE VALLEY'S GRASS (X1's look pass, 2026-12-04): the shader's cover is the puna's (gold and straw tussocks) and its
 	# green waited for 1,000-2,400 mm, so a warm valley at 1,150 mm read sand-yellow. Here the cover is a lowland
 	# sward's (green-gold, olive swales, brown soil, linear) and the green is full by 1,300 mm; no desert pavement

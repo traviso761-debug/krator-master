@@ -292,7 +292,7 @@ vec4 nr_tap(sampler2D s, vec2 uv, vec2 dx, vec2 dy, float far) {
 }
 
 void fragment() {
-	k_sun_shade = klight_cloud(v_w);
+	k_sun_shade = klight_sun(v_w);
 	if (skylight_hole.z > 0.0 && length(v_w.xz - skylight_hole.xy) < skylight_hole.z) {
 		discard;
 	}

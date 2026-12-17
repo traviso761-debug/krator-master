@@ -17,6 +17,7 @@ render_mode cull_disabled, diffuse_burley, specular_schlick_ggx;
 #include "res://shaders/lib/klight.gdshaderinc"   // the sun under the sky's clouds (SHADER-PARITY.md row 1)
 // (1: a plant the fire cycle itself drew, the bloom: krator/fire/kburn_cycle.gd; the burn does not touch it)
 instance uniform float fire_skip = 0.0;
+global uniform float k_gao_on;   // 1 by default; 0 with --no-ground-ao (xanadu/xa_look.gd)
 
 uniform sampler2D albedo_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D data_tex : filter_linear_mipmap_anisotropic, repeat_enable;   // the same map, undecoded (gloss)
@@ -61,6 +62,7 @@ varying vec3 v_wn;
 varying float v_lod;
 varying float v_local_y;
 varying float v_dist_alpha;
+varying vec2 v_foot;   // (metres above the instance origin, metres from it across): lib ground AO (SHADER-PARITY.md row 5)
 
 vec3 bark_safe_n(vec3 v, vec3 fb) {
 	float l2 = dot(v, v);
@@ -104,17 +106,18 @@ void vertex() {
 		VERTEX = bark_hang(VERTEX, origin0, atm_time, hang_a);
 	}
 	if (wind_uv2) {
+		vec2 k_w = atm_wind_at(origin0.xz);   // the gusts, the same as foliage.gdshader's (coupled crowns)
 		// Coupled 1:1 with foliage.gdshader (`coupled_tree = true`) so tree limbs and foliage crowns sway as one connected unit!
 		vec3 origin = origin0;
 		float root_ph = dot(origin, vec3(0.131, 0.073, 0.117));
-		float on = step(1e-4, length(atm_wind));
-		float wk = mix(1.0, max(0.3, length(atm_wind)), on);
+		float on = step(1e-4, length(k_w));
+		float wk = mix(1.0, max(0.3, length(k_w)), on);
 		vec3 push = vec3(0.0);
 		if (UV2.y < -0.5) {
 			float h_u = clamp(v_local_y, 0.0, 1.0);
 			float wg = smoothstep(0.14, 0.72, h_u) * (0.35 + 0.65 * h_u);
 			float sc = length(MODEL_MATRIX[0].xyz);
-			vec3 lean = on * vec3(atm_wind.x, 0.0, atm_wind.y) * (0.9 + 0.6 * sin(atm_time * 0.45 + root_ph * 2.1));
+			vec3 lean = on * vec3(k_w.x, 0.0, k_w.y) * (0.9 + 0.6 * sin(atm_time * 0.45 + root_ph * 2.1));
 			vec3 carrier = vec3(
 				sin(atm_time * 0.9 + root_ph),
 				0.14 * sin(atm_time * 1.6 + root_ph * 0.6),
@@ -125,7 +128,7 @@ void vertex() {
 			float give = (1.0 - clamp(UV2.x, 0.0, 1.0));
 			give *= give;
 			float ph = root_ph + UV2.y * 1.25;
-			vec2 dir = length(atm_wind) > 1e-3 ? normalize(atm_wind) : vec2(0.85, 0.35);
+			vec2 dir = length(k_w) > 1e-3 ? normalize(k_w) : vec2(0.85, 0.35);
 			float s = sin(atm_time * 0.9 + ph) + 0.22 * sin(atm_time * 2.1 + ph * 1.7);
 			push = vec3(dir.x, 0.0, dir.y) * (wind_a * give * wk * (0.30 * (wk - 1.0) + s * 0.65));
 		}
@@ -137,6 +140,7 @@ void vertex() {
 	}
 	v_wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	v_wn = bark_safe_n(mat3(MODEL_MATRIX) * NORMAL, vec3(0.0, 1.0, 0.0));
+	v_foot = vec2(v_wp.y - origin0.y, length(v_wp.xz - origin0.xz));
 }
 
 void fragment() {
@@ -236,6 +240,11 @@ void fragment() {
 			bar.y = mix(bar.y, 0.88, moss_foot * 0.50);
 		}
 	}
+	// BIO._groundHook: the lowest 0.35 m of a trunk darkens to 0.72, a contact shade where the shadow map is coarse.
+	// The instance origin is the foot; a merged bucket's origin is not, so only within 3 m of it across
+	if (k_gao_on > 0.5 && !is_impostor && mode != 5 && v_foot.x > -0.25 && v_foot.y < 3.0) {
+		c *= mix(0.72, 1.0, smoothstep(0.0, 0.35, v_foot.x));
+	}
 	vec3 em_out = vec3(0.0);
 	if (mode == 1) {
 		c *= bark_irid(N, V, v_wp, atm_time, irid_a, irid_b);
@@ -281,8 +290,10 @@ void fragment() {
 	SPECULAR = is_impostor ? 0.10 : mix(0.16, 0.14, leaf_t);
 	AO = clamp(bar.x, 0.1, 1.0);
 	AO_LIGHT_AFFECT = is_impostor ? 0.0 : 0.54;
+	// snow above the ground's snow line on the limbs' upper faces and the far crowns (lib/ksnow)
+	ALBEDO = mix(ALBEDO, KSNOW_COLOR, ksnow(v_wp, N.y, leaf_t > 0.001 ? 0.6 : 0.85));
 	k_specular = SPECULAR;
-	k_sun_shade = klight_cloud(v_wp);
+	k_sun_shade = klight_sun(v_wp);
 	if (leaf_t > 0.001) {
 		vec3 nf_cup = FRONT_FACING ? N : -N;
 		float cup_gate = clamp(-dot(nf_cup, sdir_safe) * 0.65 + 0.35 * (1.0 - abs(dot(nf_cup, sdir_safe))), 0.0, 1.0);

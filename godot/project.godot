@@ -180,6 +180,30 @@ k_cloud_shade_on={
 "type": "float",
 "value": 0.0
 }
+k_hz_h={
+"type": "sampler2D",
+"value": ""
+}
+k_hz_box={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+k_hz_on={
+"type": "float",
+"value": 0.0
+}
+k_snow_line={
+"type": "float",
+"value": 99999.0
+}
+k_snow_soft={
+"type": "float",
+"value": 140.0
+}
+k_gao_on={
+"type": "float",
+"value": 1.0
+}
 k_surface={
 "type": "vec4",
 "value": Vector4(0, 0, 0, 0)

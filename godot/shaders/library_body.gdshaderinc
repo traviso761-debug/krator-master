@@ -299,8 +299,10 @@ void fragment() {
 	}
 	METALLIC = metal;
 	SPECULAR = specular_k;
+	// snow above the ground's snow line on roofs, sills and ledges (lib/ksnow)
+	ALBEDO = mix(ALBEDO, KSNOW_COLOR, ksnow(v_wp, length(v_wn) > 1e-5 ? normalize(v_wn).y : 0.0, 0.92));
 	k_specular = SPECULAR;
-	k_sun_shade = klight_cloud(v_wp);
+	k_sun_shade = klight_sun(v_wp);
 #ifdef K_LIB_CUTOUT
 	// the cut-out variant alone (library_cutout.gdshader): a shader that writes ALPHA at all leaves the opaque pass, and
 	// with it the depth prepass and early depth rejection
