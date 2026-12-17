@@ -17,6 +17,7 @@ const KTownNeeds := preload("res://krator/sim/town/ktown_needs.gd")
 const KTownWork := preload("res://krator/sim/town/ktown_work.gd")
 const KTownWalk := preload("res://krator/sim/town/ktown_walk.gd")
 const KTownPlaces := preload("res://krator/sim/town/ktown_places.gd")
+const KTownTask := preload("res://krator/sim/town/ktown_task.gd")
 
 var passed := 0
 var failed := 0
@@ -44,7 +45,11 @@ func _initialize() -> void:
 	_ledger()
 	_mover()
 	_carry()
+	_order_book()
+	_carriers()
 	_meals()
+	_meal_policy()
+	_task_chain()
 	_work()
 	_pressure()
 	_walk()
@@ -613,3 +618,164 @@ func _places() -> void:
 	reg.place_load["a"] = 3
 	var cands := [{"id": "a", "x": 1.0, "y": 0.0, "z": 0.0, "cap": 3}, {"id": "b", "x": 40.0, "y": 0.0, "z": 0.0, "cap": 2}]
 	ok("places: the nearest with room under its cap", reg.nearest_with_room(cands, Vector3.ZERO) == "b")
+
+
+## the one order book: one-load wants, standing wants, a destination's largest want, claims by kind, landing
+func _order_book() -> void:
+	var b := KTownCarry.book()
+	ok("book: a want under 2 kg is not posted", KTownCarry.want(b, "S", "A", "salt", 1.0).is_empty() and KTownCarry.wants(b).is_empty())
+	var w1 := KTownCarry.want(b, "S", "A", "salt", 20.0, {"due": 600.0})
+	var w2 := KTownCarry.want(b, "T", "A", "salt", 10.0, {"kind": "cart", "farm_note": "x"})
+	var w3 := KTownCarry.want(b, "S", "B", "tea", 5.0)
+	ok("book: a want has the one shape (good, kg, from, to, by when, claimed by)", int(w1["id"]) == 1 and str(w1["key"]) == "1"
+		and float(w1["due"]) == 600.0 and str(w1["by"]) == "" and float(w1["carrying"]) == 0.0 and str(w2["kind"]) == "cart"
+		and str(w2["farm_note"]) == "x", str(w1))
+	ok("book: the wants in posting order", KTownCarry.wants(b) == [w1, w2, w3])
+	ok("book: promised out of and coming into a place", absf(KTownCarry.promised_from(b, "S", "salt") - 20.0) < 1e-6
+		and absf(KTownCarry.coming_into(b, "A", "salt") - 30.0) < 1e-6)
+	ok("book: late past its due minute, never without one", KTownCarry.late(w1, 601.0) and not KTownCarry.late(w1, 600.0) and not KTownCarry.late(w3, 1e9))
+	var doors := {"S": Vector2(100, 0), "T": Vector2(60, 0)}
+	var door_of := func(id: String) -> Vector2: return doors[id]
+	var porter := KTownCarry.porter("p1")
+	var c1: Dictionary = KTownCarry.claim(b, Vector2.ZERO, door_of, "", "p1", porter)
+	ok("book: a porter does not take a cart's want (the nearer), takes the next", str(c1.get("from", "")) == "S" and str(c1["by"]) == "p1"
+		and str(w2["by"]) == "", str(c1))
+	var cart := KTownCarry.carrier("cart", "k1", {"cap_kg": 120.0, "cap_m3": 0.5})
+	ok("book: a cart takes the cart's want", is_same(KTownCarry.claim(b, Vector2.ZERO, door_of, "", "k1", cart), w2))
+	KTownCarry.take_up(w1, 12.0)
+	ok("book: taken up, the source owes less and the end still waits for it", absf(KTownCarry.promised_from(b, "S", "salt") - 8.0) < 1e-6
+		and absf(KTownCarry.coming_into(b, "A", "salt") - 30.0) < 1e-6)
+	KTownCarry.landed(w1, 12.0)
+	ok("book: landed, no longer owed or carried", absf(float(w1["kg"]) - 8.0) < 1e-6 and float(w1["carrying"]) == 0.0)
+	KTownCarry.reopen(b)
+	ok("book: the hour's plan keeps the claimed wants, drops the open", KTownCarry.wants(b) == [w1, w2])
+	KTownCarry.let_go(b, w1)
+	ok("book: one let go with a load left is open again", str(w1["by"]) == "" and KTownCarry.wants(b).size() == 2)
+	KTownCarry.landed(w1, 7.0)
+	KTownCarry.let_go(b, w1)
+	ok("book: one let go done leaves the book", KTownCarry.wants(b) == [w2])
+	KTownCarry.drop(b, {"id": -1, "from": "F", "to": "A", "g": "dates", "kg": 3.0, "by": "p9", "farm": true})
+	ok("book: dropping a load that was never on it changes nothing", KTownCarry.wants(b) == [w2])
+	# a hoist: only between its two ends
+	var hoist := KTownCarry.carrier("hoist", "h0", {"cap_kg": 400.0, "ends": ["foot", "head"]})
+	var wh := KTownCarry.want(b, "foot", "head", "tea", 50.0, {"kind": "hoist"})
+	var wx := KTownCarry.want(b, "foot", "quay", "tea", 50.0, {"kind": "hoist"})
+	ok("book: a hoist takes a want between its ends, not past them", KTownCarry.can_take(hoist, wh) and not KTownCarry.can_take(hoist, wx)
+		and not KTownCarry.can_take(porter, wh) and KTownCarry.can_take({}, wx))
+	# standing wants (Battered Port's orders on the book)
+	var s := KTownCarry.book()
+	ok("book: a standing want for nothing is not opened", not KTownCarry.standing(s, "S", "A", "salt", 0.3) and KTownCarry.wants(s).is_empty())
+	ok("book: a standing want opens with its own fields", KTownCarry.standing(s, "S", "A", "salt", 40.0, {"pay": 0.5, "tier": "cove"})
+		and str((KTownCarry.wants(s)[0] as Dictionary)["tier"]) == "cove")
+	ok("book: set again it opens nothing new", not KTownCarry.standing(s, "S", "A", "salt", 30.0) and KTownCarry.wants(s).size() == 1)
+	var sw := KTownCarry.want_of(s, KTownCarry.order_key("S", "A", "salt"))
+	KTownCarry.take_up(sw, 18.0)
+	ok("book: a standing want asks its amount less what it carries", absf(KTownCarry.asked(sw) - 12.0) < 1e-6 and float(sw["pay"]) == 0.5)
+	KTownCarry.standing(s, "S", "A", "salt", 0.0)
+	ok("book: wanting nothing, it stays while its load is out", KTownCarry.wants(s).size() == 1 and absf(float(sw["kg"]) - 18.0) < 1e-6)
+	KTownCarry.landed(sw, 18.0)
+	KTownCarry.prune(s)
+	ok("book: landed and wanting nothing, it closes", KTownCarry.wants(s).is_empty())
+	# a destination's largest want (Skywatch's)
+	var m := KTownCarry.book()
+	KTownCarry.want_most(m, "A", "salt", 10.0, "S")
+	KTownCarry.want_most(m, "A", "salt", 6.0)
+	KTownCarry.want_most(m, "B", "tea", 0.2)
+	var ma := KTownCarry.want_of(m, "A|salt")
+	ok("book: a destination's largest want is kept, a tiny one not posted", KTownCarry.wants(m).size() == 1 and absf(float(ma["kg"]) - 10.0) < 1e-6
+		and str(ma["from"]) == "S")
+	KTownCarry.less(m, "A|salt", 9.8)
+	KTownCarry.prune(m)
+	ok("book: less what is on its way, and nothing left to want", KTownCarry.wants(m).is_empty())
+	# the old board is the same records
+	var jobs: Array = []
+	KTownCarry.add_job(jobs, 0, "S", "A", "salt", 20.0)
+	ok("book: the old board's jobs are wants", (jobs[0] as Dictionary).has_all(["id", "key", "from", "to", "g", "kg", "due", "by", "carrying", "kind"]))
+
+
+## carrier kinds: a porter's strength, a cart's bed by mass and volume, a team's strengths summed, a ship's hold
+func _carriers() -> void:
+	var p := KTownCarry.porter("p", "elder")
+	ok("carriers: a porter is its strength", str(p["kind"]) == "porter" and absf(float(p["cap_kg"]) - 12.0) < 1e-6 and absf(KTownCarry.room_of(p, "salt") - 12.0) < 1e-6)
+	var cart := KTownCarry.carrier("cart", "k", {"cap_kg": 400.0, "cap_m3": 1.0})
+	var dens := {"wool": 150.0, "salt": 1200.0}
+	ok("carriers: a cart of wool fills by volume, of salt by mass", absf(KTownCarry.room_of(cart, "wool", dens) - 150.0) < 1e-6
+		and absf(KTownCarry.room_of(cart, "salt", dens) - 400.0) < 1e-6)
+	KTownCarry.load_add(cart["load"], "wool", 75.0)
+	ok("carriers: half a bed of wool leaves half the volume", absf(KTownCarry.room_of(cart, "wool", dens) - 75.0) < 1e-6
+		and absf(KTownCarry.room_of(cart, "salt", dens) - 325.0) < 1e-6 and absf(KTownCarry.load_m3(cart["load"], dens) - 0.5) < 1e-6)
+	ok("carriers: a good with no density is bounded by mass alone", absf(KTownCarry.room_of(cart, "relic", dens) - 325.0) < 1e-6)
+	var t := KTownCarry.team("t", [KTownCarry.porter("a"), KTownCarry.porter("b"), KTownCarry.porter("c", "child")])
+	ok("carriers: a team carries its members' strengths summed", str(t["kind"]) == "team" and absf(float(t["cap_kg"]) - 68.0) < 1e-6
+		and (t["members"] as Array).size() == 3)
+	var ship := KTownCarry.carrier("ship", "s", {"cap_kg": 8000.0, "vessel": "lugger"})
+	ok("carriers: a ship's hold with the host's own fields", absf(KTownCarry.room_of(ship, "salt") - 8000.0) < 1e-6 and str(ship["vessel"]) == "lugger"
+		and float(ship["cap_m3"]) < 0.0)
+
+
+## meal policies: by the meter, by the time since fed, by dishes out of a store
+func _meal_policy() -> void:
+	var meter := KTownNeeds.meal_policy("meter")
+	ok("meal policy: by the meter, hungry under LOW", KTownNeeds.hungry(meter, {"needs": {"eat": 0.3}}, 0.0)
+		and not KTownNeeds.hungry(meter, {"needs": {"eat": 0.35}}, 0.0))
+	var fed := KTownNeeds.meal_policy("fed_time", {"hungry_min": 390.0, "fed_day_min": 840.0})
+	var monk := {"fed_min": 0.0, "meal_try": -1e9}
+	ok("meal policy: by the time since fed", not KTownNeeds.hungry(fed, monk, 389.0) and KTownNeeds.hungry(fed, monk, 390.0))
+	var soon := {"meal_soon": func(_c: Dictionary) -> bool: return true}
+	ok("meal policy: a meal due soon is waited for", not KTownNeeds.hungry(fed, monk, 400.0, soon))
+	var today := {"fed_today": func(_c: Dictionary) -> bool: return true}
+	ok("meal policy: one the timetable feeds today waits the longer span", not KTownNeeds.hungry(fed, monk, 800.0, today) and KTownNeeds.hungry(fed, monk, 840.0, today))
+	monk["meal_try"] = 380.0
+	ok("meal policy: a try is not repeated within the hour", not KTownNeeds.hungry(fed, monk, 400.0) and KTownNeeds.hungry(fed, monk, 440.0))
+	KTownNeeds.fed(fed, monk, 500.0)
+	ok("meal policy: fed keeps the minute", float(monk["fed_min"]) == 500.0 and absf(KTownNeeds.since_fed(fed, monk, 560.0) - 60.0) < 1e-9
+		and KTownNeeds.since_fed(meter, monk, 560.0) == -1.0)
+	var store := KTownNeeds.meal_policy("store", {"dishes": ["rice", "bread", "tea"], "ease_full": {"eat": 76.0, "drink": 32.0}, "ease_one": {"eat": 42.0}})
+	var shelf := {"rice": 0.1, "bread": 1.0, "tea": 1.0}
+	var draw := func(g: String, por: float) -> float:
+		var got: float = minf(float(shelf.get(g, 0.0)), por)
+		shelf[g] = float(shelf.get(g, 0.0)) - got
+		return got
+	var portion := func(_g: String) -> float: return 0.3
+	var nd := KTownNeeds.dishes_from(store, draw, portion)
+	ok("meal policy: dishes drawn in order, a short one not counted, stopping at a full meal", nd == 2 and absf(float(shelf["tea"]) - 0.7) < 1e-9
+		and absf(float(shelf["rice"])) < 1e-9, str(shelf))
+	ok("meal policy: a full meal and a single dish ease by the policy", (KTownNeeds.meal_ease(store, 2) as Dictionary)["drink"] == 32.0
+		and (KTownNeeds.meal_ease(store, 1) as Dictionary)["eat"] == 42.0 and KTownNeeds.meal_ease(store, 0).is_empty())
+
+
+## the choice of task: the steps asked in order, gates, a policy that passes, one that set the task itself, the fallback
+func _task_chain() -> void:
+	var seen: Array = []
+	var steps := {
+		"night": KTownTask.step(func(_c: Dictionary, t: Dictionary) -> bool: return bool(t["night"]),
+			func(c: Dictionary, _t: Dictionary) -> Dictionary: return KTownTask.task(str(c["home"]), "SLEEP", 420.0)),
+		"drink": KTownTask.need_step("drink", func(_c: Dictionary, _t: Dictionary) -> Dictionary: return KTownTask.task("well", "DRINK", 6.0)),
+		"eat": KTownTask.meal_step(KTownNeeds.meal_policy("meter"), func(_c: Dictionary, _t: Dictionary) -> Dictionary: return KTownTask.task("", "EAT", 25.0)),
+		"raid": KTownTask.step(Callable(), func(c: Dictionary, _t: Dictionary) -> Dictionary:
+			seen.append(c["id"])
+			return KTownTask.done() if bool(c.get("alarm", false)) else {}),
+		"work": KTownTask.step(func(_c: Dictionary, t: Dictionary) -> bool: return KTownTask.in_window(float(t["h"]), [8, 17]),
+			func(_c: Dictionary, _t: Dictionary) -> Dictionary: return {}),   # (no post today: passes)
+	}
+	var ch := KTownTask.chain(steps, ["raid", "night", "drink", "eat", "heat", "work"],
+		func(c: Dictionary, _t: Dictionary) -> Dictionary: return KTownTask.task(str(c["home"]), "RELAX", 40.0))
+	var c := {"id": "a", "home": "h", "needs": {"eat": 0.2, "drink": 0.2}}
+	var known := func(id: String) -> bool: return id in ["h", "well"]
+	var t := KTownTask.choose(ch, c, {"h": 10.0, "night": false, "n": c["needs"]})
+	ok("task: drink comes before eat (KTownNeeds.pressing's order)", str(t["step"]) == "drink" and str(t["dest"]) == "well" and seen == ["a"])
+	c["needs"] = {"eat": 0.2, "drink": 0.9}
+	t = KTownTask.settle(KTownTask.choose(ch, c, {"h": 10.0, "night": false, "n": c["needs"]}), known, "h")
+	ok("task: a task with no place is settled at home", str(t["step"]) == "eat" and str(t["dest"]) == "h")
+	t = KTownTask.choose(ch, c, {"h": 23.0, "night": true, "n": c["needs"]})
+	ok("task: the night before the needs", str(t["step"]) == "night" and str(t["act"]) == "SLEEP")
+	c["alarm"] = true
+	t = KTownTask.settle(KTownTask.choose(ch, c, {"h": 23.0, "night": true, "n": c["needs"]}), known, "h")
+	ok("task: a host's own step first in its order, the task set by the policy itself", bool(t.get("done", false)) and str(t["step"]) == "raid")
+	c.erase("alarm")
+	c["needs"] = {"eat": 0.9, "drink": 0.9}
+	t = KTownTask.choose(ch, c, {"h": 10.0, "night": false, "n": c["needs"]})
+	ok("task: a policy that passes goes on to the next; none left is the fallback", str(t["step"]) == "fallback" and str(t["act"]) == "RELAX")
+	ok("task: a chain with no fallback answers nothing", KTownTask.choose(KTownTask.chain({}, KTownTask.ORDER), c, {}).is_empty())
+	ok("task: the night window wraps midnight", KTownTask.is_night(23.0) and KTownTask.is_night(3.0) and not KTownTask.is_night(4.5) and not KTownTask.is_night(12.0))
+	ok("task: the default order is the needs before the day", KTownTask.ORDER == ["night", "drink", "eat", "heat", "errand", "work", "social", "rest"])

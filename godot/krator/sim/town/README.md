@@ -19,14 +19,76 @@ no `class_name`.
 | `ktown_rota.gd` | shifts, sleeping hours, days off, 24-hour role schedules with a week | `77-sim-0-core.js` SIM.sched, `77-sim-3-actors.js` schedOf |
 | `ktown_abstract.gd` | a town nobody is watching: people, trades and stores as books, on all the rules above | `77-sim-7-lod.js` |
 | `ktown_trade.gd` | a carrier between two abstract towns: loads the surplus, lands it where it is short | `77-sim-6-trade.js` |
-| `ktown_needs.gd` | (static) the satisfaction meters Esper, Battered Port and Erewhon share (`decay`, `drain`, `low`, `pressing`) and meals (`eat_from` a larder, pail or bag, `food_kg`, `buy_kg`); (an instance) need meters with traits (eat, drink, sleep, company, wash, voice): pressure 0-100 rising by the hour, filled by acts, met by meals; mood modifiers that fade; happiness, its band, work efficiency, loyalty, a census by key | Loj Twenny `40-lt-sim.js` LTS.NEEDS |
-| `ktown_carry.gd` | carriers: loads bounded by strength (`CARRY_KG`) or burden (`pack_cap`, `burden_room`, `fits`); room on arrival (`room_left`, `coming_in`); Esper's job board (`add_job`, `claim_nearest`, `release`, `claimed_from`, `coming_to`); Battered Port's standing orders (`order`, `order_take`, `order_set_down`, `order_prune`); Skywatch's wants by destination (`want_add`, `want_less`, `want_prune`) and Longsong's haul levels (`neediest`) | Esper `_plan_jobs`, Battered Port `deliveries`, Skywatch `_plan_hauls`, Longsong `_porter_decide` |
+| `ktown_needs.gd` | (static) the satisfaction meters Esper, Battered Port and Erewhon share (`decay`, `drain`, `low`, `pressing`) and meals (`eat_from` a larder, pail or bag, `food_kg`, `buy_kg`); meal policies (`meal_policy`: by the meter, by the time since fed, by dishes out of a store; `hungry`, `fed`, `dishes_from`, `meal_ease`); (an instance) need meters with traits (eat, drink, sleep, company, wash, voice): pressure 0-100 rising by the hour, filled by acts, met by meals; mood modifiers that fade; happiness, its band, work efficiency, loyalty, a census by key | Loj Twenny `40-lt-sim.js` LTS.NEEDS |
+| `ktown_carry.gd` | carriers: loads bounded by strength (`CARRY_KG`) or burden (`pack_cap`, `burden_room`, `fits`); room on arrival (`room_left`, `coming_in`); the one order book (`book`, `want`, `standing`, `want_most`, `claim`, `take_up`, `landed`, `let_go`, `reopen`, `promised_from`, `coming_into`) and its carrier kinds (`carrier`, `porter`, `team`, `room_of` by kg and m3, `can_take`); the old calls (Esper's jobs, Battered Port's orders, Skywatch's wants) as wrappers until each town moves; Longsong's haul levels (`neediest`) | Esper `_plan_jobs`, Battered Port `deliveries`, Skywatch `_plan_hauls`, Longsong `_porter_decide` |
+| `ktown_task.gd` | the choice of task: one chain of steps in the needs' order (night, drink, eat, heat, errand, work, social, rest), each a gate and the host's policy, the host's own steps in its own order, a fallback; `settle` sends a task with no place home | Esper `_choose_task` |
 | `ktown_work.gd` | work: the hands present at a post (`hands_present`, `present_by_place`), their share of the posts (`crew_share`), the governor's rate (`rate`), the inputs on hand (`inputs_limit`, `inputs_cap`) | Esper `_produce_hour` |
 | `ktown_unrest.gd` | a people's unrest at midnight from its happiness pool by key: stages (grumble, demand, strike, treason), demands for goods or a new ruler answered by the host, strikes, the moods that follow | Loj Twenny `40-lt-sim.js` unrest |
 | `ktown_meetings.gd` | meetings on a calendar (the weekly loj meeting, the yearly Big Meeting): called ahead, sitting, hands counted, a cheer; `summon` a meeting out of the calendar (a steward's), `held_at` its record | Loj Twenny `40-lt-sim.js` meetings |
 | `ktown_walk.gd` | the walk graph: nodes with a tag (a tier, a side of the wall, "road") and an optional name, edges with a cost and a kind (stair, tunnel, road, hoist); the nearest node (exact on a grid, by tag, the climb weighed), the nearest on the same level (Longsong); routes by AStar3D on a native graph or A* in script, next-hop trees and the lanes from a node (Dijkstra), all cached; pieces joined; the walk between two places cached by the pair | Longsong's AStar3D and grid, Battered Port's edge kinds, trees and pieces, Esper's lane search, Skywatch's roads |
 | `ktown_places.gd` | places as records: by act, open by the hours, the nearest open place by the line or by the walk; standing slots and the town-wide stand grid (no two stands within 0.7 m); Longsong's spot shares and its places' load; one bed a sleeper, the rest away | Esper's and Battered Port's slots and stands, Longsong's spots and beds |
 | `ktown_crisis.gd` | crises (blight, flood, fever): a kind of works' output cut for some days, the mood it costs | Loj Twenny PLAN.md 1.2, the blight |
+
+## For the town sessions of step 7: becoming a host (RECONCILE.md step 7a)
+
+Esper is the worked example (`godot/esper/es_sim_layer.gd`: `book`, `_build_task_chain`, `_choose_task`). A town on
+the shared modules keeps its places, people and stores as Dictionaries and hands them to these rules; it writes no
+engine of its own.
+
+**The order book (`ktown_carry.gd`).** Every move of goods between two stocks is a WANT on one book:
+
+```gdscript
+var book := KTownCarry.book()                                    # {"seq", "wants": {key: want}}, posting order kept
+KTownCarry.want(book, from, to, g, kg, {due = 600.0, kind = "cart"})   # one load (Esper's job); {} under min_kg (2)
+KTownCarry.standing(book, from, to, g, q, {pay = 0.5, tier = "rim"})  # one a (from, to, good), set to the hour's want
+KTownCarry.want_most(book, to, g, q, from)                       # a destination's largest want of the hour
+var w := KTownCarry.claim(book, here, door_of, own_place, carrier_id, carrier)  # the nearest open want it can take
+KTownCarry.take_up(w, kg)      # out of the source, on its way   (promised_from falls; coming_into does not)
+KTownCarry.landed(w, kg)       # set down at the end             (pay the end's `w.pay` a unit here)
+KTownCarry.let_go(book, w)     # done (under 2 kg left) it goes; else it is open again
+KTownCarry.reopen(book)        # the hour's plan: open wants go, claimed ones stay
+```
+
+A want is `{id, key, from, to, g, kg, due, by, carrying, claimed, kind, pay}` plus any field of the host's own: `kg`
+is what is owed to `to` and not yet landed, `carrying` the part of it on its way, `by` the carrier that claimed it
+whole, `claimed` the kg claimed of a standing want several carriers share, `due` the game minute it is wanted by (-1
+none), `kind` the carrier kind it needs ("" any). Carriers are records too: `KTownCarry.carrier(kind, id, {cap_kg,
+cap_m3, ends, members, ...})` with kinds `porter` (`porter(id, age)`: its strength), `cart` (bed kg and m3), `team`
+(`team(id, members)`: strengths summed), `hoist` (`ends`: it takes only wants between its two places) and `ship`
+(its hold). `room_of(carrier, g, density)` is CARGO.md's min(kg left, m3 left x density); `can_take(carrier, want)` its
+kind and ends.
+
+Moving a town onto it: Battered Port's `deliveries` become `standing` wants (its `q` is `asked(w)`, its `claimed`
+and `carrying` the want's own, `order_set_down` is `landed`, `order_prune` is `prune`); Skywatch's `_haul_wants`
+become `want_most` (its `qty` is `kg`, `dst` is `to`, `src` is `from`; `want_less` is `less(book, to + "|" + g, q)`).
+The old calls stay as wrappers on their old shapes until a town moves: delete them when the last caller is gone.
+Esper's board records no `carrying` yet (a fetched load counts at its source until it lands, its numbers before this
+step); a host that calls `take_up` gets the true promise.
+
+**The choice of task (`ktown_task.gd`).** A chain of steps asked in order; the first that answers sets the task:
+
+```gdscript
+var chain := KTownTask.chain({
+	"night": KTownTask.step(func(c, t): return t["night"], _task_sleep),   # gate, then the town's policy
+	"drink": KTownTask.need_step("drink", _task_drink),                    # gated on the meter under KTownNeeds.LOW
+	"eat":   KTownTask.meal_step(KTownNeeds.meal_policy("meter"), _task_eat),
+	"raid":  KTownTask.step(Callable(), _raid_policy),                     # a town's own step, no gate
+}, ["raid", "night", "drink", "eat", "work", "social", "rest"], _task_idle)
+var task := KTownTask.settle(KTownTask.choose(chain, c, ctx), places.has, home)
+```
+
+A policy returns `{}` to pass, `KTownTask.task(dest, act, dur)`, or `KTownTask.done()` when it set the task itself (a
+claimed load, a pack at the larder). Build `ctx` once a choice (the hour, the needs, the household, the night) so no
+step works it out twice. `KTownTask.ORDER` is the default order; put a town's own steps (a raid, a moot, a hoist's
+crew) where they belong in its own. Keep the policies' bodies as they were and the audit will not move: Esper's
+moved with no line of its audit changed.
+
+**Meal policies (`ktown_needs.gd`, the hooks only).** `meal_policy("meter")` (Esper, Battered Port, Erewhon: the eat
+meter under LOW), `meal_policy("fed_time", {hungry_min, fed_day_min, retry_min, fed_key, try_key})` (Longsong: the
+minutes since fed, waiting for a timetabled meal through the host's `meal_soon(c)` and `fed_today(c)`; `fed` keeps
+the minute) and `meal_policy("store", {dishes, want_n, min_share, ease_full, ease_one})` (Skywatch: `dishes_from`
+with the host's `draw(good, portion)`, then `ease(needs, meal_ease(pol, n))`). `hungry(pol, c, now, hooks)` is the
+eat step's gate. Longsong and Skywatch are not on them yet.
 
 ## Skywatch (`godot/skywatch/sw_sim_layer.gd`)
 
