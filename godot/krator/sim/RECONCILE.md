@@ -590,7 +590,8 @@ The audit comes first, so every later step is measured. Each step keeps every to
         float` (Skywatch weights a hand by its efficiency x its trade's pace by skill), so Skywatch's
         `_tick_hourly_production` loop can go.
      2. `KGamePace.ACT_MIN` has no CONTEMPLATE row (Skywatch's prayer and stargazing, 38 min; a vigil 30 to 45):
-        the owner to say whether it is an everyday act (one row for every town) or a host rule.
+        the owner (2026-12-17): standard between towns, but it can differ by type. So one row per kind in
+        `ACT_MIN`, shared by every town: daily prayers shorter than a stargazing session, a vigil its own row.
      3. `KTownCarry`'s old wrappers `want_add`, `want_less`, `want_prune` have no caller once Skywatch's branch is
         merged (it moved to `want_most` / `less` / `prune`): delete them.
 8. **The thin layers.** Lizardmen and Warden take the shared crowd and books when they get a real economy; until then
