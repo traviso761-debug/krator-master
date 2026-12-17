@@ -28,6 +28,8 @@ extends Node3D
 const KratorSimCrowdScript := preload("res://krator/sim_crowd.gd")
 const EsperClimate := preload("res://esper/es_climate.gd")
 const EsperInteriors := preload("res://esper/es_interiors.gd")
+const KTownWalk := preload("res://krator/sim/town/ktown_walk.gd")
+const KTownPlaces := preload("res://krator/sim/town/ktown_places.gd")
 const LANCERS := 20
 
 ## the paces, metres a game minute, at the drawn speed under the game's 1x clock (KGamePace: a game day in 72 real minutes, a
@@ -90,9 +92,10 @@ var crowd: Node3D = null
 
 var places := {}               # id -> place
 var place_ids: Array = []
-var nav_pts := PackedVector2Array()
-var nav_adj: Array = []         # [ [ [j, dist], ... ], ... ]
-var _route_cache := {}
+## the street graph (krator/sim/town/ktown_walk.gd, 40 m cells; a node's tag its side of the wall: "in", "out" or "gate")
+## and the places' questions, slots and the stand grid (ktown_places.gd)
+var walk = KTownWalk.new(40.0)
+var places_reg = KTownPlaces.new(places, place_ids)
 var citizens: Array = []
 var households: Array = []
 var caravans: Array = []
@@ -230,98 +233,54 @@ func _h(a: int, b: int, c: int = 0) -> float:
 
 
 # ================================================================================================================ navigation
+static func _v3(p: Vector2) -> Vector3:
+	return Vector3(p.x, 0.0, p.y)
+
+
+## a node's place on the flat
+func nav_pt(i: int) -> Vector2:
+	var v: Vector3 = walk.pos[i]
+	return Vector2(v.x, v.z)
+
+
 func _nav_add(p: Vector2) -> int:
-	for i in range(nav_pts.size()):
-		if nav_pts[i].distance_squared_to(p) < 9.0:
-			return i
-	nav_pts.append(p)
-	nav_adj.append([])
-	return nav_pts.size() - 1
+	return walk.add_merged(_v3(p), 3.0)
 
 
 func _nav_link(a: int, b: int) -> void:
-	if a == b:
-		return
-	var d: float = nav_pts[a].distance_to(nav_pts[b])
-	for e: Array in nav_adj[a]:
-		if int(e[0]) == b:
-			return
-	(nav_adj[a] as Array).append([b, d])
-	(nav_adj[b] as Array).append([a, d])
+	walk.link(a, b)
 
 
 func _nav_line(pts: Array, step: float) -> Array:
-	var ids: Array = []
-	for i in range(pts.size() - 1):
-		var a := Vector2(float((pts[i] as Array)[0]), float((pts[i] as Array)[1]))
-		var b := Vector2(float((pts[i + 1] as Array)[0]), float((pts[i + 1] as Array)[1]))
-		var n: int = maxi(1, int(ceil(a.distance_to(b) / step)))
-		for k in range(n):
-			ids.append(_nav_add(a.lerp(b, float(k) / n)))
-	ids.append(_nav_add(Vector2(float((pts[-1] as Array)[0]), float((pts[-1] as Array)[1]))))
-	for i in range(ids.size() - 1):
-		_nav_link(int(ids[i]), int(ids[i + 1]))
-	return ids
-
-
-var _nav_grid := {}     # 40 m cells -> node ids (built once the graph is done)
+	var P: Array = []
+	for q: Variant in pts:
+		P.append(Vector3(float((q as Array)[0]), 0.0, float((q as Array)[1])))
+	return walk.add_line(P, step, 3.0)
 
 
 var _zone_poly := PackedVector2Array()
-var _nav_side := PackedByteArray()   # 1 inside the wall, 0 outside, 2 a gate (either)
 
 
 func inside_wall(p: Vector2) -> bool:
 	return Geometry2D.is_point_in_polygon(p, _zone_poly)
 
 
+## each node's side of the wall (its tag), so no first or last leg of a route crosses the wall
 func _build_nav_grid() -> void:
-	_nav_grid = {}
-	_nav_side.resize(nav_pts.size())
 	var gate_ids := {}
 	for g_v: Variant in (laid.get("gates", []) as Array):
 		gate_ids[int((g_v as Dictionary).get("nav", -1))] = true
-	for i in range(nav_pts.size()):
-		_nav_side[i] = 2 if gate_ids.has(i) else (1 if inside_wall(nav_pts[i]) else 0)
-	for i in range(nav_pts.size()):
-		var k := Vector2i(int(floor(nav_pts[i].x / 40.0)), int(floor(nav_pts[i].y / 40.0)))
-		if not _nav_grid.has(k):
-			_nav_grid[k] = []
-		(_nav_grid[k] as Array).append(i)
+	for i in range(walk.size()):
+		walk.set_tag(i, "gate" if gate_ids.has(i) else ("in" if inside_wall(nav_pt(i)) else "out"))
 
 
-## the nearest graph node on the same side of the wall as `p` (side -1: either), so no first or last leg crosses the wall
+## the nearest graph node on the same side of the wall as `p` (side -1: either; a gate is on both)
 func nearest_nav(p: Vector2, side: int = -1) -> int:
-	if not _nav_grid.is_empty():
-		var k := Vector2i(int(floor(p.x / 40.0)), int(floor(p.y / 40.0)))
-		for r in range(0, 6):
-			var best_g := -1
-			var bd_g := 1e18
-			for dx in range(-r, r + 1):
-				for dz in range(-r, r + 1):
-					for i: int in _nav_grid.get(k + Vector2i(dx, dz), []):
-						if side >= 0 and _nav_side[i] != side and _nav_side[i] != 2:
-							continue
-						var d: float = nav_pts[i].distance_squared_to(p)
-						if d < bd_g:
-							bd_g = d
-							best_g = i
-			# a hit at ring r is final once ring r+1 cannot be nearer (r * 40 m out)
-			if best_g >= 0 and sqrt(bd_g) <= float(r) * 40.0:
-				return best_g
-	var best := -1
-	var bd := 1e18
-	for i in range(nav_pts.size()):
-		if side >= 0 and not _nav_side.is_empty() and _nav_side[i] != side and _nav_side[i] != 2:
-			continue
-		var d: float = nav_pts[i].distance_squared_to(p)
-		if d < bd:
-			bd = d
-			best = i
-	return best
+	return walk.nearest(_v3(p), [] if side < 0 else (["in", "gate"] if side == 1 else ["out", "gate"]))
 
 
 func _build_nav() -> void:
+	walk.reopen = true
 	for p_v: Variant in (laid.get("zone", []) as Array):
 		_zone_poly.append(Vector2(float((p_v as Array)[0]), float((p_v as Array)[1])))
 	for w_v: Variant in (laid.get("ways", []) as Array):
@@ -347,7 +306,7 @@ func _build_nav() -> void:
 		var best_r := -1
 		var bdr := 1e18
 		for r_v: Variant in ring_ids:
-			var dd: float = nav_pts[int(r_v)].distance_squared_to(outp)
+			var dd: float = nav_pt(int(r_v)).distance_squared_to(outp)
 			if dd < bdr and int(r_v) != oi:
 				bdr = dd
 				best_r = int(r_v)
@@ -357,7 +316,7 @@ func _build_nav() -> void:
 	for t_k: String in (gmeta.get("tracks", {}) as Dictionary).keys():
 		var tr: Array = (gmeta["tracks"] as Dictionary)[t_k]
 		var ids := _nav_line(tr.slice(0, mini(tr.size(), 40)), 40.0)
-		_nav_link(int(ids[0]), nearest_nav_in(nav_pts[int(ids[0])], int(ids[0])))
+		_nav_link(int(ids[0]), nearest_nav_in(nav_pt(int(ids[0])), int(ids[0])))
 
 
 ## the field banks (2026-12-12, the short-trips plan): the gardens are open ground, walked along their banks. Each field's gate
@@ -379,39 +338,38 @@ func _link_fields() -> void:
 	for g_v: Variant in (laid.get("gates", []) as Array):
 		if (g_v as Dictionary).has("nav_out"):
 			outs.append(int((g_v as Dictionary)["nav_out"]))
-	var n0 := nav_pts.size()
+	var n0: int = walk.size()
 	var bank_ids := {}
 	for v: Variant in nodes.values():
 		bank_ids[int(v)] = true
 	for id: String in fids:
 		var a: int = nodes[id]
-		var pa: Vector2 = nav_pts[a]
+		var pa: Vector2 = nav_pt(a)
 		var near: Array = []
 		for id2: String in fids:
 			if id2 != id:
-				var d: float = pa.distance_to(nav_pts[int(nodes[id2])])
+				var d: float = pa.distance_to(nav_pt(int(nodes[id2])))
 				if d <= BANK_NEAR_M:
 					near.append([d, int(nodes[id2])])
 		near.sort_custom(func(x: Array, y: Array) -> bool: return float(x[0]) < float(y[0]))
 		for k in range(mini(4, near.size())):
-			if _open_line(pa, nav_pts[int(near[k][1])]):
+			if _open_line(pa, nav_pt(int(near[k][1]))):
 				_nav_link(a, int(near[k][1]))
 		for o: int in outs:
-			if pa.distance_to(nav_pts[o]) <= BANK_GATE_M and _open_line(pa, nav_pts[o]):
+			if pa.distance_to(nav_pt(o)) <= BANK_GATE_M and _open_line(pa, nav_pt(o)):
 				_nav_link(a, o)
 		# and the nearest point of the path round the wall
 		var best := -1
 		var bd := 1e18
 		for i in range(n0):
-			if i == a or inside_wall(nav_pts[i]):
+			if i == a or inside_wall(nav_pt(i)):
 				continue
-			var d2: float = nav_pts[i].distance_squared_to(pa)
+			var d2: float = nav_pt(i).distance_squared_to(pa)
 			if d2 < bd and not bank_ids.has(i):
 				bd = d2
 				best = i
-		if best >= 0 and _open_line(pa, nav_pts[best]):
+		if best >= 0 and _open_line(pa, nav_pt(best)):
 			_nav_link(a, best)
-	_route_cache.clear()
 	_build_nav_grid()
 
 
@@ -427,64 +385,28 @@ func _open_line(a: Vector2, b: Vector2) -> bool:
 func nearest_nav_in(p: Vector2, not_id: int) -> int:
 	var best := -1
 	var bd := 1e18
-	for i in range(nav_pts.size()):
+	for i in range(walk.size()):
 		if i == not_id:
 			continue
-		var d: float = nav_pts[i].distance_squared_to(p)
+		var d: float = nav_pt(i).distance_squared_to(p)
 		if d < bd:
 			bd = d
 			best = i
 	return best
 
 
-## A* over the street graph; a route is a polyline of Vector2 from a to b (cached by node pair)
+## a route is a polyline of Vector2 from a to b, over the street graph's cheapest way between the nodes nearest them on
+## their sides of the wall (krator/sim/town/ktown_walk.gd, cached by the pair)
 func find_route(a: Vector2, b: Vector2) -> Array:
 	var na := nearest_nav(a, 1 if inside_wall(a) else 0)
 	var nb := nearest_nav(b, 1 if inside_wall(b) else 0)
-	var key := na * 100000 + nb
-	var mid: Array = []
-	if _route_cache.has(key):
-		mid = _route_cache[key]
-	else:
-		var open := {na: true}
-		var g := {na: 0.0}
-		var prev := {}
-		var f := {na: nav_pts[na].distance_to(nav_pts[nb])}
-		var found := false
-		var guard := 0
-		while not open.is_empty() and guard < 20000:
-			guard += 1
-			var cur := -1
-			var cf := 1e18
-			for k: int in open.keys():
-				if float(f[k]) < cf:
-					cf = float(f[k])
-					cur = k
-			if cur == nb:
-				found = true
-				break
-			open.erase(cur)
-			for e: Array in nav_adj[cur]:
-				var j: int = int(e[0])
-				var ng: float = float(g[cur]) + float(e[1])
-				if ng < float(g.get(j, 1e18)):
-					g[j] = ng
-					prev[j] = cur
-					f[j] = ng + nav_pts[j].distance_to(nav_pts[nb])
-					open[j] = true
-		if not found:
-			metrics["route_failures"] += 1
-			mid = []
-		else:
-			var path: Array = [nb]
-			while path[-1] != na:
-				path.append(prev[path[-1]])
-			path.reverse()
-			for k in path:
-				mid.append(nav_pts[int(k)])
-		_route_cache[key] = mid
+	var f0 := int(walk.metrics["route_fail"])
+	var ids: PackedInt32Array = walk.route_ids(na, nb)
+	if int(walk.metrics["route_fail"]) > f0:
+		metrics["route_failures"] += 1
 	var out: Array = [a]
-	out.append_array(mid)
+	for k: int in ids:
+		out.append(nav_pt(k))
 	out.append(b)
 	return out
 
@@ -756,54 +678,9 @@ func _give_works(adults: Array, work_ids: Array) -> void:
 			on_field[best] = int(on_field.get(best, 0)) + 1
 
 
-## metres along the lanes from every nav point to nav point n (Dijkstra on the walk graph, a binary heap)
+## metres along the lanes from every nav point to nav point n (Dijkstra on the walk graph)
 func _nav_dist_from(n: int) -> PackedFloat32Array:
-	var d := PackedFloat32Array()
-	d.resize(nav_pts.size())
-	d.fill(1.0e9)
-	if n < 0 or n >= nav_pts.size():
-		return d
-	d[n] = 0.0
-	var heap: Array = [[0.0, n]]
-	while not heap.is_empty():
-		var top: Array = heap[0]
-		var last: Array = heap.pop_back()
-		if not heap.is_empty():
-			heap[0] = last
-			var i := 0
-			while true:
-				var l := 2 * i + 1
-				var r := l + 1
-				var m := i
-				if l < heap.size() and float(heap[l][0]) < float(heap[m][0]):
-					m = l
-				if r < heap.size() and float(heap[r][0]) < float(heap[m][0]):
-					m = r
-				if m == i:
-					break
-				var t: Array = heap[i]
-				heap[i] = heap[m]
-				heap[m] = t
-				i = m
-		var u: int = int(top[1])
-		if float(top[0]) > d[u]:
-			continue
-		for e: Array in nav_adj[u]:
-			var v: int = int(e[0])
-			var nd: float = d[u] + float(e[1])
-			if nd < d[v]:
-				d[v] = nd
-				heap.append([nd, v])
-				var k := heap.size() - 1
-				while k > 0:
-					var pk := (k - 1) / 2
-					if float(heap[pk][0]) <= float(heap[k][0]):
-						break
-					var t2: Array = heap[pk]
-					heap[pk] = heap[k]
-					heap[k] = t2
-					k = pk
-	return d
+	return walk.dist_from(n)
 
 
 var _pnav := {}
@@ -822,28 +699,29 @@ func _lane_m(home: String, to: String, dist: PackedFloat32Array) -> float:
 	var nh := _place_nav(home)
 	if nt < 0 or nh < 0 or dist[nt] >= 1.0e8:
 		return hd.distance_to(td) * 3.0
-	return hd.distance_to(nav_pts[nh]) + float(dist[nt]) + nav_pts[nt].distance_to(td)
+	return hd.distance_to(nav_pt(nh)) + float(dist[nt]) + nav_pt(nt).distance_to(td)
 
 
 ## game minutes a walk between two places takes at the drawn pace, along the route the walker takes (out through the gates:
 ## a field beyond the wall can be twice its straight-line distance away), cached by the pair
-var _walk_cache := {}
 func _walk_min(a: String, b: String) -> float:
 	if not places.has(a) or not places.has(b):
 		return 0.0
-	var key := a + ">" + b
-	if not _walk_cache.has(key):
-		var pa: Vector2 = (places[a] as Dictionary)["door"]
-		var pb: Vector2 = (places[b] as Dictionary)["door"]
-		var r: Array = find_route(pa, pb)
-		var L := 0.0
-		var prev := pa
-		for q: Variant in r:
-			L += prev.distance_to(q as Vector2)
-			prev = q
-		L += prev.distance_to(pb)
-		_walk_cache[key] = maxf(L, pa.distance_to(pb))
-	return float(_walk_cache[key]) / WALK_M_MIN
+	return walk.pair_cached(a, b, func() -> float: return _route_m(a, b)) / WALK_M_MIN
+
+
+## metres from a place's door to another's by its route, no shorter than the line
+func _route_m(a: String, b: String) -> float:
+	var pa: Vector2 = (places[a] as Dictionary)["door"]
+	var pb: Vector2 = (places[b] as Dictionary)["door"]
+	var r: Array = find_route(pa, pb)
+	var L := 0.0
+	var prev := pa
+	for q: Variant in r:
+		L += prev.distance_to(q as Vector2)
+		prev = q
+	L += prev.distance_to(pb)
+	return maxf(L, pa.distance_to(pb))
 
 
 ## a far worker's meal for the day, packed from the household's larder (bread or dates: grain is cooked at home) when it
@@ -1152,18 +1030,7 @@ func _near_sablah(from_id: String) -> String:
 
 
 func _nearest_with(act: String, from: Vector2) -> String:
-	var best := ""
-	var bd := 1e18
-	var h := _hour_of(clock_min)
-	for id: String in place_ids:
-		var p: Dictionary = places[id]
-		if not (p["acts"] as Array).has(act) or not _in_window(h, p["hours"]):
-			continue
-		var d: float = (p["door"] as Vector2).distance_squared_to(from)
-		if d < bd:
-			bd = d
-			best = id
-	return best
+	return places_reg.nearest_with(act, from, _hour_of(clock_min))
 
 
 func _assign(c: Dictionary, dest: String, act: String, dur: float, speed: float = -1.0) -> void:
@@ -1220,19 +1087,9 @@ func _assign(c: Dictionary, dest: String, act: String, dur: float, speed: float 
 	elif act == "SLEEP" or act == "REST":
 		target = c["bed"]
 	elif (p["spots"] as Array).size() > 0:
-		var taken: Dictionary = p["taken"]
-		var sp: Array = p["spots"]
-		var si := 0
-		while true:
-			if not taken.has(si):
-				var ring: int = si / sp.size()
-				var ang: float = float(si) * 2.39996
-				target = (sp[si % sp.size()] as Vector2) + (Vector2(cos(ang), sin(ang)) * 1.1 * float(ring) if ring > 0 else Vector2.ZERO)
-				if not _stand_clash(target, str(c["id"])) or si > 4000:
-					break
-			si += 1
-		taken[si] = c["id"]
-		c["slot"] = si
+		var got: Array = places_reg.take_slot(p, str(c["id"]), true, 4000)
+		target = got[1]
+		c["slot"] = int(got[0])
 	else:
 		target = p["door"]
 	var from: Vector2 = here
@@ -1256,32 +1113,18 @@ func _assign(c: Dictionary, dest: String, act: String, dur: float, speed: float 
 	c["spot"] = target
 	c["pos"] = target
 	if c.has("slot") or c.has("seat") or c.has("hand"):
-		var key := Vector2i(int(floor(target.x / 0.7)), int(floor(target.y / 0.7)))
-		if not _stand.has(key):
-			_stand[key] = {}
-		(_stand[key] as Dictionary)[c["id"]] = target
-		c["stand_key"] = key
+		c["stand_key"] = places_reg.stand_hold(str(c["id"]), target)
 
 
-## the town-wide standing grid (0.7 m cells): every slot-holder's spot, so two places' spots never put two people in one
-var _stand := {}
-
-
+## the town-wide standing grid (0.7 m cells, krator/sim/town/ktown_places.gd): every slot-holder's spot, so two places'
+## spots never put two people in one
 func _stand_clash(q: Vector2, cid: String) -> bool:
-	var key := Vector2i(int(floor(q.x / 0.7)), int(floor(q.y / 0.7)))
-	for dx in range(-1, 2):
-		for dz in range(-1, 2):
-			var cell: Dictionary = _stand.get(key + Vector2i(dx, dz), {})
-			for o: String in cell.keys():
-				if o != cid and (cell[o] as Vector2).distance_to(q) < 0.7:
-					return true
-	return false
+	return places_reg.stand_clash(q, cid)
 
 
 func _stand_release(c: Dictionary) -> void:
 	if c.has("stand_key"):
-		var cell: Dictionary = _stand.get(c["stand_key"], {})
-		cell.erase(c["id"])
+		places_reg.stand_release(str(c["id"]), c["stand_key"])
 		c.erase("stand_key")
 
 
@@ -3140,10 +2983,10 @@ func jump_to(day: float, hour: float) -> void:
 ## to its new one at the same moment, so the whole town (755) was outdoors at once (the perf gate's "755 outdoors"). A
 ## jump is not time passing: the citizen is put at its task's place, with the task's own length still to run
 func _arrive_now(c: Dictionary) -> void:
-	var walk: float = float(c["t1"]) - float(c["t0"])
+	var walk_t: float = float(c["t1"]) - float(c["t0"])
 	c["t0"] = clock_min
 	c["t1"] = clock_min
-	c["task_end"] = float(c["task_end"]) - walk
+	c["task_end"] = float(c["task_end"]) - walk_t
 	c["path"] = [c["spot"], c["spot"]]
 
 
@@ -3293,11 +3136,7 @@ func seat_present() -> int:
 			path[path.size() - 1] = target            # (on the way: the walk ends at the seat)
 		else:
 			c["path"] = [target, target]
-		var key := Vector2i(int(floor(target.x / 0.7)), int(floor(target.y / 0.7)))
-		if not _stand.has(key):
-			_stand[key] = {}
-		(_stand[key] as Dictionary)[c["id"]] = target
-		c["stand_key"] = key
+		c["stand_key"] = places_reg.stand_hold(str(c["id"]), target)
 		n += 1
 	return n
 

@@ -43,6 +43,8 @@ const KNews := preload("res://krator/news.gd")
 const KUnrest := preload("res://krator/unrest.gd")
 const KCrime := preload("res://krator/crime.gd")
 const KMover := preload("res://krator/kmover.gd")
+const KTownWalk := preload("res://krator/sim/town/ktown_walk.gd")
+const KTownPlaces := preload("res://krator/sim/town/ktown_places.gd")
 
 const DATA_DIR := "res://data/battered-port/"
 const SITE_PX := Vector2(435, 259)
@@ -263,47 +265,44 @@ func height_at(x: float, z: float) -> float:
 
 
 # ================================================================================================================ navigation
-## nodes carry a tier ("rim", "cove", "stair", "tunnel"), a y where they are off the ground (NAN on it), the way they lie on;
-## edges [j, cost, kind ("walk", "stair", "tunnel", "hoist:<i>")]
-var nav_pts := PackedVector2Array()
+## the walk graph (krator/sim/town/ktown_walk.gd, 12 m cells): a node's tag is its tier ("rim", "cove", "stair",
+## "tunnel"); its y where it is off the ground (NAN on it) and the way it lies on are kept here; edges [j, cost, kind
+## ("walk", "stair", "tunnel", "hoist:<i>")]
+var walk = KTownWalk.new(12.0)
+var places_reg = KTownPlaces.new(places, place_ids)
 var nav_y := PackedFloat32Array()
-var nav_tier: Array = []
 var nav_way := PackedInt32Array()
 var nav_w := PackedFloat32Array()
-var nav_adj: Array = []
-var _nav_cell := {}
-var _trees := {}
 const TIER_OK := {"rim": ["rim"], "cove": ["cove", "tunnel"], "tunnel": ["tunnel", "cove"], "stair": ["stair"]}
 
 
+static func _v3(p: Vector2) -> Vector3:
+	return Vector3(p.x, 0.0, p.y)
+
+
+## a node's place on the flat
+func nav_pt(i: int) -> Vector2:
+	var v: Vector3 = walk.pos[i]
+	return Vector2(v.x, v.z)
+
+
+func nav_tier(i: int) -> String:
+	return walk.tag[i]
+
+
 func _nav_add(p: Vector2, tier: String, way: int, w: float, y: float = NAN) -> int:
-	var k := Vector2i(int(floor(p.x / 3.0)), int(floor(p.y / 3.0)))
-	for dx in range(-1, 2):
-		for dz in range(-1, 2):
-			for i: int in _nav_cell.get(k + Vector2i(dx, dz), []):
-				if str(nav_tier[i]) == tier and nav_pts[i].distance_squared_to(p) < 2.25:
-					return i
-	nav_pts.append(p)
+	var hit: int = walk.within(_v3(p), 1.5, tier, true)
+	if hit >= 0:
+		return hit
+	var id: int = walk.add(_v3(p), tier)
 	nav_y.append(y)
-	nav_tier.append(tier)
 	nav_way.append(way)
 	nav_w.append(w)
-	nav_adj.append([])
-	if not _nav_cell.has(k):
-		_nav_cell[k] = []
-	(_nav_cell[k] as Array).append(nav_pts.size() - 1)
-	return nav_pts.size() - 1
+	return id
 
 
 func _nav_link(a: int, b: int, kind: String = "walk", cost: float = -1.0) -> void:
-	if a == b or a < 0 or b < 0:
-		return
-	for e: Array in nav_adj[a]:
-		if int(e[0]) == b:
-			return
-	var d: float = nav_pts[a].distance_to(nav_pts[b]) if cost < 0.0 else cost
-	(nav_adj[a] as Array).append([b, d, kind])
-	(nav_adj[b] as Array).append([a, d, kind])
+	walk.link(a, b, kind, cost)
 
 
 ## a way resampled every `step` metres along its length, its points linked in order
@@ -334,17 +333,17 @@ func _nav_way(pts: Array, tier: String, way: int, w: float, step: float, ys: Arr
 	for i in range(ids.size() - 1):
 		var a2: int = ids[i]
 		var b2: int = ids[i + 1]
-		_nav_link(a2, b2, kind, nav_pts[a2].distance_to(nav_pts[b2]) * (STAIR_COST if kind == "stair" else 1.0))
+		_nav_link(a2, b2, kind, nav_pt(a2).distance_to(nav_pt(b2)) * (STAIR_COST if kind == "stair" else 1.0))
 	return ids
 
 
 func _nearest_tier(p: Vector2, tiers: Array, not_id: int = -1, way_not: int = -9) -> int:
 	var best := -1
 	var bd := 1e18
-	for i in range(nav_pts.size()):
-		if i == not_id or not tiers.has(str(nav_tier[i])) or (way_not != -9 and nav_way[i] == way_not):
+	for i in range(walk.size()):
+		if i == not_id or not tiers.has(nav_tier(i)) or (way_not != -9 and nav_way[i] == way_not):
 			continue
-		var d: float = nav_pts[i].distance_squared_to(p)
+		var d: float = nav_pt(i).distance_squared_to(p)
 		if d < bd:
 			bd = d
 			best = i
@@ -359,15 +358,15 @@ func _build_nav() -> void:
 		var tier: String = str(w.get("tier", "rim"))
 		if cls == "stair":
 			var ids := _nav_way(w["pts"], "stair", wi, float(w.get("w", 3.5)), 10.0, w.get("ys", []))
-			_nav_link(int(ids[0]), _nearest_tier(nav_pts[int(ids[0])], ["rim"]), "walk")
-			_nav_link(int(ids[-1]), _nearest_tier(nav_pts[int(ids[-1])], ["cove"]), "walk")
+			_nav_link(int(ids[0]), _nearest_tier(nav_pt(int(ids[0])), ["rim"]), "walk")
+			_nav_link(int(ids[-1]), _nearest_tier(nav_pt(int(ids[-1])), ["cove"]), "walk")
 		elif cls == "tunnel":
 			var ids2 := _nav_way(w["pts"], "tunnel", wi, float(w.get("w", 3.5)), 10.0, w.get("ys", []))
-			_nav_link(int(ids2[0]), _nearest_tier(nav_pts[int(ids2[0])], ["cove"], int(ids2[0])), "walk")
+			_nav_link(int(ids2[0]), _nearest_tier(nav_pt(int(ids2[0])), ["cove"], int(ids2[0])), "walk")
 			# and at its far end: joined at its mouth only, the passage led nowhere, and the vault's shore (hoists 1 and 2)
 			# was reached from the quay up a hoist, across the rim and down another, five hours (C6a)
-			var far_n := _nearest_tier(nav_pts[int(ids2[-1])], ["cove"], int(ids2[-1]))
-			var far_d: float = nav_pts[far_n].distance_to(nav_pts[int(ids2[-1])]) if far_n >= 0 else INF
+			var far_n := _nearest_tier(nav_pt(int(ids2[-1])), ["cove"], int(ids2[-1]))
+			var far_d: float = nav_pt(far_n).distance_to(nav_pt(int(ids2[-1]))) if far_n >= 0 else INF
 			metrics["tunnel_ends"] = str(metrics.get("tunnel_ends", "")) + " %.0f m" % far_d
 			if far_d < 30.0:
 				_nav_link(int(ids2[-1]), far_n, "walk")
@@ -376,17 +375,14 @@ func _build_nav() -> void:
 		wi += 1
 	# where two ways cross or meet: nodes of different ways within 8.5 m on one tier are joined
 	var joins := 0
-	for i in range(nav_pts.size()):
-		var ti: String = str(nav_tier[i])
+	for i in range(walk.size()):
+		var ti: String = nav_tier(i)
 		if ti != "rim" and ti != "cove":
 			continue
-		var k := Vector2i(int(floor(nav_pts[i].x / 3.0)), int(floor(nav_pts[i].y / 3.0)))
-		for dx in range(-3, 4):
-			for dz in range(-3, 4):
-				for j: int in _nav_cell.get(k + Vector2i(dx, dz), []):
-					if j > i and str(nav_tier[j]) == ti and nav_way[j] != nav_way[i] and nav_pts[i].distance_to(nav_pts[j]) < 8.5:
-						_nav_link(i, j)
-						joins += 1
+		for j: int in walk.around(walk.pos[i], 8.5):
+			if j > i and nav_tier(j) == ti and nav_way[j] != nav_way[i]:
+				_nav_link(i, j)
+				joins += 1
 	metrics["nav_joins"] = joins
 	# the hoists: a node at each cradle's foot and head, joined by the lift
 	var hi := 0
@@ -396,170 +392,26 @@ func _build_nav() -> void:
 		var tp: Dictionary = h["top"]
 		var bn := _nav_add(Vector2(float(b["x"]), float(b["z"])), "cove", -10 - hi, 4.0, 3.8)
 		var tn := _nav_add(Vector2(float(tp["x"]), float(tp["z"])), "rim", -20 - hi, 4.0, float(tp.get("y", 110.0)))
-		_nav_link(bn, _nearest_tier(nav_pts[bn], ["cove"], bn), "walk")
-		_nav_link(tn, _nearest_tier(nav_pts[tn], ["rim"], tn), "walk")
+		_nav_link(bn, _nearest_tier(nav_pt(bn), ["cove"], bn), "walk")
+		_nav_link(tn, _nearest_tier(nav_pt(tn), ["rim"], tn), "walk")
 		_nav_link(bn, tn, "hoist:%d" % hi, HOIST_COST_M)
 		hi += 1
-	_bridge_components()
-	_bridge_cove_pieces()
-	metrics["nav_nodes"] = nav_pts.size()
+	# a way left apart from the rest of its tier (a lane end short of the street) is joined to the nearest of the main part
+	metrics["nav_bridged"] = walk.join_all(TIER_OK)
+	# the cove's ways in pieces joined only through the hoists: the vault's shore with hoists 1 and 2 lay 67-77 m from the
+	# quay as the crow flies and five hours round by the rim (a rigger feeding hoist 1 walked four hours; C6a). Each piece
+	# the cove's walks (stairs and hoists left out) do not join to its largest is joined at its nearest pair of nodes, if
+	# that gap is COVE_GAP_MAX or less (a missed meeting of two ways, not a way across the water); the gaps are reported
+	metrics["cove_gaps"] = walk.join_pieces(TIER_OK["cove"], ["walk"], COVE_GAP_MAX)
+	metrics["nav_nodes"] = walk.size()
 
 
-## the cove's ways in pieces joined only through the hoists: the vault's shore with hoists 1 and 2 lay 67-77 m from the
-## quay as the crow flies and five hours round by the rim (a rigger feeding hoist 1 walked four hours; C6a). Each piece
-## the cove's walks (stairs and hoists left out) do not join to its largest is joined at its nearest pair of nodes, if
-## that gap is COVE_GAP_MAX or less (a missed meeting of two ways, not a way across the water); the gaps are reported
 const COVE_GAP_MAX := 40.0
-func _bridge_cove_pieces() -> void:
-	var cove_ok: Array = TIER_OK["cove"]
-	var comp := PackedInt32Array()
-	comp.resize(nav_pts.size())
-	comp.fill(-1)
-	var n_c := 0
-	for s0 in range(nav_pts.size()):
-		if comp[s0] >= 0 or not cove_ok.has(str(nav_tier[s0])):
-			continue
-		var q: Array = [s0]
-		comp[s0] = n_c
-		while not q.is_empty():
-			var u: int = q.pop_back()
-			for e: Array in nav_adj[u]:
-				var v := int(e[0])
-				if comp[v] < 0 and cove_ok.has(str(nav_tier[v])) and str(e[2]) == "walk":
-					comp[v] = n_c
-					q.append(v)
-		n_c += 1
-	if n_c <= 1:
-		return
-	var sizes := PackedInt32Array()
-	sizes.resize(n_c)
-	for k0 in range(comp.size()):
-		if comp[k0] >= 0:
-			sizes[comp[k0]] += 1
-	var main := 0
-	for c0 in range(n_c):
-		if sizes[c0] > sizes[main]:
-			main = c0
-	var gaps := ""
-	var joined := true
-	while joined:
-		joined = false
-		var best := [-1, -1, INF]
-		for i in range(nav_pts.size()):
-			if comp[i] < 0 or comp[i] == main:
-				continue
-			for j in range(nav_pts.size()):
-				if comp[j] != main:
-					continue
-				var d: float = nav_pts[i].distance_to(nav_pts[j])
-				if d < float(best[2]):
-					best = [i, j, d]
-		if int(best[0]) >= 0 and float(best[2]) <= COVE_GAP_MAX:
-			_nav_link(int(best[0]), int(best[1]))
-			var old: int = comp[int(best[0])]
-			for k in range(comp.size()):
-				if comp[k] == old:
-					comp[k] = main
-			gaps += " %.0f m" % float(best[2])
-			joined = true
-		elif int(best[0]) >= 0:
-			gaps += " (left: %.0f m)" % float(best[2])
-	metrics["cove_gaps"] = gaps
-
-
-## a way left apart from the rest of its tier (a lane end short of the street) is joined to the nearest of the main part
-func _bridge_components() -> void:
-	var comp := PackedInt32Array()
-	comp.resize(nav_pts.size())
-	comp.fill(-1)
-	var sizes: Array = []
-	for s in range(nav_pts.size()):
-		if comp[s] >= 0:
-			continue
-		var cid := sizes.size()
-		var q: Array = [s]
-		comp[s] = cid
-		var n := 0
-		while not q.is_empty():
-			var u: int = q.pop_back()
-			n += 1
-			for e: Array in nav_adj[u]:
-				if comp[int(e[0])] < 0:
-					comp[int(e[0])] = cid
-					q.append(int(e[0]))
-		sizes.append(n)
-	var main := 0
-	for c in range(sizes.size()):
-		if int(sizes[c]) > int(sizes[main]):
-			main = c
-	var bridged := 0
-	for c in range(sizes.size()):
-		if c == main:
-			continue
-		var best_a := -1
-		var best_b := -1
-		var bd := 1e18
-		for i in range(nav_pts.size()):
-			if comp[i] != c:
-				continue
-			var ok_t: Array = TIER_OK.get(str(nav_tier[i]), [str(nav_tier[i])])
-			for j in range(nav_pts.size()):
-				if comp[j] != main or not ok_t.has(str(nav_tier[j])):
-					continue
-				var d: float = nav_pts[i].distance_squared_to(nav_pts[j])
-				if d < bd:
-					bd = d
-					best_a = i
-					best_b = j
-		if best_a >= 0:
-			_nav_link(best_a, best_b)
-			bridged += 1
-	metrics["nav_bridged"] = bridged
-
-
-var _near_cache := {}
 
 
 ## the nearest node of a tier to a point (cached by the metre: doors, spots and beds come back again and again)
 func nearest_nav(p: Vector2, tier: String = "rim") -> int:
-	var key := "%d:%d:%s" % [int(round(p.x)), int(round(p.y)), tier]
-	var hit: Variant = _near_cache.get(key)
-	if hit != null:
-		return int(hit)
-	var n := _nearest_tier(p, TIER_OK.get(tier, [tier]))
-	_near_cache[key] = n
-	return n
-
-
-## the shortest-path tree toward a node (Dijkstra on a binary heap), cached: next hop from every node
-func _tree_to(t: int) -> PackedInt32Array:
-	if _trees.has(t):
-		return _trees[t]
-	metrics["trees"] = int(metrics.get("trees", 0)) + 1
-	var n := nav_pts.size()
-	var dist := PackedFloat64Array()        # (64-bit: a float32 store would mark a fresh heap entry stale)
-	dist.resize(n)
-	dist.fill(INF)
-	var nxt := PackedInt32Array()
-	nxt.resize(n)
-	nxt.fill(-1)
-	dist[t] = 0.0
-	nxt[t] = t
-	var heap: Array = [[0.0, t]]
-	while not heap.is_empty():
-		var top: Array = _heap_pop(heap)
-		var u: int = int(top[1])
-		if float(top[0]) > dist[u]:
-			continue
-		for e: Array in nav_adj[u]:
-			var v: int = int(e[0])
-			var nd: float = float(top[0]) + float(e[1])
-			if nd < dist[v]:
-				dist[v] = nd
-				nxt[v] = u
-				_heap_push(heap, [nd, v])
-	_trees[t] = nxt
-	return nxt
+	return walk.nearest_cached(_v3(p), TIER_OK.get(tier, [tier]))
 
 
 const CART_HALF_W := 0.55
@@ -601,18 +453,12 @@ func cart_route(a: Vector2, b: Vector2) -> Array:
 	var nb := nearest_nav(b, "rim")
 	if na < 0 or nb < 0:
 		return []
-	var tree := _tree_to(nb)
-	if tree[na] < 0:
+	var ids: PackedInt32Array = walk.tree_ids(na, nb)
+	if ids.is_empty():
 		return []
 	var out: Array = [a]
-	var u := na
-	var guard := 0
-	while guard < 20000:
-		guard += 1
-		out.append(nav_pts[u])
-		if u == nb:
-			break
-		u = tree[u]
+	for u: int in ids:
+		out.append(nav_pt(u))
 	out.append(b)
 	# the end hops (a to its street node, the last node to b) are straight: where one cuts across a lot (a door on the
 	# far side of its building from the node) it goes round by a waypoint near the door, the shortest that clears
@@ -645,44 +491,8 @@ func _clear_hop(p: Vector2, q: Vector2) -> Array:
 	return []
 
 
-func _heap_push(h: Array, item: Array) -> void:
-	h.append(item)
-	var i := h.size() - 1
-	while i > 0:
-		var p := (i - 1) >> 1
-		if float((h[p] as Array)[0]) <= float(item[0]):
-			break
-		h[i] = h[p]
-		i = p
-	h[i] = item
-
-
-func _heap_pop(h: Array) -> Array:
-	var top: Array = h[0]
-	var last: Array = h.pop_back()
-	if h.is_empty():
-		return top
-	var i := 0
-	var n := h.size()
-	while true:
-		var l := 2 * i + 1
-		if l >= n:
-			break
-		var r := l + 1
-		var c := l if r >= n or float((h[l] as Array)[0]) <= float((h[r] as Array)[0]) else r
-		if float((h[c] as Array)[0]) >= float(last[0]):
-			break
-		h[i] = h[c]
-		i = c
-	h[i] = last
-	return top
-
-
 func _edge_kind(a: int, b: int) -> String:
-	for e: Array in nav_adj[a]:
-		if int(e[0]) == b:
-			return str(e[2])
-	return "walk"
+	return walk.edge_kind(a, b)
 
 
 ## a route from a (on tier ta) to b (on tier tb): {pts, ys, kinds (one a segment), tiers (one a point), ok}
@@ -698,7 +508,8 @@ func find_route(a: Vector2, b: Vector2, ta: String = "rim", tb: String = "rim", 
 		(out["kinds"] as Array).append("walk")
 		(out["tiers"] as Array).append(tb)
 		return out
-	var tree := _tree_to(nb)
+	var tree: PackedInt32Array = walk.tree_to(nb)
+	metrics["trees"] = int(walk.metrics["trees"])
 	if tree[na] < 0:
 		metrics["route_failures"] += 1
 		out["ok"] = false
@@ -738,9 +549,9 @@ func _route_mid(na: int, nb: int, tree: PackedInt32Array) -> Array:
 	var guard := 0
 	while guard < 20000:
 		guard += 1
-		P.append(nav_pts[u])
+		P.append(nav_pt(u))
 		Y.append(nav_y[u])
-		T.append(str(nav_tier[u]))
+		T.append(nav_tier(u))
 		K.append("walk" if prev < 0 else _edge_kind(prev, u))
 		if u == nb:
 			break
@@ -1540,7 +1351,7 @@ func _nearest_with(act: String, c: Dictionary, fallback: String) -> String:
 	return best
 
 
-var _walk_cache := {}
+var _store_near := {}            # "store>" + place id -> the store its hands reach soonest
 const CROWD_MAX := 300
 
 
@@ -1548,24 +1359,11 @@ const CROWD_MAX := 300
 func _walk_between(a_id: String, b_id: String) -> float:
 	if a_id == b_id:
 		return 0.0
-	var k: String = a_id + ">" + b_id
-	if not _walk_cache.has(k):
-		_walk_cache[k] = _post_walk_min(a_id, b_id)
-	return float(_walk_cache[k])
-
-
-var _acts_ix := {}
+	return walk.pair_cached(a_id, b_id, func() -> float: return _post_walk_min(a_id, b_id))
 
 
 func _act_index(act: String) -> Array:
-	if not _acts_ix.has(act):
-		var out: Array = []
-		for id: String in place_ids:
-			var p: Dictionary = places[id]
-			if (p["acts"] as Array).has(act) and str(p["kind"]) != "house":
-				out.append(id)
-		_acts_ix[act] = out
-	return _acts_ix[act]
+	return places_reg.by_act(act, ["house"])
 
 
 func _nearest_food_shop(c: Dictionary) -> String:
@@ -1640,19 +1438,9 @@ func _assign(c: Dictionary, dest: String, act: String, dur: float, speed: float 
 	if act == "SLEEP" or act == "REST" or act == "DEAD":
 		target = c["bed"] if dest == str(c["home"]) else p["door"]
 	elif (p["spots"] as Array).size() > 0:
-		var taken: Dictionary = p["taken"]
-		var sp: Array = p["spots"]
-		var si := 0
-		while true:
-			if not taken.has(si):
-				var ring: int = si / sp.size()
-				var ang: float = float(si) * 2.39996
-				target = (sp[si % sp.size()] as Vector2) + (Vector2(cos(ang), sin(ang)) * 1.1 * float(ring) if ring > 0 else Vector2.ZERO)
-				if not bool(p["outdoor"]) or not _stand_clash(target, str(c["id"])) or si > 400:
-					break
-			si += 1
-		taken[si] = c["id"]
-		c["slot"] = si
+		var got: Array = places_reg.take_slot(p, str(c["id"]), bool(p["outdoor"]), 400)
+		target = got[1]
+		c["slot"] = int(got[0])
 	else:
 		target = p["door"]
 	u_sp = _prof("a_spot", u_sp)
@@ -1748,32 +1536,18 @@ func _assign(c: Dictionary, dest: String, act: String, dur: float, speed: float 
 	c["spot"] = target
 	c["pos"] = target
 	if c.has("slot"):
-		var key := Vector2i(int(floor(target.x / 0.7)), int(floor(target.y / 0.7)))
-		if not _stand.has(key):
-			_stand[key] = {}
-		(_stand[key] as Dictionary)[c["id"]] = target
-		c["stand_key"] = key
+		c["stand_key"] = places_reg.stand_hold(str(c["id"]), target)
 	_schedule(c)
 
 
-var _stand := {}
-
-
+## the town-wide standing grid (0.7 m cells, krator/sim/town/ktown_places.gd)
 func _stand_clash(q: Vector2, cid: String) -> bool:
-	var key := Vector2i(int(floor(q.x / 0.7)), int(floor(q.y / 0.7)))
-	for dx in range(-1, 2):
-		for dz in range(-1, 2):
-			var cell: Dictionary = _stand.get(key + Vector2i(dx, dz), {})
-			for o: String in cell.keys():
-				if o != cid and (cell[o] as Vector2).distance_to(q) < 0.7:
-					return true
-	return false
+	return places_reg.stand_clash(q, cid)
 
 
 func _stand_release(c: Dictionary) -> void:
 	if c.has("stand_key"):
-		var cell: Dictionary = _stand.get(c["stand_key"], {})
-		cell.erase(c["id"])
+		places_reg.stand_release(str(c["id"]), c["stand_key"])
 		c.erase("stand_key")
 
 
@@ -2397,7 +2171,7 @@ func _produce_hour() -> void:
 ## holding most of it was over an hour's walk for most of the rim, and stood uncarried (RECONCILE step 2)
 func _nearest_store(p: Dictionary) -> Dictionary:
 	var key := "store>" + str(p["id"])
-	if not _walk_cache.has(key):
+	if not _store_near.has(key):
 		var best := ""
 		var bm := INF
 		for id: String in place_ids:
@@ -2410,8 +2184,8 @@ func _nearest_store(p: Dictionary) -> Dictionary:
 			if m < bm:
 				bm = m
 				best = id
-		_walk_cache[key] = best
-	var b_id: String = str(_walk_cache[key])
+		_store_near[key] = best
+	var b_id: String = str(_store_near[key])
 	return places[b_id] if b_id != "" else _store_for("", str(p["tier"]))
 
 
@@ -2667,7 +2441,7 @@ func _berth_place(sh: Dictionary) -> void:
 	var tier := "cove"
 	var y := NAN
 	if str(b.get("where", "")) == "vault":
-		at = nav_pts[nearest_nav(bp, "cove")]
+		at = nav_pt(nearest_nav(bp, "cove"))
 		y = 3.2
 	else:
 		at = Vector2(clampf(bp.x, -250.0, 250.0), -104.0)
@@ -3170,13 +2944,13 @@ func _setup_carts() -> void:
 ## stands for parked carts near a door: nodes of the rim's ways 6.5 m apart or more
 func _bays_near(door: Vector2, n: int) -> Array:
 	var cand: Array = []
-	for i in range(nav_pts.size()):
-		if str(nav_tier[i]) == "rim" and nav_pts[i].distance_to(door) < 60.0:
-			cand.append([nav_pts[i].distance_to(door), i])
+	for i in range(walk.size()):
+		if nav_tier(i) == "rim" and nav_pt(i).distance_to(door) < 60.0:
+			cand.append([nav_pt(i).distance_to(door), i])
 	cand.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
 	var out: Array = []
 	for c_v: Variant in cand:
-		var p: Vector2 = nav_pts[int((c_v as Array)[1])]
+		var p: Vector2 = nav_pt(int((c_v as Array)[1]))
 		var ok := true
 		for q: Vector2 in out:
 			if q.distance_to(p) < 6.5:
@@ -4263,10 +4037,10 @@ func jump_to(day: float, hour: float) -> void:
 
 
 func _arrive_now(c: Dictionary) -> void:
-	var walk: float = float(c["t1"]) - float(c["t0"])
+	var walk_t: float = float(c["t1"]) - float(c["t0"])
 	c["t0"] = clock_min
 	c["t1"] = clock_min
-	c["task_end"] = maxf(clock_min + 1.0, float(c["task_end"]) - walk)
+	c["task_end"] = maxf(clock_min + 1.0, float(c["task_end"]) - walk_t)
 	c["path"] = [c["spot"], c["spot"]]
 	c["ts"] = PackedFloat32Array([clock_min, clock_min])
 	var py: float = float((places.get(str(c["place"]), {}) as Dictionary).get("y", NAN))

@@ -33,6 +33,7 @@ const KTownNeeds := preload("res://krator/sim/town/ktown_needs.gd")
 const KTownWork := preload("res://krator/sim/town/ktown_work.gd")
 const KTownAbstract := preload("res://krator/sim/town/ktown_abstract.gd")
 const KMover := preload("res://krator/kmover.gd")
+const KTownWalk := preload("res://krator/sim/town/ktown_walk.gd")
 ## the mover's counts for this town (catch-ups: a rule that put someone somewhere with no way; warps)
 var mover_book: Dictionary = {}
 ## Money (the owner, 2026-12-11; LORE.md, "Coinage is settled"): Jimjam's coin is the rupee, 12 to the Izani Talent.
@@ -380,7 +381,9 @@ var warehouse_ids: Array[String] = []
 var _places_by_act: Dictionary = {}  # act -> Array[String]
 var _shops_by_good: Dictionary = {}  # good -> Array[String]
 var nav_nodes: Dictionary = {}       # node_id -> {id, pos: Vector3, road: bool, snap: bool, edges: Array}
-var _route_cache: Dictionary = {}    # "src|dst|road" -> Array[String]
+## the graph the routes run on (krator/sim/town/ktown_walk.gd): a node keyed by its nav id, tagged "road" where a cart may
+## stand; an edge's kind "road" where a cart may go. nav_nodes keeps each node's record for its readers
+var walk = KTownWalk.new(16.0)
 var _haul_wants: Dictionary = {}     # "dst|good" -> {dst, good, qty, src}: what a place lacks, for a cart or a porter to carry
 var _cart_reach_cache: Dictionary = {}
 
@@ -602,6 +605,8 @@ func _add_nav_node(nid: String, pos: Vector3, is_road: bool = false, snap_terrai
 	var p_use: Vector3 = pos
 	if snap_terrain and terrain != null:
 		p_use.y = float(terrain.height_at(pos.x, pos.z))
+	if walk.id(nid) >= 0:
+		metrics["nav_readded"] = int(metrics.get("nav_readded", 0)) + 1
 	nav_nodes[nid] = {
 		"id": nid,
 		"pos": p_use,
@@ -609,6 +614,7 @@ func _add_nav_node(nid: String, pos: Vector3, is_road: bool = false, snap_terrai
 		"snap": snap_terrain,
 		"edges": [],
 	}
+	walk.add(p_use, "road" if is_road else "", nid)
 
 
 func _link_nav(a_id: String, b_id: String, road_ok: bool = false, snap_edge: bool = true, cost_mult: float = 1.0) -> void:
@@ -621,11 +627,12 @@ func _link_nav(a_id: String, b_id: String, road_ok: bool = false, snap_edge: boo
 	var dist: float = maxf(0.5, pa.distance_to(pb)) * cost_mult
 	(na["edges"] as Array).append({"to": b_id, "cost": dist, "road": road_ok, "snap": snap_edge})
 	(nb["edges"] as Array).append({"to": a_id, "cost": dist, "road": road_ok, "snap": snap_edge})
+	walk.link(walk.id(a_id), walk.id(b_id), "road" if road_ok else "walk", dist, true)
 
 
 func _build_nav_graph() -> void:
 	nav_nodes.clear()
-	_route_cache.clear()
+	walk = KTownWalk.new(16.0)
 
 	# A. Summit Observatory (+77.16 m) <-> Meridian (+53.02 m) <-> Orrery (+31.25 m) (`snap = false`)
 	_add_nav_node("sum_dome", Vector3(0.0, 77.16, 4.8), false, false)
@@ -1009,22 +1016,14 @@ func _build_nav_graph() -> void:
 	_link_nav("sf_430_e1", "sf_430_e2", true, true)
 
 
+## the node nearest a point, the climb weighed 3.5 a metre (a road node when `require_road`)
 func _nearest_nav_node(pos: Vector3, require_road: bool = false) -> String:
-	var best_id: String = ""
-	var best_d: float = 1e12
-	for nid_v: Variant in nav_nodes.keys():
-		var nid: String = str(nid_v)
-		var nd: Dictionary = nav_nodes[nid] as Dictionary
-		if require_road and not bool(nd["road"]):
-			continue
-		var np: Vector3 = nd["pos"] as Vector3
-		var d: float = Vector2(pos.x - np.x, pos.z - np.z).length() + absf(pos.y - np.y) * 3.5
-		if d < best_d:
-			best_d = d
-			best_id = nid
-	return best_id
+	var i: int = walk.nearest(pos, ["road"] if require_road else [], 3.5)
+	return walk.key_of[i] if i >= 0 else ""
 
 
+## the cheapest way between two nodes by their ids (krator/sim/town/ktown_walk.gd, cached by the pair); road_only keeps a
+## cart to the roads, from the road nodes nearest its ends, and falls back on any way when the roads have none
 func find_nav_route(src_node: String, dst_node: String, road_only: bool = false) -> Array[String]:
 	if src_node == "" or dst_node == "" or not nav_nodes.has(src_node) or not nav_nodes.has(dst_node):
 		return []
@@ -1038,60 +1037,13 @@ func find_nav_route(src_node: String, dst_node: String, road_only: bool = false)
 	if src_node == dst_node:
 		var single: Array[String] = [src_node]
 		return single
-	var ckey: String = "%s|%s|%d" % [src_node, dst_node, 1 if road_only else 0]
-	if _route_cache.has(ckey):
-		return _route_cache[ckey] as Array[String]
-
-	var goal_p: Vector3 = (nav_nodes[dst_node] as Dictionary)["pos"] as Vector3
-	var open_list: Array[String] = [src_node]
-	var g_score: Dictionary = {src_node: 0.0}
-	var f_score: Dictionary = {src_node: ((nav_nodes[src_node] as Dictionary)["pos"] as Vector3).distance_to(goal_p)}
-	var came_from: Dictionary = {}
-	var closed: Dictionary = {}
-
-	while not open_list.is_empty():
-		var best_i: int = 0
-		var best_f: float = float(f_score.get(open_list[0], 1e12))
-		for oi: int in range(1, open_list.size()):
-			var fv: float = float(f_score.get(open_list[oi], 1e12))
-			if fv < best_f:
-				best_f = fv
-				best_i = oi
-		var cur: String = open_list[best_i]
-		open_list.remove_at(best_i)
-		if cur == dst_node:
-			var rev: Array[String] = [cur]
-			var step_k: String = cur
-			while came_from.has(step_k):
-				step_k = str(came_from[step_k])
-				rev.append(step_k)
-			rev.reverse()
-			_route_cache[ckey] = rev
-			return rev
-		closed[cur] = true
-		var cur_nd: Dictionary = nav_nodes[cur] as Dictionary
-		var cur_g: float = float(g_score[cur])
-		for ed_v: Variant in (cur_nd["edges"] as Array):
-			var ed: Dictionary = ed_v as Dictionary
-			if road_only and not bool(ed["road"]):
-				continue
-			var nb: String = str(ed["to"])
-			if closed.has(nb):
-				continue
-			var tent_g: float = cur_g + float(ed["cost"])
-			if tent_g < float(g_score.get(nb, 1e12)):
-				came_from[nb] = cur
-				g_score[nb] = tent_g
-				var nb_p: Vector3 = (nav_nodes[nb] as Dictionary)["pos"] as Vector3
-				f_score[nb] = tent_g + nb_p.distance_to(goal_p)
-				if not open_list.has(nb):
-					open_list.append(nb)
-
-	if road_only:
-		var fb: Array[String] = find_nav_route(src_node, dst_node, false)
-		_route_cache[ckey] = fb
-		return fb
-	return []
+	var ids: PackedInt32Array = walk.route_ids(walk.id(src_node), walk.id(dst_node), ["road"] if road_only else [])
+	if ids.is_empty() and road_only:
+		ids = walk.route_ids(walk.id(src_node), walk.id(dst_node))
+	var out: Array[String] = []
+	for k: int in ids:
+		out.append(walk.key_of[k])
+	return out
 
 
 # ===========================================================================
@@ -5951,21 +5903,10 @@ func _walk_min_est(from_pos: Vector3, pid: String, from_pid: String = "") -> flo
 		return 0.0
 	var dp: Vector3 = (places[pid] as Dictionary)["door"] as Vector3
 	if from_pid != "" and from_pid != pid and places.has(from_pid):
-		var rk: String = from_pid + "|" + pid
-		if not _walk_route_m.has(rk):
-			var sp: Dictionary = places[from_pid] as Dictionary
-			var nr: Array[String] = find_nav_route(str(sp["nav_id"]), str((places[pid] as Dictionary)["nav_id"]), false)
-			var m := 0.0
-			var prev: Vector3 = sp["door"] as Vector3
-			for nid: String in nr:
-				var np: Vector3 = (nav_nodes[nid] as Dictionary)["pos"] as Vector3
-				m += prev.distance_to(np)
-				prev = np
-			m += prev.distance_to(dp)
-			_walk_route_m[rk] = m if not nr.is_empty() else -1.0
+		_route_door_m(from_pid, pid)
 	var line_min: float = (Vector2(from_pos.x, from_pos.z).distance_to(Vector2(dp.x, dp.z)) * 1.3 + absf(from_pos.y - dp.y) * 2.2) / WALK_M_PER_MIN
-	if from_pid != "" and _walk_route_m.has(from_pid + "|" + pid):
-		var rm: float = float(_walk_route_m[from_pid + "|" + pid])
+	if from_pid != "" and from_pid != pid and places.has(from_pid):
+		var rm: float = _route_door_m(from_pid, pid)
 		if rm >= 0.0:
 			# (the longer of the two: the route's length, and the line with its climb weighed; a climb up the mesa is
 			# no shorter for the way being straight)
@@ -5974,7 +5915,22 @@ func _walk_min_est(from_pos: Vector3, pid: String, from_pid: String = "") -> flo
 	return line_min
 
 
-var _walk_route_m: Dictionary = {}
+## metres from a place's door to another's by its route on the ways (-1: none), cached a pair (ktown_walk)
+func _route_door_m(from_pid: String, pid: String) -> float:
+	return walk.pair_cached(from_pid, pid, _route_door_m_calc.bind(from_pid, pid))
+
+
+func _route_door_m_calc(from_pid: String, pid: String) -> float:
+	var sp: Dictionary = places[from_pid] as Dictionary
+	var nr: Array[String] = find_nav_route(str(sp["nav_id"]), str((places[pid] as Dictionary)["nav_id"]), false)
+	var m := 0.0
+	var prev: Vector3 = sp["door"] as Vector3
+	for nid: String in nr:
+		var np: Vector3 = (nav_nodes[nid] as Dictionary)["pos"] as Vector3
+		m += prev.distance_to(np)
+		prev = np
+	m += prev.distance_to((places[pid] as Dictionary)["door"] as Vector3)
+	return m if not nr.is_empty() else -1.0
 
 
 func _nearest_place_with_activity(from_pos: Vector3, act: String, hr_now: float, prefer_public: bool = false, cit_idx: int = -1) -> String:

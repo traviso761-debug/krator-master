@@ -1,6 +1,6 @@
 extends SceneTree
 ## The town sim modules (krator/sim/town/): the day books and the running ledger, the stores, the production governor,
-## spoilage and keeping.
+## spoilage and keeping, the walk graph and the places.
 ##   godot --headless --path godot --script res://tests/sim/ktown_test.gd
 
 const KTownBooks := preload("res://krator/sim/town/ktown_books.gd")
@@ -15,6 +15,8 @@ const KTrade := preload("res://krator/items/ktrade.gd")
 const KTownCarry := preload("res://krator/sim/town/ktown_carry.gd")
 const KTownNeeds := preload("res://krator/sim/town/ktown_needs.gd")
 const KTownWork := preload("res://krator/sim/town/ktown_work.gd")
+const KTownWalk := preload("res://krator/sim/town/ktown_walk.gd")
+const KTownPlaces := preload("res://krator/sim/town/ktown_places.gd")
 
 var passed := 0
 var failed := 0
@@ -45,6 +47,8 @@ func _initialize() -> void:
 	_meals()
 	_work()
 	_pressure()
+	_walk()
+	_places()
 	print("ktown: %d passed, %d failed" % [passed, failed])
 	quit(1 if failed > 0 else 0)
 
@@ -492,3 +496,120 @@ func _pressure() -> void:
 	ok("pressure: an activity eases its meters, none below 0", absf(float(n["eat"]) - 5.0) < 1e-9 and float(n["sleep"]) == 0.0, str(n))
 	KTownNeeds.ease(n, {"eat": 76.0, "drink": 32.0})
 	ok("pressure: a meal takes its points off at once", float(n["eat"]) == 0.0 and absf(float(n["drink"]) - 68.0) < 1e-9, str(n))
+
+
+## a square of streets with a stair cut across it, a hoist to a rim above, and a lane end left apart
+func _walk() -> void:
+	var w := KTownWalk.new(10.0)
+	var a := w.add(Vector3(0, 0, 0), "cove")
+	var b := w.add(Vector3(100, 0, 0), "cove")
+	var c := w.add(Vector3(100, 0, 100), "cove")
+	var d := w.add(Vector3(0, 0, 100), "cove")
+	w.link(a, b)
+	w.link(b, c)
+	w.link(c, d)
+	w.link(d, a)
+	w.link(a, b)
+	ok("walk: a way laid twice is one way", (w.adj[a] as Array).size() == 2)
+	var r: PackedInt32Array = w.route_ids(a, c)
+	ok("walk: a route runs node to node round the square", r.size() == 3 and r[0] == a and r[2] == c, str(r))
+	ok("walk: its length is the ways'", absf(w.ids_len(w.pos[a], r, w.pos[c]) - 200.0) < 1e-3)
+	var s := w.add(Vector3(50, 0, 50), "stair")
+	w.link(a, s, "stair", 70.71 * 3.0)
+	w.link(s, c, "stair", 70.71 * 3.0)
+	ok("walk: a dear stair is not taken when the street is cheaper", w.route_ids(a, c).size() == 3)
+	w.link(a, s, "stair", 10.0, true)
+	var e := w.add(Vector3(400, 0, 0), "cove")
+	ok("walk: a node no way reaches has no route", w.route_ids(a, e).is_empty())
+	ok("walk: and its walk is four times the line", absf(w.walk_len(a, e, w.pos[a], w.pos[e]) - 1600.0) < 1e-3)
+	ok("walk: the nearest node, exact on the grid", w.nearest(Vector3(98, 0, 3)) == b and w.nearest(Vector3(260, 0, 0)) == e)
+	ok("walk: the nearest of a tag", w.nearest(Vector3(52, 0, 52), ["cove"]) != s and w.nearest(Vector3(52, 0, 52), ["stair"]) == s)
+	ok("walk: a merge within its radius takes the lowest id", w.add_merged(Vector3(1, 0, 1), 3.0) == a and w.add_merged(Vector3(20, 0, 0), 3.0) == w.size() - 1)
+	var t := w.tree_to(c)
+	ok("walk: the tree's next hop from a is toward c", t[c] == c and t[a] >= 0 and w.tree_ids(a, c)[w.tree_ids(a, c).size() - 1] == c)
+	ok("walk: no tree hop from a node apart", t[e] == -1)
+	var dist := w.dist_from(a)
+	ok("walk: the lanes from a home", absf(dist[b] - 100.0) < 1e-3 and dist[e] >= 1.0e8)
+	var gaps := w.join_pieces(["cove"], ["walk"], 400.0)
+	ok("walk: a piece apart joined at its nearest pair", gaps.contains("300 m") and not w.route_ids(a, e).is_empty(), gaps)
+	ok("walk: the walk between two doors is cached by the pair", w.pair_m("x", "y", w.pos[a], w.pos[c], a, c) >= 141.0 and w._pairs.has("x>y"))
+	# roads only
+	var rw := KTownWalk.new(10.0)
+	var p0 := rw.add(Vector3(0, 0, 0), "road", "p0")
+	var p1 := rw.add(Vector3(50, 0, 10), "", "p1")
+	var p2 := rw.add(Vector3(100, 0, 0), "road", "p2")
+	var p3 := rw.add(Vector3(50, 0, -40), "road", "p3")
+	rw.link(p0, p1, "walk")
+	rw.link(p1, p2, "walk")
+	rw.link(p0, p3, "road")
+	rw.link(p3, p2, "road")
+	ok("walk: a cart keeps to the roads", rw.route_ids(p0, p2, ["road"]) == PackedInt32Array([p0, p3, p2]) and rw.route_ids(p0, p2) == PackedInt32Array([p0, p1, p2]))
+	ok("walk: nodes by name", rw.id("p3") == p3 and rw.key_of[p2] == "p2")
+	ok("walk: the climb weighed", rw.nearest(Vector3(50, 30, 10), [], 3.5) == p1 and rw.nearest(Vector3(0, 0, 0), ["road"]) == p0)
+	# native (AStar3D), a disabled node, the level search
+	var nw := KTownWalk.new(8.0, true)
+	var n0 := nw.add(Vector3(0, 0, 0))
+	var n1 := nw.add(Vector3(10, 0, 0))
+	var n2 := nw.add(Vector3(20, 0, 0))
+	var n3 := nw.add(Vector3(10, 0, 8))
+	var up := nw.add(Vector3(10, 6, 1))
+	nw.link(n0, n1)
+	nw.link(n1, n2)
+	nw.link(n0, n3)
+	nw.link(n3, n2)
+	ok("walk: native routes by AStar3D", nw.route_ids(n0, n2) == PackedInt32Array([n0, n1, n2]))
+	nw.set_disabled(n1)
+	ok("walk: a disabled node is walked round", nw.route_ids(n0, n2) == PackedInt32Array([n0, n3, n2]))
+	ok("walk: the level search keeps to the floor", nw.nearest_level(Vector3(10, 0.2, 1.5)) == n3 and nw.nearest_level(Vector3(10, 6, 1)) == up)
+	# a lift that costs its ride's time, less than its height: guessed on the flat, the search takes it over the stairs
+	var lw := KTownWalk.new(8.0)
+	lw.h_flat = true
+	var foot := lw.add(Vector3(0, 0, 0), "liftfoot")
+	var head := lw.add(Vector3(0, 150, 0), "lifthead")
+	var st0 := lw.add(Vector3(30, 0, 0), "stair")
+	var st1 := lw.add(Vector3(30, 150, 0), "stair")
+	var deck := lw.add(Vector3(10, 150, 0), "deckwalk")
+	lw.link(foot, st0)
+	lw.link(st0, st1, "stair", 600.0)
+	lw.link(st1, deck)
+	lw.link(foot, head, "lift", 40.0)
+	lw.link(head, deck)
+	ok("walk: the lift is ridden, not the stairs", lw.route_ids(foot, deck) == PackedInt32Array([foot, head, deck]) and lw.edge_kind(foot, head) == "lift")
+
+
+func _places() -> void:
+	var recs := {
+		"well": {"id": "well", "kind": "square", "acts": ["DRINK"], "hours": [0, 24], "door": Vector2(0, 0), "spots": [Vector2(0, 0)], "taken": {}},
+		"inn": {"id": "inn", "kind": "inn", "acts": ["DRINK", "EAT"], "hours": [10, 22], "door": Vector2(30, 0), "spots": [], "taken": {}},
+		"far": {"id": "far", "kind": "inn", "acts": ["DRINK"], "hours": [0, 24], "door": Vector2(200, 0), "spots": [], "taken": {}},
+	}
+	var reg := KTownPlaces.new(recs, ["well", "inn", "far"])
+	ok("places: by act, in the town's order", reg.by_act("DRINK") == ["well", "inn", "far"] and reg.by_act("DRINK", ["inn"]) == ["well"])
+	ok("places: the nearest open for an act", reg.nearest_with("DRINK", Vector2(28, 0), 12.0) == "inn" and reg.nearest_with("DRINK", Vector2(28, 0), 23.0) == "well")
+	ok("places: open by the hours", reg.open_at("inn", 10.0) and not reg.open_at("inn", 22.0))
+	var walk_m := func(id: String) -> float: return 500.0 if id == "inn" else (recs[id]["door"] as Vector2).distance_to(Vector2(28, 0))
+	var nb: Array = KTownPlaces.nearest_by_walk(recs, ["well", "inn", "far"], Vector2(28, 0), walk_m)
+	ok("places: the nearest by the walk, not the line", str(nb[0]) == "well", str(nb))
+	var s0: Array = reg.take_slot(recs["well"], "a")
+	reg.stand_hold("a", s0[1])
+	var s1: Array = reg.take_slot(recs["well"], "b")
+	ok("places: two at one spot stand apart", int(s0[0]) == 0 and int(s1[0]) >= 1 and (s1[1] as Vector2).distance_to(s0[1]) >= KTownPlaces.STAND_M, str(s1))
+	ok("places: a stand clashes with another's", reg.stand_clash(Vector2(0.2, 0), "b") and not reg.stand_clash(Vector2(0.2, 0), "a"))
+	KTownPlaces.release_slot(recs["well"], int(s0[0]))
+	reg.stand_release("a", KTownPlaces.stand_key(s0[1]))
+	ok("places: a slot given back is free", not (recs["well"]["taken"] as Dictionary).has(0) and not reg.stand_clash(Vector2(0.2, 0), "b"))
+	var spots := [[0, 0, 0], [10, 0, 0], [0, 0, 6]]
+	var c0: Array = reg.spot_claim("hall", spots, Vector3(9, 0, 0))
+	var c1: Array = reg.spot_claim("hall", spots, Vector3(9, 0, 0))
+	ok("places: the nearest spot held least", int(c0[0]) == 1 and int(c1[0]) == 0, str([c0, c1]))
+	ok("places: a spot on the floor before one up a storey", int(reg.spot_claim("hall", spots, Vector3(9, 0, 0))[0]) == 2)
+	var c3: Array = reg.spot_claim("hall", spots, Vector3(9, 0, 0))
+	ok("places: all held, a second share", int(c3[0]) == 1 and int(c3[1]) == 1 and int(c3[2]) == 4, str(c3))
+	reg.spot_leave("hall", 1, 0)
+	var c4: Array = reg.spot_claim("hall", spots, Vector3(9, 0, 0))
+	ok("places: a share given back is taken again", int(c4[0]) == 1 and int(c4[1]) == 0, str(c4))
+	reg.beds_open(["cells", "cells", "guest"])
+	ok("places: one bed a sleeper, the rest away", reg.bed_take("cells") == 0 and reg.bed_take("cells") == 1 and reg.bed_take("cells") == -1 and reg.bed_take("guest") == 2)
+	reg.place_load["a"] = 3
+	var cands := [{"id": "a", "x": 1.0, "y": 0.0, "z": 0.0, "cap": 3}, {"id": "b", "x": 40.0, "y": 0.0, "z": 0.0, "cap": 2}]
+	ok("places: the nearest with room under its cap", reg.nearest_with_room(cands, Vector3.ZERO) == "b")
