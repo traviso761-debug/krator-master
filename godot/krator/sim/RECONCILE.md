@@ -625,6 +625,29 @@ The audit comes first, so every later step is measured. Each step keeps every to
    These modifiers are a shared module's (the work module's rate, `KTownWork.rate`), read from the worker, the
    station and the polity, so a town's sim carries no hand-tuned production numbers.
 
+**Decided, 2026-12-17: the tech system (the owner).** A recipe is gated (can it be made here at all) and modified (how
+fast and how efficiently), and both read shared records, never a town's own numbers.
+8. **Regional products are gated by region.** The recipe for a regional product (champagne, scotch, mezcal and the
+   other regional alcohols; lacquerware, qiviut, ranjrum and the like), and where it needs one its workshop and
+   equipment (the stills), exist only in the region the product is originally exported from. Other countries do not
+   have the recipe, and may lack the equipment too.
+9. **Polity knacks** (a speed and efficiency bonus on a class of recipes): Voth for silver jewellery; Xanadu for gold
+   jewellery; Torus for agriculture and food products, its whole chains efficient; the Iron Republic for guns (Iziz
+   less, the Korona tribes unable to make them); Iziz for mechs, far ahead of every other polity.
+10. **Electronics and high tech, by polity, best first:** the Yusar; the Seers; more distantly the Eternians, Yuni and
+    the Geomancers, and the Order; then Iziz and the Republic; then the other civilized nations. Most Bronze Age and
+    tribal polities have minimal electronic, high-tech or industrial capability, if any.
+11. **Powered industry beats hand-crafting.** Powered industrial furniture and tools (the Iron Republic's watermills,
+    Yuni's petrol-powered industry) can be significantly more productive than traditional hand-crafting. A station
+    records its power (hand, beast, water, wind, petrol, electric), and the rate reads it.
+12. **Light.** Indoors at any hour, and outside at night, a space without light suffers a production time penalty: a
+    room needs at least one window to be lit by day and a light source to be lit at night. A worker with a night
+    vision mod takes no penalty.
+13. **Body mods** modify a worker's rate on the acts they serve (decision 7: the Hykkoussoi's gills for pearl diving;
+    night vision for decision 12).
+    These records (recipes with their region and equipment, polity tech levels and knacks, station power, the light of
+    a room, the worker's mods) are one shared registry; it is planned as its own step after 7a, and the 7b towns read it.
+
 The questions as they were put:
 
 1. **The base engine.** Which sim the shared pieces are mostly taken from: Esper (the most complete on the rules,
