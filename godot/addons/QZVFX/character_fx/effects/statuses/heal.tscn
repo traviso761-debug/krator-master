@@ -1,0 +1,287 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://addons/QZVFX/character_fx/effects/core/noise.png" id="noise"]
+[ext_resource type="Texture2D" path="res://addons/QZVFX/character_fx/effects/core/surface.png" id="surface"]
+[ext_resource type="Script" path="res://addons/QZVFX/character_fx/effects/core/qz_character_fx.gd" id="script"]
+[ext_resource type="Shader" path="res://addons/QZVFX/character_fx/effects/core/character_fx_skin.gdshader" id="character_fx_skin"]
+[ext_resource type="Shader" path="res://addons/QZVFX/character_fx/effects/core/character_fx_mote.gdshader" id="mote"]
+[ext_resource type="Shader" path="res://addons/QZVFX/character_fx/effects/core/character_fx_ember.gdshader" id="ember"]
+[ext_resource type="Shader" path="res://addons/QZVFX/character_fx/effects/core/character_fx_glint.gdshader" id="glint"]
+[ext_resource type="Shader" path="res://addons/QZVFX/character_fx/effects/core/character_fx_ground.gdshader" id="character_fx_ground"]
+[ext_resource type="Shader" path="res://addons/QZVFX/character_fx/effects/core/character_fx_ground_wrap.gdshader" id="link_1"]
+[ext_resource type="Shader" path="res://addons/QZVFX/character_fx/effects/core/character_fx_ember_body.gdshader" id="link_2"]
+[ext_resource type="Shader" path="res://addons/QZVFX/character_fx/effects/core/character_fx_glint_body.gdshader" id="link_3"]
+
+[sub_resource type="Curve" id="C_bell"]
+_data = [Vector2(0, 0), 0.0, 0.0, 1, 1, Vector2(0.35, 1), 0.0, 0.0, 1, 1, Vector2(1, 0), 0.0, 0.0, 1, 1]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="CT_bell"]
+curve = SubResource("C_bell")
+
+[sub_resource type="Curve" id="C_late"]
+_data = [Vector2(0, 1), 0.0, 0.0, 1, 1, Vector2(0.4, 0.85), 0.0, 0.0, 1, 1, Vector2(0.75, 0.35), 0.0, 0.0, 1, 1, Vector2(1, 0), 0.0, 0.0, 1, 1]
+point_count = 4
+
+[sub_resource type="CurveTexture" id="CT_late"]
+curve = SubResource("C_late")
+
+[sub_resource type="Gradient" id="G_life"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(0, 0, 0, 1, 1, 0, 0, 1)
+
+[sub_resource type="GradientTexture1D" id="GT_life"]
+gradient = SubResource("G_life")
+
+[sub_resource type="ShaderMaterial" id="M_coat"]
+render_priority = -2
+shader = ExtResource("character_fx_skin")
+shader_parameter/surface_tex = ExtResource("surface")
+shader_parameter/col_core = Color(0.92, 1, 0.86, 1)
+shader_parameter/col_yellow = Color(0.6, 1, 0.55, 1)
+shader_parameter/col_orange = Color(0.2, 0.92, 0.4, 1)
+shader_parameter/col_red = Color(0.04, 0.6, 0.3, 1)
+shader_parameter/col_deep = Color(0, 0.2, 0.12, 1)
+shader_parameter/style = 4
+
+[sub_resource type="Gradient" id="G_strand_a"]
+offsets = PackedFloat32Array(0, 0.6, 1)
+colors = PackedColorArray(0.824, 1.0, 0.767, 1, 0.2, 0.92, 0.4, 1, 0.0, 0.2, 0.12, 0)
+
+[sub_resource type="GradientTexture1D" id="GT_strand_a"]
+gradient = SubResource("G_strand_a")
+
+[sub_resource type="ParticleProcessMaterial" id="P_strand_a"]
+emission_shape = 6
+emission_ring_axis = Vector3(0, 1, 0)
+emission_ring_height = 0.02
+emission_ring_radius = 0.52
+emission_ring_inner_radius = 0.52
+direction = Vector3(0, 1, 0)
+spread = 0
+initial_velocity_min = 0.95
+initial_velocity_max = 0.95
+gravity = Vector3(0, 0, 0)
+metadata/qz_ember = true
+scale_min = 0.7
+scale_max = 1.4
+color_ramp = SubResource("GT_strand_a")
+scale_curve = SubResource("CT_bell")
+lifetime_randomness = 0.3
+
+[sub_resource type="ShaderMaterial" id="M_strand_a"]
+render_priority = 1
+shader = ExtResource("mote")
+shader_parameter/noise_tex = ExtResource("noise")
+shader_parameter/swirl = 1.1
+
+[sub_resource type="QuadMesh" id="Q_strand_a"]
+material = SubResource("M_strand_a")
+size = Vector2(0.13, 0.13)
+
+[sub_resource type="Gradient" id="G_strand_b"]
+offsets = PackedFloat32Array(0, 0.6, 1)
+colors = PackedColorArray(0.824, 1.0, 0.767, 1, 0.2, 0.92, 0.4, 1, 0.0, 0.2, 0.12, 0)
+
+[sub_resource type="GradientTexture1D" id="GT_strand_b"]
+gradient = SubResource("G_strand_b")
+
+[sub_resource type="ParticleProcessMaterial" id="P_strand_b"]
+emission_shape = 6
+emission_ring_axis = Vector3(0, 1, 0)
+emission_ring_height = 0.02
+emission_ring_radius = 0.4
+emission_ring_inner_radius = 0.4
+direction = Vector3(0, 1, 0)
+spread = 0
+initial_velocity_min = 0.75
+initial_velocity_max = 0.75
+gravity = Vector3(0, 0, 0)
+metadata/qz_ember = true
+scale_min = 0.7
+scale_max = 1.4
+color_ramp = SubResource("GT_strand_b")
+scale_curve = SubResource("CT_bell")
+lifetime_randomness = 0.3
+
+[sub_resource type="ShaderMaterial" id="M_strand_b"]
+render_priority = 1
+shader = ExtResource("mote")
+shader_parameter/noise_tex = ExtResource("noise")
+shader_parameter/swirl = -0.8
+
+[sub_resource type="QuadMesh" id="Q_strand_b"]
+material = SubResource("M_strand_b")
+size = Vector2(0.1, 0.1)
+
+[sub_resource type="Gradient" id="G_motes"]
+offsets = PackedFloat32Array(0, 0.6, 1)
+colors = PackedColorArray(0.824, 1.0, 0.767, 1, 0.2, 0.92, 0.4, 1, 0.0, 0.2, 0.12, 0)
+
+[sub_resource type="GradientTexture1D" id="GT_motes"]
+gradient = SubResource("G_motes")
+
+[sub_resource type="ParticleProcessMaterial" id="P_motes"]
+emission_shape = 1
+emission_sphere_radius = 0.2
+direction = Vector3(0, 1, 0)
+spread = 60
+initial_velocity_min = 0.05
+initial_velocity_max = 0.25
+gravity = Vector3(0, 1, 0)
+damping_min = 0.4
+damping_max = 0.4
+metadata/qz_ember = true
+scale_min = 0.7
+scale_max = 1.4
+color_ramp = SubResource("GT_motes")
+scale_curve = SubResource("CT_late")
+lifetime_randomness = 0.3
+
+[sub_resource type="ShaderMaterial" id="M_motes"]
+render_priority = 1
+shader = ExtResource("ember")
+shader_parameter/noise_tex = ExtResource("noise")
+
+[sub_resource type="QuadMesh" id="Q_motes"]
+material = SubResource("M_motes")
+size = Vector2(0.06, 0.06)
+
+[sub_resource type="ParticleProcessMaterial" id="P_twinkles"]
+emission_shape = 1
+emission_sphere_radius = 0.2
+direction = Vector3(0, 1, 0)
+spread = 40
+initial_velocity_min = 0.05
+initial_velocity_max = 0.2
+gravity = Vector3(0, 0.6, 0)
+damping_min = 0.5
+damping_max = 0.5
+scale_min = 0.85
+scale_max = 1.15
+color_ramp = SubResource("GT_life")
+lifetime_randomness = 0.3
+
+[sub_resource type="ShaderMaterial" id="M_twinkles"]
+render_priority = 1
+shader = ExtResource("glint")
+shader_parameter/grid = 9.0
+shader_parameter/col_core = Color(0.92, 1, 0.86, 1)
+shader_parameter/col_yellow = Color(0.6, 1, 0.55, 1)
+shader_parameter/col_orange = Color(0.2, 0.92, 0.4, 1)
+shader_parameter/col_red = Color(0.04, 0.6, 0.3, 1)
+shader_parameter/col_deep = Color(0, 0.2, 0.12, 1)
+
+[sub_resource type="QuadMesh" id="Q_twinkles"]
+material = SubResource("M_twinkles")
+size = Vector2(0.2, 0.2)
+
+[sub_resource type="ShaderMaterial" id="M_ground"]
+render_priority = -5
+shader = ExtResource("character_fx_ground")
+shader_parameter/surface_tex = ExtResource("surface")
+shader_parameter/col_core = Color(0.92, 1, 0.86, 1)
+shader_parameter/col_yellow = Color(0.6, 1, 0.55, 1)
+shader_parameter/col_orange = Color(0.2, 0.92, 0.4, 1)
+shader_parameter/col_red = Color(0.04, 0.6, 0.3, 1)
+shader_parameter/col_deep = Color(0, 0.2, 0.12, 1)
+shader_parameter/style = 2
+shader_parameter/gain = 1.1
+
+[sub_resource type="PlaneMesh" id="Q_ground"]
+size = Vector2(2, 2)
+
+[node name="Heal" type="Node3D"]
+script = ExtResource("script")
+ground_wrap_shaders = Dictionary[Shader, Shader]({
+ExtResource("character_fx_ground"): ExtResource("link_1")
+})
+body_shaders = Dictionary[Shader, Shader]({
+ExtResource("ember"): ExtResource("link_2"),
+ExtResource("glint"): ExtResource("link_3")
+})
+preview_model = "uid://b5n7tcfhiehcb"
+preview_animation = "Idle"
+coat = SubResource("M_coat")
+light_energy = 1.5
+light_flicker = 0.0
+palette = "life"
+fade_in = 0.5
+fade_out = 0.8
+duration = 3.5
+metadata/palette_base = "life"
+
+[node name="Strand_A" type="GPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 14
+lifetime = 2.0
+one_shot = false
+explosiveness = 0.0
+fixed_fps = 60
+visibility_aabb = AABB(-4, -4, -4, 8, 8, 8)
+local_coords = false
+process_material = SubResource("P_strand_a")
+draw_pass_1 = SubResource("Q_strand_a")
+metadata/qz_lux = 1
+metadata/place = "base"
+
+[node name="Strand_B" type="GPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 10
+lifetime = 2.4
+one_shot = false
+explosiveness = 0.0
+fixed_fps = 60
+visibility_aabb = AABB(-4, -4, -4, 8, 8, 8)
+local_coords = false
+process_material = SubResource("P_strand_b")
+draw_pass_1 = SubResource("Q_strand_b")
+metadata/qz_lux = 1
+metadata/place = "base"
+
+[node name="Motes" type="GPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 24
+lifetime = 1.2
+one_shot = false
+explosiveness = 0.0
+fixed_fps = 60
+visibility_aabb = AABB(-4, -4, -4, 8, 8, 8)
+local_coords = false
+process_material = SubResource("P_motes")
+draw_pass_1 = SubResource("Q_motes")
+metadata/surface = "up"
+metadata/place = "center"
+
+[node name="Twinkles" type="GPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 8
+lifetime = 0.9
+one_shot = false
+explosiveness = 0.0
+fixed_fps = 60
+visibility_aabb = AABB(-4, -4, -4, 8, 8, 8)
+local_coords = false
+process_material = SubResource("P_twinkles")
+draw_pass_1 = SubResource("Q_twinkles")
+metadata/qz_lux = 1
+metadata/surface = "up"
+metadata/place = "center"
+
+[node name="Floor" type="MeshInstance3D" parent="."]
+visible = false
+material_override = SubResource("M_ground")
+cast_shadow = 0
+mesh = SubResource("Q_ground")
+metadata/place = "feet"
+metadata/size = 2.0
+
+[node name="Light" type="OmniLight3D" parent="."]
+light_color = Color(0.35, 1, 0.5, 1)
+light_energy = 0.0
+omni_range = 4.0
+metadata/place = "center"

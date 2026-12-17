@@ -1,0 +1,378 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://addons/QZVFX/portal/portal_smooth/core/noise.png" id="noise"]
+[ext_resource type="Shader" path="res://addons/QZVFX/portal/portal_smooth/core/portal_blob.gdshader" id="blob"]
+[ext_resource type="Shader" path="res://addons/QZVFX/portal/portal_smooth/core/portal_ring.gdshader" id="ring"]
+[ext_resource type="Script" path="res://addons/QZVFX/portal/shared/qz_portal_part.gd" id="part_gd"]
+[ext_resource type="Shader" path="res://addons/QZVFX/portal/portal_smooth/core/portal_circle.gdshader" id="circle_sh"]
+[ext_resource type="Shader" path="res://addons/QZVFX/portal/portal_smooth/core/portal_streak.gdshader" id="streak"]
+[ext_resource type="Shader" path="res://addons/QZVFX/portal/portal_smooth/core/portal_ember.gdshader" id="ember"]
+[ext_resource type="Shader" path="res://addons/QZVFX/portal/portal_smooth/core/portal_glint.gdshader" id="glint"]
+[ext_resource type="Script" path="res://addons/QZVFX/portal/portal_smooth/core/qz_portal.gd" id="script"]
+[ext_resource type="Shader" path="res://addons/QZVFX/portal/portal_smooth/core/portal_ring_wrap.gdshader" id="link_1"]
+[ext_resource type="Shader" path="res://addons/QZVFX/portal/portal_smooth/core/portal_circle_wrap.gdshader" id="link_2"]
+
+[sub_resource type="Gradient" id="G_life"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(0, 0, 0, 1, 1, 0, 0, 1)
+
+[sub_resource type="GradientTexture1D" id="GT_life"]
+gradient = SubResource("G_life")
+
+[sub_resource type="ParticleProcessMaterial" id="P_flash"]
+emission_shape = 0
+direction = Vector3(0, 1, 0)
+spread = 0
+initial_velocity_min = 0
+initial_velocity_max = 0
+gravity = Vector3(0, 0, 0)
+scale_min = 0.85
+scale_max = 1.15
+color_ramp = SubResource("GT_life")
+
+[sub_resource type="ShaderMaterial" id="M_flash"]
+render_priority = 1
+shader = ExtResource("blob")
+shader_parameter/over_portal = 1.0
+shader_parameter/noise_tex = ExtResource("noise")
+shader_parameter/grid = 72.0
+shader_parameter/col_core = Color(1, 1, 1, 1)
+shader_parameter/col_yellow = Color(0.94, 0.96, 1, 1)
+shader_parameter/col_orange = Color(0.82, 0.88, 0.96, 1)
+shader_parameter/col_red = Color(0.62, 0.7, 0.84, 1)
+shader_parameter/col_deep = Color(0.36, 0.44, 0.62, 1)
+
+[sub_resource type="QuadMesh" id="Q_flash"]
+material = SubResource("M_flash")
+size = Vector2(3.6, 3.6)
+
+[sub_resource type="ParticleProcessMaterial" id="P_wave"]
+emission_shape = 0
+direction = Vector3(0, 1, 0)
+spread = 0
+initial_velocity_min = 0
+initial_velocity_max = 0
+gravity = Vector3(0, 0, 0)
+scale_min = 1.0
+scale_max = 1.0
+color_ramp = SubResource("GT_life")
+
+[sub_resource type="ShaderMaterial" id="M_wave"]
+render_priority = 1
+shader = ExtResource("ring")
+shader_parameter/grid = 61.0
+shader_parameter/r_start = 0.15
+shader_parameter/r_end = 1.0
+shader_parameter/col_core = Color(0.95, 0.97, 1, 1)
+shader_parameter/col_yellow = Color(0.6, 0.85, 1, 1)
+shader_parameter/col_orange = Color(0.4, 0.45, 1, 1)
+shader_parameter/col_red = Color(0.15, 0.1, 0.5, 1)
+shader_parameter/col_deep = Color(0.07, 0.05, 0.25, 1)
+
+[sub_resource type="QuadMesh" id="Q_wave"]
+material = SubResource("M_wave")
+size = Vector2(3.05, 3.05)
+
+[sub_resource type="ParticleProcessMaterial" id="P_wave2"]
+emission_shape = 0
+direction = Vector3(0, 1, 0)
+spread = 0
+initial_velocity_min = 0
+initial_velocity_max = 0
+gravity = Vector3(0, 0, 0)
+scale_min = 1.0
+scale_max = 1.0
+color_ramp = SubResource("GT_life")
+
+[sub_resource type="ShaderMaterial" id="M_wave2"]
+render_priority = 1
+shader = ExtResource("ring")
+shader_parameter/grid = 61.0
+shader_parameter/r_start = 0.15
+shader_parameter/r_end = 1.0
+shader_parameter/col_core = Color(0.95, 0.97, 1, 1)
+shader_parameter/col_yellow = Color(0.6, 0.85, 1, 1)
+shader_parameter/col_orange = Color(0.4, 0.45, 1, 1)
+shader_parameter/col_red = Color(0.15, 0.1, 0.5, 1)
+shader_parameter/col_deep = Color(0.07, 0.05, 0.25, 1)
+
+[sub_resource type="QuadMesh" id="Q_wave2"]
+material = SubResource("M_wave2")
+size = Vector2(3.05, 3.05)
+
+[sub_resource type="ParticleProcessMaterial" id="P_ground"]
+emission_shape = 0
+direction = Vector3(0, 1, 0)
+spread = 0
+initial_velocity_min = 0
+initial_velocity_max = 0
+gravity = Vector3(0, 0, 0)
+scale_min = 1.0
+scale_max = 1.0
+color_ramp = SubResource("GT_life")
+
+[sub_resource type="ShaderMaterial" id="M_ground"]
+render_priority = 1
+shader = ExtResource("ring")
+shader_parameter/grid = 61.0
+shader_parameter/r_start = 0.15
+shader_parameter/r_end = 1.0
+shader_parameter/col_core = Color(0.95, 0.97, 1, 1)
+shader_parameter/col_yellow = Color(0.6, 0.85, 1, 1)
+shader_parameter/col_orange = Color(0.4, 0.45, 1, 1)
+shader_parameter/col_red = Color(0.15, 0.1, 0.5, 1)
+shader_parameter/col_deep = Color(0.07, 0.05, 0.25, 1)
+
+[sub_resource type="PlaneMesh" id="Q_ground"]
+material = SubResource("M_ground")
+size = Vector2(3.05, 3.05)
+
+[sub_resource type="ShaderMaterial" id="M_shock"]
+render_priority = -1
+shader = ExtResource("circle_sh")
+shader_parameter/noise_tex = ExtResource("noise")
+shader_parameter/style = 8
+shader_parameter/pixel_world = 0.01
+shader_parameter/lift = 0.04
+shader_parameter/col_line = Color(0.6, 0.85, 1, 1)
+shader_parameter/col_fill = Color(0.4, 0.45, 1, 1)
+shader_parameter/col_hot = Color(0.95, 0.97, 1, 1)
+shader_parameter/col_dark = Color(0.15, 0.1, 0.5, 1)
+shader_parameter/dashes = 10.0
+shader_parameter/ticks = 0.0
+shader_parameter/spin = 0.3
+shader_parameter/fill = 0.12
+shader_parameter/margin = 1.5
+
+[sub_resource type="PlaneMesh" id="Q_shock"]
+size = Vector2(2, 2)
+
+[sub_resource type="ParticleProcessMaterial" id="P_sparks"]
+emission_shape = 6
+emission_ring_axis = Vector3(0, 0, 1)
+emission_ring_height = 0.05
+emission_ring_radius = 1.4
+emission_ring_inner_radius = 1.2
+direction = Vector3(0, 1, 0)
+spread = 180
+initial_velocity_min = 3
+initial_velocity_max = 8
+gravity = Vector3(0, -3, 0)
+radial_velocity_min = 1
+radial_velocity_max = 3
+particle_flag_align_y = true
+scale_min = 1.0
+scale_max = 1.0
+color_ramp = SubResource("GT_life")
+lifetime_randomness = 0.3
+
+[sub_resource type="ShaderMaterial" id="M_sparks"]
+render_priority = 1
+shader = ExtResource("streak")
+shader_parameter/grid = 9.0
+shader_parameter/col_hot = Color(0.95, 0.97, 1, 1)
+shader_parameter/col_warm = Color(0.5, 0.65, 1, 1)
+shader_parameter/col_cool = Color(0.15, 0.1, 0.5, 1)
+
+[sub_resource type="QuadMesh" id="Q_sparks"]
+material = SubResource("M_sparks")
+size = Vector2(0.6, 0.6)
+
+[sub_resource type="Gradient" id="G_specks"]
+offsets = PackedFloat32Array(0, 0.6, 1)
+colors = PackedColorArray(0.845, 0.934, 1.0, 1, 0.4, 0.45, 1.0, 1, 0.07, 0.05, 0.25, 0)
+
+[sub_resource type="GradientTexture1D" id="GT_specks"]
+gradient = SubResource("G_specks")
+
+[sub_resource type="ParticleProcessMaterial" id="P_specks"]
+emission_shape = 6
+emission_ring_axis = Vector3(0, 0, 1)
+emission_ring_height = 0.05
+emission_ring_radius = 1.5
+emission_ring_inner_radius = 1.2
+direction = Vector3(0, 1, 0)
+spread = 180
+initial_velocity_min = 1
+initial_velocity_max = 4
+gravity = Vector3(0, -1, 0)
+radial_velocity_min = 0.5
+radial_velocity_max = 2
+metadata/qz_ember = true
+scale_min = 0.7
+scale_max = 1.5
+color_ramp = SubResource("GT_specks")
+lifetime_randomness = 0.3
+
+[sub_resource type="ShaderMaterial" id="M_specks"]
+render_priority = 1
+shader = ExtResource("ember")
+shader_parameter/noise_tex = ExtResource("noise")
+
+[sub_resource type="QuadMesh" id="Q_specks"]
+material = SubResource("M_specks")
+size = Vector2(0.22, 0.22)
+
+[sub_resource type="ParticleProcessMaterial" id="P_glints"]
+emission_shape = 6
+emission_ring_axis = Vector3(0, 0, 1)
+emission_ring_height = 0.05
+emission_ring_radius = 1.5
+emission_ring_inner_radius = 0.6
+direction = Vector3(0, 1, 0)
+spread = 180
+initial_velocity_min = 0.5
+initial_velocity_max = 1.8
+gravity = Vector3(0, 0, 0)
+damping_min = 0.5
+damping_max = 0.5
+scale_min = 0.85
+scale_max = 1.15
+color_ramp = SubResource("GT_life")
+lifetime_randomness = 0.3
+
+[sub_resource type="ShaderMaterial" id="M_glints"]
+render_priority = 1
+shader = ExtResource("glint")
+shader_parameter/grid = 5.0
+shader_parameter/col_core = Color(0.95, 0.97, 1, 1)
+shader_parameter/col_yellow = Color(0.6, 0.85, 1, 1)
+shader_parameter/col_orange = Color(0.4, 0.45, 1, 1)
+shader_parameter/col_red = Color(0.15, 0.1, 0.5, 1)
+shader_parameter/col_deep = Color(0.07, 0.05, 0.25, 1)
+
+[sub_resource type="QuadMesh" id="Q_glints"]
+material = SubResource("M_glints")
+size = Vector2(0.18, 0.18)
+
+[node name="PortalSurge" type="Node3D"]
+script = ExtResource("script")
+ground_wrap_shaders = Dictionary[Shader, Shader]({
+ExtResource("ring"): ExtResource("link_1"),
+ExtResource("circle_sh"): ExtResource("link_2")
+})
+shake = 0.7
+light_energy = 2.6
+light_time = 0.7
+
+[node name="Flash" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+cast_shadow = 0
+emitting = false
+amount = 1
+lifetime = 0.4
+one_shot = true
+explosiveness = 1.0
+fixed_fps = 30
+visibility_aabb = AABB(-7.6, -7.6, -7.6, 15.2, 15.2, 15.2)
+local_coords = true
+process_material = SubResource("P_flash")
+draw_pass_1 = SubResource("Q_flash")
+metadata/qz_lux = 1
+
+[node name="Wave" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+cast_shadow = 0
+emitting = false
+amount = 1
+lifetime = 0.5
+one_shot = true
+explosiveness = 1.0
+fixed_fps = 30
+visibility_aabb = AABB(-7.6, -7.6, -7.6, 15.2, 15.2, 15.2)
+local_coords = true
+process_material = SubResource("P_wave")
+draw_pass_1 = SubResource("Q_wave")
+
+[node name="Wave2" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+cast_shadow = 0
+emitting = false
+amount = 1
+lifetime = 0.6
+one_shot = true
+explosiveness = 1.0
+fixed_fps = 30
+visibility_aabb = AABB(-7.6, -7.6, -7.6, 15.2, 15.2, 15.2)
+local_coords = true
+process_material = SubResource("P_wave2")
+draw_pass_1 = SubResource("Q_wave2")
+metadata/delay = 0.1
+
+[node name="Ground" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0)
+cast_shadow = 0
+emitting = false
+amount = 1
+lifetime = 0.6
+one_shot = true
+explosiveness = 1.0
+fixed_fps = 30
+visibility_aabb = AABB(-7.6, -7.6, -7.6, 15.2, 15.2, 15.2)
+local_coords = true
+process_material = SubResource("P_ground")
+draw_pass_1 = SubResource("Q_ground")
+
+[node name="Shock" type="MeshInstance3D" parent="."]
+transform = Transform3D(5.1, 0, 0, 0, 1, 0, 0, 0, 5.1, 0, 0, 0)
+visible = false
+material_override = SubResource("M_shock")
+mesh = SubResource("Q_shock")
+cast_shadow = 0
+script = ExtResource("part_gd")
+kind = "circle"
+grow_time = 0.7
+fade_time = 0.3
+hold = 0.0
+
+[node name="Sparks" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+cast_shadow = 0
+emitting = false
+amount = 300
+lifetime = 0.5
+one_shot = false
+explosiveness = 0.0
+fixed_fps = 30
+visibility_aabb = AABB(-7.6, -7.6, -7.6, 15.2, 15.2, 15.2)
+local_coords = false
+process_material = SubResource("P_sparks")
+draw_pass_1 = SubResource("Q_sparks")
+metadata/gate = 0.05
+
+[node name="Specks" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+cast_shadow = 0
+emitting = false
+amount = 720
+lifetime = 0.9
+one_shot = false
+explosiveness = 0.0
+fixed_fps = 30
+visibility_aabb = AABB(-7.6, -7.6, -7.6, 15.2, 15.2, 15.2)
+local_coords = false
+process_material = SubResource("P_specks")
+draw_pass_1 = SubResource("Q_specks")
+metadata/gate = 0.05
+
+[node name="Glints" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+cast_shadow = 0
+emitting = false
+amount = 144
+lifetime = 0.9
+one_shot = false
+explosiveness = 0.0
+fixed_fps = 15
+visibility_aabb = AABB(-7.6, -7.6, -7.6, 15.2, 15.2, 15.2)
+local_coords = false
+process_material = SubResource("P_glints")
+draw_pass_1 = SubResource("Q_glints")
+metadata/qz_lux = 1
+metadata/gate = 0.05
+
+[node name="Light" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+light_color = Color(0.45, 0.55, 1, 1)
+light_energy = 0.0
+omni_range = 7

@@ -107,13 +107,13 @@ func _test_cam(fx: String) -> void:
 	elif fx.begins_with("aurora"):
 		eye = Vector3(0, 2, 0)
 		at = Vector3(0, 40, -100)
-	elif fx in ["crack", "crack-ground", "ice", "wet", "rain", "snow", "sand", "ash", "frost"]:
+	elif fx in ["crack", "crack-ground", "ice", "wet", "rain", "snow", "sand", "ash", "frost"] or fx.begins_with("hz@"):
 		eye = Vector3(0, 7, 12)
 		at = Vector3(0, 0, 0)
 	elif fx == "splash":
 		eye = Vector3(0, 1.3, 4.2)
 		at = Vector3(0, 0, 0)
-	elif fx == "haze" or fx.begins_with("slash"):
+	elif fx == "haze" or fx.begins_with("slash") or fx.begins_with("st@") or fx.begins_with("ab@"):
 		eye = Vector3(0, 1.4, 4.5)
 		at = Vector3(0, 1.4, 0)
 	cam.look_at_from_position(eye, at)
@@ -227,7 +227,7 @@ func _place() -> void:
 	else:
 		var fwd := -cam.global_basis.z
 		# a bolt stands well out (a storm far off), the rest on the near ground
-		var d := float(args.get("dist", {"lightning": "130", "splash": "4.4", "haze": "4.5", "slash": "4.5"}.get(fx.split("@")[0], "12")))
+		var d := float(args.get("dist", {"lightning": "130", "splash": "4.4", "haze": "4.5", "slash": "4.5", "st": "4.5", "ab": "4.5", "hz": "7"}.get(fx.split("@")[0], "12")))
 		spot = cam.global_position + Vector3(fwd.x, 0.0, fwd.z).normalized() * d
 	spot.y = _ground(spot.x, spot.z)
 	var side := cam.global_basis.x
@@ -419,10 +419,79 @@ func _put(kind_arg: String, variant: String, at: Vector3) -> void:
 			var rp := _rain_patch(at, float(args.get("radius", "1.4")), not before)
 			made.append(rp)
 			_perf_only.append(rp.get_node("Splash"))
+		# statuses, hazards and abilities (README.md, "Statuses, hazards and abilities"): on a stand-in figure
+		"st":
+			# st@<status>@<level>: before, KCombatFx's particles for it as a fight draws them; after, KStatusFx's
+			var man := _mannequin(at)
+			made.append(man)
+			var stn := parts[1] if parts.size() > 1 else "burning"
+			var lv := float(parts[2]) if parts.size() > 2 else 1.0
+			if before:
+				var spec: Dictionary = KCombatFx.PARTICLE_EFFECTS.get(stn, {})
+				if not spec.is_empty():
+					var sp := spec.duplicate()
+					sp["at"] = Vector3(0.0, 1.0, 0.0)
+					man.add_child(KCombatFx.puff(sp))
+			else:
+				var sn := KStatusFx.status_on(man, stn, lv)
+				if sn != null:
+					_perf_only.append(sn)
+		"hz":
+			# hz@<kind>@<radius>: a hazard's pack look (no before: KHazardLook needs a record)
+			if not before:
+				var hn := KStatusFx.hazard_at(fx_root, parts[1] if parts.size() > 1 else "gas", at, float(parts[2]) if parts.size() > 2 else -1.0)
+				if hn != null:
+					made.append(hn)
+					_perf_only.append(hn)
+		"ab":
+			# ab@<ability id, ':' written '~'>: its moment on a stand-in figure, replayed
+			var man2 := _mannequin(at)
+			made.append(man2)
+			if not before:
+				var aid := (parts[1] if parts.size() > 1 else "use~tend").replace("~", ":")
+				var an := KStatusFx.ability(fx_root, aid, man2, at + Vector3(0.0, 0.9, 0.9))
+				if an != null:
+					if "free_when_done" in an:
+						an.set("free_when_done", false)
+					_replay.append(an)
+					made.append(an)
 	if before:
 		_before_nodes.append_array(made)
 	else:
 		_after_nodes.append_array(made)
+
+
+## a stand-in figure for the status lab, 1.8 m: capsules for the body and limbs, a ball for the head (the MakeHuman
+## pieces are not in every checkout). The character effects draw on its meshes as they would on a figure's.
+func _mannequin(at: Vector3) -> Node3D:
+	var root := Node3D.new()
+	root.name = "Mannequin"
+	root.position = at
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(0.42, 0.38, 0.34)
+	m.roughness = 0.8
+	# [radius, height, position, roll (degrees, about z)]
+	for p: Array in [[0.17, 0.62, Vector3(0, 1.2, 0), 0.0], [0.07, 0.8, Vector3(-0.1, 0.42, 0), 0.0], [0.07, 0.8, Vector3(0.1, 0.42, 0), 0.0],
+			[0.055, 0.66, Vector3(-0.3, 1.18, 0), 12.0], [0.055, 0.66, Vector3(0.3, 1.18, 0), -12.0]]:
+		var cm := CapsuleMesh.new()
+		cm.radius = p[0]
+		cm.height = p[1]
+		var mi := MeshInstance3D.new()
+		mi.mesh = cm
+		mi.material_override = m
+		mi.position = p[2]
+		mi.rotation_degrees.z = p[3]
+		root.add_child(mi)
+	var hm := SphereMesh.new()
+	hm.radius = 0.11
+	hm.height = 0.24
+	var head := MeshInstance3D.new()
+	head.mesh = hm
+	head.material_override = m
+	head.position = Vector3(0, 1.66, 0)
+	root.add_child(head)
+	fx_root.add_child(root)
+	return root
 
 
 ## on the bare test ground the haze has nothing to bend: a checkered wall 3 m behind the fire, square to the camera

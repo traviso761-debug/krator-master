@@ -174,9 +174,42 @@ under it (`{"post": 1.7}`).
 **Wired in (the owner, 2026-12-16): the crater camp** (`crater_fire.gd` `_build_camp_fires`): a campfire on the upwind
 side of the tent line, a brazier by the smithy, torches on posts at the line's two ends; about +0.7 ms GPU by the lab's
 numbers. `--camp-fires=0` leaves them out, `--view=camp-near` and `--view=camp-torch` look at them, `--dusk=1` sets
-the sun low. Shots 34-36. Seen there and not from these fires: a tall pale column stands over the smithy tent before
-any fire reaches the camp, with or without them (the wildfire's own flames or the burnable tent's; not chased here).
+the sun low. Shots 34-36.
 
+**The wildfire's flames (`krator/fire/kfire_fx.gd`, 2026-12-16).** The tall pale column over the smithy tent was the
+wildfire's own: by fire-t 20 the front is in the camp, and one of its tongues, a 7 x 13 m soft additive ellipse 9 m from
+the camera, washed out to pale pink against the bright sky. The tongues are now `puff.gdshaderinc` kind 4, drawn mixed:
+three narrow licks a quad, torn by noise, a hot core with rising streaks, see-through red tips, a ragged root that wanders along the quad (each quad also sunk by its own share of its height, so feet never line up: the owner, "the bottom of the flame still looks unnaturally linear"). Where they
+stand (the owner: "a spreading wall of flame ... and for residual flames, a little more variability"): **the wall**,
+seven wide tongues across each cell the fire has just reached, a line across the way it spreads (from its neighbours'
+arrival times) that crosses the cell as the fire does, their licks merged into one sheet (`INSTANCE_CUSTOM.w` = 1);
+**the residue** behind it, 0 to 4 tongues a cell, clustered round a spot or loose, from small to large, each out at
+its own time (by 1.6 x `BURN_S`). Shots 37-39 (`fx-shots-2026-12-16`). Known: up close (9 m), faint pale steps low in the wall where several quads overlap (one MultiMesh, not sorted back to front); from 30 m on they do not show.
+
+## Statuses, hazards and abilities (2026-12-16; not wired in)
+
+`KStatusFx` (`status_fx.gd`) maps Krator's own names to QZVFX scenes (CC0, vendored under `godot/addons/QZVFX/`):
+
+    var n := KStatusFx.status_on(figure, "burning", level)      on a body, kept until KStatusFx.off(n)
+    KStatusFx.sync(figure, stats)                               every status of a KCombatStats on, off and at its level
+    var h := KStatusFx.hazard_at(parent, "gravity", at, radius) a hazard's look, kept
+    KStatusFx.ability(parent, "use:tend", who, at)              an ability's moment: plays once and frees itself
+    KStatusFx.enchant(weapon, "fire")                           an aura on a held weapon, kept
+
+Only smooth effects: QZVFX's `*_particles` packs (lightning, poison, the ice particles) draw square art pixels and
+dither, so they were tried and dropped (shots 40-41); a name not in a table keeps what the game draws now
+(KCombatFx's particles, KHazardLook's looks).
+
+| Kind | Krator names | QZVFX scene (palette) | GPU ms |
+|---|---|---|---|
+| Status, on the body | burning, freezing (and chilled), poisoned (corroding gold, radiation life), shocked (paralysed white, emp blue), phased, stasis (white), tainted, aging | `character_fx` statuses `burning`, `frozen`, `poisoned`, `electrified`, `cursed`, `petrified`; forms `ghost`, `shield_bubble` | 0.01-0.24 |
+| Hazard | gravity, phase, time, blizzard | `portal_smooth` `vortex_portal`, `rift_portal`, `wormhole`; `ice_magic` `ice_cyclone` | 0.27-0.34 |
+| Ability | use:tend, use:gene_regen, use:purge (white), use:gene_adrenal (red), use:overclock (cyan), use:rally, use:sneak, guard, use:revive, blink_out, blink_in, cast, frost_nova, ice_wall | `character_fx` `heal`, `golden`, `electrified`, `cloak`, `shield_bubble`; `portal_smooth` `materialize_in`, `blink_out`, `blink_in`; `ice_magic` `ice_cast`, `frost_nova`, `ice_wall` (at 0.25: drawn hero-sized) | 0.18-0.54 |
+
+Costs are GPU p50 with minus without, each alone, RTX 5060, 1600 x 900 (frost nova the dearest). Gas, poison pools,
+acid, cold and shock fields have no smooth pick yet. The lab: `st@<status>@<level>` (before: KCombatFx's puffs, after:
+KStatusFx), `hz@<kind>@<radius>`, `ab@<id>` (`:` written `~`), on a 1.8 m mannequin (the MakeHuman pieces are not in
+every checkout). Shots 42-48 (`fx-shots-2026-12-16`). `enchant` is written and not yet shot (no blade in the lab row).
 Fixed on the way: `crater_fire.gd` `_build_camp` read a `mesh` that kit protos no longer keep (they keep the arrays); it
 takes `KratorMultikitCity._surface_mesh` now and the camp builds (shots 15, 18, 19). Known: the door_transition gate needs `godot/data/xanadu-drawn/` (git-ignored; its bake
 must have run, or be linked from a checkout where it has).
