@@ -6,9 +6,9 @@ made from it.
 
 **In short**
 - 70 general techs in 18 families, 16 cultural techs and 20 regional products.
-- Start levels for 41 polities. Of 738 cells, 494 are my defaults, because the lore is silent. They are marked `?`.
-- 176 recipes in one record shape, with the same inputs and time in every town.
-- 133 kinds of station. 78 are drawn, 8 exist for one culture only, 14 are drawn in part, 9 exist only as a building, 23 are missing, and one is a place on the land with no piece to draw.
+- Start levels for 42 polities. Of 756 cells, 508 are my defaults, because the lore is silent. They are marked `?`.
+- 179 recipes in one record shape, with the same inputs and time in every town.
+- 134 kinds of station. 78 are drawn, 8 exist for one culture only, 15 are drawn in part, 9 exist only as a building, 23 are missing, and one is a place on the land with no piece to draw.
 - **The owner's questions are in section 5.1.** Each has a default, so "take the defaults" is a full answer. Questions 1 to 4
   matter most, because every figure in section 3 rests on them.
 
@@ -28,8 +28,8 @@ made from it.
   form the step 7a hooks already use.
 - **A tech unlocks stations, and a station runs recipes.** A station's tier is the level of the tech that unlocks it. A recipe needs a
   station of at least its own tier.
-- **A level needs the level below it,** and the techs listed beside it. One exception: the Seers' `electronics_4` is a side branch, so
-  `electronics_5` needs `electronics_3` and not 4.
+- **A level needs the level below it,** and the techs listed beside it. One exception: the Seers' `electronics_4` (Flux Electronics) is a side branch, so
+  `electronics_5` (Cyber-Electronics) needs `electronics_3` and not 4.
 - **Cultural techs** unlock a unique workshop for the polities that hold them. **Regional products** are the same record, tied to the
   region that first exported the good.
 - **A tech can be *kept*.** A polity may hold a level without its prerequisites because it keeps Ancient equipment or buys the parts. It
@@ -128,8 +128,8 @@ Five families beyond the owner's thirteen were needed for the goods the towns tr
 | `electronics_1` | Wiring and lamps | `metal_2`, `ceramics_2` | Wiring and lamp bench | electrics |
 | `electronics_2` | Motors, relays, magnets | `power_4` | Coil winder | servomotors, power relays |
 | `electronics_3` | Circuits, valves, radio, cell charging | `ceramics_3`, `chemistry_2` | Circuit etching and solder bench; Vacuum-valve bench; Cell charging and winding bench | circuits, cell charge |
-| `electronics_4` | Superconductors, flux instruments, cell rebuilding | `metal_1` | Flux atelier | cell rebuild |
-| `electronics_5` | Processor cores on salvaged chips | `electronics_3`, `instruments_3` | Processor-core bench | processor cores |
+| `electronics_4` | Flux Electronics: superconductors, flux instruments, cell rebuilding | `metal_1` | Flux atelier | cell rebuild |
+| `electronics_5` | Cyber-Electronics: processor cores on salvaged chips | `electronics_3`, `instruments_3` | Processor-core bench | processor cores |
 
 #### Power
 
@@ -188,7 +188,7 @@ Five families beyond the owner's thirteen were needed for the goods the towns tr
 
 | Tech | What it is | Needs, beside the level below | Workshops and stations it unlocks | Recipes it enables |
 |---|---|---|---|---|
-| `chemistry_1` | Charcoal, lime, tar, ash | - | Charcoal clamp or coke oven; Lime kiln; Potash and alkali works; Lac refinery | charcoal, lime, potash, alkali, pitch tar |
+| `chemistry_1` | Charcoal, lime, tar, ash | - | Hearth and stone anvil (scrap reforging); Charcoal clamp or coke oven; Lime kiln; Potash and alkali works; Lac refinery | charcoal, tools reforged, lime, potash, alkali, pitch tar |
 | `chemistry_2` | Saltpeter, sulfur, soap, wax | `ceramics_1` | Saltpeter vat; Wax works; Soap copper | saltpeter, soap, candles |
 | `chemistry_3` | Acid, refining, rubber | `ceramics_3`, `extraction_2` | Acid works; Oil refinery; Rubber press | sulfuric acid, refine oil, rubber |
 
@@ -207,7 +207,7 @@ Five families beyond the owner's thirteen were needed for the goods the towns tr
 |---|---|---|---|---|---|---|
 | `gun_works` | Republican gun works | `arms_4` | Iron Republic | Gun works (boring, rifling, proofing) | rifle | decision 14 |
 | `rocket_works` | Rocketeers' works | `arms_4` | Iron Republic | Rocket bench | rockets | `LORE.md`:358-367; trade model |
-| `mech_works` | Izani mech works | `vehicles_4` | Empire of Iziz | Mech bay | mech parts | decision 14 |
+| `mech_works` | Izani mech works | `vehicles_4` | Empire of Iziz | Mech bay | mech parts, mech rebuild, mech new | decision 14 |
 | `ring_farming` | Ring farming | `agriculture_3` | Torus | Ring terrace with grain lift | none yet | decision 9, as 14 refines it; `LORE.md`:528 |
 | `deep_drilling` | Deep drilling | `extraction_4` | Yuni, Eternal State, Order of Historians | Deep drill | oil deep | the owner, `TRADE-SCOPE.md`:22 |
 | `rare_earth_separation` | Rare-earth separation | `extraction_4` | Yuni, Eternal State, Order of Historians, Tungang Union | Rare-earth still | rare earth | the owner, `TRADE-SCOPE.md`:22 |
@@ -293,10 +293,11 @@ polities 1, tribal and Bronze Age polities 0. The source lines behind the lore c
 | Lizardmen | 2? | 2? | 1? | 1 | 1? | 2 | 2 | 1? | 1? |
 | Silkhead | 1? | 2? | 2 | 1? | 1? | 1? | 2? | 1? | 1? |
 | Yeti Kingdom | 1 | 1 | 2 | 2? | 1? | 1? | 2 | 1? | 1 |
-| Kimr | 1 | 1 | 1 | 1? | 1 | 1? | 1? | 1 | 1? |
+| Kimr | 1 | 1 | 1 | **0** | 1 | 1? | 1? | 1 | 1? |
 | Scyvoi and nomads | 1 | 1 | 2 | 2? | 1? | 1? | 2 | 1 | 2 |
 | Fleetborn (!Flit-!Bon) | 1? | 1? | 1 | 1 | 1? | 1? | 2 | 1? | 2 |
-| Korona tribes | 1? | 1? | 1? | 1? | 1? | 1? | 1 | **1** | 1? |
+| Korona tribes | 1? | 1? | 1? | **0** | 1? | 1? | 1 | **1** | 1? |
+| Outland Coyotes | 1? | 1? | 1? | **0** | 1? | 1? | 1? | 1? | 1? |
 | Painted Men, Frogmen, Screamers | 1 | 1 | 1 | 0 | 1? | 0 | 1 | 1 | 1? |
 
 | Polity | Elec. | Power | Med. | Cyber | Mine | Paper | Instr. | Chem. | Build |
@@ -341,6 +342,7 @@ polities 1, tribal and Bronze Age polities 0. The source lines behind the lore c
 | Scyvoi and nomads | **0** | 1? | 1? | 0? | 1? | 0? | 0? | 1? | 1? |
 | Fleetborn (!Flit-!Bon) | 0? | 1? | 1? | 0? | 1 | 0? | 1? | 1? | 1? |
 | Korona tribes | **0** | 1? | 1? | 0? | 1? | 0? | 0? | 1? | 1? |
+| Outland Coyotes | **0** | 1? | 1? | 0? | 1? | 0? | 0? | 1? | 1? |
 | Painted Men, Frogmen, Screamers | **0** | 1? | 1? | 0? | 1? | 0? | 0? | 1? | 1? |
 
 ### Cultural techs, skilled trades and ids
@@ -387,9 +389,19 @@ polities 1, tribal and Bronze Age polities 0. The source lines behind the lore c
 | Scyvoi and nomads | - | herding .15 | **none** |
 | Fleetborn (!Flit-!Bon) | Paktong smelting | fishing (diving) .25; smithing (paktong) .15 | **none** |
 | Korona tribes | - | - | **none** |
+| Outland Coyotes | - | - | `coyote_men` |
 | Painted Men, Frogmen, Screamers | - | - | `painted_men_bands` |
 
 **Kept techs:** Yusar (`vehicles_3`); The Seers (`electronics_1`, `electronics_3`, `power_3`); Order of Historians (`electronics_3`, `extraction_4`, `power_3`); Tungang Union (`electronics_3`, `extraction_4`, `power_3`); Realm of Dalab (`power_3`); Vothic Kingdom (`power_3`); Torus (`agriculture_3`, `power_3`).
+
+**Below metal 1 (the owner, 12-17).** Most Korona tribes, the Kimr and the Outland Coyotes are at metal 0, as the Painted Men are. They
+trade for the metal they have. They can reforge scrap at a hearth (`tools_reforged`), at twice the scrap and three times the work of a forge.
+The two figures are my estimates.
+
+**Mechs and robots (the owner, 12-17).** Iziz refits mechs and can build new ones, but only with critical salvaged parts (`mech_new`). In
+practice it recycles broken mechs into working ones (`mech_rebuild`), and loses some each time. Refurbished robots are holdings, not techs:
+the Eternians have some, the Rangers in Yuni have reprogrammed a couple of Stalkers, and single mechs and robots survive elsewhere as
+curiosities. No recipe makes them.
 
 Electronics above its neighbours is the clearest lore gap. The **Tungangs** run an electric railway, recharge power cells and keep a
 geothermal plant, yet decision 10 does not rank them. I put them at 3, kept (question 13).
@@ -585,6 +597,7 @@ casks, jars) are not ingredients; they are `CARGO.md` containers and come back e
 | brass | brass 1 | copper 0.7, zinc 0.33, charcoal 0.3 | 0.5 | - | 2 | Crucible furnace and casting | `metal_1` | room | 0.3 | tune / estimate |  |
 | paktong | paktong 1 | copper 0.55, nickel 0.2, zinc 0.28, charcoal 1 | 1 | - | 1 | Paktong hearth | `paktong_smelting` | room | 0.3 | estimate / estimate |  |
 | tools | tools 1 | iron/steel/bronze 1.2, timber 0.15, charcoal 1 | 6 | - | 0.167 | Forge and anvil | `metal_1` | fine | 0.45 | tune / estimate | bronze from level 1, iron from 2, steel from 3 |
+| tools reforged | tools 1 | scrap 2, charcoal 2 | 18 | - | 0.0556 | Hearth and stone anvil (scrap reforging) | `chemistry_1` | room | 0 | lore / estimate | the owner, 12-17: open below metal 1, at twice the scrap and three times the work; likewise spear and arrow heads |
 | weapons | weapons 1 | steel/iron/bronze 1.3, timber 0.1, charcoal 1 | 20 | - | 0.05 | Forge and anvil | `arms_1` | fine | 0.4 | tune / estimate |  |
 | bows | weapons 1 | timber 2, cordage 0.05 | 12 | - | 0.0833 | Bowyer and fletcher | `arms_1` | fine | 0.1 | estimate / estimate |  |
 | armor | armor 1 | steel/iron/bronze 1.2, leather 0.1, charcoal 0.8 | 20 | - | 0.05 | Armourer's bench | `arms_2` | fine | 0.4 | tune / estimate |  |
@@ -667,7 +680,9 @@ casks, jars) are not ingredients; they are `CARGO.md` containers and come back e
 | superconductors | superconductors 1 | ancient-alloys 1.2 | 30 | - | 0.0333 | Flux atelier | `flux_atelier` | fine | 0.1 | estimate / estimate | salvage reworked |
 | processor cores | processor-cores 1 | microchips 0.5, circuits 0.55, gold 0.01 | 60 | - | 0.0167 | Processor-core bench | `electronics_5` | fine | 0.2 | estimate / estimate | the chips are salvage |
 | implants | cybernetics 1 | processor-cores 0.15, servomotors 0.35, ancient-sensors 0.1, energy-cells 0.1, fine-ceramics/porcelain 0.4 | 120 | - | 0.00833 | Implant bench | `implant_works` | fine | 0.1 | model / estimate |  |
-| mech parts | mech-parts 1 | iron 0.5, ancient-alloys 0.2, servomotors 0.25, power-relays 0.07, energy-cells 0.05, machine-wax 0.03 | 15 | - | 0.0667 | Mech bay | `mech_works` | fine | 0.4 | model / estimate | a refit, not a new walker |
+| mech parts | mech-parts 1 | iron 0.5, ancient-alloys 0.2, servomotors 0.25, power-relays 0.07, energy-cells 0.05, machine-wax 0.03 | 15 | - | 0.0667 | Mech bay | `mech_works` | fine | 0.4 | model / estimate |  |
+| mech rebuild | mech 1 | mech-wreck 1.25, mech-parts 0.15, machine-wax 0.01 | 2 | - | 0.5 | Mech bay | `mech_works` | fine | 0.4 | lore / estimate | the owner, 12-17: broken mechs recycled into working ones, a fifth lost each time |
+| mech new | mech 1 | steel 0.8, mech-parts 0.3, ancient-alloys 0.1, ancient-sensors 0.01 | 6 | - | 0.167 | Mech bay | `mech_works` | fine | 0.4 | lore / estimate | the owner, 12-17: a new mech, only with critical salvaged parts |
 
 #### Medicine
 
@@ -884,6 +899,7 @@ works is drawn as a building, with no station to place. *MISSING*: nothing that 
 | Archive and drafting desk | `paper_3` | hand | part only | `oidong_scriptorium_bench` | - | service: publishes schematics; a scribe's bench |
 | Lens grinding bench | `instruments_3` | hand, water | drawn | `rep_urverkstad_lens_grinding_mill_rig`, `xanadu_lens_bench` | - |  |
 | Clock and instrument bench | `instruments_3` | hand | drawn | `rep_urverkstad_master_escapement_rig`, `oidong_chrono_workbench` | - |  |
+| Hearth and stone anvil (scrap reforging) | `chemistry_1` | hand | part only | `generic_trade_forge` | - | the owner, 12-17: for peoples below metal 1; needs a plain fire pit and anvil stone |
 | Charcoal clamp or coke oven | `chemistry_1` | hand | building only | - | `hy_charcoal_tar_kiln`, `kl_ikki_coke_kiln` |  |
 | Lime kiln | `chemistry_1` | hand | drawn | `rustic_trade_kiln`, `guari_work_lime_kiln_set` | `et_lime_kiln` |  |
 | Potash and alkali works | `chemistry_1` | hand | drawn | `farside_kelp_potash_calciner_rig`, `catch_bitta_alkali_ash_leach_mill` | `tb_potash_evaporator` |  |
@@ -962,8 +978,8 @@ Each has a default that this draft uses. Reply by number; anything not answered 
 
 8. **Whose is scotch?** Your entry in `LORE.md` gives it to the Free Clans. The trade model gives about 71 of 86 units to the Iron
    Republic, and the cargo prop is named for the Republic's Footfall. *Default: the Free Clans only; the Republic makes whiskey.*
-9. **Does the Iziz mech works build new mechs, or only refit Ancient ones?** The lore calls them "last walking mechs", kept going.
-   *Default: refit only, so each needs a salvaged frame.*
+9. **Answered (the owner, 12-17).** Iziz refits mechs and can build new ones, but only with critical salvaged parts. In practice it
+   recycles broken mechs into working ones, with some lost over time.
 10. **May others make mech parts?** The trade model puts Fulcrum at 26, above Iziz at 24, with Roketstad at 20 and Voth at 18. *Default:
     others make servomotors and plate; only Iziz assembles and refits.*
 11. **Should Voth's silver jewellery go into `LORE.md`?** I found no source for it. Voth has the silver, but the named silversmiths are at
@@ -975,7 +991,7 @@ Each has a default that this draft uses. Reply by number; anything not answered 
 14. **Where does Dalab rank?** It has the best biomods and an AI it no longer understands. *Default: electronics 1; its edge is medicine.*
 15. **Who can make processor cores?** The trade model has Iziz, the Republic, Fulcrum, Longsong and others making some. *Default: only the
     Yusar, on salvaged chips. The rest repair and resell. Nobody makes new chips.*
-16. **What are the Korona tribes' levels?** The lore says nothing about their technology. *Default: 1 in the basic crafts; no guns, electronics
+16. **What are the Korona tribes' levels?** The owner (12-17) put most of them a little below metal 1. For the rest: *Default: 1 in the basic crafts; no guns, electronics
     or paper.*
 17. **Do Yuni and the Free Clans make guns?** Decision 9 does not name them. Scopes give Yuni long rifles and the Clans bronze field guns.
     *Default: both make black-powder arms (level 3); rifling and rockets stay the Republic's.*
@@ -996,7 +1012,7 @@ Each has a default that this draft uses. Reply by number; anything not answered 
     implants; elsewhere only prosthetics.*
 27. **Is Torus's edge a tech as well as skill?** *Default: both. Ring farming is a cultural tech, and Torus has more master farmers and
     cooks.*
-28. **Are the `?` cells in section 2 acceptable?** 494 of 738 are my guesses. *Default: yes, as a start; correct any that look wrong.*
+28. **Are the `?` cells in section 2 acceptable?** 508 of 756 are my guesses. *Default: yes, as a start; correct any that look wrong.*
 
 **Goods**
 
@@ -1011,11 +1027,11 @@ Each has a default that this draft uses. Reply by number; anything not answered 
 
 ### 5.2 Gaps in code and data, for the sim step
 
-- **Polity ids.** 28 of the 41 polities here have no id of their own in `ksim_world_polities.gd`, among them the Yusar, the Seers, the Eternal
+- **Polity ids.** 28 of the 42 polities here have no id of their own in `ksim_world_polities.gd`, among them the Yusar, the Seers, the Eternal
   State, the Iron Republic, Voth and Dalab. That file also calls Iziz a "Canal Republic" (the lore has an Empire), and Yuni exists only as a guild.
 - **Body mods.** Gills and night vision are in the lore and in decisions 12 and 13, but not in `mods.json`. None of its 28 mods affects work.
-- **New good ids.** The recipes use 64 goods that no map has: `ammunition`, `bitumen`, `brass`, `bread`, `brine`, `butter`, `cacao-pods`, `candles`, `cannon`, `cart`, `casks`, `chai`, `cocoons`, `coke`, `copper-ore`, `crawler`, `dyed-cloth`, `energy-cells-spent`, `felt`, `footwear`, `grapes`, `hemp`, `hemp-flower`, `herbs`, `ink`, `instruments`, `iron-ore`, `kelp`, `kerosene`, `lead`, `lime`, `livestock`, `lubricant`, `malt`, `melinbru`, `mulberry-bark`, `mulberry-leaf`, `murex-cloth`, `nitre-earth`, `oilseed`, `petrol`, `pottery`, `power-kwh`, `rare-earth-ore`, `raw-lac`, `rice`, `rough-gems`, `silk-cloth`, `silver-ore`, `silverwork`, `siphon-wax`, `soap`, `spider-silk`, `steel`, `sugarcane`, `sulfuric-acid`, `tack`, `taro`, `tea-leaf`, `tree-latex`, `tsampa`, `window-glass`, `wood-ash`, `yarn`.
-- **Goods used with no recipe** (gathered, salvaged or still to write): `alecap-mushroom`, `ancient-alloys`, `ancient-biogel`, `ancient-sensors`, `dates`, `dye-temperate`, `energy-cells-spent`, `goldore`, `hemp-flower`, `kelp`, `lead`, `magnets`, `microchips`, `mulberry-bark`, `mulberry-leaf`, `murex-purple`, `nickel`, `nitre-earth`, `opal`, `ranj`, `rare-earth-ore`, `raw-lac`, `reagent`, `rough-gems`, `silver-ore`, `siphon-wax`, `spice-highland`, `tin`, `tree-latex`, `wood-ash`, `zinc`.
+- **New good ids.** The recipes use 66 goods that no map has: `ammunition`, `bitumen`, `brass`, `bread`, `brine`, `butter`, `cacao-pods`, `candles`, `cannon`, `cart`, `casks`, `chai`, `cocoons`, `coke`, `copper-ore`, `crawler`, `dyed-cloth`, `energy-cells-spent`, `felt`, `footwear`, `grapes`, `hemp`, `hemp-flower`, `herbs`, `ink`, `instruments`, `iron-ore`, `kelp`, `kerosene`, `lead`, `lime`, `livestock`, `lubricant`, `malt`, `mech`, `mech-wreck`, `melinbru`, `mulberry-bark`, `mulberry-leaf`, `murex-cloth`, `nitre-earth`, `oilseed`, `petrol`, `pottery`, `power-kwh`, `rare-earth-ore`, `raw-lac`, `rice`, `rough-gems`, `silk-cloth`, `silver-ore`, `silverwork`, `siphon-wax`, `soap`, `spider-silk`, `steel`, `sugarcane`, `sulfuric-acid`, `tack`, `taro`, `tea-leaf`, `tree-latex`, `tsampa`, `window-glass`, `wood-ash`, `yarn`.
+- **Goods used with no recipe** (gathered, salvaged or still to write): `alecap-mushroom`, `ancient-alloys`, `ancient-biogel`, `ancient-sensors`, `dates`, `dye-temperate`, `energy-cells-spent`, `goldore`, `hemp-flower`, `kelp`, `lead`, `magnets`, `mech-wreck`, `microchips`, `mulberry-bark`, `mulberry-leaf`, `murex-purple`, `nickel`, `nitre-earth`, `opal`, `ranj`, `rare-earth-ore`, `raw-lac`, `reagent`, `rough-gems`, `silver-ore`, `siphon-wax`, `spice-highland`, `tin`, `tree-latex`, `wood-ash`, `zinc`.
 - **Traded goods with no recipe:** `alabaster`, `ancient-alloys`, `ancient-biogel`, `ancient-sensors`, `archaeotech`, `cushion-wool`, `dye-temperate`, `food`, `frost-coral`, `ivory`, `lung-salt`, `magnets`, `microchips`, `nephrite-jade`, `nickel`, `oversea-luxuries`, `photonic-opals`, `reagent`, `relics`, `ria-amber`, `scrapgoods`, `spice-highland`, `spice-tropical`, `tin`, `wormwick`, `zinc`.
 - **Crops.** Wheat, barley and maize are grown in the sims but missing from `kits/crops`. I found no agave or Ranj record. The kit gives yield as
   .5, 1 or 2, with no kg a hectare.
