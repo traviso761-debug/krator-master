@@ -721,6 +721,33 @@ through their domain session's brief.
 - In the exe folder `git checkout` refuses over local edits even when they equal the target: compare `git hash-object <f>`
   with `git rev-parse <target>:<f>`, and where equal `git checkout -- <those paths>` first. Never `git checkout -- godot`
   there (the owner's local mods). (sweep 2026-12-16, integration)
+*Disk and worktrees (sweep 2026-12-17).*
+- Start worktrees pointer-only (`GIT_LFS_SKIP_SMUDGE=1`): a light worktree is about 5.4 GB, a full one about 24 GB, and two
+  full ones on 12-16 left C: at 22.9 GB. To shrink one, delete its unmodified LFS files, then check them out with the smudge
+  skipped (`git -c "filter.lfs.smudge=git-lfs smudge --skip -- %f" -c "filter.lfs.process=git-lfs filter-process --skip"
+  checkout -- <paths>`, the master's `repoint-lfs.ps1`, to move into `tools/`); a plain checkout skips stat-matching files
+  and frees nothing. Then `git lfs pull --include=` only the sets a shot needs. (master-handover)
+- Removing a worktree can leave an empty folder ("Permission denied") while a process holds it; `git worktree prune` clears
+  the record and the folder goes once the holder closes. (master-handover)
+
+*Merging (sweep 2026-12-17).*
+- A branch holding a checkout's leftover work is cut from current main and handed over within days: the master's holding
+  branch, based 11-09, hit 140 conflicts, nearly all older snapshots or regenerated outputs (PORT.md, retired pages) where
+  main's side was right. Sort a wide conflict set by three-way content first (does the branch add lines main lacks, line
+  endings ignored?), then hand-merge only what is left. Rules files (CLAUDE.md, GODOT-PLAN.md) merge line by line, never
+  one side whole. (master-handover, integration)
+- A private pack's files must never enter a public branch's history, not only its tip: before merging a branch that moved
+  packs into the submodule, scan every blob the range adds against `tools/licensed_manifest.json` and the packs' folder names
+  (the 12-17 scan: 2,655 blobs, 0 hits). A bought addon vendored in place (`slash_vfx`) is rebuilt out of the branch's
+  history before the merge. (integration)
+- Every merged branch brings its learned note (this section's format) and proposed skill updates; the integration session
+  folds them before the push. (owner, 2026-12-17)
+
+*Briefs (sweep 2026-12-17).*
+- A camera spot in a brief is the HUD's region name and `Scene` x/z (the shot job's frame), with height, time of day and a
+  screenshot path; a spot in the local `Cam` frame sent the dusk-mist session to the wrong valley. (master-handover,
+  dusk-mist)
+
 ---
 
 ## 10. Rules added 2026-12-03 (owner-approved)

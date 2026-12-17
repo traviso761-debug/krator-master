@@ -309,6 +309,23 @@ From the integration round (`claude/merge-1205`, 2026-12-08; reds it found on `m
 - `openworld/east-abyss` reads stale after merges touching core/world: its `build-inputs.json` carries a local edit no branch
   commits. Leave it out of rebuild lists.
 
+## Open after the 2026-12-17 sweep
+
+- **Dinosaurs into the game** (`tools/dino_trial/TRIAL.md`): `kits/fauna` variants (raptor as `riding-raptor` or Dalab's
+  `ridge-raptor`, Triceratops as `threehorn`, Parasaurolophus as `duckbill-browser`); real sizes for species with no record;
+  a GLB-to-`rigd` adapter for `kfauna_lod.gd`'s `bake_rig_vat`; KMount saddle offsets measured on the rigs and a trot clip;
+  graze and drink clips. Also: a folded wing on the raptor (posed clips or hand-modelled primaries), eyes per LOD if seen
+  close, support loops on a hero mount's snout.
+- **Dusk air**: the dust slab in `atmos_fx.gd` takes the same ambient colour after sunset as the mist (9f89f3c2c); a cooler
+  dusk mist if the owner wants it; a per-valley mist floor in place of `min(ground, LAKE_Y)` (xanadu_open ~1100); show the
+  owner a pre-sunrise view.
+- **Third-party packs**: Rome's 43 hinge and machine clips unplayed; the decal trial (`--decals`) off by default; sci-fi
+  sources A and C not taken; the Dark Isles #NoAI note and the Quaternius animals wait on the owner; `gallery_thumbs.py`
+  with no `--ids` for the 18 entries without pictures.
+- **Disk**: move the master's `repoint-lfs.ps1` into `tools/`; delete the empty worktree folders
+  (outfit-review-fixes-357bc7, suspicious-mcnulty-c85041).
+- **The Ancient's Valley**: fold or drop `biomes/ancientsvalley/PLAN-OVERLAY-DRAFT-2026-12-15.md` (a second plan draft).
+
 ## Open after the 2026-12-16 sweep *(bandit outfits and props, kit ports, rebuild triage, water rollout, integration; `SWEEP-2026-12-16.md`)*
 
 - **core/simulation: carts respect a warehouse's cap** (2026-12-08, from Hub 01's machines' economy). A cart picks the

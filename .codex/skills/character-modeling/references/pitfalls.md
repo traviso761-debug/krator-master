@@ -1087,3 +1087,11 @@ repeated. Each block goes at the end of the section with the same number.
   Either she holds the horn only in an idle or boast pose, or someone checks what `kchar_figure.gd` does when L holds a
   prop and R's weapon wants the left hand. `hand` is a default, not a lock (`arms-props-and-godot-native.md` §1).
   (sweep 2026-12-16, bandit-props)
+
+## Sweep 2026-12-17 additions (the dinosaur trial, `tools/dino_trial/care.py`)
+
+- **FBX packs (Quaternius) import with material alpha 0**: the glTF export then writes `alphaMode MASK` with base alpha 0 and the creature is invisible in Godot. Set each Principled BSDF's alpha to 1 and the material opaque before export (dca111e9f).
+- **`export_tangents=True` silently drops a mesh with n-gons** ("Tangent space can only be computed for tris/quads"): triangulate first, or export without tangents (dca111e9f).
+- **Blender's glTF import of a skinned GLB under a scaled armature double-scales the mesh** (the raptor came back 2.3 times too long); Godot follows the spec and is right. Frame a Blender preview by the bounding box and never measure sizes there.
+- **Blender's Python has no PIL**: dump JSON inside Blender, plot or compose in system Python run with `-I`.
+- **PowerShell reports exit 9 or 255 when Blender (or `commit.py`) writes to stderr** though the job succeeded: read the job's own last line (`CARE DONE`, the commit hash), not `$?`.
