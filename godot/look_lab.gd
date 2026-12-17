@@ -6,6 +6,8 @@
 #   ... -- --shot=/abs/path.png            one frame, then quit; an A/B is two runs (add --no-weather, --no-detail, --no-tangents)
 #   ... -- --only=plaster,stone --top=4    the records whose family holds one of the words; the heaviest N (12)
 #   ... -- --hour=16.3 --wet=0.6           the hour; how wet the world is
+#   ... -- --moss=1,1                      textured moss and lichen (krator/kmoss.gd; M toggles), 0 is off
+#   ... -- --moss=1.5,1.5 --perf=8         GPU ms with that moss, then with it off; then quit
 # Every switch of krator/look.gd works here (--look=low|high|photo|legacy and the rest).
 # Keys: T tier, H / J the hour back and on, W weathering, D detail, N the mesh's tangents, R wet, V the debug views
 # (unshaded, lighting, overdraw, wireframe, normals, SSAO, the shadow splits), arrows and PageUp / PageDown to move, Esc.
@@ -32,6 +34,11 @@ var _inspect_on := false
 var _tip_panel: PanelContainer = null
 var _tip_lbl: Label = null
 var _btn_insp: Button = null
+var perf_s := 0.0              # --perf=<s>: GPU ms p50/p90 for s seconds with the moss as given, then with it off
+var _perf_t0 := 0
+var _perf_phase := 0
+var _gpu: Array = []
+var moss := Vector2.ZERO        # --moss=<moss>,<lichen>: textured moss and lichen (krator/kmoss.gd), 0 is off; M toggles
 
 
 func _ready() -> void:
@@ -48,6 +55,11 @@ func _ready() -> void:
 			shot = a.trim_prefix("--shot=")
 		elif a.begins_with("--top="):
 			top = maxi(1, int(a.trim_prefix("--top=")))
+		elif a.begins_with("--perf="):
+			perf_s = float(a.trim_prefix("--perf="))
+		elif a.begins_with("--moss="):
+			var mv := a.trim_prefix("--moss=").split(",")
+			moss = Vector2(float(mv[0]), float(mv[1]) if mv.size() > 1 else float(mv[0]))
 		elif a.begins_with("--only="):
 			only = a.trim_prefix("--only=").to_lower()
 	look = KratorLook.from_args(args)
@@ -261,12 +273,16 @@ func _apply() -> void:
 	sky._update()
 	KratorLook.apply(look, sky.env, sky.sun, get_viewport())
 	KratorLook.apply_sky(look, sky)
+	KratorMoss.apply(moss.x, moss.y)
 	get_viewport().debug_draw = DEBUG_VIEWS[_debug]
 	hud.text = "%s\nhour %.2f   weather %.2f   wet %.2f   arid %.2f   detail %.2f   tangents %s   view: %s\n%d swatches   T tier  H/J hour  W weather  A arid  R wet  D detail  N tangents  V view" % [
 		KratorLook.describe(look), hour, float(look["weather"]), float(look["wet"]), float(look.get("aridity", 0.0)), float(look["detail"]), "mesh" if bool(look["tangents"]) else "derivative", DEBUG_NAMES[_debug], swatches.size()]
 
 
 func _process(dt: float) -> void:
+	if perf_s > 0.0:
+		_perf_step()
+		return
 	if shot != "":
 		_shot_frames += 1
 		if _shot_frames == 8:
@@ -361,6 +377,8 @@ func look_key(code: int) -> void:
 			hour = fposmod(hour - 0.5, 24.0)
 		KEY_J:
 			hour = fposmod(hour + 0.5, 24.0)
+		KEY_M:
+			moss = Vector2.ZERO if moss.length() > 0.0 else Vector2(1.0, 1.0)
 		KEY_W:
 			look["weather"] = 0.0 if float(look["weather"]) > 0.0 else 1.0
 		KEY_D:
@@ -377,3 +395,30 @@ func look_key(code: int) -> void:
 		_:
 			return
 	_apply()
+
+
+# --perf: settle 3 s, measure the GPU for perf_s with the moss as given, turn it off, settle, measure again, quit
+func _perf_step() -> void:
+	var now := Time.get_ticks_msec()
+	if _perf_phase == 0 or _perf_phase == 2:
+		if _perf_t0 == 0:
+			_perf_t0 = now
+			DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+			RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(), true)
+		elif now - _perf_t0 > 3000:
+			_perf_phase += 1
+			_perf_t0 = now
+			_gpu = []
+		return
+	_gpu.append(RenderingServer.viewport_get_measured_render_time_gpu(get_viewport().get_viewport_rid()))
+	if now - _perf_t0 < perf_s * 1000.0:
+		return
+	_gpu.sort()
+	var n := _gpu.size()
+	print("look lab perf moss %s: frames=%d gpu ms p50=%.3f p90=%.3f" % ["%.2f,%.2f" % [moss.x, moss.y] if _perf_phase == 1 else "off", n, _gpu[n / 2], _gpu[int(n * 0.9)]])
+	if _perf_phase == 1:
+		KratorMoss.apply(0.0, 0.0)
+		_perf_phase = 2
+		_perf_t0 = now
+	else:
+		get_tree().quit()
