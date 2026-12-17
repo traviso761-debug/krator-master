@@ -16,7 +16,7 @@ meshes (a stemmed head, a spike of crossed cards), one MultiMesh each, and every
   the patches, a fine one clumps the flowers; about 2.5% of points are magenta spikes anywhere. Seeded by KRand from
   (seed, grid cell, salt). Heights 0.5 to 0.95 m (spikes to 1.35 m), above Xanadu's sward.
 - **Use:** `setup(seed, centre, radius, height_fn, water_fn)`, `rebuild()`; `stats` gives the counts. Placed under the
-  open world's anchor like `krator/lplant/lplant_field.gd`. A 45 m disc holds about 13k heads and spikes, built in ~2 s.
+  open world's anchor like `krator/lplant/lplant_field.gd`. A 45 m disc holds about 16k heads and 2.3k spikes, built in ~2.4 s.
 
 Shot: `tests/lplant/lplant_shots.gd --mode=flowers` (with `--drawn`), on the RTX lane. Not wired into the biome yet:
 the next step is a ring that follows the walker (like the sward's), behind a switch.
