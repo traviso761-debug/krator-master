@@ -163,6 +163,15 @@ expected:
   keeps no per-person meal count, so C9 is read from the household pantries, and drinks equal meals. Porters and
   convoys have no load limit, and stalls have no containers. Its route failures cannot be read (no route search).
 
+- **Kautoa and Valapo** (added 2026-12-17 for step 7b; `tests/sim/adapters/kautoa.gd`, one adapter, `--town=kautoa`
+  or `--town=valapo`; `--days=2 --no-flora`). Base (`2c2593bfe`, before the town moved): **Kautoa 24 / 1 / 0**
+  (I3 4), 6040 people, walking 14.9%, 41531 meals, 65735 drinks, 1832 carried loads (38411 kg), 2 days in 503 s;
+  **Valapo 24 / 1 / 0** (I3 1), 2095 people, walking 12.0%, 2 days in 178 s. Every I3 line is a farm cart or a hull
+  casting off: the hold leaves `holders()` in the minute it is booked `exported`, in a minute someone eats the same
+  good. Kautoa's own audit (`tests/kautoa_sim_audit_test.gd`, 23 / 0) skips falls the minute's exports cover; the
+  runner does not yet (a runner gap, sent to the master session). The runner's verdict is the town's own on every other
+  rule.
+
 The runner takes two optional fields from an adapter's `person()`: `m_min`, the pace a person moves at now when it is
 faster than a walk (a run, a ride, a cart, a hoist), so the C1 bound is that pace × 1.25 + 3 m; and `dead` /
 `away_day`, which skip the person for C9.
@@ -579,7 +588,7 @@ The audit comes first, so every later step is measured. Each step keeps every to
      | Mav's Refuge | no | no | no | no | no | no | no |
      | Pinnacle Rock (Girder's sim) | no | no | no | no | no | no | no |
      | Loj Twenny | no | KMoney | no | no | no | instance meters | no |
-     | Kautoa, Valapo | no | KMoney | no | no | no | no | no |
+     | Kautoa, Valapo (7b done, below) | yes | yes | yes | yes | yes | yes | yes |
 
      Skywatch and Longsong are not 7b towns, so their gaps (Skywatch's stores and places, Longsong's needs) go to
      a 7b session each as well.
@@ -656,6 +665,53 @@ The audit comes first, so every later step is measured. Each step keeps every to
    - `table`: the effects (`skill`, `power`, `tier_step`, `dark`, `mods`, `culture`), replacing `KTownWork.NEUTRAL`.
    Two gaps for 7b, not fixed here: Esper and Kautoa never read `TOWN_PORTER_MPS` (their laden porters walk at 1.43
    m/s, not 1.2); Pinnacle Rock reads nothing from KGamePace.
+   **7b, Kautoa with Valapo (2026-12-17, `claude/affectionate-ramanujan-251571`, cut from 7a).** One code runs both
+   towns (`isles/is_sim_layer.gd`, 3121 lines before, 201 fewer after), so both moved at once, steps 3 to 6 first:
+   - **3 stores:** `held`, `room_for`, `_put`, `_take`, the bag's and a hold's room are `KTownStore` (`held`,
+     `room_for`, `put`, `take`, `load_kg`, `load_room`) and `KTownCarry.carry_room` / `load_add`.
+   - **4 money:** `_bal`, `_pay`, the shop's lines and opening, the player's trade booking and the day's close (tills,
+     treasury, households' wages: float 20, cap 2.5, reserve 120, as before) are `ktown_money`.
+   - **5 walk and places:** the walk graph is `KTownWalk` (native A*, Kautoa's 40 m grid, 9 m links, 30 m lanes on a
+     clear line, the pieces bridged to the main one as before); its own hash, grid, route cache and A* are deleted.
+     Slots and standing are `KTownPlaces` (`take_slot`, `release_slot`, `stand_hold`, `stand_clash`, `stand_release`,
+     `in_window`). The town keeps its 160 m act grid for `_nearest_with` (gap 1 below).
+   - **6 carriers, needs, work:** the porters' board is the one order book (`book`; `jobs` is a read-only view of its
+     wants; `want`, `reopen`, `let_go`, `drop`, `take_up`, `landed`); the porter's beat stays the town's claim (gap 2),
+     its "pid|g" indices kept beside the book (gap 3). The lakatoi and oruwa are `KTownCarry.ship` records, their port
+     Valapo, an abstract town; the farm carts are `"cart"` carriers between their warehouse and the farms' books. The
+     meters fall by `KTownNeeds.decay` (the town's DECAY and NEED_KEYS copies deleted); the hour's work is
+     `KTownWork.hands_present`, `rate`, `crew_share` and `inputs_limit`.
+   - **The chain:** `_choose_task` is `KTownTask` (`_build_task_chain`, `TASK_ORDER`: a meal before sleep, the night,
+     drink, a basket meal, a shop's bowl, the eat step on `meal_policy("meter")`, the errand, work with the porter's
+     beat and the shopkeeper's fetch, the feast, the midday rest, company, a child's play; relax the fallback), each
+     policy the old branch's body. Everyday acts take `KGamePace.ACT_MIN` through `KTownTask.act`: drink 4 -> 6, the
+     shop's bowl 15 -> 25, a meal before sleep 20 -> 25, buy 10 -> 12, the midday rest 40 -> 45 (a basket meal is
+     EAT_PACKED, 20, as it was). No override. The dole (4), the feast (45), a sleep to the morning and a porter's wait
+     at its store (10) are not everyday acts and keep their own minutes (`DOLE_MIN`, `BEAT_WAIT_MIN`).
+   - **The porter's pace:** a person with a load walks at `KGamePace.TOWN_PORTER_MPS` (1.2 m/s, `PORTER_M_MIN`), the
+     rest at the town walk; `c.speed` holds it, the walk's position reads it, the adapter reports it as `m_min`. C6a's
+     bound is a walk's time, so both audits now scale it by the pace (the adapter by the porter's, the town's own audit
+     per person): a laden porter's 1 km haul across Valapo took past 300 minutes at 1.2 m/s.
+   - **Kept:** the scale (6040 and 2095 people), the wards (`is_sim_wards.gd` untouched), the quest hooks
+     (`kautoa_hooks_test` 25 / 0), the kingdom's other lands as abstract towns.
+   Two-day runs, base -> after:
+   - Kautoa, the runner: 24 / 1 / 0 -> 24 / 1 / 0 (I3 4 -> 5, every line a farm cart casting off: the runner gap);
+     walking 14.9% -> 14.8%; 41531 -> 41414 meals, 65735 -> 64828 drinks (a drink is longer), 1832 -> 1745 carried
+     loads, 0 hungry; 2 days in 503 s -> 358 s (the step: nav 672 -> 584 ms, people 4068 -> 2853 ms, warm 2113 -> 713 ms).
+   - Kautoa's own audit 23 / 0 -> 23 / 0, 434 s -> 281 s; 0 route failures.
+   - Valapo, the runner: 24 / 1 / 0 -> **25 / 0 / 0** (its one I3 a cart casting off, in a minute this run did not
+     repeat); walking 12.0% -> 11.7%; 14609 -> 14563 meals, 44 -> 38 doles, 0 hungry, 639 -> 634 carried loads; 2 days
+     in 178 s -> 137 s. Its own audit (--town=valapo) 23 / 0. One finding on the way, fixed in the town: a porter
+     sent 400 m straight across an inlet walked 1.3 km by the streets (308 min, C6a). The walk graph is not the cause
+     (a probe of 458 door pairs gave the same route lengths on the old graph and on KTownWalk): the town posted a
+     load by its straight distance, so a want whose door-to-door route is over COMMUTE_ROUTE_M (900 m by the
+     streets) is no longer posted (_add_job, metrics.haul_too_far).
+   - `isle_town_test` (Kautoa 14 / 2, the same two fails before and after, both of the drawn town, not the sim: 97 lots not
+     in the kit pack and one MultiMesh of boxes;
+     Valapo 16 / 0), `kautoa_hooks_test` 25 / 0, `ktown_test` 235 / 0.
+   Gaps sent to the master session: (1) `KTownPlaces.nearest_with` scans every place and takes no `ok` filter;
+   (2) `KTownCarry.claim` takes no filter, so a porter's beat cannot be put to it; (3) `promised_from` and
+   `coming_into` walk every want; (4) the runner's I3 has no exports allowance.
 8. **The thin layers.** Lizardmen and Warden take the shared crowd and books when they get a real economy; until then
    they are marked as display only.
 
