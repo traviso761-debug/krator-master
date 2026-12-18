@@ -9,6 +9,7 @@ const BpSim := preload("res://battered_port/bp_sim_layer.gd")
 const EPS := 1e-5
 const USE_ACTS := ["EAT", "DRINK", "WORK", "LOAD", "UNLOAD", "CART"]
 const KTrade := preload("res://krator/items/ktrade.gd")
+const KTownCarry := preload("res://krator/sim/town/ktown_carry.gd")
 
 var scene: Node = null
 var sim: Node = null
@@ -86,7 +87,7 @@ func step(m: float) -> void:
 					_trace[c["id"]] = []
 				var tsx: PackedFloat32Array = c["ts"]
 				(_trace[c["id"]] as Array).append("%s %s eat %.2f pail %.2f path %.0f m over %.0f min, slot %s" % [_stamp(now()), key, float((c["needs"] as Dictionary)["eat"]),
-					float(sim.call("_pail_kg", c)), float(sim.call("_route_len", c["path"])), (tsx[tsx.size() - 1] - tsx[0]) if tsx.size() >= 2 else 0.0, str(c.get("slot", "-"))])
+					KTownCarry.load_kg(c.get("pail", {})), float(sim.call("_route_len", c["path"])), (tsx[tsx.size() - 1] - tsx[0]) if tsx.size() >= 2 else 0.0, str(c.get("slot", "-"))])
 
 
 ## --trace=<role>: each of that role's assignments (its walk's length and minutes), printed for the three who ate
@@ -525,7 +526,7 @@ func extra_report() -> void:
 	print("  posts left open for the walk: %d" % int(mt.get("posts_too_far", 0)))
 	var open_n := {"cove": 0, "rim": 0}
 	var open_avail := {"cove": 0.0, "rim": 0.0}
-	for d: Dictionary in (sim.get("deliveries") as Dictionary).values():
+	for d: Dictionary in (sim.call("_wants_of", "deliver") as Array):
 		open_n[d["tier"]] = int(open_n[d["tier"]]) + 1
 		open_avail[d["tier"]] = float(open_avail[d["tier"]]) + maxf(0.0, float(sim.call("_delivery_avail", d)))
 	print("  deliveries: %d hand jobs" % int(mt.get("delivery_hand_jobs", 0)))
@@ -533,7 +534,7 @@ func extra_report() -> void:
 	var rim_far_kg := 0.0
 	var rim_made_kg := 0.0
 	var by_from := {}
-	for d2: Dictionary in (sim.get("deliveries") as Dictionary).values():
+	for d2: Dictionary in (sim.call("_wants_of", "deliver") as Array):
 		if str(d2["tier"]) != "rim":
 			continue
 		var av: float = maxf(0.0, float(sim.call("_delivery_avail", d2)))
