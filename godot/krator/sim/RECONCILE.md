@@ -656,6 +656,61 @@ The audit comes first, so every later step is measured. Each step keeps every to
    - `table`: the effects (`skill`, `power`, `tier_step`, `dark`, `mods`, `culture`), replacing `KTownWork.NEUTRAL`.
    Two gaps for 7b, not fixed here: Esper and Kautoa never read `TOWN_PORTER_MPS` (their laden porters walk at 1.43
    m/s, not 1.2); Pinnacle Rock reads nothing from KGamePace.
+   **7b, Girder with Pinnacle Rock (2026-12-17, `claude/recon7b-girder-pinnacle-39b429`).** Girder's layer
+   (`girder/gi_sim_layer.gd`, section 7 "The town as a host") is a host on `krator/sim/town/`; Pinnacle Rock takes it
+   by inheritance (`pr_sim_layer.gd` only peoples the mesa and names it), so every step below is in both.
+   - **Step 3, stores.** A hold is a `KTownStore` store (`stock` is its `stocks`): `bays` containers of its kind's
+     piece (`container_grain_bin`, `container_slatted_crate` in `cargo_amounts.json`), enough that it opens at most
+     half full (4 to 12 a storehouse or ranch, 2 to 12 the rest), drawn with that many bays; `max_good_kg` is gone.
+     A stall holds what its bed of parcels holds (`cargo_bed_kg`, 1.15 x 0.65 m, two layers) and is drawn at its stock
+     (`_draw_stall`), not a fixed 12 kg parcel. A pack train holds its beasts' drawn panniers.
+   - **Step 5, places.** One bed a sleeper (`KTownPlaces.beds_open` / `bed_take`, the town's beds to the town, a
+     hamlet's or ranch's to its own): the named, the porters and the citizens are dealt beds in that order and one dealt
+     none lives away (`away`, out of the sim). **Girder draws 582 beds for 2,654 sleepers, Pinnacle 1,132 for 3,970:
+     2,072 and 2,838 people live away** (the hamlets and ranches are the shortfall). Their beds are a builder's task in
+     the town's own kit (`gi_hamlets_ranches.gd`, `pr_hamlets_ranches.gd`), not the sim's. Everyone standing holds a
+     place on the standing grid (`stand_clash`, `stand_hold`), a seat too; KSeats as before.
+   - **Step 6, needs, meals, work, carriers.** Pressure meters on a `KTownNeeds` instance (eat, drink, sleep, company,
+     rest; `NEEDS_CFG`); a person eats a portion from its household's pantry at home (a full meal of two foods, or one)
+     or the packed one it filled there after breakfast, and drinks from its skin; a household's pantry is stocked by
+     one of it carrying the goods home from the stall or hold its walk reaches soonest (within 600 m), paying the
+     market's dues. The named and the porters keep a larder of their own at their beds. A works makes only while a hand
+     stands at its station (`KTownWork.crew_share`); the salvage crew is the smithy's second recipe, not a works with no
+     worker. The porters are `KTownCarry.porter` carriers (30 kg) working the stalls' wants on one order book
+     (`_plan_book` each hour: a stall kept to 80% of its bed from the nearest hold that can spare it), riding the
+     capstan lifts with their loads; a lift's cargo slot draws the load of the porter riding it (the conjured 28 kg
+     pallet is gone). The lifts are conveyances the porters ride, not hoist carriers of their own.
+   - **The chain and the table.** `KTownTask` chooses every task (`PERSON_ORDER`: a band's stage override, the refuge
+     bell, unloading, night by the shift, drink, eat, errand, work, company, rest; porters: unload, night, drink, eat,
+     errand, haul, rest), each everyday act for `KGamePace.ACT_MIN`'s minutes (WORK a 60-minute stretch, the second work
+     spot every other stretch). Company further than 350 m on the walk from work is rest where one is.
+   - **Deleted:** `_serve_household_meal`, `_restock_pantry_good`, `_step_porters_sim`, `_withdraw_from_any_hold`,
+     `_deposit_porter_to_stall_or_hold`, `_haul_leg` and `HAUL_DWELL_MIN`, `_update_nomad_poses_for_hour`, the body of
+     `_update_citizen_poses_for_hour` (now a jump of the clock or a slice) and the fixed-recipe loop of `_tick_slice`
+     (`_produce`). The layer is longer (2,991 to about 3,620 lines): the town's own policies for the chain.
+   - **Pinnacle's walk** stays straight (`_uses_routes` false) until its graph is checked, but a climb is walked at the
+     pace, no longer jumped; it reads KGamePace through Girder's layer.
+   - **The audit** (`tests/sim/adapters/girder.gd` reads a host's own meals, drinks, bags, beds, posts, stores and
+     carriers; Mav's Refuge's adapter, which extends it, is unchanged), two days, base (HEAD's layer) then this step:
+
+     | Line | Girder base | Girder 7b | Pinnacle base | Pinnacle 7b |
+     |---|---|---|---|---|
+     | passed / failed | 14 / 11 | 21 / 4 | 13 / 12 | 18 / 7 (before the climb fix) |
+     | C1 teleport | pass | pass | 35830 | 3681 |
+     | C6a stuck | 69 | pass | 521 | pass |
+     | C6b walking | 40.8% | 20.3% | 45.9% | 26.4% |
+     | C7 work | 60 | pass | 17 | 2 |
+     | C8 housed past beds | 2072 | pass (away) | 2838 | pass (away) |
+     | C9 meals | 108 | pass | 3092 | 13 |
+     | C11 stacked | 155483 | 13 | 516011 | 23 |
+     | I2 / I3 | 2139 / 166 | pass / 16 | 1306 / 599 | 20 / 100 |
+     | I4 no containers / I5 no mass limit | 11357 / 6336 | pass / pass | 9055 / 6336 | pass / pass |
+     | G1 ungoverned | bone_spears to 5106 kg | to 2666 kg | to 1116 kg | pass |
+
+     Left: walking still over 15% (people live 0.5-1 km from their work by the routes; the graph's detours, Girder's
+     towers above all); I3's remainder is the hourly tool wear and beast feed taken from holds nobody stands at;
+     G1 is the governor's step. Girder's own test reads the muster of the rural people who live in the vale and five
+     need bars.
 8. **The thin layers.** Lizardmen and Warden take the shared crowd and books when they get a real economy; until then
    they are marked as display only.
 
