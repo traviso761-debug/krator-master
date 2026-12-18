@@ -600,6 +600,8 @@ func _resolve_contact(ex: Dictionary) -> void:
 	var link: Dictionary = ex["link"]
 	var out := String(ex["outcome"])
 	var is_ma := String(link.get("style", "")) == "martial_arts"
+	if atk.actor_3d != null and is_instance_valid(atk.actor_3d):
+		def.stats.set_meta("k_threat_from", atk.actor_3d.global_position + Vector3(0.0, 1.2, 0.0))   # a shield ripples from here
 	var opp_def_skill := maxf(def.stats.melee_defense, def.stats.dodge)
 	var atk_off_skill := atk.stats.martial_arts if is_ma else atk.stats.melee_attack
 	# a fight is real use (growth.use, the owner's ruling 2026-12-04: 10 to 100 in at least 3 game months): an exchange of e

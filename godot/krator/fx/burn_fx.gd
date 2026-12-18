@@ -8,7 +8,7 @@ extends RefCounted
 ##   KBurnFx.burn(node, 6.0, {"to": 0.55})      stops half-charred, cracks still glowing
 ##   KBurnFx.restore(node)                      the meshes' own materials back
 ##
-## Options: "to" (where it stops, 0..1; 1 = ash), "seed", "edge_width", "crumble" (how far the char falls in, metres),
+## Options: "from" and "to" (where it starts and stops, 0..1; 1 = ash), "seed", "edge_width", "crumble" (how far the char falls in, metres),
 ## "embers" (ember_density), "energy" (emission_energy), "free" (free the node when the burn ends).
 ## Each mesh keeps its own surface under the burn: the first surface's albedo colour and texture (StandardMaterial3D),
 ## so a textured mesh browns and chars from its own look. Cost: one opaque material a mesh, value noise (README).
@@ -47,9 +47,12 @@ static func burn(root: Node, seconds: float = 6.0, opts: Dictionary = {}) -> Twe
 	if mats.is_empty() or not root.is_inside_tree():
 		return null
 	var tw := root.create_tween()
+	var from := float(opts.get("from", 0.0))
+	for m in mats:
+		m.set_shader_parameter("progress", from)
 	tw.tween_method(func(v: float) -> void:
 		for m in mats:
-			m.set_shader_parameter("progress", v), 0.0, float(opts.get("to", 1.0)), maxf(seconds, 0.01))
+			m.set_shader_parameter("progress", v), from, float(opts.get("to", 1.0)), maxf(seconds, 0.01))
 	if bool(opts.get("free", false)):
 		tw.tween_callback(root.queue_free)
 	return tw
@@ -83,4 +86,11 @@ static func surface_look(mi: MeshInstance3D) -> Dictionary:
 	if mat is BaseMaterial3D:
 		var bm := mat as BaseMaterial3D
 		return {"color": bm.albedo_color, "tex": bm.albedo_texture, "uv_scale": bm.uv1_scale}
+	# a figure's own shaders (krator/character: kchar_skin, kchar_pattern, kchar_fur): `albedo` and `tex`
+	if mat is ShaderMaterial:
+		var sm := mat as ShaderMaterial
+		var c: Variant = sm.get_shader_parameter("albedo")
+		var tx: Variant = sm.get_shader_parameter("tex")
+		if c != null or tx != null:
+			return {"color": c if c is Color else Color.WHITE, "tex": tx if tx is Texture2D else null, "uv_scale": Vector3.ONE}
 	return {"color": Color(0.45, 0.4, 0.34), "tex": null, "uv_scale": Vector3.ONE}

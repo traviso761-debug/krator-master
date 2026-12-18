@@ -187,6 +187,17 @@ func collapse() -> void:
 	collapsed.emit()
 
 
+## the slumped shell burns down to ash (KBurnFx, krator/fx/burn_fx.gd; KFxSwitch "burn"): the char overlay gives way
+## to the burn's own char, its glowing cracks and embers dying over a few seconds to grey ash. Look only.
+func _to_ash() -> void:
+	if not KFxSwitch.on("burn") or not building.is_inside_tree():
+		return
+	for mi in KBurnFx.meshes(building):
+		if mi.material_overlay == _overlay:
+			mi.material_overlay = null
+	KBurnFx.burn(building, 7.0, {"from": 0.72, "to": 1.0, "crumble": 0.04, "seed": float(abs(hash(id)) % 97)})
+
+
 ## the shell slumps: down to a third of its height, leaning away by a hash of its id, over 1.6 s, the dust thrown up
 func _fall(dt: float) -> void:
 	_fall_t += dt
@@ -200,6 +211,7 @@ func _fall(dt: float) -> void:
 	_overlay.set_shader_parameter("ember_k", 1.0 - e * 0.6)
 	if k >= 1.0:
 		state = "rubble"
+		_to_ash()
 		if hazards != null:
 			var c := foot.get_center()
 			hazards.add(KHazard.record(id + ":rubble", Vector3(c.x, _rest.origin.y, c.y), {"kind": "rubble",

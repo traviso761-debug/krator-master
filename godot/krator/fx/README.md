@@ -124,6 +124,11 @@ RTX 5060 Laptop, 1600 x 900, GPU ms p50 with the switch on against `--fx-off=all
 | Status effects | `combat/kcombat_fx.gd` `step`: `KStatusFx.sync(figure, stats)` for every tracked figure | `status_fx` | not measured: the yard's live fight demos reached no contact in the timed runs (open) |
 | Ability effects | `party/kparty_combat.gd` `use_tool`: `KStatusFx.ability` on the member a use lands on | `ability_fx` | not measured (as above) |
 | Sword slashes | `combat/kcombat_director.gd` `_slash_fx`: weapon links only (not ranged, spell or unarmed), the swing from attacker to defender and a hit on a landed blow | `slash` | not measured (as above); nothing at all without the licensed pack |
+| Burning to ash | `fire/kburnable.gd` `_to_ash` (a crater camp tent or shelter once it has slumped to rubble) and `destruct/kdestructible.gd` `_to_ash` (a chunk burnt out, or broken by fire; at most 24 starting at once): the char overlay gives way to `KBurnFx` from 0.72 to 1.0 over 6-7 s, glowing cracks dying to grey ash | `burn` | lab (a slumped hut, with the rest below): see the lab row |
+| Dissolve | `party/kparty_combat.gd` the teleporter arm (`"blink"`): its user forms out of the air where it lands, `KDissolve.into(fig, 0.45)` in the arm's colour; nothing else in Krator summons, banishes or teleports yet | `dissolve` | 0.45 s on one figure (lab row) |
+| Energy shield | `combat/kcombat_fx.gd` `shield`: the shield arm's bubble is a `KShield`, raised when it is made, lowered when spent and raised as it comes back; it ripples where a blow comes from (the stats' meta `k_threat_from`, set by `kparty_combat._use` for arms and the director's contact for melee) | `shield` | lab row |
+| Steam | `hero_station_rig.gd` `_add_steam`: a `KSteamPlume` over the kazan field kitchen, the sulfur-wax cauldron, the fumarole steam kiln and the steam-bending jig, from the top of the mesh named for its vessel | `steam` | lab row |
+| (the four above, together) | `tests/fx_wire4_shots.gd`: the four stations, a shield struck twice a second, a figure forming every 2.4 s, a slumped hut going to ash | | 0.98 vs 0.88 ms: +0.10 |
 | Parallax ice | **not wired**: frozen water is the exported `water_ice.gdshader`, whose `ice_map` (snow, salt rim, cracks) comes from the data; the parallax ice would replace that look. It wants a merged shader, the owner's call | - | - |
 
 Notes:
@@ -133,10 +138,9 @@ Notes:
 - Skywatch batches its static meshes into MultiMeshes after building: the fire picks join `KFirePicks.GROUP` and the
   batcher skips them (it had freed the flames the fire still drove).
 - The slash pack (`addons/slash_vfx`) is licensed and not in this repo (`.gitignore`); `KSlashFx` returns null without it.
-## Burning, dissolving, shields and steam (2026-12-17; not wired in)
+## Burning, dissolving, shields and steam (2026-12-17; wired in the same day, rows in "Wired in")
 
-Four MIT shaders from godotshaders.com (`LICENSES.md`), each with a helper. None is hooked into a world yet: where
-each goes is a proposal below, for the owner.
+Four MIT shaders from godotshaders.com (`LICENSES.md`), each with a helper, wired where the "Wired in" table says.
 
 | Effect | Shader | Helper | What it does |
 |---|---|---|---|
@@ -168,15 +172,18 @@ Cost (RTX 5060 Laptop, 1600 x 900, GPU ms p50 with against without, the lab's te
 | Shield (1.1 m, rippling) | 0.85 | 0.81 | +0.04 |
 | Steam (2.6 m plume) | 0.93 | 0.80 | +0.13 |
 
-Proposed uses (not wired):
-- **Burning:** what the wildfire (`crater_fire`, `KHazardWorld`) catches, such as carts, fences, huts and bodies; an
-  incendiary's victims; a building's thatch in a raid. Its hook would be wherever a hazard sets a thing alight.
-- **Dissolve:** summoned creatures leaving; the extraplanar visitors (`kits/extraplanar`); a teleport out and in
-  (`into`).
-- **Shield:** the Ancients' machines and mechs (`kits/mechs`) when guarding; a ward ability on the party bar. It
-  would hook into `KCombatFx` on a block or a guard.
-- **Steam:** bathhouses and saunas, hot springs (the geyser and Firebliss biomes), cauldrons over hearths, a smith's
-  quench trough, the Throne's vents.
+Not wired yet, because there is no hook for it in Krator:
+- **Burning:** there is no burning of bodies, carts or fences. The wildfire (`KFireFX`) is a grid with no prop nodes,
+  and only `KBurnable` (the crater camp) and `KDestructible` (kit buildings) take things down by fire. A thing burning
+  while it still stands keeps the char overlay those two already draw; `KBurnFx` comes in when it is done.
+- **Dissolve:** nothing summons, banishes or sends a planar visitor home. The teleporter's departure keeps the blink
+  flash, because the move is instant and the figure is already gone before a dissolve-out could play.
+- **Shield:** the melee guard (`use_guard`, `KCombatBrain.set_stance`) is left alone. Ordinary people guarding should
+  not glow, and the AI sets `stance` directly without the signal. Mechs could take the shield arm (`enlist_mech`).
+- **Steam:** bathhouses (Esper's hammam, Erewhon's baths) have no source point inside the room, and no kit marks a pot
+  on a hearth. The regional steam vents (Godshearth, Korona, the Twins and others) keep their own particles. A smith's
+  quench trough (`hill_talei/ht_arch.gd` `smithy`) is batched geometry and steams only when a blade goes in.
+
 ## Test scene and shots: `fx_lab.tscn`
 
     python <harness> lock --priority --lane rtx --stall 60 -- <godot> --path godot res://krator/fx/fx_lab.tscn '--' --fx=fire --variant=both --shot=<png>

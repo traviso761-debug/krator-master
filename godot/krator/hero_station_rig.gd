@@ -4376,6 +4376,7 @@ func setup(p_station_id: String) -> bool:
 	_upgrade_emissive_sockets(inst)
 	_bind_flowing_water_materials(inst)
 	_bind_animation_or_pivots(inst)
+	_add_steam(inst)
 	_setup_audio_player(str(spec.get("audio_kind", "winch")))
 	return true
 
@@ -5114,4 +5115,58 @@ func set_detachable_prop_lifted(lifted: bool) -> String:
 	set_meta("detachable_lifted", lifted)
 	return prop_id
 
+## the stations that boil or steam, and their plume: width at the source and height, metres (KSteamPlume; KFxSwitch "steam")
+const STEAM_STATIONS := {
+	"war_camp_kazan_field_kitchen_rig": [0.7, 2.6],
+	"siphon_sulfur_wax_cauldron_rig": [0.8, 2.8],
+	"throne_fumarole_ranj_steam_kiln_rig": [1.0, 3.6],
+	"scv_chariot_wheel_steam_bending_jig_rig": [0.6, 2.2],
+}
+## names of the vessel a plume rises from, looked for in the model (lower case); else the plume stands over the model's middle
+const STEAM_FROM := ["kazan", "cauldron", "kettle", "pot", "vat", "kiln", "steam", "fumarole", "boiler", "trough"]
 
+
+## steam over a boiling station: from the top of its vessel (a mesh named for one), else from the top of the model's middle
+func _add_steam(inst: Node3D) -> void:
+	if not STEAM_STATIONS.has(station_id) or not KFxSwitch.on("steam"):
+		return
+	var wh: Array = STEAM_STATIONS[station_id]
+	var box := AABB()
+	var found := false
+	for n: Node in inst.find_children("*", "MeshInstance3D", true, false):
+		if _is_collider_node_name(n.name):
+			continue
+		var low := String(n.name).to_lower()
+		for key: String in STEAM_FROM:
+			if low.contains(key):
+				var bb := _local_aabb(n as MeshInstance3D, inst)
+				box = bb if not found else box.merge(bb)
+				found = true
+				break
+	if not found:
+		var any := false
+		for n: Node in inst.find_children("*", "MeshInstance3D", true, false):
+			if _is_collider_node_name(n.name):
+				continue
+			var bb2 := _local_aabb(n as MeshInstance3D, inst)
+			box = bb2 if not any else box.merge(bb2)
+			any = true
+		if not any:
+			return
+		var c := box.get_center()
+		box = AABB(Vector3(c.x - 0.1, box.position.y, c.z - 0.1), Vector3(0.2, box.size.y, 0.2))
+	var top := Vector3(box.get_center().x, box.end.y, box.get_center().z)
+	var p := KSteamPlume.make(inst, top, float(wh[0]), float(wh[1]), {"seed": float(abs(hash(station_id)) % 50), "glow_color": Color(1.0, 0.75, 0.5, 0.15)})
+	p.name = "Steam"
+	set_meta("steam_from", "vessel" if found else "middle")
+
+
+## a mesh's box in `root`'s space
+static func _local_aabb(mi: MeshInstance3D, root: Node3D) -> AABB:
+	var xf := Transform3D.IDENTITY
+	var n: Node = mi
+	while n != null and n != root:
+		if n is Node3D:
+			xf = (n as Node3D).transform * xf
+		n = n.get_parent()
+	return xf * mi.get_aabb()

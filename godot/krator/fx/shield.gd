@@ -43,6 +43,15 @@ static func make(parent: Node3D, radius: float = 1.1, opts: Dictionary = {}) -> 
 	return s
 
 
+## a ripple where a blow coming from `from` (world space) meets the bubble
+func hit_from(from: Vector3) -> void:
+	var r := (mesh as SphereMesh).radius if mesh is SphereMesh else 1.0
+	var d := from - global_position
+	if d.length() < 0.01:
+		d = Vector3.FORWARD
+	hit(global_position + d.normalized() * r)
+
+
 ## a ripple from `global_point`; the newest four are drawn
 func hit(global_point: Vector3) -> void:
 	var p := to_local(global_point)

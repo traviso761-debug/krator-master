@@ -514,6 +514,7 @@ func _use(f: Dictionary, tf: Dictionary, w: Dictionary, row: Dictionary, a: Vect
 	# it turns to its mark
 	var to := b - a
 	m.set("yaw", atan2(to.x, to.z))
+	ts.set_meta("k_threat_from", a + Vector3(0.0, 1.2, 0.0))   # where a shield ripples from (KCombatFx.shield)
 	match String(row["kind"]):
 		"gun":
 			var R := KCombatArms.round_of(String(w["id"]), String(w["ammo"]))
@@ -671,6 +672,10 @@ func _use(f: Dictionary, tf: Dictionary, w: Dictionary, row: Dictionary, a: Vect
 			m.call("stop")
 			m.position = Vector3(land.x, m.position.y, land.z)
 			f["y"] = land.y
+			if KFxSwitch.on("dissolve"):
+				# it forms out of the air where it lands, behind an edge of the arm's colour (KDissolve)
+				var body: Variant = m.get("fig")
+				KDissolve.into(body if body is Node3D else m, 0.45, {"color": row["colour"], "energy": 3.0, "noise": 0.5})
 			fired.emit(m, tm, String(w["id"]), true, 0.0)
 
 
