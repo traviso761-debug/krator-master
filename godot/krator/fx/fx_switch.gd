@@ -20,6 +20,10 @@ const NAMES := {
 	"ability_fx": "KStatusFx on uses (krator/party/kparty_combat.gd use_tool)",
 	"impact_crack": "a ground crack under a blast (krator/combat/kcombat_fx.gd blast)",
 	"slash": "KSlashFx on melee swings and hits (krator/combat/kcombat_director.gd; the licensed pack, when present)",
+	"burn": "KBurnFx: burnt-out huts and building chunks go to ash, embers dying in the char (krator/fire/kburnable.gd, krator/destruct/kdestructible.gd)",
+	"dissolve": "KDissolve: a teleporter's user forms out of the air where it lands (krator/party/kparty_combat.gd blink)",
+	"shield": "KShield: the shield arm's bubble, rippling where it is struck (krator/combat/kcombat_fx.gd shield)",
+	"steam": "KSteamPlume over the cauldron and steam-kiln hero stations (krator/hero_station_rig.gd)",
 }
 
 static var _off = null   # name -> true, read from the command line once
