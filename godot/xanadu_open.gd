@@ -810,8 +810,11 @@ func site_pois() -> Array:
 		if not r.has("sx"):
 			continue
 		var k := str(r.get("kind", ""))
-		if not _drawn_near(Vector2(float(r["sx"]), float(r["sz"]))):
+		var aim := _drawn_at(Vector2(float(r["sx"]), float(r["sz"])))
+		if not aim.is_finite():
 			continue
+		r = r.duplicate()
+		r["aim"] = aim
 		if k == "lake-town":
 			var m := RegEx.create_from_string("(\\d+) people").search(str(r.get("note", "")))
 			if m == null or int(m.get_string(1)) < VIEW_LAKE_TOWN_MIN:
@@ -825,7 +828,7 @@ func site_pois() -> Array:
 		rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return str(a["name"]) < str(b["name"]))
 		for r_v: Variant in rows:
 			var r: Dictionary = r_v
-			out.append(_view_rec("%s · %s" % [kd[1], str(r["name"])], Vector2(float(r["sx"]), float(r["sz"])), float(kd[2]), float(kd[3])))
+			out.append(_view_rec("%s · %s" % [kd[1], str(r["name"])], r["aim"] as Vector2, float(kd[2]), float(kd[3])))
 		if kd[0] == "arcology":
 			out.append_array(_theodiga_village_views())
 	out.append_array(_station_views())
@@ -834,27 +837,44 @@ func site_pois() -> Array:
 
 ## a town row is listed only where something draws it: a lake town's pin, or a mount (Erehwon, Pher, Thalaba, the Caves of
 ## Ice, the south sites, Theodiga, Viridian) within VIEW_DRAWN_R. The table's other cities (Qiblai, Gihon, Strongbow...) are
-## not built in this world: a view of them is bare ground
+## not built in this world: a view of them is bare ground. Theodiga's town and Viridian's estate are built off their rows' points
+## (on the dam shelf, round the estate's pin), so their views aim at the mount's own centre
 const VIEW_DRAWN_R := 2500.0
 
 
-func _drawn_near(s: Vector2) -> bool:
+## the scene point to frame for a town row at s, or Vector2.INF where nothing draws it
+func _drawn_at(s: Vector2) -> Vector2:
 	if lake_towns != null:
 		for T_v: Variant in (lake_towns.get("towns") as Array):
 			if ((T_v as Dictionary)["pin"] as Vector2).distance_to(s) < 400.0:
-				return true
+				return s
 	if region == null:
-		return false
+		return Vector2.INF
 	var g: Vector3 = region.call("scene_to_local", Vector3(s.x, float(region.call("height_at", s.x, s.y)), s.y))
-	for m: Variant in [erehwon_mount, pher_mount, thalaba_mount, caves_of_ice_mount, viridian_mount, _theodiga_town_mount()]:
+	# the local frame is the scene's moved by the floating origin: a global point back to the scene's
+	var off: Vector3 = region.call("scene_to_local", Vector3.ZERO)
+	var th: RefCounted = _theodiga_town_mount()
+	if th != null and float(th.call("distance_to", g)) < VIEW_DRAWN_R:
+		var hd: Node3D = th.get("holder")
+		if hd != null and hd.is_inside_tree():
+			var c: Vector3 = hd.global_transform * (th.get("centre") as Vector3) - off
+			return Vector2(c.x, c.z)
+	if viridian_mount != null and float(viridian_mount.call("distance_to", g)) < VIEW_DRAWN_R:
+		var hv: Node3D = viridian_mount.get("holder")
+		if hv != null and hv.is_inside_tree():
+			var cv: Vector3 = hv.global_transform * (viridian_mount.get("xf") as Transform3D) * (viridian_mount.get("centre") as Vector3) - off
+			return Vector2(cv.x, cv.z)
+	for m: Variant in [erehwon_mount, pher_mount, thalaba_mount, caves_of_ice_mount]:
 		if m != null and float((m as RefCounted).call("distance_to", g)) < VIEW_DRAWN_R:
-			return true
-	return south_sites_mount != null and float(south_sites_mount.call("distance_to_nearest", g)) < VIEW_DRAWN_R
+			return s
+	if south_sites_mount != null and float(south_sites_mount.call("distance_to_nearest", g)) < VIEW_DRAWN_R:
+		return s
+	return Vector2.INF
 
 
 func _view_rec(label: String, at: Vector2, back: float, rise: float, lift: float = 8.0) -> Dictionary:
 	var e := at + VIEW_DIR * back
-	return {"label": label, "scene_eye": Vector3(e.x, rise, e.y), "scene_at": Vector3(at.x, lift, at.y)}
+	return {"label": label, "scene_eye": Vector3(e.x, rise, e.y), "scene_at": Vector3(at.x, lift, at.y), "back": back}
 
 
 ## Theodiga's villages from their record's site, the dam frame turned into the scene frame by the dam's node (as a shot job's
@@ -879,7 +899,8 @@ func _theodiga_village_views() -> Array:
 	return out
 
 
-## the Twins' and the Catch's stations at their placed origins (xa_twins_sites.gd frames: scene-frame points)
+## the Twins' and the Catch's stations at their drawn points (xa_twins_sites.gd frames: scene-frame points), framed by their
+## page box's size
 func _station_views() -> Array:
 	var out: Array = []
 	if twins_sites == null:
@@ -889,11 +910,46 @@ func _station_views() -> Array:
 	for grp: Array in [["Twins", cm.get("TWINS", [])], ["The Catch", cm.get("CATCH", [])]]:
 		for st_v: Variant in (grp[1] as Array):
 			var f: Dictionary = fr.get(str(st_v), {})
-			if f.is_empty() or not f.has("origin"):
+			if f.is_empty() or not f.has("drawn_point"):
 				continue
-			var o: Vector2 = f["origin"]
-			out.append(_view_rec("%s · %s" % [grp[0], str(st_v).replace("-", " ").capitalize()], o, 320.0, 150.0, 4.0))
+			# the drawn point is the station's place ("origin" is its look's, offset by the page box's centre)
+			var o: Vector2 = f["drawn_point"]
+			var bx: Vector4 = f.get("box", Vector4.ZERO)
+			var span := maxf(absf(bx.z - bx.x), absf(bx.w - bx.y))
+			var back := clampf(span * 0.9, 320.0, 900.0)
+			out.append(_view_rec("%s · %s" % [grp[0], str(st_v).replace("-", " ").capitalize()], o, back, back * 0.47, 4.0))
 	return out
+
+
+## the eye's place (scene x, z; y the rise kept) round `sa` at `back` metres: of eight bearings from VIEW_DIR, the one whose sight
+## line clears the ground most (a village under a cliff is seen from the open side); VIEW_DIR wins ties, so the sun is behind
+func _open_eye(sa: Vector3, gy_at: float, back: float, rise: float) -> Vector3:
+	var best := Vector3.INF
+	var best_c := -INF
+	for i: int in 8:
+		var d := VIEW_DIR.rotated(TAU * float(i) / 8.0)
+		var e := Vector2(sa.x, sa.z) + d * back
+		var ey := maxf(float(region.call("height_at", e.x, e.y)) + 30.0, gy_at + rise)
+		var clear := INF
+		for f: float in [0.25, 0.5, 0.75]:
+			var q := Vector2(sa.x, sa.z) + d * back * f
+			clear = minf(clear, lerpf(gy_at + sa.y, ey, f) - float(region.call("height_at", q.x, q.y)))
+		clear -= 15.0 * float(mini(i, 8 - i))  # a slight preference for the sun behind the eye
+		if clear > best_c:
+			best_c = clear
+			best = Vector3(e.x, rise, e.y)
+	return best
+
+
+## a view's eye and aim in the scene frame, heights absolute: [eye, at] (the drop-down's go_view and a shot job's "view")
+func _view_points(pd: Dictionary) -> Array:
+	var se: Vector3 = pd["scene_eye"]
+	var sa: Vector3 = pd["scene_at"]
+	var gy_at: float = region.call("height_at", sa.x, sa.z)
+	if pd.has("back"):
+		se = _open_eye(sa, gy_at, float(pd["back"]), se.y)
+	var gy_eye: float = region.call("height_at", se.x, se.z)
+	return [Vector3(se.x, maxf(gy_eye + 30.0, gy_at + se.y), se.z), Vector3(sa.x, gy_at + sa.y, sa.z)]
 
 
 ## a view from the drop-down: the origin to the eye (the local frame's nodes moving with it, as jump_to), the eye over the
@@ -901,12 +957,10 @@ func _station_views() -> Array:
 func go_view(pd: Dictionary) -> void:
 	if region == null or not pd.has("scene_eye"):
 		return
-	var se: Vector3 = pd["scene_eye"]
-	var sa: Vector3 = pd["scene_at"]
-	var gy_at: float = region.call("height_at", sa.x, sa.z)
-	var gy_eye: float = region.call("height_at", se.x, se.z)
-	var eye := Vector3(se.x, maxf(gy_eye + 30.0, gy_at + se.y), se.z)
-	var at := Vector3(sa.x, gy_at + sa.y, sa.z)
+	var vp := _view_points(pd)
+	var eye: Vector3 = vp[0]
+	var at: Vector3 = vp[1]
+	var gy_at := at.y - (pd["scene_at"] as Vector3).y
 	var delta: Vector3 = region.call("rebase_to", eye.x, eye.z)
 	walker.global_position += delta
 	for n: Node3D in [flora_root, wall_root, people_root]:
@@ -1504,14 +1558,15 @@ func _next_batch_job() -> void:
 			for pv_v: Variant in site_pois():
 				var pv: Dictionary = pv_v
 				if str(pv["label"]).findn(str(j["view"])) >= 0:
-					var se: Vector3 = pv["scene_eye"]
-					var sa: Vector3 = pv["scene_at"]
-					var gya: float = region.call("height_at", sa.x, sa.z)
-					var gye: float = region.call("height_at", se.x, se.z)
-					j["eye"] = [se.x, maxf(gye + 30.0, gya + se.y), se.z]
-					j["at"] = [sa.x, gya + sa.y, sa.z]
+					var vp := _view_points(pv)
+					j["eye"] = [vp[0].x, vp[0].y, vp[0].z]
+					j["at"] = [vp[1].x, vp[1].y, vp[1].z]
 					j["view_label"] = str(pv["label"])
 					print("xanadu_open: shot view '%s' eye %s at %s" % [pv["label"], j["eye"], j["at"]])
+					# Theodiga's town is built at once only for a dam-frame job (above): a view of it needs the same
+					var thm: RefCounted = _theodiga_town_mount()
+					if thm != null and float(thm.call("distance_to", region.call("scene_to_local", vp[1]))) < VIEW_DRAWN_R:
+						thm.call("mount_now")
 					break
 			if not j.has("view_label"):
 				print("xanadu_open: no view begins with '%s'" % str(j["view"]))
