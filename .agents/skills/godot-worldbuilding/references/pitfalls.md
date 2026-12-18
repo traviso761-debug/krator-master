@@ -135,6 +135,10 @@ Read the relevant section before modifying roof helpers, curved geometry, collid
 - **Test data is git-ignored**: character pieces and kit packs must be hard-linked in (`godot/tools/link_pieces.py`; the full 79 kit packs are in `krator-stage8\godot\data\kits`, not `krator-integration-2`; the union of `krator-garments` then `krator-stage8` is ~32k files; the Bus Wizard's pieces were only in `bowl-site-plans`). Without the pieces, figure tests **skip**: many "Godot passes" were load/parse only. A test wanting box townsfolk (`esper_test`) failed because rebuilt kit packs no longer hold them: check a pack's contents before blaming the code.
 - **Switching to a baseline commit to compare tests leaves the class cache stale**: run `--headless --path godot --import` again.
 - **`captives_test.gd` hangs headless when a session's shell starts it** (6.5 h and 29 min on 2026-12-03, stopped by PID): run it under a timeout.
+- **`destruct_yard` stalls without `godot/data/kits`** (a null `chunks`, then the watchdog): link the packs into a skip-smudge
+  worktree (`mklink /J` fails when the folder holds `kits-manifest.json`) and pass `--quit-after`, which counts frames: run
+  long perf passes one effect at a time. "Failed to load image. Error 16" there is LFS pointer textures. A door_transition
+  of 2 draws at 365 fps means the worktree lacks Xanadu's data: no gate. (fx-wire, 2026-12-17)
 
 ## 23. Frame Budget: Double Posing, Citizen Scans & Crowd Knobs (`skywatch.gd`, `sim_crowd.gd`; sweep 2026-12-03)
 - **Figures posed twice per frame** (animation, IK and cloth twice, clips at double speed; party members, heroes, the player avatar; FIXED e24fec4a6): Godot turns `_process` back on at ready, so `set_process(false)` before adding the figure does nothing. Switch it off after the figure is ready.
@@ -163,6 +167,8 @@ Read the relevant section before modifying roof helpers, curved geometry, collid
 - **A fallen fighter stood back up** (FIXED 12-02): a blow already landed resolved later. Close pending blows on fallen fighters. A test that "passes on luck" means check the edit applied (an Edit with mismatched indentation silently didn't).
 - **"Previously freed instance"** (FIXED 12-03): a raider freed from memory (one being carried too) stopped end-of-fight handling. Purge freed bodies.
 - **Hotkey clashes**: P was the polity key in all eight settlements; check clashes across settlements before binding.
+- **A new attack path sets `k_threat_from`** on the defender's stats node (the attacker's position + 1.2 m y), as
+  `KPartyCombat._use` and `KCombatDirector._resolve_contact` do, or the KShield bubble ripples on the wrong side (+z). (fx-wire, 2026-12-17)
 
 ## 26. Battered Port Sites: Yards, Quays & Moved Lots (`settlements/battered-port`; sweep 2026-12-03)
 - **Rock-cut yards live in the shared site formula**, so the web page and the Godot ground match; `test-bp-town.js` checks each building sits on its yard.
@@ -472,3 +478,23 @@ Run and inspected on RTX shots (`xanadu/xa_twins.gd`, `xa_twins_sites.gd`, `test
 - **Open:** `xnBand` sealed over every Xanadu-lineage hollow building (fixed in Viridian through `vnBand`); the Qiblai modular
   houses over their triangle caps (`kits/qiblai/tests/test-modular-draw.js`, since the modhouse activation); paddies have no
   drawer; `foliage.tea.clipped` is owed (PROMPTS-NEEDED §107).
+
+## 48. Effects Behind KFxSwitch (`krator/fx/`: burn, dissolve, shield, steam; fx-wire, sweep 2026-12-17)
+
+- **One switch per effect, read once**: `KFxSwitch.on(name)` reads `--fx-off=a,b|all`; add the name and a "what and where"
+  line to `NAMES` in `fx_switch.gd`. Each hook falls back to the old look (char overlay, plain sphere, no plume) when off.
+- **KBurnFx and KDissolve own `material_override`** and keep the old material in meta `KBurnFx.META` (`k_burn_old`): code that
+  re-styles a node checks that meta first (`KDestructible._look(i)` returns early for a burning node).
+- **Clear the char overlay before burning**: KBurnable and KDestructible draw char as a blend_mul `material_overlay`, which
+  multiplies the ember glow to black. Burn a ruin that is already char "from" 0.72.
+- **Fire-broken chunks must ash too**: `_to_ash` in `_break` when `cause == "fire"`, not only at fuel <= 0 (the shelter broke
+  before its fuel ran out, and the shots on and off were identical).
+- **The ash cap**: a collapsing building breaks dozens of chunks in a frame; `KDestructible` counts live burns (`ASH_MAX := 24`)
+  and leaves the rest as plain char. Raise it only with a perf run.
+- **`surface_look` reads the character shaders' `albedo`/`tex`**, or a dissolving figure goes flat grey.
+- **Steam plume quads**: an edge fade on UV.x both sides and UV.y at the base, and a quad wider than the plume
+  (`max(width*3, height*1.1)`), or a backlit plume reads as a card. The plume sits on the vessel's AABB (`STEAM_FROM` names).
+- **A missing shot folder fails silently** (`destruct_yard` printed "wrote" and saved nothing): make the folder, check the file.
+- **`fx_wire4_shots.gd` calls `KDissolve.into` directly**, so it shows with `--fx-off`: test the switch through the blink hook.
+- **Not wired (no hook yet)**: burning bodies, carts or fences; summons; the teleport departure; the melee guard; bath and trough
+  steam. Cost of the four: +0.10 ms GPU p50 on the RTX.

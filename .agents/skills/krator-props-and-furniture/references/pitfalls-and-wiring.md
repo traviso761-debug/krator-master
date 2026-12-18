@@ -56,6 +56,9 @@ Whenever a new regional or cultural asset batch lands, verify all four runtime l
   - Register cargo keys + socket mappings in `godot/krator/item_catalog.gd` + `godot/data/props/trade/cargo_amounts.json`, convoy loadouts in `godot/krator/caravan_spawner.gd`, rigged mount `Slot_Tack_*` variants, and exact root `Node3D` names in `godot/krator/trailside_setpieces.gd`.
 - **Wave D — Interior Room-Program Pick-Pools & Prototype Libraries**:
   - Audit `FURN` indoor/both keys -> `100%` wired in `30-programs.js` + `kits/interiors/sets/<culture>.js`, rebuild `kits/{catalog,tents,interiors}/build.py`, update `tools/vehicles_pack.py` prefix allowlists and re-export `godot/data/vehicles/catalog-props.glb` + `vehicles-manifest.json`, and visually inspect every rendered contact sheet.
+- **A steaming station** goes in `STEAM_STATIONS` (`hero_station_rig.gd`, its [w, h]), and its vessel mesh is named with a
+  `STEAM_FROM` word (kazan, cauldron, kettle, pot, vat, kiln, steam, fumarole, boiler, trough), or the plume sits on the
+  model's middle top. (fx-wire, 2026-12-17)
 
 ## 4. Modular & Ideological Interior Chains (`H.interior`, Seed-Keyed Rooms & `auditOrthodoxy`)
 - **Seed-Qualified `H.interior.key` (`<key>@<seed>`)**:
