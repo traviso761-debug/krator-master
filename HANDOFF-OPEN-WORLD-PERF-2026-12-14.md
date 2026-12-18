@@ -296,3 +296,33 @@ city_block noon 48.6 to 49.5 fps.
 What was left before the correction: look decisions for the owner: MSAA 2x off (4.8 ms; or off with FXAA), a lighter far
 forest (up to about 1.3 ms more), resolution scaling (--scale=, --fsr1), or a coarser near ring. The 1% worst frames
 of 1-4 s in one run were phases physics and present (the machine, not the scene): the ablation run's 1% worst was 21 ms.
+
+## 2026-12-17 (later): the add-on ideas measured at city_block (claude/addon-ideas-00a301)
+
+Two runs on the RTX, `xanadu_open_perf.gd -- --drawn --groups --only=city_block --hours=12 --ablate=ground
+--ablate-keys=cloud_screen,cloud_ta,cloud_front,ground_ctl`: each step switched off with a baseline beside it. **Neither
+run is comparable with the 49.6 fps above**: the worktree drew 7,260-7,497 draws (2,340 above; it lacked git-ignored data,
+the town LOD models in the first run and character pieces in both) and other sessions' Godot jobs shared the machine (the
+second run's render CPU 18-28 ms). Only the deltas against the baselines beside them mean anything.
+
+GPU ms, step off against the baselines either side:
+
+| step switched off | run 1 (33.5 fps, GPU 26.2) | run 2 (32.5 fps, busier) |
+|---|---|---|
+| (baselines) | 26.39, 26.39, 26.25, 26.38, 25.77, 26.25 | 22.55, 25.21, 23.21, 21.64, 21.90, 22.41 |
+| cloud_screen (history and front: the sky's own march, as before) | 26.00 | 24.41 |
+| cloud_ta (the history only) | 26.48 | 22.42 |
+| cloud_front (the clouds in front of the scene only) | **24.90** | 21.62 |
+| ground_ctl (the control map: the value noise per pixel, as before) | **24.65** | 21.50 |
+
+- **The screen clouds**: in run 1, the front pass cost about 1.4 ms and the screen clouds together about 0.4 ms (the history
+  roughly paying for itself against the sky's march); run 2 is within its own drift. At city_block the front pass only draws
+  cloud against far high ground that rises into the layer, so it is now **off by default** (`krator/sky.gd front_clouds`;
+  Skyroost turns it on, where riders fly into the clouds' foot; `--cloud-front=1|0` either way). The history stays on.
+- **The ground control map** (Terrain3D's idea: the ground's slow fields baked at 1 m round the eye into seven 1024 px
+  tiles, read in place of the value noise): no saving. Run 1 it cost about 1.1-1.7 ms (off was faster), run 2 within the
+  drift (0.1-0.4 ms). Shots with it on and off differ less than two runs of the same build (mean 1.45-2.37 against 2.32).
+  **Not kept**: the code is in the branch's history (its commit, then its removal), to start from if the ground's noise is
+  taken up again; the bake's own GPU test (`tests/ground_ctl_test.gd`) was never run.
+- **The roads** (junction patches, the road grade): with both off (`--no-junctions --no-road-grade`) the stop drew the same
+  draws and fps (32.9 against 32.2-34.0 for two runs with them on).
