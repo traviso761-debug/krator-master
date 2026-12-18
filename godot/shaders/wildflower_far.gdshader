@@ -16,6 +16,7 @@ uniform float out_end = 400.0;
 uniform float dot_m = 0.42;         // a stipple cell's size on the ground (m): a flower's spacing, seen from afar
 uniform float hue_drift = 0.0;      // the psychedelic carpets' breathing (as wildflower.gdshader)
 uniform vec3 stream_origin = vec3(0.0);
+uniform bool debug_solid = false;  // KRATOR_WF_FAR_DEBUG: every patch solid magenta
 
 varying vec3 v_wp;
 varying vec3 v_col;
@@ -54,6 +55,11 @@ void fragment() {
 	vec3 g = v_wp + stream_origin;
 	// ragged drifts: a coarse noise of the ground thins the patch in blotches, so its edge is never a disc's
 	float blot = h21(floor(g.xz / 1.9)) * 0.6 + h21(floor(g.xz / 0.9) + 7.3) * 0.4;
+	// LEGIBLE AT RANGE (the owner, 2026-12-17: "legible flower patches at this distance"): a stipple that thins a drift
+	// three times over reads past 150 m as a tan haze. With distance the dots swell to fill their cells, the chance a cell
+	// flowers rises and the pixel screen-door lets go, so a far drift is a solid sheet of its colour with a ragged edge
+	// (only a dense drift: the thin scatter between drifts stays a stipple, or every far slope would be carpeted)
+	float far_k = smoothstep(90.0, 220.0, cam_d) * smoothstep(0.45, 0.8, v_den);
 	// the stipple: a flower per cell of the ground, a round dot with grass between, its chance the drift's density
 	// the dot grows with distance, so a far flower stays a pixel or two wide and never shimmers away
 	vec2 gc = g.xz / (dot_m * max(1.0, cam_d / 70.0));
@@ -61,13 +67,16 @@ void fragment() {
 	float r = h21(cell);
 	vec2 jit = vec2(h21(cell + 3.7), h21(cell + 9.1)) - 0.5;
 	float dotd = length(fract(gc) - 0.5 - jit * 0.3);
-	float cov = v_den * edge * k * smoothstep(0.08, 0.45, blot);
+	float cov = v_den * edge * k * smoothstep(mix(0.08, -0.25, far_k), mix(0.45, 0.3, far_k), blot);
 	// screen-door against the pixel too, so a far drift fades as a texture, never a sheet
 	float ign = fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715))));
-	if (r > cov * 1.15 || dotd > 0.42 || ign > clamp(cov * 3.0, 0.0, 1.0)) {
+	if (!debug_solid && (r > cov * mix(1.15, 2.4, far_k) || dotd > mix(0.42, 0.75, far_k) || ign > clamp(cov * mix(3.0, 5.0, far_k), 0.0, 1.0))) {
 		discard;
 	}
 	vec3 col = v_col * mix(0.78, 1.12, h21(cell + 17.7));
+	// and its colour held against the haze: saturation spread about its own grey as it recedes
+	float lum = dot(col, vec3(0.2126, 0.7152, 0.0722));
+	col = max(vec3(0.0), mix(vec3(lum), col, 1.0 + 0.45 * far_k));
 	if (hue_drift > 0.0) {
 		float w = sin(atm_time * 0.12 + dot(g.xz, vec2(0.031, 0.023))) + 0.5 * sin(atm_time * 0.07 - dot(g.xz, vec2(0.017, -0.029)));
 		col = hue_turn(col, hue_drift * 6.2831853 * w);
@@ -75,4 +84,8 @@ void fragment() {
 	ALBEDO = col;
 	ROUGHNESS = 0.9;
 	BACKLIGHT = col * 0.25;
+	if (debug_solid) {
+		ALBEDO = vec3(1.0, 0.0, 1.0);
+		BACKLIGHT = vec3(0.0);
+	}
 }

@@ -416,6 +416,21 @@ func _process(_dt: float) -> bool:
 	ok("the disk cache gives a baked variant back unchanged (%d hits; %s tris vs %s)" % [int(LL.disk_stats["hits"]) - h0, str(d1["tris"]), str(d2["tris"])],
 		bool(d2.get("cached", false)) and str(d1["tris"]) == str(d2["tris"]) and (d1["centre"] as Vector3).is_equal_approx(d2["centre"])
 		and is_equal_approx(float(d1["radius"]), float(d2["radius"])) and (d2["meshes"] as Array).size() == 2)
+	# THE FAR TIER: a variant's impostor bakes from its coarsest LOD (wood and leaves both drawn), and comes back from the cache
+	var SW := preload("res://krator/lplant/lplant_swap.gd")
+	var iv: Array = LL.variants("xa.arbutus", 4243, 1, 3, false)
+	var ti0 := Time.get_ticks_msec()
+	var imp1: Dictionary = SW._bake_impostor("arbutus", 4243, 0, iv[0])
+	var t_imp := Time.get_ticks_msec() - ti0
+	var imp2: Dictionary = SW._bake_impostor("arbutus", 4243, 0, iv[0])
+	var ip := SW._impostor_parts((iv[0]["meshes"] as Array)[2], LL.preset("xa.arbutus"))
+	ok("a variant's impostor bakes (%d ms, %d of 64 views drawn, radius %.1f m; %d parts) and is read back from the cache" % [t_imp, int(imp1.get("occupied_views", 0)), float(imp1.get("bound_radius", 0.0)), ip.size()],
+		not imp1.is_empty() and int(imp1["occupied_views"]) >= 60 and ip.size() == 2 and bool(imp2.get("cached", false))
+		and is_equal_approx(float(imp1["bound_radius"]), float(imp2["bound_radius"])))
+	var far := {"0|9|0|1": "0|9|0|3"}
+	ok("  the far tier: a swapped mid tree past IMP_R draws its impostor, nearer its mesh, and an unswapped one its own",
+		SW.far_key(far, "0|9|0|1", SW.IMP_R + 1.0) == "0|9|0|3" and SW.far_key(far, "0|9|0|1", SW.IMP_R - 1.0) == "0|9|0|1"
+		and SW.far_key(far, "0|8|0|1", 900.0) == "0|8|0|1")
 	ok("xa_flora's switches: the trees on by default and swapped on the library's worker before its passes (KRATOR_LPLANT_TREES=0 keeps the kit's), the flowers off unless asked",
 		xf.contains("KRATOR_LPLANT_TREES") and xf.contains("lt_env != \"0\"") and xf.contains("lp_aside[pk] = P[pk]") and xf.contains("Swap.bake(lp_job, 7)")
 		and xf.contains("KRATOR_XA_WILDFLOWERS") and xf.contains("mode == \"\" or mode == \"0\""))

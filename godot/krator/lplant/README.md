@@ -244,3 +244,22 @@ launch on the loaded prototypes; the set-aside step goes when the two branches m
 `shaders/lib/frost.gdshaderinc`. It lies above `atm_snowline` (xa_flora sets it from the climate's `snowline_m`, the line the
 ground's snow uses, and resets it on exit) and wherever `atm_snow` says. `krator/atmos.gd` builds `atm_snow` from the
 weather's falling snow and thaws it slowly; `Atmos.snow_hold` holds a value (`lplant_shots.gd --snow=1`, `--gale=4`).
+
+Frost reads as snow, not a grey cast: it settles crisply on faces turned up (a hand-wide hash breaks it into patches), and
+`realistic_tree`'s light() lights a frosted texel as a plain lambert surface instead of the leaf's translucency.
+
+## The far tier: impostors, and leaves that keep their cut-out (2026-12-17, from CosmoTreeGen)
+
+Past `IMP_R` (320 m) a swapped mid tree draws as an octahedral impostor of its variant: two triangles where the mesh had
+thousands. The baker is `krator/kimpostor.gd`'s, in software, so it runs on the library's worker with the swap; CosmoTreeGen
+(MIT, CosmonautFrog) bakes on the GPU through a SubViewport, which a worker cannot. `lplant_swap.gd` splits a variant's
+coarsest LOD into wood (the bark's albedo through its own UVs) and leaves (UVs moved into their atlas cell), bakes an 8x8
+grid of 48 px views, and keeps the atlases in `user://lplant_cache/` beside the meshes (`<key>_v<i>_imp8_48_c<IMP_VER>.*`), so
+the cost (about 1.1 s a variant, 63 variants) is paid once. The bake lights a card plainly, where `realistic_tree`'s light()
+darkens a crown towards its heart, so the leaves bake through `IMP_LEAF_K` (0.5, 0.6, 0.55) to sit green beside the mesh
+trees, not tan; raise `IMP_VER` when the bake changes and the old atlases are passed over. Each mid prototype gets a twin keyed `...|3` with the bounds scaled
+by its own `s`; `xa_flora._compute` sends a tree past `IMP_R` to its twin's tile (`Swap.far_key`). `KRATOR_LPLANT_IMPOSTORS=0`
+draws the mesh at every range.
+
+`realistic_tree`'s leaves cap their mip level (KRATOR 11, Cosmo's leaves shader): a far card's alpha no longer averages
+below the scissor, so a distant crown keeps its leaves instead of thinning to twigs.

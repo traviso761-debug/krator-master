@@ -94,6 +94,7 @@ varying vec3 screen_vertex;
 varying vec3 rand;
 varying vec2 atlas_uv;
 varying vec3 v_wp;
+varying float v_fk;            // KRATOR 10: the frost, passed on to light()
 
 // KRATOR 1: an integer hash of the instance's cell (decimetres), in [0, 1)
 float random(vec2 p) {
@@ -147,6 +148,7 @@ void fragment() {
 	AO_LIGHT_AFFECT = 0.0;
 	// KRATOR 10
 	float fk = frost_k((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz, v_wp);
+	v_fk = fk;
 	if (is_wood(vertex_color)) {
 		ALBEDO = texture(trunk_albedo, UV).rgb * trunk_tint;
 		NORMAL_MAP = texture(trunk_normal, UV).rgb;
@@ -160,8 +162,14 @@ void fragment() {
 		vec2 cuv = clamp(vec2(UV.x, leaf_flip_v ? 1.0 - UV.y : UV.y), vec2(0.002), vec2(0.998));
 		vec2 auv = (cell + cuv) / cells;
 		atlas_uv = auv;
-		vec4 leaf_color = texture(leaf_texture, auv);
-		NORMAL_MAP = texture(leaf_normal, auv).rgb;
+		// KRATOR 11 (CosmoTreeGen's leaves shader, MIT): the mip level capped, so a far card's alpha is not averaged away
+		// below the scissor (a far crown thinned to its twigs); the cap keeps a cell at 4 px or more, inside its own cell
+		vec2 tsz = vec2(textureSize(leaf_texture, 0));
+		vec2 tx = auv * tsz;
+		float mip = 0.5 * log2(max(dot(dFdx(tx), dFdx(tx)), dot(dFdy(tx), dFdy(tx))));
+		float lod = clamp(mip, 0.0, max(0.0, log2(min(tsz.x, tsz.y) / cells) - 2.0));
+		vec4 leaf_color = textureLod(leaf_texture, auv, lod);
+		NORMAL_MAP = textureLod(leaf_normal, auv, lod).rgb;
 		NORMAL_MAP_DEPTH = leaf_normal_map_depth;
 		ALBEDO = leaf_color.rgb * leaf_tint * rand;
 		ALPHA = leaf_color.a;
@@ -218,6 +226,8 @@ void light() {
 	DIFFUSE_LIGHT += vertex_color.g * (subsurface_scattering_factor * subsurface_scattering_color) * clamp(-camera_light_dot * (1.0 + back_scattering_curve) - back_scattering_curve, back_scattering_minimum_power, 1.0) * back_scattering_power;
 
 	DIFFUSE_LIGHT *= scattering_exposure;
+	// KRATOR 10: snow is lit as an opaque surface in the sun, not as a leaf's edge-lit glow (that left it a grey-blue)
+	DIFFUSE_LIGHT = mix(DIFFUSE_LIGHT, vec3(clamp(light_dot, 0.0, 1.0) * 0.85 + 0.15) * LIGHT_COLOR * clamp(ATTENUATION, 0.35, 1.0), v_fk);
 
 	// STANDARD SCHLICK SPECULAR
 	vec3 half_v = normalize(VIEW + LIGHT);

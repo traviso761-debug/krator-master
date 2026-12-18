@@ -159,8 +159,9 @@ func _adopt_lib() -> void:
 	opal_stats = _lib_helper.get("opal_stats")
 	gh_stats = _lib_helper.get("gh_stats")
 	lplant_stats = _lib_helper.get("lplant_stats")
+	lplant_far = lplant_stats.get("far", {})
 	if not lplant_stats.is_empty():
-		print("xa_flora: lplant trees: %d prototypes of %d species, %d triangles (the kit's were %d), in %d ms on the library's worker (%d variant sets from the disk cache)" % [lplant_stats["protos"], lplant_stats["species"], lplant_stats["tris"], lplant_stats["kit_tris"], lplant_stats["ms"], lplant_stats["cache_hits"]])
+		print("xa_flora: lplant trees: %d prototypes of %d species, %d triangles (the kit's were %d), in %d ms on the library's worker (%d variant sets from the disk cache), %d far impostors" % [lplant_stats["protos"], lplant_stats["species"], lplant_stats["tris"], lplant_stats["kit_tris"], lplant_stats["ms"], lplant_stats["cache_hits"], lplant_far.size()])
 	if not gh_stats.is_empty():
 		print("xa_flora: God's Hearth: %d prototypes (%d species in %d stages) in %d ms" % [gh_stats["protos"], gh_stats["species"], gh_stats["stages"], gh_stats["ms"]])
 	if not opal_stats.is_empty():
@@ -2602,6 +2603,7 @@ func _ensure_dream_air() -> void:
 
 
 var lplant_stats := {}              # KLPLANT's trees, swapped on the library's worker
+var lplant_far := {}                # a swapped mid prototype -> its impostor's (lplant_swap.gd's far tier, past IMP_R)
 
 
 ## THE STYLISED WILDFLOWERS (krator/wildflowers), off unless asked (the owner, 2026-12-16): KRATOR_XA_WILDFLOWERS=
@@ -2621,7 +2623,7 @@ func _ensure_wildflowers() -> void:
 	var lay := "clusters" if mw.has("clusters") or mw.has("psychedelic") else "scatter"
 	var pal := "psychedelic" if mw.has("psychedelic") else ("iridescent" if mw.has("iridescent") else "meadow")
 	# the far field to 400 m: each drift a stipple of its colours on the land, so the flowers read from afar
-	var opts := {"layout": lay, "palette": pal, "far_r": 400.0}
+	var opts := {"layout": lay, "palette": pal, "far_r": 1000.0}
 	wildflowers.call("configure", opts)
 	var g := ground
 	wildflowers.call("setup", 7, _eye(), 60.0, func(x: float, z: float) -> float: return float(g.call("height_at", x, z)),
@@ -3607,6 +3609,11 @@ func _compute(centre: Vector2) -> Dictionary:
 			var d := Vector2(x, z).distance_to(centre)
 			if not near:
 				tkey = ("%s@h%d" if d <= HERO_R else "%s@%d") % [pkey, quad]
+				# KLPLANT's far tier: past IMP_R a swapped mid tree draws as its impostor, in the impostor's own tile
+				if not lplant_far.is_empty():
+					draw = Swap.far_key(lplant_far, pkey, d)
+					if draw != pkey:
+						tkey = "%s@%d" % [draw, quad]
 			elif mid_key != "" and d > XHERO_R:
 				draw = mid_key
 				tkey = "%s@h%d" % [mid_key, quad]

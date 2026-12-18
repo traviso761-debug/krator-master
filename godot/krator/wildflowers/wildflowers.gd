@@ -66,6 +66,9 @@ var cluster_points := PackedVector2Array()
 ## wildflower_far.gdshader as a stipple of the drift's own colours, fading in as the near ring fades out
 var far_r := 0.0
 var far_step := 2.4
+## the coarse tier: far_step2 cells from far_mid out to far_r
+var far_mid := 200.0
+var far_step2 := 6.0
 var stats := {}
 
 var _mm_head: MultiMeshInstance3D = null
@@ -108,6 +111,8 @@ func _ensure_mat() -> void:
 		_mat_far.set_shader_parameter("in_end", radius * 0.92)
 		_mat_far.set_shader_parameter("out_start", far_r * 0.8)
 		_mat_far.set_shader_parameter("out_end", far_r)
+		# KRATOR_WF_FAR_DEBUG=1 paints every far patch solid magenta (where the field lies, whatever its stipple shows)
+		_mat_far.set_shader_parameter("debug_solid", OS.get_environment("KRATOR_WF_FAR_DEBUG") == "1")
 		_mat_far.set_shader_parameter("hue_drift", 0.035 if palette == "psychedelic" else 0.0)
 
 ## lays the ring round the walker as it moves: eye_fn() gives the eye (x, z) in this node's frame; the ring is laid again on
@@ -286,17 +291,25 @@ func _compute(at: Vector2) -> Dictionary:
 	# THE FAR FIELD: the same fields, a coarser grid, no clump: each cell where flowers would stand is a patch of the
 	# drift's colour (its mix's flowers averaged; a carpet's own hue), its density the chance a flower stands there
 	var far: Array = []
-	if far_r > radius:
-		var fi0 := int(floor((at.x - far_r) / far_step))
-		var fi1 := int(ceil((at.x + far_r) / far_step))
-		var fj0 := int(floor((at.y - far_r) / far_step))
-		var fj1 := int(ceil((at.y + far_r) / far_step))
+	# two tiers (the owner, 2026-12-18: the far slope across a valley showed none): far_step out to far_mid, then
+	# far_step2 out to far_r, so a drift on the next hillside is a sheet of its colour at a tenth of the patches
+	var tiers: Array = [[far_step, radius * 0.6, minf(far_mid, far_r)]]
+	if far_r > far_mid:
+		tiers.append([far_step2, far_mid, far_r])
+	for tier: Array in (tiers if far_r > radius else []):
+		var fs: float = tier[0]
+		var r_in: float = tier[1]
+		var r_out: float = tier[2]
+		var fi0 := int(floor((at.x - r_out) / fs))
+		var fi1 := int(ceil((at.x + r_out) / fs))
+		var fj0 := int(floor((at.y - r_out) / fs))
+		var fj1 := int(ceil((at.y + r_out) / fs))
 		for fj in range(fj0, fj1 + 1):
 			for fi in range(fi0, fi1 + 1):
-				var x := (float(fi) + 0.5) * far_step
-				var z := (float(fj) + 0.5) * far_step
+				var x := (float(fi) + 0.5) * fs
+				var z := (float(fj) + 0.5) * fs
 				var dd := Vector2(x, z).distance_to(at)
-				if dd > far_r or dd < radius * 0.6:
+				if dd > r_out or dd < r_in:
 					continue
 				var open := smoothstep(-0.15, 0.35, patch.get_noise_2d(x, z))
 				var inside := 0.0
@@ -319,7 +332,7 @@ func _compute(at: Vector2) -> Dictionary:
 				var tx := Vector3(1.0, 0.0, 0.0)
 				tx = (tx - n * n.dot(tx)).normalized()
 				var tz := tx.cross(n)
-				var sz := far_step * 1.5
+				var sz := fs * 1.5
 				var b := Basis(tx * sz, n, tz * sz).rotated(n, _u(fi, fj, 31) * TAU)
 				# lifted to the sward's tops (0.35 m), where the near flowers' heads stand
 				far.append([Transform3D(b, Vector3(x, y + 0.35, z)), Color(c.r, c.g, c.b, clampf(p, 0.0, 1.0))])
@@ -338,7 +351,8 @@ func _far_colour(x: float, z: float, inside: float, nb: float, thr: float, cell:
 	var mix: Array
 	if clusters and inside > 0.5:
 		mix = MIXES[clampi(int((bigcell.get_noise_2d(x, z) * 0.5 + 0.5) * MIXES.size()), 0, MIXES.size() - 1)]
-		mix = [[(mix[0] as Array)[0], float((mix[0] as Array)[1]) * 2.0]] + mix.slice(1)
+		# a carpet reads from afar as its leading flower: the mix averaged gave beige (2026-12-17), so it leads at four times its weight
+		mix = [[(mix[0] as Array)[0], float((mix[0] as Array)[1]) * 4.0]] + mix.slice(1)
 	else:
 		mix = MIXES[clampi(int((cell.get_noise_2d(x, z) * 0.5 + 0.5) * MIXES.size()), 0, MIXES.size() - 1)]
 	var acc := Color(0, 0, 0)

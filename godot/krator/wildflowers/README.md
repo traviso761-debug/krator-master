@@ -45,3 +45,13 @@ carpet's hue, or an iridescent cell's hue. `wildflower_far.gdshader` draws it as
 density fills. The dots grow with distance so a far flower stays a pixel or two wide, and the edges are broken into
 blotches. It fades in as the near ring fades out. On Xanadu the far field is 8.2k patches, laid on the same worker as the
 ring.
+
+**Legible at range (2026-12-18, the owner: "legible flower patches at this distance").** A stipple thinned three times over
+(density, blotch, screen-door) read past 150 m as a tan haze, and the 400 m field never reached the next hillside. Now:
+- two tiers: `far_step` (2.4 m) out to `far_mid` (200 m), then `far_step2` (6 m cells, 9 m patches) out to `far_r`
+  (Xanadu 1 km): 10k patches in all;
+- in a dense drift (`v_den` 0.45 to 0.8) past 90 to 220 m the dots swell to fill their cells, the blotches and the
+  screen-door let go and the colour's saturation is spread 45% about its grey, so the drift is a sheet of its colour with
+  a ragged edge; the thin scatter between drifts stays a stipple;
+- a carpet's leading flower weighs four times in its far colour (twice read beige).
+`KRATOR_WF_FAR_DEBUG=1` draws every far patch solid magenta, to see where the field lies.
