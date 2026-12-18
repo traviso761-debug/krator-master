@@ -271,6 +271,17 @@ at most 2.4 m of terrace-stone base below it (`BASE_MAX`, shared with the world 
 present ground and on a node estimate of the stamped one, all 423 buildings place (3,941 people, every quarter within
 35%); because rows 1-6 lie on the 0.78-0.8 band, about 85% of the houses are `two-tall`.
 
+**The town laid compactly (2026-12-17, the owner: "many rows might not have populated").** The slope under the terraces is 0.78
+from the strip to +550 and eases only on the shoulder above it, so the civic and work buildings (13 to 21 m deep) and the rich
+houses (14 m) had fit only there: 27 rows were cut and walled, rows 7 to 17 stood empty, and the town's civic heart stood 200 m
+above its houses. Now the rows are 20 m of height apart (19 m clear between streets), a fixed building on a row stands on a
+battered podium up to `PODIUM_ROW` (civic 17, work 13 m), a rich house on up to 5 m of terrace stone (`baseMax`), each fixed
+building takes the lowest row that holds it, and no row is cut above the highest built one: 8 rows and the strip hold all 420
+buildings. `test-th-town-world.js` checks that no terrace street stands empty. The town's own ways (terrace streets, stair lanes,
+Bazaar Street) are held to the ground they are drawn on in the region's cut, as the villages' are (`_cut_fields`).
+Open: the region's finest ground cell is 4 m, so its mesh runs from a deck's downhill edge to its wall's top and buries the deck's
+uphill half; the terrace streets read as grass from above.
+
 **P3 (2026-12-15).** The ground is re-baked with the shelf and terraces stamped (`theodiga_town_ground.gd`, the distant sites
 skipped; it also moved where other sessions' carves landed since 12-13: the lake basins upstream, the gorge's fillet). On it the
 hill town lays 420 buildings, 3,796 people, none unplaced, on 27 terrace streets.

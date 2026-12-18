@@ -175,16 +175,20 @@ func _cut_fields(L: Dictionary) -> void:
 	var G := XaTown.TownGround.new()
 	if not G.load_from(XaTown.GROUND):
 		return
+	# the benches cut in (town-cut.bin), so a town way is held to the ground it is drawn on: its deck where it crosses a bench
+	G.load_cut("res://data/theodiga/", L.get("bench_cut", null))
 	var o := XaTown.TownGround.new()
 	if o.load_from("res://data/theodiga/province-ground"):
 		G.outer = o
 	var F: Array = (L.get("fields", []) as Array).duplicate()
-	var W: Array = []
+	# the town's own ways too (the terrace streets, the stair lanes, Bazaar Street: the owner, 2026-12-17, "make sure the roads
+	# don't have gaps"; the stair lanes showed as dashes where the region's ground stood over them between the benches)
+	var W: Array = (L.get("ways", []) as Array).duplicate()
 	if FileAccess.file_exists(VILLAGES) and not OS.get_cmdline_user_args().has("--no-theodiga-villages"):
 		var V: Variant = JSON.parse_string(FileAccess.get_file_as_string(VILLAGES))
 		if V is Dictionary:
 			F.append_array((V as Dictionary).get("fields", []) as Array)
-			W = (V as Dictionary).get("ways", []) as Array      # (the villages' lanes, roads and tracks: held to the bake too)
+			W.append_array((V as Dictionary).get("ways", []) as Array)      # (the villages' lanes, roads and tracks: held to the bake too)
 	if F.is_empty() and W.is_empty():
 		return
 	var to_region := groot.global_transform.affine_inverse() * holder.global_transform

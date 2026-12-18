@@ -10,14 +10,16 @@
        a tenth Atitlan stone houses, XATMOD's, front downhill, by the owner's 70/20/10 mix); stairs up the fall line between
        the rows;
      - the fixed buildings (civic, the Qiblai rows and shops, the bazaar's sheds) where their podium is lowest, on the strip or
-       a row, a podium at most PODIUM of their own drop (Qiblai's battered bases; the scrap houses take no tall plinth);
+       a row, a podium at most PODIUM (the strip) or PODIUM_ROW (a row) of their own drop (Qiblai's battered bases; the scrap houses take no tall plinth);
      - the farms and their fields stay on the old bench above, as the plan's fields.
    Every placement is order-free given the programme (the rows and slots are walked in a fixed order, no draws). Records in the
    world dam frame (x east across the span, z downstream, y over the dam's foot), as lay_town writes. */
 'use strict';
 const SIN = Math.sin, COS = Math.cos;
-const ROW_DY = 13;            /* the height between contour streets (m) */
+const ROW_DY = 20;            /* the height between contour streets (m): 25.6 m apart on the 0.78 slope, 19 m clear between them */
 const BASE_MAX = 2.4;         /* the terrace-stone base a house may stand on below its deepest undercroft (m) */
+const BASE_RICH = 5.0;        /* a rich house's (13.9 to 14.4 m deep, too deep for its undercrofts on the 0.78 slope): a villa on its terrace */
+const baseMax = wealth => wealth === 'rich' ? BASE_RICH : BASE_MAX;
 const ROW_W = 4.4;            /* a contour street's width */
 const STAIR_W = 2.6;          /* a stair lane up the fall line */
 const STAIR_EVERY = 70;       /* metres of contour between stair lanes */
@@ -28,6 +30,12 @@ const GAP = 0.4;              /* street edge to a building's front */
    per rise); BENCH_KEEP what a building keeps clear of the street's uphill edge (the wall's foot and its cut) */
 const WALL_T = 0.6, WALL_BATTER = 1 / 8, BENCH_KEEP = 1.6;
 const PODIUM = {civic: 9.5, fixed: 7.0};
+/* the town laid compactly (the owner, 2026-12-17: rows 7-17 had been cut and walled but stood empty, the civic and work buildings
+   and the rich houses on the shoulder 200 m above the houses, the only ground gentle enough for their podia). The slope under the
+   rows is 0.78 from the strip to +550, so on a terrace row a fixed building stands on a battered podium up to PODIUM_ROW (a guild
+   hall 21 m deep drops 16 m), the bands between the streets are deep enough for it (ROW_DY), and ROW_PREF, the score a row's
+   height costs, puts each on the lowest row that takes it */
+const PODIUM_ROW = {civic: 17.0, fixed: 13.0}, ROW_PREF = 6;
 const DWELLING = /^xa_scrap_(house|row|tank_house|shacks|glint|hull|court)$/;
 const STRIP_QUARTERS = {square: 1, bazaar: 1, gate: 1};
 const QUARTER_ROWS = {square: 0, gate: 0, bazaar: 1, salvage: 2, farmers: 4, poor: 6};   /* the row a quarter's houses start on */
@@ -126,19 +134,19 @@ module.exports = function hillTown(P) {
   const XS_FORMS = ['flat', 'cellar', 'one', 'one-tall', 'two', 'two-tall'];
   /* the deepest form whose undercroft fits the drop; what it leaves (at most BASE_MAX) is the terrace-stone base under it, the
      plinth skirt the drawer builds from the house's base down to the ground (xs_lake_plinths, as Atitlan's houses stand) */
-  const xsPick = (wealth, drop) => { const T = XSMOD.takes(wealth); let f = null; for (const k of XS_FORMS) if (drop >= T[k].drop - .05 && drop < T[k].take[1] + BASE_MAX) f = k; return f; };
+  const xsPick = (wealth, drop) => { const T = XSMOD.takes(wealth); let f = null; for (const k of XS_FORMS) if (drop >= T[k].drop - .05 && drop < T[k].take[1] + baseMax(wealth)) f = k; return f; };
   /* an Atitlan stone house (XATMOD, the classic Xanadu kit's, ATITLAN.md): free-standing, front downhill, its street floor the
      uphill street behind it; the pack's option entries xa_atl_<w>~free+<drop>#v (v < 2) */
   const ATL_FORMS = ['cellar', 'one', 'one-tall', 'two', 'two-tall'];
   const atHouse = (wealth, drop, v) => XATMOD.forDef(wealth, v, {frame: 'free', drop: drop === 'flat' ? undefined : drop});
-  const atPick = (wealth, drop) => { const T = XATMOD.takes(wealth); let f = null; for (const k of ['flat'].concat(ATL_FORMS)) { const t = T[k]; if (t && drop >= t.drop - .05 && drop < t.take[1] + BASE_MAX) f = k; } return f; };
+  const atPick = (wealth, drop) => { const T = XATMOD.takes(wealth); let f = null; for (const k of ['flat'].concat(ATL_FORMS)) { const t = T[k]; if (t && drop >= t.drop - .05 && drop < t.take[1] + baseMax(wealth)) f = k; } return f; };
   /* a Qiblai row house (QMOD, kits/qiblai 89q6a: the owner's fifth of Qiblai, by lot count): a Tibetan cube on its street like the
      scrap houses, front to the street, its back stepping down in QMOD's undercrofts; the pack's option entries qb_mod_<w>~<drop>#v
      (v < 4), a flat house qb_mod_<w>#v (v < 24) */
   const QB_FORMS = ['flat', 'cellar', 'one', 'one-tall', 'two', 'two-tall'];
   const qbHouse = (wealth, drop, v) => QMOD.house({wealth, seed: KMH.seedFor(33201, WI.indexOf(wealth), v), drop: drop === 'flat' ? undefined : drop});
   const qbFoot = Hh => { const F = Hh.frame; return {x0: -Hh.lot.w / 2, x1: Hh.lot.w / 2, z0: F.cz - F.D / 2 - (F.nd > 0 ? QMOD.UNDER_BACK : 0), z1: F.cz + F.D / 2 + Math.max(.45, Hh.need.front)}; };
-  const qbPick = (wealth, drop) => { const T = QMOD.takes(wealth); let f = null; for (const k of QB_FORMS) if (drop >= T[k].drop - .05 && drop < T[k].take[1] + BASE_MAX) f = k; return f; };
+  const qbPick = (wealth, drop) => { const T = QMOD.takes(wealth); let f = null; for (const k of QB_FORMS) if (drop >= T[k].drop - .05 && drop < T[k].take[1] + baseMax(wealth)) f = k; return f; };
   /* the programme's buildings to re-site: the farms stay */
   const placed = [], fixed = [], dwell = [];
   for (const L of prog) { if (L.quarter === 'farms') continue; if (!L.civic && DWELLING.test(L.key)) dwell.push(L); else fixed.push(L); }
@@ -161,10 +169,11 @@ module.exports = function hillTown(P) {
     let best = null;
     for (const S of streets) { const len = lenOf(S.pts);
       for (const turn of [0, 1]) { const w = turn ? L.d : L.w, d = turn ? L.w : L.d, f = {x0: -w / 2, x1: w / 2, z0: -d / 2, z1: d / 2};
+        const lm = S.strip ? lim : L.civic ? PODIUM_ROW.civic : PODIUM_ROW.fixed;
         for (let s = w / 2 + 2; s < len - w / 2 - 2; s += 3) {
           const sl = slotAt(S.pts, s, w, d / 2, d / 2, S.w, S.strip); if (!sl) continue; const b = boxOf(sl, f), g = under(b);
-          if (g.bad) continue; const y = S.strip ? Math.max(g.front, g.hi - CUT) : Math.max(g.frontMax, g.hi - .3), pod = y - g.lo; if (pod > lim || (S.strip && pod > 2.5)) continue;
-          const score = pod + 3 * Math.abs(S.k - pref) + (S.strip && STRIP_QUARTERS[L.quarter] ? -6 : 0) + s * 1e-4;
+          if (g.bad) continue; const y = S.strip ? Math.max(g.front, g.hi - CUT) : Math.max(g.frontMax, g.hi - .3), pod = y - g.lo; if (pod > lm || (S.strip && pod > 2.5)) continue;
+          const score = pod + ROW_PREF * S.k + Math.abs(S.k - pref) + (S.strip && STRIP_QUARTERS[L.quarter] ? -6 : 0) + s * 1e-4;
           if (best && score >= best.score) continue; if (!clear(obb(b))) continue;
           best = {score, b, y, pod, turn, S}; } } }
     if (!best) { rep.unplaced.push(L.id + ' ' + L.key); continue; }
@@ -252,6 +261,12 @@ module.exports = function hillTown(P) {
         if (i && r._s - (A[i - 1]._s + A[i - 1].w) > 1.0) { run++; t = 0; }
         r.terrace = run ? id + '.' + run : id; r.tord = t++; delete r._s; } } }
   for (const L of left) rep.unplaced.push(L.id + ' ' + L.key);
+  /* no terrace street is cut above the town's highest built row: past it the slope stays as it is (the stair lanes go on up it) */
+  { const used = new Set(placed.map(r => r.terrace ? r.terrace.split('.')[0] : r.row)), topK = Math.max(0, ...rows.filter(R => used.has(R.id)).map(R => R.k));
+    const gone = new Set(rows.filter(R => R.k > topK).map(R => R.id));
+    for (let i = ways.length - 1; i >= 0; i--) if (gone.has(ways[i].row)) ways.splice(i, 1);
+    for (let i = rows.length - 1; i >= 0; i--) if (gone.has(rows[i].id)) rows.splice(i, 1);
+    rep.rows = rows.length; rep.top_row = topK; }
   /* the farms and their tracks stay as laid on the bench */
   for (const L of prog) if (L.quarter === 'farms') { placed.push(L); put(obb(L), 'lot', L); }
   for (const w of farmWays) ways.push(w);
@@ -275,4 +290,4 @@ module.exports = function hillTown(P) {
   rep.benches = benches.length; rep.wall_max = r3(Math.max(...benches.flatMap(b => b.pts.map(q => q[5] - q[2]))));
   return {lots: placed, ways, landmarks, benches, report: rep};
 };
-module.exports.BASE_MAX = BASE_MAX; module.exports.BENCH_KEEP = BENCH_KEEP; module.exports.ROW_W = ROW_W;
+module.exports.BASE_MAX = BASE_MAX; module.exports.baseMax = baseMax; module.exports.PODIUM_ROW = PODIUM_ROW; module.exports.BENCH_KEEP = BENCH_KEEP; module.exports.ROW_W = ROW_W;
