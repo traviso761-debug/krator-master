@@ -1281,6 +1281,10 @@ func _build_hypertrees_and_boughs(
 
 	var liana_rope_st := SurfaceTool.new()
 	liana_rope_st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	# The textured jungle vines (krator/vines/kvines.gd, from 3D Tudor's Jungle Vines): drooping lianas with leaves in place
+	# of the bare ropes, festoons looping under limbs, and climbers hugging the trunks. A trial, off by default
+	# (KRATOR_VINES=tudor); without the licensed submodule the old ropes stay.
+	var vines_B: KVines.Batch = KVines.Batch.new(90417) if use_tudor_vines() else null
 
 	var col_sb := StaticBody3D.new()
 	col_sb.name = "HypertreeTrunksBody"
@@ -1384,6 +1388,23 @@ func _build_hypertrees_and_boughs(
 				rt_pts.append(Vector4(rx_p, ry_p, rz_p, rr_p))
 			if rt_pts.size() >= 3:
 				_emit_tapered_tube(st, rt_pts, 6)
+
+		# Climbers hugging the trunk's own drawn mesh (KVines.grow_hug on _trunk_surface), from the foot up, stopping short
+		# of any platform, bridge or lift; never on the gate baobabs (their portals are cut through the trunk)
+		if vines_B != null and str(t["role"]) != "gate" and Vector2(tx, tz).length() < 1180.0:
+			var t_surf: Callable = _trunk_surface(t, n_rings, n_seg_r, n_flutes)
+			var y_cap: float = y0 + th * 0.62
+			var keep_clear := func(p: Vector3) -> bool: return p.y < y_cap and not _foliage_fouls_city(layout, p, 1.5)
+			var n_climb: int = 6 if is_occ else 4
+			for cl_i: int in range(n_climb):
+				var ca: float = float(cl_i) / float(n_climb) * TAU + MavsRefugeLayout.hash2_i(t_seed + cl_i, 613) * 0.9
+				var cy: float = y0 + 1.0 + MavsRefugeLayout.hash2_i(t_seed + cl_i, 631) * 3.0
+				var c_start := Vector3(tx + cos(ca) * 60.0, cy, tz + sin(ca) * 60.0)
+				KVines.grow_hug(vines_B, t_surf, c_start, Vector3.UP, {
+					"length": lerpf(45.0, 95.0, MavsRefugeLayout.hash2_i(t_seed + cl_i, 653)), "step": 1.0,
+					"r0": 0.26, "r1": 0.05, "offset": 0.14, "wander": 0.10, "climb": 0.9, "sides": 6, "bark": "mossy",
+					"leaf_every": 0.7, "leaf_size": 0.62, "leaf_lift": 0.45, "leaf_weights": [0.9, 1.4, 1.2, 0.3],
+				}, keep_clear)
 
 		# Volumetric stacked CylinderShape3D colliders on trunks
 		var col_bands: int = 8 if is_occ else 3
@@ -1529,7 +1550,26 @@ func _build_hypertrees_and_boughs(
 					var drop_l: float = lerpf(24.0, 88.0, MavsRefugeLayout.hash2_i(l_id + li_v * 19, 443))
 					var g_flr: float = height_at(layout, lx_v, lz_v)
 					var ly_bot: float = maxf(g_flr + 6.0, ly_top - drop_l)
-					if ly_top - ly_bot > 14.0 and not _liana_blocked(layout, lx_v, lz_v, ly_top, ly_bot):
+					if vines_B != null and ly_top - ly_bot > 14.0 and not _liana_blocked(layout, lx_v, lz_v, ly_top, ly_bot):
+						# a drooping liana in leaf, its tip clear of the floor (length fixed: the jitter is in drop_l)
+						KVines.hang_drop(vines_B, Vector3(lx_v, ly_top, lz_v), ly_top - ly_bot, {
+							"length_jitter": 0.0, "step": 1.0, "r0": 0.20, "r1": 0.06, "falloff": 1.0, "sway": 0.03,
+							"droop": 0.3, "tip_curl": 0.02, "sides": 6, "bark": "bark",
+							"leaf_every": 1.1, "leaf_size": 0.6, "leaf_start": 0.04, "leaf_weights": [0.6, 1.4, 0.7, 1.2],
+						})
+						# and now and then a festoon looping under the limb to a point further out along it
+						if li_v == 0 and pick_idx + 2 < n_pts and MavsRefugeLayout.hash2_i(l_id, 467) < 0.45:
+							var fp4: Vector4 = pts[pick_idx + 2]
+							var f_b := Vector3(fp4.x, fp4.y - fp4.w * 0.7, fp4.z)
+							var f_a := Vector3(lx_v, ly_top, lz_v)
+							var f_low := f_a.lerp(f_b, 0.5) + Vector3.DOWN * f_a.distance_to(f_b) * 0.42
+							if f_low.y > height_at(layout, f_low.x, f_low.z) + 6.0 and not _foliage_fouls_city(layout, f_low, 2.0) \
+									and not _liana_blocked(layout, f_low.x, f_low.z, minf(f_a.y, f_b.y), f_low.y):
+								KVines.hang_between(vines_B, f_a, f_b, {
+									"step": 1.0, "r0": 0.16, "droop": 0.32, "sides": 6, "bark": "bark",
+									"leaf_every": 1.0, "leaf_size": 0.55, "leaf_start": 0.0, "leaf_weights": [0.8, 1.2, 0.9, 1.0],
+								})
+					elif ly_top - ly_bot > 14.0 and not _liana_blocked(layout, lx_v, lz_v, ly_top, ly_bot):
 						var sway_x: float = (MavsRefugeLayout.hash2_i(l_id + li_v, 487) - 0.5) * 3.2
 						var sway_z: float = (MavsRefugeLayout.hash2_i(l_id + li_v, 509) - 0.5) * 3.2
 						_emit_tapered_tube(liana_rope_st, [
@@ -1713,6 +1753,10 @@ func _build_hypertrees_and_boughs(
 		lr_mi.material_override = mat_lib.get_mat("bark_deadwood")
 		lr_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		trees_root.add_child(lr_mi)
+	if vines_B != null:
+		trees_root.add_child(vines_B.commit("TudorJungleVines", false))
+		stats["vines"] = vines_B.stats()
+		print("[mavs_refuge] tudor vines: ", JSON.stringify(vines_B.stats()))
 
 	# Commit the 4 species canopy crown MultiMeshes (`treeClumpGeo` tripod of 3 tilted quads, `4` draw calls total!)
 	var crown_cluster_mesh: ArrayMesh = _build_tree_clump_tripod_mesh()
@@ -2019,6 +2063,59 @@ func _build_flush_baobab_gate_portals(
 	r_mi.mesh = recess_st.commit()
 	r_mi.material_override = mat_lib.get_mat("door_carved_uv")
 	grp.add_child(r_mi)
+
+
+## the textured jungle vines (KVines) are on: KRATOR_VINES=tudor, and the pack's maps are here (the licensed submodule)
+static func use_tudor_vines() -> bool:
+	return OS.get_environment("KRATOR_VINES") == "tudor" and KVines.available()
+
+
+## the drawn trunk mesh of tree t as a surface to hug: nearest(p) -> [point, outward normal], taken radially at p's
+## angle and height on the very quads the ring loop in _build_hypertrees_and_boughs emits (keep the two in step: rings
+## at y0 + th * (j/n)^1.22, fluted radius, n_seg_r segments). A vine snapped here lies on the bark that is drawn, with
+## no gap where the flutes and the buttress flare bend between rings.
+static func _trunk_surface(t: Dictionary, n_rings: int, n_seg_r: int, n_flutes: int) -> Callable:
+	var tx: float = float(t["x"])
+	var tz: float = float(t["z"])
+	var y0: float = float(t["y0"])
+	var th: float = float(t["H"])
+	var sp: int = int(t["sp"])
+	var ph: float = float(int(t["seed"]) % 1000) * 0.017
+	var vtx := func(j: int, i: int) -> Vector3:
+		var u_y: float = pow(float(j) / float(n_rings), 1.22)
+		var y: float = y0 + th * u_y
+		var base_r: float = MavsRefugeLayout.trunk_r(t, y)
+		var buttress_k: float = clampf(1.0 - u_y / 0.11, 0.0, 1.0)
+		buttress_k = buttress_k * buttress_k
+		var flute_amp: float = (0.28 if sp == 3 else 0.48) * buttress_k + 0.025 * (1.0 - u_y)
+		var a: float = float(i) / float(n_seg_r) * TAU
+		var fl: float = maxf(0.0, sin(a * float(n_flutes) + ph + u_y * 1.4))
+		var rad: float = base_r * (1.0 + flute_amp * fl * fl)
+		return Vector3(tx + cos(a) * rad, y, tz + sin(a) * rad)
+	return func(p: Vector3) -> Array:
+		var u_y: float = clampf((p.y - y0) / th, 0.0, 1.0)
+		var j: int = clampi(int(floorf(pow(u_y, 1.0 / 1.22) * float(n_rings))), 0, n_rings - 1)
+		var yj: float = y0 + th * pow(float(j) / float(n_rings), 1.22)
+		var yj1: float = y0 + th * pow(float(j + 1) / float(n_rings), 1.22)
+		var v: float = clampf((p.y - yj) / maxf(yj1 - yj, 1e-4), 0.0, 1.0)
+		var a: float = fposmod(atan2(p.z - tz, p.x - tx), TAU)
+		var da: float = TAU / float(n_seg_r)
+		var i: int = clampi(int(floorf(a / da)), 0, n_seg_r - 1)
+		var s: float = clampf((a - float(i) * da) / da, 0.0, 1.0)
+		var p00: Vector3 = vtx.call(j, i)
+		var p10: Vector3 = vtx.call(j, i + 1)
+		var p01: Vector3 = vtx.call(j + 1, i)
+		var p11: Vector3 = vtx.call(j + 1, i + 1)
+		var q: Vector3 = p00.lerp(p10, s).lerp(p01.lerp(p11, s), v)
+		var d_s: Vector3 = (p10 - p00).lerp(p11 - p01, v)
+		var d_v: Vector3 = (p01 - p00).lerp(p11 - p10, s)
+		var n: Vector3 = d_s.cross(d_v)
+		var radial := Vector3(q.x - tx, 0.0, q.z - tz)
+		if n.dot(radial) < 0.0:
+			n = -n
+		if n.length_squared() < 1e-10:
+			n = radial
+		return [q, n.normalized()]
 
 
 static func _liana_blocked(layout: MavsRefugeLayout, x: float, z: float, y_top: float, y_bot: float) -> bool:

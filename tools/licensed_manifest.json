@@ -1919,6 +1919,16 @@
 "tudor-egypt-harbour/textures/WallsMat2_OpenGL_Normal.png": "a2310e2d3399b2d65397885fe2ecd1bac937f477a0ce42596973c5728c66345c",
 "tudor-egypt-harbour/textures/WindowDoorMat_BaseColor_WindowDoorMat_Alpha.jpg": "7a65bb0ddfb506cdba243ec9046e581949f256846f69caee020f1a9b597fc794",
 "tudor-egypt-harbour/textures/WindowDoorMat_Metallic_WindowDoorMat_Roughness.jpg": "1b7c173348b52b133d58bd1ad191cdd73ba3d9a9ab8f2cc8e881643843623be8",
-"tudor-egypt-harbour/textures/WindowDoorMat_OpenGL_Normal.png": "b3d4b9da985059650340ba2dbe6bbc1890690a09d82c51967b066214636a30b9"
+"tudor-egypt-harbour/textures/WindowDoorMat_OpenGL_Normal.png": "b3d4b9da985059650340ba2dbe6bbc1890690a09d82c51967b066214636a30b9",
+"tudor-jungle-vines/textures/bark_albedo.jpg": "8b29fd3db15d1b9bc9b143a873b7c97259c50a5e2555339777ab74e46c1eeaca",
+"tudor-jungle-vines/textures/bark_normal.png": "c225542c335d9f607ec28a2ec9bda41d8e950ac570de0f93c16835e10b2d414d",
+"tudor-jungle-vines/textures/bark_roughness.jpg": "a33f2ae79f39f2628ce7344c3ba18983f215a88bb7c5ff1507d942325f88a8af",
+"tudor-jungle-vines/textures/leaf_albedo.png": "781a9b940e5cbc7ce3785049c8af9b0e6f66d2aaec8f7f0562d2e62edb76b51c",
+"tudor-jungle-vines/textures/leaf_normal.png": "b86e79553abbb16ace08b97cebb14d45e1609edecf9b7503a6868a37d70fe9b4",
+"tudor-jungle-vines/textures/leaf_roughness.jpg": "49f2649bc560b901f73ebda574cc6f4b4721cf97209512d01af6369211b5a0ce",
+"tudor-jungle-vines/textures/mossy_bark_albedo.jpg": "db1cf897d55995e9444e2f1ff38217cddaa9c8cc1ddc86052e2b1b457c679d26",
+"tudor-jungle-vines/textures/mossy_bark_normal.png": "1d463af418abd757d85e567e40b93e45b044b2744f0b15d1236c7f4026e8d4fb",
+"tudor-jungle-vines/textures/mossy_bark_roughness.jpg": "a33f2ae79f39f2628ce7344c3ba18983f215a88bb7c5ff1507d942325f88a8af",
+"tudor-jungle-vines/tools/prep_tudor_vines.py": "2330218bba25fac170682202d57213d77da25fe78c006b1d4f96686629769932"
 }
 }
