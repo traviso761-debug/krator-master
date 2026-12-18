@@ -632,6 +632,12 @@ The audit comes first, so every later step is measured. Each step keeps every to
          town caller left, only `ktown_test`: delete them and their tests (with item 3).
      19. A per-key close of a standing want (the old `order_prune`: nothing asked, carried or claimed, so drop it),
          which Battered Port writes by hand in `_delivery_done`: one `KTownCarry` call for every standing-want town.
+     From Kautoa, in the audit runner itself (2026-12-17):
+     20. `town_audit.gd`'s I3 has no allowance for exports: a hull casting off takes its cargo out of `holders()` in
+         the minute it is booked exported, and anyone eating that good in that minute reads as "used remote" (Kautoa 4
+         falls, Valapo 1, all ship or farm-cart departures; both baselines 24 / 1 for it). Port Kautoa's own audit's
+         rule (`tests/kautoa_sim_audit_test.gd` lines 462-468: skip a fall covered by that minute's exported delta)
+         into `town_audit._goods_minute`, and re-run every town's line, since every town reads I3.
 8. **The thin layers.** Lizardmen and Warden take the shared crowd and books when they get a real economy; until then
    they are marked as display only.
 
