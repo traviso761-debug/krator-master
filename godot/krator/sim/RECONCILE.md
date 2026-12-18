@@ -622,6 +622,16 @@ The audit comes first, so every later step is measured. Each step keeps every to
          `_coming_aboard`.
      15. One stacked-pairs count (`KTownPlaces.stacked(points, r)`) for Esper's layer and Erewhon's adapter, which
          now count by the same rule in two copies.
+     From Battered Port (2026-12-17; audit 24/0/1 as before, walking 11.2% -> 11.8%; it keeps its own code for each):
+     16. `KTownPlaces.in_window` and `KTownTask.in_window` do not wrap past 24, though `ktown_task`'s own doc gives
+         [18, 30] as a night (h = 2 fails); Battered Port's night watch asks `in_window(h, w) or in_window(h + 24, w)`.
+         A bug: fix it in both.
+     17. `ACT_MIN` rows for WARM_UP (Battered Port borrows COOL_OFF's 45) and DOLE (Esper 4, Battered Port 5): by the
+         owner's rule each is one shared row.
+     18. `KTownCarry`'s old standing-order wrappers (`order`, `order_take`, `order_set_down`, `order_prune`) have no
+         town caller left, only `ktown_test`: delete them and their tests (with item 3).
+     19. A per-key close of a standing want (the old `order_prune`: nothing asked, carried or claimed, so drop it),
+         which Battered Port writes by hand in `_delivery_done`: one `KTownCarry` call for every standing-want town.
 8. **The thin layers.** Lizardmen and Warden take the shared crowd and books when they get a real economy; until then
    they are marked as display only.
 
