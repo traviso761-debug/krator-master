@@ -12,8 +12,13 @@ extends Node3D
 ##   - A BERTH PER SLEEPER: every resident sleeps on a berth in its home (a bed, a cot, a mat, a place on a kang, a
 ##     bunk's tier); a home houses no more than its berths, and the rest live in the valley and come in by the Great
 ##     Gate each day (metrics housed_out).
-##   - NEEDS: hunger. A person eats at its meal hours (EAT) or when it has gone HUNGRY_H hours without, at the refectory
-##     (the Order feeds its own) or a tea house (the lay pay for it), drawing the meal from the serving store there.
+##   - NEEDS: hunger, on the shared meal policy "fed_time" (krator/sim/town/ktown_needs.gd, MEAL_POL). A person eats at its
+##     meal hours (EAT) or when it has gone the policy's hours without, at the refectory (the Order feeds its own), a
+##     hall's vats or a tea house (the lay pay for it), drawing the meal from the serving store there.
+##   - THE CHOICE: each minute a person's next goal is chosen on the shared chain (krator/sim/town/ktown_task.gd,
+##     TASK_ORDER): a meal held, a load under way, the night, the meal, the porters' and carters' work, the kora, the
+##     wheel, then the timetable. The kora round the rock, the prayer wheel, the halls' meals and the feast's timetable
+##     (the role's week) are Longsong's own rules on the same data.
 ##   - WORK: the econ's works run on the crews at work there (staff_at); cooks in the kitchens, porters carrying food and
 ##     lamp oil up to the halls on the rock by the walk graph, a carter with each cart. The lay are paid for the hours
 ##     they work (krator/sim/town/ktown_money.gd), from the Order's treasury into their purses (kmoney); the tea houses'
@@ -30,6 +35,8 @@ const KitPiece := preload("res://oidong/ov_kit_piece.gd")
 const Ramps := preload("res://oidong/ov_monastery_ramps.gd")
 const KTownWalk := preload("res://krator/sim/town/ktown_walk.gd")
 const KTownPlaces := preload("res://krator/sim/town/ktown_places.gd")
+const KTownNeeds := preload("res://krator/sim/town/ktown_needs.gd")
+const KTownTask := preload("res://krator/sim/town/ktown_task.gd")
 ## the acts sat for where a place's room has seats, and what each is sat for (krator/kseats.gd's purposes); sat for
 ## with no seat free, they are stood for (a diner waits for a place at the tables)
 const SIT_FOR := {"EAT": "eat", "MEAL": "eat", "TEA": "drink", "PRAY": "sit", "STUDY_IN": "sit", "READ_IN": "sit", "STUDY": "sit"}
@@ -47,16 +54,17 @@ const POOL_SIZE := 32
 static var WALK_M_MIN: float = KGamePace.town_m_per_min()
 const MAX_CATCHUP_MIN := 240        # more than this behind: a skip
 const PATHS_PER_TICK := 300         # walk-graph searches a minute (the rest set off a minute later)
-const HUNGRY_H := 6.5               # hours without a meal before a person goes to eat
-const MEAL_WAIT_H := 3              # hunger waits for a timetabled meal this close
-const MEAL_HOLD_MIN := 180          # a person set off to a meal keeps to it until fed, this long at most (at the drawn
-                                    # pace the refectory is half an hour from a far cell: the hour's end turned diners back
-                                    # unfed, and hunger sent them again)
-const MEAL_STAY_MIN := 25
+const MEAL_WAIT_H := 3              # hunger waits for a timetabled meal this close (the policy's meal_soon hook)
 const WARD_Y_MAX := 20.0            # below this the ward (the rock's top is y 40): the monastic there eat at the ward's mess
                                     # in the kitchens, not the refectory up the stairs (600-700 m by the drawn ways)
-const HUNGRY_FED_H := 14.0          # one whose timetable feeds it today (EAT, TEA) goes hungry only this long after a meal:
-                                    # the house eats at dawn and noon and keeps the fast after noon (40-ls-plan WEEK_SCHEDULES)
+## the house's meals on the shared policy (krator/sim/town/ktown_needs.gd "fed_time"; RECONCILE.md step 7b): a monk is
+## hungry 6.5 h after a meal, or 14 h when today's timetable feeds it (EAT, TEA: the house eats at dawn and noon and keeps
+## the fast after noon, 40-ls-plan WEEK_SCHEDULES); a timetabled meal within MEAL_WAIT_H is waited for (`_meal_soon`); a
+## try is not repeated within the hour. `hold_min`: one set off to a meal keeps to it until fed, this long at most (at
+## the drawn pace the refectory is half an hour from a far cell: the hour's end turned diners back unfed, and hunger sent
+## them again). A meal itself lasts KGamePace.act_min("EAT"), the one table's (decision 5)
+static var MEAL_POL: Dictionary = KTownNeeds.meal_policy("fed_time", {"hungry_min": 390.0, "fed_day_min": 840.0,
+	"retry_min": 60.0, "hold_min": 180.0})
 const TEA_MEAL_AFTER_H := 3.0       # at a tea house the lay eat if this long since their last meal
 const PORTER_KG := 25.0
 const PORTER_MEAL_H := 5            # a porter eats at the kitchens when he loads there this long after his last meal
@@ -641,7 +649,7 @@ func _goal_for(p: Dictionary, act: String) -> Array:
 	return _place_goal(p, pid, act, "place")
 
 
-## the timetable has a meal within the next MEAL_WAIT_H hours (the night's fast runs past HUNGRY_H by the morning prayer:
+## the timetable has a meal within the next MEAL_WAIT_H hours (the night's fast runs past MEAL_POL.hungry_min by the morning prayer:
 ## the monks keep the assembly and eat at the meal after it, not walk out of prayer to the refectory)
 func _meal_soon(p: Dictionary) -> bool:
 	var day := int(floor(now_min / 1440.0))
@@ -679,16 +687,11 @@ func _lay_mess(p: Dictionary) -> String:
 		if not places_by_id.has(pl) or not _stall_has(pl):
 			continue
 		var q: Dictionary = places_by_id[pl]
-		var d := _walk_len(from, int(place_node.get(pl, -1)), at, Vector3(float(q["x"]), float(q["y"]), float(q["z"])))
+		var d: float = walk.walk_len(from, int(place_node.get(pl, -1)), at, Vector3(float(q["x"]), float(q["y"]), float(q["z"])))
 		if d < bd:
 			bd = d
 			best = pl
 	return best
-
-
-## the length of the walk between two walk-graph nodes (the crow's line if the graph has no way)
-func _walk_len(n0: int, n1: int, a: Vector3, b: Vector3) -> float:
-	return walk.walk_len(n0, n1, a, b)
 
 
 func _stall_has(pl: String) -> bool:
@@ -745,7 +748,7 @@ func _place_goal(p: Dictionary, pid: String, act: String, kind: String) -> Array
 	var S: RefCounted = place_seats.get(pid, null)
 	var purpose := str(SIT_FOR.get(act, ""))
 	if S != null and purpose != "":
-		var eaten := purpose == "eat" and now_min - int(p["fed_min"]) < FED_MIN and int(p["meal_until"]) <= now_min
+		var eaten := purpose == "eat" and KTownNeeds.since_fed(MEAL_POL, p, now_min) < FED_MIN and int(p["meal_until"]) <= now_min
 		if not eaten:
 			var sid := str(p["seat"]) if str(p["seat_pid"]) == pid else ""
 			if sid == "" and int(seat_free.get(pid, 0)) > 0:
@@ -876,26 +879,8 @@ func _place_for(p: Dictionary, act: String) -> String:
 	if crew_best != "":
 		return crew_best
 	# the nearest place with room, from where she is (at the drawn pace a hall across the house is an hour's walk: it was
-	# dealt in turn by her index, near or far); all full, the least full
-	var at: Vector3 = p.get("page_pos", Vector3.ZERO)
-	var best := ""
-	var best_d := INF
-	var full := ""
-	var full_r := INF
-	for c_v: Variant in cands:
-		var pl: Dictionary = c_v
-		var id := str(pl["id"])
-		var cap := maxf(1.0, float(pl.get("cap", 1)))
-		var r := float(place_load.get(id, 0)) / cap
-		if r < 1.0:
-			var d: float = Vector3(float(pl.get("x", 0.0)), float(pl.get("y", 0.0)), float(pl.get("z", 0.0))).distance_to(at)
-			if d < best_d:
-				best_d = d
-				best = id
-		elif r < full_r:
-			full_r = r
-			full = id
-	return best if best != "" else full
+	# dealt in turn by her index, near or far); all full, the least full (ktown_places.gd)
+	return places_reg.nearest_with_room(cands, p.get("page_pos", Vector3.ZERO))
 
 
 func _set_goal(p: Dictionary, g: Array, doing: String) -> void:
@@ -946,34 +931,79 @@ func _set_goal(p: Dictionary, g: Array, doing: String) -> void:
 	_path_queue.append(int(p["idx"]))
 
 
-## a person's goal from its schedule, its needs and its job, now
+## the order Longsong's chain asks its steps in (KTownTask.ORDER with the house's own: a meal under way or on the way
+## holds before all; a porter's load or a carter's run under way is finished before the night or a meal; the porters'
+## and carters' work; the kora and the wheel; the rest of the timetable is the fallback)
+const TASK_ORDER := ["hold", "load", "night", "eat", "porter", "carter", "kora", "wheel"]
+var _task_chain: Dictionary = {}
+var _meal_hooks: Dictionary = {}
+
+
+## Longsong's chain of choice (KTownTask): each step a gate and the house's policy for it. Every policy sets its goal
+## itself (`_set_goal`: a place, a seat or spot, a berth, the ring) and answers KTownTask.done()
+func _build_task_chain() -> void:
+	_meal_hooks = {"meal_soon": _meal_soon, "fed_today": _fed_today}
+	_task_chain = KTownTask.chain({
+		# a meal under way holds; so does the way to one, until fed (or the policy's hold_min on). The lay's tea is their
+		# meal: a pilgrim far round the kora when it falls keeps on to the stall past the hour, not to bed unfed
+		"hold": KTownTask.step(_meal_held, func(_c: Dictionary, _t: Dictionary) -> Dictionary: return KTownTask.done()),
+		# a porter or carter mid-load finishes it first
+		"load": KTownTask.step(func(_c: Dictionary, t: Dictionary) -> bool: return bool(t["busy"]), _task_load),
+		# asleep or away: the timetable's berth (no hunger wakes a sleeper)
+		"night": KTownTask.step(func(_c: Dictionary, t: Dictionary) -> bool: return not bool(t["awake"]), _task_timetable),
+		"eat": KTownTask.meal_step(MEAL_POL, _task_meal, _meal_hooks),
+		"porter": KTownTask.step(func(c: Dictionary, t: Dictionary) -> bool:
+				return str(c["job"]) == "porter" and str(t["act"]) in WORK_ACTS, _task_load),
+		"carter": KTownTask.step(func(c: Dictionary, t: Dictionary) -> bool:
+				return str(c["job"]) == "carter" and str(t["act"]) in WORK_ACTS, _task_load),
+		"kora": KTownTask.step(func(_c: Dictionary, t: Dictionary) -> bool: return str(t["act"]) == "KORA", _task_timetable),
+		"wheel": KTownTask.step(func(_c: Dictionary, t: Dictionary) -> bool: return str(t["act"]) == "TURN_WHEEL", _task_timetable),
+	}, TASK_ORDER, _task_timetable)
+
+
+## a person's goal from its schedule, its needs and its job, now (the chain: _build_task_chain)
 func _decide(p: Dictionary) -> void:
+	if _task_chain.is_empty():
+		_build_task_chain()
 	var act := str(p["activity"])
-	var lay := not (str(p["base_role"]) in MONASTIC)
-	# a meal under way holds; so does the way to one, until fed (or MEAL_HOLD_MIN on)
+	var ctx := {"now": float(now_min), "act": act, "lay": not (str(p["base_role"]) in MONASTIC),
+		"awake": not (act in SLEEP_ACTS) and act != "AWAY",
+		"busy": not (p["port"] as Dictionary).is_empty() or str(p["mode"]) == "ride" and _cart_busy(int(p["cart"]))}
+	KTownTask.choose(_task_chain, p, ctx)
+
+
+## a meal under way, or the walk to one not yet fed and not past the policy's hold
+func _meal_held(p: Dictionary, t: Dictionary) -> bool:
 	if int(p["meal_until"]) > now_min:
-		return
-	# (the lay's tea is their meal: a pilgrim far round the kora when it falls keeps on to the stall past the hour, not to bed unfed)
-	var meal_walk := str(p["doing"]) in ["EAT", "MEAL"] or lay and str(p["doing"]) == "TEA"
-	if meal_walk and int(p["fed_min"]) < int(p.get("meal_set", now_min)) and now_min - int(p.get("meal_set", now_min)) < MEAL_HOLD_MIN:
-		return
-	# hunger: a person awake who has gone HUNGRY_H hours without goes to eat (a porter or carter mid-load finishes first)
-	var awake := not (act in SLEEP_ACTS) and act != "AWAY"
-	var busy := not (p["port"] as Dictionary).is_empty() or str(p["mode"]) == "ride" and _cart_busy(int(p["cart"]))
-	if awake and not busy and now_min - int(p["fed_min"]) >= int((HUNGRY_FED_H if _fed_today(p) else HUNGRY_H) * 60.0) and now_min - int(p["meal_try"]) >= 60 and not _meal_soon(p):
-		var mp := _lay_mess(p) if lay else _mess_for(p)
-		_set_goal(p, _place_goal(p, mp, "MEAL", "meal"), "MEAL")
-		return
-	var job := str(p["job"])
-	if job == "porter" and (act in WORK_ACTS or not (p["port"] as Dictionary).is_empty()):
+		return true
+	var meal_walk := str(p["doing"]) in ["EAT", "MEAL"] or bool(t["lay"]) and str(p["doing"]) == "TEA"
+	var set_at := int(p.get("meal_set", now_min))
+	return meal_walk and int(p["fed_min"]) < set_at and now_min - set_at < int(MEAL_POL["hold_min"])
+
+
+## the eat step's policy: to the nearest mess with food (the lay's tea house or stall, a monastic's hall, the ward's
+## mess or the refectory)
+func _task_meal(p: Dictionary, t: Dictionary) -> Dictionary:
+	var mp := _lay_mess(p) if bool(t["lay"]) else _mess_for(p)
+	_set_goal(p, _place_goal(p, mp, "MEAL", "meal"), "MEAL")
+	return KTownTask.done()
+
+
+## a porter's or carter's work (a load under way, or the next)
+func _task_load(p: Dictionary, _t: Dictionary) -> Dictionary:
+	if str(p["job"]) == "porter":
 		_porter_decide(p)
-		return
-	if job == "carter" and (act in WORK_ACTS or str(p["mode"]) == "ride" and _cart_busy(int(p["cart"]))):
+	else:
 		_carter_decide(p)
-		return
+	return KTownTask.done()
+
+
+## the timetable's act now: its place, berth, ring or wheel (the fallback)
+func _task_timetable(p: Dictionary, t: Dictionary) -> Dictionary:
 	if str(p["goal_kind"]) == "meal" and str(p["mode"]) == "at" and int(p["meal_until"]) <= now_min:
 		p["goal_key"] = ""
-	_set_goal(p, _goal_for(p, act), act)
+	_set_goal(p, _goal_for(p, str(t["act"])), str(t["act"]))
+	return KTownTask.done()
 
 
 # ---------------------------------------------------------------- the porters and carters
@@ -1024,7 +1054,7 @@ func _port_arrive(p: Dictionary) -> void:
 		"to_src":
 			# (a porter loading at the kitchens takes his meal there, at the staff's mess: the hauls keep him from the tea
 			# house at noon and evening)
-			if str(pt["src"]) == "refectory" and now_min - int(p["fed_min"]) >= PORTER_MEAL_H * 60:
+			if str(pt["src"]) == "refectory" and KTownNeeds.since_fed(MEAL_POL, p, now_min) >= PORTER_MEAL_H * 60:
 				_eat(p, "refectory", false)
 			var got: float = float(econ.call("take", str(pt["src"]), g, float(pt["kg"])))
 			if got <= 1e-6:
@@ -1350,17 +1380,18 @@ func _ride_step(p: Dictionary) -> void:
 func _at(p: Dictionary) -> void:
 	var pid := str(p["place_id"])
 	var doing := str(p["doing"])
+	var since := KTownNeeds.since_fed(MEAL_POL, p, now_min)
 	if now_min - int(p["meal_try"]) < 30:
 		pass
-	elif pid == "refectory" and (doing == "EAT" or doing == "MEAL") and now_min - int(p["fed_min"]) >= FED_MIN:
+	elif pid == "refectory" and (doing == "EAT" or doing == "MEAL") and since >= FED_MIN:
 		# (at the tables: one waiting for a seat stands and waits)
 		if not place_seats.has(pid) or str(p["seat"]) != "":
 			_eat(p, "refectory_hall", false)
-	elif LAY_MESS.has(pid) and not (str(p["base_role"]) in MONASTIC) and (doing == "MEAL" or doing == "TEA" and now_min - int(p["fed_min"]) >= int(TEA_MEAL_AFTER_H * 60.0)):
+	elif LAY_MESS.has(pid) and not (str(p["base_role"]) in MONASTIC) and (doing == "MEAL" or doing == "TEA" and since >= TEA_MEAL_AFTER_H * 60.0):
 		_eat(p, str(LAY_MESS[pid]), true)   # (bought at the tea house or a stall)
-	elif HALL_STORE.has(pid) and pid != "refectory" and (doing == "EAT" or doing == "MEAL") and now_min - int(p["fed_min"]) >= FED_MIN:
+	elif HALL_STORE.has(pid) and pid != "refectory" and (doing == "EAT" or doing == "MEAL") and since >= FED_MIN:
 		_eat(p, str(HALL_STORE[pid]), false)   # (the hall's vats: eaten at his place in the hall)
-	elif pid == "kitchens" and (doing == "EAT" or doing == "MEAL") and now_min - int(p["fed_min"]) >= FED_MIN:
+	elif pid == "kitchens" and (doing == "EAT" or doing == "MEAL") and since >= FED_MIN:
 		_eat(p, "refectory", false)   # (the ward's mess: the kitchens' own store)
 
 
@@ -1373,9 +1404,9 @@ func _short_at(why: String) -> void:
 
 
 func _eat(p: Dictionary, store: String, pays: bool) -> void:
-	p["meal_try"] = now_min
+	p[str(MEAL_POL["try_key"])] = now_min
 	if econ == null:
-		p["fed_min"] = now_min
+		KTownNeeds.fed(MEAL_POL, p, now_min)
 		return
 	var km: RefCounted = econ.get("kmoney")
 	var price := 0
@@ -1393,10 +1424,10 @@ func _eat(p: Dictionary, store: String, pays: bool) -> void:
 		return
 	if pays:
 		km.call("pay", str(p["purse"]), "till:longsong_tea", price, "a meal")
-	p["fed_min"] = now_min
+	KTownNeeds.fed(MEAL_POL, p, now_min)
 	p["meals"] = int(p["meals"]) + 1
 	metrics["meals"] = int(metrics["meals"]) + 1
-	p["meal_until"] = now_min + MEAL_STAY_MIN
+	p["meal_until"] = now_min + int(KGamePace.act_min("EAT"))   # (the one table's meal: RECONCILE.md decision 5)
 
 
 func _count_staff(p: Dictionary) -> void:
