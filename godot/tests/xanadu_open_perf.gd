@@ -438,6 +438,11 @@ func _setting(k: String, on: bool) -> void:
 		"sky_process":
 			var sky: Node = scene.get("sky") as Node
 			if sky: sky.process_mode = Node.PROCESS_MODE_INHERIT if on else Node.PROCESS_MODE_DISABLED
+		# the ground's control map (krator/kground_ctl.gd, 2026-12-17): off is the value noise per pixel, as before
+		"ground_ctl":
+			var gc: Object = (scene.get("region") as Object).get("ground_ctl")
+			if gc != null:
+				gc.call("set_enabled", on)
 		# the screen clouds (krator/sky_screen_clouds.gd, 2026-12-17): off is the sky's own march, as before
 		"cloud_ta", "cloud_front", "cloud_screen":
 			var sc: Object = _screen_clouds()
@@ -593,6 +598,9 @@ func _setting_get(k: String) -> Variant:
 		"glow": return env.glow_enabled if env else false
 		"msaa", "msaa2": return root.get_viewport().msaa_3d
 		"sun_shadow": return _sun().shadow_enabled if _sun() else false
+		"ground_ctl":
+			var gc2: Object = (scene.get("region") as Object).get("ground_ctl")
+			return gc2.get("enabled") if gc2 != null else null
 		"cloud_ta", "cloud_front", "cloud_screen":
 			var sc: Object = _screen_clouds()
 			return [sc.get("ta_on"), sc.get("front_on")] if sc else null

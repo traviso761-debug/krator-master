@@ -89,6 +89,21 @@ func _init() -> void:
 	near_lite_on = not OS.get_cmdline_user_args().has("--no-near-lite")
 
 
+## THE CONTROL MAP (2026-12-17, krator/kground_ctl.gd): the ground's slow fields baked round the eye, read in place of the
+## value noise inside its box (--no-ground-ctl off)
+var ground_ctl: Node = null
+const KGroundCtlScript := preload("res://krator/kground_ctl.gd")
+
+
+func build(terrain_root: Node3D, water_root: Node3D) -> void:
+	super.build(terrain_root, water_root)
+	if KGroundCtlScript.supported() and mat_ground != null:
+		ground_ctl = KGroundCtlScript.new()
+		ground_ctl.name = "GroundCtl"
+		ground_ctl.set("mat", mat_ground)
+		root.add_child(ground_ctl)
+
+
 func _chunk_material(lv: int) -> Material:
 	if far_lite_lv <= 0 or not far_lite_on or lv < far_lite_lv or mat_ground == null:
 		return mat_ground

@@ -6,6 +6,15 @@
 shader_type spatial;
 render_mode blend_mix, cull_back, depth_draw_opaque;
 #include "res://shaders/lib/klight.gdshaderinc"   // the sun under the sky's clouds (SHADER-PARITY.md row 1; three: core/world 81-world-terrain.js, ATMOS.cloudShade)
+#include "res://esper/es_ground_fields.gdshaderinc"   // the value noise and the slow fields, shared with the control map's bake
+// THE CONTROL MAP (2026-12-17, krator/kground_ctl.gd): the slow fields baked round the eye at a 1 m texel (es_ground_fields:
+// seven tiles side by side); inside its box (less half a texel) a field is read from it, outside worked out as before. Off (0)
+// in every scene that does not bake one. ctl_box: the box's corner (x, z, the ground's frame), 1 / its size, its edge in uv;
+// ctl_noise_off: the noise_off it was baked at (a rebase moves it: the map is not read until it is baked again)
+uniform float ctl_on = 0.0;
+uniform sampler2D ctl_tex : filter_linear, repeat_disable;
+uniform vec4 ctl_box = vec4(0.0, 0.0, 1.0, 0.001);
+uniform vec2 ctl_noise_off = vec2(0.0);
 
 uniform sampler2D tex_base_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D tex_base_nr : filter_linear_mipmap_anisotropic, repeat_enable;
@@ -267,27 +276,11 @@ vec4 cell_at(vec2 cg, float layer) {
 	return vec4((t.rg - 0.5) * 4.0, t.a * 2.0, textureLod(ground_cells_n, uv, 0.0).b);
 }
 
-// hsh's finish on a lattice product (the same bits as hsh)
-float hsh_fin(uint h) {
-	h = (h ^ (h >> 13u)) * 1274126177u;
-	h = h ^ (h >> 16u);
-	return float(h & 16777215u) / 16777215.0;
-}
-// (GPU, 2026-12-15, godot/krator/GROUND-SHADER-PERF.md: the value noise was a quarter of the ground's time) the four corners'
-// products from one each way: int(i + 1) * k is int(i) * k + k in the wrapping arithmetic, so every corner is hsh's to the bit
-float vn(vec2 p) {
-	vec2 i = floor(p);
-	vec2 f = p - i;
-	vec2 u = f * f * (3.0 - 2.0 * f);
-	uint x0 = uint(int(i.x) * 73856093);
-	uint x1 = x0 + 73856093u;
-	uint z0 = uint(int(i.y) * 19349663);
-	uint z1 = z0 + 19349663u;
-	float a = hsh_fin(x0 ^ z0);
-	float b = hsh_fin(x1 ^ z0);
-	float c = hsh_fin(x0 ^ z1);
-	float d = hsh_fin(x1 ^ z1);
-	return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
+// (vn and hsh_fin: es_ground_fields.gdshaderinc)
+
+// a tile of the control map at the box's uv (filtered between its texels' centres, which are the fields' values there)
+vec4 ctl_tap(vec2 cu, float tile) {
+	return textureLod(ctl_tex, vec2((tile + cu.x) / CTL_TILES, cu.y), 0.0);
 }
 
 // a normal-roughness tap that moves to the set's mean by far (0 near, 1 far); the mean is the last mip
@@ -317,7 +310,16 @@ void fragment() {
 	float soft = slope_soft * mix(1.0, slope_soft_far, smoothstep(slope_far.x, slope_far.y, length(v_w - INV_VIEW_MATRIX[3].xyz)));
 	float steep = clamp((0.93 - slope_shift - up) / (0.12 * soft), 0.0, 1.0);
 	float rocky = clamp((0.80 - slope_shift - up) / (0.15 * soft), 0.0, 1.0);
-	float macro = vn(v_w.xz * macro_scale) * 0.6 + vn(v_w.xz * macro_scale * 3.7) * 0.4;
+	vec2 cu = (v_w.xz - ctl_box.xy) * ctl_box.z;
+	bool ctl_in = ctl_on > 0.5 && ctl_noise_off == noise_off && min(cu.x, cu.y) > ctl_box.w && max(cu.x, cu.y) < 1.0 - ctl_box.w;
+	vec4 C0 = vec4(0.0);
+	float macro;
+	if (ctl_in) {
+		C0 = ctl_tap(cu, 0.0);
+		macro = C0.r;
+	} else {
+		macro = gf_macro(v_w.xz, macro_scale);
+	}
 	float sand = smoothstep(0.35, 0.75, macro * (0.55 + 0.45 * v_c.g)) * (1.0 - steep);
 	// THE WIDER DESERT'S VARIETY (the owner, 2026-11-30: "it's very montonous"). Two coarser fields (about 900 m and 160 m)
 	// make the flats read as country, not one sheet: dark desert pavement where the wind took the sand off the gravel
@@ -330,10 +332,10 @@ void fragment() {
 	float drift = 0.0;
 	float ruddy = 0.0;
 	if (desert_variety != 0.0) {
-		float m2 = vn(v_w.xz * 0.0011 + vec2(17.0, 5.0)) * 0.6 + vn(v_w.xz * 0.0062 + vec2(3.0, 41.0)) * 0.4;
+		float m2 = ctl_in ? C0.g : gf_m2(v_w.xz);
 		pave = smoothstep(0.56, 0.80, m2) * (1.0 - steep) * desert_variety;
 		drift = smoothstep(0.34, 0.12, m2) * (1.0 - steep) * desert_variety;
-		ruddy = smoothstep(0.62, 0.86, vn(v_w.xz * 0.0021 + vec2(31.0, 9.0))) * desert_variety;
+		ruddy = smoothstep(0.62, 0.86, ctl_in ? C0.b : gf_ruddy(v_w.xz)) * desert_variety;
 	}
 	sand = clamp(sand + drift * 0.55 - pave * 0.6, 0.0, 1.0);
 	// THE TAPS BY WEIGHT (GPU, 2026-12-15, godot/krator/GROUND-SHADER-PERF.md): a set is read only where its weight in the mix
@@ -414,7 +416,7 @@ vec2 forest_tilt = vec2(0.0);
 			temp = v_clim.y * 63.75 - 40.0;
 			lit = v_clim.z;
 		} else {
-			lit = vn(v_w.xz * 0.00045 + vec2(41.0, 17.0));
+			lit = ctl_in ? C0.a : gf_lit(v_w.xz);
 		}
 		float lum = dot(alb, vec3(0.3, 0.5, 0.2));
 		float grain = clamp(lum / 0.30, 0.55, 1.6);
@@ -588,13 +590,19 @@ vec2 forest_tilt = vec2(0.0);
 		// clumps in their own patches (a 290 m field), the texture's grain kept; where the cover is
 		float grass = cover * (1.0 - rocky) * (1.0 - steep * 0.6);
 		if (grass > 0.0) {   // (its only use is the mix below, at weight grass)
-			float pg = vn(v_w.xz * 0.008 + vec2(7.0, 2.0)) * 0.6 + vn(v_w.xz * 0.05 + vec2(1.0, 8.0)) * 0.4;
+			vec4 C1;   // (if, not ?: so the noise is not worked out beside the tap)
+			if (ctl_in) {
+				C1 = ctl_tap(cu, 1.0);
+			} else {
+				C1 = vec4(gf_pg(v_w.xz), gf_olive(v_w.xz), gf_soil(v_w.xz), gf_mott(v_w.xz));
+			}
+			float pg = C1.r;
 			vec3 puna = mix(puna_gold, puna_straw, smoothstep(0.30, 0.80, pg));
 			// the olive of the greener swales and the cold slopes, the dark soil and rubble in patches, and the tussocks' own mottle
 			// (a 60 m and a 14 m field: their shadows and the bare ground between, which a far pixel averages into a darker gold)
-			puna = mix(puna, puna_olive, smoothstep(0.55, 0.85, vn(v_w.xz * 0.0021 + vec2(11.0, 4.0))) * 0.55);
-			puna = mix(puna, puna_soil, smoothstep(0.60, 0.86, vn(v_w.xz * 0.0035 + vec2(19.0, 23.0))) * 0.75);
-			float mott = vn(v_w.xz * 0.017 + vec2(2.0, 13.0)) * 0.6 + vn(v_w.xz * 0.07 + vec2(9.0, 1.0)) * 0.4;
+			puna = mix(puna, puna_olive, smoothstep(0.55, 0.85, C1.g) * 0.55);
+			puna = mix(puna, puna_soil, smoothstep(0.60, 0.86, C1.b) * 0.75);
+			float mott = C1.a;
 			puna *= 0.62 + 0.55 * smoothstep(0.25, 0.75, mott);
 			alb = mix(alb, puna * grain, grass * 0.88);
 		}
@@ -607,9 +615,15 @@ vec2 forest_tilt = vec2(0.0);
 			// THE MEADOW SEEN FROM AFAR (the Xanadu sphere's look, 01-FLORA-AIR-PLAN.md P4): past the sward's 200 m the flat
 			// green read as baize on every hill; here a 250 m and a 50 m field between a deep blue-green and a light
 			// yellow-green, and drifts of gold flowers, painterly and soft
-			float mv = vn(v_w.xz * 0.004 + vec2(41.0, 17.0)) * 0.6 + vn(v_w.xz * 0.019 + vec2(3.0, 57.0)) * 0.4;
+			vec2 C2m;
+			if (ctl_in) {
+				C2m = ctl_tap(cu, 2.0).rg;
+			} else {
+				C2m = vec2(gf_mv(v_w.xz), gf_fl(v_w.xz));
+			}
+			float mv = C2m.x;
 			vec3 mvc = mix(vec3(0.034, 0.088, 0.036), vec3(0.090, 0.160, 0.038), smoothstep(0.25, 0.75, mv));
-			float fl = smoothstep(0.70, 0.88, vn(v_w.xz * 0.011 + vec2(13.0, 71.0)));
+			float fl = smoothstep(0.70, 0.88, C2m.y);
 			mvc = mix(mvc, vec3(0.15, 0.14, 0.035), fl * 0.45);
 			gm = mix(gm, mvc, meadow_var);
 			// and the patches' light and shade on the whole sward (the green alone moved too little under green_k to read)
@@ -807,13 +821,14 @@ vec2 forest_tilt = vec2(0.0);
 					if (raa <= 0.0) {
 						continue;   // (an octave under a pixel adds nothing: both its terms are scaled by raa)
 					}
-					float e = 0.07;
-					float r0 = 1.0 - abs(vn(p) * 2.0 - 1.0);
-					float rx = 1.0 - abs(vn(p + vec2(e, 0.0)) * 2.0 - 1.0);
-					float rz = 1.0 - abs(vn(p + vec2(0.0, e)) * 2.0 - 1.0);
-					float amp = oc == 0 ? 1.6 : (oc == 1 ? 0.9 : 0.5);
-					g += vec2(rx - r0, rz - r0) / e * amp * raa;   // the height's slope per wavelength
-					cav += (1.0 - r0) * (oc == 0 ? 0.6 : (oc == 1 ? 0.4 : 0.2)) * raa;
+					vec3 rl;
+					if (ctl_in) {
+						rl = ctl_tap(cu, 4.0 + float(oc)).rgb;
+					} else {
+						rl = gf_relief(q, oc);
+					}
+					g += rl.xy * raa;   // the height's slope per wavelength
+					cav += rl.z * (oc == 0 ? 0.6 : (oc == 1 ? 0.4 : 0.2)) * raa;
 				}
 				g *= 0.22;
 				relief_t = -(across * dot(g, across) + fall * dot(g, fall) * 0.33) * rs * lf_r;
@@ -832,9 +847,15 @@ vec2 forest_tilt = vec2(0.0);
 		// height (all of it 500 m up); the gentler ground only (a face steeper than ~35 degrees sheds it)
 		// (sn reaches at most 1.35 snow_soft, so 2.4 snow_soft under the line no patch lies: its fields are not worked out there)
 		if (v_w.y > snow_line - 2.4 * snow_soft) {
-			float sn = (vn(v_w.xz * 0.004 + vec2(3.0, 9.0)) + 0.5 * vn(v_w.xz * 0.019 + vec2(13.0, 5.0)) - 0.75) * snow_soft * 1.8;
+			vec2 C2s;
+			if (ctl_in) {
+				C2s = ctl_tap(cu, 2.0).ba;
+			} else {
+				C2s = vec2(gf_sn(v_w.xz), gf_spatch(v_w.xz));
+			}
+			float sn = (C2s.x - 0.75) * snow_soft * 1.8;
 			float above = smoothstep(snow_line - snow_soft, snow_line + snow_soft, v_w.y + sn);
-			float patchy = vn(v_w.xz * 0.0062 + vec2(29.0, 3.0)) * 0.65 + vn(v_w.xz * 0.025 + vec2(5.0, 31.0)) * 0.35;
+			float patchy = C2s.y;
 			float deep = clamp((v_w.y - snow_line) / 500.0, 0.0, 1.0);
 			// the slope's share as a wide ramp (a narrow one draws a sawtooth contour across a cliff's long triangles)
 			snow = above * smoothstep(0.62 - deep * 0.5, 0.74 - deep * 0.4, patchy) * pow(smoothstep(0.30, 0.97, up), 1.6);
@@ -843,7 +864,7 @@ vec2 forest_tilt = vec2(0.0);
 	alb *= mix(ground_tint, vec3(1.0), climate_on > 0.5 ? max(rocky, steep * 0.85) : 0.0);
 	float tw = clamp(v_terr.x, 0.0, 1.0);
 	if (tw > 0.004) {
-		float tph = v_w.y / terrace_rise + 0.12 * vn(v_w.xz * 0.02 + vec2(7.0, 3.0));
+		float tph = v_w.y / terrace_rise + 0.12 * (ctl_in ? ctl_tap(cu, 3.0).g : gf_terr(v_w.xz));
 		float tf = fract(tph);
 		// filtered by the terraces a pixel spans (fwidth): where they bunch on steep ground seen from afar the risers shimmered
 		// (the drawn world's shots, 2026-12-06); there the riser and its foot fade to their share of a terrace
@@ -873,7 +894,7 @@ vec2 forest_tilt = vec2(0.0);
 	alb *= 0.86 + 0.28 * macro;
 	if (verdure > 0.001) {
 		float gk = verdure * (1.0 - rocky) * (1.0 - steep * 0.7);
-		float patchy = smoothstep(0.30, 0.72, vn(v_w.xz * 0.021 + vec2(5.0, 61.0)) * 0.55 + vn(v_w.xz * 0.11 + vec2(23.0, 7.0)) * 0.45);
+		float patchy = smoothstep(0.30, 0.72, ctl_in ? ctl_tap(cu, 3.0).r : gf_verd(v_w.xz));
 		float lum = dot(alb, vec3(0.3, 0.5, 0.2));
 		vec3 loam = vec3(0.170, 0.092, 0.055) * (0.55 + lum * 1.9);
 		vec3 grass = vec3(0.085, 0.150, 0.040) * (0.55 + lum * 1.9);
@@ -909,7 +930,7 @@ vec2 forest_tilt = vec2(0.0);
 		nr = mix(nr, n_salt, crust);
 	}
 	if (snow > 0.001) {
-		alb = mix(alb, snow_color * (0.92 + 0.12 * vn(v_w.xz * 0.05)), snow);
+		alb = mix(alb, snow_color * (0.92 + 0.12 * (ctl_in ? ctl_tap(cu, 3.0).b : gf_scol(v_w.xz))), snow);
 		nr = mix(nr, vec4(0.5, 0.5, 0.42, nr.a), snow * 0.8);
 	}
 	ALBEDO = alb;
