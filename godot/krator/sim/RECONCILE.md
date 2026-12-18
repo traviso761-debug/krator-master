@@ -608,6 +608,13 @@ The audit comes first, so every later step is measured. Each step keeps every to
      9. Carts: Loj's haulers push trolleys at the walk, not `town.cart_ms` (a beast's cart): a hand trolley wants its
         own `KGamePace` speed. And the trolleys' wants never call `take_up` (Esper's neither), so `promised_from`
         still counts a loaded want at its source: every caller to call it on loading.
+     From Kautoa (2026-12-17; it keeps its own code for each):
+     10. `KTownPlaces.nearest_with(act, pos, ok := Callable())` on a grid (Kautoa's 160 m act grid and `ok` filter,
+         `_nearest_with`, for about 5,900 people).
+     11. `KTownCarry.claim(..., ok := Callable(), max_d := INF)`: a porter claims only the wants on its beat (Kautoa's
+         `BEAT_M`, `HAUL_M`, `JOB_M`); one change with item 6.
+     12. `KTownCarry.promised_from` / `coming_into` walk every want (O(W) a call, per place and good every hour in
+         Kautoa): the book keeps its own "place|good" index (Kautoa's, rebuilt at reopen and kept as wants post).
 8. **The thin layers.** Lizardmen and Warden take the shared crowd and books when they get a real economy; until then
    they are marked as display only.
 
