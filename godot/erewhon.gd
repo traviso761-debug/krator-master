@@ -134,6 +134,10 @@ func _setup_sim() -> void:
 
 	var t3 := Time.get_ticks_msec()
 	interiors = ErewhonInteriors.new()
+	# the dressed street: the laid ways it runs on, and the sim whose shops' hours and stock it shows (Job C)
+	var laid_v: Variant = town.get("laid")
+	interiors.set("ways", (laid_v as Dictionary).get("ways", []) if laid_v is Dictionary else [])
+	interiors.set("sim", sim)
 	# the town's drawn lots (their heights the footings the kit pieces stand on); the sim took its beds from the same
 	# furnishing plan (XaFurnish.plan_lot, cached by lot id)
 	interiors.build(town_root, ground, town.call("_plan_lots"))

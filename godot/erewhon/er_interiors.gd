@@ -9,6 +9,7 @@ const STILL_SHADER := preload("res://shaders/water_still.gdshader")
 const XaPbrMaterials := preload("res://xanadu/xa_pbr_materials.gd")
 const XaInteriorBuilder := preload("res://xanadu/xa_interior_builder.gd")
 const XaFurnish := preload("res://xanadu/xa_furnish.gd")
+const XaStreetTimes := preload("res://xanadu/xa_street_times.gd")
 const COL := "catalog-props"
 ## the market square's middle and the Great Caravan Halt (er_sim_layer's er.square and er.halt), with their sim spots
 const SQUARE := Vector2(0.0, 42.0)
@@ -30,6 +31,9 @@ const PROP_KEYS := [
 ]
 
 var loader: KratorVehiclesLoader = null
+var ways: Array = []          # the laid plan's ways (the dressed street's: XaFurnish.STREET_WAYS)
+var sim: Node = null          # the town's sim: the stalls' goods and the shops' hours (XaStreetTimes)
+var street_times: Node = null
 var stats := {"halls": 0, "pieces": 0, "box_colliders": 0, "trimesh_colliders": 0, "missing": []}
 
 
@@ -240,6 +244,10 @@ func _furnish(root: Node3D, ground: RefCounted, lots: Array, hand: Array, trade:
 		if fp.has("lamps"):
 			lamps.append_array(fp["lamps"])
 			lamp_rooms.append(_lamp_room(L_v, fp["room"]))
+	# the street (XaFurnish.plan_streets: the square, the halt, the shrines' yards and the dressed avenue): its posts'
+	# lanterns join the rooms' lamps in the one pool
+	var st: Dictionary = XaFurnish.plan_streets(lots, ground, SQUARE, HALT, SIM_SPOTS, ways, XaFurnish.STREET_WAYS)
+	lamps.append_array(st["lamps"])
 	_light_rooms(root, lamps, lamp_rooms)
 	# the halls: their programs kept off the hand-laid pieces, the pools and the trade goods
 	var taken: Array = []
@@ -261,8 +269,35 @@ func _furnish(root: Node3D, ground: RefCounted, lots: Array, hand: Array, trade:
 		dropped += (hp["dropped"] as Array).size()
 	var fz := XaFurnish.new()
 	fz.draw(root, recs, "XaFurniture", false, 60.0)
-	var st: Dictionary = XaFurnish.plan_streets(lots, ground, SQUARE, HALT, SIM_SPOTS)
-	fz.draw(root, st["records"], "XaStreetProps", true, 160.0)
+	# a group a node (its `when`), shown or hidden whole by XaStreetTimes (M1); the stalls' goods from the sim
+	var by_when := {}
+	for r_v: Variant in (st["records"] as Array):
+		var w := str((r_v as Dictionary).get("when", ""))
+		if not by_when.has(w):
+			by_when[w] = []
+		(by_when[w] as Array).append(r_v)
+	street_times = XaStreetTimes.new()
+	street_times.name = "XaStreetTimes"
+	street_times.set("sim", sim)
+	var n: Node = root
+	while n != null and street_times.get("sky") == null:
+		var sk: Variant = n.get("sky")
+		if sk is Node:
+			street_times.set("sky", sk)
+		n = n.get_parent()
+	root.add_child(street_times)
+	var wk: Array = by_when.keys()
+	wk.sort()
+	for w: String in wk:
+		var gn: Node3D = fz.draw(root, by_when[w], "XaStreetProps" if w == "" else "XaStreet_" + w.validate_node_name(), true, 160.0)
+		if gn != null and w != "":
+			street_times.call("add_group", w, gn)
+	street_times.call("setup_goods", root, st["goods"])
+	street_times.call("refresh")
+	stats["street_groups"] = (street_times.get("stats") as Dictionary)["groups"]
+	stats["street_goods"] = street_times.get("stats")
+	stats["street_fronts"] = st["fronts"]
+	stats["street_lamps"] = (st["lamps"] as Array).size()
 	stats["furnished_rooms"] = rooms
 	stats["furniture"] = recs.size()
 	stats["furniture_dropped"] = dropped

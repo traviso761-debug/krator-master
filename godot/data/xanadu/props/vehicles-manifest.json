@@ -2,9 +2,9 @@
   "format": "krator-vehicles-manifest",
   "version": 1,
   "collectionCount": 1,
-  "totalPieces": 129,
-  "totalPrototypes": 129,
-  "totalTris": 251786,
+  "totalPieces": 140,
+  "totalPrototypes": 140,
+  "totalTris": 252176,
   "order": [
     "catalog-props"
   ],
@@ -24,10 +24,10 @@
       ],
       "repairedPieces": 38,
       "repairedStrutsTotal": 113,
-      "pieceCount": 129,
-      "protoCount": 129,
-      "totalTris": 251786,
-      "bytes": 11824196,
+      "pieceCount": 140,
+      "protoCount": 140,
+      "totalTris": 252176,
+      "bytes": 11899868,
       "cultures": [
         "generic",
         "xanadu"
@@ -45,7 +45,6 @@
         "xanadu_court_hammam_slab",
         "generic_tea_set",
         "generic_poor_jug",
-        "xanadu_trade_market_stall",
         "xanadu_court_musicians_dais",
         "xanadu_court_map_table",
         "xanadu_works_bread_oven",
@@ -58,6 +57,8 @@
         "xanadu_court_bed",
         "xanadu_trade_larder",
         "xanadu_court_lulling_dais",
+        "xanadu_stall_canopy",
+        "xanadu_stall_canopy_lapis",
         "xanadu_court_carpet",
         "xanadu_trade_hayrack",
         "xanadu_trade_weapon_rack",
@@ -96,6 +97,7 @@
         "xanadu_common_weapon_rack",
         "xanadu_common_bed",
         "xanadu_court_gift_display",
+        "xanadu_lantern_post",
         "xanadu_common_alarm_gong",
         "xanadu_court_lamp_tree",
         "xanadu_common_hearth",
@@ -136,6 +138,7 @@
         "xanadu_court_censer",
         "xanadu_court_lamp",
         "xanadu_common_planter",
+        "xanadu_goods_cover",
         "xanadu_common_turning_screen",
         "xanadu_common_wall_shelves",
         "xanadu_arms_arrow_bin",
@@ -156,6 +159,14 @@
         "xanadu_common_chair",
         "xanadu_common_low_table",
         "xanadu_court_strongbox",
+        "xanadu_shop_sign_0",
+        "xanadu_shop_sign_1",
+        "xanadu_shop_sign_2",
+        "xanadu_shop_sign_3",
+        "xanadu_shop_sign_4",
+        "xanadu_shop_sign_5",
+        "xanadu_shop_sign_6",
+        "xanadu_shop_sign_7",
         "xanadu_common_keeper_lamp",
         "xanadu_common_azure_lamp",
         "xanadu_common_stool",
@@ -524,36 +535,6 @@
             0.1
           ]
         },
-        "xanadu_trade_market_stall": {
-          "key": "xanadu_trade_market_stall",
-          "name": "Awninged market stall",
-          "culture": "xanadu",
-          "family": "counter",
-          "anchor": "floor",
-          "mountY": 0,
-          "role": "trade: trading",
-          "blurb": "Awninged market stall (xanadu, trading, floor).",
-          "w": 2.4,
-          "d": 1.579,
-          "h": 2.5,
-          "draft": 0,
-          "deckY": 0,
-          "variants": 1,
-          "variantNames": [
-            "Standard"
-          ],
-          "waterline": false,
-          "airH": 2.5,
-          "tris": 4098,
-          "bounds": [
-            -1.2,
-            0,
-            -0.789,
-            1.2,
-            2.5,
-            0.789
-          ]
-        },
         "xanadu_court_musicians_dais": {
           "key": "xanadu_court_musicians_dais",
           "name": "Musicians' dais with its instruments",
@@ -912,6 +893,66 @@
             1.4,
             1,
             0.95
+          ]
+        },
+        "xanadu_stall_canopy": {
+          "key": "xanadu_stall_canopy",
+          "name": "Stall canopy",
+          "culture": "xanadu",
+          "family": "shelter",
+          "anchor": "floor",
+          "mountY": 0,
+          "role": "shelter",
+          "blurb": "Stall canopy (xanadu, floor).",
+          "w": 2.44,
+          "d": 1.66,
+          "h": 2.5,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2.5,
+          "tris": 1216,
+          "bounds": [
+            -1.22,
+            0,
+            -0.83,
+            1.22,
+            2.5,
+            0.83
+          ]
+        },
+        "xanadu_stall_canopy_lapis": {
+          "key": "xanadu_stall_canopy_lapis",
+          "name": "Stall canopy (lapis and ivory)",
+          "culture": "xanadu",
+          "family": "shelter",
+          "anchor": "floor",
+          "mountY": 0,
+          "role": "shelter",
+          "blurb": "Stall canopy (lapis and ivory) (xanadu, floor).",
+          "w": 2.44,
+          "d": 1.66,
+          "h": 2.5,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2.5,
+          "tris": 1216,
+          "bounds": [
+            -1.22,
+            0,
+            -0.83,
+            1.22,
+            2.5,
+            0.83
           ]
         },
         "xanadu_court_carpet": {
@@ -2052,6 +2093,36 @@
             0.95,
             1.74,
             0.37
+          ]
+        },
+        "xanadu_lantern_post": {
+          "key": "xanadu_lantern_post",
+          "name": "Lantern post",
+          "culture": "xanadu",
+          "family": "post",
+          "anchor": "floor",
+          "mountY": 0,
+          "role": "post",
+          "blurb": "Lantern post (xanadu, floor).",
+          "w": 0.79,
+          "d": 0.34,
+          "h": 2.94,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2.94,
+          "tris": 544,
+          "bounds": [
+            -0.395,
+            0,
+            -0.17,
+            0.395,
+            2.94,
+            0.17
           ]
         },
         "xanadu_common_alarm_gong": {
@@ -3254,6 +3325,36 @@
             0.37
           ]
         },
+        "xanadu_goods_cover": {
+          "key": "xanadu_goods_cover",
+          "name": "Oilcloth over a stall's goods",
+          "culture": "xanadu",
+          "family": "cover",
+          "anchor": "surface",
+          "mountY": 0.76,
+          "role": "cover",
+          "blurb": "Oilcloth over a stall's goods (xanadu, surface).",
+          "w": 2.38,
+          "d": 0.744,
+          "h": 0.612,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.612,
+          "tris": 264,
+          "bounds": [
+            -1.19,
+            0,
+            -0.372,
+            1.19,
+            0.612,
+            0.372
+          ]
+        },
         "xanadu_common_turning_screen": {
           "key": "xanadu_common_turning_screen",
           "name": "Painted turning screen with sound-grid plaque",
@@ -3852,6 +3953,246 @@
             0.45,
             0.622,
             0.279
+          ]
+        },
+        "xanadu_shop_sign_0": {
+          "key": "xanadu_shop_sign_0",
+          "name": "Hanging shop sign (tea, first board)",
+          "culture": "xanadu",
+          "family": "sign",
+          "anchor": "wall",
+          "mountY": 0.24,
+          "role": "sign",
+          "blurb": "Hanging shop sign (tea, first board) (xanadu, wall).",
+          "w": 0.2,
+          "d": 0.98,
+          "h": 0.68,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.68,
+          "tris": 156,
+          "bounds": [
+            -0.03,
+            0,
+            -0.49,
+            0.03,
+            0.68,
+            0.49
+          ]
+        },
+        "xanadu_shop_sign_1": {
+          "key": "xanadu_shop_sign_1",
+          "name": "Hanging shop sign (grain, first board)",
+          "culture": "xanadu",
+          "family": "sign",
+          "anchor": "wall",
+          "mountY": 0.24,
+          "role": "sign",
+          "blurb": "Hanging shop sign (grain, first board) (xanadu, wall).",
+          "w": 0.2,
+          "d": 0.98,
+          "h": 0.68,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.68,
+          "tris": 156,
+          "bounds": [
+            -0.03,
+            0,
+            -0.49,
+            0.03,
+            0.68,
+            0.49
+          ]
+        },
+        "xanadu_shop_sign_2": {
+          "key": "xanadu_shop_sign_2",
+          "name": "Hanging shop sign (fish, first board)",
+          "culture": "xanadu",
+          "family": "sign",
+          "anchor": "wall",
+          "mountY": 0.24,
+          "role": "sign",
+          "blurb": "Hanging shop sign (fish, first board) (xanadu, wall).",
+          "w": 0.2,
+          "d": 0.98,
+          "h": 0.68,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.68,
+          "tris": 156,
+          "bounds": [
+            -0.03,
+            0,
+            -0.49,
+            0.03,
+            0.68,
+            0.49
+          ]
+        },
+        "xanadu_shop_sign_3": {
+          "key": "xanadu_shop_sign_3",
+          "name": "Hanging shop sign (wares, first board)",
+          "culture": "xanadu",
+          "family": "sign",
+          "anchor": "wall",
+          "mountY": 0.24,
+          "role": "sign",
+          "blurb": "Hanging shop sign (wares, first board) (xanadu, wall).",
+          "w": 0.2,
+          "d": 0.98,
+          "h": 0.68,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.68,
+          "tris": 156,
+          "bounds": [
+            -0.03,
+            0,
+            -0.49,
+            0.03,
+            0.68,
+            0.49
+          ]
+        },
+        "xanadu_shop_sign_4": {
+          "key": "xanadu_shop_sign_4",
+          "name": "Hanging shop sign (tea, second board)",
+          "culture": "xanadu",
+          "family": "sign",
+          "anchor": "wall",
+          "mountY": 0.24,
+          "role": "sign",
+          "blurb": "Hanging shop sign (tea, second board) (xanadu, wall).",
+          "w": 0.2,
+          "d": 0.98,
+          "h": 0.68,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.68,
+          "tris": 156,
+          "bounds": [
+            -0.03,
+            0,
+            -0.49,
+            0.03,
+            0.68,
+            0.49
+          ]
+        },
+        "xanadu_shop_sign_5": {
+          "key": "xanadu_shop_sign_5",
+          "name": "Hanging shop sign (grain, second board)",
+          "culture": "xanadu",
+          "family": "sign",
+          "anchor": "wall",
+          "mountY": 0.24,
+          "role": "sign",
+          "blurb": "Hanging shop sign (grain, second board) (xanadu, wall).",
+          "w": 0.2,
+          "d": 0.98,
+          "h": 0.68,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.68,
+          "tris": 156,
+          "bounds": [
+            -0.03,
+            0,
+            -0.49,
+            0.03,
+            0.68,
+            0.49
+          ]
+        },
+        "xanadu_shop_sign_6": {
+          "key": "xanadu_shop_sign_6",
+          "name": "Hanging shop sign (fish, second board)",
+          "culture": "xanadu",
+          "family": "sign",
+          "anchor": "wall",
+          "mountY": 0.24,
+          "role": "sign",
+          "blurb": "Hanging shop sign (fish, second board) (xanadu, wall).",
+          "w": 0.2,
+          "d": 0.98,
+          "h": 0.68,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.68,
+          "tris": 156,
+          "bounds": [
+            -0.03,
+            0,
+            -0.49,
+            0.03,
+            0.68,
+            0.49
+          ]
+        },
+        "xanadu_shop_sign_7": {
+          "key": "xanadu_shop_sign_7",
+          "name": "Hanging shop sign (wares, second board)",
+          "culture": "xanadu",
+          "family": "sign",
+          "anchor": "wall",
+          "mountY": 0.24,
+          "role": "sign",
+          "blurb": "Hanging shop sign (wares, second board) (xanadu, wall).",
+          "w": 0.2,
+          "d": 0.98,
+          "h": 0.68,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.68,
+          "tris": 156,
+          "bounds": [
+            -0.03,
+            0,
+            -0.49,
+            0.03,
+            0.68,
+            0.49
           ]
         },
         "xanadu_common_keeper_lamp": {
