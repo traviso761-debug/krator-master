@@ -259,6 +259,15 @@ Read the relevant section before modifying roof helpers, curved geometry, collid
   - Run Godot tests headless one at a time under a timeout (`Start-Process` with `WaitForExit`): `oidong_test` needs about 2400 s and times out at 900.
   - `godot -s` with no import in a fresh worktree (no `godot/.godot`) hangs silently (4 s of CPU in 10 minutes) rather than failing: run `--headless --path godot --import` first, and again after any new `class_name` (`KratorHamletRooms`).
 - **`.uid` files**: `main` tracks 401. A branch committing its own script's `.uid` follows the repo's practice; don't strip tracked ones out of a merge (the rule is about stray untracked ones).
+- **Scan a drawing fault across every kit in node before any pack export** (the roof band, 2026-12-18): bundle each kit
+  (`kit_pack.bundle(kid)`), text-patch a hook into the suspect function, run `api.proto` for every unit in `xanadu-rooms.json`
+  (mod-menu `~` options through `kit_pack.mod_menu`) and log what it draws inside `VERN.cur.hollow`: 1,000 units in a minute
+  against ten for the export. In the hook never `var` a global (the bundle is an IIFE): set it on the sandbox first.
+- **Probe a subset pack**: `kit_pack.py --export-glb <kit> --only <keys> --variants N --out <scratch>`, then
+  `xa_asbuilt_probe.gd --packs=<prefix>=<abs path>;...`; its exit 1 there is glb_readback's ratchet on a cut export. Unit names
+  need `#v` (`<key>__v<v>`). A pack exported byte-identical before and after proves a change does not reach it.
+- **Node exports die (exit -1073741205, `RangeError: Array buffer allocation failed`) when RAM is low**: export one kit at a
+  time with small variant counts.
 
 ## 34. Open as of 2026-12-07
 - `ehighlands_world_test`: TeethUpper / TeethLower carry a plain `StandardMaterial3D` with no albedo texture ("Zero untextured opaque non-metal StandardMaterial3D surfaces"); it predates the megalith and hero merges. Any test running that audit over scenes with the character figure, and any GLB from `godot/data/characters/pieces`, may fail the same way.
@@ -475,7 +484,8 @@ Run and inspected on RTX shots (`xanadu/xa_twins.gd`, `xa_twins_sites.gd`, `test
 - **The as-built probe** (`godot/tests/xa_asbuilt_probe.gd`): tools/asbuilt's codes on the drawn packs. R follows flights and
   ladders (rises under 0.6 m); U counts faces crossed up and down. `--out` must not be `settlements/theodiga/asbuilt`
   (it overwrites the HTML review).
-- **Open:** `xnBand` sealed over every Xanadu-lineage hollow building (fixed in Viridian through `vnBand`); the Qiblai modular
+- **Open:** the production packs (xanadu, qiblai, xanadu-garden, azure-dream, xanadu-citadel, xanadu-temples) need a re-export
+  for the roof-band fix (`xnBand` ring, cf6714f3e/e401c42d1); the Qiblai modular
   houses over their triangle caps (`kits/qiblai/tests/test-modular-draw.js`, since the modhouse activation); paddies have no
   drawer; `foliage.tea.clipped` is owed (PROMPTS-NEEDED §107).
 

@@ -86,9 +86,12 @@ Whenever a new regional or cultural asset batch lands, verify all four runtime l
 - **An open `F.lathe` profile draws inside out**: a profile that stops at the rim (outside only) points every face out and culls the inside. Close the profile (foot, outside, rim, inside, floor), or end it on the axis; check cups, bowls, kettles and vases in every culture file.
 - **Edit a shared catalog file before starting a bake**, not during: the kit hash moves and the bake is stale before it is written.
 - **Retiring a def**: keep a guard in `kput` so callers' `rng()` draw counts stay deterministic, and grep every vendored copy before removing a `kdef`.
-- **A roof band over a hollow body goes through `vnBand`** (Viridian, 2026-12-17): `xnFlatRoof`'s `band` drawn through `vB` is a
-  solid box too short for VAUTO to read as a storey, so it seals every room 0.8 m under the record's ceiling. Open for every
-  Xanadu-lineage hollow building that passes `band`.
+- **A roof band over a hollow body is a ring, not a slab** (Viridian through `vnBand`, 2026-12-17; every Xanadu kit through
+  `xnBand(..., {ring: true})`, which `xnFlatRoof` and `xtFlatRoof` pass, 2026-12-18): a band drawn through `vB` is a solid box too
+  short for VAUTO to read as a storey, so it sealed every room under the roof. Storey-line courses (88r, 88u) stay solid: they
+  are the upper floor, and hollowing them left `nan` floors. Hollowing a solid can expose unclaimed space (U) it masked.
+- **A remaining ceiling finding may be the record, not the drawing**: xa_rich_a/b and the forts' keeps (xa_fort_watch/march)
+  have room records 0.5-1 m above the roof slab's underside (open). Compare the record with the slab before blaming geometry.
 - **No partition ends in a street door**: plan the rooms round the door (the withering floor went from four rooms to five).
 - **Round rooms:** `XaRooms.inscribed_box(R, min_side, keep, need, pad)` cuts each candidate clear of the keep-outs (a door's
   swing) and takes the largest that fits the piece. `EsInteriors.plan_room` clamps with `clampf(cu, lo, hi)`, which returns
