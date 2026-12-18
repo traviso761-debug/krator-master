@@ -117,14 +117,18 @@ func _run() -> void:
 
 	# hanging strands above the ground
 	var low := 0
+	# the lowest hanging strand near the town, for a shot from the ground looking up it
 	var drop_pick := Vector3.ZERO
+	var drop_h := INF
 	for i: int in range(0, hang_v.size(), 5):
 		var p := hang_v[i]
 		var gy: float = tt.height_at(layout, p.x, p.z)
 		if p.y < gy + 4.5:
 			low += 1
-		if drop_pick == Vector3.ZERO and p.y < gy + 30.0 and p.y > gy + 6.0 and Vector2(p.x, p.z).length() < 900.0:
+		if p.y - gy < drop_h and Vector2(p.x, p.z).length() < 900.0:
+			drop_h = p.y - gy
 			drop_pick = p
+	rep["lowest_hang_m"] = drop_h
 	rep["hang_low"] = low
 	check(low == 0, "%d hanging vertices under 4.5 m above the ground" % low)
 	var gy0: float = tt.height_at(layout, 100.0, 100.0)
@@ -138,9 +142,9 @@ func _run() -> void:
 		var eye := foot_pick + out * 14.0 + side * 6.0 + Vector3(0, 3.0, 0)
 		rep["shot_climb"] = "--eye=%.1f,%.1f,%.1f --at=%.1f,%.1f,%.1f" % [eye.x, eye.y, eye.z, foot_pick.x, foot_pick.y + 9.0, foot_pick.z]
 	if drop_pick != Vector3.ZERO:
-		var eye2 := drop_pick + Vector3(9.0, -3.0, 7.0)
-		eye2.y = maxf(eye2.y, tt.height_at(layout, eye2.x, eye2.z) + 1.7)
-		rep["shot_hang"] = "--eye=%.1f,%.1f,%.1f --at=%.1f,%.1f,%.1f" % [eye2.x, eye2.y, eye2.z, drop_pick.x, drop_pick.y + 4.0, drop_pick.z]
+		var eye2 := drop_pick + Vector3(16.0, 0.0, 12.0)
+		eye2.y = tt.height_at(layout, eye2.x, eye2.z) + 1.7
+		rep["shot_hang"] = "--eye=%.1f,%.1f,%.1f --at=%.1f,%.1f,%.1f" % [eye2.x, eye2.y, eye2.z, drop_pick.x, drop_pick.y + 14.0, drop_pick.z]
 	trees.free()
 	_finish()
 

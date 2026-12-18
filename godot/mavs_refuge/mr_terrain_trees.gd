@@ -1395,15 +1395,15 @@ func _build_hypertrees_and_boughs(
 			var t_surf: Callable = _trunk_surface(t, n_rings, n_seg_r, n_flutes)
 			var y_cap: float = y0 + th * 0.62
 			var keep_clear := func(p: Vector3) -> bool: return p.y < y_cap and not _foliage_fouls_city(layout, p, 1.5)
-			var n_climb: int = 6 if is_occ else 4
+			var n_climb: int = 14 if is_occ else 9
 			for cl_i: int in range(n_climb):
 				var ca: float = float(cl_i) / float(n_climb) * TAU + MavsRefugeLayout.hash2_i(t_seed + cl_i, 613) * 0.9
 				var cy: float = y0 + 1.0 + MavsRefugeLayout.hash2_i(t_seed + cl_i, 631) * 3.0
 				var c_start := Vector3(tx + cos(ca) * 60.0, cy, tz + sin(ca) * 60.0)
 				KVines.grow_hug(vines_B, t_surf, c_start, Vector3.UP, {
 					"length": lerpf(45.0, 95.0, MavsRefugeLayout.hash2_i(t_seed + cl_i, 653)), "step": 1.0,
-					"r0": 0.26, "r1": 0.05, "offset": 0.14, "wander": 0.10, "climb": 0.9, "sides": 6, "bark": "mossy",
-					"leaf_every": 0.7, "leaf_size": 0.62, "leaf_lift": 0.45, "leaf_weights": [0.9, 1.4, 1.2, 0.3],
+					"r0": 0.34, "r1": 0.06, "offset": 0.16, "wander": 0.22, "climb": 0.55, "sides": 6, "bark": "mossy",
+					"leaf_every": 0.5, "leaf_size": 1.1, "leaf_lift": 0.4, "leaf_weights": [0.6, 1.6, 1.0, 0.5],
 				}, keep_clear)
 
 		# Volumetric stacked CylinderShape3D colliders on trunks
@@ -1555,7 +1555,7 @@ func _build_hypertrees_and_boughs(
 						KVines.hang_drop(vines_B, Vector3(lx_v, ly_top, lz_v), ly_top - ly_bot, {
 							"length_jitter": 0.0, "step": 1.0, "r0": 0.20, "r1": 0.06, "falloff": 1.0, "sway": 0.03,
 							"droop": 0.3, "tip_curl": 0.02, "sides": 6, "bark": "bark",
-							"leaf_every": 1.1, "leaf_size": 0.6, "leaf_start": 0.04, "leaf_weights": [0.6, 1.4, 0.7, 1.2],
+							"leaf_every": 0.9, "leaf_size": 0.95, "leaf_start": 0.04, "leaf_weights": [0.6, 1.4, 0.7, 1.2],
 						})
 						# and now and then a festoon looping under the limb to a point further out along it
 						if li_v == 0 and pick_idx + 2 < n_pts and MavsRefugeLayout.hash2_i(l_id, 467) < 0.45:
@@ -1567,7 +1567,7 @@ func _build_hypertrees_and_boughs(
 									and not _liana_blocked(layout, f_low.x, f_low.z, minf(f_a.y, f_b.y), f_low.y):
 								KVines.hang_between(vines_B, f_a, f_b, {
 									"step": 1.0, "r0": 0.16, "droop": 0.32, "sides": 6, "bark": "bark",
-									"leaf_every": 1.0, "leaf_size": 0.55, "leaf_start": 0.0, "leaf_weights": [0.8, 1.2, 0.9, 1.0],
+									"leaf_every": 0.8, "leaf_size": 0.9, "leaf_start": 0.0, "leaf_weights": [0.8, 1.2, 0.9, 1.0],
 								})
 					elif ly_top - ly_bot > 14.0 and not _liana_blocked(layout, lx_v, lz_v, ly_top, ly_bot):
 						var sway_x: float = (MavsRefugeLayout.hash2_i(l_id + li_v, 487) - 0.5) * 3.2

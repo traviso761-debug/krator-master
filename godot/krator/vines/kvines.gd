@@ -172,9 +172,11 @@ class MeshSurface:
 	var cell := 1.0
 	var grid := {}
 	var lo := Vector3.ZERO
+	var two_sided := false
 
-	func _init(mesh: Mesh, xform := Transform3D.IDENTITY, cell_m := 2.0) -> void:
+	func _init(mesh: Mesh, xform := Transform3D.IDENTITY, cell_m := 2.0, both_sides := false) -> void:
 		cell = cell_m
+		two_sided = both_sides
 		var faces := mesh.get_faces()
 		var aabb := AABB()
 		for i: int in range(0, faces.size(), 3):
@@ -232,11 +234,13 @@ class MeshSurface:
 			# a hit inside this ring is final once the next ring cannot be nearer
 			if best_d < INF and sqrt(best_d) <= float(ring) * cell:
 				break
-		# Godot's front faces wind clockwise: the cross product above points inward; turn it toward the query side
+		# Godot's front faces wind clockwise, so the cross product above points inward: the outside is its negative. The
+		# face's own side is used, not the query's: a step that cut a corner into the solid is put back outside, not deeper.
+		# two_sided (a card, a leaf wall with no inside): the side the query is on.
 		if best_n.length_squared() < 1e-12:
 			best_n = Vector3.UP
-		best_n = best_n.normalized()
-		if (p - best_p).dot(best_n) < 0.0:
+		best_n = -best_n.normalized()
+		if two_sided and (p - best_p).dot(best_n) < 0.0:
 			best_n = -best_n
 		return [best_p, best_n]
 
