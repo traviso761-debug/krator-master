@@ -615,6 +615,13 @@ The audit comes first, so every later step is measured. Each step keeps every to
          `BEAT_M`, `HAUL_M`, `JOB_M`); one change with item 6.
      12. `KTownCarry.promised_from` / `coming_into` walk every want (O(W) a call, per place and good every hour in
          Kautoa): the book keeps its own "place|good" index (Kautoa's, rebuilt at reopen and kept as wants post).
+     From Erewhon (2026-12-17; audit 23/0/2 -> 24/0/1, walking 14.6%; it keeps its own code for each):
+     13. `KTownCarry.KINDS` has no "caravan" (a pack-beast train): Erewhon's trains work only because `carrier()`
+         does not check the kind, and `can_take` would refuse a caravan want.
+     14. A shared sum of what a carrier has coming to it (`coming_to_carrier(book, field, id)`), for Erewhon's
+         `_coming_aboard`.
+     15. One stacked-pairs count (`KTownPlaces.stacked(points, r)`) for Esper's layer and Erewhon's adapter, which
+         now count by the same rule in two copies.
 8. **The thin layers.** Lizardmen and Warden take the shared crowd and books when they get a real economy; until then
    they are marked as display only.
 
