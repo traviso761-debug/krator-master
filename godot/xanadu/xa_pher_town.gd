@@ -219,7 +219,18 @@ func _build_street_lamps(parent: Node3D, lamps: Array, h_fn: Callable) -> int:
 ## Attach warm distance-faded OmniLight3Ds along key plaza & climbing-avenue streetlamps (call on main thread)
 static func add_lamp_lights(town_node: Node3D, laid_doc: Dictionary, h_fn: Callable, max_lights: int = 28) -> int:
 	var lamps: Array = laid_doc.get("lamps", [])
-	if lamps.is_empty() or max_lights <= 0:
+	if lamps.is_empty():
+		return 0
+	# every lamp lights the ground, walls and trees round it at night through the town's lamp map (krator/lamp_glow.gd,
+	# asset-pack study M3); the OmniLights below are the few real lights
+	var heads: Array = []
+	for L_v: Variant in lamps:
+		var LL: Dictionary = L_v
+		var hx := float(LL.get("x", 0.0))
+		var hz := float(LL.get("z", 0.0))
+		heads.append(Vector3(hx, float(h_fn.call(hx, hz)), hz) + Basis(Vector3.UP, float(LL.get("ry", 0.0))) * Vector3(0.0, 3.68, 0.52))
+	KLampGlow.attach(town_node, heads)
+	if max_lights <= 0:
 		return 0
 	var holder := Node3D.new()
 	holder.name = "LampLights"

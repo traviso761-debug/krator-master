@@ -12,6 +12,7 @@
 #include "res://shaders/lib/weather.gdshaderinc"
 #include "res://shaders/lib/detail.gdshaderinc"
 #include "res://shaders/lib/klight.gdshaderinc"   // the sun under the sky's clouds (SHADER-PARITY.md row 1)
+#include "res://shaders/lib/lampglow.gdshaderinc"   // the street lamps' map at night (krator/lamp_glow.gd)
 
 uniform sampler2D albedo_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D normal_tex : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -309,6 +310,10 @@ void fragment() {
 	ALBEDO = mix(ALBEDO, KSNOW_COLOR, ksnow(v_wp, length(v_wn) > 1e-5 ? normalize(v_wn).y : 0.0, 0.92));
 	k_specular = SPECULAR;
 	k_sun_shade = klight_sun(v_wp);
+	// the street lamps' glow (off by day and where no town has a lamp map)
+	if (!unlit) {
+		EMISSION += lamp_glow(v_wp, length(v_wn) > 1e-5 ? normalize(v_wn) : vec3(0.0, 1.0, 0.0), ALBEDO);
+	}
 #ifdef K_LIB_CUTOUT
 	// the cut-out variant alone (library_cutout.gdshader): a shader that writes ALPHA at all leaves the opaque pass, and
 	// with it the depth prepass and early depth rejection

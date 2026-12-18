@@ -14,6 +14,7 @@ render_mode cull_disabled, diffuse_burley, specular_schlick_ggx;
 #include "res://shaders/lib/bark.gdshaderinc"
 #include "res://shaders/lib/lod.gdshaderinc"
 #include "res://shaders/lib/fire.gdshaderinc"
+#include "res://shaders/lib/lampglow.gdshaderinc"   // the street lamps' map at night (krator/lamp_glow.gd)
 #include "res://shaders/lib/klight.gdshaderinc"   // the sun under the sky's clouds (SHADER-PARITY.md row 1)
 // (1: a plant the fire cycle itself drew, the bloom: krator/fire/kburn_cycle.gd; the burn does not touch it)
 instance uniform float fire_skip = 0.0;
@@ -273,6 +274,7 @@ void fragment() {
 		c = fire_wood(v_wp, c);
 		em_out += fire_wood_glow(v_wp);
 	}
+	em_out += lamp_glow(v_wp, vec3(0.0, 0.3, 0.0), max(c, vec3(0.0)));
 	EMISSION = clamp(em_out, vec3(0.0), vec3(16.0));
 	c = clamp(c * bar.z, vec3(0.0), vec3(8.0));
 	if (dream_k > 0.0) {

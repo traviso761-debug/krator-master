@@ -5,6 +5,7 @@
 // No pow() on possibly-zero bases (pitfalls 14): every weight is products and clamps.
 shader_type spatial;
 render_mode blend_mix, cull_back, depth_draw_opaque;
+#include "res://shaders/lib/lampglow.gdshaderinc"   // the street lamps' map at night (krator/lamp_glow.gd)
 #include "res://shaders/lib/klight.gdshaderinc"   // the sun under the sky's clouds (SHADER-PARITY.md row 1; three: core/world 81-world-terrain.js, ATMOS.cloudShade)
 
 uniform sampler2D tex_base_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -949,6 +950,8 @@ vec2 forest_tilt = vec2(0.0);
 		float band = 1.0 - 0.45 * (1.0 - smoothstep(0.5 * w5, 1.5 * w5, d5));
 		ALBEDO = mix(ALBEDO, temp_ramp(t_air) * band * 0.6, 0.75);
 	}
+	// the street lamps' glow (off by day and where no town has a lamp map)
+	EMISSION = lamp_glow(v_w, normalize(v_n), ALBEDO);
 	if (debug_mode == 1) { ALBEDO = vec3(macro); }
 	if (debug_mode == 9) { ALBEDO = vec3(pave, drift, ruddy); NORMAL = normalize((VIEW_MATRIX * vec4(v_n, 0.0)).xyz); }
 	if (debug_mode == 2) { ALBEDO = vec3(sand); }

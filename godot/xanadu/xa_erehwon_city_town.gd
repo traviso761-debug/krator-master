@@ -481,6 +481,13 @@ static func add_lamp_lights(parent: Node3D, p_laid: Dictionary, h_fn: Callable, 
 	var lamps: Array = p_laid.get("lamps", [])
 	if lamps.is_empty():
 		return
+	# every lamp lights the ground, walls and trees round it at night through the town's lamp map (krator/lamp_glow.gd,
+	# asset-pack study M3); the OmniLights below are the few real lights
+	var heads: Array = []
+	for lp_v: Variant in lamps:
+		var lq: Array = lp_v
+		heads.append(Vector3(float(lq[0]), float(h_fn.call(float(lq[0]), float(lq[1]))) + 3.55, float(lq[1])))
+	KLampGlow.attach(parent, heads)
 	var step := maxi(1, lamps.size() / maxi(1, max_lights))
 	var cnt := 0
 	for i in range(0, lamps.size(), step):
