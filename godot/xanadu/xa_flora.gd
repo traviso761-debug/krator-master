@@ -179,6 +179,62 @@ func _lib_from_cache(r: Resource) -> bool:
 	return lib_ok
 
 
+## KRATOR_XA_LIB_DUMP=<file prefix>: the library written out part by part (its flags, the mesh's sizes, the material's shader and
+## every parameter, a texture by its size) at `stage`, to <prefix>-<stage>.txt, one line a part in key order: a cold and a warm
+## launch's dumps diff to what the build cache changed
+func _dump_lib(stage: String) -> void:
+	var pre := OS.get_environment("KRATOR_XA_LIB_DUMP")
+	if pre == "" or not lib_ok:
+		return
+	var lines: PackedStringArray = []
+	var ord := {}
+	var ks: Array = protos.keys()
+	ks.sort()
+	for pkey: String in ks:
+		var pi := 0
+		for pt_v: Variant in (protos[pkey]["parts"] as Array):
+			var pt: Dictionary = pt_v
+			var flags: PackedStringArray = []
+			for fk: Variant in pt.keys():
+				if fk != "mesh" and fk != "material":
+					flags.append("%s=%s" % [fk, str(pt[fk]) if not (pt[fk] is Object) else (pt[fk] as Object).get_class()])
+			flags.sort()
+			var m := pt.get("mesh") as Mesh
+			var ms := "null"
+			if m != null:
+				ms = "%d surf" % m.get_surface_count()
+				for s in m.get_surface_count():
+					var a: Array = m.surface_get_arrays(s)
+					ms += " %d/%d" % [(a[Mesh.ARRAY_VERTEX] as PackedVector3Array).size(), (a[Mesh.ARRAY_INDEX] as PackedInt32Array).size() if a[Mesh.ARRAY_INDEX] != null else 0]
+					ms += " smat:" + ("-" if m.surface_get_material(s) == null else m.surface_get_material(s).get_class())
+			var mat: Variant = pt.get("material")
+			var mt := "null"
+			if mat is ShaderMaterial:
+				var sm := mat as ShaderMaterial
+				var pp: PackedStringArray = []
+				if sm.shader != null:
+					for u: Dictionary in sm.shader.get_shader_uniform_list():
+						var v: Variant = sm.get_shader_parameter(u["name"])
+						if v is Texture2D:
+							v = "tex%dx%d" % [(v as Texture2D).get_width(), (v as Texture2D).get_height()]
+						elif v is Object:
+							v = (v as Object).get_class()
+						pp.append("%s=%s" % [u["name"], str(v)])
+				if not ord.has(sm.get_instance_id()):
+					ord[sm.get_instance_id()] = ord.size()
+				mt = "m%d %s{%s} next:%s prio:%d" % [int(ord[sm.get_instance_id()]), sm.shader.resource_path if sm.shader != null else "-", ",".join(pp),
+					"-" if sm.next_pass == null else sm.next_pass.get_class(), sm.render_priority]
+			elif mat is Object:
+				mt = (mat as Object).get_class()
+			lines.append("%s #%d | %s | %s | %s" % [pkey, pi, ",".join(flags), ms, mt])
+			pi += 1
+	var f := FileAccess.open("%s-%s.txt" % [pre, stage], FileAccess.WRITE)
+	if f != null:
+		f.store_string("\n".join(lines))
+		f.close()
+		print("xa_flora: the library dumped (%s, %d parts)" % [stage, lines.size()])
+
+
 ## the library as a hash: every prototype's key, its parts' meshes (surfaces, vertex and index counts, the AABB), materials'
 ## classes and flags, and the species' lists. The same library built and cached must give the same signature
 static func lib_signature(p: Dictionary, b: Dictionary) -> String:
@@ -288,9 +344,11 @@ func _adopt_lib() -> void:
 		_add_maquis()
 	_lib_helper = null
 	# KRATOR_XA_PASS=0 draws the library as it came (the look pass's before shots)
+	_dump_lib("adopted")
 	if lib_ok and OS.get_environment("KRATOR_XA_PASS") != "0":
 		_dress_lib()
 		_ensure_dream_air()
+	_dump_lib("dressed")
 	# a lattice asked for while the library read was placed from no species: dropped, and the eye's asked for again (waited
 	# on before the library grows below: that lattice reads protos and by_species on its worker)
 	if _task != -1:

@@ -6,6 +6,7 @@ var nulls: Array = []
 var seen := {}
 var mats := 0
 var kinds := {}
+var shaders := {}
 
 
 func _init() -> void:
@@ -21,6 +22,7 @@ func _init() -> void:
 	for n: String in nulls.filter(func(s: String) -> bool: return not s.contains("sampler") and not s.contains("surface")).slice(0, 40):
 		print("  null: ", n)
 	print("PROBE kinds: ", kinds)
+	print("PROBE shaders: ", shaders)
 	quit(0)
 
 
@@ -48,6 +50,10 @@ func _walk(v: Variant, path: String, depth: int) -> void:
 			seen[o.get_instance_id()] = true
 			if o is ShaderMaterial:
 				mats += 1
+				var shp := (o as ShaderMaterial).shader
+				var sk := "null" if shp == null else "%s (%s)" % [shp.resource_path if shp.resource_path != "" else "<embedded>",
+					"FOLIAGE" if shp == KratorBiome.FOLIAGE else ("BARK" if shp == KratorBiome.BARK else "other")]
+				shaders[sk] = int(shaders.get(sk, 0)) + 1
 				var sm := o as ShaderMaterial
 				if sm.shader == null:
 					nulls.append(path + " (shader null)")
