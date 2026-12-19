@@ -688,14 +688,29 @@ func level_h(x: float, z: float, lv: int, lt: Variant = null, use_sites: bool = 
 
 ## a subclass's own cuts in the ground (scene frame): the height at (x, z) on level lv, given the bake's. Every height the
 ## ground gives (its chunks, its collision, height_at) passes through it, so whatever stands on the ground follows a cut.
-## Called on the chunk workers: keep it pure. The base cuts nothing
-func _carve_h(_x: float, _z: float, h: float, _lv: int) -> float:
-	return h
+## Called on the chunk workers: keep it pure. The base cuts only the road grade (a subclass applies it last too)
+func _carve_h(x: float, z: float, h: float, _lv: int) -> float:
+	return KRoadGrade.apply(road_grade, x, z, h) if not road_grade.is_empty() else h
 
 
 ## whether a box (scene frame) meets a cut: a chunk it does not reach skips the per-vertex call
-func _carve_box(_x0: float, _z0: float, _x1: float, _z1: float) -> bool:
-	return false
+func _carve_box(x0: float, z0: float, x1: float, z1: float) -> bool:
+	return KRoadGrade.hits(road_grade, x0, z0, x1, z1)
+
+
+## THE ROAD GRADE (krator/kroad_grade.gd, 2026-12-17): the ground levelled across a town's main ways, eased out past them.
+## Set once (assigned whole: the chunk workers read it through _carve_h), before the ground under the ways is built or with
+## the chunks it reaches rebuilt here. --no-road-grade leaves it off in the scenes that set one
+var road_grade: Dictionary = {}
+
+
+func set_road_grade(R: Dictionary) -> void:
+	var old: Dictionary = road_grade
+	road_grade = R
+	for B: Dictionary in [old, R]:
+		if not B.is_empty():
+			var bx: Rect2 = B["box"]
+			_invalidate_box(bx.position.x, bx.position.y, bx.end.x, bx.end.y)
 
 
 ## the nearest site (loaded) whose bake covers (x, z) with weight over a half: [site dict, dx, dz] or []

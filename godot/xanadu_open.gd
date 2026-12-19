@@ -523,6 +523,14 @@ func _setup_world() -> void:
 		var all_cuts: Array = (region.get("town_cuts") as Array).duplicate()
 		all_cuts.append_array(extra_cuts)
 		region.call("set_town_cuts", all_cuts)
+	# THE ROAD GRADE (2026-12-17, krator/kroad_grade.gd): Erehwon's avenues levelled across on the town's ground, the town's
+	# buildings and strips following through height_at; never over a river's bed (the bridges) or the lake's edge.
+	# --no-road-grade off
+	if erehwon_mount != null and not OS.get_cmdline_user_args().has("--no-road-grade"):
+		var rg := KRoadGrade.build(erehwon_mount.call("ways_scene"), Callable(region, "height_at"),
+				{"skip": Callable(region, "river_in_bed"), "floor": -519.0, "keep": erehwon_mount.call("lots_scene")})
+		region.call("set_road_grade", rg)
+		metrics["road_grade_segs"] = (rg["segs"] as Array).size()
 	if drawn and not OS.get_cmdline_user_args().has("--no-town-lods") and not OS.get_cmdline_user_args().has("--full-detail-radii") \
 			and FileAccess.file_exists(XaTownLods.MANIFEST_PATH):
 		_narrow_detail_radii()

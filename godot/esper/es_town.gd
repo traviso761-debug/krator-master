@@ -33,6 +33,8 @@ var laid_file := "esper-laid.json"
 var default_kit := "dasri"
 var preload_camel_protos := true
 var kit_order := ["dasri", "iziz-vernacular", "yuni", "tents", "desert-nomads"]
+## the streets' junctions as one patch each (build_streets, krator/kways.gd); --no-junctions draws the overlapping strips as before
+var junction_patches := not OS.get_cmdline_user_args().has("--no-junctions")
 var laid: Dictionary = {}
 var ground: RefCounted = null
 var city: KratorMultikitCity = null
@@ -723,12 +725,43 @@ func build_streets(town_root: Node3D) -> void:
 	var mb := MeshBuild.new()
 	var tb := MeshBuild.new()
 	var lift := {"avenue": 0.15, "main": 0.135, "side": 0.12, "alley": 0.105}
-	var wi := 0
-	for w_v: Variant in (laid.get("ways", []) as Array):
-		var w: Dictionary = w_v
-		_strip(mb, w["pts"], float(w.get("w", 5.0)), float(lift.get(str(w.get("cls", "side")), 0.06)) + 0.0015 * (wi % 7))
-		wi += 1
-		stats["street_strips"] += 1
+	var ways: Array = laid.get("ways", [])
+	if junction_patches:
+		# THE JUNCTIONS (2026-12-17; krator/kways.gd): each way cut where another meets it, each piece's strip stopped at its
+		# junction's mouth, one patch filling the junction, so strips no longer overlap there; a free end keeps its round cap
+		var G := KWays.graph(ways)
+		var J := KWays.mouths(G)
+		var r_at := {}   # "edge:end" -> the arm's mouth
+		for j_v: Variant in J:
+			for A: Dictionary in ((j_v as Dictionary)["arms"] as Array):
+				r_at["%d:%d" % [int(A["edge"]), int(A["end"])]] = float(A["r"])
+		var rows := {}
+		var e_lift := {}
+		var edges: Array = G["edges"]
+		for e in edges.size():
+			var ed: Dictionary = edges[e]
+			var r0 := float(r_at.get("%d:0" % e, 0.0))
+			var r1 := float(r_at.get("%d:1" % e, 0.0))
+			var lf := float(lift.get(str(ed["cls"]), 0.06)) + 0.0015 * (int(ed["way"]) % 7)
+			e_lift[e] = lf
+			var pts := KWays.trimmed(ed["pts"], r0, r1)
+			var arr: Array = []
+			for q in pts:
+				arr.append([q.x, q.y])
+			var ends := _strip(mb, arr, float(ed["w"]), lf, [r0 <= 0.0, r1 <= 0.0])
+			rows["%d:0" % e] = ends[0]
+			rows["%d:1" % e] = ends[1]
+			stats["street_strips"] += 1
+		for j_v: Variant in J:
+			if _junction_patch(mb, j_v, rows, e_lift):
+				stats["junction_patches"] = int(stats.get("junction_patches", 0)) + 1
+	else:
+		var wi := 0
+		for w_v: Variant in ways:
+			var w: Dictionary = w_v
+			_strip(mb, w["pts"], float(w.get("w", 5.0)), float(lift.get(str(w.get("cls", "side")), 0.06)) + 0.0015 * (wi % 7))
+			wi += 1
+			stats["street_strips"] += 1
 	var gmeta: Dictionary = ground.get("meta")
 	for t_v: Variant in ((gmeta.get("tracks", {}) as Dictionary).values()):
 		var pts2: Array = []
@@ -740,10 +773,12 @@ func build_streets(town_root: Node3D) -> void:
 	_mi(town_root, "Tracks", tb.mesh(track), false)
 
 
-## a continuous, corner-smoothed, mitered, 4-column ground-hugging strip along pts, `w` wide, `lift` over the ground
-func _strip(mb: MeshBuild, pts: Array, w: float, lift: float) -> void:
+## a continuous, corner-smoothed, mitered, 4-column ground-hugging strip along pts, `w` wide, `lift` over the ground; `caps`
+## [start, end] round an open end off (a junction's patch meets it there). Returns its two end rows (the 7 vertices of its
+## cross-section at each open end, skirts included; [] where closed), which a junction's patch joins
+func _strip(mb: MeshBuild, pts: Array, w: float, lift: float, caps: Array = [true, true]) -> Array:
 	if pts.size() < 2:
-		return
+		return [[], []]
 	var raw: Array[Vector2] = []
 	for p_v: Variant in pts:
 		var p_arr := p_v as Array
@@ -751,7 +786,7 @@ func _strip(mb: MeshBuild, pts: Array, w: float, lift: float) -> void:
 		if raw.is_empty() or raw[-1].distance_to(q) > 0.05:
 			raw.append(q)
 	if raw.size() < 2:
-		return
+		return [[], []]
 	var closed := raw.size() >= 3 and raw[0].distance_to(raw[-1]) < 0.65
 	if closed and raw.size() > 3:
 		raw.pop_back()
@@ -796,7 +831,7 @@ func _strip(mb: MeshBuild, pts: Array, w: float, lift: float) -> void:
 		line.append(raw[-1])
 	var n_pts := line.size()
 	if n_pts < 2:
-		return
+		return [[], []]
 	# Compute continuous mitered half-width vectors at every station so outer curve edges never split open
 	var hw := w * 0.5
 	var seg_n: Array[Vector2] = []
@@ -858,6 +893,8 @@ func _strip(mb: MeshBuild, pts: Array, w: float, lift: float) -> void:
 	if not closed:
 		var cap_steps := 6
 		for end_idx in [0, n_pts - 1]:
+			if not bool(caps[0 if end_idx == 0 else 1]):
+				continue
 			var c2 := line[end_idx]
 			var out_dir: Vector2
 			var n_end: Vector2
@@ -883,6 +920,96 @@ func _strip(mb: MeshBuild, pts: Array, w: float, lift: float) -> void:
 					mb.quad(prev_v, cur_v, cur_sk, prev_sk, Vector3.UP)
 				prev_v = cur_v
 				prev_sk = cur_sk
+	if closed:
+		return [[], []]
+	return [rings[0], rings[n_pts - 1]]
+
+
+## THE JUNCTION'S PATCH (2026-12-17; krator/kways.gd mouths): one surface over a junction, from each arm's strip end (its own
+## vertices, so the seams are shared) round the corners between the arms (a curve from one arm's side to the next's, draped,
+## with a tucked verge as the strips have), up to a crown over the junction's middle; drawn at its arms' own lifts, so the
+## strips no longer overlap there. `rows` the strips' end rows ("edge:end"), `e_lift` each edge's lift. False where an arm has
+## no row (a closed way)
+func _junction_patch(mb: MeshBuild, J: Dictionary, rows: Dictionary, e_lift: Dictionary) -> bool:
+	var p: Vector2 = J["p"]
+	var arms: Array = J["arms"]
+	var road_y := func(qx: float, qz: float) -> float:
+		var h0 := _gy(qx, qz)
+		var hd1 := 0.5 * (_gy(qx - 1.8, qz - 1.8) + _gy(qx + 1.8, qz + 1.8))
+		var hd2 := 0.5 * (_gy(qx - 1.8, qz + 1.8) + _gy(qx + 1.8, qz - 1.8))
+		return maxf(h0, maxf(hd1, hd2))
+	# each arm's mouth: its five tread vertices right to left (seen looking out along the arm), its two skirts
+	var mouths: Array = []
+	var lift_max := 0.0
+	var hw_max := 0.0
+	for A: Dictionary in arms:
+		var row: Array = rows.get("%d:%d" % [int(A["edge"]), int(A["end"])], [])
+		if row.size() != 7:
+			return false
+		var dir: Vector2 = A["dir"]
+		var left := Vector2(-dir.y, dir.x)
+		var m := Vector2((row[3] as Vector3).x, (row[3] as Vector3).z)
+		var tread: Array = row.slice(1, 6)
+		tread.sort_custom(func(a: Vector3, b: Vector3) -> bool: return (Vector2(a.x, a.z) - m).dot(left) < (Vector2(b.x, b.z) - m).dot(left))
+		var sk_r: Vector3 = row[0] if (Vector2((row[0] as Vector3).x, (row[0] as Vector3).z) - m).dot(left) < 0.0 else row[6]
+		var sk_l: Vector3 = row[6] if sk_r == row[0] else row[0]
+		var lf := float(e_lift.get(int(A["edge"]), 0.06))
+		mouths.append({"tread": tread, "sk_r": sk_r, "sk_l": sk_l, "dir": dir, "lift": lf})
+		lift_max = maxf(lift_max, lf)
+		hw_max = maxf(hw_max, float(A["hw"]))
+	# the boundary, counter-clockwise: each mouth right to left, then the corner to the next mouth's right side
+	var loop: Array[Vector3] = []
+	var k := mouths.size()
+	for i in k:
+		var M: Dictionary = mouths[i]
+		var N: Dictionary = mouths[(i + 1) % k]
+		for v: Vector3 in (M["tread"] as Array):
+			loop.append(v)
+		var a3: Vector3 = (M["tread"] as Array)[4]
+		var b3: Vector3 = (N["tread"] as Array)[0]
+		var a := Vector2(a3.x, a3.z)
+		var b := Vector2(b3.x, b3.z)
+		var da: Vector2 = M["dir"]
+		var db: Vector2 = N["dir"]
+		var c := (a + b) * 0.5
+		var x: Variant = Geometry2D.line_intersects_line(a, da, b, db)
+		if x != null and (x as Vector2).distance_to(p) < 2.5 * hw_max and (da.dot(db) > KWays.STRAIGHT_COS):
+			c = x
+		var lf := 0.5 * (float(M["lift"]) + float(N["lift"]))
+		var prev_top := a3
+		var prev_sk: Vector3 = M["sk_l"]
+		var n_c := 4 if a.distance_to(b) > 0.6 else 0
+		for s in range(1, n_c + 2):
+			var t := float(s) / float(n_c + 1)
+			var top: Vector3
+			var sk: Vector3
+			if s == n_c + 1:
+				top = b3
+				sk = N["sk_r"]
+			else:
+				var q := a * (1.0 - t) * (1.0 - t) + c * 2.0 * (1.0 - t) * t + b * t * t
+				top = Vector3(q.x, float(road_y.call(q.x, q.y)) + lf, q.y)
+				var out_d := (q - p).normalized() if q.distance_to(p) > 1e-3 else Vector2.RIGHT
+				var qs := q + out_d * maxf(0.3, hw_max * 0.08)
+				sk = Vector3(qs.x, _gy(qs.x, qs.y) - 0.18, qs.y)
+				loop.append(top)
+			mb.quad(prev_top, top, sk, prev_sk, Vector3.UP)
+			prev_top = top
+			prev_sk = sk
+	# the fill: a crown over the middle, a ring halfway, the boundary
+	var cy := float(road_y.call(p.x, p.y))
+	var C3 := Vector3(p.x, cy + lift_max + 0.038, p.y)
+	var inner: Array[Vector3] = []
+	for v: Vector3 in loop:
+		var iq := Vector2((v.x + p.x) * 0.5, (v.z + p.y) * 0.5)
+		var over := 0.5 * ((C3.y - cy) + (v.y - float(road_y.call(v.x, v.z))))
+		inner.append(Vector3(iq.x, float(road_y.call(iq.x, iq.y)) + over, iq.y))
+	var m2 := loop.size()
+	for i in m2:
+		var j := (i + 1) % m2
+		mb.tri(C3, inner[i], inner[j], Vector3.UP)
+		mb.quad(inner[i], loop[i], loop[j], inner[j], Vector3.UP)
+	return true
 
 
 # ------------------------------------------------------------------------------------------------------------ gardens

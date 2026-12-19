@@ -537,6 +537,8 @@ func _town_cut_h(x: float, z: float, h: float) -> float:
 	return h
 
 func _carve_box(x0: float, z0: float, x1: float, z1: float) -> bool:
+	if KRoadGrade.hits(road_grade, x0, z0, x1, z1):
+		return true
 	if twins != null:
 		var twb: Rect2 = twins.get("box")
 		if x1 > twb.position.x and x0 < twb.end.x and z1 > twb.position.y and z0 < twb.end.y:
@@ -588,6 +590,12 @@ func _carve_box(x0: float, z0: float, x1: float, z1: float) -> bool:
 ## the carves in order, then the lake towns' cut LAST (xs01, 2026-12-08: dam, steps, basins, fill, lakes, rivers, gully, trail,
 ## then the town cut), so a town's page ground lies over every one of them and eases into what they made at its rim
 func _carve_h(x: float, z: float, h: float, lv: int) -> float:
+	var g := _carve_h_towns(x, z, h, lv)
+	# the road grade (eh_region_ground.gd, krator/kroad_grade.gd) on the town's ground, last
+	return KRoadGrade.apply(road_grade, x, z, g) if not road_grade.is_empty() else g
+
+
+func _carve_h_towns(x: float, z: float, h: float, lv: int) -> float:
 	var v := _carve_h_world(x, z, h, lv)
 	if town_cuts.is_empty():
 		return v
