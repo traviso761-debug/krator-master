@@ -289,6 +289,9 @@ func _checks() -> void:
 			wm = id
 	var stand: Vector3 = (tr.call("stand_of", wm) as Array)[0]
 	(prog.get("skills") as Dictionary)["martial_arts"] = 20.0
+	var cand_wm: Dictionary = dj.call("candidate", {"viewer": stand})
+	ok("on the interaction contract: the wooden man is a candidate with the prompt E shows (%s)" % str(cand_wm.get("prompt", "")),
+		str(cand_wm.get("kind", "")) == "dojo_station" and str(cand_wm.get("prompt", "")).begins_with("Train: ") and (dj.call("candidate", {"viewer": Vector3(0.0, 40.0, 200.0)}) as Dictionary).is_empty())
 	ok("E at the wooden man trains", bool(dj.call("interact", stand)) and (tr.get("trainees") as Dictionary).has(me))
 	var ma_a := float(prog.call("skill", "martial_arts"))
 	steps(10.0)

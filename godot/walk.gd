@@ -15,6 +15,8 @@ const KratorSky := preload("res://krator/sky.gd")
 const KInteriorsLight := preload("res://krator/kinteriors_light.gd")
 const KratorUnderwaterFx := preload("res://krator/underwater_fx.gd")
 const KratorInteractPrompt := preload("res://krator/interact_prompt.gd")
+const KI := preload("res://krator/interact/kinteract.gd")
+const KInput := preload("res://krator/interact/kinput.gd")
 const KratorSimCrowdScript := preload("res://krator/sim_crowd.gd")
 const KratorNpcTalk := preload("res://krator/npc_talk.gd")
 const KratorTrailsideSetpiecesScript := preload("res://krator/trailside_setpieces.gd")
@@ -94,6 +96,7 @@ var _shot_batch_idx := -1
 var _underwater_fx: Node
 var _uw_time := 0.0
 var _interact_hud: CanvasLayer
+var _picker: RefCounted = null
 var _sim_crowd: Node3D
 var _npc_talk: CanvasLayer
 var _trailside_setpieces: Node3D
@@ -181,6 +184,7 @@ func _ready() -> void:
 	if _no_ui:
 		ui.set_chrome_visible(false)
 
+	KInput.ensure()   # the action map (k_interact: E, or X on a pad)
 	_interact_hud = KratorInteractPrompt.new()
 	_interact_hud.suppressed = _no_ui
 	add_child(_interact_hud)
@@ -1425,6 +1429,8 @@ func _unhandled_input(ev: InputEvent) -> void:
 				_lmb_down = true
 				_lmb_press_pos = mb.position
 				_lmb_dragged = false
+	elif ev is InputEventJoypadButton and ev.is_action_pressed("k_interact") and W.walk_mode:
+		_interact_at_player()   # (the pad; the key is the shortcut below)
 	elif ev is InputEventKey and ev.pressed and not ev.echo:
 		var kc := (ev as InputEventKey).keycode
 		if kc == KEY_H or kc == KEY_F1:
@@ -1535,148 +1541,159 @@ func _toggle_nearest_world_door() -> bool:
 	return false
 
 
-func _pick_best_e_interaction() -> Dictionary:
+## THE [E] PICKER on the interaction contract (krator/interact/kinteract.gd, 2026-12-17): each kind a provider with its own
+## score, as before (a door, a wayside shrine, a trailside setpiece, a hero station, a talkable NPC), and any KInteractable
+## node beside them; the lowest score wins
+func _e_picker() -> RefCounted:
+	if _picker != null:
+		return _picker
+	_picker = KI.Picker.new()
+	_picker.add("door", _cand_door)
+	_picker.add("shrine", _cand_shrine)
+	_picker.add("trailside", _cand_trailside)
+	_picker.add("station", _cand_station)
+	_picker.add("npc", _cand_npc)
+	_picker.add("nodes", KI.nodes_provider(get_tree()))
+	return _picker
+
+
+func _e_ctx() -> Dictionary:
 	if W == null or W.cam == null:
 		return {}
 	var viewer_w := W.walker.global_position if W.walk_mode else W.cam.global_position
 	var rd := -W.cam.global_transform.basis.z
-	var fwd_xz := Vector2(rd.x, rd.z).normalized() if Vector2(rd.x, rd.z).length_squared() > 1e-4 else Vector2.ZERO
-
-	var best: Dictionary = {}
-	var best_score := INF
-
 	var vp_sz := get_viewport().get_visible_rect().size
 	var center_hit := _raycast_world(vp_sz * 0.5) if vp_sz.x > 8.0 else {}
-	var center_col: Object = center_hit.get("collider", null)
-	var center_dist := float(center_hit.get("dist", INF))
+	return KI.ctx(viewer_w, rd, center_hit, {"hud": _interact_hud})
 
-	# 1. Door candidate
-	if center_col is Node and (center_col as Node).has_meta("krator_door_entry") and center_dist <= 4.2:
-		var d_hit_ent: Dictionary = (center_col as Node).get_meta("krator_door_entry")
-		var d_sc_hit := center_dist - 1.55
-		if d_sc_hit < best_score:
-			best_score = d_sc_hit
-			best = {"kind": "door", "door": d_hit_ent}
+
+func _pick_best_e_interaction() -> Dictionary:
+	var c := _e_ctx()
+	return {} if c.is_empty() else _e_picker().pick(c)
+
+
+func _cand_door(c: Dictionary) -> Dictionary:
+	var viewer_w: Vector3 = c["viewer"]
+	var hit := KI.ray_meta(c, "krator_door_entry", 4.2)
+	var dent: Dictionary = {}
+	var sc := INF
+	if hit != null:
+		dent = hit.get_meta("krator_door_entry")
+		sc = float(c["center_dist"]) - 1.55
 	else:
-		var dent := _find_nearest_world_door(3.9)
-		if not dent.is_empty():
-			var dp := KratorKitDoors.door_world_pos(dent)
-			if absf(dp.y - (viewer_w.y + 0.9)) <= 2.7:
-				var to_d := Vector2(dp.x - viewer_w.x, dp.z - viewer_w.z)
-				var d_door := to_d.length()
-				if d_door <= 3.9:
-					var dot_d := (to_d / d_door).dot(fwd_xz) if (d_door > 0.25 and fwd_xz != Vector2.ZERO) else 1.0
-					if dot_d > 0.12 or d_door < 1.35:
-						var d_sc := d_door - 1.35 * maxf(0.0, dot_d)
-						if d_sc < best_score:
-							best_score = d_sc
-							best = {"kind": "door", "door": dent}
+		dent = _find_nearest_world_door(3.9)
+		if dent.is_empty():
+			return {}
+		var dp := KratorKitDoors.door_world_pos(dent)
+		if absf(dp.y - (viewer_w.y + 0.9)) > 2.7:
+			return {}
+		var fd := KI.facing(c, dp)
+		if fd.x > 3.9 or not (fd.y > 0.12 or fd.x < 1.35):
+			return {}
+		sc = KI.score(fd.x, fd.y, 1.35)
+	if dent.is_empty():
+		return {}
+	var is_open := float(dent.get("target", 0.0)) > 0.5
+	return KI.cand("door", sc, "Close Door" if is_open else "Open Door", str(dent.get("building_name", "")).replace("_", " "),
+		func(c2: Dictionary) -> bool:
+			KratorKitDoors.toggle_entry(dent, (c2["viewer"] as Vector3) + Vector3(0.0, 0.9, 0.0))
+			return true, {"door": dent})
 
-	# 2. Wayside Shrine candidate
-	if W.walk_mode:
-		var wa: Array = W.stream.region(W.walker.position)
-		var w_reg := Vector3(float(wa[0]), float(wa[1]), float(wa[2]))
-		var ws := W.stream.find_wayside_shrine_near(w_reg, 4.4)
-		if not ws.is_empty():
-			var s_pos := ws.get("pos", w_reg) as Vector3
-			var to_s := Vector2(s_pos.x - w_reg.x, s_pos.z - w_reg.z)
-			var d_shr := to_s.length()
-			var dot_s := (to_s / d_shr).dot(fwd_xz) if (d_shr > 0.25 and fwd_xz != Vector2.ZERO) else 1.0
-			var hit_shr_bonus := -1.55 if (center_col is Node and (center_col as Node).has_meta("krator_wayside_shrine") and center_dist <= 4.6) else 0.0
-			if dot_s > 0.05 or d_shr < 1.85 or hit_shr_bonus < 0.0:
-				var s_sc := d_shr - 1.15 * maxf(0.0, dot_s) + hit_shr_bonus
-				if s_sc < best_score:
-					best_score = s_sc
-					best = {"kind": "shrine", "shrine": ws}
-		if _trailside_setpieces != null:
-			var ts_near: Dictionary = _trailside_setpieces.find_nearest_interactable(viewer_w, 4.3)
-			if not ts_near.is_empty():
-				var ts_node := ts_near.get("node") as Node3D
-				var ts_pos := ts_node.global_position if (ts_node != null and ts_node.is_inside_tree()) else viewer_w
-				var to_ts := Vector2(ts_pos.x - viewer_w.x, ts_pos.z - viewer_w.z)
-				var d_ts := to_ts.length()
-				var dot_ts := (to_ts / d_ts).dot(fwd_xz) if (d_ts > 0.25 and fwd_xz != Vector2.ZERO) else 1.0
-				if dot_ts > 0.05 or d_ts < 1.9:
-					var ts_sc := d_ts - 1.15 * maxf(0.0, dot_ts)
-					if ts_sc < best_score:
-						best_score = ts_sc
-						best = {"kind": "trailside", "entry": ts_near}
-		if not _world_stations.is_empty():
-			if center_col is Node and (center_col as Node).has_meta("krator_station_rig") and center_dist <= 4.6:
-				var st_ray := (center_col as Node).get_meta("krator_station_rig") as Node3D
-				if st_ray != null and is_instance_valid(st_ray):
-					var st_sc_hit := center_dist - 1.50
-					if st_sc_hit < best_score:
-						best_score = st_sc_hit
-						best = {"kind": "station", "station": st_ray}
-			else:
-				var st_near := KratorHeroStationRigScript.find_nearest_interactable(_world_stations, viewer_w, 4.2, fwd_xz)
-				if st_near != null:
-					var st_pos := st_near.global_position
-					var to_st := Vector2(st_pos.x - viewer_w.x, st_pos.z - viewer_w.z)
-					var d_st := to_st.length()
-					var dot_st := (to_st / d_st).dot(fwd_xz) if (d_st > 0.25 and fwd_xz != Vector2.ZERO) else 1.0
-					var st_sc := d_st - 1.15 * maxf(0.0, dot_st)
-					if st_sc < best_score:
-						best_score = st_sc
-						best = {"kind": "station", "station": st_near}
 
-	# 3. Talkable NPC candidate (requires forward look cone or direct center-ray hit)
-	if _npc_talk != null:
-		if center_col is Node and (center_col as Node).has_meta("krator_talk_npc") and center_dist <= 4.0:
-			var npc_id_hit := str((center_col as Node).get_meta("krator_talk_npc"))
-			var npc_hit_e: Dictionary = _npc_talk.get_npc_by_id(npc_id_hit)
-			if not npc_hit_e.is_empty():
-				var n_sc_hit := center_dist - 1.45
-				if n_sc_hit < best_score:
-					best_score = n_sc_hit
-					best = {"kind": "npc", "npc": npc_hit_e}
-		else:
-			var near_npc: Dictionary = _npc_talk.find_nearest_talkable(viewer_w, 3.4, rd, 0.40)
-			if not near_npc.is_empty():
-				var n_actor := near_npc.get("actor") as Node3D
-				if n_actor != null and is_instance_valid(n_actor):
-					var ap := n_actor.global_position
-					var to_n := Vector2(ap.x - viewer_w.x, ap.z - viewer_w.z)
-					var d_npc := to_n.length()
-					var dot_n := (to_n / d_npc).dot(fwd_xz) if (d_npc > 0.25 and fwd_xz != Vector2.ZERO) else 1.0
-					var n_sc := d_npc - 0.75 * maxf(0.0, dot_n) + 0.38
-					if n_sc < best_score:
-						best_score = n_sc
-						best = {"kind": "npc", "npc": near_npc}
+func _cand_shrine(c: Dictionary) -> Dictionary:
+	if not W.walk_mode:
+		return {}
+	var wa: Array = W.stream.region(W.walker.position)
+	var w_reg := Vector3(float(wa[0]), float(wa[1]), float(wa[2]))
+	var ws := W.stream.find_wayside_shrine_near(w_reg, 4.4)
+	if ws.is_empty():
+		return {}
+	var s_pos := ws.get("pos", w_reg) as Vector3
+	var to_s := Vector2(s_pos.x - w_reg.x, s_pos.z - w_reg.z)
+	var d_shr := to_s.length()
+	var f: Vector2 = c["fwd_xz"]
+	var dot_s := (to_s / d_shr).dot(f) if (d_shr > 0.25 and f != Vector2.ZERO) else 1.0
+	var hit_bonus := -1.55 if KI.ray_meta(c, "krator_wayside_shrine", 4.6) != null else 0.0
+	if not (dot_s > 0.05 or d_shr < 1.85 or hit_bonus < 0.0):
+		return {}
+	return KI.cand("shrine", KI.score(d_shr, dot_s, 1.15, hit_bonus), "Spin Prayer Wheels & Read Stele", str(ws.get("title", "")),
+		func(_c2: Dictionary) -> bool:
+			W.stream.spin_wayside_shrine(ws)
+			if _interact_hud != null:
+				_interact_hud.show_toast(str(ws.get("title", "Wayside Shrine")), str(ws.get("inscription", "")), 5.2)
+			return true, {"shrine": ws})
 
-	return best
+
+func _cand_trailside(c: Dictionary) -> Dictionary:
+	if not W.walk_mode or _trailside_setpieces == null:
+		return {}
+	var viewer_w: Vector3 = c["viewer"]
+	var ts_near: Dictionary = _trailside_setpieces.find_nearest_interactable(viewer_w, 4.3)
+	if ts_near.is_empty():
+		return {}
+	var ts_node := ts_near.get("node") as Node3D
+	var ts_pos := ts_node.global_position if (ts_node != null and ts_node.is_inside_tree()) else viewer_w
+	var fd := KI.facing(c, ts_pos)
+	if not (fd.y > 0.05 or fd.x < 1.9):
+		return {}
+	return KI.cand("trailside", KI.score(fd.x, fd.y, 1.15), str(ts_near.get("prompt", "Inspect Wayside Landmark")), str(ts_near.get("title", "")),
+		func(_c2: Dictionary) -> bool:
+			_trailside_setpieces.trigger_interaction(ts_near, _interact_hud)
+			return true, {"entry": ts_near})
+
+
+func _cand_station(c: Dictionary) -> Dictionary:
+	if not W.walk_mode or _world_stations.is_empty():
+		return {}
+	var st: Node3D = null
+	var sc := INF
+	var hit := KI.ray_meta(c, "krator_station_rig", 4.6)
+	if hit != null:
+		st = hit.get_meta("krator_station_rig") as Node3D
+		sc = float(c["center_dist"]) - 1.50
+	else:
+		st = KratorHeroStationRigScript.find_nearest_interactable(_world_stations, c["viewer"], 4.2, c["fwd_xz"])
+		if st == null:
+			return {}
+		var fd := KI.facing(c, st.global_position)
+		sc = KI.score(fd.x, fd.y, 1.15)
+	if st == null or not is_instance_valid(st):
+		return {}
+	return KI.cand("station", sc, str(st.get("prompt")), str(st.get("title")),
+		func(_c2: Dictionary) -> bool:
+			if is_instance_valid(st) and st.has_method("trigger_interaction"):
+				st.call("trigger_interaction", _interact_hud)
+				return true
+			return false, {"station": st})
+
+
+func _cand_npc(c: Dictionary) -> Dictionary:
+	if _npc_talk == null:
+		return {}
+	var ne: Dictionary = {}
+	var sc := INF
+	var hit := KI.ray_meta(c, "krator_talk_npc", 4.0)
+	if hit != null:
+		ne = _npc_talk.get_npc_by_id(str(hit.get_meta("krator_talk_npc")))
+		sc = float(c["center_dist"]) - 1.45
+	else:
+		ne = _npc_talk.find_nearest_talkable(c["viewer"], 3.4, c["ray_dir"], 0.40)
+		if ne.is_empty():
+			return {}
+		var n_actor := ne.get("actor") as Node3D
+		if n_actor == null or not is_instance_valid(n_actor):
+			return {}
+		var fd := KI.facing(c, n_actor.global_position)
+		sc = KI.score(fd.x, fd.y, 0.75, 0.38)
+	if ne.is_empty():
+		return {}
+	return KI.cand("npc", sc, "Talk to %s" % str(ne.get("talk_name", ne.get("label", "Traveler"))), str(ne.get("label", "")),
+		func(c2: Dictionary) -> bool: return _npc_talk.talk_to_id(str(ne.get("id", "")), c2["viewer"]), {"npc": ne})
 
 
 func _interact_at_player() -> bool:
-	if W == null:
-		return false
-	var viewer_w := W.walker.global_position if W.walk_mode else W.cam.global_position
-	var pick := _pick_best_e_interaction()
-	var kind := str(pick.get("kind", ""))
-	if kind == "door":
-		var dent: Dictionary = pick["door"]
-		KratorKitDoors.toggle_entry(dent, viewer_w + Vector3(0.0, 0.9, 0.0))
-		return true
-	elif kind == "shrine":
-		var ws: Dictionary = pick["shrine"]
-		W.stream.spin_wayside_shrine(ws)
-		if _interact_hud != null:
-			_interact_hud.show_toast(str(ws.get("title", "Wayside Shrine")), str(ws.get("inscription", "")), 5.2)
-		return true
-	elif kind == "trailside" and _trailside_setpieces != null:
-		var tse: Dictionary = pick["entry"]
-		_trailside_setpieces.trigger_interaction(tse, _interact_hud)
-		return true
-	elif kind == "station":
-		var st_rig := pick.get("station") as Node3D
-		if st_rig != null and is_instance_valid(st_rig) and st_rig.has_method("trigger_interaction"):
-			st_rig.call("trigger_interaction", _interact_hud)
-			return true
-	elif kind == "npc" and _npc_talk != null:
-		var ne: Dictionary = pick["npc"]
-		return _npc_talk.talk_to_id(str(ne.get("id", "")), viewer_w)
-	return false
+	var c := _e_ctx()
+	return false if c.is_empty() else _e_picker().interact(c)
 
 
 func _update_interact_prompt() -> void:
@@ -1693,27 +1710,7 @@ func _update_interact_prompt() -> void:
 		_interact_hud.set_prompt("")
 		return
 	var pick := _pick_best_e_interaction()
-	var kind := str(pick.get("kind", ""))
-	if kind == "door":
-		var dent: Dictionary = pick["door"]
-		var is_open := float(dent.get("target", 0.0)) > 0.5
-		var bname := str(dent.get("building_name", "")).replace("_", " ")
-		_interact_hud.set_prompt("Close Door" if is_open else "Open Door", bname)
-	elif kind == "shrine":
-		var ws: Dictionary = pick["shrine"]
-		_interact_hud.set_prompt("Spin Prayer Wheels & Read Stele", str(ws.get("title", "")))
-	elif kind == "trailside":
-		var tse2: Dictionary = pick["entry"]
-		_interact_hud.set_prompt(str(tse2.get("prompt", "Inspect Wayside Landmark")), str(tse2.get("title", "")))
-	elif kind == "station":
-		var st_rig2 := pick.get("station") as Node3D
-		if st_rig2 != null and is_instance_valid(st_rig2):
-			_interact_hud.set_prompt(str(st_rig2.get("prompt")), str(st_rig2.get("title")))
-	elif kind == "npc":
-		var near_npc: Dictionary = pick["npc"]
-		_interact_hud.set_prompt("Talk to %s" % str(near_npc.get("talk_name", near_npc.get("label", "Traveler"))), str(near_npc.get("label", "")))
-	else:
-		_interact_hud.set_prompt("")
+	_interact_hud.set_prompt(str(pick.get("prompt", "")), str(pick.get("sub", "")), KInput.glyph("k_interact"))
 
 
 func _compact_tooltip_from_body(txt: String) -> String:

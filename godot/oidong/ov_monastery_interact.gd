@@ -3,12 +3,19 @@ extends RefCounted
 ## Lets the player walk up to key monastery & valley stations and interact directly
 ## with live simulation state (Procrastinator Vault, Radio Room, Diplomatic Pavilion,
 ## Debate Court Cham Dance, and Shingkha Geomancers' Lodge).
+## On the interaction contract (krator/interact/kinteract.gd, 2026-12-17): the stations are one provider of a KInteract
+## Picker (the nearest within its radius, by its distance), beside any KInteractable node in the scene; the key shown is
+## the action map's (KInput: E, or X on a pad).
+
+const KI := preload("res://krator/interact/kinteract.gd")
+const KInput := preload("res://krator/interact/kinput.gd")
 
 var host_scene: Node = null
 var hud: Node = null
 var stations: Array = [] # Array[Dictionary] {id, label, pos, radius}
 var active_station: Dictionary = {}
 var interactions_count := 0
+var picker: RefCounted = null
 
 
 func setup(scene: Node, hud_node: Node) -> void:
@@ -74,14 +81,42 @@ func nearest_station(player_pos: Vector3) -> Dictionary:
 	return best
 
 
+## the stations as candidates: the nearest within its radius, scored by its distance
+func candidates(c: Dictionary) -> Dictionary:
+	var st := nearest_station(c["viewer"])
+	if st.is_empty():
+		return {}
+	var label := str(st["label"]).replace("[E]", "[%s]" % KInput.glyph("k_interact"))
+	return KI.cand("station", (c["viewer"] as Vector3).distance_to(st["pos"] as Vector3), label, "",
+		func(_c2: Dictionary) -> bool: return bool(_run(st)["ok"]), {"station": st})
+
+
+func _picker() -> RefCounted:
+	if picker == null:
+		picker = KI.Picker.new()
+		picker.add("stations", candidates)
+		if host_scene != null and host_scene.is_inside_tree():
+			picker.add("nodes", KI.nodes_provider(host_scene.get_tree()))
+	return picker
+
+
 func update(player_pos: Vector3) -> void:
-	active_station = nearest_station(player_pos)
+	var p: Dictionary = _picker().pick(KI.ctx(player_pos, Vector3.ZERO, {}, {"hud": hud}))
+	active_station = p.get("station", {})
 	if hud != null:
-		hud.call("set_prompt", str(active_station.get("label", "")) if not active_station.is_empty() else "")
+		hud.call("set_prompt", str(p.get("prompt", "")))
 
 
 func interact(player_pos: Vector3) -> Dictionary:
-	var st := nearest_station(player_pos)
+	var p: Dictionary = _picker().pick(KI.ctx(player_pos, Vector3.ZERO, {}, {"hud": hud}))
+	if p.has("station"):
+		return _run(p["station"])
+	if not p.is_empty():
+		return {"ok": bool((p["act"] as Callable).call(KI.ctx(player_pos, Vector3.ZERO, {}, {"hud": hud}))), "id": str(p.get("kind", "")), "message": ""}
+	return {"ok": false, "id": "", "message": ""}
+
+
+func _run(st: Dictionary) -> Dictionary:
 	if st.is_empty() or host_scene == null:
 		return {"ok": false, "id": "", "message": ""}
 	interactions_count += 1
