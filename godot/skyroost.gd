@@ -35,6 +35,7 @@ var _sky_acc := 0.0
 var _no_tree := false
 var _clouds := "volumes"
 var _cloud_base := 560.0
+var _cover := 0.3   # --cover=<0..1>: the cloud cover (the screen clouds' shots take a heavier sky)
 var sky: Node
 var cam: Camera3D
 var views := {}
@@ -76,6 +77,8 @@ func _ready() -> void:
 			_clouds = a.get_slice("=", 1)
 		elif a.begins_with("--cloud-base="):
 			_cloud_base = float(a.get_slice("=", 1))
+		elif a.begins_with("--cover="):
+			_cover = float(a.get_slice("=", 1))
 		elif a == "--no-tree":
 			_no_tree = true
 		elif a == "--quit":
@@ -159,12 +162,13 @@ func _setup_sky() -> void:
 	sky.name = "KratorSky"
 	sky.site_px = SITE_PX
 	sky.pressure = SITE_PRESSURE_ATM
-	sky.cover = 0.3
+	sky.cover = _cover
 	# the volumes, low enough to fly in (2026-12-17; the screen clouds, krator/sky_screen_clouds.gd): their base just over
 	# the ring's crests, so the far ranges' tops rise into them and a rider at the ceiling (SkLayout.FLY_CEIL) is inside
 	# their foot. --clouds=layers is the flat cumulus as before; --cloud-base=<m> another base
 	sky.cloud_quality = _clouds
 	sky.cloud_base = _cloud_base
+	sky.front_clouds = true   # riders fly into the clouds' foot and the crests rise into them
 	sky.hour = hour
 	sky.day = 2.0
 	sky.running = false

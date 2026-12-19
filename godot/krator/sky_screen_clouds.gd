@@ -10,7 +10,7 @@
 ## Both read the sky's own uniforms: each frame the ones they use are copied from the sky's material where they changed
 ## (other scripts set the sky's material too: the ridges, the eclipse), so the storms, the lightning's flash, the weather
 ## cells and the cover reach them as they reach the sky.
-## Switches (any scene): --cloud-ta=0 (the sky's own march, as before), --cloud-front=0, --cloud-ta-steps=<0..1>,
+## Switches (any scene): --cloud-ta=0 (the sky's own march, as before), --cloud-front=0|1, --cloud-ta-steps=<0..1>,
 ## --cloud-ta-weight=<0..1>. The perf gate's A/B keys cloud_ta, cloud_front and cloud_screen (tests/xanadu_open_perf.gd).
 ## The ideas are SunshineClouds2's (MIT, (c) 2025 David House; THIRD_PARTY_NOTICES.md); no code of it is here.
 extends Node
@@ -24,7 +24,7 @@ const FRONT_LAYER := 1 << 19
 
 var sky: Node                 # krator/sky.gd
 var ta_on := true
-var front_on := true
+var front_on := true          # (krator/sky.gd front_clouds sets it before _ready: off unless a host asks)
 var ta_weight := 0.12         # the new frame's share of the history
 var ta_steps := 0.6           # the history pass's march steps against the sky's (uVolS.w)
 var front_lo := false         # the front pass's cheap march

@@ -26,6 +26,10 @@ const SCREEN_CLOUDS := preload("res://krator/sky_screen_clouds.gd")
 ## the volumes in screen space (krator/sky_screen_clouds.gd: a history for the sky's march, and the clouds in front of the
 ## scene); made in _ready where something renders, and drawing only while cloud_quality is "volumes"
 @export var screen_clouds := true
+## the clouds in front of the scene (the screen clouds' front pass): a host where one flies or where peaks rise into the
+## clouds turns it on (Skyroost). Off by default: at Erehwon's city block it cost about 1.4 ms of GPU (12-17) for clouds
+## seen only against far high ground; --cloud-front=1 or =0 overrides either way
+@export var front_clouds := false
 var screen: Node
 # Desert storm / karaburan browning (89y-host-storm.js, driven by KratorAtmosFx; 0 leaves the sky untouched)
 @export var storm_murk := 0.0                  # 0..1: horizon-first dust wall & optical extinction of giant/moons/stars
@@ -99,6 +103,7 @@ func _ready() -> void:
 		screen = SCREEN_CLOUDS.new()
 		screen.name = "ScreenClouds"
 		screen.sky = self
+		screen.set("front_on", front_clouds)
 		add_child(screen)
 
 
