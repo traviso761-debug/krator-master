@@ -1555,7 +1555,10 @@ func _build_hypertrees_and_boughs(
 						KVines.hang_drop(vines_B, Vector3(lx_v, ly_top, lz_v), ly_top - ly_bot, {
 							"length_jitter": 0.0, "step": 1.0, "r0": 0.20, "r1": 0.06, "falloff": 1.0, "sway": 0.03,
 							"droop": 0.3, "tip_curl": 0.02, "sides": 6, "bark": "bark",
-							"leaf_every": 0.9, "leaf_size": 0.95, "leaf_start": 0.04, "leaf_weights": [0.6, 1.4, 0.7, 1.2],
+							# leafy where the light is (under the limb) and at the growing tip, sparser between
+							"leaf_every": 0.45, "leaf_size": 1.5, "leaf_size_jitter": 0.3, "leaf_start": 0.0,
+							"leaf_end_every": 0.3, "leaf_end_top": 0.25, "leaf_end_tip": 0.2, "leaf_end_count": 3,
+							"leaf_end_size": 1.2, "leaf_weights": [0.6, 1.6, 0.5, 1.4],
 						})
 						# and now and then a festoon looping under the limb to a point further out along it
 						if li_v == 0 and pick_idx + 2 < n_pts and MavsRefugeLayout.hash2_i(l_id, 467) < 0.45:
@@ -1567,7 +1570,7 @@ func _build_hypertrees_and_boughs(
 									and not _liana_blocked(layout, f_low.x, f_low.z, minf(f_a.y, f_b.y), f_low.y):
 								KVines.hang_between(vines_B, f_a, f_b, {
 									"step": 1.0, "r0": 0.16, "droop": 0.32, "sides": 6, "bark": "bark",
-									"leaf_every": 0.8, "leaf_size": 0.9, "leaf_start": 0.0, "leaf_weights": [0.8, 1.2, 0.9, 1.0],
+									"leaf_every": 0.4, "leaf_size": 1.3, "leaf_start": 0.0, "leaf_weights": [0.8, 1.4, 0.7, 1.2],
 								})
 					elif ly_top - ly_bot > 14.0 and not _liana_blocked(layout, lx_v, lz_v, ly_top, ly_bot):
 						var sway_x: float = (MavsRefugeLayout.hash2_i(l_id + li_v, 487) - 0.5) * 3.2

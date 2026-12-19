@@ -55,6 +55,11 @@ const DEFAULTS := {
 	"leaf_weights": [1.0, 1.0, 1.0, 1.0],
 	"leaf_start": 0.08,   # no leaves on the first fraction of a strand
 	"leaf_lift": 0.35,    # how far a hugging leaf's petiole lifts it off the surface
+	"leaf_end_every": 0.0,  # > 0: bunched ends, leaves this far apart over the first leaf_end_top and last leaf_end_tip
+	"leaf_end_top": 0.2,    #   fractions of the strand (a liana leafs out where the light is and at its growing tip)
+	"leaf_end_tip": 0.15,
+	"leaf_end_count": 2,    #   leaves to a node there
+	"leaf_end_size": 1.2,   #   and their size factor
 	"droop": 0.35,        # hang: handle pull down, fraction of span (between) or sway (drop)
 	"sway": 0.12,         # hang_drop: sideways wander, fraction of length
 	"tip_curl": 0.0,      # hang_drop: the tip turns up by this fraction of length
@@ -493,6 +498,11 @@ static func leaves_along(B: Batch, pts: Array, nrms: Array, P := {}) -> void:
 	var sj: float = _p(P, "leaf_size_jitter")
 	var lift: float = _p(P, "leaf_lift")
 	var start: float = _p(P, "leaf_start")
+	var end_every: float = _p(P, "leaf_end_every")
+	var end_top: float = _p(P, "leaf_end_top")
+	var end_tip: float = _p(P, "leaf_end_tip")
+	var end_count: int = _p(P, "leaf_end_count")
+	var end_size: float = _p(P, "leaf_end_size")
 	# arc lengths
 	var cum: Array[float] = [0.0]
 	for i: int in range(1, pts.size()):
@@ -513,41 +523,47 @@ static func leaves_along(B: Batch, pts: Array, nrms: Array, P := {}) -> void:
 		var r := lerpf(a4.w, b4.w, f)
 		var tg := (Vector3(b4.x, b4.y, b4.z) - Vector3(a4.x, a4.y, a4.z)).normalized()
 		var t_frac := s / total
-		alt = -alt
-		# which leaf
-		var pick := rng.randf() * w_sum
-		var li := 0
-		for k: int in range(w.size()):
-			pick -= float(w[k])
-			if pick <= 0.0:
-				li = k
-				break
-		var sz := size0 * (1.0 + (rng.randf() * 2.0 - 1.0) * sj) * lerpf(1.0, 0.7, t_frac)
-		var out: Vector3
-		var leaf_up: Vector3
-		var face: Vector3
-		if not nrms.is_empty():
-			var na: Vector3 = nrms[seg]
-			var nb: Vector3 = nrms[mini(seg + 1, nrms.size() - 1)]
-			out = na.lerp(nb, f).normalized()
-			# along the surface, to one side of the strand and a little upward, the petiole lifting it off the surface
-			var sideways := tg.cross(out) * alt
-			var along := (sideways * 0.8 + tg * (rng.randf() - 0.3) + _on_plane(Vector3.UP, out) * 0.5).normalized()
-			leaf_up = (along + out * lift).normalized()
-			face = (out - leaf_up * out.dot(leaf_up)).normalized()
-		else:
-			var ang := rng.randf() * TAU
-			var perp := tg.cross(Vector3.UP if absf(tg.y) < 0.95 else Vector3.RIGHT).normalized()
-			out = perp.rotated(tg, ang)
-			leaf_up = (out + Vector3.DOWN * 0.25 + tg * 0.15).normalized()
-			face = Vector3.UP - leaf_up * leaf_up.y
-			if face.length_squared() < 1e-4:
-				face = tg - leaf_up * leaf_up.dot(tg)
-			face = face.normalized()
-		# random roll about the leaf's own axis (Curve to Vine's random rotation)
-		face = face.rotated(leaf_up, (rng.randf() * 2.0 - 1.0) * 0.6)
-		_leaf_card(B, c + out * r * 0.8, leaf_up, face, sz, li, rng.randf())
-		s += every * lerpf(0.6, 1.4, rng.randf())
+		# the bunched ends: near the root and the tip, leaves closer together, several to a node, and larger
+		var at_end := end_every > 0.0 and (t_frac < end_top or t_frac > 1.0 - end_tip)
+		var count := end_count if at_end else 1
+		var base_ang := rng.randf() * TAU
+		for ln: int in range(count):
+			alt = -alt
+			# which leaf
+			var pick := rng.randf() * w_sum
+			var li := 0
+			for k: int in range(w.size()):
+				pick -= float(w[k])
+				if pick <= 0.0:
+					li = k
+					break
+			var sz := size0 * (1.0 + (rng.randf() * 2.0 - 1.0) * sj) * lerpf(1.0, 0.7, t_frac) * (end_size if at_end else 1.0)
+			var out: Vector3
+			var leaf_up: Vector3
+			var face: Vector3
+			if not nrms.is_empty():
+				var na: Vector3 = nrms[seg]
+				var nb: Vector3 = nrms[mini(seg + 1, nrms.size() - 1)]
+				out = na.lerp(nb, f).normalized()
+				# along the surface, to one side of the strand and a little upward, the petiole lifting it off the surface
+				var sideways := tg.cross(out) * alt
+				var along := (sideways * 0.8 + tg * (rng.randf() - 0.3) + _on_plane(Vector3.UP, out) * 0.5).normalized()
+				leaf_up = (along + out * lift).normalized()
+				face = (out - leaf_up * out.dot(leaf_up)).normalized()
+			else:
+				# a node's leaves spread evenly round the strand, each a little off its share
+				var ang := base_ang + float(ln) * TAU / float(count) + (rng.randf() - 0.5) * 0.8
+				var perp := tg.cross(Vector3.UP if absf(tg.y) < 0.95 else Vector3.RIGHT).normalized()
+				out = perp.rotated(tg, ang)
+				leaf_up = (out + Vector3.DOWN * 0.25 + tg * 0.15).normalized()
+				face = Vector3.UP - leaf_up * leaf_up.y
+				if face.length_squared() < 1e-4:
+					face = tg - leaf_up * leaf_up.dot(tg)
+				face = face.normalized()
+			# random roll about the leaf's own axis (Curve to Vine's random rotation)
+			face = face.rotated(leaf_up, (rng.randf() * 2.0 - 1.0) * 0.6)
+			_leaf_card(B, c + out * r * 0.8, leaf_up, face, sz, li, rng.randf())
+		s += (end_every if at_end else every) * lerpf(0.6, 1.4, rng.randf())
 
 
 ## one leaf card: 3 x 3 vertices, folded at the midrib and drooping at the tip, hinged at the stem's foot
