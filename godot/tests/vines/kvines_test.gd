@@ -102,6 +102,14 @@ func _initialize() -> void:
 	check(pts2.size() > 10, "the wall strand grew %d points" % pts2.size())
 	var e_wall := skin_err(wall, pts2, 0.03)
 	rep["wall_skin_err"] = e_wall
+	if e_wall >= 0.01:
+		for k: int in range(pts2.size()):
+			var q4: Vector4 = pts2[k]
+			var hq: Array = KVines._near(wall, Vector3(q4.x, q4.y, q4.z))
+			var gq: float = Vector3(q4.x, q4.y, q4.z).distance_to(hq[0]) - q4.w
+			if absf(gq - 0.03) >= 0.01:
+				print("  wall stray ", k, "/", pts2.size(), " at ", q4, " nearest ", hq[0], " n ", hq[1], " gap ", gq)
+				break
 	check(e_wall < 0.01, "the wall strand's skin strays %.3f m" % e_wall)
 	var outside := true
 	for p4: Vector4 in pts2:

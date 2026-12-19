@@ -198,9 +198,10 @@ class MeshSurface:
 				for y: int in range(k0.y, k1.y + 1):
 					for z: int in range(k0.z, k1.z + 1):
 						var k := Vector3i(x, y, z)
-						if not grid.has(k):
-							grid[k] = PackedInt32Array()
-						(grid[k] as PackedInt32Array).append(t)
+						# a PackedInt32Array is a value: append to it, then store it back
+						var ids: PackedInt32Array = grid.get(k, PackedInt32Array())
+						ids.append(t)
+						grid[k] = ids
 
 	func _key(p: Vector3) -> Vector3i:
 		var q := (p - lo) / cell
@@ -208,6 +209,8 @@ class MeshSurface:
 
 	func nearest(p: Vector3) -> Array:
 		var k := _key(p)
+		if tri_a.is_empty():
+			return [p, Vector3.UP]
 		var best_d := INF
 		var best_p := p
 		var best_n := Vector3.UP
