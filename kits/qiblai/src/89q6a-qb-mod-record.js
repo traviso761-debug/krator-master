@@ -280,7 +280,10 @@ const QMOD=(function(){
   if(F.nd>0){const z0=F.cz-F.D/2;
    bodies.push({id:'under',poly:rect(F.W,F.D,F.cx,F.cz),y:F.yU,levels:F.lower.map(hh=>({h:r3(hh-SLAB)})),wall:t,slab:SLAB,roof:'flat',inset:false,
     doors:[{at:[underDoorX(F),r3(z0)],w:1.05}],program:F.nd>1?[[H.wealth==='poor'?'stable':'store','store'],['store']]:[[H.wealth==='poor'?'stable':'store','store']]});}
-  const key='qb_mod_'+H.wealth+'@'+H.seed;
+  /* a slope form's key names its form: the hollow pass caches a plan by key (69e VHOLLOW.plans), and a slope house is shallower
+     than the flat house of its seed (M.Dhill), so a shared key drew the flat house's stair and floors a metre out of its back wall
+     (the owner, 2026-12-17, Theodiga: "these stairs dont go anywhere") */
+  const key='qb_mod_'+H.wealth+'@'+H.seed+(F.dropKind&&F.dropKind!=='flat'?'~'+F.dropKind:'');
   const item={key,set:'qiblai-mod',name:'Modular house, '+H.wealth+' ('+F.kind+')',culture:'qiblai',wealth:IXW[H.wealth],
    types:shop?['single-family dwelling','market/shop']:['single-family dwelling'],
    lot:[H.lot.w,H.lot.d],bodies,rooms:[],units:1,residence:true,house:H.id,shrineNiche:!!S.shrineNiche,
