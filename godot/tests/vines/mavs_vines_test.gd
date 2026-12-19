@@ -145,6 +145,33 @@ func _run() -> void:
 		var eye2 := drop_pick + Vector3(16.0, 0.0, 12.0)
 		eye2.y = tt.height_at(layout, eye2.x, eye2.z) + 1.7
 		rep["shot_hang"] = "--eye=%.1f,%.1f,%.1f --at=%.1f,%.1f,%.1f" % [eye2.x, eye2.y, eye2.z, drop_pick.x, drop_pick.y + 14.0, drop_pick.z]
+	# canopy viewpoints: from a platform's rim at eye height, the nearest hanging strand 25-90 m out at about that height
+	var best_c := {}
+	var best_cd := INF
+	for pl: Dictionary in layout.plats:
+		var c := Vector3(float(pl["x"]), float(pl["y"]) + 1.7, float(pl["z"]))
+		var rim: float = float(pl["R"]) * minf(float(pl["sx"]), float(pl["sz"])) - 1.5
+		if rim < 2.0 or Vector2(c.x, c.z).length() > 900.0:
+			continue
+		for i: int in range(0, hang_v.size(), 11):
+			var p := hang_v[i]
+			var flat := Vector2(p.x - c.x, p.z - c.z)
+			var d := flat.length() - rim
+			if d < 25.0 or d > 90.0 or absf(p.y - c.y) > 12.0:
+				continue
+			if d < best_cd:
+				best_cd = d
+				var dir := Vector3(flat.x, 0.0, flat.y).normalized()
+				best_c = {"eye": c + dir * rim, "at": p}
+	if not best_c.is_empty():
+		var e: Vector3 = best_c["eye"]
+		var a: Vector3 = best_c["at"]
+		rep["shot_canopy"] = "--eye=%.1f,%.1f,%.1f --at=%.1f,%.1f,%.1f" % [e.x, e.y, e.z, a.x, a.y, a.z]
+		rep["canopy_dist"] = best_cd
+		# and from the same spot turned 30 degrees aside and looking down the strands, for the lianas as a curtain
+		var side: Vector3 = (a - e).cross(Vector3.UP).normalized()
+		var a2: Vector3 = a + side * (a - e).length() * 0.55 + Vector3.DOWN * 12.0
+		rep["shot_canopy2"] = "--eye=%.1f,%.1f,%.1f --at=%.1f,%.1f,%.1f" % [e.x, e.y, e.z, a2.x, a2.y, a2.z]
 	trees.free()
 	_finish()
 
