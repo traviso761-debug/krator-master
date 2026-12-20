@@ -28,6 +28,11 @@ r = C.audit(good)
 ok(not r['on_road'] and not r['dead_ends'], 'a clean street plan has no fault')
 ok(len(C.audit({'ways': [main], 'lots': lots + [lot('planted', 100.0, 0.0)]})['on_road']) == 1, 'a building planted on the road is found')
 ok(not C.audit({'ways': [main], 'lots': lots + [lot('kerb', 100.0, 7.5)]})['on_road'], 'a building 0.5 m onto the kerb is not on the road')
+# a kit piece's origin is not its footprint's middle: the footprint is its box (the town lots of theodiga/town-laid.json)
+boxed = dict(lot('boxed', 100.0, 12.0), box={'x': 100.0, 'z': 3.0, 'w': 10.0, 'd': 8.0, 'ry': 0.0})
+ok(len(C.audit({'ways': [main], 'lots': lots + [boxed]})['on_road']) == 1, 'a building whose box stands on the road is found (its origin off it)')
+ok(not C.audit({'ways': [main], 'lots': lots + [dict(lot('boxed2', 100.0, 0.0), box={'x': 100.0, 'z': 12.0, 'w': 10.0, 'd': 8.0, 'ry': 0.0})]})['on_road'],
+   'a building whose origin is on the road but its box clear is not on the road')
 d = {'id': 'd', 'cls': 'side', 'w': 4.0}
 ok(len(C.audit({'ways': [main, dict(d, pts=[[110, 2], [110, 30]])], 'lots': lots})['dead_ends']) == 1, 'a street that ends in nothing is found')
 ok(not C.audit({'ways': [main, dict(d, pts=[[120, 2], [120, 9]])], 'lots': lots})['dead_ends'], 'a street that ends at a door is not a dead end')

@@ -31,12 +31,14 @@
  "south-sites/march_west-laid: on-road": 1,
  "south-sites/west_isle-laid: on-road": 3,
  "thalaba: dead-end": 7,
- "theodiga: dead-end": 1,
+ "theodiga/villages-laid: dead-end": 6,
  "tiguantin-viejo/viejo-laid: dead-end": 10,
  "uintarfera/uintarfera-laid: dead-end": 3,
  "uintarfera/uintarfera-laid: on-road": 1,
  "umapampa/umapampa-laid: dead-end": 12,
  "valapo: dead-end": 85,
+ "viridian/estate-laid: dead-end": 1,
+ "viridian/grange-laid: dead-end": 1,
  "ys/ys-laid: dead-end": 2,
  "ys/ys-laid: on-road": 12
 }

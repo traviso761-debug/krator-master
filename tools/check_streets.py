@@ -7,7 +7,7 @@
 Reads each town's laid plan (`ways` and `lots`, as godot/data/<town>/*-laid.json, town-laid.json, laid.json or
 pinnacle_rock/plan.json's `town`), with no Godot. Two rules, both meant to reach zero:
 
-  on-road   a building whose footprint (x, z, w x d, turned ry; w along (cos ry, -sin ry), d along (sin ry, cos ry), as
+  on-road   a building whose footprint (its `box` where it has one, else x, z, w x d, turned ry; w along (cos ry, -sin ry), d along (sin ry, cos ry), as
             godot/krator/street_audit.gd) reaches more than TOL_ON m into a way's carriageway (half its width). Not
             counted: gardens, water lots, bridges, gates, walk-through lots, stalls and walls; a tunnel way.
   dead-end  an open way's end that touches no other way (within max(3, half the other's width) m), stands at no lot (a
@@ -55,7 +55,15 @@ def is_building(L):
     return L.get('kind') not in SKIP_LOT_KIND and L.get('cls') not in SKIP_LOT_CLS
 
 
+def foot(L):
+    """the lot's footprint: its `box` where it has one (a kit piece's origin, x and z, is not its middle: the Theodiga and
+    Viridian lots, the hamlets'), else the lot itself"""
+    b = L.get('box')
+    return b if isinstance(b, dict) and all(k in b for k in ('x', 'z', 'w', 'd')) else L
+
+
 def corners(L):
+    L = foot(L)
     ry = float(L.get('ry', 0.0) or 0.0)
     ax = (math.cos(ry), -math.sin(ry))
     az = (math.sin(ry), math.cos(ry))
@@ -172,7 +180,7 @@ def audit(plan):
             w = ways[worst[1]]
             on_road.append('%s on %s (%.1f m into a %.0f m way)' % (L.get('id', L.get('key', '?')), w.get('id') or w.get('tag') or worst[1], worst[0], wid[worst[1]]))
     # streets that end in nothing
-    centres = [(float(L['x']), float(L['z'])) for L in lots if is_building(L)]
+    centres = [(float(foot(L)['x']), float(foot(L)['z'])) for L in lots if is_building(L)]
     hl = hull(centres)
     lot_grid = Grid()
     for _, r in rects:

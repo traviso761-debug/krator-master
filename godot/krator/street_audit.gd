@@ -3,7 +3,7 @@
 ## (the Python twin reads the same JSON; tests/street_audit_test.gd runs both over every plan and the counts must agree).
 ## Take it by path: `const KStreetAudit := preload("res://krator/street_audit.gd")`; `KStreetAudit.audit(plan)`.
 ##
-##   on_road    a building whose footprint (x, z, w x d, turned ry: w along (cos ry, -sin ry), d along (sin ry, cos ry)) reaches
+##   on_road    a building whose footprint (its `box` where it has one, else x, z, w x d, turned ry: w along (cos ry, -sin ry), d along (sin ry, cos ry)) reaches
 ##              more than TOL_ON m into a way's carriageway (half its width). Not counted: gardens, water lots, bridges, gates,
 ##              walk-through lots, stalls, walls; a tunnel way is not a road.
 ##   dead_ends  an open way's end that touches no other way (max(3 m, half the other's width)), stands at no footprint (a door,
@@ -35,7 +35,16 @@ static func is_building(L: Dictionary) -> bool:
 	return not (str(L.get("kind", "")) in ["garden", "stall"] or str(L.get("cls", "")) in ["garden", "wall"])
 
 
-static func corners(L: Dictionary) -> PackedVector2Array:
+## the lot's footprint: its `box` where it has one (a kit piece's origin, x and z, is not its middle), else the lot itself
+static func foot(L: Dictionary) -> Dictionary:
+	var b: Variant = L.get("box", null)
+	if b is Dictionary and (b as Dictionary).has("x") and (b as Dictionary).has("z") and (b as Dictionary).has("w") and (b as Dictionary).has("d"):
+		return b
+	return L
+
+
+static func corners(L0: Dictionary) -> PackedVector2Array:
+	var L := foot(L0)
 	var ry := float(L.get("ry", 0.0) if L.get("ry", 0.0) != null else 0.0)
 	var ax := Vector2(cos(ry), -sin(ry))
 	var az := Vector2(sin(ry), cos(ry))
@@ -134,7 +143,7 @@ static func audit(plan: Dictionary, edge := PackedVector2Array()) -> Dictionary:
 		if not is_building(L):
 			continue
 		n_b += 1
-		centres.append(Vector2(float(L["x"]), float(L["z"])))
+		centres.append(Vector2(float(foot(L)["x"]), float(foot(L)["z"])))
 		var worst := 0.0
 		var worst_w := -1
 		for s_v: Variant in _grid_near(segs, lo, hi):
