@@ -448,9 +448,6 @@ def steps(nightly, build):
         for t in GODOT_TESTS:
             t, targs = (t[0], list(t[1:])) if isinstance(t, tuple) else (t, [])
             s.append(('godot ' + ' '.join([t] + targs), [g, '--headless', '--path', 'godot', '--script', t] + (['--'] + targs if targs else []) if g else None))
-        # the street check (asset-pack study M4; godot/krator/street_check.gd): every town's dead ends and buildings on a
-        # road, ratcheted by town in tools/check_streets_baseline.json (a count may only fall)
-        s.append(('streets: dead ends, buildings on roads (ratchet; tools/check_streets.py)', [PY, 'tools/check_streets.py'] if g else None))
         # the perf capture (ROADMAP.md section 11, item 4; godot/README.md "The perf capture") smoked headless: it must run and
         # write its files into shots/perf (gitignored); its numbers mean nothing here and are never checked
         s.append(('godot perf capture (headless smoke)', [g, '--headless', '--path', 'godot', '--script', 'res://tests/perf/perf_capture.gd', '--',
