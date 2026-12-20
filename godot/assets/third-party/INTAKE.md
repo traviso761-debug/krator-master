@@ -272,13 +272,43 @@ All three bake their material maps into every GLB, the same map many times (Maya
 maps PNG) and pointed the GLBs at them: Rome 260 MB to 32 MB, Maya 286 MB to 13 MB, the court 33 MB to 8 MB. All are
 `own_maps` sets with trimesh collision; Rome's doors, gates and machines keep their hinge clips (not yet played). Each
 folder's `LICENSES.md` has the terms; the Gallery's Third-party Packs register shows every set.
+## 14. The ninth drop (four Sandial packs; 2026-12-19)
+
+| Pack | Licence | Taken | Set |
+|---|---|---|---|
+| Kingdom Realm (Sandial) | royalty-free in games, modify and ship; no resale or redistribution, alone or in another pack | the 359 individual GLBs (129 rigged, with loop clips) | `kingdom` |
+| Abyss Deco (Sandial) | none in the zip: the store's (as Kingdom Realm) | the 304 GLBs | `abyss` |
+| Steampunk City (Sandial) | a placeholder in the zip: the store's | the 344 GLBs (151 rigged) | `steampunk` |
+| Sunken Atlantis (Sandial) | none in the zip: the store's | the 598 GLBs | `atlantis` |
+
+Not taken: `gdTree3D` (the owner, 2026-12-19: skip it). Same maker and layout as Aurelia Rome: one GLB per asset on a
+4 m grid, pivot at the bottom centre, 256-512 px seamless maps, prelight baked into COLOR_0. The maps were shared out
+(`tools/glb_share_images.py`: 1,433 MB of GLBs to 229 MB and 10 MB of maps); in doing so the tool was found to save a
+palette image with transparency (Kingdom's and Steampunk's stencil atlases) as an opaque JPEG: fixed, it now reads
+`info["transparency"]`. Rome, Maya and the court were shared before the fix and lost nothing: Maya's and the court's
+original GLBs hold no transparent image, and Rome's one blended material is its water, transparent by factor.
+
+**No English in the world.** All four carry 3 x 3 sign, poster, label and scrawl atlases full of English shop names,
+posters and painted words (267 pieces use one). The pieces are kept; in our copy of each atlas the lettered cells are
+repainted as blank boards (the cell's own colour inside its frame, a little noise; the scrawl and stencil atlases'
+cells made clear). Emblems, pictures, gauges and numerals are kept. Each folder's `LICENSES.md` lists the cells.
+Left: the spine titles on Kingdom's bookshelf cell, too small to read in the world.
+Not in a texture: 23 pieces model their words as raised letters (Steampunk's gilt shop and station names, PAWNBROKER, BANK, BRASSMOOR, the kiosks' NEWS, TICKETS, TELEGRAPH; Abyss's PHOTOS, TICKETS, TRAM, MERIDIAN), found from the packs' build scripts. They are listed under each set's `lettered` in `pieces.json`, kept out of the props index, and a placer leaves them out of the world; stripping the letters (a re-export with the packs' sign-text helpers stubbed) is left for later. Steampunk's and Atlantis's GLBs
+each carry Blender's start-up cube in a second, unused scene; Godot imports only the default scene (the import test finds no grey surface in either set).
+
+For furnishing, `props_rules.json` gives each set its style and venues and keeps out the decals, whole buildings,
+landmarks, livestock, horror dressing, sea life and reef, building fabric and the blanked signs and posters. The index now holds 867 pieces (588 from these four), in five new categories beside the old: workshop (crafts and labs), farm, treasure, music, medical. Atlantis's glowing reef and orbs (Glow_) are left out of the index: Krator's lore has no bioluminescence in its towns.
+
+Tests: `third_party_import_test.gd` PASS (all 1,605 pieces load with their own maps and collision; Kingdom's 129 and Steampunk's 151 rigs keep their clips); `props_index_test.gd` PASS (867 resolve).
+
 ## Beside the new shader FX (`godot/krator/fx`, branch `claude/fx-shaders`, 5613c757b, not yet run or merged)
 
 The FX session's five effects overlap this intake in two places; the split:
 
 | FX | Overlaps | Who does what |
 |---|---|---|
-| Ground crack (`KGroundCrack.spawn`: a spreading impact decal; `ground_crack_overlay`: cracked ground and lakebeds as a terrain `next_pass`) | the decal pack's asphalt and concrete cracks, cracked pavers | **events and terrain are the FX's**: an impact, a quake, a drying lakebed, cracked earth over a whole field. **Built surfaces are the decals'**: a cracked paving slab, a pothole, a wall's structural crack, placed once and seated on the drawn mesh. Do not spray scan crack decals over open ground, and do not use the overlay on a street or wall |
+| Ground crack (`KGroundCrack.spawn`: a spreading impact decal; `ground_crack_overlay`: cracked ground and lakebeds as a terrain 
+ext_pass`) | the decal pack's asphalt and concrete cracks, cracked pavers | **events and terrain are the FX's**: an impact, a quake, a drying lakebed, cracked earth over a whole field. **Built surfaces are the decals'**: a cracked paving slab, a pothole, a wall's structural crack, placed once and seated on the drawn mesh. Do not spray scan crack decals over open ground, and do not use the overlay on a street or wall |
 | Raymarched fire (`KRayFire`) | the medieval chimney and wagon, Wall Decay's ExhaustSoot | the fire burns in a hearth, forge or brazier; the soot decal marks the wall above it (the pair `kdecals.gd` already wants: soot over a chimney) |
 | Parallax ice, lightning, aurora | none | |
 

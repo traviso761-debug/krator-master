@@ -3,7 +3,7 @@ extends RefCounted
 ## THE BOUGHT PIECES A FURNISHER MAY PLACE (assets/third-party/props_index.json, written by tools/third_party_props_index.gd from
 ## pieces.json and props_rules.json): furniture and props, not building fabric. Each entry: key "tp:<set>:<id>", category (bed,
 ## seat, table, storage, bath, lighting, textile, kitchen, tableware, food, container, market, military, vehicle, machinery,
-## plant, decor, rigging), kind (furniture | prop), foot [x, z] and h in metres, min_y, style, venues, licensed, licence, maker.
+## plant, decor, rigging, workshop, farm, treasure, music, medical), kind (furniture | prop), foot [x, z] and h in metres, min_y, style, venues, licensed, licence, maker.
 ##   KTPProps.pick({"category": "seat", "venue": "tavern"})     # the entries that fit, only those that can be drawn here
 ##   KTPProps.instance("tp:tavern:trn_BarStool")                # the piece, or null (its set absent: a public checkout)
 ## A licensed piece without the private submodule is left out of pick() and gives null from instance(), with no error:
