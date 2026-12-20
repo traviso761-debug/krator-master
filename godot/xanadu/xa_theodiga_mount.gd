@@ -65,7 +65,10 @@ func setup(dam_holder: Node3D) -> bool:
 ## 1 within CUT_NEAR of a bench and 0 elsewhere, so nothing past the benches moves. Added to the region's cuts, never replacing them;
 ## key BENCH_CUT_KEY (godot/tools/theodiga_town_ground.gd leaves it out of the bake, which samples the uncut ground)
 const BENCH_CUT_KEY := "theodiga_benches"
-const CUT_NEAR := 24.0
+const CUT_NEAR := 30.0
+## a bench's weight is taken from its street, its terrace's middle and past its wall's top (hill_town.js: a row's buildings stand on
+## its terrace, pts [6] the verge to the wall's foot, up to 22 m; the owner, 2026-12-19, fronts outward): from the street alone the
+## 20 m weight cells faded the cut out under the houses and the open world's slope ran over their feet and the walls
 var cut_record := {}
 
 
@@ -101,8 +104,20 @@ func _cut_benches(L: Dictionary) -> void:
 	var mask := PackedFloat32Array()
 	mask.resize(mn * mn)
 	for b_v: Variant in benches:
+		var bw := float((b_v as Dictionary)["w"]) * 0.5
+		var srcs: Array = []
 		for q_v: Variant in ((b_v as Dictionary)["pts"] as Array):
-			var q := Vector2(float((q_v as Array)[0]), float((q_v as Array)[1])) - cen
+			var qa: Array = q_v
+			var q0 := Vector2(float(qa[0]), float(qa[1]))
+			var nd := Vector2(float(qa[3]), float(qa[4]))
+			var back := bw + (float(qa[6]) if qa.size() > 6 else float((b_v as Dictionary).get("apron", 0.0))) + 0.6 + (float(qa[5]) - float(qa[2])) * 0.125
+			if qa.size() > 8 and float(qa[8]) > 0.0:   # a stepped wall: its upper course's back (hill_town.js STEP_MIN)
+				back = maxf(back, float(qa[8]) + 0.6 + (float(qa[5]) - float(qa[7])) * 0.125)
+			srcs.append(q0)
+			srcs.append(q0 - nd * (back * 0.5))
+			srcs.append(q0 - nd * (back + 2.0))
+		for q_v: Variant in srcs:
+			var q := (q_v as Vector2) - cen
 			for j in range(maxi(0, int((q.y + ghalf - CUT_NEAR) / cc)), mini(mn, int((q.y + ghalf + CUT_NEAR) / cc) + 2)):
 				for i in range(maxi(0, int((q.x + ghalf - CUT_NEAR) / cc)), mini(mn, int((q.x + ghalf + CUT_NEAR) / cc) + 2)):
 					if Vector2(-ghalf + i * cc, -ghalf + j * cc).distance_to(q) <= CUT_NEAR:
@@ -175,16 +190,20 @@ func _cut_fields(L: Dictionary) -> void:
 	var G := XaTown.TownGround.new()
 	if not G.load_from(XaTown.GROUND):
 		return
+	# the benches cut in (town-cut.bin), so a town way is held to the ground it is drawn on: its deck where it crosses a bench
+	G.load_cut("res://data/theodiga/", L.get("bench_cut", null))
 	var o := XaTown.TownGround.new()
 	if o.load_from("res://data/theodiga/province-ground"):
 		G.outer = o
 	var F: Array = (L.get("fields", []) as Array).duplicate()
-	var W: Array = []
+	# the town's own ways too (the terrace streets, the stair lanes, Bazaar Street: the owner, 2026-12-17, "make sure the roads
+	# don't have gaps"; the stair lanes showed as dashes where the region's ground stood over them between the benches)
+	var W: Array = (L.get("ways", []) as Array).duplicate()
 	if FileAccess.file_exists(VILLAGES) and not OS.get_cmdline_user_args().has("--no-theodiga-villages"):
 		var V: Variant = JSON.parse_string(FileAccess.get_file_as_string(VILLAGES))
 		if V is Dictionary:
 			F.append_array((V as Dictionary).get("fields", []) as Array)
-			W = (V as Dictionary).get("ways", []) as Array      # (the villages' lanes, roads and tracks: held to the bake too)
+			W.append_array((V as Dictionary).get("ways", []) as Array)      # (the villages' lanes, roads and tracks: held to the bake too)
 	if F.is_empty() and W.is_empty():
 		return
 	var to_region := groot.global_transform.affine_inverse() * holder.global_transform

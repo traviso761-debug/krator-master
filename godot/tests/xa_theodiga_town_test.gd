@@ -130,8 +130,30 @@ func _initialize() -> void:
 	var bw: Node = root.find_child("BenchWalls", true, false)
 	var bb: Node = root.find_child("BenchWallsBody", true, false)
 	ok("the benches' retaining walls and flights are drawn, each with a body", bw != null and int(S.get("bench_walls", 0)) > 200 and int(S.get("bench_flights", 0)) > 5
-		and bb != null and bb.get_child_count() == int(S.get("bench_walls", 0)) + int(S.get("bench_flights", 0)),
+		and bb != null and bb.get_child_count() == int(S.get("bench_walls", 0)) + int(S.get("bench_flights", 0)) + int(S.get("bench_wall_piers", 0)),
 		"%d wall segments (%d m, tallest %.1f m), %d flights, %d shapes" % [int(S.get("bench_walls", 0)), int(S.get("bench_wall_m", 0)), float(S.get("bench_wall_tallest", 0.0)), int(S.get("bench_flights", 0)), bb.get_child_count() if bb else 0])
+	# the walls broken up (the owner, 2026-12-20): a wall over hill_town.js STEP_MIN in two courses with a ledge between, no course
+	# over 12 m, limewashed counterforts on the faces; the negative: the same walls in one course (the bench's whole height) would be
+	var whole := 0.0
+	for b_v: Variant in (T.laid.get("benches", []) as Array):
+		for q_v: Variant in ((b_v as Dictionary)["pts"] as Array):
+			whole = maxf(whole, float((q_v as Array)[5]) - float((q_v as Array)[2]))
+	ok("the tall walls are stepped and buttressed (no course over 12 m)", float(S.get("bench_wall_course_max", 99.0)) <= 12.0 and int(S.get("bench_wall_stepped", 0)) > 200
+		and int(S.get("bench_wall_piers", 0)) > 100 and root.find_child("BenchWallPiers", true, false) != null,
+		"tallest course %.1f m, %d stepped segments, %d counterforts, %d shelves" % [float(S.get("bench_wall_course_max", 0.0)), int(S.get("bench_wall_stepped", 0)), int(S.get("bench_wall_piers", 0)), int(S.get("bench_wall_shelves", 0))])
+	ok("  negative: in one course the tallest would be over 12 m", whole > 12.0, "%.1f m" % whole)
+	# the walls' planting (the owner, 2026-12-20: "plant the ledges"): shrubs on the ledges, each standing on the town's ground there,
+	# and creepers over the copings; the negative: the same shrubs 2 m up would float
+	var off_g := 0
+	var off_up := 0
+	for tf: Transform3D in T.ledge_shrubs:
+		var gy := float(GR.call("height_at", tf.origin.x, tf.origin.z))
+		off_g += int(absf(tf.origin.y + 0.15 - gy) > 0.5)
+		off_up += int(absf(tf.origin.y + 2.15 - gy) > 0.5)
+	ok("the ledges are planted, every shrub on the ground, creepers over the copings", T.ledge_shrubs.size() > 300 and off_g * 20 < T.ledge_shrubs.size()
+		and int(S.get("wall_creepers", 0)) > 300 and root.find_child("WallCreepers", true, false) != null,
+		"%d shrubs (%d off the ground), %d creepers" % [T.ledge_shrubs.size(), off_g, int(S.get("wall_creepers", 0))])
+	ok("  negative: 2 m up the shrubs would be off the ground", off_up * 2 > T.ledge_shrubs.size(), "%d of %d" % [off_up, T.ledge_shrubs.size()])
 	var C: Dictionary = T.census()
 	ok("the census is the bake's (the page's quarters)", int(C.get("people", 0)) == int(((T.laid.get("counts", {}) as Dictionary)).get("people", -1)) and int(C.get("people", 0)) > 3000 and (C.get("byQuarter", {}) as Dictionary).size() == 7, str(C.get("byQuarter", {})))
 	# walkers on the avenues

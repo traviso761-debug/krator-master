@@ -143,14 +143,22 @@ if (HILL && HILL.benches.length) {
   for (const b of B) { const P = b.pts, hw = b.w / 2;
     for (let i = 1; i < P.length; i++) { const qa = P[i - 1], qb = P[i], a = [qa[0], qa[1]], c = [qb[0], qb[1]], L = Math.hypot(c[0] - a[0], c[1] - a[1]); if (L < .01) continue;
       const tg = [(c[0] - a[0]) / L, (c[1] - a[1]) / L]; let nd = [qa[3] + qb[3], qa[4] + qb[4]]; const nl = Math.hypot(nd[0], nd[1]) || 1; nd = [nd[0] / nl, nd[1] / nl];
-      const reach = hw + b.wall_t + Math.max(qa[5] - qa[2], qb[5] - qb[2]) * b.batter + .3;
+      const apA = qa[6] == null ? (b.apron || 0) : qa[6], apB = qb[6] == null ? (b.apron || 0) : qb[6];
+      /* a stepped wall (hill_town.js STEP_MIN: [7] the ledge's level, [8] the upper course's foot): past the lower course's coping
+         the ground is cut to the ledge, out to the upper course's back */
+      const stepA = qa[8] > 0, stepB = qb[8] > 0;
+      const back = q => q[8] > 0 ? q[8] + (q[5] - q[7]) * b.batter + b.wall_t : 0;
+      const reach = Math.max(hw + Math.max(apA, apB) + b.wall_t + Math.max(qa[5] - qa[2], qb[5] - qb[2]) * b.batter, back(qa), back(qb)) + .3;
+      const coping = q => hw + (q[6] == null ? (b.apron || 0) : q[6]) + ((q[7] == null ? q[5] : q[7]) - q[2]) * b.batter + b.wall_t;
       const K = [[a[0] - tg[0] * .6 + nd[0] * hw, a[1] - tg[1] * .6 + nd[1] * hw], [c[0] + tg[0] * .6 + nd[0] * hw, c[1] + tg[1] * .6 + nd[1] * hw],
         [c[0] + tg[0] * .6 - nd[0] * reach, c[1] + tg[1] * .6 - nd[1] * reach], [a[0] - tg[0] * .6 - nd[0] * reach, a[1] - tg[1] * .6 - nd[1] * reach]];
       const i0 = Math.max(0, Math.floor((Math.min(...K.map(k => k[0])) - gx0) / CUT_CELL)), i1 = Math.min(n - 1, Math.ceil((Math.max(...K.map(k => k[0])) - gx0) / CUT_CELL));
       const j0 = Math.max(0, Math.floor((Math.min(...K.map(k => k[1])) - gz0) / CUT_CELL)), j1 = Math.min(n - 1, Math.ceil((Math.max(...K.map(k => k[1])) - gz0) / CUT_CELL));
       for (let j = j0; j <= j1; j++) for (let ii = i0; ii <= i1; ii++) { const px = gx0 + ii * CUT_CELL - a[0], pz = gz0 + j * CUT_CELL - a[1], t = px * tg[0] + pz * tg[1], d = px * nd[0] + pz * nd[1];
         if (t < -.6 || t > L + .6 || d > hw || d < -reach) continue;
-        const y = qa[2] + (qb[2] - qa[2]) * Math.max(0, Math.min(1, t / L)), k = j * n + ii; if (y < deck[k]) deck[k] = y; } } }
+        const u = Math.max(0, Math.min(1, t / L)); let y = qa[2] + (qb[2] - qa[2]) * u;
+        if ((stepA || stepB) && -d > coping(qa) + (coping(qb) - coping(qa)) * u) { const la = stepA ? qa[7] : qa[5], lb = stepB ? qb[7] : qb[5]; y = la + (lb - la) * u; }
+        const k = j * n + ii; if (y < deck[k]) deck[k] = y; } } }
   const buf = Buffer.alloc(n * n * 4); let cut = 0;
   for (let j = 0; j < n; j++) for (let ii = 0; ii < n; ii++) { const k = j * n + ii, h = H(gx0 + ii * CUT_CELL, gz0 + j * CUT_CELL), v = isFinite(h) ? Math.min(h, deck[k]) : (isFinite(deck[k]) ? deck[k] : 0);
     if (isFinite(h) && deck[k] < h - .01) cut++; buf.writeFloatLE(v, k * 4); }
@@ -162,5 +170,5 @@ doc.bench_cut = BENCH_CUT;
 fs.writeFileSync(path.resolve(ROOT, out), JSON.stringify(doc));
 console.log('wrote ' + out.split(path.sep).join('/') + ': ' + JSON.stringify(doc.counts) + ' (' + (Date.now() - t0) + ' ms)');
 if (WATER) console.log('water: ' + JSON.stringify(WATER.report));
-if (HILL) console.log('hill: ' + JSON.stringify(Object.assign({}, HILL.report, {why: HILL.report.why ? {clash: HILL.report.why.clash, steep: HILL.report.why.steep, bad: HILL.report.why.bad, uphill: HILL.report.why.uphill} : null, unplaced: HILL.report.unplaced.length + (HILL.report.unplaced.length ? ' (' + HILL.report.unplaced.slice(0, 6).join(', ') + ')' : '')})) + ' by quarter ' + JSON.stringify(by));
+if (HILL) console.log('hill: ' + JSON.stringify(Object.assign({}, HILL.report, {why: HILL.report.why ? {clash: HILL.report.why.clash, bad: HILL.report.why.bad, gully: HILL.report.why.gully, wall: HILL.report.why.wall, row: HILL.report.why.row} : null, unplaced: HILL.report.unplaced.length + (HILL.report.unplaced.length ? ' (' + HILL.report.unplaced.slice(0, 6).join(', ') + ')' : '')})) + ' by quarter ' + JSON.stringify(by));
 module.exports = {doc, T, H, G, TOWN};

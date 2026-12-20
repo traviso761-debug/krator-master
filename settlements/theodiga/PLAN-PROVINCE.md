@@ -271,6 +271,39 @@ at most 2.4 m of terrace-stone base below it (`BASE_MAX`, shared with the world 
 present ground and on a node estimate of the stamped one, all 423 buildings place (3,941 people, every quarter within
 35%); because rows 1-6 lie on the 0.78-0.8 band, about 85% of the houses are `two-tall`.
 
+**The town laid compactly (2026-12-17, the owner: "many rows might not have populated").** The slope under the terraces is 0.78
+from the strip to +550 and eases only on the shoulder above it, so the civic and work buildings (13 to 21 m deep) and the rich
+houses (14 m) had fit only there: 27 rows were cut and walled, rows 7 to 17 stood empty, and the town's civic heart stood 200 m
+above its houses. Now the rows are 20 m of height apart (19 m clear between streets), a fixed building on a row stands on a
+battered podium up to `PODIUM_ROW` (civic 17, work 13 m), a rich house on up to 5 m of terrace stone (`baseMax`), each fixed
+building takes the lowest row that holds it, and no row is cut above the highest built one: 8 rows and the strip hold all 420
+buildings. `test-th-town-world.js` checks that no terrace street stands empty. The town's own ways (terrace streets, stair lanes,
+Bazaar Street) are held to the ground they are drawn on in the region's cut, as the villages' are (`_cut_fields`).
+**Fronts outward (2026-12-19, the owner: "re-arrange the streets so the facades point outward rather than toward the hills").**
+A row's buildings had stood on its street's downhill side, fronts to the street and the hill, and the town showed only its
+undercrofts' plain backs from below. Now they stand on the uphill side, fronts and street doors on the street and the valley:
+the bench is cut level back from the street under them (every house a flat form), and its wall stands behind them. The verge is
+set per bench point (`pts[6]`): `APRON` (5 m, so the region's 4 m cells fall on level ground) where nothing stands, else past
+the building's back and `BACK_GAP` (1.6 m) to the wall's foot, held to its deepest over a stair flight's run so the flight climbs
+straight behind the houses. A house is not set where its wall would stand over `WALL_MAX` (16 m), a fixed building over
+`WALL_MAX_FIXED` (19 m), or within `ROW_CLEAR` of another row's street; a row nothing stands on is not cut. On the 0.78 band
+the walls behind the houses run 14 to 16 m, those behind the halls and stores on rows 1-2 up to 19 m. 420 buildings, 3,796
+people, 9 rows.
+**The walls broken up (2026-12-20, the owner: "break up the walls").** A wall that would rise over `STEP_MIN` (9 m) is two
+courses: the lower to a ledge's level (`pts[7]`), a level ledge behind its coping (`LEDGE` 4.5 m, so the region's 4 m cells lie
+on it and draw it as grassed ground; 3 m where that does not fit; a 1.5 m paved `SETBACK` shelf where even that does not), and
+the upper course from its foot (`pts[8]`) to the ground, its back kept `STEP_CLEAR` from the next row's street. Limewashed
+counterforts (`rubble_limewash`) stand against every course's face every 9 m, the copings are flagstone, and where a stair lane
+crosses, the upper flight turns back over the ledge. 1,014 of 1,197 bench points are stepped, no course over 11.2 m (22.4 m in
+one before). **The ledges planted (2026-12-20, the owner: "plant the ledges").** `xa_theodiga_town.gd build_planting`: shrubs along
+every ledge (the sward's own near bushes, `xa_bushes.gd`'s shapes and colours), and creepers hanging over each course's coping
+down its face, a curtain of the same leaf cards following the batter, kept off the flights and counterforts; placed by a hash
+of (bench, step). 357 shrubs, 1,297 creepers.
+**The region's cut was being dropped.** `xs_lake_towns_mount.gd` replaced the region's town cuts with its own after the dam's
+town had added its benches' and fields' cuts, so in the open world the terrace streets lay under the slope (they read as
+grass) and the fields under its 4 m detail. It now adds to the cuts; a probe found the region's ground within 0.24 m of the
+town's under all 344 houses (7 to 11 m over them before).
+
 **P3 (2026-12-15).** The ground is re-baked with the shelf and terraces stamped (`theodiga_town_ground.gd`, the distant sites
 skipped; it also moved where other sessions' carves landed since 12-13: the lake basins upstream, the gorge's fillet). On it the
 hill town lays 420 buildings, 3,796 people, none unplaced, on 27 terrace streets.
