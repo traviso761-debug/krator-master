@@ -644,7 +644,9 @@ func _build_town_architecture() -> void:
 ## the page's ways (settlements/xanadu-lake: the shore road, the side roads up the slope, the lanes along each bench), draped
 ## on the page's ground in packed earth (xsphere/xs_lake_town_build.gd: EsTown.build_streets on this scene's height_at)
 func _build_page_ways() -> void:
-	stats["street_strips"] = XsLakeTownBuild.build_ways(town_root, current_town.get("ways", []) as Array, Callable(self, "height_at"))
+	var wst := {}
+	stats["street_strips"] = XsLakeTownBuild.build_ways(town_root, current_town.get("ways", []) as Array, Callable(self, "height_at"), [], wst)
+	stats["street_ways"] = int(wst.get("street_ways", 0))
 func _build_azure_dream_monastery() -> void:
 	# Grēt-Āil Hall of Dreaming overlooking the south cove: world-PBR plinth + azure colonnade + 16 sleeping cots
 	var hx := 0.0
