@@ -89,7 +89,9 @@ Whenever a new regional or cultural asset batch lands, verify all four runtime l
 - **A roof band over a hollow body is a ring, not a slab** (Viridian through `vnBand`, 2026-12-17; every Xanadu kit through
   `xnBand(..., {ring: true})`, which `xnFlatRoof` and `xtFlatRoof` pass, 2026-12-18): a band drawn through `vB` is a solid box too
   short for VAUTO to read as a storey, so it sealed every room under the roof. Storey-line courses (88r, 88u) stay solid: they
-  are the upper floor, and hollowing them left `nan` floors. Hollowing a solid can expose unclaimed space (U) it masked.
+  are the upper floor, and hollowing them left `nan` floors. Hollowing a solid can expose unclaimed space (U) it masked. A ring's
+  inner face must stand off the wall's face and off the other rings' (6 mm for the band, 14 mm for its lines: 7381091e7), or it
+  is a coplanar pair that z-fights inside the room.
 - **A remaining ceiling finding may be the record, not the drawing**: xa_rich_a/b and the forts' keeps (xa_fort_watch/march)
   have room records 0.5-1 m above the roof slab's underside (open). Compare the record with the slab before blaming geometry.
 - **No partition ends in a street door**: plan the rooms round the door (the withering floor went from four rooms to five).

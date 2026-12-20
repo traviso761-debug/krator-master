@@ -266,6 +266,9 @@ Read the relevant section before modifying roof helpers, curved geometry, collid
 - **Probe a subset pack**: `kit_pack.py --export-glb <kit> --only <keys> --variants N --out <scratch>`, then
   `xa_asbuilt_probe.gd --packs=<prefix>=<abs path>;...`; its exit 1 there is glb_readback's ratchet on a cut export. Unit names
   need `#v` (`<key>__v<v>`). A pack exported byte-identical before and after proves a change does not reach it.
+- **Tell a change's own coplanar overlap from baseline drift** by exporting the pack before and after the change on one tree
+  and running check_coplanar per piece (the roof band's `coplanar_diff.py`): a jump against a weeks-old baseline was mostly
+  other kit changes, while the band's own +88 dm2 showed only in the same-tree diff.
 - **Node exports die (exit -1073741205, `RangeError: Array buffer allocation failed`) when RAM is low**: export one kit at a
   time with small variant counts.
 
