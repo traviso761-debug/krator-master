@@ -3853,6 +3853,21 @@ func _apply(R: Dictionary) -> void:
 			mmi.position = Vector3.ZERO
 			mmi.custom_aabb = e[2]
 			mmi.visible = cnt > 0
+	# KRATOR_XA_LIB_DUMP: the lattice as applied (each tile's prototype, its count and its buffer's hash), appended a line a tile
+	if OS.get_environment("KRATOR_XA_LIB_DUMP") != "":
+		var tl: PackedStringArray = ["centre %s n %s" % [str(R["centre"]), str(R["n"])]]
+		var tks: Array = T.keys()
+		tks.sort()
+		for tkey: String in tks:
+			var e2: Array = T[tkey]
+			tl.append("%s %s %d %s" % [tkey, str(e2[0]), int((e2[1] as PackedFloat32Array).size() / 12),
+				str(hash(e2[1]))])
+		var fl := FileAccess.open("%s-lattice.txt" % OS.get_environment("KRATOR_XA_LIB_DUMP"),
+			FileAccess.READ_WRITE if FileAccess.file_exists("%s-lattice.txt" % OS.get_environment("KRATOR_XA_LIB_DUMP")) else FileAccess.WRITE)
+		if fl != null:
+			fl.seek_end()
+			fl.store_string("\n".join(tl) + "\n----\n")
+			fl.close()
 	counts["trees"] = int((R["n"] as Dictionary)["trees"])
 	counts["clusters"] = int((R["n"] as Dictionary)["clusters"])
 	counts["planted"] = int((R["n"] as Dictionary).get("planted", 0))
