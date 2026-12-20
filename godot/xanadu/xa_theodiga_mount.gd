@@ -65,7 +65,10 @@ func setup(dam_holder: Node3D) -> bool:
 ## 1 within CUT_NEAR of a bench and 0 elsewhere, so nothing past the benches moves. Added to the region's cuts, never replacing them;
 ## key BENCH_CUT_KEY (godot/tools/theodiga_town_ground.gd leaves it out of the bake, which samples the uncut ground)
 const BENCH_CUT_KEY := "theodiga_benches"
-const CUT_NEAR := 24.0
+const CUT_NEAR := 30.0
+## a bench's weight is taken from its street, its terrace's middle and past its wall's top (hill_town.js: a row's buildings stand on
+## its terrace, pts [6] the verge to the wall's foot, up to 22 m; the owner, 2026-12-19, fronts outward): from the street alone the
+## 20 m weight cells faded the cut out under the houses and the open world's slope ran over their feet and the walls
 var cut_record := {}
 
 
@@ -101,8 +104,18 @@ func _cut_benches(L: Dictionary) -> void:
 	var mask := PackedFloat32Array()
 	mask.resize(mn * mn)
 	for b_v: Variant in benches:
+		var bw := float((b_v as Dictionary)["w"]) * 0.5
+		var srcs: Array = []
 		for q_v: Variant in ((b_v as Dictionary)["pts"] as Array):
-			var q := Vector2(float((q_v as Array)[0]), float((q_v as Array)[1])) - cen
+			var qa: Array = q_v
+			var q0 := Vector2(float(qa[0]), float(qa[1]))
+			var nd := Vector2(float(qa[3]), float(qa[4]))
+			var back := bw + (float(qa[6]) if qa.size() > 6 else float((b_v as Dictionary).get("apron", 0.0))) + 0.6 + (float(qa[5]) - float(qa[2])) * 0.125
+			srcs.append(q0)
+			srcs.append(q0 - nd * (back * 0.5))
+			srcs.append(q0 - nd * (back + 2.0))
+		for q_v: Variant in srcs:
+			var q := (q_v as Vector2) - cen
 			for j in range(maxi(0, int((q.y + ghalf - CUT_NEAR) / cc)), mini(mn, int((q.y + ghalf + CUT_NEAR) / cc) + 2)):
 				for i in range(maxi(0, int((q.x + ghalf - CUT_NEAR) / cc)), mini(mn, int((q.x + ghalf + CUT_NEAR) / cc) + 2)):
 					if Vector2(-ghalf + i * cc, -ghalf + j * cc).distance_to(q) <= CUT_NEAR:

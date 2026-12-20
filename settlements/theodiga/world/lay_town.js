@@ -143,7 +143,7 @@ if (HILL && HILL.benches.length) {
   for (const b of B) { const P = b.pts, hw = b.w / 2;
     for (let i = 1; i < P.length; i++) { const qa = P[i - 1], qb = P[i], a = [qa[0], qa[1]], c = [qb[0], qb[1]], L = Math.hypot(c[0] - a[0], c[1] - a[1]); if (L < .01) continue;
       const tg = [(c[0] - a[0]) / L, (c[1] - a[1]) / L]; let nd = [qa[3] + qb[3], qa[4] + qb[4]]; const nl = Math.hypot(nd[0], nd[1]) || 1; nd = [nd[0] / nl, nd[1] / nl];
-      const reach = hw + b.wall_t + Math.max(qa[5] - qa[2], qb[5] - qb[2]) * b.batter + .3;
+      const reach = hw + Math.max(qa[6] == null ? (b.apron || 0) : qa[6], qb[6] == null ? (b.apron || 0) : qb[6]) + b.wall_t + Math.max(qa[5] - qa[2], qb[5] - qb[2]) * b.batter + .3;
       const K = [[a[0] - tg[0] * .6 + nd[0] * hw, a[1] - tg[1] * .6 + nd[1] * hw], [c[0] + tg[0] * .6 + nd[0] * hw, c[1] + tg[1] * .6 + nd[1] * hw],
         [c[0] + tg[0] * .6 - nd[0] * reach, c[1] + tg[1] * .6 - nd[1] * reach], [a[0] - tg[0] * .6 - nd[0] * reach, a[1] - tg[1] * .6 - nd[1] * reach]];
       const i0 = Math.max(0, Math.floor((Math.min(...K.map(k => k[0])) - gx0) / CUT_CELL)), i1 = Math.min(n - 1, Math.ceil((Math.max(...K.map(k => k[0])) - gx0) / CUT_CELL));
@@ -162,5 +162,5 @@ doc.bench_cut = BENCH_CUT;
 fs.writeFileSync(path.resolve(ROOT, out), JSON.stringify(doc));
 console.log('wrote ' + out.split(path.sep).join('/') + ': ' + JSON.stringify(doc.counts) + ' (' + (Date.now() - t0) + ' ms)');
 if (WATER) console.log('water: ' + JSON.stringify(WATER.report));
-if (HILL) console.log('hill: ' + JSON.stringify(Object.assign({}, HILL.report, {why: HILL.report.why ? {clash: HILL.report.why.clash, steep: HILL.report.why.steep, bad: HILL.report.why.bad, uphill: HILL.report.why.uphill} : null, unplaced: HILL.report.unplaced.length + (HILL.report.unplaced.length ? ' (' + HILL.report.unplaced.slice(0, 6).join(', ') + ')' : '')})) + ' by quarter ' + JSON.stringify(by));
+if (HILL) console.log('hill: ' + JSON.stringify(Object.assign({}, HILL.report, {why: HILL.report.why ? {clash: HILL.report.why.clash, bad: HILL.report.why.bad, gully: HILL.report.why.gully, wall: HILL.report.why.wall, row: HILL.report.why.row} : null, unplaced: HILL.report.unplaced.length + (HILL.report.unplaced.length ? ' (' + HILL.report.unplaced.slice(0, 6).join(', ') + ')' : '')})) + ' by quarter ' + JSON.stringify(by));
 module.exports = {doc, T, H, G, TOWN};

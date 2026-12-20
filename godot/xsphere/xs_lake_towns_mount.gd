@@ -69,8 +69,19 @@ func setup(p_region: RefCounted, p_holder: Node3D, table: Array, fit: String) ->
 			"mount_r": float(row.get("mount_r", 3500.0)), "drop_r": float(row.get("drop_r", 6000.0)), "node": null, "failed": false})
 	# the cut: the pins are already the scene's
 	cuts = XsLakeMount.cut_records(pins, func(x: float, z: float) -> Vector2: return Vector2(x, z), fit)
+	# added to the region's cuts, never replacing them: the dam's town (xanadu/xa_theodiga_mount.gd: its terrace benches and its
+	# fields) mounts first, and a replace here dropped its cuts, so the open world's slope stood 7 to 11 m over every terrace
+	# house (2026-12-19). A record of this mount's own (a re-setup) is replaced by key
 	if not cuts.is_empty():
-		region.call("set_town_cuts", cuts)
+		var mine := {}
+		for r_v: Variant in cuts:
+			mine[str((r_v as Dictionary).get("key", ""))] = true
+		var all: Array = []
+		for r_v: Variant in (region.get("town_cuts") as Array):
+			if not mine.has(str((r_v as Dictionary).get("key", ""))):
+				all.append(r_v)
+		all.append_array(cuts)
+		region.call("set_town_cuts", all)
 	# the palette read here, on the main thread, before a worker asks it
 	XaPbrMaterials.get_palette()
 	stats["towns"] = towns.size()

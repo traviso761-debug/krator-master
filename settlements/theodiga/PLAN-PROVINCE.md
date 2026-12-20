@@ -279,8 +279,21 @@ battered podium up to `PODIUM_ROW` (civic 17, work 13 m), a rich house on up to 
 building takes the lowest row that holds it, and no row is cut above the highest built one: 8 rows and the strip hold all 420
 buildings. `test-th-town-world.js` checks that no terrace street stands empty. The town's own ways (terrace streets, stair lanes,
 Bazaar Street) are held to the ground they are drawn on in the region's cut, as the villages' are (`_cut_fields`).
-Open: the region's finest ground cell is 4 m, so its mesh runs from a deck's downhill edge to its wall's top and buries the deck's
-uphill half; the terrace streets read as grass from above.
+**Fronts outward (2026-12-19, the owner: "re-arrange the streets so the facades point outward rather than toward the hills").**
+A row's buildings had stood on its street's downhill side, fronts to the street and the hill, and the town showed only its
+undercrofts' plain backs from below. Now they stand on the uphill side, fronts and street doors on the street and the valley:
+the bench is cut level back from the street under them (every house a flat form), and its wall stands behind them. The verge is
+set per bench point (`pts[6]`): `APRON` (5 m, so the region's 4 m cells fall on level ground) where nothing stands, else past
+the building's back and `BACK_GAP` (1.6 m) to the wall's foot, held to its deepest over a stair flight's run so the flight climbs
+straight behind the houses. A house is not set where its wall would stand over `WALL_MAX` (16 m), a fixed building over
+`WALL_MAX_FIXED` (19 m), or within `ROW_CLEAR` of another row's street; a row nothing stands on is not cut. On the 0.78 band
+the walls behind the houses run 14 to 16 m, those behind the halls and stores on rows 1-2 up to 19 m. 420 buildings, 3,796
+people, 9 rows. Open: the tall walls read as bare grey bands from below (planting, stair landings or a second, lower step
+behind the deep halls would break them up).
+**The region's cut was being dropped.** `xs_lake_towns_mount.gd` replaced the region's town cuts with its own after the dam's
+town had added its benches' and fields' cuts, so in the open world the terrace streets lay under the slope (they read as
+grass) and the fields under its 4 m detail. It now adds to the cuts; a probe found the region's ground within 0.24 m of the
+town's under all 344 houses (7 to 11 m over them before).
 
 **P3 (2026-12-15).** The ground is re-baked with the shelf and terraces stamped (`theodiga_town_ground.gd`, the distant sites
 skipped; it also moved where other sessions' carves landed since 12-13: the lake basins upstream, the gorge's fillet). On it the

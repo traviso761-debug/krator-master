@@ -279,7 +279,8 @@ func build_walls(parent: Node3D) -> void:
 	for b_v: Variant in benches:
 		var B: Dictionary = b_v
 		var P: Array = B["pts"]
-		var hw := float(B["w"]) * 0.5
+		var hw0 := float(B["w"]) * 0.5
+		var ap0 := float(B.get("apron", 0.0))
 		var wt := float(B["wall_t"])
 		var bat := float(B["batter"])
 		for i in range(1, P.size()):
@@ -293,15 +294,19 @@ func build_walls(parent: Node3D) -> void:
 			var dc := float(qb[2])
 			var ta := float(qa[5])
 			var tc := float(qb[5])
+			# the wall's foot: past the street's level verge, each point's own (hill_town.js: pts [6], what stands on the terrace and
+			# BACK_GAP behind it; APRON where nothing does)
+			var hwa := hw0 + (float(qa[6]) if qa.size() > 6 else ap0)
+			var hwc := hw0 + (float(qb[6]) if qb.size() > 6 else ap0)
 			if ta - da < 0.35 and tc - dc < 0.35:
 				continue
 			ta = maxf(ta, da + 0.35)
 			tc = maxf(tc, dc + 0.35)
 			# the face's foot at the street's uphill edge, its top battered back, the coping WALL_T behind
-			var fa := a - na * hw
-			var fc := c - nc * hw
-			var ua := a - na * (hw + (ta - da) * bat)
-			var uc := c - nc * (hw + (tc - dc) * bat)
+			var fa := a - na * hwa
+			var fc := c - nc * hwc
+			var ua := a - na * (hwa + (ta - da) * bat)
+			var uc := c - nc * (hwc + (tc - dc) * bat)
 			var ka := ua - na * wt
 			var kc := uc - nc * wt
 			var ga := fa - na * (wt + (ta - da) * bat)
@@ -342,6 +347,7 @@ func build_walls(parent: Node3D) -> void:
 			if best < 0 or best == 0 or best >= P.size() - 1:
 				continue
 			var q: Array = P[best]
+			var hw := hw0 + (float(q[6]) if q.size() > 6 else ap0)
 			var deck := float(q[2])
 			var rise := float(q[5]) - deck
 			if rise < 0.6:
