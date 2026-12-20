@@ -9,10 +9,12 @@ extends RefCounted
 ##   var pr_s := KLOpal.preset("prismkrummholz", "veteran")
 ##   # or KLPresets.by_name("op.prismkrummholz@veteran")
 ##
-## PORTED:
-##   - prismkrummholz   (wind-sheared S-curved bonsai with tropism, `jin` spires, flat cyan-violet pads)
-##   - opalbark_hero    (fluted opal-bark canopy tree, `card.leaf.photonic` 3-rosette UV mode 2)
-##   - nacrepagoda      (multi-stem tiered parasol domes with hanging `card.prismgum` curtains + grafted `shell.nacre` lathe caps)
+## PORTED (active by default: `prismkrummholz`, `opalbark_hero`):
+##   - prismkrummholz   (wind-sheared S-curved bonsai with tropism, `jin` spires, flat cyan-violet pads, `rock.opal.matrix` bark)
+##   - opalbark_hero    (fluted opal-bark canopy tree, `card.leaf.photonic` 3-rosette UV mode 2, `rock.opal.matrix` bark)
+##
+## KEPT ON ov_opal_flora.gd (`KEEP_KIT`, owner ruling 2026-12-20):
+##   - nacrepagoda      (multi-stem tiered parasol domes with hanging `card.beads.bell` curtains + grafted `shell.nacre` lathe caps)
 ##
 ## NOT PORTED (kept on ov_opal_flora.gd — mineral columns & unbranched obelisks, not branching trees):
 ##   - sintercandelabra (fluted hydrothermal mineral organ-columns + water-catching lathe chalices)
@@ -35,8 +37,10 @@ const MEAN := {
 	"shell.nacre": Vector3(0.684, 0.582, 0.551),
 }
 
-## Species kept on ov_opal_flora.gd (updated after owner review of side-by-side lineup PNGs)
-const KEEP_KIT: Array = []
+## Species kept on ov_opal_flora.gd (owner ruling 2026-12-20):
+##   KLPLANT (2): prismkrummholz, opalbark_hero (both dressed with rock.opal.matrix boulder-opal bark)
+##   Kept on ov_opal_flora.gd (1): nacrepagoda (alongside non-ported sintercandelabra and cryospire)
+const KEEP_KIT: Array = ["nacrepagoda"]
 
 
 static func keeps_kit(key: String) -> bool:
@@ -48,14 +52,16 @@ const SPECIES := {
 		"H": [3.2, 4.8], "R": [2.4, 3.8], "rb": [0.22, 0.44], "boughs": 5,
 		"leaf": [0x78f0f4, 0xb0ccff, 0x8ef8ee, 0xd0b0ff],
 		"bark": [0x8a8aa4, 0x747692, 0xa2a0b8],
-		"card": "card.juniper", "bset": "rock.opal.matrix",
-		"bark_con": 1.35, "bark_sat": 1.25, "untinted_bark": true, "bark_lift": 1.18,
-		"trunk_irid": Color(0.74, 1.22, 1.45, 0.48),
+		"card": "card.juniper",
+		"bset": "core/materials/library/rock.opal.matrix/albedo.jpg", "bark_n": "rock.opal.matrix",
+		"bark_con": 1.68, "bark_sat": 1.32, "bark_tint_lin": Color(0.76, 0.58, 0.50), "btile": 1.8,
+		"trunk_irid": Color(0.68, 1.26, 1.52, 0.42),
 		"leaf_irid": Color(0.65, 1.25, 1.48, 0.58),
 		"lean": [52, 70], "bole": 1.3, "forks": 1, "twigs": 1, "droop": 0.0, "lk": 1.55, "lum": 1.25,
 		"flat": true, "pads": true, "s_bole": true, "pale": true,
 		"bottle": [1.55, 1.25, 1.0],
-		"tropism": Vector3(0.76, 0.52, 0.16), "tropism_e": 0.10},
+		"tropism": Vector3(0.76, 0.52, 0.16), "tropism_e": 0.10,
+		"shader_over": {"trunk_roughness": 0.78}},
 
 	"opalbark_hero": {"name": "Opal-bark canopy tree", "habit": "spread",
 		"H": [8.6, 12.4], "R": [3.8, 5.6], "rb": [0.36, 0.62], "boughs": 6,
@@ -63,11 +69,13 @@ const SPECIES := {
 		"bark": [0x9aa2be, 0x848aa6, 0xb6b4cc],
 		"card": "card.leaf.photonic", "leaf_cells": 1, "leaf_uv_mode": 2,
 		"untinted_leaf": true, "leaf_lift": 1.35,
-		"bset": "bark.prismgum", "bark_con": 1.40, "bark_sat": 1.30, "untinted_bark": true, "bark_lift": 1.25, "btile": 2.2,
-		"trunk_irid": Color(0.68, 1.24, 1.46, 0.55),
+		"bset": "core/materials/library/rock.opal.matrix/albedo.jpg", "bark_n": "rock.opal.matrix",
+		"bark_con": 1.68, "bark_sat": 1.32, "bark_tint_lin": Color(0.76, 0.58, 0.50), "btile": 2.1, "flare": 1.32,
+		"trunk_irid": Color(0.68, 1.26, 1.52, 0.45),
 		"leaf_irid": Color(1.28, 0.82, 1.44, 0.55),
-		"lean": [28, 46], "bole": 2.6, "forks": 3, "twigs": 2, "droop": -0.02, "lk": 1.35, "puff": 1, "pale": true,
-		"bottle": [1.75, 1.40, 1.20, 1.10, 1.04, 1.0]},
+		"lean": [24, 40], "bole": 3.8, "forks": 3, "twigs": 2, "droop": -0.02, "lk": 1.35, "puff": 1, "pale": true,
+		"bottle": [1.35, 1.22, 1.12, 1.05, 1.0],
+		"shader_over": {"trunk_roughness": 0.78}},
 
 	"nacrepagoda": {"name": "Nacre pagoda tree", "habit": "cone",
 		"H": [7.6, 11.2], "R": [2.4, 3.8], "rb": [0.22, 0.36], "stems": 2, "n": 4,

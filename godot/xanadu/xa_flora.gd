@@ -147,12 +147,12 @@ func setup(p_scene: Node3D, p_ground: RefCounted, p_cam: Camera3D) -> bool:
 					lp_st["ms"] = Time.get_ticks_msec() - t1
 					lp_st["cache_hits"] = int(KLPlantLibS.disk_stats["hits"]) - c0
 					h.set("lplant_stats", lp_st)
-			# Opal Valley's natives on KLPLANT (KRATOR_LPLANT_OPAL=1 or <species>,...; off by default): baked here, adopted
+			# Opal Valley's natives on KLPLANT (on by default; KRATOR_LPLANT_OPAL=0 keeps original, <species>,... swaps only those): baked here, adopted
 			# in _adopt_lib after the dresser. The mask is read on a hit too (_lib_from_cache), so loaded() holds either way
 			var lpop_env := OS.get_environment("KRATOR_LPLANT_OPAL").strip_edges()
-			if lpop_env != "" and lpop_env != "0" and XaOpal.loaded() \
+			if lpop_env != "0" and XaOpal.loaded() \
 					and not OS.get_environment("KRATOR_XA_SKIP").split(",", false).has("opal"):
-				var op_sp := PackedStringArray(["*"]) if lpop_env == "1" else lpop_env.split(",", false)
+				var op_sp := PackedStringArray(["*"]) if (lpop_env == "" or lpop_env == "1") else lpop_env.split(",", false)
 				var op_job := Swap.plan(h.get("protos"), h.get("by_species"), Swap.keys_for(op_sp, "op."), "op.", Swap.STAGE_TIERS)
 				if not op_job.is_empty():
 					var op_t0 := Time.get_ticks_msec()
@@ -455,8 +455,8 @@ func _adopt_lib() -> void:
 			var oh_lp_st := {}
 			var oh_lp_ms := 0
 			var lpo_env := OS.get_environment("KRATOR_LPLANT_OIDONG").strip_edges()
-			if lpo_env != "" and lpo_env != "0":
-				var sp_list := PackedStringArray(["*"]) if lpo_env == "1" else lpo_env.split(",", false)
+			if lpo_env != "0":
+				var sp_list := PackedStringArray(["*"]) if (lpo_env == "" or lpo_env == "1") else lpo_env.split(",", false)
 				var oh_job := Swap.plan(P, B, Swap.keys_for(sp_list, "oi."), "oi.", Swap.STAGE_TIERS)
 				if not oh_job.is_empty():
 					var oh_t0 := Time.get_ticks_msec()
@@ -2874,21 +2874,72 @@ var wildflowers: Node3D = null
 
 
 func _ensure_wildflowers() -> void:
-	var mode := OS.get_environment("KRATOR_XA_WILDFLOWERS")
-	if wildflowers != null or cam == null or mode == "" or mode == "0":
+	var mode := OS.get_environment("KRATOR_XA_WILDFLOWERS").strip_edges()
+	if wildflowers != null or cam == null or region == null or mode == "0":
+		return
+	var skip := OS.get_environment("KRATOR_XA_SKIP").split(",", false)
+	var xa_on := mode != "" and mode != "0"
+	var oi_on := OS.get_environment("KRATOR_OIDONG_WILDFLOWERS").strip_edges() != "0" and not skip.has("oh") and XaOH.load_masks()
+	var op_on := OS.get_environment("KRATOR_OPAL_WILDFLOWERS").strip_edges() != "0" and not skip.has("opal") and XaOpal.load_mask()
+	if not xa_on and not oi_on and not op_on:
 		return
 	wildflowers = (load("res://krator/wildflowers/wildflowers.gd") as Script).new()
 	wildflowers.name = "Wildflowers"
 	# a layout and a palette ("clusters,iridescent"); psychedelic alone means its carpets
 	var mw := mode.split(",", false)
-	var lay := "clusters" if mw.has("clusters") or mw.has("psychedelic") else "scatter"
-	var pal := "psychedelic" if mw.has("psychedelic") else ("iridescent" if mw.has("iridescent") else "meadow")
-	# the far field to 400 m: each drift a stipple of its colours on the land, so the flowers read from afar
-	var opts := {"layout": lay, "palette": pal, "far_r": 1000.0}
-	wildflowers.call("configure", opts)
+	var lay := ("clusters" if mw.has("clusters") or mw.has("psychedelic") else "scatter") if xa_on else "clusters"
+	var xa_pal := "psychedelic" if mw.has("psychedelic") else ("iridescent" if mw.has("iridescent") else "meadow")
+	var pal := xa_pal if xa_on else "pastel"
 	var g := ground
-	wildflowers.call("setup", 7, _eye(), 60.0, func(x: float, z: float) -> float: return float(g.call("height_at", x, z)),
-		func(x: float, z: float) -> bool: return not (g.call("lake_at", x, z) as Dictionary).is_empty())
+	var reg := region
+	var active_fn := func(at: Vector2, reach: float) -> bool:
+		if xa_on:
+			return true
+		var sp: Vector2 = reg.call("scene_to_sphere", at.x, at.y)
+		if op_on and XaOpal.d_at(sp.x, sp.y) <= reach + XaOpal.band + XaOpal.jitter + 40.0:
+			return true
+		if oi_on and XaOH.d_at("oidong", sp.x, sp.y) <= reach + XaOH.band + XaOH.jitter + 40.0:
+			return true
+		return false
+	var palette_fn := func(x: float, z: float) -> String:
+		var sp: Vector2 = reg.call("scene_to_sphere", x, z)
+		var u := KRand.unit(KRand.cell(7919, int(floor(x * 1.7)), int(floor(z * 1.7))))
+		if op_on:
+			var w_op := XaOpal.weight(sp.x, sp.y)
+			if w_op > 0.0:
+				var glac_k := smoothstep(0.05, 0.55, XaOpal.along(sp.x, sp.y)) * 0.78 + 0.22
+				if u < w_op * glac_k:
+					return "opalescent"
+		if oi_on:
+			var w_oi := XaOH.oidong_weight(sp.x, sp.y)
+			if w_oi > 0.0 and u < w_oi:
+				return "pastel"
+		return xa_pal if xa_on else ""
+	var height_fn := func(x: float, z: float) -> float: return float(g.call("height_at", x, z))
+	var water_fn := func(x: float, z: float) -> bool:
+		if not (g.call("lake_at", x, z) as Dictionary).is_empty():
+			return true
+		if float(g.call("wet_at", x, z)) > 0.94:
+			return true
+		if _in_house(x, z, 0.0):
+			return true
+		if float(g.call("height_at", x, z)) > snow_m - 80.0:
+			return true
+		var dhx := float(g.call("height_at", x + 2.0, z)) - float(g.call("height_at", x - 2.0, z))
+		var dhz := float(g.call("height_at", x, z + 2.0)) - float(g.call("height_at", x, z - 2.0))
+		return dhx * dhx + dhz * dhz > 1.52 * 1.52
+	wildflowers.call("setup", 7, _eye(), 60.0, height_fn, water_fn)
+	var opts := {
+		"layout": lay,
+		"palette": pal,
+		"coverage": 0.14,
+		"cluster_m": 44.0,
+		"scatter_k": 0.28,
+		"far_r": 900.0,
+		"active_fn": active_fn,
+		"palette_fn": palette_fn,
+	}
+	wildflowers.call("configure", opts)
 	add_child(wildflowers)
 	wildflowers.call("follow", _eye)
 
@@ -2915,6 +2966,8 @@ func settle() -> void:
 	if loading():
 		return
 	super.settle()
+	if wildflowers != null and cam != null and region != null:
+		wildflowers.call("settle_at", _eye())
 
 
 ## the camera in the scene frame (x, z)

@@ -17,6 +17,7 @@ const XaDreamAir := preload("res://xanadu/xa_dream_air.gd")
 const XaFauna := preload("res://xanadu/xa_fauna.gd")
 const SamplerScript := preload("res://krator/biome_testbed_sampler.gd")
 const GlacierIceShader := preload("res://shaders/ov_glacier_ice.gdshader")
+const Wildflowers := preload("res://krator/wildflowers/wildflowers.gd")
 
 const LOTUS_CELL := Rect2(0.021, 0.361, 0.314, 0.273)
 const RACEME_CELL := Rect2(0.352, 0.670, 0.301, 0.303)
@@ -97,9 +98,9 @@ func _ensure_shared_assets() -> void:
 		OvOpalFlora.build_prototypes(_opal_protos, _opal_by_species)
 		OvOpalFlora.dress_materials(_opal_protos, _repo_root(), _tex_cache, 1.02)
 		var lpop_env := OS.get_environment("KRATOR_LPLANT_OPAL").strip_edges()
-		if lpop_env != "" and lpop_env != "0":
+		if lpop_env != "0":
 			var Swap := load("res://krator/lplant/lplant_swap.gd") as Script
-			var sp_list := PackedStringArray(["*"]) if lpop_env == "1" else lpop_env.split(",", false)
+			var sp_list := PackedStringArray(["*"]) if (lpop_env == "" or lpop_env == "1") else lpop_env.split(",", false)
 			var op_keys: PackedStringArray = Swap.call("keys_for", sp_list, "op.")
 			if not op_keys.is_empty():
 				var st: Dictionary = Swap.call("swap_protos", _opal_protos, _opal_by_species, op_keys, 7, "op.", Swap.get("STAGE_TIERS"), {"opal_dressed": true})
@@ -143,6 +144,8 @@ func apply_station(station_id: String, world_root: Node3D, sampler: RefCounted, 
 	if station_id == "glacier":
 		_build_glacier_ice_portal(sampler, lib_dir)
 	_populate_opal_flora(station_id, sampler, stats)
+	if cam != null and world_root.get_node_or_null("Terrain") != null and OS.get_environment("KRATOR_OPAL_WILDFLOWERS").strip_edges() != "0":
+		_populate_opal_wildflowers(station_id, sampler, cam, stats)
 	_populate_opal_fauna(station_id, sampler, stats)
 	_ensure_opaline_air(cam, station_id)
 	last_stats = stats
@@ -2030,3 +2033,51 @@ func _populate_opal_fauna(station_id: String, sampler: RefCounted, stats: Dictio
 	stats["fauna_total"] = tot
 	stats["fauna_species"] = counts.size()
 	stats["fauna_by_species"] = counts
+
+
+func _populate_opal_wildflowers(station_id: String, sampler: RefCounted, cam: Camera3D, stats: Dictionary) -> void:
+	if _opal_root == null or sampler == null or cam == null:
+		return
+	var cov := 0.15
+	var den := 1.0
+	var far_r := 750.0
+	match station_id:
+		"riftmouth":
+			cov = 0.15
+			den = 0.95
+			far_r = 750.0
+		"upperbed":
+			cov = 0.13
+			den = 0.85
+			far_r = 700.0
+		"glacier":
+			cov = 0.08
+			den = 0.28
+			far_r = 340.0
+	var wf: Node3D = Wildflowers.new()
+	wf.name = "OpalWildflowers"
+	var height_fn := func(x: float, z: float) -> float:
+		return float(sampler.call("terrain_h", x, z))
+	var water_fn := func(x: float, z: float) -> bool:
+		if _on_glacier_ice(station_id, x, z, sampler):
+			return true
+		var th := float(sampler.call("terrain_h", x, z))
+		if float(sampler.call("water_h", x, z)) > th - 0.14:
+			return true
+		return float(sampler.call("slope", x, z)) > 0.38
+	var start_xz := Vector2(cam.global_position.x, cam.global_position.z)
+	wf.call("setup", 6113 + station_id.hash(), start_xz, 56.0, height_fn, water_fn)
+	wf.call("configure", {
+		"palette": "opalescent",
+		"layout": "clusters",
+		"coverage": cov,
+		"cluster_m": 40.0,
+		"scatter_k": 0.30,
+		"density": den,
+		"far_r": far_r,
+	})
+	_opal_root.add_child(wf)
+	wf.call("rebuild")
+	stats["wildflowers"] = wf.get("stats")
+	wf.call("follow", func() -> Vector2:
+		return Vector2(cam.global_position.x, cam.global_position.z) if is_instance_valid(cam) else wf.get("centre"))

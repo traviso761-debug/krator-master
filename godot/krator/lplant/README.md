@@ -334,12 +334,14 @@ and branch counts plus `uniq_norm = 5/5` distinct vertex-normalized signatures (
 | `opalbark_hero` | 8.6-12.4 | 11.7 | 3.8-5.6 | 5.3 | `[12362, 6046, 3262]` | 1144 | 58 | Swapped (`leaf_uv_mode = 2`) |
 | `prismkrummholz` | 3.2-4.8 | 4.3 | 2.4-3.8 | 3.4 | `[4114, 3134, 2614]` | 392 | 20 | Swapped |
 
-### Placed prototype totals & timings vs old libraries
-- `ov_flora` (`oidong.tscn` / `oidong_test.gd`, `KRATOR_LPLANT_OIDONG=*`): **128 prototypes of 16 species**, **537,304 tris** vs kit's **877,746 tris** (-38.8%), **20.8 s cold / 455-521 ms warm** (`1,545-1,654 ms` in RTX scene launches).
-- `ov_station_look` (`biome_testbed.tscn --biome=opalvalley`, `KRATOR_LPLANT_OPAL=*`): **26 prototypes of 3 species**, **83,234 tris** vs old **14,470 tris**, **8.3 s cold**.
-- `xa_flora` Opal (`xanadu_opal_test.gd`, `KRATOR_LPLANT_OPAL=*`): **26 prototypes of 3 species**, **83,234 tris** vs old **14,470 tris**, **1,549-1,587 ms warm on worker**, **10 far impostors**.
-- `xa_flora` Oidong/High Rift (`xanadu_oh_flora_test.gd`, `KRATOR_LPLANT_OIDONG=*`): **20 prototypes of 4 species**, **77,896 tris** vs old **12,416 tris**, **13.2 s cold / 958-991 ms warm on worker**, **0.11 ms main-thread merge**.
-- Opal Valley 5-station RTX telemetry (1600x900, noon / dusk): `glacier` 26 FPS (1.27M tris) / 5 FPS (1.38M tris); `upperbed` 2 FPS (7.62M tris, warmup) / 30 FPS (7.70M tris); `middlebed` 26 FPS (5.57M tris) / 3 FPS (5.45M tris); `lowerbed` 10 FPS (7.44M tris) / 22 FPS (7.45M tris); `riftmouth` 17 FPS (6.41M tris) / 15 FPS (6.40M tris).
+### Placed prototype totals & timings vs old libraries (default ON, owner ruling 2026-12-20)
+- Both switches default **ON** (`!= "0"`):
+  - `KRATOR_LPLANT_OIDONG` (14 active KLPLANT species: `cedar`, `temple_cedar`, `cherry`, `shangri_cherry`, `bamboo`, `jade_bamboo`, `camphor`, `ginkgo`, `hazeblossom`, `lattice`, `maple`, `rift_larch`, `wisteria`, `marblebirch`; 9 in `KEEP_KIT`: `bellpod`, `bodhi`, `chalice`, `cloudpad`, `cloudpine`, `mossball`, `pagodafir`, `stupa`, `topiary`).
+  - `KRATOR_LPLANT_OPAL` (2 active KLPLANT species dressed with warm ironstone `rock.opal.matrix` boulder-opal bark: `prismkrummholz`, `opalbark_hero`; `nacrepagoda` in `KEEP_KIT` alongside non-ported `sintercandelabra` and `cryospire`).
+- `ov_flora` (`oidong.tscn` / `oidong_test.gd`, default ON): **72 prototypes of 9 species**, **378,488 triangles** vs kit's **252,410 triangles** (`529-615 ms` warm headless, `2,067 ms` RTX).
+- `ov_station_look` (`biome_testbed.tscn --biome=opalvalley`, default ON): **18 prototypes of 2 species**, **47,722 triangles** vs old **6,604 triangles** (`1,115 ms` RTX).
+- `xa_flora` Opal (`xanadu_opal_test.gd`, default ON): **18 prototypes of 2 species**, **47,722 triangles** vs old **6,604 triangles** (`534-702 ms` warm on worker, **7 far impostors**).
+- `xa_flora` Oidong/High Rift (`xanadu_oh_flora_test.gd`, default ON): **20 prototypes of 4 species**, **77,896 triangles** vs old **12,416 triangles** (`921 ms` warm on worker, `_merge_oh` **0.15-0.50 ms** on main thread).
 
 ### Non-ported species & `KEEP_KIT` decisions
 - **Not ported (non-branching forms kept on kit / `oh_flora.gd` / `ov_opal_flora.gd`)**:
@@ -349,11 +351,13 @@ and branch counts plus `uniq_norm = 5/5` distinct vertex-normalized signatures (
   - `cold_hearth_spindle` (limpet-foot geothermal heat-pipe radiator rosette)
   - `sintercandelabra` (fluted hydrothermal mineral organ-columns + water-catching lathe chalices)
   - `cryospire` (unbranched subnival translucent hyalite bract obelisk)
-- **Kept on kit (`KEEP_KIT = ["chalice", "bellpod"]` in `lplant_oidong.gd`, after lineup inspection)**:
-  - `chalice`: kit's sculpted bowl clearly beats single-sheet L-system pads + hanging strands.
-  - `bellpod`: `card.beads.bell` is a 1x1 hanging bead sheet with no horizontal canopy leaf cards, so the kit's dual-material umbrella canopy + pink bead curtains win.
+- **Kept on original kits (`KEEP_KIT`, owner ruling 2026-12-20)**:
+  - `lplant_oidong.gd` (9): `bellpod`, `bodhi`, `chalice`, `cloudpad`, `cloudpine`, `mossball`, `pagodafir`, `stupa`, `topiary`
+  - `lplant_opal.gd` (1): `nacrepagoda`
 
 ### Visual polish & verification notes
-- All 7 headless gates pass 100%: `lplant_test.gd` (54/54), `oidong_test.gd` default & `*` (101/101), `xanadu_opal_test.gd` default & `*` (18/18), `xanadu_oh_flora_test.gd` default & `*` (17/17).
-- Lowered `card.blossom` alpha scissor (`0.80` -> `0.50`) and switched `cherry`/`shangri_cherry` to `card.blossom.cherry` (`leaf_uv_mode = 1`); switched `nacrepagoda` curtains from `card.prismgum` (near-zero linear blue clamped olive-green) to `card.beads.bell` with shorter drapes between `shell.nacre` tiers.
-- Note on `lplant_shots.gd --mode=sphere_biomes`: the station JSONs store drawn sphere-frame coordinates rather than scene-frame coordinates, so those jumps landed in Xanadu's conifer/meadow forest (`oidong.tscn` and `biome_testbed.tscn --biome=opalvalley` verified the true biome stations). `sphere_dusk` confirmed zero night/dusk bioluminescence emission, and `sphere_snow` confirmed crisp snow frosting on upper faces only.
+- All 4 headless gates pass 100%: `lplant_test.gd` (59/59, including wildflower palette & spatial tests), `oidong_test.gd` (101/101), `xanadu_opal_test.gd` (18/18), `xanadu_oh_flora_test.gd` (17/17).
+- Lowered `card.blossom` alpha scissor (`0.80` -> `0.50`) and switched `cherry`/`shangri_cherry` to `card.blossom.cherry` (`leaf_uv_mode = 1`).
+- Matched `prismkrummholz` and `opalbark_hero` bark to `rock.opal.matrix`'s warm rusty-cinnamon Queensland ironstone boulder-opal hue (`bark_tint_lin = Color(0.76, 0.58, 0.50)`, `bark_con = 1.68`, `bark_sat = 1.32`); relaxed `opalbark_hero` `flare` (`1.68` -> `1.32`), `bottle`, and raised `bole` (`2.6` -> `3.8 m`) to expose the primary fork cleanly without ankle pinch.
+- Balanced `marblebirch` (`bark_tint_lin = Color(1.02, 0.96, 0.94)`, `bark_con = 1.75`, `bark_sat = 1.35`, removed `ambient_k = 0.45`) so it reads slightly richer than the original without darkening to grey.
+- RTX Vulkan Forward+ lineups (`lineup_op`, `lineup_oi`), `oidong.tscn`, `biome_testbed.tscn` (`oidong` & `opalvalley`), and `xanadu_open.tscn` (`oh_frame: oidong/valley` & Opal `middlebed`, default env) all visually inspected.

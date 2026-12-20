@@ -125,6 +125,19 @@ static func weight(sx: float, sz: float) -> float:
 	return 1.0 - smoothstep(-band, band, d + (n - 0.5) * 2.0 * jitter)
 
 
+## Oidong Valley's weight alone (400 m ecotone, excluding High Rift's dry axial steppe)
+static func oidong_weight(sx: float, sz: float) -> float:
+	var d := d_at("oidong", sx, sz)
+	if d > band + jitter + 10.0:
+		return 0.0
+	if d < -(band + jitter + 10.0):
+		return 1.0
+	if band <= 0.0:
+		return 1.0 if d < 0.0 else 0.0
+	var n := Smp.vnoise2(sx / 460.0, sz / 460.0, 8811) * 0.7 + Smp.vnoise2(sx / 140.0, sz / 140.0, 8813) * 0.3
+	return 1.0 - smoothstep(-band, band, d + (n - 0.5) * 2.0 * jitter)
+
+
 ## the station whose pools a point takes: the nearest, its distance dithered by u over DITHER
 static func station_at(sx: float, sz: float, u: float) -> String:
 	var p := Vector2(sx, sz)

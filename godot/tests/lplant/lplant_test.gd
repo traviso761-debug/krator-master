@@ -430,6 +430,98 @@ func _process(_dt: float) -> bool:
 	var fm: MultiMeshInstance3D = w3.get("_mm_far")
 	ok("  the far patches draw with wildflower_far.gdshader", fm != null and fm.material_override is ShaderMaterial
 		and (fm.material_override as ShaderMaterial).shader.resource_path.ends_with("wildflower_far.gdshader"))
+	# PASTEL (Oidong Valley) & OPALESCENT (Opal Valley) palettes + spatial palette_fn/active_fn checks
+	var wp: Node3D = WF.new()
+	wp.call("configure", {"layout": "clusters", "coverage": 0.14, "palette": "pastel", "far_r": 120.0})
+	wp.call("setup", 7, Vector2(0.0, 0.0), 40.0, func(_x: float, _z: float) -> float: return 0.0)
+	var rp: Dictionary = wp.call("_compute", Vector2(0.0, 0.0))
+	var bp_h: PackedFloat32Array = rp["heads"]
+	var bp_s: PackedFloat32Array = rp["spikes"]
+	var bp_f: PackedFloat32Array = rp["far"]
+	var p_bad_style := 0
+	var p_bad_sat := 0
+	for i in range(0, bp_h.size(), 16):
+		var st_p := int(floor(bp_h[i + 15] + 0.001)) / 4
+		if st_p != 1:
+			p_bad_style += 1
+		var c_p := Color(bp_h[i + 12], bp_h[i + 13], bp_h[i + 14]).linear_to_srgb()
+		if c_p.s > 0.48 or c_p.v < 0.85:
+			p_bad_sat += 1
+	var p_neg_a := 0
+	for i in range(0, bp_f.size(), 16):
+		if bp_f[i + 15] < 0.0:
+			p_neg_a += 1
+	ok("pastel palette (Oidong): pale high-value low-sat flowers with style=1 (%d heads, %d spikes)" % [bp_h.size() / 16, bp_s.size() / 16],
+		(bp_h.size() + bp_s.size()) / 16 > 200 and p_bad_style == 0 and p_bad_sat == 0 and bp_f.size() > 0 and p_neg_a == 0,
+		"bad_style=%d bad_sat=%d neg_far=%d" % [p_bad_style, p_bad_sat, p_neg_a])
+	var m_hi_sat := 0
+	for i in range(0, b1.size(), 16):
+		var c_m := Color(b1[i + 12], b1[i + 13], b1[i + 14]).linear_to_srgb()
+		if c_m.s > 0.70:
+			m_hi_sat += 1
+	ok("  negative: meadow palette contains high-saturation blooms (%d)" % m_hi_sat, m_hi_sat > 20)
+
+	var wo: Node3D = WF.new()
+	wo.call("configure", {"layout": "clusters", "coverage": 0.14, "palette": "opalescent", "far_r": 120.0})
+	wo.call("setup", 7, Vector2(0.0, 0.0), 40.0, func(_x: float, _z: float) -> float: return 0.0)
+	var ro: Dictionary = wo.call("_compute", Vector2(0.0, 0.0))
+	var bo_h: PackedFloat32Array = ro["heads"]
+	var bo_s: PackedFloat32Array = ro["spikes"]
+	var bo_f: PackedFloat32Array = ro["far"]
+	var o_bad_style := 0
+	var o_green := 0
+	for i in range(0, bo_h.size(), 16):
+		var st_o := int(floor(bo_h[i + 15] + 0.001)) / 4
+		if st_o != 2:
+			o_bad_style += 1
+		var c_o := Color(bo_h[i + 12], bo_h[i + 13], bo_h[i + 14])
+		if c_o.s > 0.45 and c_o.h > 0.21 and c_o.h < 0.44 and c_o.g > c_o.r and c_o.g > c_o.b:
+			o_green += 1
+	var o_pos_a := 0
+	for i in range(0, bo_f.size(), 16):
+		if bo_f[i + 15] >= 0.0:
+			o_pos_a += 1
+	ok("opalescent palette (Opal Valley): style=2, non-green, far patches flagged a<0 (%d heads, %d spikes, %d far)" % [bo_h.size() / 16, bo_s.size() / 16, bo_f.size() / 16],
+		(bo_h.size() + bo_s.size()) / 16 > 200 and o_bad_style == 0 and o_green == 0 and bo_f.size() > 0 and o_pos_a == 0,
+		"bad_style=%d green=%d pos_far=%d" % [o_bad_style, o_green, o_pos_a])
+
+	var wm: Node3D = WF.new()
+	wm.call("configure", {"layout": "scatter", "palette": "meadow", "far_r": 120.0})
+	wm.set("palette_fn", func(x: float, _z: float) -> String:
+		if x < -2.0:
+			return "pastel"
+		if x > 2.0:
+			return "opalescent"
+		return "")
+	wm.call("setup", 7, Vector2(0.0, 0.0), 25.0, func(_x: float, _z: float) -> float: return 0.0)
+	var rm: Dictionary = wm.call("_compute", Vector2(0.0, 0.0))
+	var bm_h: PackedFloat32Array = rm["heads"]
+	var m_left := 0
+	var m_right := 0
+	var m_mid := 0
+	var m_bad := 0
+	for i in range(0, bm_h.size(), 16):
+		var fx := bm_h[i + 3]
+		var st_m := int(floor(bm_h[i + 15] + 0.001)) / 4
+		if fx < -2.0:
+			m_left += 1
+			if st_m != 1:
+				m_bad += 1
+		elif fx > 2.0:
+			m_right += 1
+			if st_m != 2:
+				m_bad += 1
+		else:
+			m_mid += 1
+	ok("spatial palette_fn mixes pastel (left) and opalescent (right) with empty strip kept clear",
+		m_left > 50 and m_right > 50 and m_mid == 0 and m_bad == 0, "left=%d right=%d mid=%d bad=%d" % [m_left, m_right, m_mid, m_bad])
+	wm.set("active_fn", func(_at: Vector2, _reach: float) -> bool: return false)
+	var r_off: Dictionary = wm.call("_compute", Vector2(0.0, 0.0))
+	ok("  negative: active_fn=false emits zero heads, spikes, and far patches",
+		(r_off["heads"] as PackedFloat32Array).is_empty() and (r_off["spikes"] as PackedFloat32Array).is_empty() and (r_off["far"] as PackedFloat32Array).is_empty())
+	wp.free()
+	wo.free()
+	wm.free()
 	w3.free()
 	w1.free()
 	w2.free()
@@ -463,9 +555,10 @@ func _process(_dt: float) -> bool:
 	# the swap runs on the library's worker after the library's build cache (krator/kbuild_cache.gd), on a hit or a build
 	var i_after := xf.find("==== AFTER THE LIBRARY")
 	var i_swap := xf.find("Swap.bake(lp_job, 7)")
-	ok("xa_flora's switches: the trees on by default and swapped on the library's worker after its cache (KRATOR_LPLANT_TREES=0 keeps the kit's), the flowers off unless asked",
+	ok("xa_flora's switches: the trees on by default and swapped on the library's worker after its cache (KRATOR_LPLANT_TREES=0 keeps the kit's), general Xanadu flowers off unless asked, Oidong/Opal flowers on by default",
 		xf.contains("KRATOR_LPLANT_TREES") and xf.contains("lt_env != \"0\"") and i_after > 0 and i_swap > i_after
-		and xf.contains("KRATOR_XA_WILDFLOWERS") and xf.contains("mode == \"\" or mode == \"0\""))
+		and xf.contains("KRATOR_XA_WILDFLOWERS") and xf.contains("KRATOR_OIDONG_WILDFLOWERS") and xf.contains("KRATOR_OPAL_WILDFLOWERS")
+		and xf.contains("mode != \"\" and mode != \"0\""))
 
 	# OIDONG & HIGH RIFT SPECIES (lplant_oidong.gd, prefix "oi.")
 	var KLOi: Script = load("res://krator/lplant/lplant_oidong.gd")
@@ -632,10 +725,23 @@ func _process(_dt: float) -> bool:
 		and ((fx_protos["op|sintercandelabra|s3|2"]["parts"] as Array)[0] as Dictionary)["mesh"] == kmesh
 		and (Swap.call("keys_for", PackedStringArray(["ginkgo"]), "op.") as PackedStringArray).is_empty())
 
-	# Switches for Oidong and Opal are present and OFF by default
-	ok("xa_flora's Oidong/Opal switches exist and are off by default",
-		xf.contains("KRATOR_LPLANT_OIDONG") and xf.contains("KRATOR_LPLANT_OPAL")
-		and OS.get_environment("KRATOR_LPLANT_OIDONG") == "" and OS.get_environment("KRATOR_LPLANT_OPAL") == "")
+	# Switches for Oidong and Opal are present and ON by default, matching the 2026-12-20 KEEP_KIT ruling
+	var oi_sw_keys: PackedStringArray = Swap.call("keys_for", PackedStringArray(["*"]), "oi.")
+	var op_sw_keys: PackedStringArray = Swap.call("keys_for", PackedStringArray(["*"]), "op.")
+	var oi_kept_ok := true
+	for kk: String in ["bellpod", "bodhi", "chalice", "cloudpad", "cloudpine", "mossball", "pagodafir", "stupa", "topiary"]:
+		if oi_sw_keys.has(kk):
+			oi_kept_ok = false
+	var oi_kept_on := true
+	for kw: String in ["cedar", "temple_cedar", "cherry", "shangri_cherry", "bamboo", "jade_bamboo", "camphor", "ginkgo", "hazeblossom", "lattice", "maple", "rift_larch", "wisteria", "marblebirch"]:
+		if not oi_sw_keys.has(kw):
+			oi_kept_on = false
+	ok("Oidong/Opal ruling: 14 oi.* and 2 op.* swapped, KEEP_KIT excluded, xa_flora switches ON by default",
+		oi_sw_keys.size() == 14 and oi_kept_ok and oi_kept_on
+		and op_sw_keys.size() == 2 and op_sw_keys.has("opalbark_hero") and op_sw_keys.has("prismkrummholz") and not op_sw_keys.has("nacrepagoda")
+		and xf.contains("KRATOR_LPLANT_OIDONG") and xf.contains("KRATOR_LPLANT_OPAL")
+		and xf.contains("lpo_env != \"0\"") and xf.contains("lpop_env != \"0\""),
+		"oi=%s op=%s" % [str(oi_sw_keys), str(op_sw_keys)])
 
 	print("%d passed, %d failed" % [passes, fails])
 	quit(1 if fails > 0 else 0)

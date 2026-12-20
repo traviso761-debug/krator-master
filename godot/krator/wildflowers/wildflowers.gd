@@ -43,6 +43,42 @@ const MIXES := [
 	[["yellow", 0.45], ["white", 0.25], ["red", 0.2], ["magenta", 0.1]],
 ]
 
+## Oidong Valley pale pastel wildflowers (low-to-moderate saturation, luminous Shangri-La meadow tones)
+const PASTEL_FLOWERS := {
+	"blush": [DAISY, Color8(248, 206, 220), Vector2(0.52, 0.82), Vector2(0.065, 0.092)],
+	"powder_blue": [POPPY, Color8(186, 216, 248), Vector2(0.60, 0.92), Vector2(0.078, 0.108)],
+	"lavender": [SPIKE, Color8(214, 196, 246), Vector2(0.88, 1.28), Vector2(0.062, 0.084)],
+	"primrose": [STAR, Color8(250, 238, 184), Vector2(0.48, 0.76), Vector2(0.056, 0.082)],
+	"peach": [POPPY, Color8(250, 214, 194), Vector2(0.56, 0.86), Vector2(0.072, 0.100)],
+	"pearl": [DAISY, Color8(248, 245, 240), Vector2(0.52, 0.82), Vector2(0.065, 0.090)],
+}
+
+const PASTEL_MIXES := [
+	[["blush", 0.60], ["pearl", 0.24], ["lavender", 0.16]],
+	[["powder_blue", 0.56], ["pearl", 0.26], ["primrose", 0.18]],
+	[["primrose", 0.54], ["peach", 0.26], ["pearl", 0.20]],
+	[["lavender", 0.52], ["blush", 0.28], ["powder_blue", 0.20]],
+	[["peach", 0.50], ["blush", 0.26], ["primrose", 0.24]],
+]
+
+## Opal Valley opalescent wildflowers (milky aqua, nacre rose, amethyst violet, harlequin blue, fire opal)
+const OPAL_FLOWERS := {
+	"milk_aqua": [POPPY, Color8(164, 236, 246), Vector2(0.60, 0.94), Vector2(0.080, 0.110)],
+	"nacre_rose": [DAISY, Color8(246, 214, 234), Vector2(0.54, 0.84), Vector2(0.068, 0.095)],
+	"opal_violet": [SPIKE, Color8(198, 172, 250), Vector2(0.92, 1.32), Vector2(0.064, 0.086)],
+	"harlequin_blue": [POPPY, Color8(152, 204, 252), Vector2(0.58, 0.90), Vector2(0.076, 0.106)],
+	"fire_opal": [STAR, Color8(252, 192, 148), Vector2(0.52, 0.80), Vector2(0.060, 0.086)],
+	"pearl_opal": [DAISY, Color8(238, 246, 252), Vector2(0.54, 0.84), Vector2(0.066, 0.092)],
+}
+
+const OPAL_MIXES := [
+	[["milk_aqua", 0.56], ["pearl_opal", 0.24], ["opal_violet", 0.20]],
+	[["nacre_rose", 0.54], ["pearl_opal", 0.24], ["milk_aqua", 0.22]],
+	[["harlequin_blue", 0.52], ["opal_violet", 0.26], ["pearl_opal", 0.22]],
+	[["fire_opal", 0.48], ["nacre_rose", 0.28], ["pearl_opal", 0.24]],
+	[["opal_violet", 0.50], ["harlequin_blue", 0.26], ["nacre_rose", 0.24]],
+]
+
 var seed := 7
 var centre := Vector2.ZERO
 var radius := 40.0
@@ -59,6 +95,10 @@ var scatter_k := 0.15
 ## light, as the prism gum's leaves do) or "psychedelic" (Xanadu: each carpet one saturated hue turning in
 ## soft rings toward its heart, drifting slowly in time; the meadow's flowers between the carpets)
 var palette := "meadow"
+## optional per-point palette selector func(x, z) -> String ("pastel", "opalescent", "meadow", "iridescent", "psychedelic", or "" to skip)
+var palette_fn: Callable
+## optional active-region gate func(at: Vector2, reach: float) -> bool (skips work outside biome regions)
+var active_fn: Callable
 ## points well inside a carpet (one in 23 x 23 grid cells), for a camera to find one
 var cluster_points := PackedVector2Array()
 ## the far field (the owner, 2026-12-17: "visible on the landscape at a distance"): out to far_r (0: none) every drift or
@@ -130,7 +170,18 @@ func follow(p_eye: Callable) -> void:
 	set_process(true)
 
 
+func _sync_origin() -> void:
+	if not is_inside_tree():
+		return
+	var orig := -global_position
+	if _mat != null:
+		_mat.set_shader_parameter("stream_origin", orig)
+	if _mat_far != null:
+		_mat_far.set_shader_parameter("stream_origin", orig)
+
+
 func _process(_dt: float) -> void:
+	_sync_origin()
 	if _task != -1:
 		if WorkerThreadPool.is_task_completed(_task):
 			WorkerThreadPool.wait_for_task_completion(_task)
@@ -153,6 +204,14 @@ func settle() -> void:
 		_apply(_res)
 
 
+## join any running worker and ensure the ring is built synchronously at p_centre (used after camera jumps)
+func settle_at(p_centre: Vector2) -> void:
+	settle()
+	if stats.is_empty() or p_centre.distance_to(centre) > radius * move_k:
+		centre = p_centre
+		_apply(_compute(p_centre))
+
+
 func _exit_tree() -> void:
 	if _task != -1:
 		WorkerThreadPool.wait_for_task_completion(_task)
@@ -170,6 +229,7 @@ func _apply(R: Dictionary) -> void:
 		if _meshes.size() < 3:
 			_meshes.append(_far_mesh())
 		_mm_far = _fill(_mm_far, "Far", _meshes[2], R["far"], at, _mat_far, far_r)
+	_sync_origin()
 	cluster_points = R["cpts"]
 	stats = R["stats"]
 
@@ -178,6 +238,9 @@ func _apply(R: Dictionary) -> void:
 ## reads only this node's settings, the noise it makes and the two callables)
 func _compute(at: Vector2) -> Dictionary:
 	var t0 := Time.get_ticks_msec()
+	var reach := maxf(radius, far_r)
+	if active_fn.is_valid() and not bool(active_fn.call(at, reach)):
+		return {"centre": at, "heads": PackedFloat32Array(), "spikes": PackedFloat32Array(), "cpts": PackedVector2Array(), "far": PackedFloat32Array(), "stats": {"heads": 0, "spikes": 0, "far": 0, "in_clusters": 0, "threshold": 0.0, "ms": Time.get_ticks_msec() - t0}}
 	var cell := FastNoiseLite.new()
 	cell.noise_type = FastNoiseLite.TYPE_CELLULAR
 	cell.cellular_return_type = FastNoiseLite.RETURN_CELL_VALUE
@@ -238,11 +301,14 @@ func _compute(at: Vector2) -> Dictionary:
 				continue
 			if water_fn.is_valid() and bool(water_fn.call(x, z)):
 				continue
+			var pal_here := str(palette_fn.call(x, z)) if palette_fn.is_valid() else palette
+			if pal_here == "":
+				continue
 			var form := DAISY
 			var c := Color.WHITE
 			var hrng := Vector2(0.55, 0.85)
 			var rrng := Vector2(0.065, 0.09)
-			if palette == "psychedelic" and inside > 0.5:
+			if pal_here == "psychedelic" and inside > 0.5:
 				# a carpet of one hue, turning in soft rings toward its heart (the field's own contours), a little noise
 				var hue := float(PSY_HUES[clampi(int((bigcell.get_noise_2d(x, z) * 0.5 + 0.5) * PSY_HUES.size()), 0, PSY_HUES.size() - 1)])
 				hue = _no_green(hue + (nb - thr) * 1.8 + (cl - 0.5) * 0.06)
@@ -253,6 +319,30 @@ func _compute(at: Vector2) -> Dictionary:
 				hrng = fk[2]
 				rrng = fk[3]
 				in_cluster += 1
+			elif pal_here == "pastel" or pal_here == "opalescent":
+				var is_op := pal_here == "opalescent"
+				var fdict: Dictionary = OPAL_FLOWERS if is_op else PASTEL_FLOWERS
+				var mlist: Array = OPAL_MIXES if is_op else PASTEL_MIXES
+				var mix_p: Array
+				if clusters and inside > 0.5:
+					mix_p = mlist[clampi(int((bigcell.get_noise_2d(x, z) * 0.5 + 0.5) * mlist.size()), 0, mlist.size() - 1)]
+					mix_p = [[(mix_p[0] as Array)[0], float((mix_p[0] as Array)[1]) * 2.0]] + mix_p.slice(1)
+					in_cluster += 1
+				else:
+					mix_p = mlist[clampi(int((cell.get_noise_2d(x, z) * 0.5 + 0.5) * mlist.size()), 0, mlist.size() - 1)]
+				var name_p := _pick(mix_p, _u(i, j, 4))
+				if _u(i, j, 5) < (0.035 if is_op else 0.03):
+					name_p = "opal_violet" if is_op else "lavender"
+				var fp: Array = fdict[name_p]
+				form = int(fp[0])
+				c = fp[1]
+				hrng = fp[2]
+				rrng = fp[3]
+				if is_op:
+					var h_sh := fposmod(c.h + (_u(i, j, 14) - 0.5) * 0.06, 1.0)
+					if h_sh > 0.21 and h_sh < 0.44:
+						h_sh = _no_green(h_sh)
+					c = Color.from_hsv(h_sh, clampf(c.s + (_u(i, j, 12) - 0.5) * 0.08, 0.04, 0.48), clampf(c.v + (_u(i, j, 13) - 0.5) * 0.05, 0.90, 1.0))
 			else:
 				var mix: Array
 				if clusters and inside > 0.5:
@@ -271,7 +361,7 @@ func _compute(at: Vector2) -> Dictionary:
 				c = f[1]
 				hrng = f[2]
 				rrng = f[3]
-				if palette == "iridescent":
+				if pal_here == "iridescent":
 					# jewel tones: a drift's (or a carpet's) hue from its cell, each flower a little off it, never a green
 					var cv := bigcell.get_noise_2d(x, z) if (clusters and inside > 0.5) else cell.get_noise_2d(x, z)
 					c = Color.from_hsv(_no_green(cv * 0.5 + 0.5 + (_u(i, j, 14) - 0.5) * 0.22), lerpf(0.7, 0.92, _u(i, j, 12)), lerpf(0.86, 1.0, _u(i, j, 13)))
@@ -286,7 +376,8 @@ func _compute(at: Vector2) -> Dictionary:
 			b = b.scaled_local(Vector3(hr, h, hr))
 			var cl2: Color = c.srgb_to_linear()
 			var v := 0.92 + 0.16 * _u(i, j, 10)
-			var cust := Color(cl2.r * v, cl2.g * v, cl2.b * v, float(form) + _u(i, j, 11) * 0.98)
+			var style_off := 4.0 if pal_here == "pastel" else (8.0 if pal_here == "opalescent" else 0.0)
+			var cust := Color(cl2.r * v, cl2.g * v, cl2.b * v, style_off + float(form) + _u(i, j, 11) * 0.98)
 			(spikes if form == SPIKE else heads).append([Transform3D(b, Vector3(x, y, z)), cust])
 	# THE FAR FIELD: the same fields, a coarser grid, no clump: each cell where flowers would stand is a patch of the
 	# drift's colour (its mix's flowers averaged; a carpet's own hue), its density the chance a flower stands there
@@ -324,7 +415,10 @@ func _compute(at: Vector2) -> Dictionary:
 					continue
 				if water_fn.is_valid() and bool(water_fn.call(x, z)):
 					continue
-				var c := _far_colour(x, z, inside, nb, thr, cell, bigcell, clusters)
+				var pal_far := str(palette_fn.call(x, z)) if palette_fn.is_valid() else palette
+				if pal_far == "":
+					continue
+				var c := _far_colour(x, z, inside, nb, thr, cell, bigcell, clusters, pal_far)
 				var y := float(height_fn.call(x, z))
 				var dx := float(height_fn.call(x + 1.0, z)) - float(height_fn.call(x - 1.0, z))
 				var dz := float(height_fn.call(x, z + 1.0)) - float(height_fn.call(x, z - 1.0))
@@ -334,31 +428,41 @@ func _compute(at: Vector2) -> Dictionary:
 				var tz := tx.cross(n)
 				var sz := fs * 1.5
 				var b := Basis(tx * sz, n, tz * sz).rotated(n, _u(fi, fj, 31) * TAU)
-				# lifted to the sward's tops (0.35 m), where the near flowers' heads stand
-				far.append([Transform3D(b, Vector3(x, y + 0.35, z)), Color(c.r, c.g, c.b, clampf(p, 0.0, 1.0))])
+				# lifted to the sward's tops (0.35 m), where the near flowers' heads stand; negative alpha flags opalescent far shimmer
+				var den_a := -clampf(p, 0.001, 1.0) if pal_far == "opalescent" else clampf(p, 0.0, 1.0)
+				far.append([Transform3D(b, Vector3(x, y + 0.35, z)), Color(c.r, c.g, c.b, den_a)])
 	return {"centre": at, "heads": _pack(heads), "spikes": _pack(spikes), "cpts": cpts, "far": _pack(far), "stats": {"heads": heads.size(), "spikes": spikes.size(), "far": far.size(), "in_clusters": in_cluster, "threshold": snappedf(thr, 0.001), "ms": Time.get_ticks_msec() - t0}}
 
 
 ## a far patch's colour (linear): a psychedelic carpet's hue at its heart, an iridescent drift's cell hue, else the
 ## drift's mix (a carpet's with its leading flower doubled) averaged by weight
-func _far_colour(x: float, z: float, inside: float, nb: float, thr: float, cell: FastNoiseLite, bigcell: FastNoiseLite, clusters: bool) -> Color:
-	if palette == "psychedelic" and inside > 0.5:
+func _far_colour(x: float, z: float, inside: float, nb: float, thr: float, cell: FastNoiseLite, bigcell: FastNoiseLite, clusters: bool, pal_here: String = "") -> Color:
+	var pal := pal_here if pal_here != "" else palette
+	if pal == "psychedelic" and inside > 0.5:
 		var hue := float(PSY_HUES[clampi(int((bigcell.get_noise_2d(x, z) * 0.5 + 0.5) * PSY_HUES.size()), 0, PSY_HUES.size() - 1)])
 		return Color.from_hsv(_no_green(hue + (nb - thr) * 1.8), 0.92, 0.94).srgb_to_linear()
-	if palette == "iridescent":
+	if pal == "iridescent":
 		var cv := bigcell.get_noise_2d(x, z) if (clusters and inside > 0.5) else cell.get_noise_2d(x, z)
 		return Color.from_hsv(_no_green(cv * 0.5 + 0.5), 0.8, 0.93).srgb_to_linear()
+	var fdict: Dictionary = FLOWERS
+	var mlist: Array = MIXES
+	if pal == "pastel":
+		fdict = PASTEL_FLOWERS
+		mlist = PASTEL_MIXES
+	elif pal == "opalescent":
+		fdict = OPAL_FLOWERS
+		mlist = OPAL_MIXES
 	var mix: Array
 	if clusters and inside > 0.5:
-		mix = MIXES[clampi(int((bigcell.get_noise_2d(x, z) * 0.5 + 0.5) * MIXES.size()), 0, MIXES.size() - 1)]
+		mix = mlist[clampi(int((bigcell.get_noise_2d(x, z) * 0.5 + 0.5) * mlist.size()), 0, mlist.size() - 1)]
 		# a carpet reads from afar as its leading flower: the mix averaged gave beige (2026-12-17), so it leads at four times its weight
 		mix = [[(mix[0] as Array)[0], float((mix[0] as Array)[1]) * 4.0]] + mix.slice(1)
 	else:
-		mix = MIXES[clampi(int((cell.get_noise_2d(x, z) * 0.5 + 0.5) * MIXES.size()), 0, MIXES.size() - 1)]
+		mix = mlist[clampi(int((cell.get_noise_2d(x, z) * 0.5 + 0.5) * mlist.size()), 0, mlist.size() - 1)]
 	var acc := Color(0, 0, 0)
 	var tot := 0.0
 	for e: Array in mix:
-		var c: Color = ((FLOWERS[str(e[0])] as Array)[1] as Color).srgb_to_linear()
+		var c: Color = ((fdict[str(e[0])] as Array)[1] as Color).srgb_to_linear()
 		acc += c * float(e[1])
 		tot += float(e[1])
 	return Color(acc.r / tot, acc.g / tot, acc.b / tot)

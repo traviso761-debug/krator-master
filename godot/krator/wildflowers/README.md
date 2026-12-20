@@ -31,9 +31,26 @@ meshes (a stemmed head, a spike of crossed cards), one MultiMesh each, and every
   turns each petal toward a second colour (its own hue turned a third to a half of the wheel, whichever way lands further
   from green, its green capped) with the eye's angle to the sun, in thin-film bands that slide as the walker moves, with
   a soft specular sheen, after the prism gum's leaves.
-- **In Xanadu** (`xanadu/xa_flora.gd`, off unless set): `KRATOR_XA_WILDFLOWERS=scatter|clusters|psychedelic`, or a layout
-  and a palette (`clusters,iridescent`): a 60 m ring round the walker, laid again on a worker (`follow`) once the eye has
-  gone 18 m, the same flowers wherever it is centred (the world grid's hashes). A ring costs about 1.6 to 2.4 s on the worker.
+- **Pastel** (`palette: "pastel"`, style 1 — **Oidong Valley**): pale high-value low-saturation mixes (`blush`, `powder_blue`,
+  `lavender`, `primrose`, `peach`, `pearl`), softer throat-to-tip shading and gentle daisy/poppy eyes.
+- **Opalescent** (`palette: "opalescent"`, style 2 — **Opal Valley**): pearlescent `milk_aqua`, `nacre_rose`, `opal_violet`,
+  `harlequin_blue`, `fire_opal`, and `pearl_opal` with view-angle thin-film play-of-colour cycle (`EMISSION = 0`, strictly
+  surface `ALBEDO`, zero night/dusk self-glow). Far patches encode negative `INSTANCE_CUSTOM.a` so `wildflower_far.gdshader`
+  applies matching gentle nacre sheen at range.
+- **Spatial mixing & floating origin (2026-12-20):** optional `palette_fn(x, z) -> String` selects palette per flower (empty
+  skips) and `active_fn(at, reach) -> bool` short-circuits rings outside active biome masks; `_sync_origin()` keeps
+  `stream_origin = -global_position` across floating-origin rebases, and `settle_at(p_centre)` rebuilds synchronously after
+  camera jumps.
+- **Default biome wiring (`!= "0"`):**
+  - `KRATOR_OIDONG_WILDFLOWERS`: pale `"pastel"` clusters in `oidong.tscn` (`longsong`, `cataract`; skipped on `highrift`
+    `mirror`, clear of Longsong Monastery, rivers, lakes, terraces, cliffs, and snowline), `biome_testbed.tscn --biome=oidong`
+    (guarded by `world_root.get_node_or_null("Terrain") != null` so `xa_oh_sites.gd` never duplicates), and `xanadu_open.tscn`
+    (via `XaOH.oidong_weight`, excluding High Rift's dry axial steppe).
+  - `KRATOR_OPAL_WILDFLOWERS`: `"opalescent"` clusters in `biome_testbed.tscn --biome=opalvalley` (clear of glacier ice
+    tongue, water, and steep cliffs) and `xanadu_open.tscn` (via `XaOpal.weight`, thinned on the glacier end).
+- **In Xanadu** (`xanadu/xa_flora.gd`): general Xanadu stays off unless `KRATOR_XA_WILDFLOWERS=scatter|clusters|psychedelic`
+  (or `clusters,iridescent`) is set; Oidong Valley's pastel and Opal Valley's opalescent carpets run automatically on their
+  own masks via `active_fn` + `palette_fn`, laid on a worker (`follow`) once the eye moves 18 m.
 
 Shot: `tests/lplant/lplant_shots.gd --mode=flowers` (`--layout=clusters [--coverage=0.1] [--palette=psychedelic]`) (with --drawn), on the RTX lane. 
 

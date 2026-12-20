@@ -322,13 +322,13 @@ static func build_and_dress_prototypes(protos: Dictionary, repo_root: String, te
 			var sc := float(STAGE_SCALE[stg])
 			var rng := KRand.Stream.new(0x4F484600 + (sp + ":" + stg).hash())
 			protos[sp + ":" + stg] = _build_species_mesh(sp, stg, sc, rng, mats)
-	# Optional KLPLANT replacement on main-thread station builds (xa_oh.gd passes allow_lplant=false and swaps on worker)
+	# KLPLANT replacement on main-thread station builds (on by default; KRATOR_LPLANT_OIDONG=0 keeps original; xa_oh.gd passes allow_lplant=false and swaps on worker)
 	if allow_lplant:
 		var lpo_env := OS.get_environment("KRATOR_LPLANT_OIDONG").strip_edges()
-		if lpo_env != "" and lpo_env != "0":
+		if lpo_env != "0":
 			var Swap := load("res://krator/lplant/lplant_swap.gd") as Script
 			var KLPlantLib := load("res://krator/lplant/lplant_lib.gd") as Script
-			var sp_list := PackedStringArray(["*"]) if lpo_env == "1" else lpo_env.split(",", false)
+			var sp_list := PackedStringArray(["*"]) if (lpo_env == "" or lpo_env == "1") else lpo_env.split(",", false)
 			var lp_keys: PackedStringArray = Swap.call("keys_for", sp_list, "oi.")
 			for sp2: String in lp_keys:
 				if not WOODY_SPECIES.has(sp2):

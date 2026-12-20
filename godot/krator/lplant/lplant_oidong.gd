@@ -40,10 +40,21 @@ const MEAN := {
 	"bark.whorled": Vector3(0.278, 0.274, 0.266),
 }
 
-## Species kept as the kit's / old builder's (updated after owner review of side-by-side lineup PNGs):
-##   - chalice: kit's sculpted glowing-rimmed bowl clearly outperforms single-sheet L-system pads + hanging strands
-##   - bellpod: card.beads.bell is a 1x1 hanging bead sheet with no horizontal canopy cards, so kit's dual-material umbrella+beads wins
-const KEEP_KIT: Array = ["chalice", "bellpod"]
+## Species kept as the kit's / old builder's (owner ruling 2026-12-20):
+##   KLPLANT (14): cedar, temple_cedar, cherry, shangri_cherry, bamboo, jade_bamboo, camphor,
+##                 ginkgo, hazeblossom, lattice, maple, rift_larch, wisteria, marblebirch
+##   Kept on kit (9): bellpod, bodhi, chalice, cloudpad, cloudpine, mossball, pagodafir, stupa, topiary
+const KEEP_KIT: Array = [
+	"bellpod",
+	"bodhi",
+	"chalice",
+	"cloudpad",
+	"cloudpine",
+	"mossball",
+	"pagodafir",
+	"stupa",
+	"topiary",
+]
 
 
 static func keeps_kit(key: String) -> bool:
@@ -123,9 +134,12 @@ static func _species_table() -> Dictionary:
 			"lean": [42, 58], "bole": 2.1, "forks": 3, "twigs": 2, "droop": -0.02, "lk": 1.35,
 			"beards": [7, 12, 1.3, 0.42, 0.16]},
 		"marblebirch": {"name": "Marble birch", "habit": "spread", "H": [18.0, 34.0], "R": [5.0, 9.0], "rb": [0.50, 1.00], "boughs": 7,
-			"leaf": [0xf4ece8, 0xf8f0ec, 0xeee6e2, 0xf6f0f2], "bark": [0xf4ece4, 0xf8f0ea, 0xeee4dc],
-			"card": "card.lace.birch", "leaf_cells": 1, "leaf_uv_mode": 1, "bset": "bark.marble", "untinted_bark": true, "bark_lift": 1.32, "btile": 3.0,
-			"lean": [20, 34], "bole": 4.2, "forks": 3, "twigs": 2, "droop": -0.04, "lk": 1.55, "puff": 1, "lum": 1.18, "leader": true, "pale": true},
+			"leaf": [0xefdce2, 0xf5e6ea, 0xe4d0dc, 0xf0dfe6], "bark": [0xf4ece4, 0xf8f0ea, 0xeee4dc],
+			"card": "card.lace.birch", "leaf_cells": 1, "leaf_uv_mode": 1,
+			"bset": "core/materials/library/bark.marble/albedo.jpg", "bark_n": "bark.marble",
+			"bark_con": 1.75, "bark_sat": 1.35, "bark_tint_lin": Color(1.02, 0.96, 0.94), "btile": 2.4,
+			"lean": [20, 34], "bole": 4.2, "forks": 3, "twigs": 2, "droop": -0.04, "lk": 1.55, "puff": 1, "leader": true, "pale": false,
+			"shader_over": {"scattering_exposure": 2.15, "edge_scattering_minimum_power": 0.28}},
 		"maple": {"name": "Paper maple", "habit": "spread", "H": [5.0, 10.0], "R": [4.0, 7.0], "rb": [0.20, 0.40], "boughs": 5,
 			"leaf": [0xf29a82, 0xf6b094, 0xe88670, 0xfac0a2, 0xee927c], "bark": [0x9a9088, 0xa89e94, 0x8c8278],
 			"card": "card.samara.maple", "bset": "bark.smooth",
@@ -383,7 +397,10 @@ static func build_from_record(S: Dictionary, pname: String, sp_key: String) -> D
 		var lm := float(S["lum"])
 		var lt0: Color = sh["leaf_tint"]
 		sh["leaf_tint"] = Color(lt0.r * lm, lt0.g * lm, lt0.b * lm)
-	if bool(S.get("untinted_bark", false)):
+	if S.has("bark_tint_lin"):
+		var bl: Color = S["bark_tint_lin"]
+		sh["trunk_tint"] = Color(bl.r, bl.g, bl.b).linear_to_srgb()
+	elif bool(S.get("untinted_bark", false)):
 		var bk_l := float(S.get("bark_lift", 1.0))
 		sh["trunk_tint"] = Color(bk_l, bk_l, bk_l)
 	else:
@@ -401,6 +418,10 @@ static func build_from_record(S: Dictionary, pname: String, sp_key: String) -> D
 	sh["leaf_roughness"] = float(S.get("leaf_roughness", 0.80))
 	if str(S["card"]) == "card.blossom":
 		sh["leaf_alpha_scissors_threshold"] = 0.50
+	if S.has("shader_over"):
+		var so: Dictionary = S["shader_over"]
+		for sk: String in so.keys():
+			sh[sk] = so[sk]
 	pr["shader"] = sh
 	pr.erase("bark_tint")
 	pr.erase("tint")

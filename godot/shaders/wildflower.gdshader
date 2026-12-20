@@ -20,6 +20,10 @@ uniform float fade_end = 46.0;
 uniform vec3 stem_col : source_color = vec3(0.18, 0.52, 0.12);
 uniform vec3 eye_daisy : source_color = vec3(0.98, 0.72, 0.10);
 uniform vec3 eye_poppy : source_color = vec3(0.08, 0.06, 0.05);
+uniform vec3 eye_pastel_daisy : source_color = vec3(0.98, 0.88, 0.54);
+uniform vec3 eye_pastel_poppy : source_color = vec3(0.42, 0.28, 0.34);
+uniform vec3 eye_opal_daisy : source_color = vec3(0.98, 0.86, 0.58);
+uniform vec3 eye_opal_poppy : source_color = vec3(0.10, 0.20, 0.28);
 uniform float sway_k = 1.0;
 uniform float hue_drift = 0.0;         // psychedelic carpets: a slow turn of each petal's hue in time and across the ground (0 off)
 uniform float irid = 0.0;              // iridescent flowers (the prism gum's sheen): each petal turns toward a second colour with the
@@ -30,6 +34,7 @@ varying float v_part;
 varying float v_h;
 varying vec3 v_col;
 varying float v_form;
+varying float v_style;
 varying float v_var;
 varying vec2 v_reg;
 
@@ -37,7 +42,9 @@ void vertex() {
 	v_part = COLOR.r;
 	v_h = COLOR.g;
 	v_col = INSTANCE_CUSTOM.rgb;
-	v_form = floor(INSTANCE_CUSTOM.a + 0.001);
+	float code = floor(INSTANCE_CUSTOM.a + 0.001);
+	v_style = floor(code * 0.25 + 0.001);
+	v_form = code - v_style * 4.0;
 	v_var = fract(INSTANCE_CUSTOM.a);
 
 	vec3 cam_w = INV_VIEW_MATRIX[3].xyz;
@@ -111,28 +118,38 @@ void fragment() {
 		float d;
 		vec3 eye;
 		float eye_r;
+		bool is_pastel = v_style > 0.5 && v_style < 1.5;
+		bool is_opal = v_style > 1.5;
 		if (v_form < 0.5) {
 			// a daisy: many narrow petals, a gold eye
 			d = petals(p, 13.0 + floor(v_var * 5.0), 0.9, rot);
-			eye = eye_daisy;
+			eye = is_opal ? eye_opal_daisy : (is_pastel ? eye_pastel_daisy : eye_daisy);
 			eye_r = 0.26;
 		} else if (v_form < 1.5) {
 			// a poppy: four or five broad cupped petals, a dark eye
 			d = petals(p, 4.0 + step(0.5, fract(v_var * 3.7)), 0.25, rot);
 			d = mix(d, r, 0.35);
-			eye = eye_poppy;
+			eye = is_opal ? eye_opal_poppy : (is_pastel ? eye_pastel_poppy : eye_poppy);
 			eye_r = 0.17;
 		} else {
 			// a star (buttercup, cinquefoil): five rounded petals, a deeper eye of its own colour
 			d = petals(p, 5.0, 0.45, rot);
-			eye = v_col * vec3(1.0, 0.62, 0.2);
+			if (is_pastel) {
+				eye = mix(v_col * vec3(0.96, 0.80, 0.56), eye_pastel_daisy, 0.30);
+			} else if (is_opal) {
+				eye = mix(v_col * vec3(1.04, 0.74, 0.44), vec3(0.96, 0.58, 0.28), 0.35);
+			} else {
+				eye = v_col * vec3(1.0, 0.62, 0.2);
+			}
 			eye_r = 0.22;
 		}
 		if (d > 1.0) {
 			discard;
 		}
 		// a painted petal: lighter at its tip, a thin darker seam toward the eye
-		col = v_col * mix(0.78, 1.08, smoothstep(eye_r, 0.95, r));
+		float throat_lo = is_pastel ? 0.86 : 0.78;
+		float tip_hi = is_pastel ? 1.06 : 1.08;
+		col = v_col * mix(throat_lo, tip_hi, smoothstep(eye_r, 0.95, r));
 		if (r < eye_r) {
 			col = eye * mix(0.75, 1.0, smoothstep(0.0, eye_r, r));
 		}
@@ -159,7 +176,8 @@ void fragment() {
 		col = hue_turn(col, hue_drift * 6.2831853 * w);
 	}
 	float sheen = 0.0;
-	if (irid > 0.0 && v_part > 0.25) {
+	float eff_irid = (v_style > 1.5) ? 1.0 : ((v_style > 0.5) ? 0.0 : irid);
+	if (eff_irid > 0.0 && v_part > 0.25) {
 		// the prism gum's two colours (foliage.gdshaderinc fol_irid), on a flower: the second is the petal's own hue turned a
 		// third to a half of the wheel (each flower its own turn); the mix follows the eye's angle to the sun, bands across the
 		// petal like a thin film's (from the eye's elevation, so they slide as the walker moves) and a slow shimmer
@@ -174,10 +192,25 @@ void fragment() {
 		vec3 ca = hue_turn(col, turn);
 		vec3 cb = hue_turn(col, -turn);
 		vec3 c2 = (ca.g - max(ca.r, ca.b)) < (cb.g - max(cb.r, cb.b)) ? ca : cb;
+		if (v_style > 1.5) {
+			// Opal Valley play-of-colour (surface albedo only, zero emission): smooth opaline nacre cycle
+			// across milky cyan-aqua, amethyst-violet, rose-nacre, and warm fire-opal peach-gold
+			float ph = fract((film * 0.22 + sf * 0.35 + v_var * 1.37 + atm_time * 0.04));
+			vec3 c_aqua = vec3(0.38, 0.84, 0.94);
+			vec3 c_viol = vec3(0.68, 0.48, 0.96);
+			vec3 c_rose = vec3(0.96, 0.62, 0.80);
+			vec3 c_fire = vec3(0.98, 0.60, 0.32);
+			vec3 op_t = ph < 0.25 ? mix(c_aqua, c_viol, ph * 4.0)
+				: (ph < 0.5 ? mix(c_viol, c_rose, (ph - 0.25) * 4.0)
+				: (ph < 0.75 ? mix(c_rose, c_fire, (ph - 0.5) * 4.0)
+				: mix(c_fire, c_aqua, (ph - 0.75) * 4.0)));
+			float peak = max(max(col.r, col.g), max(col.b, 0.01));
+			c2 = mix(c2, op_t * peak, 0.62);
+		}
 		// and never green at all: its green held under its strongest other channel
 		c2.g = min(c2.g, max(c2.r, c2.b) * 0.92);
-		col = mix(col, c2, k * irid);
-		sheen = irid * (1.0 - abs(film)) * 0.5;
+		col = mix(col, c2, k * eff_irid);
+		sheen = eff_irid * (1.0 - abs(film)) * 0.5;
 	}
 	ALBEDO = col;
 	ROUGHNESS = mix(0.85, 0.35, sheen);

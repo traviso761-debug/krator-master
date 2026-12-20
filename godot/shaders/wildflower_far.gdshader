@@ -21,11 +21,13 @@ uniform bool debug_solid = false;  // KRATOR_WF_FAR_DEBUG: every patch solid mag
 varying vec3 v_wp;
 varying vec3 v_col;
 varying float v_den;
+varying float v_opal;
 
 void vertex() {
 	v_wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	v_col = INSTANCE_CUSTOM.rgb;
-	v_den = INSTANCE_CUSTOM.a;
+	v_opal = INSTANCE_CUSTOM.a < 0.0 ? 1.0 : 0.0;
+	v_den = abs(INSTANCE_CUSTOM.a);
 	NORMAL = vec3(0.0, 1.0, 0.0);
 }
 
@@ -80,6 +82,14 @@ void fragment() {
 	if (hue_drift > 0.0) {
 		float w = sin(atm_time * 0.12 + dot(g.xz, vec2(0.031, 0.023))) + 0.5 * sin(atm_time * 0.07 - dot(g.xz, vec2(0.017, -0.029)));
 		col = hue_turn(col, hue_drift * 6.2831853 * w);
+	}
+	if (v_opal > 0.5) {
+		// Opal Valley far patches: gentle view-angle thin-film shift across nacre cyan-aqua, rose, and lavender (albedo only)
+		vec3 vdir = normalize(v_wp - CAMERA_POSITION_WORLD);
+		float sft = 0.55 * sin(dot(vdir, vec3(0.6, 0.5, 0.6)) * 5.0 + dot(g.xz, vec2(0.05, 0.04)));
+		vec3 oc = hue_turn(col, sft);
+		oc.g = min(oc.g, max(oc.r, oc.b) * 0.94);
+		col = mix(col, oc, 0.35);
 	}
 	ALBEDO = col;
 	ROUGHNESS = 0.9;
