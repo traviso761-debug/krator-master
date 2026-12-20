@@ -402,6 +402,17 @@ Run and inspected on RTX shots (`xanadu/xa_twins.gd`, `xa_twins_sites.gd`, `test
 - **The Store `python` stub never starts the harness from inside a PowerShell `Start-Job`**: the job waits forever and never joins the queue. Launch from a background shell directly, or call pythoncore's `python.exe` by full path. (sweep 2026-12-17, dusk-mist)
 - **A fresh worktree has none of the git-ignored open-world data** (`godot/data/xanadu-{drawn,ground,strip,corridor}`, some kit `.glb`s): junction the folders to a worktree that has them, hard-link the kit files, then `--import`. (sweep 2026-12-17, dusk-mist)
 - **The RTX queue can stall for hours behind other sessions' finished-but-hung jobs** (an 8-job queue cost about 2 h): queue the before, `--no-<layer>` and after runs back to back, and swap in the fix only once the earlier runs have loaded it. (sweep 2026-12-17, dusk-mist)
+- **Some English is modelled, not textured** (Sandial intake, 2026-12-19): 23 pieces build raised 3D letters (Steampunk's gilt
+  shop and station names, Abyss's PHOTOS/TICKETS/TRAM), so blanking atlas cells misses them; they showed only in an RTX shot.
+  Read the pack's blender-source `scripts/cats/*.py` for the sign-text helpers (an AST walk from `build()`'s `finalize()` calls,
+  not a regex), shoot the lettered buildings, and list them under the set's `lettered` in pieces.json (kept out of the index).
+- **`props_rules.json` excludes match the lowercased id**, as substrings: a capitalised exclude does nothing, and short words
+  mis-sort (turnstile->urns, chesterfield->chest, inventor->vent). A new category must also go into `props_index_test.gd` CATS.
+- **PIL keeps a palette PNG's transparency in `info["transparency"]`, not an alpha channel**: code testing `mode == "RGBA"`
+  writes stencil atlases as opaque JPEG. Convert to RGBA first when `transparency` is set (`glb_share_images.py`, 4b6cea10d).
+- **Blender's start-up "Cube" can ride in a GLB's second scene** (Steampunk, Atlantis): Godot imports only the default scene.
+- **A PowerShell here-string eats a backtick before a letter** (`` `t `` became a tab in INTAKE.md): write docs with Python or
+  the Edit tool.
 
 ## 44. Checks Without a Lane, Sealer Flags, Stands, Batched Hosts, Sky Generators & GLB Materials (sweep 2026-12-17, second batch)
 - **A data-only check gets a Python twin that needs no lane**: `tools/check_streets.py` reads every laid plan under `godot/data` (buildings on a road, streets ending in nothing; ratcheted by `<town>: on-road` and `<town>: dead-end`, a new key with faults fails) in about 16 s, while its Godot twin waited behind 13 lane jobs. `godot/krator/street_audit.gd` (`KStreetAudit.audit(plan, edge)`) is the twin; `street_audit_test.gd` prints `STREETS` rows and `tools/tests/test_street_audit.py --godot-out=<log>` compares them (all 33 plans agree, 2026-12-17). A town that lays streets must pass with no new key. A plan file is the dict with both `ways` and `lots`, else its `town` (pinnacle_rock's top-level `ways` hid a 523-building town). (sweep 2026-12-17, street-check)
