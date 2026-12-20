@@ -100,8 +100,26 @@ const r3 = v => Math.round(v * 1000) / 1000, r2 = v => Math.round(v * 100) / 100
 const lots = VT_PLACE.map(q => ({id: 'vt.' + q.id, key: q.key, v: q.o.v || 0, kit: KIT[q.key] || 'qiblai', x: r3(q.x), z: r3(q.z), y: r3(q.o.y),
   ry: r3(q.ry), w: r3(q.w), d: r3(q.d), h: r3(q.h), kind: q.kind, sp: q.o.sp == null ? undefined : q.o.sp}));
 const pads = VT_PADS.map(p => ({id: p.id, x0: r3(p.x0), z0: r3(p.z0), x1: r3(p.x1), z1: r3(p.z1), y: r3(p.y), skirt: p.skirt}));
-const ways = VT_WAYS.map(([cls, w, P]) => ({cls, w, pts: P.map(([x, z]) => [r3(x), r3(terrainH(x, z)), r3(z)])}));
-const hedges = VT_HEDGES.fine.map(L => L.map(h => [r2(h.x), r2(h.z), r2(terrainH(h.x, h.z)), r3(h.a)]));
+/* the ways met to what they serve (tools/check_streets.py: no way ends in nothing, none runs through a building), here and not in
+   the page's VT_WAYS (the HTML's site stays as it was): the road on to the caravanserai's west gate, the way from its east gate
+   (each end 2.5 m short of its face); the first path from the axis court's edge (VT_PAVED: the check reads no courts, so its end
+   there stays counted, by design), stopped 2.5 m short of the physic garden's west wall and away again 2.5 m past its east wall;
+   the path stepping round the spring house and the pluckers' shelter on their north side, past their doors, not through them */
+const face = (id, side) => { const q = VT_PLACE.find(o => o.id === id), hx = Math.abs(Math.sin(q.ry)) > .5 ? q.d / 2 : q.w / 2; return q.x + side * (hx + 2.5); };
+const beside = id => { const q = VT_PLACE.find(o => o.id === id), hz = Math.abs(Math.sin(q.ry)) > .5 ? q.w / 2 : q.d / 2; return q.z + hz + 2.6; };
+const WAYS = VT_WAYS.map(([cls, w, P]) => [cls, w, P.map(p => p.slice())]);
+WAYS[0][2].push([face('caravanserai', -1), 0]);
+WAYS[1][2][0][0] = face('caravanserai', 1);
+WAYS[2][2][0][0] = VT_PAVED[1][2];
+WAYS[2][2][WAYS[2][2].length - 1][0] = face('physic-garden', -1);
+WAYS[3][2][0][0] = face('physic-garden', 1);
+{ const P = WAYS[3][2], i = P.findIndex(p => p[0] === 900 && p[1] === 0), zs = beside('spring-house'), sx = VT_PLACE.find(o => o.id === 'spring-house').x;
+  if (i > 0) P.splice(i, 1, [sx - 12, zs], [sx + 12, zs]); }
+{ const zs = beside('pluckers-shelter'); WAYS[3][2][WAYS[3][2].length - 1][1] = zs; WAYS[4][2][0][1] = zs; }
+const ways = WAYS.map(([cls, w, P]) => ({cls, w, pts: P.map(([x, z]) => [r3(x), r3(terrainH(x, z)), r3(z)])}));
+/* (the hedges kept off the ways as met here too: VT_HEDGES cleared the page's) */
+const offWays = h => !WAYS.some(([k, w, P]) => P.some((a, i) => i + 1 < P.length && vtSegD(h.x, h.z, a, P[i + 1]) < w / 2 + 1.2));
+const hedges = VT_HEDGES.fine.map(L => L.filter(offWays).map(h => [r2(h.x), r2(h.z), r2(terrainH(h.x, h.z)), r3(h.a)]));
 const doc = {format: 'krator-viridian-estate-laid', version: 1, from: 'settlements/viridian/world/lay_estate.js',
   frame: STAND_IN ? {stand_in: true} : {place: PLACE, table_id: G.table_id, origin_sphere: G.origin_sphere, origin_scene: G.origin_scene, drawn: G.drawn, rot_rad: G.rot_rad, datum_m: G.datum_m, x0: G.x0, z0: G.z0},
   ground: STAND_IN ? 'stand-in' : 'godot/data/viridian/estate-ground.json', bands: VT_BANDS,

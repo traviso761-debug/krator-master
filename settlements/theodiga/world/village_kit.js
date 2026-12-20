@@ -96,6 +96,7 @@ function layVillage(o) {
        edge against the shore (walked landward to the waterline, then back out by its half depth less a metre), slid along the
        shore to the nearest stretch where it clears the village's other buildings */
     if (r.role === 'landing') { const L = out.lots[out.lots.length - 1]; L.y = +(o.lake + 0.3).toFixed(3); L.fixed_y = true;
+      L.water = true;   /* a deck over the water a lane runs out onto (tools/check_streets.py counts no water lot on a way) */
       const sw = v.landing && v.landing.seaward || [-1, 0], tg = [-sw[1], sw[0]];
       const others = v.records.filter(q => q && q !== r).map(q => { const ob = BOX[q.key]; return KHAMLET.rect(q.x, q.z, Math.cos(q.ry || 0), -Math.sin(q.ry || 0), ob.w, ob.d); });
       let best = null;
@@ -430,4 +431,79 @@ function Router(o) {
   return {route, stampBox, nearestOf, dryCell, lay, blocked};
 }
 
-module.exports = {load, packs, rows, bake, layVillage, layFarmland, routeTracks, bridges, FIELD, BRIDGE, Router};
+/* ---------------------------------------------------------------- the lanes tidied, after the roads and tracks (tools/check_streets.py's
+   two rules, both meant to reach zero): a lane that runs through a building (core/hamlet's works are placed by their resource, a
+   watermill on its fall) steps round it, its points 2 m apart near it pushed out of the footprint by the lane's half width and
+   0.4 m; and a lane's end that meets no other way is cut back to its last door (the last point within its half width and 3.5 m of a
+   footprint, then on to 2.5 m short of it), so it ends at a house, not in the grass; a lane with no door anywhere along it (a stub
+   off the green) is dropped. A cut that would drop a bridge is not made. A landing (water) is walked onto.
+   H(x, z) the ground; returns {stepped, cut} */
+function tidyLanes(out, H) {
+  const boxOf = L => { const b = L.box || L; return {x: b.x, z: b.z, hw: b.w / 2, hd: b.d / 2, u: [Math.cos(b.ry || 0), -Math.sin(b.ry || 0)], v: [Math.sin(b.ry || 0), Math.cos(b.ry || 0)]}; };
+  const boxes = out.lots.filter(L => !L.water).map(boxOf), doors = out.lots.map(boxOf);   /* (a landing is a door: its deck) */
+  const loc = (B, p) => { const dx = p[0] - B.x, dz = p[1] - B.z; return [dx * B.u[0] + dz * B.u[1], dx * B.v[0] + dz * B.v[1]]; };
+  const dist = (B, p) => { const l = loc(B, p); return Math.hypot(Math.max(0, Math.abs(l[0]) - B.hw), Math.max(0, Math.abs(l[1]) - B.hd)); };
+  const segD = (p, a, b) => { const dx = b[0] - a[0], dz = b[1] - a[1], l = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dz) / l)); return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dz); };
+  const near = (p, r, D) => (D || boxes).filter(B => Math.abs(p[0] - B.x) < r + B.hw + B.hd && Math.abs(p[1] - B.z) < r + B.hw + B.hd);
+  const xz = q => [q[0], q[q.length - 1]];
+  let stepped = 0, cut = 0, nDrop = 0;
+  for (const w of out.ways) {
+    if (w.cls !== 'side') continue;
+    const hw = (w.w || 4) / 2;
+    /* through a building: resample to 2 m and push the points out */
+    const hits = (P) => { for (let i = 0; i < P.length; i++) { const p = xz(P[i]); for (const B of near(p, hw + 6)) if (dist(B, p) < hw + 0.3) return true;
+      if (i) { const a = xz(P[i - 1]); for (const B of near(p, hw + 6)) { const m = [(a[0] + p[0]) / 2, (a[1] + p[1]) / 2]; if (dist(B, m) < hw + 0.3) return true; } } } return false; };
+    if (!w.row && hits(w.pts)) {   /* (a wall lane's houses are kept off it as they are placed) */
+      const R = [];
+      for (let i = 1; i < w.pts.length; i++) { const a = xz(w.pts[i - 1]), b = xz(w.pts[i]), m = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 2));
+        for (let k = i === 1 ? 0 : 1; k <= m; k++) R.push([a[0] + (b[0] - a[0]) * k / m, a[1] + (b[1] - a[1]) * k / m]); }
+      /* each building it crosses: the lane's points within it (grown by the lane's half width) moved out to one side, across the
+         lane's run (the side that meets fewer other buildings), so it bends round the building in one detour */
+      const E = hw + 0.45, hitB = new Set();
+      for (const p of R) for (const B of near(p, hw + 6)) if (dist(B, p) < hw + 0.4) hitB.add(B);
+      for (const B of hitB) {
+        const Lc = R.map(p => loc(B, p)), ins = [];
+        for (let i = 1; i < R.length - 1; i++) if (Math.abs(Lc[i][0]) < B.hw + E && Math.abs(Lc[i][1]) < B.hd + E) ins.push(i);
+        if (!ins.length) continue;
+        const a0 = Lc[Math.max(0, ins[0] - 1)], a1 = Lc[Math.min(R.length - 1, ins[ins.length - 1] + 1)], ax = Math.abs(a1[0] - a0[0]) > Math.abs(a1[1] - a0[1]) ? 1 : 0;
+        const half = ax ? B.hd : B.hw, mean = ins.reduce((t, i) => t + Lc[i][ax], 0) / ins.length;
+        const at = sg => ins.map(i => { const l = Lc[i].slice(); l[ax] = sg * (half + E); return [B.x + l[0] * B.u[0] + l[1] * B.v[0], B.z + l[0] * B.u[1] + l[1] * B.v[1]]; });
+        const cost = P2 => P2.reduce((t, p) => t + near(p, hw + 6).filter(O => O !== B && dist(O, p) < hw + 0.4).length, 0);
+        const s1 = Math.sign(mean) || 1, A1 = at(s1), A2 = at(-s1), pick = cost(A2) < cost(A1) ? A2 : A1;
+        ins.forEach((i, k) => { R[i] = pick[k]; }); }
+      w.pts = R.map(p => [+p[0].toFixed(2), +H(p[0], p[1]).toFixed(3), +p[1].toFixed(2)]); stepped++; }
+    /* the ends: cut back to the last door */
+    for (const end of [1, 0]) {
+      const P = w.pts, e = xz(end ? P[P.length - 1] : P[0]);
+      const touch = out.ways.some(o => o !== w && o.pts.some((q, i) => i && segD(e, xz(o.pts[i - 1]), xz(q)) < Math.max(3, (o.w || 4) / 2)));
+      if (touch || near(e, 4, doors).some(B => dist(B, e) < 4)) continue;
+      const order = end ? P.map((q, i) => P.length - 1 - i) : P.map((q, i) => i);
+      let keep = -1; for (const i of order) { const p = xz(P[i]); if (near(p, hw + 3.5, doors).some(B => dist(B, p) < hw + 3.5)) { keep = i; break; } }
+      if (keep < 0) {   /* no door all along it: a stub off the green, cut back to the last way that leaves it, or dropped */
+        if ((w.bridges || []).length) break;
+        const ends2 = out.ways.filter(o => o !== w && !o._drop).flatMap(o => [xz(o.pts[0]), xz(o.pts[o.pts.length - 1])]);
+        let j = -1; for (const i of order) { const p = xz(P[i]); if (ends2.some(q => Math.hypot(q[0] - p[0], q[1] - p[1]) < 3)) { j = i; break; } }
+        const far = end ? P.length - 1 : 0;
+        if (j < 0 || j === (end ? 0 : P.length - 1)) { w._drop = true; nDrop++; break; }
+        if (j !== far) { w.pts = end ? P.slice(0, j + 1) : P.slice(j); cut++; }
+        continue; }
+      const lo = end ? 0 : keep, hi = end ? keep : P.length - 1;
+      if (hi - lo < 1 && keep === (end ? P.length - 1 : 0)) continue;
+      /* the door: the kept point moved along the lane to within 3.5 m of the footprint is its end already (within hw + 3.5 of it) */
+      const dropped = P.filter((q, i) => i < lo || i > hi);
+      if ((w.bridges || []).some(br => dropped.some(q => Math.hypot(q[0] - br.x, q[q.length - 1] - br.z) < 12))) continue;
+      const K = P.slice(lo, hi + 1), kp = xz(P[keep]);
+      /* and on to the door: 2.5 m short of the nearest footprint's edge (its carriageway reaches no more than half a metre in) */
+      const B = near(kp, hw + 3.5, doors).sort((a, b) => dist(a, kp) - dist(b, kp))[0], l = loc(B, kp);
+      const ins = Math.abs(l[0]) <= B.hw + 2.5 && Math.abs(l[1]) <= B.hd + 2.5;   /* already that near: the kept point is the end */
+      const lx = Math.max(-B.hw - 2.5, Math.min(B.hw + 2.5, l[0])), lz = Math.max(-B.hd - 2.5, Math.min(B.hd + 2.5, l[1]));
+      const dp = [B.x + lx * B.u[0] + lz * B.v[0], B.z + lx * B.u[1] + lz * B.v[1]], dq = [+dp[0].toFixed(2), +H(dp[0], dp[1]).toFixed(3), +dp[1].toFixed(2)];
+      if (!ins) { if (end) K.push(dq); else K.unshift(dq); }
+      if (K.length < 2) continue;
+      w.pts = K; cut++; }
+  }
+  for (let i = out.ways.length - 1; i >= 0; i--) if (out.ways[i]._drop) out.ways.splice(i, 1);
+  return {stepped, cut, dropped: nDrop};
+}
+
+module.exports = {load, packs, rows, bake, layVillage, layFarmland, routeTracks, bridges, tidyLanes, FIELD, BRIDGE, Router};

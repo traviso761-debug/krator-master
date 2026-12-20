@@ -144,8 +144,12 @@ function wallQuarter(V, need, taken) {
   const used = new Set(recs.map(r => r.lane)), kept = ways.filter(w => used.has(w.row));
   const out = kept.slice();
   if (recs.length) {
-    const zm = recs.reduce((a, r) => a + r.z, 0) / recs.length, top = Math.max(...lanes.filter(L => used.has(L.id)).map(L => L.y)), st = [];
-    for (let x = V.wall.x0; x < V.wall.x0 + 400; x += 2) { const h = H(x, zm); if (h > top + 0.5) break; if (h > LAKE + 1) st.push([x, +h.toFixed(3), +zm.toFixed(2)]); }
+    const z0 = recs.reduce((a, r) => a + r.z, 0) / recs.length, top = Math.max(...lanes.filter(L => used.has(L.id)).map(L => L.y));
+    /* its line the nearest to the houses' middle that crosses no building, the shore's included (tools/check_streets.py, on-road) */
+    const line = zm => { const st = []; for (let x = V.wall.x0; x < V.wall.x0 + 400; x += 2) { const h = H(x, zm); if (h > top + 0.5) break; if (h > LAKE + 1) st.push([x, +h.toFixed(3), +zm.toFixed(2)]); } return st; };
+    const hitsAny = st => st.some(p => taken.some(T => KHAMLET.overlap(KHAMLET.rect(p[0], p[2], 1, 0, 2.6 + 1.2, 2.6 + 1.2), T, 0)));
+    let st = line(z0);
+    for (let k = 1; k <= 40 && hitsAny(st); k++) for (const sg of [1, -1]) { const t = line(z0 + sg * k * 2); if (!hitsAny(t) && t.length > 4) { st = t; break; } }
     if (st.length > 4) out.push({cls: 'stair', w: 2.6, name: V.name + ' stair', village: V.id, pts: st});
   }
   return {recs, ways: out, lanes: kept.length, left: queue.length};
@@ -254,6 +258,7 @@ for (const V of VILLAGES) {
 /* every way over a stream (the villages' lanes, the roads, the farm tracks) bridged where it crosses (village_kit.js bridges), on the
    streams as the open world draws them (the bake's `rivers`: region_streams, joined and meandered, the line carve_rivers cuts
    its bed on; the index's lines, `idx_rivers`, run up to 20 m off them: the first bridges stood on dry ground beside the stream) */
+{ const t = VK.tidyLanes(out, H); console.log('  lanes tidied: ' + JSON.stringify(t)); }
 VK.bridges(out, PG.rivers || [], H);
 console.log('  bridges: ' + out.bridges.length);
 out.counts = {villages: out.villages.length, lots: out.lots.length, ways: out.ways.length, fields: out.fields.length, bridges: out.bridges.length, people: out.villages.reduce((a, v) => a + v.pop, 0)};
