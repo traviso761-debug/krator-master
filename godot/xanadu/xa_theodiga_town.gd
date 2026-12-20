@@ -252,12 +252,34 @@ func build_plinths(parent: Node3D) -> void:
 
 ## the terrace streets' retaining walls (hill_town.js `benches`, PLAN-PROVINCE.md 2c: "a battered retaining wall a row, stairs
 ## between bays"): up each bench's uphill cut a dry-laid wall in the town's terrace stone, its face battered back (WALL_BATTER run a
-## rise) from the street's edge to its coping WALL_T wide at the raw ground's height past it, its foot 0.3 m under the deck. Where a
-## stair lane crosses the street a flight runs along the wall's face from the deck to its coping (rise 0.18, tread 0.28, 1.3 m wide),
-## so the lane goes on up the slope from the wall's top. One mesh, one body: a convex hull a wall segment, a ramp a flight
+## rise) from its foot (the point's verge past the street, pts [6]) to its coping WALL_T wide, its foot 0.3 m under its base. A wall
+## over hill_town.js STEP_MIN is two courses (the owner, 2026-12-20, "break up the walls"): the lower to the ledge's level (pts [7]),
+## a level ledge behind its coping (the open world's ground, grassed; a narrow SETBACK paved here as a shelf) and the upper course
+## from its foot (pts [8]) to the ground. Limewashed counterforts stand against every course's face every BUTTRESS_EVERY m, the
+## copings and shelves are flagstone. Where a stair lane crosses the street a flight runs along each course's face (rise 0.18, tread
+## 0.28, 1.3 m wide), the upper one turning back over the ledge, so the lane goes on up the slope from the wall's top. One mesh a
+## material, one body: a convex hull a wall segment, a counterfort, a ramp a flight
 const FLIGHT_W := 1.3
 const FLIGHT_RISE := 0.18
 const FLIGHT_TREAD := 0.28
+const BUTTRESS_EVERY := 9.0     # metres of wall between counterforts
+const BUTTRESS_W := 1.1          # along the wall
+const BUTTRESS_OUT := 0.8        # out from the face at its foot (a house's back stands BACK_GAP 1.6 m from it)
+const SHELF_W := 3.5             # a ledge narrower than this is paved (the region's 4 m cells cannot draw it as ground)
+
+
+## a point's courses: [foot (m from the street's line), base, top] for each, lower first (one where the wall is not stepped)
+static func _courses(q: Array, hw0: float, ap0: float) -> Array:
+	var deck := float(q[2])
+	var top := float(q[5])
+	var f1 := hw0 + (float(q[6]) if q.size() > 6 else ap0)
+	var y1 := float(q[7]) if q.size() > 7 else top
+	var out := [[f1, deck, y1]]
+	if q.size() > 8 and float(q[8]) > 0.0:
+		out.append([float(q[8]), y1, top])
+	return out
+
+
 func build_walls(parent: Node3D) -> void:
 	var benches: Array = laid.get("benches", [])
 	if benches.is_empty():
@@ -265,11 +287,19 @@ func build_walls(parent: Node3D) -> void:
 	var pal := XaPbrMaterials.get_palette()
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var st_cap := SurfaceTool.new()
+	st_cap.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var st_pier := SurfaceTool.new()
+	st_pier.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var body := StaticBody3D.new()
 	body.name = "BenchWallsBody"
 	var n_seg := 0
 	var wall_m := 0.0
 	var tallest := 0.0
+	var course_max := 0.0
+	var stepped := 0
+	var piers := 0
+	var shelves := 0
 	# the stair lanes' points, to find where each crosses a bench
 	var stairs: Array = []
 	for w_v: Variant in (laid.get("ways", []) as Array):
@@ -283,56 +313,8 @@ func build_walls(parent: Node3D) -> void:
 		var ap0 := float(B.get("apron", 0.0))
 		var wt := float(B["wall_t"])
 		var bat := float(B["batter"])
-		for i in range(1, P.size()):
-			var qa: Array = P[i - 1]
-			var qb: Array = P[i]
-			var a := Vector2(float(qa[0]), float(qa[1]))
-			var c := Vector2(float(qb[0]), float(qb[1]))
-			var na := Vector2(float(qa[3]), float(qa[4]))
-			var nc := Vector2(float(qb[3]), float(qb[4]))
-			var da := float(qa[2])
-			var dc := float(qb[2])
-			var ta := float(qa[5])
-			var tc := float(qb[5])
-			# the wall's foot: past the street's level verge, each point's own (hill_town.js: pts [6], what stands on the terrace and
-			# BACK_GAP behind it; APRON where nothing does)
-			var hwa := hw0 + (float(qa[6]) if qa.size() > 6 else ap0)
-			var hwc := hw0 + (float(qb[6]) if qb.size() > 6 else ap0)
-			if ta - da < 0.35 and tc - dc < 0.35:
-				continue
-			ta = maxf(ta, da + 0.35)
-			tc = maxf(tc, dc + 0.35)
-			# the face's foot at the street's uphill edge, its top battered back, the coping WALL_T behind
-			var fa := a - na * hwa
-			var fc := c - nc * hwc
-			var ua := a - na * (hwa + (ta - da) * bat)
-			var uc := c - nc * (hwc + (tc - dc) * bat)
-			var ka := ua - na * wt
-			var kc := uc - nc * wt
-			var ga := fa - na * (wt + (ta - da) * bat)
-			var gc := fc - nc * (wt + (tc - dc) * bat)
-			var A_f := Vector3(fa.x, da - 0.3, fa.y)
-			var C_f := Vector3(fc.x, dc - 0.3, fc.y)
-			var A_u := Vector3(ua.x, ta, ua.y)
-			var C_u := Vector3(uc.x, tc, uc.y)
-			var A_k := Vector3(ka.x, ta, ka.y)
-			var C_k := Vector3(kc.x, tc, kc.y)
-			var A_g := Vector3(ga.x, da - 0.3, ga.y)
-			var C_g := Vector3(gc.x, dc - 0.3, gc.y)
-			var out := Vector3((na.x + nc.x) * 0.5, 0.0, (na.y + nc.y) * 0.5)
-			XsLakePlinths._quad(st, A_f, C_f, C_u, A_u, out + Vector3(0.0, bat, 0.0))
-			XsLakePlinths._quad(st, A_u, C_u, C_k, A_k, Vector3.UP)
-			XsLakePlinths._quad(st, A_k, C_k, C_g, A_g, -out)
-			# the ends: a run's first and last segment closed
-			if i == 1:
-				XsLakePlinths._quad(st, A_f, A_u, A_k, A_g, Vector3(a.x - c.x, 0.0, a.y - c.y))
-			if i == P.size() - 1:
-				XsLakePlinths._quad(st, C_f, C_g, C_k, C_u, Vector3(c.x - a.x, 0.0, c.y - a.y))
-			XsLakePlinths._add_convex_collider(body, ka, kc, uc, ua, ga, gc, fc, fa, (ta + tc) * 0.5, minf(da, dc) - 0.3)
-			n_seg += 1
-			wall_m += a.distance_to(c)
-			tallest = maxf(tallest, maxf(ta - da, tc - dc))
-		# the flights: where a stair lane's line comes within 3 m of the bench's line, a flight along the wall's face
+		# the flights' crossings first: no counterfort within a flight's run of one
+		var cross: Array = []
 		for S_v: Variant in stairs:
 			var S: Array = S_v
 			var best := -1
@@ -344,65 +326,231 @@ func build_walls(parent: Node3D) -> void:
 					if d < bd:
 						bd = d
 						best = i
-			if best < 0 or best == 0 or best >= P.size() - 1:
-				continue
+			if best > 0 and best < P.size() - 1:
+				cross.append(best)
+		var arc := 0.0
+		var next_pier := BUTTRESS_EVERY * 0.5
+		var cross_s: Array = []
+		var acc := 0.0
+		for i in range(P.size()):
+			if i > 0:
+				acc += Vector2(float((P[i] as Array)[0]), float((P[i] as Array)[1])).distance_to(Vector2(float((P[i - 1] as Array)[0]), float((P[i - 1] as Array)[1])))
+			if cross.has(i):
+				cross_s.append([acc, float((P[i] as Array)[5]) - float((P[i] as Array)[2])])
+		for i in range(1, P.size()):
+			var qa: Array = P[i - 1]
+			var qb: Array = P[i]
+			var a := Vector2(float(qa[0]), float(qa[1]))
+			var c := Vector2(float(qb[0]), float(qb[1]))
+			var na := Vector2(float(qa[3]), float(qa[4]))
+			var nc := Vector2(float(qb[3]), float(qb[4]))
+			var CA := _courses(qa, hw0, ap0)
+			var CC := _courses(qb, hw0, ap0)
+			if CA.size() > 1 or CC.size() > 1:
+				stepped += 1
+			# a point with one course meets a stepped one: its upper course is nil (its foot at its coping's back, base and top its top)
+			for C_v: Variant in [CA, CC]:
+				var C: Array = C_v
+				if C.size() == 1:
+					var c0: Array = C[0]
+					C.append([float(c0[0]) + (float(c0[2]) - float(c0[1])) * bat + wt, float(c0[2]), float(c0[2])])
+			var ncourse := 2 if (_courses(qa, hw0, ap0).size() > 1 or _courses(qb, hw0, ap0).size() > 1) else 1
+			var seg_len := a.distance_to(c)
+			var out := Vector3((na.x + nc.x) * 0.5, 0.0, (na.y + nc.y) * 0.5)
+			for k in range(ncourse):
+				var ka_: Array = CA[k]
+				var kc_: Array = CC[k]
+				var hwa := float(ka_[0])
+				var hwc := float(kc_[0])
+				var da := float(ka_[1])
+				var dc := float(kc_[1])
+				var ta := float(ka_[2])
+				var tc := float(kc_[2])
+				if ta - da < 0.35 and tc - dc < 0.35:
+					continue
+				if k == 0:
+					ta = maxf(ta, da + 0.35)
+					tc = maxf(tc, dc + 0.35)
+				# the face's foot, its top battered back, the coping WALL_T behind
+				var fa := a - na * hwa
+				var fc := c - nc * hwc
+				var ua := a - na * (hwa + (ta - da) * bat)
+				var uc := c - nc * (hwc + (tc - dc) * bat)
+				var kka := ua - na * wt
+				var kkc := uc - nc * wt
+				var ga := fa - na * (wt + (ta - da) * bat)
+				var gc := fc - nc * (wt + (tc - dc) * bat)
+				var A_f := Vector3(fa.x, da - 0.3, fa.y)
+				var C_f := Vector3(fc.x, dc - 0.3, fc.y)
+				var A_u := Vector3(ua.x, ta, ua.y)
+				var C_u := Vector3(uc.x, tc, uc.y)
+				var A_k := Vector3(kka.x, ta, kka.y)
+				var C_k := Vector3(kkc.x, tc, kkc.y)
+				var A_g := Vector3(ga.x, da - 0.3, ga.y)
+				var C_g := Vector3(gc.x, dc - 0.3, gc.y)
+				XsLakePlinths._quad(st, A_f, C_f, C_u, A_u, out + Vector3(0.0, bat, 0.0))
+				# the coping: flagstone, a hand's breadth proud of the face
+				var lip_a := Vector3(ua.x + na.x * 0.12, ta + 0.12, ua.y + na.y * 0.12)
+				var lip_c := Vector3(uc.x + nc.x * 0.12, tc + 0.12, uc.y + nc.y * 0.12)
+				var bk_a := Vector3(kka.x, ta + 0.12, kka.y)
+				var bk_c := Vector3(kkc.x, tc + 0.12, kkc.y)
+				XsLakePlinths._quad(st_cap, lip_a, lip_c, bk_c, bk_a, Vector3.UP)
+				XsLakePlinths._quad(st_cap, Vector3(lip_a.x, ta - 0.1, lip_a.z), Vector3(lip_c.x, tc - 0.1, lip_c.z), lip_c, lip_a, out)
+				XsLakePlinths._quad(st, A_k, C_k, C_g, A_g, -out)
+				# the ends: a run's first and last segment closed
+				if i == 1:
+					XsLakePlinths._quad(st, A_f, A_u, A_k, A_g, Vector3(a.x - c.x, 0.0, a.y - c.y))
+				if i == P.size() - 1:
+					XsLakePlinths._quad(st, C_f, C_g, C_k, C_u, Vector3(c.x - a.x, 0.0, c.y - a.y))
+				XsLakePlinths._add_convex_collider(body, kka, kkc, uc, ua, ga, gc, fc, fa, (ta + tc) * 0.5, minf(da, dc) - 0.3)
+				n_seg += 1
+				tallest = maxf(tallest, maxf(ta - da, tc - dc))
+				course_max = maxf(course_max, maxf(ta - da, tc - dc))
+				# a narrow ledge (a SETBACK) paved as a shelf from this course's coping back to the next one's foot
+				if k == 0 and ncourse == 2:
+					var la := float((CA[1] as Array)[0]) - (hwa + (ta - da) * bat + wt)
+					var lc := float((CC[1] as Array)[0]) - (hwc + (tc - dc) * bat + wt)
+					if la > 0.05 and lc > 0.05 and minf(la, lc) < SHELF_W:
+						var s0 := kka
+						var s1 := kkc
+						var s2 := a - na * float((CA[1] as Array)[0])
+						var s3 := c - nc * float((CC[1] as Array)[0])
+						XsLakePlinths._quad(st_cap, Vector3(s0.x, ta + 0.08, s0.y), Vector3(s1.x, tc + 0.08, s1.y), Vector3(s3.x, tc + 0.08, s3.y), Vector3(s2.x, ta + 0.08, s2.y), Vector3.UP)
+						shelves += 1
+			# the counterforts: one every BUTTRESS_EVERY m along the bench, on each course's face, none on a flight's run
+			while next_pier <= arc + seg_len:
+				var u := (next_pier - arc) / maxf(seg_len, 0.01)
+				var on_flight := false
+				for cs_v: Variant in cross_s:
+					var run := ceilf(float((cs_v as Array)[1]) / FLIGHT_RISE) * FLIGHT_TREAD
+					if absf(next_pier - float((cs_v as Array)[0])) < run * 0.5 + 2.5:
+						on_flight = true
+				next_pier += BUTTRESS_EVERY
+				if on_flight:
+					continue
+				var p := a.lerp(c, u)
+				var nd := na.lerp(nc, u).normalized()
+				var tg := (c - a).normalized()
+				for k in range(ncourse):
+					var foot := lerpf(float((CA[k] as Array)[0]), float((CC[k] as Array)[0]), u)
+					var base := lerpf(float((CA[k] as Array)[1]), float((CC[k] as Array)[1]), u)
+					var top := lerpf(float((CA[k] as Array)[2]), float((CC[k] as Array)[2]), u) - 0.5
+					if top - base < 2.5:
+						continue
+					piers += _pier(st_pier, body, p, nd, tg, foot, base, top, bat)
+			arc += seg_len
+			wall_m += seg_len
+		# the flights: where a stair lane's line comes within 3 m of the bench's line, a flight along each course's face, the upper
+		# turning back over the ledge (a switchback)
+		for best: int in cross:
 			var q: Array = P[best]
-			var hw := hw0 + (float(q[6]) if q.size() > 6 else ap0)
-			var deck := float(q[2])
-			var rise := float(q[5]) - deck
-			if rise < 0.6:
-				continue
 			var p := Vector2(float(q[0]), float(q[1]))
 			var nd := Vector2(float(q[3]), float(q[4]))
 			var tg := (Vector2(float((P[best + 1] as Array)[0]), float((P[best + 1] as Array)[1])) - Vector2(float((P[best - 1] as Array)[0]), float((P[best - 1] as Array)[1]))).normalized()
-			var nstep := int(ceilf(rise / FLIGHT_RISE))
-			var run := nstep * FLIGHT_TREAD
-			# against the face, its inner edge at the face's foot: across from -hw to -hw + FLIGHT_W (on the deck)
-			var o := p - nd * (hw - FLIGHT_W * 0.5) - tg * run * 0.5
-			for k in range(nstep):
-				var y1 := deck + (k + 1) * rise / nstep
-				var s0 := o + tg * (k * FLIGHT_TREAD)
-				var s1 := s0 + tg * FLIGHT_TREAD
-				var hwv := nd * (FLIGHT_W * 0.5)
-				var back := nd * (FLIGHT_W * 0.5 + (y1 - deck) * bat)   # to the battered face at the step's height
-				var c0 := s0 - back
-				var c1 := s1 - back
-				var c2 := s1 + hwv
-				var c3 := s0 + hwv
-				var yb := deck - 0.2
-				var t3 := Vector3(tg.x, 0.0, tg.y)
-				var n3 := Vector3(nd.x, 0.0, nd.y)
-				XsLakePlinths._quad(st, Vector3(c0.x, y1, c0.y), Vector3(c1.x, y1, c1.y), Vector3(c2.x, y1, c2.y), Vector3(c3.x, y1, c3.y), Vector3.UP)
-				XsLakePlinths._quad(st, Vector3(c0.x, yb, c0.y), Vector3(c3.x, yb, c3.y), Vector3(c3.x, y1, c3.y), Vector3(c0.x, y1, c0.y), -t3)
-				XsLakePlinths._quad(st, Vector3(c3.x, yb, c3.y), Vector3(c2.x, yb, c2.y), Vector3(c2.x, y1, c2.y), Vector3(c3.x, y1, c3.y), n3)
-				if k == nstep - 1:
-					XsLakePlinths._quad(st, Vector3(c1.x, yb, c1.y), Vector3(c2.x, yb, c2.y), Vector3(c2.x, y1, c2.y), Vector3(c1.x, y1, c1.y), t3)
-			# the flight's body: a ramp over its nosings (a walker climbs it at 33 degrees)
-			var e0 := o - nd * (FLIGHT_W * 0.5)
-			var e3 := o + nd * (FLIGHT_W * 0.5)
-			var e1 := e0 + tg * run
-			var e2 := e3 + tg * run
-			var pts := PackedVector3Array([Vector3(e0.x, deck, e0.y), Vector3(e3.x, deck, e3.y), Vector3(e1.x, deck + rise, e1.y), Vector3(e2.x, deck + rise, e2.y),
-				Vector3(e0.x, deck - 0.2, e0.y), Vector3(e3.x, deck - 0.2, e3.y), Vector3(e1.x, deck - 0.2, e1.y), Vector3(e2.x, deck - 0.2, e2.y)])
-			var sh := ConvexPolygonShape3D.new()
-			sh.points = pts
-			var cs := CollisionShape3D.new()
-			cs.shape = sh
-			body.add_child(cs)
-			flights += 1
+			var CQ := _courses(q, hw0, ap0)
+			var run0 := ceilf((float((CQ[0] as Array)[2]) - float((CQ[0] as Array)[1])) / FLIGHT_RISE) * FLIGHT_TREAD
+			var start := -run0 * 0.5
+			var dir := 1.0
+			for k in range(CQ.size()):
+				var K: Array = CQ[k]
+				var rise := float(K[2]) - float(K[1])
+				if rise < 0.6:
+					continue
+				var run := ceilf(rise / FLIGHT_RISE) * FLIGHT_TREAD
+				_flight(st, body, p, nd, tg * dir, float(K[0]), float(K[1]), rise, bat, start)
+				flights += 1
+				# the next flight starts where this one landed, climbing back the other way
+				start = -(start + run)
+				dir = -dir
 	if n_seg == 0:
 		body.free()
 		return
-	var mi := MeshInstance3D.new()
-	mi.name = "BenchWalls"
-	mi.mesh = st.commit()
-	mi.material_override = pal["terrace_stone"] as Material
-	parent.add_child(mi)
+	for m_v: Variant in [[st, "terrace_stone", "BenchWalls"], [st_cap, "flagstone", "BenchWallCopings"], [st_pier, "rubble_limewash", "BenchWallPiers"]]:
+		var m: Array = m_v
+		var mi := MeshInstance3D.new()
+		mi.name = str(m[2])
+		mi.mesh = (m[0] as SurfaceTool).commit()
+		mi.material_override = pal[str(m[1])] as Material
+		parent.add_child(mi)
 	parent.add_child(body)
 	stats["bench_walls"] = n_seg
 	stats["bench_wall_m"] = int(wall_m)
 	stats["bench_wall_tallest"] = snappedf(tallest, 0.1)
+	stats["bench_wall_course_max"] = snappedf(course_max, 0.1)
+	stats["bench_wall_stepped"] = stepped
+	stats["bench_wall_piers"] = piers
+	stats["bench_wall_shelves"] = shelves
 	stats["bench_flights"] = flights
+
+
+## a counterfort against a course's face at p (the bench's line), its foot `foot` m back along -nd: BUTTRESS_W along the wall,
+## BUTTRESS_OUT out at its foot and battered twice the wall's batter to its head, a sloped weathering on top; returns 1
+static func _pier(st: SurfaceTool, body: StaticBody3D, p: Vector2, nd: Vector2, tg: Vector2, foot: float, base: float, top: float, bat: float) -> int:
+	var h := top - base
+	var face0 := p - nd * foot                       # the wall's face at the foot
+	var face1 := p - nd * (foot + h * bat)            # and at the head
+	var out0 := face0 + nd * BUTTRESS_OUT
+	var out1 := face1 + nd * maxf(0.2, BUTTRESS_OUT - h * bat * 2.0 + h * bat)
+	var hw := tg * (BUTTRESS_W * 0.5)
+	var yb := base - 0.3
+	var o0l := Vector3(out0.x - hw.x, yb, out0.y - hw.y)
+	var o0r := Vector3(out0.x + hw.x, yb, out0.y + hw.y)
+	var o1l := Vector3(out1.x - hw.x, top, out1.y - hw.y)
+	var o1r := Vector3(out1.x + hw.x, top, out1.y + hw.y)
+	var w0l := Vector3(face0.x - hw.x - nd.x * 0.3, yb, face0.y - hw.y - nd.y * 0.3)
+	var w0r := Vector3(face0.x + hw.x - nd.x * 0.3, yb, face0.y + hw.y - nd.y * 0.3)
+	var w1l := Vector3(face1.x - hw.x - nd.x * 0.3, top + 0.45, face1.y - hw.y - nd.y * 0.3)
+	var w1r := Vector3(face1.x + hw.x - nd.x * 0.3, top + 0.45, face1.y + hw.y - nd.y * 0.3)
+	var n3 := Vector3(nd.x, 0.0, nd.y)
+	var t3 := Vector3(tg.x, 0.0, tg.y)
+	XsLakePlinths._quad(st, o0l, o0r, o1r, o1l, n3 + Vector3(0.0, 0.3, 0.0))
+	XsLakePlinths._quad(st, o0r, w0r, w1r, o1r, t3)
+	XsLakePlinths._quad(st, w0l, o0l, o1l, w1l, -t3)
+	XsLakePlinths._quad(st, o1l, o1r, w1r, w1l, Vector3.UP + n3)
+	var sh := ConvexPolygonShape3D.new()
+	sh.points = PackedVector3Array([o0l, o0r, o1l, o1r, w0l, w0r, w1l, w1r])
+	var cs := CollisionShape3D.new()
+	cs.shape = sh
+	body.add_child(cs)
+	return 1
+
+
+## a flight against a course's face: its inner edge at the face's foot `foot` m back from p along -nd, from `start` m along tg,
+## rising `rise` from `base` (rise 0.18, tread 0.28, FLIGHT_W wide), its steps reaching back to the battered face; a ramp its body
+static func _flight(st: SurfaceTool, body: StaticBody3D, p: Vector2, nd: Vector2, tg: Vector2, foot: float, base: float, rise: float, bat: float, start: float) -> void:
+	var nstep := int(ceilf(rise / FLIGHT_RISE))
+	var run := nstep * FLIGHT_TREAD
+	var o := p - nd * (foot - FLIGHT_W * 0.5) + tg * start
+	var t3 := Vector3(tg.x, 0.0, tg.y)
+	var n3 := Vector3(nd.x, 0.0, nd.y)
+	for k in range(nstep):
+		var y1 := base + (k + 1) * rise / nstep
+		var s0 := o + tg * (k * FLIGHT_TREAD)
+		var s1 := s0 + tg * FLIGHT_TREAD
+		var hwv := nd * (FLIGHT_W * 0.5)
+		var back := nd * (FLIGHT_W * 0.5 + (y1 - base) * bat)   # to the battered face at the step's height
+		var c0 := s0 - back
+		var c1 := s1 - back
+		var c2 := s1 + hwv
+		var c3 := s0 + hwv
+		var yb := base - 0.2
+		XsLakePlinths._quad(st, Vector3(c0.x, y1, c0.y), Vector3(c1.x, y1, c1.y), Vector3(c2.x, y1, c2.y), Vector3(c3.x, y1, c3.y), Vector3.UP)
+		XsLakePlinths._quad(st, Vector3(c0.x, yb, c0.y), Vector3(c3.x, yb, c3.y), Vector3(c3.x, y1, c3.y), Vector3(c0.x, y1, c0.y), -t3)
+		XsLakePlinths._quad(st, Vector3(c3.x, yb, c3.y), Vector3(c2.x, yb, c2.y), Vector3(c2.x, y1, c2.y), Vector3(c3.x, y1, c3.y), n3)
+		if k == nstep - 1:
+			XsLakePlinths._quad(st, Vector3(c1.x, yb, c1.y), Vector3(c2.x, yb, c2.y), Vector3(c2.x, y1, c2.y), Vector3(c1.x, y1, c1.y), t3)
+	# the flight's body: a ramp over its nosings (a walker climbs it at 33 degrees)
+	var e0 := o - nd * (FLIGHT_W * 0.5)
+	var e3 := o + nd * (FLIGHT_W * 0.5)
+	var e1 := e0 + tg * run
+	var e2 := e3 + tg * run
+	var pts := PackedVector3Array([Vector3(e0.x, base, e0.y), Vector3(e3.x, base, e3.y), Vector3(e1.x, base + rise, e1.y), Vector3(e2.x, base + rise, e2.y),
+		Vector3(e0.x, base - 0.2, e0.y), Vector3(e3.x, base - 0.2, e3.y), Vector3(e1.x, base - 0.2, e1.y), Vector3(e2.x, base - 0.2, e2.y)])
+	var sh := ConvexPolygonShape3D.new()
+	sh.points = pts
+	var cs := CollisionShape3D.new()
+	cs.shape = sh
+	body.add_child(cs)
 
 
 ## the town's water (settlements/theodiga/world/leat.js, PLAN-PROVINCE.md 2b): the leat off the Āis Drāi along the contour and

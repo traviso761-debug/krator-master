@@ -34,7 +34,7 @@ const box = L0 => { const L = L0.box || L0, c = Math.cos(L.ry), s = Math.sin(L.r
 const LOADF = f => require('vm').runInThisContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), {filename: f});
 ['core/rand/08-core-rand.js', 'core/modhouse/10-core-modhouse.js', 'kits/xanadu/extra/88s-xs-mod-record.js', 'kits/xanadu/extra/88p-xa-mod-record.js', 'kits/xanadu/extra/88ob-xat-record.js', 'kits/qiblai/src/89q6a-qb-mod-record.js'].forEach(LOADF);
 const PODIUM = {civic: require('./hill_town.js').PODIUM_ROW.civic, work: require('./hill_town.js').PODIUM_ROW.fixed};   /* a terrace row's battered podium */
-const WALL_LIM = require('./hill_town.js').WALL_MAX_FIXED + 1;
+const WALL_LIM = require('./hill_town.js').WALL_MAX_FIXED + 1, COURSE_LIM = 12;
 const baseMax = require('./hill_town.js').baseMax, BENCH_KEEP = require('./hill_town.js').BENCH_KEEP;   /* the terrace-stone base under a house's deepest undercroft */
 const takeMax = L => { const w = (L.key.match(/_(poor|middle|rich)/) || [])[1], T = L.kit === 'xanadu-atitlan' ? XATMOD.takes(w) : L.kit === 'qiblai' ? QMOD.takes(w) : XSMOD.takes(w); return T[L.form] ? T[L.form].take[1] + baseMax(w) : NaN; };
 const corners = o => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [o.c[0] + a * o.hw * o.u[0] + b * o.hd * o.v[0], o.c[1] + a * o.hw * o.u[1] + b * o.hd * o.v[1]]);
@@ -81,13 +81,15 @@ const CHECKS = {
       S.length + ' segments, ' + rise + ' rising, widest joint ' + gap.toFixed(2) + ' m, ' + buried + ' buried (worst ' + worst.toFixed(2) + ' m), cistern ' + far.toFixed(1) + ' m on']; },
   /* the terrace streets' benches (hill_town.js): one a terrace street, cut (its deck no higher than the ground at its downhill
      edge), walkable along (at most 0.15 a 2 m step), its uphill wall no taller than 6 m, 9 m with a level verge (APRON) at its foot,
-     and with its buildings' terrace before it (pts [6], the owner 2026-12-19: fronts outward) WALL_MAX_FIXED and a metre */
+     and with its buildings' terrace before it (pts [6], the owner 2026-12-19: fronts outward) WALL_MAX_FIXED and a metre; stepped
+     (pts [7] the ledge, [8] the upper course's foot; the owner 2026-12-20: "break up the walls") no course over COURSE_LIM */
   'every terrace street is benched level into the slope, its wall standing': X => { const B = X.benches || [], rowsN = X.ways.filter(w => w.row).length;
     let built = 0, steep = 0, tall = 0, worst = 0;
     for (const b of B) { const P = b.pts; for (let i = 0; i < P.length; i++) { const q = P[i], dn = H(q[0] + q[3] * b.w / 2, q[1] + q[4] * b.w / 2);
-      if (q[2] > dn + .05) built++; if (q[5] - q[2] > (q.length > 6 ? WALL_LIM : b.apron ? 9 : 6)) tall++; worst = Math.max(worst, q[5] - q[2]);
+      if (q[2] > dn + .05) built++; const hc = q.length > 8 ? Math.max(q[7] - q[2], q[8] > 0 ? q[5] - q[7] : 0) : q[5] - q[2];
+      if (hc > (q.length > 8 ? COURSE_LIM : q.length > 6 ? WALL_LIM : b.apron ? 9 : 6)) tall++; worst = Math.max(worst, hc);
       if (i && Math.abs(q[2] - P[i - 1][2]) / (Math.hypot(q[0] - P[i - 1][0], q[1] - P[i - 1][1]) || 1) > .15) steep++; } }
-    return [B.length === rowsN && rowsN > 5 && built === 0 && steep === 0 && tall === 0, B.length + ' benches of ' + rowsN + ' terrace streets, ' + built + ' built up, ' + steep + ' too steep along, ' + tall + ' walls over their limit (tallest ' + worst.toFixed(1) + ')']; },
+    return [B.length === rowsN && rowsN > 5 && built === 0 && steep === 0 && tall === 0, B.length + ' benches of ' + rowsN + ' terrace streets, ' + built + ' built up, ' + steep + ' too steep along, ' + tall + ' walls over their limit (tallest course ' + worst.toFixed(1) + ')']; },
   /* no building stands in a bench's wall or past it (a row's buildings stand on its terrace, between the street and the wall's
      foot: the street's half width and the point's verge, pts [6]; the wall's batter and coping behind) */
   'no building on a bench cut or its wall': X => { let n = 0, first = '';
@@ -106,7 +108,7 @@ const CHECKS = {
      (within 2 cm) at every sampled node more than 6 m past a bench's verge (APRON) from its line, and at least a metre under it on each bench's uphill
      half (the cut is there) */
   'the cut ground is the bake\'s but for the benches, cut on each': X => { const M = X.bench_cut; if (!M || !X.cutGrid) return [false, 'no cut ground'];
-    const n = M.n, g = X.cutGrid, x0 = M.cx - M.ghalf, z0 = M.cz - M.ghalf, pts = (X.benches || []).flatMap(b => b.pts), R = 6 + Math.max(0, ...(X.benches || []).map(b => b.apron || 0), ...pts.map(q => q.length > 6 ? q[6] + (q[5] - q[2]) / 8 + 1 : 0));
+    const n = M.n, g = X.cutGrid, x0 = M.cx - M.ghalf, z0 = M.cz - M.ghalf, pts = (X.benches || []).flatMap(b => b.pts), R = 6 + Math.max(0, ...(X.benches || []).map(b => b.apron || 0), ...pts.map(q => q.length > 8 && q[8] > 0 ? q[8] + (q[5] - q[7]) / 8 + 1 : q.length > 6 ? q[6] + (q[5] - q[2]) / 8 + 1 : 0));
     const bins = new Map(); for (const q of pts) { const k = Math.floor(q[0] / 16) + ',' + Math.floor(q[1] / 16); if (!bins.has(k)) bins.set(k, []); bins.get(k).push(q); }
     const near = (x, z) => { for (let a = -1; a <= 1; a++) for (let c = -1; c <= 1; c++) for (const q of bins.get((Math.floor(x / 16) + a) + ',' + (Math.floor(z / 16) + c)) || []) if (Math.hypot(q[0] - x, q[1] - z) < R) return true; return false; };
     let far = 0, off = 0, worst = 0;

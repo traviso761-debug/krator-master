@@ -111,6 +111,8 @@ func _cut_benches(L: Dictionary) -> void:
 			var q0 := Vector2(float(qa[0]), float(qa[1]))
 			var nd := Vector2(float(qa[3]), float(qa[4]))
 			var back := bw + (float(qa[6]) if qa.size() > 6 else float((b_v as Dictionary).get("apron", 0.0))) + 0.6 + (float(qa[5]) - float(qa[2])) * 0.125
+			if qa.size() > 8 and float(qa[8]) > 0.0:   # a stepped wall: its upper course's back (hill_town.js STEP_MIN)
+				back = maxf(back, float(qa[8]) + 0.6 + (float(qa[5]) - float(qa[7])) * 0.125)
 			srcs.append(q0)
 			srcs.append(q0 - nd * (back * 0.5))
 			srcs.append(q0 - nd * (back + 2.0))

@@ -288,8 +288,15 @@ the building's back and `BACK_GAP` (1.6 m) to the wall's foot, held to its deepe
 straight behind the houses. A house is not set where its wall would stand over `WALL_MAX` (16 m), a fixed building over
 `WALL_MAX_FIXED` (19 m), or within `ROW_CLEAR` of another row's street; a row nothing stands on is not cut. On the 0.78 band
 the walls behind the houses run 14 to 16 m, those behind the halls and stores on rows 1-2 up to 19 m. 420 buildings, 3,796
-people, 9 rows. Open: the tall walls read as bare grey bands from below (planting, stair landings or a second, lower step
-behind the deep halls would break them up).
+people, 9 rows.
+**The walls broken up (2026-12-20, the owner: "break up the walls").** A wall that would rise over `STEP_MIN` (9 m) is two
+courses: the lower to a ledge's level (`pts[7]`), a level ledge behind its coping (`LEDGE` 4.5 m, so the region's 4 m cells lie
+on it and draw it as grassed ground; 3 m where that does not fit; a 1.5 m paved `SETBACK` shelf where even that does not), and
+the upper course from its foot (`pts[8]`) to the ground, its back kept `STEP_CLEAR` from the next row's street. Limewashed
+counterforts (`rubble_limewash`) stand against every course's face every 9 m, the copings are flagstone, and where a stair lane
+crosses, the upper flight turns back over the ledge. 1,014 of 1,197 bench points are stepped, no course over 11.2 m (22.4 m in
+one before). Open: from below the town the ledges read as thin lines; planting on them (shrubs, vines over the copings) would
+carry the green up the walls.
 **The region's cut was being dropped.** `xs_lake_towns_mount.gd` replaced the region's town cuts with its own after the dam's
 town had added its benches' and fields' cuts, so in the open world the terrace streets lay under the slope (they read as
 grass) and the fields under its 4 m detail. It now adds to the cuts; a probe found the region's ground within 0.24 m of the
