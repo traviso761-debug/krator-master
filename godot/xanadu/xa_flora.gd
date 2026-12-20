@@ -152,7 +152,10 @@ func _lib_to_cache(ck: String, deps: Dictionary) -> void:
 	for n: String in LIB_STATS:
 		st[n] = get(n)
 	var r := Resource.new()
-	r.set_meta("d", {"protos": protos, "by_species": by_species, "stats": st, "deps": deps, "sig": lib_signature(protos, by_species)})
+	# the passes' static state outside the library goes with it: Opal Valley's floor mix (XaOpal.build_protos); the stations'
+	# masks are read again on a hit (_lib_from_cache)
+	r.set_meta("d", {"protos": protos, "by_species": by_species, "stats": st, "deps": deps, "sig": lib_signature(protos, by_species),
+		"opal_floor_mix": XaOpal.floor_mix.duplicate(true)})
 	var t0 := Time.get_ticks_msec()
 	var b: int = KBC.save_entry(LIB_CACHE, ck, r)
 	print("xa_flora: the library cached (%d MB, %d map files checked) in %d ms" % [b / 1048576, deps.size(), Time.get_ticks_msec() - t0])
@@ -173,6 +176,22 @@ func _lib_from_cache(r: Resource) -> bool:
 	if lib_signature(protos, by_species) != str(d.get("sig", "")):
 		protos = {}
 		by_species = {}
+		return false
+	# THE PASSES' STATE OUTSIDE THE LIBRARY, set again (a hit skips the passes): the Opal and God's Hearth placers read their
+	# station masks (XaOpal / XaGH load_mask, which the opal and gh passes call) and Opal's floor mix. Without them a warm launch
+	# placed Xanadu's understory where Opal Valley's own floor stands (2026-12-19: 376 clusters of op* species swapped)
+	var masks_ok := true
+	if not opal_stats.is_empty():
+		masks_ok = XaOpal.load_mask() and d.get("opal_floor_mix") is Dictionary and not (d["opal_floor_mix"] as Dictionary).is_empty()
+		if masks_ok:
+			XaOpal.floor_mix = (d["opal_floor_mix"] as Dictionary).duplicate(true)
+	if masks_ok and not gh_stats.is_empty():
+		masks_ok = XaGH.load_mask()
+	if not masks_ok:
+		protos = {}
+		by_species = {}
+		for n2: String in LIB_STATS:
+			set(n2, {})
 		return false
 	lib_ok = not protos.is_empty()
 	lib_cached = lib_ok
