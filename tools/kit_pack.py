@@ -4303,14 +4303,15 @@ def mod_menu(spec):
     return {'n': int(m.get('n') or 0), 'options': out}
 
 
-def export_kit_glbs(out_dir, kit_ids=None, max_pieces=0, variants=1, only_keys=None):
+def export_kit_glbs(out_dir, kit_ids=None, max_pieces=0, variants=1, only_keys=None, no_menu=False):
     """Phase 4: headless Node export of per-kit prototype .glb + .glb.json libraries for Godot 4.7.2."""
     ids = list(kit_ids) if kit_ids else [k['id'] for k in KITS]
     if len(ids) > 8:
         merged = {}
         for i in range(0, len(ids), 4):
             batch = ids[i:i + 4]
-            merged.update(export_kit_glbs(out_dir, batch, max_pieces=max_pieces, variants=variants, only_keys=only_keys))
+            merged.update(export_kit_glbs(out_dir, batch, max_pieces=max_pieces, variants=variants, only_keys=only_keys,
+                                          no_menu=no_menu))
         return merged
     os.makedirs(out_dir, exist_ok=True)
     node = find_node()
@@ -4347,7 +4348,9 @@ def export_kit_glbs(out_dir, kit_ids=None, max_pieces=0, variants=1, only_keys=N
                 'archwayOnlyDoors': bool(spec.get('archway_only_doors')),
                 # a modular piece's seed menu: entries v = 0..N-1, the same houses a town's lot names by v (PLAN-MODULAR-CITIES.md MC9)
                 'modVariants': int(mod_menu(spec)['n'] or spec.get('mod_variants') or 6),
-                'modOptions': mod_menu(spec)['options'],
+                # --no-menu: the menu's option entries left out (a generic library pack, godot/data/kits: the hamlets'
+                # and the stream villages' plain pieces), its seed count n kept for the modular defs
+                'modOptions': {} if no_menu else mod_menu(spec)['options'],
                 'menuOnly': bool(spec.get('menu_only')),
             })
         cfg_path = os.path.join(td, 'glb_cfg.json')
@@ -4412,6 +4415,7 @@ def main(argv=None):
     ap.add_argument('--pieces', type=int, default=0, help='With --export-glb: limit prototypes per kit (0 = all)')
     ap.add_argument('--variants', type=int, default=1, help='With --export-glb: max variants per piece (default 1)')
     ap.add_argument('--only', default='', help='With --export-glb: a comma list of piece keys to export (a build''s own subset pack; default every piece)')
+    ap.add_argument('--no-menu', action='store_true', help='With --export-glb: leave out the kit\'s mod-menu option entries (<key>~<tag>); keep its seed count')
     ap.add_argument('--out', metavar='DIR', default='.', help='Output directory for --bundle / --sidecars / --export-glb')
     args = ap.parse_args(argv)
 
@@ -4486,7 +4490,8 @@ def main(argv=None):
         ids = args.export_glb if args.export_glb else [k['id'] for k in KITS]
         out_dir = args.out if args.out != '.' else os.path.join(ROOT, 'godot', 'data', 'kits')
         only = [k.strip() for k in args.only.split(',') if k.strip()]
-        summary = export_kit_glbs(out_dir, ids, max_pieces=args.pieces, variants=args.variants, only_keys=only)
+        summary = export_kit_glbs(out_dir, ids, max_pieces=args.pieces, variants=args.variants, only_keys=only,
+                                  no_menu=args.no_menu)
         for kid in ids:
             s = summary[kid]
             print('wrote %s/%s.glb: %d protos, %d tris, %d glTF meshes (%.1f KB)' % (
