@@ -321,13 +321,23 @@ func _prepare() -> void:
 		_protos_row()
 		return
 	if mode == "lineup":
-		if ns == "oi" or ns == "op":
-			_lineup_biome(ns)
-		else:
-			_lineup()
+		var ns_list := ns.split(",", false)
+		var ri := 0
+		for n_item_raw: String in ns_list:
+			var n_item := n_item_raw.strip_edges().to_lower()
+			if n_item == "xa":
+				_lineup()
+			else:
+				_lineup_biome(n_item, -float(ri) * 240.0)
+				ri += 1
 		return
 	if mode == "stages":
-		_stages_row(ns if (ns == "oi" or ns == "op") else "oi")
+		var s_list := ns.split(",", false)
+		var si := 0
+		for s_item_raw: String in s_list:
+			var s_item := s_item_raw.strip_edges().to_lower()
+			_stages_row(s_item if s_item != "xa" else "oi", -float(si) * 240.0)
+			si += 1
 		return
 	if mode == "sphere_biomes":
 		_sphere_biomes()
@@ -600,12 +610,28 @@ func _protos_row() -> void:
 		print("lplant shots: proto %s  H %.1f m  crown %.1f m" % [pk, H, R])
 
 
-func _attach_lplant_node(parent: Node3D, pname: String, lp: Dictionary, scale_s: float = 1.0) -> void:
+func _attach_lplant_node(parent: Node3D, pname: String, lp: Dictionary, scale_s: float = 1.0, y_lift: float = 0.0, extra_mesh: ArrayMesh = null, extra_mat: Material = null) -> void:
 	var mi := MeshInstance3D.new()
 	mi.mesh = lp["meshes"][0]
 	mi.material_override = lp["material"]
+	if absf(y_lift) > 0.0001:
+		mi.position.y += y_lift
 	parent.add_child(mi)
 	var pr: Dictionary = (load("res://krator/lplant/lplant_lib.gd") as Script).call("preset", pname)
+	var fms: Array = lp.get("fruit_meshes", [])
+	if pr.has("fruit") and int(lp.get("fruit_count", 0)) > 0 and not fms.is_empty() and (fms[0] as Mesh).get_surface_count() > 0:
+		var fmi := MeshInstance3D.new()
+		fmi.mesh = fms[0]
+		fmi.material_override = lp.get("fruit_material")
+		if absf(y_lift) > 0.0001:
+			fmi.position.y += y_lift
+		parent.add_child(fmi)
+	if extra_mesh != null:
+		var emi := MeshInstance3D.new()
+		emi.mesh = extra_mesh
+		if extra_mat != null:
+			emi.material_override = extra_mat
+		parent.add_child(emi)
 	if bool(pr.get("nacre_caps", false)):
 		var op_s := load("res://krator/lplant/lplant_opal.gd") as Script
 		var cm: ArrayMesh = op_s.call("build_nacre_caps", pr, int(lp["seed"]), scale_s, true)
@@ -694,30 +720,107 @@ func _load_old_opal_lib() -> Dictionary:
 	return {"protos": protos, "by_species": by_sp}
 
 
+func _flat_to_parts_lib(flat_protos: Dictionary, species_keys: Array) -> Dictionary:
+	var protos := {}
+	var by_sp := {}
+	for sp_v: Variant in species_keys:
+		var sp := str(sp_v)
+		var m := flat_protos.get(sp + ":mature", null) as ArrayMesh
+		if m == null or m.get_surface_count() == 0:
+			continue
+		var pk := "old_flat|" + sp
+		var parts: Array = []
+		for s in m.get_surface_count():
+			var one := ArrayMesh.new()
+			one.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, m.surface_get_arrays(s))
+			parts.append({"mesh": one, "material": m.surface_get_material(s)})
+		var ab := m.get_aabb()
+		protos[pk] = {"H": ab.end.y, "crown_r": maxf(ab.size.x, ab.size.z) * 0.5, "parts": parts}
+		by_sp[sp] = {"stages": {"mature": [pk]}, "hero": [pk], "mid": []}
+	return {"protos": protos, "by_species": by_sp}
+
+
+func _load_old_survey_lib(pfx_name: String) -> Dictionary:
+	var repo := ProjectSettings.globalize_path("res://..").simplify_path().trim_suffix("/")
+	var protos := {}
+	var by_sp := {}
+	match pfx_name:
+		"oi":
+			return _load_old_oidong_lib()
+		"op":
+			return _load_old_opal_lib()
+		"lb":
+			var LbFlora := preload("res://labyrinth/lb_steppe_flora.gd")
+			LbFlora.build_prototypes(protos, by_sp)
+			LbFlora.dress_materials(protos, repo, {})
+			return {"protos": protos, "by_species": by_sp}
+		"rf":
+			var RfFlora := preload("res://rift/rf_alien_flora.gd")
+			RfFlora.build_prototypes(protos, by_sp)
+			RfFlora.dress_materials(protos, repo, {}, 0.36)
+			return {"protos": protos, "by_species": by_sp}
+		"rr":
+			var RrFlora := preload("res://riftrim/rr_rim_flora.gd")
+			RrFlora.build_prototypes(protos, by_sp)
+			RrFlora.dress_materials(protos, repo, {}, 0.34)
+			return {"protos": protos, "by_species": by_sp}
+		"ctb":
+			var CtbFlora := preload("res://catch_twins_bowl/ctb_flora.gd")
+			var flat := {}
+			CtbFlora.dress_materials(flat, repo, {}, false)
+			var ctb_s: Script = load("res://krator/lplant/lplant_ctb.gd")
+			return _flat_to_parts_lib(flat, ctb_s.call("keys"))
+		"ae":
+			var AeFlora := preload("res://arid_east/ae_flora.gd")
+			var flat_ae := {}
+			AeFlora.build_all_prototypes(flat_ae, repo, {}, false)
+			var ae_s: Script = load("res://krator/lplant/lplant_arideast.gd")
+			return _flat_to_parts_lib(flat_ae, ae_s.call("keys"))
+		"tb":
+			var TbFlora := preload("res://tectonic_basin/tb_flora.gd")
+			var flat_tb := {}
+			TbFlora.build_all_prototypes(flat_tb, repo, {}, false)
+			var tb_s: Script = load("res://krator/lplant/lplant_tectonic.gd")
+			return _flat_to_parts_lib(flat_tb, tb_s.call("keys"))
+		"fb":
+			# Firebliss originals live in exported world.json buckets/items; render KLPLANT on the left cleanly without fake placeholder
+			return {"protos": {}, "by_species": {}}
+	return {"protos": {}, "by_species": {}}
+
+
 ## Biome lineup: KLPLANT on the LEFT (-tan), old kit/builder tree on the RIGHT (+tan).
-func _lineup_biome(pfx_name: String) -> void:
+func _lineup_biome(pfx_name: String, row_offset_rad: float = 0.0) -> void:
 	var Lib: Script = load("res://krator/lplant/lplant_lib.gd")
-	var sp_script: Script = load("res://krator/lplant/lplant_oidong.gd" if pfx_name == "oi" else "res://krator/lplant/lplant_opal.gd")
-	var old_lib := _load_old_oidong_lib() if pfx_name == "oi" else _load_old_opal_lib()
+	var SwS: Script = load("res://krator/lplant/lplant_swap.gd")
+	var ns_map: Dictionary = SwS.get("NS_SCRIPTS")
+	var pfx := pfx_name + "."
+	if not ns_map.has(pfx):
+		print("lplant lineup: unknown namespace %s" % pfx_name)
+		return
+	var sp_script: Script = load(str(ns_map[pfx]))
+	var old_lib := _load_old_survey_lib(pfx_name)
 	var kbs: Dictionary = old_lib["by_species"]
 	var kprotos: Dictionary = old_lib["protos"]
 	var tanchor: Node3D = scene.get("anchor")
 	var rows: Array = []
 	var total := 0.0
-	var pfx := pfx_name + "."
 	for k_v: Variant in sp_script.call("keys"):
 		var key := str(k_v)
-		if not only_keys.is_empty() and not only_keys.has(key):
+		if not only_keys.is_empty() and not only_keys.has(key) and not only_keys.has(pfx + key):
 			continue
 		var pname := pfx + key
 		var lp: Dictionary = (Lib.call("variants", pname, 7, 1, 1) as Array)[0]
 		var ab: AABB = (lp["meshes"][0] as Mesh).get_aabb()
 		var kpk := ""
 		var sp_d: Dictionary = kbs.get(key, {})
-		if pfx_name == "op" and (sp_d.get("stages", {}) as Dictionary).has("mature"):
+		if (sp_d.get("stages", {}) as Dictionary).has("mature"):
 			var ms: Array = (sp_d["stages"] as Dictionary)["mature"]
 			if not ms.is_empty() and kprotos.has(str(ms[0])):
 				kpk = str(ms[0])
+		elif sp_d.has("mature"):
+			var ms2: Array = sp_d["mature"]
+			if not ms2.is_empty() and kprotos.has(str(ms2[0])):
+				kpk = str(ms2[0])
 		if kpk == "":
 			for tier: String in ["hero", "mid"]:
 				var lst: Array = sp_d.get(tier, [])
@@ -746,15 +849,18 @@ func _lineup_biome(pfx_name: String) -> void:
 		r["w"] = 2.0 * (float(r["kR"]) + float(r["lR"])) + 40.0
 		total += float(r["w"])
 		rows.append(r)
+	if rows.is_empty():
+		return
 	var Y := _h(spot.x, spot.y) + 400.0
 	var rad := dir
 	var tan := Vector2(-dir.y, dir.x)
+	var row_base := spot + rad * row_offset_rad
 	var at := -total * 0.5
 	var gm := StandardMaterial3D.new()
 	gm.albedo_color = Color(0.36, 0.40, 0.24)
 	gm.roughness = 1.0
 	for r: Dictionary in rows:
-		var mid := spot + tan * (at + float(r["w"]) * 0.5)
+		var mid := row_base + tan * (at + float(r["w"]) * 0.5)
 		at += float(r["w"])
 		var gap := float(r["kR"]) + float(r["lR"]) + 2.5
 		# KLPLANT on the LEFT (-tan), old tree on the RIGHT (+tan)
@@ -773,7 +879,16 @@ func _lineup_biome(pfx_name: String) -> void:
 		var hl := Node3D.new()
 		hl.position = Vector3(ql.x, Y - 0.05, ql.y)
 		tanchor.add_child(hl)
-		_attach_lplant_node(hl, str(r["pname"]), r["lp"] as Dictionary)
+		var y_lift := 0.0
+		var ex_m: ArrayMesh = null
+		var ex_mat: Material = null
+		if pfx_name == "ae" and str(r["key"]) == "bowl_nebkha_tamarisk" and r["kpk"] != "":
+			var parts0: Array = (kprotos[r["kpk"]] as Dictionary).get("parts", [])
+			if not parts0.is_empty():
+				ex_m = (parts0[0] as Dictionary).get("mesh") as ArrayMesh
+				ex_mat = (parts0[0] as Dictionary).get("material") as Material
+				y_lift = 0.48
+		_attach_lplant_node(hl, str(r["pname"]), r["lp"] as Dictionary, 1.0, y_lift, ex_m, ex_mat)
 		if r["kpk"] != "":
 			var hr := Node3D.new()
 			hr.position = Vector3(qr.x, Y - 0.05, qr.y)
@@ -790,16 +905,20 @@ func _lineup_biome(pfx_name: String) -> void:
 		var dist := maxf(tH * 1.75, span * 1.15) + 4.0
 		var e := mid - rad * dist
 		shots.append(["lineup_%s_%s" % [pfx_name, str(r["key"])], Vector3(e.x, Y + 1.7 + tH * 0.14, e.y), Vector3(mid.x, Y + tH * 0.45, mid.y)])
-		print("lplant lineup [%s]: %-16s KLPLANT(L) %.1f m r %.1f, %s tris, %d cards | old(R) %s %.1f m r %.1f" % [
+		print("lplant lineup [%s]: %-26s KLPLANT(L) %.1f m r %.1f, %s tris, %d cards | old(R) %s %.1f m r %.1f" % [
 			pfx_name, r["key"], r["lH"], r["lR"], str((r["lp"] as Dictionary)["tris"]), int((r["lp"] as Dictionary)["leaves"]),
 			r["kpk"] if r["kpk"] != "" else "(none)", r["kH"], r["kR"]])
-	print("lplant lineup [%s]: studio row of %.0f m at %.0f m" % [pfx_name, total, Y])
+	print("lplant lineup [%s]: studio row of %.0f m at %.0f m (rad+%.0f)" % [pfx_name, total, Y, row_offset_rad])
 
 
 ## 5 growth stages left-to-right on a studio disc: seedling, sapling, juvenile, mature, veteran
-func _stages_row(pfx_name: String) -> void:
+func _stages_row(pfx_name: String, row_offset_rad: float = 0.0) -> void:
 	var Lib: Script = load("res://krator/lplant/lplant_lib.gd")
-	var sp_script: Script = load("res://krator/lplant/lplant_oidong.gd" if pfx_name == "oi" else "res://krator/lplant/lplant_opal.gd")
+	var SwS: Script = load("res://krator/lplant/lplant_swap.gd")
+	var ns_map: Dictionary = SwS.get("NS_SCRIPTS")
+	if not ns_map.has(pfx_name + "."):
+		return
+	var sp_script: Script = load(str(ns_map[pfx_name + "."]))
 	var stg_names := ["seedling", "sapling", "juvenile", "mature", "veteran"]
 	var keys: Array = []
 	if not only_keys.is_empty():
@@ -811,6 +930,7 @@ func _stages_row(pfx_name: String) -> void:
 	var Y := _h(spot.x, spot.y) + 400.0
 	var rad := dir
 	var tan := Vector2(-dir.y, dir.x)
+	var row_base := spot + rad * row_offset_rad
 	var gm := StandardMaterial3D.new()
 	gm.albedo_color = Color(0.36, 0.40, 0.24)
 	gm.roughness = 1.0
@@ -829,7 +949,7 @@ func _stages_row(pfx_name: String) -> void:
 			lps.append({"pname": pname, "lp": lp, "H": ab.end.y, "R": maxf(ab.size.x, ab.size.z) * 0.5})
 		var step := maxf(max_r * 2.1, max_h * 0.55) + 1.2
 		var row_w := step * 5.0 + 18.0
-		var mid := spot + tan * (at + row_w * 0.5)
+		var mid := row_base + tan * (at + row_w * 0.5)
 		at += row_w + 24.0
 		var disc := MeshInstance3D.new()
 		var pm := CylinderMesh.new()

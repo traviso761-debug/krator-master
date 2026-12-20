@@ -283,15 +283,19 @@ func _scatter_5stage_species(
 		var pkey := "%s:%s" % [species_id, st_nm]
 		if not _flora_protos.has(pkey):
 			continue
+		var p_mesh: Mesh = _flora_protos[pkey]
+		var s0m := p_mesh.surface_get_material(0) as ShaderMaterial if p_mesh.get_surface_count() > 0 else null
+		var is_lplant := s0m != null and s0m.shader != null and s0m.shader.resource_path.ends_with("realistic_tree.gdshader")
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.use_colors = true
-		mm.mesh = _flora_protos[pkey]
+		mm.use_colors = not is_lplant
+		mm.mesh = p_mesh
 		mm.instance_count = xf_arr.size()
 		var col_arr: Array = cols_by_stage[st_k]
 		for ii: int in xf_arr.size():
 			mm.set_instance_transform(ii, xf_arr[ii])
-			mm.set_instance_color(ii, col_arr[ii])
+			if not is_lplant:
+				mm.set_instance_color(ii, col_arr[ii])
 		var mmi := MultiMeshInstance3D.new()
 		mmi.name = "Flora5_%s_%s" % [species_id, st_nm]
 		mmi.multimesh = mm

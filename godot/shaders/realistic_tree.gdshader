@@ -77,6 +77,8 @@ uniform vec3 trunk_tint : source_color = vec3(1.0);
 uniform float trunk_roughness : hint_range(0.0, 1.0, 0.01) = 0.85;
 // KRATOR 12: optional opaline grazing sheen (xyz tint multiplier, w blend strength; 0 off)
 uniform vec4 trunk_irid = vec4(0.0);
+// KRATOR 13: optional lower-bole colour/sinter/stripped-cork band (xyz linear tint multiplier, w top height in model m; 0 off)
+uniform vec4 trunk_lower_band = vec4(1.0, 1.0, 1.0, 0.0);
 
 group_uniforms wind;
 
@@ -100,6 +102,7 @@ varying vec3 rand;
 varying vec2 atlas_uv;
 varying vec3 v_wp;
 varying float v_fk;            // KRATOR 10: the frost, passed on to light()
+varying float v_local_y;       // KRATOR 13: model-space height for trunk_lower_band
 
 // KRATOR 1: an integer hash of the instance's cell (decimetres), in [0, 1)
 float random(vec2 p) {
@@ -119,6 +122,7 @@ bool is_wood(vec3 c) {
 void vertex() {
 	float t = use_atm_time ? atm_time : TIME;
 	vec3 inst = MODEL_MATRIX[3].xyz;
+	v_local_y = VERTEX.y;
 
 	distance_factor = 1.0 - clamp(length(VERTEX.xyz * distance_from_center_factor_scale + distance_from_center_factor_offset) / distance_from_center_factor, 0.0, 1.0);
 
@@ -155,9 +159,16 @@ void fragment() {
 	float fk = frost_k((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz, v_wp);
 	v_fk = fk;
 	if (is_wood(vertex_color)) {
-		ALBEDO = texture(trunk_albedo, UV).rgb * trunk_tint;
+		vec3 bark_tex = texture(trunk_albedo, UV).rgb;
+		ALBEDO = bark_tex * trunk_tint;
 		NORMAL_MAP = texture(trunk_normal, UV).rgb;
 		ROUGHNESS = trunk_roughness;
+		// KRATOR 13: optional lower-bole sinter/stripped-cork band (off by default)
+		if (trunk_lower_band.w > 0.0) {
+			float lb_k = 1.0 - smoothstep(trunk_lower_band.w - 0.35, trunk_lower_band.w + 0.25, v_local_y);
+			ALBEDO = mix(ALBEDO, bark_tex * trunk_lower_band.rgb, lb_k);
+			ROUGHNESS = mix(ROUGHNESS, clamp(ROUGHNESS + 0.08, 0.0, 1.0), lb_k);
+		}
 		// KRATOR 12: optional opaline grazing sheen (off by default)
 		if (trunk_irid.w > 0.0) {
 			float fr = pow(1.0 - clamp(abs(dot(NORMAL, VIEW)), 0.0, 1.0), 2.2);

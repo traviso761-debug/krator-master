@@ -20,6 +20,7 @@ extends Node3D
 
 const RfAlienFlora := preload("res://rift/rf_alien_flora.gd")
 const RfFauna := preload("res://rift/rf_fauna.gd")
+const KLPlantSwap := preload("res://krator/lplant/lplant_swap.gd")
 const SamplerScript := preload("res://krator/biome_testbed_sampler.gd")
 const AlgalBrineShader := preload("res://shaders/rf_algal_brine.gdshader")
 const KRand := preload("res://tests/rand/krand.gd")
@@ -152,6 +153,9 @@ func _ensure_shared_assets() -> void:
 		_flora_ready = true
 		RfAlienFlora.build_prototypes(_flora_protos, _flora_by_species)
 		_flora_mats = RfAlienFlora.dress_materials(_flora_protos, repo, _tex_cache, 0.36)
+		var lp_rf := KLPlantSwap.wanted("rf")
+		if not lp_rf.is_empty():
+			KLPlantSwap.swap_protos(_flora_protos, _flora_by_species, KLPlantSwap.keys_for(lp_rf, "rf."), 7, "rf.", KLPlantSwap.STAGE_TIERS)
 	if _fauna == null:
 		_fauna = RfFauna.new()
 	_fauna.call("ensure_prototypes", repo + "/core/materials/library/", Callable(self, "_tex"))

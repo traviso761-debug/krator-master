@@ -55,6 +55,17 @@ static func variants(preset_name: String, world_seed: int, k: int, lods: int = 3
 
 
 const DISK_DIR := "user://lplant_cache/"
+const NS_FILES := {
+	"oi.": ["lplant_oidong.gd"],
+	"op.": ["lplant_opal.gd"],
+	"lb.": ["lplant_oidong.gd", "lplant_labyrinth.gd"],
+	"ctb.": ["lplant_oidong.gd", "lplant_ctb.gd"],
+	"ae.": ["lplant_oidong.gd", "lplant_arideast.gd"],
+	"rf.": ["lplant_oidong.gd", "lplant_rift.gd"],
+	"rr.": ["lplant_oidong.gd", "lplant_riftrim.gd"],
+	"tb.": ["lplant_oidong.gd", "lplant_tectonic.gd"],
+	"fb.": ["lplant_oidong.gd", "lplant_firebliss.gd"],
+}
 static var _src_hash := ""
 static var _ns_hash := {}
 static var disk_stats := {"hits": 0, "misses": 0}
@@ -72,12 +83,15 @@ static func _disk_key(preset_name: String, pr: Dictionary, world_seed: int, lods
 		s += FileAccess.get_file_as_string("res://krator/fruit/kfruit.gdshader")
 		_src_hash = s.md5_text()
 	var sh := _src_hash
-	if preset_name.begins_with("oi.") or preset_name.begins_with("op."):
-		var ns := preset_name.left(3)
-		if not _ns_hash.has(ns):
-			var fn := "lplant_oidong.gd" if ns == "oi." else "lplant_opal.gd"
-			_ns_hash[ns] = FileAccess.get_file_as_string("res://krator/lplant/" + fn).md5_text()
-		sh += str(_ns_hash[ns])
+	for ns_pfx: String in NS_FILES.keys():
+		if preset_name.begins_with(ns_pfx):
+			if not _ns_hash.has(ns_pfx):
+				var ns_src := ""
+				for fn: String in (NS_FILES[ns_pfx] as Array):
+					ns_src += FileAccess.get_file_as_string("res://krator/lplant/" + fn)
+				_ns_hash[ns_pfx] = ns_src.md5_text()
+			sh += str(_ns_hash[ns_pfx])
+			break
 	return ("%s|%s|%d|%d|%s" % [preset_name, var_to_str(pr), world_seed, lods, sh]).md5_text()
 
 

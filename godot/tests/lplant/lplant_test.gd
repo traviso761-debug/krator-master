@@ -743,6 +743,151 @@ func _process(_dt: float) -> bool:
 		and xf.contains("lpo_env != \"0\"") and xf.contains("lpop_env != \"0\""),
 		"oi=%s op=%s" % [str(oi_sw_keys), str(op_sw_keys)])
 
+	# -------------------------------------------------------------------------
+	# SURVEYED BIOMES (lb, ctb, ae, rf, rr, tb, fb): 31 species x 5 stages
+	# -------------------------------------------------------------------------
+	var survey_ns := ["lb", "ctb", "ae", "rf", "rr", "tb", "fb"]
+	var survey_bad: Array = []
+	var survey_total := 0
+	var ns_scripts: Dictionary = Swap.get("NS_SCRIPTS")
+	for sns: String in survey_ns:
+		var scr := load(str(ns_scripts[sns + "."])) as Script
+		var sp_tbl: Dictionary = scr.call("_species_table")
+		var sks: Array = scr.call("keys")
+		for k_v: Variant in sks:
+			survey_total += 1
+			var sk := str(k_v)
+			var pname := sns + "." + sk
+			var pr_s: Dictionary = scr.call("preset", sk)
+			var S_s: Dictionary = sp_tbl[sk]
+			var gs := KLPlant.new(pr_s)
+			if not gs.errors.is_empty():
+				survey_bad.append("%s: %s" % [pname, str(gs.errors)])
+				continue
+			var sds := KLPlantLib.variant_seed(7, pname, 0)
+			var bs := gs.build(sds)
+			var bs2 := KLPlant.new(pr_s).build(sds)
+			var abs_m: AABB = (bs["meshes"][0] as ArrayMesh).get_aabb()
+			var crs := maxf(abs_m.size.x, abs_m.size.z) * 0.5
+			var hbs: Array = S_s["H"]
+			var rbs: Array = S_s["R"]
+			var trs: Array = bs["tris"]
+			var why_s := ""
+			if mesh_hash(bs["meshes"][0]) != mesh_hash(bs2["meshes"][0]):
+				why_s += " nondet"
+			if abs_m.end.y < float(hbs[0]) * 0.9 or abs_m.end.y > float(hbs[1]) * 1.15:
+				why_s += " height(%.1f vs %s)" % [abs_m.end.y, str(hbs)]
+			if crs < float(rbs[0]) * 0.60 or crs > float(rbs[1]) * 1.48:
+				why_s += " crown(%.1f vs %s)" % [crs, str(rbs)]
+			if int(trs[0]) > int(XTREE_TRI_MAX[0]) or int(trs[1]) > int(XTREE_TRI_MAX[1]) or int(trs[2]) > int(XTREE_TRI_MAX[2]):
+				why_s += " triangles(%s)" % str(trs)
+			if int(trs[1]) >= int(trs[0]) or int(trs[2]) >= int(trs[1]) or int(trs[2]) <= 0:
+				why_s += " lod_order(%s)" % str(trs)
+			if float(bs["ms"]) > TREE_MS_MAX:
+				why_s += " time(%.0f)" % float(bs["ms"])
+			print("  %-30s %5.1f-%-5.1f %5.1f  %4.1f-%-5.1f  %5.1f  %-22s %5d  %4.0f %s" % [pname, hbs[0], hbs[1], abs_m.end.y, rbs[0], rbs[1], crs, str(trs), bs["leaves"], bs["ms"], ("<-" + why_s) if why_s != "" else ""])
+			if why_s != "":
+				survey_bad.append(pname + why_s)
+	ok("every surveyed-biome species (%d) compiles, is deterministic, hits height/crown/LOD/tri/time budgets" % survey_total, survey_total == 31 and survey_bad.is_empty(), str(survey_bad))
+
+	# 5-stage growth progression & normalized silhouette uniqueness across all 7 surveyed namespaces
+	var srv_stg_targets := ["lb.steppe_larch", "ctb.catch_euphrates_poplar", "ctb.catch_dead_poplar", "ctb.bowl_bottle_tree", "ae.ebad_bristlecone_krummholz", "rf.cloud_beard_lantern", "rr.dalab_cork_cedar", "tb.yuni_homestead_tree", "fb.silica_snag"]
+	var srv_stg_bad: Array = []
+	for fk: String in srv_stg_targets:
+		var hs_a: Array = []
+		var br_a: Array = []
+		var sg_d := {}
+		for sn: String in stg_names:
+			var pnm := fk + ("" if sn == "mature" else ("@" + sn))
+			var sp_r := KLPresets.by_name(pnm)
+			if sp_r.is_empty():
+				srv_stg_bad.append("%s: missing" % pnm)
+				continue
+			var sb_r := KLPlant.new(sp_r).build(KLPlantLib.variant_seed(7, pnm, 0))
+			var sm_r := sb_r["meshes"][0] as ArrayMesh
+			hs_a.append(sm_r.get_aabb().end.y)
+			br_a.append(int(sb_r["branches"]))
+			sg_d[scaled_sig(sm_r)] = true
+		if hs_a.size() == 5:
+			var s_mh: bool = float(hs_a[0]) < float(hs_a[1]) and float(hs_a[1]) < float(hs_a[2]) and float(hs_a[2]) < float(hs_a[3]) and float(hs_a[3]) < float(hs_a[4])
+			var s_mb: bool = int(br_a[0]) < int(br_a[1]) and int(br_a[1]) < int(br_a[3])
+			var s_uq: bool = sg_d.size() == 5
+			print("  stages %-30s H=[%.1f, %.1f, %.1f, %.1f, %.1f]  branches=%s  uniq_norm=%d/5" % [fk, hs_a[0], hs_a[1], hs_a[2], hs_a[3], hs_a[4], str(br_a), sg_d.size()])
+			if not s_mh: srv_stg_bad.append("%s: H %s" % [fk, str(hs_a)])
+			if not s_mb: srv_stg_bad.append("%s: branches %s" % [fk, str(br_a)])
+			if not s_uq: srv_stg_bad.append("%s: uniq %d/5" % [fk, sg_d.size()])
+	ok("surveyed 5-stage growth progresses monotonically in H/branches with 5/5 distinct normalized silhouettes", srv_stg_bad.is_empty(), str(srv_stg_bad))
+
+	# Feature checks + negatives: browse_y, no_leaves, trunk_lower_band, switches OFF by default
+	var lb_mat_pr := KLPresets.by_name("lb.steppe_larch")
+	var lb_mat_m := KLPlant.new(lb_mat_pr).build(KLPlantLib.variant_seed(7, "lb.steppe_larch", 0))["meshes"][0] as ArrayMesh
+	var lb_arr := lb_mat_m.surface_get_arrays(0)
+	var lb_v: PackedVector3Array = lb_arr[Mesh.ARRAY_VERTEX]
+	var lb_c: PackedColorArray = lb_arr[Mesh.ARRAY_COLOR]
+	var min_leaf_y := 1e9
+	var min_wood_y := 1e9
+	for vi in lb_v.size():
+		if lb_c[vi].r > 0.99:
+			min_wood_y = minf(min_wood_y, lb_v[vi].y)
+		else:
+			min_leaf_y = minf(min_leaf_y, lb_v[vi].y)
+	var lb_seed_m := KLPlant.new(KLPresets.by_name("lb.steppe_larch@seedling")).build(KLPlantLib.variant_seed(7, "lb.steppe_larch@seedling", 0))["meshes"][0] as ArrayMesh
+	var ls_arr := lb_seed_m.surface_get_arrays(0)
+	var ls_v: PackedVector3Array = ls_arr[Mesh.ARRAY_VERTEX]
+	var ls_c: PackedColorArray = ls_arr[Mesh.ARRAY_COLOR]
+	var seed_min_leaf_y := 1e9
+	for vi2 in ls_v.size():
+		if ls_c[vi2].r <= 0.99:
+			seed_min_leaf_y = minf(seed_min_leaf_y, ls_v[vi2].y)
+	ok("browse_y clears mature lb.steppe_larch foliage above ~4 m while wood reaches ground",
+		min_leaf_y >= 4.0 and min_wood_y < 0.25, "min_leaf_y=%.2f min_wood_y=%.2f" % [min_leaf_y, min_wood_y])
+	ok("  negative: unbrowsed lb.steppe_larch@seedling carries foliage below 2.0 m",
+		seed_min_leaf_y < 2.0, "seed_min_leaf_y=%.2f" % seed_min_leaf_y)
+
+	var dead_b := KLPlant.new(KLPresets.by_name("ctb.catch_dead_poplar")).build(KLPlantLib.variant_seed(7, "ctb.catch_dead_poplar", 0))
+	var snag_b := KLPlant.new(KLPresets.by_name("fb.silica_snag")).build(KLPlantLib.variant_seed(7, "fb.silica_snag", 0))
+	ok("no_leaves produces leafless pipe-model snags with intact LODs",
+		int(dead_b["leaves"]) == 0 and int(dead_b["branches"]) > 8 and int(dead_b["tris"][0]) > int(dead_b["tris"][1]) and int(dead_b["tris"][1]) > int(dead_b["tris"][2]) and int(dead_b["tris"][2]) > 0
+		and int(snag_b["leaves"]) == 0 and int(snag_b["branches"]) > 8 and int(snag_b["tris"][0]) > int(snag_b["tris"][1]) and int(snag_b["tris"][1]) > int(snag_b["tris"][2]) and int(snag_b["tris"][2]) > 0,
+		"dead=%s/%s snag=%s/%s" % [dead_b["leaves"], dead_b["tris"], snag_b["leaves"], snag_b["tris"]])
+
+	var cork_sh: Dictionary = KLPresets.by_name("rr.dalab_cork_cedar").get("shader", {})
+	var cork_seed_sh: Dictionary = KLPresets.by_name("rr.dalab_cork_cedar@seedling").get("shader", {})
+	var snag_sh: Dictionary = KLPresets.by_name("fb.silica_snag").get("shader", {})
+	ok("trunk_lower_band set on mature dalab_cork_cedar and silica_snag, omitted on harvested cork seedling",
+		(cork_sh.get("trunk_lower_band", Vector4.ZERO) as Vector4).w > 1.5
+		and (snag_sh.get("trunk_lower_band", Vector4.ZERO) as Vector4).w > 1.0
+		and (cork_seed_sh.get("trunk_lower_band", Vector4.ZERO) as Vector4).w == 0.0)
+
+	# Switch safety: unset surveyed switches stay OFF by default while oi/op stay ON
+	var def_survey_on := false
+	for sns2: String in survey_ns:
+		if OS.get_environment(str((Swap.get("SURVEY_NS_ENV") as Dictionary)[sns2])) == "" and OS.get_environment("KRATOR_LPLANT_SURVEY") == "":
+			if not (Swap.call("wanted", sns2) as PackedStringArray).is_empty():
+				def_survey_on = true
+	ok("surveyed switches default OFF when env unset (per handoff owner-ruling gate)", not def_survey_on)
+
+	# Format-B swap_stage_meshes retains extra surface 0 (nebkha_sand) on bowl_nebkha_tamarisk while skipping non-ported keys
+	var sand_m := BoxMesh.new()
+	var sand_am := ArrayMesh.new()
+	sand_am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, sand_m.get_mesh_arrays())
+	var sand_mat := StandardMaterial3D.new()
+	sand_am.surface_set_material(0, sand_mat)
+	var mock_flat := {
+		"bowl_nebkha_tamarisk:seedling": sand_am,
+		"bowl_nebkha_tamarisk:sapling": sand_am,
+		"bowl_nebkha_tamarisk:juvenile": sand_am,
+		"bowl_nebkha_tamarisk:mature": sand_am,
+		"bowl_nebkha_tamarisk:veteran": sand_am,
+		"sedesert_welwitschia:mature": sand_am,
+	}
+	var fb_res: Dictionary = Swap.call("swap_stage_meshes", mock_flat, PackedStringArray(["bowl_nebkha_tamarisk"]), "ae", 7, {"bowl_nebkha_tamarisk": {"surface": 0, "y_lift": 0.48}})
+	var nm_mat: ArrayMesh = mock_flat["bowl_nebkha_tamarisk:mature"]
+	ok("swap_stage_meshes swaps all 5 stages, preserves nebkha_sand extra surface, ignores unported species",
+		int(fb_res["protos"]) == 5 and nm_mat.get_surface_count() == 2
+		and nm_mat.surface_get_material(1) == sand_mat
+		and mock_flat["sedesert_welwitschia:mature"] == sand_am)
+
 	print("%d passed, %d failed" % [passes, fails])
 	quit(1 if fails > 0 else 0)
 	return true

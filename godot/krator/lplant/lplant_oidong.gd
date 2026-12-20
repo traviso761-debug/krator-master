@@ -38,6 +38,55 @@ const MEAN := {
 	"bark.bamboo.jade": Vector3(0.446, 0.332, 0.128),
 	"bark.carved": Vector3(0.427, 0.274, 0.150),
 	"bark.whorled": Vector3(0.278, 0.274, 0.266),
+	# Measured linear RGB means for surveyed-biome namespaces (lb/ctb/ae/rf/rr/tb/fb)
+	"bark.larch": Vector3(0.212, 0.163, 0.136),
+	"bark.birch": Vector3(0.564, 0.525, 0.484),
+	"bark.birch.lichen": Vector3(0.391, 0.383, 0.287),
+	"bark.poplar.euphrates": Vector3(0.257, 0.226, 0.199),
+	"bark.bark_willow_02": Vector3(0.247, 0.195, 0.152),
+	"bark.saxaul": Vector3(0.237, 0.211, 0.187),
+	"bark.juniper": Vector3(0.262, 0.193, 0.146),
+	"bark.baobab": Vector3(0.261, 0.183, 0.130),
+	"bark.dragon": Vector3(0.330, 0.304, 0.281),
+	"bark.ponderosa": Vector3(0.276, 0.160, 0.105),
+	"bark.amber": Vector3(0.436, 0.213, 0.109),
+	"bark.pine.scale": Vector3(0.204, 0.157, 0.124),
+	"bark.spruce": Vector3(0.204, 0.157, 0.124),
+	"bark.strangler": Vector3(0.290, 0.281, 0.265),
+	"bark.mesquite": Vector3(0.224, 0.211, 0.207),
+	"bark.ragbark": Vector3(0.310, 0.310, 0.310),
+	"bark.cork": Vector3(0.310, 0.215, 0.152),
+	"bark.araucaria": Vector3(0.246, 0.225, 0.205),
+	"bark.ghostwood": Vector3(0.551, 0.493, 0.413),
+	"bark.smooth": Vector3(0.390, 0.373, 0.342),
+	"bark.mossy": Vector3(0.162, 0.143, 0.049),
+	"bark.char": Vector3(0.093, 0.080, 0.074),
+	"bark.paperbark": Vector3(0.390, 0.374, 0.359),
+	"stone.geyserite": Vector3(0.402, 0.389, 0.373),
+	"rock.opal.matrix": Vector3(0.289, 0.155, 0.103),
+	"card.larch": Vector3(0.364, 0.239, 0.035),
+	"card.birch.silver": Vector3(0.266, 0.275, 0.079),
+	"card.poplar.euphrates": Vector3(0.380, 0.293, 0.078),
+	"card.weeper": Vector3(0.700, 0.333, 0.326),
+	"card.tamarisk": Vector3(0.167, 0.165, 0.119),
+	"card.calligonum": Vector3(0.287, 0.191, 0.076),
+	"card.krummholz": Vector3(0.101, 0.101, 0.079),
+	"card.spruce": Vector3(0.094, 0.124, 0.092),
+	"card.pine": Vector3(0.107, 0.104, 0.047),
+	"card.pine.b": Vector3(0.101, 0.104, 0.045),
+	"card.acacia": Vector3(0.147, 0.176, 0.073),
+	"card.flower.bloom": Vector3(0.665, 0.227, 0.139),
+	"card.sword": Vector3(0.140, 0.187, 0.120),
+	"card.beard": Vector3(0.278, 0.266, 0.199),
+	"card.juniper": Vector3(0.159, 0.192, 0.147),
+	"card.broadleaf": Vector3(0.063, 0.138, 0.045),
+	"card.broadleaf.cloud": Vector3(0.150, 0.148, 0.054),
+	"card.broadleaf.dry": Vector3(0.466, 0.248, 0.040),
+	"card.aspen": Vector3(0.461, 0.347, 0.018),
+	"card.lobelarch": Vector3(0.184, 0.094, 0.032),
+	"card.apricot.whorl": Vector3(0.375, 0.241, 0.121),
+	"card.orchard.small": Vector3(0.664, 0.584, 0.445),
+	"card.heath.whorl": Vector3(0.190, 0.158, 0.052),
 }
 
 ## Species kept as the kit's / old builder's (owner ruling 2026-12-20):
@@ -275,6 +324,15 @@ static func stage_record(base_S: Dictionary, stage: String) -> Dictionary:
 			S.erase("bottle")
 			S.erase("puff")
 			S.erase("lattice_bole")
+			S.erase("browse_y")
+			S.erase("fruit")
+			S.erase("s_bole")
+			if S.has("trunk_lower_band"):
+				if bool(S.get("lower_band_harvest", false)):
+					S.erase("trunk_lower_band")
+				else:
+					var tlb0: Color = S["trunk_lower_band"]
+					S["trunk_lower_band"] = Color(tlb0.r, tlb0.g, tlb0.b, tlb0.a * (0.5 * (lo0 + hi0)) / maxf(Hm, 0.5))
 			if str(S.get("habit", "")) == "stems":
 				S["habit"] = "spread"
 		"sapling":
@@ -297,6 +355,14 @@ static func stage_record(base_S: Dictionary, stage: String) -> Dictionary:
 			S.erase("beards")
 			S.erase("bottle")
 			S.erase("lattice_bole")
+			S.erase("browse_y")
+			S.erase("fruit")
+			if S.has("trunk_lower_band"):
+				if bool(S.get("lower_band_harvest", false)):
+					S.erase("trunk_lower_band")
+				else:
+					var tlb1: Color = S["trunk_lower_band"]
+					S["trunk_lower_band"] = Color(tlb1.r, tlb1.g, tlb1.b, tlb1.a * (0.5 * (lo1 + hi1)) / maxf(Hm, 0.5))
 			if S.has("strands"):
 				var st_a: Array = (S["strands"] as Array).duplicate()
 				st_a[3] = float(st_a[3]) * 0.55
@@ -316,6 +382,12 @@ static func stage_record(base_S: Dictionary, stage: String) -> Dictionary:
 			S["culms"] = maxi(5, int(round(float(S.get("culms", 7)) * 0.78)))
 			S["nodes"] = 10
 			S["stems"] = 1
+			S.erase("fruit")
+			if S.has("browse_y"):
+				S["browse_y"] = minf(float(S["browse_y"]) * 0.52, lo2 * 0.55)
+			if S.has("trunk_lower_band"):
+				var tlb2: Color = S["trunk_lower_band"]
+				S["trunk_lower_band"] = Color(tlb2.r, tlb2.g, tlb2.b, tlb2.a * (0.5 * (lo2 + hi2)) / maxf(Hm, 0.5))
 		"veteran":
 			S["H"] = [H1 * 1.04, H1 * 1.18]
 			S["R"] = [R0 * 1.16, R1 * 1.26]
@@ -329,6 +401,10 @@ static func stage_record(base_S: Dictionary, stage: String) -> Dictionary:
 			S["jin"] = true
 		_:
 			S["flare"] = 1.45
+	if bool(S.get("no_leaves", false)) and (stg == "mature" or stg == "veteran"):
+		S["jin"] = true
+	if S.has("bottle") and (stg == "juvenile" or stg == "mature" or stg == "veteran"):
+		S["flare"] = 1.08 if stg == "veteran" else float(S.get("flare_over", 1.0))
 	return S
 
 
@@ -380,6 +456,12 @@ static func build_from_record(S: Dictionary, pname: String, sp_key: String) -> D
 		pr["nacre_caps"] = true
 		pr["nacre_stems"] = int(S.get("stems", 1))
 		pr["nacre_tiers"] = int(S.get("n", 3))
+	if bool(S.get("no_leaves", false)):
+		pr["no_leaves"] = true
+	if S.has("browse_y"):
+		pr["browse_y"] = float(S["browse_y"])
+	if S.has("fruit"):
+		pr["fruit"] = S["fruit"]
 	pr["neutral_rand"] = true
 
 	var pale := bool(S.get("pale", false))
@@ -411,6 +493,9 @@ static func build_from_record(S: Dictionary, pname: String, sp_key: String) -> D
 	if S.has("trunk_irid"):
 		var ti: Color = S["trunk_irid"]
 		sh["trunk_irid"] = Vector4(ti.r, ti.g, ti.b, ti.a)
+	if S.has("trunk_lower_band"):
+		var tlb: Color = S["trunk_lower_band"]
+		sh["trunk_lower_band"] = Vector4(tlb.r, tlb.g, tlb.b, tlb.a)
 	var lt: Color = sh["leaf_tint"]
 	sh["scatter_tint"] = Color(lt.r * 1.08, lt.g * 1.08, lt.b * 1.0)
 	sh["scattering_exposure"] = 2.6 if pale else 1.8

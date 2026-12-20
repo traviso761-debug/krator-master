@@ -704,6 +704,30 @@ func _fitted(s: Array, seed: int) -> Dictionary:
 			for l_v: Variant in (T["leaves"] as Array):
 				var lv: Dictionary = l_v
 				lv["p"] = (lv["p"] as Vector3) * sc
+	# Deadwood snags (no_leaves) and megafauna browse lines (browse_y): complete no-op when unset
+	if bool(preset.get("no_leaves", false)):
+		T["leaves"] = []
+	else:
+		var browse_y := float(preset.get("browse_y", 0.0))
+		if browse_y > 0.0:
+			var old_lv: Array = T["leaves"]
+			var kept_lv: Array = []
+			var max_ly := -1e9
+			for l_v: Variant in old_lv:
+				var ld: Dictionary = l_v
+				var p: Vector3 = ld["p"]
+				if p.y > max_ly:
+					max_ly = p.y
+				var m_i := int(ld.get("m", 0))
+				var drop_pad := float(ld.get("s", 0.0)) * (0.78 if (m_i == 1 or m_i == 4) else 0.45)
+				if p.y >= browse_y + drop_pad:
+					kept_lv.append(ld)
+			if kept_lv.is_empty() and not old_lv.is_empty():
+				for l_v: Variant in old_lv:
+					var ld2: Dictionary = l_v
+					if (ld2["p"] as Vector3).y >= max_ly - 0.40:
+						kept_lv.append(ld2)
+			T["leaves"] = kept_lv
 	return T
 
 

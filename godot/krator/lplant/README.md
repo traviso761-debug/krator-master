@@ -361,3 +361,51 @@ and branch counts plus `uniq_norm = 5/5` distinct vertex-normalized signatures (
 - Matched `prismkrummholz` and `opalbark_hero` bark to `rock.opal.matrix`'s warm rusty-cinnamon Queensland ironstone boulder-opal hue (`bark_tint_lin = Color(0.76, 0.58, 0.50)`, `bark_con = 1.68`, `bark_sat = 1.32`); relaxed `opalbark_hero` `flare` (`1.68` -> `1.32`), `bottle`, and raised `bole` (`2.6` -> `3.8 m`) to expose the primary fork cleanly without ankle pinch.
 - Balanced `marblebirch` (`bark_tint_lin = Color(1.02, 0.96, 0.94)`, `bark_con = 1.75`, `bark_sat = 1.35`, removed `ambient_k = 0.45`) so it reads slightly richer than the original without darkening to grey.
 - RTX Vulkan Forward+ lineups (`lineup_op`, `lineup_oi`), `oidong.tscn`, `biome_testbed.tscn` (`oidong` & `opalvalley`), and `xanadu_open.tscn` (`oh_frame: oidong/valley` & Opal `middlebed`, default env) all visually inspected.
+
+## Surveyed Biomes Wave (2026-12-20, behind switches — OFF by default)
+
+Godot-only KLPLANT ports across the 11 surveyed biomes (31 woody species × 5 rule-grown stages via `KLOidong.stage_record` + `build_from_record`). **All 7 new namespaces default to OFF** pending owner review of side-by-side RTX lineup and in-biome shots; existing default-ON `xa.`, `oi.`, and `op.` switches and `KEEP_KIT` rulings are unchanged.
+
+### Environment switches
+- Umbrella: `KRATOR_LPLANT_SURVEY=*` (enables all 7 namespaces) or comma-separated namespace / `ns.key` tokens (e.g. `lb,ctb` or `lb.steppe_larch`).
+- Per-namespace overrides (setting `0`/`off`/`none` disables even when `KRATOR_LPLANT_SURVEY=*`):
+  - `KRATOR_LPLANT_LABYRINTH` (`lb.`, 4 species) — `godot/krator/lplant/lplant_labyrinth.gd`
+  - `KRATOR_LPLANT_CTB` (`ctb.`, 9 species) — `godot/krator/lplant/lplant_ctb.gd`
+  - `KRATOR_LPLANT_ARIDEAST` (`ae.`, 8 species) — `godot/krator/lplant/lplant_arideast.gd`
+  - `KRATOR_LPLANT_RIFT` (`rf.`, 2 species) — `godot/krator/lplant/lplant_rift.gd`
+  - `KRATOR_LPLANT_RIFTRIM` (`rr.`, 4 species) — `godot/krator/lplant/lplant_riftrim.gd`
+  - `KRATOR_LPLANT_TB` (`tb.`, 1 species) — `godot/krator/lplant/lplant_tectonic.gd`
+  - `KRATOR_LPLANT_FIREBLISS` (`fb.`, 3 species) — `godot/krator/lplant/lplant_firebliss.gd`
+
+### Core hooks added
+- `godot/shaders/realistic_tree.gdshader` (**KRATOR 13** `trunk_lower_band`, default `.w = 0.0` off): model-space lower-bole band tint/roughness transition used for `rr.dalab_cork_cedar`'s freshly stripped raw cinnamon-terracotta cork (up to `2.85 m`, unstripped on seedlings/saplings) and `fb.silica_snag`'s chalk-white opaline sinter "bobbysock" collar (`2.05 m`).
+- `godot/krator/lplant/lplant.gd`: `browse_y` megafauna browse line (shears foliage cleanly above `4.35 m` on mature/veteran Labyrinth trees including card-drop overhang, keeping lower browsed branch stubs intact) and `no_leaves` (leafless pipe-model deadwood snags with intact LODs for `ctb.catch_dead_poplar` and `fb.silica_snag`). Complete no-op when unset.
+- `godot/krator/lplant/lplant_oidong.gd`: added 49 measured linear RGB `MEAN` entries for new library bark/card/rock sets, `bottle` root-flare clamp (`flare_over`), and forwarding for `browse_y`, `no_leaves`, `fruit`, `trunk_lower_band`, and `lower_band_harvest`.
+- `godot/krator/lplant/lplant_lib.gd`: per-namespace `_ns_hash` entries in `NS_FILES` so surveyed modules invalidate only their own disk cache keys.
+- `godot/krator/lplant/lplant_swap.gd`: `SURVEY_NS_ENV`, `wanted(ns)`, and `swap_stage_meshes(flat_protos, spec, ns, seed, keep_extra_surfaces)` for Format-B `<species>:<stage> -> ArrayMesh` flora tables (retaining `ae.bowl_nebkha_tamarisk`'s wind-rippled `nebkha_sand` surface 0 with `y_lift: 0.48`).
+- `godot/tectonic_basin/tb_region_look.gd`: disabled `MultiMesh.use_colors` when surface 0 uses `realistic_tree.gdshader` so instance tints never corrupt wood `COLOR.r` or leaf atlas cell `COLOR.b`.
+- `godot/mountain_volcano_glacier/mvg_region_look.gd`: hides replaced legacy HTML tree buckets/items and scatters 5-stage `fb.*` cohorts on `vale`, `east`, `glen`, and `glass` (`mons` stays treeless above timberline).
+
+### Surveyed species (31 grown × 5 stages, `lplant_test.gd` 67/67 PASS)
+- **`lb.` (4, `browse_y = 4.35 m`)**: `steppe_larch` (15.2 m, `[14898, 5730, 2314]`), `silver_birch` (14.3 m), `steppe_poplar` (16.1 m), `gallery_willow` (8.9 m).
+- **`ctb.` (9, Catch / SE Outer Wall / Stalker Gate / Bowl)**: `catch_euphrates_poplar` (12.4 m), `catch_dead_poplar` (9.8 m, leafless snag), `catch_tamarisk_nebkha` (4.3 m), `catch_saxaul_shrub` (3.4 m), `twins_agate_krummholz` (3.4 m, `rock.opal.matrix`), `wall_pass_furlarch` (8.7 m), `bowl_frankincense_thorn` (5.7 m), `bowl_bottle_tree` (4.5 m, mid-bole amphora), `bowl_dragons_blood` (7.7 m).
+- **`ae.` (8, SE Desert / E Badlands)**: `sedesert_cottonwood_acacia` (11.2 m), `mantis_aerial_fig` (20.5 m), `bowl_nebkha_tamarisk` (4.2 m, keeps `nebkha_sand` dome), `ebad_twisted_juniper` (6.4 m), `ebad_pinyon_pine` (8.3 m, 3D cone sprays), `ebad_canyon_maple_cottonwood` (13.4 m), `ebad_ponderosa_aspen` (19.9 m, 3D cone sprays), `ebad_bristlecone_krummholz` (5.0 m).
+- **`rf.` (2, Rift Horst Guild B)**: `cloud_beard_lantern` (13.8 m + `KFruit` amber lantern pods), `horst_table_pine` (9.1 m).
+- **`rr.` (4, Rift Rim)**: `lobe_larch` (11.9 m), `dalab_cork_cedar` (12.6 m, stripped raw-copper lower cork band), `rim_beard_araucaria` (17.8 m, 3D cone whorls), `black_krummholz_pine` (3.5 m).
+- **`tb.` (1, SE Basin Trio)**: `yuni_homestead_tree` (8.0 m + `KFruit` golden apricots).
+- **`fb.` (3, Firebliss)**: `blisspine` (10.7 m, 3D cone sprays), `kanuka` (3.5 m), `silica_snag` (8.5 m, leafless snag + white sinter lower bole).
+
+### Non-ported species (kept on existing procedural/shader builders)
+- **God's Hearth (0/4)**: all kept original.
+- **Labyrinth**: `steppe_pillow_shrub`, `steppe_melon_vine`, `tarn_lily`, `tarn_reed`.
+- **Catch / Wall / Bowl**: `twins_pocket_hearth`, `bowl_wadi_palm`, plus 6 sedge/reed/bunchgrass/halophyte tufts.
+- **SE Desert / E Badlands / East Abyss**: `sedesert_cardon_candelabra`, `sedesert_boojum_ocotillo`, `sedesert_welwitschia`, `bowl_brinelamp`, `ebad_cholla_yucca`, `ebad_sage_rabbitbrush`, `ebad_maidenhair_hanging_garden`, `ebad_fireweed_lupine`, `ebad_alpine_cushion`, and all `eastabyss` Carboniferous flora.
+- **Rift**: Guild A (`spore_lace_pagoda`, `guyed_funnel_palm`, `pleated_frill_spire`, `steppe_signal_acacia`), `glass_comb_frill`, `mantle_hood_palm`, and 6 understory species.
+- **Rift Rim**: `frost_frill`, `mist_frill`, `bell_fir`, `lantern_lobelia`, `rimroot_pagoda`, and 7 understory species.
+- **SE Basin Trio**: all 9 endemic xeno organs (`woolly_siphon`, `cable_anchor_rosette`, `cable_epiphyte_cluster`, `slot_shade_drape`, `brine_stromatolite`, `fumarole_broodcone`, `wax_cistern_bellows`, `frost_wax_wirebush`, `slab_sturzstrom_xeno`) + 4 herbaceous Yuni crops.
+- **Firebliss**: `blisstreefern`, `pandan`, `glasscane`, `steamcomb`, and subalpine/fumarolic cushion & herb species.
+
+### Verification (2026-12-20)
+- `lplant_test.gd`: **67/67 PASS** (including all 31 surveyed species, 9 surveyed 5-stage `uniq_norm=5/5` progressions, `browse_y`, `no_leaves`, `trunk_lower_band`, default-OFF switches, and `swap_stage_meshes` + `nebkha_sand` retention).
+- Regression gates (`--drawn --no-grass`): `xanadu_twins_test.gd` **18/18**, `xanadu_opal_test.gd` **18/18**, `xanadu_oh_flora_test.gd` **17/17**.
+- RTX Vulkan Forward+ side-by-side studio lineups (`lplant_shots.gd --mode=lineup --ns=lb,ctb,ae,rf,rr,tb,fb`) and 16 `biome_testbed.tscn` station hero shots with `KRATOR_LPLANT_SURVEY=*` visually inspected.

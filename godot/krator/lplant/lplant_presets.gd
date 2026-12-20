@@ -154,22 +154,30 @@ static func hazeblossom() -> Dictionary:
 	}
 
 
+const SURVEY_SCRIPTS := {
+	"oi.": "res://krator/lplant/lplant_oidong.gd",
+	"op.": "res://krator/lplant/lplant_opal.gd",
+	"lb.": "res://krator/lplant/lplant_labyrinth.gd",
+	"ctb.": "res://krator/lplant/lplant_ctb.gd",
+	"ae.": "res://krator/lplant/lplant_arideast.gd",
+	"rf.": "res://krator/lplant/lplant_rift.gd",
+	"rr.": "res://krator/lplant/lplant_riftrim.gd",
+	"tb.": "res://krator/lplant/lplant_tectonic.gd",
+	"fb.": "res://krator/lplant/lplant_firebliss.gd",
+}
+
+
 static func by_name(n: String) -> Dictionary:
 	# a Xanadu species (lplant_xanadu.gd): "xa.<key>"
 	if n.begins_with("xa."):
 		return (load("res://krator/lplant/lplant_xanadu.gd") as Script).call("preset", n.substr(3))
-	# an Oidong / High Rift species (lplant_oidong.gd): "oi.<key>[@<stage>]"
-	if n.begins_with("oi."):
-		var sub := n.substr(3)
-		var sp := sub.get_slice("@", 0)
-		var stg := sub.get_slice("@", 1) if sub.contains("@") else "mature"
-		return (load("res://krator/lplant/lplant_oidong.gd") as Script).call("preset", sp, stg)
-	# an Opal Valley species (lplant_opal.gd): "op.<key>[@<stage>]"
-	if n.begins_with("op."):
-		var sub2 := n.substr(3)
-		var sp2 := sub2.get_slice("@", 0)
-		var stg2 := sub2.get_slice("@", 1) if sub2.contains("@") else "mature"
-		return (load("res://krator/lplant/lplant_opal.gd") as Script).call("preset", sp2, stg2)
+	# Biome-namespaced 5-stage species: "<ns>.<key>[@<stage>]"
+	for pfx: String in SURVEY_SCRIPTS.keys():
+		if n.begins_with(pfx):
+			var sub := n.substr(pfx.length())
+			var sp := sub.get_slice("@", 0)
+			var stg := sub.get_slice("@", 1) if sub.contains("@") else "mature"
+			return (load(str(SURVEY_SCRIPTS[pfx])) as Script).call("preset", sp, stg)
 	match n:
 		"hazeblossom":
 			return hazeblossom()

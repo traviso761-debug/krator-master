@@ -20,6 +20,22 @@ const NS_SCRIPTS := {
 	"xa.": "res://krator/lplant/lplant_xanadu.gd",
 	"oi.": "res://krator/lplant/lplant_oidong.gd",
 	"op.": "res://krator/lplant/lplant_opal.gd",
+	"lb.": "res://krator/lplant/lplant_labyrinth.gd",
+	"ctb.": "res://krator/lplant/lplant_ctb.gd",
+	"ae.": "res://krator/lplant/lplant_arideast.gd",
+	"rf.": "res://krator/lplant/lplant_rift.gd",
+	"rr.": "res://krator/lplant/lplant_riftrim.gd",
+	"tb.": "res://krator/lplant/lplant_tectonic.gd",
+	"fb.": "res://krator/lplant/lplant_firebliss.gd",
+}
+const SURVEY_NS_ENV := {
+	"lb": "KRATOR_LPLANT_LABYRINTH",
+	"ctb": "KRATOR_LPLANT_CTB",
+	"ae": "KRATOR_LPLANT_ARIDEAST",
+	"rf": "KRATOR_LPLANT_RIFT",
+	"rr": "KRATOR_LPLANT_RIFTRIM",
+	"tb": "KRATOR_LPLANT_TB",
+	"fb": "KRATOR_LPLANT_FIREBLISS",
 }
 const DEFAULT_TIERS := ["hero", "mid"]
 const STAGE_TIERS := ["seedling", "sapling", "juvenile", "juvenile_mid", "mature", "mature_mid", "veteran", "veteran_mid", "hero", "mid"]
@@ -59,6 +75,46 @@ static func _ns_script(ns: String) -> Script:
 	if not NS_SCRIPTS.has(pfx):
 		return null
 	return load(str(NS_SCRIPTS[pfx])) as Script
+
+
+static func _split_ns_key(raw_k: String) -> Array:
+	for pfx: String in NS_SCRIPTS.keys():
+		if raw_k.begins_with(pfx):
+			return [pfx, raw_k.substr(pfx.length()).get_slice("@", 0)]
+	return ["", raw_k]
+
+
+## Surveyed-biome switch lookup (OFF by default until owner ruling).
+## Checks the per-namespace env var first (e.g. KRATOR_LPLANT_LABYRINTH; "0"/"off"/"none" overrides umbrella OFF),
+## then falls back to KRATOR_LPLANT_SURVEY ("*"/"all"/"1", or comma-separated ns / ns.key tokens).
+static func wanted(ns: String) -> PackedStringArray:
+	var key := ns.strip_edges().trim_suffix(".").to_lower()
+	if not SURVEY_NS_ENV.has(key):
+		return PackedStringArray()
+	var own := OS.get_environment(str(SURVEY_NS_ENV[key])).strip_edges()
+	if own != "":
+		var ol := own.to_lower()
+		if ol == "0" or ol == "off" or ol == "none":
+			return PackedStringArray()
+		if ol == "*" or ol == "all" or ol == "1":
+			return PackedStringArray(["*"])
+		return own.split(",", false)
+	var umb := OS.get_environment("KRATOR_LPLANT_SURVEY").strip_edges()
+	if umb == "" or umb.to_lower() == "0" or umb.to_lower() == "off" or umb.to_lower() == "none":
+		return PackedStringArray()
+	var ul := umb.to_lower()
+	if ul == "*" or ul == "all" or ul == "1":
+		return PackedStringArray(["*"])
+	var out := PackedStringArray()
+	var pfx := key + "."
+	for tok_raw: String in umb.split(",", false):
+		var tok := tok_raw.strip_edges()
+		var tl := tok.to_lower()
+		if tl == key:
+			return PackedStringArray(["*"])
+		if tl.begins_with(pfx):
+			out.append(tok.substr(pfx.length()))
+	return out
 
 
 ## whether KRATOR_LPLANT_FRUIT asks for fruit on `key` (on by default, 2026-12-20; "0": off; "<key>,...": those only)
@@ -155,9 +211,10 @@ static func bake(job: Array, seed: int) -> Dictionary:
 	for j_v: Variant in job:
 		var j: Array = j_v
 		var raw_k := str(j[0])
-		var has_ns := raw_k.begins_with("xa.") or raw_k.begins_with("oi.") or raw_k.begins_with("op.")
+		var sk_pair := _split_ns_key(raw_k)
+		var has_ns := str(sk_pair[0]) != ""
 		var pname := raw_k if has_ns else ("xa." + raw_k)
-		var sp_key := raw_k.substr(3).get_slice("@", 0) if has_ns else raw_k
+		var sp_key := str(sk_pair[1]) if has_ns else raw_k
 		var vs: Array = KLPlantLib.variants(pname, seed, VARIANTS, 3, false)
 		if vs.is_empty():
 			continue
@@ -314,6 +371,73 @@ static func adopt(protos: Dictionary, baked: Dictionary, part_flags: Dictionary 
 	return st
 
 
+## Format-B swap helper for flat `"<species>:<stage>" -> ArrayMesh` flora tables (`ctb_flora.gd`, `ae_flora.gd`, `tb_flora.gd`, Firebliss).
+## `keep_extra_surfaces` maps `<species> -> {"surface": idx, "y_lift": float}` to retain a host surface (e.g. `nebkha_sand` dune mound).
+static func swap_stage_meshes(flat_protos: Dictionary, spec: PackedStringArray, ns: String, seed: int = 7, keep_extra_surfaces: Dictionary = {}) -> Dictionary:
+	var pfx := _ns_norm(ns)
+	var keys := keys_for(spec, pfx)
+	var st := {"species": 0, "protos": 0}
+	if keys.is_empty():
+		return st
+	var touched := {}
+	for sp: String in keys:
+		var keep_cfg: Dictionary = keep_extra_surfaces.get(sp, {})
+		var keep_surf := int(keep_cfg.get("surface", -1))
+		var y_lift := float(keep_cfg.get("y_lift", 0.0))
+		for stg: String in STAGE_NAMES:
+			var pname := "%s%s%s" % [pfx, sp, "" if stg == "mature" else ("@" + stg)]
+			var vs: Array = KLPlantLib.variants(pname, seed, 1, 3, true)
+			if vs.is_empty():
+				continue
+			var v: Dictionary = vs[0]
+			var meshes: Array = v["meshes"]
+			var lod_i := 0 if (stg == "seedling" or stg == "sapling") else mini(1, meshes.size() - 1)
+			var src_m := meshes[lod_i] as ArrayMesh
+			if src_m == null or src_m.get_surface_count() == 0:
+				continue
+			var pkey := sp + ":" + stg
+			var old_m := flat_protos.get(pkey, null) as ArrayMesh
+			var am := ArrayMesh.new()
+			var arr := src_m.surface_get_arrays(0)
+			if absf(y_lift) > 0.0001:
+				var vx: PackedVector3Array = (arr[Mesh.ARRAY_VERTEX] as PackedVector3Array).duplicate()
+				for vi in vx.size():
+					vx[vi].y += y_lift
+				arr[Mesh.ARRAY_VERTEX] = vx
+			am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+			if v.get("material") is Material:
+				am.surface_set_material(0, v["material"] as Material)
+			var pr := KLPlantLib.preset(pname)
+			if fruit_on_for(sp) and int(v.get("fruit_count", 0)) > 0 and pr.has("fruit"):
+				var fms: Array = v.get("fruit_meshes", [])
+				var fm := (fms[0] as ArrayMesh) if not fms.is_empty() else null
+				if fm != null and fm.get_surface_count() > 0:
+					var farr := fm.surface_get_arrays(0)
+					if absf(y_lift) > 0.0001:
+						var fvx: PackedVector3Array = (farr[Mesh.ARRAY_VERTEX] as PackedVector3Array).duplicate()
+						for fvi in fvx.size():
+							fvx[fvi].y += y_lift
+						farr[Mesh.ARRAY_VERTEX] = fvx
+					var f_flags := 0
+					if farr[Mesh.ARRAY_CUSTOM0] is PackedFloat32Array and not (farr[Mesh.ARRAY_CUSTOM0] as PackedFloat32Array).is_empty():
+						f_flags = Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT
+					am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, farr, [], {}, f_flags)
+					var fmk := "f0|%s" % pname
+					if not _mats.has(fmk):
+						_mats[fmk] = KFruit.material(pr["fruit"] as Dictionary, {"tree_wind_power": float(pr.get("wind_power", 0.12)), "dist_range": Vector2(0.0, FRUIT_HERO_R)})
+					am.surface_set_material(am.get_surface_count() - 1, _mats[fmk] as Material)
+			if keep_surf >= 0 and old_m != null and keep_surf < old_m.get_surface_count():
+				am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, old_m.surface_get_arrays(keep_surf))
+				var km := old_m.surface_get_material(keep_surf)
+				if km != null:
+					am.surface_set_material(am.get_surface_count() - 1, km)
+			flat_protos[pkey] = am
+			touched[sp] = true
+			st["protos"] = int(st["protos"]) + 1
+	st["species"] = touched.size()
+	return st
+
+
 ## all three at once (the tests; a scene with no worker)
 static func swap_protos(protos: Dictionary, by_species: Dictionary, keys: PackedStringArray, seed: int, ns: String = "xa.", tiers: Array = DEFAULT_TIERS, part_flags: Dictionary = {}) -> Dictionary:
 	var t0 := Time.get_ticks_usec()
@@ -326,7 +450,7 @@ static func swap_protos(protos: Dictionary, by_species: Dictionary, keys: Packed
 ## read from the disk cache or baked from its coarsest LOD split into wood and leaves (the baker reads one image a part
 ## through the part's own UVs, and multiplies vertex colours in: KLPLANT's colours are flags, so both parts are white)
 static func _bake_impostor(key: String, seed: int, vi: int, v: Dictionary, with_fruit: bool = false) -> Dictionary:
-	var has_ns := key.begins_with("xa.") or key.begins_with("oi.") or key.begins_with("op.")
+	var has_ns := str(_split_ns_key(key)[0]) != ""
 	var pname := key if has_ns else ("xa." + key)
 	var pr := KLPlantLib.preset(pname)
 	var dk := KLPlantLib._disk_key(pname, pr, seed, 3)

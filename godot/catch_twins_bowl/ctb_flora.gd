@@ -28,6 +28,7 @@ extends RefCounted
 ##      - `wall_pass_furlarch`     (Wind-sheared `bark.larch` + `card.larch` subalpine conifers & cushions)
 
 const KRand := preload("res://tests/rand/krand.gd")
+const KLPlantSwap := preload("res://krator/lplant/lplant_swap.gd")
 const RfGeo := preload("res://rift/rf_alien_flora.gd")
 
 const STAGES := ["seedling", "sapling", "juvenile", "mature", "veteran"]
@@ -602,7 +603,7 @@ static func build_materials(repo_root: String, tex_cache: Dictionary) -> Diction
 	}
 
 
-static func dress_materials(flat_protos: Dictionary, repo_root: String, tex_cache: Dictionary) -> Dictionary:
+static func dress_materials(flat_protos: Dictionary, repo_root: String, tex_cache: Dictionary, allow_lplant: bool = true) -> Dictionary:
 	var mats := build_materials(repo_root, tex_cache)
 	var wood_mats: Dictionary = mats["wood"]
 	var fol_mats: Dictionary = mats["fol"]
@@ -634,4 +635,8 @@ static func dress_materials(flat_protos: Dictionary, repo_root: String, tex_cach
 				if under_mats.get(usp) != null:
 					ucomb.surface_set_material(0, under_mats[usp] as Material)
 			flat_protos[usp + ":" + st_nm2] = ucomb
+	if allow_lplant:
+		var lp_ctb := KLPlantSwap.wanted("ctb")
+		if not lp_ctb.is_empty():
+			KLPlantSwap.swap_stage_meshes(flat_protos, lp_ctb, "ctb", 7)
 	return mats
