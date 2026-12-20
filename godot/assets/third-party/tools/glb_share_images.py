@@ -76,6 +76,9 @@ def main():
             h = hashlib.sha1(raw).hexdigest()
             if h not in seen:
                 pic = Image.open(io.BytesIO(raw))
+                # a palette image keeps its transparency in info["transparency"], not in an alpha channel
+                if pic.mode in ("P", "L", "RGB") and "transparency" in pic.info:
+                    pic = pic.convert("RGBA")
                 alpha = pic.mode in ("RGBA", "LA") and pic.getchannel("A").getextrema()[0] < 250
                 png = i in normal_img or alpha
                 base = slug(im.get("name") or os.path.splitext(f)[0] + "_%d" % i)

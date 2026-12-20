@@ -13,7 +13,7 @@ const KTP := preload("res://krator/kthirdparty.gd")
 const Props := preload("res://krator/kthirdparty_props.gd")
 const Tool := preload("res://tools/third_party_props_index.gd")
 const CATS := ["bed", "bath", "seat", "table", "storage", "lighting", "textile", "kitchen", "tableware", "food", "container",
-	"market", "military", "vehicle", "machinery", "plant", "decor", "rigging"]
+	"market", "military", "vehicle", "machinery", "plant", "decor", "rigging", "workshop", "farm", "treasure", "music", "medical"]
 
 var fails: Array = []
 var rep := {}
