@@ -311,7 +311,9 @@ static func build_buildings(parent: Node3D, lots: Array, city: KratorMultikitCit
 
 ## the page's ways (the shore road, the side roads up the slope, the lanes along each bench, the tracks) draped on `height` in
 ## packed earth (EsTown.build_streets, the library's earth.floor.packed, triplanar): the strips drawn
-static func build_ways(parent: Node3D, ways: Array, height: Callable, lots: Array = []) -> int:
+## (out, if given, takes EsTown's street stats: street_ways, the ways drawn, beside the strips returned: a way cut at its
+## junctions is drawn in several strips)
+static func build_ways(parent: Node3D, ways: Array, height: Callable, lots: Array = [], out: Dictionary = {}) -> int:
 	if ways.is_empty():
 		return 0
 	var bridges: Array = []
@@ -351,7 +353,10 @@ static func build_ways(parent: Node3D, ways: Array, height: Callable, lots: Arra
 	es.set("ground", g)
 	es.set("laid", {"ways": ways})
 	es.call("build_streets", parent)
-	return int((es.get("stats") as Dictionary).get("street_strips", 0))
+	var est: Dictionary = es.get("stats")
+	out["street_ways"] = int(est.get("street_ways", 0))
+	out["junction_patches"] = int(est.get("junction_patches", 0))
+	return int(est.get("street_strips", 0))
 
 
 ## the ground EsTown asks (height_at, meta) on a Callable

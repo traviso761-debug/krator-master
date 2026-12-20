@@ -29,6 +29,7 @@ class Flat extends RefCounted:
 func _initialize() -> void:
 	_synthetic()
 	_plans()
+	_loop()
 	_grade()
 	print("kways: %d failed" % fails)
 	quit(1 if fails else 0)
@@ -176,10 +177,10 @@ func _plans() -> void:
 			for q in path:
 				if _off(ways, q) > 0.6:
 					off_road += 1
-			var rr := _right_share(ways, path)
+			var rr := _right_share(ways, path, G)
 			right += rr.x
 			right_n += rr.y
-			var neg := _right_share(ways, KWays.route(G, pa, pb, false))
+			var neg := _right_share(ways, KWays.route(G, pa, pb, false), G)
 			left_neg += neg.x
 	_ok(plans > 5 and junctions > 50, "the graph builds on every laid plan (%d plans, %d junctions)" % [plans, junctions])
 	_ok(routes > 20 and empty == 0, "every route within one network is found (%d routes, %d empty)" % [routes, empty])
@@ -229,34 +230,119 @@ func _off(ways: Array, q: Vector2, inset := 0.0) -> float:
 	return maxf(best, 0.0)
 
 
-## of the path's points on ways 4 m or wider, away from their ends, how many stand right of the nearest way's line as the path
-## travels: (right, counted)
-func _right_share(ways: Array, path: PackedVector2Array) -> Vector2i:
+## how many of a path's samples stand right of the nearest way's line as the path travels: (right, counted). The path is sampled
+## every SAMPLE_M; a sample counts where the nearest way is 4 m or wider, runs along the path (within about 25 degrees) and
+## the sample stands off its line, and no junction of the graph is within JUNCTION_CLEAR m. Through a junction a lane turning
+## left crosses the other carriageway, and a point there can stand nearer a crossing or merging way's line than its own
+## (KWays._join curves up to 6 m either side of one). The first measure took only the path's vertices more than 8 m from a raw
+## segment's end: those were mostly the junctions' curves, and on Kautoa's and Valapo's plans (alleys meeting avenues in the
+## middle of long segments, a side street inside an avenue's carriageway by its junction) 51 of 846 fell left (2026-12-19).
+const JUNCTION_CLEAR := 12.0
+const SAMPLE_M := 2.0
+const CELL := 16.0
+func _right_share(ways: Array, path: PackedVector2Array, G: Dictionary) -> Vector2i:
+	var ix: Dictionary = G.get("_side_ix", {})
+	if ix.is_empty():
+		ix = _side_index(ways, G)
+		G["_side_ix"] = ix
+	var segs: Dictionary = ix["segs"]
+	var juncs: Dictionary = ix["juncs"]
 	var r := 0
 	var n := 0
-	for i in range(1, path.size() - 1):
-		var q := path[i]
-		var t := (path[i + 1] - path[i - 1]).normalized()
+	var L := KWays.length(path)
+	var s := SAMPLE_M
+	while s < L - SAMPLE_M:
+		var q := KWays._at(path, s)
+		var t := (KWays._at(path, s + 0.5) - KWays._at(path, s - 0.5)).normalized()
+		s += SAMPLE_M
+		var cell := Vector2i(floori(q.x / CELL), floori(q.y / CELL))
+		var near_j := false
+		for jp: Vector2 in (juncs.get(cell, []) as Array):
+			if jp.distance_to(q) < JUNCTION_CLEAR:
+				near_j = true
+				break
+		if near_j:
+			continue
 		var best := INF
 		var side := 0.0
 		var wide := false
-		for w_v: Variant in ways:
-			var w: Dictionary = w_v
-			var pts: Array = w["pts"]
-			for k in range(1, pts.size()):
-				var a := Vector2(float(pts[k - 1][0]), float(pts[k - 1][1]))
-				var b := Vector2(float(pts[k][0]), float(pts[k][1]))
-				var c := Geometry2D.get_closest_point_to_segment(q, a, b)
-				var d := q.distance_to(c)
-				if d < best:
-					best = d
-					side = (q - c).dot(Vector2(t.y, -t.x))
-					wide = float(w.get("w", 5.0)) >= 4.0 and c.distance_to(a) > 8.0 and c.distance_to(b) > 8.0 and absf((b - a).normalized().dot(t)) > 0.9
+		for sg: Array in (segs.get(cell, []) as Array):
+			var a: Vector2 = sg[0]
+			var b: Vector2 = sg[1]
+			var c := Geometry2D.get_closest_point_to_segment(q, a, b)
+			var d := q.distance_to(c)
+			if d < best:
+				best = d
+				side = (q - c).dot(Vector2(t.y, -t.x))
+				wide = float(sg[2]) >= 4.0 and absf((b - a).normalized().dot(t)) > 0.9
 		if wide and best > 0.2:
 			n += 1
 			if side > 0.0:
 				r += 1
 	return Vector2i(r, n)
+
+
+## the ways' segments and the graph's junctions (two arms or more) by CELL, each in every cell within reach of it
+func _side_index(ways: Array, G: Dictionary) -> Dictionary:
+	var segs := {}
+	for w_v: Variant in ways:
+		var w: Dictionary = w_v
+		var pts: Array = w["pts"]
+		for k in range(1, pts.size()):
+			var a := Vector2(float(pts[k - 1][0]), float(pts[k - 1][1]))
+			var b := Vector2(float(pts[k][0]), float(pts[k][1]))
+			if a.distance_to(b) < 1e-3:
+				continue
+			var bx := Rect2(a, Vector2.ZERO).expand(b).grow(8.0)
+			for cj in range(floori(bx.position.y / CELL), floori(bx.end.y / CELL) + 1):
+				for ci in range(floori(bx.position.x / CELL), floori(bx.end.x / CELL) + 1):
+					(segs.get_or_add(Vector2i(ci, cj), []) as Array).append([a, b, float(w.get("w", 5.0))])
+	var juncs := {}
+	for N: Dictionary in (G["nodes"] as Array):
+		if (N["arms"] as Array).size() < 2:
+			continue
+		var p: Vector2 = N["p"]
+		for cj in range(floori((p.y - JUNCTION_CLEAR) / CELL), floori((p.y + JUNCTION_CLEAR) / CELL) + 1):
+			for ci in range(floori((p.x - JUNCTION_CLEAR) / CELL), floori((p.x + JUNCTION_CLEAR) / CELL) + 1):
+				(juncs.get_or_add(Vector2i(ci, cj), []) as Array).append(p)
+	return {"segs": segs, "juncs": juncs}
+
+
+## a closed way (a ring road: its first point its last) with a spur: the graph closes it on one node, routes go round it either
+## way, and the lanes keep right all the way round
+func _loop() -> void:
+	var ring := []
+	for k in 25:
+		var a := TAU * float(k % 24) / 24.0
+		ring.append([60.0 * cos(a), 60.0 * sin(a)])
+	var ways := [{"pts": ring, "w": 8.0, "cls": "avenue", "closed": true}, {"pts": [[60.0, 0.0], [140.0, 0.0]], "w": 8.0, "cls": "main"}]
+	var G := KWays.graph(ways)
+	var looped := 0
+	for ed: Dictionary in (G["edges"] as Array):
+		if int(ed["way"]) == 0 and int(ed["a"]) == int(ed["b"]):
+			looped += 1
+	var shut := false
+	for N: Dictionary in (G["nodes"] as Array):
+		if (N["p"] as Vector2).distance_to(Vector2(60, 0)) < 0.5 and (N["arms"] as Array).size() == 3:
+			shut = true
+	_ok(shut and looped == 1, "a closed way meets itself and its spur on one node of three arms (%s, %d edge from that node to itself)" % [str(shut), looped])
+	var r := 0
+	var n := 0
+	var neg := 0
+	for pair: Array in [[Vector2(120, 0), Vector2(-60, 0)], [Vector2(0, 60), Vector2(0, -60)], [Vector2(0, -60), Vector2(42.4, 42.4)], [Vector2(-60, 0), Vector2(120, 0)]]:
+		var path := KWays.route(G, pair[0], pair[1])
+		var rr := _right_share(ways, path, G)
+		r += rr.x
+		n += rr.y
+		neg += _right_share(ways, KWays.route(G, pair[0], pair[1], false), G).x
+	_ok(n > 30 and r == n, "round the ring, both ways, the lanes keep right (%d of %d samples)" % [r, n])
+	# across the seam: from 3/4 of the way round to 1/8 the short way is through the seam's node, 3/8 of the ring
+	var circ := KWays.length(PackedVector2Array((G["edges"] as Array)[0]["pts"]))
+	var seam := KWays.length(KWays.route(G, Vector2(0, -60), Vector2(42.4, 42.4)))
+	_ok(seam < 0.45 * circ, "a route across a ring's seam goes the short way round (%.0f m of a %.0f m ring)" % [seam, circ])
+	var no_seam := absf(KWays._nearest((G["edges"] as Array)[0]["pts"], Vector2(0, -60))["s"] - KWays._nearest((G["edges"] as Array)[0]["pts"], Vector2(42.4, 42.4))["s"])
+	_ok(no_seam > 0.45 * circ, "(negative) along the way without crossing its seam it is %.0f m" % no_seam)
+	_ok(neg < n / 4, "(negative) with keep_right off they do not (%d on the right)" % neg)
 
 
 func _grade() -> void:

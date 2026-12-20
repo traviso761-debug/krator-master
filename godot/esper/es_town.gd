@@ -42,7 +42,7 @@ var city_root: Node3D = null
 var _lots_cache: Array = []
 var mats := {}
 var stats := {"lots_placed": 0, "kit_lots": 0, "massing_lots": 0, "wall_runs_built": 0, "wall_runs_scaffold": 0,
-	"merlons": 0, "scaffold_poles": 0, "street_strips": 0, "plots": 0, "palms": 0, "dead_palms": 0, "gate_houses": 0,
+	"merlons": 0, "scaffold_poles": 0, "street_strips": 0, "street_ways": 0, "plots": 0, "palms": 0, "dead_palms": 0, "gate_houses": 0,
 	"towers": 0, "tents": 0, "field_shades": 0}
 
 
@@ -737,6 +737,7 @@ func build_streets(town_root: Node3D) -> void:
 				r_at["%d:%d" % [int(A["edge"]), int(A["end"])]] = float(A["r"])
 		var rows := {}
 		var e_lift := {}
+		var drawn_ways := {}   # the laid ways drawn (street_ways: a way cut at its junctions is still one way)
 		var edges: Array = G["edges"]
 		for e in edges.size():
 			var ed: Dictionary = edges[e]
@@ -752,6 +753,8 @@ func build_streets(town_root: Node3D) -> void:
 			rows["%d:0" % e] = ends[0]
 			rows["%d:1" % e] = ends[1]
 			stats["street_strips"] += 1
+			drawn_ways[int(ed["way"])] = true
+		stats["street_ways"] = drawn_ways.size()
 		for j_v: Variant in J:
 			if _junction_patch(mb, j_v, rows, e_lift):
 				stats["junction_patches"] = int(stats.get("junction_patches", 0)) + 1
@@ -762,6 +765,7 @@ func build_streets(town_root: Node3D) -> void:
 			_strip(mb, w["pts"], float(w.get("w", 5.0)), float(lift.get(str(w.get("cls", "side")), 0.06)) + 0.0015 * (wi % 7))
 			wi += 1
 			stats["street_strips"] += 1
+			stats["street_ways"] += 1
 	var gmeta: Dictionary = ground.get("meta")
 	for t_v: Variant in ((gmeta.get("tracks", {}) as Dictionary).values()):
 		var pts2: Array = []
