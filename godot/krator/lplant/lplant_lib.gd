@@ -69,6 +69,7 @@ static func _disk_key(preset_name: String, pr: Dictionary, world_seed: int, lods
 		for f: String in ["lplant.gd", "lplant_presets.gd", "lplant_xanadu.gd", "lplant_lib.gd"]:
 			s += FileAccess.get_file_as_string("res://krator/lplant/" + f)
 		s += FileAccess.get_file_as_string("res://krator/fruit/kfruit.gd")
+		s += FileAccess.get_file_as_string("res://krator/fruit/kfruit.gdshader")
 		_src_hash = s.md5_text()
 	var sh := _src_hash
 	if preset_name.begins_with("oi.") or preset_name.begins_with("op."):

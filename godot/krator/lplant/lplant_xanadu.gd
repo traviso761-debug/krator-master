@@ -91,7 +91,9 @@ const SPECIES := {
 	"whorlolive": {"name": "Whorl olive", "habit": "spread", "H": [5, 9], "R": [3, 5], "rb": [0.5, 0.9], "boughs": 5,
 		"leaf": [0x8a9a70, 0x9aa878, 0x7a8a64], "bark": [0xc8a880, 0xb89870, 0xd8b890],
 		"card": "card.orchard.small", "bset": "bark.smooth", "lean": [40, 56], "bole": 5.5, "forks": 3, "twigs": 3, "droop": 0.0, "lk": 2.0, "puff": 2, "lmode": 3,
-		"bottle": [1.35, 1.6, 1.7, 1.65, 1.5, 1.3, 1.1, 0.95]},
+		"bottle": [1.35, 1.6, 1.7, 1.65, 1.5, 1.3, 1.1, 0.95],
+		"fruit": {"form": "drupe", "where": "under_crown", "count": [16, 22], "drupes": 2, "band": true, "length": 0.095, "radius": 0.042, "stalk_len": 0.07,
+			"bloom": 0.52, "gloss": 0.48, "ripen_amount": 0.34, "min_sep": 0.38, "colours": [0x6a6a3a, 0x5c6234, 0x767442], "catalog": "generic_fruit_whorl_olive"}},
 	"agatetree": {"name": "Agate tree", "habit": "spread", "H": [26, 42], "R": [8, 12], "rb": [0.9, 1.5], "boughs": 6,
 		"leaf": [0x4a8a3a, 0x5a9a40, 0x3e7a36, 0x6aa848], "bark": [0xffffff, 0xf0e8e0, 0xfff0e8],
 		"card": "card.broadleaf.cloud", "bset": "bark.marble", "lean": [16, 30], "bole": 6.0, "forks": 3, "twigs": 2, "droop": 0.0, "lk": 1.5,
@@ -114,10 +116,14 @@ const SPECIES := {
 		"card": "card.shelfoak", "bset": "bark.bark_brown_01", "lean": [38, 52], "bole": 1.3, "forks": 4, "twigs": 3, "droop": 0.0, "lk": 1.1},
 	"wingnut": {"name": "Caucasian wingnut", "habit": "spread", "H": [16, 26], "R": [8, 12], "rb": [0.7, 1.1], "boughs": 5,
 		"leaf": [0x4a8a3a, 0x5a9a44, 0x3e7a34], "bark": [0x6a6068, 0x7a7070, 0x5a5058],
-		"card": "card.mahogany", "bset": "bark.bark_brown_01", "lean": [36, 50], "bole": 1.4, "forks": 4, "twigs": 3, "droop": -0.02, "lk": 1.1},
+		"card": "card.mahogany", "bset": "bark.bark_brown_01", "lean": [36, 50], "bole": 1.4, "forks": 4, "twigs": 3, "droop": -0.02, "lk": 1.1,
+		"fruit": {"form": "catkin", "where": "under_crown", "count": [18, 26], "length": 1.18, "wing_span": 0.125, "stalk_len": 0.10,
+			"thin_skin": 0.48, "gloss": 0.30, "ripen_amount": 0.45, "min_sep": 0.85, "colours": [0x9ac060, 0xa8cc68, 0x88b450], "catalog": "generic_fruit_wingnut"}},
 	"cacao": {"name": "Cacao", "habit": "spread", "H": [4, 7], "R": [2.4, 3.8], "rb": [0.14, 0.24], "boughs": 4,
 		"leaf": [0x3a6a2a, 0x4a7a30, 0x8a3a2a, 0x2e5a28], "bark": [0xb0a090, 0xa09080, 0xc0b0a0],
-		"card": "card.croptree.glossy", "bset": "bark.plane", "lean": [44, 58], "bole": 1.2, "forks": 3, "twigs": 2, "droop": -0.02, "lk": 1.1},
+		"card": "card.croptree.glossy", "bset": "bark.plane", "lean": [44, 58], "bole": 1.6, "forks": 3, "twigs": 2, "droop": -0.02, "lk": 1.1,
+		"fruit": {"form": "pod", "where": "branches", "count": [10, 15], "length": 0.28, "radius": 0.068, "stalk_len": 0.13, "ribs": 10,
+			"gloss": 0.44, "ripen_amount": 0.36, "min_sep": 0.34, "colours": [0x8a2a3a, 0xd8a030, 0xe07a28, 0x9a3a2a, 0xc8b040], "catalog": "generic_fruit_cacao"}},
 	"hazeblossom": {"name": "Haze blossom", "habit": "own", "H": [8, 14], "R": [6, 9], "rb": [0.4, 0.7],
 		"leaf": [0xf4f6f0, 0xe4f2dc, 0xeee2f8, 0xd8ecd0, 0xf8f0fc], "bark": [0x6b4a4c, 0x5c3e40, 0x7a5652],
 		"card": "card.blossom", "bset": "bark.cherry", "pale": true},
@@ -130,7 +136,10 @@ const SPECIES := {
 		"card": "card.spruce", "bset": "bark.larch", "lean": [60, 78], "lmax": 0.11, "cp": 0.6, "n": 16, "droop": -0.06, "lk": 0.9},
 	"lanterntree": {"name": "Lantern tree", "habit": "spread", "H": [5, 10], "R": [3.5, 6], "rb": [0.25, 0.45], "boughs": 5,
 		"leaf": [0x6aa850, 0x7ab858, 0x5a9848, 0x8ac860], "bark": [0x9a8a90, 0x8a7a80, 0xa89aa0],
-		"card": "card.orchard.broad", "bset": "bark.smooth", "lean": [40, 56], "bole": 1.0, "forks": 3, "twigs": 3, "droop": -0.02, "lk": 1.1},
+		"card": "card.orchard.broad", "bset": "bark.smooth", "lean": [40, 56], "bole": 1.0, "forks": 3, "twigs": 3, "droop": -0.02, "lk": 1.1,
+		"fruit": {"form": "lantern", "where": "under_crown", "count": [18, 26], "length": 0.28, "radius": 0.112, "stalk_len": 0.15,
+			"thin_skin": 0.92, "gloss": 0.16, "ripen_amount": 0.18, "backlight": 2.0, "crown_fold": 0.08, "min_sep": 0.46,
+			"colours": [0xff3fa4, 0xffb020, 0xff5a2a, 0x20d0e0, 0x8a3cff, 0xf8d838], "catalog": "generic_fruit_lantern_fruit"}},
 	"beardtree": {"name": "Beard tree", "habit": "spread", "H": [7, 13], "R": [4, 7], "rb": [0.5, 0.9], "boughs": 4,
 		"leaf": [0x5a9a48, 0x6aaa50, 0x4a8a40, 0x7aba58], "bark": [0x7a6a58, 0x6a5a4a, 0x8a7a64],
 		"card": "card.broadleaf.cloud", "bset": "bark.bark_brown_01", "lean": [52, 66], "bole": 1.4, "forks": 3, "twigs": 3, "droop": -0.06, "lk": 1.0,
@@ -140,7 +149,10 @@ const SPECIES := {
 		"card": "card.juniper", "bset": "bark.juniper", "lean": [12, 22], "n": 30, "lk": 1.25},
 	"arbutus": {"name": "Strawberry tree", "habit": "spread", "H": [5, 9], "R": [3, 5], "rb": [0.3, 0.5], "boughs": 5,
 		"leaf": [0x2e5a2a, 0x3a6a30, 0x2a5028], "bark": [0xffb898, 0xffc8a8, 0xf0a888],
-		"card": "card.croptree.glossy", "bset": "bark.madrone", "lean": [38, 54], "bole": 0.9, "forks": 3, "twigs": 3, "droop": 0.0, "lk": 1.0},
+		"card": "card.croptree.glossy", "bset": "bark.madrone", "lean": [38, 54], "bole": 0.9, "forks": 3, "twigs": 3, "droop": 0.0, "lk": 1.0,
+		"fruit": {"form": "bunch", "where": "twig_tips", "count": [20, 28], "length": 0.21, "berry_r": 0.032, "stalk_len": 0.075,
+			"thin_skin": 0.52, "gloss": 0.54, "ripen_amount": 0.84, "unripe_hex": 0x9ab832, "crown_fold": 0.07, "min_sep": 0.40,
+			"colours": [0xe02a20, 0xf05a20, 0xf08a20, 0xd01a28], "catalog": "generic_fruit_arbutus"}},
 	"braidcloud": {"name": "Braided cloud tree", "habit": "stems", "H": [10, 16], "R": [3.6, 5.2], "rb": [0.45, 0.7], "boughs": 4,
 		"leaf": [0xf4b0c8, 0xf8c8a0, 0xf6e6a0, 0xd4bcf2, 0xf0d0e8], "bark": [0x7a2a5a, 0x8a2e44, 0x6a2a6a],
 		"card": "card.blossom", "cells": [0, 1, 2, 3, 4, 5], "bset": "bark.twisted.red", "lean": [10, 22], "bole": 1.6, "forks": 3, "twigs": 3, "droop": 0.0, "lk": 2.1, "pale": true,
@@ -222,6 +234,8 @@ static func preset(key: String) -> Dictionary:
 		pr["bark_tile"] = S["btile"]
 	if S.has("ribbon_w"):
 		pr["ribbon_w"] = S["ribbon_w"]
+	if S.has("fruit"):
+		pr["fruit"] = (S["fruit"] as Dictionary).duplicate(true)
 	pr["neutral_rand"] = true
 	var pale := bool(S.get("pale", false))
 	var sh: Dictionary = pr.get("shader", {}).duplicate()

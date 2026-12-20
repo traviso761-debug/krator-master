@@ -61,12 +61,12 @@ static func _ns_script(ns: String) -> Script:
 	return load(str(NS_SCRIPTS[pfx])) as Script
 
 
-## whether KRATOR_LPLANT_FRUIT asks for fruit on `key` ("*" / "1": every fruiting species; "<key>,...": those only; "" / "0": off)
+## whether KRATOR_LPLANT_FRUIT asks for fruit on `key` (on by default, 2026-12-20; "0": off; "<key>,...": those only)
 static func fruit_on_for(key: String) -> bool:
 	var f_env := OS.get_environment("KRATOR_LPLANT_FRUIT").strip_edges()
-	if f_env == "" or f_env == "0":
+	if f_env == "0":
 		return false
-	if f_env == "*" or f_env == "1":
+	if f_env == "" or f_env == "*" or f_env == "1":
 		return true
 	return f_env.split(",", false).has(key)
 

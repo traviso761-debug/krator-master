@@ -28,6 +28,7 @@ extends RefCounted
 ## its build time; lplant_test.gd holds a budget on both and on the triangles.
 
 const KRand := preload("res://tests/rand/krand.gd")
+const KFruit := preload("res://krator/fruit/kfruit.gd")
 
 const TURTLE := "Ff+-&^/\\[]L$!Q~"
 
@@ -706,7 +707,173 @@ func _fitted(s: Array, seed: int) -> Dictionary:
 	return T
 
 
-## one variant, every LOD: {meshes: [ArrayMesh], tris: [int], centre, radius, height, ms, modules, leaves}
+## the main bole's [y, r, x, z] profile from foot to crown fork (for trunk clearance and cauliflory weld checks)
+func bole_profile(T: Dictionary, R: Array) -> Array:
+	var br: Array = T["branches"]
+	if br.is_empty() or R.is_empty():
+		return []
+	var pts: PackedVector3Array = (br[0] as Dictionary)["pts"]
+	var rr: PackedFloat32Array = R[0]
+	var out: Array = []
+	for j in mini(pts.size(), rr.size()):
+		out.append([pts[j].y, rr[j], pts[j].x, pts[j].z])
+	out.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
+	return out
+
+
+## candidate fruit attach points [{pos, dir, radius, bole_r, weld_m, where}] on branches guaranteed drawn at LOD 0 & 1
+func attach_points(T: Dictionary, R: Array, cr: Dictionary, top: float, seed: int) -> Array:
+	if not preset.has("fruit"):
+		return []
+	var fs: Dictionary = preset["fruit"]
+	var where := str(fs.get("where", "under_crown"))
+	var br: Array = T["branches"]
+	if br.is_empty() or R.is_empty():
+		return []
+	# Match LOD 1's wood cut (0.0065 * lod_r_k) so a swapped hero tree in xa_flora always draws the twig a fruit hangs from
+	var r_cut := float(LODS[1]["r_min"]) * float(preset.get("lod_r_k", 1.0))
+	var out: Array = []
+	var cr_c: Vector3 = cr["centre"]
+	var cr_r := float(cr["radius"])
+
+	if where == "bole":
+		var pts0: PackedVector3Array = (br[0] as Dictionary)["pts"]
+		var rr0: PackedFloat32Array = R[0]
+		var bole_top := pts0[pts0.size() - 1].y if not pts0.is_empty() else 0.0
+		for j in range(pts0.size() - 1):
+			var p0 := pts0[j]
+			var p1 := pts0[j + 1]
+			var r0 := rr0[j]
+			var r1 := rr0[j + 1]
+			for s in 8:
+				var ts := (float(s) + 0.5) / 8.0
+				var ax_p := p0.lerp(p1, ts)
+				var rs := lerpf(r0, r1, ts)
+				if ax_p.y < 0.48 or ax_p.y > bole_top - 0.06 or rs < 0.072:
+					continue
+				var weld := clampf(rs * 0.56, 0.064, minf(0.096, rs - 0.008))
+				for az_i in 6:
+					var jit := (KRand.unit(KRand.hash_ints(seed, [601, j, s, az_i])) - 0.5) * 0.45
+					var ang := (float(az_i) / 6.0) * TAU + float(s) * 0.52 + jit
+					var rd := Vector3(cos(ang), 0.0, sin(ang))
+					out.append({
+						"pos": ax_p + rd * (rs - weld),
+						"dir": rd,
+						"radius": rs,
+						"bole_r": rs,
+						"weld_m": weld,
+						"where": where,
+					})
+		return out
+
+	# Build quick lookup of which branches have child branches (to identify terminal twig tips)
+	var has_child := {}
+	for i in br.size():
+		var pi := int((br[i] as Dictionary)["parent"])
+		if pi >= 0:
+			has_child[pi] = true
+
+	for i in range(1, br.size()):
+		var b: Dictionary = br[i]
+		var pts: PackedVector3Array = b["pts"]
+		var rr: PackedFloat32Array = R[i]
+		if pts.size() < 2 or rr[0] < r_cut:
+			continue
+		var ord := int(b.get("o", 1))
+		if where == "twig_tips":
+			# Prefer terminal or outer high-order twigs
+			if has_child.has(i) and ord < 3:
+				continue
+			var last := pts.size() - 1
+			var p_a := pts[last - 1]
+			var p_b := pts[last]
+			var seg := p_b - p_a
+			if seg.length_squared() < 1e-6:
+				continue
+			# Anchor 78% along final twig segment (the very tip closes to 0.35 * r_tip)
+			var p_tip := p_a.lerp(p_b, 0.78)
+			if p_tip.y < maxf(0.95, top * 0.22):
+				continue
+			if Vector2(p_tip.x - cr_c.x, p_tip.z - cr_c.z).length() < cr_r * 0.36:
+				continue
+			var r_here := lerpf(rr[last - 1], rr[last] * 0.35, 0.78)
+			out.append({
+				"pos": p_tip,
+				"dir": seg.normalized(),
+				"radius": r_here,
+				"bole_r": 0.0,
+				"weld_m": r_here,
+				"where": where,
+			})
+		elif where == "branches":
+			# "branches": hang directly from main structural boughs and secondary limbs (ramiflory, e.g. cacao)
+			if ord < 1 or ord > 3:
+				continue
+			for j in range(pts.size() - 1):
+				var pa_b := pts[j]
+				var pb_b := pts[j + 1]
+				var seg_b := pb_b - pa_b
+				var slen_b := seg_b.length()
+				if slen_b < 0.06:
+					continue
+				var sdir_b := seg_b / slen_b
+				if absf(sdir_b.y) > 0.80:
+					continue
+				for ts_b: float in [0.36, 0.72]:
+					var pm_b := pa_b.lerp(pb_b, ts_b)
+					if pm_b.y < maxf(1.05, top * 0.22):
+						continue
+					var h_out_b := Vector2(pm_b.x - cr_c.x, pm_b.z - cr_c.z)
+					if h_out_b.length() < cr_r * 0.16:
+						continue
+					var rm_b := lerpf(rr[j], rr[j + 1], ts_b)
+					if rm_b < r_cut:
+						continue
+					var out_xz_b := Vector3(h_out_b.x, 0.0, h_out_b.y).normalized() if h_out_b.length() > 1e-4 else Vector3.RIGHT
+					# Weld stalk base inside lower half of the structural branch cylinder
+					out.append({
+						"pos": pm_b - Vector3.UP * (rm_b * 0.35),
+						"dir": (sdir_b * 0.45 + out_xz_b * 0.55).normalized(),
+						"radius": rm_b,
+						"bole_r": 0.0,
+						"weld_m": rm_b * 0.65,
+						"where": where,
+					})
+		else:
+			# "under_crown": hang beneath spreading/arching crown limbs clear of the main trunk
+			if ord < 2:
+				continue
+			for j in range(pts.size() - 1):
+				var pa := pts[j]
+				var pb := pts[j + 1]
+				var seg2 := pb - pa
+				var slen := seg2.length()
+				if slen < 0.04:
+					continue
+				var sdir := seg2 / slen
+				if absf(sdir.y) > 0.82:
+					continue
+				var pm := pa.lerp(pb, 0.55)
+				if pm.y < maxf(1.15, top * 0.26):
+					continue
+				var h_out := Vector2(pm.x - cr_c.x, pm.z - cr_c.z)
+				if h_out.length() < cr_r * 0.26:
+					continue
+				var rm := lerpf(rr[j], rr[j + 1], 0.55)
+				var out_xz := Vector3(h_out.x, 0.0, h_out.y).normalized() if h_out.length() > 1e-4 else Vector3.RIGHT
+				# Weld stalk base inside lower half of the branch cylinder
+				out.append({
+					"pos": pm - Vector3.UP * (rm * 0.30),
+					"dir": (sdir * 0.65 + out_xz * 0.35).normalized(),
+					"radius": rm,
+					"bole_r": 0.0,
+					"weld_m": rm * 0.70,
+					"where": where,
+				})
+	return out
+
+
+## one variant, every LOD: {meshes: [ArrayMesh], tris: [int], fruit_meshes, fruit_tris, fruit_count, centre, radius, height, ms, modules, leaves}
 func build(seed: int, lods: int = 3) -> Dictionary:
 	var t0 := Time.get_ticks_usec()
 	var s := derive(seed)
@@ -725,7 +892,12 @@ func build(seed: int, lods: int = 3) -> Dictionary:
 		leaves(T, seed, LODS[li], cr["centre"], buf)
 		meshes.append(buf.to_mesh())
 		tris.append(buf.tris())
-	return {"meshes": meshes, "tris": tris, "centre": cr["centre"], "radius": cr["radius"], "height": top,
+	var bp := bole_profile(T, R)
+	var aps := attach_points(T, R, cr, top, seed)
+	var fr := KFruit.build_tree_fruit(preset.get("fruit", {}), aps, bp, seed) if preset.has("fruit") else {"meshes": [], "tris": [], "count": 0, "placed": []}
+	return {"meshes": meshes, "tris": tris, "fruit_meshes": fr["meshes"], "fruit_tris": fr["tris"],
+		"fruit_count": int(fr["count"]), "attach_points": aps, "bole_profile": bp,
+		"centre": cr["centre"], "radius": cr["radius"], "height": top,
 		"ms": float(Time.get_ticks_usec() - t0) / 1000.0, "modules": s.size(), "leaves": (T["leaves"] as Array).size(),
 		"branches": (T["branches"] as Array).size()}
 
