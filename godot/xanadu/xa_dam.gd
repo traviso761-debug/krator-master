@@ -13,6 +13,7 @@ const XaRegion := preload("res://krator/xa_region_ground.gd")
 ## storeys in the 0.7 dam: the owner). The stand-in (godot/data/theodiga-dam, the plain ruin page) is retired.
 const XaTheodiga := preload("res://xanadu/xa_theodiga.gd")
 const XaTheodigaMount := preload("res://xanadu/xa_theodiga_mount.gd")
+const SiteGate := preload("res://xanadu/xa_site_gate.gd")
 const PATH := "res://data/theodiga/dam/world.json"
 ## the axis on the sphere (scale-model edit 52's: px 912.54, 1540.54, drawn), Lake Theodiga's level (the dam's sill at it: the
 ## foot follows), and the page's lake this far
@@ -132,6 +133,7 @@ static func place(region: RefCounted, parent: Node3D) -> Node3D:
 		A.build(holder)
 		W.set_meta("dam_rooms", A.stats)
 		W.set_meta("dam_levels", holder)
+		SiteGate.register(holder, levels_box())
 	# the town on the east bench (settlements/theodiga/world/lay_town.js), mounted from the town table on a worker by
 	# update_town (xanadu_open's _process): in the dam frame, beside the levels. --no-dam-town
 	if not OS.get_cmdline_user_args().has("--no-dam-town"):
@@ -143,12 +145,16 @@ static func place(region: RefCounted, parent: Node3D) -> Node3D:
 		var M := XaTheodigaMount.new()
 		if M.setup(th):
 			W.set_meta("town_mount", M)
+			SiteGate.register(th, M.box)
 	if not OS.get_cmdline_user_args().has("--dam-page-rock"):
 		W.set_meta("dam_rock_removed", strip_rock(W))
 	if not OS.get_cmdline_user_args().has("--dam-page-water"):
+		W.set_meta("dam_water_buckets_removed", strip_water_buckets(W))
 		W.set_meta("dam_water_matched", match_water(region, W))
 	if not OS.get_cmdline_user_args().has("--dam-page-flow"):
 		W.set_meta("dam_flow", strengthen_flow(W))
+	if not OS.get_cmdline_user_args().has("--dam-page-water") and not OS.get_cmdline_user_args().has("--dam-page-river"):
+		W.set_meta("dam_river_joined", join_river(region, W))
 	# KRATOR_DAM_PAGE=0: the ground's cut and the reservoir without the page's meshes (to judge the cut on its own)
 	if OS.get_environment("KRATOR_DAM_PAGE") == "0":
 		W.visible = false
@@ -174,6 +180,39 @@ static func rock_map(J: Dictionary) -> String:
 		if t_v is Dictionary and str((t_v as Dictionary).get("png", "")).sha1_text().begins_with(ROCK_PNG_SHA1):
 			return str((t_v as Dictionary)["id"])
 	return ROCK_MAP
+
+
+## THE DISTANCE GATE (the coordinator, 2026-12-11; xs01's perf hunt 67bbf9197): the clergy's levels (about 4,000 nodes) and the
+## town were drawn from everywhere in the open world. Like the stations (xa_site_gate.gd), each is shown within SiteGate.SHOW
+## (2.4 km) of its box's edge and hidden past SiteGate.HIDE (2.7 km), the gap holding the last state. The ruin (TheodigaDam: its
+## silhouette, its concrete and water) is not gated: it reads from across the lake. The town's mount stays on its own radii
+## (it is built at 9 km, under the haze, and shown when the gate opens). xanadu_open's gate_sites calls this.
+const GATED := ["TheodigaLevels", "TheodigaTownFrame"]
+
+
+## the levels' box in the dam frame: the page's canyon (they stand inside the dam and its abutments)
+static func levels_box() -> Vector4:
+	return Vector4(-XaRegion.DAM_UO, XaRegion.DAM_W0, XaRegion.DAM_UO, XaRegion.DAM_W1)
+
+
+## the gate, the camera at cam_global: [shown, hidden, changed]
+static func gate(anchor: Node3D, cam_global: Vector3) -> Array:
+	var out := [0, 0, 0]
+	if anchor == null:
+		return out
+	var p := anchor.to_local(cam_global)
+	for nm: String in GATED:
+		var look := anchor.get_node_or_null(nm) as Node3D
+		if look == null or not look.has_meta("gate_box"):
+			continue
+		var was := bool(look.get_meta("gate_shown", true))
+		var now := SiteGate.shown_at(SiteGate.distance(look, p), was)
+		if now != was:
+			out[2] += 1
+			look.set_meta("gate_shown", now)
+			look.visible = now
+		out[0 if now else 1] += 1
+	return out
 
 
 ## each frame (xanadu_open._process): the town mounted on a worker within the table's mount_r, dropped past drop_r
@@ -207,6 +246,38 @@ static func strip_rock(W: Node3D) -> Array:
 			mi.queue_free()
 	return done
 
+## THE PAGE'S WATER BAKED INTO ITS BUCKETS, REMOVED (the owner, 2026-12-16: "a clear line where the lake water meets the theodiga
+## model's water"; its glints "repetitive"): the export draws each water twice, once as the page's water (Water: water_still,
+## water_flow, water_fall, water_plunge, matched to the region's below) and once baked into a material bucket on the library
+## shader (bucket_9 "water:The lake, at the Notch's sill, water:The plunge pool", 0.2 m over the reservoir; the overflow and the
+## river, the cascade, its plunge). The baked copies' glossy tiled map stood in an even lattice of glints and met the reservoir at
+## a line: every bucket whose parts are all water ("water:" labels) is freed. Returns their glb node names
+static var _part_kinds := RegEx.create_from_string("(?:^|, )([A-Za-z_]+):")
+static func strip_water_buckets(W: Node3D) -> Array:
+	var J: Variant = JSON.parse_string(FileAccess.get_file_as_string(PATH))
+	if not (J is Dictionary):
+		return []
+	var names: Array = []
+	for b_v: Variant in ((J as Dictionary).get("buckets", []) as Array):
+		var bk: Dictionary = b_v
+		# its parts' kinds (each part "kind:name", the name free to hold a comma: "water:The lake, at the Notch's sill")
+		var found := _part_kinds.search_all(str(bk.get("label", "")))
+		var all_water := not found.is_empty()
+		for m: RegExMatch in found:
+			if m.get_string(1) != "water":
+				all_water = false
+		if all_water:
+			names.append(str((bk.get("glb", {}) as Dictionary).get("node", "")))
+	var done: Array = []
+	for mi_v: Variant in W.find_children("*", "MeshInstance3D", true, false):
+		var mi := mi_v as MeshInstance3D
+		if names.has(str(mi.name)) and mi.get_parent() != null and mi.get_parent().name == "Buckets":
+			done.append(str(mi.name))
+			mi.get_parent().remove_child(mi)
+			mi.queue_free()
+	return done
+
+
 ## THE PAGE'S STILL WATER AS THE REGION'S LAKES (the owner, 2026-12-08: "can we get parity/continuity between the model's water and
 ## the lake water?"): the page's lake at the Notch's sill (and its pool under the cascade) ran water_still on the page's own colour,
 ## a green 0.018 0.058 0.05, and its own ripples, beside the reservoir's laguna in the region's lake colour with the wind's chop:
@@ -235,6 +306,7 @@ static func strengthen_flow(W: Node3D) -> Dictionary:
 			var m := m0.duplicate() as ShaderMaterial
 			m.set_shader_parameter("flow_k", k)
 			m.set_shader_parameter("foam_k", 0.18 * k)
+			KWaterBake.vary_material(m)   # its glints in no lattice (krator/water_bake.gd)
 			mi.material_override = m
 			(out["flow"] as Array).append(str(mi.name))
 		elif sp.ends_with("water_fall.gdshader"):
@@ -243,6 +315,141 @@ static func strengthen_flow(W: Node3D) -> Dictionary:
 			mi.material_override = m2
 			(out["fall"] as Array).append(str(mi.name))
 	return out
+
+
+## THE ĀLPH FROM THE CASCADE'S FOOT (the owner, 2026-12-16: "the theodiga stream doesn't connect to the river. we need to
+## reconcile and visually unify them seamlessly"): the page's river below the cascade (its flowing water at the foot) ran 357 m
+## down the canyon and stopped; the region's Ālph began again 95 m on and 60 m to one side, in its own colour, current and look.
+## The page's river gives its course and widths to the Ālph (krator/xa_region_ground.gd stream_runs' lead): from its pool's middle,
+## under the cascade, down the page's line, the region's ribbon running on into the gorge as one water. The page's river and its
+## pool are removed (the plunge's foam and the cascade stay over the ribbon's head, HEAD_UNDER under the pool's level).
+##   --dam-page-river (or --dam-page-water) keeps the page's. Returns {rows, removed, head: [x, y, z], width}
+const RIVER_ID := "xd.river.0"
+const HEAD_UNDER := 0.05              # the ribbon's head this far under the pool's level (the plunge's foam over it, not in it)
+const HEAD_RUN := 60.0                # from there it settles to the ribbons' own clearance over the floor over this
+const RIBBON_CLEAR := 0.24            # the region's ribbons ride this over their line (eh_region_ground's streams' lift)
+const LEAD_BIN := 24.0                # the page's river read in bins this long down the canyon
+const HEAD_BACK := 22.0               # the ribbon's head starts this far up the canyon from the pool's middle
+const PLUNGE_K := 0.5                 # the plunge's churn faded out at this of the head's width from its middle (the page's disc
+                                      # ran 90 m across, over the floor beside the river, its own shade on a hard edge)
+static func join_river(region: RefCounted, W: Node3D) -> Dictionary:
+	var D: Dictionary = region.get("dam")
+	var A := W.get_parent_node_3d()
+	var wn: Variant = region.get("water_node")
+	if D.is_empty() or A == null or not W.is_inside_tree() or not (wn is Node3D):
+		return {}
+	var to_scene := A.global_transform.affine_inverse()
+	var c: Vector2 = D["c"]
+	var d: Vector2 = D["d"]
+	var n: Vector2 = D["n"]
+	var foot := W.position.y
+	# the page's river: its flowing water at the foot reaching furthest down the canyon
+	var river: MeshInstance3D = null
+	var best := 0.0
+	for mi_v: Variant in W.find_children("*", "MeshInstance3D", true, false):
+		var mi := mi_v as MeshInstance3D
+		var m0 := mi.get_active_material(0) as ShaderMaterial
+		if m0 == null or m0.shader == null or not m0.shader.resource_path.ends_with("water_flow.gdshader"):
+			continue
+		var ab: AABB = to_scene * mi.global_transform * mi.get_aabb()
+		if absf(ab.position.y - foot) > 3.0 or ab.size.y > 3.0:
+			continue
+		if ab.size.x + ab.size.z > best:
+			best = ab.size.x + ab.size.z
+			river = mi
+	# its pool: the still water at the foot (match_water moved it under the region's water node)
+	var pool: MeshInstance3D = null
+	for mi_v: Variant in (wn as Node3D).get_children():
+		var mp := mi_v as MeshInstance3D
+		if mp == null or not str(mp.name).begins_with("TheodigaDam_"):
+			continue
+		var abp: AABB = to_scene * mp.global_transform * mp.get_aabb()
+		if absf(abp.position.y - foot) < 3.0:
+			pool = mp
+	if river == null or pool == null:
+		return {}
+	var pab: AABB = to_scene * pool.global_transform * pool.get_aabb()
+	var head := pab.get_center()
+	var level := pab.end.y
+	var hq := Vector2(head.x - c.x, head.z - c.y)
+	var head_w := hq.dot(d)
+	# the river's vertices in the dam's frame, binned down the canyon: each bin's middle across it and its width
+	var bins := {}
+	var xf := to_scene * river.global_transform
+	for si in river.mesh.get_surface_count():
+		for v: Vector3 in (river.mesh.surface_get_arrays(si)[Mesh.ARRAY_VERTEX] as PackedVector3Array):
+			var g := xf * v
+			var q := Vector2(g.x - c.x, g.z - c.y)
+			var u := q.dot(n)
+			var w := q.dot(d)
+			var k := floori(w / LEAD_BIN)
+			var B: Array = bins.get(k, [INF, -INF, 0.0, 0])
+			bins[k] = [minf(B[0], u), maxf(B[1], u), float(B[2]) + w, int(B[3]) + 1]
+	var keys := bins.keys()
+	keys.sort()
+	var widths: Array = []
+	for k2: Variant in keys:
+		widths.append(float(bins[k2][1]) - float(bins[k2][0]))
+	var ws := widths.duplicate()
+	ws.sort()
+	var wmid := float(ws[ws.size() / 2]) if not ws.is_empty() else 0.0
+	# the rows: from HEAD_BACK up the canyon from the pool's middle (under the curtain, so the plunge's churn lies on water all
+	# round), the pool's middle (the cascade's foot), then the river's bins below it (its tapered ends left out)
+	var head_wd := minf(pab.size.x, pab.size.z) * 0.9
+	var back := Vector2(head.x, head.z) - d * HEAD_BACK
+	var rows: Array = [[back.x, back.y, 0.0, head_wd], [head.x, head.z, 0.0, head_wd]]
+	for i in keys.size():
+		var B2: Array = bins[keys[i]]
+		var w2 := float(B2[2]) / float(B2[3])
+		if w2 < head_w + LEAD_BIN or float(widths[i]) < 0.6 * wmid:
+			continue
+		var u2 := (float(B2[0]) + float(B2[1])) * 0.5
+		var p := c + n * u2 + d * w2
+		rows.append([p.x, p.y, 0.0, float(widths[i])])
+	# the levels: the head under the pool's level, settling to the floor's clearance over HEAD_RUN (the line's level is the
+	# ribbon's less its lift)
+	var along := 0.0
+	for r in rows.size():
+		var R: Array = rows[r]
+		if r > 0:
+			along += Vector2(float(R[0]), float(R[1])).distance_to(Vector2(float(rows[r - 1][0]), float(rows[r - 1][1])))
+		var floor_h := float(region.call("height_at", float(R[0]), float(R[1])))
+		R[2] = lerpf(level - HEAD_UNDER - RIBBON_CLEAR, floor_h, smoothstep(0.0, HEAD_RUN, along))
+	D["lead"] = {"id": RIVER_ID, "pts": rows}
+	var plunge := _fit_plunge(W, head_wd * PLUNGE_K)
+	var eased := int(region.call("ease_dam_lead"))
+	var removed := [str(river.name), str(pool.name)]
+	var matched: Array = W.get_meta("dam_water_matched", [])
+	matched.erase(str(pool.name))
+	W.set_meta("dam_water_matched", matched)
+	for mr: Node in [river, pool]:
+		mr.get_parent().remove_child(mr)
+		mr.queue_free()
+	return {"rows": rows.size(), "eased": eased, "plunge": plunge, "removed": removed, "head": [head.x, level - HEAD_UNDER, head.z], "width": wmid}
+
+
+## the plunge's churn (water_plunge.gdshader) faded out at `r` scene metres from its middle (plunge_fade, in the frame its
+## shader reads: the mesh's own when plunge_local, else the world's). Its fade radius in that frame, or 0 without a plunge
+static func _fit_plunge(W: Node3D, r: float) -> float:
+	for mi_v: Variant in W.find_children("*", "MeshInstance3D", true, false):
+		var mi := mi_v as MeshInstance3D
+		var m0 := mi.get_active_material(0) as ShaderMaterial
+		if m0 == null or m0.shader == null or not m0.shader.resource_path.ends_with("water_plunge.gdshader"):
+			continue
+		var m := m0.duplicate() as ShaderMaterial
+		var wp: Variant = m.get_shader_parameter("wk_plunge")
+		var local := bool(m.get_shader_parameter("plunge_local"))
+		var ctr := Vector2(wp.x, wp.y) if wp is Vector4 else Vector2.ZERO
+		var rr := r
+		if local:
+			rr = r / maxf(mi.global_transform.basis.x.length(), 1e-3)
+		elif not (wp is Vector4):
+			var g := mi.global_transform * mi.get_aabb().get_center()
+			ctr = Vector2(g.x, g.z)
+		m.set_shader_parameter("plunge_fade", Vector3(ctr.x, ctr.y, rr))
+		mi.material_override = m
+		return rr
+	return 0.0
 
 
 ## the still waters matched (their names)

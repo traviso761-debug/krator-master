@@ -54,6 +54,10 @@ python3 godot/tools/sync_core.py --take core combat-cues   # or --take godot <na
 godot --headless --path godot --script res://tests/character/kchar_test.gd
 ```
 
+A turntable or preview that only calls `fig.apply()` shows empty hands: `apply()` leaves props alone, so call
+`fig.hold()` for the record's hold too (`godot/tests/character/hero_turnaround.gd` does since a812ab9e6; check any other
+preview script). (sweep 2026-12-16, bandit-outfits)
+
 ## Adding something that both runtimes read
 
 A new data file: add it to `build.py`'s data dict and inputs, set the static on `KCharFigure` in both pages' scripts

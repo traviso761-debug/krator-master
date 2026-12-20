@@ -1,0 +1,15 @@
+{
+ "_note": "Places built for watching, read by tools/check_sightlines.py: key <kit>/<piece key>; lines (default 8) how many lines out from the stage's centre are walked, angle0 (degrees, default 10) where the first runs, centre [x, z] in the piece's frame when the stage is not at its middle, stage_r when the stage's edge is not where the floor first rises.",
+ "voth/voth_bldg_arena": {},
+ "iziz-capital/iz_anc_arena": {"under": "skip", "within": [33.0, 27.5], "why": "the pack builds it as the capital does (at 0.82, hollow: IZS_HOLLOW.arena, settlements/iziz 78u): its gate halls and passages under the stands are rooms, and the roofs of its ring of bays behind the stands (past the top tier, 32 by 26.2 m) are not seats"},
+ "iziz-capital/iz_alt_amphitheater": {},
+ "iziz-capital/iz_amphitheater": {},
+ "voth-scrap/voth_scrap_arena": {},
+ "post-apoc/arena": {"centre": [6, 0], "why": "a stack of scrap stands in the middle of the sand"},
+ "xanadu/xa_amphitheatre": {},
+ "jimjam/jj_amphitheater": {},
+ "eastern-abyssal/abyss_amphitheater": {},
+ "yonni/yn-arena-ringcourt": {},
+ "molu-che/mc_elder_council_pit": {},
+ "ys-landmarks/hyk_amphitriton": {}
+}

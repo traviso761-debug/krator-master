@@ -86,6 +86,10 @@ func setup(sky: Node, look: Dictionary, vp: Viewport, p_region_id := "", floor_y
 	region_id = p_region_id
 	spec = for_region(region_id)
 	sky.set("cover", float(spec["cover"]))
+	# --cover=<0..1>: the sky's own cover in place of the region's (an overcast sky with no rain, for the clouds' shots)
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("--cover="):
+			sky.set("cover", clampf(float(a.get_slice("=", 1)), 0.0, 1.0))
 	var low_tier := str(look.get("tier", "")) == "low"
 	sky.set("cloud_quality", cloud_quality if cloud_quality != "" else ("layers" if low_tier else str(spec["clouds"])))
 	var P: Variant = sky.get("preset")
@@ -106,6 +110,10 @@ func setup(sky: Node, look: Dictionary, vp: Viewport, p_region_id := "", floor_y
 		VC["storm"] = float(spec["vol_storm"])
 	sky.call("_constants")
 	sky.call("_update")
+	# the clouds' shadows on the ground, the plants and the towns (lib/klight; SHADER-PARITY.md row 1; the HTML pages'
+	# ATMOS.cloudShade): on in the open world, --no-cloud-shade off (the before of a shot)
+	RenderingServer.global_shader_parameter_set("k_cloud_shade_on", 0.0 if OS.get_cmdline_user_args().has("--no-cloud-shade") else 1.0)
+	RenderingServer.global_shader_parameter_set("k_gao_on", 0.0 if OS.get_cmdline_user_args().has("--no-ground-ao") else 1.0)   # bark's trunk-foot contact shade
 	var mist_set := false
 	for a: String in OS.get_cmdline_user_args():
 		mist_set = mist_set or a.begins_with("--mist=") or a == "--no-mist"

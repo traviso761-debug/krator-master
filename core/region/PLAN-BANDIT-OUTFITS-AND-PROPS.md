@@ -260,3 +260,12 @@ under W7).
   aftermath, the band's mark): `godot/tools/build_outlaw_trailside_kits.py` -> `godot/data/props/outlaws/bdt_<prefix>_trailside_kit.glb`,
   56 roots in `godot/krator/trailside_setpieces.gd`. Tests: `godot/tests/outlaw_court_stations_test.gd`,
   `godot/tests/outlaw_trailside_kits_test.gd`. Not placed in the world yet: the camps have no Godot placement (W7).
+- **Open after W4-W6** (sweep 2026-12-16, bandit-props):
+  - W7 waits for the camps in Godot and the bands' own people (W0-W2, on `claude/merge-1205` as ec3ce2c38): the stations'
+    and trailside kits' world placement, the per-band bindings of the new props in both `activities.json` twins,
+    census-to-tier wiring, and wanted posters. One session should take W7 after the outfits session's W3 leaders are done.
+  - Loot as cargo (3.3 item 4) is not built.
+  - Guesses for the owner to check: the Glass-Eaters' cullet-quern court and the Tin-Skulls' dead-cell carousel court (no
+    plan names a scene), and BF-17's interiors host culture (`iziz`).
+  - The Goldclaws (BF-13) have no outlaw cage, boss seat or raid table (their bronze-and-bone rule); they take the
+    lizardmen culture's for now. Bronze-and-bone variants when the culture moves into the catalog.

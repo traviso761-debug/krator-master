@@ -13,15 +13,83 @@
 ## THE SHORE (water_still.gdshader shore): the bed refracted through the shallows, a broken foam line, the contact softened.
 ##   shore_still turns it on where a still surface lies on ground (a lake, a tarn, a pond), not on a basin in the air (a
 ##   fountain, a trough, a thermal pool keeps its own look).
-## A/B: --no-water-bake and --no-water-shore turn each off everywhere they are taken from here.
+## THE FLOW TEXTURE (water_flow.gdshader use_flow_tex; 2026-12-14, after Waterways' own bake, Arnklit/Waterways
+##   river_manager.gd + filter shaders): what the vertices are too coarse to carry (five across a river), baked per ribbon into
+##   a texture in its own space (u across, v down its rows, UV2): the ground under each texel; what stands at or over the
+##   surface an obstacle; their near field (the mask blurred); the current turned along that field's contours round them and
+##   pushed off them; quickened where a row is blocked (the water squeezed through what is left of it, Waterways' pressure);
+##   white water in pillows round what breaks the surface and in wakes trailing downstream of it (Waterways' foam pass).
+##   RGBA half floats: rg the current (0.5 +- 0.5 for +-TEX_VMAX m/s), b the white water, a the near field (rougher water there).
+## A/B: --no-water-bake, --no-water-flowtex and --no-water-shore turn each off everywhere they are taken from here.
 class_name KWaterBake
 extends RefCounted
 
 const BASE_SPEED := 1.2     # m/s, a river's current at flow 1 on the flat
+const TEX_ACROSS := 4       # flow-texture texels between two vertices across
+const TEX_MAX_H := 8192     # its rows at most (a longer ribbon takes 2, 3... of its rows a texel)
+const TEX_VMAX := 8.0       # m/s at the texture's full scale
+const NEAR_M := 1.6         # the obstacles' near field, metres
+const WAKE_M := 5.0         # a wake's length at 1.5 m/s (longer in faster water)
+const CACHE_VER := 4        # bump when the bake's numbers change: older cache files are then never read
+const CACHE_DIR := "user://water_bake"
 
 
 static func on() -> bool:
 	return not OS.get_cmdline_user_args().has("--no-water-bake")
+
+
+static func tex_on() -> bool:
+	return on() and not OS.get_cmdline_user_args().has("--no-water-flowtex")
+
+
+## THE CACHE: a ribbon's bake (its vertices' and its texture's) kept under user://water_bake, keyed by the ribbon's arrays, the
+## ground sampled along it and CACHE_VER; a second load of the same ribbon on the same ground reads it back (Keb Riwa's upper
+## reach: ~1.5 s baked, a few ms read). --no-water-cache bakes every time and keeps nothing.
+static func cache_on() -> bool:
+	return not OS.get_cmdline_user_args().has("--no-water-cache")
+
+
+static func _cache_key(tag: String, V: PackedVector3Array, parts: Array, ground: Callable) -> String:
+	var hc := HashingContext.new()
+	hc.start(HashingContext.HASH_SHA1)
+	hc.update(("%s/%d" % [tag, CACHE_VER]).to_utf8_buffer())
+	hc.update(V.to_byte_array())
+	for p in parts:
+		var pb: PackedByteArray = p.to_byte_array() if (p is PackedFloat32Array or p is PackedVector3Array) else var_to_bytes(p)
+		if not pb.is_empty():
+			hc.update(pb)
+	# the ground along it: 96 points down the ribbon, each beside its vertex (a carved or raised ground misses the cache)
+	if ground.is_valid() and V.size() > 0:
+		var sig := PackedFloat32Array()
+		for j in 96:
+			var q := V[int(float(j) / 96.0 * float(V.size() - 1))]
+			sig.append(float(ground.call(q.x + 0.7, q.z - 0.4)))
+		hc.update(sig.to_byte_array())
+	return hc.finish().hex_encode()
+
+
+static func _cache_read(key: String) -> Variant:
+	if not cache_on():
+		return null
+	var path := "%s/%s.bin" % [CACHE_DIR, key]
+	if not FileAccess.file_exists(path):
+		return null
+	var f := FileAccess.open_compressed(path, FileAccess.READ, FileAccess.COMPRESSION_ZSTD)
+	if f == null:
+		return null
+	var v: Variant = f.get_var()
+	f.close()
+	return v if v is Dictionary else null
+
+
+static func _cache_write(key: String, d: Dictionary) -> void:
+	if not cache_on():
+		return
+	DirAccess.make_dir_recursive_absolute(CACHE_DIR)
+	var f := FileAccess.open_compressed("%s/%s.bin" % [CACHE_DIR, key], FileAccess.WRITE, FileAccess.COMPRESSION_ZSTD)
+	if f != null:
+		f.store_var(d)
+		f.close()
 
 
 static func shore_on() -> bool:
@@ -88,6 +156,9 @@ static func bake_flow_mesh(mi: MeshInstance3D, ground := Callable(), cols := 0, 
 		return B
 	arr[Mesh.ARRAY_CUSTOM0] = B["c0"]
 	arr[Mesh.ARRAY_CUSTOM1] = B["c1"]
+	var FT := flow_texture(arr[Mesh.ARRAY_VERTEX], B["c0"], B["c1"], cols, ground) if tex_on() else {"skipped": "--no-water-flowtex"}
+	if FT.has("uv2"):
+		arr[Mesh.ARRAY_TEX_UV2] = FT["uv2"]
 	var mat := am.surface_get_material(0)
 	var m2 := ArrayMesh.new()
 	m2.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], {}, (Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT)
@@ -101,6 +172,10 @@ static func bake_flow_mesh(mi: MeshInstance3D, ground := Callable(), cols := 0, 
 	if sm != null:
 		sm.set_shader_parameter("use_bake", true)
 	var st: Dictionary = B["stats"]
+	st["tex"] = FT.get("stats", FT)
+	if FT.has("tex"):
+		m2.set_meta("flow_tex", FT["tex"])
+		flow_tex_material(sm, FT["tex"])
 	mi.set_meta("water_bake", st)
 	return st
 
@@ -112,6 +187,23 @@ static func bake_arrays(V: PackedVector3Array, C0: PackedFloat32Array, C1_in: Pa
 	var n := V.size()
 	if cols < 2 or n < cols * 2 or n % cols != 0 or C0.size() != n * 4:
 		return {"skipped": "not a ribbon of rows (%d vertices, %d across)" % [n, cols]}
+	var ck := _cache_key("arrays", V, [C0, C1_in, cols, flow_k, ground.is_valid()], ground) if n >= 2000 and cache_on() else ""
+	if ck != "":
+		var hit: Variant = _cache_read(ck)
+		if hit != null and (hit["c0"] as PackedFloat32Array).size() == n * 4:
+			var st0: Dictionary = (hit["stats"] as Dictionary).duplicate()
+			st0["cached"] = true
+			st0["ms"] = float(Time.get_ticks_usec() - t0) / 1000.0
+			return {"c0": hit["c0"], "c1": hit["c1"], "stats": st0}
+	var R := _bake_arrays(V, C0, C1_in, cols, ground, flow_k, t0)
+	if ck != "":
+		_cache_write(ck, R)
+	return R
+
+
+static func _bake_arrays(V: PackedVector3Array, C0: PackedFloat32Array, C1_in: PackedFloat32Array, cols: int, ground: Callable,
+		flow_k: float, t0: int) -> Dictionary:
+	var n := V.size()
 	var has_c1 := C1_in.size() == n * 4
 	var rows := n / cols
 	var mid := cols / 2
@@ -194,6 +286,263 @@ static func bake_arrays(V: PackedVector3Array, C0: PackedFloat32Array, C1_in: Pa
 				foamy += 1
 	return {"c0": C0o, "c1": C1o, "stats": {"rows": rows, "cols": cols, "foamy": foamy, "ground": has_g, "own_v": has_v,
 		"ms": float(Time.get_ticks_usec() - t0) / 1000.0}}
+
+
+## the flow texture of a baked ribbon (V, its baked C0 and C1, `cols` across; `ground` (x, z) -> height in its frame; `salt`
+## what that ground holds that its samples may miss, for the cache: a region's rocks in the channel; `pillow` the white water
+## round what breaks the surface, at its strongest (its wakes 0.55 / 0.7 of it)):
+## {tex: ImageTexture, uv2: PackedVector2Array (one a vertex), stats} or {skipped: why}. See THE FLOW TEXTURE above.
+static func flow_texture(V: PackedVector3Array, C0: PackedFloat32Array, C1: PackedFloat32Array, cols: int, ground: Callable, salt := "",
+		pillow := 0.7) -> Dictionary:
+	var t0 := Time.get_ticks_usec()
+	var n := V.size()
+	if not ground.is_valid():
+		return {"skipped": "no ground"}
+	if cols < 3 or n % cols != 0 or n < cols * 2 or C0.size() != n * 4 or C1.size() != n * 4:
+		return {"skipped": "not a ribbon of rows with a bake (%d vertices, %d across)" % [n, cols]}
+	var rows := n / cols
+	var ck := _cache_key("tex" + salt + (":p%.2f" % pillow if pillow != 0.7 else ""), V, [C0, C1, cols], ground) if cache_on() and n >= 1000 else ""
+	if ck != "":
+		var hit: Variant = _cache_read(ck)
+		if hit != null:
+			var img0 := Image.create_from_data(int(hit["w"]), int(hit["h"]), false, Image.FORMAT_RGBAH, hit["data"]) if hit.has("data") else null
+			if img0 != null and not img0.is_empty():
+				img0.generate_mipmaps()
+				var st0: Dictionary = (hit["stats"] as Dictionary).duplicate()
+				st0["cached"] = true
+				st0["ms"] = float(Time.get_ticks_usec() - t0) / 1000.0
+				return {"tex": ImageTexture.create_from_image(img0), "uv2": _uv2(n, cols, int(st0["w"]), int(st0["h"]), int(st0["rows_a_texel"])), "stats": st0}
+	var R := _flow_texture(V, C0, C1, cols, ground, t0, pillow)
+	if ck != "" and R.has("img"):
+		var im: Image = R["img"]
+		_cache_write(ck, {"w": im.get_width(), "h": im.get_height(), "data": im.get_data(), "stats": R["stats"]})
+	R.erase("img")
+	return R
+
+
+static func _uv2(n: int, cols: int, W: int, H: int, f: int) -> PackedVector2Array:
+	var uv2 := PackedVector2Array(); uv2.resize(n)
+	for i in n:
+		uv2[i] = Vector2((float((i % cols) * TEX_ACROSS) + 0.5) / float(W), (float(i / cols) / float(f) + 0.5) / float(H))
+	return uv2
+
+
+static func _flow_texture(V: PackedVector3Array, C0: PackedFloat32Array, C1: PackedFloat32Array, cols: int, ground: Callable, t0: int,
+		pillow := 0.7) -> Dictionary:
+	var n := V.size()
+	var rows := n / cols
+	var f := maxi(1, int(ceil(float(rows) / float(TEX_MAX_H))))
+	var H := (rows - 1) / f + 1
+	var W := (cols - 1) * TEX_ACROSS + 1
+	var cnt := W * H
+	var D := PackedFloat32Array(); D.resize(cnt)       # the water's depth over the ground
+	var G := PackedFloat32Array(); G.resize(cnt)       # the ground
+	var FX := PackedFloat32Array(); FX.resize(cnt)     # the vertex bake's current, interpolated
+	var FY := PackedFloat32Array(); FY.resize(cnt)
+	var FO := PackedFloat32Array(); FO.resize(cnt)     # its white water
+	var BK := PackedFloat32Array(); BK.resize(cnt)     # metres in from the bank
+	for y in H:
+		var b0 := mini(y * f, rows - 1) * cols
+		for x in W:
+			var k := x / TEX_ACROSS
+			var fr := float(x % TEX_ACROSS) / float(TEX_ACROSS)
+			if k >= cols - 1:
+				k = cols - 2
+				fr = 1.0
+			var i0 := b0 + k
+			var i1 := i0 + 1
+			var p := V[i0].lerp(V[i1], fr)
+			var t := y * W + x
+			G[t] = float(ground.call(p.x, p.z))
+			D[t] = p.y - G[t]
+			FX[t] = lerpf(C0[i0 * 4], C0[i1 * 4], fr)
+			FY[t] = lerpf(C0[i0 * 4 + 1], C0[i1 * 4 + 1], fr)
+			BK[t] = lerpf(C0[i0 * 4 + 3], C0[i1 * 4 + 3], fr)
+			FO[t] = lerpf(C1[i0 * 4 + 1], C1[i1 * 4 + 1], fr)
+	var t_g := Time.get_ticks_usec()
+	# texel spacing: across (the rows' widths), along (the mid line's length)
+	var mid := cols / 2
+	var across_m := 0.0
+	var along_m := 0.0
+	for y in H:
+		var r := mini(y * f, rows - 1)
+		across_m += Vector2(V[r * cols + cols - 1].x - V[r * cols].x, V[r * cols + cols - 1].z - V[r * cols].z).length()
+		if y > 0:
+			var q := V[mini((y - 1) * f, rows - 1) * cols + mid]
+			along_m += Vector2(V[r * cols + mid].x - q.x, V[r * cols + mid].z - q.z).length()
+	var dx := maxf(across_m / float(H) / float(W - 1), 0.05)
+	var dy := maxf(along_m / float(maxi(H - 1, 1)), 0.05)
+	# what stands in the water: the ground standing up over its row's channel floor (the lowest ground under the water) near
+	# the surface, the vertex bake's shoal (not the depth alone: a ribbon rides a hand's breadth over its bed everywhere), in
+	# the channel only (the banks keep the shader's own edge)
+	var O := PackedFloat32Array(); O.resize(cnt)
+	for y in H:
+		var fl := INF
+		var n_wet := 0
+		var n_under := 0
+		for x in W:
+			if BK[y * W + x] > 0.0:
+				fl = minf(fl, G[y * W + x])
+				n_wet += 1
+				if D[y * W + x] < 0.0:
+					n_under += 1
+		# (a row lying under the ground over much of its width runs in a cut the ground does not carry, a leat's or a
+		# canal's: no obstacles read there)
+		if fl == INF or n_under * 5 > n_wet * 2:
+			continue
+		for x in W:
+			var t := y * W + x
+			if BK[t] > 0.0:
+				O[t] = smoothstep(0.12, 0.6, G[t] - fl) * (1.0 - smoothstep(0.35, 1.2, D[t])) * smoothstep(0.0, 1.0, BK[t])
+	var NB := _blur2(O, W, H, clampi(int(round(NEAR_M / dx)), 1, W), clampi(int(round(NEAR_M / dy)), 1, 96))
+	# each row's blocked share of its water (pressure), smoothed down the river
+	var blk := PackedFloat32Array(); blk.resize(H)
+	for y in H:
+		var wet := 0.0
+		var hit := 0.0
+		for x in W:
+			var t := y * W + x
+			if BK[t] > 0.0:
+				wet += 1.0
+				hit += O[t]
+		blk[y] = hit / wet if wet > 0.0 else 0.0
+	blk = _blur1(blk, clampi(int(round(4.0 / dy)), 1, 128))
+	# which way the rows run downstream (+1: down the texture)
+	var down := 0.0
+	for y in range(0, H, maxi(1, H / 16)):
+		var r := mini(y * f, rows - 1)
+		var o := V[maxi(r - 1, 0) * cols + mid]
+		var q2 := V[mini(r + 1, rows - 1) * cols + mid]
+		down += Vector2(q2.x - o.x, q2.z - o.z).dot(Vector2(C0[(r * cols + mid) * 4], C0[(r * cols + mid) * 4 + 1]))
+	var dsgn := 1 if down >= 0.0 else -1
+	# the current turned round what stands in it and quickened through what is left of a blocked row
+	var SP := PackedFloat32Array(); SP.resize(cnt)
+	for y in H:
+		var r := mini(y * f, rows - 1)
+		var a_v := V[r * cols + cols - 1] - V[r * cols]
+		var a_hat := Vector2(a_v.x, a_v.z).normalized()
+		var l_v := V[mini(r + f, rows - 1) * cols + mid] - V[maxi(r - f, 0) * cols + mid]
+		var l_hat := Vector2(l_v.x, l_v.z).normalized()
+		var press := clampf(1.0 / (1.0 - 0.7 * blk[y]), 1.0, 1.9)
+		for x in W:
+			var t := y * W + x
+			var v := Vector2(FX[t], FY[t])
+			var sp := v.length()
+			var gx := (NB[y * W + mini(x + 1, W - 1)] - NB[y * W + maxi(x - 1, 0)]) / (2.0 * dx)
+			var gy := (NB[mini(y + 1, H - 1) * W + x] - NB[maxi(y - 1, 0) * W + x]) / (2.0 * dy)
+			var nw := -(a_hat * gx + l_hat * gy)
+			var inf := clampf(NB[t] * 1.6, 0.0, 1.0) * (1.0 - O[t])
+			if inf > 0.0 and sp > 1e-3 and nw.length() > 1e-3:
+				var nn := nw.normalized()
+				var into := v.dot(nn)
+				if into < 0.0:
+					v -= nn * into * inf
+				v += nn * sp * 0.18 * inf
+				v = v.normalized() * sp
+			v *= lerpf(1.0, press, 1.0 - O[t])
+			FX[t] = v.x
+			FY[t] = v.y
+			SP[t] = v.length()
+	# white water: pillows round what breaks the surface, wakes trailing downstream (faster water, longer wakes)
+	var WK := PackedFloat32Array(); WK.resize(cnt)
+	var y_a := 0 if dsgn > 0 else H - 1
+	for x in W:
+		var acc := 0.0
+		for j in H:
+			var y := y_a + j * dsgn
+			var t := y * W + x
+			var near := smoothstep(0.16, 0.55, NB[t]) * (1.0 - O[t])
+			var decay := exp(-dy / (WAKE_M * clampf(SP[t] / 1.5, 0.6, 2.5)))
+			acc = maxf(near, acc * decay)
+			WK[t] = acc
+	var data := PackedFloat32Array(); data.resize(cnt * 4)
+	var n_obst := 0
+	var n_white := 0
+	for t in cnt:
+		var near2 := smoothstep(0.16, 0.55, NB[t]) * (1.0 - O[t])
+		var fo := maxf(maxf(FO[t], near2 * pillow), maxf(WK[t] * pillow * (0.55 / 0.7), smoothstep(3.2, 7.0, SP[t]) * 0.7))
+		if BK[t] > 0.0 and O[t] > 0.5:
+			n_obst += 1
+		if fo > 0.25:
+			n_white += 1
+		data[t * 4] = clampf(FX[t] / TEX_VMAX * 0.5 + 0.5, 0.0, 1.0)
+		data[t * 4 + 1] = clampf(FY[t] / TEX_VMAX * 0.5 + 0.5, 0.0, 1.0)
+		data[t * 4 + 2] = clampf(fo, 0.0, 1.0)
+		data[t * 4 + 3] = clampf(NB[t], 0.0, 1.0)
+	# half floats (an 8-bit current steps 0.06 m/s from texel to texel, and the advected ripples shear into streaks on it)
+	var img := Image.create_from_data(W, H, false, Image.FORMAT_RGBAF, data.to_byte_array())
+	img.convert(Image.FORMAT_RGBAH)
+	var img_m := img.duplicate() as Image
+	img_m.generate_mipmaps()
+	return {"tex": ImageTexture.create_from_image(img_m), "img": img, "uv2": _uv2(n, cols, W, H, f), "stats": {"w": W, "h": H, "rows_a_texel": f,
+		"ms_sample": float(t_g - t0) / 1000.0, "obstacle_texels": n_obst, "white_texels": n_white, "texels": cnt, "ms": float(Time.get_ticks_usec() - t0) / 1000.0}}
+
+
+## the flow texture on a water_flow material (or off without one)
+static func flow_tex_material(sm: ShaderMaterial, tex: Texture2D) -> void:
+	if sm == null:
+		return
+	sm.set_shader_parameter("use_flow_tex", tex != null)
+	sm.set_shader_parameter("flow_tex", tex)
+	sm.set_shader_parameter("flow_tex_vmax", TEX_VMAX)
+
+
+## a box blur, rx texels across then ry along (running sums)
+static func _blur2(A: PackedFloat32Array, W: int, H: int, rx: int, ry: int) -> PackedFloat32Array:
+	var T := PackedFloat32Array(); T.resize(A.size())
+	for y in H:
+		var acc := 0.0
+		var cnt := 0
+		for x in range(0, mini(rx, W - 1) + 1):
+			acc += A[y * W + x]
+			cnt += 1
+		for x in W:
+			T[y * W + x] = acc / float(cnt)
+			var xa := x + rx + 1
+			if xa < W:
+				acc += A[y * W + xa]
+				cnt += 1
+			var xr := x - rx
+			if xr >= 0:
+				acc -= A[y * W + xr]
+				cnt -= 1
+	var O := PackedFloat32Array(); O.resize(A.size())
+	for x in W:
+		var acc := 0.0
+		var cnt := 0
+		for y in range(0, mini(ry, H - 1) + 1):
+			acc += T[y * W + x]
+			cnt += 1
+		for y in H:
+			O[y * W + x] = acc / float(cnt)
+			var ya := y + ry + 1
+			if ya < H:
+				acc += T[ya * W + x]
+				cnt += 1
+			var yr := y - ry
+			if yr >= 0:
+				acc -= T[yr * W + x]
+				cnt -= 1
+	return O
+
+
+static func _blur1(A: PackedFloat32Array, r: int) -> PackedFloat32Array:
+	var n := A.size()
+	var O := PackedFloat32Array(); O.resize(n)
+	var acc := 0.0
+	var cnt := 0
+	for i in range(0, mini(r, n - 1) + 1):
+		acc += A[i]
+		cnt += 1
+	for i in n:
+		O[i] = acc / float(cnt)
+		if i + r + 1 < n:
+			acc += A[i + r + 1]
+			cnt += 1
+		if i - r >= 0:
+			acc -= A[i - r]
+			cnt -= 1
+	return O
 
 
 ## a ribbon built as rows of quads with no current of its own (a station's stream: UVs or colours only): CUSTOM0 written from
@@ -280,11 +629,14 @@ static func stream_mesh(pts: Array, width: float, surf_fn: Callable, ground: Cal
 			var b0 := a0 + cols
 			I.append_array([a0, b0, a0 + 1, a0 + 1, b0, b0 + 1])
 	var C1 := PackedFloat32Array()
+	var FT := {}
 	if on():
 		var B := bake_arrays(V, C0, PackedFloat32Array(), cols, ground, flow_k)
 		if not B.has("skipped"):
 			C0 = B["c0"]
 			C1 = B["c1"]
+			if tex_on():
+				FT = flow_texture(V, C0, C1, cols, ground)
 	if C1.is_empty():
 		# --no-water-bake: an even current down the line, no white water
 		for r3 in nr:
@@ -307,9 +659,13 @@ static func stream_mesh(pts: Array, width: float, surf_fn: Callable, ground: Cal
 	arr[Mesh.ARRAY_CUSTOM0] = C0
 	arr[Mesh.ARRAY_CUSTOM1] = C1
 	arr[Mesh.ARRAY_INDEX] = I
+	if FT.has("uv2"):
+		arr[Mesh.ARRAY_TEX_UV2] = FT["uv2"]
 	var m := ArrayMesh.new()
 	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], {}, (Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT)
 		| (Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT))
+	if FT.has("tex"):
+		m.set_meta("flow_tex", FT["tex"])   # the caller's material: flow_tex_material(mat, m.get_meta("flow_tex"))
 	return m
 
 
@@ -398,3 +754,44 @@ static func shore_still(mi: MeshInstance3D, ground := Callable(), force := false
 static func shore_material(sm: ShaderMaterial) -> void:
 	if sm != null and shore_on():
 		sm.set_shader_parameter("shore", true)
+
+
+## THE CLEAR LOOK (2026-12-15, after QZVFX water3d, CC0: water_flow / water_still clear_look): the bed seen through the water
+## as the light that left it, dimmed along the view ray, with caustics in the shallows. On a water_flow or water_still
+## material (a still one also needs its shore). --no-clear-water: off
+const CAUSTIC_PATH := "res://shaders/tex/water_caustics.png"
+static var _caustic_tex: Texture2D = null
+
+
+static func clear_on() -> bool:
+	return not OS.get_cmdline_user_args().has("--no-clear-water")
+
+
+## the caustic pattern (QZVFX's, one channel), read straight from its file (no import) with its mipmaps
+static func caustic_texture() -> Texture2D:
+	if _caustic_tex == null:
+		var img := Image.load_from_file(ProjectSettings.globalize_path(CAUSTIC_PATH))
+		if img != null and not img.is_empty():
+			img.generate_mipmaps()
+			_caustic_tex = ImageTexture.create_from_image(img)
+	return _caustic_tex
+
+
+## THE VARIED RIPPLE (2026-12-16, the owner: the dam's water "repetitive at a certain distance"): a water_flow or water_still
+## surface's ripple bent through a still warp and its strength varied in patches (the shaders' vary_k), so a straight sheet's
+## glints stand in no lattice. On wherever the clear look goes, and on the dam's flowing water. --no-water-vary off
+static func vary_material(sm: ShaderMaterial, k := 1.0) -> void:
+	if sm == null or OS.get_cmdline_user_args().has("--no-water-vary"):
+		return
+	sm.set_shader_parameter("vary_k", k)
+
+
+static func clear_material(sm: ShaderMaterial, clarity := 3.0) -> void:
+	vary_material(sm)   # the varied ripple goes with it (its own flag)
+	if sm == null or not clear_on():
+		return
+	var ct := caustic_texture()
+	sm.set_shader_parameter("clear_look", true)
+	sm.set_shader_parameter("clarity", clarity)
+	sm.set_shader_parameter("caustic_tex", ct)
+	sm.set_shader_parameter("caustic_k", 0.6 if ct != null else 0.0)

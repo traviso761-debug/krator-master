@@ -1,0 +1,204 @@
+{
+ "asset": {
+  "version": "2.0",
+  "generator": "krator split_glb.py"
+ },
+ "scene": 0,
+ "scenes": [
+  {
+   "nodes": [
+    0
+   ]
+  }
+ ],
+ "nodes": [
+  {
+   "children": [
+    1
+   ],
+   "mesh": 0,
+   "name": "Dock_Bollard_3"
+  },
+  {
+   "mesh": 1,
+   "name": "Dock_Bollard_3-colonly"
+  }
+ ],
+ "meshes": [
+  {
+   "name": "Dock_Bollard_3",
+   "primitives": [
+    {
+     "attributes": {
+      "POSITION": 0,
+      "NORMAL": 1,
+      "TEXCOORD_0": 2
+     },
+     "indices": 3,
+     "material": 0
+    }
+   ]
+  },
+  {
+   "name": "Dock_Bollard_3.001",
+   "primitives": [
+    {
+     "attributes": {
+      "POSITION": 4,
+      "NORMAL": 5,
+      "TEXCOORD_0": 6
+     },
+     "indices": 7
+    }
+   ]
+  }
+ ],
+ "materials": [
+  {
+   "doubleSided": true,
+   "name": "DockTrim_Mat",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.800000011920929,
+     0.800000011920929,
+     0.800000011920929,
+     1
+    ]
+   }
+  }
+ ],
+ "accessors": [
+  {
+   "bufferView": 0,
+   "componentType": 5126,
+   "count": 80,
+   "max": [
+    0.1065850481390953,
+    0.7784866690635681,
+    0.1065850704908371
+   ],
+   "min": [
+    -0.10658513009548187,
+    0,
+    -0.10658509284257889
+   ],
+   "type": "VEC3",
+   "byteOffset": 0
+  },
+  {
+   "bufferView": 1,
+   "componentType": 5126,
+   "count": 80,
+   "type": "VEC3",
+   "byteOffset": 0
+  },
+  {
+   "bufferView": 2,
+   "componentType": 5126,
+   "count": 80,
+   "type": "VEC2",
+   "byteOffset": 0
+  },
+  {
+   "bufferView": 3,
+   "componentType": 5123,
+   "count": 240,
+   "type": "SCALAR",
+   "byteOffset": 0
+  },
+  {
+   "bufferView": 4,
+   "componentType": 5126,
+   "count": 29,
+   "max": [
+    0.09847172349691391,
+    0.7784866690635681,
+    0.0984717607498169
+   ],
+   "min": [
+    -0.09847183525562286,
+    0,
+    -0.09847179055213928
+   ],
+   "type": "VEC3",
+   "byteOffset": 0
+  },
+  {
+   "bufferView": 5,
+   "componentType": 5126,
+   "count": 29,
+   "type": "VEC3",
+   "byteOffset": 0
+  },
+  {
+   "bufferView": 6,
+   "componentType": 5126,
+   "count": 29,
+   "type": "VEC2",
+   "byteOffset": 0
+  },
+  {
+   "bufferView": 7,
+   "componentType": 5123,
+   "count": 66,
+   "type": "SCALAR",
+   "byteOffset": 0
+  }
+ ],
+ "bufferViews": [
+  {
+   "buffer": 0,
+   "byteOffset": 0,
+   "byteLength": 960,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 960,
+   "byteLength": 960,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 1920,
+   "byteLength": 640,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 2560,
+   "byteLength": 480,
+   "target": 34963
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 3040,
+   "byteLength": 348,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 3388,
+   "byteLength": 348,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 3736,
+   "byteLength": 232,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 3968,
+   "byteLength": 132,
+   "target": 34963
+  }
+ ],
+ "buffers": [
+  {
+   "uri": "Dock_Bollard_3.bin",
+   "byteLength": 4100
+  }
+ ]
+}

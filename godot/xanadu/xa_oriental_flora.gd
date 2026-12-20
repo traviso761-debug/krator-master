@@ -740,10 +740,8 @@ static func _build_peacockfan(variant: int, hero: bool, stage_i := 3) -> Diction
 			b_pts.append(Vector3(fork_origin.x + cos(az) * r_out, y_b, fork_origin.z + sin(az) * r_out))
 			b_r.append(lerpf(0.21, 0.065, t) * bole_k)
 			b_c.append(c_cobalt.lerp(c_amber, smoothstep(0.32, 1.0, t)))
-		_add_tube(wood, b_pts, b_r, b_c, maxi(4, seg_w - 2), 1.5, 0.5, 0.62, 0.22, float(bi) * 1.1, 0, 0.0, true)
-		var b_end: Vector3 = b_pts[b_pts.size() - 1]
+		_add_tube(wood, b_pts, b_r, b_c, maxi(6, seg_w - 2), 1.5, 0.5, 0.62, 0.22, float(bi) * 1.1, 0, 0.0, true)
 		var b_mid: Vector3 = b_pts[maxi(1, int(nb_s / 2))]
-		var out_d := Vector3(cos(az), 0.42, sin(az)).normalized()
 		var n_sub_fans := (2 if hero else 2) if is_juv else (4 if hero else 2)
 		for fi in n_sub_fans:
 			var hf := KRand.mix32(hb + fi * 19 + 5)
@@ -753,7 +751,11 @@ static func _build_peacockfan(variant: int, hero: bool, stage_i := 3) -> Diction
 			var f_w := lerpf(3.1, 4.1, KRand.unit(hf)) * rad_k * (0.78 if is_lower else 1.0) * (1.0 if hero else 1.18)
 			var f_l := f_w * 0.88
 			var rc: Rect2 = LACEFAN_CELLS[(bi * 4 + fi) % LACEFAN_CELLS.size()]
-			var anchor := b_mid if is_lower else (b_end - out_d * (0.28 * float(fi) * rad_k))
+			# on the bough's own curve, stepping back from its tip (b_end - out_d x d left the bough for fi > 0: its fans hung off
+			# the wood, 2026-12-14); the lower fan at its middle
+			var back := clampf(0.28 * float(fi) * rad_k / maxf(reach, 0.01), 0.0, 0.6) * float(nb_s)
+			var bk := clampi(int(floor(float(nb_s) - back)), 0, nb_s - 1)
+			var anchor: Vector3 = b_mid if is_lower else (b_pts[bk] as Vector3).lerp(b_pts[bk + 1] as Vector3, (float(nb_s) - back) - float(bk))
 			var face_n := (Vector3.UP * 0.55 + Vector3(cos(yaw_f), 0.0, sin(yaw_f)) * 0.84).normalized()
 			_add_curved_fan(fans, anchor, aim, face_n, f_w, f_l, 1.15, rc,
 				c_amber, c_cobalt, c_sapphire, 4 if hero else 2, 3 if hero else 2)
@@ -1670,6 +1672,18 @@ static func _tex(path: String, role: String, cache: Dictionary) -> Texture2D:
 	return t
 
 
+static var _clear: Texture2D = null
+
+
+## a 1x1 texture of alpha 0: a card drawn with it is cut whole by the scissor
+static func _clear_tex() -> Texture2D:
+	if _clear == null:
+		var img := Image.create(1, 1, false, Image.FORMAT_RGBA8)
+		img.fill(Color(0.0, 0.0, 0.0, 0.0))
+		_clear = ImageTexture.create_from_image(img)
+	return _clear
+
+
 ## Main-thread material binding (shares xa_flora._dress_lib()'s texture cache so zero textures load twice).
 static func dress_materials(protos: Dictionary, repo: String, tex_cache: Dictionary, dream_k: float) -> int:
 	var xa_tex := repo + "/biomes/xanadu/tex/"
@@ -1723,9 +1737,14 @@ static func dress_materials(protos: Dictionary, repo: String, tex_cache: Diction
 		sm.set_shader_parameter("sway_c", 0.0)
 		sm.set_shader_parameter("sway_w", Vector3(0.0, 0.11, 0.0))
 		var at := _tex(albedo_p, "albedo", tex_cache)
-		if at != null:
-			sm.set_shader_parameter("albedo_tex", at)
-			sm.set_shader_parameter("has_tex", true)
+		if at == null:
+			# a card whose texture did not load (missing, an LFS pointer) drew as a solid quad: foliage.gdshader's has_tex
+			# defaults to true, so its sampler read the default opaque white and the scissor cut nothing (the 2026-12-14
+			# squares). It is drawn with a clear texture instead, so it is not drawn at all, and said
+			push_warning("xa_oriental_flora: no card texture %s: its cards are hidden" % albedo_p)
+			at = _clear_tex()
+		sm.set_shader_parameter("albedo_tex", at)
+		sm.set_shader_parameter("has_tex", true)
 		return sm
 
 	mats["bark_agate"] = make_bark.call(xa_tex + "bark1.albedo.webp", lib_dir + "wood.petrified/normal.jpg", lib_dir + "wood.petrified/roughness.png",

@@ -1,0 +1,299 @@
+{
+ "asset": {
+  "version": "2.0",
+  "generator": "krator split_glb.py"
+ },
+ "scene": 0,
+ "scenes": [
+  {
+   "nodes": [
+    0
+   ]
+  }
+ ],
+ "nodes": [
+  {
+   "children": [
+    1
+   ],
+   "mesh": 0,
+   "name": "Lantern_Lamp"
+  },
+  {
+   "mesh": 1,
+   "name": "Lantern_Lamp-colonly"
+  }
+ ],
+ "meshes": [
+  {
+   "name": "Lantern_Lamp",
+   "primitives": [
+    {
+     "attributes": {
+      "POSITION": 0,
+      "NORMAL": 1,
+      "TEXCOORD_0": 2
+     },
+     "indices": 3,
+     "material": 0
+    },
+    {
+     "attributes": {
+      "POSITION": 4,
+      "NORMAL": 5,
+      "TEXCOORD_0": 6
+     },
+     "indices": 7,
+     "material": 1
+    }
+   ]
+  },
+  {
+   "name": "Lantern_Lamp.001",
+   "primitives": [
+    {
+     "attributes": {
+      "POSITION": 8,
+      "NORMAL": 9,
+      "TEXCOORD_0": 10
+     },
+     "indices": 11
+    }
+   ]
+  }
+ ],
+ "materials": [
+  {
+   "doubleSided": true,
+   "name": "DockTrim_Mat",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.800000011920929,
+     0.800000011920929,
+     0.800000011920929,
+     1
+    ]
+   }
+  },
+  {
+   "doubleSided": true,
+   "emissiveFactor": [
+    1,
+    1,
+    1
+   ],
+   "extensions": {
+    "KHR_materials_emissive_strength": {
+     "emissiveStrength": 50
+    }
+   },
+   "name": "Lantern_Light",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.800000011920929,
+     0.800000011920929,
+     0.800000011920929,
+     1
+    ],
+    "metallicFactor": 0,
+    "roughnessFactor": 0.5
+   }
+  }
+ ],
+ "accessors": [
+  {
+   "bufferView": 0,
+   "componentType": 5126,
+   "count": 303,
+   "max": [
+    0.1825927048921585,
+    0,
+    0.18259267508983612
+   ],
+   "min": [
+    -0.18259264528751373,
+    -0.4407670199871063,
+    -0.18259263038635254
+   ],
+   "type": "VEC3",
+   "byteOffset": 0
+  },
+  {
+   "bufferView": 1,
+   "componentType": 5126,
+   "count": 303,
+   "type": "VEC3",
+   "byteOffset": 0
+  },
+  {
+   "bufferView": 2,
+   "componentType": 5126,
+   "count": 303,
+   "type": "VEC2",
+   "byteOffset": 0
+  },
+  {
+   "bufferView": 3,
+   "componentType": 5123,
+   "count": 780,
+   "type": "SCALAR",
+   "byteOffset": 0
+  },
+  {
+   "bufferView": 4,
+   "componentType": 5126,
+   "count": 32,
+   "max": [
+    0.15347115695476532,
+    -0.1630128026008606,
+    0.15347102284431458
+   ],
+   "min": [
+    -0.15347103774547577,
+    -0.428306519985199,
+    -0.15347112715244293
+   ],
+   "type": "VEC3",
+   "byteOffset": 0
+  },
+  {
+   "bufferView": 5,
+   "componentType": 5126,
+   "count": 32,
+   "type": "VEC3",
+   "byteOffset": 0
+  },
+  {
+   "bufferView": 6,
+   "componentType": 5126,
+   "count": 32,
+   "type": "VEC2",
+   "byteOffset": 0
+  },
+  {
+   "bufferView": 7,
+   "componentType": 5123,
+   "count": 96,
+   "type": "SCALAR",
+   "byteOffset": 0
+  },
+  {
+   "bufferView": 8,
+   "componentType": 5126,
+   "count": 187,
+   "max": [
+    0.1825927048921585,
+    0,
+    0.18259267508983612
+   ],
+   "min": [
+    -0.18259264528751373,
+    -0.4407670199871063,
+    -0.18259263038635254
+   ],
+   "type": "VEC3",
+   "byteOffset": 0
+  },
+  {
+   "bufferView": 9,
+   "componentType": 5126,
+   "count": 187,
+   "type": "VEC3",
+   "byteOffset": 0
+  },
+  {
+   "bufferView": 10,
+   "componentType": 5126,
+   "count": 187,
+   "type": "VEC2",
+   "byteOffset": 0
+  },
+  {
+   "bufferView": 11,
+   "componentType": 5123,
+   "count": 468,
+   "type": "SCALAR",
+   "byteOffset": 0
+  }
+ ],
+ "bufferViews": [
+  {
+   "buffer": 0,
+   "byteOffset": 0,
+   "byteLength": 3636,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 3636,
+   "byteLength": 3636,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 7272,
+   "byteLength": 2424,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 9696,
+   "byteLength": 1560,
+   "target": 34963
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 11256,
+   "byteLength": 384,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 11640,
+   "byteLength": 384,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 12024,
+   "byteLength": 256,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 12280,
+   "byteLength": 192,
+   "target": 34963
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 12472,
+   "byteLength": 2244,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 14716,
+   "byteLength": 2244,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 16960,
+   "byteLength": 1496,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 18456,
+   "byteLength": 936,
+   "target": 34963
+  }
+ ],
+ "buffers": [
+  {
+   "uri": "Lantern_Lamp.bin",
+   "byteLength": 19392
+  }
+ ]
+}

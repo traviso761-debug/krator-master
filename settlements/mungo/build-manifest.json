@@ -185,7 +185,7 @@
  ],
  "52-core-tags-vocab.js": [
   "core/tags",
-  "081a7b50363c"
+  "14bc42398db6"
  ],
  "53-assets.js": [
   "locus",
@@ -277,7 +277,7 @@
  ],
  "65-abyss-00-core.js": [
   "kits/eastern-abyssal",
-  "7dd65999941f"
+  "87748a8975cf"
  ],
  "65-abyss-20-plants.js": [
   "kits/eastern-abyssal",
@@ -285,7 +285,7 @@
  ],
  "65-abyss-30-housing.js": [
   "kits/eastern-abyssal",
-  "4c8d8a723a22"
+  "ae11c02ccee1"
  ],
  "65-abyss-40-shops.js": [
   "kits/eastern-abyssal",
@@ -293,11 +293,11 @@
  ],
  "65-abyss-50-civic.js": [
   "kits/eastern-abyssal",
-  "497962edc61f"
+  "83aa7f39e40a"
  ],
  "65-abyss-60-temple.js": [
   "kits/eastern-abyssal",
-  "7e06db023902"
+  "b62efd203f8f"
  ],
  "65-abyss-70-palace.js": [
   "kits/eastern-abyssal",
@@ -333,11 +333,11 @@
  ],
  "65y-vehicles-bundle.js": [
   "virtual",
-  "c2c0b899e792"
+  "805d26ea8aa6"
  ],
  "65z-furniture-bundle.js": [
   "virtual",
-  "2f6a14173ee8"
+  "68e789fe8d54"
  ],
  "66-locus-furnish.js": [
   "locus",
@@ -437,7 +437,7 @@
  ],
  "77-sim-3-actors.js": [
   "core/simulation",
-  "9f5c69ad5273"
+  "fdd30651f69f"
  ],
  "77-sim-4-nav.js": [
   "core/simulation",
@@ -481,7 +481,7 @@
  ],
  "77-sim-6-outlaws.js": [
   "core/simulation",
-  "86790b26e9d2"
+  "f0a3cc234cd4"
  ],
  "77-sim-6-population.js": [
   "core/simulation",
@@ -525,7 +525,7 @@
  ],
  "77-sim-8-export.js": [
   "core/simulation",
-  "b19086356073"
+  "698557a763f0"
  ],
  "77-sim-9-debug.js": [
   "core/simulation",

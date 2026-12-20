@@ -336,6 +336,17 @@ own thickness) and goes on in eighths of a step, on shells shared by every pixel
 column; the loop's budget is 2.3x (128 at most). `core/atmos`'s own file keeps its bytes. A scene on high ground sets the clouds'
 base over its own ground (`walk.gd`'s rule; `guari.gd`, `oidong.gd`): the presets' base is an altitude, and a plateau stands above it.
 
+**Cloud types and the radiance map's clouds (Godot only, 2026-12-16; after Godot's demo `sky_volumetric_clouds.gdshader`).**
+Two more generator passes, so `core/atmos`'s file (and every retired HTML page) keeps its bytes. (1) The type: `atmVSM`'s `b`
+(the cells' precipitation, which the march never read) carries the cloud type, 1 cumulus to 0.5 stratocumulus to 0 stratus:
+cumulus in fair weather, flatter as the cover closes (the preset's plus the cells') and under rain, back to towers in a
+storm's darkest cells. `atmVDens` blends three height profiles by it (the demo's `density_height_gradient`); type 1 is the old
+cumulus profile exactly; a stratus deck reaches 0.45-0.65 of its column, fills in the noise's holes and is twice as dense
+(a thinner deck let the sun through and drew a white veil that lit the ground more than the clear sky had). (2) The cubemap: `atmVMarch` takes `lo`, and
+`sky.gdshader`'s quarter-res pass marches `atmVolSkyQ(..., true)` (20 coarse steps, no refinement, no detail erosion, two
+light steps) when `AT_CUBEMAP_PASS`, and the full pass lays it over the radiance map too, so reflections and the sky's ambient
+light see the clouds. `atmVolSky(d, o, jitter)` is the full march as before (Skywatch's `sw_sky.gdshader` calls it).
+
 **The clouds move every frame (2026-12-01, the owner: the clouds "advance in a stepwise fashion that's a little too
 stop-motion-ey, or they have a sort of pixelated fizzing effect").** Two causes, both in Godot's hosts, measured from a fixed
 eye over 19 frames. (1) The cells' map was redrawn once a second into 8-bit texels and swapped in whole. A cloud's edge is a

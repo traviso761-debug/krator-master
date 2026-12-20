@@ -323,6 +323,12 @@ Blinn highlight from the upper left), and a lit 2x2 tiling. Seams in any map, a 
 all show. Look at it before committing a set, and show the owner one sheet per batch. `--tint` shows a muted set as
 a culture would use it.
 
+Check the gaps of a set generated with a chroma key for keying-colour pixels, and a painted set for a livery that tints
+oddly: `fibre.wicker` kept its magenta key in the gaps, and `metal.plate.riveted.painted` had a four-colour paint livery
+that tinted to camouflage. Both were remade (03a6c8a40), and `tools/textures/process.py` gained `key`/`key_fill` and
+`paints`. The 28 kits and the prop and character builders that use them pick the new maps up on their next export.
+(sweep 2026-12-16, rebuild-triage; no `core/materials/README.md` exists, so it is here)
+
 ## Prompts for generated sources
 
 **What is still owed is listed in one place, `core/materials/PROMPTS-NEEDED.md`** (every undelivered texture with its
@@ -2292,6 +2298,25 @@ their branches, which wire the slot and delete their entry at merge. `(tint)` ma
 - **Still owed after this batch:** 7 prompts on main (`rock.hematite.mirror`, the Ancient
   Transit's three, `ground.snow.ash`, `organic.reef.galvanic`, `rock.hyaloclastite`), plus the branches' prompts that did not come
   (the Tungang murals and banners, `ground.flark.mud` among them).
+
+#### Taken 2026-12-16: nine stylized metals (JulioVII, "FTP - Stylized Metal Panels", CC BY 4.0)
+
+From `juliovii.itch.io/ftp-stylized-metal-panels`, the owner's download; reduced from 4K to 1K by
+`tools/textures/ingest_polyhaven.py` (basecolor, OpenGL normal, roughness). **CC BY: the game's credits must name
+JulioVII** (`core/materials/CREDITS.md`). Hand-painted, not photographic: use them where a scrap or machine surface wants
+legible shapes. The grates and the vent come with opacity maps, which the library does not take: they draw solid.
+
+| id | what | m a tile | also fits |
+|---|---|---|---|
+| metal.stylized.corrugated | painted corrugated sheet gone to rust | 2.4 | shanty and shed walls, scrap roofs |
+| metal.stylized.beams.braced | riveted frame, X bracing | 2.0 | Ancient and Republic works, gantries, hangar walls |
+| metal.stylized.beams.mixed | braced frame with louvred infill | 2.0 | machine rooms, ship bulkheads |
+| metal.stylized.plate.rusted | grey plates on a riveted grid, rust through | 2.4 | scrap walls, tanks, decks |
+| metal.stylized.plate.tread | riveted plates with diagonal tread bars | 2.4 | decks, ramps, landings |
+| metal.stylized.grate.lattice | lattice grates in riveted frames (solid) | 2.4 | floors over pits, screens |
+| metal.stylized.vent.slotted | slotted vent panels (solid) | 2.4 | machine housings, ducts |
+| metal.stylized.grate.mesh | mesh grates in heavy frames (solid) | 2.4 | catwalks, cages |
+| metal.stylized.plate.ornate | cast quatrefoil panels | 2.4 | Ancient doors and plinths, strongrooms |
 
 #### Delivered 2026-12-07 and processed: four metals for the Ancient megaliths (Meshy gpt-image-2, 36 credits)
 

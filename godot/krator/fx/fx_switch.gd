@@ -1,0 +1,52 @@
+class_name KFxSwitch
+extends RefCounted
+## The switches for the effects of krator/fx/ where they are wired into the game (README.md, "Wired in"). Each is on
+## unless the command line or a host turns it off:
+##   godot ... '--' --fx-off=town_fire,aurora       these off (names below; "all" for every one)
+##   KFxSwitch.set_on("lightning", false)           from code, before the thing that reads it is built
+## A switch is read where the effect is made (a fire placed, a splash emitter built, a strike), so turning one off later
+## changes what is made from then on, not what already stands.
+
+const NAMES := {
+	"town_fire": "the fire picks in kit buildings' hearths and braziers (krator/kit_lighting.gd)",
+	"bonfire": "the fire picks, with heat haze, for Skywatch's bonfires (skywatch/sw_citadel_builder.gd)",
+	"rain_splash": "crowns and droplets for the rain's splashes (krator/weather_volumes.gd)",
+	"weather_cover": "what the weather leaves on the ground round the eye (krator/weather_volumes.gd)",
+	"lightning": "the storm's strike drawn by KLightning (krator/weather_volumes.gd)",
+	"aurora": "the aurora on the shared sky at night in cold and frozen climates (krator/weather_control.gd)",
+	"playa_cracks": "the cracked-ground overlay on Esper's salt crust (esper/es_ground.gd)",
+	"parallax_ice": "parallax ice on the exported frozen water (krator/water_import.gd)",
+	"status_fx": "KStatusFx on the statuses of tracked fighters (krator/combat/kcombat_fx.gd)",
+	"ability_fx": "KStatusFx on uses (krator/party/kparty_combat.gd use_tool)",
+	"impact_crack": "a ground crack under a blast (krator/combat/kcombat_fx.gd blast)",
+	"slash": "KSlashFx on melee swings and hits (krator/combat/kcombat_director.gd; the licensed pack, when present)",
+}
+
+static var _off = null   # name -> true, read from the command line once
+
+
+static func _load() -> void:
+	if _off != null:
+		return
+	_off = {}
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--fx-off="):
+			for n in a.trim_prefix("--fx-off=").split(",", false):
+				if n == "all":
+					for k in NAMES:
+						_off[k] = true
+				else:
+					_off[n] = true
+
+
+static func on(name: String) -> bool:
+	_load()
+	return not _off.has(name)
+
+
+static func set_on(name: String, v: bool) -> void:
+	_load()
+	if v:
+		_off.erase(name)
+	else:
+		_off[name] = true

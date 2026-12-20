@@ -1,0 +1,485 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/QZVFX/ice/ice_magic/core/qz_ice_magic_projectile.gd" id="1_mjkvg"]
+[ext_resource type="Shader" path="res://addons/QZVFX/ice/ice_magic/core/ice_solid.gdshader" id="2_qljpr"]
+[ext_resource type="Texture2D" path="res://addons/QZVFX/ice/ice_magic/core/ice_fractures.tres" id="3_37y00"]
+[ext_resource type="Texture2D" path="res://addons/QZVFX/ice/ice_magic/core/ice_surface_normal.tres" id="4_157sr"]
+[ext_resource type="ArrayMesh" path="res://addons/QZVFX/ice/ice_magic/core/meshes/cluster_a.res" id="5_chp0n"]
+[ext_resource type="Script" path="res://addons/QZVFX/ice/ice_magic/core/qz_ice_magic_part.gd" id="6_2sds6"]
+[ext_resource type="ArrayMesh" path="res://addons/QZVFX/ice/ice_magic/core/meshes/cluster_b.res" id="7_2x4ij"]
+[ext_resource type="ArrayMesh" path="res://addons/QZVFX/ice/ice_magic/core/meshes/shard_c.res" id="8_p675g"]
+[ext_resource type="Shader" path="res://addons/QZVFX/ice/ice_magic/core/ice_mist.gdshader" id="9_go7xp"]
+[ext_resource type="Texture2D" path="res://addons/QZVFX/ice/ice_magic/core/ice_mist_noise.tres" id="10_tfk8o"]
+[ext_resource type="Shader" path="res://addons/QZVFX/ice/ice_magic/core/ice_snow.gdshader" id="11_vhrfj"]
+[ext_resource type="Shader" path="res://addons/QZVFX/ice/ice_magic/core/ice_light.gdshader" id="12_vfey8"]
+[ext_resource type="Shader" path="res://addons/QZVFX/ice/ice_magic/core/ice_shock.gdshader" id="13_sopau"]
+[ext_resource type="ArrayMesh" path="res://addons/QZVFX/ice/ice_magic/core/meshes/shard_a.res" id="14_0tj8i"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_2ujv1"]
+render_priority = 0
+shader = ExtResource("2_qljpr")
+shader_parameter/fracture_tex = ExtResource("3_37y00")
+shader_parameter/normal_tex = ExtResource("4_157sr")
+shader_parameter/col_core = Color(0.93, 0.99, 1, 1)
+shader_parameter/col_ice = Color(0.42, 0.78, 1, 1)
+shader_parameter/col_deep = Color(0.04, 0.13, 0.36, 1)
+shader_parameter/frost_amount = 0.3
+shader_parameter/alpha_base = null
+shader_parameter/refraction = null
+shader_parameter/facet_contrast = 0.6
+shader_parameter/glint = 1.0
+shader_parameter/form_time = 0.2
+shader_parameter/turn = 7.0
+shader_parameter/twist = null
+shader_parameter/force = null
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_vvi3t"]
+render_priority = 0
+shader = ExtResource("2_qljpr")
+shader_parameter/fracture_tex = ExtResource("3_37y00")
+shader_parameter/normal_tex = ExtResource("4_157sr")
+shader_parameter/col_core = Color(0.93, 0.99, 1, 1)
+shader_parameter/col_ice = Color(0.42, 0.78, 1, 1)
+shader_parameter/col_deep = Color(0.04, 0.13, 0.36, 1)
+shader_parameter/frost_amount = null
+shader_parameter/alpha_base = null
+shader_parameter/refraction = null
+shader_parameter/facet_contrast = 0.6
+shader_parameter/glint = 1.0
+shader_parameter/form_time = 0.04
+shader_parameter/turn = null
+shader_parameter/twist = null
+shader_parameter/force = null
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_jbkrf"]
+particle_flag_align_y = true
+emission_shape = 6
+emission_ring_axis = Vector3(0, 1, 0)
+emission_ring_height = 0.1
+emission_ring_radius = 0.45
+emission_ring_inner_radius = 0.4
+emission_ring_cone_angle = 90.0
+direction = Vector3(0, 1, 0)
+spread = 60.0
+radial_velocity_min = 6.0
+radial_velocity_max = 9.0
+gravity = Vector3(0, 0, 0)
+scale_min = 0.192
+scale_max = 0.448
+
+[sub_resource type="Gradient" id="Gradient_bdceu"]
+colors = PackedColorArray(0, 0, 0, 1, 1, 0, 0, 1)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_eromm"]
+gradient = SubResource("Gradient_bdceu")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_vakpw"]
+emission_shape = 6
+emission_ring_axis = Vector3(0, 1, 0)
+emission_ring_height = 0.1
+emission_ring_radius = 0.4
+emission_ring_inner_radius = 0.0
+emission_ring_cone_angle = 90.0
+direction = Vector3(0, 1, 0)
+spread = 60.0
+gravity = Vector3(0, 0, 0)
+scale_min = 0.6
+scale_max = 1.4
+color_ramp = SubResource("GradientTexture1D_eromm")
+anim_offset_max = 1.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_yeuia"]
+render_priority = 1
+shader = ExtResource("9_go7xp")
+shader_parameter/noise_tex = ExtResource("10_tfk8o")
+shader_parameter/diameter = Vector3(1.3050001, 0.648, 1.17)
+shader_parameter/col_light = Color(0.86, 0.96, 1, 1)
+shader_parameter/col_mid = Color(0.45, 0.76, 0.92, 1)
+shader_parameter/col_dark = Color(0.22, 0.4, 0.58, 1)
+shader_parameter/opacity = 0.35
+shader_parameter/grain = null
+shader_parameter/motion = null
+
+[sub_resource type="BoxMesh" id="BoxMesh_a7xb1"]
+material = SubResource("ShaderMaterial_yeuia")
+
+[sub_resource type="Gradient" id="Gradient_rdfg7"]
+colors = PackedColorArray(0, 0, 0, 1, 1, 0, 0, 1)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_omwqy"]
+gradient = SubResource("Gradient_rdfg7")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_bu01p"]
+emission_shape = 6
+emission_ring_axis = Vector3(0, 1, 0)
+emission_ring_height = 0.1
+emission_ring_radius = 0.7
+emission_ring_inner_radius = 0.0
+emission_ring_cone_angle = 90.0
+direction = Vector3(0, 1, 0)
+spread = 180.0
+initial_velocity_min = 0.3
+initial_velocity_max = 1.2
+gravity = Vector3(0, 0, 0)
+scale_min = 0.6
+scale_max = 1.4
+color_ramp = SubResource("GradientTexture1D_omwqy")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_5uspl"]
+render_priority = 2
+shader = ExtResource("11_vhrfj")
+shader_parameter/noise_tex = ExtResource("10_tfk8o")
+shader_parameter/flake = null
+shader_parameter/col_core = Color(0.93, 0.99, 1, 1)
+shader_parameter/col_yellow = Color(0.62, 0.9, 1, 1)
+shader_parameter/col_orange = Color(0.3, 0.65, 0.95, 1)
+
+[sub_resource type="QuadMesh" id="QuadMesh_cjrdl"]
+material = SubResource("ShaderMaterial_5uspl")
+size = Vector2(0.08, 0.08)
+
+[sub_resource type="Gradient" id="Gradient_ts4gy"]
+colors = PackedColorArray(0, 0, 0, 1, 1, 0, 0, 1)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_s1fh0"]
+gradient = SubResource("Gradient_ts4gy")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_78hjc"]
+emission_shape = 6
+emission_ring_axis = Vector3(0, 1, 0)
+emission_ring_height = 0.1
+emission_ring_radius = 0.5
+emission_ring_inner_radius = 0.0
+emission_ring_cone_angle = 90.0
+direction = Vector3(0, 1, 0)
+spread = 60.0
+gravity = Vector3(0, 0, 0)
+scale_min = 0.6
+scale_max = 1.4
+color_ramp = SubResource("GradientTexture1D_s1fh0")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_gw6nk"]
+render_priority = 2
+shader = ExtResource("12_vfey8")
+shader_parameter/profile = 1
+shader_parameter/strength = 1.6
+shader_parameter/col_core = Color(0.93, 0.99, 1, 1)
+shader_parameter/col_yellow = Color(0.62, 0.9, 1, 1)
+shader_parameter/col_orange = Color(0.3, 0.65, 0.95, 1)
+
+[sub_resource type="QuadMesh" id="QuadMesh_pxuwh"]
+material = SubResource("ShaderMaterial_gw6nk")
+size = Vector2(0.7, 0.7)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_r2kx0"]
+render_priority = 0
+shader = ExtResource("13_sopau")
+shader_parameter/start = 0.0
+shader_parameter/life = null
+shader_parameter/radius = 3.2
+shader_parameter/squash = null
+shader_parameter/col_core = Color(0.93, 0.99, 1, 1)
+shader_parameter/col_ice = Color(0.42, 0.78, 1, 1)
+
+[sub_resource type="SphereMesh" id="SphereMesh_25c4g"]
+radius = 1.0
+radial_segments = 32
+rings = 10
+is_hemisphere = true
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_sw8hq"]
+render_priority = 0
+shader = ExtResource("2_qljpr")
+shader_parameter/fracture_tex = ExtResource("3_37y00")
+shader_parameter/normal_tex = ExtResource("4_157sr")
+shader_parameter/col_core = Color(0.93, 0.99, 1, 1)
+shader_parameter/col_ice = Color(0.42, 0.78, 1, 1)
+shader_parameter/col_deep = Color(0.04, 0.13, 0.36, 1)
+shader_parameter/frost_amount = null
+shader_parameter/alpha_base = null
+shader_parameter/refraction = null
+shader_parameter/facet_contrast = 0.6
+shader_parameter/glint = 1.0
+shader_parameter/form_time = 0.04
+shader_parameter/turn = null
+shader_parameter/twist = null
+shader_parameter/force = null
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_b527w"]
+particle_flag_align_y = true
+emission_shape = 6
+emission_ring_axis = Vector3(0, 1, 0)
+emission_ring_height = 0.1
+emission_ring_radius = 0.2
+emission_ring_inner_radius = 0.0
+emission_ring_cone_angle = 90.0
+direction = Vector3(0, 1, 0)
+spread = 180.0
+initial_velocity_min = 6.0
+initial_velocity_max = 11.0
+gravity = Vector3(0, 0, 0)
+damping_min = 5.0
+damping_max = 5.0
+scale_min = 0.27
+scale_max = 0.63
+
+[sub_resource type="Gradient" id="Gradient_88vbi"]
+colors = PackedColorArray(0, 0, 0, 1, 1, 0, 0, 1)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_yetnj"]
+gradient = SubResource("Gradient_88vbi")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_8xity"]
+emission_shape = 6
+emission_ring_axis = Vector3(0, 1, 0)
+emission_ring_height = 0.1
+emission_ring_radius = 0.5
+emission_ring_inner_radius = 0.0
+emission_ring_cone_angle = 90.0
+direction = Vector3(0, 1, 0)
+spread = 180.0
+initial_velocity_min = 0.5
+initial_velocity_max = 2.5
+gravity = Vector3(0, 0, 0)
+damping_min = 2.5
+damping_max = 2.5
+scale_min = 0.6
+scale_max = 1.4
+color_ramp = SubResource("GradientTexture1D_yetnj")
+anim_offset_max = 1.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_byw5v"]
+render_priority = 1
+shader = ExtResource("9_go7xp")
+shader_parameter/noise_tex = ExtResource("10_tfk8o")
+shader_parameter/diameter = Vector3(2.1750002, 1.08, 1.9499999)
+shader_parameter/col_light = Color(0.86, 0.96, 1, 1)
+shader_parameter/col_mid = Color(0.45, 0.76, 0.92, 1)
+shader_parameter/col_dark = Color(0.22, 0.4, 0.58, 1)
+shader_parameter/opacity = 0.35
+shader_parameter/grain = null
+shader_parameter/motion = null
+
+[sub_resource type="BoxMesh" id="BoxMesh_ld6cc"]
+material = SubResource("ShaderMaterial_byw5v")
+
+[sub_resource type="Gradient" id="Gradient_h7o6a"]
+colors = PackedColorArray(0, 0, 0, 1, 1, 0, 0, 1)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_toexs"]
+gradient = SubResource("Gradient_h7o6a")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_4yulj"]
+emission_shape = 6
+emission_ring_axis = Vector3(0, 1, 0)
+emission_ring_height = 0.1
+emission_ring_radius = 0.3
+emission_ring_inner_radius = 0.0
+emission_ring_cone_angle = 90.0
+direction = Vector3(0, 1, 0)
+spread = 180.0
+initial_velocity_min = 1.0
+initial_velocity_max = 5.0
+gravity = Vector3(0, -2.5, 0)
+damping_min = 2.0
+damping_max = 2.0
+scale_min = 0.6
+scale_max = 1.4
+color_ramp = SubResource("GradientTexture1D_toexs")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_aek4o"]
+render_priority = 2
+shader = ExtResource("11_vhrfj")
+shader_parameter/noise_tex = ExtResource("10_tfk8o")
+shader_parameter/flake = null
+shader_parameter/col_core = Color(0.93, 0.99, 1, 1)
+shader_parameter/col_yellow = Color(0.62, 0.9, 1, 1)
+shader_parameter/col_orange = Color(0.3, 0.65, 0.95, 1)
+
+[sub_resource type="QuadMesh" id="QuadMesh_rmff0"]
+material = SubResource("ShaderMaterial_aek4o")
+size = Vector2(0.09, 0.09)
+
+[sub_resource type="Gradient" id="Gradient_xn0hp"]
+colors = PackedColorArray(0, 0, 0, 1, 1, 0, 0, 1)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_1l1fa"]
+gradient = SubResource("Gradient_xn0hp")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_opefk"]
+particle_flag_align_y = true
+emission_shape = 6
+emission_ring_axis = Vector3(0, 1, 0)
+emission_ring_height = 0.1
+emission_ring_radius = 0.2
+emission_ring_inner_radius = 0.0
+emission_ring_cone_angle = 90.0
+direction = Vector3(0, 1, 0)
+spread = 180.0
+initial_velocity_min = 5.0
+initial_velocity_max = 10.0
+gravity = Vector3(0, 0, 0)
+damping_min = 7.0
+damping_max = 7.0
+scale_min = 0.6
+scale_max = 1.4
+color_ramp = SubResource("GradientTexture1D_1l1fa")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_6cfnd"]
+render_priority = 2
+shader = ExtResource("12_vfey8")
+shader_parameter/profile = 0
+shader_parameter/strength = 1.6
+shader_parameter/col_core = Color(0.93, 0.99, 1, 1)
+shader_parameter/col_yellow = Color(0.62, 0.9, 1, 1)
+shader_parameter/col_orange = Color(0.3, 0.65, 0.95, 1)
+
+[sub_resource type="QuadMesh" id="QuadMesh_4ln7o"]
+material = SubResource("ShaderMaterial_6cfnd")
+size = Vector2(0.112, 0.8)
+
+[node name="RimeOrb" type="Node3D" unique_id=369489174]
+script = ExtResource("1_mjkvg")
+duration = 1.714
+light_energy = 3.0
+light_time = 0.6
+metadata/view_center = Vector3(0, 1.5, -6)
+metadata/view_distance = 14.0
+metadata/stage_height = 1.5
+metadata/stage_caster = Vector3(0, 0, 1.2)
+
+[node name="Spell" type="Node3D" parent="." unique_id=1562864791]
+
+[node name="Light" type="OmniLight3D" parent="Spell" unique_id=533123841]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+visible = false
+light_color = Color(0.5, 0.8, 1, 1)
+omni_range = 9.0
+
+[node name="Head" type="Node3D" parent="Spell" unique_id=768345748]
+metadata/fly_distance = 12.0
+metadata/fly_speed = 7.0
+
+[node name="Core" type="MeshInstance3D" parent="Spell/Head" unique_id=987529930]
+transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 0, -0.15, 0)
+material_override = SubResource("ShaderMaterial_2ujv1")
+cast_shadow = 0
+custom_aabb = AABB(-20, -10, -30, 40, 30, 60)
+mesh = ExtResource("5_chp0n")
+script = ExtResource("6_2sds6")
+
+[node name="Core2" type="MeshInstance3D" parent="Spell/Head" unique_id=1433343109]
+transform = Transform3D(0.9, 0, 0, 0, -0.9, 7.86805e-08, 0, -7.86805e-08, -0.9, 0, 0.15, 0)
+material_override = SubResource("ShaderMaterial_2ujv1")
+cast_shadow = 0
+custom_aabb = AABB(-20, -10, -30, 40, 30, 60)
+mesh = ExtResource("7_2x4ij")
+script = ExtResource("6_2sds6")
+
+[node name="Core3" type="MeshInstance3D" parent="Spell/Head" unique_id=1670077548]
+transform = Transform3D(-3.278354e-08, -0.75, 0, 0.75, -3.278354e-08, 0, 0, 0, 0.75, 0.1, 0, 0)
+material_override = SubResource("ShaderMaterial_2ujv1")
+cast_shadow = 0
+custom_aabb = AABB(-20, -10, -30, 40, 30, 60)
+mesh = ExtResource("7_2x4ij")
+script = ExtResource("6_2sds6")
+
+[node name="Shards" type="GPUParticles3D" parent="Spell/Head" unique_id=1409470857]
+material_override = SubResource("ShaderMaterial_vvi3t")
+cast_shadow = 0
+emitting = false
+amount = 58
+lifetime = 0.55
+visibility_aabb = AABB(-20, -10, -30, 40, 30, 60)
+process_material = SubResource("ParticleProcessMaterial_jbkrf")
+draw_pass_1 = ExtResource("8_p675g")
+
+[node name="Mist" type="GPUParticles3D" parent="Spell/Head" unique_id=1328101401]
+cast_shadow = 0
+emitting = false
+amount = 24
+lifetime = 0.8
+visibility_aabb = AABB(-20, -10, -30, 40, 30, 60)
+draw_order = 3
+process_material = SubResource("ParticleProcessMaterial_vakpw")
+draw_pass_1 = SubResource("BoxMesh_a7xb1")
+
+[node name="Snow" type="GPUParticles3D" parent="Spell/Head" unique_id=1013804167]
+cast_shadow = 0
+emitting = false
+amount = 85
+lifetime = 0.8
+visibility_aabb = AABB(-20, -10, -30, 40, 30, 60)
+process_material = SubResource("ParticleProcessMaterial_bu01p")
+draw_pass_1 = SubResource("QuadMesh_cjrdl")
+
+[node name="Glint" type="GPUParticles3D" parent="Spell/Head" unique_id=799244197]
+cast_shadow = 0
+emitting = false
+amount = 14
+lifetime = 0.45
+visibility_aabb = AABB(-20, -10, -30, 40, 30, 60)
+local_coords = true
+process_material = SubResource("ParticleProcessMaterial_78hjc")
+draw_pass_1 = SubResource("QuadMesh_pxuwh")
+
+[node name="Hit" type="Node3D" parent="Spell" unique_id=1309342156]
+
+[node name="Shock" type="MeshInstance3D" parent="Spell/Hit" unique_id=1332870274]
+material_override = SubResource("ShaderMaterial_r2kx0")
+cast_shadow = 0
+custom_aabb = AABB(-20, -10, -30, 40, 30, 60)
+mesh = SubResource("SphereMesh_25c4g")
+script = ExtResource("6_2sds6")
+release = 0.6
+metadata/magic_lux = true
+
+[node name="Shards" type="GPUParticles3D" parent="Spell/Hit" unique_id=1433606675]
+material_override = SubResource("ShaderMaterial_sw8hq")
+cast_shadow = 0
+emitting = false
+amount = 68
+lifetime = 0.7
+one_shot = true
+explosiveness = 0.92
+visibility_aabb = AABB(-20, -10, -30, 40, 30, 60)
+local_coords = true
+process_material = SubResource("ParticleProcessMaterial_b527w")
+draw_pass_1 = ExtResource("14_0tj8i")
+
+[node name="Mist" type="GPUParticles3D" parent="Spell/Hit" unique_id=1303921085]
+cast_shadow = 0
+emitting = false
+amount = 24
+lifetime = 1.4
+one_shot = true
+explosiveness = 0.92
+visibility_aabb = AABB(-20, -10, -30, 40, 30, 60)
+local_coords = true
+draw_order = 3
+process_material = SubResource("ParticleProcessMaterial_8xity")
+draw_pass_1 = SubResource("BoxMesh_ld6cc")
+
+[node name="Snow" type="GPUParticles3D" parent="Spell/Hit" unique_id=1635024118]
+cast_shadow = 0
+emitting = false
+amount = 102
+lifetime = 1.3
+one_shot = true
+explosiveness = 0.92
+visibility_aabb = AABB(-20, -10, -30, 40, 30, 60)
+local_coords = true
+process_material = SubResource("ParticleProcessMaterial_4yulj")
+draw_pass_1 = SubResource("QuadMesh_rmff0")
+
+[node name="Sparks" type="GPUParticles3D" parent="Spell/Hit" unique_id=127109036]
+cast_shadow = 0
+emitting = false
+amount = 41
+lifetime = 0.45
+one_shot = true
+explosiveness = 0.92
+visibility_aabb = AABB(-20, -10, -30, 40, 30, 60)
+local_coords = true
+process_material = SubResource("ParticleProcessMaterial_opefk")
+draw_pass_1 = SubResource("QuadMesh_4ln7o")

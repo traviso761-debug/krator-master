@@ -220,11 +220,11 @@ func _exit_tree() -> void:
 
 func _wait_all() -> void:
 	for id: int in _cell_tasks.keys():
-		WorkerThreadPool.wait_for_task_completion(id)
+		preload("res://krator/kworkers.gd").join(id)
 	_cell_tasks.clear()
 	_inflight.clear()
 	if _asm_task >= 0:
-		WorkerThreadPool.wait_for_task_completion(_asm_task)
+		preload("res://krator/kworkers.gd").join(_asm_task)
 		_asm_task = -1
 	_mutex.lock()
 	_done.clear()

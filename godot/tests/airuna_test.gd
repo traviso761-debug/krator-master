@@ -67,9 +67,8 @@ func _check_centre() -> void:
 		sp.y >= gy - 0.05)
 	# the perimeter mural closes on itself: the two faces at a corner share u, and at the wrap corner u differs by whole columns
 	var fn: Callable = HtArch._make_mural_uv_fn("drystone_teal", {"id": "ai.test.corner"}, -5.0, 5.0, -3.0, 3.0, 2.0)
-	var dec := func(uv: Vector2) -> Vector2:
-		var hi := floorf(uv.x / 64.0)
-		return Vector2(uv.x - hi * 64.0, fmod(hi, 64.0))
+	var dec := func(w: Vector4) -> Vector2:
+		return Vector2(w.x, fmod(w.z, 64.0))
 	var a: Vector2 = dec.call(fn.call("drystone_teal", Vector3(5.0, 1.0, -3.0), Vector3(5.0, 1.0, 0.0), Vector3.RIGHT))
 	var b: Vector2 = dec.call(fn.call("drystone_teal", Vector3(5.0, 1.0, -3.0), Vector3(0.0, 1.0, -3.0), Vector3.FORWARD))
 	var c0: Vector2 = dec.call(fn.call("drystone_teal", Vector3(5.0, 1.0, 3.0), Vector3(5.0, 1.0, 0.0), Vector3.RIGHT))
@@ -77,6 +76,11 @@ func _check_centre() -> void:
 	ok("painted walls' perimeter mural wraps the corners seamlessly (corner du=%.4f, wrap du=%.4f over n=%d columns)" % [a.x - b.x, c1.x - c0.x, int(a.y)],
 		absf(a.x - b.x) < 1e-3 and a.y >= 1.0 and absf((c1.x - c0.x) - a.y) < 1e-3)
 	# exterior only: the room's inner walls (and the reveals) take the plain limewash code, never a mural coordinate
+	# the mural's codes ride in UV2, so UV stays small enough for its float precision (packed into UV.x, up to ~32,000,
+	# the pattern crawled under a sub-millimetre camera move: the rendered z-fighting check's Airuna gables, 2026-12-15)
+	var w_far: Vector4 = fn.call("drystone_teal", Vector3(-5.0, 4.0, 2.9), Vector3(-5.0, 4.0, 0.0), Vector3.LEFT)
+	ok("painted walls' mural UV stays small, its codes in UV2 (uv=(%.2f, %.2f), code=(%.0f, %.0f))" % [w_far.x, w_far.y, w_far.z, w_far.w],
+		absf(w_far.x) < 128.0 and absf(w_far.y) < 32.0 and w_far.z >= 1.0)
 	var in_x: Vector2 = fn.call("drystone_teal", Vector3(4.35, 1.0, 0.5), Vector3(4.35, 1.0, 0.0), Vector3.LEFT)
 	var in_z: Vector2 = fn.call("drystone_teal", Vector3(1.0, 1.0, -2.35), Vector3(0.0, 1.0, -2.35), Vector3.BACK)
 	var reveal: Vector2 = fn.call("drystone_teal", Vector3(5.0, 1.0, 0.6), Vector3(4.7, 1.0, 0.6), Vector3.BACK)

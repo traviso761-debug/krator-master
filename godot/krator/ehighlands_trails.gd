@@ -22,6 +22,8 @@ var _mega_mats := {}
 var _last := Vector2(INF, INF)
 var _kind_w := {"trail": 0.9, "road": 1.6, "highway": 3.4}
 var _cur_kind := "trail"
+const TRAIL_BIN_M := 64.0
+var _bins := {}                      # Vector2i(64 m cell) -> [[ax, az, bx, bz, half width]] the trail segments crossing it (trail_near)
 
 
 func build(_scene: Node3D, p_ground: RefCounted) -> void:
@@ -69,12 +71,49 @@ func build(_scene: Node3D, p_ground: RefCounted) -> void:
 		var Mr: Dictionary = M_v
 		mega_recs.append({"rec": Mr, "c": Vector2(float(Mr["x"]) - off.x, float(Mr["z"]) - off.y), "node": null,
 			"eye": str(Mr.get("id", "")).begins_with("eye") or not Mr.has("formation")})
+	_bin_trails()
 	stats["trails"] = trails.size()
 	stats["pieces_total"] = pieces.size()
 	stats["cairns_total"] = cairn_recs.size()
 	stats["megaliths_total"] = mega_recs.size()
 	stats["build_ms"] = Time.get_ticks_msec() - t0
 
+
+func _bin_trails() -> void:
+	_bins = {}
+	for TT: Dictionary in trails:
+		var hw: float = _kind_w.get(str(TT["kind"]), 0.9)
+		var P: Array = TT["pts"]
+		for k in range(1, P.size()):
+			var a: Array = P[k - 1]
+			var b: Array = P[k]
+			var s := [float(a[0]), float(a[1]), float(b[0]), float(b[1]), hw]
+			for j in range(floori(minf(s[1], s[3]) / TRAIL_BIN_M), floori(maxf(s[1], s[3]) / TRAIL_BIN_M) + 1):
+				for i in range(floori(minf(s[0], s[2]) / TRAIL_BIN_M), floori(maxf(s[0], s[2]) / TRAIL_BIN_M) + 1):
+					var key := Vector2i(i, j)
+					if not _bins.has(key):
+						_bins[key] = []
+					(_bins[key] as Array).append(s)
+
+
+## (the distance from (x, z) to the nearest trail's edge, 0), or (INF, 0) with none in its 64 m cell or the next: what the rock
+## scatter keeps off (krator/rocks/krock_scatter.gd, ctx trail_near). Safe on a worker: it reads the bins built once in build()
+func trail_near(x: float, z: float) -> Vector2:
+	var q := Vector2(x, z)
+	var best := INF
+	var ci := floori(x / TRAIL_BIN_M)
+	var cj := floori(z / TRAIL_BIN_M)
+	for j in range(cj - 1, cj + 2):
+		for i in range(ci - 1, ci + 2):
+			var L: Variant = _bins.get(Vector2i(i, j))
+			if L == null:
+				continue
+			for s: Array in (L as Array):
+				var a := Vector2(s[0], s[1])
+				var ab := Vector2(s[2], s[3]) - a
+				var t := clampf((q - a).dot(ab) / maxf(ab.length_squared(), 1e-6), 0.0, 1.0)
+				best = minf(best, q.distance_to(a + ab * t) - float(s[4]))
+	return Vector2(maxf(best, 0.0) if best < INF else INF, 0.0)
 
 ## the pieces, the cairns and the stones within reach of the eye built (a few a frame), the far ones let go
 func update(cam: Vector3) -> void:

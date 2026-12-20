@@ -11,6 +11,7 @@
 #include "res://shaders/lib/triplanar.gdshaderinc"
 #include "res://shaders/lib/weather.gdshaderinc"
 #include "res://shaders/lib/detail.gdshaderinc"
+#include "res://shaders/lib/klight.gdshaderinc"   // the sun under the sky's clouds (SHADER-PARITY.md row 1)
 
 uniform sampler2D albedo_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D normal_tex : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -287,6 +288,12 @@ void fragment() {
 	if (!unlit) {
 		float r_w = ROUGHNESS;
 		vec3 wn_safe = length(v_wn) > 1e-5 ? normalize(v_wn) : vec3(0.0, 1.0, 0.0);
+		// textured moss and lichen, placed by the normal the maps gave (off while k_moss is 0)
+		if (k_moss.x > 0.0 || k_moss.y > 0.0) {
+			vec3 n_w = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
+			kw_moss(v_wp, wn_safe, n_w, weather_k, c, r_w);
+			NORMAL = normalize((VIEW_MATRIX * vec4(n_w, 0.0)).xyz);
+		}
 		kw_weather(v_wp, wn_safe, weather_k, c, r_w);
 		kw_foot(v_form.x, v_wp, wn_safe, weather_k, c, r_w);
 		if (edge_wear > 0.001) {
@@ -298,6 +305,10 @@ void fragment() {
 	}
 	METALLIC = metal;
 	SPECULAR = specular_k;
+	// snow above the ground's snow line on roofs, sills and ledges (lib/ksnow)
+	ALBEDO = mix(ALBEDO, KSNOW_COLOR, ksnow(v_wp, length(v_wn) > 1e-5 ? normalize(v_wn).y : 0.0, 0.92));
+	k_specular = SPECULAR;
+	k_sun_shade = klight_sun(v_wp);
 #ifdef K_LIB_CUTOUT
 	// the cut-out variant alone (library_cutout.gdshader): a shader that writes ALPHA at all leaves the opaque pass, and
 	// with it the depth prepass and early depth rejection
@@ -313,3 +324,8 @@ void fragment() {
 #endif
 }
 
+// the engine's light written out (lib/klight), so the sun alone takes the clouds' shade (three: KHOOK atmos-cloudshade)
+void light() {
+	klight_std(NORMAL, LIGHT, VIEW, LIGHT_COLOR, klight_att(ATTENUATION, LIGHT_IS_DIRECTIONAL, LIGHT, VIEW_MATRIX, k_sun_shade),
+		ROUGHNESS, METALLIC, SPECULAR_AMOUNT, k_specular, ALBEDO, BACKLIGHT, DIFFUSE_LIGHT, SPECULAR_LIGHT);
+}

@@ -245,6 +245,14 @@ static func modes_for(w: Dictionary, with_off: bool, with_live: bool) -> Array:
 
 # ---- the switch ----------------------------------------------------------------------------------------------------------
 
+## the aurora on the shared sky (krator/sky.gd aurora; KFxSwitch "aurora") where the climate is cold or frozen (ET, EF, an
+## ice cap, warmth under 0.12); the sky shows it at night only
+func _aurora_sync() -> void:
+	if sky == null or not ("aurora" in sky):
+		return
+	var fl: Dictionary = climate.get("climate", {}) if climate is Dictionary else {}
+	sky.set("aurora", KFxSwitch.on("aurora") and (bool(fl.get("cold", false)) or bool(fl.get("frozen", false))))
+
 func _ready() -> void:
 	process_priority = 10   # after the cells' host has fed the eye's weather this frame
 	_load_doc()
@@ -258,6 +266,7 @@ func _ready() -> void:
 		var cl: Dictionary = (sky.get("preset") as Dictionary).get("clouds", {})
 		volumes.cloud_base = clampf(float(cl.get("height", 1600.0)), 400.0, 4000.0)
 	add_child(volumes)
+	_aurora_sync()
 	if legacy_fx != null:
 		legacy_fx.set_process(false)
 		(legacy_fx as Node3D).visible = false
@@ -407,6 +416,7 @@ func rebind(biome_id: String, station: Variant, note: String, p_seed := -1) -> v
 ## a new climate: the weights, the modes, and the cells' system made anew (a host the scene runs is set up again in place)
 func apply_climate(c: Dictionary) -> void:
 	climate = c
+	_aurora_sync()
 	var keep := mode
 	var was_own := own_wx
 	if own_wx:

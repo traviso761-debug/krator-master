@@ -53,6 +53,7 @@ func setup(p_region: RefCounted, p_holder: Node3D, table: Array) -> bool:
 	if not (doc is Dictionary):
 		return false
 	laid = doc as Dictionary
+	XaPherTown.add_venues(laid)   # the systemic venues (xa_pher_town.gd VENUE_LOTS): keep-outs and terrain cut round them too
 	var fr: Dictionary = laid.get("frame", {})
 	var ls: Array = fr.get("landing_sphere", [-237317.0, -70863.4])
 	landing_sc = region.call("sphere_to_scene", float(ls[0]), float(ls[1]))

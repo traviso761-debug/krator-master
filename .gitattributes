@@ -49,6 +49,9 @@ kits/fauna/rig/sources/**/*.json !filter !diff !merge text
 # Godot case exports (core/export + openworld/*/tools/godot_case.py): glb meshes and packed webp detail maps in LFS
 godot/data/**/*.glb filter=lfs diff=lfs merge=lfs -text
 godot/data/**/tex/*.webp filter=lfs diff=lfs merge=lfs -text
+# the native building packs' shared maps (godot/tools/_native_building_kit.py, texDir godot/data/buildings/tex)
+godot/data/buildings/tex/*.jpg filter=lfs diff=lfs merge=lfs -text
+godot/data/buildings/tex/*.png filter=lfs diff=lfs merge=lfs -text
 # the Godot-native Oidong Valley (openworld/oidong-highrift/tools/valley_land.py, bake_valley.py): the eroded region and each station's rings
 godot/data/oidong-valley/**/*.bin filter=lfs diff=lfs merge=lfs -text
 godot/data/oidong-valley/**/*.f32 filter=lfs diff=lfs merge=lfs -text
@@ -69,3 +72,9 @@ godot/data/xanadu-lake/ground/*.f32 filter=lfs diff=lfs merge=lfs -text
 # Ys Krabi-lagoon region & 3-ring bathymetry/terrain grids (settlements/ys/tools/export_ys_region.py, bake_ys_ground.py)
 godot/data/ys/*.bin filter=lfs diff=lfs merge=lfs -text
 godot/data/ys-region/*.f32 filter=lfs diff=lfs merge=lfs -text
+# third-party asset packs brought into Godot (godot/assets/third-party/INTAKE.md): maps, buffers and FBX in LFS
+godot/assets/third-party/**/*.png filter=lfs diff=lfs merge=lfs -text
+godot/assets/third-party/**/*.bin filter=lfs diff=lfs merge=lfs -text
+godot/assets/third-party/**/*.fbx filter=lfs diff=lfs merge=lfs -text
+godot/assets/third-party/**/*.glb filter=lfs diff=lfs merge=lfs -text
+godot/assets/third-party/**/*.jpg filter=lfs diff=lfs merge=lfs -text

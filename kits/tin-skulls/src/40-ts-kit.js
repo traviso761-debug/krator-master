@@ -35,7 +35,7 @@ function tsLeaf(kind,x,y,z,yaw,w,h,o){o=o||{};
  const D=svLeaf(x,y,z,yaw,w*.96,h*.98,{mk,col,t:kind==='hide'?.03:kind==='hatch'?.08:.05,ajar:o.ajar==null?.3:o.ajar,locked:false,
   name:o.name||(kind==='hide'?'hide flap':kind==='hatch'?'Ancient hatch':kind+' door'),split:false});
  if(kind==='hatch')W(x,y,z,yaw,()=>{box('alloy',0,-.04,.05,w+.16,.08,.08,P('alloy'));box('alloy',0,h,.05,w+.16,.08,.08,P('alloy'));
-  for(const s of[-1,1])box('alloy',s*(w/2+.04),0,.05,.08,h,.08,P('alloy'));box('plain',0,h*.9,.1,w*.5,.04,.01,P('strip'));});
+  for(const s of[-1,1])box('alloy',s*(w/2+.04),0,.05,.08,h,.08,P('alloy'));box('plain',0,h+.02,.095,w*.5,.04,.01,P('strip'));});   /* the strip on the lintel's face (the leaf swings) */
  else if(kind==='plate')W(x,y,z,yaw,()=>{for(const s of[-1,1])cyl('pole',s*(w/2+.05),0,.02,.05,h+.1,P('pole'),6);box('pole',0,h,.02,w+.2,.08,.08,P('pole'));});
  else W(x,y,z,yaw,()=>{for(const s of[-1,1])cyl('pole',s*(w/2+.04),0,.02,.045,h+.08,P('pole'),6);box('pole',0,h,.02,w+.16,.07,.07,P('pole'));});
  return D;}
@@ -61,7 +61,8 @@ function tsPlates(x,y,z,yaw,w,h,waxed){W(x,y,z,yaw,()=>{const nx=Math.max(1,Math
   sph('iron',px,py+ch*.48,.06,.018,P('iron'),1,4);}});}
 /* a plated helmet (the Stalker-mimic's tin skull) */
 function tsHelm(x,y,z){sph('plate',x,y,z,.16,P('plate'),1.1,8);box('plain',x,y-.02,z+.14,.18,.04,.02,P('black'));sph('plain',x,y+.02,z+.15,.03,P('cyan'),1,5);}
-function tsHelmRow(x,y,z,yaw,n){W(x,y,z,yaw,()=>{box('pole',0,1.5,0,n*.38+.2,.06,.06,P('pole'));for(let i=0;i<n;i++){const px=-n*.19+.19+i*.38;cyl('pole',px,1.5,.06,.02,.1,P('pole'),4);tsHelm(px,1.72,.1);}});}
+function tsHelmRow(x,y,z,yaw,n){W(x,y,z,yaw,()=>{box('pole',0,1.5,0,n*.38+.2,.06,.06,P('pole'));
+ for(const s of[-1,1])cyl('pole',s*(n*.19+.06),0,0,.035,1.56,P('pole'),5);   /* the rail on two stakes */for(let i=0;i<n;i++){const px=-n*.19+.19+i*.38;cyl('pole',px,1.5,.06,.02,.1,P('pole'),4);tsHelm(px,1.72,.1);}});}
 /* a totem of Stalker scrap: a pole, a sensor head, plates and a harpoon arm */
 function tsTotem(x,y,z,h){W(x,y,z,0,()=>{cyl('pole',0,0,0,.07,h,P('pole'),7);sph('plate',0,h,0,.26,P('plate'),1.1,10);sph('plain',0,h+.02,.22,.07,P('cyan'),1,6);
  for(let i=0;i<3;i++)ellip('plate',0,h*(.45+i*.15),.08,.22,.16,.06,P(i%2?'plateWax':'plate'),0,7);beam('alloy',[0,h*.75,0],[.55,h*.62,.18],.05,P('alloy'),true,6);});}

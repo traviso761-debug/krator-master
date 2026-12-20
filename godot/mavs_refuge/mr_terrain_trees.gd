@@ -2330,7 +2330,7 @@ static func _is_flora_keepout(layout: MavsRefugeLayout, x: float, z: float, pad_
 	if "town_civic_lots" in layout:
 		for cv_v: Variant in layout.get("town_civic_lots"):
 			var cvp: Vector3 = (cv_v as Dictionary)["pos"]
-			if Vector2(x - cvp.x, z - cvp.z).length() < 14.5 + pad_extra:
+			if Vector2(x - cvp.x, z - cvp.z).length() < float((cv_v as Dictionary).get("keep_r", 14.5)) + pad_extra:
 				return true
 	if not layout.izani_village.is_empty():
 		var ivp: Vector3 = layout.izani_village["pos"]

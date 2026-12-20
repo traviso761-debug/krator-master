@@ -10,6 +10,10 @@ extends Node3D
 ##   W                       the next wall wash
 ##   G                       deliver every good still owed; K the crew works a day (8 h each); F finish (only with the
 ##                           whole bill delivered and the work done); Delete remove
+##   B                       pieces mode (and back): the Building and Placement Kit's hand (krator/outposts/kpk_outpost.gd):
+##                           its catalogue at the bottom, a green or red ghost under the cursor, R turn, 1-6 its modes,
+##                           Ctrl+Z undo; every piece an op in the camp's log, paid in kg from the camp's store; docks
+##                           only on the camp's pond, the rest only on land, nothing on a house's lot or past the claim
 ##   M                       furniture mode in the selected built house (and back):
 ##     PageUp / PageDown       the storey (the house is cut away above it)
 ##     [ / ]                   the previous / next piece of the catalog (Yuni and generic); Q / E turn it
@@ -20,7 +24,8 @@ extends Node3D
 ##   right drag / wheel / arrow keys   the camera
 ## A planned house stands ghosted; once goods are delivered it is building, and finished it is built. The HUD (English, a
 ## HUD only) shows the house, its slot, its bill and what is owed, and why an op was refused.
-##   godot --path godot res://modhouse_builder.tscn [-- --shot=<png>] [-- --shot-furniture=<png>]
+##   godot --path godot res://modhouse_builder.tscn [-- --shot=<png>] [-- --shot-furniture=<png>] [-- --shot-pieces=<png>] [-- --demo]
+##                           (--demo, or the Gallery's Objects card: the --shot-pieces camp laid out, left open to build on; F2 the Gallery)
 ##                           (--shot builds a scripted street, saves, quits; --shot-furniture furnishes a house, cut away)
 ## The crew: three of the camp's people with their construction (houses) and crafting (furniture) skills; in the game
 ## these are the party members' progress records (KModFurniture.skill_of).
@@ -52,6 +57,14 @@ var piece_keys: Array = []
 var build_mode := false    # false: place from the store; true: build in place
 var fsel := ""
 var fnodes := {}           # furniture id -> Node3D
+var K: KPkOutpost           # the camp's pieces (the Building and Placement Kit's hand)
+var pk: PKBuildSystem3D
+var pk_hud: PKBuildHUD
+var shot_pieces := ""
+var demo := false           # --demo or the Gallery's card (pieces_demo): the scripted camp, left open
+## the camp's store of building goods, kg (the game's is bounded by its drawn containers: CARGO.md)
+var camp_store := {"timber": 30000, "marble": 160000, "iron": 400, "clay": 8000}
+const POND_Z := -42.0      # the camp's pond: z below this, inside the claim
 const CREW := [{"by": "pc-ana", "construction": 45.0, "crafting": 60.0}, {"by": "pc-bo", "construction": 30.0, "crafting": 20.0},
 	{"by": "pc-cy", "construction": 70.0, "crafting": 35.0}]
 const STORE := {"kind": "store", "id": "st-camp"}
@@ -64,6 +77,13 @@ func _ready() -> void:
 		if a.begins_with("--shot-furniture="):
 			shot_furn = a.substr(17)
 			shot = shot_furn
+		if a.begins_with("--shot-pieces="):
+			shot_pieces = a.substr(14)
+			shot = shot_pieces
+		if a == "--demo":
+			demo = true
+	if bool(KratorGalleryNav.pending_entry.get("pieces_demo", false)):
+		demo = true
 	packs = KModDraw.load_kit("yuni")
 	for k: String in KModFurniture.pieces():
 		piece_keys.append(k)
@@ -72,7 +92,10 @@ func _ready() -> void:
 	F.has = func(from: Dictionary, _key: String, _by: String) -> bool: return String(from["kind"]) == "store" and String(from["id"]) == "st-camp"
 	_stage()
 	B.apply({"op": "ADD", "id": CAMP, "rec": {"id": CAMP, "state": "active", "place": {"x": 0.0, "z": 0.0, "r": 60.0}}})
-	if shot_furn != "":
+	_pieces_setup()
+	if shot_pieces != "" or demo:
+		_scripted_pieces()
+	elif shot_furn != "":
 		_scripted_furniture()
 	elif shot != "":
 		_scripted()
@@ -115,6 +138,27 @@ func _stage() -> void:
 		s.material_override = stake
 		s.position = Vector3(cos(a) * 60.0, 0.5, sin(a) * 60.0)
 		add_child(s)
+	# the ground's collision (layer 1: the kit aims at it) and the camp's pond
+	var gb := StaticBody3D.new()
+	gb.collision_layer = 1
+	var gs := CollisionShape3D.new()
+	var gbox := BoxShape3D.new()
+	gbox.size = Vector3(260, 1, 260)
+	gs.shape = gbox
+	gs.position.y = -0.5
+	gb.add_child(gs)
+	add_child(gb)
+	var pond := MeshInstance3D.new()
+	var pq := PlaneMesh.new()
+	pq.size = Vector2(150, 40)
+	pond.mesh = pq
+	pond.position = Vector3(0, 0.03, POND_Z - 20.0)
+	var wsm := ShaderMaterial.new()
+	wsm.shader = load("res://shaders/water_still.gdshader")
+	wsm.set_shader_parameter("colour", Vector3(0.03, 0.09, 0.1))
+	wsm.set_shader_parameter("roughness", 0.05)
+	pond.material_override = wsm
+	add_child(pond)
 	cam = Camera3D.new()
 	cam.fov = 50
 	add_child(cam)
@@ -130,7 +174,7 @@ func _place_cam() -> void:
 func _hud() -> void:
 	if hud == null:
 		hud = Label.new()
-		hud.position = Vector2(12, 10)
+		hud.position = Vector2(12, 92)   # below the kit's mode bar (pieces mode)
 		hud.add_theme_color_override("font_color", Color(0.08, 0.06, 0.05))
 		var cl := CanvasLayer.new()
 		add_child(cl)
@@ -141,6 +185,8 @@ func _hud() -> void:
 		t += "%s  %s  %s  stage: %s\n" % [sel, H.get("menu", ""), H.get("wealth", ""), H.get("stage", "")]
 		t += "slot: %s  (Tab: next part)\n" % (sel_slot if sel_slot != "" else "-")
 		t += "bill: %s\nowed: %s\n" % [_kg(B.bill(sel)), _kg(B.owed(sel))]
+	if mode == "pieces":
+		t += "PIECES (B back)   store: %s   pieces: %d\n" % [_kg(K.store), KPkOutpost.fold(B.oplog, CAMP).size()]
 	if mode == "furniture":
 		t += "FURNITURE (M back)   storey %d (PgUp PgDn)   piece: %s (%s; [ ])   %s (P)\n" % [level, _piece(), String(KModFurniture.piece(_piece()).get("anchor", "")),
 			"build in place" if build_mode else "place from the camp store"]
@@ -365,6 +411,12 @@ func _menu_id(w: String) -> String:
 func _plan(at: Vector3) -> void:
 	var a := {"x": at.x, "z": at.z, "ry": turn}
 	var id := B.new_id(CAMP, a, 1)
+	var lot: Dictionary = KModBuilder.pack("yuni", _menu_id(wealth))["lot"]
+	var why := K.clear_of(KModBuilder.footprint({"at": a, "lot": lot}), pk.builder) if K != null else ""
+	if why != "":
+		msg = "refused: " + why
+		_hud()
+		return
 	if _do({"op": "HOUSE_ADD", "id": id, "outpost": CAMP, "kit": "yuni", "menu": _menu_id(wealth), "at": a, "day": 1}):
 		sel = id
 		sel_slot = ""
@@ -424,7 +476,7 @@ func _unhandled_input(ev: InputEvent) -> void:
 		elif mb.button_index == MOUSE_BUTTON_WHEEL_DOWN:
 			dist = minf(220.0, dist * 1.1)
 			_place_cam()
-		elif mb.button_index == MOUSE_BUTTON_LEFT:
+		elif mb.button_index == MOUSE_BUTTON_LEFT and mode != "pieces":
 			_click(mb.position)
 	elif ev is InputEventMouseMotion and (ev as InputEventMouseMotion).button_mask & MOUSE_BUTTON_MASK_RIGHT:
 		var mm := ev as InputEventMouseMotion
@@ -433,6 +485,15 @@ func _unhandled_input(ev: InputEvent) -> void:
 		_place_cam()
 	elif ev is InputEventKey and ev.pressed and not ev.echo:
 		var k := (ev as InputEventKey).keycode
+		if k == KEY_F2:
+			KratorGalleryNav.return_to_gallery(get_tree())
+			return
+		if k == KEY_B and mode != "furniture":
+			_pieces_mode(mode != "pieces")
+			_hud()
+			return
+		if mode == "pieces":
+			return
 		if k == KEY_M:
 			_furniture_mode(mode != "furniture")
 			_hud()
@@ -666,3 +727,114 @@ func _fit_somewhere(r: Dictionary, key: String, on: String, build: bool) -> Stri
 		return id
 	print("modhouse_builder: no spot for ", key, " in ", r["id"])
 	return ""
+
+
+## ---------------------------------------------------------------- pieces: the Building and Placement Kit's hand
+func _pieces_setup() -> void:
+	K = KPkOutpost.new(B, CAMP, camp_store)
+	K.water_at = func(_x: float, z: float) -> bool: return z < POND_Z
+	pk = PKBuildSystem3D.new()
+	pk.catalog = K.catalog()
+	pk.camera = cam
+	pk.terrain_mask = 1
+	pk.input_enabled = false
+	add_child(pk)
+	K.attach(pk.builder)
+	pk.set_cost_handler(pk.builder.cost_handler)
+	pk.builder.surface_snap = 0.25
+	var cl := CanvasLayer.new()
+	add_child(cl)
+	pk_hud = PKBuildHUD.new()
+	cl.add_child(pk_hud)
+	pk_hud.bind(pk)
+	pk_hud.visible = false
+
+
+func _pieces_mode(on: bool) -> void:
+	mode = "pieces" if on else "houses"
+	pk.input_enabled = on
+	pk_hud.visible = on
+	if not on:
+		pk.cancel()
+	msg = ""
+
+
+func _piece_at(key: String, at: Vector3, angle := 0.0) -> void:
+	var bl := pk.catalog.get_buildable(StringName(key))
+	if bl == null:
+		print("modhouse_builder: no piece ", key, " (its set is absent)")
+		return
+	var r := pk.builder.place_at(bl, at, angle)
+	if not r.ok:
+		print("modhouse_builder: %s at %s refused: %s" % [key, at, r.reason])
+
+
+## --shot-pieces: two houses built, then the kit's hand: a fenced yard with crates and a wagon, a stone quay on the pond
+## with a wooden pier out from it, a crane and a pergola on the shore; a crate's ghost under the cursor; the camera on it
+func _scripted_pieces() -> void:
+	for s: Array in [[-16.0, 2.0, "middle"], [14.0, 6.0, "rich"]]:
+		wealth = s[2]
+		_plan(Vector3(s[0], 0, s[1]))
+		if sel == "":
+			continue
+		_do({"op": "HOUSE_DELIVER", "id": sel, "goods": B.owed(sel), "day": 2})
+		for d in 60:
+			if float(B.progress(sel)["work"]) >= float(B.progress(sel)["need"]):
+				break
+			_do({"op": "HOUSE_WORK", "id": sel, "crew": _crew("construction"), "hours": 48, "day": 2 + d})
+		_do({"op": "HOUSE_FINISH", "id": sel, "day": 62})
+	var fence := pk.catalog.get_buildable(&"medieval/Prop_WoodenFence_Single")
+	if fence != null:
+		# a step on the 0.25 m snap (surface_snap), so neighbours never round into each other
+		var fl := ceilf((fence.size.x + 0.1) / 0.25) * 0.25 - 0.1
+		for i in 6:
+			_piece_at("medieval/Prop_WoodenFence_Single", Vector3(-34.0 + (fl + 0.1) * (i + 0.5), 0, 20.0))
+			_piece_at("medieval/Prop_WoodenFence_Single", Vector3(-34.0 + (fl + 0.1) * (i + 0.5), 0, 32.0))
+		for i in 3:
+			_piece_at("medieval/Prop_WoodenFence_Single", Vector3(-34.6, 0, 20.0 + (fl + 0.1) * (i + 0.5) + 0.6), 90.0)
+	for c: Array in [[-28.0, 24.0, 10.0], [-26.6, 24.2, 35.0], [-27.4, 25.6, 0.0], [-20.0, 28.0, 60.0]]:
+		_piece_at("medieval/Prop_Crate", Vector3(c[0], 0, c[1]), c[2])
+	_piece_at("medieval/Prop_Wagon", Vector3(-22.0, 0, 24.0), 105.0)
+	if pk.catalog.get_buildable(&"egypt-harbour/Dock_Stone_Plain_4X2") != null:
+		# the licensed Egypt harbour: a stone quay, a wooden pier out from it, a crane and a pergola on the shore
+		for i in 5:
+			_piece_at("egypt-harbour/Dock_Stone_Plain_4X2", Vector3(-8.0 + 4.0 * i, 0, -43.6))
+		for i in 3:
+			_piece_at("egypt-harbour/Dock_Wooden_Walkway", Vector3(0.0, 0, -46.3 - 3.05 * i), 90.0)
+		_piece_at("egypt-harbour/Dock_Wood_Pier_End", Vector3(0.0, 0, -57.2), 90.0)
+		_piece_at("egypt-harbour/Crane", Vector3(7.0, 0, -38.5), 180.0)
+		_piece_at("egypt-harbour/Pergola", Vector3(-7.0, 0, -37.5))
+	else:
+		# a public checkout: the CC0 Wooden Docks' deck boards out from the shore, bollards at its root
+		var fd := pk.catalog.get_buildable(&"docks/Floor_Dock")
+		if fd != null:
+			var step := ceilf((fd.size.z + 0.05) / 0.25) * 0.25
+			for i in 2:
+				_piece_at("docks/Floor_Dock", Vector3(0.0, 0, POND_Z - 1.6 - step * (i + 0.5)))
+			_piece_at("docks/Floor_Dock_End", Vector3(0.0, 0, POND_Z - 1.6 - step * 2.5))
+		for x: float in [-3.0, 3.0]:
+			_piece_at("docks/Dock_Bollard_1", Vector3(x, 0, POND_Z + 1.2))
+	# a market corner: Aurelia Rome's stalls, amphorae and a bench and the tavern's barrels with the submodule, else the
+	# Wooden Docks' tables, benches and barrels
+	if pk.catalog.get_buildable(&"rome/ROM_Market_StallFruit_4x2") != null:
+		_piece_at("rome/ROM_Market_StallFruit_4x2", Vector3(20.0, 0, -22.0))
+		_piece_at("rome/ROM_Market_StallPottery_4x2", Vector3(28.0, 0, -22.0))
+		_piece_at("rome/ROM_Prop_AmphoraRack_2x1", Vector3(24.0, 0, -15.5))
+		_piece_at("rome/ROM_Street_Bench_2x1", Vector3(17.0, 0, -15.0), 90.0)
+		for b: Array in [[33.0, -24.0], [34.4, -22.6], [32.6, -21.4]]:
+			_piece_at("tavern/trn_Barrel", Vector3(b[0], 0, b[1]))
+	else:
+		for b: Array in [[20.0, -20.0], [27.0, -20.0]]:
+			_piece_at("docks/Props_Table_Round", Vector3(b[0], 0, b[1]))
+			_piece_at("docks/Props_Bench", Vector3(b[0], 0, b[1] + 2.2))
+		for b: Array in [[33.0, -24.0], [34.4, -22.6], [32.6, -21.4]]:
+			_piece_at("docks/Props_Barrel", Vector3(b[0], 0, b[1]))
+	print("modhouse_builder: pieces ", KPkOutpost.fold(B.oplog, CAMP).size(), " store ", K.store)
+	_pieces_mode(true)
+	pk.select_buildable(&"medieval/Prop_Crate")
+	pk.aim_at_point(Vector3(-12.0, 0, -30.0))
+	pivot = Vector3(-12, 2, -10) if not demo else Vector3(2, 2, -12)
+	dist = 68.0 if not demo else 78.0
+	yaw = 0.35
+	pitch = -0.62
+	_place_cam()

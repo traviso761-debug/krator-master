@@ -1,0 +1,83 @@
+{
+ "name": "Undertow",
+ "note": "An original ocean giant: no world from a book, film or game is drawn. Built by src/undertow/ on the starship page (src/starship/page.js). Units are kilometres; the planet is drawn at radius 1000 (not to scale); y is up; the cut removes z > 0 (and x > 0 or x < 0 for a quarter).",
+ "attribution": "Undertow is original work. Geometry and shaders in src/undertow/.",
+ "view0": {
+  "az": 1.5708,
+  "el": 0.22,
+  "d": 3300,
+  "tx": 0,
+  "ty": 0,
+  "tz": 0
+ },
+ "views": {},
+ "undertow": {
+  "seed": 4417,
+  "names": {
+   "ocean": "The sea",
+   "clouds": "The storm bands",
+   "icefloor": "The ice floor",
+   "layer-core": "The iron core",
+   "layer-mantle": "The rock mantle",
+   "layer-ice": "Hot ice",
+   "layer-deep": "The deep",
+   "layer-twilight": "The twilight band",
+   "layer-sunlit": "The sunlit sea",
+   "layer-air": "The air and the cloud deck",
+   "waterspout": "A waterspout",
+   "island-pumice": "A pumice raft",
+   "island-kelp": "A kelp mat",
+   "platform": "A raft platform",
+   "spar": "The spar station",
+   "tether": "The tether",
+   "lift": "The lift",
+   "station": "The floor station",
+   "drifters": "The drifting lights",
+   "moon-a": "Ossel, the near moon",
+   "moon-b": "Tamb, the far moon"
+  },
+  "cards": {
+   "ocean": "One sea over the whole world, with no shore anywhere. Its blue-violet comes from what lives in it near the top. The foam you see is where storms are now, and the trails behind them are where they have just been.",
+   "clouds": "Amber cloud in bands that stream at their own speeds by latitude, east and west in turn. The storms are spirals cut into them, with clear eyes. At night their lightning lights them from inside.",
+   "icefloor": "The bottom of the sea is not rock but ice, kept solid by the weight of water above it although it is warmer than boiling. Seen here through the water of the cut.",
+   "layer-core": "Iron, hot and still. Drawn at its share of the radius; the whole model is not to scale (a world like this would be some 13,000 km round, drawn here at 1,000).",
+   "layer-mantle": "Rock, banded and slow. Heat from it rises through the ice in plumes.",
+   "layer-ice": "Hot high-pressure ice, three hundred kilometres of it in the drawing. The pale streaks are warm plumes, which carry salts up into the sea.",
+   "layer-deep": "Black, cold and crushing. A few lights, mostly the lift and the drifters that sink from the band above.",
+   "layer-twilight": "The band where the last sunlight gives out. Most of the sea's life lives here and makes its own light, in cyan, violet and amber. The bright thread is a layer where the life gathers.",
+   "layer-sunlit": "The top thirty kilometres in the drawing: the lit water, the swell, the rafts.",
+   "layer-air": "Seventy kilometres of thick air in the drawing, and inside it the amber cloud deck.",
+   "waterspout": "Three to an eye wall, from the cloud base to the sea, twisting as the storm turns. Their spray rings mark where they touch the water.",
+   "island-pumice": "Pumice from vents on the ice floor rises and floats, gathering into rafts a few hundred metres to tens of kilometres across. They ride the band currents. A storm sweeps them round its eye and tears their edges; afterwards they knit together again.",
+   "island-kelp": "A mat of giant bronze kelp, rooted in nothing, drifting with the rafts. Thin enough that the swell runs through it.",
+   "platform": "A research platform on one of the three biggest rafts: a deck on legs, labs, a dome, a pad and a mast with a light. It goes where the raft goes.",
+   "spar": "A buoy hull standing deep in the water, so the swell barely moves it, with a deck, a lab, a dome and a mast. Unlike the rafts it does not drift: it is held by the tether.",
+   "tether": "A cable from the spar station to the floor station, through the whole depth of the sea, lit every ten kilometres. It is drawn thicker than it is, so it can be seen.",
+   "lift": "A car that runs up and down the tether between the spar and the floor station, ten minutes each way at the page's clock.",
+   "station": "Domes on the ice floor round the foot of the tether, lit. They study the ice, its plumes and the life that sinks to it.",
+   "drifters": "Lights in the water: the creatures of the twilight band, thickest there and sparse below it. Seen through the face of the cut.",
+   "moon-a": "The near moon. With Tamb it raises the tides the spar station reads.",
+   "moon-b": "The far moon, smaller and on a tilted orbit."
+  }
+ },
+ "space": {
+  "stars": 1,
+  "seed": 441,
+  "far": 900000,
+  "starLight": {
+   "colour": "#fff0d8",
+   "az": 0.6,
+   "el": 0.3,
+   "intensity": 0,
+   "ambient": 0.1,
+   "lamp": 0.12,
+   "lampColour": "#b8c0d8"
+  },
+  "fill": {
+   "colour": "#6a5aa8",
+   "az": 2.2,
+   "el": -0.5,
+   "intensity": 0.05
+  }
+ }
+}

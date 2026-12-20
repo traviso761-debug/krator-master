@@ -152,6 +152,13 @@ const RVHOLD=(function(){
   }
   return out;
  }
- return{hold,lieUp,gorge,WIDTH,ROAD,LOOT};
+ /* the cliff top under a piece r wide at x on side s, as gorge(rec, seed) draws it: the lower of the stretches it spans
+    (a piece across a step stands on the lower top against the higher one's face) */
+ function rimAt(rec,seed,s,x,r){
+  const G=rec.gorge,u=(name,i)=>NB.u((seed==null?1:seed)>>>0,name,i==null?0:i),x0=-30,hs=[];
+  for(let i=Math.floor((x-(r||0)-x0)/12);i<=Math.floor((x+(r||0)-x0)/12);i++)hs.push(G.cliff*(.8+.4*u('ch'+s,i)));
+  return Math.min(...hs);
+ }
+ return{hold,lieUp,gorge,rimAt,WIDTH,ROAD,LOOT};
 })();
 if(typeof module!=='undefined')module.exports=RVHOLD;

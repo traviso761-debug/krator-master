@@ -593,8 +593,10 @@ class MultiMatMeshBuilder:
     def add_rock_boulder(
         self, region: str, radii: Tuple[float, float, float], base_y: float,
         cx: float = 0.0, cz: float = 0.0, seed: int = 1, n_seg: int = 12, n_rings: int = 8,
-        rot: Optional[np.ndarray] = None,
+        rot: Optional[np.ndarray] = None, base: float = 0.0,
     ) -> None:
+        """base (0..1): how far the lower rings flare out toward the full radius (0: the original narrow foot, about
+        0.16 of the radius at the ground; 1: a boulder that sits broad on its base, as a settled stone does)."""
         spec = self._spec(region)
         rng = np.random.default_rng(seed)
         phis = np.linspace(-0.45 * math.pi, +0.5 * math.pi, n_rings + 1, dtype=np.float32)
@@ -609,6 +611,8 @@ class MultiMatMeshBuilder:
         for ip, ph in enumerate(phis):
             cp, sp = math.cos(float(ph)), math.sin(float(ph))
             t_h = (sp - math.sin(-0.45 * math.pi)) / (1.0 - math.sin(-0.45 * math.pi))
+            if base > 0.0 and sp < 0.0:
+                cp = cp + base * (1.0 - cp) * (1.0 - t_h) ** 2
             taper = 1.0 - 0.22 * (t_h ** 1.6)
             for it, th in enumerate(thetas):
                 th_w = 0.0 if it == n_seg else float(th)

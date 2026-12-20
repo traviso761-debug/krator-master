@@ -8,6 +8,14 @@ Writes OUT_DIR/albedo.jpg, normal.jpg, roughness.png (all SIZE x SIZE) and meta.
 Every step works on a periodic (wrap-around) image, so the outputs tile.
 
 Steps, in order:
+  0. key        (`--key '#ff00ff'`) an open weave prompted on a flat key colour (core/materials/PLAN.md section 8) but
+                tiled opaque: each pixel is unmixed into the key and the subject (two end members, least squares), and
+                the key's share is replaced by `--key-fill` (the dark seen through the gaps, as fibre.bamboo.lattice
+                has), so blended edges keep their subject colour and no key colour is left.
+  0b. paints    (`--paints 'r,g,b/sigma/target;...'`) a sheet painted in several colours made one neutral paint, so
+                it can be tinted: a pixel whose chromaticity lies within sigma of one of the paints becomes a faint
+                warm grey at target x its luminance over that paint's (the paint's wear and chalking kept); rust,
+                bare metal, rivets and grime (other chromaticities) are left as they are.
   1. seamless   (`--seam-axes x`: across only, the height left whole: a dome's sky) pattern sheets: crop each axis to the pattern's own period (found by self-similarity),
                 so motifs stay whole; everything else: cross-fade a band of the far edge into the near
                 edge (the image loses `--band` of its width and becomes exactly periodic).
@@ -107,11 +115,61 @@ def crossfade(a, axis, band):
     return np.concatenate([head, a[b:n - b]], axis=0)
 
 
+# ---------------------------------------------------------------- step 0: key colour, several paints
+def hex_rgb(h):
+    h = h.lstrip('#')
+    return np.array([int(h[i:i + 2], 16) for i in (0, 2, 4)], np.float64) / 255.0
+
+
+def key_fill(a, key, fill):
+    """Unmix each pixel into the key colour K and the subject (pixel = s * S + k * K, S the subject's mean colour
+    direction, found from the pixels far from the key) and put `fill` in place of the key's share."""
+    K = hex_rgb(key); F = hex_rgb(fill)
+    far = np.linalg.norm(a - K, axis=-1) > 0.6
+    S = a[far].mean(0); S = S / np.linalg.norm(S)
+    M = np.stack([S, K], 1)                                # 3 x 2
+    coef = a.reshape(-1, 3) @ np.linalg.pinv(M).T          # least squares (s, k) per pixel
+    k = np.clip(coef[:, 1], 0.0, 1.0).reshape(a.shape[:2])[..., None]
+    out = a - k * K + k * F
+    # a highlight the unmix read as part key keeps a fringe of the key's complement (green for magenta): no channel the
+    # key lacks may rise over the brightest channel the key has
+    lo, hi = K < 0.5, K >= 0.5
+    cap = out[..., hi].max(-1, keepdims=True)
+    out[..., lo] = np.minimum(out[..., lo], cap)
+    return np.clip(out, 0, 1), float(k.mean())
+
+
+def neutral_paints(a, spec):
+    """spec 'r,g,b/sigma/target;...': each paint (0-255 RGB), how far in chromaticity a pixel may be and still count
+    as it, and the grey it becomes (times the pixel's luminance over the paint's)."""
+    Y = np.array([0.2126, 0.7152, 0.0722])
+    L = a @ Y
+    ch = a / np.maximum(a.sum(-1, keepdims=True), 1e-4)
+    best_m = np.zeros(L.shape); best_g = np.zeros(L.shape)
+    for part in spec.split(';'):
+        rgb, sig, tgt = part.split('/')
+        P = np.array([float(v) for v in rgb.split(',')]) / 255.0
+        m = np.exp(-(np.linalg.norm(ch - P / P.sum(), axis=-1) / float(sig)) ** 2)
+        take = m > best_m
+        best_m[take] = m[take]
+        best_g[take] = (float(tgt) * L / float(P @ Y))[take]
+    grey = np.stack([best_g, best_g * 0.985, best_g * 0.955], -1)       # a faint warm grey, as faded paint reads
+    return np.clip(best_m[..., None] * grey + (1 - best_m[..., None]) * a, 0, 1), float(best_m.mean())
+
+
 # ---------------------------------------------------------------- the pipeline
 def process(src, out_dir, opt):
     img = Image.open(src).convert('RGB')
     a = np.asarray(img).astype(np.float64) / 255.0
     log = {'source_size': list(img.size), 'seam_before': seam_score(a)}
+
+    # 0. key colour out, several paints made one
+    if opt['key']:
+        a, log['key_share'] = key_fill(a, opt['key'], opt['key_fill'])
+        log['key_share'] = round(log['key_share'], 4)
+    if opt['paints']:
+        a, log['paint_share'] = neutral_paints(a, opt['paints'])
+        log['paint_share'] = round(log['paint_share'], 4)
 
     # 1. seamless
     # seam_axes 'x': a sheet that wraps across only (a dome's sky, its rim at the bottom edge), its height left whole
@@ -213,16 +271,19 @@ def process(src, out_dir, opt):
 
 DEFAULTS = dict(keep_aspect=False, pattern=False, band=0.06, delight=0.6, lift=0.15, size=1024, mute=0.0,
                 height_soften=0.8, invert_height=False, normal_strength=1.0,
-                rough=0.75, rough_var=0.25, dark_gloss=0.0, seam_axes='xy', height='lum', light_from='blur')
+                rough=0.75, rough_var=0.25, dark_gloss=0.0, seam_axes='xy', height='lum', light_from='blur',
+                key='', key_fill='#2a2018', paints='')
 SPLIT, SPLIT_GRAIN = 3.0, 0.5   # height 'split': the crossover (px, a blur sigma) and the weight of luminance's grain against the model's shapes
 
 
 def run_one(src, out_dir, rec, opt):
     o = dict(DEFAULTS); o.update(opt)
     log = process(src, out_dir, o)
-    for k, d in (('height', 'lum'), ('light_from', 'blur')):    # defaults left out of meta.json, so a set made before the options reads the same
+    for k, d in (('height', 'lum'), ('light_from', 'blur'), ('key', ''), ('paints', '')):    # defaults left out of meta.json, so a set made before the options reads the same
         if o[k] == d:
             del o[k]
+    if 'key' not in o:
+        del o['key_fill']
     with open(src, 'rb') as fh:
         sha = hashlib.sha1(fh.read()).hexdigest()
     meta = {

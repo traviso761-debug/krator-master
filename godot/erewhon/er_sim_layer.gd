@@ -69,6 +69,15 @@ const ROLE := {
 	"xa_cit_barracks": {"kind": "guard", "acts": ["WORK", "SLEEP"], "hours": [0, 24], "posts": 6},
 	"xa_pleasure_dome": {"kind": "palace", "acts": ["SOCIALIZE", "RELAX", "EAT", "WORK"], "hours": [9, 24], "posts": 5},
 	"xa_pleasure_dome_bay": {"kind": "palace", "acts": ["SOCIALIZE", "RELAX", "EAT", "WORK"], "hours": [8, 23], "posts": 4},
+	# the Caldera Envoys' Terrace (Queue 3 foreign legation, host side): its envoys live in it, clerks and callers by day
+	"xa_cit_envoys": {"kind": "legation", "acts": ["WORK", "SOCIALIZE"], "hours": [8, 20], "posts": 3},
+}
+
+## the systemic venues er_town adds (VENUE_LOTS), by lot id: their pieces also draw ordinary lots (the laid harbour warehouse,
+## the governor's hall), which keep their own roles
+const VENUE_ROLE := {
+	"er.lot.bonded": {"kind": "bonded_warehouse", "acts": ["WORK"], "hours": [6, 20], "posts": 3, "store": true},
+	"er.lot.divan": {"kind": "court", "acts": ["WORK", "SOCIALIZE"], "hours": [8, 18], "posts": 4},
 }
 
 var laid: Dictionary = {}
@@ -301,7 +310,7 @@ func _register_places() -> void:
 	for L_v: Variant in (laid.get("lots", []) as Array):
 		var L: Dictionary = L_v
 		var key := str(L["key"])
-		var r: Dictionary = ROLE.get(key, {"kind": "house", "acts": ["SLEEP", "EAT", "RELAX"], "hours": [0, 24], "posts": 0})
+		var r: Dictionary = VENUE_ROLE.get(str(L["id"]), ROLE.get(key, {"kind": "house", "acts": ["SLEEP", "EAT", "RELAX"], "hours": [0, 24], "posts": 0}))
 		var door := _lot_local(L, 0.0, float(L.get("d", 10.0)) * 0.5 + 1.8)
 		var cen := Vector2(float(L["x"]), float(L["z"]))
 		var ppl_cap := maxi(2, int(L.get("people", 4)))

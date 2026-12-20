@@ -460,8 +460,11 @@ func _process(_dt: float) -> bool:
 	ok("  the far tier: a swapped mid tree past IMP_R draws its impostor, nearer its mesh, and an unswapped one its own",
 		SW.far_key(far, "0|9|0|1", SW.IMP_R + 1.0) == "0|9|0|3" and SW.far_key(far, "0|9|0|1", SW.IMP_R - 1.0) == "0|9|0|1"
 		and SW.far_key(far, "0|8|0|1", 900.0) == "0|8|0|1")
-	ok("xa_flora's switches: the trees on by default and swapped on the library's worker before its passes (KRATOR_LPLANT_TREES=0 keeps the kit's), the flowers off unless asked",
-		xf.contains("KRATOR_LPLANT_TREES") and xf.contains("lt_env != \"0\"") and xf.contains("lp_aside[pk] = P[pk]") and xf.contains("Swap.bake(lp_job, 7)")
+	# the swap runs on the library's worker after the library's build cache (krator/kbuild_cache.gd), on a hit or a build
+	var i_after := xf.find("==== AFTER THE LIBRARY")
+	var i_swap := xf.find("Swap.bake(lp_job, 7)")
+	ok("xa_flora's switches: the trees on by default and swapped on the library's worker after its cache (KRATOR_LPLANT_TREES=0 keeps the kit's), the flowers off unless asked",
+		xf.contains("KRATOR_LPLANT_TREES") and xf.contains("lt_env != \"0\"") and i_after > 0 and i_swap > i_after
 		and xf.contains("KRATOR_XA_WILDFLOWERS") and xf.contains("mode == \"\" or mode == \"0\""))
 
 	# OIDONG & HIGH RIFT SPECIES (lplant_oidong.gd, prefix "oi.")

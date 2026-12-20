@@ -20,7 +20,7 @@ GODOT_DIR = os.path.dirname(HERE)
 THUMBS = os.path.join(GODOT_DIR, "data", "home", "thumbs")
 DEFAULT_GODOT = os.environ.get("GODOT", r"C:\Users\travi\Downloads\Godot_v4.7.2-stable_win64_console.exe")
 # seconds to let a scene settle once it is up (streamed worlds and biomes fill in over a few seconds)
-WAIT_BY_PREFIX = {"kit:": 22.0, "modular:": 22.0, "vehicle:": 20.0, "biome:": 14.0, "native:": 16.0, "stream:": 16.0, "bookmark:": 16.0, "case:": 14.0, "place:": 14.0}
+WAIT_BY_PREFIX = {"kit:": 22.0, "modular:": 22.0, "vehicle:": 20.0, "biome:": 14.0, "native:": 16.0, "stream:": 16.0, "bookmark:": 16.0, "case:": 14.0, "place:": 14.0, "thirdparty:": 20.0}
 
 
 def list_entries(godot):

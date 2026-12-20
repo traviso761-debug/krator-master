@@ -11,10 +11,18 @@ const SamplerScript := preload("res://krator/biome_testbed_sampler.gd")
 const OUTCROP_SHAPES := ["boulder", "basalt_column", "hoodoo", "mesa_rib", "breccia_crag", "karst_spire", "gills_pipe", "sinter_bench", "ice_serac"]
 
 var sampler: RefCounted
+## the station's boulders on the owner's rock packs (krator/rocks; the rock placement research, phase A): the same placement,
+## seating by the meshes' own low points, the rock surface with the instance signal. Off by default (the icosphere boulders
+## and their counts stay as they were); KRATOR_KTP_ROCKS=1, or set before the node enters the tree
+var ktp_rocks := OS.get_environment("KRATOR_KTP_ROCKS") == "1"
+var _ktp_keys: Array = []     # [mmi key, "set/rock", mirror]
+const KTP_VARIANTS := 6
 var _proto_ready := false
 var _mmis := {}        # key -> MultiMeshInstance3D
 var _mats := {}        # family key -> Material
 var landform_counts := {"outcrops": 0, "boulders": 0, "far_outcrops": 0, "total": 0}
+## the KTP boulders' instance buffers as last written (the audit reads these: a headless run's MultiMesh keeps no transforms)
+var ktp_buffers := {}
 
 
 func _ready() -> void:
@@ -187,6 +195,8 @@ func rebuild_for_station(center_pos: Vector3) -> void:
 	for mk: String in ["frac", "strata", "karst"]:
 		if _mats.has(mk) and _mats[mk] is ShaderMaterial:
 			(_mats[mk] as ShaderMaterial).set_shader_parameter("opal_vein_mode", ov_vein_mode)
+	if not _ktp_keys.is_empty():
+		_ktp_look(bid, lkind)
 	var bufs := {}
 	for k: String in _mmis:
 		bufs[k] = PackedFloat32Array()
@@ -484,6 +494,11 @@ func rebuild_for_station(center_pos: Vector3) -> void:
 			if bkey == "ice_serac":
 				sy *= 0.62
 			var rcol := _rock_color_srgb(bid, lkind, bkey, gcol_srgb, SamplerScript.hash01(i, j, 2647))
+			if bkey == "boulder" and not _ktp_keys.is_empty():
+				var kv: Array = _ktp_keys[int(SamplerScript.hash01(i, j, 2671) * _ktp_keys.size()) % _ktp_keys.size()]
+				_append_ktp_boulder(bufs[kv[0]], str(kv[1]), bool(kv[2]), Vector2(wx + into_b.x, wz + into_b.z), nrm, yaw, sxz, sy, sl, rcol, gcol_lin, SamplerScript.hash01(i, j, 2689))
+				n_boulders += 1
+				continue
 			var seat_y := lerpf(min_h, gh, smoothstep(0.30, 0.70, sl) * 0.55) - (sy * 0.24 if bkey == "ice_serac" else 0.08)
 			var custom := Color(gcol_srgb.r, gcol_srgb.g, gcol_srgb.b, seat_y)
 			_append_rock_inst(bufs[bkey], nrm, yaw, sxz, sy, Vector3(wx + into_b.x, seat_y, wz + into_b.z), rcol, custom)
@@ -538,8 +553,11 @@ func rebuild_for_station(center_pos: Vector3) -> void:
 			_append_rock_inst(bufs[fkey], fup, fyaw, fsxz, fsy, Vector3(wx, fseat_y, wz), frcol, fcustom)
 			n_far_outcrops += 1
 
+	ktp_buffers = {}
 	for k: String in _mmis:
 		var b: PackedFloat32Array = bufs[k]
+		if k.begins_with("ktp|"):
+			ktp_buffers[k] = b
 		var cnt := int(b.size() / 20)
 		var mmi: MultiMeshInstance3D = _mmis[k]
 		mmi.multimesh.instance_count = cnt
@@ -831,6 +849,9 @@ func _ensure_prototypes() -> void:
 		add_child(mmi)
 		_mmis[sh] = mmi
 
+	if ktp_rocks:
+		_ensure_ktp_prototypes()
+
 	for fdef: Array in [["far_mesa_rib", "mesa_rib", "strata"], ["far_breccia_crag", "breccia_crag", "frac"]]:
 		var fk := str(fdef[0])
 		var fmesh := _build_outcrop_mesh(str(fdef[1]))
@@ -851,6 +872,90 @@ func _ensure_prototypes() -> void:
 		fmmi.visible = false
 		add_child(fmmi)
 		_mmis[fk] = fmmi
+
+
+## the KTP boulders' prototypes: KTP_VARIANTS boulders and medium rocks of the enabled sets (rocks.json order, every second one
+## a mirror twin), one MultiMesh each; their look is set per station (_ktp_look)
+func _ensure_ktp_prototypes() -> void:
+	var Cat := load("res://krator/rocks/krock_catalog.gd")
+	var D: Dictionary = Cat.call("data")
+	var pool: Array = []
+	for kd: String in ["boulder", "med"]:
+		pool.append_array(Cat.call("rocks_for", D, kd, ""))
+	_ktp_keys = []
+	for vi in mini(KTP_VARIANTS, pool.size() * 2):
+		var key: String = pool[(vi * 7) % pool.size()]
+		var mir := vi % 2 == 1
+		var mk := "ktp|%s|%d" % [key, int(mir)]
+		if _mmis.has(mk):
+			continue
+		var va: Dictionary = Cat.call("variant", key, mir)
+		if va.is_empty():
+			continue
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.use_colors = true
+		mm.use_custom_data = true
+		mm.mesh = va["mesh"]
+		mm.instance_count = 0
+		var mmi := MultiMeshInstance3D.new()
+		mmi.name = "LandformKtp_%d" % vi
+		mmi.multimesh = mm
+		mmi.visibility_range_end = 260.0
+		mmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
+		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		mmi.visible = false
+		add_child(mmi)
+		_mmis[mk] = mmi
+		_ktp_keys.append([mk, key, mir])
+
+
+## the station's look for the KTP boulders: the geology from its own rock colour (_rock_color_srgb), the cover from its biome
+func _ktp_look(bid: String, lkind: String) -> void:
+	var Cat := load("res://krator/rocks/krock_catalog.gd")
+	var Scatter := load("res://krator/rocks/krock_scatter.gd")
+	var rc := _rock_color_srgb(bid, lkind, "boulder", Color(0.5, 0.48, 0.45), 0.5)
+	var geo: String = (Scatter.call("look_for", rc, Vector3(-1.0, 0.0, 0.0)) as Array)[0]
+	var cover := "lichen"
+	if bid in ["copperglacier", "opalvalley", "nhighlands", "shighlands"]:
+		cover = "snow"
+	elif bid in ["northern-hyperjungle", "savage-hyperjungle", "swbay", "nwbay", "k-guilin", "nwlowlands", "swlowlands", "ringisles", "geyser"]:
+		cover = "moss"
+	elif bid in ["ebadlands", "bowl-sedesert", "eastabyss", "xanadu"]:
+		cover = "sand"
+	for kv: Array in _ktp_keys:
+		(_mmis[kv[0]] as MultiMeshInstance3D).material_override = Cat.call("material", str(kv[1]).get_slice("/", 0), geo, cover)
+
+
+## one KTP boulder: the icosphere's plan radius (sxz) and height ratio kept, seated by the mesh's own low points on the
+## station's ground, sunk 8-30 % by slope; the rock surface's instance signal (the station's rock colour, the ground's)
+func _append_ktp_boulder(buf: PackedFloat32Array, key: String, mir: bool, p: Vector2, nrm: Vector3, yaw: float, sxz: float, sy: float, sl: float, rcol_srgb: Color, gcol_lin: Color, r: float) -> void:
+	var Cat := load("res://krator/rocks/krock_catalog.gd")
+	var Scatter := load("res://krator/rocks/krock_scatter.gd")
+	var Form := load("res://krator/rocks/krock_formation.gd")
+	var D: Dictionary = Cat.call("data")
+	var m: Dictionary = (D["meta"] as Dictionary)[key]
+	var s := sxz / maxf(float(m["r"]), 0.05)
+	var hk := sy / sxz / 0.75
+	var B := Basis(Quaternion(Vector3.UP, nrm.normalized())) * Basis(Vector3.UP, yaw) * Basis.from_scale(Vector3(s, s * hk, s * lerpf(0.85, 1.15, r)))
+	var sup: Array = Form.call("sup_of", D, key, mir)
+	var y := INF
+	var gmin := INF
+	for q: Vector3 in (Scatter.call("low_points", B, sup) as Array):
+		var g: float = float(sampler.call("terrain_h", p.x + q.x, p.y + q.y))
+		y = minf(y, g - q.y)
+		gmin = minf(gmin, g)
+	var lo := INF
+	var hi := -INF
+	for q: Vector3 in sup:
+		lo = minf(lo, (B * q).y)
+		hi = maxf(hi, (B * q).y)
+	y -= (hi - lo) * lerpf(0.08, 0.30, smoothstep(0.1, 0.6, sl))
+	var c := rcol_srgb.srgb_to_linear()
+	var pk: float = Scatter.call("pack_signal", r, fposmod(r * 7.31, 1.0), null)
+	buf.append_array(PackedFloat32Array([
+		B.x.x, B.y.x, B.z.x, p.x, B.x.y, B.y.y, B.z.y, y, B.x.z, B.y.z, B.z.z, p.y,
+		c.r, c.g, c.b, gmin, gcol_lin.r, gcol_lin.g, gcol_lin.b, pk]))
 
 
 static func _emit_outward_tri(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, ctr: Vector3) -> void:

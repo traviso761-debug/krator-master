@@ -2949,6 +2949,29 @@ on eight terraces, the dock, the long rise, and the Harvest on the surface. Ever
 
 `SITES` in `deep.js` says which stretch of which ledge each district has; homes are built only where `SITES.clear` allows.
 
+### `/undertow`: Undertow, an ocean giant
+
+An original world (no planet from a book, film or game is drawn): one sea over a floor of hot high-pressure ice, under
+amber storm bands, cut open like Paradise (half, a quarter east or west, closed). `src/undertow/`, on the starship page
+with a logarithmic depth buffer; the unit is a kilometre and the planet is drawn at radius 1000, not to scale.
+`data/cities/undertow.json` holds the seed, the names and the cards; the views are made in code (`model.js`).
+
+- **The shells** (`world.js`): the sea (blue-violet, waves near the camera, the sun's glint, foam in the storms and
+  in their wakes), the cloud deck (bands streaming by latitude, the storms' spirals and clear eyes, lightning), the
+  air's rim, and the ice floor seen through the water. The faces of the cut are one ring per layer (core, mantle,
+  hot ice with its plumes, the deep, the twilight band, the sunlit sea, the air and its cloud deck), each clickable.
+- **What moves** (`life.js`): eight storm slots that the shaders read (`uStorm`, `uStormV`): storms form in the warm
+  bands, run west and curve poleward, grow and die, with three waterspouts on each eye wall and their spray rings;
+  54 pumice rafts and kelp mats that ride the band currents, are swept round a storm's eye and torn ragged, and knit
+  again after; platforms on the three biggest rafts; the spar station, its tether to the floor station and the lift;
+  the drifting lights of the water column, seen through the cut; two moons.
+- **The clock** (`model.js`): a 20-hour day and a 40-day year whose seasons set how many storms the sea holds; T runs
+  it faster; Dawn, Noon, Dusk and Night are the spar station's hours; Storm sends one at the station. The HUD gives the
+  camera's height or depth, the station's hour, the storms, the wind, the tide the moons raise and the lift's depth.
+- **The views**: those in the cut are fixed; those on the sea (a storm, its waterspouts, a raft, a platform, the kelp,
+  the spar, the night side, the moons) find what they follow when chosen, and put the sun over it. The camera stands
+  south of what it looks at, so world up and the local up share a plane and the horizon is level.
+
 ### `/paradise`: Paradise, the town under the mountain
 
 Fan work after the television series *Paradise* (2025): a town of 25,000 in a cavern under a Colorado mountain, whose
@@ -3047,6 +3070,63 @@ cards; the views are made in code (`paradise.js`).
   down, the maintenance gantry's lamp crossing the ceiling. The HUD gives the temperature and tomorrow's weather Also
   chimney smoke in winter, kites on windy days, dinghies and swim buoys in summer, the rink's lamps and a Christmas
   tree on the plaza in winter, amber beacons on the hangar doors while they run; V steps to the next view.
+- **The deep levels** (`levels.js`; `shape.js` HALLS and SHAFTS): a row of four halls 140 m under the floor, reached
+  by the deep lift from the corridor. The archive (a tape library whose robots run the rows, a reading room, a round
+  vault door); the helium plant (screw compressors, the cold box, the gas store, liquid nitrogen, transfer lines east);
+  the quantum computer (eight dilution refrigerators on a sprung isolation slab in a copper-mesh cage, two open to show
+  the gold stages and the coax, their gas cabinets, microwave racks and pulse-tube compressors, a glass control room,
+  helium-3 recovery, a crane for the cans); and the chilled-water plant (six chillers, the supply and return headers,
+  plate heat exchangers to the reservoir, pumps). Each hall is its own mesh with its own card; views for each.
+- **Life support, the mine and the subway** (`levels2.js`): the oxygen hall (electrolysers, tanks, a manifold) and the
+  nitrogen hall (an air-separation unit and its cold box, storage bullets, the blending room whose panel reads O2, N2,
+  CO2 and pressure); the undercroft, a grid of foundation columns under the town with an industrial floor on them
+  (lathes, mills, presses, racks); recycling (trommel, shredder, belts, digesters, a gas holder); the refuge (bunks,
+  scrubbers, oxygen candles, batteries); the utility gallery and the pipeway; the subway, two tracks under the whole
+  floor with eight stations, blast doors and two trains on a timetable; and the mine level: the mill, the works (an
+  arc furnace, a ladle crane, a rolling mill), two stopes, two haulage drifts with ore trains, the skip shaft and the
+  ventilation raise.
+- **Indoor light** (`indoor.js`): every hall, corridor and machine under the floor is lit by a fixed indoor light
+  that ignores the town's sun and night, so the plant reads the same at noon and at midnight. The hangar, open to the
+  outside, and the pieces on the mountain top keep the outdoor light.
+- **The town's plan** (`town.js`, 2026-12): a grid downtown whose arterials run out to the ring road, suburbs on two
+  crescents between them with cul-de-sacs, and every civic building and park inside a block. Streets that would end in
+  grass, water or a building are pruned, so each street ends on another street, the ring road or a turning circle.
+  There are four parks (Aspen Park with its pond, East Park with a playground, and two pond parks in the suburbs).
+  Outside the ring on the south-west are the farms: strip fields, an orchard, a hedgerow, a farmyard with a barn and
+  silos, a lane in from the ring road, and a tractor. Cars run only on through streets. The probe's `onRoad` (buildings
+  on a carriageway) and `deadEnds` (street ends that meet nothing) must both read 0.
+- **The strike** (`nukes.js`; the button "Launch nukes", which becomes "Reset nukes", or `#nuke=<seconds>` in the
+  link). Five warheads come in from the north-east on re-entry trails and burst a few hundred metres over the valleys
+  round the mountain, 7 to 9 km out. Each makes a flash, a fireball that cools from white to red as it rises, a
+  condensation shell and a brief cap of ice cloud. The shock front runs out along the ground as a wall of dust, fast at
+  first and then slowing (9 km × yield at most). Inside the thermal radius the forest is charred; where the front passes,
+  every tree is laid flat away from the burst. When the front reaches the camera the view shakes, and when it reaches
+  the mountain the town shakes and its sky flickers. Then come the mushroom clouds (stem, a cap with lobes, a rolling
+  ring, a base surge, drifting east). Afterwards the ground is scorched (ash in the middle, brown around it) and
+  burning, brightest at night. Smoke columns rise from the fires, one from the airfield's fuel farm, and the air
+  outside turns a brown haze. Every part is a function of the seconds since launch. The lights, fog and sky screen are
+  recomputed each frame before the strike adds its share, and the forest's matrices and colours are kept, so reset puts
+  the world back exactly as it was. Views: "The strike", "The shock fronts", "The mushroom clouds", "A burst over the
+  airfield", "The forest laid flat", "After the strike: the valleys burning" (not in the tour).
+- **The aftermath** (`strike.js`, shared by the terrain's shader in `rock.js` and by `nukes.js`): the strike marks the
+  ground itself. Where each burst's heat reached, the ground is charred at once. Where its front passed, it is browned.
+  A fire then spreads out from each burst over a quarter of an hour, on a ragged edge that runs up gullies and stalls on
+  rock, and climbs the mountain's slopes. A glowing fire line marks its edge, ash is left behind it, and soot greys the
+  snow on the summit. Every tree outside burns as the fire reaches it (charred, its crown thinned), and 4,000 fires burn
+  across the land for ten to twenty minutes each. A brown pall of smoke spreads overhead and dims the light, and ash
+  falls round the camera outside. Views: "The fire climbs the mountain", "An hour after: ash on the mountain".
+- **Night in the town** (fixed 2026-12): the hangar's lamp had a decay of 0, and three.js r128 then ignores its range,
+  so it lit the whole world all night (the trees glowed). It now has a decay. The street lamps light what stands near
+  them through a light map over the town (`U.lampT`, drawn in `town.js`: a disc under each lamp, smaller ones at front
+  doors and shopfronts), read by every `weather()` material. The screen's night sky gives the town a little blue light.
+- **The buildings** (`town.js`, the wall shader and the extras): walls are brick (running bond, each brick its own
+  shade), lap siding with corner boards, or render, on a concrete footing. Windows sit one to a bay at sill height, with
+  frames, sills, glazing bars and glass that holds the sky; some are half blinded and lit at night. Some houses have
+  shutters, and a house's side walls have windows only in alternate bays. Gable ends are in the wall's colour under
+  white fascia and rake boards. About 200 suburban houses have an attached garage with a panelled door and a drive to
+  it. Flats have balconies on the front and a glazed entrance, and turning circles are round discs.
+- **The bar**: one row, each button naming its state or its next step (the cut, the clock, the next hour, the weather,
+  the season, the strike); M steps the moon, 1 to 4 pick the cut and 5 to 8 the hour, and the sortie is a view.
 - **The third list, five hundred** (`props.js`, `ideas-town.js`, `ideas-works.js`; numbered in
   `src/paradise/IDEAS-500.md`): each idea a row (a name, where it stands, when it shows, how it moves, its shapes)
   that `props.js` places: in the front yards, the back yards, beside the houses, on the roofs, along the walks,

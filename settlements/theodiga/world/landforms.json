@@ -1,0 +1,40 @@
+{
+ "format": "krator-landforms",
+ "version": 1,
+ "key": "5.1e54",
+ "frame": "theodiga_dam",
+ "note": "Theodiga's shelf, its laid-back slope and the dock village's quay (settlements/theodiga/PLAN-PROVINCE.md section 2a; the owner, 2026-12-14: 'approve as proposed', the slope 'cap at 0.8'). Outlines are in the dam's frame at the world's scale (xa_dam.gd: u east across the span from the axis, w downstream, metres), so the shelf follows the dam if it is rebuilt; heights over the crest (the foot + the page's crest x DAM_S) or over Lake Theodiga's level. Kinds: bench (inside the outline the ground is set to its level, falling `fall` per metre of u from u0 toward the gorge; cut_only only lowers it; face_slope, when given, holds the ground outside within that slope of the level, cut only) and layback (inside the outline no slope is steeper than max_slope: the ground is cut down from its lowest points, never filled; its cut eases out over the region's one ease past the outline; floor_over and floor_m, when given, its floor: ground under it is not laid back). Godot reads godot/data/theodiga/landforms.json, a copy of this file; tools/scale-model/edit_554_theodiga_shelf.py adds the records to the model's landforms.json. godot/krator/xa_region_ground.gd set_theodiga_terrace stamps them.",
+ "landforms": [
+  {
+   "id": "lf_theodiga_shelf",
+   "kind": "bench",
+   "outline_uw": [[270, 40], [265, 80], [265, 120], [270, 160], [285, 200], [305, 240], [320, 280], [330, 320], [340, 360], [345, 400], [350, 440], [355, 480], [410, 480], [410, 440], [400, 400], [390, 360], [380, 320], [365, 280], [350, 240], [340, 200], [320, 160], [310, 120], [300, 80], [285, 40]],
+   "over": "crest",
+   "level_m": 28.0,
+   "fall": 0.015,
+   "u0": 265,
+   "note": "The town's shelf on the canyon's rim (the owner, 2026-12-14, option b: 'shrink the shelf'): the natural rim flat downstream of the dam's east end, 26-30 m over the crest, about 40-60 m wide, running from u 265-300 at w 40 to u 355-410 at w 480, set at +28 over the crest (the flat's own level, so it is nearly free: a few metres cut and filled), rising 1.5% away from the gorge so it drains to it. The town climbs the slope east of it in terraces (the layback, and the houses' undercrofts)"
+  },
+  {
+   "id": "lf_theodiga_terraces",
+   "kind": "layback",
+   "outline_uw": [[265, 20], [620, 20], [700, 260], [660, 560], [350, 540], [265, 120]],
+   "max_slope": 0.8,
+   "floor_over": "crest",
+   "floor_m": 28.0,
+   "note": "The slope east of the shelf, which the town climbs in terraces (Atitlan's slope forms: the houses take the drop in their undercrofts). The drawn slope is about 0.75 already; this caps it at 0.8 (about 39 degrees) as a backstop where it is steeper, cut only, laid back up from its floor (+28 over the crest, the shelf's level): ground under the floor (the fall to the gorge) neither starts the slope nor is cut. Replaces the 2026-12-14 outline that cut about 61 Mm3 with the shelf at the crest (the owner chose to shrink the shelf)"
+  },
+  {
+   "id": "lf_theodiga_quay",
+   "kind": "bench",
+   "outline_uw": [[282, -880], [372, -880], [380, -700], [282, -700]],
+   "over": "lake",
+   "level_m": 2.0,
+   "fall": 0.0,
+   "u0": 282,
+   "cut_only": true,
+   "face_slope": 0.8,
+   "note": "The dock village's quay, cut into Lake Theodiga's east shore by the Ais Drai's mouth, 2 m over the water; its west edge the shore wall's own drop into deep water (a quay wall), its face up the slope at 0.8. Cut only, so it never fills the river's channel or the lake"
+  }
+ ]
+}

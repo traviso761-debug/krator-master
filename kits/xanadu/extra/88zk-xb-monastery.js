@@ -100,6 +100,7 @@ function buildXbRange(G,o){reseed(36495+(o.v|0));const X=XB_RANGE,n=o.n||8,cw=X.
  const gz0=D*k0/2,gz1=D/2+1.0;vB('xbJunB',0,h0-.12,(gz0+gz1)/2,W*k0,.12,gz1-gz0,0,XB_COL.jun);
  for(let i=0;i<=8;i++)vB('xbJunB',-W*k0/2+.2+i*(W*k0-.4)/8,h0-.32,(gz0+gz1)/2,.14,.2,gz1-gz0,0,XB_COL.jun);
  kput('vRope',[W*k0/2-.1,h0+.95,gz1-.05],qEuler(0,0,Math.PI/2),[.03,W*k0-.2,.03],xC(0x6a5a48));
+ for(let i=0;i<=8;i++)vB('xbJunB',-W*k0/2+.2+i*(W*k0-.4)/8,h0,gz1-.05,.08,.97,.08,0,XB_COL.jun);   /* the rail's stanchions on the beams' ends */
  for(const u of[-W*k0/2+.6,W*k0/2-.6])kput('vRope',[u,.15,gz1],null,[.03,h0-.3,.03],xC(0x6a5a48));
  vnReg('the ronin\'s range ('+n+' cells)',0,0,W/2,top+.5);
  if(HC){vnHollowFlush(HC);const item=xbRangeItem(n,stage);vnIxStructure(HC,item);const K=xbDoorCut();

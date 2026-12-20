@@ -59,8 +59,10 @@ func setup(p_scene: Node3D, p_ground: RefCounted, p_cam: Camera3D) -> bool:
 	RenderingServer.global_shader_parameter_set("atm_snowline", float((m.get("climate", {}) as Dictionary).get("snowline_m", 99999.0)))
 	_keep_outs()
 	# THE LIBRARY ON A WORKER (2.7 s warm from the cook's cache, 12 s cold: krator/cook.gd), so the scene opens at once and the
-	# plants stand when it is read. The read needs the main thread's frames (a join from the main thread deadlocks it), so it
-	# fills a helper of this script, never this node: nothing joins it, and a scene closed mid-read leaves only the helper
+	# plants stand when it is read. The read needs the main thread's frames (a plain join from the main thread deadlocks it),
+	# so it fills a helper of this script, never this node, and is joined only with the render server pumped
+	# (krator/kworkers.gd): in _adopt_lib once it is done, and, tracked, by the KRunGuard autoload as the tree closes when
+	# the scene quits mid-read (left to the engine's own join it waited on it for ever: the 2026-12-15 test hangs)
 	if not FileAccess.file_exists(_lib_dir() + "protos.json") and not FileAccess.file_exists(_lib_dir() + "flora/protos.json"):
 		push_warning("flora: no library at %s" % _lib_dir())
 		return false
@@ -69,62 +71,95 @@ func setup(p_scene: Node3D, p_ground: RefCounted, p_cam: Camera3D) -> bool:
 	_lib_helper = h
 	_lib_task = WorkerThreadPool.add_task(func() -> void:
 		var t0 := Time.get_ticks_msec()
-		h.set("lib_ok", h.call("_load_lib"))
-		if bool(h.get("lib_ok")):
+		# a quit mid-read stops at the next step (KWorkers.drain sets cancelled() before it joins): what is read is dropped
+		var KW: GDScript = preload("res://krator/kworkers.gd")
+		# THE LIBRARY'S CACHE (krator/kbuild_cache.gd; 2026-12-17): the read and every pass below come out the same each
+		# launch (about a minute), so their result is kept on disk, keyed by the library's files, the stations' masks and
+		# data, the texture folders, the switches, the VRAM mode and the scripts' text; each map file the passes read
+		# (KratorCook's read log) is checked again before an entry is used. KRATOR_XA_CACHE=0 off (headless: off unless =1)
+		var KBC: GDScript = preload("res://krator/kbuild_cache.gd")
+		var ck := ""
+		var hit := false
+		if KBC.enabled():
+			var repo_l := ProjectSettings.globalize_path("res://..").simplify_path().trim_suffix("/")
+			ck = KBC.key(["xa_flora library", h.call("_lib_dir"), KBC.dir_stat(h.call("_lib_dir")),
+				KBC.dir_stat("res://data/xanadu-sphere/biomes"), KBC.dir_stat("res://data/biome-testbed/opalvalley"),
+				KBC.dir_stat(repo_l + "/biomes/xanadu/tex"), KBC.dir_stat(repo_l + "/core/materials/library"),
+				KBC.env(["KRATOR_XA_SKIP", "KRATOR_XA_PASS"]), KratorKmat.vram_mode()])
+			# (the KLPLANT swap's switches are not in the key: the swap runs after the cache, every launch, on what it holds)
+			hit = bool(h.call("_lib_from_cache", KBC.load_entry(LIB_CACHE, ck)))
+			if not hit:
+				KratorCook.log_begin()
+		if not hit:
+			h.set("lib_ok", h.call("_load_lib"))
+		if not hit and bool(h.get("lib_ok")) and not KW.cancelled():
 			h.call("_prune_foreign_protos")
 			var skip_w := OS.get_environment("KRATOR_XA_SKIP").split(",", false)
-			# KLPLANT'S TREES IN PLACE OF THE KIT'S (krator/lplant/lplant_swap.gd), on by default (the owner, 2026-12-17):
-			# KRATOR_LPLANT_TREES=0 keeps the kit's, <species>,... swaps only those. Swapped here, on the library's worker: the
-			# prototypes it replaces are set aside while the passes below run (they polished meshes the swap then threw away),
-			# and the variants come from the disk cache (krator/lplant/lplant_lib.gd) once baked
-			var lt_env := OS.get_environment("KRATOR_LPLANT_TREES")
-			var lt_sp := PackedStringArray(["*"]) if lt_env == "" else lt_env.split(",", false)
-			var lp_job: Array = []
-			var lp_aside := {}
-			if lt_env != "0" and not lt_sp.is_empty():
-				lp_job = Swap.plan(h.get("protos"), h.get("by_species"), Swap.keys_for(lt_sp))
-				var P: Dictionary = h.get("protos")
-				for j_v: Variant in lp_job:
-					var pk := str((j_v as Array)[1])
-					lp_aside[pk] = P[pk]
-					P.erase(pk)
+			var steps: Array[Callable] = []
 			if OS.get_environment("KRATOR_XA_PASS") != "0":
 				if not skip_w.has("cypress"):
-					h.call("_clean_cypress_cones")
+					steps.append(func() -> void: h.call("_clean_cypress_cones"))
 				if not skip_w.has("soft"):
-					h.call("_soften_lib")
+					steps.append(func() -> void: h.call("_soften_lib"))
 				if not skip_w.has("trumpet"):
-					h.call("_upgrade_trumpets", not skip_w.has("libtex"))
+					steps.append(func() -> void: h.call("_upgrade_trumpets", not skip_w.has("libtex")))
 				if not skip_w.has("palm"):
-					h.call("_upgrade_palms", not skip_w.has("libtex") and not skip_w.has("libleaf"))
-				h.call("_stretch_ribbons", not skip_w.has("libtex"))
-				h.call("_upgrade_crowns", not skip_w.has("libtex") and not skip_w.has("libleaf"))
+					steps.append(func() -> void: h.call("_upgrade_palms", not skip_w.has("libtex") and not skip_w.has("libleaf")))
+				steps.append(func() -> void: h.call("_stretch_ribbons", not skip_w.has("libtex")))
+				steps.append(func() -> void: h.call("_upgrade_crowns", not skip_w.has("libtex") and not skip_w.has("libleaf")))
 				if not skip_w.has("oriental"):
-					h.set("oriental_stats", XaOrientalFlora.build_prototypes(h.get("protos"), h.get("by_species")))
+					steps.append(func() -> void: h.set("oriental_stats", XaOrientalFlora.build_prototypes(h.get("protos"), h.get("by_species"))))
 				if not skip_w.has("stations"):
-					h.set("station_stats", XaStationFlora.build_prototypes(h.get("protos"), h.get("by_species")))
-					h.call("_add_kin")
-				if not skip_w.has("opal") and XaOpal.load_mask():
-					h.set("opal_stats", XaOpal.build_protos(h.get("protos"), h.get("by_species")))
-					var lpop_env := OS.get_environment("KRATOR_LPLANT_OPAL").strip_edges()
-					if lpop_env != "" and lpop_env != "0":
-						var op_sp := PackedStringArray(["*"]) if lpop_env == "1" else lpop_env.split(",", false)
-						var op_job := Swap.plan(h.get("protos"), h.get("by_species"), Swap.keys_for(op_sp, "op."), "op.", Swap.STAGE_TIERS)
-						if not op_job.is_empty():
-							var op_t0 := Time.get_ticks_msec()
-							h.set("_opal_lp_baked", Swap.bake(op_job, 7))
-							h.set("_opal_lp_ms", Time.get_ticks_msec() - op_t0)
-				if not skip_w.has("gh") and XaGH.load_mask():
-					h.set("gh_stats", XaGH.build_protos(h.get("protos"), h.get("by_species")))
-			if not lp_job.is_empty():
-				var t1 := Time.get_ticks_msec()
-				(h.get("protos") as Dictionary).merge(lp_aside, true)
-				var c0 := int(KLPlantLibS.disk_stats["hits"])
-				var st: Dictionary = Swap.adopt(h.get("protos"), Swap.bake(lp_job, 7))
-				st["ms"] = Time.get_ticks_msec() - t1
-				st["cache_hits"] = int(KLPlantLibS.disk_stats["hits"]) - c0
-				h.set("lplant_stats", st)
+					steps.append(func() -> void: h.set("station_stats", XaStationFlora.build_prototypes(h.get("protos"), h.get("by_species"))))
+					steps.append(func() -> void: h.call("_add_kin"))
+				if not skip_w.has("opal"):
+					steps.append(func() -> void:
+						if XaOpal.load_mask():
+							h.set("opal_stats", XaOpal.build_protos(h.get("protos"), h.get("by_species"))))
+				if not skip_w.has("gh"):
+					steps.append(func() -> void:
+						if XaGH.load_mask():
+							h.set("gh_stats", XaGH.build_protos(h.get("protos"), h.get("by_species"))))
+			for st: Callable in steps:
+				if KW.cancelled():
+					break
+				st.call()
+		if ck != "" and not hit:
+			var deps: PackedStringArray = KratorCook.log_end()
+			if bool(h.get("lib_ok")) and not KW.cancelled():
+				h.call("_lib_to_cache", ck, KBC.deps(deps))
+		# ==== AFTER THE LIBRARY: cached or built ====
+		# what must run every launch on the library as read or built (the KLPLANT tree swap, kind-goldwasser's branch: plan,
+		# bake and adopt on protos and by_species) goes here, not above: the cache holds the library before it
+		if bool(h.get("lib_ok")) and not KW.cancelled():
+			# KLPLANT'S TREES IN PLACE OF THE KIT'S (krator/lplant/lplant_swap.gd), on by default (the owner, 2026-12-17):
+			# KRATOR_LPLANT_TREES=0 keeps the kit's, <species>,... swaps only those; the variants come from KLPLANT's own disk
+			# cache (krator/lplant/lplant_lib.gd) once baked. (Before the library's cache the replaced prototypes were set aside
+			# while the passes ran; the passes now run only on a cold launch, so they see the whole library, as the cache holds it)
+			var lt_env := OS.get_environment("KRATOR_LPLANT_TREES")
+			var lt_sp := PackedStringArray(["*"]) if lt_env == "" else lt_env.split(",", false)
+			if lt_env != "0" and not lt_sp.is_empty():
+				var lp_job: Array = Swap.plan(h.get("protos"), h.get("by_species"), Swap.keys_for(lt_sp))
+				if not lp_job.is_empty():
+					var t1 := Time.get_ticks_msec()
+					var c0 := int(KLPlantLibS.disk_stats["hits"])
+					var lp_st: Dictionary = Swap.adopt(h.get("protos"), Swap.bake(lp_job, 7))
+					lp_st["ms"] = Time.get_ticks_msec() - t1
+					lp_st["cache_hits"] = int(KLPlantLibS.disk_stats["hits"]) - c0
+					h.set("lplant_stats", lp_st)
+			# Opal Valley's natives on KLPLANT (KRATOR_LPLANT_OPAL=1 or <species>,...; off by default): baked here, adopted
+			# in _adopt_lib after the dresser. The mask is read on a hit too (_lib_from_cache), so loaded() holds either way
+			var lpop_env := OS.get_environment("KRATOR_LPLANT_OPAL").strip_edges()
+			if lpop_env != "" and lpop_env != "0" and XaOpal.loaded() \
+					and not OS.get_environment("KRATOR_XA_SKIP").split(",", false).has("opal"):
+				var op_sp := PackedStringArray(["*"]) if lpop_env == "1" else lpop_env.split(",", false)
+				var op_job := Swap.plan(h.get("protos"), h.get("by_species"), Swap.keys_for(op_sp, "op."), "op.", Swap.STAGE_TIERS)
+				if not op_job.is_empty():
+					var op_t0 := Time.get_ticks_msec()
+					h.set("_opal_lp_baked", Swap.bake(op_job, 7))
+					h.set("_opal_lp_ms", Time.get_ticks_msec() - op_t0)
 		h.set("lib_ms", Time.get_ticks_msec() - t0))
+	preload("res://krator/kworkers.gd").track(_lib_task, "xa_flora library read")
 	return true
 
 
@@ -132,6 +167,166 @@ var lib_ok := false                 # the library read
 var lib_ms := -1
 var _lib_task := -1
 var _lib_helper: Node3D = null
+var lib_cached := false             # the library came from the build cache (krator/kbuild_cache.gd)
+
+
+## THE LIBRARY'S CACHE ENTRY: the prototypes, the species and each pass's stats, and the map files the passes read with their
+## hashes (deps). Its meshes, materials and maps are the entry's own (one binary resource), shared as they were shared
+const LIB_CACHE := "xa_flora_lib"
+const LIB_STATS := ["cypress_stats", "soft_stats", "trumpet_stats", "palm_stats", "ribbon_stats", "crown_stats", "oriental_stats",
+	"station_stats", "opal_stats", "gh_stats"]
+
+
+func _lib_to_cache(ck: String, deps: Dictionary) -> void:
+	var KBC: GDScript = preload("res://krator/kbuild_cache.gd")
+	var st := {}
+	for n: String in LIB_STATS:
+		st[n] = get(n)
+	var r := Resource.new()
+	# the passes' static state outside the library goes with it: Opal Valley's floor mix (XaOpal.build_protos); the stations'
+	# masks are read again on a hit (_lib_from_cache)
+	r.set_meta("d", {"protos": protos, "by_species": by_species, "stats": st, "deps": deps, "sig": lib_signature(protos, by_species),
+		"opal_floor_mix": XaOpal.floor_mix.duplicate(true)})
+	var t0 := Time.get_ticks_msec()
+	var b: int = KBC.save_entry(LIB_CACHE, ck, r)
+	print("xa_flora: the library cached (%d MB, %d map files checked) in %d ms" % [b / 1048576, deps.size(), Time.get_ticks_msec() - t0])
+
+
+func _lib_from_cache(r: Resource) -> bool:
+	if r == null or not r.has_meta("d"):
+		return false
+	var d: Dictionary = r.get_meta("d")
+	var KBC: GDScript = preload("res://krator/kbuild_cache.gd")
+	if not (d.get("protos") is Dictionary) or not KBC.deps_ok(d.get("deps")):
+		return false
+	protos = d["protos"]
+	by_species = d["by_species"]
+	for n: String in LIB_STATS:
+		set(n, (d.get("stats", {}) as Dictionary).get(n, {}))
+	# the entry as written: its own signature against the one it was written with (a resource that read back short)
+	if lib_signature(protos, by_species) != str(d.get("sig", "")):
+		protos = {}
+		by_species = {}
+		return false
+	# THE PASSES' STATE OUTSIDE THE LIBRARY, set again (a hit skips the passes): the Opal and God's Hearth placers read their
+	# station masks (XaOpal / XaGH load_mask, which the opal and gh passes call) and Opal's floor mix. Without them a warm launch
+	# placed Xanadu's understory where Opal Valley's own floor stands (2026-12-19: 376 clusters of op* species swapped)
+	var masks_ok := true
+	if not opal_stats.is_empty():
+		masks_ok = XaOpal.load_mask() and d.get("opal_floor_mix") is Dictionary and not (d["opal_floor_mix"] as Dictionary).is_empty()
+		if masks_ok:
+			XaOpal.floor_mix = (d["opal_floor_mix"] as Dictionary).duplicate(true)
+	if masks_ok and not gh_stats.is_empty():
+		masks_ok = XaGH.load_mask()
+	if not masks_ok:
+		protos = {}
+		by_species = {}
+		for n2: String in LIB_STATS:
+			set(n2, {})
+		return false
+	lib_ok = not protos.is_empty()
+	lib_cached = lib_ok
+	return lib_ok
+
+
+## KRATOR_XA_LIB_DUMP=<file prefix>: the library written out part by part (its flags, the mesh's sizes, the material's shader and
+## every parameter, a texture by its size) at `stage`, to <prefix>-<stage>.txt, one line a part in key order: a cold and a warm
+## launch's dumps diff to what the build cache changed
+func _dump_lib(stage: String) -> void:
+	var pre := OS.get_environment("KRATOR_XA_LIB_DUMP")
+	if pre == "" or not lib_ok:
+		return
+	var lines: PackedStringArray = []
+	var ord := {}
+	var ks: Array = protos.keys()
+	ks.sort()
+	for pkey: String in ks:
+		var pi := 0
+		for pt_v: Variant in (protos[pkey]["parts"] as Array):
+			var pt: Dictionary = pt_v
+			var flags: PackedStringArray = []
+			for fk: Variant in pt.keys():
+				if fk != "mesh" and fk != "material":
+					flags.append("%s=%s" % [fk, str(pt[fk]) if not (pt[fk] is Object) else (pt[fk] as Object).get_class()])
+			flags.sort()
+			var m := pt.get("mesh") as Mesh
+			var ms := "null"
+			if m != null:
+				ms = "%d surf" % m.get_surface_count()
+				for s in m.get_surface_count():
+					var a: Array = m.surface_get_arrays(s)
+					ms += " %d/%d" % [(a[Mesh.ARRAY_VERTEX] as PackedVector3Array).size(), (a[Mesh.ARRAY_INDEX] as PackedInt32Array).size() if a[Mesh.ARRAY_INDEX] != null else 0]
+					ms += " smat:" + ("-" if m.surface_get_material(s) == null else m.surface_get_material(s).get_class())
+			var mat: Variant = pt.get("material")
+			var mt := "null"
+			if mat is ShaderMaterial:
+				var sm := mat as ShaderMaterial
+				var pp: PackedStringArray = []
+				if sm.shader != null:
+					for u: Dictionary in sm.shader.get_shader_uniform_list():
+						var v: Variant = sm.get_shader_parameter(u["name"])
+						if v is Texture2D:
+							v = "tex%dx%d" % [(v as Texture2D).get_width(), (v as Texture2D).get_height()]
+						elif v is Object:
+							v = (v as Object).get_class()
+						pp.append("%s=%s" % [u["name"], str(v)])
+				if not ord.has(sm.get_instance_id()):
+					ord[sm.get_instance_id()] = ord.size()
+				mt = "m%d %s{%s} next:%s prio:%d" % [int(ord[sm.get_instance_id()]), sm.shader.resource_path if sm.shader != null else "-", ",".join(pp),
+					"-" if sm.next_pass == null else sm.next_pass.get_class(), sm.render_priority]
+			elif mat is Object:
+				mt = (mat as Object).get_class()
+			lines.append("%s #%d | %s | %s | %s" % [pkey, pi, ",".join(flags), ms, mt])
+			pi += 1
+	var f := FileAccess.open("%s-%s.txt" % [pre, stage], FileAccess.WRITE)
+	if f != null:
+		f.store_string("\n".join(lines))
+		f.close()
+		print("xa_flora: the library dumped (%s, %d parts)" % [stage, lines.size()])
+
+
+## the library as a hash: every prototype's key, its parts' meshes (surfaces, vertex and index counts, the AABB), materials'
+## classes and flags, and the species' lists. The same library built and cached must give the same signature
+static func lib_signature(p: Dictionary, b: Dictionary) -> String:
+	var ctx := HashingContext.new()
+	ctx.start(HashingContext.HASH_MD5)
+	var keys: Array = p.keys()
+	keys.sort()
+	for k: Variant in keys:
+		var pr: Dictionary = p[k]
+		var s := str(k) + "|" + str(pr.get("H", "")) + "|" + str(pr.get("crown_r", ""))
+		for part_v: Variant in (pr.get("parts", []) as Array):
+			var part: Dictionary = part_v
+			var m: Variant = part.get("mesh")
+			if m is ArrayMesh:
+				var am: ArrayMesh = m
+				s += "|m%d" % am.get_surface_count()
+				for si in am.get_surface_count():
+					s += ",%d/%d" % [am.surface_get_array_len(si), am.surface_get_array_index_len(si)]
+				var ab := am.get_aabb()
+				s += ",%.3f,%.3f,%.3f,%.3f,%.3f,%.3f" % [ab.position.x, ab.position.y, ab.position.z, ab.size.x, ab.size.y, ab.size.z]
+			var mt: Variant = part.get("material")
+			s += "|" + (str((mt as Material).get_class()) if mt is Material else "-") + str(part.get("use_colors", ""))
+		ctx.update(s.to_utf8_buffer())
+	var sp: Array = b.keys()
+	sp.sort()
+	for k2: Variant in sp:
+		ctx.update((str(k2) + str(b[k2])).to_utf8_buffer())
+	return ctx.finish().hex_encode()
+
+
+## the library's size, for the prints: prototypes, parts, vertices
+static func lib_counts(p: Dictionary) -> Vector3i:
+	var n_parts := 0
+	var n_v := 0
+	for pr_v: Variant in p.values():
+		for part_v: Variant in ((pr_v as Dictionary).get("parts", []) as Array):
+			n_parts += 1
+			var m: Variant = (part_v as Dictionary).get("mesh")
+			if m is ArrayMesh:
+				for si in (m as ArrayMesh).get_surface_count():
+					n_v += (m as ArrayMesh).surface_get_array_len(si)
+	return Vector3i(p.size(), n_parts, n_v)
 
 
 ## Drop non-Xanadu (Oidong / High Rift) prototypes that ov_flora._load_lib left in `protos` (520 items, 1.67M solid vertices
@@ -150,12 +345,17 @@ func _prune_foreign_protos() -> void:
 
 ## the helper's read done: its prototypes are this node's, and the first lattice is asked for
 func _adopt_lib() -> void:
-	WorkerThreadPool.wait_for_task_completion(_lib_task)
+	preload("res://krator/kworkers.gd").join(_lib_task, "xa_flora library read")
 	_lib_task = -1
 	lib_ok = bool(_lib_helper.get("lib_ok"))
 	lib_ms = int(_lib_helper.get("lib_ms"))
 	protos = _lib_helper.get("protos")
 	by_species = _lib_helper.get("by_species")
+	lib_cached = bool(_lib_helper.get("lib_cached"))
+	if lib_ok:
+		var lc := lib_counts(protos)
+		print("xa_flora: the library %s in %d ms: %d prototypes, %d parts, %d vertices, signature %s" % ["read from the build cache" if lib_cached else "built",
+			lib_ms, lc.x, lc.y, lc.z, lib_signature(protos, by_species)])
 	cypress_stats = _lib_helper.get("cypress_stats")
 	soft_stats = _lib_helper.get("soft_stats")
 	trumpet_stats = _lib_helper.get("trumpet_stats")
@@ -206,9 +406,11 @@ func _adopt_lib() -> void:
 			lplant_far.merge(op_far, true)
 		print("xa_flora: lplant opal: %d prototypes of %d species, %d triangles (old %d), in %d ms on worker, %d far impostors" % [op_st["protos"], op_st["species"], op_st["tris"], op_st["kit_tris"], op_lp_ms, op_far.size()])
 	# KRATOR_XA_PASS=0 draws the library as it came (the look pass's before shots)
+	_dump_lib("adopted")
 	if lib_ok and OS.get_environment("KRATOR_XA_PASS") != "0":
 		_dress_lib()
 		_ensure_dream_air()
+	_dump_lib("dressed")
 	# a lattice asked for while the library read was placed from no species: dropped, and the eye's asked for again (waited
 	# on before the library grows below: that lattice reads protos and by_species on its worker)
 	if _task != -1:
@@ -221,9 +423,35 @@ func _adopt_lib() -> void:
 		var repo_oh := ProjectSettings.globalize_path("res://..").simplify_path().trim_suffix("/")
 		_oh_lib = {}
 		_oh_task = WorkerThreadPool.add_task(func() -> void:
+			# (the build cache as the library's: the masks, the texture folders, the switches, the scripts; its map reads checked)
+			var KBC: GDScript = preload("res://krator/kbuild_cache.gd")
+			var ck_oh := ""
 			var P := {}
 			var B := {}
-			var st := XaOH.build_protos(P, B, repo_oh, {})
+			var st := {}
+			var oh_hit := false
+			if KBC.enabled():
+				ck_oh = KBC.key(["xa_oh protos", KBC.dir_stat("res://data/xanadu-sphere/biomes"), KBC.dir_stat(repo_oh + "/core/materials/library"),
+					KBC.args(), KratorKmat.vram_mode()])
+				var r: Resource = KBC.load_entry("xa_oh_protos", ck_oh)
+				var d: Dictionary = r.get_meta("d") if r != null and r.has_meta("d") else {}
+				if d.get("protos") is Dictionary and KBC.deps_ok(d.get("deps")) \
+						and lib_signature(d["protos"], d["by_species"]) == str(d.get("sig", "")):
+					P = d["protos"]
+					B = d["by_species"]
+					st = (d.get("stats", {}) as Dictionary).duplicate()
+					st["cached"] = true
+					oh_hit = true
+				else:
+					KratorCook.log_begin()
+			if not oh_hit:
+				st = XaOH.build_protos(P, B, repo_oh, {})
+				if ck_oh != "":
+					var deps: Dictionary = KBC.deps(KratorCook.log_end())
+					var rs := Resource.new()
+					rs.set_meta("d", {"protos": P, "by_species": B, "stats": st, "deps": deps, "sig": lib_signature(P, B)})
+					KBC.save_entry("xa_oh_protos", ck_oh, rs)
+			# the KLPLANT swap after the cache, on a hit or a build (the cache holds the library before it)
 			var oh_lp_st := {}
 			var oh_lp_ms := 0
 			var lpo_env := OS.get_environment("KRATOR_LPLANT_OIDONG").strip_edges()
@@ -2219,7 +2447,9 @@ const BARK_PBR := {
 
 const CARD_LIB := {
 	"lotus": ["lotus.albedo.webp", Rect2(0.021, 0.361, 0.314, 0.273), true, 0.0],
-	"bloom": ["bloom.albedo.webp", Rect2(0.037, 0.305, 0.440, 0.340), true, 0.0],
+	# the whole flower with a clear margin (2026-12-14: the old cell, 0.037, 0.305, 0.440, 0.340, cut its right and lower edges
+	# straight and was 77% opaque white, so the owner saw square cards in the meadow, 2.webp)
+	"bloom": ["bloom.albedo.webp", Rect2(0.016, 0.282, 0.505, 0.398), true, 0.0],
 	"orchid": ["orchid.albedo.webp", Rect2(0.352, 0.316, 0.296, 0.332), true, 0.0],
 	"star": ["star.albedo.webp", Rect2(0.342, 0.318, 0.314, 0.365), true, 0.0],
 	"anemone": ["anemone.albedo.webp", Rect2(0.340, 0.025, 0.320, 0.308), true, 0.0],
@@ -2287,6 +2517,7 @@ static func _cook_grey_tex(path: String, cache: Dictionary) -> Texture2D:
 	if _is_lfs_or_missing(path):
 		cache[key] = null
 		return null
+	KratorCook.note_read(path)
 	var img := Image.load_from_file(path)
 	if img == null or img.is_empty():
 		cache[key] = null
@@ -3610,9 +3841,42 @@ func _compute_staged_lattice(centre: Vector2) -> Dictionary:
 	return {"centre": centre, "pools": out, "n": n, "stages": stg_n, "opal": opal_tally, "gh": gh_tally, "oh": oh_tally, "excl_bins": excl_bins}
 
 
+## OUT OF THE RIVERS (2026-12-15): the lattices keep out of lakes and the baked wet field's wettest cells, but the drawn rivers
+## are carved where that 32 m grid does not see them, and widened by their flow (xa_region_ground.river_widths): trees, flowers
+## and stones stood in the water. Every placed instance whose foot lies in a carved river's water or within RIV_PAD m of its edge
+## is dropped here, whichever pass placed it; the lotus pads float on the lakes and keep their places. Returns the count
+const RIV_PAD := 0.6
+
+
+func _drop_in_river(P: Dictionary) -> int:
+	if region == null or not region.has_method("in_river") or OS.get_cmdline_user_args().has("--flora-in-rivers"):
+		return 0
+	var dropped := 0
+	for pkey: String in P.keys():
+		if pkey.contains("lotus") or pkey.contains("oppad"):
+			continue
+		var buf: PackedFloat32Array = P[pkey]
+		var keep := PackedFloat32Array()
+		var nk := 0
+		for k in int(buf.size() / 12):
+			if bool(region.call("in_river", buf[k * 12 + 3], buf[k * 12 + 11], RIV_PAD)):
+				dropped += 1
+				continue
+			if keep.is_empty():
+				keep.resize(buf.size())
+			for q in 12:
+				keep[nk * 12 + q] = buf[k * 12 + q]
+			nk += 1
+		if nk * 12 != buf.size():
+			keep.resize(nk * 12)
+			P[pkey] = keep
+	return dropped
+
+
 ## the Vale's lattice, then (still on the worker) each prototype's buffer split by tile: R["tiles"], tkey -> [pkey, buffer, box]
 func _compute(centre: Vector2) -> Dictionary:
 	var R: Dictionary = super._compute(centre) if OS.get_environment("KRATOR_XA_PASS") == "0" else _compute_staged_lattice(centre)
+	R["in_river"] = _drop_in_river(R["pools"])
 	if UNTILED:
 		return R
 	var P: Dictionary = R["pools"]
@@ -3710,6 +3974,21 @@ func _apply(R: Dictionary) -> void:
 			mmi.position = Vector3.ZERO
 			mmi.custom_aabb = e[2]
 			mmi.visible = cnt > 0
+	# KRATOR_XA_LIB_DUMP: the lattice as applied (each tile's prototype, its count and its buffer's hash), appended a line a tile
+	if OS.get_environment("KRATOR_XA_LIB_DUMP") != "":
+		var tl: PackedStringArray = ["centre %s n %s" % [str(R["centre"]), str(R["n"])]]
+		var tks: Array = T.keys()
+		tks.sort()
+		for tkey: String in tks:
+			var e2: Array = T[tkey]
+			tl.append("%s %s %d %s" % [tkey, str(e2[0]), int((e2[1] as PackedFloat32Array).size() / 12),
+				str(hash(e2[1]))])
+		var fl := FileAccess.open("%s-lattice.txt" % OS.get_environment("KRATOR_XA_LIB_DUMP"),
+			FileAccess.READ_WRITE if FileAccess.file_exists("%s-lattice.txt" % OS.get_environment("KRATOR_XA_LIB_DUMP")) else FileAccess.WRITE)
+		if fl != null:
+			fl.seek_end()
+			fl.store_string("\n".join(tl) + "\n----\n")
+			fl.close()
 	counts["trees"] = int((R["n"] as Dictionary)["trees"])
 	counts["clusters"] = int((R["n"] as Dictionary)["clusters"])
 	counts["planted"] = int((R["n"] as Dictionary).get("planted", 0))
@@ -3786,7 +4065,7 @@ func _merge_oh() -> void:
 func _exit_tree() -> void:
 	RenderingServer.global_shader_parameter_set("atm_snowline", 99999.0)
 	if _oh_task != -1:
-		WorkerThreadPool.wait_for_task_completion(_oh_task)
+		preload("res://krator/kworkers.gd").join(_oh_task)
 		_oh_task = -1
 	if _dream_air != null and is_instance_valid(_dream_air):
 		_dream_air.queue_free()

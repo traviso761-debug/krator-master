@@ -76,8 +76,55 @@ func _run() -> void:
 		"stalls=%d" % (interiors.market_stalls.size() if interiors != null else -1))
 	ok("10 interactive KratorHeroStationRig stations + 48 flyers + 14 climbing spiders",
 		fauna != null and fauna.stations.size() >= 9 and fauna.flyers.size() == 48 and fauna.climbing_spiders.size() == 14)
-	ok("8 forest-floor precincts + 4 seasonal KCAMP clan grounds + Yuni oil enclave",
-		layout != null and layout.ground_precincts.size() == 8 and layout.clan_camps.size() == 4 and not layout.geomancer_enclave.is_empty())
+	ok("10 forest-floor precincts (incl. the 2 Queue 3 venues) + 4 seasonal KCAMP clan grounds + Yuni oil enclave",
+		layout != null and layout.ground_precincts.size() == 10 and layout.clan_camps.size() == 4 and not layout.geomancer_enclave.is_empty())
+
+	# 1b. Systemic venues (Queue 3): the Free-Soil moot court and the Longcrawler transshipment staging are precincts whose
+	# building is a sim place (a workstation and a store hold, as every forest-floor building is here), on a trail into the
+	# nav graph, their boxes clear of every other ground building; the overlap test catches a box laid on the court (negative).
+	var gb_boxes: Array = []
+	for pr_v: Variant in layout.ground_precincts:
+		var pr: Dictionary = pr_v
+		var bp: Vector3 = pr["pos"]
+		var bl: Array = pr["buildings"]
+		for bi: int in range(bl.size()):
+			var bd: Dictionary = bl[bi]
+			var off: Vector3 = bd["offset"]
+			gb_boxes.append(["%s_%d" % [str(pr["id"]), bi], _mr_box(bp + off, float(bd["yaw"]), _mr_piece_wd(str(bd["proto"])))])
+	var hold_ids: Array = []
+	for ha_v: Variant in interiors.hold_anchors:
+		hold_ids.append(str((ha_v as Dictionary)["id"]))
+	var ws_ids: Array = []
+	for ws_v: Variant in interiors.workstation_slots:
+		ws_ids.append(str((ws_v as Dictionary)["id"]))
+	var venues_seen: Dictionary = {}
+	var venue_info: Array[String] = []
+	var court_box: Array = []
+	for pr2_v: Variant in layout.ground_precincts:
+		var pr2: Dictionary = pr2_v
+		if not pr2.has("venue"):
+			continue
+		var vid: String = str(pr2["id"])
+		var vp: Vector3 = pr2["pos"]
+		var vb: Dictionary = (pr2["buildings"] as Array)[0]
+		var my_box: Array = _mr_box(vp + (vb["offset"] as Vector3), float(vb["yaw"]), _mr_piece_wd(str(vb["proto"])))
+		if str(pr2["venue"]) == "magistrate_court":
+			court_box = my_box
+		var clashes: int = 0
+		for gb_v: Variant in gb_boxes:
+			if str((gb_v as Array)[0]) != vid + "_0" and _mr_boxes_overlap(my_box, (gb_v as Array)[1] as Array):
+				clashes += 1
+		var on_nav: bool = layout.nearest_nav_node(vp, 6.0) >= 0
+		var place_ok: bool = hold_ids.has(vid + "_hold_0") and ws_ids.has(vid + "_ws_0")
+		venues_seen[str(pr2["venue"])] = clashes == 0 and on_nav and place_ok
+		venue_info.append("%s@(%.0f,%.0f) clash=%d nav=%s place=%s" % [vid, vp.x, vp.z, clashes, str(on_nav), str(place_ok)])
+	var neg_caught: bool = false
+	if not court_box.is_empty():
+		var cc0: Vector2 = court_box[0]
+		neg_caught = _mr_boxes_overlap(court_box, _mr_box(Vector3(cc0.x, 0.0, cc0.y), 0.0, Vector2(6.0, 6.0)))
+	ok("Queue 3 venues: Free-Soil moot court + Longcrawler transshipment staging are sim places on the nav, clear of all ground buildings; overlap test catches a box on the court",
+		bool(venues_seen.get("magistrate_court", false)) and bool(venues_seen.get("transshipment_yard", false)) and neg_caught,
+		"%s neg=%s" % [", ".join(venue_info), str(neg_caught)])
 
 	# 2. Zero English Label3D & Sunlight Indoor Isolation
 	var bad_labels: int = _count_english_label3d(mr)
@@ -482,3 +529,44 @@ func _run() -> void:
 	mr.queue_free()
 	await process_frame
 	quit(0 if fails == 0 else 1)
+
+
+func _mr_piece_wd(proto: String) -> Vector2:
+	var sizes: Dictionary = {
+		"br_bldg_river_landing": Vector2(23.5, 28.0), "br_bldg_canoe_shed": Vector2(24.5, 12.0), "br_bldg_butcher": Vector2(21.5, 15.5),
+		"br_bldg_storehouse": Vector2(18.5, 13.0), "br_bldg_fungus_house": Vector2(13.0, 12.5), "br_bldg_tannery": Vector2(26.5, 12.5),
+		"br_bldg_bakehouse": Vector2(18.5, 13.0), "br_bldg_mill": Vector2(16.0, 16.0), "br_bldg_granary": Vector2(16.0, 8.5),
+		"br_bldg_temple": Vector2(19.0, 20.0), "br_bldg_healer": Vector2(19.5, 13.5), "br_bldg_school": Vector2(21.5, 21.5),
+		"br_bldg_raptor_stable": Vector2(23.0, 24.0), "br_bldg_beetle_pen": Vector2(21.5, 23.5), "br_bldg_great_byre": Vector2(30.0, 24.0),
+		"br_bldg_toll_house": Vector2(19.0, 12.5), "br_bldg_hauling_yard": Vector2(25.5, 22.5), "br_tent_council": Vector2(22.0, 19.4),
+		"br_bldg_beast_stage": Vector2(22.0, 18.0),
+	}
+	return sizes.get(proto.split("#")[0], Vector2(20.0, 20.0))
+
+
+## a kit lot's ground box (w along the lot's local x, d along its local z, turned by yaw as KratorMultikitCity lays it)
+func _mr_box(p: Vector3, yaw: float, wd: Vector2) -> Array:
+	var ax := Vector2(cos(yaw), -sin(yaw)) * wd.x * 0.5
+	var az := Vector2(sin(yaw), cos(yaw)) * wd.y * 0.5
+	var c := Vector2(p.x, p.z)
+	return [c - ax - az, c + ax - az, c + ax + az, c - ax + az]
+
+
+func _mr_boxes_overlap(a: Array, b: Array) -> bool:
+	for poly: Array in [a, b]:
+		for i: int in range(4):
+			var e: Vector2 = (poly[(i + 1) % 4] as Vector2) - (poly[i] as Vector2)
+			var n := Vector2(-e.y, e.x).normalized()
+			var amin: float = INF
+			var amax: float = -INF
+			var bmin: float = INF
+			var bmax: float = -INF
+			for q: Vector2 in a:
+				amin = minf(amin, n.dot(q))
+				amax = maxf(amax, n.dot(q))
+			for q2: Vector2 in b:
+				bmin = minf(bmin, n.dot(q2))
+				bmax = maxf(bmax, n.dot(q2))
+			if amax < bmin or bmax < amin:
+				return false
+	return true

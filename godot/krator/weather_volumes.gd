@@ -41,6 +41,10 @@ var reduce_motion := false       # no bolts, no flash (Atmos.reduce_motion too)
 
 var rain: GPUParticles3D
 var splash: GPUParticles3D
+var _crowns := false               # the splashes drawn as crowns (KRainSplash)
+var _kbolt := false                # the last strike drawn by KLightning, the ribbon bolt hidden
+var _cover: KWeatherCover = null   # the ground cover round the eye (KWeatherCover), made when first wanted
+var _cover_kind := ""
 var snow: GPUParticles3D
 var grit: GPUParticles3D
 var collider: GPUParticlesCollisionHeightField3D
@@ -94,6 +98,10 @@ func _ready() -> void:
 	splash.process_material = spm
 	splash.draw_pass_1 = _quad(Vector2(0.09, 0.09), Color(1, 1, 1, 1), BaseMaterial3D.BILLBOARD_ENABLED, true)
 	add_child(splash)
+	# crowns and droplets in place of the discs (krator/fx/rain_splash.gd; KFxSwitch "rain_splash")
+	_crowns = KFxSwitch.on("rain_splash")
+	if _crowns:
+		KRainSplash.apply(splash)
 	# flakes born through the whole column round the eye (not only in a sheet above it), so snow is there the moment it is
 	# asked for and near the camera, where flakes read (the first snow shot, 2026-12-14, showed none: all were still overhead)
 	snow = _box_emitter("Snow", 14000, 14.0, SNOW_BOX, Vector2(0.075, 0.075), Color(0.97, 0.98, 1.0, 0.95), false)
@@ -325,6 +333,8 @@ func _process(dt: float) -> void:
 	if rain.emitting:
 		rain.global_position = cp + Vector3(0, RAIN_BOX * 0.6, 0)
 		rain.amount_ratio = r * (0.35 if lo else 1.0)
+		if _crowns:
+			KRainSplash.set_shown(splash, minf(1.0, r * 1.5))
 		_rain_pm.direction = Vector3(w.x * 0.25, -1.0, w.y * 0.25).normalized()
 	# snow: flakes drift with a third of the wind
 	var s: float = a["snow"]
@@ -365,7 +375,8 @@ func _process(dt: float) -> void:
 	# the bolt fades with the autoload's flash; the thunder rolls in at the speed of sound
 	var fl: float = a["flash"]
 	_bolt_age += dt
-	bolt.visible = _bolt_age < 1.2 and fl > 0.01 and not reduce_motion
+	bolt.visible = _bolt_age < 1.2 and fl > 0.01 and not reduce_motion and not _kbolt
+	_cover_step(a)
 	bolt_mat.albedo_color.a = minf(1.0, fl * 1.5)
 	bolt_light.visible = bolt.visible
 	bolt_light.light_energy = 6.0 * fl if bolt.visible else 0.0
@@ -479,8 +490,38 @@ func _cells_tick(tt: float, cp: Vector3) -> void:
 
 func _exit_tree() -> void:
 	if _task >= 0:
-		WorkerThreadPool.wait_for_task_completion(_task)
+		preload("res://krator/kworkers.gd").join(_task)
 		_task = -1
+
+
+## what the weather leaves on the ground round the eye (krator/fx/weather_cover.gd; KFxSwitch "weather_cover"): snow, ash,
+## sand or rain puddles as the amounts say, built over 20 s, taken away over 15; made the first time it is wanted
+func _cover_step(a: Dictionary) -> void:
+	var want := ""
+	if bool(a.get("on", false)) and tier != "low" and KFxSwitch.on("weather_cover"):
+		if float(a["snow"]) > 0.15:
+			want = "snow"
+		elif float(a["ash"]) > 0.15:
+			want = "ash"
+		elif float(a["dust"]) > 0.3:
+			want = "sand"
+		elif float(a["rain"]) > 0.1:
+			want = "rain"
+		elif float(a["wet"]) > 0.35:
+			want = "wet"
+	if want == _cover_kind:
+		return
+	if want == "":
+		if _cover != null:
+			_cover.unbuild(15.0)
+	else:
+		if _cover == null:
+			_cover = KWeatherCover.spawn(self, cam.global_position if cam != null else Vector3.ZERO, Vector2(60, 60), want)
+			_cover.follow = cam
+		else:
+			_cover.preset(want)
+		_cover.build(0.0, 20.0)
+	_cover_kind = want
 
 
 ## a named storm's strike (atmos.gd emits a bearing and a distance from the camera)
@@ -497,6 +538,11 @@ func strike_at(x: float, z: float, seed_v: int, power: float, ash: bool) -> void
 		return
 	var base := _ground(x, z)
 	var top := maxf(base + cloud_base, base + 200.0)
+	# the strike drawn by KLightning (krator/fx/lightning.gd; KFxSwitch "lightning"): its own channel, re-strikes and light;
+	# the ribbon bolt and its light stay hidden. The flash and the thunder are the same either way
+	_kbolt = KFxSwitch.on("lightning")
+	if _kbolt:
+		KLightning.strike(self, Vector3(x, top, z), Vector3(x, base, z), {"seed": seed_v, "color": LIGHTNING["ash_colour"] if ash else LIGHTNING["colour"]})
 	var segs := bolt_path(seed_v, Vector3(x, top, z), Vector3(x, base, z))
 	bolt.mesh = _bolt_mesh(segs)
 	bolt_mat.albedo_color = LIGHTNING["ash_colour"] if ash else LIGHTNING["colour"]

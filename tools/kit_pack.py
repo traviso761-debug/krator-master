@@ -4337,8 +4337,12 @@ def export_kit_glbs(out_dir, kit_ids=None, max_pieces=0, variants=1, only_keys=N
                 'bundleFile': bf,
                 'packJson': pack_json,
                 'texRel': (rel(pdir) + '/tex') if pdir else None,
-                'glbOut': os.path.join(out_dir, kid + '.glb'),
-                'metaOut': os.path.join(out_dir, kid + '.glb.json'),
+                # written in the temporary folder and moved into place after (_place): a kit GLB is git-ignored and may be
+                # a hard link shared by every worktree, and writing through it would change every checkout's copy
+                'glbOut': os.path.join(td, kid + '.glb'),
+                'metaOut': os.path.join(td, kid + '.glb.json'),
+                'glbFinal': os.path.join(out_dir, kid + '.glb'),
+                'metaFinal': os.path.join(out_dir, kid + '.glb.json'),
                 'noVoidSynth': bool(spec.get('no_void_synth')),
                 'archwayOnlyDoors': bool(spec.get('archway_only_doors')),
                 # a modular piece's seed menu: entries v = 0..N-1, the same houses a town's lot names by v (PLAN-MODULAR-CITIES.md MC9)
@@ -4377,7 +4381,21 @@ def export_kit_glbs(out_dir, kit_ids=None, max_pieces=0, variants=1, only_keys=N
                 pmeta['lighting'] = AKL.anchor_proto_lighting(pkey, pmeta, prims_by_node.get(pmeta.get('node', ''), []))
             with open(it['metaOut'], 'w', encoding='utf-8', newline=NL) as mfh:
                 json.dump(mdoc, mfh, separators=(',', ':'), ensure_ascii=False, allow_nan=False)
+            _place(it['glbOut'], it['glbFinal'])
+            _place(it['metaOut'], it['metaFinal'])
         return summary
+
+
+def _place(src, dst):
+    """Move a written file over dst as a new file: the old name is replaced, never written through, so a hard link the
+    worktrees share (git-ignored exports) keeps its other names' bytes."""
+    tmp = dst + '.tmp'
+    try:
+        os.replace(src, tmp)
+    except OSError:   # another volume
+        shutil.copyfile(src, tmp)
+        os.remove(src)
+    os.replace(tmp, dst)
 
 
 def main(argv=None):
@@ -4473,7 +4491,28 @@ def main(argv=None):
             s = summary[kid]
             print('wrote %s/%s.glb: %d protos, %d tris, %d glTF meshes (%.1f KB)' % (
                 out_dir, kid, s['protos'], s['tris'], s['gltfMeshes'], s['bytes'] / 1024.0))
-        return 0
+        # read what was written back, and hold each piece's pivot and footprint to the manifest (ASSET-PACK-NOTES.md,
+        # ideas 1 and 3): both ratcheted, so a fault already recorded passes and a new one fails the export
+        import glb_readback
+        import check_pivots
+        import glb_manifest
+        import check_piece_budgets
+        # each piece as the file holds it, and registered against written, into the sidecar (idea 2)
+        reg = json.load(open(MANIFEST_OUT, encoding='utf-8'))['kits'] if os.path.isfile(MANIFEST_OUT) else {}
+        for kid in ids:
+            pc = glb_manifest.annotate(os.path.join(out_dir, kid + '.glb'), reg.get(kid), partial=bool(args.pieces or only))['pieces']
+            if pc['missing'] or pc['unregistered']:
+                print('%s: %d registered piece(s) not written%s, %d written not registered%s' % (
+                    kid, len(pc['missing']), ' (a cut export)' if pc['partial'] else '', len(pc['unregistered']),
+                    (': ' + ', '.join(pc['unregistered'][:6])) if pc['unregistered'] else ''))
+        bad = glb_readback.check([os.path.join(out_dir, kid + '.glb') for kid in ids])
+        if os.path.abspath(out_dir) == os.path.abspath(check_pivots.KITS_DIR):
+            if not args.pieces and not only:
+                bad |= check_pivots.main(list(ids))
+                import check_coplanar   # coplanar parts and faces on the ground, written into the sidecar (idea 4)
+                bad |= check_coplanar.main(list(ids) + ['--sidecar'])
+            bad |= check_piece_budgets.main(list(ids))   # class ceilings, hard (idea 10)
+        return 1 if bad else 0
 
     if args.bundle:
         js, srcs = bundle(args.bundle)

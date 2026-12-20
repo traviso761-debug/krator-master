@@ -28,8 +28,35 @@ uniform int cf_n = 0;
 uniform vec4 cf_disc[4];
 uniform bool use_bake = false;
 uniform float flow_k = 1.0;
+// THE VARIED RIPPLE (2026-12-16, the owner: the dam's water "repetitive at a certain distance"): the ripple is a few cosines, so
+// on a straight sheet its glints stood in an even lattice. vary_k (KWaterBake.vary_material) bends the field through a still
+// warp (48 m and 15 m) and lets its strength come and go in patches (80 m); 0: as it was
+uniform float vary_k = 0.0;
+vec2 wv_warp(vec2 p) {
+	return (vec2(wk_noise(p * 0.021 + vec2(1.7, 0.0)), wk_noise(p * 0.021 + vec2(8.3, 4.4))) - 0.5) * 10.0
+		+ (vec2(wk_noise(p * 0.067 + vec2(5.1, 0.0)), wk_noise(p * 0.067 + vec2(2.2, 9.9))) - 0.5) * 3.0;
+}
+float wv_env(vec2 p) { return 0.35 + 1.3 * wk_noise(p * 0.012 + vec2(3.3, 7.7)); }
 uniform float foam_k = 0.0;
+// use_flow_tex (2026-12-14, after Waterways' flow and foam maps): krator/water_bake.gd flow_texture, the ribbon's own texture in
+// UV2 (u across, v down its rows): rg the current (+-flow_tex_vmax m/s, turned round what breaks the surface and quickened
+// through a blocked row), b the white water (pillows round rocks, wakes behind them), a the obstacles' near field (rougher water)
+uniform bool use_flow_tex = false;
+uniform sampler2D flow_tex : filter_linear_mipmap, repeat_disable;
+uniform float flow_tex_vmax = 8.0;
 
+// clear_look (2026-12-15, the owner: "explore using the shaders from the zip", after QZVFX water3d, CC0): the bed seen
+// through the water as the light that left it (EMISSION, not lit a second time as ALBEDO and blended over itself: that read
+// as a milky film), dimmed by the water it crosses (Beer-Lambert over the view ray, `clarity` m), the water's own colour
+// scattered back where it is thick, and caustics (shaders/tex/water_caustics.png, QZVFX's) on the bed in the shallows.
+// Set by KWaterBake.clear_material
+uniform bool clear_look = false;
+uniform float clarity = 3.0;
+uniform vec3 clear_sigma = vec3(1.6, 0.8, 0.7);   // a clarity's absorption by channel (red goes first)
+uniform float glow = 0.35;
+uniform sampler2D caustic_tex : filter_linear_mipmap, repeat_enable;
+uniform float caustic_k = 0.6;
+uniform float caustic_scale = 0.35;
 uniform sampler2D depth_tex : hint_depth_texture, repeat_disable, filter_nearest;
 uniform sampler2D screen_tex : hint_screen_texture, repeat_disable, filter_linear_mipmap;
 
@@ -38,11 +65,13 @@ varying vec2 v_w;
 varying vec2 v_p;   // Camera-anchored high-precision local world XZ (eliminates float32 ULP quantization at >150 km!)
 varying float v_k;
 varying vec2 v_b;   // baked foam, speed (use_bake)
+varying vec2 v_uv2;
 
 void vertex() {
 	v_f = CUSTOM0;
 	v_k = use_keep ? CUSTOM1.x : 1.0;
 	v_b = use_bake ? CUSTOM1.yz : vec2(0.0, length(CUSTOM0.xy));
+	v_uv2 = UV2;
 	vec2 w_abs = use_flow_origin ? (VERTEX.xz + flow_origin) : (MODEL_MATRIX * vec4(VERTEX, 1.0)).xz;
 	v_w = w_abs;
 	vec2 cam_tile = floor(INV_VIEW_MATRIX[3].xz / 512.0) * 512.0;
@@ -52,6 +81,14 @@ void vertex() {
 
 void fragment() {
 	vec2 v = v_f.xy * flow_k;
+	vec2 vb = v_b;
+	float turb = 0.0;
+	if (use_flow_tex) {
+		vec4 ft = texture(flow_tex, v_uv2);
+		v = (ft.rg * 2.0 - 1.0) * flow_tex_vmax * flow_k;
+		vb = vec2(ft.b, length(v));
+		turb = ft.a;
+	}
 	float k = v_k;
 	for (int i = 0; i < cf_n; i++) {
 		k *= smoothstep(cf_disc[i].z - cf_disc[i].w, cf_disc[i].z, length(v_w - cf_disc[i].xy));
@@ -61,8 +98,11 @@ void fragment() {
 	}
 
 	// Derivative-filtered multi-octave advected current normal + Toksvig roughness variance
-	vec4 n4 = wk_flow_n_aa(v_p, v, v_f.z);
+	vec4 n4 = wk_flow_n_aa(vary_k > 0.0 ? v_p + wv_warp(v_p) * vary_k : v_p, v, v_f.z + 0.12 * turb);
 	vec3 n = n4.xyz;
+	if (vary_k > 0.0) {
+		n = normalize(vec3(n.x * mix(1.0, wv_env(v_p), vary_k), n.y, n.z * mix(1.0, wv_env(v_p), vary_k)));
+	}
 	if (bk_on) {
 		n = wb_breakup_f(n, v_p, v);
 	}
@@ -88,7 +128,7 @@ void fragment() {
 	float nz = mix(wk_noise((v_p - v * fract(p0 + 0.5) * wk_flow_t.y) * 0.55 + 7.3), wk_noise((v_p - v * p0 * wk_flow_t.y) * 0.55), w0);
 	float fo = wk_flow_foam(v_f.z, v_f.w);
 	// baked white water (shallows, rocks, fast reaches) and the breach's boost, broken up by the advected noise
-	float fb = clamp(v_b.x + foam_k * (0.35 + 2.2 * v_f.z + 0.08 * v_b.y * flow_k), 0.0, 1.0);
+	float fb = clamp(vb.x + foam_k * (0.35 + 2.2 * v_f.z + 0.08 * vb.y * flow_k), 0.0, 1.0);
 	fo = max(fo, fb);
 	float fk = fo * smoothstep(0.42 - 0.22 * fb, 0.82 - 0.2 * fb, nz + 0.15 * fo);
 
@@ -135,5 +175,31 @@ void fragment() {
 	ROUGHNESS = mix(rough_aa, 0.82, fk);
 	METALLIC = metal * (1.0 - fk * 0.8);
 	SPECULAR = mix(0.52, 0.92, fresnel) * (1.0 - fk * 0.6);
+	if (clear_look) {
+		float rd = texture(depth_tex, refr_uv).r;
+		vec4 ub = INV_PROJECTION_MATRIX * vec4(refr_uv * 2.0 - 1.0, rd, 1.0);
+		vec3 bv = ub.xyz / max(1e-5, abs(ub.w)) * sign(ub.w);
+		bool sky_b = rd <= 1e-6;
+		vec3 bw = (INV_VIEW_MATRIX * vec4(bv, 1.0)).xyz;
+		vec3 fw = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
+		float thick = sky_b ? 40.0 : clamp(-bv.z - frag_z, 0.0, 40.0);
+		float vdep = sky_b ? 40.0 : max(fw.y - bw.y, 0.0);
+		vec3 bed_c = textureLod(screen_tex, refr_uv, clamp(thick * 0.15, 0.0, 1.5)).rgb;
+		if (!sky_b) {
+			vec2 ctile = floor(INV_VIEW_MATRIX[3].xz / 512.0) * 512.0;
+			vec2 cu = (bw.xz - ctile) * caustic_scale;
+			float ct = atm_wave_t;
+			float c1 = texture(caustic_tex, cu + vec2(ct * 0.02, ct * 0.013)).r;
+			float c2 = texture(caustic_tex, cu * 1.31 - vec2(ct * 0.017, -ct * 0.021)).r;
+			float reach = clamp(vdep * 3.0, 0.0, 1.0) * clamp(1.0 - vdep / (clarity * 2.0), 0.0, 1.0) * (1.0 - smoothstep(60.0, 160.0, frag_z));
+			bed_c *= 1.0 + min(c1, c2) * caustic_k * reach * 1.5;
+		}
+		vec3 tr3 = exp(-clear_sigma * (thick / clarity));
+		float tr = dot(tr3, vec3(1.0 / 3.0));
+		vec3 tint = mix(shallow, deep, 1.0 - exp(-thick / (clarity * 2.5)));
+		ALBEDO = k_albedo(tint * (1.0 - tr) * (1.0 - fresnel) * 0.5 + vec3(0.86, 0.90, 0.92) * fk);
+		EMISSION = (bed_c * tr3 + tint * (1.0 - tr3) * glow) * (1.0 - fresnel) * (1.0 - fk);
+		ALPHA = clamp(edge_fade, 0.0, 1.0);
+	}
 	}
 }

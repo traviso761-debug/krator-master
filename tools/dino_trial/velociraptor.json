@@ -1,0 +1,280 @@
+{
+ "name": "velociraptor",
+ "fbx": "C:/Users/travi/dino-trial/pack/Dinosaur Animated Pack - Dec 2018/FBX/Velociraptor.fbx",
+ "out_dir": "C:/Users/travi/dino-trial/out",
+ "length_m": 5.8,
+ "lod0_tris": 10000,
+ "res": 2048,
+ "crease_deg": 80,
+ "eye": {
+  "pos01": [
+   0.065,
+   0.942
+  ],
+  "r": 0.035
+ },
+ "mats": {
+  "Brown": {
+   "tex": "plumage.feathers.raptor",
+   "tile": 0.3,
+   "rough": [
+    0.74,
+    0.9
+   ],
+   "tint": [
+    0.5,
+    0.33,
+    0.21
+   ],
+   "normal_strength": 1.0,
+   "under": {
+    "tex": "skin.reptile.scales",
+    "tile": 0.4,
+    "rough": [
+     0.78,
+     0.92
+    ],
+    "tint": [
+     0.42,
+     0.31,
+     0.22
+    ],
+    "normal_strength": 1.6,
+    "where": [
+     {
+      "box01": [
+       [
+        0,
+        0,
+        0.6
+       ],
+       [
+        1,
+        0.075,
+        1
+       ]
+      ],
+      "soft01": 0.015
+     },
+     {
+      "box01": [
+       [
+        0,
+        0,
+        0
+       ],
+       [
+        1,
+        1,
+        0.2
+       ]
+      ],
+      "soft01": 0.03
+     }
+    ]
+   }
+  },
+  "LightBrown": {
+   "tex": "skin.reptile.scutes",
+   "tile": 0.45,
+   "rough": [
+    0.78,
+    0.9
+   ],
+   "tint": [
+    0.78,
+    0.7,
+    0.56
+   ],
+   "normal_strength": 1.4
+  },
+  "Black": {
+   "tex": "skin.keratin.beak",
+   "tile": 0.15,
+   "rough": [
+    0.3,
+    0.45
+   ],
+   "tint": [
+    0.17,
+    0.15,
+    0.13
+   ]
+  }
+ },
+ "feathers": {
+  "sets": {
+   "quill": {
+    "card": "card.feather.archae",
+    "mode": "barred",
+    "ramp": [
+     [
+      0.32,
+      0.2,
+      0.12
+     ],
+     [
+      0.5,
+      0.33,
+      0.2
+     ],
+     [
+      0.7,
+      0.57,
+      0.42
+     ]
+    ]
+   },
+   "crest": {
+    "card": "card.feather.crest",
+    "mode": "lum",
+    "ramp": [
+     [
+      0.025,
+      0.022,
+      0.02
+     ],
+     [
+      0.09,
+      0.075,
+      0.065
+     ],
+     [
+      0.3,
+      0.25,
+      0.2
+     ]
+    ]
+   }
+  },
+  "rows": [
+   {
+    "set": "quill",
+    "chain": [
+     "FrontLowLeg",
+     "FrontFoot"
+    ],
+    "mirror": true,
+    "n": 6,
+    "t": [
+     0.45,
+     1.0
+    ],
+    "len": [
+     0.3,
+     0.5
+    ],
+    "dir": [
+     [
+      0,
+      1,
+      -0.25
+     ],
+     [
+      0,
+      1,
+      -0.4
+     ]
+    ],
+    "face": [
+     1,
+     0,
+     0
+    ],
+    "out": [
+     0.3,
+     1,
+     0
+    ],
+    "droop": 0.0,
+    "seed": 11,
+    "jitter_deg": 3,
+    "width": 1.2
+   },
+   {
+    "set": "quill",
+    "chain": [
+     "Tail2",
+     "Tail3",
+     "Tail4",
+     "Tail5"
+    ],
+    "mirror": true,
+    "n": 14,
+    "t": [
+     0.3,
+     1.0
+    ],
+    "len": [
+     0.28,
+     0.46
+    ],
+    "dir": [
+     [
+      1,
+      0.7,
+      0.05
+     ],
+     [
+      0.35,
+      1,
+      0
+     ]
+    ],
+    "face": [
+     0,
+     0,
+     1
+    ],
+    "out": [
+     1,
+     0,
+     0
+    ],
+    "droop": 0.03,
+    "seed": 23
+   },
+   {
+    "set": "crest",
+    "chain": [
+     "Neck",
+     "Head"
+    ],
+    "mirror": true,
+    "n": 10,
+    "t": [
+     0.0,
+     0.62
+    ],
+    "len": [
+     0.16,
+     0.26
+    ],
+    "dir": [
+     [
+      0.15,
+      1,
+      0.15
+     ],
+     [
+      0.2,
+      1,
+      0.35
+     ]
+    ],
+    "face": [
+     1,
+     0,
+     0
+    ],
+    "out": [
+     0,
+     0,
+     1
+    ],
+    "droop": 0.0,
+    "seed": 5
+   }
+  ]
+ }
+}

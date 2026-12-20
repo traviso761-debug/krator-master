@@ -102,7 +102,8 @@ reseed(659101);
         [1.3, 1.9].forEach(function(h){ F.rod(x0,h,z, x1,h,z, 0.03, F.pick(TIMBERC), 'timber');
           for(var x=x0+0.25; x<x1-0.1; x+=0.32) F.box(x, h-0.45, z, 0.14, 0.42, 0.04, 0, F.pick([0xb08a5a,0x9a7448,0xc09a66]), 'cloth'); }); }); });
       /* rice sacks stacked, fodder bales */
-      for(var i=0;i<8;i++) F.edome(3.4+(i%4)*0.62, 0.32+Math.floor(i/4)*0.5, 1.6, 0.32, 0.26, 0.42, 0, F.pick([0xd8cba8,0xcbbd96]), 'canvas');
+      /* the sacks on the ground, the second row in the first's saddles (an edome stands on its ly) */
+      for(var i=0;i<8;i++){ var row=Math.floor(i/4); F.edome(3.4+(i%4)*0.62+row*0.31, row*0.2, 1.6, 0.32, 0.26, 0.42, 0, F.pick([0xd8cba8,0xcbbd96]), 'canvas'); }
       for(var b=0;b<4;b++) F.box(3.9+(b%2)*1.1, Math.floor(b/2)*0.6, -1.9, 1.0, 0.58, 0.6, 0, F.pick(REEDMATC), 'thatch');
       for(var j=0;j<5;j++) F.lathe('adobe', -4.6+j*0.7, 2.3, [[0.18,0],[0.3,0.35],[0.26,0.75],[0.14,0.85]], F.pick([0x9a6a48,0xa87a52]), { seg:10 });   /* jars */
     } });
@@ -131,6 +132,7 @@ reseed(659101);
       F.quad('corrugate', [-W/2-0.3,2.9,-D/2-0.3],[W/2+0.3,2.9,-D/2-0.3],[W/2+0.3,2.6,D/2+0.4],[-W/2-0.3,2.6,D/2+0.4], ABYSS.rust(F), [0,1,0]);
       /* saddles on a rail, frill-rags, a lacquer bench with pots */
       F.rod(-3.6,1.1,-1.2, -0.6,1.1,-1.2, 0.05, F.pick(TIMBERC), 'timber');
+      [-3.5, -2.1, -0.7].forEach(function(x){ F.box(x, 0, -1.2, 0.1, 1.08, 0.1, 0, F.pick(TIMBERC), 'timber'); });   /* the saddle rail's trestle legs */
       for(var s=0;s<3;s++) F.edome(-3.1+s*1.0, 1.1, -1.2, 0.36, 0.22, 0.28, 0, F.pick([0x6a3a22,0x7a4a2a]), 'cloth');
       F.box(-1.8, 0, 0.8, 2.2, 0.85, 0.8, 0, F.pick(TIMBERC), 'timber');
       for(var p=0;p<4;p++) F.cyl(-2.6+p*0.5, 0.85, 0.8, 0.1, 0.18, 0, p%2?CR:PAL.abSailRed, 'relief');
@@ -230,6 +232,7 @@ reseed(659101);
       [-1,1].forEach(function(s){ F.box(s*0.9, 0.4, 0, 1.75, 2.4, 0.1, 0, F.pick(REEDMATC), 'thatch'); F.box(s*0.9, 0.4+2.4, 0, 1.8, 0.1, 0.14, 0, ABYSS.rust(F), 'rust');
         F.box(s*0.9, 0.4+0.8, 0.07, 1.7, 0.1, 0.05, 0, ABYSS.rust(F), 'rust'); });
       rags(F, -3.8, 0, 3.8, 0, 3.6, 12);
+      [-1,1].forEach(function(s){ F.box(s*3.8, 2.86, 0, 0.08, 0.8, 0.08, 0, F.pick(TIMBERC), 'timber'); });   /* the rag line's posts on the tower decks */
     } });
   ASSET({ key:'ifr_toll_post', name:'The Frill Toll post', family:'abyss', kit:'abyss', group:ROW, culture:'eastabyss', types:['military','infrastructure'],
     w:4, d:3, h:3.6, variants:2,

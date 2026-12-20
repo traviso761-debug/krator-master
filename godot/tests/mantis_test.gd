@@ -152,6 +152,94 @@ func _check_town() -> void:
 	# (9280ab8dd took the figures out of the kits themselves, so a fresh pack has none to drop)
 	ok("no box townsfolk baked into the kits (%d `fig` surfaces dropped; %d left)" % [int(st.get("kit_folk_surfaces_dropped", 0)), fig_left], fig_left == 0)
 	ok("no sim yet (stage M3): no citizens, no crowd", scene.get("sim") == null and scene.get("crowd") == null)
+	_check_venue(t, laid)
+
+
+## the Queue 3 transshipment yard (mantis/mn_town.gd VENUE_LOTS): laid, drawn from the Vernacular kit (counted in the kit lots
+## above), set on its ground, clear of every other lot, the ways and the wall; negative: the clearance check catches the yard
+## moved onto the Caravan Gate's serai
+func _obb(x: float, z: float, ry: float, w: float, d: float) -> Array:
+	var c := cos(ry)
+	var s := sin(ry)
+	var out: Array = []
+	for uv: Vector2 in [Vector2(-0.5, -0.5), Vector2(0.5, -0.5), Vector2(0.5, 0.5), Vector2(-0.5, 0.5)]:
+		out.append(Vector2(x + uv.x * w * c + uv.y * d * s, z - uv.x * w * s + uv.y * d * c))
+	return out
+
+
+func _obb_hit(a: Array, b: Array) -> bool:
+	for poly: Array in [a, b]:
+		for i in range(4):
+			var e: Vector2 = (poly[(i + 1) % 4] as Vector2) - (poly[i] as Vector2)
+			var ax := Vector2(-e.y, e.x)
+			var a0 := INF
+			var a1 := -INF
+			var b0 := INF
+			var b1 := -INF
+			for p: Vector2 in a:
+				a0 = minf(a0, ax.dot(p))
+				a1 = maxf(a1, ax.dot(p))
+			for p: Vector2 in b:
+				b0 = minf(b0, ax.dot(p))
+				b1 = maxf(b1, ax.dot(p))
+			if a1 < b0 or b1 < a0:
+				return false
+	return true
+
+
+## what a box at (x, z) runs into: lot ids, "way" and "wall" hits
+func _clash(laid: Dictionary, self_id: String, x: float, z: float, ry: float, w: float, d: float) -> Array:
+	var box := _obb(x, z, ry, w, d)
+	var out: Array = []
+	for o_v: Variant in (laid["lots"] as Array) + (laid["fields"] as Array):
+		var O: Dictionary = o_v
+		if str(O["id"]) != self_id and Vector2(float(O["x"]) - x, float(O["z"]) - z).length() < 80.0 \
+				and _obb_hit(box, _obb(float(O["x"]), float(O["z"]), float(O["ry"]), float(O["w"]), float(O["d"]))):
+			out.append(str(O["id"]))
+	var segs: Array = []
+	for w_v: Variant in (laid["ways"] as Array):
+		var pts: Array = (w_v as Dictionary)["pts"]
+		for k in range(pts.size() - 1):
+			segs.append(["way", Vector2(float(pts[k][0]), float(pts[k][1])), Vector2(float(pts[k + 1][0]), float(pts[k + 1][1])), float((w_v as Dictionary)["w"]) * 0.5])
+	for r_v: Variant in (laid["wall"] as Array):
+		var r: Dictionary = r_v
+		segs.append(["wall", Vector2(float(r["a"][0]), float(r["a"][1])), Vector2(float(r["b"][0]), float(r["b"][1])), 2.0])
+	var samples: Array = box.duplicate()
+	samples.append(Vector2(x, z))
+	for i in range(4):
+		samples.append(((box[i] as Vector2) + (box[(i + 1) % 4] as Vector2)) * 0.5)
+	for sg: Array in segs:
+		for p: Vector2 in samples:
+			if Geometry2D.get_closest_point_to_segment(p, sg[1], sg[2]).distance_to(p) < float(sg[3]):
+				out.append(str(sg[0]))
+				break
+	return out
+
+
+func _check_venue(t: RefCounted, laid: Dictionary) -> void:
+	var L: Dictionary = {}
+	for L_v: Variant in (t.call("_plan_lots") as Array):
+		if str((L_v as Dictionary)["id"]) == "mn.lot.transshipment":
+			L = L_v
+	ok("the transshipment yard is laid: the Vernacular's caravanserai, venue transshipment_yard (%s)" % str(L.get("key", "none")),
+		str(L.get("key", "")) == "vern_caravanserai" and str(L.get("kit", "")) == "iziz-vernacular" and str(L.get("venue", "")) == "transshipment_yard")
+	if L.is_empty():
+		return
+	var x := float(L["x"])
+	var z := float(L["z"])
+	var ry := float(L["ry"])
+	var lo := INF
+	var hi := -INF
+	for p: Vector2 in _obb(x, z, ry, float(L["w"]), float(L["d"])):
+		var h: float = scene.call("height_at", p.x, p.y)
+		lo = minf(lo, h)
+		hi = maxf(hi, h)
+	var hits := _clash(laid, "mn.lot.transshipment", x, z, ry, float(L["w"]), float(L["d"]))
+	print("  venue mn.lot.transshipment vern_caravanserai at (%.1f, %.1f) ry=%.2f, set at %.2f on ground %.2f..%.2f" % [x, z, ry, float(L["y"]), lo, hi])
+	ok("the transshipment yard stands clear of every lot, way and the wall, on its ground (%s; ground %.1f..%.1f m, set %.2f)" % [str(hits), lo, hi, float(L["y"])],
+		hits.is_empty() and hi - lo < 4.0 and absf(float(L["y"]) - lo) < 0.2)
+	var fault := _clash(laid, "mn.lot.transshipment", 663.78, -33.69, ry, float(L["w"]), float(L["d"]))
+	ok("negative: the clearance check catches the yard moved onto the Caravan Gate's serai (%s)" % str(fault), fault.has("mn.lot.24"))
 
 
 func _check_works() -> void:
@@ -263,6 +351,19 @@ func _check_flora() -> void:
 			if Vector2(o4.x - float(up["x"]), o4.z - float(up["z"])).length() < 135.0:
 				stones_in += 1
 	ok("no stone of the stone fields lies in the estate village or the upper hamlet (%d)" % stones_in, stones_in == 0)
+	# the transshipment yard outside the wall (mn_town VENUE_LOTS): no tree in it
+	var on_yard := 0
+	var near_yard := 0
+	var res4: Dictionary = d.call("_compute", Vector3(885.0, 0.0, -92.0))
+	var pts4: Dictionary = _tree_points(res4)
+	var ybox := _obb(885.0, -92.0, 0.0, 36.0, 30.0)
+	for sp: String in pts4.keys():
+		for p: Vector3 in (pts4[sp] as Array):
+			if Vector2(p.x - 885.0, p.z + 92.0).length() < 120.0:
+				near_yard += 1
+			if Geometry2D.is_point_in_polygon(Vector2(p.x, p.z), PackedVector2Array(ybox)):
+				on_yard += 1
+	ok("no tree stands in the transshipment yard outside the Caravan Gate (%d in it, %d within 120 m)" % [on_yard, near_yard], on_yard == 0)
 	var ds: Dictionary = d.get("stats")
 	ok("the region's rocks are bound and the lake is kept clear of outcrops (%d outcrops)" % int(ds.get("outcrops", 0)), d.get("rocks") != null and _outcrops_in_lake(d, g, lvl) == 0)
 

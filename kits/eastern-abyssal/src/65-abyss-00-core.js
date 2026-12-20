@@ -259,6 +259,7 @@ KIT_ROWS.abyss = ['Housing — poor','Housing — middle','Housing — rich','Sh
       for(var k=0;k<4;k++){ var a=C[k], b=C[(k+1)%4];
         F.rod(x+a[0]*hw(t1), yb, z+a[1]*hw(t1), x+b[0]*hw(t1), yb, z+b[1]*hw(t1), 0.035, col, 'rust');
         F.rod(x+a[0]*hw(t0), ya, z+a[1]*hw(t0), x+b[0]*hw(t1), yb, z+b[1]*hw(t1), 0.025, col, 'rust'); } }
+    F.box(x, y0+h-0.03, z, tw, 0.06, tw, 0, col, 'rust');   /* the head plate: a mast or dish set on the head stands on it, not on air */
     return tw; };
 
 /* ==================== ABYSS 8. the stepped square altar ==================== */
@@ -387,6 +388,7 @@ KIT_ROWS.abyss = ['Housing — poor','Housing — middle','Housing — rich','Sh
       F.lathe('rubble', 18,9, [[1.8,0],[1.8,1.5]], PAL.abRubble, { seg:16 }); ABYSS.tinClad(F, { lathe:[18,9,[[1.6,1.5],[1.1,7]]] }); F.lathe('plaster', 18,9, [[1.6,1.5],[1.1,7]], PASTELC[6], { seg:16 });
       ABYSS.lattice(F, 26,9, 2.2, 12, {}); ABYSS.antenna(F, 26,12,9, 'mast'); ABYSS.antenna(F, 22,0,14, 'dish', {}); ABYSS.antenna(F, 30,0,14, 'lattice', { h:5 });
       ABYSS.cables(F, [12,6,9],[26,10,9], 0.8, 3);
-      ABYSS.sign(F, -26,3.2,14.5, 0,1, 1.4,0.9, 'fish'); ABYSS.mural(F, 12,1.0,7.0-0.05, 0,-1, 3,2.4);
+      ABYSS.sign(F, -26,3.2,14.5, 0,1, 1.4,0.9, 'fish'); F.box(-26,0,14.42, 0.12,2.85,0.12, 0, F.pick(TIMBERC), 'timber');   /* the sign's post */
+      ABYSS.mural(F, 12,1.0,7.0-0.05, 0,-1, 3,2.4);
     } });
 })();

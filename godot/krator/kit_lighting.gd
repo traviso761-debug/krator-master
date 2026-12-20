@@ -7,6 +7,12 @@
 #   3. Indoor sun-masking support (`library_interior.gdshader` on Layer 2 + double-sided exterior roof shadow casting
 #      + exterior DirectionalLight3D `light_cull_mask = 1`) so interiors aren't blasted by directional sun through roofs.
 #   4. Visible emissive fixture housings, bulbs/lumen-panels/flames, and soft halos at fixture positions.
+#   5. INDOOR LAYERS (2026-12-16): the lamps are unshadowed, so on both layers a lamp's range lit the outside of whatever
+#      it reached through a wall or a roof (warm pools on the roofs of the lower blocks beside a lit taller one). A piece
+#      whose faces are split by side (KratorMultikitCity + krator/indoor_split.gd: the faces looking into its rooms on
+#      layers 1 + 2, those looking out on layer 1) passes its rooms as info["indoor_rooms"], and its lamps standing in
+#      them light INDOOR_LAYER only. Cheaper than shadows (no shadow maps for hundreds of lamps) and exact to the room.
+#      The street outside its doors (layer 1) then gets its night spill from a short spot in each of the first two doors.
 class_name KratorKitLighting
 extends RefCounted
 
@@ -16,6 +22,7 @@ const MODE_AUTO := "auto"
 const MODE_ELECTRIFIED := "electrified"
 const MODE_TRADITIONAL := "traditional"
 const MODE_OFF := "off"
+const TOWN_FIRES_MAX := 8   # real fires in kit hearths and braziers at once (KFirePicks brazier, about 0.3 ms GPU each at the lowest quality)
 
 const INDOOR_LAYER := 2
 const BOTH_LAYERS := 3
@@ -672,6 +679,16 @@ static func split_indoor_surface(surf: Dictionary, lighting_meta: Dictionary, ri
 	}
 
 
+## a point (the piece's frame) in one of the rooms' boxes [x0,y0,z0,x1,y1,z1, ...], 0.35 m wider
+static func _in_rooms(rooms: PackedFloat32Array, p: Vector3) -> bool:
+	for ri in rooms.size() / 6:
+		var o := ri * 6
+		if p.x >= rooms[o] - 0.35 and p.x <= rooms[o + 3] + 0.35 and p.y >= rooms[o + 1] - 0.35 and p.y <= rooms[o + 4] + 0.35 \
+				and p.z >= rooms[o + 2] - 0.35 and p.z <= rooms[o + 5] + 0.35:
+			return true
+	return false
+
+
 static func add_building_lights(rig: Dictionary, info: Dictionary) -> Dictionary:
 	if bool(rig.get("lazy", false)):
 		return _add_building_lights_lazy(rig, info)
@@ -707,6 +724,7 @@ static func _add_building_lights_lazy(rig: Dictionary, info: Dictionary) -> Dict
 		"sheltered": bool(lmeta.get("sheltered", false)),
 		"artificial_lights": [],
 		"portal_lights": [],
+		"spill_lights": [],
 		"elec_housings": [],
 		"trad_housings": [],
 		"bulb_mat": null,
@@ -727,7 +745,7 @@ static func _materialize(rig: Dictionary, bset: Dictionary) -> void:
 	if info.is_empty():
 		return
 	var built := _add_building_lights_now(rig, info, false)
-	for k: String in ["holder", "artificial_lights", "portal_lights", "interior_probe", "elec_housings", "trad_housings", "bulb_mat", "halo_mat", "fixtures"]:
+	for k: String in ["holder", "artificial_lights", "portal_lights", "spill_lights", "interior_probe", "elec_housings", "trad_housings", "bulb_mat", "halo_mat", "fixtures"]:
 		bset[k] = built[k]
 
 
@@ -738,7 +756,7 @@ static func _dematerialize(bset: Dictionary) -> void:
 		holder.queue_free()
 	bset["holder"] = null
 	bset["interior_probe"] = null   # freed with its holder
-	for k: String in ["artificial_lights", "portal_lights", "elec_housings", "trad_housings", "fixtures"]:
+	for k: String in ["artificial_lights", "portal_lights", "spill_lights", "elec_housings", "trad_housings", "fixtures"]:
 		bset[k] = []
 
 
@@ -765,6 +783,8 @@ static func _add_building_lights_now(rig: Dictionary, info: Dictionary, register
 	var radius := maxf(1.5, 0.5 * Vector2(bx1 - bx0, bz1 - bz0).length())
 	var enclosed := bool(lmeta.get("enclosed", false))
 	var sheltered := bool(lmeta.get("sheltered", false))
+	var indoor_rooms: PackedFloat32Array = info.get("indoor_rooms", PackedFloat32Array())
+	var n_indoor_only := 0
 
 	var holder := Node3D.new()
 	holder.name = ("BLight_" + bldg_id).validate_node_name()
@@ -827,7 +847,15 @@ static func _add_building_lights_now(rig: Dictionary, info: Dictionary, register
 		var omni := OmniLight3D.new()
 		omni.name = "Omni_%d" % fi
 		omni.position = omni_pos
-		omni.light_cull_mask = BOTH_LAYERS
+		# INDOOR LAYERS: a lamp standing in an enclosed room of a piece drawn with its faces split by side (info
+		# "indoor_rooms", KratorMultikitCity + krator/indoor_split.gd) lights the indoor layer only: unshadowed, on both
+		# layers its range reached through walls and roofs onto the outside of lower blocks and neighbours. Anywhere else
+		# (an outside lamp, a porch, a piece not split) it lights both layers as before
+		var indoor_only := is_interior and not indoor_rooms.is_empty() and (_in_rooms(indoor_rooms, fpos) or _in_rooms(indoor_rooms, omni_pos))
+		omni.light_cull_mask = INDOOR_LAYER if indoor_only else BOTH_LAYERS
+		omni.set_meta("indoor_only", indoor_only)
+		if indoor_only:
+			n_indoor_only += 1
 		omni.light_specular = 0.12
 		omni.light_size = 0.26
 		omni.omni_shadow_mode = OmniLight3D.SHADOW_DUAL_PARABOLOID
@@ -909,13 +937,22 @@ static func _add_building_lights_now(rig: Dictionary, info: Dictionary, register
 				t_bowl.position = Vector3(0.0, 0.23, 0.0)
 				t_root.add_child(t_bowl)
 
-				var t_flame := MeshInstance3D.new()
-				t_flame.layers = BOTH_LAYERS
-				t_flame.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-				t_flame.mesh = meshes["flame_core"]
-				t_flame.position = Vector3(0.0, 0.31, 0.0)
-				t_flame.material_override = bulb_mat
-				t_root.add_child(t_flame)
+				# a real fire in the bowl (krator/fx/fire_picks.gd; KFxSwitch "town_fire"): at most TOWN_FIRES_MAX at once,
+				# the lowest quality, no smoke (it would rise through the roof indoors), no light of its own (this fixture's
+				# OmniLight lights it); past the cap, and with the switch off, the flame sphere as before
+				var fire: Node3D = null
+				if KFxSwitch.on("town_fire") and t_root.is_inside_tree() and t_root.get_tree().get_nodes_in_group("k_town_fire").size() < TOWN_FIRES_MAX:
+					fire = KFirePicks.place(t_root, "brazier", Vector3(0.0, 0.27, 0.0), {"scale": 0.45, "quality": 4, "smoke": false, "light": false})
+				if fire != null:
+					fire.add_to_group("k_town_fire")
+				else:
+					var t_flame := MeshInstance3D.new()
+					t_flame.layers = BOTH_LAYERS
+					t_flame.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+					t_flame.mesh = meshes["flame_core"]
+					t_flame.position = Vector3(0.0, 0.31, 0.0)
+					t_flame.material_override = bulb_mat
+					t_root.add_child(t_flame)
 			else:
 				var t_cap := MeshInstance3D.new()
 				t_cap.layers = BOTH_LAYERS
@@ -1028,12 +1065,53 @@ static func _add_building_lights_now(rig: Dictionary, info: Dictionary, register
 		interior_probe.ambient_color = amb_col
 		interior_probe.ambient_color_energy = 0.36
 		interior_probe.update_mode = ReflectionProbe.UPDATE_ONCE
+		# INDOOR LAYERS: the probe's box is the rooms' bounds, so a stepped building's lower roof and the upper storey's
+		# outer wall above it sit inside it and took its warm ambient and the lamp-lit room's reflection. Split by side,
+		# only the indoor layer takes the probe; the outside layer keeps the sky's
+		if not indoor_rooms.is_empty():
+			interior_probe.reflection_mask = INDOOR_LAYER
 		interior_probe.visible = false
 		holder.add_child(interior_probe)
 		rig["total_probes"] = int(rig.get("total_probes", 0)) + 1
 
+	# INDOOR LAYERS' door spill: a building whose lamps keep to the indoor layer lights no ground outside its doors (the
+	# street is on layer 1), so each of its first two doors gets a short unshadowed spot inside the opening, aimed out and
+	# down through it: the warm pool on the threshold and the street at night (update_rig: off by day). The outer wall
+	# beside the door faces away from it, so it lights only what faces the doorway
+	var spill_lights: Array = []
+	if n_indoor_only > 0:
+		for pd_v: Variant in raw_portals:
+			if spill_lights.size() >= 2:
+				break
+			var sd: Dictionary = pd_v if pd_v is Dictionary else {}
+			if not (str(sd.get("kind", "")) in ["door", "arch", "gate"]):
+				continue
+			var spa: Array = sd.get("pos", [])
+			if spa.size() < 3:
+				continue
+			var syaw := float(sd.get("yaw", 0.0))
+			var sout := Vector3(sin(syaw), 0.0, cos(syaw))
+			var sh := clampf(float(sd.get("h", 2.2)), 1.6, 3.6)
+			var spot := SpotLight3D.new()
+			spot.name = "DoorSpill_%d" % spill_lights.size()
+			var spos := Vector3(float(spa[0]), float(spa[1]) + sh * 0.82, float(spa[2])) - sout * 0.45
+			var aim := (sout - Vector3(0.0, 0.62, 0.0)).normalized()
+			spot.transform = Transform3D(Basis.looking_at(aim, Vector3.UP), spos)
+			spot.spot_range = 6.5
+			spot.spot_angle = 52.0
+			spot.spot_angle_attenuation = 1.6
+			spot.spot_attenuation = 1.3
+			spot.light_cull_mask = BOTH_LAYERS
+			spot.shadow_enabled = false
+			spot.light_specular = 0.10
+			spot.light_energy = 0.0
+			spot.visible = false
+			holder.add_child(spot)
+			spill_lights.append(spot)
+
 	var phase_seed := float((bldg_id.hash() & 0x7fffffff) % 10000) * 0.0017
 	var bset := {
+		"spill_lights": spill_lights,
 		"id": bldg_id,
 		"kit_id": kit_id,
 		"piece_key": piece_key,
@@ -1266,6 +1344,17 @@ static func update_rig(rig: Dictionary, cam_pos: Vector3, sun_alt_rad: float, ov
 				omni.visible = on
 			if omni.visible:
 				active_art += 1
+
+		# the door spill (INDOOR LAYERS): the lamps' colour, at night only
+		var spill_e := base_e * 0.75 * dist_gain * night_factor * breath
+		for sl_v in (bset.get("spill_lights", []) as Array):
+			var sl := sl_v as SpotLight3D
+			if sl.light_color != col:
+				sl.light_color = col
+			if sl.light_energy != spill_e:
+				sl.light_energy = spill_e
+			if sl.visible != (spill_e > 0.005):
+				sl.visible = spill_e > 0.005
 
 		var pb3 := Time.get_ticks_usec()
 		pf["art"] += pb3 - pb2

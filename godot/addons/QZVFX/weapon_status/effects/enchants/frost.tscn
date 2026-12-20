@@ -1,0 +1,227 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://addons/QZVFX/weapon_status/effects/core/noise.png" id="noise"]
+[ext_resource type="Texture2D" path="res://addons/QZVFX/weapon_status/effects/core/surface.png" id="surface"]
+[ext_resource type="Script" path="res://addons/QZVFX/weapon_status/effects/core/qz_weapon.gd" id="script"]
+[ext_resource type="Texture2D" path="res://addons/QZVFX/weapon_status/effects/core/weapon_cloud.png" id="cloud"]
+[ext_resource type="Shader" path="res://addons/QZVFX/weapon_status/effects/core/weapon_wrap.gdshader" id="wrap"]
+[ext_resource type="Shader" path="res://addons/QZVFX/weapon_status/effects/core/weapon_chunk.gdshader" id="chunk"]
+[ext_resource type="Shader" path="res://addons/QZVFX/weapon_status/effects/core/weapon_smoke.gdshader" id="smoke"]
+[ext_resource type="Shader" path="res://addons/QZVFX/weapon_status/effects/core/weapon_glint.gdshader" id="glint"]
+
+[sub_resource type="Gradient" id="G_life"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(0, 0, 0, 1, 1, 0, 0, 1)
+
+[sub_resource type="GradientTexture1D" id="GT_life"]
+gradient = SubResource("G_life")
+
+[sub_resource type="ShaderMaterial" id="M_crystals"]
+render_priority = 1
+shader = ExtResource("wrap")
+shader_parameter/noise_tex = ExtResource("cloud")
+shader_parameter/style = 2
+shader_parameter/gain = 1.2
+shader_parameter/flow = 1.0
+shader_parameter/fuzz = 0.0
+shader_parameter/rim_power = 2.0
+shader_parameter/streaks = 1.5
+shader_parameter/heat_bias = 0.0
+shader_parameter/soft_edge = 0.0
+shader_parameter/on_mesh = 0
+shader_parameter/shell = 0.02
+shader_parameter/col_core = Color(0.92, 0.99, 1, 1)
+shader_parameter/col_yellow = Color(0.66, 0.9, 1, 1)
+shader_parameter/col_orange = Color(0.3, 0.68, 0.98, 1)
+shader_parameter/col_red = Color(0.14, 0.4, 0.78, 1)
+shader_parameter/col_deep = Color(0.05, 0.14, 0.36, 1)
+
+[sub_resource type="ShaderMaterial" id="M_sleeve"]
+render_priority = 1
+shader = ExtResource("wrap")
+shader_parameter/noise_tex = ExtResource("cloud")
+shader_parameter/style = 0
+shader_parameter/gain = 0.55
+shader_parameter/flow = 0.2
+shader_parameter/fuzz = 0.004
+shader_parameter/rim_power = 2.0
+shader_parameter/streaks = 1.5
+shader_parameter/heat_bias = 0.0
+shader_parameter/soft_edge = 1.0
+shader_parameter/on_mesh = 1
+shader_parameter/shell = 0.006
+shader_parameter/col_core = Color(0.92, 0.99, 1, 1)
+shader_parameter/col_yellow = Color(0.66, 0.9, 1, 1)
+shader_parameter/col_orange = Color(0.3, 0.68, 0.98, 1)
+shader_parameter/col_red = Color(0.14, 0.4, 0.78, 1)
+shader_parameter/col_deep = Color(0.05, 0.14, 0.36, 1)
+
+[sub_resource type="ShaderMaterial" id="M_crystals"]
+shader = ExtResource("chunk")
+shader_parameter/noise_tex = ExtResource("noise")
+shader_parameter/mode = 1
+shader_parameter/height = 0.072
+shader_parameter/tumble = 0.0
+shader_parameter/spin = 0.0
+shader_parameter/gain = 1.5
+shader_parameter/col_core = Color(0.92, 0.99, 1, 1)
+shader_parameter/col_yellow = Color(0.66, 0.9, 1, 1)
+shader_parameter/col_orange = Color(0.3, 0.68, 0.98, 1)
+shader_parameter/col_red = Color(0.14, 0.4, 0.78, 1)
+shader_parameter/col_deep = Color(0.05, 0.14, 0.36, 1)
+
+[sub_resource type="ParticleProcessMaterial" id="P_crystals"]
+emission_shape = 1
+emission_sphere_radius = 0.2
+direction = Vector3(0, 1, 0)
+spread = 0
+initial_velocity_min = 0
+initial_velocity_max = 0
+gravity = Vector3(0, 0, 0)
+scale_min = 0.85
+scale_max = 1.15
+color_ramp = SubResource("GT_life")
+lifetime_randomness = 0.3
+
+[sub_resource type="CylinderMesh" id="Q_crystals"]
+material = SubResource("M_crystals")
+top_radius = 0.0135
+bottom_radius = 0.0135
+height = 0.072
+radial_segments = 6
+rings = 2
+cap_top = false
+cap_bottom = false
+
+[sub_resource type="ParticleProcessMaterial" id="P_mist"]
+emission_shape = 1
+emission_sphere_radius = 0.2
+direction = Vector3(0, 1, 0)
+spread = 90
+initial_velocity_min = 0
+initial_velocity_max = 0.05
+gravity = Vector3(0, -0.25, 0)
+damping_min = 0.5
+damping_max = 0.5
+scale_min = 0.85
+scale_max = 1.15
+color_ramp = SubResource("GT_life")
+lifetime_randomness = 0.3
+
+[sub_resource type="ShaderMaterial" id="M_mist"]
+shader = ExtResource("smoke")
+shader_parameter/noise_tex = ExtResource("noise")
+shader_parameter/grid = 14.0
+shader_parameter/erosion = 0.5
+shader_parameter/grow = 0.5
+shader_parameter/fade_start = 0.3
+shader_parameter/age_shift = 0.2
+shader_parameter/col_light = Color(0.66, 0.9, 1, 1)
+shader_parameter/col_mid = Color(0.3, 0.68, 0.98, 1)
+shader_parameter/col_dark = Color(0.14, 0.4, 0.78, 1)
+shader_parameter/col_rim = Color(0.05, 0.14, 0.36, 1)
+shader_parameter/cloud_tex = ExtResource("cloud")
+
+[sub_resource type="QuadMesh" id="Q_mist"]
+material = SubResource("M_mist")
+size = Vector2(0.3, 0.3)
+
+[sub_resource type="ParticleProcessMaterial" id="P_glints"]
+emission_shape = 1
+emission_sphere_radius = 0.2
+direction = Vector3(0, 1, 0)
+spread = 180
+initial_velocity_min = 0
+initial_velocity_max = 0.05
+gravity = Vector3(0, 0, 0)
+damping_min = 0.5
+damping_max = 0.5
+scale_min = 0.85
+scale_max = 1.15
+color_ramp = SubResource("GT_life")
+lifetime_randomness = 0.3
+
+[sub_resource type="ShaderMaterial" id="M_glints"]
+render_priority = 1
+shader = ExtResource("glint")
+shader_parameter/grid = 9.0
+shader_parameter/col_core = Color(0.92, 0.99, 1, 1)
+shader_parameter/col_yellow = Color(0.66, 0.9, 1, 1)
+shader_parameter/col_orange = Color(0.3, 0.68, 0.98, 1)
+shader_parameter/col_red = Color(0.14, 0.4, 0.78, 1)
+shader_parameter/col_deep = Color(0.05, 0.14, 0.36, 1)
+
+[sub_resource type="QuadMesh" id="Q_glints"]
+material = SubResource("M_glints")
+size = Vector2(0.066, 0.066)
+
+[node name="Frost" type="Node3D"]
+script = ExtResource("script")
+light_energy = 0.0
+light_flicker = 0.0
+palette = "ice"
+fade_in = 1.4
+fade_out = 0.9
+metadata/palette_base = "ice"
+
+[node name="Crystals" type="MeshInstance3D" parent="."]
+visible = false
+material_override = SubResource("M_crystals")
+cast_shadow = 0
+metadata/wrap = "shards"
+metadata/count = 22
+metadata/reach = 0.05
+metadata/rise = 0.1
+metadata/margin = 0.02
+
+[node name="Sleeve" type="MeshInstance3D" parent="."]
+visible = false
+material_override = SubResource("M_sleeve")
+cast_shadow = 0
+metadata/wrap = "sleeve"
+metadata/fit = "mesh"
+metadata/margin = 0.006
+
+[node name="Crystals" type="GPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 26
+lifetime = 2.4
+one_shot = false
+explosiveness = 0.0
+fixed_fps = 0
+visibility_aabb = AABB(-4, -4, -4, 8, 8, 8)
+local_coords = false
+process_material = SubResource("P_crystals")
+draw_pass_1 = SubResource("Q_crystals")
+metadata/place = "zone"
+
+[node name="Mist" type="GPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 10
+lifetime = 1.8
+one_shot = false
+explosiveness = 0.0
+fixed_fps = 0
+visibility_aabb = AABB(-4, -4, -4, 8, 8, 8)
+local_coords = false
+process_material = SubResource("P_mist")
+draw_pass_1 = SubResource("Q_mist")
+metadata/place = "zone"
+
+[node name="Glints" type="GPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 24
+lifetime = 1.0
+one_shot = false
+explosiveness = 0.0
+fixed_fps = 0
+visibility_aabb = AABB(-4, -4, -4, 8, 8, 8)
+local_coords = false
+process_material = SubResource("P_glints")
+draw_pass_1 = SubResource("Q_glints")
+metadata/qz_lux = 1
+metadata/place = "zone"
+
