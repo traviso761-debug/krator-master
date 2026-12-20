@@ -106,6 +106,14 @@ func setup(p_scene: Node3D, p_ground: RefCounted, p_cam: Camera3D) -> bool:
 					h.call("_add_kin")
 				if not skip_w.has("opal") and XaOpal.load_mask():
 					h.set("opal_stats", XaOpal.build_protos(h.get("protos"), h.get("by_species")))
+					var lpop_env := OS.get_environment("KRATOR_LPLANT_OPAL").strip_edges()
+					if lpop_env != "" and lpop_env != "0":
+						var op_sp := PackedStringArray(["*"]) if lpop_env == "1" else lpop_env.split(",", false)
+						var op_job := Swap.plan(h.get("protos"), h.get("by_species"), Swap.keys_for(op_sp, "op."), "op.", Swap.STAGE_TIERS)
+						if not op_job.is_empty():
+							var op_t0 := Time.get_ticks_msec()
+							h.set("_opal_lp_baked", Swap.bake(op_job, 7))
+							h.set("_opal_lp_ms", Time.get_ticks_msec() - op_t0)
 				if not skip_w.has("gh") and XaGH.load_mask():
 					h.set("gh_stats", XaGH.build_protos(h.get("protos"), h.get("by_species")))
 			if not lp_job.is_empty():
@@ -185,10 +193,18 @@ func _adopt_lib() -> void:
 			crown_stats["seated"], crown_stats.get("twigs", 0), crown_stats["meshes"], crown_stats["ms"]])
 	if not oriental_stats.is_empty():
 		print("xa_flora: built %d orientalist flora prototypes (%d species) in %d ms" % [oriental_stats["protos"], oriental_stats["species"], oriental_stats["ms"]])
+	var op_baked: Dictionary = _lib_helper.get("_opal_lp_baked")
+	var op_lp_ms := int(_lib_helper.get("_opal_lp_ms"))
 	_lib_helper.free()
 	if lib_ok and maquis_on:
 		_add_maquis()
 	_lib_helper = null
+	if lib_ok and not op_baked.is_empty():
+		var op_st: Dictionary = Swap.adopt(protos, op_baked, {"opal_dressed": true})
+		var op_far: Dictionary = op_st.get("far", {})
+		if not op_far.is_empty():
+			lplant_far.merge(op_far, true)
+		print("xa_flora: lplant opal: %d prototypes of %d species, %d triangles (old %d), in %d ms on worker, %d far impostors" % [op_st["protos"], op_st["species"], op_st["tris"], op_st["kit_tris"], op_lp_ms, op_far.size()])
 	# KRATOR_XA_PASS=0 draws the library as it came (the look pass's before shots)
 	if lib_ok and OS.get_environment("KRATOR_XA_PASS") != "0":
 		_dress_lib()
@@ -208,7 +224,19 @@ func _adopt_lib() -> void:
 			var P := {}
 			var B := {}
 			var st := XaOH.build_protos(P, B, repo_oh, {})
-			_oh_lib = {"protos": P, "by_species": B, "stats": st}, true, "xa_flora: Oidong & High Rift")
+			var oh_lp_st := {}
+			var oh_lp_ms := 0
+			var lpo_env := OS.get_environment("KRATOR_LPLANT_OIDONG").strip_edges()
+			if lpo_env != "" and lpo_env != "0":
+				var sp_list := PackedStringArray(["*"]) if lpo_env == "1" else lpo_env.split(",", false)
+				var oh_job := Swap.plan(P, B, Swap.keys_for(sp_list, "oi."), "oi.", Swap.STAGE_TIERS)
+				if not oh_job.is_empty():
+					var oh_t0 := Time.get_ticks_msec()
+					var oh_baked := Swap.bake(oh_job, 7)
+					# Adopt on the same worker (matches XaOH.build_protos above) so _merge_oh never stalls the main thread > 20 ms
+					oh_lp_st = Swap.adopt(P, oh_baked, {"oh_dressed": true})
+					oh_lp_ms = Time.get_ticks_msec() - oh_t0
+			_oh_lib = {"protos": P, "by_species": B, "stats": st, "lplant_stats": oh_lp_st, "lplant_ms": oh_lp_ms}, true, "xa_flora: Oidong & High Rift")
 	# KLPLANT TWIGS ON THE KITS' TREES (krator/lplant/README.md), off unless asked: KRATOR_LPLANT_GRAFT=<species>,... grows
 	# L-system twig sprays off those species' rod boughs, one more part a prototype (awaiting the owner's look, 2026-12-15)
 	var lp_sp := OS.get_environment("KRATOR_LPLANT_GRAFT").split(",", false)
@@ -2602,8 +2630,10 @@ func _ensure_dream_air() -> void:
 	cam.add_child(_dream_air)
 
 
-var lplant_stats := {}              # KLPLANT's trees, swapped on the library's worker
+# lplant_stats inherited from oidong/ov_flora.gd
 var lplant_far := {}                # a swapped mid prototype -> its impostor's (lplant_swap.gd's far tier, past IMP_R)
+var _opal_lp_baked := {}
+var _opal_lp_ms := 0
 
 
 ## THE STYLISED WILDFLOWERS (krator/wildflowers), off unless asked (the owner, 2026-12-16): KRATOR_XA_WILDFLOWERS=
@@ -3732,9 +3762,19 @@ func _merge_oh() -> void:
 	if _oh_lib.is_empty():
 		return
 	var t0 := Time.get_ticks_usec()
-	protos.merge(_oh_lib["protos"] as Dictionary, true)
+	var oh_protos: Dictionary = _oh_lib["protos"]
+	var oh_lp_st: Dictionary = _oh_lib.get("lplant_stats", {})
+	var oh_lp_ms := int(_oh_lib.get("lplant_ms", 0))
+	if not oh_lp_st.is_empty():
+		var oh_far: Dictionary = oh_lp_st.get("far", {})
+		if not oh_far.is_empty():
+			lplant_far.merge(oh_far, true)
+	protos.merge(oh_protos, true)
 	by_species.merge(_oh_lib["by_species"] as Dictionary, true)
 	var st: Dictionary = _oh_lib["stats"]
+	if not oh_lp_st.is_empty():
+		st["lplant"] = oh_lp_st
+		print("xa_flora: lplant oidong/highrift: %d prototypes of %d species, %d triangles (old %d), in %d ms on worker, %d far impostors" % [oh_lp_st["protos"], oh_lp_st["species"], oh_lp_st["tris"], oh_lp_st["kit_tris"], oh_lp_ms, (oh_lp_st.get("far", {}) as Dictionary).size()])
 	st["merge_us"] = Time.get_ticks_usec() - t0
 	st["worker"] = true
 	_oh_lib = {}

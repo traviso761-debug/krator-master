@@ -96,6 +96,16 @@ func _ensure_shared_assets() -> void:
 		_opal_ready = true
 		OvOpalFlora.build_prototypes(_opal_protos, _opal_by_species)
 		OvOpalFlora.dress_materials(_opal_protos, _repo_root(), _tex_cache, 1.02)
+		var lpop_env := OS.get_environment("KRATOR_LPLANT_OPAL").strip_edges()
+		if lpop_env != "" and lpop_env != "0":
+			var Swap := load("res://krator/lplant/lplant_swap.gd") as Script
+			var sp_list := PackedStringArray(["*"]) if lpop_env == "1" else lpop_env.split(",", false)
+			var op_keys: PackedStringArray = Swap.call("keys_for", sp_list, "op.")
+			if not op_keys.is_empty():
+				var st: Dictionary = Swap.call("swap_protos", _opal_protos, _opal_by_species, op_keys, 7, "op.", Swap.get("STAGE_TIERS"), {"opal_dressed": true})
+				# Upgrade grafted nacre parasol caps (`opal_mat: "silk_nacre"`) to iridescent KratorBiome.BARK
+				OvOpalFlora.dress_materials(_opal_protos, _repo_root(), _tex_cache, 1.02)
+				print("ov_station_look: lplant opal: %d prototypes of %d species, %d triangles (old %d) in %.0f ms" % [st["protos"], st["species"], st["tris"], st["kit_tris"], float(st["ms"])])
 	if _fauna == null:
 		_fauna = XaFauna.new()
 	_fauna.call("ensure_materials", _repo_root() + "/core/materials/library/", Callable(self, "_tex"))

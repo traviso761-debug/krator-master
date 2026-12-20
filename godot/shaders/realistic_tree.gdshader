@@ -42,6 +42,9 @@ uniform float leaf_specular : hint_range(0.0, 1.0, 0.01) = 1.0;
 uniform float leaf_atlas_cells = 3.0;
 uniform bool leaf_flip_v = true;
 uniform vec3 leaf_tint : source_color = vec3(1.0);
+// KRATOR 12: UV mode (0 standard grid/full, 1 left-stem 1x1 card, 2 card.leaf.photonic 3-rosette atlas) & grazing iridescence
+uniform int leaf_uv_mode = 0;
+uniform vec4 leaf_irid = vec4(0.0);
 
 group_uniforms leaf_scattering;
 
@@ -72,6 +75,8 @@ uniform sampler2D trunk_albedo : source_color, filter_linear_mipmap_anisotropic,
 uniform sampler2D trunk_normal : hint_normal, filter_linear_mipmap, repeat_enable;
 uniform vec3 trunk_tint : source_color = vec3(1.0);
 uniform float trunk_roughness : hint_range(0.0, 1.0, 0.01) = 0.85;
+// KRATOR 12: optional opaline grazing sheen (xyz tint multiplier, w blend strength; 0 off)
+uniform vec4 trunk_irid = vec4(0.0);
 
 group_uniforms wind;
 
@@ -153,21 +158,40 @@ void fragment() {
 		ALBEDO = texture(trunk_albedo, UV).rgb * trunk_tint;
 		NORMAL_MAP = texture(trunk_normal, UV).rgb;
 		ROUGHNESS = trunk_roughness;
+		// KRATOR 12: optional opaline grazing sheen (off by default)
+		if (trunk_irid.w > 0.0) {
+			float fr = pow(1.0 - clamp(abs(dot(NORMAL, VIEW)), 0.0, 1.0), 2.2);
+			float ph = 0.55 + 0.45 * sin(dot(v_wp, vec3(0.42, 0.68, 0.36)) + fr * 4.0);
+			ALBEDO = mix(ALBEDO, ALBEDO * trunk_irid.rgb, clamp(fr * ph * trunk_irid.w, 0.0, 0.85));
+		}
 		ALBEDO = mix(ALBEDO, FROST_C, fk);
 	} else {
-		// KRATOR 3
+		// KRATOR 3 / KRATOR 12
 		float cells = max(leaf_atlas_cells, 1.0);
 		float ci = floor(vertex_color.b * 8.0 + 0.5);
-		vec2 cell = vec2(mod(ci, cells), floor(ci / cells));
-		vec2 cuv = clamp(vec2(UV.x, leaf_flip_v ? 1.0 - UV.y : UV.y), vec2(0.002), vec2(0.998));
-		vec2 auv = (cell + cuv) / cells;
+		vec2 auv;
+		float cells_eff = cells;
+		if (leaf_uv_mode == 1) {
+			auv = clamp(vec2(UV.y, UV.x), vec2(0.003), vec2(0.997));
+			cells_eff = 1.0;
+		} else if (leaf_uv_mode == 2) {
+			float ri = mod(ci, 3.0);
+			vec4 rc = (ri < 0.5) ? vec4(0.185, 0.030, 0.620, 0.490) : ((ri < 1.5) ? vec4(0.015, 0.440, 0.473, 0.528) : vec4(0.496, 0.440, 0.486, 0.510));
+			vec2 cuv2 = clamp(vec2(UV.x, 1.0 - UV.y), vec2(0.004), vec2(0.996));
+			auv = rc.xy + cuv2 * rc.zw;
+			cells_eff = 2.0;
+		} else {
+			vec2 cell = vec2(mod(ci, cells), floor(ci / cells));
+			vec2 cuv = clamp(vec2(UV.x, leaf_flip_v ? 1.0 - UV.y : UV.y), vec2(0.002), vec2(0.998));
+			auv = (cell + cuv) / cells;
+		}
 		atlas_uv = auv;
 		// KRATOR 11 (CosmoTreeGen's leaves shader, MIT): the mip level capped, so a far card's alpha is not averaged away
 		// below the scissor (a far crown thinned to its twigs); the cap keeps a cell at 4 px or more, inside its own cell
 		vec2 tsz = vec2(textureSize(leaf_texture, 0));
 		vec2 tx = auv * tsz;
 		float mip = 0.5 * log2(max(dot(dFdx(tx), dFdx(tx)), dot(dFdy(tx), dFdy(tx))));
-		float lod = clamp(mip, 0.0, max(0.0, log2(min(tsz.x, tsz.y) / cells) - 2.0));
+		float lod = clamp(mip, 0.0, max(0.0, log2(min(tsz.x, tsz.y) / cells_eff) - 2.0));
 		vec4 leaf_color = textureLod(leaf_texture, auv, lod);
 		NORMAL_MAP = textureLod(leaf_normal, auv, lod).rgb;
 		NORMAL_MAP_DEPTH = leaf_normal_map_depth;
@@ -175,6 +199,12 @@ void fragment() {
 		ALPHA = leaf_color.a;
 		ALPHA_SCISSOR_THRESHOLD = leaf_alpha_scissors_threshold;
 		ROUGHNESS = leaf_roughness;
+		// KRATOR 12: optional opaline grazing sheen (off by default)
+		if (leaf_irid.w > 0.0) {
+			float fr = pow(1.0 - clamp(abs(dot(NORMAL, VIEW)), 0.0, 1.0), 1.8);
+			float ph = 0.5 + 0.5 * sin(dot(v_wp, vec3(0.55, 0.75, 0.45)) + fr * 4.5);
+			ALBEDO = mix(ALBEDO, ALBEDO * leaf_irid.rgb, clamp(fr * ph * leaf_irid.w, 0.0, 0.85));
+		}
 		ALBEDO = mix(ALBEDO, FROST_C, fk);
 	}
 }

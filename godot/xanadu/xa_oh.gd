@@ -182,7 +182,7 @@ static func lotus_at(sx: float, sz: float) -> bool:
 static func build_protos(protos: Dictionary, by_species: Dictionary, repo: String, tex_cache: Dictionary) -> Dictionary:
 	var t0 := Time.get_ticks_msec()
 	var built := {}
-	OhFlora.build_and_dress_prototypes(built, repo, tex_cache)
+	OhFlora.build_and_dress_prototypes(built, repo, tex_cache, false)
 	var n_protos := 0
 	var verts := 0
 	for sp: String in OhFlora.WOODY_SPECIES + OhFlora.UNDERSTORY_SPECIES:

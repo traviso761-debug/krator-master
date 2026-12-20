@@ -49,6 +49,35 @@ static func mesh_hash(m: ArrayMesh) -> String:
 	return ctx.finish().hex_encode().substr(0, 16)
 
 
+static func scaled_sig(m: ArrayMesh) -> String:
+	if m.get_surface_count() == 0:
+		return "empty"
+	var a := m.surface_get_arrays(0)
+	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var h := maxf(0.001, m.get_aabb().end.y)
+	var ctx := HashingContext.new()
+	ctx.start(HashingContext.HASH_SHA256)
+	var q := PackedInt32Array()
+	q.resize(v.size() * 3)
+	for i in v.size():
+		q[i * 3] = roundi(v[i].x / h * 500.0)
+		q[i * 3 + 1] = roundi(v[i].y / h * 500.0)
+		q[i * 3 + 2] = roundi(v[i].z / h * 500.0)
+	ctx.update(q.to_byte_array())
+	return "%d:%s" % [v.size(), ctx.finish().hex_encode().substr(0, 12)]
+
+
+static func _scale_copy(m: ArrayMesh, s: float) -> ArrayMesh:
+	var a := m.surface_get_arrays(0)
+	var v: PackedVector3Array = (a[Mesh.ARRAY_VERTEX] as PackedVector3Array).duplicate()
+	for i in v.size():
+		v[i] *= s
+	a[Mesh.ARRAY_VERTEX] = v
+	var out := ArrayMesh.new()
+	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+	return out
+
+
 ## the share of wood triangles wound clockwise to their normal (Godot's front), and of leaf ones
 static func winding(m: ArrayMesh, flip: bool) -> Vector2:
 	var a := m.surface_get_arrays(0)
@@ -434,6 +463,176 @@ func _process(_dt: float) -> bool:
 	ok("xa_flora's switches: the trees on by default and swapped on the library's worker before its passes (KRATOR_LPLANT_TREES=0 keeps the kit's), the flowers off unless asked",
 		xf.contains("KRATOR_LPLANT_TREES") and xf.contains("lt_env != \"0\"") and xf.contains("lp_aside[pk] = P[pk]") and xf.contains("Swap.bake(lp_job, 7)")
 		and xf.contains("KRATOR_XA_WILDFLOWERS") and xf.contains("mode == \"\" or mode == \"0\""))
+
+	# OIDONG & HIGH RIFT SPECIES (lplant_oidong.gd, prefix "oi.")
+	var KLOi: Script = load("res://krator/lplant/lplant_oidong.gd")
+	var oi_keys: Array = KLOi.call("keys")
+	var oi_bad: Array = []
+	var oi_tbl: Dictionary = KLOi.call("_species_table")
+	print("  [oi] species       H band      H     crownR band   crownR  tris                    cards  ms")
+	for k_v: Variant in oi_keys:
+		var key := str(k_v)
+		var pr_oi: Dictionary = KLOi.call("preset", key)
+		var S_oi: Dictionary = oi_tbl[key]
+		var g_oi := KLPlant.new(pr_oi)
+		if not g_oi.errors.is_empty():
+			oi_bad.append("%s: %s" % [key, str(g_oi.errors)])
+			continue
+		var sd_oi := KLPlantLib.variant_seed(7, "oi." + key, 0)
+		var b_oi := g_oi.build(sd_oi)
+		var b_oi2 := KLPlant.new(pr_oi).build(sd_oi)
+		var ab_oi: AABB = (b_oi["meshes"][0] as ArrayMesh).get_aabb()
+		var cr_oi := maxf(ab_oi.size.x, ab_oi.size.z) * 0.5
+		var hb_oi: Array = S_oi["H"]
+		var rb_oi: Array = S_oi["R"]
+		var tr_oi: Array = b_oi["tris"]
+		var why := ""
+		if mesh_hash(b_oi["meshes"][0]) != mesh_hash(b_oi2["meshes"][0]):
+			why += " nondet"
+		if ab_oi.end.y < float(hb_oi[0]) * 0.9 or ab_oi.end.y > float(hb_oi[1]) * 1.15:
+			why += " height"
+		if cr_oi < float(rb_oi[0]) * 0.65 or cr_oi > float(rb_oi[1]) * 1.45:
+			why += " crown"
+		if int(tr_oi[0]) > int(XTREE_TRI_MAX[0]) or int(tr_oi[1]) > int(XTREE_TRI_MAX[1]) or int(tr_oi[2]) > int(XTREE_TRI_MAX[2]):
+			why += " triangles"
+		if int(tr_oi[1]) >= int(tr_oi[0]) or int(tr_oi[2]) >= int(tr_oi[1]):
+			why += " lod_order"
+		if float(b_oi["ms"]) > TREE_MS_MAX:
+			why += " time"
+		print("  %-18s %5.1f-%-5.1f %5.1f  %4.1f-%-5.1f    %5.1f   %-23s %5d  %4.0f %s" % [key, hb_oi[0], hb_oi[1], ab_oi.end.y, rb_oi[0], rb_oi[1], cr_oi, str(tr_oi), b_oi["leaves"], b_oi["ms"], ("<-" + why) if why != "" else ""])
+		if why != "":
+			oi_bad.append(key + why)
+	ok("every Oidong/High-Rift species (%d) compiles, is deterministic, hits height/crown/LOD/tri/time budgets" % oi_keys.size(), oi_bad.is_empty(), str(oi_bad))
+
+	# OPAL VALLEY SPECIES (lplant_opal.gd, prefix "op.")
+	var KLOpal: Script = load("res://krator/lplant/lplant_opal.gd")
+	var op_keys: Array = KLOpal.call("keys")
+	var op_bad: Array = []
+	var op_sp_tbl: Dictionary = KLOpal.get("SPECIES")
+	print("  [op] species       H band      H     crownR band   crownR  tris                    cards  ms")
+	for k_v: Variant in op_keys:
+		var key := str(k_v)
+		var pr_op: Dictionary = KLOpal.call("preset", key)
+		var S_op: Dictionary = op_sp_tbl[key]
+		var g_op := KLPlant.new(pr_op)
+		if not g_op.errors.is_empty():
+			op_bad.append("%s: %s" % [key, str(g_op.errors)])
+			continue
+		var sd_op := KLPlantLib.variant_seed(7, "op." + key, 0)
+		var b_op := g_op.build(sd_op)
+		var b_op2 := KLPlant.new(pr_op).build(sd_op)
+		var ab_op: AABB = (b_op["meshes"][0] as ArrayMesh).get_aabb()
+		var cr_op := maxf(ab_op.size.x, ab_op.size.z) * 0.5
+		var hb_op: Array = S_op["H"]
+		var rb_op: Array = S_op["R"]
+		var tr_op: Array = b_op["tris"]
+		var why := ""
+		if mesh_hash(b_op["meshes"][0]) != mesh_hash(b_op2["meshes"][0]):
+			why += " nondet"
+		if ab_op.end.y < float(hb_op[0]) * 0.9 or ab_op.end.y > float(hb_op[1]) * 1.15:
+			why += " height"
+		if cr_op < float(rb_op[0]) * 0.65 or cr_op > float(rb_op[1]) * 1.45:
+			why += " crown"
+		if int(tr_op[0]) > int(XTREE_TRI_MAX[0]) or int(tr_op[1]) > int(XTREE_TRI_MAX[1]) or int(tr_op[2]) > int(XTREE_TRI_MAX[2]):
+			why += " triangles"
+		if int(tr_op[1]) >= int(tr_op[0]) or int(tr_op[2]) >= int(tr_op[1]):
+			why += " lod_order"
+		if float(b_op["ms"]) > TREE_MS_MAX:
+			why += " time"
+		print("  %-18s %5.1f-%-5.1f %5.1f  %4.1f-%-5.1f    %5.1f   %-23s %5d  %4.0f %s" % [key, hb_op[0], hb_op[1], ab_op.end.y, rb_op[0], rb_op[1], cr_op, str(tr_op), b_op["leaves"], b_op["ms"], ("<-" + why) if why != "" else ""])
+		if why != "":
+			op_bad.append(key + why)
+	ok("every Opal Valley species (%d) compiles, is deterministic, hits height/crown/LOD/tri/time budgets" % op_keys.size(), op_bad.is_empty(), str(op_bad))
+
+	# 5-STAGE GROWTH PROGRESSION AUDIT (organic growth, never uniformly scaled veterans)
+	var stg_names := ["seedling", "sapling", "juvenile", "mature", "veteran"]
+	var stg_targets := ["oi.cedar", "oi.cherry", "oi.bamboo", "op.opalbark_hero", "op.prismkrummholz", "op.nacrepagoda"]
+	var stg_bad: Array = []
+	var neg_scale_caught := true
+	for full_k: String in stg_targets:
+		var stg_hs: Array = []
+		var brs: Array = []
+		var sigs := {}
+		var mature_mesh: ArrayMesh = null
+		for sn: String in stg_names:
+			var p_nm := full_k + ("" if sn == "mature" else ("@" + sn))
+			var spr := KLPresets.by_name(p_nm)
+			if spr.is_empty():
+				stg_bad.append("%s: missing preset" % p_nm)
+				continue
+			var sg := KLPlant.new(spr)
+			var sb := sg.build(KLPlantLib.variant_seed(7, p_nm, 0))
+			var sm := sb["meshes"][0] as ArrayMesh
+			stg_hs.append(sm.get_aabb().end.y)
+			brs.append(int(sb["branches"]))
+			sigs[scaled_sig(sm)] = true
+			if sn == "mature":
+				mature_mesh = sm
+		if stg_hs.size() == 5:
+			var mono_h: bool = float(stg_hs[0]) < float(stg_hs[1]) and float(stg_hs[1]) < float(stg_hs[2]) and float(stg_hs[2]) < float(stg_hs[3]) and float(stg_hs[3]) < float(stg_hs[4])
+			var mono_b: bool = int(brs[0]) < int(brs[1]) and int(brs[1]) < int(brs[3])
+			var uniq_s: bool = sigs.size() == 5
+			print("  stages %-18s H=[%.1f, %.1f, %.1f, %.1f, %.1f]  branches=%s  uniq_norm=%d/5" % [full_k, stg_hs[0], stg_hs[1], stg_hs[2], stg_hs[3], stg_hs[4], str(brs), sigs.size()])
+			if not mono_h:
+				stg_bad.append("%s: non-monotonic H %s" % [full_k, str(stg_hs)])
+			if not mono_b:
+				stg_bad.append("%s: branches %s" % [full_k, str(brs)])
+			if not uniq_s:
+				stg_bad.append("%s: duplicate normalized stage mesh (%d/5)" % [full_k, sigs.size()])
+			if full_k == "oi.cedar" and mature_mesh != null:
+				neg_scale_caught = scaled_sig(mature_mesh) == scaled_sig(_scale_copy(mature_mesh, 0.5))
+	ok("5-stage growth progresses monotonically in H and branches with distinct normalized silhouettes", stg_bad.is_empty(), str(stg_bad))
+	ok("  negative: a uniformly 0.5x scaled copy collides on normalized signature", neg_scale_caught)
+
+	# SWAP NAMESPACE & 5-STAGE TIER ISOLATION AUDIT
+	var fx_protos := {
+		"xa|ginkgo|2": {"H": 14.0, "crown_r": 4.0, "parts": [{"mesh": kmesh, "material": null}]},
+		"0|oh:cedar|s0|h": {"H": 0.0, "crown_r": 0.5, "parts": [{"mesh": kmesh, "material": null}]},
+		"0|oh:cedar|s1|h": {"H": 0.0, "crown_r": 1.0, "parts": [{"mesh": kmesh, "material": null}]},
+		"0|oh:cedar|s2|h": {"H": 0.0, "crown_r": 2.0, "parts": [{"mesh": kmesh, "material": null}]},
+		"0|oh:cedar|s3|h": {"H": 0.0, "crown_r": 3.0, "parts": [{"mesh": kmesh, "material": null}]},
+		"0|oh:cedar|s4|h": {"H": 0.0, "crown_r": 3.5, "parts": [{"mesh": kmesh, "material": null}]},
+		"op|opalbark_hero|s0|2": {"H": 0.0, "crown_r": 0.5, "parts": [{"mesh": kmesh, "material": null}]},
+		"op|opalbark_hero|s1|2": {"H": 0.0, "crown_r": 1.0, "parts": [{"mesh": kmesh, "material": null}]},
+		"op|opalbark_hero|s2|2": {"H": 0.0, "crown_r": 2.0, "parts": [{"mesh": kmesh, "material": null}]},
+		"op|opalbark_hero|s3|2": {"H": 0.0, "crown_r": 3.0, "parts": [{"mesh": kmesh, "material": null}]},
+		"op|opalbark_hero|s3|1": {"H": 0.0, "crown_r": 3.0, "parts": [{"mesh": kmesh, "material": null}]},
+		"op|opalbark_hero|s4|2": {"H": 0.0, "crown_r": 3.5, "parts": [{"mesh": kmesh, "material": null}]},
+		"op|sintercandelabra|s3|2": {"H": 6.0, "crown_r": 1.5, "parts": [{"mesh": kmesh, "material": null}]},
+	}
+	var fx_bys := {
+		"ginkgo": {"hero": ["xa|ginkgo|2"], "mid": []},
+		"cedar": {"oh": true, "stages": {"seedling": ["0|oh:cedar|s0|h"], "sapling": ["0|oh:cedar|s1|h"], "juvenile": ["0|oh:cedar|s2|h"], "mature": ["0|oh:cedar|s3|h"], "veteran": ["0|oh:cedar|s4|h"]}, "hero": ["0|oh:cedar|s3|h"], "mid": ["0|oh:cedar|s3|h"]},
+		"opalbark_hero": {"opal": true, "stages": {"seedling": ["op|opalbark_hero|s0|2"], "sapling": ["op|opalbark_hero|s1|2"], "juvenile": ["op|opalbark_hero|s2|2"], "mature": ["op|opalbark_hero|s3|2"], "mature_mid": ["op|opalbark_hero|s3|1"], "veteran": ["op|opalbark_hero|s4|2"]}, "hero": ["op|opalbark_hero|s3|2"], "mid": ["op|opalbark_hero|s3|1"]},
+		"sintercandelabra": {"opal": true, "stages": {"mature": ["op|sintercandelabra|s3|2"]}, "hero": ["op|sintercandelabra|s3|2"], "mid": []},
+	}
+	var op_job: Array = Swap.call("plan", fx_protos, fx_bys, Swap.call("keys_for", PackedStringArray(["*"]), "op."), "op.", Swap.STAGE_TIERS)
+	var lod_by_pk := {}
+	for j_v: Variant in op_job:
+		var jj: Array = j_v
+		lod_by_pk[str(jj[1])] = int(jj[2])
+	var op_sw: Dictionary = Swap.call("adopt", fx_protos, Swap.call("bake", op_job, 7), {"opal_dressed": true})
+	var op_s0_pt: Dictionary = (fx_protos["op|opalbark_hero|s0|2"]["parts"] as Array)[0]
+	var op_s3_mid_pt: Dictionary = (fx_protos["op|opalbark_hero|s3|1"]["parts"] as Array)[0]
+	ok("namespace swap ('op.') swaps all opalbark_hero stages (s0/s1 LOD 0, hero LOD 1, mid LOD 2, |3 impostor created)",
+		int(op_sw["protos"]) == 6
+		and int(lod_by_pk.get("op|opalbark_hero|s0|2", -1)) == 0
+		and int(lod_by_pk.get("op|opalbark_hero|s1|2", -1)) == 0
+		and int(lod_by_pk.get("op|opalbark_hero|s3|2", -1)) == 1
+		and int(lod_by_pk.get("op|opalbark_hero|s3|1", -1)) == 2
+		and bool(op_s0_pt.get("opal_dressed", false))
+		and bool(op_s3_mid_pt.get("lplant_tree", false))
+		and fx_protos.has("op|opalbark_hero|s3|3"))
+	ok("  negative: ginkgo, cedar, and sintercandelabra untouched; keys_for(['ginkgo'], 'op.') empty",
+		((fx_protos["xa|ginkgo|2"]["parts"] as Array)[0] as Dictionary)["mesh"] == kmesh
+		and ((fx_protos["0|oh:cedar|s3|h"]["parts"] as Array)[0] as Dictionary)["mesh"] == kmesh
+		and ((fx_protos["op|sintercandelabra|s3|2"]["parts"] as Array)[0] as Dictionary)["mesh"] == kmesh
+		and (Swap.call("keys_for", PackedStringArray(["ginkgo"]), "op.") as PackedStringArray).is_empty())
+
+	# Switches for Oidong and Opal are present and OFF by default
+	ok("xa_flora's Oidong/Opal switches exist and are off by default",
+		xf.contains("KRATOR_LPLANT_OIDONG") and xf.contains("KRATOR_LPLANT_OPAL")
+		and OS.get_environment("KRATOR_LPLANT_OIDONG") == "" and OS.get_environment("KRATOR_LPLANT_OPAL") == "")
 
 	print("%d passed, %d failed" % [passes, fails])
 	quit(1 if fails > 0 else 0)

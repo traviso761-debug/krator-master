@@ -158,6 +158,18 @@ static func by_name(n: String) -> Dictionary:
 	# a Xanadu species (lplant_xanadu.gd): "xa.<key>"
 	if n.begins_with("xa."):
 		return (load("res://krator/lplant/lplant_xanadu.gd") as Script).call("preset", n.substr(3))
+	# an Oidong / High Rift species (lplant_oidong.gd): "oi.<key>[@<stage>]"
+	if n.begins_with("oi."):
+		var sub := n.substr(3)
+		var sp := sub.get_slice("@", 0)
+		var stg := sub.get_slice("@", 1) if sub.contains("@") else "mature"
+		return (load("res://krator/lplant/lplant_oidong.gd") as Script).call("preset", sp, stg)
+	# an Opal Valley species (lplant_opal.gd): "op.<key>[@<stage>]"
+	if n.begins_with("op."):
+		var sub2 := n.substr(3)
+		var sp2 := sub2.get_slice("@", 0)
+		var stg2 := sub2.get_slice("@", 1) if sub2.contains("@") else "mature"
+		return (load("res://krator/lplant/lplant_opal.gd") as Script).call("preset", sp2, stg2)
 	match n:
 		"hazeblossom":
 			return hazeblossom()

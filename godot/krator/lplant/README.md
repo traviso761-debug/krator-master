@@ -263,3 +263,97 @@ draws the mesh at every range.
 
 `realistic_tree`'s leaves cap their mip level (KRATOR 11, Cosmo's leaves shader): a far card's alpha no longer averages
 below the scissor, so a distant crown keeps its leaves instead of thinning to twigs.
+
+## Oidong Valley / High Rift and Opal Valley (2026-12-19, behind switches)
+
+Godot-only KLPLANT ports for **Oidong Valley / High Rift** (`lplant_oidong.gd`, prefix `"oi."`, switch `KRATOR_LPLANT_OIDONG`)
+and **Opal Valley** (`lplant_opal.gd`, prefix `"op."`, switch `KRATOR_LPLANT_OPAL`). **Both switches are OFF by default**
+pending owner review of the RTX renders. Xanadu's disk cache keys (`_src_hash` in `lplant_lib.gd`) and existing `kfruit.gd`
+integration are untouched; `"oi."` / `"op."` presets append `_ns_hash` from their own module source.
+
+### Infrastructure changes
+- `godot/shaders/realistic_tree.gdshader`: added `leaf_uv_mode` (`0` standard, `1` left-stem `vec2(UV.y, UV.x)` for 1x1
+  cards, `2` `card.leaf.photonic` 3-rosette UV rects) and grazing Fresnel iridescence (`leaf_irid`, `trunk_irid`) applied
+  before `FROST_C` with zero `EMISSION` (strict Zero-Bioluminescence Law).
+- `lplant_presets.gd`: routes `"oi.<key>[@<stage>]"` and `"op.<key>[@<stage>]"`.
+- `lplant_swap.gd`: generalised `keys_for`, `plan`, `bake`, `adopt`, and `swap_protos` for namespaces (`"xa."`, `"oi."`,
+  `"op."`) and 5-stage tiers (`STAGE_TIERS`: `seedling`/`sapling` take LOD 0 so thin stems are never dropped; hero/`|2`/`|h`
+  take LOD 1; mid/`|1`/`*_mid` take LOD 2), plus worker-safe `nacre_caps` hook for `op.nacrepagoda`'s pleated `shell.nacre`
+  lathe parasol domes (upgraded to iridescent `KratorBiome.BARK` by `OvOpalFlora.dress_materials`).
+- Scene hooks: `ov_flora.gd` (guarded by `kit in ["oidong", "highrift"]`), `oh_flora.gd` (`allow_lplant = true`,
+  `xa_oh.gd` passes `false`), `ov_station_look.gd`, and `xa_flora.gd` (worker `plan`/`bake`, main-thread `adopt` for Opal
+  before `_dress_lib()`; worker `adopt` inside `_oh_task` for Oidong/High Rift so `_merge_oh()` stays **0.11 ms**).
+
+### Growth stages (from rules, not uniform scale)
+All 5 ecological stages (`seedling`, `sapling`, `juvenile`, `mature`, `veteran`) vary generation count, boughs/whorls/culms,
+bole flare, crown width, leaf size, and veteran deadwood leaders (`jin`). `lplant_test.gd` verifies strict monotonic height
+and branch counts plus `uniq_norm = 5/5` distinct vertex-normalized signatures (negative check: a 0.5x scaled copy collides).
+
+| Preset | Stage Heights (m) | Branch Counts | Uniq Norm |
+|---|---|---|---|
+| `oi.cedar` | `[4.3, 9.9, 16.7, 34.0, 36.7]` | `[422, 842, 1367, 1892, 1894]` | 5/5 |
+| `oi.cherry` | `[2.2, 4.3, 6.2, 12.9, 13.6]` | `[3, 25, 239, 792, 880]` | 5/5 |
+| `oi.bamboo` | `[3.5, 7.2, 10.6, 16.9, 23.1]` | `[33, 97, 169, 289, 361]` | 5/5 |
+| `op.opalbark_hero` | `[1.9, 4.4, 7.6, 11.7, 14.3]` | `[3, 31, 273, 758, 894]` | 5/5 |
+| `op.prismkrummholz` | `[0.9, 1.6, 2.8, 4.3, 5.2]` | `[37, 164, 201, 255, 276]` | 5/5 |
+| `op.nacrepagoda` | `[2.1, 4.1, 6.6, 10.1, 12.0]` | `[317, 644, 887, 1025, 1547]` | 5/5 |
+
+### Per-species metrics (`lplant_test.gd`, variant 0, seed 7)
+
+#### Oidong Valley & High Rift (`oi.*`, 23 grown; 21 swapped, 2 in `KEEP_KIT`)
+| Species | H band (m) | H (m) | crownR band | crownR | Tris [LOD0, LOD1, LOD2] | Cards | ms | Status |
+|---|---|---|---|---|---|---|---|---|
+| `bamboo` | 10.0-20.0 | 16.9 | 1.5-3.0 | 3.4 | `[3888, 1724, 1360]` | 280 | 17 | Swapped |
+| `bellpod` | 4.0-8.0 | 5.7 | 3.0-5.0 | 3.8 | `[2624, 1820, 856]` | 155 | 11 | `KEEP_KIT` |
+| `bodhi` | 14.0-26.0 | 15.2 | 9.0-15.0 | 10.3 | `[17226, 5316, 1916]` | 1313 | 72 | Swapped |
+| `camphor` | 12.0-22.0 | 16.9 | 7.0-12.0 | 10.9 | `[14152, 6788, 1864]` | 1276 | 66 | Swapped |
+| `cedar` | 18.0-34.0 | 34.0 | 3.0-5.5 | 5.7 | `[18122, 7290, 2978]` | 1892 | 106 | Swapped |
+| `chalice` | 16.0-30.0 | 29.6 | 6.0-11.0 | 10.8 | `[5164, 1208, 538]` | 482 | 21 | `KEEP_KIT` |
+| `cherry` | 6.0-12.0 | 12.9 | 4.0-7.0 | 6.8 | `[14628, 7016, 3656]` | 1635 | 72 | Swapped |
+| `cloudpad` | 5.0-9.0 | 6.4 | 2.2-3.6 | 3.4 | `[4114, 3050, 490]` | 392 | 19 | Swapped |
+| `cloudpine` | 6.0-14.0 | 9.4 | 4.0-7.0 | 6.0 | `[4744, 1160, 572]` | 448 | 20 | Swapped |
+| `ginkgo` | 16.0-30.0 | 19.4 | 6.0-10.0 | 8.7 | `[21544, 7840, 2176]` | 1530 | 98 | Swapped |
+| `hazeblossom` | 7.0-13.0 | 8.8 | 6.0-9.0 | 8.1 | `[14108, 6828, 3576]` | 1575 | 72 | Swapped |
+| `jade_bamboo` | 7.0-11.5 | 10.3 | 1.5-2.8 | 3.5 | `[2730, 1426, 998]` | 189 | 13 | Swapped (`oh_flora`) |
+| `lattice` | 13.0-19.0 | 16.4 | 9.0-13.0 | 11.5 | `[11688, 3038, 1574]` | 1036 | 46 | Swapped |
+| `maple` | 5.0-10.0 | 6.6 | 4.0-7.0 | 5.0 | `[9210, 5518, 2510]` | 630 | 43 | Swapped |
+| `marblebirch` | 18.0-34.0 | 23.3 | 5.0-9.0 | 10.1 | `[17954, 6818, 1670]` | 1628 | 82 | Swapped |
+| `mossball` | 7.0-13.0 | 9.0 | 3.5-6.0 | 3.7 | `[9006, 4046, 1590]` | 1380 | 54 | Swapped |
+| `pagodafir` | 14.0-28.0 | 20.3 | 4.0-7.0 | 5.4 | `[2710, 730, 250]` | 242 | 12 | Swapped |
+| `rift_larch` | 8.5-14.0 | 12.6 | 2.2-3.8 | 4.0 | `[12258, 7054, 3818]` | 1472 | 80 | Swapped (`oh_flora`) |
+| `shangri_cherry` | 6.0-9.5 | 8.2 | 3.2-5.2 | 5.3 | `[14060, 8016, 3548]` | 1575 | 70 | Swapped (`oh_flora`) |
+| `stupa` | 20.0-36.0 | 25.4 | 2.6-4.4 | 4.6 | `[878, 356, 168]` | 137 | 5 | Swapped |
+| `temple_cedar` | 10.0-16.5 | 14.8 | 2.6-4.2 | 3.4 | `[12258, 7102, 2290]` | 1472 | 76 | Swapped (`oh_flora`) |
+| `topiary` | 6.0-12.0 | 12.6 | 5.0-8.0 | 7.4 | `[22760, 11512, 5980]` | 2728 | 116 | Swapped |
+| `wisteria` | 6.0-11.0 | 10.0 | 6.0-9.0 | 8.7 | `[30536, 20244, 8216]` | 2482 | 152 | Swapped |
+
+#### Opal Valley (`op.*`, 3 branching natives)
+| Species | H band (m) | H (m) | crownR band | crownR | Tris [LOD0, LOD1, LOD2] | Cards | ms | Status |
+|---|---|---|---|---|---|---|---|---|
+| `nacrepagoda` | 7.6-11.2 | 10.1 | 2.4-3.8 | 3.6 | `[10178, 4476, 2268]` | 1109 | 54 | Swapped (+ `shell.nacre` caps) |
+| `opalbark_hero` | 8.6-12.4 | 11.7 | 3.8-5.6 | 5.3 | `[12362, 6046, 3262]` | 1144 | 58 | Swapped (`leaf_uv_mode = 2`) |
+| `prismkrummholz` | 3.2-4.8 | 4.3 | 2.4-3.8 | 3.4 | `[4114, 3134, 2614]` | 392 | 20 | Swapped |
+
+### Placed prototype totals & timings vs old libraries
+- `ov_flora` (`oidong.tscn` / `oidong_test.gd`, `KRATOR_LPLANT_OIDONG=*`): **128 prototypes of 16 species**, **537,304 tris** vs kit's **877,746 tris** (-38.8%), **20.8 s cold / 455-521 ms warm** (`1,545-1,654 ms` in RTX scene launches).
+- `ov_station_look` (`biome_testbed.tscn --biome=opalvalley`, `KRATOR_LPLANT_OPAL=*`): **26 prototypes of 3 species**, **83,234 tris** vs old **14,470 tris**, **8.3 s cold**.
+- `xa_flora` Opal (`xanadu_opal_test.gd`, `KRATOR_LPLANT_OPAL=*`): **26 prototypes of 3 species**, **83,234 tris** vs old **14,470 tris**, **1,549-1,587 ms warm on worker**, **10 far impostors**.
+- `xa_flora` Oidong/High Rift (`xanadu_oh_flora_test.gd`, `KRATOR_LPLANT_OIDONG=*`): **20 prototypes of 4 species**, **77,896 tris** vs old **12,416 tris**, **13.2 s cold / 958-991 ms warm on worker**, **0.11 ms main-thread merge**.
+- Opal Valley 5-station RTX telemetry (1600x900, noon / dusk): `glacier` 26 FPS (1.27M tris) / 5 FPS (1.38M tris); `upperbed` 2 FPS (7.62M tris, warmup) / 30 FPS (7.70M tris); `middlebed` 26 FPS (5.57M tris) / 3 FPS (5.45M tris); `lowerbed` 10 FPS (7.44M tris) / 22 FPS (7.45M tris); `riftmouth` 17 FPS (6.41M tris) / 15 FPS (6.40M tris).
+
+### Non-ported species & `KEEP_KIT` decisions
+- **Not ported (non-branching forms kept on kit / `oh_flora.gd` / `ov_opal_flora.gd`)**:
+  - `giantlotus` (floating water pads + giant blooms)
+  - `lotustrumpet` (ribbed unbranched succulent trumpet arms, matching Xanadu)
+  - `opal_cane` (unbranched hydrothermal silica chimneys with terminal plumes)
+  - `cold_hearth_spindle` (limpet-foot geothermal heat-pipe radiator rosette)
+  - `sintercandelabra` (fluted hydrothermal mineral organ-columns + water-catching lathe chalices)
+  - `cryospire` (unbranched subnival translucent hyalite bract obelisk)
+- **Kept on kit (`KEEP_KIT = ["chalice", "bellpod"]` in `lplant_oidong.gd`, after lineup inspection)**:
+  - `chalice`: kit's sculpted bowl clearly beats single-sheet L-system pads + hanging strands.
+  - `bellpod`: `card.beads.bell` is a 1x1 hanging bead sheet with no horizontal canopy leaf cards, so the kit's dual-material umbrella canopy + pink bead curtains win.
+
+### Visual polish & verification notes
+- All 7 headless gates pass 100%: `lplant_test.gd` (54/54), `oidong_test.gd` default & `*` (101/101), `xanadu_opal_test.gd` default & `*` (18/18), `xanadu_oh_flora_test.gd` default & `*` (17/17).
+- Lowered `card.blossom` alpha scissor (`0.80` -> `0.50`) and switched `cherry`/`shangri_cherry` to `card.blossom.cherry` (`leaf_uv_mode = 1`); switched `nacrepagoda` curtains from `card.prismgum` (near-zero linear blue clamped olive-green) to `card.beads.bell` with shorter drapes between `shell.nacre` tiers.
+- Note on `lplant_shots.gd --mode=sphere_biomes`: the station JSONs store drawn sphere-frame coordinates rather than scene-frame coordinates, so those jumps landed in Xanadu's conifer/meadow forest (`oidong.tscn` and `biome_testbed.tscn --biome=opalvalley` verified the true biome stations). `sphere_dusk` confirmed zero night/dusk bioluminescence emission, and `sphere_snow` confirmed crisp snow frosting on upper faces only.

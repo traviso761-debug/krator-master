@@ -9,6 +9,7 @@ const KLPlant := preload("res://krator/lplant/lplant.gd")
 const KLPresets := preload("res://krator/lplant/lplant_presets.gd")
 const KRand := preload("res://tests/rand/krand.gd")
 const KProcMesh := preload("res://krator/kproc_mesh.gd")
+const KFruit := preload("res://krator/fruit/kfruit.gd")
 const SHADER := preload("res://shaders/realistic_tree.gdshader")
 
 static var _cache := {}
@@ -44,6 +45,10 @@ static func variants(preset_name: String, world_seed: int, k: int, lods: int = 3
 		b["seed"] = vs
 		if with_mat:
 			b["material"] = material(pr, b["centre"], b["radius"])
+			if pr.has("fruit"):
+				var wp := float(pr.get("wind_power", 0.08))
+				b["fruit_material"] = KFruit.material(pr["fruit"], {"tree_wind_power": wp})
+				b["fruit_mid_material"] = KFruit.material(pr["fruit"], {"tree_wind_power": wp, "mid_lod": true})
 		out.append(b)
 	_cache[key] = out
 	return out
@@ -51,6 +56,7 @@ static func variants(preset_name: String, world_seed: int, k: int, lods: int = 3
 
 const DISK_DIR := "user://lplant_cache/"
 static var _src_hash := ""
+static var _ns_hash := {}
 static var disk_stats := {"hits": 0, "misses": 0}
 
 
@@ -62,12 +68,24 @@ static func _disk_key(preset_name: String, pr: Dictionary, world_seed: int, lods
 		var s := ""
 		for f: String in ["lplant.gd", "lplant_presets.gd", "lplant_xanadu.gd", "lplant_lib.gd"]:
 			s += FileAccess.get_file_as_string("res://krator/lplant/" + f)
+		s += FileAccess.get_file_as_string("res://krator/fruit/kfruit.gd")
 		_src_hash = s.md5_text()
-	return ("%s|%s|%d|%d|%s" % [preset_name, var_to_str(pr), world_seed, lods, _src_hash]).md5_text()
+	var sh := _src_hash
+	if preset_name.begins_with("oi.") or preset_name.begins_with("op."):
+		var ns := preset_name.left(3)
+		if not _ns_hash.has(ns):
+			var fn := "lplant_oidong.gd" if ns == "oi." else "lplant_opal.gd"
+			_ns_hash[ns] = FileAccess.get_file_as_string("res://krator/lplant/" + fn).md5_text()
+		sh += str(_ns_hash[ns])
+	return ("%s|%s|%d|%d|%s" % [preset_name, var_to_str(pr), world_seed, lods, sh]).md5_text()
 
 
 static func _disk_path(dk: String, v: int, li: int) -> String:
 	return "%s%s_v%d_l%d.res" % [DISK_DIR, dk, v, li]
+
+
+static func _disk_fruit_path(dk: String, v: int, fi: int) -> String:
+	return "%s%s_v%d_fl%d.res" % [DISK_DIR, dk, v, fi]
 
 
 static func _disk_load(dk: String, v: int, lods: int) -> Dictionary:
@@ -87,8 +105,24 @@ static func _disk_load(dk: String, v: int, lods: int) -> Dictionary:
 		meshes.append(m)
 		tris.append(int(m.get_meta("tris")))
 	var m0: ArrayMesh = meshes[0]
+	var f_meshes: Array = []
+	var f_tris: Array = []
+	var f_cnt := int(m0.get_meta("fruit_count")) if m0.has_meta("fruit_count") else 0
+	if f_cnt > 0:
+		for fi in 2:
+			var fp := _disk_fruit_path(dk, v, fi)
+			if not FileAccess.file_exists(fp):
+				disk_stats["misses"] += 1
+				return {}
+			var fm := ResourceLoader.load(fp, "ArrayMesh", ResourceLoader.CACHE_MODE_IGNORE) as ArrayMesh
+			if fm == null or not fm.has_meta("tris"):
+				disk_stats["misses"] += 1
+				return {}
+			f_meshes.append(fm)
+			f_tris.append(int(fm.get_meta("tris")))
 	disk_stats["hits"] += 1
-	return {"meshes": meshes, "tris": tris, "centre": m0.get_meta("centre"), "radius": float(m0.get_meta("radius")),
+	return {"meshes": meshes, "tris": tris, "fruit_meshes": f_meshes, "fruit_tris": f_tris, "fruit_count": f_cnt,
+		"centre": m0.get_meta("centre"), "radius": float(m0.get_meta("radius")),
 		"height": float(m0.get_meta("height")), "cached": true}
 
 
@@ -97,6 +131,7 @@ static func _disk_save(dk: String, v: int, b: Dictionary) -> void:
 		return
 	DirAccess.make_dir_recursive_absolute(DISK_DIR)
 	var meshes: Array = b["meshes"]
+	var f_cnt := int(b.get("fruit_count", 0))
 	for li in meshes.size():
 		var m := meshes[li] as ArrayMesh
 		if m == null:
@@ -105,7 +140,17 @@ static func _disk_save(dk: String, v: int, b: Dictionary) -> void:
 		m.set_meta("centre", b["centre"])
 		m.set_meta("radius", float(b["radius"]))
 		m.set_meta("height", float(b["height"]))
+		m.set_meta("fruit_count", f_cnt)
 		ResourceSaver.save(m, _disk_path(dk, v, li), ResourceSaver.FLAG_COMPRESS)
+	if f_cnt > 0:
+		var fm_arr: Array = b.get("fruit_meshes", [])
+		var ft_arr: Array = b.get("fruit_tris", [])
+		for fi in mini(2, fm_arr.size()):
+			var fm := fm_arr[fi] as ArrayMesh
+			if fm == null:
+				continue
+			fm.set_meta("tris", int(ft_arr[fi]))
+			ResourceSaver.save(fm, _disk_fruit_path(dk, v, fi), ResourceSaver.FLAG_COMPRESS)
 
 
 ## the textures every material of the method shares: the light gradient (dark inside the crown, warm at its rim), the

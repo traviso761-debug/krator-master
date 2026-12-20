@@ -14,9 +14,21 @@ extends RefCounted
 
 const KLPlantLib := preload("res://krator/lplant/lplant_lib.gd")
 const KLX := preload("res://krator/lplant/lplant_xanadu.gd")
+const KFruit := preload("res://krator/fruit/kfruit.gd")
+
+const NS_SCRIPTS := {
+	"xa.": "res://krator/lplant/lplant_xanadu.gd",
+	"oi.": "res://krator/lplant/lplant_oidong.gd",
+	"op.": "res://krator/lplant/lplant_opal.gd",
+}
+const DEFAULT_TIERS := ["hero", "mid"]
+const STAGE_TIERS := ["seedling", "sapling", "juvenile", "juvenile_mid", "mature", "mature_mid", "veteran", "veteran_mid", "hero", "mid"]
+const STAGE_NAMES := ["seedling", "sapling", "juvenile", "mature", "veteran"]
 
 const VARIANTS := 3
 const KImpostor := preload("res://krator/kimpostor.gd")
+const FRUIT_HERO_R := 25.0
+const FRUIT_MID_R := 95.0
 ## THE FAR TIER (the owner, 2026-12-17, from CosmoTreeGen's impostors): a mid tree past IMP_R draws as an octahedral
 ## impostor of its variant, two triangles (krator/kimpostor.gd's software baker: a worker can run it), baked once a variant
 ## from its coarsest LOD and kept in the disk cache beside the meshes. KRATOR_LPLANT_IMPOSTORS=0 turns it off
@@ -30,103 +42,270 @@ const IMP_TILE := 48
 const IMP_LEAF_K := Color(0.5, 0.6, 0.55)
 const IMP_VER := 2
 static var _mats := {}
+static var _nacre_mat: Material = null
 
 
-## the species keys the switch names: "*" (every key KLPLANT grows, less the kit's keepers) or a list
-static func keys_for(spec: PackedStringArray) -> PackedStringArray:
+static func _ns_norm(ns: String) -> String:
+	var p := ns.strip_edges()
+	if p == "":
+		return "xa."
+	return p if p.ends_with(".") else (p + ".")
+
+
+static func _ns_script(ns: String) -> Script:
+	var pfx := _ns_norm(ns)
+	if pfx == "xa.":
+		return KLX
+	if not NS_SCRIPTS.has(pfx):
+		return null
+	return load(str(NS_SCRIPTS[pfx])) as Script
+
+
+## whether KRATOR_LPLANT_FRUIT asks for fruit on `key` ("*" / "1": every fruiting species; "<key>,...": those only; "" / "0": off)
+static func fruit_on_for(key: String) -> bool:
+	var f_env := OS.get_environment("KRATOR_LPLANT_FRUIT").strip_edges()
+	if f_env == "" or f_env == "0":
+		return false
+	if f_env == "*" or f_env == "1":
+		return true
+	return f_env.split(",", false).has(key)
+
+
+## the species keys the switch names: "*" (every key KLPLANT grows in `ns`, less the kit's keepers) or a list
+static func keys_for(spec: PackedStringArray, ns: String = "xa.") -> PackedStringArray:
 	var out := PackedStringArray()
-	var all: Array = KLX.keys()
+	var S := _ns_script(ns)
+	if S == null:
+		return out
+	var all: Array = S.call("keys")
 	for k_v: Variant in all:
 		var k := str(k_v)
-		if KLX.keeps_kit(k):
+		if bool(S.call("keeps_kit", k)):
 			continue
 		if spec == PackedStringArray(["*"]) or spec.has(k):
 			out.append(k)
 	return out
 
 
-## what to bake: [[species, pkey, lod, height], ...] for every prototype not yet swapped (read from protos on the main
-## thread; the worker never touches protos)
-static func plan(protos: Dictionary, by_species: Dictionary, keys: PackedStringArray) -> Array:
+## what to bake: [[job_key, pkey, lod, height, kit_tris], ...] for every prototype not yet swapped (read from protos on the
+## main thread; the worker never touches protos)
+static func plan(protos: Dictionary, by_species: Dictionary, keys: PackedStringArray, ns: String = "xa.", tiers: Array = DEFAULT_TIERS) -> Array:
 	var job: Array = []
+	var pfx := _ns_norm(ns)
+	var S := _ns_script(pfx)
+	if S == null:
+		return job
+	var valid_keys: Array = S.call("keys")
+	var seen_pk := {}
 	for key in keys:
+		if not valid_keys.has(key) or bool(S.call("keeps_kit", key)):
+			continue
 		var d: Dictionary = by_species.get(key, {})
-		for tier: String in ["hero", "mid"]:
-			for k_v: Variant in (d.get(tier, []) as Array):
+		if d.is_empty():
+			continue
+		if bool(d.get("opal", false)) and pfx != "op.":
+			continue
+		if bool(d.get("oh", false)) and pfx != "oi.":
+			continue
+		if pfx == "op." and d.has("oh"):
+			continue
+		var stg_map: Dictionary = d.get("stages", {})
+		for tier_v: Variant in tiers:
+			var tier := str(tier_v)
+			var list: Array = []
+			if d.has(tier):
+				list = d[tier] as Array
+			elif stg_map.has(tier):
+				list = stg_map[tier] as Array
+			if list.is_empty():
+				continue
+			var base_stg := tier.trim_suffix("_mid")
+			var is_stage := STAGE_NAMES.has(base_stg)
+			var job_key := key if (pfx == "xa." and (not is_stage or base_stg == "mature")) else (pfx + key + ("" if (not is_stage or base_stg == "mature") else ("@" + base_stg)))
+			for k_v: Variant in list:
 				var pk := str(k_v)
-				if not protos.has(pk):
+				if seen_pk.has(pk) or not protos.has(pk):
 					continue
 				var pr: Dictionary = protos[pk]
 				var parts: Array = pr.get("parts", [])
 				# once only: xa_flora adopts its library more than once
 				if not parts.is_empty() and bool((parts[0] as Dictionary).get("lplant_tree", false)):
 					continue
+				seen_pk[pk] = true
 				var tris := 0
 				for pt_v: Variant in parts:
 					var m: Variant = (pt_v as Dictionary).get("mesh")
 					if m is Mesh:
 						tris += _tri_count(m as Mesh)
-				# LOD 1 near, 2 mid (LOD 0 near was 3.2 M triangles, the kit's 0.28 M; 2026-12-17)
-				job.append([key, pk, 1 if pk.ends_with("|2") or tier == "hero" else 2, float(pr.get("H", 0.0)), tris])
+				# LOD 0 for tiny seedlings/saplings (LOD 2's 14 mm wood cut erases their stems);
+				# LOD 1 near (|2 / hero / |h), LOD 2 mid (|1 / *_mid)
+				var lod := 1
+				if base_stg in ["seedling", "sapling"]:
+					lod = 0
+				elif tier.ends_with("_mid") or tier == "mid" or pk.ends_with("|1"):
+					lod = 2
+				job.append([job_key, pk, lod, float(pr.get("H", 0.0)), tris])
 	return job
 
 
-## the meshes, on a worker: {pkey: {mesh, key, seed, lod, s, centre, radius, tris, kit_tris}}
+## the meshes, on a worker: {pkey: {mesh, key, pname, seed, lod, s, centre, radius, tris, kit_tris, imp, extra_meshes, ...}}
 static func bake(job: Array, seed: int) -> Dictionary:
 	var out := {}
 	var scaled := {}
 	for j_v: Variant in job:
 		var j: Array = j_v
-		var key := str(j[0])
-		var vs: Array = KLPlantLib.variants("xa." + key, seed, VARIANTS, 3, false)
+		var raw_k := str(j[0])
+		var has_ns := raw_k.begins_with("xa.") or raw_k.begins_with("oi.") or raw_k.begins_with("op.")
+		var pname := raw_k if has_ns else ("xa." + raw_k)
+		var sp_key := raw_k.substr(3).get_slice("@", 0) if has_ns else raw_k
+		var vs: Array = KLPlantLib.variants(pname, seed, VARIANTS, 3, false)
 		if vs.is_empty():
 			continue
 		var pk := str(j[1])
 		# the variant by the prototype's key (stable whatever order the job lists them in)
-		var v: Dictionary = vs[absi(hash(pk)) % vs.size()]
+		var vi := absi(hash(pk)) % vs.size()
+		var v: Dictionary = vs[vi]
 		var meshes: Array = v["meshes"]
 		var lod := mini(int(j[2]), meshes.size() - 1)
 		var bh := maxf(0.5, (meshes[0] as Mesh).get_aabb().end.y)
 		var H := float(j[3])
 		var s := (H if H > 0.0 else bh) / bh
-		var sk := "%s|%d|%d|%.2f" % [key, int(v["seed"]), lod, s]
+		var sk := "%s|%d|%d|%.2f" % [pname, int(v["seed"]), lod, s]
 		if not scaled.has(sk):
 			scaled[sk] = _scale_mesh(meshes[lod], s)
+		var pr := KLPlantLib.preset(pname)
+		var extra_meshes: Array = []
+		if bool(pr.get("nacre_caps", false)):
+			var ek := "ncap|%s|%d|%d|%.2f" % [pname, int(v["seed"]), lod, s]
+			if not scaled.has(ek):
+				var op_s := load("res://krator/lplant/lplant_opal.gd") as Script
+				scaled[ek] = op_s.call("build_nacre_caps", pr, int(v["seed"]), s, lod <= 1) if op_s != null else null
+			var cm := scaled[ek] as ArrayMesh
+			if cm != null:
+				extra_meshes.append({"mesh": cm, "kind": "nacre_shell", "opal_mat": "silk_nacre"})
+		var f_on := fruit_on_for(sp_key) and int(v.get("fruit_count", 0)) > 0
+		var f_hero: ArrayMesh = null
+		var f_mid: ArrayMesh = null
+		var f_tris := [0, 0]
+		if f_on and int(j[2]) == 1:
+			var fms: Array = v.get("fruit_meshes", [])
+			var fts: Array = v.get("fruit_tris", [0, 0])
+			if fms.size() >= 2:
+				var fhk := "fh|%s|%d|%.2f" % [pname, int(v["seed"]), s]
+				var fmk := "fm|%s|%d|%.2f" % [pname, int(v["seed"]), s]
+				if not scaled.has(fhk):
+					scaled[fhk] = _scale_mesh(fms[0], s)
+				if not scaled.has(fmk):
+					scaled[fmk] = _scale_mesh(fms[1], s)
+				f_hero = scaled[fhk]
+				f_mid = scaled[fmk]
+				f_tris = [int(fts[0]), int(fts[1])]
 		var imp := {}
 		if int(j[2]) >= 1 and OS.get_environment("KRATOR_LPLANT_IMPOSTORS") != "0":
-			var ik := "%s|%d" % [key, int(v["seed"])]
+			var ik := "%s|%d%s" % [pname, int(v["seed"]), "|f" if f_on else ""]
 			if not scaled.has(ik):
-				scaled[ik] = _bake_impostor(key, seed, vs.find(v), v)
+				scaled[ik] = _bake_impostor(raw_k, seed, vi, v, f_on)
 			imp = scaled[ik]
 		var tr: Variant = v["tris"]
-		out[pk] = {"mesh": scaled[sk], "key": key, "seed": int(v["seed"]), "lod": lod, "s": s, "centre": v["centre"],
-			"radius": float(v["radius"]), "tris": int((tr as Array)[lod]) if tr is Array else int(tr), "kit_tris": int(j[4]), "imp": imp}
+		out[pk] = {"mesh": scaled[sk], "key": sp_key, "pname": pname, "seed": int(v["seed"]), "lod": lod, "s": s, "centre": v["centre"],
+			"radius": float(v["radius"]), "tris": int((tr as Array)[lod]) if tr is Array else int(tr), "kit_tris": int(j[4]), "imp": imp,
+			"extra_meshes": extra_meshes,
+			"fruit_on": f_on, "fruit_hero": f_hero, "fruit_mid": f_mid, "fruit_tris": f_tris, "fruit_count": int(v.get("fruit_count", 0)) if f_on else 0}
 	return out
 
 
-## on the main thread: each baked prototype's material, and its parts replaced. Returns {protos, species, tris, kit_tris}
-static func adopt(protos: Dictionary, baked: Dictionary) -> Dictionary:
-	var st := {"protos": 0, "species": 0, "tris": 0, "kit_tris": 0, "far": {}}
+## standalone fallback PBR material for grafted nacre parasol caps (upgraded to KratorBiome.BARK by OvOpalFlora.dress_materials)
+static func _fallback_nacre_mat() -> Material:
+	if _nacre_mat != null:
+		return _nacre_mat
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(0.92, 0.94, 0.98)
+	m.roughness = 0.78
+	m.metallic = 0.0
+	m.metallic_specular = 0.14
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	m.vertex_color_use_as_albedo = true
+	var t := KLPlantLib._leaf_tex("core/materials/library/shell.nacre/albedo.jpg")
+	if t != null:
+		m.albedo_texture = t
+	_nacre_mat = m
+	return _nacre_mat
+
+
+## on the main thread: each baked prototype's material, and its parts replaced. Returns {protos, species, tris, kit_tris, ...}
+static func adopt(protos: Dictionary, baked: Dictionary, part_flags: Dictionary = {}) -> Dictionary:
+	var st := {"protos": 0, "species": 0, "tris": 0, "kit_tris": 0, "far": {},
+		"fruit_protos": 0, "fruit_count": 0, "fruit_tris_hero": 0, "fruit_tris_mid": 0}
 	var sp := {}
 	for pk: String in baked.keys():
 		if not protos.has(pk):
 			continue
 		var b: Dictionary = baked[pk]
-		var mk := "%s|%d|%.2f" % [b["key"], b["seed"], b["s"]]
+		var f_on := bool(b.get("fruit_on", false))
+		var is_far_tree := int(b["lod"]) >= 2
+		var pname := str(b.get("pname", "xa." + str(b["key"])))
+		var pr := KLPlantLib.preset(pname)
+		var fold_k := float((pr.get("fruit", {}) as Dictionary).get("crown_fold", 0.0)) if (f_on and is_far_tree and pr.has("fruit")) else 0.0
+		var mk := "%s|%d|%.2f%s" % [pname, b["seed"], b["s"], "|cf" if fold_k > 0.0 else ""]
 		if not _mats.has(mk):
-			var pr := KLPlantLib.preset("xa." + str(b["key"]))
 			var c: Vector3 = b["centre"]
 			var s := float(b["s"])
-			_mats[mk] = KLPlantLib.material(pr, c * s, float(b["radius"]) * s)
-		(protos[pk] as Dictionary)["parts"] = [{"mesh": b["mesh"], "material": _mats[mk], "use_colors": false, "lplant_tree": true}]
+			var over := {}
+			if fold_k > 0.0:
+				var fcols: Array = (pr["fruit"] as Dictionary).get("colours", [])
+				if not fcols.is_empty():
+					var base_lt: Color = (pr.get("shader", {}) as Dictionary).get("leaf_tint", Color.WHITE)
+					var f_acc := Color(0, 0, 0, 1)
+					for hx_v: Variant in fcols:
+						var fc := Color.hex((int(hx_v) << 8) | 0xff)
+						f_acc.r += fc.r; f_acc.g += fc.g; f_acc.b += fc.b
+					f_acc.r /= float(fcols.size()); f_acc.g /= float(fcols.size()); f_acc.b /= float(fcols.size())
+					over["leaf_tint"] = base_lt.lerp(base_lt * 0.65 + f_acc * 0.75, fold_k)
+			_mats[mk] = KLPlantLib.material(pr, c * s, float(b["radius"]) * s, over)
+		var main_pt := {"mesh": b["mesh"], "material": _mats[mk], "use_colors": false, "lplant_tree": true}
+		for fk: String in part_flags.keys():
+			main_pt[fk] = part_flags[fk]
+		var new_parts: Array = [main_pt]
+		for em_v: Variant in (b.get("extra_meshes", []) as Array):
+			var em: Dictionary = em_v
+			var ept := {"mesh": em["mesh"], "use_colors": false, "lplant_extra": true}
+			if em.has("opal_mat"):
+				ept["opal_mat"] = em["opal_mat"]
+				ept["material"] = _fallback_nacre_mat()
+			for fk2: String in part_flags.keys():
+				if fk2 == "opal_dressed" and em.has("opal_mat"):
+					continue
+				ept[fk2] = part_flags[fk2]
+			new_parts.append(ept)
+		if f_on and b.get("fruit_hero") != null and pr.has("fruit"):
+			var fs: Dictionary = pr["fruit"]
+			var wp := float(pr.get("wind_power", 0.12))
+			var fmk0 := "f0|%s" % pname
+			var fmk1 := "f1|%s" % pname
+			if not _mats.has(fmk0):
+				_mats[fmk0] = KFruit.material(fs, {"tree_wind_power": wp, "dist_range": Vector2(0.0, FRUIT_HERO_R)})
+			if not _mats.has(fmk1):
+				_mats[fmk1] = KFruit.material(fs, {"tree_wind_power": wp, "mid_lod": true, "dist_range": Vector2(FRUIT_HERO_R, FRUIT_MID_R)})
+			new_parts.append({"mesh": b["fruit_hero"], "material": _mats[fmk0], "use_colors": false, "lplant_fruit": true, "fruit_lod": 0, "fruit_count": int(b.get("fruit_count", 0))})
+			new_parts.append({"mesh": b["fruit_mid"], "material": _mats[fmk1], "use_colors": false, "lplant_fruit": true, "fruit_lod": 1, "fruit_count": int(b.get("fruit_count", 0))})
+			var ftr: Array = b.get("fruit_tris", [0, 0])
+			st["fruit_protos"] += 1
+			st["fruit_count"] += int(b.get("fruit_count", 0))
+			st["fruit_tris_hero"] += int(ftr[0])
+			st["fruit_tris_mid"] += int(ftr[1])
+		var pr0: Dictionary = protos[pk]
+		pr0["parts"] = new_parts
+		if float(pr0.get("H", 0.0)) <= 0.0:
+			pr0["H"] = (b["mesh"] as Mesh).get_aabb().end.y
 		st["protos"] += 1
 		var imp: Dictionary = b.get("imp", {})
 		if not imp.is_empty() and pk.ends_with("|1"):
 			var ipk := pk.left(pk.length() - 1) + "3"
 			var im := _imp_material(imp, float(b["s"]))
-			var pr0: Dictionary = protos[pk]
-			protos[ipk] = {"H": pr0.get("H", 0.0), "crown_r": pr0.get("crown_r", 0.0),
-				"parts": [{"mesh": im[0], "material": im[1], "use_colors": false, "lplant_tree": true, "impostor": true}]}
+			var ipt := {"mesh": im[0], "material": im[1], "use_colors": false, "lplant_tree": true, "impostor": true}
+			for fk3: String in part_flags.keys():
+				ipt[fk3] = part_flags[fk3]
+			protos[ipk] = {"H": pr0.get("H", 0.0), "crown_r": pr0.get("crown_r", 0.0), "parts": [ipt]}
 			(st["far"] as Dictionary)[pk] = ipk
 		st["tris"] += int(b["tris"])
 		st["kit_tris"] += int(b["kit_tris"])
@@ -136,9 +315,9 @@ static func adopt(protos: Dictionary, baked: Dictionary) -> Dictionary:
 
 
 ## all three at once (the tests; a scene with no worker)
-static func swap_protos(protos: Dictionary, by_species: Dictionary, keys: PackedStringArray, seed: int) -> Dictionary:
+static func swap_protos(protos: Dictionary, by_species: Dictionary, keys: PackedStringArray, seed: int, ns: String = "xa.", tiers: Array = DEFAULT_TIERS, part_flags: Dictionary = {}) -> Dictionary:
 	var t0 := Time.get_ticks_usec()
-	var st := adopt(protos, bake(plan(protos, by_species, keys), seed))
+	var st := adopt(protos, bake(plan(protos, by_species, keys, ns, tiers), seed), part_flags)
 	st["ms"] = float(Time.get_ticks_usec() - t0) / 1000.0
 	return st
 
@@ -146,11 +325,13 @@ static func swap_protos(protos: Dictionary, by_species: Dictionary, keys: Packed
 ## one variant's impostor: {albedo_image, normal_depth_image, base material, bound_center, bound_radius, grid_n, tile_px},
 ## read from the disk cache or baked from its coarsest LOD split into wood and leaves (the baker reads one image a part
 ## through the part's own UVs, and multiplies vertex colours in: KLPLANT's colours are flags, so both parts are white)
-static func _bake_impostor(key: String, seed: int, vi: int, v: Dictionary) -> Dictionary:
-	var pname := "xa." + key
+static func _bake_impostor(key: String, seed: int, vi: int, v: Dictionary, with_fruit: bool = false) -> Dictionary:
+	var has_ns := key.begins_with("xa.") or key.begins_with("oi.") or key.begins_with("op.")
+	var pname := key if has_ns else ("xa." + key)
 	var pr := KLPlantLib.preset(pname)
 	var dk := KLPlantLib._disk_key(pname, pr, seed, 3)
-	var cp := "%s%s_v%d_imp%d_%d_c%d" % [KLPlantLib.DISK_DIR, dk, vi, IMP_GRID, IMP_TILE, IMP_VER] if dk != "" else ""
+	var f_suf := "_f1" if (with_fruit and int(v.get("fruit_count", 0)) > 0) else ""
+	var cp := "%s%s_v%d_imp%d_%d_c%d%s" % [KLPlantLib.DISK_DIR, dk, vi, IMP_GRID, IMP_TILE, IMP_VER, f_suf] if dk != "" else ""
 	if cp != "" and FileAccess.file_exists(cp + ".json"):
 		var meta: Variant = JSON.parse_string(FileAccess.get_file_as_string(cp + ".json"))
 		var ai := Image.load_from_file(ProjectSettings.globalize_path(cp + ".alb.png"))
@@ -163,7 +344,9 @@ static func _bake_impostor(key: String, seed: int, vi: int, v: Dictionary) -> Di
 			return out
 	var meshes: Array = v["meshes"]
 	var mesh: Mesh = meshes[mini(IMP_LOD, meshes.size() - 1)]
-	var parts := _impostor_parts(mesh, pr)
+	var fms: Array = v.get("fruit_meshes", [])
+	var fm_imp: Mesh = (fms[1] as Mesh) if (with_fruit and fms.size() >= 2) else null
+	var parts := _impostor_parts(mesh, pr, fm_imp)
 	if parts.is_empty():
 		return {}
 	var out := KImpostor.bake_octahedral(parts, IMP_GRID, IMP_TILE)
@@ -183,9 +366,12 @@ static func _bake_impostor(key: String, seed: int, vi: int, v: Dictionary) -> Di
 
 
 ## the baker's parts from one KLPLANT mesh: the wood (COLOR (1, 0, 0)) with the bark's albedo through its own UVs, the
-## leaves with their UVs moved into their atlas cell (realistic_tree.gdshader's KRATOR 3), each in its preset's tint
-static func _impostor_parts(mesh: Mesh, pr: Dictionary) -> Array:
+## leaves with their UVs moved into their atlas cell (realistic_tree.gdshader's KRATOR 3 / KRATOR 12), each in its preset's tint
+static func _impostor_parts(mesh: Mesh, pr: Dictionary, fruit_mesh: Mesh = null) -> Array:
 	var cells := 3.0 if int(pr.get("leaf_cells", 9)) == 9 else 1.0
+	var psh: Dictionary = pr.get("shader", {})
+	var uv_mode := int(psh.get("leaf_uv_mode", 0))
+	var flip_v := bool(psh.get("leaf_flip_v", true))
 	var wv := PackedVector3Array(); var wn := PackedVector3Array(); var wu := PackedVector2Array()
 	var lv := PackedVector3Array(); var ln := PackedVector3Array(); var lu := PackedVector2Array()
 	for si in mesh.get_surface_count():
@@ -208,13 +394,22 @@ static func _impostor_parts(mesh: Mesh, pr: Dictionary) -> Array:
 					wv.append(vx[ii]); wn.append(n); wu.append(uv)
 				else:
 					var ci := floorf(c0.b * 8.0 + 0.5)
-					var cell := Vector2(fmod(ci, cells), floorf(ci / cells))
-					var cuv := Vector2(clampf(uv.x, 0.002, 0.998), clampf(1.0 - uv.y, 0.002, 0.998))
-					lv.append(vx[ii]); ln.append(n); lu.append((cell + cuv) / cells)
+					var auv: Vector2
+					if uv_mode == 1:
+						auv = Vector2(clampf(uv.y, 0.003, 0.997), clampf(uv.x, 0.003, 0.997))
+					elif uv_mode == 2:
+						var ri := int(fmod(ci, 3.0))
+						var r0 := Rect2(0.185, 0.030, 0.620, 0.490) if ri == 0 else (Rect2(0.015, 0.440, 0.473, 0.528) if ri == 1 else Rect2(0.496, 0.440, 0.486, 0.510))
+						auv = r0.position + Vector2(clampf(uv.x, 0.004, 0.996), clampf(1.0 - uv.y, 0.004, 0.996)) * r0.size
+					else:
+						var cell := Vector2(fmod(ci, cells), floorf(ci / cells))
+						var cuv := Vector2(clampf(uv.x, 0.002, 0.998), clampf(1.0 - uv.y if flip_v else uv.y, 0.002, 0.998))
+						auv = (cell + cuv) / cells
+					lv.append(vx[ii]); ln.append(n); lu.append(auv)
 	var out: Array = []
 	var bark := str(pr.get("bark", "bark.smooth"))
-	var bt: Color = pr.get("bark_tint", Color.WHITE)
-	var lt: Color = pr.get("tint", Color.WHITE)
+	var bt: Color = psh.get("trunk_tint", pr.get("bark_tint", Color.WHITE))
+	var lt: Color = psh.get("leaf_tint", pr.get("tint", Color.WHITE))
 	for part: Array in [[wv, wn, wu, KLPlantLib._leaf_tex(bark, float(pr.get("bark_con", 1.0)), float(pr.get("bark_sat", 1.0))), bt, 0.0],
 			[lv, ln, lu, KLPlantLib._leaf_tex(str(pr.get("leaf", "card.orchard.small"))), lt * IMP_LEAF_K, 0.4]]:
 		if (part[0] as PackedVector3Array).is_empty():
@@ -228,6 +423,24 @@ static func _impostor_parts(mesh: Mesh, pr: Dictionary) -> Array:
 		am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
 		var tex: Texture2D = part[3]
 		out.append({"mesh": am, "image": tex.get_image() if tex != null else null, "tint": part[4], "alpha_cut": part[5],
+			"dome_center": Vector3.ZERO, "dome_k": 0.0})
+	if fruit_mesh != null and fruit_mesh.get_surface_count() > 0:
+		var farr := fruit_mesh.surface_get_arrays(0)
+		var fcol: PackedColorArray = farr[Mesh.ARRAY_COLOR]
+		var fsrgb := PackedColorArray()
+		fsrgb.resize(fcol.size())
+		for ci in fcol.size():
+			fsrgb[ci] = fcol[ci].linear_to_srgb()
+		var fa := []
+		fa.resize(Mesh.ARRAY_MAX)
+		fa[Mesh.ARRAY_VERTEX] = farr[Mesh.ARRAY_VERTEX]
+		fa[Mesh.ARRAY_NORMAL] = farr[Mesh.ARRAY_NORMAL]
+		fa[Mesh.ARRAY_TEX_UV] = farr[Mesh.ARRAY_TEX_UV]
+		fa[Mesh.ARRAY_COLOR] = fsrgb
+		fa[Mesh.ARRAY_INDEX] = farr[Mesh.ARRAY_INDEX]
+		var fam := ArrayMesh.new()
+		fam.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, fa)
+		out.append({"mesh": fam, "image": null, "tint": Color.WHITE, "alpha_cut": 0.0,
 			"dome_center": Vector3.ZERO, "dome_k": 0.0})
 	return out
 
@@ -264,7 +477,7 @@ static func _tri_count(m: Mesh) -> int:
 	return n
 
 
-## a copy of a mesh with every vertex scaled about the root (a uniform scale keeps the normals)
+## a copy of a mesh with every vertex (and any CUSTOM0.xyz attach pivot) scaled about the root
 static func _scale_mesh(m: Mesh, s: float) -> ArrayMesh:
 	var out := ArrayMesh.new()
 	for si in m.get_surface_count():
@@ -273,5 +486,15 @@ static func _scale_mesh(m: Mesh, s: float) -> ArrayMesh:
 		for i in vx.size():
 			vx[i] *= s
 		arr[Mesh.ARRAY_VERTEX] = vx
-		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+		var flags := 0
+		if arr[Mesh.ARRAY_CUSTOM0] is PackedFloat32Array and not (arr[Mesh.ARRAY_CUSTOM0] as PackedFloat32Array).is_empty():
+			var cu := (arr[Mesh.ARRAY_CUSTOM0] as PackedFloat32Array).duplicate()
+			var nc := cu.size() / 4
+			for i in nc:
+				cu[i * 4] *= s
+				cu[i * 4 + 1] *= s
+				cu[i * 4 + 2] *= s
+			arr[Mesh.ARRAY_CUSTOM0] = cu
+			flags = Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT
+		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], {}, flags)
 	return out

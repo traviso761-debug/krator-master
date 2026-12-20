@@ -278,7 +278,7 @@ static func _finish_two_surface_mesh(B_wood: Dictionary, mat_wood: Material, B_l
 	return mesh
 
 
-static func build_and_dress_prototypes(protos: Dictionary, repo_root: String, tex_cache: Dictionary) -> Dictionary:
+static func build_and_dress_prototypes(protos: Dictionary, repo_root: String, tex_cache: Dictionary, allow_lplant: bool = true) -> Dictionary:
 	var lib_dir := repo_root + "/core/materials/library/"
 	var tex_fn := func(p: String, r: String) -> Texture2D:
 		return RfGeo._tex(p, r, tex_cache)
@@ -322,6 +322,29 @@ static func build_and_dress_prototypes(protos: Dictionary, repo_root: String, te
 			var sc := float(STAGE_SCALE[stg])
 			var rng := KRand.Stream.new(0x4F484600 + (sp + ":" + stg).hash())
 			protos[sp + ":" + stg] = _build_species_mesh(sp, stg, sc, rng, mats)
+	# Optional KLPLANT replacement on main-thread station builds (xa_oh.gd passes allow_lplant=false and swaps on worker)
+	if allow_lplant:
+		var lpo_env := OS.get_environment("KRATOR_LPLANT_OIDONG").strip_edges()
+		if lpo_env != "" and lpo_env != "0":
+			var Swap := load("res://krator/lplant/lplant_swap.gd") as Script
+			var KLPlantLib := load("res://krator/lplant/lplant_lib.gd") as Script
+			var sp_list := PackedStringArray(["*"]) if lpo_env == "1" else lpo_env.split(",", false)
+			var lp_keys: PackedStringArray = Swap.call("keys_for", sp_list, "oi.")
+			for sp2: String in lp_keys:
+				if not WOODY_SPECIES.has(sp2):
+					continue
+				for stg2: String in STAGES:
+					var pname := "oi.%s@%s" % [sp2, stg2]
+					var vs: Array = KLPlantLib.call("variants", pname, 7, 1, 3, true)
+					if vs.is_empty():
+						continue
+					var v: Dictionary = vs[0]
+					var lod := 0 if stg2 in ["seedling", "sapling"] else 1
+					var meshes: Array = v["meshes"]
+					var m := (meshes[mini(lod, meshes.size() - 1)] as ArrayMesh).duplicate() as ArrayMesh
+					if m != null and m.get_surface_count() > 0:
+						m.surface_set_material(0, v["material"] as Material)
+						protos[sp2 + ":" + stg2] = m
 	return mats
 
 
