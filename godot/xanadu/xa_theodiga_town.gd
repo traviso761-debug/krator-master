@@ -16,6 +16,7 @@ const GuArch := preload("res://guari/gu_arch.gd")
 const KBuild := preload("res://krator/kbuild.gd")
 const XaFields := preload("res://xanadu/xa_fields.gd")
 const XaBridges := preload("res://xanadu/xa_bridges.gd")
+const XaBushes := preload("res://xanadu/xa_bushes.gd")
 
 
 static func _resolve_kit_dir() -> String:
@@ -553,6 +554,201 @@ static func _flight(st: SurfaceTool, body: StaticBody3D, p: Vector2, nd: Vector2
 	body.add_child(cs)
 
 
+## the walls' planting (the owner, 2026-12-20: "plant the ledges"): shrubs along every ledge between two courses (the sward's own
+## near bushes, xa_bushes.gd: its shapes, leaf cards and three families of colour) and creepers hanging over the copings down
+## each course's face, a ragged curtain of the same leaf cards following the batter. Placed by a hash of (bench, step along it),
+## kept off the flights' runs and the counterforts. Shrubs a MultiMesh a shape, the creepers one mesh; no bodies (a walker on a
+## ledge walks through a shrub as through the sward's)
+const SHRUB_STEP := 2.4          # metres along a ledge a shrub's chance
+const SHRUB_P := 0.62
+const VINE_STEP := 1.5           # metres along a coping a creeper's chance
+const VINE_P := 0.6
+const PLANT_RANGE := 420.0
+var ledge_shrubs: Array[Transform3D] = []
+
+
+func build_planting(parent: Node3D) -> void:
+	var benches: Array = laid.get("benches", [])
+	if benches.is_empty():
+		return
+	var stairs: Array = []
+	for w_v: Variant in (laid.get("ways", []) as Array):
+		if str((w_v as Dictionary).get("cls", "")) == "stair":
+			stairs.append((w_v as Dictionary)["pts"])
+	var per: Array = []
+	for q in range(XaBushes.SHAPES.size()):
+		per.append([[], []])
+	var sv := SurfaceTool.new()
+	sv.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var vines := 0
+	ledge_shrubs.clear()
+	for bi in range(benches.size()):
+		var B: Dictionary = benches[bi]
+		var P: Array = B["pts"]
+		var hw0 := float(B["w"]) * 0.5
+		var ap0 := float(B.get("apron", 0.0))
+		var wt := float(B["wall_t"])
+		var bat := float(B["batter"])
+		# arc length a point, and the flights' runs along it (as build_walls finds them)
+		var S: Array = [0.0]
+		for i in range(1, P.size()):
+			S.append(float(S[i - 1]) + Vector2(float((P[i] as Array)[0]), float((P[i] as Array)[1])).distance_to(Vector2(float((P[i - 1] as Array)[0]), float((P[i - 1] as Array)[1]))))
+		var keep_off: Array = []
+		for W_v: Variant in stairs:
+			var best := -1
+			var bd := 3.0
+			for i in range(P.size()):
+				var qq := Vector2(float((P[i] as Array)[0]), float((P[i] as Array)[1]))
+				for s_v: Variant in (W_v as Array):
+					var d := qq.distance_to(Vector2(float((s_v as Array)[0]), float((s_v as Array)[1])))
+					if d < bd:
+						bd = d
+						best = i
+			if best > 0 and best < P.size() - 1:
+				var h := float((P[best] as Array)[5]) - float((P[best] as Array)[2])
+				keep_off.append([float(S[best]), ceilf(h / FLIGHT_RISE) * FLIGHT_TREAD * 0.5 + 3.0])
+		var total := float(S[S.size() - 1])
+		# a point at arc length s: [position, outward normal, its courses]
+		var at := func(s: float) -> Array:
+			var i := 1
+			while i < P.size() - 1 and float(S[i]) < s:
+				i += 1
+			var qa: Array = P[i - 1]
+			var qb: Array = P[i]
+			var u := clampf((s - float(S[i - 1])) / maxf(float(S[i]) - float(S[i - 1]), 0.01), 0.0, 1.0)
+			var CA := _courses(qa, hw0, ap0)
+			var CB := _courses(qb, hw0, ap0)
+			var C: Array = []
+			if CA.size() == CB.size():
+				for k in range(CA.size()):
+					var c3: Array = []
+					for m in range(3):
+						c3.append(lerpf(float((CA[k] as Array)[m]), float((CB[k] as Array)[m]), u))
+					C.append(c3)
+			return [Vector2(float(qa[0]), float(qa[1])).lerp(Vector2(float(qb[0]), float(qb[1])), u),
+				Vector2(float(qa[3]), float(qa[4])).lerp(Vector2(float(qb[3]), float(qb[4])), u).normalized(), C]
+		var clear_at := func(s: float, pad: float) -> bool:
+			for ko_v: Variant in keep_off:
+				if absf(s - float((ko_v as Array)[0])) < float((ko_v as Array)[1]) + pad:
+					return false
+			# the counterforts (build_walls: every BUTTRESS_EVERY from half of it)
+			var r := fposmod(s - BUTTRESS_EVERY * 0.5, BUTTRESS_EVERY)
+			return minf(r, BUTTRESS_EVERY - r) > BUTTRESS_W * 0.5 + pad
+		# the ledges' shrubs
+		var s := SHRUB_STEP * 0.5
+		var k := 0
+		while s < total - 1.0:
+			k += 1
+			var s0 := s
+			s += SHRUB_STEP
+			var hk := XaBushes.hsh(float(bi * 4099 + k), 11.0)
+			if hk >= SHRUB_P or not bool(clear_at.call(s0, 0.6)):
+				continue
+			var A: Array = at.call(s0 + (XaBushes.hsh(float(bi * 4099 + k), 23.0) - 0.5) * SHRUB_STEP * 0.6)
+			var C: Array = A[2]
+			if C.size() < 2:
+				continue
+			var lo: Array = C[0]
+			var hi: Array = C[1]
+			var back := float(lo[0]) + (float(lo[2]) - float(lo[1])) * bat + wt + 0.35   # behind the lower coping
+			var front := float(hi[0]) - 0.45                                             # before the upper course's foot
+			if front - back < 0.9:
+				continue
+			var r := minf(0.55 + 0.6 * XaBushes.hsh(float(bi * 4099 + k), 37.0), (front - back) * 0.5)
+			var off := lerpf(back + r * 0.8, front - r * 0.8, XaBushes.hsh(float(bi * 4099 + k), 41.0))
+			var pos2: Vector2 = (A[0] as Vector2) - (A[1] as Vector2) * off
+			var shape := int(XaBushes.hsh(float(bi * 4099 + k), 53.0) * XaBushes.SHAPES.size()) % XaBushes.SHAPES.size()
+			var sh: Vector2 = XaBushes.SHAPES[shape]
+			var hgt := (0.9 + 0.8 * XaBushes.hsh(float(bi * 4099 + k), 59.0)) * sh.y
+			var basis := Basis(Vector3.UP, XaBushes.hsh(float(bi * 4099 + k), 61.0) * TAU).scaled(Vector3(r * sh.x, hgt, r * sh.x * 0.9))
+			var tf := Transform3D(basis, Vector3(pos2.x, float(lo[2]) - 0.15, pos2.y))
+			(per[shape][0] as Array).append(tf)
+			(per[shape][1] as Array).append(XaBushes.bush_colour(XaBushes.hsh(float(bi * 4099 + k), 67.0), XaBushes.hsh(float(bi * 4099 + k), 71.0)) * XaBushes.LIFT)
+			ledge_shrubs.append(tf)
+		# the creepers over each course's coping
+		s = VINE_STEP * 0.5
+		k = 0
+		while s < total - 0.8:
+			k += 1
+			var s0 := s
+			s += VINE_STEP
+			var A: Array = at.call(s0)
+			var C: Array = A[2]
+			for ci in range(C.size()):
+				var K: Array = C[ci]
+				var h := float(K[2]) - float(K[1])
+				if h < 2.0:
+					continue
+				var hv := XaBushes.hsh(float(bi * 4099 + k), 101.0 + ci * 7.0)
+				if hv >= VINE_P or not bool(clear_at.call(s0, 0.9)):
+					continue
+				var tg := ((at.call(minf(s0 + 0.5, total)) as Array)[0] as Vector2 - (at.call(maxf(s0 - 0.5, 0.0)) as Array)[0] as Vector2).normalized()
+				var vlen := minf(h - 0.4, (2.5 + 6.0 * pow(XaBushes.hsh(float(bi * 4099 + k), 103.0 + ci * 7.0), 1.4)) * minf(1.0, h / 6.0))
+				var wid := 1.3 + 1.5 * XaBushes.hsh(float(bi * 4099 + k), 107.0 + ci * 7.0)
+				var col := XaBushes.bush_colour(XaBushes.hsh(float(bi * 4099 + k), 109.0 + ci * 7.0), XaBushes.hsh(float(bi * 4099 + k), 113.0 + ci * 7.0)) * XaBushes.LIFT * 1.35
+				vines += _creeper(sv, A[0] as Vector2, A[1] as Vector2, tg, float(K[0]), float(K[1]), float(K[2]), bat, vlen, wid, col, bi * 4099 + k + ci * 31)
+	for q in range(XaBushes.SHAPES.size()):
+		var tl: Array = per[q][0]
+		if tl.is_empty():
+			continue
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.use_colors = true
+		mm.mesh = XaBushes._bush_mesh(q)
+		mm.instance_count = tl.size()
+		for m in range(tl.size()):
+			mm.set_instance_transform(m, tl[m])
+			mm.set_instance_color(m, (per[q][1] as Array)[m])
+		var mmi := MultiMeshInstance3D.new()
+		mmi.name = "LedgeShrubs%d" % q
+		mmi.multimesh = mm
+		mmi.visibility_range_end = PLANT_RANGE
+		parent.add_child(mmi)
+	if vines > 0:
+		var mi := MeshInstance3D.new()
+		mi.name = "WallCreepers"
+		mi.mesh = sv.commit()
+		mi.material_override = XaBushes._leaf_mat()
+		mi.visibility_range_end = PLANT_RANGE
+		parent.add_child(mi)
+	stats["ledge_shrubs"] = ledge_shrubs.size()
+	stats["wall_creepers"] = vines
+
+
+## a creeper over a course's coping at p (the bench's line): a curtain wid m wide hanging vlen m down the face from the coping, its
+## leaf cards (one each 0.24 m across a row, rows 0.32 m apart, ragged at the sides and thinning to a few strands at the foot) 0.1 m proud of the
+## battered face; returns 1
+static func _creeper(st: SurfaceTool, p: Vector2, nd: Vector2, tg: Vector2, foot: float, base: float, top: float, bat: float, vlen: float, wid: float, col: Color, vseed: int) -> int:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = vseed * 2654435761 + 7
+	var rows := int(ceilf(vlen / 0.32))
+	for r in range(rows + 2):
+		var y := top + 0.15 - r * 0.32
+		var thin := float(r) / float(maxi(rows, 1))
+		var width := wid * (1.0 - 0.75 * thin * thin)
+		var n := maxi(1, int(ceilf(width / 0.24)))
+		if r == 0:
+			n += 2                                   # the coping's own fringe, spilling over its lip
+		for c in range(n):
+			var along := rng.randf_range(-0.5, 0.5) * width
+			var yy := y + rng.randf_range(-0.1, 0.1)
+			var out := 0.1 + rng.randf_range(0.0, 0.12) + (0.18 if r == 0 else 0.0)
+			var face := foot + (minf(yy, top) - base) * bat           # the face's setback at that height
+			var ctr2 := p - nd * (face - out) + tg * along
+			var ctr := Vector3(ctr2.x, yy, ctr2.y)
+			var sz := rng.randf_range(0.32, 0.48) * (1.0 - 0.3 * thin)
+			var ax := Vector3(tg.x, 0.0, tg.y).rotated(Vector3(nd.x, 0.0, nd.y), rng.randf_range(-0.6, 0.6)) * sz
+			var ay := Vector3(0.0, 1.0, 0.0).rotated(Vector3(tg.x, 0.0, tg.y), rng.randf_range(-0.35, 0.35) - 0.25) * sz
+			var nn := Vector3(nd.x, 0.45, nd.y).normalized()
+			var shade := col * lerpf(0.72, 1.08, 1.0 - thin) * rng.randf_range(0.9, 1.1)
+			var cs := [ctr - ax - ay, ctr + ax - ay, ctr + ax + ay, ctr - ax + ay]
+			var uv := [Vector2(0, 1), Vector2(1, 1), Vector2(1, 0), Vector2(0, 0)]
+			for tri in [[0, 1, 2], [0, 2, 3]]:
+				for m: int in tri:
+					XaBushes.st_add(st, cs[m], nn, uv[m], shade)
+	return 1
+
+
 ## the town's water (settlements/theodiga/world/leat.js, PLAN-PROVINCE.md 2b): the leat off the Āis Drāi along the contour and
 ## its head cistern on the shelf, drawn by Guari's stone canal and basin (guari/gu_arch.gd, by preload: the same records, a
 ## channel at its segment's level, a rimmed pool) into one builder, so the whole leat is one mesh a material and one body. The
@@ -637,7 +833,7 @@ func build_streets_bridged(parent: Node3D) -> void:
 func build(parent: Node3D) -> void:
 	for s_v: Variant in [["buildings", func(): build_buildings(parent)], ["colliders", func(): build_colliders(parent)],
 			["furniture", func(): build_furniture(parent)], ["plinths", func(): build_plinths(parent)],
-			["walls", func(): build_walls(parent)], ["water", func(): build_water(parent)], ["fields", func(): build_fields(parent)],
+			["walls", func(): build_walls(parent)], ["planting", func(): build_planting(parent)], ["water", func(): build_water(parent)], ["fields", func(): build_fields(parent)],
 			["bridges", func(): build_bridges(parent)], ["streets", func(): build_streets_bridged(parent)]]:
 		var t0 := Time.get_ticks_msec()
 		((s_v as Array)[1] as Callable).call()

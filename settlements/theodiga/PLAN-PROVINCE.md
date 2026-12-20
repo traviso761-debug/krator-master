@@ -295,8 +295,10 @@ on it and draw it as grassed ground; 3 m where that does not fit; a 1.5 m paved 
 the upper course from its foot (`pts[8]`) to the ground, its back kept `STEP_CLEAR` from the next row's street. Limewashed
 counterforts (`rubble_limewash`) stand against every course's face every 9 m, the copings are flagstone, and where a stair lane
 crosses, the upper flight turns back over the ledge. 1,014 of 1,197 bench points are stepped, no course over 11.2 m (22.4 m in
-one before). Open: from below the town the ledges read as thin lines; planting on them (shrubs, vines over the copings) would
-carry the green up the walls.
+one before). **The ledges planted (2026-12-20, the owner: "plant the ledges").** `xa_theodiga_town.gd build_planting`: shrubs along
+every ledge (the sward's own near bushes, `xa_bushes.gd`'s shapes and colours), and creepers hanging over each course's coping
+down its face, a curtain of the same leaf cards following the batter, kept off the flights and counterforts; placed by a hash
+of (bench, step). 357 shrubs, 1,297 creepers.
 **The region's cut was being dropped.** `xs_lake_towns_mount.gd` replaced the region's town cuts with its own after the dam's
 town had added its benches' and fields' cuts, so in the open world the terrace streets lay under the slope (they read as
 grass) and the fields under its 4 m detail. It now adds to the cuts; a probe found the region's ground within 0.24 m of the
