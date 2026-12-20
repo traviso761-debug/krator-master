@@ -75,6 +75,11 @@ module.exports = function hillTown(P) {
     const d = Math.abs((A.c[0] - B.c[0]) * ax[0] + (A.c[1] - B.c[1]) * ax[1]); m = Math.min(m, pr(A) + pr(B) - d); } return m; };
   const corners = o => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [o.c[0] + a * o.hw * o.u[0] + b * o.hd * o.v[0], o.c[1] + a * o.hw * o.u[1] + b * o.hd * o.v[1]]);
   const segD = (p, a, b) => { const dx = b[0] - a[0], dz = b[1] - a[1], l = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dz) / l)); return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dz); };
+  /* a segment's distance to a box's outline (0 when it crosses an edge): a street grazing a long front between its corners counts
+     (tools/check_streets.py, on-road: a building reaching into a carriageway) */
+  const segX = (a, b, c, d) => { const o = (p, q, r) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]); return o(a, b, c) * o(a, b, d) < 0 && o(c, d, a) * o(c, d, b) < 0; };
+  const segRectD = (Q, a, b) => { let m = Math.min(...Q.map(p => segD(p, a, b)));
+    for (let i = 0; i < 4; i++) { const c = Q[i], d = Q[(i + 1) % 4]; if (segX(a, b, c, d)) return 0; m = Math.min(m, segD(a, c, d), segD(b, c, d)); } return m; };
   const inPoly = (p, Q) => { let c = false; for (let i = 0, j = Q.length - 1; i < Q.length; j = i++) { const a = Q[i], b = Q[j]; if ((a[1] > p[1]) !== (b[1] > p[1]) && p[0] < (b[0] - a[0]) * (p[1] - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
   /* the ground under an oriented box: lo, hi, and its edges' means (front +v, back -v) */
   function under(b) { const o = obb(b); let lo = 1e9, hi = -1e9, bad = false;
@@ -96,7 +101,7 @@ module.exports = function hillTown(P) {
   /* a box is clear when it overlaps no building by more than 0.3 m and no way's half width (less 0.6 m, as the test reads) */
   function clear(o, slack) { const Q = corners(o), r = Math.hypot(o.hw, o.hd), seen = new Set(); let O = null;   /* O: its outline every metre */
     for (const k of cellsOf(o.c[0], o.c[1], r)) for (const e of grid.get(k) || []) { if (seen.has(e)) continue; seen.add(e);
-      if (e.kind === 'way') { const s = e.seg; if (Math.min(...Q.map(p => segD(p, s.a, s.b))) < s.hw - .6 + (slack || 0) || inPoly(s.a, Q) || inPoly(s.b, Q)) return false;
+      if (e.kind === 'way') { const s = e.seg; if (segRectD(Q, s.a, s.b) < s.hw - .6 + (slack || 0) || inPoly(s.a, Q) || inPoly(s.b, Q)) return false;
         /* (a terrace street's uphill side is its houses' terrace now: rowFit keeps them clear of the other rows) */
         void O;
         /* a way's middle crossing the box: its segment against the box's edges */
@@ -161,9 +166,17 @@ module.exports = function hillTown(P) {
     return true; };
   /* the stair lanes up the fall line: from Bazaar Street (or a row) to the row above, every STAIR_EVERY m along w */
   for (let w = W0 + 30; w <= W1 - 20; w += STAIR_EVERY) {
-    const pts = []; let u = edgeAt(east, w); if (!isFinite(u)) u = 300;
+    /* its foot on Bazaar Street's middle, so it climbs from the avenue between the bazaar's lots (clear() keeps them off it), not from
+       behind them (tools/check_streets.py, dead-end) */
+    const pts = []; let u = edgeAt(ave.map(p => [p[0], p[2]]), w); if (!isFinite(u)) u = edgeAt(east, w); if (!isFinite(u)) u = 300;
     for (let k = 0; k < 2000 && pts.length < 400; k++) { const h = H(u, w); if (!isFinite(h) || h > yTop + ROW_DY) break; pts.push([r3(u), r3(h), w]); u += 2; }
     if (pts.length > 10) addWay({cls: 'stair', w: STAIR_W, name: 'the stair at w ' + w, pts}); }
+  /* the crest lane: the stairs' heads on the shelf's top joined along it, so no stair ends in the grass (tools/check_streets.py,
+     dead-end; the bench village's road comes in at the first stair's head) */
+  { const heads = ways.filter(w => w.cls === 'stair').map(w => w.pts[w.pts.length - 1]).sort((a, b) => a[2] - b[2]), cp = [];
+    for (let i = 1; i < heads.length; i++) { const a = heads[i - 1], b = heads[i], m = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[2] - a[2]) / 4));
+      for (let k = i === 1 ? 0 : 1; k <= m; k++) { const x = a[0] + (b[0] - a[0]) * k / m, z = a[2] + (b[2] - a[2]) * k / m; cp.push([r3(x), r3(H(x, z)), r3(z)]); } }
+    if (cp.length > 1) addWay({cls: 'side', w: 3.0, name: 'the crest lane', pts: cp}); }
   /* a polyline's point, tangent and downhill normal at arc length s */
   function along(pts, s) { let acc = 0; for (let i = 1; i < pts.length; i++) { const a = [pts[i - 1][0], pts[i - 1][2]], b = [pts[i][0], pts[i][2]], L = Math.hypot(b[0] - a[0], b[1] - a[1]);
       if (acc + L >= s || i === pts.length - 1) { const t = Math.max(0, Math.min(1, (s - acc) / (L || 1))), p = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], tg = [(b[0] - a[0]) / (L || 1), (b[1] - a[1]) / (L || 1)];

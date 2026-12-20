@@ -134,7 +134,9 @@ for (const L of EST.lots) { const [x, z] = toPin(L.x, L.z); RT.stampBox({x, z, w
 for (const L of out.lots) RT.stampBox(L.box);
 RT.stampBox({x: best.x, z: best.z, w: GR.w, d: GR.d, ry: P.rot});
 /* the estate's road: its way points (the pin's frame), the road's foot first */
-const estPts = EST.ways.filter(w => w.cls === 'road' || w.cls === 'way').flatMap(w => w.pts.map(q => toPin(q[0], q[2]))).filter(q => RT.dryCell(q[0], q[1]));
+/* (not a point on a pad or at a building: the road now runs on to the caravanserai's gate, lay_estate.js) */
+const onPad = q => EST.pads.some(p => q[0] > p.x0 - 6 && q[0] < p.x1 + 6 && q[2] > p.z0 - 6 && q[2] < p.z1 + 6) || EST.lots.some(L => Math.hypot(q[0] - L.x, q[2] - L.z) < Math.hypot(L.w, L.d) / 2 + 6);
+const estPts = EST.ways.filter(w => w.cls === 'road' || w.cls === 'way').flatMap(w => w.pts.filter(q => !onPad(q)).map(q => toPin(q[0], q[2]))).filter(q => RT.dryCell(q[0], q[1]));
 const trailPts = (FE.idx_trails || []).flatMap(t => t.pts.filter(q => G.inside(q[0], q[1]) && RT.dryCell(q[0], q[1])).map(q => [q[0], q[1]]));
 out.roads = [];
 const road = (V, Rd, ends) => {
@@ -157,7 +159,7 @@ const road = (V, Rd, ends) => {
 for (const V of VILLAGES) for (const Rd of V.roads) { const w = road(V, Rd, ENDS[V.id].ends); if (!w) continue; out.ways.push(w);
   if (Rd.to !== 'village') for (let q = 2; q < w.pts.length - 2; q += 3) ENDS[V.id].ends.push([w.pts[q][0], w.pts[q][2]]); }
 /* the grange's path: from its gate (its +z side, the placed frame) to the estate's nearest way */
-{ const gate = toPin(best.u, best.v + GR.d / 2 + GR.pad + 2);
+{ const gate = toPin(best.u, best.v + GR.d / 2 + 2.5);   /* 2.5 m off its face: the path ends at its door (tools/check_streets.py) */
   const w = road({id: 'vt.grange', name: 'the grange'}, {to: 'estate', name: 'the grange path', cls: 'path', w: 2.4}, [gate]);
   /* into the placed frame (the estate drawer's) */
   grange.ways.push({cls: 'path', w: 2.4, name: 'the grange path', pts: w.pts.map(q => { const [u, v] = toPlaced(q[0], q[2]); return [+u.toFixed(2), q[1], +v.toFixed(2)]; })}); }
@@ -182,6 +184,7 @@ for (const V of VILLAGES) {
 /* every way over a stream (the villages' lanes, the roads, the farm tracks) bridged where it crosses (village_kit.js bridges), on the
    streams as the open world draws them (the bake's `rivers`: region_streams, joined and meandered, the line carve_rivers cuts
    its bed on; the index's lines, `idx_rivers`, run up to 20 m off them: the first bridges stood on dry ground beside the stream) */
+{ const t = VK.tidyLanes(out, H); console.log('  lanes tidied: ' + JSON.stringify(t)); }
 VK.bridges(out, FE.rivers || [], H);
 console.log('  bridges: ' + out.bridges.length);
 
