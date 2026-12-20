@@ -182,8 +182,11 @@ static func route(G: Dictionary, from: Vector2, to: Vector2, keep_right := true)
 	var dist := {}
 	var prev := {}
 	var open := {}
-	dist[int(ea["a"])] = float(sa["s"])
-	dist[int(ea["b"])] = float(ea["len"]) - float(sa["s"])
+	# (a closed way cut only at its seam starts and ends on one node: that node takes the nearer way round)
+	var to_a := float(sa["s"])
+	var to_b := float(ea["len"]) - float(sa["s"])
+	dist[int(ea["a"])] = to_a
+	dist[int(ea["b"])] = minf(to_b, float(dist[int(ea["a"])])) if int(ea["a"]) == int(ea["b"]) else to_b
 	open[int(ea["a"])] = true
 	open[int(ea["b"])] = true
 	while not open.is_empty():
@@ -225,7 +228,8 @@ static func route(G: Dictionary, from: Vector2, to: Vector2, keep_right := true)
 			n = int(pr[0])
 		# from the start point to the first node: along the start edge toward that node
 		var first_node := n
-		pieces.push_front([int(sa["edge"]), float(sa["s"]), 0.0 if first_node == int(ea["a"]) else float(ea["len"])])
+		var toward_a := first_node == int(ea["a"]) and (first_node != int(ea["b"]) or to_a <= to_b)
+		pieces.push_front([int(sa["edge"]), float(sa["s"]), 0.0 if toward_a else float(ea["len"])])
 	var out := PackedVector2Array()
 	for pc: Array in pieces:
 		var ed3: Dictionary = edges[int(pc[0])]
