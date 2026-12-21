@@ -695,18 +695,20 @@ The audit comes first, so every later step is measured. Each step keeps every to
 
      | Line | Girder base | Girder 7b | Pinnacle base | Pinnacle 7b |
      |---|---|---|---|---|
-     | passed / failed | 14 / 11 | 21 / 4 | 13 / 12 | 18 / 7 (before the climb fix) |
-     | C1 teleport | pass | pass | 35830 | 3681 |
+     | passed / failed | 14 / 11 | 21 / 4 | 13 / 12 | 19 / 6 |
+     | C1 teleport | pass | pass | 35830 | 3 |
      | C6a stuck | 69 | pass | 521 | pass |
-     | C6b walking | 40.8% | 20.3% | 45.9% | 26.4% |
-     | C7 work | 60 | pass | 17 | 2 |
+     | C6b walking | 40.8% | 20.3% | 45.9% | 41.2% |
+     | C7 work | 60 | pass | 17 | 6 |
      | C8 housed past beds | 2072 | pass (away) | 2838 | pass (away) |
-     | C9 meals | 108 | pass | 3092 | 13 |
-     | C11 stacked | 155483 | 13 | 516011 | 23 |
-     | I2 / I3 | 2139 / 166 | pass / 16 | 1306 / 599 | 20 / 100 |
+     | C9 meals | 108 | pass | 3092 | 20 |
+     | C11 stacked | 155483 | 13 | 516011 | 20 |
+     | I2 / I3 | 2139 / 166 | pass / 16 | 1306 / 599 | pass / 110 |
      | I4 no containers / I5 no mass limit | 11357 / 6336 | pass / pass | 9055 / 6336 | pass / pass |
      | G1 ungoverned | bone_spears to 5106 kg | to 2666 kg | to 1116 kg | pass |
 
+     Pinnacle's climbs walked rather than jumped took its teleports from 3,681 to 3 and its walking from 26.4% to
+     41.2% (the straight line up the mesa is a long walk; the graph, once checked, is the cure).
      Left: walking still over 15% (people live 0.5-1 km from their work by the routes; the graph's detours, Girder's
      towers above all); I3's remainder is the hourly tool wear and beast feed taken from holds nobody stands at;
      G1 is the governor's step. Girder's own test reads the muster of the rural people who live in the vale and five
