@@ -606,7 +606,8 @@ func _setup_world() -> void:
 		oh_sites = (load("res://xanadu/xa_oh_sites.gd") as GDScript).new()
 		oh_sites.name = "OidongHighRiftSites"
 		anchor.add_child(oh_sites)
-		oh_sites.set("defer", defer_stations())
+		# Oidong and High Rift stations build at load: built late they froze the game 0.6-2.4 s each (windowed, 2026-12-21),
+		# against 4 s they save; their defer stays for a test
 		oh_sites.call("place", region, only)
 		metrics["oh_sites"] = {"placed": oh_sites.get("placed"), "notes": oh_sites.get("notes"), "ms": Time.get_ticks_msec() - t_oh}
 		print("xanadu_open: Oidong and High Rift stations ", metrics["oh_sites"])

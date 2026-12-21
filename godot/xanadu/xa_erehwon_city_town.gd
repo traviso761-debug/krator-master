@@ -142,22 +142,6 @@ func build(parent: Node3D, p_city: KratorMultikitCity = null, ext_height: Callab
 			h_prof["n"] += 1
 			h_prof["us"] += Time.get_ticks_usec() - th
 			return hv
-	# a memo for the build: its parts ask the same points again (a lot's corners, the ways' and the port's shared edges). Keyed by
-	# Vector2, whose float32 merges points under ~4 mm apart at 30 km out. Local to this build and its one thread;
-	# --no-height-memo turns it off (the A/B)
-	var h_memo := {}
-	var h_hits := [0]
-	if not OS.get_cmdline_user_args().has("--no-height-memo"):
-		var h_raw := h_fn
-		h_fn = func(x: float, z: float) -> float:
-			var k := Vector2(x, z)
-			var hv: Variant = h_memo.get(k)
-			if hv != null:
-				h_hits[0] += 1
-				return hv
-			var hn := float(h_raw.call(x, z))
-			h_memo[k] = hn
-			return hn
 	var city: KratorMultikitCity = p_city if p_city != null else new_city()
 	var sp := split_lots()
 	var bldg_lots: Array = sp["buildings"]
@@ -217,7 +201,6 @@ func build(parent: Node3D, p_city: KratorMultikitCity = null, ext_height: Callab
 	if int(h_prof["n"]) > 0:
 		laps["height_calls"] = h_prof["n"]
 		laps["height_ms"] = int(h_prof["us"]) / 1000
-		laps["height_memo_hits"] = h_hits[0]
 	st["laps"] = laps
 	st["build_ms"] = Time.get_ticks_msec() - t0
 	stats = st
