@@ -1033,6 +1033,10 @@ static func _upgrade_kit_scene_materials(scene: Node, state: GLTFState, tex_dirs
 	t_up = Time.get_ticks_usec()
 	var us_wind := 0
 	var imp := importer_meshes(state)   # the winding read from the import data, not back from the renderer
+	# each mesh once: a mesh several nodes share was set again at every one of them, and each surface_set_material tells
+	# every node using the mesh (its changed signal), so a much-shared mesh cost its users squared (xanadu.glb's apply: 55 s
+	# of its pack's load, 2026-12-21). The second visit found its surfaces already swapped: it changed nothing
+	var seen := {}
 	var stack: Array[Node] = [scene]
 	while stack.size() > 0:
 		var n: Node = stack.pop_back()
@@ -1041,7 +1045,11 @@ static func _upgrade_kit_scene_materials(scene: Node, state: GLTFState, tex_dirs
 			mesh = (n as MeshInstance3D).mesh
 		elif n is MultiMeshInstance3D and (n as MultiMeshInstance3D).multimesh:
 			mesh = (n as MultiMeshInstance3D).multimesh.mesh
+		if mesh != null and seen.has(mesh):
+			out["shared_visits"] = int(out.get("shared_visits", 0)) + 1
+			mesh = null
 		if mesh != null:
+			seen[mesh] = true
 			var tw := Time.get_ticks_usec()
 			var mixed_wind := KratorKmat.winds_against(mesh, 1500, imp.get(mesh, null)) > 0.005
 			us_wind += Time.get_ticks_usec() - tw
