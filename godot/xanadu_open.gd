@@ -128,6 +128,8 @@ func _wlap(nm: String) -> void:
 	var now := Time.get_ticks_msec()
 	_wlaps.append([nm, now - _wl_t])
 	_wl_t = now
+	if OS.get_cmdline_user_args().has("--kit-prof"):   # the world's steps on the engine's clock, beside each kit's "at"/"end"
+		print("[wlap] %s ends at %d ms" % [nm, now])
 
 
 func _settlement_polity_id() -> String:

@@ -159,7 +159,7 @@ func ensure_kit(kit_id: String) -> bool:
 		missing_kits[kit_id] = true
 		return false
 
-	var km := {"_t": Time.get_ticks_usec()}
+	var km := {"_t": Time.get_ticks_usec(), "at": Time.get_ticks_msec()}   # ("at", "end": the engine's clock, ms)
 	var meta_doc: Dictionary = {}
 	if FileAccess.file_exists(meta_path):
 		var md = KData.read_json(meta_path)
@@ -341,6 +341,7 @@ func ensure_kit(kit_id: String) -> bool:
 				(s_d as Dictionary)["arrays"] = []
 	_lap(km, "gpu_meshes")
 	km.erase("_t")
+	km["end"] = Time.get_ticks_msec()
 	km["protos"] = indexed
 	kit_ms[kit_id] = km
 	if OS.get_cmdline_user_args().has("--kit-prof"):   # where each kit's load went (the thread-model hunt, 2026-12-14)
