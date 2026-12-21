@@ -531,6 +531,7 @@ func _use(f: Dictionary, tf: Dictionary, w: Dictionary, row: Dictionary, a: Vect
 			else:
 				end = b + Vector3(sin(_clock * 7.3), 0.3 * cos(_clock * 5.1), cos(_clock * 7.3)) * 1.6 + to.normalized() * 6.0
 			if fx != null:
+				fx.muzzle(a + to.normalized() * 0.55, end - a, KCombatFx.muzzle_family(String(w["id"])))
 				fx.tracer(a, end, row["colour"])
 				if hit:
 					fx.spark(b, Color(1.0, 0.8, 0.4) if float(R["pen"]) < 0.5 else Color(1.0, 0.95, 0.85))

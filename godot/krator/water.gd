@@ -1158,6 +1158,10 @@ func height(x: float, z: float, t: float):
 	if kind == "still":
 		return float(level)
 	if kind == "open":
+		# (where KSeaFFT drew this surface, the FFT sea's own height: krator/water_fx/ksea_fft.gd replace_open)
+		var sea = get_meta("k_sea_fft", null) if has_meta("k_sea_fft") else null
+		if sea != null and is_instance_valid(sea) and (sea as Node3D).is_inside_tree():
+			return KSeaFFT.height(sea, x, z)
 		return height_at(x, z, t)
 	return null
 

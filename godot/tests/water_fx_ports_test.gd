@@ -1,0 +1,137 @@
+extends SceneTree
+## The 2026-12-20 add-on ports, headless (ADDON-EVAL-SHADERS-2026-12-20.md):
+##   <godot> --headless --path godot --script res://tests/water_fx_ports_test.gd
+## KCombatFx.muzzle (Binbun's CC0 flashes, vendored): each family loads and points down the shot, the light cap holds, the
+## switch turns it off, the flash frees itself. KSeaFFT and KFallDress (the licensed packs): never present headless (the
+## trochoid sea keeps its twin's heights); KFallDress.fit on the core-pass golden fall; and, when the licensed submodule
+## is here, the FFT's floating-origin patch: the readback sampler gives the same water at a world point whatever the
+## origin. PASS, FAIL or SKIP per check; any FAIL exits 1.
+var fails := 0
+var passes := 0
+var fx: KCombatFx
+
+
+func ok(name: String, good: bool, detail: String = "") -> void:
+	if good:
+		passes += 1
+	else:
+		fails += 1
+	print(("PASS  " if good else "FAIL  "), name, ("  (" + detail + ")") if detail != "" else "")
+
+
+func skip(name: String, why: String) -> void:
+	print("SKIP  ", name, "  (", why, ")")
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _run() -> void:
+	# ---- muzzle flashes
+	fx = KCombatFx.new()
+	root.add_child(fx)
+	for fam: String in KCombatFx.MUZZLE:
+		var d := Vector3(1, 0.1, -0.5).normalized()
+		var n := fx.muzzle(Vector3(1, 1.4, 2), d, fam)
+		ok("muzzle %s: a flash is made" % fam, n != null)
+		if n != null:
+			var s := float(KCombatFx.MUZZLE[fam][1])
+			ok("muzzle %s: its +X runs down the shot, at its scale" % fam, n.global_basis.x.normalized().dot(d) > 0.999 and absf(n.global_basis.x.length() - s) < 1e-3,
+				"%s len %.3f" % [n.global_basis.x.normalized(), n.global_basis.x.length()])
+			ok("muzzle %s: a right-handed frame" % fam, n.global_basis.determinant() > 0.0)
+			ok("muzzle %s: one-shot (the pack's controller would loop it)" % fam, bool(n.get("one_shot")))
+	ok("muzzle family: the pistol's", KCombatFx.muzzle_family("pistol") == "pistol")
+	ok("muzzle family: an unknown weapon fires a rifle's", KCombatFx.muzzle_family("musket_x") == "rifle")
+	ok("muzzle family: a swivel cannon's", KCombatFx.muzzle_family("swivel_cannon") == "cannon")
+	# the cap: of the five above, only MUZZLE_LIGHTS are lit
+	var lit := 0
+	for f: Dictionary in fx._flashes:
+		if String(f["kind"]) == "muzzle" and bool(f["lit"]):
+			lit += 1
+	ok("muzzle lights capped at %d" % KCombatFx.MUZZLE_LIGHTS, lit == KCombatFx.MUZZLE_LIGHTS, str(lit))
+	ok("the heavy guns carry a flare", fx._flashes.any(func(f: Dictionary) -> bool: return f["kind"] == "muzzle" and f["flare"] != null))
+	ok("muzzle: a zero direction makes nothing", fx.muzzle(Vector3.ZERO, Vector3.ZERO) == null)
+	KFxSwitch.set_on("muzzle", false)
+	ok("muzzle: the switch off makes nothing", fx.muzzle(Vector3.ZERO, Vector3.FORWARD) == null)
+	KFxSwitch.set_on("muzzle", true)
+	for i in 30:
+		fx.step(0.02)
+	ok("muzzle flashes free themselves (0.35 s)", not fx._flashes.any(func(f: Dictionary) -> bool: return f["kind"] == "muzzle"))
+	await process_frame
+	ok("no flash or flare node is left", fx.get_child_count() == 0, str(fx.get_child_count()))
+
+	# ---- the licensed water add-ons: never present headless
+	ok("KSeaFFT is not present headless", not KSeaFFT.present())
+	ok("KFallDress is not present headless", not KFallDress.present())
+	var g: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tests/water/core_pass_golden.json"))
+	var ids: Dictionary = g["ids"]
+	var w := KratorWater.build(g["section"], null, null, 2.0, {"sea_fft": {}, "fall_dress": {"min_drop": 0.0}})
+	var rep: Dictionary = w.get_meta("report")
+	ok("build with sea_fft and fall_dress headless: nothing replaced", rep.get("sea_fft") == false and int(rep.get("fall_dress", -1)) == 0, str(rep.get("sea_fft")) + " " + str(rep.get("fall_dress")))
+	var k: KWater = (w.get_meta("surfaces") as Dictionary).get(str(ids["fall"]))
+	if k == null:
+		for id in w.get_meta("surfaces"):
+			if (w.get_meta("surfaces")[id] as KWater).kind == "fall":
+				k = w.get_meta("surfaces")[id]
+	ok("the golden section has a fall", k != null)
+	if k != null:
+		var f := KFallDress.fit(k)
+		var lip: Vector3 = f["lip"]
+		var b: Basis = f["basis"]
+		var a0 := k.curtain_at(0.5, 0.0)
+		var a1 := k.curtain_at(0.5, 1.0)
+		ok("fit: the lip is the curtain's top", lip.distance_to(Vector3(a0[0], a0[1], a0[2])) < 1e-4)
+		ok("fit: height is lip over the plunge (> 0)", float(f["height"]) > 0.9 and absf(float(f["height"]) - maxf(1.0, lip.y - float(k.plunge()[1]))) < 1e-4, str(f["height"]))
+		ok("fit: +z runs from the lip to the foot", b.z.dot(Vector3(a1[0] - a0[0], 0.0, a1[2] - a0[2]).normalized()) > 0.95, str(b.z))
+		ok("fit: an orthonormal right-handed frame", absf(b.determinant() - 1.0) < 1e-4)
+		ok("fit: the width is the lip's", absf(float(f["width"]) - maxf(0.6, k.lip_w)) < 1e-6)
+	w.free()
+
+	# ---- the FFT's floating-origin patch (the licensed copy)
+	var fft_path := KSeaFFT.SCRIPT
+	if not ResourceLoader.exists(fft_path):
+		skip("FFT origin patch", "the licensed submodule is not checked out")
+	else:
+		var sea = (load(fft_path) as GDScript).new()
+		var n := 8
+		var tiles := PackedFloat32Array([1031.0, 263.0, 67.0, 17.0])
+		var rb: Array[PackedFloat32Array] = []
+		for layer in 4:
+			var data := PackedFloat32Array()
+			data.resize(n * n * 4)
+			for y in n:
+				for x in n:
+					var i := (y * n + x) * 4
+					data[i] = sin(x * 0.9 + layer) * 0.3
+					data[i + 1] = cos(y * 0.7 + x * 0.4 + layer * 2.0)
+					data[i + 2] = sin(y * 1.3 - layer) * 0.2
+			rb.append(data)
+		sea.set("_readback", rb)
+		sea.set("_readback_size", n)
+		sea.set("_readback_tiles", tiles)
+		# a rebase: the origin (whole metres, as world_stream rounds it) moves by a few hundred metres, far from 0; the same
+		# world point has a small scene position before and after
+		var s1 := Vector2(12.3, -7.9)
+		var worst := 0.0
+		var h0 := Vector3.ZERO
+		for o1: Vector2 in [Vector2(4000.0, -2500.0), Vector2(-123456.0, 98765.0), Vector2(17.0, 1031.0)]:
+			sea.set("world_origin", o1)
+			h0 = sea.call("_displacement", s1)
+			for step: Vector2 in [Vector2(600.0, -400.0), Vector2(-37.0, 1290.0)]:
+				sea.set("world_origin", o1 + step)
+				var h1: Vector3 = sea.call("_displacement", s1 - step)
+				worst = maxf(worst, h0.distance_to(h1))
+		ok("FFT readback: the same water at a world point across a rebase", worst < 2e-3, "worst %.6f m" % worst)
+		sea.set("world_origin", Vector2(17.0, 1031.0))
+		var hz: Vector3 = sea.call("_displacement", s1 + Vector2(3.0, 0.0))
+		ok("NEG FFT readback: a point 3 m off is other water", hz.distance_to(h0) > 1e-3, "%.5f" % hz.distance_to(h0))
+		sea.set("world_origin", Vector2(17.0 + 600.0, 1031.0))
+		var hn: Vector3 = sea.call("_displacement", s1)
+		ok("NEG FFT readback: the origin moved and the point not is other water", hn.distance_to(h0) > 1e-3, "%.5f" % hn.distance_to(h0))
+		var sh := FileAccess.get_file_as_string(KSeaFFT.ROOT + "shaders/fft_water_waves.gdshaderinc")
+		ok("FFT shader include: every cascade sample takes the origin's phase", sh.count("fft_origin_u") >= 11 and sh.count("xz / fft_tiles[i], float(i)") == 0 and sh.count("xz / tile, float(i)") == 0)
+		sea.free()
+
+	print("water_fx_ports: %d passed, %d failed" % [passes, fails])
+	quit(1 if fails > 0 else 0)
