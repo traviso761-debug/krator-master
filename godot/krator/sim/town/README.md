@@ -135,7 +135,10 @@ eat step's gate. Longsong and Skywatch are not on them yet.
 The first host of the four people rules: `needs` (KTownNeeds, meals configured to meet the eat and drink meters),
 `unrest` (KTownUnrest, its ruler demand answered by a steward chosen by show of hands, its goods demands by the gap
 station on the next train), `meetings` (KTownMeetings: everyone but the children to the loj hall, on its benches by
-KSeats), `crisis` (KTownCrisis: `start_crisis(kind, days)`, `start_blight(days)`). Test:
+KSeats), `crisis` (KTownCrisis: `start_crisis(kind, days)`, `start_blight(days)`). Since step 7b a host on the rest too
+(RECONCILE.md section 5, "7b, Loj Twenny"): its stores on `KTownStore`, money on `ktown_money`, ways on `KTownWalk`, places
+on `KTownPlaces`, trolleys on the order book (`book`), works on `KTownWork`, the choice of task on `KTownTask`
+(`_build_task_chain`, the timetable's block its fallback, a missed meal by the `"fed_time"` policy). Test:
 `tests/loj_twenny_sim_audit_test.gd`, `tests/sim/ktown_people_test.gd`.
 
 ## For Xanadu, and the rest of the JS sim

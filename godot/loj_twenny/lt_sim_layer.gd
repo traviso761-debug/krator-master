@@ -26,7 +26,6 @@ extends Node3D
 const KMoney := preload("res://krator/items/kmoney.gd")
 const KItems := preload("res://krator/items/kitems.gd")
 const KInventory := preload("res://krator/items/kinventory.gd")
-const KTrade := preload("res://krator/items/ktrade.gd")
 const KTownBooks := preload("res://krator/sim/town/ktown_books.gd")
 const KTownGovern := preload("res://krator/sim/town/ktown_govern.gd")
 const KTownSpoil := preload("res://krator/sim/town/ktown_spoil.gd")
@@ -34,6 +33,13 @@ const KTownNeeds := preload("res://krator/sim/town/ktown_needs.gd")
 const KTownUnrest := preload("res://krator/sim/town/ktown_unrest.gd")
 const KTownMeetings := preload("res://krator/sim/town/ktown_meetings.gd")
 const KTownCrisis := preload("res://krator/sim/town/ktown_crisis.gd")
+const KTownStore := preload("res://krator/sim/town/ktown_store.gd")
+const KTownMoney := preload("res://krator/sim/town/ktown_money.gd")
+const KTownWalk := preload("res://krator/sim/town/ktown_walk.gd")
+const KTownPlaces := preload("res://krator/sim/town/ktown_places.gd")
+const KTownCarry := preload("res://krator/sim/town/ktown_carry.gd")
+const KTownWork := preload("res://krator/sim/town/ktown_work.gd")
+const KTownTask := preload("res://krator/sim/town/ktown_task.gd")
 const KSeats := preload("res://krator/kseats.gd")
 const LtGoods := preload("res://loj_twenny/lt_goods.gd")
 const KratorSimCrowdScript := preload("res://krator/sim_crowd.gd")
@@ -49,14 +55,18 @@ const KRADZ := "road:kradz"
 ## a meal (kg): two of mash to one of grain by the bowl, and a drink of water with it
 const MEAL := {"fungus": 0.30, "grain": 0.10, "water": 0.40}
 const MEALS_DAY := 3.0
-const CARRY_KG := {"adult": 30.0, "elder": 12.0, "child": 6.0}
+## a missed meal is eaten at home before a rest or a sleep once seven hours have gone since the last (or the last try): a
+## "fed_time" meal policy (KTownNeeds), the hold's own gate in the chain (the timetable's EAT blocks feed it otherwise).
+## Its hungry_min is strictly past seven hours, as the hold's gate was
+const MISSED_MEAL := {"fed_key": "last_meal", "try_key": "meal_try", "hungry_min": 420.001, "fed_day_min": 420.001, "retry_min": 420.001}
 const CART_KG := 250.0                      # a hand trolley's bed (tg_trolley)
 const CART_M3 := 0.6
 ## chits a kg the loj pays and is paid; the market sells at MARKUP
 const PRICE := {"fungus": 0.6, "grain": 1.0, "water": 0.0, "wax": 3.0, "ore": 0.5, "plate": 4.0, "ice": 0.5}
 const MARKUP := 1.2
 const SHOP_BUYS := {"fungus": 0.7, "grain": 0.7}
-## the recipes: kg a worker-hour at full rate
+## the recipes: kg a worker-hour at full rate (laid as KTownWork.recipe records at the works, `_register_places`; the
+## numbers stay the hold's until the shared registry gives them, RECONCILE.md decision 6)
 # the beds' full rate (kg a worker-hour at full efficiency): enough for the hold, the gap station's mash and a margin for a
 # blight's recovery (at 1.0 they made 173 kg a day at full, against the hold's 152 and the rot: no surplus for the south)
 const RECIPE := {"beds": ["fungus", 1.4], "vein": ["ore", 2.0], "cistern": ["water", 15.0]}
@@ -93,7 +103,10 @@ const KEEPERS := 2
 ## on their family's floor (lt_hold.gd _lay_mats) when the berths' night slots are taken
 const CHILDREN := 40
 const ELDERS := 14
-## the page's need meters (LTS.NEEDS) with drink, and a meal that meets the eat and drink meters
+## the page's need meters (LTS.NEEDS) with drink, and a meal that meets the eat and drink meters. Kept the hold's own:
+## KGamePace.ACT_MIN says how long an everyday act takes, not what it does to a meter, and these pressure meters (0 met
+## .. 100) are filled by the hour an act lasts (`fill`) and rise by the hold's rates and traits; no shared table carries
+## them yet (Skywatch keeps its own `NEED_FILL` for the same reason)
 const NEEDS := {
 	"list": ["eat", "drink", "sleep", "company", "wash", "voice"],
 	"rate": {"eat": 4.5, "drink": 3.6, "sleep": 4.2, "company": 2.0, "wash": 1.2, "voice": 0.3},
@@ -128,21 +141,21 @@ var walk_m_min := 4.29
 var clock_min := 0.0
 var seed := 20261120
 
-var nav_id: Array = []
-var nav_p: Array = []          # Vector3
-var nav_adj: Array = []        # [[j, d], ...]
-var nav_ix := {}
-var _route_cache := {}
-var _dist_cache := {}
+var walk = KTownWalk.new(8.0)   # the hold's ways (KTownWalk): its galleries, stairs, bridges and sidings, keyed by nav id
 
 var places := {}
 var place_ids: Array = []
+var places_reg = KTownPlaces.new(places, place_ids)
 var households: Array = []
 var citizens: Array = []
 var caravans: Array = []
-var carts: Array = []
-var jobs: Array = []
-var _job_seq := 0
+var carts: Array = []           # the trolleys: KTownCarry carrier records ("cart")
+var book := KTownCarry.book()   # the order book (KTownCarry): the loads the trolleys move, one want each
+## the book's wants, read-only (the audits read `jobs`)
+var jobs: Array:
+	get:
+		return KTownCarry.wants(book)
+var _task_chain := {}
 var ledger := {}
 var short := {}                # good -> kg wanted and not had, since the last midnight
 var _short_day := {}
@@ -197,6 +210,7 @@ func setup_simulation(p_hold: RefCounted, day: float, hour: float, p_crowd: Node
 	_seed_stocks()
 	_make_carriers()
 	reset_ledger()
+	_build_task_chain()
 	_last_hour_bucket = int(clock_min / 60.0)
 	_last_day_bucket = int(clock_min / 1440.0)
 	for c_v: Variant in citizens:
@@ -217,80 +231,28 @@ func _build_nav() -> void:
 	var N: Dictionary = H["nav"]
 	for n_v: Variant in (N["nodes"] as Array):
 		var n: Dictionary = n_v
-		nav_ix[str(n["id"])] = nav_id.size()
-		nav_id.append(str(n["id"]))
-		nav_p.append(Vector3(float(n["x"]), float(n["y"]), float(n["z"])))
-		nav_adj.append([])
+		walk.add(Vector3(float(n["x"]), float(n["y"]), float(n["z"])), "", str(n["id"]))
 	for e_v: Variant in (N["edges"] as Array):
 		var e: Dictionary = e_v
-		if not nav_ix.has(str(e["a"])) or not nav_ix.has(str(e["b"])):
-			continue
-		var a: int = nav_ix[str(e["a"])]
-		var b: int = nav_ix[str(e["b"])]
-		var d: float = (nav_p[a] as Vector3).distance_to(nav_p[b])
-		(nav_adj[a] as Array).append([b, d])
-		(nav_adj[b] as Array).append([a, d])
+		walk.link(walk.id(str(e["a"])), walk.id(str(e["b"])))
 
 
-## the nodes from a to b (Dijkstra over the hold's ways: its tree of galleries, stairs, bridges and sidings)
-func route(a: int, b: int) -> Array:
-	if a == b:
-		return [a]
-	var k := "%d|%d" % [a, b]
-	if _route_cache.has(k):
-		return _route_cache[k]
-	var dist := {a: 0.0}
-	var prev := {}
-	var open: Array = [a]
-	var done := {}
-	while not open.is_empty():
-		var bi := 0
-		for i in range(1, open.size()):
-			if float(dist[open[i]]) < float(dist[open[bi]]):
-				bi = i
-		var u: int = open[bi]
-		open.remove_at(bi)
-		if done.has(u):
-			continue
-		done[u] = true
-		if u == b:
-			break
-		for ed: Array in (nav_adj[u] as Array):
-			var v: int = ed[0]
-			var nd: float = float(dist[u]) + float(ed[1])
-			if nd < float(dist.get(v, INF)):
-				dist[v] = nd
-				prev[v] = u
-				open.append(v)
-	if not prev.has(b):
-		metrics["route_failures"] = int(metrics["route_failures"]) + 1
-		_route_cache[k] = [a, b]
-		return [a, b]
-	var out: Array = [b]
-	while out.back() != a:
-		out.append(prev[out.back()])
-	out.reverse()
-	_route_cache[k] = out
-	_dist_cache[k] = float(dist[b])
-	return out
-
-
-func route_m(a: int, b: int) -> float:
-	var k := "%d|%d" % [a, b]
-	if not _dist_cache.has(k):
-		var r := route(a, b)
-		var L := 0.0
-		for i in range(r.size() - 1):
-			L += (nav_p[r[i]] as Vector3).distance_to(nav_p[r[i + 1]])
-		_dist_cache[k] = L
-	return float(_dist_cache[k])
+## the nodes from a to b over the hold's ways (KTownWalk); [a, b] when no way joins them (a failure counted)
+func route(a: int, b: int) -> PackedInt32Array:
+	var ids: PackedInt32Array = walk.route_ids(a, b)
+	metrics["route_failures"] = int(walk.metrics["route_fail"])
+	return ids if not ids.is_empty() else PackedInt32Array([a, b])
 
 
 ## game minutes from one place's door to another's (with a few minutes in and out of the rooms)
 func walk_min(from_id: String, to_id: String) -> float:
 	if from_id == to_id or not places.has(from_id) or not places.has(to_id):
 		return 0.0
-	return route_m(int(places[from_id]["node"]), int(places[to_id]["node"])) / walk_m_min + 3.0
+	var pa: Dictionary = places[from_id]
+	var pb: Dictionary = places[to_id]
+	var m: float = walk.pair_m(from_id, to_id, pa["door3"], pb["door3"], int(pa["node"]), int(pb["node"]))
+	metrics["route_failures"] = int(walk.metrics["route_fail"])
+	return m / walk_m_min + 3.0
 
 
 # ================================================================================================================ places
@@ -305,17 +267,15 @@ const GROUND := {"lt.market": [-2.0, 2.0, 337.0, 356.0], "lt.stores": [18.8, 20.
 
 
 func _add_place(id: String, kind: String, node_id: String, name: String, outdoor: bool) -> Dictionary:
-	var ni: int = nav_ix.get(node_id, -1)
+	var ni: int = walk.id(node_id)
 	if ni < 0:
 		push_warning("lt_sim: no nav node %s for %s" % [node_id, id])
 		return {}
-	var p3: Vector3 = nav_p[ni]
+	var p3: Vector3 = walk.pos[ni]
 	var p := {"id": id, "kind": kind, "key": "", "name": name, "node": ni, "door": Vector2(p3.x, p3.z), "door3": p3, "outdoor": outdoor,
 		"posts": 0, "workers": [], "stock": {}, "containers": [], "till": "", "recipe": {}, "spots": [], "taken": {}, "keep": {},
 		"deck_y": p3.y, "site": {}}
-	places[id] = p
-	place_ids.append(id)
-	return p
+	return places_reg.add(p)
 
 
 func _register_places() -> void:
@@ -350,7 +310,7 @@ func _register_places() -> void:
 	var yards := {}
 	for id: String in place_ids.duplicate():
 		var w := str((places[id] as Dictionary).get("way", ""))
-		if w != "" and not yards.has(w) and nav_ix.has(w + ":end"):
+		if w != "" and not yards.has(w) and walk.id(w + ":end") >= 0:
 			yards[w] = true
 			var py := _add_place("yard:" + w, "yard", w + ":end", "the siding's end", true)
 			py["way"] = w
@@ -374,7 +334,9 @@ func _register_places() -> void:
 	for k: String in RECIPE.keys():
 		for id3: String in place_ids:
 			if str((places[id3] as Dictionary)["kind"]) == k:
-				(places[id3] as Dictionary)["recipe"] = {"out": RECIPE[k][0], "rate": RECIPE[k][1]}
+				# one batch an hour makes the worker-hour's kg (the recipe's own numbers, the registry later)
+				(places[id3] as Dictionary)["recipe"] = KTownWork.recipe("lt." + k, {}, {RECIPE[k][0]: RECIPE[k][1]}, 60.0,
+					{"trade": k, "out_good": RECIPE[k][0], "rate": RECIPE[k][1]})
 
 
 ## a room's standing spots: a 0.9 m grid in its box, clear of its furniture
@@ -417,10 +379,11 @@ func _in_piece(f: Dictionary, q: Vector3, margin: float) -> bool:
 
 ## a siding's spots near its far end: three files 0.8 m apart (the siding is 2.4 m wide), twenty deep
 func _way_spots(w: String) -> Array:
-	var end3: Vector3 = nav_p[nav_ix[w + ":end"]]
+	var ei: int = walk.id(w + ":end")
+	var end3: Vector3 = walk.pos[ei]
 	var dir := Vector2.ZERO
-	for ed: Array in (nav_adj[nav_ix[w + ":end"]] as Array):
-		var o: Vector3 = nav_p[ed[0]]
+	for ed: Array in (walk.adj[ei] as Array):
+		var o: Vector3 = walk.pos[int(ed[0])]
 		dir = Vector2(o.x - end3.x, o.z - end3.z).normalized()
 		break
 	var side := Vector2(-dir.y, dir.x)
@@ -600,7 +563,7 @@ func _new_citizen(ci: int, pp: Dictionary, b: Dictionary, slot: String) -> Dicti
 	var c := {"id": ("lt.k%03d" % ci) if age == "child" else ("lt.c%03d" % ci), "i": ci, "role": str(pp["role"]), "age": age, "turn": str(pp["turn"]),
 		"work": str(pp["work"]), "home": str(b["home"]), "berth": str(b["id"]), "bed": b["at"], "slot": slot, "cls": str(R.get("cls", "")),
 		"tier": str(R.get("tier", "crew")), "labour": float(R.get("labour", 0.0)), "rate": R.get("rate", {}), "seed": 9000 + ci * 37,
-		"bag": {}, "carry_kg": float(CARRY_KG[age]), "act": "SLEEP", "place": str(b["home"]), "path": [], "t0": clock_min, "t1": clock_min,
+		"bag": {}, "carry_kg": KTownCarry.strength(age), "act": "SLEEP", "place": str(b["home"]), "path": [], "t0": clock_min, "t1": clock_min,
 		"task_end": clock_min, "spot": b["at"], "plan": [], "last_done": [], "cart": -1, "job": {}, "called": "", "walking": 0.0}
 	c["sched"] = _schedule(c)
 	needs.call("init_person", c, int(c["seed"]))
@@ -675,59 +638,40 @@ func _holdings() -> Dictionary:
 	return out
 
 
-static func _kg_m3_of(st: Dictionary) -> Vector2:
-	var kg := 0.0
-	var m3 := 0.0
-	for g: String in st.keys():
-		var q := float(st[g])
-		if q > 0.0:
-			kg += q
-			m3 += q / LtGoods.kg_m3(g)
-	return Vector2(kg, m3)
-
-
-## what a place holds now, kg and m3
+## what a place holds now, kg and m3 (KTownStore)
 func held(pid: String) -> Vector2:
-	return _kg_m3_of((places[pid] as Dictionary)["stock"])
+	return KTownStore.held(places[pid], LtGoods.KG_M3, 800.0)
 
 
-static func _room(st: Dictionary, cap_kg: float, cap_m3: float, g: String) -> float:
-	var h := _kg_m3_of(st)
-	return maxf(0.0, minf(cap_kg - h.x, (cap_m3 - h.y) * LtGoods.kg_m3(g)) - 1e-6)
-
-
+## the room a place's drawn containers have for a good (a place with none holds nothing)
 func room_for(pid: String, g: String) -> float:
-	var p: Dictionary = places[pid]
-	if not p.has("cap_kg"):
-		return 0.0
-	return _room(p["stock"], float(p["cap_kg"]), float(p["cap_m3"]), g)
+	return KTownStore.room_for(places[pid], g, LtGoods.KG_M3, 800.0)
 
 
 func _put(p: Dictionary, g: String, kg: float) -> float:
-	var q := minf(kg, room_for(str(p["id"]), g))
-	if q <= 1e-9:
-		return 0.0
-	(p["stock"] as Dictionary)[g] = float((p["stock"] as Dictionary).get(g, 0.0)) + q
-	return q
+	return KTownStore.put(p, g, kg, LtGoods.KG_M3, null, 800.0)
 
 
+## take up to kg of a good out of a stock, a pantry, a bag or a load ({good: kg}); a good used up leaves it (an empty
+## trolley is one with nothing on it)
 func _take(st: Dictionary, g: String, kg: float) -> float:
-	var q := minf(kg, float(st.get(g, 0.0)))
-	if q <= 1e-9:
-		return 0.0
-	st[g] = float(st[g]) - q
-	if float(st[g]) < 1e-7:
+	var q: float = KTownStore.take({"stock": st}, g, kg)
+	if st.has(g) and float(st[g]) < 1e-7:
 		st.erase(g)
 	return q
 
 
+## the room a load in a bounded hold (a pantry's pieces, a train's wagons, the Travellers' packs) has for a good
+static func _room(ld: Dictionary, cap_kg: float, cap_m3: float, g: String) -> float:
+	return KTownStore.load_room(ld, g, cap_kg, cap_m3, LtGoods.KG_M3, 800.0)
+
+
 func _bag_kg(c: Dictionary) -> float:
-	return _kg_m3_of(c["bag"]).x
+	return KTownStore.load_kg(c["bag"])
 
 
 func _bag_add(c: Dictionary, g: String, kg: float) -> void:
-	if kg > 0.0:
-		(c["bag"] as Dictionary)[g] = float((c["bag"] as Dictionary).get(g, 0.0)) + kg
+	KTownCarry.load_add(c["bag"], g, kg)
 
 
 func _pantry_room(hh: Dictionary, g: String) -> float:
@@ -735,7 +679,7 @@ func _pantry_room(hh: Dictionary, g: String) -> float:
 
 
 func _cart_room(ct: Dictionary, g: String) -> float:
-	return _room(ct["load"], CART_KG, CART_M3, g)
+	return KTownCarry.room_of(ct, g, LtGoods.KG_M3)
 
 
 func _short(g: String, q: float) -> void:
@@ -770,20 +714,15 @@ func _seed_stocks() -> void:
 # ================================================================================================================ money
 func _open_accounts() -> void:
 	kmoney = KMoney.new({CURRENCY: {"name": "Union chit", "talent": 0.02}})
-	kmoney.call("account", {"id": CHEST, "owner": "loj20", "kind": "treasury", "currency": CURRENCY, "settlement": "loj-twenny",
-		"name": "the loj's chest at Loj Twenny"})
-	kmoney.call("account", {"id": TILL, "owner": "lt.market", "owned_by": CHEST, "kind": "workplace", "currency": CURRENCY,
-		"settlement": "loj-twenny", "name": "the island market's till"})
-	kmoney.call("account", {"id": LINE, "owner": "g2", "kind": "trader", "currency": CURRENCY, "settlement": "g2",
-		"name": "the Line's stores at the G2 gap station"})
-	kmoney.call("account", {"id": KRADZ, "owner": "travellers", "kind": "trader", "currency": CURRENCY, "settlement": "icecutters",
-		"name": "the Travellers (the Kradz)"})
-	kmoney.call("account", {"id": "player", "owner": "player", "kind": "player", "currency": CURRENCY, "name": "your purse"})
-	kmoney.call("mint", CHEST, 2000 * KMoney.MINOR, "opening")
-	kmoney.call("mint", TILL, 10 * KMoney.MINOR, "opening")
-	kmoney.call("mint", LINE, 4000 * KMoney.MINOR, "opening")
-	kmoney.call("mint", KRADZ, 100 * KMoney.MINOR, "opening")
-	kmoney.call("mint", "player", 40 * KMoney.MINOR, "opening")
+	KTownMoney.open_account(kmoney, {"id": CHEST, "owner": "loj20", "kind": "treasury", "currency": CURRENCY, "settlement": "loj-twenny",
+		"name": "the loj's chest at Loj Twenny"}, 2000.0)
+	KTownMoney.open_account(kmoney, {"id": TILL, "owner": "lt.market", "owned_by": CHEST, "kind": "workplace", "currency": CURRENCY,
+		"settlement": "loj-twenny", "name": "the island market's till"}, 10.0)
+	KTownMoney.open_account(kmoney, {"id": LINE, "owner": "g2", "kind": "trader", "currency": CURRENCY, "settlement": "g2",
+		"name": "the Line's stores at the G2 gap station"}, 4000.0)
+	KTownMoney.open_account(kmoney, {"id": KRADZ, "owner": "travellers", "kind": "trader", "currency": CURRENCY, "settlement": "icecutters",
+		"name": "the Travellers (the Kradz)"}, 100.0)
+	KTownMoney.open_account(kmoney, {"id": "player", "owner": "player", "kind": "player", "currency": CURRENCY, "name": "your purse"}, 40.0)
 	var specs := {}
 	for g: String in GOODS:
 		specs["loj_" + g] = {"label": {"fungus": "Mash", "grain": "Grain", "water": "Water", "wax": "Wax", "ore": "Ore", "plate": "Plate",
@@ -796,20 +735,16 @@ func _open_accounts() -> void:
 func _open_purses() -> void:
 	for hh_v: Variant in households:
 		var hh: Dictionary = hh_v
-		kmoney.call("account", {"id": hh["purse"], "owner": hh["id"], "kind": "household", "currency": CURRENCY, "settlement": "loj-twenny",
-			"name": "the berths of %s" % str(hh["id"])})
-		kmoney.call("mint", hh["purse"], 15 * KMoney.MINOR, "opening")
+		KTownMoney.open_account(kmoney, {"id": hh["purse"], "owner": hh["id"], "kind": "household", "currency": CURRENCY,
+			"settlement": "loj-twenny", "name": "the berths of %s" % str(hh["id"])}, 15.0)
 
 
 func _bal(acct: String) -> float:
-	return float(kmoney.call("balance", acct)) / float(KMoney.MINOR)
+	return KTownMoney.balance(kmoney, acct)
 
 
 func _pay(from: String, to: String, chits: float, why: String) -> float:
-	var n := int(floor(chits * float(KMoney.MINOR) + 1e-6))
-	if n <= 0 or from == to:
-		return 0.0
-	return float(kmoney.call("pay", from, to, n, why)) / float(KMoney.MINOR)
+	return KTownMoney.pay(kmoney, from, to, chits, why)
 
 
 func _money_total() -> float:
@@ -901,21 +836,43 @@ func _dest_for(c: Dictionary, act: String) -> String:
 	return str(c["home"])
 
 
-func _choose_task(c: Dictionary) -> void:
+## the order the hold's chain asks its steps in (KTownTask): a meeting called first, then the errand under way, a missed
+## meal, the hauliers' trolleys, the time off, the turn's work; the timetable's block is the fallback (the hold's day is
+## its turns' timetable, `_schedule`, not the needs' pressure: its meters set the mood and the work's efficiency)
+const TASK_ORDER := ["meet", "errand", "eat", "haul", "park", "free", "work"]
+
+
+func _build_task_chain() -> void:
+	_task_chain = KTownTask.chain({
+		# a meeting called: everyone but the children goes to the hall till it rises
+		"meet": KTownTask.step(_meet_called, _task_meet),
+		# the errand or the chain under way (BUY, WATER, STOW, BATHE ...)
+		"errand": KTownTask.step(func(c: Dictionary, _x: Dictionary) -> bool: return not (c["plan"] as Array).is_empty(), _task_errand),
+		# a meal missed (a meeting over supper, a long round): eaten at home first, before the rest or the sleep
+		"eat": KTownTask.meal_step(KTownNeeds.meal_policy("fed_time", MISSED_MEAL), _task_missed_meal),
+		# the hauliers: their turn's work is the trolley's jobs; off it, the trolley goes back
+		"haul": KTownTask.step(func(c: Dictionary, x: Dictionary) -> bool: return str(x["act"]) == "WORK" and str(c["role"]) == "hauler",
+			func(c: Dictionary, x: Dictionary) -> Dictionary:
+				_haul(c, float(x["end_t"]))
+				return KTownTask.done()),
+		"park": KTownTask.step(func(c: Dictionary, _x: Dictionary) -> bool: return str(c["role"]) == "hauler" and int(c["cart"]) >= 0,
+			func(c: Dictionary, _x: Dictionary) -> Dictionary:
+				_park_cart(c)
+				return KTownTask.done()),
+		"free": KTownTask.step(func(_c: Dictionary, x: Dictionary) -> bool: return str(x["act"]) == "FREE",
+			func(c: Dictionary, x: Dictionary) -> Dictionary:
+				_free_time(c, float(x["end_t"]))
+				return KTownTask.done()),
+		"work": KTownTask.step(func(_c: Dictionary, x: Dictionary) -> bool: return str(x["act"]) == "WORK", _task_work),
+	}, TASK_ORDER, func(_c: Dictionary, x: Dictionary) -> Dictionary:
+		return KTownTask.task(str(x["dest"]), str(x["act"]), float(x["end_t"]) - float(x["now"])))
+
+
+## what the chain reads, worked out once a choice: the meeting sitting, the timetable's block (or the next, when it is time
+## to set off for it) with its place and the minute it ends
+func _task_ctx(c: Dictionary) -> Dictionary:
 	var t := clock_min
-	# a meeting called: everyone but the children goes to the hall till it rises
-	var sit: Dictionary = meetings.call("sitting", t) if meetings != null else {}
-	if str(c["age"]) != "child" and not sit.is_empty() and str(c["called"]) == str(sit["id"]) + str(sit["start"]) and t < float(sit["until"]) - 5.0:
-		if str(c["role"]) == "hauler" and int(c["cart"]) >= 0:
-			_park_cart(c)
-			return
-		_assign(c, "lt.loj-hall", "MEET", float(sit["until"]))
-		return
-	# the errand or the chain under way (BUY, WATER, STOW, BATHE ...)
-	if not (c["plan"] as Array).is_empty():
-		var nx: Array = (c["plan"] as Array).pop_front()
-		_assign(c, str(nx[1]), str(nx[0]), t + float(nx[2]))
-		return
+	var x := {"now": t, "sit": meetings.call("sitting", t) if meetings != null else {}}
 	var B := _block_at(c, t)
 	var S: Array = c["sched"]
 	var act := str(S[B[0]][1])
@@ -933,27 +890,51 @@ func _choose_task(c: Dictionary) -> void:
 		var after_act := str(S[(int(B2[0]) + 1) % S.size()][1])
 		nxt_start = B2[2]
 		lead = walk_min(dest, _dest_for(c, after_act))
-	var end_t := maxf(t + 5.0, nxt_start - lead)
-	# a meal missed (a meeting over supper, a long round): eaten at home first, before the rest or the sleep
-	if act in ["REST", "SLEEP"] and dest == str(c["home"]) and t - maxf(float(c.get("last_meal", -INF)), float(c.get("meal_try", -INF))) > 7.0 * 60.0:
-		_assign(c, dest, "EAT", t + walk_min(str(c["place"]), dest) + 25.0)
-		return
-	# the hauliers: their turn's work is the trolley's jobs
-	if act == "WORK" and str(c["role"]) == "hauler":
-		_haul(c, end_t)
-		return
+	x["act"] = act
+	x["dest"] = dest
+	x["end_t"] = maxf(t + 5.0, nxt_start - lead)
+	return x
+
+
+func _choose_task(c: Dictionary) -> void:
+	var x := _task_ctx(c)
+	var tk := KTownTask.settle(KTownTask.choose(_task_chain, c, x), func(id: String) -> bool: return places.has(id), str(c["home"]))
+	if not bool(tk.get("done", false)):
+		_assign(c, str(tk["dest"]), str(tk["act"]), clock_min + float(tk["dur"]))
+
+
+## called to the meeting sitting now (not a child), and it does not rise within five minutes
+func _meet_called(c: Dictionary, x: Dictionary) -> bool:
+	var sit: Dictionary = x["sit"]
+	return str(c["age"]) != "child" and not sit.is_empty() and str(c["called"]) == str(sit["id"]) + str(sit["start"]) \
+		and float(x["now"]) < float(sit["until"]) - 5.0
+
+
+func _task_meet(c: Dictionary, x: Dictionary) -> Dictionary:
 	if str(c["role"]) == "hauler" and int(c["cart"]) >= 0:
 		_park_cart(c)
-		return
-	match act:
-		"FREE":
-			_free_time(c, end_t)
-			return
-		"WORK":
-			# the pail: a meal from the pantry taken from home to the works
-			if str(c["place"]) == str(c["home"]) and str(c["turn"]) != "":
-				_take_pail(c)
-	_assign(c, dest, act, end_t)
+		return KTownTask.done()
+	return KTownTask.task("lt.loj-hall", "MEET", float((x["sit"] as Dictionary)["until"]) - float(x["now"]))
+
+
+func _task_errand(c: Dictionary, _x: Dictionary) -> Dictionary:
+	var nx: Array = (c["plan"] as Array).pop_front()
+	return KTownTask.task(str(nx[1]), str(nx[0]), float(nx[2]))
+
+
+## the missed meal: only before a rest or a sleep at home, the walk there and the meal's own time
+func _task_missed_meal(c: Dictionary, x: Dictionary) -> Dictionary:
+	var dest := str(x["dest"])
+	if not (str(x["act"]) in ["REST", "SLEEP"] and dest == str(c["home"])):
+		return {}
+	return KTownTask.task(dest, "EAT", walk_min(str(c["place"]), dest) + KGamePace.act_min("EAT"))
+
+
+## the turn's work: the pail (a meal from the pantry) taken from home to the works
+func _task_work(c: Dictionary, x: Dictionary) -> Dictionary:
+	if str(c["place"]) == str(c["home"]) and str(c["turn"]) != "":
+		_take_pail(c)
+	return KTownTask.task(str(x["dest"]), "WORK", float(x["end_t"]) - float(x["now"]))
 
 
 ## the time off a turn (or an elder's afternoon): the household's errand when it is this one's to run, the bath when the
@@ -970,9 +951,10 @@ func _free_time(c: Dictionary, end_t: float) -> void:
 		var n := float((hh["members"] as Array).size())
 		var d_food := float((hh["pantry"] as Dictionary).get("fungus", 0.0)) / maxf(1e-6, n * MEALS_DAY * float(MEAL["fungus"]))
 		var d_water := float((hh["pantry"] as Dictionary).get("water", 0.0)) / maxf(1e-6, n * MEALS_DAY * float(MEAL["water"]))
-		var food := [["BUY", "lt.market", 12.0], ["STOW", home, 5.0]]
+		var buy_min := KGamePace.act_min("BUY")
+		var food := [["BUY", "lt.market", buy_min], ["STOW", home, 5.0]]
 		var water := [["WATER", "lt.cistern", 8.0], ["STOW", home, 5.0]]
-		var rounds: Array = [[["BUY", "lt.market", 12.0], ["WATER", "lt.cistern", 8.0], ["STOW", home, 5.0]]]
+		var rounds: Array = [[["BUY", "lt.market", buy_min], ["WATER", "lt.cistern", 8.0], ["STOW", home, 5.0]]]
 		rounds.append_array([water, food] if d_water < d_food else [food, water])
 		for r: Array in rounds:
 			var m := 0.0
@@ -1053,7 +1035,7 @@ func _assign(c: Dictionary, dest: String, act: String, end_t: float) -> void:
 		var a: int = (places[cur] as Dictionary)["node"]
 		var b: int = p["node"]
 		for ni: Variant in route(a, b):
-			path.append(nav_p[ni])
+			path.append(walk.pos[ni])
 	path.append(spot)
 	var clean: Array = [path[0]]
 	for q: Variant in path.slice(1):
@@ -1091,7 +1073,7 @@ func _release(c: Dictionary) -> void:
 	if tk != null:
 		var p: Dictionary = places.get(str(tk[0]), {})
 		if not p.is_empty() and str((p["taken"] as Dictionary).get(int(tk[1]), "")) == str(c["id"]):
-			(p["taken"] as Dictionary).erase(int(tk[1]))
+			KTownPlaces.release_slot(p, int(tk[1]))
 		c.erase("stand")
 
 
@@ -1202,11 +1184,9 @@ func _buy(c: Dictionary, hh: Dictionary) -> void:
 	var water := 0.0 if not to_cistern else clampf(n * MEALS_DAY * float(MEAL["water"]) * 3.0 - float((hh["pantry"] as Dictionary).get("water", 0.0)), 0.0, float(c["carry_kg"]) * 0.7)
 	for g: String in ["fungus", "grain"]:
 		var want := n * MEALS_DAY * float(MEAL[g]) * 3.0 - float((hh["pantry"] as Dictionary).get(g, 0.0)) - float((c["bag"] as Dictionary).get(g, 0.0))
-		want = minf(want, _pantry_room(hh, g))
-		want = minf(want, float(c["carry_kg"]) - _bag_kg(c) - water)
 		var price := float(PRICE[g]) * MARKUP
-		want = minf(want, _bal(str(hh["purse"])) / maxf(price, 1e-6))
-		want = minf(want, float((m["stock"] as Dictionary).get(g, 0.0)))
+		want = KTownNeeds.buy_kg(minf(want, _pantry_room(hh, g)), float((m["stock"] as Dictionary).get(g, 0.0)),
+			float(c["carry_kg"]) - _bag_kg(c) - water, _bal(str(hh["purse"])), price)
 		if want < 0.2:
 			if want < 0.0 or float((m["stock"] as Dictionary).get(g, 0.0)) < 0.2:
 				_short(g, maxf(0.0, n * float(MEAL[g])))
@@ -1301,26 +1281,18 @@ func _park_cart(c: Dictionary) -> void:
 			job2["by"] = ""
 			job2.erase("loaded")
 		c["job"] = {}
-	_assign(c, _dest_for(c, "FREE"), "SOCIALIZE", clock_min + 10.0)
+	_assign(c, _dest_for(c, "FREE"), "SOCIALIZE", clock_min + KGamePace.act_min("SOCIALIZE"))
 
 
+## the open want on the book nearest the haulier by the walk to its source (a cavern's ways are not the straight line: the
+## walk's minutes are the distance the book weighs) that its trolley can take
 func _claim_job(c: Dictionary) -> Dictionary:
-	var best := -1
-	var bd := INF
-	for i in range(jobs.size()):
-		var j: Dictionary = jobs[i]
-		if str(j["by"]) != "":
-			continue
-		var d := walk_min(str(c["place"]), str(j["from"]))
-		if d < bd:
-			bd = d
-			best = i
-	if best < 0:
-		return {}
-	var j2: Dictionary = jobs[best]
-	j2["by"] = c["id"]
-	c["job"] = j2
-	return j2
+	var here := str(c["place"])
+	var j: Dictionary = KTownCarry.claim(book, Vector2.ZERO, func(pid: String) -> Vector2: return Vector2(walk_min(here, pid), 0.0),
+		"", str(c["id"]), carts[int(c["cart"])])
+	if not j.is_empty():
+		c["job"] = j
+	return j
 
 
 func _fetch(c: Dictionary) -> void:
@@ -1336,7 +1308,7 @@ func _fetch(c: Dictionary) -> void:
 		job["loaded"] = true
 		job["kg"] = q
 	else:
-		jobs.erase(job)
+		KTownCarry.drop(book, job)
 		c["job"] = {}
 
 
@@ -1359,26 +1331,15 @@ func _deliver(c: Dictionary) -> void:
 		if str(job["to"]) != "lt.stores":
 			job["to"] = "lt.stores"
 			return
-	jobs.erase(job)
+	KTownCarry.drop(book, job)
 	c["job"] = {}
 
 
-func _job_kg(from: String, to: String, g: String) -> float:
-	var s := 0.0
-	for j_v: Variant in jobs:
-		var j: Dictionary = j_v
-		if str(j["from"]) == from and (to == "*" or str(j["to"]) == to) and str(j["g"]) == g:
-			s += float(j["kg"])
-	return s
-
-
+## a trolley-load wanted from one place to another: at most a trolley's bed, not less than 5 kg (a walk with a trolley
+## for less is not made)
 func _add_job(from: String, to: String, g: String, kg: float) -> void:
-	var k := minf(kg, CART_KG)
-	k = minf(k, CART_M3 * LtGoods.kg_m3(g))
-	if k < 5.0:
-		return
-	_job_seq += 1
-	jobs.append({"id": "job.%d" % _job_seq, "from": from, "to": to, "g": g, "kg": k, "by": ""})
+	KTownCarry.want(book, from, to, g, minf(kg, KTownCarry.room_of(KTownCarry.carrier("cart", "", {"cap_kg": CART_KG, "cap_m3": CART_M3}),
+		g, LtGoods.KG_M3)), {"kind": "cart", "min_kg": 5.0})
 
 
 ## the hour's loads to move: the beds' mash and the vein's ore to the stores and the stop, the train's goods from the stop
@@ -1387,29 +1348,29 @@ func _plan_jobs() -> void:
 	var S: Dictionary = places["lt.stores"]
 	var day_use := {"fungus": float(citizens.size()) * MEALS_DAY * float(MEAL["fungus"]), "grain": float(citizens.size()) * MEALS_DAY * float(MEAL["grain"])}
 	for id: String in ["lt.beds-a", "lt.beds-b", "lt.beds-c"]:
-		var q := float((places[id]["stock"] as Dictionary).get("fungus", 0.0)) - _job_kg(id, "lt.stores", "fungus")
+		var q := float((places[id]["stock"] as Dictionary).get("fungus", 0.0)) - KTownCarry.promised_from(book, id, "fungus")
 		if q >= 60.0 and room_for("lt.stores", "fungus") > q:
 			_add_job(id, "lt.stores", "fungus", q)
-	var ore := float((places["lt.vein"]["stock"] as Dictionary).get("ore", 0.0)) - _job_kg("lt.vein", "lt.stop", "ore")
+	var ore := float((places["lt.vein"]["stock"] as Dictionary).get("ore", 0.0)) - KTownCarry.promised_from(book, "lt.vein", "ore")
 	if ore >= 120.0:
 		_add_job("lt.vein", "lt.stop", "ore", ore)
 	for g: String in ["grain", "wax", "plate", "fungus"]:
-		var q2 := float((places["lt.stop"]["stock"] as Dictionary).get(g, 0.0)) - _job_kg("lt.stop", "lt.stores", g)
+		var q2 := float((places["lt.stop"]["stock"] as Dictionary).get(g, 0.0)) - KTownCarry.promised_from(book, "lt.stop", g)
 		if g != "fungus" and q2 >= 10.0:
 			_add_job("lt.stop", "lt.stores", g, q2)
-	var ice := float((places["lt.shaftfoot"]["stock"] as Dictionary).get("ice", 0.0)) - _job_kg("lt.shaftfoot", "lt.stores", "ice")
+	var ice := float((places["lt.shaftfoot"]["stock"] as Dictionary).get("ice", 0.0)) - KTownCarry.promised_from(book, "lt.shaftfoot", "ice")
 	if ice >= 15.0:
 		_add_job("lt.shaftfoot", "lt.stores", "ice", ice)
 	var keep := {"lt.market": {"fungus": 140.0, "grain": 45.0}, "lt.fan-house": {"wax": 15.0}, "lt.shop": {"plate": 10.0}}
 	for pid: String in keep.keys():
 		for g2: String in (keep[pid] as Dictionary).keys():
-			var lack := float(keep[pid][g2]) - float((places[pid]["stock"] as Dictionary).get(g2, 0.0)) - _job_kg("lt.stores", pid, g2)
-			var have := float((S["stock"] as Dictionary).get(g2, 0.0)) - _job_kg("lt.stores", "*", g2)
+			var lack := float(keep[pid][g2]) - float((places[pid]["stock"] as Dictionary).get(g2, 0.0)) - KTownCarry.coming_into(book, pid, g2)
+			var have := float((S["stock"] as Dictionary).get(g2, 0.0)) - KTownCarry.promised_from(book, "lt.stores", g2)
 			if lack >= float(keep[pid][g2]) * 0.4 and have > 5.0:
 				_add_job("lt.stores", pid, g2, minf(lack, have))
 	# the mash the gap station eats: what the stores hold over four days of the hold's own, to the stop before the train
 	# the stores keep 2.5 days of the hold's mash (under the governor's cover of 3 days of all its demand): above that it goes south
-	var surplus := float((S["stock"] as Dictionary).get("fungus", 0.0)) - 2.5 * float(day_use["fungus"]) - _job_kg("lt.stores", "lt.stop", "fungus")
+	var surplus := float((S["stock"] as Dictionary).get("fungus", 0.0)) - 2.5 * float(day_use["fungus"]) - KTownCarry.coming_into(book, "lt.stop", "fungus")
 	if surplus >= 40.0 and float((places["lt.stop"]["stock"] as Dictionary).get("fungus", 0.0)) < 150.0:
 		_add_job("lt.stores", "lt.stop", "fungus", minf(surplus, 150.0))
 
@@ -1419,7 +1380,8 @@ func _make_carriers() -> void:
 	var sd: Dictionary = places["lt.stores"]
 	for i in range(3):
 		var p3: Vector3 = (sd["spots"] as Array)[(sd["spots"] as Array).size() - 1 - i * 2]
-		carts.append({"id": "lt.trolley.%d" % i, "pos": Vector2(p3.x, p3.z), "p3": p3, "yaw": 0.0, "load": {}, "cap_kg": CART_KG, "cap_m3": CART_M3, "by": ""})
+		carts.append(KTownCarry.carrier("cart", "lt.trolley.%d" % i, {"cap_kg": CART_KG, "cap_m3": CART_M3, "pos": Vector2(p3.x, p3.z),
+			"p3": p3, "yaw": 0.0, "by": ""}))
 	var st: Dictionary = places["lt.stop"]
 	caravans.append({"id": "lt.line", "name": "the segment's train", "kind": "train", "state": "gone", "door": st["door"], "place": "lt.stop",
 		"cargo": {}, "cap_kg": TRAIN["cap_kg"], "cap_m3": TRAIN["cap_m3"], "camels": 0, "drovers": 0, "arrive": _next_train(clock_min - TRAIN["dwell"]),
@@ -1607,15 +1569,17 @@ func _produce_hour() -> void:
 		var eff := 0.0
 		for c_v: Variant in present:
 			eff += float(needs.call("efficiency", c_v, clock_min))
-		var k := float(gov_k.get(id, 1.0))
+		var k: float = KTownWork.rate(gov_k, id)
 		k *= float(crisis.call("factor", kind, clock_min))
 		var cl := "beds" if kind == "beds" else ("vein" if kind == "vein" else "")
 		if cl != "" and strikes.has(cl) and clock_min < float(strikes[cl]["until"]):
 			k *= 1.0 - float(strikes[cl]["share"])
-		var out := eff * float(rc["rate"]) * k
-		var q := _put(p, str(rc["out"]), out)
-		if q > 0.0:
-			_book("made", str(rc["out"]), q)
+		# each hand present makes the recipe's worker-hour at its own efficiency (the meters' band), not a crew share
+		for g_out: String in (rc["out"] as Dictionary).keys():
+			var out := eff * float(rc["out"][g_out]) * KTownWork.per_hour(rc) * k
+			var q := _put(p, g_out, out)
+			if q > 0.0:
+				_book("made", g_out, q)
 	# the ice melts in the stores and at the shaft's foot
 	for id2: String in ["lt.stores", "lt.shaftfoot"]:
 		var m := _take(places[id2]["stock"], "ice", ICE_MELT_DAY / 24.0 * 0.5)
@@ -1628,20 +1592,20 @@ func _produce_hour() -> void:
 			metrics["bells"] = int(metrics["bells"]) + 1
 
 
+## the hands at work at a place now (KTownWork's rule, a worker at a time: each one's efficiency counts)
 func _present(pid: String) -> Array:
 	var out: Array = []
 	for w: Variant in (places[pid] as Dictionary)["workers"]:
-		var c: Dictionary = _cit(str(w))
-		if str(c.get("act", "")) == "WORK" and str(c["place"]) == pid and clock_min >= float(c["t1"]):
-			out.append(c)
+		if KTownWork.hands_present([w], _cit, pid, clock_min) == 1:
+			out.append(_cit(str(w)))
 	return out
 
 
 func _at_work() -> int:
 	var n := 0
-	for c_v: Variant in citizens:
-		if str((c_v as Dictionary)["act"]) == "WORK" and clock_min >= float((c_v as Dictionary)["t1"]):
-			n += 1
+	var by: Dictionary = KTownWork.present_by_place(citizens, clock_min)
+	for pid: Variant in by:
+		n += int(by[pid])
 	return n
 
 
@@ -1651,7 +1615,7 @@ func _govern_hour() -> void:
 	for id: String in place_ids:
 		var rc: Dictionary = (places[id] as Dictionary)["recipe"]
 		if not rc.is_empty():
-			recipes[id] = {"out": [rc["out"]]}
+			recipes[id] = {"out": (rc["out"] as Dictionary).keys()}
 	var pos := {}
 	for id2: String in place_ids:
 		var st: Dictionary = (places[id2] as Dictionary)["stock"]
@@ -1689,16 +1653,12 @@ func _night() -> void:
 
 
 func _end_of_day() -> void:
-	if _bal(TILL) > 10.0:
-		_pay(TILL, CHEST, _bal(TILL) - 10.0, "the market's takings")
-	var workers: Array = []
+	# the market's takings past its float to the chest, then a wage a worker into its household's purse
+	var earners: Array = []
 	for c_v: Variant in citizens:
 		if str((c_v as Dictionary)["work"]) != "":
-			workers.append(c_v)
-	var pay := minf(2.0, maxf(0.0, _bal(CHEST) - 300.0) / maxf(1.0, float(workers.size())))
-	metrics["wage"] = pay
-	for c2_v: Variant in workers:
-		_pay(CHEST, str(_hh(c2_v)["purse"]), pay, "wages")
+			earners.append(str(_hh(c_v)["purse"]))
+	metrics["wage"] = maxf(0.0, KTownMoney.day_close(kmoney, [TILL], CHEST, earners, {"float": 10.0, "cap": 2.0, "reserve": 300.0}))
 	# THE UNREST: the hold's happiness pool, all and by trade; the day's shortfalls
 	var pool := {}
 	var n := {}
@@ -1992,26 +1952,11 @@ func off_bed_sleepers() -> int:
 func shop_record(_pid: String = "") -> Dictionary:
 	var m: Dictionary = places["lt.market"]
 	var stk: Dictionary = m["stock"]
-	var prices := {}
-	var buys := {}
-	var room := {}
-	var items := {}
-	for g: String in ["fungus", "grain"]:
-		var each := maxi(1, int(round(float(PRICE[g]) * MARKUP * KMoney.MINOR)))
-		prices[g] = each
-		buys[g] = maxi(1, int(float(each) * float(SHOP_BUYS[g])))
-		room[g] = floorf(room_for("lt.market", g))
-		items[g] = "loj_" + g
-	var open_ledger: bool = not _shop.has("ledger")
-	var keep_ledger: Variant = _shop.get("ledger", null)
-	var keep_open: Variant = _shop.get("open", null)
-	_shop = {"id": "lt.market", "name": "the island market", "keeper": "the market's traders", "till": TILL, "currency": CURRENCY,
-		"stock": stk, "prices": prices, "buys": buys, "room": room, "items": items}
-	if open_ledger:
-		KTrade.open_shop(kmoney, _shop)
-	else:
-		_shop["ledger"] = keep_ledger
-		_shop["open"] = keep_open
+	var ln: Dictionary = KTownMoney.shop_lines(["fungus", "grain"], stk, func(g: String) -> float: return float(PRICE[g]),
+		{"markup": MARKUP, "buys": SHOP_BUYS, "listed": "all", "room": func(g: String) -> float: return room_for("lt.market", g),
+		"item": func(g: String) -> String: return "loj_" + g})
+	_shop = KTownMoney.shop_open(kmoney, _shop, {"id": "lt.market", "name": "the island market", "keeper": "the market's traders",
+		"till": TILL, "currency": CURRENCY, "stock": stk, "prices": ln["prices"], "buys": ln["buys"], "room": ln["room"], "items": ln["items"]})
 	return _shop
 
 
@@ -2022,10 +1967,7 @@ func get_player_inv() -> RefCounted:
 
 
 func book_player_trade(kind: String, good: String, n: int) -> void:
-	if kind == "buy":
-		_book("exported", good, float(n))
-	elif kind == "sell":
-		_book("imported", good, float(n))
+	KTownMoney.book_trade(_book, kind, good, n)
 	metrics["player_trades"] = int(metrics["player_trades"]) + 1
 
 

@@ -711,6 +711,51 @@ The audit comes first, so every later step is measured. Each step keeps every to
    - `table`: the effects (`skill`, `power`, `tier_step`, `dark`, `mods`, `culture`), replacing `KTownWork.NEUTRAL`.
    Two gaps for 7b, not fixed here: Esper and Kautoa never read `TOWN_PORTER_MPS` (their laden porters walk at 1.43
    m/s, not 1.2); Pinnacle Rock reads nothing from KGamePace.
+   **7b, Loj Twenny (2026-12-17, `claude/recon7b-loj-twenny-ce58d4`).** `loj_twenny/lt_sim_layer.gd` is a host: steps 3
+   to 6 and the chain in one pass, each call keeping the hold's arithmetic, so no number moves.
+   - Stores (3): `held`, `room_for`, `_put` on `KTownStore` (the places' `stock`, `cap_kg`, `cap_m3`); a pantry's,
+     a train's and the Travellers' room on `load_room`; `_take` on `take` (a good used up leaves its stock, so an
+     emptied trolley reads empty); a bag on `load_kg` and `KTownCarry.load_add`.
+   - Money (4): the accounts opened by `open_account`; `_bal`, `_pay` on `balance`, `pay`; the day's close on
+     `day_close` (the market's till past 10 chits to the chest, then up to 2 a worker into its household's purse over a
+     reserve of 300); the market's trade window on `shop_lines` and `shop_open`; the player's trade on `book_trade`.
+   - Walk and places (5): the hold's ways are a `KTownWalk` keyed by the export's nav ids (its Dijkstra gone: the script
+     A*, `route_ids`; a walk between two places by `pair_m`; a route failure is `walk.metrics.route_fail`); the places
+     are `KTownPlaces` records (`add`), a standing spot given back by `release_slot`. Seats were already KSeats.
+   - Carriers and work (6): the trolleys are `KTownCarry.carrier("cart")` records and their jobs wants on one
+     `book` (`want` at most a trolley's bed and not under 5 kg; the hour's plan reads `promised_from` and
+     `coming_into`; `claim` with the walk's minutes as the distance, since a cavern's ways are not the straight line;
+     `drop`); `jobs` is a read-only view of the book. A person's strength is `KTownCarry.strength` (a child's 8 kg is
+     not 6, but no child runs an errand). The works' make is `KTownWork`: each recipe a `recipe` record (the hold's
+     numbers, one batch a worker-hour), `rate` for the governor, `hands_present` and `present_by_place` for the hands. A
+     purchase is bounded by `KTownNeeds.buy_kg`.
+   - The chain (7): `_build_task_chain` on `KTownTask` (`TASK_ORDER`: meet, errand, eat, haul, park, free, work; the
+     timetable's block the fallback), the block worked out once a choice (`_task_ctx`). The missed meal before a rest or
+     a sleep is the `"fed_time"` meal policy (`MISSED_MEAL`: seven hours since `last_meal` and `meal_try`), not
+     `"pressure"`: the hold eats by its turns' timetable, and its pressure meters set the mood and the work's efficiency
+     rather than send anyone to eat. Act times from `KGamePace.ACT_MIN`: the errand's BUY (12, as it was), the missed
+     meal's EAT (25, as it was), and a haulier's company after parking its trolley (SOCIALIZE 35, was 10). WATER 8,
+     STOW 5 and BATHE 45 are not in the table and stay the hold's.
+   - Kept, and why: the meters' fill and rise table (`NEEDS`): ACT_MIN says how long an act takes, not what it does to
+     a pressure meter, and no shared table carries fills (Skywatch keeps `NEED_FILL` for the same reason); the mixed
+     bowl (`_eat`: mash, grain and water a meal, where `eat_from` eats one food); the hot-bunked berths (three sleepers
+     a berth by turn, where `KTownPlaces`' beds are one a sleeper); the nearest free standing spot to a point
+     (`_pick_spot`: `KTownPlaces` has slots by index and Longsong's shares, not this); the output weighted by each hand's
+     efficiency (no crew share); the train and the Travellers as caravans.
+   - Deleted: `route_m`, `_kg_m3_of`, `_job_kg`, `_job_seq`, `nav_id`, `nav_p`, `nav_adj`, `nav_ix`, `_route_cache`,
+     `_dist_cache`, `CARRY_KG`; the bodies of `route` (Dijkstra), `walk_min`, `held`, `room_for`, `_put`, `_take`, `_room`,
+     `_bag_kg`, `_bag_add`, `_cart_room`, `_claim_job`, `_add_job`, `_present`, `_at_work`, `_bal`, `_pay`, the accounts'
+     opening, the day's close in `_end_of_day`, `shop_record`'s lines and ledger, `book_player_trade`'s branches, and
+     `_choose_task`'s branches (now `_task_meet`, `_task_errand`, `_task_missed_meal`, `_task_work`).
+   - Runs, four days, HEAD and this step in one checkout on the real data (`godot/data/vehicles/catalog-props*` from LFS
+     and the Tungang pack linked: without them the hold has no children's mats and 143 people, not 166): the one audit
+     25 / 0 / 0 both, its output identical line for line (166 people, 2042 meals, 426 pails, 2029 drinks, 125
+     purchases, 7 caravan trades, 63 trolley loads of 3508 kg, walking 10.6%); the own audit 23 / 23 both.
+   - For the master session: `KTownPlaces` wants a nearest-free-spot claim and turn-shared beds; `KTownCarry.claim` a
+     distance Callable (the walk) beside the door's line; `KTownWork` the hands present as a list (each one's
+     efficiency); `ACT_MIN` rows for drawing water, stowing and bathing, or a ruling that they are not everyday acts;
+     the hauliers push their trolleys at the walk's pace, not `town.cart_ms`; the trolleys' wants are never `take_up`
+     (a loaded want still counts at its source, as Esper's).
 8. **The thin layers.** Lizardmen and Warden take the shared crowd and books when they get a real economy; until then
    they are marked as display only.
 
