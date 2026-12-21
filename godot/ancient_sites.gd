@@ -93,7 +93,7 @@ func build_materials() -> Dictionary:
 	M["rock"] = lp.call("rock.rock_face", 6.0, Color(0.62, 0.62, 0.64))
 	M["snow"] = lp.call("ground.snow.drift", 4.0, Color(0.96, 0.97, 1.0))
 	M["ice"] = lp.call("ice.glacier", 2.0, Color(0.8, 0.9, 1.0))
-	M["bark"] = lp.call("bark.kapok", 3.0, Color(0.7, 0.66, 0.6))
+	M["bark"] = lp.call("bark.kapok", 3.0, Color(0.5, 0.44, 0.38))
 	M["canopy"] = lp.call("ground.jungle.canopy", 6.0, Color(0.42, 0.6, 0.32))
 	M["tar"] = lp.call("ground.tar.seep", 3.0, Color(0.3, 0.28, 0.26))
 	M["ash"] = lp.call("ground.ruin", 3.0, Color(0.38, 0.36, 0.34))

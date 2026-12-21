@@ -20,7 +20,7 @@ var waters: Array = []   # [{"pos": Vector3, "size": Vector2}] the host adds the
 static func ground(site_id: String, lx: float, lz: float) -> float:
 	if site_id == "as-pens" and lx < 14.0:
 		var t := clampf((14.0 - lx) / 10.0, 0.0, 1.0)
-		var side := clampf((absf(lz) - 70.0) / 30.0, 0.0, 1.0)
+		var side := clampf((absf(lz) - 90.0) / 30.0, 0.0, 1.0)
 		return -11.0 * t * t * (3.0 - 2.0 * t) * (1.0 - side)
 	return 0.0
 
@@ -169,8 +169,20 @@ func _massif(S, x0: float, x1: float, half_z: float, h: float) -> void:
 	var O: Vector3 = S.origin
 	var cx := O.x + (x0 + x1) * 0.5
 	var w0 := x1 - x0
-	B.frustum("rock", cx - 6.0, O.z, -0.5, h, w0 + 12.0, half_z * 2.0, w0 * 0.55, half_z * 1.0, false)
-	B.frustum("snow", cx - 6.0 - w0 * 0.02, O.z, h - 0.2, h + 1.2, w0 * 0.57, half_z * 1.04, w0 * 0.5, half_z * 0.9, false)
+	var sid := str(S.site["id"]) + "-massif"
+	# a ridge of four shoulders, each turned and sized by the site's hash, a snow cap on each
+	B.frustum("rock", cx - 6.0, O.z, -0.5, h * 0.55, w0 + 12.0, half_z * 2.0, w0 * 0.8, half_z * 1.5, false)
+	for k in range(4):
+		var u := (float(k) + 0.5) / 4.0
+		var kx := O.x + x0 - 4.0 + u * (w0 - 2.0)
+		var kz := O.z + (_h(sid, k) - 0.5) * half_z * 0.5
+		var kh := h * (0.75 + 0.35 * _h(sid, 10 + k))
+		var kw := w0 * (0.34 + 0.12 * _h(sid, 20 + k))
+		var kd := half_z * (1.3 + 0.4 * _h(sid, 30 + k))
+		B.push(Transform3D(Basis(Vector3.UP, (_h(sid, 40 + k) - 0.5) * 0.6), Vector3(kx, 0.0, kz)))
+		B.frustum("rock", 0.0, 0.0, h * 0.3, kh, kw, kd, kw * 0.35, kd * 0.3, false)
+		B.frustum("snow", 0.0, 0.0, kh - 3.0, kh + 0.25, kw * 0.35 + 3.0 * (kw - kw * 0.35) / (kh - h * 0.3), kd * 0.3 + 3.0 * (kd - kd * 0.3) / (kh - h * 0.3), kw * 0.35 + 0.2, kd * 0.3 + 0.2, false)
+		B.pop()
 	for i in range(6):
 		var a := _h(str(S.site["id"]) + "-boulder", i)
 		var bx := O.x + x0 + a * w0
@@ -388,7 +400,7 @@ func _pens(S) -> void:
 	# the mooring lines to the pier
 	for k in range(3):
 		B.box("frame", Vector3(bx0 + 16.0 + float(k) * 12.0, 0.6, bz + bw * 0.25), Vector3(0.05, 0.05, bw * 0.5), 0.0, false)
-	waters.append({"pos": Vector3(O.x - 40.0, sea, O.z), "size": Vector2(108.0, 200.0)})
+	waters.append({"pos": Vector3(O.x + 14.0 - 247.0, sea, O.z), "size": Vector2(494.0, 250.0)})
 
 
 func _nest(S) -> void:
@@ -416,8 +428,11 @@ func _nest(S) -> void:
 			B.push(Transform3D(Basis(Vector3.UP, -a3) * Basis(Vector3.BACK, 0.18), Vector3(tx, by, tz)))
 			B.box("bark", Vector3(bl * 0.5, 0.0, 0.0), Vector3(bl, 1.6, 1.6))
 			B.pop()
-			B.cone("canopy", tx + cos(a3) * bl, tz + sin(a3) * bl, by + 2.0, by + 9.0, 9.0, 4.0, 12, true, true, false)
-		B.cone("canopy", tx, tz, th - 6.0, th + 8.0, 18.0, 6.0, 14, true, true, false)
+			_clump(B, tx + cos(a3) * bl, by + 1.0, tz + sin(a3) * bl, 6.0 + 2.0 * _h("nest-clump", ti * 4 + br))
+		for k in range(7):
+			var ak := TAU * _h("nest-crown" + str(ti), k)
+			var rk := 3.0 + 11.0 * _h("nest-crown" + str(ti), 10 + k)
+			_clump(B, tx + cos(ak) * rk, th - 5.0 + 9.0 * _h("nest-crown" + str(ti), 20 + k), tz + sin(ak) * rk, 7.0 + 4.0 * _h("nest-crown" + str(ti), 30 + k))
 		ti += 1
 	# the carrier's hull in three pieces round its compartments (seen from outside; the rooms inside carry the floors)
 	var segs := [[Vector3(30, 60, -10), Vector3(34, 11, 20), 0.06], [Vector3(0, 72, -4), Vector3(40, 15, 32), -0.04], [Vector3(-30, 84, 6), Vector3(28, 10, 18), 0.1]]
@@ -447,6 +462,13 @@ func _nest(S) -> void:
 	var st := _p(S, "stern")
 	_tube_x(B, "hull", st.x - 18.0, st.x + 16.0, st.y - 1.6, st.z, 1.6, 12)
 	B.box("hull", Vector3(st.x - 16.0, st.y + 2.5, st.z), Vector3(4.0, 6.0, 0.5), 0.0, false)
+
+
+## a clump of leaves: a low dome on a shallow underside, ten-sided
+func _clump(B, x: float, y: float, z: float, r: float) -> void:
+	B.cone("canopy", x, z, y, y + r * 0.35, r * 0.55, r, 10, false, true, false)
+	B.cone("canopy", x, z, y + r * 0.35, y + r * 0.8, r, r * 0.6, 10, false, false, false)
+	B.cone("canopy", x, z, y + r * 0.8, y + r * 1.05, r * 0.6, r * 0.1, 10, true, false, false)
 
 
 func _lockup(S) -> void:
