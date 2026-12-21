@@ -512,7 +512,7 @@ def _lanes_for(lane, cloud):
 
 
 @contextlib.contextmanager
-def gpu_lock(timeout=None, what="", lane=None, cloud=False):
+def gpu_lock(timeout=None, what="", lane=None, cloud=False, desc=None):
     """The GPU locks (HANDOFF-REBUILD.md, "Practical rules"; one per lane, LANES): a directory made with mkdir, an `owner`
     file inside. Waiters queue first come first served (a ticket per waiter in <lock>.queue; a dead waiter's is dropped);
     the head of a lane's queue takes the lock when it is free. An older harness copy that takes the arc lock directly is
@@ -525,7 +525,11 @@ def gpu_lock(timeout=None, what="", lane=None, cloud=False):
         return
     timeout = float(os.environ.get("KRATOR_GPU_LOCK_TIMEOUT") or 28800) if timeout is None else timeout
     lane, lanes = _lanes_for(pick_lane(lane), cloud)
-    me = {"pid": os.getpid(), "start": _proc_start(os.getpid()), "what": what[:200], "lanes": lanes}
+    # Every queued job names what it is and its priority (owner, 2026-12-21): `desc` is the plain-words task (lock --desc;
+    # a verify run's page when none is given), `priority` front (--priority: shots, perf) or normal.
+    prio = "front" if os.environ.get("KRATOR_GPU_PRIORITY") else "normal"
+    desc = " ".join(str(desc or os.environ.get("KRATOR_GPU_DESC") or what).split())[:160]
+    me = {"pid": os.getpid(), "start": _proc_start(os.getpid()), "what": what[:200], "lanes": lanes, "desc": desc, "priority": prio}
     # Priority (owner, 2026-12-15): screenshot and perf runs jump to the front of the queue. Every harness copy orders
     # tickets by sorted name, so a key 10**18 smaller sorts before every ordinary ticket (and FCFS among priority ones),
     # and older copies defer to it too.
@@ -593,7 +597,8 @@ def gpu_lock(timeout=None, what="", lane=None, cloud=False):
                 os.remove(t)
     lk = lock_path(got)
     with open(os.path.join(lk, "owner"), "w", encoding="utf-8", newline="\n") as fh:
-        fh.write("harness pid=%d %s lane=%s %s\n" % (os.getpid(), time.strftime("%Y-%m-%dT%H:%M:%S"), got, what))
+        fh.write("harness pid=%d %s lane=%s priority=%s desc=%s :: %s\n" % (os.getpid(), time.strftime("%Y-%m-%dT%H:%M:%S"), got,
+                                                                          prio, desc.replace("::", ":"), what))
     os.environ["KRATOR_GPU_LOCK_HELD"] = "harness pid=%d" % os.getpid()
     os.environ["KRATOR_GPU_LANE_HELD"] = got
     try:
@@ -871,18 +876,21 @@ def run_watched(argv, stall_min=None, watch=(), env=None, cwd=None, feed=None, e
 
 
 def lock_main(argv):
-    """python3 tools/harness.py lock [--priority] [--lane arc|rtx|auto] [--timeout S] [--stall MIN] [--watch DIR] [--exit-grace S] -- <command ...>
+    """python3 tools/harness.py lock --desc "<what this job is>" [--priority] [--lane arc|rtx|auto] [--timeout S] [--stall MIN] [--watch DIR] [--exit-grace S] -- <command ...>
     Run a command under a GPU lane's lock (default arc: timing runs stay comparable; Godot's GPU runs take --lane rtx),
     first come first served, under the stall watchdog (run_watched; --stall 0 turns it off). The command sees the lane in
     KRATOR_GPU_LANE_HELD, and a harness launch in it picks that GPU. A Godot command also runs under the exit grace
     (EXIT_GRACE_S, run_watched): killed, its result kept, when it has not exited --exit-grace seconds after its summary."""
-    timeout, lane, stall, watch, grace = None, None, None, [], None
-    if argv[:1] == ["--priority"]:   # screenshot / perf runs: front of the queue (owner, 2026-12-15)
-        os.environ["KRATOR_GPU_PRIORITY"] = "1"
-        argv = argv[1:]
-    while argv and argv[0] in ("--timeout", "--lane", "--stall", "--watch", "--exit-grace"):
+    timeout, lane, stall, watch, grace, desc = None, None, None, [], None, os.environ.get("KRATOR_GPU_DESC")
+    while argv and argv[0] in ("--priority", "--timeout", "--lane", "--stall", "--watch", "--exit-grace", "--desc"):
+        if argv[0] == "--priority":   # screenshot / perf runs: front of the queue (owner, 2026-12-15)
+            os.environ["KRATOR_GPU_PRIORITY"] = "1"
+            argv = argv[1:]
+            continue
         k, v, argv = argv[0], argv[1], argv[2:]
-        if k == "--timeout":
+        if k == "--desc":
+            desc = v
+        elif k == "--timeout":
             timeout = float(v)
         elif k == "--exit-grace":
             grace = float(v)
@@ -897,8 +905,12 @@ def lock_main(argv):
     if not argv:
         print(lock_main.__doc__)
         return 2
+    if not (desc or "").strip():   # owner, 2026-12-21: every queued job says what it is
+        print('harness: lock needs --desc "<what this job is, in plain words: session, town, test>" (or KRATOR_GPU_DESC); '
+              'the queue shows it with the priority (front with --priority, else normal)', flush=True)
+        return 2
     try:
-        with gpu_lock(timeout, what=" ".join(argv)[:120], lane=lane or os.environ.get("KRATOR_GPU_LANE") or "arc") as got:
+        with gpu_lock(timeout, what=" ".join(argv)[:120], lane=lane or os.environ.get("KRATOR_GPU_LANE") or "arc", desc=desc) as got:
             print("harness: lane %s (%s)" % (got, lock_path(got)), flush=True)
             if stall == 0:
                 return popen_tied(argv).wait()
@@ -920,7 +932,8 @@ def lanes_main(argv):
             with contextlib.suppress(OSError, ValueError):
                 with open(os.path.join(lk + ".queue", n), encoding="utf-8") as fh:
                     t = json.load(fh)
-                print("  waiting: pid %s %s" % (t["pid"], t.get("what", "")))
+                print("  waiting: [%s] %s  (pid %s: %s)" % (t.get("priority") or ("front" if n.startswith("00") else "normal"), t.get("desc") or "(no description)",
+                                                             t["pid"], t.get("what", "")))
     if not cfg:
         print("cloud lanes: off (tools/CLOUD-LANE.md)")
     for m in cl.machines() if cfg else []:
