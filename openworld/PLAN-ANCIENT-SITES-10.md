@@ -15,8 +15,12 @@ elsewhere to Ancient's Valley, the Begging Bowl, the Long Minute and the Tethere
 | Step | What | State |
 |---|---|---|
 | A0 | this plan, the proposal doc | done |
-| A1 | the owner picks which sites, answers or keeps the defaults (doc, "Open questions") | waiting |
-| A2-A6 | build the picked sites (section 3) | not started |
+| A1 | the owner picks: all ten, with the doc's defaults (2026-12-21, "build the 10 proposed stations") | done |
+| A2 | the records, `core/delve/sites/32-delve-world.js` (`KDELVE.SITES.world()`); `core/delve/test-delve-world.js` (43) | done |
+| A3 | the presets, `core/hazard/27-core-hazard-world.js` (sedate, arrest, inertFlood, flashFire, foamDrone, tideGate, lineRestart, sledRun) | done |
+| A5 | **built in Godot, not as a `kits/ancients` page**: main retired the HTML pages on 2026-12-15 (CLAUDE.md). See section 4 | done |
+| A4 | the `KDELVE.DRESS` rows and setpieces as catalog pieces | owed (the Godot set pieces stand in) |
+| A6 | `ruin` pins on the scale model, `RELICS-SCOPE.md` rows; `LORE.md` lines done (6.13) | pins and rows owed |
 
 ## 1. The sites
 
@@ -81,3 +85,21 @@ Stalker Peaks; the SE basin (the frontier kits' ground, where Ancient salvage is
 
 Suggested first three: the Candles (Yuni's sphere, a real economic good), the Ward and the Dry Well, which need only
 built mechs and existing hazard presets.
+
+## 4. As built (2026-12-21, Godot)
+
+- `core/delve/export-godot.js` writes `godot/data/delve/world_sites.json` (`krator-delve-set` v1, the ten records). Rerun it after
+  changing `32-delve-world.js` or the presets.
+- `godot/krator/delve/kdelve_site.gd` draws any delve record: each inside cell a room with an opening cut in its wall for each
+  link (door, blast-door, pressure-door, shutter, grille, gate, hatch, ladder, breach: a frame and leaf, bars or rubble, never a
+  void), a covered passage where two rooms' openings do not meet (sloping between decks), a third of the roofs fallen by hash
+  (none under rock), light strips and lamps by the cell's `light`, each hazard's tell outlined on the floor in its colour, each
+  guardian as its Mechs-kit walker (`an_*`, with the dress drawn on: foam-drone, hull-crawler, track-crawler, crane), each
+  find as crates sized by mass. It is generic: the guarded ruins and the extraplanar sites can use it (R8, X6).
+- `godot/krator/delve/kdelve_world_specials.gd`: each site's set pieces (section 1), standing on the record's cells.
+- `godot/ancient_sites.tscn`: the ten on a 5 x 2 grid 400 m apart (a station, not the map), `--at=<id>` and `--at=<id>-in`.
+- `godot/tests/ancient_sites_test.gd`: every site drawn, every inside cell a room, every link's openings, open ones walkable
+  and shut ones solid, passages clear, guardians resolved and standing on what is drawn, finds laid; negative pairs.
+- Simplifications, owed: cells deeper than 1 m (the Dry Well's capsule level, 30 m down) are drawn at grade; ladders are drawn,
+  not climbable; hazards are drawn as tells, not run live (`KHazardSet`); the sites are not yet placed on the open world at
+  their `px` (the record carries `px`, `elev`).
