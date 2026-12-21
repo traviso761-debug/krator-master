@@ -429,11 +429,23 @@ func _nest(S) -> void:
 			B.box("bark", Vector3(bl * 0.5, 0.0, 0.0), Vector3(bl, 1.6, 1.6))
 			B.pop()
 			_clump(B, tx + cos(a3) * bl, by + 1.0, tz + sin(a3) * bl, 6.0 + 2.0 * _h("nest-clump", ti * 4 + br))
-		for k in range(7):
+		for k in range(12):
 			var ak := TAU * _h("nest-crown" + str(ti), k)
-			var rk := 3.0 + 11.0 * _h("nest-crown" + str(ti), 10 + k)
-			_clump(B, tx + cos(ak) * rk, th - 5.0 + 9.0 * _h("nest-crown" + str(ti), 20 + k), tz + sin(ak) * rk, 7.0 + 4.0 * _h("nest-crown" + str(ti), 30 + k))
+			var rk := 2.0 + 16.0 * _h("nest-crown" + str(ti), 10 + k)
+			_clump(B, tx + cos(ak) * rk, th - 7.0 + 10.0 * _h("nest-crown" + str(ti), 20 + k), tz + sin(ak) * rk, 9.0 + 6.0 * _h("nest-crown" + str(ti), 30 + k))
 		ti += 1
+	# the understorey: lesser trees round the giants, so the carrier sits in a forest and not a grove
+	for u in range(22):
+		var ua := TAU * _h("nest-under", u)
+		var ur := 30.0 + 70.0 * _h("nest-under", 30 + u)
+		var ux := O.x - 10.0 + cos(ua) * ur * 1.3
+		var uz := O.z + sin(ua) * ur
+		if Vector2(ux - (O.x + 90.0), uz - O.z).length() < 24.0:
+			continue
+		var uh := 22.0 + 26.0 * _h("nest-under", 60 + u)
+		B.cone("bark", ux, uz, -0.3, uh, 1.1, 0.5, 8)
+		_clump(B, ux, uh - 3.0, uz, 6.0 + 4.0 * _h("nest-under", 90 + u))
+		_clump(B, ux + 3.0, uh - 7.0, uz - 2.0, 4.5)
 	# the carrier's hull in three pieces round its compartments (seen from outside; the rooms inside carry the floors)
 	var segs := [[Vector3(30, 60, -10), Vector3(34, 11, 20), 0.06], [Vector3(0, 72, -4), Vector3(40, 15, 32), -0.04], [Vector3(-30, 84, 6), Vector3(28, 10, 18), 0.1]]
 	for sg_v: Variant in segs:
