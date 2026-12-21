@@ -1347,7 +1347,12 @@ func _process(dt: float) -> void:
 		if _batch_wait > 0 and _batch_wait < 45:
 			_batch_wait = 45
 	# the lake towns, Pher, Thalaba, Erehwon, Caves of Ice & South Sites: mounted on one worker task at a time so concurrent GLB parses never contend
-	if not _hold_all_towns:
+	# (none while the shared city's packs are still parsing under the load: THE PREWARM, xs_lake_town_build.gd)
+	var prewarm_busy := XsLakeTownBuild.prewarm_busy()
+	if not prewarm_busy and not metrics.has("shared_city_prewarm") and not XsLakeTownBuild.prewarm_stats.is_empty():
+		metrics["shared_city_prewarm"] = XsLakeTownBuild.prewarm_stats.duplicate()
+		print("xanadu_open: the shared city's packs prewarmed ", metrics["shared_city_prewarm"])
+	if not _hold_all_towns and not prewarm_busy:
 		# busy while a town builds on its worker or is still being added over frames (its staged add: a half-added town waits for no one)
 		var lt_busy := lake_towns != null and bool(lake_towns.call("is_busy"))
 		var ph_busy := pher_mount != null and int(pher_mount.get("_task")) >= 0
@@ -1825,6 +1830,10 @@ func _register_shared_city() -> void:
 	var lots := _shared_city_lots()
 	var city := XsLakeTownBuild.set_shared_city(XsLakeTownBuild.kit_dir(), lots)
 	metrics["shared_city"] = {"protos": city.only_protos.size(), "lots": lots.size(), "ms": Time.get_ticks_msec() - t0}
+	# its packs parsed from now, under the rest of the load (THE PREWARM, xs_lake_town_build.gd); --no-town-prewarm: by the
+	# first mount's warm, after the load, as before (the A/B)
+	if not OS.get_cmdline_user_args().has("--no-town-prewarm"):
+		metrics["shared_city"]["prewarm_kits"] = XsLakeTownBuild.prewarm_shared_city()
 
 
 func _mount_all_basin_towns() -> void:

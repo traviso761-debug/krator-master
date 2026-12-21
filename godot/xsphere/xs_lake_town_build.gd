@@ -78,7 +78,57 @@ static func shared_city() -> KratorMultikitCity:
 	return _shared_city
 
 
+## THE PREWARM (2026-12-21: "greater xanadu buildings take a remarkably long time to fully load"): the shared city's packs
+## were parsed by the first mount's warm, which the open world's chain started only after the world's load (~3 min of it
+## the ground's first settle), then ran alone: Erehwon City, at the start, waited 83-185 s for it. prewarm_shared_city()
+## parses them on a worker from the moment the city is registered, under the rest of the load. Set and cleared on the main
+## thread only: the chain starts no mount while prewarm_busy(), and new_city() on the main thread (a shot's mount_now, the
+## mount-all queue) waits for it, so the city is still never used by two threads at once
+static var _prewarm_task := -1
+static var _prewarm_t0 := 0
+static var prewarm_stats := {}
+
+
+static func prewarm_shared_city() -> int:
+	if _shared_city == null or _prewarm_task >= 0:
+		return 0
+	var kits := {}
+	for pk: String in _shared_city.only_protos.keys():
+		kits[pk.get_slice(":", 0)] = true
+	var order: Array = kits.keys()
+	order.sort()
+	_prewarm_t0 = Time.get_ticks_msec()
+	prewarm_stats = {"kits": order.size()}
+	_prewarm_task = WorkerThreadPool.add_task(_prewarm_worker.bind(_shared_city, order), false, "shared city prewarm")
+	return order.size()
+
+
+static func _prewarm_worker(city: KratorMultikitCity, kits: Array) -> void:
+	for k_v: Variant in kits:
+		city.ensure_kit(str(k_v))
+
+
+## the prewarm still parsing (main thread; false once it is done or when there is none)
+static func prewarm_busy() -> bool:
+	if _prewarm_task < 0:
+		return false
+	if not WorkerThreadPool.is_task_completed(_prewarm_task):
+		return true
+	prewarm_wait()
+	return false
+
+
+## wait for the prewarm, on the main thread (a worker never waits: the chain holds its mounts back while it runs)
+static func prewarm_wait() -> void:
+	if _prewarm_task < 0 or OS.get_thread_caller_id() != OS.get_main_thread_id():
+		return
+	WorkerThreadPool.wait_for_task_completion(_prewarm_task)
+	_prewarm_task = -1
+	prewarm_stats["ms"] = Time.get_ticks_msec() - _prewarm_t0
+
+
 static func clear_shared_city() -> void:
+	prewarm_wait()
 	_shared_city = null
 	_shared_dir = ""
 
@@ -86,6 +136,7 @@ static func clear_shared_city() -> void:
 ## a city holding the protos of every lot given (one for many towns: the lake pack is 0.5 GB, parsed once)
 static func new_city(kdir: String, lots: Array) -> KratorMultikitCity:
 	if _shared_city != null and _shared_dir == kdir:
+		prewarm_wait()
 		var kits_s := {}
 		var late := 0
 		for L_v: Variant in lots:
