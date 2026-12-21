@@ -756,6 +756,48 @@ The audit comes first, so every later step is measured. Each step keeps every to
      efficiency); `ACT_MIN` rows for drawing water, stowing and bathing, or a ruling that they are not everyday acts;
      the hauliers push their trolleys at the walk's pace, not `town.cart_ms`; the trolleys' wants are never `take_up`
      (a loaded want still counts at its source, as Esper's).
+   **7b, Battered Port (2026-12-17, `claude/recon7b-battered-port-40cdf0`).** `battered_port/bp_sim_layer.gd` is a host on
+   the shared modules; its own rules are policies on them.
+   - **The choice of task on the chain** (`KTownTask`): `TASK_ORDER` and `_build_task_chain`, Esper's pattern. Its own
+     steps: the dead, a landing's bell (`_raid_task`), the undertakers, the heat (`_heat_task`, now a policy that
+     returns its task) before the night; the night watch's morning sleep after it; the market hour's company
+     (`trade`) before the lonely's. Policies `_task_drink` (a watch drinks at its post), `_hungry` (the meter under
+     LOW or the schedule's meal hour under 0.75), `_task_eat` (the pail at the post, home, a food shop, the dole),
+     `_task_work` (the pail taken, a rigger's or a hand's carrying job first). The bell's "nobody down to the quay" stays
+     a host rule after the chain.
+   - **The everyday acts on `KGamePace.ACT_MIN`** (`KTownTask.act`): drink 5 to 6, buy 10 to 12, relax 45 to 40, the
+     market hour's company 40 to 35 (the town's own values, now gone); eat 25, the pail 20 (EAT_PACKED), company 35,
+     play 40, a stretch of work 60, cooling off and rest 45 were already the table's. Not in the table, kept as tasks:
+     SLEEP (to the morning), DOLE 5, the carriers' LOAD/UNLOAD 1.5; WARM_UP takes COOL_OFF's time (no row of its own).
+   - **One order book** (`book`, `KTownCarry.book()`); a want's `use` tells its three kinds apart (`_wants_of`):
+     `deliver` (the old `deliveries`: standing wants by `standing`, `asked` for its `q`, `take_up` and `landed` for
+     `order_take` and `order_set_down`, closed by `drop` once nothing is asked, carried or claimed); `down` (the old
+     `down_orders` and `_down_claimed`: one want a good, kind "hoist", rim to quay, the carts' CART_CAP in its
+     `claimed`, the cradles' loads `less`); `ship` (a ship's outbound, the old `to_load`: a want a good from its store,
+     kind "porter", taken up as the porters pick it, landed as it comes aboard, dropped as the ship sails).
+   - **Carriers as records:** each hoist's cradle `KTownCarry.carrier("hoist", ..., {cap_kg: HOIST_GOODS, ends: [foot,
+     head]})`, a run's room by `room_of`, only "hoist" wants lowered; each ship `KTownCarry.ship(id, hold, berth,
+     [store])` with its cargo as the record's load (`ship_cap`, `ship_kg` read it). The heat, the hoists' people seats
+     and the company kept at home and at work (`SOCIAL_KEPT` in `_complete`) stay the town's own rules.
+   - **Deleted, a shared module owning them:** `_pail_kg` and `_cargo_total` (`KTownCarry.load_kg`), the if-chain of
+     `_choose_task` (the chain), `_nearest_with`'s loop (`KTownPlaces.nearest_by_walk`), the `deliveries`,
+     `down_orders` and `_down_claimed` dictionaries and the ships' `to_load` (the book), the `HOLD_KG` lookup in
+     `ship_cap` (the ship record), the calls on the old `order*` wrappers. `_in_window` now delegates to
+     `KTownPlaces.in_window` (at h and h + 24: the shared test does not wrap a night's window). The adapter reads the
+     book (`_wants_of("deliver")`) and `KTownCarry.load_kg` for the pail.
+   - Two-day audit, this step: 24 / 0 / 1 (C10 missing, as before), walking 11.8% (11.2% before): 30841 meals (31266),
+     46464 drinks, 750 porter trips (754), 46 hoist runs (39), 38 cart trips (39). The lines that move are the shared
+     act times': a drink a minute longer, a relax and the market hour's company five shorter, so the chain is asked at
+     other minutes and the crews and porters stand at their posts at other times. `ktown_test.gd` 235 / 0;
+     `battered_port_fight_test` 18 / 0, `battered_port_party_test` 14 / 0; `battered_port_sim_test` 37 / 1, the one failure the base's too (carts clear of the lots: 171 clips here, 290 in the base
+     run in this checkout, rim:17 in both; this step against the base over its three days: meals 46359 / 48515, porter trips
+     1358 / 1403, hoist runs 77 / 86);
+     `battered_port_test` stops at its first check in this worktree (`res://data/kits/eternian.glb`, a git-ignored
+     kit pack, is not here).
+   - For the master session: `KTownPlaces.in_window` and `KTownTask.in_window` do not wrap a window past 24 (the
+     `[18, 30]` their doc names); `ACT_MIN` has no WARM_UP or DOLE row (Esper's dole 4, this town's 5); no town calls the
+     old `order*` wrappers now (only `ktown_test.gd`); a per-key close of a standing want (the old `order_prune`) is
+     written here by hand on `asked`, `drop`.
 8. **The thin layers.** Lizardmen and Warden take the shared crowd and books when they get a real economy; until then
    they are marked as display only.
 
