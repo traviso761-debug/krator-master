@@ -177,15 +177,20 @@ func _run() -> void:
 			var mi: MeshInstance3D = rn
 			var ab: AABB = mi.global_transform * mi.mesh.get_aabb()
 			var gy := KDelveSpecials.ground(id, ab.get_center().x - S.origin.x, ab.get_center().z - S.origin.z)
-			if ab.position.y > gy + 0.05:
+			# a massif's peaks stand on its core over the buried rooms; every other rock on the ground
+			if not rn.name.begins_with("Massif_") and ab.position.y > gy + 0.05:
 				tot["rock_float"] = int(tot.get("rock_float", 0)) + 1
 				print("  rock floats: %s %s by %.2f" % [id, rn.name, ab.position.y - gy])
-			if rn.name.begins_with("Strewn_"):
-				var c := ab.get_center()
+			# no rock reaches into a room (it would show inside it); the massif's peaks stand over the roofs
+			var over := rn.name.begins_with("Massif_") and ab.position.y > 5.5
+			if not over:
 				for R_v: Variant in S.rooms.values():
 					var R: Dictionary = R_v
-					if absf(c.x - float(R["x"])) < float(R["w"]) * 0.5 and absf(c.z - float(R["z"])) < float(R["d"]) * 0.5:
+					var hx := float(R["w"]) * 0.5 - 0.3
+					var hz := float(R["d"]) * 0.5 - 0.3
+					if ab.position.x < float(R["x"]) + hx and ab.end.x > float(R["x"]) - hx and ab.position.z < float(R["z"]) + hz and ab.end.z > float(R["z"]) - hz:
 						tot["rock_in_room"] = int(tot.get("rock_in_room", 0)) + 1
+						print("  rock in a room: %s %s" % [id, rn.name])
 		# the dressing: every record drawn from the ruins' kit, each standing on what is drawn under it
 		var want_d := (rec.get("dress", []) as Array).size()
 		ok("%s every dress record drawn" % id, S.dress.size() == want_d and int(S.stats.get("dress_missing", 0)) == 0, "%d of %d" % [S.dress.size(), want_d])
@@ -198,7 +203,7 @@ func _run() -> void:
 				print("  dress floats: %s %s gap %.2f" % [id, (dd_v as Dictionary)["id"], gap])
 	ok("scanned rocks drawn (massifs, strewn)", int(tot.get("rocks", 0)) > 150, str(tot.get("rocks", 0)))
 	ok("no scanned rock floats", int(tot.get("rock_float", 0)) == 0, str(tot.get("rock_float", 0)))
-	ok("no strewn rock in a room", int(tot.get("rock_in_room", 0)) == 0, str(tot.get("rock_in_room", 0)))
+	ok("no scanned rock reaches into a room", int(tot.get("rock_in_room", 0)) == 0, str(tot.get("rock_in_room", 0)))
 	ok("NEG an unknown scan gives nothing", KPH.parts("no_such_rock").is_empty() and KPH.place(Node3D.new(), "no_such_rock", 0, Transform3D.IDENTITY) == null)
 	ok("open openings can be walked through", int(tot["open_ok"]) == int(tot["open"]) and int(tot["open"]) > 0, "%d of %d" % [tot["open_ok"], tot["open"]])
 	ok("NEG shut doors block", int(tot["shut_ok"]) == int(tot["shut"]) and int(tot["shut"]) > 0, "%d of %d" % [tot["shut_ok"], tot["shut"]])

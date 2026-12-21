@@ -259,9 +259,16 @@ func _massif(S, x0: float, x1: float, half_z: float, h: float) -> void:
 	if not KPH.present("namaqualand_cliff_02"):
 		_massif_blocks(S, x0, x1, half_z, h)
 		return
-	var look := {"tint": Color(0.7, 0.7, 0.74), "snow": 0.85}
-	var xmax := O.x + x1 - 1.0         # nothing stands proud of the face the portal comes out of
-	var pieces: Array = []
+	var look := {"tint": Color(0.6, 0.62, 0.68), "snow": 0.85}
+	var xmax := O.x + x1 - 1.0         # nothing but the face's own rocks stands proud of the face the portal comes out of
+	# the portal's own cell (the one standing out of the face): its width is the gap the face rocks leave
+	var gap := 6.0
+	for c_v: Variant in (S.site["cells"] as Array):
+		var c: Dictionary = c_v
+		var at: Array = c["at"]
+		if bool(c.get("inside", false)) and float(at[0]) > x1:
+			gap = maxf(gap, float((c["size"] as Array)[2]) * 0.5 + 2.0)
+	var pieces: Array = []   # [asset, part, x (INF: on the face), z, yaw, scale, y, push]: push is the way it moves to stay out of the rooms
 	# the two long flanks: scanned cliffs facing out, stepping along the ridge
 	for side in [-1.0, 1.0]:
 		var n := int(ceil(w0 / 30.0)) + 1
@@ -269,23 +276,40 @@ func _massif(S, x0: float, x1: float, half_z: float, h: float) -> void:
 			var u := (float(k) + 0.5) / float(n)
 			var sc := h / 7.2 * (0.95 + 0.3 * _h(sid, 50 + k + int(side * 10.0)))
 			var yaw := (0.0 if side > 0.0 else PI) + (_h(sid, 60 + k + int(side * 10.0)) - 0.5) * 0.5
-			pieces.append(["namaqualand_cliff_02", 0, O.x + x0 - 6.0 + u * (w0 + 6.0), O.z + side * (half_z - 4.0), yaw, sc])
-	# peaks along the spine
+			pieces.append(["namaqualand_cliff_02", 0, O.x + x0 - 6.0 + u * (w0 + 6.0), O.z + side * (half_z - 4.0), yaw, sc, -1.2, Vector2(0.0, side)])
+	# peaks along the spine, standing on the core over the rooms' roofs
 	for k in range(3):
 		var u := (float(k) + 0.5) / 3.0
-		var sc := h / 10.5 * (1.05 + 0.35 * _h(sid, 70 + k))
-		pieces.append(["mountainside", 0, O.x + x0 + u * w0 - 4.0, O.z + (_h(sid, 80 + k) - 0.5) * half_z * 0.6, _h(sid, 90 + k) * TAU, sc])
-	# the portal's cheeks: rock faces either side of the adit
+		var sc := h / 10.5 * (0.85 + 0.3 * _h(sid, 70 + k))
+		pieces.append(["mountainside", 0, O.x + x0 + u * w0 - 4.0, O.z + (_h(sid, 80 + k) - 0.5) * half_z * 0.6, _h(sid, 90 + k) * TAU, sc, h * 0.3, Vector2.ZERO])
+	# the face the portal comes out of: rock faces and a cliff either side of the gap, half sunk into the face
 	for side in [-1.0, 1.0]:
-		pieces.append(["rock_face_01", 0, O.x + x1 - 4.0, O.z + side * (half_z * 0.5 + 4.0), PI * 0.5 + side * 0.3, h / 3.6 * 0.8])
+		var sc := h / 3.6 * 0.75
+		pieces.append(["rock_face_01", 0, INF, O.z + side * gap, PI * 0.5 + side * 0.25, sc, -1.0, Vector2(0.0, side)])
+		var sc2 := h / 7.2 * 0.9
+		pieces.append(["namaqualand_cliff_02", 0, INF, O.z + side * (half_z * 0.6 + gap), PI * 0.5, sc2, -1.2, Vector2(0.0, side)])
 	for i in range(pieces.size()):
 		var pc: Array = pieces[i]
 		var asset := str(pc[0])
 		var yaw := float(pc[4])
 		var sc := float(pc[5])
 		var ext := KPH.half_extents(asset, int(pc[1]), yaw, sc)
-		var px := minf(float(pc[2]), xmax - ext.x)
-		var xf := Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3(sc, sc, sc)), Vector3(px, -1.2, float(pc[3])))
+		var px := float(pc[2])
+		var pz := float(pc[3])
+		if is_inf(px):
+			px = O.x + x1 + ext.x * 0.35          # a face rock: its back third in the face
+			pz += signf(float(pc[3]) - O.z) * ext.y
+		else:
+			px = minf(px, xmax - ext.x)
+		# none reaches into a room under the rock (it would show inside the hall): moved out the way it faces
+		var push: Vector2 = pc[7]
+		if push != Vector2.ZERO:
+			var guard := 0
+			while guard < 60 and _hits_room(S, px, pz, ext):
+				px += push.x
+				pz += push.y
+				guard += 1
+		var xf := Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3(sc, sc, sc)), Vector3(px, float(pc[6]), pz))
 		# no body: the vault's halls run under the rock (the massif's blocks never collided either)
 		KPH.place(S.root, asset, int(pc[1]), xf, look, false, "Massif_%d" % i)
 	# boulders fallen at the foot
@@ -299,6 +323,15 @@ func _massif(S, x0: float, x1: float, half_z: float, h: float) -> void:
 		var bz := O.z + (half_z + 4.0 + 6.0 * _h(str(S.site["id"]) + "-boulder", 20 + i)) * (1.0 if i % 2 == 0 else -1.0)
 		var xf := Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3(bs, bs, bs)), Vector3(bx, -0.15 * bs, bz))
 		KPH.place(S.root, asset, 0, xf, look, true, "Boulder_%d" % i)
+
+
+## true where a footprint (centre, half-extents, world) overlaps a room
+func _hits_room(S, px: float, pz: float, ext: Vector2) -> bool:
+	for R_v: Variant in S.rooms.values():
+		var R: Dictionary = R_v
+		if absf(px - float(R["x"])) < float(R["w"]) * 0.5 + ext.x + 0.5 and absf(pz - float(R["z"])) < float(R["d"]) * 0.5 + ext.y + 0.5:
+			return true
+	return false
 
 
 ## the massif from blocks, where the scanned rocks are not in this checkout
