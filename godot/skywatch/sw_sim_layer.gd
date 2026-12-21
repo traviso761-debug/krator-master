@@ -34,6 +34,9 @@ const KTownWork := preload("res://krator/sim/town/ktown_work.gd")
 const KTownAbstract := preload("res://krator/sim/town/ktown_abstract.gd")
 const KMover := preload("res://krator/kmover.gd")
 const KTownWalk := preload("res://krator/sim/town/ktown_walk.gd")
+const KTownStore := preload("res://krator/sim/town/ktown_store.gd")
+const KTownPlaces := preload("res://krator/sim/town/ktown_places.gd")
+const KTownTask := preload("res://krator/sim/town/ktown_task.gd")
 ## the mover's counts for this town (catch-ups: a rule that put someone somewhere with no way; warps)
 var mover_book: Dictionary = {}
 ## Money (the owner, 2026-12-11; LORE.md, "Coinage is settled"): Jimjam's coin is the rupee, 12 to the Izani Talent.
@@ -378,13 +381,18 @@ var item_catalog: RefCounted = null
 var places: Dictionary = {}          # place_id -> Dictionary
 var place_ids: Array[String] = []
 var warehouse_ids: Array[String] = []
-var _places_by_act: Dictionary = {}  # act -> Array[String]
+## the places as records on the shared module (KTownPlaces, RECONCILE step 5): by act, open by the hours, nearest by
+## the walk. Skywatch's place records are its own places (a place's cts is its ctivities)
+var place_reg = KTownPlaces.new()
 var _shops_by_good: Dictionary = {}  # good -> Array[String]
 var nav_nodes: Dictionary = {}       # node_id -> {id, pos: Vector3, road: bool, snap: bool, edges: Array}
 ## the graph the routes run on (krator/sim/town/ktown_walk.gd): a node keyed by its nav id, tagged "road" where a cart may
 ## stand; an edge's kind "road" where a cart may go. nav_nodes keeps each node's record for its readers
 var walk = KTownWalk.new(16.0)
-var _haul_wants: Dictionary = {}     # "dst|good" -> {dst, good, qty, src}: what a place lacks, for a cart or a porter to carry
+## the one order book (KTownCarry, RECONCILE step 7a): a want "to|good" -> {to, g, kg, from, carrying, ...}, what a place
+## lacks for a cart, a porter or a team to carry; planned afresh each hour (`_plan_hauls`, KTownCarry.want_most), a cart's
+## load taken up on it (`take_up`) and landed (`landed`)
+var haul_book: Dictionary = KTownCarry.book()
 var _cart_reach_cache: Dictionary = {}
 
 var citizens: Array[Dictionary] = []
@@ -1109,6 +1117,7 @@ func _add_place(spec: Dictionary) -> void:
 		# `[Vector3, yaw_rad]` for each drawn bed: the hall's own beds, then its sleeping loft's bunks (`sw_beds.gd`)
 		"bed_spots": (spec.get("bed_spots", []) as Array) + SkywatchBeds.bed_spots(str(spec["id"])),
 		"activities": spec.get("activities", []) as Array,
+		"acts": [],                      # (KTownPlaces reads cts: the same Array as ctivities, set below)
 		"hours": spec.get("hours", [0.0, 24.0]) as Array,
 		"beds": beds_n,
 		"rent_beds": int(spec.get("rent_beds", 0)),
@@ -1129,6 +1138,7 @@ func _add_place(spec: Dictionary) -> void:
 		"container_cap_kg": b_kg,
 		"container_indices": [],
 	}
+	p["acts"] = p["activities"]
 	for g_k: String in ALL_GOODS:
 		(p["stock"] as Dictionary)[g_k] = 0.0
 	places[pid] = p
@@ -2005,7 +2015,7 @@ func _register_all_places() -> void:
 
 
 func _connect_places_to_nav() -> void:
-	_places_by_act.clear()
+	place_reg = KTownPlaces.new(places, place_ids)
 	_shops_by_good.clear()
 	var fail_cnt: int = 0
 	for pid: String in place_ids:
@@ -2018,11 +2028,6 @@ func _connect_places_to_nav() -> void:
 		var test_r: Array[String] = find_nav_route(nid, "tw_m_234", false)
 		if test_r.is_empty():
 			fail_cnt += 1
-		for av: Variant in (p["activities"] as Array):
-			var ak: String = str(av)
-			if not _places_by_act.has(ak):
-				_places_by_act[ak] = []
-			(_places_by_act[ak] as Array).append(pid)
 		for gv: Variant in (p["shop"] as Array):
 			var gk: String = str(gv)
 			if not _shops_by_good.has(gk):
@@ -2041,15 +2046,6 @@ func _connect_places_to_nav() -> void:
 # ===========================================================================
 # 3. 420-CITIZEN POPULATION, BUDGETED STORAGE CONTAINERS & ZERO-RESIDUAL LEDGER
 # ===========================================================================
-
-## the shifts are the town rota's (krator/sim/town/ktown_rota.gd)
-func _shift_window(shift_key: String) -> Vector2:
-	return KTownRota.window(shift_key)
-
-
-static func _is_hour_in_window(hr: float, win: Vector2) -> bool:
-	return KTownRota.in_window(hr, win)
-
 
 var _jobs_unfilled_no_bed := 0      # job tickets left open at setup for want of a free bed
 var _dependants_unhoused := 0       # dependants not settled for want of a free bed
@@ -2429,6 +2425,15 @@ func _porters() -> Array:
 	return _porter_idx
 
 
+## a porter as a carrier on the order book (KTownCarry.carrier "porter": its free carry, PORTER_LOAD_SHARE of its
+## strength), made once
+func _porter_carrier(c: Dictionary) -> Dictionary:
+	if not c.has("book_carrier"):
+		var st: float = float((c["inv"] as RefCounted).get("strength")) if c.has("inv") else KTownCarry.CARRY_KG["adult"]
+		c["book_carrier"] = KTownCarry.carrier("porter", "cit:%d" % int(c["idx"]), {"cap_kg": st * PORTER_LOAD_SHARE})
+	return c["book_carrier"] as Dictionary
+
+
 ## another porter standing idle where this one is, with empty hands: the other end of the crate. -> index or -1
 func _find_porter_mate(c: Dictionary) -> int:
 	var here: String = str(c["place_id"])
@@ -2462,8 +2467,10 @@ func _start_team(lead: Dictionary, mate_i: int, good: String, qty: float, dst_id
 	# the crate stays on the ground until the second porter has walked to its other end: the lead waits by it that
 	# long, then the two lift it and go
 	var gather_min: float = maxf(0.06, (mate["pos"] as Vector3).distance_to(lead["pos"] as Vector3) / WALK_M_PER_MIN) + TEAM_LIFT_MIN
+	# (the two as one carrier on the order book: KTownCarry.team, their strengths summed)
 	team_hauls.append({"lead": int(lead["idx"]), "mate": mate_i, "good": good, "qty": qty, "carried": false, "node": null, "up": 0.0,
-		"gather_from": mate["pos"], "t_start": sim_minute, "depart": sim_minute + gather_min, "synced": false})
+		"gather_from": mate["pos"], "t_start": sim_minute, "depart": sim_minute + gather_min, "synced": false,
+		"carrier": KTownCarry.team("team:%d" % int(lead["idx"]), [_porter_carrier(lead), _porter_carrier(mate)])})
 	_assign_task(mate, {"act": "WORK", "place_id": dst_id, "dur": 12.0, "errand_kind": "", "errand_good": "", "depart_delay": gather_min}, sim_minute, false)
 	metrics["team_hauls"] = int(metrics.get("team_hauls", 0)) + 1
 	metrics["team_kg_hauled"] = float(metrics.get("team_kg_hauled", 0.0)) + qty * SkywatchItemCatalogScript.get_item_unit_kg(good)
@@ -3129,110 +3136,26 @@ func _sec_cap_units(sec: Dictionary, good_id: String) -> float:
 ## while that good still needs it (the first ones filled, the last part full), and is given up when the good runs short;
 ## more of a good goes into empty sections that take it, the goods in name order. {"fill": [[good, units]...] by section,
 ## "over": {good: units that do not fit}}. The ledger stays the place's own: only which good is in which section is kept
+## (KTownStore.sections_fill, RECONCILE step 3: the store module's sections; a works holds one empty section back for
+## each good its recipe makes that has none, so its inputs cannot fill every section and leave its make no room)
 func _place_hold(pid: String, source: String = "stock") -> Dictionary:
 	var pl: Dictionary = places[pid] as Dictionary
 	var secs: Array = ((pl.get("sections", {}) as Dictionary).get(source, []) as Array)
 	if not pl.has("sec_goods"):
 		pl["sec_goods"] = {}
 	var by_src: Dictionary = pl["sec_goods"] as Dictionary
-	var assign: Array = by_src.get(source, []) as Array
-	if assign.size() != secs.size():
-		assign = []
-		assign.resize(secs.size())
-		assign.fill("")
-		by_src[source] = assign
-	var src: Dictionary = pl.get(source, {}) as Dictionary
-	var left: Dictionary = {}
-	for g_v: Variant in src:
-		if float(src[g_v]) > 1e-6:
-			left[str(g_v)] = float(src[g_v])
-	var fill: Array = []
-	fill.resize(secs.size())
-	# 1. the sections already given to a good, in order, as far as the good goes; the rest given up
-	for i: int in range(secs.size()):
-		fill[i] = ["", 0.0]
-		var g: String = str(assign[i])
-		if g == "":
-			continue
-		var q: float = float(left.get(g, 0.0))
-		if q <= 1e-6:
-			assign[i] = ""
-			continue
-		var t: float = minf(q, _sec_cap_units(secs[i] as Dictionary, g))
-		fill[i] = [g, t]
-		left[g] = q - t
-	# 1b. a works holds one empty section back for each good it makes that has none, which no other good may take: its
-	# inputs (restocked first, the goods in name order) would otherwise fill every section and leave its make no room
-	# (the Sim master, 2026-12-05: 9 of 46 works made nothing for most of a day, flatbread 371 short)
-	var reserved: Dictionary = _reserve_out_sections(pl, source, secs, assign)
-	# 2. what is left of each good into the empty sections that take it
-	var goods: Array = left.keys()
-	goods.sort()
-	var over: Dictionary = {}
-	for g_v2: Variant in goods:
-		var g2: String = str(g_v2)
-		var q2: float = float(left[g2])
-		for i2: int in range(secs.size()):
-			if q2 <= 1e-6:
-				break
-			var sec: Dictionary = secs[i2] as Dictionary
-			if str(assign[i2]) != "" or not (sec["accepts"] as Array).has(g2):
-				continue
-			if reserved.has(i2) and str(reserved[i2]) != g2:
-				continue
-			var cap: float = _sec_cap_units(sec, g2)
-			if cap <= 0.0:
-				continue
-			var t2: float = minf(q2, cap)
-			assign[i2] = g2
-			fill[i2] = [g2, t2]
-			q2 -= t2
-		if q2 > 1e-3:
-			over[g2] = q2
-	return {"fill": fill, "over": over, "reserved": reserved}
+	if not by_src.has(source):
+		by_src[source] = []
+	var outs: Array = []
+	if source == "stock":
+		outs = ((pl.get("recipe", {}) as Dictionary).get("out", {}) as Dictionary).keys()
+	return KTownStore.sections_fill(secs, by_src[source] as Array, pl.get(source, {}) as Dictionary, _sec_cap_units, outs)
 
 
-## the sections a works holds back for its makes (section index -> good): for each output of its recipe that no section
-## holds, the last empty section that takes it. Only a place's stock, and only a place with a recipe
-func _reserve_out_sections(pl: Dictionary, source: String, secs: Array, assign: Array) -> Dictionary:
-	var res: Dictionary = {}
-	if source != "stock":
-		return res
-	var outs: Dictionary = ((pl.get("recipe", {}) as Dictionary).get("out", {}) as Dictionary)
-	if outs.is_empty():
-		return res
-	var names: Array = outs.keys()
-	names.sort()
-	for og_v: Variant in names:
-		var og: String = str(og_v)
-		if assign.has(og):
-			continue
-		for i: int in range(secs.size() - 1, -1, -1):
-			if str(assign[i]) == "" and not res.has(i) and ((secs[i] as Dictionary)["accepts"] as Array).has(og) and _sec_cap_units(secs[i] as Dictionary, og) > 0.0:
-				res[i] = og
-				break
-	return res
-
-
-## the room a place's hold has for a good, in units: what is left in the sections holding it and the empty ones that
-## take it; none while any of it is already over
+## the room a place's hold has for a good, in units (KTownStore.sections_room)
 func _hold_room(pid: String, good_id: String, source: String = "stock") -> float:
-	var h: Dictionary = _place_hold(pid, source)
-	if (h["over"] as Dictionary).has(good_id):
-		return 0.0
 	var secs: Array = (((places[pid] as Dictionary)["sections"] as Dictionary)[source] as Array)
-	var room: float = 0.0
-	var resv: Dictionary = h.get("reserved", {}) as Dictionary
-	for i: int in range(secs.size()):
-		var f: Array = (h["fill"] as Array)[i] as Array
-		var sec: Dictionary = secs[i] as Dictionary
-		if str(f[0]) == good_id:
-			room += _sec_cap_units(sec, good_id) - float(f[1])
-		elif resv.has(i) and str(resv[i]) != good_id:
-			continue
-		elif str(f[0]) == "" and (sec["accepts"] as Array).has(good_id):
-			room += _sec_cap_units(sec, good_id)
-	return maxf(0.0, room)
+	return KTownStore.sections_room(secs, _place_hold(pid, source), good_id, _sec_cap_units)
 
 
 ## whether any section of a place's hold takes a good at all
@@ -4954,12 +4877,12 @@ func _step_slice(dt_m: float) -> void:
 				continue
 
 		if cur_act == "WORK" and arrived and float((c["needs"] as Dictionary)["drink"]) >= 68.0 and float(c.get("porter_cargo_qty", 0.0)) <= 0.0:
-			var well_id: String = _nearest_place_with_activity(c["pos"] as Vector3, "DRINK", hr_now)
-			if well_id != "":
-				_assign_task(c, {"act": "DRINK", "place_id": well_id, "dur": 10.0, "errand_kind": "", "errand_good": ""}, sim_minute, false)
+			var well_id: String = _post_or_well(c, _nearest_place_with_activity(c["pos"] as Vector3, "DRINK", hr_now))
+			if well_id != "" and well_id != str(c["place_id"]):
+				_assign_task(c, {"act": "DRINK", "place_id": well_id, "dur": KGamePace.act_min("DRINK"), "errand_kind": "", "errand_good": ""}, sim_minute, false)
 				continue
-			# nowhere to drink is open (a night watch): a drink from the water kept at the post, and back to it
-			_assign_task(c, {"act": "DRINK", "place_id": str(c["place_id"]), "dur": 6.0, "errand_kind": "", "errand_good": ""}, sim_minute, false)
+			# nowhere to drink is open (a night watch), or none near: a drink from the water kept at the post, and back to it
+			_assign_task(c, {"act": "DRINK", "place_id": str(c["place_id"]), "dur": KGamePace.act_min("DRINK"), "errand_kind": "", "errand_good": ""}, sim_minute, false)
 			metrics["drinks_at_post"] = int(metrics.get("drinks_at_post", 0)) + 1
 			continue
 
@@ -5211,56 +5134,46 @@ func _citizen_spend_internal(c: Dictionary, amount_t: float, pid: String = "") -
 	kmoney.call("pay", "cit:%d" % int(c["idx"]), to, _mr(amount_t), "bought at " + (pid if pid != "" else "the hall"))
 
 
+## Skywatch's meals (KTownNeeds.meal_policy "store", RECONCILE step 7a): two dishes out of a store make a full meal, a
+## dish counting when 0.55 of its portion was drawn; the dishes in the order tried at a mess, at home (the pantry, the
+## household's FOOD_GOODS) and eaten out (a tavern's or a stall's: one dish out is a served meal, `_consume_meal_at`)
+static var MEAL_POLICY: Dictionary = KTownNeeds.meal_policy("store", {
+	"dishes": ["rice", "flatbread", "frostoat", "snowpotato", "apricot", "spiced_chai"], "want_n": 2, "min_share": 0.55,
+	"ease_full": {"eat": 76.0, "drink": 32.0}, "ease_one": {"eat": 42.0, "drink": 18.0}})
+const MEAL_DISHES_OUT: Array = ["flatbread", "spiced_chai", "rice", "apricot", "snowpotato", "frostoat"]
+const MEAL_EASE_NONE := {"eat": 16.0}             # sat down to a meal with nothing on the table: the sitting alone
+
+
 func _consume_meal_at(c: Dictionary, p: Dictionary, now_min: float) -> void:
 	var needs: Dictionary = c["needs"] as Dictionary
 	var is_home: bool = str(p["id"]) == str(c["home_id"])
-	var ate_two: bool = false
-	var ate_any: bool = false
-
+	var pid: String = str(p["id"])
+	var n: int = 0
+	var from_place := func(g: String, por: float) -> float:
+		return _draw_good_from_place_or_warehouses(pid, g, por, true)
 	if bool(p["mess"]):
-		var used_n: int = 0
-		for fg: String in ["rice", "flatbread", "frostoat", "snowpotato", "apricot", "spiced_chai"]:
-			if used_n >= 2:
-				break
-			var por_m: float = _dish_units(fg)
-			var got_m: float = _draw_good_from_place_or_warehouses(str(p["id"]), fg, por_m, true)
-			if got_m >= por_m * 0.55:
-				used_n += 1
-		ate_any = used_n >= 1
-		ate_two = used_n >= 2
+		n = KTownNeeds.dishes_from(MEAL_POLICY, from_place, _dish_units)
 	elif is_home:
+		# the pantry gives a whole dish or none
 		var pantry: Dictionary = p["pantry"] as Dictionary
-		var types_used: int = 0
-		for fg_h: String in FOOD_GOODS:
-			var por_h: float = _dish_units(fg_h)
-			if float(pantry.get(fg_h, 0.0)) >= por_h and types_used < 2:
-				_book_consume_dict(pantry, fg_h, por_h)
-				types_used += 1
-		if types_used > 0:
-			ate_any = true
-			ate_two = types_used >= 2
+		var from_pantry := func(g: String, por: float) -> float:
+			if float(pantry.get(g, 0.0)) < por:
+				return 0.0
+			_book_consume_dict(pantry, g, por)
+			return por
+		n = KTownNeeds.dishes_from(MEAL_POLICY, from_pantry, _dish_units, FOOD_GOODS)
 	else:
-		var out_used: int = 0
-		for fg_o: String in ["flatbread", "spiced_chai", "rice", "apricot", "snowpotato", "frostoat"]:
-			if out_used >= 2:
-				break
-			var por_o: float = _dish_units(fg_o)
-			var got_o: float = _draw_good_from_place_or_warehouses(str(p["id"]), fg_o, por_o, true)
-			if got_o >= por_o * 0.55:
-				out_used += 1
-		ate_any = out_used >= 1
-		ate_two = out_used >= 1
-		_citizen_spend_internal(c, 0.45, str(p["id"]))
+		n = KTownNeeds.dishes_from(MEAL_POLICY, from_place, _dish_units, MEAL_DISHES_OUT)
+		if n >= 1:
+			n = int(MEAL_POLICY["want_n"])          # (a dish served out is a cooked meal)
+		_citizen_spend_internal(c, 0.45, pid)
 		metrics["eaten_out"] = int(metrics["eaten_out"]) + 1
 
-	if ate_two:
-		KTownNeeds.ease(needs, {"eat": 76.0, "drink": 32.0})
+	var ease: Dictionary = KTownNeeds.meal_ease(MEAL_POLICY, n)
+	KTownNeeds.ease(needs, ease if not ease.is_empty() else MEAL_EASE_NONE)
+	if n >= int(MEAL_POLICY["want_n"]):
 		c["cooked_bonus_until"] = now_min + 480.0
 		metrics["cooked_meals"] = int(metrics["cooked_meals"]) + 1
-	elif ate_any:
-		KTownNeeds.ease(needs, {"eat": 42.0, "drink": 18.0})
-	else:
-		KTownNeeds.ease(needs, {"eat": 16.0})
 	metrics["meals_eaten"] = int(metrics["meals_eaten"]) + 1
 
 
@@ -5465,8 +5378,7 @@ func _pick_phil_entertainment_venue(c: Dictionary, hr_now: float) -> String:
 		if not places.has(pid):
 			continue
 		var p: Dictionary = places[pid] as Dictionary
-		var hrs: Array = p["hours"] as Array
-		if hrs.size() >= 2 and not _is_hour_in_window(hr_now, Vector2(float(hrs[0]), float(hrs[1]))):
+		if not place_reg.open_at(pid, hr_now):
 			continue
 		var kind_s: String = str(p["kind"])
 		var tavern_wt: float = 4.2 if kind_s in ["tavern", "inn", "caravanserai"] else (2.6 if kind_s in ["sacred_plaza", "shop"] else 2.1)
@@ -5487,7 +5399,7 @@ func _choose_hero_task(c: Dictionary, hr_now: float, _wday: int, initial_snap: b
 	# up for a cup of water where they sleep, between sleeps
 	if not initial_snap and str(c["act"]) == "SLEEP" and float(needs["drink"]) >= 60.0:
 		metrics["drinks_between_sleeps"] = int(metrics.get("drinks_between_sleeps", 0)) + 1
-		return {"act": "DRINK", "place_id": str(c["place_id"]), "dur": 5.0, "custom_spot": cur_pos, "exact_spot": true, "exact_y": true}
+		return {"act": "DRINK", "place_id": str(c["place_id"]), "dur": KGamePace.act_min("DRINK"), "custom_spot": cur_pos, "exact_spot": true, "exact_y": true}
 
 	if hk == "phil":
 		var phil_sleep_hr: bool = (hr_now >= 2.25 and hr_now < 8.0)
@@ -5501,22 +5413,22 @@ func _choose_hero_task(c: Dictionary, hr_now: float, _wday: int, initial_snap: b
 			var w_dest: String = "sw_chai_tavern" if drink_tavern else _nearest_place_with_activity(cur_pos, "DRINK", hr_now)
 			if w_dest == "":
 				w_dest = "sw_well_north"
-			return {"act": "DRINK", "place_id": w_dest, "dur": 16.0}
+			return {"act": "DRINK", "place_id": w_dest, "dur": KGamePace.act_min("DRINK")}
 		if float(needs["eat"]) >= 50.0 or ((hr_now >= 8.2 and hr_now < 9.5 or hr_now >= 18.5 and hr_now < 20.5) and float(needs["eat"]) >= 30.0):
 			var eat_spots: Array[String] = ["sw_chai_tavern", "sw_pilgrim_inn", "sw_caravanserai", "sw_shop_food"]
 			var eat_pick: String = eat_spots[posmod(int(floorf(sim_minute / 30.0)), eat_spots.size())]
 			if hr_now >= 20.0 and eat_pick == "sw_shop_food":
 				eat_pick = "sw_chai_tavern"
-			return {"act": "EAT", "place_id": eat_pick, "dur": 24.0}
+			return {"act": "EAT", "place_id": eat_pick, "dur": KGamePace.act_min("EAT")}
 		if initial_snap and int(roundf(_current_sky_day)) == 44 and hr_now >= 22.8:
 			return {
-				"act": "SOCIALIZE", "place_id": "sw_forecourt_plaza", "dur": 16.0,
+				"act": "SOCIALIZE", "place_id": "sw_forecourt_plaza", "dur": KGamePace.act_min("SOCIALIZE"),
 				"custom_spot": Vector3(2.20, 4.64, 95.80), "exact_spot": true, "exact_y": false,
 				"look_target": Vector3(-2.60, 4.66, 102.50),
 			}
 		var ent_pid: String = _pick_phil_entertainment_venue(c, hr_now)
 		var ent_act: String = "SOCIALIZE" if float(needs["socialize"]) >= float(needs["relax"]) * 0.65 else "RELAX"
-		return {"act": ent_act, "place_id": ent_pid, "dur": 24.0}
+		return {"act": ent_act, "place_id": ent_pid, "dur": KGamePace.act_min(ent_act)}
 
 	if hk == "ambro":
 		var occ: Dictionary = detect_special_astrological_occasion(_current_sky_day, hr_now, _current_sky_state)
@@ -5530,18 +5442,19 @@ func _choose_hero_task(c: Dictionary, hr_now: float, _wday: int, initial_snap: b
 				"custom_spot": Vector3(5.20, 34.00, -46.60), "exact_spot": true, "exact_y": true, "bed_slot_pref": 0,
 			}
 		if float(needs["drink"]) >= 66.0 and not initial_snap:
-			return {"act": "DRINK", "place_id": "sw_stepwell_kund", "dur": 13.0}
+			return {"act": "DRINK", "place_id": "sw_stepwell_kund", "dur": KGamePace.act_min("DRINK")}
 		if (float(needs["eat"]) >= 58.0 or ((hr_now >= 7.2 and hr_now < 8.3 or hr_now >= 17.0 and hr_now < 17.6) and float(needs["eat"]) >= 32.0 and not on_special_vigil)) and not initial_snap:
 			return {
-				"act": "EAT", "place_id": "sw_chief_astronomer_office", "dur": 22.0,
+				"act": "EAT", "place_id": "sw_chief_astronomer_office", "dur": KGamePace.act_min("EAT"),
 				"custom_spot": Vector3(1.20, 33.44, -46.05), "exact_spot": true, "exact_y": true,
 			}
 
 		if on_special_vigil:
 			return {
 				"act": "CONTEMPLATE",
+				"contemplate_kind": "vigil",
 				"place_id": "sw_forecourt_plaza",
-				"dur": 45.0,
+				"dur": CONTEMPLATE_MIN["vigil"],
 				"custom_spot": Vector3(-3.35, 4.64, 99.75),
 				"exact_spot": true,
 				"exact_y": false,
@@ -5584,7 +5497,7 @@ func _choose_hero_task(c: Dictionary, hr_now: float, _wday: int, initial_snap: b
 				"exact_y": true,
 				"look_target": Vector3(0.90, 28.95, -45.75),
 			}
-		return {"act": "CONTEMPLATE", "place_id": "sw_forecourt_plaza", "dur": 34.0}
+		return {"act": "CONTEMPLATE", "place_id": "sw_forecourt_plaza", "dur": CONTEMPLATE_MIN["stargazing"], "contemplate_kind": "stargazing"}
 
 	if hk == "barista":
 		var chotu_sleep_hr: bool = (hr_now >= 23.4 or hr_now < 6.3)
@@ -5594,10 +5507,10 @@ func _choose_hero_task(c: Dictionary, hr_now: float, _wday: int, initial_snap: b
 				"custom_spot": Vector3(-31.50, 3.89, 210.80), "exact_spot": true, "exact_y": true, "bed_slot_pref": 0,
 			}
 		if float(needs["drink"]) >= 64.0 and not initial_snap:
-			return {"act": "DRINK", "place_id": "sw_well_north", "dur": 12.0}
+			return {"act": "DRINK", "place_id": "sw_well_north", "dur": KGamePace.act_min("DRINK")}
 		if (float(needs["eat"]) >= 56.0 or ((hr_now >= 6.3 and hr_now < 7.3 or hr_now >= 21.3 and hr_now < 22.3) and float(needs["eat"]) >= 28.0)) and not initial_snap:
 			var meal_pl: String = "sw_shop_food" if (hr_now >= 7.0 and hr_now < 19.8) else "sw_pilgrim_inn"
-			return {"act": "EAT", "place_id": meal_pl, "dur": 22.0}
+			return {"act": "EAT", "place_id": meal_pl, "dur": KGamePace.act_min("EAT")}
 		if hr_now >= 7.3 and hr_now < 21.3:
 			return {
 				"act": "WORK",
@@ -5609,11 +5522,11 @@ func _choose_hero_task(c: Dictionary, hr_now: float, _wday: int, initial_snap: b
 				"look_target": Vector3(-33.70, 3.43, 216.50),
 			}
 		if float(needs["material"]) >= 45.0 and hr_now >= 7.5 and hr_now < 19.2:
-			return {"act": "BUY", "place_id": "sw_shop_spice", "dur": 18.0, "errand_kind": "browse", "errand_good": "spiced_chai"}
+			return {"act": "BUY", "place_id": "sw_shop_spice", "dur": KGamePace.act_min("BUY"), "errand_kind": "browse", "errand_good": "spiced_chai"}
 		var eve_pl: String = "sw_caravanserai" if int(floorf(sim_minute / 30.0)) % 2 == 0 else "sw_forecourt_plaza"
-		return {"act": "SOCIALIZE", "place_id": eve_pl, "dur": 28.0}
+		return {"act": "SOCIALIZE", "place_id": eve_pl, "dur": KGamePace.act_min("SOCIALIZE")}
 
-	return {"act": "RELAX", "place_id": str(c["home_id"]), "dur": 30.0}
+	return {"act": "RELAX", "place_id": str(c["home_id"]), "dur": KGamePace.act_min("RELAX")}
 
 
 func _choose_porter_work_task(c: Dictionary, initial_snap: bool) -> Dictionary:
@@ -5684,18 +5597,21 @@ func _choose_porter_work_task(c: Dictionary, initial_snap: bool) -> Dictionary:
 	]
 	# a hall up on the mesa that wants a good the dock holds comes first (the hourly wants: carts do not go up there)
 	var mesa_wants: Array = []
-	for w_v: Variant in _haul_wants.values():
+	for w_v: Variant in KTownCarry.wants(haul_book):
 		var w_m: Dictionary = w_v as Dictionary
-		if not _cart_reaches(str(w_m["dst"])) and str(w_m["dst"]) != DOCK and float(dock_stk.get(str(w_m["good"]), 0.0)) >= 1.0:
-			mesa_wants.append([str(w_m["good"]), str(w_m["dst"])])
+		if not KTownCarry.can_take(_porter_carrier(c), w_m):
+			continue
+		if not _cart_reaches(str(w_m["to"])) and str(w_m["to"]) != DOCK and float(dock_stk.get(str(w_m["g"]), 0.0)) >= 1.0:
+			mesa_wants.append([str(w_m["g"]), str(w_m["to"])])
 	var offset_k: int = int(c["idx"]) + int(floorf(sim_minute / 15.0))
 	# loads go round in turn: a porter who has carried more today than one waiting by the door lets that one go first
+	# (strictly: on a slow day of few loads, every porter gets one before any gets a second)
 	var day_k: int = int(floorf(sim_minute / 1440.0))
 	var my_loads: int = int(c.get("porter_loads", 0)) if int(c.get("porter_loads_day", -1)) == day_k else 0
 	for o: Dictionary in citizens:
 		if o != c and str(o.get("porter_state", "")) == "rest" and str(o["place_id"]) == DOCK:
 			var o_loads: int = int(o.get("porter_loads", 0)) if int(o.get("porter_loads_day", -1)) == day_k else 0
-			if o_loads + 1 < my_loads:
+			if o_loads < my_loads:
 				return _porter_rest_task(c)
 	var n_mw: int = mesa_wants.size()
 	if n_mw > 0:
@@ -5736,110 +5652,279 @@ func _choose_porter_work_task(c: Dictionary, initial_snap: bool) -> Dictionary:
 	return _porter_rest_task(c)
 
 
+## Skywatch's own minutes for each kind of contemplation, until step 7c gives every kind its row in
+## KGamePace.ACT_MIN (the owner, 2026-12-17: one shared time per kind, the same in every town; a key here maps
+## one to one onto that row). The act stays CONTEMPLATE; the task carries its kind.
+const CONTEMPLATE_MIN: Dictionary = {
+	"vigil": 45.0,        # the chief astronomer's night vigil in the forecourt
+	"stargazing": 34.0,   # the chief astronomer's evening under the sky
+	"witness": 30.0,      # sitting in witness at the moot pavilion
+	"reflection": 38.0,   # free-time reflection at a shrine, garden or observatory
+}
+
+
+static func _contemplate(dest: String, kind: String, extra: Dictionary = {}) -> Dictionary:
+	var e: Dictionary = extra.duplicate()
+	e["contemplate_kind"] = kind
+	return _task(dest, "CONTEMPLATE", float(CONTEMPLATE_MIN[kind]), e)
+
+
+## THE CHOICE OF TASK (KTownTask, RECONCILE step 7b): one chain of steps in the needs' order, each a gate and Skywatch's
+## policy, with the town's own steps where its rules put them: the named heroes' days first, the rear of a crate with
+## it, the unrest's crowd and strike after the shopping carried home, the moot after the errands. Each policy keeps the
+## old branch's body; an everyday act (drink, eat, buy, company, rest, a stretch of work) takes KGamePace.ACT_MIN's
+## minutes (decision 5: the same in every town), the rest (a sleep, a porter's leg, a crowd, a vigil) its own.
+const TASK_ORDER: Array = ["hero", "mate", "night", "wake", "drink", "supper", "eat", "bag", "unrest", "work", "errand", "moot", "social"]
+## hungry by the eat meter (a pressure, 0 met .. 100): the shared gate; a mealtime's lower bar is Skywatch's own (`_eat_due`)
+static var EAT_POLICY: Dictionary = KTownNeeds.meal_policy("pressure", {"field": "needs", "key": "eat", "above": 56.0})
+var _task_chain: Dictionary = {}
+
+
 func _choose_next_task(c: Dictionary, hr_now: float, wday: int, initial_snap: bool) -> Dictionary:
-	if bool(c.get("is_hero", false)):
-		return _choose_hero_task(c, hr_now, wday, initial_snap)
-	# the rear end of a crate stays with it until the lead has set the load down
-	if str(c.get("team_role", "")) == "mate":
-		var lead_i: int = int(c.get("team_lead", -1))
-		if lead_i >= 0 and lead_i < citizens.size() and str((citizens[lead_i] as Dictionary).get("porter_cargo_good", "")) != "" and int((citizens[lead_i] as Dictionary).get("team_mate", -1)) == int(c["idx"]):
-			return {"act": "WORK", "place_id": str(c["place_id"]), "dur": 2.0, "errand_kind": "", "errand_good": ""}
-		c["team_role"] = ""
-		c["team_lead"] = -1
+	if _task_chain.is_empty():
+		_task_chain = KTownTask.chain({
+			"hero": KTownTask.step(func(cc: Dictionary, _t: Dictionary) -> bool: return bool(cc.get("is_hero", false)), _task_hero),
+			"mate": KTownTask.step(func(cc: Dictionary, _t: Dictionary) -> bool: return str(cc.get("team_role", "")) == "mate", _task_mate),
+			"night": KTownTask.step(_night_due, _task_sleep),
+			"wake": KTownTask.step(_wake_cup_due, _task_wake_cup),
+			"drink": KTownTask.pressure_step("drink", _task_drink, 66.0, "needs"),
+			"supper": KTownTask.step(_supper_due, _task_supper),
+			"eat": KTownTask.step(_eat_due, _task_eat),
+			"bag": KTownTask.step(Callable(), _task_bag_home),
+			"unrest": KTownTask.step(func(_cc: Dictionary, _t: Dictionary) -> bool: return _unrest_stage_i >= 2, _task_unrest),
+			"work": KTownTask.step(_work_due, _task_work),
+			"errand": KTownTask.step(Callable(), _task_errand),
+			"moot": KTownTask.step(Callable(), _task_moot),
+			"social": KTownTask.step(Callable(), _task_free_time),
+		}, TASK_ORDER)
 	# a porter's wait by the dock door ends with the task it was (the next wait sets it again)
-	if str(c.get("porter_state", "")) == "rest":
+	if not bool(c.get("is_hero", false)) and str(c.get("porter_state", "")) == "rest":
 		c["porter_state"] = ""
+	var ctx: Dictionary = {"hr": hr_now, "wday": wday, "snap": initial_snap, "now": sim_minute, "hid": str(c["home_id"])}
+	var t: Dictionary = KTownTask.settle(KTownTask.choose(_task_chain, c, ctx), _place_known, str(c["home_id"]))
+	t["place_id"] = str(t["dest"])
+	if not t.has("errand_kind"):
+		t["errand_kind"] = ""
+	if not t.has("errand_good"):
+		t["errand_good"] = ""
+	return t
+
+
+func _place_known(pid: String) -> bool:
+	return places.has(pid)
+
+
+## a task with its own minutes (not an everyday act), Skywatch's extra fields with it
+static func _task(dest: String, act: String, dur: float, extra: Dictionary = {}) -> Dictionary:
+	var t: Dictionary = KTownTask.task(dest, act, dur)
+	t.merge(extra)
+	return t
+
+
+## an everyday act, for the one table's minutes (KGamePace.ACT_MIN)
+static func _act(dest: String, act: String, extra: Dictionary = {}) -> Dictionary:
+	var t: Dictionary = KTownTask.act(dest, act)
+	t.merge(extra)
+	return t
+
+
+## a decision in Skywatch's own shape ({act, place_id, dur, ...}: a hero's day, a porter's legs) as a chain task
+static func _as_task(dec: Dictionary) -> Dictionary:
+	dec["dest"] = str(dec.get("place_id", ""))
+	return dec
+
+
+func _task_hero(c: Dictionary, x: Dictionary) -> Dictionary:
+	return _as_task(_choose_hero_task(c, float(x["hr"]), int(x["wday"]), bool(x["snap"])))
+
+
+## the rear end of a crate stays with it until the lead has set the load down
+func _task_mate(c: Dictionary, _x: Dictionary) -> Dictionary:
+	var lead_i: int = int(c.get("team_lead", -1))
+	if lead_i >= 0 and lead_i < citizens.size() and str((citizens[lead_i] as Dictionary).get("porter_cargo_good", "")) != "" and int((citizens[lead_i] as Dictionary).get("team_mate", -1)) == int(c["idx"]):
+		return _task(str(c["place_id"]), "WORK", 2.0)
+	c["team_role"] = ""
+	c["team_lead"] = -1
+	return {}
+
+
+func _night_due(c: Dictionary, x: Dictionary) -> bool:
+	return KTownRota.asleep(str(c["shift"]), float(x["hr"])) or float((c["needs"] as Dictionary)["sleep"]) >= 92.0
+
+
+func _task_sleep(c: Dictionary, x: Dictionary) -> Dictionary:
+	var hr_now: float = float(x["hr"])
+	var hid: String = str(x["hid"])
+	# up for a cup of water at home between sleeps (a day-sleeper's long sleep would otherwise go thirsty)
+	if not bool(x["snap"]) and float((c["needs"] as Dictionary)["drink"]) >= 60.0 and str(c["place_id"]) == hid:
+		metrics["drinks_between_sleeps"] = int(metrics.get("drinks_between_sleeps", 0)) + 1
+		return _act(hid, "DRINK")
+	var sleep_dur: float = 110.0 if bool(x["snap"]) else 85.0
+	if str(c["shift"]) != "night" and hr_now < 5.6:
+		sleep_dur = clampf((5.80 - hr_now) * 60.0, 20.0, 85.0)
+	return _task(hid, "SLEEP", sleep_dur)
+
+
+## a cup of water at home on waking (a meal eases thirst too, so a day-sleeper fed on waking and after the shift would
+## otherwise go a day with no drink taken)
+func _wake_cup_due(c: Dictionary, x: Dictionary) -> bool:
+	return not bool(x["snap"]) and str(c["act"]) == "SLEEP" and str(c["place_id"]) == str(x["hid"]) and float((c["needs"] as Dictionary)["drink"]) >= 20.0
+
+
+func _task_wake_cup(_c: Dictionary, x: Dictionary) -> Dictionary:
+	metrics["drinks_on_waking"] = int(metrics.get("drinks_on_waking", 0)) + 1
+	return _act(str(x["hid"]), "DRINK")
+
+
+func _task_drink(c: Dictionary, x: Dictionary) -> Dictionary:
+	var w_pl: String = _post_or_well(c, _nearest_place_with_activity(c["pos"] as Vector3, "DRINK", float(x["hr"]), false, int(c["idx"])))
+	return _act(w_pl, "DRINK") if w_pl != "" else {}
+
+
+## a worker at the post drinks from the water kept there when the nearest well or tavern is more than a short walk off
+## (a watch on the minaret does not walk an hour for a cup); elsewhere, the well
+const POST_WATER_WALK_MIN := 15.0
+
+
+func _post_or_well(c: Dictionary, well_id: String) -> String:
+	var here: String = str(c["place_id"])
+	if here == "" or here != str(c["work_id"]) or not places.has(here):
+		return well_id
+	if well_id == "" or _walk_min_est(c["pos"] as Vector3, well_id, here) > POST_WATER_WALK_MIN:
+		return here
+	return well_id
+
+
+## Shared Household Suppers (18:00-20:00) draw co-resident kin home to dine together
+func _supper_due(c: Dictionary, x: Dictionary) -> bool:
+	var hr_now: float = float(x["hr"])
+	var shift_s: String = str(c["shift"])
+	return hr_now >= 18.0 and hr_now < 20.0 and float((c["needs"] as Dictionary)["eat"]) >= 26.0 and _household_food_days(str(x["hid"])) > 0.35 and shift_s != "late" and shift_s != "night"
+
+
+func _task_supper(_c: Dictionary, x: Dictionary) -> Dictionary:
+	return _act(str(x["hid"]), "EAT")
+
+
+## hungry (the shared gate on the eat meter), or a mealtime and peckish: a night worker's mealtimes are on waking and
+## after the shift, before the day's sleep (KTownRota's night: work 19:30-05:00, asleep 09:00-16:30)
+func _eat_due(c: Dictionary, x: Dictionary) -> bool:
+	var hr_now: float = float(x["hr"])
+	var meal_time: bool = (hr_now >= 5.6 and hr_now < 7.6) or (hr_now >= 18.0 and hr_now < 20.6)
+	if str(c["shift"]) == "night":
+		meal_time = (hr_now >= 16.5 and hr_now < 19.3) or (hr_now >= 5.0 and hr_now < 9.0)
+	return KTownNeeds.hungry(EAT_POLICY, c, float(x["now"])) or (meal_time and float((c["needs"] as Dictionary)["eat"]) >= 34.0)
+
+
+## where to eat: at home with food in the larder, else (or one meal in five, by day) a tavern near at hand
+func _task_eat(c: Dictionary, x: Dictionary) -> Dictionary:
+	var hr_now: float = float(x["hr"])
+	var hid: String = str(x["hid"])
+	var cur_pos: Vector3 = c["pos"] as Vector3
+	var food_days: float = _household_food_days(hid)
+	var eat_out_roll: bool = ((int(c["seed"]) + int(sim_minute)) % 5 == 0) and hr_now >= 7.0 and hr_now < 22.0 and str(c.get("age_bracket", "adult")) != "child"
+	if food_days > 0.35 and not eat_out_roll:
+		return _act(hid, "EAT")
+	var tavern_id: String = _nearest_place_with_activity(cur_pos, "EAT", hr_now, true, int(c["idx"]))
+	if tavern_id != "" and food_days > 0.35 and _walk_min_est(cur_pos, tavern_id, str(c["place_id"])) > LEISURE_WALK_MIN:
+		tavern_id = ""                       # (eating out is for a tavern near at hand; there is food at home)
+	return _act(tavern_id if tavern_id != "" else hid, "EAT")
+
+
+## shopping in hand is carried home first (a carry, not a rest: its own minutes)
+func _task_bag_home(c: Dictionary, x: Dictionary) -> Dictionary:
+	var hid: String = str(x["hid"])
+	if not (c.get("bag", {}) as Dictionary).is_empty() and str(c["place_id"]) != hid and _bag_fits_home(c, hid):
+		return _task(hid, "RELAX", 8.0)
+	return {}
+
+
+## THE UNREST (a host rule: KUnrest's stage, `_tick_unrest`): at demand and over, some of the town stand before the Priory
+## in the hour before supper to be heard; at strike, some hands are down through the working day (a load in hand is
+## carried first). A crowd's minutes are its own
+func _task_unrest(c: Dictionary, x: Dictionary) -> Dictionary:
+	if str(c.get("age_bracket", "adult")) == "child" or not places.has(UNREST_PLAZA) or str(c.get("porter_cargo_good", "")) != "" or str(c.get("team_role", "")) != "":
+		return {}
+	var hr_now: float = float(x["hr"])
+	var c_idx: int = int(c["idx"])
+	var day_u: int = int(floorf(sim_minute / 1440.0))
+	if hr_now >= 16.4 and hr_now < 18.0 and posmod(c_idx * 7 + day_u * 3, 100) < int(UNREST_CROWD_SHARE[_unrest_stage_i]):
+		return _task(UNREST_PLAZA, "SOCIALIZE", 45.0)
+	if _unrest_stage_i >= 3 and not bool(c["dependant"]) and str(c["work_id"]) != "" and hr_now >= 8.0 and hr_now < 17.0 and posmod(c_idx * 13 + 5, 100) < UNREST_STRIKE_SHARE:
+		return _task(UNREST_PLAZA, "SOCIALIZE", 60.0)
+	return {}
+
+
+func _work_due(c: Dictionary, x: Dictionary) -> bool:
+	return not bool(c["dependant"]) and str(c["work_id"]) != "" and int(x["wday"]) != int(c["rest_day"]) and KTownRota.in_window(float(x["hr"]), KTownRota.window(str(c["shift"])))
+
+
+## at work in the shift's window: a worn tool replaced first; the porters' legs are their own (`_choose_porter_work_task`)
+func _task_work(c: Dictionary, x: Dictionary) -> Dictionary:
+	var hr_now: float = float(x["hr"])
+	if float(c["tool_wear"]) >= 0.88 and not bool(c.get("new_tool", false)) and hr_now >= 7.0 and hr_now < 19.0:
+		var tool_shop: String = _find_shop_selling("fine_tools", c["pos"] as Vector3)
+		if tool_shop != "":
+			return _act(tool_shop, "BUY", {"errand_kind": "tool", "errand_good": "fine_tools"})
+	if str(c["role"]) == "Mesa Undercroft Porter":
+		return _as_task(_choose_porter_work_task(c, bool(x["snap"])))
+	return _act(str(c["work_id"]), "WORK")
+
+
+## One-Shopper Delegated Household BUY Errand (`active_shopper_idx`): children never shop alone
+func _task_errand(c: Dictionary, x: Dictionary) -> Dictionary:
+	var hr_now: float = float(x["hr"])
+	if hr_now < 7.0 or hr_now >= 19.2 or str(c.get("age_bracket", "adult")) == "child":
+		return {}
+	var hid: String = str(x["hid"])
+	var c_idx: int = int(c["idx"])
+	var cur_pos: Vector3 = c["pos"] as Vector3
+	if _household_food_days(hid) < 1.8:
+		var hh_i: int = int(c.get("household_id", -1))
+		var can_shop: bool = true
+		if hh_i >= 0 and hh_i < households.size():
+			var cur_sh: int = int((households[hh_i] as Dictionary).get("active_shopper_idx", -1))
+			if cur_sh >= 0 and cur_sh != c_idx and cur_sh < citizens.size() and (str(citizens[cur_sh]["act"]) == "BUY" or not ((citizens[cur_sh] as Dictionary).get("bag", {}) as Dictionary).is_empty()):
+				can_shop = false                     # (one is out buying, or on the way home with it)
+		if can_shop:
+			var f_shop: String = _find_food_shop(cur_pos)
+			if f_shop != "":
+				if hh_i >= 0 and hh_i < households.size():
+					(households[hh_i] as Dictionary)["active_shopper_idx"] = c_idx
+				return _act(f_shop, "BUY", {"errand_kind": "food", "errand_good": "flatbread"})
+	if float(c["clothes_wear"]) >= 0.88:
+		var c_shop: String = _find_shop_selling("cloth", cur_pos)
+		if c_shop != "":
+			return _act(c_shop, "BUY", {"errand_kind": "clothes", "errand_good": "cloth"})
+	return {}
+
+
+## THE MOOT (a host rule: the equinox's Silent Moot, `is_moot_active`): a share of the town goes to witness it (a vigil's
+## minutes, its own)
+func _task_moot(c: Dictionary, x: Dictionary) -> Dictionary:
+	var hr_now: float = float(x["hr"])
+	if is_moot_active() and hr_now >= 8.0 and hr_now < 18.2 and str(c.get("age_bracket", "adult")) != "child" and (int(c["idx"]) + int(floorf(sim_minute / 45.0))) % 19 == 0:
+		return _contemplate("sw_moot_witness_pavilion", "witness")
+	return {}
+
+
+## free time: company, rest, contemplation or browsing, by the needs and the traits, near where one is
+func _task_free_time(c: Dictionary, x: Dictionary) -> Dictionary:
+	var hr_now: float = float(x["hr"])
+	var hid: String = str(x["hid"])
 	var needs: Dictionary = c["needs"] as Dictionary
 	var traits: Dictionary = c["traits"] as Dictionary
 	var cur_pos: Vector3 = c["pos"] as Vector3
-	var hid: String = str(c["home_id"])
-	var wid: String = str(c["work_id"])
-	var is_dep: bool = bool(c["dependant"])
-	var shift_s: String = str(c["shift"])
-	var c_idx: int = int(c["idx"])
-
-	var is_sleep_hours: bool = KTownRota.asleep(shift_s, hr_now)
-	if is_sleep_hours or float(needs["sleep"]) >= 92.0:
-		# up for a cup of water at home between sleeps (a day-sleeper's long sleep would otherwise go thirsty)
-		if not initial_snap and float(needs["drink"]) >= 60.0 and str(c["place_id"]) == hid:
-			metrics["drinks_between_sleeps"] = int(metrics.get("drinks_between_sleeps", 0)) + 1
-			return {"act": "DRINK", "place_id": hid, "dur": 5.0, "errand_kind": "", "errand_good": ""}
-		var sleep_dur: float = 110.0 if initial_snap else 85.0
-		if shift_s != "night" and hr_now < 5.6:
-			sleep_dur = clampf((5.80 - hr_now) * 60.0, 20.0, 85.0)
-		return {"act": "SLEEP", "place_id": hid, "dur": sleep_dur, "errand_kind": "", "errand_good": ""}
-
-	if float(needs["drink"]) >= 66.0:
-		var w_pl: String = _nearest_place_with_activity(cur_pos, "DRINK", hr_now, false, c_idx)
-		if w_pl != "":
-			return {"act": "DRINK", "place_id": w_pl, "dur": 14.0, "errand_kind": "", "errand_good": ""}
-
-	# Phase B: Shared Household Suppers (`18:00–20:00`) draw co-resident kin home to dine together!
-	var supper_window: bool = (hr_now >= 18.0 and hr_now < 20.0)
-	var meal_time: bool = (hr_now >= 5.6 and hr_now < 7.6) or (hr_now >= 18.0 and hr_now < 20.6)
-	if (supper_window and float(needs["eat"]) >= 26.0 and _household_food_days(hid) > 0.35 and shift_s != "late" and shift_s != "night"):
-		return {"act": "EAT", "place_id": hid, "dur": 28.0, "errand_kind": "", "errand_good": ""}
-
-	if float(needs["eat"]) >= 56.0 or (meal_time and float(needs["eat"]) >= 34.0):
-		var food_days: float = _household_food_days(hid)
-		var eat_out_roll: bool = ((int(c["seed"]) + int(sim_minute)) % 5 == 0) and hr_now >= 7.0 and hr_now < 22.0 and str(c.get("age_bracket", "adult")) != "child"
-		if food_days > 0.35 and not eat_out_roll:
-			return {"act": "EAT", "place_id": hid, "dur": 26.0, "errand_kind": "", "errand_good": ""}
-		var tavern_id: String = _nearest_place_with_activity(cur_pos, "EAT", hr_now, true, c_idx)
-		if tavern_id != "" and food_days > 0.35 and _walk_min_est(cur_pos, tavern_id, str(c["place_id"])) > LEISURE_WALK_MIN:
-			tavern_id = ""                       # (eating out is for a tavern near at hand; there is food at home)
-		if tavern_id != "":
-			return {"act": "EAT", "place_id": tavern_id, "dur": 28.0, "errand_kind": "", "errand_good": ""}
-		return {"act": "EAT", "place_id": hid, "dur": 24.0, "errand_kind": "", "errand_good": ""}
-
-	# shopping in hand is carried home first
-	if not (c.get("bag", {}) as Dictionary).is_empty() and str(c["place_id"]) != hid and _bag_fits_home(c, hid):
-		return {"act": "RELAX", "place_id": hid, "dur": 8.0, "errand_kind": "", "errand_good": ""}
-
-	# unrest: at demand and over, some of the town stand before the Priory in the hour before supper to be heard; at
-	# strike, some hands are down through the working day (a load in hand is carried first)
-	if _unrest_stage_i >= 2 and str(c.get("age_bracket", "adult")) != "child" and places.has(UNREST_PLAZA) and str(c.get("porter_cargo_good", "")) == "" and str(c.get("team_role", "")) == "":
-		var day_u: int = int(floorf(sim_minute / 1440.0))
-		if hr_now >= 16.4 and hr_now < 18.0 and posmod(c_idx * 7 + day_u * 3, 100) < int(UNREST_CROWD_SHARE[_unrest_stage_i]):
-			return {"act": "SOCIALIZE", "place_id": UNREST_PLAZA, "dur": 45.0, "errand_kind": "", "errand_good": ""}
-		if _unrest_stage_i >= 3 and not is_dep and wid != "" and hr_now >= 8.0 and hr_now < 17.0 and posmod(c_idx * 13 + 5, 100) < UNREST_STRIKE_SHARE:
-			return {"act": "SOCIALIZE", "place_id": UNREST_PLAZA, "dur": 60.0, "errand_kind": "", "errand_good": ""}
-
-	var on_rest_day: bool = (wday == int(c["rest_day"]))
-	if not is_dep and wid != "" and not on_rest_day:
-		var win: Vector2 = _shift_window(shift_s)
-		if _is_hour_in_window(hr_now, win):
-			if float(c["tool_wear"]) >= 0.88 and not bool(c.get("new_tool", false)) and hr_now >= 7.0 and hr_now < 19.0:
-				var tool_shop: String = _find_shop_selling("fine_tools", cur_pos)
-				if tool_shop != "":
-					return {"act": "BUY", "place_id": tool_shop, "dur": 18.0, "errand_kind": "tool", "errand_good": "fine_tools"}
-			if str(c["role"]) == "Mesa Undercroft Porter":
-				return _choose_porter_work_task(c, initial_snap)
-			return {"act": "WORK", "place_id": wid, "dur": 75.0, "errand_kind": "", "errand_good": ""}
-
-	# Phase B: One-Shopper Delegated Household `BUY` Errand (`active_shopper_idx`) — children never shop alone!
-	if hr_now >= 7.0 and hr_now < 19.2 and str(c.get("age_bracket", "adult")) != "child":
-		if _household_food_days(hid) < 1.8:
-			var hh_i: int = int(c.get("household_id", -1))
-			var can_shop: bool = true
-			if hh_i >= 0 and hh_i < households.size():
-				var cur_sh: int = int((households[hh_i] as Dictionary).get("active_shopper_idx", -1))
-				if cur_sh >= 0 and cur_sh != c_idx and cur_sh < citizens.size() and (str(citizens[cur_sh]["act"]) == "BUY" or not ((citizens[cur_sh] as Dictionary).get("bag", {}) as Dictionary).is_empty()):
-					can_shop = false                     # (one is out buying, or on the way home with it)
-			if can_shop:
-				var f_shop: String = _find_food_shop(cur_pos)
-				if f_shop != "":
-					if hh_i >= 0 and hh_i < households.size():
-						(households[hh_i] as Dictionary)["active_shopper_idx"] = c_idx
-					return {"act": "BUY", "place_id": f_shop, "dur": 22.0, "errand_kind": "food", "errand_good": "flatbread"}
-		if float(c["clothes_wear"]) >= 0.88:
-			var c_shop: String = _find_shop_selling("cloth", cur_pos)
-			if c_shop != "":
-				return {"act": "BUY", "place_id": c_shop, "dur": 20.0, "errand_kind": "clothes", "errand_good": "cloth"}
-
-	if is_moot_active() and hr_now >= 8.0 and hr_now < 18.2 and str(c.get("age_bracket", "adult")) != "child" and (c_idx + int(floorf(sim_minute / 45.0))) % 19 == 0:
-		return {"act": "CONTEMPLATE", "place_id": "sw_moot_witness_pavilion", "dur": 30.0, "errand_kind": "", "errand_good": ""}
-
+	# one far from home whose round and the walk back would run into bedtime heads home now and winds down there briefly
+	# (a round begun across the town at bedtime would put the walk home into the night's sleep)
+	# (and one at home in the hour before bed stays in)
+	if str(c["place_id"]) == hid:
+		if KTownRota.asleep(str(c["shift"]), fmod(hr_now + 1.0, 24.0)):
+			return _act(hid, "RELAX")
+	else:
+		var home_walk: float = _walk_min_est(cur_pos, hid, str(c["place_id"]))
+		if home_walk > POST_WATER_WALK_MIN and KTownRota.asleep(str(c["shift"]), fmod(hr_now + (home_walk + 40.0) / 60.0, 24.0)):
+			return _task(hid, "RELAX", 10.0)
 	var s_soc: float = float(needs["socialize"]) * float(traits["sociable"])
 	var s_rel: float = float(needs["relax"])
 	var s_con: float = float(needs["contemplate"]) * float(traits["devout"])
@@ -5856,7 +5941,17 @@ func _choose_next_task(c: Dictionary, hr_now: float, wday: int, initial_snap: bo
 	if s_mat > best_sc and hr_now >= 7.5 and hr_now < 19.0 and str(c.get("age_bracket", "adult")) != "child":
 		best_act = "BUY"
 
-	var free_pl: String = _nearest_place_with_activity(cur_pos, best_act, hr_now, best_act != "RELAX", c_idx)
+	# company, rest or reflection go on where one already is, when that venue (not a home: a house's company is its
+	# own) offers it and is open: a round at the tavern is followed by another there, not a walk to the next tavern
+	# (with the one table's shorter acts, RECONCILE decision 5, the free time is chosen more often a day)
+	var here: String = str(c["place_id"])
+	if best_act != "BUY" and places.has(here) and not (str((places[here] as Dictionary)["kind"]) in ["home", "farmhouse"]) \
+			and ((places[here] as Dictionary)["activities"] as Array).has(best_act) and place_reg.open_at(here, hr_now) \
+			and (here != "sw_moot_witness_pavilion" or is_moot_active()):
+		if best_act == "CONTEMPLATE":
+			return _contemplate(here, "reflection")
+		return _act(here, best_act)
+	var free_pl: String = _nearest_place_with_activity(cur_pos, best_act, hr_now, best_act != "RELAX", int(c["idx"]))
 	# free time is spent near where one is: a venue past LEISURE_WALK_MIN's walk is given up for home (RECONCILE step 2:
 	# at the one pace a farmhouse's 580 m into town is two hours each way)
 	if free_pl != "" and free_pl != hid and _walk_min_est(cur_pos, free_pl, str(c["place_id"])) > LEISURE_WALK_MIN:
@@ -5870,7 +5965,7 @@ func _choose_next_task(c: Dictionary, hr_now: float, wday: int, initial_snap: bo
 			var nb_best: float = LEISURE_WALK_MIN if best_act == "SOCIALIZE" else NEIGHBOUR_CALL_MIN
 			best_act = "SOCIALIZE"
 			c["visit_day"] = day_v
-			for pid_n: Variant in (_places_by_act.get("SOCIALIZE", []) as Array):
+			for pid_n: Variant in place_reg.by_act("SOCIALIZE"):
 				var pn: Dictionary = places[str(pid_n)] as Dictionary
 				if str(pid_n) == hid or not (str(pn["kind"]) in ["home", "farmhouse"]):   # (a farm's neighbours are farms)
 					continue
@@ -5885,7 +5980,9 @@ func _choose_next_task(c: Dictionary, hr_now: float, wday: int, initial_snap: bo
 	if free_pl == "":
 		free_pl = hid
 		best_act = "RELAX"
-	return {"act": best_act, "place_id": free_pl, "dur": 38.0, "errand_kind": "browse" if best_act == "BUY" else "", "errand_good": ""}
+	if best_act == "CONTEMPLATE":
+		return _contemplate(free_pl, "reflection")      # (not an everyday act of the one table yet: step 7c)
+	return _act(free_pl, best_act, {"errand_kind": "browse" if best_act == "BUY" else ""})
 
 
 ## free time and eating out go no farther than this walk (game minutes, at the one pace about 260 m)
@@ -5934,7 +6031,7 @@ func _route_door_m_calc(from_pid: String, pid: String) -> float:
 
 
 func _nearest_place_with_activity(from_pos: Vector3, act: String, hr_now: float, prefer_public: bool = false, cit_idx: int = -1) -> String:
-	var list_p: Array = _places_by_act.get(act, []) as Array
+	var list_p: Array = place_reg.by_act(act)
 	var best_id: String = ""
 	var best_score: float = 1e12
 	var pos_venues: Dictionary = {}
@@ -5957,8 +6054,7 @@ func _nearest_place_with_activity(from_pos: Vector3, act: String, hr_now: float,
 		var p: Dictionary = places[pid] as Dictionary
 		if prefer_public and str(p["kind"]) == "home":
 			continue
-		var hrs: Array = p["hours"] as Array
-		if hrs.size() >= 2 and not _is_hour_in_window(hr_now, Vector2(float(hrs[0]), float(hrs[1]))):
+		if not place_reg.open_at(pid, hr_now):
 			continue
 		var dp: Vector3 = p["door"] as Vector3
 		var d: float = from_pos.distance_to(dp) + absf(from_pos.y - dp.y) * 2.2
@@ -6195,12 +6291,9 @@ func _restock_workshops_and_stalls_conservatively() -> void:
 	_plan_hauls()
 
 
-func _want_add(dst: String, good: String, qty: float, src: String = "") -> void:
-	KTownCarry.want_add(_haul_wants, dst, good, qty, src)
-
-
+## (a want's `kg` is in the good's units here, as Skywatch's stocks are: a sack, a crate)
 func _plan_hauls() -> void:
-	_haul_wants.clear()
+	(haul_book["wants"] as Dictionary).clear()
 	for pid: String in place_ids:
 		var p: Dictionary = places[pid] as Dictionary
 		var stk: Dictionary = p["stock"] as Dictionary
@@ -6211,7 +6304,7 @@ func _plan_hauls() -> void:
 					var ig: String = str(ig_v)
 					var cur_i: float = float(stk.get(ig, 0.0))
 					if cur_i < 4.5:
-						_want_add(pid, ig, minf(5.0 - cur_i, get_place_remaining_units_for_good(pid, ig)))
+						KTownCarry.want_most(haul_book, pid, ig, minf(5.0 - cur_i, get_place_remaining_units_for_good(pid, ig)))
 			for sg_v: Variant in (p.get("shop", []) as Array):
 				var sg: String = str(sg_v)
 				var made_here: bool = rec.has("out") and (rec["out"] as Dictionary).has(sg)
@@ -6220,7 +6313,7 @@ func _plan_hauls() -> void:
 				var tgt: float = SHOP_FOOD_TARGET if FOOD_GOODS.has(sg) else SHOP_GOOD_TARGET
 				var cur_s: float = float(stk.get(sg, 0.0))
 				if cur_s < tgt * 0.5:
-					_want_add(pid, sg, minf(tgt - cur_s, get_place_remaining_units_for_good(pid, sg)))
+					KTownCarry.want_most(haul_book, pid, sg, minf(tgt - cur_s, get_place_remaining_units_for_good(pid, sg)))
 		if bool(p.get("mess", false)):
 			var n_res: float = float((p["residents"] as Array).size())
 			if n_res > 0.0:
@@ -6228,7 +6321,7 @@ func _plan_hauls() -> void:
 					var tgt_u: float = n_res * FOOD_KG_PER_DAY * MESS_FOOD_DAYS / float(MESS_FOODS.size()) / SkywatchItemCatalogScript.get_item_unit_kg(mf)
 					var cur_m: float = float(stk.get(mf, 0.0))
 					if cur_m < tgt_u * 0.6:
-						_want_add(pid, mf, minf(tgt_u - cur_m, get_place_remaining_units_for_good(pid, mf)))
+						KTownCarry.want_most(haul_book, pid, mf, minf(tgt_u - cur_m, get_place_remaining_units_for_good(pid, mf)))
 	# a caravan in town: what it buys is brought to its depot, and what it landed at a depot that is no store goes on
 	for cv: Dictionary in caravans:
 		var dep: String = str(cv["depot_id"])
@@ -6239,7 +6332,7 @@ func _plan_hauls() -> void:
 			for eg: String in _caravan_export_goods(str(cv["convoy_kind"])):
 				var cur_e: float = float(dstk.get(eg, 0.0))
 				if cur_e < DEPOT_EXPORT_TARGET * 0.6:
-					_want_add(dep, eg, minf(DEPOT_EXPORT_TARGET - cur_e, get_place_remaining_units_for_good(dep, eg)))
+					KTownCarry.want_most(haul_book, dep, eg, minf(DEPOT_EXPORT_TARGET - cur_e, get_place_remaining_units_for_good(dep, eg)))
 		if not bool((places[dep] as Dictionary)["store"]):
 			var dp: Dictionary = places[dep] as Dictionary
 			for g_v: Variant in dstk.keys():
@@ -6248,28 +6341,28 @@ func _plan_hauls() -> void:
 					continue
 				var home_st: String = _home_store_for(g)
 				if home_st != "":
-					_want_add(home_st, g, float(dstk[g]), dep)
+					KTownCarry.want_most(haul_book, home_st, g, float(dstk[g]), dep)
 	# a hall up on the mesa is reached by porters from the dock: what it wants and the dock lacks, carts bring to the dock
 	var dock_stk0: Dictionary = (places[DOCK] as Dictionary)["stock"] as Dictionary
-	for w_v0: Variant in _haul_wants.values().duplicate():
+	for w_v0: Variant in KTownCarry.wants(haul_book):
 		var w0: Dictionary = w_v0 as Dictionary
-		var d0: String = str(w0["dst"])
+		var d0: String = str(w0["to"])
 		if d0 == DOCK or _cart_reaches(d0):
 			continue
-		var g0: String = str(w0["good"])
-		var short0: float = float(w0["qty"]) + 2.0 - float(dock_stk0.get(g0, 0.0))
+		var g0: String = str(w0["g"])
+		var short0: float = float(w0["kg"]) + 2.0 - float(dock_stk0.get(g0, 0.0))
 		if short0 >= 0.5:
-			_want_add(DOCK, g0, minf(short0, get_place_remaining_units_for_good(DOCK, g0)))
-	# less what is already on its way there
+			KTownCarry.want_most(haul_book, DOCK, g0, minf(short0, get_place_remaining_units_for_good(DOCK, g0)))
+	# less what is already on its way there (the carts', the porters' and the teams' loads)
 	for ct: Dictionary in carts:
 		var st_c: String = str(ct["state"])
 		if st_c in ["to_pickup", "to_dropoff", "unloading"]:
-			KTownCarry.want_less(_haul_wants, str(ct["dst_id"]), str(ct["good"]), maxf(float(ct["qty"]), float(ct.get("want_q", 0.0))))
+			KTownCarry.less(haul_book, "%s|%s" % [str(ct["dst_id"]), str(ct["good"])], maxf(float(ct["qty"]), float(ct.get("want_q", 0.0))))
 	for c: Dictionary in citizens:
 		var pg: String = str(c.get("porter_cargo_good", ""))
 		if pg != "":
-			KTownCarry.want_less(_haul_wants, str(c.get("porter_dst_id", "")), pg, float(c.get("porter_cargo_qty", 0.0)))
-	KTownCarry.want_prune(_haul_wants)
+			KTownCarry.less(haul_book, "%s|%s" % [str(c.get("porter_dst_id", "")), pg], float(c.get("porter_cargo_qty", 0.0)))
+	KTownCarry.prune(haul_book)
 
 
 ## a place's room for a good less what carts are already bringing it
@@ -6306,10 +6399,10 @@ func _cart_reaches(pid: String) -> bool:
 
 ## where a want is filled from: a store, or the works that make the good, nearest the place that wants it
 func _haul_source(w: Dictionary, need_cart: bool) -> String:
-	var g: String = str(w["good"])
-	var dst: String = str(w["dst"])
-	if str(w.get("src", "")) != "":
-		return str(w["src"])
+	var g: String = str(w["g"])
+	var dst: String = str(w["to"])
+	if str(w.get("from", "")) != "":
+		return str(w["from"])
 	var dpos: Vector3 = (places[dst] as Dictionary)["door"] as Vector3
 	var best: String = ""
 	var best_d: float = 1e12
@@ -6334,24 +6427,36 @@ func _haul_source(w: Dictionary, need_cart: bool) -> String:
 	return best
 
 
-## an idle cart takes the first want it can carry: from where to where, and how much (false: none)
+## an idle cart takes the first want on the book it can carry (its carrier record: KTownCarry.can_take): from where to
+## where, and how much, taken up on the want (false: none). A want with under half a unit left asked goes off the book
 func _take_haul_job(ct: Dictionary) -> Dictionary:
-	for k_v: Variant in _haul_wants.keys():
-		var w: Dictionary = _haul_wants[k_v] as Dictionary
-		var dst: String = str(w["dst"])
+	var cr: Dictionary = _cart_carrier(ct)
+	for w_v: Variant in KTownCarry.wants(haul_book):
+		var w: Dictionary = w_v as Dictionary
+		if not KTownCarry.can_take(cr, w):
+			continue
+		var dst: String = str(w["to"])
 		if not _cart_reaches(dst):
 			continue
 		var src: String = _haul_source(w, true)
 		if src == "" or src == dst or not _cart_reaches(src):
 			continue
-		var q: float = minf(float(w["qty"]), _cart_load_max(ct, str(w["good"])))
+		var q: float = minf(KTownCarry.asked(w), _cart_load_max(ct, str(w["g"])))
 		if q < 0.5:
 			continue
-		w["qty"] = float(w["qty"]) - q
-		if float(w["qty"]) < 0.5:
-			_haul_wants.erase(k_v)
-		return {"src": src, "dst": dst, "good": str(w["good"]), "qty": q}
+		KTownCarry.take_up(w, q)
+		if KTownCarry.asked(w) < 0.5:
+			KTownCarry.drop(haul_book, w)
+		return {"src": src, "dst": dst, "good": str(w["g"]), "qty": q}
 	return {}
+
+
+## a cart as a carrier on the order book (KTownCarry.carrier "cart": its bed's kg and m3; a hand cart's box), made once
+func _cart_carrier(ct: Dictionary) -> Dictionary:
+	if not ct.has("book_carrier"):
+		ct["book_carrier"] = KTownCarry.carrier("cart", "cart:%d" % carts.find(ct),
+			{"cap_kg": float(ct.get("cap_kg", CART_CAP_KG)), "cap_m3": float(ct.get("cap_m3", CART_CAP_M3))})
+	return ct["book_carrier"] as Dictionary
 
 
 ## the goods a caravan of this kind buys in the town
@@ -6972,7 +7077,7 @@ func _visitor_go(v: Dictionary, cv: Dictionary, want: String, now_min: float, hr
 				dst = _nearest_place_with_activity(from_pos, "EAT", hr, true, -1)
 			dwell = 50.0
 		"shop":
-			var shops: Array = _places_by_act.get("BUY", []) as Array
+			var shops: Array = place_reg.by_act("BUY")
 			var open: Array = []
 			for sp_v: Variant in shops:
 				if str(sp_v) != DOCK and not bool((places[str(sp_v)] as Dictionary).get("subterranean", false)):

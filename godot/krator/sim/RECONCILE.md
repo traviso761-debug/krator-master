@@ -656,6 +656,54 @@ The audit comes first, so every later step is measured. Each step keeps every to
    - `table`: the effects (`skill`, `power`, `tier_step`, `dark`, `mods`, `culture`), replacing `KTownWork.NEUTRAL`.
    Two gaps for 7b, not fixed here: Esper and Kautoa never read `TOWN_PORTER_MPS` (their laden porters walk at 1.43
    m/s, not 1.2); Pinnacle Rock reads nothing from KGamePace.
+   **7b, Skywatch a host on the shared modules (branch `claude/sad-meninsky-2e206d`, from 7a's tip 2c2593bfe).**
+   `skywatch/sw_sim_layer.gd` alone; no shared module edited.
+   - **Stores on `KTownStore`:** `_place_hold` is `KTownStore.sections_fill` (one good a section, the recipe's outputs
+     reserved where the stock is a works' own), `_hold_room` is `sections_room`; `_reserve_out_sections` deleted.
+   - **The order book:** `_haul_wants` and its `_want_add` are `haul_book = KTownCarry.book()` and `want_most`; the
+     in-flight loads come off with `less` and `prune`; a cart takes a want through `can_take`, `asked` and `take_up`.
+     Carts are `carrier("cart", ...)` records (`_cart_carrier`), porters `carrier("porter", ...)` at their strength's
+     share (`_porter_carrier`), a two-man crate `team(...)` of the two. Wants stay in the good's units (a want's `kg`
+     holds units), as Skywatch's stores count them.
+   - **Meals out of the stores:** `MEAL_POLICY = meal_policy("store")` (the dishes, two wanted, a full meal at 55% of
+     them); `_consume_meal_at` draws through `dishes_from` (the mess or tavern's store, else the pantry, a dish whole or
+     not at all) and eases through `meal_ease`; a dish eaten out is a full meal. The cooked bonus and the metrics stay.
+   - **Places on `KTownPlaces`:** `place_reg = KTownPlaces.new(places, ids)` (`acts` the place's activities);
+     `by_act` and `open_at` replace `_places_by_act` and the hour checks; `_shift_window` and `_is_hour_in_window` are
+     `KTownRota.window` and `in_window`.
+   - **The choice of task on `KTownTask`:** `_choose_next_task`'s inline branches are a chain (`TASK_ORDER`: hero,
+     mate, night, wake, drink, supper, eat, bag, unrest, work, errand, moot, social), each branch's body a policy, drink a
+     `pressure_step` on `c.needs`, eat gated by `hungry` on `meal_policy("pressure")` or a mealtime; `settle` sends a
+     task with no known place home.
+   - **The one table of acts:** drink, eat, buy, a stretch of work and free-time company and rest take
+     `KGamePace.ACT_MIN` (drink 14 -> 6, eat 24-28 -> 25, buy 18-22 -> 12, work 75 -> 60), the heroes' everyday acts
+     too. Kept as Skywatch's own: sleep, the crate mate's wait, the bag carried home, the unrest crowd, the porters'
+     legs and the heroes' scripted work. Contemplation keeps its minutes under a key a kind (`CONTEMPLATE_MIN`:
+     `vigil` 45, `stargazing` 34, `witness` 30, `reflection` 38; the task's `contemplate_kind`), for 7c's rows
+     (the owner, 2026-12-17: one shared time a kind, the same in every town).
+   - **Host rules that came with the shorter acts** (the audit's walking share rose to 15.2% and C9, C8 and C13 moved;
+     each is Skywatch's own rule, no shared value overridden): company, rest or reflection go on where one already is
+     (a venue, not a home, that offers the act and is open); a worker at the post drinks from the water kept there when
+     the nearest well is more than 15 minutes off (`_post_or_well`); a night worker's mealtimes are on waking and after
+     the shift (KTownRota's night), and everyone takes a cup at home on waking (the `wake` step: a meal eases thirst, so
+     a day-sleeper fed twice went a day without a drink act); one far from home whose round and the walk back would run
+     into bedtime goes home now, and one at home in the hour before bed stays in; the porters' loads go round strictly
+     in turn (on a slow day every porter carries one before any carries a second).
+   - **Stays the host's:** beds (claimed in the poses), seats, the eff-weighted hands at work
+     (`_tick_hourly_production`), news, law, unrest and the moot (steps in the chain), the hourly and daily ticks.
+   - **Gaps sent to the master session:** `KTownWork.hands_present` and `present_by_place` read fixed keys (`place`,
+     `t1`) and count heads: Skywatch's hands are weighted by `eff` (a key and a weight callable would serve it); no
+     CONTEMPLATE row in `ACT_MIN` (ruled: rows a kind in 7c); `KTownCarry.want_add`, `want_less`, `want_prune` (the
+     wrappers on Skywatch's old shape) have no caller now. The town README's lines on Skywatch (it is "not on them
+     yet") are the master's to update.
+   - Two-day runs, HEAD (7a's tip) and this step in one checkout: the one audit 21 / 2 / 2 (C9 1, I2 6), walking 14.4%,
+     now **22 / 1 / 2** (C9 passes, I2 4), walking 14.0%: 720 people, 2944 meals, 3320 drinks, 2103 errands, 84 porter
+     hauls, 316 cart deliveries, 46 caravan trades. `ktown_test` 235 / 0. Skywatch's own tests against HEAD's: the sim
+     audit 44 / 0 both; news 13 / 0 and talk 17 / 0 both; storage 10 / 0 and money 19 / 0 here (not run on HEAD);
+     items 4 fails both (the staged crate; the team count passes in some runs); unrest 1, law 4 and `skywatch_test` 9 fail on HEAD as here (assets
+     and scenes, not the sim); trade 11 / 1 as on HEAD (the caravans' news trade). In one run before the final code,
+     trade failed one more (`relief comes late`, the Izani's rice 0.76): the test's own staging tells the Izani that
+     the first spare stall ware is dear at home, and when that ware is rice its later rice check sees the test's news.
 8. **The thin layers.** Lizardmen and Warden take the shared crowd and books when they get a real economy; until then
    they are marked as display only.
 
