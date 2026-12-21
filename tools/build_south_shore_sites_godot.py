@@ -1239,7 +1239,16 @@ def build_watch_fort(G: DrawnGroundSampler, cat: KitCatalog, site_key: str, tabl
             {"id": "xw_bronze_field_gun_carriage", "name": f"{pfx}Gun_West", "x": -22.0, "z": sig_z, "y": y_plat + 1.22, "ry": 0.0 if sig_z > 0 else PI},
             {"id": "xw_bronze_field_gun_carriage", "name": f"{pfx}Gun_East", "x": 22.0, "z": sig_z, "y": y_plat + 1.22, "ry": 0.0 if sig_z > 0 else PI},
         ]
-        if site_key != "strongwall":
+        if site_key == "strongwall":
+            masonry.extend([
+                {"x": -67.88, "z": -18.0, "w": 7.6, "d": 16.2, "y0": y_plat - 0.15, "y1": y_plat + 0.03, "mat": "flagstone", "collide": False},
+                {"x": -67.88, "z": -38.0, "w": 8.2, "d": 11.8, "y0": y_plat - 0.15, "y1": y_plat + 0.03, "mat": "flagstone", "collide": False},
+            ])
+            stations.extend([
+                {"id": "xg_strongwall_assay_furnace_rig", "name": "StrongwallAssayFurnace", "x": -67.9, "z": -18.0, "y": y_plat + 0.05, "ry": 0.0},
+                {"id": "xau_sultans_assay_balance_case", "name": "StrongwallAssayBalance", "x": -67.9, "z": -38.0, "y": y_plat + 0.05, "ry": 0.0},
+            ])
+        else:
             stations.append({"id": "frontier_barricade_toll_gate", "name": toll_nm, "x": -108.0, "z": 4.8, "ry": -PI * 0.5})
         setpieces = [
             {"glb": "res://data/xanadu/xanadu_oidong_trailside_kit.glb", "root": "Oidong_CourierRelayStele",
@@ -1251,6 +1260,11 @@ def build_watch_fort(G: DrawnGroundSampler, cat: KitCatalog, site_key: str, tabl
             {"glb": "res://data/props/trade/xw_arrow_sheaf.glb", "root": "",
              "name": f"{pfx}ArrowSheaf", "x": 18.0, "z": sig_z + (-4.0 if sig_z > 0 else 4.0), "y": y_plat, "ry": -0.2, "box": [0.8, 0.9, 0.8]},
         ]
+        if site_key == "strongwall":
+            setpieces.append({
+                "glb": "res://data/props/trade/north_rim_amber_strongbox.glb", "root": "",
+                "name": "StrongwallVaultStrongbox", "x": -55.9, "z": 6.0, "y": y_plat + 0.82, "ry": 0.0, "box": [1.0, 0.8, 0.8],
+            })
         ways = [
             {"cls": "main", "w": 7.0, "pts": [[-195.0, 8.0], [-104.0, 0.0], [0.0, 0.0], [104.0, 0.0], [195.0, -14.0]]},
             {"cls": "side", "w": 5.5, "pts": [[0.0, -36.0], [0.0, 36.0]]},
@@ -1319,9 +1333,10 @@ def build_tempest(G: DrawnGroundSampler, cat: KitCatalog) -> dict:
 
     # Concentric dzong from godot/data/kits/tempest.glb (outer & inner share blueprint origin + barbican at z=+163.45)
     put("tp.outer", "tempest", "xa_tempest_outer", 0.0, 0.0, 0.0, y_plat, walk_through=True, spoke="violet")
-    put("tp.inner", "tempest", "xa_tempest_inner", 0.0, 0.0, 0.0, y_plat, walk_through=True, spoke="violet")
+    # Inner ward sits on top of the 4 m talus (80t-tp-plan-data.js:126: local y=0 -> world y_plat + 4.0)
+    put("tp.inner", "tempest", "xa_tempest_inner", 0.0, 0.0, 0.0, y_plat + 4.0, walk_through=True, spoke="violet")
     # Hosted Qiblai great monastery inside the inner ward (tempest_plan.json: rect [-20,32,-26,26], y=4, gate facing east/+z)
-    put("tp.monastery", "qiblai", "qb_monastery", 0.0, 0.0, 0.0, y_plat + 4.0, walk_through=True, spoke="violet")
+    put("tp.monastery", "qiblai", "qb_monastery", 0.0, 0.0, 0.0, y_plat + 4.0, spoke="violet")
 
     # Outer skirt retaining plinth along the crest drop
     masonry.append({"x": 0.0, "z": -146.0, "w": 212.0, "d": 4.0, "y0": y_plat - 26.0, "y1": y_plat + 0.1, "batter": 0.12, "mat": "terrace_stone"})
@@ -1351,9 +1366,13 @@ def build_tempest(G: DrawnGroundSampler, cat: KitCatalog) -> dict:
         "lots": lots,
         "boats": [],
         "masonry": masonry,
-        "stairs": [],
+        "stairs": [
+            {"a": [0.0, 64.0], "b": [0.0, 42.0], "y0": y_plat + 0.05, "y1": y_plat + 4.0, "w": 3.8},
+        ],
         "ways": ways,
-        "stations": [],
+        "stations": [
+            {"id": "tempest_archery_butts_and_target_wheel", "name": "TempestArcheryRange", "x": -66.0, "z": 12.0, "y": y_plat + 0.04, "ry": 0.0},
+        ],
         "setpieces": [
             {"glb": "res://data/xanadu/xanadu_oidong_trailside_kit.glb", "root": "Oidong_CourierRelayStele",
              "name": "TempestRelayStele", "x": -12.0, "z": 176.0, "ry": 0.0, "box": [1.8, 2.8, 1.8]},

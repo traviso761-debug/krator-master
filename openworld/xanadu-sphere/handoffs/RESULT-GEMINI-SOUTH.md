@@ -82,10 +82,31 @@
 **Follow-up perf note:** Global world baseline (`TerrainRoot` + `XaFlora` + `MeadowSward`) sits at `37–48 fps` on RTX 5060 Laptop GPU; for Lāitwāl specifically, distance-culling interior `TownFurniture` / `Doors` beyond `120 m` (or testing `chunk_m = 160–220`) is the next win to close the remaining gap to Strongwall/Tempest.
 
 ## 5. Visually Inspected RTX Screenshots (`shots/south-mount/`, git-ignored)
-- Strongwall: `strongwall_noon.png`, `strongwall_dusk.png`, `strongwall_night.png`, `strongwall_gate_noon.png`
-- House of the Tempest: `tempest_noon.png`, `tempest_inner_noon.png`, `tempest_dusk.png`, `tempest_night.png`
-- Lāitwāl: `laitwal_noon.png`, `laitwal_dusk.png`, `laitwal_night.png`, `laitwal_wall_noon.png`, `laitwal_cove_west_dusk.png`
+- Strongwall: `strongwall_noon.png`, `strongwall_dusk.png`, `strongwall_night.png`, `strongwall_gate_noon.png`, `strongwall_assay_interior.png`
+- House of the Tempest: `tempest_noon.png`, `tempest_inner_noon.png`, `tempest_dusk.png`, `tempest_night.png`, `tempest_monastery_interior.png`
+- Lāitwāl: `laitwal_noon.png`, `laitwal_dusk.png`, `laitwal_night.png`, `laitwal_wall_noon.png`, `laitwal_cove_west_dusk.png`, `laitwal_assay_hall_interior.png`, `laitwal_house_interior.png`
 
-## 6. Files Changed / Added in This Commit
-- Modified: `godot/krator/multikit_city.gd`, `godot/xsphere/xs_lake_town_build.gd`, `godot/xanadu/xa_south_sites_town.gd`, `godot/xanadu/xa_lightwall_mount.gd`, `godot/xanadu_open.gd`, `godot/tests/xs_south_shore_sites_walk_test.gd`, `godot/tests/xanadu_open_perf.gd`, `tools/build_south_shore_sites_godot.py`, `godot/data/south-sites/manifest.json`
-- New: `settlements/lightwall/world/lay_town.js`, `godot/xanadu/xa_lightwall_town.gd`, `godot/tests/xanadu_lightwall_test.gd`, `godot/data/south-sites/{strongwall,tempest}-{ground.bin,ground.json,laid.json}`, `godot/data/lightwall/town-{ground.bin,ground.json,laid.json}`, `openworld/xanadu-sphere/handoffs/RESULT-GEMINI-SOUTH.md`
+## 6. Interiors Wired (Follow-Up Pass)
+- **Open-world runtime wiring (`godot/xanadu_open.gd`, `godot/xsphere/xs_lake_town_build.gd`, `godot/xanadu/xa_furnish.gd`):**
+  - Added `lightwall_mount` to `_mount_all_basin_towns()`, `_step_mount_all_queue()`, `_active_city_roots()` (enabling `KitDoors` + `KitLighting`), and `_register_town_grass_paving()`.
+  - Updated `XsLakeTownBuild.build_buildings` to keep `XaRooms.add_colliders` enabled for any `walk_through` lot whose prototype is hollow (`XaRooms.walkable(...)`).
+  - Added `res://data/lightwall/kits` to `XaFurnish.KIT_DIRS` and mapped 8 `gz-*` Glazier wall fronts in `XaFurnish.ROOMS`.
+- **Strongwall (`sxan7r1sln`):**
+  - Added `xg_strongwall_assay_furnace_rig` (`(-67.9, -18.0)`), `xau_sultans_assay_balance_case` (`(-67.9, -38.0)`), `StrongwallVaultStrongbox` (`(-55.9, 6.0)`), and two non-colliding `flagstone` slabs (`y_plat - 0.15 .. y_plat + 0.03`) under `assay_furnace_hall` and `assay_weighing_hall` (stations seated flush at `y_plat + 0.05`).
+  - Rewrote `XaSouthSitesTown._open_gate_portals()` to iterate `door_rig["doors"]` directly (updating both `ent` and `ent["rec"]` for lazy & eager doors), opening only `h >= 4.0` gate portals on `xa_fort_march`/`xa_tempest_outer`/`xa_tempest_inner` while unlocking all smaller room doors for interactive `E`. Verified `413` furniture pieces, `locked=0`.
+- **House of the Tempest (`stempest0001`):**
+  - Shared hard-linked `godot/data/kits/tempest.glb` is non-hollow (`0/98`, `0/10` open), so Tempest's walkable furnished interior is its hollow 22-room **Violet Great Monastery (`qiblai:qb_monastery`)** (`hollow_lots=1`, `225` furniture pieces, `locked=0`).
+  - Raised `tp.inner` to `y_plat + 4.0` atop the 4 m talus, clipped duplicate barbican verts from BOTH `xa_tempest_outer#0` and `xa_tempest_inner#0` (`barbican_fixed=8980`), added the dressed-stone Utse inner-gate passage stair (`[0,64] -> [0,42]`, `y_plat+0.05 -> y_plat+4.0`), added the `InnerTalusDeck` collider (`96×4×97`, top flush at `y0+4.0`), added `tempest_archery_butts_and_target_wheel`, and replaced `mmi.multimesh.duplicate()` with fresh `MultiMesh` copies (`0` `set_buffer` errors).
+- **Lāitwāl (`slaitwal0001`):**
+  - Raised bench lot seating in `settlements/lightwall/world/lay_town.js` from `H - 0.1` to `H + 0.12` (727 lots; zero terrain showing inside furnished houses).
+  - Unlocked all `1,000` `door_rig["doors"]` entries (`locked=0`) and built `GlazierGlassworksAssayHall` on Stair Foot Plaza (`0, -96.53, -238`) with `lightwall_moonglass_kiln`, `lightwall_lapidary_wheel`, 5 sanitized runtime GLBs (`0` trimesh), and `XaFurnish` props (blue `xanadu_common_hearth` tucked on the west bay leaving the central azure carpet unobstructed).
+- **Interiors verification:**
+  - `xanadu_lightwall_test.gd`: **all PASS, 0 FAIL** (`hollow_lots=379`, `furniture_pieces=14387`, `doors=1000 locked=0`, `trimesh=0`, `max_err=0.050 m`).
+  - `xs_south_shore_sites_walk_test.gd -- --only-south`: **34 PASS, 0 FAIL** (Utse stair -> inner talus -> `qb_monastery` threshold walk PASS, `0` `set_buffer` errors).
+  - `xa_furnish_test.gd`: **exit 0**; `lightwall_test.gd`: **11 passed, 0 failed**.
+  - `--check-only`: **7/7 OK**.
+  - Visually inspected all 5 RTX interior/overview shots + 2 re-rendered polish shots (`strongwall_assay_interior.png`, `laitwal_assay_hall_interior.png`).
+
+## 7. Files Changed / Added in This Branch
+- Prior mount commit (`000dcf027`): `godot/krator/multikit_city.gd`, `godot/xsphere/xs_lake_town_build.gd`, `godot/xanadu/xa_south_sites_town.gd`, `godot/xanadu/xa_lightwall_mount.gd`, `godot/xanadu_open.gd`, `godot/tests/xs_south_shore_sites_walk_test.gd`, `godot/tests/xanadu_open_perf.gd`, `tools/build_south_shore_sites_godot.py`, `godot/data/south-sites/*`, `settlements/lightwall/world/lay_town.js`, `godot/xanadu/xa_lightwall_town.gd`, `godot/tests/xanadu_lightwall_test.gd`, `godot/data/lightwall/town-*`, `openworld/xanadu-sphere/handoffs/RESULT-GEMINI-SOUTH.md`
+- Interiors commit: `godot/xanadu_open.gd`, `godot/xsphere/xs_lake_town_build.gd`, `godot/xanadu/xa_furnish.gd`, `godot/xanadu/xa_south_sites_town.gd`, `godot/xanadu/xa_lightwall_town.gd`, `godot/tests/xanadu_lightwall_test.gd`, `godot/tests/xs_south_shore_sites_walk_test.gd`, `tools/build_south_shore_sites_godot.py`, `godot/data/south-sites/{manifest.json,strongwall-laid.json,tempest-laid.json}`, `settlements/lightwall/world/lay_town.js`, `godot/data/lightwall/town-{laid.json,ground.json,ground.bin}`, `openworld/xanadu-sphere/handoffs/RESULT-GEMINI-SOUTH.md`

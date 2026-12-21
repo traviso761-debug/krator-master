@@ -45,7 +45,7 @@
       "w": 126.0,
       "d": 170.0,
       "h": 30.0,
-      "y": -298.0,
+      "y": -294.0,
       "y_mode": "abs",
       "walk_through": true,
       "spoke": "violet"
@@ -63,7 +63,6 @@
       "h": 28.0,
       "y": -294.0,
       "y_mode": "abs",
-      "walk_through": true,
       "spoke": "violet"
     }
   ],
@@ -80,7 +79,21 @@
       "mat": "terrace_stone"
     }
   ],
-  "stairs": [],
+  "stairs": [
+    {
+      "a": [
+        0.0,
+        64.0
+      ],
+      "b": [
+        0.0,
+        42.0
+      ],
+      "y0": -297.95,
+      "y1": -294.0,
+      "w": 3.8
+    }
+  ],
   "ways": [
     {
       "cls": "main",
@@ -119,7 +132,16 @@
       ]
     }
   ],
-  "stations": [],
+  "stations": [
+    {
+      "id": "tempest_archery_butts_and_target_wheel",
+      "name": "TempestArcheryRange",
+      "x": -66.0,
+      "z": 12.0,
+      "y": -297.96,
+      "ry": 0.0
+    }
+  ],
   "setpieces": [
     {
       "glb": "res://data/xanadu/xanadu_oidong_trailside_kit.glb",

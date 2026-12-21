@@ -219,51 +219,75 @@ func build(parent: Node3D, city: KratorMultikitCity, ext_height: Callable = Call
 	return st
 
 
-## Swing gatehouse & walk-through fortress portal leaves open (`KitDoors._pose_entry`) and clear blocking `DoorBody` colliders
-## so public monastery gates & march fortress portals are physically and visually open.
+## Swing gatehouse & walk-through fortress portal leaves open (`door_rig["doors"]`, both lazy & eager)
+## and unlock room doors so interactive `E` works across Strongwall, Tempest (`qb_monastery`), and watch forts.
 func _open_gate_portals(parent: Node3D, bldg_lots: Array) -> int:
 	var bldgs := parent.get_node_or_null("Buildings")
 	if bldgs == null:
 		return 0
-	var gate_lots: Array = []
-	for L_v: Variant in bldg_lots:
-		var L: Dictionary = L_v
-		if bool(L.get("gate", false)) or bool(L.get("walk_through", false)):
-			gate_lots.append(L)
-	if gate_lots.is_empty():
+	if not bldgs.has_meta("door_rig"):
 		return 0
+	var drig: Dictionary = bldgs.get_meta("door_rig")
+	var doors_arr: Array = drig.get("doors", [])
+	if doors_arr.is_empty():
+		return 0
+	var compound_keys := ["xa_fort_march", "xa_tempest_outer", "xa_tempest_inner"]
 	var opened := 0
-	for sb_n: Node in bldgs.find_children("*", "StaticBody3D", true, false):
-		var sb := sb_n as StaticBody3D
-		if not sb.has_meta("krator_door_entry"):
+	for ent_v: Variant in doors_arr:
+		if not (ent_v is Dictionary):
 			continue
-		var ent: Dictionary = sb.get_meta("krator_door_entry")
+		var ent: Dictionary = ent_v
 		var rec: Dictionary = ent.get("rec", {})
-		var at_arr: Array = rec.get("at", [])
-		if at_arr.size() < 3:
-			continue
-		var dp := Vector2(float(at_arr[0]), float(at_arr[2]))
 		var eid := str(ent.get("id", ""))
-		for L_v: Variant in gate_lots:
+		var at_arr: Array = rec.get("at", [])
+		var matched_lot: Dictionary = {}
+		for L_v: Variant in bldg_lots:
 			var L: Dictionary = L_v
 			var lid := str(L.get("id", ""))
-			var matched := lid != "" and eid.begins_with(lid + "_d")
-			if not matched:
+			if lid != "" and eid.begins_with(lid + "_d"):
+				matched_lot = L
+				break
+		if matched_lot.is_empty() and at_arr.size() >= 3:
+			var dp := Vector2(float(at_arr[0]), float(at_arr[2]))
+			for L_v: Variant in bldg_lots:
+				var L: Dictionary = L_v
+				if not (bool(L.get("gate", false)) or bool(L.get("walk_through", false))):
+					continue
 				var d := dp - Vector2(float(L["x"]), float(L["z"]))
 				var ry := float(L.get("ry", 0.0))
 				var ca := cos(ry)
 				var sa := sin(ry)
 				var ux := absf(d.x * ca - d.y * sa)
 				var uz := absf(d.x * sa + d.y * ca)
-				matched = ux <= float(L.get("w", 10.0)) * 0.62 + 2.0 and uz <= float(L.get("d", 10.0)) * 0.62 + 2.0
-			if matched:
-				ent["locked"] = false
-				ent["open"] = 1.0
-				ent["target"] = 1.0
+				if ux <= float(L.get("w", 10.0)) * 0.62 + 2.0 and uz <= float(L.get("d", 10.0)) * 0.62 + 2.0:
+					matched_lot = L
+					break
+		# Unlock all site doors (keeps interior room doors interactive via E)
+		rec["locked"] = false
+		ent["locked"] = false
+		ent["pass_open"] = true
+		var is_gate := bool(matched_lot.get("gate", false))
+		var is_wt := bool(matched_lot.get("walk_through", false))
+		var lkey := str(matched_lot.get("key", ent.get("piece_key", "")))
+		var should_open := false
+		if is_gate:
+			should_open = true
+		elif is_wt:
+			if lkey in compound_keys:
+				should_open = float(rec.get("h", 0.0)) >= 4.0
+			else:
+				should_open = true
+		if should_open:
+			rec["open"] = 1.0
+			ent["open"] = 1.0
+			ent["target"] = 1.0
+			var dn: Variant = ent.get("node")
+			if dn != null and is_instance_valid(dn):
 				KitDoors._pose_entry(ent)
-				sb.collision_layer = 0
-				opened += 1
-				break
+			var sb_v: Variant = ent.get("body")
+			if sb_v is StaticBody3D and is_instance_valid(sb_v):
+				(sb_v as StaticBody3D).collision_layer = 0
+			opened += 1
 	return opened
 
 
@@ -872,8 +896,19 @@ static func recolor_spoke_lots(parent: Node3D, lots: Array) -> int:
 				new_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrs)
 				new_mesh.surface_set_material(si, mat)
 		if new_mesh != null:
-			var mm_dup := mmi.multimesh.duplicate() as MultiMesh
+			var mm_src := mmi.multimesh
+			var mm_dup := MultiMesh.new()
+			mm_dup.transform_format = mm_src.transform_format
+			mm_dup.use_colors = mm_src.use_colors
+			mm_dup.use_custom_data = mm_src.use_custom_data
 			mm_dup.mesh = new_mesh
+			mm_dup.instance_count = mm_src.instance_count
+			for ii in range(mm_src.instance_count):
+				mm_dup.set_instance_transform(ii, mm_src.get_instance_transform(ii))
+				if mm_src.use_colors:
+					mm_dup.set_instance_color(ii, mm_src.get_instance_color(ii))
+				if mm_src.use_custom_data:
+					mm_dup.set_instance_custom_data(ii, mm_src.get_instance_custom_data(ii))
 			mmi.multimesh = mm_dup
 	return recolored
 
@@ -884,13 +919,18 @@ func _fix_tempest_barbican(parent: Node3D) -> int:
 	var bldgs := parent.get_node_or_null("Buildings")
 	if bldgs == null:
 		return 0
-	var pfx := ("tempest:xa_tempest_outer#0").validate_node_name()
+	var pfxs := [("tempest:xa_tempest_outer#0").validate_node_name(), ("tempest:xa_tempest_inner#0").validate_node_name()]
 	var clipped_tris := 0
 	for n: Node in bldgs.find_children("*", "MultiMeshInstance3D", true, false):
 		var mmi := n as MultiMeshInstance3D
 		if mmi.multimesh == null or not (mmi.multimesh.mesh is ArrayMesh):
 			continue
-		if not (mmi.name.begins_with(pfx + "_s") or mmi.name == pfx):
+		var pfx_hit := false
+		for pfx: String in pfxs:
+			if mmi.name.begins_with(pfx + "_s") or mmi.name == pfx:
+				pfx_hit = true
+				break
+		if not pfx_hit:
 			continue
 		var src_mesh := mmi.multimesh.mesh as ArrayMesh
 		var new_mesh: ArrayMesh = null
@@ -1001,9 +1041,20 @@ func _fix_tempest_barbican(parent: Node3D) -> int:
 			if new_mesh.get_surface_count() == 0:
 				mmi.visible = false
 			else:
-				var mm_dup := mmi.multimesh.duplicate() as MultiMesh
-				mm_dup.mesh = new_mesh
-				mmi.multimesh = mm_dup
+				var mm_src2 := mmi.multimesh
+				var mm_dup2 := MultiMesh.new()
+				mm_dup2.transform_format = mm_src2.transform_format
+				mm_dup2.use_colors = mm_src2.use_colors
+				mm_dup2.use_custom_data = mm_src2.use_custom_data
+				mm_dup2.mesh = new_mesh
+				mm_dup2.instance_count = mm_src2.instance_count
+				for ii2 in range(mm_src2.instance_count):
+					mm_dup2.set_instance_transform(ii2, mm_src2.get_instance_transform(ii2))
+					if mm_src2.use_colors:
+						mm_dup2.set_instance_color(ii2, mm_src2.get_instance_color(ii2))
+					if mm_src2.use_custom_data:
+						mm_dup2.set_instance_custom_data(ii2, mm_src2.get_instance_custom_data(ii2))
+				mmi.multimesh = mm_dup2
 
 	# Build solid-flanked, front-opening barbican centered at x=0, z=162.0
 	var mats: Dictionary = XaPbrMaterials.get_palette()
@@ -1099,6 +1150,14 @@ func _fix_tempest_barbican(parent: Node3D) -> int:
 		cs_p.shape = bs_p
 		cs_p.position = Vector3(sx * 5.9, y0 + 4.3, 162.0)
 		body.add_child(cs_p)
+	# Inner ward talus deck collider (top flush at y0 + 4.0) so walking off the Utse stair crosses into qb_monastery cleanly
+	var cs_talus := CollisionShape3D.new()
+	cs_talus.name = "InnerTalusDeck"
+	var bs_talus := BoxShape3D.new()
+	bs_talus.size = Vector3(96.0, 4.0, 97.0)
+	cs_talus.shape = bs_talus
+	cs_talus.position = Vector3(0.0, y0 + 2.0, -6.5)
+	body.add_child(cs_talus)
 	barb.add_child(body)
 	parent.add_child(barb)
 	return clipped_tris

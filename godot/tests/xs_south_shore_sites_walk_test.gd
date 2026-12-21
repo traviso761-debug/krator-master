@@ -261,6 +261,8 @@ func _run_audits() -> void:
 			[[-132, 2], [-88, 0], [-40, 0], [0, 0], [56, 0], [98, 0]]],
 		["tempest", "House of the Tempest: Barbican Approach -> Main Gate -> Outer Muster Court",
 			[[0, 198], [0, 165], [0, 136], [0, 108]]],
+		["tempest", "House of the Tempest: Outer Muster -> Utse Stair -> Inner Talus Court -> Monastery",
+			[[0, 108], [0, 64], [0, 42], [0, 34], [0, 28]]],
 	]
 
 	var only_site := ""
@@ -305,6 +307,37 @@ func _run_audits() -> void:
 			"reached=%s ticks=%d y=[%.1f..%.1f] end=%s hit=%s" % [
 				str(res["reached"]), int(res["ticks"]), float(res["min_y"]), float(res["max_y"]),
 				str(res["end_pos"]), str(res.get("hit_collider", ""))])
+		if skey == "strongwall" and not mounted_checked.has("_sw_checked"):
+			mounted_checked["_sw_checked"] = true
+			var sw_nd: Node3D = S["node"]
+			var sw_built: Dictionary = ((south_mount.get("stats") as Dictionary)["built"] as Dictionary).get(skey, {})
+			var has_furn := sw_nd != null and sw_nd.find_child("StrongwallAssayFurnace", true, false) != null
+			var has_bal := sw_nd != null and sw_nd.find_child("StrongwallAssayBalance", true, false) != null
+			var has_box := sw_nd != null and sw_nd.find_child("StrongwallVaultStrongbox", true, false) != null
+			var sw_b := sw_nd.get_node_or_null("Buildings") if sw_nd != null else null
+			var sw_drig: Dictionary = sw_b.get_meta("door_rig", {}) if (sw_b != null and sw_b.has_meta("door_rig")) else {}
+			var sw_locked := 0
+			for e_v: Variant in (sw_drig.get("doors", []) as Array):
+				var e: Dictionary = e_v
+				if str(e.get("piece_key", "")) == "xa_fort_march" and (bool(e.get("locked", false)) or bool((e.get("rec", {}) as Dictionary).get("locked", false))):
+					sw_locked += 1
+			ok("Strongwall assay stations, strongbox, furniture (>200) & 0 locked xa_fort_march doors",
+				has_furn and has_bal and has_box and int(sw_built.get("furniture_pieces", 0)) > 200 and sw_locked == 0,
+				"furn=%s bal=%s box=%s pieces=%s locked=%d" % [str(has_furn), str(has_bal), str(has_box), str(sw_built.get("furniture_pieces", 0)), sw_locked])
+		if skey == "tempest" and label.contains("Monastery"):
+			var tp_nd: Node3D = S["node"]
+			var tp_built: Dictionary = ((south_mount.get("stats") as Dictionary)["built"] as Dictionary).get(skey, {})
+			var has_arch := tp_nd != null and tp_nd.find_child("TempestArcheryRange", true, false) != null
+			var tp_b := tp_nd.get_node_or_null("Buildings") if tp_nd != null else null
+			var tp_drig: Dictionary = tp_b.get_meta("door_rig", {}) if (tp_b != null and tp_b.has_meta("door_rig")) else {}
+			var tp_locked := 0
+			for e_v: Variant in (tp_drig.get("doors", []) as Array):
+				var e: Dictionary = e_v
+				if str(e.get("piece_key", "")) == "qb_monastery" and (bool(e.get("locked", false)) or bool((e.get("rec", {}) as Dictionary).get("locked", false))):
+					tp_locked += 1
+			ok("Tempest archery station, hollow qb_monastery (>=1), furniture (>40) & 0 locked monastery doors",
+				has_arch and int(tp_built.get("hollow_lots", 0)) >= 1 and int(tp_built.get("furniture_pieces", 0)) > 40 and tp_locked == 0,
+				"arch=%s hollow=%s pieces=%s locked=%d" % [str(has_arch), str(tp_built.get("hollow_lots", 0)), str(tp_built.get("furniture_pieces", 0)), tp_locked])
 
 	if OS.get_cmdline_user_args().has("--only-south"):
 		audit_done = true

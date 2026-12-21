@@ -131,7 +131,7 @@ func _run() -> void:
 		var lz := float(L["z"])
 		var ly := datum_m + float(L["y"])
 		var gh := float(region.call("height_at", seat_sc.x + lx, seat_sc.y + lz))
-		var err := absf(ly - (gh - 0.1))
+		var err := absf(ly - (gh + 0.12))
 		if err > max_bench_err:
 			max_bench_err = err
 			worst = str(L.get("id", ""))
@@ -144,6 +144,33 @@ func _run() -> void:
 	# Verify colliders & flora keep-out
 	var col_n := nd.find_children("*", "CollisionShape3D", true, false).size() if nd != null else 0
 	ok("collision shapes present across built city", col_n >= 400, "colliders=%d" % col_n)
+
+	# Verify Lāitwāl hero Assay Hall interior, stations, 0 trimesh, unlocked doors & city furniture
+	var hero_root := nd.get_node_or_null("LaitwalHeroInteriors") if nd != null else null
+	var has_hall := hero_root != null and hero_root.get_node_or_null("GlazierGlassworksAssayHall_Floor") != null
+	var has_kiln := hero_root != null and hero_root.get_node_or_null("LaitwalMoonglassKiln") != null
+	var has_wheel := hero_root != null and hero_root.get_node_or_null("LaitwalLapidaryWheel") != null
+	var trimesh_n := 0
+	if hero_root != null:
+		for cs_v: Variant in hero_root.find_children("*", "CollisionShape3D", true, false):
+			if (cs_v as CollisionShape3D).shape is ConcavePolygonShape3D:
+				trimesh_n += 1
+	ok("GlazierGlassworksAssayHall + kiln + lapidary wheel built with 0 trimesh",
+		has_hall and has_kiln and has_wheel and trimesh_n == 0,
+		"hall=%s kiln=%s wheel=%s trimesh=%d hi=%s" % [str(has_hall), str(has_kiln), str(has_wheel), trimesh_n, str(st.get("hero_interiors", {}))])
+	var bldgs_lw := nd.get_node_or_null("Buildings") if nd != null else null
+	var drig_lw: Dictionary = bldgs_lw.get_meta("door_rig", {}) if (bldgs_lw != null and bldgs_lw.has_meta("door_rig")) else {}
+	var doors_lw: Array = drig_lw.get("doors", [])
+	var locked_lw := 0
+	for ent_v: Variant in doors_lw:
+		if bool((ent_v as Dictionary).get("locked", false)) or bool(((ent_v as Dictionary).get("rec", {}) as Dictionary).get("locked", false)):
+			locked_lw += 1
+	ok("Laitwal door_rig has > 200 doors and 0 locked",
+		doors_lw.size() > 200 and locked_lw == 0,
+		"doors=%d locked=%d" % [doors_lw.size(), locked_lw])
+	ok("Laitwal bench interiors furnished (> 10000 pieces)",
+		int(st.get("furniture_pieces", 0)) > 10000,
+		"furniture_pieces=%s" % str(st.get("furniture_pieces", 0)))
 
 	var fake_obj := RefCounted.new()
 	var sc := GDScript.new()

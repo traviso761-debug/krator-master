@@ -1817,6 +1817,8 @@ func _mount_all_basin_towns() -> void:
 			union_lots.append_array((((U_v as Dictionary)["town"]) as Dictionary).get("lots", []) as Array)
 	if south_sites_mount != null:
 		union_lots.append_array(south_sites_mount.get("_all_proto_lots") as Array)
+	if lightwall_mount != null:
+		union_lots.append_array(lightwall_mount.get("_all_proto_lots") as Array)
 	for m_laid: Variant in [erehwon_mount, pher_mount, thalaba_mount, caves_of_ice_mount]:
 		if m_laid != null:
 			var ld: Dictionary = (m_laid as RefCounted).get("laid")
@@ -1826,7 +1828,7 @@ func _mount_all_basin_towns() -> void:
 	shared_city.enable_lighting = false
 	shared_city.enable_fixtures = false
 	shared_city.birdseye_lightweight = true
-	for m: Variant in [lake_towns, south_sites_mount, erehwon_mount, pher_mount, thalaba_mount, caves_of_ice_mount]:
+	for m: Variant in [lake_towns, south_sites_mount, lightwall_mount, erehwon_mount, pher_mount, thalaba_mount, caves_of_ice_mount]:
 		if m != null:
 			(m as RefCounted).set("auto", false)
 			(m as RefCounted).set("_city", shared_city)
@@ -1838,6 +1840,8 @@ func _mount_all_basin_towns() -> void:
 		_mount_all_queue.append(["pher", ""])
 	if thalaba_mount != null:
 		_mount_all_queue.append(["thalaba", ""])
+	if lightwall_mount != null:
+		_mount_all_queue.append(["lightwall", ""])
 	if south_sites_mount != null:
 		for S_v: Variant in (south_sites_mount.get("sites") as Array):
 			_mount_all_queue.append(["south", str((S_v as Dictionary)["key"])])
@@ -1866,6 +1870,9 @@ func _step_mount_all_queue(per_frame: int = 2) -> void:
 			"thalaba":
 				if thalaba_mount != null:
 					thalaba_mount.call("mount_now")
+			"lightwall":
+				if lightwall_mount != null:
+					lightwall_mount.call("mount_now")
 			"south":
 				if south_sites_mount != null:
 					south_sites_mount.call("mount_now", k)
@@ -1874,7 +1881,7 @@ func _step_mount_all_queue(per_frame: int = 2) -> void:
 					lake_towns.call("mount_now", k)
 		n += 1
 	if _mount_all_queue.is_empty():
-		for m2: Variant in [lake_towns, south_sites_mount, erehwon_mount, pher_mount, thalaba_mount, caves_of_ice_mount]:
+		for m2: Variant in [lake_towns, south_sites_mount, lightwall_mount, erehwon_mount, pher_mount, thalaba_mount, caves_of_ice_mount]:
 			if m2 != null:
 				(m2 as RefCounted).set("_city", null)
 		_all_towns_mounted = true
@@ -1895,7 +1902,7 @@ func _collect_city_roots_in(nd: Node3D, out: Array) -> void:
 func _active_city_roots() -> Array:
 	var out: Array = []
 	var ref_p := walker.global_position if (walk_mode and walker != null) else (cam.global_position if cam != null else Vector3.ZERO)
-	for m: Variant in [erehwon_mount, caves_of_ice_mount, pher_mount, thalaba_mount]:
+	for m: Variant in [erehwon_mount, caves_of_ice_mount, pher_mount, thalaba_mount, lightwall_mount]:
 		if m != null:
 			var nd := (m as RefCounted).get("node") as Node3D
 			if nd != null and is_instance_valid(nd) and nd.global_position.distance_to(ref_p) < 2200.0:
@@ -1929,7 +1936,7 @@ func _register_town_grass_paving(smp: RefCounted) -> void:
 			var T: Dictionary = T_v
 			var t_d: Dictionary = T["town"]
 			smp.call("register_settlement_paving", T["xf"], t_d.get("lots", []) as Array, t_d.get("ways", []) as Array, T["pin"])
-	for m_s: Variant in [erehwon_mount, caves_of_ice_mount, pher_mount, thalaba_mount]:
+	for m_s: Variant in [erehwon_mount, caves_of_ice_mount, pher_mount, thalaba_mount, lightwall_mount]:
 		if m_s != null:
 			var ld: Dictionary = (m_s as RefCounted).get("laid")
 			var all_l: Array = (ld.get("lots", []) as Array).duplicate()

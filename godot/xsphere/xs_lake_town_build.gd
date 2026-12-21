@@ -255,7 +255,7 @@ static func build_buildings(parent: Node3D, lots: Array, city: KratorMultikitCit
 				body.add_child(gd_cs)
 				nb += 1
 			continue
-		if bool(L.get("walk_through", false)) and not str(L.get("key", "")).begins_with("xa_fort_"):
+		if bool(L.get("walk_through", false)) and not XaRooms.walkable(str(L.get("key", "")), int(L.get("v", 0))):
 			continue
 		var nr := XaRooms.add_colliders(L, body)
 		if nr > 0:

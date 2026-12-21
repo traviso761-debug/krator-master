@@ -11,6 +11,9 @@ extends RefCounted
 const XsLakeTownBuild := preload("res://xsphere/xs_lake_town_build.gd")
 const XaSouthSitesTown := preload("res://xanadu/xa_south_sites_town.gd")
 const XaPbrMaterials := preload("res://xanadu/xa_pbr_materials.gd")
+const XaInteriorBuilder := preload("res://xanadu/xa_interior_builder.gd")
+const XaFurnish := preload("res://xanadu/xa_furnish.gd")
+const XaCavesOfIceTown := preload("res://xanadu/xa_caves_of_ice_town.gd")
 const KLampGlow := preload("res://krator/lamp_glow.gd")
 
 const DATA_DIR := "res://data/lightwall"
@@ -117,12 +120,14 @@ func build(parent: Node3D, city: KratorMultikitCity, ext_height: Callable = Call
 	var ways: Array = laid.get("ways", [])
 
 	var st := XsLakeTownBuild.build_buildings(parent, plots, city, h_fn, ways)
+	st["unlocked_doors"] = _unlock_all_doors(parent)
 	st["spoke_recolored"] = XaSouthSitesTown.recolor_spoke_lots(parent, plots)
 	st["ways"] = XsLakeTownBuild.build_ways(parent, ways, h_fn, plots)
 	st["wall_bands"] = _build_wall_rock(parent)
 	st["fields"] = _build_fields(parent, h_fn)
 	st["cove_water"] = false
 	st["lamps"] = _build_lamp_posts(parent, h_fn)
+	st["hero_interiors"] = _build_hero_interiors(parent, h_fn)
 
 	var blots := boat_lots()
 	if not blots.is_empty():
@@ -316,3 +321,111 @@ static func add_lamp_lights(town_node: Node3D, laid_doc: Dictionary, h_fn: Calla
 		heads.append(Vector3(lx, float(h_fn.call(lx, lz)) + 3.68, lz))
 	KLampGlow.attach(town_node, heads)
 	return heads.size()
+
+
+func _unlock_all_doors(parent: Node3D) -> int:
+	var bldgs := parent.get_node_or_null("Buildings")
+	if bldgs == null or not bldgs.has_meta("door_rig"):
+		return 0
+	var drig: Dictionary = bldgs.get_meta("door_rig")
+	var doors_arr: Array = drig.get("doors", [])
+	var n := 0
+	for ent_v: Variant in doors_arr:
+		if not (ent_v is Dictionary):
+			continue
+		var ent: Dictionary = ent_v
+		var rec: Dictionary = ent.get("rec", {})
+		rec["locked"] = false
+		ent["locked"] = false
+		ent["pass_open"] = true
+		n += 1
+	return n
+
+
+## Stair Foot Plaza Glazier Glassworks & Opal Fifth Assay Hall (matching `lw_town.gd`),
+## with hero stations, sanitized runtime GLBs (0 trimesh), and `XaFurnish` interior props.
+func _build_hero_interiors(parent: Node3D, h_fn: Callable) -> Dictionary:
+	var interiors_root := Node3D.new()
+	interiors_root.name = "LaitwalHeroInteriors"
+	parent.add_child(interiors_root)
+
+	var ibody := StaticBody3D.new()
+	ibody.name = "LaitwalInteriorColliders"
+	interiors_root.add_child(ibody)
+
+	var mats: Dictionary = XaPbrMaterials.get_palette().duplicate()
+	var hlp := XaPbrMaterials.get_helper()
+	if hlp != null:
+		mats["moonglass"] = hlp.call("make_moonglass_material", 1.35, 1.4)
+
+	var hall_x := 0.0
+	var hall_z := -238.0
+	var hall_y := float(h_fn.call(hall_x, hall_z)) + 0.42
+	var hall_stats := XaInteriorBuilder.build_hall(interiors_root, ibody, {
+		"name": "GlazierGlassworksAssayHall",
+		"origin": Vector3(hall_x, hall_y, hall_z),
+		"w": 20.0, "d": 14.0, "h": 5.8, "plinth_depth": 5.4,
+		"cols_x": 5, "cols_z": 4,
+		"back_wall": "north", "step_sides": ["south"], "side_wainscot": true, "roof_tiers": 2,
+		"floor_mat": "marble_floor", "plinth_mat": "slate_wall", "pillar_mat": "alabaster",
+		"wall_mat": "slate_wall", "mural_mat": "moonglass", "beam_mat": "timber_beam",
+		"soffit_mat": "ganch_plaster", "roof_mat": "celadon_roof", "trim_mat": "bronze_trim",
+		"dado_mat": "teal_tile", "carpet_mat": "azure_cloth",
+	}, mats)
+
+	var stations_placed := 0
+	for st_def: Array in [
+		["lightwall_moonglass_kiln", "LaitwalMoonglassKiln", Vector3(6.0, hall_y + 0.03, -242.6)],
+		["lightwall_lapidary_wheel", "LaitwalLapidaryWheel", Vector3(0.0, hall_y + 0.03, -242.4)],
+	]:
+		var rig: Node3D = KratorHeroStationRig.make(str(st_def[0]), Transform3D(Basis.IDENTITY, st_def[2] as Vector3))
+		if rig != null:
+			rig.name = str(st_def[1])
+			interiors_root.add_child(rig)
+			stations_placed += 1
+
+	var glb_defs := [
+		["res://data/xanadu/gihon_fifth_bullion_scale.glb", "", "OpalFifthAssayScale", Vector3(-3.6, hall_y + 0.03, -239.8), 0.2, Vector3(2.2, 2.2, 1.8)],
+		["res://data/xanadu/xanadu_oidong_trailside_kit.glb", "Laitwal_VeinRegisterAndMoonglassLamp", "AssayVeinRegister", Vector3(-6.8, hall_y + 0.03, -240.2), 0.35, Vector3(2.0, 2.2, 1.6)],
+		["res://data/props/trade/crown_flint_lens_case.glb", "", "AssayLensCase", Vector3(6.6, hall_y + 0.03, -240.0), -0.3, Vector3(1.0, 0.8, 0.8)],
+		["res://data/props/trade/north_rim_amber_strongbox.glb", "", "AssayOpalStrongbox", Vector3(-2.0, hall_y + 0.03, -235.2), 0.1, Vector3(1.0, 0.8, 0.8)],
+		["res://data/props/trade/guild_tool_chest.glb", "", "AssayGlazierTools", Vector3(3.4, hall_y + 0.03, -235.2), 0.0, Vector3(1.0, 0.8, 0.8)],
+	]
+	var glbs_placed := 0
+	for gd: Array in glb_defs:
+		var proto: Node3D = XaCavesOfIceTown.extract_glb_node(str(gd[0]), str(gd[1]))
+		if proto == null:
+			continue
+		XaInteriorBuilder.sanitize_runtime_gltf(proto)
+		proto.name = str(gd[2])
+		var pos := gd[3] as Vector3
+		var ry := float(gd[4])
+		proto.position = pos
+		proto.rotation = Vector3(0.0, ry, 0.0)
+		interiors_root.add_child(proto)
+		var bsz := gd[5] as Vector3
+		var cs := CollisionShape3D.new()
+		var bs := BoxShape3D.new()
+		bs.size = bsz
+		cs.shape = bs
+		cs.transform = Transform3D(Basis(Vector3.UP, ry), pos + Vector3(0.0, bsz.y * 0.5, 0.0))
+		ibody.add_child(cs)
+		glbs_placed += 1
+
+	var prop_recs := [
+		{"key": "xanadu_court_council_table", "x": hall_x + 3.2, "y": hall_y + 0.03, "z": hall_z - 1.4, "ry": 0.0},
+		{"key": "xanadu_trade_display", "x": hall_x + 6.4, "y": hall_y + 0.03, "z": hall_z + 2.0, "ry": -1.57},
+		{"key": "xanadu_trade_bin", "x": hall_x - 6.8, "y": hall_y + 0.03, "z": hall_z + 2.4, "ry": 0.0},
+		{"key": "xanadu_common_hearth", "x": hall_x - 6.6, "y": hall_y + 0.03, "z": hall_z + 0.2, "ry": 1.57},
+		{"key": "xanadu_court_lamp", "x": hall_x - 6.2, "y": hall_y + 0.03, "z": hall_z + 4.4, "ry": 0.0},
+		{"key": "xanadu_court_lamp", "x": hall_x + 6.2, "y": hall_y + 0.03, "z": hall_z + 4.4, "ry": 0.0},
+	]
+	var fz := XaFurnish.new()
+	fz.draw(interiors_root, prop_recs, "AssayHallFurniture", false, 80.0)
+	return {
+		"hall_origin": [hall_x, hall_y, hall_z],
+		"hall_meshes": int(hall_stats.get("meshes", 0)),
+		"stations": stations_placed,
+		"glbs": glbs_placed,
+		"props": int(fz.stats.get("pieces", prop_recs.size())),
+	}

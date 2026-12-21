@@ -234,7 +234,7 @@ function addLot(rec, checkOverlap, pad) {
   const ry = rec.ry || 0;
   const bb = rectAABB(rec.x, rec.z, w, d, ry);
   if (checkOverlap && hitsBox(bb, pad)) return false;
-  const y = rec.y != null ? rec.y : H(rec.x, rec.z) - 0.1;
+  const y = rec.y != null ? rec.y : H(rec.x, rec.z) + 0.12;
   const out = Object.assign({}, rec, {
     v: Number(sp.v),
     x: +rec.x.toFixed(2),

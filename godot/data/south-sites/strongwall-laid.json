@@ -114,6 +114,26 @@
       "y0": -275.0,
       "y1": -271.8,
       "mat": "slate_wall"
+    },
+    {
+      "x": -67.88,
+      "z": -18.0,
+      "w": 7.6,
+      "d": 16.2,
+      "y0": -273.15,
+      "y1": -272.97,
+      "mat": "flagstone",
+      "collide": false
+    },
+    {
+      "x": -67.88,
+      "z": -38.0,
+      "w": 8.2,
+      "d": 11.8,
+      "y0": -273.15,
+      "y1": -272.97,
+      "mat": "flagstone",
+      "collide": false
     }
   ],
   "stairs": [],
@@ -183,6 +203,22 @@
       "z": -78.0,
       "y": -271.78,
       "ry": 3.141592653589793
+    },
+    {
+      "id": "xg_strongwall_assay_furnace_rig",
+      "name": "StrongwallAssayFurnace",
+      "x": -67.9,
+      "z": -18.0,
+      "y": -272.95,
+      "ry": 0.0
+    },
+    {
+      "id": "xau_sultans_assay_balance_case",
+      "name": "StrongwallAssayBalance",
+      "x": -67.9,
+      "z": -38.0,
+      "y": -272.95,
+      "ry": 0.0
     }
   ],
   "setpieces": [
@@ -238,6 +274,20 @@
       "box": [
         0.8,
         0.9,
+        0.8
+      ]
+    },
+    {
+      "glb": "res://data/props/trade/north_rim_amber_strongbox.glb",
+      "root": "",
+      "name": "StrongwallVaultStrongbox",
+      "x": -55.9,
+      "z": 6.0,
+      "y": -272.18,
+      "ry": 0.0,
+      "box": [
+        1.0,
+        0.8,
         0.8
       ]
     }
