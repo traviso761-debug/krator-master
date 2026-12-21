@@ -91,7 +91,8 @@ func build_materials() -> Dictionary:
 	M["tank"] = lp.call("metal.ancient.white", 4.0, Color(0.85, 0.85, 0.82))
 	M["rust"] = lp.call("metal.rust.plate", 1.6, Color(0.8, 0.62, 0.5))
 	M["rock"] = lp.call("rock.rock_face", 6.0, Color(0.62, 0.62, 0.64))
-	M["snow"] = lp.call("ground.snow.drift", 4.0, Color(0.74, 0.77, 0.82))
+	# snow is bright at source: give its own mean, so the tint sets its albedo and it does not bloom under AgX
+	M["snow"] = sw.call("_make_lib_pbr", lib, "ground.snow.drift", 0.86, Vector2(4.0, 4.0), Color(0.72, 0.75, 0.8))
 	M["ice"] = lp.call("ice.glacier", 2.0, Color(0.8, 0.9, 1.0))
 	M["bark"] = lp.call("bark.kapok", 3.0, Color(0.3, 0.25, 0.2))
 	M["canopy"] = lp.call("ground.jungle.canopy", 6.0, Color(0.42, 0.6, 0.32))
