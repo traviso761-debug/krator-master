@@ -33,6 +33,7 @@ var space: PhysicsDirectSpaceState3D
 var findings: Array = []
 var counts := {"H": 0, "D": 0, "R": 0, "U": 0, "P": 0, "F": 0}
 var per_unit := {}
+var unit_kit := {}
 
 
 func _initialize() -> void:
@@ -49,12 +50,14 @@ func _arg(name: String, d: String) -> String:
 func _run() -> void:
 	var out := _arg("out", "")
 	var units: Array = DEFAULT_UNITS if _arg("units", "") == "" else Array(_arg("units", "").split(","))
-	var docs := {}
 	var origin := {}
 	var placed := 0
 	var packs := PACKS.duplicate()
 	for pp: String in _arg("packs", "").split(";", false):
 		packs[pp.get_slice("=", 0)] = pp.substr(pp.find("=") + 1)
+	# Group units by pack so each GLB loads once and is freed immediately after face extraction (safe for xanadu.glb 995 MB)
+	var by_pack := {}
+	var ui_of := {}
 	for ui in range(units.size()):
 		var u: String = units[ui]
 		var key := u.get_slice("#", 0)
@@ -67,33 +70,42 @@ func _run() -> void:
 		if pack == "" or not FileAccess.file_exists(pack):
 			print("SKIP  %s: no pack (%s)" % [u, pack])
 			continue
-		if not docs.has(pack):
-			var gd := GLTFDocument.new()
-			var gs := GLTFState.new()
-			if gd.append_from_file(ProjectSettings.globalize_path(pack), gs) != OK:
-				print("SKIP  %s: the pack would not load" % pack)
-				continue
-			docs[pack] = gd.generate_scene(gs)
-		var node := (docs[pack] as Node).find_child(key + "__v" + u.get_slice("#", 1), true, false) as Node3D
-		if node == null:
-			print("SKIP  %s: no node in %s" % [u, pack])
+		if not by_pack.has(pack):
+			by_pack[pack] = []
+		(by_pack[pack] as Array).append(u)
+		ui_of[u] = ui
+		unit_kit[u] = pack.get_file().get_basename()
+	for pack: String in by_pack.keys():
+		var gd := GLTFDocument.new()
+		var gs := GLTFState.new()
+		if gd.append_from_file(ProjectSettings.globalize_path(pack), gs) != OK:
+			print("SKIP  %s: the pack would not load" % pack)
 			continue
-		var faces := PackedVector3Array()
-		for ch in node.get_children():
-			_faces_of(ch, Transform3D.IDENTITY, faces)      # (the prototype's own pose left out: its rooms are in its frame)
-		var o := Vector3(SPACING * ui, 0.0, 0.0)
-		var body := StaticBody3D.new()
-		var cs := CollisionShape3D.new()
-		var sh := ConcavePolygonShape3D.new()
-		sh.backface_collision = true
-		sh.set_faces(faces)
-		cs.shape = sh
-		body.add_child(cs)
-		body.position = o
-		root.add_child(body)
-		origin[u] = o
-		placed += 1
-		print("unit %s: %d faces" % [u, faces.size() / 3])
+		var doc_scene: Node = gd.generate_scene(gs)
+		for u_v: Variant in (by_pack[pack] as Array):
+			var u: String = str(u_v)
+			var key := u.get_slice("#", 0)
+			var node := doc_scene.find_child(key + "__v" + u.get_slice("#", 1), true, false) as Node3D
+			if node == null:
+				print("SKIP  %s: no node in %s" % [u, pack])
+				continue
+			var faces := PackedVector3Array()
+			for ch in node.get_children():
+				_faces_of(ch, Transform3D.IDENTITY, faces)      # (the prototype's own pose left out: its rooms are in its frame)
+			var o := Vector3(SPACING * float(ui_of[u]), 0.0, 0.0)
+			var body := StaticBody3D.new()
+			var cs := CollisionShape3D.new()
+			var sh := ConcavePolygonShape3D.new()
+			sh.backface_collision = true
+			sh.set_faces(faces)
+			cs.shape = sh
+			body.add_child(cs)
+			body.position = o
+			root.add_child(body)
+			origin[u] = o
+			placed += 1
+			print("unit %s: %d faces" % [u, faces.size() / 3])
+		doc_scene.free()
 	await physics_frame
 	await physics_frame
 	space = root.get_world_3d().direct_space_state
@@ -335,7 +347,8 @@ func _probe(u: String, o: Vector3) -> void:
 			var b: Array = _rects(R)[0]
 			_add(u, "R", str(R["id"]), "no walk from a way out reaches it", Vector3(float(b[0]), float(R["y"]), float(b[1])))
 	# U: unclaimed enclosed volume
-	var lt := XaFurnish.kit_lighting("viridian" if key.begins_with("qb_vt_") else "xanadu-scrap", key, v)
+	var kid_u := str(unit_kit.get(u, "viridian" if key.begins_with("qb_vt_") else "xanadu-scrap"))
+	var lt := XaFurnish.kit_lighting(kid_u, key, v)
 	var ib: Array = lt.get("interiorBox", [])
 	var bounds: Array = lt.get("bounds", [])
 	var ext := Rect2()
@@ -414,7 +427,8 @@ func _probe(u: String, o: Vector3) -> void:
 				_add(u, "U", "", "%d m2 no room claims at y %.2f, x %d..%d z %d..%d" % [part.size(), ly, bx.position.x, bx.end.x + 1,
 					bx.position.y, bx.end.y + 1], Vector3(bx.get_center().x, ly, bx.get_center().y))
 	# P and F: the furnisher's pieces
-	var fp: Dictionary = XaFurnish.plan_lot({"id": "asb." + u, "kit": "viridian" if key.begins_with("qb_vt_") else "xanadu", "key": key,
+	var kid_p := str(unit_kit.get(u, "viridian" if key.begins_with("qb_vt_") else "xanadu"))
+	var fp: Dictionary = XaFurnish.plan_lot({"id": "asb." + u, "kit": kid_p, "key": key,
 		"v": v, "x": 0.0, "y": 0.0, "z": 0.0, "ry": 0.0})
 	var n_in := {}
 	for r_v: Variant in (fp["records"] as Array):
