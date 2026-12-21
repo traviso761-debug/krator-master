@@ -396,8 +396,10 @@ func _build_leg_node(L: Dictionary, parsed: Dictionary) -> void:
 		if _basalt_tex != null:
 			tmat.albedo_texture = _basalt_tex
 		var slab_w := 11.0
+		var slab_top_off := 0.0
 		if cname == "Twins_NorthBasaltArchMouth":
-			slab_w = 18.0
+			slab_w = 14.0
+			slab_top_off = -0.10
 		elif cname == "Twins_RockfallTimberGallery":
 			slab_w = 13.0
 		var slab_m := BoxMesh.new()
@@ -406,41 +408,163 @@ func _build_leg_node(L: Dictionary, parsed: Dictionary) -> void:
 		slab_mi.name = "PortalSlab_" + str(po["id"])
 		slab_mi.mesh = slab_m
 		slab_mi.material_override = tmat
-		slab_mi.position = Vector3(px + d_in.x * 7.0, py - 3.0, pz + d_in.y * 7.0)
+		slab_mi.position = Vector3(px + d_in.x * 7.0, py - 3.0 + slab_top_off, pz + d_in.y * 7.0)
 		slab_mi.rotation.y = yaw
 		slab_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		leg_node.add_child(slab_mi)
 		# Compact dark basalt interior liner tucked strictly behind and inside the compound's GLB silhouette.
-		# Omit the flat roof bar on Twins_NorthBasaltArchMouth so nothing cuts horizontally across its curved stone arch.
-		var lw := 12.0
-		var lh := 4.4
-		var lstart := 3.4
-		var llen := 14.0
-		var add_roof := true
+		# For Twins_NorthBasaltArchMouth, avoid flat black vertical hood slabs and floating high side-boulders:
+		# build a curved dark volcanic basalt cave-mouth mound/vault strictly behind the arch piers (local -Z points INTO tube)
+		# plus low grounded talus boulders tucked around both arch pier feet.
 		if cname == "Twins_NorthBasaltArchMouth":
-			lw = 16.0
-			lh = 9.5
-			lstart = 4.6
-			add_roof = false
-		elif cname == "Twins_ChokeGaugeAndValePortal":
-			lw = 10.2
-			lh = 4.8
-			lstart = 3.8
-		var wall_t := 1.4
-		var hood := Node3D.new()
-		hood.name = "PortalHood_" + str(po["id"])
-		hood.position = Vector3(px + d_in.x * (lstart + llen * 0.5), py, pz + d_in.y * (lstart + llen * 0.5))
-		hood.rotation.y = yaw
-		for side: float in [-1.0, 1.0]:
-			var wm := BoxMesh.new()
-			wm.size = Vector3(wall_t, lh, llen)
-			var wmi := MeshInstance3D.new()
-			wmi.mesh = wm
-			wmi.material_override = tmat
-			wmi.position = Vector3(side * (lw * 0.5 + wall_t * 0.35), lh * 0.5 - 0.2, 0.0)
-			wmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			hood.add_child(wmi)
-		if add_roof:
+			_ensure_licensed_meshes()
+			var collar := Node3D.new()
+			collar.name = "PortalCliffCollar_" + str(po["id"])
+			collar.position = Vector3(px, py, pz)
+			collar.rotation.y = yaw
+			var vault_mat := _make_pbr_mat(Color(0.14, 0.13, 0.14), 0.92, true)
+			vault_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+			var st_v := SurfaceTool.new()
+			st_v.begin(Mesh.PRIMITIVE_TRIANGLES)
+			var n_arc := 18
+			var z_rings: Array[float] = [-2.0, -7.5, -13.0, -18.5]
+			var in_rings: Array = []
+			var out_rings: Array = []
+			for zi: int in z_rings.size():
+				var zz := z_rings[zi]
+				var t_z := float(zi) / float(z_rings.size() - 1)
+				var arch_s := 1.0 - 0.18 * t_z
+				var mound_h := lerpf(12.2, 8.5, t_z)
+				var mound_w := lerpf(21.5, 24.0, t_z)
+				var ir: Array[Vector3] = []
+				var orng: Array[Vector3] = []
+				for ai: int in n_arc + 1:
+					var u := float(ai) / float(n_arc)
+					var ang := PI * (1.0 - u) # pi -> 0 (left pier over crown to right pier)
+					var ca := cos(ang)
+					var sa := sin(ang)
+					var rib := sin(ang * 5.0 + float(zi) * 1.3) * 0.45 + cos(ang * 3.0 - float(zi) * 0.9) * 0.35
+					var ix := ca * (9.2 * arch_s + rib * 0.5)
+					var iy := -1.0 + sa * (13.8 * arch_s + rib * 0.4)
+					if ai == 0 or ai == n_arc:
+						iy = -1.2
+					var ox_m := ca * (mound_w + rib * 1.2)
+					var oy_m := -2.5 + pow(maxf(sa, 0.0), 0.78) * (mound_h + 2.5 + rib * 0.9)
+					if ai == 0 or ai == n_arc:
+						oy_m = -2.6
+					ir.append(Vector3(ix, iy, zz))
+					orng.append(Vector3(ox_m, oy_m, zz))
+				in_rings.append(ir)
+				out_rings.append(orng)
+			# Connect rings along inner vault tunnel and outer hillside mound
+			for zi: int in z_rings.size() - 1:
+				var ir0: Array = in_rings[zi]; var ir1: Array = in_rings[zi + 1]
+				var or0: Array = out_rings[zi]; var or1: Array = out_rings[zi + 1]
+				for ai: int in n_arc:
+					# Inner vault wall
+					st_v.set_uv(Vector2(float(ai) * 0.4, float(zi) * 0.8)); st_v.add_vertex(ir0[ai] as Vector3)
+					st_v.set_uv(Vector2(float(ai + 1) * 0.4, float(zi) * 0.8)); st_v.add_vertex(ir0[ai + 1] as Vector3)
+					st_v.set_uv(Vector2(float(ai) * 0.4, float(zi + 1) * 0.8)); st_v.add_vertex(ir1[ai] as Vector3)
+					st_v.set_uv(Vector2(float(ai + 1) * 0.4, float(zi) * 0.8)); st_v.add_vertex(ir0[ai + 1] as Vector3)
+					st_v.set_uv(Vector2(float(ai + 1) * 0.4, float(zi + 1) * 0.8)); st_v.add_vertex(ir1[ai + 1] as Vector3)
+					st_v.set_uv(Vector2(float(ai) * 0.4, float(zi + 1) * 0.8)); st_v.add_vertex(ir1[ai] as Vector3)
+					# Outer basalt mound slope
+					st_v.set_uv(Vector2(float(ai) * 0.5, float(zi) * 1.0)); st_v.add_vertex(or0[ai] as Vector3)
+					st_v.set_uv(Vector2(float(ai) * 0.5, float(zi + 1) * 1.0)); st_v.add_vertex(or1[ai] as Vector3)
+					st_v.set_uv(Vector2(float(ai + 1) * 0.5, float(zi) * 1.0)); st_v.add_vertex(or0[ai + 1] as Vector3)
+					st_v.set_uv(Vector2(float(ai + 1) * 0.5, float(zi) * 1.0)); st_v.add_vertex(or0[ai + 1] as Vector3)
+					st_v.set_uv(Vector2(float(ai) * 0.5, float(zi + 1) * 1.0)); st_v.add_vertex(or1[ai] as Vector3)
+					st_v.set_uv(Vector2(float(ai + 1) * 0.5, float(zi + 1) * 1.0)); st_v.add_vertex(or1[ai + 1] as Vector3)
+			# Front lip bridging arch inner ring to outer mound skirt + rear slope dipping to ground at z=-22
+			var ir_f: Array = in_rings[0]; var or_f: Array = out_rings[0]
+			var ir_b: Array = in_rings[-1]; var or_b: Array = out_rings[-1]
+			for ai: int in n_arc:
+				st_v.set_uv(Vector2(float(ai) * 0.4, 0.0)); st_v.add_vertex(ir_f[ai] as Vector3)
+				st_v.set_uv(Vector2(float(ai) * 0.4, 1.0)); st_v.add_vertex(or_f[ai] as Vector3)
+				st_v.set_uv(Vector2(float(ai + 1) * 0.4, 0.0)); st_v.add_vertex(ir_f[ai + 1] as Vector3)
+				st_v.set_uv(Vector2(float(ai + 1) * 0.4, 0.0)); st_v.add_vertex(ir_f[ai + 1] as Vector3)
+				st_v.set_uv(Vector2(float(ai) * 0.4, 1.0)); st_v.add_vertex(or_f[ai] as Vector3)
+				st_v.set_uv(Vector2(float(ai + 1) * 0.4, 1.0)); st_v.add_vertex(or_f[ai + 1] as Vector3)
+				# Rear outer skirt sloping down into hillside
+				var b0: Vector3 = or_b[ai] as Vector3
+				var b1: Vector3 = or_b[ai + 1] as Vector3
+				var g0 := Vector3(b0.x * 1.12, -2.8, -24.5)
+				var g1 := Vector3(b1.x * 1.12, -2.8, -24.5)
+				st_v.set_uv(Vector2(float(ai) * 0.4, 0.0)); st_v.add_vertex(b0)
+				st_v.set_uv(Vector2(float(ai) * 0.4, 1.0)); st_v.add_vertex(g0)
+				st_v.set_uv(Vector2(float(ai + 1) * 0.4, 0.0)); st_v.add_vertex(b1)
+				st_v.set_uv(Vector2(float(ai + 1) * 0.4, 0.0)); st_v.add_vertex(b1)
+				st_v.set_uv(Vector2(float(ai) * 0.4, 1.0)); st_v.add_vertex(g0)
+				st_v.set_uv(Vector2(float(ai + 1) * 0.4, 1.0)); st_v.add_vertex(g1)
+			st_v.generate_normals()
+			var vmi := MeshInstance3D.new()
+			vmi.name = "BasaltCaveMound"
+			vmi.mesh = st_v.commit()
+			vmi.material_override = vault_mat
+			vmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			collar.add_child(vmi)
+			# Dark deep basalt shadow throat cap recessed inside the mound so daylight meadow never peeks straight through
+			var throat_mat := StandardMaterial3D.new()
+			throat_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			throat_mat.albedo_color = Color(0.015, 0.014, 0.016)
+			throat_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+			var st_th := SurfaceTool.new()
+			st_th.begin(Mesh.PRIMITIVE_TRIANGLES)
+			var th_ctr := Vector3(0.0, 2.5, -17.0)
+			for ai: int in n_arc:
+				var q0: Vector3 = ir_b[ai] as Vector3
+				var q1: Vector3 = ir_b[ai + 1] as Vector3
+				st_th.add_vertex(th_ctr)
+				st_th.add_vertex(Vector3(q0.x, q0.y, -17.0))
+				st_th.add_vertex(Vector3(q1.x, q1.y, -17.0))
+			var th_mi := MeshInstance3D.new()
+			th_mi.name = "CaveThroatShadow"
+			th_mi.mesh = st_th.commit()
+			th_mi.material_override = throat_mat
+			th_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			collar.add_child(th_mi)
+			# 6 low grounded talus boulders tucked around both arch pier feet
+			if not _rocks_glb_cache.is_empty():
+				var t_specs: Array = [
+					["boulder_a", Vector3(-10.2, -0.3, 1.4), Vector3(1.15, 0.90, 1.10), Vector3(0.06, 0.5, -0.08)],
+					["boulder_c", Vector3(10.4, -0.2, 1.2), Vector3(1.25, 0.95, 1.15), Vector3(-0.08, 1.9, 0.10)],
+					["boulder_b", Vector3(-12.8, -0.5, -2.8), Vector3(1.35, 1.05, 1.30), Vector3(0.10, 2.8, -0.06)],
+					["boulder_d", Vector3(13.0, -0.4, -3.2), Vector3(1.40, 1.10, 1.25), Vector3(-0.06, 3.9, 0.08)],
+					["boulder_e", Vector3(-11.4, -0.6, -7.8), Vector3(1.10, 0.85, 1.15), Vector3(0.04, 1.2, 0.06)],
+					["boulder_f", Vector3(11.6, -0.7, -8.2), Vector3(1.20, 0.90, 1.10), Vector3(-0.06, 4.7, -0.04)],
+				]
+				for ts_b: Array in t_specs:
+					var brk := _make_basalt_boulder(str(ts_b[0]))
+					if brk != null:
+						brk.position = ts_b[1] as Vector3
+						brk.scale = ts_b[2] as Vector3
+						brk.rotation = ts_b[3] as Vector3
+						brk.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+						collar.add_child(brk)
+			leg_node.add_child(collar)
+		else:
+			var lw := 12.0
+			var lh := 4.4
+			var lstart := 3.4
+			var llen := 14.0
+			if cname == "Twins_ChokeGaugeAndValePortal":
+				lw = 10.2
+				lh = 4.8
+				lstart = 3.8
+			var wall_t := 1.4
+			var hood := Node3D.new()
+			hood.name = "PortalHood_" + str(po["id"])
+			hood.position = Vector3(px + d_in.x * (lstart + llen * 0.5), py, pz + d_in.y * (lstart + llen * 0.5))
+			hood.rotation.y = yaw
+			for side: float in [-1.0, 1.0]:
+				var wm := BoxMesh.new()
+				wm.size = Vector3(wall_t, lh, llen)
+				var wmi := MeshInstance3D.new()
+				wmi.mesh = wm
+				wmi.material_override = tmat
+				wmi.position = Vector3(side * (lw * 0.5 + wall_t * 0.35), lh * 0.5 - 0.2, 0.0)
+				wmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				hood.add_child(wmi)
 			var rm := BoxMesh.new()
 			rm.size = Vector3(lw + wall_t * 1.4, 1.4, llen)
 			var rmi := MeshInstance3D.new()
@@ -449,9 +573,11 @@ func _build_leg_node(L: Dictionary, parsed: Dictionary) -> void:
 			rmi.position = Vector3(0.0, lh + 0.1, 0.0)
 			rmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			hood.add_child(rmi)
-		leg_node.add_child(hood)
+			leg_node.add_child(hood)
 
-	# Guide torch sconces & animated billboard fire shader (skipping halls, portals, and skylights)
+	# Grounded floor-standing wrought-iron torch cressets & animated billboard fire shader (skipping halls, portals, and skylights)
+	var pts: Array = L.get("pts_scene", []) as Array
+	var tw_leg := float(L.get("width_m", 16.0))
 	var valid_torches: Array = []
 	for tp_v: Variant in (L.get("torches", []) as Array):
 		var tp: Array = tp_v
@@ -477,8 +603,48 @@ func _build_leg_node(L: Dictionary, parsed: Dictionary) -> void:
 				if Vector2(tx - float(ssp[0]), tz - float(ssp[2])).length() < float(skd["r"]) + 4.0:
 					skip_t = true
 					break
-		if not skip_t:
-			valid_torches.append(tp)
+		if skip_t:
+			continue
+		var rx := tx
+		var rz := tz
+		var floor_y := float(tp[1]) - 2.35
+		if pts.size() >= 2:
+			var best_d2 := INF
+			var best_cx := tx
+			var best_cz := tz
+			var best_fy := floor_y
+			var best_perp := Vector2(1.0, 0.0)
+			var p2 := Vector2(tx, tz)
+			for si in range(1, pts.size()):
+				var pa: Array = pts[si - 1]
+				var pb: Array = pts[si]
+				var a2 := Vector2(float(pa[0]), float(pa[2]))
+				var b2 := Vector2(float(pb[0]), float(pb[2]))
+				var ab := b2 - a2
+				var l2 := ab.length_squared()
+				if l2 < 1e-4:
+					continue
+				var t_seg := clampf((p2 - a2).dot(ab) / l2, 0.0, 1.0)
+				var cp2 := a2 + ab * t_seg
+				var d2 := p2.distance_squared_to(cp2)
+				if d2 < best_d2:
+					best_d2 = d2
+					best_cx = cp2.x
+					best_cz = cp2.y
+					best_fy = lerpf(float(pa[1]), float(pb[1]), t_seg)
+					var tang := ab.normalized()
+					best_perp = Vector2(-tang.y, tang.x)
+			var lat := Vector2(tx - best_cx, tz - best_cz)
+			if lat.length() < 0.2:
+				var side_t := -1.0 if (valid_torches.size() % 2 == 0) else 1.0
+				lat = best_perp * (side_t * tw_leg * 0.32)
+			elif lat.length() > tw_leg * 0.34:
+				lat = lat.normalized() * (tw_leg * 0.34)
+			rx = best_cx + lat.x
+			rz = best_cz + lat.y
+			floor_y = best_fy
+		var cup_y := floor_y + 2.35
+		valid_torches.append([rx, cup_y, rz, floor_y])
 	if not valid_torches.is_empty():
 		var bmat := StandardMaterial3D.new()
 		bmat.albedo_color = Color(0.14, 0.12, 0.11)
@@ -487,11 +653,32 @@ func _build_leg_node(L: Dictionary, parsed: Dictionary) -> void:
 		if _basalt_tex != null:
 			bmat.albedo_texture = _basalt_tex
 
-		# Tapered wrought-iron sconce shafts
+		# Flanged octagonal wrought-iron pedestal bases embedded firmly into the cave floor shoulder
+		var base_m := CylinderMesh.new()
+		base_m.top_radius = 0.14
+		base_m.bottom_radius = 0.30
+		base_m.height = 0.65
+		base_m.radial_segments = 8
+		var bmm := MultiMesh.new()
+		bmm.transform_format = MultiMesh.TRANSFORM_3D
+		bmm.mesh = base_m
+		bmm.instance_count = valid_torches.size()
+		for i in valid_torches.size():
+			var tp: Array = valid_torches[i]
+			bmm.set_instance_transform(i, Transform3D(Basis.IDENTITY, Vector3(float(tp[0]) - ox, float(tp[3]) - 0.025, float(tp[2]) - oz)))
+		var bmmi := MultiMeshInstance3D.new()
+		bmmi.name = "TorchBases"
+		bmmi.multimesh = bmm
+		bmmi.material_override = bmat
+		bmmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		bmmi.visibility_range_end = 180.0
+		leg_node.add_child(bmmi)
+
+		# Tall tapered wrought-iron cresset shafts running cleanly from pedestal base to brazier cup
 		var shaft_m := CylinderMesh.new()
 		shaft_m.top_radius = 0.065
-		shaft_m.bottom_radius = 0.042
-		shaft_m.height = 0.82
+		shaft_m.bottom_radius = 0.085
+		shaft_m.height = 2.25
 		shaft_m.radial_segments = 6
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
@@ -499,7 +686,7 @@ func _build_leg_node(L: Dictionary, parsed: Dictionary) -> void:
 		mm.instance_count = valid_torches.size()
 		for i in valid_torches.size():
 			var tp: Array = valid_torches[i]
-			mm.set_instance_transform(i, Transform3D(Basis.IDENTITY, Vector3(float(tp[0]) - ox, float(tp[1]) - 0.42, float(tp[2]) - oz)))
+			mm.set_instance_transform(i, Transform3D(Basis.IDENTITY, Vector3(float(tp[0]) - ox, float(tp[3]) + 1.225, float(tp[2]) - oz)))
 		var mmi := MultiMeshInstance3D.new()
 		mmi.name = "TorchBrackets"
 		mmi.multimesh = mm
@@ -508,11 +695,11 @@ func _build_leg_node(L: Dictionary, parsed: Dictionary) -> void:
 		mmi.visibility_range_end = 180.0
 		leg_node.add_child(mmi)
 
-		# Flared iron brazier cups at sconce tops
+		# Flared iron brazier cups at cresset tops
 		var cup_m := CylinderMesh.new()
-		cup_m.top_radius = 0.19
+		cup_m.top_radius = 0.21
 		cup_m.bottom_radius = 0.08
-		cup_m.height = 0.22
+		cup_m.height = 0.24
 		cup_m.radial_segments = 8
 		var cmm := MultiMesh.new()
 		cmm.transform_format = MultiMesh.TRANSFORM_3D
@@ -520,7 +707,7 @@ func _build_leg_node(L: Dictionary, parsed: Dictionary) -> void:
 		cmm.instance_count = valid_torches.size()
 		for i in valid_torches.size():
 			var tp: Array = valid_torches[i]
-			cmm.set_instance_transform(i, Transform3D(Basis.IDENTITY, Vector3(float(tp[0]) - ox, float(tp[1]) - 0.04, float(tp[2]) - oz)))
+			cmm.set_instance_transform(i, Transform3D(Basis.IDENTITY, Vector3(float(tp[0]) - ox, float(tp[1]), float(tp[2]) - oz)))
 		var cmmi := MultiMeshInstance3D.new()
 		cmmi.name = "TorchCups"
 		cmmi.multimesh = cmm
@@ -531,7 +718,7 @@ func _build_leg_node(L: Dictionary, parsed: Dictionary) -> void:
 
 		# Animated procedural billboard flames (torch_flame.gdshader — integer-hash FBM, per-instance phase, AgX HDR, zero fog)
 		var fm := QuadMesh.new()
-		fm.size = Vector2(0.58, 0.96)
+		fm.size = Vector2(0.60, 0.98)
 		var fmat := ShaderMaterial.new()
 		fmat.shader = TORCH_FLAME_SHADER
 		var fmm := MultiMesh.new()
@@ -540,7 +727,7 @@ func _build_leg_node(L: Dictionary, parsed: Dictionary) -> void:
 		fmm.instance_count = valid_torches.size()
 		for i in valid_torches.size():
 			var tp: Array = valid_torches[i]
-			fmm.set_instance_transform(i, Transform3D(Basis.IDENTITY, Vector3(float(tp[0]) - ox, float(tp[1]) + 0.42, float(tp[2]) - oz)))
+			fmm.set_instance_transform(i, Transform3D(Basis.IDENTITY, Vector3(float(tp[0]) - ox, float(tp[1]) + 0.46, float(tp[2]) - oz)))
 		var fmmi := MultiMeshInstance3D.new()
 		fmmi.name = "TorchFlames"
 		fmmi.multimesh = fmm
@@ -551,7 +738,6 @@ func _build_leg_node(L: Dictionary, parsed: Dictionary) -> void:
 		leg_node.add_child(fmmi)
 
 	# Lavacicles along tube crown (MultiMeshInstance3D, dark glazed basalt)
-	var pts: Array = L.get("pts_scene", []) as Array
 	if pts.size() >= 2:
 		var drips: Array = []
 		var tw := float(L.get("width_m", 16.0))
@@ -1007,16 +1193,25 @@ func _ensure_licensed_meshes() -> void:
 			root_r.free()
 
 
+func _twins_basalt_rock_mat() -> Material:
+	var bmat: Material = KThirdParty.rock_material_def(
+		"canyon",
+		"twins_basalt_dark",
+		{"primary": "rock.basalt.vesicular"},
+		{"primary_albedo_color": Color(0.32, 0.30, 0.32, 1.0), "albedo_curvature_lightening": 0.08}
+	)
+	if bmat == null:
+		bmat = _make_pbr_mat(Color(0.20, 0.19, 0.20), 0.90, true)
+	return bmat
+
+
 func _make_basalt_boulder(rock_id: String) -> MeshInstance3D:
 	_ensure_licensed_meshes()
 	if not _rocks_glb_cache.has(rock_id):
 		return null
 	var mi := MeshInstance3D.new()
 	mi.mesh = _rocks_glb_cache[rock_id] as Mesh
-	var bmat: Material = KThirdParty.rock_material("canyon", "basalt_bare")
-	if bmat == null:
-		bmat = _make_pbr_mat(Color(0.20, 0.19, 0.20), 0.90, true)
-	mi.material_override = bmat
+	mi.material_override = _twins_basalt_rock_mat()
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	return mi
 
@@ -1038,9 +1233,7 @@ func _build_realistic_basalt_arch(parent: Node3D, span_w: float, arch_h: float, 
 	var sz := 0.55
 	arch.scale = Vector3(sx, sy, sz)
 	arch.position = Vector3(0.0, -0.6, 0.0)
-	var bmat: Material = KThirdParty.rock_material("canyon", "basalt_bare")
-	if bmat == null:
-		bmat = _make_pbr_mat(Color(0.20, 0.19, 0.20), 0.90, true)
+	var bmat: Material = _twins_basalt_rock_mat()
 	for mi_v: Node in arch.find_children("*", "MeshInstance3D", true, false):
 		var mi := mi_v as MeshInstance3D
 		mi.material_override = bmat
@@ -1175,6 +1368,34 @@ func _dress_tally_hall(look: Node3D) -> void:
 			_add_box_mesh(n3, Vector3(6.2, 0.38, 0.42), Vector3(0.0, 4.25, -5.2), Vector3.ZERO, timber_mat)
 			_add_box_mesh(n3, Vector3(0.32, 4.9, 0.32), Vector3(-3.0, 2.0, -5.2), Vector3.ZERO, timber_mat)
 			_add_box_mesh(n3, Vector3(0.32, 4.9, 0.32), Vector3(3.0, 2.0, -5.2), Vector3.ZERO, timber_mat)
+			# Carved pale chalk/ochre tally-mark score bundles (4 vertical strokes + 1 diagonal slash, 4 historic rows x 6 bundles)
+			var chalk_mat := _make_pbr_mat(Color(0.74, 0.66, 0.50), 0.92, false)
+			var stroke_m := BoxMesh.new()
+			stroke_m.size = Vector3(0.036, 0.28, 0.024)
+			var t_xforms: Array[Transform3D] = []
+			for row_i in 4:
+				var ry := 3.35 - float(row_i) * 0.60
+				for bun_i in 6:
+					var bx := -1.95 + float(bun_i) * 0.78
+					for st_i in 4:
+						var sx := bx - 0.12 + float(st_i) * 0.08
+						var tilt := sin(float(row_i * 17 + bun_i * 7 + st_i * 3)) * 0.05
+						t_xforms.append(Transform3D(Basis(Vector3.BACK, tilt), Vector3(sx, ry, -4.742)))
+					# Diagonal fifth-tally slash across the 4 vertical grooves
+					var slash_b := Basis(Vector3.BACK, 0.72).scaled(Vector3(1.0, 1.48, 1.15))
+					t_xforms.append(Transform3D(slash_b, Vector3(bx, ry, -4.736)))
+			var tmm := MultiMesh.new()
+			tmm.transform_format = MultiMesh.TRANSFORM_3D
+			tmm.mesh = stroke_m
+			tmm.instance_count = t_xforms.size()
+			for ti in t_xforms.size():
+				tmm.set_instance_transform(ti, t_xforms[ti])
+			var tmmi := MultiMeshInstance3D.new()
+			tmmi.name = "TallyMarks"
+			tmmi.multimesh = tmm
+			tmmi.material_override = chalk_mat
+			tmmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			n3.add_child(tmmi)
 			# Flanking iron tripod braziers with raymarched KRayFire lighting the tally monolith
 			_add_brazier(n3, Vector3(-3.9, 0.0, -3.5), iron_mat, coal_mat, true)
 			_add_brazier(n3, Vector3(3.9, 0.0, -3.5), iron_mat, coal_mat, true)
@@ -1186,6 +1407,7 @@ func _dress_tally_hall(look: Node3D) -> void:
 				var tf := KRayFireScript.make(n3, tpos + Vector3(0.0, 0.04, 0.0))
 				tf.name = "FrameTorchFire_" + ("L" if side_t < 0.0 else "R")
 				tf.preset("torch")
+				tf.size(0.36, 0.78)
 				tf.light_energy = 0.0
 				tf.light.light_energy = 0.0
 				tf.light.visible = false

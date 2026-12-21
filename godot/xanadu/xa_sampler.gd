@@ -321,6 +321,11 @@ func _bin_keeps() -> void:
 			for j in range(floori((cz - cr) / KEEP_BIN), floori((cz + cr) / KEEP_BIN) + 1):
 				for i in range(floori((cx - cr) / KEEP_BIN), floori((cx + cr) / KEEP_BIN) + 1):
 					kb[Vector2i(i, j)] = true
+	if ground != null and ground.get("site_keeps") is Array:
+		for sk: Vector3 in (ground.get("site_keeps") as Array):
+			for j in range(floori((sk.y - sk.z) / KEEP_BIN), floori((sk.y + sk.z) / KEEP_BIN) + 1):
+				for i in range(floori((sk.x - sk.z) / KEEP_BIN), floori((sk.x + sk.z) / KEEP_BIN) + 1):
+					kb[Vector2i(i, j)] = true
 	_keep_bins = kb
 
 

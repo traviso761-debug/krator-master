@@ -307,13 +307,12 @@ func _phase0_setup() -> void:
 	var torch_shader_ok := true
 	var torch_groups := 0
 	var hall_torch_hits := 0
+	var torch_stands_bad := 0
 	var mounted_all: Dictionary = tt.get("mounted")
 	for lid_f: String in mounted_all.keys():
 		var ent_f: Dictionary = mounted_all[lid_f]
 		var ln_f: Node3D = ent_f["node"]
 		var leg_f: Dictionary = ent_f["leg"]
-		var ox_f := float((leg_f["origin_scene"] as Array)[0])
-		var oz_f := float((leg_f["origin_scene"] as Array)[2])
 		var tf_n := ln_f.get_node_or_null("TorchFlames") as MultiMeshInstance3D
 		if tf_n != null:
 			torch_groups += 1
@@ -325,11 +324,22 @@ func _phase0_setup() -> void:
 					torch_shader_ok = false
 			var mm_f := tf_n.multimesh
 			var tpos_list: Array = tf_n.get_meta("torch_positions", []) as Array
-			if mm_f != null and tpos_list.size() != mm_f.instance_count:
+			var want_cnt := mm_f.instance_count if mm_f != null else 0
+			if tpos_list.size() != want_cnt:
 				hall_torch_hits += 1
+			for part_nm: String in ["TorchBases", "TorchBrackets", "TorchCups"]:
+				var pm_n := ln_f.get_node_or_null(part_nm) as MultiMeshInstance3D
+				if pm_n == null or pm_n.multimesh == null or pm_n.multimesh.instance_count != want_cnt:
+					torch_stands_bad += 1
 			for tp_fv: Variant in tpos_list:
 				var tp_fa: Array = tp_fv
 				var tp_f := Vector3(float(tp_fa[0]), float(tp_fa[1]), float(tp_fa[2]))
+				if tp_fa.size() < 4:
+					torch_stands_bad += 1
+				else:
+					var h_stand := float(tp_fa[1]) - float(tp_fa[3])
+					if h_stand < 1.8 or h_stand > 3.0:
+						torch_stands_bad += 1
 				for h_fv: Variant in (leg_f.get("halls", []) as Array):
 					var hd_f: Dictionary = h_fv
 					var hp_f: Array = hd_f["scene_pos"]
@@ -338,6 +348,23 @@ func _phase0_setup() -> void:
 	ok("fire: TorchFlames use animated torch_flame.gdshader and skip hall footprints",
 		torch_groups > 0 and torch_shader_ok and hall_torch_hits == 0,
 		"groups=%d shader_ok=%s hall_hits=%d" % [torch_groups, torch_shader_ok, hall_torch_hits])
+	ok("fire: tube torches stand on grounded wrought-iron cresset pedestals",
+		torch_groups > 0 and torch_stands_bad == 0,
+		"groups=%d stands_bad=%d" % [torch_groups, torch_stands_bad])
+
+	var mannequin_cnt := 0
+	var mannequin_names: Array[String] = []
+	if ts != null:
+		var t_looks: Dictionary = ts.get("looks")
+		for sid_m: String in t_looks.keys():
+			if sid_m.begins_with("route-") or sid_m.begins_with("trap-") or sid_m == "erebus-rime-twin":
+				var lk_m := t_looks[sid_m] as Node3D
+				if lk_m != null:
+					for mn: Node in lk_m.find_children("Caravaneer_*", "", true, false):
+						mannequin_cnt += 1
+						mannequin_names.append(sid_m + "/" + str(mn.name))
+	ok("stations: zero placeholder Caravaneer_* mannequins across Twins stations",
+		mannequin_cnt == 0, "count=%d %s" % [mannequin_cnt, str(mannequin_names)])
 
 	var kray_tally := 0
 	var kray_shader_ok := true

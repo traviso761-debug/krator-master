@@ -605,7 +605,7 @@ func _stage_twins_stop(station_id: String, sampler: RefCounted, stats: Dictionar
 				"spawn_moving_convoy", _tw_root, sampler,
 				["two_horns_tube_pack", "xanadu_silk_tea_train", "two_horns_tube_pack"],
 				[Vector2(1516.0, -794.0), Vector2(1540.0, -788.5), Vector2(1560.0, -783.8), Vector2(1588.0, -777.5)],
-				1.05, 10.5, PackedFloat32Array([4336.8, 4336.8, 4336.7, 4337.6]), "two_horns_guide"
+				1.05, 10.5, PackedFloat32Array([4336.8, 4336.8, 4336.7, 4337.6]), ""
 			))
 			_living.call("spawn_wild_fauna", _tw_root, sampler, "dv_crookwash_tur", 1544.0, -772.0, -0.8, 6.0)
 			_living.call("spawn_wild_fauna", _tw_root, sampler, "slot_glider", 1552.0, -786.0, 0.5, 12.0, 4345.0, 3.0)
@@ -623,7 +623,7 @@ func _stage_twins_stop(station_id: String, sampler: RefCounted, stats: Dictionar
 				"spawn_moving_convoy", _tw_root, sampler,
 				["two_horns_tube_pack", "two_horns_sinter_convoy", "two_horns_tube_pack"],
 				[Vector2(-1502.0, 726.0), Vector2(-1524.0, 744.0), Vector2(-1544.0, 762.0), Vector2(-1558.0, 774.0)],
-				1.38, 10.5, PackedFloat32Array(), "two_horns_guide"
+				1.38, 10.5, PackedFloat32Array(), ""
 			))
 			_living.call("spawn_wild_fauna", _tw_root, sampler, "slot_glider", -1562.0, 780.0, 0.3, 12.0, NAN, 9.0)
 			_living.call("spawn_wild_fauna", _tw_root, sampler, "viscacha", -1526.0, 764.0, -0.5, 4.5)
@@ -657,7 +657,7 @@ func _stage_twins_stop(station_id: String, sampler: RefCounted, stats: Dictionar
 				"spawn_moving_convoy", _tw_root, sampler,
 				["two_horns_tube_pack", "two_horns_sinter_convoy", "two_horns_tube_pack"],
 				[Vector2(-1846.0, 1030.0), Vector2(-1868.0, 1054.0), Vector2(-1888.0, 1076.0), Vector2(-1912.0, 1096.0)],
-				0.72, 9.5, PackedFloat32Array([4286.0, 4284.2, 4281.6, 4286.8]), "two_horns_guide"
+				0.72, 9.5, PackedFloat32Array([4286.0, 4284.2, 4281.6, 4286.8]), ""
 			))
 			_living.call("spawn_wild_fauna", _tw_root, sampler, "slot_glider", -1882.0, 1068.0, 0.4, 6.5, 4291.2, 0.5)
 			_living.call("spawn_wild_fauna", _tw_root, sampler, "slot_glider", -1896.0, 1084.0, -1.1, 5.5, 4291.8, 0.5)
@@ -674,7 +674,7 @@ func _stage_twins_stop(station_id: String, sampler: RefCounted, stats: Dictionar
 				"spawn_moving_convoy", _tw_root, sampler,
 				["two_horns_tube_pack", "xanadu_silk_tea_train", "two_horns_sinter_convoy", "donkey"],
 				[Vector2(506.0, 28.0), Vector2(482.0, 18.0), Vector2(456.0, 6.0), Vector2(428.0, -8.0)],
-				1.18, 11.5, PackedFloat32Array(), "two_horns_guide"
+				1.18, 11.5, PackedFloat32Array(), ""
 			))
 			_living.call("spawn_wild_fauna", _tw_root, sampler, "dv_crookwash_tur", 472.0, 38.0, -0.6, 6.5)
 			_living.call("spawn_wild_fauna", _tw_root, sampler, "condor", 458.0, 12.0, 0.4, 22.0, NAN, 24.0)
@@ -695,7 +695,7 @@ func _stage_twins_stop(station_id: String, sampler: RefCounted, stats: Dictionar
 				"spawn_moving_convoy", _tw_root, sampler,
 				["yuni_high_wagon", "two_horns_sinter_convoy", "xanadu_heavy_vault"],
 				[Vector2(-228.0, 26.0), Vector2(-192.0, -2.0), Vector2(-158.0, -24.0), Vector2(-122.0, -48.0)],
-				1.15, 14.5, PackedFloat32Array(), "two_horns_guide"
+				1.15, 14.5, PackedFloat32Array(), ""
 			))
 			_living.call("spawn_wild_fauna", _tw_root, sampler, "dv_crookwash_tur", -142.0, -38.0, 0.7, 6.5)
 			_living.call("spawn_cinder_viper", _tw_root, sampler, -158.0, -8.0, 0.5)
@@ -718,7 +718,7 @@ func _stage_twins_stop(station_id: String, sampler: RefCounted, stats: Dictionar
 				"spawn_moving_convoy", _tw_root, sampler,
 				["two_horns_sinter_convoy", "two_horns_tube_pack", "yuni_high_wagon"],
 				[Vector2(168.0, 258.0), Vector2(202.0, 232.0), Vector2(234.0, 206.0), Vector2(268.0, 180.0)],
-				1.12, 13.5, PackedFloat32Array(), "two_horns_guide"
+				1.12, 13.5, PackedFloat32Array(), ""
 			))
 			_living.call("spawn_cinder_viper", _tw_root, sampler, 212.0, 226.0, -0.4)
 			_living.call("spawn_wild_fauna", _tw_root, sampler, "viscacha", 192.0, 218.0, 0.6, 5.0)
@@ -743,7 +743,7 @@ func _stage_twins_stop(station_id: String, sampler: RefCounted, stats: Dictionar
 				"spawn_moving_convoy", _tw_root, sampler,
 				["two_horns_sinter_convoy", "yuni_high_wagon", "xanadu_heavy_vault", "two_horns_tube_pack"],
 				[Vector2(-4.0, 22.0), Vector2(28.0, -6.0), Vector2(62.0, -30.0), Vector2(98.0, -58.0)],
-				1.14, 13.5, PackedFloat32Array(), "two_horns_guide"
+				1.14, 13.5, PackedFloat32Array(), ""
 			))
 			_living.call("spawn_wild_fauna", _tw_root, sampler, "dv_crookwash_tur", 18.0, -54.0, 0.6, 7.0)
 			_living.call("spawn_cinder_viper", _tw_root, sampler, 48.0, -24.0, -0.8)
@@ -845,7 +845,7 @@ func _stage_twins_stop(station_id: String, sampler: RefCounted, stats: Dictionar
 				"spawn_moving_convoy", _tw_root, sampler,
 				["two_horns_sinter_convoy", "two_horns_tube_pack", "donkey"],
 				[Vector2(-264.0, -128.0), Vector2(-232.0, -152.0), Vector2(-196.0, -178.0), Vector2(-162.0, -204.0)],
-				1.12, 12.5, PackedFloat32Array(), "two_horns_guide"
+				1.12, 12.5, PackedFloat32Array(), ""
 			))
 			_living.call("spawn_wild_fauna", _tw_root, sampler, "dv_crookwash_tur", -230.0, -192.0, 0.5, 6.5)
 			_living.call("spawn_cinder_viper", _tw_root, sampler, -188.0, -164.0, 0.7)
@@ -866,7 +866,7 @@ func _stage_twins_stop(station_id: String, sampler: RefCounted, stats: Dictionar
 				"spawn_moving_convoy", _tw_root, sampler,
 				["yuni_high_wagon", "xanadu_camel_caravan", "two_horns_sinter_convoy"],
 				[Vector2(-46.0, 36.0), Vector2(-6.0, 4.0), Vector2(34.0, -26.0), Vector2(78.0, -58.0)],
-				1.18, 13.5, PackedFloat32Array(), "two_horns_guide"
+				1.18, 13.5, PackedFloat32Array(), ""
 			))
 			_living.call("spawn_wild_fauna", _tw_root, sampler, "dv_crookwash_tur", 52.0, -14.0, -0.9, 6.5)
 			_living.call("spawn_wild_fauna", _tw_root, sampler, "condor", 64.0, -42.0, 0.4, 24.0, NAN, 22.0)
@@ -877,30 +877,146 @@ func _stage_twins_stop(station_id: String, sampler: RefCounted, stats: Dictionar
 			_place_sp("Twins_RedCisternAmbushCourt", -38.0, -33.0, 0.78, sampler, stats, 4890.4, true)
 			_place_hs("twins_red_cistern_portcullis_rig", -46.8, -41.0, 0.78, sampler, stats, 4891.2)
 			_place_cg(["talent_coffer", "prayer_chest", "tea_chest", "talent_coffer"], -33.5, -29.5, 0.6, sampler, stats, 4890.1)
-			# 62 x 56 m incandescent 1,150 °C degassing lava pond + blistering dark pahoehoe crust plates across (0, 4888.0, 0)!
+			# 62 x 56 m incandescent 1,150 °C degassing lava pond: seamless integer-hash animated magma shader,
+			# irregular 36-lobe caldera rim collar & 6 organic jagged basalt pahoehoe crust rafts!
 			var lava_grp := Node3D.new()
 			lava_grp.name = "RedCisternMoltenLavaPond"
 			lava_grp.position = Vector3(0.0, 4888.05, 0.0)
+			var n_lava := 36
+			var l_rim_in: Array[Vector3] = []
+			var l_rim_top: Array[Vector3] = []
+			var l_rim_out: Array[Vector3] = []
+			for li: int in n_lava:
+				var la := TAU * float(li) / float(n_lava)
+				var lr := 30.5 + 3.0 * sin(la * 2.0 + 0.5) + 2.1 * cos(la * 3.0 - 0.8) + 1.4 * sin(la * 5.0 + 1.2) + 0.8 * cos(la * 7.0 - 0.4)
+				var cr_h := 0.85 + 0.45 * sin(la * 4.0 + 0.9) + 0.35 * cos(la * 6.0 - 0.3)
+				var rim_w := 2.8 + 1.4 * sin(la * 5.0 + 0.7)
+				l_rim_in.append(Vector3(cos(la) * (lr - 2.2), -0.25, sin(la) * (lr - 2.2)))
+				l_rim_top.append(Vector3(cos(la) * (lr + rim_w), cr_h, sin(la) * (lr + rim_w)))
+				l_rim_out.append(Vector3(cos(la) * (lr + 9.5), -2.8, sin(la) * (lr + 9.5)))
+			# Irregular magma surface fan (CW from +Y = front-facing up; cull_disabled guarantees full visibility)
+			var st_lava := SurfaceTool.new()
+			st_lava.begin(Mesh.PRIMITIVE_TRIANGLES)
+			var l_ctr := Vector3(0.0, 0.30, 0.0)
+			for li2: int in n_lava:
+				var lnxt := (li2 + 1) % n_lava
+				var la0 := TAU * float(li2) / float(n_lava)
+				var la1 := TAU * float(lnxt) / float(n_lava)
+				var lr0 := 30.5 + 3.0 * sin(la0 * 2.0 + 0.5) + 2.1 * cos(la0 * 3.0 - 0.8) + 1.4 * sin(la0 * 5.0 + 1.2) + 0.8 * cos(la0 * 7.0 - 0.4) + 0.5
+				var lr1 := 30.5 + 3.0 * sin(la1 * 2.0 + 0.5) + 2.1 * cos(la1 * 3.0 - 0.8) + 1.4 * sin(la1 * 5.0 + 1.2) + 0.8 * cos(la1 * 7.0 - 0.4) + 0.5
+				var p0 := Vector3(cos(la0) * lr0, 0.30, sin(la0) * lr0)
+				var p1 := Vector3(cos(la1) * lr1, 0.30, sin(la1) * lr1)
+				st_lava.set_uv(Vector2(0.5, 0.5)); st_lava.add_vertex(l_ctr)
+				st_lava.set_uv(Vector2(0.5 + p0.x * 0.016, 0.5 + p0.z * 0.016)); st_lava.add_vertex(p0)
+				st_lava.set_uv(Vector2(0.5 + p1.x * 0.016, 0.5 + p1.z * 0.016)); st_lava.add_vertex(p1)
+			st_lava.generate_normals()
+			var lsh := Shader.new()
+			lsh.code = """shader_type spatial;
+render_mode unshaded, cull_disabled;
+varying vec3 v_loc;
+void vertex() { v_loc = VERTEX; }
+float lh(vec2 p) {
+	uint h = uint(int(p.x) * 73856093) ^ uint(int(p.y) * 19349663);
+	h = (h ^ (h >> 13u)) * 1274126177u;
+	h = h ^ (h >> 16u);
+	return float(h & 16777215u) / 16777215.0;
+}
+float ln(vec2 p) {
+	vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(lh(i), lh(i + vec2(1.0, 0.0)), f.x), mix(lh(i + vec2(0.0, 1.0)), lh(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+void fragment() {
+	vec2 p = v_loc.xz * 0.24 + vec2(TIME * 0.032, -TIME * 0.021);
+	float n1 = ln(p);
+	float n2 = ln(p * 2.6 + vec2(4.2, 1.9));
+	float n3 = ln(p * 5.2 - vec2(1.3, 3.7));
+	float ridge = abs(n1 * 2.0 - 1.0) * 0.58 + abs(n2 * 2.0 - 1.0) * 0.30 + abs(n3 * 2.0 - 1.0) * 0.12;
+	float crack = 1.0 - smoothstep(0.05, 0.30, ridge);
+	vec3 crust = vec3(0.055, 0.038, 0.032) + vec3(0.06, 0.02, 0.01) * n2;
+	vec3 magma = mix(vec3(0.95, 0.16, 0.02), vec3(1.60, 0.76, 0.16), smoothstep(0.42, 0.94, crack));
+	ALBEDO = mix(crust, magma, crack);
+}
+"""
+			var lava_sm := ShaderMaterial.new()
+			lava_sm.shader = lsh
 			var lake_mi := MeshInstance3D.new()
-			var lake_cm := CylinderMesh.new()
-			lake_cm.top_radius = 31.0
-			lake_cm.bottom_radius = 31.0
-			lake_cm.height = 0.35
-			lake_cm.radial_segments = 32
-			lake_mi.mesh = lake_cm
-			lake_mi.material_override = _pbr_mats["molten_lava"]
+			lake_mi.name = "MoltenMagmaSurface"
+			lake_mi.mesh = st_lava.commit()
+			lake_mi.material_override = lava_sm
 			lava_grp.add_child(lake_mi)
-			for plate: Array in [[-10.0, -6.0, 7.5, 0.3], [11.0, 8.0, 8.8, 1.1], [-4.0, 14.0, 6.4, 2.0], [15.0, -11.0, 7.0, 0.7], [1.0, -1.0, 5.2, 1.6]]:
+			# Contoured dark basalt caldera shoreline collar skirting down into the pit slope
+			var st_col := SurfaceTool.new()
+			st_col.begin(Mesh.PRIMITIVE_TRIANGLES)
+			for li3: int in n_lava:
+				var lnxt3 := (li3 + 1) % n_lava
+				var i0 := l_rim_in[li3]; var i1 := l_rim_in[lnxt3]
+				var t0 := l_rim_top[li3]; var t1 := l_rim_top[lnxt3]
+				var o0 := l_rim_out[li3]; var o1 := l_rim_out[lnxt3]
+				st_col.set_uv(Vector2(float(li3) / float(n_lava) * 10.0, 0.0)); st_col.add_vertex(i0)
+				st_col.set_uv(Vector2(float(li3 + 1) / float(n_lava) * 10.0, 0.0)); st_col.add_vertex(i1)
+				st_col.set_uv(Vector2(float(li3) / float(n_lava) * 10.0, 1.0)); st_col.add_vertex(t0)
+				st_col.set_uv(Vector2(float(li3 + 1) / float(n_lava) * 10.0, 0.0)); st_col.add_vertex(i1)
+				st_col.set_uv(Vector2(float(li3 + 1) / float(n_lava) * 10.0, 1.0)); st_col.add_vertex(t1)
+				st_col.set_uv(Vector2(float(li3) / float(n_lava) * 10.0, 1.0)); st_col.add_vertex(t0)
+				st_col.set_uv(Vector2(float(li3) / float(n_lava) * 10.0, 1.0)); st_col.add_vertex(t0)
+				st_col.set_uv(Vector2(float(li3 + 1) / float(n_lava) * 10.0, 1.0)); st_col.add_vertex(t1)
+				st_col.set_uv(Vector2(float(li3) / float(n_lava) * 10.0, 2.0)); st_col.add_vertex(o0)
+				st_col.set_uv(Vector2(float(li3 + 1) / float(n_lava) * 10.0, 1.0)); st_col.add_vertex(t1)
+				st_col.set_uv(Vector2(float(li3 + 1) / float(n_lava) * 10.0, 2.0)); st_col.add_vertex(o1)
+				st_col.set_uv(Vector2(float(li3) / float(n_lava) * 10.0, 2.0)); st_col.add_vertex(o0)
+			st_col.generate_normals()
+			var col_mat := (_pbr_mats["lava_crust"] as StandardMaterial3D).duplicate() as StandardMaterial3D
+			col_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+			var col_mi := MeshInstance3D.new()
+			col_mi.name = "CalderaRimCollar"
+			col_mi.mesh = st_col.commit()
+			col_mi.material_override = col_mat
+			lava_grp.add_child(col_mi)
+			# 6 organic jagged 24-vertex basalt pahoehoe crust rafts floating in the magma lake
+			var raft_specs := [
+				[-10.5, -6.5, 7.6, 0.3, 1.1],
+				[11.2, 8.2, 8.6, 1.1, 2.3],
+				[-4.2, 14.5, 6.2, 2.0, 3.7],
+				[15.4, -10.8, 6.8, 0.7, 5.1],
+				[1.2, -1.2, 5.4, 1.6, 6.4],
+				[-16.8, 7.4, 5.8, 2.6, 8.0],
+			]
+			for r_idx: int in raft_specs.size():
+				var rs: Array = raft_specs[r_idx]
+				var rad_r := float(rs[2])
+				var seed_r := float(rs[4])
+				var n_rv := 24
+				var st_r := SurfaceTool.new()
+				st_r.begin(Mesh.PRIMITIVE_TRIANGLES)
+				var top_ring: Array[Vector3] = []
+				var bot_ring: Array[Vector3] = []
+				for rv_i: int in n_rv:
+					var ra := TAU * float(rv_i) / float(n_rv)
+					var rr := rad_r * (0.78 + 0.16 * sin(ra * 3.0 + seed_r) + 0.11 * cos(ra * 5.0 - seed_r * 0.7) + 0.08 * sin(ra * 8.0 + seed_r * 1.3))
+					var rh := 0.28 + 0.10 * cos(ra * 4.0 + seed_r)
+					top_ring.append(Vector3(cos(ra) * rr * 0.88, rh, sin(ra) * rr * 0.88))
+					bot_ring.append(Vector3(cos(ra) * rr * 1.06, -0.35, sin(ra) * rr * 1.06))
+				var r_ctr := Vector3(0.0, 0.36, 0.0)
+				for rv_j: int in n_rv:
+					var rnxt := (rv_j + 1) % n_rv
+					var t0 := top_ring[rv_j]; var t1 := top_ring[rnxt]
+					var b0 := bot_ring[rv_j]; var b1 := bot_ring[rnxt]
+					st_r.set_uv(Vector2(0.5, 0.5)); st_r.add_vertex(r_ctr)
+					st_r.set_uv(Vector2(0.5 + t0.x * 0.08, 0.5 + t0.z * 0.08)); st_r.add_vertex(t0)
+					st_r.set_uv(Vector2(0.5 + t1.x * 0.08, 0.5 + t1.z * 0.08)); st_r.add_vertex(t1)
+					st_r.set_uv(Vector2(float(rv_j) / float(n_rv) * 4.0, 0.0)); st_r.add_vertex(t0)
+					st_r.set_uv(Vector2(float(rv_j + 1) / float(n_rv) * 4.0, 0.0)); st_r.add_vertex(t1)
+					st_r.set_uv(Vector2(float(rv_j) / float(n_rv) * 4.0, 1.0)); st_r.add_vertex(b0)
+					st_r.set_uv(Vector2(float(rv_j + 1) / float(n_rv) * 4.0, 0.0)); st_r.add_vertex(t1)
+					st_r.set_uv(Vector2(float(rv_j + 1) / float(n_rv) * 4.0, 1.0)); st_r.add_vertex(b1)
+					st_r.set_uv(Vector2(float(rv_j) / float(n_rv) * 4.0, 1.0)); st_r.add_vertex(b0)
+				st_r.generate_normals()
 				var pl_mi := MeshInstance3D.new()
-				var pl_cm := CylinderMesh.new()
-				pl_cm.top_radius = float(plate[2])
-				pl_cm.bottom_radius = float(plate[2]) * 1.06
-				pl_cm.height = 0.24
-				pl_cm.radial_segments = 9
-				pl_mi.mesh = pl_cm
+				pl_mi.name = "BasaltCrustRaft_%d" % r_idx
+				pl_mi.mesh = st_r.commit()
 				pl_mi.material_override = _pbr_mats["lava_crust"]
-				pl_mi.position = Vector3(float(plate[0]), 0.14, float(plate[1]))
-				pl_mi.rotation.y = float(plate[3])
+				pl_mi.position = Vector3(float(rs[0]), 0.22, float(rs[1]))
+				pl_mi.rotation.y = float(rs[3])
 				lava_grp.add_child(pl_mi)
 			_tw_root.add_child(lava_grp)
 			# Radiant 1,150 °C molten lava lake illumination & rising sulfurous fume columns over `[0, 4888.5, 0]`
@@ -972,7 +1088,7 @@ func _stage_twins_stop(station_id: String, sampler: RefCounted, stats: Dictionar
 				stats["compounds_placed"] = int(stats["compounds_placed"]) + 1
 			stats["caravan_rigs"] = int(stats["caravan_rigs"]) + int(_living.call(
 				"spawn_halted_caravan", _tw_root, sampler,
-				["two_horns_sinter_convoy", "two_horns_tube_pack"], 152.0, -118.0, 6.5, -0.6, NAN, "two_horns_guide"
+				["two_horns_sinter_convoy", "two_horns_tube_pack"], 152.0, -118.0, 6.5, -0.6, NAN, ""
 			))
 			_living.call("spawn_wild_fauna", _tw_root, sampler, "slot_glider", 198.0, -154.0, 0.4, 16.0, NAN, 14.0)
 			_living.call("spawn_wild_fauna", _tw_root, sampler, "dv_crookwash_tur", 138.0, -134.0, 0.8, 6.0)

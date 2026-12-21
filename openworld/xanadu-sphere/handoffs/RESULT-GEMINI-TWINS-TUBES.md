@@ -49,8 +49,8 @@
 
 | Test | Result | Notes |
 |---|---|---|
-| `xanadu_twins_tubes_test` (final tree, `task-980`) | **`22 passed, 0 failed`** (`exit=0`) | `17/17` mounted, `concave=0`, `392` cover samples `0 bad`, `16/16` portals `<= 0.3 m`, `legacy_mesh_left=0`, `floating=0`, ladder `682.1..712.3 m`, `22/22` grass keep-out, `torch_flame.gdshader` `hall_hits=0`, `tally_fires=5`, skylight ray `683.0 vs 711.0`, walk `3589/3648 clear`, neg `3628/3648 outside` |
-| `xanadu_twins_test` (final tree, `task-958`) | **`18 passed, 0 failed`** (`exit=0`) | `21/21` stations, `102/102` elements seated, `102/102` lift negatives caught, `5/5` under ground |
+| `xanadu_twins_tubes_test` (polish pass, `task-1179`) | **`24 passed, 0 failed`** (`exit=0`) | `17/17` mounted, `concave=0`, `392` cover samples `0 bad`, `16/16` portals `<= 0.3 m`, `legacy_mesh_left=0`, `floating=0`, ladder `682.1..712.3 m`, `22/22` grass keep-out, `torch_flame.gdshader` `hall_hits=0`, grounded cresset pedestals `groups=11 stands_bad=0`, zero `Caravaneer_*` mannequins (`count=0 []`), `tally_fires=5`, skylight ray `683.0 vs 711.0`, walk `3589/3648 clear`, neg `3628/3648 outside` |
+| `xanadu_twins_test` (polish pass, `task-1179`) | **`18 passed, 0 failed`** (`exit=0`) | `21/21` stations, `102/102` elements seated, `102/102` lift negatives caught, `5/5` under ground |
 | `xanadu_twins_tubes_neg_off` (`task-640`) | **`1 passed, 0 failed`** | `tt=false holes=0 hole_mats=0` |
 | `tiguantin_viejo_test` (`task-640`) | **`25 passed, 0 failed`** | `exit=0` |
 | `loj_twenny_test` (`task-640`) | **`0 failed`** | `exit=0` |
@@ -69,23 +69,33 @@ Baseline 6/6 pass (`task-559`, prior to `KRayFire` in Tally Hall): **`6 of 6 sto
 - `twins_hall` `12.00 h`: **`57.2 fps`** (p50 `17.47 ms`, gpu `14.1 ms`, rcpu `4.5 ms`, 1470 draws, 3.03M prims)
 - `twins_hall` `22.00 h`: **`61.6 fps`** (p50 `16.24 ms`, gpu `13.5 ms`, rcpu `6.6 ms`, 1630 draws, 3.41M prims)
 - Ablation showed `TwinsTubes` itself costs ~`0.49 ms` render CPU / `588K` prims; hiding `XanaduFlora` while `is_deep_underground()` saves ~`7 ms` GPU.
-- Post-`KRayFire` `twins_hall` re-check (`task-1025`, `exit=0`): **`2 of 2 stops-and-hours at >= 50 fps`**
-  - `twins_hall` `12.00 h`: **`67.1 fps`** (p50 `14.91 ms`, 1% worst `15.86 ms`, gpu `12.1 ms`, rcpu `3.0 ms`, 1390 draws, 2.86M prims)
-  - `twins_hall` `22.00 h`: **`70.1 fps`** (p50 `14.26 ms`, 1% worst `15.49 ms`, gpu `11.9 ms`, rcpu `3.5 ms`, 1481 draws, 3.16M prims)
+- Post-polish `twins_hall` re-check (`task-1198`, `exit=0`): **`2 of 2 stops-and-hours at >= 50 fps`**
+  - `twins_hall` `12.00 h`: **`66.8 fps`** (p50 `14.97 ms`, 1% worst `25.65 ms`, gpu `12.5 ms`, rcpu `5.5 ms`, 1393 draws, 2.86M prims)
+  - `twins_hall` `22.00 h`: **`72.0 fps`** (p50 `13.89 ms`, 1% worst `15.38 ms`, gpu `11.1 ms`, rcpu `4.2 ms`, 1484 draws, 3.16M prims)
 
 ## 5. Inspected Shot Directories
 
+- `C:\Users\travi\.gemini\antigravity\brain\170f219c-5a0a-4cc9-9e52-050a2837c2bf\scratch\twins_polish_shots\` (11 settled RTX polish shots with live grass & flora ON, incl. 5 targeted fix-up re-shoots: `01`, `03`, `03b`, `03c` grounded torch cresset, `04` dark basalt North Arch, `04b` dark basalt A4 East Arch + cave-mouth mound, `06`, `07`, `08`, `10` animated magma + organic crust rafts, `11`, `12` bare Erebus ground)
 - `C:\Users\travi\.gemini\antigravity\brain\170f219c-5a0a-4cc9-9e52-050a2837c2bf\scratch\twins_stations_shots\` (17 settled RTX shots: all 12 Twins stations + `01b-a1w-vale-portal`, `02b-route-a-first-breath-ladder`, `03b-route-a-tally-hall-22`, `03c-tube-wall-torch-22`, `04b-a4-east-arch`)
 - `C:\Users\travi\.gemini\antigravity\brain\170f219c-5a0a-4cc9-9e52-050a2837c2bf\scratch\rework_shots\` (8 views incl. live-grass skylight clearing `01-skylight-grass-above-12.png`, Decoy L1 magma sump `10-decoy-l1-sump-12.png`)
 - `C:\Users\travi\.gemini\antigravity\brain\170f219c-5a0a-4cc9-9e52-050a2837c2bf\scratch\tubes_shots\` (12 full-pass RTX views)
 - `C:\Users\travi\.gemini\antigravity\brain\170f219c-5a0a-4cc9-9e52-050a2837c2bf\scratch\tubes_shots_baseline\` (3 `--no-twins-tubes` baseline comparison views)
 
-## 6. Owner Proposals, Defaults & Remaining Polish Items
+## 6. Polish Pass Completed (2026-12-21)
+
+1. **Grounded floor-standing wrought-iron torch cressets (`xa_twins_tubes_mount.gd`):** Replaced mid-air tube torches with 4-part `MultiMeshInstance3D` stands (`TorchBases` + `TorchBrackets` + `TorchCups` + `TorchFlames`), projected onto `pts_scene` and clamped to `±0.34 * width_m` (`cup_y = floor_y + 2.35 m`, verified in `03c-tube-wall-torch-22.png` and `xanadu_twins_tubes_test` `stands_bad=0`).
+2. **Tally Hall carved tally marks & frame torches (`xa_twins_tubes_mount.gd`):** Added 120 pale chalk/ochre tally-mark strokes (`TallyMarks` `MultiMeshInstance3D`, 4 rows × 6 five-tally bundles) on the front face of the basalt stele and bumped `FrameTorchFire_L/R` to `0.36 × 0.78 m` (`03`/`03b-route-a-tally-hall-*.png`).
+3. **Dark vesicular basalt tint & A4 East Arch cave-mouth mound (`xa_twins_tubes_mount.gd`):** Added `_twins_basalt_rock_mat()` (dark `rock.basalt.vesicular` tint without changing shared `"basalt_bare"`) for `Canyon_Arch` and boulders; replaced peeking `PortalHood` slabs and floating side-boulders on `a4_e_p1` with a sculpted dark basalt `BasaltCaveMound` + `CaveThroatShadow` recessed behind the arch piers and 6 low grounded talus boulders (`04`, `04b`).
+4. **Remaining mannequins removed (`tw_station_look.gd`):** Replaced all 10 remaining `"two_horns_guide"` args with `""` across moving convoys and `erebus-rime-twin`'s halted caravan (`Caravaneer_*` count verified `0`).
+5. **Upgraded `RedCisternMoltenLavaPond` (`tw_station_look.gd`):** Replaced static cylinder/octagons with an irregular 36-lobe animated integer-hash magma basin (`cull_disabled`, CW upward winding, `y = 0.30`), 6 organic 24-vertex jagged basalt pahoehoe crust rafts (`y = 0.22`), and a widened contoured dark basalt `CalderaRimCollar` (`lr - 2.2` to `lr + 9.5`, verified in `10-trap-red-cistern.png`).
+6. **Lowland flora & live grass excluded from surface Twins stations (`xa_twins_sites.gd`, `xa_sampler.gd`):** Expanded `POND_KEEP` to all 8 surface volcanic/alpine/oasis Twins stations in `region.site_keeps`, and registered `ground.site_keeps` into `XaSampler._keep_bins` inside `_bin_keeps()` so `MeadowSward` actually evaluates `kept_out()` → `dam_keep()` (verified bare in `10-trap-red-cistern.png` and `12-erebus-rime-twin.png`; zero lowland trees inside `06`/`07`/`08`/`11`/`12`).
+
+## 7. Owner Proposals, Defaults & Remaining Notes
 
 - **Tally Hall location (A1 vs A3):** Placed station sits in A1 (`979.16, 1467.46`); `PLAN.md` places it in A3 (`1014, 1464`). Default executed encloses A1 (preserving `xanadu_twins_test.gd`) AND carves A3's empty cistern hall ready for relocation if desired.
 - **`route-a-north-arch` pin (`1056.2, 1462.0` vs `1038, 1452`):** Currently sits freestanding in a meadow 2.22 km east-southeast of A4's east mouth (`04-route-a-north-arch.png` vs `04b-a4-east-arch.png`).
-- **Remaining open-world visual polish (outside this lane's scope):**
-  - `TorchBrackets`/`TorchFlames` sit along the tube polyline centerline rather than bracketed to a rock wall (`03c-tube-wall-torch-22.png`).
-  - `04b-a4-east-arch.png`: black interior liner walls (`PortalHood_a4_e_p1`) peek slightly inside the sculpted `Canyon_Arch` pillars against the bright background.
-  - `erebus-rime-twin` and `trap-shroud-vale` sit on olive/green open-world ground rather than glacier snow/ice (`twins_relief` / open-world biome ground), and `erebus-rime-twin` still has one driver figure inside `spawn_halted_caravan(..., "two_horns_guide")`.
-  - Un-smudged LFS assets outside `godot/**` leave white tree skeletons in `XaFlora` around Mud Kettle / Brazier in this worktree.
+- **Remaining minor notes (outside this lane's scope):**
+  - `04b-a4-east-arch.png`: a thin strip of terrain floor is visible underneath the dark `CaveThroatShadow` between the portal hole edge and `z = -17 m`.
+  - `01-route-a-choke-portal.png` fix-up shot script camera landed behind `CliffCutPassingBay`'s side wall (framing note only, not a world bug).
+  - `erebus-rime-twin` and `trap-shroud-vale` still sit on olive/green open-world biome ground rather than glacier snow/ice (`twins_relief` / `es_ground.gdshader`).
+  - Un-smudged LFS assets outside `godot/**` leave white tree skeletons in far-distance `XaFlora` outside our station keep-outs in this worktree.
