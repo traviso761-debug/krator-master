@@ -2,7 +2,7 @@
  "format": "krator-delve-set",
  "version": 1,
  "set": "world",
- "source": "core/delve/sites/32-delve-world.js",
+ "source": "core/delve/sites/32-delve-world.js, 33-delve-world-dress.js",
  "sites": [
   {
    "id": "as-ward",
@@ -466,6 +466,11 @@
      "id": "wd-bed",
      "item": "ancient_diagnostic_bed",
      "kg": 220,
+     "at": [
+      10,
+      0,
+      10
+     ],
      "rc": "RC-4",
      "cell": "surgery",
      "note": "still reads a body",
@@ -474,6 +479,11 @@
     },
     {
      "id": "wd-arms",
+     "at": [
+      -16,
+      0,
+      -21
+     ],
      "item": "ancient_prosthetic_arm",
      "kg": 9,
      "count": 2,
@@ -504,7 +514,359 @@
    ],
    "portals": [],
    "format": "krator-delve",
-   "version": 1
+   "version": 1,
+   "dress": [
+    {
+     "id": "as-ward:lobby:anr_console_bank:0",
+     "site": "as-ward",
+     "cell": "lobby",
+     "key": "anr_console_bank",
+     "v": 0,
+     "at": [
+      30.75,
+      0,
+      -2.75
+     ],
+     "ry": 1.5708,
+     "size": [
+      2.4,
+      1.7,
+      0.9
+     ],
+     "place": "wall",
+     "wall": "w"
+    },
+    {
+     "id": "as-ward:lobby:anr_hazard_placard:1",
+     "site": "as-ward",
+     "cell": "lobby",
+     "key": "anr_hazard_placard",
+     "v": 1,
+     "at": [
+      30.6,
+      0,
+      -6.68
+     ],
+     "ry": 0,
+     "size": [
+      0.6,
+      0.6,
+      0.04
+     ],
+     "place": "wall",
+     "wall": "n"
+    },
+    {
+     "id": "as-ward:lobby:anr_operator_seat:2",
+     "site": "as-ward",
+     "cell": "lobby",
+     "key": "anr_operator_seat",
+     "v": 0,
+     "at": [
+      43.665,
+      0,
+      -3.372
+     ],
+     "ry": 3.1416,
+     "size": [
+      0.62,
+      1,
+      0.62
+     ],
+     "place": "floor"
+    },
+    {
+     "id": "as-ward:lobby:anr_operator_seat:3",
+     "site": "as-ward",
+     "cell": "lobby",
+     "key": "anr_operator_seat",
+     "v": 1,
+     "at": [
+      42.987,
+      0,
+      -0.93
+     ],
+     "ry": 1.5708,
+     "size": [
+      1,
+      0.62,
+      0.62
+     ],
+     "place": "floor"
+    },
+    {
+     "id": "as-ward:lobby:dv_remains:4",
+     "site": "as-ward",
+     "cell": "lobby",
+     "key": "dv_remains",
+     "v": 0,
+     "at": [
+      42.62,
+      0,
+      -3.551
+     ],
+     "ry": 1.5708,
+     "size": [
+      1.9,
+      0.3,
+      0.9
+     ],
+     "place": "floor",
+     "set": "wd-patient"
+    },
+    {
+     "id": "as-ward:pharmacy:anr_parts_bin:0",
+     "site": "as-ward",
+     "cell": "pharmacy",
+     "key": "anr_parts_bin",
+     "v": 0,
+     "at": [
+      -10.65,
+      0,
+      -20.1
+     ],
+     "ry": -1.5708,
+     "size": [
+      1.2,
+      0.9,
+      0.7
+     ],
+     "place": "wall",
+     "wall": "e"
+    },
+    {
+     "id": "as-ward:pharmacy:anr_parts_bin:1",
+     "site": "as-ward",
+     "cell": "pharmacy",
+     "key": "anr_parts_bin",
+     "v": 1,
+     "at": [
+      -21.1,
+      0,
+      -11.65
+     ],
+     "ry": 3.1416,
+     "size": [
+      1.2,
+      0.9,
+      0.7
+     ],
+     "place": "wall",
+     "wall": "s"
+    },
+    {
+     "id": "as-ward:pharmacy:anr_tool_bench:2",
+     "site": "as-ward",
+     "cell": "pharmacy",
+     "key": "anr_tool_bench",
+     "v": 0,
+     "at": [
+      -21.275,
+      0,
+      -19.6
+     ],
+     "ry": 1.5708,
+     "size": [
+      2.2,
+      2.1,
+      0.85
+     ],
+     "place": "wall",
+     "wall": "w"
+    },
+    {
+     "id": "as-ward:isolation:anr_gowning_bench:0",
+     "site": "as-ward",
+     "cell": "isolation",
+     "key": "anr_gowning_bench",
+     "v": 0,
+     "at": [
+      -22.35,
+      0,
+      11.4
+     ],
+     "ry": 1.5708,
+     "size": [
+      2.2,
+      2.1,
+      0.7
+     ],
+     "place": "wall",
+     "wall": "w"
+    },
+    {
+     "id": "as-ward:isolation:anr_grow_tank:1",
+     "site": "as-ward",
+     "cell": "isolation",
+     "key": "anr_grow_tank",
+     "v": 0,
+     "at": [
+      -21.1,
+      0,
+      10.9
+     ],
+     "ry": 0,
+     "size": [
+      1.2,
+      2.4,
+      1.2
+     ],
+     "place": "wall",
+     "wall": "n"
+    },
+    {
+     "id": "as-ward:terrace:dv_brazier:0",
+     "site": "as-ward",
+     "cell": "terrace",
+     "key": "dv_brazier",
+     "v": 0,
+     "at": [
+      72,
+      0,
+      -16
+     ],
+     "ry": 0,
+     "size": [
+      0.8,
+      1.1,
+      0.8
+     ],
+     "place": "at",
+     "set": "wd-camp"
+    },
+    {
+     "id": "as-ward:terrace:dv_bedroll:1",
+     "site": "as-ward",
+     "cell": "terrace",
+     "key": "dv_bedroll",
+     "v": 0,
+     "at": [
+      74.2,
+      0,
+      -15.6
+     ],
+     "ry": 1.5708,
+     "size": [
+      0.9,
+      0.32,
+      0.4
+     ],
+     "place": "at",
+     "set": "wd-camp"
+    },
+    {
+     "id": "as-ward:terrace:dv_bedroll:2",
+     "site": "as-ward",
+     "cell": "terrace",
+     "key": "dv_bedroll",
+     "v": 0,
+     "at": [
+      69.8,
+      0,
+      -16.3
+     ],
+     "ry": -1.5708,
+     "size": [
+      0.9,
+      0.32,
+      0.4
+     ],
+     "place": "at",
+     "set": "wd-camp"
+    },
+    {
+     "id": "as-ward:terrace:dv_pack:3",
+     "site": "as-ward",
+     "cell": "terrace",
+     "key": "dv_pack",
+     "v": 0,
+     "at": [
+      72.4,
+      0,
+      -13.8
+     ],
+     "ry": 0.4,
+     "size": [
+      1.6,
+      0.5,
+      0.9
+     ],
+     "place": "at",
+     "set": "wd-camp"
+    },
+    {
+     "id": "as-ward:terrace:anr_warning_post:4",
+     "site": "as-ward",
+     "cell": "terrace",
+     "key": "anr_warning_post",
+     "v": 1,
+     "at": [
+      52,
+      0,
+      -10
+     ],
+     "ry": -1.5708,
+     "size": [
+      0.7,
+      2.4,
+      0.4
+     ],
+     "place": "at"
+    },
+    {
+     "id": "as-ward:wing:dv_beast_bones:0",
+     "site": "as-ward",
+     "cell": "wing",
+     "key": "dv_beast_bones",
+     "v": 0,
+     "at": [
+      -50.425,
+      0,
+      -10.445
+     ],
+     "ry": 1.5708,
+     "size": [
+      2.6,
+      0.7,
+      1.4
+     ],
+     "place": "floor"
+    },
+    {
+     "id": "as-ward:wing:dv_remains:1",
+     "site": "as-ward",
+     "cell": "wing",
+     "key": "dv_remains",
+     "v": 0,
+     "at": [
+      -57.356,
+      0,
+      -20.633
+     ],
+     "ry": 1.5708,
+     "size": [
+      1.9,
+      0.3,
+      0.9
+     ],
+     "place": "floor"
+    }
+   ],
+   "held": {},
+   "setpieces": [
+    {
+     "id": "wd-camp",
+     "name": "the delvers' camp on the terrace",
+     "cell": "terrace",
+     "about": "they slept outside: the lobby chimes"
+    },
+    {
+     "id": "wd-patient",
+     "name": "the last patient",
+     "cell": "lobby",
+     "about": "the one who was admitted and never sedated enough"
+    }
+   ]
   },
   {
    "id": "as-stacks",
@@ -963,7 +1325,622 @@
    ],
    "portals": [],
    "format": "krator-delve",
-   "version": 1
+   "version": 1,
+   "dress": [
+    {
+     "id": "as-stacks:adit:anr_fan_panel:0",
+     "site": "as-stacks",
+     "cell": "adit",
+     "key": "anr_fan_panel",
+     "v": 0,
+     "at": [
+      47.05,
+      0,
+      3.4
+     ],
+     "ry": 3.1416,
+     "size": [
+      1.5,
+      2.2,
+      0.6
+     ],
+     "place": "wall",
+     "wall": "s"
+    },
+    {
+     "id": "as-stacks:adit:anr_hazard_placard:1",
+     "site": "as-stacks",
+     "cell": "adit",
+     "key": "anr_hazard_placard",
+     "v": 2,
+     "at": [
+      48.35,
+      0,
+      3.68
+     ],
+     "ry": 3.1416,
+     "size": [
+      0.6,
+      0.6,
+      0.04
+     ],
+     "place": "wall",
+     "wall": "s"
+    },
+    {
+     "id": "as-stacks:gallery:anr_cable_tray:0",
+     "site": "as-stacks",
+     "cell": "gallery",
+     "key": "anr_cable_tray",
+     "v": 0,
+     "at": [
+      5.8,
+      0,
+      -2.5
+     ],
+     "ry": 0,
+     "size": [
+      3,
+      2.4,
+      0.4
+     ],
+     "place": "wall",
+     "wall": "n"
+    },
+    {
+     "id": "as-stacks:gallery:anr_cable_tray:1",
+     "site": "as-stacks",
+     "cell": "gallery",
+     "key": "anr_cable_tray",
+     "v": 0,
+     "at": [
+      5.8,
+      0,
+      2.5
+     ],
+     "ry": 3.1416,
+     "size": [
+      3,
+      2.4,
+      0.4
+     ],
+     "place": "wall",
+     "wall": "s"
+    },
+    {
+     "id": "as-stacks:gallery:anr_cable_tray:2",
+     "site": "as-stacks",
+     "cell": "gallery",
+     "key": "anr_cable_tray",
+     "v": 0,
+     "at": [
+      9.05,
+      0,
+      2.5
+     ],
+     "ry": 3.1416,
+     "size": [
+      3,
+      2.4,
+      0.4
+     ],
+     "place": "wall",
+     "wall": "s"
+    },
+    {
+     "id": "as-stacks:gallery:anr_cable_drum:3",
+     "site": "as-stacks",
+     "cell": "gallery",
+     "key": "anr_cable_drum",
+     "v": 0,
+     "at": [
+      4.75,
+      0,
+      -1.25
+     ],
+     "ry": 1.5708,
+     "size": [
+      1.4,
+      1.45,
+      0.9
+     ],
+     "place": "wall",
+     "wall": "w"
+    },
+    {
+     "id": "as-stacks:hall1:anr_clock_rack:0",
+     "site": "as-stacks",
+     "cell": "hall1",
+     "key": "anr_clock_rack",
+     "v": 0,
+     "at": [
+      27.65,
+      0,
+      -6.7
+     ],
+     "ry": 3.1416,
+     "size": [
+      1.2,
+      2,
+      0.8
+     ],
+     "place": "wall",
+     "wall": "s"
+    },
+    {
+     "id": "as-stacks:hall1:anr_clock_rack:1",
+     "site": "as-stacks",
+     "cell": "hall1",
+     "key": "anr_clock_rack",
+     "v": 1,
+     "at": [
+      24.7,
+      0,
+      -21.1
+     ],
+     "ry": 1.5708,
+     "size": [
+      1.2,
+      2,
+      0.8
+     ],
+     "place": "wall",
+     "wall": "w"
+    },
+    {
+     "id": "as-stacks:hall1:anr_clock_rack:2",
+     "site": "as-stacks",
+     "cell": "hall1",
+     "key": "anr_clock_rack",
+     "v": 0,
+     "at": [
+      26.15,
+      0,
+      -21.3
+     ],
+     "ry": 0,
+     "size": [
+      1.2,
+      2,
+      0.8
+     ],
+     "place": "wall",
+     "wall": "n"
+    },
+    {
+     "id": "as-stacks:hall1:anr_console_bank:3",
+     "site": "as-stacks",
+     "cell": "hall1",
+     "key": "anr_console_bank",
+     "v": 1,
+     "at": [
+      39.25,
+      0,
+      -20.5
+     ],
+     "ry": -1.5708,
+     "size": [
+      2.4,
+      1.7,
+      0.9
+     ],
+     "place": "wall",
+     "wall": "e"
+    },
+    {
+     "id": "as-stacks:hall1:anr_operator_seat:4",
+     "site": "as-stacks",
+     "cell": "hall1",
+     "key": "anr_operator_seat",
+     "v": 0,
+     "at": [
+      33.503,
+      0,
+      -17.104
+     ],
+     "ry": 3.1416,
+     "size": [
+      0.62,
+      1,
+      0.62
+     ],
+     "place": "floor"
+    },
+    {
+     "id": "as-stacks:hall2:anr_clock_rack:0",
+     "site": "as-stacks",
+     "cell": "hall2",
+     "key": "anr_clock_rack",
+     "v": 1,
+     "at": [
+      39.3,
+      0,
+      6.9
+     ],
+     "ry": -1.5708,
+     "size": [
+      1.2,
+      2,
+      0.8
+     ],
+     "place": "wall",
+     "wall": "e"
+    },
+    {
+     "id": "as-stacks:hall2:anr_clock_rack:1",
+     "site": "as-stacks",
+     "cell": "hall2",
+     "key": "anr_clock_rack",
+     "v": 0,
+     "at": [
+      24.9,
+      0,
+      21.3
+     ],
+     "ry": 3.1416,
+     "size": [
+      1.2,
+      2,
+      0.8
+     ],
+     "place": "wall",
+     "wall": "s"
+    },
+    {
+     "id": "as-stacks:hall2:anr_clock_rack:2",
+     "site": "as-stacks",
+     "cell": "hall2",
+     "key": "anr_clock_rack",
+     "v": 1,
+     "at": [
+      24.7,
+      0,
+      8.65
+     ],
+     "ry": 1.5708,
+     "size": [
+      1.2,
+      2,
+      0.8
+     ],
+     "place": "wall",
+     "wall": "w"
+    },
+    {
+     "id": "as-stacks:hall2:anr_cable_tray:3",
+     "site": "as-stacks",
+     "cell": "hall2",
+     "key": "anr_cable_tray",
+     "v": 0,
+     "at": [
+      28.55,
+      0,
+      6.5
+     ],
+     "ry": 0,
+     "size": [
+      3,
+      2.4,
+      0.4
+     ],
+     "place": "wall",
+     "wall": "n"
+    },
+    {
+     "id": "as-stacks:hall2:anr_cable_drum:4",
+     "site": "as-stacks",
+     "cell": "hall2",
+     "key": "anr_cable_drum",
+     "v": 0,
+     "at": [
+      33.412,
+      0,
+      10.963
+     ],
+     "ry": 3.1416,
+     "size": [
+      1.4,
+      1.45,
+      0.9
+     ],
+     "place": "floor"
+    },
+    {
+     "id": "as-stacks:hall3:anr_clock_rack:0",
+     "site": "as-stacks",
+     "cell": "hall3",
+     "key": "anr_clock_rack",
+     "v": 0,
+     "at": [
+      4.9,
+      0,
+      -21.3
+     ],
+     "ry": 0,
+     "size": [
+      1.2,
+      2,
+      0.8
+     ],
+     "place": "wall",
+     "wall": "n"
+    },
+    {
+     "id": "as-stacks:hall3:anr_clock_rack:1",
+     "site": "as-stacks",
+     "cell": "hall3",
+     "key": "anr_clock_rack",
+     "v": 0,
+     "at": [
+      19.3,
+      0,
+      -21.1
+     ],
+     "ry": -1.5708,
+     "size": [
+      1.2,
+      2,
+      0.8
+     ],
+     "place": "wall",
+     "wall": "e"
+    },
+    {
+     "id": "as-stacks:hall3:anr_console_bank:2",
+     "site": "as-stacks",
+     "cell": "hall3",
+     "key": "anr_console_bank",
+     "v": 2,
+     "at": [
+      5.5,
+      0,
+      -6.75
+     ],
+     "ry": 3.1416,
+     "size": [
+      2.4,
+      1.7,
+      0.9
+     ],
+     "place": "wall",
+     "wall": "s"
+    },
+    {
+     "id": "as-stacks:hall3:dv_remains:3",
+     "site": "as-stacks",
+     "cell": "hall3",
+     "key": "dv_remains",
+     "v": 0,
+     "at": [
+      12.066,
+      0,
+      -18.434
+     ],
+     "ry": 1.5708,
+     "size": [
+      1.9,
+      0.3,
+      0.9
+     ],
+     "place": "floor",
+     "set": "sk-diarist"
+    },
+    {
+     "id": "as-stacks:hall3:dv_pack:4",
+     "site": "as-stacks",
+     "cell": "hall3",
+     "key": "dv_pack",
+     "v": 0,
+     "at": [
+      15.982,
+      0,
+      -17.899
+     ],
+     "ry": 3.1416,
+     "size": [
+      1.6,
+      0.5,
+      0.9
+     ],
+     "place": "floor",
+     "set": "sk-diarist"
+    },
+    {
+     "id": "as-stacks:hall4:anr_clock_rack:0",
+     "site": "as-stacks",
+     "cell": "hall4",
+     "key": "anr_clock_rack",
+     "v": 1,
+     "at": [
+      4.9,
+      0,
+      6.7
+     ],
+     "ry": 0,
+     "size": [
+      1.2,
+      2,
+      0.8
+     ],
+     "place": "wall",
+     "wall": "n"
+    },
+    {
+     "id": "as-stacks:hall4:anr_clock_rack:1",
+     "site": "as-stacks",
+     "cell": "hall4",
+     "key": "anr_clock_rack",
+     "v": 1,
+     "at": [
+      19.3,
+      0,
+      8.65
+     ],
+     "ry": -1.5708,
+     "size": [
+      1.2,
+      2,
+      0.8
+     ],
+     "place": "wall",
+     "wall": "e"
+    },
+    {
+     "id": "as-stacks:hall4:anr_clock_rack:2",
+     "site": "as-stacks",
+     "cell": "hall4",
+     "key": "anr_clock_rack",
+     "v": 0,
+     "at": [
+      4.9,
+      0,
+      21.3
+     ],
+     "ry": 3.1416,
+     "size": [
+      1.2,
+      2,
+      0.8
+     ],
+     "place": "wall",
+     "wall": "s"
+    },
+    {
+     "id": "as-stacks:hall4:anr_fan_panel:3",
+     "site": "as-stacks",
+     "cell": "hall4",
+     "key": "anr_fan_panel",
+     "v": 0,
+     "at": [
+      4.6,
+      0,
+      8.3
+     ],
+     "ry": 1.5708,
+     "size": [
+      1.5,
+      2.2,
+      0.6
+     ],
+     "place": "wall",
+     "wall": "w"
+    },
+    {
+     "id": "as-stacks:firn:dv_watch_shelter:0",
+     "site": "as-stacks",
+     "cell": "firn",
+     "key": "dv_watch_shelter",
+     "v": 0,
+     "at": [
+      84,
+      0,
+      10
+     ],
+     "ry": 3.1416,
+     "size": [
+      2.6,
+      2.4,
+      2
+     ],
+     "place": "at",
+     "set": "sk-camp"
+    },
+    {
+     "id": "as-stacks:firn:dv_brazier:1",
+     "site": "as-stacks",
+     "cell": "firn",
+     "key": "dv_brazier",
+     "v": 0,
+     "at": [
+      90,
+      0,
+      -8
+     ],
+     "ry": 0,
+     "size": [
+      0.8,
+      1.1,
+      0.8
+     ],
+     "place": "at",
+     "set": "sk-camp"
+    },
+    {
+     "id": "as-stacks:firn:dv_bedroll:2",
+     "site": "as-stacks",
+     "cell": "firn",
+     "key": "dv_bedroll",
+     "v": 0,
+     "at": [
+      92.2,
+      0,
+      -7.6
+     ],
+     "ry": 1.5708,
+     "size": [
+      0.9,
+      0.32,
+      0.4
+     ],
+     "place": "at",
+     "set": "sk-camp"
+    },
+    {
+     "id": "as-stacks:firn:dv_bedroll:3",
+     "site": "as-stacks",
+     "cell": "firn",
+     "key": "dv_bedroll",
+     "v": 0,
+     "at": [
+      87.8,
+      0,
+      -8.3
+     ],
+     "ry": -1.5708,
+     "size": [
+      0.9,
+      0.32,
+      0.4
+     ],
+     "place": "at",
+     "set": "sk-camp"
+    },
+    {
+     "id": "as-stacks:firn:dv_pack:4",
+     "site": "as-stacks",
+     "cell": "firn",
+     "key": "dv_pack",
+     "v": 0,
+     "at": [
+      90.4,
+      0,
+      -5.8
+     ],
+     "ry": 0.4,
+     "size": [
+      1.6,
+      0.5,
+      0.9
+     ],
+     "place": "at",
+     "set": "sk-camp"
+    }
+   ],
+   "held": {},
+   "setpieces": [
+    {
+     "id": "sk-camp",
+     "name": "the camp on the firn",
+     "cell": "firn",
+     "about": "a shelter against the wind off the wall"
+    },
+    {
+     "id": "sk-diarist",
+     "name": "the diarist",
+     "cell": "hall3",
+     "about": "the one who wrote the diary, where the gas found them"
+    }
+   ]
   },
   {
    "id": "as-drywell",
@@ -1453,6 +2430,11 @@
     },
     {
      "id": "dw-log",
+     "at": [
+      -30,
+      -30,
+      19
+     ],
      "item": "launch_log_plate",
      "kg": 2,
      "cell": "capsule",
@@ -1474,7 +2456,371 @@
    ],
    "portals": [],
    "format": "krator-delve",
-   "version": 1
+   "version": 1,
+   "dress": [
+    {
+     "id": "as-drywell:headhouse:anr_hazard_placard:0",
+     "site": "as-drywell",
+     "cell": "headhouse",
+     "key": "anr_hazard_placard",
+     "v": 0,
+     "at": [
+      26.32,
+      0,
+      18.6
+     ],
+     "ry": 1.5708,
+     "size": [
+      0.6,
+      0.6,
+      0.04
+     ],
+     "place": "wall",
+     "wall": "w"
+    },
+    {
+     "id": "as-drywell:headhouse:anr_hand_winch:1",
+     "site": "as-drywell",
+     "cell": "headhouse",
+     "key": "anr_hand_winch",
+     "v": 0,
+     "at": [
+      30.42,
+      0,
+      23.672
+     ],
+     "ry": 0,
+     "size": [
+      2.2,
+      1.3,
+      2.2
+     ],
+     "place": "floor"
+    },
+    {
+     "id": "as-drywell:capsule:anr_console_bank:0",
+     "site": "as-drywell",
+     "cell": "capsule",
+     "key": "anr_console_bank",
+     "v": 0,
+     "at": [
+      -36.5,
+      0,
+      19.75
+     ],
+     "ry": 0,
+     "size": [
+      2.4,
+      1.7,
+      0.9
+     ],
+     "place": "wall",
+     "wall": "n"
+    },
+    {
+     "id": "as-drywell:capsule:anr_console_bank:1",
+     "site": "as-drywell",
+     "cell": "capsule",
+     "key": "anr_console_bank",
+     "v": 1,
+     "at": [
+      -22.75,
+      0,
+      24
+     ],
+     "ry": -1.5708,
+     "size": [
+      2.4,
+      1.7,
+      0.9
+     ],
+     "place": "wall",
+     "wall": "e"
+    },
+    {
+     "id": "as-drywell:capsule:anr_tracking_desk:2",
+     "site": "as-drywell",
+     "cell": "capsule",
+     "key": "anr_tracking_desk",
+     "v": 0,
+     "at": [
+      -36.4,
+      0,
+      27.9
+     ],
+     "ry": 3.1416,
+     "size": [
+      2.6,
+      1.4,
+      1.6
+     ],
+     "place": "wall",
+     "wall": "s"
+    },
+    {
+     "id": "as-drywell:capsule:anr_operator_seat:3",
+     "site": "as-drywell",
+     "cell": "capsule",
+     "key": "anr_operator_seat",
+     "v": 0,
+     "at": [
+      -34.58,
+      0,
+      21.201
+     ],
+     "ry": 3.1416,
+     "size": [
+      0.62,
+      1,
+      0.62
+     ],
+     "place": "floor"
+    },
+    {
+     "id": "as-drywell:capsule:anr_operator_seat:4",
+     "site": "as-drywell",
+     "cell": "capsule",
+     "key": "anr_operator_seat",
+     "v": 1,
+     "at": [
+      -26.067,
+      0,
+      24.966
+     ],
+     "ry": 1.5708,
+     "size": [
+      1,
+      0.62,
+      0.62
+     ],
+     "place": "floor"
+    },
+    {
+     "id": "as-drywell:equipment:anr_pump_set:0",
+     "site": "as-drywell",
+     "cell": "equipment",
+     "key": "anr_pump_set",
+     "v": 0,
+     "at": [
+      -36.1,
+      0,
+      -11.5
+     ],
+     "ry": 1.5708,
+     "size": [
+      2.4,
+      1.6,
+      1.2
+     ],
+     "place": "wall",
+     "wall": "w"
+    },
+    {
+     "id": "as-drywell:equipment:anr_valve_manifold:1",
+     "site": "as-drywell",
+     "cell": "equipment",
+     "key": "anr_valve_manifold",
+     "v": 0,
+     "at": [
+      -34.2,
+      0,
+      -12.475
+     ],
+     "ry": 0,
+     "size": [
+      2,
+      2,
+      0.45
+     ],
+     "place": "wall",
+     "wall": "n"
+    },
+    {
+     "id": "as-drywell:equipment:anr_cable_drum:2",
+     "site": "as-drywell",
+     "cell": "equipment",
+     "key": "anr_cable_drum",
+     "v": 0,
+     "at": [
+      -26.163,
+      0,
+      -9.525
+     ],
+     "ry": 3.1416,
+     "size": [
+      1.4,
+      1.45,
+      0.9
+     ],
+     "place": "floor"
+    },
+    {
+     "id": "as-drywell:tubegallery:anr_cable_tray:0",
+     "site": "as-drywell",
+     "cell": "tubegallery",
+     "key": "anr_cable_tray",
+     "v": 0,
+     "at": [
+      -15.2,
+      0,
+      -10.5
+     ],
+     "ry": 0,
+     "size": [
+      3,
+      2.4,
+      0.4
+     ],
+     "place": "wall",
+     "wall": "n"
+    },
+    {
+     "id": "as-drywell:pad:anr_warning_post:0",
+     "site": "as-drywell",
+     "cell": "pad",
+     "key": "anr_warning_post",
+     "v": 0,
+     "at": [
+      30,
+      0,
+      -14
+     ],
+     "ry": 3.1416,
+     "size": [
+      0.7,
+      2.4,
+      0.4
+     ],
+     "place": "at"
+    },
+    {
+     "id": "as-drywell:pad:anr_warning_post:1",
+     "site": "as-drywell",
+     "cell": "pad",
+     "key": "anr_warning_post",
+     "v": 3,
+     "at": [
+      30,
+      0,
+      14
+     ],
+     "ry": 0,
+     "size": [
+      0.7,
+      2.4,
+      0.4
+     ],
+     "place": "at"
+    },
+    {
+     "id": "as-drywell:pad:dv_wreck_cart:2",
+     "site": "as-drywell",
+     "cell": "pad",
+     "key": "dv_wreck_cart",
+     "v": 0,
+     "at": [
+      52,
+      0,
+      -8
+     ],
+     "ry": 0.3,
+     "size": [
+      3.4,
+      1.5,
+      2.4
+     ],
+     "place": "at"
+    },
+    {
+     "id": "as-drywell:plain:dv_brazier:0",
+     "site": "as-drywell",
+     "cell": "plain",
+     "key": "dv_brazier",
+     "v": 0,
+     "at": [
+      124,
+      0,
+      10
+     ],
+     "ry": 0,
+     "size": [
+      0.8,
+      1.1,
+      0.8
+     ],
+     "place": "at",
+     "set": "dw-camp"
+    },
+    {
+     "id": "as-drywell:plain:dv_bedroll:1",
+     "site": "as-drywell",
+     "cell": "plain",
+     "key": "dv_bedroll",
+     "v": 0,
+     "at": [
+      126.2,
+      0,
+      10.4
+     ],
+     "ry": 1.5708,
+     "size": [
+      0.9,
+      0.32,
+      0.4
+     ],
+     "place": "at",
+     "set": "dw-camp"
+    },
+    {
+     "id": "as-drywell:plain:dv_bedroll:2",
+     "site": "as-drywell",
+     "cell": "plain",
+     "key": "dv_bedroll",
+     "v": 0,
+     "at": [
+      121.8,
+      0,
+      9.7
+     ],
+     "ry": -1.5708,
+     "size": [
+      0.9,
+      0.32,
+      0.4
+     ],
+     "place": "at",
+     "set": "dw-camp"
+    },
+    {
+     "id": "as-drywell:plain:dv_pack:3",
+     "site": "as-drywell",
+     "cell": "plain",
+     "key": "dv_pack",
+     "v": 0,
+     "at": [
+      124.4,
+      0,
+      12.2
+     ],
+     "ry": 0.4,
+     "size": [
+      1.6,
+      0.5,
+      0.9
+     ],
+     "place": "at",
+     "set": "dw-camp"
+    }
+   ],
+   "held": {},
+   "setpieces": [
+    {
+     "id": "dw-camp",
+     "name": "the camp on the plain",
+     "cell": "plain",
+     "about": "Pylon's surveyors, or the Talovolci watching them"
+    }
+   ]
   },
   {
    "id": "as-candles",
@@ -1947,6 +3293,11 @@
      "id": "cn-steel",
      "item": "ancient_tank_steel",
      "kg": 12000,
+     "at": [
+      95,
+      0,
+      -3
+     ],
      "cell": "farm",
      "count": 1,
      "claim": "none"
@@ -1974,7 +3325,353 @@
    ],
    "portals": [],
    "format": "krator-delve",
-   "version": 1
+   "version": 1,
+   "dress": [
+    {
+     "id": "as-candles:pumphouse:anr_pump_set:0",
+     "site": "as-candles",
+     "cell": "pumphouse",
+     "key": "anr_pump_set",
+     "v": 0,
+     "at": [
+      1.5,
+      0,
+      -56.9
+     ],
+     "ry": 3.1416,
+     "size": [
+      2.4,
+      1.6,
+      1.2
+     ],
+     "place": "wall",
+     "wall": "s"
+    },
+    {
+     "id": "as-candles:pumphouse:anr_pump_set:1",
+     "site": "as-candles",
+     "cell": "pumphouse",
+     "key": "anr_pump_set",
+     "v": 0,
+     "at": [
+      0.9,
+      0,
+      -66.5
+     ],
+     "ry": 1.5708,
+     "size": [
+      2.4,
+      1.6,
+      1.2
+     ],
+     "place": "wall",
+     "wall": "w"
+    },
+    {
+     "id": "as-candles:pumphouse:anr_valve_manifold:2",
+     "site": "as-candles",
+     "cell": "pumphouse",
+     "key": "anr_valve_manifold",
+     "v": 0,
+     "at": [
+      2.8,
+      0,
+      -67.475
+     ],
+     "ry": 0,
+     "size": [
+      2,
+      2,
+      0.45
+     ],
+     "place": "wall",
+     "wall": "n"
+    },
+    {
+     "id": "as-candles:pumphouse:anr_cable_drum:3",
+     "site": "as-candles",
+     "cell": "pumphouse",
+     "key": "anr_cable_drum",
+     "v": 0,
+     "at": [
+      5.876,
+      0,
+      -62.321
+     ],
+     "ry": 3.1416,
+     "size": [
+      1.4,
+      1.45,
+      0.9
+     ],
+     "place": "floor"
+    },
+    {
+     "id": "as-candles:control:anr_console_bank:0",
+     "site": "as-candles",
+     "cell": "control",
+     "key": "anr_console_bank",
+     "v": 2,
+     "at": [
+      -17.25,
+      0,
+      -65.5
+     ],
+     "ry": 1.5708,
+     "size": [
+      2.4,
+      1.7,
+      0.9
+     ],
+     "place": "wall",
+     "wall": "w"
+    },
+    {
+     "id": "as-candles:control:anr_tracking_desk:1",
+     "site": "as-candles",
+     "cell": "control",
+     "key": "anr_tracking_desk",
+     "v": 1,
+     "at": [
+      -15.15,
+      0,
+      -65.9
+     ],
+     "ry": 0,
+     "size": [
+      2.6,
+      1.4,
+      1.6
+     ],
+     "place": "wall",
+     "wall": "n"
+    },
+    {
+     "id": "as-candles:control:anr_operator_seat:2",
+     "site": "as-candles",
+     "cell": "control",
+     "key": "anr_operator_seat",
+     "v": 0,
+     "at": [
+      -15.783,
+      0,
+      -60.963
+     ],
+     "ry": 4.7124,
+     "size": [
+      0.62,
+      1,
+      0.62
+     ],
+     "place": "floor"
+    },
+    {
+     "id": "as-candles:store:anr_parts_bin:0",
+     "site": "as-candles",
+     "cell": "store",
+     "key": "anr_parts_bin",
+     "v": 0,
+     "at": [
+      3.9,
+      0,
+      -84.35
+     ],
+     "ry": 0,
+     "size": [
+      1.2,
+      0.9,
+      0.7
+     ],
+     "place": "wall",
+     "wall": "n"
+    },
+    {
+     "id": "as-candles:store:anr_parts_bin:1",
+     "site": "as-candles",
+     "cell": "store",
+     "key": "anr_parts_bin",
+     "v": 1,
+     "at": [
+      16.35,
+      0,
+      -84.1
+     ],
+     "ry": -1.5708,
+     "size": [
+      1.2,
+      0.9,
+      0.7
+     ],
+     "place": "wall",
+     "wall": "e"
+    },
+    {
+     "id": "as-candles:store:anr_tool_bench:2",
+     "site": "as-candles",
+     "cell": "store",
+     "key": "anr_tool_bench",
+     "v": 0,
+     "at": [
+      4.4,
+      0,
+      -75.725
+     ],
+     "ry": 3.1416,
+     "size": [
+      2.2,
+      2.1,
+      0.85
+     ],
+     "place": "wall",
+     "wall": "s"
+    },
+    {
+     "id": "as-candles:store:anr_hand_winch:3",
+     "site": "as-candles",
+     "cell": "store",
+     "key": "anr_hand_winch",
+     "v": 0,
+     "at": [
+      7.607,
+      0,
+      -80.199
+     ],
+     "ry": 3.1416,
+     "size": [
+      2.2,
+      1.3,
+      2.2
+     ],
+     "place": "floor"
+    },
+    {
+     "id": "as-candles:road:anr_warning_post:0",
+     "site": "as-candles",
+     "cell": "road",
+     "key": "anr_warning_post",
+     "v": 2,
+     "at": [
+      120,
+      0,
+      -8
+     ],
+     "ry": -1.5708,
+     "size": [
+      0.7,
+      2.4,
+      0.4
+     ],
+     "place": "at"
+    },
+    {
+     "id": "as-candles:road:dv_wreck_cart:1",
+     "site": "as-candles",
+     "cell": "road",
+     "key": "dv_wreck_cart",
+     "v": 0,
+     "at": [
+      136,
+      0,
+      8
+     ],
+     "ry": 1.2,
+     "size": [
+      3.4,
+      1.5,
+      2.4
+     ],
+     "place": "at"
+    },
+    {
+     "id": "as-candles:road:dv_brazier:2",
+     "site": "as-candles",
+     "cell": "road",
+     "key": "dv_brazier",
+     "v": 0,
+     "at": [
+      134,
+      0,
+      -8
+     ],
+     "ry": 0,
+     "size": [
+      0.8,
+      1.1,
+      0.8
+     ],
+     "place": "at",
+     "set": "cn-camp"
+    },
+    {
+     "id": "as-candles:road:dv_bedroll:3",
+     "site": "as-candles",
+     "cell": "road",
+     "key": "dv_bedroll",
+     "v": 0,
+     "at": [
+      136.2,
+      0,
+      -7.6
+     ],
+     "ry": 1.5708,
+     "size": [
+      0.9,
+      0.32,
+      0.4
+     ],
+     "place": "at",
+     "set": "cn-camp"
+    },
+    {
+     "id": "as-candles:road:dv_bedroll:4",
+     "site": "as-candles",
+     "cell": "road",
+     "key": "dv_bedroll",
+     "v": 0,
+     "at": [
+      131.8,
+      0,
+      -8.3
+     ],
+     "ry": -1.5708,
+     "size": [
+      0.9,
+      0.32,
+      0.4
+     ],
+     "place": "at",
+     "set": "cn-camp"
+    },
+    {
+     "id": "as-candles:road:dv_pack:5",
+     "site": "as-candles",
+     "cell": "road",
+     "key": "dv_pack",
+     "v": 0,
+     "at": [
+      134.4,
+      0,
+      -5.8
+     ],
+     "ry": 0.4,
+     "size": [
+      1.6,
+      0.5,
+      0.9
+     ],
+     "place": "at",
+     "set": "cn-camp"
+    }
+   ],
+   "held": {},
+   "setpieces": [
+    {
+     "id": "cn-camp",
+     "name": "the tankers' camp",
+     "cell": "road",
+     "about": "whoever comes for fuel waits for the vapour to lie down"
+    }
+   ]
   },
   {
    "id": "as-pens",
@@ -2490,6 +4187,11 @@
     },
     {
      "id": "pn-tidechart",
+     "at": [
+      44,
+      0,
+      -19
+     ],
      "item": "pens_tide_table",
      "kg": 1,
      "cell": "control",
@@ -2511,7 +4213,335 @@
    ],
    "portals": [],
    "format": "krator-delve",
-   "version": 1
+   "version": 1,
+   "dress": [
+    {
+     "id": "as-pens:stairhead:anr_hazard_placard:0",
+     "site": "as-pens",
+     "cell": "stairhead",
+     "key": "anr_hazard_placard",
+     "v": 3,
+     "at": [
+      66.32,
+      0,
+      -3.4
+     ],
+     "ry": 1.5708,
+     "size": [
+      0.6,
+      0.6,
+      0.04
+     ],
+     "place": "wall",
+     "wall": "w"
+    },
+    {
+     "id": "as-pens:gallery:anr_cable_tray:0",
+     "site": "as-pens",
+     "cell": "gallery",
+     "key": "anr_cable_tray",
+     "v": 0,
+     "at": [
+      27.8,
+      0,
+      2.5
+     ],
+     "ry": 3.1416,
+     "size": [
+      3,
+      2.4,
+      0.4
+     ],
+     "place": "wall",
+     "wall": "s"
+    },
+    {
+     "id": "as-pens:gallery:anr_cable_tray:1",
+     "site": "as-pens",
+     "cell": "gallery",
+     "key": "anr_cable_tray",
+     "v": 0,
+     "at": [
+      27.8,
+      0,
+      -2.5
+     ],
+     "ry": 0,
+     "size": [
+      3,
+      2.4,
+      0.4
+     ],
+     "place": "wall",
+     "wall": "n"
+    },
+    {
+     "id": "as-pens:gallery:anr_hand_winch:2",
+     "site": "as-pens",
+     "cell": "gallery",
+     "key": "anr_hand_winch",
+     "v": 0,
+     "at": [
+      30.65,
+      0,
+      -1.6
+     ],
+     "ry": 0,
+     "size": [
+      2.2,
+      1.3,
+      2.2
+     ],
+     "place": "wall",
+     "wall": "n"
+    },
+    {
+     "id": "as-pens:control:anr_console_bank:0",
+     "site": "as-pens",
+     "cell": "control",
+     "key": "anr_console_bank",
+     "v": 0,
+     "at": [
+      38.5,
+      0,
+      -9.75
+     ],
+     "ry": 3.1416,
+     "size": [
+      2.4,
+      1.7,
+      0.9
+     ],
+     "place": "wall",
+     "wall": "s"
+    },
+    {
+     "id": "as-pens:control:anr_console_bank:1",
+     "site": "as-pens",
+     "cell": "control",
+     "key": "anr_console_bank",
+     "v": 1,
+     "at": [
+      37.75,
+      0,
+      -17.5
+     ],
+     "ry": 1.5708,
+     "size": [
+      2.4,
+      1.7,
+      0.9
+     ],
+     "place": "wall",
+     "wall": "w"
+    },
+    {
+     "id": "as-pens:control:anr_plot_table:2",
+     "site": "as-pens",
+     "cell": "control",
+     "key": "anr_plot_table",
+     "v": 0,
+     "at": [
+      47.434,
+      0,
+      -15.741
+     ],
+     "ry": 4.7124,
+     "size": [
+      2.2,
+      0.95,
+      1.4
+     ],
+     "place": "floor"
+    },
+    {
+     "id": "as-pens:control:anr_operator_seat:3",
+     "site": "as-pens",
+     "cell": "control",
+     "key": "anr_operator_seat",
+     "v": 0,
+     "at": [
+      41.774,
+      0,
+      -11.147
+     ],
+     "ry": 4.7124,
+     "size": [
+      0.62,
+      1,
+      0.62
+     ],
+     "place": "floor"
+    },
+    {
+     "id": "as-pens:torpedoes:anr_shell_rack:0",
+     "site": "as-pens",
+     "cell": "torpedoes",
+     "key": "anr_shell_rack",
+     "v": 0,
+     "at": [
+      37.7,
+      0,
+      10.3
+     ],
+     "ry": 1.5708,
+     "size": [
+      2,
+      1.6,
+      0.8
+     ],
+     "place": "wall",
+     "wall": "w"
+    },
+    {
+     "id": "as-pens:torpedoes:anr_shell_rack:1",
+     "site": "as-pens",
+     "cell": "torpedoes",
+     "key": "anr_shell_rack",
+     "v": 1,
+     "at": [
+      39.55,
+      0,
+      9.7
+     ],
+     "ry": 0,
+     "size": [
+      2,
+      1.6,
+      0.8
+     ],
+     "place": "wall",
+     "wall": "n"
+    },
+    {
+     "id": "as-pens:torpedoes:anr_ammo_hoist:2",
+     "site": "as-pens",
+     "cell": "torpedoes",
+     "key": "anr_ammo_hoist",
+     "v": 0,
+     "at": [
+      50.35,
+      0,
+      9.85
+     ],
+     "ry": -1.5708,
+     "size": [
+      1.1,
+      3,
+      0.7
+     ],
+     "place": "wall",
+     "wall": "e"
+    },
+    {
+     "id": "as-pens:clifftop:dv_watch_shelter:0",
+     "site": "as-pens",
+     "cell": "clifftop",
+     "key": "dv_watch_shelter",
+     "v": 0,
+     "at": [
+      100,
+      0,
+      10
+     ],
+     "ry": 3.1416,
+     "size": [
+      2.6,
+      2.4,
+      2
+     ],
+     "place": "at"
+    },
+    {
+     "id": "as-pens:clifftop:dv_brazier:1",
+     "site": "as-pens",
+     "cell": "clifftop",
+     "key": "dv_brazier",
+     "v": 0,
+     "at": [
+      98,
+      0,
+      -6
+     ],
+     "ry": 0,
+     "size": [
+      0.8,
+      1.1,
+      0.8
+     ],
+     "place": "at",
+     "set": "pn-camp"
+    },
+    {
+     "id": "as-pens:clifftop:dv_bedroll:2",
+     "site": "as-pens",
+     "cell": "clifftop",
+     "key": "dv_bedroll",
+     "v": 0,
+     "at": [
+      100.2,
+      0,
+      -5.6
+     ],
+     "ry": 1.5708,
+     "size": [
+      0.9,
+      0.32,
+      0.4
+     ],
+     "place": "at",
+     "set": "pn-camp"
+    },
+    {
+     "id": "as-pens:clifftop:dv_bedroll:3",
+     "site": "as-pens",
+     "cell": "clifftop",
+     "key": "dv_bedroll",
+     "v": 0,
+     "at": [
+      95.8,
+      0,
+      -6.3
+     ],
+     "ry": -1.5708,
+     "size": [
+      0.9,
+      0.32,
+      0.4
+     ],
+     "place": "at",
+     "set": "pn-camp"
+    },
+    {
+     "id": "as-pens:clifftop:dv_pack:4",
+     "site": "as-pens",
+     "cell": "clifftop",
+     "key": "dv_pack",
+     "v": 0,
+     "at": [
+      98.4,
+      0,
+      -3.8
+     ],
+     "ry": 0.4,
+     "size": [
+      1.6,
+      0.5,
+      0.9
+     ],
+     "place": "at",
+     "set": "pn-camp"
+    }
+   ],
+   "held": {},
+   "setpieces": [
+    {
+     "id": "pn-camp",
+     "name": "the chart-makers' camp",
+     "cell": "clifftop",
+     "about": "Hook's men, waiting for the tide"
+    }
+   ]
   },
   {
    "id": "as-nest",
@@ -2981,6 +5011,11 @@
     },
     {
      "id": "ns-cell",
+     "at": [
+      -30,
+      84,
+      0
+     ],
      "item": "ancient_energy_cell",
      "kg": 120,
      "cell": "racks",
@@ -3020,7 +5055,394 @@
    ],
    "portals": [],
    "format": "krator-delve",
-   "version": 1
+   "version": 1,
+   "dress": [
+    {
+     "id": "as-nest:bow:anr_wasp_cradle:0",
+     "site": "as-nest",
+     "cell": "bow",
+     "key": "anr_wasp_cradle",
+     "v": 0,
+     "at": [
+      17.75,
+      0,
+      -16
+     ],
+     "ry": 1.5708,
+     "size": [
+      1.4,
+      2.2,
+      0.9
+     ],
+     "place": "wall",
+     "wall": "w"
+    },
+    {
+     "id": "as-nest:bow:anr_wasp_cradle:1",
+     "site": "as-nest",
+     "cell": "bow",
+     "key": "anr_wasp_cradle",
+     "v": 1,
+     "at": [
+      19.25,
+      0,
+      -16.25
+     ],
+     "ry": 0,
+     "size": [
+      1.4,
+      2.2,
+      0.9
+     ],
+     "place": "wall",
+     "wall": "n"
+    },
+    {
+     "id": "as-nest:bow:anr_cable_tray:2",
+     "site": "as-nest",
+     "cell": "bow",
+     "key": "anr_cable_tray",
+     "v": 0,
+     "at": [
+      42.5,
+      0,
+      -15.2
+     ],
+     "ry": -1.5708,
+     "size": [
+      3,
+      2.4,
+      0.4
+     ],
+     "place": "wall",
+     "wall": "e"
+    },
+    {
+     "id": "as-nest:deck:anr_wasp_cradle:0",
+     "site": "as-nest",
+     "cell": "deck",
+     "key": "anr_wasp_cradle",
+     "v": 0,
+     "at": [
+      -14,
+      0,
+      7.25
+     ],
+     "ry": 3.1416,
+     "size": [
+      1.4,
+      2.2,
+      0.9
+     ],
+     "place": "wall",
+     "wall": "s"
+    },
+    {
+     "id": "as-nest:deck:anr_wasp_cradle:1",
+     "site": "as-nest",
+     "cell": "deck",
+     "key": "anr_wasp_cradle",
+     "v": 1,
+     "at": [
+      -16.25,
+      0,
+      -7
+     ],
+     "ry": 1.5708,
+     "size": [
+      1.4,
+      2.2,
+      0.9
+     ],
+     "place": "wall",
+     "wall": "w"
+    },
+    {
+     "id": "as-nest:deck:anr_wasp_cradle:2",
+     "site": "as-nest",
+     "cell": "deck",
+     "key": "anr_wasp_cradle",
+     "v": 0,
+     "at": [
+      -14.75,
+      0,
+      -7.25
+     ],
+     "ry": 0,
+     "size": [
+      1.4,
+      2.2,
+      0.9
+     ],
+     "place": "wall",
+     "wall": "n"
+    },
+    {
+     "id": "as-nest:deck:anr_mender_dock:3",
+     "site": "as-nest",
+     "cell": "deck",
+     "key": "anr_mender_dock",
+     "v": 1,
+     "at": [
+      16.15,
+      0,
+      -4.15
+     ],
+     "ry": -1.5708,
+     "size": [
+      1.6,
+      2.4,
+      1.1
+     ],
+     "place": "wall",
+     "wall": "e"
+    },
+    {
+     "id": "as-nest:deck:anr_parts_bin:4",
+     "site": "as-nest",
+     "cell": "deck",
+     "key": "anr_parts_bin",
+     "v": 0,
+     "at": [
+      -2.241,
+      0,
+      4.248
+     ],
+     "ry": 4.7124,
+     "size": [
+      1.2,
+      0.9,
+      0.7
+     ],
+     "place": "floor"
+    },
+    {
+     "id": "as-nest:racks:anr_wasp_cradle:0",
+     "site": "as-nest",
+     "cell": "racks",
+     "key": "anr_wasp_cradle",
+     "v": 1,
+     "at": [
+      -38.25,
+      0,
+      0.75
+     ],
+     "ry": 0,
+     "size": [
+      1.4,
+      2.2,
+      0.9
+     ],
+     "place": "wall",
+     "wall": "n"
+    },
+    {
+     "id": "as-nest:racks:anr_wasp_cradle:1",
+     "site": "as-nest",
+     "cell": "racks",
+     "key": "anr_wasp_cradle",
+     "v": 0,
+     "at": [
+      -19.75,
+      0,
+      4.25
+     ],
+     "ry": -1.5708,
+     "size": [
+      1.4,
+      2.2,
+      0.9
+     ],
+     "place": "wall",
+     "wall": "e"
+    },
+    {
+     "id": "as-nest:racks:anr_parts_bin:2",
+     "site": "as-nest",
+     "cell": "racks",
+     "key": "anr_parts_bin",
+     "v": 1,
+     "at": [
+      -37.961,
+      0,
+      4.439
+     ],
+     "ry": 3.1416,
+     "size": [
+      1.2,
+      0.9,
+      0.7
+     ],
+     "place": "floor"
+    },
+    {
+     "id": "as-nest:bridge:anr_console_bank:0",
+     "site": "as-nest",
+     "cell": "bridge",
+     "key": "anr_console_bank",
+     "v": 1,
+     "at": [
+      -5.25,
+      0,
+      -18.5
+     ],
+     "ry": 1.5708,
+     "size": [
+      2.4,
+      1.7,
+      0.9
+     ],
+     "place": "wall",
+     "wall": "w"
+    },
+    {
+     "id": "as-nest:bridge:anr_tracking_desk:1",
+     "site": "as-nest",
+     "cell": "bridge",
+     "key": "anr_tracking_desk",
+     "v": 0,
+     "at": [
+      -3.15,
+      0,
+      -18.9
+     ],
+     "ry": 0,
+     "size": [
+      2.6,
+      1.4,
+      1.6
+     ],
+     "place": "wall",
+     "wall": "n"
+    },
+    {
+     "id": "as-nest:bridge:anr_operator_seat:2",
+     "site": "as-nest",
+     "cell": "bridge",
+     "key": "anr_operator_seat",
+     "v": 1,
+     "at": [
+      -3.721,
+      0,
+      -16.873
+     ],
+     "ry": 3.1416,
+     "size": [
+      1,
+      0.62,
+      0.62
+     ],
+     "place": "floor"
+    },
+    {
+     "id": "as-nest:floor:dv_brazier:0",
+     "site": "as-nest",
+     "cell": "floor",
+     "key": "dv_brazier",
+     "v": 0,
+     "at": [
+      94,
+      0,
+      -6
+     ],
+     "ry": 0,
+     "size": [
+      0.8,
+      1.1,
+      0.8
+     ],
+     "place": "at",
+     "set": "ns-camp"
+    },
+    {
+     "id": "as-nest:floor:dv_bedroll:1",
+     "site": "as-nest",
+     "cell": "floor",
+     "key": "dv_bedroll",
+     "v": 0,
+     "at": [
+      96.2,
+      0,
+      -5.6
+     ],
+     "ry": 1.5708,
+     "size": [
+      0.9,
+      0.32,
+      0.4
+     ],
+     "place": "at",
+     "set": "ns-camp"
+    },
+    {
+     "id": "as-nest:floor:dv_bedroll:2",
+     "site": "as-nest",
+     "cell": "floor",
+     "key": "dv_bedroll",
+     "v": 0,
+     "at": [
+      91.8,
+      0,
+      -6.3
+     ],
+     "ry": -1.5708,
+     "size": [
+      0.9,
+      0.32,
+      0.4
+     ],
+     "place": "at",
+     "set": "ns-camp"
+    },
+    {
+     "id": "as-nest:floor:dv_pack:3",
+     "site": "as-nest",
+     "cell": "floor",
+     "key": "dv_pack",
+     "v": 0,
+     "at": [
+      94.4,
+      0,
+      -3.8
+     ],
+     "ry": 0.4,
+     "size": [
+      1.6,
+      0.5,
+      0.9
+     ],
+     "place": "at",
+     "set": "ns-camp"
+    },
+    {
+     "id": "as-nest:floor:dv_beast_bones:4",
+     "site": "as-nest",
+     "cell": "floor",
+     "key": "dv_beast_bones",
+     "v": 0,
+     "at": [
+      80,
+      0,
+      12
+     ],
+     "ry": 0.8,
+     "size": [
+      2.6,
+      0.7,
+      1.4
+     ],
+     "place": "at"
+    }
+   ],
+   "held": {},
+   "setpieces": [
+    {
+     "id": "ns-camp",
+     "name": "the loggers' camp",
+     "cell": "floor",
+     "about": "at the foot of the climbing tree, a long way from the sound"
+    }
+   ]
   },
   {
    "id": "as-lockup",
@@ -3512,7 +5934,332 @@
    ],
    "portals": [],
    "format": "krator-delve",
-   "version": 1
+   "version": 1,
+   "dress": [
+    {
+     "id": "as-lockup:front:anr_console_bank:0",
+     "site": "as-lockup",
+     "cell": "front",
+     "key": "anr_console_bank",
+     "v": 0,
+     "at": [
+      43.5,
+      0,
+      -5.25
+     ],
+     "ry": 0,
+     "size": [
+      2.4,
+      1.7,
+      0.9
+     ],
+     "place": "wall",
+     "wall": "n"
+    },
+    {
+     "id": "as-lockup:front:anr_tracking_desk:1",
+     "site": "as-lockup",
+     "cell": "front",
+     "key": "anr_tracking_desk",
+     "v": 1,
+     "at": [
+      56.9,
+      0,
+      -4.4
+     ],
+     "ry": -1.5708,
+     "size": [
+      2.6,
+      1.4,
+      1.6
+     ],
+     "place": "wall",
+     "wall": "e"
+    },
+    {
+     "id": "as-lockup:front:anr_hazard_placard:2",
+     "site": "as-lockup",
+     "cell": "front",
+     "key": "anr_hazard_placard",
+     "v": 4,
+     "at": [
+      42.6,
+      0,
+      5.68
+     ],
+     "ry": 3.1416,
+     "size": [
+      0.6,
+      0.6,
+      0.04
+     ],
+     "place": "wall",
+     "wall": "s"
+    },
+    {
+     "id": "as-lockup:front:anr_operator_seat:3",
+     "site": "as-lockup",
+     "cell": "front",
+     "key": "anr_operator_seat",
+     "v": 0,
+     "at": [
+      55.468,
+      0,
+      -0.078
+     ],
+     "ry": 4.7124,
+     "size": [
+      0.62,
+      1,
+      0.62
+     ],
+     "place": "floor"
+    },
+    {
+     "id": "as-lockup:court:dv_lectern:0",
+     "site": "as-lockup",
+     "cell": "court",
+     "key": "dv_lectern",
+     "v": 0,
+     "at": [
+      43.65,
+      0,
+      -25.4
+     ],
+     "ry": 0,
+     "size": [
+      0.7,
+      1.25,
+      0.6
+     ],
+     "place": "wall",
+     "wall": "n"
+    },
+    {
+     "id": "as-lockup:court:anr_operator_seat:1",
+     "site": "as-lockup",
+     "cell": "court",
+     "key": "anr_operator_seat",
+     "v": 0,
+     "at": [
+      49.892,
+      0,
+      -23.031
+     ],
+     "ry": 4.7124,
+     "size": [
+      0.62,
+      1,
+      0.62
+     ],
+     "place": "floor"
+    },
+    {
+     "id": "as-lockup:court:anr_operator_seat:2",
+     "site": "as-lockup",
+     "cell": "court",
+     "key": "anr_operator_seat",
+     "v": 1,
+     "at": [
+      51.763,
+      0,
+      -24.428
+     ],
+     "ry": 0,
+     "size": [
+      1,
+      0.62,
+      0.62
+     ],
+     "place": "floor"
+    },
+    {
+     "id": "as-lockup:court:anr_plot_table:3",
+     "site": "as-lockup",
+     "cell": "court",
+     "key": "anr_plot_table",
+     "v": 1,
+     "at": [
+      54.297,
+      0,
+      -20.064
+     ],
+     "ry": 4.7124,
+     "size": [
+      2.2,
+      0.95,
+      1.4
+     ],
+     "place": "floor"
+    },
+    {
+     "id": "as-lockup:evidence:anr_parts_bin:0",
+     "site": "as-lockup",
+     "cell": "evidence",
+     "key": "anr_parts_bin",
+     "v": 0,
+     "at": [
+      -15.65,
+      0,
+      -1.85
+     ],
+     "ry": -1.5708,
+     "size": [
+      1.2,
+      0.9,
+      0.7
+     ],
+     "place": "wall",
+     "wall": "e"
+    },
+    {
+     "id": "as-lockup:evidence:anr_parts_bin:1",
+     "site": "as-lockup",
+     "cell": "evidence",
+     "key": "anr_parts_bin",
+     "v": 1,
+     "at": [
+      -28.1,
+      0,
+      6.35
+     ],
+     "ry": 3.1416,
+     "size": [
+      1.2,
+      0.9,
+      0.7
+     ],
+     "place": "wall",
+     "wall": "s"
+    },
+    {
+     "id": "as-lockup:evidence:anr_parts_bin:2",
+     "site": "as-lockup",
+     "cell": "evidence",
+     "key": "anr_parts_bin",
+     "v": 0,
+     "at": [
+      -28.35,
+      0,
+      -6.1
+     ],
+     "ry": 1.5708,
+     "size": [
+      1.2,
+      0.9,
+      0.7
+     ],
+     "place": "wall",
+     "wall": "w"
+    },
+    {
+     "id": "as-lockup:evidence:anr_clock_rack:3",
+     "site": "as-lockup",
+     "cell": "evidence",
+     "key": "anr_clock_rack",
+     "v": 1,
+     "at": [
+      -27.1,
+      0,
+      -6.3
+     ],
+     "ry": 0,
+     "size": [
+      1.2,
+      2,
+      0.8
+     ],
+     "place": "wall",
+     "wall": "n"
+    },
+    {
+     "id": "as-lockup:yard:dv_remains:0",
+     "site": "as-lockup",
+     "cell": "yard",
+     "key": "dv_remains",
+     "v": 0,
+     "at": [
+      2.971,
+      0,
+      4.72
+     ],
+     "ry": 0,
+     "size": [
+      1.9,
+      0.3,
+      0.9
+     ],
+     "place": "floor",
+     "set": "lk-inmate"
+    },
+    {
+     "id": "as-lockup:yard:dv_bedroll:1",
+     "site": "as-lockup",
+     "cell": "yard",
+     "key": "dv_bedroll",
+     "v": 0,
+     "at": [
+      9.746,
+      0,
+      -7.188
+     ],
+     "ry": 4.7124,
+     "size": [
+      0.9,
+      0.32,
+      0.4
+     ],
+     "place": "floor",
+     "set": "lk-inmate"
+    },
+    {
+     "id": "as-lockup:road:anr_warning_post:0",
+     "site": "as-lockup",
+     "cell": "road",
+     "key": "anr_warning_post",
+     "v": 1,
+     "at": [
+      70,
+      0,
+      -14
+     ],
+     "ry": -1.5708,
+     "size": [
+      0.7,
+      2.4,
+      0.4
+     ],
+     "place": "at"
+    },
+    {
+     "id": "as-lockup:road:anr_warning_post:1",
+     "site": "as-lockup",
+     "cell": "road",
+     "key": "anr_warning_post",
+     "v": 1,
+     "at": [
+      70,
+      0,
+      14
+     ],
+     "ry": -1.5708,
+     "size": [
+      0.7,
+      2.4,
+      0.4
+     ],
+     "place": "at"
+    }
+   ],
+   "held": {},
+   "setpieces": [
+    {
+     "id": "lk-inmate",
+     "name": "the last inmate",
+     "cell": "yard",
+     "about": "arrested, held, never charged"
+    }
+   ]
   },
   {
    "id": "as-crib",
@@ -3981,6 +6728,11 @@
     },
     {
      "id": "cr-actuators",
+     "at": [
+      -26,
+      0,
+      4
+     ],
      "item": "ancient_actuator",
      "kg": 35,
      "count": 4,
@@ -4010,7 +6762,372 @@
    ],
    "portals": [],
    "format": "krator-delve",
-   "version": 1
+   "version": 1,
+   "dress": [
+    {
+     "id": "as-crib:dock:anr_hand_winch:0",
+     "site": "as-crib",
+     "cell": "dock",
+     "key": "anr_hand_winch",
+     "v": 0,
+     "at": [
+      61.6,
+      0,
+      8.65
+     ],
+     "ry": -1.5708,
+     "size": [
+      2.2,
+      1.3,
+      2.2
+     ],
+     "place": "wall",
+     "wall": "e"
+    },
+    {
+     "id": "as-crib:dock:anr_parts_bin:1",
+     "site": "as-crib",
+     "cell": "dock",
+     "key": "anr_parts_bin",
+     "v": 1,
+     "at": [
+      49.9,
+      0,
+      15.35
+     ],
+     "ry": 3.1416,
+     "size": [
+      1.2,
+      0.9,
+      0.7
+     ],
+     "place": "wall",
+     "wall": "s"
+    },
+    {
+     "id": "as-crib:dock:anr_cable_drum:2",
+     "site": "as-crib",
+     "cell": "dock",
+     "key": "anr_cable_drum",
+     "v": 0,
+     "at": [
+      58.64,
+      0,
+      9.308
+     ],
+     "ry": 0,
+     "size": [
+      1.4,
+      1.45,
+      0.9
+     ],
+     "place": "floor"
+    },
+    {
+     "id": "as-crib:parts:anr_parts_bin:0",
+     "site": "as-crib",
+     "cell": "parts",
+     "key": "anr_parts_bin",
+     "v": 0,
+     "at": [
+      -18.65,
+      0,
+      4.9
+     ],
+     "ry": -1.5708,
+     "size": [
+      1.2,
+      0.9,
+      0.7
+     ],
+     "place": "wall",
+     "wall": "e"
+    },
+    {
+     "id": "as-crib:parts:anr_parts_bin:1",
+     "site": "as-crib",
+     "cell": "parts",
+     "key": "anr_parts_bin",
+     "v": 1,
+     "at": [
+      -33.1,
+      0,
+      15.35
+     ],
+     "ry": 3.1416,
+     "size": [
+      1.2,
+      0.9,
+      0.7
+     ],
+     "place": "wall",
+     "wall": "s"
+    },
+    {
+     "id": "as-crib:parts:anr_parts_bin:2",
+     "site": "as-crib",
+     "cell": "parts",
+     "key": "anr_parts_bin",
+     "v": 0,
+     "at": [
+      -33.35,
+      0,
+      4.9
+     ],
+     "ry": 1.5708,
+     "size": [
+      1.2,
+      0.9,
+      0.7
+     ],
+     "place": "wall",
+     "wall": "w"
+    },
+    {
+     "id": "as-crib:parts:anr_tool_bench:3",
+     "site": "as-crib",
+     "cell": "parts",
+     "key": "anr_tool_bench",
+     "v": 0,
+     "at": [
+      -31.6,
+      0,
+      4.725
+     ],
+     "ry": 0,
+     "size": [
+      2.2,
+      2.1,
+      0.85
+     ],
+     "place": "wall",
+     "wall": "n"
+    },
+    {
+     "id": "as-crib:parts:anr_cutting_bench:4",
+     "site": "as-crib",
+     "cell": "parts",
+     "key": "anr_cutting_bench",
+     "v": 0,
+     "at": [
+      -18.75,
+      0,
+      6.7
+     ],
+     "ry": -1.5708,
+     "size": [
+      1.8,
+      1.6,
+      0.9
+     ],
+     "place": "wall",
+     "wall": "e"
+    },
+    {
+     "id": "as-crib:bus:anr_capacitor_bank:0",
+     "site": "as-crib",
+     "cell": "bus",
+     "key": "anr_capacitor_bank",
+     "v": 0,
+     "at": [
+      -29.9,
+      0,
+      -8.75
+     ],
+     "ry": 3.1416,
+     "size": [
+      1.6,
+      2.4,
+      0.9
+     ],
+     "place": "wall",
+     "wall": "s"
+    },
+    {
+     "id": "as-crib:bus:anr_cable_drum:1",
+     "site": "as-crib",
+     "cell": "bus",
+     "key": "anr_cable_drum",
+     "v": 0,
+     "at": [
+      -25.536,
+      0,
+      -14.05
+     ],
+     "ry": 4.7124,
+     "size": [
+      1.4,
+      1.45,
+      0.9
+     ],
+     "place": "floor"
+    },
+    {
+     "id": "as-crib:testyard:anr_warning_post:0",
+     "site": "as-crib",
+     "cell": "testyard",
+     "key": "anr_warning_post",
+     "v": 2,
+     "at": [
+      62,
+      0,
+      -30
+     ],
+     "ry": 0,
+     "size": [
+      0.7,
+      2.4,
+      0.4
+     ],
+     "place": "at"
+    },
+    {
+     "id": "as-crib:testyard:anr_warning_post:1",
+     "site": "as-crib",
+     "cell": "testyard",
+     "key": "anr_warning_post",
+     "v": 2,
+     "at": [
+      62,
+      0,
+      -50
+     ],
+     "ry": 3.1416,
+     "size": [
+      0.7,
+      2.4,
+      0.4
+     ],
+     "place": "at"
+    },
+    {
+     "id": "as-crib:testyard:dv_remains:2",
+     "site": "as-crib",
+     "cell": "testyard",
+     "key": "dv_remains",
+     "v": 0,
+     "at": [
+      59.397,
+      0,
+      -42.173
+     ],
+     "ry": 0,
+     "size": [
+      1.9,
+      0.3,
+      0.9
+     ],
+     "place": "floor"
+    },
+    {
+     "id": "as-crib:yard:dv_wreck_cart:0",
+     "site": "as-crib",
+     "cell": "yard",
+     "key": "dv_wreck_cart",
+     "v": 0,
+     "at": [
+      96,
+      0,
+      16
+     ],
+     "ry": 0.5,
+     "size": [
+      3.4,
+      1.5,
+      2.4
+     ],
+     "place": "at"
+    },
+    {
+     "id": "as-crib:yard:dv_brazier:1",
+     "site": "as-crib",
+     "cell": "yard",
+     "key": "dv_brazier",
+     "v": 0,
+     "at": [
+      98,
+      0,
+      -12
+     ],
+     "ry": 0,
+     "size": [
+      0.8,
+      1.1,
+      0.8
+     ],
+     "place": "at",
+     "set": "cr-camp"
+    },
+    {
+     "id": "as-crib:yard:dv_bedroll:2",
+     "site": "as-crib",
+     "cell": "yard",
+     "key": "dv_bedroll",
+     "v": 0,
+     "at": [
+      100.2,
+      0,
+      -11.6
+     ],
+     "ry": 1.5708,
+     "size": [
+      0.9,
+      0.32,
+      0.4
+     ],
+     "place": "at",
+     "set": "cr-camp"
+    },
+    {
+     "id": "as-crib:yard:dv_bedroll:3",
+     "site": "as-crib",
+     "cell": "yard",
+     "key": "dv_bedroll",
+     "v": 0,
+     "at": [
+      95.8,
+      0,
+      -12.3
+     ],
+     "ry": -1.5708,
+     "size": [
+      0.9,
+      0.32,
+      0.4
+     ],
+     "place": "at",
+     "set": "cr-camp"
+    },
+    {
+     "id": "as-crib:yard:dv_pack:4",
+     "site": "as-crib",
+     "cell": "yard",
+     "key": "dv_pack",
+     "v": 0,
+     "at": [
+      98.4,
+      0,
+      -9.8
+     ],
+     "ry": 0.4,
+     "size": [
+      1.6,
+      0.5,
+      0.9
+     ],
+     "place": "at",
+     "set": "cr-camp"
+    }
+   ],
+   "held": {},
+   "setpieces": [
+    {
+     "id": "cr-camp",
+     "name": "the Forgemasters' camp",
+     "cell": "yard",
+     "about": "Iziz's men, measuring what the line would make"
+    }
+   ]
   },
   {
    "id": "as-larder",
@@ -4407,7 +7524,297 @@
    ],
    "portals": [],
    "format": "krator-delve",
-   "version": 1
+   "version": 1,
+   "dress": [
+    {
+     "id": "as-larder:portal:anr_fan_panel:0",
+     "site": "as-larder",
+     "cell": "portal",
+     "key": "anr_fan_panel",
+     "v": 0,
+     "at": [
+      57.6,
+      0,
+      -2.95
+     ],
+     "ry": 1.5708,
+     "size": [
+      1.5,
+      2.2,
+      0.6
+     ],
+     "place": "wall",
+     "wall": "w"
+    },
+    {
+     "id": "as-larder:portal:anr_hazard_placard:1",
+     "site": "as-larder",
+     "cell": "portal",
+     "key": "anr_hazard_placard",
+     "v": 5,
+     "at": [
+      58.6,
+      0,
+      -3.68
+     ],
+     "ry": 0,
+     "size": [
+      0.6,
+      0.6,
+      0.04
+     ],
+     "place": "wall",
+     "wall": "n"
+    },
+    {
+     "id": "as-larder:tunnel:anr_cable_tray:0",
+     "site": "as-larder",
+     "cell": "tunnel",
+     "key": "anr_cable_tray",
+     "v": 0,
+     "at": [
+      15.8,
+      0,
+      -2
+     ],
+     "ry": 0,
+     "size": [
+      3,
+      2.4,
+      0.4
+     ],
+     "place": "wall",
+     "wall": "n"
+    },
+    {
+     "id": "as-larder:tunnel:anr_cable_tray:1",
+     "site": "as-larder",
+     "cell": "tunnel",
+     "key": "anr_cable_tray",
+     "v": 0,
+     "at": [
+      19.05,
+      0,
+      -2
+     ],
+     "ry": 0,
+     "size": [
+      3,
+      2.4,
+      0.4
+     ],
+     "place": "wall",
+     "wall": "n"
+    },
+    {
+     "id": "as-larder:airlock:anr_gowning_bench:0",
+     "site": "as-larder",
+     "cell": "airlock",
+     "key": "anr_gowning_bench",
+     "v": 1,
+     "at": [
+      5.15,
+      0,
+      -2.35
+     ],
+     "ry": 0,
+     "size": [
+      2.2,
+      2.1,
+      0.7
+     ],
+     "place": "wall",
+     "wall": "n"
+    },
+    {
+     "id": "as-larder:vault3:anr_grow_tank:0",
+     "site": "as-larder",
+     "cell": "vault3",
+     "key": "anr_grow_tank",
+     "v": 0,
+     "at": [
+      -44.1,
+      0,
+      6.1
+     ],
+     "ry": 3.1416,
+     "size": [
+      1.2,
+      2.4,
+      1.2
+     ],
+     "place": "wall",
+     "wall": "s"
+    },
+    {
+     "id": "as-larder:vault3:anr_grow_tank:1",
+     "site": "as-larder",
+     "cell": "vault3",
+     "key": "anr_grow_tank",
+     "v": 1,
+     "at": [
+      -44.1,
+      0,
+      -6.1
+     ],
+     "ry": 1.5708,
+     "size": [
+      1.2,
+      2.4,
+      1.2
+     ],
+     "place": "wall",
+     "wall": "w"
+    },
+    {
+     "id": "as-larder:vault3:anr_grow_tank:2",
+     "site": "as-larder",
+     "cell": "vault3",
+     "key": "anr_grow_tank",
+     "v": 0,
+     "at": [
+      -42.6,
+      0,
+      -6.1
+     ],
+     "ry": 0,
+     "size": [
+      1.2,
+      2.4,
+      1.2
+     ],
+     "place": "wall",
+     "wall": "n"
+    },
+    {
+     "id": "as-larder:vault3:anr_console_bank:3",
+     "site": "as-larder",
+     "cell": "vault3",
+     "key": "anr_console_bank",
+     "v": 2,
+     "at": [
+      -27.75,
+      0,
+      -2.5
+     ],
+     "ry": -1.5708,
+     "size": [
+      2.4,
+      1.7,
+      0.9
+     ],
+     "place": "wall",
+     "wall": "e"
+    },
+    {
+     "id": "as-larder:apron:dv_watch_shelter:0",
+     "site": "as-larder",
+     "cell": "apron",
+     "key": "dv_watch_shelter",
+     "v": 0,
+     "at": [
+      96,
+      0,
+      8
+     ],
+     "ry": 1.5708,
+     "size": [
+      2.6,
+      2.4,
+      2
+     ],
+     "place": "at"
+    },
+    {
+     "id": "as-larder:apron:dv_brazier:1",
+     "site": "as-larder",
+     "cell": "apron",
+     "key": "dv_brazier",
+     "v": 0,
+     "at": [
+      94,
+      0,
+      -6
+     ],
+     "ry": 0,
+     "size": [
+      0.8,
+      1.1,
+      0.8
+     ],
+     "place": "at",
+     "set": "ld-camp"
+    },
+    {
+     "id": "as-larder:apron:dv_bedroll:2",
+     "site": "as-larder",
+     "cell": "apron",
+     "key": "dv_bedroll",
+     "v": 0,
+     "at": [
+      96.2,
+      0,
+      -5.6
+     ],
+     "ry": 1.5708,
+     "size": [
+      0.9,
+      0.32,
+      0.4
+     ],
+     "place": "at",
+     "set": "ld-camp"
+    },
+    {
+     "id": "as-larder:apron:dv_bedroll:3",
+     "site": "as-larder",
+     "cell": "apron",
+     "key": "dv_bedroll",
+     "v": 0,
+     "at": [
+      91.8,
+      0,
+      -6.3
+     ],
+     "ry": -1.5708,
+     "size": [
+      0.9,
+      0.32,
+      0.4
+     ],
+     "place": "at",
+     "set": "ld-camp"
+    },
+    {
+     "id": "as-larder:apron:dv_pack:4",
+     "site": "as-larder",
+     "cell": "apron",
+     "key": "dv_pack",
+     "v": 0,
+     "at": [
+      94.4,
+      0,
+      -3.8
+     ],
+     "ry": 0.4,
+     "size": [
+      1.6,
+      0.5,
+      0.9
+     ],
+     "place": "at",
+     "set": "ld-camp"
+    }
+   ],
+   "held": {},
+   "setpieces": [
+    {
+     "id": "ld-camp",
+     "name": "the priests' camp",
+     "cell": "apron",
+     "about": "Dalab's priests, come to find their God's sister"
+    }
+   ]
   },
   {
    "id": "as-rail",
@@ -4890,7 +8297,253 @@
    ],
    "portals": [],
    "format": "krator-delve",
-   "version": 1
+   "version": 1,
+   "dress": [
+    {
+     "id": "as-rail:control:anr_console_bank:0",
+     "site": "as-rail",
+     "cell": "control",
+     "key": "anr_console_bank",
+     "v": 0,
+     "at": [
+      34.75,
+      0,
+      20.5
+     ],
+     "ry": 1.5708,
+     "size": [
+      2.4,
+      1.7,
+      0.9
+     ],
+     "place": "wall",
+     "wall": "w"
+    },
+    {
+     "id": "as-rail:control:anr_console_bank:1",
+     "site": "as-rail",
+     "cell": "control",
+     "key": "anr_console_bank",
+     "v": 1,
+     "at": [
+      36.75,
+      0,
+      19.75
+     ],
+     "ry": 0,
+     "size": [
+      2.4,
+      1.7,
+      0.9
+     ],
+     "place": "wall",
+     "wall": "n"
+    },
+    {
+     "id": "as-rail:control:anr_tracking_desk:2",
+     "site": "as-rail",
+     "cell": "control",
+     "key": "anr_tracking_desk",
+     "v": 0,
+     "at": [
+      44.9,
+      0,
+      22.35
+     ],
+     "ry": -1.5708,
+     "size": [
+      2.6,
+      1.4,
+      1.6
+     ],
+     "place": "wall",
+     "wall": "e"
+    },
+    {
+     "id": "as-rail:control:anr_operator_seat:3",
+     "site": "as-rail",
+     "cell": "control",
+     "key": "anr_operator_seat",
+     "v": 0,
+     "at": [
+      36.077,
+      0,
+      22.606
+     ],
+     "ry": 3.1416,
+     "size": [
+      0.62,
+      1,
+      0.62
+     ],
+     "place": "floor"
+    },
+    {
+     "id": "as-rail:sledyard:anr_hand_winch:0",
+     "site": "as-rail",
+     "cell": "sledyard",
+     "key": "anr_hand_winch",
+     "v": 0,
+     "at": [
+      70,
+      0,
+      10
+     ],
+     "ry": 3.1416,
+     "size": [
+      2.2,
+      1.3,
+      2.2
+     ],
+     "place": "at"
+    },
+    {
+     "id": "as-rail:sledyard:anr_cable_drum:1",
+     "site": "as-rail",
+     "cell": "sledyard",
+     "key": "anr_cable_drum",
+     "v": 0,
+     "at": [
+      76,
+      0,
+      -10
+     ],
+     "ry": 0,
+     "size": [
+      1.4,
+      1.45,
+      0.9
+     ],
+     "place": "at"
+    },
+    {
+     "id": "as-rail:apron:dv_watch_shelter:0",
+     "site": "as-rail",
+     "cell": "apron",
+     "key": "dv_watch_shelter",
+     "v": 0,
+     "at": [
+      114,
+      0,
+      14
+     ],
+     "ry": 3.1416,
+     "size": [
+      2.6,
+      2.4,
+      2
+     ],
+     "place": "at"
+    },
+    {
+     "id": "as-rail:apron:anr_warning_post:1",
+     "site": "as-rail",
+     "cell": "apron",
+     "key": "anr_warning_post",
+     "v": 0,
+     "at": [
+      100,
+      0,
+      -16
+     ],
+     "ry": -1.5708,
+     "size": [
+      0.7,
+      2.4,
+      0.4
+     ],
+     "place": "at"
+    },
+    {
+     "id": "as-rail:apron:dv_brazier:2",
+     "site": "as-rail",
+     "cell": "apron",
+     "key": "dv_brazier",
+     "v": 0,
+     "at": [
+      116,
+      0,
+      -8
+     ],
+     "ry": 0,
+     "size": [
+      0.8,
+      1.1,
+      0.8
+     ],
+     "place": "at",
+     "set": "lr-camp"
+    },
+    {
+     "id": "as-rail:apron:dv_bedroll:3",
+     "site": "as-rail",
+     "cell": "apron",
+     "key": "dv_bedroll",
+     "v": 0,
+     "at": [
+      118.2,
+      0,
+      -7.6
+     ],
+     "ry": 1.5708,
+     "size": [
+      0.9,
+      0.32,
+      0.4
+     ],
+     "place": "at",
+     "set": "lr-camp"
+    },
+    {
+     "id": "as-rail:apron:dv_bedroll:4",
+     "site": "as-rail",
+     "cell": "apron",
+     "key": "dv_bedroll",
+     "v": 0,
+     "at": [
+      113.8,
+      0,
+      -8.3
+     ],
+     "ry": -1.5708,
+     "size": [
+      0.9,
+      0.32,
+      0.4
+     ],
+     "place": "at",
+     "set": "lr-camp"
+    },
+    {
+     "id": "as-rail:apron:dv_pack:5",
+     "site": "as-rail",
+     "cell": "apron",
+     "key": "dv_pack",
+     "v": 0,
+     "at": [
+      116.4,
+      0,
+      -5.8
+     ],
+     "ry": 0.4,
+     "size": [
+      1.6,
+      0.5,
+      0.9
+     ],
+     "place": "at",
+     "set": "lr-camp"
+    }
+   ],
+   "held": {},
+   "setpieces": [
+    {
+     "id": "lr-camp",
+     "name": "the astronomers' camp",
+     "cell": "apron",
+     "about": "Roketstad's, before the climb"
+    }
+   ]
   }
  ]
 }

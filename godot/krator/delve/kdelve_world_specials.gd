@@ -49,13 +49,33 @@ func prepare(S) -> void:
 			S.wall_key = "wall"
 
 
+## the ground each site stands on, as a patch over the plain (key, radius): snow under the vaults in the outer wall, the
+## jungle's litter under the Nest, badland dust round the Candles and the Dry Well, gravel round the works
+const GROUND := {"as-stacks": ["snow", 150.0], "as-larder": ["snow", 150.0], "as-nest": ["litter", 140.0], "as-candles": ["badland", 165.0],
+	"as-drywell": ["badland", 150.0], "as-crib": ["gravel", 120.0], "as-rail": ["gravel", 110.0], "as-lockup": ["gravel", 90.0]}
+
+
+func _ground_patch(S, key: String, R: float) -> void:
+	var O: Vector3 = S.origin
+	var pts: Array = []
+	var n := 36
+	var sid := str(S.site["id"]) + "-ground"
+	for i in range(n):
+		var a := TAU * float(i) / float(n)
+		var r := R * (0.78 + 0.22 * _h(sid, i))
+		pts.append(Vector2(O.x + cos(a) * r, O.z + sin(a) * r))
+	S.B.prism(key, pts, 0.0, 0.035, false)
+
+
 func draw(S, _mats: Dictionary) -> void:
+	if GROUND.has(str(S.site["id"])):
+		var g: Array = GROUND[str(S.site["id"])]
+		_ground_patch(S, str(g[0]), float(g[1]))
 	match str(S.site["id"]):
 		"as-ward":
 			_ward(S)
 		"as-stacks":
 			_massif(S, -8.0, 52.0, 32.0, 22.0)
-			_racks(S, ["hall1", "hall2", "hall3", "hall4"], "white", true)
 			_firn(S, "firn")
 			_icicles(S, "adit")
 		"as-drywell":
@@ -72,7 +92,7 @@ func draw(S, _mats: Dictionary) -> void:
 			_crib(S)
 		"as-larder":
 			_massif(S, -52.0, 60.0, 30.0, 20.0)
-			_racks(S, ["vault1", "vault2", "vault3"], "frame", false)
+			_racks(S, ["vault1", "vault2"], "frame", false)
 			_firn(S, "apron")
 			_icicles(S, "portal")
 		"as-rail":
@@ -141,18 +161,13 @@ func _ward(S) -> void:
 		var z := wing.z + (_h("ward-wing", 40 + i) - 0.5) * ws.z * 0.8
 		B.box("white", Vector3(x, h * 0.5, z), Vector3(4.0, h, 0.5) if along_x else Vector3(0.5, h, 4.0))
 		B.box("rubble", Vector3(x + 1.2, 0.35, z + 1.2), Vector3(1.6, 0.7, 1.2), a * TAU, false)
-	# the surgery's tables and lamps, the isolation room's glass cubicles, the wards' beds
+	# the surgery's tables and lamps, the wards' beds (the isolation room's fittings are dress records)
 	var su := _p(S, "surgery")
 	for k in range(3):
 		var tx := su.x - 5.0 + float(k) * 5.0
 		B.box("steel", Vector3(tx, 0.9, su.z), Vector3(2.2, 0.12, 0.8))
 		B.box("frame", Vector3(tx, 0.45, su.z), Vector3(0.2, 0.8, 0.2), 0.0, false)
 		B.cone("white", tx, su.z, 2.7, 3.0, 0.6, 0.35, 12, true, true, false)
-	var iso := _p(S, "isolation")
-	for k in range(2):
-		var gx := iso.x - 3.0 + float(k) * 6.0
-		B.box("glass", Vector3(gx, 1.2, iso.z - 1.5), Vector3(3.6, 2.4, 0.06))
-		B.box("glass", Vector3(gx - 1.8, 1.2, iso.z - 3.0), Vector3(0.06, 2.4, 3.0))
 	var wa := _p(S, "wards")
 	var wsz := _s(S, "wards")
 	var nb := int(wsz.x / 3.2)

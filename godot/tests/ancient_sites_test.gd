@@ -167,12 +167,24 @@ func _run() -> void:
 		ok("%s every find laid" % id, S.finds.size() == (rec["finds"] as Array).size(), "%d of %d" % [S.finds.size(), (rec["finds"] as Array).size()])
 		tot["finds"] = int(tot["finds"]) + S.finds.size()
 		tot["crates"] = int(tot["crates"]) + int(S.stats["crates"])
+		# the dressing: every record drawn from the ruins' kit, each standing on what is drawn under it
+		var want_d := (rec.get("dress", []) as Array).size()
+		ok("%s every dress record drawn" % id, S.dress.size() == want_d and int(S.stats.get("dress_missing", 0)) == 0, "%d of %d" % [S.dress.size(), want_d])
+		for dd_v: Variant in S.dress:
+			var dn: Node3D = (dd_v as Dictionary)["node"]
+			tot["dress"] = int(tot.get("dress", 0)) + 1
+			var gap := _down_hit(space, dn.global_position + Vector3(0, 0.05, 0), 2.0)
+			if gap > 0.4:
+				tot["dress_float"] = int(tot.get("dress_float", 0)) + 1
+				print("  dress floats: %s %s gap %.2f" % [id, (dd_v as Dictionary)["id"], gap])
 	ok("open openings can be walked through", int(tot["open_ok"]) == int(tot["open"]) and int(tot["open"]) > 0, "%d of %d" % [tot["open_ok"], tot["open"]])
 	ok("NEG shut doors block", int(tot["shut_ok"]) == int(tot["shut"]) and int(tot["shut"]) > 0, "%d of %d" % [tot["shut_ok"], tot["shut"]])
 	ok("every passage clear", int(tot["pass_ok"]) == int(tot["pass"]) and int(tot["pass"]) > 0, "%d of %d" % [tot["pass_ok"], tot["pass"]])
 	ok("every guardian resolves to its walker", int(tot["g_ok"]) == int(tot["g"]) and int(tot["g"]) > 0, "%d of %d" % [tot["g_ok"], tot["g"]])
 	ok("no guardian floats", int(tot["g_float"]) == 0, str(tot["g_float"]))
 	ok("finds laid as crates", int(tot["crates"]) >= int(tot["finds"]) and int(tot["finds"]) > 0, "%d finds, %d crates" % [tot["finds"], tot["crates"]])
+	ok("the rooms are furnished", int(tot.get("dress", 0)) > 150, str(tot.get("dress", 0)))
+	ok("no dress piece floats", int(tot.get("dress_float", 0)) == 0, str(tot.get("dress_float", 0)))
 	ok("NEG unknown guardian key reported missing", int(N.stats["guardians_missing"]) == 1)
 	var nr: Dictionary = N.rooms["box"]
 	var solid_all := true

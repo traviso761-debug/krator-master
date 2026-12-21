@@ -49,8 +49,8 @@
     finds:[
       {id:'wd-steel',item:'ancient_surgical_steel',kg:40,cell:'surgery'},
       {id:'wd-ampoules',item:'ancient_sealed_ampoules',kg:6,cell:'pharmacy',note:'most spoiled; a few still good'},
-      {id:'wd-bed',item:'ancient_diagnostic_bed',kg:220,rc:'RC-4',cell:'surgery',note:'still reads a body'},
-      {id:'wd-arms',item:'ancient_prosthetic_arm',kg:9,count:2,cell:'pharmacy',note:'fit the character kit\'s cybernetic arms'},
+      {id:'wd-bed',item:'ancient_diagnostic_bed',kg:220,at:[10,0,10],rc:'RC-4',cell:'surgery',note:'still reads a body'},
+      {id:'wd-arms',at:[-16,0,-21],item:'ancient_prosthetic_arm',kg:9,count:2,cell:'pharmacy',note:'fit the character kit\'s cybernetic arms'},
       {id:'wd-patient',item:'remains_in_clean_bed',kg:30,cell:'wards',note:'a bed kept clean for a thousand years round its patient\'s bones'}],
     knows:{who:['republic-shepherds','republic-surgeons'],tier:2},
     lore:['The shepherds call it the White House and never pass its lobby.',
@@ -118,7 +118,7 @@
       {id:'dw-gyro',item:'ancient_guidance_gyro',kg:28,rc:'RC-5',cell:'tubegallery'},
       {id:'dw-motor',item:'ancient_rocket_motor_alloy',kg:2400,cell:'silo3',note:'the missile\'s motor; its payload bay is empty, and nobody knows who emptied it'},
       {id:'dw-keys',item:'launch_capsule_keys',kg:.4,count:2,cell:'capsule'},
-      {id:'dw-log',item:'launch_log_plate',kg:2,cell:'capsule',note:'holds a target code: a rare hard clue to who fought whom'}],
+      {id:'dw-log',at:[-30,-30,19],item:'launch_log_plate',kg:2,cell:'capsule',note:'holds a target code: a rare hard clue to who fought whom'}],
     knows:{who:['talovolci','pylon-garrison'],tier:2},
     lore:['Pylon wants it for Iziz; the Talovolci call the two craters a tomb.',
       'The two blown silos are the war\'s own scars: something hit them from outside.']});}
@@ -151,7 +151,7 @@
     finds:[
       {id:'cn-fuel',item:'ancient_refined_fuel',kg:540000,cell:'farm',note:'three of the fourteen tanks still hold product: bounded by the tanks drawn (the cargo rule)'},
       {id:'cn-valves',item:'ancient_valve',kg:60,count:4,cell:'valves'},
-      {id:'cn-steel',item:'ancient_tank_steel',kg:12000,cell:'farm'},
+      {id:'cn-steel',item:'ancient_tank_steel',kg:12000,at:[95,0,-3],cell:'farm'},
       {id:'cn-pumps',item:'ancient_pump_rotor',kg:350,rc:'RC-1',cell:'store'}],
     knows:{who:['yuni-emirate','geomancers'],tier:2},
     lore:['Yuni claims the ground; the Geomancers of Locus claim the pipeline.',
@@ -184,7 +184,7 @@
       {id:'pn-cells',item:'ancient_energy_cell',kg:120,count:4,cell:'bay2',note:'the submarine\'s batteries; the boat itself cannot be moved'},
       {id:'pn-sonar',item:'ancient_sonar_array',kg:85,rc:'RC-5',cell:'control'},
       {id:'pn-torpedo',item:'ancient_torpedo_body',kg:1400,count:3,cell:'torpedoes'},
-      {id:'pn-tidechart',item:'pens_tide_table',kg:1,cell:'control',note:'the Ancients\' own tide table for the bays, still right to the minute'}],
+      {id:'pn-tidechart',at:[44,0,-19],item:'pens_tide_table',kg:1,cell:'control',note:'the Ancients\' own tide table for the bays, still right to the minute'}],
     knows:{who:['hook-port-masters','hookfleet'],tier:2},
     lore:['Hook\'s port masters and the Hookfleet want it charted first.',
       'The floating twin of the Hull-Breakers\' grounded submarine at Bone Dry; a rival band could covet it.']});}
@@ -212,7 +212,7 @@
       {id:'ns-watcher',key:'an_watcher',role:'keeper',cell:'bridge',routine:{kind:'round',path:['bridge','deck','racks']}}]),
     finds:[
       {id:'ns-airframe',item:'ancient_drone_airframe',kg:45,count:3,cell:'racks'},
-      {id:'ns-cell',item:'ancient_energy_cell',kg:120,cell:'racks',note:'the cell that keeps the swarm cycling'},
+      {id:'ns-cell',at:[-30,84,0],item:'ancient_energy_cell',kg:120,cell:'racks',note:'the cell that keeps the swarm cycling'},
       {id:'ns-alloy',item:'ancient_deck_alloy',kg:3200,cell:'deck'},
       {id:'ns-flightlog',item:'carrier_flight_plate',kg:4,rc:'RC-5',cell:'bridge',note:'its last heading, and what it was fleeing'}],
     knows:{who:['port-goto-loggers','beast-riders'],tier:2},
@@ -277,7 +277,7 @@
     finds:[
       {id:'cr-servos',item:'ancient_servo_set',kg:80,count:3,cell:'parts'},
       {id:'cr-fab',item:'ancient_fabricator',kg:900,rc:'RC-1',cell:'line',note:'makes keeper-class bots and parts, never a 9 m mech'},
-      {id:'cr-actuators',item:'ancient_actuator',kg:35,count:4,cell:'parts'},
+      {id:'cr-actuators',at:[-26,0,4],item:'ancient_actuator',kg:35,count:4,cell:'parts'},
       {id:'cr-plans',item:'assembly_plates',kg:6,cell:'bus'}],
     knows:{who:['iziz-forgemasters','iziz-reliquary','hill-talei'],tier:2},
     lore:['Iziz\'s Forgemasters could keep their walkers running another century with it; the Reliquary wants it sealed.',

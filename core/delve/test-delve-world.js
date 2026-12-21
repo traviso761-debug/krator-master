@@ -72,6 +72,18 @@ T.ok('every preset carries a tell', NAMES.every(n => { const h = H[n]({ id: 'x' 
 // the sites' every hazard registers (core/tags accepts each), and every site registers whole
 S.forEach(s => { const reg = D.register(KT.create({ build: 'w-' + s.id }), s, { origin: [0, 0, 0], ground: () => 0 });
   T.ok(s.id + ' registers every cell, hazard, guardian and find', s.cells.concat(s.hazards, s.guardians, s.finds).every(x => reg.byId[x.id])); });
+// the dressing (sites/33-delve-world-dress.js): every room's pieces laid clear of the lanes, stands and finds, and audited
+eval(fs.readFileSync(C('delve/22-core-delve-dress.js'), 'utf8'));
+eval(fs.readFileSync(C('delve/sites/33-delve-world-dress.js'), 'utf8'));
+const PROPS = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'godot', 'data', 'props', 'ruins', 'ruin_props.json'), 'utf8')).pieces;
+const dims = (key, v) => { const r = PROPS[key + '__v' + v] || PROPS[key + '__v0']; return r ? { w: r.dims[0], d: r.dims[1], h: r.dims[2], cap: 0 } : null; };
+S.forEach(s => { const r = D.dress(s, { dims }), a = D.dressAudit(s, r, { dims });
+  T.ok(s.id + ' dresses every row and passes the dress audit', a.ok && r.pieces.length > 0, a.fails.slice(0, 3)); });
+T.ok('every dress key is a piece of the ruins\' prop kit', Object.keys(D.DRESS).filter(k => /^as-/.test(k)).every(id =>
+  Object.values(D.DRESS[id]).every(rows => rows.every(e => PROPS[e.key + '__v' + (e.v || 0)]))));
+T.neg('a piece set in a doorway lane is refused', s => D.dress(s, { dims }).fails.length === 0,
+  (() => { const s = clone(S[0]); D.DRESS['neg-ward'] = { lobby: [{ key: 'anr_tool_bench', place: 'at', at: [-6.6, -5.4], ry: 0 }] }; s.id = 'neg-ward'; return s; })(),
+  (() => { const s = clone(S[0]); s.id = 'neg-ward-ok'; D.DRESS['neg-ward-ok'] = { lobby: [{ key: 'anr_tool_bench', place: 'floor' }] }; return s; })());
 // export: JSON-safe and versioned (the Godot builder reads it)
 const ex = D.export(S[4]);
 T.ok('a site exports as krator-delve v1', ex.format === 'krator-delve' && ex.version === 1 && ex.hazards[0].hazard.cycle.period === 44712);

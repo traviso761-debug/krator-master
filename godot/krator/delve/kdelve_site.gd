@@ -41,6 +41,7 @@ var passages: Array = []   # every passage drawn: {"a", "b", "pts": Array[Vector
 var guardians: Array = []  # {"id", "key", "node": Node3D, "ok": bool}
 var finds: Array = []      # {"id", "kg", "crates": int, "pos": Vector3}
 var hazards: Array = []    # {"id", "pos": Vector3, "colour": Color}
+var dress: Array = []      # {"id", "node": Node3D, "record"}: the rooms' furniture and fittings
 var skip_cells := {}       # cell id -> true: the specials draw it
 var buried := false        # every room keeps its roof (under rock)
 var wall_key := "wall"
@@ -131,6 +132,7 @@ func build(parent: Node3D, mats: Dictionary, loader: RefCounted, specials: RefCo
 	for k: String in _tell_mats.keys():
 		mats[k] = _tell_mats[k]
 	B.commit(root, mats, "Build")
+	_place_dress()
 	_place_guardians(loader, mats)
 	return root
 
@@ -320,6 +322,20 @@ func _draw_room(id: String) -> void:
 	else:
 		B.box(sk, Vector3(x0 + t * 0.5 + 0.08, ly, Z), Vector3(0.08, 0.12, maxf(dp - 1.2, 0.5)), 0.0, false)
 		B.box(sk, Vector3(x1 - t * 0.5 - 0.08, ly, Z), Vector3(0.08, 0.12, maxf(dp - 1.2, 0.5)), 0.0, false)
+	# a roofed room is an interior: its ambient is the room's own, not the sky's (the sky's blue lit the floors from nowhere)
+	if not fell:
+		var probe := ReflectionProbe.new()
+		probe.name = "Interior_" + id
+		probe.interior = true
+		probe.ambient_mode = ReflectionProbe.AMBIENT_COLOR
+		probe.ambient_color = Color(0.32, 0.31, 0.29) if Lv <= 0.0 else Color(0.42, 0.44, 0.45)
+		probe.ambient_color_energy = 0.55 if Lv <= 0.0 else 0.9
+		probe.size = Vector3(w, H, dp)
+		probe.position = Vector3(X, y0 + H * 0.5, Z)
+		probe.max_distance = maxf(w, dp)
+		probe.update_mode = ReflectionProbe.UPDATE_ONCE
+		root.add_child(probe)
+		stats["interiors"] = int(stats.get("interiors", 0)) + 1
 	if Lv > 0.0 and not fell:
 		var lamp := OmniLight3D.new()
 		lamp.name = "Lamp_" + id
@@ -653,9 +669,16 @@ func _draw_hazards() -> void:
 		else:
 			var r := clampf(float(sh.get("r", 3.0)), 0.8, maxf(minf(cs.x, cs.z) * 0.5 - 0.4, 0.8))
 			B.shell(k, p.x, p.z, y - 0.02, y + 0.02, r, r, r - 0.12, r - 0.12, 32, 0.0, 0.0, false)
-		# the emitter: a post at the shape's edge, its head lit in the tell's colour
-		B.box("frame", Vector3(p.x + 0.6, p.y + 0.6, p.z + 0.6), Vector3(0.12, 1.2, 0.12), 0.0, false)
-		B.box(k, Vector3(p.x + 0.6, p.y + 1.28, p.z + 0.6), Vector3(0.22, 0.16, 0.22), 0.0, false)
+		# the emitter: at a hazard's own point a post beside it (inside the stand the dressing keeps clear); a hazard of the
+		# whole cell hangs its emitter from the ceiling, its head lit in the tell's colour
+		if Hr.get("at") is Array or not rooms.has(str(c.get("id", ""))):
+			B.box("frame", Vector3(p.x + 0.6, p.y + 0.6, p.z + 0.6), Vector3(0.12, 1.2, 0.12), 0.0, false)
+			B.box(k, Vector3(p.x + 0.6, p.y + 1.28, p.z + 0.6), Vector3(0.22, 0.16, 0.22), 0.0, false)
+		else:
+			var R2: Dictionary = rooms[str(c["id"])]
+			var cy := float(R2["y0"]) + (float(R2["H"]) if not bool(R2["fell"]) else 2.6)
+			B.box("frame", Vector3(p.x, cy - 0.35, p.z), Vector3(0.08, 0.7, 0.08), 0.0, false)
+			B.box(k, Vector3(p.x, cy - 0.8, p.z), Vector3(0.3, 0.2, 0.3), 0.0, false)
 		hazards.append({"id": str(Hr["id"]), "pos": p, "colour": Color.from_string(col, Color.ORANGE)})
 		stats["tells"] = int(stats["tells"]) + 1
 
@@ -669,37 +692,61 @@ func floor_y(cid: String) -> float:
 	return cell_at(c).y if not c.is_empty() else origin.y
 
 
+## the finds as crates in their rows, as the record lays them (core/delve/22-core-delve-dress.js findRows, which the dressing keeps
+## clear): a row of up to four, centred on the find's point (or the cell's), a quarter of the cell's depth toward +z inside
 func _draw_finds() -> void:
-	var per := {}
+	var held: Dictionary = site.get("held", {}) if site.get("held") is Dictionary else {}
 	for f_v: Variant in (site.get("finds", []) as Array):
 		var F: Dictionary = f_v
 		var cid := str(F.get("cell", ""))
 		var c: Dictionary = cells.get(cid, {})
 		if c.is_empty():
 			continue
-		var i := int(per.get(cid, 0))
-		per[cid] = i + 1
+		var count := int(F.get("count", 1))
+		if int(held.get(str(F["id"]), 0)) >= count:
+			continue
 		var kg := float(F.get("kg", 10.0))
-		var n := clampi(int(F.get("count", 1)), 1, 4)
-		var edge := clampf(pow(kg / float(n) / 300.0, 1.0 / 3.0), 0.35, 2.4)
-		var p := cell_at(c)
-		var s := cell_size(c)
-		var sid := str(site["id"]) + ":" + str(F["id"])
-		# along the back wall of the cell (the side away from the site's first entrance), spaced by the find's index
-		var bx := p.x - s.x * 0.5 + 1.2 + edge * 0.5 + float(i) * 2.6
-		var bz := p.z - s.z * 0.5 + 1.0 + edge * 0.5
-		if s.x < 3.0 or s.z < 3.0:
-			bx = p.x
-			bz = p.z
+		var n := mini(4, maxi(count, 1))
+		var step := 2.2 if kg > 1000.0 else 1.2
+		var edge := clampf(pow(kg / 300.0, 1.0 / 3.0), 0.4, 1.8)
+		var pa: Array = F["at"] if F.get("at") is Array else c["at"]
+		var s3 := cell_size(c)
+		var px := origin.x + float(pa[0])
+		var pz := origin.z + float(pa[2]) + (s3.z * 0.25 if is_room(c) else 3.0)
 		var y := floor_y(cid)
+		var sid := str(site["id"]) + ":" + str(F["id"])
 		for k in range(n):
-			var yaw := (hash01(sid, k) - 0.5) * 0.6
-			var pos := Vector3(bx + float(k % 2) * (edge + 0.15), y + edge * 0.5 + float(k / 2) * edge, bz + 0.05 * float(k))
-			B.box("crate", pos, Vector3(edge, edge, edge * 0.8), yaw, true)
-			B.box("frame", pos + Vector3(0.0, edge * 0.5 + 0.01, 0.0), Vector3(edge * 1.02, 0.03, edge * 0.82), yaw, false)
+			var yaw := (hash01(sid, k) - 0.5) * 0.5
+			var pos := Vector3(px - float(n - 1) * 0.5 * step + float(k) * step, y + edge * 0.4, pz)
+			B.box("crate", pos, Vector3(edge, edge * 0.8, edge * 0.8), yaw, true)
+			B.box("frame", pos + Vector3(0.0, edge * 0.4 + 0.01, 0.0), Vector3(edge * 1.02, 0.03, edge * 0.82), yaw, false)
+			B.box("strip_amber" if kg > 1000.0 else "frame", pos + Vector3(0.0, 0.0, edge * 0.41), Vector3(edge * 0.5, 0.05, 0.02), yaw, false)
 			stats["crates"] = int(stats["crates"]) + 1
-		finds.append({"id": str(F["id"]), "kg": kg, "crates": n, "pos": Vector3(bx, y, bz)})
+		finds.append({"id": str(F["id"]), "kg": kg, "crates": n, "pos": Vector3(px, y, pz)})
 		stats["finds"] = int(stats["finds"]) + 1
+
+
+## what the rooms hold (KDELVE.dress records, laid and audited in core/delve/sites/33-delve-world-dress.js): each a piece of the
+## ruins' prop kit (KratorRuinProps), at its point and turn, on its cell's floor; a piece the kit lacks is counted missing
+func _place_dress() -> void:
+	for d_v: Variant in (site.get("dress", []) as Array):
+		var Dr: Dictionary = d_v
+		var rn := "%s__v%d" % [str(Dr["key"]), int(Dr.get("v", 0))]
+		var inst: Node3D = KratorRuinProps.instantiate(rn) if KratorRuinProps.has_root(rn) else null
+		if inst == null:
+			rn = "%s__v0" % str(Dr["key"])
+			inst = KratorRuinProps.instantiate(rn) if KratorRuinProps.has_root(rn) else null
+		if inst == null:
+			stats["dress_missing"] = int(stats.get("dress_missing", 0)) + 1
+			continue
+		var a: Array = Dr["at"]
+		inst.name = str(Dr["id"]).replace(":", "_").validate_node_name()
+		inst.position = Vector3(origin.x + float(a[0]), floor_y(str(Dr["cell"])), origin.z + float(a[2]))
+		inst.rotation.y = float(Dr.get("ry", 0.0))
+		inst.set_meta("krator_delve_dress", Dr)
+		root.add_child(inst)
+		dress.append({"id": str(Dr["id"]), "node": inst, "record": Dr})
+		stats["dress"] = int(stats.get("dress", 0)) + 1
 
 
 func _place_guardians(loader: RefCounted, mats: Dictionary) -> void:
@@ -716,8 +763,13 @@ func _place_guardians(loader: RefCounted, mats: Dictionary) -> void:
 		var p := cell_at(c)
 		var s := cell_size(c)
 		var r := minf(s.x, s.z) * 0.28 if s.x > 0.0 else 3.0
-		var a := float(i) * 2.4
-		var pos := Vector3(p.x + (r * cos(a) if i > 0 else 0.0), floor_y(cid), p.z + (r * sin(a) if i > 0 else 0.0))
+		var j := i + 1
+		var a := float(j) * 2.4
+		if G.get("at") is Array:
+			var ga: Array = G["at"]
+			p = origin + Vector3(float(ga[0]), p.y, float(ga[2]))
+			j = 1
+		var pos := Vector3(p.x + (r * cos(a) if j > 1 else 0.0), floor_y(cid), p.z + (r * sin(a) if j > 1 else 0.0))
 		var key := str(G.get("key", "an_watcher"))
 		var variant := int(G.get("variant", 0))
 		var yaw := hash01(str(site["id"]) + str(G["id"]), 1) * TAU
