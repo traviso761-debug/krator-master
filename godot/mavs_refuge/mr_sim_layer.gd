@@ -611,7 +611,6 @@ func _populate_named_citizens_and_households() -> void:
 		bed_list.append(bd3)
 		bed_home.append("canopy")
 	var beds := KTownPlaces.new()
-	beds.beds_open(bed_home)
 
 	# 1. Persistent Named Chiefs, Public Auditorium Council Delegates, Coterie Leaders & Envoys
 	var aud_rostrum: Vector3 = layout.public_council_auditorium.get("rostrum_pos", Vector3(-40.0, 205.5, -165.0)) as Vector3
@@ -749,6 +748,22 @@ func _populate_named_citizens_and_households() -> void:
 		})
 		idx_fill += 1
 
+	# a named NPC's bed is the free bed nearest its post, of either quarter (a pool of its own on KTownPlaces), so the
+	# walk between them is short; the rest are dealt by quarter
+	for nd0: Dictionary in named_defs:
+		var bi0: int = -1
+		var bd0: float = INF
+		for bj: int in range(bed_list.size()):
+			if not (str(bed_home[bj]) in ["coterie", "canopy"]):
+				continue
+			var dj: float = (bed_list[bj]["pos"] as Vector3).distance_squared_to(nd0["pos"] as Vector3)
+			if dj < bd0:
+				bd0 = dj
+				bi0 = bj
+		if bi0 >= 0:
+			bed_home[bi0] = "named:" + str(nd0["id"])
+	beds.beds_open(bed_home)
+
 	for nd: Dictionary in named_defs:
 		var nid_s: String = str(nd["id"])
 		var nppl: String = str(nd["people"])
@@ -760,7 +775,9 @@ func _populate_named_citizens_and_households() -> void:
 		var role_suffix: String = raw_title.get_slice("·", 1).strip_edges() if raw_title.contains("·") else raw_title
 		var full_named: String = "%s · %s" % [str(kperson["typed"]), role_suffix]
 		var ntrade: String = "market" if (nid_s.contains("steward") or nid_s.contains("herald") or nid_s.contains("envoy")) else ("fish" if nid_s.contains("quay") else ("oil" if nid_s.contains("yuni") else ("craft" if nid_s.contains("silk") or nid_s.contains("gate") else "talk")))
-		var bi_n: int = beds.bed_take("coterie" if nppl == "izani" else "canopy")
+		var bi_n: int = beds.bed_take("named:" + nid_s)
+		if bi_n < 0:
+			bi_n = beds.bed_take("coterie" if nppl == "izani" else "canopy")
 		if bi_n < 0:
 			bi_n = beds.bed_take("canopy" if nppl == "izani" else "coterie")
 		var bed_ref: Dictionary = bed_list[bi_n] if bi_n >= 0 else all_beds[named_npcs.size() % all_beds.size()]
@@ -881,6 +898,7 @@ func _populate_named_citizens_and_households() -> void:
 		var role_s: String = "Artisan"
 		var trade_key: String = "craft"
 		var work_place: String = ""
+		var job_cls: String = ""
 		if works_coterie:
 			var o_p: Vector3 = layout.izani_village.get("orchard_pos", iv_pos + Vector3(0.0, 0.0, -90.0)) as Vector3
 			if ci % 3 == 0 and not coterie_ws.is_empty():
@@ -948,6 +966,7 @@ func _populate_named_citizens_and_households() -> void:
 					work_pos_b = work_pos + Vector3(cos(ma + 2.0) * 5.0, 0.0, sin(ma + 2.0) * 5.0)
 				role_s = "Market Trader"
 				trade_key = "market"
+				job_cls = "trader"
 			elif ci % 2 == 0 and not canopy_ws.is_empty():
 				var wsd: Dictionary = canopy_ws[ws_next % canopy_ws.size()]
 				ws_next += 1
@@ -958,6 +977,7 @@ func _populate_named_citizens_and_households() -> void:
 				work_pos_b = work_pos + Vector3(cos(wa + 2.2) * 5.2, 0.0, sin(wa + 2.2) * 5.2)
 				role_s = wtr.replace("_", " ").capitalize()
 				trade_key = "smith" if wtr.contains("smith") else ("farm" if wtr.contains("farm") or wtr.contains("tapper") else "craft")
+				job_cls = "ws"
 			else:
 				var nn: Dictionary = layout.nav_nodes[(ci * 13) % nav_cnt]
 				work_pos = nn["pos"] as Vector3
@@ -967,8 +987,14 @@ func _populate_named_citizens_and_households() -> void:
 					work_pos_b = work_pos + Vector3(cos(float(ci)) * 6.0, 0.0, sin(float(ci)) * 6.0)
 				role_s = "Canopy Rigger & Bough-Farmer"
 				trade_key = "farm" if (ci % 3 == 0) else "craft"
+				job_cls = "rigger"
+			var cs_d: Dictionary = {}
 			if ci % 6 == 0 and not interiors.council_seats.is_empty():
-				var cs_d: Dictionary = interiors.council_seats[ci % interiors.council_seats.size()]
+				cs_d = interiors.council_seats[ci % interiors.council_seats.size()]
+				# the council's company kept by those who live near it; the rest keep company near home
+				if (cs_d["pos"] as Vector3).distance_to(hh_ref["home_pos"] as Vector3) > COUNCIL_SOCIAL_M:
+					cs_d = {}
+			if not cs_d.is_empty():
 				social_pos = cs_d["pos"] as Vector3
 			else:
 				var social_nn: Dictionary = layout.nav_nodes[(ci * 29 + 7) % nav_cnt]
@@ -1044,13 +1070,105 @@ func _populate_named_citizens_and_households() -> void:
 			"t_end": INF,
 			"place": "",
 			"work_place": work_place,
+			"job": job_cls,
 		})
 
+	_deal_jobs_near_home()
 	metrics["population"] = citizens.size()
 	metrics["coterie_village_pop"] = coterie_count
 	metrics["izani_assimilated_count"] = izani_count
 	metrics["izani_assimilated_share"] = float(izani_count) / float(maxi(1, citizens.size()))
 	metrics["households"] = households.size()
+
+
+## how near its home a citizen keeps company at the council seats, metres (farther, it keeps company near home)
+const COUNCIL_SOCIAL_M := 90.0
+## the job fields a citizen's job is made of, swapped whole between two citizens of one job class
+const JOB_FIELDS := ["work_pos", "work_pos_b", "role", "trade_key", "work_place", "pos", "yaw"]
+const JOB_CELL_M := 24.0
+
+
+## the canopy's jobs of each class (the traders' stalls, the workshops' hands, the riggers' boughs) dealt again, each
+## citizen of the class the nearest job of it left to its household's home: the jobs and each workshop's crew as dealt,
+## only who holds which changes
+func _deal_jobs_near_home() -> void:
+	for cls: String in ["trader", "ws", "rigger"]:
+		var who: Array[int] = []
+		for i: int in range(citizens.size()):
+			if str(citizens[i].get("job", "")) == cls:
+				who.append(i)
+		if who.size() < 2:
+			continue
+		var jobs: Array = []
+		var grid := {}
+		for k: int in range(who.size()):
+			var c: Dictionary = citizens[who[k]]
+			var jb := {}
+			for f: String in JOB_FIELDS:
+				jb[f] = c[f]
+			jobs.append(jb)
+			var cell := _job_cell(c["work_pos"] as Vector3)
+			if not grid.has(cell):
+				grid[cell] = []
+			(grid[cell] as Array).append(k)
+		for i: int in who:
+			var c2: Dictionary = citizens[i]
+			var home: Vector3 = _home_of(c2)
+			var k2: int = _job_take_nearest(grid, jobs, home)
+			if k2 < 0:
+				continue
+			var jb2: Dictionary = jobs[k2]
+			for f2: String in JOB_FIELDS:
+				c2[f2] = jb2[f2]
+
+
+func _job_cell(p: Vector3) -> Vector2i:
+	return Vector2i(int(floor(p.x / JOB_CELL_M)), int(floor(p.z / JOB_CELL_M)))
+
+
+## the job nearest `at` still in the grid, taken out of it (-1 when none is left); ring by ring outward
+func _job_take_nearest(grid: Dictionary, jobs: Array, at: Vector3) -> int:
+	if grid.is_empty():
+		return -1
+	var c0 := _job_cell(at)
+	var best: int = -1
+	var best_d: float = INF
+	var best_cell := Vector2i.ZERO
+	var best_slot: int = -1
+	var r: int = 0
+	while r < 400:
+		# the ring's cells only: its top and bottom rows, then its two sides
+		var ring: Array[Vector2i] = []
+		for dx: int in range(-r, r + 1):
+			ring.append(c0 + Vector2i(dx, -r))
+			if r > 0:
+				ring.append(c0 + Vector2i(dx, r))
+		for dz: int in range(-r + 1, r):
+			ring.append(c0 + Vector2i(-r, dz))
+			ring.append(c0 + Vector2i(r, dz))
+		for cell: Vector2i in ring:
+			if not grid.has(cell):
+				continue
+			var lst: Array = grid[cell]
+			for sl: int in range(lst.size()):
+				var d: float = ((jobs[int(lst[sl])] as Dictionary)["work_pos"] as Vector3).distance_squared_to(at)
+				if d < best_d:
+					best_d = d
+					best = int(lst[sl])
+					best_cell = cell
+					best_slot = sl
+		# a ring r cells out is at least (r - 1) cells away: once the best is nearer than that, none farther can beat it
+		if best >= 0 and sqrt(best_d) <= float(r) * JOB_CELL_M:
+			break
+		r += 1
+	if best < 0:
+		return -1
+	var lst2: Array = grid[best_cell]
+	lst2[best_slot] = lst2[lst2.size() - 1]
+	lst2.pop_back()
+	if lst2.is_empty():
+		grid.erase(best_cell)
+	return best
 
 
 # ---------------------------------------------------------------------------

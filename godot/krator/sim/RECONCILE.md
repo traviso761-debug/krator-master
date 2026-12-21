@@ -98,18 +98,18 @@ system is missing, which is a finding too.
 | P1 pace | PASS | PASS | **FAIL 1** | **FAIL 1** | **FAIL 1** | **FAIL 1** | **FAIL 1** | PASS | **FAIL 1** |
 | H1 day fixed | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | H2 two clocks | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| C1 teleport | PASS | PASS | PASS | PASS | **FAIL 2** | PASS | **FAIL 12928** | **FAIL 4** | **FAIL 35824** |
-| C6a stuck walking | PASS | PASS | PASS | PASS | **FAIL 20** | PASS | **FAIL 72** | **FAIL 9** | **FAIL 315** |
+| C1 teleport | PASS | PASS | PASS | PASS | **FAIL 2** | PASS | **FAIL 12928** | **FAIL 1** | **FAIL 35824** |
+| C6a stuck walking | PASS | PASS | PASS | PASS | **FAIL 20** | PASS | **FAIL 72** | **FAIL 2** | **FAIL 315** |
 | C6b walking share | **FAIL 1** | PASS | PASS | PASS | MISS | MISS | **FAIL 1** | **FAIL 1** | **FAIL 1** |
 | C7 work | PASS | PASS | PASS | PASS | PASS | PASS | **FAIL 60** | PASS | **FAIL 18** |
 | C8 off bed | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | C8 housed past beds | PASS | PASS | PASS | PASS | PASS | **FAIL 1** | **FAIL 1** | **FAIL 1** | **FAIL 1** |
-| C9 meals | PASS | **FAIL 1** | PASS | PASS | **FAIL 50** | **FAIL 12** | **FAIL 2288** | **FAIL 211** | **FAIL 7800** |
+| C9 meals | PASS | **FAIL 1** | PASS | PASS | **FAIL 50** | **FAIL 12** | **FAIL 2288** | **FAIL 172** | **FAIL 7800** |
 | C10 seats | PASS | PASS | PASS | MISS | MISS | MISS | PASS | PASS | PASS |
-| C11 stacked | PASS | PASS | PASS | MISS | **FAIL 4246** | MISS | **FAIL 108391** | **FAIL 100450** | **FAIL 405349** |
+| C11 stacked | PASS | PASS | PASS | MISS | **FAIL 4246** | MISS | **FAIL 108391** | **FAIL 62776** | **FAIL 405349** |
 | I1 lost | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| I2 teleport | PASS | **FAIL 84** | PASS | **FAIL 649** | **FAIL 2060** | **FAIL 47** | **FAIL 1765** | **FAIL 63** | **FAIL 1068** |
-| I3 used remote | PASS | **FAIL 792** | PASS | **FAIL 6** | PASS | **FAIL 38** | **FAIL 240** | **FAIL 13** | **FAIL 1493** |
+| I2 teleport | PASS | **FAIL 84** | PASS | **FAIL 649** | **FAIL 2060** | **FAIL 47** | **FAIL 1765** | **FAIL 58** | **FAIL 1068** |
+| I3 used remote | PASS | **FAIL 792** | PASS | **FAIL 6** | PASS | **FAIL 38** | **FAIL 240** | **FAIL 7** | **FAIL 1493** |
 | I4 over containers | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | I4 no containers | PASS | PASS | PASS | PASS | **FAIL 69748** | **FAIL 7774** | **FAIL 11326** | PASS | **FAIL 9085** |
 | I4 holding assumed | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
@@ -701,9 +701,18 @@ The audit comes first, so every later step is measured. Each step keeps every to
      before: the beds across the quarters and the walks home for meals no longer packed away from the pantry; by who
      and what, the adapter's new line: citizens to work 15.7%, to company 7.9%, home 7.0%, to eat 3.0%). Tests as
      before (`mavs_refuge_test` 39 / 0, society 10 / 0, sim 13 / 1, the crowd-pool line).
-   - Left: the walking share (homes in the canopy, work on the Crown: two long legs a day); the 20 still sharing a bed
-     (both quarters full); the nomad households' pantries restocked straight from the stalls and holds (the rest of I2,
-     `_restock_pantry_good`).
+   - **The walking share (2026-12-21).** The canopy's jobs were dealt with no thought of home (a trader's stall by
+     `ci % stalls`, the workshops in turn, a rigger's bough a random node of the whole graph): `_deal_jobs_near_home`
+     deals each class again, each citizen the nearest job of its class left to its household's home (a grid searched
+     ring by ring), the jobs and every workshop's crew as before, only who holds which changed. The council's company
+     is kept by those living within `COUNCIL_SOCIAL_M` (90 m) of it. A named NPC sleeps in the free bed nearest its
+     post (a `named:<id>` pool on `KTownPlaces`), no longer ten hours on its way. Audit 17 / 8 / 0 as before, every
+     line at or under the last: **walking 34.7% to 17.0%** (citizens to work 7.7%, to company 4.9%, home 2.3%, to eat
+     1.0%), C1 4 to 1, C6a 9 to 2, C9 211 to 172, C11 100450 to 62776, I2 63 to 58, I3 13 to 7; stall sales 715 to
+     1022. Tests as before.
+   - Left: the walking share above 15% (C6b); two porters fetching leather tack from a hold some 1.7 km off (C6a 2);
+     the 20 still sharing a bed (both quarters full); the nomad households' pantries restocked straight from the
+     stalls and holds (the rest of I2, `_restock_pantry_good`).
 8. **The thin layers.** Lizardmen and Warden take the shared crowd and books when they get a real economy; until then
    they are marked as display only.
 
