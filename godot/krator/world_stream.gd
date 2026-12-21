@@ -3106,6 +3106,10 @@ func water_height_at(rx: float, rz: float, probe_y := NAN) -> float:
 									best = fy
 					elif k.contains(rx, rz):
 						var ly := k.level_at(0.0)
+						# open water the FFT sea draws (krator/water_fx/ksea_fft.gd): its waves, for the underwater view
+						if k.kind == "open" and k.has_meta("k_sea_fft"):
+							var hf = k.height(rx, rz, 0.0)
+							ly = float(hf) if hf != null else ly
 						if check_y and k.kind == "still" and probe_y < ly - 6.0:
 							continue
 						if not is_finite(best) or ly > best:

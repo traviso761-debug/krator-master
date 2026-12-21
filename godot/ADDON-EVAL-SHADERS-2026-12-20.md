@@ -400,7 +400,8 @@ How each works:
   - Proof: the same world view drawn about two origins 600 m apart, with time frozen, differs by 0.00009 (mean absolute
     difference per channel). The negative case, the view left behind, differs by 0.061. The headless readback check
     agrees to 7 µm.
-  - Not offset: the foam texture's lace and the wake field shift at a rebase.
+  - The foam texture's lace takes the same phase (made in 64 bits per uv, 2026-12-21). Still not offset: the wake field
+    (the pack's interaction texture) shifts at a rebase.
 - **Waterfall dressing.** It is fitted from the KWater record: lip, width, drop over the plunge, reach and frame, with
   the boil and the foam apron sized to the plunge disc. The pack's core curtain is hidden, because the water is
   Krator's curtain. The dressing hides beyond 160 m from the camera.
@@ -417,9 +418,43 @@ Tests:
 - `core_pass_shaders.gd`: no SHADER ERROR.
 - The shots are in the notes folder (`addon-shaders-1220-shots/ports/`).
 
-Not done or not measured:
-- The FFT's buoyancy on Krator's boats.
-- Its underwater view.
-- Shore damping (the pack's `wave_scale` hook).
-- Costs in a streamed open-world scene.
-- A rendered test of `world_import` with both add-ons on.
+### Follow-ups (2026-12-21)
+
+- **Shore damping.** The FFT's waves are damped where KWater damps the trochoid sea, over the shallows and the shore
+  band of each open surface's bed.
+  - `KSeaFFT.bake_damp` makes a texture of `KWater.damp` over the beds' rect, one texel per bed cell and at most 512.
+    It took 45 ms for the golden sea. A whole station world, Battered Isle's cove, built in 1.3 s.
+  - Krator's two surface shaders (`fft-water/krator/*_shore.gdshader` in the submodule) read that texture through the
+    pack's own `fft_wave_scale` hook, and add a narrow surf where the waves are half damped.
+  - `KSeaFFT.height` damps the readback the same way.
+  - Rendered on a Beaufort 6 sea: the waves over the shallows are 0.02x the open water's, against 0.67x undamped (NEG).
+- **Boats.** `KSeaFFT.float_pose` lifts a hull to the sea and pitches and rolls it from four points at bow, stern and
+  the sides.
+  - `watercraft_spline.gd` uses it wherever an FFT sea lies at the boat's water level. Elsewhere its own heave is
+    unchanged.
+  - Rendered: a hull on a Beaufort 6 sea heaves 5.7 m over 8 s and follows the sea at its centre (correlation 1.000).
+    A hull at a level with no sea is left exactly as it was.
+  - Not hooked: `bp_ships.gd` (Battered Port's flat sea at y 0, which has no FFT sea), and boats posed by
+    `ride_cars.gd` along a track.
+- **Underwater view.** It now reads the FFT's waves at the camera instead of the flat level, in two places:
+  `world_stream.water_height_at` (walk.gd) and the biome testbed's call.
+  - The view's own waterline ripple is unchanged. Not looked at in a render.
+- **A real world.** `data/biome-testbed/batteredisle/cove/world.json` through `KratorWorld.build` with the add-ons on:
+  the FFT sea takes the cove's open water and its damping is baked.
+  - Its GPU cost at the shore view, against the trochoid sea it replaces (the same world, the sea hidden and the grids
+    shown): +0.47 / +0.77 ms p50 opaque.
+  - The pack's see-through surface cost +1.20 / +1.08 ms there, and did not show the shallows either, so coasts stay
+    opaque.
+  - The FFT also fills the horizon, where the trochoid sea stops at the bed's edge.
+- **One level.** `replace_open` takes the widest surface's level and only the open surfaces at that level. A sheet at
+  another level keeps Krator's shader, where before every one was hidden under the first one's level.
+- **The rough-sea rebase**, Beaufort 8: 0.00006 against 0.068 for the negative.
+  - The frozen frames had few whitecaps, so the foam lace's phase rests on the headless check: 2.6e-8 of a tile.
+
+Not done:
+- **The coast's look (the owner's call).** Krator's water shows a cove's turquoise shallows and the kelp in them; the
+  FFT sea, opaque or see-through, is dark ocean up to the beach (shots `world_pair.jpg`). Keeping the FFT for such
+  coasts trades that look for real waves, surf and a horizon.
+- The wake field's phase.
+- Costs in a streamed open-world scene: the testbed stations are each one world.
+- The underwater view in a render.

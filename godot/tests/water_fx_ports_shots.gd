@@ -7,7 +7,16 @@ extends SceneTree
 ## inside this run mean anything). Prints "SHADER ERROR" lines if a shader fails (search the log). Also the FFT sea's
 ## rebase: the same world view drawn about two origins 600 m apart, its time frozen, the two shots differenced
 ## (rebase_diff in the json: mean absolute difference per channel, 0..1). Writes <out>/ports.json.
-## The licensed cases (sea, falls) SKIP without the submodule.
+## The licensed cases (sea, falls) SKIP without the submodule. Checks of the 2026-12-21 follow-ups (each prints
+## "PORTS CHECK <name> PASS|FAIL detail" and lands in ports.json "checks"):
+##   boat  : KSeaFFT.float_pose on a Beaufort 6 sea: the hull heaves and pitches with the FFT's own heights; NEG a hull
+##           at a level with no sea stays still
+##   shore : the shore damping (KSeaFFT.bake_damp of tests/water/golden.json's open sea): the waves over the shallows
+##           against the open water, with the damping and (NEG) without it; shots shore_on / shore_off from above
+##   world : data/biome-testbed/batteredisle/cove/world.json through KratorWorld.build with the add-ons on: the FFT sea
+##           took the open water, its damping was baked (and how long), a shot at the shore, and its GPU cost against
+##           the trochoid sea it replaced (the same world, the sea hidden and the grids shown: off/on/off2)
+var checks := {}
 var OUT := "user://ports"
 var WARM := 120
 var SAMPLES := 240
@@ -19,6 +28,8 @@ var fx: KCombatFx
 var t_case := 0.0
 var ticker := Callable()
 var results := {}
+var world_path := "res://data/biome-testbed/batteredisle/cove/world.json"
+var rebase_beaufort := 5     # --rebase-beaufort=8: a rough sea, whitecaps on screen (the foam lace's phase)
 
 
 func _initialize() -> void:
@@ -27,6 +38,10 @@ func _initialize() -> void:
 			OUT = a.substr(6)
 		elif a.begins_with("--only="):
 			only = Array(a.substr(7).split(",", false))
+		elif a.begins_with("--rebase-beaufort="):
+			rebase_beaufort = int(a.substr(18))
+		elif a.begins_with("--world="):
+			world_path = a.substr(8)
 		elif a.begins_with("--reps="):
 			REPS = int(a.substr(7))
 	DirAccess.make_dir_recursive_absolute(OUT)
@@ -198,7 +213,7 @@ func _rebase() -> void:
 	for cfg in [[Vector3.ZERO, true], [Vector3(600.0, 0.0, -400.0), true], [Vector3(600.0, 0.0, -400.0), false]]:
 		_world("sea")
 		var o: Vector3 = o0 + (cfg[0] as Vector3)
-		var sea := KSeaFFT.make(stage, 0.0, {"follow": cam, "beaufort": 5, "origin": o})
+		var sea := KSeaFFT.make(stage, 0.0, {"follow": cam, "beaufort": rebase_beaufort, "origin": o})
 		sea.set("time_scale", 0.0)
 		sea.set("simulation_time", 30.0)
 		var at := eye_w - (o if bool(cfg[1]) else o0)
@@ -212,6 +227,222 @@ func _rebase() -> void:
 	results["rebase_diff"] = _diff(shots[0], shots[1])
 	results["rebase_diff_neg"] = _diff(shots[0], shots[2])
 	print("PORTS rebase_diff=%.5f (NEG, the view not moved with the origin: %.5f)" % [results["rebase_diff"], results["rebase_diff_neg"]])
+
+
+func check(name: String, good: bool, detail := "") -> void:
+	checks[name] = {"pass": good, "detail": detail}
+	print("PORTS CHECK %s %s %s" % [name, "PASS" if good else "FAIL", detail])
+
+
+func _std(a: Array) -> float:
+	var m := 0.0
+	for v in a:
+		m += float(v)
+	m /= maxf(1.0, a.size())
+	var s := 0.0
+	for v in a:
+		s += (float(v) - m) * (float(v) - m)
+	return sqrt(s / maxf(1.0, a.size()))
+
+
+# a hull riding the FFT sea: float_pose each frame, its lift and pitch over 6 s; NEG: a hull at a level no sea lies at
+func _boat() -> void:
+	_world("sea")
+	KFxSwitch.set_on("sea_fft", true)
+	var sea := KSeaFFT.make(stage, 0.0, {"follow": cam, "beaufort": 6})
+	var hull := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = Vector3(2.0, 0.8, 6.0)
+	hull.mesh = bm
+	var hm := StandardMaterial3D.new()
+	hm.albedo_color = Color(0.55, 0.32, 0.18)
+	hull.material_override = hm
+	stage.add_child(hull)
+	var still := Node3D.new()
+	stage.add_child(still)
+	cam.look_at_from_position(Vector3(9.0, 4.0, -8.0), Vector3(0.0, 0.0, -20.0), Vector3.UP)
+	var rest := Transform3D(Basis(Vector3.UP, 0.5), Vector3(0.0, 0.0, -20.0))
+	var rest2 := Transform3D(Basis(), Vector3(0.0, 5.0, -20.0))
+	# (by the clock, not frames: vsync is off, and 360 frames are well under a second of sea)
+	t_case = 0.0
+	while t_case < 1.0:
+		await process_frame
+	var lifts := []
+	var centre := []
+	var pitches := []
+	var still_moves := 0.0
+	t_case = 0.0
+	while t_case < 8.0:
+		await process_frame
+		var xf := KSeaFFT.float_pose(self, rest, 0.0, 2.4, 0.8)
+		hull.global_transform = xf
+		lifts.append(xf.origin.y)
+		centre.append(KSeaFFT.height(sea, 0.0, -20.0))
+		pitches.append((-xf.basis.z).y)
+		var x2 := KSeaFFT.float_pose(self, rest2, 5.0, 2.4, 0.8)
+		still_moves = maxf(still_moves, x2.origin.distance_to(rest2.origin) + (x2.basis.get_euler() - rest2.basis.get_euler()).length())
+	root.get_viewport().get_texture().get_image().save_png(OUT.path_join("boat_on.png"))
+	var lm: float = lifts.max() - lifts.min()
+	var cm: float = centre.max() - centre.min()
+	check("boat heaves with the FFT sea (lift range > 0.4 m over 8 s at Beaufort 6)", lm > 0.4, "%.3f m (the sea at its centre %.3f m)" % [lm, cm])
+	var cov := 0.0
+	var ml := 0.0
+	var mc := 0.0
+	for i in lifts.size():
+		ml += lifts[i]
+		mc += centre[i]
+	ml /= lifts.size()
+	mc /= centre.size()
+	for i in lifts.size():
+		cov += (lifts[i] - ml) * (centre[i] - mc)
+	var corr := cov / lifts.size() / maxf(1e-9, _std(lifts) * _std(centre))
+	check("boat lift follows the sea's height at its centre (correlation > 0.8)", corr > 0.8, "%.3f" % corr)
+	check("boat pitches (bow slope range > 0.02)", pitches.max() - pitches.min() > 0.02, "%.4f" % (pitches.max() - pitches.min()))
+	check("NEG a hull at a level with no sea is left as it was", still_moves < 1e-6, "%.9f" % still_moves)
+	results["boat"] = {"lift_range": lm, "centre_range": cm, "corr": corr, "samples": lifts.size()}
+	await _clear()
+
+
+# the shore damping on golden.json's open sea: the heights' spread over the shallows against the open water, with the
+# damping and without it (NEG); shots from above
+func _shore() -> void:
+	var g: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tests/water/golden.json"))
+	var sec: Dictionary = g["section"]
+	var k: KWater = null
+	for r in sec["surfaces"]:
+		if r.get("kind") == "open" and r.get("bed") is Dictionary:
+			k = KWater.from_record(r, sec, null)
+			break
+	var t0 := Time.get_ticks_usec()
+	var dm := KSeaFFT.bake_damp([k])
+	results["shore_bake_ms"] = (Time.get_ticks_usec() - t0) / 1000.0
+	var holder := Node3D.new()
+	holder.set_meta("k_damp", dm)
+	var shallow := []
+	var deep := []
+	var r: Array = dm["rect"]
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 11
+	while (shallow.size() < 16 or deep.size() < 16) and rng.seed < 100000:
+		var x := rng.randf_range(r[0], r[2])
+		var z := rng.randf_range(r[1], r[3])
+		var d := KSeaFFT.damp_at(holder, x, z)
+		if d < 0.15 and d > 0.0 and shallow.size() < 16:
+			shallow.append(Vector2(x, z))
+		elif d > 0.97 and deep.size() < 16:
+			deep.append(Vector2(x, z))
+	holder.free()
+	var lvl := float(k.level_at(0.0))
+	# the shallows on screen: the camera over the first shallow point, the rect's centre beyond it
+	var sp: Vector2 = shallow[0] if not shallow.is_empty() else Vector2.ZERO
+	var ratios := {}
+	for on in [true, false]:
+		_world("sea")
+		KFxSwitch.set_on("sea_fft", true)
+		var opts := {"follow": cam, "beaufort": 6}
+		if on:
+			opts["damp"] = dm
+		var sea := KSeaFFT.make(stage, lvl, opts)
+		var mid := Vector3((float(r[0]) + float(r[2])) * 0.5, lvl, (float(r[1]) + float(r[3])) * 0.5)
+		cam.look_at_from_position(Vector3(sp.x, lvl + 60.0, sp.y) + (Vector3(sp.x, lvl, sp.y) - mid).normalized() * 40.0, Vector3(sp.x, lvl, sp.y), Vector3.UP)
+		for i in 60:
+			await process_frame
+		var hs := {}
+		for i in 240:
+			await process_frame
+			for j in shallow.size():
+				hs["s%d" % j] = (hs.get("s%d" % j, []) as Array) + [KSeaFFT.height(sea, shallow[j].x, shallow[j].y)]
+			for j in deep.size():
+				hs["d%d" % j] = (hs.get("d%d" % j, []) as Array) + [KSeaFFT.height(sea, deep[j].x, deep[j].y)]
+		root.get_viewport().get_texture().get_image().save_png(OUT.path_join("shore_%s.png" % ("on" if on else "off")))
+		var ss := 0.0
+		var sd := 0.0
+		for j in shallow.size():
+			ss += _std(hs["s%d" % j])
+		for j in deep.size():
+			sd += _std(hs["d%d" % j])
+		ss /= maxf(1, shallow.size())
+		sd /= maxf(1, deep.size())
+		ratios[on] = ss / maxf(1e-6, sd)
+		await _clear()
+	check("shore: the waves over the shallows (damp < 0.15) are under 0.3x the open water's", float(ratios[true]) < 0.3, "%.3f" % ratios[true])
+	check("NEG shore: undamped, the shallows' waves are as the open water's (> 0.5x)", float(ratios[false]) > 0.5, "%.3f" % ratios[false])
+	results["shore"] = {"ratio_on": ratios[true], "ratio_off": ratios[false], "shallow": shallow.size(), "deep": deep.size()}
+
+
+# a station world through KratorWorld.build with the add-ons: the sea took the open water, a shot at a shore, the cost
+func _world_case() -> void:
+	KFxSwitch.set_on("sea_fft", true)
+	KFxSwitch.set_on("fall_dress", true)
+	_world("none")
+	var t0 := Time.get_ticks_usec()
+	var w: Node3D = KratorWorld.build(world_path)
+	results["world_build_ms"] = (Time.get_ticks_usec() - t0) / 1000.0
+	stage.add_child(w)
+	await process_frame
+	var wr: Dictionary = (w.get_meta("report", {}) as Dictionary).get("water", {})
+	var seas := get_nodes_in_group(KSeaFFT.GROUP)
+	check("world: the FFT sea took the open water", not seas.is_empty() and wr.get("sea_fft") == true, "seas %d, report %s" % [seas.size(), str(wr.get("sea_fft"))])
+	if seas.is_empty():
+		return
+	var sea := seas[0] as Node3D
+	sea.set("follow_target", cam)
+	check("world: the sea's shore damping was baked", sea.has_meta("k_damp"))
+	var hidden := []
+	var wroot := sea.get_parent()
+	for c in wroot.get_children():
+		var kk: Dictionary = c.get_meta("krator", {})
+		if kk.has("rect") and kk.has("waves") and not (c as Node3D).visible:
+			hidden.append(c)
+	# the shore: the texel nearest the box's centre where the damping is about half, looked at from its seaward side
+	var org := Vector3.ZERO
+	if sea.has_meta("k_origin"):
+		org = sea.get_meta("k_origin")
+	var lvl := sea.global_position.y
+	var aim := Vector3(0.0, lvl, 0.0)
+	var sea_dir := Vector3(0, 0, 1)
+	if sea.has_meta("k_damp"):
+		var dm: Dictionary = sea.get_meta("k_damp")
+		var img: Image = dm["image"]
+		var r: Array = dm["rect"]
+		var best := INF
+		var bi := Vector2i(-1, -1)
+		var ctr := Vector2((float(r[0]) + float(r[2])) * 0.5, (float(r[1]) + float(r[3])) * 0.5)
+		var gw := (float(r[2]) - float(r[0])) / img.get_width()
+		var gh := (float(r[3]) - float(r[1])) / img.get_height()
+		for j in range(1, img.get_height() - 1):
+			for i in range(1, img.get_width() - 1):
+				var d := img.get_pixel(i, j).r
+				if d > 0.4 and d < 0.6:
+					var p := Vector2(float(r[0]) + (i + 0.5) * gw, float(r[1]) + (j + 0.5) * gh)
+					var dist := p.distance_to(ctr)
+					if dist < best:
+						best = dist
+						bi = Vector2i(i, j)
+		if bi.x >= 0:
+			var gx := img.get_pixel(bi.x + 1, bi.y).r - img.get_pixel(bi.x - 1, bi.y).r
+			var gz := img.get_pixel(bi.x, bi.y + 1).r - img.get_pixel(bi.x, bi.y - 1).r
+			sea_dir = Vector3(gx, 0.0, gz).normalized() if Vector2(gx, gz).length() > 1e-6 else sea_dir
+			aim = Vector3(float(r[0]) + (bi.x + 0.5) * gw - org.x, lvl, float(r[1]) + (bi.y + 0.5) * gh - org.z)
+	cam.look_at_from_position(aim + sea_dir * 70.0 + Vector3.UP * 22.0, aim, Vector3.UP)
+	results["world_quality"] = "see-through" if (sea.get("material") as ShaderMaterial).shader.resource_path.contains("transparent") else "opaque"
+	results["world_view"] = {"aim": [aim.x, aim.y, aim.z], "seaward": [sea_dir.x, sea_dir.z]}
+	var reps := []
+	for rep in REPS:
+		var row := {}
+		for which in ["off", "on", "off2"]:
+			var on: bool = which == "on"
+			sea.visible = on
+			for c in hidden:
+				(c as Node3D).visible = not on
+			row[which] = await _measure("world_%s" % which, rep == 0 and which != "off2")
+		row["delta_p50"] = float(row["on"]["gpu_p50"]) - 0.5 * (float(row["off"]["gpu_p50"]) + float(row["off2"]["gpu_p50"]))
+		row["delta_p90"] = float(row["on"]["gpu_p90"]) - 0.5 * (float(row["off"]["gpu_p90"]) + float(row["off2"]["gpu_p90"]))
+		print("PORTS world rep %d delta_p50=%.3f delta_p90=%.3f" % [rep, row["delta_p50"], row["delta_p90"]])
+		reps.append(row)
+	results["world"] = reps
+	sea.visible = true
+	await _clear()
 
 
 func _diff(a: Image, c: Image) -> float:
@@ -248,9 +479,17 @@ func _run() -> void:
 			print("PORTS %s rep %d delta_p50=%.3f delta_p90=%.3f" % [name, rep, row["delta_p50"], row["delta_p90"]])
 			reps.append(row)
 		results[name] = reps
+	if licensed and (only.is_empty() or "boat" in only):
+		await _boat()
+	if licensed and (only.is_empty() or "shore" in only):
+		await _shore()
+	if licensed and (only.is_empty() or "world" in only):
+		await _world_case()
 	if licensed and (only.is_empty() or "rebase" in only or "sea" in only):
+		results["rebase_beaufort"] = rebase_beaufort
 		await _rebase()
 	var f := FileAccess.open(OUT.path_join("ports.json"), FileAccess.WRITE)
+	results["checks"] = checks
 	f.store_string(JSON.stringify(results, "  "))
 	f.close()
 	quit(0)

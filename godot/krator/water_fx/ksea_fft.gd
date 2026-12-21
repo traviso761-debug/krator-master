@@ -20,7 +20,14 @@ const ROOT := "res://assets/third-party/licensed/fft-water/"
 const SCRIPT := ROOT + "scripts/fft_water.gd"
 const SPECTRUM := ROOT + "scripts/fft_water_spectrum.gd"
 const TRANSPARENT := ROOT + "shaders/fft_water_transparent.gdshader"
+const OPAQUE_MATERIAL := ROOT + "materials/fft_water_open_ocean.tres"
 const FOAM := ROOT + "textures/foam_patterns.png"
+## Krator's own surfaces over the pack's (in the submodule, as they include it): the waves damped in shallow water, as
+## KWater.damp damps the trochoid sea, from a texture of it (k_damp) over the beds' rect
+const SHORE_OPAQUE := ROOT + "krator/fft_water_opaque_shore.gdshader"
+const SHORE_TRANSPARENT := ROOT + "krator/fft_water_transparent_shore.gdshader"
+## the damping texture's largest side (texels); never finer than the beds' own cells
+const DAMP_MAX := 512
 const GROUP := &"k_sea_fft"
 ## the quality presets: [resolution, cascades, vertex spacing (m), detail cells, transparent]. "opaque" measured
 ## +0.63 ms on the RTX bench against +1.34 for water.gdshader's sea (ADDON-EVAL-SHADERS-2026-12-20.md)
@@ -46,7 +53,8 @@ static func present() -> bool:
 
 ## an FFT sea at world height `level` under `parent`, or null. opts: quality (QUALITY's key, default "opaque"),
 ## beaufort (0-12, default 4), wind_deg (the way the wind blows towards, degrees from +z towards +x), follow (a Node3D the
-## mesh centres on; default the current camera), origin (Vector3, the stream's origin: the world point at the scene's 0,0,0)
+## mesh centres on; default the current camera), origin (Vector3, the stream's origin: the world point at the scene's 0,0,0),
+## damp ({"image": Image (FORMAT_RF, 1 deep water, 0 still), "rect": [x0, z0, x1, z1] world metres}: the waves in shallow water)
 static func make(parent: Node, level: float, opts := {}) -> Node3D:
 	if not present() or parent == null:
 		return null
@@ -61,11 +69,19 @@ static func make(parent: Node, level: float, opts := {}) -> Node3D:
 	if opts.has("wind_deg"):
 		spec.set("wind_direction_degrees", float(opts["wind_deg"]))
 	w.set("spectrum", spec)
+	var dm: Dictionary = opts.get("damp", {}) if opts.get("damp") is Dictionary else {}
 	if bool(q[4]):
 		var m := ShaderMaterial.new()
 		m.shader = load(TRANSPARENT)
 		m.set_shader_parameter("foam_texture", load(FOAM))
 		w.set("material", m)
+	elif not dm.is_empty():
+		w.set("material", (load(OPAQUE_MATERIAL) as ShaderMaterial).duplicate())
+	if not dm.is_empty() and dm.get("image") is Image:
+		var sm := w.get("material") as ShaderMaterial
+		sm.shader = load(SHORE_TRANSPARENT if bool(q[4]) else SHORE_OPAQUE)
+		sm.set_shader_parameter("k_damp", ImageTexture.create_from_image(dm["image"]))
+		w.set_meta("k_damp", dm)
 	if opts.get("follow") is Node3D:
 		w.set("follow_target", opts["follow"])
 	var o: Vector3 = opts.get("origin", Vector3.ZERO)
@@ -101,6 +117,13 @@ static func set_origin(sea: Node3D, origin: Vector3) -> void:
 		sea.global_position = gp
 	else:
 		sea.position = gp
+	# the damping rect, in the scene's coordinates about this origin (the shader reads it at v_rest_xz)
+	if sea.has_meta("k_damp"):
+		var r: Array = (sea.get_meta("k_damp") as Dictionary)["rect"]
+		var sm := sea.get("material") as ShaderMaterial
+		if sm != null:
+			sm.set_shader_parameter("k_damp_rect", Vector4(float(r[0]) - origin.x, float(r[1]) - origin.z,
+				1.0 / (float(r[2]) - float(r[0])), 1.0 / (float(r[3]) - float(r[1]))))
 
 
 ## every FFT sea in the tree to a new origin (world_stream.rebase calls this as it calls KratorWeather.set_origin)
@@ -129,15 +152,95 @@ static func set_wind(sea: Node3D, wind: Vector2) -> void:
 			spec.set("wind_direction_degrees", deg)
 
 
-## the sea's height (world y) at world (x, z); its level before the simulation runs
+## the sea's height (world y) at world (x, z); its level before the simulation runs. Damped as the shader damps it.
 static func height(sea: Node3D, x: float, z: float) -> float:
 	var o: Vector3 = sea.get_meta("k_origin", Vector3.ZERO)
-	return float(sea.call("get_height", Vector3(x - o.x, 0.0, z - o.z))) + o.y
+	var lv := float(sea.get_meta("k_level", 0.0))
+	var h := float(sea.call("get_height", Vector3(x - o.x, 0.0, z - o.z))) + o.y
+	return lv + (h - lv) * damp_at(sea, x, z)
+
+
+## the waves' share at world (x, z): 1 on open sea, less in shallow water (the k_damp texture the shader reads)
+static func damp_at(sea: Node3D, x: float, z: float) -> float:
+	if not sea.has_meta("k_damp"):
+		return 1.0
+	var dm: Dictionary = sea.get_meta("k_damp")
+	var r: Array = dm["rect"]
+	var img: Image = dm["image"]
+	var u := (x - float(r[0])) / (float(r[2]) - float(r[0]))
+	var v := (z - float(r[1])) / (float(r[3]) - float(r[1]))
+	if u < 0.0 or v < 0.0 or u > 1.0 or v > 1.0:
+		return 1.0
+	# bilinear about the texel centres, as the shader's filter_linear (clamped at the edge)
+	var fx := u * img.get_width() - 0.5
+	var fz := v * img.get_height() - 0.5
+	var i0 := clampi(int(floor(fx)), 0, img.get_width() - 1)
+	var j0 := clampi(int(floor(fz)), 0, img.get_height() - 1)
+	var i1 := mini(i0 + 1, img.get_width() - 1)
+	var j1 := mini(j0 + 1, img.get_height() - 1)
+	var ax := clampf(fx - floor(fx), 0.0, 1.0) if fx >= 0.0 else 0.0
+	var az := clampf(fz - floor(fz), 0.0, 1.0) if fz >= 0.0 else 0.0
+	return lerpf(lerpf(img.get_pixel(i0, j0).r, img.get_pixel(i1, j0).r, ax), lerpf(img.get_pixel(i0, j1).r, img.get_pixel(i1, j1).r, ax), az)
+
+
+## the FFT sea at a scene point whose flat water level is `flat_y` (the scene's metres): the sea's wave height there,
+## when an FFT sea in the tree lies at that level (within 0.5 m); otherwise flat_y. For a host that knows only a level
+## (a boat's water_y, the underwater view's water height): it gets the waves where the FFT draws them, and nothing changes
+## elsewhere, or without the pack.
+static func wave_y(tree: SceneTree, x: float, z: float, flat_y: float) -> float:
+	var sea := sea_at(tree, flat_y)
+	if sea == null:
+		return flat_y
+	var o: Vector3 = sea.get_meta("k_origin", Vector3.ZERO)
+	return height(sea, x + o.x, z + o.z) - o.y
+
+
+## an FFT sea is in the tree (a cheap test for a per-frame host)
+static func any(tree: SceneTree) -> bool:
+	return _present == 1 and tree != null and tree.has_group(GROUP)
+
+
+## the FFT sea in the tree at the scene height `flat_y` (within 0.5 m), or null
+static func sea_at(tree: SceneTree, flat_y: float) -> Node3D:
+	if tree == null or _present != 1 or not is_finite(flat_y):
+		return null
+	for n in tree.get_nodes_in_group(GROUP):
+		var s := n as Node3D
+		if s != null and s.is_inside_tree() and absf(s.global_position.y - flat_y) < 0.5:
+			return s
+	return null
+
+
+## a hull's pose on the waves: `xf` (its global transform, y at the flat level `flat_y`) lifted to the sea at its centre and
+## tilted to the plane through four points: bow and stern at +-half_len along its forward (-basis.z, or +z when plus_z),
+## port and starboard at +-half_beam; no sea there: xf as given
+static func float_pose(tree: SceneTree, xf: Transform3D, flat_y: float, half_len := 2.0, half_beam := 0.8, plus_z := false) -> Transform3D:
+	var sea := sea_at(tree, flat_y)
+	if sea == null:
+		return xf
+	var o: Vector3 = sea.get_meta("k_origin", Vector3.ZERO)
+	var c := xf.origin
+	var fwd := xf.basis.z.normalized() if plus_z else -xf.basis.z.normalized()
+	fwd.y = 0.0
+	fwd = fwd.normalized() if fwd.length_squared() > 1e-8 else Vector3.FORWARD
+	var right := fwd.cross(Vector3.UP).normalized()
+	var hy := func(p: Vector3) -> float:
+		return height(sea, p.x + o.x, p.z + o.z) - o.y
+	var yb: float = hy.call(c + fwd * half_len)
+	var ys: float = hy.call(c - fwd * half_len)
+	var yp: float = hy.call(c - right * half_beam)
+	var yr: float = hy.call(c + right * half_beam)
+	var yc: float = hy.call(c)
+	var lift := (yc * 2.0 + yb + ys + yp + yr) / 6.0 - flat_y
+	var pitch := atan2(yb - ys, 2.0 * half_len)
+	var roll := atan2(yr - yp, 2.0 * half_beam)
+	var b := Basis(fwd.cross(Vector3.UP).normalized(), pitch) * Basis(fwd, -roll) * xf.basis
+	return Transform3D(b.orthonormalized(), Vector3(c.x, c.y + lift, c.z))
 
 
 ## KratorWater.build's opts "sea_fft": the open surfaces under `water_root` give way to one FFT sea at the first one's
 ## level; each open KWater's height() then reads the FFT (meta "k_sea_fft"). Returns the sea, or null (nothing changed).
-## opts as make(); local_origin (build's own opt, [x, y, z]) is the origin when origin is not given.
+## opts as make(), and shore (default true: the waves damped over the beds, KSeaFFT.bake_damp); local_origin (build's own opt, [x, y, z]) is the origin when origin is not given.
 static func replace_open(water_root: Node3D, opts := {}) -> Node3D:
 	if not present() or water_root == null:
 		return null
@@ -161,7 +264,29 @@ static func replace_open(water_root: Node3D, opts := {}) -> Node3D:
 	if not o2.has("origin") and opts.get("local_origin") is Array and (opts["local_origin"] as Array).size() == 3:
 		var lo: Array = opts["local_origin"]
 		o2["origin"] = Vector3(float(lo[0]), float(lo[1]), float(lo[2]))
-	var level := float((opened[0] as Node).get_meta("krator")["level"])
+	# one level: the widest surface's (an unbounded one first); a sheet at another level stays as it is
+	var best: Node = opened[0]
+	var best_span := -1.0
+	for c in opened:
+		var w = surfaces.get(String(c.get_meta("krator")["id"]))
+		var e = (w.extent if w.extent is Array else w.bounds) if w != null else null
+		var span := INF if not (e is Array and (e as Array).size() >= 4) else maxf(float(e[2]) - float(e[0]), float(e[3]) - float(e[1]))
+		if span > best_span:
+			best_span = span
+			best = c
+	var level := float(best.get_meta("krator")["level"])
+	opened = opened.filter(func(c: Node) -> bool: return absf(float(c.get_meta("krator")["level"]) - level) < 0.5)
+	if bool(opts.get("shore", true)):
+		var ks: Array = []
+		for c in opened:
+			var w = surfaces.get(String(c.get_meta("krator")["id"]))
+			if w != null:
+				ks.append(w)
+		var dm := bake_damp(ks)
+		if not dm.is_empty():
+			o2["damp"] = dm
+	# (opaque on coasts too: on batteredisle/cove the see-through "medium" cost +1.1 ms against +0.5-0.8 and still did
+	# not show the cove's shallows or kelp, 2026-12-21)
 	var sea := make(water_root, level, o2)
 	if sea == null:
 		return null
@@ -171,3 +296,38 @@ static func replace_open(water_root: Node3D, opts := {}) -> Node3D:
 		if w != null:
 			w.set_meta("k_sea_fft", sea)
 	return sea
+
+
+## the waves' share over the open surfaces' beds (KWater.damp, the trochoid sea's own shallow-water damping: the depth
+## under damp_depth and the shore's shoaling), as {"image": Image FORMAT_RF, "rect": [x0, z0, x1, z1] world metres}, or {}
+## with no bed. At each texel the least of the surfaces whose bed holds it (the shallowest reading); outside every bed, 1.
+static func bake_damp(kwaters: Array) -> Dictionary:
+	var beds: Array = []
+	var x0 := INF; var z0 := INF; var x1 := -INF; var z1 := -INF
+	var cell := INF
+	for w in kwaters:
+		if w == null or not (w.bed is Dictionary):
+			continue
+		var B: Dictionary = w.bed
+		var bx1: float = B["x0"] + B["cell"] * B["nx"]
+		var bz1: float = B["z0"] + B["cell"] * B["nz"]
+		beds.append([w, B["x0"], B["z0"], bx1, bz1])
+		x0 = minf(x0, B["x0"]); z0 = minf(z0, B["z0"]); x1 = maxf(x1, bx1); z1 = maxf(z1, bz1)
+		cell = minf(cell, float(B["cell"]))
+	if beds.is_empty():
+		return {}
+	var nx := clampi(int(ceil((x1 - x0) / cell)), 2, DAMP_MAX)
+	var nz := clampi(int(ceil((z1 - z0) / cell)), 2, DAMP_MAX)
+	var img := Image.create(nx, nz, false, Image.FORMAT_RF)
+	var dx := (x1 - x0) / nx
+	var dz := (z1 - z0) / nz
+	for j in nz:
+		var z := z0 + (j + 0.5) * dz
+		for i in nx:
+			var x := x0 + (i + 0.5) * dx
+			var d := 1.0
+			for b in beds:
+				if x >= b[1] and x <= b[3] and z >= b[2] and z <= b[4]:
+					d = minf(d, float(b[0].damp(x, z, 0.0)))
+			img.set_pixel(i, j, Color(d, 0.0, 0.0))
+	return {"image": img, "rect": [x0, z0, x1, z1]}

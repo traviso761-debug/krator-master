@@ -4796,6 +4796,8 @@ func _process(dt: float) -> void:
 			dive_bar.visible = false
 		if underwater_fx != null and cam != null and sampler != null:
 			var wy_s := float(sampler.call("water_h", cam.global_position.x, cam.global_position.z))
+			# on the FFT sea (the licensed add-on, krator/water_fx/ksea_fft.gd) its waves at the camera; else the flat level
+			wy_s = KSeaFFT.wave_y(get_tree(), cam.global_position.x, cam.global_position.z, wy_s)
 			var hr_s := float(sky.hour) if sky != null else 13.4
 			var day_s := smoothstep(5.4, 7.6, hr_s) * (1.0 - smoothstep(17.0, 19.4, hr_s))
 			underwater_fx.update_state(cam.global_position.y, wy_s, _atm_clock, day_s)

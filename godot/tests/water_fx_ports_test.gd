@@ -69,6 +69,7 @@ func _run() -> void:
 	var w := KratorWater.build(g["section"], null, null, 2.0, {"sea_fft": {}, "fall_dress": {"min_drop": 0.0}})
 	var rep: Dictionary = w.get_meta("report")
 	ok("build with sea_fft and fall_dress headless: nothing replaced", rep.get("sea_fft") == false and int(rep.get("fall_dress", -1)) == 0, str(rep.get("sea_fft")) + " " + str(rep.get("fall_dress")))
+	_shore_checks()
 	var k: KWater = (w.get_meta("surfaces") as Dictionary).get(str(ids["fall"]))
 	if k == null:
 		for id in w.get_meta("surfaces"):
@@ -129,9 +130,102 @@ func _run() -> void:
 		sea.set("world_origin", Vector2(17.0 + 600.0, 1031.0))
 		var hn: Vector3 = sea.call("_displacement", s1)
 		ok("NEG FFT readback: the origin moved and the point not is other water", hn.distance_to(h0) > 1e-3, "%.5f" % hn.distance_to(h0))
+		# the foam lace (fft_water_surface.gdshaderinc): each of its uvs, scene / scale + the origin's phase, the same
+		# fraction for one world point about two origins (a rebase), the wind blowing at 30 degrees
+		var fw := 0.0
+		var size := 7.0
+		var o1 := Vector2(-123456.0, 98765.0)
+		var stp := Vector2(600.0, -400.0)
+		sea.set("world_origin", o1)
+		var fa: Array = sea.call("foam_phases")
+		sea.set("world_origin", o1 + stp)
+		var fb: Array = sea.call("foam_phases")
+		var wd: Vector3 = sea.call("get_wind_direction")
+		var wx := wd.x + 1e-4
+		var wz := wd.z
+		var wl := sqrt(wx * wx + wz * wz)
+		wx /= wl
+		wz /= wl
+		# (the scene points in 64 bits: a float32 Vector2 600 m out is good to 6e-5 m, which is the test's error, not the patch's)
+		var uvs := func(sx: float, sz: float, ph: Array) -> Array:
+			var cu := (sx * wx + sz * wz) * 0.4 / (size * 3.2)
+			var cv := (sz * wx - sx * wz) / (size * 3.2)
+			var p0: Vector4 = ph[0]
+			var p1: Vector4 = ph[1]
+			return [sx / size + p0.x, sz / size + p0.y, sx / (size * 0.41) + p0.z, sz / (size * 0.41) + p0.w,
+				cu + p1.x, cv + p1.y, cu * 0.21 + p1.z, cv * 0.21 + p1.w]
+		var ua: Array = uvs.call(12.3, -7.9, fa)
+		var ub: Array = uvs.call(12.3 - 600.0, -7.9 + 400.0, fb)
+		for i in ua.size():
+			var d := fposmod(float(ua[i]) - float(ub[i]) + 0.5, 1.0) - 0.5
+			fw = maxf(fw, absf(d))
+		ok("FFT foam lace: the same texel at a world point across a rebase (8 uvs; the phases are float32)", fw < 2e-7, "worst %.9f of a tile" % fw)
+		var uc: Array = uvs.call(12.3, -7.9, fb)
+		var fn := 0.0
+		for i in ua.size():
+			fn = maxf(fn, absf(fposmod(float(ua[i]) - float(uc[i]) + 0.5, 1.0) - 0.5))
+		ok("NEG FFT foam lace: the scene point kept as the origin moves is other lace", fn > 1e-3, "%.4f" % fn)
 		var sh := FileAccess.get_file_as_string(KSeaFFT.ROOT + "shaders/fft_water_waves.gdshaderinc")
 		ok("FFT shader include: every cascade sample takes the origin's phase", sh.count("fft_origin_u") >= 11 and sh.count("xz / fft_tiles[i], float(i)") == 0 and sh.count("xz / tile, float(i)") == 0)
 		sea.free()
 
 	print("water_fx_ports: %d passed, %d failed" % [passes, fails])
 	quit(1 if fails > 0 else 0)
+
+
+# the FFT sea's shore damping (KSeaFFT.bake_damp / damp_at): a texture of KWater.damp over the beds, read back on the CPU as
+# the shader reads it; and, with no FFT sea in the tree, the boat and underwater hooks give back the flat level as before
+func _shore_checks() -> void:
+	var g: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tests/water/golden.json"))
+	var sec: Dictionary = g["section"]
+	var sea_k: KWater = null
+	for r in sec["surfaces"]:
+		if r.get("kind") == "open" and r.get("bed") is Dictionary:
+			sea_k = KWater.from_record(r, sec, null)
+			break
+	ok("the water golden has an open sea with a bed", sea_k != null)
+	if sea_k == null:
+		return
+	var dm := KSeaFFT.bake_damp([sea_k])
+	ok("bake_damp gives an image over the bed's rect", dm.get("image") is Image and (dm["rect"] as Array).size() == 4)
+	if not (dm.get("image") is Image):
+		return
+	var img: Image = dm["image"]
+	var r: Array = dm["rect"]
+	var B: Dictionary = sea_k.bed
+	ok("the rect is the bed's (x0, z0, x1, z1)", is_equal_approx(float(r[0]), B["x0"]) and is_equal_approx(float(r[3]), B["z0"] + B["cell"] * B["nz"]),
+		str(r))
+	ok("one texel per bed cell", img.get_width() == int(B["nx"]) and img.get_height() == int(B["nz"]), "%dx%d" % [img.get_width(), img.get_height()])
+	var holder := Node3D.new()
+	holder.set_meta("k_damp", dm)
+	# texel centres: exactly KWater.damp; between them, bilinear (as filter_linear): close to it over the whole bed
+	var worst_c := 0.0
+	var sum_e := 0.0
+	var n := 0
+	var lo := 1.0
+	var hi := 0.0
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	for i in 200:
+		var cx: float = B["x0"] + (rng.randi_range(0, int(B["nx"]) - 1) + 0.5) * B["cell"]
+		var cz: float = B["z0"] + (rng.randi_range(0, int(B["nz"]) - 1) + 0.5) * B["cell"]
+		worst_c = maxf(worst_c, absf(KSeaFFT.damp_at(holder, cx, cz) - sea_k.damp(cx, cz, 0.0)))
+		var x: float = rng.randf_range(r[0], r[2])
+		var z: float = rng.randf_range(r[1], r[3])
+		var dd := sea_k.damp(x, z, 0.0)
+		sum_e += absf(KSeaFFT.damp_at(holder, x, z) - dd)
+		n += 1
+		lo = minf(lo, dd)
+		hi = maxf(hi, dd)
+	ok("damp_at a texel centre is KWater.damp there", worst_c < 1e-5, "worst %.9f" % worst_c)
+	ok("damp_at anywhere on the bed follows KWater.damp (mean error < 0.03)", sum_e / n < 0.03, "%.4f" % (sum_e / n))
+	ok("the bed has both shallows and open sea (damp from < 0.5 to 1)", lo < 0.5 and hi > 0.99, "%.3f .. %.3f" % [lo, hi])
+	ok("damp_at off the rect is 1 (open sea)", is_equal_approx(KSeaFFT.damp_at(holder, float(r[2]) + 50.0, 0.0), 1.0))
+	ok("damp_at with no texture is 1", is_equal_approx(KSeaFFT.damp_at(Node3D.new(), 0.0, 0.0), 1.0))
+	holder.free()
+	ok("NEG bake_damp with no bed: nothing", KSeaFFT.bake_damp([null]).is_empty())
+	# no FFT sea in the tree: the hooks are the flat level, unchanged
+	ok("wave_y with no sea is the flat level", KSeaFFT.wave_y(self, 3.0, 4.0, -12.5) == -12.5)
+	var xf := Transform3D(Basis(Vector3.UP, 0.4), Vector3(3.0, -12.5, 4.0))
+	ok("float_pose with no sea is the pose given", KSeaFFT.float_pose(self, xf, -12.5).is_equal_approx(xf))
+	ok("any() with no sea is false", not KSeaFFT.any(self))
