@@ -186,6 +186,9 @@ var holds: Dictionary = {}             # hold_id -> {id, kind, pos, plat_id, nod
 var workshops: Array[Dictionary] = []
 var convoys: Array[Dictionary] = []
 var canopy_porters: Array[Dictionary] = []
+## the beds as dealt (KTownPlaces) and their records, kept so the porters are dealt what is left after the town
+var _bed_places: KTownPlaces = null
+var _bed_list: Array[Dictionary] = []
 var in_transit_stock: Dictionary = {}  # good -> kg physically carried by porters/lifts/convoys
 var stock_ema_72h: Dictionary = {}     # good -> 72h EMA world stock
 var target_stock: Dictionary = {}      # good -> baseline equilibrium stock
@@ -611,6 +614,8 @@ func _populate_named_citizens_and_households() -> void:
 		bed_list.append(bd3)
 		bed_home.append("canopy")
 	var beds := KTownPlaces.new()
+	_bed_places = beds
+	_bed_list = bed_list
 
 	# 1. Persistent Named Chiefs, Public Auditorium Council Delegates, Coterie Leaders & Envoys
 	var aud_rostrum: Vector3 = layout.public_council_auditorium.get("rostrum_pos", Vector3(-40.0, 205.5, -165.0)) as Vector3
@@ -965,8 +970,10 @@ func _populate_named_citizens_and_households() -> void:
 			work_pos.y = layout.terrain_h(work_pos.x, work_pos.z)
 			work_pos_b = gp_o + Vector3(lerpf(-26.0, 26.0, MavsRefugeLayout.hash2_i(ci, 31)), 0.0, lerpf(-16.0, 16.0, MavsRefugeLayout.hash2_i(ci, 37)))
 			work_pos_b.y = layout.terrain_h(work_pos_b.x, work_pos_b.z)
-			social_pos = gp_o + Vector3(8.0, 0.0, 6.0)
+			# their company kept in the yard east of the bunkhouse, each on a spot of its own
+			social_pos = gp_o + Vector3(40.0, 0.0, 37.0)
 			social_pos.y = layout.terrain_h(social_pos.x, social_pos.z)
+			social_pos = _slot_free(social_pos)
 			role_s = "Lease IV Oil Refiner"
 			trade_key = "oil"
 		else:
@@ -1016,7 +1023,7 @@ func _populate_named_citizens_and_households() -> void:
 				if walk != null:
 					var hn: int = walk.nearest_cached(hh_ref["home_pos"] as Vector3, [], ROUTE_KY)
 					if hn >= 0:
-						social_pos = walk.pos[hn] + _spread(ci, 2.4)
+						social_pos = _slot_free(walk.pos[hn])
 
 		var cid_str: String = "cit_%04d" % ci
 		var sex_want: String = "m" if hh_mem_i == 0 else ("f" if hh_mem_i == 1 else ("m" if ci % 2 == 0 else "f"))
@@ -1431,6 +1438,7 @@ func _init_ground_convoys_and_porters() -> void:
 			"pos": path3[0],
 			"yaw": 0.0,
 		})
+	_deal_porter_beds()
 
 
 # ---------------------------------------------------------------------------
@@ -2485,6 +2493,13 @@ func _step_porters_sim(dt_m: float) -> void:
 				_porter_land(pt)
 				pt["leg"] = {"to": leg["back"], "back": leg["back"], "phase": "back"}
 				pt["wait"] = PORTER_DWELL_MIN
+			elif str(leg["phase"]) == "sleep":
+				# in its bed till the morning, then back to the lift top
+				var hr_s: float = fposmod(clock_min / 60.0, 24.0)
+				pt["act"] = "SLEEP"
+				pt["yaw"] = float(pt.get("bed_yaw", 0.0))
+				pt["wait"] = fposmod(PORTER_WAKE_H - hr_s, 24.0) * 60.0 + float(int(str(pt["id"]).hash()) & 15)
+				pt["leg"] = {"to": leg["back"], "back": leg["back"], "phase": "back"}
 			elif str(leg["phase"]) == "eat":
 				_porter_eat(pt, holds.get(str(leg["hold"]), {}) as Dictionary)
 				pt["leg"] = {"to": leg["back"], "back": leg["back"], "phase": "back"}
@@ -2542,6 +2557,8 @@ func _step_porters_sim(dt_m: float) -> void:
 		elif s <= 0.0:
 			s = 0.0
 			pt["dir"] = 1.0
+			if carry_kg < 0.01 and _porter_go_sleep(pt, s):
+				continue
 			if carry_kg < 0.01 and _porter_go_eat(pt, s):
 				continue
 			if carry_kg < 0.01:
@@ -2623,6 +2640,58 @@ const PORTER_FETCH_M := 320.0
 ## a porter's meals: in these hours of the day, at least PORTER_MEAL_GAP_MIN apart (breakfast, noon, supper)
 const PORTER_MEAL_H := [[6.0, 9.0], [12.0, 14.5], [18.0, 21.0]]
 const PORTER_MEAL_GAP_MIN := 240.0
+
+
+## the porters sleep in the beds the town left free (the refiners' canopy beds, freed by the lease's bunkhouse):
+## each the free bed nearest its lift top. One dealt none has no bed (the audit's C8)
+func _deal_porter_beds() -> void:
+	if _bed_places == null:
+		return
+	var free_i: Array[int] = []
+	for pool: String in ["canopy", "coterie", "geo"]:
+		var bi: int = _bed_places.bed_take(pool)
+		while bi >= 0:
+			free_i.append(bi)
+			bi = _bed_places.bed_take(pool)
+	for pt: Dictionary in canopy_porters:
+		var top: Vector3 = (pt["path"] as PackedVector3Array)[0]
+		var best: int = -1
+		var bd: float = INF
+		for k: int in range(free_i.size()):
+			var d: float = (_bed_list[free_i[k]]["pos"] as Vector3).distance_squared_to(top)
+			if d < bd:
+				bd = d
+				best = k
+		if best < 0:
+			continue
+		var bed: Dictionary = _bed_list[free_i[best]]
+		pt["bed_pos"] = bed["pos"]
+		pt["bed_yaw"] = float(bed.get("yaw", 0.0))
+		free_i.remove_at(best)
+
+
+## a porter empty at the lift top between 21:00 and 03:00 walks to its bed and sleeps till about 06:00, once a night
+const PORTER_BED_FROM_H := 21.0
+const PORTER_BED_TILL_H := 3.0
+const PORTER_WAKE_H := 6.0
+
+
+func _porter_go_sleep(pt: Dictionary, s: float) -> bool:
+	if not pt.has("bed_pos"):
+		return false
+	var hr: float = fposmod(clock_min / 60.0, 24.0)
+	if not (hr >= PORTER_BED_FROM_H or hr < PORTER_BED_TILL_H):
+		return false
+	var night: int = int(floor((clock_min - 720.0) / 1440.0))
+	if int(pt.get("slept_night", -999)) == night:
+		return false
+	pt["slept_night"] = night
+	var top: Vector3 = (pt["path"] as PackedVector3Array)[0]
+	pt["s"] = s
+	pt["pos"] = top
+	pt["leg"] = {"to": pt["bed_pos"] as Vector3, "back": top, "phase": "sleep"}
+	pt["wait"] = 0.0
+	return true
 
 
 ## a meal due at either end of the run: walked to the nearest store with food, eaten there, and back; false when none
@@ -2936,12 +3005,74 @@ func _haul_leg(c: Dictionary, dt_m: float) -> bool:
 	return leg_b
 
 
+## a named NPC's meal: at the meal hours (the porters' windows) it walks from its post to the nearest store within
+## PORTER_FETCH_M with food to spare, eats a portion there with a drink for the meal's minutes, and walks back. True
+## while the meal holds it (the caller steps nothing else for it); a jump eats where it is put
+func _named_meal_step(nd: Dictionary, dt_m: float, max_step: float, routed: bool) -> bool:
+	if not nd.has("meal_hold"):
+		if dt_m <= 0.0 or not _porter_meal_due(nd):
+			return false
+		var hid: String = _porter_food_hold(nd["duty_pos"] as Vector3)
+		if hid == "":
+			nd["meal_try"] = clock_min
+			return false
+		nd["meal_hold"] = hid
+		nd["meal_wait"] = -1.0
+	var hd: Dictionary = holds.get(str(nd["meal_hold"]), {})
+	if hd.is_empty():
+		nd.erase("meal_hold")
+		return false
+	var wait: float = float(nd.get("meal_wait", -1.0))
+	if wait < 0.0:
+		var there: bool = true
+		var spot: Vector3 = _named_meal_spot(nd, str(nd["meal_hold"]), hd)
+		if routed:
+			there = _route_step(nd, spot, max_step)
+		else:
+			_route_drop(nd)
+			nd["pos"] = spot
+			nd["moving"] = false
+		nd["outdoor"] = true
+		if not there:
+			nd["act"] = "EAT"
+			return true
+		_porter_eat(nd, hd)
+		nd["pos"] = _named_meal_spot(nd, str(nd["meal_hold"]), hd)
+		if not nd.has("wait"):
+			nd.erase("meal_hold")
+			return false
+		nd["meal_wait"] = float(nd["wait"])
+		nd.erase("wait")
+		return true
+	wait -= dt_m
+	if wait > 0.0:
+		nd["meal_wait"] = wait
+		nd["act"] = "EAT"
+		nd["moving"] = false
+		return true
+	nd.erase("meal_hold")
+	nd.erase("meal_wait")
+	return false
+
+
+## where a named NPC eats at a store: a spot of its own by it (taken once a store, kept)
+func _named_meal_spot(nd: Dictionary, hid: String, hd: Dictionary) -> Vector3:
+	if not nd.has("meal_spots"):
+		nd["meal_spots"] = {}
+	var ms: Dictionary = nd["meal_spots"]
+	if not ms.has(hid):
+		ms[hid] = _slot_free(hd["pos"] as Vector3)
+	return ms[hid]
+
+
 func _update_citizen_poses_for_hour(hr: float, dt_m: float = 0.0) -> void:
 	# a slice's walk is capped so even a fast clock walks people rather than jumping them
 	var max_step: float = minf(WALK_M_SIM_MIN * dt_m, 3.6) if dt_m > 0.0 else 1e9
 	var routed: bool = walk != null and dt_m > 0.0
 	for nd: Dictionary in named_npcs:
 		var asleep_n: bool = (hr >= 23.0 or hr < 5.2)
+		if not asleep_n and _named_meal_step(nd, dt_m, max_step, routed):
+			continue
 		if routed:
 			# walked between the bed and the post, on the graph (the post's act once there)
 			var tgt_n: Vector3 = (nd["bed_pos"] if asleep_n else nd["duty_pos"]) as Vector3

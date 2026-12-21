@@ -11,7 +11,7 @@ extends RefCounted
 ## - The citizens' day runs on the task chain (KTownTask): each has its own meal and drink counts (`meals`, `drinks`),
 ##   eats at home from the household's pantry and works at its works (`place`) once there. A band's meal is read off its
 ##   pantry (a fall in it: its trader carries the food home from a store in a basket); a porter eats at a store
-##   near its lift top at meal times (`meals`, `drinks`); the named NPCs are fed by nobody (C9 says so).
+##   near its lift top at meal times (`meals`, `drinks`); the named NPCs eat at a store near their posts (`meals`, `drinks`).
 ## - Routes: everyone in town walks the layout's nav graph through KTownWalk (mr_sim_layer.gd `walk`): the canopy rings,
 ##   the spiral ramps, the Baobab lifts (a wait for the cage and its ride), the ground trails and the ferry.
 ## - Stores: a hold is bounded by its drawn containers (KTownStore: bays x the container's kg and m3), a market stall by
@@ -224,7 +224,7 @@ func person(r: Array) -> Dictionary:
 	var p3: Vector3 = c["pos"]
 	var walking := _walking(r)
 	var act: String = str(c.get("act", ""))
-	if kind == "porter" and act != "EAT":
+	if kind == "porter" and not (act in ["EAT", "SLEEP"]):
 		act = "HAUL %s" % str(c["good"])
 	var role := ""
 	var meals := 0
@@ -238,13 +238,14 @@ func person(r: Array) -> Dictionary:
 			meals = int(_nhh_meals[nh]) if nh < _nhh_meals.size() else 0
 		"named":
 			role = str(c["name"])
+			meals = int(c.get("meals", 0))
 		_:
 			role = _porter_role()
 			meals = int(c.get("meals", 0))
-	# named NPCs are never fed by the sim: they eat 0 times, which C9 reports
+	# a named NPC eats at a store near its post at the meal hours (`meals`, `drinks` on its record)
 	var wp := ""
 	var drinks := meals
-	if kind == "cit" or kind == "porter":
+	if kind == "cit" or kind == "porter" or kind == "named":
 		drinks = int(c.get("drinks", 0))
 	if kind == "cit":
 		if act == "WORK" and bool(c.get("arrived", false)):
@@ -316,13 +317,14 @@ func off_bed() -> int:
 
 
 ## beds are dealt by modulo (town_beds[ci % n]): everyone past the first on a bed record has no bed of their own. A
-## straight read of the bed records the people hold; porters hold none at all
+## straight read of the bed records the people hold; a porter holds the bed it was dealt (`bed_pos`), one dealt none
+## has no bed
 func homeless() -> int:
 	var by_bed := {}
 	var n := 0
 	for r: Array in recs:
 		var c: Dictionary = r[1]
-		if str(r[0]) == "porter":
+		if str(r[0]) == "porter" and not c.has("bed_pos"):
 			n += 1
 			continue
 		var bp: Vector3 = c["bed_pos"]

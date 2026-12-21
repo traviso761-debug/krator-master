@@ -103,10 +103,10 @@ system is missing, which is a finding too.
 | C6b walking share | **FAIL 1** | PASS | PASS | PASS | MISS | MISS | **FAIL 1** | PASS | **FAIL 1** |
 | C7 work | PASS | PASS | PASS | PASS | PASS | PASS | **FAIL 60** | PASS | **FAIL 18** |
 | C8 off bed | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| C8 housed past beds | PASS | PASS | PASS | PASS | PASS | **FAIL 1** | **FAIL 1** | **FAIL 1** | **FAIL 1** |
-| C9 meals | PASS | **FAIL 1** | PASS | PASS | **FAIL 50** | **FAIL 12** | **FAIL 2288** | **FAIL 126** | **FAIL 7800** |
+| C8 housed past beds | PASS | PASS | PASS | PASS | PASS | **FAIL 1** | **FAIL 1** | PASS | **FAIL 1** |
+| C9 meals | PASS | **FAIL 1** | PASS | PASS | **FAIL 50** | **FAIL 12** | **FAIL 2288** | **FAIL 27** | **FAIL 7800** |
 | C10 seats | PASS | PASS | PASS | MISS | MISS | MISS | PASS | PASS | PASS |
-| C11 stacked | PASS | PASS | PASS | MISS | **FAIL 4246** | MISS | **FAIL 108391** | **FAIL 33438** | **FAIL 405349** |
+| C11 stacked | PASS | PASS | PASS | MISS | **FAIL 4246** | MISS | **FAIL 108391** | **FAIL 7167** | **FAIL 405349** |
 | I1 lost | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | I2 teleport | PASS | **FAIL 84** | PASS | **FAIL 649** | **FAIL 2060** | **FAIL 47** | **FAIL 1765** | PASS | **FAIL 1068** |
 | I3 used remote | PASS | **FAIL 792** | PASS | **FAIL 6** | PASS | **FAIL 38** | **FAIL 240** | PASS | **FAIL 1493** |
@@ -120,7 +120,7 @@ system is missing, which is a finding too.
 | S1 no spoilage | PASS | PASS | PASS | PASS | MISS | MISS | PASS | PASS | PASS |
 | M1 money books | PASS | PASS | PASS | PASS | **FAIL 1** | **FAIL 1** | **FAIL 1** | PASS | **FAIL 1** |
 | T1 trade | PASS | PASS | PASS | PASS | **FAIL 1** | **FAIL 1** | **FAIL 1** | PASS | **FAIL 1** |
-| **Total (of 25)** | 24 / 1 / 0 | 22 / 3 / 0 | 24 / 1 / 0 | 20 / 3 / 2 | 11 / 11 / 3 | 12 / 9 / 4 | 10 / 15 / 0 | 22 / 3 / 0 (7b) | 10 / 15 / 0 |
+| **Total (of 25)** | 24 / 1 / 0 | 22 / 3 / 0 | 24 / 1 / 0 | 20 / 3 / 2 | 11 / 11 / 3 | 12 / 9 / 4 | 10 / 15 / 0 | 23 / 2 / 0 (7b) | 10 / 15 / 0 |
 
 (Totals are passed / failed / missing.)
 
@@ -738,10 +738,23 @@ The audit comes first, so every later step is measured. Each step keeps every to
      line at or under the last: C6a 1 to 0, I3 3 to 0, C9 148 to 126, C11 44290 to 33438; walking 9.8%, porter
      deliveries 78 to 79, stall sales 939 to 941. Tests as before (Mav's 39/0, society 10/0, the sim test 13/1, its
      crowd-pool line failing headless as on the base).
-   - Left: the 20 still sharing a bed (both quarters full: C8 1) and the refiners a long walk from the lease (the
-     enclave has six bunks): both want drawn beds, a bunkhouse at the lease and more in the quarters, which is build
-     work; the rest of C9 (126 missed meals); the Cooks', Bough
-     Farmers' and riggers' stations still close enough to stack (C11, about 30 pairs a sample).
+   - **The open issues, a fifth pass, and the lease's bunkhouse (2026-12-21).** Lease IV has a bunkhouse
+     (`mr_arch_builder.gd` `_build_enclave_bunkhouse`): a corrugated-steel crew hall, 26 by 8 m, on a concrete plinth
+     between the warehouse and the north fence, its door in the east gable (2.3 m clear, steps down), 28 two-tier
+     timber bunks along the long walls (56 berths, each a bed record on its mattress), a table by the door, two
+     electric lamps; checked in GPU shots, day and night. It replaces the enclave's six bunks, which were bed records
+     with nothing drawn. The refiners' `geo` pool is now its berths, so the canopy beds they held are free, and the
+     canopy porters are dealt the free bed nearest their lift tops: a porter empty at the lift top between 21:00 and
+     03:00 walks to it and sleeps till about 06:00 (porter deliveries 79 to 60 over the run, as they now sleep). The
+     named NPCs eat: at the meal hours each walks from its post to the nearest store within 320 m with food to spare
+     and eats a portion there with a drink. Spots: every citizen's social spot and a named NPC's eating spot by a store
+     are taken through `_slot_free` (no longer `_spread` round a node); the refiners keep company in the yard east of
+     their bunkhouse, each on a spot of its own, not all on one point. Audit **23 / 2 / 0**, every line at or under the
+     last: C8 housed past beds 1 to 0, C9 126 to 27, C11 33438 to 7167; walking 9.8% to 9.3%. Tests as before
+     (Mav's 39/0, society 10/0, the sim test 13/1, its crowd-pool line failing headless as on the base).
+   - Left: C9's 27 (12 of them canopy porters on a long run past a meal window, a few silk reelers); C11 (about 36
+     pairs a sample in the afternoon: riggers and cooks at work near each other). The quarters' beds are not added
+     to: with the refiners in the bunkhouse every sleeper has a bed of its own.
 8. **The thin layers.** Lizardmen and Warden take the shared crowd and books when they get a real economy; until then
    they are marked as display only.
 
