@@ -2814,9 +2814,8 @@ func _build_ground_precincts_camps_and_oil_enclave(
 	# Perimeter Corrugated-Steel & Post Security Fence around `yuni.oil.mavs` (`PROPOSAL-BEAST-RIDERS.md §4`)
 	_build_geomancer_perimeter_fence(layout, mat_lib, outskirts_root, gp_e, he, str(ge["yuni_sign"]))
 
-	# Enclave bunk beds & refined lamp-oil loading dock anchor (`10%` royalty + `20%` discount to Mav's Refuge!)
-	for bi_o: int in range(6):
-		interiors.register_bed(Vector3(gp_e.x + 18.0 + float(bi_o) * 2.0, gp_e.y + 0.1, gp_e.z + 20.0), 0.0, -1, "geomancers", "tent_internal", true)
+	# The lease's bunkhouse (its refiners' berths, drawn) & refined lamp-oil loading dock anchor (`10%` royalty + `20%` discount to Mav's Refuge!)
+	_build_enclave_bunkhouse(layout, mat_lib, interiors, outskirts_root, Vector3(gp_e.x + 18.0, 0.0, gp_e.z + 37.0))
 	interiors.register_hold_anchor(interiors_root, "yuni_oil_export_dock", "enclave", Vector3(gp_e.x + he.x - 6.0, gp_e.y + 0.05, gp_e.z + 2.0), PI * 0.5, -1, ["lamp_oil", "crude_oil", "iron_scrap"])
 
 
@@ -2832,6 +2831,169 @@ static func _goods_for_ground_proto(p_raw: String) -> Array[String]:
 	if p_raw.contains("toll") or p_raw.contains("hauling"):
 		return ["grain", "lamp_oil", "iron_scrap", "leather_tack"]
 	return ["grain", "glow_fungus", "cordage"]
+
+
+## Lease IV's bunkhouse: a corrugated-steel crew hall on a concrete plinth in the strip between the warehouse and
+## the north fence, its long axis east-west, its door in the east gable (2.3 m clear). Inside, BUNKHOUSE_BUNKS_SIDE
+## two-tier timber bunks along each long wall (two berths each), an aisle down the middle and a table by the door.
+## Every berth is a bed record on its mattress (`tent_internal`: drawn here, no prop), so the lease's refiners sleep
+## at the lease (the sim's `geo` pool takes the beds nearest the enclave: these).
+const BUNKHOUSE_L := 26.0
+const BUNKHOUSE_D := 8.0
+const BUNKHOUSE_WALL_H := 3.2
+const BUNKHOUSE_BUNKS_SIDE := 14
+const BUNKHOUSE_BUNK_STEP := 1.6
+const BUNKHOUSE_BERTH_Y := [0.40, 1.65]
+
+
+func _build_enclave_bunkhouse(
+	layout: MavsRefugeLayout,
+	mat_lib: MavsRefugeMaterials,
+	interiors: MavsRefugeInteriors,
+	parent: Node3D,
+	c_xz: Vector3
+) -> void:
+	var grp := Node3D.new()
+	grp.name = "EnclaveBunkhouse"
+	parent.add_child(grp)
+	var hl: float = BUNKHOUSE_L * 0.5
+	var hd: float = BUNKHOUSE_D * 0.5
+	var cx: float = c_xz.x
+	var cz: float = c_xz.z
+	# the floor above the highest ground under the plinth, the plinth down past the lowest
+	var y_hi: float = -INF
+	var y_lo: float = INF
+	for sx: float in [-1.0, -0.5, 0.0, 0.5, 1.0]:
+		for sz: float in [-1.0, 0.0, 1.0]:
+			var th: float = layout.terrain_h(cx + sx * (hl + 0.6), cz + sz * (hd + 0.6))
+			y_hi = maxf(y_hi, th)
+			y_lo = minf(y_lo, th)
+	var fy: float = y_hi + 0.35
+	var X := Vector3.RIGHT
+	var Z := Vector3.BACK
+	var conc_st := SurfaceTool.new(); conc_st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var corr_st := SurfaceTool.new(); corr_st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var steel_st := SurfaceTool.new(); steel_st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var plank_st := SurfaceTool.new(); plank_st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var frame_st := SurfaceTool.new(); frame_st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var deck_st := SurfaceTool.new(); deck_st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var pelt_st := SurfaceTool.new(); pelt_st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var lamp_st := SurfaceTool.new(); lamp_st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var sb := StaticBody3D.new()
+	sb.name = "BunkhouseBody"
+	grp.add_child(sb)
+	# plinth and floor (two steps up to the door at the east gable)
+	var pl_h: float = fy - y_lo + 0.4
+	MavsRefugeTerrainTrees._add_oriented_box_mesh(conc_st, Vector3(cx, fy - pl_h * 0.5, cz), X, Z, BUNKHOUSE_L + 0.6, pl_h, BUNKHOUSE_D + 0.6)
+	MavsRefugeTerrainTrees._add_oriented_box_collider(sb, Vector3(cx, fy - pl_h * 0.5, cz), X, Z, BUNKHOUSE_L + 0.6, pl_h, BUNKHOUSE_D + 0.6)
+	MavsRefugeTerrainTrees._add_oriented_box_mesh(plank_st, Vector3(cx, fy + 0.03, cz), X, Z, BUNKHOUSE_L - 0.1, 0.06, BUNKHOUSE_D - 0.1)
+	# steps down from the door sill to the ground east of the gable, 0.18 m a riser, 0.3 m a tread
+	var g_door: float = layout.terrain_h(cx + hl + 1.0, cz)
+	var n_step: int = maxi(1, int(ceil((fy - g_door) / 0.18)))
+	var riser: float = (fy - g_door) / float(n_step)
+	for si: int in range(n_step - 1):
+		var st_top: float = fy - float(si + 1) * riser
+		var st_x: float = cx + hl + 0.3 + 0.15 + float(si) * 0.3
+		var st_h: float = st_top - (g_door - 0.3)
+		MavsRefugeTerrainTrees._add_oriented_box_mesh(conc_st, Vector3(st_x, st_top - st_h * 0.5, cz), X, Z, 0.3, st_h, 2.0)
+		MavsRefugeTerrainTrees._add_oriented_box_collider(sb, Vector3(st_x, st_top - st_h * 0.5, cz), X, Z, 0.3, st_h, 2.0)
+	var wh: float = BUNKHOUSE_WALL_H
+	var wt: float = 0.12
+	# the long walls: a bay of 2.6 m, a window 1.2 m wide between sill 1.1 and head 2.0 in each but the end bays
+	var n_bay: int = int(roundf(BUNKHOUSE_L / 2.6))
+	var bay: float = BUNKHOUSE_L / float(n_bay)
+	for side: float in [-1.0, 1.0]:
+		var wz: float = cz + side * (hd - wt * 0.5)
+		for bi: int in range(n_bay):
+			var bx: float = cx - hl + (float(bi) + 0.5) * bay
+			var windowed: bool = bi > 0 and bi < n_bay - 1
+			if windowed:
+				MavsRefugeTerrainTrees._add_oriented_box_mesh(corr_st, Vector3(bx, fy + 0.55, wz), X, Z, bay, 1.1, wt)
+				MavsRefugeTerrainTrees._add_oriented_box_mesh(corr_st, Vector3(bx, fy + 2.6, wz), X, Z, bay, 1.2, wt)
+				for pf: float in [-1.0, 1.0]:
+					MavsRefugeTerrainTrees._add_oriented_box_mesh(corr_st, Vector3(bx + pf * (bay * 0.5 - 0.35), fy + 1.55, wz), X, Z, 0.7, 0.9, wt)
+				MavsRefugeTerrainTrees._add_oriented_box_mesh(steel_st, Vector3(bx, fy + 1.12, wz + side * 0.06), X, Z, 1.3, 0.05, 0.22)
+				MavsRefugeTerrainTrees._add_oriented_box_mesh(steel_st, Vector3(bx, fy + 1.55, wz), Vector3.UP, X, 0.9, 0.04, 0.04)
+			else:
+				MavsRefugeTerrainTrees._add_oriented_box_mesh(corr_st, Vector3(bx, fy + wh * 0.5, wz), X, Z, bay, wh, wt)
+		MavsRefugeTerrainTrees._add_oriented_box_collider(sb, Vector3(cx, fy + wh * 0.5, cz + side * (hd - 0.15)), X, Z, BUNKHOUSE_L, wh, 0.3)
+	# the gables: the west one shut, the east one with its door (1.4 m wide, 2.3 m clear)
+	var rise: float = 1.6
+	for gs: float in [-1.0, 1.0]:
+		var gx: float = cx + gs * (hl - wt * 0.5)
+		if gs < 0.0:
+			MavsRefugeTerrainTrees._add_oriented_box_mesh(corr_st, Vector3(gx, fy + wh * 0.5, cz), Z, X, BUNKHOUSE_D - 2.0 * wt, wh, wt)
+			MavsRefugeTerrainTrees._add_oriented_box_collider(sb, Vector3(cx - hl + 0.15, fy + wh * 0.5, cz), Z, X, BUNKHOUSE_D, wh, 0.3)
+		else:
+			var jamb_w: float = (BUNKHOUSE_D - 2.0 * wt - 1.4) * 0.5
+			for js: float in [-1.0, 1.0]:
+				var jz: float = cz + js * (0.7 + jamb_w * 0.5)
+				MavsRefugeTerrainTrees._add_oriented_box_mesh(corr_st, Vector3(gx, fy + wh * 0.5, jz), Z, X, jamb_w, wh, wt)
+				MavsRefugeTerrainTrees._add_oriented_box_collider(sb, Vector3(cx + hl - 0.15, fy + wh * 0.5, jz), Z, X, jamb_w, wh, 0.3)
+				MavsRefugeTerrainTrees._add_oriented_box_mesh(steel_st, Vector3(gx, fy + 1.15, cz + js * 0.74), Vector3.UP, X, 2.3, 0.08, 0.08)
+			MavsRefugeTerrainTrees._add_oriented_box_mesh(corr_st, Vector3(gx, fy + 2.3 + (wh - 2.3) * 0.5, cz), Z, X, 1.4, wh - 2.3, wt)
+			MavsRefugeTerrainTrees._add_oriented_box_mesh(steel_st, Vector3(gx, fy + 2.33, cz), Z, X, 1.56, 0.08, 0.16)
+		_emit_gable_tympanum(corr_st, Vector3(gx, fy + wh, cz), Z * gs, X * gs, BUNKHOUSE_D, rise, wt)
+	# the frame: steel posts at the corners and between every two bays, a tie beam across at each
+	for pi: int in range(0, n_bay + 1, 2):
+		var px: float = clampf(cx - hl + float(pi) * bay, cx - hl + 0.1, cx + hl - 0.1)
+		for side2: float in [-1.0, 1.0]:
+			MavsRefugeTerrainTrees._add_oriented_box_mesh(steel_st, Vector3(px, fy + wh * 0.5, cz + side2 * (hd - 0.2)), Vector3.UP, X, wh, 0.16, 0.16)
+		MavsRefugeTerrainTrees._add_oriented_box_mesh(steel_st, Vector3(px, fy + wh - 0.1, cz), Z, X, BUNKHOUSE_D - 0.3, 0.14, 0.12)
+	# the roof: two corrugated slopes with an overhang, a ridge cap
+	var run: float = hd + 0.45
+	var slope_l: float = Vector2(run, rise * run / hd).length()
+	for rs: float in [-1.0, 1.0]:
+		var sdir := Vector3(0.0, -rise / hd, rs).normalized()
+		var rmid := Vector3(cx, fy + wh + rise, cz) + sdir * (slope_l * 0.5) + Vector3(0.0, 0.06, 0.0)
+		MavsRefugeTerrainTrees._add_oriented_box_mesh(corr_st, rmid, sdir, X, slope_l, 0.08, BUNKHOUSE_L + 0.8)
+	MavsRefugeTerrainTrees._add_oriented_box_mesh(steel_st, Vector3(cx, fy + wh + rise + 0.08, cz), X, Z, BUNKHOUSE_L + 0.8, 0.14, 0.4)
+	# the bunks: two berths each, a timber frame, plank decks, a felt-and-pelt mattress, a rail on the upper berth
+	var bunk_w: float = 0.9
+	var bunk_l: float = 2.0
+	var n_berth: int = 0
+	for side3: float in [-1.0, 1.0]:
+		var bz: float = cz + side3 * (hd - 0.35 - (bunk_l * 0.5 - 0.04))
+		var byaw: float = atan2(0.0, -side3)
+		for k: int in range(BUNKHOUSE_BUNKS_SIDE):
+			var bx2: float = cx - hl + 1.8 + float(k) * BUNKHOUSE_BUNK_STEP
+			for ppx: float in [-1.0, 1.0]:
+				for ppz: float in [-1.0, 1.0]:
+					MavsRefugeTerrainTrees._add_oriented_box_mesh(frame_st, Vector3(bx2 + ppx * (bunk_w * 0.5 - 0.04), fy + 1.075, bz + ppz * (bunk_l * 0.5 - 0.04)), Vector3.UP, X, 2.15, 0.08, 0.08)
+			for by: float in BUNKHOUSE_BERTH_Y:
+				MavsRefugeTerrainTrees._add_oriented_box_mesh(deck_st, Vector3(bx2, fy + by, bz), X, Z, bunk_w, 0.06, bunk_l)
+				MavsRefugeTerrainTrees._add_oriented_box_mesh(pelt_st, Vector3(bx2, fy + by + 0.09, bz), X, Z, bunk_w - 0.1, 0.12, bunk_l - 0.12)
+				interiors.register_bed(Vector3(bx2, fy + by + 0.15, bz), byaw, -1, "geomancers", "tent_internal", true)
+				n_berth += 1
+			var top_y: float = float(BUNKHOUSE_BERTH_Y[1])
+			MavsRefugeTerrainTrees._add_oriented_box_mesh(frame_st, Vector3(bx2, fy + top_y + 0.32, bz - side3 * (bunk_l * 0.5 - 0.04)), X, Z, bunk_w, 0.06, 0.06)
+			# rungs on the aisle end of each bunk, up to the upper berth
+			for ri: int in range(3):
+				MavsRefugeTerrainTrees._add_oriented_box_mesh(frame_st, Vector3(bx2, fy + 0.8 + float(ri) * 0.38, bz - side3 * (bunk_l * 0.5 - 0.04)), X, Z, bunk_w - 0.1, 0.04, 0.05)
+	# a table and two benches in the free corner by the door (south of the aisle), two electric lamps hung from tie beams
+	var tpos := Vector3(cx + hl - 1.5, fy, cz - 2.5)
+	MavsRefugeTerrainTrees._add_oriented_box_mesh(plank_st, tpos + Vector3(0.0, 0.76, 0.0), X, Z, 1.6, 0.06, 0.7)
+	for lgx: float in [-0.65, 0.65]:
+		MavsRefugeTerrainTrees._add_oriented_box_mesh(frame_st, tpos + Vector3(lgx, 0.37, 0.0), Vector3.UP, X, 0.73, 0.07, 0.07)
+	for bsz: float in [-0.6, 0.6]:
+		MavsRefugeTerrainTrees._add_oriented_box_mesh(plank_st, tpos + Vector3(0.0, 0.45, bsz), X, Z, 1.4, 0.05, 0.3)
+		for blx: float in [-0.55, 0.55]:
+			MavsRefugeTerrainTrees._add_oriented_box_mesh(frame_st, tpos + Vector3(blx, 0.21, bsz), Vector3.UP, X, 0.42, 0.05, 0.05)
+	for lpi: int in [2, 6]:
+		var beam_y: float = fy + wh - 0.17
+		var lp := Vector3(cx - hl + float(lpi) * bay, beam_y - 0.38, cz)
+		MavsRefugeTerrainTrees._add_oriented_box_mesh(steel_st, lp + Vector3(0.0, 0.2, 0.0), Vector3.UP, X, 0.3, 0.02, 0.02)
+		MavsRefugeTerrainTrees._add_oriented_box_mesh(lamp_st, lp, X, Z, 0.22, 0.16, 0.22)
+		_spawn_indoor_omni(grp, lp - Vector3(0.0, 0.15, 0.0), true, 0.55, 9.0)
+	_commit_st(grp, "BunkhouseConcrete", conc_st, mat_lib.get_mat("locus_concrete"), 1)
+	_commit_st(grp, "BunkhouseCorrugate", corr_st, mat_lib.get_mat("locus_corrugate"), 1, true, true)
+	_commit_st(grp, "BunkhouseSteel", steel_st, mat_lib.get_mat("locus_steel"), 1)
+	_commit_st(grp, "BunkhouseFloor", plank_st, mat_lib.get_mat("plank"), 3)
+	_commit_st(grp, "BunkhouseBunkFrames", frame_st, mat_lib.get_mat("timber_dark"), 3)
+	_commit_st(grp, "BunkhouseBunkDecks", deck_st, mat_lib.get_mat("plank_warm"), 3)
+	_commit_st(grp, "BunkhouseMattresses", pelt_st, mat_lib.get_mat("pelt_throw"), 3)
+	_commit_st(grp, "BunkhouseLamps", lamp_st, mat_lib.get_mat("lantern_electric"), 3)
+	stats["bunkhouse_berths"] = n_berth
 
 
 func _build_geomancer_perimeter_fence(
