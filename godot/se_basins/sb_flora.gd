@@ -111,7 +111,7 @@ func setup(p_region: RefCounted, p_keep: Array, tb_look: Node3D, rp_look: Node3D
 static func _rocks(mat: Material, salt: int) -> Array:
 	var out: Array = []
 	for i: int in 4:
-		var ex := [Vector3(1.0, 0.62, 0.84), Vector3(1.0, 0.44, 0.92), Vector3(0.82, 0.78, 0.74), Vector3(1.0, 0.36, 0.66)][i]
+		var ex: Vector3 = [Vector3(1.0, 0.62, 0.84), Vector3(1.0, 0.44, 0.92), Vector3(0.82, 0.78, 0.74), Vector3(1.0, 0.36, 0.66)][i]
 		out.append(OrganicLoft.build_bevelled_rock_mesh(ex, 0.16, mat, salt + 17 * i, 14, 10))
 	return out
 

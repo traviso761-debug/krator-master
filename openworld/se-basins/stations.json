@@ -176,19 +176,21 @@
    "region": "ricochetpeaks",
    "name": "Old Ice-Bowl: rime tarn and Erebus fumarolic ice chimneys",
    "px": [
-    1375,
-    1525
+    1382,
+    1527
    ],
-   "ground_m": 4188.0
+   "ground_m": 5122.0,
+   "pin_note": "moved 7.3 px from edit 37's Old Ice-Bowl pin (1375,1525): that pin is under the bowl's ice tarn (5,094 m over ground 4,188 m); the page stands on the rim at 5,100-5,184 m, so the nearest dry model ground in that band"
   },
   "vents": {
    "region": "ricochetpeaks",
    "name": "East Hearth Crater: boiling sinter pools",
    "px": [
-    1450,
-    1558
+    1452,
+    1554
    ],
-   "ground_m": 3162.0
+   "ground_m": 3180.0,
+   "pin_note": "moved 4.5 px from edit 37's East Hearth Crater pin (1450,1558): that pin is under the model's crater lake (3,174 m over ground 3,162 m); the page's ground is 3,175-3,255 m, so the nearest dry model ground in that band"
   },
   "gjar-siphon-hinge": {
    "region": "siphon-pits",

@@ -180,7 +180,11 @@ func _setup_sites() -> void:
 	sites = SbSites.new()
 	sites.name = "SeStations"
 	anchor.add_child(sites)
-	sites.call("place", region, _cli_only, cam, hazard_world)
+	# no hazard world handed to the builders yet: Ricochet's (rp_region_look.gd _register_hazards) writes its records in an older
+	# KHazard.record shape (krator/hazard/khazard.gd reach() wants "pts"; its providers' lambdas take the wrong count) and in
+	# the page's frame and real heights, so the walker would meet them nowhere and the hazard world errors every frame. A
+	# follow-up in the kit, not here (openworld/se-basins/PLAN.md, open issues)
+	sites.call("place", region, _cli_only, cam, null)
 	metrics["sites"] = (sites.call("report") as Dictionary).duplicate(true)
 	metrics["sites_ms"] = Time.get_ticks_msec() - t0
 	print("se_basins_open: %d stations in %d ms, placed %s, missing %s" % [int((metrics["sites"]["placed"] as Dictionary).get("stations", 0)),

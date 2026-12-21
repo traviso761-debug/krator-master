@@ -269,8 +269,16 @@ def model_water():
     whas, wlev = XG.P.water_levels(D)
     del D
     inside = np.asarray(whas, bool) & np.isfinite(wlev)
+    # ONE SURFACE A LAKE: the model's water pixels carry their own levels, and 14 of its 417 connected waters hold more than one
+    # (the Old Ice-Bowl at Ricochet's High Bowl: 5,094 and 6,910 m over ground of 3,862-5,270 m, so the higher stands 1,600 m
+    # over its own rim). Each connected water takes its lowest level, where it would spill
+    wl = np.asarray(wlev, float).copy()
+    lab, n_lab = ndimage.label(inside)
+    if n_lab:
+        lo = ndimage.minimum(np.where(inside, wl, np.inf), lab, index=np.arange(1, n_lab + 1))
+        wl[inside] = np.asarray(lo)[lab[inside] - 1]
     _d, ij = ndimage.distance_transform_edt(~inside, return_indices=True)
-    lev = np.asarray(wlev, float)[ij[0], ij[1]]
+    lev = wl[ij[0], ij[1]]
     occ = ndimage.gaussian_filter(inside.astype(np.float32), BC.LAKE_ROUND / XG.M)
     _M.update(inside=inside, lev=lev, occ=occ)
     G = real_grid()

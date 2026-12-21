@@ -104,6 +104,11 @@ func _audit() -> void:
 		var rep: Dictionary = sites.call("report")
 		ok("every station is built by its own builder (23), none missing", int((rep["placed"] as Dictionary).get("stations", 0)) == 23 and (rep["missing"] as Array).is_empty(),
 			"%s missing %s" % [str(rep["placed"]), str(rep["missing"])])
+		for r_v: Variant in rep["records"]:
+			var rr: Dictionary = r_v
+			print("  station %s/%s: dy %.0f m, %d ms, %s" % [rr["kit"], rr["station"], float(rr["dy"]), int(rr["ms"]), JSON.stringify(rr["stats"]).left(220)])
+		for nt: Variant in rep["notes"]:
+			print("  note: ", nt)
 		var looks: Dictionary = sites.get("looks")
 		var kinds := {"tb": 0, "rp": 0}
 		for lk_v: Variant in looks.values():
