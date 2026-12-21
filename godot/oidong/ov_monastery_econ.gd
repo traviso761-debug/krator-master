@@ -18,6 +18,7 @@ const KMoney := preload("res://krator/items/kmoney.gd")
 const KTownBooks := preload("res://krator/sim/town/ktown_books.gd")
 const KTownStore := preload("res://krator/sim/town/ktown_store.gd")
 const KTownWork := preload("res://krator/sim/town/ktown_work.gd")
+const KTownCarry := preload("res://krator/sim/town/ktown_carry.gd")
 const KTownGovern := preload("res://krator/sim/town/ktown_govern.gd")
 const KTownSpoil := preload("res://krator/sim/town/ktown_spoil.gd")
 const KItems := preload("res://krator/items/kitems.gd")
@@ -296,7 +297,8 @@ var _next_hour_min := -1.0
 var player_inv: RefCounted = null
 var _shop: Dictionary = {}
 var _last_day_seen := -1
-var carts: Array = []
+var carts: Array = []     # the carts, each a carrier on the book (KTownCarry.carrier "cart": its bed's kg and m3; `load` its cargo)
+var book := KTownCarry.book()   # the carts' order book (KTownCarry, RECONCILE.md step 7b): a want a route's load, claimed by one cart
 var caravans: Array = []
 var clock_min := 780.0  # starts at 13:00 day 0
 var _slice_acc := 0.0
@@ -508,15 +510,20 @@ func _spawn_carts() -> void:
 		for g: String in ALL_GOODS:
 			cargo[g] = 0.0
 		var bed: Array = CART_BED.get(str(sp["proto"]), [500.0, 1.4])
-		carts.append({
-			"idx": i, "id": str(sp["id"]), "proto": str(sp["proto"]), "home": str(sp["home"]),
-			"cap": float(bed[0]), "cap_kg": float(bed[0]), "cap_m3": float(bed[1]), "hand": bool(sp["hand"]), "node": node,
+		# a carrier on the book: its bed by mass and volume; the hand cart takes only loads to or from the printing house
+		var ct := KTownCarry.carrier("cart", str(sp["id"]), {"cap_kg": float(bed[0]), "cap_m3": float(bed[1]),
+			"ports": ["printing_house"] if bool(sp["hand"]) else []})
+		ct.merge({
+			"idx": i, "proto": str(sp["proto"]), "home": str(sp["home"]),
+			"cap": float(bed[0]), "hand": bool(sp["hand"]), "node": node,
 			"state": "idle_serai" if not bool(sp["hand"]) else "idle_home",
 			"at_place": "serai_cart_yard" if not bool(sp["hand"]) else "printing_house",
-			"src": "", "dst": "", "good": "", "qty": 0.0, "cargo": cargo,
+			"src": "", "dst": "", "good": "", "qty": 0.0, "cargo": cargo, "want": "",
 			"route": [wait_bay], "route_len": 0.0, "depart_min": clock_min, "arrive_min": clock_min,
 			"pos": wait_bay, "yaw": 0.0,
-		})
+		}, true)
+		ct["load"] = cargo
+		carts.append(ct)
 
 
 func _cart_wait_bay(idx: int, is_hand: bool) -> Vector3:
@@ -890,54 +897,83 @@ func outfit_expedition(exp_id: String, provisions: Dictionary = {"tsampa": 4.0, 
 	return true
 
 
-func _dispatch_idle_cart(ct: Dictionary) -> void:
-	# Canonical hauling routes matching Longsong's supply chain
-	var routes := [
-		["gardens", "granary", "barley", 12.0],
-		["gardens", "printing_house", "bark_paper", 6.0],
-		["orchard", "granary", "butter", 6.0],
-		["orchard", "granary", "timber", 8.0],
-		["granary", "refectory", "barley", 14.0],
-		["granary", "refectory", "butter", 6.0],
-		["granary", "refectory", "tea_bricks", 5.0],
-		["granary", "refectory", "salt", 4.0],
-		["granary", "refectory", "charcoal", 8.0],
-		["granary", "assembly", "lamp_oil", 6.0],
-		["caravanserai", "printing_house", "bark_paper", 8.0],
-		["caravanserai", "printing_house", "pine_ink", 5.0],
-		["caravanserai", "granary", "barley", 16.0],
-		["caravanserai", "granary", "tea_bricks", 8.0],
-		["caravanserai", "granary", "salt", 10.0],
-		["caravanserai", "granary", "lamp_oil", 8.0],
-		["caravanserai", "assembly", "incense", 6.0],
-		["printing_house", "caravanserai", "sutras", 8.0],
-		["printing_house", "caravanserai", "chronicles", 4.0],
-		["printing_house", "market", "sutras", 5.0],
-		["refectory", "market", "tsampa", 10.0],
-		["refectory", "market", "butter_tea", 8.0],
-		["assembly", "caravanserai", "relic_seals", 3.0],
-	]
-	for r: Array in routes:
+## the carts' routes, Longsong's supply chain: [source, destination, good, the level in units]. A route is wanted when
+## its source holds the level (less what the book has promised out of it) and its destination under 3.5 times it (with
+## what is on its way there)
+const CART_ROUTES := [
+	["gardens", "granary", "barley", 12.0],
+	["gardens", "printing_house", "bark_paper", 6.0],
+	["orchard", "granary", "butter", 6.0],
+	["orchard", "granary", "timber", 8.0],
+	["granary", "refectory", "barley", 14.0],
+	["granary", "refectory", "butter", 6.0],
+	["granary", "refectory", "tea_bricks", 5.0],
+	["granary", "refectory", "salt", 4.0],
+	["granary", "refectory", "charcoal", 8.0],
+	["granary", "assembly", "lamp_oil", 6.0],
+	["caravanserai", "printing_house", "bark_paper", 8.0],
+	["caravanserai", "printing_house", "pine_ink", 5.0],
+	["caravanserai", "granary", "barley", 16.0],
+	["caravanserai", "granary", "tea_bricks", 8.0],
+	["caravanserai", "granary", "salt", 10.0],
+	["caravanserai", "granary", "lamp_oil", 8.0],
+	["caravanserai", "assembly", "incense", 6.0],
+	["printing_house", "caravanserai", "sutras", 8.0],
+	["printing_house", "caravanserai", "chronicles", 4.0],
+	["printing_house", "market", "sutras", 5.0],
+	["refectory", "market", "tsampa", 10.0],
+	["refectory", "market", "butter_tea", 8.0],
+	["assembly", "caravanserai", "relic_seals", 3.0],
+]
+
+
+## the routes wanted now, posted on the book in CART_ROUTES' order (one want a route: a load of half what its source
+## holds, as far as the room its destination will have once what is on its way there is in); what no cart claimed
+## before goes first, a claimed want stays on its way
+func _plan_cart_wants() -> void:
+	KTownCarry.reopen(book)
+	for r: Array in CART_ROUTES:
 		var src_id: String = str(r[0])
 		var dst_id: String = str(r[1])
 		var g: String = str(r[2])
-		var thresh: float = float(r[3])
-		var thresh_kg: float = thresh * float(UNIT_KG[g])
-		if bool(ct["hand"]) and src_id != "printing_house" and dst_id != "printing_house":
+		var key := "%s>%s|%s" % [src_id, dst_id, g]
+		if not KTownCarry.want_of(book, key).is_empty():
 			continue
-		var s_stk: Dictionary = (depots[src_id] as Dictionary)["stock"]
-		var d_stk: Dictionary = (depots[dst_id] as Dictionary)["stock"]
-		if float(s_stk[g]) >= thresh_kg and float(d_stk[g]) < thresh_kg * 3.5:
-			# a load: half what the source holds, as far as the cart's bed (kg and m3) and the destination's room allow
-			var qty := minf(minf(float(ct["cap_kg"]), float(ct["cap_m3"]) * float(KG_M3[g])), float(s_stk[g]) * 0.5)
-			qty = minf(qty, room_for(dst_id, g))
-			if qty >= 2.0 * float(UNIT_KG[g]) and (not carter_fn.is_valid() or bool(carter_fn.call(int(ct["idx"])))):
-				ct["src"] = src_id
-				ct["dst"] = dst_id
-				ct["good"] = g
-				ct["qty"] = qty
-				_route_cart_to(ct, (depots[src_id] as Dictionary)["bay"] as Vector3, "to_pickup")
-				return
+		var thresh_kg: float = float(r[3]) * float(UNIT_KG[g])
+		var has := float((depots[src_id] as Dictionary)["stock"][g]) - KTownCarry.promised_from(book, src_id, g)
+		var coming := KTownCarry.coming_into(book, dst_id, g)
+		if has >= thresh_kg and float((depots[dst_id] as Dictionary)["stock"][g]) + coming < thresh_kg * 3.5:
+			var kg := minf(has * 0.5, KTownCarry.room_left(room_for(dst_id, g), coming))
+			KTownCarry.want(book, src_id, dst_id, g, kg, {"key": key, "kind": "cart", "min_kg": 2.0 * float(UNIT_KG[g])})
+
+
+## an idle cart with its carter aboard claims the first wanted route its bed (kg and m3) can take a load of at least two
+## units of; with none, it waits in the Caravanserai Cart Yard (the hand cart by the printing house)
+func _dispatch_idle_cart(ct: Dictionary) -> void:
+	_plan_cart_wants()
+	if not carter_fn.is_valid() or bool(carter_fn.call(int(ct["idx"]))):
+		var passed: Array = []
+		while true:
+			var w: Dictionary = KTownCarry.claim(book, Vector2.ZERO, func(_id: String) -> Vector2: return Vector2.ZERO, "",
+				str(ct["id"]), ct)
+			if w.is_empty():
+				break
+			var g := str(w["g"])
+			var qty := minf(float(w["kg"]), KTownCarry.room_of(ct, g, KG_M3))
+			if qty < 2.0 * float(UNIT_KG[g]):
+				passed.append(w)   # (too small a load for this bed: left for another cart)
+				continue
+			for w2: Dictionary in passed:
+				w2["by"] = ""
+			ct["want"] = str(w["key"])
+			ct["src"] = str(w["from"])
+			ct["dst"] = str(w["to"])
+			ct["good"] = g
+			ct["qty"] = qty
+			_route_cart_to(ct, (depots[str(w["from"])] as Dictionary)["bay"] as Vector3, "to_pickup")
+			return
+		for w3: Dictionary in passed:
+			w3["by"] = ""
 
 	# Idle cart with no work waits in the Caravanserai Cart Yard (except hand cart near Printing House)
 	var target_wait := "printing_house" if bool(ct["hand"]) else "serai_cart_yard"
@@ -990,6 +1026,7 @@ func _step_carts() -> void:
 					var g := str(ct["good"])
 					var tk := take(str(ct["src"]), g, minf(float(ct["qty"]), room_for(str(ct["dst"]), g)))
 					(ct["cargo"] as Dictionary)[g] = float((ct["cargo"] as Dictionary)[g]) + tk
+					KTownCarry.take_up(KTownCarry.want_of(book, str(ct["want"])), tk)   # (out of the source: on its way)
 					ct["at_place"] = str(ct["src"])
 					_route_cart_to(ct, (depots[str(ct["dst"])] as Dictionary)["bay"] as Vector3, "to_deliver")
 				elif st == "to_deliver" or st == "to_return":
@@ -997,11 +1034,19 @@ func _step_carts() -> void:
 					var at_id := str(ct["dst"]) if st == "to_deliver" else str(ct["src"])
 					var cg: Dictionary = ct["cargo"]
 					var left := 0.0
+					var w: Dictionary = KTownCarry.want_of(book, str(ct["want"]))
 					for g: String in ALL_GOODS:
 						var q := float(cg[g])
 						if q > 0.0:
-							cg[g] = q - put(at_id, g, q)
+							var fit := put(at_id, g, q)
+							cg[g] = q - fit
 							left += float(cg[g])
+							if st == "to_deliver" and not w.is_empty() and g == str(w["g"]):
+								KTownCarry.landed(w, fit)
+					# (the want is done: what did not fit rides back to its source, off the book)
+					if not w.is_empty():
+						KTownCarry.drop(book, w)
+					ct["want"] = ""
 					ct["at_place"] = at_id
 					if left > 1e-6 and st == "to_deliver":
 						_route_cart_to(ct, (depots[str(ct["src"])] as Dictionary)["bay"] as Vector3, "to_return")

@@ -939,6 +939,45 @@ The audit comes first, so every later step is measured. Each step keeps every to
    Gaps sent to the master session: `KTownCarry.KINDS` has no "caravan" (a pack train; `carrier` takes the kind
    unchecked); no shared count of the carrying a carrier has coming to it, nor of stacked pairs (Esper's
    `stacked_pairs` is still a function of its layer).
+   **7b, Longsong (2026-12-17, `claude/hopeful-lamarr-997e8e`, cut from 7a).** The monastery (`oidong/ov_monastery_sim.gd`,
+   `ov_monastery_econ.gd`) is a host: stores, money, the walk, places and work were on the shared modules already
+   (steps 3 to 6); this step moves the rest.
+   - **Meals on the policy.** Hunger is `KTownNeeds.meal_policy("fed_time")` (`MEAL_POL`: hungry 390 min after a meal,
+     840 when today's timetable feeds it, a try not repeated within 60, and the host's own field `hold_min` 180: one set
+     off to a meal keeps to it until fed). The policy's hooks are the house's `_meal_soon` (a timetabled meal within
+     `MEAL_WAIT_H`) and `_fed_today`. `fed` and `since_fed` keep and read the minute (the seat given up, the tea house's
+     meal, the porter's meal at the kitchens). A meal lasts `KGamePace.act_min("EAT")` (25, as before). Where to eat stays
+     the house's (`_mess_for`, `_lay_mess`, the halls' vats).
+   - **The choice on the chain.** `_decide` is `KTownTask.choose` on `_build_task_chain` (`TASK_ORDER`: `hold` a meal
+     under way or on the way; `load` a porter's or carter's run under way; `night`, asleep or away, to the timetable's
+     berth; `eat` through `KTownTask.meal_step(MEAL_POL, ...)`; `porter`, `carter`; `kora`, `wheel`; the timetable as
+     the fallback). Every policy sets its own goal (a seat, a spot, a berth, the ring) and answers `done()`. The kora, the
+     wheel, the halls' meals and the feast's timetable (a role's week of any length) are the house's own rules on the
+     same data.
+   - **Carts on the book.** The six carts are `KTownCarry.carrier("cart")` records (bed kg and m3; the hand cart's
+     `ports` the printing house, so it takes only loads to or from there), and the econ keeps one `book`. The supply
+     chain (`CART_ROUTES`) is posted as wants (`_plan_cart_wants`: a route is wanted when its source holds its level,
+     less what the book has promised out of it, and its destination is under 3.5 times the level with what is on its
+     way in; a load is half the source, bounded by `room_left`). An idle cart with its carter aboard `claim`s the first
+     want its bed takes two units of, in route order, `take_up` at the pickup, `landed` and `drop` at the delivery. Two
+     carts are no longer sent for the same load.
+   - **Deleted:** `HUNGRY_H`, `HUNGRY_FED_H`, `MEAL_HOLD_MIN`, `MEAL_STAY_MIN` (into `MEAL_POL` and the acts table);
+     `_walk_len` (`walk.walk_len`); the second half of `_place_for` (a copy of `KTownPlaces.nearest_with_room`); the
+     routes table inside `_dispatch_idle_cart` and its own sizing of a load (the book and `room_of`).
+   - **Left as they are, for the master session:** the porters still choose by haul levels (`KTownCarry.neediest`,
+     with `coming_in` over the people) rather than wants on the book; Longsong's price (an EMA of the holdings, ratio
+     clamped 0.7 to 1.6, 72 h) is not `KTownMoney.ema_prices` (its square root and 0.6 to 2.2), so moving it moves
+     every price and meal cost; the porters walk laden at the town pace, not `TOWN_PORTER_MPS`; a role's week of any
+     length is still `_sched_act` (`KTownRota.sched_of` takes a 7-day week); the ledger is kept by column, not
+     `KTownBooks.ledger_book`'s by good.
+   - **Two days on the one audit:** 22 / 3 / 0 as before, every failing line smaller: C9 7 -> 2 (a servant and a
+     pilgrim ate once on day 31), I2 5 -> 3, I3 797 -> 770; walking 14.2% (as before); 5667 meals (0 short), 130
+     porter trips, 12581 paths (0 failed). `tests/longsong_sim_audit_test.gd` 24 / 1 (C9 2). `ktown_test` 235 / 0.
+     Longsong's other tests, this step against the base run in the same checkout: `longsong_ramps_test` passes;
+     `oidong_longsong_test` passes on both; `oidong_monastery_full_test` 31 / 3 on both (M5's extraplanar NPCs, the
+     caravans' headway and the Cham dance, none of them the sim's); `oidong_test` 100 / 1 on both (the kit's library
+     sets, which are LFS pointers in this worktree); `oidong_monastery_nav_test` 11 / 0 (its first run here was cut off waiting
+     on the navigation map's sync; the rerun and the base both pass).
 8. **The thin layers.** Lizardmen and Warden take the shared crowd and books when they get a real economy; until then
    they are marked as display only.
 
