@@ -44,7 +44,14 @@ The bake's own differences from Greater Xanadu's, each to be carried over at the
 
 - the real ground is sampled on a 160 m grid of `XG.Land().raw` over the four polygons' box (+-30 px) rather than read whole;
 - the lakes are the scale model's water pixels (Gaussian occupancy, the nearest lake pixel's level, a seam-consistent
-  wobble) with no caldera mask, and the rivers are `XG.rivers_in` in that box;
+  wobble) with no caldera mask, and the rivers are `XG.rivers_in` in that box. **One level a lake:** each connected water
+  takes its lowest level (14 of the model's 417 waters hold more than one; the Old Ice-Bowl's 6,910 m level stood 1,600 m
+  over its own rim beside its 5,094 m one). Greater Xanadu's bake takes the nearest pixel's level as it is: carry this rule
+  over at the join, or fix the model's levels;
+- the seams: each tile is baked from its own block (the tile and a 1,536 m margin), so a lake whose basin leaves the block
+  can be filled on one side only (one seam of 49 in the first bake, 37 m). `stitch()` makes each seam one ground (the
+  difference feathered over 768 m into both tiles), and lake rows left over dry ground at their centre are dropped (42 of
+  1,586 at first);
 - the climate grid is 1 km and its palette is the SE's (dark flood basalt, weathered basalt and grus, pale loess, oxidised red
   basalt, salt and sand);
 - the ground layers are the SE's set (`ground_layers/se-basins/`).

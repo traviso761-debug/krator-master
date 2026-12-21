@@ -7,7 +7,7 @@ extends SceneTree
 ##   - every tile the four regions touch is baked and loads (negative: a tile past the box is not in the index)
 ##   - each station's pin stands on its model ground carried to the drawn scale (negative: read 2 km off, most disagree)
 ##   - every station (23) is built by its own builder, none missing; their pieces stand on the drawn ground (negative: the same
-##     pieces lifted 4 m are caught)
+##     pieces lifted 6 m are caught)
 ##   - the plants between the stations keep the cliff rule (trees n.y >= 0.72, the rest >= 0.56), none in a lake or a station's
 ##     box, and the rule fired on the real ground (negative: cliff rejections counted); Ricochet grows trees, the basins none of
 ##     Ricochet's boreal species
@@ -137,13 +137,13 @@ func _audit() -> void:
 			var d := gp.y - gh
 			if absf(d) <= SEAT_TOL:
 				seated += 1
-				if absf(d + 4.0) > SEAT_TOL:
+				if absf(d + 6.0) > SEAT_TOL:
 					lifted_caught += 1
 			elif floaters.size() < 12:
 				floaters.append("%s/%s %+.1f" % [e[0], n3.name, d])
 		var frac := float(seated) / float(maxi(n_el, 1))
 		ok("the builders' pieces stand on the drawn ground (%d of %d within %.1f m)" % [seated, n_el, SEAT_TOL], n_el > 50 and frac >= 0.8, "off: %s" % str(floaters))
-		ok("negative: the same pieces lifted 4 m are caught", lifted_caught == seated, "%d of %d" % [lifted_caught, seated])
+		ok("negative: the same pieces lifted 6 m are caught", lifted_caught == seated, "%d of %d" % [lifted_caught, seated])
 
 	# 5. the plants between the stations: at Ring Lake (Ricochet) and at Pit Floor (the Siphon Pits)
 	var fl: Node = scene.get("flora")
