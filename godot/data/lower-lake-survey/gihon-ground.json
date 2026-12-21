@@ -1,0 +1,32 @@
+{
+  "datum_m": -725.0,
+  "drawn_pin_sphere": [
+    -224226.1,
+    -54926.1
+  ],
+  "format": "krator-gihon-town-ground",
+  "frame": "north-aligned at drawn pin: +x east, -z north, +z south; y in metres relative to datum_m",
+  "from": "godot/tools/lower_lake_survey.gd",
+  "hi": 189.8,
+  "lake_level_m": -780.48,
+  "lo": -85.6,
+  "name": "Gihon",
+  "nx": 551,
+  "nz": 501,
+  "origin_scene": [
+    13773.9,
+    9273.9
+  ],
+  "pin_height_m": -725.14,
+  "radius_m": 0.0,
+  "rot_rad": 0.0,
+  "shape": "rect",
+  "step": 4.0,
+  "table_id": "sgihon00001",
+  "unit": "int16 decimetres over datum_m, row-major z then x (-32768 = no ground)",
+  "version": 1,
+  "x0": -1100.0,
+  "x1": 1100.0,
+  "z0": -1000.0,
+  "z1": 1000.0
+}

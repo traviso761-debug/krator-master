@@ -1,0 +1,32 @@
+{
+  "datum_m": -779.0,
+  "drawn_pin_sphere": [
+    -221797.7,
+    -55821.6
+  ],
+  "format": "krator-kirstabal-town-ground",
+  "frame": "north-aligned at drawn pin: +x east, -z north, +z south; y in metres relative to datum_m",
+  "from": "godot/tools/lower_lake_survey.gd",
+  "hi": 131.0,
+  "lake_level_m": -780.48,
+  "lo": -25.9,
+  "name": "Kirstabal",
+  "nx": 401,
+  "nz": 401,
+  "origin_scene": [
+    16202.3,
+    8378.4
+  ],
+  "pin_height_m": -779.06,
+  "radius_m": 800.0,
+  "rot_rad": 0.0,
+  "shape": "disc",
+  "step": 4.0,
+  "table_id": "sl758m2396",
+  "unit": "int16 decimetres over datum_m, row-major z then x (-32768 = no ground)",
+  "version": 1,
+  "x0": -800.0,
+  "x1": 800.0,
+  "z0": -800.0,
+  "z1": 800.0
+}
