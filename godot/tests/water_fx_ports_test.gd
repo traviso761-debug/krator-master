@@ -218,6 +218,15 @@ func _shore_checks() -> void:
 		lo = minf(lo, dd)
 		hi = maxf(hi, dd)
 	ok("damp_at a texel centre is KWater.damp there", worst_c < 1e-5, "worst %.9f" % worst_c)
+	# g: the water's depth (KWater.depth_at) for the shallow tint, at texel centres
+	var worst_g := 0.0
+	for i in 100:
+		var ii := rng.randi_range(0, int(B["nx"]) - 1)
+		var jj := rng.randi_range(0, int(B["nz"]) - 1)
+		var gx: float = B["x0"] + (ii + 0.5) * B["cell"]
+		var gz: float = B["z0"] + (jj + 0.5) * B["cell"]
+		worst_g = maxf(worst_g, absf(img.get_pixel(ii, jj).g - maxf(0.0, sea_k.depth_at(gx, gz, 0.0))))
+	ok("bake_damp's g is KWater.depth_at at the texel centres", worst_g < 1e-3, "worst %.6f m" % worst_g)
 	ok("damp_at anywhere on the bed follows KWater.damp (mean error < 0.03)", sum_e / n < 0.03, "%.4f" % (sum_e / n))
 	ok("the bed has both shallows and open sea (damp from < 0.5 to 1)", lo < 0.5 and hi > 0.99, "%.3f .. %.3f" % [lo, hi])
 	ok("damp_at off the rect is 1 (open sea)", is_equal_approx(KSeaFFT.damp_at(holder, float(r[2]) + 50.0, 0.0), 1.0))
@@ -229,3 +238,14 @@ func _shore_checks() -> void:
 	var xf := Transform3D(Basis(Vector3.UP, 0.4), Vector3(3.0, -12.5, 4.0))
 	ok("float_pose with no sea is the pose given", KSeaFFT.float_pose(self, xf, -12.5).is_equal_approx(xf))
 	ok("any() with no sea is false", not KSeaFFT.any(self))
+	# a station's own sea state: its trochoids' significant height, as a Beaufort force (the pack's table inverted)
+	if ResourceLoader.exists(KSeaFFT.SPECTRUM):
+		ok("beaufort_for_hs: 1.0 m is force 4 (the pack's table)", is_equal_approx(KSeaFFT.beaufort_for_hs(1.0), 4.0), str(KSeaFFT.beaufort_for_hs(1.0)))
+		var bf := KSeaFFT.beaufort_for_hs(0.33)
+		ok("beaufort_for_hs: a sheltered cove's 0.33 m is between forces 2 and 3", bf > 2.0 and bf < 3.0, "%.3f" % bf)
+		var rs := KSeaFFT.record_sea({"waves": [{"H": 0.30, "dir": [0.906, 0.423]}, {"H": 0.12, "dir": [0.866, -0.5]}]})
+		ok("record_sea: hs is sqrt(sum H^2), the way the largest wave runs", absf(float(rs.get("hs", 0.0)) - 0.3231) < 1e-3 and absf(float(rs.get("wind_deg", 0.0)) - 65.0) < 0.5,
+			str(rs))
+		ok("NEG record_sea with no waves: nothing", KSeaFFT.record_sea({}).is_empty())
+	else:
+		skip("beaufort_for_hs / record_sea", "the licensed submodule is not here")

@@ -80,6 +80,7 @@ static func build(sec: Dictionary, box = null, atm: Object = null, spacing := 2.
 			rep["not_drawn"].append("%s (%s, %s): drawn by its open water" % [r.get("id"), r.get("name"), r.get("kind")])
 			continue
 		var w := KWater.from_record(r, sec, atm)
+		w.set_meta("raw", r)
 		by_id[w.id] = w
 		var e = w.extent if w.extent is Array else w.bounds
 		var rect := _rect(e, box)

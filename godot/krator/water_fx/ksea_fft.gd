@@ -66,6 +66,11 @@ static func make(parent: Node, level: float, opts := {}) -> Node3D:
 	w.set("vertex_spacing", float(q[2]))
 	w.set("detail_cells", int(q[3]))
 	var spec = (load(SPECTRUM) as GDScript).call("from_beaufort", int(round(float(opts.get("beaufort", 4.0)))))
+	# a sea state by its significant wave height (a station's own waves: replace_open), as a fractional Beaufort force
+	if opts.has("hs"):
+		spec.call("apply_beaufort", beaufort_for_hs(float(opts["hs"])))
+		# (the pack's swell grows with the force from 0.15 m: at a small hs it would outgrow the sea it is given)
+		spec.set("swell_height", minf(float(spec.get("swell_height")), float(opts["hs"]) * 0.6))
 	if opts.has("wind_deg"):
 		spec.set("wind_direction_degrees", float(opts["wind_deg"]))
 	w.set("spectrum", spec)
@@ -81,6 +86,12 @@ static func make(parent: Node, level: float, opts := {}) -> Node3D:
 		var sm := w.get("material") as ShaderMaterial
 		sm.shader = load(SHORE_TRANSPARENT if bool(q[4]) else SHORE_OPAQUE)
 		sm.set_shader_parameter("k_damp", ImageTexture.create_from_image(dm["image"]))
+		for key in ["shallow", "deep"]:
+			if dm.get(key) is Vector3:
+				sm.set_shader_parameter("k_" + key, dm[key])
+		for key in ["tint", "clarity", "lit"]:
+			if opts.has("k_" + key):
+				sm.set_shader_parameter("k_" + key, float(opts["k_" + key]))
 		w.set_meta("k_damp", dm)
 	if opts.get("follow") is Node3D:
 		w.set("follow_target", opts["follow"])
@@ -103,6 +114,39 @@ static func make(parent: Node, level: float, opts := {}) -> Node3D:
 		w.add_child(tm)
 		set_wind(w, atm.wind_now())
 	return w
+
+
+## the Beaufort force (fractional) whose significant wave height is hs metres (the pack's own table, inverted)
+static func beaufort_for_hs(hs: float) -> float:
+	var tbl: Array = Array((load(SPECTRUM) as GDScript).get_script_constant_map().get("BEAUFORT_WAVE_HEIGHT", []))
+	if tbl.size() < 2:
+		return 4.0
+	if hs <= float(tbl[0]):
+		return 0.0
+	for i in range(1, tbl.size()):
+		if hs <= float(tbl[i]):
+			return float(i - 1) + (hs - float(tbl[i - 1])) / maxf(1e-6, float(tbl[i]) - float(tbl[i - 1]))
+	return float(tbl.size() - 1)
+
+
+## a surface's own sea, from its record's trochoids (core/water: each wave's crest-to-trough H): the significant wave
+## height sqrt(sum H^2), and the way the largest wave runs, in degrees from +z towards +x; {} without waves
+static func record_sea(raw: Dictionary) -> Dictionary:
+	var ws: Array = raw.get("waves", []) if raw.get("waves") is Array else []
+	var s := 0.0
+	var big := -1.0
+	var deg := 0.0
+	for w in ws:
+		if not (w is Dictionary and w.has("H")):
+			continue
+		var h := float(w["H"])
+		s += h * h
+		if h > big and w.get("dir") is Array:
+			big = h
+			deg = rad_to_deg(atan2(float(w["dir"][0]), float(w["dir"][1])))
+	if s <= 0.0:
+		return {}
+	return {"hs": sqrt(s), "wind_deg": deg}
 
 
 ## the stream's origin (world metres at the scene's 0,0,0): the sea keeps its waves on the world across a rebase
@@ -287,9 +331,21 @@ static func replace_open(water_root: Node3D, opts := {}) -> Node3D:
 			o2["damp"] = dm
 	# (opaque on coasts too: on batteredisle/cove the see-through "medium" cost +1.1 ms against +0.5-0.8 and still did
 	# not show the cove's shallows or kelp, 2026-12-21)
+	# the sea state: the surface's own waves (a sheltered cove's are small), unless a beaufort or hs is given; then it
+	# keeps them (Atmos's wind does not change a station's authored sea)
+	if not (o2.has("beaufort") or o2.has("hs")):
+		var bw = surfaces.get(String(best.get_meta("krator")["id"]))
+		var rs := record_sea(bw.get_meta("raw", {}) if bw != null and bw.has_meta("raw") else {})
+		if not rs.is_empty():
+			o2["hs"] = rs["hs"]
+			if not o2.has("wind_deg"):
+				o2["wind_deg"] = rs["wind_deg"]
+			if not o2.has("wind"):
+				o2["wind"] = false
 	var sea := make(water_root, level, o2)
 	if sea == null:
 		return null
+	sea.set_meta("k_hs", o2.get("hs", -1.0))
 	for c in opened:
 		(c as Node3D).visible = false
 		var w = surfaces.get(String(c.get_meta("krator")["id"]))
@@ -299,8 +355,10 @@ static func replace_open(water_root: Node3D, opts := {}) -> Node3D:
 
 
 ## the waves' share over the open surfaces' beds (KWater.damp, the trochoid sea's own shallow-water damping: the depth
-## under damp_depth and the shore's shoaling), as {"image": Image FORMAT_RF, "rect": [x0, z0, x1, z1] world metres}, or {}
-## with no bed. At each texel the least of the surfaces whose bed holds it (the shallowest reading); outside every bed, 1.
+## under damp_depth and the shore's shoaling) in r, and the water's depth (KWater.depth_at, m, for Krator's shallow tint)
+## in g, as {"image": Image FORMAT_RGF, "rect": [x0, z0, x1, z1] world metres, "shallow", "deep": the first surface's
+## look, as water_import gives water.gdshader them, when it gives them}, or {} with no bed. At each texel the least of the surfaces whose bed holds it (the
+## shallowest reading); outside every bed, 1 and 1000 m.
 static func bake_damp(kwaters: Array) -> Dictionary:
 	var beds: Array = []
 	var x0 := INF; var z0 := INF; var x1 := -INF; var z1 := -INF
@@ -318,7 +376,7 @@ static func bake_damp(kwaters: Array) -> Dictionary:
 		return {}
 	var nx := clampi(int(ceil((x1 - x0) / cell)), 2, DAMP_MAX)
 	var nz := clampi(int(ceil((z1 - z0) / cell)), 2, DAMP_MAX)
-	var img := Image.create(nx, nz, false, Image.FORMAT_RF)
+	var img := Image.create(nx, nz, false, Image.FORMAT_RGF)
 	var dx := (x1 - x0) / nx
 	var dz := (z1 - z0) / nz
 	for j in nz:
@@ -326,8 +384,17 @@ static func bake_damp(kwaters: Array) -> Dictionary:
 		for i in nx:
 			var x := x0 + (i + 0.5) * dx
 			var d := 1.0
+			var dep := 1000.0
 			for b in beds:
 				if x >= b[1] and x <= b[3] and z >= b[2] and z <= b[4]:
 					d = minf(d, float(b[0].damp(x, z, 0.0)))
-			img.set_pixel(i, j, Color(d, 0.0, 0.0))
-	return {"image": img, "rect": [x0, z0, x1, z1]}
+					dep = minf(dep, maxf(0.0, float(b[0].depth_at(x, z, 0.0))))
+			img.set_pixel(i, j, Color(d, dep, 0.0))
+	var out := {"image": img, "rect": [x0, z0, x1, z1]}
+	# the look's own shallow and deep colours (as water_import gives water.gdshader them), when the record has them
+	var raw = beds[0][0].get_meta("raw", {}) if beds[0][0].has_meta("raw") else {}
+	var L: Dictionary = raw.get("look", {}) if raw is Dictionary and raw.get("look") is Dictionary else {}
+	for key in ["shallow", "deep"]:
+		if L.has(key):
+			out[key] = KratorWater._lin(L[key])
+	return out

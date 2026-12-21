@@ -451,10 +451,39 @@ Tests:
 - **The rough-sea rebase**, Beaufort 8: 0.00006 against 0.068 for the negative.
   - The frozen frames had few whitecaps, so the foam lace's phase rests on the headless check: 2.6e-8 of a tile.
 
+### The coast's look: a hybrid (2026-12-21)
+
+The FFT sea was dark ocean right up to the cove's beach, where Krator's water is turquoise. The owner asked for a hybrid
+with the rivers' see-through water, or else for the colour to lighten with depth. Both are now in Krator's two shore
+shaders. The pack's include took three more `KRATOR` hooks: the body colour, absorption per channel, and a diffuse share
+in `light()`.
+- **The colour lightens with depth.** It runs from a light turquoise at the waterline (k_shallow 0.06, 0.30, 0.32
+  linear) to Krator's deep colour by 9 m, then gives way to the pack's ocean colour between 9 and 25 m. A station's
+  `look.shallow` / `look.deep` override it. The depth comes from the bed (`bake_damp`'s second channel, checked within
+  1 µm of `KWater.depth_at`).
+  - Krator's own shallow colour (0.025, 0.085, 0.075) stays dark on the FFT. It reads turquoise on Krator's sea mostly
+    because that flat, slightly metal surface mirrors the sky at a grazing angle, which the FFT's rougher surface does
+    not. Hence the lighter colour.
+- **The shallows are lit as plain diffuse water**, the light back off the bed, out to 12 m of depth. The pack lights its
+  water only by scatter through the wave crests.
+- **See-through with the rivers' optics:** absorption per channel (red first, `water_flow.gdshader`'s sigma) over the
+  shelf, in the see-through variant only.
+- **The station's own sea state.** The FFT now takes its waves from the surface's record: Hs = sqrt(sum H^2), as a
+  fractional Beaufort force from the pack's own table, the swell capped at 0.6 Hs, and the largest wave's direction.
+  - The cove is a sheltered 0.33 m (force 2.3), where the pack's default force 4 (1 m) had drowned its reeds.
+  - Atmos's wind then leaves a station's sea alone. An explicit `beaufort` or `hs` still wins.
+- **Results at the cove's shore view, in one run** (shots `world_four_looks.jpg`: Krator's sea, the pack's colour, the
+  hybrid, the see-through hybrid):
+  - The near-shore band's brightness: 0.30 for the hybrid against 0.17 for the pack's colour (Krator's water 0.39).
+  - The deep foreground stays the pack's colour, within 0.011.
+  - GPU, against Krator's sea: pack +0.49 / +0.81 ms, hybrid +0.77 / +0.79 ms, see-through hybrid +1.55 / +1.63 ms.
+    The hybrid costs what the plain FFT does, within the laptop's noise.
+  - The see-through variant shows nothing more at this grazing view, so coasts stay opaque.
+- Not matched: Krator's water reads turquoise all the way out at this view, because it mirrors the sky; the hybrid is
+  turquoise only over the shelf. The reeds standing in the shallows show on Krator's sea but not on the FFT's, even at
+  0.33 m waves.
+
 Not done:
-- **The coast's look (the owner's call).** Krator's water shows a cove's turquoise shallows and the kelp in them; the
-  FFT sea, opaque or see-through, is dark ocean up to the beach (shots `world_pair.jpg`). Keeping the FFT for such
-  coasts trades that look for real waves, surf and a horizon.
 - The wake field's phase.
 - Costs in a streamed open-world scene: the testbed stations are each one world.
 - The underwater view in a render.

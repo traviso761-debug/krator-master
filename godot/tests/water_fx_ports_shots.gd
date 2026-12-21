@@ -14,8 +14,9 @@ extends SceneTree
 ##   shore : the shore damping (KSeaFFT.bake_damp of tests/water/golden.json's open sea): the waves over the shallows
 ##           against the open water, with the damping and (NEG) without it; shots shore_on / shore_off from above
 ##   world : data/biome-testbed/batteredisle/cove/world.json through KratorWorld.build with the add-ons on: the FFT sea
-##           took the open water, its damping was baked (and how long), a shot at the shore, and its GPU cost against
-##           the trochoid sea it replaced (the same world, the sea hidden and the grids shown: off/on/off2)
+##           took the open water, its damping was baked (and how long); at the shore view, four looks shot and timed
+##           against the trochoid sea it replaced: the pack's colour, the hybrid (Krator's shallow tint), and the hybrid
+##           see-through (the river's absorption)
 var checks := {}
 var OUT := "user://ports"
 var WARM := 120
@@ -427,19 +428,69 @@ func _world_case() -> void:
 	cam.look_at_from_position(aim + sea_dir * 70.0 + Vector3.UP * 22.0, aim, Vector3.UP)
 	results["world_quality"] = "see-through" if (sea.get("material") as ShaderMaterial).shader.resource_path.contains("transparent") else "opaque"
 	results["world_view"] = {"aim": [aim.x, aim.y, aim.z], "seaward": [sea_dir.x, sea_dir.z]}
+	# the looks at the shore view, in one run: Krator's sea (the trochoid grids), the FFT as the pack colours it (k_tint 0),
+	# the hybrid (the FFT with Krator's shallow-to-deep tint over the bed), and the hybrid see-through (the river's
+	# absorption by channel); each timed against Krator's sea measured before and after it
+	var sm := sea.get("material") as ShaderMaterial
+	var opaque_sh: Shader = sm.shader
+	var clear_sh: Shader = load(KSeaFFT.SHORE_TRANSPARENT)
+	var looks := {
+		"krator": [false, 0.0, opaque_sh],
+		"fft": [true, 0.0, opaque_sh],
+		"hybrid": [true, 1.0, opaque_sh],
+		"hybrid_clear": [true, 1.0, clear_sh],
+	}
 	var reps := []
 	for rep in REPS:
 		var row := {}
-		for which in ["off", "on", "off2"]:
-			var on: bool = which == "on"
+		for which in ["krator", "fft", "hybrid", "hybrid_clear", "krator2"]:
+			var lk: Array = looks[which.trim_suffix("2")]
+			var on: bool = lk[0]
 			sea.visible = on
 			for c in hidden:
 				(c as Node3D).visible = not on
-			row[which] = await _measure("world_%s" % which, rep == 0 and which != "off2")
-		row["delta_p50"] = float(row["on"]["gpu_p50"]) - 0.5 * (float(row["off"]["gpu_p50"]) + float(row["off2"]["gpu_p50"]))
-		row["delta_p90"] = float(row["on"]["gpu_p90"]) - 0.5 * (float(row["off"]["gpu_p90"]) + float(row["off2"]["gpu_p90"]))
-		print("PORTS world rep %d delta_p50=%.3f delta_p90=%.3f" % [rep, row["delta_p50"], row["delta_p90"]])
+			sm.shader = lk[2]
+			sm.set_shader_parameter("k_tint", float(lk[1]))
+			sm.set_shader_parameter("k_lit", float(lk[1]))
+			row[which] = await _measure("world_%s" % which, rep == 0 and which != "krator2")
+		var base_p50 := 0.5 * (float(row["krator"]["gpu_p50"]) + float(row["krator2"]["gpu_p50"]))
+		var base_p90 := 0.5 * (float(row["krator"]["gpu_p90"]) + float(row["krator2"]["gpu_p90"]))
+		for which in ["fft", "hybrid", "hybrid_clear"]:
+			row[which + "_delta_p50"] = float(row[which]["gpu_p50"]) - base_p50
+			row[which + "_delta_p90"] = float(row[which]["gpu_p90"]) - base_p90
+			print("PORTS world rep %d %s delta_p50=%.3f delta_p90=%.3f" % [rep, which, row[which + "_delta_p50"], row[which + "_delta_p90"]])
 		reps.append(row)
+	sm.shader = opaque_sh
+	sm.set_shader_parameter("k_tint", 1.0)
+	sm.set_shader_parameter("k_lit", 1.0)
+	results["world_hs"] = sea.get_meta("k_hs", -1.0)
+	results["world_beaufort"] = KSeaFFT.beaufort_for_hs(float(sea.get_meta("k_hs", -1.0)))
+	# lighter with depth: the band of shallows by the shore (the frame's rows 47-62 %) is lighter in the hybrid than in the
+	# pack's colour, and the deep foreground (rows 80-100 %) about the same: mean luma 0..1 of each look over each band
+	var bands := {}
+	for nm in ["krator", "fft", "hybrid", "hybrid_clear"]:
+		var im := Image.load_from_file(OUT.path_join("world_%s.png" % nm))
+		var row := []
+		for band in [[0.47, 0.62], [0.8, 1.0]]:
+			var tot := 0.0
+			var n := 0
+			for y in range(int(im.get_height() * band[0]), int(im.get_height() * band[1]), 4):
+				for x in range(0, im.get_width(), 4):
+					tot += im.get_pixel(x, y).get_luminance()
+					n += 1
+			row.append(tot / maxf(1.0, n))
+		bands[nm] = row
+	results["world_luma_bands"] = bands
+	check("hybrid: the shallows by the shore are lighter than the pack's colour there (> 1.4x)", float(bands["hybrid"][0]) > float(bands["fft"][0]) * 1.4,
+		"shore band: krator %.3f fft %.3f hybrid %.3f clear %.3f" % [bands["krator"][0], bands["fft"][0], bands["hybrid"][0], bands["hybrid_clear"][0]])
+	check("hybrid: the deep water is the pack's colour still (foreground within 0.02 luma)", absf(float(bands["hybrid"][1]) - float(bands["fft"][1])) < 0.02,
+		"foreground: fft %.3f hybrid %.3f" % [bands["fft"][1], bands["hybrid"][1]])
+	# the pack's own see-through surface (its include patched for the hook) still compiles and draws
+	var plain := KSeaFFT.make(stage, lvl + 400.0, {"quality": "medium", "beaufort": 3})
+	for i in 20:
+		await process_frame
+	check("the pack's plain see-through surface still draws (no SHADER ERROR: see the log)", plain != null)
+	plain.queue_free()
 	results["world"] = reps
 	sea.visible = true
 	await _clear()
