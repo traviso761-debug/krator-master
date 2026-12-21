@@ -55,6 +55,63 @@ const GROUND := {"as-stacks": ["snow", 150.0], "as-larder": ["snow", 150.0], "as
 	"as-drywell": ["badland", 150.0], "as-crib": ["gravel", 120.0], "as-rail": ["gravel", 110.0], "as-lockup": ["gravel", 90.0]}
 
 
+# scanned rocks strewn round a site, clear of its cells: [radius range, count, assets, look, min scale, max scale]
+const STREW := {
+	"as-drywell": [[40.0, 140.0], 34, ["namaqualand_boulder_02", "boulder_01", "rock_face_01"], {"tint": Color(0.95, 0.8, 0.68), "dust": 0.7}, 1.2, 3.2],
+	"as-candles": [[40.0, 150.0], 30, ["namaqualand_boulder_02", "boulder_01", "rock_face_01"], {"tint": Color(0.9, 0.78, 0.68), "dust": 0.8}, 1.0, 3.0],
+	"as-crib": [[60.0, 115.0], 16, ["boulder_01", "namaqualand_boulder_02"], {"tint": Color(0.85, 0.84, 0.82), "dust": 0.3}, 1.0, 2.4],
+	"as-rail": [[50.0, 105.0], 14, ["boulder_01", "namaqualand_boulder_02"], {"tint": Color(0.85, 0.84, 0.82), "dust": 0.3}, 1.0, 2.4],
+	"as-lockup": [[60.0, 120.0], 12, ["boulder_01", "namaqualand_boulder_02"], {"tint": Color(0.85, 0.84, 0.82), "dust": 0.3}, 1.0, 2.2],
+	"as-nest": [[20.0, 120.0], 30, ["rock_moss_set_01"], {"tint": Color(0.9, 0.95, 0.88)}, 0.9, 2.0],
+	"as-stacks": [[70.0, 140.0], 16, ["boulder_01", "namaqualand_boulder_02"], {"tint": Color(0.7, 0.7, 0.74), "snow": 0.85}, 1.2, 3.0],
+	"as-larder": [[70.0, 140.0], 16, ["boulder_01", "namaqualand_boulder_02"], {"tint": Color(0.7, 0.7, 0.74), "snow": 0.85}, 1.2, 3.0],
+	"as-pens": [[60.0, 140.0], 18, ["rock_face_01", "boulder_01", "namaqualand_boulder_02"], {"tint": Color(0.78, 0.76, 0.72)}, 1.2, 3.0],
+	"as-ward": [[70.0, 130.0], 10, ["boulder_01", "namaqualand_boulder_02"], {"tint": Color(0.85, 0.84, 0.8)}, 1.0, 2.2],
+}
+
+
+## true where a point (site-local) is clear of every cell (with a margin) and of the Pens' basin
+func _clear_of_cells(S, lx: float, lz: float, r: float) -> bool:
+	for c_v: Variant in (S.site["cells"] as Array):
+		var c: Dictionary = c_v
+		var at: Array = c.get("at", [0, 0, 0])
+		var sz: Array = c.get("size", [0, 0, 0])
+		var m := 8.0 + r
+		if absf(lz - float(at[2])) < float(sz[2]) * 0.5 + m and absf(lx - float(at[0])) < float(sz[0]) * 0.5 + m:
+			return false
+	for r_v: Variant in S.rooms.values():
+		var R: Dictionary = r_v
+		if absf(S.origin.x + lx - float(R["x"])) < float(R["w"]) * 0.5 + 8.0 + r and absf(S.origin.z + lz - float(R["z"])) < float(R["d"]) * 0.5 + 8.0 + r:
+			return false
+	return ground(str(S.site["id"]), lx, lz) > -0.5
+
+
+func _strew(S, rr: Array, n: int, assets: Array, look: Dictionary, smin: float, smax: float) -> void:
+	if not KPH.present(str(assets[0])):
+		return
+	var sid := str(S.site["id"]) + "-strew"
+	var O: Vector3 = S.origin
+	var placed := 0
+	var tries := 0
+	while placed < n and tries < n * 8:
+		tries += 1
+		var a := _h(sid, tries * 3) * TAU
+		var rad := lerpf(float(rr[0]), float(rr[1]), sqrt(_h(sid, tries * 3 + 1)))
+		var lx := cos(a) * rad
+		var lz := sin(a) * rad
+		var asset := str(assets[int(_h(sid, tries * 3 + 2) * float(assets.size())) % assets.size()])
+		# rocks come in groups: a big one and its smaller fellows
+		var sc := lerpf(smin, smax, pow(_h(sid, tries * 5 + 7), 2.0))
+		var part := int(_h(sid, tries * 7 + 3) * 6.0)
+		var ext := KPH.half_extents(asset, part, a, sc)
+		if not _clear_of_cells(S, lx, lz, maxf(ext.x, ext.y)):
+			continue
+		var y := ground(str(S.site["id"]), lx, lz) - sc * (KPH.base(asset, part) + 0.18 * KPH.height(asset, part))
+		var xf := Transform3D(Basis(Vector3.UP, _h(sid, tries * 11) * TAU).scaled(Vector3(sc, sc, sc)), Vector3(O.x + lx, y, O.z + lz))
+		KPH.place(S.root, asset, part, xf, look, sc * KPH.height(asset, part) > 1.2, "Strewn_%d" % placed)
+		placed += 1
+
+
 func _ground_patch(S, key: String, R: float) -> void:
 	var O: Vector3 = S.origin
 	var pts: Array = []
@@ -78,6 +135,9 @@ func draw(S, _mats: Dictionary) -> void:
 	if GROUND.has(str(S.site["id"])):
 		var g: Array = GROUND[str(S.site["id"])]
 		_ground_patch(S, str(g[0]), float(g[1]))
+	if STREW.has(str(S.site["id"])):
+		var w: Array = STREW[str(S.site["id"])]
+		_strew(S, w[0], int(w[1]), w[2], w[3], float(w[4]), float(w[5]))
 	match str(S.site["id"]):
 		"as-ward":
 			_ward(S)
@@ -109,6 +169,7 @@ func draw(S, _mats: Dictionary) -> void:
 # ------------------------------------------------------------------------------------------------ helpers
 
 const KDelveSite := preload("res://krator/delve/kdelve_site.gd")
+const KPH := preload("res://krator/rocks/kph_rocks.gd")
 
 
 static func _h(s: String, salt: int) -> float:
@@ -193,27 +254,70 @@ func _massif(S, x0: float, x1: float, half_z: float, h: float) -> void:
 	var cx := O.x + (x0 + x1) * 0.5
 	var w0 := x1 - x0
 	var sid := str(S.site["id"]) + "-massif"
-	# a ridge of four shoulders, each turned and sized by the site's hash, a snow cap on each
-	B.frustum("rock", cx - 6.0, O.z, -0.5, h * 0.55, w0 + 12.0, half_z * 2.0, w0 * 0.8, half_z * 1.5, false)
+	# a hidden core, so no gap between the scanned pieces shows sky
+	B.frustum("rock", cx - 6.0, O.z, -0.5, h * 0.45, w0 + 6.0, half_z * 2.0 - 4.0, w0 * 0.7, half_z * 1.3, false)
+	if not KPH.present("namaqualand_cliff_02"):
+		_massif_blocks(S, x0, x1, half_z, h)
+		return
+	var look := {"tint": Color(0.7, 0.7, 0.74), "snow": 0.85}
+	var xmax := O.x + x1 - 1.0         # nothing stands proud of the face the portal comes out of
+	var pieces: Array = []
+	# the two long flanks: scanned cliffs facing out, stepping along the ridge
+	for side in [-1.0, 1.0]:
+		var n := int(ceil(w0 / 30.0)) + 1
+		for k in range(n):
+			var u := (float(k) + 0.5) / float(n)
+			var sc := h / 7.2 * (0.95 + 0.3 * _h(sid, 50 + k + int(side * 10.0)))
+			var yaw := (0.0 if side > 0.0 else PI) + (_h(sid, 60 + k + int(side * 10.0)) - 0.5) * 0.5
+			pieces.append(["namaqualand_cliff_02", 0, O.x + x0 - 6.0 + u * (w0 + 6.0), O.z + side * (half_z - 4.0), yaw, sc])
+	# peaks along the spine
+	for k in range(3):
+		var u := (float(k) + 0.5) / 3.0
+		var sc := h / 10.5 * (1.05 + 0.35 * _h(sid, 70 + k))
+		pieces.append(["mountainside", 0, O.x + x0 + u * w0 - 4.0, O.z + (_h(sid, 80 + k) - 0.5) * half_z * 0.6, _h(sid, 90 + k) * TAU, sc])
+	# the portal's cheeks: rock faces either side of the adit
+	for side in [-1.0, 1.0]:
+		pieces.append(["rock_face_01", 0, O.x + x1 - 4.0, O.z + side * (half_z * 0.5 + 4.0), PI * 0.5 + side * 0.3, h / 3.6 * 0.8])
+	for i in range(pieces.size()):
+		var pc: Array = pieces[i]
+		var asset := str(pc[0])
+		var yaw := float(pc[4])
+		var sc := float(pc[5])
+		var ext := KPH.half_extents(asset, int(pc[1]), yaw, sc)
+		var px := minf(float(pc[2]), xmax - ext.x)
+		var xf := Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3(sc, sc, sc)), Vector3(px, -1.2, float(pc[3])))
+		# no body: the vault's halls run under the rock (the massif's blocks never collided either)
+		KPH.place(S.root, asset, int(pc[1]), xf, look, false, "Massif_%d" % i)
+	# boulders fallen at the foot
+	for i in range(8):
+		var a := _h(str(S.site["id"]) + "-boulder", i)
+		var asset := "boulder_01" if i % 2 == 0 else "namaqualand_boulder_02"
+		var bs := 1.6 + 2.2 * _h(str(S.site["id"]) + "-boulder", 10 + i)
+		var yaw := a * TAU
+		var ext := KPH.half_extents(asset, 0, yaw, bs)
+		var bx := minf(O.x + x0 + a * w0, xmax - ext.x)
+		var bz := O.z + (half_z + 4.0 + 6.0 * _h(str(S.site["id"]) + "-boulder", 20 + i)) * (1.0 if i % 2 == 0 else -1.0)
+		var xf := Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3(bs, bs, bs)), Vector3(bx, -0.15 * bs, bz))
+		KPH.place(S.root, asset, 0, xf, look, true, "Boulder_%d" % i)
+
+
+## the massif from blocks, where the scanned rocks are not in this checkout
+func _massif_blocks(S, x0: float, x1: float, half_z: float, h: float) -> void:
+	var B = S.B
+	var O: Vector3 = S.origin
+	var w0 := x1 - x0
+	var sid := str(S.site["id"]) + "-massif"
 	for k in range(4):
 		var u := (float(k) + 0.5) / 4.0
 		var kx := O.x + x0 - 4.0 + u * (w0 - 2.0)
 		var kz := O.z + (_h(sid, k) - 0.5) * half_z * 0.5
 		var kh := h * (0.75 + 0.35 * _h(sid, 10 + k))
 		var kw := w0 * (0.34 + 0.12 * _h(sid, 20 + k))
-		# no shoulder stands proud of the face the portal comes out of (it would cut through the portal's room)
 		kx = minf(kx, O.x + x1 - kw * 0.5 - 2.0)
 		var kd := half_z * (1.3 + 0.4 * _h(sid, 30 + k))
 		B.push(Transform3D(Basis(Vector3.UP, (_h(sid, 40 + k) - 0.5) * 0.6), Vector3(kx, 0.0, kz)))
 		B.frustum("rock", 0.0, 0.0, h * 0.3, kh, kw, kd, kw * 0.35, kd * 0.3, false)
-		B.frustum("snow", 0.0, 0.0, kh - 3.0, kh + 0.25, kw * 0.35 + 3.0 * (kw - kw * 0.35) / (kh - h * 0.3), kd * 0.3 + 3.0 * (kd - kd * 0.3) / (kh - h * 0.3), kw * 0.35 + 0.2, kd * 0.3 + 0.2, false)
 		B.pop()
-	for i in range(6):
-		var a := _h(str(S.site["id"]) + "-boulder", i)
-		var bx := O.x + x0 + a * w0
-		var bz := O.z + (half_z + 3.0) * (1.0 if i % 2 == 0 else -1.0)
-		var bs := 2.0 + 3.0 * _h(str(S.site["id"]) + "-boulder", 10 + i)
-		B.box("rock", Vector3(bx, bs * 0.35, bz), Vector3(bs * 1.4, bs, bs * 1.1), a * TAU, true)
 
 
 func _firn(S, id: String) -> void:

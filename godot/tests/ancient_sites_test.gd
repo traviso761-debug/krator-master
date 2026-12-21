@@ -6,11 +6,13 @@
 # room it reaches; an open opening can be walked through (nothing solid at its middle, a metre up) and a shut one cannot; the
 # middle of every passage is clear; every guardian resolves to its Mechs-kit walker and stands on what is drawn under it; every
 # find is laid as crates. Negative pairs: a shut door blocks where an open one passes; a guardian whose key the Mechs kit lacks
-# is reported missing; a room with no links has no gap in its walls.
+# is reported missing; a room with no links has no gap in its walls; an unknown scanned rock gives nothing. The scanned rocks
+# (Poly Haven, krator/rocks/kph_rocks.gd) stand on the ground and none is strewn in a room.
 extends SceneTree
 
 const KDelveSite := preload("res://krator/delve/kdelve_site.gd")
 const KDelveSpecials := preload("res://krator/delve/kdelve_world_specials.gd")
+const KPH := preload("res://krator/rocks/kph_rocks.gd")
 const Scene := preload("res://ancient_sites.gd")
 
 var fails := 0
@@ -167,6 +169,23 @@ func _run() -> void:
 		ok("%s every find laid" % id, S.finds.size() == (rec["finds"] as Array).size(), "%d of %d" % [S.finds.size(), (rec["finds"] as Array).size()])
 		tot["finds"] = int(tot["finds"]) + S.finds.size()
 		tot["crates"] = int(tot["crates"]) + int(S.stats["crates"])
+		# the scanned rocks: each one's lowest point at or under the ground; none strewn inside a room
+		for rn: Node in S.root.get_children():
+			if not (rn is MeshInstance3D) or not (rn.name.begins_with("Massif_") or rn.name.begins_with("Boulder_") or rn.name.begins_with("Strewn_")):
+				continue
+			tot["rocks"] = int(tot.get("rocks", 0)) + 1
+			var mi: MeshInstance3D = rn
+			var ab: AABB = mi.global_transform * mi.mesh.get_aabb()
+			var gy := KDelveSpecials.ground(id, ab.get_center().x - S.origin.x, ab.get_center().z - S.origin.z)
+			if ab.position.y > gy + 0.05:
+				tot["rock_float"] = int(tot.get("rock_float", 0)) + 1
+				print("  rock floats: %s %s by %.2f" % [id, rn.name, ab.position.y - gy])
+			if rn.name.begins_with("Strewn_"):
+				var c := ab.get_center()
+				for R_v: Variant in S.rooms.values():
+					var R: Dictionary = R_v
+					if absf(c.x - float(R["x"])) < float(R["w"]) * 0.5 and absf(c.z - float(R["z"])) < float(R["d"]) * 0.5:
+						tot["rock_in_room"] = int(tot.get("rock_in_room", 0)) + 1
 		# the dressing: every record drawn from the ruins' kit, each standing on what is drawn under it
 		var want_d := (rec.get("dress", []) as Array).size()
 		ok("%s every dress record drawn" % id, S.dress.size() == want_d and int(S.stats.get("dress_missing", 0)) == 0, "%d of %d" % [S.dress.size(), want_d])
@@ -177,6 +196,10 @@ func _run() -> void:
 			if gap > 0.4:
 				tot["dress_float"] = int(tot.get("dress_float", 0)) + 1
 				print("  dress floats: %s %s gap %.2f" % [id, (dd_v as Dictionary)["id"], gap])
+	ok("scanned rocks drawn (massifs, strewn)", int(tot.get("rocks", 0)) > 150, str(tot.get("rocks", 0)))
+	ok("no scanned rock floats", int(tot.get("rock_float", 0)) == 0, str(tot.get("rock_float", 0)))
+	ok("no strewn rock in a room", int(tot.get("rock_in_room", 0)) == 0, str(tot.get("rock_in_room", 0)))
+	ok("NEG an unknown scan gives nothing", KPH.parts("no_such_rock").is_empty() and KPH.place(Node3D.new(), "no_such_rock", 0, Transform3D.IDENTITY) == null)
 	ok("open openings can be walked through", int(tot["open_ok"]) == int(tot["open"]) and int(tot["open"]) > 0, "%d of %d" % [tot["open_ok"], tot["open"]])
 	ok("NEG shut doors block", int(tot["shut_ok"]) == int(tot["shut"]) and int(tot["shut"]) > 0, "%d of %d" % [tot["shut_ok"], tot["shut"]])
 	ok("every passage clear", int(tot["pass_ok"]) == int(tot["pass"]) and int(tot["pass"]) > 0, "%d of %d" % [tot["pass_ok"], tot["pass"]])
