@@ -1161,6 +1161,14 @@ func _carve_rivers_now() -> void:
 					lo = minf(lo, hc)
 				else:
 					var lk := lake_at(p.x, p.y)
+					# a bake's lake standing LAKE_PERCHED over the water the river has already reached is not its water: the
+					# bed is cut on through it and the lake is dry from here on (A LAKE WITH NO BASIN). Below Theodiga's dam the
+					# Ālph runs at the foot's -721 for kilometres through ground the bake drew near -693, so its bed cuts a
+					# trench under xd.lake.662.525 and 669.526 (level -692.8): left as its water, the river stopped under them
+					# and its ribbon climbed 29 m to their level and back
+					if not lk.is_empty() and bool(lk.get("model_lake", false)) and float(lk["level"]) > lo + LAKE_PERCHED:
+						_dry_ids[str(lk["id"])] = true
+						lk = {}
 					if not lk.is_empty():
 						lo = minf(lo, float(lk["level"]))
 					else:
@@ -2583,11 +2591,15 @@ func _sheet_index() -> void:
 ## A LAKE WITH NO BASIN (2026-12-14): a bake's lake whose ground has since been cut away under it (the dam's gorge below
 ## Theodiga, its floor 29 m under xd.lake.662.525's level) would hang in the air as a sheet of glass: when the ground at its
 ## box's centre and all round its rim lies more than LAKE_DRY m under its level, it is not drawn (a stub keeps the water scan's
-## count). It stays in region_lakes, but from the beds on (judge_dry_lakes, at carve_rivers) lake_at passes it by: it has no
-## water. While lake_at still found it, the Ālph's run stopped under xd.lake.662.525 and xd.lake.669.526 (unseen) and the
-## stream draw's mouth extension climbed to their level, 29 m up out of the gorge and back (the owner, 2026-12-20: "river has a
-## wierd hump", "there's a 2nd hump a little further down")
+## count). It stays in region_lakes, but from the beds on lake_at passes it by: it has no water. Judged at carve_rivers twice:
+## before the beds, on the ground as it stands (judge_dry_lakes), and as each river's bed is walked, a lake perched over the
+## water the river already reached (LAKE_PERCHED: the bed then cuts through it). While lake_at still found them, the Ālph's
+## run stopped under xd.lake.662.525 and xd.lake.669.526 (unseen) and the stream draw's mouth extension climbed to their
+## level, 29 m up out of the gorge and back (the owner, 2026-12-20: "river has a wierd hump", "there's a 2nd hump a little
+## further down")
 const LAKE_DRY := 3.0
+const LAKE_PERCHED := 12.0           # a lake this far over a river's water upstream of it is dry (carve_rivers); a backwater's
+                                      # bed lies at most RIV_SINK and a few metres under its lake (Lake Erehwon's flats: 2-5 m)
 var lakes_dry: Array = []
 var _dry_ids := {}                    # lake id -> true: judged dry once, on the ground the beds are cut from (judge_dry_lakes)
 
