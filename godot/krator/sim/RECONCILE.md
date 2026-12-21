@@ -98,18 +98,18 @@ system is missing, which is a finding too.
 | P1 pace | PASS | PASS | **FAIL 1** | **FAIL 1** | **FAIL 1** | **FAIL 1** | **FAIL 1** | PASS | **FAIL 1** |
 | H1 day fixed | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | H2 two clocks | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| C1 teleport | PASS | PASS | PASS | PASS | **FAIL 2** | PASS | **FAIL 12928** | **FAIL 1** | **FAIL 35824** |
-| C6a stuck walking | PASS | PASS | PASS | PASS | **FAIL 20** | PASS | **FAIL 72** | **FAIL 2** | **FAIL 315** |
-| C6b walking share | **FAIL 1** | PASS | PASS | PASS | MISS | MISS | **FAIL 1** | **FAIL 1** | **FAIL 1** |
+| C1 teleport | PASS | PASS | PASS | PASS | **FAIL 2** | PASS | **FAIL 12928** | PASS | **FAIL 35824** |
+| C6a stuck walking | PASS | PASS | PASS | PASS | **FAIL 20** | PASS | **FAIL 72** | **FAIL 1** | **FAIL 315** |
+| C6b walking share | **FAIL 1** | PASS | PASS | PASS | MISS | MISS | **FAIL 1** | PASS | **FAIL 1** |
 | C7 work | PASS | PASS | PASS | PASS | PASS | PASS | **FAIL 60** | PASS | **FAIL 18** |
 | C8 off bed | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | C8 housed past beds | PASS | PASS | PASS | PASS | PASS | **FAIL 1** | **FAIL 1** | **FAIL 1** | **FAIL 1** |
-| C9 meals | PASS | **FAIL 1** | PASS | PASS | **FAIL 50** | **FAIL 12** | **FAIL 2288** | **FAIL 172** | **FAIL 7800** |
+| C9 meals | PASS | **FAIL 1** | PASS | PASS | **FAIL 50** | **FAIL 12** | **FAIL 2288** | **FAIL 148** | **FAIL 7800** |
 | C10 seats | PASS | PASS | PASS | MISS | MISS | MISS | PASS | PASS | PASS |
-| C11 stacked | PASS | PASS | PASS | MISS | **FAIL 4246** | MISS | **FAIL 108391** | **FAIL 62776** | **FAIL 405349** |
+| C11 stacked | PASS | PASS | PASS | MISS | **FAIL 4246** | MISS | **FAIL 108391** | **FAIL 44290** | **FAIL 405349** |
 | I1 lost | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| I2 teleport | PASS | **FAIL 84** | PASS | **FAIL 649** | **FAIL 2060** | **FAIL 47** | **FAIL 1765** | **FAIL 58** | **FAIL 1068** |
-| I3 used remote | PASS | **FAIL 792** | PASS | **FAIL 6** | PASS | **FAIL 38** | **FAIL 240** | **FAIL 7** | **FAIL 1493** |
+| I2 teleport | PASS | **FAIL 84** | PASS | **FAIL 649** | **FAIL 2060** | **FAIL 47** | **FAIL 1765** | PASS | **FAIL 1068** |
+| I3 used remote | PASS | **FAIL 792** | PASS | **FAIL 6** | PASS | **FAIL 38** | **FAIL 240** | **FAIL 3** | **FAIL 1493** |
 | I4 over containers | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | I4 no containers | PASS | PASS | PASS | PASS | **FAIL 69748** | **FAIL 7774** | **FAIL 11326** | PASS | **FAIL 9085** |
 | I4 holding assumed | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
@@ -120,7 +120,7 @@ system is missing, which is a finding too.
 | S1 no spoilage | PASS | PASS | PASS | PASS | MISS | MISS | PASS | PASS | PASS |
 | M1 money books | PASS | PASS | PASS | PASS | **FAIL 1** | **FAIL 1** | **FAIL 1** | PASS | **FAIL 1** |
 | T1 trade | PASS | PASS | PASS | PASS | **FAIL 1** | **FAIL 1** | **FAIL 1** | PASS | **FAIL 1** |
-| **Total (of 25)** | 24 / 1 / 0 | 22 / 3 / 0 | 24 / 1 / 0 | 20 / 3 / 2 | 11 / 11 / 3 | 12 / 9 / 4 | 10 / 15 / 0 | 17 / 8 / 0 (7b) | 10 / 15 / 0 |
+| **Total (of 25)** | 24 / 1 / 0 | 22 / 3 / 0 | 24 / 1 / 0 | 20 / 3 / 2 | 11 / 11 / 3 | 12 / 9 / 4 | 10 / 15 / 0 | 20 / 5 / 0 (7b) | 10 / 15 / 0 |
 
 (Totals are passed / failed / missing.)
 
@@ -710,9 +710,27 @@ The audit comes first, so every later step is measured. Each step keeps every to
      line at or under the last: **walking 34.7% to 17.0%** (citizens to work 7.7%, to company 4.9%, home 2.3%, to eat
      1.0%), C1 4 to 1, C6a 9 to 2, C9 211 to 172, C11 100450 to 62776, I2 63 to 58, I3 13 to 7; stall sales 715 to
      1022. Tests as before.
-   - Left: the walking share above 15% (C6b); two porters fetching leather tack from a hold some 1.7 km off (C6a 2);
-     the 20 still sharing a bed (both quarters full); the nomad households' pantries restocked straight from the
-     stalls and holds (the rest of I2, `_restock_pantry_good`).
+   - **The open issues, a third pass (2026-12-21).** I2: a band's pantry is no longer topped up from the stores at its
+     meal; its trader (`_nomad_errand_step`) walks a basket from the nearest food store when the pantry holds less than
+     a day's food, buys, waits the buy's minutes and carries it home; the band eats only with members at its camp
+     (`BAND_MEAL_M`, 12 m), those eating stamped as the citizens are; the adapter counts a band meal by a fall in its
+     pantry. A porter fetches only from a hold within `PORTER_FETCH_M` (320 m) and rests between legs and when a landing
+     finds no room. The canopy's fixed jobs (stalls and workshops) are dealt job by job to the nearest worker's home;
+     every other worker is a rigger on the walks 8-24 m from home, at most three to a node in fixed slots 1 m out. A
+     trader's two spots are slots of their own by its stalls (`_slot_near`: a node with room, else the first spot of a
+     sunflower round it 0.75 m clear of every spot taken), no longer one point per stall. Lease IV's 55 refiners sleep
+     in the canopy beds nearest the enclave (its six bunks among them; a `geo` pool), 530 m away in the median against
+     1.4 km, and no longer sleep a whole day for arriving home after their waking. The beasts' feed, the tools' wear and
+     the ale come only from a store with someone at work or eating within 30 m, and the beasts never eat from a
+     kitchen's pantry. A socialiser takes a seat only within 4 m of where it stands. Audit **20 / 5 / 0**, every line
+     at or under the last: **walking 17.0% to 9.8%** (C6b passes), C1 1 to 0, I2 58 to 0, C6a 2 to 1, C9 172 to 148,
+     C11 62776 to 44290, I3 7 to 3; stall sales 1022 to 939, porter deliveries 97 to 78. Tests as before (Mav's 39/0,
+     society 10/0, the sim test 13/1, its crowd-pool line failing headless as on the base).
+   - Left: porter_01 on a grain haul for some 580 minutes (C6a 1); the 20 still sharing a bed (both quarters full);
+     the canopy porters unfed (C9, 20 of 148) and the refiners a long walk from the lease (the enclave has six bunks:
+     a bunkhouse there would end it); the Cooks', Bough Farmers' and riggers' stations still close enough to stack (C11,
+     about 60 pairs a sample); three kitchen pantries and a few silk holds used at a workshop whose hold is far from
+     its station (I3 3).
 8. **The thin layers.** Lizardmen and Warden take the shared crowd and books when they get a real economy; until then
    they are marked as display only.
 

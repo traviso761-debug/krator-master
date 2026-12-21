@@ -10,7 +10,8 @@ extends RefCounted
 ##   (frozen as loaded: the camp is stepped by the host) and the 20 canopy porters (lift top to the Crown).
 ## - The citizens' day runs on the task chain (KTownTask): each has its own meal and drink counts (`meals`, `drinks`),
 ##   eats at home from the household's pantry and works at its works (`place`) once there. A band's meal is read off its
-##   pantry, as before; the named NPCs and the porters are fed by nobody (C9 says so).
+##   pantry (a fall in it: its trader carries the food home from a store in a basket); the named NPCs and the porters
+##   are fed by nobody (C9 says so).
 ## - Routes: everyone in town walks the layout's nav graph through KTownWalk (mr_sim_layer.gd `walk`): the canopy rings,
 ##   the spiral ramps, the Baobab lifts (a wait for the cage and its ride), the ground trails and the ferry.
 ## - Stores: a hold is bounded by its drawn containers (KTownStore: bays x the container's kg and m3), a market stall by
@@ -23,8 +24,6 @@ const MrSim := preload("res://mavs_refuge/mr_sim_layer.gd")
 const KTownStore := preload("res://krator/sim/town/ktown_store.gd")
 const KTrade := preload("res://krator/items/ktrade.gd")
 const EPS := 1e-5
-## _restock_pantry_good tops a food up by 1.2 kg (gi_sim_layer.gd _serve_household_meal)
-const RESTOCK_KG := 1.2
 ## a worker is at a workshop's station within this (town jobs stand 1.2-3.4 m off the slot, hamlet jobs 2.2-3.4 m)
 const AT_STATION_M := 4.0
 const STATION_DY := 3.0
@@ -117,12 +116,11 @@ func _food(p: Dictionary) -> Array:
 	return out
 
 
-## a meal: a food in the pantry moved by something other than whole 1.2 kg restocks (a meal takes 0.02-0.30 kg of each
-## food it uses; nothing else takes from a pantry while the band camp is not stepped)
+## a meal: a food in the pantry fell (a meal takes 0.02-0.30 kg of each food it uses; the pantry rises only by a basket
+## carried home from a store, and nothing else takes from it while the band camp is not stepped)
 func _ate(prev: Array, cur: Array) -> bool:
 	for i: int in range(cur.size()):
-		var r: float = fposmod(float(cur[i]) - float(prev[i]), RESTOCK_KG)
-		if r > 0.004 and r < RESTOCK_KG - 0.004:
+		if float(prev[i]) - float(cur[i]) > 0.004:
 			return true
 	return false
 
@@ -273,6 +271,11 @@ func stuck_bound() -> float:
 			if sim.get("walk") != null:
 				b = maxf(b, float(sim.call("route_m", c["bed_pos"] as Vector3, c["duty_pos"] as Vector3)) / walk_m_min() + 15.0)
 			continue
+		if kind == "nomad" and int(c.get("member_role_idx", -1)) == 2 and sim.get("walk") != null:
+			# a band's trader walks from its camp to the nearest store with food and back with the basket
+			var src: Dictionary = sim.call("_food_source", c["bed_pos"] as Vector3, 1.0)
+			if not src.is_empty():
+				b = maxf(b, float(sim.call("route_m", c["bed_pos"] as Vector3, src["pos"] as Vector3)) / walk_m_min() + 15.0)
 		var pts: Array = [c["work_pos"], c.get("work_pos_b", c["work_pos"]), c["social_pos"]]
 		for a: int in range(pts.size()):
 			for e: int in range(a + 1, pts.size()):
@@ -364,6 +367,11 @@ func holders() -> Variant:
 		for g: Variant in bk:
 			gs[g] = float(gs.get(g, 0.0)) + float(bk[g])
 		out["cit:" + str(c["id"])] = [_v2(c["pos"]), gs]
+	# a band's trader with the basket it walks home from a store
+	for nm: Dictionary in (sim.get("nomad_members") as Array):
+		var nbk: Dictionary = nm.get("basket", {})
+		if not nbk.is_empty():
+			out["cit:" + str(nm["id"])] = [_v2(nm["pos"]), nbk.duplicate()]
 	for cv: Dictionary in (sim.get("convoys") as Array):
 		out["cv:" + str(cv["id"])] = [_convoy_head(cv), {str(cv["good"]): float(cv.get("carry_kg", 0.0))}]
 	return out
@@ -455,6 +463,13 @@ func carriers() -> Variant:
 			for g: Variant in bk:
 				kg += float(bk[g])
 			out.append({"id": "errand %s" % str(c["id"]), "kg": kg, "cap_kg": MrSim.ERRAND_KG_MAX})
+	for nm: Dictionary in (sim.get("nomad_members") as Array):
+		var nbk: Dictionary = nm.get("basket", {})
+		if not nbk.is_empty():
+			var nkg := 0.0
+			for g2: Variant in nbk:
+				nkg += float(nbk[g2])
+			out.append({"id": "errand %s" % str(nm["id"]), "kg": nkg, "cap_kg": MrSim.ERRAND_KG_MAX})
 	return out
 
 

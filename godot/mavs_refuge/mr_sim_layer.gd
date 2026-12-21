@@ -762,6 +762,18 @@ func _populate_named_citizens_and_households() -> void:
 				bi0 = bj
 		if bi0 >= 0:
 			bed_home[bi0] = "named:" + str(nd0["id"])
+	# Lease IV's refiners sleep by the lease: the GEO_REFINERS beds nearest the enclave (its six bunks among them), a pool
+	# of their own, so a shift is not walked 1.4 km each way from the canopy
+	if not layout.geomancer_enclave.is_empty():
+		var gp_b: Vector3 = layout.geomancer_enclave["pos"]
+		var cand: Array = []
+		for bj2: int in range(bed_list.size()):
+			# (the canopy's pool only, the enclave's bunks in it: the Coterie's beds stay the Coterie's)
+			if str(bed_home[bj2]) == "canopy":
+				cand.append([(bed_list[bj2]["pos"] as Vector3).distance_squared_to(gp_b), bj2])
+		cand.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
+		for kg_i: int in range(mini(GEO_REFINERS, cand.size())):
+			bed_home[int(cand[kg_i][1])] = "geo"
 	beds.beds_open(bed_home)
 
 	for nd: Dictionary in named_defs:
@@ -861,10 +873,12 @@ func _populate_named_citizens_and_households() -> void:
 
 		var in_coterie: bool = ci < COTERIE_VILLAGE_POP
 		var is_izani_quetzal: bool = ci < IZANI_ASSIMILATED_TARGET
-		var is_geo: bool = (not is_izani_quetzal) and (ci >= IZANI_ASSIMILATED_TARGET and ci < IZANI_ASSIMILATED_TARGET + 55)
+		var is_geo: bool = (not is_izani_quetzal) and (ci >= IZANI_ASSIMILATED_TARGET and ci < IZANI_ASSIMILATED_TARGET + GEO_REFINERS)
 
 		var shift: int = 2 if (hhi_c % 12 == 11) else (1 if (hhi_c % 4 == 3) else 0)
-		var bi_c: int = beds.bed_take("coterie" if in_coterie else "canopy")
+		var bi_c: int = beds.bed_take("geo") if is_geo else -1
+		if bi_c < 0:
+			bi_c = beds.bed_take("coterie" if in_coterie else "canopy")
 		# the quarter it works in is the one it sleeps in
 		var works_coterie: bool = in_coterie
 		if bi_c < 0:
@@ -1088,38 +1102,160 @@ const JOB_FIELDS := ["work_pos", "work_pos_b", "role", "trade_key", "work_place"
 const JOB_CELL_M := 24.0
 
 
-## the canopy's jobs of each class (the traders' stalls, the workshops' hands, the riggers' boughs) dealt again, each
-## citizen of the class the nearest job of it left to its household's home: the jobs and each workshop's crew as dealt,
-## only who holds which changes
+## the canopy's jobs dealt by where people live: each fixed job (a trader's stall, a workshop's hand) to the canopy
+## worker of a trade nearest it, the jobs and every workshop's crew as dealt; the rest tend the boughs by their homes
+## (a rigger's two spots on the canopy's walks a stone's throw from home)
+const RIGGER_NEAR_M := [8.0, 24.0]
+const RIGGERS_A_NODE := 3
+## a rigger's place at its node: slot k of RIGGERS_A_NODE on a ring this far out (1.7 m apart)
+const RIGGER_SLOT_R := 1.0
+var _rig_load := {}
+## Lease IV's refiners (the Geomancer households), housed in the beds nearest the enclave
+const GEO_REFINERS := 55
+
+
 func _deal_jobs_near_home() -> void:
-	for cls: String in ["trader", "ws", "rigger"]:
-		var who: Array[int] = []
-		for i: int in range(citizens.size()):
-			if str(citizens[i].get("job", "")) == cls:
-				who.append(i)
-		if who.size() < 2:
+	var who: Array[int] = []
+	var jobs: Array = []
+	for i: int in range(citizens.size()):
+		var cls: String = str(citizens[i].get("job", ""))
+		if not (cls in ["trader", "ws", "rigger"]):
 			continue
-		var jobs: Array = []
-		var grid := {}
-		for k: int in range(who.size()):
-			var c: Dictionary = citizens[who[k]]
+		who.append(i)
+		if cls != "rigger":
 			var jb := {}
 			for f: String in JOB_FIELDS:
-				jb[f] = c[f]
+				jb[f] = citizens[i][f]
+			if cls == "trader":
+				# a trader's two spots by its stalls, each a slot of its own on the walks there (not all on one point)
+				jb["work_pos"] = _slot_near(jb["work_pos"] as Vector3, i)
+				jb["work_pos_b"] = _slot_near(jb["work_pos_b"] as Vector3, i + 7919)
+				jb["pos"] = jb["work_pos"]
 			jobs.append(jb)
-			var cell := _job_cell(c["work_pos"] as Vector3)
-			if not grid.has(cell):
-				grid[cell] = []
-			(grid[cell] as Array).append(k)
-		for i: int in who:
-			var c2: Dictionary = citizens[i]
-			var home: Vector3 = _home_of(c2)
-			var k2: int = _job_take_nearest(grid, jobs, home)
-			if k2 < 0:
-				continue
-			var jb2: Dictionary = jobs[k2]
-			for f2: String in JOB_FIELDS:
-				c2[f2] = jb2[f2]
+	if who.size() < 2:
+		return
+	# the workers' homes in a grid, each taken by the nearest fixed job in turn
+	var homes: Array = []
+	var grid := {}
+	for k: int in range(who.size()):
+		var h: Vector3 = _home_of(citizens[who[k]])
+		homes.append({"work_pos": h})
+		var cell := _job_cell(h)
+		if not grid.has(cell):
+			grid[cell] = []
+		(grid[cell] as Array).append(k)
+	var dealt := {}
+	for jb2: Dictionary in jobs:
+		var k2: int = _job_take_nearest(grid, homes, jb2["work_pos"] as Vector3)
+		if k2 < 0:
+			break
+		var c2: Dictionary = citizens[who[k2]]
+		for f2: String in JOB_FIELDS:
+			c2[f2] = jb2[f2]
+		c2["job"] = "trader" if str(jb2["role"]) == "Market Trader" else "ws"
+		dealt[k2] = true
+	for k3: int in range(who.size()):
+		if dealt.has(k3):
+			continue
+		_rigger_near_home(citizens[who[k3]])
+
+
+## how far from its stall a trader's slot may be, metres, and how far off its level
+const SLOT_NEAR_M := 12.0
+const SLOT_DY_M := 2.5
+## the spacing of the sunflower of spots round a point whose walks are full, metres (and the least gap between two
+## traders' spots); the spots taken, by cell
+const SLOT_SUN_M := 0.75
+var _slot_sun := {}
+
+
+## a slot by `p` on the walks: the node nearest a spot tried round it (a sunflower of tries) with room (RIGGERS_A_NODE
+## to a node, shared with the riggers), slot k on a ring RIGGER_SLOT_R out; `p` itself when there is none
+func _slot_near(p: Vector3, salt: int) -> Vector3:
+	if walk == null:
+		return p
+	for tr: int in range(12):
+		var a2: float = float(tr) * 2.39996 + TAU * MavsRefugeLayout.hash2_i(salt, 151)
+		var r2: float = 1.5 * sqrt(float(tr))
+		var n2: int = walk.nearest_cached(p + Vector3(cos(a2) * r2, 0.0, sin(a2) * r2), [], ROUTE_KY)
+		if n2 < 0 or int(_rig_load.get(n2, 0)) >= RIGGERS_A_NODE:
+			continue
+		var q: Vector3 = walk.pos[n2]
+		if Vector2(q.x - p.x, q.z - p.z).length() > SLOT_NEAR_M or absf(q.y - p.y) > SLOT_DY_M:
+			continue
+		var slot: int = int(_rig_load.get(n2, 0))
+		_rig_load[n2] = slot + 1
+		var sa: float = TAU * (float(slot) / float(RIGGERS_A_NODE) + MavsRefugeLayout.hash2_i(n2, 149))
+		var qs: Vector3 = q + Vector3(cos(sa) * RIGGER_SLOT_R, 0.0, sin(sa) * RIGGER_SLOT_R)
+		_slot_mark(qs)
+		return qs
+	# the walks there full: the first spot of a sunflower round `p` itself (SLOT_SUN_M apart) clear of every spot taken
+	for k: int in range(64):
+		var r3: float = SLOT_SUN_M * sqrt(float(k))
+		var a3: float = float(k) * 2.39996
+		var q3: Vector3 = p + Vector3(cos(a3) * r3, 0.0, sin(a3) * r3)
+		if _slot_clear(q3):
+			_slot_mark(q3)
+			return q3
+	return p
+
+
+func _slot_cell(p: Vector3) -> Vector2i:
+	return Vector2i(int(floor(p.x / SLOT_SUN_M)), int(floor(p.z / SLOT_SUN_M)))
+
+
+## whether no spot taken stands within SLOT_SUN_M of `p` on its level
+func _slot_clear(p: Vector3) -> bool:
+	var cell := _slot_cell(p)
+	for dx: int in range(-1, 2):
+		for dz: int in range(-1, 2):
+			for o: Variant in (_slot_sun.get(cell + Vector2i(dx, dz), []) as Array):
+				var q: Vector3 = o
+				if absf(q.y - p.y) < SLOT_DY_M and Vector2(q.x - p.x, q.z - p.z).length() < SLOT_SUN_M:
+					return false
+	return true
+
+
+func _slot_mark(p: Vector3) -> void:
+	var cell := _slot_cell(p)
+	if not _slot_sun.has(cell):
+		_slot_sun[cell] = []
+	(_slot_sun[cell] as Array).append(p)
+
+
+## a rigger and bough-farmer's two spots on the walks near its home
+func _rigger_near_home(c: Dictionary) -> void:
+	var ci: int = int(c["idx"])
+	var home: Vector3 = _home_of(c)
+	var spots: Array[Vector3] = []
+	for s_i: int in range(2):
+		var a: float = TAU * MavsRefugeLayout.hash2_i(ci, 131 + s_i * 7)
+		var r: float = lerpf(float(RIGGER_NEAR_M[0]), float(RIGGER_NEAR_M[1]), MavsRefugeLayout.hash2_i(ci, 137 + s_i * 7))
+		var p: Vector3 = home + Vector3(cos(a) * r, 0.0, sin(a) * r)
+		if walk != null:
+			# the node nearest a spot with room (at most RIGGERS_A_NODE to one), tried round the home
+			var n: int = -1
+			for tr: int in range(8):
+				var a2: float = a + float(tr) * 0.83
+				var r2: float = r + float(tr) * 3.0
+				var n2: int = walk.nearest_cached(home + Vector3(cos(a2) * r2, 0.0, sin(a2) * r2), [], ROUTE_KY)
+				if n2 >= 0 and int(_rig_load.get(n2, 0)) < RIGGERS_A_NODE:
+					n = n2
+					break
+			if n >= 0:
+				var slot: int = int(_rig_load.get(n, 0))
+				_rig_load[n] = slot + 1
+				var sa: float = TAU * (float(slot) / float(RIGGERS_A_NODE) + MavsRefugeLayout.hash2_i(n, 149))
+				p = walk.pos[n] + Vector3(cos(sa) * RIGGER_SLOT_R, 0.0, sin(sa) * RIGGER_SLOT_R)
+		spots.append(p)
+	c["work_pos"] = spots[0]
+	c["work_pos_b"] = spots[1]
+	c["pos"] = spots[0]
+	c["yaw"] = atan2(spots[1].x - spots[0].x, spots[1].z - spots[0].z)
+	c["role"] = "Canopy Rigger & Bough-Farmer"
+	c["trade_key"] = "farm" if (ci % 3 == 0) else "craft"
+	c["work_place"] = ""
+	c["job"] = "rigger"
 
 
 func _job_cell(p: Vector3) -> Vector2i:
@@ -1457,6 +1593,9 @@ func _total_world_stock(good: String) -> float:
 	# what the citizens carry: a packed meal, an errand's basket
 	for c: Dictionary in citizens:
 		sum_kg += float((c.get("pack", {}) as Dictionary).get(good, 0.0)) + float((c.get("basket", {}) as Dictionary).get(good, 0.0))
+	# a band's trader home from a store with its basket
+	for nm: Dictionary in nomad_members:
+		sum_kg += float((nm.get("basket", {}) as Dictionary).get(good, 0.0))
 	return sum_kg
 
 
@@ -1949,14 +2088,23 @@ func _tick_slice(dt_m: float) -> void:
 	off_bed_sleepers()
 
 
+## how near its pantry a band member stands to eat the band's meal, metres
+const BAND_MEAL_M := 12.0
+
+
 func _serve_household_meal(hh: Dictionary, is_nomad_hh: bool = false) -> void:
+	# (the pantry is filled by the band's trader, walked from a store with a basket: _nomad_errand_step)
 	var pantry: Dictionary = hh["pantry"]
-	# Restock depleted household pantry from Crown Market stalls or Coterie/Canopy kitchens (internal transfer -> 0.00000 drift!)
-	for fg: String in FOOD_GOODS:
-		if float(pantry.get(fg, 0.0)) < 0.45:
-			_restock_pantry_good(pantry, fg, 1.2, _acct_hh(hh))
-	if float(pantry.get("lamp_oil", 0.0)) < 0.10:
-		_restock_pantry_good(pantry, "lamp_oil", 0.5, _acct_hh(hh))
+	# a band eats at its camp: those standing by the pantry then, none if all are away
+	var at_meal: Array = []
+	if is_nomad_hh:
+		var pp: Vector3 = _nomad_pantry_pos(hh)
+		for m0: Variant in (hh["members"] as Array):
+			var nm0: Dictionary = nomad_members[int(m0)]
+			if bool(nm0.get("present", false)) and (nm0["pos"] as Vector3).distance_to(pp) <= BAND_MEAL_M:
+				at_meal.append(int(m0))
+		if at_meal.is_empty():
+			return
 
 	# Pick up to 2 distinct foods (`maxShare = 0.50` anti-monoculture basket -> `2-food = 3x fill` bonus!)
 	var avail_foods: Array[String] = []
@@ -1999,33 +2147,17 @@ func _serve_household_meal(hh: Dictionary, is_nomad_hh: bool = false) -> void:
 	for m_idx_v: Variant in members:
 		var ci_m: int = int(m_idx_v)
 		if is_nomad_hh:
-			if ci_m >= 0 and ci_m < nomad_members.size():
-				var n_nds: Dictionary = nomad_members[ci_m]["needs"]
+			if ci_m in at_meal:
+				var nm_e: Dictionary = nomad_members[ci_m]
+				nm_e["ate_pos"] = nm_e["pos"]
+				nm_e["ate_min"] = clock_min
+				var n_nds: Dictionary = nm_e["needs"]
 				n_nds["eat"] = clampf(float(n_nds["eat"]) + fill_gain, 0.0, 100.0)
 				n_nds["drink"] = clampf(float(n_nds["drink"]) + 24.0, 0.0, 100.0)
 		elif ci_m >= 0 and ci_m < citizens.size():
 			var nds: Dictionary = citizens[ci_m]["needs"]
 			nds["eat"] = clampf(float(nds["eat"]) + fill_gain, 0.0, 100.0)
 			nds["drink"] = clampf(float(nds["drink"]) + 24.0, 0.0, 100.0)
-
-
-func _restock_pantry_good(pantry: Dictionary, good: String, want_kg: float, acct: String = "") -> void:
-	for ms: Dictionary in interiors.market_stalls:
-		if str(ms["good"]) == good and float(ms["stock_kg"]) >= want_kg:
-			ms["stock_kg"] = float(ms["stock_kg"]) - want_kg
-			pantry[good] = float(pantry.get(good, 0.0)) + want_kg
-			metrics["market_sales"] = int(metrics["market_sales"]) + 1
-			if acct != "":
-				_pay(acct, MARKET_TILL, want_kg * get_unit_price(good) * MARKET_DUES, "market dues")
-			return
-	for hid_k: Variant in holds.keys():
-		var hd: Dictionary = holds[hid_k]
-		var st: Dictionary = hd["stocks"]
-		if float(st.get(good, 0.0)) >= want_kg + 4.0:
-			st[good] = float(st[good]) - want_kg
-			pantry[good] = float(pantry.get(good, 0.0)) + want_kg
-			hd["dirty"] = true
-			return
 
 
 # ---------------------------------------------------------------------------
@@ -2157,12 +2289,51 @@ func _step_daily_clothes_wear() -> void:
 	_consume_world_hold_good("fungus_ale", 2.40, "ale")
 
 
+## how near a hold someone must be at work or eating for the beasts' feed, the tools' wear or the ale to come from it
+const USE_NEAR_M := 30.0
+var _users_min: float = -1.0
+var _users_grid := {}
+
+
+## the cells (USE_NEAR_M on a side) of those at work, eating or drinking now, rebuilt once a minute
+func _users_now() -> Dictionary:
+	if _users_min == clock_min:
+		return _users_grid
+	_users_min = clock_min
+	_users_grid = {}
+	for c: Dictionary in citizens:
+		if str(c.get("act", "")) in ["WORK", "EAT", "DRINK"] and not bool(c.get("moving", false)):
+			var p: Vector3 = c["pos"]
+			var cell := Vector2i(int(floor(p.x / USE_NEAR_M)), int(floor(p.z / USE_NEAR_M)))
+			if not _users_grid.has(cell):
+				_users_grid[cell] = []
+			(_users_grid[cell] as Array).append(p)
+	return _users_grid
+
+
+func _someone_at(p: Vector3) -> bool:
+	var g: Dictionary = _users_now()
+	var cell := Vector2i(int(floor(p.x / USE_NEAR_M)), int(floor(p.z / USE_NEAR_M)))
+	for dx: int in range(-1, 2):
+		for dz: int in range(-1, 2):
+			for q: Variant in (g.get(cell + Vector2i(dx, dz), []) as Array):
+				if Vector2((q as Vector3).x - p.x, (q as Vector3).z - p.z).length() < USE_NEAR_M:
+					return true
+	return false
+
+
+## a good used up from the stores (the beasts' feed, the tools' wear, the ale): only from a store with someone at work or
+## eating by it, the groom, the hand or the drinker, and the beasts never from a kitchen's pantry
 func _consume_world_hold_good(good: String, want_kg: float, tag: String) -> void:
 	var rem: float = want_kg
 	for hid_k: Variant in holds.keys():
 		if rem <= 1e-4:
 			break
 		var hd: Dictionary = holds[hid_k]
+		if tag == "beast_feed" and str(hd["kind"]) == "kitchen":
+			continue
+		if float((hd["stocks"] as Dictionary).get(good, 0.0)) <= 2.0 or not _someone_at(hd["pos"] as Vector3):
+			continue
 		var st: Dictionary = hd["stocks"]
 		var cur: float = float(st.get(good, 0.0))
 		if cur > 2.0:
@@ -2306,6 +2477,8 @@ func _step_porters_sim(dt_m: float) -> void:
 				pt["wait"] = PORTER_DWELL_MIN
 			else:
 				pt.erase("leg")
+				# back at the lift top or the path's end: the load set down a moment before the next stretch
+				pt["wait"] = PORTER_DWELL_MIN
 			continue
 		var plen: float = float(pt["len"])
 		var dir_f: float = float(pt["dir"])
@@ -2389,6 +2562,8 @@ func _porter_land(pt: Dictionary) -> void:
 	elif _deposit_porter_to_stall_or_hold(g, carry_kg):
 		put = carry_kg
 	if put <= 0.0:
+		# nowhere with room for it: it stands with the load and looks again
+		pt["wait"] = PORTER_IDLE_MIN
 		return
 	in_transit_stock[g] = maxf(0.0, float(in_transit_stock.get(g, 0.0)) - put)
 	var ld: Dictionary = cr["load"]
@@ -2404,10 +2579,15 @@ func _porter_land(pt: Dictionary) -> void:
 	pt["carry_kg"] = KTownCarry.load_kg(ld)
 
 
-## the id of the hold nearest `at` that has a porter's order of a good (leaving 2 kg), or ""
+## how far a porter walks from its lift top to fetch an order from a hold, metres (a good kept farther off waits for
+## the convoys, and its want stays on the book)
+const PORTER_FETCH_M := 320.0
+
+
+## the id of the hold within PORTER_FETCH_M of `at` nearest it that has a porter's order of a good (leaving 2 kg), or ""
 func _nearest_hold_with(good: String, at: Vector3) -> String:
 	var best := ""
-	var bd: float = INF
+	var bd: float = PORTER_FETCH_M * PORTER_FETCH_M
 	for hid_k: Variant in holds.keys():
 		var hd: Dictionary = holds[hid_k]
 		if float((hd["stocks"] as Dictionary).get(good, 0.0)) < 2.0 + KTownCarry.MIN_ORDER:
@@ -2677,6 +2857,63 @@ func _update_citizen_poses_for_hour(hr: float, dt_m: float = 0.0) -> void:
 	_update_nomad_poses_for_hour(hr, dt_m)
 
 
+## where a band keeps its provisions: by its first member's bed, in the camp
+func _nomad_pantry_pos(nhh: Dictionary) -> Vector3:
+	var mem: Array = nhh["members"]
+	if mem.is_empty() or int(mem[0]) >= nomad_members.size():
+		return Vector3.ZERO
+	return (nomad_members[int(mem[0])] as Dictionary)["bed_pos"] as Vector3
+
+
+## the band's trader keeps its pantry: short of a day's food, it walks to the nearest store with food, buys a basket
+## and walks it back to the camp (true while it is on the errand)
+func _nomad_errand_step(nm: Dictionary, step: float) -> bool:
+	var nhh: Dictionary = nomad_households[int(nm["nhh_idx"])]
+	if not nm.has("basket"):
+		nm["basket"] = {}
+	var bk: Dictionary = nm["basket"]
+	var er: Dictionary = nm.get("errand", {})
+	if er.is_empty():
+		if _kg_in(bk) > 1e-4:
+			er = {"phase": "home"}
+		else:
+			var short: bool = _food_in(nhh["pantry"] as Dictionary) < HUMAN_DAILY_FOOD_KG * float(maxi(1, (nhh["members"] as Array).size()))
+			if not short or clock_min - float(nm.get("errand_try", -INF)) < 60.0:
+				return false
+			var src: Dictionary = _food_source(nm["pos"] as Vector3, _errand_kg(nhh))
+			if src.is_empty():
+				nm["errand_try"] = clock_min
+				return false
+			er = {"phase": "buy", "src": src}
+		nm["errand"] = er
+	nm["outdoor"] = true
+	if str(er["phase"]) == "buy":
+		nm["act"] = "BUY"
+		if float(er.get("until", -1.0)) >= 0.0:
+			# at the store, buying (KGamePace.ACT_MIN BUY)
+			nm["moving"] = false
+			if clock_min >= float(er["until"]):
+				nm["errand"] = {"phase": "home"}
+			return true
+		if _route_step(nm, (er["src"] as Dictionary)["pos"] as Vector3, step):
+			_buy_into(bk, nhh, er["src"] as Dictionary)
+			if _kg_in(bk) <= 1e-4:
+				# the store had nothing left: not tried again within the hour
+				nm["errand_try"] = clock_min
+				nm["errand"] = {}
+				return false
+			er["until"] = clock_min + float(KGamePace.ACT_MIN.get("BUY", 12.0))
+		return true
+	nm["act"] = "HOME"
+	if _route_step(nm, _nomad_pantry_pos(nhh), step):
+		var pantry: Dictionary = nhh["pantry"]
+		for g: Variant in bk:
+			pantry[str(g)] = float(pantry.get(str(g), 0.0)) + float(bk[g])
+		bk.clear()
+		nm["errand"] = {}
+	return true
+
+
 func _update_nomad_poses_for_hour(hr: float, dt_m: float = 0.0) -> void:
 	var max_step: float = minf(WALK_M_SIM_MIN * dt_m, 3.6) if dt_m > 0.0 else 1e9
 	var routed: bool = walk != null and dt_m > 0.0
@@ -2716,6 +2953,8 @@ func _update_nomad_poses_for_hour(hr: float, dt_m: float = 0.0) -> void:
 			nm["moving"] = false
 			nm["outdoor"] = false
 		else:
+			if routed and int(nm.get("member_role_idx", -1)) == 2 and _nomad_errand_step(nm, max_step):
+				continue
 			nm["act"] = "SOCIALIZE" if want_soc_nomad else "WORK"
 			var sub_nm: bool = fposmod(clock_min * 0.17 + float(int(nm["nomad_idx"])) * 0.31, 1.0) > 0.62
 			if routed:
@@ -2926,9 +3165,12 @@ func _food_source(at: Vector3, want: float) -> Dictionary:
 
 ## the errand at the store: the household's food taken up into the basket (a stall's sale paid, its dues to the till)
 func _errand_buy(c: Dictionary, src: Dictionary) -> void:
-	var hh: Dictionary = households[int(c["hh_id"])]
+	_buy_into(c["basket"] as Dictionary, households[int(c["hh_id"])], src)
+
+
+## a household's (or a band's) food bought at a store into a basket: a stall's sale paid, its dues to the till
+func _buy_into(bk: Dictionary, hh: Dictionary, src: Dictionary) -> void:
 	var want: float = _errand_kg(hh)
-	var bk: Dictionary = c["basket"]
 	if str(src["kind"]) == "stall":
 		for ms: Dictionary in interiors.market_stalls:
 			if str(ms["id"]) != str(src["id"]):
@@ -3211,11 +3453,16 @@ func _eat_packed(c: Dictionary, from: String = "pack") -> bool:
 
 
 ## a social hour's bench, one in twenty-four (`""` kept on a miss so the town never rescans its seats)
-func _seat_take(c: Dictionary, tgt: Vector3) -> void:
+## how far from where a socialiser stands a seat is taken, metres
+const SEAT_STEP_M := 4.0
+
+
+func _seat_take(c: Dictionary, _tgt: Vector3) -> void:
 	var cid_s: String = str(c["id"])
 	if seats_reg == null or _seat_claims.has(cid_s) or int(c["idx"]) % 24 != 0:
 		return
-	var sid: String = str(seats_reg.call("find", "social", tgt, "", 6.5))
+	# a seat within a step or two of where it stands (sat in from there: no jump past a minute's walk, C1)
+	var sid: String = str(seats_reg.call("find", "social", c["pos"] as Vector3, "", SEAT_STEP_M))
 	if sid != "" and bool(seats_reg.call("claim", sid, cid_s)):
 		var sf: Dictionary = seats_reg.call("frame", sid, "social", 2.0)
 		_seat_claims[cid_s] = str(sf.get("clip", "ual_sit_talk"))
