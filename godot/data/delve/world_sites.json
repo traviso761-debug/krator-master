@@ -714,24 +714,102 @@
      "wall": "w"
     },
     {
-     "id": "as-ward:isolation:anr_grow_tank:1",
+     "id": "as-ward:isolation:anr_gowning_bench:1",
+     "site": "as-ward",
+     "cell": "isolation",
+     "key": "anr_gowning_bench",
+     "v": 1,
+     "at": [
+      -20.6,
+      0,
+      10.65
+     ],
+     "ry": 0,
+     "size": [
+      2.2,
+      2.1,
+      0.7
+     ],
+     "place": "wall",
+     "wall": "n"
+    },
+    {
+     "id": "as-ward:isolation:anr_grow_tank:2",
      "site": "as-ward",
      "cell": "isolation",
      "key": "anr_grow_tank",
      "v": 0,
      "at": [
-      -21.1,
+      -9.9,
       0,
       10.9
      ],
-     "ry": 0,
+     "ry": -1.5708,
      "size": [
       1.2,
       2.4,
       1.2
      ],
      "place": "wall",
-     "wall": "n"
+     "wall": "e"
+    },
+    {
+     "id": "as-ward:isolation:anr_grow_tank:3",
+     "site": "as-ward",
+     "cell": "isolation",
+     "key": "anr_grow_tank",
+     "v": 1,
+     "at": [
+      -22.1,
+      0,
+      21.1
+     ],
+     "ry": 3.1416,
+     "size": [
+      1.2,
+      2.4,
+      1.2
+     ],
+     "place": "wall",
+     "wall": "s"
+    },
+    {
+     "id": "as-ward:isolation:anr_operator_seat:4",
+     "site": "as-ward",
+     "cell": "isolation",
+     "key": "anr_operator_seat",
+     "v": 0,
+     "at": [
+      -12.006,
+      0,
+      12.712
+     ],
+     "ry": 1.5708,
+     "size": [
+      0.62,
+      1,
+      0.62
+     ],
+     "place": "floor"
+    },
+    {
+     "id": "as-ward:isolation:anr_ceiling_fall:5",
+     "site": "as-ward",
+     "cell": "isolation",
+     "key": "anr_ceiling_fall",
+     "v": 0,
+     "at": [
+      -14.672,
+      0,
+      14.199
+     ],
+     "ry": 3.1416,
+     "size": [
+      2.4,
+      0.7,
+      1.8
+     ],
+     "place": "floor"
     },
     {
      "id": "as-ward:terrace:dv_brazier:0",
@@ -1844,24 +1922,82 @@
      "wall": "s"
     },
     {
-     "id": "as-stacks:hall4:anr_fan_panel:3",
+     "id": "as-stacks:hall4:anr_clock_rack:3",
+     "site": "as-stacks",
+     "cell": "hall4",
+     "key": "anr_clock_rack",
+     "v": 1,
+     "at": [
+      4.7,
+      0,
+      8.15
+     ],
+     "ry": 1.5708,
+     "size": [
+      1.2,
+      2,
+      0.8
+     ],
+     "place": "wall",
+     "wall": "w"
+    },
+    {
+     "id": "as-stacks:hall4:anr_fan_panel:4",
      "site": "as-stacks",
      "cell": "hall4",
      "key": "anr_fan_panel",
      "v": 0,
      "at": [
-      4.6,
+      6.55,
       0,
-      8.3
+      6.6
      ],
-     "ry": 1.5708,
+     "ry": 0,
      "size": [
       1.5,
       2.2,
       0.6
      ],
      "place": "wall",
-     "wall": "w"
+     "wall": "n"
+    },
+    {
+     "id": "as-stacks:hall4:anr_cable_drum:5",
+     "site": "as-stacks",
+     "cell": "hall4",
+     "key": "anr_cable_drum",
+     "v": 0,
+     "at": [
+      15.686,
+      0,
+      9.136
+     ],
+     "ry": 1.5708,
+     "size": [
+      1.4,
+      1.45,
+      0.9
+     ],
+     "place": "floor"
+    },
+    {
+     "id": "as-stacks:hall4:dv_remains:6",
+     "site": "as-stacks",
+     "cell": "hall4",
+     "key": "dv_remains",
+     "v": 0,
+     "at": [
+      14.37,
+      0,
+      10.382
+     ],
+     "ry": 1.5708,
+     "size": [
+      1.9,
+      0.3,
+      0.9
+     ],
+     "place": "floor"
     },
     {
      "id": "as-stacks:firn:dv_watch_shelter:0",
@@ -3523,13 +3659,113 @@
      "place": "floor"
     },
     {
+     "id": "as-candles:valves:anr_valve_manifold:0",
+     "site": "as-candles",
+     "cell": "valves",
+     "key": "anr_valve_manifold",
+     "v": 0,
+     "at": [
+      -36.7,
+      0,
+      -64.475
+     ],
+     "ry": 0,
+     "size": [
+      2,
+      2,
+      0.45
+     ],
+     "place": "wall",
+     "wall": "n"
+    },
+    {
+     "id": "as-candles:valves:anr_valve_manifold:1",
+     "site": "as-candles",
+     "cell": "valves",
+     "key": "anr_valve_manifold",
+     "v": 0,
+     "at": [
+      -36.7,
+      0,
+      -59.525
+     ],
+     "ry": 3.1416,
+     "size": [
+      2,
+      2,
+      0.45
+     ],
+     "place": "wall",
+     "wall": "s"
+    },
+    {
+     "id": "as-candles:valves:anr_pump_set:2",
+     "site": "as-candles",
+     "cell": "valves",
+     "key": "anr_pump_set",
+     "v": 0,
+     "at": [
+      -34.25,
+      0,
+      -59.9
+     ],
+     "ry": 3.1416,
+     "size": [
+      2.4,
+      1.6,
+      1.2
+     ],
+     "place": "wall",
+     "wall": "s"
+    },
+    {
+     "id": "as-candles:valves:anr_hazard_placard:3",
+     "site": "as-candles",
+     "cell": "valves",
+     "key": "anr_hazard_placard",
+     "v": 0,
+     "at": [
+      -37.68,
+      0,
+      -63.65
+     ],
+     "ry": 1.5708,
+     "size": [
+      0.6,
+      0.6,
+      0.04
+     ],
+     "place": "wall",
+     "wall": "w"
+    },
+    {
      "id": "as-candles:store:anr_parts_bin:0",
      "site": "as-candles",
      "cell": "store",
      "key": "anr_parts_bin",
      "v": 0,
      "at": [
-      3.9,
+      3.65,
+      0,
+      -84.1
+     ],
+     "ry": 1.5708,
+     "size": [
+      1.2,
+      0.9,
+      0.7
+     ],
+     "place": "wall",
+     "wall": "w"
+    },
+    {
+     "id": "as-candles:store:anr_parts_bin:1",
+     "site": "as-candles",
+     "cell": "store",
+     "key": "anr_parts_bin",
+     "v": 1,
+     "at": [
+      4.9,
       0,
       -84.35
      ],
@@ -3543,44 +3779,24 @@
      "wall": "n"
     },
     {
-     "id": "as-candles:store:anr_parts_bin:1",
-     "site": "as-candles",
-     "cell": "store",
-     "key": "anr_parts_bin",
-     "v": 1,
-     "at": [
-      16.35,
-      0,
-      -84.1
-     ],
-     "ry": -1.5708,
-     "size": [
-      1.2,
-      0.9,
-      0.7
-     ],
-     "place": "wall",
-     "wall": "e"
-    },
-    {
      "id": "as-candles:store:anr_tool_bench:2",
      "site": "as-candles",
      "cell": "store",
      "key": "anr_tool_bench",
      "v": 0,
      "at": [
-      4.4,
+      16.275,
       0,
-      -75.725
+      -83.6
      ],
-     "ry": 3.1416,
+     "ry": -1.5708,
      "size": [
       2.2,
       2.1,
       0.85
      ],
      "place": "wall",
-     "wall": "s"
+     "wall": "e"
     },
     {
      "id": "as-candles:store:anr_hand_winch:3",
@@ -5469,15 +5685,93 @@
      "place": "floor"
     },
     {
-     "id": "as-nest:deck:anr_ceiling_fall:5",
+     "id": "as-nest:deck:anr_parts_bin:5",
+     "site": "as-nest",
+     "cell": "deck",
+     "key": "anr_parts_bin",
+     "v": 1,
+     "at": [
+      7.032,
+      0,
+      0.341
+     ],
+     "ry": 4.7124,
+     "size": [
+      1.2,
+      0.9,
+      0.7
+     ],
+     "place": "floor"
+    },
+    {
+     "id": "as-nest:deck:anr_cable_drum:6",
+     "site": "as-nest",
+     "cell": "deck",
+     "key": "anr_cable_drum",
+     "v": 0,
+     "at": [
+      -6.71,
+      0,
+      -1.221
+     ],
+     "ry": 1.5708,
+     "size": [
+      1.4,
+      1.45,
+      0.9
+     ],
+     "place": "floor"
+    },
+    {
+     "id": "as-nest:deck:anr_wasp_cradle:7",
+     "site": "as-nest",
+     "cell": "deck",
+     "key": "anr_wasp_cradle",
+     "v": 1,
+     "at": [
+      -12.25,
+      0,
+      7.25
+     ],
+     "ry": 3.1416,
+     "size": [
+      1.4,
+      2.2,
+      0.9
+     ],
+     "place": "wall",
+     "wall": "s"
+    },
+    {
+     "id": "as-nest:deck:anr_wasp_cradle:8",
+     "site": "as-nest",
+     "cell": "deck",
+     "key": "anr_wasp_cradle",
+     "v": 0,
+     "at": [
+      -16.25,
+      0,
+      -5.25
+     ],
+     "ry": 1.5708,
+     "size": [
+      1.4,
+      2.2,
+      0.9
+     ],
+     "place": "wall",
+     "wall": "w"
+    },
+    {
+     "id": "as-nest:deck:anr_ceiling_fall:9",
      "site": "as-nest",
      "cell": "deck",
      "key": "anr_ceiling_fall",
      "v": 0,
      "at": [
-      6.782,
+      10.431,
       0,
-      0.308
+      -0.622
      ],
      "ry": 4.7124,
      "size": [
@@ -5488,17 +5782,17 @@
      "place": "floor"
     },
     {
-     "id": "as-nest:deck:dv_remains:6",
+     "id": "as-nest:deck:dv_remains:10",
      "site": "as-nest",
      "cell": "deck",
      "key": "dv_remains",
      "v": 0,
      "at": [
-      -6.71,
+      -4.118,
       0,
-      -1.171
+      3.251
      ],
-     "ry": 1.5708,
+     "ry": 4.7124,
      "size": [
       1.9,
       0.3,
@@ -8075,24 +8369,82 @@
      "wall": "n"
     },
     {
-     "id": "as-larder:vault3:anr_console_bank:3",
+     "id": "as-larder:vault3:anr_grow_tank:3",
+     "site": "as-larder",
+     "cell": "vault3",
+     "key": "anr_grow_tank",
+     "v": 1,
+     "at": [
+      -27.9,
+      0,
+      -3.1
+     ],
+     "ry": -1.5708,
+     "size": [
+      1.2,
+      2.4,
+      1.2
+     ],
+     "place": "wall",
+     "wall": "e"
+    },
+    {
+     "id": "as-larder:vault3:anr_console_bank:4",
      "site": "as-larder",
      "cell": "vault3",
      "key": "anr_console_bank",
      "v": 2,
      "at": [
-      -27.75,
+      -42,
       0,
-      -2.5
+      6.25
      ],
-     "ry": -1.5708,
+     "ry": 3.1416,
      "size": [
       2.4,
       1.7,
       0.9
      ],
      "place": "wall",
-     "wall": "e"
+     "wall": "s"
+    },
+    {
+     "id": "as-larder:vault3:anr_parts_bin:5",
+     "site": "as-larder",
+     "cell": "vault3",
+     "key": "anr_parts_bin",
+     "v": 0,
+     "at": [
+      -34.379,
+      0,
+      3.136
+     ],
+     "ry": 4.7124,
+     "size": [
+      1.2,
+      0.9,
+      0.7
+     ],
+     "place": "floor"
+    },
+    {
+     "id": "as-larder:vault3:anr_ceiling_fall:6",
+     "site": "as-larder",
+     "cell": "vault3",
+     "key": "anr_ceiling_fall",
+     "v": 0,
+     "at": [
+      -32.986,
+      0,
+      -0.881
+     ],
+     "ry": 3.1416,
+     "size": [
+      2.4,
+      0.7,
+      1.8
+     ],
+     "place": "floor"
     },
     {
      "id": "as-larder:apron:dv_watch_shelter:0",
