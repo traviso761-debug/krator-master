@@ -7,6 +7,7 @@ extends RefCounted
 
 const KRand := preload("res://tests/rand/krand.gd")
 const OrganicLoft := preload("res://krator/organic_loft.gd")
+const KLPlantSwap := preload("res://krator/lplant/lplant_swap.gd")
 
 const ALL_SPECIES: Array[String] = [
 	# Iconic farmed & seep native crop (strictly `wet >= 0.55`!) (1)
@@ -247,13 +248,17 @@ static func build_species_stage_mesh(sp: String, stage_idx: int, mats: Dictionar
 	return mg
 
 
-static func build_all_prototypes(mats: Dictionary) -> Dictionary:
+static func build_all_prototypes(mats: Dictionary, allow_lplant: bool = true) -> Dictionary:
 	var out: Dictionary = {}
 	for sp: String in ALL_SPECIES:
 		var arr: Array[ArrayMesh] = []
 		for si: int in range(5):
 			arr.append(build_species_stage_mesh(sp, si, mats))
 		out[sp] = arr
+	if allow_lplant:
+		var lp_keys := KLPlantSwap.wanted("gp")
+		if not lp_keys.is_empty():
+			KLPlantSwap.swap_nested_stage_meshes(out, KLPlantSwap.keys_for(lp_keys, "gp."), "gp", 7)
 	return out
 
 

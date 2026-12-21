@@ -740,6 +740,33 @@ func _flat_to_parts_lib(flat_protos: Dictionary, species_keys: Array) -> Diction
 	return {"protos": protos, "by_species": by_sp}
 
 
+func _nested_to_parts_lib(nested_protos: Dictionary, species_keys: Array) -> Dictionary:
+	var protos := {}
+	var by_sp := {}
+	for sp_v: Variant in species_keys:
+		var sp := str(sp_v)
+		if not nested_protos.has(sp):
+			continue
+		var entry: Variant = nested_protos[sp]
+		var m: ArrayMesh = null
+		if entry is Dictionary:
+			m = (entry as Dictionary).get("mature", null) as ArrayMesh
+		elif entry is Array and (entry as Array).size() > 3:
+			m = (entry as Array)[3] as ArrayMesh
+		if m == null or m.get_surface_count() == 0:
+			continue
+		var pk := "old_nested|" + sp
+		var parts: Array = []
+		for s in m.get_surface_count():
+			var one := ArrayMesh.new()
+			one.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, m.surface_get_arrays(s))
+			parts.append({"mesh": one, "material": m.surface_get_material(s)})
+		var ab := m.get_aabb()
+		protos[pk] = {"H": ab.end.y, "crown_r": maxf(ab.size.x, ab.size.z) * 0.5, "parts": parts}
+		by_sp[sp] = {"stages": {"mature": [pk]}, "hero": [pk], "mid": []}
+	return {"protos": protos, "by_species": by_sp}
+
+
 func _load_old_survey_lib(pfx_name: String) -> Dictionary:
 	var repo := ProjectSettings.globalize_path("res://..").simplify_path().trim_suffix("/")
 	var protos := {}
@@ -785,6 +812,64 @@ func _load_old_survey_lib(pfx_name: String) -> Dictionary:
 		"fb":
 			# Firebliss originals live in exported world.json buckets/items; render KLPLANT on the left cleanly without fake placeholder
 			return {"protos": {}, "by_species": {}}
+		"rs":
+			var RsLandforms := preload("res://ring_sea_hyperjungle/rs_materials_and_landforms.gd")
+			var RsFlora := preload("res://ring_sea_hyperjungle/rs_flora.gd")
+			var rs_mats: Dictionary = RsLandforms.build_all_materials(repo, {})
+			var rs_nested := {}
+			RsFlora.build_all_prototypes(rs_nested, rs_mats, false)
+			var rs_s: Script = load("res://krator/lplant/lplant_ringsea.gd")
+			return _nested_to_parts_lib(rs_nested, rs_s.call("keys"))
+		"cd":
+			var CdFlora := preload("res://crater_drylands/cd_flora_and_landforms.gd")
+			var cd_mats: Dictionary = CdFlora.build_materials(repo, {})
+			var cd_nested := {}
+			CdFlora.build_all_prototypes(cd_nested, cd_mats, false)
+			var cd_s: Script = load("res://krator/lplant/lplant_crater.gd")
+			return _nested_to_parts_lib(cd_nested, cd_s.call("keys"))
+		"eh":
+			var EhLook := preload("res://ehighlands/eh_region_look.gd")
+			var EhFlora := preload("res://ehighlands/eh_flora_and_landforms.gd")
+			var eh_lk: Node3D = EhLook.new()
+			eh_lk.call("_ensure_materials")
+			var eh_mats: Dictionary = eh_lk.get("_mats")
+			var eh_nested: Dictionary = EhFlora.build_all_prototypes(eh_mats, false)
+			eh_lk.free()
+			var eh_s: Script = load("res://krator/lplant/lplant_ehighlands.gd")
+			return _nested_to_parts_lib(eh_nested, eh_s.call("keys"))
+		"gp":
+			var GpLook := preload("res://godstep/gp_region_look.gd")
+			var GpFlora := preload("res://godstep/gp_flora_and_landforms.gd")
+			var gp_lk: Node3D = GpLook.new()
+			gp_lk.call("_ensure_assets")
+			var gp_mats: Dictionary = gp_lk.get("_mats")
+			var gp_nested: Dictionary = GpFlora.build_all_prototypes(gp_mats, false)
+			gp_lk.free()
+			var gp_s: Script = load("res://krator/lplant/lplant_godstep.gd")
+			return _nested_to_parts_lib(gp_nested, gp_s.call("keys"))
+		"sr":
+			var SrFlora := preload("res://savannah_rim/sr_flora_and_landforms.gd")
+			var sr_mats: Dictionary = SrFlora.build_materials(repo, {})
+			var sr_nested := {}
+			SrFlora.build_all_prototypes(sr_nested, sr_mats, false)
+			var sr_s: Script = load("res://krator/lplant/lplant_savannah.gd")
+			return _nested_to_parts_lib(sr_nested, sr_s.call("keys"))
+		"nc":
+			var NcFlora := preload("res://necanyons/nc_flora_and_traps.gd")
+			var fl_m := StandardMaterial3D.new()
+			fl_m.vertex_color_use_as_albedo = true
+			fl_m.roughness = 0.85
+			fl_m.metallic = 0.0
+			fl_m.metallic_specular = 0.11
+			fl_m.cull_mode = BaseMaterial3D.CULL_DISABLED
+			fl_m.emission_enabled = false
+			var lure_m := StandardMaterial3D.new()
+			lure_m.albedo_color = Color(0.24, 0.54, 0.34)
+			lure_m.roughness = 0.76
+			lure_m.emission_enabled = false
+			var nc_nested: Dictionary = NcFlora.build_all_species_prototypes(fl_m, lure_m, false)
+			var nc_s: Script = load("res://krator/lplant/lplant_necanyons.gd")
+			return _nested_to_parts_lib(nc_nested, nc_s.call("keys"))
 	return {"protos": {}, "by_species": {}}
 
 
@@ -888,6 +973,11 @@ func _lineup_biome(pfx_name: String, row_offset_rad: float = 0.0) -> void:
 				ex_m = (parts0[0] as Dictionary).get("mesh") as ArrayMesh
 				ex_mat = (parts0[0] as Dictionary).get("material") as Material
 				y_lift = 0.48
+		elif pfx_name == "sr" and str(r["key"]) == "combtree_beehives" and r["kpk"] != "":
+			var parts_sr: Array = (kprotos[r["kpk"]] as Dictionary).get("parts", [])
+			if parts_sr.size() > 2:
+				ex_m = (parts_sr[2] as Dictionary).get("mesh") as ArrayMesh
+				ex_mat = (parts_sr[2] as Dictionary).get("material") as Material
 		_attach_lplant_node(hl, str(r["pname"]), r["lp"] as Dictionary, 1.0, y_lift, ex_m, ex_mat)
 		if r["kpk"] != "":
 			var hr := Node3D.new()

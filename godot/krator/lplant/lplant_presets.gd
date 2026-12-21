@@ -164,6 +164,12 @@ const SURVEY_SCRIPTS := {
 	"rr.": "res://krator/lplant/lplant_riftrim.gd",
 	"tb.": "res://krator/lplant/lplant_tectonic.gd",
 	"fb.": "res://krator/lplant/lplant_firebliss.gd",
+	"rs.": "res://krator/lplant/lplant_ringsea.gd",
+	"cd.": "res://krator/lplant/lplant_crater.gd",
+	"eh.": "res://krator/lplant/lplant_ehighlands.gd",
+	"gp.": "res://krator/lplant/lplant_godstep.gd",
+	"sr.": "res://krator/lplant/lplant_savannah.gd",
+	"nc.": "res://krator/lplant/lplant_necanyons.gd",
 }
 
 

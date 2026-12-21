@@ -19,6 +19,7 @@ extends RefCounted
 
 const KRand := preload("res://tests/rand/krand.gd")
 const TbFlora := preload("res://tectonic_basin/tb_flora.gd")
+const KLPlantSwap := preload("res://krator/lplant/lplant_swap.gd")
 
 const STAGES := ["seedling", "sapling", "juvenile", "mature", "veteran"]
 
@@ -64,7 +65,7 @@ const STAGE_HEIGHT_MULT := {
 }
 
 
-static func build_all_prototypes(protos: Dictionary, mats: Dictionary) -> void:
+static func build_all_prototypes(protos: Dictionary, mats: Dictionary, allow_lplant: bool = true) -> void:
 	protos.clear()
 	for sp: String in ALL_SPECIES:
 		var stage_map: Dictionary = {}
@@ -72,6 +73,10 @@ static func build_all_prototypes(protos: Dictionary, mats: Dictionary) -> void:
 			var st_name: String = STAGES[st_idx]
 			stage_map[st_name] = _build_species_stage_mesh(sp, st_name, st_idx, mats)
 		protos[sp] = stage_map
+	if allow_lplant:
+		var lp_keys := KLPlantSwap.wanted("rs")
+		if not lp_keys.is_empty():
+			KLPlantSwap.swap_nested_stage_meshes(protos, KLPlantSwap.keys_for(lp_keys, "rs."), "rs", 7)
 
 
 # ==============================================================================

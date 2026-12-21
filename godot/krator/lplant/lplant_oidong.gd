@@ -87,6 +87,32 @@ const MEAN := {
 	"card.apricot.whorl": Vector3(0.375, 0.241, 0.121),
 	"card.orchard.small": Vector3(0.664, 0.584, 0.445),
 	"card.heath.whorl": Vector3(0.190, 0.158, 0.052),
+	# Measured linear RGB means for Wave-2 surveyed-biome namespaces (rs/cd/eh/gp/sr/nc)
+	"bark.ironbark": Vector3(0.116, 0.054, 0.031),
+	"bark.prismgum": Vector3(0.314, 0.214, 0.105),
+	"bark.lava.charred": Vector3(0.118, 0.044, 0.029),
+	"bark.bark_bluegum": Vector3(0.107, 0.078, 0.054),
+	"bark.tualang": Vector3(0.421, 0.395, 0.382),
+	"bark.bloodwood": Vector3(0.127, 0.063, 0.047),
+	"bark.madrone": Vector3(0.444, 0.220, 0.103),
+	"bark.mahogany": Vector3(0.190, 0.075, 0.035),
+	"bark.kapok": Vector3(0.380, 0.301, 0.242),
+	"card.prismgum": Vector3(0.061, 0.119, 0.021),
+	"card.leaf.miombo": Vector3(0.408, 0.090, 0.033),
+	"card.blade.pyre": Vector3(0.120, 0.028, 0.010),
+	"card.beech.southern": Vector3(0.224, 0.197, 0.049),
+	"card.bellfir": Vector3(0.144, 0.243, 0.203),
+	"card.ragleaf": Vector3(0.101, 0.104, 0.028),
+	"card.heartleaf": Vector3(0.191, 0.327, 0.062),
+	"card.umbrella.plate": Vector3(0.175, 0.179, 0.051),
+	"card.lichen": Vector3(0.448, 0.263, 0.098),
+	"card.mahogany": Vector3(0.107, 0.157, 0.035),
+	"card.osmanthus": Vector3(0.217, 0.174, 0.043),
+	"card.croptree.glossy": Vector3(0.083, 0.148, 0.038),
+	"card.baobab": Vector3(0.086, 0.195, 0.018),
+	"card.ironbark": Vector3(0.071, 0.103, 0.018),
+	"card.ghostwood": Vector3(0.344, 0.410, 0.019),
+	"card.blossom": Vector3(0.500, 0.409, 0.291),
 }
 
 ## Species kept as the kit's / old builder's (owner ruling 2026-12-20):
@@ -437,6 +463,8 @@ static func build_from_record(S: Dictionary, pname: String, sp_key: String) -> D
 		pr = _dragon(S)
 	elif habit == "krumm":
 		pr = _krumm(S)
+	elif habit == "helix":
+		pr = _helix(S)
 	else:
 		pr = _spread(S, habit)
 	pr["name"] = pname
@@ -555,6 +583,10 @@ static func _spread(S: Dictionary, habit: String) -> Dictionary:
 	if not st.is_empty():
 		tipx += " W(l)"
 	var ax := ""
+	var has_lean_yaw := S.has("lean_yaw")
+	var lean_yaw := float(S.get("lean_yaw", 0.0))
+	var trunk_lean := float(S.get("trunk_lean", 0.0))
+	var bare_crown := bool(S.get("bare_crown", false))
 	if bool(S.get("lattice_bole", false)):
 		# Openwork helical lattice trunk converging at the crown collar before forking into saucer limbs
 		var k := 8
@@ -581,6 +613,8 @@ static func _spread(S: Dictionary, habit: String) -> Dictionary:
 		var bt: Array = S.get("bottle", [])
 		if bool(S.get("s_bole", false)):
 			ax = "F(%s) &(rr(18,28,2)) F(%s) ^(rr(24,36,3)) /(rr(60,120,4)) F(%s) " % [_f(bole * 0.36), _f(bole * 0.36), _f(bole * 0.38)]
+		elif has_lean_yaw:
+			ax = "~(%s) F(%s) &(%s) F(%s) &(%s) F(%s) " % [_f(lean_yaw), _f(bole * 0.32), _f(trunk_lean * 0.55), _f(bole * 0.34), _f(trunk_lean * 0.45), _f(bole * 0.34)]
 		elif bt.is_empty():
 			ax = "F(%s) F(%s) /(rr(0,360,2)) &(rr(1,5,3)) F(%s) " % [_f(bole * 0.4), _f(bole * 0.3), _f(bole * 0.3)]
 		else:
@@ -590,6 +624,11 @@ static func _spread(S: Dictionary, habit: String) -> Dictionary:
 		if umbrella:
 			for i in range(n):
 				ax += "[ /(%s + rr(-8,8,%d)) &(rr(%s,%s,%d)) B(rr(1.65,1.85,%d), 0) ] " % [_f(360.0 * i / maxi(1, n)), 10 * i + 11, _f(float(lean[0])), _f(float(lean[1])), 10 * i + 12, 10 * i + 13]
+		elif has_lean_yaw:
+			var span_l := 150.0
+			for i in range(n):
+				var yaw_l := (-0.5 * span_l + span_l * (float(i) / float(maxi(1, n - 1)))) if n > 1 else 0.0
+				ax += "[ /(%s + rr(-14,14,%d)) &(rr(%s,%s,%d)) B(rr(1.55,1.95,%d), 0) ] " % [_f(yaw_l), 10 * i + 11, _f(float(lean[0])), _f(float(lean[1])), 10 * i + 12, 10 * i + 13]
 		else:
 			for i in range(n):
 				ax += "[ /(%s + rr(-18,18,%d)) &(rr(%s,%s,%d)) B(rr(1.55,1.95,%d), 0) ] " % [_f(360.0 * i / maxi(1, n)), 10 * i + 11, _f(float(lean[0])), _f(float(lean[1])), 10 * i + 12, 10 * i + 13]
@@ -614,7 +653,7 @@ static func _spread(S: Dictionary, habit: String) -> Dictionary:
 		b1 = b1.replace("F(l*0.8) [", "F(l*0.8) [ V(l) ] [")
 		b2 = b2.replace("F(l) /(", "F(l) [ V(l) ] /(")
 	var bterm := tdroop + tpitch + "C(l*%s, o)" % _f(0.9 if weep else 0.8)
-	var bend := "F(l*0.6) " + LF
+	var bend := "F(l*0.6)" if bare_crown else ("F(l*0.6) " + LF)
 	if pads:
 		bterm = "F(l*0.5) P(l)" + (" W(l)" if not st.is_empty() else "")
 		bend = "F(l*0.5) P(l)"
@@ -623,7 +662,7 @@ static func _spread(S: Dictionary, habit: String) -> Dictionary:
 		bend = "$(1) ^(rr(8,14,16)) F(l*0.35) P(l)"
 	var end := {
 		"B(l,o)": bend,
-		"C(l,o)": "F(l*0.6) [ &(rr(35,55,30)) %s ] %s%s" % [LF, LF, tipx],
+		"C(l,o)": ("F(l*0.6) V(l)" if not bd.is_empty() else "F(l*0.6)") if bare_crown else ("F(l*0.6) [ &(rr(35,55,30)) %s ] %s%s" % [LF, LF, tipx]),
 	}
 	var strand := func(cnt: int, seg: float, card: String) -> String:
 		var s := "[ Q(-0.9) "
@@ -678,7 +717,7 @@ static func _spread(S: Dictionary, habit: String) -> Dictionary:
 		"angle": 30.0,
 		"tropism": S.get("tropism", Vector3.UP),
 		"tropism_e": float(S.get("tropism_e", 0.03)),
-		"r_tip": 0.005 if Hm_cur < 3.0 else 0.008,
+		"r_tip": clampf(0.008 * maxf(1.0, Hm_cur / 14.0), 0.005, 0.018),
 		"pipe_e": 2.0,
 		"r_max": float(S["rb"][1]),
 		"max_gen": maxi(2, forks + tw + 3),
@@ -698,9 +737,9 @@ static func _spread(S: Dictionary, habit: String) -> Dictionary:
 				{"if": "o >= %d" % forks, "then": bterm},
 			],
 			"C(l,o)": [
-				{"if": "o < %d" % (forks + tw), "p": 0.6, "then": "F(l) [ &(rr(30,55,12)) %s ] /(137.5) [ +(rr(25,45,13)) C(l*0.72, o+1) ] C(l*%s, o+1)" % [LF, _f(ck)]},
-				{"if": "o < %d" % (forks + tw), "p": 0.4, "then": "F(l) [ -(rr(25,45,14)) C(l*0.7, o+1) ] /(137.5) [ ^(rr(20,40,15)) %s ] C(l*%s, o+1)" % [LF, _f(ck + 0.02)]},
-				{"if": "o >= %d" % (forks + tw), "then": "F(l) %s%s" % [LF, tipx]},
+				{"if": "o < %d" % (forks + tw), "p": 0.6, "then": "F(l)%s /(137.5) [ +(rr(25,45,13)) C(l*0.72, o+1) ] C(l*%s, o+1)" % [("" if bare_crown else (" [ &(rr(30,55,12)) %s ]" % LF)), _f(ck)]},
+				{"if": "o < %d" % (forks + tw), "p": 0.4, "then": "F(l) [ -(rr(25,45,14)) C(l*0.7, o+1) ] /(137.5)%s C(l*%s, o+1)" % [("" if bare_crown else (" [ ^(rr(20,40,15)) %s ]" % LF)), _f(ck + 0.02)]},
+				{"if": "o >= %d" % (forks + tw), "then": ("F(l)" + (" V(l)" if not bd.is_empty() else "")) if bare_crown else ("F(l) %s%s" % [LF, tipx])},
 			],
 		},
 		"end": end,
@@ -866,10 +905,19 @@ static func _krumm(S: Dictionary) -> Dictionary:
 	var lf_a := clampf(0.32 + 0.045 * Hm_leaf, 0.34, 1.15) * float(S.get("lk", 1.0))
 	var LP := "L(%s, 2)" % ("rr(%s,%s,23)" % [_f(lf_a * 0.95), _f(lf_a * 1.42)])
 	var LT := "L(%s, 3)" % ("rr(%s,%s,24)" % [_f(lf_a * 0.78), _f(lf_a * 1.12)])
-	# Rotate frame ~-65 deg around UP so &() pitches directly downwind along +X / -Z (matching tropism)
-	var ax := "~(-65) F(%s) &(rr(24,36,2)) F(%s) &(rr(12,20,3)) /(rr(-18,18,4)) F(%s) &(rr(8,16,5)) " % [
-		_f(bole * 0.28), _f(bole * 0.38), _f(bole * 0.36)
-	]
+	# Rotate frame around UP so &() pitches directly downwind (default -65 deg for Twins; -90 deg for East Highlands +X)
+	var k_yaw := float(S.get("krumm_yaw", -65.0))
+	var k_tilt: Array = S.get("krumm_trunk_tilt", [24, 36])
+	var k_banner := bool(S.get("krumm_banner", false))
+	var ax := ""
+	if k_banner:
+		ax = "~(%s) F(%s) &(rr(%s,%s,2)) [ &(rr(44,58,31)) B(rr(0.95,1.25,32), 1) ] F(%s) &(rr(8,16,3)) [ /(rr(-24,24,33)) &(rr(40,56,34)) B(rr(0.95,1.30,35), 1) ] /(rr(-14,14,4)) F(%s) &(rr(6,14,5)) " % [
+			_f(k_yaw), _f(bole * 0.32), _f(float(k_tilt[0])), _f(float(k_tilt[1])), _f(bole * 0.34), _f(bole * 0.34)
+		]
+	else:
+		ax = "~(%s) F(%s) &(rr(%s,%s,2)) F(%s) &(rr(12,20,3)) /(rr(-18,18,4)) F(%s) &(rr(8,16,5)) " % [
+			_f(k_yaw), _f(bole * 0.28), _f(float(k_tilt[0])), _f(float(k_tilt[1])), _f(bole * 0.38), _f(bole * 0.36)
+		]
 	for i in range(n):
 		var span := 140.0
 		var yaw := (-0.5 * span + span * (float(i) / float(maxi(1, n - 1)))) if n > 1 else 0.0
@@ -910,6 +958,63 @@ static func _krumm(S: Dictionary) -> Dictionary:
 		},
 		"end": {
 			"B(l,o)": "F(l*0.45) P(l)",
+			"P(l)": pad,
+		},
+	}
+
+
+## Helix habit: mirror-chirality spiral trunk & ascending curled arms (Godstep coilbark_r/l, volute_r/l).
+static func _helix(S: Dictionary) -> Dictionary:
+	var chir := 1.0 if float(S.get("chirality", 1.0)) >= 0.0 else -1.0
+	var turns := float(S.get("turns", 1.35))
+	var coil_tilt := float(S.get("coil_tilt", 18.0))
+	var n_steps := maxi(3, int(S.get("n", 10)))
+	var deg_step := chir * (turns * 360.0 / float(n_steps))
+	var Hm_leaf := float(S.get("leaf_hm", lerpf(float(S["H"][0]), float(S["H"][1]), 0.5)))
+	var Hm_cur := lerpf(float(S["H"][0]), float(S["H"][1]), 0.5)
+	var lf_a := clampf(0.32 + 0.042 * Hm_leaf, 0.32, 1.05) * float(S.get("lk", 1.0))
+	var LF := "L(rr(%s,%s,20))" % [_f(lf_a * 0.80), _f(lf_a * 1.18)]
+	var arm_start := maxi(1, int(floor(float(n_steps) * 0.28)))
+	var ax := "&(%s) K(0.85, 0)" % _f(coil_tilt)
+	var curl := "+(%s)" % _f(chir * 22.0)
+	var curl2 := "-(%s)" % _f(chir * 16.0)
+	var LP := "L(rr(%s,%s,23), 2)" % [_f(lf_a * 0.95), _f(lf_a * 1.42)]
+	var pad := "$(1) %s " % LP
+	for pi in range(6):
+		pad += "[ +(%s) F(l*0.22) %s ] " % [_f(60.0 * float(pi) + 12.0), LP]
+	pad += "[ ^(90) F(l*0.10) %s %s ]" % [LP, LF]
+	return {
+		"axiom": ax,
+		"angle": 28.0,
+		"tropism": Vector3.UP,
+		"tropism_e": 0.04,
+		"r_tip": clampf(0.008 * maxf(0.7, Hm_cur / 6.0), 0.006, 0.016),
+		"pipe_e": 2.0,
+		"r_max": float(S["rb"][1]),
+		"max_gen": n_steps + 4,
+		"max_modules": 30000,
+		"bark_tile": float(S.get("btile", 1.6)),
+		"leaf_cells": int(S.get("leaf_cells", 9)),
+		"leaf_aspect": 1.0,
+		"leaf_lift": 0.30,
+		"leaf_out": 0.58,
+		"leaf_fold": 0.12,
+		"leaf_sphere_n": 0.58,
+		"wind_power": 0.10,
+		"rules": {
+			"K(l,o)": [
+				{"if": "o < %d" % arm_start, "then": "F(l) ~(%s) K(l*0.97, o+1)" % _f(deg_step)},
+				{"if": "o >= %d and o < %d" % [arm_start, n_steps], "then": "F(l) ~(%s) [ &(rr(48,66,2)) A(l*1.18, 0) ] K(l*0.95, o+1)" % _f(deg_step)},
+				{"if": "o >= %d" % n_steps, "then": "F(l*0.8) P(l)"},
+			],
+			"A(l,o)": [
+				{"if": "o < 2", "then": "F(l*0.64) %s ~(%s) [ +(28) F(l*0.42) P(l*0.78) ] [ -(28) F(l*0.40) P(l*0.78) ] A(l*0.74, o+1)" % [curl, _f(chir * 16.0)]},
+				{"if": "o >= 2", "then": "F(l*0.46) %s P(l*0.88)" % curl},
+			],
+		},
+		"end": {
+			"K(l,o)": "F(l*0.6) P(l)",
+			"A(l,o)": "F(l*0.45) P(l)",
 			"P(l)": pad,
 		},
 	}
