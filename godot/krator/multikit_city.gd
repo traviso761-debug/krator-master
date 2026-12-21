@@ -195,7 +195,7 @@ func ensure_kit(kit_id: String) -> bool:
 		kmat_report = _upgrade_kit_scene_materials(scene, state, tex_dirs, repo_root, kit_id)
 		kit_fams[kit_id] = kmat_report.get("_fams", {})
 		kmat_report.erase("_fams")
-		for mk in ["ms_prefetch", "ms_make", "ms_apply", "ms_winds"]:
+		for mk in ["ms_prefetch", "ms_make", "ms_apply", "ms_winds", "ms_set", "ms_twosided", "ms_basemat"]:
 			km["materials." + mk.substr(3)] = kmat_report.get(mk, 0)
 	_lap(km, "materials")
 
@@ -1032,6 +1032,9 @@ static func _upgrade_kit_scene_materials(scene: Node, state: GLTFState, tex_dirs
 	out["ms_make"] = (Time.get_ticks_usec() - t_up) / 1000
 	t_up = Time.get_ticks_usec()
 	var us_wind := 0
+	var us_set := 0
+	var us_two := 0
+	var us_base := 0
 	var imp := importer_meshes(state)   # the winding read from the import data, not back from the renderer
 	# each mesh once: a mesh several nodes share was set again at every one of them, and each surface_set_material tells
 	# every node using the mesh (its changed signal), so a much-shared mesh cost its users squared (xanadu.glb's apply: 55 s
@@ -1058,7 +1061,9 @@ static func _upgrade_kit_scene_materials(scene: Node, state: GLTFState, tex_dirs
 				if m != null and swap.has(m):
 					var nm: ShaderMaterial = swap[m]
 					if mixed_wind and nm.shader == KratorKmat.LIB:
+						var t2 := Time.get_ticks_usec()
 						nm = KratorKmat.twosided(nm) as ShaderMaterial
+						us_two += Time.get_ticks_usec() - t2
 						out["twosided_fixed"] = int(out.get("twosided_fixed", 0)) + 1
 					if (int(mesh.surface_get_format(s)) & Mesh.ARRAY_FORMAT_TANGENT) != 0:
 						var tkey := [nm, "tangents"]
@@ -1068,20 +1073,29 @@ static func _upgrade_kit_scene_materials(scene: Node, state: GLTFState, tex_dirs
 							cache[tkey] = tm
 						nm = cache[tkey]
 						out["tangents"] = int(out.get("tangents", 0)) + 1
+					var ts := Time.get_ticks_usec()
 					mesh.surface_set_material(s, nm)
+					us_set += Time.get_ticks_usec() - ts
 					out["replaced"] = int(out["replaced"]) + 1
 				elif m is BaseMaterial3D:
 					# Safety net for any surface material not in state.get_materials() index range
+					var tb := Time.get_ticks_usec()
 					var bm_s := m as BaseMaterial3D
 					if mixed_wind:
 						bm_s.cull_mode = BaseMaterial3D.CULL_DISABLED
 					if not bm_s.vertex_color_use_as_albedo:
 						bm_s.vertex_color_use_as_albedo = true
 						bm_s.vertex_color_is_srgb = false
+					us_base += Time.get_ticks_usec() - tb
 		for c in n.get_children():
 			stack.append(c)
 	out["ms_apply"] = (Time.get_ticks_usec() - t_up) / 1000
 	out["ms_winds"] = us_wind / 1000
+	# the apply's parts (--kit-prof: materials.set, .twosided, .basemat): 2026-12-21 its time swung 0.2-57 s for one pack
+	# with the shared city's prewarm on a worker beside the world's load, against 1 s without
+	out["ms_set"] = us_set / 1000
+	out["ms_twosided"] = us_two / 1000
+	out["ms_basemat"] = us_base / 1000
 	out["_fams"] = fams
 	return out
 
