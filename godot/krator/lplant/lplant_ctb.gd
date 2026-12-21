@@ -9,7 +9,8 @@ extends RefCounted
 
 const KLOidong := preload("res://krator/lplant/lplant_oidong.gd")
 
-const KEEP_KIT: Array = []
+## Owner ruling (2026-12-20): `bowl_bottle_tree` kept on original `ctb_flora.gd` ceramic-vase mesh (`KEEP_KIT`).
+const KEEP_KIT: Array = ["bowl_bottle_tree"]
 
 
 static func keeps_kit(key: String) -> bool:
@@ -75,10 +76,11 @@ static func _species_table() -> Dictionary:
 			"lean": [22, 38], "bole": 2.55, "forks": 1, "twigs": 1, "droop": 0.02, "lk": 0.95, "pale": true, "puff": 1,
 		},
 		"bowl_dragons_blood": {
-			"name": "Dragon's blood tree", "habit": "spread", "H": [5.8, 8.0], "R": [3.8, 5.4], "rb": [0.34, 0.52], "boughs": 7,
-			"leaf": [0x4c7450, 0x5c8660, 0x3e6444], "bark": [0xc6beb4, 0xd4ccc2, 0xb6aea4],
+			"name": "Dragon's blood tree", "habit": "spread", "umbrella": true, "H": [5.6, 7.6], "R": [3.4, 4.8], "rb": [0.38, 0.54], "boughs": 7,
+			"leaf": [0x345836, 0x426842, 0x2a482c], "bark": [0xd4ccc2, 0xe0d8ce, 0xc4bcb2],
 			"card": "card.sword", "bset": "bark.dragon",
-			"lean": [50, 62], "bole": 3.1, "forks": 3, "twigs": 2, "droop": 0.08, "lk": 1.30, "pads": true, "flat": true, "lum": 1.25,
+			"lean": [30, 44], "bole": 3.4, "forks": 3, "twigs": 1, "droop": 0.0, "tropism_e": 0.16,
+			"browse_y": 4.4, "lk": 1.15, "pads": true, "flat": true, "lum": 1.12,
 		},
 	}
 

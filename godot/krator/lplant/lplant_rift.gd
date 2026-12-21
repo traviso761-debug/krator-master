@@ -23,8 +23,8 @@ static func _species_table() -> Dictionary:
 	return {
 		"cloud_beard_lantern": {
 			"name": "Cloud beard-lantern", "habit": "spread", "H": [12.5, 16.0], "R": [5.8, 8.2], "rb": [0.65, 0.95], "boughs": 6,
-			"leaf": [0x668c6c, 0x769c7c, 0x587c5e], "bark": [0x625e42, 0x565238, 0x706c4c],
-			"card": "card.broadleaf.cloud", "bset": "bark.mossy",
+			"leaf": [0x668c6c, 0x769c7c, 0x587c5e], "bark": [0xa0907c, 0xb0a08c, 0x90806c],
+			"card": "card.broadleaf.cloud", "bset": "bark.juniper",
 			"lean": [48, 64], "bole": 4.6, "forks": 3, "twigs": 2, "droop": -0.02, "lk": 1.32, "pads": true, "lum": 1.25,
 			"beards": [4, 6, 0.55, 0.95, 0.30],
 			"fruit": {
@@ -36,8 +36,8 @@ static func _species_table() -> Dictionary:
 		},
 		"horst_table_pine": {
 			"name": "Horst table pine", "habit": "spread", "H": [8.8, 12.0], "R": [4.8, 6.8], "rb": [0.48, 0.72], "boughs": 6,
-			"leaf": [0x487050, 0x56805e, 0x3c6044], "bark": [0x624e42, 0x544238, 0x705a4c],
-			"card": "card.pine", "bset": "bark.pine.scale",
+			"leaf": [0x487050, 0x56805e, 0x3c6044], "bark": [0xa89e92, 0xb8aea2, 0x968c80],
+			"card": "card.pine", "bset": "bark.juniper",
 			"lean": [60, 76], "bole": 4.6, "forks": 3, "twigs": 2, "droop": -0.02, "lk": 1.28, "pads": true, "flat": true, "lum": 1.25,
 			"beards": [3, 5, 0.62, 0.85, 0.28],
 		},

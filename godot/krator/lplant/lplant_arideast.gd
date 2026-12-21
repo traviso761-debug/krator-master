@@ -46,9 +46,9 @@ static func _species_table() -> Dictionary:
 		"ebad_twisted_juniper": {
 			"name": "Twisted juniper", "habit": "spread", "s_bole": true, "jin": true,
 			"H": [4.2, 6.4], "R": [2.8, 4.2], "rb": [0.28, 0.46], "boughs": 5,
-			"leaf": [0x587c58, 0x688e66, 0x4a6c4c], "bark": [0xa86848, 0xb87654, 0x945a3e],
+			"leaf": [0x305028, 0x3c6032, 0x264220], "bark": [0xa86848, 0xb87654, 0x945a3e],
 			"card": "card.juniper", "bset": "bark.juniper",
-			"lean": [44, 66], "bole": 1.35, "forks": 3, "twigs": 2, "droop": -0.02, "lk": 1.25, "pads": true, "lum": 1.25,
+			"lean": [44, 66], "bole": 1.35, "forks": 3, "twigs": 2, "droop": -0.02, "lk": 1.25, "pads": true, "lum": 0.92,
 		},
 		"ebad_pinyon_pine": {
 			"name": "Pinyon pine", "habit": "cone", "H": [5.4, 7.8], "R": [2.6, 3.8], "rb": [0.24, 0.38],

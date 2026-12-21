@@ -579,11 +579,16 @@ static func _spread(S: Dictionary, habit: String) -> Dictionary:
 		elif forks > 0:
 			ax += "[ &(rr(14,26,90)) B(1.35, 1) ]"
 	var flat := bool(S.get("flat", false))
+	var umbrella := bool(S.get("umbrella", false))
 	var ck := 0.9 if weep else 0.78
 	var tpitch := "^(rr(10,25,16)) " if flat else ""
 	var tdroop := "Q(%s) " % _f(droop) if droop != 0.0 else ""
 	var b1 := "F(l) [ +(rr(24,40,1)) &(rr(4,16,2)) B(l*0.72, o+1) ] /(rr(110,150,3)) F(l*0.8) [ -(rr(24,40,4)) &(rr(4,16,5)) B(l*0.7, o+1) ] ^(rr(2,10,6)) B(l*0.82, o+1)"
 	var b2 := "F(l) /(rr(80,140,7)) [ +(rr(28,44,8)) B(l*0.76, o+1) ] [ -(rr(22,38,9)) ^(rr(0,8,10)) B(l*0.8, o+1) ]"
+	if umbrella:
+		# Upturned dichotomous V-candelabra branching (Dracaena cinnabari umbrella skeleton)
+		b1 = "F(l*0.78) [ +(rr(20,32,1)) ^(rr(10,20,2)) B(l*0.76, o+1) ] [ -(rr(20,32,4)) ^(rr(10,20,5)) B(l*0.76, o+1) ]"
+		b2 = "F(l*0.72) /(rr(65,115,7)) [ +(rr(22,32,8)) ^(rr(10,18,11)) B(l*0.74, o+1) ] [ -(rr(22,32,9)) ^(rr(10,18,10)) B(l*0.74, o+1) ]"
 	if not bd.is_empty():
 		b1 = b1.replace("F(l*0.8) [", "F(l*0.8) [ V(l) ] [")
 		b2 = b2.replace("F(l) /(", "F(l) [ V(l) ] /(")
@@ -592,6 +597,9 @@ static func _spread(S: Dictionary, habit: String) -> Dictionary:
 	if pads:
 		bterm = "F(l*0.5) P(l)" + (" W(l)" if not st.is_empty() else "")
 		bend = "F(l*0.5) P(l)"
+	if umbrella:
+		bterm = "$(1) ^(rr(8,14,16)) F(l*0.35) P(l)"
+		bend = "$(1) ^(rr(8,14,16)) F(l*0.35) P(l)"
 	var end := {
 		"B(l,o)": bend,
 		"C(l,o)": "F(l*0.6) [ &(rr(35,55,30)) %s ] %s%s" % [LF, LF, tipx],
@@ -623,7 +631,18 @@ static func _spread(S: Dictionary, habit: String) -> Dictionary:
 		for nb in range(int(bd[0]), int(bd[1]) + 1):
 			alts2.append({"p": 1.0, "then": strand.call(nb, float(bd[4]), lv)})
 		end["V(l)"] = alts2
-	if pads:
+	if pads and umbrella:
+		var LPU := "L(%s, 2)" % ("rr(%s,%s,23)" % [_f(lf_a * 1.10), _f(lf_a * 1.48)])
+		var LCU := "L(%s, 0)" % ("rr(%s,%s,24)" % [_f(lf_a * 0.90), _f(lf_a * 1.22)])
+		var pad_u := "$(1) %s " % LPU
+		for i in range(10):
+			pad_u += "[ +(%s) F(l*0.18) %s F(l*0.14) %s ] " % [_f(36.0 * i + 5.0), LPU, LCU]
+		pad_u += "[ ^(90) F(l*0.14) &(90) $(1) %s " % LPU
+		for i in range(6):
+			pad_u += "[ +(%s) F(l*0.14) %s ] " % [_f(60.0 * i + 20.0), LPU]
+		pad_u += "] [ ^(90) F(l*0.22) %s %s ]" % [LCU, LPU]
+		end["P(l)"] = pad_u
+	elif pads:
 		var LP := "L(%s, 2)" % ("rr(%s,%s,23)" % [_f(lf_a * 1.15), _f(lf_a * 1.55)])
 		var pad := "$(1) %s " % LP
 		for i in range(9):
@@ -745,7 +764,7 @@ static func _cone(S: Dictionary) -> Dictionary:
 		"angle": 30.0,
 		"tropism": S.get("tropism", Vector3.UP),
 		"tropism_e": float(S.get("tropism_e", 0.06)),
-		"r_tip": 0.008,
+		"r_tip": clampf(0.008 * maxf(1.0, Hm_cur / 9.0), 0.008, 0.017),
 		"pipe_e": 2.0,
 		"r_max": float(S["rb"][1]),
 		"max_gen": N + 5,

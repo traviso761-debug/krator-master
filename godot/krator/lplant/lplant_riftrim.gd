@@ -3,8 +3,7 @@ extends RefCounted
 ## Covers 4 woody 5-stage species from `godot/riftrim/rr_rim_flora.gd`, grown via `KLOidong.stage_record` + `build_from_record`.
 ##
 ## Features:
-##   - `dalab_cork_cedar` uses `trunk_lower_band` (KRATOR 13) to show freshly harvested raw cinnamon-terracotta cork on the
-##     lower 2.25 m of mature/veteran boles (`lower_band_harvest: true` keeps seedlings/saplings unstripped).
+##   - `dalab_cork_cedar` uses uniform warm cinnamon-terracotta cork bark (`bark.cork`), matching the old kit per owner ruling (2026-12-20).
 ##
 ## NOT PORTED (kept on `godot/riftrim/rr_rim_flora.gd`):
 ##   - `frost_frill`, `mist_frill` (unbranched glass/fin columns), `bell_fir` (glass bell whorls),
@@ -34,10 +33,9 @@ static func _species_table() -> Dictionary:
 		},
 		"dalab_cork_cedar": {
 			"name": "Dalab cork cedar", "habit": "spread", "H": [11.5, 15.5], "R": [5.2, 7.4], "rb": [0.46, 0.72], "boughs": 6,
-			"leaf": [0x4c7852, 0x5c8862, 0x3e6844], "bark": [0x9c9284, 0xa89e90, 0x8e8476],
+			"leaf": [0x2e582e, 0x3c6838, 0x244824], "bark": [0xaa744c, 0xb88056, 0x986440],
 			"card": "card.spruce", "bset": "bark.cork",
-			"trunk_lower_band": Color(0.76, 0.30, 0.15, 2.85), "lower_band_harvest": true,
-			"lean": [44, 62], "bole": 4.2, "forks": 3, "twigs": 2, "droop": -0.02, "lk": 1.28, "pads": true, "flat": true, "lum": 1.25,
+			"lean": [44, 62], "bole": 4.2, "forks": 3, "twigs": 2, "droop": -0.02, "lk": 1.28, "pads": true, "flat": true, "lum": 0.94,
 			"beards": [3, 5, 0.62, 0.85, 0.26],
 		},
 		"rim_beard_araucaria": {

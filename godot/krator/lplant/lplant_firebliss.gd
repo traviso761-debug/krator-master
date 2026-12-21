@@ -39,9 +39,9 @@ static func _species_table() -> Dictionary:
 		"silica_snag": {
 			"name": "Silica-socked snag", "habit": "spread", "no_leaves": true, "jin": true, "s_bole": true,
 			"H": [5.5, 8.8], "R": [2.2, 3.6], "rb": [0.32, 0.50], "boughs": 5,
-			"leaf": [0x908c86, 0x9e9a94], "bark": [0x68645e, 0x76726c, 0x5c5852],
+			"leaf": [0x908c86, 0x9e9a94], "bark": [0xc8c4bc, 0xd6d2ca, 0xb8b4ac],
 			"card": "card.heath.whorl", "bset": "bark.ghostwood",
-			"trunk_lower_band": Color(1.55, 1.52, 1.45, 2.05),
+			"trunk_lower_band": Color(1.16, 1.15, 1.12, 1.45),
 			"lean": [30, 52], "bole": 1.4, "forks": 2, "twigs": 1, "droop": -0.02, "lk": 1.0,
 		},
 	}

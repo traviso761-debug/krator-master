@@ -482,6 +482,13 @@ func wood(T: Dictionary, R: Array, lod: Dictionary, buf: Buf) -> void:
 	var trunk_c := Color(1.0, 0.0, 0.0, 1.0)
 	var v_at: Array = []
 	v_at.resize(br.size())
+	var has_end_child: Array = []
+	has_end_child.resize(br.size())
+	has_end_child.fill(false)
+	for bi in range(br.size()):
+		var bp_i := int(br[bi]["parent"])
+		if bp_i >= 0 and int(br[bi]["at"]) >= (br[bp_i]["pts"] as PackedVector3Array).size() - 1:
+			has_end_child[bp_i] = true
 	for i in range(br.size()):
 		var b: Dictionary = br[i]
 		var pts: PackedVector3Array = b["pts"]
@@ -503,15 +510,22 @@ func wood(T: Dictionary, R: Array, lod: Dictionary, buf: Buf) -> void:
 			continue
 		var start := pts.duplicate()
 		var rad := rr.duplicate()
-		# the tip closes to a fine point; a child's first ring sinks into its parent along its own heading
-		rad[rad.size() - 1] = rad[rad.size() - 1] * 0.35
+		# keep the tip thick at a crotch where primary boughs fork out; free terminal twigs taper cleanly without vanishing
+		if bool(has_end_child[i]):
+			rad[rad.size() - 1] = rad[rad.size() - 1] * 0.96
+		else:
+			rad[rad.size() - 1] = rad[rad.size() - 1] * 0.48
 		if p_i >= 0:
 			var pr: PackedFloat32Array = R[p_i]
+			var p_pts: PackedVector3Array = br[p_i]["pts"]
 			var pr_r := pr[mini(int(b["at"]), pr.size() - 1)]
+			var at_end := int(b["at"]) >= p_pts.size() - 1
+			if at_end:
+				rad[0] = minf(pr_r * 0.96, rad[0] * 1.12)
 			var d0 := (start[1] - start[0])
 			var sl := d0.length()
 			if sl > 1e-5:
-				start[0] = start[0] - d0 / sl * minf(pr_r * 0.8, sl * 0.4)
+				start[0] = start[0] - d0 / sl * minf(pr_r * (0.85 if at_end else 0.8), sl * (0.45 if at_end else 0.4))
 		var sides := _sides(rad[0], lod["sides"])
 		# whole tiles round the ring, so the bark meets itself at the seam
 		var circ_tiles := maxf(1.0, roundf(TAU * rad[0] / tile))

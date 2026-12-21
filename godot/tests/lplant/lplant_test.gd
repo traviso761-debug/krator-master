@@ -852,12 +852,38 @@ func _process(_dt: float) -> bool:
 		"dead=%s/%s snag=%s/%s" % [dead_b["leaves"], dead_b["tris"], snag_b["leaves"], snag_b["tris"]])
 
 	var cork_sh: Dictionary = KLPresets.by_name("rr.dalab_cork_cedar").get("shader", {})
-	var cork_seed_sh: Dictionary = KLPresets.by_name("rr.dalab_cork_cedar@seedling").get("shader", {})
 	var snag_sh: Dictionary = KLPresets.by_name("fb.silica_snag").get("shader", {})
-	ok("trunk_lower_band set on mature dalab_cork_cedar and silica_snag, omitted on harvested cork seedling",
-		(cork_sh.get("trunk_lower_band", Vector4.ZERO) as Vector4).w > 1.5
-		and (snag_sh.get("trunk_lower_band", Vector4.ZERO) as Vector4).w > 1.0
-		and (cork_seed_sh.get("trunk_lower_band", Vector4.ZERO) as Vector4).w == 0.0)
+	ok("trunk_lower_band set on fb.silica_snag, omitted on uniform-bark rr.dalab_cork_cedar",
+		(snag_sh.get("trunk_lower_band", Vector4.ZERO) as Vector4).w > 1.0
+		and (cork_sh.get("trunk_lower_band", Vector4.ZERO) as Vector4).w == 0.0)
+
+	# Owner ruling (2026-12-20): bowl_bottle_tree stays on original kit mesh; bowl_dragons_blood has clean umbrella canopy
+	var ctb_sw_keys: PackedStringArray = Swap.call("keys_for", PackedStringArray(["*"]), "ctb.")
+	ok("ctb.bowl_bottle_tree is excluded by KEEP_KIT per owner ruling",
+		not ctb_sw_keys.has("bowl_bottle_tree") and ctb_sw_keys.has("bowl_dragons_blood"),
+		"ctb_keys=%s" % str(ctb_sw_keys))
+	var db_mat_m := KLPlant.new(KLPresets.by_name("ctb.bowl_dragons_blood")).build(KLPlantLib.variant_seed(7, "ctb.bowl_dragons_blood", 0))["meshes"][0] as ArrayMesh
+	var db_arr := db_mat_m.surface_get_arrays(0)
+	var db_v: PackedVector3Array = db_arr[Mesh.ARRAY_VERTEX]
+	var db_c: PackedColorArray = db_arr[Mesh.ARRAY_COLOR]
+	var db_min_leaf_y := 1e9
+	var db_min_wood_y := 1e9
+	for dvi in db_v.size():
+		if db_c[dvi].r > 0.99:
+			db_min_wood_y = minf(db_min_wood_y, db_v[dvi].y)
+		else:
+			db_min_leaf_y = minf(db_min_leaf_y, db_v[dvi].y)
+	var db_seed_m := KLPlant.new(KLPresets.by_name("ctb.bowl_dragons_blood@seedling")).build(KLPlantLib.variant_seed(7, "ctb.bowl_dragons_blood@seedling", 0))["meshes"][0] as ArrayMesh
+	var dbs_arr := db_seed_m.surface_get_arrays(0)
+	var dbs_v: PackedVector3Array = dbs_arr[Mesh.ARRAY_VERTEX]
+	var dbs_c: PackedColorArray = dbs_arr[Mesh.ARRAY_COLOR]
+	var db_seed_min_leaf_y := 1e9
+	for dvi2 in dbs_v.size():
+		if dbs_c[dvi2].r <= 0.99:
+			db_seed_min_leaf_y = minf(db_seed_min_leaf_y, dbs_v[dvi2].y)
+	ok("ctb.bowl_dragons_blood mature crown sits cleanly above V-candelabra trunk while seedling stays low",
+		db_min_leaf_y >= 4.0 and db_min_wood_y < 0.25 and db_seed_min_leaf_y < 2.0,
+		"min_leaf=%.2f min_wood=%.2f seed_min_leaf=%.2f" % [db_min_leaf_y, db_min_wood_y, db_seed_min_leaf_y])
 
 	# Switch safety: unset surveyed switches stay OFF by default while oi/op stay ON
 	var def_survey_on := false

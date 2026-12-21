@@ -378,8 +378,8 @@ Godot-only KLPLANT ports across the 11 surveyed biomes (31 woody species × 5 ru
   - `KRATOR_LPLANT_FIREBLISS` (`fb.`, 3 species) — `godot/krator/lplant/lplant_firebliss.gd`
 
 ### Core hooks added
-- `godot/shaders/realistic_tree.gdshader` (**KRATOR 13** `trunk_lower_band`, default `.w = 0.0` off): model-space lower-bole band tint/roughness transition used for `rr.dalab_cork_cedar`'s freshly stripped raw cinnamon-terracotta cork (up to `2.85 m`, unstripped on seedlings/saplings) and `fb.silica_snag`'s chalk-white opaline sinter "bobbysock" collar (`2.05 m`).
-- `godot/krator/lplant/lplant.gd`: `browse_y` megafauna browse line (shears foliage cleanly above `4.35 m` on mature/veteran Labyrinth trees including card-drop overhang, keeping lower browsed branch stubs intact) and `no_leaves` (leafless pipe-model deadwood snags with intact LODs for `ctb.catch_dead_poplar` and `fb.silica_snag`). Complete no-op when unset.
+- `godot/shaders/realistic_tree.gdshader` (**KRATOR 13** `trunk_lower_band`, default `.w = 0.0` off): model-space lower-bole band tint/roughness transition used for `fb.silica_snag`'s chalk-white opaline sinter "bobbysock" collar (`1.45 m`, bleached silver-grey driftwood upper limbs). `rr.dalab_cork_cedar` uses uniform warm cinnamon-terracotta cork bark (`bark.cork`) per owner ruling (2026-12-20).
+- `godot/krator/lplant/lplant.gd`: `browse_y` megafauna browse line (shears foliage cleanly above `4.35 m` on mature/veteran Labyrinth trees including card-drop overhang, keeping lower browsed branch stubs intact; also exposes `ctb.bowl_dragons_blood`'s V-candelabra skeleton), `no_leaves` (leafless pipe-model deadwood snags with intact LODs for `ctb.catch_dead_poplar` and `fb.silica_snag`), and crotch-tip ring retention (`has_end_child` keeps the bole top un-pinched at `0.96x` where primary boughs fork out). Complete no-op when unset.
 - `godot/krator/lplant/lplant_oidong.gd`: added 49 measured linear RGB `MEAN` entries for new library bark/card/rock sets, `bottle` root-flare clamp (`flare_over`), and forwarding for `browse_y`, `no_leaves`, `fruit`, `trunk_lower_band`, and `lower_band_harvest`.
 - `godot/krator/lplant/lplant_lib.gd`: per-namespace `_ns_hash` entries in `NS_FILES` so surveyed modules invalidate only their own disk cache keys.
 - `godot/krator/lplant/lplant_swap.gd`: `SURVEY_NS_ENV`, `wanted(ns)`, and `swap_stage_meshes(flat_protos, spec, ns, seed, keep_extra_surfaces)` for Format-B `<species>:<stage> -> ArrayMesh` flora tables (retaining `ae.bowl_nebkha_tamarisk`'s wind-rippled `nebkha_sand` surface 0 with `y_lift: 0.48`).
@@ -388,12 +388,12 @@ Godot-only KLPLANT ports across the 11 surveyed biomes (31 woody species × 5 ru
 
 ### Surveyed species (31 grown × 5 stages, `lplant_test.gd` 67/67 PASS)
 - **`lb.` (4, `browse_y = 4.35 m`)**: `steppe_larch` (15.2 m, `[14898, 5730, 2314]`), `silver_birch` (14.3 m), `steppe_poplar` (16.1 m), `gallery_willow` (8.9 m).
-- **`ctb.` (9, Catch / SE Outer Wall / Stalker Gate / Bowl)**: `catch_euphrates_poplar` (12.4 m), `catch_dead_poplar` (9.8 m, leafless snag), `catch_tamarisk_nebkha` (4.3 m), `catch_saxaul_shrub` (3.4 m), `twins_agate_krummholz` (3.4 m, `rock.opal.matrix`), `wall_pass_furlarch` (8.7 m), `bowl_frankincense_thorn` (5.7 m), `bowl_bottle_tree` (4.5 m, mid-bole amphora), `bowl_dragons_blood` (7.7 m).
+- **`ctb.` (9 grown; 8 swapped, 1 in `KEEP_KIT` — Catch / SE Outer Wall / Stalker Gate / Bowl)**: `catch_euphrates_poplar` (12.4 m), `catch_dead_poplar` (9.8 m, leafless snag), `catch_tamarisk_nebkha` (4.3 m), `catch_saxaul_shrub` (3.4 m), `twins_agate_krummholz` (3.4 m, `rock.opal.matrix`), `wall_pass_furlarch` (8.7 m), `bowl_frankincense_thorn` (5.7 m), `bowl_bottle_tree` (`KEEP_KIT`, original ceramic-vase mesh kept per owner ruling 2026-12-20), `bowl_dragons_blood` (Socotra umbrella silhouette via `umbrella: true` + `browse_y`).
 - **`ae.` (8, SE Desert / E Badlands)**: `sedesert_cottonwood_acacia` (11.2 m), `mantis_aerial_fig` (20.5 m), `bowl_nebkha_tamarisk` (4.2 m, keeps `nebkha_sand` dome), `ebad_twisted_juniper` (6.4 m), `ebad_pinyon_pine` (8.3 m, 3D cone sprays), `ebad_canyon_maple_cottonwood` (13.4 m), `ebad_ponderosa_aspen` (19.9 m, 3D cone sprays), `ebad_bristlecone_krummholz` (5.0 m).
-- **`rf.` (2, Rift Horst Guild B)**: `cloud_beard_lantern` (13.8 m + `KFruit` amber lantern pods), `horst_table_pine` (9.1 m).
-- **`rr.` (4, Rift Rim)**: `lobe_larch` (11.9 m), `dalab_cork_cedar` (12.6 m, stripped raw-copper lower cork band), `rim_beard_araucaria` (17.8 m, 3D cone whorls), `black_krummholz_pine` (3.5 m).
+- **`rf.` (2, Rift Horst Guild B)**: `cloud_beard_lantern` (13.8 m, `bark.juniper` + `KFruit` amber lantern pods), `horst_table_pine` (9.1 m, `bark.juniper`).
+- **`rr.` (4, Rift Rim)**: `lobe_larch` (11.9 m), `dalab_cork_cedar` (12.6 m, uniform warm cinnamon-terracotta `bark.cork`), `rim_beard_araucaria` (17.8 m, 3D cone whorls), `black_krummholz_pine` (3.5 m).
 - **`tb.` (1, SE Basin Trio)**: `yuni_homestead_tree` (8.0 m + `KFruit` golden apricots).
-- **`fb.` (3, Firebliss)**: `blisspine` (10.7 m, 3D cone sprays), `kanuka` (3.5 m), `silica_snag` (8.5 m, leafless snag + white sinter lower bole).
+- **`fb.` (3, Firebliss)**: `blisspine` (10.7 m, 3D cone sprays), `kanuka` (3.5 m), `silica_snag` (8.5 m, bleached driftwood leafless snag + subtle white sinter foot).
 
 ### Non-ported species (kept on existing procedural/shader builders)
 - **God's Hearth (0/4)**: all kept original.
