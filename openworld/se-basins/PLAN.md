@@ -90,4 +90,43 @@ Then (step 3) the sim on `krator/sim/town` (the one town sim), and caravans on t
 
 ## Look: state and open issues
 
-Filled in from the GPU shot batch at the end of this pass (see "The first shots" below).
+The first GPU batch (2026-12-21, RTX lane, ten views: an overview and a ground view of each basin and of the peaks, two
+aerials) and the headless test (`tests/se_basins_open_test.gd`, 28 checks).
+
+**What reads.** The model's ground at 1:20 carries the trio's character on its own: the Loom Chasms' braided gullies and
+pits under the wall, the Siphon Pits' field of round shafts with banded walls, the Slabfields' scarp and tilted slab
+outliers, Ricochet's crater rims and the ice tarn. Lakes stand in their beds (one level a lake). Every station's builder
+runs in place: 7,762 builder plants, 217 animals, 266 buildings, 43 landforms; the streamed flora keeps off cliffs and
+water and Ricochet alone grows boreal trees.
+
+**Open issues, worst first.**
+1. **The floors are bare between stations.** At walking height the basins are a tan, evenly tiled ground (the tiling reads
+   as rows converging on the horizon) with the station's flora only round its pin. The streamed plants (`sb_flora.gd`,
+   900 a 512 m block) are too sparse to dress the near ground and too few kinds: the red column plants dominate the
+   Loom aerial. Wanted: 3D grass or low ground cover from the biome kits near the eye, a denser near ring, a macro
+   variation on the ground shader to break the tiling.
+2. **Snow on every rim.** The rims stand 5,000-6,000 m real, over the 5,000 m snow line, so the plateau is white all round;
+   where the snow ends it ends in blocks (the 32 m climate grid). Wanted: a softer snow edge (noise on the climate
+   cell's edge), and the owner's word on the SE's snow line (an arid plateau may hold less).
+3. **The streamed boulders read as dark lumps** (Slabfields foot): the bevelled rock is lit flat and too dark. The licensed
+   rock packs (`godot/assets/third-party/licensed`) are not checked out on this machine, so KRockStream is idle here and
+   in Greater Xanadu; with them the region takes its rocks as GX does.
+4. **Steep crater walls streak** (Ricochet, High Bowl): the ground's texture stretches down the near-vertical walls of the
+   model's craters. The strata in `es_ground.gdshader` want a triplanar or strata pass on slopes over ~60 degrees.
+5. **The station landforms do not match the drawn ground.** Each page's landforms (a crater lake, a pit, a terrace) are
+   built at the page's own heights and moved by one dy (the page's ground against the drawn ground, `sb_sites.gd`
+   `_dy_for`); where the model's ground differs inside the page's box they float or sink (31 of 373 pieces off by more
+   than 2.5 m: the Loom's cable anchors and gliders, the Monocline's terraces). A station's ground cut into the region's
+   ground (`add_basin`, as Opal Valley does) is the fix.
+6. **Ricochet's hazards are off.** `rp_region_look.gd _register_hazards` writes KHazard records in an older shape and in the
+   page's frame; the scene passes the builders no hazard world until they are rewritten.
+7. **The Tectonic Basin's inversion deck never meets the sky**: its look reads `sky` from its parent, which the region
+   does not set.
+8. **No collision on plants or boulders**; no 3D grass.
+9. Thin white lines on the Loom overview (river ribbons seen from far, or a page's outline): to trace.
+10. Load time on this machine (15 GB, mostly paged out): the stations build in 20 s, but the first view's ground and plants
+    took 2 to 13 minutes to settle while other sessions held the memory.
+
+**Fixed in this pass.** Lakes with more than one level (the Old Ice-Bowl's sheet 1,600 m over High Bowl), Vents and High
+Bowl re-pinned off their lakes, the seams stitched, a shot job reading its heights before the ground there was loaded
+(Ringlake's ground shot stood under its ground).

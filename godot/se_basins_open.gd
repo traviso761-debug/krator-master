@@ -262,12 +262,15 @@ func _apply_initial_view() -> void:
 func _settle_ground(at_scene: Vector3) -> void:
 	var t0 := Time.get_ticks_msec()
 	var at_local: Vector3 = region.call("scene_to_local", at_scene)
+	# a shot waits up to 15 minutes (a paged-out machine took over 2 to load one spot, 2026-12-21: the shot then stood on
+	# the far layer's heights); a walk or a test up to 2
+	var cap_ms := 900000 if not _batch_jobs.is_empty() else 120000
 	while true:
 		region.call("update_local", at_local)
 		if bool(region.call("is_settled")):
 			break
-		if Time.get_ticks_msec() - t0 > 120000:
-			push_warning("se_basins_open: the ground did not settle in 120 s")
+		if Time.get_ticks_msec() - t0 > cap_ms:
+			push_warning("se_basins_open: the ground did not settle in %d s" % (cap_ms / 1000))
 			break
 		OS.delay_msec(4)
 	_settle_ms = Time.get_ticks_msec() - t0
