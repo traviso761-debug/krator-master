@@ -213,6 +213,7 @@ func ensure_kit(kit_id: String) -> bool:
 	var split_kits_on := split_indoor_kits and not OS.get_cmdline_user_args().has("--no-indoor-split-kits")
 	var us_split := 0
 	var n_split := 0
+	var to_split: Array = []
 	for pkey in proto_table:
 		if not only_protos.is_empty() and not only_protos.has(kit_id + ":" + str(pkey)):
 			continue
@@ -306,11 +307,13 @@ func ensure_kit(kit_id: String) -> bool:
 				P_new["indoor_ctx"] = ictx
 				n_split += 1
 				if not keep_arrays:
-					us_split += _indoor_split(P_new)
+					to_split.append(P_new)
 			protos[kit_id + ":" + str(pkey)] = P_new
 			new_pids.append(kit_id + ":" + str(pkey))
 			indexed += 1
 
+	# the pieces' cuts, all at once across the worker pool (_indoor_split_all)
+	us_split = _indoor_split_all(to_split)
 	_lap(km, "surfaces")
 	km["surfaces.get_arrays"] = us_arr / 1000
 	km["surfaces.crease_bake"] = us_crease / 1000
@@ -366,6 +369,40 @@ func _wanted_node_names(kit_id: String, proto_table: Dictionary) -> Dictionary:
 ## THE INDOOR LAYERS: a piece's surfaces cut by side (krator/indoor_split.gd), once; glass and glow stay whole on both
 ## layers. Returns the microseconds it took (0 when done already)
 func _indoor_split(P: Dictionary) -> int:
+	var us := _indoor_cut(P)
+	indoor_split_us += us
+	return us
+
+
+## THE CUTS IN PARALLEL (2026-12-21: "greater xanadu buildings take a remarkably long time to fully load"): the shared city's
+## first warm spent about 43 s of its 83 s cutting the pieces one after another on one worker (xanadu.glb alone 17 s). Each
+## piece's cut is its own (IndoorSplit is static, on that piece's arrays only), so a kit's pieces are cut as one group task
+## across the pool. Returns the wall-clock microseconds; indoor_split_us still sums each piece's own time.
+## --serial-indoor-split cuts them one by one as before (the A/B)
+func _indoor_split_all(Ps: Array) -> int:
+	if Ps.is_empty():
+		return 0
+	var ts := Time.get_ticks_usec()
+	if Ps.size() < 4 or OS.get_cmdline_user_args().has("--serial-indoor-split"):
+		for P_v: Variant in Ps:
+			_indoor_split(P_v as Dictionary)
+		return Time.get_ticks_usec() - ts
+	var gid := WorkerThreadPool.add_group_task(_indoor_cut_at.bind(Ps), Ps.size(), -1, true, "indoor split")
+	WorkerThreadPool.wait_for_group_task_completion(gid)
+	for P_v: Variant in Ps:
+		indoor_split_us += int((P_v as Dictionary).get("_cut_us", 0))
+		(P_v as Dictionary).erase("_cut_us")
+	return Time.get_ticks_usec() - ts
+
+
+## one piece of the group (its time kept on it: the pool's threads never touch indoor_split_us)
+func _indoor_cut_at(i: int, Ps: Array) -> void:
+	var P: Dictionary = Ps[i]
+	P["_cut_us"] = _indoor_cut(P)
+
+
+## a piece's cut, touching that piece alone. The microseconds it took (0 when done already)
+func _indoor_cut(P: Dictionary) -> int:
 	if not P.has("indoor_ctx"):
 		return 0
 	var ts := Time.get_ticks_usec()
@@ -382,9 +419,7 @@ func _indoor_split(P: Dictionary) -> int:
 			continue
 		var sp: Dictionary = IndoorSplit.split(ictx, sd["arrays"])
 		sd["indoor"] = {"in": sp["in"], "ex": sp["ex"], "n_in": sp["n_in"], "n_ex": sp["n_ex"], "cut": sp["cut"]}
-	var us := Time.get_ticks_usec() - ts
-	indoor_split_us += us
-	return us
+	return Time.get_ticks_usec() - ts
 
 
 static var _keep_ext: GLTFDocumentExtension = null

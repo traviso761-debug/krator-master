@@ -150,12 +150,20 @@ func build(parent: Node3D, p_city: KratorMultikitCity = null, ext_height: Callab
 		elif bool(L.get("gate", false)):
 			L["y"] = float(h_fn.call(float(L["x"]), float(L["z"]))) + 0.04
 
+	# where the build's time goes, phase by phase (stats "laps", ms: the slow-load hunt, 2026-12-21)
+	var laps := {}
+	var tl := Time.get_ticks_msec()
+	laps["seat"] = tl - t0
 	var st := XsLakeTownBuild.build_buildings(parent, bldg_lots, city, h_fn, ways)
+	laps["buildings"] = Time.get_ticks_msec() - tl
+	tl = Time.get_ticks_msec()
 	var g_rep := _build_garden_tiles(parent, garden_lots, city, h_fn)
 	st["garden_lots_placed"] = int(g_rep.get("standing_lots", 0))
 	st["garden_massing_lots"] = int(g_rep.get("massing_lots", 0))
 	st["lots_placed"] = int(st.get("lots_placed", 0)) + int(st["garden_lots_placed"])
 	st["massing_lots"] = int(st.get("massing_lots", 0)) + int(st["garden_massing_lots"])
+	laps["gardens"] = Time.get_ticks_msec() - tl
+	tl = Time.get_ticks_msec()
 
 	var boats := boat_lots()
 	if not boats.is_empty():
@@ -166,12 +174,20 @@ func build(parent: Node3D, p_city: KratorMultikitCity = null, ext_height: Callab
 		st["boats_placed"] = int(brep.get("standing_lots", 0))
 		st["massing_lots"] = int(st["massing_lots"]) + int(brep.get("massing_lots", 0))
 
+	laps["boats"] = Time.get_ticks_msec() - tl
+	tl = Time.get_ticks_msec()
 	st["port"] = build_port(parent, h_fn, bldg_lots)
+	laps["port"] = Time.get_ticks_msec() - tl
+	tl = Time.get_ticks_msec()
 	st["ways"] = XsLakeTownBuild.build_ways(parent, ways, h_fn, bldg_lots)
+	laps["ways"] = Time.get_ticks_msec() - tl
+	tl = Time.get_ticks_msec()
 	st["alph_segments"] = _build_alph_stream(parent, h_fn)
 	st["stations"] = _build_stations(parent, h_fn)
 	st["setpieces"] = _build_setpieces(parent, h_fn)
 	st["lamps"] = _build_lamp_posts(parent, h_fn)
+	laps["alph, stations, setpieces, lamps"] = Time.get_ticks_msec() - tl
+	st["laps"] = laps
 	st["build_ms"] = Time.get_ticks_msec() - t0
 	stats = st
 	return st
