@@ -236,4 +236,132 @@
     function(F){ F.box(-3.25, 3.2, 5.53, 5.8, 0.3, 0.08, 0, 0x2f6aa0, 'paintcol');
       [[-6.0,6.9],[-0.5,6.9]].forEach(function(p){ F.box(p[0], 0, p[1], 0.16, 2.9, 0.16, 0, TIMBERC[0], 'timber'); });
       F.box(-3.25, 2.9, 6.25, 6.2, 0.1, 1.5, 0, RUSTC[1], 'rust'); });
+
+  /* ==== S2 and S3 (Travis, 2026-12-21: "do s2 and s3"; openworld/PLAN-YUNI-SITES.md 3.2, 3.3 and 5.1) ==== */
+  /* ---- Upsprings: the Order's well-house over the spring's outflow, the town's one Gaudi piece: a parabolic portal under a
+     trencadis band, a ribbed dome over the water hall, the Order's white and the spring's blue, the runnel out under the door */
+  blockAsset('site_well_house', { family:'civic', wealth:[0.4,0.8], h:10.5 },
+    function(F){ return { wall:WHITEC[0], fam:'plaster', roof:shade(WHITEC[0], -0.08) }; },
+    function(F, o){ var c = o.wall;
+      F.archband('adobe', 0, 0, 5.56, 0, 2.6, 3.6, 0.45, 0.35, shade(c, -0.14));
+      F.box(0, 4.6, 5.53, 8.6, 0.5, 0.1, 0, MOSBLUEC[0], 'mosaic');                               /* the trencadis band */
+      F.edome(0, 6.4, 2.0, 3.6, 2.6, 3.3, 0, shade(c, 0.04), 'plaster');                           /* the ribbed dome over the water hall */
+      for(var r = 0; r < 8; r++){ var a = r*Math.PI/4; F.beam(Math.cos(a)*3.5, 6.5, 2.0+Math.sin(a)*3.2, 0, 9.0, 2.0, 0.16, 0.16, MOSBLUEC[1], 'mosaic'); }
+      F.lathe('plaster', 0, 2.0, [[0.5,8.9,GILDC[0]],[0.28,9.5],[0.22,9.8],[0.3,10.1],[0.5,10.5]], MOSBLUEC[0]);
+      [-1, 1].forEach(function(s){ F.fr5(s*7.0, 0, 6.05, 0.9, 5.4, 0.9, 0, c, 'plaster'); F.cone(s*7.0, 5.35, 6.05, 0.3, 1.1, 0, c, 'plaster');
+        F.ball(s*7.0, 6.5, 6.05, 0.22, GILDC[1], 'metal'); });
+      F.box(0, 0, 7.8, 0.8, 0.25, 4.4, 0, STONEC[1], 'adobe'); F.box(0, 0.2, 7.8, 0.45, 0.04, 4.4, 0, 0x3e6a7a, 'glass');   /* the runnel out */
+      F.lantern(-1.9, 2.9, 5.9, 0.7, 10, 0); F.lantern(1.9, 2.9, 5.9, 0.7, 10, 0); });
+
+  /* ---- a muster serai's range: the drovers' taproom, the dormitory, a shaded gallery and the Guild's yellow band */
+  blockAsset('site_serai_range', { family:'house', types:['dwelling-multi'], wealth:[0.3,0.6], h:5.2 },
+    function(F){ return { wall:ga(F,1) }; },
+    function(F){ F.box(0, 3.6, 6.03, 13.4, 0.3, 0.08, 0, PAL.paintYellow[0], 'paintcol');
+      [[-6.4,7.6],[0.4,7.6],[6.4,7.6]].forEach(function(p){ F.box(p[0], 0, p[1], 0.16, 2.9, 0.16, 0, TIMBERC[0], 'timber'); });
+      F.box(0, 2.9, 6.8, 13.4, 0.1, 1.8, 0, THATCHC[0], 'thatch');
+      torons(F, -6.2, 6.2, 4.0, 6.05, 1, 1.55);
+      F.lantern(-2.5, 2.7, 6.3, 0.8, 12, 0); F.lantern(4.5, 2.7, 6.3, 0.7, 10, 0); });
+
+  /* ---- a shop house: the shop's wide door under an awning, the trade's sign by variant (harness, water-skins and casks,
+     chandler, cooper) */
+  blockAsset('site_shop_house', { family:'house', wealth:[0.25,0.5], h:5.0, variants:4, variantNames:['harness maker', 'water-skins', 'chandler', 'cask maker'] },
+    function(F){ return { wall:ga(F,F.variant) }; },
+    function(F){ [-5.6, 0.6].forEach(function(x){ F.box(x, 0, 6.4, 0.14, 2.6, 0.14, 0, TIMBERC[1], 'timber'); });
+      F.box(-2.5, 2.6, 5.75, 6.6, 0.08, 1.5, 0, F.variant % 2 ? 0x9c8a66 : THATCHC[1], F.variant % 2 ? 'cloth' : 'thatch');
+      var v = F.variant;
+      /* the trade's sign, beside the shop's door (x -3.5 to -1.5), never in front of it */
+      if(v === 0){ F.box(-4.7, 1.3, 5.1, 0.9, 0.9, 0.08, 0, PLANKC[2], 'plank'); F.disc(-4.7, 1.75, 5.18, 0, 1, 0.3, 0.06, BRASSC[0], 'metal'); }
+      else if(v === 1){ for(var i = 0; i < 3; i++) F.edome(-5.4+i*0.55, 0.9, 5.3, 0.25, 0.45, 0.2, 0, 0x7a5a3a, 'cloth'); }
+      else if(v === 2){ for(var k = 0; k < 4; k++) F.cyl(-5.4+k*0.4, 1.4, 5.3, 0.06, 0.5, 0, WHITEC[1], 'plaster'); }
+      else { [[-5.3,5.6],[-5.3,6.5],[-4.5,6.9]].forEach(function(q, j){ F.cyl(q[0], 0, q[1], 0.4, 1.0, 0, PLANKC[j%3], 'plank'); }); }
+      torons(F, -5.0, 5.0, 3.3, 5.05, 1, 1.65); });
+
+  /* ---- a middling house: a toron row, a shade over the door, a roof shelter */
+  blockAsset('site_village_house', { family:'house', wealth:[0.35,0.6], h:5.0, variants:3 },
+    function(F){ return { wall:ga(F,F.variant+2) }; },
+    function(F){ torons(F, -5.0, 5.0, 3.1, 5.55, 1, 1.65);
+      F.box(-2, 2.45, 6.0, 2.2, 0.08, 1.1, 0, THATCHC[F.variant%THATCHC.length], 'thatch');
+      [-3.0, -1.0].forEach(function(x){ F.box(x, 0, 6.45, 0.12, 2.45, 0.12, 0, TIMBERC[1], 'timber'); });
+      if(F.variant === 1) F.cone(3.6, 4.32, -3.4, 0.22, 0.6, 0, ADOBEC[2], 'adobe'); });
+
+  /* ---- a poor house: one room and its store, a brush shade and a water jar */
+  blockAsset('site_village_hut', { family:'house', wealth:[0,0.3], h:4.0, variants:3 },
+    function(F){ return { wall:shade(ga(F,F.variant), -0.06), roof:PAL.adobeDark[1] }; },
+    function(F){ [[-3.6,5.1],[-0.6,5.1]].forEach(function(p){ F.box(p[0], 0, p[1], 0.12, 2.2, 0.12, 0, TIMBERC[2], 'timber'); });
+      F.box(-2.1, 2.2, 4.8, 3.4, 0.1, 1.4, 0, THATCHC[2], 'thatch');
+      F.cone(2.4, 0, 5.0, 0.3, 0.65, 0, ADOBEC[1], 'adobe'); });
+
+  /* ---- Downback's lower bench: a Tabisti house (lime-washed, a lattice porch, an indigo door band, a roof screen) */
+  blockAsset('site_tabisti_house', { family:'house', wealth:[0.2,0.45], h:4.8, variants:2 },
+    function(F){ return { wall:WHITEC[F.variant%WHITEC.length], fam:'plaster', roof:ADOBEC[1], door:0x2c3e6a }; },
+    function(F){ [-5.2, -3.0, 0.8].forEach(function(x){ F.box(x, 0, 6.6, 0.14, 2.5, 0.14, 0, TIMBERC[0], 'timber'); });
+      F.box(-2.2, 2.5, 5.85, 6.4, 0.1, 1.7, 0, PLANKC[1], 'plank');
+      for(var i = 0; i < 8; i++) F.box(-5.0+i*0.8, 1.2, 6.62, 0.06, 1.2, 0.06, 0, PLANKC[2], 'plank');   /* the lattice */
+      F.box(-1.5, 2.3, 5.04, 1.6, 0.22, 0.08, 0, 0x2c3e6a, 'paintcol');
+      for(var j = 0; j < 5; j++) F.box(-5.0+j*2.5, 3.9, -4.85, 0.12, 0.8, 0.12, 0, TIMBERC[1], 'timber'); });
+
+  /* ---- a toll gate on the highway: the two piers with their rooms, the lintel and the toll bar across the passage */
+  blockAsset('site_toll_gate', { family:'prop', wealth:[0,1], h:6.5 },
+    function(F){ return { wall:ga(F,3) }; },
+    function(F, o){ F.box(0, 4.4, 0, 5.4, 1.2, 4.6, 0, shade(o.wall, -0.05), 'adobe');
+      if(!YS_ROOFS_OFF) ysMerlons(F, 12, 5, 3.92, 0.45, o.wall);
+      F.beam(-2.4, 1.1, 2.2, 2.4, 1.1, 2.2, 0.18, 0.18, PAL.paintYellow[0], 'timber');
+      F.box(0, 5.0, 2.36, 1.6, 0.6, 0.08, 0, PAL.paintYellow[1], 'paintcol');
+      F.lantern(-2.3, 3.2, 2.6, 0.7, 10, 0); F.lantern(2.3, 3.2, -2.6, 0.7, 10, 0); });
+
+  /* ---- Spindle Fan: the frontier waystation, the expedition base (civic, so its Gaudi work): a catenary arch to the common
+     room, the trencadis band, the stepped lantern over the map room, buttress cones; rammed loess and a flat mud roof */
+  blockAsset('site_waystation', { family:'civic', wealth:[0.4,0.8], h:11.5 },
+    function(F){ return { wall:ga(F,0) }; },
+    function(F, o){ var c = o.wall;
+      F.archband('adobe', 0, 0, 7.56, 0, 3.2, 4.4, 0.55, 0.4, shade(c, -0.14));
+      F.box(0, 5.6, 7.04, 11.6, 0.45, 0.12, 0, MOSWARMC[0], 'mosaic');
+      F.lathe('plaster', 0, -4.5, [[2.0,6.8,WHITEC[0]],[1.5,8.0],[1.0,9.0],[0.7,10.2],[0.9,11.0]], WHITEC[1]);
+      F.ball(0, 11.2, -4.5, 0.3, GILDC[0], 'metal');
+      [-11.5, -6, 6, 11.5].forEach(function(x){ F.fr5(x, 0, 7.4, 0.9, 4.0, 0.9, 0, c, 'adobe'); F.cone(x, 3.95, 7.4, 0.32, 1.0, 0, c, 'adobe'); });
+      torons(F, -11.0, -6.6, 3.4, 7.04, 1, 1.4); torons(F, 6.6, 11.0, 3.4, 7.04, 1, 1.4);
+      F.lantern(-2.4, 3.6, 7.5, 0.9, 14, 0); F.lantern(2.4, 3.6, 7.5, 0.9, 14, 0); });
+
+  /* ---- the cable crews' rope store: the rope walk, the hemp store and the coil store, a twisting wheel and coils in the yard */
+  blockAsset('site_rope_store', { family:'house', wealth:[0.2,0.5], h:5.0 },
+    function(F){ return { wall:ga(F,2) }; },
+    function(F){ F.box(0, 3.3, 4.05, 18.6, 0.25, 0.08, 0, PAL.paintYellow[1], 'paintcol');
+      F.disc(5.5, 1.2, 5.2, 0, 1, 0.9, 0.14, TIMBERC[0], 'timber'); F.box(5.5, 0, 5.2, 0.2, 1.2, 0.3, 0, TIMBERC[1], 'timber');
+      for(var i = 0; i < 3; i++) F.cyl(-1.8+i*1.4, 0, 5.4, 0.55, 0.55, 0, 0x9c8455, 'cloth'); });
+
+  /* ---- the salt shed: one bay, the salt in sacks, a weighing beam over the door */
+  blockAsset('site_salt_shed', { family:'house', wealth:[0,1], h:4.6 },
+    function(F){ return { wall:ga(F,4) }; },
+    function(F){ F.beam(-1.6, 2.9, 4.4, 1.6, 2.9, 4.4, 0.14, 0.14, TIMBERC[0], 'timber');
+      for(var i = 0; i < 3; i++) F.edome(2.8+i*0.7, 0, 4.6, 0.32, 0.5, 0.26, 0, WHITEC[2], 'cloth'); });
+
+  /* ---- the granary: two bays, Sahel cones on the roof over the vents, buttresses */
+  blockAsset('site_granary', { family:'civic', wealth:[0,1], h:7.8 },
+    function(F){ return { wall:ga(F,1) }; },
+    function(F, o){ [-3.4, 3.4].forEach(function(x){ F.cone(x, 5.52, -1.2, 1.2, 2.2, 0, shade(o.wall, 0.05), 'adobe'); });
+      [-6.8, 0, 6.8].forEach(function(x){ F.fr5(x, 0, 5.0, 0.8, 4.8, 0.6, 0, shade(o.wall, -0.04), 'adobe'); });
+      torons(F, -6.0, 6.0, 4.6, 4.65, 1, 2.0); });
+
+  /* ---- a frontier homestead: the longhouse at the back of its walled yard, the yard's gate, a hearth and a pen */
+  blockAsset('site_homestead', { family:'house', wealth:[0.2,0.4], h:4.4, variants:3 },
+    function(F){ return { wall:ga(F,F.variant+1), roof:PAL.adobeDark[1] }; },
+    function(F, o){ var c = shade(o.wall, -0.06);
+      F.box(-7.75, 0, 3.75, 0.5, 1.7, 6.5, 0, c, 'adobe');                                         /* the yard wall: west, */
+      F.box(7.75, 0, 5.5, 0.5, 1.7, 3.0, 0, c, 'adobe');                                           /* east past the store, */
+      F.box(-4.6, 0, 6.75, 6.8, 1.7, 0.5, 0, c, 'adobe'); F.box(4.6, 0, 6.75, 6.8, 1.7, 0.5, 0, c, 'adobe');   /* the front, the gate between */
+      [-1.2, 1.2].forEach(function(x){ F.box(x, 0, 6.75, 0.4, 2.2, 0.6, 0, shade(c, 0.05), 'adobe'); });
+      [0, 1, 2, 3, 4].forEach(function(i){ var a = i*1.257; F.box(-4.5+Math.cos(a)*0.45, 0, 3.6+Math.sin(a)*0.45, 0.22, 0.18, 0.22, a, STONEC[1], 'adobe'); });
+      F.cone(-6.6, 0, 1.6, 0.3, 0.7, 0, ADOBEC[1], 'adobe');
+      if(F.variant !== 2){ [[1.0,2.0],[3.0,2.0],[1.0,5.6],[3.0,5.6]].forEach(function(p){ F.box(p[0], 0, p[1], 0.12, 1.2, 0.12, 0, TIMBERC[2], 'timber'); });
+        F.box(2.0, 0.9, 2.0, 2.0, 0.08, 0.08, 0, TIMBERC[2], 'timber'); F.box(2.0, 0.9, 5.6, 2.0, 0.08, 0.08, 0, TIMBERC[2], 'timber'); } });
+
+  /* ---- a claim's dugout: the room cut into the loess, bermed to its roof behind and on both sides, the cut's walls and steps
+     in front, a stovepipe through the sod */
+  blockAsset('site_dugout', { family:'house', wealth:[0,0.2], h:3.4, variants:2 },
+    function(F){ return { wall:shade(ADOBEC[(F.variant+3)%ADOBEC.length], -0.1), roof:PAL.adobeDark[1] }; },
+    function(F){ var earth = shade(ADOBEC[0], -0.12);
+      F.box(0, 0, -3.4, 9.0, 2.9, 1.2, 0, earth, 'adobe');
+      [-1, 1].forEach(function(s){ F.box(s*4.1, 0, -0.9, 0.8, 2.9, 6.2, 0, earth, 'adobe'); F.box(s*1.4, 0, 3.1, 0.3, 1.0, 1.8, 0, earth, 'adobe'); });
+      if(!YS_ROOFS_OFF) F.box(0, 2.92, -0.3, 8.8, 0.3, 5.2, 0, 0x6f7a3a, 'thatch');              /* the sod over the roof */
+      F.cyl(2.4, 2.9, -1.6, 0.12, 1.1, 0, RUSTC[0], 'rust'); });
 })();

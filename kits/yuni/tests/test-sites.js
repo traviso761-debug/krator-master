@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /* kits/yuni/tests/test-sites.js: the Yuni sites' records (extra/59s-yu-sites-record.js, YSITES; openworld/PLAN-YUNI-SITES.md 4.1
-   and 4.2): Ranger HQ and Lasso keep their rules, the records are the same on every run, and each rule catches its fault.
+   and 4.2; S2 and S3: 3.2, 3.3 and 5.1): Ranger HQ, Lasso, Upsprings, Downback and Spindle Fan keep their rules, the records are
+   the same on every run, and each rule catches its fault.
      node kits/yuni/tests/test-sites.js */
 'use strict';
 const path = require('path');
@@ -38,4 +39,41 @@ T.neg('a well owned by one keeper is caught', S => !Y.check(S).some(s => /one we
   (() => { const S = clone(L); S.pieces.find(p => p.kind === 'well').group = 'guild'; return S; })(), clone(L));
 T.neg('a well beside one compound is caught', S => !Y.check(S).some(s => /between/.test(s)),
   (() => { const S = clone(L); S.pieces.filter(p => p.kind === 'well' || (p.role === 'trough')).forEach(p => { p.x -= 22; }); return S; })(), clone(L));
+
+/* ---- S2 and S3 (Travis, 2026-12-21: "do s2 and s3") ---- */
+const U = Y.upsprings(), D = Y.downback(), F = Y.spindleFan();
+[U, D, F].forEach(S => T.ok(S.name + ' keeps every rule', Y.check(S).length === 0, Y.check(S).join(' | ')));
+T.ok('the S2 and S3 records are the same on every run', JSON.stringify(Y.upsprings()) === JSON.stringify(U) && JSON.stringify(Y.downback()) === JSON.stringify(D) &&
+  JSON.stringify(Y.spindleFan()) === JSON.stringify(F));
+T.ok('every piece id across the five sites is unique', (() => { const all = Y.all().reduce((a, S) => a.concat(S.pieces.map(p => p.id)), []); return new Set(all).size === all.length; })());
+T.ok('Upsprings has its parts: spring head, the Order\'s well-house, two serai ranges, stall rows, the gun post, trades, houses',
+  ['spring', 'well-house', 'serai', 'stalls', 'gate-gun', 'harness', 'water-skins', 'chandler', 'casks', 'farrier', 'house', 'house-poor'].every(r => U.pieces.some(p => p.role === r)));
+T.ok('Downback stands on three benches joined by two ramps of 5%, a toll gate at each end',
+  [0, 8, 16].every(y => D.pieces.some(p => p.kind === 'building' && p.y === y)) && D.pieces.filter(p => p.key === 'site_road_ramp').length === 8 &&
+  D.pieces.filter(p => p.role === 'gate').length === 2);
+T.ok('Spindle Fan has its waystation, rope store, salt shed, granary, seven homesteads, fields, windbreaks and claims',
+  ['waystation', 'rope-store', 'salt-shed', 'granary', 'field', 'windbreak', 'claim'].every(r => F.pieces.some(p => p.role === r)) && F.pieces.filter(p => p.role === 'homestead').length === 7);
+T.ok('the ground under Downback: the lower bench at 0, the middle at 8, the upper at 16, half way up the first ramp 4',
+  Y.support(D, 0, 25) === 0 && Y.support(D, 0, -20) === 8 && Y.support(D, 0, -62) === 16 && Math.abs(Y.support(D, 0, 4) - 4) < 1e-9);
+T.ok('the Gaudi work stays on civic buildings (the well-house, the waystation)', ['site_well_house', 'site_waystation'].every(k =>
+  U.pieces.concat(F.pieces).filter(p => p.key === k).length === 1));
+
+T.neg('a Downback house on the wrong bench is caught', S => !Y.check(S).some(s => /stands at/.test(s)),
+  (() => { const S = clone(D); S.pieces.find(p => p.role === 'house').y = 8; return S; })(), clone(D));
+T.neg('the highway lifted off its ramp is caught', S => !Y.check(S).some(s => /off grade|climbs/.test(s)),
+  (() => { const S = clone(D); S.ways[0].pts[4][2] = 12; return S; })(), clone(D));
+T.neg('a building on the highway is caught', S => !Y.check(S).some(s => /stands on downback.highway/.test(s)),
+  (() => { const S = clone(D); S.pieces.find(p => p.role === 'farrier').x = -84; return S; })(), clone(D));
+T.neg('a toll gate missing is caught', S => !Y.check(S).some(s => /toll gate/.test(s)),
+  (() => { const S = clone(D); S.pieces = S.pieces.filter(p => !(p.role === 'gate' && p.y === 16)); return S; })(), clone(D));
+T.neg('a lane ending on no way is caught', S => !Y.check(S).some(s => /on no way/.test(s)),
+  (() => { const S = clone(U); S.ways[2].pts[0] = [-120, 20, 0]; S.ways[2].pts.unshift([-120, 60, 0]); return S; })(), clone(U));
+T.neg('the spring 300 m from the muster yard is caught', S => !Y.check(S).some(s => /spring lies/.test(s)),
+  (() => { const S = clone(U); S.pieces.find(p => p.kind === 'spring').z = -300; return S; })(), clone(U));
+T.neg('a house in the muster yard is caught', S => !Y.check(S).some(s => /muster-yard/.test(s)),
+  (() => { const S = clone(U); S.pieces.push(Object.assign({}, S.pieces.find(p => p.role === 'house-poor'), { id: 'x', x: -12, z: 14 })); return S; })(), clone(U));
+T.neg('a homestead above the leat is caught', S => !Y.check(S).some(s => /downhill side/.test(s)),
+  (() => { const S = clone(F); S.pieces.find(p => p.role === 'homestead').z = -30; return S; })(), clone(F));
+T.neg('a claim in among the homesteads is caught', S => !Y.check(S).some(s => /not at the edge/.test(s)),
+  (() => { const S = clone(F); const d = S.pieces.find(p => p.role === 'claim'); d.x = -128; d.z = 20; return S; })(), clone(F));
 T.done();

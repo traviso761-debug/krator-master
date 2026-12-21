@@ -1,4 +1,4 @@
-# Ranger HQ and Lasso, as built: review (2026-12-15)
+# The Yuni sites (Ranger HQ, Lasso; Upsprings, Downback, Spindle Fan), as built: review (2026-12-15, 2026-12-21)
 
 `tools/asbuilt` (adapter `yuni-sites`) on `kits/yuni/dist/yuni-sites.html` (`build.py --sites`): the 29 buildings with rooms on
 the sites page at first, 44 after the known-issues pass (the 15 in the sheet's rows, 21 at Ranger HQ with its six towers and
@@ -43,6 +43,28 @@ Every planned door is cut (`KDOORCUT['yuni-sites']`: 144 planned, 144 cut).
    it). Lasso's hired hands live in four mud huts with a brush ramada (59u `site_hands_hut`, the `dasri` furniture culture),
    in place of the Yuni poor huts. The adapter stops reading the shades (thatch, brush, sheet iron, canvas) as roofs, and
    passes `onlyLevels` (a new opt-in in `xanadu.base.js`) so the solid masses over the guard rooms are not read as storeys.
+
+## S2 and S3 (2026-12-21, Travis: "do s2 and s3")
+
+Upsprings, Downback and Spindle Fan joined the page (`openworld/PLAN-YUNI-SITES.md` 3.2, 3.3, 5.1): 125 buildings with rooms, 372
+rooms, every one reached and furnished (2,460 pieces). The new blocks: the Order's well-house, the muster serai range, the shop
+house (four trades), the middling and the poor Yuni house, the Tabisti house (the `tabisti` furniture chain; `eastabyss` bundled),
+the toll gate, the frontier waystation, the rope store, the salt shed, the granary, the homestead and the claim's dugout (bermed on
+three sides: `blind` edges get no windows). Downback's buildings stand on benches at 8 and 16 m, furnished at their own height.
+
+The first run found, against the budgets: **three shop doors into a wall** (the cask maker's casks stood in front of the shop's
+door: the trade signs moved beside it) and **the rope walk sparse** (two of them: 108 m² for a workshop's few pieces; the walk is
+three cells now, the walk, a hemp store and the coil store). The second run is within every budget.
+
+| | known-issues pass | S2 and S3 |
+|---|---|---|
+| buildings | 44 | 125 |
+| rooms | 126 | 372 (every one furnished) |
+| reach | 126 of 126 | 372 of 372, none cut off |
+| door (into a wall, not opened, wrong room) | 0 | 0 |
+| height, piece, overlap, unfurnished, sparse | 0 | 0 |
+| door (onto unclaimed) | 3 | 4 (the sheet's watch tower's door, at its foot: the tower's unit reads its own skirt) |
+| unclaimed (enclosed) | 16 | 21 (4 new in the waystation: 1 m probe strips in the 0.9 m back-to-back walls at x 6, where the 6.8 m hall meets the 4.6 m wings; no missing room) |
 
 ## What is left, and why
 

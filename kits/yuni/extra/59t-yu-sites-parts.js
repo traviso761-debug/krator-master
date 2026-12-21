@@ -120,4 +120,73 @@ reseed(590701);
       F.fr5(0,0.2,0, 1.4,2.3,0.8, 0, ROCKC[1], 'rock');
       [0.55,0.38,0.2].forEach(function(r,i){ F.disc(0,1.5,0.42+i*0.02, 0,1, r, 0.05, i===2 ? PAL.paintBlack[0] : (i ? 0x2f6aa0 : WHITEC[0]), 'plaster'); });
       F.box(0.9,0.25,0.9, 0.6,0.8,0.08, 0.6, BRASSC[0], 'metal'); } });          /* a brass gnomon for the ley compasses */
+
+  /* ==== S2 and S3 (Travis, 2026-12-21: "do s2 and s3"; openworld/PLAN-YUNI-SITES.md 3.2, 3.3 and 5.1) ==== */
+  /* Upsprings' spring head: the stone basin round the rising, its overflow lip and the two runnels setting off down the fan */
+  ASSET({ key:'site_spring_head', name:'Upsprings spring head (stone basin and runnels)', family:'prop', districts:[], wealth:[0,1], w:16, d:10, h:2.2, variants:1,
+    build:function(F){
+      F.box(0,0,0, 11.0,0.9,6.4, 0, STONEC[1], 'adobe'); F.box(0,0.85,0, 10.0,0.06,5.4, 0, 0x3e6a7a, 'glass');   /* the basin and its water */
+      F.box(0,0,-3.6, 12.6,1.6,0.8, 0, STONEC[2], 'adobe');                       /* the back wall against the rising */
+      [-1, 1].forEach(function(sx){ F.box(sx*5.9,0,0, 0.8,1.2,6.4, 0, STONEC[2], 'adobe'); });
+      F.box(0,0.6,3.4, 2.2,0.3,0.6, 0, STONEC[0], 'adobe');                       /* the overflow lip */
+      [-3.4, 3.4].forEach(function(x){ F.box(x,0,4.4, 0.9,0.35,1.3, 0, STONEC[1], 'adobe'); F.box(x,0.3,4.4, 0.5,0.04,1.3, 0, 0x3e6a7a, 'glass'); });
+      for(var i=0;i<6;i++) F.box(-5+i*2, 0.9, -3.0, 0.5,0.2,0.3, 0, BRASSC[i%2], 'metal');   /* the draw spouts */
+      F.tree(-7.2, -3.2, 'shrub', 1.4, 0); F.tree(7.0, -2.8, 'shrub', 1.2, 0); } });
+
+  /* a stall row: a ramada of numbered stalls, one beast a stall, the manger along the back */
+  ASSET({ key:'site_stall_row', name:'Stall row (a stall a beast)', family:'prop', districts:[], wealth:[0,1], w:28, d:6, h:3.2, variants:1,
+    build:function(F){ var n = 14, W = 27.4;
+      for(var i=0;i<=n;i++){ var x = -W/2 + W*i/n; F.box(x,0,-2.6, 0.16,2.8,0.16, 0, TIMBERC[1], 'timber'); F.box(x,0,2.6, 0.16,2.6,0.16, 0, TIMBERC[1], 'timber');
+        F.box(x,0,0, 0.08,1.3,5.0, 0, PLANKC[(i%2)+1], 'plank'); }                  /* the stall partitions */
+      F.box(0,0,-2.75, W,1.4,0.3, 0, ADOBEC[1], 'adobe');                         /* the back wall and the manger */
+      F.box(0,0.7,-2.3, W-0.4,0.35,0.5, 0, PLANKC[0], 'plank');
+      F.box(0,2.7,0, W+0.6,0.14,6.0, 0, THATCHC[1], 'thatch'); } });
+
+  /* the muster yard's gate gun on its post (a gate gun raised over the halt: LORE.md 6.11) */
+  ASSET({ key:'site_gun_post', name:'Gate gun on its post', family:'prop', districts:[], wealth:[0,1], w:3, d:3, h:7, variants:1,
+    build:function(F){ var c = ga(F,1);
+      F.fr5(0,0,0, 2.6,4.2,2.6, 0, c, 'adobe'); F.box(0,4.2,0, 2.9,0.2,2.9, 0, STONEC[1], 'adobe');
+      for(var r=1;r<7;r++) F.box(0.4, r*0.6, -1.42, 0.6,0.05,0.06, 0, TIMBERC[1], 'timber');
+      [-0.1, 0.9].forEach(function(x){ F.box(x,0,-1.42, 0.08,4.4,0.08, 0, TIMBERC[0], 'timber'); });
+      gateGun(F, 0, 4.4, 0, 0); } });
+
+  /* Downback's benches: earth fill behind a dry-stone face (the face to the front, downhill); a riser's end piece; the scarp
+     above the top bench; the road's legs as ramps, each 40 m rising 2 m (variant k: from 2k to 2k+2 over its base) */
+  function benchFill(F, W, D, H){
+    F.box(0,0,0, W,H-0.25,D, 0, PAL.adobeDark[1], 'adobe'); F.box(0,H-0.25,0, W,0.25,D, 0, shade(ADOBEC[0],-0.04), 'adobe');
+    F.box(0,0,D/2-0.3, W,H,0.6, 0, STONEC[(F.variant||0)%STONEC.length], 'rock');
+    for(var i=0;i<Math.floor(W/4);i++) F.box(-W/2+2+i*4, H*0.3+((i*7)%3)*0.4, D/2+0.02, 1.4,0.2,0.06, 0, STONEC[2], 'rock'); }
+  ASSET({ key:'site_bench_fill', name:'A cut bench (fill behind a dry-stone face)', family:'prop', districts:[], wealth:[0,1], w:40, d:12, h:8, variants:1,
+    build:function(F){ benchFill(F, 40, 12, 8); } });
+  ASSET({ key:'site_riser_fill', name:'A bench end (fill behind a dry-stone face)', family:'prop', districts:[], wealth:[0,1], w:20, d:12, h:8, variants:1,
+    build:function(F){ benchFill(F, 20, 12, 8); } });
+  ASSET({ key:'site_scarp', name:'The scarp above the top bench', family:'prop', districts:[], wealth:[0,1], w:40, d:6, h:14, variants:1,
+    build:function(F){ for(var i=0;i<5;i++){ var x=-16+i*8, hh=10+((i*5)%4)*1.2; F.fr5(x,0,0.2*(i%2), 8.6,hh,6, 0, ROCKC[i%ROCKC.length], 'rock'); } } });
+  ASSET({ key:'site_road_ramp', name:'A leg of the scarp highway (a 5% ramp on its embankment)', family:'prop', districts:[], wealth:[0,1], w:40, d:12, h:8, variants:4,
+    variantNames:['0 to 2 m', '2 to 4 m', '4 to 6 m', '6 to 8 m'],
+    build:function(F){ var y0 = 2*F.variant, n = 8;
+      for(var i=0;i<n;i++){ var xa=-20+40*i/n, xb=xa+40/n, top=y0+2*(xa+20)/40;
+        F.box((xa+xb)/2,0,0, xb-xa+0.02,top,12, 0, PAL.adobeDark[1], 'adobe');
+        F.box((xa+xb)/2,0,5.7, xb-xa+0.02,top+0.2,0.6, 0, STONEC[1], 'rock'); }            /* the downhill face */
+      F.beam(-20,y0-0.15,0, 20,y0+1.85,0, 0.4,7.0, shade(ADOBEC[1],-0.05), 'adobe');      /* the road's packed surface */
+      F.beam(-20,y0+0.3,5.6, 20,y0+2.3,5.6, 0.6,0.5, STONEC[2], 'rock'); } });               /* the kerb on the drop */
+  ASSET({ key:'site_seep', name:'The seep and its channel to the cistern', family:'prop', districts:[], wealth:[0,1], w:3, d:6, h:1.2, variants:1,
+    build:function(F){ F.box(0,0,0, 1.2,0.4,5.8, 0, STONEC[1], 'adobe'); F.box(0,0.35,0, 0.6,0.04,5.8, 0, 0x3e6a7a, 'glass');
+      F.box(0,0,-2.6, 2.6,1.1,0.8, 0, STONEC[2], 'rock'); F.tree(1.1, -2.2, 'shrub', 0.9, 0); } });
+
+  /* Spindle Fan: the leat (an earth channel with its water), a field on the loess (ridged, a low bund, the crop's rows), and a
+     windbreak of introduced trees (cypress stands in for the golden poplar here: the Yuni engine's tall narrow tree) */
+  ASSET({ key:'site_leat', name:'The irrigation leat', family:'prop', districts:[], wealth:[0,1], w:40, d:2.4, h:0.6, variants:1,
+    build:function(F){ [-1, 1].forEach(function(s){ F.box(0,0,s*0.95, 40,0.45,0.5, 0, shade(ADOBEC[0],-0.1), 'adobe'); });
+      F.box(0,0.05,0, 40,0.12,1.4, 0, 0x3e6a7a, 'glass'); } });
+  ASSET({ key:'site_field', name:'A field on the loess (ridged, bunded)', family:'prop', districts:[], wealth:[0,1], w:32, d:22, h:0.6, variants:2,
+    variantNames:['grain', 'pulses'],
+    build:function(F){ F.box(0,0,0, 32,0.12,22, 0, PAL.adobeDark[0], 'adobe');
+      [[0,10.8,32,0.4],[0,-10.8,32,0.4]].forEach(function(b){ F.box(b[0],0,b[1], b[2],0.35,b[3], 0, shade(ADOBEC[0],-0.08), 'adobe'); });
+      [-15.8, 15.8].forEach(function(x){ F.box(x,0,0, 0.4,0.35,22, 0, shade(ADOBEC[0],-0.08), 'adobe'); });
+      var col = F.variant ? 0x6f8a3a : 0xa89a4a;
+      for(var r=0;r<12;r++) F.box(0,0.12,-9.6+r*1.75, 30.4,0.4,0.6, 0, col, 'leafy'); } });
+  ASSET({ key:'site_hedge', name:'A windbreak of introduced trees', family:'prop', districts:[], wealth:[0,1], w:40, d:3, h:11, variants:1,
+    build:function(F){ for(var i=0;i<10;i++) F.tree(-18+i*4, ((i*5)%3-1)*0.4, 'cypress', 8.5+((i*7)%4)*0.6, 0);
+      for(var j=0;j<6;j++) F.tree(-16+j*6.4, 0.6, 'shrub', 1.1, 0); } });
 })();

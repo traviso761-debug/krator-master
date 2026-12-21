@@ -188,8 +188,8 @@ the same day: the Guild's caravanserai and counting house, the Geomancers' surve
 |---|---|---|
 | S0 | groundwork (section 2): hamlet foci, pin fixes, site records | small |
 | S1 | Ranger HQ (fixed by its region plan already) | medium |
-| S2 | Upsprings and Downback (the valley road) | medium |
-| S3 | Spindle Fan and the Cradle (switch the stand-ins) | small |
+| S2 | Upsprings and Downback (the valley road) | medium: **built 2026-12-21** on the sites page (`kits/yuni --sites`, `YSITES.upsprings`, `downback`) |
+| S3 | Spindle Fan and the Cradle (switch the stand-ins) | small: **built 2026-12-21** (`YSITES.spindleFan`; the Cradle's farms on ext/23) |
 | S4 | Darling and Ostrukh-on-Water | medium |
 | S5 | Sista Riba and Bissa | medium |
 | S6 | Pit-Head 04 and Lasso | small |

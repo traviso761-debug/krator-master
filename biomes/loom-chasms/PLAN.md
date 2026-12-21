@@ -343,7 +343,7 @@ surface). No core fragment is copied. `python3 tools/check_core_use.py biomes/lo
 | tags, space, mask, host, export, materials, shadow | as every kit | each cable a core/tags record registered before it is drawn |
 | **station 1:** the land | `KRELIEF` | `wadi` (the two guli), `river` (Aina Bruk's levels), `meander`, `terraces` (the fields), `pavement` |
 | **station 1:** water | `core/water` | Aina Bruk a `WATER.flow` (drawn as core/water's ribbon), the spring a still |
-| **station 1:** settlement | `core/hamlet` (`KHAMLET.village`), `core/city/33` (its frontage cursor, read in place) | the Yuni farms, on the Yuni row (`ext/21`, new) |
+| **station 1:** settlement | `core/hamlet` (`KHAMLET.village`), `core/city/33` (its frontage cursor, read in place) | the Yuni farms, on the Yuni row (`ext/21`, new); on the frontier row (`ext/23`) since 2026-12-21 (PLAN-YUNI-SITES S3) |
 | **station 1:** crops | `kits/crops` (`CROPS.at`, `CROPS.pick`) | one crop a field, drawn by this kit on the crop's library card |
 | **station 1:** irrigation | `core/water` | the spring canal, a `WATER.flow` (chasmLand's `canals`) between drawn stone kerbs in a cutting |
 | **station 3:** fauna | `kits/fauna` (`KratorFauna`, its new `loom` group) | three cable-stryders asleep under grown cables, each over a `hunter` hazard (`KHAZ.PREDATOR.lair`) |

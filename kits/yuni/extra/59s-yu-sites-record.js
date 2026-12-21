@@ -7,7 +7,12 @@
    No three.js, no DOM. Seeds from core/rand (KRAND.child of the piece's stable id), never from draw order.
      YSITES.rangerHQ()   the Stalker-watch fort (catch-bowl/PLAN-SITES.md 10; PLAN-SIM.md 4a)
      YSITES.lasso()      the Guild's and the Geomancers' compounds at the last water (catch-bowl/PLAN-SITES.md 6)
-     YSITES.check(S)     the site's rules: [] when sound, else the broken ones                                          */
+     YSITES.upsprings()  the muster ground at the valley road's head (PLAN-YUNI-SITES 3.2; S2, 2026-12-21)
+     YSITES.downback()   the switchback relay on the wall (3.3; S2): benches, the highway's legs, the toll gates
+     YSITES.spindleFan() the frontier outpost on the loess fan, base for the Loom (5.1; S3)
+     YSITES.check(S)     the site's rules: [] when sound, else the broken ones
+   S2 and S3 sites carry S.ways (roads, lanes, tracks: {id, kind, w, pts:[[x, z, y]]}); a piece of kind 'ground' (a bench's fill,
+   a ramp, the scarp, the leat, a field) is ground others may stand on (YSITES.support), never a building.                */
 (function (root) {
   'use strict';
   var KR = root.KRAND;
@@ -22,15 +27,24 @@
     civic_bell_tower: [8, 8, 22], rich_tower_house: [14, 14, 29], yu_mod_middle: [14, 14, 13], yu_mod_poor: [11, 11, 9],
     mid_courtyard_house: [12, 12, 11], trade_smithy: [12, 12, 8], prop_hangar: [5, 4, 3], prop_animal_pen: [8, 8, 2.4],
     prop_market_tent: [5, 5, 3], trade_tavern: [14, 12, 13], mid_djenne_house: [11, 9, 11], mid_round_tower_house: [13, 10, 12],
-    trade_craft_shed: [13, 11, 6], poor_cone_cluster: [14, 12, 8], poor_egg_hut: [8, 9, 7.5]
+    trade_craft_shed: [13, 11, 6], poor_cone_cluster: [14, 12, 8], poor_egg_hut: [8, 9, 7.5],
+    /* S2 and S3 (2026-12-21): Upsprings, Downback, Spindle Fan */
+    site_spring_head: [16, 10, 2.2], site_well_house: [16, 12, 10.5], site_serai_range: [14, 12, 5.2], site_stall_row: [28, 6, 3.2],
+    site_gun_post: [3, 3, 7], site_shop_house: [12, 10, 5], site_village_house: [12, 12, 5], site_village_hut: [9, 9, 4],
+    site_tabisti_house: [11, 10, 4.8], site_toll_gate: [12, 5, 6.5], site_bench_fill: [40, 12, 8], site_riser_fill: [20, 12, 8],
+    site_scarp: [40, 6, 30], site_road_ramp: [40, 12, 8], site_seep: [3, 6, 1.2], site_waystation: [24, 16, 11.5], site_rope_store: [20, 9, 5],
+    site_salt_shed: [10, 8, 4.6], site_granary: [14, 10, 7.8], site_homestead: [16, 14, 4.4], site_dugout: [9, 8, 3.4],
+    site_leat: [40, 2.4, 0.6], site_field: [32, 22, 0.6], site_hedge: [40, 3, 11]
   };
   var VARIANTS = { civic_bell_tower: 1, rich_tower_house: 2, yu_mod_middle: 6, yu_mod_poor: 6, mid_courtyard_house: 2, trade_smithy: 2,
     prop_hangar: 2, prop_animal_pen: 2, prop_market_tent: 2, trade_tavern: 2, mid_djenne_house: 3, mid_round_tower_house: 3,
-    trade_craft_shed: 2, poor_cone_cluster: 3, poor_egg_hut: 3, site_watch_tower: 2, site_grove: 2 };
+    trade_craft_shed: 2, poor_cone_cluster: 3, poor_egg_hut: 3, site_watch_tower: 2, site_grove: 2,
+    site_shop_house: 4, site_village_house: 3, site_village_hut: 3, site_tabisti_house: 2, site_road_ramp: 4, site_field: 2, site_homestead: 3, site_dugout: 2 };
   var FACE = { n: Math.PI, s: 0, e: Math.PI / 2, w: -Math.PI / 2 };   /* the ry that turns a piece's front to a compass side */
 
   function site(id, o) { return { id: id, name: o.name, pin: o.pin, polity: o.polity, people: o.people, ground: o.ground, keepers: o.keepers || null,
-    pieces: [], walls: [], yards: [], notes: o.notes || [] }; }
+    pieces: [], walls: [], yards: [], ways: [], notes: o.notes || [] }; }
+  function way(S, id, kind, w, pts) { S.ways.push({ id: S.id + '.' + id, kind: kind, w: w, pts: pts.map(function (q) { return [q[0], q[1], q[2] || 0]; }) }); }
   function put(S, role, key, x, z, ry, o) {
     o = o || {}; var dm = DIMS[key]; if (!dm) throw new Error('YSITES: no dims for ' + key);
     var n = S.pieces.length, id = S.id + '.' + role + '.' + n;
@@ -165,6 +179,162 @@
     return S;
   }
 
+
+  /* ---- Upsprings (supspring1; 1280,1106; 1,185 m on a fan falling 65 m/km south; 380 people: the owner, 2026-11-25) ----
+     The spring head at the top of the fan, the Order's well-house over its outflow (the one Gaudi piece) and the spring square
+     below it; the middling houses round the square; the road (to the Stalker Gate east, down the valley west) across the fan
+     with the muster yard on it, a serai range either side of the yard to the north and the stall rows (a stall a beast) to the
+     south, the gate gun on its post; the trades along the road; the poor houses down the fan round the lane loop. */
+  function upsprings() {
+    var S = site('upsprings', { name: 'Upsprings', pin: { id: 'supspring1', px: [1280, 1106] }, polity: 'Yuni Emirate', people: 380,
+      ground: { elev: 1185, slope_m_per_km: 65, note: 'drawn on flat ground; on the map the fan falls south from the spring (north is up the fan)' },
+      notes: ['trains wait in the muster yard for a Ranger escort up the Stalker Gate road (east)', 'the town is the plan\'s, drawn as a site record like Ranger HQ, not a KHAMLET village: the muster yard and the spring are the point of it'] });
+    way(S, 'road', 'road', 6, [[-230, 20], [230, 20]]);
+    way(S, 'lane-spring', 'lane', 5, [[0, -30], [0, 20]]);
+    way(S, 'lane-down', 'lane', 5, [[-40, 20], [-40, 90], [40, 90], [40, 20]]);
+    put(S, 'spring', 'site_spring_head', 0, -70, FACE.s, { kind: 'spring' });
+    put(S, 'well-house', 'site_well_house', 0, -52, FACE.s);
+    S.yards.push({ group: 'spring-square', x0: -14, x1: 14, z0: -44, z1: -30, kind: 'open', square: true });
+    [[-30, -55, 'e'], [30, -55, 'w'], [-30, -36, 'e'], [30, -36, 'w']].forEach(function (h) { put(S, 'house', 'site_village_house', h[0], h[1], FACE[h[2]]); });
+    /* the muster yard on the road, the serai ranges north of it, the stall rows south, the gun on its post at the east corner */
+    S.yards.push({ group: 'muster-yard', x0: -30, x1: 30, z0: 8, z1: 36, kind: 'open', muster: true });
+    put(S, 'serai', 'site_serai_range', -17, -1, FACE.s); put(S, 'serai', 'site_serai_range', 17, -1, FACE.s);
+    put(S, 'stalls', 'site_stall_row', -17, 45, FACE.n); put(S, 'stalls', 'site_stall_row', 17, 45, FACE.n);
+    put(S, 'gate-gun', 'site_gun_post', 36, 10, FACE.e, { kind: 'fixture' });
+    put(S, 'trough', 'site_trough', -34, 30, FACE.s, { kind: 'fixture' }); put(S, 'trough', 'site_trough', 34, 30, FACE.s, { kind: 'fixture' });
+    /* the trades on the road: harness maker, water-skins, chandler and cask maker in shop houses; the farrier in a smithy */
+    put(S, 'harness', 'site_shop_house', -50, 8, FACE.s, { v: 0 }); put(S, 'water-skins', 'site_shop_house', -66, 8, FACE.s, { v: 1 });
+    put(S, 'chandler', 'site_shop_house', 50, 8, FACE.s, { v: 2 }); put(S, 'casks', 'site_shop_house', 66, 8, FACE.s, { v: 3 });
+    put(S, 'farrier', 'site_smithy', -50, 36, FACE.n); put(S, 'casks', 'site_shop_house', 50, 36, FACE.n, { v: 3 });
+    /* the poor houses down the fan, round the lane loop and inside it */
+    [-30, -15, 0, 15, 30].forEach(function (x) { put(S, 'house-poor', 'site_village_hut', x, 100, FACE.n); });
+    [60, 75].forEach(function (z) { put(S, 'house-poor', 'site_village_hut', -52, z, FACE.e); put(S, 'house-poor', 'site_village_hut', 52, z, FACE.w); });
+    put(S, 'house-poor', 'site_village_hut', -28, 70, FACE.w); put(S, 'house-poor', 'site_village_hut', 28, 70, FACE.e);
+    put(S, 'house-poor', 'site_village_hut', -10, 78, FACE.s); put(S, 'house-poor', 'site_village_hut', 10, 78, FACE.s);
+    return S;
+  }
+
+  /* ---- Downback (sdownback1; 1250,1065; -753 m on the wall, 113 m/km; 420 people: the owner, 2026-11-25) ----
+     The switchback relay halfway down the Yuni-Locus highway: three benches cut into the wall (x along it, z downhill), the
+     highway's legs on them joined by two ramps of 5% on their embankments. The lower bench (y 0) is the Tabisti quarter, the
+     middle (y 8, the widest) the relay: the serai ranges, the stalls, the farrier and the Geomancers' drum shed for the oil
+     going up; the upper (y 16) the Yuni houses and the cistern its seep feeds; a toll gate at each end of the road. */
+  function downback() {
+    var S = site('downback', { name: 'Downback', pin: { id: 'sdownback1', px: [1250, 1065] }, polity: 'Yuni Emirate', people: 420,
+      ground: { elev: -753, slope_m_per_km: 113, note: 'drawn as three benches on a level base; on the map the wall falls about 1 in 9 (the plan\'s Q: keep it on the wall)' },
+      notes: ['the Tabisti quarter is drawn in the Tabisti manner on the Yuni engine (59v site_tabisti_house): kits/eastern-abyssal is on Locus\'s frame',
+        'the highway climbs on up the wall past the upper gate (west) and down to Locus past the lower (east)'] });
+    S.benches = [{ id: 'lower', y: 0, z0: 10, z1: 40 }, { id: 'middle', y: 8, z0: -38, z1: -2 }, { id: 'upper', y: 16, z0: -74, z1: -50 }];
+    way(S, 'highway', 'road', 7, [[150, 36, 0], [-85, 36, 0], [-85, 4, 0], [-80, 4, 0], [80, 4, 8], [85, 4, 8], [85, -6, 8], [-85, -6, 8], [-85, -44, 8],
+      [-80, -44, 8], [80, -44, 16], [85, -44, 16], [85, -56, 16], [-98, -56, 16]]);
+    var G = { kind: 'ground' };
+    /* the fill: the middle bench, the risers under the ramps and their ends, the upper bench in two layers; the scarp behind */
+    [-80, -40, 0, 40, 80].forEach(function (x) { [-8, -20, -32].forEach(function (z) { put(S, 'bench', 'site_bench_fill', x, z, FACE.s, G); }); });
+    put(S, 'bench', 'site_riser_fill', 90, 4, FACE.s, G);
+    [-60, -20, 20, 60].forEach(function (x) { put(S, 'bench', 'site_bench_fill', x, -44, FACE.s, G); });
+    put(S, 'bench', 'site_riser_fill', -90, -44, FACE.s, G); put(S, 'bench', 'site_riser_fill', 90, -44, FACE.s, G);
+    put(S, 'bench', 'site_riser_fill', 90, -44, FACE.s, { kind: 'ground', y: 8 });
+    [0, 8].forEach(function (y) { [-80, -40, 0, 40, 80].forEach(function (x) { [-56, -68].forEach(function (z) { put(S, 'bench', 'site_bench_fill', x, z, FACE.s, { kind: 'ground', y: y }); }); }); });
+    [-80, -40, 0, 40, 80].forEach(function (x) { put(S, 'scarp', 'site_scarp', x, -77, FACE.s, { kind: 'ground', walk: false }); });
+    /* the two ramps, each four legs of 40 m rising 2 m (variant: which 2 m), west to east */
+    [0, 1].forEach(function (r) { [-60, -20, 20, 60].forEach(function (x, k) { put(S, 'ramp', 'site_road_ramp', x, r ? -44 : 4, FACE.s, { kind: 'ground', y: r * 8, v: k }); }); });
+    /* the toll gates, the passage along the road */
+    put(S, 'gate', 'site_toll_gate', 92, 36, FACE.e, { y: 0 }); put(S, 'gate', 'site_toll_gate', -92, -56, FACE.w, { y: 16 });
+    /* the lower bench: the Tabisti quarter */
+    [-60, -38, -16, 6, 28, 50].forEach(function (x) { put(S, 'tabisti-house', 'site_tabisti_house', x, 22, FACE.s); });
+    /* the middle bench: the relay */
+    var M = { y: 8 };
+    put(S, 'serai', 'site_serai_range', -50, -24, FACE.s, M); put(S, 'serai', 'site_serai_range', -28, -24, FACE.s, M);
+    put(S, 'stalls', 'site_stall_row', 10, -30, FACE.s, M);
+    put(S, 'drum-shed', 'site_drum_store', 50, -30, FACE.s, M);
+    put(S, 'farrier', 'site_smithy', -75, -24, FACE.s, M);
+    put(S, 'trough', 'site_trough', 35, -27, FACE.s, { y: 8, kind: 'fixture' });
+    S.yards.push({ group: 'relay-yard', x0: -5, x1: 70, z0: -24, z1: -11, kind: 'open', y: 8, muster: true });
+    /* the upper bench: the Yuni houses and the cistern its seep feeds */
+    var U = { y: 16 };
+    [-60, -35, -10, 15, 40].forEach(function (x) { put(S, 'house', 'site_village_house', x, -68, FACE.s, U); });
+    put(S, 'cistern', 'site_cistern', 65, -67, FACE.s, U);
+    put(S, 'seep', 'site_seep', 74, -68, FACE.w, { y: 16, kind: 'fixture' });
+    return S;
+  }
+
+  /* ---- Spindle Fan (sloomspindle01; 1561,1140; 2,150 m, Cwb, a flat loess fan, 3 m/km; 300 people) ----
+     The frontier outpost on the fan east of the Weavers' Cradle (Aina Bruk's spring 6 km west), base for the Loom: the road
+     (the Cradle west, the Weave-Step east) with the waystation on it (the expedition base, civic, its Gaudi work), the cable
+     crews' rope store, the salt shed and the granary; the leat below, the homesteads in a loose line along its downhill side,
+     the fields below them behind a windbreak of introduced trees, the claims' dugouts at the edges. Rammed loess and flat mud
+     roofs; drawn on site blocks (59u-59v), not YFMOD, which stays on its own page with the four frontier families. */
+  function spindleFan() {
+    var S = site('spindle_fan', { name: 'Spindle Fan', pin: { id: 'sloomspindle01', px: [1561, 1140] }, polity: 'Yuni Emirate', people: 300,
+      ground: { elev: 2150, slope_m_per_km: 3, note: 'a flat loess fan (Cwb, 1.22 atm); the leat falls east, the fields lie south of it' },
+      notes: ['the Cradle\'s farms (biomes/loom-chasms station 1) are the frontier row\'s village (core/hamlet ext/23) since 2026-12-21',
+        'drawn on site blocks in banco and rammed loess, not the YFMOD kit: its basalt, rammed, turf and felt families stay on the frontier page until the all-builds rebuild (Travis, 2026-12-10)'] });
+    way(S, 'road', 'road', 6, [[-260, -60], [260, -60]]);
+    way(S, 'lane', 'lane', 4, [[0, -60], [0, -5]]);
+    way(S, 'leat-track', 'track', 4, [[-230, -5], [230, -5]]);
+    S.leat = { pts: [[-230, 0], [230, 0]], falls: 'east' };
+    [-210, -170, -130, -90, -50, -10, 30, 70, 110, 150, 190].forEach(function (x) { put(S, 'leat', 'site_leat', x, 0, FACE.s, { kind: 'ground' }); });
+    put(S, 'waystation', 'site_waystation', 0, -80, FACE.s);
+    put(S, 'rope-store', 'site_rope_store', -40, -78, FACE.s);
+    put(S, 'salt-shed', 'site_salt_shed', 32, -78, FACE.s);
+    put(S, 'granary', 'site_granary', 62, -79, FACE.s);
+    [[-150, 19], [-105, 22], [-60, 17], [-15, 21], [30, 18], [75, 23], [120, 20]].forEach(function (h) { put(S, 'homestead', 'site_homestead', h[0], h[1], FACE.n); });
+    [-136, -102, -68, -34, 0, 34, 68, 102, 136].forEach(function (x) { put(S, 'field', 'site_field', x, 50, FACE.s, { kind: 'field' }); });
+    [-140, -100, -60, -20, 20, 60, 100, 140].forEach(function (x) { put(S, 'windbreak', 'site_hedge', x, 66, FACE.s, { kind: 'fixture' }); });
+    [[-190, 20], [-208, 36], [190, 22], [210, 38]].forEach(function (d) { put(S, 'claim', 'site_dugout', d[0], d[1], FACE.n); });
+    return S;
+  }
+
+
+  /* ---- the S2 and S3 rules: ground, ways ---- */
+  function covers(p, x, z) {   /* does the piece's footprint cover (x, z) (its edge included), and where in its frame */
+    var c = Math.cos(p.ry), s = Math.sin(p.ry), dx = x - p.x, dz = z - p.z, lx = dx * c - dz * s, lz = dx * s + dz * c;
+    return Math.abs(lx) <= p.w / 2 + 0.01 && Math.abs(lz) <= p.d / 2 + 0.01 ? [lx, lz] : null;
+  }
+  /* the height a foot stands at: the top of the ground pieces under (x, z) (a ramp's slope along its x), else the base (0) */
+  function support(S, x, z) {
+    var y = 0;
+    S.pieces.forEach(function (p) { if (p.kind !== 'ground' || p.walk === false) return; var l = covers(p, x, z); if (!l) return;
+      var top = p.key === 'site_road_ramp' ? p.y + 2 * p.v + 2 * (l[0] + 20) / 40 : p.key === 'site_leat' || p.key === 'site_field' ? p.y : p.y + p.h;
+      y = Math.max(y, top); });
+    return y;
+  }
+  function onWay(S, x, z, not) {   /* on another way (within its half width), or inside a square or open yard */
+    return S.ways.some(function (W) { if (W === not) return false;
+      for (var i = 1; i < W.pts.length; i++) { var a = W.pts[i - 1], b = W.pts[i], ex = b[0] - a[0], ez = b[1] - a[1], L2 = ex * ex + ez * ez,
+        t = L2 ? Math.max(0, Math.min(1, ((x - a[0]) * ex + (z - a[1]) * ez) / L2)) : 0;
+        if (Math.hypot(a[0] + ex * t - x, a[1] + ez * t - z) <= W.w / 2 + 0.5) return true; }
+      return false; }) || S.yards.some(function (Y) { return Y.kind === 'open' && x >= Y.x0 - 0.5 && x <= Y.x1 + 0.5 && z >= Y.z0 - 0.5 && z <= Y.z1 + 0.5; });
+  }
+  function wayStrips(W) {   /* each segment of a way as a rectangle a piece's footprint may not cross */
+    var out = [];
+    for (var i = 1; i < W.pts.length; i++) { var a = W.pts[i - 1], b = W.pts[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 0.01) continue;
+      out.push({ x: (a[0] + b[0]) / 2, z: (a[1] + b[1]) / 2, w: W.w, d: L, ry: Math.atan2(b[0] - a[0], b[1] - a[1]), y: Math.min(a[2], b[2]), y1: Math.max(a[2], b[2]) }); }
+    return out;
+  }
+  var STANDS = { building: 1, fixture: 1, well: 1, spring: 1 };
+  function checkWays(S, bad) {
+    /* nothing stands on a road, a lane or a track (a gate stands across its road by design) */
+    S.ways.forEach(function (W) { wayStrips(W).forEach(function (r) {
+      S.pieces.forEach(function (p) { if (!STANDS[p.kind] || p.role === 'gate') return; if (p.y + p.h < r.y - 0.5 || p.y > r.y1 + 0.5) return;
+        if (overlap(p, r)) bad.push(p.id + ' stands on ' + W.id); }); }); });
+    /* every lane's two ends on another way */
+    S.ways.filter(function (W) { return W.kind === 'lane'; }).forEach(function (W) { [W.pts[0], W.pts[W.pts.length - 1]].forEach(function (q) {
+      if (!onWay(S, q[0], q[1], W)) bad.push(W.id + ' ends at ' + q[0] + ',' + q[1] + ' on no way'); }); });
+    /* every way at grade: no stretch steeper than 1 in 12, and its height the ground's under it (every 2 m) */
+    S.ways.forEach(function (W) { for (var i = 1; i < W.pts.length; i++) { var a = W.pts[i - 1], b = W.pts[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      if (L > 0.01 && Math.abs(b[2] - a[2]) / L > 1 / 12 + 1e-9) bad.push(W.id + ' climbs ' + (100 * Math.abs(b[2] - a[2]) / L).toFixed(1) + '% at ' + a[0] + ',' + a[1]);
+      for (var t = 0; t <= L + 1e-6; t += 2) { var k = L ? t / L : 0, x = a[0] + (b[0] - a[0]) * k, z = a[1] + (b[1] - a[1]) * k, y = a[2] + (b[2] - a[2]) * k, g = support(S, x, z);
+        if (Math.abs(g - y) > 0.35) { bad.push(W.id + ' off grade at ' + x.toFixed(0) + ',' + z.toFixed(0) + ' (' + y.toFixed(1) + ' over ground ' + g.toFixed(1) + ')'); break; } } } });
+  }
+  /* each building's stance: the ground under its corners and middle is the height it stands at */
+  function checkStance(S, bad) {
+    S.pieces.forEach(function (p) { if (!STANDS[p.kind] && p.role !== 'gate') return;
+      var q = corners(p, -0.3).concat([[p.x, p.z]]), off = q.filter(function (c) { return Math.abs(support(S, c[0], c[1]) - p.y) > 0.3; });
+      if (off.length) bad.push(p.id + ' stands at ' + p.y + ' but the ground under it is at ' + support(S, off[0][0], off[0][1]).toFixed(1)); });
+  }
+  function near(S, list, x, z) { return Math.min.apply(null, list.map(function (p) { return Math.hypot(p.x - x, p.z - z); })); }
+
   /* ---- the rules ---- */
   function corners(p, pad) {   /* the piece's footprint as four world corners, its front along (sin ry, cos ry) */
     var c = Math.cos(p.ry), s = Math.sin(p.ry), hw = p.w / 2 + (pad || 0), hd = p.d / 2 + (pad || 0);
@@ -209,7 +379,8 @@
     });
     /* open yards stay open */
     S.yards.filter(function (Y) { return Y.kind === 'open'; }).forEach(function (Y) {
-      P.forEach(function (p) { if (p.kind !== 'wall' && corners(p).some(function (q) { return q[0] > Y.x0 && q[0] < Y.x1 && q[1] > Y.z0 && q[1] < Y.z1; })) bad.push(p.id + ' stands on the ' + Y.group); }); });
+      P.forEach(function (p) { if (p.kind === 'wall' || p.kind === 'ground' || p.kind === 'field' || Math.abs(p.y - (Y.y || 0)) > 0.5) return;   /* the ground under a yard on a bench */
+        if (corners(p).some(function (q) { return q[0] > Y.x0 && q[0] < Y.x1 && q[1] > Y.z0 && q[1] < Y.z1; })) bad.push(p.id + ' stands on the ' + Y.group); }); });
     if (S.id === 'ranger_hq') {
       var gates = P.filter(function (p) { return p.role === 'gate'; });
       if (gates.length !== 1 || Math.abs(gates[0].ry - FACE.w) > 1e-6) bad.push('the fort wants one gate, facing west to the road');
@@ -231,11 +402,38 @@
         if (Math.abs(dg - dm) > 0.25 * Math.max(dg, dm)) bad.push('the well lies between the compounds (' + dg.toFixed(0) + ' m and ' + dm.toFixed(0) + ' m)'); }
       ['guild', 'geomancers'].forEach(function (g) { if (P.filter(function (p) { return p.group === g && p.role === 'gate'; }).length !== 1) bad.push('the ' + g + ' compound has one gate'); });
     }
+    if (S.ways && S.ways.length) { checkWays(S, bad); checkStance(S, bad); }
+    if (S.id === 'upsprings') {
+      var Y = S.yards.filter(function (y) { return y.muster; })[0], sp = P.filter(function (p) { return p.kind === 'spring'; })[0];
+      if (!Y || !sp) bad.push('a muster yard and a spring head');
+      else { var d = Math.hypot((Y.x0 + Y.x1) / 2 - sp.x, (Y.z0 + Y.z1) / 2 - sp.z);
+        if (d > 200) bad.push('the spring lies ' + d.toFixed(0) + ' m from the muster yard (200 at most)');
+        if (!S.ways.some(function (W) { return W.kind === 'road' && wayStrips(W).some(function (r) { return overlap(r, { x: (Y.x0 + Y.x1) / 2, z: (Y.z0 + Y.z1) / 2, w: Y.x1 - Y.x0, d: Y.z1 - Y.z0, ry: 0 }); }); }))
+          bad.push('the muster yard lies on the road'); }
+      if (P.filter(function (p) { return p.key === 'site_well_house'; }).length !== 1) bad.push('one well-house, the Order\'s');
+      if (!P.some(function (p) { return p.key === 'site_gun_post' && Y && Math.hypot(p.x - (Y.x0 + Y.x1) / 2, p.z - (Y.z0 + Y.z1) / 2) < 60; })) bad.push('a gate gun at the muster yard');
+    }
+    if (S.id === 'downback') {
+      var gates = P.filter(function (p) { return p.role === 'gate'; }), R = S.ways.filter(function (W) { return W.kind === 'road'; })[0];
+      if (gates.length !== 2 || !R) bad.push('a toll gate at each end of the highway');
+      else [R.pts[0], R.pts[R.pts.length - 1]].forEach(function (e) { var g = gates.filter(function (p) { return Math.hypot(p.x - e[0], p.z - e[1]) < 70 && Math.abs(p.y - e[2]) < 0.5; });
+        if (g.length !== 1) bad.push('no toll gate near the highway\'s end at ' + e[0] + ',' + e[1]); });
+      (S.benches || []).forEach(function (b) { if (!P.some(function (p) { return STANDS[p.kind] && p.kind === 'building' && Math.abs(p.y - b.y) < 0.3 && p.z > b.z0 && p.z < b.z1; })) bad.push('nothing built on the ' + b.id + ' bench'); });
+    }
+    if (S.id === 'spindle_fan') {
+      var lz = S.leat.pts[0][1], hs = P.filter(function (p) { return p.key === 'site_homestead'; }), ws = P.filter(function (p) { return p.key === 'site_waystation'; });
+      hs.forEach(function (h) { var b = bbox([h]); if (!(b.z0 > lz) || b.z0 - lz > 35) bad.push(h.id + ' is not on the leat\'s downhill side, within 35 m'); });
+      P.filter(function (p) { return p.key === 'site_field'; }).forEach(function (f) { var b = bbox([f]); if (!(b.z0 > lz) || b.z0 - lz > 80) bad.push(f.id + ' lies where the leat cannot water it'); });
+      if (ws.length !== 1) bad.push('one waystation');
+      else { var far = Math.max.apply(null, hs.map(function (h) { return Math.hypot(h.x - ws[0].x, h.z - ws[0].z); }));
+        P.filter(function (p) { return p.key === 'site_dugout'; }).forEach(function (d) { if (Math.hypot(d.x - ws[0].x, d.z - ws[0].z) <= far) bad.push(d.id + ' is a claim in among the homesteads, not at the edge'); }); }
+    }
     return bad;
   }
 
-  var YSITES = { DIMS: DIMS, VARIANTS: VARIANTS, FACE: FACE, rangerHQ: rangerHQ, lasso: lasso, check: check, overlap: overlap, corners: corners,
-    all: function () { return [rangerHQ(), lasso()]; } };
+  var YSITES = { DIMS: DIMS, VARIANTS: VARIANTS, FACE: FACE, rangerHQ: rangerHQ, lasso: lasso, upsprings: upsprings, downback: downback, spindleFan: spindleFan,
+    check: check, overlap: overlap, corners: corners, support: support, covers: covers,
+    all: function () { return [rangerHQ(), lasso(), upsprings(), downback(), spindleFan()]; } };
   root.YSITES = YSITES;
   if (typeof module !== 'undefined' && module.exports) module.exports = YSITES;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -88,7 +88,7 @@ ASBUILT_NIGHTLY = [
     # the Dilihan frontier homesteads, hollow since 2026-12-10 (kits/dilihan/asbuilt/REVIEW.md)
     ('kits/dilihan/dist/dilihan-frontier.html', 'dilihan-frontier', []),
     ('kits/yuni/dist/yuni-frontier.html', 'yuni-frontier', []),   # the frontier homesteads' interiors (kits/yuni/asbuilt/REVIEW.md)
-    ('kits/yuni/dist/yuni-sites.html', 'yuni-sites', []),   # Ranger HQ's and Lasso's rooms (kits/yuni/asbuilt/sites/REVIEW.md)
+    ('kits/yuni/dist/yuni-sites.html', 'yuni-sites', []),   # the Yuni sites' rooms: Ranger HQ, Lasso, Upsprings, Downback, Spindle Fan (kits/yuni/asbuilt/sites/REVIEW.md)
     ('kits/iziz-vernacular/dist/iziz-vernacular-desert.html', 'iziz-desert', []),   # the desert tier's houses (PLAN-DESERT.md D3)
     ('kits/archmen/dist/archmen.html', 'archmen', []),   # the Archmen houses' interiors (kits/archmen/asbuilt/REVIEW.md)
     ('kits/islanders/dist/islanders-modular.html', 'islanders-modular', []),   # the Islanders' modular houses (kits/islanders/asbuilt/REVIEW.md)
