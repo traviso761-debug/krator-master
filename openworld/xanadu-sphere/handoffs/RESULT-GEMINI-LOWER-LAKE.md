@@ -197,3 +197,40 @@ All 12 shots rendered and were visually inspected:
 - **Kirstabal (6/6):** `kirstabal-overview-{noon,night}.png` (`4,569` draws — continuous white walls, outer moat, garden squares, L-shaped stone mole + lighthouse, warehouses, moored boats, drydock), `kirstabal-harbour-mole-noon.png` (sunlit stone mole, lighthouse, lateen sailboat), `kirstabal-serai-interior.png`, `kirstabal-tea-factory-interior.png` (withering racks, rolling tables, leaf baskets, tasting table, open doorway), `kirstabal-latex-house-interior.png`.
 - **The Landing (6/6):** `landing-overview-{noon,night}.png` (`2,567` draws), `landing-piers-mouth-noon.png` (`17,635` draws with Qiblai mounted), `landing-qiblai-gap-noon.png` (`18,536` draws — Qiblai & The Landing coexist cleanly with zero overlap/seam), `landing-customs-interior.png` (`3,315` draws), `landing-serai-interior.png` (`4,087` draws).
 - Minor visual notes: coplanar floor tile Z-fight along edges of `xa_serai` / `xa_latex_house` interiors; `serai` interior camera is positioned directly behind the chandelier tree in both towns.
+
+---
+
+## Round 4 — Remaining Lower Lake Shoreline Villages (`T.lowerLake` + `Jāl`, 2026-12-21)
+
+Executed follow-up request:
+> `"Work on the remaining lake towns"`
+
+*(All 20 Upper Lake / Lake Erehwon `lake-town`s in `godot/data/xanadu-lake/towns.json` are already `fit="drawn"` and mounted by `xs_lake_towns_mount.gd`; `great-isle` is empty in `towns.json`.)*
+
+### Shoreline Survey, Layouts & Clearances
+- **`godot/tools/lower_lake_villages_ground.gd`:** sampled the drawn `-780.48 m` Lake Qiblai shoreline for the 7 remaining `T.lowerLake` fishing villages (`Rīd`, `Kāko-Bāgh`, `Phisharī`, `Sekrid`, `Timbar`, `Rāis-Teras`, `Katal`) plus Kirstabal's shore hamlet `Jāl` (`ll.hamlet.jal`). Every site scored **`inland_wet=0, inland_riv=0, harb_wet=9/9`**, relief `4.0–27.7 m`.
+- **`settlements/kirstabal/world/lay_lower_villages.js` → `lower-villages-laid.json` + `lower-villages-cut-ground.bin`:** **`8` villages, `277` lots, `25` moored boats, `0` wet hits, `0` missing keys** (100% donor `godot/data/xanadu-lake/kits/{xanadu,xanadu-garden}.glb`, zero new kit exports). Lot-level city-wall clearances range **`137.5 m` (`Katal` vs Kirstabal) to `1,745.7 m` (`Kāko-Bāgh` vs Gihon)**; pairwise village centre distances are all **`≥ 406.1 m`** (`Rāis-Teras ↔ Katal`).
+  - `rid` (reeds): `42 lots, 3 boats` — `xa_mat_shed` ×2, `xa_boatshed`, `xa_fish_racks`, `xa_warehouse`, `xa_teahouse`, `xa_wayside_shrine` (`1,441.0 m` clear)
+  - `kako-bagh` (cacao): `36 lots, 3 boats` — `xa_orchard_plot` ×2, `xa_farm`, `xa_boatshed`, `xa_fish_racks`, `xa_granary`, `xa_warehouse`, `xa_teahouse`, `xa_wayside_shrine` (`1,745.7 m` clear)
+  - `phishari` (fishery): `38 lots, 5 boats` — `xa_quay` ×3, `xa_boatshed` ×2, `xa_fish_racks` ×2, `xa_warehouse` ×2, `xa_teahouse`, `xa_shops`, `xa_shop_turk_a`, `xa_wayside_shrine` (`1,391.1 m` clear)
+  - `sekrid` (temple): `38 lots, 3 boats` — `xa_temple`, `xa_wayside_shrine`, `xa_boatshed`, `xa_fish_racks`, `xa_granary`, `xa_teahouse` (`961.4 m` clear, `4.0 m` relief)
+  - `timbar` (timber): `36 lots, 3 boats` — `xa_workshop` ×2, `xa_warehouse`, `xa_boatshed`, `xa_fish_racks`, `xa_smithy`, `xa_teahouse`, `xa_wayside_shrine` (`820.4 m` clear)
+  - `rais-teras` (rice): `32 lots, 3 boats` — `xa_farm` ×2, `xa_granary`, `xa_watermill`, `xa_boatshed`, `xa_fish_racks`, `xa_teahouse`, `xa_wayside_shrine` (`299.4 m` clear)
+  - `kattal` (cattle): `42 lots, 3 boats` — `xa_corral` ×2, `xa_farmhouse`, `xa_dairy` ×2, `xa_boatshed`, `xa_fish_racks`, `xa_wayside_shrine` (`137.5 m` clear)
+  - `jal` (hamlet): `13 lots, 2 boats` — `xa_quay`, `xa_boatshed`, `xa_fish_racks`, `xa_wayside_shrine` (`383.7 m` clear)
+- **Ring/river villages deferred (measured at `1:20`):** All 4 `T.ksRing` villages (`Mil`, `Kanāl`, `Grēnz`, `Bāiyar`) and 3 of 5 `T.ghRing` villages (`Bārlī`, `Bīnz`, `Bulak`) fall **inside** Kirstabal's / Gihon's `1:20` footprints (`0 m` clearance; `Padī` `62 m`, `Ōts` `304 m`); all 5 `T.alph` hamlets are river-valley hamlets `1.7–7.2 km` north along the Ālph.
+- **Horizon LOD:** `godot/data/lower-lake-survey/lower_villages_lod.glb` (`233.2 KB`, `8` vertex-color meshes, `2,770` tris total). Donor `godot/data/xanadu-lods/` (`32` `.glb` files) untouched.
+
+### Godot Mount & Open-World Integration
+- Created `godot/xanadu/xa_lower_villages_mount.gd` (single manager for all 8 villages: `chunk_m = 512.0`, per-village `cut_records` enforcing `mask == 0.0` at `z <= 8.0`, `flora.towns_r` clearings + `trail_bins`, serialized `WorkerThreadPool` streaming, `Lake village · <Name>` POIs, per-village horizon LOD crossfade).
+- Wired into `godot/xanadu_open.gd` (`--no-lower-villages`, `lower_village` shot-batch helper, `_shared_city_lots()`, `_mount_all_basin_towns()`, `_active_city_roots()`, `_register_town_grass_paving()`).
+
+### As-Built Probe & Mount Test (`KRATOR_COOK=0`)
+- **`settlements/kirstabal/asbuilt/godot-lower-villages/FINDINGS.md` (7 units):** **`0 P / 0 F`** across all 7 units: `xa_dairy#0`, `xa_warehouse#0`, `xa_workshop#0`, `xa_shop_turk_a#0` all **`0/0/0/0/0/0`**; donor notes on `xa_farmhouse#0` (`1 H / 1 U`), `xa_shops#0` (`5 H`, ground datum `0.0 vs 0.4`), `xa_watermill#0` (`2 D / 1 R`).
+- **`godot/tests/xanadu_lower_villages_mount_test.gd` (`--drawn`):** **`15 passed, 0 failed`** (`8/8` mounted in `74–1,785 ms`, **`277` lots, `225` hollow lots, `4,234` furniture pieces, `25` moored boats, `0` massing, `0` trimesh, `0` untex, `8/8` horizon LODs hidden, `mask==0.0` over water, POI negative check pass**). *(Same benign `KRunGuard` `xa_flora` exit timeout after `quit(0)`.)*
+
+### Forward+ RTX Visual Inspection (`shots/lower-lake-r4/`)
+- Inspected **3/8** captured shots (remaining 5 timed out behind contended `--priority` RTX jobs `pid=51284` / `pid=43968`):
+  - `lv-phishari-overview-noon.png` (`4,291` draws): 3 waterfront quays with barge/launch/dugouts, boatsheds, fish racks, warehouses, shops, and distant `LOD_kirstabal` / `LOD_ll_rid` sitting seamlessly along the curved shore.
+  - `lv-phishari-overview-night.png` (`3,852` draws): clean starry night with ringed planet reflection on Lake Qiblai, zero night fog glow.
+  - `lv-kako-bagh-noon.png` (`4,184` draws): twin cacao orchard plots flanking the drying farm yard, quay with white-sailed launch & dugouts, gentle beach grading.
