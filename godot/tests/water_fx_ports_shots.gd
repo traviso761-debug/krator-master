@@ -388,7 +388,56 @@ func _world_case() -> void:
 		return
 	var sea := seas[0] as Node3D
 	sea.set("follow_target", cam)
-	check("world: the sea's shore damping was baked", sea.has_meta("k_damp"))
+	# the cove's canopy kelp (an item, a MultiMesh): where it stands against the sea level, what draws it
+	var kelp := {}
+	for mmi in w.find_children("item_*", "MultiMeshInstance3D", true, false):
+		var m := mmi as MultiMeshInstance3D
+		var rec = m.get_meta("krator_record", "")
+		if not String(str(rec)).contains("kelp") and not m.name.contains("kelp"):
+			var lab := str(m.get_meta("krator", {}))
+			if not lab.contains("kelp"):
+				continue
+		var mm := m.multimesh
+		var ys := []
+		for i in mini(mm.instance_count, 400):
+			ys.append((m.global_transform * mm.get_instance_transform(i)).origin.y)
+		var ab := mm.mesh.get_aabb() if mm.mesh != null else AABB()
+		var mat = m.material_override if m.material_override != null else (mm.mesh.surface_get_material(0) if mm.mesh != null and mm.mesh.get_surface_count() > 0 else null)
+		kelp[str(m.get_path())] = {"n": mm.instance_count, "y_min": ys.min() if not ys.is_empty() else null, "y_max": ys.max() if not ys.is_empty() else null,
+			"mesh_aabb_y": [ab.position.y, ab.end.y], "visible": m.is_visible_in_tree(), "material": str(mat),
+			"transparency": int(mat.get("transparency")) if mat is BaseMaterial3D else -1,
+			"shader": (mat as ShaderMaterial).shader.resource_path if mat is ShaderMaterial and (mat as ShaderMaterial).shader != null else "",
+			"render_priority": int(mat.get("render_priority")) if mat is Material else 0}
+	results["world_kelp"] = kelp
+	results["world_sea_level"] = sea.global_position.y
+	print("PORTS kelp %s" % JSON.stringify(kelp))
+	check("world: the sea's shore damping was baked (on entering the tree)", sea.has_meta("k_damp"), "%.1f ms" % float(sea.get_meta("k_damp_ms", -1.0)))
+	results["world_damp_ms"] = sea.get_meta("k_damp_ms", -1.0)
+	# NEG-ish: a world built and thrown away unshown (bp_flora) bakes nothing
+	var w2: Node3D = KratorWorld.build(world_path)
+	var s2: Array = w2.find_children("SeaFFT", "", true, false)
+	check("world: a build never shown bakes no damping", not s2.is_empty() and not (s2[0] as Node).has_meta("k_damp"), "seas %d" % s2.size())
+	# a second world at the same sea level entering the tree (a streamed world's second coastal place): its sea stands
+	# down, its open grids are shown again, its KWaters read their own heights; the first sea is untouched
+	stage.add_child(w2)
+	await process_frame
+	await process_frame
+	var seas2 := get_nodes_in_group(KSeaFFT.GROUP)
+	var w2_water: Node = w2.find_child("Water", true, false)
+	var grids_back := 0
+	var metas := 0
+	if w2_water != null:
+		for c in w2_water.get_children():
+			var kk: Dictionary = c.get_meta("krator", {})
+			if kk.has("rect") and kk.has("waves") and (c as Node3D).visible:
+				grids_back += 1
+		for id in (w2_water.get_meta("surfaces", {}) as Dictionary):
+			if (w2_water.get_meta("surfaces")[id] as Object).has_meta("k_sea_fft"):
+				metas += 1
+	check("world: a second place at the same level keeps its own water (one FFT sea)", seas2.size() == 1 and seas2[0] == sea and grids_back > 0 and metas == 0,
+		"seas %d, its grids shown %d, KWaters on the FFT %d" % [seas2.size(), grids_back, metas])
+	w2.queue_free()
+	await process_frame
 	var hidden := []
 	var wroot := sea.get_parent()
 	for c in wroot.get_children():
@@ -496,6 +545,93 @@ func _world_case() -> void:
 	await _clear()
 
 
+# the wake field across a rebase: splashes at one point build a foam patch, then the world rebases 600 m (the camera
+# moved with it); the frames just before and just after, differenced. With the pack's own scene-space grid (NEG,
+# k_wake_world false) a rebase past its 256 m clears the field and the patch goes
+func _wake() -> void:
+	var diffs := {}
+	for world_grid in [true, false]:
+		_world("sea")
+		KFxSwitch.set_on("sea_fft", true)
+		var o := Vector3(-123456.0, 0.0, 98765.0)
+		var sea := KSeaFFT.make(stage, 0.0, {"follow": cam, "beaufort": 2, "origin": o})
+		sea.set("k_wake_world", world_grid)
+		var p := Vector3(0.0, 0.0, -20.0)
+		cam.look_at_from_position(p + Vector3(0.0, 26.0, 12.0), p, Vector3.UP)
+		t_case = 0.0
+		var next := 0.0
+		while t_case < 3.5:
+			await process_frame
+			if t_case >= next:
+				next += 0.08
+				var a := t_case * 2.3
+				sea.call("add_splash", p + Vector3(cos(a), 0.0, sin(a)) * 3.0, 2.2, 0.7, 1.0)
+		for i in 3:
+			await process_frame
+		var img_a := root.get_viewport().get_texture().get_image()
+		var d := Vector3(600.0, 0.0, -400.0)
+		KSeaFFT.set_origin(sea, o + d)
+		cam.global_position -= d
+		for i in 4:
+			await process_frame
+		var img_b := root.get_viewport().get_texture().get_image()
+		if world_grid:
+			img_a.save_png(OUT.path_join("wake_before.png"))
+			img_b.save_png(OUT.path_join("wake_after.png"))
+		else:
+			img_b.save_png(OUT.path_join("wake_after_neg.png"))
+		diffs[world_grid] = _diff(img_a, img_b)
+		await _clear()
+	results["wake"] = {"diff": diffs[true], "diff_neg": diffs[false]}
+	check("wake: the foam patch stays on the world across a 600 m rebase (diff < 0.5x the NEG's)", float(diffs[true]) < 0.5 * float(diffs[false]),
+		"%.5f against NEG (the pack's scene grid) %.5f" % [diffs[true], diffs[false]])
+
+
+# the underwater view on the FFT sea: the camera 0.35 m under the level in a Beaufort 4 sea; the view's water height from
+# KSeaFFT.wave_y (as walk.gd and the testbed now take it) against the flat level (NEG, always under)
+func _under() -> void:
+	_world("sea")
+	KFxSwitch.set_on("sea_fft", true)
+	var sea := KSeaFFT.make(stage, 0.0, {"follow": cam, "beaufort": 4})
+	var fx := KratorUnderwaterFx.new()
+	cam.add_child(fx)
+	cam.look_at_from_position(Vector3(0.0, -0.35, 0.0), Vector3(0.0, -0.2, -30.0), Vector3.UP)
+	t_case = 0.0
+	while t_case < 1.0:
+		await process_frame
+	var subs := []
+	var flat := []
+	var shot_sub := false
+	var shot_air := false
+	t_case = 0.0
+	while t_case < 8.0:
+		await process_frame
+		var c := cam.global_position
+		fx.update_state(c.y, 0.0, t_case, 1.0)
+		flat.append(fx.current_submerge)
+		fx.update_state(c.y, KSeaFFT.wave_y(self, c.x, c.z, 0.0), t_case, 1.0)
+		subs.append(fx.current_submerge)
+		if not shot_sub and fx.current_submerge >= 1.0:
+			await process_frame
+			root.get_viewport().get_texture().get_image().save_png(OUT.path_join("under_sub.png"))
+			shot_sub = true
+		elif not shot_air and fx.current_submerge <= 0.0:
+			await process_frame
+			root.get_viewport().get_texture().get_image().save_png(OUT.path_join("under_air.png"))
+			shot_air = true
+	var lo: float = subs.min()
+	var hi: float = subs.max()
+	var under := 0
+	for s in subs:
+		if float(s) >= 0.999:
+			under += 1
+	results["under"] = {"submerge_min": lo, "submerge_max": hi, "under_share": float(under) / subs.size(), "frames": subs.size()}
+	check("underwater: the view follows the FFT's waves at the camera (now under, now in air)", lo <= 0.01 and hi >= 0.99,
+		"submerge %.2f..%.2f, under %.0f%% of %d frames" % [lo, hi, 100.0 * under / subs.size(), subs.size()])
+	check("NEG underwater: on the flat level the camera is always under", float(flat.min()) >= 0.999, "%.2f" % float(flat.min()))
+	await _clear()
+
+
 func _diff(a: Image, c: Image) -> float:
 	var tot := 0.0
 	var n := 0
@@ -530,6 +666,10 @@ func _run() -> void:
 			print("PORTS %s rep %d delta_p50=%.3f delta_p90=%.3f" % [name, rep, row["delta_p50"], row["delta_p90"]])
 			reps.append(row)
 		results[name] = reps
+	if licensed and (only.is_empty() or "wake" in only):
+		await _wake()
+	if licensed and (only.is_empty() or "under" in only):
+		await _under()
 	if licensed and (only.is_empty() or "boat" in only):
 		await _boat()
 	if licensed and (only.is_empty() or "shore" in only):

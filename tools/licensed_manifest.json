@@ -1215,7 +1215,7 @@
 "fft-water/raster/interaction.gdshader": "b88431fd5b9488772c57ed52c3af6ed581361f2a5a525f3abacc5fb2a6bfb667",
 "fft-water/raster/pack_halves.gdshader": "8f79c4f4c33b6e617e09c8e70acd906722fdad7ab425ad7554b7c476f77e6de1",
 "fft-water/raster/spectrum_update.gdshader": "486d4e5a984574e3e47092c7693a9facc7c5427aa08f9b7bcd9bade26ee8ffdb",
-"fft-water/scripts/fft_water.gd": "ae4ad4006ff48d99e48a69f0dc873f165d6d5329c5ded48cc86b00ac334da37c",
+"fft-water/scripts/fft_water.gd": "455a91701b704e1b11924e5b05bade2a4e48ffa34f7e2f3868535d6d74ab3135",
 "fft-water/scripts/fft_water_buoyancy.gd": "0ca56a8bf3a835435531e0c80235c3d1498311ef51c89270acde73b09fdd51be",
 "fft-water/scripts/fft_water_hull_cutout.gd": "c02287e1791607ef2f9652c028bb6d69c2b500d29d6159addee05c20adf635d8",
 "fft-water/scripts/fft_water_interaction.gd": "82bacaf412e891845deb67facef95c0a3443e29f5684cbe4d396e79492623f96",

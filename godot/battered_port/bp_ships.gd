@@ -63,6 +63,27 @@ func _sea_y() -> float:
 	return 0.0
 
 
+# a hull at (p, yaw) on the sea: at _sea_y, or, where the FFT sea draws the open water (krator/water_fx/ksea_fft.gd, the
+# licensed add-on, when bp_flora's KratorWorld.build made one), riding its waves, pitched and rolled to them
+func _place_hull(n: Node3D, p: Vector2, yaw: float) -> void:
+	n.position = Vector3(p.x, _sea_y(), p.y)
+	n.rotation = Vector3(0.0, yaw, 0.0)
+	if not n.is_inside_tree() or not KSeaFFT.any(n.get_tree()):
+		return
+	if not n.has_meta("k_half"):
+		var box := AABB()
+		var first := true
+		for mi in n.find_children("*", "MeshInstance3D", true, false):
+			var b: AABB = (mi as MeshInstance3D).get_aabb()
+			b = (n.global_transform.affine_inverse() * (mi as MeshInstance3D).global_transform) * b
+			box = b if first else box.merge(b)
+			first = false
+		n.set_meta("k_half", Vector2(maxf(0.5, box.size.z * 0.4), maxf(0.4, box.size.x * 0.4)) if not first else Vector2(4.0, 1.2))
+	var hf: Vector2 = n.get_meta("k_half")
+	var g := n.global_transform
+	n.global_transform = KSeaFFT.float_pose(n.get_tree(), g, g.origin.y, hf.x, hf.y)
+
+
 func frame(dt: float) -> void:
 	var t: float = float(sim.get("clock_min"))
 	# the carts: their trailers follow the pose the sim gives (the hitch at the carter's hands)
@@ -96,8 +117,7 @@ func frame(dt: float) -> void:
 			hulls[id] = _node_for(SHIP_COL, str(sh["rs_key"]))
 		var n: Node3D = hulls[id]
 		var p: Vector2 = po["pos"]
-		n.position = Vector3(p.x, _sea_y(), p.y)
-		n.rotation = Vector3(0.0, float(po["yaw"]), 0.0)
+		_place_hull(n, p, float(po["yaw"]))
 		n.visible = true
 	for id2: String in hulls.keys():
 		if not seen.has(id2):
@@ -108,8 +128,7 @@ func frame(dt: float) -> void:
 		if cutter == null:
 			cutter = _node_for(SHIP_COL, CUTTER_KEY)
 		var q: Vector2 = cp2["pos"]
-		cutter.position = Vector3(q.x, _sea_y(), q.y)
-		cutter.rotation = Vector3(0.0, float(cp2["yaw"]), 0.0)
+		_place_hull(cutter, q, float(cp2["yaw"]))
 		cutter.visible = true
 	elif cutter != null:
 		cutter.visible = false

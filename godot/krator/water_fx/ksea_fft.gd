@@ -75,24 +75,44 @@ static func make(parent: Node, level: float, opts := {}) -> Node3D:
 		spec.set("wind_direction_degrees", float(opts["wind_deg"]))
 	w.set("spectrum", spec)
 	var dm: Dictionary = opts.get("damp", {}) if opts.get("damp") is Dictionary else {}
+	# damp_from (KWaters with beds): the same, baked when the sea first enters the tree; a build whose world is thrown
+	# away unshown (bp_flora takes only the flora) never pays for it
+	var lazy: Array = opts.get("damp_from", []) if opts.get("damp_from") is Array else []
+	var shore := not lazy.is_empty() or (not dm.is_empty() and dm.get("image") is Image)
 	if bool(q[4]):
 		var m := ShaderMaterial.new()
 		m.shader = load(TRANSPARENT)
 		m.set_shader_parameter("foam_texture", load(FOAM))
 		w.set("material", m)
-	elif not dm.is_empty():
+	elif shore:
 		w.set("material", (load(OPAQUE_MATERIAL) as ShaderMaterial).duplicate())
-	if not dm.is_empty() and dm.get("image") is Image:
+	if shore:
 		var sm := w.get("material") as ShaderMaterial
 		sm.shader = load(SHORE_TRANSPARENT if bool(q[4]) else SHORE_OPAQUE)
-		sm.set_shader_parameter("k_damp", ImageTexture.create_from_image(dm["image"]))
-		for key in ["shallow", "deep"]:
-			if dm.get(key) is Vector3:
-				sm.set_shader_parameter("k_" + key, dm[key])
 		for key in ["tint", "clarity", "lit"]:
 			if opts.has("k_" + key):
 				sm.set_shader_parameter("k_" + key, float(opts["k_" + key]))
-		w.set_meta("k_damp", dm)
+		if lazy.is_empty():
+			_apply_damp(w, dm)
+	# on first entering the tree: one FFT sea per level (opts on_duplicate, a Callable: a second sea at a level one
+	# already holds stands down, frees itself and calls it, so its host keeps its own water: two coastal places of a
+	# streamed world never run two horizon-wide simulations), then the lazy bake
+	var dup = opts.get("on_duplicate", null)
+	if lazy.size() > 0 or dup is Callable:
+		w.tree_entered.connect(func() -> void:
+			if dup is Callable:
+				for other in w.get_tree().get_nodes_in_group(GROUP):
+					if other != w and other.is_inside_tree() and absf((other as Node3D).global_position.y - w.global_position.y) < 0.5:
+						w.remove_from_group(GROUP)
+						(dup as Callable).call()
+						w.queue_free()
+						return
+			if lazy.size() > 0:
+				var t0 := Time.get_ticks_usec()
+				var d2 := bake_damp(lazy)
+				w.set_meta("k_damp_ms", (Time.get_ticks_usec() - t0) / 1000.0)
+				_apply_damp(w, d2)
+				set_origin(w, w.get_meta("k_origin", Vector3.ZERO)), CONNECT_ONE_SHOT)
 	if opts.get("follow") is Node3D:
 		w.set("follow_target", opts["follow"])
 	var o: Vector3 = opts.get("origin", Vector3.ZERO)
@@ -147,6 +167,20 @@ static func record_sea(raw: Dictionary) -> Dictionary:
 	if s <= 0.0:
 		return {}
 	return {"hs": sqrt(s), "wind_deg": deg}
+
+
+## a damping texture (bake_damp's) onto a sea whose material is a shore shader
+static func _apply_damp(w: Node3D, dm: Dictionary) -> void:
+	if dm.is_empty() or not (dm.get("image") is Image):
+		return
+	var sm := w.get("material") as ShaderMaterial
+	if sm == null:
+		return
+	sm.set_shader_parameter("k_damp", ImageTexture.create_from_image(dm["image"]))
+	for key in ["shallow", "deep"]:
+		if dm.get(key) is Vector3:
+			sm.set_shader_parameter("k_" + key, dm[key])
+	w.set_meta("k_damp", dm)
 
 
 ## the stream's origin (world metres at the scene's 0,0,0): the sea keeps its waves on the world across a rebase
@@ -324,11 +358,11 @@ static func replace_open(water_root: Node3D, opts := {}) -> Node3D:
 		var ks: Array = []
 		for c in opened:
 			var w = surfaces.get(String(c.get_meta("krator")["id"]))
-			if w != null:
+			if w != null and w.bed is Dictionary:
 				ks.append(w)
-		var dm := bake_damp(ks)
-		if not dm.is_empty():
-			o2["damp"] = dm
+		# (baked when the sea enters the tree: make's damp_from)
+		if not ks.is_empty():
+			o2["damp_from"] = ks
 	# (opaque on coasts too: on batteredisle/cove the see-through "medium" cost +1.1 ms against +0.5-0.8 and still did
 	# not show the cove's shallows or kelp, 2026-12-21)
 	# the sea state: the surface's own waves (a sheltered cove's are small), unless a beaufort or hs is given; then it
@@ -342,6 +376,21 @@ static func replace_open(water_root: Node3D, opts := {}) -> Node3D:
 				o2["wind_deg"] = rs["wind_deg"]
 			if not o2.has("wind"):
 				o2["wind"] = false
+	# a level another FFT sea already holds (a streamed world's second coastal place): this one stands down and the
+	# surfaces keep Krator's own water
+	var kws: Array = []
+	for c in opened:
+		var kw = surfaces.get(String(c.get_meta("krator")["id"]))
+		if kw != null:
+			kws.append(kw)
+	o2["on_duplicate"] = func() -> void:
+		for c in opened:
+			if is_instance_valid(c):
+				(c as Node3D).visible = true
+		for kw in kws:
+			if is_instance_valid(kw) and kw.has_meta("k_sea_fft"):
+				kw.remove_meta("k_sea_fft")
+		water_root.set_meta("k_sea_fft_shared", true)
 	var sea := make(water_root, level, o2)
 	if sea == null:
 		return null
@@ -387,8 +436,14 @@ static func bake_damp(kwaters: Array) -> Dictionary:
 			var dep := 1000.0
 			for b in beds:
 				if x >= b[1] and x <= b[3] and z >= b[2] and z <= b[4]:
-					d = minf(d, float(b[0].damp(x, z, 0.0)))
-					dep = minf(dep, maxf(0.0, float(b[0].depth_at(x, z, 0.0))))
+					# KWater.damp, its depth read once for both channels (the bake's cost is the bed reads)
+					var kw: KWater = b[0]
+					var dd := kw.depth_at(x, z, 0.0)
+					var dk := KWater._ss(0.0, kw.damp_depth, dd)
+					if kw.shore != null:
+						dk *= kw.shoal_k(dd)
+					d = minf(d, dk)
+					dep = minf(dep, maxf(0.0, dd))
 			img.set_pixel(i, j, Color(d, dep, 0.0))
 	var out := {"image": img, "rect": [x0, z0, x1, z1]}
 	# the look's own shallow and deep colours (as water_import gives water.gdshader them), when the record has them

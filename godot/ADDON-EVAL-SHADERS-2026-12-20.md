@@ -480,10 +480,52 @@ in `light()`.
     The hybrid costs what the plain FFT does, within the laptop's noise.
   - The see-through variant shows nothing more at this grazing view, so coasts stay opaque.
 - Not matched: Krator's water reads turquoise all the way out at this view, because it mirrors the sky; the hybrid is
-  turquoise only over the shelf. The reeds standing in the shallows show on Krator's sea but not on the FFT's, even at
-  0.33 m waves.
+  turquoise only over the shelf. The cove's kelp shows on Krator's sea but not on the FFT's (below).
+
+### Open issues, second pass (2026-12-21)
+
+- **The wake field stays on the world across a rebase.** The pack kept its interaction grid (boat wakes, splashes) in
+  scene space, so a floating-origin rebase past its 256 m slid the field off and cleared it.
+  - `fft_water.gd` (`_interaction_step`, the submodule) now snaps the grid in world texels: the scene eye plus
+    `world_origin`. `k_wake_world := false` restores the pack's own behaviour, for the negative.
+  - Rendered: a foam patch from 3.5 s of splashes, a 600 m rebase with the camera moved with it. The frames before and
+    after differ by 0.021, against 0.166 with the pack's grid (the patch gone). Shots `wake_trio.jpg`: before, after,
+    after with the pack's grid.
+- **The underwater view, rendered.** The camera sits 0.35 m under the level in a force 4 sea. With its water height
+  from `KSeaFFT.wave_y`, the view is under 51 % of 2520 frames and in air the rest, as the swells pass. On the flat
+  level (NEG) it is always under. Shots `under_pair.jpg`: the view under, and in air a moment later. The pack's
+  underside draws.
+- **Battered Port's ships.** `bp_ships.gd` places each hull and the cutter through `_place_hull`. Where an FFT sea lies
+  at its level, the hull rides it via `float_pose`, with a half-length and half-beam from its meshes. Elsewhere it sits
+  at y 0 as before.
+  - Today there is no FFT sea there. `bp_flora` builds the port's world only to take its flora, then frees it.
+  - `bp_ships.gd` passes check-only. `battered_port_test` could not run in this sparse worktree, which lacks
+    `data/kits/eternian.glb`: run it after the merge.
+  - `ride_cars.gd` boats follow a track on lakes, so they are left alone.
+- **The shore bake is paid only by a world that is shown, and is about half as costly.** `replace_open` hands the beds
+  to the sea, which bakes on first entering the tree. A world built and freed unshown (bp_flora's) bakes nothing, which
+  is checked.
+  - Each texel now reads the bed's depth once for both channels.
+  - The cove's bake went from 445 ms to 253 ms.
+- **One FFT sea per level.** A second world at the same sea level, such as a streamed world's second coastal place,
+  stands its sea down on entering the tree. It frees that sea, shows its own open grids again, and leaves its KWaters
+  reading their own heights. So two places never run two horizon-wide simulations. Rendered and checked: one sea,
+  the second world's grid shown, no KWater on the FFT.
+- **Costs in a streamed world: not measurable today.** The only streamed indexes, `world-oidong-highrift` (130 places)
+  and `world-pinnacle` (9 places), hold no open sea. The FFT appears only in station worlds (the biome testbed,
+  crater_fire, look_lab), where the cove's numbers above apply.
+- **The cove's kelp, explained, not fixed.** The "reeds" are the canopy kelp `bt_soundkelp`: 486 instances in four item
+  multimeshes (`foliage.gdshader`, opaque, alpha scissor), all visible.
+  - Each blade hangs down from a top 0.35 m under the level, some 20 m deep.
+  - Krator's translucent surface shows the canopy through the water. The opaque FFT hides it.
+  - The see-through hybrid did not show it either at this grazing view, which is still open. Its depth fade
+    (`k_clarity`) or the pack's refraction may be why. Either is a shader matter for a later pass.
+- **Results, all in one run:**
+  - Headless 62/62. Check-only passes for the four touched scripts.
+  - Rendered: wake, underwater, world (five checks), hybrid bands. The hybrid costs +0.53 / +0.85 ms p50 / p90 against
+    Krator's sea at the cove; the plain FFT +0.62 / +0.87.
 
 Not done:
-- The wake field's phase.
-- Costs in a streamed open-world scene: the testbed stations are each one world.
-- The underwater view in a render.
+- `battered_port_test` with the ships hook (the kit is missing in this worktree).
+- The kelp under the FFT (above).
+- Turquoise out to the horizon: Krator's sea gets it from mirroring the sky.
