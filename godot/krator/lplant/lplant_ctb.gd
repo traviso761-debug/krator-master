@@ -76,11 +76,12 @@ static func _species_table() -> Dictionary:
 			"lean": [22, 38], "bole": 2.55, "forks": 1, "twigs": 1, "droop": 0.02, "lk": 0.95, "pale": true, "puff": 1,
 		},
 		"bowl_dragons_blood": {
-			"name": "Dragon's blood tree", "habit": "spread", "umbrella": true, "H": [5.6, 7.6], "R": [3.4, 4.8], "rb": [0.38, 0.54], "boughs": 7,
+			"name": "Dragon's blood tree", "habit": "spread", "umbrella": true, "H": [5.2, 6.8], "R": [3.8, 5.2], "rb": [0.42, 0.58], "boughs": 8,
 			"leaf": [0x345836, 0x426842, 0x2a482c], "bark": [0xd4ccc2, 0xe0d8ce, 0xc4bcb2],
-			"card": "card.sword", "bset": "bark.dragon",
-			"lean": [30, 44], "bole": 3.4, "forks": 3, "twigs": 1, "droop": 0.0, "tropism_e": 0.16,
-			"browse_y": 4.4, "lk": 1.15, "pads": true, "flat": true, "lum": 1.12,
+			"card": "card.sword", "cells": [0, 2, 4, 6, 8], "bset": "bark.dragon", "btile": 1.7,
+			"lean": [42, 54], "bole": 2.3, "forks": 3, "twigs": 1, "droop": 0.0, "tropism_e": 0.14,
+			"browse_y": 3.8, "lk": 0.92, "pads": true, "flat": true, "lum": 1.12,
+			"leaf_roughness": 0.90, "shader_over": {"leaf_specular": 0.22},
 		},
 	}
 

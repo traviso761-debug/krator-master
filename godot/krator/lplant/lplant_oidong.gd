@@ -466,11 +466,14 @@ static func build_from_record(S: Dictionary, pname: String, sp_key: String) -> D
 
 	var pale := bool(S.get("pale", false))
 	var sh: Dictionary = pr.get("shader", {}).duplicate()
-	if bool(S.get("untinted_leaf", false)):
+	if S.has("leaf_tint_lin"):
+		var ll: Color = S["leaf_tint_lin"]
+		sh["leaf_tint"] = Color(ll.r, ll.g, ll.b).linear_to_srgb()
+	elif bool(S.get("untinted_leaf", false)):
 		var lk_l := float(S.get("leaf_lift", 1.0))
 		sh["leaf_tint"] = Color(lk_l, lk_l, lk_l)
 	else:
-		sh["leaf_tint"] = _tint(str(S["card"]), S["leaf"], 0.25, 3.6)
+		sh["leaf_tint"] = _tint(str(S["card"]), S["leaf"], 0.10, 3.6)
 	if bool(S.get("hang", false)):
 		sh["leaf_flip_v"] = false
 	if int(S.get("leaf_uv_mode", 0)) > 0:
@@ -532,6 +535,7 @@ static func _spread(S: Dictionary, habit: String) -> Dictionary:
 	var st: Array = S.get("strands", [])
 	var bd: Array = S.get("beards", [])
 	var pads := bool(S.get("pads", false))
+	var umbrella := bool(S.get("umbrella", false))
 	var jin := bool(S.get("jin", false))
 	var Hm_cur := lerpf(float(S["H"][0]), float(S["H"][1]), 0.5)
 	if not st.is_empty():
@@ -569,26 +573,29 @@ static func _spread(S: Dictionary, habit: String) -> Dictionary:
 			for j in range(bt.size()):
 				ax += "!(%s) F(%s) " % [_f(float(bt[j])), _f(bole / float(bt.size()))]
 			ax += "/(rr(0,360,2)) "
-		for i in range(n):
-			ax += "[ /(%s + rr(-18,18,%d)) &(rr(%s,%s,%d)) B(rr(1.55,1.95,%d), 0) ] " % [_f(360.0 * i / maxi(1, n)), 10 * i + 11, _f(float(lean[0])), _f(float(lean[1])), 10 * i + 12, 10 * i + 13]
+		if umbrella:
+			for i in range(n):
+				ax += "[ /(%s + rr(-8,8,%d)) &(rr(%s,%s,%d)) B(rr(1.65,1.85,%d), 0) ] " % [_f(360.0 * i / maxi(1, n)), 10 * i + 11, _f(float(lean[0])), _f(float(lean[1])), 10 * i + 12, 10 * i + 13]
+		else:
+			for i in range(n):
+				ax += "[ /(%s + rr(-18,18,%d)) &(rr(%s,%s,%d)) B(rr(1.55,1.95,%d), 0) ] " % [_f(360.0 * i / maxi(1, n)), 10 * i + 11, _f(float(lean[0])), _f(float(lean[1])), 10 * i + 12, 10 * i + 13]
 		if jin:
 			# Veteran snapped bare deadwood leader spire (no leaves!)
 			ax += "[ &(rr(6,16,91)) Q(0.08) F(1.05) +(rr(18,32,92)) F(0.68) [ -(rr(26,44,93)) F(0.42) ] ^(rr(10,20,94)) F(0.46) ]"
 		elif bool(S.get("leader", false)):
 			ax += "[ &(rr(2,8,90)) B(1.85, 0) ]"
-		elif forks > 0:
+		elif forks > 0 and not umbrella:
 			ax += "[ &(rr(14,26,90)) B(1.35, 1) ]"
 	var flat := bool(S.get("flat", false))
-	var umbrella := bool(S.get("umbrella", false))
 	var ck := 0.9 if weep else 0.78
 	var tpitch := "^(rr(10,25,16)) " if flat else ""
 	var tdroop := "Q(%s) " % _f(droop) if droop != 0.0 else ""
 	var b1 := "F(l) [ +(rr(24,40,1)) &(rr(4,16,2)) B(l*0.72, o+1) ] /(rr(110,150,3)) F(l*0.8) [ -(rr(24,40,4)) &(rr(4,16,5)) B(l*0.7, o+1) ] ^(rr(2,10,6)) B(l*0.82, o+1)"
 	var b2 := "F(l) /(rr(80,140,7)) [ +(rr(28,44,8)) B(l*0.76, o+1) ] [ -(rr(22,38,9)) ^(rr(0,8,10)) B(l*0.8, o+1) ]"
 	if umbrella:
-		# Upturned dichotomous V-candelabra branching (Dracaena cinnabari umbrella skeleton)
-		b1 = "F(l*0.78) [ +(rr(20,32,1)) ^(rr(10,20,2)) B(l*0.76, o+1) ] [ -(rr(20,32,4)) ^(rr(10,20,5)) B(l*0.76, o+1) ]"
-		b2 = "F(l*0.72) /(rr(65,115,7)) [ +(rr(22,32,8)) ^(rr(10,18,11)) B(l*0.74, o+1) ] [ -(rr(22,32,9)) ^(rr(10,18,10)) B(l*0.74, o+1) ]"
+		# Upturned dichotomous Y-candelabra branching (Dracaena cinnabari wide shallow umbrella skeleton)
+		b1 = "F(l*0.78) [ +(rr(22,30,1)) ^(rr(12,20,2)) B(l*0.76, o+1) ] [ -(rr(22,30,4)) ^(rr(12,20,5)) B(l*0.76, o+1) ]"
+		b2 = "F(l*0.72) /(rr(65,115,7)) [ +(rr(22,30,8)) ^(rr(12,20,11)) B(l*0.74, o+1) ] [ -(rr(22,30,9)) ^(rr(12,20,10)) B(l*0.74, o+1) ]"
 	if not bd.is_empty():
 		b1 = b1.replace("F(l*0.8) [", "F(l*0.8) [ V(l) ] [")
 		b2 = b2.replace("F(l) /(", "F(l) [ V(l) ] /(")
@@ -637,10 +644,10 @@ static func _spread(S: Dictionary, habit: String) -> Dictionary:
 		var pad_u := "$(1) %s " % LPU
 		for i in range(10):
 			pad_u += "[ +(%s) F(l*0.18) %s F(l*0.14) %s ] " % [_f(36.0 * i + 5.0), LPU, LCU]
-		pad_u += "[ ^(90) F(l*0.14) &(90) $(1) %s " % LPU
+		pad_u += "[ ^(90) F(l*0.07) &(90) $(1) %s " % LPU
 		for i in range(6):
 			pad_u += "[ +(%s) F(l*0.14) %s ] " % [_f(60.0 * i + 20.0), LPU]
-		pad_u += "] [ ^(90) F(l*0.22) %s %s ]" % [LCU, LPU]
+		pad_u += "] [ ^(90) F(l*0.10) %s %s ]" % [LCU, LPU]
 		end["P(l)"] = pad_u
 	elif pads:
 		var LP := "L(%s, 2)" % ("rr(%s,%s,23)" % [_f(lf_a * 1.15), _f(lf_a * 1.55)])

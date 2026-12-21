@@ -510,9 +510,9 @@ func wood(T: Dictionary, R: Array, lod: Dictionary, buf: Buf) -> void:
 			continue
 		var start := pts.duplicate()
 		var rad := rr.duplicate()
-		# keep the tip thick at a crotch where primary boughs fork out; free terminal twigs taper cleanly without vanishing
+		# smooth the trunk-to-bough shoulder at a crotch where primary boughs fork out; free terminal twigs taper cleanly without vanishing
 		if bool(has_end_child[i]):
-			rad[rad.size() - 1] = rad[rad.size() - 1] * 0.96
+			rad[rad.size() - 1] = rad[rad.size() - 1] * 0.82
 		else:
 			rad[rad.size() - 1] = rad[rad.size() - 1] * 0.48
 		if p_i >= 0:
@@ -521,11 +521,11 @@ func wood(T: Dictionary, R: Array, lod: Dictionary, buf: Buf) -> void:
 			var pr_r := pr[mini(int(b["at"]), pr.size() - 1)]
 			var at_end := int(b["at"]) >= p_pts.size() - 1
 			if at_end:
-				rad[0] = minf(pr_r * 0.96, rad[0] * 1.12)
+				rad[0] = minf(pr_r * 0.88, maxf(rad[0] * 1.24, pr_r * 0.52))
 			var d0 := (start[1] - start[0])
 			var sl := d0.length()
 			if sl > 1e-5:
-				start[0] = start[0] - d0 / sl * minf(pr_r * (0.85 if at_end else 0.8), sl * (0.45 if at_end else 0.4))
+				start[0] = start[0] - d0 / sl * minf(pr_r * (0.92 if at_end else 0.8), sl * (0.48 if at_end else 0.4))
 		var sides := _sides(rad[0], lod["sides"])
 		# whole tiles round the ring, so the bark meets itself at the seam
 		var circ_tiles := maxf(1.0, roundf(TAU * rad[0] / tile))

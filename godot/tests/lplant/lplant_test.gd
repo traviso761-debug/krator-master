@@ -882,8 +882,14 @@ func _process(_dt: float) -> bool:
 		if dbs_c[dvi2].r <= 0.99:
 			db_seed_min_leaf_y = minf(db_seed_min_leaf_y, dbs_v[dvi2].y)
 	ok("ctb.bowl_dragons_blood mature crown sits cleanly above V-candelabra trunk while seedling stays low",
-		db_min_leaf_y >= 4.0 and db_min_wood_y < 0.25 and db_seed_min_leaf_y < 2.0,
+		db_min_leaf_y >= 3.4 and db_min_wood_y < 0.25 and db_seed_min_leaf_y < 2.0,
 		"min_leaf=%.2f min_wood=%.2f seed_min_leaf=%.2f" % [db_min_leaf_y, db_min_wood_y, db_seed_min_leaf_y])
+	var db_pr: Dictionary = KLPresets.by_name("ctb.bowl_dragons_blood")
+	var jun_sh: Dictionary = KLPresets.by_name("ae.ebad_twisted_juniper").get("shader", {})
+	ok("ctb.bowl_dragons_blood uses spiky rosette cells and ae.ebad_twisted_juniper uses matte leaf_specular",
+		(db_pr.get("leaf_cell_list", []) as Array) == [0, 2, 4, 6, 8]
+		and float(jun_sh.get("leaf_specular", 1.0)) <= 0.2,
+		"cells=%s jun_spec=%s" % [str(db_pr.get("leaf_cell_list", [])), str(jun_sh.get("leaf_specular", 1.0))])
 
 	# Switch safety: unset surveyed switches stay OFF by default while oi/op stay ON
 	var def_survey_on := false

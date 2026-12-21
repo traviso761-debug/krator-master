@@ -72,7 +72,11 @@ group_uniforms trunk_textures;
 
 // KRATOR 5
 uniform sampler2D trunk_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
-uniform sampler2D trunk_normal : hint_normal, filter_linear_mipmap, repeat_enable;
+uniform sampler2D trunk_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D trunk_rough_tex : hint_roughness_g, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform bool has_trunk_rough = false;
+uniform float trunk_normal_scale = 1.22;
+uniform float trunk_specular : hint_range(0.0, 1.0, 0.01) = 0.16;
 uniform vec3 trunk_tint : source_color = vec3(1.0);
 uniform float trunk_roughness : hint_range(0.0, 1.0, 0.01) = 0.85;
 // KRATOR 12: optional opaline grazing sheen (xyz tint multiplier, w blend strength; 0 off)
@@ -101,6 +105,8 @@ varying vec3 screen_vertex;
 varying vec3 rand;
 varying vec2 atlas_uv;
 varying vec3 v_wp;
+varying vec3 v_wn;
+varying float v_spec;
 varying float v_fk;            // KRATOR 10: the frost, passed on to light()
 varying float v_local_y;       // KRATOR 13: model-space height for trunk_lower_band
 
@@ -149,20 +155,57 @@ void vertex() {
 	VERTEX *= (rand_float - 0.5) * random_scale_power + 1.0;
 	rand = texture(random_gradient, vec2(rand_float)).rgb;
 	v_wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	vec3 wn_tmp = mat3(MODEL_MATRIX) * NORMAL;
+	v_wn = length(wn_tmp) > 1e-4 ? normalize(wn_tmp) : vec3(0.0, 1.0, 0.0);
 }
 
 void fragment() {
 	AO = ambient_k;
 	atlas_uv = UV;
 	AO_LIGHT_AFFECT = 0.0;
-	// KRATOR 10
-	float fk = frost_k((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz, v_wp);
-	v_fk = fk;
+	// GLSL ES 3.00: evaluate derivatives in uniform control flow before wood/leaf branch
+	vec3 dpdx = dFdx(v_wp);
+	vec3 dpdy = dFdy(v_wp);
+	vec2 duvx = dFdx(UV);
+	vec2 duvy = dFdy(UV);
 	if (is_wood(vertex_color)) {
 		vec3 bark_tex = texture(trunk_albedo, UV).rgb;
 		ALBEDO = bark_tex * trunk_tint;
-		NORMAL_MAP = texture(trunk_normal, UV).rgb;
-		ROUGHNESS = trunk_roughness;
+		// Screen-space cotangent-frame normal perturbation (Buf.to_mesh() has no ARRAY_TANGENT; matches bark.gdshader)
+		vec3 wn_safe = length(v_wn) > 1e-4 ? normalize(v_wn) : vec3(0.0, 1.0, 0.0);
+		float depth_w = length(CAMERA_POSITION_WORLD - v_wp);
+		float pbr_fade = 1.0 - smoothstep(22.0, 55.0, depth_w);
+		vec3 N_w = wn_safe;
+		if (pbr_fade > 0.001) {
+			float n_str = trunk_normal_scale * pbr_fade;
+			vec2 n_xy = (textureGrad(trunk_normal, UV, duvx, duvy).rg * 2.0 - 1.0) * n_str;
+			vec3 n_ts = normalize(vec3(n_xy, sqrt(max(0.0, 1.0 - min(dot(n_xy, n_xy), 1.0)))));
+			vec3 q1perp = cross(dpdy, wn_safe);
+			vec3 q0perp = cross(wn_safe, dpdx);
+			vec3 T_ws = q1perp * duvx.x + q0perp * duvy.x;
+			vec3 B_ws = q1perp * duvx.y + q0perp * duvy.y;
+			float det_uv = max(dot(T_ws, T_ws), dot(B_ws, B_ws));
+			if (det_uv > 1e-10) {
+				float sc_uv = sign(dot(cross(dpdx, dpdy), wn_safe)) * inversesqrt(det_uv);
+				vec3 np = T_ws * (n_ts.x * sc_uv) - B_ws * (n_ts.y * sc_uv) + wn_safe * n_ts.z;
+				N_w = length(np) > 1e-4 ? normalize(np) : wn_safe;
+			}
+		}
+		vec3 n_view = (VIEW_MATRIX * vec4(FRONT_FACING ? N_w : -N_w, 0.0)).xyz;
+		NORMAL = length(n_view) > 1e-4 ? normalize(n_view) : vec3(0.0, 0.0, 1.0);
+		// Crevice AO and roughness matching bark.gdshader
+		float bark_luma = dot(bark_tex, vec3(0.2126, 0.7152, 0.0722));
+		float bark_ao = clamp(mix(0.56, 1.0, smoothstep(0.03, 0.34, bark_luma)), 0.45, 1.0);
+		AO = bark_ao;
+		AO_LIGHT_AFFECT = 0.52;
+		float r_base = mix(0.90, 0.64, smoothstep(0.04, 0.42, bark_luma));
+		if (has_trunk_rough && pbr_fade > 0.001) {
+			float r_map = clamp(textureGrad(trunk_rough_tex, UV, duvx, duvy).g + 0.14, 0.54, 1.0);
+			r_base = mix(r_base, r_map, pbr_fade);
+		}
+		ROUGHNESS = clamp(r_base, 0.50, 1.0);
+		SPECULAR = trunk_specular;
+		v_spec = trunk_specular;
 		// KRATOR 13: optional lower-bole sinter/stripped-cork band (off by default)
 		if (trunk_lower_band.w > 0.0) {
 			float lb_k = 1.0 - smoothstep(trunk_lower_band.w - 0.35, trunk_lower_band.w + 0.25, v_local_y);
@@ -175,8 +218,14 @@ void fragment() {
 			float ph = 0.55 + 0.45 * sin(dot(v_wp, vec3(0.42, 0.68, 0.36)) + fr * 4.0);
 			ALBEDO = mix(ALBEDO, ALBEDO * trunk_irid.rgb, clamp(fr * ph * trunk_irid.w, 0.0, 0.85));
 		}
+		// KRATOR 10
+		float fk = frost_k(FRONT_FACING ? N_w : -N_w, v_wp);
+		v_fk = fk;
 		ALBEDO = mix(ALBEDO, FROST_C, fk);
 	} else {
+		// KRATOR 10
+		float fk = frost_k((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz, v_wp);
+		v_fk = fk;
 		// KRATOR 3 / KRATOR 12
 		float cells = max(leaf_atlas_cells, 1.0);
 		float ci = floor(vertex_color.b * 8.0 + 0.5);
@@ -210,6 +259,9 @@ void fragment() {
 		ALPHA = leaf_color.a;
 		ALPHA_SCISSOR_THRESHOLD = leaf_alpha_scissors_threshold;
 		ROUGHNESS = leaf_roughness;
+		float ls = clamp(leaf_specular * 0.5, 0.0, 1.0);
+		SPECULAR = ls;
+		v_spec = ls;
 		// KRATOR 12: optional opaline grazing sheen (off by default)
 		if (leaf_irid.w > 0.0) {
 			float fr = pow(1.0 - clamp(abs(dot(NORMAL, VIEW)), 0.0, 1.0), 1.8);
@@ -249,44 +301,65 @@ void light() {
 	float light_dot = dot(NORMAL, LIGHT);
 	float camera_light_dot = dot(VIEW, LIGHT);
 
-	//BASE LIGHT DIRECTIONALITY
-	if (!is_wood(vertex_color)) {
-		DIFFUSE_LIGHT = vec3(clamp(-abs(light_dot * 0.4 - 0.2) + 0.3, edge_scattering_minimum_power, 1.0)) * LIGHT_COLOR * edge_scattering_power;
+	if (is_wood(vertex_color)) {
+		// Physical Burley diffuse matching bark.gdshader / klight_std
+		float cNdotL = max(light_dot, 0.0);
+		float cNdotV = max(dot(NORMAL, VIEW), 1e-4);
+		vec3 half_w = normalize(VIEW + LIGHT);
+		float cLdotH = clamp(dot(LIGHT, half_w), 0.0, 1.0);
+		float fd90_m1 = 2.0 * cLdotH * cLdotH * ROUGHNESS - 0.5;
+		float FdV = 1.0 + fd90_m1 * SchlickFresnel(cNdotV);
+		float FdL = 1.0 + fd90_m1 * SchlickFresnel(cNdotL);
+		float crown_sh = mix(0.80, 1.0, clamp(distance_factor * 0.55 + 0.45, 0.0, 1.0));
+		DIFFUSE_LIGHT += LIGHT_COLOR * ((1.0 / PI) * FdV * FdL * cNdotL) * clamp(ATTENUATION, 0.08, 1.0) * crown_sh;
+		if (v_fk > 0.0) {
+			vec3 frost_d = vec3(clamp(light_dot, 0.0, 1.0) * 0.85 + 0.15) * LIGHT_COLOR * clamp(ATTENUATION, 0.35, 1.0);
+			DIFFUSE_LIGHT = mix(DIFFUSE_LIGHT, frost_d, v_fk);
+		}
+		float NdotH_w = max(dot(NORMAL, half_w), 0.0);
+		float ggxAlpha_w = ROUGHNESS * ROUGHNESS;
+		float D_w = DistributionGGX(NdotH_w, ggxAlpha_w);
+		float G_w = GeometryGGX(cNdotL, cNdotV, ggxAlpha_w);
+		vec3 f0_w = mix(vec3(0.16 * v_spec * v_spec), ALBEDO, vec3(METALLIC));
+		float f90_w = clamp(50.0 * f0_w.g, 0.0, 1.0);
+		vec3 F_w = f0_w + (f90_w - f0_w) * SchlickFresnel(cLdotH);
+		SPECULAR_LIGHT += max(cNdotL * D_w * G_w * F_w, 0.0) * LIGHT_COLOR * ATTENUATION;
 	} else {
-		DIFFUSE_LIGHT = vec3(clamp(light_dot, 0.2, 1.0)) * LIGHT_COLOR * 0.5;
+		//BASE LIGHT DIRECTIONALITY
+		DIFFUSE_LIGHT = vec3(clamp(-abs(light_dot * 0.4 - 0.2) + 0.3, edge_scattering_minimum_power, 1.0)) * LIGHT_COLOR * edge_scattering_power;
+
+		//DISTANCE FACTOR, OFFSET BY LIGHT DIRECTION
+		float factor = distance_factor - dot(LIGHT, normalize(screen_vertex)) * 0.3;
+		vec3 light_color = texture(light_gradient, vec2(factor)).rgb;
+
+		DIFFUSE_LIGHT *= clamp(ATTENUATION, directional_shadows_power, 1.0) * light_color * distance_from_center_power;
+
+		float subsurface_scattering_factor = clamp(-light_dot * 2.0 - 1.0, 0.0, 1.0);
+		vec3 subsurface_scattering_color = LIGHT_COLOR * texture(leaf_scattering_texture, atlas_uv).rgb * scatter_tint * light_color;
+		DIFFUSE_LIGHT += vertex_color.g * (subsurface_scattering_factor * subsurface_scattering_color) * clamp(-camera_light_dot * (1.0 + back_scattering_curve) - back_scattering_curve, back_scattering_minimum_power, 1.0) * back_scattering_power;
+
+		DIFFUSE_LIGHT *= scattering_exposure;
+		// KRATOR 10: snow is lit as an opaque surface in the sun, not as a leaf's edge-lit glow (that left it a grey-blue)
+		DIFFUSE_LIGHT = mix(DIFFUSE_LIGHT, vec3(clamp(light_dot, 0.0, 1.0) * 0.85 + 0.15) * LIGHT_COLOR * clamp(ATTENUATION, 0.35, 1.0), v_fk);
+
+		// STANDARD SCHLICK SPECULAR
+		vec3 half_v = normalize(VIEW + LIGHT);
+
+		float NdotL = max(light_dot, 0.0);
+		float NdotV = max(dot(NORMAL, VIEW), 0.0);
+		float NdotH = max(dot(NORMAL, half_v), 0.0);
+		float LdotH = max(dot(LIGHT, half_v), 0.0);
+
+		float ggxAlpha = ROUGHNESS * ROUGHNESS;
+		float D = DistributionGGX(NdotH, ggxAlpha);
+		float G = GeometryGGX(NdotL, NdotV, ggxAlpha);
+
+		vec3 f0 = mix(vec3(0.16 * v_spec * v_spec), ALBEDO, vec3(METALLIC));
+		float LdotH5 = SchlickFresnel(LdotH);
+		float f90 = clamp(50.0 * f0.g, 0.0, 1.0);
+		vec3 F = f0 + (f90 - f0) * LdotH5;
+
+		vec3 specularBRDF = max(NdotL * D * G * F, 0.0);
+		SPECULAR_LIGHT = specularBRDF * LIGHT_COLOR * ATTENUATION;
 	}
-
-	//DISTANCE FACTOR, OFFSET BY LIGHT DIRECTION
-	float factor = distance_factor - dot(LIGHT, normalize(screen_vertex)) * 0.3;
-	vec3 light_color = texture(light_gradient, vec2(factor)).rgb;
-
-	DIFFUSE_LIGHT *= clamp(ATTENUATION, directional_shadows_power, 1.0) * light_color * distance_from_center_power;
-
-	float subsurface_scattering_factor = clamp(-light_dot * 2.0 - 1.0, 0.0, 1.0);
-	vec3 subsurface_scattering_color = LIGHT_COLOR * texture(leaf_scattering_texture, atlas_uv).rgb * scatter_tint * light_color;
-	DIFFUSE_LIGHT += vertex_color.g * (subsurface_scattering_factor * subsurface_scattering_color) * clamp(-camera_light_dot * (1.0 + back_scattering_curve) - back_scattering_curve, back_scattering_minimum_power, 1.0) * back_scattering_power;
-
-	DIFFUSE_LIGHT *= scattering_exposure;
-	// KRATOR 10: snow is lit as an opaque surface in the sun, not as a leaf's edge-lit glow (that left it a grey-blue)
-	DIFFUSE_LIGHT = mix(DIFFUSE_LIGHT, vec3(clamp(light_dot, 0.0, 1.0) * 0.85 + 0.15) * LIGHT_COLOR * clamp(ATTENUATION, 0.35, 1.0), v_fk);
-
-	// STANDARD SCHLICK SPECULAR
-	vec3 half_v = normalize(VIEW + LIGHT);
-
-	float NdotL = max(light_dot, 0.0);
-	float NdotV = max(dot(NORMAL, VIEW), 0.0);
-	float NdotH = max(dot(NORMAL, half_v), 0.0);
-	float LdotH = max(dot(LIGHT, half_v), 0.0);
-
-	float ggxAlpha = ROUGHNESS * ROUGHNESS;
-	float D = DistributionGGX(NdotH, ggxAlpha);
-	float G = GeometryGGX(NdotL, NdotV, ggxAlpha);
-
-	vec3 f0 = SchlickBaseReflectivity(METALLIC, SPECULAR_AMOUNT, ALBEDO);
-	float LdotH5 = SchlickFresnel(LdotH);
-	float f90 = clamp(50.0 * f0.g, 0.0, 1.0);
-	vec3 F = f0 + (f90 - f0) * LdotH5;
-
-	vec3 specularBRDF = max(NdotL * D * G * F, 0.0);
-	SPECULAR_LIGHT = specularBRDF * LIGHT_COLOR * ATTENUATION;
 }

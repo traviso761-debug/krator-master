@@ -33,9 +33,10 @@ static func _species_table() -> Dictionary:
 		},
 		"dalab_cork_cedar": {
 			"name": "Dalab cork cedar", "habit": "spread", "H": [11.5, 15.5], "R": [5.2, 7.4], "rb": [0.46, 0.72], "boughs": 6,
-			"leaf": [0x2e582e, 0x3c6838, 0x244824], "bark": [0xaa744c, 0xb88056, 0x986440],
-			"card": "card.spruce", "bset": "bark.cork",
+			"leaf": [0x2e582e, 0x3c6838, 0x244824], "bark": [0xb87e52, 0xc88c5e, 0xa46c44],
+			"card": "card.spruce", "bset": "bark.cork", "btile": 2.1,
 			"lean": [44, 62], "bole": 4.2, "forks": 3, "twigs": 2, "droop": -0.02, "lk": 1.28, "pads": true, "flat": true, "lum": 0.94,
+			"leaf_roughness": 0.92, "shader_over": {"leaf_specular": 0.22},
 			"beards": [3, 5, 0.62, 0.85, 0.26],
 		},
 		"rim_beard_araucaria": {

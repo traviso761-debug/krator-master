@@ -221,11 +221,16 @@ static func material(pr: Dictionary, centre: Vector3, radius: float, over: Dicti
 	# its pattern's contrast raised about its mean by bark_con
 	var bark := str(pr.get("bark", "bark.smooth"))
 	var ba := _leaf_tex(bark, float(pr.get("bark_con", 1.0)), float(pr.get("bark_sat", 1.0)))
-	var bn := KProcMesh.tex(str(pr.get("bark_n", bark)) if bark.contains("/") else bark, "normal")
+	var b_id := str(pr.get("bark_n", bark)) if bark.contains("/") else bark
+	var bn := KProcMesh.tex(b_id, "normal")
+	var br := KProcMesh.tex(b_id, "roughness")
 	if ba != null:
 		m.set_shader_parameter("trunk_albedo", ba)
 	if bn != null:
 		m.set_shader_parameter("trunk_normal", bn)
+	if br != null:
+		m.set_shader_parameter("trunk_rough_tex", br)
+		m.set_shader_parameter("has_trunk_rough", true)
 	var bt: Color = pr.get("bark_tint", Color.WHITE)
 	m.set_shader_parameter("trunk_tint", Vector3(bt.r, bt.g, bt.b))
 	m.set_shader_parameter("light_gradient", sh["light"])
