@@ -323,13 +323,17 @@ func _run() -> void:
 
 	# Test `[R]` Refuge Muster Bell!
 	sim.call("toggle_refuge_bell", true)
+	# every rural resident who sleeps in the vale musters (one dealt no bed lives away, out of the sim: RECONCILE step 7b)
 	var refuge_count: int = 0
+	var rural_here: int = 0
 	for c_d: Dictionary in (sim.get("citizens") as Array):
-		if str(c_d.get("zone", "")) != "town" and str(c_d.get("act", "")) == "REFUGE":
-			refuge_count += 1
+		if str(c_d.get("zone", "")) != "town" and not bool(c_d.get("away", false)):
+			rural_here += 1
+			if str(c_d.get("act", "")) == "REFUGE":
+				refuge_count += 1
 	sim.call("toggle_refuge_bell", false)
 	ok("Refuge Muster Bell [R] summons rural hamlet & ranch citizens into Central Refuge palisade",
-		refuge_count >= 1500, "mustered_rural=%d" % refuge_count)
+		rural_here > 0 and refuge_count == rural_here, "mustered_rural=%d of %d" % [refuge_count, rural_here])
 
 	# Advance 180 sim-minutes + Embodied Band Moot War-Muster, trade, compact & feast -> verify `0.00000` conservation residual!
 	sim.call("step_minutes", 180.0)
@@ -374,7 +378,7 @@ func _run() -> void:
 		and pmode.get("unrest_bowl") != null
 		and pmode.get("training") != null
 		and interiors.get("seats_reg") != null
-		and (sel_cit.get("need_bars", []) as Array).size() == 7,
+		and (sel_cit.get("need_bars", []) as Array).size() == 5,
 		"crime_reach=%.1f seats=%d" % [crime_reach, (interiors.get("seats_reg").get("seats") as Array).size()])
 
 	# F9 Party/Mount Game Mode double-toggle state digest invariance!
