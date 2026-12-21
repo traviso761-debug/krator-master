@@ -303,6 +303,12 @@ func _phase0_setup() -> void:
 	var holes_cnt := (region.get("skylight_holes") as Array).size()
 	var hm: Dictionary = region.get("_hole_mats")
 	ok("shader: skylight holes registered cleanly", holes_cnt >= 6, "holes=%d hole_mats=%d" % [holes_cnt, hm.size()])
+	var gmat := region.get("mat_ground") as ShaderMaterial
+	var ice_a: Vector4 = gmat.get_shader_parameter("twins_ice_a") if gmat != null else Vector4.ZERO
+	var ice_b: Vector4 = gmat.get_shader_parameter("twins_ice_b") if gmat != null else Vector4.ZERO
+	ok("shader: twins_ice_a (Erebus) and twins_ice_b (Shroud-Vale) bound cleanly",
+		ice_a.z > 0.0 and ice_a.w > ice_a.z and ice_b.z > 0.0 and ice_b.w > ice_b.z,
+		"ice_a=%s ice_b=%s" % [str(ice_a), str(ice_b)])
 
 	var torch_shader_ok := true
 	var torch_groups := 0
@@ -381,6 +387,23 @@ func _phase0_setup() -> void:
 						kray_shader_ok = false
 	ok("fire: Tally Hall mounts KRayFire volumetric fires (spatial_fire.gdshader)",
 		kray_tally >= 5 and kray_shader_ok, "tally_fires=%d shader_ok=%s" % [kray_tally, kray_shader_ok])
+
+	var stair_legs := 0
+	var stair_ok := 0
+	for lid_s: String in mounted_all.keys():
+		var ent_s: Dictionary = mounted_all[lid_s]
+		var leg_s: Dictionary = ent_s["leg"]
+		if str(leg_s.get("group", "")) != "stair_ancient":
+			continue
+		stair_legs += 1
+		var ln_s: Node3D = ent_s["node"]
+		var bp_s := ln_s.get_node_or_null("AncientBoreProps") as Node3D
+		var tf_s := ln_s.get_node_or_null("TorchFlames") as MultiMeshInstance3D
+		if bp_s != null and bp_s.get_child_count() >= 10 and tf_s != null:
+			stair_ok += 1
+	ok("stair: ruined Ancient bores mount AncientBoreProps and grounded torches",
+		stair_legs == 3 and stair_ok == 3,
+		"stair_legs=%d stair_ok=%d" % [stair_legs, stair_ok])
 
 func _phase2_physics_checks() -> void:
 	var anchor: Node3D = scene.get("anchor")

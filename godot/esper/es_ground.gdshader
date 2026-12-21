@@ -92,6 +92,8 @@ uniform sampler2D twr_tex : filter_linear, repeat_disable;
 uniform vec4 twr_box = vec4(0.0, 0.0, 1.0, 1.0);
 uniform vec2 twr_n = vec2(2.0, 2.0);
 uniform float twr_band = 7.6;   // the flows' banding, 34 m on the station / sqrt(20) on the drawn world
+uniform vec4 twins_ice_a = vec4(0.0);   // (scene_x, scene_z, inner_r, outer_r): Erebus glacier snow & volcanic basalt
+uniform vec4 twins_ice_b = vec4(0.0);   // (scene_x, scene_z, inner_r, outer_r): Shroud-Vale -34 C blue glacier ice
 uniform float opal_scale = 3.0;   // the bedding's scale against the station's (the drawn world's walls are ~3x its)
 // the desert's variety (Esper's pavement, drifts and rust patches: 1); a site whose ground is not a desert turns it down
 uniform float desert_variety = 1.0;
@@ -920,6 +922,38 @@ vec2 forest_tilt = vec2(0.0);
 		salt = mix(salt, salt * vec3(0.62, 0.60, 0.58), damp * 0.55);
 		alb = mix(alb, salt, crust);
 		nr = mix(nr, n_salt, crust);
+	}
+	if (twr_on > 0.5 && (twins_ice_a.z > 0.0 || twins_ice_b.z > 0.0)) {
+		vec2 tq_i = vec2(v_w.x + noise_off.x, v_w.z + noise_off.y);
+		float n_edge = vn(tq_i * 0.007 + vec2(3.7, 9.1)) * 0.65 + vn(tq_i * 0.024 + vec2(11.3, 4.9)) * 0.35 - 0.5;
+		if (twins_ice_a.z > 0.0) {
+			float de = length(tq_i - twins_ice_a.xy) + n_edge * 0.70 * (twins_ice_a.w - twins_ice_a.z);
+			float e_k = 1.0 - smoothstep(twins_ice_a.z, twins_ice_a.w, de);
+			if (e_k > 0.002) {
+				float rime_n = vn(tq_i * 0.032 + vec2(5.1, 14.3)) * 0.6 + vn(tq_i * 0.11 + vec2(19.0, 2.7)) * 0.4;
+				vec3 e_basalt = vec3(0.075, 0.072, 0.080) * (0.82 + 0.38 * rime_n);
+				vec3 e_rime = vec3(0.76, 0.80, 0.87) * (0.90 + 0.14 * rime_n);
+				float e_snow = smoothstep(0.55, 0.84, up);
+				vec3 e_base = mix(e_basalt, e_rime, e_snow * smoothstep(0.28, 0.76, rime_n + 0.22));
+				alb = mix(alb, e_base, e_k);
+				snow = max(snow, e_k * e_snow);
+				nr.b = mix(nr.b, 0.46, e_k * e_snow * 0.65);
+			}
+		}
+		if (twins_ice_b.z > 0.0) {
+			float ds = length(tq_i - twins_ice_b.xy) + n_edge * 0.70 * (twins_ice_b.w - twins_ice_b.z);
+			float s_k = 1.0 - smoothstep(twins_ice_b.z, twins_ice_b.w, ds);
+			if (s_k > 0.002) {
+				float drift_n = vn(tq_i * 0.018 + vec2(8.4, 21.6)) * 0.65 + vn(tq_i * 0.065 + vec2(2.3, 13.7)) * 0.35;
+				vec3 blue_ice = vec3(0.20, 0.42, 0.64) * (0.82 + 0.34 * drift_n);
+				vec3 rime_drift = vec3(0.70, 0.78, 0.86) * (0.92 + 0.12 * drift_n);
+				vec3 wall_frost = vec3(0.11, 0.15, 0.20) * (0.85 + 0.30 * drift_n);
+				vec3 s_flat = mix(blue_ice, rime_drift, smoothstep(0.48, 0.84, drift_n));
+				vec3 s_col = mix(wall_frost, s_flat, smoothstep(0.52, 0.74, up));
+				alb = mix(alb, s_col, s_k);
+				nr.b = mix(nr.b, 0.34, s_k * 0.75);
+			}
+		}
 	}
 	if (snow > 0.001) {
 		alb = mix(alb, snow_color * (0.92 + 0.12 * vn(v_w.xz * 0.05)), snow);

@@ -435,6 +435,8 @@ func _setup_world() -> void:
 			twins_sites.name = "TwinsCatchSites"
 			anchor.add_child(twins_sites)
 			twins_sites.call("lay_grounds", region)
+			if twins_relief != null and mg != null:
+				_bind_twins_ice_shader(mg)
 		metrics["tree_line_m"] = snappedf(tree_line_m(region.get("meta")), 1.0)
 		if OS.get_cmdline_user_args().has("--no-far-forest"):
 			mg.set_shader_parameter("forest_far", 0.0)
@@ -645,6 +647,18 @@ func _bind_twins_shader(mat: ShaderMaterial) -> void:
 	mat.set_shader_parameter("twr_n", t["n"])
 	mat.set_shader_parameter("twr_band", 34.0 / sqrt(float(twins_relief.get("k"))))
 	mat.set_shader_parameter("twr_on", 1.0)
+
+
+func _bind_twins_ice_shader(mat: ShaderMaterial) -> void:
+	if mat == null or twins_sites == null:
+		return
+	var fr: Dictionary = twins_sites.get("frames")
+	if fr.has("erebus-rime-twin"):
+		var eo: Vector2 = (fr["erebus-rime-twin"]["origin"] as Vector2) + Vector2(196.0, -158.0)
+		mat.set_shader_parameter("twins_ice_a", Vector4(eo.x, eo.y, 160.0, 340.0))
+	if fr.has("trap-shroud-vale"):
+		var so: Vector2 = (fr["trap-shroud-vale"]["origin"] as Vector2) + Vector2(-680.0, -1885.0)
+		mat.set_shader_parameter("twins_ice_b", Vector4(so.x, so.y, 220.0, 420.0))
 
 
 func _build_trails() -> void:

@@ -932,6 +932,194 @@ def build_specs(profile):
     return legs, bakes
 
 
+def build_stair_ancient_specs(stair_profile):
+    """Build the 3 canonical ruined Ancient bore sections leading to/from Stair arcology:
+    - stair_theodiga_e (Stair's Theodiga Bore & Divers' Prospect, flush at Catch_StairTheodigaBorePortal)
+    - stair_theodiga_w (rift.bowl.theodiga-stair western flank portal facing Theodiga)
+    - stair_parabola_s (rift.bowl.parabola-stair south portal under the Godsgate / SE Outer Wall)
+    """
+    lines = stair_profile["lines"]
+    patches = stair_profile.get("patches", {})
+    sp_info = stair_profile.get("stair_portal", {})
+    best_deg = int(sp_info.get("best_bearing_deg", 45))
+
+    legs = []
+    bakes = []
+
+    def add_ancient_bore(lid, name, line_key, s0, s1, w, h, cell, portal_compound,
+                         hall_s=None, hall_rx=22.0, hall_rz=16.0, hall_h=16.0,
+                         seed=9400, patch_key=None, start_slope_deg=0.0, portal_drop_m=0.0):
+        samples = lines[line_key]["samples"]
+        # Filter & resample to ~20 m spacing
+        raw = [p for p in samples if p[0] >= s0 - 0.1 and p[0] <= s1 + 0.1]
+        if len(raw) < 2:
+            raw = [interp_samples(samples, s0), interp_samples(samples, s1)]
+        sub = [raw[0]]
+        for p in raw[1:-1]:
+            if p[0] - sub[-1][0] >= 20.0:
+                sub.append(p)
+        sub.append(raw[-1])
+
+        s_arr = [p[0] for p in sub]
+        g_arr = [p[3] for p in sub]
+        n = len(sub)
+        # Anchor portal floor flush with ground_y (or recessed trench portal_drop_m below ground_y)
+        f = [0.0] * n
+        f[0] = g_arr[0] - portal_drop_m
+        slope_max = math.tan(math.radians(MAX_GRADE_DEG - 0.5))
+        dip_tan = math.tan(math.radians(abs(start_slope_deg)))
+        # Target deep floor guaranteeing >= COVER_M + 2.0 everywhere past 60 m from the mouth
+        deep_floor = f[0]
+        for i in range(1, n):
+            ds = max(0.01, s_arr[i] - s_arr[i - 1])
+            d_from_mouth = s_arr[i] - s_arr[0]
+            if d_from_mouth < 180.0 and start_slope_deg < 0.0:
+                f[i] = f[i - 1] - ds * min(dip_tan, slope_max)
+            else:
+                f[i] = f[i - 1]
+            # Guarantee interior cover past 60 m from mouth
+            if d_from_mouth >= 60.0:
+                max_f = g_arr[i] - h - (COVER_M + 1.5)
+                if f[i] > max_f:
+                    f[i] = max_f
+        # Re-enforce grade cap backwards & forwards (keep portal end anchored at g_arr[0])
+        for i in range(1, n):
+            ds = max(0.01, s_arr[i] - s_arr[i - 1])
+            if f[i] > f[i - 1] + slope_max * ds:
+                f[i] = f[i - 1] + slope_max * ds
+            if f[i] < f[i - 1] - slope_max * ds:
+                f[i] = f[i - 1] - slope_max * ds
+        for i in range(n - 2, -1, -1):
+            ds = max(0.01, s_arr[i + 1] - s_arr[i])
+            if f[i] > f[i + 1] + slope_max * ds:
+                f[i] = f[i + 1] + slope_max * ds
+            if f[i] < f[i + 1] - slope_max * ds:
+                f[i] = f[i + 1] - slope_max * ds
+
+        int_covs = [g_arr[i] - (f[i] + h) for i in range(n) if (s_arr[i] - s_arr[0]) >= 60.0]
+        min_cov = min(int_covs) if int_covs else 0.0
+        max_gr = max(math.degrees(math.atan2(abs(f[i] - f[i - 1]), max(0.01, s_arr[i] - s_arr[i - 1]))) for i in range(1, n))
+
+        mid = n // 2
+        ox = round(sub[mid][1], 1)
+        oz = round(sub[mid][2], 1)
+        scene_pts = [[round(sub[i][1], 2), round(f[i], 2), round(sub[i][2], 2)] for i in range(n)]
+        local_pts = [[round(sub[i][1] - ox, 2), round(f[i], 2), round(sub[i][2] - oz, 2)] for i in range(n)]
+
+        prims = chain_tube_prims(lid, local_pts, w, h, ledge=None, chokes=None, blend=3.5, spring=0.40)
+        halls = []
+        if hall_s is not None:
+            # Find nearest resampled point to hall_s
+            hi = min(range(n), key=lambda i: abs((s_arr[i] - s_arr[0]) - hall_s))
+            hp = scene_pts[hi]
+            halls.append({
+                "id": f"hall_{lid}",
+                "scene_pos": [round(hp[0], 2), round(hp[1], 2), round(hp[2], 2)],
+                "floor_y": round(hp[1], 2),
+                "rx": hall_rx,
+                "rz": hall_rz,
+                "h": hall_h,
+            })
+            prims.append({
+                "id": f"hall_{lid}",
+                "owner": "stair",
+                "kind": "hall",
+                "c": [round(hp[0] - ox, 2), round(hp[1], 2), round(hp[2] - oz, 2)],
+                "rx": hall_rx, "rz": hall_rz, "h": hall_h,
+                "belly": 0.20, "blend": 5.0,
+                "rock": "basalt", "finish": "raw",
+            })
+
+        d_in = [scene_pts[1][0] - scene_pts[0][0], scene_pts[1][2] - scene_pts[0][2]]
+        portals = [make_portal(f"{lid}_p0", scene_pts[0], d_in, w, h, portal_compound, notch_len=32.0, notch_w=w + 8.0)]
+        skip_near = [(scene_pts[0][0], scene_pts[0][2], 26.0), (scene_pts[-1][0], scene_pts[-1][2], 20.0)]
+        for hd in halls:
+            skip_near.append((hd["scene_pos"][0], hd["scene_pos"][2], max(hd["rx"], hd["rz"]) + 4.0))
+        torches = make_torches(scene_pts, w, spacing=56.0, wall_side=1.0, skip_near=skip_near)
+
+        open_wells = [[round(po["scene_pos"][0] - ox, 2), round(po["floor_y"] + h * 0.55, 2), round(po["scene_pos"][2] - oz, 2), round(w * 0.5, 2)] for po in portals]
+        shader_torches = torches[:12]
+        works = {
+            "top_lamps": [[round(t[0] - ox, 2), round(t[1], 2), round(t[2] - oz, 2)] for t in shader_torches],
+            "open_wells": open_wells,
+        }
+        gs = [[round(sub[i][1] - ox, 2), round(sub[i][2] - oz, 2), round(g_arr[i], 2)] for i in range(n)]
+        gpatch = make_local_patch(patches.get(patch_key), ox, oz) if patch_key else None
+        length_m = sum(math.hypot(scene_pts[i][0] - scene_pts[i - 1][0], scene_pts[i][2] - scene_pts[i - 1][2]) for i in range(1, n))
+
+        leg_rec = {
+            "id": lid,
+            "name": name,
+            "kind": "ancient_bore",
+            "group": "stair_ancient",
+            "style": "ancient_ruined",
+            "seal_end": True,
+            "origin_scene": [ox, 0.0, oz],
+            "pts_scene": scene_pts,
+            "length_m": round(length_m, 1),
+            "width_m": w,
+            "height_m": h,
+            "chokes": [],
+            "cover_min_m": round(min_cov, 2),
+            "max_grade_deg": round(max_gr, 2),
+            "portals": portals,
+            "skylights": [],
+            "halls": halls,
+            "enclosed_stations": [],
+            "torches": torches,
+            "drips_spec": {"spacing_m": 14.0, "count_max": 32},
+            "roosts": [],
+            "mount_r": 2200.0,
+            "drop_r": 3200.0,
+            "cavern_json": f"res://data/xanadu-sphere/tubes/{lid}.json",
+            "cavern_bin": f"res://data/xanadu-sphere/tubes/{lid}.bin",
+        }
+        legs.append(leg_rec)
+        bakes.append({
+            "id": lid,
+            "cell": cell,
+            "chunk": 24,
+            "seed": seed,
+            "origin_scene": [ox, 0.0, oz],
+            "prims": prims,
+            "openings": [],
+            "ground_patch": gpatch,
+            "ground_samples": gs,
+            "default_ground": round(sum(g_arr) / len(g_arr), 2),
+            "works": works,
+        })
+        return leg_rec
+
+    add_ancient_bore(
+        "stair_theodiga_e",
+        "Stair Arcology — Theodiga Bore & Divers' Prospect (Ruined Ancient)",
+        f"stair_theodiga_e_{best_deg}", 0.0, 640.0,
+        w=16.0, h=11.5, cell=1.0,
+        portal_compound="Ancient_StairBorePortal",
+        hall_s=360.0, hall_rx=22.0, hall_rz=16.0, hall_h=16.0,
+        seed=9401, patch_key="stair_theodiga_e", start_slope_deg=-9.0, portal_drop_m=6.5,
+    )
+    add_ancient_bore(
+        "stair_theodiga_w",
+        "Theodiga–Stair Bore — West Flank Portal (Ruined Ancient)",
+        "stair_theodiga_w", 0.0, 680.0,
+        w=16.0, h=11.5, cell=1.0,
+        portal_compound="Ancient_BorePortal",
+        hall_s=380.0, hall_rx=20.0, hall_rz=15.0, hall_h=15.5,
+        seed=9402, patch_key="stair_theodiga_w", start_slope_deg=0.0, portal_drop_m=0.0,
+    )
+    add_ancient_bore(
+        "stair_parabola_s",
+        "Stair–Parabola Bore — South Godsgate Portal (Ruined Ancient)",
+        "stair_parabola_s", 100.0, 860.0,
+        w=18.0, h=12.0, cell=1.0,
+        portal_compound="Ancient_BorePortal",
+        hall_s=440.0, hall_rx=24.0, hall_rz=18.0, hall_h=17.0,
+        seed=9403, patch_key="stair_parabola_s", start_slope_deg=0.0, portal_drop_m=0.0,
+    )
+    return legs, bakes
+
+
 def run_checks(legs):
     fails = []
     for L in legs:
@@ -940,7 +1128,7 @@ def run_checks(legs):
         lid = L["id"]
         if L["max_grade_deg"] > 10.0:
             fails.append(f"{lid}: max_grade_deg={L['max_grade_deg']} > 10.0")
-        if L["group"] in ("route_a", "decoy_feeder") and L["cover_min_m"] < 7.5:
+        if L["group"] in ("route_a", "decoy_feeder", "stair_ancient") and L["cover_min_m"] < 7.5:
             fails.append(f"{lid}: cover_min_m={L['cover_min_m']} < 7.5")
         if L["cavern_bin"]:
             bp = os.path.join(OUT_DIR, os.path.basename(L["cavern_bin"]))
@@ -962,6 +1150,7 @@ def run_checks(legs):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--profile", required=True)
+    ap.add_argument("--stair-profile", default="")
     ap.add_argument("--only", default="")
     ap.add_argument("--skip-bake", action="store_true")
     ap.add_argument("--check", action="store_true")
@@ -969,6 +1158,11 @@ def main():
 
     profile = json.load(open(args.profile, encoding="utf-8"))
     legs, bakes = build_specs(profile)
+    if args.stair_profile:
+        stair_profile = json.load(open(args.stair_profile, encoding="utf-8"))
+        s_legs, s_bakes = build_stair_ancient_specs(stair_profile)
+        legs.extend(s_legs)
+        bakes.extend(s_bakes)
     os.makedirs(OUT_DIR, exist_ok=True)
 
     only_set = set(args.only.split(",")) if args.only else None

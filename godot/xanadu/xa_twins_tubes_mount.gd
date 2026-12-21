@@ -43,6 +43,7 @@ var _compound_cache: Dictionary = {}   # compound_name -> Node3D template
 var _compounds_loaded := false
 var _failed_ids: Dictionary = {}
 var _rocks_glb_cache: Dictionary = {}  # rock_id -> ArrayMesh (from godot-rock-pack-1/rocks.glb)
+var _licensed_piece_cache: Dictionary = {} # key -> Node3D template (desert-canyon, psx-rocks, scifi-cave)
 var _canyon_arch_proto: Node3D = null
 var _licensed_glb_loaded := false
 
@@ -78,10 +79,16 @@ func setup(p_region: RefCounted, p_holder: Node3D) -> bool:
 			var p_d: Array = po["dir_xz"]
 			var d_in := Vector2(float(p_d[0]), float(p_d[1])).normalized()
 			var cname_p := str(po.get("compound_name", ""))
-			var m_off := 4.0 if cname_p == "Twins_NorthBasaltArchMouth" else 11.0
-			var m_rad := 8.2 if cname_p == "Twins_NorthBasaltArchMouth" else 6.2
-			var mouth_c := Vector2(float(p_sp[0]), float(p_sp[2])) + d_in * m_off
-			skylight_holes.append(Vector3(mouth_c.x, mouth_c.y, m_rad))
+			if cname_p in ["Ancient_StairBorePortal", "Ancient_BorePortal"]:
+				var mouth_c1 := Vector2(float(p_sp[0]), float(p_sp[2])) + d_in * 6.0
+				var mouth_c2 := Vector2(float(p_sp[0]), float(p_sp[2])) + d_in * 15.0
+				skylight_holes.append(Vector3(mouth_c1.x, mouth_c1.y, 10.2))
+				skylight_holes.append(Vector3(mouth_c2.x, mouth_c2.y, 9.6))
+			else:
+				var m_off := 8.5 if cname_p == "Twins_NorthBasaltArchMouth" else 11.0
+				var m_rad := 8.6 if cname_p == "Twins_NorthBasaltArchMouth" else 6.2
+				var mouth_c := Vector2(float(p_sp[0]), float(p_sp[2])) + d_in * m_off
+				skylight_holes.append(Vector3(mouth_c.x, mouth_c.y, m_rad))
 			_stamp_portal_keep(po)
 			stats["portals"] = int(stats["portals"]) + 1
 		for sk_v: Variant in (L.get("skylights", []) as Array):
@@ -132,15 +139,15 @@ func _build_portal_cut(po: Dictionary) -> Dictionary:
 			var v := Vector2(xg, zg)
 			var u_out := v.dot(d_out)
 			var lat := absf(v.dot(perp))
-			# Full floor right at portal mouth (u in [-4, 16], |lat| <= notch_w*0.5), eased smoothly outwards
+			# Full floor right at portal mouth (u in [-14, notch_len*0.55], |lat| <= notch_w*0.52), eased smoothly outwards
 			var wu := 0.0
-			if u_out >= -8.0 and u_out <= notch_len * 0.5:
+			if u_out >= -14.0 and u_out <= notch_len * 0.55:
 				wu = 1.0
-			elif u_out < -8.0:
-				wu = smoothstep(-20.0, -8.0, u_out)
+			elif u_out < -14.0:
+				wu = smoothstep(-24.0, -14.0, u_out)
 			else:
-				wu = 1.0 - smoothstep(notch_len * 0.5, notch_len + 14.0, u_out)
-			var wl := 1.0 - smoothstep(notch_w * 0.45, notch_w * 0.5 + 16.0, lat)
+				wu = 1.0 - smoothstep(notch_len * 0.55, notch_len + 14.0, u_out)
+			var wl := 1.0 - smoothstep(notch_w * 0.52, notch_w * 0.55 + 16.0, lat)
 			var edge := 1.0 - smoothstep(half - 10.0, half - 2.0, maxf(absf(xg), absf(zg)))
 			var w := wu * wl * edge
 			mask[j * n + i] = w
@@ -383,6 +390,37 @@ func _build_leg_node(L: Dictionary, parsed: Dictionary) -> void:
 					leg_node.add_child(inst_fb)
 			else:
 				leg_node.add_child(arch_wrap)
+		elif cname in ["Ancient_StairBorePortal", "Ancient_BorePortal"]:
+			_ensure_licensed_meshes()
+			var bw := float(po.get("width_m", 16.0))
+			var bh := float(po.get("height_m", 11.5))
+			var ap_wrap := Node3D.new()
+			ap_wrap.name = "Portal_" + str(po["id"])
+			ap_wrap.position = Vector3(px, py - 0.10, pz)
+			ap_wrap.rotation.y = yaw
+			# Monumental weathered Ancient industrial steel-and-concrete bore portal arch
+			var arch_p := _spawn_licensed_piece("Sci-Fi_Industrial_Support_Arch", ap_wrap, Vector3(0.0, -0.35, -0.5), Vector3.ZERO, Vector3(bw / 5.9, (bh + 0.8) / 3.88, 2.2), null, false)
+			if arch_p == null:
+				_add_box_mesh(ap_wrap, Vector3(bw + 4.0, 2.4, 5.0), Vector3(0.0, bh + 0.6, -1.0), Vector3.ZERO, _make_pbr_mat(Color(0.28, 0.27, 0.25), 0.85, false))
+			# Second recessed support arch creating portal depth into the carved Ancient bore
+			_spawn_licensed_piece("Sci-Fi_Industrial_Support_Arch", ap_wrap, Vector3(0.0, -0.35, -6.5), Vector3.ZERO, Vector3(bw / 5.9, (bh + 0.8) / 3.88, 1.8), null, false)
+			# Weathered basalt/concrete retaining abutment & approach terrace (supports steep ravine dropoffs cleanly)
+			var abut_mat := _make_pbr_mat(Color(0.11, 0.10, 0.105), 0.94, true)
+			_add_box_mesh(ap_wrap, Vector3(bw + 14.0, 18.0, 26.0), Vector3(0.0, -9.06, -5.0), Vector3.ZERO, abut_mat)
+			# Compact deep-rooted cliff flanks hugging the steel arch crown with zero sky gaps or overhangs
+			var cliff_m: Material = _twins_basalt_rock_mat()
+			var hw := bw * 0.5
+			for s_side: float in [-1.0, 1.0]:
+				var sk_a := 0.0 if s_side < 0.0 else 0.15
+				_spawn_rock_mesh("cliff_g", ap_wrap, Vector3(s_side * (hw + 4.8), -2.2, -5.0), Vector3(0.0, s_side * 1.48, 0.0), Vector3(1.45, 2.05, 1.35), cliff_m, false)
+				_spawn_rock_mesh("cliff_f", ap_wrap, Vector3(s_side * (hw + 4.6), -2.2, -12.0), Vector3(0.0, s_side * 1.60, 0.0), Vector3(1.45, 2.00, 1.35), cliff_m, false)
+				_spawn_rock_mesh("cliff_h", ap_wrap, Vector3(s_side * (hw + 8.2), -3.8, -6.0), Vector3(0.0, s_side * 0.48, 0.0), Vector3(1.25, 1.65, 1.25), cliff_m, false)
+				_spawn_rock_mesh("cliff_b", ap_wrap, Vector3(s_side * (hw * 0.72), bh - 3.6, -6.2), Vector3(0.15, s_side * 0.42, s_side * 0.22), Vector3(1.25, 1.05, 1.20), cliff_m, false)
+				_spawn_rock_mesh("boulder_c" if s_side < 0.0 else "boulder_d", ap_wrap, Vector3(s_side * (hw + 2.4), -0.6, 1.8), Vector3(0.0, 0.7 + sk_a * 4.0, 0.0), Vector3(1.0, 0.9, 1.0), cliff_m, false)
+				_spawn_rock_mesh("pile_a" if s_side < 0.0 else "pile_b", ap_wrap, Vector3(s_side * (hw + 2.6), -0.15, 2.8), Vector3(0.0, s_side * 0.6, 0.0), Vector3(1.35, 1.2, 1.35), cliff_m, false)
+			_spawn_rock_mesh("cliff_e", ap_wrap, Vector3(0.0, bh - 0.5, -7.8), Vector3(0.14, 0.05, 0.0), Vector3(1.70, 1.35, 1.45), cliff_m, false)
+			_spawn_rock_mesh("cliff_e", ap_wrap, Vector3(0.0, bh + 0.3, -13.5), Vector3(0.08, -0.10, 0.0), Vector3(1.85, 1.35, 1.50), cliff_m, false)
+			leg_node.add_child(ap_wrap)
 		elif _compound_cache.has(cname):
 			var inst := (_compound_cache[cname] as Node3D).duplicate() as Node3D
 			inst.name = "Portal_" + str(po["id"])
@@ -391,157 +429,95 @@ func _build_leg_node(L: Dictionary, parsed: Dictionary) -> void:
 			leg_node.add_child(inst)
 		# Solid retaining basalt threshold foundation matching compound width (never floats over approach cut)
 		var tmat := StandardMaterial3D.new()
-		tmat.albedo_color = Color(0.16, 0.14, 0.13)
-		tmat.roughness = 0.88
+		tmat.albedo_color = Color(0.11, 0.10, 0.105)
+		tmat.roughness = 0.94
 		if _basalt_tex != null:
 			tmat.albedo_texture = _basalt_tex
 		var slab_w := 11.0
+		var slab_d := 20.0
 		var slab_top_off := 0.0
+		var slab_d_off := 7.0
 		if cname == "Twins_NorthBasaltArchMouth":
-			slab_w = 14.0
-			slab_top_off = -0.10
+			slab_w = 20.0
+			slab_d = 24.0
+			slab_top_off = -0.04
+			slab_d_off = 10.5
+		elif cname in ["Ancient_StairBorePortal", "Ancient_BorePortal"]:
+			slab_w = float(po.get("width_m", 16.0))
+			slab_top_off = -0.08
+			slab_d_off = 9.0
 		elif cname == "Twins_RockfallTimberGallery":
 			slab_w = 13.0
 		var slab_m := BoxMesh.new()
-		slab_m.size = Vector3(slab_w, 6.0, 20.0)
+		slab_m.size = Vector3(slab_w, 6.0, slab_d)
 		var slab_mi := MeshInstance3D.new()
 		slab_mi.name = "PortalSlab_" + str(po["id"])
 		slab_mi.mesh = slab_m
 		slab_mi.material_override = tmat
-		slab_mi.position = Vector3(px + d_in.x * 7.0, py - 3.0 + slab_top_off, pz + d_in.y * 7.0)
+		slab_mi.position = Vector3(px + d_in.x * slab_d_off, py - 3.0 + slab_top_off, pz + d_in.y * slab_d_off)
 		slab_mi.rotation.y = yaw
 		slab_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		leg_node.add_child(slab_mi)
 		# Compact dark basalt interior liner tucked strictly behind and inside the compound's GLB silhouette.
-		# For Twins_NorthBasaltArchMouth, avoid flat black vertical hood slabs and floating high side-boulders:
-		# build a curved dark volcanic basalt cave-mouth mound/vault strictly behind the arch piers (local -Z points INTO tube)
-		# plus low grounded talus boulders tucked around both arch pier feet.
+		# For Twins_NorthBasaltArchMouth, frame the sculpted Canyon_Arch with organic godot-rock-pack-1 volcanic
+		# cliffs, hexagonal basalt columns, rock brow & grounded boulders/piles (zero blocking rock; local -Z points INTO tube).
 		if cname == "Twins_NorthBasaltArchMouth":
 			_ensure_licensed_meshes()
 			var collar := Node3D.new()
 			collar.name = "PortalCliffCollar_" + str(po["id"])
 			collar.position = Vector3(px, py, pz)
 			collar.rotation.y = yaw
-			var vault_mat := _make_pbr_mat(Color(0.14, 0.13, 0.14), 0.92, true)
-			vault_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-			var st_v := SurfaceTool.new()
-			st_v.begin(Mesh.PRIMITIVE_TRIANGLES)
-			var n_arc := 18
-			var z_rings: Array[float] = [-2.0, -7.5, -13.0, -18.5]
-			var in_rings: Array = []
-			var out_rings: Array = []
-			for zi: int in z_rings.size():
-				var zz := z_rings[zi]
-				var t_z := float(zi) / float(z_rings.size() - 1)
-				var arch_s := 1.0 - 0.18 * t_z
-				var mound_h := lerpf(12.2, 8.5, t_z)
-				var mound_w := lerpf(21.5, 24.0, t_z)
-				var ir: Array[Vector3] = []
-				var orng: Array[Vector3] = []
-				for ai: int in n_arc + 1:
-					var u := float(ai) / float(n_arc)
-					var ang := PI * (1.0 - u) # pi -> 0 (left pier over crown to right pier)
-					var ca := cos(ang)
-					var sa := sin(ang)
-					var rib := sin(ang * 5.0 + float(zi) * 1.3) * 0.45 + cos(ang * 3.0 - float(zi) * 0.9) * 0.35
-					var ix := ca * (9.2 * arch_s + rib * 0.5)
-					var iy := -1.0 + sa * (13.8 * arch_s + rib * 0.4)
-					if ai == 0 or ai == n_arc:
-						iy = -1.2
-					var ox_m := ca * (mound_w + rib * 1.2)
-					var oy_m := -2.5 + pow(maxf(sa, 0.0), 0.78) * (mound_h + 2.5 + rib * 0.9)
-					if ai == 0 or ai == n_arc:
-						oy_m = -2.6
-					ir.append(Vector3(ix, iy, zz))
-					orng.append(Vector3(ox_m, oy_m, zz))
-				in_rings.append(ir)
-				out_rings.append(orng)
-			# Connect rings along inner vault tunnel and outer hillside mound
-			for zi: int in z_rings.size() - 1:
-				var ir0: Array = in_rings[zi]; var ir1: Array = in_rings[zi + 1]
-				var or0: Array = out_rings[zi]; var or1: Array = out_rings[zi + 1]
-				for ai: int in n_arc:
-					# Inner vault wall
-					st_v.set_uv(Vector2(float(ai) * 0.4, float(zi) * 0.8)); st_v.add_vertex(ir0[ai] as Vector3)
-					st_v.set_uv(Vector2(float(ai + 1) * 0.4, float(zi) * 0.8)); st_v.add_vertex(ir0[ai + 1] as Vector3)
-					st_v.set_uv(Vector2(float(ai) * 0.4, float(zi + 1) * 0.8)); st_v.add_vertex(ir1[ai] as Vector3)
-					st_v.set_uv(Vector2(float(ai + 1) * 0.4, float(zi) * 0.8)); st_v.add_vertex(ir0[ai + 1] as Vector3)
-					st_v.set_uv(Vector2(float(ai + 1) * 0.4, float(zi + 1) * 0.8)); st_v.add_vertex(ir1[ai + 1] as Vector3)
-					st_v.set_uv(Vector2(float(ai) * 0.4, float(zi + 1) * 0.8)); st_v.add_vertex(ir1[ai] as Vector3)
-					# Outer basalt mound slope
-					st_v.set_uv(Vector2(float(ai) * 0.5, float(zi) * 1.0)); st_v.add_vertex(or0[ai] as Vector3)
-					st_v.set_uv(Vector2(float(ai) * 0.5, float(zi + 1) * 1.0)); st_v.add_vertex(or1[ai] as Vector3)
-					st_v.set_uv(Vector2(float(ai + 1) * 0.5, float(zi) * 1.0)); st_v.add_vertex(or0[ai + 1] as Vector3)
-					st_v.set_uv(Vector2(float(ai + 1) * 0.5, float(zi) * 1.0)); st_v.add_vertex(or0[ai + 1] as Vector3)
-					st_v.set_uv(Vector2(float(ai) * 0.5, float(zi + 1) * 1.0)); st_v.add_vertex(or1[ai] as Vector3)
-					st_v.set_uv(Vector2(float(ai + 1) * 0.5, float(zi + 1) * 1.0)); st_v.add_vertex(or1[ai + 1] as Vector3)
-			# Front lip bridging arch inner ring to outer mound skirt + rear slope dipping to ground at z=-22
-			var ir_f: Array = in_rings[0]; var or_f: Array = out_rings[0]
-			var ir_b: Array = in_rings[-1]; var or_b: Array = out_rings[-1]
-			for ai: int in n_arc:
-				st_v.set_uv(Vector2(float(ai) * 0.4, 0.0)); st_v.add_vertex(ir_f[ai] as Vector3)
-				st_v.set_uv(Vector2(float(ai) * 0.4, 1.0)); st_v.add_vertex(or_f[ai] as Vector3)
-				st_v.set_uv(Vector2(float(ai + 1) * 0.4, 0.0)); st_v.add_vertex(ir_f[ai + 1] as Vector3)
-				st_v.set_uv(Vector2(float(ai + 1) * 0.4, 0.0)); st_v.add_vertex(ir_f[ai + 1] as Vector3)
-				st_v.set_uv(Vector2(float(ai) * 0.4, 1.0)); st_v.add_vertex(or_f[ai] as Vector3)
-				st_v.set_uv(Vector2(float(ai + 1) * 0.4, 1.0)); st_v.add_vertex(or_f[ai + 1] as Vector3)
-				# Rear outer skirt sloping down into hillside
-				var b0: Vector3 = or_b[ai] as Vector3
-				var b1: Vector3 = or_b[ai + 1] as Vector3
-				var g0 := Vector3(b0.x * 1.12, -2.8, -24.5)
-				var g1 := Vector3(b1.x * 1.12, -2.8, -24.5)
-				st_v.set_uv(Vector2(float(ai) * 0.4, 0.0)); st_v.add_vertex(b0)
-				st_v.set_uv(Vector2(float(ai) * 0.4, 1.0)); st_v.add_vertex(g0)
-				st_v.set_uv(Vector2(float(ai + 1) * 0.4, 0.0)); st_v.add_vertex(b1)
-				st_v.set_uv(Vector2(float(ai + 1) * 0.4, 0.0)); st_v.add_vertex(b1)
-				st_v.set_uv(Vector2(float(ai) * 0.4, 1.0)); st_v.add_vertex(g0)
-				st_v.set_uv(Vector2(float(ai + 1) * 0.4, 1.0)); st_v.add_vertex(g1)
-			st_v.generate_normals()
-			var vmi := MeshInstance3D.new()
-			vmi.name = "BasaltCaveMound"
-			vmi.mesh = st_v.commit()
-			vmi.material_override = vault_mat
-			vmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			collar.add_child(vmi)
-			# Dark deep basalt shadow throat cap recessed inside the mound so daylight meadow never peeks straight through
+			var cliff_mat: Material = _twins_basalt_rock_mat()
+			# Organic sculpted cliff wings, overhead rock brow, rear basalt ridge & talus piles (clear of |x|<8.8, y<11.2, z in [-15.8, +4.0])
+			for s_side: float in [-1.0, 1.0]:
+				var s_ang := 0.0 if s_side < 0.0 else 0.25
+				# Inner flanking cliff walls
+				_spawn_rock_mesh("cliff_g", collar, Vector3(s_side * 13.8, -0.8, -6.5), Vector3(0.0, s_side * 1.45, 0.0), Vector3(1.55, 1.85, 1.45), cliff_mat, false)
+				_spawn_rock_mesh("cliff_f", collar, Vector3(s_side * 13.2, -0.8, -13.5), Vector3(0.0, s_side * 1.62, 0.0), Vector3(1.45, 1.75, 1.40), cliff_mat, false)
+				# Outer stepping escarpment wings
+				_spawn_rock_mesh("cliff_b", collar, Vector3(s_side * 16.8, -1.0, -3.2), Vector3(0.0, s_side * 0.55, 0.0), Vector3(1.50, 1.55, 1.35), cliff_mat, false)
+				_spawn_rock_mesh("cliff_h", collar, Vector3(s_side * 22.5, -1.2, -7.5), Vector3(0.0, s_side * 0.30, 0.0), Vector3(1.40, 1.15, 1.35), cliff_mat, false)
+				_spawn_rock_mesh("cliff_a", collar, Vector3(s_side * 27.5, -1.4, -10.5), Vector3(0.0, s_side * 0.15, 0.0), Vector3(1.35, 0.78, 1.35), cliff_mat, false)
+				# Overhead sculpted rock brow sealing upper daylight gap
+				_spawn_rock_mesh("cliff_e", collar, Vector3(s_side * 4.5, 12.6, -8.5), Vector3(0.12, s_side * 0.25, s_side * 0.08), Vector3(1.45, 1.55, 1.45), cliff_mat, false)
+				# Rear basalt ridge strictly BEHIND CaveThroatShadow (front Z <= -17.3 m)
+				_spawn_rock_mesh("cliff_g", collar, Vector3(s_side * 7.5, -1.0, -21.5), Vector3(0.0, s_side * 0.22, 0.0), Vector3(1.85, 2.05, 1.55), cliff_mat, false)
+				# Canonical hexagonal columnar basalt pillars framing the arch piers
+				_spawn_licensed_piece("ROCK_Her_Pillar_HexBasalt_A", collar, Vector3(s_side * 11.4, -0.6, -1.5), Vector3(0.04, 0.4 + s_side * 0.7, -s_side * 0.05), Vector3(1.6, 2.3, 1.6), cliff_mat, false)
+				_spawn_licensed_piece("ROCK_Her_Pillar_HexBasalt_A", collar, Vector3(s_side * 12.8, -0.6, -5.2), Vector3(0.06, 1.9 + s_side * 0.8, s_side * 0.04), Vector3(1.5, 2.5, 1.5), cliff_mat, false)
+				# Grounded organic boulders & rubble piles replacing sharp Canyon_Scree wedges
+				_spawn_rock_mesh("boulder_c" if s_side < 0.0 else "boulder_f", collar, Vector3(s_side * 12.5, -0.4, 1.6), Vector3(0.0, 0.6 + s_ang * 3.0, 0.0), Vector3(1.05, 0.95, 1.05), cliff_mat, false)
+				_spawn_rock_mesh("boulder_b" if s_side < 0.0 else "boulder_e", collar, Vector3(s_side * 15.6, -0.5, -0.6), Vector3(0.0, 1.9 - s_ang * 2.5, 0.0), Vector3(1.25, 1.05, 1.20), cliff_mat, false)
+				_spawn_rock_mesh("boulder_a" if s_side < 0.0 else "boulder_d", collar, Vector3(s_side * 20.5, -0.5, -2.5), Vector3(0.0, 0.9 + s_ang * 4.0, 0.0), Vector3(1.45, 1.15, 1.35), cliff_mat, false)
+				_spawn_rock_mesh("boulder_d" if s_side < 0.0 else "boulder_a", collar, Vector3(s_side * 24.5, -0.6, -5.0), Vector3(0.0, 2.4 - s_ang * 3.5, 0.0), Vector3(1.65, 1.25, 1.50), cliff_mat, false)
+				_spawn_rock_mesh("pile_a" if s_side < 0.0 else "pile_b", collar, Vector3(s_side * 12.2, -0.1, 3.0), Vector3(0.0, s_side * 0.5, 0.0), Vector3(1.8, 1.6, 1.8), cliff_mat, false)
+				_spawn_rock_mesh("pile_b" if s_side < 0.0 else "pile_a", collar, Vector3(s_side * 17.5, -0.1, 1.5), Vector3(0.0, -s_side * 0.8, 0.0), Vector3(1.8, 1.6, 1.8), cliff_mat, false)
+				_spawn_licensed_piece("Canyon_Boulder_3" if s_side < 0.0 else "Canyon_Boulder_4", collar, Vector3(s_side * 10.6, -0.2, 1.8), Vector3(0.0, 0.8 + s_side * 1.1, 0.0), Vector3(1.1, 0.9, 1.0), cliff_mat, false)
+				_spawn_licensed_piece("ROCK_Med_Basalt_Jagged_A", collar, Vector3(s_side * 10.6, -0.1, 0.9), Vector3(0.0, 0.4 + s_side * 1.2, 0.0), Vector3(1.6, 1.4, 1.5), cliff_mat, false)
+			_spawn_rock_mesh("cliff_e", collar, Vector3(0.0, 13.8, -12.5), Vector3(0.10, 0.08, 0.0), Vector3(1.90, 1.50, 1.50), cliff_mat, false)
+			# Dark deep basalt shadow throat cap recessed inside the cliff escarpment (strictly inside m_off=8.5, m_rad=8.6 cutout)
 			var throat_mat := StandardMaterial3D.new()
 			throat_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 			throat_mat.albedo_color = Color(0.015, 0.014, 0.016)
 			throat_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+			var th_z := -15.8
 			var st_th := SurfaceTool.new()
 			st_th.begin(Mesh.PRIMITIVE_TRIANGLES)
-			var th_ctr := Vector3(0.0, 2.5, -17.0)
-			for ai: int in n_arc:
-				var q0: Vector3 = ir_b[ai] as Vector3
-				var q1: Vector3 = ir_b[ai + 1] as Vector3
-				st_th.add_vertex(th_ctr)
-				st_th.add_vertex(Vector3(q0.x, q0.y, -17.0))
-				st_th.add_vertex(Vector3(q1.x, q1.y, -17.0))
+			st_th.add_vertex(Vector3(-10.5, -2.6, th_z))
+			st_th.add_vertex(Vector3(10.5, -2.6, th_z))
+			st_th.add_vertex(Vector3(10.5, 13.8, th_z))
+			st_th.add_vertex(Vector3(-10.5, -2.6, th_z))
+			st_th.add_vertex(Vector3(10.5, 13.8, th_z))
+			st_th.add_vertex(Vector3(-10.5, 13.8, th_z))
 			var th_mi := MeshInstance3D.new()
 			th_mi.name = "CaveThroatShadow"
 			th_mi.mesh = st_th.commit()
 			th_mi.material_override = throat_mat
 			th_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			collar.add_child(th_mi)
-			# 6 low grounded talus boulders tucked around both arch pier feet
-			if not _rocks_glb_cache.is_empty():
-				var t_specs: Array = [
-					["boulder_a", Vector3(-10.2, -0.3, 1.4), Vector3(1.15, 0.90, 1.10), Vector3(0.06, 0.5, -0.08)],
-					["boulder_c", Vector3(10.4, -0.2, 1.2), Vector3(1.25, 0.95, 1.15), Vector3(-0.08, 1.9, 0.10)],
-					["boulder_b", Vector3(-12.8, -0.5, -2.8), Vector3(1.35, 1.05, 1.30), Vector3(0.10, 2.8, -0.06)],
-					["boulder_d", Vector3(13.0, -0.4, -3.2), Vector3(1.40, 1.10, 1.25), Vector3(-0.06, 3.9, 0.08)],
-					["boulder_e", Vector3(-11.4, -0.6, -7.8), Vector3(1.10, 0.85, 1.15), Vector3(0.04, 1.2, 0.06)],
-					["boulder_f", Vector3(11.6, -0.7, -8.2), Vector3(1.20, 0.90, 1.10), Vector3(-0.06, 4.7, -0.04)],
-				]
-				for ts_b: Array in t_specs:
-					var brk := _make_basalt_boulder(str(ts_b[0]))
-					if brk != null:
-						brk.position = ts_b[1] as Vector3
-						brk.scale = ts_b[2] as Vector3
-						brk.rotation = ts_b[3] as Vector3
-						brk.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-						collar.add_child(brk)
 			leg_node.add_child(collar)
+		elif cname in ["Ancient_StairBorePortal", "Ancient_BorePortal"]:
+			pass # Ancient bores open straight into the real carved KCAVERN tunnel dressed with scifi-cave ribs
 		else:
 			var lw := 12.0
 			var lh := 4.4
@@ -912,6 +888,10 @@ void fragment() {
 		lmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		leg_node.add_child(lmi)
 
+	# Dress ruined Ancient bores (Stair arcology tunnels) with scifi-cave ribs, utility panels & Cataclysm rockfall seal
+	if str(L.get("style", "")) == "ancient_ruined":
+		_dress_ancient_bore(leg_node, L, ox, oz)
+
 	var surf_y := 700.0
 	if not pts.is_empty():
 		var mp: Array = pts[pts.size() / 2]
@@ -1179,7 +1159,7 @@ func _ensure_licensed_meshes() -> void:
 		else:
 			root_r = _load_glb_direct(rocks_path)
 		if root_r != null:
-			for rid: String in ["boulder_a", "boulder_b", "boulder_c", "boulder_d", "boulder_e", "boulder_f"]:
+			for rid: String in ["boulder_a", "boulder_b", "boulder_c", "boulder_d", "boulder_e", "boulder_f", "cliff_a", "cliff_b", "cliff_c", "cliff_d", "cliff_e", "cliff_f", "cliff_g", "cliff_h", "pile_a", "pile_b"]:
 				var h := root_r.find_child(rid, true, false)
 				if h == null:
 					continue
@@ -1191,6 +1171,174 @@ func _ensure_licensed_meshes() -> void:
 					if m != null:
 						_rocks_glb_cache[rid] = m
 			root_r.free()
+	var extra_pieces: Dictionary = {
+		"Canyon_Boulder_3": "res://assets/third-party/licensed/desert-canyon/pieces/Canyon_Boulder_3.glb",
+		"Canyon_Boulder_4": "res://assets/third-party/licensed/desert-canyon/pieces/Canyon_Boulder_4.glb",
+		"ROCK_Clf_Overhang_Granite_B": "res://assets/third-party/licensed/rocks/psx-rocks/ROCK_Clf_Overhang_Granite_B.glb",
+		"ROCK_Her_Pillar_HexBasalt_A": "res://assets/third-party/licensed/rocks/psx-rocks/ROCK_Her_Pillar_HexBasalt_A.glb",
+		"ROCK_Med_Basalt_Jagged_A": "res://assets/third-party/licensed/rocks/psx-rocks/ROCK_Med_Basalt_Jagged_A.glb",
+		"Sci-Fi_Industrial_Support_Arch": "res://assets/third-party/licensed/scifi-cave/pieces/Sci-Fi_Industrial_Support_Arch.gltf",
+		"Sci-Fi_Cave_Wall_Segment": "res://assets/third-party/licensed/scifi-cave/pieces/Sci-Fi_Cave_Wall_Segment.gltf",
+		"Sci-Fi_Cave_Ceiling_Vent": "res://assets/third-party/licensed/scifi-cave/pieces/Sci-Fi_Cave_Ceiling_Vent.gltf",
+		"The_Control_Cable_Junction_Wall": "res://assets/third-party/licensed/scifi-cave/pieces/The_Control_Cable_Junction_Wall.gltf",
+		"The_Pipe_Junction_Wall": "res://assets/third-party/licensed/scifi-cave/pieces/The_Pipe_Junction_Wall.gltf",
+		"The_Heavy_Support_Bracket_Wall": "res://assets/third-party/licensed/scifi-cave/pieces/The_Heavy_Support_Bracket_Wall.gltf",
+		"Rock_Vertical_Metal_Pillar": "res://assets/third-party/licensed/scifi-cave/pieces/Rock_Vertical_Metal_Pillar.gltf",
+		"Rock_Horizontal_Metal_Pillar": "res://assets/third-party/licensed/scifi-cave/pieces/Rock_Horizontal_Metal_Pillar.gltf",
+	}
+	for pk: String in extra_pieces.keys():
+		var rp: String = str(extra_pieces[pk])
+		if FileAccess.file_exists(ProjectSettings.globalize_path(rp)):
+			var nd := _load_glb_direct(rp)
+			if nd != null:
+				_strip_concave_bodies(nd)
+				_licensed_piece_cache[pk] = nd
+
+
+func _spawn_licensed_piece(key: String, parent: Node3D, pos: Vector3, rot: Vector3, scl: Vector3, mat_override: Material = null, shadow: bool = false) -> Node3D:
+	_ensure_licensed_meshes()
+	if not _licensed_piece_cache.has(key):
+		return null
+	var dup := (_licensed_piece_cache[key] as Node3D).duplicate() as Node3D
+	if dup == null:
+		return null
+	dup.owner = null
+	_strip_concave_bodies(dup)
+	dup.position = pos
+	dup.rotation = rot
+	dup.scale = scl
+	var sh_mode := GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadow else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var mis := dup.find_children("*", "MeshInstance3D", true, false)
+	if dup is MeshInstance3D:
+		mis.push_front(dup)
+	for mi_v: Node in mis:
+		var mi := mi_v as MeshInstance3D
+		if mat_override != null:
+			mi.material_override = mat_override
+		mi.cast_shadow = sh_mode
+		mi.visibility_range_end = 260.0 if key.begins_with("Canyon_Butte") else 220.0
+	parent.add_child(dup)
+	return dup
+
+
+func _dress_ancient_bore(leg_node: Node3D, L: Dictionary, ox: float, oz: float) -> void:
+	_ensure_licensed_meshes()
+	var pts: Array = L.get("pts_scene", []) as Array
+	if pts.size() < 2:
+		return
+	var tw := float(L.get("width_m", 16.0))
+	var th := float(L.get("height_m", 11.5))
+	var grp := Node3D.new()
+	grp.name = "AncientBoreProps"
+	leg_node.add_child(grp)
+
+	var hseed := str(L["id"]).hash()
+	var wall_keys := ["The_Pipe_Junction_Wall", "The_Control_Cable_Junction_Wall", "The_Heavy_Support_Bracket_Wall"]
+	var cliff_mat: Material = _twins_basalt_rock_mat()
+	var deck_mat := _make_pbr_mat(Color(0.14, 0.135, 0.14), 0.92, true)
+	var curb_mat := _make_pbr_mat(Color(0.18, 0.20, 0.22), 0.65, false, 0.55)
+	var acc := 0.0
+	var next_arch := 20.0
+	var arch_idx := 0
+	for i in range(1, pts.size()):
+		var a: Array = pts[i - 1]
+		var b: Array = pts[i]
+		var dx := float(b[0]) - float(a[0])
+		var dy := float(b[1]) - float(a[1])
+		var dz := float(b[2]) - float(a[2])
+		var seg_l := sqrt(dx * dx + dz * dz)
+		if seg_l < 0.1:
+			continue
+		var seg3 := sqrt(dx * dx + dy * dy + dz * dz)
+		var yaw := atan2(-dx, -dz)
+		var pitch := atan2(dy, seg_l)
+		var perp := Vector2(-dz / seg_l, dx / seg_l)
+		# Continuous weathered Ancient concrete/steel roadway deck & twin conduit curbs per segment (skipping halls)
+		var mx := 0.5 * (float(a[0]) + float(b[0]))
+		var my := 0.5 * (float(a[1]) + float(b[1]))
+		var mz := 0.5 * (float(a[2]) + float(b[2]))
+		var seg_in_hall := false
+		for h_v0: Variant in (L.get("halls", []) as Array):
+			var hd0: Dictionary = h_v0
+			var hp0: Array = hd0["scene_pos"]
+			if absf(mx - float(hp0[0])) <= float(hd0.get("rx", 22.0)) and absf(mz - float(hp0[2])) <= float(hd0.get("rz", 16.0)):
+				seg_in_hall = true
+				break
+		if not seg_in_hall:
+			var d_mi := _add_box_mesh(grp, Vector3(tw * 0.84, 0.80, seg3 + 1.2), Vector3(mx - ox, my - 0.35, mz - oz), Vector3(pitch, yaw, 0.0), deck_mat)
+			d_mi.visibility_range_end = 260.0
+			for side_c: float in [-1.0, 1.0]:
+				var c_mi := _add_box_mesh(grp, Vector3(0.55, 0.42, seg3 + 0.8), Vector3(mx + perp.x * (side_c * tw * 0.36) - ox, my + 0.14, mz + perp.y * (side_c * tw * 0.36) - oz), Vector3(pitch, yaw, 0.0), curb_mat)
+				c_mi.visibility_range_end = 260.0
+		while next_arch <= acc + seg_l:
+			var u := (next_arch - acc) / seg_l
+			var cx := lerpf(float(a[0]), float(b[0]), u)
+			var cy := lerpf(float(a[1]), float(b[1]), u)
+			var cz := lerpf(float(a[2]), float(b[2]), u)
+			var skip_p := false
+			for po_v: Variant in (L.get("portals", []) as Array):
+				var psp: Array = (po_v as Dictionary)["scene_pos"]
+				if Vector2(cx - float(psp[0]), cz - float(psp[2])).length() < 20.0:
+					skip_p = true
+					break
+			if not skip_p:
+				for h_v: Variant in (L.get("halls", []) as Array):
+					var hd: Dictionary = h_v
+					var hp: Array = hd["scene_pos"]
+					if absf(cx - float(hp[0])) <= float(hd.get("rx", 22.0)) and absf(cz - float(hp[2])) <= float(hd.get("rz", 16.0)):
+						skip_p = true
+						break
+			if not skip_p:
+				# Subtle deterministic Cataclysm quake tilt on ~30% of steel arches
+				var r_q := fposmod(absf(sin(float(hseed + arch_idx * 41)) * 43758.5453), 1.0)
+				var tilt_z := (r_q - 0.5) * 0.10 if r_q < 0.30 else 0.0
+				_spawn_licensed_piece(
+					"Sci-Fi_Industrial_Support_Arch", grp,
+					Vector3(cx - ox, cy - 0.95, cz - oz),
+					Vector3(0.0, yaw, tilt_z),
+					Vector3(tw / 5.75, (th + 1.55) / 3.88, 1.65),
+					null, false
+				)
+				# Alternating industrial utility junction walls embedded firmly into lower bore walls
+				for side: float in [-1.0, 1.0]:
+					var wk: String = wall_keys[(arch_idx + (0 if side < 0.0 else 1)) % wall_keys.size()]
+					var wx := cx + perp.x * (side * (tw * 0.50 + 0.3))
+					var wz := cz + perp.y * (side * (tw * 0.50 + 0.3))
+					var wyaw := yaw + (PI * 0.5 if side < 0.0 else -PI * 0.5)
+					_spawn_licensed_piece(wk, grp, Vector3(wx - ox, cy - 0.85, wz - oz), Vector3(0.0, wyaw, 0.0), Vector3(1.85, 1.95, 1.35), null, false)
+				# Overhead ceiling vents every second arch (40 m)
+				if arch_idx % 2 == 0:
+					_spawn_licensed_piece("Sci-Fi_Cave_Ceiling_Vent", grp, Vector3(cx - ox, cy + th - 2.3, cz - oz), Vector3(0.0, yaw, 0.0), Vector3(1.4, 1.0, 1.4), null, false)
+				# Occasional collapsed girder & basalt rubble on outer shoulder (keeping central 6.6 m lane clear)
+				if arch_idx % 3 == 1:
+					var sd := -1.0 if (arch_idx % 2 == 0) else 1.0
+					var gx := cx + perp.x * (sd * tw * 0.30)
+					var gz := cz + perp.y * (sd * tw * 0.30)
+					_spawn_licensed_piece("ROCK_Med_Basalt_Jagged_A", grp, Vector3(gx - ox, cy - 0.15, gz - oz), Vector3(0.0, yaw + r_q * 2.0, 0.0), Vector3(1.8, 1.25, 1.6), cliff_mat, false)
+					_spawn_licensed_piece("Rock_Horizontal_Metal_Pillar", grp, Vector3(gx - ox, cy + 0.1, gz - oz), Vector3(0.08, yaw + 0.45 * sd, 0.22 * sd), Vector3(0.95, 0.90, 0.95), null, false)
+				arch_idx += 1
+			next_arch += 20.0
+		acc += seg_l
+
+	# Cataclysm megabreccia rockfall seal at the collapsed far end of the ruined bore
+	if bool(L.get("seal_end", false)):
+		var e_pt: Array = pts[-1]
+		var e_prev: Array = pts[-2]
+		var edx := float(e_pt[0]) - float(e_prev[0])
+		var edz := float(e_pt[2]) - float(e_prev[2])
+		var eyaw := atan2(-edx, -edz)
+		var seal_grp := Node3D.new()
+		seal_grp.name = "CataclysmMegabrecciaSeal"
+		seal_grp.position = Vector3(float(e_pt[0]) - ox, float(e_pt[1]), float(e_pt[2]) - oz)
+		seal_grp.rotation.y = eyaw
+		_spawn_rock_mesh("cliff_f", seal_grp, Vector3(-2.8, -0.8, 2.2), Vector3(0.08, 0.25, 0.0), Vector3(1.45, 1.55, 1.35), cliff_mat, false)
+		_spawn_rock_mesh("cliff_f", seal_grp, Vector3(3.0, -0.8, 2.6), Vector3(0.06, -0.35, 0.0), Vector3(1.45, 1.55, 1.35), cliff_mat, false)
+		_spawn_licensed_piece("Canyon_Boulder_3", seal_grp, Vector3(-4.2, -0.2, 5.5), Vector3(0.2, 0.8, -0.1), Vector3(2.8, 2.4, 2.6), cliff_mat, false)
+		_spawn_licensed_piece("Canyon_Boulder_4", seal_grp, Vector3(4.5, -0.1, 5.8), Vector3(-0.15, -0.6, 0.2), Vector3(2.9, 2.5, 2.7), cliff_mat, false)
+		_spawn_licensed_piece("Canyon_Boulder_3", seal_grp, Vector3(0.2, 3.2, 4.2), Vector3(0.3, 1.7, 0.15), Vector3(2.6, 2.2, 2.5), cliff_mat, false)
+		_spawn_licensed_piece("Rock_Vertical_Metal_Pillar", seal_grp, Vector3(-3.0, -0.2, 7.6), Vector3(0.28, 0.4, -0.35), Vector3(1.8, 2.2, 1.6), null, false)
+		_spawn_licensed_piece("Rock_Horizontal_Metal_Pillar", seal_grp, Vector3(2.2, 1.6, 7.2), Vector3(-0.18, 0.55, 0.42), Vector3(1.7, 1.5, 1.5), null, false)
+		grp.add_child(seal_grp)
 
 
 func _twins_basalt_rock_mat() -> Material:
@@ -1213,6 +1361,22 @@ func _make_basalt_boulder(rock_id: String) -> MeshInstance3D:
 	mi.mesh = _rocks_glb_cache[rock_id] as Mesh
 	mi.material_override = _twins_basalt_rock_mat()
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	return mi
+
+
+func _spawn_rock_mesh(rock_id: String, parent: Node3D, pos: Vector3, rot: Vector3, scl: Vector3, mat_override: Material = null, shadow: bool = false) -> MeshInstance3D:
+	_ensure_licensed_meshes()
+	if not _rocks_glb_cache.has(rock_id):
+		return null
+	var mi := MeshInstance3D.new()
+	mi.mesh = _rocks_glb_cache[rock_id] as Mesh
+	mi.material_override = mat_override if mat_override != null else _twins_basalt_rock_mat()
+	mi.position = pos
+	mi.rotation = rot
+	mi.scale = scl
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadow else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.visibility_range_end = 260.0
+	parent.add_child(mi)
 	return mi
 
 
@@ -1283,6 +1447,13 @@ func dress_enclosed_stations(twins_sites: Node) -> void:
 		_dress_first_breath_ladder(looks["route-a-first-breath"] as Node3D)
 	if looks.has("route-a-north-arch"):
 		_dress_north_arch(looks["route-a-north-arch"] as Node3D)
+	if looks.has("stair") and not _find_leg("stair_theodiga_e").is_empty():
+		var slook := looks["stair"] as Node3D
+		var sroot := slook.get_node_or_null("CatchOasesAndCaravansPass") as Node3D
+		if sroot != null:
+			var bp := sroot.get_node_or_null("Setpiece_Catch_StairTheodigaBorePortal") as Node3D
+			if bp != null:
+				_clear_children(bp)
 
 
 func _dress_north_arch(look: Node3D) -> void:
@@ -1615,6 +1786,9 @@ func views() -> Array:
 		["a2_w", "Twins Tube · Horn-Underpass (A2)"],
 		["a3_main", "Twins Tube · Saddle Siphon (A3)"],
 		["a4_e", "Twins Tube · Stair Conduit Arch (A4)"],
+		["stair_theodiga_e", "Stair Arcology · Theodiga Bore (Ruined Ancient)"],
+		["stair_parabola_s", "Stair Arcology · Parabola Bore (Ruined Ancient)"],
+		["stair_theodiga_w", "Theodiga–Stair Bore · West Flank (Ruined Ancient)"],
 	]:
 		var L := _find_leg(str(pair[0]))
 		if L.is_empty():

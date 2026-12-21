@@ -108,3 +108,15 @@ Unplanned open-air bypasses forced by steep drawn terrain (`> 10°`):
 - `a1` `s ≈ 4,380..4,860 m` (pre-Hall ravine climbing `14.5°` up to the placed Tally Hall).
 - `a3` `s ≈ 0..860 m` (steep `-20°` scarp dropping `870.6 → 528 m` off Sprint 2).
 - `a4` `s ≈ 360..570 m` (steep `-24°` fault scarp).
+
+## 7. Ruined Ancient Tunnels Serving Stair Arcology (`style: "ancient_ruined"`)
+
+Surveyed via `scratch/stair_tunnels_survey.gd` and baked via `godot/tools/build_twins_tubes.py --stair-profile=...` (bringing the total network to **20 accessible legs + 2 sealed records = 22 legs**, `ALL CHECKS PASSED!`):
+
+| Leg | Route / Portal | Length | Min interior cover | Max grade | `.bin` size | Portals | Notes |
+|---|---|---:|---:|---:|---:|---:|---|
+| `stair_theodiga_e` | `Catch_StairTheodigaBorePortal` `(28977.0, 3.6, -10033.3)`, bearing `45°` | `636.4 m` | `10.1 m` | `9.0°` | `3.58 MB` | 1 (`Ancient_StairBorePortal`) | `-6.5 m` concrete approach drop (`floor_y = -2.94 m`), siding hall at `360 m`, `seal_end = true` |
+| `stair_theodiga_w` | `rift.bowl.theodiga-stair` west flank `(12440, -950) → (13750, -1770)` | `677.1 m` | `28.2 m` | `0.0°` | `3.62 MB` | 1 (`Ancient_BorePortal`) | Siding hall at `380 m`, `seal_end = true` |
+| `stair_parabola_s` | `rift.bowl.parabola-stair` south Godsgate (`s0 = 100.0, s1 = 860.0`) | `750.3 m` | `14.5 m` | `0.0°` | `4.35 MB` | 1 (`Ancient_BorePortal`) | Staging hall at `440 m`, `seal_end = true`, dark retaining abutment on ravine slope |
+
+Each ruined Ancient bore is dressed by `xa_twins_tubes_mount.gd::_dress_ancient_bore()` with `scifi-cave` `Sci-Fi_Industrial_Support_Arch` ribs every `20 m` (embedded flush into walls/ceiling/floor with ~30% deterministic Cataclysm tilt), alternating industrial utility junction walls (`The_Pipe_Junction_Wall`, `The_Control_Cable_Junction_Wall`, `The_Heavy_Support_Bracket_Wall`), ceiling vents every `40 m`, collapsed girders/rubble on outer shoulders, a continuous concrete/basalt roadway deck with twin steel conduit curbs, grounded torch cressets, and a `CataclysmMegabrecciaSeal` rockfall bulkhead at the collapsed far end. Every portal uses double overlapping `skylight_holes` cutouts (`28` total `<= 32`), a `18 m`-deep retaining abutment, and compact deep-rooted `godot-rock-pack-1` volcanic cliff flanks.

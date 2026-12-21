@@ -1,13 +1,13 @@
 # RESULT — Twins Lava Tubes in `xanadu_open.tscn --drawn` (`gemini/twins-tubes`)
 
 - **Branch:** `gemini/twins-tubes` (branched from local `claude/merge-1205`; **no push, no merge**)
-- **Primary commit:** `6fdf1b2bf` (`50 files changed, 8356 insertions(+), 86 deletions(-)`)
-- **Zero-impact defaults:** Shared edits in `godot/esper/es_ground.gdshader`, `godot/krator/eh_region_ground.gd`, `godot/krator/xa_region_ground.gd`, `godot/krator/kcavern.gd`, and `godot/krator/kcavern.gdshader` sit behind zero-impact defaults for every other region (`skylight_holes` empty, `lv <= 1` only, `suppress_fog = 0.0`).
+- **Commits:** `6fdf1b2bf` (17 baked KCAVERN legs + core pipeline), `6c771aaa1` (handoff doc), `986956d95` (polish pass), plus this commit (A4 East Arch sculpted escarpment rework, Erebus/Shroud-Vale glacier shader uniforms, and 3 carved Stair arcology ruined Ancient tunnels)
+- **Zero-impact defaults:** Shared edits in `godot/esper/es_ground.gdshader`, `godot/krator/eh_region_ground.gd`, `godot/krator/xa_region_ground.gd`, `godot/krator/kcavern.gd`, and `godot/krator/kcavern.gdshader` sit behind zero-impact defaults for every other region (`skylight_holes` empty, `lv <= 1` only, `suppress_fog = 0.0`, `twins_ice_a`/`twins_ice_b` `z = 0.0`).
 - **Submodule note:** Local `godot/assets/third-party/licensed` checked out read-only via `--reference C:/Users/travi/Documents/krator-stage8/godot/assets/third-party/licensed` (clean, not staged). `core/materials/library/rock.basalt.vesicular/**` smudged via `git lfs pull --include=...`.
 
 ## 1. Baked Network (`godot/tools/build_twins_tubes.py`, `COVER_M = 8.6`)
 
-35 files under `godot/data/xanadu-sphere/tubes/` (`twins-tubes.json` + 17 `.json`/`.bin` pairs). `build_twins_tubes.py --check`: **`ALL CHECKS PASSED!`**
+41 files under `godot/data/xanadu-sphere/tubes/` (`twins-tubes.json` + **20 accessible `.json`/`.bin` pairs** + 2 sealed master tube records = **22 legs**). `build_twins_tubes.py --check`: **`ALL CHECKS PASSED!`**
 
 | Leg | Group | Length | Min cover | Max grade | `.bin` | Portals | Skylights |
 |---|---|---:|---:|---:|---:|---:|---:|
@@ -28,6 +28,9 @@
 | `cav_erebus_ice_field` | `region_cavern` | `116.0 m` | `10.0 m` | `0.0°` | `0.58 MB` | 0 | 1 |
 | `cav_bitta_spring` | `region_cavern` | `84.0 m` | `10.0 m` | `0.0°` | `0.50 MB` | 0 | 1 |
 | `cav_lasso_spring` | `region_cavern` | `96.0 m` | `10.0 m` | `0.0°` | `0.62 MB` | 0 | 1 |
+| `stair_theodiga_e` | `ancient_ruined` | `636.4 m` | `10.1 m` | `9.0°` | `3.58 MB` | 1 (`Ancient_StairBorePortal`) | 0 |
+| `stair_theodiga_w` | `ancient_ruined` | `677.1 m` | `28.2 m` | `0.0°` | `3.62 MB` | 1 (`Ancient_BorePortal`) | 0 |
+| `stair_parabola_s` | `ancient_ruined` | `750.3 m` | `14.5 m` | `0.0°` | `4.35 MB` | 1 (`Ancient_BorePortal`) | 0 |
 | `tube_xanadu_nw_09` | `sealed` | `7,032.5 m` | — | — | record only | 0 | 0 |
 | `tube_xanadu_se_10` | `sealed` | `3,887.0 m` | — | — | record only | 0 | 0 |
 
@@ -49,8 +52,8 @@
 
 | Test | Result | Notes |
 |---|---|---|
-| `xanadu_twins_tubes_test` (polish pass, `task-1179`) | **`24 passed, 0 failed`** (`exit=0`) | `17/17` mounted, `concave=0`, `392` cover samples `0 bad`, `16/16` portals `<= 0.3 m`, `legacy_mesh_left=0`, `floating=0`, ladder `682.1..712.3 m`, `22/22` grass keep-out, `torch_flame.gdshader` `hall_hits=0`, grounded cresset pedestals `groups=11 stands_bad=0`, zero `Caravaneer_*` mannequins (`count=0 []`), `tally_fires=5`, skylight ray `683.0 vs 711.0`, walk `3589/3648 clear`, neg `3628/3648 outside` |
-| `xanadu_twins_test` (polish pass, `task-1179`) | **`18 passed, 0 failed`** (`exit=0`) | `21/21` stations, `102/102` elements seated, `102/102` lift negatives caught, `5/5` under ground |
+| `xanadu_twins_tubes_test` (final 20-leg post-edit, `task-1571`) | **`26 passed, 0 failed`** (`exit=0`) | `20/20` mounted, `concave=0`, `474` cover samples `0 bad`, `19/19` portals `<= 0.3 m`, `legacy_mesh_left=0`, `floating=0`, ladder `682.1..712.3 m`, `28/28` grass keep-out (`holes=28`), `twins_ice_a`/`twins_ice_b` bound cleanly, `torch_flame.gdshader` `hall_hits=0`, grounded cresset pedestals `groups=14 stands_bad=0`, zero `Caravaneer_*` mannequins (`count=0 []`), `tally_fires=5`, `stair_legs=3 stair_ok=3`, skylight ray `683.0 vs 711.0`, walk `3589/3648 clear`, neg `3628/3648 outside` |
+| `xanadu_twins_test` (20-leg run, `task-1389`) | **`18 passed, 0 failed`** (`exit=0`) | `21/21` stations, `102/102` elements seated, `102/102` lift negatives caught, `5/5` under ground |
 | `xanadu_twins_tubes_neg_off` (`task-640`) | **`1 passed, 0 failed`** | `tt=false holes=0 hole_mats=0` |
 | `tiguantin_viejo_test` (`task-640`) | **`25 passed, 0 failed`** | `exit=0` |
 | `loj_twenny_test` (`task-640`) | **`0 failed`** | `exit=0` |
@@ -72,8 +75,13 @@ Baseline 6/6 pass (`task-559`, prior to `KRayFire` in Tally Hall): **`6 of 6 sto
 - Post-polish `twins_hall` re-check (`task-1198`, `exit=0`): **`2 of 2 stops-and-hours at >= 50 fps`**
   - `twins_hall` `12.00 h`: **`66.8 fps`** (p50 `14.97 ms`, 1% worst `25.65 ms`, gpu `12.5 ms`, rcpu `5.5 ms`, 1393 draws, 2.86M prims)
   - `twins_hall` `22.00 h`: **`72.0 fps`** (p50 `13.89 ms`, 1% worst `15.38 ms`, gpu `11.1 ms`, rcpu `4.2 ms`, 1484 draws, 3.16M prims)
+- Final Stair + Arch escarpment `twins_hall` gate (`task-1593`, `exit=0`): **`2 of 2 stops-and-hours at >= 50 fps`**
+  - `twins_hall` `12.00 h`: **`64.7 fps`** (p50 `15.45 ms`, 1% worst `17.04 ms`, gpu `12.6 ms`, rcpu `2.6 ms`, 1393 draws, 2.86M prims)
+  - `twins_hall` `22.00 h`: **`69.1 fps`** (p50 `14.48 ms`, 1% worst `28.52 ms`, gpu `12.0 ms`, rcpu `3.2 ms`, 1486 draws, 3.16M prims)
 
 ## 5. Inspected Shot Directories
+
+- `C:\Users\travi\.gemini\antigravity\brain\170f219c-5a0a-4cc9-9e52-050a2837c2bf\scratch\stair_and_arch_shots\` (final settled RTX shots: `04b-a4-east-arch.png` organic basalt escarpment, `11-trap-shroud-vale.png` blue glacier ice, `13-stair-theodiga-portal.png`, `14-stair-theodiga-interior.png`, `15-stair-parabola-portal.png`, `16-stair-theodiga-west-portal.png` settled `lv=0` `is_settled=true hole_mats=1`)
 
 - `C:\Users\travi\.gemini\antigravity\brain\170f219c-5a0a-4cc9-9e52-050a2837c2bf\scratch\twins_polish_shots\` (11 settled RTX polish shots with live grass & flora ON, incl. 5 targeted fix-up re-shoots: `01`, `03`, `03b`, `03c` grounded torch cresset, `04` dark basalt North Arch, `04b` dark basalt A4 East Arch + cave-mouth mound, `06`, `07`, `08`, `10` animated magma + organic crust rafts, `11`, `12` bare Erebus ground)
 - `C:\Users\travi\.gemini\antigravity\brain\170f219c-5a0a-4cc9-9e52-050a2837c2bf\scratch\twins_stations_shots\` (17 settled RTX shots: all 12 Twins stations + `01b-a1w-vale-portal`, `02b-route-a-first-breath-ladder`, `03b-route-a-tally-hall-22`, `03c-tube-wall-torch-22`, `04b-a4-east-arch`)
@@ -90,12 +98,16 @@ Baseline 6/6 pass (`task-559`, prior to `KRayFire` in Tally Hall): **`6 of 6 sto
 5. **Upgraded `RedCisternMoltenLavaPond` (`tw_station_look.gd`):** Replaced static cylinder/octagons with an irregular 36-lobe animated integer-hash magma basin (`cull_disabled`, CW upward winding, `y = 0.30`), 6 organic 24-vertex jagged basalt pahoehoe crust rafts (`y = 0.22`), and a widened contoured dark basalt `CalderaRimCollar` (`lr - 2.2` to `lr + 9.5`, verified in `10-trap-red-cistern.png`).
 6. **Lowland flora & live grass excluded from surface Twins stations (`xa_twins_sites.gd`, `xa_sampler.gd`):** Expanded `POND_KEEP` to all 8 surface volcanic/alpine/oasis Twins stations in `region.site_keeps`, and registered `ground.site_keeps` into `XaSampler._keep_bins` inside `_bin_keeps()` so `MeadowSward` actually evaluates `kept_out()` → `dam_keep()` (verified bare in `10-trap-red-cistern.png` and `12-erebus-rime-twin.png`; zero lowland trees inside `06`/`07`/`08`/`11`/`12`).
 
-## 7. Owner Proposals, Defaults & Remaining Notes
+## 7. A4 East Arch Sculpted Escarpment, Glacier Shader & Stair Ancient Tunnels (2026-12-21)
+
+1. **A4 East Arch sculpted escarpment (`xa_twins_tubes_mount.gd`):** Removed the crude procedural `BasaltCaveMound` and replaced blocky `Canyon_Butte_3` / `Canyon_Scree` / `ROCK_Clf_Wall_CanyonMesa_A` tests with organic `godot-rock-pack-1` cliffs (`cliff_a/b/e/f/g/h`), boulders (`boulder_a..f`), and rubble piles (`pile_a/b`) plus hexagonal basalt pillars (`ROCK_Her_Pillar_HexBasalt_A`) strictly clear of `|x| < 8.8 m, y < 11.2 m, z ∈ [-15.8, +4.0]`. Aligned `m_off = 8.5, m_rad = 8.6` and widened/darkened `PortalSlab_` (`20 × 24 m`, `Color(0.11, 0.10, 0.105)`), eliminating the thin teal/green throat strip (`04b-a4-east-arch.png`).
+2. **Erebus & Shroud-Vale glacier shader uniforms (`es_ground.gdshader`, `xanadu_open.gd`):** Added zero-impact optional `twins_ice_a` (Erebus rime-snow & basalt) and `twins_ice_b` (Shroud-Vale `-34 °C` blue glacier ice with drift contrast) guarded by `twr_on > 0.5 && (twins_ice_a.z > 0.0 || twins_ice_b.z > 0.0)` and bound in `_bind_twins_ice_shader()`. Verified visually in `12-erebus-rime-twin.png` and `11-trap-shroud-vale.png`.
+3. **Stair arcology ruined Ancient tunnels (`build_twins_tubes.py`, `xa_twins_tubes_mount.gd`, `twins-tubes.json`):** Surveyed via `scratch/stair_tunnels_survey.gd` and baked 3 new `KCAVERN` legs (`stair_theodiga_e` `636.4 m`, `stair_theodiga_w` `677.1 m`, `stair_parabola_s` `750.3 m`; `ALL CHECKS PASSED!`). Dressed with `scifi-cave` `Sci-Fi_Industrial_Support_Arch` ribs every `20 m` embedded flush into walls/ceiling/floor (~30% quake tilt), utility junction walls, ceiling vents every `40 m`, collapsed girders/rubble, continuous concrete/basalt roadway deck + twin steel conduit curbs, grounded torch cressets, and `CataclysmMegabrecciaSeal` rockfall bulkheads. Portals use double overlapping `skylight_holes` cutouts (`28` total `<= 32`), a `18 m`-deep retaining abutment supporting ravine slopes, and compact deep-rooted volcanic cliffs (`13`–`16`). Cleared legacy `Setpiece_Catch_StairTheodigaBorePortal` when `stair_theodiga_e` is present.
+
+## 8. Owner Proposals, Defaults & Remaining Notes
 
 - **Tally Hall location (A1 vs A3):** Placed station sits in A1 (`979.16, 1467.46`); `PLAN.md` places it in A3 (`1014, 1464`). Default executed encloses A1 (preserving `xanadu_twins_test.gd`) AND carves A3's empty cistern hall ready for relocation if desired.
 - **`route-a-north-arch` pin (`1056.2, 1462.0` vs `1038, 1452`):** Currently sits freestanding in a meadow 2.22 km east-southeast of A4's east mouth (`04-route-a-north-arch.png` vs `04b-a4-east-arch.png`).
 - **Remaining minor notes (outside this lane's scope):**
-  - `04b-a4-east-arch.png`: a thin strip of terrain floor is visible underneath the dark `CaveThroatShadow` between the portal hole edge and `z = -17 m`.
   - `01-route-a-choke-portal.png` fix-up shot script camera landed behind `CliffCutPassingBay`'s side wall (framing note only, not a world bug).
-  - `erebus-rime-twin` and `trap-shroud-vale` still sit on olive/green open-world biome ground rather than glacier snow/ice (`twins_relief` / `es_ground.gdshader`).
   - Un-smudged LFS assets outside `godot/**` leave white tree skeletons in far-distance `XaFlora` outside our station keep-outs in this worktree.
