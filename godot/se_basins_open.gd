@@ -381,19 +381,24 @@ func _next_batch_job() -> void:
 				if j.has("walk_st"):
 					var w: Array = j["walk_st"]
 					j["walk_pos"] = [sp.x + float(w[0]), sp.y + float(w[1])]
-		for key0: String in ["eye", "at"]:
-			if j.has(key0 + "_agl"):
-				var pa: Array = j[key0 + "_agl"]
-				j[key0] = [float(pa[0]), float(region.call("height_at", float(pa[0]), float(pa[2]))) + float(pa[1]), float(pa[2])]
 		var c := Vector2.INF
 		if j.has("walk_pos"):
 			c = Vector2(float((j["walk_pos"] as Array)[0]), float((j["walk_pos"] as Array)[1]))
 		elif j.has("eye"):
 			c = Vector2(float((j["eye"] as Array)[0]), float((j["eye"] as Array)[2]))
+		elif j.has("eye_agl"):
+			c = Vector2(float((j["eye_agl"] as Array)[0]), float((j["eye_agl"] as Array)[2]))
 		if c != Vector2.INF:
 			var delta: Vector3 = region.call("rebase_to", c.x, c.y)
 			for n: Node3D in [flora_root, wall_root, people_root]:
 				n.position += delta
+			# the ground round the job's spot is loaded BEFORE its heights are read: after a long jump the tiles there are not
+			# yet loaded and height_at gives a far value (Ringlake's ground shot stood under its ground, 2026-12-21)
+			_settle_ground(Vector3(c.x, 0.0, c.y))
+		for key0: String in ["eye", "at"]:
+			if j.has(key0 + "_agl"):
+				var pa: Array = j[key0 + "_agl"]
+				j[key0] = [float(pa[0]), float(region.call("height_at", float(pa[0]), float(pa[2]))) + float(pa[1]), float(pa[2])]
 			var o: Vector2 = region.get("origin")
 			if j.has("walk_pos"):
 				j["walk_pos"] = [float((j["walk_pos"] as Array)[0]) - o.x, float((j["walk_pos"] as Array)[1]) - o.y]
