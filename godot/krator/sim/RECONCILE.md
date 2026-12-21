@@ -902,6 +902,43 @@ The audit comes first, so every later step is measured. Each step keeps every to
      and scenes, not the sim); trade 11 / 1 as on HEAD (the caravans' news trade). In one run before the final code,
      trade failed one more (`relief comes late`, the Izani's rice 0.76): the test's own staging tells the Izani that
      the first spare stall ware is dear at home, and when that ware is rice its later rice check sees the test's news.
+   **7b, Erewhon (2026-12-17, `claude/recon7b-erewhon-fceeee`, cut from 7a).** `erewhon/er_sim_layer.gd` is a host on the
+   shared modules plus its own rules:
+   - **Places on `KTownPlaces`** (`places_reg`, step 5): company is sought at the places for SOCIALIZE open at the
+     hour (`by_act`, `open_at`); a person is dealt the lowest free standing slot at a place with the town-wide stand
+     grid (`take_slot`, `stand_hold`, given back at its next task), where it stood on `spots[seed % n]` and everyone
+     dealt one spot stood in one; the beds are dealt one a sleeper (`beds_open`, `bed_take`), in the furnishing plan's
+     order as before. A lot's forecourt is three rows of six spots (it was one row: with it a crowded shop's rings ran
+     to 13 m, and a shopper was handed grain past the audit's 12 m, I2). The farthest slot of the two days is 12
+     rings out at the caravan halt, which keeps no goods.
+   - **The choice of task on `KTownTask`** (`_build_task_chain`, `TASK_ORDER`): Erewhon's order (night, eat, drink,
+     work, social; the meal before the drink, as it ran), its meters' level (0.45) passed to `meal_policy("meter")` and
+     `need_step`, its policies its old branches (`_task_eat`: the pantry or a bag, food coming from the house, the
+     nearest shop on its own shore; `_task_social`), the fallback RELAX at home. `_social_pick` is gone.
+   - **The acts on `KGamePace.ACT_MIN`** (decision 5): EAT 18 -> 25, DRINK 10 -> 6, BUY 16 -> 12, RELAX 35 (30 when
+     waiting for food) -> 40; SOCIALIZE 35 and WORK 60 as before. A sleep is still taken in 75-minute stretches
+     (`SLEEP_STRETCH_MIN`: the table has no SLEEP row), a haul 3 and 2 minutes at its ends.
+   - **The caravan on the one order book** (`book`): each train is a carrier record, kind "caravan", its packs'
+     burden its hold and its cargo the carrier's load (one Dictionary); each hand's load to it is a want from the
+     store to the halt, claimed by the hand, `take_up` as it leaves and `landed` as it goes aboard (what does not fit
+     goes back to its store and the want is dropped). The packs' room is `room_of` less what the book has on its way
+     to the train (`_coming_aboard`); the old `coming_kg` count is gone.
+   - **The goods ledger on `KTownBooks`** (`ledger_open`, `ledger_book`, `ledger_residuals`), its report's shape kept.
+   - Its own rules stay host policies: the two shores (the isle buys on the isle), one shopper a house of eight
+     (`_food_coming`), the market and its stores (`_food_near`, `_store_for`), the caravan's trade and its halt.
+   - The adapter (`tests/sim/adapters/erewhon.gd`) now reads C11: those standing still out of doors within 0.6 m, at
+     their drawn place (Esper's count, kept in the adapter so the layer has no copy); it prints the farthest slot.
+   Two days, the audit before and after (the same checkout):
+   - before 23 / 0 / 2 (C10, C11 missing), walking 14.5%: 6727 meals, 9986 drinks, 48 purchases, 2426 work hours,
+     2214 kg made, treasury 1690;
+   - after 24 / 0 / 1 (C10 missing; C11 passes, 0 pairs), walking 14.6%: 6269 meals, 10188 drinks, 45 purchases,
+     2359 work hours, 2181 kg made, treasury 1665; 0 catch-ups as before. The lines moved by the shared act times: a
+     meal takes 25 minutes, not 18, and a rest 40, not 35, so fewer meals in the two days (6.9 a person, C9 passes)
+     and fewer hours at work (-2.8%, and with them 1.5% less made); a drink takes 6, not 10, so a few more drinks.
+   Left: seats (C10): Erewhon's furnished rooms have no `KSeats` and its crowd no sit clips, a visual pass of its own.
+   Gaps sent to the master session: `KTownCarry.KINDS` has no "caravan" (a pack train; `carrier` takes the kind
+   unchecked); no shared count of the carrying a carrier has coming to it, nor of stacked pairs (Esper's
+   `stacked_pairs` is still a function of its layer).
 8. **The thin layers.** Lizardmen and Warden take the shared crowd and books when they get a real economy; until then
    they are marked as display only.
 

@@ -313,9 +313,28 @@ func seat_audit() -> Variant:
 	return null
 
 
-## the layer has no stacked_pairs: MISS
+## people standing still out of doors within 0.6 m of another, where the layer draws them (citizen_pos), as Esper's
+## stacked_pairs counts them. Since RECONCILE step 7 the layer deals standing slots on KTownPlaces with the town-wide
+## stand grid (it put everyone dealt the same spot on one point, spots[seed % n]), so this is read now
 func stacked() -> int:
-	return -1
+	var r := 0.6
+	var grid := {}
+	var n := 0
+	for c: Dictionary in cits:
+		var cp: Dictionary = sim.call("citizen_pos", c)
+		if not bool(cp["outdoor"]) or bool(cp["moving"]):
+			continue
+		var q: Vector2 = cp["pos"]
+		var key := Vector2i(int(floor(q.x / r)), int(floor(q.y / r)))
+		for dx in range(-1, 2):
+			for dz in range(-1, 2):
+				for o: Variant in grid.get(key + Vector2i(dx, dz), []):
+					if (o as Vector2).distance_to(q) < r:
+						n += 1
+		if not grid.has(key):
+			grid[key] = []
+		(grid[key] as Array).append(q)
+	return n
 
 
 ## those eating, drinking or working now, and those who were at it at the start of the last minute
@@ -390,6 +409,8 @@ func extra_report() -> void:
 		float(mt.get("work_hours", 0.0))])
 	print("  housing: %d lodged in houses with beds to spare, %d with no bed in the town, %d bed points given twice" % [int(mt.get("lodgers", 0)),
 		int(mt.get("unhoused", 0)), int(mt.get("bed_points_twice", 0))])
+	print("  standing: slots dealt on KTownPlaces, the farthest %d rings (%.1f m) round its place's spots, at %s" % [int(mt.get("slot_ring_max", 0)),
+		1.1 * float(mt.get("slot_ring_max", 0)), str(mt.get("slot_ring_at", "-"))])
 	var cap_t := 0.0
 	var held_t := 0.0
 	for id_c: String in (sim.get("places") as Dictionary):

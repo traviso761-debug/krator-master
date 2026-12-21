@@ -17,6 +17,8 @@ const KTownCarry := preload("res://krator/sim/town/ktown_carry.gd")
 const KTownNeeds := preload("res://krator/sim/town/ktown_needs.gd")
 const KTownWork := preload("res://krator/sim/town/ktown_work.gd")
 const KTownWalk := preload("res://krator/sim/town/ktown_walk.gd")
+const KTownPlaces := preload("res://krator/sim/town/ktown_places.gd")
+const KTownTask := preload("res://krator/sim/town/ktown_task.gd")
 
 ## the one town pace (RECONCILE step 2, 2026-12-14; KGamePace), metres a game minute at 1x (it walked 72: 24 m/s at 1x)
 static var WALK_M_MIN: float = KGamePace.town_m_per_min()
@@ -88,6 +90,9 @@ var water_root: Node3D = null
 
 var places := {}
 var place_ids: Array = []
+## the places as KTownPlaces records (RECONCILE step 5): the acts and hours asked of them, the standing slots dealt at
+## them with the town-wide stand grid (no two people within 0.7 m), and the beds dealt to the homes
+var places_reg = KTownPlaces.new(places, place_ids)
 ## the street graph (krator/sim/town/ktown_walk.gd, 28 m cells): a node's tag "isle" on the islet (its own dry piece),
 ## "main" on the mainland
 var walk = KTownWalk.new(28.0)
@@ -260,9 +265,12 @@ func _register_places() -> void:
 		else:
 			for bi in range(ppl_cap):
 				beds.append(_lot_local(L, (float(bi % 3) - 1.0) * 1.8, (float(bi / 3) - 0.5) * 1.6))
+		# the forecourt's standing spots: three rows of six before the door (KTownPlaces deals a slot a person, the later
+		# rounds in rings round them; with one row a crowded shop's rings ran past 12 m, its goods handed over that far)
 		var spots: Array = []
-		for si in range(6):
-			spots.append(_lot_local(L, (float(si) - 2.5) * 1.6, float(L.get("d", 10.0)) * 0.5 + 2.4))
+		for row in range(3):
+			for si in range(6):
+				spots.append(_lot_local(L, (float(si) - 2.5) * 1.6, float(L.get("d", 10.0)) * 0.5 + 2.4 + 1.2 * float(row)))
 		var id := str(L["id"])
 		places[id] = {
 			"id": id, "key": key, "kind": str(r["kind"]), "acts": r["acts"], "hours": r["hours"],
@@ -412,6 +420,14 @@ func _populate() -> void:
 			metrics["lodgers"] = int(metrics.get("lodgers", 0)) + take
 	metrics["unhoused"] = int(over[false]) + int(over[true])
 
+	# the beds by home (KTownPlaces: one bed a sleeper, dealt in the order the furnishing plan lays them)
+	var bed_home: Array = []
+	var bed_at: Array = []
+	for id_b: String in place_ids:
+		for b_v: Variant in (places[id_b] as Dictionary)["beds"]:
+			bed_home.append(id_b)
+			bed_at.append(b_v)
+	places_reg.beds_open(bed_home)
 	var iwi := 0
 	var isle_free: Array = isle_works.duplicate()
 	var ci := 0
@@ -433,7 +449,6 @@ func _populate() -> void:
 			"surname": ["Qorban", "Salim", "Vardhaman", "Tashkent", "Miras", "Kiran", "Oidong", "Shamsi"][households.size() % 8],
 		}
 		households.append(hh)
-		var beds: Array = p["beds"]
 		for k in range(n):
 			var age := "child" if k >= 2 and _h(ci, 1) < 0.35 else ("elder" if k >= 2 and _h(ci, 2) < 0.15 else "adult")
 			var tier := _tier_for_place(p, ci)
@@ -442,7 +457,7 @@ func _populate() -> void:
 				"id": "er.cit.%d" % ci,
 				"home": id,
 				"hh": hh["id"],
-				"bed": beds[k % beds.size()],
+				"bed": bed_at[places_reg.bed_take(id)],   # (n is at most the house's beds: lot_n above)
 				"age": age,
 				"people": "xanadu",
 				"tier": tier,
@@ -673,11 +688,12 @@ func _sum_money() -> float:
 	return m
 
 
+## the goods' running ledger is KTownBooks' (kept by good, opened on what the town holds: _sum_goods has every good)
+const KTownBooks := preload("res://krator/sim/town/ktown_books.gd")
+
+
 func reset_ledger() -> void:
-	var cur := _sum_goods()
-	ledger = {}
-	for g: String in GOODS:
-		ledger[g] = {"opening": float(cur.get(g, 0.0)), "made": 0.0, "imported": 0.0, "exported": 0.0, "consumed": 0.0, "spoiled": 0.0, "stolen": 0.0}
+	ledger = KTownBooks.ledger_open(_sum_goods())
 	money["opening"] = _sum_money()
 	money["imported"] = 0.0
 	money["exported"] = 0.0
@@ -687,20 +703,16 @@ func reset_ledger() -> void:
 func _book(col: String, g: String, q: float) -> void:
 	if q <= 0.0 or not ledger.has(g):
 		return
-	(ledger[g] as Dictionary)[col] = float((ledger[g] as Dictionary)[col]) + q
+	KTownBooks.ledger_book(ledger, col, g, q)
 
 
+## the goods' residuals (KTownBooks.ledger_residuals, each row's "error" its size) and the qud's
 func get_ledger_report() -> Dictionary:
-	var cur := _sum_goods()
-	var rows := {}
-	var max_err := 0.0
+	var gr: Dictionary = KTownBooks.ledger_residuals(GOODS, KTownBooks.by_good(ledger), _sum_goods())
+	var rows: Dictionary = gr["rows"]
+	var max_err: float = float(gr["max_abs_residual"])
 	for g: String in GOODS:
-		var row: Dictionary = ledger[g]
-		var exp_c: float = float(row["opening"]) + float(row["made"]) + float(row["imported"]) - float(row["exported"]) - float(row["consumed"]) - float(row["spoiled"]) - float(row["stolen"])
-		var act_c: float = float(cur.get(g, 0.0))
-		var err := absf(exp_c - act_c)
-		max_err = maxf(max_err, err)
-		rows[g] = {"opening": row["opening"], "made": row["made"], "imported": row["imported"], "exported": row["exported"], "consumed": row["consumed"], "closing": act_c, "error": err}
+		(rows[g] as Dictionary)["error"] = absf(float((rows[g] as Dictionary)["residual"]))
 	var exp_m: float = float(money["opening"]) + float(money["imported"]) - float(money["exported"]) - float(money["stolen"])
 	var act_m := _sum_money()
 	var m_err := absf(exp_m - act_m)
@@ -758,85 +770,80 @@ func _food_near(c: Dictionary) -> Dictionary:
 	return best if not best.is_empty() else _store_for("grain")
 
 
-func _choose_task(c: Dictionary) -> void:
-	var n: Dictionary = c["needs"]
-	var h := _hour_of(clock_min)
-	var dest := str(c["home"])
-	var act := "RELAX"
-	var dur := 40.0
-	if h >= 22.0 or h < 5.5 or float(n["sleep"]) < 0.25:
-		dest = str(c["home"])
-		act = "SLEEP"
-		dur = 75.0
-	elif float(n["eat"]) < 0.45:
-		var pt: Dictionary = _hh(c)["pantry"]
-		var bag0: Dictionary = c.get("bag", {})
-		var has_food := false
-		for g: String in FOOD:
-			if float(pt.get(g, 0.0)) >= MEAL or float(bag0.get(g, 0.0)) >= MEAL:
-				has_food = true
-				break
-		if has_food:
-			dest = str(c["home"])
-			act = "EAT"
-			dur = 18.0
-		elif _food_coming(c):
-			# one of the house is at the market or bringing it home: the rest wait for it at home, not all walk there
-			dest = str(c["home"])
-			act = "RELAX"
-			dur = 30.0
-		elif not bool(c.get("is_isle", false)) or bool(_food_near(c).get("is_isle", false)):
-			# the nearest store or shop with a meal's food in stock (RECONCILE step 2: it was the first store in the
-			# list, a 90-minute walk for half the town)
-			var st := _food_near(c)
-			dest = str(st.get("id", c["home"]))
-			act = "BUY"
-			dur = 16.0
-	elif float(n["drink"]) < 0.45:
-		dest = str(c["home"])
-		act = "DRINK"
-		dur = 10.0
-	elif str(c["age"]) == "adult" and str(c["work"]) != "" and h >= 6.5 and h < 18.5:
-		dest = str(c["work"])
-		act = "WORK"
-		dur = 60.0
-	elif not bool(c.get("is_isle", false)) and float(n["social"]) < 0.55 and _social_pick(c, h) != "":
-		# company at the nearest open place that keeps it, within SOCIAL_WALK_MIN's walk by the streets (RECONCILE step 2:
-		# every citizen went to the square, which at the one pace is two hours' walk from the citadel); else at home
-		dest = str(c["social_pick"])
-		act = "SOCIALIZE"
-		dur = 35.0
-	else:
-		dest = str(c["home"])
-		act = "RELAX"
-		dur = 35.0
+## Erewhon's chain of choice (KTownTask, RECONCILE step 7): its own order (the meal before the drink, as it always ran),
+## each step a gate and Erewhon's policy for it; the everyday acts take the one table's minutes (KGamePace.ACT_MIN)
+const TASK_ORDER := ["night", "eat", "drink", "work", "social"]
+## a meter under this sends one to eat or drink (Erewhon's, against KTownNeeds.LOW's 0.35)
+const NEED_LOW := 0.45
+## a sleep is taken in stretches, the chain asked again after each (not an everyday act: SLEEP has no row in the table)
+const SLEEP_STRETCH_MIN := 75.0
+var _task_chain: Dictionary = {}
 
-	if not places.has(dest):
-		dest = str(c["home"])
-	_assign(c, dest, act, dur)
+
+func _build_task_chain() -> void:
+	_task_chain = KTownTask.chain({
+		"night": KTownTask.step(func(_c: Dictionary, t: Dictionary) -> bool:
+				return bool(t["night"]) or float((t["n"] as Dictionary)["sleep"]) < 0.25,
+			func(c: Dictionary, _t: Dictionary) -> Dictionary: return KTownTask.task(str(c["home"]), "SLEEP", SLEEP_STRETCH_MIN)),
+		"eat": KTownTask.meal_step(KTownNeeds.meal_policy("meter", {"below": NEED_LOW}), _task_eat),
+		"drink": KTownTask.need_step("drink", func(c: Dictionary, _t: Dictionary) -> Dictionary:
+				return KTownTask.act(str(c["home"]), "DRINK"), NEED_LOW),
+		"work": KTownTask.step(func(c: Dictionary, t: Dictionary) -> bool:
+				return str(c["age"]) == "adult" and str(c["work"]) != "" and float(t["h"]) >= 6.5 and float(t["h"]) < 18.5,
+			func(c: Dictionary, _t: Dictionary) -> Dictionary: return KTownTask.act(str(c["work"]), "WORK")),
+		"social": KTownTask.step(func(c: Dictionary, t: Dictionary) -> bool:
+				return not bool(c.get("is_isle", false)) and float((t["n"] as Dictionary)["social"]) < 0.55,
+			_task_social),
+	}, TASK_ORDER, func(c: Dictionary, _t: Dictionary) -> Dictionary: return KTownTask.act(str(c["home"]), "RELAX"))
+
+
+func _choose_task(c: Dictionary) -> void:
+	if _task_chain.is_empty():
+		_build_task_chain()
+	var h := _hour_of(clock_min)
+	var ctx := {"now": clock_min, "h": h, "n": c["needs"], "night": KTownTask.is_night(h, 22.0, 5.5)}
+	var t := KTownTask.settle(KTownTask.choose(_task_chain, c, ctx), func(id: String) -> bool: return places.has(id), str(c["home"]))
+	_assign(c, str(t["dest"]), str(t["act"]), float(t["dur"]))
+
+
+## Erewhon's "where to eat": at home from the pantry or a bag; with food on its way from one of the house, waiting for it
+## at home; else at the nearest store or shop on its own shore with a meal's food in stock (RECONCILE step 2: it was the
+## first store in the list, a 90-minute walk for half the town); an isle house with none there waits at home
+func _task_eat(c: Dictionary, _t: Dictionary) -> Dictionary:
+	var pt: Dictionary = _hh(c)["pantry"]
+	var bag0: Dictionary = c.get("bag", {})
+	for g: String in FOOD:
+		if float(pt.get(g, 0.0)) >= MEAL or float(bag0.get(g, 0.0)) >= MEAL:
+			return KTownTask.act(str(c["home"]), "EAT")
+	if _food_coming(c):
+		# one of the house is at the market or bringing it home: the rest wait for it at home, not all walk there
+		return KTownTask.act(str(c["home"]), "RELAX")
+	var st := _food_near(c)
+	if not bool(c.get("is_isle", false)) or bool(st.get("is_isle", false)):
+		return KTownTask.act(str(st.get("id", c["home"])), "BUY")
+	return KTownTask.act(str(c["home"]), "RELAX")
+
+
+## company at the nearest open place that keeps it, within SOCIAL_WALK_MIN's walk by the streets (RECONCILE step 2: every
+## citizen went to the square, which at the one pace is two hours' walk from the citadel); none, and the chain goes on
+func _task_social(c: Dictionary, t: Dictionary) -> Dictionary:
+	var pick := _nearest_social(c, float(t["h"]))
+	return {} if pick == "" else KTownTask.act(pick, "SOCIALIZE")
 
 
 ## company is sought no farther than this walk, game minutes (at the one pace about 260 m)
 const SOCIAL_WALK_MIN := 60.0
 
 
-## _nearest_social, kept on the citizen for the task that follows
-func _social_pick(c: Dictionary, h: float) -> String:
-	c["social_pick"] = _nearest_social(c, h)
-	return str(c["social_pick"])
-
-
 ## the open mainland place nearest where `c` stands that keeps company (SOCIALIZE), within SOCIAL_WALK_MIN; "" if none
+## (KTownPlaces: the places for the act, open at the hour)
 func _nearest_social(c: Dictionary, h: float) -> String:
 	var at: Vector2 = c["spot"] as Vector2
 	var best := ""
 	var bd := SOCIAL_WALK_MIN * WALK_M_MIN / 1.3
-	for id: String in place_ids:
+	for id: String in places_reg.by_act("SOCIALIZE", ["house"]):
 		var p: Dictionary = places[id]
-		if bool(p.get("is_isle", false)) or not (p["acts"] as Array).has("SOCIALIZE") or str(p["kind"]) == "house":
-			continue
-		var hr: Array = p["hours"]
-		if hr.size() >= 2 and (h < float(hr[0]) or h >= float(hr[1])):
+		if bool(p.get("is_isle", false)) or not places_reg.open_at(id, h):
 			continue
 		var d: float = at.distance_to(p["door"] as Vector2)
 		if d < bd:
@@ -861,10 +868,29 @@ func _assign(c: Dictionary, dest: String, act: String, dur: float, at: Variant =
 		var at0: Vector3 = c["mv_at"]
 		if Vector2(at0.x, at0.z).distance_to(here) < 25.0:
 			here = Vector2(at0.x, at0.z)
-	var spots: Array = p["spots"]
-	var target: Vector2 = c["bed"] if (act == "SLEEP" or act == "REST") else (spots[int(c["seed"]) % maxi(1, spots.size())] as Vector2 if not spots.is_empty() else (p["door"] as Vector2))
+	# the slot it held where it was given back; a sleeper goes to its bed, a hand with a load to its beast, the rest to the
+	# lowest free slot at the place whose stand clashes with nobody's (KTownPlaces: the spots, then rings round them; it
+	# was spots[seed % n], and everyone dealt the same spot stood in one)
+	if c.has("slot"):
+		KTownPlaces.release_slot(places.get(str(c["place"]), {}), int(c["slot"]))
+		c.erase("slot")
+	if c.has("stand_key"):
+		places_reg.stand_release(str(c["id"]), c["stand_key"])
+		c.erase("stand_key")
+	var target: Vector2 = p["door"]
 	if at is Vector2:
 		target = at                             # (a spot of its own: a hand bringing a load to the caravan's lead beast)
+	elif act == "SLEEP" or act == "REST":
+		target = c["bed"]
+	elif not (p["spots"] as Array).is_empty():
+		var got: Array = places_reg.take_slot(p, str(c["id"]), true, 4000)
+		target = got[1]
+		c["slot"] = int(got[0])
+		# (how far round its spots the farthest slot was dealt: the rings are 1.1 m apart)
+		var ring: int = int(got[0]) / (p["spots"] as Array).size()
+		if ring > int(metrics.get("slot_ring_max", 0)):
+			metrics["slot_ring_max"] = ring
+			metrics["slot_ring_at"] = "%s (%s, %s)" % [dest, str(p["key"]), act]
 	var route := find_route(here, p["door"] if not bool(p["outdoor"]) else target)
 	if not bool(p["outdoor"]):
 		route.append(target)
@@ -881,6 +907,8 @@ func _assign(c: Dictionary, dest: String, act: String, dur: float, at: Variant =
 	c["place"] = dest
 	c["spot"] = target
 	c["pos"] = target
+	if c.has("slot"):
+		c["stand_key"] = places_reg.stand_hold(str(c["id"]), target)
 
 
 ## a shopper's bag: what one carries home from the market
@@ -1089,11 +1117,17 @@ func _spawn_due_caravans(_initial: bool) -> void:
 	for i in range(route2.size() - 1):
 		L += (route2[i] as Vector2).distance_to(route2[i + 1])
 	var t_arr := float(day) * 1440.0 + 10.0 * 60.0
+	# the train is a carrier on the one book (KTownCarry, RECONCILE step 7): its packs' burden is its hold, its cargo the
+	# carrier's load (the same Dictionary), the halt its port
+	var cargo := {"tea": 24.0, "cacao": 22.0, "silk": 14.0, "salt": 40.0}
+	var cr := KTownCarry.carrier("caravan", id, {"cap_kg": KTownCarry.pack_cap(6, PACK_KG)})
+	cr["load"] = cargo
 	caravans.append({
 		"id": id,
 		"name": "Great Caravan Pack-Glyptodont Train",
 		"glyptodonts": 6,
-		"cargo": {"tea": 24.0, "cacao": 22.0, "silk": 14.0, "salt": 40.0},
+		"carrier": cr,
+		"cargo": cargo,
 		"buys": ["saffron", "brocade", "pottery"],
 		"purse": 420.0,
 		"route": route2,
@@ -1153,7 +1187,7 @@ func _tick_caravans() -> void:
 			for g: String in (cv["cargo"] as Dictionary).keys():
 				_book("exported", g, float((cv["cargo"] as Dictionary)[g]))
 			money["exported"] = float(money["exported"]) + float(cv["purse"])
-			cv["cargo"] = {}
+			(cv["cargo"] as Dictionary).clear()        # (the carrier's load: the same Dictionary)
 			if kmoney != null and bool(kmoney.call("has", _acct_cv(cv))):
 				kmoney.call("burn", _acct_cv(cv), int(kmoney.call("balance", _acct_cv(cv))), "a train gone")
 			cv["purse"] = 0.0
@@ -1179,15 +1213,18 @@ func _trade_caravan(cv: Dictionary) -> void:
 		(cv["cargo"] as Dictionary)[g] = float((cv["cargo"] as Dictionary)[g]) - q
 		_pay(TREASURY, _acct_cv(cv), q * float(PRICE[g]) * 0.85, "caravan goods")
 	# what it buys is carried to the halt by the hands at work where it is kept, HAUL_KG a hand, and paid for as it comes
-	# aboard (_haul_done). Before, it went from the store into the packs at once, 400-500 m off (RECONCILE step 2a)
+	# aboard (_haul_done). Before, it went from the store into the packs at once, 400-500 m off (RECONCILE step 2a). Each
+	# hand's load is a want on the one book (KTownCarry), from the store to the halt for this train, claimed by the hand
 	var halt := _caravan_halt(cv)
+	var cr: Dictionary = cv["carrier"]
+	cr["ports"] = [halt]
 	for g: String in (cv["buys"] as Array):
 		var src := _store_for(g)
 		if src.is_empty() or halt == "":
 			continue
 		var q2 := minf(float((src["stock"] as Dictionary).get(g, 0.0)) * 0.3, float(cv["purse"]) / maxf(float(PRICE[g]) * 1.1, 0.01) * 0.35)
 		# (what the packs have room for: their burden less what is aboard and on its way to them)
-		q2 = minf(q2, KTownCarry.burden_room(caravan_cap(cv), caravan_kg(cv), float(cv.get("coming_kg", 0.0))))
+		q2 = minf(q2, KTownCarry.room_of(cr, g) - _coming_aboard(cv))
 		for c_h: Dictionary in citizens:
 			if q2 <= 0.1:
 				break
@@ -1199,7 +1236,10 @@ func _trade_caravan(cv: Dictionary) -> void:
 			c_h["load"] = {g: q3}
 			c_h["haul_cv"] = str(cv["id"])
 			c_h["haul_from"] = str(src["id"])
-			cv["coming_kg"] = float(cv.get("coming_kg", 0.0)) + q3
+			var w := KTownCarry.want(book, str(src["id"]), halt, g, q3, {"kind": "porter", "cv": str(cv["id"]), "min_kg": 0.0})
+			w["by"] = str(c_h["id"])
+			KTownCarry.take_up(w, q3)
+			c_h["haul_want"] = str(w["key"])
 			q2 -= q3
 			# to a pack beast of the train as it stands at the halt (the hands spread along it)
 			var n_b: int = maxi(1, int(cv.get("glyptodonts", 1)))
@@ -1216,12 +1256,25 @@ const HAUL_KG := 30.0
 const PACK_KG := 450.0
 
 
+## the one order book (KTownCarry, RECONCILE step 7): every load a hand carries to a train is a want on it
+var book := KTownCarry.book()
+
+
 func caravan_cap(cv: Dictionary) -> float:
-	return KTownCarry.pack_cap(int(cv.get("glyptodonts", 1)), PACK_KG)
+	return float((cv["carrier"] as Dictionary)["cap_kg"])
 
 
 func caravan_kg(cv: Dictionary) -> float:
-	return KTownCarry.load_kg(cv["cargo"])
+	return KTownCarry.load_kg((cv["carrier"] as Dictionary)["load"])
+
+
+## what the hands are carrying to a train now (the book's wants for it, taken up and not yet landed)
+func _coming_aboard(cv: Dictionary) -> float:
+	var q := 0.0
+	for w: Dictionary in KTownCarry.wants(book):
+		if str(w.get("cv", "")) == str(cv["id"]):
+			q += float(w["carrying"])
+	return q
 
 
 ## the place the caravan halts at: the one whose door is nearest the end of its route
@@ -1270,18 +1323,23 @@ func _haul_done(c: Dictionary) -> bool:
 	for cv_v: Variant in caravans:
 		if str((cv_v as Dictionary)["id"]) == str(c.get("haul_cv", "")) and str((cv_v as Dictionary)["state"]) == "here":
 			cv = cv_v
+	var w: Dictionary = KTownCarry.want_of(book, str(c.get("haul_want", "")))
 	var back := {}
 	for g: String in load:
 		var q := float(load[g])
-		if not cv.is_empty():
-			cv["coming_kg"] = maxf(0.0, float(cv.get("coming_kg", 0.0)) - q)
-		if not cv.is_empty() and KTownCarry.fits(caravan_cap(cv), caravan_kg(cv), q):
+		if not cv.is_empty() and KTownCarry.room_of(cv["carrier"], g) >= q - 1e-6:
 			var cost := minf(q * float(PRICE[g]) * 1.1, float(cv["purse"]))
-			(cv["cargo"] as Dictionary)[g] = float((cv["cargo"] as Dictionary).get(g, 0.0)) + q
+			KTownCarry.load_add(cv["cargo"], g, q)          # (aboard: the carrier's load)
+			if not w.is_empty():
+				KTownCarry.landed(w, q)
 			_pay(_acct_cv(cv), TREASURY, cost, "caravan buys")
 		else:
 			# (the caravan gone, or its packs full: the hand carries it back to the store it came from)
 			back[g] = q
+	# the want is done: landed, or what is left of it going back off the book
+	if not w.is_empty():
+		KTownCarry.drop(book, w)
+	c.erase("haul_want")
 	c["load"] = back
 	c.erase("haul_cv")
 	if not back.is_empty() and places.has(str(c.get("haul_from", ""))):
