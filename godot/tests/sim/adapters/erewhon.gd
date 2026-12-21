@@ -193,6 +193,22 @@ func walk_share() -> float:
 ## every holder's goods: a place's stock at its door or its spots, a pantry anywhere in its house (door, spots, beds), a
 ## shopper's bag where the shopper is drawn, a caravan's packs at the end of its route (the Great Caravan Halt, where it
 ## trades)
+var _seat_pts := {}
+func _home_seats(home: String) -> Array:
+	var S: RefCounted = sim.get("seats")
+	if S == null:
+		return []
+	if _seat_pts.is_empty():
+		var by: Dictionary = S.get("by_id")
+		for sid: String in by:
+			var rm := str((by[sid] as Dictionary).get("room", ""))
+			if not _seat_pts.has(rm):
+				_seat_pts[rm] = []
+			var st: Vector3 = S.call("stand_spot", sid)
+			(_seat_pts[rm] as Array).append(Vector2(st.x, st.z))
+	return _seat_pts.get(home, [])
+
+
 func holders() -> Variant:
 	var out := {}
 	var places: Dictionary = sim.get("places")
@@ -209,6 +225,7 @@ func holders() -> Variant:
 		var home: Dictionary = places[str(hh["home"])]
 		var h_pts: Array = (home.get("spots", []) as Array).duplicate()
 		h_pts.append_array(home.get("beds", []) as Array)
+		h_pts.append_array(_home_seats(str(hh["home"])))     # (its furnished rooms' seats: a bag is set down from one)
 		out["pantry:" + str(hh["id"])] = [home["door"], (hh["pantry"] as Dictionary).duplicate(), h_pts]
 	for c: Dictionary in cits:
 		for k_b: String in ["bag", "load"]:
@@ -308,32 +325,62 @@ func assumed() -> Array:
 	return []
 
 
-## the layer seats nobody: MISS
+## the seats (krator/kseats.gd, from the furnished rooms since RECONCILE step 7b): no seat held twice, every holder's
+## seat its own; null (MISS) when the scene built no seats. Each call also counts who is sat, for the report
+var _seat_samples := 0
+var _sat_sum := 0
+var _sat_max := 0
+var _sat_by_act := {}
+
+
 func seat_audit() -> Variant:
-	return null
+	if sim.get("seats") == null:
+		return null
+	var sr: Dictionary = sim.call("seat_report")
+	_seat_samples += 1
+	_sat_sum += int(sr.get("sat", 0))
+	_sat_max = maxi(_sat_max, int(sr.get("sat", 0)))
+	for a: String in (sr.get("by_act", {}) as Dictionary):
+		_sat_by_act[a] = int(_sat_by_act.get(a, 0)) + int(sr["by_act"][a])
+	var out: Array = []
+	for line: Variant in (sr.get("audit", []) as Array):
+		out.append(str(line))
+	for w: Variant in (sr.get("wrong", []) as Array):
+		out.append("%s thinks it holds a seat that is not its" % str(w))
+	return out
 
 
 ## people standing still out of doors within 0.6 m of another, where the layer draws them (citizen_pos), as Esper's
 ## stacked_pairs counts them. Since RECONCILE step 7 the layer deals standing slots on KTownPlaces with the town-wide
-## stand grid (it put everyone dealt the same spot on one point, spots[seed % n]), so this is read now
+## stand grid (it put everyone dealt the same spot on one point, spots[seed % n]), so this is read now. Sitters (drawn
+## since step 7b, as Esper's are) are on their seat's floor: two on storeys more than 1.5 m apart (a tower house's rooms
+## laid out alike, one above the other) are not stacked, though their plan positions meet
 func stacked() -> int:
 	var r := 0.6
 	var grid := {}
 	var n := 0
+	var S: RefCounted = sim.get("seats")
+	var by: Dictionary = S.get("by_id") if S != null else {}
 	for c: Dictionary in cits:
 		var cp: Dictionary = sim.call("citizen_pos", c)
 		if not bool(cp["outdoor"]) or bool(cp["moving"]):
 			continue
 		var q: Vector2 = cp["pos"]
+		var fy: Variant = null
+		if cp.has("seat") and by.has(str(cp["seat"])):
+			fy = float((by[str(cp["seat"])] as Dictionary)["floor_y"])
 		var key := Vector2i(int(floor(q.x / r)), int(floor(q.y / r)))
 		for dx in range(-1, 2):
 			for dz in range(-1, 2):
 				for o: Variant in grid.get(key + Vector2i(dx, dz), []):
-					if (o as Vector2).distance_to(q) < r:
+					var oa: Array = o
+					if (oa[0] as Vector2).distance_to(q) < r:
+						if fy != null and oa[1] != null and absf(float(fy) - float(oa[1])) > 1.5:
+							continue
 						n += 1
 		if not grid.has(key):
 			grid[key] = []
-		(grid[key] as Array).append(q)
+		(grid[key] as Array).append([q, fy])
 	return n
 
 
@@ -411,6 +458,11 @@ func extra_report() -> void:
 		int(mt.get("unhoused", 0)), int(mt.get("bed_points_twice", 0))])
 	print("  standing: slots dealt on KTownPlaces, the farthest %d rings (%.1f m) round its place's spots, at %s" % [int(mt.get("slot_ring_max", 0)),
 		1.1 * float(mt.get("slot_ring_max", 0)), str(mt.get("slot_ring_at", "-"))])
+	if sim.get("seats") != null:
+		var rp: Dictionary = (sim.get("seats") as RefCounted).call("report")
+		print("  seats: %d in furnished rooms (%d at tables, %d tables, %d hearths); sat %.1f on average, %d at most; sat-samples by act %s" % [
+			int(rp["seats"]), int(rp["at_tables"]), int(rp["tables"]), int(rp["hearths"]), float(_sat_sum) / maxf(1.0, float(_seat_samples)),
+			_sat_max, JSON.stringify(_sat_by_act)])
 	var cap_t := 0.0
 	var held_t := 0.0
 	for id_c: String in (sim.get("places") as Dictionary):

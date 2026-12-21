@@ -935,7 +935,19 @@ The audit comes first, so every later step is measured. Each step keeps every to
      2359 work hours, 2181 kg made, treasury 1665; 0 catch-ups as before. The lines moved by the shared act times: a
      meal takes 25 minutes, not 18, and a rest 40, not 35, so fewer meals in the two days (6.9 a person, C9 passes)
      and fewer hours at work (-2.8%, and with them 1.5% less made); a drink takes 6, not 10, so a few more drinks.
-   Left: seats (C10): Erewhon's furnished rooms have no `KSeats` and its crowd no sit clips, a visual pass of its own.
+   Seats (C10, 2026-12-20, the same branch): `erewhon.gd` `_make_seats` builds `KSeats` from the furnished rooms'
+   records (`XaFurnish`'s chairs, stools, divans and cushions: 1338 seats, 321 at 553 tables, 148 at hearths), each
+   seat's height read from its mesh, and keys every room ("er.lot.0.xa_cit_palace.gate") to its lot, the sim's place,
+   so `find` matches (keyed by room, 10 of 156 homes had seats; by lot, 121). The layer takes Esper's seat code: EAT,
+   DRINK, SOCIALIZE and RELAX in a furnished place claim a seat, rise from it (`KSeats.UP_S`) before walking on, keep it
+   for a next sitting act there; the crowd draws the seated frames. `seat_present` seats those already there when the
+   seats come in, walking them to it (from where they stand, or by the rest of their route with the arrival timed
+   again: a moved path end with the old arrival time was 275 C1 jumps). The adapter's `seat_audit`, its pantry
+   points take the house's seats (a bag is set down from one: I2), and C11 reads two sitters on storeys more than
+   1.5 m apart as not stacked (a tower house's rooms laid out alike, one above the other: 4 pairs at 0.0-0.4 m).
+   - with seats 25 / 0 / 0, walking 14.6%: 6349 meals, 10201 drinks, 45 purchases, 2338 work hours, 2157 kg made,
+     treasury 1665; 0 catch-ups; 364 sat at the start, 180 on average, 350 at most (RELAX most, then EAT, DRINK,
+     SOCIALIZE).
    Gaps sent to the master session: `KTownCarry.KINDS` has no "caravan" (a pack train; `carrier` takes the kind
    unchecked); no shared count of the carrying a carrier has coming to it, nor of stacked pairs (Esper's
    `stacked_pairs` is still a function of its layer).
