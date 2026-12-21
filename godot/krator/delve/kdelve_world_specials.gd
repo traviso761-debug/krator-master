@@ -277,17 +277,20 @@ func _massif(S, x0: float, x1: float, half_z: float, h: float) -> void:
 			var sc := h / 7.2 * (0.95 + 0.3 * _h(sid, 50 + k + int(side * 10.0)))
 			var yaw := (0.0 if side > 0.0 else PI) + (_h(sid, 60 + k + int(side * 10.0)) - 0.5) * 0.5
 			pieces.append(["namaqualand_cliff_02", 0, O.x + x0 - 6.0 + u * (w0 + 6.0), O.z + side * (half_z - 4.0), yaw, sc, -1.2, Vector2(0.0, side)])
-	# peaks along the spine, standing on the core over the rooms' roofs
-	for k in range(3):
-		var u := (float(k) + 0.5) / 3.0
-		var sc := h / 10.5 * (0.85 + 0.3 * _h(sid, 70 + k))
-		pieces.append(["mountainside", 0, O.x + x0 + u * w0 - 4.0, O.z + (_h(sid, 80 + k) - 0.5) * half_z * 0.6, _h(sid, 90 + k) * TAU, sc, h * 0.3, Vector2.ZERO])
-	# the face the portal comes out of: rock faces and a cliff either side of the gap, half sunk into the face
+	# the crown: cliffs laid over the whole core, standing on it above the rooms' roofs, so no smooth core shows
+	var nx := maxi(2, int(round(w0 / 20.0)))
+	var nz := maxi(2, int(round(half_z * 2.0 / 22.0)))
+	for a in range(nx):
+		for b in range(nz):
+			var k := a * nz + b
+			var sc := h / 7.2 * (0.7 + 0.25 * _h(sid, 70 + k))
+			var cxp := O.x + x0 + (float(a) + 0.5 + (_h(sid, 100 + k) - 0.5) * 0.4) / float(nx) * w0
+			var czp := O.z - half_z * 0.75 + (float(b) + 0.5 + (_h(sid, 120 + k) - 0.5) * 0.4) / float(nz) * half_z * 1.5
+			pieces.append(["namaqualand_cliff_02", 0, cxp, czp, _h(sid, 90 + k) * TAU, sc, 6.2, Vector2.ZERO])
+	# the face the portal comes out of: a rock face either side of the gap, half sunk into the face
 	for side in [-1.0, 1.0]:
-		var sc := h / 3.6 * 0.75
+		var sc := h / 3.6 * 0.7
 		pieces.append(["rock_face_01", 0, INF, O.z + side * gap, PI * 0.5 + side * 0.25, sc, -1.0, Vector2(0.0, side)])
-		var sc2 := h / 7.2 * 0.9
-		pieces.append(["namaqualand_cliff_02", 0, INF, O.z + side * (half_z * 0.6 + gap), PI * 0.5, sc2, -1.2, Vector2(0.0, side)])
 	for i in range(pieces.size()):
 		var pc: Array = pieces[i]
 		var asset := str(pc[0])

@@ -7,7 +7,7 @@
 https://creativecommons.org/publicdomain/zero/1.0/. No attribution is required; we credit the source anyway. Redistribution is
 allowed, so these sit in the public repo (not `licensed/`).
 
-**Taken:** `namaqualand_cliff_02`, `mountainside`, `rock_face_01` (cliffs and faces), `boulder_01`, `namaqualand_boulder_02`
+**Taken:** `namaqualand_cliff_02`, `rock_face_01` (a cliff and a face), `boulder_01`, `namaqualand_boulder_02`
 (boulders), `namaqualand_rocks_01` (stones), `rock_moss_set_01` (six mossy rocks). Each folder is the asset's glTF, buffer and
 1k maps as downloaded, unchanged. The folder has a `.gdignore`: Godot reads them at run time (`krator/rocks/kph_rocks.gd`),
 it does not import them.

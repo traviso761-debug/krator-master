@@ -15,7 +15,6 @@ const SHADER := preload("res://krator/rocks/kph_rock.gdshader")
 
 const ASSETS := {
 	"namaqualand_cliff_02": {"size": [20.2, 7.2, 6.6], "use": "cliff"},
-	"mountainside": {"size": [10.2, 10.5, 5.3], "use": "cliff"},
 	"rock_face_01": {"size": [5.0, 3.6, 3.8], "use": "face"},
 	"boulder_01": {"size": [1.3, 1.0, 1.8], "use": "boulder"},
 	"namaqualand_boulder_02": {"size": [2.5, 0.9, 1.2], "use": "boulder"},

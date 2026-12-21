@@ -303,9 +303,9 @@ Tests: `third_party_import_test.gd` PASS (all 1,605 pieces load with their own m
 
 ## 15. Poly Haven rocks (CC0; 2026-12-21)
 
-Seven scanned rocks from Poly Haven for the ten Ancient sites' quality pass (the owner: "we may want to pull in 3rd party rock
-assets"): two cliffs and a rock face for the snow sites' massifs, two boulders, a stone set and a mossy set for the rocks strewn
-round each site. CC0, so public (`polyhaven-rocks/`, not `licensed/`); 1k maps, about 35 MB. Read at run time by
+Six scanned rocks from Poly Haven for the ten Ancient sites' quality pass (the owner: "we may want to pull in 3rd party rock
+assets"): a cliff and a rock face for the snow sites' massifs, two boulders, a stone set and a mossy set for the rocks strewn
+round each site. CC0, so public (`polyhaven-rocks/`, not `licensed/`); 1k maps, about 28 MB. Read at run time by
 `krator/rocks/kph_rocks.gd` (`KPHRocks`) on `kph_rock.gdshader` (the scan's maps, a tint, snow on what faces up, dust in the
 hollows). The licensed rock packs stay with the open-world scatter; these are for stations a public checkout must draw.
 
