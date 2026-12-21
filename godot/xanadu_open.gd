@@ -37,6 +37,7 @@ const XaCavesOfIceMount := preload("res://xanadu/xa_caves_of_ice_mount.gd")
 const XaSouthSitesMount := preload("res://xanadu/xa_south_sites_mount.gd")
 const XaTownLods := preload("res://xanadu/xa_town_lods.gd")
 const XaTwins := preload("res://xanadu/xa_twins.gd")
+const XaTwinsTubesMount := preload("res://xanadu/xa_twins_tubes_mount.gd")
 const TestbedGrass := preload("res://krator/biome_testbed_grass.gd")
 const KRockStream := preload("res://krator/rocks/krock_stream.gd")
 const WxHost := preload("res://krator/atmos_wx_host.gd")
@@ -88,6 +89,7 @@ const SUN_W_EPS := 0.9999995            # cos of the sun's move (0.06 deg, about
 var gate_stats := {}                    # the last gate: site root's name -> [shown, hidden, changed]
 var twins_sites: Node3D = null          # the Twins' and the Catch's stations, each its own builder (xanadu/xa_twins_sites.gd)
 var twins_relief: RefCounted = null     # the Twins' mountain relief on the ground (xanadu/xa_twins.gd)
+var twins_tubes_mount: RefCounted = null # the Twins' KCAVERN lava tubes streamer (xanadu/xa_twins_tubes_mount.gd)
 var oh_sites: Node3D = null            # Oidong's and the High Rift's stations, their own builder (xanadu/xa_oh_sites.gd)
 var fauna_world: Node3D = null         # Milestone X7 / 08 floating-origin fauna streamer (xanadu/xa_fauna_world.gd; --fauna)
 var grass: Node3D = null               # the meadow's sward (krator/biome_testbed_grass.gd, parent_frame) under the anchor
@@ -260,6 +262,8 @@ func _setup_life() -> void:
 			caves_of_ice_mount.call("keep_plants", flora)
 		if south_sites_mount != null:
 			south_sites_mount.call("keep_plants", flora)
+		if twins_tubes_mount != null:
+			twins_tubes_mount.call("keep_plants", flora)
 		var th_m := _theodiga_town_mount()
 		if th_m != null:
 			th_m.call("keep_plants", flora)
@@ -455,6 +459,8 @@ func _setup_world() -> void:
 			twins_sites.name = "TwinsCatchSites"
 			anchor.add_child(twins_sites)
 			twins_sites.call("lay_grounds", region)
+			if twins_relief != null and mg != null:
+				_bind_twins_ice_shader(mg)
 			_wlap("twins lay_grounds")
 		metrics["tree_line_m"] = snappedf(tree_line_m(region.get("meta")), 1.0)
 		if OS.get_cmdline_user_args().has("--no-far-forest"):
@@ -547,7 +553,18 @@ func _setup_world() -> void:
 				extra_cuts.append_array(scs)
 		else:
 			south_sites_mount = null
-	_wlap("mounts (pher, thalaba, erehwon, caves, south)")
+	if drawn and not OS.get_cmdline_user_args().has("--no-twins-tubes"):
+		twins_tubes_mount = XaTwinsTubesMount.new()
+		if not _batch_jobs.is_empty():
+			twins_tubes_mount.set("auto", false)
+		if bool(twins_tubes_mount.call("setup", region, anchor)):
+			metrics["twins_tubes"] = twins_tubes_mount.get("stats")
+			var tt_cuts: Array = twins_tubes_mount.get("cut_records")
+			if not tt_cuts.is_empty():
+				extra_cuts.append_array(tt_cuts)
+		else:
+			twins_tubes_mount = null
+	_wlap("mounts (pher, thalaba, erehwon, caves, south, twins tubes)")
 	if not extra_cuts.is_empty():
 		var all_cuts: Array = (region.get("town_cuts") as Array).duplicate()
 		all_cuts.append_array(extra_cuts)
@@ -598,6 +615,8 @@ func _setup_world() -> void:
 			if a.begins_with("--twins-only="):
 				tw_only = Array(a.trim_prefix("--twins-only=").split(",", false))
 		twins_sites.call("place", region, tw_only)
+		if twins_tubes_mount != null:
+			twins_tubes_mount.call("dress_enclosed_stations", twins_sites)
 		metrics["twins_sites"] = {"placed": twins_sites.get("placed"), "missing": twins_sites.get("missing"),
 			"notes": twins_sites.get("notes"), "ms": Time.get_ticks_msec() - t_tws}
 		print("xanadu_open: Twins and Catch stations ", metrics["twins_sites"])
@@ -673,6 +692,18 @@ func _bind_twins_shader(mat: ShaderMaterial) -> void:
 	mat.set_shader_parameter("twr_n", t["n"])
 	mat.set_shader_parameter("twr_band", 34.0 / sqrt(float(twins_relief.get("k"))))
 	mat.set_shader_parameter("twr_on", 1.0)
+
+
+func _bind_twins_ice_shader(mat: ShaderMaterial) -> void:
+	if mat == null or twins_sites == null:
+		return
+	var fr: Dictionary = twins_sites.get("frames")
+	if fr.has("erebus-rime-twin"):
+		var eo: Vector2 = (fr["erebus-rime-twin"]["origin"] as Vector2) + Vector2(196.0, -158.0)
+		mat.set_shader_parameter("twins_ice_a", Vector4(eo.x, eo.y, 160.0, 340.0))
+	if fr.has("trap-shroud-vale"):
+		var so: Vector2 = (fr["trap-shroud-vale"]["origin"] as Vector2) + Vector2(-680.0, -1885.0)
+		mat.set_shader_parameter("twins_ice_b", Vector4(so.x, so.y, 220.0, 420.0))
 
 
 func _build_trails() -> void:
@@ -885,6 +916,8 @@ func site_pois() -> Array:
 		if kd[0] == "arcology":
 			out.append_array(_theodiga_village_views())
 	out.append_array(_station_views())
+	if twins_tubes_mount != null:
+		out.append_array(twins_tubes_mount.call("views") as Array)
 	return out
 
 
@@ -998,6 +1031,8 @@ func _open_eye(sa: Vector3, gy_at: float, back: float, rise: float) -> Vector3:
 func _view_points(pd: Dictionary) -> Array:
 	var se: Vector3 = pd["scene_eye"]
 	var sa: Vector3 = pd["scene_at"]
+	if bool(pd.get("abs_y", false)):
+		return [se, sa]
 	var gy_at: float = region.call("height_at", sa.x, sa.z)
 	if pd.has("back"):
 		se = _open_eye(sa, gy_at, float(pd["back"]), se.y)
@@ -1360,26 +1395,33 @@ func _process(dt: float) -> void:
 		var er_busy := erehwon_mount != null and int(erehwon_mount.get("_task")) >= 0
 		var ci_busy := caves_of_ice_mount != null and int(caves_of_ice_mount.get("_task")) >= 0
 		var ss_busy := south_sites_mount != null and int(south_sites_mount.get("_task")) >= 0
-		if erehwon_mount != null and not lt_busy and not ph_busy and not tb_busy and not ci_busy and not ss_busy:
+		var tt_busy := twins_tubes_mount != null and bool(twins_tubes_mount.call("is_busy"))
+		if erehwon_mount != null and not lt_busy and not ph_busy and not tb_busy and not ci_busy and not ss_busy and not tt_busy:
 			erehwon_mount.call("update", cam.global_position)
 			er_busy = int(erehwon_mount.get("_task")) >= 0
-		if caves_of_ice_mount != null and not lt_busy and not ph_busy and not tb_busy and not er_busy and not ss_busy:
+		if caves_of_ice_mount != null and not lt_busy and not ph_busy and not tb_busy and not er_busy and not ss_busy and not tt_busy:
 			caves_of_ice_mount.call("update", cam.global_position)
 			ci_busy = int(caves_of_ice_mount.get("_task")) >= 0
-		if south_sites_mount != null and not lt_busy and not ph_busy and not tb_busy and not er_busy and not ci_busy:
+		if south_sites_mount != null and not lt_busy and not ph_busy and not tb_busy and not er_busy and not ci_busy and not tt_busy:
 			south_sites_mount.call("update", cam.global_position)
 			ss_busy = int(south_sites_mount.get("_task")) >= 0
-		if lake_towns != null and not ph_busy and not tb_busy and not er_busy and not ci_busy and not ss_busy:
+		if lake_towns != null and not ph_busy and not tb_busy and not er_busy and not ci_busy and not ss_busy and not tt_busy:
 			lake_towns.call("update", cam.global_position)
 			lt_busy = bool(lake_towns.call("is_busy"))
-		if pher_mount != null and not lt_busy and not tb_busy and not er_busy and not ci_busy and not ss_busy:
+		if pher_mount != null and not lt_busy and not tb_busy and not er_busy and not ci_busy and not ss_busy and not tt_busy:
 			pher_mount.call("update", cam.global_position)
 			ph_busy = int(pher_mount.get("_task")) >= 0
-		if thalaba_mount != null and not lt_busy and not ph_busy and not er_busy and not ci_busy and not ss_busy:
+		if thalaba_mount != null and not lt_busy and not ph_busy and not er_busy and not ci_busy and not ss_busy and not tt_busy:
 			thalaba_mount.call("update", cam.global_position)
 			tb_busy = int(thalaba_mount.get("_task")) >= 0
-		if viridian_mount != null and bool(viridian_mount.get("auto")) and not lt_busy and not ph_busy and not tb_busy and not er_busy and not ci_busy and not ss_busy:
+		if viridian_mount != null and bool(viridian_mount.get("auto")) and not lt_busy and not ph_busy and not tb_busy and not er_busy and not ci_busy and not ss_busy and not tt_busy:
 			viridian_mount.call("update", cam.global_position)
+		if twins_tubes_mount != null and not lt_busy and not ph_busy and not tb_busy and not er_busy and not ci_busy and not ss_busy:
+			twins_tubes_mount.call("update", cam.global_position)
+	if twins_tubes_mount != null:
+		twins_tubes_mount.call("update_lighting", sky, cam)
+		if flora_root != null:
+			flora_root.visible = not bool(twins_tubes_mount.call("is_deep_underground", cam.global_position))
 	if town_lods != null:
 		town_lods.call("update", cam.global_position, dt)
 	if rocks != null and not perf_skip.has("rocks"):
@@ -1734,6 +1776,8 @@ func _next_batch_job() -> void:
 			caves_of_ice_mount.call("mount_now")
 		if south_sites_mount != null:
 			south_sites_mount.call("mount_now", "", cam.global_position)
+		if twins_tubes_mount != null:
+			twins_tubes_mount.call("mount_now", "", cam.global_position)
 	if town_lods != null:
 		town_lods.call("update", cam.global_position, 1.0, true)
 	if flora != null:
@@ -1982,6 +2026,8 @@ func _register_town_grass_paving(smp: RefCounted) -> void:
 		for VP_v: Variant in (viridian_mount.call("paving_sets") as Array):
 			var VP: Dictionary = VP_v
 			smp.call("register_settlement_paving", VP["xf"], VP["lots"] as Array, VP["ways"] as Array)
+	if twins_tubes_mount != null:
+		twins_tubes_mount.call("register_grass_keeps", smp)
 	smp.call("rebuild_town_cores")
 
 
@@ -1997,6 +2043,8 @@ func _under_ground_ok(p: Vector3) -> bool:
 	if caves_of_ice_mount != null and caves_of_ice_mount.get("node") != null:
 		if float(caves_of_ice_mount.call("distance_to", p)) < 450.0 and p.y > height_at(p.x, p.z) - 28.0:
 			return true
+	if twins_tubes_mount != null and bool(twins_tubes_mount.call("contains_point", p)):
+		return true
 	if walk_mode and walker != null and walker.is_on_floor() and p.y > height_at(p.x, p.z) - 8.5:
 		return true
 	return false

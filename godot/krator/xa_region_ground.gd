@@ -117,7 +117,8 @@ func set_far_lite(on: bool) -> void:
 	for c_v: Variant in chunks.values():
 		var c: Dictionary = c_v
 		if c.get("node") is MeshInstance3D:
-			(c["node"] as MeshInstance3D).material_override = _chunk_material(int(c["lv"]))
+			var ck := _key(int(c["lv"]), int(c["i"]), int(c["j"]))
+			(c["node"] as MeshInstance3D).material_override = _hole_material_for(ck, int(c["lv"]), int(c["i"]), int(c["j"]), _chunk_material(int(c["lv"])))
 	mat_ground.set_shader_parameter("far_lite_d", 3.0 * chunk_m(far_lite_lv - 1) if on else 0.0)
 	_near_built = -1   # the near chunks' build chosen again on the next update
 
@@ -199,6 +200,8 @@ func _near_step(cam: Vector3) -> void:
 		if near_m != null and sqrt(dx * dx + dz * dz) < reach:
 			want = near_m
 			n_near += 1
+		var ck := _key(lv, int(c["i"]), int(c["j"]))
+		want = _hole_material_for(ck, lv, int(c["i"]), int(c["j"]), want)
 		if mi.material_override != want:
 			mi.material_override = want
 	stats["near_lite"] = n_near

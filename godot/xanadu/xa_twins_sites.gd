@@ -39,7 +39,16 @@ const PAGE_GROUND := {
 	"route-a-tally-hall": {"at": Vector2(-1860.0, 1060.0), "r_in": 60.0, "r_out": 80.0},
 	"trap-red-cistern": {"at": Vector2(-10.0, -10.0), "r_in": 75.0, "r_out": 140.0},
 }
-const POND_KEEP := {"trap-red-cistern": Vector3(0.0, 0.0, 40.0)}   # station -> (x, z page frame, r): no open-world plants
+const POND_KEEP := {                          # station -> Array[Vector3(x, z page frame, r)]: no lowland open-world plants
+	"route-b-sinter-gate": [Vector3(-166.0, -22.0, 60.0)],
+	"route-b-mud-kettle": [Vector3(224.0, 214.0, 65.0)],
+	"route-b-brazier": [Vector3(46.0, -30.0, 72.0)],
+	"route-b-brimstone-tarn": [Vector3(-210.0, -174.0, 58.0)],
+	"route-b-catch-lookout": [Vector3(24.0, -22.0, 62.0)],
+	"trap-red-cistern": [Vector3(-10.0, -10.0, 68.0)],
+	"trap-shroud-vale": [Vector3(-730.0, -1860.0, 95.0), Vector3(-532.0, -1956.0, 48.0)],
+	"erebus-rime-twin": [Vector3(196.0, -158.0, 115.0)],
+}
 const WANT := ["stations", "setpieces", "cargo", "caravan_rigs", "trees", "fauna"]
 
 
@@ -112,13 +121,12 @@ func frames_for(p_region: RefCounted) -> Dictionary:
 func lay_grounds(p_region: RefCounted) -> void:
 	region = p_region
 	frames = frames_for(region)
-	# the stations' own ponds the open world's plants keep off (the builder lays them; the region's flora cannot see them):
-	# the Red Cistern's lava pond, 62 x 56 m round its page's (0, 0) (tw_station_look.gd "trap-red-cistern"), and its rim
+	# the stations' own ponds & volcanic/alpine focal areas the open world's lowland plants keep off
 	for sid: String in POND_KEEP.keys():
 		if frames.has(sid):
-			var pk: Vector3 = POND_KEEP[sid]
 			var o2: Vector2 = frames[sid]["origin"]
-			(region.get("site_keeps") as Array).append(Vector3(o2.x + pk.x, o2.y + pk.y, pk.z))
+			for pk: Vector3 in (POND_KEEP[sid] as Array):
+				(region.get("site_keeps") as Array).append(Vector3(o2.x + pk.x, o2.y + pk.y, pk.z))
 	for sid: String in PAGE_GROUND.keys():
 		if not frames.has(sid):
 			continue
