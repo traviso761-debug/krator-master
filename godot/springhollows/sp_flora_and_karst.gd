@@ -22,6 +22,7 @@ const KRand := preload("res://tests/rand/krand.gd")
 const HollowPhys := preload("res://krator/biome/hollow_phys.gd")
 const OrganicLoft := preload("res://krator/organic_loft.gd")
 const NaSharedFlora := preload("res://nw_arch_region/na_shared_flora.gd")
+const KLPlantSwap := preload("res://krator/lplant/lplant_swap.gd")
 
 const STAGE_SCALES: Array[float] = [0.26, 0.48, 0.75, 1.04, 1.26]
 
@@ -613,13 +614,17 @@ static func build_species_stage_mesh(species: String, stage_idx: int, mats: Dict
 	return _commit_dual(st_b, mat_b, has_b, st_l, mat_l, has_l)
 
 
-static func build_all_prototypes(mats: Dictionary) -> Dictionary:
+static func build_all_prototypes(mats: Dictionary, allow_lplant: bool = true) -> Dictionary:
 	var out: Dictionary = {}
 	for sp: String in ALL_SPECIES:
 		var stages: Array[ArrayMesh] = []
 		for st_i: int in range(5):
 			stages.append(build_species_stage_mesh(sp, st_i, mats))
 		out[sp] = stages
+	if allow_lplant:
+		var want := KLPlantSwap.wanted("sp")
+		if not want.is_empty():
+			KLPlantSwap.swap_nested_stage_meshes(out, want, "sp", 7)
 	return out
 
 

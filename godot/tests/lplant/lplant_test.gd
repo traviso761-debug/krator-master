@@ -744,9 +744,9 @@ func _process(_dt: float) -> bool:
 		"oi=%s op=%s" % [str(oi_sw_keys), str(op_sw_keys)])
 
 	# -------------------------------------------------------------------------
-	# SURVEYED BIOMES (Wave 1: lb, ctb, ae, rf, rr, tb, fb = 31; Wave 2: rs, cd, eh, gp, sr, nc = 46 -> 77 total)
+	# SURVEYED BIOMES (Wave 1: 31; Wave 2: 46; Wave 3: hl=18, wr=19, na=13, sp=8 -> 135 total)
 	# -------------------------------------------------------------------------
-	var survey_ns := ["lb", "ctb", "ae", "rf", "rr", "tb", "fb", "rs", "cd", "eh", "gp", "sr", "nc"]
+	var survey_ns := ["lb", "ctb", "ae", "rf", "rr", "tb", "fb", "rs", "cd", "eh", "gp", "sr", "nc", "hl", "wr", "na", "sp"]
 	var survey_bad: Array = []
 	var survey_total := 0
 	var ns_scripts: Dictionary = Swap.get("NS_SCRIPTS")
@@ -788,10 +788,10 @@ func _process(_dt: float) -> bool:
 			print("  %-30s %5.1f-%-5.1f %5.1f  %4.1f-%-5.1f  %5.1f  %-22s %5d  %4.0f %s" % [pname, hbs[0], hbs[1], abs_m.end.y, rbs[0], rbs[1], crs, str(trs), bs["leaves"], bs["ms"], ("<-" + why_s) if why_s != "" else ""])
 			if why_s != "":
 				survey_bad.append(pname + why_s)
-	ok("every surveyed-biome species (%d) compiles, is deterministic, hits height/crown/LOD/tri/time budgets" % survey_total, survey_total == 77 and survey_bad.is_empty(), str(survey_bad))
+	ok("every surveyed-biome species (%d) compiles, is deterministic, hits height/crown/LOD/tri/time budgets" % survey_total, survey_total == 135 and survey_bad.is_empty(), str(survey_bad))
 
-	# 5-stage growth progression & normalized silhouette uniqueness across Wave-1 & Wave-2 surveyed namespaces
-	var srv_stg_targets := ["lb.steppe_larch", "ctb.catch_euphrates_poplar", "ctb.catch_dead_poplar", "ctb.bowl_bottle_tree", "ctb.bowl_dragons_blood", "ctb.twins_agate_krummholz", "ae.ebad_bristlecone_krummholz", "rf.cloud_beard_lantern", "rr.dalab_cork_cedar", "tb.yuni_homestead_tree", "fb.silica_snag", "rs.hj_ironbark", "rs.nhj_howl_bamboo", "cd.prismmallee", "eh.eh_combed_laurel", "gp.coilbark_r", "sr.raindragon_candelabra", "nc.flametip"]
+	# 5-stage growth progression & normalized silhouette uniqueness across Wave-1/2/3 surveyed namespaces
+	var srv_stg_targets := ["lb.steppe_larch", "ctb.catch_euphrates_poplar", "ctb.catch_dead_poplar", "ctb.bowl_bottle_tree", "ctb.bowl_dragons_blood", "ctb.twins_agate_krummholz", "ae.ebad_bristlecone_krummholz", "rf.cloud_beard_lantern", "rr.dalab_cork_cedar", "tb.yuni_homestead_tree", "fb.silica_snag", "rs.hj_ironbark", "rs.nhj_howl_bamboo", "cd.prismmallee", "eh.eh_combed_laurel", "gp.coilbark_r", "sr.raindragon_candelabra", "nc.flametip", "hl.swh_lattice_oak", "hl.sh_rope_pine_helix_fir", "wr.westernredcedar", "wr.kauri_snag", "na.verdigrismangrove", "na.araucaria", "sp.springcypress", "sp.porphyrypine"]
 	var srv_stg_bad: Array = []
 	for fk: String in srv_stg_targets:
 		var hs_a: Array = []
@@ -1077,6 +1077,59 @@ func _process(_dt: float) -> bool:
 	ok("Wave-2 v3 sr.raindragon_candelabra has denser umbrella dome crown (leaves >= 1400)",
 		int(rd_b["leaves"]) >= 1400,
 		"leaves=%d tris=%s ms=%.0f" % [int(rd_b["leaves"]), str(rd_b["tris"]), float(rd_b["ms"])])
+
+	# -------------------------------------------------------------------------
+	# WAVE-3 INVARIANT CHECKS: SH +1 chirality, wr.kauri_snag, aerial roots, sp.springcypress veteran tint, hl extra surfaces & Array[Mesh]
+	# -------------------------------------------------------------------------
+	var sh_vc_m := KLPlant.new(KLPresets.by_name("hl.sh_volute_crozier_tree")).build(KLPlantLib.variant_seed(7, "hl.sh_volute_crozier_tree", 0))["meshes"][0] as ArrayMesh
+	var sh_rp_m := KLPlant.new(KLPresets.by_name("hl.sh_rope_pine_helix_fir")).build(KLPlantLib.variant_seed(7, "hl.sh_rope_pine_helix_fir", 0))["meshes"][0] as ArrayMesh
+	var sh_vc_tw := float(signed_twist.call(sh_vc_m))
+	var sh_rp_tw := float(signed_twist.call(sh_rp_m))
+	var sh_vc_ny := float(ht_mean_ny.call(sh_vc_m))
+	var sh_rp_ny := float(ht_mean_ny.call(sh_rp_m))
+	ok("Wave-3 S Highlands trees share +1 right-handed twist with gp.volute_r and upward horizontal tufts",
+		sh_vc_tw * vtw_r > 0.0 and sh_rp_tw * vtw_r > 0.0 and sh_vc_ny >= 0.60 and sh_rp_ny >= 0.60,
+		"twist=(%.3f, %.3f vs ref %.3f) ny=(%.3f, %.3f)" % [sh_vc_tw, sh_rp_tw, vtw_r, sh_vc_ny, sh_rp_ny])
+
+	var ks_b := KLPlant.new(KLPresets.by_name("wr.kauri_snag")).build(KLPlantLib.variant_seed(7, "wr.kauri_snag", 0))
+	var ks_h := (ks_b["meshes"][0] as ArrayMesh).get_aabb().end.y
+	ok("Wave-3 wr.kauri_snag is a bare tall deadwood snag (leaves == 0, H >= 19 m)",
+		int(ks_b["leaves"]) == 0 and ks_h >= 19.0 and int(ks_b["branches"]) > 8,
+		"H=%.1f leaves=%d branches=%d" % [ks_h, int(ks_b["leaves"]), int(ks_b["branches"])])
+
+	var vm_m := KLPlant.new(KLPresets.by_name("na.verdigrismangrove")).build(KLPlantLib.variant_seed(7, "na.verdigrismangrove", 0))["meshes"][0] as ArrayMesh
+	var gm_m := KLPlant.new(KLPresets.by_name("hl.swl_crimson_ghost_madrone")).build(KLPlantLib.variant_seed(7, "hl.swl_crimson_ghost_madrone", 0))["meshes"][0] as ArrayMesh
+	ok("Wave-3 na.verdigrismangrove and hl.swl_crimson_ghost_madrone clamp aerial roots at ground",
+		vm_m.get_aabb().position.y >= -0.15 and gm_m.get_aabb().position.y >= -0.15,
+		"mangrove_y0=%.3f madrone_y0=%.3f" % [vm_m.get_aabb().position.y, gm_m.get_aabb().position.y])
+
+	var sp_cy_mat_sh: Dictionary = KLPresets.by_name("sp.springcypress").get("shader", {})
+	var sp_cy_vet_sh: Dictionary = KLPresets.by_name("sp.springcypress@veteran").get("shader", {})
+	var sp_rb_pr: Dictionary = KLPresets.by_name("sp.redbudkarst")
+	var cy_mat_t: Color = sp_cy_mat_sh.get("leaf_tint", Color.WHITE)
+	var cy_vet_t: Color = sp_cy_vet_sh.get("leaf_tint", Color.WHITE)
+	ok("Wave-3 sp.springcypress veteran shifts foliage warmer than mature and sp.redbudkarst uses neutral_rand",
+		(cy_vet_t.r - cy_vet_t.g) > (cy_mat_t.r - cy_mat_t.g) and bool(sp_rb_pr.get("neutral_rand", false)),
+		"mat=%s vet=%s neutral_rand=%s" % [str(cy_mat_t), str(cy_vet_t), str(sp_rb_pr.get("neutral_rand", false))])
+
+	var hl_glow_mat := StandardMaterial3D.new()
+	var mock_hl := {
+		"nwl_glow_willow": {
+			"seedling": mock_comb, "sapling": mock_comb, "juvenile": mock_comb, "mature": mock_comb, "veteran": mock_comb,
+		},
+		"nwl_ediacaran_sea_pen": {"mature": sand_am},
+	}
+	var hl_sw_res: Dictionary = Swap.call("swap_nested_stage_meshes", mock_hl, PackedStringArray(["nwl_glow_willow"]), "hl", 7, {"nwl_glow_willow": {"surface": 2}})
+	var hl_gw_mat: ArrayMesh = (mock_hl["nwl_glow_willow"] as Dictionary)["mature"]
+	var typed_wr_arr: Array[Mesh] = [sand_am, sand_am, sand_am, sand_am, sand_am]
+	var mock_wr := {"westernredcedar": typed_wr_arr}
+	var wr_sw_res: Dictionary = Swap.call("swap_nested_stage_meshes", mock_wr, PackedStringArray(["westernredcedar"]), "wr", 7)
+	ok("Wave-3 swap_nested_stage_meshes preserves hl.nwl_glow_willow surface 2 and handles wr Array[Mesh]",
+		int(hl_sw_res["protos"]) == 5 and hl_gw_mat.get_surface_count() == 2 and hl_gw_mat.surface_get_material(1) == comb_mat
+		and (mock_hl["nwl_ediacaran_sea_pen"] as Dictionary)["mature"] == sand_am
+		and int(wr_sw_res["protos"]) == 5 and typed_wr_arr[3] != sand_am,
+		"hl=%s wr=%s" % [str(hl_sw_res), str(wr_sw_res)])
+	hl_glow_mat = null
 
 	print("%d passed, %d failed" % [passes, fails])
 	quit(1 if fails > 0 else 0)

@@ -11,6 +11,7 @@ extends RefCounted
 
 const KRand := preload("res://tests/rand/krand.gd")
 const OrganicLoft := preload("res://krator/organic_loft.gd")
+const KLPlantSwap := preload("res://krator/lplant/lplant_swap.gd")
 
 const STAGE_SCALES: Array[float] = [0.24, 0.48, 0.76, 1.06, 1.26]
 const HUSH_LINE_X: float = 95.0
@@ -369,13 +370,17 @@ static func _materials_for_species(sp: String, flora_mats: Dictionary) -> Array:
 	return [flora_mats.get("bark_mossy", fb_bark), flora_mats.get("leaf_sporespike", fb_leaf), 3, false]
 
 
-static func build_biome_prototypes(biome_id: String, flora_mats: Dictionary) -> Dictionary:
+static func build_biome_prototypes(biome_id: String, flora_mats: Dictionary, allow_lplant: bool = true) -> Dictionary:
 	var protos: Dictionary = {}
 	for sp: String in species_for_biome(biome_id):
 		var stages: Array[Mesh] = []
 		for stg: int in range(5):
 			stages.append(_build_species_stage(sp, stg, flora_mats, biome_id))
 		protos[sp] = stages
+	if allow_lplant:
+		var want := KLPlantSwap.wanted("wr")
+		if not want.is_empty():
+			KLPlantSwap.swap_nested_stage_meshes(protos, want, "wr", 7)
 	return protos
 
 

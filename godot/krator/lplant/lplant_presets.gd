@@ -170,6 +170,10 @@ const SURVEY_SCRIPTS := {
 	"gp.": "res://krator/lplant/lplant_godstep.gd",
 	"sr.": "res://krator/lplant/lplant_savannah.gd",
 	"nc.": "res://krator/lplant/lplant_necanyons.gd",
+	"hl.": "res://krator/lplant/lplant_hl.gd",
+	"wr.": "res://krator/lplant/lplant_wr.gd",
+	"na.": "res://krator/lplant/lplant_na.gd",
+	"sp.": "res://krator/lplant/lplant_sp.gd",
 }
 
 

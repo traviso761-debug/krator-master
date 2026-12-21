@@ -870,6 +870,54 @@ func _load_old_survey_lib(pfx_name: String) -> Dictionary:
 			var nc_nested: Dictionary = NcFlora.build_all_species_prototypes(fl_m, lure_m, false)
 			var nc_s: Script = load("res://krator/lplant/lplant_necanyons.gd")
 			return _nested_to_parts_lib(nc_nested, nc_s.call("keys"))
+		"hl":
+			var HlLandforms := preload("res://highlands_lowlands/hl_materials_and_landforms.gd")
+			var HlFlora := preload("res://highlands_lowlands/hl_flora.gd")
+			var hl_mats: Dictionary = HlLandforms.build_all_materials(repo, {})
+			var hl_nested := {}
+			HlFlora.build_all_prototypes(hl_nested, hl_mats, false)
+			var hl_s: Script = load("res://krator/lplant/lplant_hl.gd")
+			return _nested_to_parts_lib(hl_nested, hl_s.call("keys"))
+		"wr":
+			var WrLook := preload("res://western_region/wr_region_look.gd")
+			var WrFlora := preload("res://western_region/wr_shared_flora.gd")
+			var wr_lk: Node3D = WrLook.new()
+			wr_lk.call("_ensure_assets", "veiledmountains", "hall")
+			var wr_mats: Dictionary = wr_lk.get("_flora_mats")
+			var wr_nested := {}
+			for bid: String in ["wouterwall", "farside", "crook", "veiledmountains"]:
+				var bm: Dictionary = WrFlora.build_biome_prototypes(bid, wr_mats, false)
+				for bk: String in bm.keys():
+					if not wr_nested.has(bk):
+						wr_nested[bk] = bm[bk]
+			wr_lk.free()
+			var wr_s: Script = load("res://krator/lplant/lplant_wr.gd")
+			return _nested_to_parts_lib(wr_nested, wr_s.call("keys"))
+		"na":
+			var NaLook := preload("res://nw_arch_region/na_region_look.gd")
+			var NaFlora := preload("res://nw_arch_region/na_shared_flora.gd")
+			var na_lk: Node3D = NaLook.new()
+			na_lk.call("_ensure_assets", "arch", "confluence")
+			var na_mats: Dictionary = na_lk.get("_flora_mats")
+			var na_nested := {}
+			for nbid: String in ["arch", "steaming-seamounts", "drownlands", "arcflow"]:
+				var nbm: Dictionary = NaFlora.build_all_species_prototypes(nbid, na_mats, false)
+				for nbk: String in nbm.keys():
+					if not na_nested.has(nbk):
+						na_nested[nbk] = nbm[nbk]
+			na_lk.free()
+			var na_s: Script = load("res://krator/lplant/lplant_na.gd")
+			return _nested_to_parts_lib(na_nested, na_s.call("keys"))
+		"sp":
+			var SpLook := preload("res://springhollows/sp_region_look.gd")
+			var SpFlora := preload("res://springhollows/sp_flora_and_karst.gd")
+			var sp_lk: Node3D = SpLook.new()
+			sp_lk.call("_ensure_assets")
+			var sp_mats: Dictionary = sp_lk.get("_mats")
+			var sp_nested: Dictionary = SpFlora.build_all_prototypes(sp_mats, false)
+			sp_lk.free()
+			var sp_s: Script = load("res://krator/lplant/lplant_sp.gd")
+			return _nested_to_parts_lib(sp_nested, sp_s.call("keys"))
 	return {"protos": {}, "by_species": {}}
 
 
@@ -978,6 +1026,11 @@ func _lineup_biome(pfx_name: String, row_offset_rad: float = 0.0) -> void:
 			if parts_sr.size() > 2:
 				ex_m = (parts_sr[2] as Dictionary).get("mesh") as ArrayMesh
 				ex_mat = (parts_sr[2] as Dictionary).get("material") as Material
+		elif pfx_name == "hl" and str(r["key"]) in ["nwl_glow_willow", "nh_bog_krummholz_cottongrass"] and r["kpk"] != "":
+			var parts_hl: Array = (kprotos[r["kpk"]] as Dictionary).get("parts", [])
+			if parts_hl.size() > 2:
+				ex_m = (parts_hl[2] as Dictionary).get("mesh") as ArrayMesh
+				ex_mat = (parts_hl[2] as Dictionary).get("material") as Material
 		_attach_lplant_node(hl, str(r["pname"]), r["lp"] as Dictionary, 1.0, y_lift, ex_m, ex_mat)
 		if r["kpk"] != "":
 			var hr := Node3D.new()

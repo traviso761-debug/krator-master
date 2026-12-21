@@ -33,6 +33,10 @@ const NS_SCRIPTS := {
 	"gp.": "res://krator/lplant/lplant_godstep.gd",
 	"sr.": "res://krator/lplant/lplant_savannah.gd",
 	"nc.": "res://krator/lplant/lplant_necanyons.gd",
+	"hl.": "res://krator/lplant/lplant_hl.gd",
+	"wr.": "res://krator/lplant/lplant_wr.gd",
+	"na.": "res://krator/lplant/lplant_na.gd",
+	"sp.": "res://krator/lplant/lplant_sp.gd",
 }
 const SURVEY_NS_ENV := {
 	"lb": "KRATOR_LPLANT_LABYRINTH",
@@ -48,6 +52,10 @@ const SURVEY_NS_ENV := {
 	"gp": "KRATOR_LPLANT_GODSTEP",
 	"sr": "KRATOR_LPLANT_SAVANNAH",
 	"nc": "KRATOR_LPLANT_NECANYONS",
+	"hl": "KRATOR_LPLANT_HL",
+	"wr": "KRATOR_LPLANT_WR",
+	"na": "KRATOR_LPLANT_NA",
+	"sp": "KRATOR_LPLANT_SP",
 }
 const DEFAULT_TIERS := ["hero", "mid"]
 const STAGE_TIERS := ["seedling", "sapling", "juvenile", "juvenile_mid", "mature", "mature_mid", "veteran", "veteran_mid", "hero", "mid"]

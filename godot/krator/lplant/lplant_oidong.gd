@@ -113,6 +113,25 @@ const MEAN := {
 	"card.ironbark": Vector3(0.071, 0.103, 0.018),
 	"card.ghostwood": Vector3(0.344, 0.410, 0.019),
 	"card.blossom": Vector3(0.500, 0.409, 0.291),
+	# Measured linear RGB means for Wave-3 surveyed-biome namespaces (hl/wr/na/sp)
+	"bark.cedar.red": Vector3(0.289, 0.150, 0.088),
+	"bark.cedar.rustscale": Vector3(0.182, 0.094, 0.063),
+	"bark.cord.braided": Vector3(0.171, 0.146, 0.114),
+	"bark.twisted.red": Vector3(0.091, 0.048, 0.042),
+	"bark.snag.oyster": Vector3(0.354, 0.285, 0.232),
+	"bark.bamboo.bored": Vector3(0.202, 0.210, 0.162),
+	"bark.willow.spindle": Vector3(0.356, 0.301, 0.184),
+	"bark.frill.ribbed": Vector3(0.154, 0.177, 0.158),
+	"bark.wrung": Vector3(0.199, 0.166, 0.130),
+	"bark.mangrove": Vector3(0.162, 0.130, 0.107),
+	"bark.mangrove.tealsap": Vector3(0.133, 0.117, 0.096),
+	"bark.alder.lichen": Vector3(0.325, 0.307, 0.226),
+	"card.willow.woolly": Vector3(0.361, 0.320, 0.239),
+	"card.shelfoak": Vector3(0.191, 0.154, 0.061),
+	"card.birch.dwarf": Vector3(0.397, 0.060, 0.031),
+	"card.lacefan.tree": Vector3(0.782, 0.246, 0.096),
+	"card.spiral": Vector3(0.385, 0.220, 0.258),
+	"card.fern.green": Vector3(0.283, 0.352, 0.099),
 }
 
 ## Species kept as the kit's / old builder's (owner ruling 2026-12-20):
