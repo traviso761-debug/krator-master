@@ -221,7 +221,9 @@ func _cache_skip() -> Array:
 		"mat_near", "_near_names", "_near_seen", "_near_eye", "_near_built", "near_lite_on",
 		# the lakes' sheet index and the dry list: built from region_lakes and the ground when a lake is first drawn, which
 		# may fall before or after the settle (a lake's sheet is drawn by the stream), so they are not state
-		"_sheet_of", "_sheet_rows", "_lake_family", "lakes_dry"]
+		"_sheet_of", "_sheet_rows", "_lake_family", "lakes_dry",
+		# the town cuts' bins: town_cuts again, by square
+		"_town_bins"]
 
 
 func use_drawn() -> void:
@@ -517,7 +519,16 @@ func set_carve(c: Vector2, r: float) -> void:
 ## ground (its benches and terraces under the houses), eased into this one past its lots and ways. Set once, before the towns
 ## mount; read on the chunk workers (the records never change after)
 const XsLakeMount := preload("res://xsphere/xs_lake_mount.gd")
-var town_cuts: Array = []
+var town_cuts: Array = []:
+	set(v):
+		town_cuts = v
+		_town_bins = _bin_town_cuts(v)
+## the cuts by TOWN_BIN square (Vector2i -> Array of the records whose box meets it, in town_cuts' order: overlapping cuts
+## apply in turn). Every height the ground gives passed all 94 cuts' boxes (12.6 us of height_at's 36, 2026-12-21: 40% of
+## Erehwon City's 85 s build was its 878k height reads). Rebuilt whole with town_cuts (assigned, never edited in place: the
+## chunk workers read one or the other)
+var _town_bins: Dictionary = {}
+const TOWN_BIN := 256.0
 var town_keep_beds := true            # (the rivers test's negative turns it off: the cuts then lie over the beds)
 
 
@@ -542,11 +553,27 @@ func set_town_cuts(recs: Array) -> void:
 
 
 func _town_cut_h(x: float, z: float, h: float) -> float:
-	for r_v: Variant in town_cuts:
+	var L: Variant = _town_bins.get(Vector2i(floori(x / TOWN_BIN), floori(z / TOWN_BIN)))
+	if L == null:
+		return h
+	for r_v: Variant in (L as Array):
 		var r: Dictionary = r_v
 		if (r["box"] as Rect2).has_point(Vector2(x, z)):
 			h = XsLakeMount.cut_h(r, x, z, h)
 	return h
+
+
+static func _bin_town_cuts(recs: Array) -> Dictionary:
+	var bins := {}
+	for r_v: Variant in recs:
+		var b: Rect2 = (r_v as Dictionary)["box"]
+		for bi in range(floori(b.position.x / TOWN_BIN), floori(b.end.x / TOWN_BIN) + 1):
+			for bj in range(floori(b.position.y / TOWN_BIN), floori(b.end.y / TOWN_BIN) + 1):
+				var k := Vector2i(bi, bj)
+				if not bins.has(k):
+					bins[k] = []
+				(bins[k] as Array).append(r_v)
+	return bins
 
 func _carve_box(x0: float, z0: float, x1: float, z1: float) -> bool:
 	if KRoadGrade.hits(road_grade, x0, z0, x1, z1):
