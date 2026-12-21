@@ -37,6 +37,13 @@ const NS_SCRIPTS := {
 	"wr.": "res://krator/lplant/lplant_wr.gd",
 	"na.": "res://krator/lplant/lplant_na.gd",
 	"sp.": "res://krator/lplant/lplant_sp.gd",
+	"dd.": "res://krator/lplant/lplant_dd.gd",
+	"bi.": "res://krator/lplant/lplant_bi.gd",
+	"mc.": "res://krator/lplant/lplant_mc.gd",
+	"sh.": "res://krator/lplant/lplant_sh.gd",
+	"av.": "res://krator/lplant/lplant_av.gd",
+	"tr.": "res://krator/lplant/lplant_tr.gd",
+	"gs.": "res://krator/lplant/lplant_gs.gd",
 }
 const SURVEY_NS_ENV := {
 	"lb": "KRATOR_LPLANT_LABYRINTH",
@@ -56,6 +63,13 @@ const SURVEY_NS_ENV := {
 	"wr": "KRATOR_LPLANT_WR",
 	"na": "KRATOR_LPLANT_NA",
 	"sp": "KRATOR_LPLANT_SP",
+	"dd": "KRATOR_LPLANT_DD",
+	"bi": "KRATOR_LPLANT_BI",
+	"mc": "KRATOR_LPLANT_MC",
+	"sh": "KRATOR_LPLANT_SH",
+	"av": "KRATOR_LPLANT_AV",
+	"tr": "KRATOR_LPLANT_TR",
+	"gs": "KRATOR_LPLANT_GS",
 }
 const DEFAULT_TIERS := ["hero", "mid"]
 const STAGE_TIERS := ["seedling", "sapling", "juvenile", "juvenile_mid", "mature", "mature_mid", "veteran", "veteran_mid", "hero", "mid"]

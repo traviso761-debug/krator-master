@@ -137,13 +137,18 @@ static func _add_leaf_cluster(st: SurfaceTool, center: Vector3, rad: float, n_le
 		_add_curved_frond(st, center, a, 0.22, 0.28, rad, rad * 0.40, col_in, col_out, 4)
 
 
-static func build_flora_prototypes(flora_mat: Material) -> Dictionary:
+static func build_flora_prototypes(flora_mat: Material, allow_lplant: bool = true) -> Dictionary:
 	var protos: Dictionary = {}
 	for sp: String in ALL_SPECIES:
 		var stages: Array[Mesh] = []
 		for stg: int in range(5):
 			stages.append(_build_species_stage_mesh(sp, stg, flora_mat))
 		protos[sp] = stages
+	if allow_lplant:
+		var lp_sw: Script = load("res://krator/lplant/lplant_swap.gd")
+		var lp_spec: PackedStringArray = lp_sw.call("wanted", "gs")
+		if not lp_spec.is_empty():
+			lp_sw.call("swap_nested_stage_meshes", protos, lp_spec, "gs", 7)
 	return protos
 
 

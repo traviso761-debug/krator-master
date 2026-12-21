@@ -746,7 +746,7 @@ func _process(_dt: float) -> bool:
 	# -------------------------------------------------------------------------
 	# SURVEYED BIOMES (Wave 1: 31; Wave 2: 46; Wave 3: hl=18, wr=19, na=13, sp=8 -> 135 total)
 	# -------------------------------------------------------------------------
-	var survey_ns := ["lb", "ctb", "ae", "rf", "rr", "tb", "fb", "rs", "cd", "eh", "gp", "sr", "nc", "hl", "wr", "na", "sp"]
+	var survey_ns := ["lb", "ctb", "ae", "rf", "rr", "tb", "fb", "rs", "cd", "eh", "gp", "sr", "nc", "hl", "wr", "na", "sp", "dd", "bi", "mc", "sh", "av", "tr", "gs"]
 	var survey_bad: Array = []
 	var survey_total := 0
 	var ns_scripts: Dictionary = Swap.get("NS_SCRIPTS")
@@ -788,10 +788,10 @@ func _process(_dt: float) -> bool:
 			print("  %-30s %5.1f-%-5.1f %5.1f  %4.1f-%-5.1f  %5.1f  %-22s %5d  %4.0f %s" % [pname, hbs[0], hbs[1], abs_m.end.y, rbs[0], rbs[1], crs, str(trs), bs["leaves"], bs["ms"], ("<-" + why_s) if why_s != "" else ""])
 			if why_s != "":
 				survey_bad.append(pname + why_s)
-	ok("every surveyed-biome species (%d) compiles, is deterministic, hits height/crown/LOD/tri/time budgets" % survey_total, survey_total == 135 and survey_bad.is_empty(), str(survey_bad))
+	ok("every surveyed-biome species (%d) compiles, is deterministic, hits height/crown/LOD/tri/time budgets" % survey_total, survey_total == 187 and survey_bad.is_empty(), str(survey_bad))
 
 	# 5-stage growth progression & normalized silhouette uniqueness across Wave-1/2/3 surveyed namespaces
-	var srv_stg_targets := ["lb.steppe_larch", "ctb.catch_euphrates_poplar", "ctb.catch_dead_poplar", "ctb.bowl_bottle_tree", "ctb.bowl_dragons_blood", "ctb.twins_agate_krummholz", "ae.ebad_bristlecone_krummholz", "rf.cloud_beard_lantern", "rr.dalab_cork_cedar", "tb.yuni_homestead_tree", "fb.silica_snag", "rs.hj_ironbark", "rs.nhj_howl_bamboo", "cd.prismmallee", "eh.eh_combed_laurel", "gp.coilbark_r", "sr.raindragon_candelabra", "nc.flametip", "hl.swh_lattice_oak", "hl.sh_rope_pine_helix_fir", "wr.westernredcedar", "wr.kauri_snag", "na.verdigrismangrove", "na.araucaria", "sp.springcypress", "sp.porphyrypine"]
+	var srv_stg_targets := ["lb.steppe_larch", "ctb.catch_euphrates_poplar", "ctb.catch_dead_poplar", "ctb.bowl_bottle_tree", "ctb.bowl_dragons_blood", "ctb.twins_agate_krummholz", "ae.ebad_bristlecone_krummholz", "rf.cloud_beard_lantern", "rr.dalab_cork_cedar", "tb.yuni_homestead_tree", "fb.silica_snag", "rs.hj_ironbark", "rs.nhj_howl_bamboo", "cd.prismmallee", "eh.eh_combed_laurel", "gp.coilbark_r", "sr.raindragon_candelabra", "nc.flametip", "hl.swh_lattice_oak", "hl.sh_rope_pine_helix_fir", "wr.westernredcedar", "wr.kauri_snag", "na.verdigrismangrove", "na.araucaria", "sp.springcypress", "sp.porphyrypine", "dd.bayoutupelo", "dd.pycnandra", "bi.ironkneepodocarp", "mc.nacretree", "sh.shroud_amber_kauri", "av.av_rooftop_banyan", "av.av_rad_glass_snag", "tr.shelfoak", "tr.whorlpine", "gs.coilbark", "gs.spiraltrumpet"]
 	var srv_stg_bad: Array = []
 	for fk: String in srv_stg_targets:
 		var hs_a: Array = []
@@ -1130,6 +1130,53 @@ func _process(_dt: float) -> bool:
 		and int(wr_sw_res["protos"]) == 5 and typed_wr_arr[3] != sand_am,
 		"hl=%s wr=%s" % [str(hl_sw_res), str(wr_sw_res)])
 	hl_glow_mat = null
+
+	# -------------------------------------------------------------------------
+	# WAVE-4 INVARIANT CHECKS: bi ESE shear, mc browse_y, av snag & aerial roots, tr horizontal tufts, gs +1 chirality, mc extra surface
+	# -------------------------------------------------------------------------
+	var bi_ik_m := KLPlant.new(KLPresets.by_name("bi.ironkneepodocarp")).build(KLPlantLib.variant_seed(7, "bi.ironkneepodocarp", 0))["meshes"][0] as ArrayMesh
+	var bi_ik_ab := bi_ik_m.get_aabb()
+	var bi_ik_cx := bi_ik_ab.position.x + bi_ik_ab.size.x * 0.5
+	var bi_ik_cz := bi_ik_ab.position.z + bi_ik_ab.size.z * 0.5
+	ok("Wave-4 bi.ironkneepodocarp shears downwind toward ESE (+X, +Z)",
+		bi_ik_cx > 0.5 and bi_ik_cz > 0.0,
+		"cx=%.3f cz=%.3f" % [bi_ik_cx, bi_ik_cz])
+
+	var mc_nt_pr := KLPresets.by_name("mc.nacretree")
+	var mc_cp_pr := KLPresets.by_name("mc.cloudpodocarp")
+	var mc_nt_s_pr := KLPresets.by_name("mc.nacretree@seedling")
+	ok("Wave-4 mc lowland trees set browse_y >= 2.55 and cloudpodocarp stays unbrowsed",
+		float(mc_nt_pr.get("browse_y", 0.0)) >= 2.55 and not mc_cp_pr.has("browse_y") and float(mc_nt_s_pr.get("browse_y", 0.0)) < 2.55,
+		"nt=%.2f nt_seed=%.2f cp_has=%s" % [float(mc_nt_pr.get("browse_y", 0.0)), float(mc_nt_s_pr.get("browse_y", 0.0)), str(mc_cp_pr.has("browse_y"))])
+
+	var av_sn_b := KLPlant.new(KLPresets.by_name("av.av_rad_glass_snag")).build(KLPlantLib.variant_seed(7, "av.av_rad_glass_snag", 0))
+	var av_bn_m := KLPlant.new(KLPresets.by_name("av.av_rooftop_banyan")).build(KLPlantLib.variant_seed(7, "av.av_rooftop_banyan", 0))["meshes"][0] as ArrayMesh
+	ok("Wave-4 av.av_rad_glass_snag is leafless and av.av_rooftop_banyan clamps aerial roots at ground",
+		int(av_sn_b["leaves"]) == 0 and int(av_sn_b["branches"]) > 6 and av_bn_m.get_aabb().position.y >= -0.15,
+		"snag_leaves=%d snag_br=%d banyan_y0=%.3f" % [int(av_sn_b["leaves"]), int(av_sn_b["branches"]), av_bn_m.get_aabb().position.y])
+
+	var tr_so_m := KLPlant.new(KLPresets.by_name("tr.shelfoak")).build(KLPlantLib.variant_seed(7, "tr.shelfoak", 0))["meshes"][0] as ArrayMesh
+	var tr_wp_m := KLPlant.new(KLPresets.by_name("tr.whorlpine")).build(KLPlantLib.variant_seed(7, "tr.whorlpine", 0))["meshes"][0] as ArrayMesh
+	var tr_so_ny := float(ht_mean_ny.call(tr_so_m))
+	var tr_wp_ny := float(ht_mean_ny.call(tr_wp_m))
+	ok("Wave-4 tr.shelfoak and tr.whorlpine orient horizontal tuft pads upward",
+		tr_so_ny >= 0.60 and tr_wp_ny >= 0.60,
+		"ny=(%.3f, %.3f)" % [tr_so_ny, tr_wp_ny])
+
+	var gs_cb_m := KLPlant.new(KLPresets.by_name("gs.coilbark")).build(KLPlantLib.variant_seed(7, "gs.coilbark", 0))["meshes"][0] as ArrayMesh
+	var gs_st_m := KLPlant.new(KLPresets.by_name("gs.spiraltrumpet")).build(KLPlantLib.variant_seed(7, "gs.spiraltrumpet", 0))["meshes"][0] as ArrayMesh
+	var gs_cb_tw := float(signed_twist.call(gs_cb_m))
+	var gs_st_tw := float(signed_twist.call(gs_st_m))
+	ok("Wave-4 gs.coilbark and gs.spiraltrumpet share +1 right-handed twist with gp.volute_r",
+		gs_cb_tw * vtw_r > 0.0 and gs_st_tw * vtw_r > 0.0,
+		"twist=(%.3f, %.3f vs ref %.3f)" % [gs_cb_tw, gs_st_tw, vtw_r])
+
+	var mock_mc_arr: Array[ArrayMesh] = [mock_comb, mock_comb, mock_comb, mock_comb, mock_comb]
+	var mock_mc := {"nacretree": mock_mc_arr}
+	var mc_sw_res: Dictionary = Swap.call("swap_nested_stage_meshes", mock_mc, PackedStringArray(["nacretree"]), "mc", 7, {"nacretree": {"surface": 2, "min_stage": 2}})
+	ok("Wave-4 swap_nested_stage_meshes preserves mc.nacretree surface 2 only at stage >= 2",
+		int(mc_sw_res["protos"]) == 5 and mock_mc_arr[1].get_surface_count() == 1 and mock_mc_arr[3].get_surface_count() == 2,
+		"mc=%s s1=%d s3=%d" % [str(mc_sw_res), mock_mc_arr[1].get_surface_count(), mock_mc_arr[3].get_surface_count()])
 
 	print("%d passed, %d failed" % [passes, fails])
 	quit(1 if fails > 0 else 0)

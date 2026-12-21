@@ -174,6 +174,13 @@ const SURVEY_SCRIPTS := {
 	"wr.": "res://krator/lplant/lplant_wr.gd",
 	"na.": "res://krator/lplant/lplant_na.gd",
 	"sp.": "res://krator/lplant/lplant_sp.gd",
+	"dd.": "res://krator/lplant/lplant_dd.gd",
+	"bi.": "res://krator/lplant/lplant_bi.gd",
+	"mc.": "res://krator/lplant/lplant_mc.gd",
+	"sh.": "res://krator/lplant/lplant_sh.gd",
+	"av.": "res://krator/lplant/lplant_av.gd",
+	"tr.": "res://krator/lplant/lplant_tr.gd",
+	"gs.": "res://krator/lplant/lplant_gs.gd",
 }
 
 

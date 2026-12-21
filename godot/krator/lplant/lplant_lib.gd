@@ -75,6 +75,13 @@ const NS_FILES := {
 	"wr.": ["lplant_oidong.gd", "lplant_wr.gd"],
 	"na.": ["lplant_oidong.gd", "lplant_na.gd"],
 	"sp.": ["lplant_oidong.gd", "lplant_sp.gd"],
+	"dd.": ["lplant_oidong.gd", "lplant_dd.gd"],
+	"bi.": ["lplant_oidong.gd", "lplant_bi.gd"],
+	"mc.": ["lplant_oidong.gd", "lplant_mc.gd"],
+	"sh.": ["lplant_oidong.gd", "lplant_sh.gd"],
+	"av.": ["lplant_oidong.gd", "lplant_av.gd"],
+	"tr.": ["lplant_oidong.gd", "lplant_tr.gd"],
+	"gs.": ["lplant_oidong.gd", "lplant_gs.gd"],
 }
 static var _src_hash := ""
 static var _ns_hash := {}

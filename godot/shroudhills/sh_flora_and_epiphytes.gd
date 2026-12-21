@@ -378,13 +378,20 @@ static func build_species_stage_mesh(sp: String, stage_idx: int, mats: Dictionar
 	return mu
 
 
-static func build_all_prototypes(mats: Dictionary) -> Dictionary:
+static func build_all_prototypes(mats: Dictionary, allow_lplant: bool = true) -> Dictionary:
 	var out: Dictionary = {}
 	for sp: String in ALL_SPECIES:
 		var stages: Array[ArrayMesh] = []
 		for st_i: int in range(5):
 			stages.append(build_species_stage_mesh(sp, st_i, mats))
 		out[sp] = stages
+	if allow_lplant:
+		var lp_sw: Script = load("res://krator/lplant/lplant_swap.gd")
+		var lp_spec: PackedStringArray = lp_sw.call("wanted", "sh")
+		if not lp_spec.is_empty():
+			lp_sw.call("swap_nested_stage_meshes", out, lp_spec, "sh", 7, {
+				"shroud_amber_kauri": {"surface": 2, "min_stage": 2},
+			})
 	return out
 
 
