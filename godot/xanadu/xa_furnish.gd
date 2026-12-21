@@ -554,7 +554,7 @@ const KINDS := {
 	"strongroom": TREASURER_ROOM, "counting_house": TREASURER_ROOM, "war_room": COUNCIL_ROOM, "signals": STUDY_MID,
 	"assay_weighing_hall": TREASURER_ROOM, "assay_furnace_hall": ALCHEMY_ROOM,
 	"smithy": SMITHY_ROOM, "goldbeaters_shop": WORKSHOP_ROOM, "mint_workshop": WORKSHOP_ROOM,
-	"mine_tally_house": CUSTOMS_ROOM, "xa_lake_store": WAREHOUSE_ROOM,
+	"mine_tally_house": CUSTOMS_ROOM, "xa_lake_store": WAREHOUSE_ROOM, "xa_tea_floor": TEA_WORKS,
 	"cell": BEDROOM_POOR, "gallery": TEMPLE_ROOM, "xs_drum": POOR_ROOM, "xs_bunk": BEDROOM_POOR,
 	"ds_spice_shop": SHOP_ROOM, "ds_tannur": KITCHENS_ROOM, "ds_mafraj": HALL_RICH, "ds_wadi_bedroom": BEDROOM_MID,
 }

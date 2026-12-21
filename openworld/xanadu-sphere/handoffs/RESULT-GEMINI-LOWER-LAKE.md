@@ -149,3 +149,51 @@ All 15 shots rendered cleanly (`QR2_EXIT:0`, `GR2_EXIT:0`, using `--no-map` alon
   - `16:20`: **`20.7 fps`** (`p50 48.27 ms`, `1% worst 67.70 ms`, `gpu 22.8 ms`, `cpu 32.4 ms`, `16,801 draws`, `11.68M prims`)
   - `22:00`: **`21.5 fps`** (`p50 46.58 ms`, `1% worst 68.22 ms`, `gpu 20.6 ms`, `cpu 27.9 ms`, `15,727 draws`, `10.44M prims`) — only `-0.2 fps` / `+0.44 ms` vs Round 1 (`21.7 fps`, `46.14 ms`) despite adding all 8 married Grand Chapels, live lights, and 63 hollow override buildings.
 - **Gihon R2:** Perf run timed out in the RTX queue behind stale `pid 3576` and was skipped for this round; Round 1 baseline remains `41.8–48.5 fps` (`7,116` draws).
+
+---
+
+## Round 3 — Kirstabal & The Landing Placement, Interiors & As-Built Check (2026-12-21)
+
+Executed follow-up request:
+> `"then after that, place the landing and kirstabal, do their interiors, and as-built check"`
+
+### Hollow Interior Fixes & Exports (`37/37` hollow, `100%` open)
+- `kits/interiors/sets/xanadu.js`: added `xa_harbour_warehouse#2` (`floors = 1` twin matching `88f-xa-harbour.js:157`).
+- `kits/interiors/sets/xanadu-lake.js`: aligned `xa_serai` room ranges (`R1 = 5.2 m` behind `1.8 m` open gallery, lengths `36.8/36.4`, doors at `±14.8`) to `kits/xanadu/src/87k-xa-lake-trades.js`.
+- `tools/build_lower_lake_packs.py`: added `xa_tea_factory`, `xa_latex_house`, `xa_poor_b_badgir`, `xa_mid_b_badgir`, and `xa_house_turk_b_badgir` to `XANADU_KEYS` (because `kits-manifest.json` lists those three badgir twins under `xanadu`, not `xanadu-garden`), exported `xanadu` with `variants=2`, added `--only-xanadu`, and passed `'xanadu', 'xanadu-lake', 'qiblai'` to `tools/kit_rooms.py`.
+- `godot/xanadu/xa_furnish.gd`: mapped `"xa_tea_floor": TEA_WORKS`, resolving `xa_tea_factory#0`'s `F=1` empty floor into a fully furnished tea-rolling/withering/tasting hall (`21` pieces).
+- **`godot/data/lower-lake-survey/lower-lake-rooms.json`:** **`37/37` items hollow, `100%` rooms open, `0` closed.**
+
+### Drawn Terrain Sampling, Layouts & Horizon LODs
+- **`godot/tools/lower_lake_town_ground.gd`:** sampled actual drawn sphere terrain for both towns:
+  - **Kirstabal (`sl758m2396`):** `origin_sphere = [-221800.3, -55824.7]`, `rot_rad = 0.6981317` (`+40.0°`), `datum_m = -780.48`, `501×501` (`step=4, half=1000, c0=0, c1=440`), `wet=0, riv=0` inside the walled town & harbour (`r17`/`r19` enter Lake Qiblai well east at `u ≈ +724..+755`).
+  - **The Landing (`slanding001`, relocated to drawn outlet):** `origin_sphere = [-227432.8, -55820.8]`, `rot_rad = -0.3083` (`-17.66°`), `datum_m = -780.48`, `451×451` (`step=4, half=900, c0=-150, c1=-60`) + `landing-city-mask.bin` (`226×226`, `8 m`). Qiblai's NE corner sits at local `(20.3, 74.2)`.
+- **`settlements/kirstabal/world/lay_town.js` → `kirstabal-laid.json` + `kirstabal-cut-ground.{bin,json}`:** `592` base lots + `106` lower-lake lots + `1,011` chahar-bagh garden tiles + `8` moored boats + `202` wall runs + `132` ways + `69` streetlamps, `missing=[]`, all `13/13` landmarks placed; `kirstabal_lod.glb` `698 lots → 22,000 tris (2,836.9 KB)`.
+- **`settlements/gihon/world/lay_landing.js` → `landing-laid.json` + `landing-cut-ground.{bin,json}`:** `145` base lots + `5` lower-lake lots (incl. `xa_customs_house#0` at `(-210, 1.7, 66)`, `xa_serai#0`, `xa_harbour_warehouse#0/#1/#2`) + two `220 m` stone piers with lighthouses + `5` moored boats + `9` ways + `29` streetlamps, `qiblai_hits=0, wet_hits=0, missing=[]`; `landing_lod.glb` `150 lots → 7,038 tris (908.2 KB)`.
+
+### Godot Town Builders, Mounts & Open-World Integration
+- Created `godot/xanadu/xa_kirstabal_{town,mount}.gd` and `godot/xanadu/xa_landing_{town,mount}.gd` (mirroring `xa_gihon_{town,mount}.gd`, `LowerLakeBuildings` child at `chunk_m=512.0`, floating-origin-safe `LocalBoatFleet` with 3 routes each verified clear of moles/piers/shores, `Landing` `cut_record` explicitly enforcing `mask == 0.0` for `dist_to_poly(lx, lz, qb_poly) < 52.0`, `lx > 175.0`, and `xd.river.16`).
+- Wired both mounts into `godot/xanadu_open.gd` (`--no-kirstabal`, `--no-landing`, `kirstabal_frame`, `landing_frame`, `DETAIL_R["lower_town"] = 1400.0`, serialized `_process()` busy guard, `_drawn_at()`, `_shared_city_lots()`, `_mount_all_basin_towns()`, `_active_city_roots()`, `_register_town_grass_paving()`). Preserved donor `godot/data/xanadu-lods/` (`32` `.glb` files).
+
+### As-Built Probes (`godot/tests/xa_asbuilt_probe.gd`)
+- **`settlements/kirstabal/asbuilt/godot-lower-lake/FINDINGS.md` (15 units):**
+  - `xa_tea_factory#0`: `3` rooms, `21` pcs — **`0 H / 0 D / 0 R / 0 U / 0 P / 0 F`**
+  - `xa_latex_house#0`: `2` rooms, `11` pcs — **`0 H / 0 D / 0 R / 0 U / 0 P / 0 F`**
+  - `xa_barracks#0`: `8` rooms, `61` pcs — **`0 H / 0 D / 0 R / 0 U / 0 P / 0 F`**
+  - `xa_serai#0`: `18` rooms, `101` pcs — **`1 H / 0 D / 0 R / 9 U / 0 P / 0 F`**
+  - `xa_harbour_warehouse#0/#1/#2`: `5/7/5` rooms, `74/114/74` pcs — **`0 H / 0 D / 0 R / 0 P / 0 F`**
+  - `xa_poor_b_badgir#0`, `xa_mid_b_badgir#0`, `xa_house_turk_b_badgir#0`: **`0 D / 0 R / 0 P / 0 F`**
+  - Residual donor findings: `xa_monastery_white#0` (`2 H / 2 D / 9 U / 1 F`), `xa_rich_b#0` (`3 H / 5 U`), `xa_rich_c#0` (`3 H / 1 D / 8 R / 1 U`), `xa_bath#0` (`4 H`), `xa_temple#0` (`4 H / 3 U`).
+- **`settlements/gihon/asbuilt/godot-landing/FINDINGS.md` (6 units):** **`0 D / 0 R / 0 P / 0 F` across all 6 units** (`xa_customs_house#0`: `1 H / 0 D / 0 R / 0 U / 0 P / 0 F`; `xa_granary#0`: **`0/0/0/0/0/0`**; `xa_serai#0`: `1 H / 0 D / 0 R / 9 U / 0 P / 0 F`; `xa_harbour_warehouse#0`: `0 H / 0 D / 0 R / 2 U / 0 P / 0 F`).
+
+### Headless Mount & Regression Tests (`KRATOR_COOK=0`)
+- `godot/tests/xanadu_kirstabal_mount_test.gd` (`--drawn`): **`22 passed, 0 failed`** (`592 lots + 106 ll + 1011 garden tiles`, `0 massing`, `411 hollow`, `9,915` furniture pieces, `1` outer moat, `8` moored + `3` animated boats, `2` monastery podium colliders, `0` trimesh, `0` untex, `Town · Kirstabal` POI, LOD hide/re-show). *(Exit 1 only from known `KRunGuard` `xa_flora` exit timeout after `quit(0)`.)*
+- `godot/tests/xanadu_landing_mount_test.gd` (`--drawn`): **`19 passed, 0 failed`** (`145 lots + 5 ll` incl. `xa_customs_house`, `cut_record` mask `0.000` at Qiblai NE corner `(20.3, 74.2)` & interior vs `1.000` north bank, `14` pier runs + `2` lighthouses, `0 massing`, `126 hollow`, `3,171` furniture pieces, `5` moored + `3` animated boats, `0` trimesh, `0` untex, `Town · The Landing` POI, LOD hide/re-show). *(Same `KRunGuard` exit timeout after `quit(0)`.)*
+- `godot/tests/xanadu_qiblai_mount_test.gd` (`--drawn`, solo re-run): **`32 passed, 0 failed`** (`2386 lots + 63 ll + 58 extra + 8 grand chapels`, `0 massing`, `974 hollow`, `41,307` pieces, `0` trimesh, `0` untex, `41/41` hits). *(Same `KRunGuard` exit timeout after `quit(0)`.)*
+- `node settlements/kirstabal/test-ks-town.js`: **`28 passed, 0 failed`**.
+
+### Round 3 RTX Visual Inspection (`shots/lower-lake-r3/`, `1600×900`, Forward+)
+All 12 shots rendered and were visually inspected:
+- **Kirstabal (6/6):** `kirstabal-overview-{noon,night}.png` (`4,569` draws — continuous white walls, outer moat, garden squares, L-shaped stone mole + lighthouse, warehouses, moored boats, drydock), `kirstabal-harbour-mole-noon.png` (sunlit stone mole, lighthouse, lateen sailboat), `kirstabal-serai-interior.png`, `kirstabal-tea-factory-interior.png` (withering racks, rolling tables, leaf baskets, tasting table, open doorway), `kirstabal-latex-house-interior.png`.
+- **The Landing (6/6):** `landing-overview-{noon,night}.png` (`2,567` draws), `landing-piers-mouth-noon.png` (`17,635` draws with Qiblai mounted), `landing-qiblai-gap-noon.png` (`18,536` draws — Qiblai & The Landing coexist cleanly with zero overlap/seam), `landing-customs-interior.png` (`3,315` draws), `landing-serai-interior.png` (`4,087` draws).
+- Minor visual notes: coplanar floor tile Z-fight along edges of `xa_serai` / `xa_latex_house` interiors; `serai` interior camera is positioned directly behind the chandelier tree in both towns.

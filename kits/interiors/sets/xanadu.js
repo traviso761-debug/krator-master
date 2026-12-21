@@ -481,6 +481,7 @@
     bodies: [blocks(0, 0, [[30, 16, 4.4], [29.6, 15.6, 3.4], [29.6, 15.6, 3.4]], { y: 0.5, doors: [{ at: [0, 8], w: 2.8 }],
       program: [['store', 'store', 'counting_house'], ['store', 'store'], ['store', 'store']] })],
     note: 'variant 1: ground stone bay storey plus two loft storeys' });
+  L.push({ key: 'xa_harbour_warehouse#2', name: 'Harbour warehouse (timber arcade)', like: 'xa_harbour_warehouse' });
   add({ key: 'xa_customs_house', name: 'Customs house', wealth: CIVIC, types: ['civic', 'infrastructure'], lot: [22, 18],
     bodies: [stack(0, -3, 12, 8, [3.4, 3.0], { id: 'house', y: 0.4, doors: [{ at: [0, 1], w: 1.6 }],
         program: [['counting_house', 'antechamber'], ['office', 'study']] }),

@@ -58,18 +58,18 @@
   function topOf(cx, cz, w, d, hs) { let ww = w, dd = d; hs.forEach(function (h) { const k = batK(ww, h, dd); ww *= k; dd *= k; });
     return [cx - ww / 2, cx + ww / 2, cz - dd / 2, cz + dd / 2]; }
 
-  /* the caravanserai (87k buildXaSerai: W = D = 40, ranges R = 7 deep, storeys 3.4 and 3.0 on a 0.35 m plinth; the corner towers
-     5 m square centred 17.6 m out, so their bases begin 15.1 m out). The front and back ranges are planned to 14.5 m either side
-     of the middle (clear of the towers; 69e6's inset rule holds a body down to 5 m inside its block), the side ranges whole */
-  const SH2 = [3.4, 3.0], F = topOf(0, 16.5, 40, 7, SH2), S = topOf(16.5, 0, 7, 26, SH2);
-  const front = [-14.5, 14.5, F[2], F[3]], back = [-14.5, 14.5, -F[3], -F[2]], east = [S[0], S[1], S[2], S[3]], west = [-S[1], -S[0], S[2], S[3]];
+  /* the caravanserai (87k buildXaSerai: W = D = 40, ranges R1 = 5.2 deep behind a 1.8 m open stone-arched gallery, centred
+     at ±17.4, storeys 3.4 and 3.0 on a 0.35 m plinth; lengths W-3.2 = 36.8 and D-3.6 = 36.4; corner towers 5.2 m square centred
+     17.5 m out, starting 14.9 m out). Front/back ranges run ±14.5 clear of towers; side ranges run ±14.5 clear of towers. */
+  const SH2 = [3.4, 3.0], F = topOf(0, 17.4, 36.8, 5.2, SH2), S = topOf(17.4, 0, 5.12, 36.4, SH2);
+  const front = [-14.5, 14.5, F[2], F[3]], back = [-14.5, 14.5, -F[3], -F[2]], east = [S[0], S[1], -14.5, 14.5], west = [-S[1], -S[0], -14.5, 14.5];
   const serai = [
-    inset(front, 'front', { y: 0.35, hs: SH2, doors: [{ at: [0, 20], w: 3.2 }, { at: [0, 13], w: 3.2 }, { at: [-8, 13], w: 1.2 }, { at: [8, 13], w: 1.2 }],
+    inset(front, 'front', { y: 0.35, hs: SH2, doors: [{ at: [0, 20], w: 3.2 }, { at: [0, 14.8], w: 3.2 }, { at: [-8, 14.8], w: 1.2 }, { at: [8, 14.8], w: 1.2 }],
       program: [['hall', 'tavern', 'kitchen'], ['dormitory', 'bedroom']] }),
-    inset(back, 'back', { y: 0.35, hs: SH2, doors: [{ at: [-8, -13], w: 1.6 }, { at: [0, -13], w: 1.6 }, { at: [8, -13], w: 1.6 }],
+    inset(back, 'back', { y: 0.35, hs: SH2, doors: [{ at: [-8, -14.8], w: 1.6 }, { at: [0, -14.8], w: 1.6 }, { at: [8, -14.8], w: 1.6 }],
       program: [['xa_lake_store', 'shop', 'store'], ['dormitory', 'dormitory']] }),
-    inset(west, 'west', { y: 0.35, hs: SH2, doors: [{ at: [-13, -5], w: 2.4 }, { at: [-13, 5], w: 2.4 }], program: [['stable', 'stable'], ['bedroom', 'bedroom']] }),
-    inset(east, 'east', { y: 0.35, hs: SH2, doors: [{ at: [13, -5], w: 2.4 }, { at: [13, 5], w: 2.4 }], program: [['stable', 'xa_lake_store'], ['bedroom', 'study']] })];
+    inset(west, 'west', { y: 0.35, hs: SH2, doors: [{ at: [-14.8, -5], w: 2.4 }, { at: [-14.8, 5], w: 2.4 }], program: [['stable', 'stable'], ['bedroom', 'bedroom']] }),
+    inset(east, 'east', { y: 0.35, hs: SH2, doors: [{ at: [14.8, -5], w: 2.4 }, { at: [14.8, 5], w: 2.4 }], program: [['stable', 'xa_lake_store'], ['bedroom', 'study']] })];
   IX.sets.add({ set: 'xanadu-lake', title: "Xanadu: the lake's trades (kits/xanadu 87k)", culture: 'xanadu', items: [
     { key: 'xa_serai', name: 'Caravanserai', culture: 'xanadu', wealth: MID, types: ['tavern/inn', 'market/shop'], lot: [46, 46], bodies: serai,
       note: 'the gate hall through the front range; every range opens on the court; the corner towers stay solid' },

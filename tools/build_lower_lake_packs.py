@@ -38,7 +38,10 @@ GARDEN_KEYS = [
     'xa_harbour_warehouse', 'xa_mint_hall', 'xa_assessors_hall', 'xa_treasury',
     'xa_rich_a_badgir', 'xa_rich_c_badgir', 'xa_mid_a_badgir', 'xa_house_turk_a_badgir',
 ]
-XANADU_KEYS = ['xa_customs_house', 'xa_serai']
+XANADU_KEYS = [
+    'xa_customs_house', 'xa_serai', 'xa_tea_factory', 'xa_latex_house',
+    'xa_poor_b_badgir', 'xa_mid_b_badgir', 'xa_house_turk_b_badgir',
+]
 
 
 def _r3(v):
@@ -148,28 +151,31 @@ def build_temple_room_records():
 
 def main():
     only_qiblai = '--only-qiblai' in sys.argv
+    only_xanadu = '--only-xanadu' in sys.argv
     os.makedirs(KITS_OUT, exist_ok=True)
-    if not only_qiblai:
+    if not only_qiblai and not only_xanadu:
         # 1. xanadu-temples (in-memory hollow override — NEVER mutates tools/kit_pack.py!)
         kit_pack.KIT_BY_ID['xanadu-temples']['proto_opts'] = {'lit': True, 'hollow': True}
         print('=== Exporting xanadu-temples (hollow, variants=8) ===', flush=True)
         s = kit_pack.export_kit_glbs(KITS_OUT, ['xanadu-temples'], variants=8, only_keys=TEMPLES_KEYS, no_menu=True)
         print(json.dumps(s, indent=2), flush=True)
 
-    # 2. qiblai (variants=8 for all 8 spoke monasteries; --no-menu avoids unrelated qb_mod options)
-    print('=== Exporting qiblai (hollow, variants=8) ===', flush=True)
-    s = kit_pack.export_kit_glbs(KITS_OUT, ['qiblai'], variants=8, only_keys=QIBLAI_KEYS, no_menu=True)
-    print(json.dumps(s, indent=2), flush=True)
+    if not only_xanadu:
+        # 2. qiblai (variants=8 for all 8 spoke monasteries; --no-menu avoids unrelated qb_mod options)
+        print('=== Exporting qiblai (hollow, variants=8) ===', flush=True)
+        s = kit_pack.export_kit_glbs(KITS_OUT, ['qiblai'], variants=8, only_keys=QIBLAI_KEYS, no_menu=True)
+        print(json.dumps(s, indent=2), flush=True)
 
     if not only_qiblai:
-        # 3. xanadu-garden (variants=3 for xa_harbour_warehouse#0..2 and Gihon monuments/badgirs)
+        # 3. xanadu-garden (variants=3 for xa_harbour_warehouse#0..2 and Gihon/Kirstabal monuments & badgirs)
         print('=== Exporting xanadu-garden (hollow, variants=3) ===', flush=True)
         s = kit_pack.export_kit_glbs(KITS_OUT, ['xanadu-garden'], variants=3, only_keys=GARDEN_KEYS, no_menu=True)
         print(json.dumps(s, indent=2), flush=True)
 
-        # 4. xanadu (xa_customs_house, xa_serai)
-        print('=== Exporting xanadu (hollow, variants=1) ===', flush=True)
-        s = kit_pack.export_kit_glbs(KITS_OUT, ['xanadu'], variants=1, only_keys=XANADU_KEYS, no_menu=True)
+        # 4. xanadu (xa_customs_house, xa_serai, xa_tea_factory, xa_latex_house + 3 Kirstabal badgir twins)
+        # Note: those 3 badgir twins live in kits-manifest.json under 'xanadu', not 'xanadu-garden'.
+        print('=== Exporting xanadu (hollow, variants=2) ===', flush=True)
+        s = kit_pack.export_kit_glbs(KITS_OUT, ['xanadu'], variants=2, only_keys=XANADU_KEYS, no_menu=True)
         print(json.dumps(s, indent=2), flush=True)
 
     # 5. Build lower-lake-rooms.json via tools/kit_rooms.py against our newly exported GLBs
@@ -179,7 +185,7 @@ def main():
         full_rooms = os.path.join(td, 'rooms.json')
         cmd = [
             sys.executable, os.path.join(HERE, 'kit_rooms.py'),
-            'xanadu', 'qiblai',
+            'xanadu', 'xanadu-lake', 'qiblai',
             '--out', full_rooms,
             '--pack', os.path.join(KITS_OUT, 'qiblai.glb'),
             '--pack', os.path.join(KITS_OUT, 'xanadu-garden.glb'),
