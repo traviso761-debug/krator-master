@@ -198,8 +198,13 @@ reseed(590701);
   var BAS = function(i){ return shade(ROCKC[i % ROCKC.length], -0.18); };
   /* Darling's wall: dry-stone basalt, battered, with a sod coping (no wall walk: the basin's outlaws are raiders, not sappers) */
   ASSET({ key:'site_dry_wall', name:"Darling's wall (dry-stone basalt, sod coping)", family:'prop', districts:[], wealth:[0,1], w:12, d:2, h:3.6, variants:1,
-    build:function(F){ F.fr5(0,0,0, 12.04,3.2,1.9, 0, BAS(0), 'rock'); F.box(0,3.15,0, 12.04,0.4,1.5, 0, 0x5f6c34, 'thatch');
-      for(var i=0;i<6;i++) F.box(-5+i*2, 0.6+(i%3)*0.8, 0.9, 1.2,0.35,0.1, 0, BAS(i+1), 'rock'); } });
+    /* battered in depth only (a box course over a narrower one): a frustum tapers along the run too, and left a V between pieces */
+    build:function(F){ F.box(0,0,0, 12.1,1.7,1.9, 0, BAS(0), 'rock'); F.box(0,1.7,0, 12.1,1.5,1.6, 0, BAS(0), 'rock');
+      F.box(0,3.15,0, 12.1,0.4,1.5, 0, 0x5f6c34, 'thatch');
+      for(var i=0;i<6;i++) F.box(-5+i*2, 0.6+(i%3)*0.8, 0.9+(i%3===2?-0.15:0), 1.2,0.35,0.1, 0, BAS(i+1), 'rock'); } });
+  /* the corner pier where two runs of Darling's wall meet (closes the notch at the corner) */
+  ASSET({ key:'site_dry_corner', name:"Darling's wall, a corner pier", family:'prop', districts:[], wealth:[0,1], w:2.2, d:2.2, h:3.8, variants:1,
+    build:function(F){ F.box(0,0,0, 2.2,3.3,2.2, 0, BAS(1), 'rock'); F.box(0,3.25,0, 2.0,0.45,2.0, 0, 0x5f6c34, 'thatch'); } });
   /* Ostrukh's terraces: fill behind a dry-stone face, 2, 4 or 6 m high (variant) */
   ASSET({ key:'site_terrace_fill', name:'A field terrace (fill behind a dry-stone face)', family:'prop', districts:[], wealth:[0,1], w:40, d:12, h:6, variants:3,
     variantNames:['2 m', '4 m', '6 m'],

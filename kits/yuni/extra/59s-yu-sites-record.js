@@ -45,7 +45,7 @@
     site_byre: [18, 10, 5.6], site_priory: [22, 16, 11], site_courtyard_house: [16, 16, 5], site_mill: [14, 10, 6.4],
     site_chapter_house: [14, 10, 9], site_still: [16, 10, 11], site_workers_line: [24, 8, 4.4], site_felt_claim: [7, 7, 4.2],
     site_ingot_store: [12, 8, 5], site_fodder_store: [14, 8, 5.2], site_windlass_house: [12, 10, 6.4], site_bothy: [9, 8, 4],
-    site_dry_wall: [12, 2, 3.6], site_terrace_fill: [40, 12, 6], site_water: [60, 40, 0.3], site_river: [40, 14, 0.3],
+    site_dry_wall: [12, 2, 3.6], site_dry_corner: [2.2, 2.2, 3.8], site_terrace_fill: [40, 12, 6], site_water: [60, 40, 0.3], site_river: [40, 14, 0.3],
     site_quay: [40, 8, 1.2], site_qanat: [40, 4, 1.5], site_bridge: [8, 24, 1.6], site_threshing_floor: [14, 14, 0.6],
     site_pumpjack: [8, 3, 6], site_tank: [8, 8, 6], site_coal_drift: [12, 8, 6], site_spoil_tip: [20, 16, 7], site_kettles: [14, 8, 4],
     site_gantry_foot: [10, 10, 12], site_gantry_head: [12, 8, 10]
@@ -315,7 +315,7 @@
         'the leat runs on from the spring off the drawn ground and under the east wall to the cistern'] });
     var D = { group: 'darling' };
     way(S, 'road', 'road', 6, [[0, -170], [0, 170]]);
-    enclosure(S, { group: 'darling', cx: 0, cz: 0, hw: 70, hd: 60, wall: 'site_dry_wall', features: [
+    enclosure(S, { group: 'darling', cx: 0, cz: 0, hw: 70, hd: 60, wall: 'site_dry_wall', corner: 'site_dry_corner', features: [
       { side: 'n', at: 0, key: 'site_basalt_gate', role: 'gate' }, { side: 's', at: 0, key: 'site_basalt_gate', role: 'gate' }] });
     S.yards.push({ group: 'serai-yard', x0: -20, x1: 20, z0: 30, z1: 54, kind: 'open', serai: true });
     S.yards.push({ group: 'square', x0: -18, x1: 18, z0: -12, z1: 12, kind: 'open', square: true });
