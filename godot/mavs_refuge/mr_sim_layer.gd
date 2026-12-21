@@ -1131,6 +1131,11 @@ func _deal_jobs_near_home() -> void:
 				jb["work_pos"] = _slot_near(jb["work_pos"] as Vector3, i)
 				jb["work_pos_b"] = _slot_near(jb["work_pos_b"] as Vector3, i + 7919)
 				jb["pos"] = jb["work_pos"]
+			else:
+				# a workshop hand's two spots clear of the others' (within WS_SLOT_TRIES: 2.1 m, its station in reach)
+				jb["work_pos"] = _slot_free(jb["work_pos"] as Vector3, WS_SLOT_TRIES)
+				jb["work_pos_b"] = _slot_free(jb["work_pos_b"] as Vector3, WS_SLOT_TRIES)
+				jb["pos"] = jb["work_pos"]
 			jobs.append(jb)
 	if who.size() < 2:
 		return
@@ -1166,6 +1171,7 @@ const SLOT_DY_M := 2.5
 ## the spacing of the sunflower of spots round a point whose walks are full, metres (and the least gap between two
 ## traders' spots); the spots taken, by cell
 const SLOT_SUN_M := 0.75
+const WS_SLOT_TRIES := 9
 var _slot_sun := {}
 
 
@@ -1186,11 +1192,15 @@ func _slot_near(p: Vector3, salt: int) -> Vector3:
 		var slot: int = int(_rig_load.get(n2, 0))
 		_rig_load[n2] = slot + 1
 		var sa: float = TAU * (float(slot) / float(RIGGERS_A_NODE) + MavsRefugeLayout.hash2_i(n2, 149))
-		var qs: Vector3 = q + Vector3(cos(sa) * RIGGER_SLOT_R, 0.0, sin(sa) * RIGGER_SLOT_R)
-		_slot_mark(qs)
-		return qs
-	# the walks there full: the first spot of a sunflower round `p` itself (SLOT_SUN_M apart) clear of every spot taken
-	for k: int in range(64):
+		return _slot_free(q + Vector3(cos(sa) * RIGGER_SLOT_R, 0.0, sin(sa) * RIGGER_SLOT_R))
+	# the walks there full: a free spot round `p` itself
+	return _slot_free(p)
+
+
+## the first spot of a sunflower round `p` (SLOT_SUN_M apart) clear of every spot taken, taken; at most `tries` out
+## (a workshop hand stays within reach of its station); `p` itself when none is clear
+func _slot_free(p: Vector3, tries: int = 64) -> Vector3:
+	for k: int in range(tries):
 		var r3: float = SLOT_SUN_M * sqrt(float(k))
 		var a3: float = float(k) * 2.39996
 		var q3: Vector3 = p + Vector3(cos(a3) * r3, 0.0, sin(a3) * r3)
@@ -1246,7 +1256,7 @@ func _rigger_near_home(c: Dictionary) -> void:
 				var slot: int = int(_rig_load.get(n, 0))
 				_rig_load[n] = slot + 1
 				var sa: float = TAU * (float(slot) / float(RIGGERS_A_NODE) + MavsRefugeLayout.hash2_i(n, 149))
-				p = walk.pos[n] + Vector3(cos(sa) * RIGGER_SLOT_R, 0.0, sin(sa) * RIGGER_SLOT_R)
+				p = _slot_free(walk.pos[n] + Vector3(cos(sa) * RIGGER_SLOT_R, 0.0, sin(sa) * RIGGER_SLOT_R))
 		spots.append(p)
 	c["work_pos"] = spots[0]
 	c["work_pos_b"] = spots[1]
@@ -1999,7 +2009,11 @@ func _tick_slice(dt_m: float) -> void:
 
 	# 1. Workshops, Coterie Orchards/Quay & Bough-Farms produce goods (scaled by Happiness -> Worker Efficiency), only
 	# with a hand at work there (KTownWork: a hand counts once arrived at its works at WORK)
-	var present: Dictionary = KTownWork.present_by_place(citizens, clock_min)
+	# (a hand whose task ends within this slice is already on its way: not counted, so nothing is made after it leaves)
+	var present: Dictionary = {}
+	for c_w: Dictionary in citizens:
+		if str(c_w["act"]) == "WORK" and clock_min >= float(c_w["t1"]) and clock_min + dt_m < float(c_w["t_end"]):
+			present[str(c_w["place"])] = int(present.get(str(c_w["place"]), 0)) + 1
 	for ws: Dictionary in workshops:
 		var rkey: String = str(ws["recipe_key"])
 		var rec: Dictionary = RECIPES[rkey]
@@ -2450,6 +2464,7 @@ func _step_porters_sim(dt_m: float) -> void:
 			pt["moving"] = false
 			continue
 		pt["moving"] = true
+		pt["act"] = ""
 		var cr: Dictionary = pt["cr"]
 		var carry_kg: float = KTownCarry.load_kg(cr["load"] as Dictionary)
 		var leg: Dictionary = pt.get("leg", {})
@@ -2470,6 +2485,9 @@ func _step_porters_sim(dt_m: float) -> void:
 				_porter_land(pt)
 				pt["leg"] = {"to": leg["back"], "back": leg["back"], "phase": "back"}
 				pt["wait"] = PORTER_DWELL_MIN
+			elif str(leg["phase"]) == "eat":
+				_porter_eat(pt, holds.get(str(leg["hold"]), {}) as Dictionary)
+				pt["leg"] = {"to": leg["back"], "back": leg["back"], "phase": "back"}
 			elif str(leg["phase"]) == "fetch":
 				# at the hold: the load taken up here, then back to the lift top
 				_porter_take_up(pt, leg["want"] as Dictionary, holds.get(str(leg["hold"]), {}) as Dictionary, float(leg["q"]))
@@ -2479,6 +2497,12 @@ func _step_porters_sim(dt_m: float) -> void:
 				pt.erase("leg")
 				# back at the lift top or the path's end: the load set down a moment before the next stretch
 				pt["wait"] = PORTER_DWELL_MIN
+				if carry_kg > 0.01 and float(pt["s"]) >= float(pt["len"]) - 0.01:
+					# back at the path's end with a load it could not land: it stays there and tries again
+					pt["dir"] = 1.0
+				elif carry_kg < 0.01 and float(pt["s"]) <= 0.01:
+					# back at the lift top empty (from a meal): it looks at the book again, not walked up empty
+					pt["dir"] = -1.0
 			continue
 		var plen: float = float(pt["len"])
 		var dir_f: float = float(pt["dir"])
@@ -2503,9 +2527,23 @@ func _step_porters_sim(dt_m: float) -> void:
 					pt["leg"] = {"to": ms["pos"] as Vector3, "back": end_p, "phase": "out"}
 					continue
 				_porter_land(pt)
+				if KTownCarry.load_kg(cr["load"] as Dictionary) > 0.01:
+					# nowhere to set it down: it waits at the path's end with the load and tries again, not walked back
+					pt["dir"] = 1.0
+					pt["wait"] = PORTER_IDLE_MIN
+				else:
+					# the load set down: a moment at the path's end before the walk back
+					pt["wait"] = PORTER_DWELL_MIN
+			else:
+				# at the path's end with nothing: a rest before the walk back
+				pt["wait"] = PORTER_DWELL_MIN
+			if _porter_go_eat(pt, s):
+				continue
 		elif s <= 0.0:
 			s = 0.0
 			pt["dir"] = 1.0
+			if carry_kg < 0.01 and _porter_go_eat(pt, s):
+				continue
 			if carry_kg < 0.01:
 				var w2: Dictionary = {}
 				for wv: Variant in KTownCarry.wants(book):
@@ -2582,6 +2620,80 @@ func _porter_land(pt: Dictionary) -> void:
 ## how far a porter walks from its lift top to fetch an order from a hold, metres (a good kept farther off waits for
 ## the convoys, and its want stays on the book)
 const PORTER_FETCH_M := 320.0
+## a porter's meals: in these hours of the day, at least PORTER_MEAL_GAP_MIN apart (breakfast, noon, supper)
+const PORTER_MEAL_H := [[6.0, 9.0], [12.0, 14.5], [18.0, 21.0]]
+const PORTER_MEAL_GAP_MIN := 240.0
+
+
+## a meal due at either end of the run: walked to the nearest store with food, eaten there, and back; false when none
+func _porter_go_eat(pt: Dictionary, s: float) -> bool:
+	if not _porter_meal_due(pt):
+		return false
+	var hid_e: String = _porter_food_hold(pt["pos"] as Vector3)
+	if hid_e == "":
+		pt["meal_try"] = clock_min
+		return false
+	pt["s"] = s
+	pt["leg"] = {"to": (holds[hid_e] as Dictionary)["pos"] as Vector3, "back": pt["pos"], "phase": "eat", "hold": hid_e}
+	pt["wait"] = 0.0
+	return true
+
+
+func _porter_meal_due(pt: Dictionary) -> bool:
+	if clock_min - float(pt.get("ate_min", -INF)) < PORTER_MEAL_GAP_MIN or clock_min - float(pt.get("meal_try", -INF)) < 60.0:
+		return false
+	var hr: float = fposmod(clock_min / 60.0, 24.0)
+	for w: Variant in PORTER_MEAL_H:
+		if hr >= float((w as Array)[0]) and hr < float((w as Array)[1]):
+			return true
+	return false
+
+
+## the hold within PORTER_FETCH_M of `at` nearest it with a portion of food to spare (leaving 4 kg of each), or ""
+func _porter_food_hold(at: Vector3) -> String:
+	var best := ""
+	var bd: float = PORTER_FETCH_M * PORTER_FETCH_M
+	var portion: float = HUMAN_DAILY_FOOD_KG / 3.0
+	for hid_k: Variant in holds.keys():
+		var hd: Dictionary = holds[hid_k]
+		var spare: float = 0.0
+		for fg: String in FOOD_GOODS:
+			spare += maxf(0.0, float((hd["stocks"] as Dictionary).get(fg, 0.0)) - 4.0)
+		if spare < portion:
+			continue
+		var d: float = (hd["pos"] as Vector3).distance_squared_to(at)
+		if d < bd:
+			bd = d
+			best = str(hid_k)
+	return best
+
+
+## a porter's meal at a store: a portion of its food eaten there with a drink, for the meal's minutes
+func _porter_eat(pt: Dictionary, hd: Dictionary) -> void:
+	if hd.is_empty():
+		pt["meal_try"] = clock_min
+		return
+	var left: float = HUMAN_DAILY_FOOD_KG / 3.0
+	var st: Dictionary = hd["stocks"]
+	for fg: String in FOOD_GOODS:
+		if left <= 1e-4:
+			break
+		var kg: float = minf(left, maxf(0.0, float(st.get(fg, 0.0)) - 4.0))
+		if kg <= 1e-4:
+			continue
+		KTownStore.take(hd, fg, kg)
+		_book_ledger("consumed", fg, kg)
+		left -= kg
+	hd["dirty"] = true
+	if left > HUMAN_DAILY_FOOD_KG / 3.0 - 1e-4:
+		pt["meal_try"] = clock_min
+		return
+	pt["meals"] = int(pt.get("meals", 0)) + 1
+	pt["drinks"] = int(pt.get("drinks", 0)) + 1
+	pt["ate_min"] = clock_min
+	pt["ate_pos"] = pt["pos"]
+	pt["act"] = "EAT"
+	pt["wait"] = float(KGamePace.ACT_MIN.get("EAT", 20.0))
 
 
 ## the id of the hold within PORTER_FETCH_M of `at` nearest it that has a porter's order of a good (leaving 2 kg), or ""

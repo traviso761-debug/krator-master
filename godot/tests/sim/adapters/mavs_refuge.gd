@@ -10,8 +10,8 @@ extends RefCounted
 ##   (frozen as loaded: the camp is stepped by the host) and the 20 canopy porters (lift top to the Crown).
 ## - The citizens' day runs on the task chain (KTownTask): each has its own meal and drink counts (`meals`, `drinks`),
 ##   eats at home from the household's pantry and works at its works (`place`) once there. A band's meal is read off its
-##   pantry (a fall in it: its trader carries the food home from a store in a basket); the named NPCs and the porters
-##   are fed by nobody (C9 says so).
+##   pantry (a fall in it: its trader carries the food home from a store in a basket); a porter eats at a store
+##   near its lift top at meal times (`meals`, `drinks`); the named NPCs are fed by nobody (C9 says so).
 ## - Routes: everyone in town walks the layout's nav graph through KTownWalk (mr_sim_layer.gd `walk`): the canopy rings,
 ##   the spiral ramps, the Baobab lifts (a wait for the cage and its ride), the ground trails and the ferry.
 ## - Stores: a hold is bounded by its drawn containers (KTownStore: bays x the container's kg and m3), a market stall by
@@ -223,7 +223,9 @@ func person(r: Array) -> Dictionary:
 	var id := str(c["id"])
 	var p3: Vector3 = c["pos"]
 	var walking := _walking(r)
-	var act: String = ("HAUL %s" % str(c["good"])) if kind == "porter" else str(c.get("act", ""))
+	var act: String = str(c.get("act", ""))
+	if kind == "porter" and act != "EAT":
+		act = "HAUL %s" % str(c["good"])
 	var role := ""
 	var meals := 0
 	match kind:
@@ -238,11 +240,13 @@ func person(r: Array) -> Dictionary:
 			role = str(c["name"])
 		_:
 			role = _porter_role()
-	# named NPCs and porters are never fed by the sim: they eat 0 times, which C9 reports
+			meals = int(c.get("meals", 0))
+	# named NPCs are never fed by the sim: they eat 0 times, which C9 reports
 	var wp := ""
 	var drinks := meals
-	if kind == "cit":
+	if kind == "cit" or kind == "porter":
 		drinks = int(c.get("drinks", 0))
+	if kind == "cit":
 		if act == "WORK" and bool(c.get("arrived", false)):
 			wp = str(c.get("place", ""))
 	elif act == "WORK" and not walking:
@@ -524,11 +528,11 @@ func stacked() -> int:
 	return n
 
 
-## those at work, eating or drinking now, where they are
+## those at work, eating or drinking now, where they are (a porter only at its meal: its `act` is "" or "EAT")
 func users() -> Array:
 	var out: Array = []
 	for r: Array in recs:
-		if str(r[0]) == "porter" or _skip(r):
+		if _skip(r):
 			continue
 		var c: Dictionary = r[1]
 		if str(c.get("act", "")) in ["WORK", "EAT", "DRINK"] and not bool(c.get("moving", false)):
