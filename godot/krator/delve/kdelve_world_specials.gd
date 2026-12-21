@@ -60,6 +60,13 @@ func _ground_patch(S, key: String, R: float) -> void:
 	var pts: Array = []
 	var n := 36
 	var sid := str(S.site["id"]) + "-ground"
+	# the patch reaches past every cell's corners, so no yard or road slab hangs over its edge onto the grass
+	for c_v: Variant in (S.site["cells"] as Array):
+		var c: Dictionary = c_v
+		var at: Array = c.get("at", [0, 0, 0])
+		var sz: Array = c.get("size", [0, 0, 0])
+		var reach := Vector2(float(at[0]), float(at[2])).length() + Vector2(float(sz[0]), float(sz[2])).length() * 0.5 + 14.0
+		R = clampf(reach / 0.78, R, 185.0)
 	for i in range(n):
 		var a := TAU * float(i) / float(n)
 		var r := R * (0.78 + 0.22 * _h(sid, i))

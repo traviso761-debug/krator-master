@@ -80,6 +80,9 @@ func build_materials() -> Dictionary:
 	M["concrete"] = wp.call("concrete", 2.6, Vector3(0.86, 0.86, 0.84))
 	M["concreteR"] = wp.call("concreteR", 2.6, Vector3(0.9, 0.86, 0.8))
 	M["floor"] = lp.call("concrete.ancient", 2.0, Color(0.66, 0.64, 0.6))
+	# a poured floor is matt: at the old sheen its grazing reflection of the sky read blue across every room
+	(M["floor"] as ShaderMaterial).set_shader_parameter("specular_k", 0.12)
+	(M["floor"] as ShaderMaterial).set_shader_parameter("roughness_lift", 0.35)
 	M["paving"] = wp.call("paving", 2.4, Vector3(0.84, 0.82, 0.78))
 	M["roof"] = wp.call("concrete", 3.0, Vector3(0.8, 0.8, 0.78))
 	M["rubble"] = wp.call("rubbleK", 1.6, Vector3(0.85, 0.84, 0.8))
