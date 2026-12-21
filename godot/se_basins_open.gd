@@ -410,6 +410,8 @@ func _next_batch_job() -> void:
 					var p: Array = j[key]
 					j[key] = [float(p[0]) - o.x, float(p[1]), float(p[2]) - o.y]
 		_batch_jobs[nxt] = j
+		print("se_basins_open: shot %d %s eye %s at %s (less the origin), the ground settled in %d ms" % [nxt,
+			str(j.get("out", "")).get_file(), str(j.get("eye", [])), str(j.get("at", [])), _settle_ms])
 	super._next_batch_job()
 	if region == null or _batch_i >= _batch_jobs.size():
 		return
