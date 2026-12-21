@@ -514,7 +514,7 @@ func wood(T: Dictionary, R: Array, lod: Dictionary, buf: Buf) -> void:
 		if bool(has_end_child[i]):
 			rad[rad.size() - 1] = rad[rad.size() - 1] * 0.82
 		else:
-			rad[rad.size() - 1] = rad[rad.size() - 1] * 0.48
+			rad[rad.size() - 1] = rad[rad.size() - 1] * (0.82 if preset.has("dome_cap") else 0.48)
 		if p_i >= 0:
 			var pr: PackedFloat32Array = R[p_i]
 			var p_pts: PackedVector3Array = br[p_i]["pts"]
@@ -718,6 +718,8 @@ func _fitted(s: Array, seed: int) -> Dictionary:
 			for l_v: Variant in (T["leaves"] as Array):
 				var lv: Dictionary = l_v
 				lv["p"] = (lv["p"] as Vector3) * sc
+	if preset.has("dome_cap"):
+		_apply_dome_cap(T, preset["dome_cap"] as Dictionary)
 	# Deadwood snags (no_leaves) and megafauna browse lines (browse_y): complete no-op when unset
 	if bool(preset.get("no_leaves", false)):
 		T["leaves"] = []
@@ -743,6 +745,139 @@ func _fitted(s: Array, seed: int) -> Dictionary:
 						kept_lv.append(ld2)
 			T["leaves"] = kept_lv
 	return T
+
+
+## Optional convex mushroom-cap dome projection (Dracaena cinnabari umbrella basket); no-op when unset.
+func _apply_dome_cap(T: Dictionary, dc: Dictionary) -> void:
+	var br: Array = T["branches"]
+	if br.size() < 4:
+		return
+	var lv: Array = T["leaves"]
+	# Capture each leaf's offset relative to its branch anchor before warping branches
+	var leaf_offs: Array = []
+	leaf_offs.resize(lv.size())
+	for li in range(lv.size()):
+		var ld0: Dictionary = lv[li]
+		var bi0 := clampi(int(ld0.get("b", 0)), 0, br.size() - 1)
+		var bpts0: PackedVector3Array = (br[bi0] as Dictionary)["pts"]
+		var at0 := clampi(int(ld0.get("at", 0)), 0, bpts0.size() - 1)
+		leaf_offs[li] = (ld0["p"] as Vector3) - bpts0[at0]
+
+	var pts0: PackedVector3Array = (br[0] as Dictionary)["pts"]
+	var bole_top := pts0[pts0.size() - 1].y if not pts0.is_empty() else 0.0
+	var H_cur := 0.0
+	var R_cur := 0.0
+	for i in range(br.size()):
+		var bpts: PackedVector3Array = (br[i] as Dictionary)["pts"]
+		for j in range(bpts.size()):
+			var p := bpts[j]
+			if p.y > H_cur:
+				H_cur = p.y
+			var r_p := Vector2(p.x, p.z).length()
+			if r_p > R_cur:
+				R_cur = r_p
+	if H_cur < 0.05 or R_cur < 0.05:
+		return
+
+	var kids: Array = []
+	kids.resize(br.size())
+	var depth := PackedInt32Array()
+	depth.resize(br.size())
+	var max_desc := PackedInt32Array()
+	max_desc.resize(br.size())
+	for i in range(br.size()):
+		kids[i] = []
+		depth[i] = 0
+		max_desc[i] = 0
+	for i in range(1, br.size()):
+		var pi := int((br[i] as Dictionary)["parent"])
+		if pi >= 0:
+			(kids[pi] as Array).append(i)
+			depth[i] = depth[pi] + 1
+	for i in range(br.size() - 1, -1, -1):
+		var md := depth[i]
+		for k_v: Variant in (kids[i] as Array):
+			md = maxi(md, max_desc[int(k_v)])
+		max_desc[i] = md
+
+	# Step 1: radial relaxation so dichotomous boughs evenly fill the circular umbrella disc
+	var rad_pow := float(dc.get("rad_pow", 0.80))
+	for i in range(1, br.size()):
+		var bd: Dictionary = br[i]
+		var pts: PackedVector3Array = bd["pts"]
+		var pi := int(bd["parent"])
+		if pi < 0 or pts.is_empty():
+			continue
+		var p_pts: PackedVector3Array = (br[pi] as Dictionary)["pts"]
+		var at_p := clampi(int(bd["at"]), 0, p_pts.size() - 1)
+		var t_start := 0.0 if pi == 0 else float(depth[pi]) / float(maxi(1, max_desc[pi]))
+		var t_end := float(depth[i]) / float(maxi(1, max_desc[i]))
+		var denom := float(maxi(1, pts.size() - 1))
+		for j in range(pts.size()):
+			var u_t := lerpf(t_start, t_end, float(j) / denom)
+			var p := pts[j]
+			var r := Vector2(p.x, p.z).length()
+			if r > 1e-4:
+				var r_target := R_cur * pow(clampf(r / R_cur, 0.0, 1.0), rad_pow)
+				var r_new := lerpf(r, r_target, u_t)
+				var k_r := r_new / r
+				p.x *= k_r
+				p.z *= k_r
+			pts[j] = p
+		pts[0].x = p_pts[at_p].x
+		pts[0].z = p_pts[at_p].z
+		bd["pts"] = pts
+
+	# Step 2: mushroom-cap convex dome target heights (bottom-up)
+	var rim_y := float(dc.get("rim_y", 0.72))
+	var crown_y := float(dc.get("crown_y", 0.98))
+	var curve := float(dc.get("curve", 1.65))
+	var tip_dome_y := PackedFloat32Array()
+	tip_dome_y.resize(br.size())
+	tip_dome_y.fill(H_cur * crown_y)
+	for i in range(br.size() - 1, 0, -1):
+		var ck: Array = kids[i]
+		if ck.is_empty():
+			var bpts_t: PackedVector3Array = (br[i] as Dictionary)["pts"]
+			var tip_p := bpts_t[bpts_t.size() - 1]
+			var u_r := clampf(Vector2(tip_p.x, tip_p.z).length() / R_cur, 0.0, 1.0)
+			tip_dome_y[i] = H_cur * lerpf(crown_y, rim_y, pow(u_r, curve))
+		else:
+			var sum_y := 0.0
+			for k_v: Variant in ck:
+				sum_y += tip_dome_y[int(k_v)]
+			tip_dome_y[i] = sum_y / float(ck.size())
+
+	# Step 3: smooth welded height assignment (top-down)
+	for i in range(1, br.size()):
+		var bd2: Dictionary = br[i]
+		var pts2: PackedVector3Array = bd2["pts"]
+		var pi2 := int(bd2["parent"])
+		if pi2 < 0 or pts2.is_empty():
+			continue
+		var p_pts2: PackedVector3Array = (br[pi2] as Dictionary)["pts"]
+		var at_p2 := clampi(int(bd2["at"]), 0, p_pts2.size() - 1)
+		var y_start := p_pts2[at_p2].y
+		var t_end2 := float(depth[i]) / float(maxi(1, max_desc[i]))
+		var ck2: Array = kids[i]
+		var y_end := tip_dome_y[i] if ck2.is_empty() else lerpf(bole_top, tip_dome_y[i], pow(t_end2, 0.85))
+		var denom2 := float(maxi(1, pts2.size() - 1))
+		for j in range(pts2.size()):
+			var p2 := pts2[j]
+			p2.y = lerpf(y_start, y_end, float(j) / denom2)
+			pts2[j] = p2
+		bd2["pts"] = pts2
+
+	# Step 4: re-anchor every leaf onto its warped terminal tip and orient bristly outward/upward
+	for li in range(lv.size()):
+		var ld: Dictionary = lv[li]
+		var bi := clampi(int(ld.get("b", 0)), 0, br.size() - 1)
+		var bpts_l: PackedVector3Array = (br[bi] as Dictionary)["pts"]
+		var at_l := clampi(int(ld.get("at", 0)), 0, bpts_l.size() - 1)
+		var anchor := bpts_l[at_l]
+		ld["p"] = anchor + (leaf_offs[li] as Vector3) + Vector3(0.0, 0.06, 0.0)
+		var dome_n := Vector3(anchor.x * 0.25, 1.0, anchor.z * 0.25).normalized()
+		ld["h"] = ((ld["h"] as Vector3) * 0.45 + dome_n * 0.55).normalized()
 
 
 ## the main bole's [y, r, x, z] profile from foot to crown fork (for trunk clearance and cauliflory weld checks)

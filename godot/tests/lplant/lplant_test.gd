@@ -791,7 +791,7 @@ func _process(_dt: float) -> bool:
 	ok("every surveyed-biome species (%d) compiles, is deterministic, hits height/crown/LOD/tri/time budgets" % survey_total, survey_total == 31 and survey_bad.is_empty(), str(survey_bad))
 
 	# 5-stage growth progression & normalized silhouette uniqueness across all 7 surveyed namespaces
-	var srv_stg_targets := ["lb.steppe_larch", "ctb.catch_euphrates_poplar", "ctb.catch_dead_poplar", "ctb.bowl_bottle_tree", "ae.ebad_bristlecone_krummholz", "rf.cloud_beard_lantern", "rr.dalab_cork_cedar", "tb.yuni_homestead_tree", "fb.silica_snag"]
+	var srv_stg_targets := ["lb.steppe_larch", "ctb.catch_euphrates_poplar", "ctb.catch_dead_poplar", "ctb.bowl_bottle_tree", "ctb.bowl_dragons_blood", "ae.ebad_bristlecone_krummholz", "rf.cloud_beard_lantern", "rr.dalab_cork_cedar", "tb.yuni_homestead_tree", "fb.silica_snag"]
 	var srv_stg_bad: Array = []
 	for fk: String in srv_stg_targets:
 		var hs_a: Array = []
@@ -862,7 +862,8 @@ func _process(_dt: float) -> bool:
 	ok("ctb.bowl_bottle_tree is excluded by KEEP_KIT per owner ruling",
 		not ctb_sw_keys.has("bowl_bottle_tree") and ctb_sw_keys.has("bowl_dragons_blood"),
 		"ctb_keys=%s" % str(ctb_sw_keys))
-	var db_mat_m := KLPlant.new(KLPresets.by_name("ctb.bowl_dragons_blood")).build(KLPlantLib.variant_seed(7, "ctb.bowl_dragons_blood", 0))["meshes"][0] as ArrayMesh
+	var db_b := KLPlant.new(KLPresets.by_name("ctb.bowl_dragons_blood")).build(KLPlantLib.variant_seed(7, "ctb.bowl_dragons_blood", 0))
+	var db_mat_m := db_b["meshes"][0] as ArrayMesh
 	var db_arr := db_mat_m.surface_get_arrays(0)
 	var db_v: PackedVector3Array = db_arr[Mesh.ARRAY_VERTEX]
 	var db_c: PackedColorArray = db_arr[Mesh.ARRAY_COLOR]
@@ -881,9 +882,9 @@ func _process(_dt: float) -> bool:
 	for dvi2 in dbs_v.size():
 		if dbs_c[dvi2].r <= 0.99:
 			db_seed_min_leaf_y = minf(db_seed_min_leaf_y, dbs_v[dvi2].y)
-	ok("ctb.bowl_dragons_blood mature crown sits cleanly above V-candelabra trunk while seedling stays low",
-		db_min_leaf_y >= 3.4 and db_min_wood_y < 0.25 and db_seed_min_leaf_y < 2.0,
-		"min_leaf=%.2f min_wood=%.2f seed_min_leaf=%.2f" % [db_min_leaf_y, db_min_wood_y, db_seed_min_leaf_y])
+	ok("ctb.bowl_dragons_blood mature crown sits cleanly above dense dichotomous basket while seedling stays low",
+		db_min_leaf_y >= 3.4 and db_min_wood_y < 0.25 and db_seed_min_leaf_y < 2.0 and int(db_b["branches"]) >= 150,
+		"min_leaf=%.2f min_wood=%.2f seed_min_leaf=%.2f branches=%d" % [db_min_leaf_y, db_min_wood_y, db_seed_min_leaf_y, int(db_b["branches"])])
 	var db_pr: Dictionary = KLPresets.by_name("ctb.bowl_dragons_blood")
 	var jun_sh: Dictionary = KLPresets.by_name("ae.ebad_twisted_juniper").get("shader", {})
 	ok("ctb.bowl_dragons_blood uses spiky rosette cells and ae.ebad_twisted_juniper uses matte leaf_specular",

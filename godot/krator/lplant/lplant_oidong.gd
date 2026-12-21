@@ -327,6 +327,7 @@ static func stage_record(base_S: Dictionary, stage: String) -> Dictionary:
 			S.erase("browse_y")
 			S.erase("fruit")
 			S.erase("s_bole")
+			S.erase("dome_cap")
 			if S.has("trunk_lower_band"):
 				if bool(S.get("lower_band_harvest", false)):
 					S.erase("trunk_lower_band")
@@ -398,7 +399,8 @@ static func stage_record(base_S: Dictionary, stage: String) -> Dictionary:
 			S["nodes"] = int(S.get("nodes", 12)) + 1
 			if int(S.get("stems", 1)) > 1:
 				S["stems"] = int(S["stems"]) + 1
-			S["jin"] = true
+			if str(S.get("habit", "")) != "dragon":
+				S["jin"] = true
 		_:
 			S["flare"] = 1.45
 	if bool(S.get("no_leaves", false)) and (stg == "mature" or stg == "veteran"):
@@ -426,6 +428,8 @@ static func build_from_record(S: Dictionary, pname: String, sp_key: String) -> D
 		pr = _culms(S)
 	elif habit == "cone" or habit == "column":
 		pr = _cone(S)
+	elif habit == "dragon":
+		pr = _dragon(S)
 	else:
 		pr = _spread(S, habit)
 	pr["name"] = pname
@@ -460,6 +464,8 @@ static func build_from_record(S: Dictionary, pname: String, sp_key: String) -> D
 		pr["no_leaves"] = true
 	if S.has("browse_y"):
 		pr["browse_y"] = float(S["browse_y"])
+	if S.has("dome_cap"):
+		pr["dome_cap"] = S["dome_cap"]
 	if S.has("fruit"):
 		pr["fruit"] = S["fruit"]
 	pr["neutral_rand"] = true
@@ -786,6 +792,56 @@ static func _cone(S: Dictionary) -> Dictionary:
 		"wind_power": 0.1,
 		"rules": rules,
 		"end": end,
+	}
+
+
+## Dragon habit: dense alternating-plane dichotomous Y-branching basket (Dracaena cinnabari mushroom dome).
+static func _dragon(S: Dictionary) -> Dictionary:
+	var n := int(S.get("boughs", 4))
+	var lean: Array = S.get("lean", [38, 48])
+	var bole := float(S.get("bole", 2.4))
+	var forks := int(S.get("forks", 5))
+	var Hm_leaf := float(S.get("leaf_hm", lerpf(float(S["H"][0]), float(S["H"][1]), 0.5)))
+	var Hm_cur := lerpf(float(S["H"][0]), float(S["H"][1]), 0.5)
+	var lf_a := clampf(0.32 + 0.032 * Hm_leaf, 0.34, 0.95) * float(S.get("lk", 1.0))
+	var LR := "L(rr(%s,%s,23), 0)" % [_f(lf_a * 0.85), _f(lf_a * 1.18)]
+	var LT := "L(rr(%s,%s,24), 3)" % [_f(lf_a * 0.78), _f(lf_a * 1.10)]
+	var ax := "F(%s) F(%s) /(rr(0,360,2)) &(rr(1,4,3)) F(%s) " % [_f(bole * 0.36), _f(bole * 0.34), _f(bole * 0.30)]
+	for i in range(n):
+		ax += "[ /(%s + rr(-10,10,%d)) &(rr(%s,%s,%d)) B(rr(1.05,1.20,%d), 0) ] " % [
+			_f(360.0 * float(i) / float(maxi(1, n))), 10 * i + 11,
+			_f(float(lean[0])), _f(float(lean[1])), 10 * i + 12, 10 * i + 13
+		]
+	var split := "F(l) /(90 + rr(-20,20,7)) [ +(rr(24,32,1)) ^(rr(4,12,2)) B(l*0.80, o+1) ] [ -(rr(24,32,4)) ^(rr(4,12,5)) B(l*0.80, o+1) ]"
+	var rosette := "$(1) %s [ &(28) %s ] /(72) [ &(28) %s ] /(72) [ &(28) %s ] /(72) [ &(28) %s ] /(72) [ &(28) %s ]" % [LR, LT, LT, LT, LT, LT]
+	return {
+		"axiom": ax,
+		"angle": 28.0,
+		"tropism": Vector3.UP,
+		"tropism_e": 0.04,
+		"r_tip": clampf(0.038 * maxf(0.45, Hm_cur / 6.0), 0.016, 0.052),
+		"pipe_e": 2.6,
+		"r_max": float(S["rb"][1]),
+		"max_gen": forks + 3,
+		"max_modules": 36000,
+		"bark_tile": float(S.get("btile", 1.6)),
+		"leaf_cells": int(S.get("leaf_cells", 9)),
+		"leaf_aspect": 1.0,
+		"leaf_lift": 0.95,
+		"leaf_out": 0.40,
+		"leaf_fold": 0.14,
+		"leaf_sphere_n": 0.75,
+		"wind_power": 0.08,
+		"rules": {
+			"B(l,o)": [
+				{"if": "o < %d" % forks, "then": split},
+				{"if": "o >= %d" % forks, "then": "F(l*0.75) P(l)"},
+			],
+		},
+		"end": {
+			"B(l,o)": "F(l*0.6) P(l)",
+			"P(l)": rosette,
+		},
 	}
 
 
