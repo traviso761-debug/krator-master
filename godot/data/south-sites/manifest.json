@@ -131,6 +131,71 @@
       "boats": 0,
       "stations": 1,
       "setpieces": 1
+    },
+    {
+      "key": "renbo_phal",
+      "table_id": "siridesc0001",
+      "name": "R\u0113nb\u014d-Ph\u0101l \u2014 Iridescent Order Head Monastery",
+      "origin_sphere": [
+        -218857.1,
+        -50299.2
+      ],
+      "lots": 15,
+      "boats": 0,
+      "stations": 1,
+      "setpieces": 1
+    },
+    {
+      "key": "opal_ford",
+      "table_id": "sopalford01",
+      "name": "\u014cpal-Ph\u014dr\u1e0d \u2014 River Town Core",
+      "origin_sphere": [
+        -224044.5,
+        -52372.2
+      ],
+      "lots": 19,
+      "boats": 0,
+      "stations": 3,
+      "setpieces": 3
+    },
+    {
+      "key": "opal_ford_house",
+      "table_id": "sopalfordh1",
+      "name": "\u014cpal-Ph\u014dr\u1e0d \u2014 Iridescent Lowlands House",
+      "origin_sphere": [
+        -223720.0,
+        -52060.0
+      ],
+      "lots": 10,
+      "boats": 0,
+      "stations": 0,
+      "setpieces": 0
+    },
+    {
+      "key": "opal_mines",
+      "table_id": "sjuarjbku0",
+      "name": "Opal Valley Mines \u2014 Miners' Village",
+      "origin_sphere": [
+        -216610.0,
+        -49662.0
+      ],
+      "lots": 14,
+      "boats": 0,
+      "stations": 4,
+      "setpieces": 3
+    },
+    {
+      "key": "opal_adits",
+      "table_id": "sjuarjbku1",
+      "name": "Opal Valley Mines \u2014 Twin Adit Haul Yards",
+      "origin_sphere": [
+        -216551.0,
+        -48997.0
+      ],
+      "lots": 4,
+      "boats": 0,
+      "stations": 6,
+      "setpieces": 4
     }
   ]
 }

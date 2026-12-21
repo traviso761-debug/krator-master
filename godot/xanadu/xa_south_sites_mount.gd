@@ -203,7 +203,7 @@ func _site_to_scene2(xf: Transform3D, x: float, z: float) -> Vector2:
 func _bin_site_keep(S: Dictionary) -> void:
 	var laid: Dictionary = S["laid"]
 	var xf: Transform3D = S["xf"]
-	for arr_key: String in ["lots", "masonry"]:
+	for arr_key: String in ["lots", "masonry", "halls"]:
 		for L_v: Variant in (laid.get(arr_key, []) as Array):
 			var L: Dictionary = L_v
 			var lx := float(L["x"])

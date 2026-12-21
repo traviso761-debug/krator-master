@@ -742,7 +742,8 @@ func _draw_terraces(R: Dictionary) -> void:
 	var down := Vector2(float((R["down"] as Array)[0]), float((R["down"] as Array)[1]))
 	var side := Vector2(-down.y, down.x)
 	var origin := Vector3(p0.x, _h(p0), p0.y)
-	var sinter := _pbr("ground.sinter.opaline", 3.0)
+	# Warm ivory opaline travertine tint blends naturally into slope grass/rock instead of stark floating white
+	var sinter := _pbr("ground.sinter.opaline", 3.0, Color(0.90, 0.88, 0.83))
 	var water := _still(Vector3(0.10, 0.36, 0.40))
 	var V := PackedVector3Array()
 	var UV := PackedVector2Array()
@@ -752,45 +753,80 @@ func _draw_terraces(R: Dictionary) -> void:
 	var WI := PackedInt32Array()
 	const NS := 28
 	var n_pool := int(R["pools"])
+	var step_m := float(R["step"])
+
+	# 1. Grounded continuous travertine mineral apron sheet hugging the hillside beneath the entire cascade,
+	# feathered deeply into the slope (-1.35 m at outer rim) so zero pool rim ever looks like it hovers on grass.
+	var ap_na := 26
+	var ap_nc := 14
+	var ap_len := float(n_pool - 1) * step_m + 14.0
+	var ap_b := V.size()
+	for ia in ap_na + 1:
+		var t_a := float(ia) / float(ap_na)
+		var along := lerpf(-6.5, ap_len - 6.5, t_a)
+		var w_half := 9.8 + 2.4 * sin(t_a * PI) + 1.2 * sin(along * 0.22)
+		for ic in ap_nc + 1:
+			var t_c := lerpf(-1.0, 1.0, float(ic) / float(ap_nc))
+			var pa := p0 + down * along + side * (t_c * w_half)
+			var edge_a := clampf(minf(t_a, 1.0 - t_a) * 5.0, 0.0, 1.0)
+			var edge_c := 1.0 - smoothstep(0.45, 1.0, absf(t_c))
+			var deposit := edge_a * edge_c
+			var hy := _h(pa) + lerpf(-1.35, 0.16, deposit)
+			V.append(Vector3(pa.x, hy, pa.y) - origin)
+			UV.append(Vector2(t_c * 3.0, along * 0.25))
+			UV2.append(Vector2.ZERO)
+	for ia in ap_na:
+		for ic in ap_nc:
+			var i00 := ap_b + ia * (ap_nc + 1) + ic
+			var i10 := i00 + ap_nc + 1
+			# CCW from below -> outward normal +Y (matches Godot front face in _mesh: (v2-v0) x (v1-v0))
+			I.append_array([i00, i10, i00 + 1, i00 + 1, i10, i10 + 1])
+
+	# 2. Stepped rimstone pools with wide flared flowstone skirts sunk deep into the terrain (-1.5 m)
 	for k in n_pool:
 		var h := KRand.cell(SEED + 83, k, int(p0.x) & 1023)
-		var c := p0 + down * (float(k) * float(R["step"])) + side * (KRand.unit(h) - 0.5) * 5.0
+		var c := p0 + down * (float(k) * step_m) + side * (KRand.unit(h) - 0.5) * 4.4
 		var rp := lerpf(3.4, 5.4, KRand.unit(KRand.mix32(h + 1)))
-		# the pool's water at its rim's highest ground, so the rim (and nothing below it) holds it
 		var lv := _h(c)
 		for m in 12:
 			var a := TAU * float(m) / 12.0
 			lv = maxf(lv, _h(c + Vector2(cos(a), sin(a)) * rp))
-		lv += 0.3
+		lv += 0.26
 		var b := V.size()
 		for m in NS + 1:
 			var a := TAU * float(m) / float(NS)
 			var wob := 1.0 + 0.12 * sin(a * 3.0 + float(k))
 			var dir := Vector2(cos(a), sin(a))
 			var pi := c + dir * rp * wob
-			var po := c + dir * (rp * wob + 0.8)
-			# inner top, outer top, outer foot (the rim's lip overhangs a little: the sinter's flowstone)
+			var po := c + dir * (rp * wob + 0.72)
+			var p_mid := po + dir * 0.95
+			var p_foot := po + dir * 2.1
+			var hy_mid := lerpf(lv, _h(p_mid), 0.52)
+			var hy_foot := _h(p_foot) - 1.5
+			var hy_in := _h(pi) - 0.8
+			# inner top, outer top, mid flowstone shoulder, deep flared foot, inner wall foot
 			V.append(Vector3(pi.x, lv + 0.12, pi.y) - origin)
-			V.append(Vector3(po.x, lv + 0.05, po.y) - origin)
-			V.append(Vector3(po.x + dir.x * 0.5, _h(po + dir * 0.5) - 0.3, po.y + dir.y * 0.5) - origin)
-			V.append(Vector3(pi.x, _h(pi) - 0.3, pi.y) - origin)
-			for q in 4:
-				UV.append(Vector2(float(m) / 4.0, float(q) * 0.3))
+			V.append(Vector3(po.x, lv + 0.04, po.y) - origin)
+			V.append(Vector3(p_mid.x, hy_mid, p_mid.y) - origin)
+			V.append(Vector3(p_foot.x, hy_foot, p_foot.y) - origin)
+			V.append(Vector3(pi.x, hy_in, pi.y) - origin)
+			for q in 5:
+				UV.append(Vector2(float(m) / 4.0, float(q) * 0.28))
 				UV2.append(Vector2.ZERO)
 		for m in NS:
-			var r0 := b + m * 4
-			var r1 := r0 + 4
-			# top (inner -> outer), outer wall (top -> foot), inner wall (foot -> inner top)
+			var r0 := b + m * 5
+			var r1 := r0 + 5
 			I.append_array([r0, r0 + 1, r1, r1, r0 + 1, r1 + 1])
 			I.append_array([r0 + 1, r0 + 2, r1 + 1, r1 + 1, r0 + 2, r1 + 2])
-			I.append_array([r0 + 3, r0, r1 + 3, r1 + 3, r0, r1])
-		# the water: a fan at the level
+			I.append_array([r0 + 2, r0 + 3, r1 + 2, r1 + 2, r0 + 3, r1 + 3])
+			I.append_array([r0 + 4, r0, r1 + 4, r1 + 4, r0, r1])
+		# pool water fan
 		var wb := WV.size()
 		WV.append(Vector3(c.x, lv, c.y) - origin)
 		for m in NS:
 			var a := TAU * float(m) / float(NS)
 			var wob := 1.0 + 0.12 * sin(a * 3.0 + float(k))
-			var pw := c + Vector2(cos(a), sin(a)) * (rp * wob + 0.05)
+			var pw := c + Vector2(cos(a), sin(a)) * (rp * wob + 0.06)
 			WV.append(Vector3(pw.x, lv, pw.y) - origin)
 		for m in NS:
 			WI.append_array([wb, wb + 1 + ((m + 1) % NS), wb + 1 + m])
@@ -813,7 +849,8 @@ func _draw_adit(R: Dictionary) -> void:
 	root.position = Vector3(sill.x, gy, sill.y)
 	root.rotation = Vector3(0.0, yaw, 0.0)
 	add_child(root)
-	var timber := _pbr("wood.beam", 1.2, Color(0.82, 0.74, 0.66))
+	var timber := _pbr("wood.beam", 1.2, Color(0.76, 0.66, 0.56))
+	var collar := _pbr("rock.limestone.karst", 2.0, Color(0.38, 0.36, 0.34))
 	var dark := StandardMaterial3D.new()
 	dark.albedo_color = Color(0.012, 0.012, 0.014)
 	dark.roughness = 1.0
@@ -826,23 +863,36 @@ func _draw_adit(R: Dictionary) -> void:
 		mi.material_override = mat
 		mi.position = at
 		root.add_child(mi)
-	# local +z is out of the face: the drive runs into -z, its floor at the sill's ground
-	box.call("Drive", Vector3(2.6, 2.9, 9.0), Vector3(0.0, 1.45, -4.6), dark)
-	box.call("PostL", Vector3(0.32, 3.4, 0.32), Vector3(-1.45, 1.6, 0.1), timber)
-	box.call("PostR", Vector3(0.32, 3.4, 0.32), Vector3(1.45, 1.6, 0.1), timber)
-	box.call("Lintel", Vector3(3.6, 0.38, 0.42), Vector3(0.0, 3.25, 0.1), timber)
-	box.call("Cap", Vector3(3.9, 0.22, 1.2), Vector3(0.0, 3.55, -0.2), timber)
-	# the spoil: a heap of the drive's sinter and potch down the slope from the yard
+	# Heavy stone headwall & side wing walls sunk into the hillside behind the timber portal (0 seam gaps)
+	box.call("CollarL", Vector3(2.2, 5.4, 3.8), Vector3(-3.0, 1.5, -1.6), collar)
+	box.call("CollarR", Vector3(2.2, 5.4, 3.8), Vector3(3.0, 1.5, -1.6), collar)
+	box.call("CollarTop", Vector3(8.2, 1.9, 3.8), Vector3(0.0, 4.6, -1.6), collar)
+	# local +z is out of the face: the drive runs 12 m into -z, its floor at the sill's ground
+	box.call("Drive", Vector3(3.8, 3.6, 12.0), Vector3(0.0, 1.8, -6.1), dark)
+	box.call("PostL", Vector3(0.42, 4.1, 0.42), Vector3(-2.0, 1.95, 0.2), timber)
+	box.call("PostR", Vector3(0.42, 4.1, 0.42), Vector3(2.0, 1.95, 0.2), timber)
+	box.call("Lintel", Vector3(4.9, 0.48, 0.56), Vector3(0.0, 3.9, 0.2), timber)
+	box.call("Cap", Vector3(5.6, 0.28, 2.0), Vector3(0.0, 4.25, -0.25), timber)
+	# Ore-cart timber rail spur supported on a grounded stone/timber embankment pier reaching deep into the slope
+	for si in 6:
+		var lz_t := 1.0 + float(si) * 1.5
+		var wpt := sill + out * lz_t
+		var drop := maxf(0.4, gy - _h(wpt) + 1.2)
+		box.call("Pier_%d" % si, Vector3(2.8, drop, 1.55), Vector3(0.0, -drop * 0.5 + 0.02, lz_t), collar)
+		box.call("Tie_%d" % si, Vector3(2.2, 0.14, 0.24), Vector3(0.0, 0.08, lz_t), timber)
+	box.call("RailL", Vector3(0.14, 0.16, 9.2), Vector3(-0.68, 0.20, 4.8), collar)
+	box.call("RailR", Vector3(0.14, 0.16, 9.2), Vector3(0.68, 0.20, 4.8), collar)
+	# Broad grounded spoil fan spilling down the slope (base buried cleanly inside terrain)
 	var cm := CylinderMesh.new()
-	cm.top_radius = 0.6
-	cm.bottom_radius = 5.2
-	cm.height = 2.4
-	var sp := sill + out * 9.0
+	cm.top_radius = 1.4
+	cm.bottom_radius = 9.0
+	cm.height = 3.6
+	var sp := sill + out * 10.5
 	var mi := MeshInstance3D.new()
 	mi.name = "Spoil_%s" % R["id"]
 	mi.mesh = cm
-	mi.material_override = _pbr("ground.sinter.opaline", 2.0, Color(0.78, 0.74, 0.72))
-	mi.position = Vector3(sp.x, _h(sp) + 0.6, sp.y)
+	mi.material_override = _pbr("ground.sinter.opaline", 2.0, Color(0.66, 0.62, 0.58))
+	mi.position = Vector3(sp.x, _h(sp) - 0.1, sp.y)
 	add_child(mi)
 	_count("adits")
 

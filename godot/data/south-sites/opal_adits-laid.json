@@ -1,0 +1,279 @@
+{
+  "frame": {
+    "key": "opal_adits",
+    "table_id": "sjuarjbku1",
+    "name": "Opal Valley Mines \u2014 Twin Adit Haul Yards",
+    "origin_sphere": [
+      -216551.0,
+      -48997.0
+    ],
+    "rot_rad": 0.0,
+    "datum_m": 16.0,
+    "centre_local": [
+      0.0,
+      16.0,
+      0.0
+    ],
+    "mount_r": 7000.0,
+    "drop_r": 12000.0
+  },
+  "lots": [
+    {
+      "id": "oa.a0.workshop",
+      "kit": "xanadu",
+      "key": "xa_workshop",
+      "v": 0,
+      "x": -130.0,
+      "z": -74.0,
+      "ry": 0.0,
+      "w": 22.0,
+      "d": 18.0,
+      "h": 8.0,
+      "y": -9.0,
+      "y_mode": "abs"
+    },
+    {
+      "id": "oa.a0.bunk",
+      "kit": "xanadu",
+      "key": "xa_poor_a",
+      "v": 0,
+      "x": -98.0,
+      "z": -74.0,
+      "ry": 0.0,
+      "w": 18.0,
+      "d": 16.0,
+      "h": 8.0,
+      "y": -9.0,
+      "y_mode": "abs"
+    },
+    {
+      "id": "oa.a1.workshop",
+      "kit": "xanadu",
+      "key": "xa_workshop",
+      "v": 0,
+      "x": 102.0,
+      "z": 60.0,
+      "ry": 0.0,
+      "w": 22.0,
+      "d": 18.0,
+      "h": 8.0,
+      "y": 41.0,
+      "y_mode": "abs"
+    },
+    {
+      "id": "oa.a1.bunk",
+      "kit": "xanadu",
+      "key": "xa_poor_a",
+      "v": 0,
+      "x": 134.0,
+      "z": 60.0,
+      "ry": 0.0,
+      "w": 18.0,
+      "d": 16.0,
+      "h": 8.0,
+      "y": 41.0,
+      "y_mode": "abs"
+    }
+  ],
+  "boats": [],
+  "masonry": [
+    {
+      "x": -114.0,
+      "z": -96.0,
+      "w": 68.0,
+      "d": 3.4,
+      "y0": -25.0,
+      "y1": -8.9,
+      "batter": 0.14,
+      "mat": "terrace_stone"
+    },
+    {
+      "x": 118.0,
+      "z": 39.0,
+      "w": 68.0,
+      "d": 3.4,
+      "y0": 25.0,
+      "y1": 41.1,
+      "batter": 0.14,
+      "mat": "terrace_stone"
+    }
+  ],
+  "stairs": [],
+  "ways": [
+    {
+      "cls": "side",
+      "w": 4.5,
+      "pts": [
+        [
+          -114.0,
+          -56.0
+        ],
+        [
+          -40.0,
+          -24.0
+        ],
+        [
+          40.0,
+          22.0
+        ],
+        [
+          114.0,
+          74.0
+        ]
+      ]
+    }
+  ],
+  "stations": [
+    {
+      "id": "xau_horse_whim_hoist",
+      "name": "Adit0Hoist",
+      "x": -112.0,
+      "z": -55.0,
+      "ry": 0.0
+    },
+    {
+      "id": "xau_adit_ventilation_bellows",
+      "name": "Adit0Bellows",
+      "x": -134.0,
+      "z": -55.0,
+      "ry": 0.0
+    },
+    {
+      "id": "xau_rag_and_chain_pump",
+      "name": "Adit0Pump",
+      "x": -98.0,
+      "z": -55.0,
+      "ry": 0.0
+    },
+    {
+      "id": "xau_horse_whim_hoist",
+      "name": "Adit1Hoist",
+      "x": 118.0,
+      "z": 79.0,
+      "ry": 0.0
+    },
+    {
+      "id": "xau_adit_ventilation_bellows",
+      "name": "Adit1Bellows",
+      "x": 98.0,
+      "z": 79.0,
+      "ry": 0.0
+    },
+    {
+      "id": "xau_rag_and_chain_pump",
+      "name": "Adit1Pump",
+      "x": 130.0,
+      "z": 79.0,
+      "ry": 0.0
+    }
+  ],
+  "setpieces": [
+    {
+      "glb": "res://data/props/trade/guild_tool_chest.glb",
+      "root": "",
+      "name": "Adit0Tools",
+      "x": -114.0,
+      "z": -82.0,
+      "y": -9.0,
+      "ry": 0.0,
+      "box": [
+        1.0,
+        0.8,
+        0.8
+      ]
+    },
+    {
+      "glb": "res://data/props/trade/xw_powder_keg.glb",
+      "root": "",
+      "name": "Adit0Powder",
+      "x": -142.0,
+      "z": -60.0,
+      "y": -9.0,
+      "ry": 0.2,
+      "box": [
+        0.8,
+        0.9,
+        0.8
+      ]
+    },
+    {
+      "glb": "res://data/props/trade/guild_tool_chest.glb",
+      "root": "",
+      "name": "Adit1Tools",
+      "x": 118.0,
+      "z": 54.0,
+      "y": 41.0,
+      "ry": 0.0,
+      "box": [
+        1.0,
+        0.8,
+        0.8
+      ]
+    },
+    {
+      "glb": "res://data/props/trade/xw_powder_keg.glb",
+      "root": "",
+      "name": "Adit1Powder",
+      "x": 90.0,
+      "z": 74.0,
+      "y": 41.0,
+      "ry": -0.2,
+      "box": [
+        0.8,
+        0.9,
+        0.8
+      ]
+    }
+  ],
+  "halls": [],
+  "lamps": [
+    [
+      -114.0,
+      -64.0,
+      -9.0
+    ],
+    [
+      -134.0,
+      -64.0,
+      -9.0
+    ],
+    [
+      114.0,
+      70.0,
+      41.0
+    ],
+    [
+      134.0,
+      70.0,
+      41.0
+    ]
+  ],
+  "beacon_lights": [
+    {
+      "name": "Adit0Lantern",
+      "x": -114.0,
+      "y": -4.5,
+      "z": -64.0,
+      "color": [
+        1.0,
+        0.78,
+        0.42
+      ],
+      "energy": 2.4,
+      "range": 38.0
+    },
+    {
+      "name": "Adit1Lantern",
+      "x": 118.0,
+      "y": 45.5,
+      "z": 70.0,
+      "color": [
+        1.0,
+        0.78,
+        0.42
+      ],
+      "energy": 2.4,
+      "range": 38.0
+    }
+  ]
+}

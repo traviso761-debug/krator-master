@@ -12,6 +12,8 @@ extends RefCounted
 const XsLakeTownBuild := preload("res://xsphere/xs_lake_town_build.gd")
 const XaPbrMaterials := preload("res://xanadu/xa_pbr_materials.gd")
 const XaCavesOfIceTown := preload("res://xanadu/xa_caves_of_ice_town.gd")
+const XaInteriorBuilder := preload("res://xanadu/xa_interior_builder.gd")
+const XaFurnish := preload("res://xanadu/xa_furnish.gd")
 const KitDoors := preload("res://krator/kit_doors.gd")
 
 const DATA_ROOT := "res://data/south-sites"
@@ -204,6 +206,7 @@ func build(parent: Node3D, city: KratorMultikitCity, ext_height: Callable = Call
 	st["rope_bridges"] = _build_rope_bridges(parent, h_fn)
 	st["stations"] = _build_stations(parent, h_fn)
 	st["setpieces"] = _build_setpieces(parent, h_fn)
+	st["halls"] = _build_halls(parent, h_fn)
 	st["lamps"] = _build_lamp_posts(parent, h_fn)
 	var has_spoke := false
 	for L_sv: Variant in bldg_lots:
@@ -446,6 +449,24 @@ func _build_custom_masonry(parent: Node3D, h_fn: Callable) -> int:
 			cm.albedo_color = Color(0.46, 0.09, 0.08)
 			cm.roughness = 0.78
 			mat = cm
+		elif mk == "potch_rock":
+			var pm := StandardMaterial3D.new()
+			pm.albedo_color = Color(0.26, 0.24, 0.22)
+			pm.roughness = 0.94
+			mat = pm
+		elif mk == "gravel_floor":
+			var gfm := StandardMaterial3D.new()
+			gfm.albedo_color = Color(0.35, 0.32, 0.28)
+			gfm.roughness = 0.96
+			mat = gfm
+		elif mk == "opal_vein":
+			var om := StandardMaterial3D.new()
+			om.albedo_color = Color(0.18, 0.80, 0.88)
+			om.roughness = 0.16
+			om.emission_enabled = true
+			om.emission = Color(0.12, 0.66, 0.78)
+			om.emission_energy_multiplier = 1.15
+			mat = om
 		mi.material_override = mat
 		root.add_child(mi)
 	return cnt
@@ -705,6 +726,118 @@ func _build_setpieces(parent: Node3D, h_fn: Callable) -> int:
 	for p_v: Variant in cache.values():
 		if p_v != null:
 			(p_v as Node).free()
+	return cnt
+
+
+## Declarative custom architectural halls (`halls`: `[{name, x, z, y?, y_off?, ry?, w, d, h, ..., stations, glbs, props}]`)
+## built via `XaInteriorBuilder.build_hall` with sanitized GLBs (0 trimesh) and `XaFurnish` props.
+func _build_halls(parent: Node3D, h_fn: Callable) -> int:
+	var halls: Array = laid.get("halls", [])
+	if halls.is_empty():
+		return 0
+	var root := Node3D.new()
+	root.name = "Halls"
+	parent.add_child(root)
+
+	var mats: Dictionary = XaPbrMaterials.get_palette().duplicate()
+	var hlp := XaPbrMaterials.get_helper()
+	if hlp != null:
+		mats["moonglass"] = hlp.call("make_moonglass_material", 1.35, 1.4)
+	if not mats.has("turquoise_cloth"):
+		var tq := StandardMaterial3D.new()
+		tq.albedo_color = Color(0.14, 0.48, 0.47)
+		tq.roughness = 0.90
+		mats["turquoise_cloth"] = tq
+
+	var cnt := 0
+	for h_v: Variant in halls:
+		var H: Dictionary = h_v
+		var hname := str(H.get("name", "Hall_%d" % cnt))
+		var hx := float(H["x"])
+		var hz := float(H["z"])
+		var hy := float(H["y"]) if H.has("y") else (float(h_fn.call(hx, hz)) + float(H.get("y_off", 0.42)))
+		var ry := float(H.get("ry", 0.0))
+
+		var pivot := Node3D.new()
+		pivot.name = hname
+		pivot.position = Vector3(hx, hy, hz)
+		pivot.rotation = Vector3(0.0, ry, 0.0)
+		root.add_child(pivot)
+
+		var hbody := StaticBody3D.new()
+		hbody.name = hname + "_Body"
+		pivot.add_child(hbody)
+
+		var cfg := {
+			"name": hname,
+			"origin": Vector3.ZERO,
+			"w": float(H.get("w", 18.0)),
+			"d": float(H.get("d", 12.0)),
+			"h": float(H.get("h", 5.8)),
+			"plinth_depth": float(H.get("plinth_depth", 5.0)),
+			"cols_x": int(H.get("cols_x", 5)),
+			"cols_z": int(H.get("cols_z", 4)),
+			"back_wall": str(H.get("back_wall", "north")),
+			"step_sides": H.get("step_sides", ["south"]),
+			"side_wainscot": bool(H.get("side_wainscot", true)),
+			"roof_tiers": int(H.get("roof_tiers", 2)),
+			"floor_mat": str(H.get("floor_mat", "marble_floor")),
+			"plinth_mat": str(H.get("plinth_mat", "slate_wall")),
+			"pillar_mat": str(H.get("pillar_mat", "alabaster")),
+			"wall_mat": str(H.get("wall_mat", "slate_wall")),
+			"mural_mat": str(H.get("mural_mat", "moonglass")),
+			"beam_mat": str(H.get("beam_mat", "timber_beam")),
+			"soffit_mat": str(H.get("soffit_mat", "ganch_plaster")),
+			"roof_mat": str(H.get("roof_mat", "celadon_roof")),
+			"trim_mat": str(H.get("trim_mat", "bronze_trim")),
+			"dado_mat": str(H.get("dado_mat", "teal_tile")),
+			"carpet_mat": str(H.get("carpet_mat", "turquoise_cloth")),
+		}
+		XaInteriorBuilder.build_hall(pivot, hbody, cfg, mats)
+
+		for st_v: Variant in (H.get("stations", []) as Array):
+			var S: Dictionary = st_v
+			var spos := Vector3(float(S.get("x", 0.0)), float(S.get("y", 0.03)), float(S.get("z", 0.0)))
+			var sry := float(S.get("ry", 0.0))
+			var rig: Node3D = KratorHeroStationRig.make(str(S["id"]), Transform3D(Basis(Vector3.UP, sry), spos))
+			if rig != null:
+				rig.name = str(S.get("name", str(S["id"])))
+				pivot.add_child(rig)
+
+		for g_v: Variant in (H.get("glbs", []) as Array):
+			var G: Dictionary = g_v
+			var proto: Node3D = XaCavesOfIceTown.extract_glb_node(str(G["glb"]), str(G.get("root", "")))
+			if proto == null:
+				continue
+			XaInteriorBuilder.sanitize_runtime_gltf(proto)
+			proto.name = str(G.get("name", "HallGlb"))
+			var gpos := Vector3(float(G.get("x", 0.0)), float(G.get("y", 0.03)), float(G.get("z", 0.0)))
+			var gry := float(G.get("ry", 0.0))
+			proto.position = gpos
+			proto.rotation = Vector3(0.0, gry, 0.0)
+			pivot.add_child(proto)
+			var bxa: Array = G.get("box", [1.2, 1.0, 1.0])
+			var cs := CollisionShape3D.new()
+			var bs := BoxShape3D.new()
+			bs.size = Vector3(float(bxa[0]), float(bxa[1]), float(bxa[2]))
+			cs.shape = bs
+			cs.transform = Transform3D(Basis(Vector3.UP, gry), gpos + Vector3(0.0, bs.size.y * 0.5, 0.0))
+			hbody.add_child(cs)
+
+		var prop_recs: Array = []
+		for p_v: Variant in (H.get("props", []) as Array):
+			var P: Dictionary = p_v
+			prop_recs.append({
+				"key": str(P["key"]),
+				"x": float(P.get("x", 0.0)),
+				"y": float(P.get("y", 0.03)),
+				"z": float(P.get("z", 0.0)),
+				"ry": float(P.get("ry", 0.0)),
+			})
+		if not prop_recs.is_empty():
+			var fz := XaFurnish.new()
+			fz.draw(pivot, prop_recs, hname + "_Props", false, 80.0)
+		cnt += 1
 	return cnt
 
 

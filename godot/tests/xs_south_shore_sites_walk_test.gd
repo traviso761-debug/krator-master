@@ -89,7 +89,7 @@ func _initialize() -> void:
 	south_mount = XaSouthSitesMount.new()
 	south_mount.set("auto", false)
 	var ss_ok := bool(south_mount.call("setup", region, anchor, table))
-	ok("XaSouthSitesMount setup all 10 island & south-shore sites", ss_ok and (south_mount.get("sites") as Array).size() == 10,
+	ok("XaSouthSitesMount setup all 15 island, south-shore & Opal Valley sites", ss_ok and (south_mount.get("sites") as Array).size() == 15,
 		"sites=%d cuts=%d" % [(south_mount.get("sites") as Array).size(), (south_mount.get("cut_records") as Array).size()])
 
 	var all_cuts: Array = (region.get("town_cuts") as Array).duplicate()
@@ -263,6 +263,16 @@ func _run_audits() -> void:
 			[[0, 198], [0, 165], [0, 136], [0, 108]]],
 		["tempest", "House of the Tempest: Outer Muster -> Utse Stair -> Inner Talus Court -> Monastery",
 			[[0, 108], [0, 64], [0, 42], [0, 34], [0, 28]]],
+		["renbo_phal", "Rēnbō-Phāl: Lower Court -> Hall of the Bow -> Upper Sanctuary Stair",
+			[[-26, 62], [-26, 56], [-26, 50], [-26, 62], [12, 62], [12, 72], [12, 88], [12, 92]]],
+		["opal_ford", "Ōpal-Phōrḍ: Main Crossroads -> Waterfront Road -> Wharf Crane",
+			[[-60, 0], [0, 0], [0, 36], [0, 68]]],
+		["opal_ford_house", "Ōpal-Phōrḍ House: Forecourt -> OpalFordHallOfTheBow",
+			[[0, 42], [16, 22], [38, 22], [38, 32], [38, 38]]],
+		["opal_mines", "Opal Valley Mines: Crossroads -> OpalMinesAssayHall",
+			[[-24, 0], [0, 0], [0, 38], [24, 38], [24, 32], [24, 26]]],
+		["opal_adits", "Opal Valley Mines Adits: Adit 0 Bench Walk",
+			[[-114, -64], [-114, -58], [-126, -58]]],
 	]
 
 	var only_site := ""

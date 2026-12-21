@@ -120,4 +120,35 @@
 ## 8. Files Changed / Added in This Branch
 - Prior mount commit (`000dcf027`): `godot/krator/multikit_city.gd`, `godot/xsphere/xs_lake_town_build.gd`, `godot/xanadu/xa_south_sites_town.gd`, `godot/xanadu/xa_lightwall_mount.gd`, `godot/xanadu_open.gd`, `godot/tests/xs_south_shore_sites_walk_test.gd`, `godot/tests/xanadu_open_perf.gd`, `tools/build_south_shore_sites_godot.py`, `godot/data/south-sites/*`, `settlements/lightwall/world/lay_town.js`, `godot/xanadu/xa_lightwall_town.gd`, `godot/tests/xanadu_lightwall_test.gd`, `godot/data/lightwall/town-*`, `openworld/xanadu-sphere/handoffs/RESULT-GEMINI-SOUTH.md`
 - Interiors commit (`1325dae5e`): `godot/xanadu_open.gd`, `godot/xsphere/xs_lake_town_build.gd`, `godot/xanadu/xa_furnish.gd`, `godot/xanadu/xa_south_sites_town.gd`, `godot/xanadu/xa_lightwall_town.gd`, `godot/tests/xanadu_lightwall_test.gd`, `godot/tests/xs_south_shore_sites_walk_test.gd`, `tools/build_south_shore_sites_godot.py`, `godot/data/south-sites/{manifest.json,strongwall-laid.json,tempest-laid.json}`, `settlements/lightwall/world/lay_town.js`, `godot/data/lightwall/town-{laid.json,ground.json,ground.bin}`, `openworld/xanadu-sphere/handoffs/RESULT-GEMINI-SOUTH.md`
-- As-built commit: `godot/tests/xa_asbuilt_probe.gd`, `godot/tests/xa_south_asbuilt_live_test.gd`, `settlements/{strongwall,tempest,lightwall}/asbuilt/godot/{FINDINGS.md,findings.json}`, `openworld/xanadu-sphere/handoffs/RESULT-GEMINI-SOUTH.md`
+- As-built commit (`64460d38b`): `godot/tests/xa_asbuilt_probe.gd`, `godot/tests/xa_south_asbuilt_live_test.gd`, `settlements/{strongwall,tempest,lightwall}/asbuilt/godot/{FINDINGS.md,findings.json}`, `openworld/xanadu-sphere/handoffs/RESULT-GEMINI-SOUTH.md`
+
+## 9. Wave 2 — Opal Valley South Sites (`10 → 15` South Sites)
+- **Declarative custom halls & flora keep-out:**
+  - Added `_build_halls()` in `godot/xanadu/xa_south_sites_town.gd` (`XaInteriorBuilder.build_hall`, sanitized GLBs with `0` trimesh, hero stations, `XaFurnish` props, `turquoise_cloth` material fallback).
+  - Added `potch_rock`, `gravel_floor`, and glowing iridescent `opal_vein` materials to `_build_custom_masonry()` in `godot/xanadu/xa_south_sites_town.gd`.
+  - Added `"halls"` to `_bin_site_keep()` in `godot/xanadu/xa_south_sites_mount.gd`.
+- **5 Opal Valley sites generated (`tools/build_south_shore_sites_godot.py` → `godot/data/south-sites/`):**
+  1. **`renbo_phal` (`siridesc0001`):** Rēnbō-Phāl — Iridescent Order Head Monastery (`[-218857.1, -50299.2]`, Turquoise spoke, `15` lots, `6` hollow, `534` furniture, `1` custom moonglass `RenboPhalHallOfTheBow`, `spoke_recolored=114`). Dry SE bench (`lz >= 16`); river-plunging overlook stair removed and both chortens/gate seated cleanly on the flat bench.
+  2. **`opal_ford` (`sopalford01`):** Ōpal-Phōrḍ — River Town Core (`[-224044.5, -52372.2]`, `19` lots, `17` hollow, `549` furniture, `3` stations, `3` setpieces, `min_perp=98.7 m` clear of the Opal Cataract gorge).
+  3. **`opal_ford_house` (`sopalfordh1`):** Ōpal-Phōrḍ — Iridescent Lowlands House (`OF.HOUSE`, `[-223720.0, -52060.0]`, Turquoise spoke, `10` lots including `opal-ford:of_college_range_m` & `of_cell_range`, `298` furniture, `OpalFordHallOfTheBow`, `spoke_recolored=80`, `min_perp=182.2 m` clear of cataract gorge).
+  4. **`opal_mines` (`sjuarjbku0`):** Opal Valley Mines — Miners' Village & Open-Cast Opal Pit (`[-216610.0, -49662.0]`, `14` lots, `8` hollow, `194` furniture, `OpalMinesAssayHall`, `xa_quarry_yard`, `0` overlaps, `>= 102.6 m` clear of `middlebed.sinter.0`, `>= 266.1 m` clear of `sinter.1`, shifted `42 m` north of `xd.river.18`). Features a 3-bench open-cast pit (`[-94, -46]`, `-100.5 → -104.5 → -108.5 → -112.5 m`) with solid stepped `potch_rock` bench decks, glowing exposed `opal_vein` seams, walkable haul ramp/stair, spoil heaps, `tungang:gz-adit` + `gz-dark-adit` mineshaft portals, `MinesPitHoist`, and `MinesAditBellows`.
+  5. **`opal_adits` (`sjuarjbku1`):** Twin Black-Opal Adit Haul Yards (`[-216551.0, -48997.0]`, `4` lots, `4` hollow, `44` furniture, `6` terrain-seated hero stations, `4` setpieces, `>= 277.1 m` clear of sinters).
+- **Grounded sinter terraces & beefed-up uphill adits (`godot/xanadu/xa_opal_sites.gd`):**
+  - `_draw_terraces()`: continuous terrain-hugging travertine mineral apron (feathered `-1.35 m` at outer edge), flared flowstone skirts sunk `-1.5 m` into the slope, warm-ivory tint, and clean pool rims (no hovering bowls, no stray overflow spikes).
+  - `_draw_adit()`: enlarged `3.8 × 3.6 × 12 m` dark drive, battered stone headwall collar sunk into hillside, heavy timber portal frame, ore-cart rail spur on grounded stone piers, and broad grounded spoil fan.
+- **Wave 2 Pack-Level As-Built Probes (`xa_asbuilt_probe.gd`, `P = 0` across all 30 evaluations):**
+  - `settlements/iridescent/asbuilt/godot/FINDINGS.md`: 5 units, 56 rooms, 504 pieces (`H=14, D=0, R=0, U=14, P=0, F=6`).
+  - `settlements/opal-ford/asbuilt/godot/FINDINGS.md`: 17 units, 120 rooms, 725 pieces (`H=30, D=6, R=22, U=28, P=0, F=9`).
+  - `settlements/xanadu-works/asbuilt/godot/FINDINGS.md`: 8 units, 34 rooms, 176 pieces (`H=5, D=0, R=0, U=4, P=0, F=0`).
+- **Wave 2 Verification Results (post pit & sinter edits):**
+  - `--check-only`: **0 errors**
+  - `godot/tests/xs_south_shore_sites_walk_test.gd -- --only-south`: **44 PASS, 0 FAIL** (all 15 South Sites + all 3 custom halls walked)
+  - `godot/tests/xa_south_asbuilt_live_test.gd`: **32 PASS, 0 FAIL** (all Wave 1 + Wave 2 checks, hall `gap=0.000`, `0` trimesh, `0` locked doors, all 4 `opal_mines` + 6 `opal_adits` stations seated, all river/cataract/sinter clearances pass)
+  - `godot/tests/xa_furnish_test.gd`: **55 passed, 0 failed**
+  - `godot/tests/xanadu_opal_test.gd -- --drawn --no-grass`: **18 passed, 0 failed** in `task-1620` (re-run in `task-1654` built all 13 `xa_opal_sites` cleanly before pre-existing headless `atmos_wx_host.gd:262` exit crash)
+- **Visually Inspected RTX Screenshots (`shots/south-wave2/`, git-ignored):**
+  - `renbo_phal_overview_fix.png`, `renbo_phal_hall_interior.png`
+  - `opal_ford_overview.png`, `opal_ford_street.png`
+  - `opal_ford_house_overview.png`, `opal_ford_house_hall.png`
+  - `opal_mines_overview_v4.png`, `opal_mines_pit_closeup_v5.png`, `opal_mines_hall_interior.png`, `opal_mines_sinter_closeup_v5.png`
+  - `opal_adits_overview.png`, `opal_adits_portal_closeup_v4.png`

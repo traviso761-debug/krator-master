@@ -198,6 +198,7 @@ func _run() -> void:
 	await _audit_strongwall()
 	await _audit_tempest()
 	await _audit_lightwall()
+	await _audit_wave2_opal_valley()
 	print("\n=== SOUTH AS-BUILT LIVE AUDIT: %d PASS, %d FAIL ===" % [passes, fails])
 	quit(0 if fails == 0 else 1)
 
@@ -484,3 +485,131 @@ func _audit_lightwall() -> void:
 
 	nd.free()
 	lw_mount.set("node", null)
+
+
+func _audit_wave2_opal_valley() -> void:
+	var lip := Vector2(-223639.1, -52198.8)
+	var gdir := Vector2(-0.677, -0.736)
+	var s0 := Vector2(-216534.2, -49781.0)
+	var s1 := Vector2(-216643.5, -49348.0)
+
+	var specs := [
+		{"key": "renbo_phal", "hall": "RenboPhalHallOfTheBow", "hall_y": -124.0 + 0.42, "aisle": [Vector3(-26.0, 1.0, 58.0), Vector3(-26.0, 1.0, 50.0)]},
+		{"key": "opal_ford", "hall": "", "hall_y": -444.0, "aisle": []},
+		{"key": "opal_ford_house", "hall": "OpalFordHallOfTheBow", "hall_y": -406.0 + 0.42, "aisle": [Vector3(38.0, 1.0, 30.0), Vector3(38.0, 1.0, 38.0)]},
+		{"key": "opal_mines", "hall": "OpalMinesAssayHall", "hall_y": -100.5 + 0.42, "aisle": [Vector3(24.0, 1.0, 33.0), Vector3(24.0, 1.0, 25.0)]},
+		{"key": "opal_adits", "hall": "", "hall_y": 16.0, "aisle": []},
+	]
+
+	for sp: Dictionary in specs:
+		var skey := str(sp["key"])
+		var S: Dictionary = south_mount.call("site_of", skey)
+		if S.is_empty():
+			ok("Wave2 %s present" % skey, false, "missing")
+			continue
+		var pin_sc: Vector2 = S["pin"]
+		region.call("rebase_to", pin_sc.x, pin_sc.y)
+		south_mount.call("mount_now", skey)
+		var nd := S["node"] as Node3D
+		var xf: Transform3D = S["xf"]
+		var laid: Dictionary = S["laid"]
+		var built: Dictionary = ((south_mount.get("stats") as Dictionary)["built"] as Dictionary).get(skey, {})
+		var mid := xf * (S["centre_local"] as Vector3)
+		region.call("collide_now", Vector3(mid.x, 0.0, mid.z))
+		await physics_frame
+		await physics_frame
+		var space := anchor.get_world_3d().direct_space_state
+
+		# 1. Mount, 0 massing, 0 trimesh in custom nodes, unlocked doors, furniture count
+		var tm := _count_trimesh(nd.get_node_or_null("Halls")) + _count_trimesh(nd.get_node_or_null("Setpieces")) + _count_trimesh(nd.get_node_or_null("HeroStations"))
+		var bldgs := nd.get_node_or_null("Buildings")
+		var drig: Dictionary = bldgs.get_meta("door_rig", {}) if (bldgs != null and bldgs.has_meta("door_rig")) else {}
+		var locked_n := 0
+		for e_v: Variant in (drig.get("doors", []) as Array):
+			var e: Dictionary = e_v
+			if bool(e.get("locked", false)) or bool((e.get("rec", {}) as Dictionary).get("locked", false)):
+				locked_n += 1
+		var fpieces := int(built.get("furniture_pieces", 0))
+		ok("Wave2 [%s]: mounted, 0 massing, 0 trimesh, 0 locked doors, furniture>0" % skey,
+			nd != null and int(built.get("massing_lots", -1)) == 0 and tm == 0 and locked_n == 0 and fpieces > 0,
+			"lots=%d mass=%d tm=%d locked=%d furn=%d halls=%d" % [
+				int(built.get("lots_placed", 0)), int(built.get("massing_lots", -1)), tm, locked_n, fpieces, int(built.get("halls", 0))])
+
+		# 2. Custom hall floor/headroom/aisle check
+		var hname := str(sp["hall"])
+		if hname != "":
+			var hn := nd.find_child(hname, true, false) as Node3D
+			var hy := float(sp["hall_y"])
+			var hx := hn.position.x if hn != null else 0.0
+			var hz := hn.position.z if hn != null else 0.0
+			var h_dn := _ray_down(space, xf, hx, hz, hy + 1.5, hy - 1.5)
+			var fy := _hit_local_y(h_dn)
+			var f_gap := absf((hy + 0.03) - fy) if not is_nan(fy) else 999.0
+			var up_q := PhysicsRayQueryParameters3D.create(
+				anchor.to_global(xf * Vector3(hx, hy + 0.25, hz)),
+				anchor.to_global(xf * Vector3(hx, hy + 3.25, hz)))
+			var up_hit := space.intersect_ray(up_q)
+			var aisle_arr: Array = sp["aisle"]
+			var a_hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(
+				anchor.to_global(xf * ((aisle_arr[0] as Vector3) + Vector3(0.0, hy, 0.0))),
+				anchor.to_global(xf * ((aisle_arr[1] as Vector3) + Vector3(0.0, hy, 0.0)))))
+			ok("Wave2 [%s]: hall %s floor flush, headroom>=3m, aisle clear" % [skey, hname],
+				hn != null and f_gap <= 0.15 and up_hit.is_empty() and a_hit.is_empty(),
+				"gap=%.3f up_clear=%s aisle_clear=%s" % [f_gap, str(up_hit.is_empty()), str(a_hit.is_empty())])
+
+		# 3. Hero stations seated (excluding each station's own CollisionObject3D RIDs)
+		var st_bad := []
+		var st_n := 0
+		for st_arr_node: Node in [nd.get_node_or_null("HeroStations")]:
+			if st_arr_node == null:
+				continue
+			for ch: Node in st_arr_node.get_children():
+				if not (ch is Node3D):
+					continue
+				st_n += 1
+				var c3 := ch as Node3D
+				var excl := _rids_in(c3)
+				var hd := _ray_down(space, xf, c3.position.x, c3.position.z, c3.position.y + 0.8, c3.position.y - 2.0, excl)
+				var sy := _hit_local_y(hd)
+				var gap := absf(c3.position.y - sy) if not is_nan(sy) else 999.0
+				if gap > 0.25:
+					st_bad.append("%s(gap=%.2f)" % [c3.name, gap])
+		if st_n > 0:
+			ok("Wave2 [%s]: %d outdoor hero stations seated (<=0.25 m)" % [skey, st_n],
+				st_bad.is_empty(), str(st_bad))
+
+		# 4. Geographic non-overlap / landmark clearance invariants
+		var fr: Dictionary = laid.get("frame", {})
+		var ox := float((fr.get("origin_sphere", [0.0, 0.0]) as Array)[0])
+		var oz := float((fr.get("origin_sphere", [0.0, 0.0]) as Array)[1])
+		var lots_arr: Array = laid.get("lots", [])
+		if skey == "renbo_phal":
+			var bad_lz := 0
+			for L_v: Variant in lots_arr:
+				var L: Dictionary = L_v
+				if not bool(L.get("garden", false)) and float(L["z"]) < 16.0:
+					bad_lz += 1
+			ok("Wave2 [renbo_phal]: all building lots on SE bench (lz>=16, NW river clear)", bad_lz == 0, "bad=%d" % bad_lz)
+		elif skey in ["opal_ford", "opal_ford_house"]:
+			var bad_g := 0
+			var min_p := 9999.0
+			for L_v: Variant in lots_arr:
+				var L: Dictionary = L_v
+				var r := Vector2(ox + float(L["x"]), oz + float(L["z"])) - lip
+				var along := r.dot(gdir)
+				var perp := absf(-r.x * gdir.y + r.y * gdir.x)
+				if along >= -10.0 and along <= 420.0:
+					min_p = minf(min_p, perp)
+					if perp < 62.0:
+						bad_g += 1
+			ok("Wave2 [%s]: all lots clear of Opal Cataract gorge" % skey, bad_g == 0, "bad=%d min_perp=%.1f" % [bad_g, min_p])
+		elif skey in ["opal_mines", "opal_adits"]:
+			var min_s := 9999.0
+			for L_v: Variant in lots_arr:
+				var L: Dictionary = L_v
+				var wp := Vector2(ox + float(L["x"]), oz + float(L["z"]))
+				min_s = minf(min_s, minf(wp.distance_to(s0), wp.distance_to(s1)))
+			ok("Wave2 [%s]: all lots >=60 m clear of both middlebed sinters" % skey, min_s >= 60.0, "min_dist=%.1f m" % min_s)
+
+		nd.free()
+		S["node"] = null
