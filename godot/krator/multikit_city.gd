@@ -195,7 +195,7 @@ func ensure_kit(kit_id: String) -> bool:
 		kmat_report = _upgrade_kit_scene_materials(scene, state, tex_dirs, repo_root, kit_id)
 		kit_fams[kit_id] = kmat_report.get("_fams", {})
 		kmat_report.erase("_fams")
-		for mk in ["ms_prefetch", "ms_make", "ms_apply", "ms_winds", "ms_set", "ms_twosided", "ms_basemat"]:
+		for mk in ["ms_prefetch", "ms_make", "ms_apply", "ms_winds", "ms_set", "ms_twosided", "ms_basemat", "ms_imp", "ms_get"]:
 			km["materials." + mk.substr(3)] = kmat_report.get(mk, 0)
 	_lap(km, "materials")
 
@@ -203,6 +203,7 @@ func ensure_kit(kit_id: String) -> bool:
 	# the surfaces' arrays from the import data (a copy each: the import data's own arrays are shared), not read back from
 	# the renderer; --kit-gpu-arrays reads them back as before (the A/B)
 	var imp := {} if OS.get_cmdline_user_args().has("--kit-gpu-arrays") else importer_meshes(state)
+	_lap(km, "importer_meshes")
 	var us_arr := 0
 	var us_crease := 0
 	var us_uv := 0
@@ -1035,7 +1036,10 @@ static func _upgrade_kit_scene_materials(scene: Node, state: GLTFState, tex_dirs
 	var us_set := 0
 	var us_two := 0
 	var us_base := 0
+	var t_imp := Time.get_ticks_usec()
 	var imp := importer_meshes(state)   # the winding read from the import data, not back from the renderer
+	out["ms_imp"] = (Time.get_ticks_usec() - t_imp) / 1000
+	var us_get := 0
 	# each mesh once: a mesh several nodes share was set again at every one of them, and each surface_set_material tells
 	# every node using the mesh (its changed signal), so a much-shared mesh cost its users squared (xanadu.glb's apply: 55 s
 	# of its pack's load, 2026-12-21). The second visit found its surfaces already swapped: it changed nothing
@@ -1057,7 +1061,9 @@ static func _upgrade_kit_scene_materials(scene: Node, state: GLTFState, tex_dirs
 			var mixed_wind := KratorKmat.winds_against(mesh, 1500, imp.get(mesh, null)) > 0.005
 			us_wind += Time.get_ticks_usec() - tw
 			for s in mesh.get_surface_count():
+				var tg := Time.get_ticks_usec()
 				var m := mesh.surface_get_material(s)
+				us_get += Time.get_ticks_usec() - tg
 				if m != null and swap.has(m):
 					var nm: ShaderMaterial = swap[m]
 					if mixed_wind and nm.shader == KratorKmat.LIB:
@@ -1096,6 +1102,7 @@ static func _upgrade_kit_scene_materials(scene: Node, state: GLTFState, tex_dirs
 	out["ms_set"] = us_set / 1000
 	out["ms_twosided"] = us_two / 1000
 	out["ms_basemat"] = us_base / 1000
+	out["ms_get"] = us_get / 1000
 	out["_fams"] = fams
 	return out
 
