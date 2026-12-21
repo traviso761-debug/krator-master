@@ -79,7 +79,7 @@ func build_materials() -> Dictionary:
 	M["white"] = wp.call("white", 2.4, Vector3(0.95, 0.95, 0.94))
 	M["concrete"] = wp.call("concrete", 2.6, Vector3(0.86, 0.86, 0.84))
 	M["concreteR"] = wp.call("concreteR", 2.6, Vector3(0.9, 0.86, 0.8))
-	M["floor"] = wp.call("paving", 2.0, Vector3(0.78, 0.78, 0.76))
+	M["floor"] = lp.call("concrete.ancient", 2.0, Color(0.66, 0.64, 0.6))
 	M["paving"] = wp.call("paving", 2.4, Vector3(0.84, 0.82, 0.78))
 	M["roof"] = wp.call("concrete", 3.0, Vector3(0.8, 0.8, 0.78))
 	M["rubble"] = wp.call("rubbleK", 1.6, Vector3(0.85, 0.84, 0.8))
