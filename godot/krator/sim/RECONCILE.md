@@ -95,32 +95,32 @@ system is missing, which is a finding too.
 
 | Rule | Esper | Longsong | Loj Twenny | Skywatch | B. Port | Erewhon | Girder | Mav's | Pinnacle |
 |---|---|---|---|---|---|---|---|---|---|
-| P1 pace | PASS | PASS | **FAIL 1** | **FAIL 1** | **FAIL 1** | **FAIL 1** | **FAIL 1** | **FAIL 1** | **FAIL 1** |
+| P1 pace | PASS | PASS | **FAIL 1** | **FAIL 1** | **FAIL 1** | **FAIL 1** | **FAIL 1** | PASS | **FAIL 1** |
 | H1 day fixed | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | H2 two clocks | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| C1 teleport | PASS | PASS | PASS | PASS | **FAIL 2** | PASS | **FAIL 12928** | **FAIL 43412** | **FAIL 35824** |
-| C6a stuck walking | PASS | PASS | PASS | PASS | **FAIL 20** | PASS | **FAIL 72** | **FAIL 20** | **FAIL 315** |
+| C1 teleport | PASS | PASS | PASS | PASS | **FAIL 2** | PASS | **FAIL 12928** | **FAIL 4** | **FAIL 35824** |
+| C6a stuck walking | PASS | PASS | PASS | PASS | **FAIL 20** | PASS | **FAIL 72** | **FAIL 11** | **FAIL 315** |
 | C6b walking share | **FAIL 1** | PASS | PASS | PASS | MISS | MISS | **FAIL 1** | **FAIL 1** | **FAIL 1** |
-| C7 work | PASS | PASS | PASS | PASS | PASS | PASS | **FAIL 60** | **FAIL 520** | **FAIL 18** |
+| C7 work | PASS | PASS | PASS | PASS | PASS | PASS | **FAIL 60** | PASS | **FAIL 18** |
 | C8 off bed | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | C8 housed past beds | PASS | PASS | PASS | PASS | PASS | **FAIL 1** | **FAIL 1** | **FAIL 1** | **FAIL 1** |
-| C9 meals | PASS | **FAIL 1** | PASS | PASS | **FAIL 50** | **FAIL 12** | **FAIL 2288** | **FAIL 11044** | **FAIL 7800** |
+| C9 meals | PASS | **FAIL 1** | PASS | PASS | **FAIL 50** | **FAIL 12** | **FAIL 2288** | **FAIL 217** | **FAIL 7800** |
 | C10 seats | PASS | PASS | PASS | MISS | MISS | MISS | PASS | PASS | PASS |
-| C11 stacked | PASS | PASS | PASS | MISS | **FAIL 4246** | MISS | **FAIL 108391** | **FAIL 216931** | **FAIL 405349** |
+| C11 stacked | PASS | PASS | PASS | MISS | **FAIL 4246** | MISS | **FAIL 108391** | **FAIL 102618** | **FAIL 405349** |
 | I1 lost | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| I2 teleport | PASS | **FAIL 84** | PASS | **FAIL 649** | **FAIL 2060** | **FAIL 47** | **FAIL 1765** | **FAIL 440** | **FAIL 1068** |
-| I3 used remote | PASS | **FAIL 792** | PASS | **FAIL 6** | PASS | **FAIL 38** | **FAIL 240** | **FAIL 1767** | **FAIL 1493** |
+| I2 teleport | PASS | **FAIL 84** | PASS | **FAIL 649** | **FAIL 2060** | **FAIL 47** | **FAIL 1765** | **FAIL 431** | **FAIL 1068** |
+| I3 used remote | PASS | **FAIL 792** | PASS | **FAIL 6** | PASS | **FAIL 38** | **FAIL 240** | **FAIL 136** | **FAIL 1493** |
 | I4 over containers | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| I4 no containers | PASS | PASS | PASS | PASS | **FAIL 69748** | **FAIL 7774** | **FAIL 11326** | **FAIL 31065** | **FAIL 9085** |
+| I4 no containers | PASS | PASS | PASS | PASS | **FAIL 69748** | **FAIL 7774** | **FAIL 11326** | PASS | **FAIL 9085** |
 | I4 holding assumed | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | I5 cart over | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| I5 no mass limit | PASS | PASS | PASS | PASS | **FAIL 3131** | **FAIL 204** | **FAIL 6336** | **FAIL 6624** | **FAIL 6336** |
+| I5 no mass limit | PASS | PASS | PASS | PASS | **FAIL 3131** | **FAIL 204** | **FAIL 6336** | PASS | **FAIL 6336** |
 | I7 conjured | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | G1 ungoverned | PASS | PASS | PASS | PASS | **FAIL 11** | PASS | **FAIL 1** | **FAIL 1** | **FAIL 1** |
 | S1 no spoilage | PASS | PASS | PASS | PASS | MISS | MISS | PASS | PASS | PASS |
-| M1 money books | PASS | PASS | PASS | PASS | **FAIL 1** | **FAIL 1** | **FAIL 1** | **FAIL 1** | **FAIL 1** |
-| T1 trade | PASS | PASS | PASS | PASS | **FAIL 1** | **FAIL 1** | **FAIL 1** | **FAIL 1** | **FAIL 1** |
-| **Total (of 25)** | 24 / 1 / 0 | 22 / 3 / 0 | 24 / 1 / 0 | 20 / 3 / 2 | 11 / 11 / 3 | 12 / 9 / 4 | 10 / 15 / 0 | 10 / 15 / 0 | 10 / 15 / 0 |
+| M1 money books | PASS | PASS | PASS | PASS | **FAIL 1** | **FAIL 1** | **FAIL 1** | PASS | **FAIL 1** |
+| T1 trade | PASS | PASS | PASS | PASS | **FAIL 1** | **FAIL 1** | **FAIL 1** | PASS | **FAIL 1** |
+| **Total (of 25)** | 24 / 1 / 0 | 22 / 3 / 0 | 24 / 1 / 0 | 20 / 3 / 2 | 11 / 11 / 3 | 12 / 9 / 4 | 10 / 15 / 0 | 15 / 10 / 0 (7b) | 10 / 15 / 0 |
 
 (Totals are passed / failed / missing.)
 
@@ -576,7 +576,7 @@ The audit comes first, so every later step is measured. Each step keeps every to
      | Skywatch | no (sections) | yes | yes | no | yes | yes | yes |
      | Longsong (`oidong/ov_monastery_sim.gd`, `_econ.gd`) | yes | yes | yes | yes | yes | no (meals by time since fed) | yes |
      | Girder | no | yes | yes | no | no | no | no |
-     | Mav's Refuge | no | no | no | no | no | no | no |
+     | Mav's Refuge (7b, `claude/recon7b-mavs-refuge-f78538`) | yes | yes | yes | yes | yes | yes (pressure meters) | yes |
      | Pinnacle Rock (Girder's sim) | no | no | no | no | no | no | no |
      | Loj Twenny | no | KMoney | no | no | no | instance meters | no |
      | Kautoa, Valapo | no | KMoney | no | no | no | no | no |
@@ -656,6 +656,41 @@ The audit comes first, so every later step is measured. Each step keeps every to
    - `table`: the effects (`skill`, `power`, `tier_step`, `dark`, `mods`, `culture`), replacing `KTownWork.NEUTRAL`.
    Two gaps for 7b, not fixed here: Esper and Kautoa never read `TOWN_PORTER_MPS` (their laden porters walk at 1.43
    m/s, not 1.2); Pinnacle Rock reads nothing from KGamePace.
+   **7b, Mav's Refuge (2026-12-18, `claude/recon7b-mavs-refuge-f78538`).** Mav's (`mavs_refuge/mr_sim_layer.gd`) brought
+   through steps 3 to 6 and onto the chain, on its own adapter (`tests/sim/adapters/mavs_refuge.gd`, no longer Girder's):
+   - **Stores (3).** Each hold a `KTownStore` store, its bays of its container kind (`piece_rule`) sized to its goods at the
+     layout density and drawn as that many; deposits and takes through `put`/`take` and `room_for`. A market stall holds
+     what its bed lays of its good's cargo (`instantiate_cargo`, `sync_cargo`; `stall_room`), a bed that cannot say kept
+     at an assumed 32 kg.
+   - **Money (4).** KMoney accounts as Girder's (treasury, the market's till, the Yuni enclave's purse, a purse a household
+     and band, the player's); coin from outside minted (canoe exports, the moot's toll, the camp's levy), coin leaving
+     burned (the safe-conduct gift); the enclave's royalty paid owed-up in whole hundredths; market dues to the till, the
+     till closed daily (`KTownMoney.day_close`); the player's barter through KTrade.
+   - **Walk and places (5).** `KTownWalk` on Mav's nav graph, a Baobab lift costing half its round trip waited plus the
+     ride; named NPCs, nomads and citizens walk routes. Beds dealt one each by `KTownPlaces` (the coterie and the
+     canopy), a household's home its first member's bed.
+   - **Carriers, needs, work (6).** Convoys `KTownCarry` teams (their beasts' pack kg), porters `porter` carriers on the one
+     order book (a standing want a stall for its room; they load, unload and wait at the lift top); a citizen's errand
+     basket a carrier of 18 kg. Pressure meters (`c.nd`, 0 to 100) on `KTownNeeds`; production only with a hand there
+     (`KTownWork.present_by_place`, `crew_share`); the workshops' hands dealt round them in turn.
+   - **The chain (7).** `KTownTask` (night, drink, eat, work, social, rest), `meal_policy("pressure")`, acts for
+     `ACT_MIN`: a drink where one stands; the meals to come before bed packed at waking and at each home meal and eaten
+     at the work; supper at home; the pantry short, an errand to the nearest store (a stall, else a kitchen hold, both a
+     sale paying the till's dues), a portion eaten there and the rest carried home. The day shift keeps company near home
+     in the evening; a hauler changes spot once a shift.
+   - **Deleted or replaced:** `_withdraw_from_any_hold` (now `_withdraw_nearest_hold`, for the order book); the citizens'
+     hour-window poses (now `_step_citizens` on the chain); the households' meal batch for citizens (the nomads keep
+     theirs) and the stall/hold restock teleport for them; the hourly eat, drink and socialize decay; the loose
+     `money` writes (royalty, exports, toll, gift, levy) and the camp's direct treasury edits; the porters' always-walking
+     loop; modulo bed and workshop dealing.
+   - **Audit**, two days, the base (2c2593bfe) and this step in one checkout: 11 / 14 / 0 to 15 / 10 / 0. C1 43400 to 4,
+     C6a 20 to 11, C7 520 to PASS, C9 5452 to 217, C11 234916 to 102618, I2 465 to 431, I3 791 to 136, I4 no containers,
+     I5 no mass limit, M1 and T1 to PASS; C8 housed (362 without a bed of their own, 398 before) and G1 as before.
+     **Walking 30.9%** (the base 30.3%, with 43,400 jumps; C6b fails on both). `ktown_test` 235 / 0; `mavs_refuge_test`
+     39 / 0; `mavs_refuge_society_party_test` 10 / 0; `mavs_refuge_sim_test` 13 / 1, the one the crowd-pool line, which
+     fails on the base too (a headless run lays no crowd figures).
+   - Left: the walking share (homes in the canopy, work on the Crown: two long legs a day); G1 (no governor); the rest
+     beds; the porters' stall hand-over (their path ends up to 39 m from the stall).
 8. **The thin layers.** Lizardmen and Warden take the shared crowd and books when they get a real economy; until then
    they are marked as display only.
 
