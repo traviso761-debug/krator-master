@@ -57,11 +57,21 @@ static func _collect(n: Node, xf: Transform3D, out: Array) -> void:
 	if n is Node3D:
 		here = xf * (n as Node3D).transform
 	if n is MeshInstance3D and (n as MeshInstance3D).mesh != null:
-		var m: Mesh = (n as MeshInstance3D).mesh
+		var m: Mesh = _with_lods((n as MeshInstance3D).mesh)
 		# the part keeps its own translation out: its origin is its own base, the caller places it
 		out.append({"mesh": m, "xform": Transform3D(here.basis, Vector3.ZERO), "aabb": m.get_aabb(), "name": n.name})
 	for c in n.get_children():
 		_collect(c, here, out)
+
+
+## the scan with its LODs generated (a boulder is 50-70 thousand vertices: the renderer drops to a coarse one by screen size)
+static func _with_lods(m: Mesh) -> Mesh:
+	var im := ImporterMesh.new()
+	for si in m.get_surface_count():
+		im.add_surface(m.surface_get_primitive_type(si), m.surface_get_arrays(si), [], {}, m.surface_get_material(si))
+	im.generate_lods(25.0, 60.0, [])
+	var out := im.get_mesh()
+	return out if out != null and out.get_surface_count() > 0 else m
 
 
 static func part_count(asset: String) -> int:
