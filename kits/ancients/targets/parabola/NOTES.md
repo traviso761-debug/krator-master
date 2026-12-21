@@ -1,5 +1,11 @@
 # Parabola — notes
 
+> **SUPERSEDED (the owner, 2026-12-21).** The Bowl arcology at px 970,1186 (`scyeauyek7`) is now **Ruinsgate**, a second
+> Arckibuz whose core blew, cut into a bench on the flank (`settlements/ruinsgate/PLAN.md`). This dish is retired to an
+> unplaced kit target, as Arcbeam's was: the page, the plan and the test stay as a showcase, nothing places it. What
+> these notes settled for the site (the 450 people, the Izani customs post and caravanserai, the west side down, the rain
+> lake, the bore's portal, the orchard) carries over to Ruinsgate.
+
 The Bowl's arcology (owner, 2026-11-11: design A of `openworld/ANCIENT-NETWORK.md` section 8.11, on the branch
 `claude/ancient-network-9cc3e7`). A city that was a solar furnace. It stands at scale model 5.1 px 970,1186: 1 716 m,
 15 degC mean, 314 mm of rain, on the Bowl's south-west rim near the Godsgate, over the Bowl's salt floor and Mantis's
