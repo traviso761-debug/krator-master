@@ -709,9 +709,16 @@ The audit comes first, so every later step is measured. Each step keeps every to
 
      Pinnacle's climbs walked rather than jumped took its teleports from 3,681 to 3 and its walking from 26.4% to
      41.2% (the straight line up the mesa is a long walk; the graph, once checked, is the cure).
-     Left: walking still over 15% (people live 0.5-1 km from their work by the routes; the graph's detours, Girder's
-     towers above all); I3's remainder is the hourly tool wear and beast feed taken from holds nobody stands at;
-     G1 is the governor's step. Girder's own test reads the muster of the rural people who live in the vale and five
+     **The follow-up (2026-12-20).** The town's upkeep (tool wear, beast feed, worn clothes, the ale) is owed
+     (`_dues`, capped at two days) and paid only out of a works' hold with a hand standing within 30 m of it
+     (`DUES_REACH_M`), never taken from every store; and a household is dealt its beds near the mean of its members'
+     works, the rest of it next to the first (`KTownPlaces.bed_take_near`), not in list order. Girder: I3 16 to 3,
+     walking 20.3% to 18.9%, 21 / 4 as before. Pinnacle: I3 110 to 42 (all at the run's first hour, day 2 18:16),
+     walking 41.2% to 38.1%, C7 6 to 4, C11 20 to 18, C1 3 to 6 (company walks at 9 m a minute), C9 20 to 21; 19 / 6.
+     Left: walking still over 15% (Girder's routes and their detours, its towers above all; Pinnacle's straight line up
+     the mesa until its graph is checked); G1 is the governor's step. Pinnacle's test fails its lamp panes (fewer than
+     90) where the Beast Riders kit pack (`data/kits/*.glb`, git-ignored) is missing: the panes are cast on the kit's
+     drawn house fronts. Girder's own test reads the muster of the rural people who live in the vale and five
      need bars.
 8. **The thin layers.** Lizardmen and Warden take the shared crowd and books when they get a real economy; until then
    they are marked as display only.

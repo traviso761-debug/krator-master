@@ -268,5 +268,23 @@ func bed_take(home: String) -> int:
 	return -1 if fb.is_empty() else int(fb.pop_front())
 
 
+## the free bed of a home nearest pos (bed_pos[i] is bed i's position), -1 when it has none left: a household dealt beds
+## near its work rather than in list order (Girder's people lived 0.5-1 km from their works)
+func bed_take_near(home: String, pos: Vector3, bed_pos: Array) -> int:
+	var fb: Array = _beds_free.get(home, [])
+	if fb.is_empty():
+		return -1
+	var best_j := 0
+	var best_d := INF
+	for j in range(fb.size()):
+		var d: float = (bed_pos[int(fb[j])] as Vector3).distance_squared_to(pos)
+		if d < best_d:
+			best_d = d
+			best_j = j
+	var bi := int(fb[best_j])
+	fb.remove_at(best_j)
+	return bi
+
+
 func beds_left(home: String) -> int:
 	return (_beds_free.get(home, []) as Array).size()

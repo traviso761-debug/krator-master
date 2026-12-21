@@ -295,7 +295,7 @@ func _run() -> void:
 		int(arch_stats.get("occupancy_windows", 0)) >= 90
 		and pr_lit_eve > pr_lit_night
 		and pr_dark_night > pr_lit_night,
-		"eve=%d 02:30=%d/%d" % [pr_lit_eve, pr_lit_night, pr_dark_night])
+		"windows=%d eve=%d 02:30=%d/%d" % [int(arch_stats.get("occupancy_windows", 0)), pr_lit_eve, pr_lit_night, pr_dark_night])
 
 	var MRTerrainRef := preload("res://mavs_refuge/mr_terrain_trees.gd")
 	var keepout_ok: bool = MRTerrainRef._is_flora_keepout(layout, 0.0, 0.0) and MRTerrainRef._is_flora_keepout(layout, 0.0, 740.0)

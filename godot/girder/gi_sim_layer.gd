@@ -155,6 +155,12 @@ var _cargo_vis_acc: float = 0.0
 var _room_light_acc: float = 99.0
 var _hourly_acc_min: float = 0.0
 var _daily_acc_min: float = 0.0
+## the town's upkeep owed (good -> [kg, tag]): tool wear, beast feed, worn clothes, the ale; paid only from a hold where a
+## hand is working (the herder feeds at the pen, the smith wears his tools at the forge), never from an empty store
+var _dues: Dictionary = {}
+## a hand pays the upkeep out of its works' hold only within this reach of it (an orchard's store at its farmhouse is
+## not the orchard)
+const DUES_REACH_M: float = 30.0
 var _room_residents: Dictionary = {}
 
 var named_npcs: Array[Dictionary] = []
@@ -1554,14 +1560,24 @@ func _tick_slice(dt_m: float) -> void:
 
 	# 1. The works make, each only while a hand is at its post (KTownWork: arrived and at WORK)
 	var present := {}
+	var hands_at := {}
 	for p_c: Dictionary in host_people():
 		if str(p_c["act"]) == "WORK" and str(p_c["phase"]) == "do" and str(p_c["place"]) != "":
 			present[str(p_c["place"])] = int(present.get(str(p_c["place"]), 0)) + 1
+			if bool(p_c.get("moving", false)):
+				continue
+			if not hands_at.has(str(p_c["place"])):
+				hands_at[str(p_c["place"])] = []
+			(hands_at[str(p_c["place"])] as Array).append(p_c["pos"] as Vector3)
 	for ws: Dictionary in workshops:
 		var share: float = KTownWork.crew_share(float(present.get(str(ws["id"]), 0)), 1.0)
 		if share <= 0.0:
 			continue
 		var hd: Dictionary = holds[str(ws["hold_id"])]
+		for hp: Vector3 in (hands_at.get(str(ws["id"]), []) as Array):
+			if hp.distance_to(hd["pos"] as Vector3) <= DUES_REACH_M:
+				_pay_dues(hd)
+				break
 		for rkey_v: Variant in (ws.get("recipes", [ws["recipe_key"]]) as Array):
 			_produce(ws, hd, RECIPES[str(rkey_v)], float((RECIPES[str(rkey_v)] as Dictionary)["rate_hr"]) * eff_mult * dt_hr * share)
 
@@ -1579,8 +1595,8 @@ func _tick_slice(dt_m: float) -> void:
 	if _daily_acc_min >= 1440.0:
 		_daily_acc_min -= 1440.0
 		for cg: String in CLOTHES_GOODS:
-			_consume_world_hold_good(cg, 1.05, "wear")
-		_consume_world_hold_good("fungus_ale", 2.0, "ale")
+			_owe(cg, 1.05, "wear", 2.1)
+		_owe("fungus_ale", 2.0, "ale", 4.0)
 		# the day's close: the market's till past its float to the treasury (Girder pays no town wages)
 		KTownMoney.day_close(kmoney, [MARKET_TILL], TREASURY, [], {"float": TILL_FLOAT}, _pay)
 		if corpses != null:
@@ -1627,10 +1643,10 @@ func _step_hourly_audits(hrs: float) -> void:
 				metrics["spoiled_kg"] = float(metrics["spoiled_kg"]) + sp_kg
 				hd["dirty"] = true
 
-	_consume_world_hold_good("grain", 0.90 * BEAST_LOW_G_FEED * hrs, "beast_feed")
-	_consume_world_hold_good("roasted_meat", 0.45 * BEAST_LOW_G_FEED * hrs, "beast_feed")
+	_owe("grain", 0.90 * BEAST_LOW_G_FEED * hrs, "beast_feed", 0.90 * BEAST_LOW_G_FEED * 48.0)
+	_owe("roasted_meat", 0.45 * BEAST_LOW_G_FEED * hrs, "beast_feed", 0.45 * BEAST_LOW_G_FEED * 48.0)
 	for tg: String in TOOL_GOODS:
-		_consume_world_hold_good(tg, 0.14 * hrs, "wear")
+		_owe(tg, 0.14 * hrs, "wear", 0.14 * 48.0)
 
 	var alpha: float = clampf(hrs / 72.0, 0.01, 0.25)
 	for g: String in GOODS:
@@ -1656,6 +1672,34 @@ func _step_hourly_audits(hrs: float) -> void:
 		var avg_h: float = sum_hap / float(sampled)
 		metrics["avg_happiness"] = snappedf(avg_h, 0.1)
 		metrics["worker_efficiency"] = snappedf(sum_eff / float(sampled), 0.01)
+
+
+## owe an upkeep, at most cap_kg (two days' worth: a good the town lacks does not pile a debt it then eats at once)
+func _owe(good: String, kg: float, tag: String, cap_kg: float) -> void:
+	var cur: Array = _dues.get(good, [0.0, tag])
+	cur[0] = minf(float(cur[0]) + kg, cap_kg)
+	_dues[good] = cur
+
+
+## pay what the town owes out of one worked hold
+func _pay_dues(hd: Dictionary) -> void:
+	if _dues.is_empty():
+		return
+	var st: Dictionary = hd["stocks"]
+	for g_v: Variant in _dues.keys():
+		var due: Array = _dues[g_v]
+		var g: String = str(g_v)
+		var cur: float = float(st.get(g, 0.0))
+		if float(due[0]) <= 1e-4 or cur <= 2.0:
+			continue
+		var take: float = KTownStore.take(hd, g, minf(float(due[0]), cur - 1.5))
+		due[0] = float(due[0]) - take
+		(ledger[g] as Dictionary)["consumed"] = float((ledger[g] as Dictionary)["consumed"]) + take
+		if str(due[1]) == "beast_feed":
+			metrics["beast_feed_kg"] = float(metrics["beast_feed_kg"]) + take
+		elif str(due[1]) == "wear":
+			metrics["wear_kg"] = float(metrics["wear_kg"]) + take
+		hd["dirty"] = true
 
 
 func _consume_world_hold_good(good: String, want_kg: float, tag: String) -> void:
@@ -1986,18 +2030,59 @@ func _host_beds() -> void:
 		else:
 			homes.append("rural")
 	places.beds_open(homes)
+	var bed_pos: Array = []
+	for bd_p: Variant in beds:
+		bed_pos.append((bd_p as Dictionary)["pos"] as Vector3)
 	var away := 0
 	var sleepers: Array = []
 	sleepers.append_array(named_npcs)
 	sleepers.append_array(town_porters)
-	sleepers.append_array(citizens)
-	for c: Dictionary in sleepers:
+	# citizens household by household, each near where its members work (the first member's bed nearest the mean of
+	# their works, the rest nearest that bed, so a household sleeps together and its pantry is at hand)
+	var near_of: Array = []
+	near_of.resize(sleepers.size())
+	var dealt := {}
+	for hh: Dictionary in households:
+		var sum := Vector3.ZERO
+		var n := 0
+		for m_v: Variant in (hh["members"] as Array):
+			var wid := str((citizens[int(m_v)] as Dictionary).get("ws", ""))
+			if wid != "" and _ws_by_id.has(wid):
+				sum += (_ws_by_id[wid] as Dictionary)["pos"] as Vector3
+				n += 1
+		for m2_v: Variant in (hh["members"] as Array):
+			var mc0: Dictionary = citizens[int(m2_v)]
+			near_of.append(sum / float(n) if n > 0 else null)
+			sleepers.append(mc0)
+			dealt[int(m2_v)] = true
+	for ci0: int in range(citizens.size()):
+		if not dealt.has(ci0):
+			var c0: Dictionary = citizens[ci0]
+			var w0 := str(c0.get("ws", ""))
+			near_of.append((_ws_by_id[w0] as Dictionary)["pos"] as Vector3 if w0 != "" and _ws_by_id.has(w0) else null)
+			sleepers.append(c0)
+	var last_hh: Variant = null
+	var anchor := Vector3.ZERO
+	for si: int in range(sleepers.size()):
+		var c: Dictionary = sleepers[si]
 		var key := "town"
 		if str(c.get("zone", "town")) == "rural":
 			key = _site_key(c)
-		var bi: int = places.bed_take(key)
-		if bi < 0 and key.begins_with("site:"):
-			bi = places.bed_take("rural")
+		var bi := -1
+		if near_of[si] != null:
+			var hh_c: Variant = c.get("hh", null)
+			var same_hh: bool = hh_c != null and last_hh != null and is_same(hh_c, last_hh)
+			var want: Vector3 = anchor if same_hh else near_of[si]
+			bi = places.bed_take_near(key, want, bed_pos)
+			if bi < 0 and key.begins_with("site:"):
+				bi = places.bed_take_near("rural", want, bed_pos)
+			if bi >= 0 and not same_hh:
+				anchor = bed_pos[bi]
+			last_hh = hh_c
+		else:
+			bi = places.bed_take(key)
+			if bi < 0 and key.begins_with("site:"):
+				bi = places.bed_take("rural")
 		if bi < 0:
 			c["away"] = true
 			c["bed"] = -1
