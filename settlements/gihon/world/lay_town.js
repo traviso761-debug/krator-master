@@ -17,20 +17,41 @@ const path = require('path');
 const ROOT = path.resolve(__dirname, '..', '..', '..');
 const SURVEY_DIR = path.join(ROOT, 'godot', 'data', 'lower-lake-survey');
 const LAKE_KITS = path.join(ROOT, 'godot', 'data', 'xanadu-lake', 'kits');
+const LL_KITS = path.join(SURVEY_DIR, 'kits');
+const LL_KEYS = new Set([
+  'xa_grand_temple_gold', 'xa_monastery_white', 'xa_monastery_violet',
+  'xa_harbour_warehouse', 'xa_mint_hall', 'xa_assessors_hall', 'xa_treasury',
+  'xa_rich_a_badgir', 'xa_rich_c_badgir', 'xa_mid_a_badgir', 'xa_house_turk_a_badgir',
+  'xa_customs_house', 'xa_serai',
+]);
 
 /* Load canonical Gihon modules */
 const { dims: srcDims } = require(path.join(ROOT, 'settlements', 'gihon', 'test-gh-load.js'));
 
 /* Load authoritative baked prototype packs in xanadu-lake/kits */
-function loadPack(kid) {
-  const p = path.join(LAKE_KITS, kid + '.glb.json');
+function loadPack(dir, kid) {
+  const p = path.join(dir, kid + '.glb.json');
   return fs.existsSync(p) ? (JSON.parse(fs.readFileSync(p, 'utf8')).prototypes || {}) : {};
 }
 const PACK_ORDER = ['xanadu-citadel', 'xanadu-garden', 'xanadu', 'qiblai'];
 const PACKS = {};
-for (const kid of PACK_ORDER) PACKS[kid] = loadPack(kid);
+const LL_PACKS = {};
+for (const kid of PACK_ORDER) {
+  PACKS[kid] = loadPack(LAKE_KITS, kid);
+  LL_PACKS[kid] = loadPack(LL_KITS, kid);
+}
 
 function resolveProto(key, v) {
+  if (LL_KEYS.has(key)) {
+    for (const kid of PACK_ORDER) {
+      const P = LL_PACKS[kid] || {};
+      const want = key + '#' + (v | 0);
+      if (P[want]) return { kit: kid, key, v: v | 0, p: P[want], ll: true };
+      if (P[key + '#0']) return { kit: kid, key, v: 0, p: P[key + '#0'], ll: true };
+      const alt = Object.keys(P).find(k => k.startsWith(key + '#'));
+      if (alt) return { kit: kid, key, v: +alt.split('#')[1] || 0, p: P[alt], ll: true };
+    }
+  }
   const cands = [key];
   if (key.endsWith('_badgir')) cands.push(key.replace(/_badgir$/, ''));
   if (key === 'xa_fort_wall') cands.push('xa_slate_wall');
@@ -38,10 +59,10 @@ function resolveProto(key, v) {
     for (const kid of PACK_ORDER) {
       const P = PACKS[kid];
       const want = ck + '#' + (v | 0);
-      if (P[want]) return { kit: kid, key: ck, v: v | 0, p: P[want] };
-      if (P[ck + '#0']) return { kit: kid, key: ck, v: 0, p: P[ck + '#0'] };
+      if (P[want]) return { kit: kid, key: ck, v: v | 0, p: P[want], ll: false };
+      if (P[ck + '#0']) return { kit: kid, key: ck, v: 0, p: P[ck + '#0'], ll: false };
       const alt = Object.keys(P).find(k => k.startsWith(ck + '#'));
-      if (alt) return { kit: kid, key: ck, v: +alt.split('#')[1] || 0, p: P[alt] };
+      if (alt) return { kit: kid, key: ck, v: +alt.split('#')[1] || 0, p: P[alt], ll: false };
     }
   }
   return null;
@@ -222,6 +243,7 @@ function rotFromGH(ryGH) {
 }
 
 const lots = [];
+const llLots = [];
 const gardenLots = [];
 const boats = [];
 const missing = new Set();
@@ -230,11 +252,11 @@ function pushLot(rawKey, rawV, u, v, ry, yOpt, extra) {
   const res = resolveProto(rawKey, rawV);
   if (!res) { missing.add(rawKey); return null; }
   const isGarden = !!(extra && extra.garden);
-  const targetArr = isGarden ? gardenLots : lots;
+  const targetArr = isGarden ? gardenLots : (res.ll ? llLots : lots);
   const gy = Hcut(u, v);
   const y = yOpt != null ? yOpt : gy;
   const rec = Object.assign({
-    id: (extra && extra.id) || ('gh.lot.' + targetArr.length),
+    id: (extra && extra.id) || ('gh.lot.' + (lots.length + llLots.length + gardenLots.length)),
     kit: res.kit,
     key: res.key,
     v: res.v,
@@ -418,18 +440,32 @@ for (let u = -420; u <= 300; u += 48) {
   lamps.push({ x: r3(u), z: 16, ry: Math.PI });
 }
 
-/* 8. Sultan's Mint stations + wharf crane placed inside the real Forbidden City Mint Hall & Lake Gate Quay */
-const mintLot = lots.find(l => l.id === 'gh.fc.mint');
-const mx = mintLot ? mintLot.x : 220, mz = mintLot ? mintLot.z : 880;
-const heroStations = [
-  { id: 'xau_mint_rolling_mill', x: r3(mx + 1.6), z: r3(mz - 4.8), ry: 0.0, y_ref: FC_Y + 0.45 },
-  { id: 'xau_mint_blank_cutter', x: r3(mx - 1.6), z: r3(mz - 5.4), ry: 0.0, y_ref: FC_Y + 0.45 },
-  { id: 'xau_mint_annealing_furnace', x: r3(mx + 8.9), z: r3(mz - 0.2), ry: -Math.PI * 0.5, y_ref: FC_Y + 0.45 },
-  { id: 'xau_mint_blanching_vats', x: r3(mx - 7.6), z: r3(mz + 5.6), ry: 0.0, y_ref: FC_Y + 0.45 },
-  { id: 'gihon_fifth_bullion_scale', x: r3(mx - 4.0), z: r3(mz + 1.0), ry: 0.0, y_ref: FC_Y + 0.45 },
-  { id: 'gihon_qud_coin_press', x: r3(mx + 4.2), z: r3(mz + 1.8), ry: 0.0, y_ref: FC_Y + 0.45 },
-  { id: 'gihon_opal_barge_wharf_crane', x: 7.0, z: -8.5, ry: Math.PI, y_ref: QUAY_Y },
-];
+/* 8. Sultan's Mint stations + wharf crane placed inside the real Forbidden City Mint Hall & Assessors' Hall (floor y=+1.2 m!) */
+const mintLot = lots.concat(llLots).find(l => l.id === 'gh.fc.mint');
+const assLot = lots.concat(llLots).find(l => l.id === 'gh.fc.assessors');
+const lotWorld = (L, lx, lz) => {
+  const ca = Math.cos(L.ry || 0), sa = Math.sin(L.ry || 0);
+  return [r3(L.x + lx * ca + lz * sa), r3(L.z - lx * sa + lz * ca)];
+};
+const heroStations = [];
+if (mintLot) {
+  const fy = r3(mintLot.y + 1.2);
+  for (const [id, lx, lz, dry] of [
+    ['xau_mint_rolling_mill', 3.5, -4.0, 0.0],
+    ['xau_mint_blank_cutter', 7.5, -4.0, 0.0],
+    ['gihon_qud_coin_press', 5.5, 3.5, 0.0],
+    ['xau_mint_annealing_furnace', -7.5, 2.5, -Math.PI * 0.5],
+    ['xau_mint_blanching_vats', -10.0, 5.5, 0.0],
+  ]) {
+    const [wx, wz] = lotWorld(mintLot, lx, lz);
+    heroStations.push({ id, x: wx, z: wz, ry: r3((mintLot.ry || 0) + dry), y_ref: fy });
+  }
+}
+if (assLot) {
+  const [wx, wz] = lotWorld(assLot, 4.5, -2.0);
+  heroStations.push({ id: 'gihon_fifth_bullion_scale', x: wx, z: wz, ry: r3(assLot.ry || 0), y_ref: r3(assLot.y + 1.2) });
+}
+heroStations.push({ id: 'gihon_opal_barge_wharf_crane', x: 7.0, z: -8.5, ry: Math.PI, y_ref: QUAY_Y });
 
 fs.writeFileSync(path.join(SURVEY_DIR, 'gihon-cut-ground.bin'), cutBin);
 fs.writeFileSync(path.join(SURVEY_DIR, 'gihon-cut-ground.json'), JSON.stringify({
@@ -465,6 +501,7 @@ const out = {
   },
   counts: {
     lots: lots.length,
+    ll_lots: llLots.length,
     garden_lots: gardenLots.length,
     boats: boats.length,
     outer_walls: outerWallTiles,
@@ -474,6 +511,7 @@ const out = {
     missing: [...missing],
   },
   lots,
+  ll_lots: llLots,
   garden_lots: gardenLots,
   boats,
   ways,

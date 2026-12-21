@@ -1368,6 +1368,14 @@ func _process(dt: float) -> void:
 		town_lods.call("update", cam.global_position, dt)
 	if qiblai_mount != null:
 		qiblai_mount.call("update_lod", cam.global_position, dt)
+		var q_alt := 0.78
+		var q_hr := 12.0
+		if sky != null and sky.get("sun") != null:
+			var sun_dir := (sky.get("sun") as DirectionalLight3D).global_transform.basis.z.normalized()
+			q_alt = asin(clampf(sun_dir.y, -1.0, 1.0))
+		if sky != null and sky.get("hour") != null:
+			q_hr = float(sky.get("hour"))
+		qiblai_mount.call("update_lights", q_alt, q_hr, float(Time.get_ticks_msec()) * 0.001, cam.global_position)
 	if gihon_mount != null:
 		gihon_mount.call("update_lod", cam.global_position, dt)
 	if rocks != null and not perf_skip.has("rocks"):

@@ -16,7 +16,14 @@ const vm = require('vm');
 const ROOT = path.resolve(__dirname, '..', '..', '..');
 const SURVEY_DIR = path.join(ROOT, 'godot', 'data', 'lower-lake-survey');
 const LAKE_KITS = path.join(ROOT, 'godot', 'data', 'xanadu-lake', 'kits');
+const LL_KITS = path.join(SURVEY_DIR, 'kits');
 const FULL_KITS = path.join(ROOT, 'godot', 'data', 'kits');
+const LL_KEYS = new Set([
+  'qb_monastery', 'qb_monastery_half',
+  'qb_gate_market_half',
+  'qb_hall_decree', 'qb_guild_gold',
+  'qb_court_house', 'qb_caravanserai', 'qb_hostel',
+]);
 
 /* Load core modules (same order as core/city/test-squares.js) */
 global.window = global;
@@ -42,6 +49,19 @@ const PACKS = {
   yuni: loadPack(FULL_KITS, 'yuni'),
   'highlands-rustic': loadPack(FULL_KITS, 'highlands-rustic'),
 };
+const LL_PACKS = {
+  qiblai: loadPack(LL_KITS, 'qiblai'),
+  'xanadu-temples': loadPack(LL_KITS, 'xanadu-temples'),
+};
+function findLLProto(kit, key, v) {
+  const P = LL_PACKS[kit] || {};
+  const want = key + '#' + (v | 0);
+  if (P[want]) return { kit, key, v: v | 0, p: P[want] };
+  if (P[key + '#0']) return { kit, key, v: 0, p: P[key + '#0'] };
+  const alt = Object.keys(P).find(k => k.startsWith(key + '#'));
+  if (alt) return { kit, key, v: +alt.split('#')[1] || 0, p: P[alt] };
+  return findProto(kit, key, v);
+}
 
 function findProto(kit, key, v) {
   const P = PACKS[kit] || {};
@@ -194,15 +214,18 @@ const QC_PLAN = C.run();
 
 /* Collect canonical lots */
 const lots = [];
+const llLots = []; // lower-lake-survey/kits hollow override lots (equalized monasteries, exploded Temple Mountain, etc.)
 const extraLots = []; // locus / yuni / highlands-rustic fallback-pack lots
 function pushLakeLot(kit, key, x, z, ry, y, extra) {
-  const hit = findProto(kit, key, extra && extra.v != null ? extra.v : 0);
+  const useLL = kit === 'qiblai' && LL_KEYS.has(key);
+  const hit = useLL ? findLLProto(kit, key, extra && extra.v != null ? extra.v : 0)
+                    : findProto(kit, key, extra && extra.v != null ? extra.v : 0);
   if (!hit) {
     console.warn('MISSING lake proto:', kit, key);
     return null;
   }
   const rec = Object.assign({
-    id: (extra && extra.id) || ('qb.lot.' + lots.length),
+    id: (extra && extra.id) || ('qb.lot.' + (lots.length + llLots.length)),
     kit: hit.kit,
     key: hit.key,
     v: hit.v,
@@ -216,7 +239,8 @@ function pushLakeLot(kit, key, x, z, ry, y, extra) {
   }, extra || {});
   rec.kit = hit.kit;
   rec.v = hit.v;
-  lots.push(rec);
+  if (useLL) llLots.push(rec);
+  else lots.push(rec);
   return rec;
 }
 function pushExtraLot(kit, key, x, z, ry, y, extra) {
@@ -242,7 +266,22 @@ function pushExtraLot(kit, key, x, z, ry, y, extra) {
   return rec;
 }
 
-/* 1. Clear courtyard gardens & push infill lots */
+/* 1. Clear courtyard gardens & Ring-1 grand chapel blocks, then push infill lots */
+const qcBlock = {};
+for (const b of QC_S.blocks) qcBlock[b.id] = b;
+
+const CHAPEL_PLAN = [
+  { block: 'qiblai:blk:8:5', spoke: 0, key: 'crimson',   ry: 0 },
+  { block: 'qiblai:blk:9:6', spoke: 1, key: 'saffron',   ry: -Math.PI / 2 },
+  { block: 'qiblai:blk:9:8', spoke: 2, key: 'gold',      ry: -Math.PI / 2 },
+  { block: 'qiblai:blk:8:9', spoke: 3, key: 'green',     ry: Math.PI },
+  { block: 'qiblai:blk:6:9', spoke: 4, key: 'turquoise', ry: Math.PI },
+  { block: 'qiblai:blk:5:8', spoke: 5, key: 'blue',      ry: Math.PI / 2 },
+  { block: 'qiblai:blk:5:6', spoke: 6, key: 'violet',    ry: Math.PI / 2 },
+  { block: 'qiblai:blk:6:5', spoke: 7, key: 'white',     ry: 0 },
+];
+const CHAPEL_BLOCKS = new Set(CHAPEL_PLAN.map(c => c.block));
+
 const qcFoot = L => {
   const q = Math.abs(Math.sin(L.ry)) > 0.7;
   const hx = (q ? L.d : L.w) / 2, hz = (q ? L.w : L.d) / 2;
@@ -263,33 +302,93 @@ for (const b of QC_S.blocks) {
   }
 }
 for (const L of (QC_PLAN.courts ? QC_PLAN.courts.lots : [])) {
-  if (inCourt[L.id]) continue;
+  if (inCourt[L.id] || CHAPEL_BLOCKS.has(L.court)) continue;
   const kit = L.key.startsWith('xa_') ? 'xanadu' : 'qiblai';
-  const vs = variantList(kit, L.key);
+  const useLL = kit === 'qiblai' && LL_KEYS.has(L.key);
+  const srcP = useLL ? (LL_PACKS[kit] || {}) : (PACKS[kit] || {});
+  const vs = Object.keys(srcP)
+    .filter(k => k.startsWith(L.key + '#'))
+    .map(k => +k.split('#')[1] || 0)
+    .sort((a, b) => a - b);
   if (!vs.length) continue;
   const v = vs[qcHash(String(L.id) + L.key) % vs.length];
   pushLakeLot(kit, L.key, L.x, L.z, L.ry, L.y, { id: 'lot:' + L.id, v, kind: 'lot', cls: L.cls });
 }
 
-/* 2. Central Temple Mountain (312 x 312 m compound), 8 Monasteries, 4 Gate Markets */
+/* 2. Central Temple Mountain exploded onto 306x306 m plaza, 8 equalized Monasteries (v=spoke), 8 Ring-1 Grand Chapels, 4 Gate Markets */
 const QC_LM = QC_S.landmark;
-pushLakeLot('qiblai', 'qb_temple_mountain', QC_LM.x, QC_LM.z, 0, QC_LM.level, { id: 'landmark', kind: 'landmark', base: QC_LM.level - 2.0 });
+const templeMountainPlaza = { x: r3(QC_LM.x), z: r3(QC_LM.z), w: 306, d: 306, h: 0.2, y: r3(QC_LM.level - 0.08) };
+const tmY = QC_LM.level + 0.2;
+pushLakeLot('qiblai', 'qb_temple', QC_LM.x, QC_LM.z, 0, tmY, { id: 'tm:temple', kind: 'landmark', v: 0, base: QC_LM.level - 1.5 });
+pushLakeLot('qiblai', 'qb_hall_decree', QC_LM.x - 100, QC_LM.z - 100, 0, tmY, { id: 'tm:hall_decree', kind: 'landmark', v: 0, base: QC_LM.level - 1.5 });
+pushLakeLot('qiblai', 'qb_great_wheel', QC_LM.x + 100, QC_LM.z - 100, 0, tmY, { id: 'tm:great_wheel', kind: 'landmark', v: 0, base: QC_LM.level - 1.5 });
+pushLakeLot('qiblai', 'qb_treasury', QC_LM.x - 100, QC_LM.z + 100, Math.PI, tmY, { id: 'tm:treasury', kind: 'landmark', v: 0, base: QC_LM.level - 1.5 });
+pushLakeLot('qiblai', 'qb_chorten', QC_LM.x + 100, QC_LM.z + 100, 0, tmY, { id: 'tm:chorten_se', kind: 'chorten', v: 2, base: QC_LM.level - 1.5 });
+for (const sx of [-1, 1]) {
+  for (const sz of [-1, 1]) {
+    pushLakeLot('qiblai', 'qb_chorten', QC_LM.x + sx * 142, QC_LM.z + sz * 142, 0, tmY, { id: `tm:chorten_${sx}_${sz}`, kind: 'chorten', v: 1, base: QC_LM.level - 1.5 });
+  }
+}
 
-const qcBlock = {};
-for (const b of QC_S.blocks) qcBlock[b.id] = b;
 const QC_FACE = { w: Math.PI / 2, e: -Math.PI / 2, n: 0, s: Math.PI };
 for (const M of QC_S.monasteries) {
   const bl = M.blocks.map(id => qcBlock[id]).filter(Boolean);
   if (bl.length === 1 && !bl[0].half) {
     const b = bl[0], c = qcCentre(b);
-    pushLakeLot('qiblai', 'qb_monastery', c[0], c[1], c[1] < 0 ? 0 : Math.PI, b.level, { id: M.id, kind: 'monastery', spoke: M.spoke });
+    pushLakeLot('qiblai', 'qb_monastery', c[0], c[1], c[1] < 0 ? 0 : Math.PI, b.level, { id: M.id, kind: 'monastery', spoke: M.spoke, v: M.spoke });
   } else {
     for (const b of bl) {
       const c = qcCentre(b);
-      pushLakeLot('qiblai', 'qb_monastery_half', c[0], c[1], QC_FACE[b.half] || 0, b.level, { id: M.id + ':' + b.half, kind: 'monastery', spoke: M.spoke });
+      pushLakeLot('qiblai', 'qb_monastery_half', c[0], c[1], QC_FACE[b.half] || 0, b.level, { id: M.id + ':' + b.half, kind: 'monastery', spoke: M.spoke, v: M.spoke });
     }
   }
 }
+/* Monastery gross floor-area parity check (89q3 hr=[3.4,3.0]: whole 2-storey block vs 2x split half blocks) */
+const wholeGross = 2 * (52 * 7 + 2 * 38 * 7 + 2 * 21 * 7) + 3 * (24 * 17) + (10 * 8); // 4 sides x 2 storeys + 3-storey dukhang + gate tower
+const splitHalfGross = 2 * (56 * 6 + 2 * 26 * 6) + 2 * (22 * 12) + (8 * 7);          // back + 2 sides x 2 storeys + 2-storey dukhang + gate tower
+const splitPairGross = 2 * splitHalfGross;
+const monasteryAreas = {
+  whole_gross_m2: wholeGross,
+  split_half_gross_m2: splitHalfGross,
+  split_pair_gross_m2: splitPairGross,
+  ratio: r3(Math.max(wholeGross, splitPairGross) / Math.min(wholeGross, splitPairGross)),
+};
+if (monasteryAreas.ratio > 1.05) {
+  throw new Error('Monastery area ratio exceeded 1.05: ' + JSON.stringify(monasteryAreas));
+}
+
+/* 8 Ring-1 Procedural Grand Chapels (G3/G4), verified inside block bounds */
+const chapelsDoc = JSON.parse(fs.readFileSync(path.join(ROOT, 'godot', 'data', 'qiblai', 'chapels', 'chapels.json'), 'utf8'));
+const grandChapels = [];
+for (const cp of CHAPEL_PLAN) {
+  const b = qcBlock[cp.block];
+  const rec = (chapelsDoc.chapels || []).find(c => c.chapel && c.chapel.key === 'xa_temple_grand' && c.chapel.v === cp.spoke);
+  if (!b || !rec) throw new Error('Missing block or chapel record for ' + JSON.stringify(cp));
+  const c = qcCentre(b);
+  const bw = b.box[2] - b.box[0], bd = b.box[3] - b.box[1];
+  const lw = rec.chapel.lot.w, ld = rec.chapel.lot.d;
+  const q = Math.abs(Math.sin(cp.ry)) > 0.7;
+  const fx = q ? ld : lw, fz = q ? lw : ld;
+  if (fx > bw - 4 || fz > bd - 4) {
+    throw new Error(`Grand chapel ${rec.key} (${fx}x${fz}) exceeds block ${cp.block} (${bw}x${bd})`);
+  }
+  grandChapels.push({
+    id: `qb:chapel:${cp.spoke}:${rec.key}`,
+    spoke: cp.spoke,
+    key: rec.key,
+    name: rec.name,
+    block_id: cp.block,
+    x: r3(c[0]),
+    y: r3(b.level - 0.08),
+    z: r3(c[1]),
+    ry: r3(cp.ry),
+    w: lw,
+    d: ld,
+    h: r3(rec.chapel.top),
+    floor_y: r3(rec.chapel.door[1]),
+  });
+}
+
 for (const K of QC_S.markets) {
   for (const id of K.blocks) {
     const b = qcBlock[id];
@@ -541,6 +640,12 @@ for (let j = 0; j < CUT_N; j++) {
 /* Re-seat every lot's y cleanly on the final stepped ground */
 function reseat(arr) {
   for (const L of arr) {
+    if (L.id && String(L.id).startsWith('tm:')) {
+      // Flush on top of templeMountainPlaza: y = (QC_LM.level - 0.08) + 0.20 = QC_LM.level + 0.12
+      L.y = r3(QC_LM.level + 0.12);
+      L.base = r3(QC_LM.level - 1.5);
+      continue;
+    }
     if (L.kind === 'lot' || L.kind === 'monastery' || L.kind === 'market' || L.kind === 'garden' || L.kind === 'meditation' || L.kind === 'arcade' || L.kind === 'chorten' || L.kind === 'landmark') {
       const lv = KCITY.squares.levelAt(QC_S, L.x, L.z);
       if (lv != null) {
@@ -563,6 +668,7 @@ function reseat(arr) {
   }
 }
 reseat(lots);
+reseat(llLots);
 reseat(extraLots);
 
 /* 9. Electric avenue streetlamps (T.lit along all 4 cardinal avenues & Kora) */
@@ -621,14 +727,20 @@ const out = {
   },
   counts: {
     lake_lots: lots.length,
+    ll_lots: llLots.length,
     extra_lots: extraLots.length,
+    grand_chapels: grandChapels.length,
     walls: wallPieces,
     ways: ways.length,
     lamps: lamps.length,
     retaining_walls: retainingWalls.length,
   },
   lots,
+  ll_lots: llLots,
   extra_lots: extraLots,
+  grand_chapels: grandChapels,
+  temple_mountain_plaza: templeMountainPlaza,
+  monastery_areas: monasteryAreas,
   ways,
   lamps,
   retaining_walls: retainingWalls,

@@ -51,7 +51,8 @@ var lod_alpha := 1.0
 var keep_bins := {}
 var cut_record: Dictionary = {}
 var auto := DisplayServer.get_name() != "headless"
-var stats := {"mounted": 0, "dropped": 0, "failed": 0, "build_ms": 0, "keep_bins": 0, "lots": 0, "extra_lots": 0, "hero_stations": 0}
+var stats := {"mounted": 0, "dropped": 0, "failed": 0, "build_ms": 0, "keep_bins": 0, "lots": 0, "ll_lots": 0, "extra_lots": 0, "grand_chapels": 0, "hero_stations": 0}
+var chapel_state: Dictionary = {}
 
 var _city: KratorMultikitCity = null
 var _task := -1
@@ -90,12 +91,18 @@ func setup(p_region: RefCounted, p_holder: Node3D, table: Array) -> bool:
 
 	# Keep laid["lots"] strictly xanadu-lake/kits for _shared_city_lots(); expose laid["all_lots"] for grass paving.
 	var base_lots: Array = laid.get("lots", []) as Array
+	var ll_lots: Array = laid.get("ll_lots", []) as Array
 	var extra_lots: Array = laid.get("extra_lots", []) as Array
+	var gc_lots: Array = laid.get("grand_chapels", []) as Array
 	var all_lots := base_lots.duplicate()
+	all_lots.append_array(ll_lots)
 	all_lots.append_array(extra_lots)
+	all_lots.append_array(gc_lots)
 	laid["all_lots"] = all_lots
 	stats["lots"] = base_lots.size()
+	stats["ll_lots"] = ll_lots.size()
 	stats["extra_lots"] = extra_lots.size()
+	stats["grand_chapels"] = gc_lots.size()
 
 	for r_v: Variant in table:
 		var r: Dictionary = r_v
@@ -250,7 +257,7 @@ func _bin_keep() -> void:
 	keep_bins.clear()
 	if laid.is_empty():
 		return
-	for arr_key: String in ["lots", "extra_lots"]:
+	for arr_key: String in ["lots", "ll_lots", "extra_lots", "grand_chapels"]:
 		for L_v: Variant in (laid.get(arr_key, []) as Array):
 			var L: Dictionary = L_v
 			var lx := float(L["x"])
@@ -434,6 +441,7 @@ func update(cam_global: Vector3) -> void:
 		node.queue_free()
 		node = null
 		town = null
+		chapel_state = {}
 		stats["dropped"] += 1
 		return
 	if _task >= 0:
@@ -518,12 +526,22 @@ func _finish() -> void:
 		return
 	node = _job["node"] as Node3D
 	town = _job["town"] as RefCounted
-	# Attach KratorHeroStationRig stations on the main thread (never on worker pool).
+	# Attach KratorHeroStationRig stations and 8 married Grand Chapels on the main thread (never on worker pool).
 	stats["hero_stations"] = XaQiblaiTown.add_hero_stations(node, laid, Callable(town, "height_at"))
+	chapel_state = XaQiblaiTown.add_grand_chapels(node, laid, datum_m)
+	stats["grand_chapels_built"] = int(chapel_state.get("count", 0))
+	stats["grand_chapel_pieces"] = int(chapel_state.get("pieces", 0))
+	stats["grand_chapel_lights"] = int(chapel_state.get("lights", 0))
 	holder.add_child(node)
 	stats["mounted"] += 1
 	stats["build_ms"] = Time.get_ticks_msec() - int(_job["t0"])
 	stats["town"] = (town.get("stats") as Dictionary).duplicate()
-	print("xa_qiblai_mount: Qiblai mounted at (%.1f, %.1f) in %d ms (%d lots + %d extra, %d hero stations)" % [
-		origin_sc.x, origin_sc.y, int(stats["build_ms"]), int(stats["lots"]), int(stats["extra_lots"]), int(stats["hero_stations"])])
+	print("xa_qiblai_mount: Qiblai mounted at (%.1f, %.1f) in %d ms (%d lots + %d ll + %d extra, %d grand chapels, %d hero stations)" % [
+		origin_sc.x, origin_sc.y, int(stats["build_ms"]), int(stats["lots"]), int(stats["ll_lots"]), int(stats["extra_lots"]), int(stats["grand_chapels_built"]), int(stats["hero_stations"])])
 	_job = {}
+
+
+func update_lights(sun_alt_rad: float, hour: float, t: float, cam_global: Vector3) -> void:
+	if node == null or not is_instance_valid(node) or chapel_state.is_empty():
+		return
+	XaQiblaiTown.update_chapel_lights(chapel_state, sun_alt_rad, hour, t, cam_global)

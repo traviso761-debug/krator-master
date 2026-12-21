@@ -12,41 +12,62 @@
   const R3 = function (v) { return Math.round(v * 1000) / 1000; };
   const STEEP = { w: 0.88, riser: 0.2, tread: 0.22 };
 
+  // Mirror qnStack's batter (89q0-qb-helpers.js qnBatK): each storey shrinks by k (0.98 or 0.96) from the storey below
+  // so VAUTO.match recognises upper storeys on wide buildings whose battered corners shift >0.6 m inside the base poly.
+  function batLevels(w, d, cx, cz, hs) {
+    let ww = w, dd = d;
+    return hs.map(function (h) {
+      const hd = typeof h === 'number' ? h : h.h;
+      const k = (1 - 2 * (hd + 0.3) * 0.025 / Math.min(ww, dd) > 0.97) ? 0.98 : 0.96;
+      const lv = { h: hd, poly: rect(R3(ww), R3(dd), cx, cz) };
+      ww *= k; dd *= k;
+      return lv;
+    });
+  }
+
   function gateMarketRanges(W, D) {
-    const Dr = 6, P = 0.5, hs = [{ h: 3.8 }, { h: 2.9 }], halfW = R3((W - 4.4) / 2), cx = R3(2.2 + halfW / 2), sideL = D - 2 * Dr;
+    const Dr = 6, P = 0.5, hs = [3.8, 2.9], halfW = R3((W - 4.4) / 2), cx = R3(2.2 + halfW / 2), sideL = D - 2 * Dr;
     return [
-      { id: 'front-w', poly: rect(halfW, Dr, -cx, R3(D / 2 - Dr / 2)), y: P, levels: hs, wall: 0.35, roof: 'flat', stair: STEEP,
+      { id: 'front-w', poly: rect(halfW, Dr, -cx, R3(D / 2 - Dr / 2)), y: P, levels: batLevels(halfW, Dr, -cx, R3(D / 2 - Dr / 2), hs), wall: 0.35, roof: 'flat', stair: STEEP,
         doors: [{ at: [-cx, R3(D / 2 - Dr)], w: 1.2 }], program: [['shop', 'store'], ['bedroom', 'store']] },
-      { id: 'front-e', poly: rect(halfW, Dr, cx, R3(D / 2 - Dr / 2)), y: P, levels: hs, wall: 0.35, roof: 'flat', stair: STEEP,
+      { id: 'front-e', poly: rect(halfW, Dr, cx, R3(D / 2 - Dr / 2)), y: P, levels: batLevels(halfW, Dr, cx, R3(D / 2 - Dr / 2), hs), wall: 0.35, roof: 'flat', stair: STEEP,
         doors: [{ at: [cx, R3(D / 2 - Dr)], w: 1.2 }], program: [['shop', 'store'], ['bedroom', 'store']] },
-      { id: 'back-w', poly: rect(halfW, Dr, -cx, R3(-D / 2 + Dr / 2)), y: P, levels: hs, wall: 0.35, roof: 'flat', stair: STEEP,
+      { id: 'back-w', poly: rect(halfW, Dr, -cx, R3(-D / 2 + Dr / 2)), y: P, levels: batLevels(halfW, Dr, -cx, R3(-D / 2 + Dr / 2), hs), wall: 0.35, roof: 'flat', stair: STEEP,
         doors: [{ at: [-cx, R3(-D / 2 + Dr)], w: 1.2 }], program: [['shop', 'store'], ['bedroom', 'store']] },
-      { id: 'back-e', poly: rect(halfW, Dr, cx, R3(-D / 2 + Dr / 2)), y: P, levels: hs, wall: 0.35, roof: 'flat', stair: STEEP,
+      { id: 'back-e', poly: rect(halfW, Dr, cx, R3(-D / 2 + Dr / 2)), y: P, levels: batLevels(halfW, Dr, cx, R3(-D / 2 + Dr / 2), hs), wall: 0.35, roof: 'flat', stair: STEEP,
         doors: [{ at: [cx, R3(-D / 2 + Dr)], w: 1.2 }], program: [['shop', 'store'], ['bedroom', 'store']] },
-      { id: 'west-range', poly: rect(Dr, sideL, R3(-W / 2 + Dr / 2), 0), y: P, levels: hs, wall: 0.35, roof: 'flat', stair: STEEP,
+      { id: 'west-range', poly: rect(Dr, sideL, R3(-W / 2 + Dr / 2), 0), y: P, levels: batLevels(Dr, sideL, R3(-W / 2 + Dr / 2), 0, hs), wall: 0.35, roof: 'flat', stair: STEEP,
         doors: [{ at: [R3(-W / 2 + Dr), 0], w: 1.2 }], program: [['shop', 'shop', 'store'], ['bedroom', 'store']] },
-      { id: 'east-range', poly: rect(Dr, sideL, R3(W / 2 - Dr / 2), 0), y: P, levels: hs, wall: 0.35, roof: 'flat', stair: STEEP,
+      { id: 'east-range', poly: rect(Dr, sideL, R3(W / 2 - Dr / 2), 0), y: P, levels: batLevels(Dr, sideL, R3(W / 2 - Dr / 2), 0, hs), wall: 0.35, roof: 'flat', stair: STEEP,
         doors: [{ at: [R3(W / 2 - Dr), 0], w: 1.2 }], program: [['shop', 'shop', 'store'], ['bedroom', 'store']] }
     ];
   }
 
   function monasteryBodies(hospital) {
     const W = 52, D = 52, P = 1.2, Dr = 7, sideL = D - 2 * Dr;
+    const fW = R3((W - 10) / 2), fX = R3(W / 4 + 2.5);
     const rangeProg = hospital
       ? [['qb_hospital', 'kitchen', 'store'], ['qb_hospital', 'study']]
       : [['shrine', 'kitchen', 'dormitory', 'store'], ['dormitory', 'study', 'dormitory']];
+    const frontProg = hospital
+      ? [['qb_hospital', 'store'], ['qb_hospital', 'study']]
+      : [['shrine', 'dormitory'], ['dormitory', 'study']];
     return [
-      { id: 'dukhang', poly: rect(24, 17, 0, -8.3), y: 1.8, levels: [{ h: 4.7 }, { h: 3.7 }, { h: 3.3 }], wall: 0.45, roof: 'flat',
+      { id: 'dukhang', poly: rect(24, 17, 0, -8.3), y: 1.8, levels: batLevels(24, 17, 0, -8.3, [4.7, 3.7, 3.3]), wall: 0.45, roof: 'flat',
         doors: [{ at: [0, 0.2], w: 2.6 }],
         program: hospital
           ? [['qb_dukhang', 'qb_hospital'], ['qb_hospital', 'workshop'], ['study', 'library']]
           : [['qb_dukhang', 'shrine'], ['library', 'study'], ['study', 'shrine']] },
-      { id: 'back-cells', poly: rect(W, Dr, 0, R3(-D / 2 + Dr / 2)), y: P, levels: [{ h: 3.1 }, { h: 2.8 }], wall: 0.4, roof: 'flat', stair: STEEP,
+      { id: 'back-cells', poly: rect(W, Dr, 0, R3(-D / 2 + Dr / 2)), y: P, levels: batLevels(W, Dr, 0, R3(-D / 2 + Dr / 2), [3.1, 2.8]), wall: 0.4, roof: 'flat', stair: STEEP,
         doors: [{ at: [-17.0, R3(-D / 2 + Dr)], w: 1.1 }], program: rangeProg },
-      { id: 'west-cells', poly: rect(Dr, sideL, R3(-W / 2 + Dr / 2), 0), y: P, levels: [{ h: 3.1 }, { h: 2.8 }], wall: 0.4, roof: 'flat', stair: STEEP,
+      { id: 'west-cells', poly: rect(Dr, sideL, R3(-W / 2 + Dr / 2), 0), y: P, levels: batLevels(Dr, sideL, R3(-W / 2 + Dr / 2), 0, [3.1, 2.8]), wall: 0.4, roof: 'flat', stair: STEEP,
         doors: [{ at: [R3(-W / 2 + Dr), 0], w: 1.1 }], program: rangeProg },
-      { id: 'east-cells', poly: rect(Dr, sideL, R3(W / 2 - Dr / 2), 0), y: P, levels: [{ h: 3.1 }, { h: 2.8 }], wall: 0.4, roof: 'flat', stair: STEEP,
-        doors: [{ at: [R3(W / 2 - Dr), 0], w: 1.1 }], program: rangeProg }
+      { id: 'east-cells', poly: rect(Dr, sideL, R3(W / 2 - Dr / 2), 0), y: P, levels: batLevels(Dr, sideL, R3(W / 2 - Dr / 2), 0, [3.1, 2.8]), wall: 0.4, roof: 'flat', stair: STEEP,
+        doors: [{ at: [R3(W / 2 - Dr), 0], w: 1.1 }], program: rangeProg },
+      { id: 'front-w-cells', poly: rect(fW, Dr, -fX, R3(D / 2 - Dr / 2)), y: P, levels: batLevels(fW, Dr, -fX, R3(D / 2 - Dr / 2), [3.1, 2.8]), wall: 0.4, roof: 'flat', stair: STEEP,
+        doors: [{ at: [-fX, R3(D / 2 - Dr)], w: 1.1 }], program: frontProg },
+      { id: 'front-e-cells', poly: rect(fW, Dr, fX, R3(D / 2 - Dr / 2)), y: P, levels: batLevels(fW, Dr, fX, R3(D / 2 - Dr / 2), [3.1, 2.8]), wall: 0.4, roof: 'flat', stair: STEEP,
+        doors: [{ at: [fX, R3(D / 2 - Dr)], w: 1.1 }], program: frontProg }
     ];
   }
 
@@ -97,13 +118,13 @@
 
     { key: 'qb_court_house', name: 'Courtyard house (rich)', wealth: 0.85, types: ['single-family dwelling'], lot: [26, 30],
       bodies: [
-        { id: 'hall-range', poly: rect(26.0, 7.5, 0, -8.25), y: 0.6, levels: [{ h: 3.4 }, { h: 3.1 }, { h: 3.0 }], wall: 0.4, roof: 'flat',
+        { id: 'hall-range', poly: rect(26.0, 7.5, 0, -8.25), y: 0.6, levels: batLevels(26.0, 7.5, 0, -8.25, [3.4, 3.1, 3.0]), wall: 0.4, roof: 'flat',
           doors: [{ at: [0, -4.5], w: 1.6 }], program: [['hall', 'kitchen', 'store'], ['living', 'bedroom', 'study'], ['bedroom', 'bedroom', 'shrine']] },
-        { id: 'gate-range', poly: rect(26.0, 5.0, 0, 9.5), y: 0.6, levels: [{ h: 3.2 }, { h: 2.9 }], wall: 0.38, roof: 'flat', stair: STEEP,
+        { id: 'gate-range', poly: rect(26.0, 5.0, 0, 9.5), y: 0.6, levels: batLevels(26.0, 5.0, 0, 9.5, [3.2, 2.9]), wall: 0.38, roof: 'flat', stair: STEEP,
           doors: [{ at: [0, 12.0], w: 2.2 }, { at: [4.5, 7.0], w: 1.1 }], program: [['antechamber', 'guard'], ['bedroom', 'store']] },
-        { id: 'west-range', poly: rect(4.6, 11.5, -10.7, -1.25), y: 0.6, levels: [{ h: 3.2 }, { h: 2.9 }], wall: 0.35, roof: 'flat', stair: STEEP,
+        { id: 'west-range', poly: rect(4.6, 11.5, -10.7, -1.25), y: 0.6, levels: batLevels(4.6, 11.5, -10.7, -1.25, [3.2, 2.9]), wall: 0.35, roof: 'flat', stair: STEEP,
           doors: [{ at: [-8.4, -1.25], w: 1.0 }], program: [['store', 'workshop'], ['bedroom']] },
-        { id: 'east-range', poly: rect(4.6, 11.5, 10.7, -1.25), y: 0.6, levels: [{ h: 3.2 }, { h: 2.9 }], wall: 0.35, roof: 'flat', stair: STEEP,
+        { id: 'east-range', poly: rect(4.6, 11.5, 10.7, -1.25), y: 0.6, levels: batLevels(4.6, 11.5, 10.7, -1.25, [3.2, 2.9]), wall: 0.35, roof: 'flat', stair: STEEP,
           doors: [{ at: [8.4, -1.25], w: 1.0 }], program: [['study', 'store'], ['bedroom']] }],
       note: 'four ranges round a paved incense-and-fountain court (26 x 24 on 0.6 m plinth): three-storey rear hall range, two-storey gate and side ranges' },
 
@@ -147,7 +168,7 @@
 
     /* ==================== GUILDS (4 — 89q2-qb-trades.js) ==================== */
     { key: 'qb_guild_gold', name: "Goldsmiths' Hall", wealth: 0.82, types: ['civic', 'market/shop'], lot: [20, 20],
-      bodies: [{ id: 'hall', poly: rect(20.0, 15.0, 0, -1.0), y: 1.0, levels: [{ h: 4.2 }, { h: 3.4 }, { h: 3.2 }], wall: 0.42, roof: 'flat',
+      bodies: [{ id: 'hall', poly: rect(20.0, 15.0, 0, -1.0), y: 1.0, levels: batLevels(20.0, 15.0, 0, -1.0, [4.2, 3.4, 3.2]), wall: 0.42, roof: 'flat',
         doors: [{ at: [0, 6.5], w: 1.8 }], program: [['hall', 'shop'], ['committee', 'study'], ['study', 'store']] }],
       note: 'three-storey Goldsmiths\' Hall on the kora square (20 x 15 on 1.0 m plinth, maroon twig band, portico and jharokha)' },
 
@@ -192,22 +213,22 @@
     /* ==================== SACRED & PILGRIMS (7 habitable + 6 skips — 89q3, 89q3m) ==================== */
     { key: 'qb_monastery', name: 'Great monastery', wealth: 0.78, types: ['religious', 'multi-family dwelling'], units: 2, lot: [52, 56],
       bodies: monasteryBodies(false),
-      note: 'spoke monastery (52 x 52 on 1.2 m plinth): three-storey assembly hall (dukhang) and cloistered two-storey monks\' cell ranges' },
-    { key: 'qb_monastery#4', name: 'Great monastery (spoke 5: Order of the White Lily hospital)', wealth: 0.8, types: ['religious', 'multi-family dwelling'], units: 2, lot: [52, 56],
+      note: 'spoke monastery (52 x 52 on 1.2 m plinth): three-storey assembly hall (dukhang) and cloistered two-storey monks\' cell ranges (equalized across all 8 Orders)' },
+    { key: 'qb_monastery#7', name: 'Great monastery (spoke 7: Order of the White Lily hospital)', wealth: 0.8, types: ['religious', 'multi-family dwelling'], units: 2, lot: [52, 56],
       bodies: monasteryBodies(true),
-      note: 'the white monastery of the Order of the White Lily: its cell ranges serve as the city\'s chirurgy and apothecary hospital wards' },
+      note: 'the white monastery of the Order of the White Lily (QSPOKE[7]): its cell ranges serve as the city\'s chirurgy and apothecary hospital wards' },
 
     { key: 'qb_monastery_half', name: 'Great monastery (astride its avenue)', wealth: 0.76, types: ['religious', 'multi-family dwelling'], units: 2, lot: [56, 35],
       bodies: [
-        { id: 'dukhang', poly: rect(22.0, 12.0, 0, -3.4), y: 1.7, levels: [{ h: 4.4 }, { h: 3.6 }], wall: 0.45, roof: 'flat',
+        { id: 'dukhang', poly: rect(22.0, 12.0, 0, -3.4), y: 1.7, levels: batLevels(22.0, 12.0, 0, -3.4, [4.4, 3.6]), wall: 0.45, roof: 'flat',
           doors: [{ at: [0, 2.6], w: 2.4 }], program: [['qb_dukhang', 'shrine'], ['library', 'study']] },
-        { id: 'back-cells', poly: rect(56.0, 6.0, 0, -13.0), y: 1.2, levels: [{ h: 3.1 }, { h: 2.8 }], wall: 0.4, roof: 'flat', stair: STEEP,
+        { id: 'back-cells', poly: rect(56.0, 6.0, 0, -13.0), y: 1.2, levels: batLevels(56.0, 6.0, 0, -13.0, [3.1, 2.8]), wall: 0.4, roof: 'flat', stair: STEEP,
           doors: [{ at: [-16.0, -10.0], w: 1.1 }], program: [['shrine', 'kitchen', 'dormitory', 'store'], ['dormitory', 'study']] },
-        { id: 'west-cells', poly: rect(6.0, 20.0, -25.0, 3.0), y: 1.2, levels: [{ h: 3.1 }, { h: 2.8 }], wall: 0.4, roof: 'flat', stair: STEEP,
+        { id: 'west-cells', poly: rect(6.0, 26.0, -25.0, 3.0), y: 1.2, levels: batLevels(6.0, 26.0, -25.0, 3.0, [3.1, 2.8]), wall: 0.4, roof: 'flat', stair: STEEP,
           doors: [{ at: [-22.0, 3.0], w: 1.1 }], program: [['dormitory', 'store'], ['dormitory', 'study']] },
-        { id: 'east-cells', poly: rect(6.0, 20.0, 25.0, 3.0), y: 1.2, levels: [{ h: 3.1 }, { h: 2.8 }], wall: 0.4, roof: 'flat', stair: STEEP,
+        { id: 'east-cells', poly: rect(6.0, 26.0, 25.0, 3.0), y: 1.2, levels: batLevels(6.0, 26.0, 25.0, 3.0, [3.1, 2.8]), wall: 0.4, roof: 'flat', stair: STEEP,
           doors: [{ at: [22.0, 3.0], w: 1.1 }], program: [['kitchen', 'dormitory'], ['dormitory', 'store']] }],
-      note: 'half of an axial spoke monastery (56 x 32 on 1.2 m plinth) fronting the processional avenue' },
+      note: 'half of an axial spoke monastery (56 x 32 on 1.2 m plinth) fronting the processional avenue; side ranges match 89q3 D-Dr = 26 m' },
 
     { key: 'qb_college', name: "Grammarians' college", wealth: 0.78, types: ['religious', 'civic'], lot: [34, 36],
       bodies: [
@@ -225,17 +246,17 @@
       note: 'two-storey ring-gate temple (16 x 13 at z -1.5 on 1.4 m plinth) flanked by exterior kora prayer-wheel rows' },
 
     { key: 'qb_hostel', name: "Pilgrims' hostel", wealth: 0.5, types: ['tavern/inn', 'multi-family dwelling'], units: 2, lot: [24, 18],
-      bodies: [{ id: 'hostel', poly: rect(24.0, 14.0, 0, -1.0), y: 0.7, levels: [{ h: 3.4 }, { h: 2.9 }, { h: 2.8 }], wall: 0.4, roof: 'flat',
+      bodies: [{ id: 'hostel', poly: rect(24.0, 14.0, 0, -1.0), y: 0.7, levels: batLevels(24.0, 14.0, 0, -1.0, [3.4, 2.9, 2.8]), wall: 0.4, roof: 'flat',
         doors: [{ at: [0, 6.0], w: 1.8 }], program: [['tavern', 'kitchen', 'store'], ['dormitory', 'dormitory'], ['dormitory', 'bedroom']] }],
       note: 'three-storey kora pilgrims\' hostel (24 x 14 at z -1 on 0.7 m plinth) with prayer drums beside the portal' },
 
     { key: 'qb_caravanserai', name: 'Caravanserai', wealth: 0.52, types: ['tavern/inn', 'infrastructure'], lot: [44, 48],
       bodies: [
-        { id: 'back-range', poly: rect(44.0, 6.5, 0, -18.75), y: 0.6, levels: [{ h: 3.4 }, { h: 2.8 }], wall: 0.4, roof: 'flat', stair: STEEP,
+        { id: 'back-range', poly: rect(44.0, 6.5, 0, -18.75), y: 0.6, levels: batLevels(44.0, 6.5, 0, -18.75, [3.4, 2.8]), wall: 0.4, roof: 'flat', stair: STEEP,
           doors: [{ at: [-1.7, -15.5], w: 1.2 }], program: [['tavern', 'kitchen', 'store'], ['bedroom', 'bedroom', 'dormitory']] },
-        { id: 'west-range', poly: rect(6.5, 31.0, -18.75, 0), y: 0.6, levels: [{ h: 3.4 }, { h: 2.8 }], wall: 0.4, roof: 'flat', stair: STEEP,
+        { id: 'west-range', poly: rect(6.5, 31.0, -18.75, 0), y: 0.6, levels: batLevels(6.5, 31.0, -18.75, 0, [3.4, 2.8]), wall: 0.4, roof: 'flat', stair: STEEP,
           doors: [{ at: [-15.5, -1.7], w: 1.2 }], program: [['stable', 'store'], ['dormitory', 'bedroom']] },
-        { id: 'east-range', poly: rect(6.5, 31.0, 18.75, 0), y: 0.6, levels: [{ h: 3.4 }, { h: 2.8 }], wall: 0.4, roof: 'flat', stair: STEEP,
+        { id: 'east-range', poly: rect(6.5, 31.0, 18.75, 0), y: 0.6, levels: batLevels(6.5, 31.0, 18.75, 0, [3.4, 2.8]), wall: 0.4, roof: 'flat', stair: STEEP,
           doors: [{ at: [15.5, 1.7], w: 1.2 }], program: [['shop', 'store'], ['bedroom', 'bedroom']] }],
       note: 'road caravanserai (44 x 44 on 0.6 m plinth) with yak-stable lean-tos along the court and merchant rooms above' },
 
@@ -271,7 +292,7 @@
       note: 'the two-storey Rainbow Temple sanctum (28 x 28 dukhang/audience ground hall at y 18.9 plus the centered 19.6 x 19.6 red upper lantern shrine and scripture library at y 24.2) atop the three 6 m stepped platforms under the city\'s sole golden dome' },
 
     { key: 'qb_hall_decree', name: 'Hall of the Decree (the Prismarchy)', wealth: 0.94, types: ['civic', 'religious'], lot: [42, 42],
-      bodies: [{ id: 'decree-hall', poly: rect(40.0, 28.0, 0, -3.0), y: 2.2, levels: [{ h: 5.8 }, { h: 4.4 }, { h: 4.0 }], wall: 0.55, roof: 'flat',
+      bodies: [{ id: 'decree-hall', poly: rect(40.0, 28.0, 0, -3.0), y: 2.2, levels: batLevels(40.0, 28.0, 0, -3.0, [5.8, 4.4, 4.0]), wall: 0.55, roof: 'flat',
         doors: [{ at: [0, 11.0], w: 3.2 }, { at: [-9.0, 11.0], w: 1.8 }, { at: [9.0, 11.0], w: 1.8 }],
         program: [['audience', 'qb_dukhang', 'committee'], ['committee', 'library', 'study'], ['study', 'shrine', 'store']] }],
       note: 'seat of the Council of Eight Prismarchs (40 x 28 at z -3 on 2.2 m plinth, ten-column portico and eight spoke banners)' },

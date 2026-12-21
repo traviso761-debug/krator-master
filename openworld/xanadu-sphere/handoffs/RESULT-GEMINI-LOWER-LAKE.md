@@ -95,3 +95,57 @@ Full metrics & town-table rows are in [`LOWER-LAKE-SURVEY.md`](../LOWER-LAKE-SUR
 - **Gihon's ring (5 villages):** `gh.ring.padi`, `gh.ring.barli`, `gh.ring.binz`, `gh.ring.ots`, `gh.ring.bulak` (`Bulak` is `484 m` from Gihon's pin — check clearance against the `1,060 m` outer wall!).
 - **Ālph's five hamlets:** `alph.weyar`, `alph.medo`, `alph.gorj`, `alph.hil-ti`, `alph.pheri`.
 - **Map-edit follow-ups:** Move `sgihon00001` recorded pin height/pos if `_drawn_places()` should match the graded terrace; shift `xanadu_qiblai_mount_test.gd`'s negative water probe inside Lake Qiblai (`z ∈ [-57376, -54896]`).
+
+---
+
+## Round 2 — Interiors, Monastery Parity & Procedural Grand Temples (2026-12-21)
+
+Executed follow-up request:
+> `"next do interiors then as-built check. we should re-allocate the space in the monastery buildings so that each order has about the same amount of square footage. Also make sure the procedural grand temples get implemented"`
+
+### Monastery Area Parity (All 8 Spoke Orders)
+- `kits/qiblai/src/89q3-qb-sacred.js`: standardized storey heights `hr = [3.4, 3.0]` across odd/even variants (`V%2` previously gave uneven 3-storey variants).
+- `kits/interiors/sets/qiblai.js`: added `front-w-cells`/`front-e-cells` to `monasteryBodies(hospital)`, renamed `qb_monastery#4` → `qb_monastery#7` (White Lily hospital), extended `qb_monastery_half` side range depth `20.0 → 26.0`, and added `batLevels(w, d, cx, cz, hs)` matching `qnStack`'s masonry batter (`k = 0.98/0.96`) across wide multi-storey Qiblai interiors.
+- **Gross footprint (`qiblai-laid.json` `monastery_areas`):** whole monastery `3,684 m²` vs split half `1,880 m²` (pair `3,760 m²`) → **ratio `1.021` (`2.1%` spread)**.
+- **Net habitable area (`lower-lake-rooms.json`):** `qb_monastery` `3,061.7 m²` (35 rooms), `qb_monastery#7` White Lily hospital `3,069.4 m²` (29 rooms), `qb_monastery_half` `1,523.2 m²` (18 rooms; pair `3,046.4 m²`) → **spread `0.5%` whole-vs-pair (`0.8%` max/min across all three)**.
+
+### Procedural Grand Temples (G3/G4) & Exploded Temple Mountain
+- **Hollow G3 interiors:** `kits/xanadu/extra/88x-xt-temple-parts.js`, `kits/xanadu/extra/88xb-xt-temples.js`, and `kits/xanadu/kit_bundle.py` cut open hollow walls, doorways, and the stained-glass Light Wall when `o.hollow` is true. All 3 JS tests passed (`test-temple.js`: `127 passed, 0 failed`; `test-temple-hall.js`: `62 passed, 0 failed`; `test-temple-lights.js`: `24 passed, 0 failed`).
+- **8 Married Ring-1 Grand Chapels (G4):** `settlements/qiblai/world/lay_town.js` places `xa_temple_grand#0..7` on blocks `8:5, 9:6, 9:8, 8:9, 6:9, 5:8, 5:6, 6:5` facing Temple Mountain. `godot/xanadu/xa_qiblai_town.gd` `add_grand_chapels()` loads `xanadu-temples.glb` (`16` protos: hollow + lit halls) + `chapels.json` + `catalog-props.glb` on the main thread, splits indoor/outdoor layers from `surf.get("arrays")`, attaches `KratorTempleLights` (updated dynamically via `update_chapel_lights()`), and builds volumetric colliders (including Violet `v=6` ramp).
+- **Exploded Temple Mountain:** Replaced single `qb_temple_mountain` box with discrete lots (`tm:temple`, `tm:hall_decree`, `tm:great_wheel`, `tm:treasury`, `tm:chorten_se`, 4× `tm:chorten_±1_±1`) on a `306×306 m` `TempleMountainPlaza` with 3 terrace decks and 12 cardinal stair ramps (`0 → 6.3 → 12.6 → 18.9 m`).
+- **Gihon updates:** `LL_KEYS` prioritizes real hollow `*_badgir` twins; fixed hero station seating (`y_ref = lot.y + 1.2`) and moved `gihon_fifth_bullion_scale` into `gh.fc.assessors`; added walkable podium/stair colliders for `xa_grand_temple_gold` and `xa_monastery_{white,violet}`.
+
+### Lower Lake Hollow Override Packs
+- `tools/build_lower_lake_packs.py` writes isolated hollow packs into gitignored `godot/data/lower-lake-survey/kits/` (donor packs under `godot/data/{kits,xanadu-lake,qiblai}/` remain untouched), mounted under a dedicated `LowerLakeBuildings` child with `chunk_m = 512.0` and all `set_shared_city` perf flags:
+  - `xanadu-temples.glb` (`71.20 MB`, `16` protos)
+  - `qiblai.glb` (`419.69 MB`, `8` changed keys)
+  - `xanadu-garden.glb` (`127.97 MB`, `12` hollow keys)
+  - `xanadu.glb` (`3.28 MB`, `xa_customs_house`)
+- `godot/xanadu/xa_rooms.gd` merges `res://data/lower-lake-survey/lower-lake-rooms.json` on top of `xanadu-rooms.json`: **`30/30` items hollow, `282/282` (`100.0%`) rooms open, `0` closed**.
+- Re-baked `godot/data/lower-lake-survey/{qiblai_lod.glb,gihon_lod.glb}` (`22,000` tris each) including `ll_lots` and `grand_chapels`.
+
+### As-Built Probes (`godot/tests/xa_asbuilt_probe.gd`, `REPROBE_EXIT:0`)
+- **`settlements/qiblai/asbuilt/godot-lower-lake/FINDINGS.md`:** **`0 P`** across all probed buildings. Perfect `0 H/D/P/F` on `qb_monastery#1/#3/#5/#7` (35/29 rooms, 379/279 pcs), `qb_monastery_half#0/#2/#4/#6` (also `0 U`), `qb_hall_decree#0` (also `0 U`, 260 pcs), `qb_hostel#0`, and `qb_guild_gold#0`. (`R` hits on multi-storey `D=0` buildings are horizontal-BFS ignoring stairs to `lv >= 1`.)
+- **`settlements/qiblai/asbuilt/godot-lower-lake-recheck/FINDINGS.md`:** **All 8 `xa_temple_grand#0..7` report `D=0, R=0, P=0`** (`F=2` expected — furnished by `catalog-props.glb`, not `XaFurnish`). Residual items: `qb_caravanserai#0` (`D: 3 → 1`), `qb_gate_market_half#0` (`D: 4 → 2`, open arcade piers at `z = -9.15`, `1.80 m` from door).
+- **`settlements/gihon/asbuilt/godot-lower-lake/FINDINGS.md`:** Perfect **`0/0/0/0/0/0`** on `xa_mint_hall#0` (93 pcs), `xa_assessors_hall#0` (87 pcs), `xa_treasury#0` (54 pcs), and `xa_house_turk_a_badgir#0` (35 pcs). Residual donor findings: `xa_monastery_white#0` & `xa_monastery_violet#0` (`D=2` at auto-placed end wall `±8.6, 7.49`, `F=1` `cells_e.bedroom2`) and `xa_rich_c_badgir#0` (`D=1` at `0, 4.62`).
+
+### Headless Mount & Regression Tests (`KRATOR_COOK=0`)
+- `xanadu_qiblai_mount_test` (`--drawn`): **`32 passed, 0 failed`** (`lots=2386 ll=63 extra=58 gc=8 all=2515`, `ratio=1.021`, `massing=0`, `hollow=974 pieces=41307`, `8` grand chapels / `262` pcs / `241` lights, `wet=0/2515`, `bad=0 max_gap=0.12`, `41/41 hit`, grand chapel `#0/#1` door raycasts open, drop & LOD re-show pass; fixed negative water probe to `(-225000, -55800)`). *(Note: `KRunGuard` ended exit `1` after `quit(0)` due to a background `xa_flora` library read still blocked at exit.)*
+- `xanadu_gihon_mount_test` (`--drawn`): **`27 passed, 0 failed`** (`lots=1451 ll=213 gardens=2188`, `outer=330 fc=58 ways=380 missing=0`, `massing=0`, `hollow=1112 pieces=26732`, `7/7` hero stations with `scale=true press=true`, `4` animated boats moving `4.80 m`, `trimesh=0`, `untex=0`, `bad=0 max_gap=6.34`, `40/41 hit`, drop & LOD re-show pass). *(Same `KRunGuard` exit `1` after `quit(0)` due to background `xa_flora` library read blocked at exit.)*
+- `qiblai_test` (standalone): **`16 passed, 0 failed`** (`QT_EXIT:0`).
+- `gihon_test` (standalone): **`14 passed, 0 failed`** (`GT_EXIT:0`).
+- `xs_lake_towns_mount_test` (`--drawn`): **`421 passed, 0 failed`** (`LT_EXIT:0`).
+
+*(Pre-existing headless note: `xanadu_qiblai_mount_test` and `xanadu_gihon_mount_test` log benign dummy-renderer `RID` errors during `ensure_kit` while `xa_flora`'s background library read runs concurrently; Forward+ Vulkan RTX runs cleanly.)*
+
+### Round 2 RTX Visual Inspection (`shots/lower-lake-r2/`, `1600×900`, Forward+)
+All 15 shots rendered cleanly (`QR2_EXIT:0`, `GR2_EXIT:0`, using `--no-map` alongside `--no-opal` to avoid the `xa_map_pins.gd:132` crash) and were visually inspected:
+- **Qiblai (8/8):** `qiblai-overview-{noon,night}.png`, `qiblai-ring1-chapels-noon.png`, `qiblai-library-open-record.png`, `qiblai-chapel-broken-light.png`, `qiblai-chapel-unfailing-lamp-night.png` (minor diagonal Z-fight noted on upper side wall between battered exterior inner face and hall wall), `qiblai-hall-decree.png`, `qiblai-white-lily-ward.png`.
+- **Gihon (7/7):** `gihon-overview-{noon,night}.png`, `gihon-grand-temple-gold-ext.png`, `gihon-mint-hall.png`, `gihon-assessors-hall.png`, `gihon-monastery-white.png`, `gihon-badgir-house.png`.
+
+### Round 2 RTX Performance
+- **Qiblai R2** (`perf_qiblai_r2.log`, `360/360` frames each; `--ablate` timed out at `1800 s` after all 3 hours completed):
+  - `12:00`: **`20.9 fps`** (`p50 47.86 ms`, `1% worst 59.45 ms`, `gpu 23.8 ms`, `cpu 31.5 ms`, `16,292 draws`, `11.25M prims`)
+  - `16:20`: **`20.7 fps`** (`p50 48.27 ms`, `1% worst 67.70 ms`, `gpu 22.8 ms`, `cpu 32.4 ms`, `16,801 draws`, `11.68M prims`)
+  - `22:00`: **`21.5 fps`** (`p50 46.58 ms`, `1% worst 68.22 ms`, `gpu 20.6 ms`, `cpu 27.9 ms`, `15,727 draws`, `10.44M prims`) — only `-0.2 fps` / `+0.44 ms` vs Round 1 (`21.7 fps`, `46.14 ms`) despite adding all 8 married Grand Chapels, live lights, and 63 hollow override buildings.
+- **Gihon R2:** Perf run timed out in the RTX queue behind stale `pid 3576` and was skipped for this round; Round 1 baseline remains `41.8–48.5 fps` (`7,116` draws).

@@ -16,6 +16,7 @@ const XaShapeBody := preload("res://xanadu/xa_shape_body.gd")
 const STILL_SHADER := preload("res://shaders/water_still.gdshader")
 
 const LAID_PATH := "res://data/lower-lake-survey/gihon-laid.json"
+const LL_KITS_DIR := "res://data/lower-lake-survey/kits"
 const CUT_META_PATH := "res://data/lower-lake-survey/gihon-cut-ground.json"
 const CUT_BIN_PATH := "res://data/lower-lake-survey/gihon-cut-ground.bin"
 const LAKE_LVL := -780.48
@@ -91,6 +92,10 @@ func bldg_lots() -> Array:
 	return _world_lots(laid.get("lots", []) as Array)
 
 
+func ll_lots() -> Array:
+	return _world_lots(laid.get("ll_lots", []) as Array)
+
+
 func garden_lots() -> Array:
 	return _world_lots(laid.get("garden_lots", []) as Array)
 
@@ -128,6 +133,37 @@ func build(parent: Node3D, p_city: KratorMultikitCity = null, ext_height: Callab
 	var prev_chunk := city.chunk_m
 	city.chunk_m = 512.0
 	var st := XsLakeTownBuild.build_buildings(parent, bl, city, h_fn, ways)
+	city.chunk_m = prev_chunk
+	var lll := ll_lots()
+	if not lll.is_empty():
+		var city_ll := KratorMultikitCity.new(LL_KITS_DIR, "xanadu-garden")
+		city_ll.keep_arrays = false
+		city_ll.lazy_lighting = true
+		city_ll.light_full_m = 80.0
+		city_ll.light_fade_m = 110.0
+		city_ll.lazy_doors = true
+		city_ll.chunk_m = 512.0
+		city_ll.small_vis_m = 0.0
+		city_ll.shadow_near_m = 0.0 if OS.get_cmdline_user_args().has("--no-shadow-stand-ins") else 150.0
+		city_ll.shadow_min_h = 1.0
+		city_ll.mesh_lods = true
+		var ll_kits := {}
+		for L_v: Variant in lll:
+			var L_ll: Dictionary = L_v
+			city_ll.only_protos["%s:%s#%d" % [str(L_ll["kit"]), str(L_ll["key"]), int(L_ll["v"])]] = true
+			ll_kits[str(L_ll["kit"])] = true
+		for k_ll: String in ll_kits.keys():
+			city_ll.ensure_kit(k_ll)
+		var ll_holder := Node3D.new()
+		ll_holder.name = "LowerLakeBuildings"
+		parent.add_child(ll_holder)
+		var st_ll := XsLakeTownBuild.build_buildings(ll_holder, lll, city_ll, h_fn, ways)
+		st["ll_lots_placed"] = int(st_ll.get("lots_placed", 0))
+		st["ll_massing_lots"] = int(st_ll.get("massing_lots", 0))
+		st["massing_lots"] = int(st.get("massing_lots", 0)) + int(st_ll.get("massing_lots", 0))
+		st["hollow_lots"] = int(st.get("hollow_lots", 0)) + int(st_ll.get("hollow_lots", 0))
+		st["furniture_pieces"] = int(st.get("furniture_pieces", 0)) + int(st_ll.get("furniture_pieces", 0))
+		st["podium_colliders"] = _build_temple_podium_colliders(ll_holder, lll)
 	city.chunk_m = 0.0
 	var g_rep := _build_garden_tiles(parent, gl, city, h_fn)
 	st["garden_lots_placed"] = int(g_rep.get("standing_lots", 0))
@@ -144,11 +180,46 @@ func build(parent: Node3D, p_city: KratorMultikitCity = null, ext_height: Callab
 	city.chunk_m = prev_chunk
 
 	st["moats"] = _build_moat_ribbons(parent, laid.get("moats", {}) as Dictionary, h_fn)
-	st["ways"] = XsLakeTownBuild.build_ways(parent, ways, h_fn, bl)
+	var way_lots := bl.duplicate()
+	way_lots.append_array(lll)
+	st["ways"] = XsLakeTownBuild.build_ways(parent, ways, h_fn, way_lots)
 	st["lamps"] = _build_street_lamps(parent, laid.get("lamps", []) as Array, h_fn)
 	st["build_ms"] = Time.get_ticks_msec() - t0
 	stats = st
 	return st
+
+
+func _build_temple_podium_colliders(parent: Node3D, lots: Array) -> int:
+	var body := XaShapeBody.new()
+	body.name = "TemplePodiumColliders"
+	parent.add_child(body)
+	var n := 0
+	for L_v: Variant in lots:
+		var L: Dictionary = L_v
+		var k := str(L.get("key", ""))
+		var xf := Transform3D(Basis(Vector3.UP, float(L.get("ry", 0.0))), Vector3(float(L["x"]), float(L["y"]), float(L["z"])))
+		if k == "xa_grand_temple_gold":
+			# 77-xa-sacred.js: podium 52x42 at (0,-3) h=6.0, great stair z=17.89..29.79, upper plinth 46x28 at (0,-6) h=1.2
+			var bs1 := BoxShape3D.new(); bs1.size = Vector3(52.0, 6.0, 42.0)
+			body.call("queue_shape", bs1, xf * Transform3D(Basis.IDENTITY, Vector3(0.0, 3.0, -3.0)))
+			var sl1 := atan2(6.0, 11.9)
+			var rb1 := BoxShape3D.new(); rb1.size = Vector3(8.0, 0.28, Vector2(11.9, 6.0).length())
+			body.call("queue_shape", rb1, xf * Transform3D(Basis(Vector3.RIGHT, sl1), Vector3(0.0, 3.0 - 0.14 * cos(sl1), 23.84)))
+			var bs2 := BoxShape3D.new(); bs2.size = Vector3(46.0, 1.2, 28.0)
+			body.call("queue_shape", bs2, xf * Transform3D(Basis.IDENTITY, Vector3(0.0, 6.6, -6.0)))
+			var sl2 := atan2(1.2, 5.8)
+			var rb2 := BoxShape3D.new(); rb2.size = Vector3(38.0, 0.22, Vector2(5.8, 1.2).length())
+			body.call("queue_shape", rb2, xf * Transform3D(Basis(Vector3.RIGHT, sl2), Vector3(0.0, 6.6 - 0.11 * cos(sl2), 9.8)))
+			n += 4
+		elif k == "xa_monastery_white" or k == "xa_monastery_violet":
+			# 77-xa-sacred.js: terrace 44x26 at (0,-8) h=4.5, great stair z=5.0..14.2 w=6
+			var bsm := BoxShape3D.new(); bsm.size = Vector3(44.0, 4.5, 26.0)
+			body.call("queue_shape", bsm, xf * Transform3D(Basis.IDENTITY, Vector3(0.0, 2.25, -8.0)))
+			var slm := atan2(4.5, 9.2)
+			var rbm := BoxShape3D.new(); rbm.size = Vector3(6.0, 0.26, Vector2(9.2, 4.5).length())
+			body.call("queue_shape", rbm, xf * Transform3D(Basis(Vector3.RIGHT, slm), Vector3(0.0, 2.25 - 0.13 * cos(slm), 9.6)))
+			n += 2
+	return n
 
 
 func _build_garden_tiles(parent: Node3D, lots: Array, city: KratorMultikitCity, h_fn: Callable) -> Dictionary:

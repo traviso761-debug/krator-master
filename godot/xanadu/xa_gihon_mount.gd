@@ -114,7 +114,7 @@ var lod_alpha := 1.0
 var keep_bins := {}
 var cut_record: Dictionary = {}
 var auto := DisplayServer.get_name() != "headless"
-var stats := {"mounted": 0, "dropped": 0, "failed": 0, "build_ms": 0, "keep_bins": 0, "lots": 0, "garden_lots": 0, "hero_stations": 0, "boats": 0}
+var stats := {"mounted": 0, "dropped": 0, "failed": 0, "build_ms": 0, "keep_bins": 0, "lots": 0, "ll_lots": 0, "garden_lots": 0, "hero_stations": 0, "boats": 0}
 
 var _city: KratorMultikitCity = null
 var _task := -1
@@ -147,7 +147,13 @@ func setup(p_region: RefCounted, p_holder: Node3D, table: Array) -> bool:
 	xf = Transform3D(Basis(Vector3.UP, rot), Vector3(origin_sc.x, 0.0, origin_sc.y))
 	centre_local = Vector3(centre_xz.x, datum_m + 45.0, centre_xz.y)
 
-	stats["lots"] = (laid.get("lots", []) as Array).size()
+	var base_lots: Array = laid.get("lots", []) as Array
+	var ll_lots: Array = laid.get("ll_lots", []) as Array
+	var all_lots := base_lots.duplicate()
+	all_lots.append_array(ll_lots)
+	laid["all_lots"] = all_lots
+	stats["lots"] = base_lots.size()
+	stats["ll_lots"] = ll_lots.size()
 	stats["garden_lots"] = (laid.get("garden_lots", []) as Array).size()
 
 	# 4 Lake Qiblai routes strictly clearing the harbour mole (x in [-330..+65], z in [-290..-260] and x in [-330..-295], z in [-290..0])
@@ -249,7 +255,7 @@ func _bin_keep() -> void:
 	keep_bins.clear()
 	if laid.is_empty():
 		return
-	for arr_key: String in ["lots", "garden_lots"]:
+	for arr_key: String in ["lots", "ll_lots", "garden_lots"]:
 		for L_v: Variant in (laid.get(arr_key, []) as Array):
 			var L: Dictionary = L_v
 			var lx := float(L["x"])
@@ -504,6 +510,6 @@ func _finish() -> void:
 	stats["mounted"] += 1
 	stats["build_ms"] = Time.get_ticks_msec() - int(_job["t0"])
 	stats["town"] = (town.get("stats") as Dictionary).duplicate()
-	print("xa_gihon_mount: Gihon mounted at (%.1f, %.1f) lake %.2f m in %d ms (%d lots + %d garden tiles, %d hero stations, %d boats)" % [
-		origin_sc.x, origin_sc.y, datum_m, int(stats["build_ms"]), int(stats["lots"]), int(stats["garden_lots"]), int(stats["hero_stations"]), int(stats["boats"])])
+	print("xa_gihon_mount: Gihon mounted at (%.1f, %.1f) lake %.2f m in %d ms (%d lots + %d ll + %d garden tiles, %d hero stations, %d boats)" % [
+		origin_sc.x, origin_sc.y, datum_m, int(stats["build_ms"]), int(stats["lots"]), int(stats["ll_lots"]), int(stats["garden_lots"]), int(stats["hero_stations"]), int(stats["boats"])])
 	_job = {}

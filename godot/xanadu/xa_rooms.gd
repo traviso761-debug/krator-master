@@ -12,6 +12,9 @@ extends RefCounted
 ##   plan_rooms(L, ...)      the lot's open rooms furnished by their kind (XaFurnish.plan_lot calls it)
 
 const PATH := "res://data/xanadu/rooms/xanadu-rooms.json"
+const EXTRA_PATHS: Array[String] = [
+	"res://data/lower-lake-survey/lower-lake-rooms.json",
+]
 const MIN_OPEN := 0.5
 const FLOOR_T := 0.2      # a storey's floor slab under its walking surface
 const STAIR_T := 0.25     # a flight's slab under its pitch line
@@ -39,6 +42,16 @@ static func items() -> Dictionary:
 			var j: Variant = JSON.parse_string(FileAccess.get_file_as_string(PATH))
 			if j is Dictionary:
 				_doc = j
+		var base_items: Dictionary = (_doc.get("items", {}) as Dictionary).duplicate()
+		for ep: String in EXTRA_PATHS:
+			if not FileAccess.file_exists(ep):
+				continue
+			var ej: Variant = JSON.parse_string(FileAccess.get_file_as_string(ep))
+			if ej is Dictionary:
+				var eitems: Dictionary = (ej as Dictionary).get("items", {})
+				for ek: Variant in eitems.keys():
+					base_items[ek] = eitems[ek]
+		_doc["items"] = base_items
 	var res: Dictionary = _doc.get("items", {})
 	_mutex.unlock()
 	return res

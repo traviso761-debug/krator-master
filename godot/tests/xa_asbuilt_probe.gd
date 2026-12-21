@@ -81,6 +81,17 @@ func _run() -> void:
 		var faces := PackedVector3Array()
 		for ch in node.get_children():
 			_faces_of(ch, Transform3D.IDENTITY, faces)      # (the prototype's own pose left out: its rooms are in its frame)
+		# Married procedural grand chapels: merge xa_temple_grand_hall#v at y = floor_y - 0.3 into the same probe space
+		if key == "xa_temple_grand":
+			var it_g := XaRooms.item(key, int(u.get_slice("#", 1)))
+			var rms_g: Array = it_g.get("rooms", [])
+			if not rms_g.is_empty():
+				var fy_g := float((rms_g[0] as Dictionary).get("y", 0.0))
+				var hnode := (docs[pack] as Node).find_child("xa_temple_grand_hall__v" + u.get_slice("#", 1), true, false) as Node3D
+				if hnode != null:
+					var hxf := Transform3D(Basis.IDENTITY, Vector3(0.0, fy_g - 0.3, 0.0))
+					for hch in hnode.get_children():
+						_faces_of(hch, hxf, faces)
 		var o := Vector3(SPACING * ui, 0.0, 0.0)
 		var body := StaticBody3D.new()
 		var cs := CollisionShape3D.new()

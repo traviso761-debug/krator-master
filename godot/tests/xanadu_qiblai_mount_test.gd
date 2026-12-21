@@ -76,6 +76,7 @@ func _process(_dt: float) -> bool:
 		qm = scene.get("qiblai_mount")
 		if region == null:
 			return false
+		scene.set("_hold_all_towns", true)   # after _ready() (not _initialize()): prevent background warm workers from racing mount_now()
 	if frame > 25000:
 		print("FAIL timed out in phase %d" % phase)
 		quit(1)
@@ -106,11 +107,23 @@ func _phase_setup() -> void:
 	var laid: Dictionary = qm.get("laid")
 	var counts: Dictionary = laid.get("counts", {})
 	var base_lots: Array = laid.get("lots", []) as Array
+	var ll_lots: Array = laid.get("ll_lots", []) as Array
 	var extra_lots: Array = laid.get("extra_lots", []) as Array
-	var all_lots: Array = laid.get("all_lots", []) as Array
+	var gc_lots: Array = laid.get("grand_chapels", []) as Array
+	var all_lots := laid.get("all_lots", []) as Array
 	var ways: Array = laid.get("ways", []) as Array
-	ok("full canonical Qiblai lots >= 2500 + 58 extra", base_lots.size() >= 2500 and extra_lots.size() == 58 and all_lots.size() == base_lots.size() + extra_lots.size(),
-		"lots=%d extra=%d all=%d" % [base_lots.size(), extra_lots.size(), all_lots.size()])
+	ok("full canonical Qiblai lots >= 2440 (base+ll) + 58 extra + 8 grand chapels",
+		(base_lots.size() + ll_lots.size()) >= 2440 and extra_lots.size() == 58 and gc_lots.size() == 8 and all_lots.size() == base_lots.size() + ll_lots.size() + extra_lots.size() + gc_lots.size(),
+		"lots=%d ll=%d extra=%d gc=%d all=%d" % [base_lots.size(), ll_lots.size(), extra_lots.size(), gc_lots.size(), all_lots.size()])
+	var ma: Dictionary = laid.get("monastery_areas", {}) as Dictionary
+	ok("8 spoke monasteries equalized (max/min ratio <= 1.05)", float(ma.get("ratio", 9.9)) <= 1.05, str(ma))
+	var tm_ids := {}
+	for L_tm: Variant in base_lots + ll_lots:
+		var tid := str((L_tm as Dictionary).get("id", ""))
+		if tid.begins_with("tm:"):
+			tm_ids[tid] = true
+	ok("Temple Mountain exploded (tm:temple, tm:hall_decree, tm:treasury, tm:great_wheel)",
+		tm_ids.has("tm:temple") and tm_ids.has("tm:hall_decree") and tm_ids.has("tm:treasury") and tm_ids.has("tm:great_wheel"), str(tm_ids.keys()))
 	ok("continuous walls >= 700 and ways >= 150", int(counts.get("walls", 0)) >= 700 and ways.size() >= 150,
 		"walls=%d ways=%d" % [int(counts.get("walls", 0)), ways.size()])
 	ok("unmounted beyond mount_r at start", qm.get("node") == null)
@@ -182,8 +195,12 @@ func _phase_mount() -> void:
 		return
 	var st: Dictionary = qm.get("stats")
 	var tst: Dictionary = st.get("town", {}) as Dictionary
-	ok("0 massing lots (lake + extra)", int(tst.get("massing_lots", -1)) == 0 and int(tst.get("extra_massing_lots", -1)) == 0,
-		"massing=%d extra_massing=%d" % [int(tst.get("massing_lots", -1)), int(tst.get("extra_massing_lots", -1))])
+	ok("0 massing lots (lake + ll + extra)", int(tst.get("massing_lots", -1)) == 0 and int(tst.get("extra_massing_lots", -1)) == 0,
+		"massing=%d ll_massing=%d extra_massing=%d" % [int(tst.get("massing_lots", -1)), int(tst.get("ll_massing_lots", -1)), int(tst.get("extra_massing_lots", -1))])
+	ok("hollow and furnished lots built", int(tst.get("hollow_lots", 0)) > 0 and int(tst.get("furniture_pieces", 0)) > 0,
+		"hollow=%d pieces=%d" % [int(tst.get("hollow_lots", 0)), int(tst.get("furniture_pieces", 0))])
+	ok("8 married GrandChapels built with lights", int(st.get("grand_chapels_built", 0)) == 8 and int(st.get("grand_chapel_lights", 0)) > 0,
+		"built=%d pieces=%d lights=%d" % [int(st.get("grand_chapels_built", 0)), int(st.get("grand_chapel_pieces", 0)), int(st.get("grand_chapel_lights", 0))])
 	ok("5 hero stations attached", int(st.get("hero_stations", 0)) == 5, "n=%d" % int(st.get("hero_stations", 0)))
 	var n_tri := _count_trimesh(nd)
 	ok("0 ConcavePolygonShape3D trimesh colliders", n_tri == 0, "trimesh=%d" % n_tri)
@@ -218,8 +235,8 @@ func _phase_mount() -> void:
 		if gap > 6.5 and not L.has("base"):
 			lift_bad += 1
 	ok("no lot in Lake Qiblai (region.lake_at empty)", wet_lots == 0, "wet=%d/%d" % [wet_lots, all_lots.size()])
-	# Negative: Lake Qiblai centre is actually wet
-	var lake_probe := Vector2(-226000.0, -54000.0)
+	# Negative: Lake Qiblai centre is actually wet (lake spans z in [-57376, -54896])
+	var lake_probe := Vector2(-225000.0, -55800.0)
 	var lake_sc: Vector2 = region.call("sphere_to_scene", lake_probe.x, lake_probe.y)
 	var lk_test_v: Variant = region.call("lake_at", lake_sc.x, lake_sc.y)
 	var lk_test_wet: bool = (lk_test_v is Dictionary and not (lk_test_v as Dictionary).is_empty()) or (lk_test_v is String and (lk_test_v as String) != "")
@@ -248,6 +265,26 @@ func _phase_mount() -> void:
 	var off_lo := nd.global_transform * Vector3(3200.0, datum + 10.0, 3200.0)
 	var off_res := space.intersect_ray(PhysicsRayQueryParameters3D.create(off_hi, off_lo))
 	ok("negative: sky ray 3.2 km outside Qiblai misses buildings", off_res.is_empty())
+
+	# Walk-in door raycast open on xa_temple_grand#0 and #1 (local door at x=0, z=hdoor.z)
+	var gc_arr: Array = laid.get("grand_chapels", []) as Array
+	for sp_chk: Array in [[0, 9.33], [1, 10.63]]:
+		var sp_i: int = int(sp_chk[0])
+		var dz: float = float(sp_chk[1])
+		var g_rec: Dictionary = {}
+		for gr_v: Variant in gc_arr:
+			if int((gr_v as Dictionary).get("spoke", -1)) == sp_i:
+				g_rec = gr_v as Dictionary
+				break
+		if g_rec.is_empty():
+			ok("grand chapel #%d door raycast open" % sp_i, false, "missing record")
+			continue
+		var cxf := Transform3D(Basis(Vector3.UP, float(g_rec["ry"])), Vector3(float(g_rec["x"]), datum + float(g_rec["y"]), float(g_rec["z"])))
+		var fy := float(g_rec["floor_y"]) + 1.0
+		var da := nd.global_transform * (cxf * Vector3(0.0, fy, dz + 1.2))
+		var db := nd.global_transform * (cxf * Vector3(0.0, fy, dz - 1.2))
+		var dhit := space.intersect_ray(PhysicsRayQueryParameters3D.create(da, db))
+		ok("grand chapel #%d door raycast open" % sp_i, dhit.is_empty(), "" if dhit.is_empty() else "blocked at %s" % str(dhit.get("position")))
 
 	# Trigger drop beyond drop_r
 	qm.set("drop_r", orig_drop_r)

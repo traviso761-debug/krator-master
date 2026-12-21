@@ -1,0 +1,972 @@
+{
+ "counts": {
+  "D": 3,
+  "F": 16,
+  "H": 17,
+  "P": 0,
+  "R": 26,
+  "U": 19
+ },
+ "findings": [
+  {
+   "at": [
+    -12.1,
+    1.5,
+    -9.15
+   ],
+   "code": "D",
+   "room": "qb_gate_market_half.back-w.shop",
+   "unit": "qb_gate_market_half#0",
+   "what": "door qb_gate_market_half.back-w.street.0 to street: drawn structure in the way at 1.80 m"
+  },
+  {
+   "at": [
+    12.1,
+    1.5,
+    -9.15
+   ],
+   "code": "D",
+   "room": "qb_gate_market_half.back-e.shop",
+   "unit": "qb_gate_market_half#0",
+   "what": "door qb_gate_market_half.back-e.street.0 to street: drawn structure in the way at 1.80 m"
+  },
+  {
+   "at": [
+    -21.25,
+    4.55,
+    10.47
+   ],
+   "code": "R",
+   "room": "qb_gate_market_half.front-w.bedroom",
+   "unit": "qb_gate_market_half#0",
+   "what": "no walk from a way out reaches it"
+  },
+  {
+   "at": [
+    -10.43,
+    4.55,
+    10.47
+   ],
+   "code": "R",
+   "room": "qb_gate_market_half.front-w.store2",
+   "unit": "qb_gate_market_half#0",
+   "what": "no walk from a way out reaches it"
+  },
+  {
+   "at": [
+    2.95,
+    4.55,
+    10.47
+   ],
+   "code": "R",
+   "room": "qb_gate_market_half.front-e.bedroom",
+   "unit": "qb_gate_market_half#0",
+   "what": "no walk from a way out reaches it"
+  },
+  {
+   "at": [
+    13.77,
+    4.55,
+    10.47
+   ],
+   "code": "R",
+   "room": "qb_gate_market_half.front-e.store2",
+   "unit": "qb_gate_market_half#0",
+   "what": "no walk from a way out reaches it"
+  },
+  {
+   "at": [
+    -15.78,
+    0.5,
+    -15.65
+   ],
+   "code": "R",
+   "room": "qb_gate_market_half.back-w.shop",
+   "unit": "qb_gate_market_half#0",
+   "what": "no walk from a way out reaches it"
+  },
+  {
+   "at": [
+    -21.65,
+    0.5,
+    -15.65
+   ],
+   "code": "R",
+   "room": "qb_gate_market_half.back-w.store",
+   "unit": "qb_gate_market_half#0",
+   "what": "no walk from a way out reaches it"
+  },
+  {
+   "at": [
+    -13.65,
+    4.55,
+    -15.53
+   ],
+   "code": "R",
+   "room": "qb_gate_market_half.back-w.bedroom",
+   "unit": "qb_gate_market_half#0",
+   "what": "no walk from a way out reaches it"
+  },
+  {
+   "at": [
+    -21.25,
+    4.55,
+    -15.53
+   ],
+   "code": "R",
+   "room": "qb_gate_market_half.back-w.store2",
+   "unit": "qb_gate_market_half#0",
+   "what": "no walk from a way out reaches it"
+  },
+  {
+   "at": [
+    8.42,
+    0.5,
+    -15.65
+   ],
+   "code": "R",
+   "room": "qb_gate_market_half.back-e.shop",
+   "unit": "qb_gate_market_half#0",
+   "what": "no walk from a way out reaches it"
+  },
+  {
+   "at": [
+    2.55,
+    0.5,
+    -15.65
+   ],
+   "code": "R",
+   "room": "qb_gate_market_half.back-e.store",
+   "unit": "qb_gate_market_half#0",
+   "what": "no walk from a way out reaches it"
+  },
+  {
+   "at": [
+    10.55,
+    4.55,
+    -15.53
+   ],
+   "code": "R",
+   "room": "qb_gate_market_half.back-e.bedroom",
+   "unit": "qb_gate_market_half#0",
+   "what": "no walk from a way out reaches it"
+  },
+  {
+   "at": [
+    2.95,
+    4.55,
+    -15.53
+   ],
+   "code": "R",
+   "room": "qb_gate_market_half.back-e.store2",
+   "unit": "qb_gate_market_half#0",
+   "what": "no walk from a way out reaches it"
+  },
+  {
+   "at": [
+    -21.53,
+    4.55,
+    -9.25
+   ],
+   "code": "R",
+   "room": "qb_gate_market_half.west-range.bedroom",
+   "unit": "qb_gate_market_half#0",
+   "what": "no walk from a way out reaches it"
+  },
+  {
+   "at": [
+    -21.53,
+    4.55,
+    1.69
+   ],
+   "code": "R",
+   "room": "qb_gate_market_half.west-range.store2",
+   "unit": "qb_gate_market_half#0",
+   "what": "no walk from a way out reaches it"
+  },
+  {
+   "at": [
+    16.47,
+    4.55,
+    -1.57
+   ],
+   "code": "R",
+   "room": "qb_gate_market_half.east-range.bedroom",
+   "unit": "qb_gate_market_half#0",
+   "what": "no walk from a way out reaches it"
+  },
+  {
+   "at": [
+    16.47,
+    4.55,
+    -9.25
+   ],
+   "code": "R",
+   "room": "qb_gate_market_half.east-range.store2",
+   "unit": "qb_gate_market_half#0",
+   "what": "no walk from a way out reaches it"
+  },
+  {
+   "at": [
+    -10.0,
+    0.5,
+    -10.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "qb_gate_market_half#0",
+   "what": "11 m2 no room claims at y 0.50, x -13..-6 z -10..-8"
+  },
+  {
+   "at": [
+    9.0,
+    0.5,
+    -10.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "qb_gate_market_half#0",
+   "what": "11 m2 no room claims at y 0.50, x 6..13 z -10..-8"
+  },
+  {
+   "at": [
+    -4.0,
+    0.5,
+    -9.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "qb_gate_market_half#0",
+   "what": "4 m2 no room claims at y 0.50, x -5..-2 z -9..-7"
+  },
+  {
+   "at": [
+    3.0,
+    0.5,
+    -8.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "qb_gate_market_half#0",
+   "what": "5 m2 no room claims at y 0.50, x 2..5 z -9..-6"
+  },
+  {
+   "at": [
+    -11.0,
+    0.5,
+    9.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "qb_gate_market_half#0",
+   "what": "5 m2 no room claims at y 0.50, x -13..-8 z 9..10"
+  },
+  {
+   "at": [
+    10.0,
+    0.5,
+    9.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "qb_gate_market_half#0",
+   "what": "5 m2 no room claims at y 0.50, x 8..13 z 9..10"
+  },
+  {
+   "at": [
+    -18.75,
+    4.0,
+    10.9
+   ],
+   "code": "H",
+   "room": "qb_caravanserai.west-range.store",
+   "unit": "qb_caravanserai#0",
+   "what": "ceiling: record 4.00, drawn [4.0, 4.0, 4.0, 4.0, 3.25]"
+  },
+  {
+   "at": [
+    18.75,
+    4.0,
+    -10.53
+   ],
+   "code": "H",
+   "room": "qb_caravanserai.east-range.store",
+   "unit": "qb_caravanserai#0",
+   "what": "ceiling: record 4.00, drawn [4.0, 3.27, 4.0, 4.0, 4.0]"
+  },
+  {
+   "at": [
+    -1.7,
+    1.6,
+    -15.73
+   ],
+   "code": "D",
+   "room": "qb_caravanserai.back-range.tavern",
+   "unit": "qb_caravanserai#0",
+   "what": "door qb_caravanserai.back-range.street.0 to street: drawn structure in the way at 0.77 m"
+  },
+  {
+   "at": [
+    -2.71,
+    0.6,
+    -21.6
+   ],
+   "code": "R",
+   "room": "qb_caravanserai.back-range.tavern",
+   "unit": "qb_caravanserai#0",
+   "what": "no walk from a way out reaches it"
+  },
+  {
+   "at": [
+    -13.79,
+    0.6,
+    -21.6
+   ],
+   "code": "R",
+   "room": "qb_caravanserai.back-range.kitchen",
+   "unit": "qb_caravanserai#0",
+   "what": "no walk from a way out reaches it"
+  },
+  {
+   "at": [
+    -21.6,
+    0.6,
+    -21.6
+   ],
+   "code": "R",
+   "room": "qb_caravanserai.back-range.store",
+   "unit": "qb_caravanserai#0",
+   "what": "no walk from a way out reaches it"
+  },
+  {
+   "at": [
+    10.08,
+    4.25,
+    -21.53
+   ],
+   "code": "R",
+   "room": "qb_caravanserai.back-range.bedroom",
+   "unit": "qb_caravanserai#0",
+   "what": "no walk from a way out reaches it"
+  },
+  {
+   "at": [
+    -1.05,
+    4.25,
+    -21.53
+   ],
+   "code": "R",
+   "room": "qb_caravanserai.back-range.bedroom2",
+   "unit": "qb_caravanserai#0",
+   "what": "no walk from a way out reaches it"
+  },
+  {
+   "at": [
+    -21.16,
+    4.25,
+    -21.53
+   ],
+   "code": "R",
+   "room": "qb_caravanserai.back-range.dormitory",
+   "unit": "qb_caravanserai#0",
+   "what": "no walk from a way out reaches it"
+  },
+  {
+   "at": [
+    -21.53,
+    4.25,
+    -14.79
+   ],
+   "code": "R",
+   "room": "qb_caravanserai.west-range.dormitory",
+   "unit": "qb_caravanserai#0",
+   "what": "no walk from a way out reaches it"
+  },
+  {
+   "at": [
+    -21.53,
+    4.25,
+    4.29
+   ],
+   "code": "R",
+   "room": "qb_caravanserai.west-range.bedroom",
+   "unit": "qb_caravanserai#0",
+   "what": "no walk from a way out reaches it"
+  },
+  {
+   "at": [
+    15.97,
+    4.25,
+    0.06
+   ],
+   "code": "R",
+   "room": "qb_caravanserai.east-range.bedroom",
+   "unit": "qb_caravanserai#0",
+   "what": "no walk from a way out reaches it"
+  },
+  {
+   "at": [
+    15.97,
+    4.25,
+    -14.79
+   ],
+   "code": "R",
+   "room": "qb_caravanserai.east-range.bedroom2",
+   "unit": "qb_caravanserai#0",
+   "what": "no walk from a way out reaches it"
+  },
+  {
+   "at": [
+    -1.0,
+    0.6,
+    -1.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "qb_caravanserai#0",
+   "what": "273 m2 no room claims at y 0.60, x -16..16 z -16..15"
+  },
+  {
+   "at": [
+    -15.0,
+    0.6,
+    16.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "qb_caravanserai#0",
+   "what": "14 m2 no room claims at y 0.60, x -21..-7 z 16..17"
+  },
+  {
+   "at": [
+    13.0,
+    0.6,
+    16.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "qb_caravanserai#0",
+   "what": "14 m2 no room claims at y 0.60, x 7..21 z 16..17"
+  },
+  {
+   "at": [
+    -15.0,
+    4.25,
+    15.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "qb_caravanserai#0",
+   "what": "20 m2 no room claims at y 4.25, x -22..-6 z 15..17"
+  },
+  {
+   "at": [
+    -1.0,
+    4.25,
+    15.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "qb_caravanserai#0",
+   "what": "8 m2 no room claims at y 4.25, x -2..2 z 15..17"
+  },
+  {
+   "at": [
+    13.0,
+    4.25,
+    15.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "qb_caravanserai#0",
+   "what": "20 m2 no room claims at y 4.25, x 6..22 z 15..17"
+  },
+  {
+   "at": [
+    0.0,
+    10.41,
+    -1.55
+   ],
+   "code": "H",
+   "room": "nave",
+   "unit": "xa_temple_grand#0",
+   "what": "ceiling: record 10.41, drawn [9.6, 4.8, 4.8, 4.8, 4.8]"
+  },
+  {
+   "at": [
+    -7.0,
+    2.3,
+    -18.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "xa_temple_grand#0",
+   "what": "8 m2 no room claims at y 2.30, x -7..-6 z -21..-13"
+  },
+  {
+   "at": [
+    -4.07,
+    2.3,
+    -13.5
+   ],
+   "code": "F",
+   "room": "portal",
+   "unit": "xa_temple_grand#0",
+   "what": "passage, 11 m2, holds no piece"
+  },
+  {
+   "at": [
+    -5.65,
+    2.3,
+    -24.8
+   ],
+   "code": "F",
+   "room": "sanctum",
+   "unit": "xa_temple_grand#0",
+   "what": "sanctum, 128 m2, holds no piece"
+  },
+  {
+   "at": [
+    0.0,
+    9.01,
+    -0.67
+   ],
+   "code": "H",
+   "room": "nave",
+   "unit": "xa_temple_grand#1",
+   "what": "ceiling: record 9.01, drawn [7.78, 4.21, 4.21, 4.21, 4.21]"
+  },
+  {
+   "at": [
+    0.0,
+    12.89,
+    -18.66
+   ],
+   "code": "H",
+   "room": "sanctum",
+   "unit": "xa_temple_grand#1",
+   "what": "ceiling: record 12.89, drawn [12.08, 12.08, 12.08, 12.08, 12.08]"
+  },
+  {
+   "at": [
+    -4.0,
+    1.71,
+    11.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "xa_temple_grand#1",
+   "what": "4 m2 no room claims at y 1.71, x -5..-1 z 11..12"
+  },
+  {
+   "at": [
+    2.0,
+    1.71,
+    11.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "xa_temple_grand#1",
+   "what": "4 m2 no room claims at y 1.71, x 1..5 z 11..12"
+  },
+  {
+   "at": [
+    -4.74,
+    1.71,
+    -13.02
+   ],
+   "code": "F",
+   "room": "portal",
+   "unit": "xa_temple_grand#1",
+   "what": "passage, 13 m2, holds no piece"
+  },
+  {
+   "at": [
+    -6.57,
+    1.71,
+    -24.3
+   ],
+   "code": "F",
+   "room": "sanctum",
+   "unit": "xa_temple_grand#1",
+   "what": "sanctum, 148 m2, holds no piece"
+  },
+  {
+   "at": [
+    0.0,
+    10.26,
+    -1.84
+   ],
+   "code": "H",
+   "room": "nave",
+   "unit": "xa_temple_grand#2",
+   "what": "ceiling: record 10.26, drawn [8.93, 4.88, 4.88, 4.88, 4.88]"
+  },
+  {
+   "at": [
+    0.0,
+    2.38,
+    -18.72
+   ],
+   "code": "H",
+   "room": "sanctum",
+   "unit": "xa_temple_grand#2",
+   "what": "floor: record 2.38, drawn [2.78, 2.38, 2.38, 2.41, 2.41]"
+  },
+  {
+   "at": [
+    -9.0,
+    2.38,
+    -23.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "xa_temple_grand#2",
+   "what": "4 m2 no room claims at y 2.38, x -10..-6 z -23..-22"
+  },
+  {
+   "at": [
+    -4.0,
+    2.38,
+    9.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "xa_temple_grand#2",
+   "what": "4 m2 no room claims at y 2.38, x -5..-1 z 9..10"
+  },
+  {
+   "at": [
+    2.0,
+    2.38,
+    9.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "xa_temple_grand#2",
+   "what": "4 m2 no room claims at y 2.38, x 1..5 z 9..10"
+  },
+  {
+   "at": [
+    -4.01,
+    2.38,
+    -13.14
+   ],
+   "code": "F",
+   "room": "portal",
+   "unit": "xa_temple_grand#2",
+   "what": "passage, 11 m2, holds no piece"
+  },
+  {
+   "at": [
+    -5.57,
+    2.38,
+    -24.29
+   ],
+   "code": "F",
+   "room": "sanctum",
+   "unit": "xa_temple_grand#2",
+   "what": "sanctum, 124 m2, holds no piece"
+  },
+  {
+   "at": [
+    0.0,
+    9.86,
+    -6.46
+   ],
+   "code": "H",
+   "room": "nave",
+   "unit": "xa_temple_grand#3",
+   "what": "ceiling: record 9.86, drawn [9.05, 9.05, 9.05, 9.05, 9.05]"
+  },
+  {
+   "at": [
+    -5.03,
+    1.91,
+    -19.88
+   ],
+   "code": "F",
+   "room": "portal",
+   "unit": "xa_temple_grand#3",
+   "what": "passage, 14 m2, holds no piece"
+  },
+  {
+   "at": [
+    -6.99,
+    1.91,
+    -32.29
+   ],
+   "code": "F",
+   "room": "sanctum",
+   "unit": "xa_temple_grand#3",
+   "what": "sanctum, 173 m2, holds no piece"
+  },
+  {
+   "at": [
+    0.0,
+    10.1,
+    -1.39
+   ],
+   "code": "H",
+   "room": "nave",
+   "unit": "xa_temple_grand#4",
+   "what": "ceiling: record 10.10, drawn [9.55, 9.55, 9.55, 9.55, 9.55]"
+  },
+  {
+   "at": [
+    0.0,
+    1.81,
+    -18.44
+   ],
+   "code": "H",
+   "room": "sanctum",
+   "unit": "xa_temple_grand#4",
+   "what": "floor: record 1.81, drawn [2.61, 1.81, 1.81, 1.85, 1.85]"
+  },
+  {
+   "at": [
+    0.0,
+    13.5,
+    -18.44
+   ],
+   "code": "H",
+   "room": "sanctum",
+   "unit": "xa_temple_grand#4",
+   "what": "ceiling: record 13.50, drawn [12.9, 12.9, 12.9, 12.9, 12.9]"
+  },
+  {
+   "at": [
+    8.0,
+    1.81,
+    -9.0
+   ],
+   "code": "U",
+   "room": "",
+   "unit": "xa_temple_grand#4",
+   "what": "8 m2 no room claims at y 1.81, x 8..9 z -12..-4"
+  },
+  {
+   "at": [
+    -4.43,
+    1.81,
+    -13.08
+   ],
+   "code": "F",
+   "room": "portal",
+   "unit": "xa_temple_grand#4",
+   "what": "passage, 12 m2, holds no piece"
+  },
+  {
+   "at": [
+    -6.15,
+    1.81,
+    -23.8
+   ],
+   "code": "F",
+   "room": "sanctum",
+   "unit": "xa_temple_grand#4",
+   "what": "sanctum, 132 m2, holds no piece"
+  },
+  {
+   "at": [
+    0.0,
+    9.38,
+    0.93
+   ],
+   "code": "H",
+   "room": "nave",
+   "unit": "xa_temple_grand#5",
+   "what": "ceiling: record 9.38, drawn [8.57, 8.57, 8.57, 8.57, 8.57]"
+  },
+  {
+   "at": [
+    0.0,
+    13.81,
+    -21.51
+   ],
+   "code": "H",
+   "room": "sanctum",
+   "unit": "xa_temple_grand#5",
+   "what": "ceiling: record 13.81, drawn [13.0, 13.0, 13.0, 13.0, 13.0]"
+  },
+  {
+   "at": [
+    -5.06,
+    1.93,
+    -14.22
+   ],
+   "code": "F",
+   "room": "portal",
+   "unit": "xa_temple_grand#5",
+   "what": "passage, 14 m2, holds no piece"
+  },
+  {
+   "at": [
+    -7.02,
+    1.93,
+    -28.8
+   ],
+   "code": "F",
+   "room": "sanctum",
+   "unit": "xa_temple_grand#5",
+   "what": "sanctum, 205 m2, holds no piece"
+  },
+  {
+   "at": [
+    0.0,
+    12.63,
+    -5.79
+   ],
+   "code": "H",
+   "room": "nave",
+   "unit": "xa_temple_grand#6",
+   "what": "ceiling: record 12.63, drawn [11.82, 7.54, 7.54, 7.54, 7.54]"
+  },
+  {
+   "at": [
+    0.0,
+    17.87,
+    -23.16
+   ],
+   "code": "H",
+   "room": "sanctum",
+   "unit": "xa_temple_grand#6",
+   "what": "ceiling: record 17.87, drawn [17.06, 17.06, 17.06, 17.06, 17.06]"
+  },
+  {
+   "at": [
+    -4.61,
+    5.04,
+    -17.03
+   ],
+   "code": "F",
+   "room": "portal",
+   "unit": "xa_temple_grand#6",
+   "what": "passage, 13 m2, holds no piece"
+  },
+  {
+   "at": [
+    -6.41,
+    5.04,
+    -29.28
+   ],
+   "code": "F",
+   "room": "sanctum",
+   "unit": "xa_temple_grand#6",
+   "what": "sanctum, 157 m2, holds no piece"
+  },
+  {
+   "at": [
+    0.0,
+    10.0,
+    -7.76
+   ],
+   "code": "H",
+   "room": "nave",
+   "unit": "xa_temple_grand#7",
+   "what": "ceiling: record 10.00, drawn [8.66, 9.19, 9.19, 9.19, 9.19]"
+  },
+  {
+   "at": [
+    0.0,
+    15.5,
+    -24.97
+   ],
+   "code": "H",
+   "room": "sanctum",
+   "unit": "xa_temple_grand#7",
+   "what": "ceiling: record 15.50, drawn [14.69, 14.69, 14.69, 14.69, 14.69]"
+  },
+  {
+   "at": [
+    -4.86,
+    2.15,
+    -19.14
+   ],
+   "code": "F",
+   "room": "portal",
+   "unit": "xa_temple_grand#7",
+   "what": "passage, 14 m2, holds no piece"
+  },
+  {
+   "at": [
+    -6.74,
+    2.15,
+    -30.8
+   ],
+   "code": "F",
+   "room": "sanctum",
+   "unit": "xa_temple_grand#7",
+   "what": "sanctum, 157 m2, holds no piece"
+  }
+ ],
+ "units": {
+  "qb_caravanserai#0": {
+   "D": 1,
+   "H": 2,
+   "R": 10,
+   "U": 6,
+   "pieces": 134,
+   "rooms": 14
+  },
+  "qb_gate_market_half#0": {
+   "D": 2,
+   "R": 16,
+   "U": 6,
+   "pieces": 166,
+   "rooms": 26
+  },
+  "xa_temple_grand#0": {
+   "F": 2,
+   "H": 1,
+   "U": 1,
+   "pieces": 35,
+   "rooms": 3
+  },
+  "xa_temple_grand#1": {
+   "F": 2,
+   "H": 2,
+   "U": 2,
+   "pieces": 35,
+   "rooms": 3
+  },
+  "xa_temple_grand#2": {
+   "F": 2,
+   "H": 2,
+   "U": 3,
+   "pieces": 25,
+   "rooms": 3
+  },
+  "xa_temple_grand#3": {
+   "F": 2,
+   "H": 1,
+   "pieces": 35,
+   "rooms": 3
+  },
+  "xa_temple_grand#4": {
+   "F": 2,
+   "H": 3,
+   "U": 1,
+   "pieces": 35,
+   "rooms": 3
+  },
+  "xa_temple_grand#5": {
+   "F": 2,
+   "H": 2,
+   "pieces": 35,
+   "rooms": 3
+  },
+  "xa_temple_grand#6": {
+   "F": 2,
+   "H": 2,
+   "pieces": 25,
+   "rooms": 3
+  },
+  "xa_temple_grand#7": {
+   "F": 2,
+   "H": 2,
+   "pieces": 25,
+   "rooms": 3
+  }
+ }
+}

@@ -13,12 +13,17 @@ extends RefCounted
 const XsLakeTownBuild := preload("res://xsphere/xs_lake_town_build.gd")
 const XaPbrMaterials := preload("res://xanadu/xa_pbr_materials.gd")
 const XaShapeBody := preload("res://xanadu/xa_shape_body.gd")
+const KitLighting := preload("res://krator/kit_lighting.gd")
+const TempleLights := preload("res://krator/temple_lights.gd")
 
 const DATA_DIR := "res://data/lower-lake-survey"
+const LL_KITS_DIR := "res://data/lower-lake-survey/kits"
+const CHAPELS_DATA := "res://data/qiblai/chapels"
 const LAID_PATH := "res://data/lower-lake-survey/qiblai-laid.json"
 const CUT_META_PATH := "res://data/lower-lake-survey/qiblai-cut-ground.json"
 const CUT_BIN_PATH := "res://data/lower-lake-survey/qiblai-cut-ground.bin"
 const DATUM_M := -780.48
+const WALL_T := 0.7
 
 var laid: Dictionary = {}
 var cut_meta: Dictionary = {}
@@ -91,6 +96,10 @@ func lake_lots() -> Array:
 	return _world_lots(laid.get("lots", []) as Array)
 
 
+func ll_lots() -> Array:
+	return _world_lots(laid.get("ll_lots", []) as Array)
+
+
 func extra_lots() -> Array:
 	return _world_lots(laid.get("extra_lots", []) as Array)
 
@@ -121,15 +130,118 @@ func build(parent: Node3D, p_city: KratorMultikitCity = null, ext_height: Callab
 	city.chunk_m = 512.0
 	var st := XsLakeTownBuild.build_buildings(parent, bldg_lots, city, h_fn, ways)
 	city.chunk_m = prev_chunk
+	var lll := ll_lots()
+	if not lll.is_empty():
+		var city_ll := KratorMultikitCity.new(LL_KITS_DIR, "qiblai")
+		city_ll.keep_arrays = false
+		city_ll.lazy_lighting = true
+		city_ll.light_full_m = 80.0
+		city_ll.light_fade_m = 110.0
+		city_ll.lazy_doors = true
+		city_ll.chunk_m = 512.0
+		city_ll.small_vis_m = 0.0
+		city_ll.shadow_near_m = 0.0 if OS.get_cmdline_user_args().has("--no-shadow-stand-ins") else 150.0
+		city_ll.shadow_min_h = 1.0
+		city_ll.mesh_lods = true
+		var ll_kits := {}
+		for L_v: Variant in lll:
+			var L_ll: Dictionary = L_v
+			city_ll.only_protos["%s:%s#%d" % [str(L_ll["kit"]), str(L_ll["key"]), int(L_ll["v"])]] = true
+			ll_kits[str(L_ll["kit"])] = true
+		for k_ll: String in ll_kits.keys():
+			city_ll.ensure_kit(k_ll)
+		var ll_holder := Node3D.new()
+		ll_holder.name = "LowerLakeBuildings"
+		parent.add_child(ll_holder)
+		var st_ll := XsLakeTownBuild.build_buildings(ll_holder, lll, city_ll, h_fn, ways)
+		st["ll_lots_placed"] = int(st_ll.get("lots_placed", 0))
+		st["ll_massing_lots"] = int(st_ll.get("massing_lots", 0))
+		st["massing_lots"] = int(st.get("massing_lots", 0)) + int(st_ll.get("massing_lots", 0))
+		st["hollow_lots"] = int(st.get("hollow_lots", 0)) + int(st_ll.get("hollow_lots", 0))
+		st["furniture_pieces"] = int(st.get("furniture_pieces", 0)) + int(st_ll.get("furniture_pieces", 0))
+	st["temple_mountain_plaza"] = _build_temple_mountain_plaza(parent, laid.get("temple_mountain_plaza", {}) as Dictionary)
 	var ex_rep := _build_extra_pack_lots(parent, extra_lots())
 	st["extra_lots_placed"] = int(ex_rep.get("standing_lots", 0))
 	st["extra_massing_lots"] = int(ex_rep.get("massing_lots", 0))
 	st["retaining_walls"] = _build_retaining_walls(parent, laid.get("retaining_walls", []) as Array)
-	st["ways"] = XsLakeTownBuild.build_ways(parent, ways, h_fn, bldg_lots)
+	var way_lots := bldg_lots.duplicate()
+	way_lots.append_array(lll)
+	st["ways"] = XsLakeTownBuild.build_ways(parent, ways, h_fn, way_lots)
 	st["lamps"] = _build_street_lamps(parent, laid.get("lamps", []) as Array, h_fn)
 	st["build_ms"] = Time.get_ticks_msec() - t0
 	stats = st
 	return st
+
+
+func _build_temple_mountain_plaza(parent: Node3D, p: Dictionary) -> int:
+	if p.is_empty():
+		return 0
+	var px := float(p.get("x", 0.0))
+	var pz := float(p.get("z", 0.0))
+	var pw := float(p.get("w", 306.0))
+	var pd := float(p.get("d", 306.0))
+	var ph := float(p.get("h", 0.2))
+	var py := _datum_m + float(p.get("y", 41.92))
+	var pal := XaPbrMaterials.get_palette()
+	var mat := pal.get("terrace_stone") as Material
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var hx := pw * 0.5
+	var hz := pd * 0.5
+	var y0 := py - 1.5
+	var y1 := py + ph
+	var c := [
+		Vector3(px - hx, y0, pz - hz), Vector3(px + hx, y0, pz - hz),
+		Vector3(px + hx, y0, pz + hz), Vector3(px - hx, y0, pz + hz),
+		Vector3(px - hx, y1, pz - hz), Vector3(px + hx, y1, pz - hz),
+		Vector3(px + hx, y1, pz + hz), Vector3(px - hx, y1, pz + hz),
+	]
+	for q: Array in [[0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7], [4, 5, 6, 7]]:
+		var u_s := pw * 0.12 if q[0] == 4 else pw * 0.2
+		var v_s := pd * 0.12 if q[0] == 4 else (y1 - y0) * 0.25
+		st.set_uv(Vector2(0, 0)); st.add_vertex(c[q[0]])
+		st.set_uv(Vector2(u_s, 0)); st.add_vertex(c[q[1]])
+		st.set_uv(Vector2(u_s, v_s)); st.add_vertex(c[q[2]])
+		st.set_uv(Vector2(0, 0)); st.add_vertex(c[q[0]])
+		st.set_uv(Vector2(u_s, v_s)); st.add_vertex(c[q[2]])
+		st.set_uv(Vector2(0, v_s)); st.add_vertex(c[q[3]])
+	st.generate_normals()
+	var mi := MeshInstance3D.new()
+	mi.name = "TempleMountainPlaza"
+	mi.mesh = st.commit()
+	mi.material_override = mat
+	parent.add_child(mi)
+
+	# Walkable ashlar slab + 3 stepped terrace decks & 12 cardinal stair ramps for qb_temple (0 -> 6.3 -> 12.6 -> 18.9 m)
+	var body := XaShapeBody.new()
+	body.name = "TempleMountainColliders"
+	parent.add_child(body)
+	var bs_p := BoxShape3D.new()
+	bs_p.size = Vector3(pw, y1 - y0, pd)
+	body.call("queue_shape", bs_p, Transform3D(Basis.IDENTITY, Vector3(px, (y0 + y1) * 0.5, pz)))
+
+	var run := roundf(6.0 / 0.17) * 0.34 # 11.9 m per 6 m rise (matches buildQbTemple)
+	var tiers := [90.0, 66.0, 44.0]
+	var th := 6.3
+	var slope := atan2(6.0, run)
+	var ramp_len := Vector2(run, 6.0).length()
+	for ti in range(tiers.size()):
+		var tw: float = tiers[ti]
+		var ty0 := y1 + float(ti) * th
+		var ty1 := ty0 + th
+		var bs_t := BoxShape3D.new()
+		bs_t.size = Vector3(tw * 0.94, th, tw * 0.94)
+		body.call("queue_shape", bs_t, Transform3D(Basis.IDENTITY, Vector3(px, ty0 + th * 0.5, pz)))
+		var half := tw * 0.5
+		for a in range(4):
+			var ry := float(a) * PI * 0.5
+			var basis := Basis(Vector3.UP, ry) * Basis(Vector3.RIGHT, slope)
+			var mid_dist := half + run * 0.5
+			var off := Basis(Vector3.UP, ry) * Vector3(0.0, 0.0, mid_dist)
+			var rb := BoxShape3D.new()
+			rb.size = Vector3(8.0, 0.28, ramp_len)
+			body.call("queue_shape", rb, Transform3D(basis, Vector3(px + off.x, ty0 + 3.0 - 0.14 * cos(slope), pz + off.z)))
+	return 1
 
 
 func _build_extra_pack_lots(parent: Node3D, lots: Array) -> Dictionary:
@@ -287,3 +399,328 @@ static func add_hero_stations(town_node: Node3D, laid_doc: Dictionary, h_fn: Cal
 			n += 1
 	town_node.add_child(holder)
 	return n
+
+
+static func _glows(m: Material) -> bool:
+	if m is BaseMaterial3D:
+		var b := m as BaseMaterial3D
+		return b.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED or (b.emission_enabled and b.emission_energy_multiplier > 0.2)
+	if m is ShaderMaterial:
+		var s := m as ShaderMaterial
+		var un: Variant = s.get_shader_parameter("unlit")
+		var em: Variant = s.get_shader_parameter("emission")
+		return (un is bool and bool(un)) or (em is Vector3 and (em as Vector3).length() > 0.2) or (em is Color and (em as Color).v > 0.2)
+	return false
+
+
+static func _chapel_room_boxes(hall: Dictionary, floor_y: float) -> Array:
+	var e := 0.04
+	var out: Array = []
+	var N: Dictionary = hall["nave"]
+	var A: Dictionary = hall["sanctum"]
+	for R: Dictionary in [N, A]:
+		out.append(AABB(Vector3(float(R["x0"]) - e, floor_y - e, float(R["z0"]) - e),
+			Vector3(float(R["x1"]) - float(R["x0"]) + 2.0 * e, float(R["h"]) + 2.0 * e, float(R["z1"]) - float(R["z0"]) + 2.0 * e)))
+	var P: Dictionary = hall["portal"]
+	var pw := float(P["w"])
+	out.append(AABB(Vector3(-pw * 0.5 - e, floor_y - e, float(A["z1"]) - e), Vector3(pw + 2.0 * e, float(P["h"]) + 2.0 * e, float(N["z0"]) - float(A["z1"]) + 2.0 * e)))
+	return out
+
+
+static func add_grand_chapels(town_node: Node3D, laid_doc: Dictionary, datum_m: float) -> Dictionary:
+	var placements: Array = laid_doc.get("grand_chapels", []) as Array
+	var empty := {"count": 0, "pieces": 0, "lights": 0, "rigs": [], "pane_mats": [], "window_mats": [], "kit_rig": {}}
+	if placements.is_empty():
+		return empty
+	var cpath := CHAPELS_DATA + "/chapels.json"
+	if not FileAccess.file_exists(cpath) or not FileAccess.file_exists(LL_KITS_DIR + "/xanadu-temples.glb"):
+		return empty
+	var doc_v: Variant = JSON.parse_string(FileAccess.get_file_as_string(cpath))
+	if not (doc_v is Dictionary):
+		return empty
+	var doc: Dictionary = doc_v
+	var by_spoke := {}
+	for c_v: Variant in (doc.get("chapels", []) as Array):
+		var c: Dictionary = c_v
+		var ch: Dictionary = c.get("chapel", {})
+		if str(ch.get("key", "")) == "xa_temple_grand":
+			by_spoke[int(ch.get("v", -1))] = c
+
+	var city := KratorMultikitCity.new(LL_KITS_DIR, "xanadu-temples")
+	city.enable_lighting = false
+	for p_v: Variant in placements:
+		var sp := int((p_v as Dictionary).get("spoke", 0))
+		city.only_protos["xanadu-temples:xa_temple_grand#%d" % sp] = true
+		city.only_protos["xanadu-temples:xa_temple_grand_hall#%d" % sp] = true
+	if not city.ensure_kit("xanadu-temples"):
+		push_warning("xa_qiblai_town: lower-lake-survey/kits/xanadu-temples.glb failed to load")
+		return empty
+
+	var loader := KratorVehiclesLoader.new(CHAPELS_DATA + "/props")
+	for k_v: Variant in (doc.get("keys", []) as Array):
+		loader.only_protos["catalog-props:%s#0" % str(k_v)] = true
+	var have_props := loader.ensure_collection("catalog-props")
+
+	var root := Node3D.new()
+	root.name = "GrandChapels"
+	town_node.add_child(root)
+	var kit_rig := KitLighting.create_rig(root, "GrandChapelRoomLight")
+	var body := XaShapeBody.new()
+	body.name = "GrandChapelColliders"
+	root.add_child(body)
+
+	var hall_floor := float(doc.get("hallFloor", 0.3))
+	var rigs: Array = []
+	var pane_mats: Array = []
+	var window_mats: Array = []
+	var count := 0
+	var n_pieces := 0
+	var n_lights := 0
+
+	for p_v: Variant in placements:
+		var P_rec: Dictionary = p_v
+		var sp := int(P_rec.get("spoke", 0))
+		if not by_spoke.has(sp):
+			continue
+		var c: Dictionary = by_spoke[sp]
+		var ch: Dictionary = c["chapel"]
+		var hall: Dictionary = c["hall"]
+		var Lrec: Dictionary = c["lights"]
+		var floor_y := float((ch["door"] as Array)[1])
+		var pos := Vector3(float(P_rec["x"]), datum_m + float(P_rec["y"]), float(P_rec["z"]))
+		var ry := float(P_rec.get("ry", 0.0))
+		var base_xf := Transform3D(Basis(Vector3.UP, ry), pos)
+
+		var cnode := Node3D.new()
+		cnode.name = "GrandChapel_%d_%s" % [sp, str(c["key"])]
+		cnode.transform = base_xf
+		root.add_child(cnode)
+
+		# 1. Exterior hollow shell (xa_temple_grand#spoke)
+		var ext_pid := "xanadu-temples:xa_temple_grand#%d" % sp
+		if city.protos.has(ext_pid):
+			var EP: Dictionary = city.protos[ext_pid]
+			var ext_holder := Node3D.new()
+			ext_holder.name = "Exterior"
+			cnode.add_child(ext_holder)
+			var esi := 0
+			for s_v: Variant in (EP.get("surfaces", []) as Array):
+				var surf: Dictionary = s_v
+				var earr: Array = surf.get("arrays", [])
+				if earr.is_empty():
+					continue
+				var am := ArrayMesh.new()
+				am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, earr)
+				var sm: Material = surf.get("material", null)
+				if sm != null:
+					am.surface_set_material(0, sm)
+				var mi := MeshInstance3D.new()
+				mi.name = "ext_s%d" % esi
+				mi.mesh = am
+				if bool(surf.get("glass", false)) and sm is BaseMaterial3D:
+					var dup := (sm as BaseMaterial3D).duplicate() as BaseMaterial3D
+					window_mats.append(dup)
+					mi.material_override = dup
+				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if bool(surf.get("glass", false)) else GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
+				ext_holder.add_child(mi)
+				esi += 1
+
+		# 2. Married interior hall (xa_temple_grand_hall#spoke aligned at y = floor_y - hall_floor)
+		var hnode := Node3D.new()
+		hnode.name = "Hall"
+		hnode.position = Vector3(0.0, floor_y - hall_floor, 0.0)
+		cnode.add_child(hnode)
+		var hall_pid := "xanadu-temples:xa_temple_grand_hall#%d" % sp
+		var bounds := AABB(Vector3(-11.0, 0.0, -34.0), Vector3(22.0, 15.0, 52.0))
+		if city.protos.has(hall_pid):
+			var HP: Dictionary = city.protos[hall_pid]
+			var lmeta: Dictionary = (HP.get("meta", {}) as Dictionary).get("lighting", {})
+			var b: Array = lmeta.get("bounds", [])
+			if b.size() >= 6:
+				bounds = AABB(Vector3(float(b[0]), float(b[1]), float(b[2])), Vector3(float(b[3]) - float(b[0]), float(b[4]) - float(b[1]), float(b[5]) - float(b[2])))
+			var rooms := _chapel_room_boxes(hall, hall_floor)
+			var room_u := float(kit_rig["u_elec"]) if bool(c.get("electric", false)) else float(kit_rig["u_trad"])
+			var surfs: Array = HP.get("surfaces", [])
+			for si in range(surfs.size()):
+				var surf: Dictionary = surfs[si]
+				var arrays: Array = surf.get("arrays", [])
+				if arrays.is_empty():
+					continue
+				var mat: Material = surf.get("material", null)
+				var glow := bool(surf.get("glass", false)) or bool(surf.get("emissive", false)) or _glows(mat)
+				if bool(surf.get("glass", false)) and mat is BaseMaterial3D:
+					var pdup := (mat as BaseMaterial3D).duplicate() as BaseMaterial3D
+					pdup.vertex_color_is_srgb = true
+					mat = pdup
+					pane_mats.append(pdup)
+				var V: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+				var has_idx: bool = arrays[Mesh.ARRAY_INDEX] is PackedInt32Array and (arrays[Mesh.ARRAY_INDEX] as PackedInt32Array).size() > 0
+				var IDX: PackedInt32Array = arrays[Mesh.ARRAY_INDEX] if has_idx else PackedInt32Array()
+				var n_tri := int(IDX.size() / 3) if has_idx else int(V.size() / 3)
+				var ext_idx := PackedInt32Array()
+				var ind_idx := PackedInt32Array()
+				if glow:
+					ext_idx = IDX if has_idx else PackedInt32Array(range(V.size()))
+				else:
+					for ti in range(n_tri):
+						var i0 := IDX[ti * 3] if has_idx else ti * 3
+						var i1 := IDX[ti * 3 + 1] if has_idx else ti * 3 + 1
+						var i2 := IDX[ti * 3 + 2] if has_idx else ti * 3 + 2
+						var tri_c := (V[i0] + V[i1] + V[i2]) / 3.0
+						var inside := false
+						for r: AABB in rooms:
+							if r.has_point(tri_c):
+								inside = true
+								break
+						if inside:
+							ind_idx.append(i0); ind_idx.append(i1); ind_idx.append(i2)
+						else:
+							ext_idx.append(i0); ext_idx.append(i1); ext_idx.append(i2)
+				if ext_idx.size() > 0:
+					var ea := arrays.duplicate()
+					ea[Mesh.ARRAY_INDEX] = ext_idx
+					var em := ArrayMesh.new()
+					em.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, ea)
+					if mat != null:
+						em.surface_set_material(0, mat)
+					var emi := MeshInstance3D.new()
+					emi.name = "hall_ext_%d" % si
+					emi.layers = 3 if glow else 1
+					emi.mesh = em
+					emi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+					hnode.add_child(emi)
+				if ind_idx.size() > 0:
+					var ia := arrays.duplicate()
+					ia[Mesh.ARRAY_INDEX] = ind_idx
+					var uv2 := PackedVector2Array()
+					uv2.resize(V.size())
+					uv2.fill(Vector2(room_u, 0.0))
+					ia[Mesh.ARRAY_TEX_UV2] = uv2
+					var im := ArrayMesh.new()
+					im.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, ia)
+					var ism := KitLighting.make_indoor_shader_material(mat, kit_rig["room_tex"], kit_rig["indoor_mats"])
+					ism.set_shader_parameter("use_corner_ao", false)
+					im.surface_set_material(0, ism)
+					var imi := MeshInstance3D.new()
+					imi.name = "hall_ind_%d" % si
+					imi.layers = KitLighting.INDOOR_LAYER
+					imi.mesh = im
+					imi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+					hnode.add_child(imi)
+
+		# 3. Catalog furniture pieces inside hall
+		if have_props:
+			var by_key := {}
+			for pr_v: Variant in (hall.get("pieces", []) as Array):
+				var pr: Dictionary = pr_v
+				var k := str(pr["key"])
+				if not by_key.has(k):
+					by_key[k] = []
+				(by_key[k] as Array).append(Transform3D(Basis(Vector3.UP, float(pr.get("ry", 0.0))), Vector3(float(pr["x"]), hall_floor + float(pr["y"]), float(pr["z"]))))
+			for k: String in by_key.keys():
+				var CP: Dictionary = loader.get_proto("catalog-props", k, 0)
+				if CP.is_empty():
+					continue
+				var xfs: Array = by_key[k]
+				var psi := 0
+				for s_v: Variant in (CP["surfaces"] as Array):
+					var am: ArrayMesh = (s_v as Dictionary)["array_mesh"]
+					var mm := MultiMesh.new()
+					mm.transform_format = MultiMesh.TRANSFORM_3D
+					mm.mesh = am
+					mm.instance_count = xfs.size()
+					for i in range(xfs.size()):
+						mm.set_instance_transform(i, xfs[i])
+					var mmi := MultiMeshInstance3D.new()
+					mmi.name = "%s_s%d" % [k, psi]
+					mmi.multimesh = mm
+					var src: Material = am.surface_get_material(0) if am.get_surface_count() > 0 else null
+					if _glows(src):
+						mmi.layers = 3
+					else:
+						var sm_p := KitLighting.make_indoor_shader_material(src, kit_rig["room_tex"], kit_rig["indoor_mats"])
+						sm_p.set_shader_parameter("use_corner_ao", false)
+						mmi.material_override = sm_p
+						mmi.layers = KitLighting.INDOOR_LAYER
+					mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+					mmi.visibility_range_end = 180.0
+					hnode.add_child(mmi)
+					psi += 1
+				n_pieces += xfs.size()
+
+		# 4. Volumetric colliders (podium, walls gapped at door/portal, columns, elevated stair ramp for Violet v=6)
+		var N: Dictionary = hall["nave"]
+		var A: Dictionary = hall["sanctum"]
+		var door: Dictionary = hall["door"]
+		var portal: Dictionary = hall["portal"]
+		var nx0 := float(N["x0"]); var nx1 := float(N["x1"]); var nz0 := float(N["z0"]); var nz1 := float(N["z1"]); var nh := float(N["h"])
+		var ax0 := float(A["x0"]); var ax1 := float(A["x1"]); var az0 := float(A["z0"]); var az1 := float(A["z1"]); var ah := float(A["h"])
+		var dw := float(door["w"]); var dh := float(door["h"])
+		var pw := float(portal["w"]); var wz := (az1 + nz0) * 0.5; var wt := maxf(0.3, nz0 - az1)
+		var x0 := minf(nx0, ax0) - WALL_T; var x1 := maxf(nx1, ax1) + WALL_T
+		var col_boxes: Array = [
+			[(x0 + x1) * 0.5, floor_y * 0.5, (az0 - WALL_T + nz1 + WALL_T) * 0.5, x1 - x0, maxf(0.5, floor_y), (nz1 + WALL_T) - (az0 - WALL_T)],
+			[nx0 - WALL_T * 0.5, floor_y + nh * 0.5, (nz0 + nz1) * 0.5, WALL_T, nh, nz1 - nz0 + 2.0 * WALL_T],
+			[nx1 + WALL_T * 0.5, floor_y + nh * 0.5, (nz0 + nz1) * 0.5, WALL_T, nh, nz1 - nz0 + 2.0 * WALL_T],
+			[ax0 - WALL_T * 0.5, floor_y + ah * 0.5, (az0 + az1) * 0.5, WALL_T, ah, az1 - az0 + 2.0 * WALL_T],
+			[ax1 + WALL_T * 0.5, floor_y + ah * 0.5, (az0 + az1) * 0.5, WALL_T, ah, az1 - az0 + 2.0 * WALL_T],
+			[(ax0 + ax1) * 0.5, floor_y + ah * 0.5, az0 - WALL_T * 0.5, ax1 - ax0 + 2.0 * WALL_T, ah, WALL_T],
+			[0.0, floor_y + dh + (nh - dh) * 0.5, nz1 + WALL_T * 0.5, dw, nh - dh, WALL_T],
+		]
+		for sg: float in [-1.0, 1.0]:
+			var a := dw * 0.5; var b_x := (nx1 if sg > 0.0 else -nx0) + WALL_T
+			col_boxes.append([sg * (a + b_x) * 0.5, floor_y + nh * 0.5, nz1 + WALL_T * 0.5, b_x - a, nh, WALL_T])
+			var a2 := pw * 0.5; var b2 := maxf(nx1, ax1) + WALL_T
+			if b2 - a2 > 0.05:
+				col_boxes.append([sg * (a2 + b2) * 0.5, floor_y + maxf(nh, ah) * 0.5, wz, b2 - a2, maxf(nh, ah), wt])
+		for bx_v: Variant in col_boxes:
+			var bx: Array = bx_v
+			var bs := BoxShape3D.new()
+			bs.size = Vector3(maxf(0.05, float(bx[3])), maxf(0.05, float(bx[4])), maxf(0.05, float(bx[5])))
+			body.call("queue_shape", bs, base_xf * Transform3D(Basis.IDENTITY, Vector3(float(bx[0]), float(bx[1]), float(bx[2]))))
+		for col_v: Variant in (hall.get("cols", []) as Array):
+			var col_r: Array = col_v
+			var cy := CylinderShape3D.new()
+			cy.radius = float(col_r[2]) + 0.05
+			cy.height = float(col_r[3])
+			body.call("queue_shape", cy, base_xf * Transform3D(Basis.IDENTITY, Vector3(float(col_r[0]), floor_y + float(col_r[3]) * 0.5, float(col_r[1]))))
+		# Approach ramp from street (0 -> floor_y); Violet (v=6, floor_y=5.04) uses long sloped stair ramp
+		var r_run := maxf(3.0, floor_y * 2.1)
+		var r_slope := atan2(floor_y, r_run)
+		var rb := BoxShape3D.new()
+		rb.size = Vector3(dw + 2.0, 0.24, Vector2(r_run, floor_y).length())
+		body.call("queue_shape", rb, base_xf * Transform3D(Basis(Vector3.RIGHT, r_slope), Vector3(0.0, floor_y * 0.5 - 0.12 * cos(r_slope), nz1 + WALL_T + r_run * 0.5)))
+
+		# 5. KratorTempleLights (hall + outside)
+		var rig_hall := TempleLights.build(hnode, {"hall": Lrec.get("hall", []), "flames": Lrec.get("flames", [])}, Transform3D.IDENTITY,
+			{"name": "Lights", "floor_y": hall_floor, "bounds": bounds})
+		var lot: Dictionary = ch["lot"]
+		var rig_out := TempleLights.build(cnode, {"outside": Lrec.get("outside", [])}, Transform3D.IDENTITY,
+			{"name": "OutsideLights", "bounds": AABB(Vector3(-float(lot["w"]) * 0.5, 0.0, -float(lot["d"]) * 0.5), Vector3(float(lot["w"]), float(ch["top"]), float(lot["d"])))})
+		n_lights += (rig_hall["lights"] as Array).size() + (rig_out["lights"] as Array).size()
+		rigs.append(rig_hall)
+		rigs.append(rig_out)
+		count += 1
+
+	return {"count": count, "pieces": n_pieces, "lights": n_lights, "rigs": rigs, "pane_mats": pane_mats, "window_mats": window_mats, "kit_rig": kit_rig}
+
+
+static func update_chapel_lights(state: Dictionary, sun_alt_rad: float, hour: float, t: float, cam_pos: Vector3) -> void:
+	var last := {"day": 0.5, "night": 0.0}
+	for rk_v: Variant in (state.get("rigs", []) as Array):
+		last = TempleLights.update(rk_v as Dictionary, sun_alt_rad, hour, t, cam_pos)
+	var d := float(last.get("day", 0.5))
+	var pane := Color(0.10, 0.075, 0.045).lerp(Color(1.0, 0.97, 0.9), d)
+	for pm_v: Variant in (state.get("pane_mats", []) as Array):
+		var pm := pm_v as BaseMaterial3D
+		pm.albedo_color = Color(pane.r, pane.g, pane.b, 0.92)
+		pm.emission_enabled = false
+	var wn := float(last.get("night", 0.0))
+	var wcol := Color(0.16, 0.18, 0.21).lerp(Color(1.0, 0.70, 0.36) * 0.62, wn)
+	for wm_v: Variant in (state.get("window_mats", []) as Array):
+		var wm := wm_v as BaseMaterial3D
+		wm.albedo_color = Color(wcol.r, wcol.g, wcol.b, 0.95)
+		wm.emission_enabled = false
+	var kr: Dictionary = state.get("kit_rig", {})
+	if not kr.is_empty():
+		KitLighting.update_rig(kr, cam_pos, sun_alt_rad, KitLighting.MODE_AUTO, t)

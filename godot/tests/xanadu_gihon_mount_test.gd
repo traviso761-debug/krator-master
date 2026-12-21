@@ -76,6 +76,7 @@ func _process(_dt: float) -> bool:
 		gm = scene.get("gihon_mount")
 		if region == null:
 			return false
+		scene.set("_hold_all_towns", true)   # after _ready() (not _initialize()): prevent background warm workers from racing mount_now()
 	if frame > 25000:
 		print("FAIL timed out in phase %d" % phase)
 		quit(1)
@@ -106,11 +107,12 @@ func _phase_setup() -> void:
 	var laid: Dictionary = gm.get("laid")
 	var counts: Dictionary = laid.get("counts", {})
 	var bldg_lots: Array = laid.get("lots", []) as Array
+	var ll_lots: Array = laid.get("ll_lots", []) as Array
 	var garden_lots: Array = laid.get("garden_lots", []) as Array
 	var ways: Array = laid.get("ways", []) as Array
 	var miss: Array = counts.get("missing", []) as Array
-	ok("full canonical Gihon lots >= 1600 and garden tiles >= 2000", bldg_lots.size() >= 1600 and garden_lots.size() >= 2000,
-		"lots=%d gardens=%d" % [bldg_lots.size(), garden_lots.size()])
+	ok("full canonical Gihon lots >= 1600 (base+ll) and garden tiles >= 2000", (bldg_lots.size() + ll_lots.size()) >= 1600 and garden_lots.size() >= 2000,
+		"lots=%d ll=%d gardens=%d" % [bldg_lots.size(), ll_lots.size(), garden_lots.size()])
 	ok("continuous walls >= 380, ways >= 350, missing == 0",
 		int(counts.get("outer_walls", 0)) + int(counts.get("fc_walls", 0)) >= 380 and ways.size() >= 350 and miss.is_empty(),
 		"outer=%d fc=%d ways=%d missing=%d" % [int(counts.get("outer_walls", 0)), int(counts.get("fc_walls", 0)), ways.size(), miss.size()])
@@ -183,9 +185,30 @@ func _phase_mount() -> void:
 		return
 	var st: Dictionary = gm.get("stats")
 	var tst: Dictionary = st.get("town", {}) as Dictionary
-	ok("0 massing lots (buildings + gardens)", int(tst.get("massing_lots", -1)) == 0 and int(tst.get("garden_massing_lots", -1)) == 0,
-		"massing=%d garden_massing=%d" % [int(tst.get("massing_lots", -1)), int(tst.get("garden_massing_lots", -1))])
-	ok("7 hero stations attached (6 Mint + wharf crane)", int(st.get("hero_stations", 0)) == 7, "n=%d" % int(st.get("hero_stations", 0)))
+	ok("0 massing lots (buildings + ll + gardens)", int(tst.get("massing_lots", -1)) == 0 and int(tst.get("garden_massing_lots", -1)) == 0,
+		"massing=%d ll_massing=%d garden_massing=%d" % [int(tst.get("massing_lots", -1)), int(tst.get("ll_massing_lots", -1)), int(tst.get("garden_massing_lots", -1))])
+	ok("hollow and furnished lots built", int(tst.get("hollow_lots", 0)) > 0 and int(tst.get("furniture_pieces", 0)) > 0,
+		"hollow=%d pieces=%d" % [int(tst.get("hollow_lots", 0)), int(tst.get("furniture_pieces", 0))])
+	ok("7 hero stations attached (Mint + Assessors + wharf crane)", int(st.get("hero_stations", 0)) == 7, "n=%d" % int(st.get("hero_stations", 0)))
+	var laid: Dictionary = gm.get("laid")
+	var hs_list: Array = laid.get("hero_stations", []) as Array
+	var scale_ok := false
+	var press_ok := false
+	var ass_lot: Dictionary = {}
+	var mint_lot: Dictionary = {}
+	for L_v2: Variant in laid.get("all_lots", []) as Array:
+		var L2: Dictionary = L_v2
+		if str(L2.get("id", "")) == "gh.fc.assessors":
+			ass_lot = L2
+		elif str(L2.get("id", "")) == "gh.fc.mint":
+			mint_lot = L2
+	for h_v: Variant in hs_list:
+		var h: Dictionary = h_v
+		if str(h.get("id", "")) == "gihon_fifth_bullion_scale" and not ass_lot.is_empty():
+			scale_ok = Vector2(float(h["x"]), float(h["z"])).distance_to(Vector2(float(ass_lot["x"]), float(ass_lot["z"]))) < 14.0 and absf(float(h["y_ref"]) - (float(ass_lot["y"]) + 1.2)) < 0.05
+		elif str(h.get("id", "")) == "gihon_qud_coin_press" and not mint_lot.is_empty():
+			press_ok = Vector2(float(h["x"]), float(h["z"])).distance_to(Vector2(float(mint_lot["x"]), float(mint_lot["z"]))) < 14.0 and absf(float(h["y_ref"]) - (float(mint_lot["y"]) + 1.2)) < 0.05
+	ok("hero stations seated inside Assessors' Hall & Mint Hall (floor y=+1.2 m)", scale_ok and press_ok, "scale=%s press=%s" % [str(scale_ok), str(press_ok)])
 	ok("4 LocalBoatFleet boats animated under GihonCity", int(st.get("boats", 0)) == 4 and nd.get_node_or_null("GihonHarbourFleet") != null)
 	var fleet: Node3D = nd.get_node_or_null("GihonHarbourFleet") as Node3D
 	if fleet != null:
@@ -203,8 +226,7 @@ func _phase_mount() -> void:
 
 	# Grounding check on buildings (excluding harbour mole/lighthouse/slip over water)
 	var town: RefCounted = gm.get("town")
-	var laid: Dictionary = gm.get("laid")
-	var bldg_lots: Array = laid.get("lots", []) as Array
+	var bldg_lots: Array = laid.get("all_lots", laid.get("lots", [])) as Array
 	var lift_bad := 0
 	var max_gap := 0.0
 	for L_v: Variant in bldg_lots:
