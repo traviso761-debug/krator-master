@@ -1876,9 +1876,10 @@ func _register_shared_city() -> void:
 	var lots := _shared_city_lots()
 	var city := XsLakeTownBuild.set_shared_city(XsLakeTownBuild.kit_dir(), lots)
 	metrics["shared_city"] = {"protos": city.only_protos.size(), "lots": lots.size(), "ms": Time.get_ticks_msec() - t0}
-	# its packs parsed from now, under the rest of the load (THE PREWARM, xs_lake_town_build.gd); --no-town-prewarm: by the
-	# first mount's warm, after the load, as before (the A/B)
-	if not OS.get_cmdline_user_args().has("--no-town-prewarm"):
+	# --town-prewarm: its packs parsed from now on a worker, under the rest of the load (THE PREWARM, xs_lake_town_build.gd).
+	# Off by default: on a warm cache the parse beside the load took 217-277 s against the first mount's 144 s warm after it
+	# (city done 305 s without, 338 s with; cold it saved 31 s of 374). Without it the first mount's warm parses, as before.
+	if OS.get_cmdline_user_args().has("--town-prewarm"):
 		metrics["shared_city"]["prewarm_kits"] = XsLakeTownBuild.prewarm_shared_city()
 
 
