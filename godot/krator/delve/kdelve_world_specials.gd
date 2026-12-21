@@ -57,8 +57,8 @@ const GROUND := {"as-stacks": ["snow", 150.0], "as-larder": ["snow", 150.0], "as
 
 # scanned rocks strewn round a site, clear of its cells: [radius range, count, assets, look, min scale, max scale]
 const STREW := {
-	"as-drywell": [[40.0, 140.0], 34, ["namaqualand_boulder_02", "boulder_01", "rock_face_01"], {"tint": Color(0.95, 0.8, 0.68), "dust": 0.7}, 1.2, 3.2],
-	"as-candles": [[40.0, 150.0], 30, ["namaqualand_boulder_02", "boulder_01", "rock_face_01"], {"tint": Color(0.9, 0.78, 0.68), "dust": 0.8}, 1.0, 3.0],
+	"as-drywell": [[40.0, 140.0], 40, ["namaqualand_boulder_02", "boulder_01", "rock_face_01"], {"tint": Color(0.95, 0.8, 0.68), "dust": 0.7}, 1.6, 5.0],
+	"as-candles": [[40.0, 150.0], 36, ["namaqualand_boulder_02", "boulder_01", "rock_face_01"], {"tint": Color(0.9, 0.78, 0.68), "dust": 0.8}, 1.4, 4.5],
 	"as-crib": [[60.0, 115.0], 16, ["boulder_01", "namaqualand_boulder_02"], {"tint": Color(0.85, 0.84, 0.82), "dust": 0.3}, 1.0, 2.4],
 	"as-rail": [[50.0, 105.0], 14, ["boulder_01", "namaqualand_boulder_02"], {"tint": Color(0.85, 0.84, 0.82), "dust": 0.3}, 1.0, 2.4],
 	"as-lockup": [[60.0, 120.0], 12, ["boulder_01", "namaqualand_boulder_02"], {"tint": Color(0.85, 0.84, 0.82), "dust": 0.3}, 1.0, 2.2],
@@ -110,6 +110,20 @@ func _strew(S, rr: Array, n: int, assets: Array, look: Dictionary, smin: float, 
 		var xf := Transform3D(Basis(Vector3.UP, _h(sid, tries * 11) * TAU).scaled(Vector3(sc, sc, sc)), Vector3(O.x + lx, y, O.z + lz))
 		KPH.place(S.root, asset, part, xf, look, sc * KPH.height(asset, part) > 1.2, "Strewn_%d" % placed)
 		placed += 1
+		# its smaller fellows, broken off it and lying at its foot
+		for f in range(int(_h(sid, tries * 13) * 3.0)):
+			var fa := _h(sid, tries * 17 + f) * TAU
+			var fs := sc * (0.3 + 0.3 * _h(sid, tries * 19 + f))
+			var fd := maxf(ext.x, ext.y) + fs * 0.8
+			var fx := lx + cos(fa) * fd
+			var fz := lz + sin(fa) * fd
+			var fe := KPH.half_extents(asset, part + f + 1, fa, fs)
+			if not _clear_of_cells(S, fx, fz, maxf(fe.x, fe.y)):
+				continue
+			var fy := ground(str(S.site["id"]), fx, fz) - fs * (KPH.base(asset, part + f + 1) + 0.18 * KPH.height(asset, part + f + 1))
+			var fxf := Transform3D(Basis(Vector3.UP, fa).scaled(Vector3(fs, fs, fs)), Vector3(O.x + fx, fy, O.z + fz))
+			KPH.place(S.root, asset, part + f + 1, fxf, look, fs * KPH.height(asset, part + f + 1) > 1.2, "Strewn_%d" % placed)
+			placed += 1
 
 
 func _ground_patch(S, key: String, R: float) -> void:
@@ -286,11 +300,12 @@ func _massif(S, x0: float, x1: float, half_z: float, h: float) -> void:
 			var sc := h / 7.2 * (0.7 + 0.25 * _h(sid, 70 + k))
 			var cxp := O.x + x0 + (float(a) + 0.5 + (_h(sid, 100 + k) - 0.5) * 0.4) / float(nx) * w0
 			var czp := O.z - half_z * 0.75 + (float(b) + 0.5 + (_h(sid, 120 + k) - 0.5) * 0.4) / float(nz) * half_z * 1.5
-			pieces.append(["namaqualand_cliff_02", 0, cxp, czp, _h(sid, 90 + k) * TAU, sc, 6.2, Vector2.ZERO])
-	# the face the portal comes out of: a rock face either side of the gap, half sunk into the face
+			pieces.append(["namaqualand_cliff_02", 0, cxp, czp, _h(sid, 90 + k) * TAU, sc, 6.2, Vector2.ZERO, 0.55])
+	# the face the portal comes out of: cliffs standing across it either side of the gap, their backs sunk into the face
 	for side in [-1.0, 1.0]:
-		var sc := h / 3.6 * 0.7
-		pieces.append(["rock_face_01", 0, INF, O.z + side * gap, PI * 0.5 + side * 0.25, sc, -1.0, Vector2(0.0, side)])
+		for k in range(2):
+			var sc := h / 7.2 * (0.75 + 0.15 * float(k))
+			pieces.append(["namaqualand_cliff_02", 0, INF, O.z + side * (gap + float(k) * half_z * 0.55), PI * 0.5 + side * (0.15 + 0.2 * float(k)), sc, -1.2, Vector2(0.0, side)])
 	for i in range(pieces.size()):
 		var pc: Array = pieces[i]
 		var asset := str(pc[0])
@@ -312,7 +327,9 @@ func _massif(S, x0: float, x1: float, half_z: float, h: float) -> void:
 				px += push.x
 				pz += push.y
 				guard += 1
-		var xf := Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3(sc, sc, sc)), Vector3(px, float(pc[6]), pz))
+		# a crown piece is squashed: the scan's crest stood up like a fin on the skyline
+		var sy := sc * (float(pc[8]) if pc.size() > 8 else 1.0)
+		var xf := Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3(sc, sy, sc)), Vector3(px, float(pc[6]), pz))
 		# no body: the vault's halls run under the rock (the massif's blocks never collided either)
 		KPH.place(S.root, asset, int(pc[1]), xf, look, false, "Massif_%d" % i)
 	# boulders fallen at the foot
