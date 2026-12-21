@@ -199,6 +199,7 @@ func _run() -> void:
 	await _audit_tempest()
 	await _audit_lightwall()
 	await _audit_wave2_opal_valley()
+	await _audit_wave3_frontier_and_koldlod()
 	print("\n=== SOUTH AS-BUILT LIVE AUDIT: %d PASS, %d FAIL ===" % [passes, fails])
 	quit(0 if fails == 0 else 1)
 
@@ -570,6 +571,12 @@ func _audit_wave2_opal_valley() -> void:
 				var c3 := ch as Node3D
 				var excl := _rids_in(c3)
 				var hd := _ray_down(space, xf, c3.position.x, c3.position.z, c3.position.y + 0.8, c3.position.y - 2.0, excl)
+				if hd.is_empty():
+					var sg := xf * Vector3(c3.position.x, 0.0, c3.position.z)
+					region.call("collide_now", Vector3(sg.x, 0.0, sg.z))
+					await physics_frame
+					await physics_frame
+					hd = _ray_down(space, xf, c3.position.x, c3.position.z, c3.position.y + 0.8, c3.position.y - 2.0, excl)
 				var sy := _hit_local_y(hd)
 				var gap := absf(c3.position.y - sy) if not is_nan(sy) else 999.0
 				if gap > 0.25:
@@ -610,6 +617,101 @@ func _audit_wave2_opal_valley() -> void:
 				var wp := Vector2(ox + float(L["x"]), oz + float(L["z"]))
 				min_s = minf(min_s, minf(wp.distance_to(s0), wp.distance_to(s1)))
 			ok("Wave2 [%s]: all lots >=60 m clear of both middlebed sinters" % skey, min_s >= 60.0, "min_dist=%.1f m" % min_s)
+
+		nd.free()
+		S["node"] = null
+
+
+func _audit_wave3_frontier_and_koldlod() -> void:
+	var specs := [
+		{"key": "post_g1", "hall": "", "hall_y": 355.0, "aisle": [], "need_furn": true},
+		{"key": "post_g2", "hall": "", "hall_y": 517.0, "aisle": [], "need_furn": true},
+		{"key": "post_g3", "hall": "", "hall_y": 719.0, "aisle": [], "need_furn": true},
+		{"key": "post_r1", "hall": "", "hall_y": -320.0, "aisle": [], "need_furn": true},
+		{"key": "post_r2", "hall": "", "hall_y": -303.0, "aisle": [], "need_furn": true},
+		{"key": "post_r3", "hall": "", "hall_y": -325.0, "aisle": [], "need_furn": true},
+		{"key": "tempest_lookout", "hall": "", "hall_y": -372.0, "aisle": [], "need_furn": true},
+		{"key": "tears_camp", "hall": "TearsCommandPavilion", "hall_y": -674.0 + 0.42, "aisle": [Vector3(0.0, 1.0, 14.0), Vector3(0.0, 1.0, 19.0)], "need_furn": false},
+		{"key": "koldlod", "hall": "KoldLodTallyAssayHall", "hall_y": 684.0 + 0.42, "aisle": [Vector3(20.0, 1.0, 81.0), Vector3(20.0, 1.0, 87.0)], "need_furn": true},
+	]
+
+	for sp: Dictionary in specs:
+		var skey := str(sp["key"])
+		var S: Dictionary = south_mount.call("site_of", skey)
+		if S.is_empty():
+			ok("Wave3 %s present" % skey, false, "missing")
+			continue
+		var pin_sc: Vector2 = S["pin"]
+		region.call("rebase_to", pin_sc.x, pin_sc.y)
+		south_mount.call("mount_now", skey)
+		var nd := S["node"] as Node3D
+		var xf: Transform3D = S["xf"]
+		var built: Dictionary = ((south_mount.get("stats") as Dictionary)["built"] as Dictionary).get(skey, {})
+		var mid := xf * (S["centre_local"] as Vector3)
+		region.call("collide_now", Vector3(mid.x, 0.0, mid.z))
+		await physics_frame
+		await physics_frame
+		var space := anchor.get_world_3d().direct_space_state
+
+		var tm := _count_trimesh(nd.get_node_or_null("Halls")) + _count_trimesh(nd.get_node_or_null("Setpieces")) + _count_trimesh(nd.get_node_or_null("HeroStations"))
+		var bldgs := nd.get_node_or_null("Buildings")
+		var drig: Dictionary = bldgs.get_meta("door_rig", {}) if (bldgs != null and bldgs.has_meta("door_rig")) else {}
+		var locked_n := 0
+		for e_v: Variant in (drig.get("doors", []) as Array):
+			var e: Dictionary = e_v
+			if bool(e.get("locked", false)) or bool((e.get("rec", {}) as Dictionary).get("locked", false)):
+				locked_n += 1
+		var fpieces := int(built.get("furniture_pieces", 0))
+		var furn_ok := (not bool(sp["need_furn"])) or fpieces > 0
+		ok("Wave3 [%s]: mounted, 0 massing, 0 trimesh, 0 locked doors, furn_ok" % skey,
+			nd != null and int(built.get("massing_lots", -1)) == 0 and tm == 0 and locked_n == 0 and furn_ok,
+			"lots=%d mass=%d tm=%d locked=%d furn=%d halls=%d" % [
+				int(built.get("lots_placed", 0)), int(built.get("massing_lots", -1)), tm, locked_n, fpieces, int(built.get("halls", 0))])
+
+		var hname := str(sp["hall"])
+		if hname != "":
+			var hn := nd.find_child(hname, true, false) as Node3D
+			var hy := float(sp["hall_y"])
+			var hx := hn.position.x if hn != null else 0.0
+			var hz := hn.position.z if hn != null else 0.0
+			var h_dn := _ray_down(space, xf, hx, hz, hy + 1.5, hy - 1.5)
+			var fy := _hit_local_y(h_dn)
+			var f_gap := absf((hy + 0.03) - fy) if not is_nan(fy) else 999.0
+			var up_hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(
+				anchor.to_global(xf * Vector3(hx, hy + 0.25, hz)),
+				anchor.to_global(xf * Vector3(hx, hy + 3.25, hz))))
+			var aisle_arr: Array = sp["aisle"]
+			var a_hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(
+				anchor.to_global(xf * ((aisle_arr[0] as Vector3) + Vector3(0.0, hy, 0.0))),
+				anchor.to_global(xf * ((aisle_arr[1] as Vector3) + Vector3(0.0, hy, 0.0)))))
+			ok("Wave3 [%s]: hall %s floor flush, headroom>=3m, aisle clear" % [skey, hname],
+				hn != null and f_gap <= 0.15 and up_hit.is_empty() and a_hit.is_empty(),
+				"gap=%.3f up_clear=%s aisle_clear=%s" % [f_gap, str(up_hit.is_empty()), str(a_hit.is_empty())])
+
+		var st_bad := []
+		var st_n := 0
+		var hs_node := nd.get_node_or_null("HeroStations")
+		if hs_node != null:
+			for ch: Node in hs_node.get_children():
+				if not (ch is Node3D):
+					continue
+				st_n += 1
+				var c3 := ch as Node3D
+				var excl := _rids_in(c3)
+				var hd := _ray_down(space, xf, c3.position.x, c3.position.z, c3.position.y + 0.8, c3.position.y - 2.0, excl)
+				if hd.is_empty():
+					var sg := xf * Vector3(c3.position.x, 0.0, c3.position.z)
+					region.call("collide_now", Vector3(sg.x, 0.0, sg.z))
+					await physics_frame
+					await physics_frame
+					hd = _ray_down(space, xf, c3.position.x, c3.position.z, c3.position.y + 0.8, c3.position.y - 2.0, excl)
+				var sy := _hit_local_y(hd)
+				var gap := absf(c3.position.y - sy) if not is_nan(sy) else 999.0
+				if gap > 0.25:
+					st_bad.append("%s(gap=%.2f)" % [c3.name, gap])
+		if st_n > 0:
+			ok("Wave3 [%s]: %d outdoor hero stations seated (<=0.25 m)" % [skey, st_n],
+				st_bad.is_empty(), str(st_bad))
 
 		nd.free()
 		S["node"] = null

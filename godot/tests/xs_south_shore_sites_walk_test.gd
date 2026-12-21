@@ -89,7 +89,7 @@ func _initialize() -> void:
 	south_mount = XaSouthSitesMount.new()
 	south_mount.set("auto", false)
 	var ss_ok := bool(south_mount.call("setup", region, anchor, table))
-	ok("XaSouthSitesMount setup all 15 island, south-shore & Opal Valley sites", ss_ok and (south_mount.get("sites") as Array).size() == 15,
+	ok("XaSouthSitesMount setup all 24 island, south-shore, Opal Valley & frontier sites", ss_ok and (south_mount.get("sites") as Array).size() == 24,
 		"sites=%d cuts=%d" % [(south_mount.get("sites") as Array).size(), (south_mount.get("cut_records") as Array).size()])
 
 	var all_cuts: Array = (region.get("town_cuts") as Array).duplicate()
@@ -273,6 +273,24 @@ func _run_audits() -> void:
 			[[-24, 0], [0, 0], [0, 38], [24, 38], [24, 32], [24, 26]]],
 		["opal_adits", "Opal Valley Mines Adits: Adit 0 Bench Walk",
 			[[-114, -64], [-114, -58], [-126, -58]]],
+		["post_g1", "Gold-Line Post G1: Approach -> Courtyard",
+			[[0, 34], [0, 12], [0, 4]]],
+		["post_g2", "Gold-Line Post G2: Approach -> Courtyard",
+			[[0, 34], [0, 12], [0, 4]]],
+		["post_g3", "Gold-Line Post G3: Approach -> Courtyard",
+			[[0, 34], [0, 12], [0, 4]]],
+		["post_r1", "Rift-Line Post R1: Approach -> Courtyard",
+			[[0, 34], [0, 12], [0, 4]]],
+		["post_r2", "Rift-Line Post R2: Approach -> Courtyard",
+			[[0, 34], [0, 12], [0, 4]]],
+		["post_r3", "Rift-Line Post R3: Approach -> Courtyard",
+			[[0, 34], [0, 12], [0, 4]]],
+		["tempest_lookout", "Tempest West-Brow Lookout: Approach -> Courtyard",
+			[[0, 34], [0, 12], [0, 4]]],
+		["tears_camp", "Golden Tears Rift Camp: Cross-Camp Walk -> Command Pavilion",
+			[[-24, 0], [0, 0], [0, 12], [0, 18]]],
+		["koldlod", "Kōlḍ-Lōḍ: Adit Lane -> KoldLodTallyAssayHall",
+			[[-24, 108], [6, 108], [6, 74], [20, 74], [20, 86]]],
 	]
 
 	var only_site := ""

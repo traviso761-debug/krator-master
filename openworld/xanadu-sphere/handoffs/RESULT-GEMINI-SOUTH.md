@@ -152,3 +152,32 @@
   - `opal_ford_house_overview.png`, `opal_ford_house_hall.png`
   - `opal_mines_overview_v4.png`, `opal_mines_pit_closeup_v5.png`, `opal_mines_hall_interior.png`, `opal_mines_sinter_closeup_v5.png`
   - `opal_adits_overview.png`, `opal_adits_portal_closeup_v4.png`
+
+## 10. Wave 3 — Frontier Outposts, Golden Tears Camp & Kōlḍ-Lōḍ (`15 → 24` South Sites)
+- **Dedicated Kōlḍ-Lōḍ kit isolation & flora suppression:**
+  - `godot/xanadu/xa_south_sites_mount.gd`: added dedicated `_koldlod_city` built from `res://data/koldlod/kits` (`12.5 MB` `xanadu.glb` carrying `xa_mine_head`, `xa_sorting_shed`, `xa_mine_bunkhouse`, `xa_stamp_mill`, `xa_placer_sluice` without colliding with `xanadu-lake/kits/xanadu.glb` or touching `godot/koldlod.gd`), guarded `_all_proto_lots`, and added optional `frame.keep_radius` circular flora suppression in `_bin_site_keep(S)`.
+  - `godot/xanadu/xa_south_sites_town.gd`: added `gossan_gold` and warm ochre-tan `tailings_sand` (`Color(0.58, 0.49, 0.36)`) materials in `_build_custom_masonry()`.
+  - `tools/build_south_shore_sites_godot.py`: parameterized `KitCatalog(dirs=...)` so `koldlod` validates against `godot/data/koldlod/kits`, and built all 9 remaining sites (`24` total: `482 lots, 39 boats, 58 hero stations, 56 setpieces`, `WAVE3_OVERLAPS: 0`).
+- **9 Wave 3 sites generated (`godot/data/south-sites/`):**
+  1. **`post_g1` (`sswpostg1`):** Gold-Line Post G1 (`3` lots, `33` furn, `1` station, heavy bastion + `16 m` 3-tier stepped beacon pier + searchlight).
+  2. **`post_g2` (`sswpostg2`):** Gold-Line Post G2 (`4` lots, `41` furn, `1` station, `6 m` stepped beacon pier).
+  3. **`post_g3` (`sswpostg3`):** Gold-Line Post G3 (`4` lots, `41` furn, `2` stations, `8 m` pier + searchlight + toll gate).
+  4. **`post_r1` (`sswpostr1`):** Rift-Line Post R1 (`4` lots, `41` furn, `1` station, `16 m` stepped beacon pier).
+  5. **`post_r2` (`sswpostr2`):** Rift-Line Post R2 (`4` lots, `41` furn, `1` station, `6 m` stepped beacon pier).
+  6. **`post_r3` (`sswpostr3`):** Rift-Line Post R3 (`4` lots, `41` furn, `2` stations, `8 m` pier + searchlight + toll gate).
+  7. **`tempest_lookout` (`stempestlk01`):** Tempest West-Brow Lookout (`3` lots, `33` furn, `1` station, heavy bastion + `18 m` 3-tier stepped beacon pier).
+  8. **`tears_camp` (`stearscamp01`):** Golden Tears Seasonal Rift Camp (`9` lots using `desert-nomads.glb` + `xa_corral`, `keep_radius=82.0`, `5` `war_camps` stations incl. outdoor `dlv_expedition_camp_map_brazier_rig`, `TearsCommandPavilion` with `war_principia_command_map_table_rig`, low table & cushions).
+  9. **`koldlod` (`sxangold01`):** Kōlḍ-Lōḍ Cold Lode Gold Mines (`17` lots, `118` furn, `keep_radius=245.0`): Upper Adit Camp (`3× xa_mine_head`, battered `potch_rock` outcrop with tapered shoulders & gleaming `gossan_gold` quartz veins, `xa_sorting_shed`, `2× xa_mine_bunkhouse`, `KoldLodTallyAssayHall`, `3` stations) + Lower Mill Camp (`xa_stamp_mill`, `xa_smithy`, `xa_granary`, `xa_workshop`, `xa_warehouse`, `xa_rich_a`, `xa_corral`, `xa_fort_post`, `xa_placer_sluice`, `tailings_sand` heap, `4` stations). Widened `mask_zones` so all lots & stations sit at `mask_w=1.000`.
+- **Visual polish passes verified on RTX (`shots/south-wave3/`, git-ignored):**
+  - Split watch-post front retaining walls cleanly around the `x=0` approach road (`x ∈ [-4.5, +4.5]`), pulled ends inside each flat pad, shortened roads (`z=42 → 30`), and upgraded monolithic plinths to 3-tier stepped `slate_wall` / `terrace_stone` / `flagstone` beacon piers (preserving exact `sig_h` sightlines).
+  - Replaced floating `dn_tent_warband` with `tent-square-great`, widened `tears_camp` pad (`rx=76, rz=68`), moved `dlv_expedition_camp_map_brazier_rig` outdoors, and swapped blocky cyan `xanadu_common_hearth` for `xanadu_common_low_table`.
+  - Thickened `koldlod`'s upper outcrop with tapered shoulders, shifted spoil heap inward, aligned `gossan_gold` veins flush, warmed `tailings_sand`, and extended `w_adit` north apron (`smoothstep(58, 78)`) for `KoldLodTallyAssayHall`'s front steps.
+  - Visually inspected: `post_g1_overview_v2.png`, `post_r2_overview_v2.png`, `tempest_lookout_overview_v2.png`, `tears_camp_overview_v2.png`, `tears_camp_pavilion_v3.png`, `tears_tent_closeup_v3.png` (confirms `tent-square-small` grounded flush with stakes/ropes), `koldlod_overview_v2.png`, `koldlod_assay_hall.png`.
+- **Wave 3 Pack-Level As-Built Probes (`xa_asbuilt_probe.gd`, `P=0, F=0`):**
+  - `settlements/strongwall-outposts/asbuilt/godot/FINDINGS.md`: `xa_watch#0` (`6` rooms, `31` pieces): `H=1, D=0, R=0, U=11, P=0, F=0`.
+  - `settlements/koldlod/asbuilt/godot/FINDINGS.md`: `5` units (`xa_granary#0`, `xa_poor_a#0`, `xa_rich_a#0`, `xa_warehouse#0`, `xa_workshop#0`, `21` rooms, `98` pieces): `H=4, D=0, R=0, U=3, P=0, F=0`.
+- **Wave 3 Verification Results:**
+  - `--check-only`: **0 errors**
+  - `godot/tests/xs_south_shore_sites_walk_test.gd -- --only-south`: **`62 PASS, 0 FAIL`** (all 24 South Sites + all 5 custom halls walked)
+  - `godot/tests/xa_south_asbuilt_live_test.gd`: **`52 PASS, 0 FAIL`** (Waves 1–3; all halls `gap=0.000 up_clear=true aisle_clear=true`, all outdoor hero stations seated `<= 0.25 m`, `0` massing, `0` trimesh, `0` locked doors)
+  - `godot/tests/koldlod_test.gd`: **`64 passed, 0 failed`** (standalone untouched check)

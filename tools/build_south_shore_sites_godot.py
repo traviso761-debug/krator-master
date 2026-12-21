@@ -83,9 +83,9 @@ class DrawnGroundSampler:
 
 
 class KitCatalog:
-    def __init__(self) -> None:
+    def __init__(self, dirs: tuple[Path, ...] | None = None) -> None:
         self.protos: dict[str, dict[str, dict]] = {}
-        for d in (KIT_DIR, GLOBAL_KIT_DIR):
+        for d in (dirs if dirs is not None else (KIT_DIR, GLOBAL_KIT_DIR)):
             if not d.exists():
                 continue
             for p in sorted(d.glob("*.glb.json")):
@@ -2039,10 +2039,371 @@ def build_tempest(G: DrawnGroundSampler, cat: KitCatalog) -> dict:
     }
 
 
+# ==============================================================================
+# 16..22. STRONGWALL WATCH-LINE POSTS (`post_g1..g3`, `post_r1..r3`) & TEMPEST LOOKOUT
+# ==============================================================================
+def build_watch_post(G: DrawnGroundSampler, cat: KitCatalog, site_key: str, table_id: str, title: str,
+                     px: float, pz: float, y_plat: float, heavy_bastion: bool = False,
+                     mast_h: float = 0.0, use_searchlight: bool = False, with_toll: bool = False) -> dict:
+    half = 110.0
+    step = 4.0
+
+    def h_fn(lx: float, lz: float) -> float:
+        nat = G.h(px + lx, pz + lz)
+        d = math.hypot(lx / 42.0, lz / 38.0)
+        if d < 1.32:
+            nat = lerp(nat, y_plat, 1.0 - smoothstep(0.76, 1.28, d))
+        return nat
+
+    mask_zones = [{"cx": 0.0, "cz": 0.0, "rx": 44.0, "rz": 40.0, "r0": 0.78, "r1": 1.26, "w": 1.0}]
+    write_ground_cut(site_key, px, pz, half, step, y_plat, h_fn, mask_zones, edge_fade=32.0)
+
+    lots: list[dict] = []
+    masonry: list[dict] = []
+
+    def put(lid: str, kit: str, key: str, x: float, z: float, ry: float, y: float = y_plat, **kw) -> None:
+        ym = kw.pop("y_mode", "abs")
+        lots.append(make_lot(cat, lid, kit, key, x, z, ry, y=round(y, 2), y_mode=ym, **kw))
+
+    pfx = site_key
+    # Hollow watch house (`xa_watch`, 26x20x20) + auxiliary post/tower + cistern/shrine
+    put(f"{pfx}.watch", "xanadu", "xa_watch", -8.0, -8.0, 0.0)
+    if heavy_bastion:
+        put(f"{pfx}.tower", "xanadu-citadel", "xa_slate_tower", 18.0, -10.0, 0.0)
+        put(f"{pfx}.shrine", "marches", "mr_wayside_shrine", 18.0, 12.0, 0.0)
+        # Split front retaining wall cleanly around the x=0 approach road and keep ends inside the flat pad
+        masonry.append({"x": -14.25, "z": 22.0, "w": 19.5, "d": 3.4, "y0": y_plat - 14.0, "y1": y_plat + 0.1, "batter": 0.10, "mat": "terrace_stone"})
+        masonry.append({"x": 14.25, "z": 22.0, "w": 19.5, "d": 3.4, "y0": y_plat - 14.0, "y1": y_plat + 0.1, "batter": 0.10, "mat": "terrace_stone"})
+        masonry.append({"x": 0.0, "z": -22.0, "w": 48.0, "d": 3.4, "y0": y_plat - 14.0, "y1": y_plat + 0.1, "batter": 0.10, "mat": "terrace_stone"})
+    else:
+        put(f"{pfx}.post", "xanadu-citadel", "xa_fort_post", 18.0, -6.0, -PI * 0.5)
+        put(f"{pfx}.cistern", "marches", "mr_cistern", -18.0, 16.0, 0.0)
+        put(f"{pfx}.shrine", "marches", "mr_wayside_shrine", 16.0, 16.0, 0.0)
+        # Split front retaining wall cleanly around the x=0 approach road (gap x in [-4.5, +4.5])
+        masonry.append({"x": -13.25, "z": 24.0, "w": 17.5, "d": 3.0, "y0": y_plat - 10.0, "y1": y_plat + 0.1, "batter": 0.08, "mat": "terrace_stone"})
+        masonry.append({"x": 13.25, "z": 24.0, "w": 17.5, "d": 3.0, "y0": y_plat - 10.0, "y1": y_plat + 0.1, "batter": 0.08, "mat": "terrace_stone"})
+
+    sig_h = mast_h if mast_h > 0.0 else 4.0
+    sig_x, sig_z = (22.0, 2.0) if not heavy_bastion else (20.0, 1.0)
+    # 3-tier stepped slate/stone beacon pier (keeps exact top elevation sig_h for sightline clearance)
+    base_h = min(2.2, sig_h * 0.28)
+    masonry.append({"x": sig_x, "z": sig_z, "w": 5.0, "d": 5.0, "y0": y_plat - 1.5, "y1": y_plat + base_h, "batter": 0.04, "mat": "slate_wall"})
+    masonry.append({"x": sig_x, "z": sig_z, "w": 3.2, "d": 3.2, "y0": y_plat + base_h - 0.1, "y1": y_plat + sig_h - 0.55, "batter": 0.03, "mat": "terrace_stone"})
+    masonry.append({"x": sig_x, "z": sig_z, "w": 4.6, "d": 4.6, "y0": y_plat + sig_h - 0.55, "y1": y_plat + sig_h, "mat": "flagstone"})
+    sig_id = "beacon_shutter_searchlight" if use_searchlight else "flashing_eye_heliograph"
+    stations = [
+        {"id": sig_id, "name": f"{pfx}_SignalRig", "x": sig_x, "z": sig_z, "y": y_plat + sig_h + 0.02, "ry": 0.0},
+    ]
+    if with_toll:
+        stations.append({"id": "frontier_barricade_toll_gate", "name": f"{pfx}_TollGate", "x": -2.0, "z": 28.0, "y": y_plat + 0.02, "ry": 0.0})
+    setpieces = [
+        {"glb": "res://data/xanadu/xanadu_oidong_trailside_kit.glb", "root": "Oidong_CourierRelayStele",
+         "name": f"{pfx}_RelayStele", "x": -8.0, "z": 16.0, "y": y_plat, "ry": 0.0, "box": [1.8, 2.8, 1.8]},
+        {"glb": "res://data/props/world/xanadu_frontier_props_kit.glb", "root": "Marches_MatchlockArmoryRack",
+         "name": f"{pfx}_Armory", "x": 6.0, "z": 14.0, "y": y_plat, "ry": 0.0, "box": [2.2, 1.5, 0.8]},
+    ]
+    ways = [
+        {"cls": "main", "w": 5.0, "pts": [[0.0, 30.0], [0.0, 12.0], [0.0, -4.0]]},
+    ]
+    lamps = [[-8.0, 10.0, y_plat], [8.0, 10.0, y_plat]]
+    beacon_lights = [
+        {"name": f"{pfx}_SignalGlow", "x": sig_x, "y": y_plat + sig_h + 2.4, "z": sig_z,
+         "color": [1.0, 0.84, 0.44], "energy": 3.4, "range": 56.0},
+    ]
+
+    return {
+        "frame": {
+            "key": site_key,
+            "table_id": table_id,
+            "name": title,
+            "origin_sphere": [px, pz],
+            "rot_rad": 0.0,
+            "datum_m": y_plat,
+            "centre_local": [0.0, y_plat, 0.0],
+            "mount_r": 6500.0,
+            "drop_r": 11500.0,
+            "keep_radius": 52.0,
+        },
+        "lots": lots,
+        "boats": [],
+        "masonry": masonry,
+        "stairs": [],
+        "ways": ways,
+        "stations": stations,
+        "setpieces": setpieces,
+        "halls": [],
+        "lamps": lamps,
+        "beacon_lights": beacon_lights,
+    }
+
+
+# ==============================================================================
+# 23. GOLDEN TEARS' SEASONAL RIFT CAMP (`stearscamp01`): Tented Meadow Camp
+# ==============================================================================
+def build_tears_camp(G: DrawnGroundSampler, cat: KitCatalog) -> dict:
+    px, pz = -237157.7, -52157.5
+    half = 140.0
+    step = 4.0
+    Y_PLAT = -674.0
+
+    def h_fn(lx: float, lz: float) -> float:
+        nat = G.h(px + lx, pz + lz)
+        d = math.hypot(lx / 76.0, lz / 68.0)
+        if d < 1.28:
+            nat = lerp(nat, Y_PLAT, 1.0 - smoothstep(0.78, 1.24, d))
+        return nat
+
+    mask_zones = [{"cx": 0.0, "cz": 0.0, "rx": 78.0, "rz": 70.0, "r0": 0.78, "r1": 1.24, "w": 1.0}]
+    write_ground_cut("tears_camp", px, pz, half, step, Y_PLAT, h_fn, mask_zones, edge_fade=36.0)
+
+    lots: list[dict] = []
+
+    def put(lid: str, kit: str, key: str, x: float, z: float, ry: float, y: float = Y_PLAT, **kw) -> None:
+        ym = kw.pop("y_mode", "abs")
+        lots.append(make_lot(cat, lid, kit, key, x, z, ry, y=round(y, 2), y_mode=ym, **kw))
+
+    put("tc.pavilion", "desert-nomads", "tent-pavilion", 0.0, -18.0, 0.0)
+    put("tc.bayt", "desert-nomads", "tent-bayt-great", -30.0, -24.0, PI * 0.25)
+    put("tc.smithy_tent", "desert-nomads", "tent-smithy", 28.0, -24.0, -PI * 0.25)
+    put("tc.warband_w", "desert-nomads", "tent-square-great", -34.0, 14.0, PI * 0.5)
+    put("tc.warband_e", "desert-nomads", "tent-square-great", 34.0, 14.0, -PI * 0.5)
+    put("tc.q0", "desert-nomads", "tent-square-small", -16.0, 36.0, 0.0)
+    put("tc.q1", "desert-nomads", "tent-square-small", 16.0, 36.0, 0.0)
+    put("tc.q2", "desert-nomads", "tent-square-small", 0.0, 40.0, 0.0)
+    put("tc.corral", "xanadu", "xa_corral", 48.0, -4.0, 0.0)
+
+    halls = [
+        {
+            "name": "TearsCommandPavilion",
+            "x": 0.0, "z": 18.0, "y": Y_PLAT + 0.42, "ry": 0.0,
+            "w": 14.0, "d": 10.0, "h": 4.8, "plinth_depth": 4.0,
+            "cols_x": 4, "cols_z": 3,
+            "back_wall": "south", "step_sides": ["north"], "side_wainscot": False, "roof_tiers": 1,
+            "floor_mat": "timber_beam", "plinth_mat": "slate_wall", "pillar_mat": "timber_beam",
+            "wall_mat": "slate_wall", "mural_mat": "ganch_plaster", "beam_mat": "timber_beam",
+            "soffit_mat": "ganch_plaster", "roof_mat": "azure_cloth", "trim_mat": "bronze_trim",
+            "dado_mat": "azure_cloth", "carpet_mat": "turquoise_cloth",
+            "stations": [
+                {"id": "war_principia_command_map_table_rig", "name": "TearsCommandMap", "x": 0.0, "y": 0.03, "z": 2.4, "ry": PI},
+            ],
+            "glbs": [
+                {"glb": "res://data/props/trade/north_rim_amber_strongbox.glb", "root": "",
+                 "name": "TearsPayChest", "x": 4.4, "y": 0.03, "z": 2.6, "ry": -0.2, "box": [1.0, 0.8, 0.8]},
+            ],
+            "props": [
+                {"key": "xanadu_common_low_table", "x": -4.0, "y": 0.03, "z": -1.6, "ry": 0.0},
+                {"key": "xanadu_court_floor_cushions", "x": -4.0, "y": 0.03, "z": 0.4, "ry": 0.0},
+                {"key": "xanadu_common_table", "x": 4.2, "y": 0.03, "z": -1.4, "ry": -1.57},
+                {"key": "xanadu_common_stool", "x": 2.8, "y": 0.03, "z": -1.4, "ry": 0.0},
+                {"key": "xanadu_common_lamp", "x": -5.0, "y": 0.03, "z": 2.8, "ry": 0.0},
+                {"key": "xanadu_common_lamp", "x": 5.0, "y": 0.03, "z": -2.8, "ry": 0.0},
+            ],
+        },
+    ]
+    stations = [
+        {"id": "war_camp_mobile_forge_wain_rig", "name": "TearsForgeWain", "x": 20.0, "z": -6.0, "y": Y_PLAT + 0.02, "ry": -0.4},
+        {"id": "war_camp_kazan_field_kitchen_rig", "name": "TearsFieldKitchen", "x": -20.0, "z": -6.0, "y": Y_PLAT + 0.02, "ry": 0.4},
+        {"id": "war_chirurgeon_triage_tent_table_rig", "name": "TearsTriage", "x": -42.0, "z": -4.0, "y": Y_PLAT + 0.02, "ry": 0.5},
+        {"id": "war_legion_cornu_muster_post_rig", "name": "TearsMusterPost", "x": 0.0, "z": -2.0, "y": Y_PLAT + 0.02, "ry": 0.0},
+        {"id": "dlv_expedition_camp_map_brazier_rig", "name": "TearsCampBrazier", "x": 11.0, "z": -6.5, "y": Y_PLAT + 0.02, "ry": -0.3},
+    ]
+    setpieces = [
+        {"glb": "res://data/props/trade/guild_tool_chest.glb", "root": "",
+         "name": "TearsSupplyChest", "x": 14.0, "z": -18.0, "y": Y_PLAT, "ry": 0.2, "box": [1.0, 0.8, 0.8]},
+        {"glb": "res://data/props/trade/xw_powder_keg.glb", "root": "",
+         "name": "TearsPowderKeg", "x": -14.0, "z": -18.0, "y": Y_PLAT, "ry": -0.2, "box": [0.8, 0.9, 0.8]},
+    ]
+    ways = [
+        {"cls": "side", "w": 4.8, "pts": [[-50.0, 0.0], [0.0, 0.0], [36.0, 0.0]]},
+        {"cls": "side", "w": 4.8, "pts": [[0.0, -32.0], [0.0, 12.0]]},
+    ]
+    lamps = [[-8.0, -10.0, Y_PLAT], [8.0, -10.0, Y_PLAT], [-8.0, 8.0, Y_PLAT], [8.0, 8.0, Y_PLAT]]
+    beacon_lights = [
+        {"name": "TearsCampFireGlow", "x": 0.0, "y": Y_PLAT + 4.2, "z": -2.0, "color": [1.0, 0.68, 0.30], "energy": 3.0, "range": 48.0},
+    ]
+
+    return {
+        "frame": {
+            "key": "tears_camp",
+            "table_id": "stearscamp01",
+            "name": "Golden Tears — Seasonal Rift Camp",
+            "origin_sphere": [px, pz],
+            "rot_rad": 0.0,
+            "datum_m": Y_PLAT,
+            "centre_local": [0.0, Y_PLAT, 0.0],
+            "mount_r": 6500.0,
+            "drop_r": 11500.0,
+            "keep_radius": 82.0,
+        },
+        "lots": lots,
+        "boats": [],
+        "masonry": [],
+        "stairs": [],
+        "ways": ways,
+        "stations": stations,
+        "setpieces": setpieces,
+        "halls": halls,
+        "lamps": lamps,
+        "beacon_lights": beacon_lights,
+    }
+
+
+# ==============================================================================
+# 24. KŌLḌ-LŌḌ (`sxangold01`): Gold March Mines (uses koldlod/kits/xanadu.glb)
+# ==============================================================================
+def build_koldlod(G: DrawnGroundSampler, kl_cat: KitCatalog) -> dict:
+    px, pz = -230258.7, -48652.6
+    half = 260.0
+    step = 4.0
+    Y_MILL = 664.0
+    Y_ADIT = 684.0
+
+    def h_fn(lx: float, lz: float) -> float:
+        nat = G.h(px + lx, pz + lz)
+        w_mill = (1.0 - smoothstep(92.0, 126.0, abs(lx))) * (
+            smoothstep(-206.0, -184.0, lz) * (1.0 - smoothstep(-58.0, -34.0, lz))
+        )
+        w_adit = (1.0 - smoothstep(104.0, 136.0, abs(lx))) * (
+            smoothstep(58.0, 78.0, lz) * (1.0 - smoothstep(176.0, 200.0, lz))
+        )
+        if w_mill > 0.001:
+            nat = lerp(nat, Y_MILL, w_mill)
+        if w_adit > 0.001:
+            nat = lerp(nat, Y_ADIT, w_adit)
+        return nat
+
+    mask_zones = [
+        {"cx": 0.0, "cz": -124.0, "rx": 124.0, "rz": 88.0, "r0": 0.88, "r1": 1.24, "w": 1.0},
+        {"cx": 0.0, "cz": 124.0, "rx": 118.0, "rz": 68.0, "r0": 0.84, "r1": 1.24, "w": 1.0},
+    ]
+    write_ground_cut("koldlod", px, pz, half, step, Y_MILL, h_fn, mask_zones, edge_fade=44.0)
+
+    lots: list[dict] = []
+
+    def put(lid: str, kit: str, key: str, x: float, z: float, ry: float, y: float, **kw) -> None:
+        ym = kw.pop("y_mode", "abs")
+        lots.append(make_lot(kl_cat, lid, kit, key, x, z, ry, y=round(y, 2), y_mode=ym, **kw))
+
+    # Upper Adit Camp (Y_ADIT = +684.0): 3 xa_mine_head adits cut into the rising southern outcrop
+    put("kl.adit.1", "xanadu", "xa_mine_head", -60.0, 160.0, PI, Y_ADIT)
+    put("kl.adit.2", "xanadu", "xa_mine_head", 0.0, 160.0, PI, Y_ADIT)
+    put("kl.adit.3", "xanadu", "xa_mine_head", 60.0, 160.0, PI, Y_ADIT)
+    put("kl.sorting_shed", "xanadu", "xa_sorting_shed", 0.0, 118.0, 0.0, Y_ADIT)
+    put("kl.bunk.0", "xanadu", "xa_mine_bunkhouse", -64.0, 120.0, 0.0, Y_ADIT)
+    put("kl.bunk.1", "xanadu", "xa_mine_bunkhouse", -64.0, 102.0, 0.0, Y_ADIT)
+    put("kl.cookhouse", "xanadu", "xa_poor_a", 58.0, 118.0, 0.0, Y_ADIT)
+    put("kl.shrine", "xanadu", "xa_wayside_shrine", 84.0, 118.0, 0.0, Y_ADIT)
+
+    # Lower Mill Camp (Y_MILL = +664.0)
+    put("kl.stamp_mill", "xanadu", "xa_stamp_mill", 56.0, -108.0, PI, Y_MILL)
+    put("kl.smithy", "xanadu", "xa_smithy", -18.0, -82.0, PI * 0.5, Y_MILL)
+    put("kl.granary", "xanadu", "xa_granary", -18.0, -116.0, PI * 0.5, Y_MILL)
+    put("kl.workshop", "xanadu", "xa_workshop", -18.0, -148.0, PI * 0.5, Y_MILL)
+    put("kl.warehouse", "xanadu", "xa_warehouse", -58.0, -122.0, PI * 0.5, Y_MILL)
+    put("kl.overseer", "xanadu", "xa_rich_a", -64.0, -76.0, PI * 0.5, Y_MILL)
+    put("kl.corral", "xanadu", "xa_corral", 50.0, -154.0, 0.0, Y_MILL)
+    put("kl.tears_watch", "xanadu-citadel", "xa_fort_post", 6.0, -172.0, PI * 0.5, Y_MILL)
+    put("kl.sluice", "xanadu", "xa_placer_sluice", 86.0, -146.0, PI, Y_MILL)
+
+    # Dark potch-rock outcrop backing with tapered shoulders, gold-gossan quartz vein reef, spoil & tailings heaps
+    masonry = [
+        {"x": 0.0, "z": 177.0, "w": 144.0, "d": 10.0, "y0": Y_ADIT - 1.0, "y1": Y_ADIT + 13.0, "batter": 0.18, "mat": "potch_rock"},
+        {"x": -78.0, "z": 176.0, "w": 28.0, "d": 12.0, "y0": Y_ADIT - 1.0, "y1": Y_ADIT + 8.5, "batter": 0.28, "mat": "potch_rock"},
+        {"x": 78.0, "z": 176.0, "w": 28.0, "d": 12.0, "y0": Y_ADIT - 1.0, "y1": Y_ADIT + 8.5, "batter": 0.28, "mat": "potch_rock"},
+        {"x": -30.0, "z": 170.4, "w": 22.0, "d": 0.9, "y0": Y_ADIT + 5.2, "y1": Y_ADIT + 6.4, "mat": "gossan_gold", "collide": False},
+        {"x": 30.0, "z": 170.4, "w": 22.0, "d": 0.9, "y0": Y_ADIT + 5.8, "y1": Y_ADIT + 7.0, "mat": "gossan_gold", "collide": False},
+        {"x": -86.0, "z": 148.0, "w": 18.0, "d": 14.0, "y0": Y_ADIT - 1.0, "y1": Y_ADIT + 3.8, "batter": 0.38, "mat": "potch_rock"},
+        {"x": 86.0, "z": -118.0, "w": 18.0, "d": 14.0, "y0": Y_MILL - 1.0, "y1": Y_MILL + 2.4, "batter": 0.40, "mat": "tailings_sand"},
+    ]
+    halls = [
+        {
+            "name": "KoldLodTallyAssayHall",
+            "x": 20.0, "z": 86.0, "y": Y_ADIT + 0.42, "ry": 0.0,
+            "w": 16.0, "d": 12.0, "h": 5.2, "plinth_depth": 4.8,
+            "cols_x": 4, "cols_z": 4,
+            "back_wall": "south", "step_sides": ["north"], "side_wainscot": True, "roof_tiers": 1,
+            "floor_mat": "marble_floor", "plinth_mat": "slate_wall", "pillar_mat": "alabaster",
+            "wall_mat": "slate_wall", "mural_mat": "ganch_plaster", "beam_mat": "timber_beam",
+            "soffit_mat": "ganch_plaster", "roof_mat": "slate_wall", "trim_mat": "bronze_trim",
+            "dado_mat": "sandstone_ashlar", "carpet_mat": "azure_cloth",
+            "stations": [
+                {"id": "xau_sultans_assay_balance_case", "name": "KoldLodAssayBalance", "x": 0.0, "y": 0.03, "z": 3.4, "ry": PI},
+            ],
+            "glbs": [
+                {"glb": "res://data/xanadu/gihon_fifth_bullion_scale.glb", "root": "",
+                 "name": "KoldLodBullionScale", "x": -4.2, "y": 0.03, "z": 2.4, "ry": 0.2, "box": [2.2, 2.2, 1.8]},
+                {"glb": "res://data/props/trade/north_rim_amber_strongbox.glb", "root": "",
+                 "name": "KoldLodGoldStrongbox", "x": 4.8, "y": 0.03, "z": 2.6, "ry": -0.2, "box": [1.0, 0.8, 0.8]},
+            ],
+            "props": [
+                {"key": "xanadu_common_table", "x": -4.4, "y": 0.03, "z": -1.4, "ry": 0.0},
+                {"key": "xanadu_common_chair", "x": -4.4, "y": 0.03, "z": -2.8, "ry": 0.0},
+                {"key": "xanadu_trade_bin", "x": 4.8, "y": 0.03, "z": -1.4, "ry": -1.57},
+                {"key": "xanadu_common_lamp", "x": -5.4, "y": 0.03, "z": -3.8, "ry": 0.0},
+                {"key": "xanadu_common_lamp", "x": 5.4, "y": 0.03, "z": -3.8, "ry": 0.0},
+            ],
+        },
+    ]
+    ways = [
+        {"cls": "main", "w": 5.8, "pts": [[-48.0, 138.0], [18.0, 138.0], [18.0, 62.0], [18.0, -24.0], [18.0, -120.0], [6.0, -196.0]]},
+        {"cls": "side", "w": 4.6, "pts": [[-48.0, 108.0], [42.0, 108.0]]},
+    ]
+    stations = [
+        {"id": "xau_horse_whim_hoist", "name": "KoldLodWhimHoist", "x": 34.0, "z": 134.0, "y": Y_ADIT + 0.02, "ry": 0.0},
+        {"id": "xau_adit_ventilation_bellows", "name": "KoldLodBellows", "x": -34.0, "z": 144.0, "y": Y_ADIT + 0.02, "ry": PI},
+        {"id": "xau_rag_and_chain_pump", "name": "KoldLodChainPump", "x": 34.0, "z": 144.0, "y": Y_ADIT + 0.02, "ry": PI},
+        {"id": "xau_stamp_battery_rig", "name": "KoldLodStampBattery", "x": 26.0, "z": -108.0, "y": Y_MILL + 0.02, "ry": 0.0},
+        {"id": "xau_arrastra", "name": "KoldLodArrastra", "x": 26.0, "z": -136.0, "y": Y_MILL + 0.02, "ry": 0.0},
+        {"id": "xau_rocker_cradle", "name": "KoldLodRocker", "x": 62.0, "z": -162.0, "y": Y_MILL + 0.02, "ry": PI * 0.5},
+        {"id": "xau_long_tom", "name": "KoldLodLongTom", "x": 74.0, "z": -166.0, "y": Y_MILL + 0.02, "ry": PI},
+    ]
+    setpieces = [
+        {"glb": "res://data/xanadu/xanadu_oidong_trailside_kit.glb", "root": "Oidong_CourierRelayStele",
+         "name": "KoldLodRelayStele", "x": -8.0, "z": -190.0, "y": Y_MILL, "ry": 0.0, "box": [1.8, 2.8, 1.8]},
+        {"glb": "res://data/props/trade/guild_tool_chest.glb", "root": "",
+         "name": "KoldLodAditTools", "x": -18.0, "z": 134.0, "y": Y_ADIT, "ry": 0.0, "box": [1.0, 0.8, 0.8]},
+    ]
+    lamps = [
+        [10.0, 128.0, Y_ADIT], [26.0, 128.0, Y_ADIT],
+        [10.0, -96.0, Y_MILL], [26.0, -96.0, Y_MILL],
+        [10.0, -148.0, Y_MILL], [26.0, -148.0, Y_MILL],
+    ]
+    beacon_lights = [
+        {"name": "KoldLodAditLantern", "x": 0.0, "y": Y_ADIT + 5.5, "z": 146.0, "color": [1.0, 0.80, 0.42], "energy": 3.0, "range": 54.0},
+        {"name": "KoldLodMillLantern", "x": 26.0, "y": Y_MILL + 5.5, "z": -118.0, "color": [1.0, 0.82, 0.46], "energy": 3.0, "range": 54.0},
+    ]
+
+    return {
+        "frame": {
+            "key": "koldlod",
+            "table_id": "sxangold01",
+            "name": "Kōlḍ-Lōḍ — The Cold Lode Gold Mines",
+            "origin_sphere": [px, pz],
+            "rot_rad": 0.0,
+            "datum_m": Y_MILL,
+            "centre_local": [0.0, Y_MILL, 0.0],
+            "mount_r": 7000.0,
+            "drop_r": 12000.0,
+            "keep_radius": 245.0,
+        },
+        "lots": lots,
+        "boats": [],
+        "masonry": masonry,
+        "stairs": [],
+        "ways": ways,
+        "stations": stations,
+        "setpieces": setpieces,
+        "halls": halls,
+        "lamps": lamps,
+        "beacon_lights": beacon_lights,
+    }
+
+
 def main() -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     G = DrawnGroundSampler()
     cat = KitCatalog()
+    kl_cat = KitCatalog((ROOT / "godot" / "data" / "koldlod" / "kits", GLOBAL_KIT_DIR, KIT_DIR))
 
     builders = [
         lambda: build_gret_ail(G, cat),
@@ -2063,6 +2424,22 @@ def main() -> None:
         lambda: build_opal_ford_house(G, cat),
         lambda: build_opal_mines(G, cat),
         lambda: build_opal_adits(G, cat),
+        lambda: build_watch_post(G, cat, "post_g1", "sswpostg1", "Gold-Line Post G1 — Steep Brow Signal Bastion",
+                                 -229492.6, -50430.4, 355.0, heavy_bastion=True, mast_h=16.0, use_searchlight=True),
+        lambda: build_watch_post(G, cat, "post_g2", "sswpostg2", "Gold-Line Post G2 — Mid-Climb Relay Post",
+                                 -230194.7, -49880.8, 517.0, mast_h=6.0),
+        lambda: build_watch_post(G, cat, "post_g3", "sswpostg3", "Gold-Line Post G3 — Cold Lode Gate Post",
+                                 -229806.7, -48775.4, 719.0, mast_h=8.0, use_searchlight=True, with_toll=True),
+        lambda: build_watch_post(G, cat, "post_r1", "sswpostr1", "Rift-Line Post R1 — Strongwall West Relay",
+                                 -230650.1, -51701.8, -320.0, mast_h=16.0),
+        lambda: build_watch_post(G, cat, "post_r2", "sswpostr2", "Rift-Line Post R2 — Saddle Watch Post",
+                                 -230702.5, -52625.3, -303.0, mast_h=6.0),
+        lambda: build_watch_post(G, cat, "post_r3", "sswpostr3", "Rift-Line Post R3 — Tempest Road Toll Post",
+                                 -231952.0, -52755.4, -325.0, mast_h=8.0, use_searchlight=True, with_toll=True),
+        lambda: build_watch_post(G, cat, "tempest_lookout", "stempestlk01", "Tempest West-Brow Lookout",
+                                 -233667.5, -53274.4, -372.0, heavy_bastion=True, mast_h=18.0),
+        lambda: build_tears_camp(G, cat),
+        lambda: build_koldlod(G, kl_cat),
     ]
 
     manifest_entries = []

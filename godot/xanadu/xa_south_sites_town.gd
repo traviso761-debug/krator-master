@@ -467,6 +467,17 @@ func _build_custom_masonry(parent: Node3D, h_fn: Callable) -> int:
 			om.emission = Color(0.12, 0.66, 0.78)
 			om.emission_energy_multiplier = 1.15
 			mat = om
+		elif mk == "gossan_gold":
+			var gom := StandardMaterial3D.new()
+			gom.albedo_color = Color(0.76, 0.56, 0.24)
+			gom.metallic = 0.42
+			gom.roughness = 0.48
+			mat = gom
+		elif mk == "tailings_sand":
+			var tm := StandardMaterial3D.new()
+			tm.albedo_color = Color(0.58, 0.49, 0.36)
+			tm.roughness = 0.94
+			mat = tm
 		mi.material_override = mat
 		root.add_child(mi)
 	return cnt

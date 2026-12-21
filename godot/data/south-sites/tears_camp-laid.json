@@ -1,0 +1,397 @@
+{
+  "frame": {
+    "key": "tears_camp",
+    "table_id": "stearscamp01",
+    "name": "Golden Tears \u2014 Seasonal Rift Camp",
+    "origin_sphere": [
+      -237157.7,
+      -52157.5
+    ],
+    "rot_rad": 0.0,
+    "datum_m": -674.0,
+    "centre_local": [
+      0.0,
+      -674.0,
+      0.0
+    ],
+    "mount_r": 6500.0,
+    "drop_r": 11500.0,
+    "keep_radius": 82.0
+  },
+  "lots": [
+    {
+      "id": "tc.pavilion",
+      "kit": "desert-nomads",
+      "key": "tent-pavilion",
+      "v": 0,
+      "x": 0.0,
+      "z": -18.0,
+      "ry": 0.0,
+      "w": 12.5,
+      "d": 12.5,
+      "h": 6.6,
+      "y": -674.0,
+      "y_mode": "abs"
+    },
+    {
+      "id": "tc.bayt",
+      "kit": "desert-nomads",
+      "key": "tent-bayt-great",
+      "v": 0,
+      "x": -30.0,
+      "z": -24.0,
+      "ry": 0.7854,
+      "w": 16.4,
+      "d": 15.5,
+      "h": 3.4,
+      "y": -674.0,
+      "y_mode": "abs"
+    },
+    {
+      "id": "tc.smithy_tent",
+      "kit": "desert-nomads",
+      "key": "tent-smithy",
+      "v": 0,
+      "x": 28.0,
+      "z": -24.0,
+      "ry": -0.7854,
+      "w": 11.0,
+      "d": 10.0,
+      "h": 4.6,
+      "y": -674.0,
+      "y_mode": "abs"
+    },
+    {
+      "id": "tc.warband_w",
+      "kit": "desert-nomads",
+      "key": "tent-square-great",
+      "v": 0,
+      "x": -34.0,
+      "z": 14.0,
+      "ry": 1.5708,
+      "w": 15.0,
+      "d": 12.0,
+      "h": 5.2,
+      "y": -674.0,
+      "y_mode": "abs"
+    },
+    {
+      "id": "tc.warband_e",
+      "kit": "desert-nomads",
+      "key": "tent-square-great",
+      "v": 0,
+      "x": 34.0,
+      "z": 14.0,
+      "ry": -1.5708,
+      "w": 15.0,
+      "d": 12.0,
+      "h": 5.2,
+      "y": -674.0,
+      "y_mode": "abs"
+    },
+    {
+      "id": "tc.q0",
+      "kit": "desert-nomads",
+      "key": "tent-square-small",
+      "v": 0,
+      "x": -16.0,
+      "z": 36.0,
+      "ry": 0.0,
+      "w": 7.4,
+      "d": 7.4,
+      "h": 4.4,
+      "y": -674.0,
+      "y_mode": "abs"
+    },
+    {
+      "id": "tc.q1",
+      "kit": "desert-nomads",
+      "key": "tent-square-small",
+      "v": 0,
+      "x": 16.0,
+      "z": 36.0,
+      "ry": 0.0,
+      "w": 7.4,
+      "d": 7.4,
+      "h": 4.4,
+      "y": -674.0,
+      "y_mode": "abs"
+    },
+    {
+      "id": "tc.q2",
+      "kit": "desert-nomads",
+      "key": "tent-square-small",
+      "v": 0,
+      "x": 0.0,
+      "z": 40.0,
+      "ry": 0.0,
+      "w": 7.4,
+      "d": 7.4,
+      "h": 4.4,
+      "y": -674.0,
+      "y_mode": "abs"
+    },
+    {
+      "id": "tc.corral",
+      "kit": "xanadu",
+      "key": "xa_corral",
+      "v": 0,
+      "x": 48.0,
+      "z": -4.0,
+      "ry": 0.0,
+      "w": 20.0,
+      "d": 20.0,
+      "h": 1.4,
+      "y": -674.0,
+      "y_mode": "abs"
+    }
+  ],
+  "boats": [],
+  "masonry": [],
+  "stairs": [],
+  "ways": [
+    {
+      "cls": "side",
+      "w": 4.8,
+      "pts": [
+        [
+          -50.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          36.0,
+          0.0
+        ]
+      ]
+    },
+    {
+      "cls": "side",
+      "w": 4.8,
+      "pts": [
+        [
+          0.0,
+          -32.0
+        ],
+        [
+          0.0,
+          12.0
+        ]
+      ]
+    }
+  ],
+  "stations": [
+    {
+      "id": "war_camp_mobile_forge_wain_rig",
+      "name": "TearsForgeWain",
+      "x": 20.0,
+      "z": -6.0,
+      "y": -673.98,
+      "ry": -0.4
+    },
+    {
+      "id": "war_camp_kazan_field_kitchen_rig",
+      "name": "TearsFieldKitchen",
+      "x": -20.0,
+      "z": -6.0,
+      "y": -673.98,
+      "ry": 0.4
+    },
+    {
+      "id": "war_chirurgeon_triage_tent_table_rig",
+      "name": "TearsTriage",
+      "x": -42.0,
+      "z": -4.0,
+      "y": -673.98,
+      "ry": 0.5
+    },
+    {
+      "id": "war_legion_cornu_muster_post_rig",
+      "name": "TearsMusterPost",
+      "x": 0.0,
+      "z": -2.0,
+      "y": -673.98,
+      "ry": 0.0
+    },
+    {
+      "id": "dlv_expedition_camp_map_brazier_rig",
+      "name": "TearsCampBrazier",
+      "x": 11.0,
+      "z": -6.5,
+      "y": -673.98,
+      "ry": -0.3
+    }
+  ],
+  "setpieces": [
+    {
+      "glb": "res://data/props/trade/guild_tool_chest.glb",
+      "root": "",
+      "name": "TearsSupplyChest",
+      "x": 14.0,
+      "z": -18.0,
+      "y": -674.0,
+      "ry": 0.2,
+      "box": [
+        1.0,
+        0.8,
+        0.8
+      ]
+    },
+    {
+      "glb": "res://data/props/trade/xw_powder_keg.glb",
+      "root": "",
+      "name": "TearsPowderKeg",
+      "x": -14.0,
+      "z": -18.0,
+      "y": -674.0,
+      "ry": -0.2,
+      "box": [
+        0.8,
+        0.9,
+        0.8
+      ]
+    }
+  ],
+  "halls": [
+    {
+      "name": "TearsCommandPavilion",
+      "x": 0.0,
+      "z": 18.0,
+      "y": -673.58,
+      "ry": 0.0,
+      "w": 14.0,
+      "d": 10.0,
+      "h": 4.8,
+      "plinth_depth": 4.0,
+      "cols_x": 4,
+      "cols_z": 3,
+      "back_wall": "south",
+      "step_sides": [
+        "north"
+      ],
+      "side_wainscot": false,
+      "roof_tiers": 1,
+      "floor_mat": "timber_beam",
+      "plinth_mat": "slate_wall",
+      "pillar_mat": "timber_beam",
+      "wall_mat": "slate_wall",
+      "mural_mat": "ganch_plaster",
+      "beam_mat": "timber_beam",
+      "soffit_mat": "ganch_plaster",
+      "roof_mat": "azure_cloth",
+      "trim_mat": "bronze_trim",
+      "dado_mat": "azure_cloth",
+      "carpet_mat": "turquoise_cloth",
+      "stations": [
+        {
+          "id": "war_principia_command_map_table_rig",
+          "name": "TearsCommandMap",
+          "x": 0.0,
+          "y": 0.03,
+          "z": 2.4,
+          "ry": 3.141592653589793
+        }
+      ],
+      "glbs": [
+        {
+          "glb": "res://data/props/trade/north_rim_amber_strongbox.glb",
+          "root": "",
+          "name": "TearsPayChest",
+          "x": 4.4,
+          "y": 0.03,
+          "z": 2.6,
+          "ry": -0.2,
+          "box": [
+            1.0,
+            0.8,
+            0.8
+          ]
+        }
+      ],
+      "props": [
+        {
+          "key": "xanadu_common_low_table",
+          "x": -4.0,
+          "y": 0.03,
+          "z": -1.6,
+          "ry": 0.0
+        },
+        {
+          "key": "xanadu_court_floor_cushions",
+          "x": -4.0,
+          "y": 0.03,
+          "z": 0.4,
+          "ry": 0.0
+        },
+        {
+          "key": "xanadu_common_table",
+          "x": 4.2,
+          "y": 0.03,
+          "z": -1.4,
+          "ry": -1.57
+        },
+        {
+          "key": "xanadu_common_stool",
+          "x": 2.8,
+          "y": 0.03,
+          "z": -1.4,
+          "ry": 0.0
+        },
+        {
+          "key": "xanadu_common_lamp",
+          "x": -5.0,
+          "y": 0.03,
+          "z": 2.8,
+          "ry": 0.0
+        },
+        {
+          "key": "xanadu_common_lamp",
+          "x": 5.0,
+          "y": 0.03,
+          "z": -2.8,
+          "ry": 0.0
+        }
+      ]
+    }
+  ],
+  "lamps": [
+    [
+      -8.0,
+      -10.0,
+      -674.0
+    ],
+    [
+      8.0,
+      -10.0,
+      -674.0
+    ],
+    [
+      -8.0,
+      8.0,
+      -674.0
+    ],
+    [
+      8.0,
+      8.0,
+      -674.0
+    ]
+  ],
+  "beacon_lights": [
+    {
+      "name": "TearsCampFireGlow",
+      "x": 0.0,
+      "y": -669.8,
+      "z": -2.0,
+      "color": [
+        1.0,
+        0.68,
+        0.3
+      ],
+      "energy": 3.0,
+      "range": 48.0
+    }
+  ]
+}

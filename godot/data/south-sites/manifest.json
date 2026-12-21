@@ -196,6 +196,123 @@
       "boats": 0,
       "stations": 6,
       "setpieces": 4
+    },
+    {
+      "key": "post_g1",
+      "table_id": "sswpostg1",
+      "name": "Gold-Line Post G1 \u2014 Steep Brow Signal Bastion",
+      "origin_sphere": [
+        -229492.6,
+        -50430.4
+      ],
+      "lots": 3,
+      "boats": 0,
+      "stations": 1,
+      "setpieces": 2
+    },
+    {
+      "key": "post_g2",
+      "table_id": "sswpostg2",
+      "name": "Gold-Line Post G2 \u2014 Mid-Climb Relay Post",
+      "origin_sphere": [
+        -230194.7,
+        -49880.8
+      ],
+      "lots": 4,
+      "boats": 0,
+      "stations": 1,
+      "setpieces": 2
+    },
+    {
+      "key": "post_g3",
+      "table_id": "sswpostg3",
+      "name": "Gold-Line Post G3 \u2014 Cold Lode Gate Post",
+      "origin_sphere": [
+        -229806.7,
+        -48775.4
+      ],
+      "lots": 4,
+      "boats": 0,
+      "stations": 2,
+      "setpieces": 2
+    },
+    {
+      "key": "post_r1",
+      "table_id": "sswpostr1",
+      "name": "Rift-Line Post R1 \u2014 Strongwall West Relay",
+      "origin_sphere": [
+        -230650.1,
+        -51701.8
+      ],
+      "lots": 4,
+      "boats": 0,
+      "stations": 1,
+      "setpieces": 2
+    },
+    {
+      "key": "post_r2",
+      "table_id": "sswpostr2",
+      "name": "Rift-Line Post R2 \u2014 Saddle Watch Post",
+      "origin_sphere": [
+        -230702.5,
+        -52625.3
+      ],
+      "lots": 4,
+      "boats": 0,
+      "stations": 1,
+      "setpieces": 2
+    },
+    {
+      "key": "post_r3",
+      "table_id": "sswpostr3",
+      "name": "Rift-Line Post R3 \u2014 Tempest Road Toll Post",
+      "origin_sphere": [
+        -231952.0,
+        -52755.4
+      ],
+      "lots": 4,
+      "boats": 0,
+      "stations": 2,
+      "setpieces": 2
+    },
+    {
+      "key": "tempest_lookout",
+      "table_id": "stempestlk01",
+      "name": "Tempest West-Brow Lookout",
+      "origin_sphere": [
+        -233667.5,
+        -53274.4
+      ],
+      "lots": 3,
+      "boats": 0,
+      "stations": 1,
+      "setpieces": 2
+    },
+    {
+      "key": "tears_camp",
+      "table_id": "stearscamp01",
+      "name": "Golden Tears \u2014 Seasonal Rift Camp",
+      "origin_sphere": [
+        -237157.7,
+        -52157.5
+      ],
+      "lots": 9,
+      "boats": 0,
+      "stations": 5,
+      "setpieces": 2
+    },
+    {
+      "key": "koldlod",
+      "table_id": "sxangold01",
+      "name": "K\u014dl\u1e0d-L\u014d\u1e0d \u2014 The Cold Lode Gold Mines",
+      "origin_sphere": [
+        -230258.7,
+        -48652.6
+      ],
+      "lots": 17,
+      "boats": 0,
+      "stations": 7,
+      "setpieces": 2
     }
   ]
 }
