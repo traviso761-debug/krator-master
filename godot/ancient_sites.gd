@@ -193,10 +193,10 @@ func _ready() -> void:
 	_setup_player_and_camera()
 	enable_crowd = false
 	# less of the sky's blue in the fill light, so a roofed room under the strips reads grey, not blue
-	if sky != null and sky.env != null:
-		var env: Environment = sky.env
-		env.ambient_light_sky_contribution = 0.6
-		env.ambient_light_color = Color(0.52, 0.49, 0.44)
+	# (the sky rewrites the environment's ambient each update, so it is set on the sky, not the environment)
+	if sky != null:
+		sky.set("ambient_sky_scale", 0.45)
+		sky.set("ambient_tint", Color(0.4, 0.38, 0.35, 0.85))
 	_noise.seed = 7310
 	_noise.frequency = 0.004
 	load_records()

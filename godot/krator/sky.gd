@@ -32,6 +32,8 @@ const SCREEN_CLOUDS := preload("res://krator/sky_screen_clouds.gd")
 @export var front_clouds := false
 var screen: Node
 # Desert storm / karaburan browning (89y-host-storm.js, driven by KratorAtmosFx; 0 leaves the sky untouched)
+@export var ambient_sky_scale := 1.0           # scales the sky's share of the fill light (a scene of roofed rooms takes less)
+@export var ambient_tint := Color(0, 0, 0, 0)    # rgb: a fill colour mixed into the hemisphere colour by its alpha (0 = off)
 @export var storm_murk := 0.0                  # 0..1: horizon-first dust wall & optical extinction of giant/moons/stars
 @export var storm_colour := Color(0.54, 0.39, 0.22)
 @export var storm_sun_dim := 1.0               # 1 clear .. 0.22 black storm
@@ -316,8 +318,8 @@ func _update() -> void:
 	shine.light_energy = maxf(float(L["shineI"]), night_f * 0.36) * lerpf(1.0, 1.75, night_f)
 	var hemi_s := _c(L["hemiS"]) if L.has("hemiS") else Color(0.05, 0.07, 0.12)
 	var giant_hemi_night := Color(0.16, 0.22, 0.33)
-	env.ambient_light_color = hemi_s.lerp(giant_hemi_night, night_f)
-	env.ambient_light_sky_contribution = lerpf(0.88, 0.16, night_f)
+	env.ambient_light_color = hemi_s.lerp(giant_hemi_night, night_f).lerp(Color(ambient_tint.r, ambient_tint.g, ambient_tint.b), ambient_tint.a)
+	env.ambient_light_sky_contribution = lerpf(0.88, 0.16, night_f) * ambient_sky_scale
 	env.ambient_light_energy = lerpf(1.0, 0.96, night_f)
 	env.tonemap_exposure = float(L["exp"]) * lerpf(1.0, 1.16, night_f)
 	env.fog_light_color = _c(L["fogC"])
