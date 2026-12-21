@@ -8,7 +8,9 @@ var YS_SITES = { list: [], origin: {}, problems: {} };
 (function(){
   var z = (SHEET_ROWS.length ? SHEET_ROWS[SHEET_ROWS.length-1].z1 : 0) + 90;
   var plan = [{ S: YSITES.rangerHQ(), ox: 30 }, { S: YSITES.lasso(), ox: 0 }, { S: YSITES.upsprings(), ox: 0 }, { S: YSITES.downback(), ox: 0 },
-    { S: YSITES.spindleFan(), ox: 0 }];   /* S2 and S3, 2026-12-21 */
+    { S: YSITES.spindleFan(), ox: 0 },   /* S2 and S3, 2026-12-21 */
+    { S: YSITES.darling(), ox: 0 }, { S: YSITES.ostrukh(), ox: 0 }, { S: YSITES.sistaRiba(), ox: 0 }, { S: YSITES.bissa(), ox: 0 },
+    { S: YSITES.pitHead(), ox: 0 }];   /* S4 to S6, 2026-12-21 */
   plan.forEach(function(P){
     var S = P.S, b = { x0: 1e9, x1: -1e9, z0: 1e9, z1: -1e9 };
     S.pieces.forEach(function(p){ YSITES.corners(p).forEach(function(q){ b.x0 = Math.min(b.x0, q[0]); b.x1 = Math.max(b.x1, q[0]); b.z0 = Math.min(b.z0, q[1]); b.z1 = Math.max(b.z1, q[1]); }); });
@@ -39,7 +41,8 @@ function ysSiteGround(S, ox, oz, b){
   var pad = 70, x0 = b.x0 - pad, x1 = b.x1 + pad, z0 = b.z0 - pad, z1 = b.z1 + pad, W = x1 - x0, D = z1 - z0, PX = 3;
   var c = document.createElement('canvas'); c.width = Math.ceil(W * PX); c.height = Math.ceil(D * PX);
   var g = c.getContext('2d'); g.scale(PX, PX); g.translate(-x0, -z0);
-  g.fillStyle = { lasso: '#b49d76', spindle_fan: '#b9a27a', upsprings: '#a8946c', downback: '#9c8a6a' }[S.id] || '#a48f6a'; g.fillRect(x0, z0, W, D);
+  g.fillStyle = { lasso: '#b49d76', spindle_fan: '#b9a27a', upsprings: '#a8946c', downback: '#9c8a6a', darling: '#6e6a5c', ostrukh: '#a89872',
+    sista_riba: '#8f8a5a', bissa: '#7a705a', pit_head: '#5e5850' }[S.id] || '#a48f6a'; g.fillRect(x0, z0, W, D);
   var seed = KRAND.child(0x5953, S.id);
   for(var i = Math.floor(x0 / 3); i < x1 / 3; i++) for(var j = Math.floor(z0 / 3); j < z1 / 3; j++){
     var h = KRAND.cell(seed, i, j) >>> 0, u = (h & 1023) / 1024; if(u > 0.16) continue;

@@ -145,8 +145,77 @@
     /* a claim's dugout: one room cut into the loess, bermed to its roof on three sides (no windows there), the door in the cut */
     site_dugout: { name: "A claim's dugout", culture: 'yuni-poor', wealth: 0.1, residence: true, w: 9, d: 8, blind: ['N', 'E', 'W'], cells: [
         ['home', -3.6, 3.6, -2.8, 2.2, 2.8, 'cottage']],
-      doors: [['home', 'S', 0, 1.0, 2.0]], links: [] }
+      doors: [['home', 'S', 0, 1.0, 2.0]], links: [] },
+
+    /* ---- S4 to S6 (Travis, 2026-12-21: "do s4-6"; openworld/PLAN-YUNI-SITES.md 3.4, 3.5, 5.2, 5.3, 5.4) ---- */
+    /* Darling and Ostrukh: the factor's (or the agronomist's) big house: hall and office at the front, two bedrooms and the
+       kitchen behind */
+    site_factor_house: { name: "The factor's big house", culture: 'yuni-common', wealth: 0.7, residence: true, w: 16, d: 14, cells: [
+        ['hall', -7.5, 1, -0.5, 6.5, 4.6, 'living'], ['office', 1, 7.5, -0.5, 6.5, 4.6, 'study'],
+        ['bed', -7.5, -2, -6.5, -0.5, 4.2, 'bedroom'], ['bed2', -2, 2.5, -6.5, -0.5, 4.2, 'bedroom'], ['kitchen', 2.5, 7.5, -6.5, -0.5, 4.2, 'kitchen']],
+      doors: [['hall', 'S', -1.5, 1.3, 2.4]], links: [['hall', 'office'], ['hall', 'bed'], ['hall', 'bed2'], ['office', 'kitchen']] },
+    /* Darling's two gates in its basalt wall: the gate guard's room and the gate store either side of the passage */
+    site_basalt_gate: { name: "Darling's gate (dry-stone basalt)", culture: 'yuni-common', wealth: 0.3, w: 14, d: 6, cells: [
+        ['guard', -7, -2.5, -3, 3, 4.0, 'guard'], ['store', 2.5, 7, -3, 3, 4.0, 'store']],
+      doors: [['guard', 'E', 0, 1.0, 2.1], ['store', 'W', 0, 1.0, 2.1]], links: [] },
+    /* Darling's frontier hall on the square (civic): the meeting hall, the records, the kitchen behind, the stores */
+    site_frontier_hall: { name: "Darling's frontier hall", culture: 'yuni-common', wealth: 0.5, w: 20, d: 14, cells: [
+        ['hall', -6, 6, -3, 7, 6.4, 'tavern'], ['records', -10, -6, -7, 7, 4.6, 'study'], ['stores', 6, 10, -7, 7, 4.6, 'store'],
+        ['kitchen', -6, 6, -7, -3, 4.6, 'kitchen']],
+      doors: [['hall', 'S', 0, 2.4, 3.6]], links: [['hall', 'records'], ['hall', 'stores'], ['hall', 'kitchen']] },
+    /* Ostrukh's ghaunt-ox byres: the byre and the herder's room */
+    site_byre: { name: 'Ghaunt-ox byre', culture: 'yuni-poor', wealth: 0.2, residence: true, w: 18, d: 10, cells: [
+        ['byre', -9, 3, -5, 5, 4.4, 'store'], ['herder', 3, 9, -5, 5, 3.8, 'cottage']],
+      doors: [['byre', 'S', 0, 2.6, 2.8], ['herder', 'S', 0, 1.0, 2.1]], links: [['byre', 'herder']] },
+    /* Ostrukh's priory of the Order (HM-07; its full plan is the chapters page's, kits/yuni --chapters): the chapter room, the
+       refectory, the dorter, the kitchen and the store, on the top terrace */
+    site_priory: { name: "The Order's priory at Ostrukh", culture: 'yuni-common', wealth: 0.6, w: 22, d: 16, cells: [
+        ['chapter', -5, 1, -1, 7, 6.6, 'study'], ['vestry', 1, 5, -1, 7, 4.8, 'store'], ['refectory', -11, -5, -1, 7, 4.8, 'tavern'],
+        ['dorter', -11, 0, -7, -1, 4.8, 'dormitory'], ['kitchen', 0, 5, -7, -1, 4.8, 'kitchen'], ['store', 5, 11, -7, 7, 4.8, 'store']],
+      doors: [['chapter', 'S', 0, 2.2, 3.4], ['refectory', 'S', 0, 1.1, 2.2]],
+      links: [['chapter', 'refectory'], ['chapter', 'dorter'], ['chapter', 'vestry'], ['vestry', 'kitchen'], ['vestry', 'store']] },
+    /* Sista Riba: a landholder's courtyard house: three ranges round a court open to the road behind its wall and gate */
+    site_courtyard_house: { name: "A landholder's courtyard house", culture: 'yuni-common', wealth: 0.5, residence: true, w: 16, d: 16, cells: [
+        ['living', -8, -3.5, -2, 8, 4.2, 'living'], ['bed', -8, -3.5, -8, -2, 4.2, 'bedroom'], ['kitchen', -3.5, 3.5, -8, -2, 4.2, 'kitchen'],
+        ['store', 3.5, 8, -8, -2, 4.0, 'store'], ['bed2', 3.5, 8, -2, 8, 4.2, 'bedroom']],
+      doors: [['living', 'E', 0, 1.1, 2.2], ['kitchen', 'S', 0, 1.1, 2.2], ['bed2', 'W', 0, 1.0, 2.1]],
+      links: [['living', 'bed'], ['kitchen', 'store'], ['bed2', 'store']] },
+    /* Sista Riba's mill on its leat: the mill room, the miller's room and the flour store */
+    site_mill: { name: 'The mill on the leat', culture: 'yuni-common', wealth: 0.35, residence: true, w: 14, d: 10, cells: [
+        ['mill', -7, -1, -5, 5, 5.4, 'workshop'], ['miller', -1, 7, -5, 1, 4.2, 'cottage'], ['store', -1, 7, 1, 5, 4.2, 'store']],
+      doors: [['mill', 'S', 0, 2.2, 2.6], ['store', 'S', 0, 1.0, 2.1]], links: [['mill', 'miller'], ['mill', 'store'], ['miller', 'store']] },
+    /* Sista Riba's small chapter house of the Order (civic): the chapter room, the keeper's room, the kitchen */
+    site_chapter_house: { name: "The Order's chapter house (small)", culture: 'yuni-common', wealth: 0.5, w: 14, d: 10, cells: [
+        ['chapter', -7, 2, 0, 5, 6.0, 'study'], ['library', -7, 2, -5, 0, 4.4, 'store'], ['keeper', 2, 7, -5, 0, 4.4, 'bedroom'], ['kitchen', 2, 7, 0, 5, 4.4, 'kitchen']],
+      doors: [['chapter', 'S', 0, 1.8, 3.2]], links: [['chapter', 'library'], ['library', 'keeper'], ['chapter', 'kitchen']] },
+    /* Bissa: the Geomancers' still on the bank (its column outside), the office and the store */
+    site_still: { name: "The Geomancers' still", culture: 'geomancer', wealth: 0.4, w: 16, d: 10, cells: [
+        ['still', -8, -1, -5, 5, 6.0, 'workshop'], ['office', -1, 8, -5, 0, 4.2, 'study'], ['store', -1, 8, 0, 5, 4.2, 'store']],
+      doors: [['still', 'S', 0, 2.4, 2.8], ['store', 'S', 0, 1.0, 2.1]], links: [['still', 'office'], ['still', 'store']] },
+    /* Bissa's workers' lines: four one-room homes under one roof, a door each on the street */
+    site_workers_line: { name: "Workers' line (four homes)", culture: 'yuni-poor', wealth: 0.15, residence: true, units: 4, w: 24, d: 8, cells: [
+        ['h1', -12, -6, -4, 4, 3.6, 'cottage'], ['h2', -6, 0, -4, 4, 3.6, 'cottage'], ['h3', 0, 6, -4, 4, 3.6, 'cottage'], ['h4', 6, 12, -4, 4, 3.6, 'cottage']],
+      doors: [['h1', 'S', 0, 1.0, 2.1], ['h2', 'S', 0, 1.0, 2.1], ['h3', 'S', 0, 1.0, 2.1], ['h4', 'S', 0, 1.0, 2.1]], links: [] },
+    /* Pit-Head 04: a Roper's felt claim (one room, felt over a frame), the ingot store bounded by its racks and the tally room,
+       the fodder and food store; on the rim the windlass houses and the bothy */
+    site_felt_claim: { name: "A Roper's felt claim", culture: 'nomad', wealth: 0.1, residence: true, w: 7, d: 7, cells: [
+        ['home', -3.3, 3.3, -3.3, 3.3, 2.8, 'cottage']],
+      doors: [['home', 'S', 0, 1.0, 1.9]], links: [] },
+    site_ingot_store: { name: 'The wax-ingot store (its racks)', culture: 'yuni-common', wealth: 0.3, w: 12, d: 8, cells: [
+        ['racks', -6, 1, -4, 4, 4.4, 'store'], ['tally', 1, 6, -4, 4, 4.0, 'study']],
+      doors: [['racks', 'S', 0, 1.8, 2.5]], links: [['racks', 'tally']] },
+    site_fodder_store: { name: 'Fodder and food store', culture: 'yuni-common', wealth: 0.2, w: 14, d: 8, cells: [
+        ['fodder', -7, 0, -4, 4, 4.6, 'store'], ['food', 0, 7, -4, 4, 4.2, 'kitchen']],
+      doors: [['fodder', 'S', 0, 2.2, 2.6], ['food', 'S', 0, 1.0, 2.1]], links: [['fodder', 'food']] },
+    site_windlass_house: { name: 'Windlass house (the Arete Way rim)', culture: 'yuni-common', wealth: 0.2, w: 12, d: 10, cells: [
+        ['drum', -6, 1, 0, 5, 5.6, 'workshop'], ['rope', -6, 1, -5, 0, 4.2, 'store'], ['crew', 1, 6, -5, 5, 4.2, 'barracks']],
+      doors: [['drum', 'S', 0, 2.4, 2.8]], links: [['drum', 'crew'], ['drum', 'rope']] },
+    site_bothy: { name: 'The rim bothy', culture: 'yuni-poor', wealth: 0.15, residence: true, w: 9, d: 8, cells: [
+        ['bothy', -4.5, 0.8, -4, 4, 3.4, 'cottage'], ['store', 0.8, 4.5, -4, 4, 3.2, 'store']],
+      doors: [['bothy', 'S', 0, 1.0, 2.0]], links: [['bothy', 'store']] }
   };
+  /* Darling's homesteads are the frontier homestead's plan in dry-stone basalt under sod (the drawer's look differs) */
+  BLOCKS.site_stone_homestead = Object.assign({}, BLOCKS.site_homestead, { name: 'A basalt homestead (sod roof)' });
   var KINDS = ['audience', 'hall', 'war_room', 'guard', 'study', 'armoury', 'store', 'barracks', 'kitchen', 'smithy', 'clinic', 'bedroom', 'living',
     'cottage', 'tavern', 'dormitory', 'counting_house', 'geo_chapter', 'geo_assay', 'workshop'];
   var N = { S: [0, 1], N: [0, -1], E: [1, 0], W: [-1, 0] };

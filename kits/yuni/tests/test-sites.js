@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* kits/yuni/tests/test-sites.js: the Yuni sites' records (extra/59s-yu-sites-record.js, YSITES; openworld/PLAN-YUNI-SITES.md 4.1
-   and 4.2; S2 and S3: 3.2, 3.3 and 5.1): Ranger HQ, Lasso, Upsprings, Downback and Spindle Fan keep their rules, the records are
-   the same on every run, and each rule catches its fault.
+   and 4.2; S2 and S3: 3.2, 3.3 and 5.1; S4 to S6: 3.4, 3.5, 5.2 to 5.4): every site keeps its rules, the records are the same
+   on every run, and each rule catches its fault.
      node kits/yuni/tests/test-sites.js */
 'use strict';
 const path = require('path');
@@ -76,4 +76,43 @@ T.neg('a homestead above the leat is caught', S => !Y.check(S).some(s => /downhi
   (() => { const S = clone(F); S.pieces.find(p => p.role === 'homestead').z = -30; return S; })(), clone(F));
 T.neg('a claim in among the homesteads is caught', S => !Y.check(S).some(s => /not at the edge/.test(s)),
   (() => { const S = clone(F); const d = S.pieces.find(p => p.role === 'claim'); d.x = -128; d.z = 20; return S; })(), clone(F));
+
+/* ---- S4 to S6 (Travis, 2026-12-21: "do s4-6") ---- */
+const Dg = Y.darling(), O = Y.ostrukh(), SR = Y.sistaRiba(), B = Y.bissa(), PH = Y.pitHead();
+[Dg, O, SR, B, PH].forEach(S => T.ok(S.name + ' keeps every rule', Y.check(S).length === 0, Y.check(S).join(' | ')));
+T.ok('the S4 to S6 records are the same on every run', [['darling', Dg], ['ostrukh', O], ['sistaRiba', SR], ['bissa', B], ['pitHead', PH]].every(q => JSON.stringify(Y[q[0]]()) === JSON.stringify(q[1])));
+T.ok('every piece id across the ten sites is unique', (() => { const all = Y.all().reduce((a, S) => a.concat(S.pieces.map(p => p.id)), []); return new Set(all).size === all.length; })());
+T.ok('Darling is walled, two gates on the road, its hall, waypost, granary, factor, eight homesteads inside, claims and pens outside',
+  Dg.pieces.filter(p => p.role === 'gate').length === 2 && ['hall', 'waypost', 'granary', 'factor', 'cistern'].every(r => Dg.pieces.some(p => p.role === r)) &&
+  Dg.pieces.filter(p => p.role === 'homestead').length === 8 && Dg.pieces.some(p => p.role === 'claim') && Dg.pieces.some(p => p.role === 'pen'));
+T.ok('Ostrukh steps down to its quay: three terrace levels, the priory on the top one, the quay on the water',
+  new Set(O.pieces.filter(p => p.key === 'site_field').map(p => p.y)).size === 3 && O.pieces.find(p => p.role === 'priory').y === 6 && O.pieces.filter(p => p.role === 'quay').length === 3 &&
+  Y.support(O, 0, -14) === 2 && Y.support(O, 0, -62) === 6 && Y.support(O, 0, 20) === 0);
+T.ok('Sista Riba: courtyard lots on the river road, a Tabisti quarter, the mill, granary and threshing floor, the bridge',
+  SR.pieces.filter(p => p.key === 'site_courtyard_house').length === 14 && SR.pieces.filter(p => p.key === 'site_tabisti_house').length === 7 &&
+  ['mill', 'granary', 'threshing', 'bridge', 'chapter'].every(r => SR.pieces.some(p => p.role === r)));
+T.ok('Bissa: pumpjacks, tanks, the still, the coal drift and tip, workers\' lines, the compound, the drum yard',
+  ['pumpjack', 'tank', 'still', 'coal-drift', 'tip', 'workers', 'survey-office', 'drum-store', 'tax-man'].every(r => B.pieces.some(p => p.role === r)) && B.yards.some(y => y.drums));
+T.ok('Pit-Head is one site in two parts: the floor camp and the rim', PH.parts && PH.pieces.some(p => p.group === 'floor') && PH.pieces.some(p => p.group === 'rim'));
+
+T.neg('a Darling claim inside the wall is caught', S => !Y.check(S).some(s => /outside the wall/.test(s)),
+  (() => { const S = clone(Dg); const d = S.pieces.find(p => p.role === 'claim'); d.x = -20; d.z = -50; return S; })(), clone(Dg));
+T.neg('a Darling gate off the road is caught', S => !Y.check(S).some(s => /both on the road/.test(s)),
+  (() => { const S = clone(Dg); S.ways[0].pts = [[30, -170, 0], [30, 170, 0]]; return S; })(), clone(Dg));
+T.neg('an Ostrukh field on the wrong terrace is caught', S => !Y.check(S).some(s => /not on its terrace|step down/.test(s)),
+  (() => { const S = clone(O); S.pieces.find(p => p.key === 'site_field' && p.y === 2).y = 6; return S; })(), clone(O));
+T.neg('a quay off the water is caught', S => !Y.check(S).some(s => /meet the water/.test(s)),
+  (() => { const S = clone(O); S.pieces.filter(p => p.key === 'site_water').forEach(p => { p.z += 10; }); return S; })(), clone(O));
+T.neg('a Sista Riba house turned from the road is caught', S => !Y.check(S).some(s => /front the road/.test(s)),
+  (() => { const S = clone(SR); S.pieces.find(p => p.key === 'site_courtyard_house').ry = Math.PI; return S; })(), clone(SR));
+T.neg('the granary upstream is caught', S => !Y.check(S).some(s => /downstream/.test(s)),
+  (() => { const S = clone(SR); const g = S.pieces.find(p => p.role === 'granary'); g.x = -230; return S; })(), clone(SR));
+T.neg('a pumpjack among the workers\' lines is caught', S => !Y.check(S).some(s => /within 30 m/.test(s)),
+  (() => { const S = clone(B); const j = S.pieces.find(p => p.role === 'pumpjack'); j.x = 30; j.z = 18; return S; })(), clone(B));
+T.neg('a tank away from the bank is caught', S => !Y.check(S).some(s => /on the bank/.test(s)),
+  (() => { const S = clone(B); S.pieces.find(p => p.role === 'tank').z = 0; return S; })(), clone(B));
+T.neg('a felt claim at the kettles\' fires is caught', S => !Y.check(S).some(s => /fires/.test(s)),
+  (() => { const S = clone(PH); const c = S.pieces.find(p => p.role === 'claim'); c.x = -20; c.z = 6; return S; })(), clone(PH));
+T.neg('the rim without its gantry head is caught', S => !Y.check(S).some(s => /gantry foot/.test(s)),
+  (() => { const S = clone(PH); S.pieces = S.pieces.filter(p => p.key !== 'site_gantry_head'); return S; })(), clone(PH));
 T.done();

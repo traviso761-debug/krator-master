@@ -10,6 +10,11 @@
      YSITES.upsprings()  the muster ground at the valley road's head (PLAN-YUNI-SITES 3.2; S2, 2026-12-21)
      YSITES.downback()   the switchback relay on the wall (3.3; S2): benches, the highway's legs, the toll gates
      YSITES.spindleFan() the frontier outpost on the loess fan, base for the Loom (5.1; S3)
+     YSITES.darling()    the walled caravan relay on the Slabfields' basalt (5.2; S4, 2026-12-21)
+     YSITES.ostrukh()    the lake town: terraces down to the polynya quay, the priory on top (5.3; S4)
+     YSITES.sistaRiba()  the farm village on the river road, its Tabisti tenants at the east end (3.4; S5)
+     YSITES.bissa()      the Geomancers' oil and coal patch on the delta (3.5; S5)
+     YSITES.pitHead()    the Ropers' works: the maar-floor camp and the rim gantries, one site in two parts (5.4; S6)
      YSITES.check(S)     the site's rules: [] when sound, else the broken ones
    S2 and S3 sites carry S.ways (roads, lanes, tracks: {id, kind, w, pts:[[x, z, y]]}); a piece of kind 'ground' (a bench's fill,
    a ramp, the scarp, the leat, a field) is ground others may stand on (YSITES.support), never a building.                */
@@ -34,12 +39,22 @@
     site_tabisti_house: [11, 10, 4.8], site_toll_gate: [12, 5, 6.5], site_bench_fill: [40, 12, 8], site_riser_fill: [20, 12, 8],
     site_scarp: [40, 6, 30], site_road_ramp: [40, 12, 8], site_seep: [3, 6, 1.2], site_waystation: [24, 16, 11.5], site_rope_store: [20, 9, 5],
     site_salt_shed: [10, 8, 4.6], site_granary: [14, 10, 7.8], site_homestead: [16, 14, 4.4], site_dugout: [9, 8, 3.4],
-    site_leat: [40, 2.4, 0.6], site_field: [32, 22, 0.6], site_hedge: [40, 3, 11]
+    site_leat: [40, 2.4, 0.6], site_field: [32, 22, 0.6], site_hedge: [40, 3, 11],
+    /* S4 to S6 (2026-12-21): Darling, Ostrukh-on-Water, Sista Riba, Bissa, Pit-Head 04 */
+    site_stone_homestead: [16, 14, 4.6], site_factor_house: [16, 14, 7], site_basalt_gate: [14, 6, 7], site_frontier_hall: [20, 14, 10.5],
+    site_byre: [18, 10, 5.6], site_priory: [22, 16, 11], site_courtyard_house: [16, 16, 5], site_mill: [14, 10, 6.4],
+    site_chapter_house: [14, 10, 9], site_still: [16, 10, 11], site_workers_line: [24, 8, 4.4], site_felt_claim: [7, 7, 4.2],
+    site_ingot_store: [12, 8, 5], site_fodder_store: [14, 8, 5.2], site_windlass_house: [12, 10, 6.4], site_bothy: [9, 8, 4],
+    site_dry_wall: [12, 2, 3.6], site_terrace_fill: [40, 12, 6], site_water: [60, 40, 0.3], site_river: [40, 14, 0.3],
+    site_quay: [40, 8, 1.2], site_qanat: [40, 4, 1.5], site_bridge: [8, 24, 1.6], site_threshing_floor: [14, 14, 0.6],
+    site_pumpjack: [8, 3, 6], site_tank: [8, 8, 6], site_coal_drift: [12, 8, 6], site_spoil_tip: [20, 16, 7], site_kettles: [14, 8, 4],
+    site_gantry_foot: [10, 10, 12], site_gantry_head: [12, 8, 10]
   };
   var VARIANTS = { civic_bell_tower: 1, rich_tower_house: 2, yu_mod_middle: 6, yu_mod_poor: 6, mid_courtyard_house: 2, trade_smithy: 2,
     prop_hangar: 2, prop_animal_pen: 2, prop_market_tent: 2, trade_tavern: 2, mid_djenne_house: 3, mid_round_tower_house: 3,
     trade_craft_shed: 2, poor_cone_cluster: 3, poor_egg_hut: 3, site_watch_tower: 2, site_grove: 2,
-    site_shop_house: 4, site_village_house: 3, site_village_hut: 3, site_tabisti_house: 2, site_road_ramp: 4, site_field: 2, site_homestead: 3, site_dugout: 2 };
+    site_shop_house: 4, site_village_house: 3, site_village_hut: 3, site_tabisti_house: 2, site_road_ramp: 4, site_field: 4, site_homestead: 3, site_dugout: 2,
+    site_stone_homestead: 3, site_courtyard_house: 3, site_workers_line: 2, site_felt_claim: 3, site_terrace_fill: 3 };
   var FACE = { n: Math.PI, s: 0, e: Math.PI / 2, w: -Math.PI / 2 };   /* the ry that turns a piece's front to a compass side */
 
   function site(id, o) { return { id: id, name: o.name, pin: o.pin, polity: o.polity, people: o.people, ground: o.ground, keepers: o.keepers || null,
@@ -51,6 +66,7 @@
     var nv = VARIANTS[key] || 1, v = o.v == null ? (KR ? KR.child(0x5951, id) >>> 0 : n * 7) % nv : o.v;
     var p = { id: id, key: key, v: v >>> 0, x: x, z: z, ry: ry || 0, y: o.y == null ? 0 : o.y, role: role, kind: o.kind || 'building',
       group: o.group || null, w: dm[0], d: dm[1], h: dm[2], seed: KR ? KR.child(0x5952, id) >>> 0 : n + 1 };
+    if (o.walk === false) p.walk = false;   /* ground no foot stands on (water, a scarp, a bridge's deck over its river) */
     S.pieces.push(p); return p;
   }
   /* a wall run from a to b (site metres), of `key` segments evenly spaced and overlapping where the run is not a whole number of them;
@@ -286,6 +302,147 @@
   }
 
 
+  /* ---- Darling (sc3dsw9tjl; 1582,1341; 2,026 m on a flat basalt bench of the Slabfields; 700 people) ----
+     Walled against the basin's outlaws (Q8): a dry-stone basalt wall with a gate north and south on the Ranger HQ to Ostrukh
+     road; the serai yard inside the south gate with a range either side; the square in the middle with the frontier hall and
+     the waypost (the frontier waystation) on it; the granary, the cistern and the factor's big house to the north; the
+     homesteads in basalt under sod along the walls inside; the claims and pens outside; the spring's leat coming in from the
+     east. */
+  function darling() {
+    var S = site('darling', { name: 'Darling', pin: { id: 'sc3dsw9tjl', px: [1582, 1341] }, polity: 'Yuni Emirate', people: 700,
+      ground: { elev: 2026, slope_m_per_km: 4, note: 'a flat basalt bench of the Slabfields; the Siphon-Breach maar springs 15 km SE' },
+      notes: ['dry-stone basalt under sod is drawn in the Yuni engine\'s rock family: the frontier page\'s basalt family stays on that page until the all-builds rebuild',
+        'the leat runs on from the spring off the drawn ground and under the east wall to the cistern'] });
+    var D = { group: 'darling' };
+    way(S, 'road', 'road', 6, [[0, -170], [0, 170]]);
+    enclosure(S, { group: 'darling', cx: 0, cz: 0, hw: 70, hd: 60, wall: 'site_dry_wall', features: [
+      { side: 'n', at: 0, key: 'site_basalt_gate', role: 'gate' }, { side: 's', at: 0, key: 'site_basalt_gate', role: 'gate' }] });
+    S.yards.push({ group: 'serai-yard', x0: -20, x1: 20, z0: 30, z1: 54, kind: 'open', serai: true });
+    S.yards.push({ group: 'square', x0: -18, x1: 18, z0: -12, z1: 12, kind: 'open', square: true });
+    put(S, 'serai', 'site_serai_range', -32, 42, FACE.e, D); put(S, 'serai', 'site_serai_range', 32, 42, FACE.w, D);
+    put(S, 'hall', 'site_frontier_hall', -32, 0, FACE.e, D);
+    put(S, 'waypost', 'site_waystation', 34, 0, FACE.w, D);
+    put(S, 'granary', 'site_granary', -40, -38, FACE.s, D);
+    put(S, 'factor', 'site_factor_house', 40, -38, FACE.s, D);
+    put(S, 'cistern', 'site_cistern', -12, -40, FACE.s, D);
+    [-36, -16, 4, 24].forEach(function (z) { put(S, 'homestead', 'site_stone_homestead', -56, z, FACE.e, D); put(S, 'homestead', 'site_stone_homestead', 56, z, FACE.w, D); });
+    [92, 132].forEach(function (x) { put(S, 'leat', 'site_leat', x, -40, FACE.s, { kind: 'ground' }); });
+    [[-100, -30], [-110, 10], [100, 30], [112, -6]].forEach(function (d) { put(S, 'claim', 'site_dugout', d[0], d[1], d[0] < 0 ? FACE.w : FACE.e); });
+    [[-30, 90], [30, 90], [-30, -95], [30, -95]].forEach(function (q) { put(S, 'pen', 'prop_animal_pen', q[0], q[1], q[0] < 0 ? FACE.e : FACE.w); });
+    return S;
+  }
+
+  /* ---- Ostrukh-on-Water (sostrukhyuni01; 1516,1471; 1,988 m on Lake Ostrukh; 300 people) ----
+     Field terraces and their qanat stepping down to the shore (2, 4, 6 m; x along the shore, z toward the lake); the priory of
+     the Order (HM-07) on the top terrace, the agronomist's big house on the middle; on the shore flat the granary and the
+     older Yuni houses along the quay on the polynya; the staging yard for the Siphon Pits' trains west on the road with its
+     serai range; the ghaunt-ox byres and the breaking yard east; the Geomancer factor's yard by the quay. */
+  function ostrukh() {
+    var S = site('ostrukh', { name: 'Ostrukh-on-Water', pin: { id: 'sostrukhyuni01', px: [1516, 1471] }, polity: 'Yuni Emirate', people: 300,
+      ground: { elev: 1988, slope_m_per_km: 3, note: 'flat at the pin; the terraces are cut into the loess rise north-west of the shore' },
+      notes: ['the priory is a site block here; its full plan is the chapters page\'s (kits/yuni --chapters, HM-07)', 'the geothermal polynya keeps the quay open in winter (the water is drawn plain)'] });
+    way(S, 'road', 'road', 6, [[-185, -200], [-185, 34], [100, 34]]);
+    [-150, -90, -30, 30, 90, 150].forEach(function (x) { put(S, 'lake', 'site_water', x, 66, FACE.s, { kind: 'ground', walk: false }); });
+    [-40, 0, 40].forEach(function (x) { put(S, 'quay', 'site_quay', x, 42, FACE.s, { kind: 'fixture' }); });
+    /* the terraces: level n (2n m) two rows of fill deep, from z -2 north */
+    [1, 2, 3].forEach(function (n) { [-80, -40, 0, 40, 80].forEach(function (x) { [-2 - 24 * (n - 1) - 6, -2 - 24 * (n - 1) - 18].forEach(function (z) {
+      put(S, 'terrace', 'site_terrace_fill', x, z, FACE.s, { kind: 'ground', v: n - 1 }); }); }); });
+    S.terraces = [{ y: 2, z0: -26, z1: -2 }, { y: 4, z0: -50, z1: -26 }, { y: 6, z0: -74, z1: -50 }];
+    [[-68, 2], [-34, 2], [0, 2], [34, 2], [68, 2], [-68, 4], [-34, 4], [0, 4], [34, 4], [-68, 6], [-34, 6], [34, 6], [68, 6]].forEach(function (f, i) {
+      put(S, 'field', 'site_field', f[0], -14 - 24 * (f[1] / 2 - 1), FACE.s, { kind: 'field', y: f[1], v: i % 2 }); });
+    put(S, 'priory', 'site_priory', 0, -62, FACE.s, { y: 6 });
+    put(S, 'agronomist', 'site_factor_house', 68, -38, FACE.s, { y: 4 });
+    [-40, 0, 40].forEach(function (x) { put(S, 'qanat', 'site_qanat', x, -84, FACE.s, { kind: 'fixture' }); });
+    /* the shore */
+    put(S, 'granary', 'site_granary', 0, 22, FACE.s);
+    [-55, -30, 30, 55].forEach(function (x) { put(S, 'house', 'site_village_house', x, 24, FACE.s); });
+    [[-130, -20], [-130, -50], [130, -20], [130, -50]].forEach(function (h) { put(S, 'homestead', 'site_homestead', h[0], h[1], FACE.s); });
+    S.yards.push({ group: 'staging-yard', x0: -210, x1: -160, z0: -40, z1: 20, kind: 'open', staging: true });
+    put(S, 'serai', 'site_serai_range', -150, -30, FACE.w);
+    put(S, 'byre', 'site_byre', 155, 10, FACE.w); put(S, 'byre', 'site_byre', 155, -12, FACE.w);
+    S.yards.push({ group: 'breaking-yard', x0: 170, x1: 210, z0: -25, z1: 20, kind: 'open' });
+    put(S, 'pen', 'prop_animal_pen', 180, 32, FACE.n); put(S, 'pen', 'prop_animal_pen', 196, 32, FACE.n);
+    put(S, 'factor-drums', 'site_drum_store', 85, 26, FACE.s); put(S, 'factor', 'site_survey_house', 108, 22, FACE.s);
+    return S;
+  }
+
+  /* ---- Sista Riba (sr72acbono; 1311,982; 1,048 m, Csa; 600 people) ----
+     Yuni landholders with a Tabisti tenant quarter (Q3). One river road (x along the valley, the Waita Riba south of it
+     flowing east) with courtyard lots both sides; the Order's small chapter house mid-road; the lane over the bridge to the
+     south bank; the mill on its leat at the west (upstream) end; the granary and the threshing floor at the downstream end;
+     the Tabisti quarter east; orchards and vines on the valley side north. */
+  function sistaRiba() {
+    var S = site('sista_riba', { name: 'Sista Riba', pin: { id: 'sr72acbono', px: [1311, 982] }, polity: 'Yuni Emirate', people: 600,
+      ground: { elev: 1048, slope_m_per_km: 20, note: 'drawn flat; on the map the valley side rises north of the road' },
+      notes: ['the Tabisti tenants\' houses are drawn in the Tabisti manner on the Yuni engine (kits/eastern-abyssal is on Locus\'s frame)'] });
+    way(S, 'road', 'road', 6, [[-240, 20], [240, 20]]);
+    way(S, 'lane-bridge', 'lane', 5, [[0, 20], [0, 84]]);
+    way(S, 'south-bank', 'track', 4, [[-120, 84], [120, 84]]);
+    S.river = { z: 60, flows: 'east' };
+    for (var x = -200; x <= 200; x += 40) put(S, 'river', 'site_river', x, 60, FACE.s, { kind: 'ground', walk: false });
+    put(S, 'bridge', 'site_bridge', 0, 60, FACE.s, { kind: 'ground', walk: false });
+    [-150, -120, -90, -60, -30, 30, 60, 90, 120].forEach(function (x) { put(S, 'courtyard', 'site_courtyard_house', x, 4, FACE.s); });
+    [-120, -80, -40, 40, 80].forEach(function (x) { put(S, 'courtyard', 'site_courtyard_house', x, 36, FACE.n); });
+    put(S, 'chapter', 'site_chapter_house', 0, 6, FACE.s);
+    [150, 165, 180].forEach(function (x) { put(S, 'tabisti', 'site_tabisti_house', x, 9, FACE.s); });
+    [120, 135, 150, 165].forEach(function (x) { put(S, 'tabisti', 'site_tabisti_house', x, 32, FACE.n); });
+    put(S, 'granary', 'site_granary', 215, 6, FACE.s); put(S, 'threshing', 'site_threshing_floor', 215, 36, FACE.s, { kind: 'fixture' });
+    put(S, 'mill', 'site_mill', -205, 34, FACE.n); put(S, 'leat', 'site_leat', -200, 47, FACE.s, { kind: 'ground' });
+    [-136, -102, -68, -34, 0, 34, 68, 102, 136].forEach(function (x, i) { put(S, 'orchard', 'site_field', x, -40, FACE.s, { kind: 'field', v: 2 + i % 2 }); });
+    return S;
+  }
+
+  /* ---- Bissa (syuninrth1; 1268,994; -1,887 m on the Bruk Lona delta; 850 people) ----
+     The Geomancers' patch (Q9: a Geomancer town, drawn here in their manner on the Yuni engine; its kits/locus pieces are
+     Locus's): the highway along the north; the workers' lines in rows off one street down to the bank; the tank farm and the
+     still on the bank; the oil field east (pumpjacks); the coal drift and its tip west; the fenced Geomancer compound (the
+     survey office with its relief table, the workshop); the drum yard on the highway for the trucks; the Emirate's tax man. */
+  function bissa() {
+    var S = site('bissa', { name: 'Bissa', pin: { id: 'syuninrth1', px: [1268, 994] }, polity: 'Yuni Emirate', people: 850,
+      ground: { elev: -1887, slope_m_per_km: 8, note: 'the Bruk Lona delta, flat' },
+      notes: ['a Geomancer patch (PLAN-YUNI-SITES Q9): drawn on the Yuni engine in the Geomancers\' manner; kits/locus\'s houses and pumpjack are on Locus\'s frame'] });
+    way(S, 'highway', 'road', 7, [[-240, -40], [240, -40]]);
+    way(S, 'street', 'lane', 5, [[0, -40], [0, 76]]);
+    way(S, 'bank', 'track', 4, [[-200, 76], [240, 76]]);
+    for (var x = -180; x <= 220; x += 40) put(S, 'river', 'site_river', x, 90, FACE.s, { kind: 'ground', walk: false });
+    [-10, 18, 46].forEach(function (z) { put(S, 'workers', 'site_workers_line', -10, z, FACE.e); put(S, 'workers', 'site_workers_line', 10, z, FACE.w); });
+    put(S, 'tax-man', 'site_village_house', -32, -20, FACE.e);
+    S.yards.push({ group: 'drum-yard', x0: 60, x1: 120, z0: -34, z1: -14, kind: 'open', drums: true });
+    put(S, 'drum-store', 'site_drum_store', 75, -6, FACE.n); put(S, 'drum-store', 'site_drum_store', 100, -6, FACE.n);
+    [40, 52, 64, 76].forEach(function (x) { put(S, 'tank', 'site_tank', x, 64, FACE.s, { kind: 'fixture' }); });
+    put(S, 'still', 'site_still', 100, 60, FACE.n);
+    [[150, 0], [190, 0], [230, 0], [150, 40], [190, 40], [230, 40]].forEach(function (q) { put(S, 'pumpjack', 'site_pumpjack', q[0], q[1], FACE.s, { kind: 'fixture' }); });
+    put(S, 'coal-drift', 'site_coal_drift', -150, -5, FACE.s, { kind: 'fixture' }); put(S, 'tip', 'site_spoil_tip', -150, 18, FACE.s, { kind: 'fixture' });
+    enclosure(S, { group: 'compound', cx: -90, cz: 30, hw: 22, hd: 18, wall: 'site_wall_low', features: [{ side: 'e', at: 30, key: 'site_compound_gate', role: 'gate' }] });
+    put(S, 'survey-office', 'site_survey_house', -98, 22, FACE.e, { group: 'compound' });
+    put(S, 'workshop', 'site_geo_workshop', -99, 39, FACE.e, { group: 'compound' });
+    return S;
+  }
+
+  /* ---- Pit-Head 04 / Siphon Maar Works (sk9e4psl4b; 1687,1555; 400 people) ----
+     One site in two parts (Q4): the camp and the rendering works on the maar floor (2,277 m), the windlass gantries on the
+     Arete Way rim (4,269 m), drawn beside the floor (north of it) since the page has no 2 km wall. On the floor: the kettles,
+     the Ropers' felt claims round them, the ingot store bounded by its racks, the fodder and food store, the waystation, the
+     gantry foot with its hoist basket; on the rim the gantry head, two windlass houses and the bothy. */
+  function pitHead() {
+    var S = site('pit_head', { name: 'Pit-Head 04 (Siphon Maar Works)', pin: { id: 'sk9e4psl4b', px: [1687, 1555], other_px: [1678, 1542] }, polity: 'Yuni Emirate', people: 400,
+      ground: { elev: 2277, slope_m_per_km: 69, note: 'the maar floor; the rim part stands at 4,269 m on the Arete Way' },
+      notes: ['the rim part (group rim) is drawn north of the floor at the same height: on the map it is 2 km above'] });
+    S.parts = { floor: { elev: 2277 }, rim: { elev: 4269 } };
+    var Fl = { group: 'floor' }, R = { group: 'rim' };
+    way(S, 'floor-track', 'track', 5, [[0, 64], [0, -56]]);
+    [[-20, -4], [20, -4], [-20, 12]].forEach(function (k) { put(S, 'kettles', 'site_kettles', k[0], k[1], FACE.s, { group: 'floor', kind: 'fixture' }); });
+    [1, 2, 3, 4, 5, 7, 8, 9, 10, 11].forEach(function (i) { var a = i * Math.PI / 6, x = Math.round(42 * Math.sin(a) * 10) / 10, z = Math.round(42 * Math.cos(a) * 10) / 10;
+      put(S, 'claim', 'site_felt_claim', x, z, a + Math.PI, Fl); });
+    put(S, 'ingots', 'site_ingot_store', 14, -62, FACE.s, Fl); put(S, 'fodder', 'site_fodder_store', -16, -62, FACE.s, Fl);
+    put(S, 'waystation', 'site_waystation', 46, -68, FACE.s, Fl);
+    put(S, 'gantry-foot', 'site_gantry_foot', 0, 70, FACE.n, { group: 'floor', kind: 'fixture' });
+    put(S, 'gantry-head', 'site_gantry_head', 0, -140, FACE.s, { group: 'rim', kind: 'fixture' });
+    put(S, 'windlass', 'site_windlass_house', -20, -155, FACE.s, R); put(S, 'windlass', 'site_windlass_house', 20, -155, FACE.s, R);
+    put(S, 'bothy', 'site_bothy', 0, -168, FACE.s, R);
+    return S;
+  }
+
   /* ---- the S2 and S3 rules: ground, ways ---- */
   function covers(p, x, z) {   /* does the piece's footprint cover (x, z) (its edge included), and where in its frame */
     var c = Math.cos(p.ry), s = Math.sin(p.ry), dx = x - p.x, dz = z - p.z, lx = dx * c - dz * s, lz = dx * s + dz * c;
@@ -295,7 +452,8 @@
   function support(S, x, z) {
     var y = 0;
     S.pieces.forEach(function (p) { if (p.kind !== 'ground' || p.walk === false) return; var l = covers(p, x, z); if (!l) return;
-      var top = p.key === 'site_road_ramp' ? p.y + 2 * p.v + 2 * (l[0] + 20) / 40 : p.key === 'site_leat' || p.key === 'site_field' ? p.y : p.y + p.h;
+      var top = p.key === 'site_road_ramp' ? p.y + 2 * p.v + 2 * (l[0] + 20) / 40 : p.key === 'site_terrace_fill' ? p.y + 2 * (p.v + 1) :
+        p.key === 'site_leat' || p.key === 'site_field' ? p.y : p.y + p.h;
       y = Math.max(y, top); });
     return y;
   }
@@ -366,6 +524,7 @@
     for (var i = 0; i < P.length; i++) for (var j = i + 1; j < P.length; j++) {
       var a = P[i], b = P[j];
       if (a.kind === 'wall' && b.kind === 'wall') continue;      /* wall pieces meet each other */
+      if (a.kind === 'ground' && b.kind === 'ground' && (a.walk === false || b.walk === false)) continue;   /* a bridge over its river */
       if (Math.abs(a.y - b.y) > 0.5 && (a.y > 0 || b.y > 0)) continue;   /* a gun on a tower's roof */
       if (overlap(a, b)) bad.push('overlap ' + a.id + ' x ' + b.id);
     }
@@ -420,6 +579,66 @@
         if (g.length !== 1) bad.push('no toll gate near the highway\'s end at ' + e[0] + ',' + e[1]); });
       (S.benches || []).forEach(function (b) { if (!P.some(function (p) { return STANDS[p.kind] && p.kind === 'building' && Math.abs(p.y - b.y) < 0.3 && p.z > b.z0 && p.z < b.z1; })) bad.push('nothing built on the ' + b.id + ' bench'); });
     }
+    function front(p) { return [p.x + Math.sin(p.ry) * p.d / 2, p.z + Math.cos(p.ry) * p.d / 2]; }
+    function distLine(W, x, z) { var m = 1e9; for (var i = 1; i < W.pts.length; i++) { var a = W.pts[i - 1], b = W.pts[i], ex = b[0] - a[0], ez = b[1] - a[1], L2 = ex * ex + ez * ez,
+      t = L2 ? Math.max(0, Math.min(1, ((x - a[0]) * ex + (z - a[1]) * ez) / L2)) : 0; m = Math.min(m, Math.hypot(a[0] + ex * t - x, a[1] + ez * t - z)); } return m; }
+    function wayOf(kind, id) { return S.ways.filter(function (W) { return W.kind === kind && (!id || W.id === S.id + '.' + id); })[0]; }
+    if (S.id === 'darling') {
+      var road = wayOf('road'), gs = P.filter(function (p) { return p.role === 'gate'; }), wallY = S.yards.filter(function (y) { return y.kind === 'inside'; })[0];
+      if (gs.length !== 2 || gs.some(function (g) { return distLine(road, g.x, g.z) > 1.5; })) bad.push('two gates in the wall, both on the road');
+      var sy = S.yards.filter(function (y) { return y.serai; })[0], sg = gs.filter(function (g) { return g.z > 0; })[0];
+      if (!sy || !sg || sg.z - sy.z1 > 10 || sy.z0 < wallY.z0) bad.push('the serai yard lies inside the south gate');
+      var sq = S.yards.filter(function (y) { return y.square; })[0], hall = P.filter(function (p) { return p.key === 'site_frontier_hall'; })[0];
+      if (!hall || !sq || Math.max(sq.x0 - hall.x, hall.x - sq.x1, sq.z0 - hall.z, hall.z - sq.z1) > 25) bad.push('the frontier hall stands on the square');
+      P.filter(function (p) { return p.key === 'site_dugout' || p.key === 'prop_animal_pen'; }).forEach(function (p) {
+        if (p.x > wallY.x0 && p.x < wallY.x1 && p.z > wallY.z0 && p.z < wallY.z1) bad.push(p.id + ': claims and pens stand outside the wall'); });
+      P.filter(function (p) { return p.key === 'site_stone_homestead'; }).forEach(function (p) { if (p.group !== 'darling') bad.push(p.id + ': the homesteads stand inside the wall'); });
+    }
+    if (S.id === 'ostrukh') {
+      var fs = P.filter(function (p) { return p.key === 'site_field'; }), lv = {};
+      fs.forEach(function (f) { lv[f.y] = 1; if (Math.abs(support(S, f.x, f.z) - f.y) > 0.3) bad.push(f.id + ' is not on its terrace');
+        fs.forEach(function (g) { if (g.z > f.z + 1 && g.y > f.y) bad.push(g.id + ' is higher than ' + f.id + ' above it: the terraces step down to the shore'); }); });
+      if (Object.keys(lv).length < 3) bad.push('three levels of terraces');
+      var water = P.filter(function (p) { return p.key === 'site_water'; });
+      P.filter(function (p) { return p.key === 'site_quay'; }).forEach(function (q) { var e = q.z + q.d / 2;
+        if (!water.some(function (w) { return Math.abs(w.z - w.d / 2 - e) < 0.6 && q.x >= w.x - w.w / 2 - 20 && q.x <= w.x + w.w / 2 + 20; })) bad.push(q.id + ' does not meet the water'); });
+      var pr = P.filter(function (p) { return p.key === 'site_priory'; })[0];
+      if (!pr || pr.y !== Math.max.apply(null, S.terraces.map(function (t) { return t.y; }))) bad.push('the priory stands on the top terrace');
+      var st = S.yards.filter(function (y) { return y.staging; })[0];
+      if (!st || !(distLine(wayOf('road'), (st.x0 + st.x1) / 2, (st.z0 + st.z1) / 2) < Math.min(st.x1 - st.x0, st.z1 - st.z0) / 2)) bad.push('the staging yard lies on the road');
+    }
+    if (S.id === 'sista_riba') {
+      var rd = wayOf('road'), cy = P.filter(function (p) { return p.key === 'site_courtyard_house'; }), tb = P.filter(function (p) { return p.key === 'site_tabisti_house'; });
+      cy.concat(tb).forEach(function (p) { var f = front(p), dz = (rd.pts[0][1] - p.z); if (distLine(rd, f[0], f[1]) > 8 || Math.cos(p.ry) * Math.sign(dz) < 0.9) bad.push(p.id + ' does not front the road'); });
+      var mill = P.filter(function (p) { return p.key === 'site_mill'; })[0], leat = P.filter(function (p) { return p.key === 'site_leat'; });
+      if (!mill || !leat.some(function (l) { return Math.abs(l.z - mill.z) - (l.d + mill.d) / 2 < 12 && Math.abs(l.x - mill.x) < (l.w + mill.w) / 2; })) bad.push('the mill stands on its leat');
+      var east = Math.max.apply(null, cy.concat(tb).map(function (p) { return p.x; }));
+      P.filter(function (p) { return p.key === 'site_granary' || p.key === 'site_threshing_floor'; }).forEach(function (p) { if (p.x <= east) bad.push(p.id + ' is not at the downstream end'); });
+      var xs = cy.map(function (p) { return p.x; }).sort(function (a, b) { return a - b; }), q3 = xs[Math.floor(xs.length * 0.75)];
+      if (tb.length < 4 || tb.some(function (p) { return p.x <= q3; })) bad.push('the Tabisti quarter lies at the east end');
+      var br = P.filter(function (p) { return p.key === 'site_bridge'; })[0];
+      if (!br || br.z - br.d / 2 > S.river.z - 7 || br.z + br.d / 2 < S.river.z + 7) bad.push('a bridge spans the river');
+    }
+    if (S.id === 'bissa') {
+      var homes = P.filter(function (p) { return /workers_line|village_house/.test(p.key); }), pj = P.filter(function (p) { return p.key === 'site_pumpjack'; });
+      pj.forEach(function (j) { homes.forEach(function (h) { if (Math.hypot(j.x - h.x, j.z - h.z) < 30) bad.push(j.id + ' stands within 30 m of ' + h.id); }); });
+      var rv = P.filter(function (p) { return p.key === 'site_river'; });
+      P.filter(function (p) { return p.key === 'site_tank'; }).forEach(function (t) { if (!rv.some(function (r) { return Math.abs(r.x - t.x) < 24 && (r.z - r.d / 2) - (t.z + t.d / 2) < 25; })) bad.push(t.id + ' is not on the bank'); });
+      var stt = wayOf('lane', 'street');
+      P.filter(function (p) { return p.key === 'site_workers_line'; }).forEach(function (p) { var f = front(p); if (distLine(stt, f[0], f[1]) > 6) bad.push(p.id + ' does not front the street'); });
+      if (P.filter(function (p) { return p.group === 'compound' && p.role === 'gate'; }).length !== 1) bad.push('the compound has one gate');
+      var dy = S.yards.filter(function (y) { return y.drums; })[0];
+      if (!dy || distLine(wayOf('road'), (dy.x0 + dy.x1) / 2, dy.z0) > 8) bad.push('the drum yard lies on the highway');
+    }
+    if (S.id === 'pit_head') {
+      if (!P.some(function (p) { return p.key === 'site_gantry_foot' && p.group === 'floor'; }) || !P.some(function (p) { return p.key === 'site_gantry_head' && p.group === 'rim'; }))
+        bad.push('a gantry foot on the floor and its head on the rim');
+      if (P.filter(function (p) { return p.key === 'site_windlass_house' && p.group === 'rim'; }).length < 2) bad.push('the windlass houses on the rim');
+      var kt = P.filter(function (p) { return p.key === 'site_kettles'; });
+      P.filter(function (p) { return p.key === 'site_felt_claim'; }).forEach(function (c) { var d = Math.min.apply(null, kt.map(function (k) { return Math.hypot(k.x - c.x, k.z - c.z); }));
+        if (d > 60) bad.push(c.id + ' is not round the kettles'); if (d < 14) bad.push(c.id + ' stands at the kettles\' fires'); });
+      if (!P.some(function (p) { return p.key === 'site_ingot_store'; })) bad.push('the ingot store');
+    }
     if (S.id === 'spindle_fan') {
       var lz = S.leat.pts[0][1], hs = P.filter(function (p) { return p.key === 'site_homestead'; }), ws = P.filter(function (p) { return p.key === 'site_waystation'; });
       hs.forEach(function (h) { var b = bbox([h]); if (!(b.z0 > lz) || b.z0 - lz > 35) bad.push(h.id + ' is not on the leat\'s downhill side, within 35 m'); });
@@ -432,8 +651,8 @@
   }
 
   var YSITES = { DIMS: DIMS, VARIANTS: VARIANTS, FACE: FACE, rangerHQ: rangerHQ, lasso: lasso, upsprings: upsprings, downback: downback, spindleFan: spindleFan,
-    check: check, overlap: overlap, corners: corners, support: support, covers: covers,
-    all: function () { return [rangerHQ(), lasso(), upsprings(), downback(), spindleFan()]; } };
+    darling: darling, ostrukh: ostrukh, sistaRiba: sistaRiba, bissa: bissa, pitHead: pitHead, check: check, overlap: overlap, corners: corners, support: support, covers: covers,
+    all: function () { return [rangerHQ(), lasso(), upsprings(), downback(), spindleFan(), darling(), ostrukh(), sistaRiba(), bissa(), pitHead()]; } };
   root.YSITES = YSITES;
   if (typeof module !== 'undefined' && module.exports) module.exports = YSITES;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

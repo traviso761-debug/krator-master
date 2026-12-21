@@ -50,6 +50,17 @@ windbreak, the claims' dugouts at the edges). Their records carry `S.ways` (road
 on a way, every lane ending on a way, every way at grade on the ground under it (`YSITES.support`: benches, ramps), each building's
 stance, and each site's own (the spring within 200 m of the muster yard; a toll gate at each end; homesteads along the leat, claims at
 the edge). Spindle Fan is drawn on site blocks, not YFMOD: the frontier families stay on the frontier page.
+**Darling, Ostrukh-on-Water, Sista Riba, Bissa and Pit-Head 04 (2026-12-21, S4 to S6; Travis: "do s4-6").** `YSITES.darling()` (the walled
+relay: a dry-stone wall with two basalt gates on the road, the serai yard inside the south gate, the square with the frontier hall,
+waypost, granary, factor's house and cistern, eight basalt homesteads under sod inside; the leat, dugouts and pens outside),
+`YSITES.ostrukh()` (three terraces at 2, 4 and 6 m stepping down to the lake and its quays, the Order's priory on the top one, qanats
+above, the staging yard on the road), `YSITES.sistaRiba()` (fourteen courtyard houses on the river road, the chapter house, the
+Tabisti quarter east, the mill on its leat, granary and threshing floor downstream, the bridge to the south bank's orchards and
+vines), `YSITES.bissa()` (the Geomancers' oil patch: pumpjacks at least 30 m from any home, tanks on the bank, the still, the coal
+drift and its tip, six workers' lines on the street, the walled survey compound, the drum yard on the highway) and `YSITES.pitHead()`
+(the floor camp of felt claims round the wax kettles with the ingot and fodder stores, and the rim's gantry head, windlass houses and
+bothy, drawn beside it: `S.parts`). Darling's basalt is the kit's `rock` family darkened, not the frontier `basalt` family; Bissa is
+drawn on the Yuni engine in the Geomancers' manner (`kits/locus` stays a later step).
 **Their rooms (2026-12-15, Travis: "build interiors", then "work on known issues").** Every building people live or work in (the
 Rangers' hall with its Gaudi portal and its mess and muster hall, the six watch towers' and the gate's guard rooms, barracks, quartermaster's store, smithy, infirmary, commander's and officers' houses, family rows; the Guild's caravanserai and
 counting house, the Geomancers' survey house and workshop, the hired hands' mud huts in the Dasri manner) is a block of cells in `extra/59u` (`YSROOMS`, `[G data]`: one room a cell,

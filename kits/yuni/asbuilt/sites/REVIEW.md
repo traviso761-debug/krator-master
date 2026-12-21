@@ -66,6 +66,29 @@ three cells now, the walk, a hemp store and the coil store). The second run is w
 | door (onto unclaimed) | 3 | 4 (the sheet's watch tower's door, at its foot: the tower's unit reads its own skirt) |
 | unclaimed (enclosed) | 16 | 21 (4 new in the waystation: 1 m probe strips in the 0.9 m back-to-back walls at x 6, where the 6.8 m hall meets the 4.6 m wings; no missing room) |
 
+## S4 to S6 (2026-12-21, Travis: "do s4-6")
+
+Darling, Ostrukh-on-Water, Sista Riba, Bissa and Pit-Head 04 joined the page (`openworld/PLAN-YUNI-SITES.md` 3.4, 3.5, 5.2 to
+5.4): 233 buildings with rooms, 731 rooms (724 read by the as-built pass), every one reached and furnished (5,044 pieces). Sixteen
+new blocks: the basalt homestead (sod roof), the basalt gate with its guard room, the factor's house, the frontier hall (civic,
+Gaudi), the ghaunt-ox byre, the Order's priory and the small chapter house (civic), the courtyard house, the mill, the Geomancers'
+still, the workers' line (four homes), the Roper's felt claim (the `nomad` chain), the ingot and fodder stores, the windlass house
+and the rim bothy.
+
+The first run found **14 rooms sparse**, all large single rooms holding a whole trade (the chapter rooms, the mill floor, the
+still, the byre, the windlass drum room). Each is split now: the priory's chapter has a vestry, the chapter house a library behind
+its chapter, the windlass house a rope store; the mill and still give the miller's and the office's side a metre more, and the byre
+gives the herder a metre. The second run is within every budget.
+
+| | S2 and S3 | S4 to S6 |
+|---|---|---|
+| buildings | 125 | 233 |
+| rooms | 372 | 724 (every one furnished) |
+| reach | 372 of 372 | 724 of 724, none cut off |
+| door (into a wall, not opened, wrong room), height, piece, sparse, unfurnished | 0 | 0 |
+| door (onto unclaimed) | 4 | 3 (the hall's two and the caravanserai's, as before) |
+| unclaimed (enclosed) | 21 | 36 (the 12 new in the courtyard houses are probes under the court's pergola and shrub and beside the gate piers, open air; the 3 new at Darling's basalt gates are inside the solid piers; no missing room) |
+
 ## What is left, and why
 
 - **Unclaimed (16)**: 14 are inside the fort wall's 2.8 m banco next to a tower or the gate (the wall is drawn as a skin round

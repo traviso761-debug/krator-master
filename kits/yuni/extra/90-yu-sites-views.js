@@ -57,4 +57,28 @@
   IV('Rooms of the Downback relay from above', 'downback', 'serai', 1, [8, 26, 18], [-6, 8, 0]);
   IV('Rooms of the waystation from above', 'spindle_fan', 'waystation', 0, [0, 22, 17], [0, 0, -1]);
   IV('Rooms of a homestead from above', 'spindle_fan', 'homestead', 2, [3, 15, 12], [0, 0, -1]);
+  /* S4 to S6 (2026-12-21): Darling, Ostrukh-on-Water, Sista Riba, Bissa, Pit-Head 04 */
+  V('Darling from above', 'darling', 0, 170, 175, 0, 0, 5);
+  V('Darling, the south gate and the serai yard', 'darling', 18, 12, 92, 0, 3, 40);
+  V('Darling, the square and the frontier hall', 'darling', 10, 12, 20, -32, 5, 0);
+  V('Ostrukh from the lake', 'ostrukh', 40, 40, 150, 0, 4, -30);
+  V('Ostrukh, the terraces and the priory', 'ostrukh', -40, 22, -2, 0, 8, -62);
+  V('Ostrukh, the quay', 'ostrukh', -70, 9, 40, 0, 2, 28);
+  V('Sista Riba from above', 'sista_riba', 0, 160, 190, 0, 0, 10);
+  V('Sista Riba, the river road', 'sista_riba', -100, 9, 20, 0, 3, 18);
+  V('Sista Riba, the bridge and the river', 'sista_riba', 30, 12, 90, 0, 1, 50);
+  V('Bissa from above', 'bissa', 0, 180, 170, 20, 0, 20);
+  V('Bissa, the oil field and the tanks', 'bissa', 120, 18, 110, 170, 3, 20);
+  V('Bissa, the workers lines', 'bissa', 0, 10, -36, 0, 2, 40);
+  V('Pit-Head from above', 'pit_head', 0, 170, 120, 0, 0, -40);
+  V('Pit-Head, the kettles and the claims', 'pit_head', 40, 14, 50, 0, 2, 0);
+  V('Pit-Head, the rim gantry', 'pit_head', 30, 14, -110, 0, 4, -150);
+  IV('Inside the Darling frontier hall', 'darling', 'hall', 0, [3.0, 2.0, 6.0], [-3.0, 1.0, -2.0]);
+  IV('Inside the Ostrukh priory', 'ostrukh', 'priory', 0, [3.0, 8.0, 6.0], [-3.0, 7.0, -0.5]);
+  IV('Inside a courtyard house', 'sista_riba', 'courtyard', 2, [-5.5, 1.8, 6.5], [-5.5, 0.8, -6.5]);
+  IV('Inside a workers line home', 'bissa', 'workers', 0, [-9.0, 1.7, 3.0], [-9.0, 0.7, -3.5]);
+  IV('Inside a felt claim', 'pit_head', 'claim', 0, [0.0, 1.6, 2.6], [0.0, 0.6, -2.5]);
+  IV('Rooms of the Darling gate from above', 'darling', 'gate', 1, [0, 16, 12], [0, 0, 0]);
+  IV('Rooms of a courtyard house from above', 'sista_riba', 'courtyard', 2, [0, 20, 16], [0, 0, 0]);
+  IV('Rooms of the Ostrukh priory from above', 'ostrukh', 'priory', 0, [0, 28, 18], [0, 6, 0]);
 })();

@@ -601,15 +601,15 @@
     "kits/interiors/src/49-exports.js": "7e82aa654402da6427f41635f0f59a0146aa19e19773a7c389ea2b6bd7ea12cf",
     "kits/interiors/src/49b-walk.js": "d90cf2cba70ac876a1831790124e5a4c5ba7072e90599572e458dca1704c16ac",
     "kits/yuni/PORT.md": "25ba7bc1a5f1ff9d4425a4825b71d9c442205a1ac3417710972704a99a64d1e6",
-    "kits/yuni/build.py": "4128b4334f825754140588da81d85028a256fcd1f144cdd7fac05bfe3fa90f95",
-    "kits/yuni/extra/59s-yu-sites-record.js": "cf0c45fc5e5c518a6d0a2a43dbb6a22b13148b638e2edf870c76f2de63e029ce",
-    "kits/yuni/extra/59t-yu-sites-parts.js": "951fcd84dc0d2ebfe4a62dddcb8d29ff5287594605e7968103e7d6c3386f69f7",
-    "kits/yuni/extra/59u-yu-sites-rooms.js": "3534657390af20bcb31f2ba26baff84c88694147ece89af394232d188a97ff19",
-    "kits/yuni/extra/59v-yu-sites-blocks.js": "017bd7cc8f0115fa9b13f6c79cf47ec84c29220953ae4d19b42a53d3942313ad",
+    "kits/yuni/build.py": "fa181cc1c8a35815bea2cc7fc1a655d194144bebee2ac032333cf30ba5a9e96d",
+    "kits/yuni/extra/59s-yu-sites-record.js": "df035593aa253363d721d9705e95093a6883b00946e44a15828062d3f4dc5c61",
+    "kits/yuni/extra/59t-yu-sites-parts.js": "9e58c30463b310e2881653fa673434336b0c3c876aa5d22610c757138f0610b2",
+    "kits/yuni/extra/59u-yu-sites-rooms.js": "c40684a09f1c1599bbe7415cf42c40ab512d0e3fc71686bb9d911e152d4f5ee0",
+    "kits/yuni/extra/59v-yu-sites-blocks.js": "a794e17e6d721528ac15e370d7f7420358aba6b8d0f3f128eb89bcf39dd48617",
     "kits/yuni/extra/66-yu-sites-furnish.js": "5246d442022574d2f0041d761b1739bcb1686ce6633157b1c02b14785e30f0ee",
     "kits/yuni/extra/69-yu-sites-page.js": "e462aab0a28b0baf8039d4bbd0015b213e2a23c9b8895a7ed2c25fe8f9f44154",
-    "kits/yuni/extra/71-yu-sites-draw.js": "703df811d3c84d73216f9e485166264f416c198daf9acf3c945c0cb0880ed8d1",
-    "kits/yuni/extra/90-yu-sites-views.js": "3fdeb7da4c083dbe82f84e35555eb50f37683aae7cc8124e52123268e1b90f18",
+    "kits/yuni/extra/71-yu-sites-draw.js": "f4529802190e2fb7eaff9c362794e1834071c5de384aab52f81667829c032afa",
+    "kits/yuni/extra/90-yu-sites-views.js": "3a8b46bd1aeda17773944c4e22525d91fac3c6c315412a397dadfd5d1e0f5806",
     "kits/yuni/src/06-yf-families.js": "aa6904eb8fc4193ac19e79b22827996da41d680535700c48faedb02aa6f8d005",
     "kits/yuni/src/55-mid-example.js": "c229ef8ce0974e8127732acbb05199feb349f4ccbd55f0b35237323ec4a14c72",
     "kits/yuni/src/56-mid.js": "9194cc2a44a9fde15fb7d4dd94a50da28d341d7a7fa8516274d4c9fb9948460e",
@@ -735,15 +735,15 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/yuni/build-manifest-sites.json": "04f94dead15b17536a18a8514f139e664dca50bb9d7b6d0d41aa471d335dc33e",
+    "kits/yuni/build-manifest-sites.json": "4539a637129f3f335c7580446e011eacd1f767d8513531fdc4117e21abebc3fd",
     "kits/yuni/build-manifest.json": "cfcc5a0c093e1448d2719816f9052f407ca99619117ebec37c6ca28f88590263",
-    "kits/yuni/dist/yuni-sites.html": "dfe1b7f944e4dcfb5a41b58215ad2fc204388c55942407607413c5672775e1f3",
+    "kits/yuni/dist/yuni-sites.html": "73dd9726b892323d2c43b11a4d4c79171e32c4d11a51ba91cec87aa3349edaa7",
     "kits/yuni/dist/yuni-sites.tex.yuni.js": "6c084242654d25cd480302e394dc7470efc1e078e5d4c3d24fe92d7eac14eef0"
    },
    "outputs_raw": {
-    "kits/yuni/build-manifest-sites.json": "04f94dead15b17536a18a8514f139e664dca50bb9d7b6d0d41aa471d335dc33e",
+    "kits/yuni/build-manifest-sites.json": "4539a637129f3f335c7580446e011eacd1f767d8513531fdc4117e21abebc3fd",
     "kits/yuni/build-manifest.json": "cfcc5a0c093e1448d2719816f9052f407ca99619117ebec37c6ca28f88590263",
-    "kits/yuni/dist/yuni-sites.html": "dfe1b7f944e4dcfb5a41b58215ad2fc204388c55942407607413c5672775e1f3",
+    "kits/yuni/dist/yuni-sites.html": "73dd9726b892323d2c43b11a4d4c79171e32c4d11a51ba91cec87aa3349edaa7",
     "kits/yuni/dist/yuni-sites.tex.yuni.js": "6c084242654d25cd480302e394dc7470efc1e078e5d4c3d24fe92d7eac14eef0"
    }
   }
