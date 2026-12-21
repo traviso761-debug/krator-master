@@ -12,31 +12,22 @@ var collision_body: StaticBody3D = null
 var stats: Dictionary = {"chunks": 0, "verts": 0, "tris": 0, "shapes": 0, "built": false}
 
 
-func build_from_files(json_path: String, datum_shift_m := 235.83, rock_tex: Texture2D = null) -> bool:
+static func parse_files(json_path: String) -> Dictionary:
 	if not FileAccess.file_exists(json_path):
 		push_warning("KCavern: missing json %s" % json_path)
-		return false
+		return {}
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(json_path))
 	if not (parsed is Dictionary):
 		push_warning("KCavern: invalid json %s" % json_path)
-		return false
-	doc = parsed as Dictionary
-	var bin_path := json_path.get_base_dir() + "/" + str(doc.get("bin_file", "cavern.bin"))
+		return {}
+	var d := parsed as Dictionary
+	var bin_path := json_path.get_base_dir() + "/" + str(d.get("bin_file", "cavern.bin"))
 	var f := FileAccess.open(bin_path, FileAccess.READ)
 	if f == null:
 		push_warning("KCavern: missing bin %s" % bin_path)
-		return false
-
-	mat_cavern = _make_material(datum_shift_m, rock_tex)
-
-	var meshes_root := Node3D.new()
-	meshes_root.name = "CavernChunks"
-	add_child(meshes_root)
-
-	var chunks_arr: Array = doc.get("chunks", []) as Array
-	var n_chunks := 0
-	var n_verts := 0
-	var n_tris := 0
+		return {}
+	var chunk_data: Array = []
+	var chunks_arr: Array = d.get("chunks", []) as Array
 	for ch_v: Variant in chunks_arr:
 		var ch: Dictionary = ch_v
 		var nv := int(ch.get("nv", 0))
@@ -84,21 +75,50 @@ func build_from_files(json_path: String, datum_shift_m := 235.83, rock_tex: Text
 		arr[Mesh.ARRAY_COLOR] = C
 		arr[Mesh.ARRAY_CUSTOM0] = w_f
 		arr[Mesh.ARRAY_INDEX] = I
+		chunk_data.append({"key": str(ch.get("key", str(chunk_data.size()))), "nv": nv, "ni": ni, "arrays": arr})
+	f.close()
+	return {"doc": d, "chunks": chunk_data}
 
+
+func build_from_files(json_path: String, datum_shift_m := 235.83, rock_tex: Texture2D = null, opts: Dictionary = {}) -> bool:
+	var parsed := parse_files(json_path)
+	if parsed.is_empty():
+		return false
+	return build_from_parsed(parsed, datum_shift_m, rock_tex, opts)
+
+
+func build_from_parsed(parsed: Dictionary, datum_shift_m := 235.83, rock_tex: Texture2D = null, opts: Dictionary = {}) -> bool:
+	doc = parsed.get("doc", {}) as Dictionary
+	var chunk_data: Array = parsed.get("chunks", []) as Array
+	mat_cavern = _make_material(datum_shift_m, rock_tex, opts)
+
+	var meshes_root := Node3D.new()
+	meshes_root.name = "CavernChunks"
+	add_child(meshes_root)
+
+	var cast_sh := bool(opts.get("cast_shadow", true))
+	var vis_end := float(opts.get("visibility_range_end", 0.0))
+	var n_chunks := 0
+	var n_verts := 0
+	var n_tris := 0
+	for ch_v: Variant in chunk_data:
+		var ch: Dictionary = ch_v
+		var nv := int(ch["nv"])
+		var ni := int(ch["ni"])
+		var arr: Array = ch["arrays"]
 		var mesh := ArrayMesh.new()
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], {}, Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT)
 		var mi := MeshInstance3D.new()
-		mi.name = "Chunk_" + str(ch.get("key", str(n_chunks))).replace(",", "_")
+		mi.name = "Chunk_" + str(ch["key"]).replace(",", "_")
 		mi.mesh = mesh
 		mi.material_override = mat_cavern
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if cast_sh else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if vis_end > 0.0:
+			mi.visibility_range_end = vis_end
 		meshes_root.add_child(mi)
-
 		n_chunks += 1
 		n_verts += nv
 		n_tris += int(ni / 3)
-
-	f.close()
 
 	var ex: Dictionary = doc.get("export", {}) as Dictionary
 	var n_shapes := _build_collision(ex)
@@ -111,7 +131,7 @@ func build_from_files(json_path: String, datum_shift_m := 235.83, rock_tex: Text
 	return stats["built"]
 
 
-func _make_material(datum_shift_m: float, rock_tex: Texture2D) -> ShaderMaterial:
+func _make_material(datum_shift_m: float, rock_tex: Texture2D, opts: Dictionary = {}) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = CAVERN_SHADER
 	m.set_shader_parameter("datum_shift_m", datum_shift_m)
@@ -120,6 +140,11 @@ func _make_material(datum_shift_m: float, rock_tex: Texture2D) -> ShaderMaterial
 		m.set_shader_parameter("has_rock_tex", 1.0)
 	else:
 		m.set_shader_parameter("has_rock_tex", 0.0)
+	for k: String in ["local_space", "ambient_min", "lichen_twilight", "suppress_fog"]:
+		if opts.has(k):
+			m.set_shader_parameter(k, float(opts[k]))
+	if opts.has("lava_glow"):
+		m.set_shader_parameter("lava_glow", opts["lava_glow"])
 
 	var works: Dictionary = doc.get("works", {}) as Dictionary
 	var sky_w: Dictionary = works.get("skylight", {}) as Dictionary
@@ -131,6 +156,22 @@ func _make_material(datum_shift_m: float, rock_tex: Texture2D) -> ShaderMaterial
 		var srim := float(sky_w.get("rim", 3.0))
 		m.set_shader_parameter("skylight_hole", Vector3(sx, sz, sr + srim))
 		m.set_shader_parameter("open_well", Vector4(sx, sy, sz, sr))
+	elif opts.has("local_space") and float(opts["local_space"]) > 0.5:
+		m.set_shader_parameter("skylight_hole", Vector3(0.0, 0.0, 0.0))
+		m.set_shader_parameter("open_well", Vector4(0.0, -1e6, 0.0, 0.0))
+
+	var ow_arr: Array = works.get("open_wells", []) as Array
+	if not ow_arr.is_empty():
+		var ow_packed: Array[Vector4] = []
+		for q_v: Variant in ow_arr:
+			var q: Array = q_v
+			if q.size() >= 4:
+				ow_packed.append(Vector4(float(q[0]), float(q[1]), float(q[2]), float(q[3])))
+		var ow_n := mini(ow_packed.size(), 8)
+		while ow_packed.size() < 8:
+			ow_packed.append(Vector4(0.0, -1e6, 0.0, 0.0))
+		m.set_shader_parameter("open_well_count", ow_n)
+		m.set_shader_parameter("open_wells", ow_packed)
 
 	var lamp_pts: Array = works.get("top_lamps", []) as Array
 	var packed: Array[Vector3] = []
@@ -149,17 +190,26 @@ func _make_material(datum_shift_m: float, rock_tex: Texture2D) -> ShaderMaterial
 func update_lighting(sky_node: Node, cam: Camera3D, surface_h: float) -> void:
 	if mat_cavern == null:
 		return
+	var sun_y := 0.5
 	if sky_node != null and sky_node.get("state") is Dictionary:
 		var st: Dictionary = sky_node.get("state")
 		if st.get("sunDir") is Vector3:
-			mat_cavern.set_shader_parameter("sun_dir", (st["sunDir"] as Vector3).normalized())
+			var sd := (st["sunDir"] as Vector3).normalized()
+			sun_y = sd.y
+			mat_cavern.set_shader_parameter("sun_dir", sd)
 		if st.get("sunColor") is Color:
 			var sc: Color = st["sunColor"]
 			mat_cavern.set_shader_parameter("sun_col", Vector3(sc.r, sc.g, sc.b))
+		if st.get("skyColor") is Color:
+			var sk: Color = st["skyColor"]
+			mat_cavern.set_shader_parameter("sky_col", Vector3(sk.r, sk.g, sk.b))
 	if sky_node != null and sky_node.get("sun") is DirectionalLight3D:
 		var dlight: DirectionalLight3D = sky_node.get("sun")
-		var c := dlight.light_color * clampf(dlight.light_energy, 0.1, 2.0)
+		var c := dlight.light_color * clampf(dlight.light_energy, 0.0, 2.0)
 		mat_cavern.set_shader_parameter("sun_col", Vector3(c.r, c.g, c.b))
+		if not (sky_node.get("state") is Dictionary and (sky_node.get("state") as Dictionary).has("skyColor")):
+			var day_k := clampf((sun_y + 0.08) / 0.35, 0.0, 1.0)
+			mat_cavern.set_shader_parameter("sky_col", Vector3(0.50, 0.56, 0.65) * day_k + Vector3(0.012, 0.016, 0.026) * (1.0 - day_k))
 	if cam != null:
 		var cp := cam.global_position
 		mat_cavern.set_shader_parameter("eye_pos", cp)
@@ -178,7 +228,7 @@ func _build_collision(ex: Dictionary) -> int:
 		var P: Dictionary = P_v
 		var kind := str(P.get("kind", ""))
 		if kind == "tube":
-			count += _collide_tube(P, openings)
+			count += _collide_tube(P, openings, prims)
 		elif kind == "hall":
 			count += _collide_hall(P, openings, prims)
 		elif kind == "shaft":
@@ -239,10 +289,85 @@ func _overlaps_tube_mouth(xz: Vector2, prims: Array) -> bool:
 	return false
 
 
-func _collide_tube(P: Dictionary, openings: Array) -> int:
+func _seg_overlaps_well(a: Vector2, b: Vector2, pad: float, openings: Array) -> bool:
+	var ab := b - a
+	var len2 := maxf(ab.length_squared(), 1e-5)
+	for q_v: Variant in openings:
+		var Q: Dictionary = q_v
+		if not (str(Q.get("kind", "")) in ["well", "door"]):
+			continue
+		var c_arr: Array = Q.get("c", [0.0, 0.0]) as Array
+		var c := Vector2(float(c_arr[0]), float(c_arr[1]))
+		var r := float(Q.get("r", 8.0))
+		var t := clampf((c - a).dot(ab) / len2, 0.0, 1.0)
+		if c.distance_to(a + ab * t) < r + pad:
+			return true
+	return false
+
+
+func _overlaps_shaft(p: Vector3, pad: float, prims: Array, check_y_range: bool) -> bool:
+	var pxz := Vector2(p.x, p.z)
+	for q_v: Variant in prims:
+		var Q: Dictionary = q_v
+		if str(Q.get("kind", "")) != "shaft":
+			continue
+		var c_arr: Array = Q.get("c", [0.0, 0.0]) as Array
+		var r := maxf(float(Q.get("r0", 4.0)), float(Q.get("r1", 4.0)))
+		if pxz.distance_to(Vector2(float(c_arr[0]), float(c_arr[1]))) < r + pad:
+			if not check_y_range:
+				return true
+			var y0 := float(Q.get("y0", -1e9))
+			var y1 := float(Q.get("y1", 1e9))
+			if p.y >= y0 - 0.5 and p.y <= y1 + 0.5:
+				return true
+	return false
+
+
+func _in_other_void_side(p: Vector3, self_id: String, prims: Array) -> bool:
+	var pxz := Vector2(p.x, p.z)
+	var self_prefix := self_id.get_slice("#", 0)
+	for q_v: Variant in prims:
+		var Q: Dictionary = q_v
+		var qid := str(Q.get("id", ""))
+		if qid == self_id:
+			continue
+		var kind := str(Q.get("kind", ""))
+		if kind == "hall":
+			var c_arr: Array = Q.get("c", [0.0, 0.0, 0.0]) as Array
+			var rx := maxf(float(Q.get("rx", 20.0)), 1.0)
+			var rz := maxf(float(Q.get("rz", 20.0)), 1.0)
+			var cy := float(c_arr[1])
+			var ch := float(Q.get("h", 18.0))
+			if p.y >= cy - 1.5 and p.y <= cy + ch + 1.5:
+				var dx := (p.x - float(c_arr[0])) / rx
+				var dz := (p.z - float(c_arr[2])) / rz
+				if dx * dx + dz * dz < 1.05:
+					return true
+		elif kind == "tube":
+			# Adjacent segments of the same tube chain are handled by longitudinal endpoints; skip walls where a branch tube enters
+			if qid.get_slice("#", 0) == self_prefix:
+				continue
+			var pts: Array = Q.get("pts", []) as Array
+			var tw := float(Q.get("w", 12.0)) * 0.55 + 1.5
+			for i: int in range(pts.size() - 1):
+				var a := Vector3(float(pts[i][0]), float(pts[i][1]), float(pts[i][2]))
+				var b := Vector3(float(pts[i + 1][0]), float(pts[i + 1][1]), float(pts[i + 1][2]))
+				var ab := Vector2(b.x - a.x, b.z - a.z)
+				var len2 := maxf(ab.length_squared(), 1e-5)
+				var t := clampf((pxz - Vector2(a.x, a.z)).dot(ab) / len2, 0.0, 1.0)
+				var qy := lerpf(a.y, b.y, t)
+				var qh := float(Q.get("h", 10.0))
+				if p.y >= qy - 1.0 and p.y <= qy + qh + 1.0:
+					if pxz.distance_to(Vector2(a.x, a.z) + ab * t) < tw:
+						return true
+	return false
+
+
+func _collide_tube(P: Dictionary, openings: Array, prims: Array = []) -> int:
 	var pts: Array = P.get("pts", []) as Array
 	if pts.size() < 2:
 		return 0
+	var self_id := str(P.get("id", ""))
 	var w := float(P.get("w", 15.0))
 	var h := float(P.get("h", 10.0))
 	var added := 0
@@ -259,13 +384,21 @@ func _collide_tube(P: Dictionary, openings: Array) -> int:
 		var right := Vector3(fwd.z, 0.0, -fwd.x).normalized()
 		var up := right.cross(fwd).normalized()
 		var rot := Basis(right, up, -fwd)
-		# Floor slab
-		added += _add_box(mid + Vector3(0.0, -0.75, 0.0), Vector3(w + 2.0, 1.5, delta.length() + 1.2), rot)
-		# Side walls
-		added += _add_box(mid + right * (w * 0.5 + 0.6) + Vector3(0.0, h * 0.48, 0.0), Vector3(1.6, h + 1.0, delta.length() + 1.2), rot)
-		added += _add_box(mid - right * (w * 0.5 + 0.6) + Vector3(0.0, h * 0.48, 0.0), Vector3(1.6, h + 1.0, delta.length() + 1.2), rot)
-		# Roof slab (skip if opening cuts this tube segment)
-		if not _overlaps_well(Vector2(mid.x, mid.z), 2.0, openings):
+		# Floor slab (skip if a vertical shaft pierces this floor level, e.g. A3 double-deck)
+		if not _overlaps_shaft(mid, 1.0, prims, true):
+			added += _add_box(mid + Vector3(0.0, -0.75, 0.0), Vector3(w + 2.0, 1.5, delta.length() + 1.2), rot)
+		# Side walls (skip if overlapping a hall or branch tube junction so transitions stay open)
+		var wall_r := mid + right * (w * 0.5 + 0.6) + Vector3(0.0, h * 0.48, 0.0)
+		var wall_l := mid - right * (w * 0.5 + 0.6) + Vector3(0.0, h * 0.48, 0.0)
+		if prims.is_empty() or not _in_other_void_side(wall_r, self_id, prims):
+			added += _add_box(wall_r, Vector3(1.6, h + 1.0, delta.length() + 1.2), rot)
+		if prims.is_empty() or not _in_other_void_side(wall_l, self_id, prims):
+			added += _add_box(wall_l, Vector3(1.6, h + 1.0, delta.length() + 1.2), rot)
+		# Roof slab (skip if an opening or vertical shaft intersects any point of this segment)
+		var a2 := Vector2(A.x, A.z)
+		var b2 := Vector2(B.x, B.z)
+		var roof_open := _seg_overlaps_well(a2, b2, 2.0, openings) or _overlaps_shaft(mid + Vector3(0.0, h, 0.0), 1.5, prims, true)
+		if not roof_open:
 			added += _add_box(mid + Vector3(0.0, h + 0.6, 0.0), Vector3(w + 2.0, 1.5, delta.length() + 1.2), rot)
 	return added
 

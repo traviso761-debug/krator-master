@@ -20,9 +20,9 @@ const TWINS_PINS := {                       # the Twins' pages' 5.1 pins (bake_b
 const SEAT_TOL := 1.6                       # a seated element's base within this of the drawn ground under it (m)
 const ON_DECK := {                          # station/element -> the set piece (name contains) whose deck it stands on
 	"trap-red-cistern/TradeCargoStage": "RedCisternAmbushCourt"}
-const SEAT_EXEMPT := {                      # station (or station/element) -> why it stands under the surface, in Tube A1
-	"route-a-first-breath/Setpiece_Twins_SkylightBreakdownLadder": "the ladder down the First Breath's skylight into Tube A1 (its page's tube floor, exact_y)",
-	"route-a-tally-hall": "the Hall of the Tally-Marks is inside Tube A1: its pieces stand at the tube's floor (exact_y), under the ground"}
+const SEAT_EXEMPT := {                      # station (or station/element) -> why it stands under the surface, in Tube A1 (a1_e)
+	"route-a-first-breath/Setpiece_Twins_SkylightBreakdownLadder": "enclosed inside Tube A1 East (a1_e) First Breath skylight shaft (cav_xanadu_nw_summit; verified by xanadu_twins_tubes_test.gd)",
+	"route-a-tally-hall": "enclosed inside Tube A1 East (a1_e) Hall of the Tally-Marks vault (verified by xanadu_twins_tubes_test.gd)"}
 
 var scene: Node3D = null
 var frame := 0

@@ -143,6 +143,9 @@ uniform vec3 far_rock_a = vec3(-1.0);
 uniform vec3 far_rock_b = vec3(0.3);
 // optional circular skylight hole (x, z, radius_m; radius 0 = disabled; used by Tiguantin Viejo V3)
 uniform vec3 skylight_hole = vec3(0.0, 0.0, 0.0);
+// optional list of circular skylight holes in scene frame (v_w.xz + noise_off; count 0 = disabled, zero change elsewhere)
+uniform int skylight_hole_count = 0;
+uniform vec3 skylight_holes[32];
 // THE SALT CRUST (Solta's sabkha; settlements/solta/PLAN.md): 1 - COLOR.a. Esper writes alpha 1, so none of this shows there.
 // The crust is the salt_crust layer, whitened and broken into the polygonal ridges a drying sabkha makes (an integer-hash
 // Voronoi edge), with damp dark patches where the brine is near the surface
@@ -301,6 +304,15 @@ void fragment() {
 	k_sun_shade = klight_sun(v_w);
 	if (skylight_hole.z > 0.0 && length(v_w.xz - skylight_hole.xy) < skylight_hole.z) {
 		discard;
+	}
+	if (skylight_hole_count > 0) {
+		vec2 sh_xz = v_w.xz + noise_off;
+		int sh_n = min(skylight_hole_count, 32);
+		for (int sh_i = 0; sh_i < sh_n; sh_i++) {
+			if (length(sh_xz - skylight_holes[sh_i].xy) < skylight_holes[sh_i].z) {
+				discard;
+			}
+		}
 	}
 	// camera-tiled coordinates keep the texture lookups precise far from the origin (pitfalls 14)
 	vec2 cam_tile = floor(INV_VIEW_MATRIX[3].xz / 1024.0) * 1024.0;

@@ -1067,6 +1067,99 @@ func _chunk_material(_lv: int) -> Material:
 	return mat_ground
 
 
+## SKYLIGHT HOLES (optional; empty by default = zero impact on every other region).
+## Each entry is Vector3(scene_x, scene_z, radius_m). Visual: per-chunk cloned ShaderMaterial ONLY for chunks
+## overlapping a hole circle (es_ground.gdshader skylight_hole_count/skylight_holes). Collision: rectangular
+## sub-HeightMapShape3D splitting omitting hole cells (zero NaN warnings, zero ConcavePolygonShape3D).
+var skylight_holes: Array = []
+var _hole_mats: Dictionary = {}
+var _hole_sync_on := false
+
+
+func set_skylight_holes(holes: Array) -> void:
+	skylight_holes = holes.duplicate()
+	_hole_mats.clear()
+	if not skylight_holes.is_empty() and not _hole_sync_on:
+		_hole_sync_on = true
+		RenderingServer.frame_pre_draw.connect(_sync_hole_mats)
+	for h_v: Variant in skylight_holes:
+		var h: Vector3 = h_v
+		_invalidate_box(h.x - h.z - 16.0, h.y - h.z - 16.0, h.x + h.z + 16.0, h.y + h.z + 16.0)
+		_refresh_hole_mats_box(h.x - h.z - 16.0, h.y - h.z - 16.0, h.x + h.z + 16.0, h.y + h.z + 16.0)
+
+
+func _holes_for_box(x0: float, z0: float, x1: float, z1: float) -> Array:
+	var out: Array = []
+	if skylight_holes.is_empty():
+		return out
+	for h_v: Variant in skylight_holes:
+		var h: Vector3 = h_v
+		if h.z <= 0.0:
+			continue
+		if h.x + h.z >= x0 and h.x - h.z <= x1 and h.y + h.z >= z0 and h.y - h.z <= z1:
+			out.append(h)
+			if out.size() >= 32:
+				break
+	return out
+
+
+func _hole_material_for(key: int, lv: int, i: int, j: int, base_mat: Material) -> Material:
+	if lv >= 2 or skylight_holes.is_empty() or not (base_mat is ShaderMaterial):
+		return base_mat
+	var cm := chunk_m(lv)
+	var x0 := float(i) * cm
+	var z0 := float(j) * cm
+	var hs := _holes_for_box(x0, z0, x0 + cm, z0 + cm)
+	if hs.is_empty():
+		if _hole_mats.has(key):
+			_hole_mats.erase(key)
+		return base_mat
+	if _hole_mats.has(key) and (_hole_mats[key] as Dictionary).get("base") == base_mat:
+		return (_hole_mats[key] as Dictionary)["mat"] as Material
+	var m := (base_mat as ShaderMaterial).duplicate() as ShaderMaterial
+	var arr: Array[Vector3] = []
+	for h_v: Variant in hs:
+		arr.append(h_v as Vector3)
+	while arr.size() < 32:
+		arr.append(Vector3.ZERO)
+	m.set_shader_parameter("skylight_hole_count", hs.size())
+	m.set_shader_parameter("skylight_holes", arr)
+	_hole_mats[key] = {"mat": m, "base": base_mat}
+	return m
+
+
+func _sync_hole_mats() -> void:
+	if _hole_mats.is_empty() or mat_ground == null:
+		return
+	for k_v: Variant in _hole_mats.keys():
+		if not chunks.has(k_v):
+			_hole_mats.erase(k_v)
+			continue
+		var e: Dictionary = _hole_mats[k_v]
+		var m := e["mat"] as ShaderMaterial
+		if m == null:
+			continue
+		var b := e.get("base") as ShaderMaterial
+		if b == null:
+			b = mat_ground
+		for pn: String in ["noise_off", "sun_w", "temp_overlay", "temp_shift", "far_lite_d", "perf_off"]:
+			var val: Variant = b.get_shader_parameter(pn)
+			if val != null:
+				m.set_shader_parameter(pn, val)
+
+
+func _refresh_hole_mats_box(x0: float, z0: float, x1: float, z1: float) -> void:
+	for k_v: Variant in chunks.keys():
+		var c: Dictionary = chunks[k_v]
+		var cm := chunk_m(int(c["lv"]))
+		var cx0 := float(c["i"]) * cm
+		var cz0 := float(c["j"]) * cm
+		if cx0 + cm >= x0 and cx0 <= x1 and cz0 + cm >= z0 and cz0 <= z1:
+			var mi: MeshInstance3D = c.get("node") as MeshInstance3D
+			if mi != null:
+				mi.material_override = _hole_material_for(int(k_v), int(c["lv"]), int(c["i"]), int(c["j"]), _chunk_material(int(c["lv"])))
+
+
 ## ring lv's square (its chunks, and the finer rings' inside it)
 func _ring_box(lv: int) -> Rect2:
 	var c: Vector2 = _rings[lv][0]
@@ -1207,7 +1300,7 @@ func _drain_results() -> void:
 		var mi := MeshInstance3D.new()
 		mi.name = "L%d_%d_%d" % [lv, int((c as Dictionary)["i"]), int((c as Dictionary)["j"])]
 		mi.mesh = m
-		mi.material_override = _chunk_material(lv)
+		mi.material_override = _hole_material_for(k, lv, int((c as Dictionary)["i"]), int((c as Dictionary)["j"]), _chunk_material(lv))
 		var cm := chunk_m(lv)
 		mi.position = Vector3(float((c as Dictionary)["i"]) * cm, level_drop(lv), float((c as Dictionary)["j"]) * cm)
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if lv <= 1 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -1898,20 +1991,100 @@ func _col_begin(r: Dictionary) -> void:
 	_collision_extras(_col_next, _col_next_c)
 
 
+func _add_sub_hmap(d: PackedFloat32Array, w: int, h: int, i0: int, j0: int, x_base: float, z_base: float) -> void:
+	if w < 2 or h < 2:
+		return
+	var sub := PackedFloat32Array()
+	sub.resize(w * h)
+	for jj in range(h):
+		var src := (j0 + jj) * COL_Q + i0
+		for ii in range(w):
+			sub[jj * w + ii] = d[src + ii]
+	var cs := CollisionShape3D.new()
+	var hm := HeightMapShape3D.new()
+	hm.map_width = w
+	hm.map_depth = h
+	hm.map_data = sub
+	cs.shape = hm
+	cs.scale = Vector3(COL_CELL, COL_CELL, COL_CELL)
+	cs.position = Vector3(x_base + (float(i0) + float(w - 1) * 0.5) * COL_CELL, 0.0, z_base + (float(j0) + float(h - 1) * 0.5) * COL_CELL)
+	_col_next.add_child(cs)
+
+
 func _col_add_part() -> void:
 	if _col_parts.is_empty():
 		return
 	var e: Array = _col_parts.pop_front()
-	var cs := CollisionShape3D.new()
-	var hm := HeightMapShape3D.new()
-	hm.map_width = COL_Q
-	hm.map_depth = COL_Q
-	hm.map_data = e[0]
-	cs.shape = hm
-	cs.scale = Vector3(COL_CELL, COL_CELL, COL_CELL)
-	var off: Vector2 = e[1]
-	cs.position = Vector3(_col_next_c.x + off.x, 0.0, _col_next_c.y + off.y)
-	_col_next.add_child(cs)
+	var d: PackedFloat32Array = e[0]
+	var off_q: Vector2 = e[1]
+	var cx := _col_next_c.x + off_q.x
+	var cz := _col_next_c.y + off_q.y
+	var half_q := float(COL_Q - 1) * 0.5 * COL_CELL
+	var x_base := cx - half_q
+	var z_base := cz - half_q
+	var hs := _holes_for_box(x_base, z_base, cx + half_q, cz + half_q)
+	if hs.is_empty():
+		var cs := CollisionShape3D.new()
+		var hm := HeightMapShape3D.new()
+		hm.map_width = COL_Q
+		hm.map_depth = COL_Q
+		hm.map_data = d
+		cs.shape = hm
+		cs.scale = Vector3(COL_CELL, COL_CELL, COL_CELL)
+		cs.position = Vector3(cx, 0.0, cz)
+		_col_next.add_child(cs)
+		return
+	# Split out rectangular hole bounds (non-overlapping strips) to leave clean skylight openings with zero NaN warnings
+	var holes_rect: Array = []
+	for h_v: Variant in hs:
+		var hv: Vector3 = h_v
+		var i0 := clampi(int(floor((hv.x - hv.z - x_base) / COL_CELL)), 0, COL_Q - 2)
+		var i1 := clampi(int(ceil((hv.x + hv.z - x_base) / COL_CELL)), 1, COL_Q - 1)
+		var j0 := clampi(int(floor((hv.y - hv.z - z_base) / COL_CELL)), 0, COL_Q - 2)
+		var j1 := clampi(int(ceil((hv.y + hv.z - z_base) / COL_CELL)), 1, COL_Q - 1)
+		holes_rect.append([i0, j0, i1, j1, hv])
+	# Merge overlapping rects into one hole bbox for the split (typical case: 1 hole per quarter)
+	var hi0: int = holes_rect[0][0]
+	var hj0: int = holes_rect[0][1]
+	var hi1: int = holes_rect[0][2]
+	var hj1: int = holes_rect[0][3]
+	for hr: Array in holes_rect:
+		hi0 = mini(hi0, int(hr[0]))
+		hj0 = mini(hj0, int(hr[1]))
+		hi1 = maxi(hi1, int(hr[2]))
+		hj1 = maxi(hj1, int(hr[3]))
+	# Top strip [0..COL_Q-1, 0..hj0]
+	if hj0 >= 1:
+		_add_sub_hmap(d, COL_Q, hj0 + 1, 0, 0, x_base, z_base)
+	# Bottom strip [0..COL_Q-1, hj1..COL_Q-1]
+	if hj1 <= COL_Q - 2:
+		_add_sub_hmap(d, COL_Q, COL_Q - hj1, 0, hj1, x_base, z_base)
+	# Left strip [0..hi0, hj0..hj1]
+	if hi0 >= 1 and hj1 > hj0:
+		_add_sub_hmap(d, hi0 + 1, hj1 - hj0 + 1, 0, hj0, x_base, z_base)
+	# Right strip [hi1..COL_Q-1, hj0..hj1]
+	if hi1 <= COL_Q - 2 and hj1 > hj0:
+		_add_sub_hmap(d, COL_Q - hi1, hj1 - hj0 + 1, hi1, hj0, x_base, z_base)
+	# Volumetric BoxShape3D collar pads covering solid cells inside the rect but outside every skylight circle
+	for jj in range(hj0, hj1):
+		for ii in range(hi0, hi1):
+			var mx := x_base + (float(ii) + 0.5) * COL_CELL
+			var mz := z_base + (float(jj) + 0.5) * COL_CELL
+			var in_any := false
+			for hr: Array in holes_rect:
+				var hv: Vector3 = hr[4]
+				if Vector2(mx - hv.x, mz - hv.y).length() < hv.z:
+					in_any = true
+					break
+			if in_any:
+				continue
+			var hy := (d[jj * COL_Q + ii] + d[jj * COL_Q + ii + 1] + d[(jj + 1) * COL_Q + ii] + d[(jj + 1) * COL_Q + ii + 1]) * 0.25 * COL_CELL
+			var bcs := CollisionShape3D.new()
+			var bx := BoxShape3D.new()
+			bx.size = Vector3(COL_CELL, 1.4, COL_CELL)
+			bcs.shape = bx
+			bcs.position = Vector3(mx, hy - 0.7, mz)
+			_col_next.add_child(bcs)
 
 
 func _col_stage_step() -> void:

@@ -652,9 +652,7 @@ func _stage_twins_stop(station_id: String, sampler: RefCounted, stats: Dictionar
 				tl.shadow_enabled = false
 				tl.position = tp
 				_tw_root.add_child(tl)
-			# Subterranean Split-Tally payment handover + sleeping-ledge yak/mule bivouac!
-			_living.call("spawn_guide_or_drover", _tw_root, sampler, "two_horns_guide", -1886.0, 1075.0, 0.6, 4281.8)
-			_living.call("spawn_guide_or_drover", _tw_root, sampler, "xanadu_factor", -1884.5, 1076.5, -2.4, 4281.8)
+			# (placeholder stick-figure mannequins removed per owner review)
 			stats["caravan_rigs"] = int(stats["caravan_rigs"]) + int(_living.call(
 				"spawn_moving_convoy", _tw_root, sampler,
 				["two_horns_tube_pack", "two_horns_sinter_convoy", "two_horns_tube_pack"],
@@ -740,9 +738,7 @@ func _stage_twins_stop(station_id: String, sampler: RefCounted, stats: Dictionar
 			for gp: Vector2 in [Vector2(-14.0, -23.0), Vector2(12.0, -12.0), Vector2(46.0, -14.0), Vector2(72.0, -26.0)]:
 				var gy := float(sampler.call("terrain_h", gp.x, gp.y))
 				_living.call("build_steam_or_flame_plume", _tw_root, gp.x, gy + 0.9, gp.y, "steam", 7.8 if gp.x < 0.0 else 5.2, 1.8)
-			# Split-Tally second coin handover vignette at the mid-col Shrine!
-			_living.call("spawn_guide_or_drover", _tw_root, sampler, "two_horns_guide", 62.0, -34.0, 0.5)
-			_living.call("spawn_guide_or_drover", _tw_root, sampler, "yuni_merchant", 60.2, -32.4, -2.5)
+			# (placeholder stick-figure mannequins removed per owner review)
 			stats["caravan_rigs"] = int(stats["caravan_rigs"]) + int(_living.call(
 				"spawn_moving_convoy", _tw_root, sampler,
 				["two_horns_sinter_convoy", "yuni_high_wagon", "xanadu_heavy_vault", "two_horns_tube_pack"],
@@ -755,22 +751,96 @@ func _stage_twins_stop(station_id: String, sampler: RefCounted, stats: Dictionar
 			stats["fauna_total"] = 3
 
 		"route-b-brimstone-tarn":
-			# Route B Stop 4: 38 °C milky-turquoise colloidal-sulfur tarn, yellow brimstone rim, stilted drawing stage & sulfur stacks
+			# Route B Stop 4: 38 °C milky-turquoise colloidal-sulfur tarn, irregular banked sulfur rim, stilted drawing stage & sulfur stacks
 			var tx0 := -212.0
 			var tz0 := -174.0
-			var ty0 := CtbLiving._min_corner_y(sampler, tx0, tz0, 12.0)
+			var n_tarn := 36
+			var rim_pts: Array[Vector3] = []
+			var water_pts: Array[Vector3] = []
+			var min_rim_y := INF
+			for ti: int in n_tarn:
+				var ang := TAU * float(ti) / float(n_tarn)
+				var rr := 13.5 + 2.4 * sin(ang * 2.0 + 0.4) + 1.5 * cos(ang * 3.0 - 0.7) + 0.9 * sin(ang * 5.0 + 1.1)
+				var rx := cos(ang) * rr
+				var rz := sin(ang) * rr
+				var hy_rim := float(sampler.call("terrain_h", tx0 + rx, tz0 + rz))
+				min_rim_y = minf(min_rim_y, hy_rim)
+				rim_pts.append(Vector3(rx, hy_rim, rz))
+				water_pts.append(Vector3(cos(ang) * rr * 0.80, 0.0, sin(ang) * rr * 0.80))
+			var tarn_y := min_rim_y + 0.08
 			var tarn := Node3D.new()
 			tarn.name = "BrimstoneColloidalTarn"
-			tarn.position = Vector3(tx0, ty0, tz0)
-			CtbLiving._add_box(tarn, Vector3(28.0, 0.55, 22.0), Vector3(0.0, 0.12, 0.0), _pbr_mats["sulfur_crust"])
-			CtbLiving._add_box(tarn, Vector3(24.0, 0.20, 18.0), Vector3(0.0, 0.36, 0.0), _pbr_mats["brimstone_water"])
+			tarn.position = Vector3(tx0, tarn_y, tz0)
+			# Sculpted irregular sulfur-crust bank rim skirting down into the slope (zero straight cutoff or floating edge)
+			var st_rim := SurfaceTool.new()
+			st_rim.begin(Mesh.PRIMITIVE_TRIANGLES)
+			var lip_pts: Array[Vector3] = []
+			var bank_pts: Array[Vector3] = []
+			var skirt_pts: Array[Vector3] = []
+			for ti2: int in n_tarn:
+				var wp: Vector3 = water_pts[ti2]
+				var rp: Vector3 = rim_pts[ti2]
+				var ang2 := TAU * float(ti2) / float(n_tarn)
+				var rr2 := 13.5 + 2.4 * sin(ang2 * 2.0 + 0.4) + 1.5 * cos(ang2 * 3.0 - 0.7) + 0.9 * sin(ang2 * 5.0 + 1.1)
+				var sx := cos(ang2) * (rr2 + 2.8)
+				var sz := sin(ang2) * (rr2 + 2.8)
+				var hy_out := float(sampler.call("terrain_h", tx0 + sx, tz0 + sz))
+				lip_pts.append(Vector3(wp.x, -0.04, wp.z))
+				bank_pts.append(Vector3(rp.x, maxf(0.16, rp.y - tarn_y + 0.14), rp.z))
+				skirt_pts.append(Vector3(sx, hy_out - tarn_y - 2.2, sz))
+			for ti3: int in n_tarn:
+				var nxt := (ti3 + 1) % n_tarn
+				# Inner slope from water edge up to crust lip
+				var l0: Vector3 = lip_pts[ti3]; var l1: Vector3 = lip_pts[nxt]
+				var b0: Vector3 = bank_pts[ti3]; var b1: Vector3 = bank_pts[nxt]
+				var o0: Vector3 = skirt_pts[ti3]; var o1: Vector3 = skirt_pts[nxt]
+				st_rim.set_uv(Vector2(float(ti3) / float(n_tarn) * 8.0, 0.0)); st_rim.add_vertex(l0)
+				st_rim.set_uv(Vector2(float(ti3 + 1) / float(n_tarn) * 8.0, 0.0)); st_rim.add_vertex(l1)
+				st_rim.set_uv(Vector2(float(ti3) / float(n_tarn) * 8.0, 1.0)); st_rim.add_vertex(b0)
+				st_rim.set_uv(Vector2(float(ti3 + 1) / float(n_tarn) * 8.0, 0.0)); st_rim.add_vertex(l1)
+				st_rim.set_uv(Vector2(float(ti3 + 1) / float(n_tarn) * 8.0, 1.0)); st_rim.add_vertex(b1)
+				st_rim.set_uv(Vector2(float(ti3) / float(n_tarn) * 8.0, 1.0)); st_rim.add_vertex(b0)
+				# Outer skirt dipping -2.2 m into hillside
+				st_rim.set_uv(Vector2(float(ti3) / float(n_tarn) * 8.0, 1.0)); st_rim.add_vertex(b0)
+				st_rim.set_uv(Vector2(float(ti3 + 1) / float(n_tarn) * 8.0, 1.0)); st_rim.add_vertex(b1)
+				st_rim.set_uv(Vector2(float(ti3) / float(n_tarn) * 8.0, 2.0)); st_rim.add_vertex(o0)
+				st_rim.set_uv(Vector2(float(ti3 + 1) / float(n_tarn) * 8.0, 1.0)); st_rim.add_vertex(b1)
+				st_rim.set_uv(Vector2(float(ti3 + 1) / float(n_tarn) * 8.0, 2.0)); st_rim.add_vertex(o1)
+				st_rim.set_uv(Vector2(float(ti3) / float(n_tarn) * 8.0, 2.0)); st_rim.add_vertex(o0)
+			st_rim.generate_normals()
+			var rim_mi := MeshInstance3D.new()
+			rim_mi.name = "BrimstoneBankRim"
+			rim_mi.mesh = st_rim.commit()
+			var s_mat := (_pbr_mats["sulfur_crust"] as StandardMaterial3D).duplicate() as StandardMaterial3D
+			s_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+			rim_mi.material_override = s_mat
+			tarn.add_child(rim_mi)
+			# Irregular milky-turquoise colloidal-sulfur water fan seated flush inside the crust basin
+			var st_w := SurfaceTool.new()
+			st_w.begin(Mesh.PRIMITIVE_TRIANGLES)
+			var ctr_w := Vector3(0.0, 0.08, 0.0)
+			for ti4: int in n_tarn:
+				var nxt4 := (ti4 + 1) % n_tarn
+				var w0: Vector3 = water_pts[ti4] + Vector3(0.0, 0.08, 0.0)
+				var w1: Vector3 = water_pts[nxt4] + Vector3(0.0, 0.08, 0.0)
+				st_w.set_uv(Vector2(0.5, 0.5)); st_w.add_vertex(ctr_w)
+				st_w.set_uv(Vector2(0.5 + w1.x * 0.03, 0.5 + w1.z * 0.03)); st_w.add_vertex(w1)
+				st_w.set_uv(Vector2(0.5 + w0.x * 0.03, 0.5 + w0.z * 0.03)); st_w.add_vertex(w0)
+			st_w.generate_normals()
+			var w_mi := MeshInstance3D.new()
+			w_mi.name = "BrimstoneWaterSheet"
+			w_mi.mesh = st_w.commit()
+			var bw_mat := (_pbr_mats["brimstone_water"] as StandardMaterial3D).duplicate() as StandardMaterial3D
+			bw_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+			w_mi.material_override = bw_mat
+			tarn.add_child(w_mi)
 			_tw_root.add_child(tarn)
 			_place_sp("Twins_BrimstoneTarnSulfurStage", -196.0, -166.0, -0.65, sampler, stats)
 			_place_sp("Twins_ThreeBreathsWindbreakBothy", -182.0, -182.0, -1.15, sampler, stats)
 			_place_sp("TwinsGodshearth_SplitHornAndSulfurSet", -228.0, -162.0, 0.45, sampler, stats)
 			_place_cg(["sulfur_stack", "sulfur_stack", "sulfur_stack", "alkali_keg"], -192.0, -172.0, -0.5, sampler, stats)
-			_living.call("build_steam_or_flame_plume", _tw_root, tx0, ty0 + 0.8, tz0, "sulfur_fume", 5.8, 2.2)
-			_living.call("build_steam_or_flame_plume", _tw_root, tx0 + 8.0, ty0 + 0.8, tz0 - 5.0, "steam", 4.8, 1.5)
+			_living.call("build_steam_or_flame_plume", _tw_root, tx0, tarn_y + 0.8, tz0, "sulfur_fume", 5.8, 2.2)
+			_living.call("build_steam_or_flame_plume", _tw_root, tx0 + 8.0, tarn_y + 0.8, tz0 - 5.0, "steam", 4.8, 1.5)
 			stats["caravan_rigs"] = int(stats["caravan_rigs"]) + int(_living.call(
 				"spawn_moving_convoy", _tw_root, sampler,
 				["two_horns_sinter_convoy", "two_horns_tube_pack", "donkey"],
@@ -843,8 +913,7 @@ func _stage_twins_stop(station_id: String, sampler: RefCounted, stats: Dictionar
 				lava_lgt.position = lp
 				_tw_root.add_child(lava_lgt)
 				_living.call("build_steam_or_flame_plume", _tw_root, lp.x, 4888.4, lp.z, "sulfur_fume", 8.5, 2.5)
-			# Lone rogue guide watching from the high lateral basalt escape bench + panicked pack-mule left behind at the gate
-			_living.call("spawn_guide_or_drover", _tw_root, sampler, "two_horns_guide", -30.0, -44.0, 0.4, 4893.5)
+			# (placeholder stick-figure mannequin removed per owner review)
 			stats["caravan_rigs"] = int(stats["caravan_rigs"]) + int(_living.call(
 				"spawn_halted_caravan", _tw_root, sampler,
 				["two_horns_tube_pack", "donkey"], -36.0, -31.0, 3.6, 0.78, 4890.2, ""
@@ -868,7 +937,7 @@ func _stage_twins_stop(station_id: String, sampler: RefCounted, stats: Dictionar
 			# Hanging blue glacier serac ribs framing the sink + rogue guide disappearing into Guide's Needle
 			for si2: int in range(4):
 				_build_subglacial_steam_cave(-706.0 + float(si2) * 24.0, -1896.0 - float(si2 % 2) * 16.0, float(si2) * 0.8, sampler)
-			_living.call("spawn_guide_or_drover", _tw_root, sampler, "two_horns_guide", -538.0, -1952.0, -2.2)
+			# (placeholder stick-figure mannequin removed per owner review)
 			stats["caravan_rigs"] = int(stats["caravan_rigs"]) + int(_living.call(
 				"spawn_halted_caravan", _tw_root, sampler,
 				["two_horns_tube_pack", "two_horns_sinter_convoy"], -742.0, -1846.0, 6.5, 0.4, NAN, ""

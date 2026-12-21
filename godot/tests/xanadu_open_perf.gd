@@ -185,6 +185,27 @@ func _make_stops() -> void:
 			var e3: Vector3 = dx * Vector3(1150.0, 720.0, -380.0)
 			var t3: Vector3 = dx * Vector3(1050.0, 560.0, 200.0)
 			stops.append(["theodiga", e3, t3])
+	# twins tubes (opt-in, --twins-tubes): inside A1, at the summit skylight, and inside the Hall of the Tally-Marks
+	if OS.get_cmdline_user_args().has("--twins-tubes"):
+		var tt: Variant = scene.get("twins_tubes_mount")
+		if tt != null:
+			var a1e: Dictionary = (tt as Object).call("_find_leg", "a1_e")
+			if not a1e.is_empty():
+				var pts: Array = a1e["pts_scene"]
+				if pts.size() >= 3:
+					var mp: Array = pts[pts.size() / 2]
+					var np: Array = pts[mini(pts.size() - 1, pts.size() / 2 + 1)]
+					stops.append(["twins_a1", Vector3(float(mp[0]), float(mp[1]) + 3.2, float(mp[2])), Vector3(float(np[0]), float(np[1]) + 2.8, float(np[2]))])
+				var sks: Array = a1e.get("skylights", [])
+				if not sks.is_empty():
+					var sk: Dictionary = sks[0]
+					var sp: Array = sk["scene_pos"]
+					stops.append(["twins_skylight", Vector3(float(sp[0]) - 14.0, float(sk["ground_y"]) + 14.0, float(sp[2]) + 12.0), Vector3(float(sp[0]), float(sk["floor_y"]) + 3.0, float(sp[2]))])
+				var hs: Array = a1e.get("halls", [])
+				if not hs.is_empty():
+					var h0: Dictionary = hs[0]
+					var hp: Array = h0["scene_pos"]
+					stops.append(["twins_hall", Vector3(float(hp[0]) - 12.0, float(hp[1]) + 4.0, float(hp[2]) + 10.0), Vector3(float(hp[0]) + 4.0, float(hp[1]) + 2.5, float(hp[2]) - 4.0)])
 
 
 func _process(_dt: float) -> bool:
@@ -794,6 +815,16 @@ func _towns_pending() -> int:
 		if m != null and (m as Object).get("node") == null and not bool((m as Object).get("_failed")) \
 				and float((m as Object).call("distance_to", cg)) < float((m as Object).get("mount_r")):
 			n += 1
+	var tt_m: Variant = scene.get("twins_tubes_mount")
+	if tt_m != null:
+		if bool((tt_m as Object).call("is_busy")):
+			n += 1
+		var tt_mounted: Dictionary = (tt_m as Object).get("mounted")
+		var cam_sc: Vector2 = (tt_m as Object).call("_cam_to_scene2", cg)
+		for L_v: Variant in ((tt_m as Object).get("legs") as Array):
+			var L: Dictionary = L_v
+			if not tt_mounted.has(str(L["id"])) and float((tt_m as Object).call("_leg_distance", L, cam_sc)) < minf(float(L.get("mount_r", 3800.0)), 1800.0):
+				n += 1
 	var tm: Variant = scene.get("theodiga_mount")
 	if tm == null:
 		var anc: Variant = scene.get("anchor")
