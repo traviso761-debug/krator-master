@@ -515,7 +515,7 @@ func _lineup() -> void:
 		var gap := float(r["kR"]) + float(r["lR"]) + 2.0
 		# looking along +rad, the kit's on the left (-tan)
 		var ql := mid - tan * (gap * 0.5)
-		var qr := mid + tan * (gap * 0.5)
+		var qr := mid if r["kpk"] == "" else (mid + tan * (gap * 0.5))
 		var disc := MeshInstance3D.new()
 		var pm := CylinderMesh.new()
 		pm.top_radius = float(r["w"]) * 0.5 - 1.0

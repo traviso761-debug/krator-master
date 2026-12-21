@@ -143,6 +143,41 @@ static func keys_for(spec: PackedStringArray, ns: String = "xa.") -> PackedStrin
 	return out
 
 
+## Register KLPLANT-native species (no legacy kit mesh) as stub hero/mid prototypes so plan()/bake()/adopt() build them normally.
+## Skips any key already present in `by_species`, unknown to `ns`, or marked `keeps_kit`. Returns count registered.
+static func register_native(protos: Dictionary, by_species: Dictionary, keys: PackedStringArray, ns: String = "xa.") -> int:
+	var pfx := _ns_norm(ns)
+	var S := _ns_script(pfx)
+	if S == null:
+		return 0
+	var valid_keys: Array = S.call("keys")
+	var added := 0
+	var mults := [0.84, 1.00, 1.16]
+	for key in keys:
+		if by_species.has(key) or not valid_keys.has(key) or bool(S.call("keeps_kit", key)):
+			continue
+		var pr: Dictionary = S.call("preset", key)
+		if pr.is_empty():
+			continue
+		var hb: Array = pr.get("fit_h", [8.0, 12.0])
+		var rb: Array = pr.get("fit_r", [3.0, 5.0])
+		var Hm := 0.5 * (float(hb[0]) + float(hb[1]))
+		var Rm := 0.5 * (float(rb[0]) + float(rb[1]))
+		var hero_keys: Array = []
+		var mid_keys: Array = []
+		for i in range(mults.size()):
+			var mv := float(mults[i])
+			var hk := "xa_lp|%s|%d|2" % [key, i]
+			var mk := "xa_lp|%s|%d|1" % [key, i]
+			protos[hk] = {"H": Hm * mv, "crown_r": Rm * mv, "parts": []}
+			protos[mk] = {"H": Hm * mv, "crown_r": Rm * mv, "parts": []}
+			hero_keys.append(hk)
+			mid_keys.append(mk)
+		by_species[key] = {"hero": hero_keys, "mid": mid_keys, "lplant_native": true}
+		added += 1
+	return added
+
+
 ## what to bake: [[job_key, pkey, lod, height, kit_tris], ...] for every prototype not yet swapped (read from protos on the
 ## main thread; the worker never touches protos)
 static func plan(protos: Dictionary, by_species: Dictionary, keys: PackedStringArray, ns: String = "xa.", tiers: Array = DEFAULT_TIERS) -> Array:

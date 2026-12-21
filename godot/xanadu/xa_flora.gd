@@ -139,7 +139,9 @@ func setup(p_scene: Node3D, p_ground: RefCounted, p_cam: Camera3D) -> bool:
 			var lt_env := OS.get_environment("KRATOR_LPLANT_TREES")
 			var lt_sp := PackedStringArray(["*"]) if lt_env == "" else lt_env.split(",", false)
 			if lt_env != "0" and not lt_sp.is_empty():
-				var lp_job: Array = Swap.plan(h.get("protos"), h.get("by_species"), Swap.keys_for(lt_sp))
+				var lt_keys := Swap.keys_for(lt_sp)
+				Swap.register_native(h.get("protos"), h.get("by_species"), lt_keys)
+				var lp_job: Array = Swap.plan(h.get("protos"), h.get("by_species"), lt_keys)
 				if not lp_job.is_empty():
 					var t1 := Time.get_ticks_msec()
 					var c0 := int(KLPlantLibS.disk_stats["hits"])
@@ -3109,9 +3111,9 @@ func _in_ring(x: float, z: float) -> bool:
 
 
 const GARDEN_TREES := {
-	"orchard": ["hazeblossom", "wisteria", "silkparasol", "pagodabell"],
-	"shade": ["ginkgo", "lotustrumpet", "silkparasol", "peacockfan"],
-	"tree": ["hazeblossom", "wisteria", "lanterntree", "braidcloud", "peacockfan", "chrysanthemum", "royalmusa"],
+	"orchard": ["hazeblossom", "wisteria", "silkparasol", "pagodabell", "ribbonbirch"],
+	"shade": ["ginkgo", "lotustrumpet", "silkparasol", "peacockfan", "chromaoak", "prismgum"],
+	"tree": ["hazeblossom", "wisteria", "lanterntree", "braidcloud", "peacockfan", "chrysanthemum", "royalmusa", "amethystgiant", "ribbonbirch", "prismgum"],
 }
 
 
@@ -3320,6 +3322,8 @@ func _tree_species(x: float, z: float, y: float, u: float, u2: float) -> String:
 		if belt > 0.2:
 			var bp := smoothstep(0.25, 0.65, Smp.vnoise2(x / 160.0, z / 160.0, 401))
 			if u < (0.18 + 0.32 * bp) * belt * (1.0 - smoothstep(0.5, 0.7, sl)):
+				if by_species.has("swirlpine") and u2 >= 0.76:
+					return "swirlpine"
 				return "mistspruce" if float(Z.get("rain", 0.0)) >= 600.0 else "agatepine"
 		var tl := alpine * (1.0 - smoothstep(0.6, 0.95, alpine))
 		if tl > 0.15 and u < 0.22 * tl * smoothstep(0.2, 0.6, Smp.vnoise2(x / 90.0, z / 90.0, 409)):
@@ -3370,6 +3374,8 @@ func _tree_species(x: float, z: float, y: float, u: float, u2: float) -> String:
 		if arid > 0.36 and sl < 0.46:
 			var p_arid := 0.12 * arid * smoothstep(0.30, 0.74, Smp.vnoise2(x / 150.0, z / 150.0, 331)) * (1.0 - smoothstep(0.28, 0.46, sl))
 			if u <= p_arid:
+				if by_species.has("pompomspire") and u2 >= 0.78:
+					return "pompomspire"
 				return "salinechalice"
 		return ""
 
@@ -3390,6 +3396,8 @@ func _tree_species(x: float, z: float, y: float, u: float, u2: float) -> String:
 	# 4. Hot arid / dry rain-shadow enrichment
 	if has_ext and (arid > 0.32 or float(Z["dry"]) > 0.38):
 		if KRand.unit(ho) < 0.28:
+			if by_species.has("pompomspire") and up_p >= 0.78:
+				return "pompomspire"
 			return "salinechalice" if up_p < 0.58 else ("chrysanthemum" if up_p < 0.86 else "peacockfan")
 
 	var ori_drift := smoothstep(0.30, 0.72, Smp.vnoise2(x / 185.0, z / 185.0, 93))
@@ -3398,27 +3406,44 @@ func _tree_species(x: float, z: float, y: float, u: float, u2: float) -> String:
 		return base
 	var wet_z := float(Z["shore"]) + float(Z["rip"]) + float(Z["chasm"])
 	if float(Z["dry"]) > 0.35:
+		if by_species.has("pompomspire") and up_p >= 0.78:
+			return "pompomspire"
 		if has_ext and up_p < 0.28:
 			return "salinechalice"
 		return "chrysanthemum" if up_p < 0.68 else ("peacockfan" if up_p < 0.90 else "silkparasol")
+	var lp_patch := Smp.vnoise2(x / 210.0, z / 210.0, 521)
 	if wet_z > 0.35:
-		if up_p < 0.30:
+		if up_p < 0.26:
 			return "silkparasol"
-		if up_p < 0.56:
+		if up_p < 0.48:
 			return "pagodabell"
-		if up_p < 0.80:
+		if up_p < 0.68:
 			return "royalmusa"
+		if up_p < 0.82 and by_species.has("ribbonbirch") and lp_patch > 0.42:
+			return "ribbonbirch"
+		if up_p >= 0.82 and by_species.has("amethystgiant") and lp_patch > 0.48:
+			return "amethystgiant"
 		return "peacockfan"
 	# Vale meadows, groves & forest flanks
-	if up_p < 0.30:
+	if up_p < 0.24:
 		return "silkparasol"
-	if up_p < 0.56:
+	if up_p < 0.44:
 		return "peacockfan"
-	if up_p < 0.74:
+	if up_p < 0.58:
 		return "chrysanthemum"
-	if up_p < 0.88:
+	if up_p < 0.68:
 		return "pagodabell"
-	return "royalmusa"
+	if up_p < 0.78:
+		return "royalmusa"
+	if up_p < 0.85 and by_species.has("ribbonbirch"):
+		return "ribbonbirch"
+	if up_p < 0.91 and by_species.has("prismgum"):
+		return "prismgum"
+	if up_p < 0.96 and by_species.has("chromaoak"):
+		return "chromaoak"
+	if by_species.has("amethystgiant"):
+		return "amethystgiant"
+	return "silkparasol"
 
 
 func _cluster_species(x: float, z: float, y: float, u: float, u2: float) -> String:

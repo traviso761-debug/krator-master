@@ -61,7 +61,8 @@ const SPECIES := {
 		"flat": true, "pads": true, "s_bole": true, "pale": true,
 		"bottle": [1.55, 1.25, 1.0],
 		"tropism": Vector3(0.76, 0.52, 0.16), "tropism_e": 0.10,
-		"shader_over": {"trunk_roughness": 0.78}},
+		"leaf_roughness": 0.86,
+		"shader_over": {"trunk_roughness": 0.78, "leaf_specular": 0.26}},
 
 	"opalbark_hero": {"name": "Opal-bark canopy tree", "habit": "spread",
 		"H": [8.6, 12.4], "R": [3.8, 5.6], "rb": [0.36, 0.62], "boughs": 6,
@@ -75,7 +76,8 @@ const SPECIES := {
 		"leaf_irid": Color(1.28, 0.82, 1.44, 0.55),
 		"lean": [24, 40], "bole": 3.8, "forks": 3, "twigs": 2, "droop": -0.02, "lk": 1.35, "puff": 1, "pale": true,
 		"bottle": [1.35, 1.22, 1.12, 1.05, 1.0],
-		"shader_over": {"trunk_roughness": 0.78}},
+		"leaf_roughness": 0.86,
+		"shader_over": {"trunk_roughness": 0.78, "leaf_specular": 0.26}},
 
 	"nacrepagoda": {"name": "Nacre pagoda tree", "habit": "cone",
 		"H": [7.6, 11.2], "R": [2.4, 3.8], "rb": [0.22, 0.36], "stems": 2, "n": 4,
@@ -106,7 +108,7 @@ static func preset(key: String, stage: String = "mature") -> Dictionary:
 	if not bool(S.get("untinted_leaf", false)) and MEAN.has(str(S["card"])):
 		var m: Vector3 = MEAN[str(S["card"])]
 		var t := KLOidong.KLX._mean_lin(S["leaf"])
-		var k := Vector3(clampf(t.x / maxf(m.x, 0.01), 0.25, 3.6), clampf(t.y / maxf(m.y, 0.01), 0.25, 3.6), clampf(t.z / maxf(m.z, 0.01), 0.25, 3.6))
+		var k := Vector3(clampf(t.x / maxf(m.x, 0.01), 0.10, 3.6), clampf(t.y / maxf(m.y, 0.01), 0.10, 3.6), clampf(t.z / maxf(m.z, 0.01), 0.10, 3.6))
 		(pr["shader"] as Dictionary)["leaf_tint"] = Color(k.x, k.y, k.z).linear_to_srgb()
 	return pr
 

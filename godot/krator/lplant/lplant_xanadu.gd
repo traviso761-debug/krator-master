@@ -37,6 +37,13 @@ const MEAN := {
 	"bark.smooth": Vector3(0.390, 0.373, 0.343), "bark.larch": Vector3(0.212, 0.163, 0.136),
 	"bark.cedar.red": Vector3(0.288, 0.150, 0.088), "bark.juniper": Vector3(0.261, 0.193, 0.146),
 	"bark.cherry": Vector3(0.308, 0.138, 0.086),
+	"bark.cord.braided": Vector3(0.171, 0.146, 0.114),
+	"bark.wavy.slate": Vector3(0.231, 0.220, 0.195),
+	"bark.prismgum": Vector3(0.314, 0.214, 0.105),
+	"card.sword": Vector3(0.140, 0.187, 0.120),
+	"card.lace.birch": Vector3(0.644, 0.563, 0.560),
+	"card.prismgum": Vector3(0.061, 0.119, 0.021),
+	"card.leaf.miombo": Vector3(0.408, 0.090, 0.033),
 	# the kit's own hanging-frond sheet (grey, tinted by the kit; LFS: git lfs pull --include=<this path>)
 	"biomes/xanadu/tex/willow.albedo.webp": Vector3(0.515, 0.515, 0.515),
 	# the kit's own barks (xa_flora.gd BARK_PBR; grey but the agate, LFS like the sheet)
@@ -62,6 +69,8 @@ const KBARK := {
 ## the species whose kit tree stays (the owner, 2026-12-16: "the old dawn redwood looks better, we'll keep that one"): a wiring
 ## of KLPLANT into the biome leaves these to the kit; the method still grows them, for the lineup's comparison
 const KEEP_KIT := ["dawnredwood"]
+## KLPLANT-native Xanadu species (no legacy kit mesh; registered by KLPlantSwap.register_native)
+const NATIVE_SPECIES := ["pompomspire", "ribbonbirch", "prismgum", "chromaoak", "amethystgiant", "swirlpine"]
 
 
 static func keeps_kit(key: String) -> bool:
@@ -78,13 +87,15 @@ const KBARK_N := {0: "bark.whorled", 1: "wood.petrified", 2: "bark.bark015", 3: 
 const SPECIES := {
 	"dawnredwood": {"name": "Dawn redwood", "habit": "cone", "H": [30, 48], "R": [5, 8], "rb": [0.9, 1.6],
 		"leaf": [0xd87a30, 0xe08a38, 0xc86a28, 0xe89a48], "bark": [0xa05030, 0xb86038, 0x8a4428],
-		"card": "card.larch", "bset": "bark.cedar.red", "lean": [72, 86], "lmax": 0.16, "cp": 0.9, "n": 18, "droop": -0.05, "lk": 1.0},
+		"card": "card.larch", "bset": "bark.cedar.red", "lean": [72, 86], "lmax": 0.16, "cp": 0.9, "n": 18, "droop": -0.05, "lk": 1.0,
+		"leaf_roughness": 0.90, "leaf_specular": 0.16},
 	"ginkgo": {"name": "Ginkgo", "habit": "spread", "H": [16, 30], "R": [6, 10], "rb": [0.6, 1.1], "boughs": 6,
 		"leaf": [0x9ac040, 0xa8d048, 0x8ab838, 0xb8d058], "bark": [0x8a6a50, 0x7a5a48, 0x9a7a5a],
 		"card": "card.ginkgo", "bset": "bark.larch", "lean": [26, 42], "bole": 1.6, "forks": 3, "twigs": 3, "droop": 0.0, "lk": 0.9, "leader": true},
 	"cloudpine": {"name": "Cloud pine", "habit": "spread", "H": [7, 16], "R": [4, 7], "rb": [0.35, 0.7], "boughs": 6,
 		"leaf": [0x3a6a2e, 0x4a7a34, 0x2e5a28, 0x5a8a3a], "bark": [0xa0522d, 0x8a4a3a, 0xb86a40],
-		"card": "card.pine", "bset": "bark.cedar.red", "lean": [48, 62], "bole": 1.1, "forks": 1, "twigs": 2, "droop": 0.02, "lk": 1.0, "flat": true, "pads": true},
+		"card": "card.pine", "bset": "bark.cedar.red", "lean": [50, 66], "bole": 1.25, "forks": 2, "twigs": 2, "droop": 0.02, "lk": 1.0, "flat": true, "pads": true, "sinuous": true,
+		"leaf_roughness": 0.90, "leaf_specular": 0.16},
 	"topiary": {"name": "Cushion tree", "habit": "stems", "H": [7, 13], "R": [5, 8], "rb": [0.25, 0.45], "boughs": 6,
 		"leaf": [0x6a9a38, 0x7aa840, 0x5a8a34, 0x88b048], "bark": [0x7a6a60, 0x8a7a6a, 0x6a5a58],
 		"card": "card.croptree.glossy", "bset": "bark.smooth", "lean": [16, 30], "bole": 0.8, "forks": 3, "twigs": 3, "droop": 0.0, "lk": 0.8},
@@ -133,7 +144,8 @@ const SPECIES := {
 		"strands": [2, 3, 3.0, 0.5, 0.5, 4], "ribbon_w": 0.4, "hang": true, "lum": 1.3},
 	"wollemi": {"name": "Wollemi pine", "habit": "cone", "H": [18, 30], "R": [3, 5], "rb": [0.35, 0.55], "stems": 3,
 		"leaf": [0x3a6a3a, 0x2e5a30, 0x4a7a44], "bark": [0x7a5040, 0x6a4838, 0x8a5a48],
-		"card": "card.spruce", "bset": "bark.larch", "lean": [60, 78], "lmax": 0.11, "cp": 0.6, "n": 16, "droop": -0.06, "lk": 0.9},
+		"card": "card.spruce", "bset": "bark.larch", "lean": [60, 78], "lmax": 0.11, "cp": 0.6, "n": 16, "droop": -0.06, "lk": 0.9,
+		"leaf_roughness": 0.90, "leaf_specular": 0.16},
 	"lanterntree": {"name": "Lantern tree", "habit": "spread", "H": [5, 10], "R": [3.5, 6], "rb": [0.25, 0.45], "boughs": 5,
 		"leaf": [0x6aa850, 0x7ab858, 0x5a9848, 0x8ac860], "bark": [0x9a8a90, 0x8a7a80, 0xa89aa0],
 		"card": "card.orchard.broad", "bset": "bark.smooth", "lean": [40, 56], "bole": 1.0, "forks": 3, "twigs": 3, "droop": -0.02, "lk": 1.1,
@@ -146,7 +158,8 @@ const SPECIES := {
 		"beards": [10, 16, 1.0, 0.6, 0.13], "bottle": [1.5, 1.35, 1.2, 1.0]},
 	"flamecypress": {"name": "Flame cypress", "habit": "flame", "H": [12, 22], "R": [1.6, 2.6], "rb": [0.3, 0.5],
 		"leaf": [0x3e6a38, 0x4a7a3e, 0x365e34, 0x547e40], "bark": [0x8a5a3a, 0x7a4a34, 0x9a6a44],
-		"card": "card.juniper", "bset": "bark.juniper", "lean": [12, 22], "n": 30, "lk": 1.25},
+		"card": "card.juniper", "bset": "bark.juniper", "lean": [12, 22], "n": 30, "lk": 1.25,
+		"leaf_roughness": 0.90, "leaf_specular": 0.16},
 	"arbutus": {"name": "Strawberry tree", "habit": "spread", "H": [5, 9], "R": [3, 5], "rb": [0.3, 0.5], "boughs": 5,
 		"leaf": [0x2e5a2a, 0x3a6a30, 0x2a5028], "bark": [0xffb898, 0xffc8a8, 0xf0a888],
 		"card": "card.croptree.glossy", "bset": "bark.madrone", "lean": [38, 54], "bole": 0.9, "forks": 3, "twigs": 3, "droop": 0.0, "lk": 1.0,
@@ -162,7 +175,46 @@ const SPECIES := {
 		"card": "card.shelfoak", "bset": "bark.bark_brown_01", "lean": [50, 64], "bole": 1.2, "forks": 4, "twigs": 3, "droop": -0.02, "lk": 1.1},
 	"silverscrub": {"name": "Silver scrub", "habit": "stems", "H": [0.8, 2], "R": [0.8, 1.8], "rb": [0.08, 0.15], "boughs": 7,
 		"leaf": [0xb0bca8, 0xa0ac98, 0xc0ccb8], "bark": [0x7a6a60],
-		"card": "card.sage", "bset": "bark.smooth", "lean": [24, 44], "bole": 0.5, "forks": 2, "twigs": 3, "droop": 0.0, "lk": 1.0, "pale": true},
+		"card": "card.sage", "bset": "bark.smooth", "lean": [24, 44], "bole": 0.5, "forks": 2, "twigs": 3, "droop": 0.0, "lk": 1.0, "pale": true,
+		"leaf_roughness": 0.90, "leaf_specular": 0.16},
+	# --- 6 new KLPLANT-native Xanadu species (no legacy kit mesh; registered via KLPlantSwap.register_native) ---
+	"pompomspire": {"name": "Sunpom spire", "habit": "pompom", "H": [7.5, 13.5], "R": [2.2, 3.6], "rb": [0.22, 0.38],
+		"flare": 2.1, "bset": "bark.cord.braided", "bark": [0x9e7a56, 0x8a6848, 0xb08a64], "btile": 1.5, "bark_con": 1.40,
+		"card": "card.sword", "cells": [0, 2, 4, 6, 8], "leaf": [0x5e8a48, 0x729e56, 0x4c763a, 0x86ad66],
+		"lum": 1.24, "leaf_roughness": 0.90, "leaf_specular": 0.18},
+	"ribbonbirch": {"name": "Silkband birch", "habit": "spread", "H": [14.0, 24.0], "R": [3.6, 5.6], "rb": [0.28, 0.48], "boughs": 4,
+		"bole": 5.2, "lean": [18, 32], "forks": 3, "twigs": 2, "droop": -0.04, "lk": 1.65, "puff": 2, "leader": true,
+		"bset": "bark.marble", "untinted_bark": true, "bark_lift": 1.15, "bark_con": 1.45, "bark_sat": 1.65, "btile": 1.6,
+		"trunk_irid": Color(1.38, 0.96, 1.52, 0.55),
+		"card": "card.lace.birch", "leaf_cells": 1, "leaf_uv_mode": 1, "untinted_leaf": true, "leaf_lift": 1.65,
+		"leaf": [0xffffff, 0xf8f4ff, 0xf4fcff, 0xfff8f4],
+		"leaf_irid": Color(1.32, 0.92, 1.55, 0.72), "pale": true, "leaf_roughness": 0.78, "leaf_specular": 0.38,
+		"shader_over": {"scattering_exposure": 2.85, "edge_scattering_minimum_power": 0.48, "ambient_k": 0.78, "leaf_alpha_scissors_threshold": 0.34}},
+	"prismgum": {"name": "Serpent prismgum", "habit": "serpent", "H": [11.0, 19.0], "R": [6.5, 10.5], "rb": [0.55, 0.95], "boughs": 5,
+		"bole": 1.4, "lean": [44, 62], "forks": 3, "twigs": 3, "droop": -0.06, "lk": 1.48, "puff": 2, "flare": 2.05,
+		"bset": "bark.prismgum", "untinted_bark": true, "bark_lift": 0.90, "bark_con": 1.85, "bark_sat": 2.15, "btile": 1.5,
+		"card": "card.prismgum", "leaf_cells": 1, "hang": true, "leaf": [0x4c8a36, 0x5c9a40, 0x3e7a2e],
+		"lum": 1.18, "leaf_roughness": 0.84, "leaf_specular": 0.24},
+	"chromaoak": {"name": "Chroma oak", "habit": "spread", "H": [16.0, 26.0], "R": [8.5, 13.5], "rb": [0.85, 1.40], "boughs": 7,
+		"bole": 1.35, "lean": [48, 66], "forks": 4, "twigs": 2, "droop": -0.02, "lk": 1.35, "puff": 1, "flare": 2.0,
+		"bset": "bark.wavy.slate", "bark": [0x3c3a44, 0x4a444c, 0x32303a], "bark_con": 1.38, "btile": 2.0,
+		"card": "card.leaf.miombo", "leaf_cells": 1, "untinted_leaf": true, "leaf_lift": 1.18,
+		"leaf": [0xe03a2a, 0xf48a24, 0xc82858, 0xf8c030],
+		"leaf_irid": Color(1.42, 0.70, 1.55, 0.52), "lum": 1.14, "leaf_roughness": 0.84, "leaf_specular": 0.24},
+	"amethystgiant": {"name": "Amethyst hangvine giant", "habit": "spread", "H": [18.0, 28.0], "R": [9.0, 14.0], "rb": [0.95, 1.55], "boughs": 6,
+		"bole": 1.7, "lean": [38, 56], "forks": 3, "twigs": 2, "droop": -0.03, "lk": 1.48, "puff": 2, "flare": 1.85,
+		"bset": "bark.wrung", "bark": [0x7e48a6, 0x9058b8, 0x6a3890], "bark_con": 1.45, "btile": 2.0,
+		"trunk_irid": Color(1.24, 0.86, 1.44, 0.30),
+		"card": "card.broadleaf.cloud",
+		"leaf": [0x7c28a8, 0x9a36c4, 0x621c8e, 0xb848d8],
+		"leaf_irid": Color(1.45, 0.42, 0.92, 0.46), "beards": [7, 11, 0.75, 0.95, 0.18],
+		"lum": 1.32, "leaf_roughness": 0.84, "leaf_specular": 0.24},
+	"swirlpine": {"name": "Swirlbark ribbonpine", "habit": "cone", "H": [20.0, 34.0], "R": [4.2, 6.8], "rb": [0.55, 0.95],
+		"bole": 7.5, "n": 13, "lean": [70, 86], "lmax": 0.24, "cp": 0.68, "droop": -0.05, "lk": 1.22,
+		"bset": "bark.wavy.slate", "bark": [0x6e5e88, 0x7e6878, 0x5c6a7a], "bark_con": 1.95, "bark_sat": 1.85, "btile": 1.5,
+		"trunk_irid": Color(1.32, 0.96, 0.62, 0.36),
+		"card": "card.pine", "leaf": [0x86a034, 0xa8ad34, 0x48704c, 0xc0aa38],
+		"lum": 1.32, "leaf_roughness": 0.90, "leaf_specular": 0.16},
 }
 
 
@@ -205,6 +257,10 @@ static func preset(key: String) -> Dictionary:
 		pr = _flame(S)
 	elif habit == "cone" or habit == "column":
 		pr = _cone(S)
+	elif habit == "pompom":
+		pr = _pompom(S)
+	elif habit == "serpent":
+		pr = _serpent(S)
 	else:
 		pr = _spread(S, habit)
 	pr["name"] = "xa." + key
@@ -214,8 +270,9 @@ static func preset(key: String) -> Dictionary:
 	# a tree's twigs are thicker than a bush's: the far LODs drop wood by the tree's size
 	pr["lod_r_k"] = clampf(lerpf(float(S["H"][0]), float(S["H"][1]), 0.5) / 7.0, 1.0, 4.0)
 	pr["r_root"] = lerpf(float(S["rb"][0]), float(S["rb"][1]), 0.5) * 0.75
-	pr["flare"] = 1.45
+	pr["flare"] = float(S.get("flare", 1.45))
 	pr["leaf"] = S["card"]
+	pr["leaf_cells"] = int(S.get("leaf_cells", 9))
 	pr["bark"] = S["bset"]
 	var bset := str(S["bset"])
 	if KBARK.has(key):
@@ -227,19 +284,36 @@ static func preset(key: String) -> Dictionary:
 		pr["bark_con"] = float(kb[1]) * 1.3
 		# the agate's own colours a third richer (it takes no tint to carry them)
 		pr["bark_sat"] = 1.35 if int(kb[0]) == 1 else 1.0
+	if S.has("bark_n"):
+		pr["bark_n"] = S["bark_n"]
+	if S.has("bark_con"):
+		pr["bark_con"] = float(S["bark_con"])
+	if S.has("bark_sat"):
+		pr["bark_sat"] = float(S["bark_sat"])
 	if S.has("cells"):
 		pr["leaf_cell_list"] = S["cells"]
 	# btile: metres a bark tile spans (the agate's bands are a metre and more, the kit's 4 round its bole)
 	if S.has("btile"):
-		pr["bark_tile"] = S["btile"]
+		pr["bark_tile"] = float(S["btile"])
 	if S.has("ribbon_w"):
 		pr["ribbon_w"] = S["ribbon_w"]
+	if S.has("dome_cap"):
+		pr["dome_cap"] = S["dome_cap"]
 	if S.has("fruit"):
 		pr["fruit"] = (S["fruit"] as Dictionary).duplicate(true)
 	pr["neutral_rand"] = true
 	var pale := bool(S.get("pale", false))
 	var sh: Dictionary = pr.get("shader", {}).duplicate()
-	sh["leaf_tint"] = _tint(str(S["card"]), S["leaf"], 0.25, 3.5)
+	if S.has("leaf_tint_lin"):
+		var ll: Color = S["leaf_tint_lin"]
+		sh["leaf_tint"] = Color(ll.r, ll.g, ll.b).linear_to_srgb()
+	elif bool(S.get("untinted_leaf", false)):
+		var lk_l := float(S.get("leaf_lift", 1.0))
+		sh["leaf_tint"] = Color(lk_l, lk_l, lk_l)
+	else:
+		sh["leaf_tint"] = _tint(str(S["card"]), S["leaf"], 0.10, 3.5)
+	if int(S.get("leaf_uv_mode", 0)) > 0:
+		sh["leaf_uv_mode"] = int(S["leaf_uv_mode"])
 	# hang: every card of the species hangs and its sheet draws the frond stem-up (the kit's willow sheet), where a library
 	# sprig grows tip-up: leaf_flip_v off reads the cell from its top at the card's base (the wind still lifts a card by its
 	# tip); lum: a brightness the shader's shade takes
@@ -249,23 +323,42 @@ static func preset(key: String) -> Dictionary:
 		var k := float(S["lum"])
 		sh["leaf_tint"] = Color((sh["leaf_tint"] as Color).r * k, (sh["leaf_tint"] as Color).g * k, (sh["leaf_tint"] as Color).b * k)
 	# the agate is painted in its own colours: untinted
-	sh["trunk_tint"] = Color.WHITE if bset.ends_with("bark1.albedo.webp") else _tint(bset, S["bark"], 0.3, 3.0)
+	if S.has("bark_tint_lin"):
+		var bl: Color = S["bark_tint_lin"]
+		sh["trunk_tint"] = Color(bl.r, bl.g, bl.b).linear_to_srgb()
+	elif bool(S.get("untinted_bark", false)):
+		var bk_l := float(S.get("bark_lift", 1.0))
+		sh["trunk_tint"] = Color(bk_l, bk_l, bk_l)
+	else:
+		sh["trunk_tint"] = Color.WHITE if bset.ends_with("bark1.albedo.webp") else _tint(bset, S["bark"], 0.3, 3.0)
 	# the kit's bark draws brighter than the Realistic Tree trunk shades it (its bark shader, no crown AO on the bole):
-	# a kit-barked trunk is lifted to read as the kit's, its stripes with it
+	# calibrated under v4 Burley + crevice-AO + cotangent-normal wood shading
 	if KBARK.has(key):
 		var tt: Color = sh["trunk_tint"]
-		# and its colour half again as saturated about its grey, so a lifted bark is not a paler one
 		var g := (tt.r + tt.g + tt.b) / 3.0
-		# (the agate, untinted, only x1.15: lifted further it whitens)
-		var lift := 1.15 if bset.ends_with("bark1.albedo.webp") else 1.7
-		sh["trunk_tint"] = Color((g + (tt.r - g) * 1.5) * lift, (g + (tt.g - g) * 1.5) * lift, (g + (tt.b - g) * 1.5) * lift)
+		var is_agate := bset.ends_with("bark1.albedo.webp")
+		var lift := 1.18 if is_agate else 0.95
+		var sat_k := 1.35 if is_agate else 1.20
+		sh["trunk_tint"] = Color((g + (tt.r - g) * sat_k) * lift, (g + (tt.g - g) * sat_k) * lift, (g + (tt.b - g) * sat_k) * lift)
+	if S.has("leaf_irid"):
+		var li: Color = S["leaf_irid"]
+		sh["leaf_irid"] = Vector4(li.r, li.g, li.b, li.a)
+	if S.has("trunk_irid"):
+		var ti: Color = S["trunk_irid"]
+		sh["trunk_irid"] = Vector4(ti.r, ti.g, ti.b, ti.a)
 	var lt: Color = sh["leaf_tint"]
 	sh["scatter_tint"] = Color(lt.r * 1.08, lt.g * 1.08, lt.b * 1.0)
-	sh["scattering_exposure"] = 2.8 if pale else 1.7
-	sh["edge_scattering_minimum_power"] = 0.4 if pale else 0.3
+	sh["scattering_exposure"] = 2.25 if pale else 1.65
+	sh["edge_scattering_minimum_power"] = 0.34 if pale else 0.26
+	sh["leaf_roughness"] = float(S.get("leaf_roughness", 0.88))
+	sh["leaf_specular"] = float(S.get("leaf_specular", 0.22))
 	# card.blossom's keyed halo (grey stair-steps at alpha 0.4 to 0.85, a tenth of its shown pixels) cut off
 	if str(S["card"]) == "card.blossom":
 		sh["leaf_alpha_scissors_threshold"] = 0.82
+	if S.has("shader_over"):
+		var so: Dictionary = S["shader_over"]
+		for sk: String in so.keys():
+			sh[sk] = so[sk]
 	pr["shader"] = sh
 	pr.erase("bark_tint")
 	pr.erase("tint")
@@ -317,7 +410,9 @@ static func _spread(S: Dictionary, habit: String) -> Dictionary:
 			ax += "[ /(%s + rr(-20,20,%d)) &(rr(%s,%s,%d)) F(%s) B(rr(1.5,1.9,%d), 0) ] " % [_f(360.0 * i / n), 10 * i + 11, _f(float(lean[0])), _f(float(lean[1])), 10 * i + 12, _f(bole * 0.6), 10 * i + 13]
 	else:
 		var bt: Array = S.get("bottle", [])
-		if bt.is_empty():
+		if bool(S.get("sinuous", false)):
+			ax = "F(%s) &(rr(12,20,2)) F(%s) ^(rr(16,26,3)) /(rr(40,90,4)) F(%s) " % [_f(bole * 0.35), _f(bole * 0.35), _f(bole * 0.35)]
+		elif bt.is_empty():
 			ax = "F(%s) F(%s) /(rr(0,360,2)) &(rr(1,5,3)) F(%s) " % [_f(bole * 0.4), _f(bole * 0.3), _f(bole * 0.3)]
 		else:
 			# a bottle bole: the radius factor at each of its points, the bole in as many steps
@@ -337,6 +432,9 @@ static func _spread(S: Dictionary, habit: String) -> Dictionary:
 	var tdroop := "Q(%s) " % _f(droop) if droop != 0.0 else ""
 	var b1 := "F(l) [ +(rr(24,40,1)) &(rr(4,16,2)) B(l*0.72, o+1) ] /(rr(110,150,3)) F(l*0.8) [ -(rr(24,40,4)) &(rr(4,16,5)) B(l*0.7, o+1) ] ^(rr(2,10,6)) B(l*0.82, o+1)"
 	var b2 := "F(l) /(rr(80,140,7)) [ +(rr(28,44,8)) B(l*0.76, o+1) ] [ -(rr(22,38,9)) ^(rr(0,8,10)) B(l*0.8, o+1) ]"
+	if bool(S.get("sinuous", false)):
+		b1 = "F(l*0.38) +(rr(18,30,1)) &(rr(10,18,2)) F(l*0.36) -(rr(22,36,3)) ^(rr(10,18,4)) [ +(rr(24,38,5)) B(l*0.72, o+1) ] /(rr(95,140,6)) F(l*0.34) [ -(rr(22,36,7)) B(l*0.70, o+1) ] B(l*0.76, o+1)"
+		b2 = "F(l*0.38) -(rr(18,30,8)) ^(rr(8,16,9)) F(l*0.36) +(rr(22,36,10)) &(rr(10,18,11)) /(rr(75,130,12)) [ +(rr(24,38,13)) B(l*0.74, o+1) ] [ -(rr(22,36,14)) B(l*0.76, o+1) ]"
 	if not bd.is_empty():
 		b1 = b1.replace("F(l*0.8) [", "F(l*0.8) [ V(l) ] [")
 		b2 = b2.replace("F(l) /(", "F(l) [ V(l) ] /(")
@@ -395,12 +493,12 @@ static func _spread(S: Dictionary, habit: String) -> Dictionary:
 		"angle": 30.0,
 		"tropism": Vector3.UP,
 		"tropism_e": 0.03,
-		"r_tip": 0.005 if Hm < 3.0 else 0.008,
+		"r_tip": clampf(Hm * 0.0010, 0.005, 0.020),
 		"pipe_e": 2.0,
 		"r_max": float(S["rb"][1]),
 		"max_gen": forks + tw + 3,
 		"max_modules": 36000,
-		"bark_tile": 1.2,
+		"bark_tile": 1.8,
 		"leaf_cells": 9,
 		"leaf_aspect": 1.0,
 		"leaf_lift": 0.3,
@@ -454,7 +552,7 @@ static func _flame(S: Dictionary) -> Dictionary:
 		"r_max": float(S["rb"][1]),
 		"max_gen": N + 6,
 		"max_modules": 60000,
-		"bark_tile": 1.2,
+		"bark_tile": 1.8,
 		"leaf_cells": 9,
 		"leaf_aspect": 1.0,
 		"leaf_lift": 0.35,
@@ -495,6 +593,9 @@ static func _cone(S: Dictionary) -> Dictionary:
 	if stems > 1:
 		for i in range(stems):
 			ax += "[ /(%s) &(rr(5,12,%d)) F(1.2) T(1, 0) ] " % [_f(360.0 * i / stems), 40 + i]
+	elif S.has("bole"):
+		var bl := float(S["bole"])
+		ax = "F(%s) F(%s) /(rr(0,360,2)) &(rr(1,4,3)) F(%s) T(1, 0)" % [_f(bl * 0.36), _f(bl * 0.34), _f(bl * 0.30)]
 	else:
 		ax = "F(1.0) F(0.8) /(rr(0,360,2)) T(1, 0)"
 	var node := "F(l) [ &(%s) S(%s, 0) ] /(rr(100,140,2)) [ &(%s) S(%s, 0) ] /(rr(100,140,4)) [ &(%s) S(%s, 0) ] /(rr(20,50,6)) T(l*0.985, o+1)" % [la % 1, sl, la % 3, sl, la % 5, sl]
@@ -503,12 +604,12 @@ static func _cone(S: Dictionary) -> Dictionary:
 		"angle": 30.0,
 		"tropism": Vector3.UP,
 		"tropism_e": 0.06,
-		"r_tip": 0.008,
+		"r_tip": clampf(0.008 * maxf(1.0, Hm / 9.0), 0.008, 0.020),
 		"pipe_e": 2.0,
 		"r_max": float(S["rb"][1]),
 		"max_gen": N + 4,
 		"max_modules": 36000,
-		"bark_tile": 1.2,
+		"bark_tile": 1.8,
 		"leaf_cells": 9,
 		"leaf_aspect": 1.0,
 		"leaf_lift": 0.3,
@@ -529,5 +630,121 @@ static func _cone(S: Dictionary) -> Dictionary:
 		"end": {
 			"T(l,o)": "F(l) L(%s)" % lf,
 			"S(l,o)": "F(l*0.5) L(%s)" % lf,
+		},
+	}
+
+
+## Pom-pom habit: flared S-curved bole rising into a radial 3D sphere of spiky sword-leaf starbursts (Sunpom Spire).
+static func _pompom(S: Dictionary) -> Dictionary:
+	var Hm := lerpf(float(S["H"][0]), float(S["H"][1]), 0.5)
+	var Rm := lerpf(float(S["R"][0]), float(S["R"][1]), 0.5)
+	var lf_a := clampf(Rm * 0.76, 1.25, 2.55)
+	var L0 := "L(rr(%s,%s,20), 0)" % [_f(lf_a * 0.85), _f(lf_a * 1.15)]
+	var L3 := "L(rr(%s,%s,21), 3)" % [_f(lf_a * 0.78), _f(lf_a * 1.08)]
+	var bt := [2.25, 1.50, 1.08, 0.90, 0.80, 0.74, 0.78]
+	var bole := maxf(4.8, Hm * 0.72)
+	var ax := ""
+	var tilts := [8.0, 4.0, -3.0, -6.0, -2.0, 4.0, 3.0]
+	for j in range(bt.size()):
+		ax += "!(%s) &(%.1f) F(%s) " % [_f(float(bt[j])), float(tilts[j]), _f(bole / float(bt.size()))]
+	var spk := maxf(0.55, Rm * 0.42)
+	# Top apex + 4 rings (upper +40 deg x6, inner-mid +64 deg x4, equatorial +88 deg x6, lower skirt +124 deg x6) = 23 spokes
+	ax += "[ &(2) F(%s) %s %s %s ] " % [_f(spk), L0, L3, L3]
+	var rings := [[40.0, 6, 0.0, 1.0], [64.0, 4, 45.0, 0.78], [88.0, 6, 30.0, 1.0], [124.0, 6, 15.0, 0.94]]
+	var sid := 10
+	for rg: Array in rings:
+		var pitch := float(rg[0])
+		var cnt := int(rg[1])
+		var off := float(rg[2])
+		var sk := float(rg[3])
+		for i in range(cnt):
+			sid += 1
+			var yaw := off + 360.0 * float(i) / float(cnt)
+			ax += "[ /(%s + rr(-10,10,%d)) &(%s + rr(-8,8,%d)) F(%s) %s [ +(22) %s ] [ -(22) %s ] ] " % [
+				_f(yaw), sid, _f(pitch), sid + 40, _f(spk * sk), L0, L3, L3
+			]
+	return {
+		"axiom": ax,
+		"angle": 25.0,
+		"tropism": Vector3.UP,
+		"tropism_e": 0.015,
+		"r_tip": clampf(Hm * 0.0022, 0.014, 0.032),
+		"pipe_e": 2.1,
+		"r_max": float(S["rb"][1]),
+		"max_gen": 3,
+		"max_modules": 12000,
+		"bark_tile": float(S.get("btile", 1.5)),
+		"leaf_cells": int(S.get("leaf_cells", 9)),
+		"leaf_aspect": 1.0,
+		"leaf_lift": 0.0,
+		"leaf_out": 0.95,
+		"leaf_fold": 0.14,
+		"leaf_sphere_n": 0.85,
+		"wind_power": 0.10,
+		"rules": {},
+		"end": {},
+	}
+
+
+## Serpent habit: strongly root-flared sinuous trunk splitting into writhing S-wave boughs with drooping lance sprays.
+static func _serpent(S: Dictionary) -> Dictionary:
+	var n := int(S.get("boughs", 5))
+	var lean: Array = S.get("lean", [44, 62])
+	var forks := int(S.get("forks", 3))
+	var tw := int(S.get("twigs", 2))
+	var droop := float(S.get("droop", -0.06))
+	var bole := float(S.get("bole", 1.4))
+	var Hm := lerpf(float(S["H"][0]), float(S["H"][1]), 0.5)
+	var lf_a := clampf(0.34 + 0.032 * Hm, 0.42, 1.45) * float(S.get("lk", 1.0))
+	var LF := "L(rr(%s,%s,20), 1)" % [_f(lf_a * 0.85), _f(lf_a * 1.18)]
+	var tipx := ""
+	for _i in range(int(S.get("puff", 1))):
+		tipx += " " + LF
+	var bt := [1.75, 1.32, 1.05, 0.92]
+	var ax := ""
+	var btw := [14.0, -18.0, 12.0, -8.0]
+	for j in range(bt.size()):
+		ax += "!(%s) +(%.1f) &(%.1f) F(%s) " % [_f(float(bt[j])), float(btw[j]), float(btw[j]) * 0.6, _f(bole / float(bt.size()))]
+	ax += "/(rr(0,360,2)) "
+	for i in range(n):
+		ax += "[ /(%s + rr(-20,20,%d)) &(rr(%s,%s,%d)) B(rr(1.5,1.9,%d), 0) ] " % [
+			_f(360.0 * float(i) / float(maxi(1, n))), 10 * i + 11, _f(float(lean[0])), _f(float(lean[1])), 10 * i + 12, 10 * i + 13
+		]
+	ax += "[ &(rr(12,24,90)) B(1.5, 1) ]"
+	var s1 := "F(l*0.46) +(rr(28,44,1)) ^(rr(10,20,2)) F(l*0.46) -(rr(32,50,3)) &(rr(8,18,4)) [ +(rr(24,38,5)) B(l*0.72, o+1) ] /(rr(90,145,6)) [ -(rr(24,38,7)) B(l*0.74, o+1) ]"
+	var s2 := "F(l*0.50) -(rr(26,42,8)) &(rr(10,20,9)) F(l*0.42) +(rr(28,44,10)) [ +(rr(22,36,11)) B(l*0.75, o+1) ] /(rr(80,130,12)) B(l*0.78, o+1)"
+	return {
+		"axiom": ax,
+		"angle": 32.0,
+		"tropism": Vector3.UP,
+		"tropism_e": 0.02,
+		"r_tip": clampf(Hm * 0.0012, 0.008, 0.022),
+		"pipe_e": 2.0,
+		"r_max": float(S["rb"][1]),
+		"max_gen": forks + tw + 3,
+		"max_modules": 36000,
+		"bark_tile": float(S.get("btile", 2.0)),
+		"leaf_cells": int(S.get("leaf_cells", 1)),
+		"leaf_aspect": 0.95,
+		"leaf_lift": 0.15,
+		"leaf_out": 0.65,
+		"leaf_fold": 0.12,
+		"leaf_sphere_n": 0.55,
+		"wind_power": 0.12,
+		"rules": {
+			"B(l,o)": [
+				{"if": "o < %d" % forks, "p": 0.52, "then": s1},
+				{"if": "o < %d" % forks, "p": 0.48, "then": s2},
+				{"if": "o >= %d" % forks, "then": "Q(%s) C(l*0.78, o)" % _f(droop)},
+			],
+			"C(l,o)": [
+				{"if": "o < %d" % (forks + tw), "p": 0.55, "then": "F(l*0.85) [ &(rr(28,48,13)) %s ] /(137.5) [ +(rr(25,42,14)) C(l*0.72, o+1) ] C(l*0.78, o+1)" % LF},
+				{"if": "o < %d" % (forks + tw), "p": 0.45, "then": "F(l*0.85) [ -(rr(25,42,15)) C(l*0.70, o+1) ] /(137.5) [ ^(rr(20,38,16)) %s ] C(l*0.80, o+1)" % LF},
+				{"if": "o >= %d" % (forks + tw), "then": "F(l*0.85) %s%s" % [LF, tipx]},
+			],
+		},
+		"end": {
+			"B(l,o)": "F(l*0.55) " + LF,
+			"C(l,o)": "F(l*0.55) [ &(rr(35,55,30)) %s ] %s%s" % [LF, LF, tipx],
 		},
 	}

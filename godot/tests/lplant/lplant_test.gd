@@ -791,7 +791,7 @@ func _process(_dt: float) -> bool:
 	ok("every surveyed-biome species (%d) compiles, is deterministic, hits height/crown/LOD/tri/time budgets" % survey_total, survey_total == 31 and survey_bad.is_empty(), str(survey_bad))
 
 	# 5-stage growth progression & normalized silhouette uniqueness across all 7 surveyed namespaces
-	var srv_stg_targets := ["lb.steppe_larch", "ctb.catch_euphrates_poplar", "ctb.catch_dead_poplar", "ctb.bowl_bottle_tree", "ctb.bowl_dragons_blood", "ae.ebad_bristlecone_krummholz", "rf.cloud_beard_lantern", "rr.dalab_cork_cedar", "tb.yuni_homestead_tree", "fb.silica_snag"]
+	var srv_stg_targets := ["lb.steppe_larch", "ctb.catch_euphrates_poplar", "ctb.catch_dead_poplar", "ctb.bowl_bottle_tree", "ctb.bowl_dragons_blood", "ctb.twins_agate_krummholz", "ae.ebad_bristlecone_krummholz", "rf.cloud_beard_lantern", "rr.dalab_cork_cedar", "tb.yuni_homestead_tree", "fb.silica_snag"]
 	var srv_stg_bad: Array = []
 	for fk: String in srv_stg_targets:
 		var hs_a: Array = []
@@ -891,6 +891,41 @@ func _process(_dt: float) -> bool:
 		(db_pr.get("leaf_cell_list", []) as Array) == [0, 2, 4, 6, 8]
 		and float(jun_sh.get("leaf_specular", 1.0)) <= 0.2,
 		"cells=%s jun_spec=%s" % [str(db_pr.get("leaf_cell_list", [])), str(jun_sh.get("leaf_specular", 1.0))])
+
+	# Wind-flagged Twins agate krummholz check
+	var kr_pr: Dictionary = KLPresets.by_name("ctb.twins_agate_krummholz")
+	var kr_b := KLPlant.new(kr_pr).build(KLPlantLib.variant_seed(7, "ctb.twins_agate_krummholz", 0))
+	var kr_ab: AABB = (kr_b["meshes"][0] as ArrayMesh).get_aabb()
+	var kr_sh: Dictionary = kr_pr.get("shader", {})
+	ok("ctb.twins_agate_krummholz is wind-flagged downwind (+X) with matte leaf_specular",
+		absf(kr_ab.end.x) > absf(kr_ab.position.x) * 1.4 and float(kr_sh.get("leaf_specular", 1.0)) <= 0.25,
+		"x=[%.2f, %.2f] spec=%s" % [kr_ab.position.x, kr_ab.end.x, str(kr_sh.get("leaf_specular", 1.0))])
+
+	# Calibrated matte leaf_specular across xa/oi/op namespaces
+	var xa_cp_spec := float((KLPresets.by_name("xa.cloudpine").get("shader", {}) as Dictionary).get("leaf_specular", 1.0))
+	var oi_cd_spec := float((KLPresets.by_name("oi.cedar").get("shader", {}) as Dictionary).get("leaf_specular", 1.0))
+	var op_pk_spec := float((KLPresets.by_name("op.prismkrummholz").get("shader", {}) as Dictionary).get("leaf_specular", 1.0))
+	ok("v3/v4 matte leaf_specular applied to xa.cloudpine, oi.cedar, and op.prismkrummholz",
+		xa_cp_spec <= 0.30 and oi_cd_spec <= 0.30 and op_pk_spec <= 0.30,
+		"xa=%.2f oi=%.2f op=%.2f" % [xa_cp_spec, oi_cd_spec, op_pk_spec])
+
+	# 6 new KLPLANT-native Xanadu species + Swap.register_native unit check
+	var new_xa := ["pompomspire", "ribbonbirch", "prismgum", "chromaoak", "amethystgiant", "swirlpine"]
+	var xa_all_k: Array = KLX.call("keys")
+	var missing_new: Array = []
+	for nk: String in new_xa:
+		if not xa_all_k.has(nk):
+			missing_new.append(nk)
+	var nat_protos := {"existing|2": {"H": 10.0, "crown_r": 4.0, "parts": []}}
+	var nat_bys := {"existing": {"hero": ["existing|2"], "mid": []}}
+	var reg_n := int(Swap.call("register_native", nat_protos, nat_bys, PackedStringArray(["existing", "pompomspire", "swirlpine"]), "xa."))
+	var reg_n2 := int(Swap.call("register_native", nat_protos, nat_bys, PackedStringArray(["existing", "pompomspire", "swirlpine"]), "xa."))
+	ok("6 new Xanadu species present and register_native adds hero/mid stubs idempotently without overwriting existing",
+		missing_new.is_empty() and reg_n == 2 and reg_n2 == 0
+		and (nat_bys["existing"]["hero"] as Array) == ["existing|2"]
+		and (nat_bys["pompomspire"]["hero"] as Array).size() == 3
+		and (nat_bys["pompomspire"]["mid"] as Array).size() == 3,
+		"missing=%s reg=%d/%d" % [str(missing_new), reg_n, reg_n2])
 
 	# Switch safety: unset surveyed switches stay OFF by default while oi/op stay ON
 	var def_survey_on := false

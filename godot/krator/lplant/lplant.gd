@@ -511,21 +511,58 @@ func wood(T: Dictionary, R: Array, lod: Dictionary, buf: Buf) -> void:
 		var start := pts.duplicate()
 		var rad := rr.duplicate()
 		# smooth the trunk-to-bough shoulder at a crotch where primary boughs fork out; free terminal twigs taper cleanly without vanishing
+		var r_end_orig := rad[rad.size() - 1]
 		if bool(has_end_child[i]):
-			rad[rad.size() - 1] = rad[rad.size() - 1] * 0.82
+			rad[rad.size() - 1] = r_end_orig * 0.94
 		else:
-			rad[rad.size() - 1] = rad[rad.size() - 1] * (0.82 if preset.has("dome_cap") else 0.48)
+			rad[rad.size() - 1] = r_end_orig * (0.82 if preset.has("dome_cap") else 0.48)
+		var v_base := v0
 		if p_i >= 0:
 			var pr: PackedFloat32Array = R[p_i]
 			var p_pts: PackedVector3Array = br[p_i]["pts"]
 			var pr_r := pr[mini(int(b["at"]), pr.size() - 1)]
 			var at_end := int(b["at"]) >= p_pts.size() - 1
-			if at_end:
-				rad[0] = minf(pr_r * 0.88, maxf(rad[0] * 1.24, pr_r * 0.52))
 			var d0 := (start[1] - start[0])
 			var sl := d0.length()
-			if sl > 1e-5:
-				start[0] = start[0] - d0 / sl * minf(pr_r * (0.92 if at_end else 0.8), sl * (0.48 if at_end else 0.4))
+			if at_end and int(br[p_i]["o"]) <= 1:
+				var p_prev := p_pts[maxi(0, p_pts.size() - 2)]
+				var p_delta := p_pts[p_pts.size() - 1] - p_prev
+				var p_seg := p_delta.length()
+				var p_tg := (p_delta / p_seg) if p_seg > 1e-5 else Vector3.UP
+				var off_b := minf(pr_r * 0.58, p_seg * 0.48) if p_seg > 1e-5 else 0.0
+				var base_p := start[0] - p_tg * off_b
+				var r_col := minf(pr_r * 0.88, maxf(rad[0] * 1.28, pr_r * 0.62))
+				var r_sh := minf(pr_r * 0.82, maxf(rad[0] * 1.12, pr_r * 0.46))
+				if sl > 1e-5:
+					start[0] = start[0] + (d0 / sl) * minf(pr_r * 0.22, sl * 0.20)
+				rad[0] = r_sh
+				start.insert(0, base_p)
+				rad.insert(0, r_col)
+				v_base = v0 - off_b / tile
+			elif sl > 1e-5:
+				if at_end:
+					rad[0] = minf(pr_r * 0.88, maxf(rad[0] * 1.22, pr_r * 0.52))
+				var off_s := minf(pr_r * (0.85 if at_end else 0.72), sl * (0.42 if at_end else 0.35))
+				start[0] = start[0] - d0 / sl * off_s
+				v_base = v0 - off_s / tile
+		if bool(has_end_child[i]) and start.size() >= 2 and int(b["o"]) <= 1:
+			var e_idx := start.size() - 1
+			var ed := start[e_idx] - start[e_idx - 1]
+			var el := ed.length()
+			if el > 1e-5:
+				var tg_end := ed / el
+				var re := rad[e_idx]
+				start.append(start[e_idx] + tg_end * (0.20 * re))
+				rad.append(re * 0.58)
+				start.append(start[e_idx] + tg_end * (0.38 * re))
+				rad.append(re * 0.14)
+		# recompute cumulative arc-length UVs on finalized collar/dome points so bark flows continuously across forks
+		vs.resize(start.size())
+		var vacc := v_base
+		for j_uv in range(start.size()):
+			if j_uv > 0:
+				vacc += start[j_uv].distance_to(start[j_uv - 1]) / tile
+			vs[j_uv] = vacc
 		var sides := _sides(rad[0], lod["sides"])
 		# whole tiles round the ring, so the bark meets itself at the seam
 		var circ_tiles := maxf(1.0, roundf(TAU * rad[0] / tile))

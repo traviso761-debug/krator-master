@@ -49,12 +49,13 @@ static func _species_table() -> Dictionary:
 			"lean": [40, 62], "bole": 0.80, "forks": 3, "twigs": 1, "droop": -0.04, "lk": 1.42, "lum": 1.28,
 		},
 		"twins_agate_krummholz": {
-			"name": "Agate-bark krummholz", "habit": "spread", "H": [2.5, 3.6], "R": [2.4, 3.5], "rb": [0.16, 0.26], "boughs": 5,
-			"leaf": [0x587c5c, 0x688c6a, 0x4c6e50], "bark": [0xa8765e, 0x94644e, 0xb8846a],
+			"name": "Agate-bark krummholz", "habit": "krumm", "H": [2.5, 3.6], "R": [2.2, 3.4], "rb": [0.16, 0.26], "boughs": 5,
+			"leaf": [0x4c7450, 0x5c845e, 0x3e6442], "bark": [0xa8765e, 0x94644e, 0xb8846a],
 			"card": "card.krummholz",
 			"bset": "core/materials/library/rock.opal.matrix/albedo.jpg", "bark_n": "rock.opal.matrix",
-			"bark_con": 1.45, "bark_sat": 1.18, "bark_tint_lin": Color(0.84, 0.64, 0.52),
-			"lean": [62, 78], "bole": 0.45, "forks": 2, "twigs": 2, "droop": -0.02, "lk": 1.25, "pads": true, "flat": true, "lum": 1.25,
+			"btile": 1.8, "bark_con": 1.55, "bark_sat": 1.25, "bark_tint_lin": Color(0.88, 0.66, 0.50),
+			"lean": [26, 46], "bole": 1.45, "forks": 2, "twigs": 1, "droop": -0.02, "lk": 1.25, "pads": true, "flat": true, "lum": 1.18,
+			"leaf_roughness": 0.90, "shader_over": {"leaf_specular": 0.16},
 		},
 		"wall_pass_furlarch": {
 			"name": "Pass furlarch", "habit": "cone", "H": [6.8, 9.6], "R": [2.4, 3.5], "rb": [0.24, 0.38],
