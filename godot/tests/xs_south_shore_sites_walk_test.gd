@@ -89,7 +89,7 @@ func _initialize() -> void:
 	south_mount = XaSouthSitesMount.new()
 	south_mount.set("auto", false)
 	var ss_ok := bool(south_mount.call("setup", region, anchor, table))
-	ok("XaSouthSitesMount setup all 8 island & south-shore sites", ss_ok and (south_mount.get("sites") as Array).size() == 8,
+	ok("XaSouthSitesMount setup all 10 island & south-shore sites", ss_ok and (south_mount.get("sites") as Array).size() == 10,
 		"sites=%d cuts=%d" % [(south_mount.get("sites") as Array).size(), (south_mount.get("cut_records") as Array).size()])
 
 	var all_cuts: Array = (region.get("town_cuts") as Array).duplicate()
@@ -257,6 +257,10 @@ func _run_audits() -> void:
 			[[-1.5, 92], [-1.5, 60], [0, 48], [0, 24], [-12, 24]]],
 		["march_south", "South Watch Fort: Contour Gold March Highway -> Fortress Ward -> East Gate",
 			[[-132, 2], [-88, 0], [-40, 0], [0, 0], [56, 0], [98, 0]]],
+		["strongwall", "Strongwall: West Approach -> Toll Gate -> Fortress Courtyard -> East Road",
+			[[-132, 2], [-88, 0], [-40, 0], [0, 0], [56, 0], [98, 0]]],
+		["tempest", "House of the Tempest: Barbican Approach -> Main Gate -> Outer Muster Court",
+			[[0, 198], [0, 165], [0, 136], [0, 108]]],
 	]
 
 	var only_site := ""
@@ -284,6 +288,17 @@ func _run_audits() -> void:
 			mounted_checked[skey] = true
 			await physics_frame
 			await physics_frame
+		if skey in ["strongwall", "tempest"]:
+			var pad_xf: Transform3D = S["xf"]
+			var datum_y: float = float(S["datum_y"])
+			var p_c: Vector3 = pad_xf * Vector3.ZERO
+			var pad_h: float = float(region.call("height_at", p_c.x, p_c.z))
+			ok("%s pad centre on cut ground (<= 0.5 m)" % skey, absf(pad_h - datum_y) <= 0.5,
+				"ground=%.2f datum=%.2f diff=%.2f" % [pad_h, datum_y, pad_h - datum_y])
+			var p_far: Vector3 = pad_xf * Vector3(900.0, 0.0, 900.0)
+			var far_h: float = float(region.call("height_at", p_far.x, p_far.z))
+			ok("Negative: %s point 1.27 km off-pad is off datum (> 2.0 m)" % skey, absf(far_h - datum_y) > 2.0,
+				"far_ground=%.2f datum=%.2f diff=%.2f" % [far_h, datum_y, far_h - datum_y])
 		var res := await _walk_route(S["xf"] as Transform3D, pts)
 		ok("Walk [%s]" % label,
 			bool(res["reached"]) and int(res["floor_ticks"]) > 10,

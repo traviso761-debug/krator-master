@@ -205,6 +205,15 @@ func build(parent: Node3D, city: KratorMultikitCity, ext_height: Callable = Call
 	st["stations"] = _build_stations(parent, h_fn)
 	st["setpieces"] = _build_setpieces(parent, h_fn)
 	st["lamps"] = _build_lamp_posts(parent, h_fn)
+	var has_spoke := false
+	for L_sv: Variant in bldg_lots:
+		if (L_sv as Dictionary).has("spoke"):
+			has_spoke = true
+			break
+	if has_spoke:
+		st["spoke_recolored"] = recolor_spoke_lots(parent, bldg_lots)
+	if site_id == "tempest":
+		st["barbican_fixed"] = _fix_tempest_barbican(parent)
 	st["build_ms"] = Time.get_ticks_msec() - t0
 	stats = st
 	return st
@@ -771,6 +780,328 @@ static func _append_box_full(st: SurfaceTool, center_xz: Vector3, basis: Basis, 
 		st.set_uv(Vector2(0.0, 0.0)); st.add_vertex(p0)
 		st.set_uv(Vector2(u_len, v_len)); st.add_vertex(p2)
 		st.set_uv(Vector2(0.0, v_len)); st.add_vertex(p3)
+
+
+static func _spoke_target(spoke: String) -> Color:
+	if spoke == "violet":
+		return Color(0.416, 0.227, 0.541, 1.0) # #6a3a8a (Order of the Violet Storm)
+	if spoke == "turquoise":
+		return Color(0.165, 0.604, 0.580, 1.0) # #2a9a94 (Iridescent Order)
+	return Color.WHITE
+
+
+static func _remap_red_to_spoke(c: Color, target: Color) -> Color:
+	# Strict crimson/red filter (c.r > 1.85*g, 1.65*b) preserves gold roofs (g ~ 0.7*r) and warm grey stone
+	if c.r > c.g * 1.85 and c.r > c.b * 1.65 and c.r > 0.14:
+		var lum := clampf(c.r * 0.65 + c.g * 0.25 + c.b * 0.10, 0.04, 1.0)
+		var mx := maxf(target.r, maxf(target.g, target.b))
+		return Color(target.r * lum / mx, target.g * lum / mx, target.b * lum / mx, c.a)
+	return c
+
+
+## Recolor red-dominant vertex colors and BaseMaterial3D albedo tints on single-variant
+## Qiblai / Tempest lots tagged with `spoke` ("violet" or "turquoise").
+static func recolor_spoke_lots(parent: Node3D, lots: Array) -> int:
+	var bldgs := parent.get_node_or_null("Buildings")
+	if bldgs == null:
+		return 0
+	var spoke_prefixes := {}
+	for L_v: Variant in lots:
+		var L: Dictionary = L_v
+		var sp := str(L.get("spoke", ""))
+		if sp == "":
+			continue
+		var pfx := ("%s:%s#%d" % [str(L.get("kit", "xanadu")), str(L.get("key", "")), int(L.get("v", 0))]).validate_node_name()
+		spoke_prefixes[pfx] = sp
+	if spoke_prefixes.is_empty():
+		return 0
+
+	var recolored := 0
+	for n: Node in bldgs.find_children("*", "MultiMeshInstance3D", true, false):
+		var mmi := n as MultiMeshInstance3D
+		if mmi.multimesh == null or not (mmi.multimesh.mesh is ArrayMesh):
+			continue
+		var spoke := ""
+		for pfx_v: Variant in spoke_prefixes.keys():
+			var pfx := str(pfx_v)
+			if mmi.name.begins_with(pfx + "_s") or mmi.name == pfx:
+				spoke = str(spoke_prefixes[pfx_v])
+				break
+		if spoke == "":
+			continue
+		var target := _spoke_target(spoke)
+		var src_mesh := mmi.multimesh.mesh as ArrayMesh
+		var new_mesh: ArrayMesh = null
+		for si in range(src_mesh.get_surface_count()):
+			var mat := src_mesh.surface_get_material(si)
+			var is_metallic_gold := mat is BaseMaterial3D and (mat as BaseMaterial3D).metallic >= 0.30
+			var mat_changed := false
+			if not is_metallic_gold and mat is BaseMaterial3D:
+				var bm := mat as BaseMaterial3D
+				var ac := bm.albedo_color
+				if ac.r > ac.g * 1.85 and ac.r > ac.b * 1.65 and ac.r > 0.14:
+					var dup_bm := bm.duplicate() as BaseMaterial3D
+					dup_bm.albedo_color = _remap_red_to_spoke(ac, target)
+					mat = dup_bm
+					mat_changed = true
+			var arrs := src_mesh.surface_get_arrays(si)
+			var vc_changed := false
+			if not is_metallic_gold and not arrs.is_empty() and arrs[Mesh.ARRAY_COLOR] is PackedColorArray:
+				var vc := (arrs[Mesh.ARRAY_COLOR] as PackedColorArray).duplicate()
+				for i in range(vc.size()):
+					var rc := _remap_red_to_spoke(vc[i], target)
+					if rc != vc[i]:
+						vc[i] = rc
+						vc_changed = true
+				if vc_changed:
+					arrs[Mesh.ARRAY_COLOR] = vc
+			if mat_changed or vc_changed:
+				if new_mesh == null:
+					new_mesh = ArrayMesh.new()
+					# Copy untouched earlier surfaces if any
+					for psi in range(si):
+						var pa := src_mesh.surface_get_arrays(psi)
+						if not pa.is_empty():
+							new_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, pa)
+							new_mesh.surface_set_material(psi, src_mesh.surface_get_material(psi))
+				if not arrs.is_empty():
+					new_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrs)
+					new_mesh.surface_set_material(si, mat)
+					recolored += 1
+			elif new_mesh != null and not arrs.is_empty():
+				new_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrs)
+				new_mesh.surface_set_material(si, mat)
+		if new_mesh != null:
+			var mm_dup := mmi.multimesh.duplicate() as MultiMesh
+			mm_dup.mesh = new_mesh
+			mmi.multimesh = mm_dup
+	return recolored
+
+
+## Replace Tempest's side-opening barbican (in `xa_tempest_outer`, `|x| <= 28, z >= 137`)
+## with a solid-flanked, straight front-opening barbican gatehouse aligned with the approach road.
+func _fix_tempest_barbican(parent: Node3D) -> int:
+	var bldgs := parent.get_node_or_null("Buildings")
+	if bldgs == null:
+		return 0
+	var pfx := ("tempest:xa_tempest_outer#0").validate_node_name()
+	var clipped_tris := 0
+	for n: Node in bldgs.find_children("*", "MultiMeshInstance3D", true, false):
+		var mmi := n as MultiMeshInstance3D
+		if mmi.multimesh == null or not (mmi.multimesh.mesh is ArrayMesh):
+			continue
+		if not (mmi.name.begins_with(pfx + "_s") or mmi.name == pfx):
+			continue
+		var src_mesh := mmi.multimesh.mesh as ArrayMesh
+		var new_mesh: ArrayMesh = null
+		for si in range(src_mesh.get_surface_count()):
+			var arrs := src_mesh.surface_get_arrays(si)
+			if arrs.is_empty() or not (arrs[Mesh.ARRAY_VERTEX] is PackedVector3Array):
+				continue
+			var verts := arrs[Mesh.ARRAY_VERTEX] as PackedVector3Array
+			var hits := false
+			for v: Vector3 in verts:
+				if absf(v.x) <= 28.0 and v.z >= 137.0:
+					hits = true
+					break
+			var out_arrs: Array = arrs
+			var surf_dropped := 0
+			if hits:
+				var idx_v: Variant = arrs[Mesh.ARRAY_INDEX]
+				if idx_v is PackedInt32Array and (idx_v as PackedInt32Array).size() >= 3:
+					var idxs := idx_v as PackedInt32Array
+					var keep := PackedInt32Array()
+					keep.resize(idxs.size())
+					var kn := 0
+					var ti := 0
+					while ti + 2 < idxs.size():
+						var i0 := idxs[ti]
+						var i1 := idxs[ti + 1]
+						var i2 := idxs[ti + 2]
+						var c := (verts[i0] + verts[i1] + verts[i2]) / 3.0
+						if absf(c.x) <= 28.0 and c.z >= 137.0:
+							surf_dropped += 1
+						else:
+							keep[kn] = i0; keep[kn + 1] = i1; keep[kn + 2] = i2
+							kn += 3
+						ti += 3
+					if surf_dropped > 0:
+						keep.resize(kn)
+						out_arrs = arrs.duplicate()
+						out_arrs[Mesh.ARRAY_INDEX] = keep
+				else:
+					# Non-indexed triangle list
+					var n_verts := verts.size()
+					var keep_mask := PackedByteArray()
+					keep_mask.resize(n_verts)
+					var ti := 0
+					while ti + 2 < n_verts:
+						var c := (verts[ti] + verts[ti + 1] + verts[ti + 2]) / 3.0
+						if absf(c.x) <= 28.0 and c.z >= 137.0:
+							surf_dropped += 1
+						else:
+							keep_mask[ti] = 1; keep_mask[ti + 1] = 1; keep_mask[ti + 2] = 1
+						ti += 3
+					if surf_dropped > 0:
+						var kept_v := PackedVector3Array()
+						for vi in range(n_verts):
+							if keep_mask[vi] == 1:
+								kept_v.append(verts[vi])
+						out_arrs = arrs.duplicate()
+						out_arrs[Mesh.ARRAY_VERTEX] = kept_v
+						for ai in [Mesh.ARRAY_NORMAL, Mesh.ARRAY_COLOR, Mesh.ARRAY_TEX_UV, Mesh.ARRAY_TEX_UV2, Mesh.ARRAY_TANGENT]:
+							if out_arrs[ai] == null:
+								continue
+							if ai == Mesh.ARRAY_TANGENT and out_arrs[ai] is PackedFloat32Array:
+								var src_t := out_arrs[ai] as PackedFloat32Array
+								var dst_t := PackedFloat32Array()
+								for vi in range(n_verts):
+									if keep_mask[vi] == 1:
+										var o := vi * 4
+										dst_t.append(src_t[o]); dst_t.append(src_t[o + 1]); dst_t.append(src_t[o + 2]); dst_t.append(src_t[o + 3])
+								out_arrs[ai] = dst_t
+							elif out_arrs[ai] is PackedVector3Array:
+								var sv3 := out_arrs[ai] as PackedVector3Array
+								var dv3 := PackedVector3Array()
+								for vi in range(n_verts):
+									if keep_mask[vi] == 1:
+										dv3.append(sv3[vi])
+								out_arrs[ai] = dv3
+							elif out_arrs[ai] is PackedVector2Array:
+								var sv2 := out_arrs[ai] as PackedVector2Array
+								var dv2 := PackedVector2Array()
+								for vi in range(n_verts):
+									if keep_mask[vi] == 1:
+										dv2.append(sv2[vi])
+								out_arrs[ai] = dv2
+							elif out_arrs[ai] is PackedColorArray:
+								var svc := out_arrs[ai] as PackedColorArray
+								var dvc := PackedColorArray()
+								for vi in range(n_verts):
+									if keep_mask[vi] == 1:
+										dvc.append(svc[vi])
+								out_arrs[ai] = dvc
+			clipped_tris += surf_dropped
+			if surf_dropped > 0 or new_mesh != null:
+				if new_mesh == null:
+					new_mesh = ArrayMesh.new()
+					for psi in range(si):
+						var pa := src_mesh.surface_get_arrays(psi)
+						if not pa.is_empty():
+							new_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, pa)
+							new_mesh.surface_set_material(psi, src_mesh.surface_get_material(psi))
+				var out_verts: PackedVector3Array = out_arrs[Mesh.ARRAY_VERTEX]
+				var out_idx_v: Variant = out_arrs[Mesh.ARRAY_INDEX]
+				var has_tris := (out_idx_v is PackedInt32Array and (out_idx_v as PackedInt32Array).size() >= 3) or (not (out_idx_v is PackedInt32Array) and out_verts.size() >= 3)
+				if has_tris:
+					var new_si := new_mesh.get_surface_count()
+					new_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, out_arrs)
+					new_mesh.surface_set_material(new_si, src_mesh.surface_get_material(si))
+		if new_mesh != null:
+			if new_mesh.get_surface_count() == 0:
+				mmi.visible = false
+			else:
+				var mm_dup := mmi.multimesh.duplicate() as MultiMesh
+				mm_dup.mesh = new_mesh
+				mmi.multimesh = mm_dup
+
+	# Build solid-flanked, front-opening barbican centered at x=0, z=162.0
+	var mats: Dictionary = XaPbrMaterials.get_palette()
+	var mat_plinth: Material = mats.get("terrace_stone", mats.get("slate_wall")) as Material
+	var mat_wall := StandardMaterial3D.new()
+	mat_wall.albedo_color = Color(0.80, 0.81, 0.79)
+	mat_wall.roughness = 0.88
+	mat_wall.metallic = 0.0
+	var mat_coping := StandardMaterial3D.new()
+	mat_coping.albedo_color = Color(0.56, 0.56, 0.55)
+	mat_coping.roughness = 0.90
+	mat_coping.metallic = 0.0
+
+	var st_plinth := SurfaceTool.new(); st_plinth.begin(Mesh.PRIMITIVE_TRIANGLES)
+	if mat_plinth != null: st_plinth.set_material(mat_plinth)
+	var st_wall := SurfaceTool.new(); st_wall.begin(Mesh.PRIMITIVE_TRIANGLES); st_wall.set_material(mat_wall)
+	var st_cap := SurfaceTool.new(); st_cap.begin(Mesh.PRIMITIVE_TRIANGLES); st_cap.set_material(mat_coping)
+
+	var y0 := _datum_m
+	var y_pl := y0 + 1.0
+	var y_top := y0 + 6.0
+
+	# Helper closure via local arrays for clean wall runs + merlons
+	var wall_runs := [
+		[-26.0, 146.75, 2.0, 30.5, true],   # left solid flank (z: 131.5 .. 162.0)
+		[26.0, 146.75, 2.0, 30.5, true],    # right solid flank (z: 131.5 .. 162.0)
+		[-15.9, 162.0, 22.2, 2.0, false],   # front left wing (x: -27.0 .. -4.8)
+		[15.9, 162.0, 22.2, 2.0, false],    # front right wing (x: +4.8 .. +27.0)
+	]
+	for wr: Array in wall_runs:
+		var wx := float(wr[0]); var wz := float(wr[1]); var ww := float(wr[2]); var wd := float(wr[3])
+		var along_z := bool(wr[4])
+		_append_box_full(st_plinth, Vector3(wx, 0.0, wz), Basis.IDENTITY, ww + 0.16, wd + 0.16, y0 - 0.5, y_pl, 0.0)
+		_append_box_full(st_wall, Vector3(wx, 0.0, wz), Basis.IDENTITY, ww, wd, y_pl, y_top, 0.0)
+		_append_box_full(st_cap, Vector3(wx, 0.0, wz), Basis.IDENTITY, ww + 0.18, wd + 0.18, y_top, y_top + 0.25, 0.0)
+		if along_z:
+			var mz := wz - wd * 0.5 + 1.3
+			while mz <= wz + wd * 0.5 - 1.0:
+				var mx := wx - 0.55 if wx < 0.0 else wx + 0.55
+				_append_box_full(st_wall, Vector3(mx, 0.0, mz), Basis.IDENTITY, 0.72, 1.35, y_top + 0.25, y_top + 1.35, 0.0)
+				_append_box_full(st_cap, Vector3(mx, 0.0, mz), Basis.IDENTITY, 0.82, 1.45, y_top + 1.35, y_top + 1.50, 0.0)
+				mz += 2.6
+		else:
+			var mx2 := wx - ww * 0.5 + 1.3
+			while mx2 <= wx + ww * 0.5 - 1.0:
+				_append_box_full(st_wall, Vector3(mx2, 0.0, wz + 0.55), Basis.IDENTITY, 1.35, 0.72, y_top + 0.25, y_top + 1.35, 0.0)
+				_append_box_full(st_cap, Vector3(mx2, 0.0, wz + 0.55), Basis.IDENTITY, 1.45, 0.82, y_top + 1.35, y_top + 1.50, 0.0)
+				mx2 += 2.6
+
+	# Twin gatehouse piers straddling the central road at x=+-5.6, z=162.0 (9.0 m clear portal x in [-4.5, +4.5])
+	for sx: float in [-1.0, 1.0]:
+		var px := sx * 5.9
+		_append_box_full(st_plinth, Vector3(px, 0.0, 162.0), Basis.IDENTITY, 3.0, 3.4, y0 - 0.5, y_pl, 0.0)
+		_append_box_full(st_wall, Vector3(px, 0.0, 162.0), Basis.IDENTITY, 2.8, 3.2, y_pl, y0 + 8.4, 0.0)
+		_append_box_full(st_cap, Vector3(px, 0.0, 162.0), Basis.IDENTITY, 3.05, 3.45, y0 + 8.4, y0 + 8.7, 0.0)
+		for cx: float in [-1.0, 1.0]:
+			for cz: float in [-1.0, 1.0]:
+				_append_box_full(st_wall, Vector3(px + cx * 0.95, 0.0, 162.0 + cz * 1.1), Basis.IDENTITY, 0.78, 0.78, y0 + 8.7, y0 + 9.75, 0.0)
+				_append_box_full(st_cap, Vector3(px + cx * 0.95, 0.0, 162.0 + cz * 1.1), Basis.IDENTITY, 0.88, 0.88, y0 + 9.75, y0 + 9.90, 0.0)
+
+	# Overhead gate lintel & battlement parapet (clear height 5.6 m)
+	_append_box_full(st_wall, Vector3(0.0, 0.0, 162.0), Basis.IDENTITY, 9.2, 2.6, y0 + 5.6, y0 + 7.4, 0.0)
+	_append_box_full(st_cap, Vector3(0.0, 0.0, 162.0), Basis.IDENTITY, 9.5, 2.85, y0 + 7.4, y0 + 7.65, 0.0)
+	for lx: float in [-3.4, -1.7, 0.0, 1.7, 3.4]:
+		_append_box_full(st_wall, Vector3(lx, 0.0, 162.85), Basis.IDENTITY, 0.95, 0.72, y0 + 7.65, y0 + 8.7, 0.0)
+		_append_box_full(st_cap, Vector3(lx, 0.0, 162.85), Basis.IDENTITY, 1.05, 0.82, y0 + 8.7, y0 + 8.85, 0.0)
+
+	var barb := Node3D.new()
+	barb.name = "TempestFrontBarbican"
+	for pair: Array in [[st_plinth, "BarbicanPlinth"], [st_wall, "BarbicanWalls"], [st_cap, "BarbicanCoping"]]:
+		var st_i := pair[0] as SurfaceTool
+		st_i.generate_normals()
+		var mi := MeshInstance3D.new()
+		mi.name = str(pair[1])
+		mi.mesh = st_i.commit()
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		barb.add_child(mi)
+
+	# Simple box colliders on side walls & front wings (x in [-4.5, +4.5] portal stays clear & walkable)
+	var body := StaticBody3D.new()
+	body.name = "BarbicanBody"
+	for wr: Array in wall_runs:
+		var cs := CollisionShape3D.new()
+		var bs := BoxShape3D.new()
+		bs.size = Vector3(float(wr[2]), 6.5, float(wr[3]))
+		cs.shape = bs
+		cs.position = Vector3(float(wr[0]), y0 + 3.0, float(wr[1]))
+		body.add_child(cs)
+	for sx: float in [-1.0, 1.0]:
+		var cs_p := CollisionShape3D.new()
+		var bs_p := BoxShape3D.new()
+		bs_p.size = Vector3(2.8, 8.6, 3.2)
+		cs_p.shape = bs_p
+		cs_p.position = Vector3(sx * 5.9, y0 + 4.3, 162.0)
+		body.add_child(cs_p)
+	barb.add_child(body)
+	parent.add_child(barb)
+	return clipped_tris
 
 
 static func _append_oriented_box(st: SurfaceTool, center: Vector3, basis: Basis, w: float, h: float, d: float) -> void:

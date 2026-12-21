@@ -24,6 +24,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 DRAWN_DIR = ROOT / "godot" / "data" / "xanadu-drawn"
 KIT_DIR = ROOT / "godot" / "data" / "xanadu-lake" / "kits"
+GLOBAL_KIT_DIR = ROOT / "godot" / "data" / "kits"
 OUT_DIR = ROOT / "godot" / "data" / "south-sites"
 LAKE_LVL = -520.0
 PI = math.pi
@@ -77,9 +78,14 @@ class DrawnGroundSampler:
 class KitCatalog:
     def __init__(self) -> None:
         self.protos: dict[str, dict[str, dict]] = {}
-        for p in sorted(KIT_DIR.glob("*.glb.json")):
-            doc = json.loads(p.read_text(encoding="utf-8"))
-            self.protos[doc["kitId"]] = doc["prototypes"]
+        for d in (KIT_DIR, GLOBAL_KIT_DIR):
+            if not d.exists():
+                continue
+            for p in sorted(d.glob("*.glb.json")):
+                doc = json.loads(p.read_text(encoding="utf-8"))
+                kid = doc["kitId"]
+                if kid not in self.protos:
+                    self.protos[kid] = doc["prototypes"]
 
     def spec(self, kit: str, key: str, v: int = 0) -> dict:
         if kit not in self.protos:
@@ -138,7 +144,7 @@ def write_ground_cut(site_id: str, pin_x: float, pin_z: float, half: float, step
         "mask_zones": mask_zones,
         "edge_fade": edge_fade,
     }
-    (OUT_DIR / f"{site_id}-ground.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
+    (OUT_DIR / f"{site_id}-ground.json").write_text(json.dumps(meta, indent=2), encoding="utf-8", newline="\n")
     (OUT_DIR / f"{site_id}-ground.bin").write_bytes(bytes(buf))
     return meta
 
@@ -1122,11 +1128,14 @@ def build_beacon(G: DrawnGroundSampler, cat: KitCatalog) -> dict:
 # 7 & 8. WEST WATCH FORT (`smarchw0001`) & SOUTH WATCH FORT (`smarchs0001`)
 # ==============================================================================
 def build_watch_fort(G: DrawnGroundSampler, cat: KitCatalog, site_key: str, table_id: str, title: str,
-                     px: float, pz: float, y_plat: float, is_march_fort: bool) -> dict:
+                     px: float, pz: float, y_plat: float, is_march_fort: bool,
+                     fort_ry: float = PI * 0.5, revet_z: float = 86.0) -> dict:
     half = 220.0
     step = 4.0
     rx_p = 108.0 if is_march_fort else 86.0
     rz_p = 94.0 if is_march_fort else 84.0
+    if is_march_fort and abs(fort_ry) < 0.01:
+        rx_p, rz_p = 114.0, 102.0
 
     def h_fn(lx: float, lz: float) -> float:
         nat = G.h(px + lx, pz + lz)
@@ -1200,33 +1209,47 @@ def build_watch_fort(G: DrawnGroundSampler, cat: KitCatalog, site_key: str, tabl
             {"name": "WestWatchSignalFire", "x": 28.0, "y": y_plat + 5.2, "z": -34.0, "color": [1.0, 0.72, 0.34], "energy": 3.0, "range": 54.0}
         ]
     else:
-        # SOUTH WATCH FORT (`smarchs0001`, y = -288.0 m): Grand Gold March Road Fortress (`xa_fort_march`, rotated E-W along the level -288 m contour!)
-        put("ms.fort_march", "xanadu-citadel", "xa_fort_march", 0.0, 0.0, PI * 0.5, y_plat, walk_through=True)
-        # Battered dressed-stone retaining revetment supporting the south downslope bench edge (z = +86)
-        masonry.append({"x": 0.0, "z": 86.0, "w": 196.0, "d": 4.2, "y0": y_plat - 42.0, "y1": y_plat + 0.1, "batter": 0.12, "mat": "terrace_stone"})
-        put("ms.outpost_w", "xanadu-citadel", "xa_fort_post", -114.0, -28.0, PI * 0.5, y_plat)
+        # Grand Gold March Road Fortress (`xa_fort_march`)
+        put("ms.fort_march", "xanadu-citadel", "xa_fort_march", 0.0, 0.0, fort_ry, y_plat, walk_through=True)
+        # Battered dressed-stone retaining revetment supporting the downslope bench edge
+        masonry.append({"x": 0.0, "z": revet_z, "w": 196.0, "d": 4.2, "y0": y_plat - 42.0, "y1": y_plat + 0.1, "batter": 0.12, "mat": "terrace_stone"})
+        if revet_z < 0.0:
+            # Strongwall: north face drops to bench while south face meets the rising scarp
+            sig_z = -78.0
+            outpost_pos = (-114.0, -28.0)
+            shrine_pos = (-104.0, 22.0)
+        else:
+            sig_z = 78.0
+            outpost_pos = (-114.0, -28.0)
+            shrine_pos = (-104.0, 22.0)
+        put("ms.outpost_w", "xanadu-citadel", "xa_fort_post", outpost_pos[0], outpost_pos[1], PI * 0.5, y_plat)
         put("ms.cistern", "marches", "mr_cistern", 22.0, 24.0, 0.0, y_plat)
-        put("ms.shrine", "marches", "mr_wayside_shrine", -104.0, 22.0, -PI * 0.5, y_plat)
+        put("ms.shrine", "marches", "mr_wayside_shrine", shrine_pos[0], shrine_pos[1], -PI * 0.5, y_plat)
 
-        masonry.append({"x": 46.0, "z": 78.0, "w": 6.4, "d": 6.4, "y0": y_plat - 2.0, "y1": y_plat + 2.8, "mat": "sandstone_ashlar"})
-        masonry.append({"x": -22.0, "z": 78.0, "w": 6.0, "d": 6.0, "y0": y_plat - 2.0, "y1": y_plat + 1.2, "mat": "slate_wall"})
-        masonry.append({"x": 22.0, "z": 78.0, "w": 6.0, "d": 6.0, "y0": y_plat - 2.0, "y1": y_plat + 1.2, "mat": "slate_wall"})
+        masonry.append({"x": 46.0, "z": sig_z, "w": 6.4, "d": 6.4, "y0": y_plat - 2.0, "y1": y_plat + 2.8, "mat": "sandstone_ashlar"})
+        masonry.append({"x": -22.0, "z": sig_z, "w": 6.0, "d": 6.0, "y0": y_plat - 2.0, "y1": y_plat + 1.2, "mat": "slate_wall"})
+        masonry.append({"x": 22.0, "z": sig_z, "w": 6.0, "d": 6.0, "y0": y_plat - 2.0, "y1": y_plat + 1.2, "mat": "slate_wall"})
 
+        pfx = "SouthFort" if site_key == "march_south" else site_key
+        toll_nm = "GoldMarchTollGate" if site_key == "march_south" else f"{site_key}_TollGate"
+        stele_nm = "GoldMarchRelayStele" if site_key == "march_south" else f"{site_key}_RelayStele"
+        b_nm = "SouthWatchBeaconGlow" if site_key == "march_south" else f"{site_key}_BeaconGlow"
         stations = [
-            {"id": "beacon_shutter_searchlight", "name": "SouthFortSearchlight", "x": 46.0, "z": 78.0, "y": y_plat + 2.82, "ry": 0.0},
-            {"id": "xw_bronze_field_gun_carriage", "name": "SouthFortGun_West", "x": -22.0, "z": 78.0, "y": y_plat + 1.22, "ry": 0.0},
-            {"id": "xw_bronze_field_gun_carriage", "name": "SouthFortGun_East", "x": 22.0, "z": 78.0, "y": y_plat + 1.22, "ry": 0.0},
-            {"id": "frontier_barricade_toll_gate", "name": "GoldMarchTollGate", "x": -108.0, "z": 4.8, "ry": -PI * 0.5},
+            {"id": "beacon_shutter_searchlight", "name": f"{pfx}Searchlight", "x": 46.0, "z": sig_z, "y": y_plat + 2.82, "ry": 0.0 if sig_z > 0 else PI},
+            {"id": "xw_bronze_field_gun_carriage", "name": f"{pfx}Gun_West", "x": -22.0, "z": sig_z, "y": y_plat + 1.22, "ry": 0.0 if sig_z > 0 else PI},
+            {"id": "xw_bronze_field_gun_carriage", "name": f"{pfx}Gun_East", "x": 22.0, "z": sig_z, "y": y_plat + 1.22, "ry": 0.0 if sig_z > 0 else PI},
         ]
+        if site_key != "strongwall":
+            stations.append({"id": "frontier_barricade_toll_gate", "name": toll_nm, "x": -108.0, "z": 4.8, "ry": -PI * 0.5})
         setpieces = [
             {"glb": "res://data/xanadu/xanadu_oidong_trailside_kit.glb", "root": "Oidong_CourierRelayStele",
-             "name": "GoldMarchRelayStele", "x": -112.0, "z": -14.0, "ry": PI * 0.5, "box": [1.8, 2.8, 1.8]},
+             "name": stele_nm, "x": -112.0, "z": -14.0, "ry": PI * 0.5, "box": [1.8, 2.8, 1.8]},
             {"glb": "res://data/props/world/xanadu_frontier_props_kit.glb", "root": "Marches_MatchlockArmoryRack",
-             "name": "SouthFortMatchlocks", "x": 16.0, "z": -18.0, "y": y_plat, "ry": 0.0, "box": [2.2, 1.5, 0.8]},
+             "name": f"{pfx}Matchlocks", "x": 16.0, "z": -18.0, "y": y_plat, "ry": 0.0, "box": [2.2, 1.5, 0.8]},
             {"glb": "res://data/props/trade/xw_powder_keg.glb", "root": "",
-             "name": "SouthFortPowderKeg", "x": -18.0, "z": 74.0, "y": y_plat, "ry": 0.2, "box": [0.8, 0.9, 0.8]},
+             "name": f"{pfx}PowderKeg", "x": -18.0, "z": sig_z + (-4.0 if sig_z > 0 else 4.0), "y": y_plat, "ry": 0.2, "box": [0.8, 0.9, 0.8]},
             {"glb": "res://data/props/trade/xw_arrow_sheaf.glb", "root": "",
-             "name": "SouthFortArrowSheaf", "x": 18.0, "z": 74.0, "y": y_plat, "ry": -0.2, "box": [0.8, 0.9, 0.8]},
+             "name": f"{pfx}ArrowSheaf", "x": 18.0, "z": sig_z + (-4.0 if sig_z > 0 else 4.0), "y": y_plat, "ry": -0.2, "box": [0.8, 0.9, 0.8]},
         ]
         ways = [
             {"cls": "main", "w": 7.0, "pts": [[-195.0, 8.0], [-104.0, 0.0], [0.0, 0.0], [104.0, 0.0], [195.0, -14.0]]},
@@ -1235,7 +1258,7 @@ def build_watch_fort(G: DrawnGroundSampler, cat: KitCatalog, site_key: str, tabl
         lamps = [[-96.0, -10.0, y_plat], [-96.0, 10.0, y_plat], [0.0, -10.0, y_plat], [0.0, 10.0, y_plat],
                  [96.0, -10.0, y_plat], [96.0, 10.0, y_plat]]
         beacon_lights = [
-            {"name": "SouthWatchBeaconGlow", "x": 46.0, "y": y_plat + 5.6, "z": 78.0, "color": [1.0, 0.82, 0.44], "energy": 3.4, "range": 64.0}
+            {"name": b_nm, "x": 46.0, "y": y_plat + 5.6, "z": sig_z, "color": [1.0, 0.82, 0.44], "energy": 3.4, "range": 64.0}
         ]
 
     return {
@@ -1262,6 +1285,84 @@ def build_watch_fort(G: DrawnGroundSampler, cat: KitCatalog, site_key: str, tabl
     }
 
 
+# ==============================================================================
+# 10. HOUSE OF THE TEMPEST (`stempest0001`): Violet Storm Dzong on the West Arm
+# ==============================================================================
+def build_tempest(G: DrawnGroundSampler, cat: KitCatalog) -> dict:
+    # Approved frame from SOUTH-SURVEY.md: pin [-232849.9, -53215.8], rot = +30 deg, mean_h = -298.1 m, relief = 16.6 m.
+    px, pz = -232849.9, -53215.8
+    rot_rad = math.radians(30.0)
+    ca, sa = math.cos(rot_rad), math.sin(rot_rad)
+    y_plat = -298.0
+    half = 260.0
+    step = 4.0
+
+    def h_fn(lx: float, lz: float) -> float:
+        # Match Godot Basis(Vector3.UP, rot_rad): x = lx*cos + lz*sin, z = -lx*sin + lz*cos
+        nat = G.h(px + lx * ca + lz * sa, pz - lx * sa + lz * ca)
+        wx = 1.0 - smoothstep(116.0, 162.0, abs(lx))
+        wz = 1.0 - smoothstep(156.0, 206.0, abs(lz))
+        w = wx * wz
+        if w > 0.001:
+            nat = lerp(nat, y_plat, w)
+        return nat
+
+    mask_zones = [{"cx": 0.0, "cz": 8.0, "rx": 124.0, "rz": 172.0, "r0": 0.82, "r1": 1.24, "w": 1.0}]
+    write_ground_cut("tempest", px, pz, half, step, y_plat, h_fn, mask_zones, edge_fade=56.0)
+
+    lots: list[dict] = []
+    masonry: list[dict] = []
+
+    def put(lid: str, kit: str, key: str, x: float, z: float, ry: float, y: float, **kw) -> None:
+        ym = kw.pop("y_mode", "abs")
+        lots.append(make_lot(cat, lid, kit, key, x, z, ry, y=round(y, 2), y_mode=ym, **kw))
+
+    # Concentric dzong from godot/data/kits/tempest.glb (outer & inner share blueprint origin + barbican at z=+163.45)
+    put("tp.outer", "tempest", "xa_tempest_outer", 0.0, 0.0, 0.0, y_plat, walk_through=True, spoke="violet")
+    put("tp.inner", "tempest", "xa_tempest_inner", 0.0, 0.0, 0.0, y_plat, walk_through=True, spoke="violet")
+    # Hosted Qiblai great monastery inside the inner ward (tempest_plan.json: rect [-20,32,-26,26], y=4, gate facing east/+z)
+    put("tp.monastery", "qiblai", "qb_monastery", 0.0, 0.0, 0.0, y_plat + 4.0, walk_through=True, spoke="violet")
+
+    # Outer skirt retaining plinth along the crest drop
+    masonry.append({"x": 0.0, "z": -146.0, "w": 212.0, "d": 4.0, "y0": y_plat - 26.0, "y1": y_plat + 0.1, "batter": 0.12, "mat": "terrace_stone"})
+
+    ways = [
+        {"cls": "main", "w": 7.0, "pts": [[0.0, 210.0], [0.0, 165.0], [0.0, 128.0], [0.0, 56.0]]},
+        {"cls": "side", "w": 5.0, "pts": [[-105.0, 16.0], [105.0, 16.0]]},
+    ]
+    lamps = [[-8.0, 168.0, y_plat], [8.0, 168.0, y_plat], [-8.0, 138.0, y_plat], [8.0, 138.0, y_plat],
+             [-8.0, 62.0, y_plat], [8.0, 62.0, y_plat]]
+    beacon_lights = [
+        {"name": "TempestStormBeaconGlow", "x": 0.0, "y": y_plat + 33.5, "z": 55.0, "color": [0.76, 0.56, 1.0], "energy": 3.2, "range": 72.0}
+    ]
+
+    return {
+        "frame": {
+            "key": "tempest",
+            "table_id": "stempest0001",
+            "name": "House of the Tempest — Violet Storm Dzong",
+            "origin_sphere": [px, pz],
+            "rot_rad": round(rot_rad, 6),
+            "datum_m": y_plat,
+            "centre_local": [0.0, y_plat, 0.0],
+            "mount_r": 7000.0,
+            "drop_r": 12000.0,
+        },
+        "lots": lots,
+        "boats": [],
+        "masonry": masonry,
+        "stairs": [],
+        "ways": ways,
+        "stations": [],
+        "setpieces": [
+            {"glb": "res://data/xanadu/xanadu_oidong_trailside_kit.glb", "root": "Oidong_CourierRelayStele",
+             "name": "TempestRelayStele", "x": -12.0, "z": 176.0, "ry": 0.0, "box": [1.8, 2.8, 1.8]},
+        ],
+        "lamps": lamps,
+        "beacon_lights": beacon_lights,
+    }
+
+
 def main() -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     G = DrawnGroundSampler()
@@ -1278,6 +1379,9 @@ def main() -> None:
                                  -241961.5, -62276.7, -46.0, False),
         lambda: build_watch_fort(G, cat, "march_south", "smarchs0001", "South Watch Fort — Gold March Road Fortress",
                                  -237894.1, -60355.0, -288.0, True),
+        lambda: build_watch_fort(G, cat, "strongwall", "sxan7r1sln", "Strongwall — Master of Mines' Fort",
+                                 -229923.9, -51224.6, -273.0, True, fort_ry=PI * 0.5, revet_z=-86.0),
+        lambda: build_tempest(G, cat),
     ]
 
     manifest_entries = []
@@ -1299,7 +1403,7 @@ def main() -> None:
             if not gp.exists() or gp.stat().st_size < 256:
                 raise RuntimeError(f"{key}: setpiece GLB missing or LFS pointer: {gp}")
 
-        (OUT_DIR / f"{key}-laid.json").write_text(json.dumps(doc, indent=2), encoding="utf-8")
+        (OUT_DIR / f"{key}-laid.json").write_text(json.dumps(doc, indent=2), encoding="utf-8", newline="\n")
         manifest_entries.append({
             "key": key,
             "table_id": fr.get("table_id", ""),
@@ -1323,7 +1427,7 @@ def main() -> None:
         "version": 1,
         "sites": manifest_entries,
     }
-    (OUT_DIR / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+    (OUT_DIR / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8", newline="\n")
     print(f"Built {len(manifest_entries)} south-shore & island sites -> {OUT_DIR} "
           f"({total_lots} lots, {total_boats} boats, {total_stations} hero stations, {total_setpieces} setpieces)")
 

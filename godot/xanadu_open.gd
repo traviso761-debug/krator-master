@@ -29,6 +29,7 @@ const XaDam := preload("res://xanadu/xa_dam.gd")
 const XsLakeTownsMount := preload("res://xsphere/xs_lake_towns_mount.gd")
 const XsLakeTownBuild := preload("res://xsphere/xs_lake_town_build.gd")
 const XaPherMount := preload("res://xanadu/xa_pher_mount.gd")
+const XaLightwallMount := preload("res://xanadu/xa_lightwall_mount.gd")
 const XaThalabaMount := preload("res://xanadu/xa_thalaba_mount.gd")
 const XaViridianMount := preload("res://xanadu/xa_viridian_mount.gd")
 const XaErehwonCityMount := preload("res://xanadu/xa_erehwon_city_mount.gd")
@@ -79,6 +80,7 @@ var rocks: Node3D = null               # the rock packs scattered between the st
 var opal_sites: Node3D = null           # Opal Valley's station features (xanadu/xa_opal_sites.gd)
 var oidong_sites: Node3D = null         # the Oidong escarpment's Great Cataract (xanadu/xa_oidong_sites.gd)
 var strongbow: Node3D = null            # Strongbow on the Oidong scarp's spur (xanadu/xa_strongbow_mount.gd)
+var lightwall_mount: RefCounted = null  # Lāitwāl full HTML export & local cove (xanadu/xa_lightwall_mount.gd)
 var gh_sites: Node3D = null             # God's Hearth's stations, each its own builder (xanadu/xa_godshearth_sites.gd)
 var _gate_tick := 0
 var perf_skip := {}                     # the perf gate's ablation: parts of _process skipped by name (tests/xanadu_open_perf.gd)
@@ -248,6 +250,8 @@ func _setup_life() -> void:
 			caves_of_ice_mount.call("keep_plants", flora)
 		if south_sites_mount != null:
 			south_sites_mount.call("keep_plants", flora)
+		if lightwall_mount != null:
+			lightwall_mount.call("keep_plants", flora)
 		var th_m := _theodiga_town_mount()
 		if th_m != null:
 			th_m.call("keep_plants", flora)
@@ -434,6 +438,10 @@ func _setup_world() -> void:
 		metrics["tree_line_m"] = snappedf(tree_line_m(region.get("meta")), 1.0)
 		if OS.get_cmdline_user_args().has("--no-far-forest"):
 			mg.set_shader_parameter("forest_far", 0.0)
+	# Lāitwāl's Sinter Lake cove (`xd.laitwal.cove`): registered as a native organic lake BEFORE `carve_rivers()`
+	# so `stream_runs()` breaks `xd.river.18` cleanly at the curved shoreline and `_update_water()` draws it.
+	if drawn and not OS.get_cmdline_user_args().has("--no-lightwall"):
+		metrics["lightwall_cove"] = XaLightwallMount.register_cove(region)
 	# THE RIVERS' BEDS (krator/xa_region_ground.gd carve_rivers): after the dam, the sites and the pools are in, before the first look
 	if drawn:
 		var t_rv := Time.get_ticks_msec()
@@ -519,6 +527,17 @@ func _setup_world() -> void:
 				extra_cuts.append_array(scs)
 		else:
 			south_sites_mount = null
+	if drawn and not OS.get_cmdline_user_args().has("--no-lightwall"):
+		lightwall_mount = XaLightwallMount.new()
+		if not _batch_jobs.is_empty():
+			lightwall_mount.set("auto", false)
+		if bool(lightwall_mount.call("setup", region, anchor, towns_table)):
+			metrics["lightwall"] = lightwall_mount.get("stats")
+			var lwc: Dictionary = lightwall_mount.get("cut_record")
+			if not lwc.is_empty():
+				extra_cuts.append(lwc)
+		else:
+			lightwall_mount = null
 	if not extra_cuts.is_empty():
 		var all_cuts: Array = (region.get("town_cuts") as Array).duplicate()
 		all_cuts.append_array(extra_cuts)
@@ -872,7 +891,7 @@ func _drawn_at(s: Vector2) -> Vector2:
 		if hv != null and hv.is_inside_tree():
 			var cv: Vector3 = hv.global_transform * (viridian_mount.get("xf") as Transform3D) * (viridian_mount.get("centre") as Vector3) - off
 			return Vector2(cv.x, cv.z)
-	for m: Variant in [erehwon_mount, pher_mount, thalaba_mount, caves_of_ice_mount]:
+	for m: Variant in [erehwon_mount, pher_mount, thalaba_mount, caves_of_ice_mount, lightwall_mount]:
 		if m != null and float((m as RefCounted).call("distance_to", g)) < VIEW_DRAWN_R:
 			return s
 	if south_sites_mount != null and float(south_sites_mount.call("distance_to_nearest", g)) < VIEW_DRAWN_R:
@@ -1303,7 +1322,11 @@ func _process(dt: float) -> void:
 		var er_busy := erehwon_mount != null and int(erehwon_mount.get("_task")) >= 0
 		var ci_busy := caves_of_ice_mount != null and int(caves_of_ice_mount.get("_task")) >= 0
 		var ss_busy := south_sites_mount != null and int(south_sites_mount.get("_task")) >= 0
-		if erehwon_mount != null and not lt_busy and not ph_busy and not tb_busy and not ci_busy and not ss_busy:
+		var lw_busy := lightwall_mount != null and int(lightwall_mount.get("_task")) >= 0
+		if lightwall_mount != null and not lt_busy and not ph_busy and not tb_busy and not er_busy and not ci_busy and not ss_busy:
+			lightwall_mount.call("update", cam.global_position)
+			lw_busy = int(lightwall_mount.get("_task")) >= 0
+		if erehwon_mount != null and not lt_busy and not ph_busy and not tb_busy and not ci_busy and not ss_busy and not lw_busy:
 			erehwon_mount.call("update", cam.global_position)
 			er_busy = int(erehwon_mount.get("_task")) >= 0
 		if caves_of_ice_mount != null and not lt_busy and not ph_busy and not tb_busy and not er_busy and not ss_busy:
@@ -1454,6 +1477,15 @@ func _next_batch_job() -> void:
 					j[key] = [s3.x, s3.y, s3.z]
 			if not bool(strongbow.get("built")) and strongbow.is_inside_tree():
 				strongbow.call("build_now")
+		# "lw_frame": true: eye and at in Lāitwāl's frame (xanadu/xa_lightwall_mount.gd: origin at shifted bench seat)
+		if bool(j.get("lw_frame", false)) and lightwall_mount != null:
+			var lwx: Transform3D = lightwall_mount.get("xf")
+			for key: String in ["eye", "at"]:
+				if j.has(key):
+					var q: Array = j[key]
+					var s3: Vector3 = lwx * Vector3(float(q[0]), float(q[1]), float(q[2]))
+					j[key] = [s3.x, s3.y, s3.z]
+			lightwall_mount.call("mount_now")
 		# "oh_frame": "<biome>/<station>": eye and at in that station's page frame (xanadu/xa_oh_sites.gd: the station's own
 		# builder's metres and heights; the testbed manifest's views), turned into the scene frame by the station node's transform
 		if j.has("oh_frame") and oh_sites != null:
@@ -1708,7 +1740,7 @@ func _shared_city_lots() -> Array:
 			u.append_array((((T_v as Dictionary)["town"]) as Dictionary).get("lots", []) as Array)
 	if south_sites_mount != null:
 		u.append_array(south_sites_mount.get("_all_proto_lots") as Array)
-	for m_v: Variant in [erehwon_mount, pher_mount, thalaba_mount, caves_of_ice_mount]:
+	for m_v: Variant in [erehwon_mount, pher_mount, thalaba_mount, caves_of_ice_mount, lightwall_mount]:
 		if m_v == null:
 			continue
 		var ld: Dictionary = (m_v as RefCounted).get("laid")
@@ -1744,7 +1776,7 @@ func _narrow_detail_radii() -> void:
 			T["mount_r"] = r
 			T["drop_r"] = minf(float(T["drop_r"]), r * DETAIL_DROP_K)
 			n += 1
-	for pair: Array in [[erehwon_mount, "erehwon"], [pher_mount, "site"], [thalaba_mount, "site"], [caves_of_ice_mount, "site"]]:
+	for pair: Array in [[erehwon_mount, "erehwon"], [pher_mount, "site"], [thalaba_mount, "site"], [caves_of_ice_mount, "site"], [lightwall_mount, "site"]]:
 		var m: RefCounted = pair[0]
 		if m == null:
 			continue

@@ -185,6 +185,19 @@ func _make_stops() -> void:
 			var e3: Vector3 = dx * Vector3(1150.0, 720.0, -380.0)
 			var t3: Vector3 = dx * Vector3(1050.0, 560.0, 200.0)
 			stops.append(["theodiga", e3, t3])
+	# --south: southern Xanadu stops (Strongwall, House of the Tempest, Lāitwāl)
+	if OS.get_cmdline_user_args().has("--south"):
+		var sw_p: Vector2 = tw.get("sxan7r1sln", Vector2.ZERO)
+		if sw_p != Vector2.ZERO:
+			var sw_c := Vector2(sw_p.x + 80.0, sw_p.y)
+			stops.append(["strongwall", Vector3(sw_c.x, _h(sw_c.x, sw_c.y - 260.0) + 55.0, sw_c.y - 260.0), Vector3(sw_c.x, _h(sw_c.x, sw_c.y) + 12.0, sw_c.y)])
+		var tp_p: Vector2 = tw.get("stempest0001", Vector2.ZERO)
+		if tp_p != Vector2.ZERO:
+			stops.append(["tempest", Vector3(tp_p.x + 190.0, _h(tp_p.x + 190.0, tp_p.y + 310.0) + 75.0, tp_p.y + 310.0), Vector3(tp_p.x, _h(tp_p.x, tp_p.y) + 16.0, tp_p.y)])
+		var lw_p: Vector2 = tw.get("slaitwal0001", Vector2.ZERO)
+		if lw_p != Vector2.ZERO:
+			var lw_s := Vector2(lw_p.x, lw_p.y + 160.0)
+			stops.append(["laitwal", Vector3(lw_s.x + 420.0, 195.0, lw_s.y + 920.0), Vector3(lw_s.x, -90.0, lw_s.y)])
 
 
 func _process(_dt: float) -> bool:
@@ -802,6 +815,10 @@ func _towns_pending() -> int:
 			tm = dw.get_meta("town_mount")
 	if tm != null and (tm as Object).get("node") == null and not bool((tm as Object).get("_failed")) \
 			and float((tm as Object).call("distance_to", cg)) < float((tm as Object).get("mount_r")):
+		n += 1
+	var lw_n: Variant = scene.get("lightwall_mount")
+	if lw_n != null and (lw_n as Object).get("node") == null and not bool((lw_n as Object).get("_failed")) \
+			and float((lw_n as Object).call("distance_to", cg)) < float((lw_n as Object).get("mount_r")):
 		n += 1
 	var sm: Variant = scene.get("south_sites_mount")
 	if sm != null:

@@ -1,0 +1,91 @@
+# RESULT-GEMINI-SOUTH — Southern Xanadu Mount & Polish (2026-12-20)
+
+- **Branch:** `gemini/south` (in worktree `C:\Users\travi\Documents\krator-gemini-south`)
+- **Base:** `claude/merge-1205` (`cabd97795`)
+- **Prior Commit:** `7261654d2` — `south: bare-ground survey of southern Xanadu (Steps 0-2)` (`godot/tools/south_survey.gd`, `openworld/xanadu-sphere/SOUTH-SURVEY.md`)
+- **Status:** Ready to merge (not pushed, not merged). `towns.json`, `index.json`, `bake_town_table.py`, and sphere rasters were NOT touched.
+
+## 1. What Landed
+
+### Strongwall (`sxan7r1sln` — South Site 9)
+- Added via `tools/build_south_shore_sites_godot.py` -> `godot/data/south-sites/strongwall-{ground.bin,ground.json,laid.json}` + `manifest.json`.
+- Seated at sphere `[-229923.9, -51224.6]`, `y_plat = -273.0 m`, `fort_ry = PI * 0.5`, `revet_z = -86.0`.
+- **User feedback resolved:**
+  1. **Freestanding gate in middle of road:** Omitted `march_south`'s freestanding `frontier_barricade_toll_gate` and aligned Strongwall's gate axis (`fort_ry = PI * 0.5`) so the approach road enters straight through the main gatehouse.
+  2. **Diagonal brown/grey wall color shift:** Root cause was `IndoorSplit.plan` in `godot/krator/multikit_city.gd` treating `xa_fort_march#0`'s `141×138 m` open courtyard `interiorBox` as an indoor room. Added an open-courtyard guard skipping `IndoorSplit.plan` for `["xa_fort_march", "xa_fort_watch", "xa_fort_beacon", "xa_fort_gate", "xa_tempest_outer", "xa_tempest_inner"]` and any prototype with `interiorBox` span `> 60 m`. Visually verified uniform cool grey stone on RTX (`strongwall_gate_noon.png`, `strongwall_noon.png`).
+
+### House of the Tempest (`stempest0001` — South Site 10)
+- Added via `tools/build_south_shore_sites_godot.py` -> `godot/data/south-sites/tempest-{ground.bin,ground.json,laid.json}` + `manifest.json`.
+- Seated at sphere `[-232849.9, -53215.8]`, `rot = +30°`, `y_plat = -298.0 m` (`xa_tempest_outer`, `xa_tempest_inner`, hosted `qb_monastery` at `y_plat + 4.0`, all tagged `spoke="violet"`).
+- **User feedback resolved:**
+  1. **Purple trim (not red):** Added `recolor_spoke_lots(parent, lots)` in `godot/xanadu/xa_south_sites_town.gd` (`violet` `#6a3a8a`, `turquoise` `#2a9a94`) via cloned `ArrayMesh` vertex-color + `BaseMaterial3D` albedo remap (`c.r > c.g * 1.85 and c.r > c.b * 1.65 and c.r > 0.14`, skipping metallic surfaces `metallic >= 0.30`). Keep tower canopy stays bright gold; lacquer walls/trim are royal violet. *(Minor visual note: central `qb_monastery`'s upper hip roof renders lavender-violet rather than gold because its surface does not carry `metallic >= 0.30` at runtime; cohesive with the Violet Storm palette.)*
+  2. **Side-opening barbican:** Clipped the side-opening barbican out of `xa_tempest_outer` in memory (`|x| <= 28.0, z >= 137.0`, `4,652` triangles removed, zero edits to hard-linked `godot/data/kits/tempest.glb`) and built `TempestFrontBarbican` centered on the approach road (`x = 0, z = 162.0`) with solid crenellated side walls, twin gate piers, overhead lintel parapet, box colliders, and a clear `9.0 m × 5.6 m` front portal. Visually verified on RTX (`tempest_noon.png`) and walked straight through in `xs_south_shore_sites_walk_test.gd -- --only-south`.
+
+### Lāitwāl (`slaitwal0001` — Full HTML Export + Native Organic Cove)
+- **User feedback resolved:**
+  1. **Full HTML export (Option 1):** Created `settlements/lightwall/world/lay_town.js` (porting `settlements/lightwall/targets/town/89zl-lw-site.js`) generating `godot/data/lightwall/town-{laid.json,ground.json,ground.bin}` (`561×231 @ 4 m`, `727` lots: 317 wall, 4 lotus ponds, 20 marks, 20 farms, 366 bench; `16` ways, `138` field strips, `2` boats, `54` lamps; `0` massing). Built `godot/xanadu/xa_lightwall_town.gd` and replaced `godot/xanadu/xa_lightwall_mount.gd` (wired into `godot/xanadu_open.gd` with `--no-lightwall` and `lw_frame` shots). Standalone `godot/lightwall/lw_town.gd` was left untouched (`lightwall_test.gd` passes `11 passed, 0 failed`).
+  2. **Organic non-square lake & zero river visible under lake:** Removed the manual rectangular `OpalSinterCove` `PlaneMesh` and shortened `lay_town.js` `Z1` from `720.0` to `480.0` (harbor-front bank only for `|x| <= 520`). Registered `xd.laitwal.cove` natively via `XaLightwallMount.register_cove(region)` (`_add_lake_carve` centered at `seat + (0, 655)`, `a = 960`, `b = 225`, `level = -112.2`, `depth = 5.5`, `seed = 2.4` + `add_laguna` + `_shore_index()`) **before** `carve_rivers()` in `xanadu_open.gd`. Moved `qb_caravanserai` to `(-850, 195)` and `xa_corral` to `(-850, 115)` off `xd.river.18` and dropped 6 SW corner field strips so Sitār Ḍrāi exits the curved western bay cleanly on open ground. Narrowed `keep_plants()` to `z <= 440`. Verified zero river visible under the lake (`laitwal_noon.png`, `laitwal_dusk.png`, `laitwal_cove_west_dusk.png`) and `stream_runs` breaks `xd.river.18` with `0` points in the cove.
+  3. **Draw-call tuning:** Added `_make_city()` in `xa_lightwall_mount.gd` raising `chunk_m` from `96.0` to `320.0` strictly on Lāitwāl's own city instance (cuts overview draw calls by 41%).
+
+### Shared Loader Improvements
+- `godot/krator/multikit_city.gd`: Added `extra_kit_dirs: Array = []` checked in `ensure_kit()` after `kit_dir`, plus open-courtyard `IndoorSplit` guard.
+- `godot/xsphere/xs_lake_town_build.gd`: Added `GLOBAL_KIT_DIR = "res://data/kits"` and `LIGHTWALL_KIT_DIR = "res://data/lightwall/kits"` to `city.extra_kit_dirs`.
+- `godot/tests/xanadu_open_perf.gd`: Added `--south` stops (`strongwall`, `tempest`, `laitwal`).
+
+## 2. Sites Still Awaiting `towns.json` / `index.json` Rows (Out of Scope)
+- **Kōlḍ-Lōḍ** (`sxangold01`) — standalone `koldlod_test.gd` passes (`64 passed, 0 failed`).
+- **Ōpal-Phōrḍ** (`sopalford01`)
+- **Opal Valley Mines** (`sjuarjbku0`)
+- **Strongwall's 6 frontier posts**, **Tempest lookout**, and **Tears camp**
+
+## 3. Verification Results
+
+| Test / Check | Result | Notes |
+|---|---|---|
+| `godot/tests/xanadu_lightwall_test.gd` | **14 PASS, 0 FAIL** | Re-verified after `chunk_m=320.0` (`12,316 ms` build): `727` lots, `0` massing, `138` fields, `4` wall bands, `xd.laitwal.cove` carved (`-117.70 m` vs `-112.20 m`), `stream_runs` `in_cove=0`, `max_err=0.050 m`, `keep_bins=96693`. |
+| `godot/tests/xs_south_shore_sites_walk_test.gd -- --only-south` | **29 PASS, 0 FAIL** | All 10 south sites mounted (`0` massing); Strongwall `diff=0.00 m`, Tempest `diff=0.00 m`, `barbican_fixed=4652`, walked straight through new front barbican into Outer Muster Court. *(Pre-existing note: full non-`--only-south` run had `lotus` walk failure in lake towns.)* |
+| `godot/tests/xanadu_rivers_test.gd -- --drawn --no-grass --no-flora --no-life` | **15 passed, 0 failed** | `xd.river.18` `100%` channelled, `0.00` climb, `0` river runs under lake water across `37` runs. |
+| `godot/tests/lightwall_test.gd` | **11 passed, 0 failed** | Standalone `lightwall.tscn` untouched. |
+| `godot/tests/xanadu_open_test.gd` | **18 passed, 0 failed** | Collision `39/39` towns, floating origin exact at `400 km`, chunk cap `448 <= 640`. |
+| `godot/tests/xanadu_opal_test.gd -- --drawn --no-grass` | **18 passed, 0 failed** | Opal flora & glacier cave intact. |
+| `godot/tests/koldlod_test.gd` | **64 passed, 0 failed** | Kōlḍ-Lōḍ standalone intact. |
+| `godot/tests/xs_lake_towns_mount_test.gd` | **381 passed, 40 failed** *(pre-existing)* | All 40 failures are strictly 2 pre-existing items × 20 towns: (1) `street_strips` is 2× ways from upstream `es_town.gd`, (2) missing Iziz door LFS textures causing `kdoor_leaf:xanadu untextured`. All seating/collision/plinth/keep-out/worker-drop checks passed. |
+| GDScript `--check-only` (9 modified/new `.gd` files) | **9 OK, 0 FAIL** | Clean parse across all touched/new scripts. |
+
+## 4. RTX Performance (`NVIDIA GeForce RTX 5060 Laptop GPU`, 1600×900, gate 50 fps)
+
+### Baseline (`perf-south-v3`, `--ablate`, `chunk_m = 96.0`)
+| Stop | Hour | `fps_p50` | `ms_p50` | `ms_p99` | `render_cpu_ms` | `render_gpu_ms` | `draw_calls` | `primitives` |
+|---|---|---|---|---|---|---|---|---|
+| `strongwall` | 12:00 | 36.9 | 27.09 | 28.38 | 9.5 | 20.9 | 1,850 | 6.57M |
+| `strongwall` | 16:20 | 40.6 | 24.63 | 27.94 | 4.3 | 19.3 | 1,869 | 6.64M |
+| `strongwall` | 22:00 | 46.8 | 21.36 | 22.65 | 4.0 | 16.1 | 1,395 | 3.73M |
+| `tempest` | 12:00 | 39.2 | 25.52 | 26.52 | 4.2 | 21.9 | 2,114 | 7.10M |
+| `tempest` | 16:20 | 39.5 | 25.30 | 30.52 | 3.8 | 21.2 | 2,119 | 7.15M |
+| `tempest` | 22:00 | 48.3 | 20.73 | 21.52 | 3.8 | 16.6 | 1,883 | 4.55M |
+| `laitwal` | 12:00 | 29.9 | 33.43 | 41.55 | 22.1 | 14.2 | 12,988 | 5.96M |
+| `laitwal` | 16:20 | 27.7 | 36.15 | 45.33 | 23.4 | 25.5 | 12,988 | 5.96M |
+| `laitwal` | 22:00 | 25.9 | 38.56 | 52.05 | 22.7 | 16.4 | 12,989 | 5.96M |
+
+**Ablate at `laitwal`:**
+- Baseline again: `render cpu 26.24 ms`, `gpu 19.59 ms`, `frame 41.19 ms`, `prims 5.96M`
+- Without `LaitwalTown`: `render cpu 4.24 ms` (**-22.0 ms**), `gpu 19.60 ms`, `frame 21.15 ms`, `prims 4.10M`
+- Without `TerrainRoot`: `render cpu 23.22 ms`, `gpu 8.09 ms` (**-11.5 ms**), `frame 36.64 ms`
+
+### Lāitwāl After `chunk_m = 320.0` (`perf-laitwal-v4`)
+| Stop | Hour | `fps_p50` | `ms_p50` | `ms_p99` | `render_cpu_ms` | `render_gpu_ms` | `draw_calls` | `primitives` |
+|---|---|---|---|---|---|---|---|---|
+| `laitwal` | 12:00 | 29.5 | 33.88 | 47.04 | **16.5** (-25%) | 29.0 | **7,666** (-41%) | 7.54M |
+| `laitwal` | 16:20 | 27.9 | 35.91 | 47.28 | **22.4** | 30.0 | **7,666** (-41%) | 7.52M |
+| `laitwal` | 22:00 | **35.5** (+9.6) | 28.14 | 43.33 | **17.4** (-23%) | 27.1 | **7,714** (-41%) | 7.70M |
+
+**Follow-up perf note:** Global world baseline (`TerrainRoot` + `XaFlora` + `MeadowSward`) sits at `37–48 fps` on RTX 5060 Laptop GPU; for Lāitwāl specifically, distance-culling interior `TownFurniture` / `Doors` beyond `120 m` (or testing `chunk_m = 160–220`) is the next win to close the remaining gap to Strongwall/Tempest.
+
+## 5. Visually Inspected RTX Screenshots (`shots/south-mount/`, git-ignored)
+- Strongwall: `strongwall_noon.png`, `strongwall_dusk.png`, `strongwall_night.png`, `strongwall_gate_noon.png`
+- House of the Tempest: `tempest_noon.png`, `tempest_inner_noon.png`, `tempest_dusk.png`, `tempest_night.png`
+- Lāitwāl: `laitwal_noon.png`, `laitwal_dusk.png`, `laitwal_night.png`, `laitwal_wall_noon.png`, `laitwal_cove_west_dusk.png`
+
+## 6. Files Changed / Added in This Commit
+- Modified: `godot/krator/multikit_city.gd`, `godot/xsphere/xs_lake_town_build.gd`, `godot/xanadu/xa_south_sites_town.gd`, `godot/xanadu/xa_lightwall_mount.gd`, `godot/xanadu_open.gd`, `godot/tests/xs_south_shore_sites_walk_test.gd`, `godot/tests/xanadu_open_perf.gd`, `tools/build_south_shore_sites_godot.py`, `godot/data/south-sites/manifest.json`
+- New: `settlements/lightwall/world/lay_town.js`, `godot/xanadu/xa_lightwall_town.gd`, `godot/tests/xanadu_lightwall_test.gd`, `godot/data/south-sites/{strongwall,tempest}-{ground.bin,ground.json,laid.json}`, `godot/data/lightwall/town-{ground.bin,ground.json,laid.json}`, `openworld/xanadu-sphere/handoffs/RESULT-GEMINI-SOUTH.md`

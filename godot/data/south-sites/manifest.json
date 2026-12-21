@@ -105,6 +105,32 @@
       "boats": 0,
       "stations": 4,
       "setpieces": 4
+    },
+    {
+      "key": "strongwall",
+      "table_id": "sxan7r1sln",
+      "name": "Strongwall \u2014 Master of Mines' Fort",
+      "origin_sphere": [
+        -229923.9,
+        -51224.6
+      ],
+      "lots": 4,
+      "boats": 0,
+      "stations": 3,
+      "setpieces": 4
+    },
+    {
+      "key": "tempest",
+      "table_id": "stempest0001",
+      "name": "House of the Tempest \u2014 Violet Storm Dzong",
+      "origin_sphere": [
+        -232849.9,
+        -53215.8
+      ],
+      "lots": 3,
+      "boats": 0,
+      "stations": 0,
+      "setpieces": 1
     }
   ]
 }
