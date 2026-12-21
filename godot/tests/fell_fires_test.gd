@@ -111,8 +111,8 @@ func _init() -> void:
 	var lots := FF.lots_of(fires[0], Vector2(10.0, -5.0), pieces)
 	var l0: Dictionary = (fires[0]["lots"] as Array)[0]
 	var moved := absf(float(lots[0]["x"]) - (float(l0["x"]) - 10.0)) < 0.001 and absf(float(lots[0]["z"]) - (float(l0["z"]) + 5.0)) < 0.001
-	ok("lots-into-the-scene-frame", moved and lots.all(func(L: Dictionary) -> bool: return int(L["v"]) < FF.VARIANTS), not (absf(float(lots[0]["x"]) - float(l0["x"])) < 0.001),
-		"%d lots shifted by the camp's centre, variants folded to %d" % [lots.size(), FF.VARIANTS])
+	ok("lots-into-the-scene-frame", moved and lots.all(func(L: Dictionary) -> bool: return int(L["v"]) < int((pieces.get(str(L["key"]), {}) as Dictionary).get("variants", FF.VARIANTS))), not (absf(float(lots[0]["x"]) - float(l0["x"])) < 0.001),
+		"%d lots shifted by the camp's centre, variants folded to what the pack holds" % lots.size())
 
 	print("fell_fires_test: %d passed, %d failed" % [passes, fails])
 	quit(0 if fails == 0 else 1)

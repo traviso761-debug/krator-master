@@ -94,7 +94,7 @@ static func lots_of(c: Dictionary, origin: Vector2, d: Dictionary) -> Array:
 		var l: Dictionary = lv
 		var key := str(l["key"])
 		var B: Dictionary = d.get(key, {})
-		out.append({"kit": KIT, "key": key, "v": int(l.get("v", 0)) % VARIANTS, "id": str(l.get("id", "")),
+		out.append({"kit": KIT, "key": key, "v": int(l.get("v", 0)) % maxi(1, int(B.get("variants", VARIANTS))), "id": str(l.get("id", "")),
 			"x": float(l["x"]) - origin.x, "y": float(l["y"]), "z": float(l["z"]) - origin.y, "ry": float(l.get("ry", 0.0)),
 			"w": float(B.get("w", 6.0)), "d": float(B.get("d", 6.0)), "h": float(B.get("h", 4.0)), "slot": str(l.get("slot", ""))})
 	return out
@@ -177,7 +177,8 @@ func _load_camp(id: String) -> void:
 	var lots := lots_of(cur, _origin, dims)
 	place_multidir_kit_lots({KIT: "res://data/kits"}, lots, "FellFire")
 	stats["lots"] = lots.size()
-	print("fell_fires: %s, %d lots drawn (%d from the pack) in %d ms" % [id, lots.size(), int(stats.get("kit_lots", 0)), Time.get_ticks_msec() - t0])
+	print("fell_fires: %s, %d lots drawn (%d from the pack, %d as massing boxes) in %d ms" % [id, lots.size(), int(stats.get("kit_lots", 0)),
+		int(stats.get("massing_lots", 0)), Time.get_ticks_msec() - t0])
 
 
 ## a named eye on the camp: the overview, the fire, the gate, the road (a sub-camp's)
@@ -223,3 +224,17 @@ func _make_pois() -> Array:
 			pois.append({"label": nm.capitalize(), "eye": v["eye"], "target": v["target"]})
 	pois.append({"label": "Walk the camp", "walk": true, "walk_pos": Vector3(0.0, 0.0, 0.0), "yaw_deg": 0.0})
 	return pois
+
+
+func _physics_process(dt: float) -> void:
+	_physics_step_walker(dt)
+
+
+func _process(dt: float) -> void:
+	var c: Dictionary = cur
+	var extra := "%s · %d lots" % [str(c.get("name", "")), int(stats.get("lots", 0))]
+	if str(c.get("kind", "")) == "fellfire":
+		extra += " · fell-fire, %s m" % str(c.get("m", ""))
+	else:
+		extra += " · sub-camp leg"
+	_tick_shots_and_cam(dt, "FELL-FIRES · the Fellgang raider bands", extra)
