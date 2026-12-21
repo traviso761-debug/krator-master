@@ -323,7 +323,7 @@ func _draw_room(id: String) -> void:
 	if Lv > 0.0 and not fell:
 		var lamp := OmniLight3D.new()
 		lamp.name = "Lamp_" + id
-		lamp.light_color = Color(0.62, 0.92, 1.0)
+		lamp.light_color = Color(0.86, 0.95, 1.0)
 		lamp.light_energy = 1.6 * Lv
 		lamp.omni_range = maxf(w, dp) * 0.75
 		lamp.shadow_enabled = false
