@@ -21,6 +21,8 @@ const KTownCarry := preload("res://krator/sim/town/ktown_carry.gd")
 const KTownNeeds := preload("res://krator/sim/town/ktown_needs.gd")
 const KTownWork := preload("res://krator/sim/town/ktown_work.gd")
 const KTownTask := preload("res://krator/sim/town/ktown_task.gd")
+const KTownBooks := preload("res://krator/sim/town/ktown_books.gd")
+const KTownGovern := preload("res://krator/sim/town/ktown_govern.gd")
 const KMoney := preload("res://krator/items/kmoney.gd")
 const KItems := preload("res://krator/items/kitems.gd")
 const KInventory := preload("res://krator/items/kinventory.gd")
@@ -759,6 +761,8 @@ func _populate_named_citizens_and_households() -> void:
 		var full_named: String = "%s · %s" % [str(kperson["typed"]), role_suffix]
 		var ntrade: String = "market" if (nid_s.contains("steward") or nid_s.contains("herald") or nid_s.contains("envoy")) else ("fish" if nid_s.contains("quay") else ("oil" if nid_s.contains("yuni") else ("craft" if nid_s.contains("silk") or nid_s.contains("gate") else "talk")))
 		var bi_n: int = beds.bed_take("coterie" if nppl == "izani" else "canopy")
+		if bi_n < 0:
+			bi_n = beds.bed_take("canopy" if nppl == "izani" else "coterie")
 		var bed_ref: Dictionary = bed_list[bi_n] if bi_n >= 0 else all_beds[named_npcs.size() % all_beds.size()]
 		named_npcs.append({
 			"id": nid_s,
@@ -844,6 +848,13 @@ func _populate_named_citizens_and_households() -> void:
 
 		var shift: int = 2 if (hhi_c % 12 == 11) else (1 if (hhi_c % 4 == 3) else 0)
 		var bi_c: int = beds.bed_take("coterie" if in_coterie else "canopy")
+		# the quarter it works in is the one it sleeps in
+		var works_coterie: bool = in_coterie
+		if bi_c < 0:
+			# its own quarter full: a bed in the other before a shared one
+			bi_c = beds.bed_take("canopy" if in_coterie else "coterie")
+			if bi_c >= 0:
+				works_coterie = not in_coterie
 		var bed_d: Dictionary
 		if bi_c >= 0:
 			bed_d = bed_list[bi_c]
@@ -870,7 +881,7 @@ func _populate_named_citizens_and_households() -> void:
 		var role_s: String = "Artisan"
 		var trade_key: String = "craft"
 		var work_place: String = ""
-		if in_coterie:
+		if works_coterie:
 			var o_p: Vector3 = layout.izani_village.get("orchard_pos", iv_pos + Vector3(0.0, 0.0, -90.0)) as Vector3
 			if ci % 3 == 0 and not coterie_ws.is_empty():
 				var cws: Dictionary = coterie_ws[cws_next % coterie_ws.size()]
@@ -1737,7 +1748,7 @@ func _tick_slice(dt_m: float) -> void:
 		var rec: Dictionary = RECIPES[rkey]
 		var hd: Dictionary = holds[str(ws["hold_id"])]
 		var stocks: Dictionary = hd["stocks"]
-		var rate: float = float(rec["rate_hr"]) * eff_mult * dt_hr * KTownWork.crew_share(float(present.get(str(ws["id"]), 0)), 1)
+		var rate: float = float(rec["rate_hr"]) * eff_mult * dt_hr * KTownWork.crew_share(float(present.get(str(ws["id"]), 0)), 1) * float(gov_k.get(str(ws["id"]), 1.0))
 		if rate <= 0.0:
 			continue
 		var in_d: Dictionary = rec["in"]
@@ -1899,7 +1910,64 @@ func _restock_pantry_good(pantry: Dictionary, good: String, want_kg: float, acct
 			return
 
 
+# ---------------------------------------------------------------------------
+# 5b. The governor (KTownGovern, the audit's G1): the workshops run at what the town uses and a few days' cover, over
+# its books (KTownBooks on the ledger) and its supply line (the holds and stalls, and what porters and convoys carry);
+# food is made at no less than the full rate, the town's table never left to the order-up-to rule
+# ---------------------------------------------------------------------------
+const GOVERN := {"cover": 3.0, "least": {"prism_resin": 300.0, "raw_silk": 120.0, "silk_cloth": 120.0, "dyed_silk": 80.0,
+	"bone_spears": 60.0, "leather_tack": 80.0, "fungus_ale": 120.0, "cordage": 80.0, "lamp_oil": 120.0},
+	"minBy": {"grain": 1.0, "glow_fungus": 1.0, "dried_fish": 1.0, "roasted_meat": 1.0}}
+var books: RefCounted = null
+var governor: RefCounted = null
+var gov_k := {}                   # workshop id -> the governor's multiplier on its recipe's full rate
+
+
+func _books_totals() -> Dictionary:
+	var out := {"made": {}, "used": {}, "short": {}, "exported": {}, "imported": {}, "spoiled": {}}
+	for g: String in ledger.keys():
+		var L: Dictionary = ledger[g]
+		(out["made"] as Dictionary)[g] = float(L["produced"])
+		(out["used"] as Dictionary)[g] = float(L["consumed"])
+		(out["exported"] as Dictionary)[g] = float(L["exported"])
+		(out["imported"] as Dictionary)[g] = float(L["imported"])
+		(out["spoiled"] as Dictionary)[g] = float(L["spoiled"])
+	return out
+
+
+func _govern_hour() -> void:
+	if ledger.is_empty():
+		return
+	if books == null:
+		books = KTownBooks.new()
+		governor = KTownGovern.new(GOVERN)
+		books.call("rebase", _books_totals())
+	books.call("observe", clock_min, _books_totals())
+	var recipes := {}
+	var ins := {}
+	for ws: Dictionary in workshops:
+		var rc: Dictionary = RECIPES[str(ws["recipe_key"])]
+		var outs: Array = (rc["out"] as Dictionary).keys()
+		recipes[str(ws["id"])] = {"out": outs}
+		for og: Variant in outs:
+			if not ins.has(og):
+				ins[og] = {}
+			for ig: Variant in (rc["in"] as Dictionary):
+				ins[og][ig] = float((rc["in"] as Dictionary)[ig]) / float((rc["out"] as Dictionary)[og])
+	var pos := {}
+	for hid_k: Variant in holds.keys():
+		var st: Dictionary = (holds[hid_k] as Dictionary)["stocks"]
+		for g: Variant in st:
+			pos[g] = float(pos.get(g, 0.0)) + float(st[g])
+	for ms: Dictionary in interiors.market_stalls:
+		pos[str(ms["good"])] = float(pos.get(str(ms["good"]), 0.0)) + float(ms.get("stock_kg", 0.0))
+	for g2: Variant in in_transit_stock:
+		pos[g2] = float(pos.get(g2, 0.0)) + float(in_transit_stock[g2])
+	gov_k = governor.call("look", clock_min, books, recipes, ins, func(g: Variant) -> float: return float(pos.get(g, 0.0)))
+
+
 func _step_hourly_audits(hrs: float) -> void:
+	_govern_hour()
 	# 1. Perishable Spoilage (`_book_spoil` -> `ledger[g]["spoiled"]`)
 	for pg_v: Variant in PERISHABLE_RATE_HR.keys():
 		var pg: String = str(pg_v)
@@ -2093,10 +2161,36 @@ func _step_porters_sim(dt_m: float) -> void:
 			pt["moving"] = false
 			continue
 		pt["moving"] = true
-		var plen: float = float(pt["len"])
-		var dir_f: float = float(pt["dir"])
 		var cr: Dictionary = pt["cr"]
 		var carry_kg: float = KTownCarry.load_kg(cr["load"] as Dictionary)
+		var leg: Dictionary = pt.get("leg", {})
+		if not leg.is_empty():
+			pt["carry_kg"] = carry_kg
+			# the walk on from the path's end across the Crown to the stall the load is for, and back
+			var to_p: Vector3 = leg["to"]
+			var spd_l: float = (PORTER_M_SIM_MIN if carry_kg > 0.1 else WALK_M_SIM_MIN) * dt_m
+			var at_p: Vector3 = pt["pos"]
+			var d_l: float = at_p.distance_to(to_p)
+			if d_l > spd_l:
+				var dv: Vector3 = (to_p - at_p) / d_l
+				pt["pos"] = at_p + dv * spd_l
+				pt["yaw"] = atan2(dv.x, dv.z)
+				continue
+			pt["pos"] = to_p
+			if str(leg["phase"]) == "out":
+				_porter_land(pt)
+				pt["leg"] = {"to": leg["back"], "back": leg["back"], "phase": "back"}
+				pt["wait"] = PORTER_DWELL_MIN
+			elif str(leg["phase"]) == "fetch":
+				# at the hold: the load taken up here, then back to the lift top
+				_porter_take_up(pt, leg["want"] as Dictionary, holds.get(str(leg["hold"]), {}) as Dictionary, float(leg["q"]))
+				pt["leg"] = {"to": leg["back"], "back": leg["back"], "phase": "back"}
+				pt["wait"] = PORTER_DWELL_MIN
+			else:
+				pt.erase("leg")
+			continue
+		var plen: float = float(pt["len"])
+		var dir_f: float = float(pt["dir"])
 		var p_spd: float = (PORTER_M_SIM_MIN if carry_kg > 0.1 else WALK_M_SIM_MIN)
 		var s: float = float(pt["s"]) + dir_f * p_spd * dt_m
 		var g: String = str(pt["good"])
@@ -2104,26 +2198,20 @@ func _step_porters_sim(dt_m: float) -> void:
 			s = plen
 			pt["dir"] = -1.0
 			if carry_kg > 0.01:
-				var w: Dictionary = pt["want"]
-				var ms: Dictionary = _stall_by_key(str(w.get("to", "")))
-				var put: float = 0.0
-				if not ms.is_empty():
-					put = minf(carry_kg, stall_room(ms))
-					ms["stock_kg"] = float(ms["stock_kg"]) + put
-				elif _deposit_porter_to_stall_or_hold(g, carry_kg):
-					put = carry_kg
-				if put > 0.0:
-					in_transit_stock[g] = maxf(0.0, float(in_transit_stock.get(g, 0.0)) - put)
-					var ld: Dictionary = cr["load"]
-					ld[g] = float(ld.get(g, 0.0)) - put
-					if float(ld[g]) <= 1e-6:
-						ld.erase(g)
-					if not w.is_empty():
-						KTownCarry.landed(w, put)
-						KTownCarry.let_go(book, w, KTownCarry.MIN_ORDER)
-						pt["want"] = {}
-					metrics["porter_deliveries"] = int(metrics["porter_deliveries"]) + 1
-					pt["wait"] = PORTER_DWELL_MIN
+				var ms: Dictionary = _stall_by_key(str((pt["want"] as Dictionary).get("to", "")))
+				if ms.is_empty():
+					# a load with no want behind it (as the porters start): the first stall of its good with room
+					ms = _stall_with_room(g)
+					if not ms.is_empty():
+						pt["land_to"] = "stall:" + str(ms["id"])
+				var end_p: Vector3 = (pt["path"] as PackedVector3Array)[(pt["path"] as PackedVector3Array).size() - 1]
+				if not ms.is_empty() and (ms["pos"] as Vector3).distance_to(end_p) > 1.0:
+					# the stall stands off the path's end: walked to with the load
+					pt["s"] = s
+					pt["pos"] = end_p
+					pt["leg"] = {"to": ms["pos"] as Vector3, "back": end_p, "phase": "out"}
+					continue
+				_porter_land(pt)
 		elif s <= 0.0:
 			s = 0.0
 			pt["dir"] = 1.0
@@ -2136,15 +2224,17 @@ func _step_porters_sim(dt_m: float) -> void:
 						break
 				if not w2.is_empty():
 					var q: float = minf(KTownCarry.asked(w2), KTownCarry.room_of(cr, g, dens()))
-					var picked: float = _withdraw_nearest_hold(g, q, pt["pos"] as Vector3)
-					if picked > 0.01:
-						w2["by"] = str(pt["id"])
-						KTownCarry.take_up(w2, picked)
-						pt["want"] = w2
-						KTownCarry.load_add(cr["load"] as Dictionary, g, picked)
-						in_transit_stock[g] = float(in_transit_stock.get(g, 0.0)) + picked
-						metrics["lift_loads_hauled"] = int(metrics["lift_loads_hauled"]) + 1
-						pt["wait"] = PORTER_DWELL_MIN
+					var hid: String = _nearest_hold_with(g, pt["pos"] as Vector3)
+					if hid != "":
+						var hd_p: Dictionary = holds[hid]
+						var at_lt: Vector3 = pt["pos"]
+						if (hd_p["pos"] as Vector3).distance_to(at_lt) > 2.0:
+							# the hold stands away from the lift top: walked to, the want held for this porter on the way
+							w2["by"] = str(pt["id"])
+							pt["s"] = s
+							pt["leg"] = {"to": hd_p["pos"] as Vector3, "back": at_lt, "phase": "fetch", "hold": hid, "q": q, "want": w2}
+							continue
+						_porter_take_up(pt, w2, hd_p, q)
 				if KTownCarry.load_kg(cr["load"] as Dictionary) < 0.01:
 					# nothing wanted of its good: it waits at the lift top and looks at the book again
 					pt["dir"] = -1.0
@@ -2166,9 +2256,39 @@ func _step_porters_sim(dt_m: float) -> void:
 				break
 
 
-## up to want_kg of a good from the hold nearest `at` that has it (leaving 2 kg), -> what was taken
-func _withdraw_nearest_hold(good: String, want_kg: float, at: Vector3) -> float:
-	var best: Dictionary = {}
+## a porter's load landed into the stall its want is for (or, with none, the nearest stall or hold that takes it)
+func _porter_land(pt: Dictionary) -> void:
+	var cr: Dictionary = pt["cr"]
+	var g: String = str(pt["good"])
+	var carry_kg: float = KTownCarry.load_kg(cr["load"] as Dictionary)
+	var w: Dictionary = pt["want"]
+	var ms: Dictionary = _stall_by_key(str(w.get("to", pt.get("land_to", ""))))
+	pt.erase("land_to")
+	var put: float = 0.0
+	if not ms.is_empty():
+		put = minf(carry_kg, stall_room(ms))
+		ms["stock_kg"] = float(ms["stock_kg"]) + put
+	elif _deposit_porter_to_stall_or_hold(g, carry_kg):
+		put = carry_kg
+	if put <= 0.0:
+		return
+	in_transit_stock[g] = maxf(0.0, float(in_transit_stock.get(g, 0.0)) - put)
+	var ld: Dictionary = cr["load"]
+	ld[g] = float(ld.get(g, 0.0)) - put
+	if float(ld[g]) <= 1e-6:
+		ld.erase(g)
+	if not w.is_empty():
+		KTownCarry.landed(w, put)
+		KTownCarry.let_go(book, w, KTownCarry.MIN_ORDER)
+		pt["want"] = {}
+	metrics["porter_deliveries"] = int(metrics["porter_deliveries"]) + 1
+	pt["wait"] = PORTER_DWELL_MIN
+	pt["carry_kg"] = KTownCarry.load_kg(ld)
+
+
+## the id of the hold nearest `at` that has a porter's order of a good (leaving 2 kg), or ""
+func _nearest_hold_with(good: String, at: Vector3) -> String:
+	var best := ""
 	var bd: float = INF
 	for hid_k: Variant in holds.keys():
 		var hd: Dictionary = holds[hid_k]
@@ -2177,13 +2297,41 @@ func _withdraw_nearest_hold(good: String, want_kg: float, at: Vector3) -> float:
 		var d: float = (hd["pos"] as Vector3).distance_squared_to(at)
 		if d < bd:
 			bd = d
-			best = hd
-	if best.is_empty():
-		return 0.0
-	var take: float = minf(want_kg, float((best["stocks"] as Dictionary)[good]) - 2.0)
-	KTownStore.take(best, good, take)
-	best["dirty"] = true
-	return take
+			best = str(hid_k)
+	return best
+
+
+## a porter standing at a hold takes up to q of its good for the want (leaving 2 kg in the hold); with nothing there
+## the want goes back on the book
+func _porter_take_up(pt: Dictionary, w2: Dictionary, hd: Dictionary, q: float) -> void:
+	var g: String = str(pt["good"])
+	var cr: Dictionary = pt["cr"]
+	var picked: float = 0.0
+	if not hd.is_empty():
+		picked = maxf(0.0, minf(q, float((hd["stocks"] as Dictionary).get(g, 0.0)) - 2.0))
+	if picked <= 0.01:
+		w2["by"] = ""
+		pt["want"] = {}
+		pt["dir"] = -1.0
+		return
+	KTownStore.take(hd, g, picked)
+	hd["dirty"] = true
+	w2["by"] = str(pt["id"])
+	KTownCarry.take_up(w2, picked)
+	pt["want"] = w2
+	KTownCarry.load_add(cr["load"] as Dictionary, g, picked)
+	in_transit_stock[g] = float(in_transit_stock.get(g, 0.0)) + picked
+	metrics["lift_loads_hauled"] = int(metrics["lift_loads_hauled"]) + 1
+	pt["wait"] = PORTER_DWELL_MIN
+	pt["carry_kg"] = KTownCarry.load_kg(cr["load"] as Dictionary)
+
+
+## the first stall of a good with room for some of it, or {}
+func _stall_with_room(good: String) -> Dictionary:
+	for ms: Dictionary in interiors.market_stalls:
+		if str(ms["good"]) == good and stall_room(ms) > 0.01:
+			return ms
+	return {}
 
 
 func _deposit_porter_to_stall_or_hold(good: String, amount_kg: float) -> bool:
@@ -2833,6 +2981,9 @@ func _task_end(c: Dictionary, t: Dictionary, cut: bool = false) -> void:
 				else:
 					c["meal_try"] = clock_min
 			elif _eat_at_home(c):
+				# where and when the meal was eaten: the pantry was used with its eater there, this minute
+				c["ate_pos"] = c["pos"]
+				c["ate_min"] = clock_min
 				KTownNeeds.ease(c["nd"], {"eat": 100.0, "drink": 40.0})
 				c["meals"] = int(c.get("meals", 0)) + 1
 				metrics["meals_eaten"] = int(metrics["meals_eaten"]) + 1
@@ -2878,9 +3029,17 @@ func _eat_at_home(c: Dictionary) -> bool:
 	return true
 
 
+## how near the household's home a citizen stands to pack from its pantry, metres
+const PACK_AT_HOME_M := 8.0
+
+
 ## the meals to come before bed packed from the household's pantry to carry (none for the last meal of the day)
 func _pack_meals(c: Dictionary) -> void:
-	var pantry: Dictionary = (households[int(c["hh_id"])] as Dictionary)["pantry"]
+	var hh_p: Dictionary = households[int(c["hh_id"])]
+	# packed only at the pantry: a member who sleeps in a bed away from the household's home packs nothing on waking
+	if (c["pos"] as Vector3).distance_to(hh_p["home_pos"] as Vector3) > PACK_AT_HOME_M:
+		return
+	var pantry: Dictionary = hh_p["pantry"]
 	var portion: float = HUMAN_DAILY_FOOD_KG / 3.0
 	var n_pack: int = clampi(int(floor((_to_sleep_h(c, fposmod(clock_min / 60.0, 24.0)) - 1.0) / 6.0)), 0, 2)
 	var pk: Dictionary = c["pack"]

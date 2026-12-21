@@ -99,28 +99,28 @@ system is missing, which is a finding too.
 | H1 day fixed | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | H2 two clocks | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | C1 teleport | PASS | PASS | PASS | PASS | **FAIL 2** | PASS | **FAIL 12928** | **FAIL 4** | **FAIL 35824** |
-| C6a stuck walking | PASS | PASS | PASS | PASS | **FAIL 20** | PASS | **FAIL 72** | **FAIL 11** | **FAIL 315** |
+| C6a stuck walking | PASS | PASS | PASS | PASS | **FAIL 20** | PASS | **FAIL 72** | **FAIL 9** | **FAIL 315** |
 | C6b walking share | **FAIL 1** | PASS | PASS | PASS | MISS | MISS | **FAIL 1** | **FAIL 1** | **FAIL 1** |
 | C7 work | PASS | PASS | PASS | PASS | PASS | PASS | **FAIL 60** | PASS | **FAIL 18** |
 | C8 off bed | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | C8 housed past beds | PASS | PASS | PASS | PASS | PASS | **FAIL 1** | **FAIL 1** | **FAIL 1** | **FAIL 1** |
-| C9 meals | PASS | **FAIL 1** | PASS | PASS | **FAIL 50** | **FAIL 12** | **FAIL 2288** | **FAIL 217** | **FAIL 7800** |
+| C9 meals | PASS | **FAIL 1** | PASS | PASS | **FAIL 50** | **FAIL 12** | **FAIL 2288** | **FAIL 211** | **FAIL 7800** |
 | C10 seats | PASS | PASS | PASS | MISS | MISS | MISS | PASS | PASS | PASS |
-| C11 stacked | PASS | PASS | PASS | MISS | **FAIL 4246** | MISS | **FAIL 108391** | **FAIL 102618** | **FAIL 405349** |
+| C11 stacked | PASS | PASS | PASS | MISS | **FAIL 4246** | MISS | **FAIL 108391** | **FAIL 100450** | **FAIL 405349** |
 | I1 lost | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| I2 teleport | PASS | **FAIL 84** | PASS | **FAIL 649** | **FAIL 2060** | **FAIL 47** | **FAIL 1765** | **FAIL 431** | **FAIL 1068** |
-| I3 used remote | PASS | **FAIL 792** | PASS | **FAIL 6** | PASS | **FAIL 38** | **FAIL 240** | **FAIL 136** | **FAIL 1493** |
+| I2 teleport | PASS | **FAIL 84** | PASS | **FAIL 649** | **FAIL 2060** | **FAIL 47** | **FAIL 1765** | **FAIL 63** | **FAIL 1068** |
+| I3 used remote | PASS | **FAIL 792** | PASS | **FAIL 6** | PASS | **FAIL 38** | **FAIL 240** | **FAIL 13** | **FAIL 1493** |
 | I4 over containers | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | I4 no containers | PASS | PASS | PASS | PASS | **FAIL 69748** | **FAIL 7774** | **FAIL 11326** | PASS | **FAIL 9085** |
 | I4 holding assumed | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | I5 cart over | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | I5 no mass limit | PASS | PASS | PASS | PASS | **FAIL 3131** | **FAIL 204** | **FAIL 6336** | PASS | **FAIL 6336** |
 | I7 conjured | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| G1 ungoverned | PASS | PASS | PASS | PASS | **FAIL 11** | PASS | **FAIL 1** | **FAIL 1** | **FAIL 1** |
+| G1 ungoverned | PASS | PASS | PASS | PASS | **FAIL 11** | PASS | **FAIL 1** | PASS | **FAIL 1** |
 | S1 no spoilage | PASS | PASS | PASS | PASS | MISS | MISS | PASS | PASS | PASS |
 | M1 money books | PASS | PASS | PASS | PASS | **FAIL 1** | **FAIL 1** | **FAIL 1** | PASS | **FAIL 1** |
 | T1 trade | PASS | PASS | PASS | PASS | **FAIL 1** | **FAIL 1** | **FAIL 1** | PASS | **FAIL 1** |
-| **Total (of 25)** | 24 / 1 / 0 | 22 / 3 / 0 | 24 / 1 / 0 | 20 / 3 / 2 | 11 / 11 / 3 | 12 / 9 / 4 | 10 / 15 / 0 | 15 / 10 / 0 (7b) | 10 / 15 / 0 |
+| **Total (of 25)** | 24 / 1 / 0 | 22 / 3 / 0 | 24 / 1 / 0 | 20 / 3 / 2 | 11 / 11 / 3 | 12 / 9 / 4 | 10 / 15 / 0 | 17 / 8 / 0 (7b) | 10 / 15 / 0 |
 
 (Totals are passed / failed / missing.)
 
@@ -689,8 +689,21 @@ The audit comes first, so every later step is measured. Each step keeps every to
      **Walking 30.9%** (the base 30.3%, with 43,400 jumps; C6b fails on both). `ktown_test` 235 / 0; `mavs_refuge_test`
      39 / 0; `mavs_refuge_society_party_test` 10 / 0; `mavs_refuge_sim_test` 13 / 1, the one the crowd-pool line, which
      fails on the base too (a headless run lays no crowd figures).
-   - Left: the walking share (homes in the canopy, work on the Crown: two long legs a day); G1 (no governor); the rest
-     beds; the porters' stall hand-over (their path ends up to 39 m from the stall).
+   - **The open issues, a second pass (2026-12-20).** G1: the workshops on `KTownGovern` over `KTownBooks` (the ledger
+     as books, the holds, stalls and what is carried as the position; three days' cover, a floor for the trade goods,
+     food at the full rate), prism resin no longer piling up. Beds: a sleeper whose quarter is full takes a bed in the
+     other before a shared one, and works in the quarter it sleeps in (362 without a bed of their own to 20). Porters:
+     a load walked on from the path's end to the stall it lands in (a start load with no want to the first stall of its
+     good with room), and the order fetched from its hold on foot (`_porter_take_up`; `_withdraw_nearest_hold`
+     deleted). Meals are packed only at the household's pantry (`PACK_AT_HOME_M`), and a home meal marks where and when it was
+     eaten (`ate_pos`, `ate_min`, read by the adapter's `users`). Audit 15 / 10 / 0 to 17 / 8 / 0: G1 to PASS, C6a 11
+     to 9, C9 217 to 211, C11 102618 to 100450, I2 431 to 63, I3 136 to 13; C1 4 as before. **Walking 34.7%** (30.9%
+     before: the beds across the quarters and the walks home for meals no longer packed away from the pantry; by who
+     and what, the adapter's new line: citizens to work 15.7%, to company 7.9%, home 7.0%, to eat 3.0%). Tests as
+     before (`mavs_refuge_test` 39 / 0, society 10 / 0, sim 13 / 1, the crowd-pool line).
+   - Left: the walking share (homes in the canopy, work on the Crown: two long legs a day); the 20 still sharing a bed
+     (both quarters full); the nomad households' pantries restocked straight from the stalls and holds (the rest of I2,
+     `_restock_pantry_good`).
 8. **The thin layers.** Lizardmen and Warden take the shared crowd and books when they get a real economy; until then
    they are marked as display only.
 

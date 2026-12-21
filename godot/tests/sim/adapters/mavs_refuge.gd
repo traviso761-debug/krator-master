@@ -42,6 +42,7 @@ var _station: Dictionary = {}
 var _ws_pos: Dictionary = {}
 var _walk_n := 0
 var _all_n := 0
+var _walk_by := {}                 # "<kind> <act>" -> minutes on the way, for the walking line's breakdown
 
 
 func scene_path() -> String:
@@ -182,6 +183,8 @@ func step(m: float) -> void:
 		_all_n += 1
 		if _walking(r):
 			_walk_n += 1
+			var wk: String = "%s %s" % [str(r[0]), str((r[1] as Dictionary).get("act", ""))]
+			_walk_by[wk] = int(_walk_by.get(wk, 0)) + 1
 
 
 ## H1: the host ticks the sim with the sky's day, on the one clock's day; H2: the economy's hour is stepped from the
@@ -515,6 +518,9 @@ func users() -> Array:
 		var c: Dictionary = r[1]
 		if str(c.get("act", "")) in ["WORK", "EAT", "DRINK"] and not bool(c.get("moving", false)):
 			out.append(_v2(c["pos"]))
+		elif c.has("ate_min") and float(sim.get("clock_min")) - float(c["ate_min"]) <= 1.0:
+			# a home meal finished this minute, its eater already on to the next task
+			out.append(_v2(c["ate_pos"]))
 	return out
 
 
@@ -569,6 +575,13 @@ func trade_once() -> Variant:
 
 func extra_report() -> void:
 	var mt: Dictionary = sim.get("metrics")
+	if _all_n > 0:
+		var wks: Array = _walk_by.keys()
+		wks.sort_custom(func(a: Variant, b: Variant) -> bool: return int(_walk_by[a]) > int(_walk_by[b]))
+		var wparts := PackedStringArray()
+		for wk: Variant in wks.slice(0, 8):
+			wparts.append("%s %.1f%%" % [str(wk), 100.0 * float(_walk_by[wk]) / float(_all_n)])
+		print("  walking by who and what: " + ", ".join(wparts))
 	var kinds := {}
 	for r: Array in recs:
 		kinds[r[0]] = int(kinds.get(r[0], 0)) + 1
