@@ -20,6 +20,7 @@ extends "res://esper.gd"
 
 const SiteGate := preload("res://xanadu/xa_site_gate.gd")
 const XaRegion := preload("res://krator/xa_region_ground.gd")
+const KBuildCacheEnv := preload("res://krator/kbuild_cache.gd")
 const XaLook := preload("res://xanadu/xa_look.gd")
 const XaFlora := preload("res://xanadu/xa_flora.gd")
 const XaFaunaWorld := preload("res://xanadu/xa_fauna_world.gd")
@@ -114,6 +115,17 @@ var town_lods: RefCounted = null          # Horizon-ring pre-baked settlement LO
 var _hold_all_towns := false              # --mount-all-towns / "mount_all_towns": true keeps all 32 basin settlements mounted
 var _all_towns_mounted := false
 var _mount_all_queue: Array = []          # Incremental 2-per-frame mount queue preventing WDDM 2s TDR timeout
+
+
+## the world step's laps (name, ms), printed as [xanadu_open world] (the load's breakdown)
+var _wl_t := 0
+var _wlaps: Array = []
+
+
+func _wlap(nm: String) -> void:
+	var now := Time.get_ticks_msec()
+	_wlaps.append([nm, now - _wl_t])
+	_wl_t = now
 
 
 func _settlement_polity_id() -> String:
@@ -314,17 +326,23 @@ func _setup_world() -> void:
 		region.call("use_drawn")
 	metrics["drawn"] = drawn
 	var t0 := Time.get_ticks_msec()
+	_wl_t = t0
+	_wlaps = []
 	metrics["ground_loaded"] = region.call("load_data")
+	_wlap("load_data")
 	if not metrics["ground_loaded"]:
 		push_error("xanadu_open: no ground (python openworld/xanadu-sphere/tools/%s.py)" % ("bake_drawn_ground" if drawn else "bake_xanadu_ground"))
 		return
 	region.call("build", terrain_root, water_root)
+	_wlap("region.build")
 	# the ranges' shadow past the sun's shadow map (krator/khorizon_march.gd, lib/klight klight_horizon; --no-horizon)
 	var hz: Node = preload("res://krator/khorizon_march.gd").new()
 	hz.name = "HorizonMarch"
 	add_child(hz)
 	hz.call("setup", region)
+	_wlap("horizon")
 	ground_look(region.get("mat_ground"), region.get("meta"))
+	_wlap("ground_look")
 	if _cli_ground_debug > 0:
 		(region.get("mat_ground") as ShaderMaterial).set_shader_parameter("debug_mode", _cli_ground_debug)
 	# THE TWINS' MOUNTAIN RELIEF (xanadu/xa_twins.gd: the Catch-Bowl region's catch_bowl_relief.gd, built as its host builds it and
@@ -340,6 +358,7 @@ func _setup_world() -> void:
 			push_warning("xanadu_open: no Twins relief: %s" % str(twins_relief.get("stats")))
 			twins_relief = null
 		metrics["twins_relief"] = {"ms": Time.get_ticks_msec() - t_tw, "on": twins_relief != null}
+		_wlap("twins_relief")
 	if drawn:
 		# the drawn world's slopes are about 3x the real ones: the corridor's look pass (tests/xanadu_strip_shots.gd CORR_*), so
 		# grassed hills do not cross the scree and rock thresholds and draw pale; a real cliff still draws as rock
@@ -384,12 +403,14 @@ func _setup_world() -> void:
 			var t_lk := Time.get_ticks_msec()
 			var li: Dictionary = region.call("set_theodiga_lakes", OS.get_cmdline_user_args().has("--no-dam"))
 			metrics["theodiga_lakes"] = {"ms": Time.get_ticks_msec() - t_lk, "info": str(li)}
+			_wlap("theodiga lakes")
 		# THEODIGA'S BROKEN DAM in the Ālph's gorge (xanadu/xa_dam.gd: scale-model edit 52, the page at 0.7, the ground cut to
 		# take it, its reservoir Lake Theodiga, the sill at its level). --no-dam
 		if not OS.get_cmdline_user_args().has("--no-dam"):
 			var t_dam := Time.get_ticks_msec()
 			var dn: Node3D = XaDam.place(region, anchor)
 			metrics["dam"] = {"placed": dn != null, "ms": Time.get_ticks_msec() - t_dam}
+			_wlap("dam")
 		# OPAL VALLEY'S STATION FEATURES (xanadu/xa_opal_sites.gd: the glacier's tongue and cave, the tarns, the sinter dams, the
 		# adits, the canyon pools, the cataract), sited on the drawn ground and its basins dug before the first chunks. --no-opal
 		if not OS.get_cmdline_user_args().has("--no-opal"):
@@ -399,6 +420,7 @@ func _setup_world() -> void:
 			anchor.add_child(opal_sites)
 			opal_sites.call("place", region)
 			metrics["opal_sites"] = {"placed": opal_sites.get("placed"), "notes": opal_sites.get("notes"), "ms": Time.get_ticks_msec() - t_op}
+			_wlap("opal sites")
 		# GOD'S HEARTH'S STATIONS (xanadu/xa_godshearth_sites.gd: each station's own builder, gh_station_look.gd, run in place on
 		# the drawn ground; its pools dug as basins before the rivers and registered as the caldera's vents). --no-gh
 		if not OS.get_cmdline_user_args().has("--no-gh"):
@@ -409,6 +431,7 @@ func _setup_world() -> void:
 			gh_sites.call("place", region, sky)
 			metrics["gh_sites"] = {"placed": gh_sites.get("placed"), "outside": gh_sites.get("outside"), "notes": gh_sites.get("notes"),
 				"ms": Time.get_ticks_msec() - t_gh}
+			_wlap("godshearth sites")
 		# THE OIDONG ESCARPMENT (xanadu/xa_oidong_sites.gd): the Great Cataract where Keb Riwā leaves the table, its cauldron cut
 		# before the rivers' beds and its water oidong/ov_cataract.gd's. --no-oidong
 		if not OS.get_cmdline_user_args().has("--no-oidong"):
@@ -423,6 +446,7 @@ func _setup_world() -> void:
 				oidong_sites.set("before_face", _mount_strongbow)
 			oidong_sites.call("place", region)
 			metrics["oidong_sites"] = {"placed": oidong_sites.get("placed"), "notes": oidong_sites.get("notes"), "ms": Time.get_ticks_msec() - t_oi}
+			_wlap("oidong sites")
 		# THE TWINS' AND THE CATCH'S STATIONS (xanadu/xa_twins_sites.gd: each station's own builder, tw_station_look.gd and
 		# ct_station_look.gd, run in place on its site): the pages' own ground under the stations that build by its heights is laid
 		# here, before the rivers; the builders run on the finished ground, after the trails. --no-twins-sites
@@ -431,6 +455,7 @@ func _setup_world() -> void:
 			twins_sites.name = "TwinsCatchSites"
 			anchor.add_child(twins_sites)
 			twins_sites.call("lay_grounds", region)
+			_wlap("twins lay_grounds")
 		metrics["tree_line_m"] = snappedf(tree_line_m(region.get("meta")), 1.0)
 		if OS.get_cmdline_user_args().has("--no-far-forest"):
 			mg.set_shader_parameter("forest_far", 0.0)
@@ -438,6 +463,7 @@ func _setup_world() -> void:
 	if drawn:
 		var t_rv := Time.get_ticks_msec()
 		region.call("carve_rivers")
+		_wlap("carve_rivers")
 		metrics["river_beds"] = {"ms": Time.get_ticks_msec() - t_rv, "segments": (region.get("riv_seg") as PackedFloat32Array).size() / XaRegion.RIV_STRIDE, "cut": region.get("riv_stats"), "ends": region.get("riv_ends"), "flow": region.get("riv_flow")}
 		# the sward's keep-out re-read: the rivers are meandered and widened now (it binned the drawn lines at its start)
 		if OS.get_cmdline_user_args().has("--river-report"):
@@ -445,6 +471,7 @@ func _setup_world() -> void:
 		if sampler != null and sampler.has_method("_bin_streams"):
 			sampler.call("_bin_streams")
 	_load_towns()
+	_wlap("load_towns")
 	# THE LAKE TOWNS (xsphere/xs_lake_towns_mount.gd): each fitted to this world's ground, its page ground cut in before the
 	# first chunks; built on a worker as the eye comes near. --no-lake-towns
 	if not OS.get_cmdline_user_args().has("--no-lake-towns"):
@@ -453,6 +480,7 @@ func _setup_world() -> void:
 			lake_towns.set("auto", false)
 		lake_towns.call("setup", region, anchor, towns_table, "drawn" if drawn else "xs01")
 		metrics["lake_towns"] = lake_towns.get("stats")
+		_wlap("lake towns")
 	var extra_cuts: Array = []
 	if drawn and not OS.get_cmdline_user_args().has("--no-pher"):
 		pher_mount = XaPherMount.new()
@@ -519,6 +547,7 @@ func _setup_world() -> void:
 				extra_cuts.append_array(scs)
 		else:
 			south_sites_mount = null
+	_wlap("mounts (pher, thalaba, erehwon, caves, south)")
 	if not extra_cuts.is_empty():
 		var all_cuts: Array = (region.get("town_cuts") as Array).duplicate()
 		all_cuts.append_array(extra_cuts)
@@ -541,8 +570,10 @@ func _setup_world() -> void:
 			metrics["town_lods"] = town_lods.get("stats")
 		else:
 			town_lods = null
+	_wlap("town cuts, lods")
 	if drawn:
 		_build_trails()
+	_wlap("trails")
 	if OS.get_cmdline_user_args().has("--mount-all-towns"):
 		_hold_all_towns = true
 	# OIDONG AND THE HIGH RIFT'S STATIONS (xanadu/xa_oh_sites.gd: the stations' own builder, oidong_highrift/oh_region_look.gd, run
@@ -559,6 +590,7 @@ func _setup_world() -> void:
 		oh_sites.call("place", region, only)
 		metrics["oh_sites"] = {"placed": oh_sites.get("placed"), "notes": oh_sites.get("notes"), "ms": Time.get_ticks_msec() - t_oh}
 		print("xanadu_open: Oidong and High Rift stations ", metrics["oh_sites"])
+		_wlap("oh sites")
 	if twins_sites != null:
 		var t_tws := Time.get_ticks_msec()
 		var tw_only: Array = []
@@ -569,6 +601,7 @@ func _setup_world() -> void:
 		metrics["twins_sites"] = {"placed": twins_sites.get("placed"), "missing": twins_sites.get("missing"),
 			"notes": twins_sites.get("notes"), "ms": Time.get_ticks_msec() - t_tws}
 		print("xanadu_open: Twins and Catch stations ", metrics["twins_sites"])
+		_wlap("twins sites")
 	# THE ROCKS (krator/rocks/krock_stream.gd; the rock placement research, phase D): the owner's rock packs placed by the ground's
 	# own roles (talus under what the ground draws as rock, riverbed bars, cold-flat erratics, tors and outcrops on crests), on
 	# the drawn world's slope shift, planned on a worker round the eye. Kept out of every station's box (its own builder places
@@ -596,15 +629,27 @@ func _setup_world() -> void:
 		anchor.add_child(rocks)
 		rocks.call("setup", region, {"seed": 0x524F434B, "slope_shift": 0.15, "keep_rects": keep_rects, "keep_discs": keep_discs})
 		metrics["rocks"] = {"keep_rects": keep_rects.size(), "station_rects": station_rects.size(), "keep_discs": keep_discs.size()}
+	_wlap("rocks")
 	# the first look: the origin at the start, the rings round it built before the scene is shown
 	var start := _start_point()
 	region.call("rebase_to", start.x, start.y)
 	_settle_ground(Vector3(start.x, region.call("height_at", start.x, start.y) + 2.0, start.y))
+	if not str(region.get("chunk_cache_key")).is_empty():
+		print("[xanadu_open chunk cache] ", JSON.stringify(metrics["chunk_cache"]), " chunks ", (region.get("stats") as Dictionary).get("ground_chunks", 0),
+			" chunk_us ", (region.get("stats") as Dictionary).get("chunk_us", 0))
+	_wlap("settle ground")
 	region.call("collide_now", Vector3(start.x, 0.0, start.y))
+	_wlap("collide_now")
 	if _hold_all_towns and _batch_jobs.is_empty():
 		_mount_all_basin_towns()
 	metrics["ground_ms"] = Time.get_ticks_msec() - t0
 	metrics["ground_settle_ms"] = _settle_ms
+	_wlap("mount all")
+	metrics["world_laps"] = _wlaps
+	var wl := ""
+	for w_v: Variant in _wlaps:
+		wl += "%s %d; " % [(w_v as Array)[0], int((w_v as Array)[1])]
+	print("[xanadu_open world] %d ms: %s" % [int(metrics["ground_ms"]), wl])
 	for k: String in (region.get("stats") as Dictionary).keys():
 		stats[k] = (region.get("stats") as Dictionary)[k]
 
@@ -1017,9 +1062,14 @@ func _start_point() -> Vector2:
 
 
 ## the rings round a scene point built now (the main thread waits on the workers: the load, a jump)
+## the rings round a point built before going on (the first view, a shot's jump). THE CHUNK CACHE (krator/eh_region_ground.gd
+## cache_begin; krator/kbuild_cache.gd): a settle's chunks are read from disk when the ground's state, hashed as the settle starts
+## (every carve and town cut laid so far), has been settled before, and written when built. KRATOR_XA_CACHE=0 off (headless: off
+## unless =1)
 func _settle_ground(at_scene: Vector3) -> void:
 	var t0 := Time.get_ticks_msec()
 	var at_local: Vector3 = region.call("scene_to_local", at_scene)
+	region.call("cache_begin", "xanadu-drawn" if drawn else "xanadu", [KBuildCacheEnv.args()])
 	while true:
 		region.call("update_local", at_local)
 		if bool(region.call("is_settled")):
@@ -1028,6 +1078,8 @@ func _settle_ground(at_scene: Vector3) -> void:
 			push_warning("xanadu_open: the ground did not settle in 120 s")
 			break
 		OS.delay_msec(4)
+	region.call("cache_end")
+	metrics["chunk_cache"] = (region.get("chunk_cache_stats") as Dictionary).duplicate()
 	_settle_ms = Time.get_ticks_msec() - t0
 
 

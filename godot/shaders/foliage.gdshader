@@ -14,6 +14,7 @@ render_mode cull_disabled, diffuse_burley, specular_schlick_ggx, skip_vertex_tra
 #include "res://shaders/lib/season.gdshaderinc"
 #include "res://shaders/lib/fire.gdshaderinc"
 #include "res://shaders/lib/lampglow.gdshaderinc"   // the street lamps' map at night (krator/lamp_glow.gd)
+#include "res://shaders/lib/frost.gdshaderinc"
 #include "res://shaders/lib/klight.gdshaderinc"   // the sun under the sky's clouds (SHADER-PARITY.md row 1)
 // (1: a plant the fire cycle itself drew, the bloom: krator/fire/kburn_cycle.gd; the burn does not touch it)
 instance uniform float fire_skip = 0.0;
@@ -267,6 +268,7 @@ void fragment() {
 				lin_leaf = mix(lin_leaf, haze_col, air_t * 0.15);
 			}
 		}
+		lin_leaf = mix(lin_leaf, FROST_C, frost_k(N_world, v_wp));
 		ALBEDO = k_albedo(lin_leaf);
 		EMISSION = (fire_skip < 0.5 ? fire_leaf_glow(v_wp) : vec3(0.0)) + lamp_glow(v_wp, N_world, ALBEDO);
 		vec3 vn_safe = fol_safe_n((VIEW_MATRIX * vec4(N_world, 0.0)).xyz, vec3(0.0, 0.0, 1.0));

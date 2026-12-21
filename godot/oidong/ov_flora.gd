@@ -122,7 +122,21 @@ func _load_lib() -> bool:
 			if mm != null and mm.mesh != null:
 				(protos[pkey]["parts"] as Array).append({"mesh": mm.mesh, "material": mmi.material_override, "use_colors": mm.use_colors})
 	lib_w.free()
+	# KLPLANT Oidong / High Rift trees (on by default; KRATOR_LPLANT_OIDONG=0 keeps original; guarded by kit so ev_flora/xa_flora never run this)
+	if kit in ["oidong", "highrift"] and not protos.is_empty():
+		var lpo_env := OS.get_environment("KRATOR_LPLANT_OIDONG").strip_edges()
+		if lpo_env != "0":
+			var Swap := load("res://krator/lplant/lplant_swap.gd") as Script
+			var sp_list := PackedStringArray(["*"]) if (lpo_env == "" or lpo_env == "1") else lpo_env.split(",", false)
+			var lp_keys: PackedStringArray = Swap.call("keys_for", sp_list, "oi.")
+			if not lp_keys.is_empty():
+				var st: Dictionary = Swap.call("swap_protos", protos, by_species, lp_keys, SEED, "oi.", ["hero", "mid"])
+				lplant_stats = st
+				print("ov_flora: lplant oidong: %d prototypes of %d species, %d triangles (the kit's were %d) in %.0f ms" % [st["protos"], st["species"], st["tris"], st["kit_tris"], float(st["ms"])])
 	return not protos.is_empty()
+
+
+var lplant_stats := {}
 
 
 ## the flora library's folder (a scene on another kit's library overrides it: godot/erehwon_vale/ev_flora.gd)

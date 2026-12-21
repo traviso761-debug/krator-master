@@ -105,6 +105,7 @@ func rebuild() -> void:
 			var v := int(v_v)
 			var vd: Dictionary = lib[v]
 			var ms: Array = vd["meshes"]
+			var fms: Array = vd.get("fruit_meshes", [])
 			var lst: Array = by_v[v_v]
 			for li in range(ms.size()):
 				var mmi := MultiMeshInstance3D.new()
@@ -124,7 +125,8 @@ func rebuild() -> void:
 				mmi.multimesh = mm
 				mmi.material_override = vd["material"]
 				var h := float(vd["height"]) * scale_rng.y + 1.0
-				mmi.custom_aabb = AABB(Vector3(-tile_m * 0.5 - 2.0, ymin - 1.0, -tile_m * 0.5 - 2.0), Vector3(tile_m + 4.0, ymax - ymin + h + 2.0, tile_m + 4.0))
+				var box := AABB(Vector3(-tile_m * 0.5 - 2.0, ymin - 1.0, -tile_m * 0.5 - 2.0), Vector3(tile_m + 4.0, ymax - ymin + h + 2.0, tile_m + 4.0))
+				mmi.custom_aabb = box
 				mmi.visibility_range_begin = 0.0 if li == 0 else float(lod_end[li - 1])
 				mmi.visibility_range_end = float(lod_end[li])
 				mmi.visibility_range_begin_margin = 0.0 if li == 0 else lod_fade
@@ -133,5 +135,28 @@ func rebuild() -> void:
 				mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if li == 0 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				tile.add_child(mmi)
 				nodes += 1
+				# Hero (li == 0) and Mid (li == 1) fruit tiers match KLPLANT's LOD switch; Far (li >= 2) draws no fruit mesh
+				if li < 2 and li < fms.size() and (fms[li] as ArrayMesh).get_surface_count() > 0:
+					var fmmi := MultiMeshInstance3D.new()
+					fmmi.name = "V%d_FL%d" % [v, li]
+					var fmm := MultiMesh.new()
+					fmm.transform_format = MultiMesh.TRANSFORM_3D
+					fmm.mesh = fms[li]
+					fmm.instance_count = lst.size()
+					for q in range(lst.size()):
+						var xf2 := placed[int(lst[q])]
+						xf2.origin -= tc
+						fmm.set_instance_transform(q, xf2)
+					fmmi.multimesh = fmm
+					fmmi.material_override = vd.get("fruit_material" if li == 0 else "fruit_mid_material")
+					fmmi.custom_aabb = box
+					fmmi.visibility_range_begin = mmi.visibility_range_begin
+					fmmi.visibility_range_end = mmi.visibility_range_end
+					fmmi.visibility_range_begin_margin = mmi.visibility_range_begin_margin
+					fmmi.visibility_range_end_margin = mmi.visibility_range_end_margin
+					fmmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
+					fmmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+					tile.add_child(fmmi)
+					nodes += 1
 	stats = {"plants": placed.size(), "tiles": tiles.size(), "nodes": nodes,
 		"bake_ms": float(t1 - t0) / 1000.0, "place_ms": float(Time.get_ticks_usec() - t1) / 1000.0}

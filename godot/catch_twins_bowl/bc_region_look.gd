@@ -319,22 +319,29 @@ static func _filter_mm_box_or_disc(mmi: MultiMeshInstance3D, mode: String, cx: f
 	if mmi == null or mmi.multimesh == null or mmi.multimesh.instance_count <= 0:
 		return
 	var mm := mmi.multimesh
-	var kept: Array[Transform3D] = []
+	var kept_idx: Array[int] = []
 	for i: int in range(mm.instance_count):
 		var xf := mm.get_instance_transform(i)
 		var dx := xf.origin.x - cx
 		var dz := xf.origin.z - cz
 		var inside := (absf(dx) < hx and absf(dz) < hz) if mode == "box" else (dx * dx + dz * dz < hx * hx)
 		if not inside:
-			kept.append(xf)
-	if kept.size() == mm.instance_count:
+			kept_idx.append(i)
+	if kept_idx.size() == mm.instance_count:
 		return
 	var nmm := MultiMesh.new()
 	nmm.transform_format = MultiMesh.TRANSFORM_3D
+	nmm.use_colors = mm.use_colors
+	nmm.use_custom_data = mm.use_custom_data
 	nmm.mesh = mm.mesh
-	nmm.instance_count = kept.size()
-	for j: int in range(kept.size()):
-		nmm.set_instance_transform(j, kept[j])
+	nmm.instance_count = kept_idx.size()
+	for j: int in range(kept_idx.size()):
+		var oi := kept_idx[j]
+		nmm.set_instance_transform(j, mm.get_instance_transform(oi))
+		if mm.use_colors:
+			nmm.set_instance_color(j, mm.get_instance_color(oi))
+		if mm.use_custom_data:
+			nmm.set_instance_custom_data(j, mm.get_instance_custom_data(oi))
 	mmi.multimesh = nmm
 
 

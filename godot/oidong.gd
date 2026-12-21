@@ -37,6 +37,7 @@ const XsTowns := preload("res://xsphere/xs_towns.gd")
 ## A station's hamlets and shrines are its own file, <station>/hamlets.json (openworld/oidong-highrift/tools/valley_places.py:
 ## the sites the baked ground picks out for Longsong's fifteen villages by what their names mean; PROPOSALS drawn, nothing moved)
 const TestbedGrass := preload("res://krator/biome_testbed_grass.gd")
+const Wildflowers := preload("res://krator/wildflowers/wildflowers.gd")
 const WXCELLS := "res://data/atmos/wxcells.json"
 const DATA := "res://data/oidong-valley/"
 
@@ -53,6 +54,7 @@ var look: Dictionary = {}
 var flora: Node3D = null
 var sampler: RefCounted = null
 var grass: Node3D = null
+var wildflowers: Node3D = null
 var monastery: RefCounted = null      # oidong/ov_monastery.gd: Longsong's own house, seated at the seat
 var monastery_sim: Node3D = null      # oidong/ov_monastery_sim.gd: Longsong's people, schedules & crowd embodiment
 var monastery_econ: Node3D = null     # oidong/ov_monastery_econ.gd: double-entry ledger, workshops, carts & yak caravans
@@ -559,6 +561,42 @@ func _setup_desert() -> void:
 		flora_root.add_child(grass)
 		grass.call("bind", sampler, cam)
 		metrics["grass_ms"] = Time.get_ticks_msec() - t1
+		if str(_meta.get("kit", "oidong")) == "oidong" and not OS.get_cmdline_user_args().has("--no-wildflowers") and OS.get_environment("KRATOR_OIDONG_WILDFLOWERS").strip_edges() != "0":
+			wildflowers = Wildflowers.new()
+			wildflowers.name = "ValleyWildflowers"
+			wildflowers.call("configure", {
+				"layout": "clusters",
+				"coverage": 0.14,
+				"cluster_m": 44.0,
+				"scatter_k": 0.28,
+				"palette": "pastel",
+				"density": 0.95,
+				"far_r": 900.0,
+			})
+			var smp := sampler
+			var g_wf := ground
+			var mo_wf := monastery
+			var snow_lim := float(metrics.get("snow_line", 4244.0))
+			var wf_h := func(x: float, z: float) -> float: return float(smp.call("terrain_h", x, z))
+			var wf_excl := func(x: float, z: float) -> bool:
+				if mo_wf != null and float(mo_wf.call("inside", x, z)) >= -2.0:
+					return true
+				var th := float(smp.call("terrain_h", x, z))
+				if th > snow_lim - 120.0:
+					return true
+				if float(smp.call("water_h", x, z)) > th - 0.12:
+					return true
+				if float(smp.call("slope", x, z)) > 0.24:
+					return true
+				var cl: Vector3 = g_wf.call("clim_at", x, z)
+				if cl.x >= 0.0 and (cl.x < 420.0 or cl.y < 1.5):
+					return true
+				return false
+			var eye0 := Vector2(cam.global_position.x, cam.global_position.z) if cam != null else Vector2.ZERO
+			wildflowers.call("setup", 20261220, eye0, 58.0, wf_h, wf_excl)
+			flora_root.add_child(wildflowers)
+			if cam != null:
+				wildflowers.call("follow", func() -> Vector2: return Vector2(cam.global_position.x, cam.global_position.z) if is_instance_valid(cam) else Vector2.ZERO)
 	weather_fx = WeatherFx.new()
 	weather_fx.name = "WeatherFx"
 	weather_fx.set("cam", cam)
@@ -900,7 +938,7 @@ func _process(dt: float) -> void:
 	if cam == null:
 		return
 	var cp := cam.global_position
-	if _pois_held and (flora == null or bool(flora.get("ready_once"))):
+	if _pois_held and (flora == null or bool(flora.get("ready_once"))) and (wildflowers == null or not (wildflowers.get("stats") as Dictionary).is_empty()):
 		_pois_held = false
 		_batch_i = -1
 		_next_batch_job()

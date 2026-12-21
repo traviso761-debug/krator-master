@@ -212,6 +212,18 @@ func set_near_lite(on: bool) -> void:
 		_near_step(Vector3(_near_eye.x, 0.0, _near_eye.y))
 
 
+## THE CHUNK CACHE's skip list (krator/eh_region_ground.gd cache_begin): this frame's bookkeeping too, the far rings' sync,
+## the rocks' collision queue, the timings
+func _cache_skip() -> Array:
+	return CACHE_SKIP + ["origin", "anchor", "rebases", "mat_far", "_far_names", "_far_seen", "far_lite_on", "sheet_stats",
+		"rock_col_budget_ms", "rock_collide",
+		# the near build's material and its sync (THE NEAR BUILD: a chunk's material, never its arrays)
+		"mat_near", "_near_names", "_near_seen", "_near_eye", "_near_built", "near_lite_on",
+		# the lakes' sheet index and the dry list: built from region_lakes and the ground when a lake is first drawn, which
+		# may fall before or after the settle (a lake's sheet is drawn by the stream), so they are not state
+		"_sheet_of", "_sheet_rows", "_lake_family", "lakes_dry"]
+
+
 func use_drawn() -> void:
 	idx_dir = DRAWN_DIR
 	# another scale's bake beside the adopted one (bake_drawn_ground.py --k=20 --out=xanadu-drawn-k20): --drawn-dir=res://data/<dir>/
@@ -1088,8 +1100,20 @@ func river_widths() -> void:
 			"from_lake": str(src_lake.get(i, ""))}
 
 
-## the beds, from the ground as it stands (the dam, the sites, the steps and the lagunas already in). Call once those are placed
+## the beds, from the ground as it stands (the dam, the sites, the steps and the lagunas already in). Call once those are placed.
+## Memoised on the ground's state (krator/kbuild_cache.gd memo_state: the variables the carve wrote, read back for the same
+## ground; 13 s of Xanadu's load): on a hit the chunks it reaches are marked stale and the rocks' hulls made, as the carve does
 func carve_rivers() -> void:
+	var hit: bool = KBuildCache.memo_state(self, "xa_rivers", [idx_dir, KBuildCache.dir_stat(idx_dir)], _carve_rivers_now, _cache_skip(),
+		CACHE_SKIP_PREFIX, ["stats"])
+	stats["river_cache"] = "hit" if hit else ("built" if KBuildCache.enabled() else "off")
+	if hit and riv_on:
+		_invalidate_box_all(riv_box.position.x, riv_box.position.y, riv_box.end.x, riv_box.end.y)
+		if rock_collide and not rocks.is_empty() and OS.get_thread_caller_id() == OS.get_main_thread_id():
+			rock_hulls()
+
+
+func _carve_rivers_now() -> void:
 	river_profiles()
 	# the bake's lakes the ground no longer holds have no water from here on (A LAKE WITH NO BASIN): the beds run through them
 	stats["lakes_dry_judged"] = judge_dry_lakes()

@@ -1,0 +1,405 @@
+## THE BUILD CACHE (2026-12-17, Xanadu's load time): what a scene builds the same way every launch (a library's prototypes, a
+## ground's fields) is written to disk once and read back the next time, keyed by everything it was built from:
+##   - the project's script and shader text (every .gd, .gdshader and .gdshaderinc under res://, hashed through KratorCook's
+##     stat index, so an unchanged file costs no read): a change to any script rebuilds every entry. Coarse on purpose: the
+##     builders reach many scripts through load() at run time, and a stale entry draws the wrong world, a missed hit costs
+##     one slow launch;
+##   - the caller's own inputs (data files by their MD5, the environment's switches, a seed, a version), passed to key();
+##   - the engine's version and VERSION below.
+## A cache, not a build step: nothing in the repository is written, an entry missing, unreadable or keyed otherwise is built
+## again, and only the newest entry of a name is kept.
+##
+## Where: user://krator-build-cache, or KRATOR_BUILD_CACHE_DIR. When: KRATOR_XA_CACHE=1 or =0; unset, on wherever a window is
+## drawn and off headless (as krator/cook.gd: a test reads what it builds and writes nothing outside its folder).
+## Thread-safe: the script hash is made once under a mutex; save() writes to a temporary name and renames it.
+extends RefCounted
+
+const VERSION := 1
+const SRC_EXT := ["gd", "gdshader", "gdshaderinc"]
+const SKIP_DIRS := [".godot", "data", "addons", ".import"]
+
+## a nested object's variables that are its timings and counters, not its state
+const NESTED_SKIP := ["stats", "metrics"]
+
+static var on := -1
+static var _dir := ""
+static var _src_hash := ""
+static var _mx := Mutex.new()
+static var stats := {"hit": 0, "miss": 0, "saved": 0, "load_ms": 0, "save_ms": 0, "src_ms": 0}
+
+
+static func enabled() -> bool:
+	if on < 0:
+		var e := OS.get_environment("KRATOR_XA_CACHE")
+		on = (1 if e != "0" else 0) if e != "" else (0 if DisplayServer.get_name() == "headless" else 1)
+	return on == 1
+
+
+static func root() -> String:
+	if _dir == "":
+		var e := OS.get_environment("KRATOR_BUILD_CACHE_DIR")
+		_dir = e if e != "" else "user://krator-build-cache"
+	return _dir
+
+
+## the project's script and shader text as one hash (made once a process)
+static func source_hash() -> String:
+	_mx.lock()
+	if _src_hash == "":
+		var t0 := Time.get_ticks_msec()
+		var files: PackedStringArray = []
+		_walk("res://", files)
+		files.sort()
+		var ctx := HashingContext.new()
+		ctx.start(HashingContext.HASH_MD5)
+		for f: String in files:
+			ctx.update((f + "=" + KratorCook.file_md5(f) + ";").to_utf8_buffer())
+		_src_hash = ctx.finish().hex_encode()
+		stats["src_ms"] = Time.get_ticks_msec() - t0
+		stats["src_files"] = files.size()
+		KratorCook.flush()
+	var h := _src_hash
+	_mx.unlock()
+	return h
+
+
+static func _walk(dir: String, out: PackedStringArray) -> void:
+	var da := DirAccess.open(dir)
+	if da == null:
+		return
+	da.include_hidden = false
+	for sub: String in da.get_directories():
+		if dir == "res://" and SKIP_DIRS.has(sub):
+			continue
+		if sub.begins_with("."):
+			continue
+		_walk(dir.path_join(sub), out)
+	for f: String in da.get_files():
+		if SRC_EXT.has(f.get_extension()):
+			out.append(dir.path_join(f))
+
+
+## a data file's hash (its MD5 through KratorCook's stat index), "" when it is missing
+static func file_hash(path: String) -> String:
+	if not FileAccess.file_exists(path):
+		return ""
+	return KratorCook.file_md5(path)
+
+
+## the files a build read (KratorCook's read log), each with its hash: kept in the entry, checked by deps_ok() before it is used
+static func deps(paths: PackedStringArray) -> Dictionary:
+	var d := {}
+	for p: String in paths:
+		d[p] = file_hash(p)
+	return d
+
+
+static func deps_ok(d: Variant) -> bool:
+	if not (d is Dictionary):
+		return false
+	for p: String in (d as Dictionary).keys():
+		if file_hash(p) != str(d[p]):
+			return false
+	return true
+
+
+## every file under a folder, by its size and modified time (a bake's folder an entry is built from: a bake writes every file
+## again, so a new bake is a new key; its bytes are not read, a ground's tiles are gigabytes)
+static func dir_stat(dir: String) -> String:
+	var files: PackedStringArray = []
+	_walk_all(dir, files)
+	files.sort()
+	var s := ""
+	for f: String in files:
+		s += "%s=%d,%d;" % [f, FileAccess.get_size(f), FileAccess.get_modified_time(f)]
+	return s.md5_text()
+
+
+static func _walk_all(dir: String, out: PackedStringArray) -> void:
+	var da := DirAccess.open(dir)
+	if da == null:
+		return
+	for sub: String in da.get_directories():
+		_walk_all(dir.path_join(sub), out)
+	for f: String in da.get_files():
+		if not f.ends_with(".import") and not f.ends_with(".uid"):
+			out.append(dir.path_join(f))
+
+
+## AN OBJECT'S STATE AS A HASH: its script variables, but those named in `skip` (or starting with one of `skip_prefix`), fed
+## in a stable form: plain values and packed arrays as their bytes, arrays and dictionaries element by element (in order),
+## an object by its script variables (to `depth`; a Node, a Mutex or an engine resource by its class only: they are not
+## build state), a Callable by its method's name. Nothing that differs from run to run (an object's id) goes in, so the
+## same state gives the same hash in every process. per_prop (optional) gets each top-level variable's own hash, for
+## telling which one moved when an entry missed.
+static func state_hash(obj: Object, skip: Array, skip_prefix: Array = [], depth := 3, per_prop: Variant = null) -> String:
+	var ctx := HashingContext.new()
+	ctx.start(HashingContext.HASH_MD5)
+	for pr: Dictionary in obj.get_property_list():
+		if (int(pr["usage"]) & PROPERTY_USAGE_SCRIPT_VARIABLE) == 0:
+			continue
+		var nm := str(pr["name"])
+		if skip.has(nm):
+			continue
+		var skipped := false
+		for sp: String in skip_prefix:
+			if nm.begins_with(sp):
+				skipped = true
+				break
+		if skipped:
+			continue
+		var c := HashingContext.new()
+		c.start(HashingContext.HASH_MD5)
+		_feed(c, obj.get(nm), depth)
+		var h := c.finish()
+		if per_prop is Dictionary:
+			(per_prop as Dictionary)[nm] = h.hex_encode()
+		_up(ctx, nm.to_utf8_buffer())
+		_up(ctx, h)
+	return ctx.finish().hex_encode()
+
+
+static func _up(c: HashingContext, b: PackedByteArray) -> void:
+	if not b.is_empty():
+		c.update(b)
+
+
+static func _feed(c: HashingContext, v: Variant, depth: int) -> void:
+	var t := typeof(v)
+	match t:
+		TYPE_NIL:
+			_up(c, PackedByteArray([0]))
+		TYPE_ARRAY:
+			var a: Array = v
+			_up(c, ("A%d" % a.size()).to_utf8_buffer())
+			if _plain(a):
+				_up(c, var_to_bytes(a))
+			else:
+				for e: Variant in a:
+					_feed(c, e, depth)
+		TYPE_DICTIONARY:
+			var d: Dictionary = v
+			_up(c, ("D%d" % d.size()).to_utf8_buffer())
+			# a timing is never build state (xa_region_ground's terrace keeps its build's "ms"): keys named ms, *_ms, *_us left out
+			for tk: Variant in d.keys():
+				if _timing(tk):
+					d = d.duplicate()
+					for tk2: Variant in d.keys():
+						if _timing(tk2):
+							d.erase(tk2)
+					break
+			if _plain(d):
+				_up(c, var_to_bytes(d))
+			else:
+				for k: Variant in d.keys():
+					_feed(c, k, depth)
+					_feed(c, d[k], depth)
+		TYPE_OBJECT:
+			var o: Object = v
+			if o == null:
+				_up(c, PackedByteArray([1]))
+				return
+			_up(c, o.get_class().to_utf8_buffer())
+			if depth <= 0 or o is Node or o is Mutex or o is Semaphore or o is Thread:
+				return
+			# an object that says what of it is build state (xanadu/xa_twins.gd: the same whether it was built or read back)
+			if o.has_method("cache_state"):
+				_feed(c, o.call("cache_state"), depth - 1)
+				return
+			var sc: Variant = o.get_script()
+			if sc is Script:
+				_up(c, str((sc as Script).resource_path).to_utf8_buffer())
+				_up(c, state_hash(o, NESTED_SKIP, [], depth - 1).to_utf8_buffer())
+			elif o is Image:
+				_up(c, ("%dx%d" % [(o as Image).get_width(), (o as Image).get_height()]).to_utf8_buffer())
+				_up(c, (o as Image).get_data().slice(0, 4096))
+		TYPE_CALLABLE:
+			var cb: Callable = v
+			_up(c, ("C" + str(cb.get_method())).to_utf8_buffer())
+		TYPE_SIGNAL, TYPE_RID:
+			_up(c, PackedByteArray([2]))
+		_:
+			_up(c, var_to_bytes(v))
+
+
+## an array or a dictionary holding no object or callable, at any depth: var_to_bytes is then stable and quick
+static func _plain(v: Variant) -> bool:
+	match typeof(v):
+		TYPE_OBJECT, TYPE_CALLABLE, TYPE_SIGNAL, TYPE_RID:
+			return false
+		TYPE_ARRAY:
+			var a: Array = v
+			if a.is_typed() and a.get_typed_builtin() != TYPE_OBJECT and a.get_typed_builtin() != TYPE_CALLABLE:
+				return true
+			for e: Variant in a:
+				if not _plain(e):
+					return false
+		TYPE_DICTIONARY:
+			for k: Variant in (v as Dictionary).keys():
+				if _timing(k) or not _plain(k) or not _plain((v as Dictionary)[k]):
+					return false
+	return true
+
+
+## a dictionary key that names a timing (ms, *_ms, *_us): left out of a state's hash
+static func _timing(k: Variant) -> bool:
+	return k is String and (k == "ms" or (k as String).ends_with("_ms") or (k as String).ends_with("_us"))
+
+
+## A STEP THAT ONLY CHANGES AN OBJECT'S DATA, MEMOISED: the object's state hashed before (state_hash, with `skip`), and the
+## entry for that state read back if there is one (the variables the step changed, set again: true). Otherwise the step runs,
+## the variables whose hash it moved are written (only plain values: a step that leaves an object in one is not cached), and
+## false. keep_whole: variables in `skip` the step also writes (a stats dictionary), kept whole and merged back. Side effects
+## past the object's variables (nodes, other objects, static caches) are the caller's to redo on a hit
+static func memo_state(obj: Object, name: String, parts: Array, step: Callable, skip: Array, skip_prefix: Array = [],
+		keep_whole: Array = []) -> bool:
+	if not enabled():
+		step.call()
+		return false
+	var t0 := Time.get_ticks_msec()
+	var before := {}
+	var p2: Array = parts.duplicate()
+	p2.append(state_hash(obj, skip, skip_prefix, 3, before))
+	p2.append(args())
+	var k := key(p2)
+	var path := root().path_join("%s-%s.bin" % [name, k])
+	if FileAccess.file_exists(path):
+		var f := FileAccess.open_compressed(path, FileAccess.READ, FileAccess.COMPRESSION_ZSTD)
+		var d: Variant = f.get_var() if f != null else null
+		if f != null:
+			f.close()
+		if d is Dictionary and (d as Dictionary).get("props") is Dictionary:
+			var props: Dictionary = d["props"]
+			for nm: String in props.keys():
+				_set_prop(obj, nm, props[nm])
+			for nm2: String in ((d as Dictionary).get("whole", {}) as Dictionary).keys():
+				var cur: Variant = obj.get(nm2)
+				if cur is Dictionary:
+					(cur as Dictionary).merge((d["whole"] as Dictionary)[nm2], true)
+				else:
+					obj.set(nm2, (d["whole"] as Dictionary)[nm2])
+			_count("hit", 1)
+			_count("load_ms", Time.get_ticks_msec() - t0)
+			return true
+	_count("miss", 1)
+	step.call()
+	var t1 := Time.get_ticks_msec()
+	var after := {}
+	state_hash(obj, skip, skip_prefix, 3, after)
+	var changed := {}
+	for nm: String in after.keys():
+		if str(before.get(nm, "")) != str(after[nm]):
+			var v: Variant = obj.get(nm)
+			if not _plain(v):
+				push_warning("kbuild_cache: %s left %s holding an object: not cached" % [name, nm])
+				return false
+			changed[nm] = v
+	var whole := {}
+	for nm3: String in keep_whole:
+		whole[nm3] = obj.get(nm3)
+	DirAccess.make_dir_recursive_absolute(root())
+	for f_old: String in DirAccess.get_files_at(root()):
+		if f_old.begins_with(name + "-") and f_old.ends_with(".bin"):
+			DirAccess.remove_absolute(root().path_join(f_old))
+	var tmp := "%s.tmp-%d" % [path, OS.get_thread_caller_id()]
+	var fw := FileAccess.open_compressed(tmp, FileAccess.WRITE, FileAccess.COMPRESSION_ZSTD)
+	if fw != null:
+		fw.store_var({"props": changed, "whole": whole})
+		fw.close()
+		DirAccess.rename_absolute(tmp, path)
+		_count("saved", 1)
+	_count("save_ms", Time.get_ticks_msec() - t1)
+	return false
+
+
+## a variable set as it was written (a typed array takes the stored array's elements: set() refuses an untyped one)
+static func _set_prop(obj: Object, nm: String, v: Variant) -> void:
+	var cur: Variant = obj.get(nm)
+	if cur is Array and (cur as Array).is_typed() and v is Array:
+		(cur as Array).assign(v)
+	else:
+		obj.set(nm, v)
+
+
+## the command line as the build caches take it: what places the eye, the shots, the hour and the weather left out
+static func args() -> String:
+	var keep: Array = []
+	for a: String in OS.get_cmdline_user_args():
+		var drop := false
+		for pre: String in ["--start=", "--shot", "--hour=", "--out=", "--weather=", "--clouds=", "--walk=", "--eye=", "--look", "--day="]:
+			if a.begins_with(pre):
+				drop = true
+				break
+		if not drop:
+			keep.append(a)
+	keep.append(env(["KRATOR_XA_SKIP", "KRATOR_XA_PASS"]))   # (KRATOR_XA_CACHE_VERIFY not: a verify run reads the same entries)
+	return " ".join(keep)
+
+
+## the environment's switches that steer a build: every KRATOR_* variable named
+static func env(names: Array) -> String:
+	var s := ""
+	for n: String in names:
+		s += n + "=" + OS.get_environment(n) + ";"
+	return s
+
+
+## an entry's key: the caller's parts, the project's source, the engine and VERSION
+static func key(parts: Array) -> String:
+	var a: PackedStringArray = []
+	for p: Variant in parts:
+		a.append(str(p))
+	a.append(source_hash())
+	a.append("v%d" % VERSION)
+	a.append(str(Engine.get_version_info().get("hex", 0)))
+	return "|".join(a).md5_text()
+
+
+static func path_for(name: String, k: String) -> String:
+	return root().path_join("%s-%s.res" % [name, k])
+
+
+## the entry for (name, key), or null (no entry, the cache off, or unreadable)
+static func load_entry(name: String, k: String) -> Resource:
+	if not enabled():
+		return null
+	var p := path_for(name, k)
+	if not FileAccess.file_exists(p):
+		_count("miss", 1)
+		return null
+	var t0 := Time.get_ticks_msec()
+	var r: Resource = ResourceLoader.load(p, "", ResourceLoader.CACHE_MODE_IGNORE)
+	_count("load_ms", Time.get_ticks_msec() - t0)
+	_count("hit" if r != null else "miss", 1)
+	return r
+
+
+## write an entry (a temporary name, then renamed; the name's older entries removed). Returns the bytes written, or -1
+static func save_entry(name: String, k: String, res: Resource) -> int:
+	if not enabled():
+		return -1
+	var t0 := Time.get_ticks_msec()
+	DirAccess.make_dir_recursive_absolute(root())
+	var p := path_for(name, k)
+	var tmp := "%s.tmp-%d-%d.res" % [p.get_basename(), OS.get_process_id(), OS.get_thread_caller_id()]
+	var err := ResourceSaver.save(res, tmp, ResourceSaver.FLAG_COMPRESS)
+	if err != OK:
+		push_warning("kbuild_cache: %s not written (%s)" % [p, error_string(err)])
+		DirAccess.remove_absolute(tmp)
+		return -1
+	var da := DirAccess.open(root())
+	if da != null:
+		for f: String in da.get_files():
+			if f.begins_with(name + "-") and f.ends_with(".res") and root().path_join(f) != p and not f.contains(".tmp-"):
+				da.remove(f)
+	DirAccess.remove_absolute(p)
+	DirAccess.rename_absolute(tmp, p)
+	_count("save_ms", Time.get_ticks_msec() - t0)
+	_count("saved", 1)
+	return FileAccess.get_size(p)
+
+
+static func _count(k: String, by: int) -> void:
+	_mx.lock()
+	stats[k] = int(stats.get(k, 0)) + by
+	_mx.unlock()

@@ -6,10 +6,24 @@ extends SceneTree
 ##   --mode=info    the trees within 60 m of the spot, by prototype (which species to graft)
 ##   --mode=bush    a field of bushes round the spot (40 m), shot from a walker's eye at the nearest bush, and wider
 ##   --mode=graft   (with KRATOR_LPLANT_GRAFT=<species> in the environment) the nearest tree of a grafted prototype
+##   --mode=flowers (with --drawn) the stylised wildflowers (krator/wildflowers) in drifts round the spot: eye, knee, close;
+##                  --layout=clusters [--coverage=0.1] [--palette=psychedelic] big carpets over 110 m, shot at the nearest
+##   --mode=wired   (with KRATOR_XA_WILDFLOWERS and/or KRATOR_LPLANT_TREES set) Xanadu as the switches draw it: the walker's eye,
+##                  the knee, from 14 m up, and a look over the trees
+##   --mode=protos  (with --drawn) the kit's own prototypes named by --only=<pkey,pkey> (e.g. 0|40|0|2), each on its studio disc,
+##                  whole and close
+##   --mode=lineup  (with --drawn) every species' pair, --ns=xa|oi|op (xa: kit left/KLPLANT right; oi/op: KLPLANT left/old right); --only=<key,key> a few
+##   --mode=stages  (with --drawn) 5 growth stages left-to-right on a studio disc (--ns=oi|op [--only=<key,key>])
+##   --mode=sphere_biomes (with --drawn) jumps to Oidong, High Rift Mirror, and Opal Valley's 5 stations
 ## --hour=<h> sets the sky's hour (15.0).
+
+var only_keys := PackedStringArray()
+var ns := "xa"
+var wf_opts := {}
 
 const KLPlantField := preload("res://krator/lplant/lplant_field.gd")
 const KLPlantGraft := preload("res://krator/lplant/lplant_graft.gd")
+const KWildflowersScript := preload("res://krator/wildflowers/wildflowers.gd")
 
 var scene: Node3D = null
 var region: RefCounted = null
@@ -21,9 +35,14 @@ var dir := Vector2.ZERO
 var phase := 0
 var t0 := 0
 var frames := 0
-var shots: Array = []         # [name, eye scene, target scene]
+var shots: Array = []         # [name, eye scene, target scene] or [name, jump_xy, look_offset, look_dist] for sphere_biomes
 var shot_i := 0
+var shot_sub := 0             # 0=need jump/look, 1=waiting settle, 2=counting render frames
+var shot_wait_t0 := 0
 var field: Node3D = null
+## --snow=<0..1> holds that much snow on the plants (Atmos.snow_hold); --gale=<x> the wind's scale (Atmos.wind_scale, 1 calm)
+var snow := -1.0
+var gale := -1.0
 
 
 func _initialize() -> void:
@@ -32,6 +51,17 @@ func _initialize() -> void:
 			out_dir = a.get_slice("=", 1)
 		elif a.begins_with("--mode="):
 			mode = a.get_slice("=", 1)
+		elif a.begins_with("--only="):
+			only_keys = a.get_slice("=", 1).split(",", false)
+		elif a.begins_with("--ns="):
+			ns = a.get_slice("=", 1).strip_edges().to_lower()
+		elif a.begins_with("--layout=") or a.begins_with("--palette=") or a.begins_with("--coverage="):
+			var kv := a.substr(2).split("=")
+			wf_opts[kv[0]] = float(kv[1]) if kv[0] == "coverage" else kv[1]
+		elif a.begins_with("--snow="):
+			snow = float(a.get_slice("=", 1))
+		elif a.begins_with("--gale="):
+			gale = float(a.get_slice("=", 1))
 		elif a.begins_with("--hour="):
 			hour = float(a.get_slice("=", 1))
 	if out_dir == "":
@@ -74,6 +104,9 @@ func _settled() -> bool:
 	var fl: Object = scene.get("flora")
 	if fl == null or not bool(fl.get("lib_ok")) or bool(fl.call("stale")):
 		return false
+	var wfn: Object = fl.get("wildflowers")
+	if wfn != null and (wfn.get("stats") as Dictionary).is_empty():
+		return false
 	return bool(region.call("is_settled"))
 
 
@@ -82,8 +115,9 @@ func _process(_dt: float) -> bool:
 		return false
 	frames += 1
 	# a hard cap: a script error repeating every frame must not hold the GPU lane
-	if Time.get_ticks_msec() - t0 > 480000:
-		print("lplant shots: FAIL, still running after 480 s (phase %d)" % phase)
+	var cap_ms := 1200000 if (mode == "lineup" or mode == "stages" or mode == "sphere_biomes") else 480000
+	if Time.get_ticks_msec() - t0 > cap_ms:
+		print("lplant shots: FAIL, still running after %d s (phase %d)" % [cap_ms / 1000, phase])
 		quit(1)
 		return true
 	match phase:
@@ -99,6 +133,12 @@ func _process(_dt: float) -> bool:
 			var sky: Object = scene.get("sky")
 			sky.set("hour", hour)
 			sky.call("_update")
+			var atm: Node = root.get_node_or_null("Atmos")
+			if atm != null and snow >= 0.0:
+				atm.set("snow_hold", snow)
+			if atm != null and gale >= 0.0:
+				atm.set("weather_on", false)
+				atm.set("wind_scale", gale)
 			var host: Object = scene.get("host")
 			if host != null:
 				host.call("set_chrome", false)
@@ -115,16 +155,46 @@ func _process(_dt: float) -> bool:
 				print("lplant shots: done")
 				quit(0)
 				return true
-			if frames == 1:
-				var s: Array = shots[shot_i]
-				_look(s[1], s[2])
-			if frames == 150:
-				var s: Array = shots[shot_i]
-				var p := out_dir.path_join("%s.png" % s[0])
-				root.get_viewport().get_texture().get_image().save_png(p)
-				print("lplant shots: %s  eye %s -> %s" % [p, str(s[1]), str(s[2])])
-				shot_i += 1
-				frames = 0
+			var s: Array = shots[shot_i]
+			if s.size() == 4:
+				# sphere_biomes entry: [name, anchor_xy (Vector2), back_dist, target_h_off]
+				if shot_sub == 0:
+					var jxy: Vector2 = s[1]
+					scene.call("jump_to", jxy.x, jxy.y, 1.7, false)
+					shot_wait_t0 = Time.get_ticks_msec()
+					shot_sub = 1
+					frames = 0
+				elif shot_sub == 1:
+					if (frames > 30 and _settled()) or (Time.get_ticks_msec() - shot_wait_t0 > 60000):
+						var jxy2: Vector2 = s[1]
+						var bdist := float(s[2])
+						var hoff := float(s[3])
+						var e_xy := jxy2 - Vector2(0.0, 1.0) * bdist
+						var t_xy := jxy2 + Vector2(0.0, 1.0) * 18.0
+						var eg := _h(e_xy.x, e_xy.y)
+						var tg := _h(t_xy.x, t_xy.y)
+						var ey := maxf(eg + 8.0, tg + 6.0)
+						# ray-check guarantee: never below local ground + 4 m
+						ey = maxf(ey, eg + 4.0)
+						_look(Vector3(e_xy.x, ey, e_xy.y), Vector3(t_xy.x, tg + hoff, t_xy.y))
+						shot_sub = 2
+						frames = 0
+				elif frames == 120:
+					var p2 := out_dir.path_join("%s.png" % s[0])
+					root.get_viewport().get_texture().get_image().save_png(p2)
+					print("lplant shots: %s  anchor %s (settled=%s)" % [p2, str(s[1]), str(_settled())])
+					shot_i += 1
+					shot_sub = 0
+					frames = 0
+			else:
+				if frames == 1:
+					_look(s[1], s[2])
+				if frames == 150:
+					var p := out_dir.path_join("%s.png" % s[0])
+					root.get_viewport().get_texture().get_image().save_png(p)
+					print("lplant shots: %s  eye %s -> %s" % [p, str(s[1]), str(s[2])])
+					shot_i += 1
+					frames = 0
 	return false
 
 
@@ -186,6 +256,144 @@ func _prepare() -> void:
 		shots.append(["bush_near", Vector3(e2.x, _h(e2.x, e2.y) + 1.6, e2.y), best + Vector3(0.0, 0.75, 0.0)])
 		var e3 := spot - dir * 4.0
 		shots.append(["bush_field", Vector3(e3.x, _h(e3.x, e3.y) + 1.7, e3.y), Vector3(spot.x + dir.x * 30.0, _h(spot.x + dir.x * 30.0, spot.y + dir.y * 30.0) + 1.0, spot.y + dir.y * 30.0)])
+	if mode == "flowers":
+		# the stylised wildflowers (krator/wildflowers) in drifts round the spot, seen as the owner's reference is: from a
+		# walker's knee and eye along the meadow, and a close look at one drift
+		var wf: Node3D = KWildflowersScript.new()
+		wf.name = "Wildflowers"
+		var rg2 := region
+		var wf_r := 110.0 if str(wf_opts.get("layout", "")) == "clusters" else 45.0
+		wf.call("configure", wf_opts)
+		wf.call("setup", 7, spot, wf_r, func(x: float, z: float) -> float: return float(rg2.call("height_at", x, z)),
+			func(x: float, z: float) -> bool: return not (rg2.call("lake_at", x, z) as Dictionary).is_empty())
+		(scene.get("anchor") as Node3D).add_child(wf)
+		wf.call("rebuild")
+		print("lplant shots: wildflowers %s" % JSON.stringify(wf.get("stats")))
+		var cps: PackedVector2Array = wf.get("cluster_points")
+		if not cps.is_empty():
+			# a carpet: the nearest point well inside one; stand in it at a walker's eye looking across it, at the knee, and
+			# from 12 m up 25 m back
+			var best := cps[0]
+			for q: Vector2 in cps:
+				if q.distance_to(spot) < best.distance_to(spot):
+					best = q
+			var dv := (best - spot).normalized() if best.distance_to(spot) > 1.0 else dir
+			var ac := best + dv * 20.0
+			shots.append(["flowers_carpet", Vector3(best.x, _h(best.x, best.y) + 1.6, best.y), Vector3(ac.x, _h(ac.x, ac.y) + 0.3, ac.y)])
+			shots.append(["flowers_carpet_knee", Vector3(best.x, _h(best.x, best.y) + 0.75, best.y), Vector3(ac.x, _h(ac.x, ac.y) + 0.6, ac.y)])
+			var er := best - dv * 25.0
+			shots.append(["flowers_carpet_rise", Vector3(er.x, _h(er.x, er.y) + 12.0, er.y), Vector3(best.x, _h(best.x, best.y), best.y)])
+			return
+		var side2 := Vector2(dir.y, -dir.x)
+		var e5 := spot - dir * 6.0
+		var a5 := spot + dir * 24.0
+		shots.append(["flowers_eye", Vector3(e5.x, _h(e5.x, e5.y) + 1.5, e5.y), Vector3(a5.x, _h(a5.x, a5.y) + 0.6, a5.y)])
+		shots.append(["flowers_knee", Vector3(e5.x, _h(e5.x, e5.y) + 0.7, e5.y), Vector3(a5.x, _h(a5.x, a5.y) + 0.9, a5.y)])
+		var e6 := spot + side2 * 3.0
+		var a6 := spot + side2 * 3.0 + dir * 4.0
+		shots.append(["flowers_close", Vector3(e6.x, _h(e6.x, e6.y) + 0.9, e6.y), Vector3(a6.x, _h(a6.x, a6.y) + 0.2, a6.y)])
+		return
+	if mode == "wired":
+		var wfn: Object = fl.get("wildflowers")
+		var lst: Dictionary = fl.get("lplant_stats") if fl.get("lplant_stats") is Dictionary else {}
+		var f_live := _count_live_flora_tris(fl)
+		print("lplant shots: wired: wildflowers %s, KRATOR_LPLANT_TREES=%s, KRATOR_LPLANT_FRUIT=%s" % [
+			JSON.stringify(wfn.get("stats")) if wfn != null else "off",
+			OS.get_environment("KRATOR_LPLANT_TREES"), OS.get_environment("KRATOR_LPLANT_FRUIT")])
+		print("lplant shots: wired stats: lplant_stats=%s, live_pools=%s" % [JSON.stringify(lst), JSON.stringify(f_live)])
+		var e7 := spot - dir * 2.0
+		var a7 := spot + dir * 30.0
+		shots.append(["wired_eye", Vector3(e7.x, _h(e7.x, e7.y) + 1.7, e7.y), Vector3(a7.x, _h(a7.x, a7.y) + 1.2, a7.y)])
+		shots.append(["wired_knee", Vector3(e7.x, _h(e7.x, e7.y) + 0.75, e7.y), Vector3(a7.x, _h(a7.x, a7.y) + 0.9, a7.y)])
+		var e8 := spot - dir * 20.0
+		shots.append(["wired_rise", Vector3(e8.x, _h(e8.x, e8.y) + 14.0, e8.y), Vector3(spot.x + dir.x * 25.0, _h(spot.x, spot.y), spot.y + dir.y * 25.0)])
+		var a9 := spot + dir * 90.0
+		shots.append(["wired_trees", Vector3(e7.x, _h(e7.x, e7.y) + 6.0, e7.y), Vector3(a9.x, _h(a9.x, a9.y) + 8.0, a9.y)])
+		# the far field: the land 60 to 400 m out from 25 m up, where the near ring has faded
+		var e10 := spot - dir * 30.0
+		var a10 := spot + dir * 220.0
+		shots.append(["wired_far", Vector3(e10.x, _h(e10.x, e10.y) + 25.0, e10.y), Vector3(a10.x, _h(a10.x, a10.y), a10.y)])
+		var s10 := Vector2(dir.y, -dir.x)
+		var a11 := spot + s10 * 200.0
+		shots.append(["wired_far_side", Vector3(spot.x, _h(spot.x, spot.y) + 4.0, spot.y), Vector3(a11.x, _h(a11.x, a11.y) + 2.0, a11.y)])
+		return
+	if mode == "protos":
+		_protos_row()
+		return
+	if mode == "lineup":
+		var ns_list := ns.split(",", false)
+		var ri := 0
+		for n_item_raw: String in ns_list:
+			var n_item := n_item_raw.strip_edges().to_lower()
+			if n_item == "xa":
+				_lineup()
+			else:
+				_lineup_biome(n_item, -float(ri) * 240.0)
+				ri += 1
+		return
+	if mode == "stages":
+		var s_list := ns.split(",", false)
+		var si := 0
+		for s_item_raw: String in s_list:
+			var s_item := s_item_raw.strip_edges().to_lower()
+			_stages_row(s_item if s_item != "xa" else "oi", -float(si) * 240.0)
+			si += 1
+		return
+	if mode == "sphere_biomes":
+		_sphere_biomes()
+		return
+	if mode == "tree":
+		# the kit's haze blossom (left) beside KLPLANT's (right), in open ground 58 m ahead of the spot
+		var kbs: Dictionary = fl.get("by_species")
+		var kprotos: Dictionary = fl.get("protos")
+		var kpk := ""
+		for tier: String in ["hero", "mid"]:
+			var lst: Array = (kbs.get("hazeblossom", {}) as Dictionary).get(tier, [])
+			if kpk == "" and not lst.is_empty():
+				kpk = str(lst[0])
+		var lp: Dictionary = (preload("res://krator/lplant/lplant_lib.gd").variants("hazeblossom", 7, 2, 3) as Array)[0]
+		var lab: AABB = (lp["meshes"][0] as Mesh).get_aabb()
+		var tc := spot + dir * 62.0
+		var tside := Vector2(dir.y, -dir.x)
+		var tanchor: Node3D = scene.get("anchor")
+		var gap := 11.0
+		var kH := 10.0
+		for k in 2:
+			var q := tc + tside * gap * (-1.0 if k == 0 else 1.0)
+			var holder := Node3D.new()
+			holder.name = "TreePair%d" % k
+			holder.position = Vector3(q.x, _h(q.x, q.y) - 0.08, q.y)
+			tanchor.add_child(holder)
+			if k == 0:
+				if kpk == "" or not kprotos.has(kpk):
+					print("lplant shots: no kit haze blossom prototype")
+					continue
+				kH = float((kprotos[kpk] as Dictionary).get("H", 10.0))
+				for pt_v: Variant in ((kprotos[kpk] as Dictionary).get("parts", []) as Array):
+					var pt: Dictionary = pt_v
+					var mi := MeshInstance3D.new()
+					mi.mesh = pt["mesh"]
+					if pt.get("material") != null:
+						mi.material_override = pt["material"]
+					holder.add_child(mi)
+			else:
+				var mi2 := MeshInstance3D.new()
+				mi2.mesh = lp["meshes"][0]
+				mi2.material_override = lp["material"]
+				holder.add_child(mi2)
+		print("lplant shots: the kit's haze blossom %s (%.1f m) left; KLPLANT's right: %.1f m tall, %.1f m across, %s triangles, %d cards, built in %.0f ms" % [kpk, kH, lab.end.y, maxf(lab.size.x, lab.size.z), str(lp["tris"]), lp["leaves"], lp["ms"]])
+		var tH := maxf(kH, lab.end.y)
+		var te := tc - dir * (tH * 2.6)
+		shots.append(["tree_pair", Vector3(te.x, _h(te.x, te.y) + 1.7, te.y), Vector3(tc.x, _h(tc.x, tc.y) + tH * 0.45, tc.y)])
+		var qr := tc + tside * gap
+		var te2 := qr - dir * (lab.end.y * 1.3) - tside * 2.0
+		shots.append(["tree_lplant", Vector3(te2.x, _h(te2.x, te2.y) + 1.7, te2.y), Vector3(qr.x, _h(qr.x, qr.y) + lab.end.y * 0.5, qr.y)])
+		var ql := tc - tside * gap
+		var te3 := ql - dir * (kH * 1.3) + tside * 2.0
+		shots.append(["tree_kit", Vector3(te3.x, _h(te3.x, te3.y) + 1.7, te3.y), Vector3(ql.x, _h(ql.x, ql.y) + kH * 0.5, ql.y)])
+		var te4 := qr - dir * 2.5
+		shots.append(["tree_under", Vector3(te4.x, _h(te4.x, te4.y) + 1.6, te4.y), Vector3(qr.x + dir.x * 3.0, _h(qr.x, qr.y) + lab.end.y * 0.75, qr.y + dir.y * 3.0)])
+		return
 	if mode == "graft" or mode == "both":
 		var grafted := {}
 		var protos: Dictionary = fl.get("protos")
@@ -259,3 +467,611 @@ func _prepare() -> void:
 		var q2 := c + side * (H * 0.55)
 		var e4 := q2 - dir * (H * 0.55) - side * (H * 0.2)
 		shots.append(["graft_close", Vector3(e4.x, _h(e4.x, e4.y) + 1.7, e4.y), Vector3(q2.x, _h(q2.x, q2.y) + H * 0.7, q2.y)])
+
+
+## every Xanadu species the method grows beside the kit's (the kit's left, KLPLANT's right), all placed at once before
+## the first shot on a studio row of flat discs 400 m over the meadow (the ground round the spot is all slopes), each shot square on to its pair. Placed
+## once and left: a tree mesh added, hidden or moved once the shots had begun did not draw in the open world (a plain box
+## beside it did; 2026-12-15), so nothing here changes after _prepare.
+func _lineup() -> void:
+	var KLX: Script = load("res://krator/lplant/lplant_xanadu.gd")
+	var Lib: Script = load("res://krator/lplant/lplant_lib.gd")
+	var fl: Object = scene.get("flora")
+	var kbs: Dictionary = fl.get("by_species")
+	var kprotos: Dictionary = fl.get("protos")
+	var tanchor: Node3D = scene.get("anchor")
+	var rows: Array = []
+	var total := 0.0
+	for k_v: Variant in KLX.call("keys"):
+		var key := str(k_v)
+		if not only_keys.is_empty() and not only_keys.has(key):
+			continue
+		var lp: Dictionary = (Lib.call("variants", "xa." + key, 7, 1, 1) as Array)[0]
+		var ab: AABB = (lp["meshes"][0] as Mesh).get_aabb()
+		var kpk := ""
+		for tier: String in ["hero", "mid"]:
+			var lst: Array = (kbs.get(key, {}) as Dictionary).get(tier, [])
+			if kpk == "" and not lst.is_empty() and kprotos.has(str(lst[0])):
+				kpk = str(lst[0])
+		var r := {"key": key, "lp": lp, "lH": ab.end.y, "lR": maxf(ab.size.x, ab.size.z) * 0.5, "kpk": kpk, "kH": 0.0, "kR": 3.0}
+		if kpk != "":
+			r["kH"] = float((kprotos[kpk] as Dictionary).get("H", 8.0))
+			r["kR"] = float((kprotos[kpk] as Dictionary).get("crown_r", 3.0))
+		r["w"] = 2.0 * (float(r["kR"]) + float(r["lR"])) + 40.0
+		total += float(r["w"])
+		rows.append(r)
+	# a studio: a row of flat discs 400 m over the meadow (no slope, no other plant in frame, the world's own sun and sky)
+	var Y := _h(spot.x, spot.y) + 400.0
+	var rad := dir
+	# the camera's right when it looks along dir (Godot: looking down -z, +x is right)
+	var tan := Vector2(-dir.y, dir.x)
+	var at := -total * 0.5
+	var gm := StandardMaterial3D.new()
+	gm.albedo_color = Color(0.36, 0.40, 0.24)
+	gm.roughness = 1.0
+	for r: Dictionary in rows:
+		var mid := spot + tan * (at + float(r["w"]) * 0.5)
+		at += float(r["w"])
+		var gap := float(r["kR"]) + float(r["lR"]) + 2.0
+		# looking along +rad, the kit's on the left (-tan)
+		var ql := mid - tan * (gap * 0.5)
+		var qr := mid if r["kpk"] == "" else (mid + tan * (gap * 0.5))
+		var disc := MeshInstance3D.new()
+		var pm := CylinderMesh.new()
+		pm.top_radius = float(r["w"]) * 0.5 - 1.0
+		pm.bottom_radius = pm.top_radius
+		pm.height = 0.4
+		pm.radial_segments = 48
+		pm.material = gm
+		disc.mesh = pm
+		disc.position = Vector3(mid.x, Y - 0.2, mid.y)
+		tanchor.add_child(disc)
+		if r["kpk"] != "":
+			var hk := Node3D.new()
+			hk.position = Vector3(ql.x, Y - 0.05, ql.y)
+			tanchor.add_child(hk)
+			for pt_v: Variant in ((kprotos[r["kpk"]] as Dictionary).get("parts", []) as Array):
+				var pt: Dictionary = pt_v
+				var mi := MeshInstance3D.new()
+				mi.mesh = pt["mesh"]
+				if pt.get("material") != null:
+					mi.material_override = pt["material"]
+				hk.add_child(mi)
+		var lp: Dictionary = r["lp"]
+		var hl := Node3D.new()
+		hl.position = Vector3(qr.x, Y - 0.05, qr.y)
+		tanchor.add_child(hl)
+		var mi2 := MeshInstance3D.new()
+		mi2.mesh = lp["meshes"][0]
+		mi2.material_override = lp["material"]
+		hl.add_child(mi2)
+		var SwapS: Script = load("res://krator/lplant/lplant_swap.gd")
+		var fms: Array = lp.get("fruit_meshes", [])
+		if bool(SwapS.call("fruit_on_for", str(r["key"]))) and not fms.is_empty() and (fms[0] as Mesh).get_surface_count() > 0:
+			var fmi := MeshInstance3D.new()
+			fmi.mesh = fms[0]
+			fmi.material_override = lp.get("fruit_material")
+			hl.add_child(fmi)
+		var tH := maxf(float(r["kH"]), float(r["lH"]))
+		var span := gap + float(r["kR"]) + float(r["lR"])
+		var dist := maxf(tH * 1.7, span * 1.15) + 4.0
+		var e := mid - rad * dist
+		shots.append(["lineup_" + str(r["key"]), Vector3(e.x, Y + 1.7 + tH * 0.12, e.y), Vector3(mid.x, Y + tH * 0.45, mid.y)])
+		print("lplant lineup: %-14s kit %s %.1f m r %.1f | KLPLANT %.1f m r %.1f, %s tris, %d cards" % [r["key"], r["kpk"] if r["kpk"] != "" else "(none)", r["kH"], r["kR"], r["lH"], r["lR"], str(lp["tris"]), lp["leaves"]])
+	print("lplant lineup: a studio row of %.0f m at %.0f m" % [total, Y])
+
+
+## the kit's prototypes named by --only, each on a flat disc 400 m over the meadow (as the lineup's studio), whole and close
+func _protos_row() -> void:
+	var fl: Object = scene.get("flora")
+	var kprotos: Dictionary = fl.get("protos")
+	var tanchor: Node3D = scene.get("anchor")
+	var Y := _h(spot.x, spot.y) + 400.0
+	var tan := Vector2(-dir.y, dir.x)
+	var gm := StandardMaterial3D.new()
+	gm.albedo_color = Color(0.36, 0.40, 0.24)
+	gm.roughness = 1.0
+	var at := 0.0
+	for pk in only_keys:
+		if not kprotos.has(pk):
+			print("lplant shots: no prototype %s" % pk)
+			continue
+		var pr: Dictionary = kprotos[pk]
+		var H := float(pr.get("H", 8.0))
+		var R := float(pr.get("crown_r", 3.0))
+		var w := 2.0 * R + 30.0
+		var mid := spot + tan * (at + w * 0.5)
+		at += w
+		var disc := MeshInstance3D.new()
+		var pm := CylinderMesh.new()
+		pm.top_radius = w * 0.5 - 1.0
+		pm.bottom_radius = pm.top_radius
+		pm.height = 0.4
+		pm.material = gm
+		disc.mesh = pm
+		disc.position = Vector3(mid.x, Y - 0.2, mid.y)
+		tanchor.add_child(disc)
+		var hk := Node3D.new()
+		hk.position = Vector3(mid.x, Y - 0.05, mid.y)
+		tanchor.add_child(hk)
+		for pt_v: Variant in (pr.get("parts", []) as Array):
+			var pt: Dictionary = pt_v
+			var mi := MeshInstance3D.new()
+			mi.mesh = pt["mesh"]
+			if pt.get("material") != null:
+				mi.material_override = pt["material"]
+			hk.add_child(mi)
+		var nm := pk.replace("|", "_")
+		var d1 := maxf(H * 1.5, R * 2.6) + 3.0
+		var e1 := mid - dir * d1
+		shots.append(["proto_%s" % nm, Vector3(e1.x, Y + H * 0.35, e1.y), Vector3(mid.x, Y + H * 0.5, mid.y)])
+		var e2 := mid - dir * (R + H * 0.45) + tan * (R * 0.3)
+		shots.append(["proto_%s_close" % nm, Vector3(e2.x, Y + H * 0.85, e2.y), Vector3(mid.x, Y + H * 0.72, mid.y)])
+		print("lplant shots: proto %s  H %.1f m  crown %.1f m" % [pk, H, R])
+
+
+func _attach_lplant_node(parent: Node3D, pname: String, lp: Dictionary, scale_s: float = 1.0, y_lift: float = 0.0, extra_mesh: ArrayMesh = null, extra_mat: Material = null) -> void:
+	var mi := MeshInstance3D.new()
+	mi.mesh = lp["meshes"][0]
+	mi.material_override = lp["material"]
+	if absf(y_lift) > 0.0001:
+		mi.position.y += y_lift
+	parent.add_child(mi)
+	var pr: Dictionary = (load("res://krator/lplant/lplant_lib.gd") as Script).call("preset", pname)
+	var fms: Array = lp.get("fruit_meshes", [])
+	if pr.has("fruit") and int(lp.get("fruit_count", 0)) > 0 and not fms.is_empty() and (fms[0] as Mesh).get_surface_count() > 0:
+		var fmi := MeshInstance3D.new()
+		fmi.mesh = fms[0]
+		fmi.material_override = lp.get("fruit_material")
+		if absf(y_lift) > 0.0001:
+			fmi.position.y += y_lift
+		parent.add_child(fmi)
+	if extra_mesh != null:
+		var emi := MeshInstance3D.new()
+		emi.mesh = extra_mesh
+		if extra_mat != null:
+			emi.material_override = extra_mat
+		parent.add_child(emi)
+	if bool(pr.get("nacre_caps", false)):
+		var op_s := load("res://krator/lplant/lplant_opal.gd") as Script
+		var cm: ArrayMesh = op_s.call("build_nacre_caps", pr, int(lp["seed"]), scale_s, true)
+		if cm != null:
+			var cmi := MeshInstance3D.new()
+			cmi.mesh = cm
+			var repo := ProjectSettings.globalize_path("res://..").simplify_path().trim_suffix("/")
+			var tmp_p := {"_cap": {"parts": [{"mesh": cm, "opal_mat": "silk_nacre"}]}}
+			var OvOpal := preload("res://opalvalley/ov_opal_flora.gd")
+			OvOpal.dress_materials(tmp_p, repo, {}, 1.02)
+			var cmat: Material = ((tmp_p["_cap"]["parts"] as Array)[0] as Dictionary).get("material")
+			if cmat == null:
+				var Sw := load("res://krator/lplant/lplant_swap.gd") as Script
+				cmat = Sw.call("_fallback_nacre_mat")
+			cmi.material_override = cmat
+			parent.add_child(cmi)
+
+
+func _load_old_oidong_lib() -> Dictionary:
+	var protos := {}
+	var by_sp := {}
+	var repo := ProjectSettings.globalize_path("res://..").simplify_path().trim_suffix("/")
+	# 1. Load kit library (oidong / highrift)
+	var pjson := "res://data/world-oidong-highrift/flora/protos.json"
+	var wjson := "res://data/world-oidong-highrift/flora/world.json"
+	if FileAccess.file_exists(pjson) and FileAccess.file_exists(wjson):
+		var pd: Variant = JSON.parse_string(FileAccess.get_file_as_string(pjson))
+		if pd is Dictionary:
+			var meta_by_key := {}
+			for pr_v: Variant in ((pd as Dictionary)["protos"] as Array):
+				var pr: Dictionary = pr_v
+				var key := str(pr["key"])
+				meta_by_key[key] = pr
+				var sp := str(pr["species"])
+				if not by_sp.has(sp):
+					by_sp[sp] = {"hero": [], "mid": []}
+				if str(pr.get("lv", "2")) == "2":
+					(by_sp[sp]["hero"] as Array).append(key)
+				else:
+					(by_sp[sp]["mid"] as Array).append(key)
+			var lib_w := KratorWorld.build(wjson)
+			if lib_w != null:
+				var items := lib_w.get_node_or_null("Items")
+				if items != null:
+					for child in items.get_children():
+						if not (child is MultiMeshInstance3D):
+							continue
+						var mmi := child as MultiMeshInstance3D
+						var nm := str((mmi.get_meta("krator", {}) as Dictionary).get("name", ""))
+						if not nm.begins_with("flora/"):
+							continue
+						var pkey := nm.get_slice("/", 1)
+						var pm: Dictionary = meta_by_key.get(pkey, {})
+						if not protos.has(pkey):
+							protos[pkey] = {"H": float(pm.get("H", 10.0)), "crown_r": float(pm.get("crownR", 4.0)), "parts": []}
+						if mmi.multimesh != null and mmi.multimesh.mesh != null:
+							(protos[pkey]["parts"] as Array).append({"mesh": mmi.multimesh.mesh, "material": mmi.material_override})
+				lib_w.free()
+	# 2. Load oh_flora.gd woody species (allow_lplant = false so right side is always the old mesh)
+	var OhFlora := preload("res://oidong_highrift/oh_flora.gd")
+	var built := {}
+	OhFlora.build_and_dress_prototypes(built, repo, {}, false)
+	for sp: String in OhFlora.WOODY_SPECIES:
+		var m := built.get(sp + ":mature") as ArrayMesh
+		if m == null:
+			continue
+		var pk := "old_oh|" + sp
+		var parts: Array = []
+		for s in m.get_surface_count():
+			var one := ArrayMesh.new()
+			one.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, m.surface_get_arrays(s))
+			parts.append({"mesh": one, "material": m.surface_get_material(s)})
+		var ab := m.get_aabb()
+		protos[pk] = {"H": ab.end.y, "crown_r": maxf(ab.size.x, ab.size.z) * 0.5, "parts": parts}
+		by_sp[sp] = {"hero": [pk], "mid": []}
+	return {"protos": protos, "by_species": by_sp}
+
+
+func _load_old_opal_lib() -> Dictionary:
+	var protos := {}
+	var by_sp := {}
+	var repo := ProjectSettings.globalize_path("res://..").simplify_path().trim_suffix("/")
+	var OvOpal := preload("res://opalvalley/ov_opal_flora.gd")
+	OvOpal.build_prototypes(protos, by_sp)
+	OvOpal.dress_materials(protos, repo, {}, 1.02)
+	return {"protos": protos, "by_species": by_sp}
+
+
+func _flat_to_parts_lib(flat_protos: Dictionary, species_keys: Array) -> Dictionary:
+	var protos := {}
+	var by_sp := {}
+	for sp_v: Variant in species_keys:
+		var sp := str(sp_v)
+		var m := flat_protos.get(sp + ":mature", null) as ArrayMesh
+		if m == null or m.get_surface_count() == 0:
+			continue
+		var pk := "old_flat|" + sp
+		var parts: Array = []
+		for s in m.get_surface_count():
+			var one := ArrayMesh.new()
+			one.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, m.surface_get_arrays(s))
+			parts.append({"mesh": one, "material": m.surface_get_material(s)})
+		var ab := m.get_aabb()
+		protos[pk] = {"H": ab.end.y, "crown_r": maxf(ab.size.x, ab.size.z) * 0.5, "parts": parts}
+		by_sp[sp] = {"stages": {"mature": [pk]}, "hero": [pk], "mid": []}
+	return {"protos": protos, "by_species": by_sp}
+
+
+func _load_old_survey_lib(pfx_name: String) -> Dictionary:
+	var repo := ProjectSettings.globalize_path("res://..").simplify_path().trim_suffix("/")
+	var protos := {}
+	var by_sp := {}
+	match pfx_name:
+		"oi":
+			return _load_old_oidong_lib()
+		"op":
+			return _load_old_opal_lib()
+		"lb":
+			var LbFlora := preload("res://labyrinth/lb_steppe_flora.gd")
+			LbFlora.build_prototypes(protos, by_sp)
+			LbFlora.dress_materials(protos, repo, {})
+			return {"protos": protos, "by_species": by_sp}
+		"rf":
+			var RfFlora := preload("res://rift/rf_alien_flora.gd")
+			RfFlora.build_prototypes(protos, by_sp)
+			RfFlora.dress_materials(protos, repo, {}, 0.36)
+			return {"protos": protos, "by_species": by_sp}
+		"rr":
+			var RrFlora := preload("res://riftrim/rr_rim_flora.gd")
+			RrFlora.build_prototypes(protos, by_sp)
+			RrFlora.dress_materials(protos, repo, {}, 0.34)
+			return {"protos": protos, "by_species": by_sp}
+		"ctb":
+			var CtbFlora := preload("res://catch_twins_bowl/ctb_flora.gd")
+			var flat := {}
+			CtbFlora.dress_materials(flat, repo, {}, false)
+			var ctb_s: Script = load("res://krator/lplant/lplant_ctb.gd")
+			return _flat_to_parts_lib(flat, ctb_s.call("keys"))
+		"ae":
+			var AeFlora := preload("res://arid_east/ae_flora.gd")
+			var flat_ae := {}
+			AeFlora.build_all_prototypes(flat_ae, repo, {}, false)
+			var ae_s: Script = load("res://krator/lplant/lplant_arideast.gd")
+			return _flat_to_parts_lib(flat_ae, ae_s.call("keys"))
+		"tb":
+			var TbFlora := preload("res://tectonic_basin/tb_flora.gd")
+			var flat_tb := {}
+			TbFlora.build_all_prototypes(flat_tb, repo, {}, false)
+			var tb_s: Script = load("res://krator/lplant/lplant_tectonic.gd")
+			return _flat_to_parts_lib(flat_tb, tb_s.call("keys"))
+		"fb":
+			# Firebliss originals live in exported world.json buckets/items; render KLPLANT on the left cleanly without fake placeholder
+			return {"protos": {}, "by_species": {}}
+	return {"protos": {}, "by_species": {}}
+
+
+## Biome lineup: KLPLANT on the LEFT (-tan), old kit/builder tree on the RIGHT (+tan).
+func _lineup_biome(pfx_name: String, row_offset_rad: float = 0.0) -> void:
+	var Lib: Script = load("res://krator/lplant/lplant_lib.gd")
+	var SwS: Script = load("res://krator/lplant/lplant_swap.gd")
+	var ns_map: Dictionary = SwS.get("NS_SCRIPTS")
+	var pfx := pfx_name + "."
+	if not ns_map.has(pfx):
+		print("lplant lineup: unknown namespace %s" % pfx_name)
+		return
+	var sp_script: Script = load(str(ns_map[pfx]))
+	var old_lib := _load_old_survey_lib(pfx_name)
+	var kbs: Dictionary = old_lib["by_species"]
+	var kprotos: Dictionary = old_lib["protos"]
+	var tanchor: Node3D = scene.get("anchor")
+	var rows: Array = []
+	var total := 0.0
+	for k_v: Variant in sp_script.call("keys"):
+		var key := str(k_v)
+		if not only_keys.is_empty() and not only_keys.has(key) and not only_keys.has(pfx + key):
+			continue
+		var pname := pfx + key
+		var lp: Dictionary = (Lib.call("variants", pname, 7, 1, 1) as Array)[0]
+		var ab: AABB = (lp["meshes"][0] as Mesh).get_aabb()
+		var kpk := ""
+		var sp_d: Dictionary = kbs.get(key, {})
+		if (sp_d.get("stages", {}) as Dictionary).has("mature"):
+			var ms: Array = (sp_d["stages"] as Dictionary)["mature"]
+			if not ms.is_empty() and kprotos.has(str(ms[0])):
+				kpk = str(ms[0])
+		elif sp_d.has("mature"):
+			var ms2: Array = sp_d["mature"]
+			if not ms2.is_empty() and kprotos.has(str(ms2[0])):
+				kpk = str(ms2[0])
+		if kpk == "":
+			for tier: String in ["hero", "mid"]:
+				var lst: Array = sp_d.get(tier, [])
+				if kpk == "" and not lst.is_empty() and kprotos.has(str(lst[0])):
+					kpk = str(lst[0])
+		var r := {"key": key, "pname": pname, "lp": lp, "lH": ab.end.y, "lR": maxf(ab.size.x, ab.size.z) * 0.5, "kpk": kpk, "kH": 0.0, "kR": 3.0}
+		if kpk != "":
+			var kp_pr: Dictionary = kprotos[kpk]
+			var kH := float(kp_pr.get("H", 0.0))
+			var kR := float(kp_pr.get("crown_r", 0.0))
+			if kH <= 0.0 or kR <= 0.0:
+				var kab := AABB()
+				var first := true
+				for pt_v: Variant in (kp_pr.get("parts", []) as Array):
+					var pm := (pt_v as Dictionary).get("mesh") as Mesh
+					if pm != null:
+						kab = pm.get_aabb() if first else kab.merge(pm.get_aabb())
+						first = false
+				if not first:
+					if kH <= 0.0:
+						kH = kab.end.y
+					if kR <= 0.0:
+						kR = maxf(kab.size.x, kab.size.z) * 0.5
+			r["kH"] = kH if kH > 0.0 else 8.0
+			r["kR"] = kR if kR > 0.0 else 3.0
+		r["w"] = 2.0 * (float(r["kR"]) + float(r["lR"])) + 40.0
+		total += float(r["w"])
+		rows.append(r)
+	if rows.is_empty():
+		return
+	var Y := _h(spot.x, spot.y) + 400.0
+	var rad := dir
+	var tan := Vector2(-dir.y, dir.x)
+	var row_base := spot + rad * row_offset_rad
+	var at := -total * 0.5
+	var gm := StandardMaterial3D.new()
+	gm.albedo_color = Color(0.36, 0.40, 0.24)
+	gm.roughness = 1.0
+	for r: Dictionary in rows:
+		var mid := row_base + tan * (at + float(r["w"]) * 0.5)
+		at += float(r["w"])
+		var gap := float(r["kR"]) + float(r["lR"]) + 2.5
+		# KLPLANT on the LEFT (-tan), old tree on the RIGHT (+tan)
+		var ql := mid - tan * (gap * 0.5)
+		var qr := mid + tan * (gap * 0.5)
+		var disc := MeshInstance3D.new()
+		var pm := CylinderMesh.new()
+		pm.top_radius = float(r["w"]) * 0.5 - 1.0
+		pm.bottom_radius = pm.top_radius
+		pm.height = 0.4
+		pm.radial_segments = 48
+		pm.material = gm
+		disc.mesh = pm
+		disc.position = Vector3(mid.x, Y - 0.2, mid.y)
+		tanchor.add_child(disc)
+		var hl := Node3D.new()
+		hl.position = Vector3(ql.x, Y - 0.05, ql.y)
+		tanchor.add_child(hl)
+		var y_lift := 0.0
+		var ex_m: ArrayMesh = null
+		var ex_mat: Material = null
+		if pfx_name == "ae" and str(r["key"]) == "bowl_nebkha_tamarisk" and r["kpk"] != "":
+			var parts0: Array = (kprotos[r["kpk"]] as Dictionary).get("parts", [])
+			if not parts0.is_empty():
+				ex_m = (parts0[0] as Dictionary).get("mesh") as ArrayMesh
+				ex_mat = (parts0[0] as Dictionary).get("material") as Material
+				y_lift = 0.48
+		_attach_lplant_node(hl, str(r["pname"]), r["lp"] as Dictionary, 1.0, y_lift, ex_m, ex_mat)
+		if r["kpk"] != "":
+			var hr := Node3D.new()
+			hr.position = Vector3(qr.x, Y - 0.05, qr.y)
+			tanchor.add_child(hr)
+			for pt_v: Variant in ((kprotos[r["kpk"]] as Dictionary).get("parts", []) as Array):
+				var pt: Dictionary = pt_v
+				var mi := MeshInstance3D.new()
+				mi.mesh = pt["mesh"]
+				if pt.get("material") != null:
+					mi.material_override = pt["material"]
+				hr.add_child(mi)
+		var tH := maxf(float(r["kH"]), float(r["lH"]))
+		var span := gap + float(r["kR"]) + float(r["lR"])
+		var dist := maxf(tH * 1.75, span * 1.15) + 4.0
+		var e := mid - rad * dist
+		shots.append(["lineup_%s_%s" % [pfx_name, str(r["key"])], Vector3(e.x, Y + 1.7 + tH * 0.14, e.y), Vector3(mid.x, Y + tH * 0.45, mid.y)])
+		print("lplant lineup [%s]: %-26s KLPLANT(L) %.1f m r %.1f, %s tris, %d cards | old(R) %s %.1f m r %.1f" % [
+			pfx_name, r["key"], r["lH"], r["lR"], str((r["lp"] as Dictionary)["tris"]), int((r["lp"] as Dictionary)["leaves"]),
+			r["kpk"] if r["kpk"] != "" else "(none)", r["kH"], r["kR"]])
+	print("lplant lineup [%s]: studio row of %.0f m at %.0f m (rad+%.0f)" % [pfx_name, total, Y, row_offset_rad])
+
+
+## 5 growth stages left-to-right on a studio disc: seedling, sapling, juvenile, mature, veteran
+func _stages_row(pfx_name: String, row_offset_rad: float = 0.0) -> void:
+	var Lib: Script = load("res://krator/lplant/lplant_lib.gd")
+	var SwS: Script = load("res://krator/lplant/lplant_swap.gd")
+	var ns_map: Dictionary = SwS.get("NS_SCRIPTS")
+	if not ns_map.has(pfx_name + "."):
+		return
+	var sp_script: Script = load(str(ns_map[pfx_name + "."]))
+	var stg_names := ["seedling", "sapling", "juvenile", "mature", "veteran"]
+	var keys: Array = []
+	if not only_keys.is_empty():
+		for k in only_keys:
+			keys.append(k)
+	else:
+		keys = sp_script.call("keys")
+	var tanchor: Node3D = scene.get("anchor")
+	var Y := _h(spot.x, spot.y) + 400.0
+	var rad := dir
+	var tan := Vector2(-dir.y, dir.x)
+	var row_base := spot + rad * row_offset_rad
+	var gm := StandardMaterial3D.new()
+	gm.albedo_color = Color(0.36, 0.40, 0.24)
+	gm.roughness = 1.0
+	var at := 0.0
+	for key_v: Variant in keys:
+		var key := str(key_v)
+		var lps: Array = []
+		var max_h := 2.0
+		var max_r := 1.0
+		for sn: String in stg_names:
+			var pname := "%s.%s%s" % [pfx_name, key, "" if sn == "mature" else ("@" + sn)]
+			var lp: Dictionary = (Lib.call("variants", pname, 7, 1, 1) as Array)[0]
+			var ab: AABB = (lp["meshes"][0] as Mesh).get_aabb()
+			max_h = maxf(max_h, ab.end.y)
+			max_r = maxf(max_r, maxf(ab.size.x, ab.size.z) * 0.5)
+			lps.append({"pname": pname, "lp": lp, "H": ab.end.y, "R": maxf(ab.size.x, ab.size.z) * 0.5})
+		var step := maxf(max_r * 2.1, max_h * 0.55) + 1.2
+		var row_w := step * 5.0 + 18.0
+		var mid := row_base + tan * (at + row_w * 0.5)
+		at += row_w + 24.0
+		var disc := MeshInstance3D.new()
+		var pm := CylinderMesh.new()
+		pm.top_radius = row_w * 0.5
+		pm.bottom_radius = pm.top_radius
+		pm.height = 0.4
+		pm.radial_segments = 48
+		pm.material = gm
+		disc.mesh = pm
+		disc.position = Vector3(mid.x, Y - 0.2, mid.y)
+		tanchor.add_child(disc)
+		for i in 5:
+			var info: Dictionary = lps[i]
+			var q := mid + tan * (float(i - 2) * step)
+			var hnode := Node3D.new()
+			hnode.position = Vector3(q.x, Y - 0.05, q.y)
+			tanchor.add_child(hnode)
+			_attach_lplant_node(hnode, str(info["pname"]), info["lp"] as Dictionary)
+		var span := step * 4.0 + max_r * 2.0
+		var dist := maxf(max_h * 1.45, span * 0.74) + 3.5
+		var e := mid - rad * dist
+		shots.append(["stages_%s_%s" % [pfx_name, key], Vector3(e.x, Y + 1.7 + max_h * 0.16, e.y), Vector3(mid.x, Y + max_h * 0.42, mid.y)])
+		print("lplant stages [%s.%s]: H=[%.1f, %.1f, %.1f, %.1f, %.1f]" % [pfx_name, key, lps[0]["H"], lps[1]["H"], lps[2]["H"], lps[3]["H"], lps[4]["H"]])
+
+
+## Jump to drawn-frame station anchors of Oidong, High Rift Mirror, and Opal Valley's 5 stations
+func _sphere_biomes() -> void:
+	var targets := [
+		["oidong_valley", "res://data/xanadu-sphere/biomes/oidong_valley.json", "valley", 48.0, 5.0],
+		["oidong_lotus_mirror", "res://data/xanadu-sphere/biomes/oidong_valley.json", "lotus-mirror", 52.0, 5.0],
+		["highrift_mirror", "res://data/xanadu-sphere/biomes/high_rift.json", "mirror", 55.0, 6.0],
+		["opal_glacier", "res://data/xanadu-sphere/biomes/opal_valley.json", "glacier", 42.0, 4.0],
+		["opal_upperbed", "res://data/xanadu-sphere/biomes/opal_valley.json", "upperbed", 44.0, 4.5],
+		["opal_middlebed", "res://data/xanadu-sphere/biomes/opal_valley.json", "middlebed", 46.0, 5.0],
+		["opal_lowerbed", "res://data/xanadu-sphere/biomes/opal_valley.json", "lowerbed", 48.0, 5.0],
+		["opal_riftmouth", "res://data/xanadu-sphere/biomes/opal_valley.json", "riftmouth", 48.0, 5.5],
+	]
+	for t: Array in targets:
+		var lbl := str(t[0])
+		if not only_keys.is_empty() and not only_keys.has(lbl):
+			continue
+		var doc: Variant = JSON.parse_string(FileAccess.get_file_as_string(str(t[1])))
+		if not (doc is Dictionary):
+			continue
+		var st_d: Dictionary = (doc as Dictionary).get("stations", {})
+		var skey := str(t[2])
+		if not st_d.has(skey):
+			continue
+		var dr: Array = (st_d[skey] as Dictionary)["drawn"]
+		shots.append(["sphere_" + lbl, Vector2(float(dr[0]), float(dr[1])), float(t[3]), float(t[4])])
+	print("lplant sphere_biomes: queued %d station anchors" % shots.size())
+
+
+func _count_live_flora_tris(fl: Object) -> Dictionary:
+	var pools: Dictionary = fl.get("tile_pools")
+	var protos: Dictionary = fl.get("protos")
+	var SwapS: Script = load("res://krator/lplant/lplant_swap.gd")
+	var tree_inst := 0
+	var tree_tris := 0
+	var fruit_trees_hero := 0
+	var fruit_trees_mid := 0
+	var fruit_count_hero := 0
+	var fruit_count_mid := 0
+	var fruit_tris_hero := 0
+	var fruit_tris_mid := 0
+	var eye_xz := spot
+	for tk_v: Variant in pools.keys():
+		var tk := str(tk_v)
+		if tk.contains("@s") and (pools[tk_v] as Array).size() > 1:
+			pass
+		var pk := tk.get_slice("@", 0)
+		if pk.begins_with("ug|"):
+			continue
+		var nodes: Array = pools[tk_v]
+		if nodes.is_empty():
+			continue
+		var mmi0 := nodes[0] as MultiMeshInstance3D
+		if mmi0 == null or not mmi0.visible or mmi0.multimesh == null:
+			continue
+		var mm := mmi0.multimesh
+		var cnt := mm.visible_instance_count if mm.visible_instance_count >= 0 else mm.instance_count
+		if cnt <= 0:
+			continue
+		tree_inst += cnt
+		var pr: Dictionary = protos.get(pk, {})
+		var parts: Array = pr.get("parts", [])
+		var near_25 := 0
+		var mid_95 := 0
+		for ii in cnt:
+			var d := Vector2(mm.get_instance_transform(ii).origin.x, mm.get_instance_transform(ii).origin.z).distance_to(eye_xz)
+			if d < 25.0:
+				near_25 += 1
+			elif d < 95.0:
+				mid_95 += 1
+		for pt_v: Variant in parts:
+			var pt: Dictionary = pt_v
+			var m := pt.get("mesh") as Mesh
+			if m == null:
+				continue
+			var tr := int(SwapS.call("_tri_count", m))
+			if bool(pt.get("lplant_fruit", false)):
+				var flod := int(pt.get("fruit_lod", 0))
+				var fc := int(pt.get("fruit_count", 0))
+				if flod == 0:
+					fruit_trees_hero += near_25
+					fruit_count_hero += near_25 * fc
+					fruit_tris_hero += near_25 * tr
+				else:
+					fruit_trees_mid += mid_95
+					fruit_count_mid += mid_95 * fc
+					fruit_tris_mid += mid_95 * tr
+			else:
+				tree_tris += cnt * tr
+	return {
+		"tree_instances": tree_inst,
+		"tree_tris": tree_tris,
+		"fruit_trees_hero_25m": fruit_trees_hero,
+		"fruit_trees_mid_95m": fruit_trees_mid,
+		"fruit_items_hero": fruit_count_hero,
+		"fruit_items_mid": fruit_count_mid,
+		"fruit_items_total": fruit_count_hero + fruit_count_mid,
+		"fruit_tris_hero": fruit_tris_hero,
+		"fruit_tris_mid": fruit_tris_mid,
+		"fruit_tris_total": fruit_tris_hero + fruit_tris_mid,
+	}

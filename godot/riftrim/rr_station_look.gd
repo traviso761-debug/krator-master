@@ -32,6 +32,7 @@ const RrRimFlora := preload("res://riftrim/rr_rim_flora.gd")
 const RrFauna := preload("res://riftrim/rr_fauna.gd")
 const RfGeo := preload("res://rift/rf_alien_flora.gd")
 const RfLook := preload("res://rift/rf_station_look.gd")
+const KLPlantSwap := preload("res://krator/lplant/lplant_swap.gd")
 const SamplerScript := preload("res://krator/biome_testbed_sampler.gd")
 const RimWaterShader := preload("res://shaders/rr_rim_water.gdshader")
 const KRand := preload("res://tests/rand/krand.gd")
@@ -150,6 +151,9 @@ func _ensure_shared_assets() -> void:
 		_flora_ready = true
 		RrRimFlora.build_prototypes(_flora_protos, _flora_by_species)
 		_flora_mats = RrRimFlora.dress_materials(_flora_protos, repo, _tex_cache, 0.34)
+		var lp_rr := KLPlantSwap.wanted("rr")
+		if not lp_rr.is_empty():
+			KLPlantSwap.swap_protos(_flora_protos, _flora_by_species, KLPlantSwap.keys_for(lp_rr, "rr."), 7, "rr.", KLPlantSwap.STAGE_TIERS)
 	if _fauna == null:
 		_fauna = RrFauna.new()
 	_fauna.call("ensure_prototypes", repo + "/core/materials/library/", Callable(self, "_tex"))

@@ -994,7 +994,22 @@ static func _eval_grass_suitability(smp: RefCounted, wx: float, wz: float) -> Ve
 		return Vector4(0.0, 0.0, 0.0, 1.0)
 	var bid0: String = str(smp.get("biome_id"))
 	var sid0: String = str(smp.get("station_id"))
-	if LandformsScript._near_ctb_landmark(bid0, sid0, wx, wz):
+	var is_oasis_station := (bid0 == "bowl-sedesert" and sid0 in ["mantis", "oasis"]) or (bid0 == "catch" and sid0 in ["kolli", "arfwai"])
+	if is_oasis_station:
+		if bid0 == "catch" and sid0 == "kolli":
+			if Vector2(wx - 310.0, wz - 2020.0).length() < 7.5:
+				return Vector4(0.0, 0.0, 0.0, 1.0)
+			if Vector2(wx - 274.0, wz - 2012.0).length() < 12.0 or Vector2(wx - 346.0, wz - 2030.0).length() < 12.0:
+				return Vector4(0.0, 0.0, 0.0, 1.0)
+			if Vector2(wx - 322.0, wz - 2006.0).length() < 5.5:
+				return Vector4(0.0, 0.0, 0.0, 1.0)
+		elif bid0 == "catch" and sid0 == "arfwai":
+			if Vector2(wx - (-640.0), wz - (-1400.0)).length() < 8.5 or Vector2(wx - (-612.0), wz - (-1380.0)).length() < 8.5:
+				return Vector4(0.0, 0.0, 0.0, 1.0)
+		elif bid0 == "bowl-sedesert" and sid0 == "mantis":
+			if Vector2(wx - (-1138.5), wz - 758.5).length() < 5.5:
+				return Vector4(0.0, 0.0, 0.0, 1.0)
+	elif LandformsScript._near_ctb_landmark(bid0, sid0, wx, wz):
 		return Vector4(0.0, 0.0, 0.0, 1.0)
 	if bid0 == "opalvalley" and sid0 == "glacier":
 		if wx > -348.0 and absf(wz) < 336.0:
@@ -1104,6 +1119,21 @@ static func _eval_grass_suitability(smp: RefCounted, wx: float, wz: float) -> Ve
 	var bid: String = str(smp.get("biome_id"))
 	var eco := _eco_mode_for(bid, moist, sid0)
 	var sy := lerpf(0.62, 1.38, clampf(prob * 0.65 + patch * 0.35, 0.0, 1.0))
+	if bid == "bowl-sedesert" and sid0 == "mantis":
+		prob = clampf(maxf(prob, 0.62 * slope_k) + moist * 0.28, 0.0, 0.96)
+		eco = 1.0 if moist > 0.28 else 0.0
+		sy *= 1.05
+	elif (bid == "catch" and sid0 in ["kolli", "arfwai"]) or (bid == "bowl-sedesert" and sid0 == "oasis"):
+		var o_ctr := Vector2(310.0, 2020.0) if (bid == "catch" and sid0 == "kolli") else (Vector2(-640.0, -1400.0) if (bid == "catch" and sid0 == "arfwai") else Vector2(590.0, 86.0))
+		var d_oasis := Vector2(wx, wz).distance_to(o_ctr)
+		var r_hi := 92.0 if sid0 == "kolli" else 68.0
+		var r_lo := 32.0 if sid0 == "kolli" else 22.0
+		var oasis_k := 1.0 - smoothstep(r_lo, r_hi, d_oasis)
+		var clump := smoothstep(0.24, 0.72, patch)
+		if oasis_k > 0.01 or moist > 0.12:
+			prob = clampf(maxf(prob, (0.58 * oasis_k * (0.45 + 0.55 * clump) + moist * 0.55) * slope_k), 0.0, 0.92)
+			eco = 1.0 if moist > 0.22 else 2.0
+			sy *= lerpf(0.88, 1.12, maxf(oasis_k, moist))
 	if bid == "rift":
 		if sid0 == "savannah":
 			sy *= 1.24
@@ -1196,6 +1226,10 @@ static func _make_ctx(smp: RefCounted) -> Dictionary:
 			gtint = Vector3(0.14, 0.46, 0.26) # emerald coal-swamp clubmoss floor sward
 		elif bid_g == "bowl-sedesert" and sid_g in ["steppe", "parabola-apron"]:
 			gtint = Vector3(0.54, 0.44, 0.22) # golden semi-arid fairy-circle bunchgrass
+		elif bid_g == "bowl-sedesert" and sid_g == "mantis":
+			gtint = Vector3(0.24, 0.44, 0.18) # rich warm monsoon oasis green
+	if bid_g == "catch" and sid_g in ["kolli", "arfwai"]:
+		gtint = Vector3(0.34, 0.44, 0.20) # warm olive-green oasis grass
 	var ae_no_plume := (ae_on and sid_g in ["erg-kaluts", "bowl", "jabal-solta", "waste", "lakes", "hoodoos"])
 	var has_plume := KratorGroundLayers.plume_tex != null and not (bid_g == "rift" and sid_g in ["highland", "plateau", "jungle", "floor"]) and not rr_on and not tb_no_plume and not ae_no_plume
 	# the mid and far rings on the sampler's coarser height lattices where it has them (xanadu/xa_sampler.gd lod_sampler:

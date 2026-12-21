@@ -11,6 +11,7 @@ const KRand := preload("res://tests/rand/krand.gd")
 const RfGeo := preload("res://rift/rf_alien_flora.gd")
 const OhFauna := preload("res://oidong_highrift/oh_serene_fauna.gd")
 const TbTerrain := preload("res://tectonic_basin/tb_terrain.gd")
+const KLPlantSwap := preload("res://krator/lplant/lplant_swap.gd")
 
 const STAGES := ["seedling", "sapling", "juvenile", "mature", "veteran"]
 
@@ -277,7 +278,7 @@ static func _make_card_mat(
 	return m
 
 
-static func build_all_prototypes(protos: Dictionary, repo_root: String, tex_cache: Dictionary) -> Dictionary:
+static func build_all_prototypes(protos: Dictionary, repo_root: String, tex_cache: Dictionary, allow_lplant: bool = true) -> Dictionary:
 	var lib := repo_root + "/core/materials/library/"
 	var tf := func(p: String, role: String) -> Texture2D:
 		return RfGeo._tex(p, role, tex_cache)
@@ -332,6 +333,10 @@ static func build_all_prototypes(protos: Dictionary, repo_root: String, tex_cach
 		protos["yuni_crop_helix_bean:" + st_nm] = _build_yuni_crop_helix_bean(st_i, mats)
 		protos["yuni_homestead_tree:" + st_nm] = _build_yuni_homestead_tree(st_i, mats)
 
+	if allow_lplant:
+		var lp_tb := KLPlantSwap.wanted("tb")
+		if not lp_tb.is_empty():
+			KLPlantSwap.swap_stage_meshes(protos, lp_tb, "tb", 7)
 	return mats
 
 

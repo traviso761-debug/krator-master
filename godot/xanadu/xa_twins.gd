@@ -45,6 +45,14 @@ var md_cache := {}                      # the Catch-Bowl export's meta.json (its
 # ridges, spurs and crags) the ground's own scale (/ K, its real slopes). The low-pass is weighted by the relief's keep, so a
 # kept route or stop still takes no offset at all.
 const LOW_R := 5
+## THE BUILD CACHE (krator/kbuild_cache.gd; 2026-12-17: 5-10 s of Xanadu's load): on the drawn world the offset is the composed grid
+## alone (offset_at reads nothing else), so the grid, the inverse map and the frame are kept on disk, keyed by the mask, its
+## inverse, the Catch-Bowl export, the frame and the scripts. Read back, the relief and its coast are not made (relief stays null,
+## from_cache true); the 1:1 ground reads the relief itself and is not cached
+const KBuildCache := preload("res://krator/kbuild_cache.gd")
+const CACHED_VARS := ["cb_box", "cb_m", "drawn", "k", "v_div", "off", "inv", "inv_x0", "inv_z0", "inv_cell", "inv_nx", "inv_nz", "box",
+	"off_grid", "og_nx", "og_nz", "og_x0", "og_z0", "og_res", "stats"]
+var from_cache := false
 var off_grid := PackedFloat32Array()    # drawn metres, on the relief's grid (relief.rnx x rnz, its x0_m, z0_m, RES_M)
 var og_nx := 0
 var og_nz := 0
@@ -64,6 +72,17 @@ func build(p_off: Vector2, p_drawn: bool, p_k: float) -> bool:
 	if not FileAccess.file_exists(MASK_JSON) or not FileAccess.file_exists(CB_DATA + "meta.json"):
 		stats = {"error": "missing %s or %smeta.json" % [MASK_JSON, CB_DATA]}
 		return false
+	var ck := ""
+	if drawn and KBuildCache.enabled():
+		ck = KBuildCache.key(["xa_twins", KBuildCache.dir_stat(MASK_JSON.get_base_dir()), KBuildCache.dir_stat(CB_DATA), off, drawn, k])
+		var r := KBuildCache.load_entry("xa_twins", ck)
+		if r != null and r.has_meta("d"):
+			var d: Dictionary = r.get_meta("d")
+			for nm: String in CACHED_VARS:
+				set(nm, d[nm])
+			from_cache = true
+			stats["cached_ms"] = Time.get_ticks_msec() - t0
+			return true
 	var mask: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(MASK_JSON))
 	var iv: Dictionary = mask.get("inverse", {})
 	if drawn:
@@ -95,7 +114,26 @@ func build(p_off: Vector2, p_drawn: bool, p_k: float) -> bool:
 		_compose(md_cache)
 	stats = {"ms": Time.get_ticks_msec() - t0, "coast_ms": Time.get_ticks_msec() - t_c, "relief": relief.get("stats"),
 		"drawn": drawn, "k": k, "box": [box.position.x, box.position.y, box.end.x, box.end.y]}
+	if ck != "":
+		var rs := Resource.new()
+		var d2 := {}
+		for nm2: String in CACHED_VARS:
+			d2[nm2] = get(nm2)
+		rs.set_meta("d", d2)
+		KBuildCache.save_entry("xa_twins", ck, rs)
 	return true
+
+
+## the build state the region's chunk cache hashes (krator/kbuild_cache.gd state_hash): what offset_at reads, the same built or read back
+func cache_state() -> Array:
+	var a: Array = []
+	for nm: String in CACHED_VARS:
+		if nm != "stats":
+			a.append(get(nm))
+	a.append(relief != null or from_cache)
+	# (the 1:1 ground reads the relief itself: its inputs)
+	a.append(KBuildCache.dir_stat(CB_DATA))
+	return a
 
 
 func sphere_to_scene_v(p: Vector2) -> Vector2:
@@ -191,7 +229,7 @@ func real_offset_at(x: float, z: float) -> float:
 func offset_at(x: float, z: float) -> float:
 	if not drawn or off_grid.is_empty():
 		return real_offset_at(x, z) / v_div
-	if relief == null or not box.has_point(Vector2(x, z)):
+	if relief == null and not from_cache or not box.has_point(Vector2(x, z)):
 		return 0.0
 	var q := cb_point(x, z)
 	var fx := (q.x - og_x0) / og_res
