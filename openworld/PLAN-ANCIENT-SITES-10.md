@@ -103,3 +103,19 @@ built mechs and existing hazard presets.
 - Simplifications, owed: cells deeper than 1 m (the Dry Well's capsule level, 30 m down) are drawn at grade; ladders are drawn,
   not climbable; hazards are drawn as tells, not run live (`KHazardSet`); the sites are not yet placed on the open world at
   their `px` (the record carries `px`, `elev`).
+
+### 4a. Quality pass (2026-12-21, the owner: "do quality pass")
+
+- Every room is furnished: `core/delve/sites/33-delve-world-dress.js` adds `KDELVE.DRESS` and `SETPIECES` rows for the ten sites
+  (197 pieces: the ruins' own `anr_*` fittings and the delvers' `dv_*` camps, fallen ceiling panels and remains), laid by
+  `KDELVE.dress` clear of every opening's lane, the guardians' stands and the finds' rows, and audited (`dressAudit`) in the
+  export. Rooms the station dresses with its own set pieces (the Ward's beds and theatre, the Crib's line, the Lockup's cells,
+  the Rail's halls, the Larder's first two vaults) take no rows. The Godot drawer instantiates each from the ruins prop kit
+  (`KratorRuinProps`); the test checks every record drawn and none floating. The prop GLBs (`godot/data/props/ruins`) are LFS.
+- Finds and guardians stand where the records put them (`findRows`, the guardians' ring), not at the cell's centre.
+- Ground: each site stands on its own patch (snow, jungle litter, badland, gravel) reaching past every yard.
+- Shells: a plinth round each room, a cornice and roof plant on standing roofs; the Stacks' and Larder's rock no longer cuts
+  through their portal rooms.
+- Light: each roofed room has an interior reflection probe; the scene's fill light takes less of the sky (`sky.gd`
+  `ambient_sky_scale` and `ambient_tint`, opt-in, default unchanged: the sky rewrites the environment's ambient every update,
+  so it is set there); poured floors are matt.
