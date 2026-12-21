@@ -3111,9 +3111,9 @@ func _in_ring(x: float, z: float) -> bool:
 
 
 const GARDEN_TREES := {
-	"orchard": ["hazeblossom", "wisteria", "silkparasol", "pagodabell", "ribbonbirch"],
+	"orchard": ["hazeblossom", "wisteria", "silkparasol", "pagodabell"],
 	"shade": ["ginkgo", "lotustrumpet", "silkparasol", "peacockfan", "chromaoak", "prismgum"],
-	"tree": ["hazeblossom", "wisteria", "lanterntree", "braidcloud", "peacockfan", "chrysanthemum", "royalmusa", "amethystgiant", "ribbonbirch", "prismgum"],
+	"tree": ["hazeblossom", "wisteria", "lanterntree", "braidcloud", "peacockfan", "chrysanthemum", "royalmusa", "amethystgiant", "prismgum"],
 }
 
 
@@ -3413,33 +3413,29 @@ func _tree_species(x: float, z: float, y: float, u: float, u2: float) -> String:
 		return "chrysanthemum" if up_p < 0.68 else ("peacockfan" if up_p < 0.90 else "silkparasol")
 	var lp_patch := Smp.vnoise2(x / 210.0, z / 210.0, 521)
 	if wet_z > 0.35:
-		if up_p < 0.26:
+		if up_p < 0.28:
 			return "silkparasol"
-		if up_p < 0.48:
+		if up_p < 0.52:
 			return "pagodabell"
-		if up_p < 0.68:
+		if up_p < 0.74:
 			return "royalmusa"
-		if up_p < 0.82 and by_species.has("ribbonbirch") and lp_patch > 0.42:
-			return "ribbonbirch"
-		if up_p >= 0.82 and by_species.has("amethystgiant") and lp_patch > 0.48:
+		if up_p >= 0.84 and by_species.has("amethystgiant") and lp_patch > 0.48:
 			return "amethystgiant"
 		return "peacockfan"
 	# Vale meadows, groves & forest flanks
-	if up_p < 0.24:
+	if up_p < 0.26:
 		return "silkparasol"
-	if up_p < 0.44:
+	if up_p < 0.46:
 		return "peacockfan"
-	if up_p < 0.58:
+	if up_p < 0.60:
 		return "chrysanthemum"
-	if up_p < 0.68:
+	if up_p < 0.70:
 		return "pagodabell"
-	if up_p < 0.78:
+	if up_p < 0.80:
 		return "royalmusa"
-	if up_p < 0.85 and by_species.has("ribbonbirch"):
-		return "ribbonbirch"
-	if up_p < 0.91 and by_species.has("prismgum"):
+	if up_p < 0.88 and by_species.has("prismgum"):
 		return "prismgum"
-	if up_p < 0.96 and by_species.has("chromaoak"):
+	if up_p < 0.95 and by_species.has("chromaoak"):
 		return "chromaoak"
 	if by_species.has("amethystgiant"):
 		return "amethystgiant"

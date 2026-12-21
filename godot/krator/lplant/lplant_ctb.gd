@@ -50,10 +50,9 @@ static func _species_table() -> Dictionary:
 		},
 		"twins_agate_krummholz": {
 			"name": "Agate-bark krummholz", "habit": "krumm", "H": [2.5, 3.6], "R": [2.2, 3.4], "rb": [0.16, 0.26], "boughs": 5,
-			"leaf": [0x4c7450, 0x5c845e, 0x3e6442], "bark": [0xa8765e, 0x94644e, 0xb8846a],
+			"leaf": [0x4c7450, 0x5c845e, 0x3e6442], "bark": [0x8c7260, 0x7e6656, 0x9a806c],
 			"card": "card.krummholz",
-			"bset": "core/materials/library/rock.opal.matrix/albedo.jpg", "bark_n": "rock.opal.matrix",
-			"btile": 1.8, "bark_con": 1.55, "bark_sat": 1.25, "bark_tint_lin": Color(0.88, 0.66, 0.50),
+			"bset": "bark.larch", "btile": 1.8,
 			"lean": [26, 46], "bole": 1.45, "forks": 2, "twigs": 1, "droop": -0.02, "lk": 1.25, "pads": true, "flat": true, "lum": 1.18,
 			"leaf_roughness": 0.90, "shader_over": {"leaf_specular": 0.16},
 		},

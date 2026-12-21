@@ -41,7 +41,6 @@ const MEAN := {
 	"bark.wavy.slate": Vector3(0.231, 0.220, 0.195),
 	"bark.prismgum": Vector3(0.314, 0.214, 0.105),
 	"card.sword": Vector3(0.140, 0.187, 0.120),
-	"card.lace.birch": Vector3(0.644, 0.563, 0.560),
 	"card.prismgum": Vector3(0.061, 0.119, 0.021),
 	"card.leaf.miombo": Vector3(0.408, 0.090, 0.033),
 	# the kit's own hanging-frond sheet (grey, tinted by the kit; LFS: git lfs pull --include=<this path>)
@@ -70,7 +69,7 @@ const KBARK := {
 ## of KLPLANT into the biome leaves these to the kit; the method still grows them, for the lineup's comparison
 const KEEP_KIT := ["dawnredwood"]
 ## KLPLANT-native Xanadu species (no legacy kit mesh; registered by KLPlantSwap.register_native)
-const NATIVE_SPECIES := ["pompomspire", "ribbonbirch", "prismgum", "chromaoak", "amethystgiant", "swirlpine"]
+const NATIVE_SPECIES := ["pompomspire", "prismgum", "chromaoak", "amethystgiant", "swirlpine"]
 
 
 static func keeps_kit(key: String) -> bool:
@@ -177,19 +176,11 @@ const SPECIES := {
 		"leaf": [0xb0bca8, 0xa0ac98, 0xc0ccb8], "bark": [0x7a6a60],
 		"card": "card.sage", "bset": "bark.smooth", "lean": [24, 44], "bole": 0.5, "forks": 2, "twigs": 3, "droop": 0.0, "lk": 1.0, "pale": true,
 		"leaf_roughness": 0.90, "leaf_specular": 0.16},
-	# --- 6 new KLPLANT-native Xanadu species (no legacy kit mesh; registered via KLPlantSwap.register_native) ---
+	# --- 5 new KLPLANT-native Xanadu species (no legacy kit mesh; registered via KLPlantSwap.register_native) ---
 	"pompomspire": {"name": "Sunpom spire", "habit": "pompom", "H": [7.5, 13.5], "R": [2.2, 3.6], "rb": [0.22, 0.38],
 		"flare": 2.1, "bset": "bark.cord.braided", "bark": [0x9e7a56, 0x8a6848, 0xb08a64], "btile": 1.5, "bark_con": 1.40,
 		"card": "card.sword", "cells": [0, 2, 4, 6, 8], "leaf": [0x5e8a48, 0x729e56, 0x4c763a, 0x86ad66],
 		"lum": 1.24, "leaf_roughness": 0.90, "leaf_specular": 0.18},
-	"ribbonbirch": {"name": "Silkband birch", "habit": "spread", "H": [14.0, 24.0], "R": [3.6, 5.6], "rb": [0.28, 0.48], "boughs": 4,
-		"bole": 5.2, "lean": [18, 32], "forks": 3, "twigs": 2, "droop": -0.04, "lk": 1.65, "puff": 2, "leader": true,
-		"bset": "bark.marble", "untinted_bark": true, "bark_lift": 1.15, "bark_con": 1.45, "bark_sat": 1.65, "btile": 1.6,
-		"trunk_irid": Color(1.38, 0.96, 1.52, 0.55),
-		"card": "card.lace.birch", "leaf_cells": 1, "leaf_uv_mode": 1, "untinted_leaf": true, "leaf_lift": 1.65,
-		"leaf": [0xffffff, 0xf8f4ff, 0xf4fcff, 0xfff8f4],
-		"leaf_irid": Color(1.32, 0.92, 1.55, 0.72), "pale": true, "leaf_roughness": 0.78, "leaf_specular": 0.38,
-		"shader_over": {"scattering_exposure": 2.85, "edge_scattering_minimum_power": 0.48, "ambient_k": 0.78, "leaf_alpha_scissors_threshold": 0.34}},
 	"prismgum": {"name": "Serpent prismgum", "habit": "serpent", "H": [11.0, 19.0], "R": [6.5, 10.5], "rb": [0.55, 0.95], "boughs": 5,
 		"bole": 1.4, "lean": [44, 62], "forks": 3, "twigs": 3, "droop": -0.06, "lk": 1.48, "puff": 2, "flare": 2.05,
 		"bset": "bark.prismgum", "untinted_bark": true, "bark_lift": 0.90, "bark_con": 1.85, "bark_sat": 2.15, "btile": 1.5,

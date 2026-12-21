@@ -909,8 +909,8 @@ func _process(_dt: float) -> bool:
 		xa_cp_spec <= 0.30 and oi_cd_spec <= 0.30 and op_pk_spec <= 0.30,
 		"xa=%.2f oi=%.2f op=%.2f" % [xa_cp_spec, oi_cd_spec, op_pk_spec])
 
-	# 6 new KLPLANT-native Xanadu species + Swap.register_native unit check
-	var new_xa := ["pompomspire", "ribbonbirch", "prismgum", "chromaoak", "amethystgiant", "swirlpine"]
+	# 5 new KLPLANT-native Xanadu species + Swap.register_native unit check
+	var new_xa := ["pompomspire", "prismgum", "chromaoak", "amethystgiant", "swirlpine"]
 	var xa_all_k: Array = KLX.call("keys")
 	var missing_new: Array = []
 	for nk: String in new_xa:
@@ -920,8 +920,8 @@ func _process(_dt: float) -> bool:
 	var nat_bys := {"existing": {"hero": ["existing|2"], "mid": []}}
 	var reg_n := int(Swap.call("register_native", nat_protos, nat_bys, PackedStringArray(["existing", "pompomspire", "swirlpine"]), "xa."))
 	var reg_n2 := int(Swap.call("register_native", nat_protos, nat_bys, PackedStringArray(["existing", "pompomspire", "swirlpine"]), "xa."))
-	ok("6 new Xanadu species present and register_native adds hero/mid stubs idempotently without overwriting existing",
-		missing_new.is_empty() and reg_n == 2 and reg_n2 == 0
+	ok("5 new Xanadu species present (ribbonbirch dropped) and register_native adds hero/mid stubs idempotently without overwriting existing",
+		missing_new.is_empty() and not xa_all_k.has("ribbonbirch") and reg_n == 2 and reg_n2 == 0
 		and (nat_bys["existing"]["hero"] as Array) == ["existing|2"]
 		and (nat_bys["pompomspire"]["hero"] as Array).size() == 3
 		and (nat_bys["pompomspire"]["mid"] as Array).size() == 3,
