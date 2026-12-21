@@ -173,3 +173,32 @@ Each of these hid behind unbounded stores and showed as hunger or empty shops on
   their own furniture (the citadel treasurer's floats, teahouse 17's is under its floor), not only the store pieces.
 - **Two sessions on one task**: a sub-session started for Girder's walk duplicated the parent's in-flight edits and
   stopped one of its queued jobs. Brief a sub-session with what the parent is doing itself, and keep one writer per file.
+
+## 11. Step 7: towns onto the shared chain, book and act table (2026-12-17 to 12-21)
+- **Shorter shared act times raise the walking share**: on `KGamePace.ACT_MIN` people leave a venue sooner, so they
+  walk more (Skywatch 14.4% went to 15.2%). Keep them where they are for the next round of company, rest or
+  reflection (a venue-stay rule) and stop the ping-pong near bedtime (home before bedtime, stay in if home): a town's
+  own rule, never an override of a shared minute.
+- **A store meal eases thirst**: more meals mean fewer drink acts, and C9 counts acts. A night worker fed from the
+  store went a day without a drink; Skywatch gives a cup on waking. Read C9 by act before tuning the meal.
+- **Straight-line distance lies on a coast or a cliff**: Valapo's porter walked 1.3 km round an inlet for a load 400 m
+  off; Loj's claim weighed the line, not the walk. Post and claim by the route's minutes (Kautoa: `COMMUTE_ROUTE_M`
+  900 m by the streets; Loj passes `door_of` walk minutes). Pinnacle's walkers climb its mesa straight until its path
+  graph is checked (walking 41%).
+- **A ring of standing spots runs past the audit's reach**: one row of six slots let a crowded shop's queue reach 13 m
+  (an I2 hand-over over 12 m); three rows of six fixed it (Erewhon).
+- **Missing kit packs read as sim faults**: Loj without its furniture pack laid no children's mats (143 people, not
+  166); Erewhon without `xanadu.glb` failed beds and furnishing; Kautoa needs `islanders.glb` and `ringsea.glb`. Before
+  any before/after audit, pull the town's LFS data and link the git-ignored packs from a full checkout, and take the
+  baseline on the same data.
+- **Exports in the I3 check**: a hull casting off leaves `holders()` in the minute it is booked exported, so anyone
+  eating that good then reads "used remote". Until the runner allows for the exported delta (7c item 20), read I3's
+  lines before calling a town's goods broken.
+- **GDScript and shells**: a Dictionary's `has` is not a Callable (wrap it in a method); PowerShell 5.1 `>` writes
+  UTF-16 (use `cmd /c "git show ... > file"` for byte copies); checking base files out over uncommitted work is
+  refused: commit first, then `git checkout <base> -- files` for the before-run and `git checkout HEAD -- files` back.
+- **The lanes**: with eight sessions the arc queue held runs 30-60 minutes. Chain the baseline, the edit swap and the
+  after-run in one lane hold, and use `--lane auto` for headless runs. A queued `bash` resolves to WSL's on this
+  machine (no Linux installed): queue PowerShell jobs.
+- **Merging the 7b branches**: every town appended its entry after the same 7a paragraph of RECONCILE.md, so each
+  merge clashes there; keep both sides. Town files do not overlap.
