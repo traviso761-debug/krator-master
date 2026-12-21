@@ -1292,6 +1292,12 @@ func _cached_chunk(cdir: String, lv: int, i: int, j: int) -> Array:
 	var p := _chunk_file(cdir, lv, i, j)
 	if not FileAccess.file_exists(p):
 		_cache_count("miss")
+		# the first misses named (lv:i:j), for a warm launch that still builds some (2026-12-21: 12 of 464, 48 s of its settle)
+		_rmutex.lock()
+		var mk: Array = chunk_cache_stats.get_or_add("miss_keys", [])
+		if mk.size() < 32:
+			mk.append("%d:%d:%d" % [lv, i, j])
+		_rmutex.unlock()
 		return []
 	var f := FileAccess.open_compressed(p, FileAccess.READ, FileAccess.COMPRESSION_ZSTD)
 	var v: Variant = f.get_var() if f != null else null
