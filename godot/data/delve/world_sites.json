@@ -5193,24 +5193,181 @@
      "wall": "n"
     },
     {
-     "id": "as-nest:bow:anr_cable_tray:2",
+     "id": "as-nest:bow:anr_wasp_cradle:2",
+     "site": "as-nest",
+     "cell": "bow",
+     "key": "anr_wasp_cradle",
+     "v": 0,
+     "at": [
+      42.25,
+      0,
+      -16
+     ],
+     "ry": -1.5708,
+     "size": [
+      1.4,
+      2.2,
+      0.9
+     ],
+     "place": "wall",
+     "wall": "e"
+    },
+    {
+     "id": "as-nest:bow:anr_wasp_cradle:3",
+     "site": "as-nest",
+     "cell": "bow",
+     "key": "anr_wasp_cradle",
+     "v": 1,
+     "at": [
+      19.75,
+      0,
+      -3.75
+     ],
+     "ry": 3.1416,
+     "size": [
+      1.4,
+      2.2,
+      0.9
+     ],
+     "place": "wall",
+     "wall": "s"
+    },
+    {
+     "id": "as-nest:bow:anr_wasp_cradle:4",
+     "site": "as-nest",
+     "cell": "bow",
+     "key": "anr_wasp_cradle",
+     "v": 0,
+     "at": [
+      17.75,
+      0,
+      -14.25
+     ],
+     "ry": 1.5708,
+     "size": [
+      1.4,
+      2.2,
+      0.9
+     ],
+     "place": "wall",
+     "wall": "w"
+    },
+    {
+     "id": "as-nest:bow:anr_wasp_cradle:5",
+     "site": "as-nest",
+     "cell": "bow",
+     "key": "anr_wasp_cradle",
+     "v": 1,
+     "at": [
+      21,
+      0,
+      -16.25
+     ],
+     "ry": 0,
+     "size": [
+      1.4,
+      2.2,
+      0.9
+     ],
+     "place": "wall",
+     "wall": "n"
+    },
+    {
+     "id": "as-nest:bow:anr_mender_dock:6",
+     "site": "as-nest",
+     "cell": "bow",
+     "key": "anr_mender_dock",
+     "v": 0,
+     "at": [
+      42.15,
+      0,
+      -14.15
+     ],
+     "ry": -1.5708,
+     "size": [
+      1.6,
+      2.4,
+      1.1
+     ],
+     "place": "wall",
+     "wall": "e"
+    },
+    {
+     "id": "as-nest:bow:anr_cable_tray:7",
      "site": "as-nest",
      "cell": "bow",
      "key": "anr_cable_tray",
      "v": 0,
      "at": [
-      42.5,
+      22.3,
       0,
-      -15.2
+      -3.5
      ],
-     "ry": -1.5708,
+     "ry": 3.1416,
      "size": [
       3,
       2.4,
       0.4
      ],
      "place": "wall",
-     "wall": "e"
+     "wall": "s"
+    },
+    {
+     "id": "as-nest:bow:anr_cable_drum:8",
+     "site": "as-nest",
+     "cell": "bow",
+     "key": "anr_cable_drum",
+     "v": 0,
+     "at": [
+      19.939,
+      0,
+      -9.42
+     ],
+     "ry": 0,
+     "size": [
+      1.4,
+      1.45,
+      0.9
+     ],
+     "place": "floor"
+    },
+    {
+     "id": "as-nest:bow:anr_parts_bin:9",
+     "site": "as-nest",
+     "cell": "bow",
+     "key": "anr_parts_bin",
+     "v": 0,
+     "at": [
+      38.016,
+      0,
+      -10.578
+     ],
+     "ry": 4.7124,
+     "size": [
+      1.2,
+      0.9,
+      0.7
+     ],
+     "place": "floor"
+    },
+    {
+     "id": "as-nest:bow:anr_ceiling_fall:10",
+     "site": "as-nest",
+     "cell": "bow",
+     "key": "anr_ceiling_fall",
+     "v": 0,
+     "at": [
+      27.076,
+      0,
+      -7.444
+     ],
+     "ry": 4.7124,
+     "size": [
+      2.4,
+      0.7,
+      1.8
+     ],
+     "place": "floor"
     },
     {
      "id": "as-nest:deck:anr_wasp_cradle:0",
@@ -5390,21 +5547,100 @@
      "wall": "e"
     },
     {
-     "id": "as-nest:racks:anr_parts_bin:2",
+     "id": "as-nest:racks:anr_wasp_cradle:2",
+     "site": "as-nest",
+     "cell": "racks",
+     "key": "anr_wasp_cradle",
+     "v": 1,
+     "at": [
+      -40,
+      0,
+      11.25
+     ],
+     "ry": 3.1416,
+     "size": [
+      1.4,
+      2.2,
+      0.9
+     ],
+     "place": "wall",
+     "wall": "s"
+    },
+    {
+     "id": "as-nest:racks:anr_wasp_cradle:3",
+     "site": "as-nest",
+     "cell": "racks",
+     "key": "anr_wasp_cradle",
+     "v": 0,
+     "at": [
+      -40.25,
+      0,
+      4
+     ],
+     "ry": 1.5708,
+     "size": [
+      1.4,
+      2.2,
+      0.9
+     ],
+     "place": "wall",
+     "wall": "w"
+    },
+    {
+     "id": "as-nest:racks:anr_wasp_cradle:4",
+     "site": "as-nest",
+     "cell": "racks",
+     "key": "anr_wasp_cradle",
+     "v": 1,
+     "at": [
+      -36.5,
+      0,
+      0.75
+     ],
+     "ry": 0,
+     "size": [
+      1.4,
+      2.2,
+      0.9
+     ],
+     "place": "wall",
+     "wall": "n"
+    },
+    {
+     "id": "as-nest:racks:anr_parts_bin:5",
      "site": "as-nest",
      "cell": "racks",
      "key": "anr_parts_bin",
      "v": 1,
      "at": [
-      -37.961,
+      -25.699,
       0,
-      4.439
+      6.231
      ],
-     "ry": 3.1416,
+     "ry": 4.7124,
      "size": [
       1.2,
       0.9,
       0.7
+     ],
+     "place": "floor"
+    },
+    {
+     "id": "as-nest:racks:dv_remains:6",
+     "site": "as-nest",
+     "cell": "racks",
+     "key": "dv_remains",
+     "v": 0,
+     "at": [
+      -39.116,
+      0,
+      8.236
+     ],
+     "ry": 1.5708,
+     "size": [
+      1.9,
+      0.3,
+      0.9
      ],
      "place": "floor"
     },

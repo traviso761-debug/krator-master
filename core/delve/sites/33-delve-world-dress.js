@@ -53,9 +53,9 @@
       torpedoes:[W('anr_shell_rack',{v:0}),W('anr_shell_rack',{v:1}),W('anr_ammo_hoist')],
       clifftop:[At('dv_watch_shelter',100,10,PI)].concat(camp('pn-camp',98,-6))},
     'as-nest':{
-      bow:[W('anr_wasp_cradle',{v:0}),W('anr_wasp_cradle',{v:1}),W('anr_cable_tray')],
+      bow:[W('anr_wasp_cradle',{v:0}),W('anr_wasp_cradle',{v:1}),W('anr_wasp_cradle',{v:0}),W('anr_wasp_cradle',{v:1}),W('anr_wasp_cradle',{v:0}),W('anr_wasp_cradle',{v:1}),W('anr_mender_dock',{v:0}),W('anr_cable_tray'),Fl('anr_cable_drum'),Fl('anr_parts_bin',{v:0}),Fl('anr_ceiling_fall')],
       deck:[W('anr_wasp_cradle',{v:0}),W('anr_wasp_cradle',{v:1}),W('anr_wasp_cradle',{v:0}),W('anr_mender_dock',{v:1}),Fl('anr_parts_bin',{v:0}),Fl('anr_ceiling_fall'),Fl('dv_remains')],
-      racks:[W('anr_wasp_cradle',{v:1}),W('anr_wasp_cradle',{v:0}),Fl('anr_parts_bin',{v:1})],
+      racks:[W('anr_wasp_cradle',{v:1}),W('anr_wasp_cradle',{v:0}),W('anr_wasp_cradle',{v:1}),W('anr_wasp_cradle',{v:0}),W('anr_wasp_cradle',{v:1}),Fl('anr_parts_bin',{v:1}),Fl('dv_remains')],
       bridge:[W('anr_console_bank',{v:1}),W('anr_tracking_desk',{v:0}),Fl('anr_operator_seat',{v:1})],
       floor:camp('ns-camp',94,-6).concat([At('dv_beast_bones',80,12,.8)])},
     'as-lockup':{

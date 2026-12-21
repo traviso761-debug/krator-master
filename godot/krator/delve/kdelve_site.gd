@@ -295,8 +295,30 @@ func _draw_room(id: String) -> void:
 					clipped.append([s0 - u0, s1 - u0, 0.0, minf(float(o[3]), top)])
 			var dir := (b - a) / L
 			B.wall_openings(wall_key, a + dir * u0, a + dir * u1, y0, y0 + top, t, clipped)
+	# a plinth course round the foot (cut where the openings are) and, on a standing roof, a cornice and the roof's plant
+	for e2: String in edges.keys():
+		var a2: Vector2 = edges[e2][0]
+		var b2: Vector2 = edges[e2][1]
+		var nrm := Vector2(0, -1) if e2 == "-z" else (Vector2(0, 1) if e2 == "+z" else (Vector2(-1, 0) if e2 == "-x" else Vector2(1, 0)))
+		var off := nrm * (t * 0.5 + 0.08)
+		var cut: Array = []
+		for o2: Array in (E[e2] as Array):
+			cut.append([float(o2[0]) + 0.06, float(o2[1]) + 0.26, 0.0, 0.8])
+		var ext := nrm.orthogonal().abs() * 0.16
+		B.wall_openings("roof", a2 + off - ext, b2 + off + ext, y0, y0 + 0.7, 0.16, cut, false)
 	if not fell:
 		B.box("roof", Vector3(X, y0 + H + 0.25, Z), Vector3(w + t, 0.5, dp + t))
+		B.box("roof", Vector3(X, y0 + H + 0.62, Z - dp * 0.5 - t * 0.5 + 0.12), Vector3(w + t + 0.3, 0.3, 0.3), 0.0, false)
+		B.box("roof", Vector3(X, y0 + H + 0.62, Z + dp * 0.5 + t * 0.5 - 0.12), Vector3(w + t + 0.3, 0.3, 0.3), 0.0, false)
+		B.box("roof", Vector3(X - w * 0.5 - t * 0.5 + 0.12, y0 + H + 0.62, Z), Vector3(0.3, 0.3, dp + t), 0.0, false)
+		B.box("roof", Vector3(X + w * 0.5 + t * 0.5 - 0.12, y0 + H + 0.62, Z), Vector3(0.3, 0.3, dp + t), 0.0, false)
+		var nplant := 1 + int(hash01(sid, 90) * 3.0)
+		for q in range(nplant):
+			var qx := X + (hash01(sid, 91 + q) - 0.5) * (w - 3.0)
+			var qz := Z + (hash01(sid, 95 + q) - 0.5) * (dp - 3.0)
+			var qs := 0.9 + hash01(sid, 99 + q) * 1.3
+			B.box("steel", Vector3(qx, y0 + H + 0.5 + qs * 0.35, qz), Vector3(qs * 1.4, qs * 0.7, qs), 0.0, false)
+			B.box("frame", Vector3(qx, y0 + H + 0.5 + qs * 0.72, qz), Vector3(qs * 0.6, 0.06, qs * 0.6), 0.0, false)
 	else:
 		# the roof lies inside in two slabs, one leaning on a wall, and rubble
 		var yaw := (hash01(sid, 3) - 0.5) * 0.5
