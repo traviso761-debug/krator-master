@@ -11,6 +11,15 @@
  const S={on:false,houses:0,rooms:0,pieces:0,retries:0,residenceFails:[],dropped:[],units:[]};window._interiors=S;window._xbRooms=[];
  if(!VERN.interiors||typeof KratorFurniture==='undefined'||typeof KratorInteriors==='undefined'||!VHOLLOW.jobs.length)return;
  S.on=true;KratorFurniture.setDetail&&KratorFurniture.setDetail(.5);
+ /* the furniture's edges bevelled (Travis, 2026-12-21: "apply some beveling on this furniture"): the catalog's export form
+    (core/catalog/krator-furniture-core.js, "THE EXPORT FORM"), set on this page only, so no other page's furniture moves. The
+    bevel in metres by family: soft goods rounder, stone and plaster broad, wood fine, metal finest, glass and glow none;
+    a part thinner than four bevels stays plain */
+ const XB_BEVEL={cloth:.03,rope:.015,hide:.025,fur:.03,leather:.02,reed:.015,thatch:.02,wicker:.01,
+  stone:.02,plaster:.02,concrete:.02,jade:.012,terracotta:.015,ceramic:.01,tile:.01,obsidian:.008,roof:.02,dome:.02,
+  wood:.012,plank:.012,mahogany:.012,lacquer:.01,bamboo:.008,bark:.012,bone:.008,antler:.008,shell:.006,nacre:.006,
+  metal:.005,bronze:.005,gold:.005,rust:.006,plastic:.008,skin:.01};
+ KratorFurniture.setForm&&KratorFurniture.setForm({chamfer:f=>XB_BEVEL[f]==null?0:XB_BEVEL[f]});
  const IX=KratorInteriors,batch=KratorFurniture.batch({indexed:true}),adapter=IX.runtimeAdapter(KratorFurniture,batch),build0=adapter.build;
  let curParent=null;
  adapter.build=function(p,room){const E=KratorFurniture.FURN_BY_KEY[p.key]||{},t={setting:'room'};
