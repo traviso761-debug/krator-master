@@ -402,13 +402,14 @@ func _next_batch_job() -> void:
 			if j.has(key0 + "_agl"):
 				var pa: Array = j[key0 + "_agl"]
 				j[key0] = [float(pa[0]), float(region.call("height_at", float(pa[0]), float(pa[2]))) + float(pa[1]), float(pa[2])]
-			var o: Vector2 = region.get("origin")
-			if j.has("walk_pos"):
-				j["walk_pos"] = [float((j["walk_pos"] as Array)[0]) - o.x, float((j["walk_pos"] as Array)[1]) - o.y]
-			for key: String in ["eye", "at"]:
-				if j.has(key):
-					var p: Array = j[key]
-					j[key] = [float(p[0]) - o.x, float(p[1]), float(p[2]) - o.y]
+		# then the job's points, once each, into the rebased frame
+		var o: Vector2 = region.get("origin")
+		if j.has("walk_pos"):
+			j["walk_pos"] = [float((j["walk_pos"] as Array)[0]) - o.x, float((j["walk_pos"] as Array)[1]) - o.y]
+		for key: String in ["eye", "at"]:
+			if j.has(key):
+				var p: Array = j[key]
+				j[key] = [float(p[0]) - o.x, float(p[1]), float(p[2]) - o.y]
 		_batch_jobs[nxt] = j
 		print("se_basins_open: shot %d %s eye %s at %s (less the origin), the ground settled in %d ms" % [nxt,
 			str(j.get("out", "")).get_file(), str(j.get("eye", [])), str(j.get("at", [])), _settle_ms])

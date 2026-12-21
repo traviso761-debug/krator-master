@@ -123,7 +123,8 @@ water and Ricochet alone grows boreal trees.
 7. **The Tectonic Basin's inversion deck never meets the sky**: its look reads `sky` from its parent, which the region
    does not set.
 8. **No collision on plants or boulders**; no 3D grass.
-9. Thin white lines on the Loom overview (river ribbons seen from far, or a page's outline): to trace.
+9. Long diagonal light stripes across the ground in the Ricochet aerials (volumetric fog shafts or the shadow cascades
+   at that range): to trace. Thin white lines on the Loom overview (river ribbons seen from far, or a page's outline): to trace.
 10. Load time on this machine (15 GB, mostly paged out): the stations build in 20 s, but the first view's ground and plants
     took 2 to 13 minutes to settle while other sessions held the memory.
 
