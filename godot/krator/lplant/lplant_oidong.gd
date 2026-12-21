@@ -351,6 +351,7 @@ static func stage_record(base_S: Dictionary, stage: String) -> Dictionary:
 			S["nodes"] = 5
 			S["stems"] = 1
 			S.erase("beards")
+			S.erase("aerial_roots")
 			S.erase("strands")
 			S.erase("bottle")
 			S.erase("puff")
@@ -385,6 +386,7 @@ static func stage_record(base_S: Dictionary, stage: String) -> Dictionary:
 			S["nodes"] = 8
 			S["stems"] = 1
 			S.erase("beards")
+			S.erase("aerial_roots")
 			S.erase("bottle")
 			S.erase("lattice_bole")
 			S.erase("browse_y")
@@ -501,6 +503,8 @@ static func build_from_record(S: Dictionary, pname: String, sp_key: String) -> D
 		pr["browse_y"] = float(S["browse_y"])
 	if S.has("dome_cap"):
 		pr["dome_cap"] = S["dome_cap"]
+	if S.has("aerial_roots"):
+		pr["clamp_roots_y0"] = true
 	if S.has("fruit"):
 		pr["fruit"] = S["fruit"]
 	pr["neutral_rand"] = true
@@ -576,7 +580,9 @@ static func _spread(S: Dictionary, habit: String) -> Dictionary:
 		tipx += " " + LF
 	var st: Array = S.get("strands", [])
 	var bd: Array = S.get("beards", [])
-	var pads := bool(S.get("pads", false))
+	var ar: Array = S.get("aerial_roots", [])
+	var has_ht := _has_horiz_tufts(S)
+	var pads := bool(S.get("pads", false)) or has_ht
 	var umbrella := bool(S.get("umbrella", false))
 	var jin := bool(S.get("jin", false))
 	var Hm_cur := lerpf(float(S["H"][0]), float(S["H"][1]), 0.5)
@@ -652,6 +658,9 @@ static func _spread(S: Dictionary, habit: String) -> Dictionary:
 	if not bd.is_empty():
 		b1 = b1.replace("F(l*0.8) [", "F(l*0.8) [ V(l) ] [")
 		b2 = b2.replace("F(l) /(", "F(l) [ V(l) ] /(")
+	if not ar.is_empty():
+		b1 = b1.replace("F(l*0.8) [", "F(l*0.8) [ R(l) ] [")
+		b2 = b2.replace("F(l) /(", "F(l) [ R(l) ] /(")
 	var bterm := tdroop + tpitch + "C(l*%s, o)" % _f(0.9 if weep else 0.8)
 	var bend := "F(l*0.6)" if bare_crown else ("F(l*0.6) " + LF)
 	if pads:
@@ -691,7 +700,17 @@ static func _spread(S: Dictionary, habit: String) -> Dictionary:
 		for nb in range(int(bd[0]), int(bd[1]) + 1):
 			alts2.append({"p": 1.0, "then": strand.call(nb, float(bd[4]), lv)})
 		end["V(l)"] = alts2
-	if pads and umbrella:
+	if not ar.is_empty():
+		var alts_r: Array = [{"p": float(ar[2]), "then": ""}]
+		for nr in range(int(ar[0]), int(ar[1]) + 1):
+			var rs := "[ Q(-0.9) !(0.55) "
+			for _jr in range(nr):
+				rs += "F(l*%s) " % _f(float(ar[3]))
+			alts_r.append({"p": 1.0, "then": rs + "]"})
+		end["R(l)"] = alts_r
+	if pads and has_ht:
+		end["P(l)"] = _horiz_tuft_pad(lf_a, _ht_opts(S))
+	elif pads and umbrella:
 		var LPU := "L(%s, 2)" % ("rr(%s,%s,23)" % [_f(lf_a * 1.10), _f(lf_a * 1.48)])
 		var LCU := "L(%s, 0)" % ("rr(%s,%s,24)" % [_f(lf_a * 0.90), _f(lf_a * 1.22)])
 		var pad_u := "$(1) %s " % LPU
@@ -756,7 +775,8 @@ static func _cone(S: Dictionary) -> Dictionary:
 	var Hm_cur := lerpf(float(S["H"][0]), float(S["H"][1]), 0.5)
 	var lf_a := clampf(0.30 + 0.028 * Hm_leaf, 0.32, 1.35) * float(S.get("lk", 1.0))
 	var lf := "rr(%s,%s,20)" % [_f(lf_a * 0.8), _f(lf_a * 1.15)]
-	var pads := bool(S.get("pads", false))
+	var has_ht := _has_horiz_tufts(S)
+	var pads := bool(S.get("pads", false)) or has_ht
 	var puffs := bool(S.get("puffs", false))
 	var jin := bool(S.get("jin", false))
 	var st: Array = S.get("strands", [])
@@ -787,7 +807,9 @@ static func _cone(S: Dictionary) -> Dictionary:
 		"T(l,o)": "F(l) L(%s)" % lf,
 		"S(l,o)": "F(l*0.5) L(%s)%s" % [lf, w_tag],
 	}
-	if pads:
+	if pads and has_ht:
+		end["P(l)"] = _horiz_tuft_pad(lf_a, _ht_opts(S))
+	elif pads:
 		var LP := "L(%s, 2)" % ("rr(%s,%s,23)" % [_f(lf_a * 1.15), _f(lf_a * 1.55)])
 		var pad := "F(l*0.55) $(1) %s " % LP
 		for i in range(6):
@@ -850,7 +872,7 @@ static func _dragon(S: Dictionary) -> Dictionary:
 	var forks := int(S.get("forks", 5))
 	var Hm_leaf := float(S.get("leaf_hm", lerpf(float(S["H"][0]), float(S["H"][1]), 0.5)))
 	var Hm_cur := lerpf(float(S["H"][0]), float(S["H"][1]), 0.5)
-	var lf_a := clampf(0.32 + 0.032 * Hm_leaf, 0.34, 0.95) * float(S.get("lk", 1.0))
+	var lf_a := clampf(0.32 + 0.032 * Hm_leaf, 0.34, 1.45) * float(S.get("lk", 1.0))
 	var LR := "L(rr(%s,%s,23), 0)" % [_f(lf_a * 0.85), _f(lf_a * 1.18)]
 	var LT := "L(rr(%s,%s,24), 3)" % [_f(lf_a * 0.78), _f(lf_a * 1.10)]
 	var ax := "F(%s) F(%s) /(rr(0,360,2)) &(rr(1,4,3)) F(%s) " % [_f(bole * 0.36), _f(bole * 0.34), _f(bole * 0.30)]
@@ -861,6 +883,8 @@ static func _dragon(S: Dictionary) -> Dictionary:
 		]
 	var split := "F(l) /(90 + rr(-20,20,7)) [ +(rr(24,32,1)) ^(rr(4,12,2)) B(l*0.80, o+1) ] [ -(rr(24,32,4)) ^(rr(4,12,5)) B(l*0.80, o+1) ]"
 	var rosette := "$(1) %s [ &(28) %s ] /(72) [ &(28) %s ] /(72) [ &(28) %s ] /(72) [ &(28) %s ] /(72) [ &(28) %s ]" % [LR, LT, LT, LT, LT, LT]
+	if bool(S.get("rosette_dense", false)):
+		rosette = "$(1) %s [ &(30) %s ] /(72) [ &(30) %s ] /(72) [ &(30) %s ] /(72) [ &(30) %s ] /(72) [ &(30) %s ] /(36) [ &(14) %s ] /(120) [ &(14) %s ] /(120) [ &(14) %s ]" % [LR, LT, LT, LT, LT, LT, LR, LR, LR]
 	return {
 		"axiom": ax,
 		"angle": 28.0,
@@ -927,10 +951,12 @@ static func _krumm(S: Dictionary) -> Dictionary:
 	if jin:
 		ax += "[ /(180) ^(rr(28,42,91)) F(0.55) +(rr(18,30,92)) F(0.32) ]"
 	ax += "[ &(rr(10,20,90)) B(1.15, 0) ]"
-	var pad := "$(1) %s " % LP
-	for j in range(7):
-		pad += "[ +(%s) F(l*0.20) %s ] " % [_f(51.4 * float(j) + 8.0), LP]
-	pad += "[ ^(90) F(l*0.09) %s %s ]" % [LP, LT]
+	var pad := _horiz_tuft_pad(lf_a, _ht_opts(S)) if _has_horiz_tufts(S) else ""
+	if pad == "":
+		pad = "$(1) %s " % LP
+		for j in range(7):
+			pad += "[ +(%s) F(l*0.20) %s ] " % [_f(51.4 * float(j) + 8.0), LP]
+		pad += "[ ^(90) F(l*0.09) %s %s ]" % [LP, LT]
 	return {
 		"axiom": ax,
 		"angle": 28.0,
@@ -963,6 +989,41 @@ static func _krumm(S: Dictionary) -> Dictionary:
 	}
 
 
+static func _has_horiz_tufts(S: Dictionary) -> bool:
+	var ht: Variant = S.get("horizontal_tufts", false)
+	if ht is Dictionary:
+		return true
+	return bool(ht)
+
+
+static func _ht_opts(S: Dictionary) -> Dictionary:
+	var ht: Variant = S.get("horizontal_tufts", {})
+	return (ht as Dictionary) if ht is Dictionary else {}
+
+
+## Monterey-cypress / cloud-pruned bonsai horizontal foliage shelf built strictly from mode-5 flat tuft cards.
+static func _horiz_tuft_pad(lf_a: float, opts: Dictionary) -> String:
+	var spokes := int(opts.get("spokes", 7))
+	var reach := float(opts.get("reach", 0.44))
+	var sc := float(opts.get("scale", 1.05))
+	var rings := int(opts.get("rings", 2))
+	var LH := "L(rr(%s,%s,23), 5)" % [_f(lf_a * 0.92 * sc), _f(lf_a * 1.32 * sc)]
+	var LH2 := "L(rr(%s,%s,24), 5)" % [_f(lf_a * 0.76 * sc), _f(lf_a * 1.08 * sc)]
+	var pad := "$(1) "
+	for i in range(spokes):
+		var a := 360.0 * float(i) / float(maxi(1, spokes)) + 7.0
+		pad += "[ +(%s) F(l*%s) %s [ +(26) F(l*%s) %s ] [ -(26) F(l*%s) %s ] F(l*%s) %s ] " % [
+			_f(a), _f(reach * 0.52), LH, _f(reach * 0.48), LH2, _f(reach * 0.48), LH2, _f(reach * 0.46), LH2
+		]
+	if rings >= 2:
+		pad += "[ ^(90) f(l*0.05) &(90) $(1) %s " % LH
+		for j in range(5):
+			pad += "[ +(%s) F(l*%s) %s ] " % [_f(72.0 * float(j) + 22.0), _f(reach * 0.44), LH2]
+		pad += "] "
+	pad += "[ ^(90) f(l*0.09) &(90) $(1) %s %s ]" % [LH, LH2]
+	return pad
+
+
 ## Helix habit: mirror-chirality spiral trunk & ascending curled arms (Godstep coilbark_r/l, volute_r/l).
 static func _helix(S: Dictionary) -> Dictionary:
 	var chir := 1.0 if float(S.get("chirality", 1.0)) >= 0.0 else -1.0
@@ -974,15 +1035,58 @@ static func _helix(S: Dictionary) -> Dictionary:
 	var Hm_cur := lerpf(float(S["H"][0]), float(S["H"][1]), 0.5)
 	var lf_a := clampf(0.32 + 0.042 * Hm_leaf, 0.32, 1.05) * float(S.get("lk", 1.0))
 	var LF := "L(rr(%s,%s,20))" % [_f(lf_a * 0.80), _f(lf_a * 1.18)]
-	var arm_start := maxi(1, int(floor(float(n_steps) * 0.28)))
+	var has_ht := _has_horiz_tufts(S)
 	var ax := "&(%s) K(0.85, 0)" % _f(coil_tilt)
 	var curl := "+(%s)" % _f(chir * 22.0)
-	var curl2 := "-(%s)" % _f(chir * 16.0)
-	var LP := "L(rr(%s,%s,23), 2)" % [_f(lf_a * 0.95), _f(lf_a * 1.42)]
-	var pad := "$(1) %s " % LP
-	for pi in range(6):
-		pad += "[ +(%s) F(l*0.22) %s ] " % [_f(60.0 * float(pi) + 12.0), LP]
-	pad += "[ ^(90) F(l*0.10) %s %s ]" % [LP, LF]
+	var rules: Dictionary
+	var end: Dictionary
+	if has_ht:
+		var arm_start_ht := maxi(2, int(floor(float(n_steps) * 0.34)))
+		var pad_ht := _horiz_tuft_pad(lf_a, _ht_opts(S))
+		rules = {
+			"K(l,o)": [
+				{"if": "o < %d" % arm_start_ht, "then": "F(l) ~(%s) K(l*0.97, o+1)" % _f(deg_step)},
+				{"if": "o >= %d and o < %d" % [arm_start_ht, n_steps], "then": "F(l) ~(%s) [ &(rr(64,78,2)) A(l*1.45, 0) ] J(l*0.95, o+1)" % _f(deg_step)},
+				{"if": "o >= %d" % n_steps, "then": "F(l*0.75) P(l*1.25)"},
+			],
+			"J(l,o)": [
+				{"if": "o < %d" % n_steps, "then": "F(l) ~(%s) K(l*0.95, o+1)" % _f(deg_step)},
+				{"if": "o >= %d" % n_steps, "then": "F(l*0.75) P(l*1.25)"},
+			],
+			"A(l,o)": [
+				{"if": "o < 1", "then": "$(1) ^(rr(4,12,3)) F(l*0.72) %s [ +(34) $(1) F(l*0.34) P(l*0.72) ] A(l*0.90, o+1)" % curl},
+				{"if": "o >= 1", "then": "$(1) F(l*0.55) P(l*1.12)"},
+			],
+		}
+		end = {
+			"K(l,o)": "F(l*0.75) P(l*1.25)",
+			"J(l,o)": "F(l*0.75) P(l*1.25)",
+			"A(l,o)": "$(1) F(l*0.55) P(l*1.12)",
+			"P(l)": pad_ht,
+		}
+	else:
+		var arm_start := maxi(1, int(floor(float(n_steps) * 0.28)))
+		var LP := "L(rr(%s,%s,23), 2)" % [_f(lf_a * 0.95), _f(lf_a * 1.42)]
+		var pad := "$(1) %s " % LP
+		for pi in range(6):
+			pad += "[ +(%s) F(l*0.22) %s ] " % [_f(60.0 * float(pi) + 12.0), LP]
+		pad += "[ ^(90) F(l*0.10) %s %s ]" % [LP, LF]
+		rules = {
+			"K(l,o)": [
+				{"if": "o < %d" % arm_start, "then": "F(l) ~(%s) K(l*0.97, o+1)" % _f(deg_step)},
+				{"if": "o >= %d and o < %d" % [arm_start, n_steps], "then": "F(l) ~(%s) [ &(rr(48,66,2)) A(l*1.18, 0) ] K(l*0.95, o+1)" % _f(deg_step)},
+				{"if": "o >= %d" % n_steps, "then": "F(l*0.8) P(l)"},
+			],
+			"A(l,o)": [
+				{"if": "o < 2", "then": "F(l*0.64) %s ~(%s) [ +(28) F(l*0.42) P(l*0.78) ] [ -(28) F(l*0.40) P(l*0.78) ] A(l*0.74, o+1)" % [curl, _f(chir * 16.0)]},
+				{"if": "o >= 2", "then": "F(l*0.46) %s P(l*0.88)" % curl},
+			],
+		}
+		end = {
+			"K(l,o)": "F(l*0.6) P(l)",
+			"A(l,o)": "F(l*0.45) P(l)",
+			"P(l)": pad,
+		}
 	return {
 		"axiom": ax,
 		"angle": 28.0,
@@ -1001,22 +1105,8 @@ static func _helix(S: Dictionary) -> Dictionary:
 		"leaf_fold": 0.12,
 		"leaf_sphere_n": 0.58,
 		"wind_power": 0.10,
-		"rules": {
-			"K(l,o)": [
-				{"if": "o < %d" % arm_start, "then": "F(l) ~(%s) K(l*0.97, o+1)" % _f(deg_step)},
-				{"if": "o >= %d and o < %d" % [arm_start, n_steps], "then": "F(l) ~(%s) [ &(rr(48,66,2)) A(l*1.18, 0) ] K(l*0.95, o+1)" % _f(deg_step)},
-				{"if": "o >= %d" % n_steps, "then": "F(l*0.8) P(l)"},
-			],
-			"A(l,o)": [
-				{"if": "o < 2", "then": "F(l*0.64) %s ~(%s) [ +(28) F(l*0.42) P(l*0.78) ] [ -(28) F(l*0.40) P(l*0.78) ] A(l*0.74, o+1)" % [curl, _f(chir * 16.0)]},
-				{"if": "o >= 2", "then": "F(l*0.46) %s P(l*0.88)" % curl},
-			],
-		},
-		"end": {
-			"K(l,o)": "F(l*0.6) P(l)",
-			"A(l,o)": "F(l*0.45) P(l)",
-			"P(l)": pad,
-		},
+		"rules": rules,
+		"end": end,
 	}
 
 

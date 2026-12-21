@@ -42,6 +42,7 @@ static func _species_table() -> Dictionary:
 		},
 		"coilbark_r": {
 			"name": "Coilbark (right-handed)", "habit": "helix", "chirality": 1.0, "turns": 1.45, "coil_tilt": 18.0, "n": 10,
+			"horizontal_tufts": {"spokes": 6, "reach": 0.42, "scale": 1.05},
 			"H": [6.2, 8.4], "R": [2.4, 3.8], "rb": [0.20, 0.32],
 			"leaf": [0x2e6438, 0x3c7644, 0x24522e], "bark": [0x563826, 0x664430, 0x482e1e], "btile": 1.6,
 			"card": "card.broadleaf.cloud", "bset": "bark.madrone",
@@ -50,6 +51,7 @@ static func _species_table() -> Dictionary:
 		},
 		"coilbark_l": {
 			"name": "Coilbark (left-handed)", "habit": "helix", "chirality": -1.0, "turns": 1.45, "coil_tilt": 18.0, "n": 10,
+			"horizontal_tufts": {"spokes": 6, "reach": 0.42, "scale": 1.05},
 			"H": [6.2, 8.4], "R": [2.4, 3.8], "rb": [0.20, 0.32],
 			"leaf": [0x2e6438, 0x3c7644, 0x24522e], "bark": [0x563826, 0x664430, 0x482e1e], "btile": 1.6,
 			"card": "card.broadleaf.cloud", "bset": "bark.madrone",
@@ -58,6 +60,7 @@ static func _species_table() -> Dictionary:
 		},
 		"volute_r": {
 			"name": "Volute tree (right-handed)", "habit": "helix", "chirality": 1.0, "turns": 1.25, "coil_tilt": 24.0, "n": 9,
+			"horizontal_tufts": {"spokes": 7, "reach": 0.48, "scale": 1.12},
 			"H": [6.2, 8.4], "R": [2.8, 4.4], "rb": [0.22, 0.34],
 			"leaf": [0x387240, 0x48844c, 0x2c6034], "bark": [0x623c2a, 0x724834, 0x523222], "btile": 1.6,
 			"card": "card.beech.southern", "bset": "bark.madrone",
@@ -66,6 +69,7 @@ static func _species_table() -> Dictionary:
 		},
 		"volute_l": {
 			"name": "Volute tree (left-handed)", "habit": "helix", "chirality": -1.0, "turns": 1.25, "coil_tilt": 24.0, "n": 9,
+			"horizontal_tufts": {"spokes": 7, "reach": 0.48, "scale": 1.12},
 			"H": [6.2, 8.4], "R": [2.8, 4.4], "rb": [0.22, 0.34],
 			"leaf": [0x387240, 0x48844c, 0x2c6034], "bark": [0x623c2a, 0x724834, 0x523222], "btile": 1.6,
 			"card": "card.beech.southern", "bset": "bark.madrone",

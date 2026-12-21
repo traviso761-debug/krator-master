@@ -44,12 +44,12 @@ static func _species_table() -> Dictionary:
 			"leaf_roughness": 0.88, "shader_over": {"leaf_specular": 0.18},
 		},
 		"raindragon_candelabra": {
-			"name": "Rain-dragon candelabra", "habit": "dragon",
+			"name": "Rain-dragon candelabra", "habit": "dragon", "rosette_dense": true,
 			"dome_cap": {"frac": 0.44, "rise": 0.14, "rim_frac": 0.16},
 			"H": [15.0, 19.5], "R": [5.8, 8.6], "rb": [0.55, 0.82], "boughs": 5, "forks": 5,
 			"leaf": [0x3c6a42, 0x4c7c50, 0x2e5834], "bark": [0x9a8c7a, 0xaa9c88, 0x8a7c6c], "btile": 1.8,
 			"card": "card.blade.pyre", "bset": "bark.dragon",
-			"lean": [34, 44], "bole": 3.6, "lk": 1.36, "lum": 1.14,
+			"lean": [34, 44], "bole": 3.6, "lk": 1.48, "lum": 1.14,
 			"leaf_roughness": 0.90, "shader_over": {"leaf_specular": 0.16},
 		},
 		"cloudavocado_leanfern": {
@@ -59,8 +59,7 @@ static func _species_table() -> Dictionary:
 			"tropism": Vector3(0.75, 0.56, -0.34).normalized(), "tropism_e": 0.12,
 			"leaf": [0x326234, 0x427442, 0x265228], "bark": [0x88847c, 0x78746c, 0x96928a], "btile": 2.0,
 			"card": "card.broadleaf.cloud", "bset": "bark.tualang",
-			"lean": [34, 54], "bole": 4.8, "forks": 3, "twigs": 2, "droop": -0.02, "lk": 1.36, "lum": 1.16,
-			"beards": [7, 11, 0.40, 1.05, 0.24],
+			"lean": [34, 54], "bole": 4.8, "forks": 3, "twigs": 2, "droop": -0.02, "lk": 1.42, "lum": 1.16,
 			"leaf_roughness": 0.86, "shader_over": {"leaf_specular": 0.20},
 		},
 		"umbrella_thorn": {

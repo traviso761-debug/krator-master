@@ -43,8 +43,7 @@ static func _species_table() -> Dictionary:
 			"tropism": Vector3(0.85, 0.52, 0.0).normalized(), "tropism_e": 0.15,
 			"leaf": [0x326434, 0x427842, 0x265228], "bark": [0x5e624c, 0x6e7258, 0x4e5240], "btile": 1.8,
 			"card": "card.broadleaf.cloud", "bset": "bark.mossy",
-			"lean": [34, 56], "bole": 2.8, "forks": 3, "twigs": 2, "droop": -0.02, "lk": 1.36, "lum": 1.18,
-			"beards": [6, 10, 0.45, 0.90, 0.24],
+			"lean": [34, 56], "bole": 2.8, "forks": 3, "twigs": 2, "droop": -0.02, "lk": 1.42, "lum": 1.18,
 			"leaf_roughness": 0.86, "shader_over": {"leaf_specular": 0.20},
 		},
 		"eh_combed_beech": {
@@ -55,7 +54,6 @@ static func _species_table() -> Dictionary:
 			"leaf": [0x3c682e, 0x4c7c38, 0x305824], "bark": [0x6a6660, 0x7a7670, 0x5a5650], "btile": 1.8,
 			"card": "card.beech.southern", "bset": "bark.ironbark",
 			"lean": [38, 60], "bole": 3.0, "forks": 3, "twigs": 2, "droop": -0.01, "lk": 1.34, "flat": true, "lum": 1.16,
-			"beards": [6, 10, 0.50, 0.85, 0.22],
 			"leaf_roughness": 0.86, "shader_over": {"leaf_specular": 0.20},
 		},
 		"eh_combed_fir": {

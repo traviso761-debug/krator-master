@@ -56,7 +56,7 @@ static func _species_table() -> Dictionary:
 			"leaf": [0x34642c, 0x447638, 0x285422], "bark": [0x88745a, 0x988266, 0x76644c], "btile": 1.6,
 			"card": "card.fig", "bset": "bark.strangler",
 			"lean": [40, 58], "bole": 1.6, "forks": 3, "twigs": 2, "droop": -0.02, "lk": 1.30, "lum": 1.18,
-			"beards": [4, 7, 0.45, 0.90, 0.34],
+			"aerial_roots": [6, 10, 0.50, 0.36],
 			"leaf_roughness": 0.86, "shader_over": {"leaf_specular": 0.20},
 		},
 		"emberplum": {

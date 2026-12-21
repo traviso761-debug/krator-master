@@ -1047,6 +1047,37 @@ func _process(_dt: float) -> bool:
 		and int(fc_a_res["protos"]) == 5 and (mock_nested_a["flametip"] as Array)[3] != sand_am and (mock_nested_a["monkeycup"] as Array)[3] == sand_am,
 		"dict=%s arr=%s" % [str(fc_d_res), str(fc_a_res)])
 
+	# Wave-2 v3 owner-feedback invariants: horizontal tufts, aerial-root clamping, dense tall dragon crown
+	var ht_mean_ny := func(ht_m: ArrayMesh) -> float:
+		var ht_arr := ht_m.surface_get_arrays(0)
+		var ht_nx: PackedVector3Array = ht_arr[Mesh.ARRAY_NORMAL]
+		var ht_cx: PackedColorArray = ht_arr[Mesh.ARRAY_COLOR]
+		var ht_sum := 0.0
+		var ht_n := 0
+		for ht_i in ht_nx.size():
+			if ht_cx[ht_i].r < 0.01:
+				ht_sum += absf(ht_nx[ht_i].y)
+				ht_n += 1
+		return (ht_sum / float(ht_n)) if ht_n > 0 else 0.0
+	var vny := float(ht_mean_ny.call(vl_r))
+	var cny := float(ht_mean_ny.call(cb_r))
+	ok("Wave-2 v3 gp.volute_r and gp.coilbark_r horizontal tufts face upward (mean |ny| >= 0.65)",
+		vny >= 0.65 and cny >= 0.65,
+		"volute_ny=%.3f coilbark_ny=%.3f" % [vny, cny])
+
+	var cf_m := KLPlant.new(KLPresets.by_name("rs.hj_cathedral_comb_fig")).build(KLPlantLib.variant_seed(7, "rs.hj_cathedral_comb_fig", 0))["meshes"][0] as ArrayMesh
+	var sb_m := KLPlant.new(KLPresets.by_name("rs.hj_strangler_banyan")).build(KLPlantLib.variant_seed(7, "rs.hj_strangler_banyan", 0))["meshes"][0] as ArrayMesh
+	var cf_y0 := cf_m.get_aabb().position.y
+	var sb_y0 := sb_m.get_aabb().position.y
+	ok("Wave-2 v3 rs.hj_cathedral_comb_fig and rs.hj_strangler_banyan clamp bare aerial roots at ground",
+		cf_y0 >= -0.15 and sb_y0 >= -0.15,
+		"cathedral_y0=%.3f banyan_y0=%.3f" % [cf_y0, sb_y0])
+
+	var rd_b := KLPlant.new(KLPresets.by_name("sr.raindragon_candelabra")).build(KLPlantLib.variant_seed(7, "sr.raindragon_candelabra", 0))
+	ok("Wave-2 v3 sr.raindragon_candelabra has denser umbrella dome crown (leaves >= 1400)",
+		int(rd_b["leaves"]) >= 1400,
+		"leaves=%d tris=%s ms=%.0f" % [int(rd_b["leaves"]), str(rd_b["tris"]), float(rd_b["ms"])])
+
 	print("%d passed, %d failed" % [passes, fails])
 	quit(1 if fails > 0 else 0)
 	return true
