@@ -328,7 +328,8 @@ static func args() -> String:
 		var drop := false
 		# (and the switches that time a load or change only when the towns' packs are parsed, never what is built)
 		for pre: String in ["--start=", "--shot", "--hour=", "--out=", "--weather=", "--clouds=", "--walk=", "--eye=", "--look", "--day=",
-				"--kit-prof", "--hbench", "--no-town-prewarm", "--town-prewarm"]:
+				"--kit-prof", "--hbench", "--no-town-prewarm", "--town-prewarm",
+				"--defer-stations", "--no-defer-stations"]:
 			if a.begins_with(pre):
 				drop = true
 				break

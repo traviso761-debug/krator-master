@@ -76,6 +76,9 @@ var looks := {}                        # "biome/station" -> its OhRegionLook
 var records: Array = []                # [G data] {biome, station, at: [x, y, z] (scene frame, the pin on the ground), off, dy, stats}
 var placed := {}                       # WANT kind -> count
 var notes: Array = []
+var defer := false                     # xanadu_open defer_stations: each look's build waits for the eye (xa_site_gate.gd BUILD)
+var build_ms := {}                     # "biome/station" -> its build's ms (apply_station), as it ran
+var _first: Node3D = null              # the first look built: its shared assets go to the rest
 
 
 func report() -> Dictionary:
@@ -125,7 +128,6 @@ func place(p_region: RefCounted, only: Array = []) -> void:
 	region = p_region
 	for k: String in WANT:
 		placed[k] = 0
-	var first: Node3D = null
 	for biome: String in BIOMES.keys():
 		var srec := _stations_of(biome)
 		if srec.is_empty():
@@ -158,8 +160,6 @@ func place(p_region: RefCounted, only: Array = []) -> void:
 			look.name = ("OH_%s_%s" % [biome, sid]).validate_node_name()
 			look.position = Vector3(sc.x - c.x, -dy, sc.y - c.y)
 			add_child(look)
-			if first != null:
-				_share_assets(first, look)
 			var smp := RegionSampler.new()
 			smp.region = region
 			smp.off = sc - c
@@ -175,25 +175,42 @@ func place(p_region: RefCounted, only: Array = []) -> void:
 				var nw := _draw_water(look, page, smp.core_box, FIT[key])
 				placed["water_cells"] += nw
 				placed["fitted"] += 1
-			var empty := Node3D.new()
-			empty.name = "EmptyPage"
-			look.add_child(empty)
-			var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
-			var stats: Dictionary = look.call("apply_station", biome, sid, empty, smp, cam)
-			empty.queue_free()
-			if first == null:
-				first = look
 			look.set_meta("sampler", smp)
 			looks[key] = look
-			SiteGate.register(look, smp.core_box)
-			records.append({"biome": biome, "station": sid, "at": [sc.x, float(region.call("height_at", sc.x, sc.y)), sc.y], "off": [sc.x - c.x, sc.y - c.y], "dy": dy,
-				"stats": stats})
+			var rec := {"biome": biome, "station": sid, "at": [sc.x, float(region.call("height_at", sc.x, sc.y)), sc.y], "off": [sc.x - c.x, sc.y - c.y], "dy": dy,
+				"stats": {}}
+			records.append(rec)
 			placed["stations"] += 1
-			placed["landmarks"] += int(stats.get("landmarks_built", 0))
-			placed["shrines"] += int(stats.get("shrines_placed", 0))
-			placed["trees"] += int(stats.get("trees_placed", 0))
-			placed["understory"] += int(stats.get("understory_placed", 0))
-			placed["fauna"] += int(stats.get("fauna_total", 0))
+			if defer:
+				SiteGate.register_deferred(look, smp.core_box, _build_look.bind(look, key, biome, sid, smp, rec))
+			else:
+				SiteGate.register(look, smp.core_box)
+				_build_look(look, key, biome, sid, smp, rec)
+
+
+## a station's own build (oh_region_look.gd apply_station) on its placed look: in place, or when the gate first finds the eye near
+## it (defer)
+func _build_look(look: Node3D, key: String, biome: String, sid: String, smp: RegionSampler, rec: Dictionary) -> void:
+	var t0 := Time.get_ticks_msec()
+	if _first != null:
+		_share_assets(_first, look)
+	var empty := Node3D.new()
+	empty.name = "EmptyPage"
+	look.add_child(empty)
+	var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
+	var stats: Dictionary = look.call("apply_station", biome, sid, empty, smp, cam)
+	empty.queue_free()
+	if _first == null:
+		_first = look
+	rec["stats"] = stats
+	placed["landmarks"] += int(stats.get("landmarks_built", 0))
+	placed["shrines"] += int(stats.get("shrines_placed", 0))
+	placed["trees"] += int(stats.get("trees_placed", 0))
+	placed["understory"] += int(stats.get("understory_placed", 0))
+	placed["fauna"] += int(stats.get("fauna_total", 0))
+	build_ms[key] = Time.get_ticks_msec() - t0
+	if defer:
+		print("[stations] %s built in %d ms" % [key, build_ms[key]])
 
 
 ## the first station's shared assets (oh_region_look.gd _ensure_shared_assets builds them when _assets_ready is unset): its flora

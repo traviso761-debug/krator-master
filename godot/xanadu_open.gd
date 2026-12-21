@@ -606,6 +606,7 @@ func _setup_world() -> void:
 		oh_sites = (load("res://xanadu/xa_oh_sites.gd") as GDScript).new()
 		oh_sites.name = "OidongHighRiftSites"
 		anchor.add_child(oh_sites)
+		oh_sites.set("defer", defer_stations())
 		oh_sites.call("place", region, only)
 		metrics["oh_sites"] = {"placed": oh_sites.get("placed"), "notes": oh_sites.get("notes"), "ms": Time.get_ticks_msec() - t_oh}
 		print("xanadu_open: Oidong and High Rift stations ", metrics["oh_sites"])
@@ -616,6 +617,7 @@ func _setup_world() -> void:
 		for a: String in OS.get_cmdline_user_args():
 			if a.begins_with("--twins-only="):
 				tw_only = Array(a.trim_prefix("--twins-only=").split(",", false))
+		twins_sites.set("defer", defer_stations())
 		twins_sites.call("place", region, tw_only)
 		if twins_tubes_mount != null:
 			twins_tubes_mount.call("dress_enclosed_stations", twins_sites)
@@ -623,6 +625,16 @@ func _setup_world() -> void:
 			"notes": twins_sites.get("notes"), "ms": Time.get_ticks_msec() - t_tws}
 		print("xanadu_open: Twins and Catch stations ", metrics["twins_sites"])
 		_wlap("twins sites")
+	# THE DEFERRED STATIONS (xanadu/xa_site_gate.gd BUILD): the gate run at the start builds the stations within BUILD of it now;
+	# the rest are built when the eye first comes near (gate_sites)
+	if defer_stations():
+		var s0 := _start_point()
+		var built := 0
+		for root: Node3D in [oh_sites, twins_sites]:
+			if root != null:
+				built += int((SiteGate.update(root, Vector3(s0.x, 0.0, s0.y)) as Array)[3])
+		metrics["deferred_stations"] = {"built_at_start": built}
+		_wlap("stations at the start")
 	# THE ROCKS (krator/rocks/krock_stream.gd; the rock placement research, phase D): the owner's rock packs placed by the ground's
 	# own roles (talus under what the ground draws as rock, riverbed bars, cold-flat erratics, tors and outcrops on crests), on
 	# the drawn world's slope shift, planned on a worker round the eye. Kept out of every station's box (its own builder places
@@ -1329,7 +1341,16 @@ func _mount_strongbow() -> void:
 		print("xanadu_open: Strongbow sited: %s" % str(metrics["strongbow"]))
 		return
 
-## the stations' distance gate, now (a shot's jump calls it before it counts frames)
+## whether the far stations' builds wait for the eye (xa_site_gate.gd register_deferred): on with a renderer, off headless (the
+## tests count every station's pieces at load); --defer-stations on, --no-defer-stations off
+func defer_stations() -> bool:
+	var a := OS.get_cmdline_user_args()
+	if a.has("--no-defer-stations"):
+		return false
+	return a.has("--defer-stations") or DisplayServer.get_name() != "headless"
+
+
+## the stations' distance gate, now (a shot's jump calls it before it counts frames; a deferred station is built here)
 func gate_sites() -> void:
 	if cam == null or anchor == null:
 		return

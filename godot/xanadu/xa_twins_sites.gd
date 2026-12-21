@@ -80,6 +80,12 @@ var records: Array = []                # [G data] {station, kit, at (scene), dy,
 var placed := {}                       # WANT kind -> count
 var missing: Array = []                # stations with no drawn point or no station data
 var notes: Array = []
+var defer := false                     # xanadu_open defer_stations: each look's build waits for the eye (xa_site_gate.gd BUILD)
+var build_ms := {}                     # station -> its build's ms (apply_station), as it ran
+var _first := {}                       # kit -> the first look built (its shared assets)
+
+## a station's look built (in place, or late when deferred): the tubes dress the enclosed ones on it
+signal station_built(sid: String, look: Node3D)
 
 
 func report() -> Dictionary:
@@ -187,7 +193,6 @@ func place(p_region: RefCounted, only: Array = []) -> void:
 		frames = frames_for(region)
 	for k: String in WANT:
 		placed[k] = 0
-	var first := {}                    # kit -> the first look built (its shared assets)
 	for sid: String in TWINS + CATCH:
 		if not only.is_empty() and not only.has(sid):
 			continue
@@ -202,8 +207,6 @@ func place(p_region: RefCounted, only: Array = []) -> void:
 		look.name = ("Twins_" if kit == "twins" else "Catch_") + sid
 		look.position = Vector3(o.x, dy, o.y)
 		add_child(look)
-		if first.has(kit):
-			_share_assets(first[kit], look)
 		var smp := RegionSampler.new()
 		smp.region = region
 		smp.off = o
@@ -211,26 +214,44 @@ func place(p_region: RefCounted, only: Array = []) -> void:
 		smp.biome_id = kit
 		smp.station_id = sid
 		smp.core_box = F["box"]
-		var empty := Node3D.new()
-		empty.name = "EmptyPage"
-		look.add_child(empty)
-		var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
-		var stats: Dictionary = look.call("apply_station", sid, empty, smp, cam)
-		empty.queue_free()
-		if not first.has(kit):
-			first[kit] = look
 		looks[sid] = look
-		SiteGate.register(look, smp.core_box)
 		var dp: Vector2 = F["drawn_point"]
-		records.append({"station": sid, "kit": kit, "at": [dp.x, float(region.call("height_at", dp.x, dp.y)), dp.y], "dy": dy,
-			"px": F["px"], "stats": stats})
+		var rec := {"station": sid, "kit": kit, "at": [dp.x, float(region.call("height_at", dp.x, dp.y)), dp.y], "dy": dy,
+			"px": F["px"], "stats": {}}
+		records.append(rec)
 		placed["stations"] += 1
-		placed["setpieces"] += int(stats.get("compounds_placed", 0)) + int(stats.get("hero_stations_placed", 0))
-		placed["cargo"] += int(stats.get("cargo_clusters", 0))
-		placed["caravan_rigs"] += int(stats.get("caravan_rigs", 0))
-		placed["trees"] += int(stats.get("trees_placed", 0))
-		placed["fauna"] += int(stats.get("fauna_total", 0))
+		if defer:
+			SiteGate.register_deferred(look, smp.core_box, _build_look.bind(look, sid, kit, smp, rec))
+		else:
+			SiteGate.register(look, smp.core_box)
+			_build_look(look, sid, kit, smp, rec)
 	set_process(true)
+
+
+## a station's own build (tw/ct_station_look.gd apply_station) on its placed look: in place, or when the gate first finds the eye
+## near it (defer)
+func _build_look(look: Node3D, sid: String, kit: String, smp: RegionSampler, rec: Dictionary) -> void:
+	var t0 := Time.get_ticks_msec()
+	if _first.has(kit):
+		_share_assets(_first[kit], look)
+	var empty := Node3D.new()
+	empty.name = "EmptyPage"
+	look.add_child(empty)
+	var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
+	var stats: Dictionary = look.call("apply_station", sid, empty, smp, cam)
+	empty.queue_free()
+	if not _first.has(kit):
+		_first[kit] = look
+	rec["stats"] = stats
+	placed["setpieces"] += int(stats.get("compounds_placed", 0)) + int(stats.get("hero_stations_placed", 0))
+	placed["cargo"] += int(stats.get("cargo_clusters", 0))
+	placed["caravan_rigs"] += int(stats.get("caravan_rigs", 0))
+	placed["trees"] += int(stats.get("trees_placed", 0))
+	placed["fauna"] += int(stats.get("fauna_total", 0))
+	build_ms[sid] = Time.get_ticks_msec() - t0
+	if defer:
+		print("[stations] %s built in %d ms" % [sid, build_ms[sid]])
+	station_built.emit(sid, look)
 
 
 ## the builder's shared assets from the first look of its kind (its flora, dressed; its materials and texture cache), so it builds

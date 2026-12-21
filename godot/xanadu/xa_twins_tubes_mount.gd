@@ -1547,16 +1547,27 @@ func _build_realistic_basalt_arch(parent: Node3D, span_w: float, arch_h: float, 
 func dress_enclosed_stations(twins_sites: Node) -> void:
 	if twins_sites == null:
 		return
-	_ensure_assets()
+	# a deferred station (xa_twins_sites.gd defer) is dressed when its build runs; the built ones now
+	if not twins_sites.is_connected("station_built", dress_station):
+		twins_sites.connect("station_built", dress_station)
+	var SiteGate: GDScript = preload("res://xanadu/xa_site_gate.gd")
 	var looks: Dictionary = twins_sites.get("looks")
-	if looks.has("route-a-tally-hall"):
-		_dress_tally_hall(looks["route-a-tally-hall"] as Node3D)
-	if looks.has("route-a-first-breath"):
-		_dress_first_breath_ladder(looks["route-a-first-breath"] as Node3D)
-	if looks.has("route-a-north-arch"):
-		_dress_north_arch(looks["route-a-north-arch"] as Node3D)
-	if looks.has("stair") and not _find_leg("stair_theodiga_e").is_empty():
-		var slook := looks["stair"] as Node3D
+	for sid: String in looks.keys():
+		if not SiteGate.deferred(looks[sid] as Node3D):
+			dress_station(sid, looks[sid] as Node3D)
+
+
+## one built station's dressing from the tubes (the Tally Hall, the First Breath ladder, the North Arch, the Stair's bore portal)
+func dress_station(sid: String, look: Node3D) -> void:
+	_ensure_assets()
+	if sid == "route-a-tally-hall":
+		_dress_tally_hall(look)
+	elif sid == "route-a-first-breath":
+		_dress_first_breath_ladder(look)
+	elif sid == "route-a-north-arch":
+		_dress_north_arch(look)
+	elif sid == "stair" and not _find_leg("stair_theodiga_e").is_empty():
+		var slook := look
 		var sroot := slook.get_node_or_null("CatchOasesAndCaravansPass") as Node3D
 		if sroot != null:
 			var bp := sroot.get_node_or_null("Setpiece_Catch_StairTheodigaBorePortal") as Node3D
