@@ -10,7 +10,9 @@
 TG.fg.fellFireRecords=function(R,o){o=o||{};const X=o.x||0,Z=o.z||0,out=[],tv=o.v|0;
  const rad=k=>{const B=TG.fg.BOX[k]||(DEFS[k]&&DEFS[k])||{w:6,d:6};return Math.hypot(B.w,B.d)/2;};
  const face=(x,z)=>Math.atan2(X-x,Z-z);
- const add=(slot,key,x,z,extra)=>{out.push(Object.assign({id:R.id+':'+slot.kind+':'+out.length,key,x,z,ry:face(x,z),slot:slot.kind,r:rad(key)},extra||{}));};
+ /* a key with no TG.fg.BOX entry (the Wildcat round room) carries its def's box, so TG.fg.draw seats it on its corners */
+ const dimsOf=k=>TG.fg.BOX[k]?{}:DEFS[k]?{w:DEFS[k].w,d:DEFS[k].d,h:DEFS[k].h}:{};
+ const add=(slot,key,x,z,extra)=>{out.push(Object.assign({id:R.id+':'+slot.kind+':'+out.length,key,x,z,ry:face(x,z),slot:slot.kind,r:rad(key)},dimsOf(key),extra||{}));};
  for(const s of R.slots){if(!s.at)continue;const key=s.fill.key||s.fill.house,x=X+s.at.x,z=Z+s.at.z;
   if(s.kind==='beds'){const n=Math.max(1,Math.ceil(s.need.beds/6)),step=8.2,cols=Math.ceil(Math.sqrt(n));
    for(let i=0;i<n;i++){const cx=(i%cols-(cols-1)/2)*step,cz=(Math.floor(i/cols)-(Math.ceil(n/cols)-1)/2)*step;add(s,i%4===3?'fg-mod-small':key,x+cx,z+cz,{v:i});}continue;}

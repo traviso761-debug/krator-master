@@ -111,7 +111,8 @@ def files(modular=False):
         fs['20-modhouse-donors.js'] = os.path.join(ROOT, 'core', 'modhouse', '20-modhouse-donors.js')
         opt_dir = os.path.join(HERE, 'opt')
         if os.path.isdir(opt_dir):
-            for mf in ('51m-fg-mod-record.js', '51n-fg-mod-parts.js', '51p-fg-mod-houses.js'):
+            # 51r: the fell-fires' pieces (PLAN-FELLBANDS.md; drawn by Godot's fell_fires scene through the kit's pack)
+            for mf in ('51m-fg-mod-record.js', '51n-fg-mod-parts.js', '51p-fg-mod-houses.js', '51r-fg-ff-pieces.js'):
                 mp = os.path.join(opt_dir, mf)
                 if os.path.isfile(mp):
                     fs[mf] = mp
