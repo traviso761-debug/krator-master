@@ -35,6 +35,12 @@ static var TOWN_CART_MPS: float = float(read("town.cart_ms", 1.4))
 static var TOWN_CARAVAN_MPS: float = float(read("town.caravan_ms", 1.3))
 ## a ship working a harbour (under oars and a reefed sail), where its spec gives no speed
 static var TOWN_SHIP_MPS: float = float(read("town.ship_ms", 2.5))
+## THE EVERYDAY ACTS' TIMES, game minutes, one table for every settlement (RECONCILE.md decision 5, the owner 2026-12-17:
+## "eating is eating"; no town overrides them). Read by KTownTask.act. The values are Esper's, the base engine's, the
+## other towns' (drink 4 to 10, buy 10 to 16) drift its 7b sessions remove. EAT_PACKED is Esper's cold meal from a pack
+## eaten where one is; WORK is a stretch of a shift between two looks at the chain (work itself goes by recipe, decision 6)
+static var ACT_MIN: Dictionary = read("town.act_min", {"DRINK": 6.0, "EAT": 25.0, "EAT_PACKED": 20.0, "BUY": 12.0,
+	"SOCIALIZE": 35.0, "RELAX": 40.0, "REST": 45.0, "COOL_OFF": 45.0, "PLAY": 40.0, "WORK": 60.0})
 ## pause / 1x / 2x / 5x
 static var LEVELS: Array = _floats(read("clock.steps", [0.0, 1.0, 2.0, 5.0]))
 ## the overland run: speed = base x (1 + athletics_span x (athletics - 50) / 50) x (1 - load_k x burden), kept within
@@ -84,6 +90,11 @@ static func _floats(a: Array) -> Array:
 ## walks in, so at 1x nobody zooms
 static func town_m_per_min() -> float:
 	return TOWN_WALK_MPS / game_min_per_s()
+
+
+## the game minutes an everyday act takes (ACT_MIN), the same in every town; `fallback` for an act the table does not hold
+static func act_min(act: String, fallback: float = 30.0) -> float:
+	return float(ACT_MIN.get(act, fallback))
 
 
 ## metres covered in a game minute at `mps` world metres a second on the one clock (a cart, a caravan, a ship's spec speed)

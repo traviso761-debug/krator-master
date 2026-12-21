@@ -278,3 +278,91 @@ static func relieve(n: Dictionary, fills: Dictionary, dt: float) -> void:
 static func ease(n: Dictionary, amounts: Dictionary) -> void:
 	for k: String in amounts:
 		n[k] = maxf(0.0, float(n[k]) - float(amounts[k]))
+
+
+# ---------------------------------------------------------------- meal policies (RECONCILE.md step 7a: the hooks only)
+##
+## A town says how its people come to be hungry and what a meal is with a MEAL POLICY, a plain record; the task chain
+## (`ktown_task.gd`, its "eat" step) asks `hungry` and the host's own "where to eat" policy answers where. Three kinds:
+##   "meter"      (Esper, Battered Port, Erewhon) hungry when the eat meter is under `below` (LOW)
+##   "pressure"   (Loj Twenny's instance meters in `c.nd`; Skywatch's in `c.needs` with `field`) hungry when the eat
+##                pressure (0 met .. 100) is at or over `above`
+##   "fed_time"   (Longsong) hungry when `hungry_min` minutes have gone since the person was fed (`c[fed_key]`), or
+##                `fed_day_min` when the host says its timetable feeds it today; a meal due within the host's wait is
+##                waited for (the host's `meal_soon(c)`), and a try is not repeated within `retry_min` (`c[try_key]`)
+##   "store"      (Skywatch) the meal is dishes drawn out of a store: `dishes` in the order tried, `want_n` of them make
+##                a full meal, a dish counts when `min_share` of its portion was drawn; `ease_full` and `ease_one` are
+##                what a full meal and a single dish take off the pressure meters (`ease`)
+## The host passes its own Callables where the policy needs its world: {meal_soon(c) -> bool, fed_today(c) -> bool}.
+
+const MEAL_KINDS := ["meter", "pressure", "fed_time", "store"]
+
+
+## a meal policy of `kind`, its fields from `opts` over the kind's defaults
+static func meal_policy(kind: String, opts: Dictionary = {}) -> Dictionary:
+	var p: Dictionary = {"kind": kind}
+	match kind:
+		"meter":
+			p.merge({"key": "eat", "below": LOW})
+		"pressure":
+			p.merge({"field": "nd", "key": "eat", "above": 50.0})
+		"fed_time":
+			p.merge({"fed_key": "fed_min", "try_key": "meal_try", "hungry_min": 390.0, "fed_day_min": 840.0, "retry_min": 60.0})
+		"store":
+			p.merge({"dishes": [], "want_n": 2, "min_share": 0.55, "ease_full": {}, "ease_one": {}})
+	p.merge(opts, true)
+	return p
+
+
+## whether the person is hungry now, by its town's policy (a "meter" reads c.needs; a "fed_time" the minutes since fed;
+## a "store" policy says nothing of hunger: its town reads its pressure meters, which `ease` fills)
+static func hungry(pol: Dictionary, c: Dictionary, now: float, hooks: Dictionary = {}) -> bool:
+	match str(pol["kind"]):
+		"meter":
+			return low(c["needs"], str(pol["key"]), float(pol["below"]))
+		"pressure":
+			return float((c.get(str(pol["field"]), {}) as Dictionary).get(str(pol["key"]), 0.0)) >= float(pol["above"])
+		"fed_time":
+			var fed_today: bool = hooks.has("fed_today") and bool((hooks["fed_today"] as Callable).call(c))
+			var wait: float = float(pol["fed_day_min"]) if fed_today else float(pol["hungry_min"])
+			if now - float(c.get(str(pol["fed_key"]), -1e9)) < wait:
+				return false
+			if now - float(c.get(str(pol["try_key"]), -1e9)) < float(pol["retry_min"]):
+				return false
+			return not (hooks.has("meal_soon") and bool((hooks["meal_soon"] as Callable).call(c)))
+	return false
+
+
+## the person was fed now (a "fed_time" policy keeps the minute)
+static func fed(pol: Dictionary, c: Dictionary, now: float) -> void:
+	if str(pol["kind"]) == "fed_time":
+		c[str(pol["fed_key"])] = now
+
+
+## the minutes since the person was fed (a "fed_time" policy; -1 for the others)
+static func since_fed(pol: Dictionary, c: Dictionary, now: float) -> float:
+	if str(pol["kind"]) != "fed_time":
+		return -1.0
+	return now - float(c.get(str(pol["fed_key"]), -1e9))
+
+
+## a "store" meal: dishes drawn in the policy's order by the host's `draw(good, portion) -> kg got` (out of a mess, its
+## warehouses, a stall), each a `portion(good) -> kg`, until `want_n` count -> the number of dishes eaten
+static func dishes_from(pol: Dictionary, draw: Callable, portion: Callable, dishes: Array = []) -> int:
+	var n := 0
+	for g: String in (dishes if not dishes.is_empty() else pol["dishes"]):
+		if n >= int(pol["want_n"]):
+			break
+		var por: float = float(portion.call(g))
+		if float(draw.call(g, por)) >= por * float(pol["min_share"]):
+			n += 1
+	return n
+
+
+## what a meal of n dishes takes off the pressure meters by a "store" policy ({} for none eaten)
+static func meal_ease(pol: Dictionary, n: int) -> Dictionary:
+	if n >= int(pol.get("want_n", 2)):
+		return pol.get("ease_full", {})
+	if n >= 1:
+		return pol.get("ease_one", {})
+	return {}

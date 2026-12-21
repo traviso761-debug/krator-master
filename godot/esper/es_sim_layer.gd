@@ -155,6 +155,7 @@ const KTownMoney := preload("res://krator/sim/town/ktown_money.gd")
 const KTownCarry := preload("res://krator/sim/town/ktown_carry.gd")
 const KTownNeeds := preload("res://krator/sim/town/ktown_needs.gd")
 const KTownWork := preload("res://krator/sim/town/ktown_work.gd")
+const KTownTask := preload("res://krator/sim/town/ktown_task.gd")
 const CURRENCY := "talent"
 const TREASURY := "treasury:esper"
 const CARRY_KG := KTownCarry.CARRY_KG   # what one carries in a sack or a basket (kg)
@@ -181,8 +182,10 @@ var govern_enabled := true
 var spoil_enabled := true
 var player_inv: RefCounted = null
 var _shop := {}
-var jobs: Array = []             # loads to move: {id, from, to, g, kg, by}
-var _job_seq := 0
+var book := KTownCarry.book()     # the order book (KTownCarry): the loads to move, one want each {id, from, to, g, kg, by, ...}
+var jobs: Array:                   # (the book's wants in posting order, as the audits read them)
+	get:
+		return KTownCarry.wants(book)
 var short := {}                  # good -> kg wanted and not had (a meal with nothing in the larder: the books' "short")
 signal trade_requested(pid: String)
 
@@ -955,128 +958,163 @@ func _work_window(c: Dictionary) -> Array:
 	return [maxf(float(w[0]), 9.0), 13.0] if _hour_of(clock_min) < 13.5 else [16.0, float(w[1])]
 
 
-func _choose_task(c: Dictionary) -> void:
-	if bool(c.get("dead", false)):
-		_assign(c, str(c["home"]), "DEAD", 1.0e7)   # (indoors, never drawn: the dead are bodies, es_dead.gd)
-		return
-	if _raid_task(c):
-		return
-	if dead_layer != null and bool(dead_layer.call("task", c)):
-		return
-	if clock_min >= float(c.get("away_from", 1e18)) and clock_min < float(c.get("away_until", -1.0)):
+## the order Esper's chain asks its steps in (KTownTask.ORDER with Esper's own: the dead, a raid, the undertakers, an
+## escort's trip and the heat come before the night; the midday rest before company; a child's play)
+const TASK_ORDER := ["dead", "raid", "undertaking", "escort", "heat", "night", "drink", "eat", "errand", "work", "rest", "social",
+	"play"]
+var _task_chain: Dictionary = {}
+
+
+## Esper's chain of choice (KTownTask): each step a gate and Esper's policy for it
+func _build_task_chain() -> void:
+	_task_chain = KTownTask.chain({
+		"dead": KTownTask.step(func(c: Dictionary, _t: Dictionary) -> bool: return bool(c.get("dead", false)),
+			func(c: Dictionary, _t: Dictionary) -> Dictionary:
+				return KTownTask.task(str(c["home"]), "DEAD", 1.0e7)),   # (indoors, never drawn: the dead are bodies, es_dead.gd)
+		"raid": KTownTask.step(Callable(), func(c: Dictionary, _t: Dictionary) -> Dictionary:
+			return KTownTask.done() if _raid_task(c) else {}),
+		"undertaking": KTownTask.step(Callable(), func(c: Dictionary, _t: Dictionary) -> Dictionary:
+			return KTownTask.done() if dead_layer != null and bool(dead_layer.call("task", c)) else {}),
 		# out with a train's escort: drawn beside the train (_drover_actors), not in the town
-		_assign(c, "es.halt" if places.has("es.halt") else str(c["home"]), "ESCORT", float(c["away_until"]) - clock_min)
-		return
-	if _heat_task(c):
-		return
+		"escort": KTownTask.step(func(c: Dictionary, _t: Dictionary) -> bool:
+				return clock_min >= float(c.get("away_from", 1e18)) and clock_min < float(c.get("away_until", -1.0)),
+			func(c: Dictionary, _t: Dictionary) -> Dictionary:
+				return KTownTask.task("es.halt" if places.has("es.halt") else str(c["home"]), "ESCORT", float(c["away_until"]) - clock_min)),
+		"heat": KTownTask.step(Callable(), func(c: Dictionary, _t: Dictionary) -> Dictionary:
+			return KTownTask.done() if _heat_task(c) else {}),
+		"night": KTownTask.step(func(_c: Dictionary, t: Dictionary) -> bool: return bool(t["night"]) and not bool(t["on_watch"]),
+			_task_sleep),
+		"drink": KTownTask.need_step("drink", _task_drink),
+		"eat": KTownTask.meal_step(KTownNeeds.meal_policy("meter"), _task_eat),
+		"errand": KTownTask.step(func(c: Dictionary, t: Dictionary) -> bool:
+				return str(c["age"]) != "child" and not _hut_night(c) and _errand_due(c, t["hh"], float(t["h"])),
+			_task_errand),
+		"work": KTownTask.step(_work_due, _task_work),
+		"rest": KTownTask.step(func(_c: Dictionary, t: Dictionary) -> bool:
+				return float(t["h"]) >= 12.0 and float(t["h"]) < 15.0 and float((t["n"] as Dictionary)["rest"]) < 0.8,
+			_task_midday),
+		"social": KTownTask.need_step("social", _task_social, 0.45),
+		"play": KTownTask.step(func(c: Dictionary, t: Dictionary) -> bool:
+				return str(c["age"]) == "child" and float(t["h"]) >= 7.0 and float(t["h"]) < 18.0,
+			_task_play),
+	}, TASK_ORDER, func(c: Dictionary, _t: Dictionary) -> Dictionary: return KTownTask.act(_base(c), "RELAX"))
+
+
+func _choose_task(c: Dictionary) -> void:
+	if _task_chain.is_empty():
+		_build_task_chain()
 	var h := _hour_of(clock_min)
-	var n: Dictionary = c["needs"]
-	var hh: Dictionary = _hh(c)
-	var night: bool = h >= 22.0 or h < 4.5
-	var dest := ""
-	var act := "IDLE"
-	var dur := 30.0
 	var role: String = str(c["role"])
-	var on_watch: bool = (role == "lancer" or role == "militia") and str(c.get("shift", "day")) == "night" and (h >= 18.0 or h < 6.0)
-	if night and not on_watch:
-		dest = _base(c)
-		act = "SLEEP"
-		dur = minf(60.0 * (fposmod(5.0 - h, 24.0)) + 10.0, 420.0)
-	elif float(n["drink"]) < 0.35:
-		# at home (the house's water jar) or with water in the skin: drunk where one is; otherwise at the nearest well
-		dest = str(c["place"]) if str(c["place"]) == str(c["home"]) or int(c.get("skin", 0)) > 0 else _nearest_with("DRINK", c["pos"])
-		act = "DRINK"
-		dur = 6.0
-	elif float(n["eat"]) < 0.35 and _packed(c) != "" and str(c["place"]) != str(c["home"]):
-		dest = str(c["place"])   # the packed meal, eaten where it is (at the works, in the field's shade)
-		act = "EAT"
-		dur = 20.0
-	elif float(n["eat"]) < 0.35:
-		dest = str(c["home"])
-		act = "EAT"
-		dur = 25.0
-		if KTownNeeds.food_kg(hh["pantry"], FOOD) < MEAL:
-			dest = _nearest_food_shop(c["pos"])
-			act = "BUY"
-			dur = 12.0
-			if dest == "":
-				# no shop open with food: the reeve's dole, fetched from wherever the town holds food
-				metrics["no_food_shop"] = int(metrics.get("no_food_shop", 0)) + 1
-				dest = _dole_source(c["pos"])
-				act = "DOLE"
-				dur = 4.0
-	elif str(c["age"]) != "child" and not _hut_night(c) and _errand_due(c, hh, h):
-		# the household's errand: its larder under two days' food and a food shop open, one of the house goes to buy (so the
-		# morning's hunger, before the shops open, finds food at home and not the reeve's dole)
-		dest = _nearest_food_shop(c["pos"])
-		act = "BUY"
-		dur = 12.0
-		hh["shopper"] = str(c["id"])
-		hh["shopper_t"] = clock_min
-		c["errand"] = true
-	elif str(c["age"]) == "adult" and str(c["work"]) != "" and (_in_window(h, _work_window(c)) or on_watch
-			or (str(c["place"]) == str(c["home"]) and _in_window(h + _walk_min(str(c["home"]), str(c["work"])) / 60.0, _work_window(c)))):
-		# (one leaves home a walk's time before the work begins, so the shift starts at its hour)
+	var ctx := {"now": clock_min, "h": h, "n": c["needs"], "hh": _hh(c), "night": KTownTask.is_night(h, 22.0, 4.5), "role": role,
+		"on_watch": (role == "lancer" or role == "militia") and str(c.get("shift", "day")) == "night" and (h >= 18.0 or h < 6.0)}
+	var t := KTownTask.settle(KTownTask.choose(_task_chain, c, ctx), func(id: String) -> bool: return places.has(id), str(c["home"]))
+	if bool(t.get("done", false)):
+		return
+	_assign(c, str(t["dest"]), str(t["act"]), float(t["dur"]))
+
+
+func _task_sleep(c: Dictionary, t: Dictionary) -> Dictionary:
+	return KTownTask.task(_base(c), "SLEEP", minf(60.0 * (fposmod(5.0 - float(t["h"]), 24.0)) + 10.0, 420.0))
+
+
+## at home (the house's water jar) or with water in the skin: drunk where one is; otherwise at the nearest well
+func _task_drink(c: Dictionary, _t: Dictionary) -> Dictionary:
+	return KTownTask.act(str(c["place"]) if str(c["place"]) == str(c["home"]) or int(c.get("skin", 0)) > 0
+		else _nearest_with("DRINK", c["pos"]), "DRINK")
+
+
+## Esper's "where to eat": the packed meal where one is (at the works, in the field's shade); else at home; with the
+## larder short, at the nearest food shop open; with none, the reeve's dole, fetched from wherever the town holds food
+func _task_eat(c: Dictionary, t: Dictionary) -> Dictionary:
+	if _packed(c) != "" and str(c["place"]) != str(c["home"]):
+		return KTownTask.act(str(c["place"]), "EAT", "EAT_PACKED")
+	if KTownNeeds.food_kg((t["hh"] as Dictionary)["pantry"], FOOD) >= MEAL:
+		return KTownTask.act(str(c["home"]), "EAT")
+	var shop := _nearest_food_shop(c["pos"])
+	if shop != "":
+		return KTownTask.act(shop, "BUY")
+	metrics["no_food_shop"] = int(metrics.get("no_food_shop", 0)) + 1
+	return KTownTask.task(_dole_source(c["pos"]), "DOLE", 4.0)
+
+
+## the household's errand: its larder under two days' food and a food shop open, one of the house goes to buy (so the
+## morning's hunger, before the shops open, finds food at home and not the reeve's dole)
+func _task_errand(c: Dictionary, t: Dictionary) -> Dictionary:
+	var hh: Dictionary = t["hh"]
+	var dest := _nearest_food_shop(c["pos"])
+	hh["shopper"] = str(c["id"])
+	hh["shopper_t"] = clock_min
+	c["errand"] = true
+	return KTownTask.act(dest, "BUY")
+
+
+## what counts as work: an adult with a works in its window, on its watch, or at home a walk's time before the window
+## opens (so the shift starts at its hour)
+func _work_due(c: Dictionary, t: Dictionary) -> bool:
+	return str(c["age"]) == "adult" and str(c["work"]) != "" and (_in_window(float(t["h"]), _work_window(c)) or bool(t["on_watch"])
+		or (str(c["place"]) == str(c["home"]) and _in_window(float(t["h"]) + _walk_min(str(c["home"]), str(c["work"])) / 60.0, _work_window(c))))
+
+
+func _task_work(c: Dictionary, t: Dictionary) -> Dictionary:
+	var h: float = t["h"]
+	var n: Dictionary = t["n"]
+	var dest: String = str(c["work"])
+	var act := "WORK"
+	var dur := KGamePace.act_min("WORK")
+	if _far(c) and _needs_pack(c, t["hh"]):
+		_assign(c, str(c["home"]), "PACK", 2.0)   # (at the larder first: two meals and the skin filled)
+		return KTownTask.done()
+	if _far(c) and str(c["place"]) == dest and h >= 12.0 and h < 15.0 and float(n["rest"]) < 0.8:
+		act = "REST"   # the midday rest in the works' shade
+		dur = KGamePace.act_min("REST")
+		if _hot_sun() and _near_sablah(dest) != "":
+			dest = _near_sablah(dest)   # (a hot noon: the gardens' shade; an ordinary one under the plot's palms)
+	if _siesta(c):
+		# the open plots under a fierce sun: the hands sit it out in the gardens' shade (or the plot's palms) till it eases
+		var sh2 := _near_sablah(str(c["work"]))
+		dest = sh2 if sh2 != "" else str(c["work"])
+		act = "COOL_OFF" if sh2 != "" else "REST"
+		dur = KGamePace.act_min(act)
+		if _place_exposure(str(c["place"])) in ["indoors", "home"] or str(c["place"]) == str(c["home"]):
+			dest = str(c["place"])   # (not yet out: she waits out the heat where she is, never walks out into it)
+			act = "REST"
+		metrics["siesta"] = int(metrics.get("siesta", 0)) + 1
+	if str(t["role"]) == "porter":
+		var job := _claim_job(c)
+		if not job.is_empty():
+			_assign(c, str(job["from"]), "FETCH", 3.0)
+			return KTownTask.done()
+		dur = 10.0   # (a hand with nothing to carry looks again soon: the loads are planned each hour)
+	return KTownTask.task(dest, act, dur)
+
+
+## the long midday indoors; at the works when home is far (the walk home and back would eat the rest)
+func _task_midday(c: Dictionary, _t: Dictionary) -> Dictionary:
+	var dest := str(c["home"])
+	if str(c["work"]) != "" and str(c["place"]) == str(c["work"]) and _walk_min(str(c["home"]), str(c["work"])) >= REST_AT_WORK_MIN:
 		dest = str(c["work"])
-		act = "WORK"
-		dur = 60.0
-		if _far(c) and _needs_pack(c, hh):
-			_assign(c, str(c["home"]), "PACK", 2.0)   # (at the larder first: two meals and the skin filled)
-			return
-		if _far(c) and str(c["place"]) == dest and h >= 12.0 and h < 15.0 and float(n["rest"]) < 0.8:
-			act = "REST"   # the midday rest in the works' shade
-			dur = 45.0
-			if _hot_sun() and _near_sablah(dest) != "":
-				dest = _near_sablah(dest)   # (a hot noon: the gardens' shade; an ordinary one under the plot's palms)
-		if _siesta(c):
-			# the open plots under a fierce sun: the hands sit it out in the gardens' shade (or the plot's palms) till it eases
-			var sh2 := _near_sablah(str(c["work"]))
-			dest = sh2 if sh2 != "" else str(c["work"])
-			act = "COOL_OFF" if sh2 != "" else "REST"
-			dur = 45.0
-			if _place_exposure(str(c["place"])) in ["indoors", "home"] or str(c["place"]) == str(c["home"]):
-				dest = str(c["place"])   # (not yet out: she waits out the heat where she is, never walks out into it)
-				act = "REST"
-			metrics["siesta"] = int(metrics.get("siesta", 0)) + 1
-		if role == "porter":
-			var job := _claim_job(c)
-			if not job.is_empty():
-				_assign(c, str(job["from"]), "FETCH", 3.0)
-				return
-			dur = 10.0   # (a hand with nothing to carry looks again soon: the loads are planned each hour)
-	elif h >= 12.0 and h < 15.0 and float(n["rest"]) < 0.8:
-		dest = str(c["home"])
-		act = "REST"   # the long midday indoors
-		dur = 45.0
-		# ... at the works when home is far: the walk home and back would eat the rest (at the works since the morning)
-		if str(c["work"]) != "" and str(c["place"]) == str(c["work"]) and _walk_min(str(c["home"]), str(c["work"])) >= REST_AT_WORK_MIN:
-			dest = str(c["work"])
-			var sh := _near_sablah(str(c["work"])) if _hot_sun() else ""
-			if sh != "":
-				dest = sh   # (a hot noon: the gardens' shade, out of the sun)
-	elif float(n["social"]) < 0.45:
-		dest = _nearest_with("SOCIALIZE", c["pos"])
-		if places.has("es.square") and _h(int(c["seed"]), int(clock_min / 60.0)) < 0.55 \
-				and ((places["es.square"] as Dictionary)["door"] as Vector2).distance_to(c["pos"]) / WALK_M_MIN < PACK_OVER_MIN:
-			dest = "es.square"   # the square when it is near; otherwise the nearest place to talk
-		# ... and where she is, when every place to talk is far: the field gang talks in the field, the house at home
-		if dest == "" or not places.has(dest) or ((places[dest] as Dictionary)["door"] as Vector2).distance_to(c["pos"]) / WALK_M_MIN >= NEAR_TALK_MIN:
-			dest = str(c["place"]) if places.has(str(c["place"])) else str(c["home"])
-		act = "SOCIALIZE"
-		dur = 35.0
-	elif str(c["age"]) == "child" and h >= 7.0 and h < 18.0:
-		# the square when it is near; otherwise in the lane outside home
-		dest = "es.square" if places.has("es.square") and ((places["es.square"] as Dictionary)["door"] as Vector2).distance_to(
-				(places[str(c["home"])] as Dictionary)["door"]) / WALK_M_MIN < PACK_OVER_MIN else str(c["home"])
-		act = "PLAY"
-		dur = 40.0
-	else:
-		dest = _base(c)
-		act = "RELAX"
-		dur = 40.0
-	if dest == "" or not places.has(dest):
-		dest = str(c["home"])
-	_assign(c, dest, act, dur)
+		var sh := _near_sablah(str(c["work"])) if _hot_sun() else ""
+		if sh != "":
+			dest = sh   # (a hot noon: the gardens' shade, out of the sun)
+	return KTownTask.act(dest, "REST")
+
+
+## the square when it is near; otherwise the nearest place to talk; and where she is, when every place to talk is far
+## (the field gang talks in the field, the house at home)
+func _task_social(c: Dictionary, _t: Dictionary) -> Dictionary:
+	var dest := _nearest_with("SOCIALIZE", c["pos"])
+	if places.has("es.square") and _h(int(c["seed"]), int(clock_min / 60.0)) < 0.55 \
+			and ((places["es.square"] as Dictionary)["door"] as Vector2).distance_to(c["pos"]) / WALK_M_MIN < PACK_OVER_MIN:
+		dest = "es.square"
+	if dest == "" or not places.has(dest) or ((places[dest] as Dictionary)["door"] as Vector2).distance_to(c["pos"]) / WALK_M_MIN >= NEAR_TALK_MIN:
+		dest = str(c["place"]) if places.has(str(c["place"])) else str(c["home"])
+	return KTownTask.act(dest, "SOCIALIZE")
+
+
+## a child's play: the square when it is near; otherwise in the lane outside home
+func _task_play(c: Dictionary, _t: Dictionary) -> Dictionary:
+	return KTownTask.act("es.square" if places.has("es.square") and ((places["es.square"] as Dictionary)["door"] as Vector2).distance_to(
+			(places[str(c["home"])] as Dictionary)["door"]) / WALK_M_MIN < PACK_OVER_MIN else str(c["home"]), "PLAY")
 
 
 func _hh(c: Dictionary) -> Dictionary:
@@ -1833,17 +1871,17 @@ func _source_for(g: String, not_id: String) -> Dictionary:
 
 
 func _claimed_from(pid: String, g: String) -> float:
-	return KTownCarry.claimed_from(jobs, pid, g)
+	return KTownCarry.promised_from(book, pid, g)
 
 
 func _coming_to(pid: String, g: String) -> float:
-	return KTownCarry.coming_to(jobs, pid, g)
+	return KTownCarry.coming_into(book, pid, g)
 
 
 ## the loads to move this hour: what each shop, works and the serai keeps and is short of, from where it is held; and
 ## what the serai and the works hold past their keep, to the stores
 func _plan_jobs() -> void:
-	jobs = KTownCarry.keep_taken(jobs)
+	KTownCarry.reopen(book)
 	for id: String in place_ids:
 		var p: Dictionary = places[id]
 		var keep: Dictionary = p["keep"]
@@ -1881,12 +1919,12 @@ func _plan_jobs() -> void:
 
 
 func _add_job(from: String, to: String, g: String, kg: float) -> void:
-	_job_seq = KTownCarry.add_job(jobs, _job_seq, from, to, g, kg)
+	KTownCarry.want(book, from, to, g, kg)
 
 
 ## a porter takes the nearest unclaimed load (from its own store first)
 func _claim_job(c: Dictionary) -> Dictionary:
-	var best := KTownCarry.claim_nearest(jobs, c["spot"], func(pid: String) -> Vector2: return places[pid]["door"],
+	var best := KTownCarry.claim(book, c["spot"], func(pid: String) -> Vector2: return places[pid]["door"],
 		str(c["work"]), str(c["id"]))
 	if not best.is_empty():
 		c["job"] = best
@@ -1894,7 +1932,7 @@ func _claim_job(c: Dictionary) -> Dictionary:
 
 
 func _drop_job(c: Dictionary) -> void:
-	KTownCarry.release(jobs, c.get("job", {}))
+	KTownCarry.let_go(book, c.get("job", {}))
 	c.erase("job")
 
 
@@ -1906,7 +1944,7 @@ func _fetch(c: Dictionary) -> bool:
 	var src: Dictionary = places[str(j["from"])]
 	var got: float = _take(src, str(j["g"]), minf(float(j["kg"]), _carry_room(c)))
 	if got <= 1e-6:
-		jobs.erase(j)
+		KTownCarry.drop(book, j)
 		c.erase("job")
 		return false
 	_bag_add(c, str(j["g"]), got)
@@ -1939,7 +1977,7 @@ func _deliver(c: Dictionary) -> bool:
 	metrics["carried_loads"] = int(metrics.get("carried_loads", 0)) + 1
 	metrics["carried_kg"] = float(metrics.get("carried_kg", 0.0)) + put_kg
 	if not j.is_empty():
-		j["kg"] = float(j["kg"]) - put_kg
+		KTownCarry.landed(j, put_kg)
 	var load_g: String = str(j.get("g", "")) if not j.is_empty() else (bag.keys()[0] if not bag.is_empty() else "")
 	if load_g == "" or float(bag.get(load_g, 0.0)) <= 1e-6:
 		_drop_job(c)
