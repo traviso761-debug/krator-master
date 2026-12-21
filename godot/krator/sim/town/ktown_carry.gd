@@ -29,13 +29,12 @@ extends RefCounted
 ##   `room_of(carrier, g, density)` is the room left by mass and by volume (CARGO.md: min(cap_kg, cap_m3 x density));
 ##   `can_take(carrier, want)` its kind and ends.
 ##
-## THE OLD CALLS stay as thin wrappers until each town moves onto the book (step 7: one session a town):
-##   JOBS (Esper's board as an Array of the same records; Esper is on the book): `add_job`, `claim_nearest`,
-##     `release`, `claimed_from`, `coming_to`, `keep_taken`.
-##   ORDERS (Battered Port's `deliveries`, {key, from, to, good, q, claimed, carrying, pay}): `order`, `order_take`,
-##     `order_set_down`, `order_prune`. Its `q` is the want's kg less what it carries.
-##   WANTS (Skywatch's `_haul_wants`, {dst, good, qty, src}): `want_add`, `want_less`, `want_prune`. Longsong's haul
-##     levels are wants with the level as the target (`neediest`).
+## THE OLD CALLS (Esper's jobs board, Battered Port's orders, Skywatch's wants) went in step 7c, every town on the book.
+##   Longsong's haul levels are wants with the level as the target (`neediest`).
+## CLAIMING (step 7c): `claim(b, here, door_of, own, by, cr, opts)`; opts.dist (`dist(here, from) -> metres`, the walk
+##   in place of the straight line: Loj), opts.ok (`ok(want) -> bool`: a porter's beat, Kautoa), opts.max_d.
+## THE INDEX: the book keeps "place|good" -> want keys for each end, so `promised_from` / `coming_into` read only the
+##   wants that touch the place (Kautoa asks per place and good every hour). A want's ends and good never change.
 ## ROOM ON ARRIVAL: a carrier takes up only what the end will have room for once what is on its way there is in:
 ##   `room_left(room_for(end, g), coming)`, with `coming_in` summing the loads of any list of carriers bound there.
 
@@ -109,12 +108,23 @@ static func coming_in(carriers: Array, pid: String, g: String, to_of: Callable, 
 # ---------------------------------------------------------------- the order book (step 7a)
 
 ## carrier kinds on the book
-const KINDS := ["porter", "cart", "team", "hoist", "ship"]
+const KINDS := ["porter", "cart", "team", "hoist", "ship", "caravan", "trolley"]
 
 
 ## an empty book
 static func book() -> Dictionary:
-	return {"seq": 0, "wants": {}}
+	return {"seq": 0, "wants": {}, "idx": {}}
+
+
+static func _index(b: Dictionary, w: Dictionary) -> void:
+	if not b.has("idx"):
+		b["idx"] = {}
+	var idx: Dictionary = b["idx"]
+	for end: String in ["from", "to"]:
+		var k := "%s|%s|%s" % [end, str(w[end]), str(w["g"])]
+		if not idx.has(k):
+			idx[k] = {}
+		(idx[k] as Dictionary)[str(w["key"])] = true
 
 
 ## a want record (not yet on a book)
@@ -137,6 +147,7 @@ static func want(b: Dictionary, from: String, to: String, g: String, kg: float, 
 	var key: String = str(opts.get("key", str(id)))
 	var w := _new_want(id, key, from, to, g, kg, opts)
 	(b["wants"] as Dictionary)[key] = w
+	_index(b, w)
 	return w
 
 
@@ -206,12 +217,49 @@ static func prune(b: Dictionary, min_q: float = MIN_ORDER) -> void:
 
 ## what the book has promised out of a place of a good: the kg owed less what is already carried out of it
 static func promised_from(b: Dictionary, pid: String, g: String) -> float:
-	return _sum_kg(wants(b), "from", pid, g, true)
+	return _sum_kg(_touching(b, "from", pid, g), "from", pid, g, true)
 
 
 ## what the book has on its way into a place of a good (owed, carried or not)
 static func coming_into(b: Dictionary, pid: String, g: String) -> float:
-	return _sum_kg(wants(b), "to", pid, g, false)
+	return _sum_kg(_touching(b, "to", pid, g), "to", pid, g, false)
+
+
+## the wants whose `end` is pid for good g, by the index (keys gone from the book are pruned from it as they are met);
+## a book built before the index (no "idx") is read whole
+static func _touching(b: Dictionary, end: String, pid: String, g: String) -> Array:
+	if not b.has("idx"):
+		return wants(b)
+	var ws: Dictionary = b["wants"]
+	var keys: Dictionary = (b["idx"] as Dictionary).get("%s|%s|%s" % [end, pid, g], {})
+	var out: Array = []
+	for k: Variant in keys.keys():
+		if ws.has(k):
+			out.append(ws[k])
+		else:
+			keys.erase(k)
+	return out
+
+
+## what a carrier has coming aboard: the kg carried of the wants whose `field` names it (Erewhon's caravans: "cv")
+static func coming_to_carrier(b: Dictionary, field: String, id: String) -> float:
+	var q := 0.0
+	for w: Dictionary in wants(b):
+		if str(w.get(field, "")) == id:
+			q += float(w["carrying"])
+	return q
+
+
+## a standing want closed when nothing is asked of it, carried or claimed (Battered Port's `_delivery_done` by hand)
+## -> true when it was closed
+static func close_if_done(b: Dictionary, key: String, min_q: float = MIN_ORDER) -> bool:
+	var w: Dictionary = want_of(b, key)
+	if w.is_empty():
+		return false
+	if asked(w) <= min_q and float(w["carrying"]) <= 0.0 and float(w["claimed"]) <= 0.0 and str(w["by"]) == "":
+		(b["wants"] as Dictionary).erase(key)
+		return true
+	return false
 
 
 static func _sum_kg(list: Array, end: String, pid: String, g: String, less_carrying: bool) -> float:
@@ -252,18 +300,33 @@ static func can_take(cr: Dictionary, w: Dictionary) -> bool:
 ## a carrier claims the nearest open want by its source's door (`door_of(from) -> Vector2`); one out of its own place
 ## `own` counts at a quarter of the squared distance; `cr` (a carrier record, optional) must be able to take it ->
 ## the want (empty: none), marked `by`
-static func claim(b: Dictionary, here: Vector2, door_of: Callable, own: String, by: String, cr: Dictionary = {}) -> Dictionary:
-	return _nearest_open(wants(b), here, door_of, own, by, cr)
+## opts (step 7c): `dist(here, from) -> metres` in place of the line to the door (Loj: the walk's minutes), `ok(w) ->
+## bool` (Kautoa: a porter's beat), `max_d` (metres, by the same measure). Own-place wants still count at a quarter
+static func claim(b: Dictionary, here: Vector2, door_of: Callable, own: String, by: String, cr: Dictionary = {}, opts: Dictionary = {}) -> Dictionary:
+	return _nearest_open(wants(b), here, door_of, own, by, cr, opts)
 
 
-static func _nearest_open(list: Array, here: Vector2, door_of: Callable, own: String, by: String, cr: Dictionary) -> Dictionary:
+static func _nearest_open(list: Array, here: Vector2, door_of: Callable, own: String, by: String, cr: Dictionary, opts: Dictionary = {}) -> Dictionary:
+	var dist: Callable = opts.get("dist", Callable())
+	var ok: Callable = opts.get("ok", Callable())
+	var max_d: float = float(opts.get("max_d", INF))
+	var max_d2 := max_d * max_d if max_d < INF else INF
 	var best: Dictionary = {}
 	var bd := 1e18
 	for w_v: Variant in list:
 		var w: Dictionary = w_v
 		if str(w["by"]) != "" or not can_take(cr, w):
 			continue
-		var d: float = (door_of.call(str(w["from"])) as Vector2).distance_squared_to(here)
+		var d: float
+		if dist.is_valid():
+			d = float(dist.call(here, str(w["from"])))
+			d *= d
+		else:
+			d = (door_of.call(str(w["from"])) as Vector2).distance_squared_to(here)
+		if d > max_d2:
+			continue
+		if ok.is_valid() and not bool(ok.call(w)):
+			continue
 		if str(w["from"]) == own:
 			d *= 0.25
 		if d < bd:
@@ -368,137 +431,13 @@ static func room_of(cr: Dictionary, g: String, density: Dictionary = {}) -> floa
 	return r
 
 
-# ---------------------------------------------------------------- jobs (Esper's old board: an Array of want records)
-
-## a new job on the board -> the next sequence number (unchanged when the load is too small to send)
-static func add_job(jobs: Array, seq: int, from: String, to: String, g: String, kg: float, min_kg: float = MIN_JOB_KG) -> int:
-	if kg < min_kg:
-		return seq
-	seq += 1
-	jobs.append(_new_want(seq, str(seq), from, to, g, kg, {}))
-	return seq
-
-
-## what the board has promised out of a place of a good
-static func claimed_from(jobs: Array, pid: String, g: String) -> float:
-	return _sum_kg(jobs, "from", pid, g, true)
-
-
-## what the board has on its way into a place of a good
-static func coming_to(jobs: Array, pid: String, g: String) -> float:
-	return _sum_kg(jobs, "to", pid, g, false)
-
-
-## the board at the hour's plan: the jobs someone has taken stay, the rest are planned afresh
-static func keep_taken(jobs: Array) -> Array:
-	var kept: Array = []
-	for j_v: Variant in jobs:
-		if str((j_v as Dictionary).get("by", "")) != "":
-			kept.append(j_v)
-	return kept
-
-
-## a carrier takes the nearest unclaimed job by its source's door (`door_of(from) -> Vector2`); a job out of its own
-## place `own` counts at a quarter of the squared distance -> the job (empty: none), marked `by`
-static func claim_nearest(jobs: Array, here: Vector2, door_of: Callable, own: String, by: String) -> Dictionary:
-	return _nearest_open(jobs, here, door_of, own, by, {})
-
-
-## a carrier lets its job go: done (too little left) or a farm's own load, it leaves the board; else it is open again
-static func release(jobs: Array, j: Dictionary, min_kg: float = MIN_JOB_KG) -> void:
-	if j.is_empty():
-		return
-	if float(j["kg"]) < min_kg or bool(j.get("farm", false)):
-		jobs.erase(j)
-	else:
-		j["by"] = ""
-
-
-# ---------------------------------------------------------------- orders (Battered Port's deliveries)
+# ---------------------------------------------------------------- the standing want's key
 
 static func order_key(from_id: String, to_id: String, g: String) -> String:
 	return "%s>%s>%s" % [from_id, to_id, g]
 
 
-## set the standing order (from, to, good) to want q at `pay` a unit; a new one carries `extra`'s fields -> true when the
-## order was opened now. An order wanting nothing with nothing in hand is closed.
-static func order(book: Dictionary, from_id: String, to_id: String, g: String, q: float, pay: float, extra: Dictionary = {}) -> bool:
-	var key := order_key(from_id, to_id, g)
-	var d: Dictionary = book.get(key, {})
-	var opened := false
-	if d.is_empty():
-		if q <= MIN_ORDER:
-			return false
-		d = {"key": key, "from": from_id, "to": to_id, "good": g, "q": 0.0, "claimed": 0.0, "carrying": 0.0, "pay": 0.0}
-		for k: Variant in extra:
-			d[k] = extra[k]
-		book[key] = d
-		opened = true
-	d["q"] = maxf(0.0, q)
-	d["pay"] = pay
-	if float(d["q"]) <= MIN_ORDER and float(d["carrying"]) <= 0.0:
-		book.erase(key)
-	return opened
-
-
-## a load of an order taken up at its source: at most what is available (`avail`), the carrier's room and the room left at
-## the end; out of `stock` into `into` -> the kg taken (0 when under 0.05)
-static func order_take(d: Dictionary, avail: float, room: float, end_room: float, stock: Dictionary, into: Dictionary) -> float:
-	var q: float = minf(minf(avail, room), end_room)
-	if q <= 0.05:
-		return 0.0
-	var g: String = d["good"]
-	stock[g] = float(stock[g]) - q
-	into[g] = float(into.get(g, 0.0)) + q
-	d["q"] = maxf(0.0, float(d["q"]) - q)
-	d["carrying"] = float(d["carrying"]) + q
-	return q
-
-
-## q kg of an order set down at its end (the host pays `d.pay` a unit, then calls `order_prune`)
-static func order_set_down(d: Dictionary, q: float) -> void:
-	d["carrying"] = maxf(0.0, float(d["carrying"]) - q)
-
-
-## an order with nothing wanted, carried or claimed leaves the book -> true when it was closed
-static func order_prune(book: Dictionary, key: String) -> bool:
-	var d: Dictionary = book.get(key, {})
-	if d.is_empty():
-		return false
-	if float(d["q"]) <= MIN_ORDER and float(d["carrying"]) <= 0.0 and float(d["claimed"]) <= 0.0:
-		book.erase(key)
-		return true
-	return false
-
-
-# ---------------------------------------------------------------- wants (Skywatch's haul planner, Longsong's levels)
-
-## a destination wants q of a good (from `src` if named): the largest want of the hour is kept
-static func want_add(wants: Dictionary, dst: String, g: String, q: float, src: String = "") -> void:
-	if q < MIN_ORDER:
-		return
-	var key: String = "%s|%s" % [dst, g]
-	if wants.has(key):
-		var w: Dictionary = wants[key]
-		w["qty"] = maxf(float(w["qty"]), q)
-		return
-	wants[key] = {"dst": dst, "good": g, "qty": q, "src": src}
-
-
-## less q of a want, for what is already on its way there
-static func want_less(wants: Dictionary, dst: String, g: String, q: float) -> void:
-	var key: String = "%s|%s" % [dst, g]
-	if wants.has(key):
-		var w: Dictionary = wants[key]
-		w["qty"] = float(w["qty"]) - q
-
-
-## the wants too small to carry dropped
-static func want_prune(wants: Dictionary, min_q: float = MIN_ORDER) -> void:
-	for k: Variant in wants.keys():
-		if float((wants[k] as Dictionary)["qty"]) < min_q:
-			wants.erase(k)
-
+# ---------------------------------------------------------------- haul levels (Longsong)
 
 ## Longsong's haul levels: of [[src, dst, {good: level}], ...], the haul whose destination is furthest under its level
 ## (less what is on its way, `on_way(dst, g)`) with at least 1 kg at its source (`stock_of(id) -> {good: kg}`) ->

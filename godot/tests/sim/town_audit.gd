@@ -386,6 +386,15 @@ func _goods_minute(h0: Dictionary, h1: Dictionary, led0: Dictionary, led1: Dicti
 		# (a minute the good rotted in the stores, KTownSpoil's nightly sweep: its falls are the rot, booked as spoiled)
 		if used <= EPS or rises.has(g2) or _col_delta(led0, led1, g2, "spoiled") > EPS:
 			continue
+		# (step 7c, Kautoa's own audit's rule: a hull or cart casting off takes its load out of the holders in the minute
+		# it is booked exported; falls the minute's exports and uses cover are those, not a remote use)
+		var exported: float = _col_delta(led0, led1, g2, "exported")
+		if exported > EPS:
+			var fallen := 0.0
+			for f3: Array in falls[g2]:
+				fallen += float(f3[1])
+			if fallen <= exported + used + EPS:
+				continue
 		if not users_read:
 			users = ad.call("users")
 			users_read = true

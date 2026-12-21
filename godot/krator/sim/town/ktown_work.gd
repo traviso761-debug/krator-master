@@ -35,6 +35,26 @@ static func present_by_place(citizens: Array, now: float, act: String = "WORK") 
 	return present
 
 
+## the field keys a host's citizen records use: act, place, the minute the walk ends (Skywatch: place_id, travel_end_min)
+const KEYS := {"act": "act", "place": "place", "t1": "t1"}
+
+
+## the hands at work by place over a list of people, each weighed by `weight(c) -> float` (1 when not given: Skywatch
+## by efficiency x its trade's pace by skill, Loj by efficiency), read through `keys` (KEYS by default) -> {place: sum}
+static func present_weighted(people: Array, now: float, act: String = "WORK", keys: Dictionary = KEYS, weight: Callable = Callable()) -> Dictionary:
+	var ka: String = keys.get("act", "act")
+	var kp: String = keys.get("place", "place")
+	var kt: String = keys.get("t1", "t1")
+	var out := {}
+	for c_v: Variant in people:
+		var c: Dictionary = c_v
+		if c.is_empty() or str(c.get(ka, "")) != act or now < float(c.get(kt, 0.0)):
+			continue
+		var pid := str(c.get(kp, ""))
+		out[pid] = float(out.get(pid, 0.0)) + (float(weight.call(c)) if weight.is_valid() else 1.0)
+	return out
+
+
 ## the share of the full rate the hands present make: present over the posts, at most one
 static func crew_share(present: float, posts: Variant) -> float:
 	return minf(1.0, float(present) / maxf(1.0, float(posts)))

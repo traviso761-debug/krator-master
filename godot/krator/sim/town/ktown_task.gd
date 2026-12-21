@@ -34,6 +34,7 @@ extends RefCounted
 ## the chain's order by default: the needs first (KTownNeeds.pressing's drink before eat), then the day
 const ORDER := ["night", "drink", "eat", "heat", "errand", "work", "social", "rest"]
 const KTownNeeds := preload("res://krator/sim/town/ktown_needs.gd")
+const KTownPlaces := preload("res://krator/sim/town/ktown_places.gd")
 
 
 ## a step: its gate (an empty Callable: always) and its policy
@@ -110,6 +111,14 @@ static func act(dest: String, act_name: String, key: String = "") -> Dictionary:
 	return task(dest, act_name, KGamePace.act_min(key if key != "" else act_name))
 
 
+## a contemplation of a kind (vigil, stargazing, witness, reflection) for its kind's row of the one table; the task
+## carries the kind as `contemplate_kind`
+static func contemplate(dest: String, kind: String) -> Dictionary:
+	var t := task(dest, "CONTEMPLATE", KGamePace.act_min("CONTEMPLATE", 38.0, kind))
+	t["contemplate_kind"] = kind
+	return t
+
+
 ## the policy set the task itself
 static func done() -> Dictionary:
 	return {"done": true}
@@ -117,7 +126,7 @@ static func done() -> Dictionary:
 
 ## the hour h is in a window [from, to) of hours (to past 24 for a night's window: [18, 30])
 static func in_window(h: float, w: Array) -> bool:
-	return h >= float(w[0]) and h < float(w[1])
+	return KTownPlaces.in_window(h, w)
 
 
 ## the night: from `from` to `to` o'clock (22 to 4.5 in Esper)

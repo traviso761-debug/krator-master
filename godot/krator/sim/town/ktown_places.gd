@@ -50,8 +50,14 @@ static func flat(v: Variant) -> Vector2:
 	return v as Vector2
 
 
+## the hour h (0..24) in a window [from, to); a window past midnight is written to past 24 ([18, 30]: 2 o'clock is in it,
+## step 7c's fix: Battered Port asked h and h + 24 by hand)
 static func in_window(h: float, w: Array) -> bool:
-	return h >= float(w[0]) and h < float(w[1])
+	var a := float(w[0])
+	var b := float(w[1])
+	if h >= a and h < b:
+		return true
+	return b > 24.0 and h + 24.0 >= a and h + 24.0 < b
 
 
 func open_at(id: String, h: float) -> bool:
@@ -72,20 +78,114 @@ func by_act(act: String, skip_kinds: Array = []) -> Array:
 	return _by_act[k]
 
 
-## the place for an act open at hour h whose door is nearest `from` as the crow flies ("" for none)
-func nearest_with(act: String, from: Variant, h: float) -> String:
+## the place for an act open at hour h whose door is nearest `from` as the crow flies ("" for none); `ok(id)` turns a
+## place down. With `grid_m` set (`use_grid`) the search walks the act's cells outward and stops once no nearer cell can
+## hold a better door (Kautoa: 160 m cells, about 5,900 people a minute)
+func nearest_with(act: String, from: Variant, h: float, ok: Callable = Callable()) -> String:
+	var f := flat(from)
+	if grid_m > 0.0:
+		return _nearest_gridded(act, f, h, ok)
 	var best := ""
 	var bd := 1e18
-	var f := flat(from)
-	for id: String in ids:
+	for id: String in by_act(act):
 		var p: Dictionary = recs[id]
-		if not (p.get("acts", []) as Array).has(act) or not in_window(h, p.get("hours", [0, 24])):
+		if not in_window(h, p.get("hours", [0, 24])):
 			continue
 		var d: float = flat(p["door"]).distance_squared_to(f)
-		if d < bd:
+		if d < bd and (not ok.is_valid() or bool(ok.call(id))):
 			bd = d
 			best = id
 	return best
+
+
+var grid_m := 0.0
+var _grid := {}                   # act -> {Vector2i cell: [place id, ..]}
+
+
+## nearest_with searches by cells of `m` metres from now on (the cells are built per act on first use)
+func use_grid(m: float) -> void:
+	grid_m = m
+	_grid.clear()
+
+
+func _cells_of(act: String) -> Dictionary:
+	if not _grid.has(act):
+		var g := {}
+		for id: String in by_act(act):
+			var d := flat((recs[id] as Dictionary)["door"])
+			var k := Vector2i(int(floor(d.x / grid_m)), int(floor(d.y / grid_m)))
+			if not g.has(k):
+				g[k] = []
+			(g[k] as Array).append(id)
+		_grid[act] = g
+	return _grid[act]
+
+
+func _nearest_gridded(act: String, f: Vector2, h: float, ok: Callable) -> String:
+	var cells := _cells_of(act)
+	if cells.is_empty():
+		return ""
+	var c0 := Vector2i(int(floor(f.x / grid_m)), int(floor(f.y / grid_m)))
+	var best := ""
+	var bd := 1e18
+	var reach := 0
+	for k: Vector2i in cells:
+		reach = maxi(reach, maxi(absi(k.x - c0.x), absi(k.y - c0.y)))
+	for r in range(reach + 1):
+		# a ring r cells out is at least (r - 1) cells away: stop once that is past the best found
+		if best != "" and pow(float(r - 1) * grid_m, 2.0) > bd:
+			break
+		for dx in range(-r, r + 1):
+			for dz in range(-r, r + 1):
+				if maxi(absi(dx), absi(dz)) != r:
+					continue
+				for id: String in cells.get(c0 + Vector2i(dx, dz), []):
+					var p: Dictionary = recs[id]
+					if not in_window(h, p.get("hours", [0, 24])):
+						continue
+					var d: float = flat(p["door"]).distance_squared_to(f)
+					if d < bd and (not ok.is_valid() or bool(ok.call(id))):
+						bd = d
+						best = id
+	return best
+
+
+## the free standing spot of `spots` (Vector2 or Vector3) nearest `near`, held for `cid` in `taken` ({index: person id})
+## -> its index, -1 when every spot is held (Loj Twenny's `_pick_spot`: one person a spot; `release_slot` frees it)
+static func spot_nearest_free(spots: Array, taken: Dictionary, near: Variant, cid: String) -> int:
+	var best := -1
+	var bd := INF
+	for i in range(spots.size()):
+		if taken.has(i):
+			continue
+		var s: Variant = spots[i]
+		var d: float = (s as Vector3).distance_squared_to(near as Vector3) if s is Vector3 and near is Vector3 \
+			else flat(s).distance_squared_to(flat(near))
+		if d < bd:
+			bd = d
+			best = i
+	if best >= 0:
+		taken[best] = cid
+	return best
+
+
+## the pairs of standing points closer than r (a grid of r cells; Vector2 or Vector3, compared on the flat or in 3D as
+## given): the audit's C11 rule in one copy, for Esper's, Loj's and Erewhon's own counts
+static func stacked(points: Array, r: float = 0.6) -> int:
+	var grid := {}
+	var n := 0
+	for p_v: Variant in points:
+		var q3: Vector3 = p_v if p_v is Vector3 else Vector3((p_v as Vector2).x, 0.0, (p_v as Vector2).y)
+		var key := Vector2i(int(floor(q3.x / r)), int(floor(q3.z / r)))
+		for dx in range(-1, 2):
+			for dz in range(-1, 2):
+				for o: Variant in grid.get(key + Vector2i(dx, dz), []):
+					if (o as Vector3).distance_to(q3) < r:
+						n += 1
+		if not grid.has(key):
+			grid[key] = []
+		(grid[key] as Array).append(q3)
+	return n
 
 
 ## of the places `cands`, the one nearest by the walk (`walk_m(id) -> metres`, the town's own reckoning), passing over
@@ -284,6 +384,24 @@ func bed_take_near(home: String, pos: Vector3, bed_pos: Array) -> int:
 	var bi := int(fb[best_j])
 	fb.remove_at(best_j)
 	return bi
+
+
+## the beds by home in shifts (hot-bunking, Loj Twenny: a berth sleeps three in turn): each bed is free once a shift,
+## bed i's home `homes[i]`; `bed_take_shift(home, shift)` deals the next bed free in that shift. Kept apart from
+## `beds_open`, which deals one bed a sleeper
+func beds_open_shifts(homes: Array, shifts: Array) -> void:
+	_beds_free.clear()
+	for sh: Variant in shifts:
+		for i in range(homes.size()):
+			var key := "%s|%s" % [str(homes[i]), str(sh)]
+			if not _beds_free.has(key):
+				_beds_free[key] = []
+			(_beds_free[key] as Array).append(i)
+
+
+## the next bed of a home free in a shift, -1 when none is left in it
+func bed_take_shift(home: String, shift: String) -> int:
+	return bed_take("%s|%s" % [home, shift])
 
 
 func beds_left(home: String) -> int:
