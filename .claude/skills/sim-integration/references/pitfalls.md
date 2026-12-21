@@ -202,3 +202,16 @@ Each of these hid behind unbounded stores and showed as hunger or empty shops on
   machine (no Linux installed): queue PowerShell jobs.
 - **Merging the 7b branches**: every town appended its entry after the same 7a paragraph of RECONCILE.md, so each
   merge clashes there; keep both sides. Town files do not overlap.
+- **Upkeep drawn from every store is goods used where nobody is** (I3, Girder 16 -> 3, Pinnacle 110 -> 42): owe
+  tool wear, feed, clothes and ale to the town and pay them only from a workshop store with a worker within 30 m.
+  Hand out a household's beds together near its members' workplaces (`KTownPlaces.bed_take_near`), not in list
+  order, or walking climbs.
+- **A missing kit pack or LFS placeholder looks like a failing test**: Pinnacle's lamp windows read `windows=0`
+  without the Beast Riders pack (`godot/data/kits/*.glb`, git-ignored), and `oidong_test`'s kit-materials check fails
+  on pointer textures. Print the count a check depends on, and run the base code in the same checkout before
+  calling a failure new.
+- **`KTownRota.sched_of` assumes a 7-day week**: Longsong's roles with weeks of other lengths keep the host's own
+  `_sched_act`. Longsong's price average is not `KTownMoney.ema_prices`; moving it changes every price.
+- **A nav test can stall waiting on the navigation map inside a batch** the lane watchdog then kills; rerun it alone
+  before treating it as broken. Each two-day audit round costs one to two hours in the queue: make a probe print
+  every example line in one run instead of rerunning to see more.
