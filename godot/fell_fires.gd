@@ -173,9 +173,11 @@ func _load_camp(id: String) -> void:
 	var n := int(ceil(span / 2.5)) + 1
 	build_heightfield_terrain(n, 2.5, Callable(self, "_camp_h"), "riftrim", -99999.0, {"verdure": 0.18, "desert_variety": 0.3,
 		"ground_tint": Vector3(0.66, 0.66, 0.58)})
+	var t0 := Time.get_ticks_msec()
 	var lots := lots_of(cur, _origin, dims)
 	place_multidir_kit_lots({KIT: "res://data/kits"}, lots, "FellFire")
 	stats["lots"] = lots.size()
+	print("fell_fires: %s, %d lots drawn (%d from the pack) in %d ms" % [id, lots.size(), int(stats.get("kit_lots", 0)), Time.get_ticks_msec() - t0])
 
 
 ## a named eye on the camp: the overview, the fire, the gate, the road (a sub-camp's)
