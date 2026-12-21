@@ -8,6 +8,7 @@ const ErewhonInteriors := preload("res://erewhon/er_interiors.gd")
 const ErewhonSim := preload("res://erewhon/er_sim_layer.gd")
 const ErewhonHost := preload("res://erewhon/er_host.gd")
 const ErewhonTown := preload("res://erewhon/er_town.gd")
+const XaFurnishS := preload("res://xanadu/xa_furnish.gd")
 
 var works: RefCounted = null
 var works_root: Node3D = null
@@ -114,6 +115,52 @@ func _setup_sim() -> void:
 	# furnishing plan (XaFurnish.plan_lot, cached by lot id)
 	interiors.build(town_root, ground, town.call("_plan_lots"))
 	metrics["interiors_ms"] = Time.get_ticks_msec() - t3
+	_make_seats()
+
+
+## the furnished rooms' seats (krator/kseats.gd), as Esper's: every bench, chair, stool and divan the Xanadu furnishing
+## laid in a lot (its records' room the lot's id, the sim's place id), each seat's height read off its mesh, linked to the
+## room's tables and hearths; the sim sits its eaters, drinkers, talkers and loungers on them (RECONCILE step 7b, C10)
+func _make_seats() -> void:
+	if interiors == null or sim == null or not interiors.stats.has("records"):
+		return
+	var ld: KratorVehiclesLoader = XaFurnishS._shared_loader
+	if ld == null:
+		return
+	var S: RefCounted = KSeats.new()
+	var heights := {}
+	var places: Dictionary = sim.get("places")
+	var room_place := {}
+	for r_v: Variant in (interiors.stats["records"] as Array):
+		var r: Dictionary = r_v
+		var key := str(r["key"])
+		if KSeats.kind_of(key) == "" or not r.has("room"):
+			continue
+		# a walkable house's rooms are "<lot id>.<kit key>.<room>": the seat goes to its lot, the sim's place (the place
+		# is where a citizen eats or rests; KSeats keeps one room a place)
+		var room := str(r["room"])
+		if not room_place.has(room):
+			var pl := room
+			while pl != "" and not places.has(pl) and pl.contains("."):
+				pl = pl.substr(0, pl.rfind("."))
+			room_place[room] = pl if places.has(pl) else room
+		r = r.duplicate()
+		r["room"] = room_place[room]
+		var P: Dictionary = ld.get_proto(XaFurnishS.COL, key, 0)
+		if P.is_empty():
+			continue
+		var m: Dictionary = P["meta"]
+		if not heights.has(key):
+			var arrs: Array = []
+			for s_v: Variant in (P["surfaces"] as Array):
+				arrs.append((s_v as Dictionary)["arrays"])
+			heights[key] = KSeats.seat_height(arrs) if KSeats.kind_of(key) == "seat" else NAN
+		S.call("add_piece", key, Vector3(float(r["x"]), float(r["y"]), float(r["z"])), float(r["ry"]),
+			Vector3(float(m.get("w", 1.0)), float(m.get("h", 1.0)), float(m.get("d", 1.0))), str(r["room"]), float(heights[key]))
+	S.call("link")
+	sim.set("seats", S)
+	metrics["seated_at_start"] = sim.call("seat_present")
+	metrics["seats"] = S.call("report")
 
 
 ## Lush caldera site: do not spawn Basin desert scrub/cacti

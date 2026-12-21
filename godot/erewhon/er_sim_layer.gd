@@ -127,6 +127,12 @@ var _last_hour_bucket := -1
 var _last_day_bucket := -1
 var seed := 20261202
 var time_moves := true
+## the furnished rooms' seats (krator/kseats.gd; erewhon.gd sets them once the interiors are in), and the acts sat for in a
+## furnished room with what each is sat for (Esper's table: RECONCILE step 7b, C10)
+const KSeats := preload("res://krator/kseats.gd")
+const SEAT_FOR := {"EAT": "eat", "DRINK": "drink", "SOCIALIZE": "social", "RELAX": "relax"}
+var seats: RefCounted = null
+var _mps := 0.5                   # sim minutes a real second, smoothed while the clock goes: the pace of sitting down
 
 
 func _h(a: int, b: int, c: int = 0) -> float:
@@ -868,6 +874,25 @@ func _assign(c: Dictionary, dest: String, act: String, dur: float, at: Variant =
 		var at0: Vector3 = c["mv_at"]
 		if Vector2(at0.x, at0.z).distance_to(here) < 25.0:
 			here = Vector2(at0.x, at0.z)
+	var was_moving: bool = clock_min < float(c.get("t1", 0.0))
+	# sat, and the next task is sitting in the same room (a drink after the meal, the talk going on): the sitter keeps the
+	# seat, the task's end moved on (its walk and arrival kept, so the sit-down is not played again)
+	if c.has("seat") and seats != null and not was_moving and not (at is Vector2) and str(c["place"]) == dest and SEAT_FOR.has(act):
+		c["act"] = act
+		c["seat_for"] = str(SEAT_FOR[act])
+		c["task_end"] = clock_min + dur
+		c.erase("rise")
+		return
+	# a seat held is given back; one sat in is got up from first (the walk waits while the sitter stands)
+	var rise_min := 0.0
+	c.erase("rise")
+	if c.has("seat"):
+		if seats != null:
+			if not was_moving:
+				rise_min = (KSeats.UP_S + KSeats.SWAP_S * 0.5) * _mps
+				c["rise"] = {"id": str(c["seat"]), "purpose": str(c.get("seat_for", "relax")), "from": clock_min, "until": clock_min + rise_min}
+			seats.call("release", str(c["id"]))
+		c.erase("seat")
 	# the slot it held where it was given back; a sleeper goes to its bed, a hand with a load to its beast, the rest to the
 	# lowest free slot at the place whose stand clashes with nobody's (KTownPlaces: the spots, then rings round them; it
 	# was spots[seed % n], and everyone dealt the same spot stood in one)
@@ -878,7 +903,21 @@ func _assign(c: Dictionary, dest: String, act: String, dur: float, at: Variant =
 		places_reg.stand_release(str(c["id"]), c["stand_key"])
 		c.erase("stand_key")
 	var target: Vector2 = p["door"]
-	if at is Vector2:
+	# eating, drinking, talking or at ease in a furnished room: the best free seat there for it (at a table to eat, by
+	# others to talk, a backed seat by the fire to rest), the target the spot it sits down from
+	var sid := ""
+	if not (at is Vector2) and seats != null and SEAT_FOR.has(act) and not bool(p.get("outdoor", false)):
+		sid = str(seats.call("find", str(SEAT_FOR[act]), Vector3((p["door"] as Vector2).x, 0.0, (p["door"] as Vector2).y), dest, 40.0))
+		if sid != "" and bool(seats.call("claim", sid, str(c["id"]))):
+			var st3: Vector3 = seats.call("stand_spot", sid)
+			target = Vector2(st3.x, st3.z)
+			c["seat"] = sid
+			c["seat_for"] = str(SEAT_FOR[act])
+		else:
+			sid = ""
+	if sid != "":
+		pass
+	elif at is Vector2:
 		target = at                             # (a spot of its own: a hand bringing a load to the caravan's lead beast)
 	elif act == "SLEEP" or act == "REST":
 		target = c["bed"]
@@ -900,14 +939,14 @@ func _assign(c: Dictionary, dest: String, act: String, dur: float, at: Variant =
 	c["path"] = route
 	c["path_len"] = L
 	c["speed"] = WALK_M_MIN
-	c["t0"] = clock_min
-	c["t1"] = clock_min + L / WALK_M_MIN
+	c["t0"] = clock_min + rise_min
+	c["t1"] = float(c["t0"]) + L / WALK_M_MIN
 	c["task_end"] = float(c["t1"]) + dur
 	c["act"] = act
 	c["place"] = dest
 	c["spot"] = target
 	c["pos"] = target
-	if c.has("slot"):
+	if c.has("slot") or c.has("seat"):
 		c["stand_key"] = places_reg.stand_hold(str(c["id"]), target)
 
 
@@ -1477,7 +1516,102 @@ func citizen_pos(c: Dictionary) -> Dictionary:
 		w["yaw"] = atan2(dd.x, dd.y)
 		w["moving"] = true
 		w["outdoor"] = true
+		for k: String in ["seat", "purpose", "sat_t", "rise_t"]:
+			w.erase(k)                            # (still walking to the seat: drawn walking, not sat)
 	return w
+
+
+## the seats given (erewhon.gd, once the interiors are in): those already eating, drinking, talking or at ease in a
+## furnished room, or on their way to one (their tasks set before there were seats), take a seat there: those there at
+## once, from their standing slot; those on the way walk to it (Esper's seat_present)
+func seat_present() -> int:
+	if seats == null:
+		return 0
+	var n := 0
+	for c_v: Variant in citizens:
+		var c: Dictionary = c_v
+		var act := str(c["act"])
+		var p: Dictionary = places.get(str(c["place"]), {})
+		if c.has("seat") or not SEAT_FOR.has(act) or p.is_empty() or bool(p.get("outdoor", false)):
+			continue
+		var sid := str(seats.call("find", str(SEAT_FOR[act]), Vector3((p["door"] as Vector2).x, 0.0, (p["door"] as Vector2).y), str(c["place"]), 40.0))
+		if sid == "" or not bool(seats.call("claim", sid, str(c["id"]))):
+			continue
+		if c.has("slot"):
+			KTownPlaces.release_slot(p, int(c["slot"]))
+			c.erase("slot")
+		if c.has("stand_key"):
+			places_reg.stand_release(str(c["id"]), c["stand_key"])
+			c.erase("stand_key")
+		var st3: Vector3 = seats.call("stand_spot", sid)
+		var target := Vector2(st3.x, st3.z)
+		var was: Vector2 = c["spot"]
+		c["seat"] = sid
+		c["seat_for"] = str(SEAT_FOR[act])
+		c["spot"] = target
+		c["pos"] = target
+		var path: Array = c["path"]
+		if clock_min < float(c["t1"]) and path.size() >= 2:
+			# (on the way: the walk goes on from where it is now, by the rest of its route, and ends at the seat; its
+			# arrival is timed again by the longer last leg, or it would snap the difference)
+			var spd: float = float(c.get("speed", WALK_M_MIN))
+			var s: float = (clock_min - float(c["t0"])) * spd
+			var acc := 0.0
+			var rest: Array = []
+			for i in range(path.size() - 1):
+				var a: Vector2 = path[i]
+				var b: Vector2 = path[i + 1]
+				var sl: float = a.distance_to(b)
+				if rest.is_empty() and acc + sl >= s:
+					rest.append(a.lerp(b, clampf((s - acc) / maxf(sl, 1e-6), 0.0, 1.0)))
+				if not rest.is_empty() and i + 1 < path.size() - 1:
+					rest.append(b)
+				acc += sl
+			if rest.is_empty():
+				rest.append(path[path.size() - 1])
+			rest.append(target)
+			var L := 0.0
+			for i in range(rest.size() - 1):
+				L += (rest[i] as Vector2).distance_to(rest[i + 1])
+			c["path"] = rest
+			c["path_len"] = L
+			c["t0"] = clock_min
+			c["t1"] = clock_min + L / spd
+			c["task_end"] = maxf(float(c["task_end"]), float(c["t1"]) + 5.0)
+		else:
+			# (there already: it walks from where it stood to the seat, at the pace, not put there: KMover would call it a jump)
+			var d := was.distance_to(target)
+			c["path"] = [was, target]
+			c["path_len"] = d
+			c["t0"] = clock_min
+			c["t1"] = clock_min + d / float(c.get("speed", WALK_M_MIN))
+			c["task_end"] = maxf(float(c["task_end"]), float(c["t1"]) + 5.0)
+		c["stand_key"] = places_reg.stand_hold(str(c["id"]), target)
+		n += 1
+	return n
+
+
+## the seats: how many there are, at tables, held now and sat in now, and the audit (no seat held twice, every holder's
+## seat its own: [] is clean)
+func seat_report() -> Dictionary:
+	if seats == null:
+		return {"seats": 0}
+	var r: Dictionary = seats.call("report")
+	var sat := 0
+	var by_act := {}
+	var wrong: Array = []
+	for c_v: Variant in citizens:
+		var c: Dictionary = c_v
+		if c.has("seat") and clock_min >= float(c["t1"]):
+			sat += 1
+			by_act[str(c["act"])] = int(by_act.get(str(c["act"]), 0)) + 1
+			if str(((seats.get("by_id") as Dictionary)[str(c["seat"])] as Dictionary)["by"]) != str(c["id"]):
+				wrong.append(str(c["id"]))
+	r["wrong"] = wrong
+	r["sat"] = sat
+	r["by_act"] = by_act
+	r["audit"] = seats.call("audit")
+	return r
 
 
 func _pose_pass() -> void:
@@ -1491,6 +1625,12 @@ func _pose_pass() -> void:
 func _want_pos(c: Dictionary) -> Dictionary:
 	var t := clock_min
 	var p: Dictionary = places.get(str(c["place"]), {})
+	# getting up from a seat (the walk on waits for it)
+	var rs: Dictionary = c.get("rise", {})
+	if seats != null and not rs.is_empty() and t < float(rs["until"]) and (seats.get("by_id") as Dictionary).has(str(rs["id"])):
+		var st: Vector3 = seats.call("stand_spot", str(rs["id"]))
+		return {"pos": Vector2(st.x, st.z), "yaw": float(seats.call("facing", str(rs["id"]))), "moving": false, "outdoor": true,
+			"seat": str(rs["id"]), "purpose": str(rs["purpose"]), "rise_t": (t - float(rs["from"])) / maxf(_mps, 1e-4)}
 	if t < float(c["t1"]) and (c["path"] as Array).size() >= 2:
 		var path: Array = c["path"]
 		var s: float = (t - float(c["t0"])) * float(c.get("speed", WALK_M_MIN))
@@ -1504,6 +1644,10 @@ func _want_pos(c: Dictionary) -> Dictionary:
 				var d: Vector2 = (b - a).normalized()
 				return {"pos": q, "yaw": atan2(d.x, d.y), "moving": true, "outdoor": true}
 			acc += sl
+	# sat (drawn: "outdoor" here means a figure is given, as Esper's sitters are)
+	if seats != null and c.has("seat"):
+		return {"pos": c["spot"], "yaw": float(seats.call("facing", str(c["seat"]))), "moving": false, "outdoor": true, "seat": str(c["seat"]),
+			"purpose": str(c.get("seat_for", "relax")), "sat_t": (t - float(c["t1"])) / maxf(_mps, 1e-4)}
 	var indoor: bool = not bool(p.get("outdoor", false)) or str(c["act"]) in ["SLEEP", "REST", "EAT"]
 	return {"pos": c["spot"], "yaw": float(int(c["seed"]) % 360) * 0.0174533, "moving": false, "outdoor": not indoor}
 
@@ -1519,6 +1663,8 @@ func tick_frame(dt: float, day: float, hour: float, viewer_pos: Vector3) -> void
 	elif target > clock_min:
 		step_minutes(target - clock_min)
 	time_moves = absf(clock_min - clock_was) > 1e-7
+	if time_moves and dt > 1e-4:
+		_mps = lerpf(_mps, (clock_min - clock_was) / dt, 0.1)
 	_update_glyptodonts(dt)
 
 	_acc_embody += dt
@@ -1559,6 +1705,28 @@ func tick_frame(dt: float, day: float, hour: float, viewer_pos: Vector3) -> void
 		var cp2 := citizen_pos(c2)
 		var pos2: Vector2 = cp2["pos"]
 		var e: Dictionary = npcs[i]
+		if cp2.has("seat") and seats != null:
+			# sat (or sitting down, or getting up): the seat's frame places the figure, held at its height. The figure keeps its
+			# own clock in the seat, in real seconds (with the clock held or jumped every sitter sat "just now"; one first drawn
+			# already sitting is drawn sat, not sitting down again), as Esper's crowd does
+			var cid := str(c2["id"])
+			var sid2 := str(cp2["seat"])
+			var phase_k := "%s:%s:%s" % [cid, sid2, "up" if cp2.has("rise_t") else "down"]
+			if str(e.get("seat_k", "")) != phase_k:
+				e["seat_k"] = phase_k
+				var sim_t := float(cp2["rise_t"]) if cp2.has("rise_t") else float(cp2["sat_t"])
+				e["seat_rt"] = sim_t if (time_moves and sim_t < KSeats.DOWN_S + KSeats.SWAP_S) or cp2.has("rise_t") else 9.0
+			else:
+				e["seat_rt"] = float(e["seat_rt"]) + dt
+			var st_t := maxf(float(e["seat_rt"]), float(cp2["rise_t"]) if cp2.has("rise_t") else float(cp2["sat_t"]))
+			var fr: Dictionary = seats.call("rise", sid2, str(cp2["purpose"]), st_t) if cp2.has("rise_t") else seats.call("frame", sid2, str(cp2["purpose"]), st_t)
+			e["exact_y"] = true
+			e["world_pos"] = fr["pos"]
+			e["yaw"] = float(fr["yaw"])
+			e["moving"] = false
+			e["idle_clip"] = str(fr["clip"])
+			continue
+		e.erase("seat_k")
 		e["exact_y"] = false
 		e["world_pos"] = Vector3(pos2.x, ground.height_at(pos2.x, pos2.y), pos2.y)
 		e["yaw"] = float(cp2["yaw"])
