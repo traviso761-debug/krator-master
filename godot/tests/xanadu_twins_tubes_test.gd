@@ -399,9 +399,13 @@ func _phase0_setup() -> void:
 		var ln_s: Node3D = ent_s["node"]
 		var bp_s := ln_s.get_node_or_null("AncientBoreProps") as Node3D
 		var tf_s := ln_s.get_node_or_null("TorchFlames") as MultiMeshInstance3D
-		if bp_s != null and bp_s.get_child_count() >= 10 and tf_s != null:
+		var tr_s := bp_s.get_node_or_null("AncientTrackRails") as MultiMeshInstance3D if bp_s != null else null
+		var tt_s := bp_s.get_node_or_null("AncientTrackTies") as MultiMeshInstance3D if bp_s != null else null
+		var rails_ok := tr_s != null and tr_s.multimesh != null and tr_s.multimesh.instance_count > 0
+		var ties_ok := tt_s != null and tt_s.multimesh != null and tt_s.multimesh.instance_count > 0
+		if bp_s != null and bp_s.get_child_count() >= 10 and tf_s != null and rails_ok and ties_ok:
 			stair_ok += 1
-	ok("stair: ruined Ancient bores mount AncientBoreProps and grounded torches",
+	ok("stair: ruined Ancient bores mount AncientBoreProps, Line train tracks and grounded torches",
 		stair_legs == 3 and stair_ok == 3,
 		"stair_legs=%d stair_ok=%d" % [stair_legs, stair_ok])
 

@@ -80,15 +80,18 @@ func setup(p_region: RefCounted, p_holder: Node3D) -> bool:
 			var d_in := Vector2(float(p_d[0]), float(p_d[1])).normalized()
 			var cname_p := str(po.get("compound_name", ""))
 			if cname_p in ["Ancient_StairBorePortal", "Ancient_BorePortal"]:
-				var mouth_c1 := Vector2(float(p_sp[0]), float(p_sp[2])) + d_in * 6.0
+				var mouth_c1 := Vector2(float(p_sp[0]), float(p_sp[2])) + d_in * 6.5
 				var mouth_c2 := Vector2(float(p_sp[0]), float(p_sp[2])) + d_in * 15.0
 				skylight_holes.append(Vector3(mouth_c1.x, mouth_c1.y, 10.2))
 				skylight_holes.append(Vector3(mouth_c2.x, mouth_c2.y, 9.6))
+			elif cname_p == "Twins_NorthBasaltArchMouth":
+				var mouth_a1 := Vector2(float(p_sp[0]), float(p_sp[2])) + d_in * 6.5
+				var mouth_a2 := Vector2(float(p_sp[0]), float(p_sp[2])) + d_in * 13.5
+				skylight_holes.append(Vector3(mouth_a1.x, mouth_a1.y, 9.4))
+				skylight_holes.append(Vector3(mouth_a2.x, mouth_a2.y, 9.8))
 			else:
-				var m_off := 8.5 if cname_p == "Twins_NorthBasaltArchMouth" else 11.0
-				var m_rad := 8.6 if cname_p == "Twins_NorthBasaltArchMouth" else 6.2
-				var mouth_c := Vector2(float(p_sp[0]), float(p_sp[2])) + d_in * m_off
-				skylight_holes.append(Vector3(mouth_c.x, mouth_c.y, m_rad))
+				var mouth_c := Vector2(float(p_sp[0]), float(p_sp[2])) + d_in * 11.0
+				skylight_holes.append(Vector3(mouth_c.x, mouth_c.y, 6.2))
 			_stamp_portal_keep(po)
 			stats["portals"] = int(stats["portals"]) + 1
 		for sk_v: Variant in (L.get("skylights", []) as Array):
@@ -404,13 +407,29 @@ func _build_leg_node(L: Dictionary, parsed: Dictionary) -> void:
 				_add_box_mesh(ap_wrap, Vector3(bw + 4.0, 2.4, 5.0), Vector3(0.0, bh + 0.6, -1.0), Vector3.ZERO, _make_pbr_mat(Color(0.28, 0.27, 0.25), 0.85, false))
 			# Second recessed support arch creating portal depth into the carved Ancient bore
 			_spawn_licensed_piece("Sci-Fi_Industrial_Support_Arch", ap_wrap, Vector3(0.0, -0.35, -6.5), Vector3.ZERO, Vector3(bw / 5.9, (bh + 0.8) / 3.88, 1.8), null, false)
-			# Weathered basalt/concrete retaining abutment & approach terrace (supports steep ravine dropoffs cleanly)
+			# Weathered basalt/concrete retaining abutment & approach terrace (front apron only so descending interior tracks behind z=-1 stay clear)
 			var abut_mat := _make_pbr_mat(Color(0.11, 0.10, 0.105), 0.94, true)
-			_add_box_mesh(ap_wrap, Vector3(bw + 14.0, 18.0, 26.0), Vector3(0.0, -9.06, -5.0), Vector3.ZERO, abut_mat)
+			_add_box_mesh(ap_wrap, Vector3(bw + 14.0, 18.0, 9.5), Vector3(0.0, -9.06, 3.75), Vector3.ZERO, abut_mat)
+			# Extend defunct Ancient Line twin train tracks onto the portal apron, meeting pts[0] (z=0.0) cleanly
+			var p_guide_mat := _make_pbr_mat(Color(0.22, 0.215, 0.22), 0.90, true)
+			var p_tie_mat := _make_pbr_mat(Color(0.15, 0.135, 0.125), 0.88, false, 0.25)
+			var p_rail_mat := _make_pbr_mat(Color(0.36, 0.27, 0.22), 0.56, false, 0.72)
+			var p_slot_mat := _make_pbr_mat(Color(0.28, 0.22, 0.15), 0.65, false, 0.60)
+			for tx_p: float in [-3.0, 3.0]:
+				_add_box_mesh(ap_wrap, Vector3(2.6, 0.38, 7.6), Vector3(tx_p, 0.34, 3.7), Vector3.ZERO, p_guide_mat)
+				_add_box_mesh(ap_wrap, Vector3(0.26, 0.10, 7.5), Vector3(tx_p, 0.57, 3.65), Vector3.ZERO, p_slot_mat)
+				for rx_off: float in [-0.72, 0.72]:
+					var stub_trim := 0.5 if (tx_p > 0.0 and rx_off > 0.0) else 0.0
+					_add_box_mesh(ap_wrap, Vector3(0.14, 0.18, 7.6 - stub_trim), Vector3(tx_p + rx_off, 0.66, 3.7 - stub_trim * 0.5), Vector3.ZERO, p_rail_mat)
+				var z_tie := 0.6
+				while z_tie <= 7.2:
+					_add_box_mesh(ap_wrap, Vector3(2.85, 0.10, 0.28), Vector3(tx_p, 0.54, z_tie), Vector3.ZERO, p_tie_mat)
+					z_tie += 2.2
 			# Compact deep-rooted cliff flanks hugging the steel arch crown with zero sky gaps or overhangs
 			var cliff_m: Material = _twins_basalt_rock_mat()
 			var hw := bw * 0.5
 			for s_side: float in [-1.0, 1.0]:
+				_add_box_mesh(ap_wrap, Vector3(6.5, 18.0, 14.0), Vector3(s_side * (hw + 4.2), -9.06, -7.0), Vector3.ZERO, abut_mat)
 				var sk_a := 0.0 if s_side < 0.0 else 0.15
 				_spawn_rock_mesh("cliff_g", ap_wrap, Vector3(s_side * (hw + 4.8), -2.2, -5.0), Vector3(0.0, s_side * 1.48, 0.0), Vector3(1.45, 2.05, 1.35), cliff_m, false)
 				_spawn_rock_mesh("cliff_f", ap_wrap, Vector3(s_side * (hw + 4.6), -2.2, -12.0), Vector3(0.0, s_side * 1.60, 0.0), Vector3(1.45, 2.00, 1.35), cliff_m, false)
@@ -433,31 +452,28 @@ func _build_leg_node(L: Dictionary, parsed: Dictionary) -> void:
 		tmat.roughness = 0.94
 		if _basalt_tex != null:
 			tmat.albedo_texture = _basalt_tex
-		var slab_w := 11.0
-		var slab_d := 20.0
-		var slab_top_off := 0.0
-		var slab_d_off := 7.0
-		if cname == "Twins_NorthBasaltArchMouth":
-			slab_w = 20.0
-			slab_d = 24.0
-			slab_top_off = -0.04
-			slab_d_off = 10.5
-		elif cname in ["Ancient_StairBorePortal", "Ancient_BorePortal"]:
-			slab_w = float(po.get("width_m", 16.0))
-			slab_top_off = -0.08
-			slab_d_off = 9.0
-		elif cname == "Twins_RockfallTimberGallery":
-			slab_w = 13.0
-		var slab_m := BoxMesh.new()
-		slab_m.size = Vector3(slab_w, 6.0, slab_d)
-		var slab_mi := MeshInstance3D.new()
-		slab_mi.name = "PortalSlab_" + str(po["id"])
-		slab_mi.mesh = slab_m
-		slab_mi.material_override = tmat
-		slab_mi.position = Vector3(px + d_in.x * slab_d_off, py - 3.0 + slab_top_off, pz + d_in.y * slab_d_off)
-		slab_mi.rotation.y = yaw
-		slab_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		leg_node.add_child(slab_mi)
+		if not (cname in ["Ancient_StairBorePortal", "Ancient_BorePortal"]):
+			var slab_w := 11.0
+			var slab_d := 20.0
+			var slab_top_off := 0.0
+			var slab_d_off := 7.0
+			if cname == "Twins_NorthBasaltArchMouth":
+				slab_w = 22.0
+				slab_d = 26.0
+				slab_top_off = -0.02
+				slab_d_off = 10.0
+			elif cname == "Twins_RockfallTimberGallery":
+				slab_w = 13.0
+			var slab_m := BoxMesh.new()
+			slab_m.size = Vector3(slab_w, 6.0, slab_d)
+			var slab_mi := MeshInstance3D.new()
+			slab_mi.name = "PortalSlab_" + str(po["id"])
+			slab_mi.mesh = slab_m
+			slab_mi.material_override = tmat
+			slab_mi.position = Vector3(px + d_in.x * slab_d_off, py - 3.0 + slab_top_off, pz + d_in.y * slab_d_off)
+			slab_mi.rotation.y = yaw
+			slab_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			leg_node.add_child(slab_mi)
 		# Compact dark basalt interior liner tucked strictly behind and inside the compound's GLB silhouette.
 		# For Twins_NorthBasaltArchMouth, frame the sculpted Canyon_Arch with organic godot-rock-pack-1 volcanic
 		# cliffs, hexagonal basalt columns, rock brow & grounded boulders/piles (zero blocking rock; local -Z points INTO tube).
@@ -494,6 +510,8 @@ func _build_leg_node(L: Dictionary, parsed: Dictionary) -> void:
 				_spawn_rock_mesh("pile_b" if s_side < 0.0 else "pile_a", collar, Vector3(s_side * 17.5, -0.1, 1.5), Vector3(0.0, -s_side * 0.8, 0.0), Vector3(1.8, 1.6, 1.8), cliff_mat, false)
 				_spawn_licensed_piece("Canyon_Boulder_3" if s_side < 0.0 else "Canyon_Boulder_4", collar, Vector3(s_side * 10.6, -0.2, 1.8), Vector3(0.0, 0.8 + s_side * 1.1, 0.0), Vector3(1.1, 0.9, 1.0), cliff_mat, false)
 				_spawn_licensed_piece("ROCK_Med_Basalt_Jagged_A", collar, Vector3(s_side * 10.6, -0.1, 0.9), Vector3(0.0, 0.4 + s_side * 1.2, 0.0), Vector3(1.6, 1.4, 1.5), cliff_mat, false)
+				# Low dark basalt boulder masking inner pier base flare & front cutout corner seam
+				_spawn_rock_mesh("boulder_f" if s_side < 0.0 else "boulder_c", collar, Vector3(s_side * 8.7, -0.45, -1.6), Vector3(0.0, 0.4 + s_side * 1.5, 0.0), Vector3(0.85, 0.70, 0.85), cliff_mat, false)
 			_spawn_rock_mesh("cliff_e", collar, Vector3(0.0, 13.8, -12.5), Vector3(0.10, 0.08, 0.0), Vector3(1.90, 1.50, 1.50), cliff_mat, false)
 			# Dark deep basalt shadow throat cap recessed inside the cliff escarpment (strictly inside m_off=8.5, m_rad=8.6 cutout)
 			var throat_mat := StandardMaterial3D.new()
@@ -1237,26 +1255,47 @@ func _dress_ancient_bore(leg_node: Node3D, L: Dictionary, ox: float, oz: float) 
 	var cliff_mat: Material = _twins_basalt_rock_mat()
 	var deck_mat := _make_pbr_mat(Color(0.14, 0.135, 0.14), 0.92, true)
 	var curb_mat := _make_pbr_mat(Color(0.18, 0.20, 0.22), 0.65, false, 0.55)
+	var guide_mat := _make_pbr_mat(Color(0.22, 0.215, 0.22), 0.90, true)
+	var tie_mat := _make_pbr_mat(Color(0.15, 0.135, 0.125), 0.88, false, 0.25)
+	var rail_mat := _make_pbr_mat(Color(0.36, 0.27, 0.22), 0.56, false, 0.72)
+	var slot_mat := _make_pbr_mat(Color(0.28, 0.22, 0.15), 0.65, false, 0.60)
+	var buf_mat := _make_pbr_mat(Color(0.46, 0.24, 0.11), 0.78, false, 0.35)
+	var guide_xforms: Array[Transform3D] = []
+	var rail_xforms: Array[Transform3D] = []
+	var slot_xforms: Array[Transform3D] = []
+	var tie_xforms: Array[Transform3D] = []
+	var track_offsets := [-3.0, 3.0]
 	var acc := 0.0
 	var next_arch := 20.0
 	var arch_idx := 0
 	for i in range(1, pts.size()):
 		var a: Array = pts[i - 1]
 		var b: Array = pts[i]
-		var dx := float(b[0]) - float(a[0])
-		var dy := float(b[1]) - float(a[1])
-		var dz := float(b[2]) - float(a[2])
+		var pa := Vector3(float(a[0]), float(a[1]), float(a[2]))
+		var pb := Vector3(float(b[0]), float(b[1]), float(b[2]))
+		var dx := pb.x - pa.x
+		var dy := pb.y - pa.y
+		var dz := pb.z - pa.z
 		var seg_l := sqrt(dx * dx + dz * dz)
 		if seg_l < 0.1:
 			continue
-		var seg3 := sqrt(dx * dx + dy * dy + dz * dz)
+		var seg3 := (pb - pa).length()
+		var fwd := (pb - pa) / seg3
+		var right := fwd.cross(Vector3.UP)
+		if right.length_squared() < 1e-6:
+			right = Vector3.RIGHT
+		else:
+			right = right.normalized()
+		var up := right.cross(fwd).normalized()
+		var seg_basis := Basis(right, up, -fwd)
 		var yaw := atan2(-dx, -dz)
 		var pitch := atan2(dy, seg_l)
 		var perp := Vector2(-dz / seg_l, dx / seg_l)
-		# Continuous weathered Ancient concrete/steel roadway deck & twin conduit curbs per segment (skipping halls)
-		var mx := 0.5 * (float(a[0]) + float(b[0]))
-		var my := 0.5 * (float(a[1]) + float(b[1]))
-		var mz := 0.5 * (float(a[2]) + float(b[2]))
+		# Continuous weathered Ancient concrete/steel roadway deck & twin outer service curbs (skipping halls)
+		var mx := 0.5 * (pa.x + pb.x)
+		var my := 0.5 * (pa.y + pb.y)
+		var mz := 0.5 * (pa.z + pb.z)
+		var mid_loc := Vector3(mx - ox, my, mz - oz)
 		var seg_in_hall := false
 		for h_v0: Variant in (L.get("halls", []) as Array):
 			var hd0: Dictionary = h_v0
@@ -1265,11 +1304,41 @@ func _dress_ancient_bore(leg_node: Node3D, L: Dictionary, ox: float, oz: float) 
 				seg_in_hall = true
 				break
 		if not seg_in_hall:
-			var d_mi := _add_box_mesh(grp, Vector3(tw * 0.84, 0.80, seg3 + 1.2), Vector3(mx - ox, my - 0.35, mz - oz), Vector3(pitch, yaw, 0.0), deck_mat)
+			var d_mi := _add_box_mesh(grp, Vector3(tw * 0.88, 0.80, seg3 + 1.2), Vector3(mx - ox, my - 0.35, mz - oz), Vector3(pitch, yaw, 0.0), deck_mat)
 			d_mi.visibility_range_end = 260.0
 			for side_c: float in [-1.0, 1.0]:
-				var c_mi := _add_box_mesh(grp, Vector3(0.55, 0.42, seg3 + 0.8), Vector3(mx + perp.x * (side_c * tw * 0.36) - ox, my + 0.14, mz + perp.y * (side_c * tw * 0.36) - oz), Vector3(pitch, yaw, 0.0), curb_mat)
+				var c_mi := _add_box_mesh(grp, Vector3(0.55, 0.42, seg3 + 0.8), Vector3(mx + perp.x * (side_c * tw * 0.42) - ox, my + 0.14, mz + perp.y * (side_c * tw * 0.42) - oz), Vector3(pitch, yaw, 0.0), curb_mat)
 				c_mi.visibility_range_end = 260.0
+		# Defunct Ancient Line twin train tracks (6 m centers, 1.44 m rail gauge, unlit power slot; stop before rockfall seal)
+		var is_sealed_tail := bool(L.get("seal_end", false)) and i == pts.size() - 1
+		if not is_sealed_tail:
+			var g_len := seg3 + 0.35
+			var r_len := seg3 + 0.25
+			var s_len := seg3 + 0.20
+			for ti_idx in track_offsets.size():
+				var tx: float = float(track_offsets[ti_idx])
+				var t_ctr := mid_loc + right * tx
+				guide_xforms.append(Transform3D(seg_basis.scaled_local(Vector3(1.0, 1.0, g_len)), t_ctr + up * 0.24))
+				slot_xforms.append(Transform3D(seg_basis.scaled_local(Vector3(1.0, 1.0, s_len)), t_ctr + up * 0.47))
+				var r_dmg := fposmod(absf(sin(float(hseed + i * 73 + ti_idx * 19)) * 43758.5453), 1.0)
+				var damaged := (i > 2) and (r_dmg < 0.18)
+				var drop_side := 0 if (r_dmg < 0.09) else 1
+				for side_i in 2:
+					var rx_off: float = -0.72 if side_i == 0 else 0.72
+					if damaged and side_i == drop_side:
+						# Buckled / displaced defunct rail stub resting skewed off the guideway
+						var b_basis := (seg_basis * Basis(Vector3.UP, 0.18 if side_i == 0 else -0.18) * Basis(Vector3.FORWARD, 0.25 if side_i == 0 else -0.25)).scaled_local(Vector3(1.0, 1.0, 8.0))
+						rail_xforms.append(Transform3D(b_basis, t_ctr + right * (rx_off + (0.65 if side_i == 1 else -0.65)) + up * 0.49))
+					else:
+						rail_xforms.append(Transform3D(seg_basis.scaled_local(Vector3(1.0, 1.0, r_len)), t_ctr + right * rx_off + up * 0.56))
+				var tie_step := 2.2
+				var n_ties := maxi(1, int(floor(seg3 / tie_step)))
+				for k_t in n_ties:
+					if damaged and (k_t % 5 == 2 or k_t % 5 == 3):
+						continue
+					var u_t := (float(k_t) + 0.5) / float(n_ties)
+					var tp_l := pa.lerp(pb, u_t) - Vector3(ox, 0.0, oz) + right * tx + up * 0.44
+					tie_xforms.append(Transform3D(seg_basis, tp_l))
 		while next_arch <= acc + seg_l:
 			var u := (next_arch - acc) / seg_l
 			var cx := lerpf(float(a[0]), float(b[0]), u)
@@ -1320,13 +1389,52 @@ func _dress_ancient_bore(leg_node: Node3D, L: Dictionary, ox: float, oz: float) 
 			next_arch += 20.0
 		acc += seg_l
 
+	# Batch Ancient Line twin train tracks into 4 MultiMeshInstance3D draw calls (zero physics bodies)
+	var track_batches: Array = [
+		["AncientTrackGuideways", Vector3(2.6, 0.38, 1.0), guide_mat, guide_xforms],
+		["AncientTrackRails", Vector3(0.14, 0.18, 1.0), rail_mat, rail_xforms],
+		["AncientTrackSlots", Vector3(0.26, 0.10, 1.0), slot_mat, slot_xforms],
+		["AncientTrackTies", Vector3(2.85, 0.10, 0.28), tie_mat, tie_xforms],
+	]
+	for tb: Array in track_batches:
+		var xfs: Array = tb[3] as Array
+		if xfs.is_empty():
+			continue
+		var tbm := BoxMesh.new()
+		tbm.size = tb[1] as Vector3
+		var tmm := MultiMesh.new()
+		tmm.transform_format = MultiMesh.TRANSFORM_3D
+		tmm.mesh = tbm
+		tmm.instance_count = xfs.size()
+		for xi in xfs.size():
+			tmm.set_instance_transform(xi, xfs[xi] as Transform3D)
+		var tmmi := MultiMeshInstance3D.new()
+		tmmi.name = str(tb[0])
+		tmmi.multimesh = tmm
+		tmmi.material_override = tb[2] as Material
+		tmmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		tmmi.visibility_range_end = 550.0
+		grp.add_child(tmmi)
+
 	# Cataclysm megabreccia rockfall seal at the collapsed far end of the ruined bore
 	if bool(L.get("seal_end", false)):
 		var e_pt: Array = pts[-1]
 		var e_prev: Array = pts[-2]
 		var edx := float(e_pt[0]) - float(e_prev[0])
+		var edy := float(e_pt[1]) - float(e_prev[1])
 		var edz := float(e_pt[2]) - float(e_prev[2])
 		var eyaw := atan2(-edx, -edz)
+		var elen := maxf(sqrt(edx * edx + edz * edz), 0.1)
+		var b_back := Vector3(edx / elen, edy / elen, edz / elen)
+		# Weathered Line buffer stops across both tracks ~14 m ahead of the rockfall seal
+		var buf_grp := Node3D.new()
+		buf_grp.name = "AncientTrackBufferStops"
+		buf_grp.position = Vector3(float(e_pt[0]) - ox, float(e_pt[1]), float(e_pt[2]) - oz) - b_back * 14.0
+		buf_grp.rotation.y = eyaw
+		for tx_b: float in track_offsets:
+			_add_box_mesh(buf_grp, Vector3(2.4, 1.1, 0.75), Vector3(tx_b, 0.65, 0.0), Vector3.ZERO, buf_mat)
+			_add_box_mesh(buf_grp, Vector3(2.6, 0.22, 0.22), Vector3(tx_b, 1.02, 0.42), Vector3.ZERO, rail_mat)
+		grp.add_child(buf_grp)
 		var seal_grp := Node3D.new()
 		seal_grp.name = "CataclysmMegabrecciaSeal"
 		seal_grp.position = Vector3(float(e_pt[0]) - ox, float(e_pt[1]), float(e_pt[2]) - oz)
