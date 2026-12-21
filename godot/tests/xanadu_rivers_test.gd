@@ -90,6 +90,35 @@ func town_beds(region: RefCounted, rivers: Array) -> Vector2i:
 	return Vector2i(moved, nb)
 
 
+## [the most any drawn run's mouth extension climbs to the lake it meets (eh_region_ground's stream draw: up to 432 m on along
+## its last row's way, every 24 m), the runs that climb over MOUTH_RISE_MAX]
+const MOUTH_RISE_MAX := 6.0             # (xd.river.17 meets two lakes 3.6 and 4.1 m over its rows by the Oidong scarp)
+func mouth_rise(region: RefCounted, rivers: Array) -> Array:
+	var worst := 0.0
+	var bad: Array = []
+	for S_v: Variant in rivers:
+		for run_v: Variant in (region.call("stream_runs", S_v) as Array):
+			var run: Array = run_v
+			if run.size() < 2:
+				continue
+			var pt: Array = run[run.size() - 1]
+			var pp: Array = run[run.size() - 2]
+			var td := Vector2(float(pt[0]) - float(pp[0]), float(pt[1]) - float(pp[1]))
+			if td.length() <= 1.0:
+				continue
+			td = td.normalized()
+			for sd in range(24, 432, 24):
+				var lk: Dictionary = region.call("lake_at", float(pt[0]) + td.x * sd, float(pt[1]) + td.y * sd)
+				if lk.is_empty():
+					continue
+				var rise := float(lk["level"]) - 0.08 - float(pt[2])
+				worst = maxf(worst, rise)
+				if rise > MOUTH_RISE_MAX:
+					bad.append("%s at (%.0f, %.0f) to %s +%.1f m" % [str((S_v as Dictionary)["id"]), float(pt[0]), float(pt[1]), str(lk["id"]), rise])
+				break
+	return [worst, bad]
+
+
 ## the most the water climbs over the lowest it already reached (a run restarts after a cut)
 func climb(H: PackedFloat32Array, C: Array, rev: bool) -> Vector2:
 	var lo := INF
@@ -298,6 +327,29 @@ func _process(_dt: float) -> bool:
 			dry_pts.append([q.x, q.y])
 		var dry_runs: Array = region.call("stream_runs", {"id": "t.dry", "pts": dry_pts})
 		ok("  negative: the same stream on dry ground beside it keeps its 9 points in one run", dry_runs.size() == 1 and (dry_runs[0] as Array).size() == 9)
+	# NO HUMP AT A LAKE WITH NO BASIN (the owner, 2026-12-20: "river has a wierd hump", "a 2nd hump a little further down"): a
+	# drawn run's mouth extension (eh_region_ground's stream draw) never climbs more than MOUTH_RISE_MAX to the lake it meets.
+	# The bake's lakes the dam's gorge cut under (xd.lake.662.525, 669.526) are not drawn, and lake_at passes them by
+	# (xa_region_ground judge_dry_lakes): while it found them the Ālph stopped under them and climbed 29 m to their level
+	var dry_ids: Dictionary = region.get("_dry_ids")
+	var mr := mouth_rise(region, rivers)
+	ok("no river's mouth extension climbs more than %.0f m to the lake it meets (worst %.1f m; %d lakes judged dry)" % [MOUTH_RISE_MAX,
+		float(mr[0]), dry_ids.size()], float(mr[0]) <= MOUTH_RISE_MAX, ", ".join(mr[1] as Array))
+	var dry_found := 0
+	for L_v: Variant in (region.get("region_lakes") as Array):
+		var L: Dictionary = L_v
+		if not dry_ids.has(str(L["id"])):
+			continue
+		var b: Array = L["box"]
+		var cx := (float(b[0]) + float(b[2])) * 0.5
+		var cz := (float(b[1]) + float(b[3])) * 0.5
+		if not (region.call("lake_at", cx, cz) as Dictionary).is_empty():
+			dry_found += 1
+	ok("  lake_at finds no lake judged dry at its box's centre (%d judged)" % dry_ids.size(), dry_found == 0 and dry_ids.size() >= 2)
+	region.set("_dry_ids", {})
+	var mr_neg := mouth_rise(region, rivers)
+	region.set("_dry_ids", dry_ids)
+	ok("  negative: with the dry lakes found by lake_at again the Ālph climbs to them (worst %.1f m)" % float(mr_neg[0]), float(mr_neg[0]) > 20.0)
 	print("%d passed, %d failed" % [passes, fails])
 	quit(1 if fails > 0 else 0)
 	return true

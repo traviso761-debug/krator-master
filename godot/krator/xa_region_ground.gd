@@ -1091,6 +1091,8 @@ func river_widths() -> void:
 ## the beds, from the ground as it stands (the dam, the sites, the steps and the lagunas already in). Call once those are placed
 func carve_rivers() -> void:
 	river_profiles()
+	# the bake's lakes the ground no longer holds have no water from here on (A LAKE WITH NO BASIN): the beds run through them
+	stats["lakes_dry_judged"] = judge_dry_lakes()
 	if OS.get_cmdline_user_args().has("--no-river-carve"):
 		return
 	riv_on = false
@@ -2557,9 +2559,41 @@ func _sheet_index() -> void:
 ## A LAKE WITH NO BASIN (2026-12-14): a bake's lake whose ground has since been cut away under it (the dam's gorge below
 ## Theodiga, its floor 29 m under xd.lake.662.525's level) would hang in the air as a sheet of glass: when the ground at its
 ## box's centre and all round its rim lies more than LAKE_DRY m under its level, it is not drawn (a stub keeps the water scan's
-## count). The lake stays in region_lakes (lake_at): only its sheet goes
+## count). It stays in region_lakes, but from the beds on (judge_dry_lakes, at carve_rivers) lake_at passes it by: it has no
+## water. While lake_at still found it, the Ālph's run stopped under xd.lake.662.525 and xd.lake.669.526 (unseen) and the
+## stream draw's mouth extension climbed to their level, 29 m up out of the gorge and back (the owner, 2026-12-20: "river has a
+## wierd hump", "there's a 2nd hump a little further down")
 const LAKE_DRY := 3.0
 var lakes_dry: Array = []
+var _dry_ids := {}                    # lake id -> true: judged dry once, on the ground the beds are cut from (judge_dry_lakes)
+
+
+## the bake's lakes with no basin, judged as the drawer judges them (_lake: a clipped laguna never; a row of an unindexed
+## family never alone), on the ground as it stands before the beds. The count
+func judge_dry_lakes() -> int:
+	_dry_ids.clear()
+	if OS.get_cmdline_user_args().has("--keep-dry-lakes"):
+		return 0
+	_sheet_index()
+	var fam_dry := {}
+	for L_v: Variant in region_lakes:
+		var L: Dictionary = L_v
+		if L.has("clip"):
+			continue
+		var parts_l := str(L.get("id", "")).split(".")
+		var fam_key := "%s.%s.%s" % [parts_l[0], parts_l[1], parts_l[2]] if parts_l.size() >= 4 else ""
+		if fam_key != "" and not _lake_family.has(fam_key):
+			continue
+		var dry: bool
+		if fam_key != "" and fam_dry.has(fam_key):
+			dry = fam_dry[fam_key]
+		else:
+			dry = _basinless(_lake_family.get(fam_key, [L]) as Array)
+			if fam_key != "":
+				fam_dry[fam_key] = dry
+		if dry:
+			_dry_ids[str(L["id"])] = true
+	return _dry_ids.size()
 
 
 func _basinless(rows: Array) -> bool:
@@ -2592,7 +2626,7 @@ func _lake(parent: Node3D, L: Dictionary) -> void:
 	var grp: Array = _lake_family.get(fam_key, [L]) as Array
 	# (a row of a lake whose family is not indexed, --lake-rows, is never judged alone: a mid-lake row has no shore of its own)
 	var judged := fam_key == "" or _lake_family.has(fam_key)
-	if judged and not OS.get_cmdline_user_args().has("--keep-dry-lakes") and _basinless(grp):
+	if _dry_ids.has(str(L.get("id", ""))) or (judged and not OS.get_cmdline_user_args().has("--keep-dry-lakes") and _basinless(grp)):
 		var dry := Node3D.new()
 		dry.name = str(L["id"])
 		dry.set_meta("lake_dry", true)
@@ -2639,7 +2673,7 @@ static func _clip_f(K: Array, p: Vector2) -> float:
 
 func lake_at(x: float, z: float) -> Dictionary:
 	var L := super.lake_at(x, z)
-	if not L.is_empty() and _clipped_out(L, x, z):
+	if not L.is_empty() and (_clipped_out(L, x, z) or _dry_ids.has(str(L.get("id", "")))):
 		return {}
 	return L
 
