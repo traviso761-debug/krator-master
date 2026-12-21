@@ -131,6 +131,17 @@ static func warm_materials() -> void:
 func build(parent: Node3D, p_city: KratorMultikitCity = null, ext_height: Callable = Callable()) -> Dictionary:
 	var t0 := Time.get_ticks_msec()
 	var h_fn: Callable = ext_height if ext_height.is_valid() else Callable(self, "height_at")
+	# --kit-prof: the ground's height asked through a counter (stats "laps": "height_calls", "height_ms"), the build's one
+	# thread its only caller
+	var h_prof := {"n": 0, "us": 0}
+	if OS.get_cmdline_user_args().has("--kit-prof"):
+		var h_inner := h_fn
+		h_fn = func(x: float, z: float) -> float:
+			var th := Time.get_ticks_usec()
+			var hv := float(h_inner.call(x, z))
+			h_prof["n"] += 1
+			h_prof["us"] += Time.get_ticks_usec() - th
+			return hv
 	var city: KratorMultikitCity = p_city if p_city != null else new_city()
 	var sp := split_lots()
 	var bldg_lots: Array = sp["buildings"]
@@ -187,6 +198,9 @@ func build(parent: Node3D, p_city: KratorMultikitCity = null, ext_height: Callab
 	st["setpieces"] = _build_setpieces(parent, h_fn)
 	st["lamps"] = _build_lamp_posts(parent, h_fn)
 	laps["alph, stations, setpieces, lamps"] = Time.get_ticks_msec() - tl
+	if int(h_prof["n"]) > 0:
+		laps["height_calls"] = h_prof["n"]
+		laps["height_ms"] = int(h_prof["us"]) / 1000
 	st["laps"] = laps
 	st["build_ms"] = Time.get_ticks_msec() - t0
 	stats = st
