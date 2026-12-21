@@ -57,8 +57,8 @@ const GROUND := {"as-stacks": ["snow", 150.0], "as-larder": ["snow", 150.0], "as
 
 # scanned rocks strewn round a site, clear of its cells: [radius range, count, assets, look, min scale, max scale]
 const STREW := {
-	"as-drywell": [[40.0, 140.0], 40, ["namaqualand_boulder_02", "boulder_01", "rock_face_01"], {"tint": Color(0.95, 0.8, 0.68), "dust": 0.7}, 1.6, 5.0],
-	"as-candles": [[40.0, 150.0], 36, ["namaqualand_boulder_02", "boulder_01", "rock_face_01"], {"tint": Color(0.9, 0.78, 0.68), "dust": 0.8}, 1.4, 4.5],
+	"as-drywell": [[40.0, 140.0], 75, ["namaqualand_boulder_02", "boulder_01", "rock_face_01"], {"tint": Color(0.95, 0.8, 0.68), "dust": 0.7}, 1.6, 5.0],
+	"as-candles": [[40.0, 150.0], 65, ["namaqualand_boulder_02", "boulder_01", "rock_face_01"], {"tint": Color(0.9, 0.78, 0.68), "dust": 0.8}, 1.4, 4.5],
 	"as-crib": [[60.0, 115.0], 16, ["boulder_01", "namaqualand_boulder_02"], {"tint": Color(0.85, 0.84, 0.82), "dust": 0.3}, 1.0, 2.4],
 	"as-rail": [[50.0, 105.0], 14, ["boulder_01", "namaqualand_boulder_02"], {"tint": Color(0.85, 0.84, 0.82), "dust": 0.3}, 1.0, 2.4],
 	"as-lockup": [[60.0, 120.0], 12, ["boulder_01", "namaqualand_boulder_02"], {"tint": Color(0.85, 0.84, 0.82), "dust": 0.3}, 1.0, 2.2],
