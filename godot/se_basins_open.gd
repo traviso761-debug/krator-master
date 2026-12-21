@@ -1,0 +1,421 @@
+extends "res://esper.gd"
+## THE SE TECTONIC BASINS AND RICOCHET PEAKS, AN OPEN-WORLD REGION OF THEIR OWN (openworld/se-basins/PLAN.md). Loom Chasms,
+## Siphon Pits, the Slabfields and the Ricochet crater range on Greater Xanadu's drawn-world runtime: the same ground
+## (krator/xa_region_ground.gd through se_basins/sb_region_ground.gd, on this region's bake of the scale model, drawn at 1:20 in
+## Greater Xanadu's own frame and tile grid), the same floating origin, horizon march, sky and look (xanadu/xa_look.gd), the
+## same ground shader (esper/es_ground.gdshader) and ground layers (ground_layer_sets/se-basins.json); the stations' own
+## builders run in place (se_basins/sb_sites.gd), the kits' plants and boulders stream between them (se_basins/sb_flora.gd).
+## Kept out of xanadu_open.gd on purpose (another session owns its region data): the parts are copied where they are a few lines
+## (the rebase, the settle, the batch's jump), and the plan says how the region joins Greater Xanadu later.
+##
+## --start=<station> (default pitfloor): the first view at that station's pin. --walk=x,z: the scene frame. --no-se-sites,
+## --no-se-flora, --no-rocks, --no-horizon: parts off. --se-only=<station,...>: only those stations built (tests, shots)
+
+const SbRegion := preload("res://se_basins/sb_region_ground.gd")
+const SbSites := preload("res://se_basins/sb_sites.gd")
+const SbFlora := preload("res://se_basins/sb_flora.gd")
+const XaLook := preload("res://xanadu/xa_look.gd")
+const SiteGate := preload("res://xanadu/xa_site_gate.gd")
+const KRockStream := preload("res://krator/rocks/krock_stream.gd")
+const SE_PX := Vector2(1560.0, 1400.0)   # the sky's site: the basins' middle (scale-model px)
+const SUN_W_EPS := 0.99999
+const SNOW_REAL := 5000.0                # the region's snow line and tree line, real metres (the kits' stations: High Bowl's ice at 5,100)
+const TREE_REAL := 4300.0
+
+var region: RefCounted = null
+var anchor: Node3D = null
+var sites: Node3D = null
+var flora: Node3D = null
+var rocks: Node3D = null
+var xlook: RefCounted = null
+var look: Dictionary = {}
+var _cli_start := "pitfloor"
+var _cli_only: Array = []
+var _noise_o := Vector2(INF, INF)
+var _sun_w := Vector3.ZERO
+var _gate_tick := 0
+var gate_stats := {}
+var _settle_ms := 0
+
+
+func site_title() -> String:
+	return "The SE Basins and Ricochet Peaks"
+
+
+func site_subtitle() -> String:
+	return "Loom Chasms, Siphon Pits, the Slabfields, Ricochet Peaks (drawn, 1:20)"
+
+
+func _site_px() -> Vector2:
+	return SE_PX
+
+
+func _site_pressure() -> float:
+	return 1.25
+
+
+func _ready() -> void:
+	repo_root = ProjectSettings.globalize_path("res://..").simplify_path().trim_suffix("/")
+	var steps: Array = []
+	var t := Time.get_ticks_msec()
+	var t_all := t
+	for st: Array in [["args", _parse_cli_args], ["sky", _setup_sky], ["world", _setup_world], ["walker and camera", _setup_walker_and_camera],
+			["stations", _setup_sites], ["plants and rocks", _setup_flora], ["host", _setup_hud], ["first view", _apply_initial_view]]:
+		(st[1] as Callable).call()
+		var now := Time.get_ticks_msec()
+		steps.append([st[0], now - t])
+		t = now
+	metrics["load_steps"] = steps
+	metrics["load_ms"] = Time.get_ticks_msec() - t_all
+	var line := ""
+	for s_v: Variant in steps:
+		line += "%s %d ms; " % [(s_v as Array)[0], int((s_v as Array)[1])]
+	print("[se_basins_open load] %d ms: %s" % [int(metrics["load_ms"]), line])
+
+
+func _parse_cli_args() -> void:
+	super._parse_cli_args()
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("--start="):
+			_cli_start = a.get_slice("=", 1)
+		elif a.begins_with("--se-only="):
+			_cli_only = Array(a.get_slice("=", 1).split(",", false))
+
+
+func _setup_sky() -> void:
+	super._setup_sky()
+	look = KratorLook.from_args(OS.get_cmdline_user_args())
+	xlook = XaLook.new()
+	look = xlook.call("setup", sky, look, get_viewport(), "", 0.0, "")
+	metrics["look"] = {"tier": str(look.get("tier", "")), "clouds": str(sky.cloud_quality)}
+
+
+func _setup_world() -> void:
+	world_root = Node3D.new()
+	world_root.name = "SeBasinsWorld"
+	add_child(world_root)
+	anchor = Node3D.new()
+	anchor.name = "SceneAnchor"
+	world_root.add_child(anchor)
+	for nm: String in ["TerrainRoot", "WaterRoot", "TownRoot"]:
+		var n := Node3D.new()
+		n.name = nm
+		anchor.add_child(n)
+	for nm2: String in ["FloraRoot", "WallRoot", "PeopleRoot"]:
+		var n2 := Node3D.new()
+		n2.name = nm2
+		world_root.add_child(n2)
+	terrain_root = anchor.get_node("TerrainRoot")
+	water_root = anchor.get_node("WaterRoot")
+	town_root = anchor.get_node("TownRoot")
+	flora_root = world_root.get_node("FloraRoot")
+	wall_root = world_root.get_node("WallRoot")
+	people_root = world_root.get_node("PeopleRoot")
+	region = SbRegion.new()
+	region.set("anchor", anchor)
+	ground = region
+	metrics["ground_loaded"] = region.call("load_data")
+	if not metrics["ground_loaded"]:
+		push_error("se_basins_open: no ground (python openworld/se-basins/tools/bake_se_drawn.py)")
+		return
+	region.call("build", terrain_root, water_root)
+	if not OS.get_cmdline_user_args().has("--no-horizon"):
+		var hz: Node = preload("res://krator/khorizon_march.gd").new()
+		hz.name = "HorizonMarch"
+		add_child(hz)
+		hz.call("setup", region)
+	ground_look(region.get("mat_ground"), region)
+	if _cli_ground_debug > 0:
+		(region.get("mat_ground") as ShaderMaterial).set_shader_parameter("debug_mode", _cli_ground_debug)
+
+
+## the ground's look: Greater Xanadu's drawn-world settings (xanadu_open.gd ground_look and its drawn pass: the drawn slopes are
+## about 3x the real ones, so the scree and rock thresholds are eased), with the SE's climate: dry continental basins (the bake's
+## per-vertex rain and warmth), the snow and tree lines of the kits' stations carried to drawn heights
+static func ground_look(mat: ShaderMaterial, rg: RefCounted) -> void:
+	var meta: Dictionary = rg.get("meta")
+	mat.set_shader_parameter("ground_tint", Vector3(1.0, 1.0, 1.0))
+	mat.set_shader_parameter("slope_soft", 3.0)
+	mat.set_shader_parameter("slope_soft_far", 2.0)
+	mat.set_shader_parameter("slope_shift", 0.15)
+	mat.set_shader_parameter("rock_triplanar", 1.0)
+	mat.set_shader_parameter("strata_k", 1.0)
+	mat.set_shader_parameter("strata_m", 9.0)
+	mat.set_shader_parameter("meadow_var", 1.0)
+	mat.set_shader_parameter("far_rock_a", Vector3(0.055, 0.052, 0.048))   # flood basalt, darker than Xanadu's andesite
+	mat.set_shader_parameter("far_rock_b", Vector3(0.11, 0.10, 0.088))
+	var clim: Dictionary = meta.get("climate", {})
+	if clim.is_empty():
+		return
+	mat.set_shader_parameter("climate_on", 1.0)
+	mat.set_shader_parameter("site_rain", float(clim.get("rain_mm", 420.0)))
+	mat.set_shader_parameter("site_temp", float(clim.get("tm", 9.0)))
+	mat.set_shader_parameter("site_h", float(meta.get("datum_m", 0.0)))
+	mat.set_shader_parameter("lapse", float(clim.get("lapse_c_per_km", 29.07)) / 1000.0)
+	var sn_line := float(rg.call("drawn_of_real", float(clim.get("snowline_real_m", SNOW_REAL))))
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--snow-line="): sn_line = float(a.substr(12))
+	mat.set_shader_parameter("snow_line", sn_line)
+	mat.set_shader_parameter("snow_soft", 40.0)                       # 140 m real over sqrt 20
+	RenderingServer.global_shader_parameter_set("k_snow_line", 99999.0 if OS.get_cmdline_user_args().has("--no-snow") else sn_line)
+	RenderingServer.global_shader_parameter_set("k_snow_soft", 40.0)
+	mat.set_shader_parameter("puna_gold", Vector3(0.147, 0.235, 0.033))
+	mat.set_shader_parameter("puna_straw", Vector3(0.26, 0.26, 0.05))
+	mat.set_shader_parameter("puna_olive", Vector3(0.05, 0.095, 0.013))
+	mat.set_shader_parameter("puna_soil", Vector3(0.073, 0.04, 0.02))
+	mat.set_shader_parameter("green_rain", Vector2(500.0, 1300.0))
+	mat.set_shader_parameter("green_k", 0.6)
+	mat.set_shader_parameter("desert_variety", 0.35)
+	mat.set_shader_parameter("tree_line", float(rg.call("drawn_of_real", float(clim.get("tree_line_real_m", TREE_REAL)))))
+	mat.set_shader_parameter("tree_line_soft", 36.0)
+	mat.set_shader_parameter("forest_far", 0.6)
+	mat.set_shader_parameter("forest_low", Vector2(-9000.0, -8990.0))
+
+
+## the stations, each by its own builder, on the drawn ground (se_basins/sb_sites.gd)
+func _setup_sites() -> void:
+	if not metrics.get("ground_loaded", false) or OS.get_cmdline_user_args().has("--no-se-sites"):
+		return
+	var t0 := Time.get_ticks_msec()
+	sites = SbSites.new()
+	sites.name = "SeStations"
+	anchor.add_child(sites)
+	sites.call("place", region, _cli_only, cam, hazard_world)
+	metrics["sites"] = (sites.call("report") as Dictionary).duplicate(true)
+	metrics["sites_ms"] = Time.get_ticks_msec() - t0
+	print("se_basins_open: %d stations in %d ms, placed %s, missing %s" % [int((metrics["sites"]["placed"] as Dictionary).get("stations", 0)),
+		int(metrics["sites_ms"]), str(metrics["sites"]["placed"]), str(metrics["sites"]["missing"])])
+
+
+## the kits' plants and boulders between the stations (se_basins/sb_flora.gd), and the licensed rock sets where they are
+## checked out (krator/rocks/krock_stream.gd: idle without them)
+func _setup_flora() -> void:
+	if not metrics.get("ground_loaded", false):
+		return
+	var keep: Array = sites.call("keep_rects", 12.0) if sites != null else []
+	var tb_l: Node3D = null
+	var rp_l: Node3D = null
+	if sites != null:
+		for lk_v: Variant in (sites.get("looks") as Dictionary).values():
+			var lk := lk_v as Node3D
+			if tb_l == null and lk.get("_tb_root") != null:
+				tb_l = lk
+			if rp_l == null and lk.get("_rp_root") != null:
+				rp_l = lk
+	# with no station built (--no-se-sites), a bare look of each kind lends its prototypes
+	if tb_l == null:
+		tb_l = preload("res://tectonic_basin/tb_region_look.gd").new()
+		tb_l.name = "TbProtos"
+		anchor.add_child(tb_l)
+		tb_l.call("_ensure_shared_assets")
+	if rp_l == null:
+		rp_l = preload("res://ricochetpeaks/rp_region_look.gd").new()
+		rp_l.name = "RpProtos"
+		anchor.add_child(rp_l)
+		rp_l.call("_ensure_assets")
+	flora = SbFlora.new()
+	flora.name = "SeFlora"
+	anchor.add_child(flora)
+	flora.call("setup", region, keep, tb_l, rp_l)
+	if not OS.get_cmdline_user_args().has("--no-rocks"):
+		rocks = KRockStream.new()
+		rocks.name = "Rocks"
+		anchor.add_child(rocks)
+		rocks.call("setup", region, {"seed": 0x53455243, "slope_shift": 0.15, "keep_rects": keep, "keep_discs": []})
+		metrics["rocks"] = (rocks.get("stats") as Dictionary).duplicate()
+
+
+## the station's pin in the scene frame (INF where it has none)
+func station_point(sid: String) -> Vector2:
+	return region.call("station_point", sid) if region != null else Vector2(INF, INF)
+
+
+func _start_point() -> Vector2:
+	var p := station_point(_cli_start)
+	if p.x == INF:
+		p = station_point("pitfloor")
+	return p if p.x != INF else Vector2.ZERO
+
+
+func _apply_initial_view() -> void:
+	if region == null or not metrics.get("ground_loaded", false):
+		super._apply_initial_view()
+		return
+	var st := _start_point()
+	if _cli_walk.x != INF:
+		st = _cli_walk
+	region.call("rebase_to", st.x, st.y)
+	var o: Vector2 = region.get("origin")
+	_cli_walk = Vector2(st.x - o.x, st.y - o.y)
+	_settle_ground(Vector3(st.x, float(region.call("height_at", st.x, st.y)) + 2.0, st.y))
+	if flora != null:
+		flora.call("settle", Vector3(st.x, 0.0, st.y))
+	region.call("collide_now", Vector3(st.x, float(region.call("height_at", st.x, st.y)), st.y))
+	super._apply_initial_view()
+
+
+## the rings round a scene point built before going on (the first view, a shot's jump)
+func _settle_ground(at_scene: Vector3) -> void:
+	var t0 := Time.get_ticks_msec()
+	var at_local: Vector3 = region.call("scene_to_local", at_scene)
+	while true:
+		region.call("update_local", at_local)
+		if bool(region.call("is_settled")):
+			break
+		if Time.get_ticks_msec() - t0 > 120000:
+			push_warning("se_basins_open: the ground did not settle in 120 s")
+			break
+		OS.delay_msec(4)
+	_settle_ms = Time.get_ticks_msec() - t0
+
+
+func height_at(x: float, z: float) -> float:
+	if region == null or not metrics.get("ground_loaded", false):
+		return 0.0
+	return float(region.call("local_h", x, z))
+
+
+func _rebase_locals() -> void:
+	var delta: Vector3 = region.call("maybe_rebase", cam.global_position)
+	if delta == Vector3.ZERO:
+		return
+	walker.global_position += delta
+	cam.global_position += delta
+	for n: Node3D in [flora_root, wall_root, people_root]:
+		n.position += delta
+	stats["rebases"] = region.get("rebases")
+
+
+## the eye to a scene point at once: the origin there, the rings, plants and collision round it built before this returns
+func jump_to(scene_x: float, scene_z: float, rise: float = 150.0) -> Vector3:
+	var delta: Vector3 = region.call("rebase_to", scene_x, scene_z)
+	walker.global_position += delta
+	for n: Node3D in [flora_root, wall_root, people_root]:
+		n.position += delta
+	var o: Vector2 = region.get("origin")
+	var gy: float = region.call("height_at", scene_x, scene_z)
+	cam.global_position = Vector3(scene_x - o.x, gy + rise, scene_z - o.y)
+	_settle_ground(Vector3(scene_x, gy + rise, scene_z))
+	if flora != null:
+		flora.call("settle", Vector3(scene_x, gy, scene_z))
+	region.call("collide_now", Vector3(scene_x, gy, scene_z))
+	return delta
+
+
+## the host's views: each station from above its pin
+func site_pois() -> Array:
+	var out: Array = []
+	if region == null or sites == null:
+		return out
+	for ks_v: Variant in SbSites.all_stations():
+		var ks: Array = ks_v
+		var p := station_point(str(ks[1]))
+		if p.x == INF:
+			continue
+		var gy := float(region.call("height_at", p.x, p.y))
+		out.append({"label": "%s: %s" % [str(ks[0]), str(ks[1])], "scene_eye": Vector3(p.x - 420.0, gy + 260.0, p.y + 520.0),
+			"scene_at": Vector3(p.x, gy, p.y)})
+	return out
+
+
+func go_view(pd: Dictionary) -> void:
+	var e: Vector3 = pd["scene_eye"]
+	var t: Vector3 = pd["scene_at"]
+	jump_to(e.x, e.z, e.y - float(region.call("height_at", e.x, e.z)))
+	var o: Vector2 = region.get("origin")
+	walk_mode = false
+	_look_from(Vector3(e.x - o.x, e.y, e.z - o.y), Vector3(t.x - o.x, t.y, t.z - o.y))
+
+
+func _process(dt: float) -> void:
+	super._process(dt)
+	if region == null or cam == null or not metrics.get("ground_loaded", false):
+		return
+	_rebase_locals()
+	var mg: ShaderMaterial = region.get("mat_ground")
+	var org: Vector2 = region.get("origin")
+	if org != _noise_o:
+		_noise_o = org
+		mg.set_shader_parameter("noise_off", org)
+	if sky != null and sky.get("sun") != null:
+		var sw := (sky.get("sun") as DirectionalLight3D).global_transform.basis.z.normalized()
+		if sw.dot(_sun_w) < SUN_W_EPS:
+			_sun_w = sw
+			mg.set_shader_parameter("sun_w", sw)
+	_gate_tick += 1
+	if _gate_tick % 8 == 0 and sites != null:
+		gate_stats["SeStations"] = SiteGate.update(sites, anchor.to_local(cam.global_position))
+	var eye_s: Vector3 = region.call("local_to_scene", cam.global_position)
+	region.call("update_local", cam.global_position, walker.global_position if walk_mode and walker != null else Vector3(INF, 0.0, 0.0))
+	if flora != null:
+		flora.call("update", eye_s)
+		if _batch_wait > 0 and _batch_wait < 40 and bool(flora.call("stale")):
+			_batch_wait = 40
+	if rocks != null:
+		rocks.call("update", eye_s, region.call("local_to_scene", walker.global_position) if walk_mode and walker != null else Vector3(INF, 0.0, 0.0))
+	if Engine.get_process_frames() % 30 == 0:
+		for k: String in (region.get("stats") as Dictionary).keys():
+			stats[k] = (region.get("stats") as Dictionary)[k]
+
+
+## a shot batch's jobs in the scene frame, or by station: "station": "<id>" with "eye_st" / "at_st" [dx, metres over the ground,
+## dz] from its pin (and "walk_st" [dx, dz]); "eye_agl" / "at_agl" [x, metres over the ground, z] in the scene frame. The origin
+## goes to the job's eye before the frames are counted; the ground, the plants and the rocks round it are built at once
+func _next_batch_job() -> void:
+	var nxt := _batch_i + 1
+	if region != null and nxt < _batch_jobs.size():
+		var j: Dictionary = (_batch_jobs[nxt] as Dictionary).duplicate(true)
+		if j.has("station"):
+			var sp := station_point(str(j["station"]))
+			if sp.x == INF:
+				print("se_basins_open: the batch's station %s has no pin" % str(j["station"]))
+			else:
+				for key: String in ["eye", "at"]:
+					if j.has(key + "_st"):
+						var q: Array = j[key + "_st"]
+						j[key + "_agl"] = [sp.x + float(q[0]), float(q[1]), sp.y + float(q[2])]
+				if j.has("walk_st"):
+					var w: Array = j["walk_st"]
+					j["walk_pos"] = [sp.x + float(w[0]), sp.y + float(w[1])]
+		for key0: String in ["eye", "at"]:
+			if j.has(key0 + "_agl"):
+				var pa: Array = j[key0 + "_agl"]
+				j[key0] = [float(pa[0]), float(region.call("height_at", float(pa[0]), float(pa[2]))) + float(pa[1]), float(pa[2])]
+		var c := Vector2.INF
+		if j.has("walk_pos"):
+			c = Vector2(float((j["walk_pos"] as Array)[0]), float((j["walk_pos"] as Array)[1]))
+		elif j.has("eye"):
+			c = Vector2(float((j["eye"] as Array)[0]), float((j["eye"] as Array)[2]))
+		if c != Vector2.INF:
+			var delta: Vector3 = region.call("rebase_to", c.x, c.y)
+			for n: Node3D in [flora_root, wall_root, people_root]:
+				n.position += delta
+			var o: Vector2 = region.get("origin")
+			if j.has("walk_pos"):
+				j["walk_pos"] = [float((j["walk_pos"] as Array)[0]) - o.x, float((j["walk_pos"] as Array)[1]) - o.y]
+			for key: String in ["eye", "at"]:
+				if j.has(key):
+					var p: Array = j[key]
+					j[key] = [float(p[0]) - o.x, float(p[1]), float(p[2]) - o.y]
+		_batch_jobs[nxt] = j
+	super._next_batch_job()
+	if region == null or _batch_i >= _batch_jobs.size():
+		return
+	var hui: Variant = host.get("ui") if host != null else null
+	if hui != null and bool((_batch_jobs[_batch_i] as Dictionary).get("hide_ui", true)):
+		var pill: Variant = (hui as Object).get("show_pill")
+		if pill is Control:
+			(pill as Control).visible = false
+	var cp: Vector3 = region.call("local_to_scene", cam.global_position)
+	_settle_ground(cp)
+	if flora != null:
+		flora.call("settle", cp)
+	if rocks != null:
+		rocks.call("plan_now", cp, region.call("local_to_scene", walker.global_position) if walk_mode else Vector3(INF, 0.0, 0.0))
+	if sites != null:
+		SiteGate.update(sites, anchor.to_local(cam.global_position))
+	region.call("collide_now", region.call("local_to_scene", walker.global_position if walk_mode else cam.global_position))
+	if walk_mode:
+		_place_walker(walker.global_position.x, walker.global_position.z)
+		cam.global_position = walker.global_position + Vector3(0.0, 1.62, 0.0)
+	_batch_wait = maxi(_batch_wait, 90)

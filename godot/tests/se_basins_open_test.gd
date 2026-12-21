@@ -1,0 +1,196 @@
+extends SceneTree
+## THE SE BASINS AND RICOCHET PEAKS IN THE OPEN WORLD (se_basins_open.gd; openworld/se-basins/PLAN.md). Headless:
+##   & <godot> --headless --path godot --script res://tests/se_basins_open_test.gd
+## Checks, each with a negative:
+##   - the ground loads on the region's bake, in Greater Xanadu's frame and tile grid (origin px 960,1540, 2 km/px, 16 km tiles
+##     of 16 m cells, K 20): Erehwon's seat is the scene's zero (negative: a frame 1 px off moves it 2 km)
+##   - every tile the four regions touch is baked and loads (negative: a tile past the box is not in the index)
+##   - each station's pin stands on its model ground carried to the drawn scale (negative: read 2 km off, most disagree)
+##   - every station (23) is built by its own builder, none missing; their pieces stand on the drawn ground (negative: the same
+##     pieces lifted 4 m are caught)
+##   - the plants between the stations keep the cliff rule (trees n.y >= 0.72, the rest >= 0.56), none in a lake or a station's
+##     box, and the rule fired on the real ground (negative: cliff rejections counted); Ricochet grows trees, the basins none of
+##     Ricochet's boreal species
+##   - the floating origin follows a 60 km jump (the eye's local frame stays within the rebase radius)
+
+const PIN_TOL := 45.0                  # drawn metres: a pin's ground against its model ground carried down (the bake's relief, 1:20)
+const SEAT_TOL := 2.5
+const TILE_N := 30
+
+var scene: Node3D = null
+var frame := 0
+var fails := 0
+var passes := 0
+
+
+func ok(name: String, good: bool, detail: String = "") -> void:
+	if good:
+		passes += 1
+	else:
+		fails += 1
+	print(("PASS  " if good else "FAIL  "), name, ("  (" + detail + ")") if detail != "" else "")
+
+
+func _initialize() -> void:
+	scene = (load("res://se_basins_open.tscn") as PackedScene).instantiate() as Node3D
+	root.add_child(scene)
+
+
+func _process(_dt: float) -> bool:
+	frame += 1
+	if frame < 4:
+		return false
+	_audit()
+	print("%d passed, %d failed" % [passes, fails])
+	quit(1 if fails > 0 else 0)
+	return true
+
+
+func _audit() -> void:
+	var M: Dictionary = scene.get("metrics")
+	var region: RefCounted = scene.get("region")
+	ok("the ground loads", bool(M.get("ground_loaded", false)) and region != null, str(M.get("load_steps", "")))
+	if region == null or not bool(M.get("ground_loaded", false)):
+		return
+	var idx: Dictionary = region.get("idx")
+
+	# 1. the frame and the grid: Greater Xanadu's
+	var off: Vector2 = region.get("off")
+	var T: Dictionary = idx["tile"]
+	var same_grid := Vector2(float(idx["origin_px"][0]), float(idx["origin_px"][1])) == Vector2(960, 1540) and float(idx["m_per_px"]) == 2000.0 \
+		and float(T["size"]) == 16000.0 and float(T["cell"]) == 16.0 and float((idx.get("se", {}) as Dictionary).get("k", 0)) == 20.0
+	ok("the bake is in Greater Xanadu's frame and tile grid", same_grid, "origin %s, %s m/px, tile %s of %s m" % [idx["origin_px"], idx["m_per_px"], T["size"], T["cell"]])
+	ok("Erehwon's seat is the scene's zero", off.distance_to(Vector2(-238000.0, -64200.0)) < 1.0, str(off))
+	var off_neg := Vector2((842.0 - 960.0) * 2000.0, (1507.9 - 1540.0) * 2000.0)
+	ok("negative: a frame 1 px off moves it 2 km", off_neg.distance_to(off) > 1999.0, str(off_neg))
+
+	# 2. the tiles
+	var tl: Array = T.get("list", [])
+	var have := {}
+	for t_v: Variant in tl:
+		have["%d_%d" % [int((t_v as Array)[0]), int((t_v as Array)[1])]] = true
+	var want := 0
+	for i: int in range(-14, -8):
+		for j: int in range(-8, -3):
+			if have.has("%d_%d" % [i, j]) and FileAccess.file_exists(str(region.get("idx_dir")) + "tiles/t_%d_%d_h.z" % [i, j]):
+				want += 1
+	ok("every tile of the region is baked and on disk (%d)" % TILE_N, want == TILE_N, "%d of %d; index lists %d" % [want, TILE_N, tl.size()])
+	ok("negative: a tile past the box is not in the index", not have.has("-20_-8") and not FileAccess.file_exists(str(region.get("idx_dir")) + "tiles/t_-20_-8_h.z"))
+	var se: Dictionary = idx.get("se", {})
+	var stations: Dictionary = se.get("stations", {})
+	var p0 := region.call("station_point", "pitfloor") as Vector2
+	var h0 := float(region.call("height_at", p0.x, p0.y))
+	ok("the tiles load (the ground at Pit Floor's pin is finite and the region's own)", is_finite(h0) and absf(h0) < 3000.0, "%.1f m" % h0)
+
+	# 3. the pins on their model ground
+	var bad: Array = []
+	var bad_neg := 0
+	for sid: String in stations.keys():
+		var sd: Dictionary = stations[sid]
+		var p := region.call("station_point", sid) as Vector2
+		var want_h := float(region.call("drawn_of_real", float(sd["ground_m"])))
+		var hg := float(region.call("height_at", p.x, p.y))
+		if absf(hg - want_h) > PIN_TOL:
+			bad.append("%s %.0f vs %.0f" % [sid, hg, want_h])
+		if absf(float(region.call("height_at", p.x + 2000.0, p.y + 1200.0)) - want_h) > 4.0:
+			bad_neg += 1
+	ok("each station's pin stands on its model ground (%d, within %.0f m drawn)" % [stations.size(), PIN_TOL], bad.is_empty() and stations.size() == 23, str(bad))
+	ok("negative: read 2 km off, most pins disagree", bad_neg > stations.size() / 2, "%d of %d" % [bad_neg, stations.size()])
+
+	# 4. the stations, by their own builders, on the ground
+	var sites: Node = scene.get("sites")
+	ok("the stations are built", sites != null)
+	if sites != null:
+		var rep: Dictionary = sites.call("report")
+		ok("every station is built by its own builder (23), none missing", int((rep["placed"] as Dictionary).get("stations", 0)) == 23 and (rep["missing"] as Array).is_empty(),
+			"%s missing %s" % [str(rep["placed"]), str(rep["missing"])])
+		var looks: Dictionary = sites.get("looks")
+		var kinds := {"tb": 0, "rp": 0}
+		for lk_v: Variant in looks.values():
+			var lk := lk_v as Node3D
+			var sp: String = (lk.get_script() as Script).resource_path
+			if sp.ends_with("tb_region_look.gd"):
+				kinds["tb"] += 1
+			elif sp.ends_with("rp_region_look.gd"):
+				kinds["rp"] += 1
+		ok("the basins' stations run tb_region_look, Ricochet's rp_region_look", kinds["tb"] == 18 and kinds["rp"] == 5, str(kinds))
+		var placed: Dictionary = rep["placed"]
+		ok("the builders laid their flora, fauna and buildings", int(placed.get("flora", 0)) > 500 and int(placed.get("fauna", 0)) > 0 and int(placed.get("buildings", 0)) > 0, str(placed))
+		var n_el := 0
+		var seated := 0
+		var lifted_caught := 0
+		var floaters: Array = []
+		for e_v: Variant in sites.call("elements"):
+			var e: Array = e_v
+			var n3 := e[1] as Node3D
+			if n3 is MultiMeshInstance3D or n3.position == Vector3.ZERO:
+				continue
+			var gp := n3.global_position
+			var sc: Vector3 = region.call("local_to_scene", gp)
+			var gh := float(region.call("height_at", sc.x, sc.z))
+			n_el += 1
+			var d := gp.y - gh
+			if absf(d) <= SEAT_TOL:
+				seated += 1
+				if absf(d + 4.0) > SEAT_TOL:
+					lifted_caught += 1
+			elif floaters.size() < 12:
+				floaters.append("%s/%s %+.1f" % [e[0], n3.name, d])
+		var frac := float(seated) / float(maxi(n_el, 1))
+		ok("the builders' pieces stand on the drawn ground (%d of %d within %.1f m)" % [seated, n_el, SEAT_TOL], n_el > 50 and frac >= 0.8, "off: %s" % str(floaters))
+		ok("negative: the same pieces lifted 4 m are caught", lifted_caught == seated, "%d of %d" % [lifted_caught, seated])
+
+	# 5. the plants between the stations: at Ring Lake (Ricochet) and at Pit Floor (the Siphon Pits)
+	var fl: Node = scene.get("flora")
+	ok("the plants stream", fl != null)
+	if fl != null:
+		for sid2: String in ["ringlake", "pitfloor"]:
+			var sp2 := region.call("station_point", sid2) as Vector2
+			scene.call("jump_to", sp2.x, sp2.y, 40.0)
+			var recs: Dictionary = fl.get("records")
+			var keep: Array = fl.get("keep")
+			var plants := 0
+			var trees := 0
+			var cliff := 0
+			var worst_t := 1.0
+			var worst_p := 1.0
+			var wet := 0
+			var kept := 0
+			var sp_seen := {}
+			for r_v: Variant in recs.values():
+				var R: Dictionary = r_v
+				plants += int(R["plants"])
+				trees += int(R["trees"])
+				cliff += int(R["cliff"])
+				worst_t = minf(worst_t, float(R["worst_tree_ny"]))
+				worst_p = minf(worst_p, float(R["worst_plant_ny"]))
+				for s: String in (R["by_species"] as Dictionary).keys():
+					sp_seen[s] = true
+				for q_v: Variant in R["inst"]:
+					var q: Array = q_v
+					var L: Dictionary = region.call("lake_at", float(q[0]), float(q[1]))
+					if not L.is_empty() and float(L["level"]) > float(q[2]) - 0.12:
+						wet += 1
+					for kr: Variant in keep:
+						if (kr as Rect2).has_point(Vector2(float(q[0]), float(q[1]))):
+							kept += 1
+			ok("%s: plants stream round the eye" % sid2, plants > 200, "%d plants, %d trees, %d blocks" % [plants, trees, recs.size()])
+			ok("%s: the cliff rule holds (trees n.y %.2f >= 0.72, others %.2f >= 0.56)" % [sid2, worst_t, worst_p], worst_t >= 0.72 and worst_p >= 0.56)
+			ok("negative: %s: the cliff rule fired on the real ground" % sid2, cliff > 0, "%d rejected" % cliff)
+			ok("%s: no plant in a lake or a station's box" % sid2, wet == 0 and kept == 0, "%d wet, %d kept" % [wet, kept])
+			if sid2 == "ringlake":
+				ok("Ricochet grows its boreal trees", trees > 0 and (sp_seen.has("crater_spruce") or sp_seen.has("bowl_larch")), str(sp_seen.keys()))
+			else:
+				ok("the Siphon Pits grow none of Ricochet's boreal trees", not sp_seen.has("crater_spruce") and not sp_seen.has("bowl_larch"), str(sp_seen.keys()))
+
+	# 6. the floating origin: Ring Lake to Pit Floor is some 60 km
+	var cam: Camera3D = scene.get("cam")
+	var a := region.call("station_point", "glasssheet") as Vector2
+	var b := region.call("station_point", "whiteloom") as Vector2
+	scene.call("jump_to", a.x, a.y, 60.0)
+	var o1: Vector2 = region.get("origin")
+	scene.call("jump_to", b.x, b.y, 60.0)
+	var o2: Vector2 = region.get("origin")
+	ok("the floating origin follows a long jump (%.0f km)" % (a.distance_to(b) / 1000.0), o1.distance_to(o2) > 30000.0 and absf(cam.global_position.x) < 4000.0 and absf(cam.global_position.z) < 4000.0,
+		"origins %s -> %s, eye %s" % [o1, o2, cam.global_position])
+	ok("negative: without the rebase the eye would stand %.0f km out" % (b.length() / 1000.0), b.length() > 4000.0)

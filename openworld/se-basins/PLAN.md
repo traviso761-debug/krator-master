@@ -1,0 +1,86 @@
+# The SE Tectonic Basins and Ricochet Peaks: an open-world region
+
+Session 5 of the owner's Greater Xanadu wave (2026-12-21). The owner's order for this region: 1, hone the look; 2, place
+settlements and bandit camps; 3, add the sim; 4, join (anneal) it to Greater Xanadu. This pass is the port and the look only.
+
+## What it is
+
+Four scale-model regions (`tools/scale-model/model/src/51-region-store.js`), the biome kits' own:
+
+| Region | Kit | Scale-model px box | Stations (testbed) |
+|---|---|---|---|
+| Loom Chasms | `biomes/loom-chasms`, Godot `tectonic_basin/` | 1444-1794, 986-1295 | loom, cradle, monocline, caelum, whiteloom, spindle-fan |
+| Siphon Pits | `biomes/siphon-pits`, Godot `tectonic_basin/` | 1456-1769, 1387-1628 | pitfloor, terraces, scarp, arete, polynya, gjar-siphon-hinge |
+| The Slabfields | `biomes/slabfields`, Godot `tectonic_basin/` | 1476-1767, 1187-1431 | foot, leaner, halves, siphon-breach, warp-head, relay-corridor |
+| Ricochet Peaks | `biomes/ricochetpeaks`, Godot `ricochetpeaks/` | 1097-1594, 1410-1643 | ringlake, notch, vents, glasssheet, highbowl |
+
+"The SE tectonic basin trio" is taken to be Loom Chasms, Siphon Pits and the Slabfields: the three regions the Godot Tectonic
+Basin pass (`godot/tectonic_basin/tb_region_look.gd`) builds together as the SE volcano-tectonic provinces.
+
+## Files
+
+| Path | What |
+|---|---|
+| `openworld/se-basins/stations.json` | the 23 stations' pins (scale-model px) and model ground. Ricochet's follow edit 37 (`edit_537_sw_wall_ricochet`), which moved and sank the craters after the kit's PLAN table was written. `gjar-siphon-hinge` and `relay-corridor` have no pin in their kits: placed by their summaries' height bands (each entry's `pin_note`) |
+| `openworld/se-basins/tools/bake_se_drawn.py` | the bake: `python openworld/se-basins/tools/bake_se_drawn.py` (all), `--tiles=a:b`, `--index-only`, `--check`. Writes `godot/data/se-basins-drawn/` (git-ignored, ~30 tiles); its working cache `_work/` beside them |
+| `godot/tools/ground_layer_sets/se-basins.json` | the ground layers (steppe, moss on the shores, tundra, desert pavement, flow-banded basalt, basalt flags): `python godot/tools/pack_ground_layers.py --set se-basins` |
+| `godot/se_basins/frame/ground.json` | the scene frame (Greater Xanadu's: Erehwon's seat, px 841,1507.9) and the far land's climate |
+| `godot/se_basins/sb_region_ground.gd` | Greater Xanadu's drawn-world ground (`krator/xa_region_ground.gd`) pointed at this bake; the station points, the region polygons, the real/drawn height map |
+| `godot/se_basins/sb_sites.gd` | the 23 stations, each by its own builder, in place on the drawn ground (godot/CLAUDE.md rule 8) |
+| `godot/se_basins/sb_flora.gd` | the kits' plants and boulders between the stations, streamed round the eye |
+| `godot/se_basins_open.gd`, `.tscn` | the scene. `--start=<station>`, `--se-only=<a,b>`, `--no-se-sites`, `--no-se-flora`, `--no-rocks`, `--no-horizon`; shot batches by station (`"station"`, `"eye_st"`, `"at_st"`) |
+| `godot/tests/se_basins_open_test.gd` | the headless test (each check with a negative) |
+
+## The frame, and why it joins Greater Xanadu without a re-bake
+
+The region is drawn exactly as Greater Xanadu's drawn world (`openworld/xanadu-sphere/tools/bake_drawn_ground.py`, as played
+by `xanadu_open.gd --drawn`): `world_map` at K = 20 with Abora's lens, metres east and south of scale-model px 960,1540, heights
+by version c (drawn = -520 + (real + 520) / sqrt 20), 16 km tiles of 16 m cells (32 m climate) on the same lattice and with the
+same names (`tiles/t_<i>_<j>_<h|c|w>.z`), and the same scene frame (metres from Erehwon's seat). The SE tiles are i -14..-9,
+j -8..-4 (drawn x -224..-128 km, z -128..-48 km); Greater Xanadu's drawn box ends near x -207 km, so the two share only the
+column i -14 and part of -13 at the region's west edge (Ricochet's Glass Pan and Yuni-Gate).
+
+The bake's own differences from Greater Xanadu's, each to be carried over at the join:
+
+- the real ground is sampled on a 160 m grid of `XG.Land().raw` over the four polygons' box (+-30 px) rather than read whole;
+- the lakes are the scale model's water pixels (Gaussian occupancy, the nearest lake pixel's level, a seam-consistent
+  wobble) with no caldera mask, and the rivers are `XG.rivers_in` in that box;
+- the climate grid is 1 km and its palette is the SE's (dark flood basalt, weathered basalt and grus, pale loess, oxidised red
+  basalt, salt and sand);
+- the ground layers are the SE's set (`ground_layers/se-basins/`).
+
+### Joining (the owner's step 4)
+
+1. Bake or copy the SE tiles into `godot/data/xanadu-drawn/tiles/` (the names do not clash: Greater Xanadu has none east of
+   i -14; where both have a tile, i -14 and -13, keep Greater Xanadu's and re-run this bake's `--check` seam test against it).
+2. Merge the index: `tile.list`, `lakes` (ids `se.lake.*` are unique), `streams_lines` / `rivers` (`se.river.*`), `se` (the
+   stations and regions) under its own key. The wide layer: re-cut Greater Xanadu's `wide` to cover both, or teach
+   `eh_region_ground.gd` a second wide layer (one array more; the fallback order wide-then-SE's).
+3. The ground layers are one set a scene: either fold the SE's roles into Greater Xanadu's set, or let `eh_region_ground.gd`
+   take a set per region polygon (the shader would need a second texture array; the cheaper first step is to fold).
+4. Mount `se_basins/sb_sites.gd` and `sb_flora.gd` from `xanadu_open.gd` like the other station roots (`gh_sites`,
+   `oh_sites`, `twins_sites`), gated by distance (`xanadu/xa_site_gate.gd`), and drop this scene, or keep it as the region's
+   own test bed.
+5. The neighbours this bake draws as a skirt and does not own: the Stalker Gate (1333-1554, 1093-1422) and the Stalker Peaks
+   (1248-1420, 1284-1515), and the Bowl's east edge. Session `gx-bowl-se` extends Greater Xanadu over the Bowl, the SE wall and
+   the Stalker range; at the join its tiles win over this skirt.
+
+## Settlements and camps to come (step 2)
+
+Pins still to place, from the kits' own notes (each kit publishes them as `core/tags` site records, none drawn yet):
+
+- **Loom Chasms:** Spindle Fan (`sloomspindle01`, Yuni village, 1561,1140, 2,150 m: the `spindle-fan` station builds its edge
+  homestead); the Weavers' Cradle village (53 Yuni site records hydrated by the `cradle` station); a trade post at the Great Chasm.
+- **Siphon Pits:** Ostrukh-on-Water (1516,1471, the Yuni farming outpost on fresh Lake Ostrukh); the fortified tollhouse and
+  caravansary under the basalt overhang; the roper base camp Pit-Head 04.
+- **The Slabfields:** the Leaner's ramp settlement (a slab still tilting); player outposts at the springs; the Yuni outlaws'
+  camps.
+- **Ricochet Peaks:** `site:yuni-pioneer-homestead`, `site:yuni-bath-claim` (East Hearth), `site:yuni-glass-claim` (Glass Pan),
+  `site:erebus-ice-refuge` (Old Ice-Bowl); the bandit rings `site:ricochet-bandit-gate` (the Skippers' toll-gate at the Notch) and
+  `site:bandit-shore-camp`.
+
+Then (step 3) the sim on `krator/sim/town` (the one town sim), and caravans on the Yuni road as carriers.
+
+## Look: state and open issues
+
+Filled in from the GPU shot batch at the end of this pass (see "The first shots" below).

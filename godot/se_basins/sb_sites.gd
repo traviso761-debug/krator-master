@@ -1,0 +1,265 @@
+extends Node3D
+## THE SE STATIONS IN THE OPEN WORLD (godot/CLAUDE.md rule 8; the pattern of xanadu/xa_twins_sites.gd). Each of the biome
+## testbed's 23 SE stations (Loom Chasms, Siphon Pits and the Slabfields: tectonic_basin/tb_region_look.gd; Ricochet Peaks:
+## ricochetpeaks/rp_region_look.gd) is built by the station's OWN builder, called in place on the region's drawn ground: a
+## look node per station at its pin (openworld/se-basins/stations.json, carried into the bake's index as drawn points), the
+## builder given a sampler on the open world's ground (RegionSampler) and an empty page root, so everything it lays (the Yuni
+## homesteads, cableways, cargo, the alien and Yuni flora, the craters' tors, pools, chimneys and veins, the fauna) stands on
+## the drawn ground. No stand-in is written for any of them.
+##
+## The look sits at the pin less the page box's centre, lifted by dy: the drawn ground less the page's own, averaged on a ring
+## round the box's centre (both builders keep a few absolute-height rules, Ring Lake's level 3,250 m and High Bowl's permafrost
+## at 5,106 m: dy carries them to the drawn ground). Each builder's heavy shared assets (flora prototypes, PBR sets, kit packs)
+## are built by the first look of its kind and lent to the rest (_share_assets). Ricochet's builder frees its kit packs when its
+## look is deleted: the borrowers' copies are dropped at exit so each pack is freed once.
+
+const TbRegionLook := preload("res://tectonic_basin/tb_region_look.gd")
+const RpRegionLook := preload("res://ricochetpeaks/rp_region_look.gd")
+const RpFauna := preload("res://ricochetpeaks/rp_fauna.gd")
+const KitPbrHydrator := preload("res://krator/kit_pbr_hydrator.gd")
+const SiteGate := preload("res://xanadu/xa_site_gate.gd")
+const TESTBED := "res://data/biome-testbed/"
+const KITS := ["loom-chasms", "siphon-pits", "slabfields", "ricochetpeaks"]
+const STATIONS := {
+	"loom-chasms": ["loom", "cradle", "monocline", "caelum", "whiteloom", "spindle-fan"],
+	"siphon-pits": ["pitfloor", "terraces", "scarp", "arete", "polynya", "gjar-siphon-hinge"],
+	"slabfields": ["foot", "leaner", "halves", "siphon-breach", "warp-head", "relay-corridor"],
+	"ricochetpeaks": ["ringlake", "notch", "vents", "glasssheet", "highbowl"],
+}
+const WANT := ["stations", "flora", "fauna", "buildings", "cargo", "landforms"]
+const DY_RING := [120.0, 220.0]        # the ring dy is measured on, metres from the box's centre
+const TB_SHARED := ["_flora_protos", "_flora_mats", "_pbr_mats", "_tex_cache"]
+const RP_SHARED := ["_tex_cache", "_tex_sets", "_mats", "_kit_mat_cache", "_yuni_kit", "_postapoc_kit", "_tents_kit", "_flora_protos",
+	"_detail_meshes", "_emerald_pool_mat"]
+
+
+## the station's sampler on the open world's ground: station-local x, z (the look's frame) to the scene's by OFF, heights less DY
+class RegionSampler extends "res://krator/biome_testbed_sampler.gd":
+	var region: RefCounted = null
+	var off := Vector2.ZERO
+	var dy := 0.0
+
+	func terrain_h(x: float, z: float) -> float:
+		return float(region.call("height_at", x + off.x, z + off.y)) - dy
+
+	func water_h(x: float, z: float) -> float:
+		var L: Dictionary = region.call("lake_at", x + off.x, z + off.y)
+		return float(L["level"]) - dy if not L.is_empty() else -1e9
+
+	func slope_deg(x: float, z: float) -> float:
+		var e := 2.0
+		var gx := (terrain_h(x + e, z) - terrain_h(x - e, z)) / (2.0 * e)
+		var gz := (terrain_h(x, z + e) - terrain_h(x, z - e)) / (2.0 * e)
+		return rad_to_deg(atan(sqrt(gx * gx + gz * gz)))
+
+
+var region: RefCounted = null
+var looks := {}                        # station -> its look
+var frames := {}                       # station -> {kit, origin (scene), drawn_point (scene), box (Vector4, page frame), dy, px}
+var records: Array = []                # [G data] {station, kit, at (scene), dy, px, stats}
+var placed := {}                       # WANT kind -> count
+var missing: Array = []                # stations with no pin or no station data
+var notes: Array = []
+var _borrowers: Array = []             # rp looks holding the first look's kit packs
+
+
+func report() -> Dictionary:
+	return {"want": WANT, "placed": placed, "missing": missing, "records": records, "notes": notes}
+
+
+static func station_meta(kit: String, sid: String) -> Dictionary:
+	var p := TESTBED + kit + "/" + sid + "/station_meta.json"
+	if not FileAccess.file_exists(p):
+		return {}
+	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(p))
+	return d if d is Dictionary else {}
+
+
+static func all_stations() -> Array:
+	var out: Array = []
+	for kit: String in KITS:
+		for sid: String in (STATIONS[kit] as Array):
+			out.append([kit, sid])
+	return out
+
+
+## every station's frame in the scene: its drawn point, its page box, its look's origin and lift. [G data]
+func frames_for(p_region: RefCounted) -> Dictionary:
+	var out := {}
+	for ks: Array in all_stations():
+		var kit: String = ks[0]
+		var sid: String = ks[1]
+		var dp: Vector2 = p_region.call("station_point", sid)
+		var meta := station_meta(kit, sid)
+		if dp.x == INF or meta.is_empty():
+			continue
+		var b: Array = meta.get("box", [-320.0, -320.0, 320.0, 320.0])
+		var bx := Vector4(float(b[0]), float(b[1]), float(b[2]), float(b[3]))
+		var bc := Vector2(0.5 * (bx.x + bx.z), 0.5 * (bx.y + bx.w))
+		var o := dp - bc
+		var st: Dictionary = ((p_region.call("se") as Dictionary).get("stations", {}) as Dictionary).get(sid, {})
+		out[sid] = {"kit": kit, "origin": o, "drawn_point": dp, "box": bx, "dy": _dy_for(p_region, kit, sid, bx, o),
+			"px": st.get("px", [])}
+	return out
+
+
+## dy: the drawn ground less the page's own, on a ring round the box's centre (0 where the page has no ground)
+func _dy_for(p_region: RefCounted, kit: String, sid: String, bx: Vector4, o: Vector2) -> float:
+	var wj := TESTBED + kit + "/" + sid + "/world.json"
+	if not FileAccess.file_exists(wj):
+		notes.append("%s: no page ground (world.json); dy 0" % sid)
+		return 0.0
+	var smp: RefCounted = load("res://krator/biome_testbed_sampler.gd").new()
+	smp.call("setup", {"id": kit}, {"id": sid, "box": [bx.x, bx.y, bx.z, bx.w]}, null, wj,
+		TESTBED + kit + "/" + sid + "/far_terrain.json")
+	var bc := Vector2(0.5 * (bx.x + bx.z), 0.5 * (bx.y + bx.w))
+	var acc := 0.0
+	var n := 0
+	for i: int in 32:
+		var a := TAU * float(i) / 32.0
+		for rr: float in DY_RING:
+			var q := bc + Vector2(cos(a), sin(a)) * rr
+			var hp := float(smp.call("terrain_h", q.x, q.y))
+			if not is_finite(hp) or absf(hp) > 20000.0:
+				continue
+			acc += float(p_region.call("height_at", q.x + o.x, q.y + o.y)) - hp
+			n += 1
+	if n == 0:
+		notes.append("%s: its page ground reads nothing on the ring; dy 0" % sid)
+		return 0.0
+	return acc / float(n)
+
+
+## the builders, on the finished ground. only: station ids to build (empty: all). cam, hazard_world: the scene's
+func place(p_region: RefCounted, only: Array = [], cam: Camera3D = null, hazard_world: Variant = null) -> void:
+	region = p_region
+	if frames.is_empty():
+		frames = frames_for(region)
+	for k: String in WANT:
+		placed[k] = 0
+	var first := {}                    # builder ("tb" or "rp") -> the first look built
+	for ks: Array in all_stations():
+		var kit: String = ks[0]
+		var sid: String = ks[1]
+		if not only.is_empty() and not only.has(sid):
+			continue
+		if not frames.has(sid):
+			missing.append(sid)
+			continue
+		var F: Dictionary = frames[sid]
+		var o: Vector2 = F["origin"]
+		var dy: float = F["dy"]
+		var is_rp := kit == "ricochetpeaks"
+		var bk := "rp" if is_rp else "tb"
+		var look: Node3D = (RpRegionLook if is_rp else TbRegionLook).new()
+		look.name = "%s_%s" % [kit.replace("-", "_"), sid.replace("-", "_")]
+		look.position = Vector3(o.x, dy, o.y)
+		add_child(look)
+		if first.has(bk):
+			_share_assets(bk, first[bk], look)
+		var smp := RegionSampler.new()
+		smp.region = region
+		smp.off = o
+		smp.dy = dy
+		smp.biome_id = kit
+		smp.station_id = sid
+		smp.core_box = F["box"]
+		var empty := Node3D.new()
+		empty.name = "EmptyPage"
+		look.add_child(empty)
+		var t0 := Time.get_ticks_msec()
+		var stats: Dictionary
+		if is_rp:
+			stats = look.call("apply_station", kit, sid, empty, smp, cam, hazard_world)
+		else:
+			stats = look.call("apply_station", kit, sid, empty, smp)
+		empty.queue_free()
+		if not first.has(bk):
+			first[bk] = look
+		looks[sid] = look
+		SiteGate.register(look, smp.core_box)
+		var dp: Vector2 = F["drawn_point"]
+		records.append({"station": sid, "kit": kit, "at": [dp.x, float(region.call("height_at", dp.x, dp.y)), dp.y], "dy": dy,
+			"px": F["px"], "ms": Time.get_ticks_msec() - t0, "stats": stats})
+		placed["stations"] += 1
+		if is_rp:
+			placed["flora"] += int(stats.get("total_flora", 0))
+			placed["fauna"] += int(stats.get("fauna_total", 0))
+			placed["buildings"] += int(stats.get("buildings_placed", 0))
+			placed["cargo"] += int(stats.get("trade_cargo_placed", 0))
+			placed["landforms"] += int(stats.get("shatter_tors", 0)) + int(stats.get("fumarole_pools", 0)) + \
+				int(stats.get("erebus_chimneys", 0)) + int(stats.get("feni_veins", 0))
+		else:
+			placed["flora"] += int(stats.get("alien_flora", 0)) + int(stats.get("yuni_flora", 0))
+			placed["fauna"] += _sum_counts(stats.get("fauna", {}))
+			placed["buildings"] += int(stats.get("homestead_pieces", 0)) + int(stats.get("hydrated_sites", 0))
+			placed["landforms"] += int(stats.get("cables_built", 0))
+	set_process(true)
+
+
+static func _sum_counts(d: Variant) -> int:
+	var n := 0
+	if d is Dictionary:
+		for v: Variant in (d as Dictionary).values():
+			n += int(v) if (v is int or v is float) else 0
+	return n
+
+
+## the builder's shared assets from the first look of its kind, so each builds them once (both skip their asset pass once
+## _assets_ready is set). Ricochet's fauna is the look's own (its clear_pass clears it): each borrower makes its own
+func _share_assets(bk: String, src: Node3D, dst: Node3D) -> void:
+	for k: String in (RP_SHARED if bk == "rp" else TB_SHARED):
+		dst.set(k, src.get(k))
+	dst.set("_assets_ready", true)
+	if bk == "rp":
+		var fa: RefCounted = RpFauna.new()
+		fa.call("ensure_materials", KitPbrHydrator.repo_root(), Callable(dst, "_tex"))
+		dst.set("_fauna", fa)
+		_borrowers.append(dst)
+
+
+func _exit_tree() -> void:
+	for b_v: Variant in _borrowers:
+		var b := b_v as Node3D
+		if b != null and is_instance_valid(b):
+			for k: String in ["_yuni_kit", "_postapoc_kit", "_tents_kit"]:
+				b.set(k, {})
+	_borrowers.clear()
+
+
+## the stations' living things step on the camera the scene shows
+func _process(_dt: float) -> void:
+	var cam := get_viewport().get_camera_3d()
+	if cam == null:
+		return
+	for look_v: Variant in looks.values():
+		var look := look_v as Node3D
+		if look.get("_active_cam") != null and look.get("_active_cam") != cam:
+			look.set("_active_cam", cam)
+
+
+## the stations' boxes in the scene frame (the open world's plants and rocks keep out of them): Rect2 each, grown by pad
+func keep_rects(pad: float = 12.0) -> Array:
+	var out: Array = []
+	for sid: String in frames.keys():
+		var F: Dictionary = frames[sid]
+		var b: Vector4 = F["box"]
+		var o: Vector2 = F["origin"]
+		out.append(Rect2(o.x + b.x - pad, o.y + b.y - pad, b.z - b.x + 2.0 * pad, b.w - b.y + 2.0 * pad))
+	return out
+
+
+## every element the builders put down a test seats: [station, node, the look] for each MeshInstance3D / MultiMeshInstance3D /
+## Node3D directly under a builder's pass root
+func elements() -> Array:
+	var out: Array = []
+	for sid: String in looks.keys():
+		var look: Node3D = looks[sid]
+		for root_nm: String in ["TectonicBasinCohesivePass", "RicochetPeaksRegionPassRoot"]:
+			var root := look.get_node_or_null(root_nm) as Node3D
+			if root == null:
+				continue
+			for ch: Node in root.get_children():
+				if ch is Node3D:
+					out.append([sid, ch, look])
+	return out
