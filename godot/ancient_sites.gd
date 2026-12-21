@@ -158,7 +158,7 @@ func site_view(id: String, inside := false) -> Array:
 				return [Vector3(float(R["x"]) + float(R["w"]) * 0.38, y, float(R["z"]) + float(R["d"]) * 0.3), Vector3(float(R["x"]) - float(R["w"]) * 0.3, y - 0.3, float(R["z"]) - float(R["d"]) * 0.2)]
 	match id:
 		"as-nest":
-			return [o + Vector3(150.0, 96.0, 110.0), o + Vector3(0.0, 70.0, 0.0)]
+			return [o + Vector3(95.0, 92.0, 75.0), o + Vector3(-5.0, 74.0, -4.0)]
 		"as-pens":
 			return [o + Vector3(-120.0, 34.0, 92.0), o + Vector3(-10.0, 2.0, 0.0)]
 		"as-rail":
