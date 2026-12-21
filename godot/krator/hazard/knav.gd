@@ -55,7 +55,8 @@ var baking := false             # an async bake under way (the last mesh answers
 
 ## bake the side's mesh. async: the server bakes it on a worker (the game: no hitch); the last mesh answers meanwhile.
 ## Not async (a test, a headless run with no frames to land it in): baked here and now
-func bake(hz: KHazardSet, ruins: Array, ground: Callable, p_rect: Rect2, known: Dictionary, who: Variant = "", async: bool = false) -> void:
+func bake(hz: KHazardSet, ruins: Array, ground: Callable, p_rect: Rect2, known: Dictionary, who: Variant = "", async: bool = false,
+		solids: KTownSolids = null) -> void:
 	var t0 := Time.get_ticks_usec()
 	rect = p_rect
 	var src := NavigationMeshSourceGeometryData3D.new()
@@ -135,6 +136,15 @@ func bake(hz: KHazardSet, ruins: Array, ground: Callable, p_rect: Rect2, known: 
 			for nb_v: Variant in (r_v2 as Object).call("nav_blocks"):
 				var nb: Array = nb_v
 				src.add_projected_obstruction(nb[0], float(nb[1]), float(nb[2]), false)
+	# a town's solids in the box (krator/combat/ktown_solids.gd: its houses, walls and furniture, from its records), each
+	# kept off by the agent's radius
+	if solids != null:
+		for S_v: Variant in solids.in_rect(rect):
+			var S: Dictionary = S_v
+			var outl := PackedVector3Array()
+			for q: Vector2 in (S["pts"] as PackedVector2Array):
+				outl.append(Vector3(q.x, float(S["y0"]), q.y))
+			src.add_projected_obstruction(outl, float(S["y0"]), float(S["y1"]) - float(S["y0"]), false)
 	src.add_faces(faces, Transform3D.IDENTITY)
 	# what the side knows to avoid, and where its people will not go (kept off by the agent's radius); what it knows to be
 	# hard going cut out and laid back as polygons of their own, costed (the travel_cost of a region of its own)

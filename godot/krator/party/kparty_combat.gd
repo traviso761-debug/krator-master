@@ -55,6 +55,7 @@ var fx: KCombatFx = null
 var hazards: KHazardSet = null     # the place's hazards (core/hazard's port): what the fighters stand in, mines, what blasts leave
 var exposures: Dictionary = {}     # member -> KHazardExposure
 var ruins: Array = []              # KRuin: buildings that stand (floors, ramps), give way and come down
+var solids: KTownSolids = null     # the town's houses, walls and furniture (krator/combat/ktown_solids.gd): no one walks through them
 const FALL_M := 1.2                # a drop deeper than this under the feet is a fall (a ragdoll), not a step down
 var known: Dictionary = {"party": {}, "foe": {}}     # side -> {record id: true}: the hazards each side has seen or felt
 var ragdolls: Dictionary = {}      # member -> KRagdoll: thrown loose, tumbling until it comes to rest
@@ -132,6 +133,36 @@ func use_hazards(hz: KHazardSet) -> void:
 			if pts.is_empty():
 				pts = [to]
 			return _round_known(from, pts, "party"))
+
+
+## the town the fight is fought in: its solids (KTownSolids, from its records) bar every way and every step. The nav bakes
+## them, a straight leg goes round them, and each fighter's step and each frame's end keeps it out of them
+func use_solids(s: KTownSolids) -> void:
+	solids = s
+	for m_v: Variant in by_member.keys():
+		_give_solids(m_v as Node3D)
+
+
+func _give_solids(m: Node3D) -> void:
+	if m != null and is_instance_valid(m) and "solids" in m:
+		m.set("solids", solids)
+
+
+## every fighter still standing put out of any solid it was pushed into (eased apart, knocked back, stood there by a host)
+func _keep_out() -> void:
+	if solids == null:
+		return
+	for f_v: Variant in fighters:
+		var f: Dictionary = f_v
+		if f.has("aboard") or f.has("mount_of") or f.has("crew"):
+			continue
+		var m := f["member"] as Node3D
+		if not is_instance_valid(m) or bool(m.get("slaved")) or ragdolls.has(m):
+			continue
+		var p := m.position
+		var q := solids.push_out(p, KTownSolids.BODY_R)
+		if q != p:
+			m.position = Vector3(q.x, p.y, q.z)
 
 
 ## a ruin the fight stands in: its floors bear the fighters, its weak pieces give way, blasts wear it down, its debris crushes
@@ -232,7 +263,7 @@ func _nav_path(side: String, a: Vector3, b: Vector3) -> Array:
 			var n := KHazard.nav(rec)
 			if bool(n["avoid"]) or float(n["travel"]) > 1.0 or float(n["enter"]) > 0.0:
 				nav_known += 1
-	var key := "%d|%d|%d|%d|%s" % [nav_known, hazards.taboos.size(), standing, lying, str(rect)]
+	var key := "%d|%d|%d|%d|%d|%s" % [nav_known, hazards.taboos.size(), standing, lying, solids.rev if solids != null else -1, str(rect)]
 	var nav: KNav = navs.get(side)
 	if nav == null:
 		nav = KNav.new()
@@ -241,7 +272,7 @@ func _nav_path(side: String, a: Vector3, b: Vector3) -> Array:
 		var g: Variant = party.get("ground_y") if party != null else Callable()
 		# (in the game the server bakes it on a worker and the last mesh answers meanwhile; headless, here and now: a
 		# test steps the fight inside one frame, and the first bake must answer at once)
-		nav.bake(hazards, ruins, g if g is Callable else Callable(), rect, kn, cultures.get(side, ""), NAV_ASYNC and not nav.polys.is_empty())
+		nav.bake(hazards, ruins, g if g is Callable else Callable(), rect, kn, cultures.get(side, ""), NAV_ASYNC and not nav.polys.is_empty(), solids)
 		nav.key = key
 		nav.baked_at = _clock
 	return nav.path(a, b)
@@ -250,8 +281,14 @@ func _nav_path(side: String, a: Vector3, b: Vector3) -> Array:
 ## a walk's legs, each taken round what `side` knows
 func _round_known(from: Vector3, pts: Array, side: String) -> Array:
 	var barred := hazards != null and not hazards.taboos.is_empty() and String(cultures.get(side, "")) != ""
-	if hazards == null or ((known.get(side, {}) as Dictionary).is_empty() and ruins.is_empty() and not barred):
+	if hazards == null or ((known.get(side, {}) as Dictionary).is_empty() and ruins.is_empty() and not barred and solids == null):
 		return pts
+	if solids != null:
+		# (a goal in a house or a wall: the nearest place outside it)
+		var outside: Array = []
+		for p_v0: Variant in pts:
+			outside.append(solids.push_out(p_v0 as Vector3, KTownSolids.PLAN_PAD + 0.05))
+		pts = outside
 	# the side's navigation mesh first: the ground, the ruins' floors and stairs, round what it knows and its taboos
 	var via_nav: Array = []
 	var a0 := from
@@ -279,6 +316,24 @@ func _round_known(from: Vector3, pts: Array, side: String) -> Array:
 		for q_v: Variant in legs:
 			out.append_array(hazards.path(a, q_v as Vector3, known[side]) if not (known.get(side, {}) as Dictionary).is_empty() else [q_v])
 			a = q_v
+	return _clear_legs(from, out) if solids != null else out
+
+
+## the straight legs of a way (no nav to answer) checked against the town's solids: a leg that would cross one goes round
+## its corners; one nothing joins stops short of the solid
+func _clear_legs(from: Vector3, pts: Array) -> Array:
+	var out: Array = []
+	var a := from
+	for p_v: Variant in pts:
+		var b := p_v as Vector3
+		var way := solids.route(a, b)
+		if way.is_empty():
+			var t := solids.segment_hit(a, b, KTownSolids.PLAN_PAD)
+			if t > 0.0:
+				out.append(a.lerp(b, maxf(0.0, t - 0.05)))
+			break
+		out.append_array(way)
+		a = way.back()
 	return out
 
 
@@ -352,6 +407,7 @@ func enlist(m: Node3D, side: String, skill: float = 1.0, stats: Dictionary = {})
 	by_member[m] = f
 	by_brain[br] = f
 	m.set("pose_by", Callable(self, "_pose"))
+	_give_solids(m)
 	# EMP reaches a prosthetic; a machine whole
 	st.status.prosthetics = 0
 	for limb: String in KCombatStats.LIMBS:
@@ -2377,6 +2433,7 @@ func step(dt: float) -> void:
 			m.set("activity", "Fighting" if ai.target != null else "On guard")
 	director.tick(dt)
 	_ease_apart(dt)
+	_keep_out()
 	for f_v3: Variant in fighters:
 		var f3: Dictionary = f_v3
 		var ai3 := f3["ai"] as KCombatAI

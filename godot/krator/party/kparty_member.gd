@@ -19,6 +19,7 @@ const HAND_REACH := 3.2                    # walked by hand: an order on a thing
 
 signal arrived(member: Node3D, then: Dictionary)
 
+var solids: KTownSolids = null          # a fight in a town: its solids (krator/combat/ktown_solids.gd), never stepped into
 var pid := ""
 var who := ""
 var subtitle := ""
@@ -194,6 +195,7 @@ func gait() -> float:
 
 ## one frame. `manual_vel`: the ground velocity asked for by hand, when it is walked by hand
 func step(dt: float, manual_vel: Vector3 = Vector3.ZERO) -> void:
+	var _was := position
 	var vel := Vector3.ZERO
 	if slaved:
 		pass                                 # the haul has placed it and set `moving`
@@ -233,6 +235,9 @@ func step(dt: float, manual_vel: Vector3 = Vector3.ZERO) -> void:
 			moving = true
 	else:
 		moving = false
+	if solids != null and not slaved:
+		# (the last check: a step never ends inside a town's house, wall or furniture; slid along it, or held)
+		position = solids.step_out(_was, position)
 	if not slaved and ground_y.is_valid():
 		position.y = float(ground_y.call(position.x, position.z))
 	rotation = Vector3(0.0, yaw, 0.0)

@@ -1239,6 +1239,52 @@ func build_colliders(parent: Node3D) -> void:
 	stats["colliders"] = n
 
 
+# ------------------------------------------------------------------------------------------------------------ solids
+## kit pieces walked on, not round (a landing stage is a slab), and the camps walked through: no solid
+const WALKED_ON_KEYS := ["et_quay", "et_dock", "et_canal_landing", "et_fish_landing", "et_ferry_landing"]
+var _fight_solids: KTownSolids = null
+
+
+## the town's solids for a fight (krator/combat/ktown_solids.gd), from the records its colliders are built from: every
+## plan lot on its kit piece's footprint (the gate-houses as two blocks either side of their passage), every wall run
+## but the gates', and what a town adds of its own (_more_solids: its furniture records, its modular houses). Built once
+func fight_solids() -> KTownSolids:
+	if _fight_solids != null:
+		return _fight_solids
+	var S := KTownSolids.new()
+	var gates: Array = []
+	S.add_lots(_plan_lots(), func(L: Dictionary) -> Vector3:
+		var key := str(L["key"])
+		if key.begins_with("tn-camp") or key in WALKED_ON_KEYS:
+			return Vector3.ZERO
+		if key == "ds_jabal_bazaar_gate":
+			gates.append(L)
+			return Vector3.ZERO
+		var dims: Dictionary = _kit_dims(str(L.get("kit", default_kit)), key)
+		return Vector3(float(dims.get("w", L.get("w", 8.0))), float(dims.get("d", L.get("d", 8.0))), float(dims.get("h", L.get("h", 6.0)))))
+	for g_v: Variant in gates:
+		var g: Dictionary = g_v
+		var dims: Dictionary = _kit_dims(str(g.get("kit", "dasri")), str(g["key"]))
+		var w := float(dims.get("w", GATE_W))
+		var d := float(dims.get("d", 8.6))
+		var h := float(dims.get("h", 6.0))
+		var ry := float(g.get("ry", 0.0))
+		var y := float(g["y"])
+		var side := (w - 4.4) * 0.5
+		for sgn: float in [-1.0, 1.0]:
+			var off := Vector3((2.2 + side * 0.5) * sgn, 0.0, 0.0).rotated(Vector3.UP, ry)
+			S.add_box("lot:%s:%d" % [str(g["id"]), int(sgn)], "house", Vector2(float(g["x"]) + off.x, float(g["z"]) + off.z), side, d * 0.92, ry, y - 0.3, y + h)
+	S.add_wall_runs(laid.get("wall", []) as Array, WALL_H, 0.9, WALL_BASE * 1.6)
+	_more_solids(S)
+	_fight_solids = S
+	return S
+
+
+## a town's own solids besides its plan's lots and wall (xa_furnish records, modular houses): none here
+func _more_solids(_S: KTownSolids) -> void:
+	pass
+
+
 func _kit_dims(kit: String, key: String) -> Dictionary:
 	if not mats.has("manifest"):
 		var doc: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/kits/kits-manifest.json"))
