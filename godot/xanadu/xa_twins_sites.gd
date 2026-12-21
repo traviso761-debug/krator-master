@@ -220,7 +220,9 @@ func place(p_region: RefCounted, only: Array = []) -> void:
 			"px": F["px"], "stats": {}}
 		records.append(rec)
 		placed["stations"] += 1
-		if defer:
+		# the first look of each kit builds now even when deferring: it makes the shared assets (~4 s in game), a freeze if left
+		# to the gate
+		if defer and _first.has(kit):
 			SiteGate.register_deferred(look, smp.core_box, _build_look.bind(look, sid, kit, smp, rec))
 		else:
 			SiteGate.register(look, smp.core_box)
