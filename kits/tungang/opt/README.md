@@ -12,6 +12,6 @@ Fell-fires (the raider bands, `kits/tungang/PLAN-FELLBANDS.md`, 2026-12-14), dra
 
 - `51r-fg-ff-pieces.js`: ten `fg-ff-*` pieces (fire ring, cellar, sledges, pen, cairn post, gate, featherpost, wrestling ring, Deeds stones, trophies), seeds 9501-9510.
 - `51s-fg-ff-camp.js`: `TG.fg.fellFireRecords` (a band's `KCAMP.fellBand` record laid out as pieces), `TG.fg.fellFireCheck`, `TG.fg.fellFire`.
-- `89f-ff-rows.js`, `91f-ff-sheet.js`, `96f-ff-views.js`: the rows, the three fell-fires on the sheet (world 8530) with their checks, seven "Fell-fires" views.
+- `89f-ff-rows.js`, `91f-ff-sheet.js`, `96f-ff-views.js`: the rows, the three fell-fires on the sheet (world 8530) with their checks, seven "Fell-fires" views. `91f` also has `window._ffExport()`, the fell-fires and legs as data for Godot (`../export_fellfires.py` writes `godot/data/fellgangs/fellfires.json`; `godot/fell_fires.tscn` draws it).
 
 Used by `settlements/nulab` (Step N6: Loj Faiv at Station 5).

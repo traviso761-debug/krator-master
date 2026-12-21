@@ -1,7 +1,7 @@
 # Fellgang raider bands and Wildcat's Pack (BF-08): the plan (proposal, 2026-12-14)
 
-**Status: FB0-FB5 built 2026-12-14** (the owner: "agree with defaults, commence build"; all fourteen defaults taken). See
-section 0. Not done: FB6 (Godot); Skalphorn is not a settlement pin on the scale model (its site and both gorges are probed and recorded in the band records instead).
+**Status: FB0-FB5 built 2026-12-14** (the owner: "agree with defaults, commence build"; all fourteen defaults taken); **FB6
+(Godot) built 2026-12-21**. See section 0. Not done: the Neck and the Notch drawn on their probed ground; Skalphorn is not a settlement pin on the scale model (its site and both gorges are probed and recorded in the band records instead).
 
 ## 0. As built
 
@@ -19,6 +19,16 @@ section 0. Not done: FB6 (Godot); Skalphorn is not a settlement pin on the scale
 - Sites probed on scale model 5.1 (2026-12-14): the Neck at 391,1472 (~2,800 m; the gorge climbs from 1,110 m at the Hall
   to 3,390 m under Skalphorn at 403,1472), the Notch at 376,1515 (a 1,970-2,030 m floor, the east wall 4,000-4,800 m).
   Skalphorn's model height is 3,390 m against the scope's 3,520 m. The sheet still draws both gorges as stand-ins. The leader's shelter `fg-halt-chief` has no def yet and is drawn as a bender.
+- FB6, Godot (2026-12-21, the owner: "continue"). The page exports what it draws: `window._ffExport()` in `91f`, written by
+  `python3 kits/tungang/export_fellfires.py` to `godot/data/fellgangs/fellfires.json` (the three fell-fires and seven legs, each
+  lot with its key, variant, seat height, slot and id, each camp with its ground at 2.5 m, the legs' field at 1.25 m). The
+  pieces go in the tungang pack (`tungang_bundle.py` lists `51r`: 89 pieces; `python3 tools/kit_pack.py --export-glb tungang
+  --variants 4 --out godot/data/kits`). `godot/fell_fires.tscn` (`--camp=<id>`, `--view=overview|fire|gate|road`) draws a
+  camp on its ground through `KratorMultikitCity`, digging the same level pads the page digs (`ground_at`);
+  `godot/tests/fell_fires_test.gd` (6 checks, each with a negative) proves every camp, key, slot and token post is there and
+  every lot seated within 0.3 m. Fixed on the way: `fg-wc-round-room` had no `TG.fg.BOX` row and was seated on NaN (`51s`
+  now falls back to the piece's def). Shots: lavapipe, 2026-12-21. The legs' field and the two gorges are still the sheet's
+  stand-ins.
 - Docs: BF-08 row and new BF-08b/c rows, Wildcat 1,145 in both scopes, `LORE.md` 6.1.
 
 The owner asked (2026-12-14): "let's scope the wildcat's pack and raider
