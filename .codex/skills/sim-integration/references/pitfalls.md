@@ -215,3 +215,8 @@ Each of these hid behind unbounded stores and showed as hunger or empty shops on
 - **A nav test can stall waiting on the navigation map inside a batch** the lane watchdog then kills; rerun it alone
   before treating it as broken. Each two-day audit round costs one to two hours in the queue: make a probe print
   every example line in one run instead of rerunning to see more.
+- **Seats handed out mid-walk** (Erewhon C1, 275 jumps): moving a walker's path end to a seat without retiming the
+  walk snaps the last stretch. Restart the walk from where they stand. A sitter's house seats count as set-down
+  spots for its pantry (I2), and stacked-pair checks skip sitters on different floors.
+- **Empty shots of a town sim**: a scene that starts with the clock stopped draws nobody at a seat; give each shot
+  job `'clock_rate':80`. Drawing people at all needs the git-ignored character bodies and the LFS animation files.
