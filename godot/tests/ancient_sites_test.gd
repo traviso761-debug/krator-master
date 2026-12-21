@@ -174,6 +174,7 @@ func _run() -> void:
 			if not (rn is MeshInstance3D) or not (rn.name.begins_with("Massif_") or rn.name.begins_with("Boulder_") or rn.name.begins_with("Strewn_")):
 				continue
 			tot["rocks"] = int(tot.get("rocks", 0)) + 1
+			tot["rocks_" + id] = int(tot.get("rocks_" + id, 0)) + 1
 			var mi: MeshInstance3D = rn
 			var ab: AABB = mi.global_transform * mi.mesh.get_aabb()
 			var gy := KDelveSpecials.ground(id, ab.get_center().x - S.origin.x, ab.get_center().z - S.origin.z)
@@ -201,7 +202,11 @@ func _run() -> void:
 			if gap > 0.4:
 				tot["dress_float"] = int(tot.get("dress_float", 0)) + 1
 				print("  dress floats: %s %s gap %.2f" % [id, (dd_v as Dictionary)["id"], gap])
-	ok("scanned rocks drawn (massifs, strewn)", int(tot.get("rocks", 0)) > 150, str(tot.get("rocks", 0)))
+	var per := []
+	for k2: String in tot.keys():
+		if k2.begins_with("rocks_"):
+			per.append("%s %d" % [k2.trim_prefix("rocks_"), tot[k2]])
+	ok("scanned rocks drawn (massifs, strewn)", int(tot.get("rocks", 0)) > 150, "%d: %s" % [tot.get("rocks", 0), ", ".join(per)])
 	ok("no scanned rock floats", int(tot.get("rock_float", 0)) == 0, str(tot.get("rock_float", 0)))
 	ok("no scanned rock reaches into a room", int(tot.get("rock_in_room", 0)) == 0, str(tot.get("rock_in_room", 0)))
 	ok("NEG an unknown scan gives nothing", KPH.parts("no_such_rock").is_empty() and KPH.place(Node3D.new(), "no_such_rock", 0, Transform3D.IDENTITY) == null)

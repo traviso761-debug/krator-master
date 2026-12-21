@@ -57,15 +57,15 @@ const GROUND := {"as-stacks": ["snow", 150.0], "as-larder": ["snow", 150.0], "as
 
 # scanned rocks strewn round a site, clear of its cells: [radius range, count, assets, look, min scale, max scale]
 const STREW := {
-	"as-drywell": [[40.0, 140.0], 75, ["namaqualand_boulder_02", "boulder_01", "rock_face_01"], {"tint": Color(0.95, 0.8, 0.68), "dust": 0.7}, 1.6, 5.0],
-	"as-candles": [[40.0, 150.0], 65, ["namaqualand_boulder_02", "boulder_01", "rock_face_01"], {"tint": Color(0.9, 0.78, 0.68), "dust": 0.8}, 1.4, 4.5],
+	"as-drywell": [[40.0, 140.0], 75, ["namaqualand_boulder_02", "boulder_01"], {"tint": Color(0.95, 0.8, 0.68), "dust": 0.7}, 2.5, 9.0],
+	"as-candles": [[40.0, 150.0], 65, ["namaqualand_boulder_02", "boulder_01"], {"tint": Color(0.9, 0.78, 0.68), "dust": 0.8}, 2.0, 8.0],
 	"as-crib": [[60.0, 115.0], 16, ["boulder_01", "namaqualand_boulder_02"], {"tint": Color(0.85, 0.84, 0.82), "dust": 0.3}, 1.0, 2.4],
 	"as-rail": [[50.0, 105.0], 14, ["boulder_01", "namaqualand_boulder_02"], {"tint": Color(0.85, 0.84, 0.82), "dust": 0.3}, 1.0, 2.4],
 	"as-lockup": [[60.0, 120.0], 12, ["boulder_01", "namaqualand_boulder_02"], {"tint": Color(0.85, 0.84, 0.82), "dust": 0.3}, 1.0, 2.2],
 	"as-nest": [[20.0, 120.0], 30, ["rock_moss_set_01"], {"tint": Color(0.9, 0.95, 0.88)}, 0.9, 2.0],
 	"as-stacks": [[70.0, 140.0], 16, ["boulder_01", "namaqualand_boulder_02"], {"tint": Color(0.7, 0.7, 0.74), "snow": 0.85}, 1.2, 3.0],
 	"as-larder": [[70.0, 140.0], 16, ["boulder_01", "namaqualand_boulder_02"], {"tint": Color(0.7, 0.7, 0.74), "snow": 0.85}, 1.2, 3.0],
-	"as-pens": [[60.0, 140.0], 18, ["rock_face_01", "boulder_01", "namaqualand_boulder_02"], {"tint": Color(0.78, 0.76, 0.72)}, 1.2, 3.0],
+	"as-pens": [[60.0, 140.0], 18, ["boulder_01", "namaqualand_boulder_02"], {"tint": Color(0.78, 0.76, 0.72)}, 1.2, 3.0],
 	"as-ward": [[70.0, 130.0], 10, ["boulder_01", "namaqualand_boulder_02"], {"tint": Color(0.85, 0.84, 0.8)}, 1.0, 2.2],
 }
 
@@ -122,7 +122,7 @@ func _strew(S, rr: Array, n: int, assets: Array, look: Dictionary, smin: float, 
 		var lz := sin(a) * rad
 		var asset := str(assets[int(_h(sid, tries * 3 + 2) * float(assets.size())) % assets.size()])
 		# rocks come in groups: a big one and its smaller fellows
-		var sc := lerpf(smin, smax, pow(_h(sid, tries * 5 + 7), 2.0))
+		var sc := lerpf(smin, smax, pow(_h(sid, tries * 5 + 7), 1.5))
 		var part := int(_h(sid, tries * 7 + 3) * 6.0)
 		var ext := KPH.half_extents(asset, part, a, sc)
 		if not _clear_of_cells(S, lx, lz, maxf(ext.x, ext.y)):
