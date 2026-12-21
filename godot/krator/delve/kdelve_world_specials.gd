@@ -74,6 +74,9 @@ const STREW := {
 func _clear_of_cells(S, lx: float, lz: float, r: float) -> bool:
 	for c_v: Variant in (S.site["cells"] as Array):
 		var c: Dictionary = c_v
+		# open ground (a field) takes rocks, away from what lies on it (below); every built cell keeps its margin
+		if str(c.get("kind", "")) == "field" and not bool(c.get("inside", false)):
+			continue
 		var at: Array = c.get("at", [0, 0, 0])
 		var sz: Array = c.get("size", [0, 0, 0])
 		var m := 8.0 + r
@@ -82,6 +85,24 @@ func _clear_of_cells(S, lx: float, lz: float, r: float) -> bool:
 	for r_v: Variant in S.rooms.values():
 		var R: Dictionary = r_v
 		if absf(S.origin.x + lx - float(R["x"])) < float(R["w"]) * 0.5 + 8.0 + r and absf(S.origin.z + lz - float(R["z"])) < float(R["d"]) * 0.5 + 8.0 + r:
+			return false
+	var w := Vector2(S.origin.x + lx, S.origin.z + lz)
+	# the dressing's records (it is placed after the set pieces), the finds, and the ground a guardian holds in a field
+	for d_v: Variant in (S.site.get("dress", []) as Array):
+		var da: Array = (d_v as Dictionary).get("at", [0, 0, 0])
+		if Vector2(float(da[0]), float(da[2])).distance_to(Vector2(lx, lz)) < 6.0 + r:
+			return false
+	for f_v: Variant in S.finds:
+		var fp: Vector3 = (f_v as Dictionary)["pos"]
+		if Vector2(fp.x, fp.z).distance_to(w) < 6.0 + r:
+			return false
+	for g_v: Variant in (S.site.get("guardians", []) as Array):
+		var gc: Dictionary = S.cells.get(str((g_v as Dictionary).get("cell", "")), {})
+		if gc.is_empty():
+			continue
+		var ga: Array = gc.get("at", [0, 0, 0])
+		var gs: Array = gc.get("size", [0, 0, 0])
+		if Vector2(float(ga[0]), float(ga[2])).distance_to(Vector2(lx, lz)) < minf(float(gs[0]), float(gs[2])) * 0.35 + 8.0 + r:
 			return false
 	return ground(str(S.site["id"]), lx, lz) > -0.5
 
