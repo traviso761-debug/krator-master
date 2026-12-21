@@ -180,3 +180,10 @@ Kautoa went from 27% of the people's time walking (and 2060 walks past 150 minut
 
 Open: Valapo's audit (`--town=valapo`); the farm carts and lakatoi in-world; direct walks may cut lots; the HUD line
 still says "caravans"; Nephtos (no site drawing) and the islands' hamlets.
+
+### The Thunderdome (Godot-native, `godot/thunderdome_arena.tscn`, 2026-12-17)
+
+A user of `krator/sim/town/ktown_walk.gd` beside Girder: flights one node per tread on "stair" edges, row lines at deck
+height, edge kinds that split the crowd's ways (`walk`, `stair`) from the fighters' and crews' (`gate`); nobody teleports,
+the fallen are dragged off. Its director (`arena/arena_plan.gd`) is a pure clock with events; crew spans fit half a change.
+Test: `godot/tests/arena/thunderdome_timetable_test.gd -- --scene` (48).

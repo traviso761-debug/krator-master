@@ -1,0 +1,211 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://addons/QZVFX/weapon_status/effects/core/noise.png" id="noise"]
+[ext_resource type="Texture2D" path="res://addons/QZVFX/weapon_status/effects/core/surface.png" id="surface"]
+[ext_resource type="Script" path="res://addons/QZVFX/weapon_status/effects/core/qz_weapon.gd" id="script"]
+[ext_resource type="Texture2D" path="res://addons/QZVFX/weapon_status/effects/core/weapon_cloud.png" id="cloud"]
+[ext_resource type="Shader" path="res://addons/QZVFX/weapon_status/effects/core/weapon_wrap.gdshader" id="wrap"]
+[ext_resource type="Script" path="res://addons/QZVFX/weapon_status/shared/qz_weapon_arcs.gd" id="arcs"]
+[ext_resource type="Shader" path="res://addons/QZVFX/weapon_status/effects/core/weapon_bolt.gdshader" id="bolt"]
+[ext_resource type="Shader" path="res://addons/QZVFX/weapon_status/effects/core/weapon_streak.gdshader" id="streak"]
+[ext_resource type="Shader" path="res://addons/QZVFX/weapon_status/effects/core/weapon_glint.gdshader" id="glint"]
+[ext_resource type="Shader" path="res://addons/QZVFX/weapon_status/effects/core/weapon_ember.gdshader" id="ember"]
+
+[sub_resource type="Curve" id="C_late"]
+_data = [Vector2(0, 1), 0.0, 0.0, 1, 1, Vector2(0.4, 0.85), 0.0, 0.0, 1, 1, Vector2(0.75, 0.35), 0.0, 0.0, 1, 1, Vector2(1, 0), 0.0, 0.0, 1, 1]
+point_count = 4
+
+[sub_resource type="CurveTexture" id="CT_late"]
+curve = SubResource("C_late")
+
+[sub_resource type="Gradient" id="G_life"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(0, 0, 0, 1, 1, 0, 0, 1)
+
+[sub_resource type="GradientTexture1D" id="GT_life"]
+gradient = SubResource("G_life")
+
+[sub_resource type="ShaderMaterial" id="M_streaks"]
+render_priority = 1
+shader = ExtResource("wrap")
+shader_parameter/noise_tex = ExtResource("cloud")
+shader_parameter/style = 1
+shader_parameter/gain = 1.2
+shader_parameter/flow = 3.0
+shader_parameter/fuzz = 0.0
+shader_parameter/rim_power = 2.0
+shader_parameter/streaks = 1.6
+shader_parameter/heat_bias = 0.0
+shader_parameter/soft_edge = 0.0
+shader_parameter/on_mesh = 1
+shader_parameter/shell = 0.007
+shader_parameter/col_core = Color(0.85, 0.93, 1, 1)
+shader_parameter/col_yellow = Color(0.55, 0.78, 1, 1)
+shader_parameter/col_orange = Color(0.3, 0.55, 1, 1)
+shader_parameter/col_red = Color(0.14, 0.24, 0.85, 1)
+shader_parameter/col_deep = Color(0.03, 0.05, 0.25, 1)
+
+[sub_resource type="ShaderMaterial" id="M_arcs"]
+render_priority = 2
+shader = ExtResource("bolt")
+shader_parameter/color = Color(0.3, 0.55, 1, 1)
+shader_parameter/core_color = Color(0.85, 0.93, 1, 1)
+
+[sub_resource type="ParticleProcessMaterial" id="P_sparks"]
+emission_shape = 1
+emission_sphere_radius = 0.2
+direction = Vector3(0, 1, 0)
+spread = 60
+initial_velocity_min = 1
+initial_velocity_max = 2.4
+gravity = Vector3(0, -3, 0)
+damping_min = 8.0
+damping_max = 8.0
+particle_flag_align_y = true
+scale_min = 0.07
+scale_max = 0.16
+color_ramp = SubResource("GT_life")
+lifetime_randomness = 0.3
+
+[sub_resource type="ShaderMaterial" id="M_sparks"]
+render_priority = 1
+shader = ExtResource("streak")
+shader_parameter/grid = 9.0
+shader_parameter/col_hot = Color(0.85, 0.93, 1, 1)
+shader_parameter/col_warm = Color(0.425, 0.665, 1, 1)
+shader_parameter/col_cool = Color(0.14, 0.24, 0.85, 1)
+
+[sub_resource type="QuadMesh" id="Q_sparks"]
+material = SubResource("M_sparks")
+size = Vector2(0.6, 0.6)
+
+[sub_resource type="ParticleProcessMaterial" id="P_zaps"]
+emission_shape = 1
+emission_sphere_radius = 0.2
+direction = Vector3(0, 1, 0)
+spread = 40
+initial_velocity_min = 0
+initial_velocity_max = 0
+gravity = Vector3(0, 0, 0)
+damping_min = 0.5
+damping_max = 0.5
+scale_min = 0.85
+scale_max = 1.15
+color_ramp = SubResource("GT_life")
+lifetime_randomness = 0.3
+
+[sub_resource type="ShaderMaterial" id="M_zaps"]
+render_priority = 1
+shader = ExtResource("glint")
+shader_parameter/grid = 9.0
+shader_parameter/col_core = Color(0.85, 0.93, 1, 1)
+shader_parameter/col_yellow = Color(0.55, 0.78, 1, 1)
+shader_parameter/col_orange = Color(0.3, 0.55, 1, 1)
+shader_parameter/col_red = Color(0.14, 0.24, 0.85, 1)
+shader_parameter/col_deep = Color(0.03, 0.05, 0.25, 1)
+
+[sub_resource type="QuadMesh" id="Q_zaps"]
+material = SubResource("M_zaps")
+size = Vector2(0.09, 0.09)
+
+[sub_resource type="Gradient" id="G_specks"]
+offsets = PackedFloat32Array(0, 0.6, 1)
+colors = PackedColorArray(0.76, 0.885, 1.0, 1, 0.3, 0.55, 1.0, 1, 0.03, 0.05, 0.25, 0)
+
+[sub_resource type="GradientTexture1D" id="GT_specks"]
+gradient = SubResource("G_specks")
+
+[sub_resource type="ParticleProcessMaterial" id="P_specks"]
+emission_shape = 1
+emission_sphere_radius = 0.2
+direction = Vector3(0, 1, 0)
+spread = 60
+initial_velocity_min = 0.3
+initial_velocity_max = 1
+gravity = Vector3(0, -5, 0)
+damping_min = 2.0
+damping_max = 2.0
+metadata/qz_ember = true
+scale_min = 0.7
+scale_max = 1.4
+color_ramp = SubResource("GT_specks")
+scale_curve = SubResource("CT_late")
+lifetime_randomness = 0.3
+
+[sub_resource type="ShaderMaterial" id="M_specks"]
+render_priority = 1
+shader = ExtResource("ember")
+shader_parameter/noise_tex = ExtResource("noise")
+
+[sub_resource type="QuadMesh" id="Q_specks"]
+material = SubResource("M_specks")
+size = Vector2(0.02, 0.02)
+
+[node name="Lightning" type="Node3D"]
+script = ExtResource("script")
+light_energy = 0.0
+light_flicker = 0.0
+palette = "electric"
+fade_in = 0.15
+fade_out = 0.35
+metadata/palette_base = "electric"
+
+[node name="Streaks" type="MeshInstance3D" parent="."]
+visible = false
+material_override = SubResource("M_streaks")
+cast_shadow = 0
+metadata/wrap = "swirl"
+metadata/fit = "mesh"
+metadata/margin = 0.007
+
+[node name="Arcs" type="Node3D" parent="."]
+script = ExtResource("arcs")
+material = SubResource("M_arcs")
+count = 6
+width = 0.03
+step = 0.09
+jitter = 0.012
+
+[node name="Sparks" type="GPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 18
+lifetime = 0.25
+one_shot = false
+explosiveness = 0.0
+fixed_fps = 0
+visibility_aabb = AABB(-4, -4, -4, 8, 8, 8)
+local_coords = false
+process_material = SubResource("P_sparks")
+draw_pass_1 = SubResource("Q_sparks")
+metadata/place = "zone"
+
+[node name="Zaps" type="GPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 8
+lifetime = 0.15
+one_shot = false
+explosiveness = 0.0
+fixed_fps = 0
+visibility_aabb = AABB(-4, -4, -4, 8, 8, 8)
+local_coords = false
+process_material = SubResource("P_zaps")
+draw_pass_1 = SubResource("Q_zaps")
+metadata/qz_lux = 1
+metadata/place = "zone"
+
+[node name="Specks" type="GPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 14
+lifetime = 0.5
+one_shot = false
+explosiveness = 0.0
+fixed_fps = 0
+visibility_aabb = AABB(-4, -4, -4, 8, 8, 8)
+local_coords = false
+process_material = SubResource("P_specks")
+draw_pass_1 = SubResource("Q_specks")
+metadata/place = "zone"
+

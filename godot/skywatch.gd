@@ -18,6 +18,8 @@ const SkywatchTownBuilder := preload("res://skywatch/sw_town_builder.gd")
 const SkywatchEyepieceCanvas := preload("res://skywatch/sw_eyepiece_canvas.gd")
 const KratorUnderwaterFx := preload("res://krator/underwater_fx.gd")
 const KratorInteractPrompt := preload("res://krator/interact_prompt.gd")
+const KI := preload("res://krator/interact/kinteract.gd")
+const KInput := preload("res://krator/interact/kinput.gd")
 const KratorSimCrowdScript := preload("res://krator/sim_crowd.gd")
 const KratorNpcTalk := preload("res://krator/npc_talk.gd")
 const SkywatchSimLayerScript := preload("res://skywatch/sw_sim_layer.gd")
@@ -80,6 +82,7 @@ var _atm_clock: float = 0.0
 var _active_lights_count: int = 0
 var _underwater_fx: Node = null
 var _interact_hud: CanvasLayer = null
+var _picker: RefCounted = null
 var sim_crowd: Node3D = null
 var sim_layer: Node3D = null
 var polities: KSimWorldPolities = null
@@ -380,6 +383,7 @@ func _load_step(id: String) -> void:
 			_register_pois_and_eyepieces()
 			_setup_ui()
 			_setup_reticle_overlay()
+			KInput.ensure()   # the action map (k_interact: E, or X on a pad)
 			_interact_hud = KratorInteractPrompt.new()
 			_interact_hud.suppressed = _cli_hide_ui
 			add_child(_interact_hud)
@@ -2272,127 +2276,167 @@ func _notification(what: int) -> void:
 		_set_drag_mouse_capture(false)
 
 
-func _pick_best_e_interaction() -> Dictionary:
+## THE [E] PICKER on the interaction contract (krator/interact/kinteract.gd, 2026-12-17): a provider for each kind, with the
+## scores it had (a door, a telescope, a talkable NPC, the moot's barter slabs, a store, a hero station), and any
+## KInteractable node beside them; the lowest score wins. A candidate keeps its old fields (door, station_idx, npc, ...)
+func _e_picker() -> RefCounted:
+	if _picker != null:
+		return _picker
+	_picker = KI.Picker.new()
+	_picker.add("door", _cand_door)
+	_picker.add("telescope", _cand_telescope)
+	_picker.add("npc", _cand_npc)
+	_picker.add("moot_slab", _cand_moot)
+	_picker.add("store", _cand_store)
+	_picker.add("hero_station", _cand_hero_station)
+	_picker.add("nodes", KI.nodes_provider(get_tree()))
+	return _picker
+
+
+func _e_ctx() -> Dictionary:
 	if cam == null:
 		return {}
 	var viewer_p: Vector3 = walker.global_position if (walk_mode and walker != null) else cam.global_position
-	var ro: Vector3 = cam.global_position
-	var rd: Vector3 = -cam.global_transform.basis.z
-	var fwd_xz: Vector2 = Vector2(rd.x, rd.z).normalized() if Vector2(rd.x, rd.z).length_squared() > 1e-4 else Vector2.ZERO
-
-	var best: Dictionary = {}
-	var best_score: float = INF
-
 	var vp_sz: Vector2 = get_viewport().get_visible_rect().size
 	var center_hit: Dictionary = _raycast_screen(vp_sz * 0.5) if vp_sz.x > 8.0 else {}
-	var center_col: Object = center_hit.get("collider", null)
-	var center_dist: float = ro.distance_to(center_hit["position"] as Vector3) if not center_hit.is_empty() else INF
+	if not center_hit.is_empty():
+		center_hit["dist"] = cam.global_position.distance_to(center_hit["position"] as Vector3)
+	return KI.ctx(viewer_p, -cam.global_transform.basis.z, center_hit, {"hud": _interact_hud, "ro": cam.global_position})
 
-	# 1. Door candidate (direct center-ray hit OR forward/close proximity)
-	if center_col is Node and (center_col as Node).has_meta("krator_door_entry") and center_dist <= 3.9:
-		var d_hit_ent: Dictionary = (center_col as Node).get_meta("krator_door_entry")
-		var d_sc_hit: float = center_dist - 1.55
-		if d_sc_hit < best_score:
-			best_score = d_sc_hit
-			best = {"kind": "door", "door": d_hit_ent}
+
+func _pick_best_e_interaction() -> Dictionary:
+	var c := _e_ctx()
+	return {} if c.is_empty() else _e_picker().pick(c)
+
+
+func _sw_cand(kind: String, sc: float, prompt: String, sub: String, extra: Dictionary) -> Dictionary:
+	var rec := KI.cand(kind, sc, prompt, sub, Callable(), extra)
+	rec["act"] = func(_c: Dictionary) -> bool: return _execute_pick(rec)
+	return rec
+
+
+func _cand_door(c: Dictionary) -> Dictionary:
+	var viewer_p: Vector3 = c["viewer"]
+	var hit := KI.ray_meta(c, "krator_door_entry", 3.9)
+	var dent: Dictionary = {}
+	var sc := INF
+	if hit != null:
+		dent = hit.get_meta("krator_door_entry")
+		sc = float(c["center_dist"]) - 1.55
 	else:
-		var near_d: Dictionary = KratorKitDoors.find_nearest(door_rig, viewer_p + Vector3(0.0, 1.0, 0.0), 3.8, ro, rd)
-		if not near_d.is_empty():
-			var dp: Vector3 = KratorKitDoors.door_world_pos(near_d)
-			if absf(dp.y - (viewer_p.y + 1.0)) <= 2.7:
-				var to_d := Vector2(dp.x - viewer_p.x, dp.z - viewer_p.z)
-				var d_door := to_d.length()
-				if d_door <= 3.8:
-					var dot_d := (to_d / d_door).dot(fwd_xz) if (d_door > 0.25 and fwd_xz != Vector2.ZERO) else 1.0
-					if dot_d > 0.12 or d_door < 1.35:
-						var behind_pen: float = 1.25 if dot_d < -0.15 else 0.0
-						var d_sc := d_door - 1.35 * maxf(0.0, dot_d) + behind_pen
-						if d_sc < best_score:
-							best_score = d_sc
-							best = {"kind": "door", "door": near_d}
+		var near_d: Dictionary = KratorKitDoors.find_nearest(door_rig, viewer_p + Vector3(0.0, 1.0, 0.0), 3.8, c["ro"], c["ray_dir"])
+		if near_d.is_empty():
+			return {}
+		var dp: Vector3 = KratorKitDoors.door_world_pos(near_d)
+		if absf(dp.y - (viewer_p.y + 1.0)) > 2.7:
+			return {}
+		var fd := KI.facing(c, dp)
+		if fd.x > 3.8 or not (fd.y > 0.12 or fd.x < 1.35):
+			return {}
+		dent = near_d
+		sc = KI.score(fd.x, fd.y, 1.35, 1.25 if fd.y < -0.15 else 0.0)
+	var is_open_d: bool = float(dent.get("target", 0.0)) > 0.5
+	return _sw_cand("door", sc, "Close Door" if is_open_d else "Open Door", str(dent.get("building_name", "")).replace("_", " "), {"door": dent})
 
-	# 2. Walk-up Telescope candidate
-	if walk_mode:
-		var t_idx: int = find_nearest_telescope_station(viewer_p, 3.8, 3.2)
-		if t_idx >= 0:
-			var twp: Vector3 = (eyepiece_stations[t_idx] as Dictionary).get("walk_pos", Vector3.ZERO) as Vector3
-			var to_t := Vector2(twp.x - viewer_p.x, twp.z - viewer_p.z)
-			var d_tel := to_t.length()
-			var dot_t := (to_t / d_tel).dot(fwd_xz) if (d_tel > 0.35 and fwd_xz != Vector2.ZERO) else 1.0
-			if dot_t > 0.08 or d_tel < 1.45:
-				var t_sc := d_tel - 1.15 * maxf(0.0, dot_t)
-				if t_sc < best_score:
-					best_score = t_sc
-					best = {"kind": "telescope", "station_idx": t_idx}
 
-	# 3. Talkable NPC candidate (requires looking toward NPC within ~65 deg cone, or direct center-ray hit)
-	if _npc_talk != null:
-		if center_col is Node and (center_col as Node).has_meta("krator_talk_npc") and center_dist <= 3.7:
-			var npc_id_hit: String = str((center_col as Node).get_meta("krator_talk_npc"))
-			var npc_hit_e: Dictionary = _npc_talk.get_npc_by_id(npc_id_hit)
-			if not npc_hit_e.is_empty():
-				var n_sc_hit: float = center_dist - 1.45
-				if n_sc_hit < best_score:
-					best_score = n_sc_hit
-					best = {"kind": "npc", "npc": npc_hit_e}
-		else:
-			var near_npc: Dictionary = _npc_talk.find_nearest_talkable(viewer_p, 3.2, rd, 0.42)
-			if not near_npc.is_empty():
-				var n_actor := near_npc.get("actor") as Node3D
-				if n_actor != null and is_instance_valid(n_actor):
-					var ap: Vector3 = n_actor.global_position
-					var to_n := Vector2(ap.x - viewer_p.x, ap.z - viewer_p.z)
-					var d_npc := to_n.length()
-					var dot_n := (to_n / d_npc).dot(fwd_xz) if (d_npc > 0.25 and fwd_xz != Vector2.ZERO) else 1.0
-					var n_sc := d_npc - 0.75 * maxf(0.0, dot_n) + 0.40
-					if n_sc < best_score:
-						best_score = n_sc
-						best = {"kind": "npc", "npc": near_npc}
+func _cand_telescope(c: Dictionary) -> Dictionary:
+	if not walk_mode:
+		return {}
+	var t_idx: int = find_nearest_telescope_station(c["viewer"], 3.8, 3.2)
+	if t_idx < 0:
+		return {}
+	var stn: Dictionary = eyepiece_stations[t_idx] as Dictionary
+	var viewer_p: Vector3 = c["viewer"]
+	var twp: Vector3 = stn.get("walk_pos", Vector3.ZERO) as Vector3
+	var to_t := Vector2(twp.x - viewer_p.x, twp.z - viewer_p.z)
+	var d_tel := to_t.length()
+	var f: Vector2 = c["fwd_xz"]
+	var dot_t := (to_t / d_tel).dot(f) if (d_tel > 0.35 and f != Vector2.ZERO) else 1.0
+	if not (dot_t > 0.08 or d_tel < 1.45):
+		return {}
+	return _sw_cand("telescope", KI.score(d_tel, dot_t, 1.15), "Look through %s" % str(stn["name"]), str(_cached_moon_rep.get("summary", "")), {"station_idx": t_idx})
 
-	# 4. Equinox Silent Moot White-Quartz Barter Cairn (`Mೌna-Santhai`)
-	if sim_layer != null and sim_layer.has_method("is_moot_active") and bool(sim_layer.call("is_moot_active")):
-		if center_col is Node and (center_col as Node).has_meta("krator_piece_record") and center_dist <= 4.4:
-			var crec: Dictionary = (center_col as Node).get_meta("krator_piece_record") as Dictionary
-			if crec.has("sim_moot_slab_idx"):
-				var m_sc: float = center_dist - 1.50
-				if m_sc < best_score:
-					best_score = m_sc
-					best = {"kind": "moot_slab", "slab_idx": int(crec["sim_moot_slab_idx"])}
-		var slabs_arr: Array = sim_layer.get("moot_slabs") as Array
-		for si_m: int in range(slabs_arr.size()):
-			var sl_m: Dictionary = slabs_arr[si_m] as Dictionary
-			var sp_m: Vector3 = sl_m["pos"] as Vector3
-			var d_m: float = viewer_p.distance_to(sp_m)
-			if d_m <= 3.6 and d_m < best_score:
-				best_score = d_m
-				best = {"kind": "moot_slab", "slab_idx": si_m}
 
-	# 5. A store within reach (a bin, a sack, a jar of someone's): taking from it is theft, and may be seen
-	if walk_mode and sim_layer != null and sim_layer.has_method("nearest_storage"):
-		var st_i: int = int(sim_layer.call("nearest_storage", viewer_p, Vector3(rd.x, 0.0, rd.z)))
-		if st_i >= 0:
-			var sp_s: Vector3 = ((sim_layer.get("storage_containers") as Array)[st_i] as Dictionary)["pos"] as Vector3
-			# (after a door, a telescope or a person at the same distance: those are what one most often means by E)
-			var s_sc: float = Vector2(sp_s.x - viewer_p.x, sp_s.z - viewer_p.z).length() + 0.6
-			if s_sc < best_score:
-				best_score = s_sc
-				best = {"kind": "store", "store_idx": st_i}
+func _cand_npc(c: Dictionary) -> Dictionary:
+	if _npc_talk == null:
+		return {}
+	var ne: Dictionary = {}
+	var sc := INF
+	if c.get("center_col") is Node and (c["center_col"] as Node).has_meta("krator_talk_npc") and float(c["center_dist"]) <= 3.7:
+		ne = _npc_talk.get_npc_by_id(str((c["center_col"] as Node).get_meta("krator_talk_npc")))
+		sc = float(c["center_dist"]) - 1.45
+	else:
+		ne = _npc_talk.find_nearest_talkable(c["viewer"], 3.2, c["ray_dir"], 0.42)
+		if ne.is_empty():
+			return {}
+		var n_actor := ne.get("actor") as Node3D
+		if n_actor == null or not is_instance_valid(n_actor):
+			return {}
+		var fd := KI.facing(c, n_actor.global_position)
+		sc = KI.score(fd.x, fd.y, 0.75, 0.40)
+	if ne.is_empty():
+		return {}
+	return _sw_cand("npc", sc, "Talk to %s" % str(ne.get("talk_name", ne.get("label", "Astrologer"))), str(ne.get("label", "")), {"npc": ne})
 
-	# 6. Animated Hero Stations (`jj_companion_bell_escapement_rig`, `jj_kauntavan_block_press_rig`)
-	if citadel_builder != null and not citadel_builder.hero_stations.is_empty():
-		var near_hs: Node3D = KratorHeroStationRigScript.find_nearest_interactable(citadel_builder.hero_stations, viewer_p, 3.8, fwd_xz)
-		if near_hs != null:
-			var hs_pos: Vector3 = near_hs.global_position if near_hs.is_inside_tree() else near_hs.position
-			var hs_sc: float = viewer_p.distance_to(hs_pos) - 0.5
-			if hs_sc < best_score:
-				best_score = hs_sc
-				best = {"kind": "hero_station", "rig": near_hs}
 
-	return best
+func _moot_cand(slab_idx: int, sc: float) -> Dictionary:
+	var m_st: Dictionary = sim_layer.call("get_moot_slab_state", slab_idx) as Dictionary
+	return _sw_cand("moot_slab", sc, "Silent Barter — %s" % str(m_st.get("title", "Quartz Cairn")), "%.0f %s for %.0f %s" % [
+		float(m_st.get("offer_qty", 1.0)), str(m_st.get("offer_label", "")), float(m_st.get("ask_qty", 1.0)), str(m_st.get("ask_label", ""))],
+		{"slab_idx": slab_idx})
+
+
+## the Equinox Silent Moot's white-quartz barter cairns, while the moot runs
+func _cand_moot(c: Dictionary) -> Array:
+	var out: Array = []
+	if sim_layer == null or not sim_layer.has_method("is_moot_active") or not bool(sim_layer.call("is_moot_active")):
+		return out
+	var hit := KI.ray_meta(c, "krator_piece_record", 4.4)
+	if hit != null:
+		var crec: Dictionary = hit.get_meta("krator_piece_record") as Dictionary
+		if crec.has("sim_moot_slab_idx"):
+			out.append(_moot_cand(int(crec["sim_moot_slab_idx"]), float(c["center_dist"]) - 1.50))
+	var slabs_arr: Array = sim_layer.get("moot_slabs") as Array
+	var viewer_p: Vector3 = c["viewer"]
+	for si_m: int in range(slabs_arr.size()):
+		var d_m: float = viewer_p.distance_to((slabs_arr[si_m] as Dictionary)["pos"] as Vector3)
+		if d_m <= 3.6:
+			out.append(_moot_cand(si_m, d_m))
+	return out
+
+
+## a store within reach (a bin, a sack, a jar of someone's): taking from it is theft, and may be seen. After a door, a
+## telescope or a person at the same distance: those are what one most often means by E
+func _cand_store(c: Dictionary) -> Dictionary:
+	if not walk_mode or sim_layer == null or not sim_layer.has_method("nearest_storage"):
+		return {}
+	var rd: Vector3 = c["ray_dir"]
+	var viewer_p: Vector3 = c["viewer"]
+	var st_i: int = int(sim_layer.call("nearest_storage", viewer_p, Vector3(rd.x, 0.0, rd.z)))
+	if st_i < 0:
+		return {}
+	var sp_s: Vector3 = ((sim_layer.get("storage_containers") as Array)[st_i] as Dictionary)["pos"] as Vector3
+	var tp: Dictionary = sim_layer.call("get_take_prompt", st_i) as Dictionary
+	return _sw_cand("store", Vector2(sp_s.x - viewer_p.x, sp_s.z - viewer_p.z).length() + 0.6, str(tp.get("action", "")), str(tp.get("sub", "")), {"store_idx": st_i})
+
+
+## the animated hero stations (`jj_companion_bell_escapement_rig`, `jj_kauntavan_block_press_rig`)
+func _cand_hero_station(c: Dictionary) -> Dictionary:
+	if citadel_builder == null or citadel_builder.hero_stations.is_empty():
+		return {}
+	var near_hs: Node3D = KratorHeroStationRigScript.find_nearest_interactable(citadel_builder.hero_stations, c["viewer"], 3.8, c["fwd_xz"])
+	if near_hs == null:
+		return {}
+	var hs_pos: Vector3 = near_hs.global_position if near_hs.is_inside_tree() else near_hs.position
+	return _sw_cand("hero_station", (c["viewer"] as Vector3).distance_to(hs_pos) - 0.5, str(near_hs.get("prompt")), str(near_hs.get("title")), {"rig": near_hs})
 
 
 func _execute_best_e_interaction() -> bool:
-	var pick: Dictionary = _pick_best_e_interaction()
+	var c := _e_ctx()
+	return false if c.is_empty() else _e_picker().interact(c)
+
+
+func _execute_pick(pick: Dictionary) -> bool:
 	var kind: String = str(pick.get("kind", ""))
 	var viewer_p: Vector3 = walker.global_position if (walk_mode and walker != null) else cam.global_position
 	if kind == "door":
@@ -3159,33 +3203,7 @@ func _process(dt: float) -> void:
 			_near_telescope_idx = find_nearest_telescope_station(walker.global_position, 3.8, 3.2)
 			if _interact_hud != null and not suppress_hud:
 				var best_e: Dictionary = _pick_best_e_interaction()
-				var ekind: String = str(best_e.get("kind", ""))
-				if ekind == "door":
-					var near_d: Dictionary = best_e["door"] as Dictionary
-					var is_open_d: bool = float(near_d.get("target", 0.0)) > 0.5
-					var b_nm: String = str(near_d.get("building_name", "")).replace("_", " ")
-					_interact_hud.set_prompt("Close Door" if is_open_d else "Open Door", b_nm)
-				elif ekind == "telescope":
-					var stn_d: Dictionary = eyepiece_stations[int(best_e["station_idx"])] as Dictionary
-					_interact_hud.set_prompt("Look through %s" % str(stn_d["name"]), str(moon_rep["summary"]))
-				elif ekind == "moot_slab" and sim_layer != null:
-					var m_st: Dictionary = sim_layer.call("get_moot_slab_state", int(best_e["slab_idx"])) as Dictionary
-					_interact_hud.set_prompt("Silent Barter — %s" % str(m_st.get("title", "Quartz Cairn")), "%.0f %s for %.0f %s" % [
-						float(m_st.get("offer_qty", 1.0)), str(m_st.get("offer_label", "")),
-						float(m_st.get("ask_qty", 1.0)), str(m_st.get("ask_label", ""))
-					])
-				elif ekind == "store" and sim_layer != null:
-					var tp: Dictionary = sim_layer.call("get_take_prompt", int(best_e["store_idx"])) as Dictionary
-					_interact_hud.set_prompt(str(tp.get("action", "")), str(tp.get("sub", "")))
-				elif ekind == "npc":
-					var near_npc_sw: Dictionary = best_e["npc"] as Dictionary
-					_interact_hud.set_prompt("Talk to %s" % str(near_npc_sw.get("talk_name", near_npc_sw.get("label", "Astrologer"))), str(near_npc_sw.get("label", "")))
-				elif ekind == "hero_station":
-					var hs_p: Node3D = best_e["rig"] as Node3D
-					if hs_p != null and is_instance_valid(hs_p):
-						_interact_hud.set_prompt(str(hs_p.get("prompt")), str(hs_p.get("title")))
-				else:
-					_interact_hud.set_prompt("")
+				_interact_hud.set_prompt(str(best_e.get("prompt", "")), str(best_e.get("sub", "")), KInput.glyph("k_interact"))
 	else:
 		_near_telescope_idx = -1
 		if _interact_hud != null:

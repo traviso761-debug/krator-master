@@ -9,6 +9,7 @@ const STILL_SHADER := preload("res://shaders/water_still.gdshader")
 const XaPbrMaterials := preload("res://xanadu/xa_pbr_materials.gd")
 const XaInteriorBuilder := preload("res://xanadu/xa_interior_builder.gd")
 const XaFurnish := preload("res://xanadu/xa_furnish.gd")
+const XaStreetTimes := preload("res://xanadu/xa_street_times.gd")
 const COL := "catalog-props"
 ## the market square's middle and the Great Caravan Halt (er_sim_layer's er.square and er.halt), with their sim spots
 const SQUARE := Vector2(0.0, 42.0)
@@ -30,6 +31,9 @@ const PROP_KEYS := [
 ]
 
 var loader: KratorVehiclesLoader = null
+var ways: Array = []          # the laid plan's ways (the dressed street's: XaFurnish.STREET_WAYS)
+var sim: Node = null          # the town's sim: the stalls' goods and the shops' hours (XaStreetTimes)
+var street_times: Node = null
 var stats := {"halls": 0, "pieces": 0, "box_colliders": 0, "trimesh_colliders": 0, "missing": []}
 
 
@@ -228,6 +232,8 @@ func _furnish(root: Node3D, ground: RefCounted, lots: Array, hand: Array, trade:
 	var recs: Array = []
 	var dropped := 0
 	var rooms := 0
+	var lamps: Array = []
+	var lamp_rooms: Array = []
 	for L_v: Variant in lots:
 		var fp: Dictionary = XaFurnish.plan_lot(L_v)
 		if (fp["records"] as Array).is_empty():
@@ -235,6 +241,14 @@ func _furnish(root: Node3D, ground: RefCounted, lots: Array, hand: Array, trade:
 		rooms += 1
 		recs.append_array(fp["records"])
 		dropped += (fp["dropped"] as Array).size()
+		if fp.has("lamps"):
+			lamps.append_array(fp["lamps"])
+			lamp_rooms.append(_lamp_room(L_v, fp["room"]))
+	# the street (XaFurnish.plan_streets: the square, the halt, the shrines' yards and the dressed avenue): its posts'
+	# lanterns join the rooms' lamps in the one pool
+	var st: Dictionary = XaFurnish.plan_streets(lots, ground, SQUARE, HALT, SIM_SPOTS, ways, XaFurnish.STREET_WAYS)
+	lamps.append_array(st["lamps"])
+	_light_rooms(root, lamps, lamp_rooms)
 	# the halls: their programs kept off the hand-laid pieces, the pools and the trade goods
 	var taken: Array = []
 	for r_v: Variant in hand:
@@ -255,8 +269,35 @@ func _furnish(root: Node3D, ground: RefCounted, lots: Array, hand: Array, trade:
 		dropped += (hp["dropped"] as Array).size()
 	var fz := XaFurnish.new()
 	fz.draw(root, recs, "XaFurniture", false, 60.0)
-	var st: Dictionary = XaFurnish.plan_streets(lots, ground, SQUARE, HALT, SIM_SPOTS)
-	fz.draw(root, st["records"], "XaStreetProps", true, 160.0)
+	# a group a node (its `when`), shown or hidden whole by XaStreetTimes (M1); the stalls' goods from the sim
+	var by_when := {}
+	for r_v: Variant in (st["records"] as Array):
+		var w := str((r_v as Dictionary).get("when", ""))
+		if not by_when.has(w):
+			by_when[w] = []
+		(by_when[w] as Array).append(r_v)
+	street_times = XaStreetTimes.new()
+	street_times.name = "XaStreetTimes"
+	street_times.set("sim", sim)
+	var n: Node = root
+	while n != null and street_times.get("sky") == null:
+		var sk: Variant = n.get("sky")
+		if sk is Node:
+			street_times.set("sky", sk)
+		n = n.get_parent()
+	root.add_child(street_times)
+	var wk: Array = by_when.keys()
+	wk.sort()
+	for w: String in wk:
+		var gn: Node3D = fz.draw(root, by_when[w], "XaStreetProps" if w == "" else "XaStreet_" + w.validate_node_name(), true, 160.0)
+		if gn != null and w != "":
+			street_times.call("add_group", w, gn)
+	street_times.call("setup_goods", root, st["goods"])
+	street_times.call("refresh")
+	stats["street_groups"] = (street_times.get("stats") as Dictionary)["groups"]
+	stats["street_goods"] = street_times.get("stats")
+	stats["street_fronts"] = st["fronts"]
+	stats["street_lamps"] = (st["lamps"] as Array).size()
 	stats["furnished_rooms"] = rooms
 	stats["furniture"] = recs.size()
 	stats["furniture_dropped"] = dropped
@@ -268,6 +309,38 @@ func _furnish(root: Node3D, ground: RefCounted, lots: Array, hand: Array, trade:
 	stats["pieces"] += int(fz.stats["pieces"])
 	stats["records"] = recs
 	stats["street_records"] = st["records"]
+
+
+## a composed room as the lamp pool's room record: its box in the lot's frame (a poly with the lot's inverse transform),
+## its door on the lot's front
+static func _lamp_room(L: Dictionary, R: Dictionary) -> Dictionary:
+	var ib: Array = R["box"]
+	var xf := Transform3D(Basis(Vector3.UP, float(L.get("ry", 0.0))), Vector3(float(L["x"]), float(L.get("y", 0.0)), float(L["z"])))
+	var door := xf * Vector3(0.0, float(ib[1]) + 1.0, float(L.get("d", 16.0)) * 0.5)
+	return {"id": str(R["id"]), "poly": [[ib[0], ib[2]], [ib[3], ib[2]], [ib[3], ib[5]], [ib[0], ib[5]]],
+		"y0": float(ib[1]) - 0.3, "y1": float(R.get("ceil", float(ib[1]) + 3.0)) + 0.6, "inv_xf": xf.affine_inverse(),
+		"center": xf * Vector3((float(ib[0]) + float(ib[3])) * 0.5, float(ib[1]) + 1.5, (float(ib[2]) + float(ib[5])) * 0.5),
+		"doors": [[door.x, door.y, door.z]], "portals": []}
+
+
+## the composed rooms' lamps (XaFurnish.LAMPS) lit by the shared pool (krator/lamp_pool.gd: 48 lights moved to the lit
+## lamps nearest the eye, a room's lamps only seen from in it or by its door); the pool reads the scene's sky clock.
+## XA_ROOM_LAMPS=0 leaves them unlit (the frame-cost comparison)
+func _light_rooms(root: Node3D, lamps: Array, lamp_rooms: Array) -> void:
+	stats["room_lamps"] = lamps.size()
+	if lamps.is_empty() or OS.get_environment("XA_ROOM_LAMPS") == "0":
+		return
+	var pool := KratorLampPool.new()
+	pool.name = "RoomLampPool"
+	pool.lamps = lamps
+	pool.rooms = lamp_rooms
+	var n: Node = root
+	while n != null and pool.hour_node == null:
+		var sk: Variant = n.get("sky")
+		if sk is Node:
+			pool.hour_node = sk
+		n = n.get_parent()
+	root.add_child(pool)
 
 
 func _box_collider(body: StaticBody3D, basis: Basis, center: Vector3, size: Vector3) -> void:

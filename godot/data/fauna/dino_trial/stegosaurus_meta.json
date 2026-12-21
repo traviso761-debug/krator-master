@@ -1,0 +1,101 @@
+{
+ "name": "stegosaurus",
+ "scale_to_m": 0.3903963622734798,
+ "source_extent_m": [
+  1.837,
+  9.0,
+  4.145
+ ],
+ "source": "Stegosaurus.fbx",
+ "materials": {
+  "LightBrown": {
+   "faces": 194,
+   "mean_pos01": [
+    0.5,
+    0.34,
+    0.13
+   ],
+   "mean_nz": -0.3
+  },
+  "DarkBrown": {
+   "faces": 542,
+   "mean_pos01": [
+    0.5,
+    0.37,
+    0.34
+   ],
+   "mean_nz": 0.22
+  },
+  "Brown": {
+   "faces": 416,
+   "mean_pos01": [
+    0.5,
+    0.51,
+    0.55
+   ],
+   "mean_nz": 0.1
+  }
+ },
+ "clips": [
+  "Armature|Armature|Stegosaurus_Attack",
+  "Armature|Armature|Stegosaurus_Death",
+  "Armature|Armature|Stegosaurus_Idle",
+  "Armature|Armature|Stegosaurus_Jump",
+  "Armature|Armature|Stegosaurus_Run",
+  "Armature|Armature|Stegosaurus_Walk"
+ ],
+ "tris": {
+  "asis": 2290,
+  "LOD0": 12000,
+  "LOD1": 5498,
+  "LOD2": 2282
+ },
+ "ngons": 54,
+ "creases": {
+  "hard": 557,
+  "material_seams": 186,
+  "head": 77
+ },
+ "uv_fill_before": [
+  0.986,
+  0.993
+ ],
+ "eyes": {
+  "pos01": [
+   0.041,
+   0.402
+  ],
+  "r_m": 0.03,
+  "seated_m": [
+   [
+    0.155,
+    -2.6277,
+    1.6247
+   ],
+   [
+    -0.155,
+    -2.6277,
+    1.6247
+   ]
+  ],
+  "tris": 576
+ },
+ "maps": {
+  "baked": 2048,
+  "albedo_normal": 1024,
+  "orm": 512
+ },
+ "times_s": {
+  "asis_export": 1.1,
+  "cage": 1.7,
+  "lods": 3.5,
+  "eyes": 3.9,
+  "bake_alb": 10.3,
+  "bake_sty": 14.3,
+  "bake_rgh": 19.7,
+  "bake_nrm": 24.4,
+  "bake_ao": 83.8,
+  "maps": 86.9,
+  "care_export": 88.2
+ }
+}

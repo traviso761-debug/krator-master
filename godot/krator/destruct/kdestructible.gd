@@ -528,6 +528,7 @@ func _fire_step(dt: float, fire: KFireFX) -> void:
 				s["burning"] = false
 				s["burnt"] = true
 				_fire_off(i)
+				_to_ash(i)
 		elif heat > 0.0:
 			s["char"] = minf(0.6, float(s["char"]) + heat * gm * 0.02)
 		_look(i, heat)
@@ -535,9 +536,32 @@ func _fire_step(dt: float, fire: KFireFX) -> void:
 			_break(i, "fire", Vector3(0.0, 0.3, 0.0))
 
 
+## a burnt-out chunk goes to ash (KBurnFx, krator/fx/burn_fx.gd; KFxSwitch "burn"): its char overlay gives way to the
+## burn's char, the cracks and embers in it dying over a few seconds to grey ash. Look only; at most ASH_MAX at once
+const ASH_MAX := 24
+static var _ashing := 0
+
+
+func _to_ash(i: int) -> void:
+	if not looks or not KFxSwitch.on("burn") or _ashing >= ASH_MAX:
+		return
+	var node := st[i]["node"] as GeometryInstance3D
+	if node == null or not node.is_inside_tree() or node.has_meta(KBurnFx.META):
+		return
+	node.material_overlay = null
+	_ashing += 1
+	var tw := KBurnFx.burn(node, 6.0, {"from": 0.72, "to": 1.0, "crumble": 0.03, "seed": float(i % 53) * 1.3})
+	if tw != null:
+		tw.tween_callback(func() -> void: _ashing -= 1)
+	else:
+		_ashing -= 1
+
+
 ## its char and embers (a ShaderMaterial of its own once it has any)
 func _look(i: int, heat: float) -> void:
 	var s: Dictionary = st[i]
+	if (s["node"] as Node).has_meta(KBurnFx.META):
+		return   # gone to ash under KBurnFx
 	if float(s["char"]) <= 0.0 and heat <= 0.0 and s["overlay"] == null:
 		return
 	if s["overlay"] == null:
@@ -558,6 +582,8 @@ func _break(i: int, cause: String, vel: Vector3) -> void:
 	s["cause"] = cause
 	s["burning"] = false
 	_fire_off(i)
+	if cause == "fire":
+		_to_ash(i)   # what the fire brought down goes to ash as it lies
 	_drop_proxies(i)
 	history.append({"t": _t, "id": chunks[i]["id"], "cause": cause})
 	# (a piece that falls shows every break face it has; the chunks still standing beside it show theirs toward it)

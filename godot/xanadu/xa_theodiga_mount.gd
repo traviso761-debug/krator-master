@@ -6,14 +6,22 @@ extends RefCounted
 ## tree. The town stands in the dam frame (the levels' holder: the dam's foot and turn, scale 1), on the bench where
 ## settlements/theodiga/world/lay_town.js laid it; its seat is the bake's ground (town-ground.bin), not a table height.
 const XaTown := preload("res://xanadu/xa_theodiga_town.gd")
+const XaFields := preload("res://xanadu/xa_fields.gd")
+const XaBridges := preload("res://xanadu/xa_bridges.gd")
 const TABLE := "res://data/xanadu-sphere/towns.json"
+## the province's villages (settlements/theodiga/world/lay_villages.js, PLAN-PROVINCE.md 9a): drawn by the town's drawer from their
+## own records, in the same dam frame, built with the town (they are within its mount radius)
+const VILLAGES := "res://data/theodiga/villages-laid.json"
+const XsLakeMount := preload("res://xsphere/xs_lake_mount.gd")
 const TABLE_ID := "s4zvgepuru"
 
 var holder: Node3D = null          # the dam frame (a sibling of the ruin, under the anchor)
 var centre := Vector3.ZERO         # the town's centre in the dam frame (the bake's placement)
+var box := Vector4.ZERO            # the town's lots' extent in the dam frame (x0, z0, x1, z1): the distance gate's box (xa_dam.gd gate)
 var mount_r := 9000.0
 var drop_r := 16000.0
 var town: RefCounted = null
+var villages: RefCounted = null    # the villages' drawer (XaTown on villages-laid.json), built with the town
 var node: Node3D = null
 var _task := -1
 ## driven by the camera each frame (xanadu_open); a test drives it itself. Off in a headless run (the tools, the tests): a scene
@@ -32,10 +40,16 @@ func setup(dam_holder: Node3D) -> bool:
 		return false
 	var P: Dictionary = (L as Dictionary).get("place", {})
 	var y := 0.0
+	box = Vector4(INF, INF, -INF, -INF)
 	for l_v: Variant in ((L as Dictionary).get("lots", []) as Array):
-		y += float((l_v as Dictionary)["y"])
+		var l := l_v as Dictionary
+		y += float(l["y"])
+		var r := 0.5 * maxf(float(l.get("w", 0.0)), float(l.get("d", 0.0)))
+		box = Vector4(minf(box.x, float(l["x"]) - r), minf(box.y, float(l["z"]) - r), maxf(box.z, float(l["x"]) + r), maxf(box.w, float(l["z"]) + r))
 	y /= maxf(1.0, float(((L as Dictionary).get("lots", []) as Array).size()))
 	centre = Vector3(float(P.get("x", 0.0)), y, float(P.get("z", 0.0)))
+	_cut_benches(L as Dictionary)
+	_cut_fields(L as Dictionary)
 	var T: Variant = JSON.parse_string(FileAccess.get_file_as_string(TABLE))
 	if T is Dictionary:
 		for r_v: Variant in ((T as Dictionary).get("towns", []) as Array):
@@ -43,6 +57,253 @@ func setup(dam_holder: Node3D) -> bool:
 				mount_r = float((r_v as Dictionary).get("mount_r", mount_r))
 				drop_r = float((r_v as Dictionary).get("drop_r", drop_r))
 	return true
+
+
+## THE BENCHES IN THE REGION'S GROUND (hill_town.js `benches`): the terrace streets are cut level into the slope, so the ground the
+## open world draws is cut too, through the lake towns' cut (krator/xa_region_ground.gd set_town_cuts, xsphere/xs_lake_mount.gd
+## cut_h: a record's own ground, weighted in): its ground is the town's (lay_town.js town-cut.bin: the bake's with the benches cut in, read whole), its weight
+## 1 within CUT_NEAR of a bench and 0 elsewhere, so nothing past the benches moves. Added to the region's cuts, never replacing them;
+## key BENCH_CUT_KEY (godot/tools/theodiga_town_ground.gd leaves it out of the bake, which samples the uncut ground)
+const BENCH_CUT_KEY := "theodiga_benches"
+const CUT_NEAR := 30.0
+## a bench's weight is taken from its street, its terrace's middle and past its wall's top (hill_town.js: a row's buildings stand on
+## its terrace, pts [6] the verge to the wall's foot, up to 22 m; the owner, 2026-12-19, fronts outward): from the street alone the
+## 20 m weight cells faded the cut out under the houses and the open world's slope ran over their feet and the walls
+var cut_record := {}
+
+
+func _cut_benches(L: Dictionary) -> void:
+	var benches: Array = L.get("benches", [])
+	if benches.is_empty() or not holder.is_inside_tree():
+		return
+	var region: Object = null
+	var n: Node = holder
+	while n != null and region == null:
+		var r: Variant = n.get("region")
+		if r is Object and (r as Object).has_method("set_town_cuts"):
+			region = r
+		n = n.get_parent()
+	if region == null:
+		return
+	var groot: Node3D = region.get("root")
+	if groot == null or not groot.is_inside_tree():
+		return
+	var G := XaTown.TownGround.new()
+	if not G.load_cut("res://data/theodiga/", L.get("bench_cut", null)):
+		push_warning("xa_theodiga_mount: no town-cut.bin (lay_town.js): the region's ground is not cut for the benches")
+		return
+	var to_region := groot.global_transform.affine_inverse() * holder.global_transform
+	var Mc: Dictionary = G.cut_meta
+	var cen := Vector2(float(Mc["cx"]), float(Mc["cz"]))
+	var ghalf := float(Mc["ghalf"])
+	var gn := G.cn
+	var grid := G.cut
+	# the weight on the cut's 20 m cells (XsLakeMount.CUT_CELL): 1 within CUT_NEAR of a bench point
+	var cc := float(XsLakeMount.CUT_CELL)
+	var mn := int(round(2.0 * ghalf / cc)) + 1
+	var mask := PackedFloat32Array()
+	mask.resize(mn * mn)
+	for b_v: Variant in benches:
+		var bw := float((b_v as Dictionary)["w"]) * 0.5
+		var srcs: Array = []
+		for q_v: Variant in ((b_v as Dictionary)["pts"] as Array):
+			var qa: Array = q_v
+			var q0 := Vector2(float(qa[0]), float(qa[1]))
+			var nd := Vector2(float(qa[3]), float(qa[4]))
+			var back := bw + (float(qa[6]) if qa.size() > 6 else float((b_v as Dictionary).get("apron", 0.0))) + 0.6 + (float(qa[5]) - float(qa[2])) * 0.125
+			if qa.size() > 8 and float(qa[8]) > 0.0:   # a stepped wall: its upper course's back (hill_town.js STEP_MIN)
+				back = maxf(back, float(qa[8]) + 0.6 + (float(qa[5]) - float(qa[7])) * 0.125)
+			srcs.append(q0)
+			srcs.append(q0 - nd * (back * 0.5))
+			srcs.append(q0 - nd * (back + 2.0))
+		for q_v: Variant in srcs:
+			var q := (q_v as Vector2) - cen
+			for j in range(maxi(0, int((q.y + ghalf - CUT_NEAR) / cc)), mini(mn, int((q.y + ghalf + CUT_NEAR) / cc) + 2)):
+				for i in range(maxi(0, int((q.x + ghalf - CUT_NEAR) / cc)), mini(mn, int((q.x + ghalf + CUT_NEAR) / cc) + 2)):
+					if Vector2(-ghalf + i * cc, -ghalf + j * cc).distance_to(q) <= CUT_NEAR:
+						mask[j * mn + i] = 1.0
+	var bx := Rect2(Vector2(to_region.origin.x, to_region.origin.z), Vector2.ZERO)
+	for sx: float in [-ghalf, ghalf]:
+		for sz: float in [-ghalf, ghalf]:
+			var p3 := to_region * Vector3(cen.x + sx, 0.0, cen.y + sz)
+			bx = bx.expand(Vector2(p3.x, p3.z))
+	# cut_h: o = scene - pin; with rot = turn + PI its inverse turn gives the dam frame's (x, z) less (c0, c1), the grid's centre
+	cut_record = {"key": BENCH_CUT_KEY, "pin": Vector2(to_region.origin.x, to_region.origin.z), "rot": to_region.basis.get_euler().y + PI,
+		"c0": cen.x, "c1": cen.y, "level": to_region.origin.y, "grid": grid, "gn": gn, "gcell": G.ccell, "ghalf": ghalf,
+		"mn": mn, "mask": mask, "box": bx}
+	var cuts: Array = []
+	for r_v: Variant in (region.get("town_cuts") as Array):
+		if str((r_v as Dictionary).get("key", "")) != BENCH_CUT_KEY:
+			cuts.append(r_v)
+	cuts.append(cut_record)
+	region.call("set_town_cuts", cuts)
+	stats["bench_cut_cells"] = gn * gn
+
+
+## THE FIELDS IN THE REGION'S GROUND (xanadu/xa_fields.gd cut_records): the town's fields and the villages' farmland drawn on the
+## bake's ground, so the open world's ground under them is held to it (its gullies and 4 m detail ploughed level), one cut a
+## village (key FIELD_CUT_KEY:<village>), added to the region's cuts after the benches'
+const FIELD_CUT_KEY := "theodiga_fields"
+
+
+## the open world's heights by the streams under the villages' ways (XaBridges.bank_heights), on the main thread
+func _bank_over() -> Dictionary:
+	if not holder.is_inside_tree() or not FileAccess.file_exists(VILLAGES) or OS.get_cmdline_user_args().has("--no-theodiga-villages"):
+		return {}
+	var region: Object = null
+	var n: Node = holder
+	while n != null and region == null:
+		var r: Variant = n.get("region")
+		if r is Object and (r as Object).has_method("set_town_cuts"):
+			region = r
+		n = n.get_parent()
+	if region == null:
+		return {}
+	var groot: Node3D = region.get("root")
+	if groot == null or not groot.is_inside_tree():
+		return {}
+	var V: Variant = JSON.parse_string(FileAccess.get_file_as_string(VILLAGES))
+	var PGj: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/theodiga/province-ground.json"))
+	if not (V is Dictionary) or not (PGj is Dictionary):
+		return {}
+	var over := XaBridges.bank_heights((V as Dictionary).get("ways", []), (PGj as Dictionary).get("rivers", []), region,
+		groot.global_transform.affine_inverse() * holder.global_transform)
+	stats["bank_nodes"] = over.size()
+	return over
+
+
+func _cut_fields(L: Dictionary) -> void:
+	if not holder.is_inside_tree():
+		return
+	var region: Object = null
+	var n: Node = holder
+	while n != null and region == null:
+		var r: Variant = n.get("region")
+		if r is Object and (r as Object).has_method("set_town_cuts"):
+			region = r
+		n = n.get_parent()
+	if region == null:
+		return
+	var groot: Node3D = region.get("root")
+	if groot == null or not groot.is_inside_tree():
+		return
+	var G := XaTown.TownGround.new()
+	if not G.load_from(XaTown.GROUND):
+		return
+	# the benches cut in (town-cut.bin), so a town way is held to the ground it is drawn on: its deck where it crosses a bench
+	G.load_cut("res://data/theodiga/", L.get("bench_cut", null))
+	var o := XaTown.TownGround.new()
+	if o.load_from("res://data/theodiga/province-ground"):
+		G.outer = o
+	var F: Array = (L.get("fields", []) as Array).duplicate()
+	# the town's own ways too (the terrace streets, the stair lanes, Bazaar Street: the owner, 2026-12-17, "make sure the roads
+	# don't have gaps"; the stair lanes showed as dashes where the region's ground stood over them between the benches)
+	var W: Array = (L.get("ways", []) as Array).duplicate()
+	if FileAccess.file_exists(VILLAGES) and not OS.get_cmdline_user_args().has("--no-theodiga-villages"):
+		var V: Variant = JSON.parse_string(FileAccess.get_file_as_string(VILLAGES))
+		if V is Dictionary:
+			F.append_array((V as Dictionary).get("fields", []) as Array)
+			W.append_array((V as Dictionary).get("ways", []) as Array)      # (the villages' lanes, roads and tracks: held to the bake too)
+	if F.is_empty() and W.is_empty():
+		return
+	var to_region := groot.global_transform.affine_inverse() * holder.global_transform
+	var recs := XaFields.cut_records(F, G, to_region, FIELD_CUT_KEY, 4.0, 4.0, 24.0, W)
+	var cuts: Array = []
+	for r_v: Variant in (region.get("town_cuts") as Array):
+		if not str((r_v as Dictionary).get("key", "")).begins_with(FIELD_CUT_KEY):
+			cuts.append(r_v)
+	cuts.append_array(recs)
+	region.call("set_town_cuts", cuts)
+	stats["field_cuts"] = recs.size()
+
+
+## THE PLANTS KEPT OFF THE TOWN (xanadu_open's _register_town_grass_paving and keep_plants, as the other mounts): its lots, its
+## ways (the terrace streets' decks, the stair lanes, Bazaar Street), the leat's channel and the head cistern, in the town's frame
+## (`xf`: the dam frame to the scene's, the holder under the anchor). The ways' points [x, z] (the records keep y too)
+func paving() -> Dictionary:
+	var L: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/theodiga/town-laid.json"))
+	if not (L is Dictionary) or holder == null:
+		return {}
+	var D: Dictionary = L
+	var lots: Array = (D.get("lots", []) as Array).duplicate()
+	# the fields (xanadu/xa_fields.gd box_of): no wild tree or sward in a crop
+	lots.append_array(XaFields.boxes(D.get("fields", []) as Array))
+	var ways: Array = []
+	# the villages' lots and lanes too (lay_villages.js)
+	var all_ways: Array = (D.get("ways", []) as Array).duplicate()
+	var V: Variant = JSON.parse_string(FileAccess.get_file_as_string(VILLAGES)) if FileAccess.file_exists(VILLAGES) else null
+	if V is Dictionary:
+		lots.append_array((V as Dictionary).get("lots", []) as Array)
+		lots.append_array(XaFields.boxes((V as Dictionary).get("fields", []) as Array))
+		# each village's green, held open (core/hamlet's): no wild trees on it
+		for v_v: Variant in ((V as Dictionary).get("villages", []) as Array):
+			var g: Variant = (v_v as Dictionary).get("green", null)
+			if g is Dictionary:
+				lots.append(g)
+		all_ways.append_array((V as Dictionary).get("ways", []) as Array)
+	for w_v: Variant in all_ways:
+		var w: Dictionary = (w_v as Dictionary).duplicate()
+		var p2: Array = []
+		for p_v: Variant in (w["pts"] as Array):
+			p2.append([float((p_v as Array)[0]), float((p_v as Array)[2])])
+		w["pts"] = p2
+		ways.append(w)
+	var W: Variant = D.get("water", null)
+	if W is Dictionary:
+		for s_v: Variant in ((W as Dictionary).get("leat", []) as Array):
+			var s: Dictionary = s_v
+			var yaw := float(s["yaw"])
+			var h := float(s["len"]) * 0.5
+			var u := Vector2(cos(yaw), -sin(yaw))
+			var c := Vector2(float(s["x"]), float(s["z"]))
+			ways.append({"w": float(s["w"]) + 1.2, "pts": [[c.x - u.x * h, c.y - u.y * h], [c.x + u.x * h, c.y + u.y * h]]})
+		for k_v: Variant in ((W as Dictionary).get("works", []) as Array):
+			var k: Dictionary = k_v
+			lots.append({"x": k["x"], "z": k["z"], "ry": k.get("yaw", 0.0), "w": 2.0 * float(k.get("hx", 5.0)), "d": 2.0 * float(k.get("hz", 4.0))})
+	return {"xf": holder.transform, "lots": lots, "ways": ways}
+
+
+## the wild trees and bushes kept off the town (into the flora's trail_bins, its 4 m cells in the scene frame)
+func keep_plants(flora: Object) -> void:
+	var P := paving()
+	if flora == null or P.is_empty():
+		return
+	var xf: Transform3D = P["xf"]
+	var tb: Dictionary = flora.get("trail_bins")
+	var cell := 4.0
+	var stamp := func(x: float, z: float) -> void:
+		var q := xf * Vector3(x, 0.0, z)
+		tb[Vector2i(floori(q.x / cell), floori(q.z / cell))] = true
+	for L_v: Variant in (P["lots"] as Array):
+		var Ld: Dictionary = L_v
+		var ry := float(Ld.get("ry", 0.0))
+		var w := float(Ld.get("w", 8.0)) + 4.0
+		var d := float(Ld.get("d", 8.0)) + 4.0
+		var u := -w * 0.5
+		while u <= w * 0.5 + 0.01:
+			var v := -d * 0.5
+			while v <= d * 0.5 + 0.01:
+				stamp.call(float(Ld["x"]) + u * cos(ry) + v * sin(ry), float(Ld["z"]) - u * sin(ry) + v * cos(ry))
+				v += 2.0
+			u += 2.0
+	for w_v: Variant in (P["ways"] as Array):
+		var wd: Dictionary = w_v
+		var half := float(wd.get("w", 4.4)) * 0.5 + 1.2
+		var pts: Array = wd["pts"]
+		for i in range(1, pts.size()):
+			var a := Vector2(float(pts[i - 1][0]), float(pts[i - 1][1]))
+			var b := Vector2(float(pts[i][0]), float(pts[i][1]))
+			if a.distance_to(b) < 0.05:
+				continue
+			var nrm := (b - a).normalized().orthogonal()
+			var m := maxi(1, int(ceil(a.distance_to(b) / 2.0)))
+			for q in range(m + 1):
+				var c := a.lerp(b, float(q) / float(m))
+				var s := -half
+				while s <= half + 0.01:
+					stamp.call(c.x + nrm.x * s, c.y + nrm.y * s)
+					s += 2.0
+	stats["keep_bins"] = tb.size()
 
 
 func distance_to(cam_global: Vector3) -> float:
@@ -61,13 +322,14 @@ func update(cam_global: Vector3) -> void:
 		_finish()
 	var d := distance_to(cam_global)
 	if node == null and d < mount_r and not _failed:
-		_job = {"node": Node3D.new(), "t0": Time.get_ticks_msec()}
+		_job = {"node": Node3D.new(), "t0": Time.get_ticks_msec(), "over": _bank_over()}
 		(_job["node"] as Node3D).name = "TheodigaTown"
 		_task = WorkerThreadPool.add_task(_build.bind(_job), false, "theodiga town")
 	elif node != null and d > drop_r:
 		node.queue_free()
 		node = null
 		town = null
+		villages = null
 		stats["dropped"] += 1
 
 
@@ -75,7 +337,7 @@ func update(cam_global: Vector3) -> void:
 func mount_now() -> void:
 	if node != null or holder == null:
 		return
-	_job = {"node": Node3D.new(), "t0": Time.get_ticks_msec()}
+	_job = {"node": Node3D.new(), "t0": Time.get_ticks_msec(), "over": _bank_over()}
 	(_job["node"] as Node3D).name = "TheodigaTown"
 	_build(_job)
 	_finish()
@@ -87,6 +349,17 @@ func _build(J: Dictionary) -> void:
 		return
 	T.build(J["node"])
 	J["town"] = T
+	# --no-theodiga-villages: the town alone (the perf gate's theodiga stop measures the villages' cost against it)
+	if FileAccess.file_exists(VILLAGES) and not OS.get_cmdline_user_args().has("--no-theodiga-villages"):
+		var Vt := XaTown.new()
+		Vt.laid_file = VILLAGES.get_file()
+		Vt.ground_over = J.get("over", {})
+		if Vt.load_data():
+			var vn := Node3D.new()
+			vn.name = "TheodigaVillages"
+			(J["node"] as Node3D).add_child(vn)
+			Vt.build(vn)
+			J["villages"] = Vt
 
 
 func _finish() -> void:
@@ -99,8 +372,11 @@ func _finish() -> void:
 		return
 	node = _job["node"]
 	town = _job["town"]
+	villages = _job.get("villages", null)
 	holder.add_child(node)
 	stats["mounted"] += 1
 	stats["build_ms"] = Time.get_ticks_msec() - int(_job["t0"])
 	stats["town"] = (town.get("stats") as Dictionary).duplicate()
+	if villages != null:
+		stats["villages"] = (villages.get("stats") as Dictionary).duplicate()
 	_job = {}

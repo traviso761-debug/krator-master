@@ -291,6 +291,12 @@ func _pois() -> Array:
 
 
 func _on_poi(pd: Dictionary) -> void:
+	# a streamed world's view (xanadu_open.gd go_view: scene-frame points, the floating origin moved to them)
+	if pd.has("scene_eye") and scene.has_method("go_view"):
+		scene.call("go_view", pd)
+		if ui.btn_walk != null:
+			ui.btn_walk.set_pressed_no_signal(false)
+		return
 	if bool(pd.get("walk", false)):
 		var wp: Vector3 = pd["walk_pos"]
 		scene.set("walk_mode", true)

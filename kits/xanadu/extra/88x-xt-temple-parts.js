@@ -17,7 +17,7 @@ const XT_MATTE='xWashB',XT_SHAFT='xDrumW';
 /* a flat roof as the kit's (xnFlatRoof), but open: the slab, an earth deck, a parapet of four walls with a coping on each, where
    the kit lays one painted lid over the whole roof. o: {band (a colour: the twig band under it), gold, parapet (m, or false),
    corner ('gold')}. Returns the parapet's top. */
-function xtFlatRoof(x,y,z,w,d,ry,c,o){o=o||{};if(o.band)xnBand(x,y-.75,z,w,d,0,.75,o.band===true?null:o.band,{gold:o.gold});
+function xtFlatRoof(x,y,z,w,d,ry,c,o){o=o||{};if(o.band)xnBand(x,y-.75,z,w,d,0,.75,o.band===true?null:o.band,{gold:o.gold,ring:true});
  vB('xWashB',x,y,z,w+.24,.3,d+.24,0,c);vB('xEarthB',x,y+.3,z,w-.36,.05,d-.36,0,xC(0xa89a80));
  const ph=o.parapet===false?0:(o.parapet==null?.6:o.parapet),t=.3,yy=y+.3,cap=c.clone().multiplyScalar(.84);
  if(ph)for(const s of[-1,1]){const pz=z+s*((d+.24)/2-t/2),px=x+s*((w+.24)/2-t/2);

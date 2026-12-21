@@ -27,6 +27,25 @@ uniform bool edge_fade = false;
 uniform vec3 sigma = vec3(0.9, 0.36, 0.30);         // absorption a metre of water (red goes first)
 uniform float shore_foam = 1.0;
 uniform float shore_far = 520.0;
+// clear_look (2026-12-15, after QZVFX water3d, CC0; with `shore`): the bed through the shallows as the light that left it
+// (EMISSION, dimmed by the water along the view ray, `clarity` m; not lit again as ALBEDO), caustics on it
+// (shaders/tex/water_caustics.png), the lake's colour scattered back where it is thick. Set by KWaterBake.clear_material
+uniform bool clear_look = false;
+uniform float clarity = 3.0;
+uniform vec3 clear_sigma = vec3(1.6, 0.8, 0.7);
+uniform float glow = 0.35;
+uniform sampler2D caustic_tex : filter_linear_mipmap, repeat_enable;
+uniform float caustic_k = 0.6;
+uniform float caustic_scale = 0.35;
+// THE VARIED RIPPLE (2026-12-16, the owner: the dam's water "repetitive at a certain distance"): the ripple is a few cosines, so
+// on a straight sheet its glints stood in an even lattice. vary_k (KWaterBake.vary_material) bends the field through a still
+// warp (48 m and 15 m) and lets its strength come and go in patches (80 m); 0: as it was
+uniform float vary_k = 0.0;
+vec2 wv_warp(vec2 p) {
+	return (vec2(wk_noise(p * 0.021 + vec2(1.7, 0.0)), wk_noise(p * 0.021 + vec2(8.3, 4.4))) - 0.5) * 10.0
+		+ (vec2(wk_noise(p * 0.067 + vec2(5.1, 0.0)), wk_noise(p * 0.067 + vec2(2.2, 9.9))) - 0.5) * 3.0;
+}
+float wv_env(vec2 p) { return 0.35 + 1.3 * wk_noise(p * 0.012 + vec2(3.3, 7.7)); }
 uniform sampler2D depth_tex : hint_depth_texture, repeat_disable, filter_nearest;
 uniform sampler2D screen_tex : hint_screen_texture, repeat_disable, filter_linear_mipmap;
 
@@ -46,8 +65,11 @@ void vertex() {
 }
 
 void fragment() {
-	vec4 n4 = wk_still_n_aa(fountain_local ? v_local_xz : v_p);
+	vec4 n4 = wk_still_n_aa(fountain_local ? v_local_xz : (vary_k > 0.0 ? v_p + wv_warp(v_p) * vary_k : v_p));
 	vec3 n = n4.xyz;
+	if (vary_k > 0.0 && !fountain_local) {
+		n = normalize(vec3(n.x * mix(1.0, wv_env(v_p), vary_k), n.y, n.z * mix(1.0, wv_env(v_p), vary_k)));
+	}
 	if (bk_on) n = wb_breakup(n, v_p);
 	vec3 vn = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
 	if (!FRONT_FACING) vn = -vn;
@@ -56,6 +78,7 @@ void fragment() {
 	float fresnel = 0.02 + 0.98 * pow(1.0 - ndv, 5.0);
 	vec3 c_lin = colour;
 	vec3 em_lin = vec3(0.0);
+	vec3 em_clear = vec3(0.0);
 	if (thermal_mode > 0) {
 		vec2 dv = v_local_xz - thermal_center.xy;
 		float ang = atan(dv.y, dv.x);
@@ -101,13 +124,59 @@ void fragment() {
 		}
 		vec3 bed = textureLod(screen_tex, ruv, clamp(depth_v * 0.2, 0.0, 1.5)).rgb;
 		vec3 trans = exp(-sigma * depth_v);
-		c_lin = mix(c_lin, bed * mix(vec3(1.0), c_lin * 6.0 + vec3(0.4), 0.45), trans * (1.0 - fresnel) * 0.85 * near_k);
-		// the foam line: a band a little over half a metre deep, broken by drifting noise, fading with distance
-		float band = 1.0 - smoothstep(0.0, 0.55, depth_v);
+		if (clear_look) {
+			float rd2 = texture(depth_tex, ruv).r;
+			vec4 u2 = INV_PROJECTION_MATRIX * vec4(ruv * 2.0 - 1.0, rd2, 1.0);
+			vec3 bv2 = u2.xyz / (abs(u2.w) > 1e-6 ? u2.w : 1e-6);
+			bool sky2 = rd2 <= 0.0;
+			float thick = sky2 ? 60.0 : clamp(-bv2.z - dist, 0.0, 60.0);
+			vec3 bed_c = bed;
+			if (!sky2) {
+				vec3 bw2 = (INV_VIEW_MATRIX * vec4(bv2, 1.0)).xyz;
+				vec2 ctile = floor(INV_VIEW_MATRIX[3].xz / 512.0) * 512.0;
+				vec2 cu = (bw2.xz - ctile) * caustic_scale;
+				float ct = atm_wave_t;
+				float c1 = texture(caustic_tex, cu + vec2(ct * 0.02, ct * 0.013)).r;
+				float c2 = texture(caustic_tex, cu * 1.31 - vec2(ct * 0.017, -ct * 0.021)).r;
+				float reach = clamp(depth_v * 3.0, 0.0, 1.0) * clamp(1.0 - depth_v / (clarity * 2.0), 0.0, 1.0) * (1.0 - smoothstep(60.0, 160.0, dist));
+				bed_c *= 1.0 + min(c1, c2) * caustic_k * reach * 1.5;
+			}
+			vec3 tr3 = exp(-clear_sigma * (thick / clarity));
+			float tr = dot(tr3, vec3(1.0 / 3.0));
+			// (a lake's floor is the ground's own grass and stone: its shallows only a little paler than the lake)
+			vec3 tint = mix(colour * 1.5, colour, 1.0 - exp(-thick / (clarity * 2.5)));
+			// (past shore_far the lake's own colour, as before)
+			c_lin = mix(c_lin, tint * (1.0 - tr) * (1.0 - fresnel), near_k);
+			em_clear = (bed_c * tr3 + tint * (1.0 - tr3) * glow * 0.5) * (1.0 - fresnel) * near_k;
+		} else {
+			c_lin = mix(c_lin, bed * mix(vec3(1.0), c_lin * 6.0 + vec3(0.4), 0.45), trans * (1.0 - fresnel) * 0.85 * near_k);
+		}
+		// the foam line (tuned 2026-12-14: it was a band down to 0.55 m deep, which on a gentle beach is many metres wide and
+		// read as a thick blotchy collar): its width is set across the ground, not in depth. The bed's slope under the
+		// water (the depth's change a metre along the surface, from the pixel derivatives) turns a width in metres into the
+		// depth it reaches; a waterline laps up and back (swash), with a thin lace left behind it on the shallows.
+		float px_m = max(length(fwidth(v_w)), 1e-4);
+		float slope_b = clamp(fwidth(depth_v) / px_m, 0.03, 1.5);
 		float t = atm_wave_t * 0.07;
-		float nz = wk_noise(v_p * 0.42 + vec2(t, -t * 0.7)) * 0.6 + wk_noise(v_p * 1.3 - vec2(t * 1.6, t)) * 0.4;
-		foam = shore_foam * band * smoothstep(0.38 - 0.3 * band, 0.78 - 0.2 * band, nz) * near_k;
-		c_lin = mix(c_lin, vec3(0.82, 0.86, 0.86), foam);
+		float n_a = wk_noise(v_p * 0.42 + vec2(t, -t * 0.7));
+		float n_b = wk_noise(v_p * 1.3 - vec2(t * 1.6, t));
+		float n_c = wk_noise(v_p * 3.1 + vec2(-t * 2.3, t * 1.9));
+		float n_d = wk_noise(v_p * 6.7 + vec2(t * 3.1, -t * 2.2));
+		// (the fine grains fade to their mean where a pixel spans them: no shimmer on a far shore)
+		n_c = mix(n_c, 0.5, smoothstep(0.08, 0.30, px_m));
+		n_d = mix(n_d, 0.5, smoothstep(0.04, 0.14, px_m));
+		float swash = 0.5 + 0.5 * sin(atm_wave_t * 0.55 + n_a * 5.0);
+		float line_d = slope_b * mix(0.5, 1.6, swash);               // the line: 0.5 to 1.6 m of shallows across the ground
+		float lace_d = slope_b * 4.0;                                  // the lace: out to about 4 m
+		float line = 1.0 - smoothstep(line_d * 0.35, line_d, depth_v);
+		float lace = (1.0 - smoothstep(lace_d * 0.4, lace_d, depth_v)) * (1.0 - line);
+		// a solid thin line at the contact, bubbly (fine-grained) foam behind it, a sparse lace further out
+		float core = 1.0 - smoothstep(0.0, line_d * 0.3, depth_v);
+		float f_line = max(core * (0.55 + 0.45 * n_b), line * smoothstep(0.48, 0.76, n_c * 0.55 + n_d * 0.45) * (0.6 + 0.4 * n_a));
+		float f_lace = lace * smoothstep(0.62, 0.74, n_c * 0.5 + n_d * 0.5) * 0.45;
+		foam = shore_foam * clamp(f_line + f_lace, 0.0, 1.0) * near_k * 0.85;
+		c_lin = mix(c_lin, vec3(0.74, 0.79, 0.80), foam);
+		em_lin += em_clear * (1.0 - foam);
 		// the contact softened (scaled with distance: a far bank's last centimetres are one depth-buffer step)
 		alpha *= mix(1.0, smoothstep(0.0, 0.10 + 0.0018 * dist, depth_v), near_k);
 	}

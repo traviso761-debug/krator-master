@@ -2255,6 +2255,167 @@ FURN({
     }
   }
 });
+/* ---- Erewhon's dressed street (Job C, 2026-12-17; HANDOFF-PACK-LESSONS-2026-12-16.md ideas 31, 32 and M1): pieces a street
+   row shows or hides by the hour, the weather and the season (godot/xanadu/xa_furnish.gd STREET_ROWS). None carries goods:
+   the goods on a stall are the sim's, drawn by godot/krator/item_catalog.gd */
+function xwStallCanopy(cv) {
+  return function (F) {
+    /* four turned posts in stone feet and a striped awning sloping to the front, raised over a trestle while the market is
+       open and taken down at its close; two colourways, each its own key */
+    const wd = F.col('timberRose'), dk = F.col('timberRoseDark'), st = F.col('stoneSlate');
+    const posts = [[-1.12, -0.72, 2.42], [1.12, -0.72, 2.42], [-1.12, 0.74, 2.12], [1.12, 0.74, 2.12]];
+    for (const p of posts) {
+      F.box(p[0], 0, p[1], 0.2, 0.12, 0.2, 0, st, 'stone');
+      F.lathe(p[0], 0.12, p[1], [[0.05, 0], [0.042, 0.2], [0.04, p[2] - 0.24], [0.05, p[2] - 0.12]], 0, wd, 'wood', { nu: 10 });
+    }
+    F.beam(-1.12, 2.42, -0.72, 1.12, 2.42, -0.72, 0.07, 0.07, dk, 'wood');
+    F.beam(-1.12, 2.12, 0.74, 1.12, 2.12, 0.74, 0.07, 0.07, dk, 'wood');
+    for (const sx of [-1.12, 1.12]) F.beam(sx, 2.42, -0.72, sx, 2.12, 0.74, 0.05, 0.05, dk, 'wood');
+    const cols = cv ? [F.col('lapis'), F.col('clothIvory')] : [F.col('clothSaffron'), F.col('clothMaroon')];
+    for (let i = 0; i < 6; i++) {
+      const x = -1.0 + i * 0.4;
+      F.beam(x, 2.49, -0.78, x, 2.19, 0.78, 0.4, 0.012, cols[i % 2], 'cloth');
+    }
+    /* the scalloped front drop */
+    for (let i = 0; i < 6; i++) F.box(-1.0 + i * 0.4, 1.99, 0.79, 0.36, 0.2, 0.01, 0, cols[(i + 1) % 2], 'cloth');
+  };
+}
+FURN({
+  key: 'xanadu_stall_canopy', name: 'Stall canopy', culture: 'xanadu', tier: 'common', type: 'shelter', setting: 'outdoor',
+  rooms: ['market', 'street', 'yard', 'square'], anchor: 'floor', clearance: { front: 0.6 },
+  materials: ['timber', 'cloth', 'rope'],
+  w: 2.4, d: 1.6, h: 2.5, variants: 1,
+  build: xwStallCanopy(0)
+});
+FURN({
+  key: 'xanadu_stall_canopy_lapis', name: 'Stall canopy (lapis and ivory)', culture: 'xanadu', tier: 'common', type: 'shelter', setting: 'outdoor',
+  rooms: ['market', 'street', 'yard', 'square'], anchor: 'floor', clearance: { front: 0.6 },
+  materials: ['timber', 'cloth', 'rope'],
+  w: 2.4, d: 1.6, h: 2.5, variants: 1,
+  build: xwStallCanopy(1)
+});
+FURN({
+  key: 'xanadu_goods_cover', name: 'Oilcloth over a stall\'s goods', culture: 'xanadu', tier: 'common', type: 'cover', setting: 'outdoor',
+  rooms: ['market', 'street', 'square'], anchor: 'surface', clearance: {},
+  materials: ['cloth', 'rope'],
+  w: 1.9, d: 0.8, h: 0.42, variants: 1,
+  build: function (F) {
+    /* a waxed cloth thrown over a trestle's goods when it rains, tucked under at the ends and tied down with two cords */
+    const cl = F.col('umber'), dk = F.col('timberRoseDark'), rope = F.col('clothIvory');
+    F.box(0, 0.06, 0, 1.78, 0.3, 0.62, 0, cl, 'cloth');
+    F.beam(-0.86, 0.36, 0, 0.86, 0.36, 0, 0.5, 0.05, cl, 'cloth');
+    for (const s of [-1, 1]) F.beam(s * 0.89, 0.0, 0, s * 0.89, 0.34, 0, 0.6, 0.02, cl, 'cloth');
+    for (const s of [-1, 1]) F.box(0, 0.0, s * 0.33, 1.82, 0.3, 0.02, 0, dk, 'cloth');
+    for (const x of [-0.5, 0.5]) {
+      F.tube([[x, 0.0, -0.36], [x, 0.38, -0.3], [x, 0.4, 0], [x, 0.38, 0.3], [x, 0.0, 0.36]], 0.012, rope, 'rope');
+    }
+  }
+});
+FURN({
+  key: 'xanadu_lantern_post', name: 'Lantern post', culture: 'xanadu', tier: 'common', type: 'post', setting: 'outdoor',
+  rooms: ['street', 'square', 'yard', 'court'], anchor: 'floor', clearance: {},
+  materials: ['timber', 'stone', 'metal'],
+  w: 0.9, d: 0.34, h: 2.9, variants: 1,
+  build: function (F) {
+    /* a rosewood post in a stone foot with an iron bracket arm; the lantern is hung on its hook at dusk and taken in at
+       dawn (a separate piece, xaset_post_lantern), so nothing glows on the street by day */
+    const wd = F.col('timberRose'), dk = F.col('timberRoseDark'), st = F.col('stoneSlate'), ir = F.col('iron'), br = F.col('brass');
+    F.box(0, 0, 0, 0.34, 0.22, 0.34, 0, st, 'stone');
+    F.lathe(0, 0.22, 0, [[0.09, 0], [0.075, 0.12], [0.065, 2.2], [0.08, 2.5], [0.06, 2.62]], 0, wd, 'wood', { nu: 12 });
+    F.lathe(0, 2.84, 0, [[0.07, 0], [0.05, 0.04], [0.0, 0.1]], 0, br, 'metal', { nu: 10 });
+    F.tube([[0, 2.62, 0], [0.62, 2.62, 0]], 0.022, ir, 'metal');
+    F.tube([[0.06, 2.3, 0], [0.4, 2.6, 0]], 0.016, ir, 'metal');
+    F.tube([[0.6, 2.62, 0], [0.6, 2.5, 0]], 0.01, ir, 'metal');
+    F.box(0, 2.62, 0, 0.18, 0.06, 0.18, 0, dk, 'wood');
+  }
+});
+function xwShopSign(sv) {
+  return function (F) {
+    /* a blade sign: an iron arm out from the wall (z 0 at the wall, out along +z), a painted board hung on two rings, the
+       trade's emblem over its name in the Xanadu hand on both faces. Eight keys: the emblem is sv % 4 (0 tea, 1 grain, 2 fish,
+       3 wares: pots and mats), the board's colour and lettering sv, so two shops of one trade in sight of each other differ */
+    const ir = F.col('iron'), wd = F.col('timberRoseDark');
+    F.box(0, 0.62, 0.02, 0.06, 0.3, 0.04, 0, ir, 'metal');
+    F.tube([[0, 0.86, 0.02], [0, 0.86, 0.98]], 0.016, ir, 'metal');
+    F.tube([[0, 0.66, 0.04], [0, 0.85, 0.5]], 0.012, ir, 'metal');
+    for (const z of [0.3, 0.84]) F.tube([[0, 0.86, z], [0, 0.74, z]], 0.008, ir, 'metal');
+    F.box(0, 0.24, 0.57, 0.05, 0.52, 0.68, 0, wd, 'wood');
+    const v = sv % 4, bg = ['clothMaroon', 'clothSaffron', 'clothTurquoise', 'clothJade', 'lapis', 'umber', 'peacock', 'ruby'][sv];
+    const paint = function (g, W, H) {
+      g.fillStyle = F.css(F.col(bg)); g.fillRect(0, 0, W, H);
+      g.strokeStyle = F.css(F.col('gold')); g.lineWidth = Math.max(2, W * 0.03); g.strokeRect(W * 0.04, H * 0.04, W * 0.92, H * 0.92);
+      const ink = F.css(F.col(sv === 1 || sv === 5 ? 'clothMaroon' : 'clothIvory'));
+      g.fillStyle = ink; g.strokeStyle = ink; g.lineWidth = Math.max(2, W * 0.035);
+      const cx = W * 0.5, cy = H * 0.36, r = H * 0.2;
+      g.beginPath();
+      if (v === 0) { g.arc(cx, cy, r, 0, Math.PI); g.moveTo(cx - r * 1.1, cy); g.lineTo(cx + r * 1.1, cy); g.moveTo(cx - r * 0.3, cy - r * 0.4); g.quadraticCurveTo(cx - r * 0.1, cy - r, cx + r * 0.2, cy - r * 0.5); }
+      else if (v === 1) { for (const a of [-0.5, -0.17, 0.17, 0.5]) { g.moveTo(cx, cy + r); g.lineTo(cx + Math.sin(a) * r * 1.2, cy - r * Math.cos(a)); } g.moveTo(cx - r * 0.5, cy + r * 0.3); g.lineTo(cx + r * 0.5, cy + r * 0.3); }
+      else if (v === 2) { g.ellipse(cx - r * 0.15, cy, r * 0.8, r * 0.4, 0, 0, Math.PI * 2); g.moveTo(cx + r * 0.6, cy); g.lineTo(cx + r * 1.1, cy - r * 0.4); g.lineTo(cx + r * 1.1, cy + r * 0.4); g.closePath(); }
+      else { g.moveTo(cx - r * 0.5, cy - r); g.lineTo(cx + r * 0.5, cy - r); g.quadraticCurveTo(cx + r * 1.1, cy, cx + r * 0.5, cy + r); g.lineTo(cx - r * 0.5, cy + r); g.quadraticCurveTo(cx - r * 1.1, cy, cx - r * 0.5, cy - r); }
+      g.stroke();
+      const s = H * 0.24;
+      for (let k = 0; k < 3; k++) xwAksara(g, W * 0.14 + k * W * 0.25, H * 0.64, s, sv * 3 + k + 1, ink);
+    };
+    for (const s of [-1, 1]) F.decal(s * 0.027, 0.26, 0.57, 0.62, 0.46, s * Math.PI / 2, 'xanadu_shop_sign_' + sv, paint, 'wood');
+  };
+}
+
+FURN({
+  key: 'xanadu_shop_sign_0', name: 'Hanging shop sign (tea, first board)', culture: 'xanadu', tier: 'common', type: 'sign', setting: 'outdoor',
+  rooms: ['street', 'square', 'market'], anchor: 'wall', clearance: {},
+  materials: ['timber', 'metal'],
+  w: 0.08, d: 1.0, h: 0.9, variants: 1,
+  build: xwShopSign(0)
+});
+FURN({
+  key: 'xanadu_shop_sign_1', name: 'Hanging shop sign (grain, first board)', culture: 'xanadu', tier: 'common', type: 'sign', setting: 'outdoor',
+  rooms: ['street', 'square', 'market'], anchor: 'wall', clearance: {},
+  materials: ['timber', 'metal'],
+  w: 0.08, d: 1.0, h: 0.9, variants: 1,
+  build: xwShopSign(1)
+});
+FURN({
+  key: 'xanadu_shop_sign_2', name: 'Hanging shop sign (fish, first board)', culture: 'xanadu', tier: 'common', type: 'sign', setting: 'outdoor',
+  rooms: ['street', 'square', 'market'], anchor: 'wall', clearance: {},
+  materials: ['timber', 'metal'],
+  w: 0.08, d: 1.0, h: 0.9, variants: 1,
+  build: xwShopSign(2)
+});
+FURN({
+  key: 'xanadu_shop_sign_3', name: 'Hanging shop sign (wares, first board)', culture: 'xanadu', tier: 'common', type: 'sign', setting: 'outdoor',
+  rooms: ['street', 'square', 'market'], anchor: 'wall', clearance: {},
+  materials: ['timber', 'metal'],
+  w: 0.08, d: 1.0, h: 0.9, variants: 1,
+  build: xwShopSign(3)
+});
+FURN({
+  key: 'xanadu_shop_sign_4', name: 'Hanging shop sign (tea, second board)', culture: 'xanadu', tier: 'common', type: 'sign', setting: 'outdoor',
+  rooms: ['street', 'square', 'market'], anchor: 'wall', clearance: {},
+  materials: ['timber', 'metal'],
+  w: 0.08, d: 1.0, h: 0.9, variants: 1,
+  build: xwShopSign(4)
+});
+FURN({
+  key: 'xanadu_shop_sign_5', name: 'Hanging shop sign (grain, second board)', culture: 'xanadu', tier: 'common', type: 'sign', setting: 'outdoor',
+  rooms: ['street', 'square', 'market'], anchor: 'wall', clearance: {},
+  materials: ['timber', 'metal'],
+  w: 0.08, d: 1.0, h: 0.9, variants: 1,
+  build: xwShopSign(5)
+});
+FURN({
+  key: 'xanadu_shop_sign_6', name: 'Hanging shop sign (fish, second board)', culture: 'xanadu', tier: 'common', type: 'sign', setting: 'outdoor',
+  rooms: ['street', 'square', 'market'], anchor: 'wall', clearance: {},
+  materials: ['timber', 'metal'],
+  w: 0.08, d: 1.0, h: 0.9, variants: 1,
+  build: xwShopSign(6)
+});
+FURN({
+  key: 'xanadu_shop_sign_7', name: 'Hanging shop sign (wares, second board)', culture: 'xanadu', tier: 'common', type: 'sign', setting: 'outdoor',
+  rooms: ['street', 'square', 'market'], anchor: 'wall', clearance: {},
+  materials: ['timber', 'metal'],
+  w: 0.08, d: 1.0, h: 0.9, variants: 1,
+  build: xwShopSign(7)
+});
 FURN({
   key: 'xanadu_common_tool_rack', name: 'Rack of field and craft tools', culture: 'xanadu', tier: 'common', type: 'rack', setting: 'both',
   rooms: ['workshop', 'yard', 'store', 'smithy', 'barn', 'farm'], anchor: 'wall', clearance: { front: 0.8 },
@@ -2875,30 +3036,30 @@ FURN({
         xwWheel8(g, w * 0.5, h * 0.5, h * 0.30, F.css(gd), 2);
       }, 'cloth');
     }
-    /* 1. Fluted silver Persian-profile dream-ewer with curved spout & S-handle (-0.72) */
-    F.lathe(-0.72, 0.86, -0.06, [
+    /* 1. Fluted silver Persian-profile dream-ewer with curved spout & S-handle (-0.78) */
+    F.lathe(-0.78, 0.86, -0.06, [
       [0.065, 0], [0.045, 0.03], [0.115, 0.11], [0.095, 0.19], [0.038, 0.24], [0.058, 0.28]
     ], 0, F.col('ancientWhite'), 'metal', { nu: 20, flute: { n: 14, amp: 0.04 } });
-    F.dome(-0.72, 1.14, -0.06, 0.048, 0.035, 0, gd, 'gold');
-    F.tube([[-0.63, 0.98, -0.06], [-0.55, 1.07, -0.06], [-0.52, 1.12, -0.06]], 0.011, F.col('ancientWhite'), 'metal', { seg: 7 });
-    F.tube([[-0.79, 1.10, -0.06], [-0.85, 1.03, -0.06], [-0.81, 0.94, -0.06]], 0.010, gd, 'gold', { seg: 7 });
-    /* 2. Glazed amber honey-baluster jar with red silk cloth tie & wooden dipper (-0.36) */
-    F.lathe(-0.36, 0.86, -0.08, [[0.075, 0], [0.115, 0.09], [0.105, 0.17], [0.068, 0.21], [0.082, 0.23]], 0, F.col('honeyGold'), 'ceramic', { nu: 18 });
-    F.dome(-0.36, 1.08, -0.08, 0.088, 0.04, 0, F.col('lacquerRed'), 'cloth');
-    /* 3. Brass-hooped rosewood milk pail with creamy meniscus & silver ladle (0.0) */
-    F.lathe(0, 0.86, -0.08, [[0.105, 0], [0.125, 0.18], [0.120, 0.22]], 0, F.col('timberRoseLight'), 'wood', { nu: 18, double: true });
-    for (const hy of [0.90, 1.02]) F.cyl(0, hy, -0.08, 0.124, 0.02, 0, br, 'metal');
-    F.cyl(0, 1.04, -0.08, 0.112, 0.016, 0, F.col('milkCream'), 'glass');
-    F.rod(0.03, 1.04, -0.08, 0.12, 1.14, 0.02, 0.008, F.col('ancientWhite'), 'metal');
-    /* 4. Lobed celadon lotus-petal steeping bowl floating lotus blossoms (0.36) */
-    F.lathe(0.36, 0.86, -0.04, [[0.09, 0], [0.18, 0.06], [0.20, 0.13]], 0, F.col('clayCeladon'), 'ceramic', { nu: 22, double: true, lobes: { n: 12, amp: 0.06 } });
-    F.cyl(0.36, 0.96, -0.04, 0.175, 0.015, 0, F.col('azureGlass'), 'glass');
-    for (const [lx, lz] of [[0.32, -0.06], [0.41, -0.01]]) F.dome(lx, 0.975, lz, 0.032, 0.022, 0, F.col('silkRose'), 'cloth');
+    F.dome(-0.78, 1.14, -0.06, 0.048, 0.035, 0, gd, 'gold');
+    F.tube([[-0.69, 0.98, -0.06], [-0.61, 1.07, -0.06], [-0.58, 1.12, -0.06]], 0.011, F.col('ancientWhite'), 'metal', { seg: 7 });
+    F.tube([[-0.85, 1.10, -0.06], [-0.91, 1.03, -0.06], [-0.87, 0.94, -0.06]], 0.010, gd, 'gold', { seg: 7 });
+    /* 2. Glazed amber honey-baluster jar with red silk cloth tie & wooden dipper (-0.42) */
+    F.lathe(-0.42, 0.86, -0.08, [[0.075, 0], [0.115, 0.09], [0.105, 0.17], [0.068, 0.21], [0.082, 0.23]], 0, F.col('honeyGold'), 'ceramic', { nu: 18 });
+    F.dome(-0.42, 1.08, -0.08, 0.088, 0.04, 0, F.col('lacquerRed'), 'cloth');
+    /* 3. Brass-hooped rosewood milk pail with creamy meniscus & silver ladle (-0.12) */
+    F.lathe(-0.12, 0.86, -0.08, [[0.105, 0], [0.125, 0.18], [0.120, 0.22]], 0, F.col('timberRoseLight'), 'wood', { nu: 18, double: true });
+    for (const hy of [0.90, 1.02]) F.cyl(-0.12, hy, -0.08, 0.124, 0.02, 0, br, 'metal');
+    F.cyl(-0.12, 1.04, -0.08, 0.112, 0.016, 0, F.col('milkCream'), 'glass');
+    F.rod(-0.09, 1.04, -0.08, 0.0, 1.14, 0.02, 0.008, F.col('ancientWhite'), 'metal');
+    /* 4. Lobed celadon lotus-petal steeping bowl floating lotus blossoms (0.24, set back from the cup tray: it overlapped it) */
+    F.lathe(0.24, 0.86, -0.12, [[0.09, 0], [0.18, 0.06], [0.20, 0.13]], 0, F.col('clayCeladon'), 'ceramic', { nu: 22, double: true, lobes: { n: 12, amp: 0.06 } });
+    F.cyl(0.24, 0.96, -0.12, 0.175, 0.015, 0, F.col('azureGlass'), 'glass');
+    for (const [lx, lz] of [[0.20, -0.14], [0.29, -0.09]]) F.dome(lx, 0.975, lz, 0.032, 0.022, 0, F.col('silkRose'), 'cloth');
     /* 5. Galleried red-lacquer tray holding 8 turned lapis-glazed sacrament cups (0.68) */
-    F.box(0.68, 0.86, 0.16, 0.54, 0.022, 0.36, 0, F.col('lacquerRed'), 'lacquer');
-    for (const sz of [-0.17, 0.17]) F.box(0.68, 0.88, 0.16 + sz, 0.54, 0.024, 0.02, 0, gd, 'gold');
+    F.box(0.68, 0.86, 0.20, 0.54, 0.022, 0.36, 0, F.col('lacquerRed'), 'lacquer');
+    for (const sz of [-0.17, 0.17]) F.box(0.68, 0.88, 0.20 + sz, 0.54, 0.024, 0.02, 0, gd, 'gold');
     for (let r = 0; r < 2; r++) for (let c = 0; c < 4; c++) {
-      const cx = 0.49 + c * 0.125, cz = 0.08 + r * 0.16;
+      const cx = 0.49 + c * 0.125, cz = 0.12 + r * 0.16;
       F.lathe(cx, 0.882, cz, [[0.022, 0], [0.038, 0.035], [0.042, 0.062]], 0, F.col('lapis'), 'ceramic', { nu: 14, double: true });
       F.cyl(cx, 0.935, cz, 0.036, 0.008, 0, F.col('milkCream'), 'glass');
     }

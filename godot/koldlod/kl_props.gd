@@ -423,11 +423,47 @@ func tailrace(water_parent: Node3D, line: Array) -> Array:
 
 
 func tarn(parent: Node3D, c: Vector2, r: float, level: float) -> MeshInstance3D:
-	var cm := CylinderMesh.new()
-	cm.top_radius = r
-	cm.bottom_radius = r
-	cm.height = 0.02
-	cm.radial_segments = 40
+	# the water reaches its bank all round (2026-12-14: a disc of r stopped 1.4 m deep, short of the bowl's rim, leaving a dry
+	# ring under the level): each of the rays runs out from r * 0.6 to where the ground comes up through the level, and on
+	# 1.5 m under the bank so the shore's foam and the soft contact meet the drawn ground; r where the ground never does
+	const RAYS := 96
+	const RINGS := 6
+	var reach := PackedFloat32Array()
+	for k in range(RAYS):
+		var a := TAU * float(k) / float(RAYS)
+		var d := Vector2(cos(a), sin(a))
+		var rr := r
+		var t := r * 0.6
+		while t < r * 2.2:
+			if _h(c.x + d.x * t, c.y + d.y * t) >= level + 0.02:
+				rr = t + 1.5
+				break
+			t += 0.5
+		reach.append(rr)
+	var V := PackedVector3Array([Vector3.ZERO])
+	var N := PackedVector3Array([Vector3.UP])
+	var I := PackedInt32Array()
+	for ring in range(1, RINGS + 1):
+		var f := float(ring) / float(RINGS)
+		for k in range(RAYS):
+			var a := TAU * float(k) / float(RAYS)
+			V.append(Vector3(cos(a), 0.0, sin(a)) * reach[k] * f)
+			N.append(Vector3.UP)
+	for k in range(RAYS):
+		var k1 := (k + 1) % RAYS
+		_tri(I, V, 0, 1 + k, 1 + k1, Vector3.UP)
+		for ring in range(1, RINGS):
+			var a0 := 1 + (ring - 1) * RAYS
+			var b0 := 1 + ring * RAYS
+			_tri(I, V, a0 + k, b0 + k, b0 + k1, Vector3.UP)
+			_tri(I, V, a0 + k, b0 + k1, a0 + k1, Vector3.UP)
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = V
+	arr[Mesh.ARRAY_NORMAL] = N
+	arr[Mesh.ARRAY_INDEX] = I
+	var cm := ArrayMesh.new()
+	cm.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 	var wmat := ShaderMaterial.new()
 	wmat.shader = STILL_SHADER
 	wmat.set_shader_parameter("colour", Vector3(0.02, 0.07, 0.10))

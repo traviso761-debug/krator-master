@@ -16,6 +16,7 @@ class_name KratorAir
 extends Node3D
 
 const MIST_SHADER := preload("res://shaders/air_mist.gdshader")
+const DUSK_HUE := Color(0.84, 0.92, 1.1)       # the dusk mist's blue-grey (luminance ~0.93)
 const FLOOR_RINGS := [0.0, 400.0, 1200.0]   # metres: where the country's floor is looked for
 const SOURCE_EVERY := 0.5                    # seconds between looks at which sources are near
 const STREAM_STEP := 70.0                    # metres between mist volumes along a stream
@@ -82,16 +83,56 @@ static func keys(sun_alt: float, hour: float, weather := {}, spec_ := {}) -> Dic
 	var wet := clampf(float(weather.get("wet", 0.0)), 0.0, 1.0)
 	var rain := clampf(float(weather.get("rain", 0.0)), 0.0, 1.0)
 	var k := clampf(float(spec_.get("mist", 1.0)), 0.0, 2.0)
-	var mist := clampf(((1.0 if morning else 0.5) * low + 0.28 * night + 0.9 * fog_w + 0.3 * wet * (1.0 - rain)) * k, 0.0, 1.0)
+	var mist := clampf(((1.0 if morning else 0.35) * low + 0.28 * night + 0.9 * fog_w + 0.3 * wet * (1.0 - rain)) * k, 0.0, 1.0)
+	# the sun down: the mist lies in the land's shadow, lit by the sky alone, so it takes the sky's light, not the
+	# distance fog's sunset colour (the owner, 2026-12-15: valleys "strangely hazy" at 19:45, a glowing orange wall)
+	var dusk := 1.0 - _ss(-4.0, 3.0, sun_alt)
 	var vd := float(spec_.get("vfog_density", 0.0006))
-	return {"mist": mist, "low": low, "night": night,
+	return {"mist": mist, "low": low, "night": night, "dusk": dusk,
 		"mist_density": 0.0045 * mist,
 		"mist_scale": lerpf(60.0, 38.0, low),
-		"mist_max": 0.94,
-		"mist_sun": 0.4 * low,
+		"mist_max": 0.94 if morning else 0.8,
+		"mist_sun": 0.4 * low * (1.0 - dusk),
 		"vfog_density": vd * (0.2 + 1.9 * mist + 0.8 * rain),   # by day a thin veil: the frame past the fog's reach takes all of it
 		"vfog_sun": float(spec_.get("vfog_sun_energy", 1.0)) * (2.6 + 1.0 * low),   # thin air, bright shafts
 		"volumes": clampf(0.2 + 0.8 * mist + 0.3 * wet, 0.0, 1.0)}
+
+
+# The mist's colour: the distance fog's by day; as the sun goes down, the fog's brightness carried on the sky's hue
+# (the ambient's), desaturated and dimmed, so dusk mist is cool, grey and no brighter than the ground it covers.
+static func mist_colour(fog: Color, ambient: Color, dusk: float) -> Color:
+	if dusk <= 0.0:
+		return fog
+	var lf := 0.2126 * fog.r + 0.7152 * fog.g + 0.0722 * fog.b
+	var la := maxf(0.2126 * ambient.r + 0.7152 * ambient.g + 0.0722 * ambient.b, 1e-4)
+	# the ambient's hue at dusk is still warm (the sky's hemisphere colour): pulled most of the way to a blue-grey
+	var hue := Color(ambient.r / la, ambient.g / la, ambient.b / la).lerp(DUSK_HUE, 0.65)
+	var dim := hue * (lf * 0.45)
+	return fog.lerp(Color(dim.r, dim.g, dim.b, 1.0), clampf(dusk, 0.0, 1.0))
+
+
+# the valley's floor round a point, for a host with no stream: height(x, z) and water(x, z) are Callables in the host's
+# frame, water NAN where there is none (a lake's surface stands in for its bed). The second-lowest sample, not the lowest:
+# a valley through the eye's ground crosses a ring twice, a narrow side slot once, and one slot must not set the floor
+# (below Theodiga's dam the gorge's -721 m sank the dawn mist 190 m under the lake). NAN where there is no ground at all.
+static func floor_round(height: Callable, water: Callable, at: Vector3) -> float:
+	var lo: Array[float] = []
+	for ri in FLOOR_RINGS.size():
+		var r: float = FLOOR_RINGS[ri]
+		var n := 1 if r == 0.0 else 8
+		for k in n:
+			var a := TAU * float(k) / float(n) + 0.4 * float(ri)
+			var x := at.x + cos(a) * r
+			var z := at.z + sin(a) * r
+			var h: float = height.call(x, z)
+			if not is_finite(h):
+				continue
+			var w: float = water.call(x, z)
+			lo.append(maxf(h, w) if is_finite(w) else h)
+	if lo.is_empty():
+		return NAN
+	lo.sort()
+	return lo[mini(1, lo.size() - 1)]
 
 
 # the lowest ground round a point: where mist lies. NAN where the stream has no ground at all.
@@ -139,7 +180,7 @@ func update(env: Environment, sun_light: DirectionalLight3D, sky_state: Dictiona
 	mist_quad.visible = mist_on
 	if mist_on:
 		mist_mat.set_shader_parameter("mist", Vector4(float(now["mist_density"]) * _open, floor_y - origin_y, float(now["mist_scale"]), float(now["mist_max"])))
-		mist_mat.set_shader_parameter("mist_colour", env.fog_light_color)
+		mist_mat.set_shader_parameter("mist_colour", mist_colour(env.fog_light_color, env.ambient_light_color, float(now["dusk"])))
 		var sd: Vector3 = sky_state.get("sunDir", Vector3.UP)
 		mist_mat.set_shader_parameter("sun", Vector4(sd.x, sd.y, sd.z, float(now["mist_sun"])))
 		mist_mat.set_shader_parameter("sun_colour", sun_light.light_color if sun_light != null else Color(1, 1, 1))

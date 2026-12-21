@@ -1,0 +1,101 @@
+{
+ "name": "triceratops",
+ "scale_to_m": 0.44738154005477326,
+ "source_extent_m": [
+  2.615,
+  9.1,
+  4.22
+ ],
+ "source": "Triceratops.fbx",
+ "materials": {
+  "LightBrown": {
+   "faces": 142,
+   "mean_pos01": [
+    0.5,
+    0.47,
+    0.1
+   ],
+   "mean_nz": -0.13
+  },
+  "Purple": {
+   "faces": 492,
+   "mean_pos01": [
+    0.5,
+    0.39,
+    0.48
+   ],
+   "mean_nz": 0.11
+  },
+  "Brown": {
+   "faces": 32,
+   "mean_pos01": [
+    0.5,
+    0.07,
+    0.84
+   ],
+   "mean_nz": 0.15
+  }
+ },
+ "clips": [
+  "Armature|Armature|Triceratops_Attack",
+  "Armature|Armature|Triceratops_Death",
+  "Armature|Armature|Triceratops_Idle",
+  "Armature|Armature|Triceratops_Jump",
+  "Armature|Armature|Triceratops_Run",
+  "Armature|Armature|Triceratops_Walk"
+ ],
+ "tris": {
+  "asis": 1334,
+  "LOD0": 12000,
+  "LOD1": 5692,
+  "LOD2": 1326
+ },
+ "ngons": 52,
+ "creases": {
+  "hard": 166,
+  "material_seams": 102,
+  "head": 77
+ },
+ "uv_fill_before": [
+  0.964,
+  0.994
+ ],
+ "eyes": {
+  "pos01": [
+   0.118,
+   0.712
+  ],
+  "r_m": 0.06,
+  "seated_m": [
+   [
+    0.5903,
+    -2.9567,
+    2.9628
+   ],
+   [
+    -0.5904,
+    -2.9567,
+    2.9628
+   ]
+  ],
+  "tris": 576
+ },
+ "maps": {
+  "baked": 2048,
+  "albedo_normal": 1024,
+  "orm": 512
+ },
+ "times_s": {
+  "asis_export": 2.5,
+  "cage": 3.9,
+  "lods": 5.0,
+  "eyes": 5.5,
+  "bake_alb": 11.9,
+  "bake_sty": 14.0,
+  "bake_rgh": 16.9,
+  "bake_nrm": 19.9,
+  "bake_ao": 78.5,
+  "maps": 80.4,
+  "care_export": 81.8
+ }
+}

@@ -1,0 +1,169 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://addons/QZVFX/weapon_status/effects/core/noise.png" id="noise"]
+[ext_resource type="Texture2D" path="res://addons/QZVFX/weapon_status/effects/core/surface.png" id="surface"]
+[ext_resource type="Script" path="res://addons/QZVFX/weapon_status/effects/core/qz_weapon.gd" id="script"]
+[ext_resource type="Shader" path="res://addons/QZVFX/weapon_status/effects/core/weapon_blob.gdshader" id="blob"]
+[ext_resource type="Shader" path="res://addons/QZVFX/weapon_status/effects/core/weapon_ember.gdshader" id="ember"]
+[ext_resource type="Shader" path="res://addons/QZVFX/weapon_status/effects/core/weapon_glint.gdshader" id="glint"]
+[ext_resource type="Texture2D" path="res://addons/QZVFX/weapon_status/effects/core/weapon_cloud.png" id="cloud"]
+
+[sub_resource type="Curve" id="C_late"]
+_data = [Vector2(0, 1), 0.0, 0.0, 1, 1, Vector2(0.4, 0.85), 0.0, 0.0, 1, 1, Vector2(0.75, 0.35), 0.0, 0.0, 1, 1, Vector2(1, 0), 0.0, 0.0, 1, 1]
+point_count = 4
+
+[sub_resource type="CurveTexture" id="CT_late"]
+curve = SubResource("C_late")
+
+[sub_resource type="Gradient" id="G_life"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(0, 0, 0, 1, 1, 0, 0, 1)
+
+[sub_resource type="GradientTexture1D" id="GT_life"]
+gradient = SubResource("G_life")
+
+[sub_resource type="ParticleProcessMaterial" id="P_trail"]
+emission_shape = 1
+emission_sphere_radius = 0.2
+direction = Vector3(0, 1, 0)
+spread = 20
+initial_velocity_min = 0
+initial_velocity_max = 0.02
+gravity = Vector3(0, 0, 0)
+scale_min = 0.85
+scale_max = 1.15
+color_ramp = SubResource("GT_life")
+lifetime_randomness = 0.3
+
+[sub_resource type="ShaderMaterial" id="M_trail"]
+render_priority = 1
+shader = ExtResource("blob")
+shader_parameter/noise_tex = ExtResource("noise")
+shader_parameter/grid = 14.0
+shader_parameter/gain = 1.4
+shader_parameter/shrink = 0.15
+shader_parameter/col_core = Color(0.8, 1, 1, 1)
+shader_parameter/col_yellow = Color(0.3, 0.96, 0.96, 1)
+shader_parameter/col_orange = Color(0.02, 0.76, 0.86, 1)
+shader_parameter/col_red = Color(0, 0.4, 0.6, 1)
+shader_parameter/col_deep = Color(0, 0.14, 0.26, 1)
+shader_parameter/cloud_tex = ExtResource("cloud")
+
+[sub_resource type="QuadMesh" id="Q_trail"]
+material = SubResource("M_trail")
+size = Vector2(0.07, 0.07)
+
+[sub_resource type="Gradient" id="G_motes"]
+offsets = PackedFloat32Array(0, 0.6, 1)
+colors = PackedColorArray(0.65, 0.988, 0.988, 1, 0.02, 0.76, 0.86, 1, 0.0, 0.14, 0.26, 0)
+
+[sub_resource type="GradientTexture1D" id="GT_motes"]
+gradient = SubResource("G_motes")
+
+[sub_resource type="ParticleProcessMaterial" id="P_motes"]
+emission_shape = 1
+emission_sphere_radius = 0.2
+direction = Vector3(0, 1, 0)
+spread = 180
+initial_velocity_min = 0.02
+initial_velocity_max = 0.2
+gravity = Vector3(0, 0.1, 0)
+damping_min = 0.4
+damping_max = 0.4
+metadata/qz_ember = true
+scale_min = 0.7
+scale_max = 1.4
+color_ramp = SubResource("GT_motes")
+scale_curve = SubResource("CT_late")
+lifetime_randomness = 0.3
+
+[sub_resource type="ShaderMaterial" id="M_motes"]
+render_priority = 1
+shader = ExtResource("ember")
+shader_parameter/noise_tex = ExtResource("noise")
+
+[sub_resource type="QuadMesh" id="Q_motes"]
+material = SubResource("M_motes")
+size = Vector2(0.04, 0.04)
+
+[sub_resource type="ParticleProcessMaterial" id="P_glints"]
+emission_shape = 1
+emission_sphere_radius = 0.2
+direction = Vector3(0, 1, 0)
+spread = 40
+initial_velocity_min = 0
+initial_velocity_max = 0.02
+gravity = Vector3(0, 0, 0)
+damping_min = 0.5
+damping_max = 0.5
+scale_min = 0.85
+scale_max = 1.15
+color_ramp = SubResource("GT_life")
+lifetime_randomness = 0.3
+
+[sub_resource type="ShaderMaterial" id="M_glints"]
+render_priority = 1
+shader = ExtResource("glint")
+shader_parameter/grid = 9.0
+shader_parameter/col_core = Color(0.8, 1, 1, 1)
+shader_parameter/col_yellow = Color(0.3, 0.96, 0.96, 1)
+shader_parameter/col_orange = Color(0.02, 0.76, 0.86, 1)
+shader_parameter/col_red = Color(0, 0.4, 0.6, 1)
+shader_parameter/col_deep = Color(0, 0.14, 0.26, 1)
+
+[sub_resource type="QuadMesh" id="Q_glints"]
+material = SubResource("M_glints")
+size = Vector2(0.066, 0.066)
+
+[node name="Trail" type="Node3D"]
+script = ExtResource("script")
+light_energy = 0.0
+light_flicker = 0.0
+palette = "cyan"
+fade_in = 0.3
+fade_out = 0.8
+metadata/palette_base = "cyan"
+
+[node name="Trail" type="GPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 30
+lifetime = 0.8
+one_shot = false
+explosiveness = 0.0
+fixed_fps = 0
+visibility_aabb = AABB(-4, -4, -4, 8, 8, 8)
+local_coords = false
+process_material = SubResource("P_trail")
+draw_pass_1 = SubResource("Q_trail")
+metadata/place = "zone"
+
+[node name="Motes" type="GPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 24
+lifetime = 1.0
+one_shot = false
+explosiveness = 0.0
+fixed_fps = 0
+visibility_aabb = AABB(-4, -4, -4, 8, 8, 8)
+local_coords = false
+process_material = SubResource("P_motes")
+draw_pass_1 = SubResource("Q_motes")
+metadata/place = "zone"
+
+[node name="Glints" type="GPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 12
+lifetime = 0.6
+one_shot = false
+explosiveness = 0.0
+fixed_fps = 0
+visibility_aabb = AABB(-4, -4, -4, 8, 8, 8)
+local_coords = false
+process_material = SubResource("P_glints")
+draw_pass_1 = SubResource("Q_glints")
+metadata/qz_lux = 1
+metadata/place = "zone"
+

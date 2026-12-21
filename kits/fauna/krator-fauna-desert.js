@@ -244,7 +244,7 @@ ANIMAL({
   life: { maturity: 3, lifespan: 35, litter: 12, gestation: 42, note: 'eggs; gestation is the incubation (the cock sits by night)' },
   variants: 2, variantNames: ['sand', 'dun'],
   w: 0.9, d: 3.0, h: 3.0,
-  data: { mass: 130, legs: 2, speed: { walk: 1.2, run: 14 }, gait: { type: 'biped', freq: 0.9, stride: 1.3 }, grazePitch: 1.58, sizeRange: [0.83, 1.13],
+  data: { mass: 130, legs: 2, speed: { walk: 1.2, run: 14 }, gait: { type: 'biped', stance: 'digitigrade', pattern: 'biped', runPattern: 'biped', freq: 0.9, stride: 1.3 }, grazePitch: 1.58, sizeRange: [0.83, 1.13],
     herd: 'bands of 4 to 9, pacing the river', fleeDistance: 30, aggression: 0.2,
     schedule: ['REST', 'REST', 'REST', 'REST', 'REST', 'REST', 'GRAZE', 'GRAZE', 'GRAZE', 'GRAZE', 'GRAZE', 'IDLE', 'REST', 'REST', 'IDLE', 'GRAZE', 'GRAZE', 'GRAZE', 'GRAZE', 'IDLE', 'REST', 'REST', 'REST', 'REST'] },
   build: function (A) {
@@ -277,10 +277,31 @@ ANIMAL({
       const ruff = [];
       for (let k = 0; k < 14; k++) { const a = k / 14 * Math.PI * 2, p = nc(0.32), r = 0.13; ruff.push({ at: [Math.sin(a) * r, p[1] + Math.cos(a) * r * 0.6, p[2] - Math.cos(a) * 0.04], dir: [Math.sin(a) * 0.6, -1, -Math.cos(a) * 0.5], len: 0.12, w: 0.07, col: coat(0, p[1], p[2], 0.8), curl: 0.2 }); }
       A.locks('feather', ruff);
-      A.ellip('feather', 0, 2.85, 1.15, 0.09, 0.095, 0.13, null, { seg: 12, colf: (x, y, z) => faDsShade(V.base, y > 0.04 ? 0.8 : 0.95) });
-      faDsTube(A, 'horn', t => [0, 2.835 - 0.04 * t * t, 1.23 + 0.26 * t], t => [0.06 - 0.022 * t, 0.032 - 0.014 * t], 6, 10, 0x5a4a38, { caps: true, round: [0.3, 0.7] });
-      A.ellip('horn', 0, 2.81, 1.33, 0.05, 0.012, 0.11, 0x4a3c2e, { seg: 8 });   /* the gape line */
-      for (const s of [-1, 1]) { A.ellip('eye', s * 0.074, 2.875, 1.19, 0.026, 0.03, 0.032, 0x2a1a0a, { seg: 10 }); A.ellip('eye', s * 0.088, 2.877, 1.198, 0.011, 0.014, 0.014, 0x050403, { seg: 6 }); }
+      A.sculptSkull('feather', {
+        S: 1, nt: 11, ns: 14, nTop: 2.52, lipFrac: 0.32, rictusT: 0.48, round: [0.12, 0.14],
+        stations: [
+          [1.04, 0.074, 2.91, 2.75],
+          [1.14, 0.092, 2.945, 2.76],
+          [1.22, 0.080, 2.92, 2.78],
+          [1.27, 0.060, 2.88, 2.79]
+        ],
+        eye: [0.070, 2.875, 1.185, 0.033], gaze: [0.80, 0.05, 0.60], eyeTilt: 0.08,
+        brow: 0.48, jugal: 0.22, liner: 0.52,
+        colf: (t, a) => faDsShade(V.base, Math.cos(a) > 0.35 ? 0.78 : 0.95)
+      });
+      A.sculptEyes('feather', {
+        S: 1, eye: [0.070, 2.875, 1.185, 0.033], gaze: [0.80, 0.05, 0.60], eyeTilt: 0.08,
+        iris: 0x523214, sclera: 0x16100c, pupil: 'round',
+        lidTop: faDsShade(V.base, 0.72), lidBot: faDsShade(V.base, 0.84)
+      });
+      faDsTube(A, 'horn', t => [0, 2.842 - 0.032 * t * t, 1.23 + 0.26 * t], t => [0.06 - 0.022 * t, 0.024 - 0.011 * t], 6, 10, 0x5a4a38, { caps: true, round: [0.3, 0.7] });
+      for (const s of [-1, 1]) {
+        A.ellip('mouth', s * 0.018, 2.848, 1.325, 0.005, 0.004, 0.014, 0x1e1610, { seg: 5 });
+      }
+    });
+    A.part('jaw', [0, 2.815, 1.235], () => {
+      faDsTube(A, 'horn', t => [0, 2.815 - 0.024 * t, 1.23 + 0.24 * t], t => [0.050 - 0.02 * t, 0.013 - 0.007 * t], 4, 8, 0x4a3c2e, { caps: true, round: [0.2, 0.6] });
+      A.ellip('mouth', 0, 2.818, 1.33, 0.032, 0.006, 0.075, 0x7c2e2e, { seg: 6 });
     });
     /* the tail plume: a drooping fan of soft plumes over the rump */
     A.part('tail', [0, 1.56, -0.8], () => {
@@ -290,7 +311,7 @@ ANIMAL({
       A.locks('feather', pl);
     });
     /* the legs: the thigh in the plumage, the bare drumstick down and back to the ankle, the long scaled tarsus forward
-       to the foot, three toes */
+       to the foot, plantar digital cushions and three clawed toes */
     const bare = faDsShade(V.base, 0.6), scl = faDsShade(V.base, 0.5);
     for (const s of [1, -1]) {
       const x = s * 0.19;
@@ -298,6 +319,7 @@ ANIMAL({
         faDsLimb(A, 'feather', [[x, 1.4, 0.0], [x * 1.08, 1.12, 0.1]], [[0.15, 0.17], [0.12, 0.13]], y => coat(x, y, 0.05, 0.78), { nt: 2, ns: 10 });
         faDsLimb(A, 'scale', [[x * 1.08, 1.12, 0.1], [x, 0.62, -0.12], [x, 0.07, 0.05]], [[0.1, 0.12], [0.06, 0.066], [0.045, 0.05]], () => bare, { bulge: [0.2, 0], nt: 2, ns: 10 });
         A.ellip('scale', x, 0.055, 0.08, 0.06, 0.045, 0.075, scl, { seg: 8 });
+        A.ellip('skin', x, 0.018, 0.095, 0.052, 0.018, 0.068, faDsShade(V.base, 0.36), { seg: 7 });
         faDsToes(A, [x, 0.035, 0.08], [[-0.09 * s, -0.008, 0.2], [0, -0.008, 0.25], [0.08 * s, -0.008, 0.19]], 0.032, scl, 0x2a241c, 'scale');
       });
     }
@@ -335,7 +357,7 @@ ANIMAL({
   life: { maturity: 2, lifespan: 15, litter: 8, gestation: 60, note: 'a clutch buried in sand under a boulder; gestation is the incubation' },
   variants: 4, variantNames: ['ochre', 'pale', 'dark', 'rust'],
   w: 0.2, d: 0.42, h: 0.05,
-  data: { mass: 0.8, legs: 4, speed: { walk: 0.3, run: 3 }, gait: { type: 'sprawl', freq: 2.6, stride: 0.07 }, grazePitch: 0.12, sizeRange: [0.62, 1.13],
+  data: { mass: 0.8, legs: 4, speed: { walk: 0.3, run: 3 }, gait: { type: 'sprawl', stance: 'sprawl', pattern: 'sprawl', runPattern: 'sprawl', freq: 2.6, stride: 0.07 }, grazePitch: 0.12, sizeRange: [0.62, 1.13],
     herd: 'alone; one to a boulder', fleeDistance: 3, aggression: 0,
     schedule: ['REST', 'REST', 'REST', 'REST', 'REST', 'REST', 'REST', 'REST', 'IDLE', 'IDLE', 'IDLE', 'HUNT', 'HUNT', 'REST', 'REST', 'HUNT', 'IDLE', 'IDLE', 'REST', 'REST', 'REST', 'REST', 'REST', 'REST'] },
   build: function (A) {
@@ -348,20 +370,32 @@ ANIMAL({
        mottle between, the ridge lighter, the belly pale */
     const skin = (u, a) => { const c = Math.cos(a), f = (u * 4 + 0.04) % 1, band = c > -0.4 && f < 0.12 ? 0.55 : 1, m = 0.9 + 0.2 * faNoise(u * 60 + A.variant, Math.sin(a) * 3, c * 3);
       return faDsShade(base, (c < -0.5 ? 1.2 : c > 0.75 ? 1.1 : 1) * band * m); };
-    { const [c, r] = span(0.12, 0.52); faDsTube(A, 'scale', c, r, 14, 14, null, { colf: (t, a) => skin(0.12 + 0.4 * t, a) }); }
+    { const [c, r] = span(0.12, 0.52); faDsTube(A, 'scale', c, r, 14, 14, null, { caps: true, colf: (t, a) => skin(0.12 + 0.4 * t, a) }); }
     A.part('head', [0, yOf(0.15), zOf(0.15)], () => {
-      const [c, r] = span(0, 0.17); faDsTube(A, 'scale', c, r, 9, 12, null, { caps: true, round: [0.5, 0.3], colf: (t, a) => skin(0.17 * t, a) });
+      const uEye = 0.062;
+      A.sculptSkull('scale', {
+        S: 1, nt: 10, ns: 14, nTop: 2.65, lipFrac: 0.26, rictusT: 0.26, round: [0.10, 0.16],
+        stations: [0.17, 0.13, 0.095, 0.055, 0.025, 0.002].map(u => [zOf(u), faDsLizW(u) * K * 1.03, yOf(u) + hh(u), yOf(u) - hh(u)]),
+        eye: [faDsLizW(uEye) * K * 0.82, yOf(uEye) + hh(uEye) * 0.42, zOf(uEye), 0.0046],
+        gaze: [0.76, 0.14, 0.63], eyeTilt: 0.12, brow: 0.44, jugal: 0.20, liner: 0.50,
+        colf: (t, a) => skin(0.17 * (1 - t), a)
+      });
+      A.sculptEyes('scale', {
+        S: 1, eye: [faDsLizW(uEye) * K * 0.82, yOf(uEye) + hh(uEye) * 0.42, zOf(uEye), 0.0046],
+        gaze: [0.76, 0.14, 0.63], eyeTilt: 0.12,
+        iris: 0xd49a34, sclera: 0x16100a, pupil: 'slit',
+        lidTop: faDsShade(base, 0.58), lidBot: faDsShade(base, 0.78)
+      });
       for (const s of [-1, 1]) {
-        const u = 0.062, e = [s * faDsLizW(u) * K * 0.86, yOf(u) + hh(u) * 0.42, zOf(u)];
-        A.ellip('scale', e[0], e[1], e[2], 0.0052, 0.0046, 0.0062, faDsShade(base, 0.6), { seg: 8 });   /* the lid */
-        A.ellip('eye', e[0] + s * 0.0016, e[1], e[2] + 0.0004, 0.004, 0.0034, 0.0045, 0x1a1208, { seg: 6 });
+        A.ellip('mouth', s * 0.0036, yOf(0.012) + 0.002, zOf(0.012), 0.0012, 0.001, 0.0014, 0x16100a, { seg: 5 });
+        faDsCone(A, 'mouth', [s * 0.004, yOf(0.01) - 0.002, zOf(0.01)], [s * faDsLizW(0.09) * K * 0.88, yOf(0.09) - 0.003, zOf(0.09)], 0.0009, 0.0009, 0x241810, 4);
       }
     });
     A.part('tail', [0, yOf(0.5), zOf(0.5)], () => {
       const [c, r] = span(0.48, 1); faDsTube(A, 'scale', c, r, 14, 10, null, { caps: true, colf: (t, a) => skin(0.48 + 0.52 * t, a) });
     });
     /* the legs: sprawled from the flanks, the upper limb out and the elbow (knee) high, the forearm down to a flat foot;
-       five long splayed toes (the hind foot's fourth the longest) */
+       five long splayed toes with dark 'horn' claws (the hind foot's fourth the longest) */
     const LEGS = [[0.22, 1, 1, 0], [0.22, 1, -1, 1], [0.44, 0, 1, 2], [0.44, 0, -1, 3]];
     for (const [u, front, s, i] of LEGS) {
       const z = zOf(u), w = faDsLizW(u) * K, y = yOf(u), b = [s * w * 0.55, y, z];
@@ -373,7 +407,9 @@ ANIMAL({
         for (let k = 0; k < 5; k++) {
           const a = (front ? 0.15 : -0.35) * s + (k - 2) * 0.42 * s, L = (front ? [0.028, 0.04, 0.05, 0.048, 0.03] : [0.026, 0.04, 0.055, 0.07, 0.035])[k] * K;
           const dir = [Math.sin(a) * (front ? 1 : 1), Math.cos(a) * (front ? 1 : -1)];
-          faDsCone(A, 'scale', [ft[0], 0.005, ft[2]], [ft[0] + dir[0] * L, 0.003, ft[2] + dir[1] * L], 0.0055 * K, 0.0022 * K, toe, 5);
+          const tip = [ft[0] + dir[0] * L, 0.003, ft[2] + dir[1] * L];
+          faDsCone(A, 'scale', [ft[0], 0.005, ft[2]], tip, 0.0055 * K, 0.0022 * K, toe, 5);
+          faDsCone(A, 'horn', [tip[0] - dir[0] * 0.001, 0.003, tip[2] - dir[1] * 0.001], [tip[0] + dir[0] * 0.005, 0.0012, tip[2] + dir[1] * 0.005], 0.002 * K, 0.0005, 0x221a12, 4);
         }
       });
     }
@@ -407,7 +443,7 @@ ANIMAL({
   variants: 2, variantNames: ['buck', 'doe'],
   w: 0.6, d: 1.7, h: 1.95,
   variantDims: [{ w: 0.6, d: 1.7, h: 1.95 }, { w: 0.47, d: 1.5, h: 1.45 }],
-  data: { mass: [90, 60], legs: 4, speed: { walk: 0.7, run: 15 }, gait: { type: 'quadruped', freq: 1.4, stride: 0.55 }, grazePitch: 1.42, sizeRange: [0.86, 1.1],
+  data: { mass: [90, 60], legs: 4, speed: { walk: 0.7, run: 15 }, gait: { type: 'quadruped', stance: 'unguligrade', pattern: 'walk', runPattern: 'gallop', freq: 1.4, stride: 0.55 }, grazePitch: 1.42, sizeRange: [0.86, 1.1],
     herd: 'herds of 3 to 8 in the riparian strip and at the pond', fleeDistance: 30, aggression: 0.05,
     schedule: ['REST', 'REST', 'REST', 'REST', 'BROWSE', 'BROWSE', 'BROWSE', 'BROWSE', 'BROWSE', 'REST', 'REST', 'REST', 'REST', 'REST', 'IDLE', 'REST', 'BROWSE', 'BROWSE', 'BROWSE', 'BROWSE', 'BROWSE', 'REST', 'REST', 'REST'] },
   build: function (A) {
@@ -423,7 +459,7 @@ ANIMAL({
     const BZ = [[-0.57, 0.88, 0.05, 0.07], [-0.5, 0.87, 0.14, 0.16], [-0.34, 0.86, 0.175, 0.19], [-0.12, 0.845, 0.18, 0.2],
       [0.1, 0.84, 0.19, 0.225], [0.3, 0.855, 0.17, 0.235], [0.45, 0.88, 0.13, 0.19], [0.54, 0.91, 0.05, 0.08]];
     const bc = faDsSpline(BZ.map(b => [0, b[1], b[0]])), br = faDsRad(BZ.map(b => [b[2], b[3]]));
-    faDsTube(A, 'sleek', t => P(bc(t)), t => { const r = br(t); return [r[0] * K, r[1] * K]; }, 16, 14, null,
+    faDsTube(A, 'sleek', t => P(bc(t)), t => { const r = br(t); return [r[0] * K, r[1] * K]; }, 14, 12, null,
       { caps: true, colf: (t, a) => { const p = bc(t), r = br(t); return coat(Math.sin(a) * r[0], p[1] + Math.cos(a) * r[1], p[2]); } });
     /* the tail: a white rope, black-tipped, hanging over the rump patch */
     A.part('tail', P([0, 0.95, -0.55]), () => {
@@ -435,26 +471,43 @@ ANIMAL({
     A.part('head', P([0, 0.62, 0.34]), () => {
       const nc = faDsSpline([[0, 0.8, 0.26], [0, 0.97, 0.42], [0, 1.12, 0.56], [0, 1.27, 0.68]]), nr = faDsRad([[0.1, 0.17], [0.095, 0.15], [0.075, 0.11], [0.06, 0.085]]);
       faDsTube(A, 'sleek', t => P(nc(t)), t => { const r = nr(t); return [r[0] * K, r[1] * K]; }, 8, 12, null,
-        { caps: true, colf: (t, a) => { const p = nc(t), c = Math.cos(a); return t > 0.72 && c < -0.35 ? C.rump : c < -0.6 ? faDsMix(C.tan, C.belly, 0.3) : coat(Math.sin(a) * 0.1, p[1] + c * 0.12, p[2]); } });   /* the white throat patch */
-      /* the skull to the muzzle: a grey-brown face, a darker brow, the pale muzzle with a dark chin band, the black nose */
-      const hc = faDsSpline([[0, 1.335, 0.655], [0, 1.322, 0.74], [0, 1.262, 0.84], [0, 1.195, 0.925], [0, 1.168, 0.958]]);
-      faDsTube(A, 'sleek', t => P(hc(t)), t => { const r = faDsRad([[0.055, 0.06], [0.07, 0.074], [0.05, 0.06], [0.036, 0.043], [0.026, 0.03]])(t); return [r[0] * K, r[1] * K]; }, 10, 12, null,
-        { caps: true, round: [0.8, 0.5], colf: (t, a) => { const c = Math.cos(a);
+        { caps: true, colf: (t, a) => { const p = nc(t), c = Math.cos(a); return t > 0.72 && c < -0.35 ? C.rump : c < -0.6 ? faDsMix(C.tan, C.belly, 0.3) : coat(Math.sin(a) * 0.1, p[1] + c * 0.12, p[2]); } });
+      A.sculptSkull('sleek', {
+        S: K, perp: true, dome: 0.78, nt: 13, ns: 16, nTop: 2.52, lipFrac: 0.30, rictusT: 0.46, round: [0.14, 0.14],
+        stations: [
+          [0.655, 0.056, 1.395, 1.275],
+          [0.74, 0.072, 1.396, 1.248],
+          [0.84, 0.052, 1.322, 1.202],
+          [0.925, 0.037, 1.238, 1.152],
+          [0.958, 0.027, 1.198, 1.138]
+        ],
+        cheek: [0.052, 1.26, 0.74, 0.028, 0.034, 0.065, 0.22],
+        eye: [0.058, 1.338, 0.770, 0.017], gaze: [0.84, 0.05, 0.54], eyeTilt: 0.10,
+        brow: 0.44, jugal: 0.20, liner: 0.46,
+        nostril: [0.015, 1.174, 0.960, 0.010],
+        colf: (t, a) => {
+          const c = Math.cos(a);
           if (t > 0.6) return c < -0.2 && t < 0.8 ? faDsShade(C.face, 0.55) : C.muz;
-          return c > 0.55 && t > 0.2 ? faDsShade(C.face, buck ? 0.62 : 0.8) : (c < -0.55 ? faDsMix(C.face, C.muz, 0.6) : C.face); } });
-      const jp = P([0, 1.235, 0.79]); A.ellip('sleek', jp[0], jp[1], jp[2], 0.048 * K, 0.034 * K, 0.1 * K, faDsMix(C.face, C.belly, 0.4), { seg: 10, rx: 0.62 });
-      const np = P([0, 1.17, 0.962]); A.ellip('skin', np[0], np[1], np[2], 0.024 * K, 0.019 * K, 0.014 * K, C.dark, { seg: 8, rx: 0.6 });
+          return c > 0.55 && t > 0.2 ? faDsShade(C.face, buck ? 0.62 : 0.8) : (c < -0.55 ? faDsMix(C.face, C.muz, 0.6) : C.face);
+        }
+      });
+      A.sculptEyes('sleek', {
+        S: K, eye: [0.058, 1.338, 0.770, 0.017], gaze: [0.84, 0.05, 0.54], eyeTilt: 0.10,
+        iris: 0x3e2410, sclera: 0x16100c, pupil: 'horiz',
+        lidTop: faDsMix(C.face, C.muz, 0.45), lidBot: faDsMix(C.face, C.muz, 0.55)
+      });
+      const jp = P([0, 1.235, 0.79]); A.ellip('sleek', jp[0], jp[1], jp[2], 0.044 * K, 0.030 * K, 0.095 * K, faDsMix(C.face, C.belly, 0.4), { seg: 8, rx: 0.62 });
+      const np = P([0, 1.17, 0.964]); A.ellip('skin', np[0], np[1], np[2], 0.023 * K, 0.018 * K, 0.014 * K, C.dark, { seg: 7, rx: 0.6 });
       for (const s of [-1, 1]) {
-        const e = P([s * 0.064, 1.338, 0.772]);
-        A.ellip('sleek', e[0], e[1], e[2], 0.012 * K, 0.019 * K, 0.022 * K, faDsMix(C.face, C.muz, 0.5), { seg: 8, rx: 0.5 });   /* the pale eye ring */
-        A.ellip('eye', e[0] + s * 0.004 * K, e[1], e[2] + 0.002 * K, 0.011 * K, 0.014 * K, 0.017 * K, 0x0c0806, { seg: 8, rx: 0.5 });
+        const ns = P([s * 0.015, 1.174, 0.973]); A.ellip('mouth', ns[0], ns[1], ns[2], 0.005 * K, 0.007 * K, 0.005 * K, 0x060404, { seg: 4 });
+        faDsCone(A, 'mouth', P([s * 0.016, 1.152, 0.955]), P([s * 0.032, 1.19, 0.88]), 0.003 * K, 0.0025 * K, 0x1a100e, 4);
       }
       if (buck) {
         /* the antlers (G.deerAntler): a beam that forks, and each fork forks again (a mule deer's bifurcate rack) */
         for (const s of [1, -1]) {
           const b = [[s * 0.035, 0.52, 0.33], [s * 0.12, 0.66, 0.3], [s * 0.2, 0.74, 0.37], [s * 0.16, 0.79, 0.24], [s * 0.25, 0.86, 0.43], [s * 0.23, 0.88, 0.33], [s * 0.19, 0.92, 0.21], [s * 0.13, 0.9, 0.27]]
             .map(q => P([q[0] + s * 0.008, q[1] + 0.95 - 0.09, q[2] + 0.36 + 0.03]));
-          A.ellip('horn', ...b[0], 0.024 * K, 0.016 * K, 0.024 * K, faDsShade(C.antler, 0.62), { seg: 8 });
+          A.ellip('horn', ...b[0], 0.024 * K, 0.016 * K, 0.024 * K, faDsShade(C.antler, 0.62), { seg: 7 });
           for (const [i, j, r0, r1] of [[0, 1, 0.02, 0.016], [1, 2, 0.016, 0.012], [1, 3, 0.016, 0.012], [2, 4, 0.012, 0.005], [2, 5, 0.012, 0.005], [3, 6, 0.012, 0.005], [3, 7, 0.011, 0.005]])
             faDsCone(A, 'horn', b[i], b[j], r0 * K, r1 * K, i === 0 ? faDsShade(C.antler, 0.8) : C.antler, 6);
         }
@@ -465,7 +518,7 @@ ANIMAL({
       const b = [s * 0.045, 1.372, 0.69], d = [s * 0.8, 0.5, -0.3], L = Math.hypot(d[0], d[1], d[2]), len = 0.24;
       A.part(s > 0 ? 'earL' : 'earR', P(b), () => {
         faDsTube(A, 'sleek', t => P([b[0] + d[0] / L * len * t, b[1] + d[1] / L * len * t - 0.02 * t * t, b[2] + d[2] / L * len * t]),
-          t => [0.011 * K * (1 - 0.5 * t), K * (0.066 * Math.pow(Math.sin(Math.PI * (0.12 + 0.86 * t)), 0.75) + 0.004)], 8, 10, null,
+          t => [0.011 * K * (1 - 0.5 * t), K * (0.066 * Math.pow(Math.sin(Math.PI * (0.12 + 0.86 * t)), 0.75) + 0.004)], 6, 8, null,
           { caps: true, round: [0.3, 0.3], colf: (t, a) => t > 0.86 ? faDsShade(C.face, 0.5) : (s * Math.sin(a) < 0 ? C.ear : faDsShade(C.face, 0.95)) });
       });
     }
@@ -473,7 +526,6 @@ ANIMAL({
        fetlock; behind the thigh, the stifle forward at the flank, the gaskin back to the hock, the cannon; cloven hooves */
     const LEGS = [[0.085, 0.34, 1, 0], [-0.085, 0.34, 1, 1], [0.1, -0.33, 0, 2], [-0.1, -0.33, 0, 3]];
     for (const [x, z, front, i] of LEGS) {
-      const s = x > 0 ? 1 : -1;
       const J = front ? [[x, 0.86, z], [x * 1.08, 0.6, z - 0.05], [x, 0.33, z - 0.02], [x, 0.1, z - 0.01], [x, 0.04, z + 0.015]]
         : [[x, 0.9, z], [x * 1.04, 0.64, z + 0.1], [x, 0.44, z - 0.11], [x, 0.1, z - 0.05], [x, 0.04, z - 0.025]];
       const R = front ? [[0.075, 0.09], [0.05, 0.06], [0.03, 0.033], [0.021, 0.024], [0.018, 0.02]] : [[0.1, 0.14], [0.052, 0.062], [0.03, 0.04], [0.021, 0.024], [0.018, 0.02]];
@@ -482,8 +534,8 @@ ANIMAL({
         faDsLimb(A, 'sleek', J.map(P), R.map(r => [r[0] * K, r[1] * K]), y => col(y / K), { bulge: front ? [0.1, 0.25, 0, 0] : [0.12, 0.3, 0, 0], nt: 2, ns: 8 });
         const f = J[4];
         for (const c of [-1, 1]) {
-          faDsCone(A, 'hoof', P([f[0] + c * 0.011, 0.05, f[2] - 0.005]), P([f[0] + c * 0.012, 0.008, f[2] + 0.025]), 0.012 * K, 0.015 * K, C.dark, 7);
-          const dc = P([f[0] + c * 0.014, 0.085, f[2] - 0.028]); A.ellip('hoof', dc[0], dc[1], dc[2], 0.007 * K, 0.009 * K, 0.008 * K, C.dark, { seg: 6 });   /* the dew claws */
+          faDsCone(A, 'hoof', P([f[0] + c * 0.011, 0.05, f[2] - 0.005]), P([f[0] + c * 0.012, 0.0, f[2] + 0.025]), 0.012 * K, 0.015 * K, C.dark, 6);
+          const dc = P([f[0] + c * 0.014, 0.085, f[2] - 0.028]); A.ellip('hoof', dc[0], dc[1], dc[2], 0.007 * K, 0.009 * K, 0.008 * K, C.dark, { seg: 5 });   /* the dew claws */
         }
       });
     }
@@ -509,7 +561,7 @@ ANIMAL({
   yields: { hide: { amount: 1, hideM2: 0.55, note: 'a winter pelt: a hood or a collar' } },
   life: { maturity: 1, lifespan: 12, litter: 6, gestation: 63 },
   w: 0.3, d: 1.25, h: 0.9,
-  data: { mass: 13, legs: 4, speed: { walk: 2.4, run: 17 }, gait: { type: 'quadruped', freq: 2.1, stride: 0.6 }, grazePitch: 1.1, sizeRange: [0.92, 1.06],
+  data: { mass: 13, legs: 4, speed: { walk: 2.4, run: 17 }, gait: { type: 'quadruped', stance: 'digitigrade', pattern: 'stalk', runPattern: 'gallop', freq: 2.1, stride: 0.6 }, grazePitch: 1.1, sizeRange: [0.92, 1.06],
     herd: 'alone or a pair travelling in file', fleeDistance: 20, aggression: 0.25,
     schedule: ['HUNT', 'HUNT', 'HUNT', 'HUNT', 'PATROL', 'PATROL', 'PATROL', 'REST', 'REST', 'REST', 'REST', 'REST', 'REST', 'REST', 'REST', 'REST', 'PATROL', 'PATROL', 'HUNT', 'HUNT', 'HUNT', 'HUNT', 'HUNT', 'HUNT'] },
   build: function (A) {
@@ -518,46 +570,82 @@ ANIMAL({
     const coat = (x, y, z) => { const n = faNoise(x * 30 + 5, y * 30, z * 30); return faDsShade(y > 0.6 ? C.back : y < 0.43 ? C.belly : C.grey, 0.9 + 0.2 * n); };
     const bc = faDsSpline([[0, 0.53, -0.37], [0, 0.51, -0.28], [0, 0.5, -0.1], [0, 0.505, 0.1], [0, 0.52, 0.24], [0, 0.55, 0.34]]);
     const br = faDsRad([[0.05, 0.06], [0.105, 0.125], [0.12, 0.14], [0.115, 0.14], [0.11, 0.14], [0.06, 0.08]]);
-    faDsTube(A, 'coat', bc, br, 14, 12, null, { caps: true, colf: (t, a) => { const p = bc(t), r = br(t); return coat(Math.sin(a) * r[0], p[1] + Math.cos(a) * r[1], p[2]); } });
+    faDsTube(A, 'coat', bc, br, 13, 12, null, { caps: true, colf: (t, a) => { const p = bc(t), r = br(t); return coat(Math.sin(a) * r[0], p[1] + Math.cos(a) * r[1], p[2]); } });
     /* the bushy tail, hanging low, black-tipped */
     A.part('tail', [0, 0.54, -0.31], () => {
       const tc = faDsSpline([[0, 0.54, -0.31], [0, 0.45, -0.39], [0, 0.35, -0.46], [0, 0.27, -0.5]]);
-      faDsTube(A, 'coat', tc, faDsRad([[0.035, 0.035], [0.055, 0.058], [0.066, 0.066], [0.032, 0.03]]), 9, 10, null, { caps: true, colf: (t, a) => t > 0.8 ? C.dark : (Math.cos(a) > 0.3 ? C.back : C.grey) });
+      faDsTube(A, 'coat', tc, faDsRad([[0.035, 0.035], [0.055, 0.058], [0.066, 0.066], [0.032, 0.03]]), 8, 9, null, { caps: true, colf: (t, a) => t > 0.8 ? C.dark : (Math.cos(a) > 0.3 ? C.back : C.grey) });
     });
-    /* the head on its neck: the skull, the long muzzle, the black nose, amber eyes */
-    A.part('head', H([0, -0.06, -0.05]), () => {   /* the pivot in the chest: the neck's root stays inside when it sniffs */
-      faDsTube(A, 'coat', faDsSpline([H([0, -0.1, -0.1]), H([0, 0.03, 0.04]), H([0, 0.12, 0.12])]), faDsRad([[0.075, 0.09], [0.068, 0.08], [0.056, 0.062]]), 6, 12, null,
-        { caps: true, colf: (t, a) => Math.cos(a) < -0.4 ? C.belly : C.grey });
-      const sk = H([0, 0.15, 0.16]); A.ellip('sleek', sk[0], sk[1], sk[2], 0.07, 0.065, 0.09, null, { seg: 12, colf: (x, y, z) => y < -0.03 ? C.belly : C.grey });
-      faDsTube(A, 'sleek', t => H([0, 0.13 - 0.025 * t, 0.22 + 0.125 * t]), t => [0.042 - 0.024 * t, 0.04 - 0.022 * t], 5, 10, null, { caps: true, colf: (t, a) => Math.cos(a) < -0.2 ? C.belly : C.muz });
-      const jw = H([0, 0.097, 0.27]); A.ellip('sleek', jw[0], jw[1], jw[2], 0.027, 0.017, 0.068, C.belly, { seg: 8, rx: 0.12 });   /* the lower jaw */
-      const np = H([0, 0.104, 0.348]); A.ellip('skin', np[0], np[1], np[2], 0.016, 0.014, 0.014, C.dark, { seg: 8 });
-      for (const s of [-1, 1]) { const e = H([s * 0.044, 0.172, 0.215]); A.ellip('eye', e[0], e[1], e[2], 0.01, 0.009, 0.01, C.eye, { seg: 8 }); A.ellip('eye', e[0] + s * 0.004, e[1], e[2] + 0.004, 0.004, 0.006, 0.005, 0x050403, { seg: 6 }); }
+    /* Coyote gold-standard head (modeled directly after charactermodels/tools/heads.py COYOTE): grizzled crown, zygomatic cheek ruff, crisp forehead stop, slender flat-bridged muzzle, carved liner eye sockets, gleaming amber eyes & wet black rhinarium */
+    A.part('head', H([0, -0.06, -0.05]), () => {
+      faDsTube(A, 'coat', faDsSpline([H([0, -0.1, -0.1]), H([0, 0.03, 0.04]), H([0, 0.12, 0.12])]), faDsRad([[0.075, 0.09], [0.068, 0.08], [0.056, 0.062]]), 6, 10, null,
+        { caps: true, colf: (t, a) => Math.cos(a) < -0.38 ? C.belly : C.grey });
+      const ePos = H([0.039, 0.168, 0.212]);
+      A.sculptSkull('sleek', {
+        S: 1, nt: 15, ns: 18, nTop: 2.42, lipFrac: 0.24, rictusT: 0.34, round: [0.10, 0.14],
+        stations: [
+          [N[2] + 0.08, 0.056, N[1] + 0.205, N[1] + 0.075],
+          [N[2] + 0.155, 0.072, N[1] + 0.218, N[1] + 0.082],
+          [N[2] + 0.205, 0.064, N[1] + 0.202, N[1] + 0.094],
+          [N[2] + 0.242, 0.044, N[1] + 0.156, N[1] + 0.098],
+          [N[2] + 0.305, 0.031, N[1] + 0.142, N[1] + 0.098],
+          [N[2] + 0.348, 0.021, N[1] + 0.128, N[1] + 0.097]
+        ],
+        cheek: [0.052, N[1] + 0.125, N[2] + 0.165, 0.025, 0.028, 0.045, 0.26],
+        eye: [ePos[0], ePos[1], ePos[2], 0.0125], gaze: [0.46, 0.06, 0.88], eyeTilt: 0.16,
+        brow: 0.38, jugal: 0.22, liner: 0.60,
+        nostril: [0.008, N[1] + 0.114, N[2] + 0.344, 0.008],
+        colf: (t, a, q, info) => {
+          const cs = Math.cos(a);
+          if (info && info.inMouth > 0.12 && cs < -0.55) return C.dark;
+          if (cs > 0.36) return faDsMix(C.grey, C.back, t < 0.48 ? 0.55 : 0.22);
+          if (cs < -0.08) return C.belly;
+          return t > 0.45 ? C.muz : C.grey;
+        }
+      });
+      A.sculptEyes('sleek', {
+        S: 1, eye: [ePos[0], ePos[1], ePos[2], 0.0125], gaze: [0.46, 0.06, 0.88], eyeTilt: 0.16,
+        iris: 0xd49a24, sclera: 0x18120c, pupil: 'round',
+        lidTop: C.dark, lidBot: faDsMix(C.back, C.dark, 0.5)
+      });
+      const np = H([0, 0.112, 0.352]);
+      A.ellip('skin', np[0], np[1], np[2], 0.015, 0.012, 0.012, C.dark, { seg: 7 });
+      const ph = H([0, 0.100, 0.350]);
+      A.ellip('skin', ph[0], ph[1], ph[2], 0.0025, 0.008, 0.005, 0x0c0908, { seg: 4 });
+      for (const s of [-1, 1]) {
+        const ns = H([s * 0.0072, 0.113, 0.361]); A.ellip('mouth', ns[0], ns[1], ns[2], 0.0036, 0.0044, 0.0032, 0x050404, { seg: 5, rz: -s * 0.25 });
+        faDsCone(A, 'horn', H([s * 0.016, 0.102, 0.312]), H([s * 0.015, 0.086, 0.315]), 0.0032, 0.0008, 0xf2ece0, 4);
+      }
     });
-    /* the ears: tall, pointed, broad at the base and thin, leaning out (G.coyHead's: .085 high, .032 at the base, tilted
-       .25); pale inside, the back of the ear tawny, the tips dark */
-    for (const s of [1, -1]) A.part(s > 0 ? 'earL' : 'earR', H([s * 0.034, 0.2, 0.13]), () => {
-      const b = H([s * 0.034, 0.19, 0.13]), e = H([s * 0.062, 0.3, 0.112]);
-      faDsTube(A, 'sleek', t => [b[0] + (e[0] - b[0]) * t, b[1] + (e[1] - b[1]) * t, b[2] + (e[2] - b[2]) * t - 0.012 * Math.sin(Math.PI * t)],
-        t => [0.036 * Math.pow(1 - t, 0.8) + 0.002, 0.011 * (1 - 0.6 * t)], 6, 10, null,
-        { caps: true, round: [0.3, 0.3], colf: (t, a) => t > 0.82 ? faDsShade(C.back, 0.6) : (Math.cos(a) > 0.2 ? faDsMix(C.belly, C.grey, 0.3) : faDsMix(C.back, 0xa07850, 0.45)) });
+    A.part('jaw', H([0, 0.102, 0.212]), () => {
+      faDsTube(A, 'sleek', t => H([0, 0.098 - 0.006 * t, 0.208 + 0.122 * t]), t => [0.027 - 0.013 * t, 0.014 - 0.006 * t], 5, 8, C.belly, { caps: true });
+      const tg = H([0, 0.103, 0.278]); A.ellip('mouth', tg[0], tg[1], tg[2], 0.012, 0.0035, 0.040, 0xb85256, { seg: 5 });
     });
-    /* the legs: digitigrade, from straight segments (the shoulder and elbow, the wrist, the pastern; the thigh, the
-       stifle, the hock and the long rear pastern), standing on oval paws with four toes and dark claws */
+    /* Tall cupped Coyote ears: tawny dorsal back, dark tips, pale cream inner concha */
+    for (const s of [1, -1]) A.part(s > 0 ? 'earL' : 'earR', H([s * 0.036, 0.20, 0.132]), () => {
+      const b = H([s * 0.034, 0.19, 0.132]), e = H([s * 0.066, 0.305, 0.114]);
+      faDsTube(A, 'sleek', t => [b[0] + (e[0] - b[0]) * t, b[1] + (e[1] - b[1]) * t, b[2] + (e[2] - b[2]) * t - 0.013 * Math.sin(Math.PI * t)],
+        t => [0.036 * Math.pow(1 - t, 0.76) + 0.002, 0.011 * (1 - 0.58 * t)], 6, 9, null,
+        { caps: true, round: [0.3, 0.3], colf: (t, a) => t > 0.80 ? faDsShade(C.back, 0.55) : (Math.cos(a) > 0.18 ? faDsMix(C.belly, 0xe8dcd0, 0.35) : faDsMix(C.back, 0xa87848, 0.48)) });
+    });
+    /* the legs: digitigrade, from straight segments (the shoulder and elbow, the elevated carpus, sloped metacarpus; the thigh,
+       the stifle, the elevated calcaneal hock and sloped metatarsus), standing on cushioned 'skin' paw pads + 4 clawed digits */
     const LEGS = [[0.06, 0.22, 1, 0], [-0.06, 0.22, 1, 1], [0.06, -0.24, 0, 2], [-0.06, -0.24, 0, 3]];
     for (const [x, z, front, i] of LEGS) {
-      const J = front ? [[x, 0.5, z], [x * 1.08, 0.37, z - 0.05], [x, 0.12, z - 0.02], [x, 0.04, z + 0.005]]
-        : [[x, 0.52, z], [x * 1.06, 0.37, z + 0.07], [x, 0.2, z - 0.08], [x, 0.04, z - 0.05]];
+      const J = front ? [[x, 0.5, z], [x * 1.08, 0.37, z - 0.05], [x, 0.145, z - 0.02], [x, 0.038, z + 0.012]]
+        : [[x, 0.52, z], [x * 1.06, 0.37, z + 0.07], [x, 0.215, z - 0.085], [x, 0.038, z - 0.042]];
       const R = front ? [[0.045, 0.065], [0.03, 0.04], [0.017, 0.021], [0.016, 0.019]] : [[0.05, 0.095], [0.034, 0.048], [0.018, 0.024], [0.016, 0.019]];
       A.part('leg' + i, J[0], () => {
         const col = y => { const n = 0.94 + 0.12 * faNoise(x * 30, y * 30, z * 30); return faDsShade(y > 0.36 ? C.grey : y > 0.22 ? (front ? C.low : C.grey) : C.low, n); };
-        faDsLimb(A, 'sleek', J, R, col, { bulge: front ? [0.1, 0.22, 0] : [0.1, 0.28, 0], nt: 2, ns: 10 });
-        /* the paw: a pad, four toes in an arc in front, a claw on each */
+        faDsLimb(A, 'sleek', J, R, col, { bulge: front ? [0.1, 0.22, 0] : [0.1, 0.28, 0], nt: 2, ns: 8 });
+        /* the paw: cushioned 'skin' palmar/plantar pad, four toes in an arc in front with digital pads, a claw on each */
         const p = J[3], pc = faDsMix(C.low, C.dark, 0.25);
-        A.ellip('sleek', p[0], 0.022, p[2] + 0.008, 0.021, 0.02, 0.026, pc, { seg: 8 });
+        A.ellip('sleek', p[0], 0.023, p[2] + 0.008, 0.021, 0.019, 0.026, pc, { seg: 6 });
+        A.ellip('skin', p[0], 0.008, p[2] + 0.005, 0.017, 0.008, 0.02, C.dark, { seg: 5 });
         for (let k = 0; k < 4; k++) {
           const a = (k - 1.5) * 0.42, tx = p[0] + Math.sin(a) * 0.02, tz = p[2] + 0.024 + Math.cos(a) * 0.012 - Math.abs(k - 1.5) * 0.004;
-          A.ellip('sleek', tx, 0.013, tz, 0.0085, 0.012, 0.011, pc, { seg: 6 });
+          A.ellip('sleek', tx, 0.014, tz, 0.0085, 0.011, 0.011, pc, { seg: 5 });
+          A.ellip('skin', tx, 0.006, tz, 0.0065, 0.006, 0.008, C.dark, { seg: 4 });
           faDsCone(A, 'horn', [tx, 0.012, tz + 0.008], [tx + Math.sin(a) * 0.003, 0.002, tz + 0.016], 0.003, 0.0008, C.dark, 4);
         }
       });

@@ -167,6 +167,30 @@ func _check_erewhon_ground() -> void:
 			if is_nan(h) or h < -2400.0 or h > 7000.0:
 				bad += 1
 	ok("Erehwon zero NaN/wild terrain samples", bad == 0, "bad=%d" % bad)
+	# the open-sided lots (erewhon.gd OPEN_LOT_KEYS: the teahouses) stand on level pads: no ground over the seat anywhere
+	# in their footprint (the uphill half of a pavilion buried under the street before, 2026-12-17)
+	var town: RefCounted = er_scene.get("town")
+	var open_keys: Array = (er_scene.get_script() as Script).get_script_constant_map().get("OPEN_LOT_KEYS", [])
+	var pads := 0
+	var over := 0
+	var worst := 0.0
+	for L_v: Variant in (town.call("_plan_lots") as Array):
+		var L: Dictionary = L_v
+		if not str(L.get("key", "")) in open_keys:
+			continue
+		pads += 1
+		var c := cos(float(L["ry"]))
+		var sn := sin(float(L["ry"]))
+		for vi in range(-4, 5):
+			for ui in range(-4, 5):
+				var u := float(ui) / 8.0 * float(L["w"])
+				var v := float(vi) / 8.0 * float(L["d"])
+				var h := float(g.height_at(float(L["x"]) + u * c + v * sn, float(L["z"]) - u * sn + v * c)) - float(L["y"])
+				worst = maxf(worst, h)
+				if h > 0.1:
+					over += 1
+	ok("Erehwon open lots on level ground (no ground over the seat in their footprint)", pads >= 4 and over == 0,
+		"lots=%d over=%d worst=%.2f m pad_nodes=%d" % [pads, over, worst, int((g.get("stats") as Dictionary).get("pad_nodes", 0))])
 	var lake: Dictionary = gm.get("lake", {})
 	ok("Lake Erehwon at -520.0 m", absf(float(lake.get("level_m", 0.0)) + 520.0) < 0.1)
 
@@ -252,6 +276,88 @@ func _check_erewhon_sim() -> void:
 		"arr=%d trades=%d sep=%.2fm" % [int(sm.get("caravan_arrivals", 0)), int(sm.get("caravan_trades", 0)), float(sm.get("min_glyptodont_sep", 0.0))])
 	ok("Lake Erehwon watercraft splines active", int(sm.get("watercraft_count", 0)) >= 6, "vessels=%d" % int(sm.get("watercraft_count", 0)))
 	ok("Zero placeholder box NPCs", int(sm.get("box_npcs_vis", 0)) == 0)
+	_check_erewhon_venues(sim)
+
+
+## the Queue 3 systemic venues (er_town VENUE_LOTS + the laid envoys' court): each a laid lot drawn from the subset packs, a sim
+## place of its venue kind, on dry ground clear of every other lot and way; negative: the same pieces' ordinary lots keep theirs
+func _obb(L: Dictionary, grow: float) -> Array:
+	var c := cos(float(L["ry"]))
+	var s := sin(float(L["ry"]))
+	var w := float(L["w"]) + grow
+	var d := float(L["d"]) + grow
+	var out: Array = []
+	for uv: Vector2 in [Vector2(-0.5, -0.5), Vector2(0.5, -0.5), Vector2(0.5, 0.5), Vector2(-0.5, 0.5)]:
+		out.append(Vector2(float(L["x"]) + uv.x * w * c + uv.y * d * s, float(L["z"]) - uv.x * w * s + uv.y * d * c))
+	return out
+
+
+func _obb_hit(a: Array, b: Array) -> bool:
+	for poly: Array in [a, b]:
+		for i in range(4):
+			var e: Vector2 = (poly[(i + 1) % 4] as Vector2) - (poly[i] as Vector2)
+			var ax := Vector2(-e.y, e.x)
+			var a0 := INF
+			var a1 := -INF
+			var b0 := INF
+			var b1 := -INF
+			for p: Vector2 in a:
+				a0 = minf(a0, ax.dot(p))
+				a1 = maxf(a1, ax.dot(p))
+			for p: Vector2 in b:
+				b0 = minf(b0, ax.dot(p))
+				b1 = maxf(b1, ax.dot(p))
+			if a1 < b0 or b1 < a0:
+				return false
+	return true
+
+
+func _check_erewhon_venues(sim: Node) -> void:
+	var places: Dictionary = sim.get("places")
+	var laid: Dictionary = sim.get("laid")
+	var g: RefCounted = er_scene.get("ground")
+	var want := {"er.lot.bonded": ["bonded_warehouse", "xa_harbour_warehouse"], "er.lot.divan": ["court", "xa_governor"], "er.lot.7": ["legation", "xa_cit_envoys"]}
+	var lots_by_id := {}
+	for L_v: Variant in (laid.get("lots", []) as Array):
+		lots_by_id[str((L_v as Dictionary)["id"])] = L_v
+	for vid: String in want.keys():
+		var exp: Array = want[vid]
+		var L: Dictionary = lots_by_id.get(vid, {})
+		var p: Dictionary = places.get(vid, {})
+		ok("Erehwon venue %s laid (%s) and a sim place of kind %s" % [vid, exp[1], exp[0]],
+			str(L.get("key", "")) == exp[1] and str(p.get("kind", "")) == exp[0] and int(p.get("posts", 0)) > 0,
+			"key=%s kind=%s posts=%d" % [str(L.get("key", "")), str(p.get("kind", "")), int(p.get("posts", 0))])
+		if L.is_empty():
+			continue
+		var box: Array = _obb(L, 0.0)
+		var hits: Array = []
+		for o_v: Variant in (laid.get("lots", []) as Array):
+			var O: Dictionary = o_v
+			if str(O["id"]) != vid and _obb_hit(box, _obb(O, 0.0)):
+				hits.append(str(O["id"]))
+		var way_hit := 0
+		for w_v: Variant in (laid.get("ways", []) as Array):
+			var pts: Array = (w_v as Dictionary)["pts"]
+			var hw := float((w_v as Dictionary)["w"]) * 0.5
+			for corner: Vector2 in box + [Vector2(float(L["x"]), float(L["z"]))]:
+				for k in range(pts.size() - 1):
+					var a := Vector2(float(pts[k][0]), float(pts[k][1]))
+					var b := Vector2(float(pts[k + 1][0]), float(pts[k + 1][1]))
+					if Geometry2D.get_closest_point_to_segment(corner, a, b).distance_to(corner) < hw:
+						way_hit += 1
+		var lo := INF
+		var hi := -INF
+		for corner: Vector2 in box:
+			var h := float(g.height_at(corner.x, corner.y))
+			lo = minf(lo, h)
+			hi = maxf(hi, h)
+		print("  venue %s %s at (%.1f, %.1f) ry=%.2f %sx%s ground %.1f..%.1f" % [vid, str(L["key"]), float(L["x"]), float(L["z"]), float(L["ry"]), str(L["w"]), str(L["d"]), lo, hi])
+		ok("Erehwon venue %s clear of other lots and ways, on dry ground" % vid, hits.is_empty() and way_hit == 0 and lo > -519.5 and hi - lo < 6.0,
+			"hits=%s way_hits=%d ground=%.1f..%.1f" % [str(hits), way_hit, lo, hi])
+	# negative: the ordinary lots of the same pieces are not venues
+	ok("Erehwon venue roles stay on their lots (laid harbour warehouse / governor are not bonded / court)",
+		str((places.get("er.lot.28", {}) as Dictionary).get("kind", "")) != "bonded_warehouse"
+			and str((places.get("er.lot.35", {}) as Dictionary).get("kind", "")) != "court")
 
 
 func _check_lake_towns() -> void:

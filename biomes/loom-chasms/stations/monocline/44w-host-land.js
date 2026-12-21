@@ -60,7 +60,7 @@ const LAND={name:'The Weave-Step (loom-chasms station 2)',title:'Krator biome â€
  modelTol:40,sculpt:(x,z)=>!!STATION.guAt(x,z),
  /* nothing roots on a riser or a canyon's wall, nor a drawn cell from one (the drawn triangle bridges the drop there), nor on the road and the pad */
  noRoot:(x,z)=>{if(STATION.roadD(x,z)<STATION.ROAD.w*1.2||Math.hypot(x-STATION.PAD.x,z-STATION.PAD.z)<STATION.PAD.r+4)return true;
-  const e=DRAWN_CELL;for(const o of [[0,0],[e,0],[-e,0],[0,e],[0,-e]]){const g=STATION.guAt(x+o[0],z+o[1]);if(g&&(g.part==='wall'||g.part==='rim'))return true;
+  const e=DRAWN_CELL;for(const o of [[0,0],[e,0],[-e,0],[0,e],[0,-e],[e,e],[e,-e],[-e,e],[-e,-e]]){   /* the diagonals too: a drawn triangle bridges a drop across them (3 cards floated, 2026-12-14) */const g=STATION.guAt(x+o[0],z+o[1]);if(g&&(g.part==='wall'||g.part==='rim'))return true;
    const a=STATION.terAt(x+o[0],z+o[1]);if(a&&a.part==='riser')return true;}return false;},
  farLabel:'The Weave-Step\'s benches and box canyons, the Cradle\'s fans west, the chasm net east (the scale model 5.1)',
  kin:[],

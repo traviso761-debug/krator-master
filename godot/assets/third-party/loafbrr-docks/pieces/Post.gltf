@@ -1,0 +1,204 @@
+{
+ "asset": {
+  "version": "2.0",
+  "generator": "krator split_glb.py"
+ },
+ "scene": 0,
+ "scenes": [
+  {
+   "nodes": [
+    0
+   ]
+  }
+ ],
+ "nodes": [
+  {
+   "children": [
+    1
+   ],
+   "mesh": 0,
+   "name": "Post"
+  },
+  {
+   "mesh": 1,
+   "name": "Post-colonly"
+  }
+ ],
+ "meshes": [
+  {
+   "name": "Post",
+   "primitives": [
+    {
+     "attributes": {
+      "POSITION": 0,
+      "NORMAL": 1,
+      "TEXCOORD_0": 2
+     },
+     "indices": 3,
+     "material": 0
+    }
+   ]
+  },
+  {
+   "name": "Post.001",
+   "primitives": [
+    {
+     "attributes": {
+      "POSITION": 4,
+      "NORMAL": 5,
+      "TEXCOORD_0": 6
+     },
+     "indices": 7
+    }
+   ]
+  }
+ ],
+ "materials": [
+  {
+   "doubleSided": true,
+   "name": "DockTrim_Mat",
+   "pbrMetallicRoughness": {
+    "baseColorFactor": [
+     0.800000011920929,
+     0.800000011920929,
+     0.800000011920929,
+     1
+    ]
+   }
+  }
+ ],
+ "accessors": [
+  {
+   "bufferView": 0,
+   "componentType": 5126,
+   "count": 478,
+   "max": [
+    0.2980732321739197,
+    3.164041519165039,
+    0.15000002086162567
+   ],
+   "min": [
+    -0.2980732321739197,
+    0,
+    -0.1499999761581421
+   ],
+   "type": "VEC3",
+   "byteOffset": 0
+  },
+  {
+   "bufferView": 1,
+   "componentType": 5126,
+   "count": 478,
+   "type": "VEC3",
+   "byteOffset": 0
+  },
+  {
+   "bufferView": 2,
+   "componentType": 5126,
+   "count": 478,
+   "type": "VEC2",
+   "byteOffset": 0
+  },
+  {
+   "bufferView": 3,
+   "componentType": 5123,
+   "count": 1092,
+   "type": "SCALAR",
+   "byteOffset": 0
+  },
+  {
+   "bufferView": 4,
+   "componentType": 5126,
+   "count": 148,
+   "max": [
+    0.2980732321739197,
+    3.164041519165039,
+    0.15000002086162567
+   ],
+   "min": [
+    -0.2980732321739197,
+    0,
+    -0.1499999761581421
+   ],
+   "type": "VEC3",
+   "byteOffset": 0
+  },
+  {
+   "bufferView": 5,
+   "componentType": 5126,
+   "count": 148,
+   "type": "VEC3",
+   "byteOffset": 0
+  },
+  {
+   "bufferView": 6,
+   "componentType": 5126,
+   "count": 148,
+   "type": "VEC2",
+   "byteOffset": 0
+  },
+  {
+   "bufferView": 7,
+   "componentType": 5123,
+   "count": 276,
+   "type": "SCALAR",
+   "byteOffset": 0
+  }
+ ],
+ "bufferViews": [
+  {
+   "buffer": 0,
+   "byteOffset": 0,
+   "byteLength": 5736,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 5736,
+   "byteLength": 5736,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 11472,
+   "byteLength": 3824,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 15296,
+   "byteLength": 2184,
+   "target": 34963
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 17480,
+   "byteLength": 1776,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 19256,
+   "byteLength": 1776,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 21032,
+   "byteLength": 1184,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 22216,
+   "byteLength": 552,
+   "target": 34963
+  }
+ ],
+ "buffers": [
+  {
+   "uri": "Post.bin",
+   "byteLength": 22768
+  }
+ ]
+}

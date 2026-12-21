@@ -261,3 +261,68 @@ reads them from the glTF import data (`importer_meshes`, `cpu_surface_arrays`).
 | the city | `godot/krator/multikit_city.gd`, `godot/xsphere/xs_lake_town_build.gd` |
 | the look tiers and switches | `godot/krator/look.gd`, `godot/xanadu/xa_look.gd` |
 | the per-frame city lighting | `godot/esper.gd` `_process` → `KratorMultikitCity.update_lighting` (4 Hz) |
+
+## 2026-12-17: Erehwon after the day's merges (rocks, FX, clouds in the radiance map, fauna, stands, the near build)
+
+**Correction (later on 12-17): the first numbers here were taken without the lake kit pack.** `godot/data/xanadu-lake/kits`
+is git-ignored and was missing in this checkout, so `xs_lake_town_build.gd` fell back to `data/erewhon/kits` and more than
+half the city drew as MassingFallback boxes (2,340 draws). With the pack copied in from the exe folder, the whole city:
+
+| city_block, --drawn | 12:00 | 16:20 | 22:00 | GPU ms (noon) | render CPU ms (noon) | draws | primitives |
+|---|---|---|---|---|---|---|---|
+| MSAA 2x (today) | 33.4 fail | 32.1 fail | 37.3 fail | 29.7 | 16.1 | 7,495 | 7.42 M |
+| MSAA off + FXAA | 35.9 fail | 37.0 fail | 40.0 fail | 16.9 | 20.1 | 7,495 | 7.42 M |
+| MSAA off + SMAA | 35.8 fail | 38.3 fail | 42.1 fail | 18.3 | 19.5 | 7,495 | 7.42 M |
+
+door_transition passes in all three (67-89 fps with MSAA, 78-106 without). So city_block is **CPU-bound on render
+submission** with the full city: about 7,500 draws cost 16-20 ms of render CPU, and dropping MSAA takes 11-13 ms off the
+GPU but only 2-5 fps off the frame. The next win is fewer draws (merging or instancing the lake town's kit pieces, a
+coarser far city), not the look settings. SMAA keeps edges closest to MSAA; FXAA softens the far edges a little.
+
+The without-the-pack measurements below are kept for their relative findings (each was an A/B in one run):
+
+Where city_block's noon GPU goes now (hidden in turn, one ablation): the ground (TerrainRoot) 18.0 to 7.1 ms; MSAA 2x
+off 4.8 ms; the city (ErehwonCity) 3.3 ms, of which its Buildings group 2.1; the city's Plinths (one mesh for the whole
+town, about 1.85 M primitives with its shadow passes) about 0.3; the sun's shadows about 1; everything else within the
+drift.
+
+**The near build (this date):** the far forest's block in es_ground.gdshader cost 1.6-2.0 ms over the whole ground
+(compiled out, twice, each against a baseline beside it). Within orest_fade.x (900 m) its share is 0 to the pixel, so the
+chunks wholly that near now draw a build with it compiled out (NEAR_BUILD, xa_region_ground.gd THE NEAR BUILD;
+--no-near-lite off; the gate's gshader:nearlite_off). Measured: 0.4 ms of GPU in each of three A/B pairs (most of the
+block's cost is past 900 m, where the forest draws); shots with and without it differ less than two runs of the same build.
+city_block noon 48.6 to 49.5 fps.
+
+What was left before the correction: look decisions for the owner: MSAA 2x off (4.8 ms; or off with FXAA), a lighter far
+forest (up to about 1.3 ms more), resolution scaling (--scale=, --fsr1), or a coarser near ring. The 1% worst frames
+of 1-4 s in one run were phases physics and present (the machine, not the scene): the ablation run's 1% worst was 21 ms.
+
+## 2026-12-17 (later): the add-on ideas measured at city_block (claude/addon-ideas-00a301)
+
+Two runs on the RTX, `xanadu_open_perf.gd -- --drawn --groups --only=city_block --hours=12 --ablate=ground
+--ablate-keys=cloud_screen,cloud_ta,cloud_front,ground_ctl`: each step switched off with a baseline beside it. **Neither
+run is comparable with the 49.6 fps above**: the worktree drew 7,260-7,497 draws (2,340 above; it lacked git-ignored data,
+the town LOD models in the first run and character pieces in both) and other sessions' Godot jobs shared the machine (the
+second run's render CPU 18-28 ms). Only the deltas against the baselines beside them mean anything.
+
+GPU ms, step off against the baselines either side:
+
+| step switched off | run 1 (33.5 fps, GPU 26.2) | run 2 (32.5 fps, busier) |
+|---|---|---|
+| (baselines) | 26.39, 26.39, 26.25, 26.38, 25.77, 26.25 | 22.55, 25.21, 23.21, 21.64, 21.90, 22.41 |
+| cloud_screen (history and front: the sky's own march, as before) | 26.00 | 24.41 |
+| cloud_ta (the history only) | 26.48 | 22.42 |
+| cloud_front (the clouds in front of the scene only) | **24.90** | 21.62 |
+| ground_ctl (the control map: the value noise per pixel, as before) | **24.65** | 21.50 |
+
+- **The screen clouds**: in run 1, the front pass cost about 1.4 ms and the screen clouds together about 0.4 ms (the history
+  roughly paying for itself against the sky's march); run 2 is within its own drift. At city_block the front pass only draws
+  cloud against far high ground that rises into the layer, so it is now **off by default** (`krator/sky.gd front_clouds`;
+  Skyroost turns it on, where riders fly into the clouds' foot; `--cloud-front=1|0` either way). The history stays on.
+- **The ground control map** (Terrain3D's idea: the ground's slow fields baked at 1 m round the eye into seven 1024 px
+  tiles, read in place of the value noise): no saving. Run 1 it cost about 1.1-1.7 ms (off was faster), run 2 within the
+  drift (0.1-0.4 ms). Shots with it on and off differ less than two runs of the same build (mean 1.45-2.37 against 2.32).
+  **Not kept**: the code is in the branch's history (its commit, then its removal), to start from if the ground's noise is
+  taken up again; the bake's own GPU test (`tests/ground_ctl_test.gd`) was never run.
+- **The roads** (junction patches, the road grade): with both off (`--no-junctions --no-road-grade`) the stop drew the same
+  draws and fps (32.9 against 32.2-34.0 for two runs with them on).

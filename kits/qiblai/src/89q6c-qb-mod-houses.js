@@ -115,7 +115,21 @@ function qmodDraw(H){reseed(33201+(H.seed%97));const F=H.frame,S=H.style,col=qmo
  const C0=VERN.cur,ownHollow=!!(C0&&!C0.hollow&&H.interior);if(ownHollow)C0.hollow=[];
  const hAll=P+F.hs.reduce((a,b)=>a+b,0)+3.2;
  vnReg('Modular house, '+H.wealth+' ('+F.kind+', '+F.bays+' bays, '+F.storeys+' storeys)',F.cx,F.cz,Math.max(F.W,F.D)/2,hAll);
- if(F.plinthKind==='rubble')vB('xRubB',F.cx,0,F.cz,F.W,P,F.D,0,col.rubble);
+ /* a slope form (89q6a DROPS): the undercroft in coursed stone from the terrace below (F.yU) up to the street floor, under the
+    whole house, its back wall (z-) onto the lower terrace with the store's door (a window on a second storey); a cellar is solid,
+    lit by iron grilles. It is the house's plinth, so the plinth is not drawn over it */
+ if(F.lower&&F.lower.length){const uItem=F.plinthKind==='rubble'?'xRubB':'qAshB',uC=F.plinthKind==='rubble'?col.rubble:col.stone,z0=F.cz-F.D/2,dx=QMOD.underDoorX(F);
+  const C1=VERN.cur;
+  if(F.nd>0&&C1&&C1.hollow&&H.interior){let y=F.yU;F.lower.forEach((h,s)=>{vnBody(uItem,F.cx,y,F.cz,F.W,h,F.D,0,uC,{t:QMOD_T[H.wealth],floor:s===0?undefined:false});y+=h;});}
+  else vB(uItem,F.cx,F.yU,F.cz,F.W,P-F.yU,F.D,0,uC);
+  vB(uItem,F.cx,F.yU-.3,F.cz,F.W+.3,.32,F.D+.3,0,uC);
+  vB('qAshB',F.cx,P-.12,F.cz,F.W,.12,F.D+.16,0,col.stone.clone().multiplyScalar(1.06));
+  if(F.nd>0){vnDoor(dx,F.yU,z0,Math.PI,1.05,2.1,'vWood',col.dark,col.tim,false);
+   if(F.nd>1){const wy=F.yU+F.lower[0]+.9;for(const sx of[-1,1])vnWin(F.cx+sx*F.W*.3,wy,z0,Math.PI,.7,.9,'shut','vWood',col.trim);}}
+  else{const gy=F.yU+.35,gh=Math.max(.3,F.lower[0]-.75);
+   for(const sd of[-1,1]){const gx=F.cx+sd*F.W*.25;vB('vDarkB',gx,gy,z0-.02,.7,gh,.04,0,xC(0x141414));
+    for(let k=0;k<4;k++)vB('vDarkB',gx-.27+k*.18,gy,z0-.06,.04,gh,.04,0,col.dark);}}}
+ else if(F.plinthKind==='rubble')vB('xRubB',F.cx,0,F.cz,F.W,P,F.D,0,col.rubble);
  else qnPlinth(F.cx,F.cz,F.W,F.D,P,0,col.stone);
  /* stacked battered storeys (hollow when VERN.interiors is on; never qnStack) */
  const ST=[];let y=P,w=F.W,d=F.D;
@@ -128,7 +142,7 @@ function qmodDraw(H){reseed(33201+(H.seed%97));const F=H.frame,S=H.style,col=qmo
  const steps=qmodSteps(H,R,col);
  /* every slot through QMOD_DRAW */
  for(const slot of Object.keys(H.slots)){const id=H.slots[slot];
-  if(slot==='F.roof'||slot==='step.0'||slot.startsWith('top.'))continue;
+  if(slot==='F.roof'||slot==='step.0'||slot==='U.0.0'||slot.startsWith('top.'))continue;
   const fn=QMOD_DRAW[id];if(!fn){reportErr('qmod: no part '+id+' for '+slot);continue;}
   let c;if(slot.indexOf('.awn.')>0){c=qmodSlotCtx(H,ST,topPlan,'F.0.'+slot.split('.')[2],col);if(c)c.slot=slot;}
   else c=qmodSlotCtx(H,ST,topPlan,slot,col);
@@ -177,7 +191,11 @@ function qmodBuild(wealth,G,o){o=o||{};const wi=['poor','middle','rich'].indexOf
  if(!QMOD_FIT_SET&&typeof KratorInteriors!=='undefined'&&KratorInteriors.sets&&VERN.interiors){QMOD_FIT_SET=true;
   QMOD.setFit(it=>KratorInteriors.sets.instantiate(it,0,0,0,{baseY:0,register:false,seed:0,prefix:'local.'}).buildings.every(B=>{const R=B.report||{};return!(R.warnings||[]).length&&!(R.unreached||[]).length;}));}
  const seed=o.seed!=null?o.seed:KMODHOUSE.seedFor(33201,wi,v);
- const H=o.house||QMOD.house({wealth,seed,id:o.id!=null?o.id:'qb_mod_'+wealth+'#'+v,world:o.world,ends:o.ends,sp:o.sp,kind:o.kind,run:o.run});
+ /* a packer's town options for this proto (tools/kit_pack.py's _xProto sets XMOD_PROTO_OPTS around one XAK.proto call: the menu's
+    entries, kits/qiblai/mod-menu.json): the slope form; the def's own o wins */
+ const PO=(typeof XMOD_PROTO_OPTS!=='undefined'&&XMOD_PROTO_OPTS)||null;
+ const drop=o.drop!=null?o.drop:(PO&&PO.drop)||undefined;
+ const H=o.house||QMOD.house({wealth,seed,id:o.id!=null?o.id:'qb_mod_'+wealth+'#'+v,world:o.world,ends:o.ends,sp:o.sp,kind:o.kind,run:o.run,drop});
  G.userData.xmod=H;qmodDraw(H);}
 function buildQbModPoor(G,o){reseed(33211+(o.v|0));qmodBuild('poor',G,o);}
 function buildQbModMiddle(G,o){reseed(33221+(o.v|0));qmodBuild('middle',G,o);}

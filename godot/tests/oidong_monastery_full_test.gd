@@ -289,6 +289,9 @@ func _physics_process(_dt: float) -> bool:
 		if maudio != null:
 			maudio.call("step", 1.5, mo, scene.get("monastery_affairs"), cham)
 		var r_res: Dictionary = minteract.call("interact", v_pos)
+		minteract.call("update", map_pos)
+		var act_st: Dictionary = minteract.get("active_station")
+		ok("M10: on the interaction contract, the station picked at the map table is the map table (%s)" % str(act_st.get("id", "")), str(act_st.get("id", "")) == "world_map_table")
 		ok("M10: 7 proximity [E] stations interact cleanly (stations=%d, map=%s, shingkha=%s, vault_toggle=%s)" % [
 			st_arr.size(), str(r_map["ok"]), str(r_sh["ok"]), str(r_brk["ok"] and r_res["ok"])],
 			st_arr.size() == 7 and bool(r_map["ok"]) and bool(r_sh["ok"]) and bool(r_brk["ok"]) and bool(r_res["ok"]))

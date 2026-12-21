@@ -3,7 +3,7 @@
 Every texture or pattern sheet the owner still has to source or generate, each with its finished prompt. Paste a block
 as it is, one image per block. **Everything delivered lives in `PROMPTS-archived.md`** (checked against `core/materials/library/`, `patterns/` and each build's `materials.json` on `origin/main`, 2026-10-19); this file holds only what is still owed.
 
-**Count: 18 prompts** (+5 on 2026-12-14: section 102, `metal.stalker.plate` for `kits/tin-skulls`; 103, `roof.thatch.beargrass` for `kits/dust-devils`; 105, `wall.drystone.gorge` and `decal.raddle.marks` for the Red-Chalk Reivers; 104, `wall.stone.dry`, dry-stone walling for the lake pirates and the Red-Chalk Reivers (`kits/highlands`); +1 on 2026-12-13: section 101, `cloth.hide.cultured`, Dalab's modular houses' hide awnings, found by core/modhouse P9; +3 in the merge of the five frontier kits, 2026-12-10: sections 98 and 99, `rock.diatomite` and `wall.sod.blocks` for `kits/north-basin`, and section 100, `wood.cactus.rib`, the Iziz desert tier's cardon ribs (section 98 on its own branch); +1 on 2026-12-08: section 97, `wood.lacquer.black`, the neutral lacquer every non-red lacquer is drawn on; +7 on 2026-12-07: section 96, the modular temples' halls for `kits/xanadu`; +1 then -1 on 2026-12-07: section 95, `card.calligonum` for `biomes/catch`, delivered the same day by Meshy and moved to `PROMPTS-archived.md` section 95; +1 on 2026-12-05: section 94, `card.tree.lacquer` for `kits/crops`; -3 delivered 2026-12-05 by Meshy, gpt-image-2: the Warden cliff-town kit's tile, carved sandstone and stained cedar (numbered section 92 on that branch), moved to `PROMPTS-archived.md` section 93, after +3 that day for them; -8 delivered 2026-12-05 by Meshy, gpt-image-2, the third run of `tools/textures/gen_meshy.py`: sections 88-92 and the Arachnoid Canyons' chasm-web card, moved to `PROMPTS-archived.md` section 88. Before: 8, +1 on 2026-12-05: section 92, the wool bale's toned-down fleece; +1 on 2026-12-04: section 91, the long-tail ferry's garland flowers; +5 in sections 88-90, 2026-12-03: godot-unity's sections 74-76 (Esper, Solta and the Catch-Bowl bands 2, Mantis's green ground 1, the Eastern Firebliss valleys and Barricade 2), renumbered in the merge into main; -67 delivered 2026-12-01 by Meshy, gpt-image-2, the second run of `tools/textures/gen_meshy.py`: moved to `PROMPTS-archived.md` section 87; left owed, the Arachnoid Canyons' chasm-web card, whose first take came back off its prompt. Before: 68, -9 delivered 2026-12-01 by Meshy, gpt-image-2, the first run of `tools/textures/gen_meshy.py`: moved to `PROMPTS-archived.md` section 86. Before: 77, +50 at the texture-gap audit, 2026-12-01, sections 74-84: the owner found this list far behind the
+**Count: 20 prompts** (+2 on 2026-12-15: section 106, `card.sprig.boxleaf` and its back-lit pass, the leaves of `godot/krator/lplant` (the L-system plants on the Realistic Tree shader); +5 on 2026-12-14: section 102, `metal.stalker.plate` for `kits/tin-skulls`; 103, `roof.thatch.beargrass` for `kits/dust-devils`; 105, `wall.drystone.gorge` and `decal.raddle.marks` for the Red-Chalk Reivers; 104, `wall.stone.dry`, dry-stone walling for the lake pirates and the Red-Chalk Reivers (`kits/highlands`); +1 on 2026-12-13: section 101, `cloth.hide.cultured`, Dalab's modular houses' hide awnings, found by core/modhouse P9; +3 in the merge of the five frontier kits, 2026-12-10: sections 98 and 99, `rock.diatomite` and `wall.sod.blocks` for `kits/north-basin`, and section 100, `wood.cactus.rib`, the Iziz desert tier's cardon ribs (section 98 on its own branch); +1 on 2026-12-08: section 97, `wood.lacquer.black`, the neutral lacquer every non-red lacquer is drawn on; +7 on 2026-12-07: section 96, the modular temples' halls for `kits/xanadu`; +1 then -1 on 2026-12-07: section 95, `card.calligonum` for `biomes/catch`, delivered the same day by Meshy and moved to `PROMPTS-archived.md` section 95; +1 on 2026-12-05: section 94, `card.tree.lacquer` for `kits/crops`; -3 delivered 2026-12-05 by Meshy, gpt-image-2: the Warden cliff-town kit's tile, carved sandstone and stained cedar (numbered section 92 on that branch), moved to `PROMPTS-archived.md` section 93, after +3 that day for them; -8 delivered 2026-12-05 by Meshy, gpt-image-2, the third run of `tools/textures/gen_meshy.py`: sections 88-92 and the Arachnoid Canyons' chasm-web card, moved to `PROMPTS-archived.md` section 88. Before: 8, +1 on 2026-12-05: section 92, the wool bale's toned-down fleece; +1 on 2026-12-04: section 91, the long-tail ferry's garland flowers; +5 in sections 88-90, 2026-12-03: godot-unity's sections 74-76 (Esper, Solta and the Catch-Bowl bands 2, Mantis's green ground 1, the Eastern Firebliss valleys and Barricade 2), renumbered in the merge into main; -67 delivered 2026-12-01 by Meshy, gpt-image-2, the second run of `tools/textures/gen_meshy.py`: moved to `PROMPTS-archived.md` section 87; left owed, the Arachnoid Canyons' chasm-web card, whose first take came back off its prompt. Before: 68, -9 delivered 2026-12-01 by Meshy, gpt-image-2, the first run of `tools/textures/gen_meshy.py`: moved to `PROMPTS-archived.md` section 86. Before: 77, +50 at the texture-gap audit, 2026-12-01, sections 74-84: the owner found this list far behind the
 builds. Seven biomes merged 2026-11-27/28 (doubledelta, drownlands, crook, spiderlake, arachnoids, compasshills, thedome) had each
 planned in its step 0 to append its prompts here and none had; Voth's eight canton sets were left in `PROMPTS-ready.md`; the
 cybernetic arms' rows were only in `PLAN.md`; Rift station 3's cloud forest and Ancient's Valley's melt glass were owed with no
@@ -981,3 +981,68 @@ soft. Only the marks are opaque; everything else is transparent.
 When they are delivered: add `wall.drystone.gorge` to the `basalt` family the Reivers bind (or a new `drystone` family in
 `kits/north-basin/materials.json`, aliased by `targets/reivers/88y`), pack it, rebuild `build.py --reivers`, and delete this
 section; the raddle decal replaces the plaster boxes of `rv_x_tally` and `rv_x_hand` (88q) and the arrears wall (88s).
+
+---
+
+## 106. Small-leaved sprigs with their back light: KLPLANT's bush (`godot/krator/lplant`, 2026-12-15)
+
+The L-system bush and the twig sprays grafted on the kits' trees (`godot/krator/lplant/README.md`) draw their leaves on the
+CC0 Realistic Tree shader, which wants three maps of one leaf card: the colour with alpha, a normal map and a back-scattering
+(translucency) map. The library's nearest card, `card.orchard.small` (pale tintable sprigs, nine to a sheet, stem at the
+bottom of each cell), stands in for the colour and, unlit, for the back light; there is no leaf normal map at all, so the
+cards light flat. **2 prompts**, one sheet each, the same nine sprigs in the same cells.
+
+`card.sprig.boxleaf` (tintable; family `leaf`; a 3 x 3 sheet, the stem of each sprig at the bottom centre of its cell):
+
+```
+Leaf card sheet on a fully transparent background, PNG with alpha, square,
+2048x2048, nine cells in a 3 x 3 grid, one sprig centred in each cell with a
+little margin. Viewed straight from above, flat even shadowless lighting, as
+if scanned. Each sprig: a short woody twig rising from the bottom centre of
+its cell, carrying 10 to 16 small oval evergreen leaves (boxwood, privet,
+myrtle: 1.5 to 3 cm long), some overlapping, a few turned to show the paler
+underside, alternate along the twig, the tip leaves smaller. Leaves a pale,
+slightly desaturated green-grey (#b8c2a8), so the card can be tinted; twigs
+grey-brown. No flowers, no berries, no shadow, no text, no border. Only the
+sprigs are opaque; everything else is transparent.
+```
+
+`card.sprig.boxleaf` back-lit pass (save as `translucency.png` in the same set):
+
+```
+The same nine sprigs, in exactly the same cells, positions and shapes as the
+leaf card sheet above, photographed lit only from behind (a light table): the
+leaves glow a warm yellow-green (#c8d860 at their thinnest, #6a8a30 at their
+midribs and overlaps), the veins showing darker, the twigs nearly black.
+Fully transparent background, PNG with alpha, square, 2048x2048, the same
+3 x 3 grid. No text, no border.
+```
+
+When they are delivered: run `tools/textures/cards.py` on the sheet (and the back-lit pass with the same cut), bake a normal
+map from a 3D sprig or derive one with the library's normal tool and say which, set `leaf` in
+`godot/krator/lplant/lplant_presets.gd` to `card.sprig.boxleaf`, point `leaf_scattering_texture` and `leaf_normal` at the new
+maps in `lplant_lib.gd`, and delete this section.
+
+## 107. Clipped tea hedges, Misṭ-Gārḍan's gardens (`godot/xanadu/xa_viridian_estate.gd`, 2026-12-15)
+The estate's 234,784 tea hedges are drawn as clipped blocks (0.95 x 0.85 x 1.7 m). Until this set lands they wear the tea crop
+card (`card.crop.tea`, an alpha-cut card, albedo only) laid triplanar over the block. A tileable surface of the bush's clipped
+top and sides, with normal and roughness, replaces it. Generate it as an albedo; the normal and roughness come from
+`tools/textures` as usual. Id `foliage.tea.clipped` (any clipped evergreen hedge can reuse it: box, privet, camellia).
+
+```
+Seamless tileable texture, square, 2048x2048. Orthographic top-down view,
+perfectly flat surface filling the whole frame edge to edge. Flat, even,
+shadowless lighting, as if scanned: no highlights, no vignette, no shading
+gradient across the image. No perspective, no objects, no text, no border,
+no watermark. The left edge must continue into the right edge and the top
+into the bottom. Material: the clipped top of a dense tea hedge, a close
+mat of small glossy elliptic leaves 3 to 6 cm long with finely toothed
+edges, overlapping at every angle, mid green with a few lighter yellow-green
+new flushes of two leaves and a bud, small dark gaps between the leaves,
+no flowers, no stems showing, no soil. Keep colours natural but slightly
+muted and even, so the texture can be tinted to different palettes without
+looking stained.
+```
+
+When it is delivered: point `_tea_mat()` in `godot/xanadu/xa_viridian_estate.gd` at `lib_mat("foliage.tea.clipped", ...)`, and
+delete this entry.

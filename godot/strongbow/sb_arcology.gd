@@ -18,6 +18,8 @@ var lip_y := LIP_Y
 var lifts: Array = []
 var primary_lift: Node3D = null
 var derelict_train: Node3D = null
+## every lot the builder laid (the town's venues among them: their "venue" id), for the sim's places and the tests
+var placed_lots: Array = []
 var metrics := {"lifts": 0, "spine_drums": 0, "interiors": 0, "props": 0}
 
 
@@ -224,7 +226,22 @@ func build(host: Node3D) -> void:
 	add_lot.call("xanadu-citadel", "xa_fort_gate", 18.0, -242.0, 0.0, 14.0, 10.0, 10.0)
 	add_lot.call("xanadu-citadel", "xa_slate_wall", -68.0, -244.0, 0.0, 18.0, 4.0, 7.0)
 	add_lot.call("xanadu-citadel", "xa_slate_wall", 60.0, -244.0, 0.0, 18.0, 4.0, 7.0)
+	# Systemic venues (settlements/ALL-BUILDS-REBUILD-PLAN.md Queue 3; their sim places: strongbow/sb_sim.gd VENUE_PLACES). The
+	# Lip fort above is the Lift-Head customshouse; new: the Two Horns Muster Court (Mercenary Bourse #6,
+	# core/region/MERCENARIES-SCOPE.md 3 no. 6, shared with Qiblai) on the foot bazaar, its front to the caravanserai and the
+	# shops (the Highlands pack's free-company tolbooth bourse, res://data/kits, drawn in its own batch; no Xanadu bourse piece);
+	# clear of every lot's real footprint and of the yak road by >= 10 m, on the flat foot.
+	for L_v: Variant in lots:
+		if str((L_v as Dictionary)["key"]) == "xa_fort_watch":
+			(L_v as Dictionary)["venue"] = "lift_head_customs"
+	add_lot.call("highlands-rustic", "hl_rus_mercenary_bourse", 40.0, 146.0, PI, 19.0, 16.0, 23.0)
+	var bourse: Dictionary = lots.pop_back()
+	bourse["id"] = "sb.venue.mercenary_bourse"
+	bourse["venue"] = "mercenary_bourse"
+
 	host.call("place_multidir_kit_lots", kit_dirs, lots, "StrongbowTown")
+	host.call("place_multidir_kit_lots", {"highlands-rustic": "res://data/kits"}, [bourse], "StrongbowVenues")
+	placed_lots = lots + [bourse]
 
 	# 5. Gap-Free World-PBR Interiors (Grand Arcology Lobby + Lip Customs Hall)
 	var ibody := StaticBody3D.new()

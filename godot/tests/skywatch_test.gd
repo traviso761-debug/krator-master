@@ -60,6 +60,7 @@ func _physics_process(_dt: float) -> bool:
 		_check_dome_winding_and_clean_waterfalls()
 		_check_uv_scale_longsong_books_and_jamtokku_signs()
 		_check_town_and_program_wings()
+		_check_queue3_venues()
 		_check_minarets_telescopes_and_sightlines()
 		_check_astrological_dates_and_doors_lighting()
 		_run_full_physics_walk_audit_and_walkup_telescope()
@@ -1266,3 +1267,80 @@ func _check_village_sim_layer_and_embodiment() -> void:
 			str(moot_on_22), str(moot_on_45), cairns_n, str(barter_res.get("ok", false)),
 			float(lrep_moot.get("max_abs_residual", 99.0)), str(snow_emit), rain_val, wbtns.size()
 		])
+
+
+## Queue 3 systemic venues: the yak draft-switch corral (`transshipment_yard`) stands as its own lot on the South Kraal
+## bench, clear of every other drawn lot, and is a sim place whose door reaches the highway between the booth and the
+## wheelwright (a box dropped on the corral is caught: the negative)
+func _check_queue3_venues() -> void:
+	var boxes: Dictionary = {} # lot id -> [center Vector2, half Vector2, yaw]
+	var stack: Array = [_sw.get("town_root") as Node3D, _sw.get("citadel_root") as Node3D]
+	while not stack.is_empty():
+		var n: Node = stack.pop_back()
+		if n == null:
+			continue
+		if n is Node3D and n.has_meta("krator_piece_record"):
+			var rec: Dictionary = n.get_meta("krator_piece_record") as Dictionary
+			var gp: Vector3 = (n as Node3D).global_position
+			if not boxes.has(str(rec.get("id", ""))) and float(rec.get("w", 0.0)) > 0.0:
+				boxes[str(rec.get("id", ""))] = [Vector2(gp.x, gp.z), Vector2(float(rec.get("w", 0.0)), float(rec.get("d", 0.0))) * 0.5, (n as Node3D).global_rotation.y]
+		for c: Node in n.get_children():
+			stack.append(c)
+	var lot_rec: Dictionary = {}
+	for lv: Variant in (_sw.get("placed_lots") as Array):
+		if str((lv as Dictionary).get("id", "")) == "sw_yak_switch_corral":
+			lot_rec = lv as Dictionary
+	var sim_n: Node3D = _sw.get("sim_layer") as Node3D
+	var pl: Dictionary = {}
+	var nav_ok: bool = false
+	if sim_n != null:
+		pl = (sim_n.get("places") as Dictionary).get("sw_yak_switch_corral", {}) as Dictionary
+		nav_ok = not pl.is_empty() and (sim_n.get("nav_nodes") as Dictionary).has(str(pl.get("nav_id", "")))
+	var clash: Array = []
+	var door_block: Array = []
+	var neg_caught: bool = false
+	if boxes.has("sw_yak_switch_corral") and not pl.is_empty():
+		var cb: Array = boxes["sw_yak_switch_corral"]
+		for lid: String in boxes:
+			if lid != "sw_yak_switch_corral" and _q3_boxes_overlap(cb, boxes[lid] as Array):
+				clash.append(lid)
+		# the door's walk to its highway node crosses no drawn lot (sampled every 0.5 m)
+		var d3: Vector3 = pl["door"] as Vector3
+		var n3: Vector3 = ((sim_n.get("nav_nodes") as Dictionary)[str(pl["nav_id"])] as Dictionary)["pos"] as Vector3
+		for si: int in range(int(Vector2(d3.x - n3.x, d3.z - n3.z).length() / 0.5) + 1):
+			var t: float = clampf(float(si) * 0.5 / maxf(0.01, Vector2(d3.x - n3.x, d3.z - n3.z).length()), 0.0, 1.0)
+			var q: Vector2 = Vector2(lerpf(d3.x, n3.x, t), lerpf(d3.z, n3.z, t))
+			for lid2: String in boxes:
+				if lid2 == "sw_yak_switch_corral":
+					continue
+				var b2: Array = boxes[lid2]
+				var lq: Vector2 = (q - (b2[0] as Vector2)).rotated(float(b2[2]))
+				if absf(lq.x) < (b2[1] as Vector2).x and absf(lq.y) < (b2[1] as Vector2).y and not door_block.has(lid2):
+					door_block.append(lid2)
+		neg_caught = _q3_boxes_overlap(cb, [(cb[0] as Vector2) + Vector2(6.0, 7.0), Vector2(2.0, 2.0), 0.0])
+	ok("Queue 3 transshipment yard: Yak Draft-Switch Corral lot (highland-rustic caravan stables) on the South Kraal bench is a sim yard, clear of every lot, door walks to the highway",
+		not lot_rec.is_empty() and str(lot_rec.get("kit_id", "")) == "highlands-rustic" and str(pl.get("kind", "")) == "yard" and nav_ok
+		and clash.is_empty() and door_block.is_empty() and neg_caught,
+		"lot=%s kit=%s kind=%s nav=%s clash=%s door_blocked_by=%s neg=%s" % [str(not lot_rec.is_empty()), str(lot_rec.get("kit_id", "")),
+			str(pl.get("kind", "")), str(nav_ok), str(clash), str(door_block), str(neg_caught)])
+
+
+## OBB overlap of two `[center, half, yaw]` lot boxes on the ground plane (separating axis)
+func _q3_boxes_overlap(a: Array, b: Array) -> bool:
+	var axes: Array = []
+	for bx: Array in [a, b]:
+		axes.append(Vector2(cos(float(bx[2])), -sin(float(bx[2]))))
+		axes.append(Vector2(sin(float(bx[2])), cos(float(bx[2]))))
+	for ax_v: Variant in axes:
+		var ax: Vector2 = ax_v
+		var r: Array = []
+		for bx2: Array in [a, b]:
+			var c: Vector2 = bx2[0]
+			var h: Vector2 = bx2[1]
+			var u: Vector2 = Vector2(cos(float(bx2[2])), -sin(float(bx2[2])))
+			var v: Vector2 = Vector2(sin(float(bx2[2])), cos(float(bx2[2])))
+			var ext: float = absf(u.dot(ax)) * h.x + absf(v.dot(ax)) * h.y
+			r.append([c.dot(ax) - ext, c.dot(ax) + ext])
+		if (r[0] as Array)[1] <= (r[1] as Array)[0] + 0.05 or (r[1] as Array)[1] <= (r[0] as Array)[0] + 0.05:
+			return false
+	return true

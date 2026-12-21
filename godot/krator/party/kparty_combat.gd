@@ -514,6 +514,7 @@ func _use(f: Dictionary, tf: Dictionary, w: Dictionary, row: Dictionary, a: Vect
 	# it turns to its mark
 	var to := b - a
 	m.set("yaw", atan2(to.x, to.z))
+	ts.set_meta("k_threat_from", a + Vector3(0.0, 1.2, 0.0))   # where a shield ripples from (KCombatFx.shield)
 	match String(row["kind"]):
 		"gun":
 			var R := KCombatArms.round_of(String(w["id"]), String(w["ammo"]))
@@ -671,6 +672,10 @@ func _use(f: Dictionary, tf: Dictionary, w: Dictionary, row: Dictionary, a: Vect
 			m.call("stop")
 			m.position = Vector3(land.x, m.position.y, land.z)
 			f["y"] = land.y
+			if KFxSwitch.on("dissolve"):
+				# it forms out of the air where it lands, behind an edge of the arm's colour (KDissolve)
+				var body: Variant = m.get("fig")
+				KDissolve.into(body if body is Node3D else m, 0.45, {"color": row["colour"], "energy": 3.0, "noise": 0.5})
 			fired.emit(m, tm, String(w["id"]), true, 0.0)
 
 
@@ -894,6 +899,10 @@ func use_tool(m: Node3D, id: String) -> Dictionary:
 		"drink":
 			r = _do_provision(f, "drink", "drink")
 	if bool(r.get("ok", false)):
+		# the use's moment drawn on whoever it was done to (krator/fx/status_fx.gd ABILITY; KFxSwitch "ability_fx")
+		if KFxSwitch.on("ability_fx"):
+			var on_v: Variant = r.get("fx_on", m)
+			KStatusFx.ability(self, "use:" + id, on_v if on_v is Node3D else m)
 		if not _tool_ready.has(m):
 			_tool_ready[m] = {}
 		(_tool_ready[m] as Dictionary)[id] = _clock + float(row.get("cool", 1.0))
@@ -1079,7 +1088,7 @@ func _do_tend(f: Dictionary, row: Dictionary, q: float) -> Dictionary:
 		fx.spark((o["member"] as Node3D).call("feet") + Vector3(0.0, 1.0, 0.0), Color(0.5, 1.0, 0.6))
 	# medicine is learnt by use, not at the gym (the owner, 2026-12-13): each wound dressed teaches a little more
 	(f["stats"] as KCombatStats).grant_combat_xp("medicine", 1.5 + float(dressed.size()), 40.0)
-	return {"ok": true, "dressed": dressed.size(), "why": "%s tends %s (%s, %d%% well%s)" % [_who(f), "their own wounds" if o == f else _who(o), str(KCombatUses.SUPPLIES[used]["n"]).to_lower(), int(q * 100.0),
+	return {"ok": true, "dressed": dressed.size(), "fx_on": o["member"], "why": "%s tends %s (%s, %d%% well%s)" % [_who(f), "their own wounds" if o == f else _who(o), str(KCombatUses.SUPPLIES[used]["n"]).to_lower(), int(q * 100.0),
 		(", %d wound%s dressed" % [dressed.size(), "" if dressed.size() == 1 else "s"]) if not dressed.is_empty() else ""]}
 
 

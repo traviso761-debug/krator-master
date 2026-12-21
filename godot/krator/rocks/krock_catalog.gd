@@ -1,0 +1,236 @@
+extends RefCounted
+## The rock scatter's catalogue (the owner's rock packs, godot/assets/third-party/rocks; the plan: phase B of the rock
+## placement research, side-session note rock-placement-research.md). Reads rocks.json (the hand-written classes, palettes,
+## looks and recipes, and the measured meta godot/tools/rock_meta.gd writes), and makes on the main thread what the
+## streamer draws:
+##   variant(key, mirror)   one rock's mesh as the scatter draws it: a mirror twin when asked (winding reversed, never a negative
+##                          scale in a MultiMesh), no vertex colours (the instance colour is the signal), indexed, tangents for a
+##                          set with baked mesh maps, a baked occlusion and curvature in CUSTOM0 for a set without, generated
+##                          LODs; and its convex hull's points for collision
+##   material(set, geo, cover)   the rock surface with the instance signal on, one per set and look
+## The planner (krock_scatter.gd) reads only data() and never a mesh: call data() on the main thread before it runs.
+
+const KTP := preload("res://krator/kthirdparty.gd")
+const DATA_PATH := "res://assets/third-party/rocks/rocks.json"
+const RockMeta := preload("res://tools/rock_meta.gd")
+
+static var _data := {}
+static var _variants := {}
+
+
+static func data() -> Dictionary:
+	if _data.is_empty():
+		var v: Variant = JSON.parse_string(FileAccess.get_file_as_string(DATA_PATH))
+		_data = v if v is Dictionary else {}
+		var meta: Dictionary = _data.get_or_add("meta", {})
+		# a rock rocks.json has not measured yet is measured here (the planner never loads a mesh)
+		for key: String in (_data.get("rocks", {}) as Dictionary):
+			if not meta.has(key) and set_on(key.get_slice("/", 0)):
+				var m := KTP.rock_mesh(key.get_slice("/", 0), key.get_slice("/", 1))
+				if m != null:
+					meta[key] = RockMeta.measure(m)
+	return _data
+
+
+static func set_on(set_id: String) -> bool:
+	# on in rocks.json, and its files here (every rock set is in the licensed submodule: without it nothing is scattered)
+	return bool(((_data.get("sets", {}) as Dictionary).get(set_id, {}) as Dictionary).get("on", false)) and KTP.set_present(set_id)
+
+
+## the enabled rocks of a kind that suit a geology ("set/rock" keys, in rocks.json order)
+static func rocks_for(D: Dictionary, kind: String, geo: String) -> Array:
+	var out: Array = []
+	var R: Dictionary = D.get("rocks", {})
+	var S: Dictionary = D.get("sets", {})
+	for key: String in R:
+		var e: Dictionary = R[key]
+		if str(e.get("kind")) != kind or not bool((S.get(key.get_slice("/", 0), {}) as Dictionary).get("on", false)):
+			continue
+		if not (D.get("meta", {}) as Dictionary).has(key):
+			continue
+		if geo == "" or (e.get("geo", []) as Array).has(geo) or (geo == "redsand" and (e.get("geo", []) as Array).has("sandstone")):
+			out.append(key)
+	return out
+
+
+## the scale bounds a set allows a rock of a kind
+static func scale_bounds(D: Dictionary, key: String) -> Vector2:
+	var sc: Dictionary = ((D.get("sets", {}) as Dictionary).get(key.get_slice("/", 0), {}) as Dictionary).get("scale", {})
+	var kind := str(((D.get("rocks", {}) as Dictionary).get(key, {}) as Dictionary).get("kind", ""))
+	var b: Array = sc.get(kind, sc.get("*", [0.5, 2.0]))
+	return Vector2(float(b[0]), float(b[1]))
+
+
+static func look_record(D: Dictionary, geo: String, cover: String) -> Dictionary:
+	var L: Dictionary = D.get("looks", {})
+	var rec := {"primary": str((L.get("primary", {}) as Dictionary).get(geo, "rock.granite.tor"))}
+	rec.merge((L.get("cover", {}) as Dictionary).get(cover, {}))
+	return rec
+
+
+static func material(set_id: String, geo: String, cover: String) -> ShaderMaterial:
+	var D := data()
+	var has_maps := not (((KTP.cfg().get("rock_sets", {}) as Dictionary).get(set_id, {}) as Dictionary).get("mesh_maps", {}) as Dictionary).is_empty()
+	return KTP.rock_material_def(set_id, "scatter:%s_%s" % [geo, cover], look_record(D, geo, cover),
+		{"use_instance": true, "has_custom0": not has_maps})
+
+
+static func has_mesh_maps(set_id: String) -> bool:
+	return not (((KTP.cfg().get("rock_sets", {}) as Dictionary).get(set_id, {}) as Dictionary).get("mesh_maps", {}) as Dictionary).is_empty()
+
+
+## one rock as the scatter draws it: {mesh, hull (PackedVector3Array, the convex hull's points), arrays (the indexed,
+## mirrored, signal-baked surface before its LODs, for the formation bake)}
+static func variant(key: String, mirror: bool) -> Dictionary:
+	var vk := key + ("|m" if mirror else "")
+	if _variants.has(vk):
+		return _variants[vk]
+	var set_id := key.get_slice("/", 0)
+	var base := KTP.rock_mesh(set_id, key.get_slice("/", 1))
+	if base == null:
+		_variants[vk] = {}
+		return {}
+	var arrays := surface_arrays(base, Transform3D(Basis.FLIP_X, Vector3.ZERO) if mirror else Transform3D.IDENTITY, has_mesh_maps(set_id))
+	var mesh := lod_mesh(arrays, not has_mesh_maps(set_id))
+	var hull := PackedVector3Array()
+	var cs := mesh.create_convex_shape(true, true)
+	if cs != null:
+		hull = cs.points
+	var out := {"mesh": mesh, "hull": hull, "arrays": arrays, "lods": last_lods}
+	_variants[vk] = out
+	return out
+
+
+## a mesh's surfaces as one indexed triangle surface, transformed (a mirror reverses the winding), its vertex colours dropped,
+## then tangents (a set with baked maps: its normal atlas needs them, and a mirror flips their handedness) or the baked
+## CUSTOM0 occlusion and curvature (a set without)
+static func surface_arrays(src: ArrayMesh, xf: Transform3D, maps: bool) -> Array:
+	var V := PackedVector3Array()
+	var N := PackedVector3Array()
+	var UV := PackedVector2Array()
+	var UV2 := PackedVector2Array()
+	var has_uv := true
+	var has_uv2 := true
+	var nb := xf.basis.inverse().transposed()
+	var flip := xf.basis.determinant() < 0.0
+	for s in src.get_surface_count():
+		var a := src.surface_get_arrays(s)
+		var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+		var n: PackedVector3Array = a[Mesh.ARRAY_NORMAL] if a[Mesh.ARRAY_NORMAL] != null else PackedVector3Array()
+		var uv: PackedVector2Array = a[Mesh.ARRAY_TEX_UV] if a[Mesh.ARRAY_TEX_UV] != null else PackedVector2Array()
+		var uv2: PackedVector2Array = a[Mesh.ARRAY_TEX_UV2] if a[Mesh.ARRAY_TEX_UV2] != null else PackedVector2Array()
+		has_uv = has_uv and uv.size() == v.size()
+		has_uv2 = has_uv2 and uv2.size() == v.size()
+		var ix: PackedInt32Array = a[Mesh.ARRAY_INDEX] if a[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
+		var cnt := ix.size() if not ix.is_empty() else v.size()
+		for t in range(0, cnt - 2, 3):
+			var tri := [t, t + 2, t + 1] if flip else [t, t + 1, t + 2]
+			for k: int in tri:
+				var i: int = ix[k] if not ix.is_empty() else k
+				V.append(xf * v[i])
+				N.append((nb * n[i]).normalized() if n.size() == v.size() else Vector3.UP)
+				if has_uv:
+					UV.append(uv[i])
+				if has_uv2:
+					UV2.append(uv2[i])
+	var st := SurfaceTool.new()
+	var tmp := ArrayMesh.new()
+	var a2 := []
+	a2.resize(Mesh.ARRAY_MAX)
+	a2[Mesh.ARRAY_VERTEX] = V
+	a2[Mesh.ARRAY_NORMAL] = N
+	if has_uv:
+		a2[Mesh.ARRAY_TEX_UV] = UV
+	if has_uv2:
+		a2[Mesh.ARRAY_TEX_UV2] = UV2
+	tmp.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a2)
+	st.create_from(tmp, 0)
+	st.index()
+	if maps and has_uv:
+		st.generate_tangents()
+	var out := st.commit_to_arrays()
+	if not maps:
+		out[Mesh.ARRAY_CUSTOM0] = bake_oc(out)
+	return out
+
+
+## per vertex: R = an occlusion (lower and concave darker), G = curvature (convex brighter), as the baked oc atlas of the Godot
+## pack reads (rock_triplanar.gdshader: AO = oc.r, curvature lightening = oc.g). Neighbours found through the welded position
+static func bake_oc(a: Array) -> PackedByteArray:
+	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var n: PackedVector3Array = a[Mesh.ARRAY_NORMAL]
+	var ix: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+	var lo := INF
+	var hi := -INF
+	for p in v:
+		lo = minf(lo, p.y)
+		hi = maxf(hi, p.y)
+	var qid := PackedInt32Array()
+	qid.resize(v.size())
+	var qmap := {}
+	for i in v.size():
+		var key := Vector3i(roundi(v[i].x * 500.0), roundi(v[i].y * 500.0), roundi(v[i].z * 500.0))
+		if not qmap.has(key):
+			qmap[key] = qmap.size()
+		qid[i] = int(qmap[key])
+	var acc := PackedFloat32Array()
+	acc.resize(qmap.size())
+	var cnt := PackedInt32Array()
+	cnt.resize(qmap.size())
+	var qn := PackedVector3Array()
+	qn.resize(qmap.size())
+	for i in v.size():
+		qn[qid[i]] += n[i]
+	for t in range(0, ix.size() - 2, 3):
+		for e in 3:
+			var a0 := ix[t + e]
+			var b0 := ix[t + (e + 1) % 3]
+			for pr in [[a0, b0], [b0, a0]]:
+				var pa: int = pr[0]
+				var pb: int = pr[1]
+				var d := v[pb] - v[pa]
+				var L := d.length()
+				if L > 1e-6:
+					var q := qid[pa]
+					acc[q] += d.dot(qn[q].normalized()) / L
+					cnt[q] += 1
+	var out := PackedByteArray()
+	out.resize(v.size() * 4)
+	var h := maxf(hi - lo, 1e-3)
+	for i in v.size():
+		var q := qid[i]
+		var conc := acc[q] / float(maxi(cnt[q], 1))    # over 0: the neighbours rise above the tangent plane (a hollow)
+		var curv := clampf(0.5 - conc * 1.4, 0.0, 1.0)
+		var t := (v[i].y - lo) / h
+		var ao := lerpf(0.62, 1.0, smoothstep(0.0, 0.45, t)) * lerpf(0.72, 1.0, clampf(1.0 - maxf(conc, 0.0) * 2.2, 0.0, 1.0))
+		out[i * 4] = clampi(roundi(ao * 255.0), 0, 255)
+		out[i * 4 + 1] = clampi(roundi(curv * 255.0), 0, 255)
+		out[i * 4 + 2] = 0
+		out[i * 4 + 3] = 255
+	return out
+
+
+static var _lod_args := -1
+static var last_lods := 0
+
+
+## the arrays as a mesh with generated LODs (ImporterMesh: the GPU picks a level by screen size)
+static func lod_mesh(arrays: Array, custom0: bool) -> ArrayMesh:
+	var flags := (Mesh.ARRAY_CUSTOM_RGBA8_UNORM << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT) if custom0 else 0
+	var im := ImporterMesh.new()
+	im.add_surface(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, null, "", flags)
+	if _lod_args < 0:
+		_lod_args = 3
+		for m: Dictionary in ClassDB.class_get_method_list("ImporterMesh", true):
+			if str(m["name"]) == "generate_lods":
+				_lod_args = (m["args"] as Array).size()
+	if _lod_args == 3:
+		im.call("generate_lods", 60.0, 25.0, [])
+	elif _lod_args == 2:
+		im.call("generate_lods", 60.0, [])
+	last_lods = im.get_surface_lod_count(0)
+	var mesh := im.get_mesh()
+	if mesh == null:
+		mesh = ArrayMesh.new()
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, flags)
+	return mesh

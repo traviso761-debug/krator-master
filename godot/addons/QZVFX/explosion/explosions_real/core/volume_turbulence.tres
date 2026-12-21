@@ -1,0 +1,15 @@
+[gd_resource type="NoiseTexture3D" format=3 uid="uid://dnc4rinavah17"]
+
+[sub_resource type="FastNoiseLite" id="VolumeNoise"]
+noise_type = 2
+seed = 7349
+frequency = 0.061
+fractal_octaves = 3
+fractal_gain = 0.46
+
+[resource]
+width = 48
+height = 48
+depth = 48
+noise = SubResource("VolumeNoise")
+seamless = true

@@ -1,0 +1,107 @@
+extends RefCounted
+## KLPLANT's library: a preset baked once into K variants (each with its LOD meshes) and the Realistic Tree material
+## that draws them (shaders/realistic_tree.gdshader). Variants are cached per (preset, world seed, K): every field, test
+## and graft that asks for the same plant shares the same meshes.
+##   var lib := KLPlantLib.variants("bush", 7, 4)       # [{meshes: [lod0, lod1, lod2], tris, material, centre, radius, ...}]
+##   var m := KLPlantLib.material(preset, centre, radius, {"large_wind_power": 0.0})
+
+const KLPlant := preload("res://krator/lplant/lplant.gd")
+const KLPresets := preload("res://krator/lplant/lplant_presets.gd")
+const KRand := preload("res://tests/rand/krand.gd")
+const KProcMesh := preload("res://krator/kproc_mesh.gd")
+const SHADER := preload("res://shaders/realistic_tree.gdshader")
+
+static var _cache := {}
+static var _shared := {}
+
+
+## the seed of variant v of a preset in a world: core/rand's hash of (the world, the preset's name, v)
+static func variant_seed(world_seed: int, preset_name: String, v: int) -> int:
+	return KRand.hash_ints(KRand.child(world_seed, preset_name), [v])
+
+
+## K variants of a preset, baked once (the build is bounded by the preset's max_gen and max_modules)
+static func variants(preset_name: String, world_seed: int, k: int, lods: int = 3) -> Array:
+	var key := "%s|%d|%d|%d" % [preset_name, world_seed, k, lods]
+	if _cache.has(key):
+		return _cache[key]
+	var pr := KLPresets.by_name(preset_name)
+	var g := KLPlant.new(pr)
+	var out: Array = []
+	for v in range(k):
+		var b := g.build(variant_seed(world_seed, preset_name, v), lods)
+		b["seed"] = variant_seed(world_seed, preset_name, v)
+		b["material"] = material(pr, b["centre"], b["radius"])
+		out.append(b)
+	_cache[key] = out
+	return out
+
+
+## the textures every material of the method shares: the light gradient (dark inside the crown, warm at its rim), the
+## per-plant tint gradient, the wind noise
+static func _shared_tex() -> Dictionary:
+	if not _shared.is_empty():
+		return _shared
+	var lg := Gradient.new()
+	lg.set_color(0, Color(0.30, 0.33, 0.30))
+	lg.set_color(1, Color(1.0, 0.98, 0.92))
+	lg.add_point(0.55, Color(0.72, 0.74, 0.68))
+	var lt := GradientTexture1D.new()
+	lt.gradient = lg
+	var rg := Gradient.new()
+	rg.set_color(0, Color(0.86, 0.92, 0.80))
+	rg.set_color(1, Color(1.08, 1.02, 0.86))
+	rg.add_point(0.5, Color(0.96, 1.0, 0.94))
+	var rt := GradientTexture1D.new()
+	rt.gradient = rg
+	var nz := FastNoiseLite.new()
+	nz.seed = 1213
+	nz.frequency = 0.02
+	var wt := NoiseTexture2D.new()
+	wt.width = 256
+	wt.height = 256
+	wt.seamless = true
+	wt.noise = nz
+	_shared = {"light": lt, "rand": rt, "wind": wt}
+	return _shared
+
+
+## the Realistic Tree material for one variant: its crown's centre and reach set (the page left
+## distance_from_center_factor without a default), the preset's library card and bark
+static func material(pr: Dictionary, centre: Vector3, radius: float, over: Dictionary = {}) -> ShaderMaterial:
+	var sh := _shared_tex()
+	var m := ShaderMaterial.new()
+	m.shader = SHADER
+	var leaf := KProcMesh.tex(str(pr.get("leaf", "card.orchard.small")), "albedo")
+	if leaf != null:
+		m.set_shader_parameter("leaf_texture", leaf)
+		m.set_shader_parameter("leaf_scattering_texture", leaf)
+	var bark := str(pr.get("bark", "bark.smooth"))
+	var ba := KProcMesh.tex(bark, "albedo")
+	var bn := KProcMesh.tex(bark, "normal")
+	if ba != null:
+		m.set_shader_parameter("trunk_albedo", ba)
+	if bn != null:
+		m.set_shader_parameter("trunk_normal", bn)
+	var bt: Color = pr.get("bark_tint", Color.WHITE)
+	m.set_shader_parameter("trunk_tint", Vector3(bt.r, bt.g, bt.b))
+	m.set_shader_parameter("light_gradient", sh["light"])
+	m.set_shader_parameter("random_gradient", sh["rand"])
+	m.set_shader_parameter("wind_texture", sh["wind"])
+	m.set_shader_parameter("leaf_atlas_cells", 3.0 if int(pr.get("leaf_cells", 9)) == 9 else 1.0)
+	var tint: Color = pr.get("tint", Color.WHITE)
+	m.set_shader_parameter("leaf_tint", Vector3(tint.r, tint.g, tint.b))
+	m.set_shader_parameter("scatter_tint", Vector3(tint.r * 1.5, tint.g * 1.4, tint.b * 0.8))
+	m.set_shader_parameter("leaf_center_position", centre)
+	m.set_shader_parameter("distance_from_center_factor_offset", -centre)
+	m.set_shader_parameter("distance_from_center_factor", maxf(0.1, radius))
+	# a leaf's own wind is small: a bush is 1.5 m, the page's tree twenty (0.08 lifts an outer card's tip ~5 cm at most)
+	m.set_shader_parameter("wind_power", float(pr.get("wind_power", 0.08)))
+	m.set_shader_parameter("random_scale_power", 0.16)
+	for k: String in over.keys():
+		m.set_shader_parameter(k, over[k])
+	return m
+
+
+static func clear_cache() -> void:
+	_cache.clear()

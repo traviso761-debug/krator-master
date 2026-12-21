@@ -169,6 +169,9 @@ func step(dt: float) -> void:
 					(arr2[1] as OmniLight3D).light_energy = float(spec["light"]) * clampf(lv, 0.0, 1.0) * (0.8 + 0.2 * sin(Time.get_ticks_msec() * 0.031) * sin(Time.get_ticks_msec() * 0.017))
 		# a phased body flickers
 		var fig := t["figure"] as Node3D
+		# the statuses' body looks over the puffs (krator/fx/status_fx.gd; KFxSwitch "status_fx")
+		if fig != null and st != null and KFxSwitch.on("status_fx"):
+			KStatusFx.sync(fig, st)
 		if fig != null and st != null:
 			var ph := st.status.level("phased")
 			fig.visible = not (ph > 0.05 and int(Time.get_ticks_msec() / 70) % 5 == 0)
@@ -250,6 +253,12 @@ func blast(at: Vector3, radius: float, linger_s: float = 6.0, load: String = "in
 	add_child(n)
 	n.global_position = at
 	var rec := {"node": n, "t": 0.0, "radius": radius, "look": look, "life": maxf(linger_s, 8.0), "ball": null, "mark": null}
+	# the ground cracks out from it (krator/fx/ground_crack.gd; KFxSwitch "impact_crack"): glowing for fire, pale blue for
+	# cold, plain stone for the rest; it holds while the blast's marks linger, then fades
+	# (only a blast that marks the ground: scorch or frost, not gas, EMP or a stun)
+	if KFxSwitch.on("impact_crack") and String(look.get("mark", "")) != "":
+		var glow := Color(1.0, 0.42, 0.1) if load in ["incendiary", "thermite", "napalm"] else (Color(0.45, 0.8, 1.0) if String(look["mark"]) == "frost" else Color(0, 0, 0))
+		KGroundCrack.spawn(self, at, clampf(radius * 0.8, 1.0, 9.0), {"glow": glow, "hold_s": clampf(linger_s * 0.5, 1.5, 6.0)})
 	# the fireball
 	if float(look["ball"]) > 0.0:
 		var ball := MeshInstance3D.new()
@@ -605,6 +614,17 @@ func shield(holder: Node3D, st: KCombatStats, c: Color) -> void:
 	for sh: Dictionary in _shields:
 		if sh["holder"] == holder:
 			return
+	if KFxSwitch.on("shield"):
+		# KShield (krator/fx/shield.gd): the hex bubble, rising when raised, rippling where a blow meets it. The blow's
+		# origin is the stats' meta `k_threat_from`, set by whoever struck (kparty_combat._use, the director's contact)
+		var ks := KShield.make(holder, 1.15, {"color": c, "center_y": 1.0})
+		ks.raise(0.35)
+		var rec_k := {"holder": holder, "stats": st, "node": ks, "mat": null, "flash": 0.0, "c": c, "k": true, "up": true}
+		st.shield_hit.connect(func(_a: float, _l: float) -> void:
+			if is_instance_valid(ks):
+				ks.hit_from(st.get_meta("k_threat_from", ks.global_position + Vector3(0.0, 0.0, 1.0)) as Vector3))
+		_shields.append(rec_k)
+		return
 	var mi := MeshInstance3D.new()
 	var sm := SphereMesh.new()
 	sm.radius = 1.0
@@ -630,6 +650,19 @@ func _step_shields(dt: float) -> void:
 			continue
 		var st := sh["stats"] as KCombatStats
 		var frac := st.shield / maxf(1.0, st.shield_max)
+		if sh.get("k", false):
+			# the KShield: lowered when the shield is spent, raised again as it comes back
+			var ks := mi as KShield
+			var up := frac > 0.01
+			if up != bool(sh["up"]):
+				sh["up"] = up
+				if up:
+					ks.visible = true
+					ks.raise(0.35)
+				else:
+					ks.lower(0.25).tween_callback(func() -> void: ks.visible = false)
+			ks.mat.set_shader_parameter("energy", 0.6 + 0.6 * frac)
+			continue
 		sh["flash"] = maxf(0.0, float(sh["flash"]) - dt * 3.0)
 		mi.visible = frac > 0.01
 		var c: Color = sh["c"]

@@ -309,6 +309,122 @@ From the integration round (`claude/merge-1205`, 2026-12-08; reds it found on `m
 - `openworld/east-abyss` reads stale after merges touching core/world: its `build-inputs.json` carries a local edit no branch
   commits. Leave it out of rebuild lists.
 
+## Open after the 2026-12-17 sweep
+
+- **Dinosaurs into the game** (`tools/dino_trial/TRIAL.md`): `kits/fauna` variants (raptor as `riding-raptor` or Dalab's
+  `ridge-raptor`, Triceratops as `threehorn`, Parasaurolophus as `duckbill-browser`); real sizes for species with no record;
+  a GLB-to-`rigd` adapter for `kfauna_lod.gd`'s `bake_rig_vat`; KMount saddle offsets measured on the rigs and a trot clip;
+  graze and drink clips. Also: a folded wing on the raptor (posed clips or hand-modelled primaries), eyes per LOD if seen
+  close, support loops on a hero mount's snout.
+- **Dusk air**: the dust slab in `atmos_fx.gd` takes the same ambient colour after sunset as the mist (9f89f3c2c); a cooler
+  dusk mist if the owner wants it; a per-valley mist floor in place of `min(ground, LAKE_Y)` (xanadu_open ~1100); show the
+  owner a pre-sunrise view.
+- **Third-party packs**: Rome's 43 hinge and machine clips unplayed; the decal trial (`--decals`) off by default; sci-fi
+  sources A and C not taken; the Dark Isles #NoAI note and the Quaternius animals wait on the owner; `gallery_thumbs.py`
+  with no `--ids` for the 18 entries without pictures.
+- **Stands**: no way in from the street (`tools/check_sightlines_baseline.json`): iz_amphitheater (0 of 429), iz_alt_amphitheater
+  (200 unreached), jj_amphitheater (209), abyss_amphitheater (140), post-apoc arena (101), voth_scrap_arena (64),
+  xa_amphitheatre (25); blind seating: Molu-Che's council pit (41), Yonni's ring court (52: a 0.78 m parapet against a 1.2 m
+  eye), the Ys amphitriton (122).
+- **Streets**: 91 buildings on a road and 608 dead ends (`check_streets.py`; worst on-road erewhon and gret_ail 23 each, dead
+  ends kautoa 226, valapo 85, erehwon-city 69; table in the shared notes `street-check-faults-2026-12-17.md`); the owner
+  decides. The edge rule uses a hull of the buildings plus 30 m: use the build polygon where a plan has one. Skywatch, Loj
+  Twenny and Xanadu's runtime-laid towns have no laid plan to check (dump `xa_furnish.gd`'s `plan_streets`).
+- **Sky**: Skywatch's `sw_sky.gdshader` still leaves the clouds out of its cubemap; the overcast deck's slight blue cast
+  (desaturate `Am` by 1 - type in the march); the calendar spellings differ between `core` and `godot/data/sky/sky.json`; the
+  ground's cloud shadows don't know the cloud type.
+- **FX**: statuses, ability effects and slashes are wired but not measured (no fight in the timed runs landed an exchange);
+  parallax ice not wired (a merged `water_ice.gdshader` is the owner's call); the bought `slash_vfx` pack needs a private
+  repo mounted at `godot/addons/slash_vfx` (the owner) and its files in `tools/licensed_manifest.json`; moss is off until the
+  owner judges shots 49-51.
+- **Fauna**: `kits/fauna/verify.py --assert` after the head pass; a solid-mode close-up audit of 15 heads; the pages that
+  vendor `kits/fauna` were kept at main's (HTML retired; `reach.py` lists them); remove `kits/fauna/HANDOFF.md` once read.
+- **Rocks and the furnishing index** (asset-intake): Opal Valley's and Oidong's landform sites register no gate box, so
+  rocks aren't kept off the glacier tongue or the cauldron's rim; no furnisher reads `props_index.json` / `KTPProps` yet
+  (hamlet_rooms and the pick-pools use baked JS layouts), and a bought container holds nothing until
+  `cargo_amounts.json` names it; Rome's 43 hinge and machine clips aren't played; the "Identifier not found: Atmos" log
+  when a `-s` test preloads ehighlands_open.gd or xanadu_open.gd (`krator/weather_fx.gd:54`).
+- **Air**: `KratorAir.floor_near` (hosts with a stream) still takes the minimum of its samples: give it the second-lowest
+  rule after checking the worlds with streams (the biome testbeds, the isle demo); the owner to judge `DUSK_HUE` and the
+  65% lerp from `xanadu-before-after.png` (master's notes, dusk-mist-open-items-2026-12-17); a too-bright Catch dust
+  storm at dusk is the storm's fog colour (F3, `sky.gd`'s browning), not the slab.
+- **HTML pages after job A**: the voth catalog file reaches 836 pages, 77z and 78u 227
+  (`side-session-notes/local_1d4ea2d9-.../job-A-arena-pages-to-rebuild.md`); unclaimed since the triage session was archived.
+- **Disk**: move the master's `repoint-lfs.ps1` into `tools/`; delete the empty worktree folders
+  (outfit-review-fixes-357bc7, suspicious-mcnulty-c85041).
+- **The Ancient's Valley**: fold or drop `biomes/ancientsvalley/PLAN-OVERLAY-DRAFT-2026-12-15.md` (a second plan draft).
+- **Skyroost** (b00d04f21, a snapshot of the asset-packs worktree's uncommitted work): farmers at table 8% of meal hours at
+  the game's 20x; farmers changing plan mid-walk float (`sk_town.gd` `node_at`); parked flyers frozen (advance every beast);
+  the bat cliff's sawtooth. Later Skyroost work comes over when that branch commits it.
+- **Caravans and camps into the game**: pack 2's carriers (load beds, harnesses on the animal's skeleton) and camp layouts
+  (`tools/pack/camp.py`) are built for the sellable pack only; the game's caravans (`_living` rigs in the station looks) do
+  not use them yet.
+- **Theodiga's open items**: `xnBand` over Xanadu-lineage hollow buildings; the Qiblai modular houses' triangle caps
+  (`test-modular-draw.js` 13/2); a paddy drawer; `foliage.tea.clipped` (PROMPTS-NEEDED §107); the as-built probe's budgets
+  and nightly run; `settlements/theodiga` has no build.py (check_stale NO-MANIFEST).
+- **The Thunderdome**: a full house's crowd costs about 50 ms a frame (`step_external_pool`); `tools/kit_pack.py` drops
+  canvas textures (post-apoc `chain`).
+- **Erehwon city_block with the full lake pack**: 33 fps at noon, render CPU 16-21 ms over about 7,500 draws
+  (HANDOFF-OPEN-WORLD-PERF-2026-12-14.md, its 12-17 section).
+
+## Open after the 2026-12-16 sweep *(bandit outfits and props, kit ports, rebuild triage, water rollout, integration; `SWEEP-2026-12-16.md`)*
+
+- **core/simulation: carts respect a warehouse's cap** (2026-12-08, from Hub 01's machines' economy). A cart picks the
+  warehouse with the least of its good and unloads all of its load there, however full the warehouse is
+  (`77-sim-6-economy.js` `cartStep`, phases `loading` and `toWarehouse`; `SIM.economyLand` is the same). The fix:
+  - Choose only among warehouses with room for the load. If none has room, wait, and count the wait in `E.blocked`.
+  - Unload only what fits. Keep the rest on the cart and send it on to the next warehouse with room.
+  Hub 01 works round this with a throttle (its mines stop while its bins are over 80% full) and its own `land()`
+  (`kits/ancients/targets/hub01/8aq9-hub01-sim.js`): drop both once core does it.
+  Prove it:
+  - Voth's stocks proof, `core/simulation/test-sim.js` and the isle demo's numbers are unchanged, unless one of them
+    filled a warehouse past its cap. If so, record why.
+  - `node kits/ancients/targets/hub01/test-hub01-sim.js 365` still passes.
+  - Every build that takes core/simulation is rebuilt.
+- `core/engine/fingerprint.json` dates from 2026-11-30 with 548 engine and kit commits since (all 9 pages differ): rewrite it in
+  one commit after the next all-builds rebuild. (sweep 2026-12-16, integration)
+- `skywatch_unrest_test` still fails "eases back over some days" (strike 78/100); it failed before the venue pass. The Kautoa
+  audit is at 22/23 (C9 meals 6), and a headless `Parameter "t" is null` line seen after the isle fixes is not traced.
+  (sweep 2026-12-16, rebuild-triage)
+- Kits left unported by the kit-port session: star-arcology and forbidden-city are whole landmark sites and want Godot scene ports
+  of their own, not packs; construction (KCONS) is a parametric generator; ancients-interiors, crops, guari, hill-talei and
+  north-basin hold no building pieces. Optional: the Goldclaws' `lf-*`, Sea Rovers' `kr-*` and Fellgang villages' `fg-*`
+  already ship inside existing packs and could be listed as filtered faction kits in the Gallery (`gallery_nav.gd`).
+  (sweep 2026-12-16, kit-ports)
+- The producer of the exe's frontier packs (yuni-frontier, highlands-frontier, dilihan-frontier and voth-colony's base) is not
+  in krator-stage8: find it before those packs go stale, and check their UVs (voth-colony's were not in metres). (sweep
+  2026-12-16, kit-ports; no `godot/data/kits` README exists, so it is listed here)
+- **Code follow-ups the sweep did not touch** (owner, 2026-12-16: "add the follow-ups to todos"):
+  - `tools/harness.py` docstring: `lock --help` queues for a lane; never wrap a lane job in `timeout`. (rebuild-triage)
+  - `godot/tests/kmod_kits_test.gd` docstring: the filtered index check. (kit-ports)
+  - `tools/kit_pack.py`: an `--audit-textures <kit>` flag mirroring `_match_family` (kit-ports' check lives only in a scratch
+    folder), and `--audit-floating` skipping parts parented to an `svLeaf` door leaf (the salt-thirsters gate is flagged). (kit-ports)
+  - `godot/krator/kmat.gd`: the headless comment (`vram_mode()` returns 'none' headless unless `KRATOR_VRAM` asks). (rebuild-triage)
+  - `godot/krator/kit_lighting.gd` header: the indoor split and `hasMesh`. (rebuild-triage)
+  - The native building kernel's header: `stack_check`. (rebuild-triage)
+  - `tools/build_krator_exe.py` notes: a checkout over local edits identical to the target, and packs exported before their
+    kit's last commit (compare `git log -1 -- kits/<k>` with the GLB's time). (integration)
+  - `tools/modhouse/captured.json`: drop `spec` from the archmen, salt-thirsters and tin-skulls rows. (kit-ports)
+  - A headless check listing registered props (`godot_native_props.json`) with no GLB. (bandit-props)
+- **Bandit outfits, still open** (bandit-outfits; `core/region/PLAN-BANDIT-OUTFITS-AND-PROPS.md`):
+  - the Shadow Abbot's hakama is a trouser cut: build a `divided_skirt` garment shape;
+  - a female `headshots.py` pass for the 40 female W3f headgear pieces (checked in geometry previews only);
+  - rank-tier prop swaps, for the props session;
+  - the plan 2.2 far/mid LOD check of the leaders;
+  - Ninefingers Hob needs an `mpfb_giant` Godot-native body kit;
+  - a `delete_outfits` key for `patch_native_overlay`;
+  - W7: applying a leader's fixed face;
+  - Davo's thigh guards show through his coat at the hips while walking (the W8 coat and tasset shapes);
+  - four props held by bandit tiers need their builders rerun (`rep_nauen_barge_boathook`, `scr_weighted_capture_net`,
+    `xw_caltrop_bag`, `xg_toll_seal`; see ride-along step 1).
+- **Water, still open** (water-rollout; `core/water/README.md`):
+  - short shadow teeth under sheer brinks (the cliff top's own zigzag);
+  - faint vertical lines where the Theodiga dam's west end meets the wall, in the far view;
+  - the Oidong valley and walk-world rivers are not widened by flow;
+  - prune old `user://water_bake` caches;
+  - a stray worker task at `river_rapids_test` exit;
+  - `wk_plunge` is in the world frame when `plunge_local` is false.
+
 ## Ride along with the next Godot refresh build
 
 **The Godot refresh build** (the owner, 2026-12-14: the HTML pages are retired, and the final all-builds rebuild of every
@@ -317,6 +433,9 @@ page with them). Run it when a new core feature lands, not on a schedule. Pages 
    `kits/kits-manifest.json` to `godot/data/kits/` with the other core twins), `python tools/kit_pack.py --export-glb <changed kits>`
    (into `godot/data/kits/`) and `python tools/kit_pack.py --check-manifest`; the catalog and vehicles with
    `python tools/vehicles_pack.py --export-glb catalog-props <other changed collections>` and `--manifest` (into `godot/data/vehicles/`).
+   The character prop pack too: rerun every `godot/tools/godot_native_garments/*_props_native.py` builder (Python only), since
+   289 of the 1,029 props registered in `godot_native_props.json` had no GLB in krator-stage8 (`core/charactermodels/KNOWN_ISSUES.md`);
+   do it before the next exe build. (sweep 2026-12-16, bandit-props, bandit-outfits, integration)
 2. **World and biome data:** the scale-model exports need no page: `python openworld/xanadu-sphere/tools/export_godot.py` and
    its `bake_town_table.py`, `bake_xanadu_ground.py` and `bake_biome_mask.py`; `python openworld/catch-bowl/tools/export_godot.py`,
    `openworld/ehighlands/tools/export_godot.py`, `openworld/battered-isle/tools/export_godot.py`. Three load built pages, so
@@ -347,6 +466,13 @@ the all-builds rebuild: where one says "the next all-builds rebuild", read this 
   7. Move `test-outlaw-furniture.js` to `kits/catalog/tests/`, pointed at the moved file.
   8. Rebuild, then run `kits/catalog/verify.py --assert`. In the same edit give the BF-06 template its camp row and HQ (`campRow: 'glass_eaters'`, `hq: 'KCAMP.glassEaters.hq'`: `core/camp/outlaws/53-camp-glass-eaters.js`, G4).
   *Godot reads it:* the boss labels in `godot/tools/godot_native_garments/out/z_bandits_cluster2_manifest.json`, the band table in `openworld/catch-bowl/tools/export_godot.py` (`boss='The Cracked Retort'`, written into `godot/data/catch-bowl/`), and the outlaw catalog culture through `tools/vehicles_pack.py` (`catalog-props.glb`). Done 2026-12-14: `bossTitle` in core/simulation (b56a1c4a2).
+- **Station strikers audited on the wrong axis** (2026-12-15, found by the bandit props session): `godot/tools/_station_joint_audit.py:251-254`
+  turns `striker_z` about X and `striker_x` about Z, while `godot/krator/hero_station_rig.gd` (motion near line 4909) turns `striker_x`
+  about X and `striker_z` about Z, with other amplitudes and clock. A striker that passes the audit was checked on a motion the game never
+  plays. Make the audit follow the rig, then fix the same copy in `build_andaru_dzagh_kulanewa_stations.py`,
+  `build_eternian_stations.py`, `build_fleetborn_stations.py` and `build_voth_arcologies_stations.py`. Then compare the other modes
+  in both files, and re-audit the stations with `*Striker*`/`*Clapper*` pivots.
+  *Godot reads it:* only the audit changes; stations that fail it get rebuilt GLBs under `godot/data/stations/`.
 - **The Fleet-born's clicks written `!` in the shared files** (2026-12-13, Travis: "use the ! to denote clicks in both tongues"; the
   Arch Tribes' Ki-Aatzi writes its clicks `!` too). The Fleet-born's own builds, the names generator (`tools/names/crook_ria.py`), the
   lore page and the Godot Deep-Ward scenes are respelled (`cFlīt-qBōn` is now `!Flīt-!Bōn`, `cDīp-cWād` is `!Dīp-!Wād`; `c`, `q` and `x`
@@ -625,13 +751,11 @@ the all-builds rebuild: where one says "the next all-builds rebuild", read this 
   *Godot reads it:* the `warden-cliff` pack's tags and `godot/data/kits/kits-manifest.json`.
 - **`biomes/loom-chasms` monocline: 3 of 229 cards float** (1.31 % against the test's 1 %; `node
   biomes/loom-chasms/tests/test-loom-chasms.js`, "5ac guards pass"), red in Stage 8's test_all. Seat them, rebuild, verify.
-  **Asked the owner 2026-12-14:** keep the biome and core/region node tests that test_all runs red or slow (this one and the timed tests below) and fix them, or retire them with the pages? (a biome kit's node test, red in test_all.)
-- **Timed node tests red under load** (Stage 8's test_all ran beside two GPU ratchets): `core/region/tests/test-east-rift.js`
-  (715 s against 4 min), `test-xan-economy.js` (628 s against 4 min) and `test-catch.js` (past the 4000 s step limit). Rerun on
-  a quiet machine before calling them slow.
-  **Asked the owner 2026-12-14:** keep these node tests in test_all and rerun them on a quiet machine, or retire them with the pages? (core/region's node tests (east-rift, xan-economy, catch), whose data the catch-bowl and east-rift Godot exports read.)
+  **Done 2026-12-15** (the owner: fix it, Godot's biome testbed loads this page): the land's noRoot checked only 4 neighbours of a riser or gully rim; the diagonals too now. 32/32 pass, page rebuilt, testbed station re-exported.
 - **Execute the All-51-Settlements (`60`-Target) Rebuild & Continental-Scope Quality Pass** (`2026-11-22`, `settlements/ALL-BUILDS-REBUILD-PLAN.md`): port remaining bespoke layouts onto `WORLD.H` + `KCITY`, re-anchor stale cuts (`Erewhon` `841,1517`, `Pinnacle Rock` `1007,686`, `Longsong` `1228.88,1621.23`), apply frame turns (`Verge` `-10°`, `Ys` `-55°`, `Dalab` `+45°`, `Hook` `-9.2°`, `Dhelv` `+90°`, `Noah's Regret` `+90°`, `Ledge` `180°`), and place the locked systemic buildings (`10` Mercenary Bourses, `19` Order Chapterhouses + hidden Whisper-Cell radios + *Tzintzun*'s lab at `Voth`, Geomancer Dual HQs & `Verge` `856 m` oil cableway, Colonization Crier/`styleBooks` halls, Prohibition/Thieves' smuggling cellars, and `Rulings #1–101` workshop I/O chains).
-  **Asked the owner 2026-12-14:** the page rebuild is dropped; do the locked systemic buildings it would have placed (the Bourses, the Chapterhouses, the Geomancer HQs, the smuggling cellars, the Rulings' workshop chains) move to the open-world settlement ports, or go with it? (the planned HTML rebuild of all settlements.)
+  **The owner, 2026-12-14:** the page rebuild is dropped, the systemic buildings move to the Godot settlements. The first pass (2026-12-15) laid Queue 3's venues, two Bourses and three Chapterhouses as kit lots, each a sim place where the town has a sim: Ys 9346ee776 (customs, bonded, BT-10b cellar, Heliaia court, 4 of the 6 legations, HM-17), Kautoa/Valapo 6e53b58de (legation, kava court, HM-12, PF-01; Valapo bonded), Bè-tõ-pò d9cd1b1fd (BT-07, bonded), Qiblai 280df75c2 (court, HM-03, Two Horns bourse, caravanserai as transshipment), Strongbow f4dc6f256 (Two Horns bourse, Lip customs as a place), Gihon 46b2f559f (bonded vaults, Mint Tribunal), Lāitwāl 16d17020a (Potch customs), Erewhon 46b2f559f (bonded, Divan, envoys' legation), Phēr 1fad4c8a6 (bonded, smuggler boathouse; lots only), Mantis 83e6a8aa5 (transshipment; lot only), Girder 6a1ad727e (transshipment, treaty post), Pinnacle Rock 73d39573f and Mav's Refuge 9fe2da226 (transshipment; Free-Soil moot), Skywatch ba6e84ca4 (yak switch corral). Many are stand-in pieces (named in each commit). Still owed: the pieces with no kit yet (gaols, fondacos, lock-houses, penal sites, black-tally dens, crier halls, a Xanadu bourse, `voth_artificer_vault`), Ys's last 2 legations, The Landing's yard (no Godot host lays it), the Geomancer HQs and the Verge cableway, the workshop I/O chains, and the towns with no Godot host.
+  **Built Godot-native, 2026-12-15** (the owner: build the owed buildings natively, scenes later; then: the trade buildings too): 16 packs, 219 enterable pieces in `godot/data/buildings/` (load with `KratorMultikitCity.new("res://data/buildings")`), each with `native/culture/venue/source` and `io` (ruling or `*_TRADES` row). Kernel `godot/tools/_native_building_kit.py` (436222d21, f28b37726, c05168db3); test `godot/tests/native_buildings_test.gd`; shots `godot/tools/native_buildings_shots.gd`. Packs: civic-law (6 gaols), trade-samples, civic-trade 6491e9fe7 (fondaco, quarantine lock, lock-houses, black-tally cellar, `xa_hall_bourse`, 3 crier halls, clearinghouse), civic-orders 07c80a04d (`voth_artificer_vault`, whisper cell, Keepwell and library chapterhouses, both Geomancer HQs, Ys's 3 missing legations), penal-cableway fa2f3ada0 (8 penal sites, the Verge cableway's head/tail/pylon/car), industry-furnaces 01a343e6e, industry-transport 510f97ab7, and nine trades packs (dalab-highlands 6598bb457, xanadu-misc b0f159063, yuni-yeti ca1f90edc, abyss-hykkousoi db8bf07fa, zeijani-west e2b61f3c8, nomad-tents 0551c9011, kimr-tungang-dasri f76b4e571, screamers-port 707a6ce50, reedlake-noah da6d5edaa); pieces that already existed as kit pieces were skipped (each commit names them). Each pack passes `native_buildings_test --pack=<pack>`; GPU shots inspected. Still owed: **placing them in the towns** (the scenes come later) and The Landing's yard.
+  - **Native building kernel follow-ups: done 2026-12-16** (the owner: work the owed issues except placing). The test checks one pack at a time and the maps live once in the shared texDir `godot/data/buildings/tex` (fe067fa1f, 0eb5cac3d): the all-packs run is 3704 passed, 0 failed (221 pieces, 16 packs), peak 0.63 GB (was 24.7 GB). Kernel follow-up list fixed in 18dd31401, 661ad2d84, 805f4e0d4, 44fca4d92, bf435e6d9, 6af151f22 (deterministic builds, fitting floors, door steps, locked doors and upstairs walked, battered coursing/bands/shutters, flues through roofs, styles for locus/lizardmen/beast-riders/tungang/order/islanders/ria, kimr pueblo, trade-table names, lamp meshes, shots `--pack`/`_in`); packs rebuilt b0031999d, 34753e5ca, 94ed35d2c. PL-08 Shell swamp plantation and PL-10 Ria dredge barge, the lizardmen coursing, the eternian calciner flue and the Oidong copings: 2d781fdd0, f290b1f68. Leftovers fixed 2026-12-16: the `fibre.wicker` and `metal.plate.riveted.painted` library maps remade (03a6c8a40; kits and props using them change on their next export), builder-drawn fires hasMesh and the hl_rep_bakery flue (61604f2f8, packs 184521c8b), interior lamps on the indoor layer with a per-face indoor/outdoor split and door spill lights (d183fa462, 29d22313c; `tests/native_indoor_layers_test.gd`). The pack-load crash (0xC0000005 at Godot offset 0x3e86b77, the first parallel map decode/BC7 of a process) is guarded in KratorKmat.prefetch (0ab8c87e6) but not proven fixed. Headless loads no longer BC7-compress the maps (KratorKmat.vram_mode is none headless unless KRATOR_VRAM says otherwise: civic-trade's pack test 49 s to 14 s). Open: a thin dark line at pk_quarantine_lock's right wall/ceiling join inside.
 
 ### Dropped with the HTML retirement (2026-12-14)
 
@@ -686,6 +810,7 @@ Held only for the page rebuild, page checks or page shaders, or done already; on
 - core/water: the ice record has no `levelAt` (2026-11-16): done in Stage 8 B5 (`core/water/ext/54`).
 - `KSHADOW.units` counts what the GPU links (2026-11-09): page shadows.
 - Backport the succulent columns' quality pass: done 2026-11-09.
+- Timed node tests red under load (Stage 8's test_all): JS tests only; the owner, 2026-12-14: fix only what makes Godot run better or faster, so skipped.
 - Taken by the second integration pass (2026-11-10 and 11; HANDOFF-REBUILD.md): history, rebuilt then.
 
 ## With the final biome rebuild *(the owner, 2026-10-26)*

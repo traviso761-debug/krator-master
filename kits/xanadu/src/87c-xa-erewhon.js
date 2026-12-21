@@ -85,8 +85,8 @@ function buildXaTeahouse(G,o){reseed(32901+(o.v|0));const V=xV(o),stone=xC(xPick
  for(const s of[-1,1])for(const z of[-5,-1.7,1.7,5])xnCol(s*6.2,.5,z,3.2,.16,0,red,gold);for(const z of[-5,5])for(const x of[-3,3])xnCol(x,.5,z,3.2,.16,0,red,gold);
  vB('vWood',0,3.7,0,13.2,.3,11.4,0,red);vnHipRoof('xHipT',0,4.0,0,13,11,2.6,0,xC(V===2?0x2f6a4a:0xb8563a),1.2);vB('xGoldB',0,6.6,0,3,.3,.4,0,gold);vBall('xGold',0,6.9,0,.2,gold);
  for(const s of[-1,1])kput('xValance',[s*6.2,3.4,0],qEuler(0,s*Math.PI/2,0),[11,.5,1],red);
- // cushions, low tables, samovars, hanging lanterns
- for(const s of[-1,1])for(const z of[-3.2,0,3.2]){vB('vWood',s*3.6,.5,z,1.4,.35,1.0,0,xC(0x5a3a1a));for(const q of[-1,1])vB('xPaint',s*3.6+q*1.2,.5,z,.7,.25,.7,0,xC(xPick([0xd04a8a,0xf2c12e,0x2a9ad8,0x8a3aa8,0xc9442a])));
+ // cushions (the cloth family's canvas, tinted: were flat paint, 2026-12-17), low tables, samovars, hanging lanterns
+ for(const s of[-1,1])for(const z of[-3.2,0,3.2]){vB('vWood',s*3.6,.5,z,1.4,.35,1.0,0,xC(0x5a3a1a));for(const q of[-1,1])vB('vClothB',s*3.6+q*1.2,.5,z,.7,.25,.7,0,xC(xPick([0xd04a8a,0xf2c12e,0x2a9ad8,0x8a3aa8,0xc9442a])));
   vPst('xDrumS',s*3.6,.85,z,.12,.4,xC(0xd8b070));vPst('xGold',s*3.6,1.25,z,.05,.2,gold);}
  for(const s of[-1,1])for(const z of[-3.5,3.5]){vBeam([s*3.6,3.7,z],[s*3.6,2.8,z],.012,xC(0x2e2a26),'vRope');/* the cord down to the lantern's top (2.8: the barrel is hung upside down) */kput('vBarrel',[s*3.6,2.8,z],qEuler(Math.PI,0,0),[.28,.5,.28],xC(0xd8b070));if(lit)vBall('vBulb',s*3.6,2.55,z,.07);}
  for(const s of[[-1,-1],[-1,1],[1,-1],[1,1]])xnXPPot(s[0]*7,0,s[1]*7,.34,XGP.turq);for(const s of[-1,1])xnTree(s*6.2,-6.2,3.6);   // the shade trees inside the 16 m tile (their crowns fitted to it)

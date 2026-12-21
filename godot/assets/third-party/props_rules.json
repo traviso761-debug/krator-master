@@ -1,0 +1,391 @@
+{
+ "about": "How godot/tools/third_party_props_index.gd sorts the bought pieces into the furnishers' index (props_index.json). A piece whose name matches `architecture` (or a set's `exclude`) is building fabric, not furniture, and stays out; the rest take the first `categories` rule their name matches (case-insensitive regex on the piece id), its category and kind (furniture: stands on a floor in a room; prop: clutter, wares, machinery, garden and yard things). A piece no rule matches is printed by the tool and left out until a rule names it. Each set gives its style and the venues its pieces suit.",
+ "architecture": "wall|floor|roof|stairs|steps|column|arch|^dock_|support|beam|balcon|door|window|shutter|deck|bulkhead|airlock|gantry|truss|railing|ramp|pier|ground_|podium|aqueduct|bridge|gate|colonnade|entablature|balustrade|tunnel|canopy|pergola|harbour|extens|extention|^post$|fence|chimney|tent_|_tent|palisade|watchtower|cliff|boulder|rubble|^maya_house|^fort_|^monument_|^nature_|landmark|obelisk|portal|_bay$|threshold|landing|slab|border|track|transom|pull$|soffit|wainscot|infill|engawa|rostra|crane|^ship_|^support|^harbour|rom_amph_|rom_temple_|water_pool|^tunnel|^large_roof|^small_canopy|lantern_(body|frame|lamp)$|^os_0[1-9]_|^os_1[0-2]_|ropesegment",
+ "never": "fountain|impluvium|water_basin|basin_spout|_well_|sign",
+ "never_why": "Water features are drawn with the real-time water rig (krator/kit_fountains.gd, godot/CLAUDE.md 2), never as a static piece; a sign may carry Latin or English lettering (godot/CLAUDE.md 4).",
+ "categories": [
+  [
+   "tablecloth",
+   "textile",
+   "prop"
+  ],
+  [
+   "tapestry",
+   "textile",
+   "prop"
+  ],
+  [
+   "statue|typewriter|tablet|jellytank|telephone",
+   "decor",
+   "prop"
+  ],
+  [
+   "privacyscreen|wheelchair",
+   "medical",
+   "furniture"
+  ],
+  [
+   "dockclamp|breakerbox|photobooth|radioportable",
+   "machinery",
+   "prop"
+  ],
+  [
+   "jukebox",
+   "music",
+   "furniture"
+  ],
+  [
+   "chesterfield",
+   "seat",
+   "furniture"
+  ],
+  [
+   "workbench|labbench|lab_bench|teslacoil",
+   "workshop",
+   "prop"
+  ],
+  [
+   "cradle",
+   "bed",
+   "furniture"
+  ],
+  [
+   "submarine|cargosub",
+   "vehicle",
+   "prop"
+  ],
+  [
+   "tablelamp|lamp_desk",
+   "lighting",
+   "prop"
+  ],
+  [
+   "tableware",
+   "tableware",
+   "prop"
+  ],
+  [
+   "chestnut",
+   "market",
+   "prop"
+  ],
+  [
+   "desk_lantern",
+   "lighting",
+   "prop"
+  ],
+  [
+   "docking_clamp|fuse_box",
+   "machinery",
+   "prop"
+  ],
+  [
+   "weaponrack|weapon_rack|armorrow|prisoner_chains",
+   "military",
+   "prop"
+  ],
+  [
+   "gurney|hospitalbed|ivstand|instrumenttray|morguedrawers|sterilizer|autopsy|dentistchair|syringe",
+   "medical",
+   "furniture"
+  ],
+  [
+   "cashregister|newsstand|kiosk_|ticketbooth|glasscounter|perfumecounter",
+   "market",
+   "prop"
+  ],
+  [
+   "anvil|forge|grindstone|kiln|loom|potterywheel|quenchtub|crucible|drillpress|alchemy|distiller|centrifuge|fumehood|microscope|lab_shelves|lab_generator|aetherengine|analyticalengine|belljar|sawhorse|smelter|spinningwheel|furnace|lathe|factory_press|shafting|steamhammer|factory_vat|oilcan|wrench|farm_tools",
+   "workshop",
+   "prop"
+  ],
+  [
+   "beehive|chickencoop|dovecote|granary|trough|hitching|haybale|haystack|pigsty|plough|scarecrow|waterwheel|woodshed|woodpile|wheelbarrow",
+   "farm",
+   "prop"
+  ],
+  [
+   "treasure|goldpile|gempile|ingot|goblet|regalia|relic|royalurn|pearlclam",
+   "treasure",
+   "prop"
+  ],
+  [
+   "piano|gramophone|organ|drumlarge|micstand|harp|pinball",
+   "music",
+   "furniture"
+  ],
+  [
+   "plant_|(^|_)tree_|hedge",
+   "plant",
+   "prop"
+  ],
+  [
+   "(^|_)bed|tatami_platform|crib",
+   "bed",
+   "furniture"
+  ],
+  [
+   "bathtub|impluvium|clawfoottub|pedestalsink|furn_tub|toilet",
+   "bath",
+   "furniture"
+  ],
+  [
+   "throne|curul|curvedchair|chair|stool|bench|zabuton|cushion|triclinium|sofa|chaise|armchair|settle|(^|_)pew|booth|seatsrow",
+   "seat",
+   "furniture"
+  ],
+  [
+   "cupboard|pantry|cabinet|shelf|shelves|scrollshelf|reading_shelf|tokonoma|wardrobe|dresser|sideboard|bookcase|mailslots|locker|icebox|hatstand|coatrack|clothingrack|barback",
+   "storage",
+   "furniture"
+  ],
+  [
+   "table|desk|bedside|counter|vanity|washstand|nightstand|lectern|diningset|bar_corner|tavern_bar_|pulpit",
+   "table",
+   "furniture"
+  ],
+  [
+   "chandelier|candelabr|candle|lamp|lantern|brazier|light|torch|firepit|fireplace|campfire",
+   "lighting",
+   "prop"
+  ],
+  [
+   "rug|pillow|tablecloth|noren|curtain|towel|textile",
+   "textile",
+   "prop"
+  ],
+  [
+   "cauldron|oven|millstone|barreltap|barrelstand|stove|gasrange|kitchen|hearth",
+   "kitchen",
+   "prop"
+  ],
+  [
+   "cup|bowl|plate|platter|jug|bottle|potions|champagne|kyusu|tea_|inkstone|writing_tool|brush|journal|book",
+   "tableware",
+   "prop"
+  ],
+  [
+   "apple|carrot|cheese|tomato|floursack|grainsacks|prop_food",
+   "food",
+   "prop"
+  ],
+  [
+   "crate|box|barrel|dolium|amphora|sack|basket|jar|caddy|chest|cargo|rack|log$|baskets|keg|bucket|scuttle|capsule|drums|loot_|luggage|(^|_)bin_|suitcase|trunk",
+   "container",
+   "prop"
+  ],
+  [
+   "stall|scales|scale_|fishtable|laundryline|awning|noticeboard|fishingnet|nethang",
+   "market",
+   "prop"
+  ],
+  [
+   "ballista|onager|weapon|scutum|dummy|spikes|harpoon|aquila|lioncage|traplift|bannerpole|victorpodium|siege_|camp_ammo|camp_target|tilt|(^|_)cage|spearstand",
+   "military",
+   "prop"
+  ],
+  [
+   "wagon|cart|boat|canoe|cayuco|paddle|palanquin|chariot|litter|cradle|clamp|vehicle_|skiff|diversled|divingbell|barge",
+   "vehicle",
+   "prop"
+  ],
+  [
+   "computer|terminal|console|panel|gauge|lever|button|fader|capacitor|circuit|fuse|screen|receiver|data_block|battery|engine|manifold|repair_arm|tool_station|vent|antenna|^prop_pod|accesspoint|pipe|tank|spool|hydraulic|tape|bollard|ladder|boiler|dynamo|pump|generator|conveyor|hopper|mech_|gear|tech_|vending|auto_|photobooth|ticketmachine|pressurevessel|valve",
+   "machinery",
+   "prop"
+  ],
+  [
+   "plant|bush|flower|hedge|ivy|vine|grasstuft|sedge|bamboo_screen|tree_",
+   "plant",
+   "prop"
+  ],
+  [
+   "bust|statue|vase|pot_|stela|totem|display|bell$|sun_dial|fountain|altar|shrine|pedestal|basin|spout|stone_lantern|brazier|sundial|milestone|figure_|portrait|globe|orrery|doll|trophy|shield_|armorstand|clock|banner|mirror|(^|_)urns|dartboard|menuboard|goggles|prop_map|aethercrystal|palmdead|blackboard|telescope|spyglass|pocketwatch|hourglass|tophat|stele|(^|_)urn_|tomb",
+   "decor",
+   "prop"
+  ],
+  [
+   "rope|coil",
+   "rigging",
+   "prop"
+  ]
+ ],
+ "sets": {
+  "medieval": {
+   "style": [
+    "medieval"
+   ],
+   "venues": [
+    "house",
+    "workshop",
+    "yard",
+    "market"
+   ]
+  },
+  "scifi": {
+   "style": [
+    "ancient-tech"
+   ],
+   "venues": [
+    "ancient-interior",
+    "lab",
+    "hangar"
+   ]
+  },
+  "egypt-harbour": {
+   "style": [
+    "egyptian"
+   ],
+   "venues": [
+    "harbour",
+    "market",
+    "plaza"
+   ]
+  },
+  "docks": {
+   "style": [
+    "timber-harbour"
+   ],
+   "venues": [
+    "harbour",
+    "fishing-hut",
+    "house"
+   ],
+   "exclude": "^lantern_"
+  },
+  "salvage": {
+   "style": [
+    "salvage-tech"
+   ],
+   "venues": [
+    "workshop",
+    "hangar",
+    "dock"
+   ]
+  },
+  "psx": {
+   "style": [
+    "retro-tech"
+   ],
+   "venues": [
+    "lab",
+    "control-room",
+    "workshop"
+   ]
+  },
+  "tavern": {
+   "style": [
+    "medieval"
+   ],
+   "venues": [
+    "tavern",
+    "inn",
+    "house",
+    "kitchen"
+   ]
+  },
+  "amber-court": {
+   "style": [
+    "japanese-style"
+   ],
+   "venues": [
+    "house",
+    "study",
+    "tea-room",
+    "garden",
+    "temple"
+   ],
+   "exclude": "plaque"
+  },
+  "rome": {
+   "style": [
+    "roman"
+   ],
+   "venues": [
+    "domus",
+    "market",
+    "forum",
+    "camp",
+    "arena",
+    "temple"
+   ],
+   "exclude": "^$"
+  },
+  "kingdom": {
+   "style": [
+    "medieval"
+   ],
+   "venues": [
+    "house",
+    "hall",
+    "tavern",
+    "market",
+    "smithy",
+    "chapel",
+    "farm",
+    "camp",
+    "dungeon",
+    "harbour"
+   ],
+   "exclude": "decal_|bldg_|animal_|house_|tower_|castle_|harbor_|rock_|castlewall_|roof_|dungeon_(cellfront|corridor|pillar|sewer)|church_(arcade|bellframe|facade|font|vault)|farm_crop|siege_tower|tourney_stand|camp_(barricade|mantlet)"
+  },
+  "abyss": {
+   "style": [
+    "art-deco",
+    "undersea"
+   ],
+   "venues": [
+    "hotel",
+    "bar",
+    "theatre",
+    "shop",
+    "clinic",
+    "engine-room",
+    "apartment",
+    "station"
+   ],
+   "exclude": "door_|decal_|horror_|corpse|skeleton|poster_|sign_|flood_|ext_|hull_|tube_|ceiling_|tram_(car|platformedge|departureboard|elevatorcab)|shop_front|theatre_stage|eng_(catwalk|cabletray)|barricade_|^(aby_shop_photobooth_2x1|aby_sign_arrowdirection_1x1|aby_sign_emblemplaque_2x2|aby_theatre_ticketbooth_2x2|aby_tram_departureboard_2x1)$"
+  },
+  "steampunk": {
+   "style": [
+    "steampunk"
+   ],
+   "venues": [
+    "street",
+    "market",
+    "foundry",
+    "laboratory",
+    "parlour",
+    "tavern",
+    "dock",
+    "station"
+   ],
+   "exclude": "decal_|bldg_|sign_|poster_|billboard|facade_|street_|pavement_|plaza_|rail_|dock_|struct_|sewer_|quay_|canal_lock|ceiling_|roof_|clock_(facegiant|skeleton)|gear_giant|shelter_|telegraph|airship_|barrier_|hydrant|^(stm_auto_receptionist_1x1|stm_bldg_airdocktower_8x8|stm_bldg_bank_12x8|stm_bldg_clocktower_8x8|stm_bldg_factory_12x8|stm_bldg_observatory_8x8|stm_bldg_station_16x8|stm_bldg_tenement_8x8|stm_bldg_warehouse_12x8|stm_facade_shopbank_4x4|stm_facade_shopbookbinder_4x4|stm_kiosk_news_2x2|stm_kiosk_telegraph_2x2|stm_kiosk_ticket_2x2|stm_shelter_tram_4x2|stm_sign_giltletters_4x1|stm_stall_chestnut_2x1|stm_vending_fortune_1x1)$"
+  },
+  "atlantis": {
+   "style": [
+    "atlantean",
+    "undersea"
+   ],
+   "venues": [
+    "temple",
+    "vault",
+    "market",
+    "village",
+    "castle",
+    "habitat"
+   ],
+   "exclude": "roof_|building_|landmark_|algae_|coral_|crystal_|life_|vault_|block_|castle_|dome_|habitat_|plaza_|canal_|tower_|ruin_|reef_|moss_|kelp_|seaweed_|seagrass_|glow_|house_|terrace_|spire_|interior_|wreck_|trap_|puzzle_|market_(airwell|kelpfarm|tavern)"
+  },
+  "maya": {
+   "style": [
+    "mesoamerican"
+   ],
+   "venues": [
+    "temple",
+    "market",
+    "plaza"
+   ]
+  }
+ }
+}

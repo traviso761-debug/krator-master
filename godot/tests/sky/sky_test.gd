@@ -97,6 +97,15 @@ func _initialize() -> void:
 		var vinc := FileAccess.get_file_as_string("res://shaders/atmos_volclouds.gdshaderinc")
 		if vinc.sha1_text() != VG["sha1"]:
 			bad += _fail("shaders/atmos_volclouds.gdshaderinc is stale: rerun node godot/tools/atmos_sky.js")
+		# the cloud types and the radiance map's clouds (2026-12-16): the include blends three height profiles by the type in
+		# the footprint's b and has the cheap march; sky.gdshader marches it in the cubemap's quarter-res faces and lays it
+		# over the radiance map (the negative: the old guard that kept the cubemap clear is gone)
+		var sky_code := FileAccess.get_file_as_string("res://shaders/sky.gdshader")
+		if not (vinc.contains("vec4 atmVolSkyQ(vec3 d,vec3 o,float jit,bool lo)") and vinc.contains("vec4 atmVolSky(vec3 d,vec3 o,float jit){return atmVolSkyQ(d,o,jit,false);}")
+				and vinc.contains("float sg=atmVDens(p,M,!lo);") and vinc.contains("vec4 gr=M.b<0.5?mix(gs,gc,M.b*2.0):mix(gc,gu,M.b*2.0-1.0);")):
+			bad += _fail("atmos_volclouds.gdshaderinc lacks the cloud types or the cheap cubemap march")
+		if not sky_code.contains("atmVolSkyQ(EYEDIR, uCamPos, 0.5, true)") or sky_code.contains("!AT_CUBEMAP_PASS"):
+			bad += _fail("sky.gdshader does not lay the cheap clouds over the radiance cubemap")
 		var d8: PackedByteArray = M.detail_volume(8)
 		var w8: Array = VG["detail"]["n8"]
 		var db := 0

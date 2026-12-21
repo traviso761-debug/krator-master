@@ -1,15 +1,15 @@
 /* ==================== kits/yuni extra 59t: the sites' own pieces (ASSETs on the Yuni engine) ====================
    The pieces Ranger HQ and Lasso need that the kit had not drawn (59s YSITES.DIMS has their footprints): the fort's banco wall,
-   watch tower and gate, a compound's low wall and gate, the Rangers' hall (the fort's one civic building, so its Gaudi work:
-   a parabolic portal, trencadis, pinnacles and Yuni's yellow hyperboloid), the quartermaster's store, a domed cistern, the bounty
+   a compound's low wall and gate, a domed cistern, the bounty
    board, a Stalker pneumatic gun on its mount (the gate guns, LORE.md 6.11), the salvage yard, the shared well, a trough, the
-   Geomancers' drum store and their eye-stone. Front is +z (the outside, for a wall); every opening a door, a pane or the room
+   Geomancers' drum store and their eye-stone. The buildings people live and work in (the Rangers' hall, barracks, store and the
+   rest) and the watch towers, the fort gate and the hired hands' huts have rooms, so they are 59v's, drawn round 59u's cells. Front is +z (the outside, for a wall); every opening a door, a pane or the room
    card (no voids: kits/yuni/README.md "Openings"). Only build.py --sites loads it. */
 reseed(590701);
 (function(){
   function ga(F,i){ return ADOBEC[(F.variant+i)%ADOBEC.length]; }
   /* a Stalker pneumatic gun on a pivot mount (st_harpooner salvage): a post, a yoke, the long barrel with its air bottle */
-  function gateGun(F, x, y, z, yaw){
+  var gateGun = globalThis.ysGateGun = function(F, x, y, z, yaw){
     var c=Math.cos(yaw), s=Math.sin(yaw), L=2.4;
     F.cyl(x, y, z, 0.28, 0.9, 0, TARNC[1], 'metal');
     F.box(x, y+0.9, z, 0.9, 0.25, 0.9, yaw, TARNC[0], 'metal');
@@ -17,7 +17,7 @@ reseed(590701);
     F.cyl(x-s*0.5, y+1.05, z-c*0.5, 0.2, 0.55, 0, BRASSC[0], 'metal');
     F.box(x-s*0.95, y+1.2, z-c*0.95, 0.7, 0.4, 0.5, yaw, PAL.paintYellow[0], 'metal');
   }
-  function merlons(F, W, D, y, t, col){   /* a crenellated parapet round a W x D top */
+  var merlons = globalThis.ysMerlons = function(F, W, D, y, t, col){   /* a crenellated parapet round a W x D top */
     var n=Math.max(2, Math.round(W/1.6));
     for(var i=0;i<n;i++){ var x=-W/2+W*(i+0.5)/n; F.box(x, y, D/2-t/2, W/n*0.55, 0.9, t, 0, col, 'adobe'); F.box(x, y, -D/2+t/2, W/n*0.55, 0.9, t, 0, col, 'adobe'); }
     var m=Math.max(2, Math.round(D/1.6));
@@ -38,34 +38,6 @@ reseed(590701);
       F.box(0,2.95,0, 10,0.18,1.0, 0, shade(c,0.06), 'plaster');
       [-4.6,0,4.6].forEach(function(x){ F.fr5(x,0,0.55, 0.7,3.5,0.7, 0, c, 'adobe'); F.cone(x,3.45,0.55, 0.2,0.5, 0, c, 'adobe'); }); } });
 
-  ASSET({ key:'site_watch_tower', name:'Watch tower of the Rangers', family:'prop', districts:[], wealth:[0,1], w:9, d:9, h:17, variants:2,
-    variantNames:['plain', 'with a gate gun'],
-    build:function(F){ var c=ga(F,2), H=14.2;
-      F.fr8(0,0,0, 8.6,H,8.6, 0, c, 'adobe');
-      F.box(0,0,0, 8.7,1.0,8.7, 0, PAL.adobeDark[1], 'adobe');
-      F.box(0,H,0, 7.6,0.25,7.6, 0, shade(c,-0.1), 'adobe');
-      merlons(F, 7.6, 7.6, H+0.2, 0.55, c);
-      [[0,1],[1,0],[0,-1],[-1,0]].forEach(function(n){   /* slit windows, glazed, on every face: on the battered face at their own height */
-        [5.2, 9.6].forEach(function(y){ var o=4.3*(1-0.16*(y+0.65)/H)+0.03; F.window(n[0]*o, y, n[1]*o, n[0],n[1], 0.45, 1.3); }); });
-      F.door(0, 4.3*0.97, 0,1, 1.15, 2.3, PLANKC[1]);
-      for(var t=0;t<4;t++) F.toron(-2.4+t*1.6, 11.2, 3.95, 0,1, 0.7);
-      F.lantern(1.2, 2.6, 4.6, 0.8, 12, 0);
-      if(F.variant===1) gateGun(F, 0, H+0.25, 0.6, 0);
-      else { F.box(-2.2,H+0.2,-2.2, 0.22,2.2,0.22, 0, TIMBERC[0], 'timber'); F.box(2.2,H+0.2,-2.2, 0.22,2.2,0.22, 0, TIMBERC[0], 'timber');
-             F.box(0,H+2.35,-1.4, 5.2,0.18,3.2, 0, THATCHC[1], 'thatch'); } } });
-
-  ASSET({ key:'site_fort_gate', name:'Fort gate with its gate guns', family:'prop', districts:[], wealth:[0,1], w:16, d:10, h:12, variants:1,
-    build:function(F){ var c=ga(F,3);
-      [-5.4, 5.4].forEach(function(x){ F.fr8(x,0,0, 5.0,10.2,9.4, 0, c, 'adobe'); F.box(x,0,0, 5.1,1.0,9.5, 0, PAL.adobeDark[0], 'adobe');
-        merlons(F, 4.2, 8.2, 10.15, 0.5, c); F.window(x, 6.6, 4.62, 0,1, 0.45, 1.2); gateGun(F, x, 10.15, 1.4, 0); });
-      F.box(0,5.0,0, 6.0,4.4,9.0, 0, c, 'adobe');                                  /* the lintel block over the passage */
-      F.box(0,0,-0.4, 5.9,0.12,8.6, 0, PAL.adobeDark[1], 'adobe');                   /* the passage floor */
-      F.archband('adobe', 0,0,4.55, 0, 4.4,5.0, 0.5, 0.35, shade(c,-0.14));
-      F.door(0, 4.52, 0,1, 3.6, 4.6, PLANKC[2], 0, { style:'double' });
-      F.box(0,9.4,4.6, 3.6,0.9,0.12, 0, PAL.paintYellow[1], 'plaster');             /* the Emirate's yellow band over the arch */
-      for(var t=0;t<6;t++) F.toron(-2.5+t, 8.6, 4.55, 0,1, 0.7);
-      F.lantern(-2.6, 3.4, 5.0, 0.9, 14, 0); F.lantern(2.6, 3.4, 5.0, 0.9, 14, 0); } });
-
   ASSET({ key:'site_compound_gate', name:'Compound gate', family:'prop', districts:[], wealth:[0,1], w:8, d:4, h:6.5, variants:1,
     build:function(F){ var c=ga(F,1);
       [-2.7, 2.7].forEach(function(x){ F.fr5(x,0,0, 2.4,5.0,3.4, 0, c, 'adobe'); F.cone(x,4.95,0, 0.5,1.4, 0, c, 'adobe'); });
@@ -73,35 +45,6 @@ reseed(590701);
       F.archband('adobe', 0,0,1.55, 0, 3.0,3.5, 0.35, 0.25, shade(c,-0.12));
       F.door(0, 1.52, 0,1, 2.6, 3.3, PLANKC[0], 0, { style:'double' });
       F.lantern(1.9, 2.8, 1.9, 0.7, 10, 0); } });
-
-  /* the Rangers' hall: the fort's civic building, so the one with Gaudi work */
-  ASSET({ key:'site_rangers_hall', name:"The Rangers' hall", family:'civic', districts:[], wealth:[0.5,1], w:28, d:18, h:13, variants:1,
-    build:function(F){ var W=26, D=15, H=8.2, c=WHITEC[1], base=ADOBEC[2];
-      F.fr8(0,0,-0.6, W,H,D, 0, c, 'plaster');
-      F.box(0,0,-0.6, W+0.1,1.1,D+0.1, 0, base, 'adobe');
-      F.box(0,H-0.75,-0.6+D/2+0.02, W*0.86,0.55,0.14, 0, MOSBLUEC[1], 'mosaic');   /* the trencadis frieze under the parapet */
-      F.box(0,H-0.75,-0.6-D/2-0.02, W*0.86,0.55,0.14, 0, MOSWARMC[0], 'mosaic');
-      /* the portal: a tall parabolic arch in its own block, the hyperboloid of Yuni over it */
-      F.fr5(0,0,6.6, 9.0,11.0,3.4, 0, base, 'adobe');
-      F.archband('adobe', 0,0,8.32, 0, 5.0,7.2, 0.7, 0.5, shade(base,-0.15));
-      F.box(0,7.6,8.34, 5.6,1.2,0.12, 0, MOSGREENC[0], 'mosaic');
-      F.door(0, 8.3, 0,1, 3.4, 5.6, PLANKC[1], 0, { style:'double' });
-      F.lathe('plaster', 0, 6.6, [[0.9,11.0,GILDC[0]],[0.45,11.9],[0.32,12.4],[0.45,12.9],[0.9,13.6]], PAL.paintYellow[0]);
-      /* pinnacle-buttresses with gilt balls, Gaudi's leaning shafts */
-      [-W/2, -W/4, W/4, W/2].forEach(function(x){ [1,-1].forEach(function(s){ var z=-0.6+s*(D/2)*0.96;
-        F.fr5(x*0.985,0,z, 1.2,H+1.6,1.2, 0, c, 'plaster'); F.cone(x*0.985,H+1.55,z, 0.36,1.4, 0, c, 'plaster'); F.ball(x*0.985,H+3.05,z, 0.28, GILDC[1], 'metal'); }); });
-      /* windows: a row on each long face and the back */
-      [-9.5,-5.5,5.5,9.5].forEach(function(x){ F.window(x, 3.0, -0.6+D/2*0.93+0.05, 0,1, 1.0, 1.6); F.window(x, 3.0, -0.6-D/2*0.93-0.05, 0,-1, 1.0, 1.6); });
-      [-3,3].forEach(function(z){ F.window(W/2*0.93+0.05, 3.0, z-0.6, 1,0, 1.0, 1.6); F.window(-W/2*0.93-0.05, 3.0, z-0.6, -1,0, 1.0, 1.6); });
-      for(var t=0;t<10;t++) F.toron(-11+t*2.45, H-1.6, -0.6+D/2*0.9+0.1, 0,1, 0.8);
-      F.lantern(-2.6, 3.9, 8.9, 1.0, 16, 0); F.lantern(2.6, 3.9, 8.9, 1.0, 16, 0); } });
-
-  ASSET({ key:'site_storehouse', name:"The quartermaster's store", family:'prop', districts:[], wealth:[0,1], w:22, d:10, h:7, variants:1,
-    build:function(F){ var c=ga(F,0);
-      F.fr8(0,0,0, 21,5.6,9.2, 0, c, 'adobe'); F.box(0,0,0, 21.1,0.9,9.3, 0, PAL.adobeDark[0], 'adobe');
-      for(var i=0;i<3;i++){ var x=-7+i*7; F.edome(x,5.55,0, 3.0,1.3,3.6, 0, shade(c,0.05), 'adobe');   /* three low vaults on the roof */
-        F.door(x, 4.62, 0,1, 1.8, 2.6, PLANKC[i%4], 0, { style:'double' }); F.card(x+2.1, 3.9, 4.6, 0.6, 0.5, 0.1, 0); }
-      F.lantern(-3.5, 3.0, 5.0, 0.7, 10, 0); F.lantern(3.5, 3.0, 5.0, 0.7, 10, 0); } });
 
   ASSET({ key:'site_cistern', name:'Domed cistern', family:'prop', districts:[], wealth:[0,1], w:10, d:10, h:5.5, variants:1,
     build:function(F){ var c=ga(F,2);
@@ -138,21 +81,6 @@ reseed(590701);
       [[-7.6,-5.6],[7.6,-5.6],[-7.6,5.6],[7.6,5.6]].forEach(function(p){ F.box(p[0],0,p[1], 0.2,3.6,0.2, 0, TIMBERC[1], 'timber'); });
       F.box(0,3.6,0, 15.6,0.14,11.6, 0, 0x9c8a66, 'cloth');                      /* the sun-faded canvas shade over the yard */
       F.lantern(5.6, 2.4, -4.0, 0.7, 10, 0); } });
-
-  ASSET({ key:'site_barracks', name:"Rangers' barracks", family:'prop', types:['dwelling-multi'], districts:[], wealth:[0.2,0.5], w:30, d:10, h:9, variants:1,
-    build:function(F){ var c=ga(F,2), W=29, D=9, H=7.4;
-      F.fr8(0,0,0, W,H,D, 0, c, 'adobe'); F.box(0,0,0, W+0.1,0.9,D+0.1, 0, PAL.adobeDark[1], 'adobe');
-      F.box(0,H-0.02,0, W*0.86,0.35,D*0.84, 0, shade(c,-0.06), 'adobe');
-      for(var i=0;i<6;i++){ var x=-12+i*4.8, zf=D/2*(1-0.16*0.3/H)+0.02;
-        F.door(x, zf, 0,1, 1.1, 2.2, PLANKC[i%4]);
-        F.window(x+1.6, 1.7, D/2*(1-0.16*1.7/H)+0.04, 0,1, 0.7, 0.9);
-        F.window(x, 4.9, D/2*(1-0.16*4.9/H)+0.04, 0,1, 0.8, 1.0);
-        F.window(x, 4.9, -D/2*(1-0.16*4.9/H)-0.04, 0,-1, 0.8, 1.0); }
-      F.beam(-W/2+0.6,3.6,D/2*0.95+0.8, W/2-0.6,3.6,D/2*0.95+0.8, 0.2,0.2, TIMBERC[0], 'timber');   /* the gallery's beam and its shade */
-      F.box(0,3.6,D/2*0.95+0.9, W-1.2,0.12,1.9, 0, THATCHC[0], 'thatch');
-      for(var p=0;p<7;p++) F.box(-W/2+0.8+p*(W-1.6)/6, 0, D/2*0.95+1.7, 0.18,3.6,0.18, 0, TIMBERC[1], 'timber');
-      for(var t=0;t<12;t++) F.toron(-13.2+t*2.4, H-1.3, D/2*(1-0.16*(H-1.3)/H)+0.05, 0,1, 0.7);
-      F.lantern(-6, 3.0, D/2+1.4, 0.7, 10, 0); F.lantern(6, 3.0, D/2+1.4, 0.7, 10, 0); } });
 
   ASSET({ key:'site_grove', name:'Oasis grove (palms and reeds)', family:'prop', districts:[], wealth:[0,1], w:12, d:12, h:11, variants:2,
     variantNames:['date palms', 'olives and palms'],

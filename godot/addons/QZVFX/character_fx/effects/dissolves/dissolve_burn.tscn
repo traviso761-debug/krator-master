@@ -1,0 +1,248 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://addons/QZVFX/character_fx/effects/core/noise.png" id="noise"]
+[ext_resource type="Texture2D" path="res://addons/QZVFX/character_fx/effects/core/surface.png" id="surface"]
+[ext_resource type="Script" path="res://addons/QZVFX/character_fx/effects/core/qz_character_fx.gd" id="script"]
+[ext_resource type="Shader" path="res://addons/QZVFX/character_fx/effects/core/character_fx_dissolve.gdshader" id="character_fx_dissolve"]
+[ext_resource type="Shader" path="res://addons/QZVFX/character_fx/effects/core/character_fx_flame_particle.gdshader" id="flame"]
+[ext_resource type="Shader" path="res://addons/QZVFX/character_fx/effects/core/character_fx_ember.gdshader" id="ember"]
+[ext_resource type="Shader" path="res://addons/QZVFX/character_fx/effects/core/character_fx_smoke.gdshader" id="smoke"]
+
+[sub_resource type="Curve" id="C_late"]
+_data = [Vector2(0, 1), 0.0, 0.0, 1, 1, Vector2(0.4, 0.85), 0.0, 0.0, 1, 1, Vector2(0.75, 0.35), 0.0, 0.0, 1, 1, Vector2(1, 0), 0.0, 0.0, 1, 1]
+point_count = 4
+
+[sub_resource type="CurveTexture" id="CT_late"]
+curve = SubResource("C_late")
+
+[sub_resource type="Gradient" id="G_life"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(0, 0, 0, 1, 1, 0, 0, 1)
+
+[sub_resource type="GradientTexture1D" id="GT_life"]
+gradient = SubResource("G_life")
+
+[sub_resource type="ShaderMaterial" id="M_replacement"]
+shader = ExtResource("character_fx_dissolve")
+shader_parameter/surface_tex = ExtResource("surface")
+shader_parameter/col_core = Color(1, 0.94, 0.7, 1)
+shader_parameter/col_yellow = Color(1, 0.74, 0.2, 1)
+shader_parameter/col_orange = Color(1, 0.4, 0.04, 1)
+shader_parameter/col_red = Color(0.75, 0.12, 0.02, 1)
+shader_parameter/col_deep = Color(0.12, 0.025, 0.012, 1)
+shader_parameter/style = 0
+shader_parameter/grad = 0.75
+shader_parameter/from_bottom = true
+shader_parameter/edge_w = 0.09
+shader_parameter/pre_w = 0.22
+shader_parameter/glow = 4.5
+
+[sub_resource type="ShaderMaterial" id="M_flames"]
+render_priority = 1
+shader = ExtResource("flame")
+shader_parameter/noise_tex = ExtResource("noise")
+shader_parameter/col_core = Color(1, 0.94, 0.7, 1)
+shader_parameter/col_yellow = Color(1, 0.74, 0.2, 1)
+shader_parameter/col_orange = Color(1, 0.4, 0.04, 1)
+shader_parameter/col_red = Color(0.75, 0.12, 0.02, 1)
+shader_parameter/col_deep = Color(0.12, 0.025, 0.012, 1)
+
+[sub_resource type="ParticleProcessMaterial" id="P_flames"]
+emission_shape = 1
+emission_sphere_radius = 0.2
+direction = Vector3(0, 1, 0)
+spread = 20
+initial_velocity_min = 0.1
+initial_velocity_max = 0.3
+gravity = Vector3(0, 1.8, 0)
+scale_min = 0.7
+scale_max = 1.3
+color_ramp = SubResource("GT_life")
+lifetime_randomness = 0.3
+
+[sub_resource type="QuadMesh" id="Q_flames"]
+material = SubResource("M_flames")
+size = Vector2(0.22, 0.22)
+
+[sub_resource type="Gradient" id="G_embers"]
+offsets = PackedFloat32Array(0, 0.6, 1)
+colors = PackedColorArray(1.0, 0.88, 0.55, 1, 1.0, 0.4, 0.04, 1, 0.12, 0.025, 0.012, 0)
+
+[sub_resource type="GradientTexture1D" id="GT_embers"]
+gradient = SubResource("G_embers")
+
+[sub_resource type="ParticleProcessMaterial" id="P_embers"]
+emission_shape = 1
+emission_sphere_radius = 0.2
+direction = Vector3(0, 1, 0)
+spread = 60
+initial_velocity_min = 0.2
+initial_velocity_max = 0.8
+gravity = Vector3(0, 0.8, 0)
+damping_min = 0.4
+damping_max = 0.4
+metadata/qz_ember = true
+scale_min = 0.7
+scale_max = 1.4
+color_ramp = SubResource("GT_embers")
+scale_curve = SubResource("CT_late")
+lifetime_randomness = 0.3
+
+[sub_resource type="ShaderMaterial" id="M_embers"]
+render_priority = 1
+shader = ExtResource("ember")
+shader_parameter/noise_tex = ExtResource("noise")
+
+[sub_resource type="QuadMesh" id="Q_embers"]
+material = SubResource("M_embers")
+size = Vector2(0.05, 0.05)
+
+[sub_resource type="ParticleProcessMaterial" id="P_ash"]
+emission_shape = 1
+emission_sphere_radius = 0.2
+direction = Vector3(0, 1, 0)
+spread = 90
+initial_velocity_min = 0
+initial_velocity_max = 0.12
+gravity = Vector3(0, 0.7, 0)
+damping_min = 0.5
+damping_max = 0.5
+scale_min = 0.85
+scale_max = 1.15
+color_ramp = SubResource("GT_life")
+lifetime_randomness = 0.3
+
+[sub_resource type="ShaderMaterial" id="M_ash"]
+shader = ExtResource("smoke")
+shader_parameter/noise_tex = ExtResource("noise")
+shader_parameter/grid = 14.0
+shader_parameter/erosion = 0.5
+shader_parameter/grow = 0.5
+shader_parameter/fade_start = 0.3
+shader_parameter/age_shift = 0.2
+shader_parameter/col_light = Color(0.2, 0.18, 0.17, 1)
+shader_parameter/col_mid = Color(0.12, 0.11, 0.11, 1)
+shader_parameter/col_dark = Color(0.07, 0.065, 0.07, 1)
+shader_parameter/col_rim = Color(0.03, 0.03, 0.035, 1)
+metadata/qz_keep = true
+
+[sub_resource type="QuadMesh" id="Q_ash"]
+material = SubResource("M_ash")
+size = Vector2(0.42, 0.42)
+
+[sub_resource type="Gradient" id="G_cinders"]
+offsets = PackedFloat32Array(0, 0.6, 1)
+colors = PackedColorArray(1.0, 0.88, 0.55, 1, 1.0, 0.4, 0.04, 1, 0.12, 0.025, 0.012, 0)
+
+[sub_resource type="GradientTexture1D" id="GT_cinders"]
+gradient = SubResource("G_cinders")
+
+[sub_resource type="ParticleProcessMaterial" id="P_cinders"]
+emission_shape = 1
+emission_sphere_radius = 0.2
+direction = Vector3(0, 1, 0)
+spread = 180
+initial_velocity_min = 0.2
+initial_velocity_max = 1.1
+gravity = Vector3(0, 0.5, 0)
+damping_min = 0.4
+damping_max = 0.4
+metadata/qz_ember = true
+scale_min = 0.7
+scale_max = 1.4
+color_ramp = SubResource("GT_cinders")
+scale_curve = SubResource("CT_late")
+lifetime_randomness = 0.3
+
+[sub_resource type="ShaderMaterial" id="M_cinders"]
+render_priority = 1
+shader = ExtResource("ember")
+shader_parameter/noise_tex = ExtResource("noise")
+
+[sub_resource type="QuadMesh" id="Q_cinders"]
+material = SubResource("M_cinders")
+size = Vector2(0.055, 0.055)
+
+[node name="DissolveBurn" type="Node3D"]
+script = ExtResource("script")
+preview_model = "uid://b5n7tcfhiehcb"
+preview_animation = "Idle"
+replacement = SubResource("M_replacement")
+light_energy = 2.6
+light_flicker = 0.4
+palette = "fire"
+fade_in = 2.8
+shake = 0.2
+hide_at_end = true
+fade_out = 1.0
+metadata/palette_base = "fire"
+
+[node name="Flames" type="GPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 34
+lifetime = 0.55
+one_shot = false
+explosiveness = 0.0
+fixed_fps = 60
+visibility_aabb = AABB(-4, -4, -4, 8, 8, 8)
+local_coords = false
+process_material = SubResource("P_flames")
+draw_pass_1 = SubResource("Q_flames")
+metadata/surface = "up"
+metadata/front = true
+metadata/place = "center"
+
+[node name="Embers" type="GPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 44
+lifetime = 1.5
+one_shot = false
+explosiveness = 0.0
+fixed_fps = 60
+visibility_aabb = AABB(-4, -4, -4, 8, 8, 8)
+local_coords = false
+process_material = SubResource("P_embers")
+draw_pass_1 = SubResource("Q_embers")
+metadata/surface = "up"
+metadata/front = true
+metadata/place = "center"
+
+[node name="Ash" type="GPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 18
+lifetime = 1.7
+one_shot = false
+explosiveness = 0.0
+fixed_fps = 60
+visibility_aabb = AABB(-4, -4, -4, 8, 8, 8)
+local_coords = false
+process_material = SubResource("P_ash")
+draw_pass_1 = SubResource("Q_ash")
+metadata/surface = "up"
+metadata/front = true
+metadata/place = "center"
+
+[node name="Cinders" type="GPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 60
+lifetime = 1.7
+one_shot = true
+explosiveness = 1.0
+fixed_fps = 60
+visibility_aabb = AABB(-4, -4, -4, 8, 8, 8)
+local_coords = false
+process_material = SubResource("P_cinders")
+draw_pass_1 = SubResource("Q_cinders")
+metadata/surface = "up"
+metadata/at_end = true
+metadata/place = "center"
+
+[node name="Light" type="OmniLight3D" parent="."]
+light_color = Color(1, 0.48, 0.12, 1)
+light_energy = 0.0
+omni_range = 4.0
+metadata/place = "front"

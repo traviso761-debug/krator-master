@@ -18,6 +18,55 @@ func ok(cond: bool, what: String) -> void:
 		fails += 1
 
 
+## the systemic venues (bp_town.gd VENUE_LOTS): each a lot of the laid town, a store place by the lots' own kind table with
+## its door on the nav (a route from the Kettle quay reaches it), its box clear of every other lot and way. Negative: the
+## bake's customs house (cove:8) is a place, and not a store.
+func _check_venues(sim: Node3D, places: Dictionary) -> void:
+	var venues: Array = (load("res://battered_port/bp_town.gd") as GDScript).get_script_constant_map()["VENUE_LOTS"]
+	var laid: Dictionary = sim.get("laid")
+	var bad: Array = []
+	var q: Dictionary = places.get("cove:1", {})
+	for V_v: Variant in venues:
+		var V: Dictionary = V_v
+		var P: Dictionary = places.get(str(V["id"]), {})
+		if P.is_empty() or str(P["kind"]) != "store" or not bool(P["store"]):
+			bad.append(str(V["id"]) + ": not a store place")
+			continue
+		if not q.is_empty() and not bool((sim.call("find_route", q["door"], P["door"], "cove", str(P["tier"])) as Dictionary)["ok"]):
+			bad.append(str(V["id"]) + ": no route from the quay")
+		if not FileAccess.file_exists("res://data/kits/%s.glb" % str(V.get("kit", "eternian"))):
+			bad.append(str(V["id"]) + ": no pack")
+	ok(bad.is_empty() and venues.size() == 2, "the venues (bonded warehouse, BT-07 water-gate) are store places reached from the quay %s" % ", ".join(bad))
+	var cu: Dictionary = places.get("cove:8", {})
+	ok(not cu.is_empty() and str(cu["kind"]) != "store", "the bake's customs house is a place but not a store (negative: %s)" % str(cu.get("kind", "none")))
+	var clash: Array = []
+	for V_v: Variant in venues:
+		var V: Dictionary = V_v
+		var bv := _box(V)
+		for L_v: Variant in (laid.get("lots", []) as Array):
+			var L: Dictionary = L_v
+			if str(L["id"]) != str(V["id"]) and not Geometry2D.intersect_polygons(bv, _box(L)).is_empty():
+				clash.append("%s/%s" % [V["id"], L["id"]])
+		for w_v: Variant in (laid.get("ways", []) as Array):
+			var pts: Array = (w_v as Dictionary)["pts"]
+			for k in range(pts.size() - 1):
+				var a := Vector2(float(pts[k][0]), float(pts[k][1]))
+				var b := Vector2(float(pts[k + 1][0]), float(pts[k + 1][1]))
+				for c: Vector2 in bv:
+					if Geometry2D.get_closest_point_to_segment(c, a, b).distance_to(c) < float((w_v as Dictionary).get("w", 4.0)) * 0.5:
+						clash.append("%s/%s" % [V["id"], (w_v as Dictionary)["id"]])
+	print("  venues: ", ", ".join(venues.map(func(V: Dictionary) -> String: return "%s %s:%s (%.1f, %.1f)" % [V["id"], V.get("kit", "eternian"), V["key"], V["x"], V["z"]])))
+	ok(clash.is_empty(), "no venue overlaps another lot or way (%s)" % ", ".join(clash))
+
+
+static func _box(L: Dictionary) -> PackedVector2Array:
+	var ry := float(L.get("ry", 0.0))
+	var c := Vector2(float(L["x"]), float(L["z"]))
+	var ax := Vector2(cos(ry), -sin(ry)) * float(L["w"]) * 0.5
+	var az := Vector2(sin(ry), cos(ry)) * float(L["d"]) * 0.5
+	return PackedVector2Array([c + ax + az, c - ax + az, c - ax - az, c + ax - az])
+
+
 func _initialize() -> void:
 	var t0 := Time.get_ticks_msec()
 	var sim: Node3D = BpSim.new()
@@ -49,6 +98,7 @@ func _initialize() -> void:
 		if not bool(r["ok"]):
 			bad += 1
 	ok(bad == 0, "every post reachable from its worker's home (%d routes, %d failed)" % [checked, bad])
+	_check_venues(sim, places)
 	var role_ids := {}
 	for c_v: Variant in cit:
 		role_ids[str((c_v as Dictionary)["role"])] = true

@@ -22,6 +22,7 @@ config/features=PackedStringArray("4.7", "Forward Plus")
 [autoload]
 
 Atmos="*res://krator/atmos.gd"
+KRunGuard="*res://krator/run_guard.gd"
 
 [display]
 
@@ -62,6 +63,26 @@ fire_flame_h={
 fire_year={
 "type": "float",
 "value": 0.0
+}
+lamp_map={
+"type": "sampler2D",
+"value": ""
+}
+lamp_grid={
+"type": "vec4",
+"value": Vector4(0, 0, 1, 0)
+}
+lamp_xf={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+lamp_on={
+"type": "float",
+"value": 0.0
+}
+lamp_col={
+"type": "vec4",
+"value": Vector4(1, 0.74, 0.42, 5)
 }
 season_dry={
 "type": "float",
@@ -175,11 +196,51 @@ k_world_origin={
 "type": "vec3",
 "value": Vector3(0, 0, 0)
 }
+k_cloud_shade_on={
+"type": "float",
+"value": 0.0
+}
+k_hz_h={
+"type": "sampler2D",
+"value": ""
+}
+k_hz_box={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+k_hz_on={
+"type": "float",
+"value": 0.0
+}
+k_snow_line={
+"type": "float",
+"value": 99999.0
+}
+k_snow_soft={
+"type": "float",
+"value": 140.0
+}
+k_gao_on={
+"type": "float",
+"value": 1.0
+}
 k_surface={
 "type": "vec4",
 "value": Vector4(0, 0, 0, 0)
 }
 k_detail_arr={
+"type": "sampler2DArray",
+"value": ""
+}
+k_moss={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+k_moss_alb={
+"type": "sampler2DArray",
+"value": ""
+}
+k_moss_nrm={
 "type": "sampler2DArray",
 "value": ""
 }

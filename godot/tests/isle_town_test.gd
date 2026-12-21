@@ -62,6 +62,7 @@ func _physics_process(_dt: float) -> bool:
 		_check_harbour()
 		_check_people()
 		_check_flora()
+		_check_venues()
 	if frame == 5:
 		_start_walks()
 	if frame > 5 and _phase != "":
@@ -222,6 +223,84 @@ func _check_people() -> void:
 		return
 	var lr: Dictionary = sim.call("get_ledger_report")
 	print("  sim: %d citizens, ledger %s" % [(sim.get("citizens") as Array).size(), str(lr.get("residual", "?"))])
+
+
+## the systemic venues (isles/is_town.gd VENUES): each is a lot of the plan the town stands on, drawn from its pack, a sim
+## place of the page's kind (KIND_ROLE) at its lot when the sim runs, and its box clears every other lot (the ward plan's
+## compounds included) and every way but its own door spur. Negative: a page envoy's compound is a place, but not a venue.
+func _check_venues() -> void:
+	var t: RefCounted = scene.get("town")
+	var want: Array = ((t.get_script() as GDScript).get_script_constant_map()["VENUES"] as Dictionary).get(town_id, [])
+	if want.is_empty():
+		return
+	var lots: Array = t.call("_plan_lots")
+	var by_id := {}
+	for L_v: Variant in lots:
+		by_id[str((L_v as Dictionary)["id"])] = L_v
+	var protos: Dictionary = t.get("city").get("protos")
+	var bad: Array = []
+	var sim: Node = scene.get("sim")
+	var places: Dictionary = sim.get("places") if sim != null else {}
+	var KR: Dictionary = (sim.get_script() as GDScript).get_script_constant_map()["KIND_ROLE"] if sim != null else {}
+	var vids: Array = sim.get("venue_place_ids") if sim != null else []
+	for V_v: Variant in want:
+		var V: Dictionary = V_v
+		var L: Dictionary = by_id.get(str(V["id"]), {})
+		if L.is_empty():
+			bad.append(str(V["id"]) + ": no lot")
+			continue
+		if not protos.has("%s:%s#0" % [V["kit"], V["key"]]):
+			bad.append(str(V["id"]) + ": not drawn from its pack")
+		if sim != null:
+			var found := false
+			for pid: Variant in vids:
+				var P: Dictionary = places.get(str(pid), {})
+				if not P.is_empty() and (P.get("lot", {}) as Dictionary).get("id", "") == V["id"] and str(P["kind"]) == str((KR[str(V["kind"])] as Dictionary)["kind"]):
+					found = true
+			if not found:
+				bad.append(str(V["id"]) + ": not a sim place")
+		print("  venue %s %s:%s at (%.1f, %.2f, %.1f) ry %.2f, %s" % [V["id"], V["kit"], V["key"], float(L["x"]), float(L["y"]), float(L["z"]), float(L["ry"]), V["venue"]])
+	ok("the systemic venues are lots drawn from their packs and sim places (%d of %d)" % [want.size() - bad.size(), want.size()], bad.is_empty(), ", ".join(bad))
+	if sim != null:
+		var envoy := ""
+		for pid: String in places.keys():
+			if str((places[pid] as Dictionary).get("key", "")) == "ie-envoy":
+				envoy = pid
+		ok("a page envoy's compound is a place but not a venue (negative)", town_id != "kautoa" or (envoy != "" and not vids.has(envoy)), envoy)
+	var clash: Array = []
+	for V_v: Variant in want:
+		var L: Dictionary = by_id.get(str((V_v as Dictionary)["id"]), {})
+		if L.is_empty():
+			continue
+		var bv := _venue_box(L, 0.0)
+		for O_v: Variant in lots:
+			var O: Dictionary = O_v
+			if str(O["id"]) == str(L["id"]):
+				continue
+			if not Geometry2D.intersect_polygons(bv, _venue_box(O, 0.0)).is_empty():
+				clash.append("%s/%s %s" % [L["id"], O["id"], O["key"]])
+		for w_v: Variant in ((t.get("laid") as Dictionary).get("ways", []) as Array):
+			var w: Dictionary = w_v
+			if str(w.get("tag", "")) == "door" or str(w.get("cls", "")) == "spur":
+				continue
+			var pts: Array = w["pts"]
+			for k in range(pts.size() - 1):
+				var a := Vector2(float(pts[k][0]), float(pts[k][1]))
+				var b := Vector2(float(pts[k + 1][0]), float(pts[k + 1][1]))
+				for q: Vector2 in bv:
+					if Geometry2D.get_closest_point_to_segment(q, a, b).distance_to(q) < float(w.get("w", 5.0)) * 0.5:
+						clash.append("%s/way %s" % [L["id"], str(w["id"])])
+				if Geometry2D.segment_intersects_segment(a, b, bv[0], bv[2]) != null or Geometry2D.segment_intersects_segment(a, b, bv[1], bv[3]) != null:
+					clash.append("%s/way %s" % [L["id"], str(w["id"])])
+	ok("no venue overlaps another lot or crosses a way (%d clashes)" % clash.size(), clash.is_empty(), ", ".join(clash.slice(0, 8)))
+
+
+static func _venue_box(L: Dictionary, pad: float) -> PackedVector2Array:
+	var ry := float(L.get("ry", 0.0))
+	var c := Vector2(float(L["x"]), float(L["z"]))
+	var ax := Vector2(cos(ry), -sin(ry)) * (float(L["w"]) * 0.5 + pad)
+	var az := Vector2(sin(ry), cos(ry)) * (float(L["d"]) * 0.5 + pad)
+	return PackedVector2Array([c + ax + az, c - ax + az, c - ax - az, c + ax - az])
 
 
 # ------------------------------------------------------------------------------------------------------------ the walker

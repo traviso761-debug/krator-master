@@ -93,7 +93,8 @@ xbFixDef('xb_court','the practice court','military',16,10,2.5,(o,c)=>{
 xbFixDef('xb_ropes','the rope frame','military',8,5,7,(o,c)=>{
  for(const s of[-1,1]){vB('xbBasB',s*3,0,0,1.0,.6,1.0,0,c);vPst('xbPole',s*3,.6,0,.16,6.0,XB_COL.jun);}
  vB('xbJunB',0,6.4,0,6.6,.2,.2,0,XB_COL.jun);
- for(const y of[2.4,4.4]){vB('xbJunB',0,y,0,5.6,.1,.8,0,XB_COL.jun);kput('vRope',[2.8,y+.9,.38],qEuler(0,0,Math.PI/2),[.03,5.6,.03],xC(0x6a5a48));}
+ for(const y of[2.4,4.4]){vB('xbJunB',0,y,0,5.6,.1,.8,0,XB_COL.jun);kput('vRope',[2.8,y+.9,.38],qEuler(0,0,Math.PI/2),[.03,5.6,.03],xC(0x6a5a48));
+  for(const x of[-2.6,0,2.6])vB('xbJunB',x,y+.1,.38,.06,.83,.06,0,XB_COL.jun);}   /* the rail's stanchions, plank to rope */
  for(let i=0;i<3;i++){const x=-1.8+i*1.8;kput('vRope',[x,.12,.6],null,[.03,6.28,.03],xC(0x6a5a48));vB('vIron',x,0,.6,.24,.12,.24,0,XB_COL.iron);}});
 
 /* the hidden door: an outcrop of the Hollow's rock with a door set flush in its face, dressed as stone (a real leaf, locked),

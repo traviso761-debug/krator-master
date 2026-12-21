@@ -6,7 +6,8 @@ extends Node3D
 ##
 ##   <godot> --path godot res://crater_fire.tscn                            walk about: WASD, the mouse, F lights a fire at the
 ##                                                                           cursor, [ ] the fire's speed, Y a year passes
-##   ... -- --fire-t=<s> --years=<y> --view=<front|camp|above|bloom> --shot=<png>       a still, then quit (GPU lane)
+##   ... -- --fire-t=<s> --years=<y> --view=<front|camp|camp-near|above|bloom> --shot=<png>       a still, then quit (GPU lane)
+##   ... --camp-fires=0 leaves out the camp's campfire, brazier and torches; --dusk=1 sets the sun on the horizon
 
 const CASE := "res://data/world-crater-drylands/world.json"
 
@@ -150,6 +151,13 @@ func _build_stage() -> void:
 	sun = DirectionalLight3D.new()
 	sun.rotation = Vector3(-0.9, 0.6, 0.0)
 	sun.shadow_enabled = true
+	if _arg("dusk") == "1":
+		# the sun on the horizon, so the camp's fires read
+		sun.rotation = Vector3(-0.06, 0.6, 0.0)
+		sun.light_energy = 0.15
+		sun.light_color = Color(1.0, 0.62, 0.42)
+		(sky.sky_material as ProceduralSkyMaterial).energy_multiplier = 0.2
+		env.ambient_light_energy = 0.3
 	add_child(sun)
 	cam = Camera3D.new()
 	cam.far = 6000.0
@@ -175,8 +183,12 @@ func _build_camp() -> void:
 		var holder := Node3D.new()
 		holder.name = ("Camp_" + String(p[1])).validate_node_name()
 		for s_v: Variant in proto["surfaces"]:
+			# a proto's surface keeps its arrays (multikit_city.gd); the GPU mesh is made from them once and shared
+			var sm := KratorMultikitCity._surface_mesh(s_v as Dictionary)
+			if sm == null:
+				continue
 			var mi := MeshInstance3D.new()
-			mi.mesh = (s_v as Dictionary)["mesh"]
+			mi.mesh = sm
 			mi.material_override = (s_v as Dictionary).get("material")
 			holder.add_child(mi)
 		# along a line across the wind, 60 to 90 m downwind of the ignition, 14 m apart
@@ -189,6 +201,26 @@ func _build_camp() -> void:
 		add_child(b)
 		b.take(holder, {"material": String(p[2]), "id": "camp:" + str(i)}, hazards)
 		camp.append(b)
+	if _arg("camp-fires", "1") != "0":
+		_build_camp_fires(P, w, side)
+
+
+## the camp's own fires (krator/fx/fire_picks.gd, README "Fire candidates"): a campfire on the upwind side of the line,
+## a brazier by the smithy (the fourth tent), torches on posts at the two ends of the line
+func _build_camp_fires(P: Array, w: Vector2, side: Vector2) -> void:
+	var o := Vector2(float(P[0]), float(P[1]))
+	var n := 6.0
+	var spots := [
+		["campfire", o + w * 58.0 + side * -0.5 * 14.0, {}],
+		["brazier", o + w * 72.0 + side * (3.0 - n * 0.5) * 14.0 + side * 5.0, {}],
+		["torch", o + w * 62.0 + side * (0.0 - n * 0.5) * 14.0, {"post": 1.7}],
+		["torch", o + w * 62.0 + side * (5.0 - n * 0.5) * 14.0, {"post": 1.7}],
+	]
+	for s: Array in spots:
+		var c: Vector2 = s[1]
+		var f := KFirePicks.place(self, String(s[0]), Vector3(c.x, height(c.x, c.y), c.y), s[2])
+		if f != null:
+			f.add_to_group("camp_fire")
 
 
 func _view(v: String) -> void:
@@ -204,6 +236,22 @@ func _view(v: String) -> void:
 			cc.y = height(cc.x, cc.z)
 			cam.position = cc + Vector3(-w.z, 0.0, w.x) * 70.0 - w * 40.0 + Vector3(0.0, 22.0, 0.0)
 			cam.look_at(cc + Vector3(0.0, 3.0, 0.0))
+		"camp-near":
+			# standing 9 m from the campfire on its upwind side, the tent line behind it
+			var sd := Vector3(-w.z, 0.0, w.x)
+			var cf := c + w * 58.0 - sd * 7.0
+			cf.y = height(cf.x, cf.z)
+			var eye := cf - w * 8.0 + sd * 4.0
+			cam.position = Vector3(eye.x, height(eye.x, eye.z) + 1.7, eye.z)
+			cam.look_at(cf + w * 6.0 + Vector3(0.0, 1.2, 0.0))
+		"camp-torch":
+			# 6 m from the torch at the line's first end
+			var sd2 := Vector3(-w.z, 0.0, w.x)
+			var tc := c + w * 62.0 - sd2 * 42.0
+			tc.y = height(tc.x, tc.z)
+			var e2 := tc - w * 6.0 + sd2 * 1.5
+			cam.position = Vector3(e2.x, height(e2.x, e2.z) + 1.6, e2.z)
+			cam.look_at(tc + Vector3(0.0, 1.3, 0.0))
 		"above":
 			cam.position = c + w * 120.0 + Vector3(0.0, 260.0, 0.0) - w * 160.0
 			cam.look_at(c + w * 140.0)

@@ -175,6 +175,16 @@ func _make_stops() -> void:
 		if P != Vector2.INF:
 			var T := P + dir * 80.0
 			stops.append(["meadow", Vector3(P.x, _h(P.x, P.y) + 1.7, P.y), Vector3(T.x, _h(T.x, T.y) + 1.2, T.y)])
+	# theodiga (opt-in, --theodiga; PLAN-PROVINCE.md: "the xs01 performance test is held at Theodiga"): over the bench village's
+	# crossroads looking down the province toward the town, its fields and the dock village, at 60 m; in the dam frame
+	if OS.get_cmdline_user_args().has("--theodiga"):
+		var anc: Variant = scene.get("anchor")
+		var dw: Node3D = (anc as Node3D).get_node_or_null("TheodigaDam") if anc is Node3D else null
+		if dw != null:
+			var dx := Transform3D(Basis(Vector3.UP, dw.rotation.y), dw.position)
+			var e3: Vector3 = dx * Vector3(1150.0, 720.0, -380.0)
+			var t3: Vector3 = dx * Vector3(1050.0, 560.0, 200.0)
+			stops.append(["theodiga", e3, t3])
 
 
 func _process(_dt: float) -> bool:
@@ -206,6 +216,7 @@ func _process(_dt: float) -> bool:
 		if (settle_frames > 5 and bool(region.call("is_settled")) and _life_settled()) or Time.get_ticks_msec() - settle_t0 > 90000:
 			settling = false
 			var st0: Array = stops[job / hours.size()]
+			_lplant_place(st0)
 			print("  settled in %d ms %s at eye %s -> %s" % [Time.get_ticks_msec() - settle_t0, JSON.stringify(_life()), str(st0[1]), str(st0[2])])
 			towns_wait = true
 			towns_t0 = Time.get_ticks_msec()
@@ -427,6 +438,20 @@ func _setting(k: String, on: bool) -> void:
 		"sky_process":
 			var sky: Node = scene.get("sky") as Node
 			if sky: sky.process_mode = Node.PROCESS_MODE_INHERIT if on else Node.PROCESS_MODE_DISABLED
+		# the screen clouds (krator/sky_screen_clouds.gd, 2026-12-17): off is the sky's own march, as before
+		"cloud_ta", "cloud_front", "cloud_screen":
+			var sc: Object = _screen_clouds()
+			if sc:
+				var sv: Array = abl_saved if abl_saved is Array else [true, true]
+				if k != "cloud_front":
+					sc.set("ta_on", bool(sv[0]) if on else false)
+				if k != "cloud_ta":
+					sc.set("front_on", bool(sv[1]) if on else false)
+
+
+func _screen_clouds() -> Object:
+	var sky: Object = scene.get("sky")
+	return sky.get("screen") if sky != null and "screen" in sky else null
 
 
 ## THE GROUND'S RINGS (--rings; the ground-geometry audit, 2026-12-14): per level the chunks drawn, those in the camera's
@@ -513,6 +538,11 @@ func _ground_variant(kind: String, active: bool) -> void:
 	gm.shader = _gs_orig
 	if _gs_cur == "farlite_off":
 		(scene.get("region") as Object).call("set_far_lite", true)
+	# the near build (xa_region_ground.gd THE NEAR BUILD) is off under every variant, so a variant reaches every chunk;
+	# "nearlite_off" is the near build's own A/B
+	var rg: Object = scene.get("region")
+	if rg != null and rg.has_method("set_near_lite"):
+		rg.call("set_near_lite", want == "" and not OS.get_cmdline_user_args().has("--no-near-lite"))
 	for gi: Variant in _gs_cast.keys():
 		if is_instance_valid(gi):
 			(gi as GeometryInstance3D).cast_shadow = _gs_cast[gi]
@@ -525,6 +555,8 @@ func _ground_variant(kind: String, active: bool) -> void:
 			gm.shader = sh
 		"farlite_off":
 			(scene.get("region") as Object).call("set_far_lite", false)
+		"nearlite_off":
+			pass   # (the near build is switched off above for every variant)
 		"nodiscard":
 			# the skylight hole's discard taken out (a shader with a discard can lose the GPU's early depth test, so the ground
 			# would be shaded under the buildings too). Measured 2026-12-14 at city_block, water_ground and forest_edge, four
@@ -561,6 +593,9 @@ func _setting_get(k: String) -> Variant:
 		"glow": return env.glow_enabled if env else false
 		"msaa", "msaa2": return root.get_viewport().msaa_3d
 		"sun_shadow": return _sun().shadow_enabled if _sun() else false
+		"cloud_ta", "cloud_front", "cloud_screen":
+			var sc: Object = _screen_clouds()
+			return [sc.get("ta_on"), sc.get("front_on")] if sc else null
 	return null
 
 
@@ -704,6 +739,35 @@ func _next() -> void:
 		host.call("set_chrome", false)
 
 
+## --lplant[=<radius m>]: KLPLANT's bushes (krator/lplant/README.md) in a disc round the stop's eye (40 m by default), on the
+## region's ground and off its lakes, under the scene's anchor; the stop's earlier field is dropped. The gate then holds the
+## new plants to the same 50 fps (the brief of 2026-12-15). KRATOR_LPLANT_GRAFT grafts twigs onto the kits' trees as well
+var lplant_field: Node3D = null
+
+
+func _lplant_place(st: Array) -> void:
+	var r := -1.0
+	for a: String in OS.get_cmdline_user_args():
+		if a == "--lplant":
+			r = 40.0
+		elif a.begins_with("--lplant="):
+			r = float(a.get_slice("=", 1))
+	if r <= 0.0:
+		return
+	if lplant_field != null:
+		lplant_field.free()
+	var eye: Vector3 = st[1]
+	var f: Node3D = preload("res://krator/lplant/lplant_field.gd").new()
+	f.name = "LPlantField"
+	var rg := region
+	f.call("setup", "bush", 7, Vector2(eye.x, eye.z), r, func(x: float, z: float) -> float: return float(rg.call("height_at", x, z)),
+		func(x: float, z: float) -> bool: return not (rg.call("lake_at", x, z) as Dictionary).is_empty())
+	(scene.get("anchor") as Node3D).add_child(f)
+	f.call("rebuild")
+	lplant_field = f
+	print("  lplant: %s" % JSON.stringify(f.get("stats")))
+
+
 ## the plants and the sward round the stop standing (01-FLORA-AIR-PLAN.md P5: the gate is measured with them on). The library
 ## reads on a worker (2.7 s warm, 12 s cold) and the sward builds on one: a stop measured before them measures a bare world
 ## (perf1, 2026-12-07: every stop passed with no tree or blade drawn)
@@ -730,6 +794,15 @@ func _towns_pending() -> int:
 		if m != null and (m as Object).get("node") == null and not bool((m as Object).get("_failed")) \
 				and float((m as Object).call("distance_to", cg)) < float((m as Object).get("mount_r")):
 			n += 1
+	var tm: Variant = scene.get("theodiga_mount")
+	if tm == null:
+		var anc: Variant = scene.get("anchor")
+		var dw: Node3D = (anc as Node3D).get_node_or_null("TheodigaDam") if anc is Node3D else null
+		if dw != null and dw.has_meta("town_mount"):
+			tm = dw.get_meta("town_mount")
+	if tm != null and (tm as Object).get("node") == null and not bool((tm as Object).get("_failed")) \
+			and float((tm as Object).call("distance_to", cg)) < float((tm as Object).get("mount_r")):
+		n += 1
 	var sm: Variant = scene.get("south_sites_mount")
 	if sm != null:
 		for S_v: Variant in ((sm as Object).get("sites") as Array):

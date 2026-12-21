@@ -1,0 +1,110 @@
+{
+ "name": "parasaurolophus",
+ "scale_to_m": 0.7611489939876587,
+ "source_extent_m": [
+  1.485,
+  9.5,
+  4.551
+ ],
+ "source": "Parasaurolophus.fbx",
+ "materials": {
+  "LightYellow": {
+   "faces": 72,
+   "mean_pos01": [
+    0.5,
+    0.27,
+    0.67
+   ],
+   "mean_nz": -0.62
+  },
+  "Green": {
+   "faces": 532,
+   "mean_pos01": [
+    0.5,
+    0.29,
+    0.45
+   ],
+   "mean_nz": -0.02
+  },
+  "LightGreen": {
+   "faces": 112,
+   "mean_pos01": [
+    0.5,
+    0.23,
+    0.17
+   ],
+   "mean_nz": -0.22
+  },
+  "Red": {
+   "faces": 38,
+   "mean_pos01": [
+    0.5,
+    0.13,
+    0.94
+   ],
+   "mean_nz": 0.26
+  }
+ },
+ "clips": [
+  "Armature|Armature|Parasaurolophus_Attack",
+  "Armature|Armature|Parasaurolophus_Death",
+  "Armature|Armature|Parasaurolophus_Idle",
+  "Armature|Armature|Parasaurolophus_Jump",
+  "Armature|Armature|Parasaurolophus_Run",
+  "Armature|Armature|Parasaurolophus_Walk"
+ ],
+ "tris": {
+  "asis": 1414,
+  "LOD0": 12000,
+  "LOD1": 5868,
+  "LOD2": 1414
+ },
+ "ngons": 4,
+ "creases": {
+  "hard": 308,
+  "material_seams": 76,
+  "head": 102
+ },
+ "uv_fill_before": [
+  0.934,
+  0.996
+ ],
+ "eyes": {
+  "pos01": [
+   0.083,
+   0.93
+  ],
+  "r_m": 0.045,
+  "seated_m": [
+   [
+    0.2337,
+    -2.7852,
+    4.2255
+   ],
+   [
+    -0.2335,
+    -2.7852,
+    4.2255
+   ]
+  ],
+  "tris": 576
+ },
+ "maps": {
+  "baked": 2048,
+  "albedo_normal": 1024,
+  "orm": 512
+ },
+ "times_s": {
+  "asis_export": 1.3,
+  "cage": 1.6,
+  "lods": 2.0,
+  "eyes": 2.1,
+  "bake_alb": 3.5,
+  "bake_sty": 4.7,
+  "bake_rgh": 6.3,
+  "bake_nrm": 7.8,
+  "bake_ao": 33.7,
+  "maps": 35.3,
+  "care_export": 36.9
+ }
+}

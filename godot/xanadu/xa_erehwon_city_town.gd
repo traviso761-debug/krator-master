@@ -9,6 +9,8 @@ extends RefCounted
 ##      with flush dressed-ashlar garden terrace skirts and walkable paving/gate colliders;
 ##   3. Watercraft fleet (`Boats`: Sultan's `xa_barge`, `xa_lake_barge`, `xa_launch`, `xa_dugout`) moored at `-520.0 m`;
 ##   4. Flowing Alph Meltwater Stream water surface (`AlphStream`);
+##   4b. The timber port (`Port`, krator/docks/kdocks.gd on the Modular Wooden Docks): a wharf along the shore between and
+##      beside the stone quays, on support frames into the bed, finger piers out, boats moored along them;
 ##   5. All 33 urban animated `KratorHeroStationRig` stations (`HeroStations`) and 31 cultural/diplomatic/pilgrimage/cargo
 ##      setpieces & fauna (`Setpieces`), plus oil-dynamo avenue streetlamps (`T.lit.s57bkv9741 = 0.35`).
 ## (The Caves of Ice `er.caves` is mounted independently via `res://xanadu/xa_caves_of_ice_mount.gd`.)
@@ -16,6 +18,7 @@ extends RefCounted
 const XsLakeTownBuild := preload("res://xsphere/xs_lake_town_build.gd")
 const XaPbrMaterials := preload("res://xanadu/xa_pbr_materials.gd")
 const XaCavesOfIceTown := preload("res://xanadu/xa_caves_of_ice_town.gd")
+const KDocks := preload("res://krator/docks/kdocks.gd")
 const FLOW_SHADER := preload("res://shaders/water_flow.gdshader")
 
 const DATA_DIR := "res://data/erehwon-city"
@@ -163,6 +166,7 @@ func build(parent: Node3D, p_city: KratorMultikitCity = null, ext_height: Callab
 		st["boats_placed"] = int(brep.get("standing_lots", 0))
 		st["massing_lots"] = int(st["massing_lots"]) + int(brep.get("massing_lots", 0))
 
+	st["port"] = build_port(parent, h_fn, bldg_lots)
 	st["ways"] = XsLakeTownBuild.build_ways(parent, ways, h_fn, bldg_lots)
 	st["alph_segments"] = _build_alph_stream(parent, h_fn)
 	st["stations"] = _build_stations(parent, h_fn)
@@ -171,6 +175,47 @@ func build(parent: Node3D, p_city: KratorMultikitCity = null, ext_height: Callab
 	st["build_ms"] = Time.get_ticks_msec() - t0
 	stats = st
 	return st
+
+
+## the waterfront the port is laid along (the town's frame: the lake at -z): from the west beach past the quays, the
+## drydock and the boatshed to the fish racks, in PORT_SEG stretches so each follows its own shore
+const PORT_X := [-520.0, 720.0]
+const PORT_Z := -29.0
+const PORT_SEG := 96.0
+
+## the moored boats as lots, so no wharf or pier is laid over them (a barge's length along its local z)
+func _boat_keepouts() -> Array:
+	var out: Array = []
+	for b: Dictionary in boat_lots():
+		var long := 30.0 if str(b.get("key", "")).contains("barge") else 12.0
+		out.append({"key": "moored_" + str(b.get("key", "")), "x": b["x"], "z": b["z"], "ry": b.get("ry", 0.0), "w": 8.0, "d": long})
+	return out
+
+
+func port_plan(h_fn: Callable, bldg_lots: Array) -> Array:
+	var stretches: Array = []
+	var x := float(PORT_X[0])
+	while x < float(PORT_X[1]) - 1.0:
+		stretches.append({"a": Vector2(x, PORT_Z), "b": Vector2(minf(x + PORT_SEG, float(PORT_X[1])), PORT_Z), "lake": Vector2(0.0, -1.0)})
+		x += PORT_SEG
+	var lots := bldg_lots.duplicate()
+	lots.append_array(_boat_keepouts())
+	return KDocks.plan(stretches, lots, h_fn, LAKE_LVL, [])
+
+
+func build_port(parent: Node3D, h_fn: Callable, bldg_lots: Array) -> Dictionary:
+	var recs := port_plan(h_fn, bldg_lots)
+	if recs.is_empty():
+		return {"pieces": 0}
+	var root := Node3D.new()
+	root.name = "Port"
+	parent.add_child(root)
+	var n := KDocks.build(root, recs)
+	var lots := bldg_lots.duplicate()
+	lots.append_array(_boat_keepouts())
+	var A := KDocks.audit(recs, h_fn, LAKE_LVL, [], lots)
+	A["drawn"] = n
+	return A
 
 
 func _build_garden_tiles(parent: Node3D, garden_lots: Array, city: KratorMultikitCity, h_fn: Callable) -> Dictionary:
@@ -303,6 +348,8 @@ func _build_alph_stream(parent: Node3D, h_fn: Callable) -> int:
 	mat.set_shader_parameter("roughness", 0.06)
 	mat.set_shader_parameter("margin", 0.3)
 	mat.set_shader_parameter("use_bake", KWaterBake.on())
+	if m.has_meta("flow_tex"):
+		KWaterBake.flow_tex_material(mat, m.get_meta("flow_tex"))
 	var mi := MeshInstance3D.new()
 	mi.name = "StreamWater"
 	mi.mesh = m
@@ -434,6 +481,13 @@ static func add_lamp_lights(parent: Node3D, p_laid: Dictionary, h_fn: Callable, 
 	var lamps: Array = p_laid.get("lamps", [])
 	if lamps.is_empty():
 		return
+	# every lamp lights the ground, walls and trees round it at night through the town's lamp map (krator/lamp_glow.gd,
+	# asset-pack study M3); the OmniLights below are the few real lights
+	var heads: Array = []
+	for lp_v: Variant in lamps:
+		var lq: Array = lp_v
+		heads.append(Vector3(float(lq[0]), float(h_fn.call(float(lq[0]), float(lq[1]))) + 3.55, float(lq[1])))
+	KLampGlow.attach(parent, heads)
 	var step := maxi(1, lamps.size() / maxi(1, max_lights))
 	var cnt := 0
 	for i in range(0, lamps.size(), step):

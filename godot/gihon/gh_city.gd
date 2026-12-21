@@ -11,6 +11,8 @@ const LAKE_Y := -1685.0
 const CITY_Y := -1658.0
 
 var vessels: Array = []
+## every lot the builder laid (the town's venues among them: their "venue" id), for the sim's places and the tests
+var placed_lots: Array = []
 var metrics := {"outer_lots": 0, "forbidden_lots": 0, "mint_props": 0, "watercraft_count": 0, "interiors": 0, "props": 0}
 
 
@@ -95,7 +97,24 @@ func build(host: Node3D) -> void:
 	add_lot.call("xanadu", "xa_temple", 54.0, 10.0, -PI * 0.5, 34.0, 32.0, 19.0, true)
 	add_lot.call("xanadu", "xa_rich_b", 54.0, 74.0, -PI * 0.5, 32.0, 26.0, 21.0, true)
 
-	host.call("place_multidir_kit_lots", kit_dirs, lots, "GihonCity")
+	# Systemic venues (settlements/ALL-BUILDS-REBUILD-PLAN.md Queue 3: Gihon bonded warehouse & Mint Tribunal; their sim places:
+	# gihon/gh_sim.gd VENUE_PLACES). The Bonded Bullion Vaults stand on the Lake Gate waterfront outside the north wall, their
+	# front to the barge quays (Xanadu's own harbour warehouse; this pack has no bonded-warehouse piece); the Mint Magistrate
+	# Tribunal in the Forbidden City's south court, its front to the Mint's approach from the south gate (the full Qiblai pack's
+	# courtyard court house, res://data/kits, drawn in its own batch). Both clear of every lot's real footprint by >= 10 m.
+	var venue_lots: Array = []
+	var add_venue := func(venue: String, kit: String, key: String, x: float, z: float, ry: float, w: float, d: float, h: float, inner: bool) -> void:
+		add_lot.call(kit, key, x, z, ry, w, d, h, inner)
+		var L: Dictionary = lots.pop_back()
+		L["id"] = "gh.venue.%s" % venue
+		L["venue"] = venue
+		venue_lots.append(L)
+	add_venue.call("bonded_warehouse", "xanadu", "xa_harbour_warehouse", -110.0, -219.0, PI, 33.0, 24.0, 15.0, false)
+	add_venue.call("magistrate_court", "qiblai", "qb_court_house", -40.0, 108.0, PI * 0.5, 26.0, 30.0, 17.0, true)
+
+	host.call("place_multidir_kit_lots", kit_dirs, lots + [venue_lots[0]], "GihonCity")
+	host.call("place_multidir_kit_lots", {"qiblai": "res://data/kits"}, [venue_lots[1]], "GihonVenues")
+	placed_lots = lots + venue_lots
 
 	# 3. Gap-Free World-PBR Interiors inside the Forbidden City
 	var ibody := StaticBody3D.new()
@@ -220,6 +239,10 @@ func build(host: Node3D) -> void:
 		var tx := cos(a) * r
 		var tz := cz + sin(a) * r
 		var ty := float(host.call("height_at", tx, tz))
-		if ty > LAKE_Y + 2.5 and tx < 310.0:
+		var in_venue := false
+		for V_v: Variant in venue_lots:
+			var V: Dictionary = V_v
+			in_venue = in_venue or (absf(tx - float(V["x"])) < float(V["w"]) * 0.5 + 4.0 and absf(tz - float(V["z"])) < float(V["d"]) * 0.5 + 4.0)
+		if ty > LAKE_Y + 2.5 and tx < 310.0 and not in_venue:
 			tree_pts.append({"pos": Vector3(tx, ty - 0.1, tz), "scale": 1.0 + float(ti % 3) * 0.25, "ry": a})
 	host.call("build_simple_trees", tree_pts)

@@ -1699,13 +1699,13 @@ KITS = [
     {'id': 'xanadu', 'mod_record': 'kits/xanadu/mod-record.json', 'name': 'Xanadu Sultanate (Erewhon / Southern)', 'culture': 'xanadu', 'lineage': 'xanadu',
      'pack': 'xanadu', 'hollow': True, 'trades_dir': 'kits/xanadu', 'key_filter': r'^xa_(?!scrap_)', 'defaultDoorH': 2.5, 'access': 'ground',
      'mod_menu': 'kits/xanadu/mod-menu.json'},
-    {'id': 'xanadu-scrap', 'mod_record': 'kits/xanadu/scrap-mod-record.json', 'mod_variants': 24, 'name': 'Scrap Xanadu (Frontier Salvage)', 'culture': 'xanadu-scrap', 'lineage': 'xanadu',
+    {'id': 'xanadu-scrap', 'mod_record': 'kits/xanadu/scrap-mod-record.json', 'mod_variants': 24, 'mod_menu': 'kits/xanadu/scrap-mod-menu.json', 'name': 'Scrap Xanadu (Frontier Salvage)', 'culture': 'xanadu-scrap', 'lineage': 'xanadu',
      'pack': 'xanadu', 'scrap': True, 'hollow': True, 'key_filter': r'^xa_scrap_', 'defaultDoorH': 2.3, 'access': 'ground'},
     {'id': 'qiblai', 'name': 'Qiblai (Sacred & Script)', 'culture': 'qiblai', 'lineage': 'xanadu',
      'pack': 'qiblai', 'qiblai': True, 'hollow': True, 'key_filter': r'^qb_', 'defaultDoorH': 2.5, 'access': 'ground',
      # the modular houses' seed menu (core/modhouse/PROPOSALS.md P3): qb_mod_<wealth>#v for v < 24, their rooms from
      # tools/kit_rooms.py --mod-record kits/qiblai/mod-record.json (the same n); every modular kit names its menu the same way
-     'mod_record': 'kits/qiblai/mod-record.json', 'mod_variants': 24},
+     'mod_record': 'kits/qiblai/mod-record.json', 'mod_variants': 24, 'mod_menu': 'kits/qiblai/mod-menu.json'},
     # the modular temples and Qiblai's eight grand chapels (kits/xanadu/PLAN-MODULAR-TEMPLES.md, kits/qiblai/PLAN-GRAND-CHAPELS.md):
     # a variant of xa_temple_grand and of xa_temple_grand_hall is a spoke (--variants 8); proto_opts.lit: the host lights a hall
     # from XTEMPLE.lights, so its drawn stand-ins for light (the shaft's beam, the Light Wall's floor bands) are left out
@@ -4303,14 +4303,15 @@ def mod_menu(spec):
     return {'n': int(m.get('n') or 0), 'options': out}
 
 
-def export_kit_glbs(out_dir, kit_ids=None, max_pieces=0, variants=1, only_keys=None):
+def export_kit_glbs(out_dir, kit_ids=None, max_pieces=0, variants=1, only_keys=None, no_menu=False):
     """Phase 4: headless Node export of per-kit prototype .glb + .glb.json libraries for Godot 4.7.2."""
     ids = list(kit_ids) if kit_ids else [k['id'] for k in KITS]
     if len(ids) > 8:
         merged = {}
         for i in range(0, len(ids), 4):
             batch = ids[i:i + 4]
-            merged.update(export_kit_glbs(out_dir, batch, max_pieces=max_pieces, variants=variants, only_keys=only_keys))
+            merged.update(export_kit_glbs(out_dir, batch, max_pieces=max_pieces, variants=variants, only_keys=only_keys,
+                                          no_menu=no_menu))
         return merged
     os.makedirs(out_dir, exist_ok=True)
     node = find_node()
@@ -4337,13 +4338,19 @@ def export_kit_glbs(out_dir, kit_ids=None, max_pieces=0, variants=1, only_keys=N
                 'bundleFile': bf,
                 'packJson': pack_json,
                 'texRel': (rel(pdir) + '/tex') if pdir else None,
-                'glbOut': os.path.join(out_dir, kid + '.glb'),
-                'metaOut': os.path.join(out_dir, kid + '.glb.json'),
+                # written in the temporary folder and moved into place after (_place): a kit GLB is git-ignored and may be
+                # a hard link shared by every worktree, and writing through it would change every checkout's copy
+                'glbOut': os.path.join(td, kid + '.glb'),
+                'metaOut': os.path.join(td, kid + '.glb.json'),
+                'glbFinal': os.path.join(out_dir, kid + '.glb'),
+                'metaFinal': os.path.join(out_dir, kid + '.glb.json'),
                 'noVoidSynth': bool(spec.get('no_void_synth')),
                 'archwayOnlyDoors': bool(spec.get('archway_only_doors')),
                 # a modular piece's seed menu: entries v = 0..N-1, the same houses a town's lot names by v (PLAN-MODULAR-CITIES.md MC9)
                 'modVariants': int(mod_menu(spec)['n'] or spec.get('mod_variants') or 6),
-                'modOptions': mod_menu(spec)['options'],
+                # --no-menu: the menu's option entries left out (a generic library pack, godot/data/kits: the hamlets'
+                # and the stream villages' plain pieces), its seed count n kept for the modular defs
+                'modOptions': {} if no_menu else mod_menu(spec)['options'],
                 'menuOnly': bool(spec.get('menu_only')),
             })
         cfg_path = os.path.join(td, 'glb_cfg.json')
@@ -4377,7 +4384,21 @@ def export_kit_glbs(out_dir, kit_ids=None, max_pieces=0, variants=1, only_keys=N
                 pmeta['lighting'] = AKL.anchor_proto_lighting(pkey, pmeta, prims_by_node.get(pmeta.get('node', ''), []))
             with open(it['metaOut'], 'w', encoding='utf-8', newline=NL) as mfh:
                 json.dump(mdoc, mfh, separators=(',', ':'), ensure_ascii=False, allow_nan=False)
+            _place(it['glbOut'], it['glbFinal'])
+            _place(it['metaOut'], it['metaFinal'])
         return summary
+
+
+def _place(src, dst):
+    """Move a written file over dst as a new file: the old name is replaced, never written through, so a hard link the
+    worktrees share (git-ignored exports) keeps its other names' bytes."""
+    tmp = dst + '.tmp'
+    try:
+        os.replace(src, tmp)
+    except OSError:   # another volume
+        shutil.copyfile(src, tmp)
+        os.remove(src)
+    os.replace(tmp, dst)
 
 
 def main(argv=None):
@@ -4394,6 +4415,7 @@ def main(argv=None):
     ap.add_argument('--pieces', type=int, default=0, help='With --export-glb: limit prototypes per kit (0 = all)')
     ap.add_argument('--variants', type=int, default=1, help='With --export-glb: max variants per piece (default 1)')
     ap.add_argument('--only', default='', help='With --export-glb: a comma list of piece keys to export (a build''s own subset pack; default every piece)')
+    ap.add_argument('--no-menu', action='store_true', help='With --export-glb: leave out the kit\'s mod-menu option entries (<key>~<tag>); keep its seed count')
     ap.add_argument('--out', metavar='DIR', default='.', help='Output directory for --bundle / --sidecars / --export-glb')
     args = ap.parse_args(argv)
 
@@ -4468,12 +4490,34 @@ def main(argv=None):
         ids = args.export_glb if args.export_glb else [k['id'] for k in KITS]
         out_dir = args.out if args.out != '.' else os.path.join(ROOT, 'godot', 'data', 'kits')
         only = [k.strip() for k in args.only.split(',') if k.strip()]
-        summary = export_kit_glbs(out_dir, ids, max_pieces=args.pieces, variants=args.variants, only_keys=only)
+        summary = export_kit_glbs(out_dir, ids, max_pieces=args.pieces, variants=args.variants, only_keys=only,
+                                  no_menu=args.no_menu)
         for kid in ids:
             s = summary[kid]
             print('wrote %s/%s.glb: %d protos, %d tris, %d glTF meshes (%.1f KB)' % (
                 out_dir, kid, s['protos'], s['tris'], s['gltfMeshes'], s['bytes'] / 1024.0))
-        return 0
+        # read what was written back, and hold each piece's pivot and footprint to the manifest (ASSET-PACK-NOTES.md,
+        # ideas 1 and 3): both ratcheted, so a fault already recorded passes and a new one fails the export
+        import glb_readback
+        import check_pivots
+        import glb_manifest
+        import check_piece_budgets
+        # each piece as the file holds it, and registered against written, into the sidecar (idea 2)
+        reg = json.load(open(MANIFEST_OUT, encoding='utf-8'))['kits'] if os.path.isfile(MANIFEST_OUT) else {}
+        for kid in ids:
+            pc = glb_manifest.annotate(os.path.join(out_dir, kid + '.glb'), reg.get(kid), partial=bool(args.pieces or only))['pieces']
+            if pc['missing'] or pc['unregistered']:
+                print('%s: %d registered piece(s) not written%s, %d written not registered%s' % (
+                    kid, len(pc['missing']), ' (a cut export)' if pc['partial'] else '', len(pc['unregistered']),
+                    (': ' + ', '.join(pc['unregistered'][:6])) if pc['unregistered'] else ''))
+        bad = glb_readback.check([os.path.join(out_dir, kid + '.glb') for kid in ids])
+        if os.path.abspath(out_dir) == os.path.abspath(check_pivots.KITS_DIR):
+            if not args.pieces and not only:
+                bad |= check_pivots.main(list(ids))
+                import check_coplanar   # coplanar parts and faces on the ground, written into the sidecar (idea 4)
+                bad |= check_coplanar.main(list(ids) + ['--sidecar'])
+            bad |= check_piece_budgets.main(list(ids))   # class ceilings, hard (idea 10)
+        return 1 if bad else 0
 
     if args.bundle:
         js, srcs = bundle(args.bundle)

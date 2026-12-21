@@ -890,10 +890,26 @@ func _resolve_elevation(pos_hint: Vector3, snap_to_ground: bool, prev_y := NAN) 
 	return base_y
 
 
+## an outlaw leader's own idle (core/region/PLAN-BANDIT-OUTFITS-AND-PROPS.md 2.2): the tier's outfit names it as
+## `signature_clip` (godot_native_garments/outlaw_signature_clips.py); "" for every other figure
+static func signature_clip(e: Dictionary) -> String:
+	_ensure_peoples()
+	var outs: Variant = (_peoples_by_id.get(String(e.get("people", "")), {}) as Dictionary).get("outfits")
+	if not outs is Dictionary:
+		return ""
+	var o: Variant = ((outs as Dictionary).get(String(e.get("body", "mpfb_male")).trim_prefix("mpfb_"), {}) as Dictionary).get(String(e.get("tier", "")))
+	return String((o as Dictionary).get("signature_clip", "")) if o is Dictionary else ""
+
+
 func _pick_idle_clip(e: Dictionary, wp: Dictionary) -> String:
 	if wp.has("clip") and String(wp["clip"]) != "":
 		return String(wp["clip"])
 	var act := String(wp.get("act", e.get("role_act", "idle")))
+	# a leader standing idle plays their own idle, not the crowd's gestures
+	if act == "idle":
+		var sig := signature_clip(e)
+		if sig != "":
+			return sig
 	var act_upper := act.to_upper()
 	if not _activities_table.is_empty() and _activities_table.has(act_upper):
 		var act_ctx := {
@@ -1289,8 +1305,16 @@ static func build_cultural_record(seed_val: int, kit: Dictionary, people_id: Str
 		reg_arg = region_override
 	elif region_override is String and String(region_override) != "":
 		reg_arg = String(region_override)
-	var rec := KChar.stranger(seed_val, kit, people if not people.is_empty() else null, 0.48, reg_arg)
 	var sex := String(kit.get("body", "mpfb_male")).trim_prefix("mpfb_")
+	# an outlaw band's tier bodied from its home people (`body_from`, KChar.home_people): drawn as that tier alone, so the
+	# body comes from the home people too and not from whichever tier the draw would have picked
+	var draw_people: Dictionary = people
+	if tier_override != "" and not people.is_empty():
+		var o_bf: Variant = (people.get("outfits", {}) as Dictionary).get(sex, {}).get(tier_override)
+		if o_bf is Dictionary and (o_bf as Dictionary).get("body_from") != null:
+			draw_people = people.duplicate(false)
+			draw_people["tiers"] = [[tier_override, 1.0]]
+	var rec := KChar.stranger(seed_val, kit, draw_people if not draw_people.is_empty() else null, 0.48, reg_arg)
 
 	# Apply explicit cultural tier outfit while keeping randomized facial/body morphs, age/height/build, and skin/hair!
 	if tier_override != "" and not people.is_empty():
@@ -1630,6 +1654,8 @@ func _instantiate_npc(spec: Dictionary) -> Dictionary:
 		"pose_acc": fmod(float(sd) * 0.07, MID_POSE_INTERVAL),
 	}
 	_snap_npc_to_route(entry, schedules[init_sched])
+	if String(entry["role_act"]) == "idle" and signature_clip(entry) != "":
+		entry["idle_clip"] = signature_clip(entry)
 
 	# Settle initial pose immediately so character NEVER renders a single frame in T-pose!
 	var c0 := "walk" if bool(entry["moving"]) else String(entry["idle_clip"])

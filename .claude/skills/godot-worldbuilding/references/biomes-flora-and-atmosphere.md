@@ -12,6 +12,8 @@ Extracted from the 42-biome / 235-station Godot Biome Testbed campaign (`godot/b
   - Scale `fog_density` and `fog_aerial_perspective` by `day_w = clampf(sun_alt_factor, 0.15, 1.0)` and `lerp` `fog_light_color` toward near-black (`Color(0.025, 0.03, 0.04)`) by `night_k`.
   - In genuinely bioluminescent biomes (`rift`, South Rim `lantern_lobelia`, `godshearth` nocturnal `hember` crusts), drive glow strictly from localized plant/water surface shaders ramped by `night_k` — never from global fog emission (and enforce `0` emissive materials in non-bioluminescent biomes such as `galvanic` and `tectonic_basin`).
   - Always capture and `read_file`-audit at least one `01:30` night screenshot verifying crisp dark silhouettes against stars and ringed planet.
+- **Dark patches on lit ground** (Skyroost, 2026-12-17): check unlit albedo, normals and grey albedo in turn. Low sun over flat
+  ground needs more shadow bias (0.06, normal 2.6 at 1,000 m); long shadows lit only by sky read navy, so add a warm bounce by day only.
 
 ## 2. 8-Point Perimeter Slope Seating, `HillsideTerracePlinth` & Dry-Shore Audits
 - **Symptom**: Calved glacier boulders, outwash rocks, or flora hover off sloped ground; cliffside tollhouses and homestead huts hang half-suspended over air; high-mountain or caldera camps spawn underwater at `(0, 0)`.
@@ -21,6 +23,8 @@ Extracted from the 42-biome / 235-station Godot Biome Testbed campaign (`godot/b
     - Reject or relocate camp anchors unless **`min_perimeter_terrain_h > max_perimeter_water_h + 0.60 m`**.
     - Sink boulders, seracs, and rock monoliths below `min_perimeter_y - basal_sink` (or pair with `catch_bowl_rock.gdshader` slope-hugging skirts).
     - Whenever `max_perimeter_y - min_perimeter_y > 0.32 m` under a building, seat the structure at `avg/upper` threshold grade and auto-extrude a 1K-PBR ashlar/dry-stone **`HillsideTerracePlinth`** (`BoxMesh` + trimesh collision) down to `min_perimeter_y - 0.4 m`.
+- **Paddies** (Skyroost): the water above the highest ground under the plot, the bank below the lowest, and no plot that
+  reaches the slope.
 
 ## 3. 5-Stage Ecological Succession, Non-Linear Botanical Sprays & Extreme-Climate Guilds
 - **Symptom**: Foliage reads as flat linear planks at grazing angles or plastic green spheres (`_add_dome`); monotone single-age tree stands; generic conifers spawning across `+5,050 m` `ET` alpine passes, boiling sinter aprons, or salt pans.
@@ -69,6 +73,8 @@ Extracted from the 42-biome / 235-station Godot Biome Testbed campaign (`godot/b
   - *Rule*: Offset nested inner/outer chalice rings (`godshearth/prismbasin`) by `>= 3–5 cm` radially, `>= 2 cm` vertically, and `>= 6°` in flare pitch.
 
 ---
+- **Carry a stalk into its cap** (Mycelia, 2026-12-17): the gills stand 0.68 of the dome above the cap's point
+  (`MyMesh.stem_into_cap`, `gill_rise`); log the caps and measure each stalk against its cap in the test.
 
 ## 8. 4-Layer Exported Water Hierarchy & Cliff-Brink River / Waterfall Conforming
 - **The 4 Exported Water Locations**:
@@ -158,3 +164,20 @@ Extracted from the 42-biome / 235-station Godot Biome Testbed campaign (`godot/b
 - **Universal Cultural Kit Hydration (`godot/krator/kit_pbr_hydrator.gd`)**: Packed `godot/data/kits/<culture>.glb` assets store `(fam, lib)` metadata without embedded textures; always hydrate via `KitPbrHydrator.load_hydrated_kit(...)` + 8-point `spawn_seated_kit_proto(...)` (`0` untextured white surfaces), and build hero observatories/monuments natively in 1K-PBR GDScript rather than loading `> 250 MB` monolithic GLBs (`highlands-republican.glb`).
 - **Cross-Biome Overlay Passes (`ArOverlayPass`, `DbOverlayPass`, `ScOverlayPass`)**: Attach regional geological/ecological overlays (`arachnoids` webs/dikes on `tiers/lip`; `dambasins` strandline hulks/`rust_crab`s on `nsemiarid/strandlines`; `scablands` rebar erratics/`colonnade_pika` on `nsemiarid/steppe`) as toggleable `Node3D` passes keyed by `HOST_STATIONS` + `--*-overlay` CLI flags.
 - **3-State Crepuscular & Dry-Basin Negative-Paired Audits**: Test dusk/dawn-only phenomena (`cut/floor` ice-blue `hecho` eigen-echoes active only for `sunAlt_deg in [-8°, +6°]`) at **all three** clock poles (`midday 14.4h == 0`, `dusk 18.1h > 0`, `full night 01.5h == 0`), and assert `water_meshes_visible == 0` on catastrophically drained or hyper-arid basins (`dambasins/port`, `dambasins/graveyard`, natural `greatchasm` floors).
+
+## 17. River Water: the Bed Lit Twice & Foam From a Per-Row Slope (water rollout, sweep 2026-12-16)
+- **The riverbed was lit twice**: the water shaders put the refracted bed in `ALBEDO`, so the scene lit it a second time and the water read as a milky film. The clear look puts the bed in `EMISSION`, dimmed by Beer-Lambert along the view ray, with caustics from QZVFX water3d (CC0) (ce59e0a32; the drawn world only). **It could also hide** in every shader that samples the screen into `ALBEDO`: station pools (`xa_oh_sites`, `xa_scene_base`, `water_import`) and the own-shader waters (Catch Bowl, Ys lagoon, the HL biomes via `hl_region_look`) still have the old look; roll it out per scene with its A/B flag (`--no-clear-water`). (sweep 2026-12-16, water-rollout)
+- **Rivers went white all over**: slope foam rose 0 to 0.75 over a 1.2–7% fall read from row to row, so steep rivers (the Sitar) went white and blotchy with bed showing through. Read slope over 40 m (`water_slope_run`), cap slope foam at 0.22 (`water_foam`), and put the white at rocks and steps with `water_pillow` (01fc6ae80, d8ff8b085). **It could also hide** in any `water_flow` user that sets foam from a per-row slope (station ribbons through `water_import`). (sweep 2026-12-16, water-rollout)
+
+## 18. Air Passes After Sunset: Unshaded Mist and Dust (the dusk valley mist, sweep 2026-12-17)
+- **A full-screen or unshaded air pass takes no light** (KratorAir F2 valley mist, `atmos_fx.gd`'s dust slab). Coloured from `env.fog_light_color` (the sky's sunset colour) it stays bright over ground that has gone dark: the owner's "strangely hazy" valleys at 19:45 were a glowing red-orange wall in the Alph gorge. Below the horizon, colour it from the ambient: its hue, half desaturated, at about 0.45 of the fog's luminance, with a dusk weight `1 - smoothstep(-6 deg, +3 deg, sun_alt)` (`KratorAir.mist_colour`, 9f89f3c2c).
+- **`sun.light_color` stays orange after sunset**: `sky.gd` sets `light_energy` to 0 below -1 degree but leaves the colour, so a glow mixed toward the sun's direction (`mist_sun`) keeps glowing at a sun that has set. Gate it by the sun's height (scale by `1 - dusk`).
+- **Check**: at 19:45 in a deep valley the mist must not be brighter than the ground it covers. Measure a patch colour with the layer on, after the fix and with `--no-mist` (gorge: 110,55,48 before, 60,40,43 after, 42,39,44 none), and mean frame diffs at other hours under 0.2 to show nothing else moved.
+- **The dusk colour is cool** (383fafd6f): the ambient's hue at dusk is warm (`sky.gd` lerps `hemiS`), so `mist_colour` pulls it 65% toward `KratorAir.DUSK_HUE` (0.84, 0.92, 1.1), with the dusk weight full from -4 degrees. The Catch's dust slab takes the same `mist_colour` once the sun is down, and its forward glow stops. `DUSK_HUE` and the 65% await the owner's look.
+- **A floor taken from ground samples uses a low percentile, not the minimum**: a ring of samples hits a narrow side gorge as easily as the valley floor, and one sample in a slot sank the dawn mist over Lake Theodiga out of sight (-721 m under a lake at -530). A valley through the eye crosses a ring twice, a slot once: take the second-lowest (`floor_round`, 5d684103e). `KratorAir.floor_near` (hosts with a stream) still takes the minimum (open).
+
+## 19. The Sky's Radiance Map, Cloud Types & Moss (sweep 2026-12-17)
+- **The radiance cubemap sees the volumetric clouds** (reflections and the sky's ambient light): `sky.gdshader` marches `atmVolSkyQ(dir, eye, 0.5, true)` (20 coarse steps, no refinement or detail erosion, two light steps) in its quarter-res cubemap faces and composites `QUARTER_RES_COLOR` in both passes (53a1f023f). Before, it composited only when `!AT_CUBEMAP_PASS`, after marching the full clouds in the cubemap faces and throwing them away. Any sky shader with `use_quarter_res_pass` must do the same; Skywatch's `sw_sky.gdshader` still keeps the old guard (open).
+- **Cloud type rides in `atmVSM(...).b`** (1 cumulus, 0 stratus; the channel was unread), set from the cover, the cells' rain and a storm's darkness; `atmVDens` blends three height profiles. A stratus deck must be thick and dense: a thin one (4-30% of the column) let the sun's multi-scatter through, drew as a white veil and lifted the ground's ambient 11-13%. Look for unused channels before adding uniforms.
+- **Measure a sky or light change as fixed-region brightness** (sky, ground, water) before and after in each weather, with fair weather as the control at 0%: overcast dimmed hill 3-6% and lake 6-11%, rain 6-8% and 10-19%. `--cover=<0..1>` (`xa_look.gd`) gives an overcast sky with no rain.
+- **Moss after the normal map**: `KratorMoss` (`kw_moss` in `weather.gdshaderinc`, opt-in, off by default) reads the world normal after the surface's normal map, so moss settles on the tops of joint ledges. Bind its sampler-array globals once: rebinding marks every material dirty. Cost 2-6 texture reads where it grows.

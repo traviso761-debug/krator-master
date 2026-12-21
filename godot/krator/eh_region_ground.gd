@@ -102,6 +102,9 @@ var sites: Array = []                # [{site, x, z (scene), half, blend, g (Esp
 var _sites_mutex := Mutex.new()
 var region_lakes: Array = []         # in the scene's frame
 var _lake_hash := {}                 # 2 km cell -> [lake indices]
+## a sheer wall's columns lit as one face (_wall_normal: a region's own walls, the dam's): its vertices steeper than WALL_NY
+var wall_faces := false
+const WALL_NY := 0.35
 var region_streams: Array = []       # in the scene's frame, [{id, w, pts: [[x, z]...], box}]
 var root: Node3D = null
 var water_node: Node3D = null
@@ -685,14 +688,29 @@ func level_h(x: float, z: float, lv: int, lt: Variant = null, use_sites: bool = 
 
 ## a subclass's own cuts in the ground (scene frame): the height at (x, z) on level lv, given the bake's. Every height the
 ## ground gives (its chunks, its collision, height_at) passes through it, so whatever stands on the ground follows a cut.
-## Called on the chunk workers: keep it pure. The base cuts nothing
-func _carve_h(_x: float, _z: float, h: float, _lv: int) -> float:
-	return h
+## Called on the chunk workers: keep it pure. The base cuts only the road grade (a subclass applies it last too)
+func _carve_h(x: float, z: float, h: float, _lv: int) -> float:
+	return KRoadGrade.apply(road_grade, x, z, h) if not road_grade.is_empty() else h
 
 
 ## whether a box (scene frame) meets a cut: a chunk it does not reach skips the per-vertex call
-func _carve_box(_x0: float, _z0: float, _x1: float, _z1: float) -> bool:
-	return false
+func _carve_box(x0: float, z0: float, x1: float, z1: float) -> bool:
+	return KRoadGrade.hits(road_grade, x0, z0, x1, z1)
+
+
+## THE ROAD GRADE (krator/kroad_grade.gd, 2026-12-17): the ground levelled across a town's main ways, eased out past them.
+## Set once (assigned whole: the chunk workers read it through _carve_h), before the ground under the ways is built or with
+## the chunks it reaches rebuilt here. --no-road-grade leaves it off in the scenes that set one
+var road_grade: Dictionary = {}
+
+
+func set_road_grade(R: Dictionary) -> void:
+	var old: Dictionary = road_grade
+	road_grade = R
+	for B: Dictionary in [old, R]:
+		if not B.is_empty():
+			var bx: Rect2 = B["box"]
+			_invalidate_box(bx.position.x, bx.position.y, bx.end.x, bx.end.y)
 
 
 ## the nearest site (loaded) whose bake covers (x, z) with weight over a half: [site dict, dx, dz] or []
@@ -807,6 +825,41 @@ func lake_at(x: float, z: float) -> Dictionary:
 	return {}
 
 
+## a stream's drawn runs: its points [x, z, ground] in runs of 2 or more, broken where a settlement's own bake takes it (its own
+## streams run there; not for an `own` stream) and where it lies under a lake's or a laguna's water (lake_at: {} on dry ground).
+## The owner, 2026-12-14: the Ālph's ribbon ran over Lake Theodiga's surface, its line the bake's, drawn before the reservoir
+## flooded it. The drawer's mouth extension joins a run's end to the shore. Pure of nodes: tests/xanadu_rivers_test.gd calls it
+func stream_runs(S: Dictionary) -> Array:
+	var own := bool(S.get("own", false))
+	var runs: Array = []
+	var line: Array = []
+	# a width a knot where the river has its own (krator/xa_region_ground.gd river_widths), the line's 4th figure
+	var pts_s: Array = S["pts"]
+	var wq: Variant = S.get("wq")
+	var has_wq := wq is PackedFloat32Array and (wq as PackedFloat32Array).size() == pts_s.size()
+	for pi_s in pts_s.size():
+		var p: Array = pts_s[pi_s]
+		var x := float(p[0])
+		var z := float(p[1])
+		if (not own and (not _site_at(x, z).is_empty() or _stream_cut(x, z))) or not lake_at(x, z).is_empty():
+			if line.size() >= 2:
+				runs.append(line)
+			line = []
+			continue
+		if has_wq:
+			line.append([x, z, height_at(x, z), (wq as PackedFloat32Array)[pi_s]])
+		else:
+			line.append([x, z, height_at(x, z)])
+	if line.size() >= 2:
+		runs.append(line)
+	return runs
+
+
+## a sheer vertex's normal where the region knows the wall's face (pure: the chunk workers call it); `nrm` as it was elsewhere
+func _wall_normal(_x: float, _z: float, nrm: Vector3) -> Vector3:
+	return nrm
+
+
 # ------------------------------------------------------------------------------------------------------------- the build
 func build(terrain_root: Node3D, water_root: Node3D) -> void:
 	mat_ground = _layers_material()
@@ -892,6 +945,7 @@ func _invalidate_box(x0: float, z0: float, x1: float, z1: float) -> void:
 func update(cam: Vector3, walk_at: Vector3 = Vector3(INF, 0.0, 0.0)) -> void:
 	_drain_results()
 	_poll_collision()
+	_collision_extras_step()
 	if root == null:
 		return
 	_update_sites(cam.x, cam.z)
@@ -1548,6 +1602,8 @@ func _chunk_arrays(lv: int, ci: int, cj: int) -> Array:
 			var x := x0 + ii * cell
 			var h: float = F[hr + ii] - drop_l
 			var nrm := Vector3(H[hr + ii - 1] - H[hr + ii + 1], two, H[hr + ii - nb] - H[hr + ii + nb]).normalized()
+			if wall_faces and nrm.y < WALL_NY:
+				nrm = _wall_normal(x, z, nrm)
 			var k := jj * nx + ii
 			V[k] = Vector3(x - x0, h, z - z0)
 			N[k] = nrm
@@ -1760,7 +1816,7 @@ const COL_MOVE := 160.0
 
 func _update_collision(cam: Vector3) -> void:
 	var c := Vector2(round(cam.x / 64.0) * 64.0, round(cam.z / 64.0) * 64.0)
-	if _col_task >= 0 or c.distance_to(_col_centre) < COL_MOVE:
+	if _col_task >= 0 or _col_next != null or c.distance_to(_col_centre) < COL_MOVE:
 		return
 	_col_centre = c
 	_col_task = WorkerThreadPool.add_task(_col_heights.bind(c), false, "eh ground collision")
@@ -1776,12 +1832,39 @@ func _col_heights(c: Vector2) -> void:
 		for i in range(COL_N):
 			a[j * COL_N + i] = level_h(c.x - half + i * COL_CELL, z, 0, lt) / COL_CELL
 	_col_mutex.lock()
-	_col_result = {"c": c, "a": a}
+	_col_result = {"c": c, "a": a, "q": _col_quarters(a)}
 	_col_mutex.unlock()
 
 
-## the walker's ground, swapped in whole once its heights are made (the old one stands meanwhile)
+## the window's heights as four quarter maps (COL_Q square, sharing their middle row and column), [heights, offset from
+## the centre]: one is added to the physics a frame (a whole 257-square map is ~10 ms on the main thread at once)
+const COL_Q := (COL_N + 1) / 2
+static func _col_quarters(a: PackedFloat32Array) -> Array:
+	var out: Array = []
+	for qj in 2:
+		for qi in 2:
+			var d := PackedFloat32Array()
+			for j in COL_Q:
+				var o := (qj * (COL_Q - 1) + j) * COL_N + qi * (COL_Q - 1)
+				d.append_array(a.slice(o, o + COL_Q))
+			out.append([d, Vector2(qi * 2 - 1, qj * 2 - 1) * (COL_Q - 1) * 0.5 * COL_CELL])
+	return out
+
+
+## THE WALKER'S GROUND, REMADE OVER SEVERAL FRAMES (2026-12-15, the owner: no hitch as the walker goes). Once a window's
+## heights are made (a worker, _col_heights), a new body takes its four quarters, one a frame, and what the region adds
+## (_collision_extras: the drawn world's rocks, a few a frame); then the old body is freed whole and the new one takes its
+## place. The old one stands meanwhile, so the walker is never without ground. collide_now does it all at once
+var _col_next: StaticBody3D = null
+var _col_parts: Array = []
+var _col_next_c := Vector2.ZERO
+var _col_frame_max := 0.0
+
+
 func _poll_collision() -> void:
+	if _col_next != null:
+		_col_stage_step()
+		return
 	if _col_task < 0:
 		return
 	_col_mutex.lock()
@@ -1792,26 +1875,89 @@ func _poll_collision() -> void:
 		return
 	WorkerThreadPool.wait_for_task_completion(_col_task)
 	_col_task = -1
-	_apply_collision(r)
+	var t0 := Time.get_ticks_usec()
+	_col_frame_max = 0.0
+	_col_begin(r)
+	_col_add_part()
+	_col_frame_end(t0)
 
 
-func _apply_collision(r: Dictionary) -> void:
-	for ch in _col_body.get_children():
-		ch.queue_free()
+## true while a window is still being made or put in (the tests step it)
+func collision_busy() -> bool:
+	return _col_task >= 0 or _col_next != null
+
+
+func _col_begin(r: Dictionary) -> void:
+	_col_next = StaticBody3D.new()
+	_col_next.name = "GroundCollisionNext"
+	_col_next.collision_layer = _col_body.collision_layer
+	_col_next.collision_mask = _col_body.collision_mask
+	_col_body.get_parent().add_child(_col_next)
+	_col_next_c = r["c"]
+	_col_parts = (r["q"] as Array).duplicate() if r.has("q") else _col_quarters(r["a"])
+	_collision_extras(_col_next, _col_next_c)
+
+
+func _col_add_part() -> void:
+	if _col_parts.is_empty():
+		return
+	var e: Array = _col_parts.pop_front()
 	var cs := CollisionShape3D.new()
 	var hm := HeightMapShape3D.new()
-	hm.map_width = COL_N
-	hm.map_depth = COL_N
-	hm.map_data = r["a"]
+	hm.map_width = COL_Q
+	hm.map_depth = COL_Q
+	hm.map_data = e[0]
 	cs.shape = hm
 	cs.scale = Vector3(COL_CELL, COL_CELL, COL_CELL)
-	var c: Vector2 = r["c"]
-	cs.position = Vector3(c.x, 0.0, c.y)
-	_col_body.add_child(cs)
+	var off: Vector2 = e[1]
+	cs.position = Vector3(_col_next_c.x + off.x, 0.0, _col_next_c.y + off.y)
+	_col_next.add_child(cs)
+
+
+func _col_stage_step() -> void:
+	var t0 := Time.get_ticks_usec()
+	if not _col_parts.is_empty():
+		_col_add_part()
+	elif not _collision_extras_pending():
+		_col_swap()
+	_col_frame_end(t0)
+
+
+func _col_frame_end(t0: int) -> void:
+	_col_frame_max = maxf(_col_frame_max, float(Time.get_ticks_usec() - t0) / 1000.0)
+	stats["collision_frame_max_ms"] = _col_frame_max
+
+
+## the new body in, the old one freed whole (one removal from the space, not one per shape)
+func _col_swap() -> void:
+	var old := _col_body
+	old.get_parent().remove_child(old)
+	old.free()
+	_col_next.name = "GroundCollision"
+	_col_body = _col_next
+	_col_next = null
+	_col_centre = _col_next_c
 	stats["collision_moves"] = int(stats.get("collision_moves", 0)) + 1
 
 
-## the walker's ground at once (the scene's first frame, a jump): made on the main thread
+## what a region adds to the walker's ground round `c` (the window's centre) each time it is remade (xa_region_ground: its
+## rapids' rocks); freed with the ground at the next move
+func _collision_extras(_body: StaticBody3D, _c: Vector2) -> void:
+	pass
+
+
+## a frame's share of what _collision_extras started (update calls it once a frame, after the ground's own poll)
+func _collision_extras_step() -> void:
+	pass
+
+
+## true while what _collision_extras started is still coming (the old body stands until it is in)
+func _collision_extras_pending() -> bool:
+	return false
+
+
+## the walker's ground at once (the scene's first frame, a jump): made on the main thread, swapped in this frame (what
+## the region adds comes over the next frames)
 func collide_now(at: Vector3) -> void:
 	if _col_task >= 0:
 		WorkerThreadPool.wait_for_task_completion(_col_task)
@@ -1819,6 +1965,11 @@ func collide_now(at: Vector3) -> void:
 		_col_mutex.lock()
 		_col_result = {}
 		_col_mutex.unlock()
+	if _col_next != null:
+		_col_next.get_parent().remove_child(_col_next)
+		_col_next.free()
+		_col_next = null
+		_col_parts = []
 	var c := Vector2(round(at.x / 64.0) * 64.0, round(at.z / 64.0) * 64.0)
 	_col_centre = c
 	_col_heights(c)
@@ -1826,10 +1977,18 @@ func collide_now(at: Vector3) -> void:
 	var r := _col_result
 	_col_result = {}
 	_col_mutex.unlock()
-	_apply_collision(r)
+	_col_begin(r)
+	while not _col_parts.is_empty():
+		_col_add_part()
+	_col_swap()
 
 
 # -------------------------------------------------------------------------------------------------------------- water
+## what a region draws in a stream's holder beside its ribbons (xa_region_ground: its rapids' rocks)
+func _stream_extras(_holder: Node3D, _S: Dictionary) -> void:
+	pass
+
+
 func _update_water(cam: Vector3) -> void:
 	var cp := Vector2(cam.x, cam.z)
 	if water_node == null or cp.distance_to(_last_water) < 400.0:
@@ -1886,20 +2045,8 @@ func _update_water(cam: Vector3) -> void:
 			more = true
 			continue
 		budget_s -= 1
-		# the region's streams stop at a settlement's own bake (its own streams run there)
-		var own := bool(S.get("own", false))
-		var runs: Array = []
-		var line: Array = []
-		for p_v: Variant in (S["pts"] as Array):
-			var p: Array = p_v
-			if not own and (not _site_at(float(p[0]), float(p[1])).is_empty() or _stream_cut(float(p[0]), float(p[1]))):
-				if line.size() >= 2:
-					runs.append(line)
-				line = []
-				continue
-			line.append([float(p[0]), float(p[1]), height_at(float(p[0]), float(p[1]))])
-		if line.size() >= 2:
-			runs.append(line)
+		# its runs: stopped at a settlement's own bake and under a lake's water (stream_runs)
+		var runs := stream_runs(S)
 		var holder := Node3D.new()
 		holder.name = sid
 		water_node.add_child(holder)
@@ -1930,8 +2077,12 @@ func _update_water(cam: Vector3) -> void:
 							var ed := reach_d * (float(ei) / float(n_ext))
 							var ex_m := float(p_tail[0]) + tdir.x * ed
 							var ez_m := float(p_tail[1]) + tdir.y * ed
-							run_ln.append([ex_m, ez_m, maxf(lk_lv - 0.08, height_at(ex_m, ez_m))])
+							var ext := [ex_m, ez_m, maxf(lk_lv - 0.08, height_at(ex_m, ez_m))]
+							if p_tail.size() > 3:
+								ext.append(float(p_tail[3]))
+							run_ln.append(ext)
 			_ribbon(holder, sid, run_ln, float(S["w"]), 0.24, Color(0.10, 0.20, 0.20), Color(0.02, 0.06, 0.07), S)
+		_stream_extras(holder, S)
 		_stream_nodes[sid] = holder
 	for sid2_v: Variant in _stream_nodes.keys():
 		if not keep_s.has(sid2_v):

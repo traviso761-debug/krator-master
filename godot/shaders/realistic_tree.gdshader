@@ -1,0 +1,223 @@
+// THE REALISTIC TREE SHADER, ported for KLPLANT (krator/lplant/, 2026-12-15).
+// Source: "Realistic Tree shader" by DeepCanionStudio, https://godotshaders.com/shader/realistic-tree-shader/
+// The page puts its code under CC0 ("can be used freely without the author's permission"); its images are not, and
+// none are used here. One material for wood and leaves: COLOR exactly (1, 0, 0) is wood, anything else a leaf.
+//
+// What changed from the page's code, and why (each marked KRATOR below):
+//  1. Per instance, not per node: the random tint, scale and wind phase read the instance's origin (MODEL_MATRIX[3]),
+//     not NODE_POSITION_WORLD, which a MultiMesh shares between every plant it draws. The tint is drawn from an integer
+//     hash of that origin (core/rand's rule: no sin hash).
+//  2. The page's `ambient_light_disabled` left every shaded leaf black under the open world's sky light; the ambient is
+//     kept and scaled by `ambient_k` through AO (0 is the page's look).
+//  3. The leaf atlas: a library card set is a 3 x 3 sheet of sprigs (core/materials/library/card.*). UV is the card's own
+//     (0..1, UV.y rising from the card's base to its tip, as the page's wind wants), COLOR.b the cell / 8; the texture is
+//     sampled in the cell with v turned over (the image's stem is at the bottom). `leaf_tint` colours a tinted card set,
+//     `scatter_tint` its back-lit glow (the scattering map is the pale card itself: the library has no translucency map).
+//  4. The view-space vector for the light gradient was mat3(MODEL) * mat3(VIEW) (the wrong order); it is VIEW * MODEL.
+//  5. The trunk's textures are declared as colour and normal data (the page left them plain), with a roughness.
+//  6. The wood test allows the GPU's rounding (r > 0.99, g and b < 0.01) instead of an exact vec3 compare.
+//  7. The large wind has its own power (`large_wind_power`): a spray grown on a host tree (lplant_graft.gd) keeps its
+//     base where the host's wood stands still. The clock is the world's (`atm_time`) unless `use_atm_time` is off.
+//  8. `distance_from_center_factor` had no default (the brief: set it); 1.0 here, and KLPLANT sets it per variant to the
+//     crown's reach.
+shader_type spatial;
+render_mode cull_disabled;
+
+global uniform float atm_time;
+
+group_uniforms leaf_material;
+
+uniform sampler2D leaf_texture : source_color, repeat_disable, filter_linear_mipmap_anisotropic;
+uniform sampler2D leaf_normal : hint_normal;
+uniform float leaf_normal_map_depth = -2.0;
+uniform float leaf_alpha_scissors_threshold : hint_range(0.0, 1.0, 0.01) = 0.4;
+uniform float leaf_roughness : hint_range(0.0, 1.0, 0.01) = 0.8;
+uniform float leaf_specular : hint_range(0.0, 1.0, 0.01) = 1.0;
+// KRATOR 3
+uniform float leaf_atlas_cells = 3.0;
+uniform bool leaf_flip_v = true;
+uniform vec3 leaf_tint : source_color = vec3(1.0);
+
+group_uniforms leaf_scattering;
+
+uniform sampler2D leaf_scattering_texture : source_color, repeat_disable, filter_linear_mipmap;
+uniform sampler2D light_gradient : repeat_disable;
+
+uniform float distance_from_center_factor = 1.0;
+uniform vec3 distance_from_center_factor_offset = vec3(0.0);
+uniform vec3 distance_from_center_factor_scale = vec3(1.0);
+
+uniform float directional_shadows_power : hint_range(0.0, 1.0, 0.01) = 0.15;
+uniform float edge_scattering_power = 1.1;
+uniform float edge_scattering_minimum_power = 0.15;
+uniform float distance_from_center_power = 1.4;
+uniform float back_scattering_minimum_power = 0.25;
+uniform float back_scattering_power = 0.6;
+uniform float back_scattering_curve = 7.0;
+uniform vec3 leaf_center_position = vec3(0.0);
+uniform float scattering_exposure = 1.0;
+uniform vec3 scatter_tint : source_color = vec3(1.0);
+// KRATOR 2
+uniform float ambient_k : hint_range(0.0, 1.0, 0.01) = 0.55;
+
+group_uniforms trunk_textures;
+
+// KRATOR 5
+uniform sampler2D trunk_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D trunk_normal : hint_normal, filter_linear_mipmap, repeat_enable;
+uniform vec3 trunk_tint : source_color = vec3(1.0);
+uniform float trunk_roughness : hint_range(0.0, 1.0, 0.01) = 0.85;
+
+group_uniforms wind;
+
+uniform sampler2D wind_texture : repeat_enable, filter_linear;
+uniform float wind_speed = 1.0;
+uniform float wind_scale = 1.0;
+uniform float wind_power = 1.0;
+// KRATOR 7
+uniform float large_wind_power = 1.0;
+uniform bool use_atm_time = true;
+
+group_uniforms randomization;
+
+uniform sampler2D random_gradient : source_color;
+uniform float random_scale_power = 0.1;
+
+varying float distance_factor;
+varying vec3 vertex_color;
+varying vec3 screen_vertex;
+varying vec3 rand;
+varying vec2 atlas_uv;
+
+// KRATOR 1: an integer hash of the instance's cell (decimetres), in [0, 1)
+float random(vec2 p) {
+	// offset so the cell is never negative before it turns unsigned
+	uvec2 q = uvec2(floor(p * 10.0) + 8388608.0);
+	uint h = (q.x * 2654435761u) ^ (q.y * 2246822507u);
+	h = h ^ (h >> 16u);
+	h = h * 3266489909u;
+	h = h ^ (h >> 13u);
+	return float(h & 16777215u) / 16777216.0;
+}
+
+bool is_wood(vec3 c) {
+	return c.r > 0.99 && c.g < 0.01 && c.b < 0.01;
+}
+
+void vertex() {
+	float t = use_atm_time ? atm_time : TIME;
+	vec3 inst = MODEL_MATRIX[3].xyz;
+
+	distance_factor = 1.0 - clamp(length(VERTEX.xyz * distance_from_center_factor_scale + distance_from_center_factor_offset) / distance_from_center_factor, 0.0, 1.0);
+
+	vertex_color = COLOR.rgb;
+
+	//small scale wind
+	VERTEX.y += vertex_color.g * texture(wind_texture, (VERTEX.xz + inst.xz * wind_scale) * 0.005 + t * 0.07).b * (1.0 - distance_factor) * UV.y * 2.0 * wind_power;
+
+	//large scale wind
+	vec2 wind_pos = inst.xz * 0.1 * wind_scale + t * 0.4 * wind_speed;
+	VERTEX.xz += (sin(wind_pos) * 1.5 + sin(wind_pos * 2.0357) + sin(wind_pos * 4.13565) * 0.5) * pow(VERTEX.y * 0.02, 2.0) * wind_power * large_wind_power;
+
+	// KRATOR 4
+	screen_vertex = mat3(VIEW_MATRIX) * mat3(MODEL_MATRIX) * (VERTEX - leaf_center_position);
+
+	float rand_float = random(inst.xz);
+	VERTEX *= (rand_float - 0.5) * random_scale_power + 1.0;
+	rand = texture(random_gradient, vec2(rand_float)).rgb;
+}
+
+void fragment() {
+	AO = ambient_k;
+	atlas_uv = UV;
+	AO_LIGHT_AFFECT = 0.0;
+	if (is_wood(vertex_color)) {
+		ALBEDO = texture(trunk_albedo, UV).rgb * trunk_tint;
+		NORMAL_MAP = texture(trunk_normal, UV).rgb;
+		ROUGHNESS = trunk_roughness;
+	} else {
+		// KRATOR 3
+		float cells = max(leaf_atlas_cells, 1.0);
+		float ci = floor(vertex_color.b * 8.0 + 0.5);
+		vec2 cell = vec2(mod(ci, cells), floor(ci / cells));
+		vec2 cuv = clamp(vec2(UV.x, leaf_flip_v ? 1.0 - UV.y : UV.y), vec2(0.002), vec2(0.998));
+		vec2 auv = (cell + cuv) / cells;
+		atlas_uv = auv;
+		vec4 leaf_color = texture(leaf_texture, auv);
+		NORMAL_MAP = texture(leaf_normal, auv).rgb;
+		NORMAL_MAP_DEPTH = leaf_normal_map_depth;
+		ALBEDO = leaf_color.rgb * leaf_tint * rand;
+		ALPHA = leaf_color.a;
+		ALPHA_SCISSOR_THRESHOLD = leaf_alpha_scissors_threshold;
+		ROUGHNESS = leaf_roughness;
+	}
+}
+
+float DistributionGGX(float cos_theta_m, float alpha)
+{
+	float alpha2 = alpha * alpha;
+	float d = 1.0 + (alpha2 - 1.0) * cos_theta_m * cos_theta_m;
+	return alpha2 / (PI * d * d);
+}
+
+float GeometryGGX(float NdotL, float NdotV, float alpha)
+{
+	return 0.5 / mix(2.0 * NdotL * NdotV, NdotL + NdotV, alpha);
+}
+
+vec3 SchlickBaseReflectivity(float metallic, float specular, vec3 albedo)
+{
+	float dielectric = 0.04 * specular * specular;
+	return mix(vec3(dielectric), albedo, vec3(metallic));
+}
+
+float SchlickFresnel(float u)
+{
+	float m = 1.0 - u;
+	float m2 = m * m;
+	return m2 * m2 * m;
+}
+
+void light() {
+	float light_dot = dot(NORMAL, LIGHT);
+	float camera_light_dot = dot(VIEW, LIGHT);
+
+	//BASE LIGHT DIRECTIONALITY
+	if (!is_wood(vertex_color)) {
+		DIFFUSE_LIGHT = vec3(clamp(-abs(light_dot * 0.4 - 0.2) + 0.3, edge_scattering_minimum_power, 1.0)) * LIGHT_COLOR * edge_scattering_power;
+	} else {
+		DIFFUSE_LIGHT = vec3(clamp(light_dot, 0.2, 1.0)) * LIGHT_COLOR * 0.5;
+	}
+
+	//DISTANCE FACTOR, OFFSET BY LIGHT DIRECTION
+	float factor = distance_factor - dot(LIGHT, normalize(screen_vertex)) * 0.3;
+	vec3 light_color = texture(light_gradient, vec2(factor)).rgb;
+
+	DIFFUSE_LIGHT *= clamp(ATTENUATION, directional_shadows_power, 1.0) * light_color * distance_from_center_power;
+
+	float subsurface_scattering_factor = clamp(-light_dot * 2.0 - 1.0, 0.0, 1.0);
+	vec3 subsurface_scattering_color = LIGHT_COLOR * texture(leaf_scattering_texture, atlas_uv).rgb * scatter_tint * light_color;
+	DIFFUSE_LIGHT += vertex_color.g * (subsurface_scattering_factor * subsurface_scattering_color) * clamp(-camera_light_dot * (1.0 + back_scattering_curve) - back_scattering_curve, back_scattering_minimum_power, 1.0) * back_scattering_power;
+
+	DIFFUSE_LIGHT *= scattering_exposure;
+
+	// STANDARD SCHLICK SPECULAR
+	vec3 half_v = normalize(VIEW + LIGHT);
+
+	float NdotL = max(light_dot, 0.0);
+	float NdotV = max(dot(NORMAL, VIEW), 0.0);
+	float NdotH = max(dot(NORMAL, half_v), 0.0);
+	float LdotH = max(dot(LIGHT, half_v), 0.0);
+
+	float ggxAlpha = ROUGHNESS * ROUGHNESS;
+	float D = DistributionGGX(NdotH, ggxAlpha);
+	float G = GeometryGGX(NdotL, NdotV, ggxAlpha);
+
+	vec3 f0 = SchlickBaseReflectivity(METALLIC, SPECULAR_AMOUNT, ALBEDO);
+	float LdotH5 = SchlickFresnel(LdotH);
+	float f90 = clamp(50.0 * f0.g, 0.0, 1.0);
+	vec3 F = f0 + (f90 - f0) * LdotH5;
+
+	vec3 specularBRDF = max(NdotL * D * G * F, 0.0);
+	SPECULAR_LIGHT = specularBRDF * LIGHT_COLOR * ATTENUATION;
+}

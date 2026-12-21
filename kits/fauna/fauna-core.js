@@ -214,6 +214,220 @@ function faunaFrame(entry, opt) {
       grid(fam, P, C, 1, 3);
     }
   };
+  /* Anatomical multi-station upper cranium & snout sculptor (after charactermodels heads.py Coyote & reptile.py Lizardman):
+     stations [[z, hw, topY, mouthY], ...] from occiput to rostral tip, flat-topped superellipse skull/nasal bridge,
+     overhanging upper labial margin, zygomatic cheeks, carved almond orbital sockets (guaranteed behind eyeball),
+     supraorbital brow ridges, subocular jugal rims, nostril bosses, and palpebral eyeliner shading. */
+  A.sculptSkull = function (fam, spec) {
+    const S = spec.S == null ? 1 : spec.S, st = spec.stations;
+    const nu = spec.ns == null ? 18 : spec.ns, nv = spec.nt == null ? 16 : spec.nt;
+    const nTop = spec.nTop == null ? 2.38 : spec.nTop, nBot = spec.nBot == null ? 2.0 : spec.nBot;
+    const lipFrac = spec.lipFrac == null ? 0.28 : spec.lipFrac;
+    const rictusT = spec.rictusT == null ? 0.26 : spec.rictusT;
+    const rw = spec.round || [0.10, 0.12];
+    const rw0 = rw[0] == null ? 0.10 : rw[0], rw1 = rw[1] == null ? 0.12 : rw[1];
+    const m = st.length - 1;
+    function sampleStation(t) {
+      const f = Math.min(m - 1e-6, Math.max(0, t * m)), idx = Math.floor(f), u = f - idx, out = [0, 0, 0, 0];
+      const p0 = st[Math.max(0, idx - 1)], p1 = st[idx], p2 = st[idx + 1], p3 = st[Math.min(m, idx + 2)];
+      for (let k = 0; k < 4; k++) {
+        const a = p0[k], b = p1[k], c = p2[k], d = p3[k];
+        out[k] = 0.5 * (2 * b + (c - a) * u + (2 * a - 5 * b + 4 * c - d) * u * u + (3 * b - a - 3 * c + d) * u * u * u) * S;
+      }
+      return out;
+    }
+    const eye = spec.eye ? [spec.eye[0] * S, spec.eye[1] * S, spec.eye[2] * S, spec.eye[3] * S] : null;
+    const gz = spec.gaze || [0.76, 0.04, 0.65];
+    const eyeTilt = spec.eyeTilt == null ? 0.14 : spec.eyeTilt;
+    const browAmp = spec.brow == null ? 0.34 : spec.brow;
+    const jugalAmp = spec.jugal == null ? 0.18 : spec.jugal;
+    const sockDepth = spec.socketDepth == null ? 0.46 : spec.socketDepth;
+    const linerAmt = spec.liner == null ? 0.52 : spec.liner;
+    const cheek = spec.cheek ? spec.cheek.map((v, idx) => idx < 6 ? v * S : v) : null;
+    const nos = spec.nostril ? spec.nostril.map(v => v * S) : null;
+    const eyeFrames = {};
+    if (eye) {
+      for (const sd of [-1, 1]) {
+        const G = new THREE.Vector3(sd * gz[0], gz[1], gz[2]).normalize();
+        const H0 = new THREE.Vector3(0, 1, 0).cross(G);
+        if (H0.lengthSq() < 1e-6) H0.set(0, 0, -sd);
+        H0.normalize();
+        const V0 = new THREE.Vector3().crossVectors(G, H0).normalize();
+        const ct = Math.cos(sd * eyeTilt), sn = Math.sin(sd * eyeTilt);
+        const H = H0.clone().multiplyScalar(ct).addScaledVector(V0, sn).normalize();
+        const V = V0.clone().multiplyScalar(ct).addScaledVector(H0, -sn).normalize();
+        eyeFrames[sd] = { E: [sd * eye[0], eye[1], eye[2]], er: eye[3], G: G, H: H, V: V };
+      }
+    }
+    const P = [], C = [], spine = [], fixedCol = spec.colf ? null : linCol(spec.col);
+    const usePerp = !!spec.perp, domeK = spec.dome == null ? 0 : spec.dome;
+    const qs = [];
+    for (let j = 0; j <= nv; j++) qs.push(sampleStation(j / nv));
+    for (let j = 0; j <= nv; j++) {
+      const t = j / nv, q = qs[j];
+      let stZ = q[0];
+      const hw = Math.max(0.001 * S, q[1]), topY = q[2], mouthY = q[3];
+      const spanY = Math.max(0.002 * S, topY - mouthY);
+      let cy = mouthY + spanY * lipFrac;
+      let ty = 0, tz = 1;
+      if (usePerp) {
+        const qa = qs[Math.max(0, j - 1)], qb = qs[Math.min(nv, j + 1)];
+        const dmy = 0.5 * (qb[2] + qb[3]) - 0.5 * (qa[2] + qa[3]), dmz = qb[0] - qa[0];
+        const dl = Math.hypot(dmy, dmz) || 1;
+        ty = dmy / dl; tz = dmz / dl;
+      }
+      let kEnd = 1;
+      if (rw0 > 0 && t < rw0) kEnd = Math.min(kEnd, Math.sqrt(Math.max(0.015, 1 - Math.pow((rw0 - t) / rw0, 2))));
+      if (rw1 > 0 && t > 1 - rw1) kEnd = Math.min(kEnd, Math.sqrt(Math.max(0.015, 1 - Math.pow((t - (1 - rw1)) / rw1, 2))));
+      if (domeK > 0) {
+        const rCap = Math.min(hw, 0.5 * spanY) * domeK * (1 - kEnd);
+        if (rw0 > 0 && t < rw0) { cy -= ty * rCap; stZ -= tz * rCap; }
+        else if (rw1 > 0 && t > 1 - rw1) { cy += ty * rCap; stZ += tz * rCap; }
+      }
+      spine.push([0, cy + (0.5 - lipFrac) * spanY * kEnd, stZ]);
+      const featMask = Math.min(1, t / 0.08, (1 - t) / (rw1 > 0.06 ? 0.07 : 0.02));
+      const inMouth = t > rictusT ? Math.min(1, (t - rictusT) / 0.14) : 0;
+      for (let i = 0; i <= nu; i++) {
+        const ang = (i % nu) / nu * TAU, sa = Math.sin(ang), ca = Math.cos(ang);
+        const nExp = ca >= 0 ? nTop : nBot;
+        const denom = Math.pow(Math.abs(sa), nExp) + Math.pow(Math.abs(ca), nExp);
+        const se = denom > 1e-8 ? Math.pow(denom, -1 / nExp) : 1;
+        let wLip = hw;
+        if (ca < 0 && inMouth > 0) {
+          const uLip = Math.min(1, (1 + ca) / 0.42);
+          const smLip = uLip * uLip * (3 - 2 * uLip);
+          wLip = hw * (1 - inMouth * 0.14 * (1 - smLip));
+        }
+        const dySec = ca * se * (ca >= 0 ? (topY - (mouthY + spanY * lipFrac)) : ((mouthY + spanY * lipFrac) - mouthY)) * kEnd;
+        let x = sa * se * wLip * kEnd;
+        let y = cy + dySec * tz;
+        let z = stZ - dySec * ty;
+        const sd = sa >= 0 ? 1 : -1;
+        const sideMask = Math.min(1, Math.abs(sa) / 0.20) * Math.max(0, featMask);
+        let liner = 0, brow = 0;
+        if (cheek && sideMask > 0) {
+          const dcx = (Math.abs(x) - cheek[0]) / Math.max(1e-4, cheek[3]);
+          const dcy = (y - cheek[1]) / Math.max(1e-4, cheek[4]);
+          const dcz = (z - cheek[2]) / Math.max(1e-4, cheek[5]);
+          const cBell = Math.exp(-(dcx * dcx * 0.55 + dcy * dcy + dcz * dcz));
+          const cAmp = (cheek[6] == null ? 0.22 : cheek[6]) * cheek[3] * cBell * sideMask;
+          x += sd * cAmp;
+          y -= 0.16 * cAmp;
+        }
+        if (eye && sideMask > 0) {
+          const ef = eyeFrames[sd], E = ef.E, er = ef.er, G = ef.G, H = ef.H, V = ef.V;
+          const dx = x - E[0], dy = y - E[1], dz = z - E[2];
+          const qH = dx * H.x + dy * H.y + dz * H.z;
+          const qV = dx * V.x + dy * V.y + dz * V.z;
+          const qG = dx * G.x + dy * G.y + dz * G.z;
+          const uH = qH / Math.max(1e-4, er * 1.24), uV = qV / Math.max(1e-4, er * 0.94);
+          const r2 = uH * uH + uV * uV;
+          const gGate = qG > -er * 1.45 ? Math.min(1, (qG + er * 1.45) / Math.max(1e-4, er * 0.65)) : 0;
+          if (gGate > 0) {
+            if (r2 < 1.12) {
+              const wS = 1 - r2 / 1.12;
+              const carve = er * sockDepth * wS * wS * gGate * sideMask;
+              x -= G.x * carve; y -= G.y * carve; z -= G.z * carve;
+            }
+            if (r2 < 0.90) {
+              const curG = (x - E[0]) * G.x + (y - E[1]) * G.y + (z - E[2]) * G.z;
+              const maxG = -er * 0.24 * (1 - r2 / 0.90);
+              if (curG > maxG) {
+                const push = (curG - maxG) * gGate * sideMask;
+                x -= G.x * push; y -= G.y * push; z -= G.z * push;
+              }
+            }
+            const bBell = Math.exp(-Math.pow((uV - 1.10) / 0.42, 2) - Math.pow(uH / 1.10, 2)) * gGate * sideMask;
+            if (bBell > 1e-3) {
+              const bPush = er * browAmp * bBell;
+              x += (G.x * 0.80 + V.x * 0.45) * bPush;
+              y += (G.y * 0.80 + V.y * 0.45) * bPush;
+              z += (G.z * 0.80 + V.z * 0.45) * bPush;
+              brow = bBell;
+            }
+            const jBell = Math.exp(-Math.pow((uV + 1.06) / 0.38, 2) - Math.pow((uH + sd * 0.10) / 1.12, 2)) * gGate * sideMask;
+            if (jBell > 1e-3) {
+              const jPush = er * jugalAmp * jBell;
+              x += (G.x * 0.86 - V.x * 0.24) * jPush;
+              y += (G.y * 0.86 - V.y * 0.24) * jPush;
+              z += (G.z * 0.86 - V.z * 0.24) * jPush;
+            }
+            liner = Math.exp(-Math.pow((Math.sqrt(r2) - 0.94) / 0.26, 2)) * gGate * sideMask;
+          }
+        }
+        if (nos && sideMask > 0) {
+          const nr = Math.max(1e-4, nos[3]);
+          const dnx = (Math.abs(x) - nos[0]) / (nr * 1.35);
+          const dny = (y - nos[1]) / (nr * 1.15);
+          const dnz = (z - nos[2]) / (nr * 1.55);
+          const nBell = Math.exp(-(dnx * dnx + dny * dny + dnz * dnz)) * sideMask;
+          if (nBell > 1e-3) {
+            x += sd * nr * 0.30 * nBell;
+            y += nr * 0.16 * nBell;
+          }
+        }
+        P.push([x, y, z]);
+        let colOut = fixedCol || linCol(spec.colf(t, ang, [x, y, z], { liner: liner, brow: brow, inMouth: inMouth, ca: ca, sa: sa }));
+        if (liner > 0.02 && linerAmt > 0) {
+          const dk = 1 - linerAmt * Math.min(1, liner);
+          colOut = [colOut[0] * dk, colOut[1] * dk * 0.96, colOut[2] * dk * 0.94];
+        }
+        C.push(colOut);
+      }
+    }
+    const base = grid(fam, P, C, nu, nv);
+    orient(fam, base, spine, true);
+  };
+  /* Multi-layer glossy eyes seated proudly inside A.sculptSkull's carved orbital sockets:
+     limbal dark sclera globe, oriented coloured iris dome, posture-specific pupil ('slit'|'horiz'|'round'),
+     corneal specular catchlight, and almond upper/lower palpebral eyelids that never occlude the iris. */
+  A.sculptEyes = function (lidFam, spec) {
+    const S = spec.S == null ? 1 : spec.S;
+    const ex = spec.eye[0] * S, ey = spec.eye[1] * S, ez = spec.eye[2] * S, er = spec.eye[3] * S;
+    const gz = spec.gaze || [0.76, 0.04, 0.65];
+    const eyeTilt = spec.eyeTilt == null ? 0.14 : spec.eyeTilt;
+    const irisCol = spec.iris == null ? 0xd8a028 : spec.iris;
+    const sclCol = spec.sclera == null ? 0x16110d : spec.sclera;
+    const pupKind = spec.pupil || 'round';
+    const lidTopC = spec.lidTop == null ? 0x261e18 : spec.lidTop;
+    const lidBotC = spec.lidBot == null ? lidTopC : spec.lidBot;
+    const rG = er * 0.86;
+    for (const sd of [-1, 1]) {
+      const G = new THREE.Vector3(sd * gz[0], gz[1], gz[2]).normalize();
+      const H0 = new THREE.Vector3(0, 1, 0).cross(G);
+      if (H0.lengthSq() < 1e-6) H0.set(0, 0, -sd);
+      H0.normalize();
+      const V0 = new THREE.Vector3().crossVectors(G, H0).normalize();
+      const ct = Math.cos(sd * eyeTilt), sn = Math.sin(sd * eyeTilt);
+      const H = H0.clone().multiplyScalar(ct).addScaledVector(V0, sn).normalize();
+      const V = V0.clone().multiplyScalar(ct).addScaledVector(H0, -sn).normalize();
+      const eRy = Math.atan2(G.x, G.z);
+      const eRx = -Math.asin(Math.max(-0.88, Math.min(0.88, G.y)));
+      const eRz = -sd * eyeTilt;
+      const cx = sd * ex + G.x * (er * 0.06), cy = ey + G.y * (er * 0.06), cz = ez + G.z * (er * 0.06);
+      A.ellip('eye', cx, cy, cz, rG, rG * 0.94, rG, sclCol, { seg: 8, rx: eRx, ry: eRy, rz: eRz });
+      const ix = cx + G.x * (rG * 0.60), iy = cy + G.y * (rG * 0.60), iz = cz + G.z * (rG * 0.60);
+      A.ellip('eye', ix, iy, iz, rG * 0.66, rG * 0.66, rG * 0.36, irisCol, { seg: 8, rx: eRx, ry: eRy, rz: eRz });
+      const px = cx + G.x * (rG * 0.80), py = cy + G.y * (rG * 0.80), pz = cz + G.z * (rG * 0.80);
+      const pRx = pupKind === 'horiz' ? rG * 0.48 : (pupKind === 'slit' ? rG * 0.16 : rG * 0.32);
+      const pRy = pupKind === 'horiz' ? rG * 0.18 : (pupKind === 'slit' ? rG * 0.50 : rG * 0.32);
+      A.ellip('eye', px, py, pz, pRx, pRy, rG * 0.22, 0x050404, { seg: 6, rx: eRx, ry: eRy, rz: eRz });
+      const hlx = cx + G.x * (rG * 0.86) + V.x * (rG * 0.20) + H.x * (sd * rG * 0.14);
+      const hly = cy + G.y * (rG * 0.86) + V.y * (rG * 0.20) + H.y * (sd * rG * 0.14);
+      const hlz = cz + G.z * (rG * 0.86) + V.z * (rG * 0.20) + H.z * (sd * rG * 0.14);
+      A.ellip('eye', hlx, hly, hlz, rG * 0.12, rG * 0.12, rG * 0.20, 0xfaf8f2, { seg: 4, rx: eRx, ry: eRy, rz: eRz });
+      if (lidFam) {
+        const ux = cx + V.x * (rG * 0.70) - G.x * (rG * 0.04);
+        const uy = cy + V.y * (rG * 0.70) - G.y * (rG * 0.04);
+        const uz = cz + V.z * (rG * 0.70) - G.z * (rG * 0.04);
+        A.ellip(lidFam, ux, uy, uz, rG * 1.06, rG * 0.34, rG * 0.98, lidTopC, { seg: 7, rx: eRx + 0.16, ry: eRy, rz: eRz });
+        const lx = cx - V.x * (rG * 0.74) - G.x * (rG * 0.06);
+        const ly = cy - V.y * (rG * 0.74) - G.y * (rG * 0.06);
+        const lz = cz - V.z * (rG * 0.74) - G.z * (rG * 0.06);
+        A.ellip(lidFam, lx, ly, lz, rG * 0.98, rG * 0.26, rG * 0.92, lidBotC, { seg: 6, rx: eRx - 0.14, ry: eRy, rz: eRz });
+      }
+    }
+  };
   A.anchor = function (name, p) { anchors[name] = p.slice(); };
   A.profile = function (fn) { A.profileFn = fn; };
   return A;

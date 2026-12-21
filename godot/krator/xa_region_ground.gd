@@ -43,6 +43,21 @@ var mat_far: ShaderMaterial = null
 var _far_names: Array = []
 var _far_seen := {}
 var far_lite_on := true               # (the perf gate's A/B: set_far_lite)
+## THE NEAR BUILD (the perf gate, 2026-12-17; on by default, --no-near-lite off): a chunk wholly nearer the eye than the
+## far forest's fade-in (es_ground.gdshader forest_fade.x, less NEAR_MARGIN) draws a build of the ground's shader with
+## NEAR_BUILD true, the far forest compiled out. Its share there is 0 to the pixel (eye_d0 is 3D, never under the flat distance
+## measured here), so nothing drawn changes; the GPU saves 1.6-2.0 ms at Erehwon's city_block. Chosen again whenever the eye
+## has moved NEAR_STEP or a chunk has been built; the build's parameters follow the ground's before every frame
+const NEAR_STEP := 8.0
+const NEAR_MARGIN := 2.0 * NEAR_STEP
+var near_lite_on := true
+var mat_near: ShaderMaterial = null
+var _near_seen := {}
+var _near_names: Array = []
+var _near_eye := Vector2(INF, INF)
+var _near_built := -1
+var site_keeps: Array[Vector3] = []   # (x, z, r), scene frame: a station's own water or lava the plants keep off (dam_keep;
+                                      # xa_twins_sites.gd sets the Red Cistern's lava pond before the flora is built)
 
 
 func _init() -> void:
@@ -54,9 +69,24 @@ func _init() -> void:
 	shore_band = not OS.get_cmdline_user_args().has("--no-shore-band")
 	# --morph-own: the geomorph's old target, each ring's own surface thinned (the before, for shots)
 	morph_parent = not OS.get_cmdline_user_args().has("--morph-own")
+	# RAPIDS, NOT A WHITE RIVER (2026-12-15, the owner: the lower Sitar's white blotches): a steep reach's water is white where
+	# it breaks (its rocks and steps, baked: river_rapids, water_bake.gd, up to 0.6-0.7), not all over. The drawn rivers run
+	# steep (the three steepest over 11% on most of their length, even over 40 m), so the slope alone only streaks them:
+	# its foam 0.22 at most (under the 0.3 that reads as white), from 4% over 40 m to full at 20%, and the banks' 0.25 (the
+	# shader's own: 0.75 from 1.2% to 7% from row to row, 0.45). --no-river-foam: the shader's own
+	if not OS.get_cmdline_user_args().has("--no-river-foam"):
+		water_slope_run = 40.0
+		water_foam = {"wk_flow_r": Vector4(0.04, 0.2, 2.4, 1.6), "wk_flow_f": Vector2(0.22, 0.25)}
+	# the rocks' pillows and wakes white (1.0, the bake's own 0.7: through a hand's breadth of water over a pale bed the
+	# shader's foam shows only at its strongest); --no-river-pillow: the bake's own
+	if not OS.get_cmdline_user_args().has("--no-river-pillow"):
+		water_pillow = 1.0
+	# the clear look on its rivers and lakes (KWaterBake.clear_material; --no-clear-water off)
+	water_clear = KWaterBake.clear_on()
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--far-lite="):
 			far_lite_lv = clampi(int(a.substr(11)), 1, LEVEL_CELLS.size() - 1)
+	near_lite_on = not OS.get_cmdline_user_args().has("--no-near-lite")
 
 
 func _chunk_material(lv: int) -> Material:
@@ -89,6 +119,7 @@ func set_far_lite(on: bool) -> void:
 		if c.get("node") is MeshInstance3D:
 			(c["node"] as MeshInstance3D).material_override = _chunk_material(int(c["lv"]))
 	mat_ground.set_shader_parameter("far_lite_d", 3.0 * chunk_m(far_lite_lv - 1) if on else 0.0)
+	_near_built = -1   # the near chunks' build chosen again on the next update
 
 
 func _far_sync() -> void:
@@ -100,6 +131,85 @@ func _far_sync() -> void:
 			continue
 		_far_seen[n] = v
 		mat_far.set_shader_parameter(n, v)
+
+
+## the rings round the eye (eh_region_ground.gd), then each near chunk's build (THE NEAR BUILD)
+func update(cam: Vector3, walk_at: Vector3 = Vector3(INF, 0.0, 0.0)) -> void:
+	super.update(cam, walk_at)
+	_near_step(cam)
+
+
+func _near_material() -> ShaderMaterial:
+	if mat_near == null:
+		var code: String = mat_ground.shader.code
+		var key := "const bool NEAR_BUILD = false;"
+		if not code.contains(key):
+			push_warning("xa_region_ground: the ground's shader has no NEAR_BUILD, the near build is off")
+			near_lite_on = false
+			return null
+		var sh := Shader.new()
+		sh.code = code.replace(key, "const bool NEAR_BUILD = true;")
+		mat_near = ShaderMaterial.new()
+		mat_near.shader = sh
+		for u: Dictionary in mat_ground.shader.get_shader_uniform_list():
+			_near_names.append(str(u["name"]))
+		_near_sync()
+		RenderingServer.frame_pre_draw.connect(_near_sync)
+	return mat_near
+
+
+func _near_sync() -> void:
+	if mat_near == null or mat_ground == null:
+		return
+	for n: String in _near_names:
+		var v: Variant = mat_ground.get_shader_parameter(n)
+		if v == null or (_near_seen.has(n) and _near_seen[n] == v):
+			continue
+		_near_seen[n] = v
+		mat_near.set_shader_parameter(n, v)
+
+
+## a chunk wholly nearer the eye (flat distance to its farthest corner) than the far forest's fade-in gets the near build
+func _near_step(cam: Vector3) -> void:
+	if mat_ground == null or (not near_lite_on and mat_near == null):
+		return
+	var eye := Vector2(cam.x, cam.z)
+	var built := int(stats.get("ground_tris", 0))
+	if built == _near_built and eye.distance_to(_near_eye) < NEAR_STEP:
+		return
+	_near_eye = eye
+	_near_built = built
+	var near_m: ShaderMaterial = _near_material() if near_lite_on else null
+	var fv: Variant = mat_ground.get_shader_parameter("forest_fade")
+	var reach: float = (fv as Vector2).x if fv is Vector2 else 900.0
+	reach -= NEAR_MARGIN
+	var n_near := 0
+	for c_v: Variant in chunks.values():
+		var c: Dictionary = c_v
+		var lv: int = c["lv"]
+		if lv > 1 or not (c.get("node") is MeshInstance3D):
+			continue
+		var cm := chunk_m(lv)
+		var x0 := float(c["i"]) * cm
+		var z0 := float(c["j"]) * cm
+		var dx := maxf(absf(eye.x - x0), absf(eye.x - x0 - cm))
+		var dz := maxf(absf(eye.y - z0), absf(eye.y - z0 - cm))
+		var mi: MeshInstance3D = c["node"]
+		var want: Material = _chunk_material(lv)
+		if near_m != null and sqrt(dx * dx + dz * dz) < reach:
+			want = near_m
+			n_near += 1
+		if mi.material_override != want:
+			mi.material_override = want
+	stats["near_lite"] = n_near
+
+
+## the near build on or off at once (the perf gate's A/B within one run)
+func set_near_lite(on: bool) -> void:
+	near_lite_on = on
+	_near_built = -1
+	if root != null and _near_eye.x != INF:
+		_near_step(Vector3(_near_eye.x, 0.0, _near_eye.y))
 
 
 func use_drawn() -> void:
@@ -396,6 +506,20 @@ func set_carve(c: Vector2, r: float) -> void:
 ## mount; read on the chunk workers (the records never change after)
 const XsLakeMount := preload("res://xsphere/xs_lake_mount.gd")
 var town_cuts: Array = []
+var town_keep_beds := true            # (the rivers test's negative turns it off: the cuts then lie over the beds)
+
+
+## THE TWINS' MOUNTAIN RELIEF (xanadu/xa_twins.gd: the Catch-Bowl region's relief, catch_bowl_relief.gd, carried through the world
+## map): its offset is the first carve, so the basins, rivers, trails and town cuts cut what the range makes. Set once, before the
+## first chunks; read on the chunk workers (its arrays never change after build)
+var twins: RefCounted = null
+
+
+func set_twins(t: RefCounted) -> void:
+	twins = t
+	if t != null:
+		var b: Rect2 = t.get("box")
+		_invalidate_box_all(b.position.x, b.position.y, b.end.x, b.end.y)
 
 
 func set_town_cuts(recs: Array) -> void:
@@ -413,6 +537,12 @@ func _town_cut_h(x: float, z: float, h: float) -> float:
 	return h
 
 func _carve_box(x0: float, z0: float, x1: float, z1: float) -> bool:
+	if KRoadGrade.hits(road_grade, x0, z0, x1, z1):
+		return true
+	if twins != null:
+		var twb: Rect2 = twins.get("box")
+		if x1 > twb.position.x and x0 < twb.end.x and z1 > twb.position.y and z0 < twb.end.y:
+			return true
 	if riv_on and x1 > riv_box.position.x and x0 < riv_box.end.x and z1 > riv_box.position.y and z0 < riv_box.end.y:
 		if _riv_cells(x0, z0, x1, z1):
 			return true
@@ -420,8 +550,9 @@ func _carve_box(x0: float, z0: float, x1: float, z1: float) -> bool:
 		var db: Rect2 = dam["box"]
 		if x1 > db.position.x and x0 < db.end.x and z1 > db.position.y and z0 < db.end.y:
 			return true
-	if not terrace.is_empty():
-		var tb: Rect2 = terrace["box"]
+	var TR: Dictionary = terrace
+	if not TR.is_empty():
+		var tb: Rect2 = TR["box"]
 		if x1 > tb.position.x and x0 < tb.end.x and z1 > tb.position.y and z0 < tb.end.y:
 			return true
 	for r_v: Variant in town_cuts:
@@ -459,11 +590,31 @@ func _carve_box(x0: float, z0: float, x1: float, z1: float) -> bool:
 ## the carves in order, then the lake towns' cut LAST (xs01, 2026-12-08: dam, steps, basins, fill, lakes, rivers, gully, trail,
 ## then the town cut), so a town's page ground lies over every one of them and eases into what they made at its rim
 func _carve_h(x: float, z: float, h: float, lv: int) -> float:
+	var g := _carve_h_towns(x, z, h, lv)
+	# the road grade (eh_region_ground.gd, krator/kroad_grade.gd) on the town's ground, last
+	return KRoadGrade.apply(road_grade, x, z, g) if not road_grade.is_empty() else g
+
+
+func _carve_h_towns(x: float, z: float, h: float, lv: int) -> float:
 	var v := _carve_h_world(x, z, h, lv)
-	return _town_cut_h(x, z, v) if not town_cuts.is_empty() else v
+	if town_cuts.is_empty():
+		return v
+	var t := _town_cut_h(x, z, v)
+	# the rivers run through a town's ground: where its page's ground lies over a river's bed (the page's own was fitted to the
+	# ground before carve_rivers cut it) the channel is cut again (its bed and its banks at their grade), never filled. A town
+	# cut laid over the beds left xd.river.0 climbing 1.97 m by Lake Erehwon, xd.river.9 0.73 m, xd.river.7 90% channelled
+	if riv_on and town_keep_beds and t != v:
+		# the bed itself and its lower bank (within RIV_BED_KEEP of a river's line) is the world's, raised or dug (a cut's pit there left xd.river.9
+		# climbing 0.73 m out of it); its banks are cut through the town's ground at their grade, never filled
+		if river_in_bed(x, z):
+			return v
+		t = minf(t, river_h(x, z, t))
+	return t
 
 
 func _carve_h_world(x: float, z: float, h: float, lv: int) -> float:
+	if twins != null:
+		h += float(twins.call("offset_at", x, z))
 	var in_block := not dam.is_empty() and _in_dam_block(x, z)
 	var in_dam := not dam.is_empty() and (dam["box"] as Rect2).has_point(Vector2(x, z))
 	# (the basin's fill and Lake Theodiga's bowl stop at the dam's block: its gate on the height lifted the cut's walls where they
@@ -474,8 +625,7 @@ func _carve_h_world(x: float, z: float, h: float, lv: int) -> float:
 		h = theo_fill_h(x, z, h)
 	if in_dam:
 		h = dam_h(x, z, h)
-	if not terrace.is_empty():
-		h = terrace_h(x, z, h)
+	h = terrace_h(x, z, h)
 	for Sc: Dictionary in scarps:
 		h = scarp_h(Sc, x, z, h)
 	for S: Dictionary in steps:
@@ -770,6 +920,174 @@ static func riv_half(S: Dictionary) -> float:
 	return maxf(RIV_HALF, float(S.get("w", 0.0)) * 0.5 + 1.0)
 
 
+## the bed's half-width at knot q (t of the way on to q + 1): from the river's own width there (river_widths), else riv_half
+static func riv_half_at(S: Dictionary, q: int, t: float) -> float:
+	var wq: Variant = S.get("wq")
+	if wq is PackedFloat32Array and (wq as PackedFloat32Array).size() == (S["pts"] as Array).size():
+		var W: PackedFloat32Array = wq
+		return maxf(RIV_HALF, lerpf(W[q], W[mini(q + 1, W.size() - 1)], t) * 0.5 + 1.0)
+	return riv_half(S)
+
+
+## A RIVER AS WIDE AS ITS WATER (the owner, 2026-12-15: "widening rivers as appropriate for their calculated flow"). The drawn
+## bake gives every river 6 m. Here each knot's width follows the water that reaches it:
+##   - the discharge, in km of channel draining to the knot (each km of channel draining an even strip of ground): the river's
+##     own length from its source, every tributary that has joined it (its mouth on this river), and for a lake's outlet the
+##     channel draining into that lake and the lake's own shore;
+##   - the width, W_K x the square root of that (a channel's width goes as the square root of its discharge: Leopold and Maddock's
+##     hydraulic geometry), between W_MIN and W_MAX; the Ālph's owner-set 30 m (RIVER_PROFILE) a floor;
+##   - the fall: at one discharge a steep reach runs narrower and faster, a flat one wider and slower (W_SLOPE_K, the power of
+##     the fall a metre over 200 m, held within W_SLOPE_LO..HI), eased along the river over W_EASE m.
+## Written to S["wq"] (a width a knot; the bed's half-widths, the ribbons and the sward's keep-out read it), S["up_km"] (the
+## channel above each knot) and riv_flow (each river's discharge at its mouth, where it went). --no-river-widths keeps the 6 m
+const W_K := 4.6
+const W_MIN := 4.0
+const W_MAX := 44.0
+const W_SLOPE_K := 0.15
+const W_SLOPE_REF := 0.01
+const W_SLOPE_LO := 0.8
+const W_SLOPE_HI := 1.2
+const W_EASE := 160.0
+const W_JOIN := 48.0                    # a mouth within this of another river's knot (not its last few) joins it there
+const LAKE_SHORE_K := 0.5               # a lake's own shore drains as much as this many km of channel a km of its box's diagonal
+var riv_flow := {}
+
+
+func river_widths() -> void:
+	riv_flow.clear()
+	if OS.get_cmdline_user_args().has("--no-river-widths"):
+		return
+	var R: Array = []                           # [S, PackedVector2Array pts, PackedFloat32Array along km]
+	for S_v: Variant in region_streams:
+		var S: Dictionary = S_v
+		if not str(S["id"]).begins_with("xd.river.") or (S["pts"] as Array).size() < 2:
+			continue
+		var P := PackedVector2Array()
+		var A := PackedFloat32Array()
+		for p_v: Variant in (S["pts"] as Array):
+			var v := Vector2(float(p_v[0]), float(p_v[1]))
+			A.append(0.0 if P.is_empty() else A[A.size() - 1] + v.distance_to(P[P.size() - 1]) / 1000.0)
+			P.append(v)
+		R.append([S, P, A])
+	# where each mouth goes and each source comes from
+	var into := {}                              # river index -> [river index, knot] or lake id
+	var src_lake := {}                          # river index -> lake id
+	var lake_diag := {}
+	for i in R.size():
+		var P: PackedVector2Array = R[i][1]
+		var e := P[P.size() - 1]
+		var L := lake_at(e.x, e.y)
+		if not L.is_empty() and height_at(e.x, e.y) < float(L["level"]) + 0.5:
+			into[i] = str(L.get("id", ""))
+			lake_diag[into[i]] = L
+		else:
+			var best := W_JOIN
+			for j in R.size():
+				if j == i:
+					continue
+				var Q: PackedVector2Array = R[j][1]
+				var b: Array = (R[j][0] as Dictionary)["box"]
+				if e.x < float(b[0]) - W_JOIN or e.x > float(b[2]) + W_JOIN or e.y < float(b[1]) - W_JOIN or e.y > float(b[3]) + W_JOIN:
+					continue
+				for k in Q.size():
+					var dk := e.distance_to(Q[k])
+					if dk < best:
+						best = dk
+						into[i] = [j, k]
+			# a mouth on another river's own mouth is a shared end, not a junction
+			if into.has(i) and into[i] is Array and int(into[i][1]) >= (R[int(into[i][0])][1] as PackedVector2Array).size() - 3:
+				into.erase(i)
+		var s0 := P[0]
+		var Ls := lake_at(s0.x, s0.y)
+		if not Ls.is_empty() and height_at(s0.x, s0.y) < float(Ls["level"]) + OUTLET_SILL:
+			var lid := str(Ls.get("id", ""))
+			if not (into.get(i) is String and str(into[i]) == lid):
+				src_lake[i] = lid
+				lake_diag[lid] = Ls
+	# the channel above each mouth, relaxed down the network (a tributary's mouth figure from the last pass)
+	var up_end := PackedFloat32Array()
+	up_end.resize(R.size())
+	var ups: Array = []
+	ups.resize(R.size())
+	for _pass in 10:
+		var lake_in := {}
+		for lid_v: Variant in lake_diag.keys():
+			var Lb: Array = (lake_diag[lid_v] as Dictionary).get("box", [0.0, 0.0, 0.0, 0.0])
+			lake_in[lid_v] = LAKE_SHORE_K * Vector2(float(Lb[2]) - float(Lb[0]), float(Lb[3]) - float(Lb[1])).length() / 1000.0
+		for i in R.size():
+			if into.get(i) is String:
+				lake_in[into[i]] = float(lake_in.get(into[i], 0.0)) + up_end[i]
+		var changed := false
+		for i in R.size():
+			var A: PackedFloat32Array = R[i][2]
+			var joins := PackedFloat32Array()
+			joins.resize(A.size())
+			for j in R.size():
+				if into.get(j) is Array and int(into[j][0]) == i:
+					joins[int(into[j][1])] += up_end[j]
+			var U := PackedFloat32Array()
+			U.resize(A.size())
+			var acc := float(lake_in.get(src_lake[i], 0.0)) if src_lake.has(i) else 0.0
+			for k in A.size():
+				acc += joins[k]
+				U[k] = acc + A[k]
+			ups[i] = U
+			if absf(U[U.size() - 1] - up_end[i]) > 0.01:
+				changed = true
+			up_end[i] = U[U.size() - 1]
+		if not changed:
+			break
+	for i in R.size():
+		var S: Dictionary = R[i][0]
+		var P: PackedVector2Array = R[i][1]
+		var A: PackedFloat32Array = R[i][2]
+		var U: PackedFloat32Array = ups[i]
+		var n := P.size()
+		var H := PackedFloat32Array()
+		H.resize(n)
+		for k in n:
+			H[k] = height_at(P[k].x, P[k].y)
+		var floor_w := float((RIVER_PROFILE.get(str(S["id"]), {}) as Dictionary).get("w", 0.0))
+		var W0 := PackedFloat32Array()
+		W0.resize(n)
+		var a0 := 0
+		var b0 := 0
+		for k in n:
+			# the fall a metre over the 200 m about the knot
+			while A[k] - A[a0] > 0.1:
+				a0 += 1
+			b0 = maxi(b0, k)
+			while b0 < n - 1 and A[b0] - A[k] < 0.1:
+				b0 += 1
+			var run := maxf((A[b0] - A[a0]) * 1000.0, 1.0)
+			var fall := maxf((H[a0] - H[b0]) / run, 0.002)
+			var sk := clampf(pow(fall / W_SLOPE_REF, -W_SLOPE_K), W_SLOPE_LO, W_SLOPE_HI)
+			W0[k] = clampf(W_K * sqrt(U[k] + 0.3) * sk, W_MIN, W_MAX)
+		# eased along the river (a running mean over W_EASE m), then the floor
+		var W := PackedFloat32Array()
+		W.resize(n)
+		var lo := 0
+		var hi := 0
+		var sum := 0.0
+		for k in n:
+			while hi < n and A[hi] - A[k] <= W_EASE * 0.0005:
+				sum += W0[hi]
+				hi += 1
+			while A[k] - A[lo] > W_EASE * 0.0005:
+				sum -= W0[lo]
+				lo += 1
+			W[k] = maxf(sum / float(hi - lo), floor_w)
+		S["wq"] = W
+		S["up_km"] = U
+		var wmax := 0.0
+		for k in n:
+			wmax = maxf(wmax, W[k])
+		S["w"] = wmax
+		riv_flow[str(S["id"])] = {"up_km": snappedf(up_end[i], 0.1), "w": [snappedf(W[0], 0.1), snappedf(W[n - 1], 0.1)],
+			"into": (str(into[i]) if into.get(i) is String else (str((R[int(into[i][0])][0] as Dictionary)["id"]) if into.has(i) else "")),
+			"from_lake": str(src_lake.get(i, ""))}
+
+
 ## the beds, from the ground as it stands (the dam, the sites, the steps and the lagunas already in). Call once those are placed
 func carve_rivers() -> void:
 	river_profiles()
@@ -782,6 +1100,7 @@ func carve_rivers() -> void:
 	riv_ends = _connect_rivers()
 	if fill_on:
 		_meander_rivers()
+	river_widths()
 	var bx0 := INF
 	var bz0 := INF
 	var bx1 := -INF
@@ -808,6 +1127,8 @@ func carve_rivers() -> void:
 			var n := maxi(int(ceil(L / RIV_STEP)), 1)
 			for k in range(n + (1 if q == pts.size() - 2 else 0)):
 				var p := a + d * (L * float(k) / float(n))
+				half = riv_half_at(S, q, float(k) / float(n))
+				sect = maxf(RIV_SECT, half + 8.0)
 				var bed := NAN
 				var hc := height_at(p.x, p.y)
 				if not _site_at(p.x, p.y).is_empty() or _stream_cut(p.x, p.y) or (not dam.is_empty() and _in_dam_block(p.x, p.y)):
@@ -845,6 +1166,13 @@ func carve_rivers() -> void:
 	stats["river_relaid"] = [_riv_monotone(true), _riv_monotone(true), _riv_monotone(false)]
 	stats["river_segments"] = riv_seg.size() / RIV_STRIDE
 	_invalidate_box_all(riv_box.position.x, riv_box.position.y, riv_box.end.x, riv_box.end.y)
+	# the rapids' rocks, on the beds as they now lie (RAPIDS AND ROCKS)
+	river_rapids()
+	# the dam's lead eased onto the Ālph's line as it is now laid (its meanders and widths: THE ĀLPH FROM THE CASCADE'S FOOT)
+	ease_dam_lead()
+	# their collision hulls made now, at the load (the walker's first window must not pay for them)
+	if rock_collide and not rocks.is_empty() and OS.get_thread_caller_id() == OS.get_main_thread_id():
+		rock_hulls()
 
 
 func _riv_monotone(banks: bool) -> int:
@@ -868,6 +1196,8 @@ func _riv_monotone(banks: bool) -> int:
 			var n := maxi(int(ceil(L / RIV_STEP)), 1)
 			for k in range(n + (1 if q == pts.size() - 2 else 0)):
 				var p := a + d * (L * float(k) / float(n))
+				half = riv_half_at(S, q, float(k) / float(n))
+				sect = maxf(RIV_SECT, half + 8.0)
 				var hc := height_at(p.x, p.y)
 				var bed := NAN
 				if not _site_at(p.x, p.y).is_empty() or _stream_cut(p.x, p.y) or (not dam.is_empty() and _in_dam_block(p.x, p.y)):
@@ -1174,6 +1504,116 @@ func _in_dam_block(x: float, z: float) -> bool:
 	return q.y > DAM_W0 and q.y < DAM_W1 and absf(q.x) < DAM_UO
 
 
+## THE ĀLPH FROM THE CASCADE'S FOOT (the owner, 2026-12-16: "the theodiga stream doesn't connect to the river. we need to
+## reconcile and visually unify them seamlessly"): the region's streams stop in the dam's block, and the page drew its own river
+## there, from its pool under the cascade 357 m down the canyon on the page's water: it ended 95 m short of where the Ālph's ribbon
+## began again, 60 m to one side of it, in another colour and current. xa_dam.join_river sets the page's river's course here as
+## the Ālph's lead ({id, pts: [[x, z, level, width]...]}, the scene frame, from the cascade's foot) and removes the page's river
+## and pool; stream_runs puts the lead ahead of the run that leaves the block, so one ribbon runs from the cascade down the gorge
+const LEAD_GAP := 20.0                # the lead stops this short of the run's first row (along the canyon)
+const LEAD_STEP := 20.0               # its rows this far apart
+const LEAD_EASE := 260.0              # over its last this, it eases from the page's course onto the run's line
+func stream_runs(S: Dictionary) -> Array:
+	var runs: Array = super(S)
+	if dam.is_empty() or not dam.has("lead"):
+		return runs
+	var lead: Dictionary = dam["lead"]
+	if str(S.get("id", "")) != str(lead["id"]):
+		return runs
+	var ri := _lead_run(runs)
+	if ri >= 0:
+		var rows: Array = lead["rows"] if lead.has("rows") else _lead_rows(runs[ri], S)
+		runs[ri] = rows + (runs[ri] as Array)
+	return runs
+
+
+## the eased lead, set once (xa_dam.join_river, after the lead): what the ribbon draws and the flora keep out of. Its rows
+func ease_dam_lead() -> int:
+	if dam.is_empty() or not dam.has("lead"):
+		return 0
+	var lead: Dictionary = dam["lead"]
+	for S_v: Variant in region_streams:
+		var S: Dictionary = S_v
+		if str(S["id"]) != str(lead["id"]):
+			continue
+		var runs: Array = super.stream_runs(S)
+		var ri := _lead_run(runs)
+		if ri >= 0:
+			lead["rows"] = _lead_rows(runs[ri], S)
+			return (lead["rows"] as Array).size()
+	return 0
+
+
+## the run leaving the block (it starts just below its downstream end, in the canyon), or -1
+func _lead_run(runs: Array) -> int:
+	for ri in runs.size():
+		var p0: Array = (runs[ri] as Array)[0]
+		var q0 := dam_uw(float(p0[0]), float(p0[1]))
+		if q0.y >= DAM_W1 - 60.0 and q0.y <= DAM_W1 + 200.0 and absf(q0.x) <= DAM_UO:
+			return ri
+	return -1
+
+
+## the lead's rows ahead of `run`: every LEAD_STEP from the head to LEAD_GAP short of the run's first row, on the page's course
+## eased over LEAD_EASE onto the run's line (its side and width), so the two meet in a bend, not at a corner (the page's river
+## ended 60 m to one side of it). Each [x, z, level, width] (no width where the run's rows have none)
+func _lead_rows(run: Array, S: Dictionary) -> Array:
+	var lead: Dictionary = dam["lead"]
+	var p0: Array = run[0]
+	var q0 := dam_uw(float(p0[0]), float(p0[1]))
+	var has_w := p0.size() > 3
+	var lw: Array = []
+	for L_v: Variant in (lead["pts"] as Array):
+		var L: Array = L_v
+		var ql := dam_uw(float(L[0]), float(L[1]))
+		lw.append([ql.y, ql.x, float(L[2]), float(L[3])])
+	# the run's line carried back up the canyon
+	var p1: Array = run[mini(3, run.size() - 1)]
+	var q1 := dam_uw(float(p1[0]), float(p1[1]))
+	var du := (q1.x - q0.x) / maxf(q1.y - q0.y, 1.0)
+	var w_run := float(p0[3]) if has_w else float(S.get("w", 30.0))
+	var rows: Array = []
+	var w_end := q0.y - LEAD_GAP
+	var w0 := float(lw[0][0])
+	var nr := maxi(int(ceil((w_end - w0) / LEAD_STEP)), 1)
+	var j := 0
+	for k in range(nr + 1):
+		var w := lerpf(w0, w_end, float(k) / float(nr))
+		while j < lw.size() - 2 and float(lw[j + 1][0]) < w:
+			j += 1
+		var A: Array = lw[j]
+		var B: Array = lw[mini(j + 1, lw.size() - 1)]
+		var t := clampf((w - float(A[0])) / maxf(float(B[0]) - float(A[0]), 1e-3), 0.0, 1.0)
+		var e := smoothstep(w_end - LEAD_EASE, w_end, w)
+		var u := lerpf(lerpf(float(A[1]), float(B[1]), t), q0.x + du * (w - q0.y), e)
+		var wd := lerpf(lerpf(float(A[3]), float(B[3]), t), w_run, e)
+		var pp: Vector2 = (dam["c"] as Vector2) + (dam["n"] as Vector2) * u + (dam["d"] as Vector2) * w
+		# the level: the lead's (the head under the pool) along it, else the ground (as its rows past the head's run are)
+		var lv := lerpf(float(A[2]), float(B[2]), t) if w <= float(lw[lw.size() - 1][0]) else height_at(pp.x, pp.y)
+		rows.append([pp.x, pp.y, lv, wd] if has_w else [pp.x, pp.y, lv])
+	return rows
+
+
+## within `pad` m of the lead's water (the flora's keep-out in the block, where the carved beds are not the water)
+func _in_dam_lead(x: float, z: float, pad: float) -> bool:
+	if not dam.has("lead"):
+		return false
+	var ld: Dictionary = dam["lead"]
+	var lp: Array = ld["rows"] if ld.has("rows") else ld["pts"]
+	var p := Vector2(x, z)
+	for i in range(lp.size() - 1):
+		var a := Vector2(float(lp[i][0]), float(lp[i][1]))
+		var b := Vector2(float(lp[i + 1][0]), float(lp[i + 1][1]))
+		var ab := b - a
+		var t := clampf((p - a).dot(ab) / maxf(ab.length_squared(), 1e-6), 0.0, 1.0)
+		var wa := float(lp[i][3]) if (lp[i] as Array).size() > 3 else 30.0
+		var wb := float(lp[i + 1][3]) if (lp[i + 1] as Array).size() > 3 else 30.0
+		var r := lerpf(wa, wb, t) * 0.5 + pad
+		if p.distance_squared_to(a + ab * t) < r * r:
+			return true
+	return false
+
+
 ## the ground at (x, z) under every bed near it: its flat, its banks, a steep foot at the reach (the cut's edge meets the ground)
 ## whether (x, z) stands on the table behind a step's lip while the bed is well under it: the beds below a fall leave the cliff
 ## behind it alone (their banks, RIV_GRADE over ~100 m, ate a ramp 100 m back into the Great Cataract's lip: the 500 m probe)
@@ -1227,6 +1667,517 @@ func river_h(x: float, z: float, h: float) -> float:
 		var fade := RIV_FADE + RIV_FADE_K * (reach - half - 40.0 - RIV_FADE) / (1.0 / RIV_GRADE + RIV_FADE_K)
 		h = minf(h, lerpf(minf(h0, cone), h0, smoothstep(reach - fade, reach, d)))
 	return h
+
+
+## in a carved river's water, or within `pad` m of its edge (the water's half-width is the bed's less the metre riv_half adds).
+## The flora's keep-out: the baked wet field is a 32 m grid that knows nothing of the meanders or the widths (2026-12-15: the
+## widened Solṭ Siṭrīm had trees and flowers standing in it). Read-only after carve_rivers: safe on the flora's workers
+func in_river(x: float, z: float, pad: float) -> bool:
+	if not riv_on:
+		return false
+	if not dam.is_empty() and _in_dam_block(x, z):
+		return _in_dam_lead(x, z, pad)
+	var lst: Variant = riv_grid.get(floori(x / RIV_CELL) * 65536 + floori(z / RIV_CELL))
+	if lst == null:
+		return false
+	for si in (lst as PackedInt32Array):
+		var o := si * RIV_STRIDE
+		var ax := riv_seg[o]
+		var az := riv_seg[o + 1]
+		var dx := riv_seg[o + 2] - ax
+		var dz := riv_seg[o + 3] - az
+		var t := clampf(((x - ax) * dx + (z - az) * dz) / maxf(dx * dx + dz * dz, 1e-6), 0.0, 1.0)
+		var px := ax + dx * t - x
+		var pz := az + dz * t - z
+		var r := riv_seg[o + 7] - 1.0 + pad
+		if px * px + pz * pz < r * r:
+			return true
+	return false
+
+
+## whether (x, z) lies on a river's bed or its lower bank: within RIV_BED_KEEP of the line of a segment river_h cuts there
+## (pure). Wider than RIV_HALF: carve_rivers' lines are the streams' smoothed, a few metres off the drawn line in places.
+## A river widened past RIV_HALF (river_widths: the segment's own half-width) keeps the same margin past its own bed
+const RIV_BED_KEEP := 10.0
+func river_in_bed(x: float, z: float) -> bool:
+	var lst: Variant = riv_grid.get(floori(x / RIV_CELL) * 65536 + floori(z / RIV_CELL))
+	if lst == null:
+		return false
+	if not dam.is_empty() and _in_dam_block(x, z):
+		return false
+	for si in (lst as PackedInt32Array):
+		var o := si * RIV_STRIDE
+		var ax := riv_seg[o]
+		var az := riv_seg[o + 1]
+		var dx := riv_seg[o + 2] - ax
+		var dz := riv_seg[o + 3] - az
+		var t := clampf(((x - ax) * dx + (z - az) * dz) / maxf(dx * dx + dz * dz, 1e-6), 0.0, 1.0)
+		var px := ax + dx * t - x
+		var pz := az + dz * t - z
+		var keep := maxf(RIV_BED_KEEP, riv_seg[o + 7] + RIV_BED_KEEP - RIV_HALF)
+		if px * px + pz * pz < keep * keep:
+			if not steps.is_empty() and _behind_step(x, z, lerpf(riv_seg[o + 4], riv_seg[o + 5], t)):
+				continue
+			return true
+	return false
+
+
+## RAPIDS AND ROCKS (the owner, 2026-12-15: "adding rocks + rapids in certain regions"). A reach's water follows its bed's fall,
+## as Montgomery and Buffington sort mountain channels: under RAP_S0 a plane bed or pools, running clear; from RAP_S0 riffles,
+## a few stones breaking the surface; toward RAP_S1 rapids, boulders strewn across a cascade; over RAP_STEP step-pools, lines of
+## boulders across the channel with a pool under each. The fall is the carved bed's over RAP_RUN m, times a slow wander along
+## each river (0.55..1.25 over RAP_WANDER m), so the rapids come in stretches: a steep reach here runs smoother, a gentler one
+## there stonier. The rocks are not ground (height_at, the walker, the sward and the flora keep the bed): the ribbons' flow bake
+## reads them as what stands in the water (water_ground_at), so its pillows, wakes and turned current follow them, and each
+## stream's holder draws them (_stream_extras). Sizes go with the river's width and the reach's strength. --no-rapids: bare beds
+const KRand := preload("res://tests/rand/krand.gd")
+const OrganicLoft := preload("res://krator/organic_loft.gd")
+const Landforms := preload("res://krator/biome_testbed_landforms.gd")   # its icoboulder, the rapids' rocks
+const RAP_S0 := 0.02
+const RAP_S1 := 0.07
+const RAP_STEP := 0.11
+const RAP_RUN := 80.0
+const RAP_WANDER := 500.0
+const RAP_SEED := 20261215
+const ROCK_STRIDE := 8                  # x, z, radius (along its x), its z/x ratio, base y, top y, yaw, the reach's strength
+const ROCK_CELL := 64.0
+const ROCK_CLEAR := 0.24                # the ribbon's water over its bed (eh_region_ground's stream lift)
+const ROCK_MAX := 1600                  # a river's most
+const ROCK_KINDS := 4
+var rocks := PackedFloat32Array()
+var rock_grid := {}                     # cell key -> PackedInt32Array of rock indices
+var rock_of := {}                       # river id -> PackedInt32Array of its rocks
+var rapid_k := {}                       # river id -> PackedFloat32Array: each knot's strength 0..1, and its fall (rapid_fall)
+var rapid_fall := {}
+static var _rock_meshes: Array = []
+
+
+func _wander(ri: int, t: float) -> float:
+	var i := floori(t)
+	var a := KRand.unit(KRand.cell(RAP_SEED, ri, i))
+	var b := KRand.unit(KRand.cell(RAP_SEED, ri, i + 1))
+	return lerpf(a, b, smoothstep(0.0, 1.0, t - float(i)))
+
+
+func river_rapids() -> void:
+	rocks = PackedFloat32Array()
+	rock_grid = {}
+	rock_of = {}
+	rapid_k = {}
+	rapid_fall = {}
+	if not riv_on or OS.get_cmdline_user_args().has("--no-rapids"):
+		return
+	var t0 := Time.get_ticks_usec()
+	var ri := 0
+	for S_v: Variant in region_streams:
+		var S: Dictionary = S_v
+		var id := str(S["id"])
+		if not id.begins_with("xd.river."):
+			continue
+		ri += 1
+		var pts: Array = S["pts"]
+		var n := pts.size()
+		if n < 3:
+			continue
+		var wq: Variant = S.get("wq")
+		var has_wq := wq is PackedFloat32Array and (wq as PackedFloat32Array).size() == n
+		# the arc length, and the carved bed at each knot (NAN off the carve: a lake, a site, the dam's block)
+		var s_at := PackedFloat32Array()
+		s_at.resize(n)
+		var bed := PackedFloat32Array()
+		bed.resize(n)
+		for k in n:
+			var x := float(pts[k][0])
+			var z := float(pts[k][1])
+			if k > 0:
+				s_at[k] = s_at[k - 1] + Vector2(x - float(pts[k - 1][0]), z - float(pts[k - 1][1])).length()
+			var hb := river_h(x, z, 1.0e6)
+			bed[k] = hb if hb < 1.0e5 and lake_at(x, z).is_empty() and _site_at(x, z).is_empty() else NAN
+		var K := PackedFloat32Array()
+		K.resize(n)
+		var F := PackedFloat32Array()
+		F.resize(n)
+		var j0 := 0
+		var j1 := 0
+		for k in n:
+			while s_at[k] - s_at[j0] > RAP_RUN * 0.5:
+				j0 += 1
+			while j1 < n - 1 and s_at[j1] - s_at[k] < RAP_RUN * 0.5:
+				j1 += 1
+			var fall := 0.0
+			if not is_nan(bed[j0]) and not is_nan(bed[j1]) and not is_nan(bed[k]) and s_at[j1] - s_at[j0] > 10.0:
+				fall = maxf((bed[j0] - bed[j1]) / (s_at[j1] - s_at[j0]), 0.0)
+			F[k] = fall * (0.55 + 0.7 * _wander(ri, s_at[k] / RAP_WANDER))
+			K[k] = smoothstep(RAP_S0, RAP_S1, F[k])
+		rapid_k[id] = K
+		rapid_fall[id] = F
+		# the rocks, station by station down the river
+		var mine := PackedInt32Array()
+		var s := 0.0
+		var q := 0
+		var st := 0
+		var total := s_at[n - 1]
+		while s < total and mine.size() < ROCK_MAX:
+			while q < n - 2 and s_at[q + 1] <= s:
+				q += 1
+			var seg := maxf(s_at[q + 1] - s_at[q], 0.01)
+			var t := clampf((s - s_at[q]) / seg, 0.0, 1.0)
+			var kq := lerpf(K[q], K[q + 1], t)
+			var fq := lerpf(F[q], F[q + 1], t)
+			var w := lerpf((wq as PackedFloat32Array)[q], (wq as PackedFloat32Array)[q + 1], t) if has_wq else float(S.get("w", 6.0))
+			st += 1
+			if kq < 0.05 or is_nan(bed[q]) or is_nan(bed[q + 1]):
+				s += 10.0
+				continue
+			var a2 := Vector2(float(pts[q][0]), float(pts[q][1]))
+			var b2 := Vector2(float(pts[q + 1][0]), float(pts[q + 1][1]))
+			var dir := (b2 - a2).normalized()
+			var nrm := Vector2(-dir.y, dir.x)
+			var p := a2.lerp(b2, t)
+			var sp := clampf(w * lerpf(2.4, 0.9, kq), 3.0, 40.0)
+			var h := KRand.cell(RAP_SEED + ri * 7919, st, 1)
+			var hw := w * 0.5
+			if fq > RAP_STEP:
+				# a step: a line of boulders across, a little askew
+				var cnt := clampi(int(w / 2.4) + 1, 2, 9)
+				var r_st := clampf(w / float(cnt) * 0.45, 0.35, 2.0)
+				var skew := (KRand.unit(KRand.mix32(h + 1)) - 0.5) * 0.5
+				for j in cnt:
+					var hj := KRand.mix32(h + 11 + j * 5)
+					# (a gap in about one in four, where the step's water pours through; never the line's middle two)
+					if KRand.unit(KRand.mix32(hj + 6)) < 0.25 and absi(2 * j + 1 - cnt) > 2:
+						continue
+					var u := ((float(j) + 0.5) / float(cnt) * 2.0 - 1.0) + (KRand.unit(hj) - 0.5) * 0.6 / float(cnt)
+					var r := r_st * (0.6 + 0.8 * KRand.unit(KRand.mix32(hj + 1)))
+					var ia := _rock_add(p + nrm * u * maxf(hw - r * 0.5, 0.2) + dir * (u * skew * w * 0.5 + (KRand.unit(KRand.mix32(hj + 7)) - 0.5) * r),
+						r, r * (0.12 + 0.4 * KRand.unit(KRand.mix32(hj + 2))), hj, kq, dir)
+					if ia >= 0:
+						mine.append(ia)
+			else:
+				# riffles and rapids: a few strewn about, more and bigger as the reach steepens and the river widens
+				var cnt2 := int(floor(kq * (0.7 + w / 7.0) * (0.6 + 0.9 * KRand.unit(KRand.mix32(h + 2))) + KRand.unit(KRand.mix32(h + 3))))
+				for j in cnt2:
+					var hj := KRand.mix32(h + 31 + j * 7)
+					var r := clampf(w * (0.035 + 0.07 * KRand.unit(hj)) * (0.8 + 0.5 * kq), 0.3, 2.2)
+					var u := (KRand.unit(KRand.mix32(hj + 1)) * 2.0 - 1.0) * 0.85
+					var along := (KRand.unit(KRand.mix32(hj + 2)) - 0.5) * sp
+					var em := r * (0.06 + 0.45 * pow(KRand.unit(KRand.mix32(hj + 3)), 1.5) * kq)
+					var ib := _rock_add(p + nrm * u * maxf(hw - r * 0.6, 0.2) + dir * along, r, em, hj, kq, dir)
+					if ib >= 0:
+						mine.append(ib)
+			s += sp
+		rock_of[id] = mine
+	stats["rapid_rocks"] = rocks.size() / ROCK_STRIDE
+	stats["rapid_ms"] = float(Time.get_ticks_usec() - t0) / 1000.0
+
+
+## a rock at p on the bed there: `r` its radius, `em` how far its top stands over the water, `down` the river's way there.
+## Its index, or -1 off the carve
+func _rock_add(p: Vector2, r: float, em: float, hj: int, kq: float, down: Vector2) -> int:
+	var bed := river_h(p.x, p.y, 1.0e6)
+	if bed > 1.0e5 or not lake_at(p.x, p.y).is_empty() or not _site_at(p.x, p.y).is_empty():
+		return -1
+	if not dam.is_empty() and _in_dam_block(p.x, p.y):
+		return -1
+	# the water over it: a ribbon's water runs straight from row to row, so below a step's lip it lies up to the lip's level,
+	# over the bed there (the bed 6 m upstream, where that is higher; half the rock's radius at most, or a boulder under a
+	# tall step stands up as a post: it lies under the fall's water instead)
+	var wet := bed
+	var up := river_h(p.x - down.x * 6.0, p.y - down.y * 6.0, 1.0e6)
+	if up < 1.0e5:
+		wet = clampf(up, bed, bed + 0.5 * r)
+	var i := rocks.size() / ROCK_STRIDE
+	rocks.append_array([p.x, p.y, r, 0.65 + 0.35 * KRand.unit(KRand.mix32(hj + 4)), bed - 0.35 * r, wet + ROCK_CLEAR + maxf(em, 0.05),
+		TAU * KRand.unit(KRand.mix32(hj + 5)), kq])
+	for cj in range(floori((p.y - r) / ROCK_CELL), floori((p.y + r) / ROCK_CELL) + 1):
+		for ci in range(floori((p.x - r) / ROCK_CELL), floori((p.x + r) / ROCK_CELL) + 1):
+			var key := ci * 65536 + cj
+			var l: PackedInt32Array = rock_grid.get(key, PackedInt32Array())
+			l.append(i)
+			rock_grid[key] = l
+	return i
+
+
+## the ground with the rapids' rocks standing on it (each a dome over its footprint, an ellipse turned by its yaw): what the
+## ribbons' flow bake reads as standing in the water. Read-only after river_rapids
+func water_ground_at(x: float, z: float) -> float:
+	var h := height_at(x, z)
+	var lst: Variant = rock_grid.get(floori(x / ROCK_CELL) * 65536 + floori(z / ROCK_CELL))
+	if lst == null:
+		return h
+	for i in (lst as PackedInt32Array):
+		var o := i * ROCK_STRIDE
+		var dx := x - rocks[o]
+		var dz := z - rocks[o + 1]
+		var c := cos(rocks[o + 6])
+		var sn := sin(rocks[o + 6])
+		# into the rock's own axes (Basis(UP, yaw) turns its x to (cos, 0, -sin) and its z to (sin, 0, cos))
+		var lx := (dx * c - dz * sn) / rocks[o + 2]
+		var lz := (dx * sn + dz * c) / (rocks[o + 2] * rocks[o + 3])
+		var qq := lx * lx + lz * lz
+		if qq < 1.0:
+			h = maxf(h, rocks[o + 4] + (rocks[o + 5] - rocks[o + 4]) * sqrt(1.0 - qq))
+	return h
+
+
+func _water_ground() -> Callable:
+	return Callable(self, "water_ground_at") if not rocks.is_empty() else Callable(self, "height_at")
+
+
+func _water_salt(S: Dictionary) -> String:
+	var mine: Variant = rock_of.get(str(S.get("id", "")))
+	if rocks.is_empty() or mine == null or (mine as PackedInt32Array).is_empty():
+		return ""
+	var sig := 0.0
+	for i in (mine as PackedInt32Array):
+		sig += rocks[i * ROCK_STRIDE] * 0.001 + rocks[i * ROCK_STRIDE + 2] + rocks[i * ROCK_STRIDE + 5] * 0.01
+	return ":rocks%d:%.3f" % [(mine as PackedInt32Array).size(), sig]
+
+
+## the rocks' shapes: rounded boulders (krator/biome_testbed_landforms.gd), unit-sized (x and z -0.5..0.5, y 0..1), on Xanadu's rock
+## (its 1K albedo, the library's karst normal and roughness, world-triplanar so a stretched boulder keeps its grain), as the
+## flora's own boulders wear it (xa_flora BARK_PBR "rock")
+static func rock_meshes() -> Array:
+	if not _rock_meshes.is_empty():
+		return _rock_meshes
+	var repo := ProjectSettings.globalize_path("res://..").simplify_path().trim_suffix("/")
+	var m := StandardMaterial3D.new()
+	m.albedo_texture = _rock_tex(repo + "/biomes/xanadu/tex/rock.albedo.webp", "albedo")
+	m.albedo_color = Color(0.78, 0.76, 0.72)
+	var nt: Texture2D = _rock_tex(repo + "/core/materials/library/rock.limestone.karst/normal.png", "normal")
+	if nt != null:
+		m.normal_enabled = true
+		m.normal_texture = nt
+		m.normal_scale = 1.1
+	var rt: Texture2D = _rock_tex(repo + "/core/materials/library/rock.limestone.karst/roughness.png", "data")
+	if rt != null:
+		m.roughness_texture = rt
+		m.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
+	m.roughness = 0.9
+	m.uv1_triplanar = true
+	m.uv1_world_triplanar = true
+	m.uv1_scale = Vector3(0.45, 0.45, 0.45)
+	m.uv1_triplanar_sharpness = 2.0
+	# rounded, plane-cut river boulders (the testbed's icoboulder: a bevelled block stretched to a stream's rock read as a
+	# post); the bevelled block where that is missing
+	for k in ROCK_KINDS:
+		var raw: ArrayMesh = Landforms._build_icoboulder_mesh(5 + 7 * k)
+		var unit := _unit_mesh(raw, m) if raw != null and raw.get_surface_count() > 0 else null
+		_rock_meshes.append(unit if unit != null else _unit_mesh(OrganicLoft.build_bevelled_rock_mesh(Vector3.ONE, 0.16 + 0.05 * float(k), m, 211 + 37 * k, 14, 9), m))
+	return _rock_meshes
+
+
+## a mesh's first surface fitted to the unit footprint (x and z -0.5..0.5, y 0..1; its normals carried through the stretch),
+## wearing `mat`
+static func _unit_mesh(src: ArrayMesh, mat: Material) -> ArrayMesh:
+	var arr := src.surface_get_arrays(0)
+	var V: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	if V.is_empty():
+		return null
+	var lo := V[0]
+	var hi := V[0]
+	for v in V:
+		lo = lo.min(v)
+		hi = hi.max(v)
+	var sz := (hi - lo).max(Vector3(1e-4, 1e-4, 1e-4))
+	var sc := Vector3(1.0 / sz.x, 1.0 / sz.y, 1.0 / sz.z)
+	var c := Vector3((lo.x + hi.x) * 0.5, lo.y, (lo.z + hi.z) * 0.5)
+	for i in V.size():
+		V[i] = (V[i] - c) * sc
+	arr[Mesh.ARRAY_VERTEX] = V
+	if arr[Mesh.ARRAY_NORMAL] != null:
+		var N: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
+		for i in N.size():
+			N[i] = (N[i] / sc).normalized()
+		arr[Mesh.ARRAY_NORMAL] = N
+	arr[Mesh.ARRAY_TANGENT] = null
+	var out := ArrayMesh.new()
+	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	out.surface_set_material(0, mat)
+	return out
+
+
+## THE ROCKS UNDERFOOT (2026-12-15): each rock near the walker a convex shape on the walker's ground, its boulder's hull
+## stretched and turned as it is drawn (_stream_extras), out to ROCK_COL_R m round the ground's window (the walker stays
+## within COL_MOVE of its centre). --no-rock-collision: none
+const ROCK_COL_R := 260.0
+var rock_col_budget_ms := 3.0       # a frame's time adding the rocks' shapes (the test raises it for its negative)
+const KWorkers := preload("res://krator/kworkers.gd")
+var _rock_col_gen := 0
+var _rock_col_body: StaticBody3D = null
+var _rock_col_tasks: Array = []
+var _rock_col_mx := Mutex.new()
+var _rock_col_ready: Array = []
+var _rock_col_ready_gen := -1
+var _rock_col_queue: Array = []
+var _rock_col_next := 0
+var _rock_col_frame_max := 0.0
+var _rock_col_add_frames := 0
+var _rock_col_t0 := 0
+var rock_collide := not OS.get_cmdline_user_args().has("--no-rock-collision")
+static var _rock_hulls: Array = []
+
+
+## each rock shape's hull, unit-sized as its mesh (x and z -0.5..0.5, y 0..1)
+static func rock_hulls() -> Array:
+	if _rock_hulls.is_empty():
+		for m: ArrayMesh in rock_meshes():
+			var sh := m.create_convex_shape(true, true)
+			_rock_hulls.append(sh.points if sh != null else PackedVector3Array())
+	return _rock_hulls
+
+
+func _collision_extras(body: StaticBody3D, c: Vector2) -> void:
+	if rocks.is_empty() or not rock_collide:
+		return
+	# OFF THE MAIN THREAD (2026-12-15, the owner: no hitch): the rocks' point sets are made by a worker (_rock_col_job, its
+	# hulls read here first: a mesh's arrays come through the render server), then added a few a frame (rock_collision_step,
+	# rock_col_budget_ms a frame) to this body. A move before they are all in drops the rest: the next window's start over
+	rock_hulls()
+	_rock_col_gen += 1
+	_rock_col_body = body
+	_rock_col_queue = []
+	_rock_col_next = 0
+	_rock_col_frame_max = 0.0
+	_rock_col_add_frames = 0
+	_rock_col_t0 = Time.get_ticks_usec()
+	stats["rock_colliders"] = 0
+	var g := _rock_col_gen
+	var id := WorkerThreadPool.add_task(_rock_col_job.bind(c, g), false, "xa rock collision")
+	KWorkers.track(id, "xa rock collision")
+	_rock_col_tasks.append(id)
+
+
+## the worker: each rock within ROCK_COL_R of c, its hull stretched and turned ([points, position]); read-only on the rocks
+func _rock_col_job(c: Vector2, g: int) -> void:
+	var hulls := _rock_hulls
+	var seen := {}
+	var out: Array = []
+	var R := ROCK_COL_R
+	for cj in range(floori((c.y - R) / ROCK_CELL), floori((c.y + R) / ROCK_CELL) + 1):
+		for ci in range(floori((c.x - R) / ROCK_CELL), floori((c.x + R) / ROCK_CELL) + 1):
+			if KWorkers.cancelled() or g != _rock_col_gen:
+				return
+			var lst: Variant = rock_grid.get(ci * 65536 + cj)
+			if lst == null:
+				continue
+			for i in (lst as PackedInt32Array):
+				if seen.has(i):
+					continue
+				seen[i] = true
+				var o := i * ROCK_STRIDE
+				if Vector2(rocks[o] - c.x, rocks[o + 1] - c.y).length() > R:
+					continue
+				var hull: PackedVector3Array = hulls[i % ROCK_KINDS]
+				if hull.is_empty():
+					continue
+				var r := rocks[o + 2]
+				var bas := Basis(Vector3.UP, rocks[o + 6]) * Basis.from_scale(Vector3(2.0 * r, rocks[o + 5] - rocks[o + 4], 2.0 * r * rocks[o + 3]))
+				var pts := PackedVector3Array()
+				pts.resize(hull.size())
+				for k in hull.size():
+					pts[k] = bas * hull[k]
+				out.append([pts, Vector3(rocks[o], rocks[o + 4], rocks[o + 1])])
+	_rock_col_mx.lock()
+	if g == _rock_col_gen:
+		_rock_col_ready = out
+		_rock_col_ready_gen = g
+	_rock_col_mx.unlock()
+
+
+func _collision_extras_step() -> void:
+	rock_collision_step()
+
+
+## a frame's rocks onto the walker's ground: the worker's sets taken when done, then shapes added until the frame's budget
+## is spent. Returns true while some are still to come (the tests drive it themselves with the scene's frame held still)
+func rock_collision_step() -> bool:
+	# joined tasks (done) let go; the newest one's sets taken
+	var keep: Array = []
+	for id: int in _rock_col_tasks:
+		if WorkerThreadPool.is_task_completed(id):
+			KWorkers.join(id, "xa rock collision")
+		else:
+			keep.append(id)
+	_rock_col_tasks = keep
+	_rock_col_mx.lock()
+	if _rock_col_ready_gen == _rock_col_gen and not _rock_col_ready.is_empty():
+		_rock_col_queue = _rock_col_ready
+		_rock_col_next = 0
+		_rock_col_ready = []
+	_rock_col_mx.unlock()
+	if _rock_col_next >= _rock_col_queue.size():
+		return not _rock_col_tasks.is_empty()
+	if _rock_col_body == null or not is_instance_valid(_rock_col_body):
+		_rock_col_queue = []
+		return false
+	var t0 := Time.get_ticks_usec()
+	while _rock_col_next < _rock_col_queue.size():
+		var e: Array = _rock_col_queue[_rock_col_next]
+		_rock_col_next += 1
+		var sh := ConvexPolygonShape3D.new()
+		sh.points = e[0]
+		var cs := CollisionShape3D.new()
+		cs.shape = sh
+		cs.position = e[1]
+		_rock_col_body.add_child(cs)
+		if float(Time.get_ticks_usec() - t0) / 1000.0 >= rock_col_budget_ms:
+			break
+	var ms := float(Time.get_ticks_usec() - t0) / 1000.0
+	_rock_col_frame_max = maxf(_rock_col_frame_max, ms)
+	_rock_col_add_frames += 1
+	stats["rock_collide_add_frames"] = _rock_col_add_frames
+	stats["rock_colliders"] = _rock_col_next
+	stats["rock_collide_frame_max_ms"] = _rock_col_frame_max
+	if _rock_col_next >= _rock_col_queue.size():
+		stats["rock_collide_ms"] = float(Time.get_ticks_usec() - _rock_col_t0) / 1000.0
+		return not _rock_col_tasks.is_empty()
+	return true
+
+
+func _collision_extras_pending() -> bool:
+	return not _rock_col_tasks.is_empty() or _rock_col_next < _rock_col_queue.size()
+
+
+## a texture through the cook (krator/cook.gd), or null where the file is missing or an LFS pointer (xa_flora._cook_tex's guard)
+static func _rock_tex(path: String, role: String) -> Texture2D:
+	if not FileAccess.file_exists(path):
+		return null
+	var f := FileAccess.open(path, FileAccess.READ)
+	if f == null or f.get_length() < 256:
+		return null
+	f.close()
+	return KratorCook.texture_file(path, role)
+
+
+## a stream's rocks, in its holder (the ribbons' frame), one MultiMesh a shape
+func _stream_extras(holder: Node3D, S: Dictionary) -> void:
+	var mine: Variant = rock_of.get(str(S.get("id", "")))
+	if rocks.is_empty() or mine == null or (mine as PackedInt32Array).is_empty():
+		return
+	var meshes := rock_meshes()
+	var by_kind: Array = []             # (Arrays: a packed one comes out of an Array as a copy)
+	for k in ROCK_KINDS:
+		by_kind.append([])
+	for i in (mine as PackedInt32Array):
+		(by_kind[i % ROCK_KINDS] as Array).append(i)
+	for k in ROCK_KINDS:
+		var L: Array = by_kind[k]
+		if L.is_empty():
+			continue
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = meshes[k]
+		mm.instance_count = L.size()
+		for j in L.size():
+			var o := int(L[j]) * ROCK_STRIDE
+			var r := rocks[o + 2]
+			var b := Basis(Vector3.UP, rocks[o + 6]) * Basis.from_scale(Vector3(2.0 * r, rocks[o + 5] - rocks[o + 4], 2.0 * r * rocks[o + 3]))
+			mm.set_instance_transform(j, Transform3D(b, Vector3(rocks[o], rocks[o + 4], rocks[o + 1])))
+		var mi := MultiMeshInstance3D.new()
+		mi.name = "Rocks%d" % k
+		mi.multimesh = mm
+		holder.add_child(mi)
 
 
 ## ABORA'S TRAIL (the owner, 2026-12-08: "a single winding, scenic trail to the top"). One footpath from the shore on
@@ -1477,8 +2428,51 @@ const DAM_D0 := -40.0                 # the dam's reach along w where it meets t
 const DAM_D1 := 130.0                 # (its downstream toe, page 160 x 0.7, a margin)
 const DAM_IN_LEAN := 200.0            # away from the dam the walls lay back over this
 const DAM_IN_RUN := 150.0             # to this run (the fill's rise over the floor's edge; past the block's ends the same)
+## THE WALLS' FOOT ON THE GRID (the gorge-floor shot, 2026-12-14: a sawtooth where the floor met the walls). The ground is drawn
+## on a 4 m grid that runs oblique to the dam's frame, so a crease or a step along the floor's edge (|u| DAM_UI) is drawn as teeth
+## a cell long: the wall's cone turned from the floor to its slope in one crease (teeth of about slope x 2 m), and the fill's rise
+## to the rim, a lerp of a sheer step and its ramp, kept a sheer part (309 m x (1 - lay)) for 200 m past the dam's toe (225 m in
+## one cell 70 m out). Now the cone rounds its foot over DAM_FILLET, or DAM_FILLET_K x its slope where steeper (a parabola, the floor unchanged inside DAM_UI), and the
+## fill's run grows from DAM_RUN_MIN at the dam's toe (its ends hide the sheer rise there) by DAM_RUN_K a metre down the gorge,
+## to DAM_IN_RUN, so no step stands on the gorge's floor (above the dam the reservoir stands at the walls, as it was)
+const DAM_FILLET := 16.0
+const DAM_FILLET_K := 5.5             # a steeper wall rounds over more (the bend in 4 m about 16 x slope / fillet, under 3 m)
+const DAM_BRINK := 24.0               # the wall's brink, where its cut meets the drawn ground, rounded by a smooth minimum over
+                                      # this (one crease there cast a sawtooth shadow down the wall once the fill laid back)
+const DAM_RUN_MIN := 1.0
+const DAM_RUN_K := 2.0
+
+
+## the wall's run x metres past the floor's edge, its foot rounded over `fil` (0 inside the edge)
+static func _dam_foot(x: float, fil: float) -> float:
+	if x <= 0.0:
+		return 0.0
+	if x < fil:
+		return x * x / (2.0 * fil)
+	return x - fil * 0.5
 var dam := {}                         # {c: the axis (scene), d: the river's way (unit), n: across, b: the foot, box: Rect2}
 var terrace := {}                     # Theodiga's crest terrace: {y: its floor, box: Rect2} (set_theodiga_terrace)
+
+
+## THE DAM'S SHEER WALLS LIT AS ONE FACE (the owner, 2026-12-16: "this texture smearing up/down the cliffside"): where the
+## dam's ends sit in them the canyon's walls stand sheer, 300 m in a cell of the 4 m grid, which runs oblique to them. Each
+## column's normal (central differences over its two cells) caught the step at another place: turned a few degrees off the
+## next, and tilted more or less, so the light, the rock's mottle and its beds (es_ground.gdshader, laid by the normal) stepped
+## from column to column in vertical stripes, teeth at the foot and brink. A vertex steeper than WALL_NY in the block, past the
+## floor's edge, is given the wall's own normal: square across the canyon, at WALL_TILT (the faces' rise at DAM_WALL is 83
+## degrees), where its own points within 60 degrees of it (a rib or a gully turned further keeps its own)
+const WALL_TILT := 0.12
+func _wall_normal(x: float, z: float, nrm: Vector3) -> Vector3:
+	if dam.is_empty() or not (dam["box"] as Rect2).has_point(Vector2(x, z)):
+		return nrm
+	var q := dam_uw(x, z)
+	if absf(q.x) < DAM_UI - 8.0 or q.y < DAM_W0 or q.y > DAM_W1:
+		return nrm
+	var face: Vector2 = -(dam["n"] as Vector2) * signf(q.x)
+	var hz := Vector2(nrm.x, nrm.z)
+	if hz.length() < 1e-4 or hz.normalized().dot(face) < 0.5:
+		return nrm
+	return Vector3(face.x, WALL_TILT, face.y).normalized()
 
 
 ## the site: the axis (scene frame), the river's way there and the foot. The chunks over it are rebuilt
@@ -1494,6 +2488,7 @@ func set_dam(c: Vector2, way: Vector2, b: float) -> Dictionary:
 	for q: Vector2 in corners:
 		bx = bx.expand(q)
 	dam = {"c": c, "d": d, "n": n, "b": b, "box": bx, "yaw": atan2(d.x, d.y)}
+	wall_faces = not OS.get_cmdline_user_args().has("--no-dam-wall-faces")
 	_invalidate_box_all(bx.position.x, bx.position.y, bx.end.x, bx.end.y)
 	return dam
 
@@ -1701,6 +2696,8 @@ func _lake_clipped(parent: Node3D, L: Dictionary) -> void:
 	var mat := ShaderMaterial.new()
 	mat.shader = STILL_SHADER
 	KWaterBake.shore_material(mat)   # the shore (krator/water_bake.gd; --no-water-shore off)
+	if water_clear:
+		KWaterBake.clear_material(mat, 2.0)
 	mat.set_shader_parameter("colour", lake_colour)
 	mat.set_shader_parameter("roughness", 0.05)
 	var mi := MeshInstance3D.new()
@@ -1843,6 +2840,8 @@ func _lake_sheet(parent: Node3D, key: String, rows: Array) -> void:
 	var mat := ShaderMaterial.new()
 	mat.shader = STILL_SHADER
 	KWaterBake.shore_material(mat)   # the shore (krator/water_bake.gd; --no-water-shore off)
+	if water_clear:
+		KWaterBake.clear_material(mat, 2.0)
 	mat.set_shader_parameter("colour", lake_colour)
 	mat.set_shader_parameter("roughness", 0.05)
 	mat.set_shader_parameter("edge_fade", open_n > 0)
@@ -1879,52 +2878,263 @@ func add_laguna(id: String, level: float, box: Array, clip: Array = []) -> void:
 	_last_water = Vector2(INF, INF)
 
 
-## THEODIGA'S CREST TERRACE (the owner, 2026-12-08: A+; settlements/theodiga/world): Gate Square, the Warden's House and the
-## hostels on a level cut into the east abutment at the dam's crest, beside its east end. Cut only (minf): a floor at `y`
-## (the crest: the foot + the page's crest x DAM_S, set by xa_dam.gd from the dam's record) over u TH_TERRACE_U0..U1 (u east
-## of the axis, the page's +x, the town's side) and w TH_TERRACE_W0..W1, eased back into the ground over TH_TERRACE_EASE
-## past its edges (no sheer cut: under 3 m/m where it changed the ground, xanadu_dam_test). Its near edge reaches into the
-## canyon's wall past the dam's end (|u| 224), so the crest's east end opens onto it at grade.
-const TH_TERRACE_U0 := 205.0
-const TH_TERRACE_U1 := 450.0
-const TH_TERRACE_W0 := -60.0
-const TH_TERRACE_W1 := 120.0
-const TH_TERRACE_EASE := 400.0       # one ease all round (an ease that varied with the ground's height cut a point further out
-                                      # and left a nearer one: a 5 m/m step); the 1:20 abutment stands up to 440 m over the crest; 350 left 3.23 m/m on a 2.69 slope
+## THEODIGA'S SHELF, ITS SLOPE AND THE QUAY (scale-model edit 5.1e54; settlements/theodiga/PLAN-PROVINCE.md section 2a; the owner,
+## 2026-12-14: the town on the shelf by the dam, "approve as proposed", the slope "cap at 0.8"). The landform records
+## (settlements/theodiga/world/landforms.json, copied to TH_LF_PATH) in the DAM'S FRAME (u east across the span from the axis,
+## w downstream), their heights over the crest (the foot + the page's crest x DAM_S, set by xa_dam.gd from the dam's record) or
+## over Lake Theodiga, so the shelf follows the dam if it is rebuilt. Replaces the A+ crest terrace's hand-placed box (u 205-450,
+## w -60..120: xs01, 2026-12-14, records over a fourth constant). Kinds:
+##   bench    inside its outline the ground is set to its level (falling `fall` a metre of u from u0, to the gorge); cut_only only
+##            lowers it; face_slope holds the ground outside within that slope of the level (cut only, met by a smooth minimum)
+##   layback  inside its outline no slope is steeper than max_slope: from its lowest points up, the ground is cut (never filled)
+##            to a surface of that slope (a min-plus distance on a TH_LF_CELL grid, sampled once here: the ground the stamp gets,
+##            the benches in), up from its floor (floor_over crest or lake, floor_m: the ground under it, the fall to the lake and the
+##            gorge, neither starts the slope nor is cut), its cut eased out over TH_LF_EASE past the outline (one ease all round: an ease that varied with the
+##            ground cut a point further out than a nearer one, the old terrace's 5 m/m step)
+## The stamp stands where the terrace did in _carve_h_world (after the dam's cut and the basin's fill, before the lakes' bowls and
+## the rivers' beds: carve_rivers' channels are cut after it, and the quay is cut only, so it never fills a bed or the lake).
+## terrace_h is pure: the chunk workers call it (the records turned to the dam's frame once, here)
+const TH_LF_PATH := "res://data/theodiga/landforms.json"
+const TH_LF_CELL := 4.0              # (8 m missed the 4 m crease where the rim strip's flat meets the 1.15 hillside: 0.87 between its nodes)
+const TH_LF_EASE := 160.0
+const TH_LF_SMIN := 6.0              # the quay's face meets the ground by a smooth minimum over this (no crease)
 
 
 func set_theodiga_terrace(y: float) -> Dictionary:
+	# (terrace is only ever assigned whole, never written in place: the chunk workers read it through _carve_h while this runs,
+	# and a Dictionary written while another thread iterates it is not safe: xs01's review, 2026-12-14)
 	if dam.is_empty():
+		terrace = {}
+		return {}
+	if not FileAccess.file_exists(TH_LF_PATH):
+		push_warning("xa_region_ground: no Theodiga landforms at %s" % TH_LF_PATH)
+		terrace = {}
+		return {}
+	var J: Variant = JSON.parse_string(FileAccess.get_file_as_string(TH_LF_PATH))
+	if not (J is Dictionary):
+		push_warning("xa_region_ground: %s does not parse" % TH_LF_PATH)
+		terrace = {}
 		return {}
 	var c: Vector2 = dam["c"]
 	var n: Vector2 = dam["n"]
 	var d: Vector2 = dam["d"]
-	var bx := Rect2(c, Vector2.ZERO)
-	var corners: Array = []
-	for su: float in [TH_TERRACE_U0 - TH_TERRACE_EASE, TH_TERRACE_U1 + TH_TERRACE_EASE]:
-		for sw: float in [TH_TERRACE_W0 - TH_TERRACE_EASE, TH_TERRACE_W1 + TH_TERRACE_EASE]:
-			corners.append(c + n * su + d * sw)
-	bx = Rect2(corners[0], Vector2.ZERO)
+	var benches: Array = []
+	var lays: Array = []
+	var ubox := Rect2()
+	var first := true
+	for R_v: Variant in ((J as Dictionary).get("landforms", []) as Array):
+		var R: Dictionary = R_v
+		var poly := PackedVector2Array()
+		for p_v: Variant in (R["outline_uw"] as Array):
+			poly.append(Vector2(float(p_v[0]), float(p_v[1])))
+		var bb := Rect2(poly[0], Vector2.ZERO)
+		for p: Vector2 in poly:
+			bb = bb.expand(p)
+		var kind := str(R["kind"])
+		if kind == "bench":
+			var base := y if str(R.get("over", "crest")) == "crest" else THEO_LEVEL
+			var face := float(R.get("face_slope", 0.0))
+			var reach := 0.0
+			if face > 0.0:
+				reach = 900.0 / face        # a face up to 900 m (the abutment's height) runs out within this
+			benches.append({"id": str(R["id"]), "poly": poly, "bb": bb, "ebb": bb.grow(reach), "level": base + float(R.get("level_m", 0.0)),
+				"fall": float(R.get("fall", 0.0)), "u0": float(R.get("u0", bb.position.x)), "cut_only": bool(R.get("cut_only", false)),
+				"face": face})
+			bb = bb.grow(reach)
+		elif kind == "layback":
+			var floor_y := -INF
+			if R.has("floor_over"):
+				floor_y = (y if str(R["floor_over"]) == "crest" else THEO_LEVEL) + float(R.get("floor_m", 0.0))
+			lays.append({"id": str(R["id"]), "poly": poly, "bb": bb, "slope": float(R["max_slope"]), "floor": floor_y})
+			bb = bb.grow(TH_LF_EASE)
+		else:
+			push_warning("xa_region_ground: Theodiga landform %s: no kind %s" % [str(R.get("id")), kind])
+			continue
+		ubox = bb if first else ubox.merge(bb)
+		first = false
+	if first:
+		terrace = {}
+		return {}
+	var corners: Array = [ubox.position, Vector2(ubox.end.x, ubox.position.y), ubox.end, Vector2(ubox.position.x, ubox.end.y)]
+	var bx := Rect2(c + n * (corners[0] as Vector2).x + d * (corners[0] as Vector2).y, Vector2.ZERO)
 	for q: Vector2 in corners:
-		bx = bx.expand(q)
-	terrace = {"y": y, "box": bx, "c": c, "n": n, "d": d}   # the dam's frame kept: the terrace stands without `dam`
+		bx = bx.expand(c + n * q.x + d * q.y)
+	# the benches first, alone: the layback's ground is sampled with them in (its lowest points the shelf's level)
+	terrace = {"y": y, "box": bx, "ubox": ubox, "c": c, "n": n, "d": d, "benches": benches, "lays": [], "ms": 0}
+	_invalidate_box_all(bx.position.x, bx.position.y, bx.end.x, bx.end.y)
+	var t0 := Time.get_ticks_msec()
+	var built: Array = []
+	for L: Dictionary in lays:
+		built.append(_th_layback(L))
+	# the whole record, the laybacks in, assigned at once
+	terrace = {"y": y, "box": bx, "ubox": ubox, "c": c, "n": n, "d": d, "benches": benches, "lays": built,
+		"ms": Time.get_ticks_msec() - t0}
 	_invalidate_box_all(bx.position.x, bx.position.y, bx.end.x, bx.end.y)
 	return terrace
 
 
-## the ground at (x, z) given h (pure: the chunk workers call it): the terrace's floor, eased out past its edges; cut only
+## the signed distance from q to a polygon (negative inside)
+static func _poly_sd(poly: PackedVector2Array, q: Vector2) -> float:
+	var best := INF
+	var inside := false
+	var m := poly.size()
+	for i in range(m):
+		var a := poly[i]
+		var b := poly[(i + 1) % m]
+		var ab := b - a
+		var t := clampf((q - a).dot(ab) / maxf(ab.length_squared(), 1e-9), 0.0, 1.0)
+		best = minf(best, q.distance_to(a + ab * t))
+		if (a.y > q.y) != (b.y > q.y) and q.x < a.x + (q.y - a.y) / (b.y - a.y) * ab.x:
+			inside = not inside
+	return -best if inside else best
+
+
+## a layback's cut on its grid (dam frame): the ground sampled (the benches in, the layback not yet), the cap a min-plus distance
+## from the points inside its outline at or over its floor, at its slope (two sweeps each way, sixteen neighbours), the cut the
+## ground over the cap (ground under the floor is never cut: the cap stands over the floor there),
+## eased out past the outline over TH_LF_EASE. {bb, o, nx, nz, D, cut_m3, deepest}
+func _th_layback(L: Dictionary) -> Dictionary:
+	var bb: Rect2 = (L["bb"] as Rect2).grow(TH_LF_EASE)
+	var poly: PackedVector2Array = L["poly"]
+	var floor_y: float = float(L.get("floor", -INF))
+	var cs := TH_LF_CELL
+	var nx := int(ceil(bb.size.x / cs)) + 1
+	var nz := int(ceil(bb.size.y / cs)) + 1
+	var c: Vector2 = terrace["c"]
+	var n: Vector2 = terrace["n"]
+	var d: Vector2 = terrace["d"]
+	var G := PackedFloat32Array()
+	var SD := PackedFloat32Array()
+	var C := PackedFloat32Array()
+	G.resize(nx * nz)
+	SD.resize(nx * nz)
+	C.resize(nx * nz)
+	for j in range(nz):
+		for i in range(nx):
+			var q := bb.position + Vector2(i * cs, j * cs)
+			var k := j * nx + i
+			var sd := _poly_sd(poly, q)
+			SD[k] = sd
+			var p := c + n * q.x + d * q.y
+			var g := height_at(p.x, p.y)
+			G[k] = g
+			# the slope starts only from ground at or over its floor: the fall under it (to the lake, the gorge) is not laid back
+			C[k] = g if sd <= 0.0 and is_finite(g) and g >= floor_y else INF
+	# a little under the slope: the sixteen-neighbour distance (the knight's moves in) runs up to 1.3% long off its directions
+	var s := float(L["slope"]) * 0.97
+	var offs: Array = [Vector2i(-1, 0), Vector2i(-1, -1), Vector2i(0, -1), Vector2i(1, -1), Vector2i(-2, -1), Vector2i(-1, -2),
+		Vector2i(1, -2), Vector2i(2, -1)]
+	var cost: Array = []
+	for o: Vector2i in offs:
+		cost.append(s * cs * Vector2(o).length())
+	for _r in range(2):
+		for back in [false, true]:
+			var sg := -1 if back else 1
+			for jj in range(nz):
+				var j: int = nz - 1 - jj if back else jj
+				for ii in range(nx):
+					var i: int = nx - 1 - ii if back else ii
+					var k := j * nx + i
+					var v := C[k]
+					for t in range(offs.size()):
+						var oi: int = (offs[t] as Vector2i).x * sg
+						var oj: int = (offs[t] as Vector2i).y * sg
+						var i2 := i + oi
+						var j2 := j + oj
+						if i2 >= 0 and i2 < nx and j2 >= 0 and j2 < nz:
+							v = minf(v, C[j2 * nx + i2] + float(cost[t]))
+					C[k] = v
+	# kept as the cap itself and its weight (1 inside, easing to 0 over TH_LF_EASE past the outline), applied as a cap on the ground
+	# the stamp is given: a cut (the ground sampled less the cap) subtracted before Lake Theodiga's bowl, which is cut after the
+	# stamp and shaves its shore at 2.5, left the bowl's 2.5 on the slope over the floor; a cap is the same in any order
+	var CAP := PackedFloat32Array()
+	var W := PackedFloat32Array()
+	CAP.resize(nx * nz)
+	W.resize(nx * nz)
+	var vol := 0.0
+	var deepest := 0.0
+	for k in range(nx * nz):
+		var wk := 1.0 - smoothstep(0.0, TH_LF_EASE, maxf(SD[k], 0.0))
+		CAP[k] = C[k] if is_finite(C[k]) else 1e6
+		W[k] = wk
+		if is_finite(G[k]) and is_finite(C[k]) and G[k] > C[k]:
+			var cut := (G[k] - C[k]) * wk
+			vol += cut * cs * cs
+			deepest = maxf(deepest, cut)
+	return {"id": L["id"], "poly": poly, "slope": L["slope"], "floor": floor_y, "bb": bb, "nx": nx, "nz": nz, "CAP": CAP, "W": W,
+		"cut_m3": vol, "deepest": deepest}
+
+
+## a bench's ground at q (dam frame) given h
+static func _th_bench(B: Dictionary, q: Vector2, h: float) -> float:
+	if not (B["ebb"] as Rect2).has_point(q):
+		return h
+	var lvl: float = float(B["level"]) + float(B["fall"]) * (q.x - float(B["u0"]))
+	var sd := _poly_sd(B["poly"], q)
+	if sd <= 0.0:
+		return minf(h, lvl) if bool(B["cut_only"]) else lvl
+	var face: float = B["face"]
+	if face <= 0.0:
+		return h
+	# the face: the ground held within `face` of the level, cut only, met by a smooth minimum
+	var f := lvl + sd * face
+	var k := TH_LF_SMIN
+	var hh := clampf(0.5 + 0.5 * (h - f) / k, 0.0, 1.0)
+	return minf(h, lerpf(h, f, hh) - k * hh * (1.0 - hh))
+
+
+## a layback on the ground h at q (dam frame): its cap and weight on its grid, bilinear; h cut to the cap, eased by the weight
+static func _th_lay(Lb: Dictionary, q: Vector2, h: float) -> float:
+	var bb: Rect2 = Lb["bb"]
+	if not bb.has_point(q):
+		return h
+	var nx: int = Lb["nx"]
+	var nz: int = Lb["nz"]
+	var CAP: PackedFloat32Array = Lb["CAP"]
+	var W: PackedFloat32Array = Lb["W"]
+	var fx := (q.x - bb.position.x) / TH_LF_CELL
+	var fz := (q.y - bb.position.y) / TH_LF_CELL
+	var i := clampi(floori(fx), 0, nx - 2)
+	var j := clampi(floori(fz), 0, nz - 2)
+	var tx := clampf(fx - i, 0.0, 1.0)
+	var tz := clampf(fz - j, 0.0, 1.0)
+	var k := j * nx + i
+	var cap := lerpf(lerpf(CAP[k], CAP[k + 1], tx), lerpf(CAP[k + nx], CAP[k + nx + 1], tx), tz)
+	if h <= cap:
+		return h
+	var w := lerpf(lerpf(W[k], W[k + 1], tx), lerpf(W[k + nx], W[k + nx + 1], tx), tz)
+	return h - (h - cap) * w
+
+
+## the ground at (x, z) given h (pure: the chunk workers call it): the laybacks' caps, then the benches
 func terrace_h(x: float, z: float, h: float) -> float:
-	if not (terrace["box"] as Rect2).has_point(Vector2(x, z)):
+	# one read of the record (set_theodiga_terrace swaps it whole while the workers run: one call sees one record)
+	var T: Dictionary = terrace
+	if T.is_empty() or not (T["box"] as Rect2).has_point(Vector2(x, z)):
 		return h
-	var p := Vector2(x, z) - (terrace["c"] as Vector2)
-	var q := Vector2(p.dot(terrace["n"]), p.dot(terrace["d"]))
-	var du := maxf(maxf(TH_TERRACE_U0 - q.x, q.x - TH_TERRACE_U1), 0.0)
-	var dw := maxf(maxf(TH_TERRACE_W0 - q.y, q.y - TH_TERRACE_W1), 0.0)
-	var dist := Vector2(du, dw).length()
-	var y: float = terrace["y"]
-	if dist >= TH_TERRACE_EASE:
+	var p := Vector2(x, z) - (T["c"] as Vector2)
+	var q := Vector2(p.dot(T["n"]), p.dot(T["d"]))
+	if not (T["ubox"] as Rect2).has_point(q):
 		return h
-	return minf(h, lerpf(y, maxf(h, y), smoothstep(0.0, TH_TERRACE_EASE, dist)))
+	for Lb: Dictionary in (T["lays"] as Array):
+		h = _th_lay(Lb, q, h)
+	for B: Dictionary in (T["benches"] as Array):
+		h = _th_bench(B, q, h)
+	return h
+
+
+## Theodiga's landforms at a scene point: [id of the record whose outline holds it, its level or NAN], or ["", NAN] (the tests)
+func theodiga_landform_at(x: float, z: float) -> Array:
+	if terrace.is_empty():
+		return ["", NAN]
+	var q := dam_uw(x, z) if not dam.is_empty() else Vector2.ZERO
+	for B: Dictionary in (terrace["benches"] as Array):
+		if _poly_sd(B["poly"], q) <= 0.0:
+			return [B["id"], float(B["level"]) + float(B["fall"]) * (q.x - float(B["u0"]))]
+	for Lb: Dictionary in (terrace["lays"] as Array):
+		if _poly_sd(Lb["poly"], q) <= 0.0:
+			return [Lb["id"], NAN]
+	return ["", NAN]
 
 
 ## (u, w) of a scene point in the dam's frame
@@ -1956,7 +3166,9 @@ func dam_h(x: float, z: float, h: float) -> float:
 	var lay := smoothstep(0.0, DAM_IN_LEAN, maxf(maxf(DAM_D0 - q.y, q.y - DAM_D1), 0.0))
 	var inv_in := lerpf(1.0 / DAM_WALL, 1.0 / (DAM_CH * DAM_S / DAM_IN_RUN), lay)
 	var wall := 1.0 / lerpf(inv_in, 1.0 / DAM_OPEN_WALL, smoothstep(0.0, DAM_LEAN, s))
-	var g := minf(h, lerpf(h, b + maxf(au - DAM_UI, 0.0) * wall, 1.0 - f))
+	var cw := lerpf(h, b + _dam_foot(au - DAM_UI, maxf(DAM_FILLET, DAM_FILLET_K * wall)) * wall, 1.0 - f)
+	var hb := clampf(0.5 + 0.5 * (h - cw) / DAM_BRINK, 0.0, 1.0)
+	var g := minf(minf(h, cw), lerpf(h, cw, hb) - DAM_BRINK * hb * (1.0 - hb))
 	# the page's floor is the ground: where the drawn bed dips under the foot (the reach's -660 near the downstream end) it is
 	# set to the foot, so the floor never stands over air
 	if au <= DAM_UI and t > 0.0:
@@ -1970,13 +3182,25 @@ func dam_h(x: float, z: float, h: float) -> float:
 		# past the block's ends no face stands at DAM_UI to hide the fill's edge: there it rises from the floor's edge over 150 m
 		# (eased in over DAM_FILL_IN: the faces' line goes on as a wall that lays back; at 20 m it dropped 200 m in 20 m)
 		# and inside it away from the dam (THE WALLS LAY BACK): at the dam the rim at DAM_UI (its ends in the walls)
-		e *= lerpf(1.0, smoothstep(DAM_UI, DAM_UI + DAM_IN_RUN, au), maxf(lay, smoothstep(0.0, DAM_FILL_IN, s)))
+		# (the run, not the rise, eased: a lerp of the sheer step and the ramp left a sheer part standing in the open; THE WALLS'
+		# FOOT ON THE GRID)
+		# (below the dam only: above it the reservoir stands at the walls, and the crest terrace's floor is the fill's at the
+		# abutment, so there the rise is the lerp as it was)
+		if q.y > DAM_D1:
+			var run := minf(DAM_IN_RUN, DAM_RUN_MIN + DAM_RUN_K * (q.y - DAM_D1))
+			run = maxf(run, lerpf(DAM_RUN_MIN, DAM_IN_RUN, smoothstep(0.0, DAM_FILL_IN, s)))
+			e *= smoothstep(DAM_UI, DAM_UI + run, au)
+		else:
+			e *= lerpf(1.0, smoothstep(DAM_UI, DAM_UI + DAM_IN_RUN, au), maxf(lay, smoothstep(0.0, DAM_FILL_IN, s)))
 		g = maxf(g, lerpf(g, rim, e * tf))
 	return g
 
 
 ## what the plants, the sward's bushes and the grass keep off: the block's floor and the faces' feet
 func dam_keep(x: float, z: float) -> bool:
+	for s: Vector3 in site_keeps:
+		if (x - s.x) * (x - s.x) + (z - s.y) * (z - s.y) < s.z * s.z:
+			return true
 	if dam.is_empty() or not (dam["box"] as Rect2).has_point(Vector2(x, z)):
 		return false
 	var q := dam_uw(x, z)

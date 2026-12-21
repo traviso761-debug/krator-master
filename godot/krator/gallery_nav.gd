@@ -49,6 +49,11 @@ const SECTIONS := [
 		"note": "Placeable Krator world objects: watercraft moored at true waterline, articulated war-walkers & mechs, motor vehicles & rail, cultural carts, fauna, resource nodes, plants, and master catalog props."
 	},
 	{
+		"key": "thirdparty",
+		"title": "Third-party Packs",
+		"note": "Bought and free asset packs (assets/third-party/pieces.json): each set's pieces laid out as the game draws them, retextured from the library or on the pack's own maps, with the pack and its licence named."
+	},
+	{
 		"key": "lab",
 		"title": "Labs & Tools",
 		"note": "Interactive 5-Lab Character, Wardrobe, Animation, Arsenal, Kenshi+ Combat & Caravan Trade Studio, Material & Weathering Look Lab, and 3D World Inspectors."
@@ -109,7 +114,7 @@ const CURATED := {
 		"scene": "res://xanadu_open.tscn",
 		"args": ["--drawn"],
 		"data_dir": "res://data/xanadu-drawn",
-		"blurb": "Greater Xanadu at 1:30 with Abora's lens: Erehwon City and the Caves of Ice, all 32 Lake Erehwon towns, islands & sanctuaries with horizon LODs, Theodiga's dam spanning the Alph's gorge, Lake Qiblai, Opal Valley, trails, flora & lush valley meadows.",
+		"blurb": "Greater Xanadu with Abora's lens: Erehwon City and the Caves of Ice, all 32 Lake Erehwon towns, islands & sanctuaries with horizon LODs, Theodiga's dam, town and six villages with Mist-Gardan's tea estate, the Twins' and the Catch's 21 stations, rock fields between them, Lake Qiblai, Opal Valley, trails, flora & valley meadows. The views list jumps to every city, monastery, town, fort and station.",
 	},
 	"stream:world-oidong-highrift": {
 		"name": "Xanadu, Oidong & the High Rift",
@@ -432,6 +437,22 @@ const CURATED := {
 		"scene": "res://mavs_refuge.tscn",
 		"blurb": "Seat of the Beast Rider Confederacy & Quetzal High Council (-1,463 m ASL, 1.92 atm): 175 hypertrees, 79 canopy platforms, 82 rope bridges, 4 working trunk/moot lifts, leaf-thatch Crown Market (109 stalls), Mav's Coterie Quetzal-Izani quay village, 4,400-citizen vertical logistics & F9 Game Mode."
 	},
+	"native:skyroost": {
+		"name": "Skyroost — Beast Rider Flyer Village in One Great Tree",
+		"section": "world",
+		"source": "godot/skyroost",
+		"tag": "Godot Native · Playable Flying Mount",
+		"scene": "res://skyroost.tscn",
+		"blurb": "Beast Rider Confederacy rookery village beside Mav's Refuge (1.75 atm): one Great Tree in a 2 x 2 km mountain-ringed valley, its decks, spiral ramp, rope bridges and lift; the river and its falls; play a rider on the rookery and take wing (E mount, Space climb, Q descend)."
+	},
+	"native:thunderdome-arena": {
+		"name": "The Thunderdome — a Working Post-Apocalyptic Fight Arena",
+		"section": "world",
+		"source": "godot/arena",
+		"tag": "Godot Native · Timetabled Bouts & Crowd",
+		"scene": "res://thunderdome_arena.tscn",
+		"blurb": "The post-apoc kit's arena with its show running: Voth's eight weighted fight cards on a timetable (fill, enter, fight, change, empty), stands re-raked so every seat sees the 6 m circle, a VIP box, stage crews hauling sets through the gates, the fallen dragged off, and a see-through chain-link cage. Keys 1-4: seat, floor, box, high."
+	},
 	"native:girder": {
 		"name": "Girder (Gördar) — Cyclopean Steel-Ruin Refuge, Market & Rural Hub",
 		"section": "world",
@@ -550,6 +571,16 @@ const CURATED := {
 		"data_dir": "",
 		"collection_id": "ringsea",
 		"blurb": "Walkable & flyable 3D Harbor Basin, Proving Ground & Menagerie for all 10 Krator Object collections (624 classes, 753 prototypes): Ring Sea & Port ships at y=0 waterline, Mechs & Extraplanar walkers, Motor Vehicles & Rail, Carts & Vardos, 209 Fauna species, 29 Resource Nodes, 48 Master Plants, and 204 Master Catalog Props."
+	},
+	"vehicle:settlement-builder": {
+		"name": "Settlement Builder — the Player's Pieces on the Building and Placement Kit",
+		"section": "vehicle",
+		"source": "godot/krator/outposts/kpk_outpost.gd",
+		"tag": "Piece Builder · Ops · Bill in kg",
+		"scene": "res://modhouse_builder.tscn",
+		"data_dir": "",
+		"pieces_demo": true,
+		"blurb": "A player's camp laid out with the piece builder (KPkOutpost on the Building and Placement Kit): fences, crates and a wagon in a yard, a pier on the pond, a market corner. B toggles pieces mode: pick a piece, a green or red ghost, R to turn, click to build, Ctrl+Z to undo; every piece an op in the camp's log, paid in kg of timber, clay or stone from its store. Docks only on water, nothing on a house's lot or past the claim. Runs on the CC0 packs alone; the licensed Egypt harbour, Rome and tavern pieces join when the private submodule is present."
 	},
 	"lab:character_creator": {
 		"name": "Character Presets & World Avatar Creator",
@@ -863,6 +894,10 @@ static func _is_entry_ready(e: Dictionary) -> bool:
 		return res_exists("res://mavs_refuge.tscn")
 	if id == "native:pinnacle-rock":
 		return res_exists("res://pinnacle_rock.tscn")
+	if id == "native:skyroost":
+		return res_exists("res://skyroost.tscn")
+	if id == "native:thunderdome-arena":
+		return res_exists("res://thunderdome_arena.tscn") and res_exists("res://data/kits/post-apoc.glb") and not is_lfs_pointer("res://data/kits/post-apoc.glb")
 	var data_dir := str(e.get("data_dir", ""))
 	if data_dir == "":
 		return true
@@ -1198,6 +1233,32 @@ static func discover_entries() -> Array:
 					"lfs_hint": "python3 tools/vehicles_pack.py --export-glb %s --out godot/data/vehicles" % vcid,
 					"blurb": str(vcinfo.get("blurb", "Ported vehicle/vessel collection.")),
 				})
+
+	# 6. Every third-party set and rock set in `res://assets/third-party/pieces.json`, opened in the packs' viewer
+	if res_exists("res://third_party_viewer.tscn") and FileAccess.file_exists("res://assets/third-party/pieces.json"):
+		var TPV = load("res://third_party_viewer.gd")
+		for tk: String in TPV.all_keys():
+			var P: Array = TPV.pack_of(tk)
+			var n_ids: int = (TPV.ids_of(tk) as Array).size()
+			var is_rock := tk.begins_with("rocks:")
+			var licensed := not str(P[2]).begins_with("CC")
+			entries.append({
+				"id": "thirdparty:" + tk,
+				"tp_key": tk,
+				"name": str(P[0]),
+				"section": "thirdparty",
+				"source": ("%s · " % P[1] if str(P[1]) != "" else "") + "assets/third-party",
+				"tag": "%d %s · %s" % [n_ids, "rocks" if is_rock else "pieces", "licensed" if licensed else str(P[2])],
+				"scene": "res://third_party_viewer.tscn",
+				"data_dir": "",
+				"records": n_ids,
+				"exists": true,
+				"ready": bool(TPV.present(tk)),
+				"mb": 0.0,
+				"pointers": PackedStringArray(),
+				"lfs_hint": "git submodule update --init godot/assets/third-party/licensed",
+				"blurb": "%s%s: %s." % [str(P[0]), (" by " + str(P[1])) if str(P[1]) != "" else "", str(P[2])],
+			})
 
 	return entries
 

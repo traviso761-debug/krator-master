@@ -14,7 +14,7 @@ A Krator settlement is **core-complete** only when its economy, demographics, na
 | Pillar | Godot Canonical Modules | JS / Shared Source of Truth |
 |---|---|---|
 | **Ethnic Naming & Kinship** | `godot/krator/ksim_names.gd` (`KSimNames`), `godot/tests/names/knames.gd` (`KNames`), `godot/tests/names/names.json` | `core/names/40-names-sim.js`, `core/names/names.json` (`sync_core.py`) |
-| **Pace, Speeds & Diet Params** | `godot/krator/kgame_pace.gd` (`KGamePace`), `godot/krator/kparams.gd` | `core/data/params.json` (`1.65 m/s` One-Pace walk at `1x`) |
+| **Pace, Speeds & Diet Params** | `godot/krator/game_pace.gd` (`KGamePace`), `godot/krator/kparams.gd` | `core/data/params.json`; the town walk is `KGamePace.TOWN_WALK_MPS` (1.43 m/s, the owner's 2026-12-13 rule) |
 | **Embodied 3D NPC Crowd** | `godot/krator/sim_crowd.gd` (`KratorSimCrowd` external pool), `godot/krator/player_avatar.gd` (`KratorPlayerAvatar`), `godot/krator/character/kchar_figure.gd` | `core/charactermodels/` (`KChar.activity`, `mpfb_male`/`mpfb_female`) |
 | **Seating, Talk & Inspection** | `godot/krator/seats.gd` (`KSeats`), `godot/krator/npc_talk.gd` (`KratorNpcTalk`), `godot/krator/selection_status.gd` (`KratorSelectionStatus`) | `core/host/93-host-inspect.js` |
 | **Cargo & Conserved Holds** | `godot/krator/item_catalog.gd` (`KratorItemCatalog`), `godot/krator/caravan_spawner.gd` (`KratorCaravanSpawner`) | `kits/catalog/`, `godot/data/props/trade/` |
@@ -105,11 +105,17 @@ Every person in a core-complete sim—council notables, town & rural citizens, h
 2. **Playable Ground & Flying Mounts (Both Host `[E]` & `F9` Party Mode)**:
    - Register all regional ground AND flying mounts (`br_quetzalcoatlus`, `br_wingclaw_archaeopteryx`, `br_nightwing_bat`, `br_giant_dragonfly`) in `KCombatBestiary.FAUNA` and `KMount.SPECIES` (`"flying": true`, `fly_alt`, `fly_flap`/`fly_soar` gait selection, banking roll).
    - In the Host controller (`mavs_refuge.gd` / `girder.gd`), support `[E]` mount/dismount on `mountable_beasts` with 3rd-person `avatar_rig.sync_mounted(...)`, `Space` takeoff/climb, `Q`/`Ctrl` descent/landing on any deck or terrain, and `WASD + Shift` soaring/galloping.
-3. **Standardized UI & Complete `Shortcuts ▾` Menu**:
+3. **Interaction, Quests, Locks & Loot on the Shared Contract (2026-12-17; `krator/interact/README.md`)**:
+   - A town's [E] things are providers on its host's `KInteract.Picker` or `KInteractable` children, never a new picker; gates read the actor's `KInventory` (strength, lift, an item).
+   - Loot is `KLoot.fill(inv, table, KLoot.seed_of(world, container, i))`: seeded by what it is for, bounded by the inventory, the overflow reported and left in the container (CARGO.md). A quest's money moves through the host's `KMoney` books from `KQuestRun.on_reward`, never minted by the quest; its "carry: N kg of <good>" needs are checked against the inventory's kilograms.
+4. **Standardized UI & Complete `Shortcuts ▾` Menu**:
    - Every keyboard shortcut handled in `_unhandled_input` MUST also be registered via `host_ui.register_shortcut(...)` so it is both discoverable and clickable in `Shortcuts ▾`.
    - Keep `KratorSelectionStatus` non-overlapping below `HostPanel` on all viewport heights.
 
 ---
+- **Bound flight in velocity** (Skyroost's rider, 2026-12-17): fade the outward part of the speed over the last 90 m, push
+  back in, cap the height. Expose `step(dt, in_vec, climb, run)` so a headless test can mount, fly at the wall, climb to the
+  ceiling, land and dismount; check for a floor before putting the rider down beside the mount.
 
 ## 7. Mandatory Verification Gates Before Shipping
 
@@ -121,3 +127,5 @@ Every person in a core-complete sim—council notables, town & rural citizens, h
    - Assert active non-`"idle"` daytime worker clips, staged nomad camp transitions, working elevator roofs/cables, flora keepouts (`0` trees in pens/buildings), and playable flying mount takeoff + dismount.
 3. **Locked Vulkan Forward+ Visual Audit**:
    - Render key daylight, night-occupancy, kraal, river, roost/lift, worker, and flight views under `python tools/harness.py lock --lane rtx '--' ...` and inspect every PNG with `read_file` before committing.
+- **Step the test's clock at `KGamePace.game_min_per_s()`, never a rate of its own**, and print the share of each act's hours
+  people spend at its place. Skyroost passed at 6x while its farmers made 8% of their meals at the game's 20x.

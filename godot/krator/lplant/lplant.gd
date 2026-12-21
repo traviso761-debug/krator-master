@@ -1,0 +1,625 @@
+extends RefCounted
+## KLPLANT: a stochastic, parametric L-system grower for plants, Godot-only (2026-12-15; README.md beside this file).
+##
+## A preset (lplant_presets.gd) is an axiom and rules written as text, in the bracketed L-system notation:
+##   "A(l,r)": [{"p": 0.7, "if": "l > 0.05", "then": "F(l) [ &(38) /(rr(0,360,1)) A(l*0.7) ] /(137.5) A(l*0.9)"}, ...]
+## A successor's arguments are GDScript expressions (Godot's Expression) on the module's parameters, `g` (the generation)
+## and `rnd(k)` / `rr(a, b, k)`: a unit value, and one in [a, b), hashed from (the variant's seed, the generation, the
+## module's index in the string, k) with core/rand's integer hash (tests/rand/krand.gd). No draw depends on how many
+## came before it, so a variant is the same on every machine and in every order it is built.
+##
+## THE TURTLE: F(l) draws a branch segment of l metres, f(l) moves without drawing, + - yaw, & ^ pitch, / \ roll
+## (degrees, default the preset's angle), [ ] push and pop (a child branch), L(s) a leaf card of s metres, $ rolls the
+## turtle so its left axis is level. Other letters are apices: they draw nothing (the preset's `end` rules map them to
+## leaves once growth stops). Tropism bends each F toward the preset's `tropism` vector.
+##
+## THE MESH: every branch is one swept tube (rings on parallel-transported frames, shared between segments, so a bough
+## is round and continuous, not a stack of planks); radii follow the pipe model from the tips down (r^e = sum of the
+## children's), so a stem tapers as it forks. A child branch starts sunk in its parent. Leaves are V-folded cards.
+##
+## WHAT THE SHADER READS (shaders/realistic_tree.gdshader): COLOR exactly (1, 0, 0) on wood; on a leaf R = 0, G = its
+## wind and back-scattering weight, B = its atlas cell / 8. UV.y rises up the mesh: along a branch in metres over the
+## bark's tile, from 0 at a card's base to 1 at its tip.
+##
+## BOUNDS: at most `max_gen` rewrites and `max_modules` modules (rewriting stops at the cap), and every variant reports
+## its build time; lplant_test.gd holds a budget on both and on the triangles.
+
+const KRand := preload("res://tests/rand/krand.gd")
+
+const TURTLE := "Ff+-&^/\\[]L$!"
+
+
+## the hashed draws an expression may call (Expression's base instance)
+class Draw:
+	extends RefCounted
+	var seed := 0
+	var gen := 0
+	var idx := 0
+
+	func rnd(k: int) -> float:
+		return KRand.unit(KRand.hash_ints(seed, [gen, idx, k]))
+
+	func rr(a: float, b: float, k: int) -> float:
+		return a + (b - a) * rnd(k)
+
+
+## one compiled successor module: its symbol and its argument expressions
+class Succ:
+	extends RefCounted
+	var sym := ""
+	var args: Array = []          # Expression
+
+
+## a compiled rule: its predecessor's parameter names, a condition, a weight, the successor
+class Rule:
+	extends RefCounted
+	var names: PackedStringArray = []
+	var cond: Expression = null
+	var p := 1.0
+	var succ: Array = []          # Succ
+
+
+var preset: Dictionary = {}
+var rules := {}                     # symbol -> Array of Rule
+var end_rules := {}                 # symbol -> Array of Rule (applied once, after the last generation)
+var errors: PackedStringArray = []
+
+
+func _init(p_preset: Dictionary) -> void:
+	preset = p_preset
+	rules = _compile_table(preset.get("rules", {}))
+	end_rules = _compile_table(preset.get("end", {}))
+
+
+func _compile_table(tbl: Dictionary) -> Dictionary:
+	var out := {}
+	for head_v: Variant in tbl.keys():
+		var head := str(head_v).strip_edges()
+		var sym := head.substr(0, 1)
+		var names := PackedStringArray()
+		var lp := head.find("(")
+		if lp >= 0:
+			for nm: String in head.substr(lp + 1, head.rfind(")") - lp - 1).split(",", false):
+				names.append(nm.strip_edges())
+		var inputs := PackedStringArray(names)
+		inputs.append("g")
+		var alts: Array = []
+		var defs: Variant = tbl[head_v]
+		if defs is String:
+			defs = [{"then": defs}]
+		for d_v: Variant in (defs as Array):
+			var d: Dictionary = d_v
+			var r := Rule.new()
+			r.names = names
+			r.p = float(d.get("p", 1.0))
+			if d.has("if"):
+				r.cond = _expr(str(d["if"]), inputs)
+			r.succ = _parse_succ(str(d["then"]), inputs)
+			alts.append(r)
+		out[sym] = alts
+	return out
+
+
+func _expr(text: String, inputs: PackedStringArray) -> Expression:
+	var e := Expression.new()
+	if e.parse(text, inputs) != OK:
+		errors.append("%s: %s" % [text, e.get_error_text()])
+		return null
+	return e
+
+
+## "F(l) [ &(30) A(l*0.8, r) ]" -> Succ modules; arguments split at their top-level commas
+func _parse_succ(text: String, inputs: PackedStringArray) -> Array:
+	var out: Array = []
+	var i := 0
+	var n := text.length()
+	while i < n:
+		var c := text[i]
+		i += 1
+		if c == " " or c == "\t" or c == "\n":
+			continue
+		var s := Succ.new()
+		s.sym = c
+		if i < n and text[i] == "(":
+			var depth := 0
+			var start := i + 1
+			var j := i
+			while j < n:
+				var cj := text[j]
+				if cj == "(":
+					depth += 1
+				elif cj == ")":
+					depth -= 1
+					if depth == 0:
+						break
+				elif cj == "," and depth == 1:
+					s.args.append(_expr(text.substr(start, j - start), inputs))
+					start = j + 1
+				j += 1
+			s.args.append(_expr(text.substr(start, j - start), inputs))
+			i = j + 1
+		out.append(s)
+	return out
+
+
+## the axiom and the rules rewritten `max_gen` times (fewer if the string reaches `max_modules`): an Array of
+## [symbol, PackedFloat32Array]
+func derive(seed: int) -> Array:
+	var cur: Array = []
+	var dr := Draw.new()
+	dr.seed = seed
+	dr.gen = -1
+	var ax := _parse_succ(str(preset["axiom"]), PackedStringArray(["g"]))
+	cur = _expand(ax, PackedFloat32Array(), dr, PackedStringArray())
+	var max_gen := int(preset.get("max_gen", 5))
+	var cap := int(preset.get("max_modules", 12000))
+	for g in range(max_gen):
+		dr.gen = g
+		var nxt := _rewrite(cur, rules, dr, cap, false)
+		if nxt.is_empty():
+			break
+		cur = nxt
+	dr.gen = 1000
+	var fin := _rewrite(cur, end_rules, dr, cap * 4, true)
+	return fin if not fin.is_empty() else cur
+
+
+## one parallel rewrite; an empty result means the cap was reached (the caller keeps the last string)
+func _rewrite(cur: Array, tbl: Dictionary, dr: Draw, cap: int, keep_same: bool) -> Array:
+	var out: Array = []
+	var changed := false
+	for idx in range(cur.size()):
+		var m: Array = cur[idx]
+		var sym: String = m[0]
+		if not tbl.has(sym):
+			out.append(m)
+			continue
+		dr.idx = idx
+		var prm: PackedFloat32Array = m[1]
+		var alts: Array = tbl[sym]
+		var r := _choose(alts, prm, dr)
+		if r == null:
+			out.append(m)
+			continue
+		changed = true
+		out.append_array(_expand(r.succ, prm, dr, r.names))
+		if out.size() > cap:
+			return []
+	return out if changed or keep_same else []
+
+
+func _inputs(prm: PackedFloat32Array, names: PackedStringArray, g: int) -> Array:
+	var a: Array = []
+	for k in range(names.size()):
+		a.append(float(prm[k]) if k < prm.size() else 0.0)
+	a.append(float(g))
+	return a
+
+
+func _choose(alts: Array, prm: PackedFloat32Array, dr: Draw) -> Rule:
+	var ok: Array = []
+	var tot := 0.0
+	for r_v: Variant in alts:
+		var r: Rule = r_v
+		if r.cond != null:
+			var v: Variant = r.cond.execute(_inputs(prm, r.names, dr.gen), dr)
+			if not bool(v):
+				continue
+		ok.append(r)
+		tot += r.p
+	if ok.is_empty():
+		return null
+	if ok.size() == 1:
+		return ok[0]
+	var u := dr.rr(0.0, tot, 9001)
+	for r_v: Variant in ok:
+		var r: Rule = r_v
+		u -= r.p
+		if u <= 0.0:
+			return r
+	return ok[ok.size() - 1]
+
+
+func _expand(succ: Array, prm: PackedFloat32Array, dr: Draw, names: PackedStringArray) -> Array:
+	var out: Array = []
+	var ins := _inputs(prm, names, dr.gen)
+	for s_v: Variant in succ:
+		var s: Succ = s_v
+		var a := PackedFloat32Array()
+		for e_v: Variant in s.args:
+			var e: Expression = e_v
+			if e == null:
+				a.append(0.0)
+				continue
+			a.append(float(e.execute(ins, dr)))
+		out.append([s.sym, a])
+	return out
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# THE TURTLE: the string read into branches (chains of points) and leaves
+
+
+## {branches: Array of {pts: PackedVector3Array, up0: Vector3, parent: int, at: int}, leaves: Array of {p, h, u, s, o}}
+func interpret(str_: Array) -> Dictionary:
+	var ang := float(preset.get("angle", 30.0))
+	var trop: Vector3 = preset.get("tropism", Vector3.ZERO)
+	var trop_e := float(preset.get("tropism_e", 0.0))
+	var pos := Vector3.ZERO
+	var H := Vector3.UP
+	var L := Vector3.LEFT
+	var U := Vector3.BACK
+	var order := 0
+	var branches: Array = [{"pts": PackedVector3Array([Vector3.ZERO]), "up0": U, "parent": -1, "at": 0, "o": 0}]
+	var cur := 0
+	var stack: Array = []
+	var leaves: Array = []
+	for m_v: Variant in str_:
+		var m: Array = m_v
+		var c: String = m[0]
+		var a: PackedFloat32Array = m[1]
+		var v := float(a[0]) if a.size() > 0 else ang
+		match c:
+			"F", "f":
+				var l := float(a[0]) if a.size() > 0 else 1.0
+				if trop_e != 0.0 and trop != Vector3.ZERO:
+					var ax := H.cross(trop)
+					var amt := trop_e * ax.length()
+					if ax.length() > 1e-6 and amt != 0.0:
+						var q := Basis(ax.normalized(), amt)
+						H = (q * H).normalized()
+						L = (q * L).normalized()
+						U = H.cross(L).normalized()
+						L = U.cross(H).normalized()
+				pos += H * l
+				if c == "F":
+					# a packed array is a value: append to it and store it back
+					var b: Dictionary = branches[cur]
+					var bp: PackedVector3Array = b["pts"]
+					bp.append(pos)
+					b["pts"] = bp
+				else:
+					# a move ends the chain: the branch goes on from a new start
+					branches.append({"pts": PackedVector3Array([pos]), "up0": U, "parent": cur, "at": (branches[cur]["pts"] as PackedVector3Array).size() - 1, "o": order})
+					cur = branches.size() - 1
+			"+", "-":
+				var q := Basis(U, deg_to_rad(v if c == "+" else -v))
+				H = (q * H).normalized()
+				L = (q * L).normalized()
+			"&", "^":
+				var q := Basis(L, deg_to_rad(v if c == "&" else -v))
+				H = (q * H).normalized()
+				U = (q * U).normalized()
+			"/", "\\":
+				var q := Basis(H, deg_to_rad(v if c == "/" else -v))
+				L = (q * L).normalized()
+				U = (q * U).normalized()
+			"$":
+				var nl := Vector3.UP.cross(H)
+				if nl.length() > 1e-4:
+					L = nl.normalized()
+					U = H.cross(L).normalized()
+			"[":
+				stack.append([pos, H, L, U, cur, order])
+				order += 1
+				branches.append({"pts": PackedVector3Array([pos]), "up0": U, "parent": cur, "at": (branches[cur]["pts"] as PackedVector3Array).size() - 1, "o": order})
+				cur = branches.size() - 1
+			"]":
+				if stack.is_empty():
+					continue
+				var s: Array = stack.pop_back()
+				pos = s[0]
+				H = s[1]
+				L = s[2]
+				U = s[3]
+				cur = s[4]
+				order = s[5]
+			"L":
+				leaves.append({"p": pos, "h": H, "u": U, "s": float(a[0]) if a.size() > 0 else 0.2, "o": order,
+					"b": cur, "at": (branches[cur]["pts"] as PackedVector3Array).size() - 1})
+	return {"branches": branches, "leaves": leaves}
+
+
+## pipe-model radii at every point of every branch: r = r_tip * n^(1/e), n the tips at or beyond the point
+func radii(T: Dictionary) -> Array:
+	var br: Array = T["branches"]
+	var r_tip := float(preset.get("r_tip", 0.004))
+	var e := float(preset.get("pipe_e", 2.4))
+	var r_max := float(preset.get("r_max", 1.0))
+	var kids: Array = []
+	kids.resize(br.size())
+	for i in range(br.size()):
+		kids[i] = []
+	for i in range(br.size()):
+		var p := int(br[i]["parent"])
+		if p >= 0:
+			(kids[p] as Array).append(i)
+	var tips := PackedFloat32Array()
+	tips.resize(br.size())
+	# children always come after their parent: tips summed from the last branch back
+	for i in range(br.size() - 1, -1, -1):
+		var n := 1.0
+		for k_v: Variant in (kids[i] as Array):
+			n += tips[int(k_v)]
+		tips[i] = n
+	var out: Array = []
+	for i in range(br.size()):
+		var pts: PackedVector3Array = br[i]["pts"]
+		var at_n := PackedFloat32Array()
+		at_n.resize(pts.size())
+		for j in range(pts.size()):
+			at_n[j] = 1.0
+		for k_v: Variant in (kids[i] as Array):
+			var k := int(k_v)
+			var at := int(br[k]["at"])
+			# a child forking at point `at` thickens every point up to it
+			for j in range(mini(at + 1, pts.size())):
+				at_n[j] += tips[k]
+		var rr := PackedFloat32Array()
+		rr.resize(pts.size())
+		for j in range(pts.size()):
+			rr[j] = minf(r_max, r_tip * pow(at_n[j], 1.0 / e))
+		out.append(rr)
+	return out
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# THE MESH
+
+
+class Buf:
+	extends RefCounted
+	var v := PackedVector3Array()
+	var n := PackedVector3Array()
+	var uv := PackedVector2Array()
+	var c := PackedColorArray()
+	var idx := PackedInt32Array()
+
+	## stored as given: callers wind Godot's front faces clockwise, (b - a) x (c - a) pointing away from the normal
+	func tri(a: int, b: int, cc: int) -> void:
+		idx.append(a)
+		idx.append(b)
+		idx.append(cc)
+
+	func append_buf(o: Buf, xf: Transform3D) -> void:
+		var base := v.size()
+		var bs := xf.basis
+		for i in range(o.v.size()):
+			v.append(xf * o.v[i])
+			n.append((bs * o.n[i]).normalized())
+		uv.append_array(o.uv)
+		c.append_array(o.c)
+		for i in range(o.idx.size()):
+			idx.append(o.idx[i] + base)
+
+	func tris() -> int:
+		return idx.size() / 3
+
+	func to_mesh() -> ArrayMesh:
+		var am := ArrayMesh.new()
+		if idx.is_empty():
+			return am
+		var arr := []
+		arr.resize(Mesh.ARRAY_MAX)
+		arr[Mesh.ARRAY_VERTEX] = v
+		arr[Mesh.ARRAY_NORMAL] = n
+		arr[Mesh.ARRAY_TEX_UV] = uv
+		arr[Mesh.ARRAY_COLOR] = c
+		arr[Mesh.ARRAY_INDEX] = idx
+		am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+		return am
+
+
+## a LOD level's cut: the thinnest wood drawn, the sides of a ring by radius, and the share of the leaves kept (each
+## kept card grows by 1/sqrt(share), so the crown keeps its cover)
+const LODS := [
+	{"r_min": 0.0, "sides": [[0.05, 7], [0.014, 5], [0.0, 3]], "leaf_keep": 1.0},
+	{"r_min": 0.0065, "sides": [[0.08, 5], [0.0, 3]], "leaf_keep": 0.45},
+	{"r_min": 0.014, "sides": [[0.0, 3]], "leaf_keep": 0.16},
+]
+
+
+func _sides(r: float, tbl: Array) -> int:
+	for e_v: Variant in tbl:
+		var e: Array = e_v
+		if r >= float(e[0]):
+			return int(e[1])
+	return 3
+
+
+## the wood of a tree as one tube per branch (radii from radii()); UV.x round the ring in bark tiles, UV.y up the
+## branch in metres over the tile (continuing its parent's at the fork); COLOR (1, 0, 0)
+func wood(T: Dictionary, R: Array, lod: Dictionary, buf: Buf) -> void:
+	var br: Array = T["branches"]
+	var tile := float(preset.get("bark_tile", 1.5))
+	var trunk_c := Color(1.0, 0.0, 0.0, 1.0)
+	var v_at: Array = []
+	v_at.resize(br.size())
+	for i in range(br.size()):
+		var b: Dictionary = br[i]
+		var pts: PackedVector3Array = b["pts"]
+		var rr: PackedFloat32Array = R[i]
+		var p_i := int(b["parent"])
+		var v0 := 0.0
+		if p_i >= 0 and v_at[p_i] != null:
+			var pv: PackedFloat32Array = v_at[p_i]
+			v0 = pv[mini(int(b["at"]), pv.size() - 1)]
+		var vs := PackedFloat32Array()
+		vs.resize(pts.size())
+		var acc := v0
+		for j in range(pts.size()):
+			if j > 0:
+				acc += pts[j].distance_to(pts[j - 1]) / tile
+			vs[j] = acc
+		v_at[i] = vs
+		if pts.size() < 2 or rr[0] < float(lod["r_min"]):
+			continue
+		var start := pts.duplicate()
+		var rad := rr.duplicate()
+		# the tip closes to a fine point; a child's first ring sinks into its parent along its own heading
+		rad[rad.size() - 1] = rad[rad.size() - 1] * 0.35
+		if p_i >= 0:
+			var pr: PackedFloat32Array = R[p_i]
+			var pr_r := pr[mini(int(b["at"]), pr.size() - 1)]
+			var d0 := (start[1] - start[0])
+			var sl := d0.length()
+			if sl > 1e-5:
+				start[0] = start[0] - d0 / sl * minf(pr_r * 0.8, sl * 0.4)
+		var sides := _sides(rad[0], lod["sides"])
+		# whole tiles round the ring, so the bark meets itself at the seam
+		var circ_tiles := maxf(1.0, roundf(TAU * rad[0] / tile))
+		var tan_prev := (start[1] - start[0]).normalized()
+		var nrm: Vector3 = (b["up0"] as Vector3)
+		nrm = (nrm - tan_prev * nrm.dot(tan_prev))
+		if nrm.length() < 1e-4:
+			nrm = tan_prev.cross(Vector3.RIGHT if absf(tan_prev.x) < 0.9 else Vector3.FORWARD)
+		nrm = nrm.normalized()
+		var ring0 := buf.v.size()
+		for j in range(start.size()):
+			var tg: Vector3
+			if j == 0:
+				tg = (start[1] - start[0]).normalized()
+			elif j == start.size() - 1:
+				tg = (start[j] - start[j - 1]).normalized()
+			else:
+				tg = ((start[j] - start[j - 1]).normalized() + (start[j + 1] - start[j]).normalized()).normalized()
+			if tg.length() < 1e-4:
+				tg = tan_prev
+			# parallel transport: turn the previous frame's normal by the turn of the tangent
+			var ax := tan_prev.cross(tg)
+			if ax.length() > 1e-6:
+				nrm = Basis(ax.normalized(), tan_prev.angle_to(tg)) * nrm
+			nrm = (nrm - tg * nrm.dot(tg)).normalized()
+			tan_prev = tg
+			var bn := tg.cross(nrm).normalized()
+			for k in range(sides + 1):
+				var t := float(k) / float(sides)
+				var an := t * TAU
+				var d := nrm * cos(an) + bn * sin(an)
+				buf.v.append(start[j] + d * rad[j])
+				buf.n.append(d)
+				buf.uv.append(Vector2(t * circ_tiles, vs[j]))
+				buf.c.append(trunk_c)
+		var row := sides + 1
+		for j in range(start.size() - 1):
+			for k in range(sides):
+				var a := ring0 + j * row + k
+				var b2 := a + 1
+				var c2 := a + row
+				var d2 := c2 + 1
+				# outward-facing quads, clockwise seen from outside
+				buf.tri(a, c2, b2)
+				buf.tri(b2, c2, d2)
+
+
+## the leaf cards: each a V-folded quad (4 triangles), its base at the twig, its axis the twig's heading lifted toward
+## the light and out of the crown, rolled at random round it; normals half the card's, half the crown's sphere
+func leaves(T: Dictionary, seed: int, lod: Dictionary, centre: Vector3, buf: Buf) -> void:
+	var lv: Array = T["leaves"]
+	var keep := float(lod["leaf_keep"])
+	var grow := 1.0 / sqrt(keep)
+	var lift := float(preset.get("leaf_lift", 0.35))
+	var spread := float(preset.get("leaf_out", 0.3))
+	var fold := float(preset.get("leaf_fold", 0.12))
+	var cells := int(preset.get("leaf_cells", 9))
+	var w_k := float(preset.get("leaf_aspect", 0.8))
+	var sph_k := float(preset.get("leaf_sphere_n", 0.5))
+	for i in range(lv.size()):
+		if KRand.unit(KRand.hash_ints(seed, [77, i])) >= keep:
+			continue
+		var f: Dictionary = lv[i]
+		var p: Vector3 = f["p"]
+		var h: Vector3 = f["h"]
+		var out := p - centre
+		out.y = 0.0
+		out = out.normalized() if out.length() > 1e-4 else Vector3.ZERO
+		var D := (h + Vector3.UP * lift + out * spread).normalized()
+		var side := D.cross(Vector3.UP)
+		if side.length() < 1e-3:
+			side = D.cross(Vector3.RIGHT)
+		side = side.normalized()
+		var roll := (KRand.unit(KRand.hash_ints(seed, [78, i])) - 0.5) * PI * 1.1
+		side = Basis(D, roll) * side
+		var cn := side.cross(D).normalized()
+		if cn.dot(out + Vector3.UP * 0.5) < 0.0:
+			# mirrored, so the wound front face is still the one the normal leaves
+			side = -side
+			cn = -cn
+		var s := float(f["s"]) * grow * (0.8 + 0.4 * KRand.unit(KRand.hash_ints(seed, [79, i])))
+		var w := s * w_k
+		var base := p - D * s * 0.06
+		var cell := int(KRand.unit(KRand.hash_ints(seed, [80, i])) * float(cells)) % cells
+		var g := clampf(0.55 + 0.12 * float(int(f["o"])) + 0.2 * KRand.unit(KRand.hash_ints(seed, [81, i])), 0.0, 1.0)
+		var col := Color(0.0, g, float(cell) / 8.0, 1.0)
+		var i0 := buf.v.size()
+		# columns: left, middle (pushed out along the card's normal: the fold), right; rows: base, tip (drooping)
+		for row in range(2):
+			for col_i in range(3):
+				var x := float(col_i) / 2.0
+				var y := float(row)
+				var q := base + side * (x - 0.5) * w + D * (y * s)
+				if col_i == 1:
+					q += cn * fold * s
+				if row == 1:
+					q += Vector3.DOWN * s * 0.12
+				var sph := (q - centre).normalized()
+				buf.v.append(q)
+				buf.n.append((cn * (1.0 - sph_k) + sph * sph_k).normalized())
+				buf.uv.append(Vector2(x, y))
+				buf.c.append(col)
+		buf.tri(i0, i0 + 3, i0 + 1)
+		buf.tri(i0 + 1, i0 + 3, i0 + 4)
+		buf.tri(i0 + 1, i0 + 4, i0 + 2)
+		buf.tri(i0 + 2, i0 + 4, i0 + 5)
+
+
+## the crown's centre and reach (the shader's leaf_center_position and distance_from_center_factor)
+static func crown_of(T: Dictionary) -> Dictionary:
+	var lv: Array = T["leaves"]
+	if lv.is_empty():
+		return {"centre": Vector3(0.0, 0.5, 0.0), "radius": 1.0}
+	var c := Vector3.ZERO
+	for f_v: Variant in lv:
+		c += (f_v as Dictionary)["p"]
+	c /= float(lv.size())
+	var ds := PackedFloat32Array()
+	for f_v: Variant in lv:
+		ds.append(((f_v as Dictionary)["p"] as Vector3).distance_to(c))
+	ds.sort()
+	return {"centre": c, "radius": maxf(0.05, ds[int(ds.size() * 0.9) - 1 if ds.size() > 1 else 0])}
+
+
+## one variant, every LOD: {meshes: [ArrayMesh], tris: [int], centre, radius, height, ms, modules, leaves}
+func build(seed: int, lods: int = 3) -> Dictionary:
+	var t0 := Time.get_ticks_usec()
+	var s := derive(seed)
+	var T := interpret(s)
+	var R := radii(T)
+	var cr := crown_of(T)
+	var meshes: Array = []
+	var tris: Array = []
+	var top := 0.0
+	for b_v: Variant in (T["branches"] as Array):
+		for p in ((b_v as Dictionary)["pts"] as PackedVector3Array):
+			top = maxf(top, p.y)
+	for li in range(mini(lods, LODS.size())):
+		var buf := Buf.new()
+		wood(T, R, LODS[li], buf)
+		leaves(T, seed, LODS[li], cr["centre"], buf)
+		meshes.append(buf.to_mesh())
+		tris.append(buf.tris())
+	return {"meshes": meshes, "tris": tris, "centre": cr["centre"], "radius": cr["radius"], "height": top,
+		"ms": float(Time.get_ticks_usec() - t0) / 1000.0, "modules": s.size(), "leaves": (T["leaves"] as Array).size(),
+		"branches": (T["branches"] as Array).size()}
+
+
+## the raw parts of one variant (for grafting onto a host: lplant_graft.gd), LOD 0 only, as a Buf
+func build_buf(seed: int, lod: int = 0) -> Dictionary:
+	var s := derive(seed)
+	var T := interpret(s)
+	var R := radii(T)
+	var cr := crown_of(T)
+	var buf := Buf.new()
+	wood(T, R, LODS[lod], buf)
+	leaves(T, seed, LODS[lod], cr["centre"], buf)
+	return {"buf": buf, "centre": cr["centre"], "radius": cr["radius"]}

@@ -10,6 +10,7 @@ extends SceneTree
 const XaFurnish := preload("res://xanadu/xa_furnish.gd")
 const XaRooms := preload("res://xanadu/xa_rooms.gd")
 const ErTown := preload("res://erewhon/er_town.gd")
+const EsInteriors := preload("res://esper/es_interiors.gd")
 
 var fails := 0
 var passes := 0
@@ -57,8 +58,8 @@ func check_room(rr: Array, ib: Array, x1: float, z1: float, doors: Array, D: Dic
 				c_outside += 1
 		elif u - hu < float(ib[0]) - 0.01 or u + hu > x1 + 0.01 or v - hv < float(ib[2]) - 0.01 or v + hv > z1 + 0.01:
 			c_outside += 1
-		if str(r["key"]) in XaFurnish.RUGS:
-			continue
+		if str(r["key"]) in XaFurnish.RUGS or r.has("layer"):
+			continue   # (a rug is walked on; a table-top set or a hung lantern stands over the floor's pieces)
 		for b_v: Variant in boxes:
 			var b: Array = b_v
 			if absf(u - float(b[0])) < hu + float(b[2]) - 0.01 and absf(v - float(b[1])) < hv + float(b[3]) - 0.01:
@@ -68,6 +69,200 @@ func check_room(rr: Array, ib: Array, x1: float, z1: float, doors: Array, D: Dic
 			if absf(u - float(d[0])) < hu + float(d[2]) - 0.01 and absf(v - float(d[1])) < hv + float(d[3]) - 0.01:
 				c_on_doors += 1
 		boxes.append([u, v, hu, hv])
+
+
+## floor pieces standing in a composed room's walking line (the door's middle to the focus's front edge), the focus aside
+static func _in_aisle(recs: Array, room: Dictionary, D: Dictionary, half: float) -> int:
+	var ib: Array = room["box"]
+	var uc := (float(ib[0]) + float(ib[3])) * 0.5
+	var focus: Dictionary = recs[0]
+	var v_focus := float(focus["v"]) + XaFurnish._half(D, str(focus["key"]), int(focus["q"])).y
+	var n := 0
+	for r_v: Variant in recs.slice(1):
+		var r: Dictionary = r_v
+		if r.has("layer") or str(r["key"]) in XaFurnish.RUGS:
+			continue
+		var h := XaFurnish._half(D, str(r["key"]), int(r["q"]))
+		if absf(float(r["u"]) - uc) < h.x + half - 0.01 and float(r["v"]) + h.y > v_focus + 0.01:
+			n += 1
+	return n
+
+
+## the composed teahouses (asset-pack study B): groups round hosts, a seeded layout, sets on the tables, lanterns hung, the
+## walking line clear, lamps at the packs' density
+func _check_teahouses(lots: Array, D: Dictionary) -> void:
+	var seen := {}
+	var n := 0
+	var bad: Array = []
+	var aisle_hits := 0
+	var kit_hits := 0
+	var turned := 0
+	var square_ok := true
+	var lamps_per_100 := INF
+	for L_v: Variant in lots:
+		var L: Dictionary = L_v
+		if str(L["key"]) != "xa_teahouse":
+			continue
+		n += 1
+		var fp: Dictionary = XaFurnish.plan_lot(L)
+		var rr: Array = fp["records"]
+		if not fp.has("lamps"):
+			bad.append("%s not composed" % L["id"])
+			continue
+		var room: Dictionary = fp["room"]
+		seen["%s/%s" % [room["layout"], room["mirror"]]] = true
+		var hosts := rr.filter(func(r: Dictionary) -> bool: return str(r["key"]) == "xanadu_caravan_folding_tea_table").size()
+		var hung := rr.filter(func(r: Dictionary) -> bool: return str(r.get("layer", "")) == "ceiling")
+		var tops := 0
+		for r_v: Variant in rr:
+			var r: Dictionary = r_v
+			if str(r.get("layer", "")) == "surface":
+				tops += 1
+		# the kit's bays dressed (tea laid on two at least), two tea tables in the middle strip, six lanterns at least
+		if hosts < 2 or hung.size() < 6 or tops < 2 or not (fp["dropped"] as Array).is_empty():
+			bad.append("%s hosts=%d hung=%d dressed=%d dropped=%s" % [L["id"], hosts, hung.size(), tops, str(fp["dropped"])])
+		for hr_v: Variant in hung:
+			var hr: Dictionary = hr_v
+			if float(hr["y_local"]) < float((room["box"] as Array)[1]) + 1.74:
+				bad.append("%s lantern low" % L["id"])
+		aisle_hits += _in_aisle(rr, room, D, 0.85)
+		# no floor piece (a rug neither) on the kit's own daises, mats or columns
+		for r_v: Variant in rr:
+			var r: Dictionary = r_v
+			if r.has("layer"):
+				continue
+			var h := XaFurnish._half(D, str(r["key"]), int(r["q"]))
+			for k_v: Variant in (XaFurnish.KIT_TAKEN["xa_teahouse"] as Array):
+				var k: Array = k_v
+				if float(r["u"]) + h.x > float(k[0]) + 0.01 and float(r["u"]) - h.x < float(k[2]) - 0.01 \
+						and float(r["v"]) + h.y > float(k[1]) + 0.01 and float(r["v"]) - h.y < float(k[3]) - 0.01:
+					kit_hits += 1
+		var lry := float(L.get("ry", 0.0))
+		for r_v: Variant in rr:
+			var r: Dictionary = r_v
+			var off := fposmod(float(r["ry"]) - lry, PI * 0.5)
+			var is_square := off < 1e-4 or off > PI * 0.5 - 1e-4
+			if not is_square and str(r.get("layer", "")) != "ceiling":
+				turned += 1
+				if not str(r["key"]) in ["xanadu_court_floor_cushions", "xanadu_common_stool"]:
+					square_ok = false
+		var ib: Array = room["box"]
+		var area := (float(ib[3]) - float(ib[0])) * (float(ib[5]) - float(ib[2]))
+		lamps_per_100 = minf(lamps_per_100, float((fp["lamps"] as Array).size()) * 100.0 / area)
+	ok("Teahouses composed: the kit's bays dressed, two strip groups, six lanterns or more hung over 1.75 m, nothing dropped",
+		n >= 4 and bad.is_empty(), "teahouses=%d bad=%s" % [n, str(bad)])
+	ok("Teahouses: the walking line from the door to the focus is clear", aisle_hits == 0, "pieces in it=%d" % aisle_hits)
+	ok("Teahouses: no floor piece on the kit's own daises, mats or columns", kit_hits == 0, "on them=%d" % kit_hits)
+	ok("Teahouses: two layouts or mirrors among the town's four (seeded by the lot's id)", seen.size() >= 2, str(seen.keys()))
+	ok("Teahouses: loose pieces turned a few degrees, every other piece square", turned >= 6 and square_ok, "turned=%d" % turned)
+	ok("Teahouses: lamps at the packs' density (6 or more a 100 m2)", lamps_per_100 >= 6.0, "least=%.1f" % lamps_per_100)
+	# the walking-line check catches a piece set in the line (a fault put in, then taken out)
+	for L_v: Variant in lots:
+		var L: Dictionary = L_v
+		if str(L["key"]) == "xa_teahouse":
+			var fp: Dictionary = XaFurnish.plan_lot(L)
+			var rr: Array = (fp["records"] as Array).duplicate()
+			var ib: Array = fp["room"]["box"]
+			rr.append({"key": "xanadu_common_stool", "u": (float(ib[0]) + float(ib[3])) * 0.5, "v": float(ib[5]) - 1.0, "q": 0})
+			ok("Teahouses: the walking-line check sees a stool put in the line", _in_aisle(rr, fp["room"], D, 0.85) == 1)
+			break
+
+
+## Job C: the dressed avenue (XaFurnish.STREET_ROWS, the square's rings, M1's groups)
+func _check_street(lots: Array, ways: Array) -> void:
+	var spots: Array = [Vector2(-10, 38), Vector2(10, 38), Vector2(-12, 48), Vector2(12, 48), Vector2(0, 52), Vector2(0, 34)]
+	var st: Dictionary = XaFurnish.plan_streets(lots, FlatGround.new(), Vector2(0, 42), Vector2(-320, 145), spots, ways,
+		XaFurnish.STREET_WAYS)
+	var recs: Array = st["records"]
+	var fronts: Array = st["fronts"]
+	ok("The avenue's fronts dressed: the bazaar rows, the corner cafe, the teahouses", fronts.size() >= 5,
+		"fronts=%s" % str(fronts.map(func(f: Dictionary) -> String: return "%s %.1f" % [f["id"], f["gap"]])))
+	# the measure: pieces a side in 10 m along the avenue (x 0, z -30 to 150) within 45 m of its line, the stalls'
+	# parts and the hung lanterns counted once each, the goods not (they are the sim's)
+	var per := {"W": 0, "E": 0}
+	var bands := {}
+	for r_v: Variant in recs:
+		var r: Dictionary = r_v
+		if absf(float(r["x"])) < 45.0 and float(r["z"]) >= -30.0 and float(r["z"]) < 150.0:
+			per["W" if float(r["x"]) < 0.0 else "E"] += 1
+			bands[str(r.get("band", "?"))] = int(bands.get(str(r.get("band", "?")), 0)) + 1
+	var p10 := float(per["W"] + per["E"]) / 36.0
+	ok("The avenue carries at least 2.2 pieces in 10 m of a side (the packs' least; it carried 1)", p10 >= 2.2,
+		"per10m=%.2f W=%d E=%d bands=%s skipped=%d" % [p10, per["W"], per["E"], str(bands), (st["skipped"] as Array).size()])
+	# clear: no front piece on another lot or a way, none on a door's line or the sim's spots before a front
+	var on_lot := 0
+	var on_way := 0
+	var on_door := 0
+	var by_id := {}
+	for L_v: Variant in lots:
+		by_id[str(L_v["id"])] = L_v
+	for r_v: Variant in recs:
+		var r: Dictionary = r_v
+		var b := str(r.get("band", ""))
+		if not b in ["wall", "front", "stall", "kerb"]:
+			continue
+		var p := Vector2(float(r["x"]), float(r["z"]))
+		for L_v: Variant in lots:
+			if XaFurnish._in_lot(L_v, p.x, p.y, -0.05):
+				on_lot += 1
+		for W_v: Variant in ways:
+			if p.distance_to(XaFurnish._way_nearest(W_v, p)) < float(W_v["w"]) * 0.5:
+				on_way += 1
+		var L: Dictionary = by_id.get(str(r["room"]), {})
+		if not L.is_empty():
+			var ry := float(L["ry"])
+			var dx := p.x - float(L["x"])
+			var dz := p.y - float(L["z"])
+			var u := dx * cos(ry) - dz * sin(ry)
+			var v := dx * sin(ry) + dz * cos(ry) - float(L["d"]) * 0.5
+			if absf(u) < XaFurnish.DOOR_LINE - 0.3 or (v > 1.5 and v < 2.9 and absf(u) < 4.3):
+				on_door += 1
+	ok("The street's pieces stand off the lots, the ways, the doors' lines and the sim's spots",
+		on_lot == 0 and on_way == 0 and on_door == 0, "on_lot=%d on_way=%d on_door=%d" % [on_lot, on_way, on_door])
+	var near_spot := 0
+	for r_v: Variant in recs:
+		for k_v: Variant in spots:
+			if Vector2(float(r_v["x"]), float(r_v["z"])).distance_to(k_v) < 0.8:
+				near_spot += 1
+	ok("The square's sim spots kept clear", near_spot == 0, "near=%d" % near_spot)
+	# over head: signs in the Xanadu hand, no board alike within sight; every post's lantern has its lamp
+	var signs: Array = recs.filter(func(r: Dictionary) -> bool: return str(r["key"]).begins_with("xanadu_shop_sign_"))
+	var twins := 0
+	for i in range(signs.size()):
+		for j in range(i + 1, signs.size()):
+			if signs[i]["key"] == signs[j]["key"] and Vector2(signs[i]["x"], signs[i]["z"]).distance_to(Vector2(signs[j]["x"], signs[j]["z"])) < XaFurnish.SIGN_SIGHT:
+				twins += 1
+	var lanterns: Array = recs.filter(func(r: Dictionary) -> bool: return r["key"] == "xaset_post_lantern")
+	ok("Hung signs on the shops and teahouses, none alike within sight", signs.size() >= 4 and twins == 0,
+		"signs=%s twins=%d" % [str(signs.map(func(r: Dictionary) -> String: return str(r["key"]).trim_prefix("xanadu_shop_sign_"))), twins])
+	ok("Every post's lantern lights by night through the pool", lanterns.size() >= 8 and (st["lamps"] as Array).size() == lanterns.size()
+		and lanterns.all(func(r: Dictionary) -> bool: return r["when"] == "night"), "lanterns=%d lamps=%d" % [lanterns.size(), (st["lamps"] as Array).size()])
+	# the stalls: the goods' tops are the sim's (tied to a shop), shown while open and dry; the canopy while open; the cover in rain
+	var goods: Array = st["goods"]
+	var untied: Array = goods.filter(func(g: Dictionary) -> bool: return not str(g["goods_of"]).begins_with("er.lot."))
+	var stalls: Array = recs.filter(func(r: Dictionary) -> bool: return r["key"] == "xanadu_common_table" and str(r.get("band", "")) in ["stall", "square"])
+	ok("Stalls on the avenue and round the square, each top tied to a shop's stock", stalls.size() >= 8 and goods.size() == stalls.size() and untied.is_empty(),
+		"stalls=%d goods=%d untied=%d" % [stalls.size(), goods.size(), untied.size()])
+	# M1: whole groups by the hour, the weather and the season; the same plan twice (seeded from (lot, row, side))
+	var T := preload("res://xanadu/xa_street_times.gd")
+	var hrs := {"er.lot.42": [7, 21], "er.lot.45": [8, 24]}
+	var day := {"hour": 10.0, "weather": "clear", "season_c": 0.0, "hours": hrs}
+	var eve := {"hour": 22.0, "weather": "clear", "season_c": 0.0, "hours": hrs}
+	var wet := {"hour": 10.0, "weather": "rain", "season_c": 0.0, "hours": hrs}
+	var hot := {"hour": 10.0, "weather": "clear", "season_c": 8.0, "hours": hrs}
+	ok("M1: a shop's goods by day, gone at night; its cover in rain; lanterns at night; the tea tables' shade in the hot season",
+		T.holds("open:er.lot.42|dry", day) and not T.holds("open:er.lot.42|dry", eve) and not T.holds("open:er.lot.42|dry", wet)
+		and T.holds("open:er.lot.42|rain", wet) and T.holds("night", eve) and not T.holds("night", day)
+		and T.holds("open:er.lot.45", eve) and T.holds("open:er.lot.45|hot", hot) and not T.holds("open:er.lot.45|hot", day))
+	var st2: Dictionary = XaFurnish.plan_streets(lots, FlatGround.new(), Vector2(0, 42), Vector2(-320, 145), spots, ways,
+		XaFurnish.STREET_WAYS)
+	ok("M1: a placement's draws seeded from its identity (the same plan twice)", JSON.stringify(st2["records"]) == JSON.stringify(recs))
+	# the negative: a stall laid on a door's line is caught by the clearance count above
+	var L42: Dictionary = by_id["er.lot.42"]
+	var bad := EsInteriors._to_world(L42, 0.2, float(L42["d"]) * 0.5 + 2.0)
+	var ry42 := float(L42["ry"])
+	var u0 := (bad.x - float(L42["x"])) * cos(ry42) - (bad.y - float(L42["z"])) * sin(ry42)
+	ok("Negative: a piece on a door's line would be counted", absf(u0) < XaFurnish.DOOR_LINE - 0.3, "u=%.2f" % u0)
 
 
 func _initialize() -> void:
@@ -165,9 +360,12 @@ func _run() -> void:
 			"back_wall": "west" if h == "serai" else "north"}, [[0.0, -2.0, 2.2, 1.7]])
 		ok("Hall program %s plans" % h, (hp["records"] as Array).size() >= 5, "pieces=%d dropped=%s" % [(hp["records"] as Array).size(), str(hp["dropped"])])
 
+	_check_teahouses(lots, D)
+
 	var st: Dictionary = XaFurnish.plan_streets(lots, FlatGround.new(), Vector2(0, 42), Vector2(-320, 145), [Vector2(0, 52)])
 	ok("Street furniture placed off every lot", (st["records"] as Array).size() >= 14,
 		"placed=%d skipped=%s" % [(st["records"] as Array).size(), str(st["skipped"])])
+	_check_street(lots, (laid as Dictionary)["ways"])
 
 	# the vassal kit and the monasteries: Qiblai's houses, gate temple and monastery and the Xanadu monastery, as the shared
 	# lot placer (xa_scene_base.place_multidir_kit_lots) lays them (no head-count: their sleeping rooms set it)

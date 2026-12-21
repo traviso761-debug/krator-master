@@ -55,8 +55,10 @@ func setup(p_scene: Node3D, p_ground: RefCounted, p_cam: Camera3D) -> bool:
 	snow_m = float((m.get("climate", {}) as Dictionary).get("snowline_permanent_m", 99999.0))
 	_keep_outs()
 	# THE LIBRARY ON A WORKER (2.7 s warm from the cook's cache, 12 s cold: krator/cook.gd), so the scene opens at once and the
-	# plants stand when it is read. The read needs the main thread's frames (a join from the main thread deadlocks it), so it
-	# fills a helper of this script, never this node: nothing joins it, and a scene closed mid-read leaves only the helper
+	# plants stand when it is read. The read needs the main thread's frames (a plain join from the main thread deadlocks it),
+	# so it fills a helper of this script, never this node, and is joined only with the render server pumped
+	# (krator/kworkers.gd): in _adopt_lib once it is done, and, tracked, by the KRunGuard autoload as the tree closes when
+	# the scene quits mid-read (left to the engine's own join it waited on it for ever: the 2026-12-15 test hangs)
 	if not FileAccess.file_exists(_lib_dir() + "protos.json") and not FileAccess.file_exists(_lib_dir() + "flora/protos.json"):
 		push_warning("flora: no library at %s" % _lib_dir())
 		return false
@@ -65,31 +67,43 @@ func setup(p_scene: Node3D, p_ground: RefCounted, p_cam: Camera3D) -> bool:
 	_lib_helper = h
 	_lib_task = WorkerThreadPool.add_task(func() -> void:
 		var t0 := Time.get_ticks_msec()
+		# a quit mid-read stops at the next step (KWorkers.drain sets cancelled() before it joins): what is read is dropped
+		var KW: GDScript = preload("res://krator/kworkers.gd")
 		h.set("lib_ok", h.call("_load_lib"))
-		if bool(h.get("lib_ok")):
+		if bool(h.get("lib_ok")) and not KW.cancelled():
 			h.call("_prune_foreign_protos")
 			var skip_w := OS.get_environment("KRATOR_XA_SKIP").split(",", false)
+			var steps: Array[Callable] = []
 			if OS.get_environment("KRATOR_XA_PASS") != "0":
 				if not skip_w.has("cypress"):
-					h.call("_clean_cypress_cones")
+					steps.append(func() -> void: h.call("_clean_cypress_cones"))
 				if not skip_w.has("soft"):
-					h.call("_soften_lib")
+					steps.append(func() -> void: h.call("_soften_lib"))
 				if not skip_w.has("trumpet"):
-					h.call("_upgrade_trumpets", not skip_w.has("libtex"))
+					steps.append(func() -> void: h.call("_upgrade_trumpets", not skip_w.has("libtex")))
 				if not skip_w.has("palm"):
-					h.call("_upgrade_palms", not skip_w.has("libtex") and not skip_w.has("libleaf"))
-				h.call("_stretch_ribbons", not skip_w.has("libtex"))
-				h.call("_upgrade_crowns", not skip_w.has("libtex") and not skip_w.has("libleaf"))
+					steps.append(func() -> void: h.call("_upgrade_palms", not skip_w.has("libtex") and not skip_w.has("libleaf")))
+				steps.append(func() -> void: h.call("_stretch_ribbons", not skip_w.has("libtex")))
+				steps.append(func() -> void: h.call("_upgrade_crowns", not skip_w.has("libtex") and not skip_w.has("libleaf")))
 				if not skip_w.has("oriental"):
-					h.set("oriental_stats", XaOrientalFlora.build_prototypes(h.get("protos"), h.get("by_species")))
+					steps.append(func() -> void: h.set("oriental_stats", XaOrientalFlora.build_prototypes(h.get("protos"), h.get("by_species"))))
 				if not skip_w.has("stations"):
-					h.set("station_stats", XaStationFlora.build_prototypes(h.get("protos"), h.get("by_species")))
-					h.call("_add_kin")
-				if not skip_w.has("opal") and XaOpal.load_mask():
-					h.set("opal_stats", XaOpal.build_protos(h.get("protos"), h.get("by_species")))
-				if not skip_w.has("gh") and XaGH.load_mask():
-					h.set("gh_stats", XaGH.build_protos(h.get("protos"), h.get("by_species")))
+					steps.append(func() -> void: h.set("station_stats", XaStationFlora.build_prototypes(h.get("protos"), h.get("by_species"))))
+					steps.append(func() -> void: h.call("_add_kin"))
+				if not skip_w.has("opal"):
+					steps.append(func() -> void:
+						if XaOpal.load_mask():
+							h.set("opal_stats", XaOpal.build_protos(h.get("protos"), h.get("by_species"))))
+				if not skip_w.has("gh"):
+					steps.append(func() -> void:
+						if XaGH.load_mask():
+							h.set("gh_stats", XaGH.build_protos(h.get("protos"), h.get("by_species"))))
+			for st: Callable in steps:
+				if KW.cancelled():
+					break
+				st.call()
 		h.set("lib_ms", Time.get_ticks_msec() - t0))
+	preload("res://krator/kworkers.gd").track(_lib_task, "xa_flora library read")
 	return true
 
 
@@ -115,7 +129,7 @@ func _prune_foreign_protos() -> void:
 
 ## the helper's read done: its prototypes are this node's, and the first lattice is asked for
 func _adopt_lib() -> void:
-	WorkerThreadPool.wait_for_task_completion(_lib_task)
+	preload("res://krator/kworkers.gd").join(_lib_task, "xa_flora library read")
 	_lib_task = -1
 	lib_ok = bool(_lib_helper.get("lib_ok"))
 	lib_ms = int(_lib_helper.get("lib_ms"))
@@ -150,8 +164,8 @@ func _adopt_lib() -> void:
 	if not ribbon_stats.is_empty():
 		print("xa_flora: stretched %d hanging ribbon parts (%d chains) in %d ms" % [ribbon_stats["meshes"], ribbon_stats["chains"], ribbon_stats["ms"]])
 	if not crown_stats.is_empty():
-		print("xa_flora: seated %d crown clumps, grafted %d woody sub-twigs and de-gridded %d crown meshes in %d ms" % [
-			crown_stats["seated"], crown_stats.get("twigs", 0), crown_stats["meshes"], crown_stats["ms"]])
+		print("xa_flora: rounded %d tapered rods, seated %d crown clumps, grafted %d woody sub-twigs and de-gridded %d crown meshes in %d ms" % [
+			crown_stats.get("rods", 0), crown_stats["seated"], crown_stats.get("twigs", 0), crown_stats["meshes"], crown_stats["ms"]])
 	if not oriental_stats.is_empty():
 		print("xa_flora: built %d orientalist flora prototypes (%d species) in %d ms" % [oriental_stats["protos"], oriental_stats["species"], oriental_stats["ms"]])
 	_lib_helper.free()
@@ -178,6 +192,14 @@ func _adopt_lib() -> void:
 			var B := {}
 			var st := XaOH.build_protos(P, B, repo_oh, {})
 			_oh_lib = {"protos": P, "by_species": B, "stats": st}, true, "xa_flora: Oidong & High Rift")
+	# KLPLANT TWIGS ON THE KITS' TREES (krator/lplant/README.md), off unless asked: KRATOR_LPLANT_GRAFT=<species>,... grows
+	# L-system twig sprays off those species' rod boughs, one more part a prototype (awaiting the owner's look, 2026-12-15)
+	var lp_sp := OS.get_environment("KRATOR_LPLANT_GRAFT").split(",", false)
+	if lp_sp == PackedStringArray(["*"]):
+		lp_sp = PackedStringArray(by_species.keys())
+	if lib_ok and not lp_sp.is_empty():
+		var lp: Dictionary = preload("res://krator/lplant/lplant_graft.gd").graft_protos(protos, by_species, lp_sp, 1215)
+		print("xa_flora: lplant grafts: %d prototypes, %d sprays, %d triangles in %d ms" % [lp["protos"], lp["sprays"], lp["tris"], lp["ms"]])
 	_centre = Vector2(INF, INF)
 	if lib_ok:
 		_request(_eye())
@@ -1717,11 +1739,216 @@ static func _stretch_ribbon_mesh(mesh: ArrayMesh, cells: Array, seed_base: int) 
 ##    wollemi 0|22, hazeblossom 0|18, oaks 0|11/0|37, etc.), and graft tapered 5-sided forked woody sub-twigs onto hero boughs.
 ## 2. De-grid all 3x3 9-cell sprite sheets (needle, ginkgo, feather, blossom, leaflet, broad_oak, broad_beech) + olive into
 ##    crisp single-sprig cells with 3D spherical-dome splay on hero crowns and UV2.x wood-pinned wind sway weights.
+## THE RODS ROUND (the owner, 2026-12-14, 3.webp: the dawn redwood's boughs read as planks). BIO.beam puts a six-sided unit
+## cylinder at the scale [2*r0, L, 2*r1] and the HTML's shader tapers it from r0 to r1; the library is baked, so it carries the
+## ellipse (the redwood's boughs 0.56 m by 0.10 m, the same at both ends). Each such 12-triangle block is drawn again as a round
+## tube, r0 at its base and r1 at its tip. Its first corner is on the tip ring at theta 0, the local z axis (three's
+## CylinderGeometry order, kept by the bake and the import); the two rings are the same ellipse, one moved the rod's length.
+const ROD_SIDES := 8
+const ROD_TOL2 := 9e-6   # (3 mm)^2: the import stores positions compressed (16 bits across a 40 m tree, about 0.6 mm), so a ring
+	# moved by the rod is matched to millimetres, not to float precision (2026-12-14: 79 of the redwood's 127 rods missed at 0.3 mm)
+
+func _round_rods() -> int:
+	var done := {}
+	var n_rods := 0
+	for pkey: String in protos.keys():
+		if not pkey.begins_with("0|"):
+			continue
+		for pt_v: Variant in (protos[pkey]["parts"] as Array):
+			var pt: Dictionary = pt_v
+			var mesh := pt.get("mesh") as ArrayMesh
+			var sm := pt.get("material") as ShaderMaterial
+			if mesh == null or (sm != null and sm.shader == KratorBiome.FOLIAGE) or mesh.get_surface_count() != 1:
+				continue
+			if done.has(mesh):
+				pt["mesh"] = done[mesh]
+				continue
+			var res := _round_rod_mesh(mesh)
+			done[mesh] = res[0]
+			pt["mesh"] = res[0]
+			n_rods += int(res[1])
+	return n_rods
+
+
+static func _round_rod_mesh(mesh: ArrayMesh) -> Array:
+	if mesh.surface_get_primitive_type(0) != Mesh.PRIMITIVE_TRIANGLES:
+		return [mesh, 0]
+	var arr := mesh.surface_get_arrays(0)
+	if not (arr[Mesh.ARRAY_VERTEX] is PackedVector3Array) or not (arr[Mesh.ARRAY_NORMAL] is PackedVector3Array):
+		return [mesh, 0]
+	for skip_i in [Mesh.ARRAY_CUSTOM0, Mesh.ARRAY_CUSTOM1, Mesh.ARRAY_CUSTOM2, Mesh.ARRAY_CUSTOM3, Mesh.ARRAY_BONES, Mesh.ARRAY_WEIGHTS]:
+		if arr[skip_i] != null:
+			return [mesh, 0]
+	var V_in: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var N_in: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
+	var idx: PackedInt32Array = arr[Mesh.ARRAY_INDEX] if arr[Mesh.ARRAY_INDEX] is PackedInt32Array else PackedInt32Array()
+	var n_corner := idx.size() if not idx.is_empty() else V_in.size()
+	if n_corner == 0 or n_corner % 36 != 0:
+		return [mesh, 0]
+	var C_in: PackedColorArray = arr[Mesh.ARRAY_COLOR] if arr[Mesh.ARRAY_COLOR] is PackedColorArray else PackedColorArray()
+	var UV_in: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV] if arr[Mesh.ARRAY_TEX_UV] is PackedVector2Array else PackedVector2Array()
+	var UV2_in: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV2] if arr[Mesh.ARRAY_TEX_UV2] is PackedVector2Array else PackedVector2Array()
+	var T_in: PackedFloat32Array = arr[Mesh.ARRAY_TANGENT] if arr[Mesh.ARRAY_TANGENT] is PackedFloat32Array else PackedFloat32Array()
+	var has_c := C_in.size() == V_in.size()
+	var has_uv := UV_in.size() == V_in.size()
+	var has_uv2 := UV2_in.size() == V_in.size()
+	var has_t := T_in.size() == V_in.size() * 4
+	var V := PackedVector3Array()
+	var N := PackedVector3Array()
+	var C := PackedColorArray()
+	var UV := PackedVector2Array()
+	var UV2 := PackedVector2Array()
+	var T := PackedFloat32Array()
+	var n_round := 0
+	var sin60 := sin(PI / 3.0)
+	for b in range(0, n_corner, 36):
+		# the block's twelve points, each with a corner that carries its colour and UVs
+		var pts: Array[Vector3] = []
+		var src: Array[int] = []
+		for k in 36:
+			var vi := idx[b + k] if not idx.is_empty() else (b + k)
+			var p := V_in[vi]
+			var seen := false
+			for q: Vector3 in pts:
+				if q.distance_squared_to(p) < 1e-6:
+					seen = true
+					break
+			if not seen:
+				pts.append(p)
+				src.append(vi)
+		var ok := pts.size() == 12
+		var d := Vector3.ZERO
+		if ok:
+			# the move that carries the tip ring onto the base ring: from the first corner to the point that pairs every point
+			ok = false
+			for j in range(1, 12):
+				var dj := pts[j] - pts[0]
+				var pairs := 0
+				for p: Vector3 in pts:
+					for q: Vector3 in pts:
+						if (q - p - dj).length_squared() < ROD_TOL2 or (p - q - dj).length_squared() < ROD_TOL2:
+							pairs += 1
+							break
+				if pairs == 12:
+					d = dj
+					ok = true
+					break
+		var L := d.length()
+		var r0 := 0.0
+		var r1 := 0.0
+		var cb := Vector3.ZERO
+		var axis := Vector3.UP
+		var ez := Vector3.FORWARD
+		var ex := Vector3.RIGHT
+		var tip_src := src[0] if not src.is_empty() else 0
+		var base_src := tip_src
+		if ok and L > 1e-4:
+			axis = -d / L
+			var tip: Array[Vector3] = []
+			for j in 12:
+				for q_i in 12:
+					if (pts[q_i] - pts[j] - d).length_squared() < ROD_TOL2:
+						tip.append(pts[j])
+						if j == 0:
+							base_src = src[q_i]
+						break
+			ok = tip.size() == 6
+			if ok:
+				for q: Vector3 in tip:
+					cb += q
+				cb /= 6.0
+				var z0 := pts[0] - cb
+				r1 = z0.length()
+				ok = r1 > 1e-3 and absf(z0.dot(axis)) < 4e-3 * maxf(1.0, L)
+				if ok:
+					ez = z0 / r1
+					ex = ez.cross(axis).normalized()
+					for q: Vector3 in tip:
+						r0 = maxf(r0, absf((q - cb).dot(ex)) / sin60)
+					ok = r0 > 1e-5
+		else:
+			ok = false
+		if not ok:
+			for k in 36:
+				var vi := idx[b + k] if not idx.is_empty() else (b + k)
+				V.append(V_in[vi])
+				N.append(N_in[vi])
+				if has_c:
+					C.append(C_in[vi])
+				if has_uv:
+					UV.append(UV_in[vi])
+				if has_uv2:
+					UV2.append(UV2_in[vi])
+				if has_t:
+					for t_k in 4:
+						T.append(T_in[vi * 4 + t_k])
+			continue
+		n_round += 1
+		var ca := cb + d
+		var slope := (r0 - r1) / L
+		for i in ROD_SIDES:
+			var a0 := TAU * float(i) / float(ROD_SIDES)
+			var a1 := TAU * float(i + 1) / float(ROD_SIDES)
+			var u0 := ex * sin(a0) + ez * cos(a0)
+			var u1 := ex * sin(a1) + ez * cos(a1)
+			var n0 := (u0 + axis * slope).normalized()
+			var n1 := (u1 + axis * slope).normalized()
+			var qa0 := ca + u0 * r0
+			var qa1 := ca + u1 * r0
+			var qb0 := cb + u0 * r1
+			var qb1 := cb + u1 * r1
+			var out_n := (u0 + u1).normalized()
+			# outward faces wind clockwise in Godot 4
+			var tris := [[qa0, n0, base_src], [qb0, n0, tip_src], [qa1, n1, base_src], [qa1, n1, base_src], [qb0, n0, tip_src], [qb1, n1, tip_src]]
+			for t3 in 2:
+				var c0: Array = tris[t3 * 3]
+				var c1: Array = tris[t3 * 3 + 1]
+				var c2: Array = tris[t3 * 3 + 2]
+				if ((c1[0] as Vector3) - (c0[0] as Vector3)).cross((c2[0] as Vector3) - (c0[0] as Vector3)).dot(out_n) > 0.0:
+					var sw := c1
+					c1 = c2
+					c2 = sw
+				for c_v: Array in [c0, c1, c2]:
+					var sv := int(c_v[2])
+					V.append(c_v[0])
+					N.append(c_v[1])
+					if has_c:
+						C.append(C_in[sv])
+					if has_uv:
+						UV.append(UV_in[sv])
+					if has_uv2:
+						UV2.append(UV2_in[sv])
+					if has_t:
+						T.append(axis.x)
+						T.append(axis.y)
+						T.append(axis.z)
+						T.append(1.0)
+	if n_round == 0:
+		return [mesh, 0]
+	var out_arr := []
+	out_arr.resize(Mesh.ARRAY_MAX)
+	out_arr[Mesh.ARRAY_VERTEX] = V
+	out_arr[Mesh.ARRAY_NORMAL] = N
+	if has_c:
+		out_arr[Mesh.ARRAY_COLOR] = C
+	if has_uv:
+		out_arr[Mesh.ARRAY_TEX_UV] = UV
+	if has_uv2:
+		out_arr[Mesh.ARRAY_TEX_UV2] = UV2
+	if has_t:
+		out_arr[Mesh.ARRAY_TANGENT] = T
+	var out := ArrayMesh.new()
+	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, out_arr)
+	out.surface_set_material(0, mesh.surface_get_material(0))
+	return [out, n_round]
+
+
 const TWIG_SPECIES := [0, 1, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 18, 22, 24, 29, 32, 37]
 const FORK_PAD_SPECIES := [1, 3, 5, 18, 29, 32]
 
 func _upgrade_crowns(use_libleaf: bool) -> void:
 	var t0 := Time.get_ticks_msec()
+	var rods_rounded := _round_rods()
 	var use_libtex := not OS.get_environment("KRATOR_XA_SKIP").split(",", false).has("libtex")
 	var slots := _discover_slots(protos)
 	var card_of: Dictionary = slots["card"]
@@ -2127,7 +2354,7 @@ func _upgrade_crowns(use_libleaf: bool) -> void:
 			pt_wood["mesh"] = _append_twigs_to_wood_mesh(wm_orig, tlist_p, 5)
 			twigs_total += tlist_p.size()
 
-	crown_stats = {"seated": seated_total, "twigs": twigs_total, "meshes": meshes_built, "ms": Time.get_ticks_msec() - t0}
+	crown_stats = {"seated": seated_total, "twigs": twigs_total, "meshes": meshes_built, "rods": rods_rounded, "ms": Time.get_ticks_msec() - t0}
 
 
 static func _ortho_fallback(n: Vector3) -> Vector3:
@@ -2151,7 +2378,9 @@ const BARK_PBR := {
 
 const CARD_LIB := {
 	"lotus": ["lotus.albedo.webp", Rect2(0.021, 0.361, 0.314, 0.273), true, 0.0],
-	"bloom": ["bloom.albedo.webp", Rect2(0.037, 0.305, 0.440, 0.340), true, 0.0],
+	# the whole flower with a clear margin (2026-12-14: the old cell, 0.037, 0.305, 0.440, 0.340, cut its right and lower edges
+	# straight and was 77% opaque white, so the owner saw square cards in the meadow, 2.webp)
+	"bloom": ["bloom.albedo.webp", Rect2(0.016, 0.282, 0.505, 0.398), true, 0.0],
 	"orchid": ["orchid.albedo.webp", Rect2(0.352, 0.316, 0.296, 0.332), true, 0.0],
 	"star": ["star.albedo.webp", Rect2(0.342, 0.318, 0.314, 0.365), true, 0.0],
 	"anemone": ["anemone.albedo.webp", Rect2(0.340, 0.025, 0.320, 0.308), true, 0.0],
@@ -3507,9 +3736,42 @@ func _compute_staged_lattice(centre: Vector2) -> Dictionary:
 	return {"centre": centre, "pools": out, "n": n, "stages": stg_n, "opal": opal_tally, "gh": gh_tally, "oh": oh_tally, "excl_bins": excl_bins}
 
 
+## OUT OF THE RIVERS (2026-12-15): the lattices keep out of lakes and the baked wet field's wettest cells, but the drawn rivers
+## are carved where that 32 m grid does not see them, and widened by their flow (xa_region_ground.river_widths): trees, flowers
+## and stones stood in the water. Every placed instance whose foot lies in a carved river's water or within RIV_PAD m of its edge
+## is dropped here, whichever pass placed it; the lotus pads float on the lakes and keep their places. Returns the count
+const RIV_PAD := 0.6
+
+
+func _drop_in_river(P: Dictionary) -> int:
+	if region == null or not region.has_method("in_river") or OS.get_cmdline_user_args().has("--flora-in-rivers"):
+		return 0
+	var dropped := 0
+	for pkey: String in P.keys():
+		if pkey.contains("lotus") or pkey.contains("oppad"):
+			continue
+		var buf: PackedFloat32Array = P[pkey]
+		var keep := PackedFloat32Array()
+		var nk := 0
+		for k in int(buf.size() / 12):
+			if bool(region.call("in_river", buf[k * 12 + 3], buf[k * 12 + 11], RIV_PAD)):
+				dropped += 1
+				continue
+			if keep.is_empty():
+				keep.resize(buf.size())
+			for q in 12:
+				keep[nk * 12 + q] = buf[k * 12 + q]
+			nk += 1
+		if nk * 12 != buf.size():
+			keep.resize(nk * 12)
+			P[pkey] = keep
+	return dropped
+
+
 ## the Vale's lattice, then (still on the worker) each prototype's buffer split by tile: R["tiles"], tkey -> [pkey, buffer, box]
 func _compute(centre: Vector2) -> Dictionary:
 	var R: Dictionary = super._compute(centre) if OS.get_environment("KRATOR_XA_PASS") == "0" else _compute_staged_lattice(centre)
+	R["in_river"] = _drop_in_river(R["pools"])
 	if UNTILED:
 		return R
 	var P: Dictionary = R["pools"]
@@ -3667,7 +3929,7 @@ func _merge_oh() -> void:
 
 func _exit_tree() -> void:
 	if _oh_task != -1:
-		WorkerThreadPool.wait_for_task_completion(_oh_task)
+		preload("res://krator/kworkers.gd").join(_oh_task)
 		_oh_task = -1
 	if _dream_air != null and is_instance_valid(_dream_air):
 		_dream_air.queue_free()

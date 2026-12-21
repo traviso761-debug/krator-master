@@ -88,6 +88,7 @@ ASBUILT_NIGHTLY = [
     # the Dilihan frontier homesteads, hollow since 2026-12-10 (kits/dilihan/asbuilt/REVIEW.md)
     ('kits/dilihan/dist/dilihan-frontier.html', 'dilihan-frontier', []),
     ('kits/yuni/dist/yuni-frontier.html', 'yuni-frontier', []),   # the frontier homesteads' interiors (kits/yuni/asbuilt/REVIEW.md)
+    ('kits/yuni/dist/yuni-sites.html', 'yuni-sites', []),   # Ranger HQ's and Lasso's rooms (kits/yuni/asbuilt/sites/REVIEW.md)
     ('kits/iziz-vernacular/dist/iziz-vernacular-desert.html', 'iziz-desert', []),   # the desert tier's houses (PLAN-DESERT.md D3)
     ('kits/archmen/dist/archmen.html', 'archmen', []),   # the Archmen houses' interiors (kits/archmen/asbuilt/REVIEW.md)
     ('kits/islanders/dist/islanders-modular.html', 'islanders-modular', []),   # the Islanders' modular houses (kits/islanders/asbuilt/REVIEW.md)
@@ -142,12 +143,14 @@ GODOT_TESTS = ['res://tests/rand/krand_test.gd', 'res://tests/names/knames_test.
                # desert surface, weathering, heat shimmer/mirage, haboob dust slab & KratorSky storm browning
                'res://tests/desert/desert_graphics_test.gd',
                # all 51 ported cultural building kits + interior electrified/traditional lighting sanity suite
-               'res://tests/kits/kits_lighting_test.gd',
+               'res://tests/kits/kits_lighting_test.gd', 'res://tests/streets/lamp_glow_test.gd',
                # core/audio's directors in Godot (KCUE, KSOUNDSCAPE, KMUSIC) against the JS: golden-audio.json (PLAN.md step A7)
                'res://tests/audio/kaudio_test.gd',
                # core/modhouse P7 and P8: modular houses drawn from draw-list packs, and the player's houses (twins of the JS)
                'res://tests/kmod_draw_test.gd', 'res://tests/kmod_builder_test.gd',
-               'res://tests/kmod_kits_test.gd', 'res://tests/kmod_furniture_test.gd']
+               'res://tests/kmod_kits_test.gd', 'res://tests/kmod_furniture_test.gd',
+               # runtime hexapod & centaur rigging, two-bone planted-foot IK gaits, muscle masses & auto-fit (krator/fauna_autorig.gd)
+               'res://tests/fauna_autorig_test.gd']
 # The must-pass cases compare_shots.py scores in the nightly (M4, M5). COMPARE_ASSERT False: the step prints the table and
 # passes whatever the scores (the owner reads the first numbers); True: a pair under compare_shots.py's threshold fails the nightly.
 COMPARE_CASES = ['world-sedesert', 'world-iziz']
@@ -374,7 +377,19 @@ def steps(nightly, build):
          ('PROMPTS-NEEDED.md fences and count (tools/textures/check_prompts.py)', [PY, 'tools/textures/check_prompts.py']),
          ('settlement kit proxies: no baked mannequins or stand-in/embedded fauna (tools/check_kit_proxies.py)', [PY, 'tools/check_kit_proxies.py']),
          ('settlement kit manifest in sync & free of cls:life (tools/kit_pack.py --check-manifest)', [PY, 'tools/kit_pack.py', '--check-manifest']),
-         ('settlement kit floating geometry, whole-float & hollow-flush gate (tools/check_kit_floating.py)', [PY, 'tools/check_kit_floating.py'])]
+         ('settlement kit floating geometry, whole-float & hollow-flush gate (tools/check_kit_floating.py)', [PY, 'tools/check_kit_floating.py']),
+         # ASSET-PACK-QUALITY-PLAN.md, wave 1 (ratchets): the material records; every exported GLB read back (an LFS pointer
+         # or a missing git-ignored kit GLB is skipped, saying so); each kit piece's pivot and footprint
+         ('material records: metals, matte minerals, sets (tools/check_materials.py)', [PY, 'tools/check_materials.py']),
+         ('exported GLBs read back (tools/glb_readback.py)', [PY, 'tools/glb_readback.py']),
+         ('kit pieces: pivot and footprint against the manifest (tools/check_pivots.py)', [PY, 'tools/check_pivots.py']),
+         # wave 3 (ratchet): coplanar faces across a piece's parts and on its ground
+         ('kit pieces: coplanar parts and faces on the ground (tools/check_coplanar.py)', [PY, 'tools/check_coplanar.py']),
+         # every laid town: no building on a road, no street that ends in nothing (ratchet; godot/krator/street_audit.gd)
+         ('town streets: buildings on roads and dead ends (tools/check_streets.py)', [PY, 'tools/check_streets.py']),
+         ('places people watch from: can they see the stage (tools/check_sightlines.py)', [PY, 'tools/check_sightlines.py']),
+         # wave 2 (hard): each kit piece's triangles and materials against its class (kits/piece-budgets.json)
+         ('kit pieces: triangles and materials by class (tools/check_piece_budgets.py)', [PY, 'tools/check_piece_budgets.py'])]
     for t in sorted(glob.glob(os.path.join(ROOT, 'tools', 'tests', 'test_*.py'))):
         s.append(('tools ' + os.path.relpath(t, ROOT).replace(os.sep, '/'), [PY, t]))
     n = node()

@@ -18,6 +18,7 @@ extends RefCounted
 
 const XsLakeMount := preload("res://xsphere/xs_lake_mount.gd")
 const XsLakeTownBuild := preload("res://xsphere/xs_lake_town_build.gd")
+const XaLakeHarbour := preload("res://xanadu/xa_lake_harbour.gd")
 const XaPbrMaterials := preload("res://xanadu/xa_pbr_materials.gd")
 
 const KEEP_BIN := 4.0       # xa_flora.gd TRAIL_BIN: the bins are its trail bins
@@ -79,8 +80,19 @@ func setup(p_region: RefCounted, p_holder: Node3D, table: Array, fit: String) ->
 			"mount_r": float(row.get("mount_r", 3500.0)), "drop_r": float(row.get("drop_r", 6000.0)), "node": null, "failed": false})
 	# the cut: the pins are already the scene's
 	cuts = XsLakeMount.cut_records(pins, func(x: float, z: float) -> Vector2: return Vector2(x, z), fit)
+	# added to the region's cuts, never replacing them: the dam's town (xanadu/xa_theodiga_mount.gd: its terrace benches and its
+	# fields) mounts first, and a replace here dropped its cuts, so the open world's slope stood 7 to 11 m over every terrace
+	# house (2026-12-19). A record of this mount's own (a re-setup) is replaced by key
 	if not cuts.is_empty():
-		region.call("set_town_cuts", cuts)
+		var mine := {}
+		for r_v: Variant in cuts:
+			mine[str((r_v as Dictionary).get("key", ""))] = true
+		var all: Array = []
+		for r_v: Variant in (region.get("town_cuts") as Array):
+			if not mine.has(str((r_v as Dictionary).get("key", ""))):
+				all.append(r_v)
+		all.append_array(cuts)
+		region.call("set_town_cuts", all)
 	# the palette read here, on the main thread, before a worker asks it
 	XaPbrMaterials.get_palette()
 	stats["towns"] = towns.size()
@@ -264,7 +276,18 @@ func _build(J: Dictionary) -> void:
 	var t0 := Time.get_ticks_msec()
 	var st: Dictionary = XsLakeTownBuild.build_buildings(nd, lots, _city, J["height"], ways)
 	var t1 := Time.get_ticks_msec()
-	st["street_strips"] = XsLakeTownBuild.build_ways(nd, ways, J["height"], lots)
+	var wst := {}
+	st["street_strips"] = XsLakeTownBuild.build_ways(nd, ways, J["height"], lots, wst)
+	st["street_ways"] = int(wst.get("street_ways", 0))
+	# THE PIERS (xanadu/xa_lake_harbour.gd: the page's own plan, in the town's frame, on this world's ground): none without
+	# the licensed packs
+	var recs := XaLakeHarbour.town_plan(lots, _city, J["height"], XsLakeTownBuild.LAKE_LVL, XaLakeHarbour.TOWN_ROUTE)
+	if not recs.is_empty():
+		var hroot := Node3D.new()
+		hroot.name = "Harbour"
+		nd.add_child(hroot)
+		st["harbour_pieces"] = XaLakeHarbour.build(hroot, recs)
+		st["harbour_audit"] = XaLakeHarbour.audit(recs, J["height"], XsLakeTownBuild.LAKE_LVL, XaLakeHarbour.TOWN_ROUTE)
 	st["page_lots"] = lots.size()
 	var t2 := Time.get_ticks_msec()
 	# the staged add's queue made here, off the main thread (the town is not in the tree yet): 90 ms on the main thread

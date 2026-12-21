@@ -36,7 +36,7 @@ module.exports = {
     file: ['kits/qiblai/materials.json', 'kits/xanadu/materials.json'],
     /* one palette: the whitewashed Tibetan house, its trim colours tints (QMOD's style.trim), its stone the kit's ashlar */
     palettes: { default: { trim: 'wood', timber: 'timber', metal: 'whiteWorn', roof: 'xEarth', cloth: 'cloth', stone: 'qAshlar' } },
-    infer: (id, P) => ({ window: ['trim', 'timber'], door: ['timber', 'metal'], roof: ['roof'], awn: ['cloth'], top: ['timber', 'cloth'], step: ['stone'] })[P.slot]
+    infer: (id, P) => ({ window: ['trim', 'timber'], door: ['timber', 'metal'], roof: ['roof'], awn: ['cloth'], top: ['timber', 'cloth'], step: ['stone'], under: ['timber', 'stone'] })[P.slot]
   },
   facade: { parts: (id, P) => P.slot !== 'door' },
   skip: {

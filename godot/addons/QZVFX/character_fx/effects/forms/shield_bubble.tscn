@@ -1,0 +1,139 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://addons/QZVFX/character_fx/effects/core/noise.png" id="noise"]
+[ext_resource type="Texture2D" path="res://addons/QZVFX/character_fx/effects/core/surface.png" id="surface"]
+[ext_resource type="Script" path="res://addons/QZVFX/character_fx/effects/core/qz_character_fx.gd" id="script"]
+[ext_resource type="Shader" path="res://addons/QZVFX/character_fx/effects/core/character_fx_shield.gdshader" id="character_fx_shield"]
+[ext_resource type="Shader" path="res://addons/QZVFX/character_fx/effects/core/character_fx_mote.gdshader" id="mote"]
+[ext_resource type="Shader" path="res://addons/QZVFX/character_fx/effects/core/character_fx_ground.gdshader" id="character_fx_ground"]
+[ext_resource type="Shader" path="res://addons/QZVFX/character_fx/effects/core/character_fx_ground_wrap.gdshader" id="link_1"]
+
+[sub_resource type="Curve" id="C_bell"]
+_data = [Vector2(0, 0), 0.0, 0.0, 1, 1, Vector2(0.35, 1), 0.0, 0.0, 1, 1, Vector2(1, 0), 0.0, 0.0, 1, 1]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="CT_bell"]
+curve = SubResource("C_bell")
+
+[sub_resource type="Gradient" id="G_life"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(0, 0, 0, 1, 1, 0, 0, 1)
+
+[sub_resource type="GradientTexture1D" id="GT_life"]
+gradient = SubResource("G_life")
+
+[sub_resource type="ShaderMaterial" id="M_shield"]
+render_priority = 2
+shader = ExtResource("character_fx_shield")
+shader_parameter/surface_tex = ExtResource("surface")
+shader_parameter/col_core = Color(0.75, 0.88, 1, 1)
+shader_parameter/col_yellow = Color(0.35, 0.65, 1, 1)
+shader_parameter/col_orange = Color(0.04, 0.36, 0.95, 1)
+shader_parameter/col_red = Color(0.02, 0.16, 0.62, 1)
+shader_parameter/col_deep = Color(0, 0.05, 0.28, 1)
+
+[sub_resource type="SphereMesh" id="Q_shield"]
+radius = 1.0
+height = 2.0
+radial_segments = 48
+rings = 24
+
+[sub_resource type="Gradient" id="G_wisps"]
+offsets = PackedFloat32Array(0, 0.6, 1)
+colors = PackedColorArray(0.63, 0.811, 1.0, 1, 0.04, 0.36, 0.95, 1, 0.0, 0.05, 0.28, 0)
+
+[sub_resource type="GradientTexture1D" id="GT_wisps"]
+gradient = SubResource("G_wisps")
+
+[sub_resource type="ParticleProcessMaterial" id="P_wisps"]
+emission_shape = 6
+emission_ring_axis = Vector3(0, 1, 0)
+emission_ring_height = 0.02
+emission_ring_radius = 1.15
+emission_ring_inner_radius = 1.15
+direction = Vector3(0, 1, 0)
+spread = 0
+initial_velocity_min = 0.6
+initial_velocity_max = 0.6
+gravity = Vector3(0, 0, 0)
+metadata/qz_ember = true
+scale_min = 0.7
+scale_max = 1.4
+color_ramp = SubResource("GT_wisps")
+scale_curve = SubResource("CT_bell")
+lifetime_randomness = 0.3
+
+[sub_resource type="ShaderMaterial" id="M_wisps"]
+render_priority = 1
+shader = ExtResource("mote")
+shader_parameter/noise_tex = ExtResource("noise")
+shader_parameter/swirl = 0.5
+
+[sub_resource type="QuadMesh" id="Q_wisps"]
+material = SubResource("M_wisps")
+size = Vector2(0.09, 0.09)
+
+[sub_resource type="ShaderMaterial" id="M_ground"]
+render_priority = -5
+shader = ExtResource("character_fx_ground")
+shader_parameter/surface_tex = ExtResource("surface")
+shader_parameter/col_core = Color(0.75, 0.88, 1, 1)
+shader_parameter/col_yellow = Color(0.35, 0.65, 1, 1)
+shader_parameter/col_orange = Color(0.04, 0.36, 0.95, 1)
+shader_parameter/col_red = Color(0.02, 0.16, 0.62, 1)
+shader_parameter/col_deep = Color(0, 0.05, 0.28, 1)
+shader_parameter/style = 0
+shader_parameter/gain = 0.8
+
+[sub_resource type="PlaneMesh" id="Q_ground"]
+size = Vector2(2, 2)
+
+[node name="ShieldBubble" type="Node3D"]
+script = ExtResource("script")
+ground_wrap_shaders = Dictionary[Shader, Shader]({
+ExtResource("character_fx_ground"): ExtResource("link_1")
+})
+preview_model = "uid://b5n7tcfhiehcb"
+preview_animation = "Idle"
+light_energy = 1.0
+light_flicker = 0.0
+palette = "blue"
+fade_in = 0.8
+fade_out = 0.6
+metadata/palette_base = "blue"
+
+[node name="Shield" type="MeshInstance3D" parent="."]
+visible = false
+material_override = SubResource("M_shield")
+cast_shadow = 0
+mesh = SubResource("Q_shield")
+metadata/place = "sphere"
+
+[node name="Wisps" type="GPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 10
+lifetime = 2.6
+one_shot = false
+explosiveness = 0.0
+fixed_fps = 60
+visibility_aabb = AABB(-4, -4, -4, 8, 8, 8)
+local_coords = false
+process_material = SubResource("P_wisps")
+draw_pass_1 = SubResource("Q_wisps")
+metadata/qz_lux = 1
+metadata/place = "base"
+
+[node name="Floor" type="MeshInstance3D" parent="."]
+visible = false
+material_override = SubResource("M_ground")
+cast_shadow = 0
+mesh = SubResource("Q_ground")
+metadata/place = "feet"
+metadata/size = 2.1
+
+[node name="Light" type="OmniLight3D" parent="."]
+light_color = Color(0.15, 0.45, 1, 1)
+light_energy = 0.0
+omni_range = 4.0
+metadata/place = "center"

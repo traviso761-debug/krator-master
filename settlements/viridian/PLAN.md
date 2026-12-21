@@ -455,6 +455,8 @@ the climb may want 20 km a day for the up-leg. That is the sim session's call.
   short road to the estate, 10 km and a day, which takes the estate's grain want down by as much. The Qiblai road keeps the
   rest of the grain, the salt and the tools.
 - The village's pin is requested; its page is V7.
+- **Built in Godot (2026-12-16)**: the valley village (449, the owner upscaling the environs to about 1,200), a tea-road
+  village (280) and the grange, by `world/lay_villages.js` (settlements/theodiga/PLAN-PROVINCE.md, P6 part 2).
 
 ## 12. Steps
 
@@ -564,6 +566,11 @@ continue next step of build"; where a question is open, the plan's recommended a
 - **With the hermitages** (the near ground run to x 4,400 m) and the Vale's flora at 0.55 of its quality, the page passes again
   on the rtx lane. It has 52 places, 15.1M of 16M triangles at the overview, and the eye is clear in six views, the cloud
   hermitages among them.
+
+- **V8, the Godot open world (2026-12-15, on `claude/theodiga-province-6f9ec8`).** The estate stands in the drawn sphere
+  01, laid by `world/lay_estate.js` from this build's own fragments on the region's baked ground, placed 830 m south-west of
+  the pin and turned -10 degrees (the pin is the scarp's face at 1:20), and drawn by `godot/xanadu/xa_viridian_estate.gd`.
+  `settlements/theodiga/PLAN-PROVINCE.md`, "P6, part 1", has the detail and what is left.
 
 ## 12b. The owner's answers, and what is still assumed
 
