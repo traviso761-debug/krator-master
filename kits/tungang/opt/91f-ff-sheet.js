@@ -21,19 +21,19 @@ function fgFfSheet(W){const out=window._ffSheet={fellfires:{}};
   const open=R.hq.form!=='canyon',sp=R.hq.spine,ax=sp?sp.axis:[1,0],L=sp?sp.length:0;
   /* a canyon is laid from its mouth: centre its length on the sheet's spot */
   const X=open?A.x:A.x-ax[0]*L/2,Z=open?A.z:A.z-ax[1]*L/2;
-  const recs=TG.fg.fellFireRecords(R.hq,{x:X,z:Z,v:b.token.v,lookDir:0});let G;
-  if(open){G=FG_FF.bowl(X,Z,recs.floorR,recs.gateAngle==null?PI/2:recs.gateAngle,1,38,40);const m=recs.floorR+130;W.add(fgSheetMesh(G,X-m,X+m,Z-m,Z+m,2.5,0x7a7c60));}
+  const recs=TG.fg.fellFireRecords(R.hq,{x:X,z:Z,v:b.token.v,lookDir:0});let G,box;
+  if(open){G=FG_FF.bowl(X,Z,recs.floorR,recs.gateAngle==null?PI/2:recs.gateAngle,1,38,40);const m=recs.floorR+130;box=[X-m,X+m,Z-m,Z+m];W.add(fgSheetMesh(G,X-m,X+m,Z-m,Z+m,2.5,0x7a7c60));}
   else{/* the yard starts 22 m in from the mouth, so the gate stands clear across it; the fence outside the mouth, by the road */
    recs.forEach(r=>{if(r.slot==='gate'||r.slot==='tribute'||r.slot==='lookouts')return;if(r.slot==='fence'){r.x=X-ax[0]*12+ax[1]*9;r.z=Z-ax[1]*12-ax[0]*9;r.ry=Math.atan2(ax[0],ax[1]);return;}r.x+=ax[0]*22;r.z+=ax[1]*22;});
    let half=12;for(const r of recs){const dx=r.x-X,dz=r.z-Z;half=Math.max(half,Math.abs(-dx*ax[1]+dz*ax[0])+r.r+6);}
-   G=FG_FF.gorge(X,Z,ax,L+34,half,1,46);const c=[X+ax[0]*L/2,Z+ax[1]*L/2],m=Math.max(L/2+90,half+90);W.add(fgSheetMesh(G,c[0]-m,c[0]+m,c[1]-m,c[1]+m,2.5,0x7a7468));
+   G=FG_FF.gorge(X,Z,ax,L+34,half,1,46);const c=[X+ax[0]*L/2,Z+ax[1]*L/2],m=Math.max(L/2+90,half+90);box=[c[0]-m,c[0]+m,c[1]-m,c[1]+m];W.add(fgSheetMesh(G,c[0]-m,c[0]+m,c[1]-m,c[1]+m,2.5,0x7a7468));
    /* in a canyon the lookouts stand on the rims either side of the head */
    recs.filter(r=>r.slot==='lookouts').forEach((r,i)=>{const s=i%2?1:-1,u=L*(.35+.3*Math.floor(i/2));r.x=X+ax[0]*u-ax[1]*s*(half+30);r.z=Z+ax[1]*u+ax[0]*s*(half+30);r.ry=Math.atan2(ax[1]*s,-ax[0]*s);});
    /* the gate at the mouth, across the canyon; the token's post outside it */
    const g=recs.find(r=>r.slot==='gate'),t=recs.find(r=>r.slot==='tribute');if(g){g.x=X;g.z=Z;g.ry=Math.atan2(-ax[0],-ax[1]);}if(t){t.x=X-ax[0]*9-ax[1]*6;t.z=Z-ax[1]*9+ax[0]*6;t.ry=Math.atan2(-ax[0],-ax[1]);}}
   recs.forEach(r=>fgSheetRegister(r,G(r.x,r.z),b.name));
   const D=TG.fg.draw({id:R.hq.id,records:recs},{scene:W,ground:G,seed:8520,character:'stony',label:b.name+': '+b.fellfire.name+' (KCAMP.fellBand, '+R.hq.form+')'});
-  D.records=recs;D.check=TG.fg.fellFireCheck(recs,R.hq);out.fellfires[id]={R,D,G,X,Z,recs};}
+  D.records=recs;D.check=TG.fg.fellFireCheck(recs,R.hq);out.fellfires[id]={R,D,G,X,Z,recs,box};}
  return out;}
 /* ---------------------------------------------------------------- the sub-camps (FB2-FB3: the bands' road legs)
    Each leg (KCAMP.fellBand.subCamp: the band's row through KCAMP.outlawCamp) on a stand-in tile of its own: its road east-west at lz +90, a ridge at lz +40 hiding the camp from the road, the lookouts on the ridge's road side,
@@ -54,7 +54,8 @@ function fgFfSubs(W,out){const S=FG_FF.subs;out.subs={};if(!KCAMP.fellBand.subCa
   if(C.error){reportErr('sub-camp '+q.band+':'+q.sub+': '+C.error);out.subs[q.band+':'+q.sub]={C,error:C.error};continue;}
   const recs=C.camp.records.map(r=>Object.assign({},r,{key:S.draw[r.key]||r.key,x:r.x+q.X,z:r.z+q.Z,raw:r.key}))
    .concat(C.lookouts.map((L,i)=>({id:C.id+':look'+i,key:'fg-ff-cairnpost',x:L.x+q.X,z:L.z+q.Z,ry:0,slot:'lookouts',v:b.token.v})));
-  /* each pitch dug level: a pad at its box's highest ground, the cut blended out over 2 m (a camp on a slope levels its pitches) */
+  /* each pitch dug level: a pad at its box's highest ground, the cut blended out over 2 m (a camp on a slope levels its pitches;
+     Godot's fell_fires.gd digs the same pads into the exported grid, FF.ground_at) */
   const G=FG_FF.padded(G0,recs);
   tiles.push({q,G});
   recs.forEach(r=>fgSheetRegister(r,G(r.x,r.z),b.name+' ('+q.sub+')'));
@@ -64,7 +65,7 @@ function fgFfSubs(W,out){const S=FG_FF.subs;out.subs={};if(!KCAMP.fellBand.subCa
  if(!tiles.length)return;const xs=tiles.map(t=>t.q.X),zs=tiles.map(t=>t.q.Z),X0=Math.min(...xs)-h,X1=Math.max(...xs)+h,Z0=Math.min(...zs)-h,Z1=Math.max(...zs)+h;
  const Gall=(x,z)=>{const cx=S.x0+Math.max(0,Math.min(1,Math.round((x-S.x0)/S.dx)))*S.dx,cz=S.z0+Math.max(0,Math.round((z-S.z0)/S.dz))*S.dz,t=tiles.find(T=>T.q.X===cx&&T.q.Z===cz);
   return t?t.G(x,z):S.ridge(x-cx,z-cz);};
- W.add(fgSheetMesh(Gall,X0,X1,Z0,Z1,1.25,0x7a7c60));
+ out.field={G:Gall,box:[X0,X1,Z0,Z1]};W.add(fgSheetMesh(Gall,X0,X1,Z0,Z1,1.25,0x7a7c60));
  for(const z of [...new Set(zs)]){const road=new THREE.Mesh(new THREE.BoxGeometry(X1-X0,.3,5),new THREE.MeshLambertMaterial({color:0x8a7a5c}));
   road.position.set((X0+X1)/2,S.ridge(0,90)+.05,z+90);road.receiveShadow=true;road.name='sub-camp road';W.add(road);}}
 const fgFfBW=buildWorld;
@@ -96,3 +97,17 @@ window._ffChecks=function(){const R=[],F=(window._ffSheet||{}).fellfires||{},add
  const raw=sk.map(k=>SB[k]).filter(e=>e&&e.recs).reduce((n,e)=>n+e.recs.filter(r=>!DEFS[r.raw||r.key]).length,0);
  add('subcamps-drawn',{ok:sk.length===want&&want===7&&srows.every(r=>r.ok),detail:srows.map(r=>r.d).join('; ')},{ok:raw===0,detail:'the legs drawn with their raw keys: '+raw+' pieces with no def'});
  return R;};
+/* ---------------------------------------------------------------- the Godot export (PLAN-FELLBANDS.md FB6; kits/tungang/export_fellfires.py)
+   window._ffExport(): every fell-fire and sub-camp as it is drawn on this sheet: its lots (the kit's key, the drawn variant, the
+   floor's x y z, ry, sw sd the box it was seated on) and its ground sampled on a grid (x0, z0, step, nx, nz, h row-major in z), so Godot's fell_fires scene draws
+   the same camps on the same ground from the kit's pack. Host-only. */
+window._ffExport=function(){const S=window._ffSheet||{},r2=v=>Math.round(v*100)/100,camps=[];
+ const grid=(G,b,step)=>{const nx=Math.floor((b[1]-b[0])/step)+1,nz=Math.floor((b[3]-b[2])/step)+1,h=new Array(nx*nz);
+  for(let j=0;j<nz;j++)for(let i=0;i<nx;i++)h[j*nx+i]=r2(G(b[0]+i*step,b[2]+j*step));return {x0:r2(b[0]),z0:r2(b[2]),step,nx,nz,h};};
+ const lots=(D,recs)=>recs.map((r,i)=>{const d=D.recs[i];if(!d)return null;const B=TG.fg.BOX[r.key]||{w:r.w,d:r.d};return {key:r.key,sw:r2(B.w),sd:r2(B.d),v:d.v|0,x:r2(r.x),y:r2(d.top==null?d.y:d.top),z:r2(r.z),ry:+(r.ry||0).toFixed(4),slot:r.slot||r.raw||null,id:r.id||null};}).filter(Boolean);
+ for(const id of Object.keys(S.fellfires||{}).sort()){const f=S.fellfires[id],b=f.R.band;
+  camps.push({id,kind:'fellfire',band:b.name,name:b.fellfire.name,px:b.fellfire.px,m:b.fellfire.m,form:f.R.hq.form,hands:f.R.hq.census.total,at:[r2(f.X),r2(f.Z)],box:f.box.map(r2),lots:lots(f.D,f.recs),ground:grid(f.G,f.box,2.5)});}
+ for(const k of Object.keys(S.subs||{}).sort()){const e=S.subs[k];if(e.error)continue;
+  const sb=KCAMP.FELLBANDS[e.q.band],leg=sb.subs.find(x=>x.id===e.q.sub)||{};
+  camps.push({id:k,kind:'sub',band:sb.name,name:e.q.sub,px:leg.px||sb.fellfire.px,m:sb.pueblo.m,season:leg.season||null,people:e.C.census.people.length,at:[e.q.X,e.q.Z],box:[e.q.X-125,e.q.X+125,e.q.Z-125,e.q.Z+125],lots:lots(e.D,e.recs)});}
+ return {format:'krator-fellfires',version:1,kit:'tungang',world:FG_FF.world,camps,field:S.field?{box:S.field.box.map(r2),ground:grid(S.field.G,S.field.box,1.25)}:null};};
