@@ -1,7 +1,8 @@
 // Poly Haven's scanned rocks (krator/rocks/kph_rocks.gd): the scan's own maps, a tint for the place's stone, snow lying on
 // what faces up (the cold sites) and dust settled in the hollows (the badlands).
 shader_type spatial;
-render_mode cull_back, diffuse_burley, specular_schlick_ggx;
+// cull_disabled: the cliff scans are a face with an open back, seen from behind on a crown or a far flank
+render_mode cull_disabled, diffuse_burley, specular_schlick_ggx;
 
 uniform sampler2D albedo_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D normal_tex : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;

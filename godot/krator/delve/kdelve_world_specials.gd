@@ -300,7 +300,10 @@ func _massif(S, x0: float, x1: float, half_z: float, h: float) -> void:
 			var sc := h / 7.2 * (0.7 + 0.25 * _h(sid, 70 + k))
 			var cxp := O.x + x0 + (float(a) + 0.5 + (_h(sid, 100 + k) - 0.5) * 0.4) / float(nx) * w0
 			var czp := O.z - half_z * 0.75 + (float(b) + 0.5 + (_h(sid, 120 + k) - 0.5) * 0.4) / float(nz) * half_z * 1.5
-			pieces.append(["namaqualand_cliff_02", 0, cxp, czp, _h(sid, 90 + k) * TAU, sc, 6.2, Vector2.ZERO, 0.55])
+			# each faces out from the spine (the scan is a face with an open back), so the backs meet in the middle
+			var out_z := (float(b) + 0.5) / float(nz) - 0.5
+			var cyaw := (0.0 if out_z > 0.0 or (out_z == 0.0 and a % 2 == 0) else PI) + (_h(sid, 90 + k) - 0.5) * 0.7
+			pieces.append(["namaqualand_cliff_02", 0, cxp, czp, cyaw, sc, 6.2, Vector2.ZERO, 0.55])
 	# the face the portal comes out of: cliffs standing across it either side of the gap, their backs sunk into the face
 	for side in [-1.0, 1.0]:
 		for k in range(2):

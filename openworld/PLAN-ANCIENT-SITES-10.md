@@ -119,3 +119,9 @@ built mechs and existing hazard presets.
 - Light: each roofed room has an interior reflection probe; the scene's fill light takes less of the sky (`sky.gd`
   `ambient_sky_scale` and `ambient_tint`, opt-in, default unchanged: the sky rewrites the environment's ambient every update,
   so it is set there); poured floors are matt.
+- Rock (the owner: "we may want to pull in 3rd party rock assets"): six CC0 scans from Poly Haven
+  (`godot/assets/third-party/polyhaven-rocks`, read at run time by `krator/rocks/kph_rocks.gd` with generated LODs, on
+  `kph_rock.gdshader`: tint, snow on what faces up, dust in the hollows). The Stacks' and Larder's massifs are scanned cliffs
+  (flanks on the ground, a crown laid over the buried rooms' roofs, cliffs across the portal face) round a hidden core; every
+  site has rocks strewn round it in groups, clear of its cells. The test checks none floats and none reaches into a room. The
+  owner's licensed rock packs (the open-world scatter) are not in a cloud checkout; a station could take them where present.
