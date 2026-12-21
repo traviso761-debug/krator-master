@@ -368,3 +368,58 @@ core/atmos's JS sky and has:
 **Not measured.** The FFT underwater view, buoyancy CPU cost, the waterfall's web variants, Seahill's rain, and any pack
 in a streamed open-world scene (city_block or xanadu_open). The bench is a small scene, so a real sky or sea costs more
 where more of the screen is water or sky.
+
+## Ported (2026-12-21): the four take-whole packs
+
+The owner chose to port the four take-whole packs: the muzzle flashes, the supporter flares, FFT Water and Stylized
+Waterfall. The Seahill markers and our own trail field were not part of that choice and are not done.
+
+| Pack | Where it is | Krator's side | Switch | Cost (RTX, 1600x900, GPU p50, one run, against what Krator draws without it) |
+|---|---|---|---|---|
+| Muzzle flashes + flares (CC0) | main repo, `godot/addons/binbun_vfx/` | `KCombatFx.muzzle(at, dir, family)`, called by party gunfire and the two launchers | `muzzle` | +0.37 ms for 4 guns firing 4 times a second (p90 +0.56) |
+| FFT Water | licensed submodule, `fft-water/` | `krator/water_fx/ksea_fft.gd` (KSeaFFT); `KratorWater.build` opts `sea_fft`; `world_import` passes it | `sea_fft` | +0.56 / +0.64 ms against water.gdshader's sea |
+| Stylized Waterfall | licensed submodule, `stylized-waterfall/` | `krator/water_fx/kfall_dress.gd` (KFallDress); opts `fall_dress`; `world_import` dresses falls of 8 m or more | `fall_dress` | +0.55 / +0.58 ms per fall (the core-pass golden fall, 25 m drop), the apron fitted to the plunge disc |
+
+How each works:
+- **Muzzle flashes.** A family per weapon id (pistol, rifle, flintlock, cannon, launcher) picks one of the pack's four
+  flash shapes and a scale. Each shot takes the next of the shape's six variants. The flintlock and the cannon add a
+  supporter flare. At most 4 flashes light their surroundings at once, since the light is most of a flash's cost. The
+  pack's scripts lost their global `class_name`s, and its controller is told it is one shot (it loops otherwise).
+- **FFT sea.** It takes only open water with no extent, or open water 2 km or more across. The FFT sea fills to the
+  horizon at its level, so an inland lake given to it would flood everything below it. Its sea state follows Atmos's
+  wind. The open KWater's `height()` reads it.
+  - Its cost here is +0.6 ms more than Krator's sea, while the evaluation bench above had the opaque FFT 0.7 ms cheaper.
+    The two scenes differ: this one has no seabed, and the FFT fills to the horizon where the test pond stops at 120 m.
+    Take the cost as about even, to be settled in a streamed scene.
+  - Lakes, rivers, falls and pans stay on Krator's shaders. core/water's trochoid sea stays the JS twin and the
+    fallback.
+- **Floating origin.** This was the one change made to the pack, and it is marked `KRATOR` in its files.
+  - The pack has a `world_origin`, and each cascade's uv gets `fract(origin / tile)` added in the shader include and in
+    the readback sampler. That stays exact at any distance.
+  - `world_stream.rebase` passes the origin on.
+  - Proof: the same world view drawn about two origins 600 m apart, with time frozen, differs by 0.00009 (mean absolute
+    difference per channel). The negative case, the view left behind, differs by 0.061. The headless readback check
+    agrees to 7 µm.
+  - Not offset: the foam texture's lace and the wake field shift at a rebase.
+- **Waterfall dressing.** It is fitted from the KWater record: lip, width, drop over the plunge, reach and frame, with
+  the boil and the foam apron sized to the plunge disc. The pack's core curtain is hidden, because the water is
+  Krator's curtain. The dressing hides beyond 160 m from the camera.
+- **Gating.** `KSeaFFT.present()` and `KFallDress.present()` are false without the submodule, under
+  `KRATOR_NO_LICENSED=1`, headless (the FFT cannot run there, and the trochoid twin keeps its heights), or with the
+  switch off. In each of those cases the scene is what it was.
+
+Tests:
+- `tests/water_fx_ports_test.gd` (headless): 42 checks, all pass. They cover each flash family's frame and scale, the
+  light cap, the switch, cleanup, the fall fit on the core-pass golden fall, and the FFT origin patch with its
+  negatives.
+- `tests/water/core_pass_test.gd` still passes.
+- `tests/water_fx_ports_shots.gd` (RTX): the shots, the timing and the rebase difference above.
+- `core_pass_shaders.gd`: no SHADER ERROR.
+- The shots are in the notes folder (`addon-shaders-1220-shots/ports/`).
+
+Not done or not measured:
+- The FFT's buoyancy on Krator's boats.
+- Its underwater view.
+- Shore damping (the pack's `wave_scale` hook).
+- Costs in a streamed open-world scene.
+- A rendered test of `world_import` with both add-ons on.

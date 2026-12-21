@@ -75,7 +75,8 @@ static func on(parent: Node, k: KWater, opts := {}) -> KFallDress:
 	w.set("enable_rainbow", bool(opts.get("rainbow", true)))
 	# the boil, apron and ripples to the plunge disc Krator draws
 	w.set("boil_radius", clampf(float(f["plunge_r"]) * 0.6, 0.5, 8.0))
-	w.set("ripple_radius", clampf(float(f["plunge_r"]) * 1.6, 1.2, 24.0))
+	# (the apron's foam to the disc's edge: at 1.6x the disc it ran onto dry ground, shot 2026-12-21)
+	w.set("ripple_radius", clampf(float(f["plunge_r"]) * float(opts.get("apron", 0.9)), 1.2, 24.0))
 	d.dress = w
 	d.add_child(w)
 	var lip: Vector3 = f["lip"]
