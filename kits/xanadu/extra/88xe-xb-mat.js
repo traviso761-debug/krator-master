@@ -12,6 +12,8 @@ kdef('xbBasB',VBOX,MAT.xbBasalt);kdef('xbFlagB',VBOX,MAT.xbFlag);kdef('xbTentB',
 kdef('xbDungB',VBOX,MAT.xbDung);kdef('xbGutB',VBOX,MAT.xbGut);kdef('xbJunB',VBOX,MAT.xbJuniper);kdef('xbTurfB',VBOX,MAT.xbTurf);
 kdef('xbRugB',VBOX,MAT.xbRug);kdef('xbYakB',VBOX,MAT.xbYak);kdef('xbLacqB',VBOX,MAT.xbLacq);
 kdef('xbBat96',XBAT96,MAT.xbBasalt);kdef('xbBat92',XBAT92,MAT.xbBasalt);kdef('xbBat86',XBAT86,MAT.xbBasalt);kdef('xbBat80',XBAT80,MAT.xbBasalt);
+/* a curtain wall's block: battered across its thickness only (71's XBATZ), so a run's ends stand plumb and meet a tower or bastion */
+kdef('xbWallZ',XBATZ,MAT.xbBasalt);
 /* a juniper pole (six sides, standing on y 0, r 1, h 1) */
 kdef('xbPole',new THREE.CylinderGeometry(1,1,1,6).translate(0,.5,0),MAT.xbJuniper);
 /* the black tent: a low ridge, the walls hanging plumb to .62 of the height, the ends closed; 1 x 1 x 1 standing on y 0, its long

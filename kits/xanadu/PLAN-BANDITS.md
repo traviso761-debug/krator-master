@@ -31,7 +31,10 @@ The monastery's works (Travis, the same day: "storerooms and logistics / mainten
 and repairs, a kitchen and mess hall, stables)"): `extra/88zl`, four hollow ranges in the back court either side of the tower,
 `xa_xb_stores` (three stores and the powder magazine, a loading stage), `xa_xb_forge` (the smithy and its stack, two repair shops,
 the iron store; the quench trough and grindstone), `xa_xb_kitchen` (the kitchen, two chimneys, the mess hall's two bays, the
-pantry), `xa_xb_stables` (three stables and the tack store, a railed paddock, trough and hay). Open: the `xanadu-drokpa` tent dress, the
+pantry), `xa_xb_stables` (three stables and the tack store, a railed paddock, trough and hay). The curtain's join (Travis, 2026-12-21: "wall does not fully connect"): the runs are battered across their
+thickness only (`xbWallZ`, plumb ends) and reach a quarter of a bastion into each corner, and the front runs bury into
+`xb_mgate`, the monastery's own gatehouse (towers 10 m, 2.8 m over the curtain, deeper than it; a walk over the passage);
+the camps' `xb_gate` is unchanged. Open: the `xanadu-drokpa` tent dress, the
 `SIM.outlaws` record and the Godot pack (XB5). The
 faction's row is `BF-11` in `core/region/BANDITS-PIRATES-BOUNTIES-SCOPE.md` section 2.
 

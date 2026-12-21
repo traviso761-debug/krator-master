@@ -19,7 +19,7 @@ const SHEET={title:'Xanadu - the Black Ninth camp kit',build:'xanadu-bandits',gr
   {family:'Stages of a sworn house',keys:XB_STAGE('xa_xb_sworn','House',{frame:'house'},0)},
   {family:'Stages of the keep',keys:XB_STAGE('xa_xb_ninth','Keep',null,0)},
   {family:'The Tower of the Ninth Spoke',keys:XB_KEYS('xa_xb_tower','Tower',null,3)},
-  {family:'The camp pieces',keys:['xb_gate','xb_wheelhouse','xb_cages','xb_forge','xb_corral','xb_lhato','xb_bazaar'].map(k=>({key:k,o:{v:0},label:k.slice(3)}))},
+  {family:'The camp pieces',keys:['xb_gate','xb_mgate','xb_wheelhouse','xb_cages','xb_forge','xb_corral','xb_lhato','xb_bazaar'].map(k=>({key:k,o:{v:0},label:k.slice(3)}))},
   {family:'The ronin and ninja pieces',keys:['xb_cistern','xb_tally','xb_court','xb_ropes','xb_hidden','xb_smoke'].map(k=>({key:k,o:{v:0},label:k.slice(3)}))},
   {family:'The dojo and the ronin\'s range',keys:[{key:'xa_xb_dojo',o:{v:0},label:'The dojo'},{key:'xa_xb_range',o:{v:0,n:8},label:'The range'}]},
   {family:'The monastery\'s works',keys:[{key:'xa_xb_stores',o:{v:0},label:'The storehouses'},{key:'xa_xb_forge',o:{v:0},label:'The forge'},

@@ -1,7 +1,7 @@
 /* ================================================================= THE BLACK NINTH: the monastery of the Ninth Spoke (PLAN-BANDITS.md XB3)
    [draw]. Travis, 2026-12-14: "we can widen the base too. let's give them a proper ninja stronghold/monastery/dojo". The Tower of
    the Ninth Spoke (88zgt) stands at the back of a walled compound: a battered curtain of dry-laid basalt, crenellated, black-banded,
-   square bastions at its corners, the gate (xb_gate) in its front; inside, round a court of beaten earth, the dojo (the Hall of the
+   square bastions at its corners, the gatehouse (xb_mgate) in its front; inside, round a court of beaten earth, the dojo (the Hall of the
    Withheld Storm, the practice hall the Violet Storm's Orders keep, here long and two-storeyed with a gallery over its floor), the
    ronin's range (a two-storey row of cells, a rope gallery along its upper storey, drawn up at night), the practice court
    (xb_court), the wheel house (xb_wheelhouse, its wheel turned widdershins), the cistern and the rope frame; the hidden door
@@ -15,7 +15,8 @@ function xbCrenel(x0,x1,z0,z1,y,c){/* merlons along a wall top from (x0, z0) to 
  const L=Math.hypot(x1-x0,z1-z0),n=Math.max(2,Math.floor(L/1.7)),ry=Math.atan2(x1-x0,z1-z0)+Math.PI/2;
  for(let i=0;i<n;i++){const t=(i+.5)/n;vB('xbBasB',x0+(x1-x0)*t,y,z0+(z1-z0)*t,.9,.9,.7,ry,c);}}
 function xbCurtain(x,z,len,along,c,M){/* a curtain wall: along 'x' (a front or back run) or 'z' (a side run), centred at (x, z) */
- const h=M.wallH,t=M.wallT,w=along==='x'?len:t,d=along==='x'?t:len;const k=xbWall(x,0,z,w,h,d,0,c,'basalt');
+ /* battered across its thickness only (xbWallZ), its ends plumb: a run butts into the bastion or gate tower it meets with no gap at the top */
+ const h=M.wallH,t=M.wallT,k=.8;kput('xbWallZ',[x,0,z],along==='x'?null:qEuler(0,Math.PI/2,0),[len,h,t],c||null);
  const tw=along==='x'?len:t*k,td=along==='x'?t*k:len;vB('xbFlagB',x,h,z,tw,.2,td,0,c);
  vB('xPaint',x,h-.9,z,tw+.04,.6,td+.04,0,XB_COL.black);vB('xPaint',x,h-.98,z,tw+.08,.08,td+.08,0,XB_COL.violet);
  if(along==='x')for(const s of[-1,1])xbCrenel(x-len/2,x+len/2,z+s*(t*k/2-.35),z+s*(t*k/2-.35),h+.2,c);
@@ -110,13 +111,34 @@ function buildXbRange(G,o){reseed(36495+(o.v|0));const X=XB_RANGE,n=o.n||8,cw=X.
 XA.def({key:'xa_xb_range',name:'the ronin\'s range',family:'Black Ninth - the monastery',tags:{type:['military'],wealth:'poor',lit:false},
  w:8*XB_RANGE.cw+2,d:XB_RANGE.D+4,h:7,fw:8*XB_RANGE.cw+1,fd:XB_RANGE.D+2,nv:1,build:buildXbRange});
 
+/* the monastery's gatehouse: two battered towers taller than the curtain (wallH + 2.8) and deeper than it (they stand proud of both
+   faces), the front runs buried to the towers' centres; between them the passage under a juniper lintel and a basalt walk at the
+   curtain's height, double leaf doors on both faces, merlons, slits and the black band. xb_gate (the camps' gate) is unchanged */
+const XB_MGATE={x:5,tw:5,td:5,pass:5,doorW:3.6,doorH:3.8};
+xbFixDef('xb_mgate','the Black Ninth monastery gatehouse','military',16,6,10,(o,c)=>{
+ const M=XB_MONASTERY,G=XB_MGATE,H=M.wallH+2.8;
+ for(const s of[-1,1]){const x=s*G.x,k=xbWall(x,0,0,G.tw,H,G.td,0,c,'basalt'),tw=G.tw*k,td=G.td*k;
+  vB('xPaint',x,H-1.0,0,tw+.04,.7,td+.04,0,XB_COL.black);vB('xPaint',x,H-1.08,0,tw+.08,.08,td+.08,0,XB_COL.violet);
+  vB('xbFlagB',x,H,0,tw,.25,td,0,c);
+  for(const f of[-1,1]){xbCrenel(x-tw/2,x+tw/2,f*(td/2-.35),f*(td/2-.35),H+.25,c);xbCrenel(x+f*(tw/2-.35),x+f*(tw/2-.35),-td/2+.7,td/2-.7,H+.25,c);}
+  /* the slits on the outer face, shuttered (the face leans in with the batter) */
+  for(const y of[2.6,5.8])vnWin(x,y,G.td/2*(1-(1-k)*y/H)+.02,0,.3,1.0,'shut','xbJunB',XB_COL.jun,false);
+  xnFlagpole(x,H+.25,0,3.6,XB_COL.black);}
+ /* the passage: paving, the lintel, the walk over it at the curtain's height with its merlons both sides */
+ const pw=2*G.x-G.tw*.8,pd=M.wallT+.6;vB('xbFlagB',0,0,0,pw+.4,.2,G.td,0,c);
+ vB('xbJunB',0,G.doorH+.2,0,pw+.4,.35,pd,0,XB_COL.jun);vB('xbBasB',0,G.doorH+.55,0,pw+.4,M.wallH-G.doorH-.55,pd,0,c);
+ vB('xPaint',0,M.wallH-.9,0,pw+.44,.6,pd+.04,0,XB_COL.black);vB('xbFlagB',0,M.wallH,0,pw+.4,.2,pd,0,c);
+ for(const f of[-1,1])xbCrenel(-pw/2,pw/2,f*(pd/2-.35),f*(pd/2-.35),M.wallH+.2,c);
+ xnDoorway(0,.2,pd/2,0,G.doorW,G.doorH,{c:xC(0x4a3628),double:true});xnDoorway(0,.2,-pd/2,Math.PI,G.doorW,G.doorH,{c:xC(0x4a3628),double:true});});
+
 function xbMonasteryDraw(o){const M=XB_MONASTERY,v=o.v|0,stage=o.stage||'established',c=xbSoot(XB_COL.stone,{style:{burnt:stage==='shattered'}});
- const W=M.W,D=M.D,gate=9.6;   /* the gate's towers (xb_gate) span 9.6 m: the curtain meets them */
- /* the curtain: the back and the sides whole, the front in two runs either side of the gate */
- xbCurtain(0,-D/2,W-M.bast,'x',c,M);for(const s of[-1,1])xbCurtain(s*W/2,0,D-M.bast,'z',c,M);
- const run=(W-M.bast)/2-gate/2;for(const s of[-1,1])xbCurtain(s*(gate/2+run/2),D/2,run,'x',c,M);
+ const W=M.W,D=M.D,G=XB_MGATE,gin=G.x;   /* the front runs end at the gate towers' centres, buried in them */
+ /* the curtain: the back and the sides whole, the front in two runs either side of the gate. Every run reaches a quarter of a
+    bastion into it, past the bastion's battered top face, so no gap opens where they meet */
+ const ov=M.bast/4;xbCurtain(0,-D/2,W-M.bast+2*ov,'x',c,M);for(const s of[-1,1])xbCurtain(s*W/2,0,D-M.bast+2*ov,'z',c,M);
+ const out=W/2-M.bast/2+ov,run=out-gin;for(const s of[-1,1])xbCurtain(s*(gin+run/2),D/2,run,'x',c,M);
  for(const sx of[-1,1])for(const sz of[-1,1])xbBastion(sx*W/2,sz*D/2,c,M);
- xnSub('xb_gate',0,0,D/2,0,{stage});
+ xnSub('xb_mgate',0,0,D/2,0,{stage});
  /* the tower at the back, its stair onto the court */
  const TD=VERN.defs.xa_xb_tower,tz=-D/2+M.wallT+TD.d/2+1;xnSub('xa_xb_tower',0,0,tz,0,{v,stage});
  const court0=tz+TD.d/2;   /* the court: from the tower's front to the gate */
