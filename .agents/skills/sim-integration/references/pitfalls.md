@@ -220,3 +220,8 @@ Each of these hid behind unbounded stores and showed as hunger or empty shops on
   spots for its pantry (I2), and stacked-pair checks skip sitters on different floors.
 - **Empty shots of a town sim**: a scene that starts with the clock stopped draws nobody at a seat; give each shot
   job `'clock_rate':80`. Drawing people at all needs the git-ignored character bodies and the LFS animation files.
+- **Stacking from one exact point** (Mav's C11 33,438 -> 7,167): every socialiser on one venue point, or every eater
+  on a store's point, counts as stacked pairs. Hand each a free spot (`KTownPlaces`) and give a crew its own yard.
+- **People outside the sim's loops** (Mav's C8, C9): the 44 named NPCs were never fed and the 20 canopy porters had
+  no bed record, so "sharing a bed" and missed meals were people no rule reached. List every person the audit sees
+  and the rule that feeds and beds each; a bed record needs a drawn bed (Lease IV's bunkhouse replaced six undrawn).
