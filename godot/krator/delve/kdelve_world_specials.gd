@@ -116,25 +116,25 @@ func _strew(S, rr: Array, n: int, assets: Array, look: Dictionary, smin: float, 
 	var tries := 0
 	while placed < n and tries < n * 8:
 		tries += 1
-		var a := _h(sid, tries * 3) * TAU
-		var rad := lerpf(float(rr[0]), float(rr[1]), sqrt(_h(sid, tries * 3 + 1)))
+		var a := _hm(sid, tries * 3) * TAU
+		var rad := lerpf(float(rr[0]), float(rr[1]), sqrt(_hm(sid, tries * 3 + 1)))
 		var lx := cos(a) * rad
 		var lz := sin(a) * rad
-		var asset := str(assets[int(_h(sid, tries * 3 + 2) * float(assets.size())) % assets.size()])
+		var asset := str(assets[int(_hm(sid, tries * 3 + 2) * float(assets.size())) % assets.size()])
 		# rocks come in groups: a big one and its smaller fellows
-		var sc := lerpf(smin, smax, pow(_h(sid, tries * 5 + 7), 1.5))
-		var part := int(_h(sid, tries * 7 + 3) * 6.0)
+		var sc := lerpf(smin, smax, pow(_hm(sid, tries * 5 + 7), 1.5))
+		var part := int(_hm(sid, tries * 7 + 3) * 6.0)
 		var ext := KPH.half_extents(asset, part, a, sc)
 		if not _clear_of_cells(S, lx, lz, maxf(ext.x, ext.y)):
 			continue
 		var y := ground(str(S.site["id"]), lx, lz) - sc * (KPH.base(asset, part) + 0.18 * KPH.height(asset, part))
-		var xf := Transform3D(Basis(Vector3.UP, _h(sid, tries * 11) * TAU).scaled(Vector3(sc, sc, sc)), Vector3(O.x + lx, y, O.z + lz))
+		var xf := Transform3D(Basis(Vector3.UP, _hm(sid, tries * 11) * TAU).scaled(Vector3(sc, sc, sc)), Vector3(O.x + lx, y, O.z + lz))
 		KPH.place(S.root, asset, part, xf, look, sc * KPH.height(asset, part) > 1.2, "Strewn_%d" % placed)
 		placed += 1
 		# its smaller fellows, broken off it and lying at its foot
-		for f in range(int(_h(sid, tries * 13) * 3.0)):
-			var fa := _h(sid, tries * 17 + f) * TAU
-			var fs := sc * (0.3 + 0.3 * _h(sid, tries * 19 + f))
+		for f in range(int(_hm(sid, tries * 13) * 3.0)):
+			var fa := _hm(sid, tries * 17 + f) * TAU
+			var fs := sc * (0.3 + 0.3 * _hm(sid, tries * 19 + f))
 			var fd := maxf(ext.x, ext.y) + fs * 0.8
 			var fx := lx + cos(fa) * fd
 			var fz := lz + sin(fa) * fd
@@ -209,6 +209,16 @@ const KPH := preload("res://krator/rocks/kph_rocks.gd")
 
 static func _h(s: String, salt: int) -> float:
 	return KDelveSite.hash01(s, salt)
+
+
+## a well-mixed hash (splitmix64): hash01's string hash barely moves between salts 1, 2, 3, so a long run of draws
+## from it clumps (the strewn rocks all fell in two heaps). The set pieces drawn before keep _h, so they do not move.
+static func _hm(s: String, salt: int) -> float:
+	var x: int = hash(s) + salt * -7046029254386353131
+	x = (x ^ ((x >> 30) & 0x3FFFFFFFF)) * -4658895280553007687
+	x = (x ^ ((x >> 27) & 0x1FFFFFFFFF)) * -7723592293110705685
+	x = x ^ ((x >> 31) & 0x1FFFFFFFF)
+	return float(x & 0xFFFFFF) / 16777216.0
 
 
 func _o(S) -> Vector3:
