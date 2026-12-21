@@ -615,6 +615,25 @@
      "set": "wd-patient"
     },
     {
+     "id": "as-ward:lobby:anr_ceiling_fall:5",
+     "site": "as-ward",
+     "cell": "lobby",
+     "key": "anr_ceiling_fall",
+     "v": 0,
+     "at": [
+      35.821,
+      0,
+      2.863
+     ],
+     "ry": 4.7124,
+     "size": [
+      2.4,
+      0.7,
+      1.8
+     ],
+     "place": "floor"
+    },
+    {
      "id": "as-ward:pharmacy:anr_parts_bin:0",
      "site": "as-ward",
      "cell": "pharmacy",
@@ -1646,6 +1665,25 @@
      "place": "floor"
     },
     {
+     "id": "as-stacks:hall2:anr_ceiling_fall:5",
+     "site": "as-stacks",
+     "cell": "hall2",
+     "key": "anr_ceiling_fall",
+     "v": 0,
+     "at": [
+      35.425,
+      0,
+      9.534
+     ],
+     "ry": 1.5708,
+     "size": [
+      2.4,
+      0.7,
+      1.8
+     ],
+     "place": "floor"
+    },
+    {
      "id": "as-stacks:hall3:anr_clock_rack:0",
      "site": "as-stacks",
      "cell": "hall3",
@@ -2655,6 +2693,25 @@
      "place": "floor"
     },
     {
+     "id": "as-drywell:equipment:anr_ceiling_fall:3",
+     "site": "as-drywell",
+     "cell": "equipment",
+     "key": "anr_ceiling_fall",
+     "v": 0,
+     "at": [
+      -33.246,
+      0,
+      -10.326
+     ],
+     "ry": 3.1416,
+     "size": [
+      2.4,
+      0.7,
+      1.8
+     ],
+     "place": "floor"
+    },
+    {
      "id": "as-drywell:tubegallery:anr_cable_tray:0",
      "site": "as-drywell",
      "cell": "tubegallery",
@@ -3545,6 +3602,25 @@
      "place": "floor"
     },
     {
+     "id": "as-candles:store:anr_ceiling_fall:4",
+     "site": "as-candles",
+     "cell": "store",
+     "key": "anr_ceiling_fall",
+     "v": 0,
+     "at": [
+      5.236,
+      0,
+      -79.981
+     ],
+     "ry": 4.7124,
+     "size": [
+      2.4,
+      0.7,
+      1.8
+     ],
+     "place": "floor"
+    },
+    {
      "id": "as-candles:road:anr_warning_post:0",
      "site": "as-candles",
      "cell": "road",
@@ -4370,6 +4446,25 @@
       0.62,
       1,
       0.62
+     ],
+     "place": "floor"
+    },
+    {
+     "id": "as-pens:control:dv_remains:4",
+     "site": "as-pens",
+     "cell": "control",
+     "key": "dv_remains",
+     "v": 0,
+     "at": [
+      47.772,
+      0,
+      -10.874
+     ],
+     "ry": 3.1416,
+     "size": [
+      1.9,
+      0.3,
+      0.9
      ],
      "place": "floor"
     },
@@ -5217,6 +5312,44 @@
      "place": "floor"
     },
     {
+     "id": "as-nest:deck:anr_ceiling_fall:5",
+     "site": "as-nest",
+     "cell": "deck",
+     "key": "anr_ceiling_fall",
+     "v": 0,
+     "at": [
+      6.782,
+      0,
+      0.308
+     ],
+     "ry": 4.7124,
+     "size": [
+      2.4,
+      0.7,
+      1.8
+     ],
+     "place": "floor"
+    },
+    {
+     "id": "as-nest:deck:dv_remains:6",
+     "site": "as-nest",
+     "cell": "deck",
+     "key": "dv_remains",
+     "v": 0,
+     "at": [
+      -6.71,
+      0,
+      -1.171
+     ],
+     "ry": 1.5708,
+     "size": [
+      1.9,
+      0.3,
+      0.9
+     ],
+     "place": "floor"
+    },
+    {
      "id": "as-nest:racks:anr_wasp_cradle:0",
      "site": "as-nest",
      "cell": "racks",
@@ -6012,6 +6145,25 @@
       0.62,
       1,
       0.62
+     ],
+     "place": "floor"
+    },
+    {
+     "id": "as-lockup:front:anr_ceiling_fall:4",
+     "site": "as-lockup",
+     "cell": "front",
+     "key": "anr_ceiling_fall",
+     "v": 0,
+     "at": [
+      44.949,
+      0,
+      3.526
+     ],
+     "ry": 3.1416,
+     "size": [
+      2.4,
+      0.7,
+      1.8
      ],
      "place": "floor"
     },

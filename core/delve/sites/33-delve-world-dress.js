@@ -21,7 +21,7 @@
 
   var R={
     'as-ward':{
-      lobby:[W('anr_console_bank',{v:0}),W('anr_hazard_placard',{v:1}),Fl('anr_operator_seat',{v:0}),Fl('anr_operator_seat',{v:1}),Fl('dv_remains',{set:'wd-patient'})],
+      lobby:[W('anr_console_bank',{v:0}),W('anr_hazard_placard',{v:1}),Fl('anr_operator_seat',{v:0}),Fl('anr_operator_seat',{v:1}),Fl('dv_remains',{set:'wd-patient'}),Fl('anr_ceiling_fall')],
       pharmacy:[W('anr_parts_bin',{v:0}),W('anr_parts_bin',{v:1}),W('anr_tool_bench')],
       isolation:[W('anr_gowning_bench',{v:0}),W('anr_grow_tank',{v:0})],
       terrace:camp('wd-camp',72,-16).concat([At('anr_warning_post',52,-10,-PI/2,{v:1})]),
@@ -30,36 +30,36 @@
       adit:[W('anr_fan_panel'),W('anr_hazard_placard',{v:2})],
       gallery:[W('anr_cable_tray'),W('anr_cable_tray'),W('anr_cable_tray'),W('anr_cable_drum')],
       hall1:[W('anr_clock_rack',{v:0}),W('anr_clock_rack',{v:1}),W('anr_clock_rack',{v:0}),W('anr_console_bank',{v:1}),Fl('anr_operator_seat')],
-      hall2:[W('anr_clock_rack',{v:1}),W('anr_clock_rack',{v:0}),W('anr_clock_rack',{v:1}),W('anr_cable_tray'),Fl('anr_cable_drum')],
+      hall2:[W('anr_clock_rack',{v:1}),W('anr_clock_rack',{v:0}),W('anr_clock_rack',{v:1}),W('anr_cable_tray'),Fl('anr_cable_drum'),Fl('anr_ceiling_fall')],
       hall3:[W('anr_clock_rack',{v:0}),W('anr_clock_rack',{v:0}),W('anr_console_bank',{v:2}),Fl('dv_remains',{set:'sk-diarist'}),Fl('dv_pack',{set:'sk-diarist'})],
       hall4:[W('anr_clock_rack',{v:1}),W('anr_clock_rack',{v:1}),W('anr_clock_rack',{v:0}),W('anr_fan_panel')],
       firn:[At('dv_watch_shelter',84,10,PI,{set:'sk-camp'})].concat(camp('sk-camp',90,-8))},
     'as-drywell':{
       headhouse:[W('anr_hazard_placard',{v:0}),Fl('anr_hand_winch')],
       capsule:[W('anr_console_bank',{v:0}),W('anr_console_bank',{v:1}),W('anr_tracking_desk',{v:0}),Fl('anr_operator_seat',{v:0}),Fl('anr_operator_seat',{v:1})],
-      equipment:[W('anr_pump_set'),W('anr_valve_manifold'),Fl('anr_cable_drum')],
+      equipment:[W('anr_pump_set'),W('anr_valve_manifold'),Fl('anr_cable_drum'),Fl('anr_ceiling_fall')],
       tubegallery:[W('anr_cable_tray')],
       pad:[At('anr_warning_post',30,-14,PI,{v:0}),At('anr_warning_post',30,14,0,{v:3}),At('dv_wreck_cart',52,-8,.3)],
       plain:camp('dw-camp',124,10)},
     'as-candles':{
       pumphouse:[W('anr_pump_set'),W('anr_pump_set'),W('anr_valve_manifold'),Fl('anr_cable_drum')],
       control:[W('anr_console_bank',{v:2}),W('anr_tracking_desk',{v:1}),Fl('anr_operator_seat')],
-      store:[W('anr_parts_bin',{v:0}),W('anr_parts_bin',{v:1}),W('anr_tool_bench'),Fl('anr_hand_winch')],
+      store:[W('anr_parts_bin',{v:0}),W('anr_parts_bin',{v:1}),W('anr_tool_bench'),Fl('anr_hand_winch'),Fl('anr_ceiling_fall')],
       road:[At('anr_warning_post',120,-8,-PI/2,{v:2}),At('dv_wreck_cart',136,8,1.2)].concat(camp('cn-camp',134,-8))},
     'as-pens':{
       stairhead:[W('anr_hazard_placard',{v:3})],
       gallery:[W('anr_cable_tray'),W('anr_cable_tray'),W('anr_hand_winch')],
-      control:[W('anr_console_bank',{v:0}),W('anr_console_bank',{v:1}),Fl('anr_plot_table',{v:0}),Fl('anr_operator_seat')],
+      control:[W('anr_console_bank',{v:0}),W('anr_console_bank',{v:1}),Fl('anr_plot_table',{v:0}),Fl('anr_operator_seat'),Fl('dv_remains')],
       torpedoes:[W('anr_shell_rack',{v:0}),W('anr_shell_rack',{v:1}),W('anr_ammo_hoist')],
       clifftop:[At('dv_watch_shelter',100,10,PI)].concat(camp('pn-camp',98,-6))},
     'as-nest':{
       bow:[W('anr_wasp_cradle',{v:0}),W('anr_wasp_cradle',{v:1}),W('anr_cable_tray')],
-      deck:[W('anr_wasp_cradle',{v:0}),W('anr_wasp_cradle',{v:1}),W('anr_wasp_cradle',{v:0}),W('anr_mender_dock',{v:1}),Fl('anr_parts_bin',{v:0})],
+      deck:[W('anr_wasp_cradle',{v:0}),W('anr_wasp_cradle',{v:1}),W('anr_wasp_cradle',{v:0}),W('anr_mender_dock',{v:1}),Fl('anr_parts_bin',{v:0}),Fl('anr_ceiling_fall'),Fl('dv_remains')],
       racks:[W('anr_wasp_cradle',{v:1}),W('anr_wasp_cradle',{v:0}),Fl('anr_parts_bin',{v:1})],
       bridge:[W('anr_console_bank',{v:1}),W('anr_tracking_desk',{v:0}),Fl('anr_operator_seat',{v:1})],
       floor:camp('ns-camp',94,-6).concat([At('dv_beast_bones',80,12,.8)])},
     'as-lockup':{
-      front:[W('anr_console_bank',{v:0}),W('anr_tracking_desk',{v:1}),W('anr_hazard_placard',{v:4}),Fl('anr_operator_seat')],
+      front:[W('anr_console_bank',{v:0}),W('anr_tracking_desk',{v:1}),W('anr_hazard_placard',{v:4}),Fl('anr_operator_seat'),Fl('anr_ceiling_fall')],
       court:[W('dv_lectern'),Fl('anr_operator_seat',{v:0}),Fl('anr_operator_seat',{v:1}),Fl('anr_plot_table',{v:1})],
       evidence:[W('anr_parts_bin',{v:0}),W('anr_parts_bin',{v:1}),W('anr_parts_bin',{v:0}),W('anr_clock_rack',{v:1})],
       yard:[Fl('dv_remains',{set:'lk-inmate'}),Fl('dv_bedroll',{set:'lk-inmate'})],

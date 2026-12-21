@@ -75,7 +75,7 @@ func draw(S, _mats: Dictionary) -> void:
 		"as-ward":
 			_ward(S)
 		"as-stacks":
-			_massif(S, -8.0, 52.0, 32.0, 22.0)
+			_massif(S, -8.0, 45.0, 32.0, 22.0)
 			_firn(S, "firn")
 			_icicles(S, "adit")
 		"as-drywell":
@@ -91,7 +91,7 @@ func draw(S, _mats: Dictionary) -> void:
 		"as-crib":
 			_crib(S)
 		"as-larder":
-			_massif(S, -52.0, 60.0, 30.0, 20.0)
+			_massif(S, -52.0, 56.0, 30.0, 20.0)
 			_racks(S, ["vault1", "vault2"], "frame", false)
 			_firn(S, "apron")
 			_icicles(S, "portal")
@@ -178,8 +178,9 @@ func _ward(S) -> void:
 			B.box("white", Vector3(bx, 0.68, wa.z + sd * (wsz.z * 0.5 - 1.6)), Vector3(0.9, 0.16, 1.9), 0.0, false)
 
 
+## the rock over a buried vault, from x0 back to its face at x1 (site frame): seen, not walked (the rooms under it keep their
+## roofs and carry the collision). x1 stands at the back of the portal's room, so the portal comes out of the face whole.
 func _massif(S, x0: float, x1: float, half_z: float, h: float) -> void:
-	# the rock over a buried vault: seen, not walked (the rooms under it keep their roofs and carry the collision)
 	var B = S.B
 	var O: Vector3 = S.origin
 	var cx := O.x + (x0 + x1) * 0.5
@@ -193,6 +194,8 @@ func _massif(S, x0: float, x1: float, half_z: float, h: float) -> void:
 		var kz := O.z + (_h(sid, k) - 0.5) * half_z * 0.5
 		var kh := h * (0.75 + 0.35 * _h(sid, 10 + k))
 		var kw := w0 * (0.34 + 0.12 * _h(sid, 20 + k))
+		# no shoulder stands proud of the face the portal comes out of (it would cut through the portal's room)
+		kx = minf(kx, O.x + x1 - kw * 0.5 - 2.0)
 		var kd := half_z * (1.3 + 0.4 * _h(sid, 30 + k))
 		B.push(Transform3D(Basis(Vector3.UP, (_h(sid, 40 + k) - 0.5) * 0.6), Vector3(kx, 0.0, kz)))
 		B.frustum("rock", 0.0, 0.0, h * 0.3, kh, kw, kd, kw * 0.35, kd * 0.3, false)
