@@ -45,6 +45,11 @@ func _initialize() -> void:
 		jobs.append({"name": "lake", "hour": h, "lake": true})
 	# the same lake's shallows seen from its bank, looking down: where the baked waves' caustics show
 	jobs.append({"name": "shore", "hour": hours[0], "lake": true, "shore": true})
+	# --sw-views=lake,shore: only those views (the lake views still find their lake from the river's place)
+	var views := str(args.get("--sw-views", ""))
+	if views != "":
+		var keep := views.split(",")
+		jobs = jobs.filter(func(jj: Dictionary) -> bool: return keep.has(str(jj["name"])))
 	var ps := load("res://xanadu_open.tscn") as PackedScene
 	scene = ps.instantiate()
 	root.add_child.call_deferred(scene)
@@ -165,6 +170,9 @@ func _place() -> void:
 	var j: Dictionary = (jobs[ji] as Dictionary).duplicate(true)
 	if j.has("lake"):
 		var near: Vector2 = report.get("river_at", Vector2.ZERO)
+		if args.has("--sw-near"):   # x,z: where to look for the lake when the river view is left out
+			var nf := str(args["--sw-near"]).split_floats(",")
+			near = Vector2(nf[0], nf[1])
 		if not _lake_job(j, near):
 			ji += 1
 			return

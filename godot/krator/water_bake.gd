@@ -854,9 +854,10 @@ static func sierra_material(sm: ShaderMaterial) -> void:
 		return
 	if ssr_on():
 		sm.set_shader_parameter("ssr_k", 1.0)
-		# a lake's far shore stands kilometres off (run 2: a 2.4 km lake mirrored nothing at 320 m); a river's banks are near
+		# a lake's far shore stands kilometres off (A/B run 2 mirrored nothing at 320 m, run 3 only the near band at 2.5 km:
+		# the hills behind a big lake stand 4-5 km away); a river's banks are near. The march keeps its 32 steps either way
 		var still := sm.shader.resource_path.ends_with("water_still.gdshader")
-		sm.set_shader_parameter("ssr_far", 2500.0 if still else 600.0)
+		sm.set_shader_parameter("ssr_far", 8000.0 if still else 600.0)
 	if glint_on():
 		sm.set_shader_parameter("glint_k", 1.0)
 	if waves_on() and sm.shader.resource_path.ends_with("water_still.gdshader"):
