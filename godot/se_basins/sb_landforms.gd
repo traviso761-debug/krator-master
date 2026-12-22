@@ -82,6 +82,7 @@ static func plan(region: RefCounted, sid: String, c: Vector2, rec: Dictionary) -
 			if touched and not (region.call("lake_at", q.x, q.y) as Dictionary).is_empty():
 				touched = false
 				lake_nodes += 1
+				KEEP[k] = hd
 			# a lake's sheet is its box at its level, hidden by the ground above it: a cut never takes dry ground under a box's level
 			# (the siphon-breach shot, 2026-12-22: the breach channel bared a rectangle of a neighbour's water)
 			if touched and h < hd:
@@ -100,7 +101,8 @@ static func plan(region: RefCounted, sid: String, c: Vector2, rec: Dictionary) -
 	# ground under a box stood as a one-cell cliff where the cut met it, stepped along the cells. The kept heights now
 	# spread out of the box falling at a talus slope (~38 degrees), a chamfer distance pass each way, and no cut node
 	# goes under them (nor over the drawn ground): the lake's shore runs down into the pit as a bank
-	if box_kept > 0:
+	# (the lake's own bed seeds it too: siphon-breach's shot 15 kept 650 lake nodes at the drawn bed beside a cut 120 m deep)
+	if box_kept + lake_nodes > 0:
 		var drop := CELL * 0.78
 		var dd := drop * 1.41421
 		for pass_i: int in 2:
