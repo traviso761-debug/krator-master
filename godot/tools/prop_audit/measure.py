@@ -67,8 +67,11 @@ def load(sub, meshes, binf):
     mats = {}
     parts = {}
     rests = {'': np.eye(4)}
+    unscale = {}                       # a door is a unit cube stretched by its node: the stretch goes into the geometry, so depths stay in metres
     for m in sub['movers']:
-        rests[m['path']] = M(m['rest'])
+        X = M(m['rest'])
+        unscale[m['path']] = np.diag([*(1 / np.maximum(np.linalg.norm(X[:3, :3], axis=0), 1e-6)), 1.0])
+        rests[m['path']] = X @ unscale[m['path']]
     for mi in sub['mis']:
         if mi['skin']:
             continue
@@ -94,7 +97,7 @@ def load(sub, meshes, binf):
         S, _ = solids(np.concatenate([p[0] for p in ps]), np.concatenate([np.full(len(p[0]), p[1]) for p in ps]))
         S = [s for s in S if s.size > 0.004]
         mv = next((m for m in sub['movers'] if m['path'] == path), None)
-        out.append(Body(path, S, {r: Ms(mv['poses'][r]) for r in runs} if mv else None, rests[path], (sub.get('modes', {}).get(path) or {}).get('mode', '')))
+        out.append(Body(path, S, {r: Ms(mv['poses'][r]) @ unscale[path] for r in runs} if mv else None, rests[path], (sub.get('modes', {}).get(path) or {}).get('mode', '')))
     return out, names
 
 
@@ -573,6 +576,19 @@ def selftest():
         ok += good
         bad += not good
         print('%-36s %-9s %s  %s' % (what, want or 'clean', 'ok' if good else 'FAIL', sorted(got) if good else got_all[:4]))
+    # a unit cube stretched to a 1 x 2 x 0.07 m leaf by its node, 0.03 m into a jamb: the depth must come out in metres
+    cube = trimesh.creation.box([1, 1, 1]).triangles.astype('<f4')
+    raw = cube.tobytes() + np.arange(36, dtype='<i4').tobytes()
+    xf = lambda s, o: [s[0], 0, 0, o[0], 0, s[1], 0, o[1], 0, 0, s[2], o[2]]
+    leaf = lambda dx: xf([1, 2, .07], [dx, 1, 0])
+    s = {'id': 'x', 'runs': [{'name': 'active'}], 'movers': [{'path': 'leaf', 'rest': leaf(0), 'poses': {'active': [leaf(0), leaf(.03)]}}],
+         'mis': [{'path': 'jamb', 'mover': '', 'xf': xf([.2, 2, .2], [.6, 1, 0]), 'mesh': 0, 'skin': False}, {'path': 'leaf', 'mover': 'leaf', 'xf': leaf(0), 'mesh': 0, 'skin': False}]}
+    B, _ = load(s, [[{'mat': 'wood', 'alpha': False, 'nv': 36, 'v': 0, 'ni': 36, 'i': len(raw) - 144}]], raw)
+    d = shared(B[1].S[0], B[0].S[0], rel(B[1], B[0], 'active', 2)[1][1])[0]
+    good = abs(d - .03) < .002
+    ok += good
+    bad += not good
+    print('%-36s %-9s %s  %.3f m' % ('a leaf stretched by its node', 'clip', 'ok' if good else 'FAIL', d))
     print('%d passed, %d failed' % (ok, bad))
     return 1 if bad else 0
 
