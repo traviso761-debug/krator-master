@@ -32,6 +32,7 @@ const XMOVE := 50.0                 # the eye's move that recomputes the lattice
 const XaMaquis := preload("res://xanadu/xa_maquis.gd")
 const XaGH := preload("res://xanadu/xa_godshearth.gd")
 const XaOH := preload("res://xanadu/xa_oh.gd")
+const RockAO := preload("res://krator/rock_contact_ao.gd")   # the boulders' contact shade
 ## THE UPLANDS' MAQUIS (xanadu/xa_maquis.gd): the kit's plantDry mix on the dry zone's clusters, as the kit draws its share
 ## of each (the library's tuft 14 + 8 of the kit's grasses, its blood grass 10, the four shrubs 8, 8, 8 and 6 of 100, the
 ## limestone 7): every cluster cell of the zone planted, the maquis gathered where the patch field is up (its mounds stand
@@ -2891,6 +2892,10 @@ func _dress_lib() -> void:
 				if sm.shader == KratorBiome.FOLIAGE or sm.shader == KratorBiome.BARK:
 					sm.set_shader_parameter("dream_k", dream_val)
 				if sm.shader == KratorBiome.FOLIAGE:
+					# the distance terms (foliage.gdshader fol_dist_k, from Sierra Water, 2026-12-22): a mip bias by distance and a
+					# far crown's shaded interior. --no-fol-dist: off
+					if not OS.get_cmdline_user_args().has("--no-fol-dist"):
+						sm.set_shader_parameter("fol_dist_k", 1.0)
 					if is_uv2_anch:
 						sm.set_shader_parameter("uv2_sway_weight", true)
 					if is_palm3d:
@@ -3033,6 +3038,8 @@ func _dress_lib() -> void:
 			var cs_w := 0.24 if is_palm3d else CROWN_SHADE
 			m2.set_shader_parameter("crown_c", Vector4(c.x, c.y, c.z, cn_w))
 			m2.set_shader_parameter("crown_b", Vector4(bb.position.y, bb.end.y, 0.5 * maxf(bb.size.x, bb.size.z), cs_w))
+			if not OS.get_cmdline_user_args().has("--no-fol-dist"):
+				m2.set_shader_parameter("fol_dist_k", 1.0)   # a far crown's shaded interior (foliage.gdshader THE DISTANCE TERMS)
 			if want.has("glow"):
 				m2.set_shader_parameter("back_light", CROWN_GLOW)
 			pt["material"] = m2
@@ -3773,6 +3780,22 @@ func _tile_pool(tkey: String, pkey: String) -> Array:
 			add_child(mmi)
 			nodes.append(mmi)
 			pi += 1
+	# the boulders' and stones' contact shade on the ground round them (krator/rock_contact_ao.gd, 2026-12-22): one more node in
+	# the pool, filled with the same transforms by _apply, its box fitted to the prototype's parts
+	if pkey.begins_with("ug|oid_boulder") or pkey.begins_with("ug|oid_stones") or pkey.begins_with("ug|xa_boulder"):
+		var fr := AABB()
+		var has_fr := false
+		for pt_v: Variant in ((protos.get(pkey, {}) as Dictionary).get("parts", []) as Array):
+			var pm: Variant = (pt_v as Dictionary).get("mesh")
+			if pm is Mesh:
+				var bb := (pm as Mesh).get_aabb()
+				fr = bb if not has_fr else fr.merge(bb)
+				has_fr = true
+		if has_fr:
+			var ao := RockAO.instance_for(fr, PackedFloat32Array(), ("FloraAO_%s" % tkey.replace("|", "_").replace("@", "_").replace(",", "_")).validate_node_name())
+			if ao != null:
+				add_child(ao)
+				nodes.append(ao)
 	tile_pools[tkey] = nodes
 	return nodes
 

@@ -59,6 +59,16 @@ uniform vec4 petal_irid = vec4(0.0);
 uniform float desat_gain = 0.0;
 // Painterly silk-rim grazing sheen and soft distant valley aerial opalescence (0 = off; enabled on Xanadu's dressed flora).
 uniform float dream_k = 0.0;
+// THE DISTANCE TERMS (Sierra Water's forest.js, MIT; THIRD_PARTY_NOTICES; 0 = off, 1 = Sierra's). Between 33 and 120 m:
+// - the texture's mip bias goes from -0.26 (sharper lobes near) to +0.19 on a whole crown, +0.1 on other cards (a calmer
+//   silhouette far off). Fine turf (thin_turf) keeps its own.
+// - a whole crown (crown_b.w > 0) loses up to 37 % of the sun's direct diffuse, its back-light with it: far off, the shaded
+//   interior is most of what a crown shows, and the shadow map no longer resolves it. Near, the cascades and fol_crown_shade
+//   already shade it, so the dimming starts at 0 there (Sierra's 9 % floor is left out).
+// Sierra's radiance restore (rgb / sqrt(alpha)) is left out: Krator's leaf maps carry the leaf's grey in their clear texels
+// (BIO.alphaTex's fill; xanadu/tex: clear 171-198 grey against solid 166-199), so their mips do not darken at the edge
+uniform float fol_dist_k = 0.0;
+varying float v_fol_int;   // fragment -> light: the share of the sun's direct diffuse a far crown keeps
 
 varying vec3 v_wp;
 varying vec3 v_c2;
@@ -198,7 +208,11 @@ void fragment() {
 			ALPHA_SCISSOR_THRESHOLD = alpha_test;
 		}
 	} else {
-		vec4 tx = has_tex ? texture(albedo_tex, vec2(tuv.x, flip_v ? 1.0 - tuv.y : tuv.y)) : vec4(1.0);
+		float fd_k = (fol_dist_k > 0.0 && !thin_turf) ? fol_dist_k : 0.0;
+		float fd_d = smoothstep(33.0, 120.0, v_depth);
+		float fd_bias = fd_k * mix(-0.26, crown_b.w > 0.0 ? 0.19 : 0.1, fd_d);
+		v_fol_int = 1.0 - (crown_b.w > 0.0 ? 0.37 * fd_d * fd_k : 0.0);
+		vec4 tx = has_tex ? texture(albedo_tex, vec2(tuv.x, flip_v ? 1.0 - tuv.y : tuv.y), fd_bias) : vec4(1.0);
 		vec3 V_dir = fol_safe_n(CAMERA_POSITION_WORLD - v_wp, vec3(0.0, 0.0, 1.0));
 		vec3 sdir_w = fol_safe_n(atm_sun_dir, vec3(0.0, 1.0, 0.0));
 		vec3 gn_raw = fol_safe_n(v_gn, vec3(0.0, 1.0, 0.0));
@@ -320,6 +334,10 @@ void fragment() {
 
 // the engine's light written out (lib/klight), so the sun alone takes the clouds' shade (three: BIO.cloudShade)
 void light() {
+	vec3 d0 = DIFFUSE_LIGHT;
 	klight_std(NORMAL, LIGHT, VIEW, LIGHT_COLOR, klight_att(ATTENUATION, LIGHT_IS_DIRECTIONAL, LIGHT, VIEW_MATRIX, k_sun_shade),
 		ROUGHNESS, METALLIC, SPECULAR_AMOUNT, k_specular, ALBEDO, BACKLIGHT, DIFFUSE_LIGHT, SPECULAR_LIGHT);
+	if (LIGHT_IS_DIRECTIONAL && v_fol_int < 1.0) {
+		DIFFUSE_LIGHT = d0 + (DIFFUSE_LIGHT - d0) * v_fol_int;   // the sun's share only (THE DISTANCE TERMS above)
+	}
 }

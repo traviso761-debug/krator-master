@@ -72,6 +72,21 @@ uniform vec2 slope_far = vec2(3000.0, 12000.0);
 // the scree and rock thresholds moved to steeper ground (in the normal's up): a compressed world's drawn slopes are steeper than
 // the real ones they stand for (the Xanadu corridor: about three times), and its grassed hills would draw as rock
 uniform float slope_shift = 0.0;
+// THE LUMINANCE-KEYED BLEND (Sierra Water, MIT): 0 is off (the plain mix); 1 pushes a transition's weight up to half a band
+// toward the brighter texel and squeezes the band to a third, faded out between 60 and 180 m (the mips are flat there)
+uniform float lum_blend_k = 0.0;
+float lum_blend(float w, vec3 a, vec3 b, float d) {
+	float kk = lum_blend_k * (1.0 - smoothstep(60.0, 180.0, d));
+	if (kk <= 0.0 || w <= 0.0 || w >= 1.0) {
+		return w;
+	}
+	float la = dot(a, vec3(0.3, 0.5, 0.2));
+	float lb = dot(b, vec3(0.3, 0.5, 0.2));
+	float dl = clamp((lb - la) / (0.5 * (la + lb) + 0.04), -1.0, 1.0);
+	float x = w + kk * 0.5 * dl * 4.0 * w * (1.0 - w);
+	float h = 0.5 / (1.0 + 2.0 * kk);
+	return smoothstep(0.5 - h, 0.5 + h, x);
+}
 // the strata (the climate pass): beds of strata_m, in packets, drawn per pixel from the world position on each block's own
 // bedding (CUSTOM1: its gradient), so they run straight and unbroken across the triangles
 uniform float strata_m = 7.0;
@@ -402,15 +417,22 @@ void fragment() {
 		a_rock = textureGrad(tex_rock_albedo, p * it, pdx * it, pdy * it).rgb;
 		n_rock = nr_tap(tex_rock_nr, p * it, pdx * it, pdy * it, nr_far);
 	}
-	vec3 alb = mix(a_base, a_sand, sand);
-	vec4 nr = mix(n_base, n_sand, sand);
+	// THE EDGES BY THE TEXTURES' LIGHT (Sierra Water's pebble blend, MIT; THIRD_PARTY_NOTICES): with lum_blend_k > 0 each
+	// set's weight is pushed toward the set whose texel is brighter (the stones' tops, the tufts) and sharpened, so grass meets
+	// shingle and rock along the textures' own light and dark, not as a soft gradient. A weight of 0 or 1 stays 0 or 1, so the
+	// taps skipped by weight above are still never read. lum_blend_k = 0 is the plain mix
+	float w_sand = lum_blend(sand, a_base, a_sand, eye_d0);
+	vec3 alb = mix(a_base, a_sand, w_sand);
+	vec4 nr = mix(n_base, n_sand, w_sand);
 	alb = mix(alb, alb * vec3(0.62, 0.53, 0.45), pave * 0.62);
 	alb = mix(alb, alb * vec3(1.10, 1.06, 0.98), drift * 0.45);
 	alb = mix(alb, alb * vec3(1.13, 0.91, 0.76), ruddy * 0.40);
-	alb = mix(alb, a_scree, steep * (1.0 - rocky));
-	nr = mix(nr, n_scree, steep * (1.0 - rocky));
-	alb = mix(alb, a_rock, rocky);
-	nr = mix(nr, n_rock, rocky);
+	float w_scr = lum_blend(steep * (1.0 - rocky), alb, a_scree, eye_d0);
+	alb = mix(alb, a_scree, w_scr);
+	nr = mix(nr, n_scree, w_scr);
+	float w_rk = lum_blend(rocky, alb, a_rock, eye_d0);
+	alb = mix(alb, a_rock, w_rk);
+	nr = mix(nr, n_rock, w_rk);
 	float wet = clamp(v_c.r, 0.0, 1.0) * (1.0 - rocky) * (climate_on > 0.5 ? smoothstep(0.86, 0.96, up) : 1.0);
 	float snow = 0.0;
 	float forest_k = 0.0;

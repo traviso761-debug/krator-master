@@ -872,6 +872,31 @@ static func sierra_material(sm: ShaderMaterial) -> void:
 			sm.set_shader_parameter("wave_loop", float(meta["loop_s"]))
 			sm.set_shader_parameter("waves_k", 1.0)
 			sm.set_shader_parameter("waves_caustic_k", 1.0)
+	if lace_on() and sm.shader.resource_path.ends_with("water_flow.gdshader"):
+		var lt := lace_texture()
+		if lt != null:
+			sm.set_shader_parameter("lace_tex", lt)
+			sm.set_shader_parameter("lace_k", 1.0)
+
+
+## THE FOAM'S LACE (2026-12-22, ADDON-EVAL-SIERRA-WATER.md W6, shortlist 9): a river's white water drawn as stirred threads
+## and patches (tools/bake_foam_lace.py, after Sierra Water's foam_field.py, MIT) rather than as blotches of value noise,
+## carried by the current's two phases (water_flow lace_k). --no-foam-lace (or --no-sierra-water) off
+const LACE_PATH := "res://shaders/tex/foam_lace.png"
+static var _lace_tex: Texture2D
+
+
+static func lace_on() -> bool:
+	return not _sierra_off("--no-foam-lace")
+
+
+static func lace_texture() -> Texture2D:
+	if _lace_tex == null:
+		var img := Image.load_from_file(ProjectSettings.globalize_path(LACE_PATH))
+		if img != null and not img.is_empty():
+			img.generate_mipmaps()
+			_lace_tex = ImageTexture.create_from_image(img)
+	return _lace_tex
 
 
 static func clear_material(sm: ShaderMaterial, clarity := 3.0) -> void:

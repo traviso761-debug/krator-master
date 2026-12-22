@@ -62,6 +62,13 @@ uniform float caustic_k = 0.6;
 uniform float caustic_scale = 0.35;
 uniform sampler2D depth_tex : hint_depth_texture, repeat_disable, filter_nearest;
 uniform sampler2D screen_tex : hint_screen_texture, repeat_disable, filter_linear_mipmap;
+// THE FOAM'S LACE (2026-12-22; after Sierra Water's froth field, MIT: godot/THIRD_PARTY_NOTICES.md): lace_tex
+// (tools/bake_foam_lace.py; r patches, g threads, b flecks) read along the current's two phases, and the white water's edge
+// keyed by it, so the foam draws as threads and patches, not blotches. 0: the value noise as before (KWaterBake.sierra_material).
+// lace_scale is tiles a metre: 1/8, so a tile divides both the 64 m rebase and v_p's 512 m camera tile (no seam at either)
+uniform float lace_k = 0.0;
+uniform sampler2D lace_tex : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform float lace_scale = 0.125;
 
 varying vec4 v_f;
 varying vec2 v_w;
@@ -134,6 +141,24 @@ void fragment() {
 	float fb = clamp(vb.x + foam_k * (0.35 + 2.2 * v_f.z + 0.08 * vb.y * flow_k), 0.0, 1.0);
 	fo = max(fo, fb);
 	float fk = fo * smoothstep(0.42 - 0.22 * fb, 0.82 - 0.2 * fb, nz + 0.15 * fo);
+	if (lace_k > 0.0) {
+		// the same two phases as the noise above: each tap carried down the current for its half-cycle, cross-faded
+		vec2 lq = v_p * lace_scale;
+		vec2 ls = v * wk_flow_t.y * lace_scale;
+		vec3 la = texture(lace_tex, lq - ls * fract(p0 + 0.5) + vec2(0.441, 0.768)).rgb;
+		vec3 lb = texture(lace_tex, lq - ls * p0).rgb;
+		vec3 lc = mix(la, lb, w0);
+		// the foam's thickness (Swash's foam.wgsl, MIT): T = mean - spread * G, both growing with the amount, so a rich raft
+		// keeps thin windows; G the lace (equalised: a threshold is an area), its threads with a little of its patches. Thin
+		// foam lets the water through by the two-flux law, tau / (1 + tau), tau = 3.2 (T - 0.25)
+		float G = clamp(0.7 * (1.0 - lc.g) + 0.3 * (1.0 - lc.r) + 0.08 * (lc.b - 0.5), 0.0, 1.0);
+		float T = (1.25 * fo - 0.12) - (0.28 + 0.32 * fo) * G;
+		float tau = 3.2 * max(T - 0.25, 0.0);
+		float fk_l = min(1.2 * tau / (1.0 + tau), 1.0);
+		fk = mix(fk, fk_l, lace_k);
+	}
+	// the foam's own colour: Swash's fine foam (0.66, about 1.5x lit dry sand: "no deep snow") with the lace, else as it was
+	vec3 foam_c = mix(vec3(0.86, 0.90, 0.92), vec3(0.66, 0.655, 0.645), lace_k);
 
 	// Reconstruct linear riverbed depth for Beer-Lambert absorption & depth-gated refraction
 	float frag_z = -VERTEX.z;
@@ -165,7 +190,7 @@ void fragment() {
 		vec3 bed_rgb = textureLod(screen_tex, refr_uv, clamp(w_depth * 0.25, 0.0, 1.5)).rgb;
 		c = mix(water_tint, bed_rgb * mix(vec3(1.0), shallow * 3.2 + vec3(0.35), 0.55), trans * 0.78);
 	}
-	c = mix(c, vec3(0.86, 0.90, 0.92), fk);
+	c = mix(c, foam_c, fk);
 
 	// Schlick Fresnel reflectance (grazing views reflect sky cleanly; steep views see into the refracted riverbed)
 	float ndv = clamp(dot(vn, VIEW), 0.0, 1.0);
@@ -200,7 +225,7 @@ void fragment() {
 		vec3 tr3 = exp(-clear_sigma * (thick / clarity));
 		float tr = dot(tr3, vec3(1.0 / 3.0));
 		vec3 tint = mix(shallow, deep, 1.0 - exp(-thick / (clarity * 2.5)));
-		ALBEDO = k_albedo(tint * (1.0 - tr) * (1.0 - fresnel) * 0.5 + vec3(0.86, 0.90, 0.92) * fk);
+		ALBEDO = k_albedo(tint * (1.0 - tr) * (1.0 - fresnel) * 0.5 + foam_c * fk);
 		EMISSION = (bed_c * tr3 + tint * (1.0 - tr3) * glow) * (1.0 - fresnel) * (1.0 - fk);
 		ALPHA = clamp(edge_fade, 0.0, 1.0);
 	}

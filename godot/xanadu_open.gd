@@ -22,6 +22,7 @@ const SiteGate := preload("res://xanadu/xa_site_gate.gd")
 const XaRegion := preload("res://krator/xa_region_ground.gd")
 const KBuildCacheEnv := preload("res://krator/kbuild_cache.gd")
 const XaLook := preload("res://xanadu/xa_look.gd")
+const ResGovernor := preload("res://krator/res_governor.gd")
 const XaFlora := preload("res://xanadu/xa_flora.gd")
 const XaFaunaWorld := preload("res://xanadu/xa_fauna_world.gd")
 const XaSampler := preload("res://xanadu/xa_sampler.gd")
@@ -221,6 +222,9 @@ func _setup_sky() -> void:
 	xlook = XaLook.new()
 	look = xlook.call("setup", sky, look, get_viewport(), look_region, LAKE_Y, cloud_quality)
 	metrics["look"] = {"tier": str(look.get("tier", "")), "region": look_region, "clouds": str(sky.cloud_quality)}
+	# the resolution governor (krator/res_governor.gd, 2026-12-22): opt-in, --res-governor [--res-target=<fps>]
+	if ResGovernor.wanted():
+		add_child(ResGovernor.make(get_viewport()))
 
 
 ## the weather cells round the eye, their rain and lightning, and the air's layers. --no-life leaves them out
@@ -1389,6 +1393,9 @@ static func ground_look(mat: ShaderMaterial, meta: Dictionary) -> void:
 	# open sites take (Airuna, the Eastern Highlands, Guari, Oidong) on the faces only (the shader gates them by slope)
 	mat.set_shader_parameter("strata_k", 1.0)
 	mat.set_shader_parameter("strata_m", 9.0)
+	# grass meets sand, scree and rock along the textures' own light and dark near the eye (es_ground's lum_blend; Sierra Water's
+	# pebble blend, 2026-12-22). --no-lum-blend: the plain mix
+	mat.set_shader_parameter("lum_blend_k", 0.0 if OS.get_cmdline_user_args().has("--no-lum-blend") else 1.0)
 	var clim: Dictionary = meta.get("climate", {})
 	if clim.is_empty():
 		return
