@@ -103,25 +103,34 @@ water and Ricochet alone grows boreal trees.
 1. **The floors are bare between stations.** At walking height the basins are a tan, evenly tiled ground (the tiling reads
    as rows converging on the horizon) with the station's flora only round its pin. The streamed plants (`sb_flora.gd`,
    900 a 512 m block) are too sparse to dress the near ground and too few kinds: the red column plants dominate the
-   Loom aerial. Wanted: 3D grass or low ground cover from the biome kits near the eye, a denser near ring, a macro
-   variation on the ground shader to break the tiling.
+   Loom aerial. Wanted: 3D grass or low ground cover from the biome kits near the eye, a denser near ring. Part fixed
+   (2026-12-21, second pass): the ground's slots were wrong (the rock slot empty, moss in the sand slot: below), and
+   `desert_variety` is 1.0, so the desert pavement, drifts and iron stain lie over the loess in the macro field's patches.
+   The near tiling (under 40 m the shader takes no second tap) is the shared `es_ground.gdshader`'s and stays as GX has it.
 2. **Snow on every rim.** The rims stand 5,000-6,000 m real, over the 5,000 m snow line, so the plateau is white all round;
    where the snow ends it ends in blocks (the 32 m climate grid). Wanted: a softer snow edge (noise on the climate
    cell's edge), and the owner's word on the SE's snow line (an arid plateau may hold less).
-3. **The streamed boulders read as dark lumps** (Slabfields foot): the bevelled rock is lit flat and too dark. The licensed
+3. **The streamed boulders read as dark lumps** (Slabfields foot): the bevelled rock was smooth and lit flat. Now faceted,
+   flat-shaded clasts (`sb_flora.gd _clast`); to judge in the next shots. The licensed
    rock packs (`godot/assets/third-party/licensed`) are not checked out on this machine, so KRockStream is idle here and
    in Greater Xanadu; with them the region takes its rocks as GX does.
 4. **Steep crater walls streak** (Ricochet, High Bowl): the ground's texture stretches down the near-vertical walls of the
-   model's craters. The strata in `es_ground.gdshader` want a triplanar or strata pass on slopes over ~60 degrees.
+   model's craters. Cause found: the bake's index named the rock slot `caldera_rock`, a layer the SE set does not have, so
+   `tex_rock` (and with it the triplanar rock on the walls) was never filled. The slots now take the set's names
+   (`bake_se_drawn.py`, index rebaked); if the walls still streak, the strata pass is next.
 5. **The station landforms do not match the drawn ground.** Each page's landforms (a crater lake, a pit, a terrace) are
    built at the page's own heights and moved by one dy (the page's ground against the drawn ground, `sb_sites.gd`
    `_dy_for`); where the model's ground differs inside the page's box they float or sink (31 of 373 pieces off by more
    than 2.5 m: the Loom's cable anchors and gliders, the Monocline's terraces). A station's ground cut into the region's
    ground (`add_basin`, as Opal Valley does) is the fix.
-6. **Ricochet's hazards are off.** `rp_region_look.gd _register_hazards` writes KHazard records in an older shape and in the
-   page's frame; the scene passes the builders no hazard world until they are rewritten.
+6. ~~Ricochet's hazards are off.~~ On (2026-12-21): `_register_hazards` writes cylinder records (the shape KHazard reads)
+   through the look's transform into the set's frame; the set lives under the floating-origin anchor and the walker's feet
+   are taken into it (`se_basins/sb_hazard_world.gd`). The thin-air fields (pressure, temperature) stay on the station
+   page: in an open world a field is the whole set's air. Tested: 11 records on the drawn ground, met after a rebase.
 7. **The Tectonic Basin's inversion deck never meets the sky**: its look reads `sky` from its parent, which the region
-   does not set.
+   does not set, and must not as it stands: each of the 18 basin looks would then rewrite the region's one environment
+   (fog, aerial perspective) every frame for its own station. Wanted: the environment sync of the nearest station only,
+   blended in by distance, as Greater Xanadu's site gate does for its stations.
 8. **No collision on plants or boulders**; no 3D grass.
 9. Long diagonal light stripes across the ground in the Ricochet aerials (volumetric fog shafts or the shadow cascades
    at that range): to trace. Thin white lines on the Loom overview (river ribbons seen from far, or a page's outline): to trace.
