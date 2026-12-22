@@ -12,6 +12,9 @@ render_mode blend_mix, cull_disabled, depth_draw_opaque;
 #include "res://shaders/kcolour.gdshaderinc"
 #include "res://shaders/lib/water_kinds.gdshaderinc"
 #include "res://shaders/lib/water_breakup.gdshaderinc"   // the breakup (core/water ext/56): off unless bk_on
+// THE SIERRA PASS (2026-12-21; after Sierra Water by Rehan, MIT: godot/THIRD_PARTY_NOTICES.md): ssr_k the shore mirrored, glint_k
+// the sun's glitter, waves_k the lake's baked wind waves and waves_caustic_k their caustics. All 0 here: KWaterBake.sierra_material
+#include "res://shaders/lib/water_sierra.gdshaderinc"
 
 uniform vec3 colour = vec3(0.018, 0.058, 0.05);   // linear
 uniform float roughness = 0.06;
@@ -69,6 +72,14 @@ void fragment() {
 	vec3 n = n4.xyz;
 	if (vary_k > 0.0 && !fountain_local) {
 		n = normalize(vec3(n.x * mix(1.0, wv_env(v_p), vary_k), n.y, n.z * mix(1.0, wv_env(v_p), vary_k)));
+	}
+	// W3: the baked wind waves in place of the cosines (v_p is world xz less a 512 m tile, which the waves' tiles divide)
+	if (waves_k > 0.0 && !fountain_local && thermal_mode == 0) {
+		vec2 so = -n.xz / max(n.y, 0.2);
+		vec2 s = mix(so, ws_wave_slope(v_p), waves_k);
+		n = normalize(vec3(-s.x, 1.0, -s.y));
+		// the slope the mipmaps average away past ~10 m comes back as roughness (Toksvig), not as a mirror
+		n4.w = mix(n4.w, 0.0092 * waves_gain * waves_gain * smoothstep(10.0, 150.0, -VERTEX.z), waves_k);
 	}
 	if (bk_on) n = wb_breakup(n, v_p);
 	vec3 vn = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
@@ -139,7 +150,14 @@ void fragment() {
 				float c1 = texture(caustic_tex, cu + vec2(ct * 0.02, ct * 0.013)).r;
 				float c2 = texture(caustic_tex, cu * 1.31 - vec2(ct * 0.017, -ct * 0.021)).r;
 				float reach = clamp(depth_v * 3.0, 0.0, 1.0) * clamp(1.0 - depth_v / (clarity * 2.0), 0.0, 1.0) * (1.0 - smoothstep(60.0, 160.0, dist));
-				bed_c *= 1.0 + min(c1, c2) * caustic_k * reach * 1.5;
+				// W3: the waves' own caustics (their curvature at the bed point) take the tiled pattern's place
+				float wck = waves_caustic_k * waves_k;
+				if (wck > 0.0) {
+					vec2 bp = bw2.xz - ctile;
+					bed_c *= mix(1.0 + min(c1, c2) * caustic_k * reach * 1.5, mix(1.0, ws_caustic(bp, depth_v), reach), wck);
+				} else {
+					bed_c *= 1.0 + min(c1, c2) * caustic_k * reach * 1.5;
+				}
 			}
 			vec3 tr3 = exp(-clear_sigma * (thick / clarity));
 			float tr = dot(tr3, vec3(1.0 / 3.0));
@@ -186,7 +204,30 @@ void fragment() {
 	ALBEDO = k_albedo(c_lin);
 	EMISSION = k_albedo(em_lin);
 	ALPHA = alpha;
-	ROUGHNESS = mix(sqrt(roughness * roughness + clamp(n4.w * 1.35, 0.0, 0.14)), 0.8, foam);
-	METALLIC = metal;
-	SPECULAR = mix(0.50, 0.92, fresnel);
+	float rough_o = mix(sqrt(roughness * roughness + clamp(n4.w * 1.35, 0.0, 0.14)), 0.8, foam);
+	float metal_o = metal;
+	float spec_o = mix(0.50, 0.92, fresnel);
+	// W2: the sun's glitter: the lobe widened with distance and the normal's turn across the pixel, stretched along the wind
+	// (Sierra's 1.21:1 is Godot's anisotropy ~0.2), the 0.15 metal let go
+	if (glint_k > 0.0 && FRONT_FACING) {
+		rough_o = mix(rough_o, ws_glint_rough(rough_o, fwidth(vn), -VERTEX.z), (1.0 - foam));
+		vec2 wd = ws_wind_dir();
+		vec3 tw = (VIEW_MATRIX * vec4(wd.x, 0.0, wd.y, 0.0)).xyz;
+		TANGENT = normalize(tw - vn * dot(tw, vn) + vec3(1e-5));
+		BINORMAL = cross(vn, TANGENT);
+		ANISOTROPY = 0.2 * glint_k * (1.0 - foam);
+		metal_o *= 1.0 - glint_k;
+	}
+	// W1: the land mirrored: where the march hits, its colour by water's own Fresnel, and the sky's reflection (and the sun's,
+	// which the hit stands in front of) let go
+	if (ssr_k > 0.0 && FRONT_FACING) {
+		vec4 rf = ws_ssr(depth_tex, screen_tex, PROJECTION_MATRIX, INV_PROJECTION_MATRIX, INV_VIEW_MATRIX, VERTEX, vn, normalize((VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz), rough_o);
+		float h = rf.a * ssr_k * (1.0 - foam);
+		EMISSION += rf.rgb * ws_fresnel(ndv) * h * ssr_gain;
+		spec_o *= pow(1.0 - h, 4.0);
+		metal_o *= 1.0 - h;
+	}
+	ROUGHNESS = rough_o;
+	METALLIC = metal_o;
+	SPECULAR = spec_o;
 }

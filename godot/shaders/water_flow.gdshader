@@ -14,6 +14,9 @@ render_mode blend_mix, cull_disabled, depth_draw_opaque;
 #include "res://shaders/kcolour.gdshaderinc"
 #include "res://shaders/lib/water_kinds.gdshaderinc"
 #include "res://shaders/lib/water_breakup.gdshaderinc"
+// THE SIERRA PASS (2026-12-21; after Sierra Water by Rehan, MIT: godot/THIRD_PARTY_NOTICES.md): ssr_k the banks mirrored, glint_k
+// the sun's glitter (lib/water_sierra; the lake waves are water_still's alone). Both 0 here: KWaterBake.sierra_material
+#include "res://shaders/lib/water_sierra.gdshaderinc"
 
 uniform vec3 shallow = vec3(0.16, 0.32, 0.26);   // linear
 uniform vec3 deep = vec3(0.012, 0.05, 0.058);
@@ -59,6 +62,13 @@ uniform float caustic_k = 0.6;
 uniform float caustic_scale = 0.35;
 uniform sampler2D depth_tex : hint_depth_texture, repeat_disable, filter_nearest;
 uniform sampler2D screen_tex : hint_screen_texture, repeat_disable, filter_linear_mipmap;
+// THE FOAM'S LACE (2026-12-22; after Sierra Water's froth field, MIT: godot/THIRD_PARTY_NOTICES.md): lace_tex
+// (tools/bake_foam_lace.py; r patches, g threads, b flecks) read along the current's two phases, and the white water's edge
+// keyed by it, so the foam draws as threads and patches, not blotches. 0: the value noise as before (KWaterBake.sierra_material).
+// lace_scale is tiles a metre: 1/8, so a tile divides both the 64 m rebase and v_p's 512 m camera tile (no seam at either)
+uniform float lace_k = 0.0;
+uniform sampler2D lace_tex : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform float lace_scale = 0.125;
 
 varying vec4 v_f;
 varying vec2 v_w;
@@ -131,6 +141,27 @@ void fragment() {
 	float fb = clamp(vb.x + foam_k * (0.35 + 2.2 * v_f.z + 0.08 * vb.y * flow_k), 0.0, 1.0);
 	fo = max(fo, fb);
 	float fk = fo * smoothstep(0.42 - 0.22 * fb, 0.82 - 0.2 * fb, nz + 0.15 * fo);
+	if (lace_k > 0.0) {
+		// the same two phases as the noise above: each tap carried down the current for its half-cycle, cross-faded
+		vec2 lq = v_p * lace_scale;
+		vec2 ls = v * wk_flow_t.y * lace_scale;
+		vec3 la = texture(lace_tex, lq - ls * fract(p0 + 0.5) + vec2(0.441, 0.768)).rgb;
+		vec3 lb = texture(lace_tex, lq - ls * p0).rgb;
+		vec3 lc = mix(la, lb, w0);
+		// the lace as a cover (Swash's foam bake, MIT: the texture equalised, so a threshold is an area): foam lies where G,
+		// the lace's threads with a little of its patches, is under the cover, the cover the amount, capped at 0.92 so even a
+		// rock's pillow keeps its holes. The edge is soft (0.16 either side of the threshold) and the foam's opacity grows
+		// with the amount, so the cover's mean, fo x (0.2 + 0.75 fo), sits a little over the old fo x noise to pay for the
+		// greyer foam below. Runs 1-3 took Swash's thickness T = mean - spread G on fo: a bank's foam fell to flecks and a
+		// rock's pillow went a hard white blot; run 4's cover with two-flux opacity, 1.2 T / (1 + T), left the soft streaks
+		// of the rapids and the river's bank all but bare
+		float cov = min(fo, 0.92);
+		float G = clamp(0.85 * (1.0 - lc.g) + 0.15 * (1.0 - lc.r) + 0.06 * (lc.b - 0.5), 0.0, 1.0);
+		float fk_l = min(smoothstep(G - 0.16, G + 0.16, cov) * (0.2 + 0.75 * fo), 0.92);
+		fk = mix(fk, fk_l, lace_k);
+	}
+	// the foam's own colour: Swash's fine foam (0.66, about 1.5x lit dry sand: "no deep snow") with the lace, else as it was
+	vec3 foam_c = mix(vec3(0.86, 0.90, 0.92), vec3(0.66, 0.655, 0.645), lace_k);
 
 	// Reconstruct linear riverbed depth for Beer-Lambert absorption & depth-gated refraction
 	float frag_z = -VERTEX.z;
@@ -162,7 +193,7 @@ void fragment() {
 		vec3 bed_rgb = textureLod(screen_tex, refr_uv, clamp(w_depth * 0.25, 0.0, 1.5)).rgb;
 		c = mix(water_tint, bed_rgb * mix(vec3(1.0), shallow * 3.2 + vec3(0.35), 0.55), trans * 0.78);
 	}
-	c = mix(c, vec3(0.86, 0.90, 0.92), fk);
+	c = mix(c, foam_c, fk);
 
 	// Schlick Fresnel reflectance (grazing views reflect sky cleanly; steep views see into the refracted riverbed)
 	float ndv = clamp(dot(vn, VIEW), 0.0, 1.0);
@@ -172,9 +203,9 @@ void fragment() {
 	float edge_fade = smoothstep(-margin, 0.25, v_f.w) * k;
 	ALPHA = transparent ? clamp(mix(0.84, 0.98, max(fresnel, smoothstep(0.15, 3.2, w_depth))) * edge_fade, 0.0, 1.0) : 1.0;
 	float rough_aa = sqrt(roughness * roughness + clamp(n4.w * 1.85, 0.0, 0.18));
-	ROUGHNESS = mix(rough_aa, 0.82, fk);
-	METALLIC = metal * (1.0 - fk * 0.8);
-	SPECULAR = mix(0.52, 0.92, fresnel) * (1.0 - fk * 0.6);
+	float rough_o = mix(rough_aa, 0.82, fk);
+	float metal_o = metal * (1.0 - fk * 0.8);
+	float spec_o = mix(0.52, 0.92, fresnel) * (1.0 - fk * 0.6);
 	if (clear_look) {
 		float rd = texture(depth_tex, refr_uv).r;
 		vec4 ub = INV_PROJECTION_MATRIX * vec4(refr_uv * 2.0 - 1.0, rd, 1.0);
@@ -197,9 +228,30 @@ void fragment() {
 		vec3 tr3 = exp(-clear_sigma * (thick / clarity));
 		float tr = dot(tr3, vec3(1.0 / 3.0));
 		vec3 tint = mix(shallow, deep, 1.0 - exp(-thick / (clarity * 2.5)));
-		ALBEDO = k_albedo(tint * (1.0 - tr) * (1.0 - fresnel) * 0.5 + vec3(0.86, 0.90, 0.92) * fk);
+		ALBEDO = k_albedo(tint * (1.0 - tr) * (1.0 - fresnel) * 0.5 + foam_c * fk);
 		EMISSION = (bed_c * tr3 + tint * (1.0 - tr3) * glow) * (1.0 - fresnel) * (1.0 - fk);
 		ALPHA = clamp(edge_fade, 0.0, 1.0);
 	}
+	// W2: the sun's glitter (lib/water_sierra), the metal let go
+	if (glint_k > 0.0) {
+		rough_o = mix(rough_o, ws_glint_rough(rough_o, fwidth(vn), frag_z), 1.0 - fk);
+		vec2 wd = ws_wind_dir();
+		vec3 tw = (VIEW_MATRIX * vec4(wd.x, 0.0, wd.y, 0.0)).xyz;
+		TANGENT = normalize(tw - vn * dot(tw, vn) + vec3(1e-5));
+		BINORMAL = cross(vn, TANGENT);
+		ANISOTROPY = 0.2 * glint_k * (1.0 - fk);
+		metal_o *= 1.0 - glint_k;
+	}
+	// W1: the banks mirrored where the march hits; the sky's reflection let go there
+	if (ssr_k > 0.0) {
+		vec4 rf = ws_ssr(depth_tex, screen_tex, PROJECTION_MATRIX, INV_PROJECTION_MATRIX, INV_VIEW_MATRIX, VERTEX, vn, normalize((VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz), rough_o);
+		float h = rf.a * ssr_k * (1.0 - fk);
+		EMISSION += rf.rgb * ws_fresnel(ndv) * h * ssr_gain;
+		spec_o *= pow(1.0 - h, 4.0);
+		metal_o *= 1.0 - h;
+	}
+	ROUGHNESS = rough_o;
+	METALLIC = metal_o;
+	SPECULAR = spec_o;
 	}
 }

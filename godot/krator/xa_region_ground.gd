@@ -1797,6 +1797,7 @@ func river_in_bed(x: float, z: float) -> bool:
 const KRand := preload("res://tests/rand/krand.gd")
 const OrganicLoft := preload("res://krator/organic_loft.gd")
 const Landforms := preload("res://krator/biome_testbed_landforms.gd")   # its icoboulder, the rapids' rocks
+const RockAO := preload("res://krator/rock_contact_ao.gd")              # the rocks' contact shade
 const RAP_S0 := 0.02
 const RAP_S1 := 0.07
 const RAP_STEP := 0.11
@@ -2225,6 +2226,7 @@ func _stream_extras(holder: Node3D, S: Dictionary) -> void:
 		by_kind.append([])
 	for i in (mine as PackedInt32Array):
 		(by_kind[i % ROCK_KINDS] as Array).append(i)
+	var ao_buf := PackedFloat32Array()   # every rock's transform, for their contact shade (krator/rock_contact_ao.gd)
 	for k in ROCK_KINDS:
 		var L: Array = by_kind[k]
 		if L.is_empty():
@@ -2237,11 +2239,18 @@ func _stream_extras(holder: Node3D, S: Dictionary) -> void:
 			var o := int(L[j]) * ROCK_STRIDE
 			var r := rocks[o + 2]
 			var b := Basis(Vector3.UP, rocks[o + 6]) * Basis.from_scale(Vector3(2.0 * r, rocks[o + 5] - rocks[o + 4], 2.0 * r * rocks[o + 3]))
-			mm.set_instance_transform(j, Transform3D(b, Vector3(rocks[o], rocks[o + 4], rocks[o + 1])))
+			var t := Transform3D(b, Vector3(rocks[o], rocks[o + 4], rocks[o + 1]))
+			mm.set_instance_transform(j, t)
+			ao_buf.append_array([t.basis.x.x, t.basis.y.x, t.basis.z.x, t.origin.x, t.basis.x.y, t.basis.y.y, t.basis.z.y, t.origin.y,
+				t.basis.x.z, t.basis.y.z, t.basis.z.z, t.origin.z])
 		var mi := MultiMeshInstance3D.new()
 		mi.name = "Rocks%d" % k
 		mi.multimesh = mm
 		holder.add_child(mi)
+	# the rocks' contact shade on the bed round them: every shape is fitted to the unit footprint (_unit_mesh), so one box
+	var ao := RockAO.instance_for(AABB(Vector3(-0.5, 0.0, -0.5), Vector3.ONE), ao_buf, "RocksAO")
+	if ao != null:
+		holder.add_child(ao)
 
 
 ## ABORA'S TRAIL (the owner, 2026-12-08: "a single winding, scenic trail to the top"). One footpath from the shore on

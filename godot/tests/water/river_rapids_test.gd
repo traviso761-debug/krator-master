@@ -370,11 +370,18 @@ func _checks() -> void:
 		scene.add_child(h)
 		region.call("_stream_extras", h, S)
 		var inst := 0
+		var shade := -1
 		for c in h.get_children():
 			if c is MultiMeshInstance3D:
-				inst += (c as MultiMeshInstance3D).multimesh.instance_count
+				# the rocks' contact shade (krator/rock_contact_ao.gd, off under --no-rock-ao) is its own node: not a rock
+				if c.name == "RocksAO":
+					shade = (c as MultiMeshInstance3D).multimesh.instance_count
+				else:
+					inst += (c as MultiMeshInstance3D).multimesh.instance_count
 		h.free()
 		ok("a stream's holder draws its rocks, one instance a rock", inst == best_n, "%d of %d" % [inst, best_n])
+		ok("  and the rocks' contact shade one box a rock (or none, under --no-rock-ao)",
+			shade == best_n or (shade == -1 and OS.get_cmdline_user_args().has("--no-rock-ao")), "%d of %d" % [shade, best_n])
 	else:
 		ok("a river has rocks to bake", false)
 	# 6: the water over the bed's steps, every river; the negative on the steepest three
