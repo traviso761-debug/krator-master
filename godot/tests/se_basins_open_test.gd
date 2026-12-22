@@ -188,6 +188,18 @@ func _audit() -> void:
 			else:
 				ok("the Siphon Pits grow none of Ricochet's boreal trees", not sp_seen.has("crater_spruce") and not sp_seen.has("bowl_larch"), str(sp_seen.keys()))
 
+	# 5b. the licensed rocks (krator/rocks/krock_stream.gd), where the submodule is checked out: they stream at Pit Floor and
+	# stand on the drawn ground
+	var rk: Node = scene.get("rocks")
+	if preload("res://krator/kthirdparty.gd").licensed_present() and rk != null:
+		var pf := region.call("station_point", "pitfloor") as Vector2
+		scene.call("jump_to", pf.x, pf.y, 60.0)
+		rk.call("plan_now", Vector3(pf.x, float(region.call("height_at", pf.x, pf.y)), pf.y))
+		var rst: Dictionary = rk.get("stats")
+		ok("the licensed rocks stream at Pit Floor", not rst.has("off") and int(rst.get("instances", 0)) > 50, str(rst))
+	else:
+		print("  (the licensed packs are not checked out: the rock check is skipped)")
+
 	# 6. the floating origin: Ring Lake to Pit Floor is some 60 km
 	var cam: Camera3D = scene.get("cam")
 	var a := region.call("station_point", "glasssheet") as Vector2
