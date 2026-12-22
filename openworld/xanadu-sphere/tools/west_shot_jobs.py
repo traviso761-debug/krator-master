@@ -80,14 +80,33 @@ def main(argv):
         best.sort()
         return best[min(skip, len(best) - 1)] if best else None
 
+    def stand(x0, z0):
+        """where a ground view of a station stands: the gentlest dry ground 120 to 420 m from it (the first batch stood at a
+        fixed offset, and three of five views were taken from a lake's bed)"""
+        best = None
+        for r in (160.0, 220.0, 120.0, 300.0, 420.0):
+            for k in range(16):
+                a = math.tau * k / 16.0
+                x, z = x0 + r * math.cos(a), z0 + r * math.sin(a)
+                if wet(x, z, 30.0) or any(wet(x0 + (x - x0) * t, z0 + (z - z0) * t, 0.0) for t in (0.25, 0.5, 0.75)):
+                    continue
+                w = max(slope(x + ox, z + oz) for ox in (-20, 0, 20) for oz in (-20, 0, 20)) + abs(h(x, z) - h(x0, z0)) * 0.2
+                if best is None or w < best[0]:
+                    best = (w, x, z)
+            if best is not None and best[0] < 14.0:
+                break
+        return (best[1], best[2]) if best else (x0 + 150.0, z0 + 190.0)
+
     jobs = []
     for area, pin, name in AREAS:
         x, z = we['pins'][pin]['drawn']
         sx, sz = x - SEAT[0], z - SEAT[1]
         jobs.append({'out': '%s/%s_1_overview.png' % (out, area), 'hour': HOUR, 'wait': 120,
                      'eye_agl': [sx + 1900.0, 620.0, sz + 2300.0], 'at_agl': [sx, 20.0, sz]})
+        ex, ez = stand(x, z)
+        print('%s: ground view from %.0f m off its station (%s)' % (area, math.hypot(ex - x, ez - z), 'dry' if not wet(ex, ez, 30.0) else 'NO DRY STAND'))
         jobs.append({'out': '%s/%s_2_ground.png' % (out, area), 'hour': HOUR, 'wait': 120,
-                     'eye_agl': [sx + 150.0, 2.4, sz + 190.0], 'at_agl': [sx, 3.0, sz]})
+                     'eye_agl': [ex - SEAT[0], 2.4, ez - SEAT[1]], 'at_agl': [sx, 3.0, sz]})
         if area == 'copperglacier':
             continue
         for q, skip in enumerate([0, 40] if area == 'riftrim' else [0]):
@@ -99,7 +118,9 @@ def main(argv):
             jobs.append({'out': '%s/%s_3_flowers%s.png' % (out, area, '_b' if q else ''), 'hour': HOUR, 'wait': 120, 'flowers_frame': True,
                          'eye_agl': [mx + 14.0, 1.6, mz + 10.0], 'at_agl': [mx, 0.4, mz]})
             jobs.append({'out': '%s/%s_4_meadow%s.png' % (out, area, '_b' if q else ''), 'hour': HOUR, 'wait': 120,
-                         'eye_agl': [mx + 60.0, 9.0, mz + 45.0], 'at_agl': [mx, 0.5, mz]})
+                         'eye_agl': [mx + 60.0, 9.0, mz + 45.0], 'at_agl': [mx, 0.5, mz]} if not (area == 'riftrim' and q == 0) else
+                        {'out': '%s/%s_4_meadow.png' % (out, area), 'hour': HOUR, 'wait': 120,
+                         'eye_agl': [mx - 45.0, 14.0, mz + 60.0], 'at_agl': [mx, 0.5, mz]})   # the first stood inside a fir
             print('%s: meadow at scene %.0f, %.0f (worst slope %.0f deg)' % (area, mx, mz, m[0]))
     with open(out + '/jobs.json', 'w', encoding='utf-8', newline='\n') as f:
         json.dump(jobs, f, indent=1)
