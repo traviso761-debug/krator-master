@@ -19,7 +19,7 @@ extends RefCounted
 const KHeap := preload("res://krator/destruct/kdestruct_heap.gd")
 
 var stats := {"ruin": 0, "meshes": 0, "mesa_hidden": 0, "tris_kept": 0, "tris_fallen": 0, "wrecks": 0, "wreck_tris": 0,
-	"heaps": 0, "heap_m3": 0.0, "wreck_float_max": 0.0, "colliders": 0, "glass_shattered": 0}
+	"heaps": 0, "heap_m3": 0.0, "wreck_float_max": 0.0, "colliders": 0, "glass_shattered": 0, "instances_down": 0, "instances_kept": 0, "long_tris_shattered": 0}
 var ruin: Node3D = null
 var wrecks: Array = []           # [{node, aabb_lo_y, ground_y}] for the test's float check
 var heaps: Array = []            # KDestructHeap
@@ -41,6 +41,8 @@ func _noise(z: float) -> float:
 ## when it is small (under 12 m2: a pane, a rail, a roof fitting) and no standing floor slab lies within 6 m under it (4 m
 ## cells, its own and the eight round it): its slab has gone, so it would hang in the air (the first GPU shots showed them
 ## floating over the roof by the line)
+var _inst_lo := Vector3(INF, INF, INF)   # the instances' centres in the cut's frame, for the report
+var _inst_hi := -Vector3(INF, INF, INF)
 var _slabs := {}                 # Vector2i 4 m cell -> PackedFloat32Array of standing slab heights
 
 
@@ -204,6 +206,10 @@ func build(town: RefCounted, p_ground: RefCounted, root: Node3D) -> void:
 		mi.mesh = keep
 		for s2 in mi.get_surface_override_material_count():
 			mi.set_surface_override_material(s2, null)
+	for c0 in built.get_children():
+		_sever_instances(c0, Transform3D.IDENTITY)
+	# (a headless run's dummy renderer keeps no MultiMesh data: every instance reads back at the origin, and none is cut)
+	print("rg_sever: %d instances down, %d kept; their centres %s .. %s" % [int(stats["instances_down"]), int(stats["instances_kept"]), _inst_lo, _inst_hi])
 	_fall(root, bins, soot)
 
 
@@ -212,6 +218,41 @@ func _collect(n: Node, out: Array) -> void:
 		out.append(n)
 	for c in n.get_children():
 		_collect(c, out)
+
+
+## the export's instanced parts (EXT_mesh_gpu_instancing: windows, shutters, the smoked glass; 28 MultiMeshes) are not in the
+## merged meshes the triangle cut runs on: an instance whose centre is down by the same rule (east of the line, or small and
+## with no standing slab under it) is hidden (its transform scaled to nothing). Glass instances count as shattered; the rest
+## went into the rubble with their walls. The second GPU shots showed them hanging in the air east of the line
+## (`up`: the parents' transforms down from the built root, so an instance is placed in the kit's frame like the cut)
+func _sever_instances(n: Node, up: Transform3D) -> void:
+	var here := up * (n as Node3D).transform if n is Node3D else up
+	if n is MultiMeshInstance3D:
+		var mmi := n as MultiMeshInstance3D
+		var mm := mmi.multimesh
+		if mm != null and mm.transform_format == MultiMesh.TRANSFORM_3D and mm.mesh != null:
+			var bb := mm.mesh.get_aabb()
+			var glass := _is_glass(mm.mesh.surface_get_material(0)) if mm.mesh.get_surface_count() > 0 else false
+			if not glass and mmi.material_override != null:
+				glass = _is_glass(mmi.material_override)
+			var gone := Transform3D(Basis().scaled(Vector3.ZERO), Vector3.ZERO)
+			for k in mm.instance_count:
+				var t := mm.get_instance_transform(k)
+				var w := here * t
+				var sz := bb.size * w.basis.get_scale()
+				var area := maxf(sz.x * sz.y, maxf(sz.y * sz.z, sz.x * sz.z))
+				var wc := w * bb.get_center()
+				_inst_lo = _inst_lo.min(wc)
+				_inst_hi = _inst_hi.max(wc)
+				if _down(wc, area):
+					mm.set_instance_transform(k, Transform3D(gone.basis, t.origin))
+					stats["instances_down"] = int(stats.get("instances_down", 0)) + 1
+					if glass:
+						stats["glass_shattered"] = int(stats.get("glass_shattered", 0)) + 1
+				else:
+					stats["instances_kept"] = int(stats.get("instances_kept", 0)) + 1
+	for c in n.get_children():
+		_sever_instances(c, here)
 
 
 func _strip_emissive(m: Material) -> void:
@@ -290,6 +331,10 @@ func _wreck(wroot: Node3D, body: StaticBody3D, b: Dictionary, c: Vector3, i: int
 			stats["glass_shattered"] = int(stats.get("glass_shattered", 0)) + V.size() / 3
 			continue
 		for t in range(0, V.size() - 2, 3):
+			# a triangle with an edge over 16 m (a facade's long strip) would stand as a spike once turned: it breaks to rubble
+			if maxf(V[t].distance_to(V[t + 1]), maxf(V[t + 1].distance_to(V[t + 2]), V[t + 2].distance_to(V[t]))) > 16.0:
+				stats["long_tris_shattered"] += 1
+				continue
 			var cc := (V[t] + V[t + 1] + V[t + 2]) / 3.0
 			var key := Vector3i(int(floor(cc.x / frag)), int(floor(cc.y / 8.0)), int(floor(cc.z / frag)))
 			if not parts.has(key):

@@ -118,6 +118,10 @@ func _check_ruin() -> void:
 	var fm: float = sv.call("float_max")
 	ok("the wreckage is broken, not whole slabs: %d fragments, %d glass triangles shattered" % [int(st.get("sever_wrecks", 0)), int(st.get("sever_glass_shattered", 0))],
 		int(st.get("sever_wrecks", 0)) >= 60)
+	ok("the instanced parts are severed too: %d down, %d kept (%d glass shattered); %d long triangles broken to rubble" % [int(st.get("sever_instances_down", 0)),
+		int(st.get("sever_instances_kept", 0)), int(st.get("sever_glass_shattered", 0)), int(st.get("sever_long_tris_shattered", 0))],
+		DisplayServer.get_name() == "headless" or (int(st.get("sever_instances_down", 0)) > 0 and int(st.get("sever_instances_kept", 0)) > int(st.get("sever_instances_down", 0))),
+		"headless: the dummy renderer keeps no MultiMesh data, so the instances are checked in the GPU shots' log")
 	ok("no wreck floats: the worst lowest point is %.2f m over the ground or a heap" % fm, fm <= 0.3)
 	ok("the pit's cliffs and the wrecks collide (%d boxes)" % int(st.get("sever_colliders", 0)), int(st.get("sever_colliders", 0)) >= 4 + int(st.get("sever_wrecks", 0)))
 
