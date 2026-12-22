@@ -67,7 +67,7 @@ static func bed_index_at(x: float, y: float, z: float, station_id: String) -> in
 	return int(floor(fposmod(strat_y * 0.16, 10.0))) % 10
 
 
-static func build_flora_prototypes(mats: Dictionary) -> Dictionary:
+static func build_flora_prototypes(mats: Dictionary, allow_lplant: bool = true) -> Dictionary:
 	## Builds 5 growth-stage ArrayMeshes (`0..4`) for every Painted Highlands woody, steppe & superbloom species.
 	var protos: Dictionary = {}
 	var flora_mat := mats["flora_vcol"] as Material
@@ -107,6 +107,11 @@ static func build_flora_prototypes(mats: Dictionary) -> Dictionary:
 			f_stages.append(_build_wildflower_stage(fcol, fshape, st_k, flora_mat, fkey.hash() + st_k * 17))
 		protos[fkey] = f_stages
 
+	if allow_lplant:
+		var lp_sw: Script = load("res://krator/lplant/lplant_swap.gd")
+		var lp_spec: PackedStringArray = lp_sw.call("wanted", "ph")
+		if not lp_spec.is_empty():
+			lp_sw.call("swap_nested_stage_meshes", protos, lp_spec, "ph", 7)
 	return protos
 
 

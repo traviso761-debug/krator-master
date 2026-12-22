@@ -181,6 +181,19 @@ const SURVEY_SCRIPTS := {
 	"av.": "res://krator/lplant/lplant_av.gd",
 	"tr.": "res://krator/lplant/lplant_tr.gd",
 	"gs.": "res://krator/lplant/lplant_gs.gd",
+	"ns.": "res://krator/lplant/lplant_ns.gd",
+	"ar.": "res://krator/lplant/lplant_ar.gd",
+	"ct.": "res://krator/lplant/lplant_ct.gd",
+	"rp.": "res://krator/lplant/lplant_rp.gd",
+	"nw.": "res://krator/lplant/lplant_nw.gd",
+	"ph.": "res://krator/lplant/lplant_ph.gd",
+	"db.": "res://krator/lplant/lplant_db.gd",
+	"no.": "res://krator/lplant/lplant_no.gd",
+	"sc.": "res://krator/lplant/lplant_sc.gd",
+	"kr.": "res://krator/lplant/lplant_kr.gd",
+	"ol.": "res://krator/lplant/lplant_ol.gd",
+	"cb.": "res://krator/lplant/lplant_cb.gd",
+	"lx.": "res://krator/lplant/lplant_lx.gd",
 }
 
 

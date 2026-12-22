@@ -746,7 +746,7 @@ func _process(_dt: float) -> bool:
 	# -------------------------------------------------------------------------
 	# SURVEYED BIOMES (Wave 1: 31; Wave 2: 46; Wave 3: hl=18, wr=19, na=13, sp=8 -> 135 total)
 	# -------------------------------------------------------------------------
-	var survey_ns := ["lb", "ctb", "ae", "rf", "rr", "tb", "fb", "rs", "cd", "eh", "gp", "sr", "nc", "hl", "wr", "na", "sp", "dd", "bi", "mc", "sh", "av", "tr", "gs"]
+	var survey_ns := ["lb", "ctb", "ae", "rf", "rr", "tb", "fb", "rs", "cd", "eh", "gp", "sr", "nc", "hl", "wr", "na", "sp", "dd", "bi", "mc", "sh", "av", "tr", "gs", "ns", "ar", "ct", "rp", "nw", "ph", "db", "no", "sc", "kr", "ol", "cb", "lx"]
 	var survey_bad: Array = []
 	var survey_total := 0
 	var ns_scripts: Dictionary = Swap.get("NS_SCRIPTS")
@@ -788,10 +788,10 @@ func _process(_dt: float) -> bool:
 			print("  %-30s %5.1f-%-5.1f %5.1f  %4.1f-%-5.1f  %5.1f  %-22s %5d  %4.0f %s" % [pname, hbs[0], hbs[1], abs_m.end.y, rbs[0], rbs[1], crs, str(trs), bs["leaves"], bs["ms"], ("<-" + why_s) if why_s != "" else ""])
 			if why_s != "":
 				survey_bad.append(pname + why_s)
-	ok("every surveyed-biome species (%d) compiles, is deterministic, hits height/crown/LOD/tri/time budgets" % survey_total, survey_total == 187 and survey_bad.is_empty(), str(survey_bad))
+	ok("every surveyed-biome species (%d) compiles, is deterministic, hits height/crown/LOD/tri/time budgets" % survey_total, survey_total == 253 and survey_bad.is_empty(), str(survey_bad))
 
 	# 5-stage growth progression & normalized silhouette uniqueness across Wave-1/2/3 surveyed namespaces
-	var srv_stg_targets := ["lb.steppe_larch", "ctb.catch_euphrates_poplar", "ctb.catch_dead_poplar", "ctb.bowl_bottle_tree", "ctb.bowl_dragons_blood", "ctb.twins_agate_krummholz", "ae.ebad_bristlecone_krummholz", "rf.cloud_beard_lantern", "rr.dalab_cork_cedar", "tb.yuni_homestead_tree", "fb.silica_snag", "rs.hj_ironbark", "rs.nhj_howl_bamboo", "cd.prismmallee", "eh.eh_combed_laurel", "gp.coilbark_r", "sr.raindragon_candelabra", "nc.flametip", "hl.swh_lattice_oak", "hl.sh_rope_pine_helix_fir", "wr.westernredcedar", "wr.kauri_snag", "na.verdigrismangrove", "na.araucaria", "sp.springcypress", "sp.porphyrypine", "dd.bayoutupelo", "dd.pycnandra", "bi.ironkneepodocarp", "mc.nacretree", "sh.shroud_amber_kauri", "av.av_rooftop_banyan", "av.av_rad_glass_snag", "tr.shelfoak", "tr.whorlpine", "gs.coilbark", "gs.spiraltrumpet"]
+	var srv_stg_targets := ["lb.steppe_larch", "ctb.catch_euphrates_poplar", "ctb.catch_dead_poplar", "ctb.bowl_bottle_tree", "ctb.bowl_dragons_blood", "ctb.twins_agate_krummholz", "ae.ebad_bristlecone_krummholz", "rf.cloud_beard_lantern", "rr.dalab_cork_cedar", "tb.yuni_homestead_tree", "fb.silica_snag", "rs.hj_ironbark", "rs.nhj_howl_bamboo", "cd.prismmallee", "eh.eh_combed_laurel", "gp.coilbark_r", "sr.raindragon_candelabra", "nc.flametip", "hl.swh_lattice_oak", "hl.sh_rope_pine_helix_fir", "wr.westernredcedar", "wr.kauri_snag", "na.verdigrismangrove", "na.araucaria", "sp.springcypress", "sp.porphyrypine", "dd.bayoutupelo", "dd.pycnandra", "bi.ironkneepodocarp", "mc.nacretree", "sh.shroud_amber_kauri", "av.av_rooftop_banyan", "av.av_rad_glass_snag", "tr.shelfoak", "tr.whorlpine", "gs.coilbark", "gs.spiraltrumpet", "ns.bristlecone", "ns.poplar", "ar.gorgehemlock", "ar.rimkrummholz", "ct.glowwillow", "rp.bowl_larch", "rp.rim_juniper", "nw.furlarch", "ph.paintedmaple", "db.hypertree_buttress", "no.snowbirch", "sc.glowwillow", "kr.dragon_blood_tree", "kr.abyssal_buttress_tree", "ol.gate_silk", "cb.spiral_coilbark", "lx.kipuka_ash_pine"]
 	var srv_stg_bad: Array = []
 	for fk: String in srv_stg_targets:
 		var hs_a: Array = []
@@ -1177,6 +1177,38 @@ func _process(_dt: float) -> bool:
 	ok("Wave-4 swap_nested_stage_meshes preserves mc.nacretree surface 2 only at stage >= 2",
 		int(mc_sw_res["protos"]) == 5 and mock_mc_arr[1].get_surface_count() == 1 and mock_mc_arr[3].get_surface_count() == 2,
 		"mc=%s s1=%d s3=%d" % [str(mc_sw_res), mock_mc_arr[1].get_surface_count(), mock_mc_arr[3].get_surface_count()])
+
+	# -------------------------------------------------------------------------
+	# WAVE-5 INVARIANT CHECKS: ar -Z & rp +X shear, db/kr aerial roots, kr dragon horizontal tufts, cb +1 chirality, ct.glowwillow surface 1
+	# -------------------------------------------------------------------------
+	var ar_rk_ab := (KLPlant.new(KLPresets.by_name("ar.rimkrummholz")).build(KLPlantLib.variant_seed(7, "ar.rimkrummholz", 0))["meshes"][0] as ArrayMesh).get_aabb()
+	var rp_rj_ab := (KLPlant.new(KLPresets.by_name("rp.rim_juniper")).build(KLPlantLib.variant_seed(7, "rp.rim_juniper", 0))["meshes"][0] as ArrayMesh).get_aabb()
+	ok("Wave-5 ar.rimkrummholz shears leeward (-Z) and rp.rim_juniper shears downwind (+X)",
+		(ar_rk_ab.position.z + ar_rk_ab.size.z * 0.5) < -0.2 and (rp_rj_ab.position.x + rp_rj_ab.size.x * 0.5) > 0.2,
+		"ar_cz=%.3f rp_cx=%.3f" % [ar_rk_ab.position.z + ar_rk_ab.size.z * 0.5, rp_rj_ab.position.x + rp_rj_ab.size.x * 0.5])
+
+	var db_hb_m := KLPlant.new(KLPresets.by_name("db.hypertree_buttress")).build(KLPlantLib.variant_seed(7, "db.hypertree_buttress", 0))["meshes"][0] as ArrayMesh
+	var kr_ab_m := KLPlant.new(KLPresets.by_name("kr.abyssal_buttress_tree")).build(KLPlantLib.variant_seed(7, "kr.abyssal_buttress_tree", 0))["meshes"][0] as ArrayMesh
+	ok("Wave-5 db.hypertree_buttress and kr.abyssal_buttress_tree clamp aerial roots at ground",
+		db_hb_m.get_aabb().position.y >= -0.15 and kr_ab_m.get_aabb().position.y >= -0.15,
+		"db_y0=%.3f kr_y0=%.3f" % [db_hb_m.get_aabb().position.y, kr_ab_m.get_aabb().position.y])
+
+	var kr_db_m := KLPlant.new(KLPresets.by_name("kr.dragon_blood_tree")).build(KLPlantLib.variant_seed(7, "kr.dragon_blood_tree", 0))["meshes"][0] as ArrayMesh
+	var kr_db_ny := float(ht_mean_ny.call(kr_db_m))
+	ok("Wave-5 kr.dragon_blood_tree orients horizontal tuft pads upward",
+		kr_db_ny >= 0.60, "ny=%.3f" % kr_db_ny)
+
+	var cb_sc_m := KLPlant.new(KLPresets.by_name("cb.spiral_coilbark")).build(KLPlantLib.variant_seed(7, "cb.spiral_coilbark", 0))["meshes"][0] as ArrayMesh
+	var cb_sc_tw := float(signed_twist.call(cb_sc_m))
+	ok("Wave-5 cb.spiral_coilbark shares +1 right-handed twist with gp.volute_r",
+		cb_sc_tw * vtw_r > 0.0, "twist=%.3f vs ref %.3f" % [cb_sc_tw, vtw_r])
+
+	var mock_ct_arr: Array[Mesh] = [mock_comb, mock_comb, mock_comb, mock_comb, mock_comb]
+	var mock_ct := {"glowwillow": mock_ct_arr}
+	var ct_sw_res: Dictionary = Swap.call("swap_nested_stage_meshes", mock_ct, PackedStringArray(["glowwillow"]), "ct", 7, {"glowwillow": {"surface": 1, "min_stage": 1}})
+	ok("Wave-5 swap_nested_stage_meshes preserves ct.glowwillow surface 1 only at stage >= 1",
+		int(ct_sw_res["protos"]) == 5 and (mock_ct_arr[0] as ArrayMesh).get_surface_count() == 1 and (mock_ct_arr[2] as ArrayMesh).get_surface_count() == 2,
+		"ct=%s s0=%d s2=%d" % [str(ct_sw_res), (mock_ct_arr[0] as ArrayMesh).get_surface_count(), (mock_ct_arr[2] as ArrayMesh).get_surface_count()])
 
 	print("%d passed, %d failed" % [passes, fails])
 	quit(1 if fails > 0 else 0)

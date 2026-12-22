@@ -460,7 +460,7 @@ static func _build_partner_or_edge_species(
 	return m3
 
 
-static func build_all_prototypes(mats: Dictionary) -> Dictionary:
+static func build_all_prototypes(mats: Dictionary, allow_lplant: bool = true) -> Dictionary:
 	## Returns `{species: [stage0_mesh .. stage4_mesh]}` across all 9 species x 5 stages = 45 1K-PBR prototypes.
 	var out: Dictionary = {}
 	for sp: String in ALL_SPECIES:
@@ -473,6 +473,11 @@ static func build_all_prototypes(mats: Dictionary) -> Dictionary:
 			else:
 				arr.append(_build_partner_or_edge_species(sp, si, mats))
 		out[sp] = arr
+	if allow_lplant:
+		var lp_sw: Script = load("res://krator/lplant/lplant_swap.gd")
+		var lp_spec: PackedStringArray = lp_sw.call("wanted", "lx")
+		if not lp_spec.is_empty():
+			lp_sw.call("swap_nested_stage_meshes", out, lp_spec, "lx", 7)
 	return out
 
 

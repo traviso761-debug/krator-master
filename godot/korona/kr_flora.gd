@@ -506,12 +506,17 @@ static func _commit_pair(st_a: SurfaceTool, mat_a: Material, st_b: SurfaceTool, 
 # BUILD ALL 22 SPECIES x 5 STAGES = 110 BESPOKE 3D MESH PROTOTYPES
 # ==============================================================================
 
-static func build_all_prototypes(protos: Dictionary, repo_root: String, tex_fn: Callable) -> Dictionary:
+static func build_all_prototypes(protos: Dictionary, repo_root: String, tex_fn: Callable, allow_lplant: bool = true) -> Dictionary:
 	var mats := make_materials(repo_root, tex_fn)
 	for sp: String in SPECIES_META.keys():
 		for st_idx: int in range(STAGES.size()):
 			var stage := STAGES[st_idx]
 			protos[sp + ":" + stage] = _build_species_stage(sp, st_idx, float(STAGE_SCALE[stage]), mats)
+	if allow_lplant:
+		var lp_sw: Script = load("res://krator/lplant/lplant_swap.gd")
+		var lp_spec: PackedStringArray = lp_sw.call("wanted", "kr")
+		if not lp_spec.is_empty():
+			lp_sw.call("swap_stage_meshes", protos, lp_spec, "kr", 7)
 	return mats
 
 
