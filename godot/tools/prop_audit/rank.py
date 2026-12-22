@@ -45,6 +45,8 @@ def moving(f, group):
         return 2, '%s turns %s' % (a, 'about an axis %.0f degrees off its own' % f['angle'] if f.get('angle') else 'off its centre by %s' % cm(f['offset']))
     if k == 'loop':
         return (3 if f['jump'] >= .4 else 2), '%s jumps %s when the loop restarts' % (a, cm(f['jump']))
+    if k == 'snap' and ('Gangway' in a or re.match(r'Oar_\d+_[PS]$', a)):
+        return None                      # eased in the game (the gangway swings over seconds, the oarsmen finish their stroke): the sweep compares the two ends
     if k == 'snap':
         return (2 if f['jump'] >= .15 else 1), '%s jumps %s in one frame when work starts or stops' % (a, cm(f['jump']))
     if k == 'slip':
@@ -82,6 +84,51 @@ def still(f):
     return None                          # uv: mostly false alarms in the close-ups
 
 
+TEMPLATE = re.compile(r'^.+?_(common|court|trade|works|training|poor)_(.+)$')
+
+
+def tables(rows, path):
+    """the severity 3 pieces, one row each (the catalogue's repeated furniture one row a template), as markdown"""
+    by = collections.defaultdict(list)
+    for r in rows:
+        by[(r[2], r[3])].append(r)
+    out = []
+    cell = lambda l: '; '.join(dict.fromkeys(x[5].replace('|', '/') for x in l)) or '-'
+    order = {'float': 1, 'inside': 1}
+    groups = [('Moving parts and stations', ('stations', 'furniture', 'boats', 'trailers', 'lifts', 'doors')), ('Setpieces, ruins, trade goods and vehicles', ('setpieces', 'ruins', 'trade', 'vehicles'))]
+    for title, gs in groups:
+        l = []
+        for (g, i), rs in by.items():
+            top = [r for r in rs if r[0] == 3]
+            if g in gs and top:
+                m = sorted((r for r in top if r[1] == 'measured'), key=lambda r: order.get(r[4], 0))
+                j = [r for r in top if r[1] == 'judged']
+                l.append((-(len(m) > 0) - (len(j) > 0), -len(top), g, i, m, j, rs[0][7], (j or m)[0][6]))
+        l.sort(key=lambda x: x[:4])
+        out += ['### %s: %d pieces at severity 3' % (title, len(l)), '', '| Piece | File | Measured | Judged from the pictures | Picture |', '|---|---|---|---|---|']
+        for _, _, g, i, m, j, f, pic in l:
+            out.append('| `%s` (%s) | `%s` | %s | %s | %s |' % (i, g, f.replace('godot/data/', ''), cell(m[:3]), cell(j[:2]), pic))
+        out.append('')
+    tm, one = collections.defaultdict(list), []
+    for (g, i), rs in by.items():
+        top = [r for r in rs if r[0] == 3]
+        if g != 'catalogue' or not top:
+            continue
+        q = TEMPLATE.match(i)
+        (tm[q.group(1) + '_' + q.group(2)] if q else one).append((i, top))
+    for k in [k for k in tm if len(tm[k]) == 1]:
+        one += tm.pop(k)
+    out += ['### Furniture templates repeated over the cultures: %d templates, %d pieces at severity 3' % (len(tm), sum(map(len, tm.values()))), '', '| Template | Pieces | Fault | Example |', '|---|---|---|---|']
+    for k, l in sorted(tm.items(), key=lambda t: -len(t[1])):
+        w = collections.Counter(r[5] for _, top in l for r in top).most_common(1)[0][0]
+        out.append('| `<culture>_%s` | %d | %s | `%s`, %s |' % (k, len(l), w.replace('|', '/'), l[0][0], l[0][1][0][6]))
+    out += ['', '### Single catalogue pieces: %d at severity 3' % len(one), '', '| Piece | Measured | Judged from the pictures | Picture |', '|---|---|---|---|']
+    for i, top in sorted(one):
+        out.append('| `%s` | %s | %s | %s |' % (i, cell([r for r in top if r[1] == 'measured']), cell([r for r in top if r[1] == 'judged']), top[0][6]))
+    with open(path, 'w', encoding='utf-8', newline='\n') as f:
+        f.write('\n'.join(out) + '\n')
+
+
 def main():
     a = dict(x[2:].split('=', 1) for x in sys.argv[1:])
     load = lambda k: [json.load(open(p, encoding='utf-8')) for p in a.get(k, '').split(',') if p]
@@ -94,7 +141,7 @@ def main():
         src.setdefault(p['id'], 'godot/data/' + p['glb'])
     for d in load('sweep'):
         for s in d['subjects']:
-            src[s['id']] = str(s.get('src') or src.get(s['id']) or 'godot/krator/kdoor.gd').replace('res://', 'godot/')
+            src[s['id']] = str(s.get('src') or src.get(s['id']) or ('godot/krator/ride_cars.gd' if s['group'] == 'boats' else 'godot/krator/kdoor.gd')).replace('res://', 'godot/')
     rows = []
     add = lambda i, g, how, kind, sev, what, pic='': rows.append((sev, how, g, i, kind, what, pic or where.get(i, ''), src.get(i, '')))
     zf = {r['id']: [f for f in r['f'] if f['k'] == 'zfight'] for d in load('zfight') for r in d}
@@ -141,6 +188,7 @@ def main():
         w = csv.writer(f)
         w.writerow(['severity', 'how', 'group', 'piece', 'kind', 'finding', 'picture', 'file'])
         w.writerows(rows)
+    tables(rows, os.path.join(a['out'], 'tables.md'))
     c = collections.defaultdict(set)
     for r in rows:
         c[(r[1], r[2], r[4], r[0])].add(r[3])
