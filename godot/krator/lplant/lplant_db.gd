@@ -24,7 +24,8 @@ static func _species_table() -> Dictionary:
 	return {
 		"hypertree_buttress": {
 			"name": "Dam-basin hypertree", "habit": "spread",
-			"aerial_roots": [7, 11, 0.34, 0.44],
+			"buttress_roots": [7, 0.32, 2.2, 0.44],
+			"aerial_roots": [7, 11, 0.34, 0.44, 0.08],
 			"H": [13.5, 17.5], "R": [5.8, 8.4], "rb": [0.48, 0.74], "boughs": 7, "leader": true,
 			"leaf": [0x24622a, 0x347c3a, 0x1b4b20], "bark": [0x705c4a, 0x806a56, 0x5c4b3c], "btile": 2.0,
 			"card": "card.mahogany", "bset": "bark.kapok",

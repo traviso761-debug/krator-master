@@ -822,26 +822,45 @@ func _fitted(s: Array, seed: int) -> Dictionary:
 	if preset.has("dome_cap"):
 		_apply_dome_cap(T, preset["dome_cap"] as Dictionary)
 	if bool(preset.get("clamp_roots_y0", false)):
-		for b_v: Variant in (T["branches"] as Array):
-			var br_d: Dictionary = b_v
+		var br_all: Array = T["branches"]
+		for bi_r in range(1, br_all.size()):
+			var br_d: Dictionary = br_all[bi_r]
 			var bpts: PackedVector3Array = br_d["pts"]
-			if bpts.size() >= 2 and bpts[0].y > 0.8:
-				for j_r in range(1, bpts.size()):
-					if bpts[j_r].y < 0.0:
-						var p_a := bpts[j_r - 1]
-						var p_b := bpts[j_r]
-						var denom_y := p_a.y - p_b.y
-						var t_hit := (p_a.y / denom_y) if absf(denom_y) > 1e-6 else 1.0
-						var hit_p := p_a.lerp(p_b, clampf(t_hit, 0.0, 1.0))
-						hit_p.y = 0.0
-						bpts[j_r] = hit_p
-						bpts.resize(j_r + 1)
-						br_d["pts"] = bpts
-						var brk: PackedFloat32Array = br_d.get("rk", PackedFloat32Array())
-						if brk.size() > j_r + 1:
-							brk.resize(j_r + 1)
-							br_d["rk"] = brk
-						break
+			if bpts.size() < 2:
+				continue
+			if bpts[0].y <= 0.0:
+				bpts = PackedVector3Array([Vector3(bpts[0].x, 0.0, bpts[0].z)])
+				br_d["pts"] = bpts
+				var brk0: PackedFloat32Array = br_d.get("rk", PackedFloat32Array())
+				if brk0.size() > 1:
+					brk0.resize(1)
+					br_d["rk"] = brk0
+				continue
+			for j_r in range(1, bpts.size()):
+				if bpts[j_r].y < 0.0:
+					var p_a := bpts[j_r - 1]
+					var p_b := bpts[j_r]
+					var denom_y := p_a.y - p_b.y
+					var t_hit := (p_a.y / denom_y) if absf(denom_y) > 1e-6 else 1.0
+					var hit_p := p_a.lerp(p_b, clampf(t_hit, 0.0, 1.0))
+					hit_p.y = 0.0
+					bpts[j_r] = hit_p
+					bpts.resize(j_r + 1)
+					br_d["pts"] = bpts
+					var brk: PackedFloat32Array = br_d.get("rk", PackedFloat32Array())
+					if brk.size() > j_r + 1:
+						brk.resize(j_r + 1)
+						br_d["rk"] = brk
+					break
+		var old_cl: Array = T["leaves"]
+		var kept_cl: Array = []
+		for l_v_cl: Variant in old_cl:
+			var ld_cl: Dictionary = l_v_cl
+			var p_cl: Vector3 = ld_cl["p"]
+			if p_cl.y >= 0.05:
+				kept_cl.append(ld_cl)
+		if not kept_cl.is_empty():
+			T["leaves"] = kept_cl
 	# Deadwood snags (no_leaves) and megafauna browse lines (browse_y): complete no-op when unset
 	if bool(preset.get("no_leaves", false)):
 		T["leaves"] = []

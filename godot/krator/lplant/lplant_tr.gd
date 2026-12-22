@@ -47,12 +47,12 @@ static func _species_table() -> Dictionary:
 			"leaf_roughness": 0.88, "shader_over": {"leaf_specular": 0.18},
 		},
 		"pagodacornel": {
-			"name": "Pagoda cornel", "habit": "spread",
-			"horizontal_tufts": {"spokes": 7, "reach": 0.48, "scale": 1.18},
-			"H": [5.6, 7.4], "R": [3.4, 5.0], "rb": [0.26, 0.40], "boughs": 6,
-			"leaf": [0xd4cfc0, 0xe8e2d2, 0x487434], "bark": [0x6e5a4a, 0x7f6856, 0x5b4a3d], "btile": 1.6,
-			"card": "card.broadleaf.cloud", "bset": "bark.smooth",
-			"lean": [58, 74], "bole": 1.9, "forks": 3, "twigs": 2, "droop": 0.0, "lk": 1.48, "flat": true, "pale": true, "lum": 1.24,
+			"name": "Pagoda cornel", "habit": "cone", "n": 7,
+			"horizontal_tufts": {"spokes": 8, "reach": 0.56, "scale": 1.28},
+			"H": [5.8, 7.6], "R": [3.2, 4.8], "rb": [0.24, 0.38],
+			"leaf": [0xe2dfd2, 0xf6f4ea, 0x5c8a48], "bark": [0x6e5a4a, 0x7f6856, 0x5b4a3d], "btile": 1.6,
+			"card": "card.blossom", "bset": "bark.smooth",
+			"lean": [82, 88], "lmax": 0.34, "cp": 0.78, "droop": 0.0, "lk": 1.44, "flat": true, "pale": true, "lum": 1.24,
 			"leaf_roughness": 0.84, "shader_over": {"leaf_specular": 0.22},
 		},
 		"stepjuniper": {

@@ -23,19 +23,20 @@ static func keys() -> Array:
 static func _species_table() -> Dictionary:
 	return {
 		"sprawloak": {
-			"name": "Sprawl oak", "habit": "spread",
-			"H": [8.4, 10.6], "R": [4.4, 6.4], "rb": [0.32, 0.50], "boughs": 6,
+			"name": "Sprawl oak", "habit": "spread", "dome_fill": true,
+			"horizontal_tufts": {"spokes": 6, "reach": 0.46, "scale": 1.14},
+			"H": [7.4, 9.6], "R": [6.6, 9.4], "rb": [0.38, 0.58], "boughs": 7,
 			"leaf": [0x265c28, 0x357436, 0x1d461f], "bark": [0x5e4d3e, 0x6e5b4a, 0x4c3e32], "btile": 1.8,
 			"card": "card.lobed", "bset": "bark.ironbark",
-			"lean": [48, 66], "bole": 2.3, "forks": 3, "twigs": 2, "droop": -0.02, "lk": 1.48, "puff": 1, "flat": true, "lum": 1.18,
+			"lean": [58, 76], "bole": 1.6, "forks": 3, "twigs": 2, "droop": -0.05, "lk": 1.60, "puff": 2, "flat": true, "lum": 1.20,
 			"leaf_roughness": 0.88, "shader_over": {"leaf_specular": 0.18},
 		},
 		"corkoak": {
-			"name": "Cork oak", "habit": "spread",
-			"H": [7.6, 9.8], "R": [3.8, 5.6], "rb": [0.32, 0.50], "boughs": 6, "leader": true,
+			"name": "Cork oak", "habit": "spread", "dome_fill": true, "leader": true,
+			"H": [7.6, 9.8], "R": [3.8, 5.6], "rb": [0.32, 0.50], "boughs": 7,
 			"leaf": [0x32582c, 0x426e3a, 0x264422], "bark": [0x8e6b48, 0xa27b54, 0x76583b], "btile": 1.7,
 			"card": "card.broadleaf.cloud", "bset": "bark.cork",
-			"lean": [38, 56], "bole": 2.1, "forks": 3, "twigs": 2, "droop": -0.02, "lk": 1.42, "puff": 1, "lum": 1.18,
+			"lean": [46, 64], "bole": 2.1, "forks": 3, "twigs": 2, "droop": -0.02, "lk": 1.56, "puff": 2, "lum": 1.20,
 			"leaf_roughness": 0.88, "shader_over": {"leaf_specular": 0.18},
 		},
 		"coilbark": {

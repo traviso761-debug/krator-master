@@ -70,10 +70,10 @@ static func _species_table() -> Dictionary:
 		"flametip": {
 			"name": "Flametip", "habit": "spread",
 			"H": [3.6, 5.2], "R": [2.0, 3.2], "rb": [0.18, 0.30], "boughs": 5,
-			"leaf": [0xd83222], "untinted_leaf": true, "leaf_lift": 1.18,
+			"leaf": [0xd83222], "untinted_leaf": true, "leaf_lift": 1.12,
 			"bark": [0x6c5442, 0x7c624e, 0x5c4636], "btile": 1.5,
-			"card": "card.leaf.miombo", "leaf_cells": 1, "bset": "bark.madrone",
-			"lean": [38, 56], "bole": 1.1, "forks": 2, "twigs": 2, "droop": -0.01, "lk": 1.32, "lum": 1.14,
+			"card": "card.flametip", "bset": "bark.madrone",
+			"lean": [38, 56], "bole": 1.1, "forks": 2, "twigs": 2, "droop": -0.01, "lk": 1.32, "lum": 1.0,
 			"leaf_roughness": 0.86, "shader_over": {"leaf_specular": 0.20},
 		},
 	}

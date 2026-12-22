@@ -32,13 +32,18 @@ static func keys() -> Array:
 static func _species_table() -> Dictionary:
 	return {
 		"nacretree": {
-			"name": "Nacre tree", "habit": "spread", "browse_y": 2.6,
-			"H": [9.8, 12.8], "R": [4.6, 6.8], "rb": [0.38, 0.58], "boughs": 6,
-			"leaf": [0x3c763e, 0x4e8e50, 0x2e5c30], "bark": [0xa8a096, 0xbcb4aa, 0x948c82],
-			"bark_tint_lin": Color(0.84, 0.82, 0.80), "btile": 1.8,
-			"card": "card.broadleaf.cloud", "bset": "bark.paperbark",
-			"lean": [38, 56], "bole": 3.2, "forks": 3, "twigs": 2, "droop": -0.02, "lk": 1.44, "puff": 1, "lum": 1.22,
-			"leaf_roughness": 0.84, "shader_over": {"leaf_specular": 0.22},
+			"name": "Nacre tree", "habit": "spread", "browse_y": 2.6, "dome_fill": true, "leader": true,
+			"horizontal_tufts": {"spokes": 7, "reach": 0.46, "scale": 1.16},
+			"strands": [2, 3, 0.45, 0.95, 0.42],
+			"H": [9.8, 12.8], "R": [4.6, 6.8], "rb": [0.38, 0.58], "boughs": 7,
+			"leaf": [0x5ea88c, 0x82ccb0, 0x42846c], "pale": true,
+			"leaf_irid": Color(1.42, 1.62, 1.55, 0.55),
+			"bark": [0xc2bcb4, 0xd8d2ca, 0xaaa49c],
+			"bark_tint_lin": Color(0.94, 0.92, 0.96),
+			"trunk_irid": Color(1.55, 1.38, 1.72, 0.72), "btile": 1.8,
+			"card": "card.osmanthus", "bset": "bark.paperbark",
+			"lean": [46, 64], "bole": 3.4, "forks": 3, "twigs": 2, "droop": -0.02, "lk": 1.56, "puff": 2, "lum": 1.28,
+			"leaf_roughness": 0.84, "shader_over": {"leaf_specular": 0.24},
 		},
 		"shroud_kohekohe": {
 			"name": "Shroud kohekohe", "habit": "spread", "browse_y": 2.6,

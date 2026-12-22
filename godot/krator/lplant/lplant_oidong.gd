@@ -132,7 +132,43 @@ const MEAN := {
 	"card.lacefan.tree": Vector3(0.782, 0.246, 0.096),
 	"card.spiral": Vector3(0.385, 0.220, 0.258),
 	"card.fern.green": Vector3(0.283, 0.352, 0.099),
+	# Measured linear RGB means for custom library & bespoke biome foliage sheets
+	"card.coin.tree": Vector3(0.506, 0.330, 0.298),
+	"card.stormpod": Vector3(0.344, 0.365, 0.119),
+	"card.seabuckthorn": Vector3(0.464, 0.213, 0.082),
+	"card.breadfruit": Vector3(0.089, 0.140, 0.035),
+	"card.flametip": Vector3(0.261, 0.133, 0.051),
+	"card.wineweed": Vector3(0.328, 0.018, 0.048),
+	"card.saltbush": Vector3(0.283, 0.274, 0.193),
+	"card.fogcomber": Vector3(0.258, 0.266, 0.281),
+	"card.outlands.wadi": Vector3(0.104, 0.206, 0.156),
+	"card.moss.hanging": Vector3(0.251, 0.161, 0.096),
+	"card.lavaleaf": Vector3(0.270, 0.034, 0.019),
+	"card.dwarfbirch": Vector3(0.242, 0.227, 0.045),
+	"card.seagrape": Vector3(0.187, 0.127, 0.027),
+	"card.naupaka": Vector3(0.190, 0.306, 0.067),
+	"card.broom": Vector3(0.393, 0.223, 0.037),
+	"card.leaf.redvein": Vector3(0.171, 0.053, 0.026),
+	"card.leaf.wave": Vector3(0.106, 0.250, 0.277),
+	"card.leaf.photonic": Vector3(0.125, 0.165, 0.147),
+	"card.bamboo.leaf": Vector3(0.275, 0.362, 0.050),
+	"card.frond.needle": Vector3(0.108, 0.075, 0.045),
+	"biomes/drownlands/tex/mangroveLeaf.albedo.webp": Vector3(0.421, 0.477, 0.363),
+	"biomes/drownlands/tex/coppiceLeaf.albedo.webp": Vector3(0.520, 0.487, 0.352),
+	"biomes/veiledmountains/tex/drape.albedo.webp": Vector3(0.569, 0.569, 0.569),
+	"biomes/nhighlands/tex/drape.albedo.webp": Vector3(0.356, 0.356, 0.356),
 }
+
+## Foliage sheets whose stem sits at the top of each atlas cell (leaf_flip_v = false)
+const TOP_STEM_CARDS := [
+	"card.spruce",
+	"card.larch",
+	"card.wineweed",
+	"card.moss.hanging",
+	"card.fogcomber",
+	"biomes/veiledmountains/tex/drape.albedo.webp",
+	"biomes/nhighlands/tex/drape.albedo.webp",
+]
 
 ## Species kept as the kit's / old builder's (owner ruling 2026-12-20):
 ##   KLPLANT (14): cedar, temple_cedar, cherry, shangri_cherry, bamboo, jade_bamboo, camphor,
@@ -522,7 +558,7 @@ static func build_from_record(S: Dictionary, pname: String, sp_key: String) -> D
 		pr["browse_y"] = float(S["browse_y"])
 	if S.has("dome_cap"):
 		pr["dome_cap"] = S["dome_cap"]
-	if S.has("aerial_roots"):
+	if S.has("aerial_roots") or S.has("prop_roots") or S.has("buttress_roots"):
 		pr["clamp_roots_y0"] = true
 	if S.has("fruit"):
 		pr["fruit"] = S["fruit"]
@@ -538,7 +574,8 @@ static func build_from_record(S: Dictionary, pname: String, sp_key: String) -> D
 		sh["leaf_tint"] = Color(lk_l, lk_l, lk_l)
 	else:
 		sh["leaf_tint"] = _tint(str(S["card"]), S["leaf"], 0.10, 3.6)
-	if bool(S.get("hang", false)):
+	var is_hang: bool = bool(S["hang"]) if S.has("hang") else TOP_STEM_CARDS.has(str(S["card"]))
+	if is_hang:
 		sh["leaf_flip_v"] = false
 	if int(S.get("leaf_uv_mode", 0)) > 0:
 		sh["leaf_uv_mode"] = int(S["leaf_uv_mode"])
@@ -600,6 +637,8 @@ static func _spread(S: Dictionary, habit: String) -> Dictionary:
 	var st: Array = S.get("strands", [])
 	var bd: Array = S.get("beards", [])
 	var ar: Array = S.get("aerial_roots", [])
+	var prop_r: Array = S.get("prop_roots", [])
+	var but_r: Array = S.get("buttress_roots", [])
 	var has_ht := _has_horiz_tufts(S)
 	var pads := bool(S.get("pads", false)) or has_ht
 	var umbrella := bool(S.get("umbrella", false))
@@ -636,15 +675,79 @@ static func _spread(S: Dictionary, habit: String) -> Dictionary:
 			ax += "[ /(%s + rr(-20,20,%d)) &(rr(%s,%s,%d)) F(%s) B(rr(1.5,1.9,%d), 0) ] " % [_f(360.0 * i / maxi(1, n)), 10 * i + 11, _f(float(lean[0])), _f(float(lean[1])), 10 * i + 12, _f(bole * 0.6), 10 * i + 13]
 	else:
 		var bt: Array = S.get("bottle", [])
+		var r_tip_est := clampf(0.008 * maxf(1.0, Hm_cur / 14.0), 0.005, 0.018)
+		var but_s := ""
+		var but_start := 0.25
+		if not but_r.is_empty():
+			var br_cnt := maxi(4, int(but_r[0]))
+			but_start = clampf(float(but_r[1]), 0.14, 0.45)
+			var br_span := float(but_r[2])
+			var br_tf := float(but_r[3])
+			var br_k := clampf(float(S["rb"][0]) * br_tf / maxf(0.005, r_tip_est), 5.0, 28.0)
+			var br_k2 := maxf(3.8, br_k * 0.90)
+			var br_k3 := maxf(3.0, br_k * 0.80)
+			var br_seg := maxf(0.65, maxf(bole * but_start * 0.72, br_span * 0.45))
+			for bri in range(br_cnt):
+				var bra := fmod(360.0 * float(bri) / float(br_cnt), 360.0)
+				but_s += "[ /(%s + rr(-12,12,%d)) &(rr(124,136,%d)) Q(0.0) !(%s) F(%s) !(%s) F(%s) !(%s) F(%s) F(%s) ] " % [
+					_f(bra), 300 + bri * 5 + 1, 300 + bri * 5 + 2,
+					_f(br_k), _f(br_seg), _f(br_k2), _f(br_seg), _f(br_k3), _f(br_seg), _f(br_seg),
+				]
 		if bool(S.get("s_bole", false)):
 			ax = "F(%s) &(rr(18,28,2)) F(%s) ^(rr(24,36,3)) /(rr(60,120,4)) F(%s) " % [_f(bole * 0.36), _f(bole * 0.36), _f(bole * 0.38)]
 		elif has_lean_yaw:
 			ax = "~(%s) F(%s) &(%s) F(%s) &(%s) F(%s) " % [_f(lean_yaw), _f(bole * 0.32), _f(trunk_lean * 0.55), _f(bole * 0.34), _f(trunk_lean * 0.45), _f(bole * 0.34)]
 		elif bt.is_empty():
-			ax = "F(%s) F(%s) /(rr(0,360,2)) &(rr(1,5,3)) F(%s) " % [_f(bole * 0.4), _f(bole * 0.3), _f(bole * 0.3)]
+			if not prop_r.is_empty():
+				# Stout arched Rhizophora/banyan stilt/prop roots emerging in 2 staggered rings along the lower bole
+				var pr_cnt := maxi(4, int(prop_r[0]))
+				var pr_start := clampf(float(prop_r[1]), 0.16, 0.72)
+				var pr_span := float(prop_r[2])
+				var pr_seg := float(prop_r[3])
+				var pr_k := clampf(float(S["rb"][0]) * 0.28 / maxf(0.005, r_tip_est), 3.0, 14.0)
+				var pr_k_mid := maxf(2.4, pr_k * 0.82)
+				var pr_k_fork := maxf(2.0, pr_k * 0.68)
+				var y1_f := pr_start
+				var y2_f := minf(0.88, pr_start + 0.24)
+				var n_r1 := int(ceili(float(pr_cnt) * 0.5))
+				var n_r2 := pr_cnt - n_r1
+				var pr_arch_out := float(prop_r[4]) if (prop_r.size() >= 5 and float(prop_r[4]) > 0.5) else 0.0
+				var emit_ring := func(cnt: int, yaw_off: float, seed_off: int, span_sc: float) -> String:
+					var rs := ""
+					for ri in range(cnt):
+						var ra := fmod(yaw_off + 360.0 * float(ri) / float(maxi(1, cnt)), 360.0)
+						var fork_s := ("[ +(rr(18,32,%d)) !(%s) F(%s) F(%s) F(%s) ] " % [seed_off + ri * 7 + 5, _f(pr_k_fork), _f(pr_seg), _f(pr_seg), _f(pr_seg)]) if (ri % 2 == 0) else ""
+						if pr_arch_out > 0.5:
+							rs += "[ /(%s + rr(-10,10,%d)) &(rr(72,84,%d)) !(%s) F(%s) &(rr(26,36,%d)) !(%s) F(%s) Q(-0.55) &(rr(26,36,%d)) F(%s) F(%s) %sF(%s) F(%s) F(%s) ] " % [
+								_f(ra), seed_off + ri * 7 + 1, seed_off + ri * 7 + 2, _f(pr_k), _f(pr_span * pr_arch_out * 0.52 * span_sc),
+								seed_off + ri * 7 + 3, _f(pr_k_mid), _f(pr_span * pr_arch_out * 0.44 * span_sc),
+								seed_off + ri * 7 + 4, _f(pr_seg), _f(pr_seg), fork_s,
+								_f(pr_seg), _f(pr_seg), _f(pr_seg),
+							]
+						else:
+							rs += "[ /(%s + rr(-10,10,%d)) &(rr(62,78,%d)) !(%s) F(%s) Q(-0.78) &(rr(42,56,%d)) !(%s) F(%s) F(%s) %sF(%s) F(%s) F(%s) F(%s) ] " % [
+								_f(ra), seed_off + ri * 7 + 1, seed_off + ri * 7 + 2, _f(pr_k), _f(pr_span * 0.42 * span_sc),
+								seed_off + ri * 7 + 3, _f(pr_k_mid), _f(pr_seg), _f(pr_seg), fork_s,
+								_f(pr_seg), _f(pr_seg), _f(pr_seg), _f(pr_seg),
+							]
+					return rs
+				ax = "F(%s) %sF(%s) %s/(rr(0,360,2)) &(rr(1,5,3)) F(%s) " % [
+					_f(bole * y1_f),
+					emit_ring.call(n_r1, 0.0, 200, 1.0),
+					_f(bole * (y2_f - y1_f)),
+					emit_ring.call(n_r2, 180.0 / float(maxi(1, n_r1)), 260, 1.18),
+					_f(bole * (1.0 - y2_f)),
+				]
+			elif but_s != "":
+				ax = "F(%s) %sF(%s) /(rr(0,360,2)) &(rr(1,5,3)) F(%s) " % [_f(bole * but_start), but_s, _f(bole * 0.35), _f(bole * maxf(0.15, 0.65 - but_start))]
+			else:
+				ax = "F(%s) F(%s) /(rr(0,360,2)) &(rr(1,5,3)) F(%s) " % [_f(bole * 0.4), _f(bole * 0.3), _f(bole * 0.3)]
 		else:
+			var but_idx := clampi(int(round(float(bt.size()) * but_start)) - 1, 0, bt.size() - 1)
 			for j in range(bt.size()):
 				ax += "!(%s) F(%s) " % [_f(float(bt[j])), _f(bole / float(bt.size()))]
+				if but_s != "" and j == but_idx:
+					ax += but_s
 			ax += "/(rr(0,360,2)) "
 		if umbrella:
 			for i in range(n):
@@ -664,6 +767,8 @@ static func _spread(S: Dictionary, habit: String) -> Dictionary:
 			ax += "[ &(rr(2,8,90)) B(1.85, 0) ]"
 		elif forks > 0 and not umbrella:
 			ax += "[ &(rr(14,26,90)) B(1.35, 1) ]"
+		if bool(S.get("dome_fill", false)):
+			ax += " [ /(rr(30,70,85)) &(rr(14,24,86)) B(rr(1.35,1.60,87), 1) ] [ /(rr(210,250,88)) &(rr(14,24,89)) B(rr(1.35,1.60,90), 1) ]"
 	var flat := bool(S.get("flat", false))
 	var ck := 0.9 if weep else 0.78
 	var tpitch := "^(rr(10,25,16)) " if flat else ""
@@ -720,9 +825,11 @@ static func _spread(S: Dictionary, habit: String) -> Dictionary:
 			alts2.append({"p": 1.0, "then": strand.call(nb, float(bd[4]), lv)})
 		end["V(l)"] = alts2
 	if not ar.is_empty():
+		var r_tip_ar := clampf(0.008 * maxf(1.0, Hm_cur / 14.0), 0.005, 0.018)
+		var ar_k := clampf(float(S["rb"][0]) * float(ar[4]) / maxf(0.005, r_tip_ar), 1.5, 10.0) if (ar.size() >= 5 and float(ar[4]) > 0.0) else 0.55
 		var alts_r: Array = [{"p": float(ar[2]), "then": ""}]
 		for nr in range(int(ar[0]), int(ar[1]) + 1):
-			var rs := "[ Q(-0.9) !(0.55) "
+			var rs := "[ Q(-0.9) !(%s) " % _f(ar_k)
 			for _jr in range(nr):
 				rs += "F(l*%s) " % _f(float(ar[3]))
 			alts_r.append({"p": 1.0, "then": rs + "]"})
@@ -798,8 +905,12 @@ static func _cone(S: Dictionary) -> Dictionary:
 	var pads := bool(S.get("pads", false)) or has_ht
 	var puffs := bool(S.get("puffs", false))
 	var jin := bool(S.get("jin", false))
+	var cone_spire := bool(S.get("cone_spire", false))
 	var st: Array = S.get("strands", [])
-	var sl := "(%s * pow(1.0 - o / %s, %s) + 0.35)" % [_f(lm), _f(float(maxi(1, N))), _f(cp)]
+	var sl_floor := 0.08 if cone_spire else 0.35
+	var sl := "(%s * pow(1.0 - o / %s, %s) + %s)" % [_f(lm), _f(float(maxi(1, N))), _f(cp), _f(sl_floor)]
+	var lf_s := ("rr(%s,%s,20) * clamp(0.46 + 0.54 * l / %s, 0.44, 1.15)" % [_f(lf_a * 0.8), _f(lf_a * 1.15), _f(maxf(0.1, lm))]) if cone_spire else lf
+	var lf_top := _f(lf_a * 0.52) if cone_spire else lf
 	var la := "rr(%s,%s,%%d)" % [_f(float(lean[0])), _f(float(lean[1]))]
 	var stems := int(S.get("stems", 1))
 	var ax := ""
@@ -810,7 +921,12 @@ static func _cone(S: Dictionary) -> Dictionary:
 		ax = "F(1.0) F(0.8) /(rr(0,360,2)) T(1, 0)"
 	var arm_sym := "P(%s)" % sl if pads else ("U(%s)" % sl if puffs else ("S(%s, 0)" % sl))
 	var node := "F(l) [ &(%s) %s ] /(rr(100,140,2)) [ &(%s) %s ] /(rr(100,140,4)) [ &(%s) %s ] /(rr(20,50,6)) T(l*0.985, o+1)" % [la % 1, arm_sym, la % 3, arm_sym, la % 5, arm_sym]
-	var top_rule := "F(l*0.6) [ &(22) F(l*0.85) [ -(28) F(l*0.42) ] ] [ -(28) L(%s) ]" % lf if jin else ("F(l*0.6) L(%s) [ &(30) L(%s) ]" % [lf, lf])
+	if cone_spire and not pads and not puffs:
+		node = "F(l) [ &(%s) %s ] /(rr(78,102,2)) [ &(%s) %s ] /(rr(78,102,4)) [ &(%s) %s ] /(rr(78,102,6)) [ &(%s) %s ] /(rr(18,42,8)) T(l*0.985, o+1)" % [la % 1, arm_sym, la % 3, arm_sym, la % 5, arm_sym, la % 7, arm_sym]
+	var top_rule := "F(l*0.6) [ &(22) F(l*0.85) [ -(28) F(l*0.42) ] ] [ -(28) L(%s) ]" % lf_top if jin else (
+		("F(l*0.7) [ &(22) L(%s) ] /(120) [ &(22) L(%s) ] /(120) [ &(22) L(%s) ] F(l*0.5) L(%s)" % [lf_top, lf_top, lf_top, lf_top]) if cone_spire
+		else ("F(l*0.6) L(%s) [ &(30) L(%s) ]" % [lf, lf])
+	)
 	var w_tag := " W(l)" if not st.is_empty() else ""
 	var rules := {
 		"T(l,o)": [
@@ -818,13 +934,13 @@ static func _cone(S: Dictionary) -> Dictionary:
 			{"if": "o >= %d" % N, "then": top_rule},
 		],
 		"S(l,o)": [
-			{"if": "o < 2", "then": "Q(%s) F(l*0.45) [ &(rr(30,50,7)) L(%s) ] [ +(rr(30,50,8)) S(l*0.5, o+1) ] [ -(rr(30,50,9)) S(l*0.5, o+1) ] F(l*0.4) [ ^(rr(30,50,10)) L(%s) ] S(l*0.55, o+1)" % [_f(droop), lf, lf]},
-			{"if": "o >= 2", "then": "F(l*0.6) L(%s)%s [ +(35) L(%s) ] [ -(35) L(%s) ]" % [lf, w_tag, lf, lf]},
+			{"if": "o < 2", "then": "Q(%s) F(l*0.45) [ &(rr(30,50,7)) L(%s) ] [ +(rr(30,50,8)) S(l*0.5, o+1) ] [ -(rr(30,50,9)) S(l*0.5, o+1) ] F(l*0.4) [ ^(rr(30,50,10)) L(%s) ] S(l*0.55, o+1)" % [_f(droop), lf_s, lf_s]},
+			{"if": "o >= 2", "then": "F(l*0.6) L(%s)%s [ +(35) L(%s) ] [ -(35) L(%s) ]" % [lf_s, w_tag, lf_s, lf_s]},
 		],
 	}
 	var end := {
-		"T(l,o)": "F(l) L(%s)" % lf,
-		"S(l,o)": "F(l*0.5) L(%s)%s" % [lf, w_tag],
+		"T(l,o)": "F(l) L(%s)" % lf_top,
+		"S(l,o)": "F(l*0.5) L(%s)%s" % [lf_s, w_tag],
 	}
 	if pads and has_ht:
 		end["P(l)"] = _horiz_tuft_pad(lf_a, _ht_opts(S))
@@ -961,21 +1077,33 @@ static func _krumm(S: Dictionary) -> Dictionary:
 		ax = "~(%s) F(%s) &(rr(%s,%s,2)) F(%s) &(rr(12,20,3)) /(rr(-18,18,4)) F(%s) &(rr(8,16,5)) " % [
 			_f(k_yaw), _f(bole * 0.28), _f(float(k_tilt[0])), _f(float(k_tilt[1])), _f(bole * 0.38), _f(bole * 0.36)
 		]
-	for i in range(n):
-		var span := 140.0
-		var yaw := (-0.5 * span + span * (float(i) / float(maxi(1, n - 1)))) if n > 1 else 0.0
-		ax += "[ /(%s + rr(-14,14,%d)) &(rr(%s,%s,%d)) B(rr(0.95,1.35,%d), 0) ] " % [
-			_f(yaw), 10 * i + 11, _f(float(lean[0])), _f(float(lean[1])), 10 * i + 12, 10 * i + 13
-		]
+	var k_lift := bool(S.get("krumm_lift", false))
+	if k_lift:
+		ax += "$ "
+		for i in range(n):
+			var span := 130.0
+			var yaw := (-0.5 * span + span * (float(i) / float(maxi(1, n - 1)))) if n > 1 else 0.0
+			ax += "[ +(%s + rr(-12,12,%d)) ^(rr(%s,%s,%d)) B(rr(0.90,1.25,%d), 0) ] " % [
+				_f(yaw), 10 * i + 11, _f(float(lean[0])), _f(float(lean[1])), 10 * i + 12, 10 * i + 13
+			]
+	else:
+		for i in range(n):
+			var span := 140.0
+			var yaw := (-0.5 * span + span * (float(i) / float(maxi(1, n - 1)))) if n > 1 else 0.0
+			ax += "[ /(%s + rr(-14,14,%d)) &(rr(%s,%s,%d)) B(rr(0.95,1.35,%d), 0) ] " % [
+				_f(yaw), 10 * i + 11, _f(float(lean[0])), _f(float(lean[1])), 10 * i + 12, 10 * i + 13
+			]
 	if jin:
 		ax += "[ /(180) ^(rr(28,42,91)) F(0.55) +(rr(18,30,92)) F(0.32) ]"
-	ax += "[ &(rr(10,20,90)) B(1.15, 0) ]"
+	ax += "[ ^(rr(14,24,90)) B(1.10, 0) ]" if k_lift else "[ &(rr(10,20,90)) B(1.15, 0) ]"
 	var pad := _horiz_tuft_pad(lf_a, _ht_opts(S)) if _has_horiz_tufts(S) else ""
 	if pad == "":
 		pad = "$(1) %s " % LP
 		for j in range(7):
 			pad += "[ +(%s) F(l*0.20) %s ] " % [_f(51.4 * float(j) + 8.0), LP]
 		pad += "[ ^(90) F(l*0.09) %s %s ]" % [LP, LT]
+	var kb1 := "F(l*0.68) [ +(rr(22,36,1)) ^(rr(6,16,2)) B(l*0.72, o+1) ] [ -(rr(22,36,4)) B(l*0.68, o+1) ] P(l*0.6)" if k_lift else "F(l*0.72) [ +(rr(20,34,1)) &(rr(4,12,2)) B(l*0.72, o+1) ] [ -(rr(20,34,4)) B(l*0.68, o+1) ]"
+	var kb2 := "F(l*0.64) /(rr(-20,20,3)) ^(rr(8,18,5)) B(l*0.76, o+1) P(l*0.55)" if k_lift else "F(l*0.68) /(rr(-25,25,3)) &(rr(8,18,5)) B(l*0.76, o+1)"
 	return {
 		"axiom": ax,
 		"angle": 28.0,
@@ -996,8 +1124,8 @@ static func _krumm(S: Dictionary) -> Dictionary:
 		"wind_power": 0.10,
 		"rules": {
 			"B(l,o)": [
-				{"if": "o < %d" % forks, "p": 0.6, "then": "F(l*0.72) [ +(rr(20,34,1)) &(rr(4,12,2)) B(l*0.72, o+1) ] [ -(rr(20,34,4)) B(l*0.68, o+1) ]"},
-				{"if": "o < %d" % forks, "p": 0.4, "then": "F(l*0.68) /(rr(-25,25,3)) &(rr(8,18,5)) B(l*0.76, o+1)"},
+				{"if": "o < %d" % forks, "p": 0.6, "then": kb1},
+				{"if": "o < %d" % forks, "p": 0.4, "then": kb2},
 				{"if": "o >= %d" % forks, "then": "F(l*0.48) P(l)"},
 			],
 		},

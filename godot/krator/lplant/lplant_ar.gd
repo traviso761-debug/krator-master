@@ -85,7 +85,7 @@ static func _species_table() -> Dictionary:
 			"tropism": Vector3(0.0, 0.38, -0.92).normalized(), "tropism_e": 0.16,
 			"H": [1.8, 2.8], "R": [1.5, 2.4], "rb": [0.12, 0.18], "boughs": 4,
 			"leaf": [0x264e2e, 0x36663e, 0x1c3a22], "bark": [0x68503e, 0x785e4a, 0x564234], "btile": 1.3,
-			"card": "card.krummholz", "bset": "bark.wrung",
+			"card": "card.pine", "bset": "bark.wrung",
 			"lean": [30, 48], "bole": 0.55, "forks": 2, "twigs": 2, "lk": 1.44, "lum": 1.20,
 			"leaf_roughness": 0.88, "shader_over": {"leaf_specular": 0.18},
 		},

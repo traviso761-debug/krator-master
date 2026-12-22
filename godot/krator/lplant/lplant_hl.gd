@@ -5,8 +5,10 @@ extends RefCounted
 ## grown via `KLOidong.stage_record` + `build_from_record`.
 ##
 ## Host extra surfaces preserved via `swap_nested_stage_meshes`:
-##   - `nwl_glow_willow`: surface 2 (`nwl_glow_willow_violet` night-glow curtain)
 ##   - `nh_bog_krummholz_cottongrass`: surface 2 (`nh_cottongrass` basal fronds)
+##   - `nh_hoh_moss_maple`: veteran surface 2 (`nh_moss_drape`)
+##
+## Owner ruling (Wave-3 lineup review): 9 species kept on original `hl_flora.gd` meshes (`KEEP_KIT`).
 ##
 ## NOT PORTED (kept on `godot/highlands_lowlands/hl_flora.gd`):
 ##   - Alien spore-pods, fungoid caps, sea-pens, palms, ferns & cushion rosettes:
@@ -18,7 +20,17 @@ extends RefCounted
 
 const KLOidong := preload("res://krator/lplant/lplant_oidong.gd")
 
-const KEEP_KIT: Array = []
+const KEEP_KIT: Array = [
+	"nh_great_spruce_cedar",
+	"nwl_glow_willow",
+	"nwl_tower_ash_bluegum",
+	"sh_rope_pine_helix_fir",
+	"sh_volute_crozier_tree",
+	"swh_lattice_oak",
+	"swl_cork_oak_chaparral",
+	"swl_knee_spring_cypress",
+	"swl_sprawl_oak",
+]
 
 
 static func keeps_kit(key: String) -> bool:
@@ -146,10 +158,12 @@ static func _species_table() -> Dictionary:
 		},
 		"nh_hoh_moss_maple": {
 			"name": "Hoh moss maple", "habit": "spread",
-			"H": [13.8, 17.0], "R": [5.6, 8.2], "rb": [0.52, 0.82], "boughs": 6,
-			"leaf": [0x3c722c, 0x4e8a38, 0x2e5822], "bark": [0x5a684a, 0x6b7a58, 0x49543c], "btile": 1.8,
+			"horizontal_tufts": {"spokes": 6, "reach": 0.44, "scale": 1.16},
+			"strands": [2, 3, 0.55, 1.05, 0.46],
+			"H": [14.5, 17.8], "R": [6.4, 9.2], "rb": [0.58, 0.90], "boughs": 7, "leader": true,
+			"leaf": [0x4c8e34, 0x66aa44, 0x387026], "bark": [0x587240, 0x6e8a50, 0x465c32], "btile": 1.8,
 			"card": "card.samara.maple", "bset": "bark.mossy",
-			"lean": [38, 56], "bole": 3.0, "forks": 3, "twigs": 2, "droop": -0.02, "lk": 1.58, "puff": 1, "lum": 1.18,
+			"lean": [44, 62], "bole": 2.4, "forks": 3, "twigs": 2, "droop": -0.02, "lk": 1.88, "puff": 2, "lum": 1.26,
 			"leaf_roughness": 0.86, "shader_over": {"leaf_specular": 0.20},
 		},
 		"nh_silver_birch_clump": {

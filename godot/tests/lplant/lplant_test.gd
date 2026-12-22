@@ -788,7 +788,7 @@ func _process(_dt: float) -> bool:
 			print("  %-30s %5.1f-%-5.1f %5.1f  %4.1f-%-5.1f  %5.1f  %-22s %5d  %4.0f %s" % [pname, hbs[0], hbs[1], abs_m.end.y, rbs[0], rbs[1], crs, str(trs), bs["leaves"], bs["ms"], ("<-" + why_s) if why_s != "" else ""])
 			if why_s != "":
 				survey_bad.append(pname + why_s)
-	ok("every surveyed-biome species (%d) compiles, is deterministic, hits height/crown/LOD/tri/time budgets" % survey_total, survey_total == 253 and survey_bad.is_empty(), str(survey_bad))
+	ok("every surveyed-biome species (%d) compiles, is deterministic, hits height/crown/LOD/tri/time budgets" % survey_total, survey_total == 254 and survey_bad.is_empty(), str(survey_bad))
 
 	# 5-stage growth progression & normalized silhouette uniqueness across Wave-1/2/3 surveyed namespaces
 	var srv_stg_targets := ["lb.steppe_larch", "ctb.catch_euphrates_poplar", "ctb.catch_dead_poplar", "ctb.bowl_bottle_tree", "ctb.bowl_dragons_blood", "ctb.twins_agate_krummholz", "ae.ebad_bristlecone_krummholz", "rf.cloud_beard_lantern", "rr.dalab_cork_cedar", "tb.yuni_homestead_tree", "fb.silica_snag", "rs.hj_ironbark", "rs.nhj_howl_bamboo", "cd.prismmallee", "eh.eh_combed_laurel", "gp.coilbark_r", "sr.raindragon_candelabra", "nc.flametip", "hl.swh_lattice_oak", "hl.sh_rope_pine_helix_fir", "wr.westernredcedar", "wr.kauri_snag", "na.verdigrismangrove", "na.araucaria", "sp.springcypress", "sp.porphyrypine", "dd.bayoutupelo", "dd.pycnandra", "bi.ironkneepodocarp", "mc.nacretree", "sh.shroud_amber_kauri", "av.av_rooftop_banyan", "av.av_rad_glass_snag", "tr.shelfoak", "tr.whorlpine", "gs.coilbark", "gs.spiraltrumpet", "ns.bristlecone", "ns.poplar", "ar.gorgehemlock", "ar.rimkrummholz", "ct.glowwillow", "rp.bowl_larch", "rp.rim_juniper", "nw.furlarch", "ph.paintedmaple", "db.hypertree_buttress", "no.snowbirch", "sc.glowwillow", "kr.dragon_blood_tree", "kr.abyssal_buttress_tree", "ol.gate_silk", "cb.spiral_coilbark", "lx.kipuka_ash_pine"]
@@ -1091,17 +1091,20 @@ func _process(_dt: float) -> bool:
 		sh_vc_tw * vtw_r > 0.0 and sh_rp_tw * vtw_r > 0.0 and sh_vc_ny >= 0.60 and sh_rp_ny >= 0.60,
 		"twist=(%.3f, %.3f vs ref %.3f) ny=(%.3f, %.3f)" % [sh_vc_tw, sh_rp_tw, vtw_r, sh_vc_ny, sh_rp_ny])
 
-	var ks_b := KLPlant.new(KLPresets.by_name("wr.kauri_snag")).build(KLPlantLib.variant_seed(7, "wr.kauri_snag", 0))
+	var ks_pr := KLPresets.by_name("wr.kauri_snag")
+	var ks_b := KLPlant.new(ks_pr).build(KLPlantLib.variant_seed(7, "wr.kauri_snag", 0))
 	var ks_h := (ks_b["meshes"][0] as ArrayMesh).get_aabb().end.y
-	ok("Wave-3 wr.kauri_snag is a bare tall deadwood snag (leaves == 0, H >= 19 m)",
-		int(ks_b["leaves"]) == 0 and ks_h >= 19.0 and int(ks_b["branches"]) > 8,
-		"H=%.1f leaves=%d branches=%d" % [ks_h, int(ks_b["leaves"]), int(ks_b["branches"])])
+	ok("Wave-3 wr.kauri_snag is a tall snag draped in crimson card.wineweed curtains",
+		int(ks_b["leaves"]) > 0 and str(ks_pr.get("leaf", "")) == "card.wineweed" and not bool((ks_pr.get("shader", {}) as Dictionary).get("leaf_flip_v", true)) and ks_h >= 19.0 and int(ks_b["branches"]) > 8,
+		"H=%.1f leaves=%d branches=%d card=%s" % [ks_h, int(ks_b["leaves"]), int(ks_b["branches"]), str(ks_pr.get("leaf", ""))])
 
-	var vm_m := KLPlant.new(KLPresets.by_name("na.verdigrismangrove")).build(KLPlantLib.variant_seed(7, "na.verdigrismangrove", 0))["meshes"][0] as ArrayMesh
+	var vm_pr := KLPresets.by_name("na.verdigrismangrove")
+	var vm_m := KLPlant.new(vm_pr).build(KLPlantLib.variant_seed(7, "na.verdigrismangrove", 0))["meshes"][0] as ArrayMesh
 	var gm_m := KLPlant.new(KLPresets.by_name("hl.swl_crimson_ghost_madrone")).build(KLPlantLib.variant_seed(7, "hl.swl_crimson_ghost_madrone", 0))["meshes"][0] as ArrayMesh
-	ok("Wave-3 na.verdigrismangrove and hl.swl_crimson_ghost_madrone clamp aerial roots at ground",
-		vm_m.get_aabb().position.y >= -0.15 and gm_m.get_aabb().position.y >= -0.15,
-		"mangrove_y0=%.3f madrone_y0=%.3f" % [vm_m.get_aabb().position.y, gm_m.get_aabb().position.y])
+	var vm_tex: Texture2D = KLPlantLib._leaf_tex(str(vm_pr.get("leaf", "")))
+	ok("Wave-3 na.verdigrismangrove and hl.swl_crimson_ghost_madrone clamp prop/aerial roots at ground & load mangroveLeaf",
+		bool(vm_pr.get("clamp_roots_y0", false)) and vm_m.get_aabb().position.y >= -0.15 and gm_m.get_aabb().position.y >= -0.15 and vm_tex != null,
+		"mangrove_y0=%.3f madrone_y0=%.3f tex=%s" % [vm_m.get_aabb().position.y, gm_m.get_aabb().position.y, str(vm_tex != null)])
 
 	var sp_cy_mat_sh: Dictionary = KLPresets.by_name("sp.springcypress").get("shader", {})
 	var sp_cy_vet_sh: Dictionary = KLPresets.by_name("sp.springcypress@veteran").get("shader", {})
@@ -1114,22 +1117,71 @@ func _process(_dt: float) -> bool:
 
 	var hl_glow_mat := StandardMaterial3D.new()
 	var mock_hl := {
-		"nwl_glow_willow": {
+		"nh_bog_krummholz_cottongrass": {
 			"seedling": mock_comb, "sapling": mock_comb, "juvenile": mock_comb, "mature": mock_comb, "veteran": mock_comb,
 		},
+		"nwl_glow_willow": {"mature": sand_am},
+		"sh_volute_crozier_tree": {"mature": sand_am},
 		"nwl_ediacaran_sea_pen": {"mature": sand_am},
 	}
-	var hl_sw_res: Dictionary = Swap.call("swap_nested_stage_meshes", mock_hl, PackedStringArray(["nwl_glow_willow"]), "hl", 7, {"nwl_glow_willow": {"surface": 2}})
-	var hl_gw_mat: ArrayMesh = (mock_hl["nwl_glow_willow"] as Dictionary)["mature"]
+	var hl_sw_res: Dictionary = Swap.call("swap_nested_stage_meshes", mock_hl, PackedStringArray(["nh_bog_krummholz_cottongrass", "nwl_glow_willow", "sh_volute_crozier_tree"]), "hl", 7, {"nh_bog_krummholz_cottongrass": {"surface": 2}})
+	var hl_gw_mat: ArrayMesh = (mock_hl["nh_bog_krummholz_cottongrass"] as Dictionary)["mature"]
+	var hl_skip_res: Dictionary = Swap.call("swap_nested_stage_meshes", mock_hl, PackedStringArray(["nwl_glow_willow", "sh_volute_crozier_tree"]), "hl", 7)
 	var typed_wr_arr: Array[Mesh] = [sand_am, sand_am, sand_am, sand_am, sand_am]
-	var mock_wr := {"westernredcedar": typed_wr_arr}
-	var wr_sw_res: Dictionary = Swap.call("swap_nested_stage_meshes", mock_wr, PackedStringArray(["westernredcedar"]), "wr", 7)
-	ok("Wave-3 swap_nested_stage_meshes preserves hl.nwl_glow_willow surface 2 and handles wr Array[Mesh]",
+	var mock_wr := {"westernredcedar": typed_wr_arr, "cloudoak": typed_wr_arr.duplicate()}
+	var wr_sw_res: Dictionary = Swap.call("swap_nested_stage_meshes", mock_wr, PackedStringArray(["westernredcedar", "cloudoak"]), "wr", 7)
+	var hl_mod: Script = load("res://krator/lplant/lplant_hl.gd")
+	var hl_kk: Array = hl_mod.get("KEEP_KIT")
+	var wr_mod: Script = load("res://krator/lplant/lplant_wr.gd")
+	var wr_kk: Array = wr_mod.get("KEEP_KIT")
+	var wr_sc_b := KLPlant.new(KLPresets.by_name("wr.shelf_cloudoak")).build(KLPlantLib.variant_seed(7, "wr.shelf_cloudoak", 0))
+	ok("Wave-3 swap_nested_stage_meshes preserves hl extra surface, enforces hl/wr KEEP_KIT, and builds wr.shelf_cloudoak",
 		int(hl_sw_res["protos"]) == 5 and hl_gw_mat.get_surface_count() == 2 and hl_gw_mat.surface_get_material(1) == comb_mat
+		and int(hl_skip_res["protos"]) == 0
+		and (mock_hl["nwl_glow_willow"] as Dictionary)["mature"] == sand_am
+		and (mock_hl["sh_volute_crozier_tree"] as Dictionary)["mature"] == sand_am
 		and (mock_hl["nwl_ediacaran_sea_pen"] as Dictionary)["mature"] == sand_am
-		and int(wr_sw_res["protos"]) == 5 and typed_wr_arr[3] != sand_am,
-		"hl=%s wr=%s" % [str(hl_sw_res), str(wr_sw_res)])
+		and hl_kk.size() == 9 and wr_kk.has("cloudoak")
+		and int(wr_sw_res["protos"]) == 5 and typed_wr_arr[3] != sand_am
+		and int(wr_sc_b["leaves"]) > 0 and int(wr_sc_b["branches"]) > 0,
+		"hl=%s hl_skip=%s wr=%s hl_kk=%d wr_sc_lv=%d" % [str(hl_sw_res), str(hl_skip_res), str(wr_sw_res), hl_kk.size(), int(wr_sc_b["leaves"])])
 	hl_glow_mat = null
+
+	# Custom foliage cards, zero card.krummholz, and TOP_STEM_CARDS orientation checks
+	var oidong_mod: Script = load("res://krator/lplant/lplant_oidong.gd")
+	var mean_tbl: Dictionary = oidong_mod.get("MEAN")
+	var krumm_hits: Array = []
+	var top_stem_bad: Array = []
+	var top_cards := ["card.spruce", "card.larch", "card.wineweed"]
+	for pfx_c: String in KLPresets.SURVEY_SCRIPTS.keys():
+		var scr_c := load(str(KLPresets.SURVEY_SCRIPTS[pfx_c])) as Script
+		for sk_c: Variant in (scr_c.call("keys") as Array):
+			var pnm_c := pfx_c + str(sk_c)
+			var pr_c := KLPresets.by_name(pnm_c)
+			var lf_c := str(pr_c.get("leaf", ""))
+			if lf_c == "card.krummholz":
+				krumm_hits.append(pnm_c)
+			if top_cards.has(lf_c) and bool((pr_c.get("shader", {}) as Dictionary).get("leaf_flip_v", true)):
+				top_stem_bad.append(pnm_c)
+	var custom_expect := {
+		"kr.cointree": "card.coin.tree",
+		"kr.stormpod": "card.stormpod",
+		"no.seathorn": "card.seabuckthorn",
+		"nc.flametip": "card.flametip",
+		"rs.ri_breadfruit_clove_coral": "card.breadfruit",
+		"ctb.catch_saxaul_shrub": "card.saltbush",
+	}
+	var custom_bad: Array = []
+	for pk: String in custom_expect.keys():
+		var exp_card: String = str(custom_expect[pk])
+		var pr_k := KLPresets.by_name(pk)
+		var got_card := str(pr_k.get("leaf", ""))
+		var tex_k: Texture2D = KLPlantLib._leaf_tex(got_card)
+		if got_card != exp_card or not mean_tbl.has(exp_card) or tex_k == null:
+			custom_bad.append("%s(got=%s exp=%s mean=%s tex=%s)" % [pk, got_card, exp_card, str(mean_tbl.has(exp_card)), str(tex_k != null)])
+	ok("Custom foliage cards parity, zero card.krummholz conifers, and top-stem orientation",
+		krumm_hits.is_empty() and top_stem_bad.is_empty() and custom_bad.is_empty(),
+		"krumm=%s top_bad=%s custom_bad=%s" % [str(krumm_hits), str(top_stem_bad), str(custom_bad)])
 
 	# -------------------------------------------------------------------------
 	# WAVE-4 INVARIANT CHECKS: bi ESE shear, mc browse_y, av snag & aerial roots, tr horizontal tufts, gs +1 chirality, mc extra surface
@@ -1178,6 +1230,20 @@ func _process(_dt: float) -> bool:
 		int(mc_sw_res["protos"]) == 5 and mock_mc_arr[1].get_surface_count() == 1 and mock_mc_arr[3].get_surface_count() == 2,
 		"mc=%s s1=%d s3=%d" % [str(mc_sw_res), mock_mc_arr[1].get_surface_count(), mock_mc_arr[3].get_surface_count()])
 
+	var av_but_bad: Array = []
+	for ak: String in ["av.av_buttress_hypertree", "av.av_emergent_rainforest", "av.av_viaduct_paperbark", "av.av_rooftop_banyan"]:
+		var apr := KLPresets.by_name(ak)
+		var am_r := KLPlant.new(apr).build(KLPlantLib.variant_seed(7, ak, 0))["meshes"][0] as ArrayMesh
+		if not bool(apr.get("clamp_roots_y0", false)) or am_r.get_aabb().position.y < -0.15:
+			av_but_bad.append("%s(clamp=%s y0=%.3f)" % [ak, str(apr.get("clamp_roots_y0", false)), am_r.get_aabb().position.y])
+	var bi_nm_m := KLPlant.new(KLPresets.by_name("bi.nickelmyrtle")).build(KLPlantLib.variant_seed(7, "bi.nickelmyrtle", 0))["meshes"][0] as ArrayMesh
+	var bi_bc_m := KLPlant.new(KLPresets.by_name("bi.brackencoppice")).build(KLPlantLib.variant_seed(7, "bi.brackencoppice", 0))["meshes"][0] as ArrayMesh
+	var tr_pc_m := KLPlant.new(KLPresets.by_name("tr.pagodacornel")).build(KLPlantLib.variant_seed(7, "tr.pagodacornel", 0))["meshes"][0] as ArrayMesh
+	var tr_pc_ny := float(ht_mean_ny.call(tr_pc_m))
+	ok("Wave-4 fixes: av buttress/prop roots grounded, bi shrubs above ground, tr.pagodacornel tufts upward",
+		av_but_bad.is_empty() and bi_nm_m.get_aabb().position.y >= -0.05 and bi_bc_m.get_aabb().position.y >= -0.05 and tr_pc_ny >= 0.60,
+		"av=%s nm_y0=%.3f bc_y0=%.3f pc_ny=%.3f" % [str(av_but_bad), bi_nm_m.get_aabb().position.y, bi_bc_m.get_aabb().position.y, tr_pc_ny])
+
 	# -------------------------------------------------------------------------
 	# WAVE-5 INVARIANT CHECKS: ar -Z & rp +X shear, db/kr aerial roots, kr dragon horizontal tufts, cb +1 chirality, ct.glowwillow surface 1
 	# -------------------------------------------------------------------------
@@ -1187,16 +1253,21 @@ func _process(_dt: float) -> bool:
 		(ar_rk_ab.position.z + ar_rk_ab.size.z * 0.5) < -0.2 and (rp_rj_ab.position.x + rp_rj_ab.size.x * 0.5) > 0.2,
 		"ar_cz=%.3f rp_cx=%.3f" % [ar_rk_ab.position.z + ar_rk_ab.size.z * 0.5, rp_rj_ab.position.x + rp_rj_ab.size.x * 0.5])
 
-	var db_hb_m := KLPlant.new(KLPresets.by_name("db.hypertree_buttress")).build(KLPlantLib.variant_seed(7, "db.hypertree_buttress", 0))["meshes"][0] as ArrayMesh
-	var kr_ab_m := KLPlant.new(KLPresets.by_name("kr.abyssal_buttress_tree")).build(KLPlantLib.variant_seed(7, "kr.abyssal_buttress_tree", 0))["meshes"][0] as ArrayMesh
-	ok("Wave-5 db.hypertree_buttress and kr.abyssal_buttress_tree clamp aerial roots at ground",
-		db_hb_m.get_aabb().position.y >= -0.15 and kr_ab_m.get_aabb().position.y >= -0.15,
+	var db_hb_pr := KLPresets.by_name("db.hypertree_buttress")
+	var kr_ab_pr := KLPresets.by_name("kr.abyssal_buttress_tree")
+	var db_hb_m := KLPlant.new(db_hb_pr).build(KLPlantLib.variant_seed(7, "db.hypertree_buttress", 0))["meshes"][0] as ArrayMesh
+	var kr_ab_m := KLPlant.new(kr_ab_pr).build(KLPlantLib.variant_seed(7, "kr.abyssal_buttress_tree", 0))["meshes"][0] as ArrayMesh
+	ok("Wave-5 db.hypertree_buttress and kr.abyssal_buttress_tree clamp buttress/aerial roots at ground",
+		bool(db_hb_pr.get("clamp_roots_y0", false)) and bool(kr_ab_pr.get("clamp_roots_y0", false))
+		and db_hb_m.get_aabb().position.y >= -0.15 and kr_ab_m.get_aabb().position.y >= -0.15,
 		"db_y0=%.3f kr_y0=%.3f" % [db_hb_m.get_aabb().position.y, kr_ab_m.get_aabb().position.y])
 
-	var kr_db_m := KLPlant.new(KLPresets.by_name("kr.dragon_blood_tree")).build(KLPlantLib.variant_seed(7, "kr.dragon_blood_tree", 0))["meshes"][0] as ArrayMesh
-	var kr_db_ny := float(ht_mean_ny.call(kr_db_m))
-	ok("Wave-5 kr.dragon_blood_tree orients horizontal tuft pads upward",
-		kr_db_ny >= 0.60, "ny=%.3f" % kr_db_ny)
+	var kr_db_pr := KLPresets.by_name("kr.dragon_blood_tree")
+	var kr_db_b := KLPlant.new(kr_db_pr).build(KLPlantLib.variant_seed(7, "kr.dragon_blood_tree", 0))
+	var kr_db_m := kr_db_b["meshes"][0] as ArrayMesh
+	ok("Wave-5 kr.dragon_blood_tree matches canonical Dracaena dragon+dome_cap form",
+		kr_db_pr.has("dome_cap") and int(kr_db_b["branches"]) >= 40 and int(kr_db_b["leaves"]) >= 200 and kr_db_m.get_aabb().position.y >= -0.05,
+		"dome=%s br=%d lv=%d y0=%.3f" % [str(kr_db_pr.has("dome_cap")), int(kr_db_b["branches"]), int(kr_db_b["leaves"]), kr_db_m.get_aabb().position.y])
 
 	var cb_sc_m := KLPlant.new(KLPresets.by_name("cb.spiral_coilbark")).build(KLPlantLib.variant_seed(7, "cb.spiral_coilbark", 0))["meshes"][0] as ArrayMesh
 	var cb_sc_tw := float(signed_twist.call(cb_sc_m))

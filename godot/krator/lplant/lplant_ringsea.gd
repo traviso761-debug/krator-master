@@ -137,7 +137,7 @@ static func _species_table() -> Dictionary:
 			"name": "Breadfruit clove coral", "habit": "spread",
 			"H": [15.0, 20.0], "R": [6.8, 10.2], "rb": [0.55, 0.90], "boughs": 6,
 			"leaf": [0x467c32, 0x568c3e, 0x386a28], "bark": [0x7a4430, 0x8a503a, 0x6a3826], "btile": 1.8,
-			"card": "card.baobab", "leaf_cells": 1, "bset": "bark.mahogany",
+			"card": "card.breadfruit", "bset": "bark.mahogany",
 			"lean": [40, 58], "bole": 3.2, "forks": 3, "twigs": 2, "droop": -0.02, "lk": 1.38, "lum": 1.14,
 			"leaf_roughness": 0.86, "shader_over": {"leaf_specular": 0.20},
 		},

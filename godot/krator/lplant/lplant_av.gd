@@ -23,17 +23,18 @@ static func keys() -> Array:
 static func _species_table() -> Dictionary:
 	return {
 		"av_rooftop_banyan": {
-			"name": "Rooftop banyan", "habit": "spread",
-			"aerial_roots": [7, 11, 0.50, 0.44],
-			"H": [9.8, 12.8], "R": [5.2, 7.6], "rb": [0.38, 0.58], "boughs": 6,
+			"name": "Rooftop banyan", "habit": "spread", "dome_fill": true, "leader": true,
+			"prop_roots": [12, 0.54, 1.15, 0.58],
+			"aerial_roots": [10, 16, 0.30, 0.52, 0.16],
+			"H": [9.8, 12.8], "R": [7.4, 10.6], "rb": [0.46, 0.72], "boughs": 7,
 			"leaf": [0x2c602e, 0x3a7a3e, 0x224b24], "bark": [0x766c5c, 0x867c6a, 0x625a4c], "btile": 1.8,
 			"card": "card.fig", "bset": "bark.strangler",
-			"lean": [44, 62], "bole": 2.8, "forks": 3, "twigs": 2, "droop": -0.02, "lk": 1.44, "puff": 1, "lum": 1.20,
+			"lean": [48, 64], "bole": 2.45, "forks": 3, "twigs": 2, "droop": -0.01, "lk": 1.56, "puff": 2, "lum": 1.20,
 			"leaf_roughness": 0.86, "shader_over": {"leaf_specular": 0.20},
 		},
 		"av_ledge_strangler": {
 			"name": "Ledge strangler", "habit": "spread",
-			"aerial_roots": [6, 10, 0.52, 0.42],
+			"aerial_roots": [6, 10, 0.46, 0.46, 0.12],
 			"H": [9.8, 12.8], "R": [5.0, 7.4], "rb": [0.36, 0.56], "boughs": 6,
 			"leaf": [0x2a5c2c, 0x38743a, 0x204822], "bark": [0x706658, 0x807566, 0x5d5448], "btile": 1.8,
 			"card": "card.fig", "bset": "bark.strangler",
@@ -42,6 +43,7 @@ static func _species_table() -> Dictionary:
 		},
 		"av_viaduct_paperbark": {
 			"name": "Viaduct paperbark", "habit": "spread",
+			"buttress_roots": [6, 0.34, 1.5, 0.40],
 			"H": [9.8, 12.8], "R": [4.6, 6.8], "rb": [0.34, 0.52], "boughs": 6,
 			"leaf": [0x386636, 0x487e46, 0x2c502a], "bark": [0xb8b2a6, 0xcac4b8, 0xa29c90],
 			"bark_tint_lin": Color(0.86, 0.84, 0.80), "btile": 1.8,
@@ -59,6 +61,7 @@ static func _species_table() -> Dictionary:
 		},
 		"av_emergent_rainforest": {
 			"name": "Emergent rainforest tree", "habit": "spread",
+			"buttress_roots": [6, 0.30, 2.4, 0.44],
 			"H": [19.0, 24.2], "R": [7.2, 10.4], "rb": [0.62, 0.96], "boughs": 7,
 			"leaf": [0x22562a, 0x2f6e38, 0x1a4220], "bark": [0x7c6e5e, 0x8e7e6c, 0x685c4e], "btile": 2.2,
 			"card": "card.mahogany", "bset": "bark.tualang",
@@ -68,7 +71,8 @@ static func _species_table() -> Dictionary:
 		},
 		"av_buttress_hypertree": {
 			"name": "Buttress hypertree", "habit": "spread",
-			"aerial_roots": [8, 12, 0.34, 0.46],
+			"buttress_roots": [7, 0.30, 3.0, 0.48],
+			"aerial_roots": [8, 12, 0.34, 0.46, 0.08],
 			"H": [23.0, 29.0], "R": [8.4, 12.0], "rb": [0.90, 1.40], "boughs": 7,
 			"leaf": [0x205228, 0x2c6a34, 0x183e1f], "bark": [0x766858, 0x887866, 0x625649], "btile": 2.3,
 			"card": "card.mahogany", "bset": "bark.kapok",

@@ -75,11 +75,11 @@ static func _species_table() -> Dictionary:
 			"leaf_roughness": 0.86, "shader_over": {"leaf_specular": 0.20},
 		},
 		"citrus": {
-			"name": "Terrace citrus", "habit": "spread",
-			"H": [3.0, 4.2], "R": [1.8, 2.8], "rb": [0.14, 0.22], "boughs": 6, "leader": true,
+			"name": "Terrace citrus", "habit": "spread", "dome_fill": true, "leader": true,
+			"H": [3.0, 4.2], "R": [1.8, 2.8], "rb": [0.14, 0.22], "boughs": 7,
 			"leaf": [0x4c7c2c, 0x629638, 0x3c6422], "bark": [0x6e6050, 0x7e6e5c, 0x5b4f42], "btile": 1.4,
 			"card": "card.croptree.glossy", "bset": "bark.smooth",
-			"lean": [26, 44], "bole": 0.85, "forks": 2, "twigs": 2, "droop": -0.01, "lk": 1.36, "puff": 1, "lum": 1.20,
+			"lean": [36, 54], "bole": 1.15, "forks": 3, "twigs": 2, "droop": -0.01, "lk": 1.48, "puff": 2, "lum": 1.22,
 			"leaf_roughness": 0.82, "shader_over": {"leaf_specular": 0.24},
 		},
 		"pycnandra": {

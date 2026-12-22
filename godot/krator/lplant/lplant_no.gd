@@ -60,8 +60,8 @@ static func _species_table() -> Dictionary:
 			"name": "Sea buckthorn", "habit": "spread",
 			"H": [1.2, 2.6], "leaf_hm": 1.5, "R": [1.0, 1.6], "rb": [0.06, 0.11], "boughs": 5, "leader": true,
 			"leaf": [0x586c52, 0xc26e28, 0x465842], "bark": [0x625244, 0x726050, 0x504237], "btile": 1.1,
-			"card": "card.tamarisk", "bset": "bark.mesquite",
-			"lean": [32, 50], "bole": 0.42, "forks": 2, "twigs": 2, "droop": -0.01, "lk": 0.96, "lum": 1.22,
+			"card": "card.seabuckthorn", "untinted_leaf": true, "leaf_lift": 1.12, "bset": "bark.mesquite",
+			"lean": [32, 50], "bole": 0.42, "forks": 2, "twigs": 2, "droop": -0.01, "lk": 0.96, "lum": 1.0,
 			"leaf_roughness": 0.86, "shader_over": {"leaf_specular": 0.20},
 		},
 	}

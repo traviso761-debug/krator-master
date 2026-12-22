@@ -4,8 +4,8 @@ extends RefCounted
 ##
 ## Connects W Outer Wall (`wouterwall`), Farside (`farside`), The Crook (`crook`), and
 ## Veiled Mountains (`veiledmountains`) through 24 shared regional species across 6 botanical
-## clades alongside 44 biome-specific endemic/crop species (`68` total species x 5 growth stages
-## = `340` dual-surface 1K-PBR bark + alpha-cutout botanical atlas prototypes; `roughness >= 0.84`,
+## clades alongside 45 biome-specific endemic/crop species (`69` total species x 5 growth stages
+## = `345` dual-surface 1K-PBR bark + alpha-cutout botanical atlas prototypes; `roughness >= 0.84`,
 ## `clearcoat_enabled = false`, `0` bioluminescence except `veilcomb`'s nocturnal-only celadon
 ## spore-glimmer on `veiledmountains`).
 
@@ -52,14 +52,14 @@ const CK_ENDEMIC_SPECIES: Array[String] = [
 ]
 
 const VM_ENDEMIC_SPECIES: Array[String] = [
-	"cloudoak", "umbrellaelm", "sporespike", "crimsonchalice", "tankstrap", "pillowmoss", "veilcomb",
+	"cloudoak", "shelf_cloudoak", "umbrellaelm", "sporespike", "crimsonchalice", "tankstrap", "pillowmoss", "veilcomb",
 ]
 
 const TREE_SPECIES: Array[String] = [
 	"furlarch", "sitkaspruce", "westernredcedar", "benihi_veilcedar", "clubmaple",
 	"slidealder", "veil_treefern", "drift_coconut", "column_kauri", "cragpine",
 	"benchcedar", "landkelp", "bladderstipe", "farsidepandan", "strandcasuarina",
-	"kauri_snag", "rustcedar", "calderapalm", "chamberbamboo", "cloudoak", "umbrellaelm",
+	"kauri_snag", "rustcedar", "calderapalm", "chamberbamboo", "cloudoak", "shelf_cloudoak", "umbrellaelm",
 ]
 
 # Downwind onshore-gale-combed species on Farside (+SE inland gale direction `yaw = 0.62 rad`)
@@ -324,7 +324,7 @@ static func _materials_for_species(sp: String, flora_mats: Dictionary) -> Array:
 	if sp in ["clubmaple", "umbrellaelm", "slidealder", "woolwillow"]:
 		var bm: Material = (flora_mats.get("bark_alder", fb_bark) if sp in ["slidealder", "woolwillow"] else flora_mats.get("bark_mossy", fb_bark)) as Material
 		return [bm, flora_mats.get("leaf_maple", fb_leaf), 3, false]
-	if sp in ["cloudoak", "gorgerhodo", "strandnaupaka", "waxmyrtle", "strandcasuarina"]:
+	if sp in ["cloudoak", "shelf_cloudoak", "gorgerhodo", "strandnaupaka", "waxmyrtle", "strandcasuarina"]:
 		return [flora_mats.get("bark_mossy", fb_bark), flora_mats.get("leaf_cloudoak", fb_leaf), 3, false]
 	if sp in ["landkelp", "bladderstipe", "oarweed", "boakelp", "stormwrack"]:
 		return [flora_mats.get("bark_kelp", fb_bark), flora_mats.get("leaf_kelp", fb_leaf), 1, true]
@@ -525,12 +525,13 @@ static func _build_species_stage(sp: String, stg: int, flora_mats: Dictionary, b
 	# --------------------------------------------------------------------------
 	# B. BROADLEAF & EMERGENT RAINFOREST TREES (`clubmaple`, `cloudoak`, `umbrellaelm`, `column_kauri`, `kauri_snag`, `slidealder`, `strandcasuarina`)
 	# --------------------------------------------------------------------------
-	elif sp in ["clubmaple", "cloudoak", "umbrellaelm", "column_kauri", "kauri_snag", "slidealder", "strandcasuarina"]:
+	elif sp in ["clubmaple", "cloudoak", "shelf_cloudoak", "umbrellaelm", "column_kauri", "kauri_snag", "slidealder", "strandcasuarina"]:
 		has_b = true
 		has_l = true
 		var is_snag := (sp == "kauri_snag")
-		var h_bl := (24.0 if sp in ["column_kauri", "kauri_snag"] else (15.0 if sp in ["clubmaple", "umbrellaelm"] else (10.8 if sp in ["cloudoak", "strandcasuarina"] else 6.2))) * sc
-		var bk_b := Color(0.76, 0.74, 0.70) if is_snag else (Color(0.56, 0.72, 0.48) if sp in ["clubmaple", "cloudoak"] else c_bark)
+		var is_shelf_oak := (sp == "shelf_cloudoak")
+		var h_bl := (24.0 if sp in ["column_kauri", "kauri_snag"] else (15.0 if sp in ["clubmaple", "umbrellaelm"] else (9.6 if is_shelf_oak else (10.8 if sp in ["cloudoak", "strandcasuarina"] else 6.2)))) * sc
+		var bk_b := Color(0.76, 0.74, 0.70) if is_snag else (Color(0.56, 0.72, 0.48) if sp in ["clubmaple", "cloudoak", "shelf_cloudoak"] else c_bark)
 		var c_lf := Color(0.42, 0.74, 0.32)
 		if sp == "slidealder":
 			c_lf = Color(0.54, 0.86, 0.30)
@@ -540,9 +541,9 @@ static func _build_species_stage(sp: String, stg: int, flora_mats: Dictionary, b
 			c_lf = Color(0.32, 0.64, 0.36)
 		c_lf = c_lf.lerp(Color(0.62, 0.58, 0.46), dead_k)
 
-		var lean_x := 1.15 * sc if sp == "slidealder" else (0.65 * sc if sp == "cloudoak" else 0.18 * sc)
-		var p_mid := Vector3(lean_x * 0.5, h_bl * 0.46, 0.25 * sc if sp == "cloudoak" else 0.0)
-		var p_top := Vector3(lean_x, h_bl * 0.64, 0.0)
+		var lean_x := 1.15 * sc if sp == "slidealder" else (0.85 * sc if is_shelf_oak else (0.65 * sc if sp == "cloudoak" else 0.18 * sc))
+		var p_mid := Vector3(lean_x * 0.5, h_bl * 0.46, 0.25 * sc if sp in ["cloudoak", "shelf_cloudoak"] else 0.0)
+		var p_top := Vector3(lean_x, h_bl * (0.56 if is_shelf_oak else 0.64), 0.0)
 		var r_base := (0.78 if sp in ["column_kauri", "kauri_snag"] else (0.46 if sp in ["clubmaple", "umbrellaelm"] else 0.28)) * sc
 		for rri: int in range(5):
 			var rra := float(rri) * TAU / 5.0 + 0.3
@@ -552,10 +553,10 @@ static func _build_species_stage(sp: String, stg: int, flora_mats: Dictionary, b
 		var n_b := 7 if sp != "slidealder" else 6
 		for bi: int in range(n_b):
 			var ba := float(bi) * 2.39996 + 0.4
-			var reach_b := (4.0 if sp in ["clubmaple", "column_kauri", "kauri_snag", "umbrellaelm"] else 2.6) * sc
+			var reach_b := (4.0 if sp in ["clubmaple", "column_kauri", "kauri_snag", "umbrellaelm", "shelf_cloudoak"] else 2.6) * sc
 			var tier_k := 0.82 if (bi < 2) else 1.0
 			var b_start := p_mid.lerp(p_top, tier_k)
-			var b_end := b_start + Vector3(sin(ba) * reach_b, h_bl * (0.28 if not is_snag else (0.12 + 0.08 * float(bi % 2))), cos(ba) * reach_b)
+			var b_end := b_start + Vector3(sin(ba) * reach_b, h_bl * (0.14 if is_shelf_oak else (0.28 if not is_snag else (0.12 + 0.08 * float(bi % 2)))), cos(ba) * reach_b)
 			var b_arch := 0.5 * (b_start + b_end) + Vector3(0.0, 0.55 * sc, 0.0)
 			var r_limb := r_base * 0.42
 			add_tube(st_b, [b_start, b_arch, b_end], [r_limb, r_limb * 0.65, 0.045 * sc], [bk_b, bk_b, bk_b * 0.9], 6, 0.7)
@@ -981,7 +982,7 @@ static func station_species_weights(biome_id: String, station_id: String) -> Dic
 			}
 		_: # "veiledmountains/southvale"
 			return {
-				"cloudoak": 280, "benihi_veilcedar": 195, "clubmaple": 175, "pillowmoss": 440,
+				"cloudoak": 170, "shelf_cloudoak": 130, "benihi_veilcedar": 195, "clubmaple": 175, "pillowmoss": 440,
 				"sporespike": 165, "crimsonchalice": 230, "veilcomb": 250, "canopycup_sponge": 195,
 				"swordfern": 540, "devilsclub": 260, "beardlichen": 220,
 			}
