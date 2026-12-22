@@ -44,9 +44,19 @@ static func plan(region: RefCounted, sid: String, c: Vector2, rec: Dictionary) -
 		var f := NAN
 		if P["kind"] == "maar":
 			var mc: Vector2 = c + ax * float(P["at"][0]) + az * float(P["at"][1])
-			var L: Dictionary = region.call("lake_at", mc.x, mc.y)
 			var hc := float(region.call("height_at", mc.x, mc.y))
-			f = float(L["level"]) + 0.8 if not L.is_empty() else hc - float(P["depth"])
+			# the highest lake anywhere on the floor, not only at its centre (the owner's polynya shot, 2026-12-22: a lake off
+			# the centre was left standing in the dug floor as a raised block)
+			var lv := -INF
+			for si: int in 33:
+				var sp := mc
+				if si > 0:
+					var sa := TAU * float(si % 16) / 16.0
+					sp += Vector2(cos(sa), sin(sa)) * float(P["floor"]) * (0.5 if si <= 16 else 0.95)
+				var L: Dictionary = region.call("lake_at", sp.x, sp.y)
+				if not L.is_empty():
+					lv = maxf(lv, float(L["level"]))
+			f = lv + 0.8 if lv > -INF else hc - float(P["depth"])
 		floors.append(f)
 	var lifted := 0.0
 	var cut := 0.0
@@ -79,10 +89,15 @@ static func plan(region: RefCounted, sid: String, c: Vector2, rec: Dictionary) -
 					if r.y > 0.0:
 						h = lerpf(h, r.x, r.y)
 				touched = touched or r.y > 0.0
-			if touched and not (region.call("lake_at", q.x, q.y) as Dictionary).is_empty():
-				touched = false
+			# under a region lake the cut stops at the lake's level (its sheet hidden, the shape carried on), never the whole
+			# drawn bed kept: that stood as a block in polynya's floor
+			var LQ: Dictionary = region.call("lake_at", q.x, q.y) if touched else {}
+			if not LQ.is_empty():
 				lake_nodes += 1
-				KEEP[k] = hd
+				var ll := float(LQ["level"]) + 0.6
+				if h < ll:
+					h = ll
+					KEEP[k] = h
 			# a lake's sheet is its box at its level, hidden by the ground above it: a cut never takes dry ground under a box's level
 			# (the siphon-breach shot, 2026-12-22: the breach channel bared a rectangle of a neighbour's water)
 			if touched and h < hd:

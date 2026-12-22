@@ -373,6 +373,29 @@ func _audit() -> void:
 				ok("every pit plant stands on its pit's floor (%d off)" % pit_off, pit_off == 0)
 				ok("negative: against floors of half the radius most are off", pit_off_neg > pit_n / 3, "%d of %d" % [pit_off_neg, pit_n])
 				ok("the open basins carry alien grass and a clast field (%d tufts, %d clasts)" % [tufts_open, clasts], tufts_open > 100 and clasts > 200)
+				# no block stands in a maar's floor (the owner's polynya shot, 2026-12-22: a lake's bed left undug off the centre)
+				# pitfloor's cinder cone is meant: its floor is left out. Negative: the plain 1.7 rims out stands over the floor
+				var blk := 0
+				var blk_n := 0
+				var blk_neg := 0
+				for pm_v: Variant in pits_m:
+					var pm: Dictionary = pm_v
+					if str(pm["station"]) == "pitfloor":
+						continue
+					var pc: Vector2 = pm["at"]
+					var fr := float(pm["floor_r"]) * 0.8
+					for gi: int in 81:
+						var gp := pc + Vector2(float(gi % 9) - 4.0, float(gi / 9) - 4.0) * fr / 4.0
+						if gp.distance_to(pc) > fr:
+							continue
+						blk_n += 1
+						if float(region.call("height_at", gp.x, gp.y)) > float(pm["floor_y"]) + 10.0:
+							blk += 1
+						var gq := pc + (gp - pc).normalized() * float(pm["rim_r"]) * 1.7 if gp != pc else pc + Vector2(float(pm["rim_r"]) * 1.7, 0.0)
+						if float(region.call("height_at", gq.x, gq.y)) > float(pm["floor_y"]) + 10.0:
+							blk_neg += 1
+				ok("no raised block in a maar's floor (%d of %d points over the floor by 10 m)" % [blk, blk_n], blk_n > 50 and blk * 100 <= blk_n * 2)
+				ok("negative: the plain round the maars stands over their floors", blk_neg * 2 > blk_n, "%d of %d" % [blk_neg, blk_n])
 
 	# 5b. the licensed rocks (krator/rocks/krock_stream.gd), where the submodule is checked out: they stream at Pit Floor and
 	# stand on the drawn ground

@@ -210,6 +210,20 @@ water and Ricochet alone grows boreal trees.
       crest, scree fans and boulders at their feet, cracked mud floors in the bowls between (3).
     - **Ground and air** (1, 2, 17, 19, 20): hoodoo stacks and rock islands on a pale lilac-pink plain under dark scrub;
       a dust wall in the distance; mesas rising out of a fog sea in the basins (19); black gravel with red moss (20).
+15. **Volcanic ground and the maars' microclimate** (the owner, 2026-12-22, seven more references: pink-mauve flats with dark
+    boulders, red and black scoria cones and clasts, a red crater rim; "the open ground a bit rockier and less monotonously
+    grey/brown ... the bottoms of the pits a lusher yellow/green ... native life understory and alien grass ... a unique
+    microclimate"). Done:
+    - `esper/es_ground.gdshader`, behind the opt-in `sbv_on` (off in every other region): mauve and ochre flats with red
+      scoria and black cinder drifts, red banding on the rock faces, a grain of dark and red clasts within 150 m of the eye;
+      round each landform maar (`sb_sites.gd` `pits`, sent by `se_basins_open.gd` `_set_pits`) an oxidised orange rim and a
+      floor sward (olive, deep green, gold, bare cinder patches, moss up the lower walls).
+    - `sb_flora.gd`: the pit floors' understory (the Siphon Pits' own low plants) and three procedural alien grasses
+      (goldwire, rusttip, tealfan) in clumps of four tussocks; a sprinkle of single tussocks on the open basins (not
+      Ricochet); a third of the boulders red scoria, more of them on the flats; a clast field of 0.15-0.95 m stones.
+    - Checked in the test (pit plants on their floors with a negative; the open grass and clasts) and in shots 17-19.
+    - Open: the Siphon Pits' cloud decks still hide most floors from the air (Polynya, Pit Floor); the grey diamond sheet
+      in the sky over Terraces and Siphon Breach (issue 12) is still there.
 11. Load time on this machine (15 GB, mostly paged out): the stations build in 20 s, but the first view's ground and plants
     took 2 to 13 minutes to settle while other sessions held the memory.
 
