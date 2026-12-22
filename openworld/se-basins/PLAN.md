@@ -162,6 +162,19 @@ water and Ricochet alone grows boreal trees.
     16 m cells and the crest rounding): rock outcrops and scree on them, and the climate grid does not see the relief
     (lithology by the model's ground). The Ring Lake ground shot (`ricochet_ground_ringlake_*`) frames an empty flat plain
     since batch 6: its view or the ground under it is wrong, to trace.
+12. **The Siphon Pits' and the Slabfields' landforms are mostly not there** (batch `*_12.png`, 2026-12-22: an aerial and the
+    page's hero view of each of the 12 stations). The stations' own pieces stand (settlements, flora, cables, the dens), but
+    each page's ground is not laid into the drawn ground (the Loom's alone is), so its landform is the model's smooth
+    ground: no travertine terraces (terraces), no scarp step under the tollhouse (scarp), no tilting slab (leaner), no two
+    halves across the water (halves: a round pond in a dish), no dam or maar (siphon-breach), and the Warp Head's cables
+    lie on an open slope with no amphitheatre to span. Pit Floor reads (a pit with its lake), the arete reads as a ridge.
+    The fix is the Loom's, generalised to cut and fill: each node the drawn ground plus the page's relief over its own
+    trend (its least-squares plane), so a slab stands up and a maar sinks into whatever the drawn ground does there.
+    White banks lie over Pit Floor, the arete, gjar-siphon-hinge and the Polynya's lake from the aerials: the stations'
+    steam and mist volumes (or the Polynya's ice) seen from above, to identify.
+13. Ricochet's crags and scree (`RICOCHET_ROCKS`): the planner's weights are in, but the two crag shots
+    (`ricochet_crags_*_12.png`) show the peaks' walls bare but for a few clasts: the outcrop gate (crests convex by
+    0.8 m over 12 m, slope under the face line) or the stream's settle at the shot is to check against the test's counts.
 11. Load time on this machine (15 GB, mostly paged out): the stations build in 20 s, but the first view's ground and plants
     took 2 to 13 minutes to settle while other sessions held the memory.
 
