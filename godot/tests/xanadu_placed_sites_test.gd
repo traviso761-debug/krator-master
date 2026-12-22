@@ -120,6 +120,45 @@ func _run() -> void:
 		if hit:
 			bad_c.append(C["key"])
 	ok("no camp lies in a station, a place or water", bad_c.is_empty(), str(bad_c))
+	# the streams: the camps' ground, and each place's buildings, clear of the drawn banks
+	var wet_c: Array = camps.filter(func(C: Variant) -> bool:
+		return float(M.call("stream_d", (C as Dictionary)["at"])) < (6.5 if str((C as Dictionary)["kind"]) == "bothy" else 26.0))
+	ok("no camp stands in a stream", wet_c.is_empty(), str(wet_c.map(func(C: Variant) -> String: return "%s %.0f" % [(C as Dictionary)["key"], float(M.call("stream_d", (C as Dictionary)["at"]))])))
+	var wet_n := 0
+	for C_v: Variant in camps:
+		wet_n += int(float(M.call("stream_d", (C_v as Dictionary)["pin"])) < (6.5 if str((C_v as Dictionary)["kind"]) == "bothy" else 26.0))
+	ok("negative: on their pins some would", wet_n > 0, str(wet_n))
+	for S_v: Variant in sites:
+		var wet := 0
+		for f: Rect2 in _feet(S_v):
+			wet += int(float(M.call("stream_d", f.get_center())) < minf(f.size.x, f.size.y) * 0.4)
+		ok("%s: no building stands in a stream" % (S_v as Dictionary)["key"], wet == 0, str(wet))
+	# the river taken round Esper: one unbroken line, falling all the way round, off the plots
+	var E: Dictionary = M.call("site_of", "esper")
+	for W_v: Variant in (region.get("region_streams") as Array):
+		var W: Dictionary = W_v
+		if str(W["id"]) != str((E["rec"] as Dictionary)["river"]):
+			continue
+		var gap := 0.0
+		var low := INF
+		var climb := 0.0
+		var prev := Vector2.INF
+		var round_n := 0
+		for p_v: Variant in (W["pts"] as Array):
+			var p := Vector2(float((p_v as Array)[0]), float((p_v as Array)[1]))
+			if prev != Vector2.INF:
+				gap = maxf(gap, p.distance_to(prev))
+			prev = p
+			if p.distance_to(E["origin"]) < 750.0:
+				round_n += 1
+				low = minf(low, _hs(p))
+				climb = maxf(climb, _hs(p) - low)
+		ok("Esper's river runs whole and downhill round it", round_n > 100 and gap < 16.0 and climb < 2.0, "%d points near, widest gap %.1f m, worst climb %.2f m" % [round_n, gap, climb])
+	var wet_f := 0
+	for F_v: Variant in ((E["laid"] as Dictionary).get("fields", []) as Array):
+		var fc: Rect2 = _foot(E["origin"], F_v as Dictionary)
+		wet_f += int(float(M.call("stream_d", fc.get_center())) < minf(fc.size.x, fc.size.y) * 0.5)
+	ok("no plot of Esper's lies in it", wet_f == 0, str(wet_f))
 	var moved: Array = camps.filter(func(C: Variant) -> bool: return ((C as Dictionary)["at"] as Vector2).distance_to((C as Dictionary)["pin"]) > 2.0)
 	print("  camps stood off their pins: ", moved.map(func(C: Variant) -> String: return "%s %.0f m" % [C["key"], ((C as Dictionary)["at"] as Vector2).distance_to((C as Dictionary)["pin"])]))
 
@@ -358,6 +397,7 @@ func _stream(only: Array) -> void:
 	var t0 := Time.get_ticks_msec()
 	while (S2["node"] == null or bool(S2["asleep"])) and Time.get_ticks_msec() - t0 < 120000:
 		M.call("update", near)
+		RenderingServer.force_sync()    # no frame runs here: a worker's render calls wait on this (krator/kworkers.gd)
 		OS.delay_msec(5)
 	ok("back in range %s stands again" % key, S2["node"] != null and (S2["node"] as Node3D).visible, "%d ms" % (Time.get_ticks_msec() - t0))
 	if key == "esper" and sim != null:
@@ -369,4 +409,5 @@ func _stream(only: Array) -> void:
 	# the worker is not left running at the end
 	while bool(M.call("is_busy")):
 		M.call("update", far)
+		RenderingServer.force_sync()
 		OS.delay_msec(5)

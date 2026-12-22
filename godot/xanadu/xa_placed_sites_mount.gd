@@ -34,9 +34,14 @@ const FULL := 0.97               # a cut's weight at which the ground is the tow
 ## the town on the drawn ground, `bias` metres over that. `centre` and `half` frame the cut's grid; `pin_at` is where the
 ## town's frame holds its pin (Mantis stands 250 m south of its own so that the Bowl's Mantis station lies outside its wall);
 ## `at` a place of its own (the Estates, 5.5 km out at 1:1, inside Mantis's wall on the 1:20 ground)
+## the drawn river ran through Esper's streets, corner to corner. The town's own plan has the Bruk cedra pass south-west of it, so
+## its line is taken round the west and south, outside the plots: the least-climb line over the drawn ground (town's frame, metres)
+const ESPER_RIVER := [[-400, -600], [-400, -424], [-448, -376], [-448, -152], [-432, -136], [-432, -88], [-408, -64], [-408, 104],
+	[-392, 120], [-392, 160], [-136, 416], [328, 416], [560, 648]]
 const SITES := [
 	{"key": "esper", "name": "Mount Esper", "pin": "settlement:sq11desertw7", "kind": "town", "data": "esper", "laid": "esper-laid.json",
-		"rects": [[-400, -340, 420, 320]], "ease": 160.0, "half": 640.0, "mask_cell": 10.0, "track_m": 1500.0},
+		"rects": [[-400, -340, 420, 320]], "ease": 160.0, "half": 640.0, "mask_cell": 10.0, "track_m": 1500.0,
+		"river": "gxse.river.-14.-7.0", "river_pts": ESPER_RIVER},
 	{"key": "mantis", "name": "Mantis", "pin": "settlement:slw9dufqfs", "kind": "town", "data": "mantis", "laid": "mantis-laid.json",
 		"pin_at": [90.0, -250.0], "rects": [[-790, -320, 930, 520], [-1000, -320, -780, 740], [-790, 520, -300, 740]],
 		"ease": 220.0, "half": 1240.0, "mask_cell": 10.0, "track_m": 1300.0, "bias": 8.0, "lake": [-985, -300, -700, 725]},
@@ -119,6 +124,8 @@ func setup(p_region: RefCounted, p_holder: Node3D, p_boxes: Array = []) -> bool:
 			continue
 		sites.append(S)
 		cut_records.append(S["cut"])
+	for S_v: Variant in sites:
+		_bend_river(S_v)
 	if qaht != Vector2.INF:
 		cut_records.append(_pad_cut("qaht", qaht))
 	var doc: Variant = JSON.parse_string(FileAccess.get_file_as_string(DATA + "places.json")) if FileAccess.file_exists(DATA + "places.json") else null
@@ -436,6 +443,71 @@ func _relief(p: Vector2, r: float) -> float:
 	return w
 
 
+## a region's river that would run through a town, its line between the record's first and last points replaced by the record's.
+## Only its line: these rivers have no carved bed (carve_rivers cuts the xd.river ones), the ribbon lies on the drawn ground
+func _bend_river(S: Dictionary) -> void:
+	var R: Dictionary = S["rec"]
+	if not R.has("river"):
+		return
+	for W_v: Variant in (region.get("region_streams") as Array):
+		var W: Dictionary = W_v
+		if str(W["id"]) != str(R["river"]):
+			continue
+		var o: Vector2 = S["origin"]
+		var line: Array = (R["river_pts"] as Array).map(func(p: Variant) -> Vector2: return o + Vector2(float((p as Array)[0]), float((p as Array)[1])))
+		var pts: Array = W["pts"]
+		var ends := [0, 0]
+		for e in range(2):
+			var to: Vector2 = line[0] if e == 0 else line[-1]
+			var best := INF
+			for i in range(pts.size()):
+				var d := to.distance_to(Vector2(float(pts[i][0]), float(pts[i][1])))
+				if d < best:
+					best = d
+					ends[e] = i
+		if ends[0] >= ends[1]:
+			push_warning("xa_placed_sites_mount: %s runs the other way; not bent" % str(R["river"]))
+			return
+		for _k in range(3):
+			line = _chaikin(line)
+		var out: Array = pts.slice(0, ends[0])
+		for i in range(line.size() - 1):
+			var a: Vector2 = line[i]
+			var b: Vector2 = line[i + 1]
+			var n := maxi(1, int(round(a.distance_to(b) / 7.0)))
+			for k in range(n):
+				var p := a.lerp(b, float(k) / n)
+				out.append([p.x, p.y])
+		out.append_array(pts.slice(ends[1]))
+		W["pts"] = out
+		W.erase("wq")
+		var bx := Rect2(float(out[0][0]), float(out[0][1]), 0, 0)
+		for p_v: Variant in out:
+			bx = bx.expand(Vector2(float((p_v as Array)[0]), float((p_v as Array)[1])))
+		W["box"] = [bx.position.x, bx.position.y, bx.end.x, bx.end.y]
+		stats["rivers_bent"] = int(stats.get("rivers_bent", 0)) + 1
+		return
+	push_warning("xa_placed_sites_mount: no river %s to bend" % str(R["river"]))
+
+
+## how far a point is from the nearest stream's bank (under 0 in its water; 400 where none is that near)
+func stream_d(p: Vector2) -> float:
+	var best := 400.0
+	for S_v: Variant in (region.get("region_streams") as Array if region.get("region_streams") is Array else []):
+		var S: Dictionary = S_v
+		var b: Array = S["box"]
+		if not Rect2(float(b[0]), float(b[1]), float(b[2]) - float(b[0]), float(b[3]) - float(b[1])).grow(best + 30.0).has_point(p):
+			continue
+		var P: Array = S["pts"]
+		var W: Variant = S.get("wq")
+		var each := W is PackedFloat32Array and (W as PackedFloat32Array).size() == P.size()
+		for i in range(P.size() - 1):
+			var q := Geometry2D.get_closest_point_to_segment(p, Vector2(float(P[i][0]), float(P[i][1])), Vector2(float(P[i + 1][0]), float(P[i + 1][1])))
+			var w: float = maxf((W as PackedFloat32Array)[i], (W as PackedFloat32Array)[i + 1]) if each else float(S.get("w", 6.0))
+			best = minf(best, q.distance_to(p) - w * 0.5)
+	return best
+
+
 func _spot_ok(p: Vector2, r: float) -> bool:
 	if _in_site(p, r) or boxes.any(func(b: Rect2) -> bool: return b.grow(r).has_point(p)):
 		return false
@@ -443,6 +515,8 @@ func _spot_ok(p: Vector2, r: float) -> bool:
 		var q := p + (Vector2.ZERO if k == 0 else Vector2.from_angle(TAU * k / 4.0) * r)
 		if not (region.call("lake_at", q.x, q.y) as Dictionary).is_empty():
 			return false
+	if stream_d(p) < r + 2.0:
+		return false
 	for L_v: Variant in _road_lines:
 		var P: Array = L_v
 		for i in range(P.size() - 1):

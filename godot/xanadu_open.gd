@@ -590,6 +590,8 @@ func _setup_world() -> void:
 		if bool(placed_sites_mount.call("setup", region, anchor, _se_station_boxes())):
 			metrics["placed_sites"] = placed_sites_mount.get("stats")
 			extra_cuts.append_array(placed_sites_mount.get("cut_records"))
+			if sampler != null and sampler.has_method("_bin_streams"):    # a river is bent round Esper: the sward's keep-out re-read
+				sampler.call("_bin_streams")
 			if bowl_se_sites != null:
 				bowl_se_sites.set("town_built", {"mantis": not (placed_sites_mount.call("site_of", "mantis") as Dictionary).is_empty()})
 		else:
