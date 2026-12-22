@@ -42,7 +42,8 @@ const SITES := [
 		"ease": 220.0, "half": 1240.0, "mask_cell": 10.0, "track_m": 1300.0, "bias": 8.0, "lake": [-985, -300, -700, 725]},
 	{"key": "estates", "name": "Resinmonger Estates", "pin": "settlement:slw9dufqfs", "kind": "town", "data": "mantis", "laid": "mantis-laid.json",
 		"at": [30100.0, -37500.0], "centre": [5984.0, 5440.0], "grid": "mid", "rects": [[5200, 5050, 6750, 5850]],
-		"ease": 180.0, "half": 1088.0, "mask_cell": 16.0, "track_m": 0.0},
+		"ease": 180.0, "half": 1088.0, "mask_cell": 16.0, "track_m": 0.0,
+		"lanes": {"upper": [[6356.8, 5257.7], [5753.0, 5645.8]]}, "met_by": ["mantis", "izani", [[5318.0, 5575.0], [5326.0, 5549.5], [5339.4, 5552.5]]]},
 	{"key": "solta", "name": "Solta", "pin": "settlement:s0zgu7u6yb", "kind": "town", "data": "solta", "laid": "solta-laid.json",
 		"rects": [[-170, -130, 190, 160], [-1560, 1130, -330, 1630], [-430, 100, 40, 1140]], "ease": 160.0, "half": 1840.0,
 		"mask_cell": 20.0, "track_m": 1500.0, "bias": 12.0},
@@ -519,6 +520,21 @@ func _lay_roads(src: Array) -> void:
 						best = q
 			if best != Vector2.INF and best.distance_to(a) < SPUR_MAX:
 				_add_road("spur.%s.%s" % [S["key"], id], "highway", [a, best])
+	# the lanes a place's record adds between its own hamlets, and the neighbour's track that ends short of it, carried to its lane
+	for S_v: Variant in sites:
+		var S: Dictionary = S_v
+		var o: Vector2 = S["origin"]
+		var lanes: Dictionary = (S["rec"] as Dictionary).get("lanes", {})
+		for id: String in lanes:
+			_add_road("lane.%s.%s" % [S["key"], id], "highway", (lanes[id] as Array).map(func(q: Array) -> Vector2: return o + Vector2(q[0], q[1])), true)
+		var by: Array = (S["rec"] as Dictionary).get("met_by", [])
+		var T := site_of(str(by[0])) if not by.is_empty() else {}
+		if not T.is_empty():
+			var tr: Array = (((T["ground"] as RefCounted).get("meta") as Dictionary)["tracks"] as Dictionary).get(by[1], [])
+			if not tr.is_empty():
+				var way: Array = [Vector2(float(tr[-1][0]), float(tr[-1][1])) + (T["origin"] as Vector2)]
+				way.append_array((by[2] as Array).map(func(q: Array) -> Vector2: return o + Vector2(q[0], q[1])))
+				_add_road("spur.%s.%s" % [S["key"], by[1]], "highway", way, true)
 
 
 func _clear_line(a: Vector2, b: Vector2) -> bool:
@@ -540,8 +556,9 @@ static func _chaikin(P: Array) -> Array:
 	return out
 
 
-## a line resampled to ROAD_STEP, broken where it would cross a site or a station, and cut into pieces to stream
-func _add_road(id: String, cls: String, P: Array) -> void:
+## a line resampled to ROAD_STEP, broken where it would cross a station or (unless it is the site's own
+## lane) a site, and cut into pieces to stream
+func _add_road(id: String, cls: String, P: Array, own := false) -> void:
 	var run: Array = []
 	var flush := func() -> void:
 		if run.size() >= 4:
@@ -563,7 +580,7 @@ func _add_road(id: String, cls: String, P: Array) -> void:
 		var s := carry
 		while s < L:
 			var p := a.lerp(b, s / L)
-			if _road_ok(p):
+			if _road_ok(p) if not own else not boxes.any(func(b: Rect2) -> bool: return b.grow(6.0).has_point(p)):
 				run.append(p)
 			else:
 				flush.call()

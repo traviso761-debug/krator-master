@@ -139,6 +139,12 @@ func _run() -> void:
 		if str((R_v as Dictionary)["id"]).begins_with("spur."):
 			spurs[str((R_v as Dictionary)["id"])] = true
 	ok("Esper, Mantis and Solta's roads are joined where a road is near", spurs.size() >= 1, str(spurs.keys()))
+	var way := 0.0
+	for R_v: Variant in (M.get("roads") as Array):
+		if str((R_v as Dictionary)["id"]) in ["spur.estates.izani", "lane.estates.upper"]:
+			var wp: Array = (R_v as Dictionary)["pts"]
+			way += (wp[0] as Vector2).distance_to(wp[-1])
+	ok("the Estates are reached from Mantis and joined to their upper hamlet", way > 1150.0, "%.0f m of 1220" % way)
 
 	# the ground under each is its own
 	for S_v: Variant in sites:
