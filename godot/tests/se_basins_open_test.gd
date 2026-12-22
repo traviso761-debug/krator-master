@@ -340,6 +340,39 @@ func _audit() -> void:
 				ok("Ricochet grows its boreal trees", trees > 0 and (sp_seen.has("crater_spruce") or sp_seen.has("bowl_larch")), str(sp_seen.keys()))
 			else:
 				ok("the Siphon Pits grow none of Ricochet's boreal trees", not sp_seen.has("crater_spruce") and not sp_seen.has("bowl_larch"), str(sp_seen.keys()))
+				# the maars' microclimate (the owner, 2026-12-22): the pit floor's understory and alien grass, each on its pit's floor
+				var pits_m: Array = (scene.get("metrics") as Dictionary).get("pits", [])
+				var pit_n := 0
+				var pit_t := 0
+				var pit_off := 0
+				var pit_off_neg := 0
+				var tufts_open := 0
+				var clasts := 0
+				for r_v3: Variant in recs.values():
+					var R3: Dictionary = r_v3
+					pit_n += int(R3.get("pit_plants", 0))
+					pit_t += int(R3.get("pit_tufts", 0))
+					tufts_open += int(R3.get("tufts", 0))
+					clasts += int(R3.get("clasts", 0))
+					for q_v: Variant in R3.get("pit_inst", []):
+						var q: Array = q_v
+						var on_floor := false
+						var on_half := false
+						for pm_v: Variant in pits_m:
+							var pm: Dictionary = pm_v
+							var dq := Vector2(float(q[0]), float(q[1])).distance_to(pm["at"])
+							var band := float(q[2]) < float(pm["floor_y"]) + 0.25 * (float(pm["plain_y"]) - float(pm["floor_y"]))
+							on_floor = on_floor or (dq < float(pm["floor_r"]) * 1.13 and band)
+							on_half = on_half or (dq < float(pm["floor_r"]) * 0.5 and band)
+						if not on_floor:
+							pit_off += 1
+						if not on_half:
+							pit_off_neg += 1
+				ok("the maars' floors carry their understory and alien grass (%d plants, %d tufts; %d pits)" % [pit_n, pit_t, pits_m.size()],
+					pits_m.size() >= 6 and pit_n > 150 and pit_t > 100, "")
+				ok("every pit plant stands on its pit's floor (%d off)" % pit_off, pit_off == 0)
+				ok("negative: against floors of half the radius most are off", pit_off_neg > pit_n / 3, "%d of %d" % [pit_off_neg, pit_n])
+				ok("the open basins carry alien grass and a clast field (%d tufts, %d clasts)" % [tufts_open, clasts], tufts_open > 100 and clasts > 200)
 
 	# 5b. the licensed rocks (krator/rocks/krock_stream.gd), where the submodule is checked out: they stream at Pit Floor and
 	# stand on the drawn ground

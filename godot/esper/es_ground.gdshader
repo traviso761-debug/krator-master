@@ -94,7 +94,13 @@ uniform vec2 twr_n = vec2(2.0, 2.0);
 uniform float twr_band = 7.6;   // the flows' banding, 34 m on the station / sqrt(20) on the drawn world
 uniform vec4 twins_ice_a = vec4(0.0);   // (scene_x, scene_z, inner_r, outer_r): Erebus glacier snow & volcanic basalt
 uniform vec4 twins_ice_b = vec4(0.0);   // (scene_x, scene_z, inner_r, outer_r): Shroud-Vale -34 C blue glacier ice
-uniform float opal_scale = 3.0;   // the bedding's scale against the station's (the drawn world's walls are ~3x its)
+uniform float opal_scale = 3.0;
+// THE SE BASINS' VOLCANIC GROUND (openworld/se-basins, the owner 2026-12-22): off unless sbv_on (se_basins_open.gd sets it).
+// The maars: sbv_pits (scene x, z, floor radius, rim radius), sbv_pit_h (floor height, the plain's height round it)
+uniform float sbv_on = 0.0;
+uniform int sbv_pit_count = 0;
+uniform vec4 sbv_pits[24];
+uniform vec4 sbv_pit_h[24];   // the bedding's scale against the station's (the drawn world's walls are ~3x its)
 // the desert's variety (Esper's pavement, drifts and rust patches: 1); a site whose ground is not a desert turns it down
 uniform float desert_variety = 1.0;
 // the puna (the climate pass): its tussock gold and straw, the dark soil and rubble between the clumps, linear
@@ -980,6 +986,57 @@ vec2 forest_tilt = vec2(0.0);
 				vec3 s_col = mix(wall_frost, s_flat, smoothstep(0.52, 0.74, up));
 				alb = mix(alb, s_col, s_k);
 				nr.b = mix(nr.b, 0.34, s_k * 0.75);
+			}
+		}
+	}
+	// THE SE BASINS' VOLCANIC GROUND (the owner, 2026-12-22, with references: the open ground "rockier and less monotonously
+	// grey/brown", the pits' floors "a lusher yellow/green ... a unique microclimate"). Off unless sbv_on. On the open ground:
+	// mauve-pink and ochre flats, red scoria and black cinder in drifts, a speckle of dark and red clasts near the eye, the
+	// rock faces' weathered red banding. Round each maar (sbv_pits): its rim oxidised orange, its floor a damp yellow-green
+	// sward fading up the walls. The texture's own light and dark are kept (the palette is scaled by its luminance)
+	if (sbv_on > 0.5) {
+		vec2 tq = v_w.xz + noise_off;
+		float flat_k = (1.0 - steep) * (1.0 - snow);
+		float det = clamp(dot(alb, vec3(0.2126, 0.7152, 0.0722)) / 0.16, 0.6, 1.45);
+		float f1 = vn(tq * 0.0013 + vec2(5.3, 1.7)) * 0.6 + vn(tq * 0.0058 + vec2(2.9, 8.1)) * 0.4;
+		float f2 = vn(tq * 0.0021 + vec2(13.1, 4.4)) * 0.55 + vn(tq * 0.011 + vec2(1.2, 17.9)) * 0.45;
+		vec3 c_scoria = vec3(0.26, 0.062, 0.030);
+		vec3 c_cinder = vec3(0.060, 0.056, 0.060);
+		vec3 pal = mix(vec3(0.30, 0.19, 0.20), vec3(0.32, 0.17, 0.07), smoothstep(0.35, 0.70, f2));
+		pal = mix(pal, c_scoria, smoothstep(0.58, 0.78, f1));
+		pal = mix(pal, c_cinder, smoothstep(0.40, 0.22, f1) * 0.85);
+		alb = mix(alb, pal * det, flat_k * 0.62);
+		float band = vn(vec2(v_w.y * 0.05, tq.x * 0.0007 + tq.y * 0.0005));
+		alb = mix(alb, alb * vec3(1.5, 0.82, 0.70), smoothstep(0.55, 0.80, band) * rocky * 0.7 * (1.0 - snow));
+		float near_k = (1.0 - smoothstep(120.0, 420.0, eye_d0)) * flat_k;
+		if (near_k > 0.0) {
+			float clast = smoothstep(0.70, 0.80, vn(tq * 0.85) * 0.65 + vn(tq * 2.3 + vec2(7.0, 3.0)) * 0.35);
+			float redc = smoothstep(0.72, 0.82, vn(tq * 1.1 + vec2(19.0, 5.0)));
+			alb = mix(alb, c_cinder * 0.7, clast * near_k * 0.85);
+			alb = mix(alb, c_scoria * 1.2, redc * (1.0 - clast) * near_k * 0.7);
+		}
+		int pn = min(sbv_pit_count, 24);
+		for (int pk = 0; pk < pn; pk++) {
+			vec4 P = sbv_pits[pk];
+			float d = length(tq - P.xy);
+			if (d > P.w * 1.35) {
+				continue;
+			}
+			vec4 PH = sbv_pit_h[pk];
+			float wall = max(PH.y - PH.x, 1.0);
+			float ne = vn(tq * 0.006 + vec2(float(pk) * 3.1, 2.0)) - 0.5;
+			// the rim: oxidised scoria, orange-red, broken by the gullies' darker ash
+			float kr = (1.0 - smoothstep(0.0, (P.w - P.z) * 0.32, abs(d - P.w * 0.98 + ne * (P.w - P.z) * 0.3)))
+				* smoothstep(PH.x + 0.45 * wall, PH.x + 0.85 * wall, v_w.y) * (1.0 - snow);
+			alb = mix(alb, vec3(0.34, 0.085, 0.028) * det, kr * 0.62);
+			// the floor: the sheltered, damp microclimate's sward, yellow-green to deep green in drifts
+			float kf = (1.0 - smoothstep(P.z * 0.92, P.z * 1.18, d + ne * P.z * 0.3))
+				* (1.0 - smoothstep(PH.x + 0.16 * wall, PH.x + 0.42 * wall, v_w.y)) * smoothstep(0.55, 0.82, up) * (1.0 - snow);
+			if (kf > 0.0) {
+				float gn = vn(tq * 0.021 + vec2(float(pk), 9.0)) * 0.6 + vn(tq * 0.09 + vec2(4.0, float(pk))) * 0.4;
+				vec3 lush = mix(vec3(0.20, 0.24, 0.035), vec3(0.045, 0.115, 0.022), smoothstep(0.35, 0.72, gn));
+				lush = mix(lush, vec3(0.30, 0.25, 0.05), smoothstep(0.78, 0.92, gn) * 0.7);
+				alb = mix(alb, lush * clamp(det, 0.75, 1.25), kf * 0.9);
 			}
 		}
 	}

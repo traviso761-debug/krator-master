@@ -168,7 +168,8 @@ static func ground_look(mat: ShaderMaterial, rg: RefCounted) -> void:
 	mat.set_shader_parameter("puna_soil", Vector3(0.073, 0.04, 0.02))
 	mat.set_shader_parameter("green_rain", Vector2(500.0, 1300.0))
 	mat.set_shader_parameter("green_k", 0.6)
-	mat.set_shader_parameter("desert_variety", 1.0)                 # pavement, drifts and iron stain break the floors (0.35 read as one tiled sheet)
+	mat.set_shader_parameter("desert_variety", 1.0)
+	mat.set_shader_parameter("sbv_on", 0.0 if OS.get_cmdline_user_args().has("--no-sbv") else 1.0)   # the volcanic palette (es_ground.gdshader)                 # pavement, drifts and iron stain break the floors (0.35 read as one tiled sheet)
 	mat.set_shader_parameter("tree_line", float(rg.call("drawn_of_real", float(clim.get("tree_line_real_m", TREE_REAL)))))
 	mat.set_shader_parameter("tree_line_soft", 36.0)
 	mat.set_shader_parameter("forest_far", 0.6)
@@ -226,6 +227,42 @@ func _setup_flora() -> void:
 	flora.name = "SeFlora"
 	anchor.add_child(flora)
 	flora.call("setup", region, keep, tb_l, rp_l)
+	_set_pits()
+
+
+## THE MAARS' MICROCLIMATE (the owner, 2026-12-22: the pits' floors "a lusher yellow/green ... a unique microclimate"). Each
+## landform maar (sb_sites.gd pits) with its floor's height and the plain's round it (the median of 24 points at 1.7 rims), to
+## the ground shader (its sward and oxidised rim) and the plants (sb_flora.gd: the floors' understory and alien grass)
+func _set_pits() -> void:
+	var lst: Array = sites.get("pits") if sites != null else []
+	var P4 := PackedVector4Array()
+	var PH := PackedVector4Array()
+	var recs: Array = []
+	for it_v: Variant in lst:
+		var P: Vector4 = (it_v as Array)[1]
+		var fy := float(region.call("height_at", P.x, P.y))
+		var ring: Array = []
+		for i: int in 24:
+			var a := TAU * float(i) / 24.0
+			ring.append(float(region.call("height_at", P.x + cos(a) * P.w * 1.7, P.y + sin(a) * P.w * 1.7)))
+		ring.sort()
+		var py := maxf(float(ring[12]), fy + 20.0)
+		P4.append(P)
+		PH.append(Vector4(fy, py, 0.0, 0.0))
+		recs.append({"station": (it_v as Array)[0], "at": Vector2(P.x, P.y), "floor_r": P.z, "rim_r": P.w, "floor_y": fy, "plain_y": py})
+		if P4.size() >= 24:
+			break
+	var mg: ShaderMaterial = region.get("mat_ground")
+	if mg != null and not P4.is_empty():
+		while P4.size() < 24:
+			P4.append(Vector4.ZERO)
+			PH.append(Vector4.ZERO)
+		mg.set_shader_parameter("sbv_pits", P4)
+		mg.set_shader_parameter("sbv_pit_h", PH)
+		mg.set_shader_parameter("sbv_pit_count", recs.size())
+	metrics["pits"] = recs
+	if flora != null:
+		flora.call("set_pits", recs)
 	if not OS.get_cmdline_user_args().has("--no-rocks"):
 		rocks = KRockStream.new()
 		rocks.name = "Rocks"

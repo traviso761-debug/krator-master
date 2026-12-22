@@ -87,6 +87,23 @@ var _queue: Array = []
 var _eye := Vector2(INF, INF)
 var stats := {"blocks": 0, "plants": 0, "trees": 0, "rocks": 0, "build_ms": 0.0}
 var on := true
+## THE MAARS' MICROCLIMATE AND THE ALIEN GRASS (the owner, 2026-12-22). The pits (se_basins_open.gd _set_pits): each
+## {station, at, floor_r, rim_r, floor_y, plain_y}. Their floors, sheltered and damp, take a dense understory of the Siphon
+## Pits' own low species and three alien grasses; the open basins a sparse sprinkle of the grasses. Pit plants are kept apart
+## from the between-station records (R["pit_inst"]): they stand inside the stations' boxes, under their own builder's pieces
+var pits: Array = []
+var tufts: Dictionary = {}              # name -> ArrayMesh (procedural, _tuft)
+const N_PIT := 2200                     # candidates a block that a pit floor covers
+const N_OPEN_TUFT := 700
+const N_CLASTS := 320                   # small stones a block of open basin ground                # candidates a block of open basin ground
+const SALT_G := 0x53424754
+const PIT_UNDER := [["woolly_siphon", 2.0], ["wax_cistern_bellows", 1.6], ["fumarole_broodcone", 0.6], ["brine_stromatolite", 0.5]]
+## name -> [blades, height m, width m, base colour, tip colour (sRGB), spread]
+const TUFT_SPEC := {
+	"goldwire": [16, 0.55, 0.05, Color(0.30, 0.34, 0.08), Color(0.86, 0.80, 0.22), 0.55],
+	"rusttip": [12, 0.70, 0.06, Color(0.26, 0.40, 0.12), Color(0.78, 0.34, 0.14), 0.40],
+	"tealfan": [10, 0.45, 0.09, Color(0.10, 0.32, 0.27), Color(0.62, 0.82, 0.62), 0.75],
+}
 
 
 func setup(p_region: RefCounted, p_keep: Array, tb_look: Node3D, rp_look: Node3D) -> void:
@@ -98,6 +115,11 @@ func setup(p_region: RefCounted, p_keep: Array, tb_look: Node3D, rp_look: Node3D
 		for k: String in ["basalt_col", "basalt_vesic"]:
 			if pm.get(k) is Material:
 				rock_meshes[k] = _rocks(pm[k], k.hash())
+		# red scoria (the owner's references, 2026-12-22): the vesicular basalt's own maps, oxidised red
+		if pm.get("basalt_vesic") is BaseMaterial3D:
+			var sm := (pm["basalt_vesic"] as BaseMaterial3D).duplicate() as BaseMaterial3D
+			sm.albedo_color = sm.albedo_color * Color(1.3, 0.55, 0.42)
+			rock_meshes["scoria"] = _rocks(sm, 0x53434F)
 	if rp_look != null:
 		rp_protos = rp_look.get("_flora_protos")
 		var mt: Dictionary = rp_look.get("_mats")
@@ -106,6 +128,90 @@ func setup(p_region: RefCounted, p_keep: Array, tb_look: Node3D, rp_look: Node3D
 	for a in OS.get_cmdline_user_args():
 		if a == "--no-se-flora":
 			on = false
+	for nm: String in TUFT_SPEC.keys():
+		tufts[nm] = _tuft(nm, TUFT_SPEC[nm])
+
+
+func set_pits(p: Array) -> void:
+	pits = p
+	# blocks built before the pits were known are rebuilt
+	for k: Vector2i in blocks.keys():
+		(blocks[k] as Node3D).queue_free()
+	blocks.clear()
+	records.clear()
+	_eye = Vector2(INF, INF)
+
+
+## an alien grass tuft: blades as tapered three-segment strips arching out from the root, coloured base to tip, both sides
+## drawn; base at y = 0
+static func _tuft(nm: String, spec: Array) -> ArrayMesh:
+	var n_b: int = spec[0]
+	var ht: float = spec[1]
+	var wd: float = spec[2]
+	var c0: Color = spec[3]
+	var c1: Color = spec[4]
+	var spread: float = spec[5]
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var salt := nm.hash()
+	for b: int in n_b:
+		var a := TAU * (float(b) + 0.5 * KRand.unit(KRand._hash3(salt, b, 1, 0x71))) / float(n_b)
+		var lean := spread * (0.45 + 0.55 * KRand.unit(KRand._hash3(salt, b, 2, 0x71)))
+		var hb := ht * (0.6 + 0.4 * KRand.unit(KRand._hash3(salt, b, 3, 0x71)))
+		var dir := Vector3(cos(a), 0.0, sin(a))
+		var side := Vector3(-sin(a), 0.0, cos(a))
+		var r0 := 0.03 * KRand.unit(KRand._hash3(salt, b, 4, 0x71))
+		var pts: Array = []
+		for k: int in 4:
+			var t := float(k) / 3.0
+			pts.append(dir * (r0 + lean * hb * t * t) + Vector3.UP * hb * (t - 0.18 * lean * t * t * t))
+		for k: int in 3:
+			var w0 := wd * (1.0 - float(k) / 3.0) * 0.5
+			var w1 := wd * (1.0 - float(k + 1) / 3.0) * 0.5
+			var p0: Vector3 = pts[k]
+			var p1: Vector3 = pts[k + 1]
+			var q := [p0 - side * w0, p0 + side * w0, p1 + side * w1, p1 - side * w1]
+			var cc := [c0.lerp(c1, float(k) / 3.0), c0.lerp(c1, float(k) / 3.0), c0.lerp(c1, float(k + 1) / 3.0), c0.lerp(c1, float(k + 1) / 3.0)]
+			var nrm := (dir * 0.35 + Vector3.UP).normalized()
+			for tri: Array in [[0, 1, 2], [0, 2, 3]]:
+				for vi: int in tri:
+					st.set_color(cc[vi])
+					st.set_normal(nrm)
+					st.add_vertex(q[vi])
+	var mat := StandardMaterial3D.new()
+	mat.vertex_color_use_as_albedo = true
+	mat.vertex_color_is_srgb = true
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mat.roughness = 0.82
+	mat.diffuse_mode = BaseMaterial3D.DIFFUSE_LAMBERT_WRAP
+	st.set_material(mat)
+	return st.commit()
+
+
+## the pit whose floor (with its sheltered lower walls) covers a scene point, else {}
+func _pit_at(x: float, z: float, h: float) -> Dictionary:
+	for P_v: Variant in pits:
+		var P: Dictionary = P_v
+		var d := Vector2(x, z).distance_to(P["at"])
+		if d < float(P["floor_r"]) * 1.12 and h < float(P["floor_y"]) + 0.22 * (float(P["plain_y"]) - float(P["floor_y"])):
+			return P
+	return {}
+
+
+## the block's centre in one of the three basins (or the skirt), not Ricochet
+func rid_block_basin(org: Vector2) -> bool:
+	return str(region.call("region_of", org.x + BLOCK * 0.5, org.y + BLOCK * 0.5)) != "ricochetpeaks"
+
+
+func _pit_near_block(org: Vector2) -> bool:
+	var r := Rect2(org, Vector2(BLOCK, BLOCK))
+	for P_v: Variant in pits:
+		var P: Dictionary = P_v
+		var c: Vector2 = P["at"]
+		var q := Vector2(clampf(c.x, r.position.x, r.end.x), clampf(c.y, r.position.y, r.end.y))
+		if q.distance_to(c) < float(P["floor_r"]) * 1.15:
+			return true
+	return false
 
 
 ## four clasts a set. Not OrganicLoft's bevelled block: its superellipsoid is smooth, and on the open floor at 1 to 4 m it
@@ -263,7 +369,7 @@ func _build(k: Vector2i) -> void:
 	add_child(node)
 	blocks[k] = node
 	var R := {"plants": 0, "trees": 0, "rocks": 0, "cliff": 0, "lake": 0, "keep": 0, "by_species": {},
-		"worst_tree_ny": 1.0, "worst_plant_ny": 1.0, "inst": []}
+		"worst_tree_ny": 1.0, "worst_plant_ny": 1.0, "inst": [], "pit_plants": 0, "pit_tufts": 0, "pit_inst": [], "tufts": 0}
 	var by_mesh := {}                   # Mesh -> Array[Transform3D] (block-local)
 	for i: int in N_PLANTS:
 		var x := org.x + _u(k.x, k.y, i, SALT_P) * BLOCK
@@ -338,6 +444,81 @@ func _build(k: Vector2i) -> void:
 			R["worst_plant_ny"] = minf(float(R["worst_plant_ny"]), n.y)
 		(R["by_species"] as Dictionary)[sp] = int((R["by_species"] as Dictionary).get(sp, 0)) + 1
 		(R["inst"] as Array).append([x, z, h, tree])
+	# the pits' floors: understory and alien grass, thick, inside the stations' boxes (their own record, R["pit_inst"])
+	var tuft_mm := {}                   # Mesh -> Array[Transform3D]: drawn to 260 m only
+	if _pit_near_block(org):
+		for i: int in N_PIT:
+			var x := org.x + _u(k.x, k.y, i, SALT_G) * BLOCK
+			var z := org.y + _u(k.x, k.y, i, SALT_G + 1) * BLOCK
+			var h := float(region.call("height_at", x, z))
+			var P := _pit_at(x, z, h)
+			if P.is_empty() or _wet(x, z, h):
+				continue
+			var n := _normal(x, z)
+			if n.y < 0.80:
+				continue
+			var yaw := _u(k.x, k.y, i, SALT_G + 2) * TAU
+			var up := Vector3.UP.lerp(n, 0.6).normalized()
+			var fwd := Vector3(sin(yaw), 0.0, cos(yaw))
+			var rx := up.cross(fwd).normalized()
+			var rz := rx.cross(up).normalized()
+			var pick := _u(k.x, k.y, i, SALT_G + 3)
+			var mesh: Mesh = null
+			var sc := 1.0
+			var is_tuft := pick < 0.78
+			if is_tuft:
+				var nm: String = ["goldwire", "goldwire", "rusttip", "tealfan"][int(_u(k.x, k.y, i, SALT_G + 4) * 4.0) % 4]
+				mesh = tufts[nm]
+				sc = lerpf(0.8, 1.7, _u(k.x, k.y, i, SALT_G + 5))
+			else:
+				var wsum := 0.0
+				for r_v: Variant in PIT_UNDER:
+					wsum += float((r_v as Array)[1])
+				var w := _u(k.x, k.y, i, SALT_G + 4) * wsum
+				var sp: String = PIT_UNDER[0][0]
+				for r_v: Variant in PIT_UNDER:
+					w -= float((r_v as Array)[1])
+					if w <= 0.0:
+						sp = (r_v as Array)[0]
+						break
+				mesh = _mesh_of(sp, "tb", [0, 1, 1, 2, 2, 3][int(_u(k.x, k.y, i, SALT_G + 5) * 6.0) % 6])
+				sc = lerpf(0.85, 1.25, _u(k.x, k.y, i, SALT_G + 6))
+				(R["by_species"] as Dictionary)[sp] = int((R["by_species"] as Dictionary).get(sp, 0)) + 1
+			if mesh == null:
+				continue
+			var xf := Transform3D(Basis(rx * sc, up * sc, rz * sc), Vector3(x - org.x, h - 0.04, z - org.y))
+			var dst := tuft_mm if is_tuft else by_mesh
+			if not dst.has(mesh):
+				dst[mesh] = []
+			(dst[mesh] as Array).append(xf)
+			R["pit_plants"] += 1
+			if is_tuft:
+				R["pit_tufts"] += 1
+			(R["pit_inst"] as Array).append([x, z, h, str(P["station"])])
+	# the open basins: a sprinkle of the alien grasses in the plants' drifts (not Ricochet, whose sward is its own kit's)
+	for i: int in N_OPEN_TUFT:
+		var x := org.x + _u(k.x, k.y, i, SALT_G + 9) * BLOCK
+		var z := org.y + _u(k.x, k.y, i, SALT_G + 10) * BLOCK
+		if _patch(x, z) < 0.30 + 0.6 * _u(k.x, k.y, i, SALT_G + 11) or _kept(x, z):
+			continue
+		var rid: String = region.call("region_of", x, z)
+		if rid == "ricochetpeaks":
+			continue
+		var h := float(region.call("height_at", x, z))
+		if _wet(x, z, h) or float(region.call("real_of_drawn", h)) > 4600.0:
+			continue
+		var n := _normal(x, z)
+		if n.y < 0.80:
+			continue
+		var nm: String = ["goldwire", "rusttip", "rusttip", "tealfan"][int(_u(k.x, k.y, i, SALT_G + 12) * 4.0) % 4]
+		var mesh: Mesh = tufts[nm]
+		var sc := lerpf(0.7, 1.4, _u(k.x, k.y, i, SALT_G + 13))
+		var yaw := _u(k.x, k.y, i, SALT_G + 14) * TAU
+		var xf := Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3(sc, sc, sc)), Vector3(x - org.x, h - 0.03, z - org.y))
+		if not tuft_mm.has(mesh):
+			tuft_mm[mesh] = []
+		(tuft_mm[mesh] as Array).append(xf)
+		R["tufts"] += 1
 	# the boulders: on the open ground and the talus, more on the steeper ground, half buried
 	for i: int in N_ROCKS:
 		var x := org.x + _u(k.x, k.y, i, SALT_R) * BLOCK
@@ -349,15 +530,21 @@ func _build(k: Vector2i) -> void:
 			continue
 		var rid: String = region.call("region_of", x, z)
 		var rs: Array = ROCKS.get(rid, ROCKS[""])
-		var meshes: Array = rock_meshes.get(rs[0], [])
+		var set_nm: String = rs[0]
+		# the basins' flats: a third of their boulders red scoria
+		if rid != "ricochetpeaks" and rock_meshes.has("scoria") and _u(k.x, k.y, i, SALT_R + 7) < 0.33:
+			set_nm = "scoria"
+		var meshes: Array = rock_meshes.get(set_nm, [])
 		if meshes.is_empty():
 			continue
 		var n := _normal(x, z)
 		var steep := 1.0 - n.y
-		if _u(k.x, k.y, i, SALT_R + 2) > float(rs[1]) * clampf(0.25 + steep * 2.2, 0.0, 1.0):
+		# (the open basins rockier, the owner 2026-12-22: their flats keep 0.45 of the candidates, Ricochet's 0.25)
+		var flat0 := 0.25 if rid == "ricochetpeaks" else 0.45
+		if _u(k.x, k.y, i, SALT_R + 2) > float(rs[1]) * clampf(flat0 + steep * 2.2, 0.0, 1.0):
 			continue
 		var m: Mesh = meshes[int(_u(k.x, k.y, i, SALT_R + 3) * meshes.size()) % meshes.size()]
-		var s := lerpf(0.5, 3.4, pow(_u(k.x, k.y, i, SALT_R + 4), 2.2))
+		var s := lerpf(0.5, 3.4 if rid == "ricochetpeaks" else 4.6, pow(_u(k.x, k.y, i, SALT_R + 4), 2.2))
 		var yaw := _u(k.x, k.y, i, SALT_R + 5) * TAU
 		var up := Vector3.UP.lerp(n, 0.7).normalized()
 		var fwd := Vector3(sin(yaw), 0.0, cos(yaw))
@@ -369,6 +556,31 @@ func _build(k: Vector2i) -> void:
 			by_mesh[m] = []
 		(by_mesh[m] as Array).append(xf)
 		R["rocks"] += 1
+	# the clast field (the references' black and red stones strewn on the flats): 0.15-0.6 m, drawn near the eye with the tufts
+	if rid_block_basin(org):
+		for i: int in N_CLASTS:
+			var x := org.x + _u(k.x, k.y, i, SALT_R + 20) * BLOCK
+			var z := org.y + _u(k.x, k.y, i, SALT_R + 21) * BLOCK
+			if _kept(x, z):
+				continue
+			var h := float(region.call("height_at", x, z))
+			if _wet(x, z, h) or not _pit_at(x, z, h).is_empty():
+				continue
+			var nm2 := "scoria" if _u(k.x, k.y, i, SALT_R + 22) < 0.45 else "basalt_vesic"
+			var ms: Array = rock_meshes.get(nm2, [])
+			if ms.is_empty():
+				continue
+			var n := _normal(x, z)
+			if n.y < 0.75:
+				continue
+			var s := lerpf(0.15, 0.6, pow(_u(k.x, k.y, i, SALT_R + 23), 1.6))
+			var yaw := _u(k.x, k.y, i, SALT_R + 24) * TAU
+			var m: Mesh = ms[int(_u(k.x, k.y, i, SALT_R + 25) * ms.size()) % ms.size()]
+			var xf := Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3(s, s, s)), Vector3(x - org.x, h - 0.12 * s, z - org.y))
+			if not tuft_mm.has(m):
+				tuft_mm[m] = []
+			(tuft_mm[m] as Array).append(xf)
+			R["clasts"] = int(R.get("clasts", 0)) + 1
 	for mesh: Mesh in by_mesh.keys():
 		var xs: Array = by_mesh[mesh]
 		var mm := MultiMesh.new()
@@ -380,6 +592,22 @@ func _build(k: Vector2i) -> void:
 		var mi := MultiMeshInstance3D.new()
 		mi.multimesh = mm
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		node.add_child(mi)
+	for mesh: Mesh in tuft_mm.keys():
+		var xs: Array = tuft_mm[mesh]
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = mesh
+		mm.instance_count = xs.size()
+		for ii: int in xs.size():
+			mm.set_instance_transform(ii, xs[ii])
+		var mi := MultiMeshInstance3D.new()
+		mi.name = "Tufts"
+		mi.multimesh = mm
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.visibility_range_end = 320.0
+		mi.visibility_range_end_margin = 40.0
+		mi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 		node.add_child(mi)
 	records[k] = R
 	stats["blocks"] = blocks.size()

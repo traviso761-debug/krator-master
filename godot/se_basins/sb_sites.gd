@@ -108,6 +108,7 @@ var missing: Array = []                # stations with no pin or no station data
 var notes: Array = []
 var _borrowers: Array = []             # rp looks holding the first look's kit packs
 var laid := {}                        # station -> its page ground laid by _lay_ground: {cell, ease, nodes, deepest_cut}
+var pits: Array = []                  # the landforms' maars, scene frame: [station, Vector4(x, z, floor r, rim r)] (the ground shader, the pits' sward)
 var _page_smp := {}                    # station -> its page's own ground (biome_testbed_sampler on world.json), for the re-seat
 
 
@@ -220,6 +221,13 @@ func place(p_region: RefCounted, only: Array = [], cam: Camera3D = null, hazard_
 			var lf := SbLandforms.plan(region, sid, o + Vector2(0.5 * (bx4.x + bx4.z), 0.5 * (bx4.y + bx4.w)), LANDFORMS[sid])
 			region.call("add_shape", lf["shape"])
 			laid[sid] = lf["summary"]
+			var lc: Vector2 = o + Vector2(0.5 * (bx4.x + bx4.z), 0.5 * (bx4.y + bx4.w))
+			var lr := deg_to_rad(float(LANDFORMS[sid].get("deg", 0.0)))
+			for P_v: Variant in (LANDFORMS[sid]["parts"] as Array):
+				var P: Dictionary = P_v
+				if P["kind"] == "maar":
+					var pc: Vector2 = lc + Vector2(cos(lr), sin(lr)) * float(P["at"][0]) + Vector2(-sin(lr), cos(lr)) * float(P["at"][1])
+					pits.append([sid, Vector4(pc.x, pc.y, float(P["floor"]), float(P["rim"]))])
 			notes.append("%s: %s (lift %.0f m, cut %.0f m)" % [sid, LANDFORMS[sid]["name"], float(lf["summary"]["highest_lift"]),
 				float(lf["summary"]["deepest_cut"])])
 		var empty := Node3D.new()
