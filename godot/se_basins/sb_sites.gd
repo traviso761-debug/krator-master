@@ -289,10 +289,13 @@ func _lay_ground(sid: String, o: Vector2, dy: float, bx: Vector4) -> void:
 				W[k] = 0.0
 				H[k] = 0.0
 				continue
-			H[k] = hp + dy
+			# cut only (2026-12-21, the first GPU shot: filled, the page's mesa stood as a box over the drawn ground where the
+			# drawn ground is lower): the canyon is dug, the rims keep the drawn ground
+			var hd := float(region.call("height_at", x + o.x, z + o.y))
+			H[k] = minf(hp + dy, hd)
 			var edge := minf(minf(x - bx.x, bx.z - x), minf(z - bx.y, bx.w - z))
 			W[k] = smoothstep(0.0, ease_m, edge)
-			cut = maxf(cut, float(region.call("height_at", x + o.x, z + o.y)) - H[k])
+			cut = maxf(cut, hd - H[k])
 	region.call("add_shape", {"c": o, "ax": Vector2(1.0, 0.0), "az": Vector2(0.0, 1.0), "gx0": bx.x, "gz0": bx.y, "cell": cell,
 		"nx": nx, "nz": nz, "H": H, "W": W, "id": "se." + sid + ".ground"})
 	laid[sid] = {"cell": cell, "ease": ease_m, "nodes": nx * nz, "deepest_cut": cut}
