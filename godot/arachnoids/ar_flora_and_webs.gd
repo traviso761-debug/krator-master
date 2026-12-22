@@ -160,7 +160,7 @@ static func build_catenary_bridgeweb(parent: Node3D, web_name: String, spec: Dic
 	return mi
 
 
-static func build_all_flora_prototypes(mats: Dictionary) -> Dictionary:
+static func build_all_flora_prototypes(mats: Dictionary, allow_lplant: bool = true) -> Dictionary:
 	## Builds 5 growth-stage ArrayMeshes (`0..4`) for all 25 Arachnoid Canyons species (`0` glow!).
 	var protos: Dictionary = {}
 	var fmat := mats["flora_vcol"] as Material
@@ -193,6 +193,11 @@ static func build_all_flora_prototypes(mats: Dictionary) -> Dictionary:
 			o_arr.append(_build_specialist_stage(ok, si2, fmat))
 		protos[ok] = o_arr
 
+	if allow_lplant:
+		var lp_sw: Script = load("res://krator/lplant/lplant_swap.gd")
+		var lp_spec: PackedStringArray = lp_sw.call("wanted", "ar")
+		if not lp_spec.is_empty():
+			lp_sw.call("swap_nested_stage_meshes", protos, lp_spec, "ar", 7)
 	return protos
 
 

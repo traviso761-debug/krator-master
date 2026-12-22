@@ -50,7 +50,7 @@ static func _species_table() -> Dictionary:
 			"name": "Black krummholz pine", "habit": "spread", "s_bole": true, "jin": true,
 			"H": [2.4, 3.8], "R": [2.4, 3.8], "rb": [0.20, 0.34], "boughs": 5,
 			"leaf": [0x345240, 0x40604c, 0x2a4434], "bark": [0x343236, 0x403e44, 0x2a282c],
-			"card": "card.krummholz", "bset": "bark.char",
+			"card": "card.pine", "bset": "bark.char",
 			"lean": [64, 80], "bole": 0.45, "forks": 2, "twigs": 2, "droop": -0.02, "lk": 1.25, "pads": true, "flat": true, "lum": 1.22,
 		},
 	}

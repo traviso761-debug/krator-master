@@ -740,6 +740,33 @@ func _flat_to_parts_lib(flat_protos: Dictionary, species_keys: Array) -> Diction
 	return {"protos": protos, "by_species": by_sp}
 
 
+func _nested_to_parts_lib(nested_protos: Dictionary, species_keys: Array) -> Dictionary:
+	var protos := {}
+	var by_sp := {}
+	for sp_v: Variant in species_keys:
+		var sp := str(sp_v)
+		if not nested_protos.has(sp):
+			continue
+		var entry: Variant = nested_protos[sp]
+		var m: ArrayMesh = null
+		if entry is Dictionary:
+			m = (entry as Dictionary).get("mature", null) as ArrayMesh
+		elif entry is Array and (entry as Array).size() > 3:
+			m = (entry as Array)[3] as ArrayMesh
+		if m == null or m.get_surface_count() == 0:
+			continue
+		var pk := "old_nested|" + sp
+		var parts: Array = []
+		for s in m.get_surface_count():
+			var one := ArrayMesh.new()
+			one.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, m.surface_get_arrays(s))
+			parts.append({"mesh": one, "material": m.surface_get_material(s)})
+		var ab := m.get_aabb()
+		protos[pk] = {"H": ab.end.y, "crown_r": maxf(ab.size.x, ab.size.z) * 0.5, "parts": parts}
+		by_sp[sp] = {"stages": {"mature": [pk]}, "hero": [pk], "mid": []}
+	return {"protos": protos, "by_species": by_sp}
+
+
 func _load_old_survey_lib(pfx_name: String) -> Dictionary:
 	var repo := ProjectSettings.globalize_path("res://..").simplify_path().trim_suffix("/")
 	var protos := {}
@@ -785,6 +812,312 @@ func _load_old_survey_lib(pfx_name: String) -> Dictionary:
 		"fb":
 			# Firebliss originals live in exported world.json buckets/items; render KLPLANT on the left cleanly without fake placeholder
 			return {"protos": {}, "by_species": {}}
+		"rs":
+			var RsLandforms := preload("res://ring_sea_hyperjungle/rs_materials_and_landforms.gd")
+			var RsFlora := preload("res://ring_sea_hyperjungle/rs_flora.gd")
+			var rs_mats: Dictionary = RsLandforms.build_all_materials(repo, {})
+			var rs_nested := {}
+			RsFlora.build_all_prototypes(rs_nested, rs_mats, false)
+			var rs_s: Script = load("res://krator/lplant/lplant_ringsea.gd")
+			return _nested_to_parts_lib(rs_nested, rs_s.call("keys"))
+		"cd":
+			var CdFlora := preload("res://crater_drylands/cd_flora_and_landforms.gd")
+			var cd_mats: Dictionary = CdFlora.build_materials(repo, {})
+			var cd_nested := {}
+			CdFlora.build_all_prototypes(cd_nested, cd_mats, false)
+			var cd_s: Script = load("res://krator/lplant/lplant_crater.gd")
+			return _nested_to_parts_lib(cd_nested, cd_s.call("keys"))
+		"eh":
+			var EhLook := preload("res://ehighlands/eh_region_look.gd")
+			var EhFlora := preload("res://ehighlands/eh_flora_and_landforms.gd")
+			var eh_lk: Node3D = EhLook.new()
+			eh_lk.call("_ensure_materials")
+			var eh_mats: Dictionary = eh_lk.get("_mats")
+			var eh_nested: Dictionary = EhFlora.build_all_prototypes(eh_mats, false)
+			eh_lk.free()
+			var eh_s: Script = load("res://krator/lplant/lplant_ehighlands.gd")
+			return _nested_to_parts_lib(eh_nested, eh_s.call("keys"))
+		"gp":
+			var GpLook := preload("res://godstep/gp_region_look.gd")
+			var GpFlora := preload("res://godstep/gp_flora_and_landforms.gd")
+			var gp_lk: Node3D = GpLook.new()
+			gp_lk.call("_ensure_assets")
+			var gp_mats: Dictionary = gp_lk.get("_mats")
+			var gp_nested: Dictionary = GpFlora.build_all_prototypes(gp_mats, false)
+			gp_lk.free()
+			var gp_s: Script = load("res://krator/lplant/lplant_godstep.gd")
+			return _nested_to_parts_lib(gp_nested, gp_s.call("keys"))
+		"sr":
+			var SrFlora := preload("res://savannah_rim/sr_flora_and_landforms.gd")
+			var sr_mats: Dictionary = SrFlora.build_materials(repo, {})
+			var sr_nested := {}
+			SrFlora.build_all_prototypes(sr_nested, sr_mats, false)
+			var sr_s: Script = load("res://krator/lplant/lplant_savannah.gd")
+			return _nested_to_parts_lib(sr_nested, sr_s.call("keys"))
+		"nc":
+			var NcFlora := preload("res://necanyons/nc_flora_and_traps.gd")
+			var fl_m := StandardMaterial3D.new()
+			fl_m.vertex_color_use_as_albedo = true
+			fl_m.roughness = 0.85
+			fl_m.metallic = 0.0
+			fl_m.metallic_specular = 0.11
+			fl_m.cull_mode = BaseMaterial3D.CULL_DISABLED
+			fl_m.emission_enabled = false
+			var lure_m := StandardMaterial3D.new()
+			lure_m.albedo_color = Color(0.24, 0.54, 0.34)
+			lure_m.roughness = 0.76
+			lure_m.emission_enabled = false
+			var nc_nested: Dictionary = NcFlora.build_all_species_prototypes(fl_m, lure_m, false)
+			var nc_s: Script = load("res://krator/lplant/lplant_necanyons.gd")
+			return _nested_to_parts_lib(nc_nested, nc_s.call("keys"))
+		"hl":
+			var HlLandforms := preload("res://highlands_lowlands/hl_materials_and_landforms.gd")
+			var HlFlora := preload("res://highlands_lowlands/hl_flora.gd")
+			var hl_mats: Dictionary = HlLandforms.build_all_materials(repo, {})
+			var hl_nested := {}
+			HlFlora.build_all_prototypes(hl_nested, hl_mats, false)
+			var hl_s: Script = load("res://krator/lplant/lplant_hl.gd")
+			return _nested_to_parts_lib(hl_nested, hl_s.call("keys"))
+		"wr":
+			var WrLook := preload("res://western_region/wr_region_look.gd")
+			var WrFlora := preload("res://western_region/wr_shared_flora.gd")
+			var wr_lk: Node3D = WrLook.new()
+			wr_lk.call("_ensure_assets", "veiledmountains", "hall")
+			var wr_mats: Dictionary = wr_lk.get("_flora_mats")
+			var wr_nested := {}
+			for bid: String in ["wouterwall", "farside", "crook", "veiledmountains"]:
+				var bm: Dictionary = WrFlora.build_biome_prototypes(bid, wr_mats, false)
+				for bk: String in bm.keys():
+					if not wr_nested.has(bk):
+						wr_nested[bk] = bm[bk]
+			wr_lk.free()
+			var wr_s: Script = load("res://krator/lplant/lplant_wr.gd")
+			return _nested_to_parts_lib(wr_nested, wr_s.call("keys"))
+		"na":
+			var NaLook := preload("res://nw_arch_region/na_region_look.gd")
+			var NaFlora := preload("res://nw_arch_region/na_shared_flora.gd")
+			var na_lk: Node3D = NaLook.new()
+			na_lk.call("_ensure_assets", "arch", "confluence")
+			var na_mats: Dictionary = na_lk.get("_flora_mats")
+			var na_nested := {}
+			for nbid: String in ["arch", "steaming-seamounts", "drownlands", "arcflow"]:
+				var nbm: Dictionary = NaFlora.build_all_species_prototypes(nbid, na_mats, false)
+				for nbk: String in nbm.keys():
+					if not na_nested.has(nbk):
+						na_nested[nbk] = nbm[nbk]
+			na_lk.free()
+			var na_s: Script = load("res://krator/lplant/lplant_na.gd")
+			return _nested_to_parts_lib(na_nested, na_s.call("keys"))
+		"sp":
+			var SpLook := preload("res://springhollows/sp_region_look.gd")
+			var SpFlora := preload("res://springhollows/sp_flora_and_karst.gd")
+			var sp_lk: Node3D = SpLook.new()
+			sp_lk.call("_ensure_assets")
+			var sp_mats: Dictionary = sp_lk.get("_mats")
+			var sp_nested: Dictionary = SpFlora.build_all_prototypes(sp_mats, false)
+			sp_lk.free()
+			var sp_s: Script = load("res://krator/lplant/lplant_sp.gd")
+			return _nested_to_parts_lib(sp_nested, sp_s.call("keys"))
+		"dd":
+			var DdLook := preload("res://doubledelta/dd_region_look.gd")
+			var DdFlora := preload("res://doubledelta/dd_flora_and_bioherms.gd")
+			var dd_lk: Node3D = DdLook.new()
+			dd_lk.call("_ensure_assets")
+			var dd_mats: Dictionary = dd_lk.get("_mats")
+			var dd_nested: Dictionary = DdFlora.build_all_prototypes(dd_mats, false)
+			dd_lk.free()
+			var dd_s: Script = load("res://krator/lplant/lplant_dd.gd")
+			return _nested_to_parts_lib(dd_nested, dd_s.call("keys"))
+		"bi":
+			var BiLook := preload("res://batteredisle/bi_region_look.gd")
+			var BiFlora := preload("res://batteredisle/bi_flora_and_landforms.gd")
+			var bi_lk: Node3D = BiLook.new()
+			bi_lk.call("_ensure_assets")
+			var bi_mats: Dictionary = bi_lk.get("_mats")
+			var bi_nested: Dictionary = BiFlora.build_all_prototypes(bi_mats, false)
+			bi_lk.free()
+			var bi_s: Script = load("res://krator/lplant/lplant_bi.gd")
+			return _nested_to_parts_lib(bi_nested, bi_s.call("keys"))
+		"mc":
+			var McLook := preload("res://matronscoast/mc_region_look.gd")
+			var McFlora := preload("res://matronscoast/mc_flora_and_landforms.gd")
+			var mc_lk: Node3D = McLook.new()
+			mc_lk.call("_ensure_assets")
+			var mc_mats: Dictionary = mc_lk.get("_mats")
+			var mc_nested: Dictionary = McFlora.build_all_prototypes(mc_mats, false)
+			mc_lk.free()
+			var mc_s: Script = load("res://krator/lplant/lplant_mc.gd")
+			return _nested_to_parts_lib(mc_nested, mc_s.call("keys"))
+		"sh":
+			var ShLook := preload("res://shroudhills/sh_region_look.gd")
+			var ShFlora := preload("res://shroudhills/sh_flora_and_epiphytes.gd")
+			var sh_lk: Node3D = ShLook.new()
+			sh_lk.call("_ensure_assets")
+			var sh_mats: Dictionary = sh_lk.get("_mats")
+			var sh_nested: Dictionary = ShFlora.build_all_prototypes(sh_mats, false)
+			sh_lk.free()
+			var sh_s: Script = load("res://krator/lplant/lplant_sh.gd")
+			return _nested_to_parts_lib(sh_nested, sh_s.call("keys"))
+		"av":
+			var AvLook := preload("res://ancientsvalley/av_region_look.gd")
+			var AvFlora := preload("res://ancientsvalley/av_flora_and_anomalies.gd")
+			var av_lk: Node3D = AvLook.new()
+			av_lk.call("_ensure_assets")
+			var av_mats: Dictionary = av_lk.get("_mats")
+			var av_lod: Dictionary = av_lk.get("_lod_lib")
+			var av_nested: Dictionary = AvFlora.build_all_flora_prototypes(av_mats, av_lod.get("dims", {}), false)
+			av_lk.free()
+			var av_s: Script = load("res://krator/lplant/lplant_av.gd")
+			return _nested_to_parts_lib(av_nested, av_s.call("keys"))
+		"tr":
+			var TrLook := preload("res://tiers/tr_region_look.gd")
+			var TrFlora := preload("res://tiers/tr_flora_and_landforms.gd")
+			var tr_lk: Node3D = TrLook.new()
+			tr_lk.call("_ensure_assets")
+			var tr_mats: Dictionary = tr_lk.get("_mats")
+			var tr_nested: Dictionary = TrFlora.build_flora_prototypes(tr_mats["flora_vcol"] as Material, false)
+			tr_lk.free()
+			var tr_s: Script = load("res://krator/lplant/lplant_tr.gd")
+			return _nested_to_parts_lib(tr_nested, tr_s.call("keys"))
+		"gs":
+			var GsLook := preload("res://greenstep/gs_region_look.gd")
+			var GsFlora := preload("res://greenstep/gs_flora_and_rilles.gd")
+			var gs_lk: Node3D = GsLook.new()
+			gs_lk.call("_ensure_assets")
+			var gs_mats: Dictionary = gs_lk.get("_mats")
+			var gs_nested: Dictionary = GsFlora.build_flora_prototypes(gs_mats["flora_vcol"] as Material, false)
+			gs_lk.free()
+			var gs_s: Script = load("res://krator/lplant/lplant_gs.gd")
+			return _nested_to_parts_lib(gs_nested, gs_s.call("keys"))
+		"ns":
+			var NsLook := preload("res://nsemiarid/ns_region_look.gd")
+			var NsFlora := preload("res://nsemiarid/ns_flora_and_steppe.gd")
+			var ns_lk: Node3D = NsLook.new()
+			ns_lk.call("_ensure_assets")
+			var ns_mats: Dictionary = ns_lk.get("_mats")
+			var ns_nested: Dictionary = NsFlora.build_flora_prototypes(ns_mats["flora_vcol"] as Material, false)
+			ns_lk.free()
+			var ns_s: Script = load("res://krator/lplant/lplant_ns.gd")
+			return _nested_to_parts_lib(ns_nested, ns_s.call("keys"))
+		"ar":
+			var ArLook := preload("res://arachnoids/ar_region_look.gd")
+			var ArFlora := preload("res://arachnoids/ar_flora_and_webs.gd")
+			var ar_lk: Node3D = ArLook.new()
+			ar_lk.call("_ensure_assets")
+			var ar_mats: Dictionary = ar_lk.get("_mats")
+			var ar_nested: Dictionary = ArFlora.build_all_flora_prototypes(ar_mats, false)
+			ar_lk.free()
+			var ar_s: Script = load("res://krator/lplant/lplant_ar.gd")
+			return _nested_to_parts_lib(ar_nested, ar_s.call("keys"))
+		"ct":
+			var CtLook := preload("res://cut/ct_region_look.gd")
+			var CtFlora := preload("res://cut/ct_eigen_flora_and_bowl.gd")
+			var ct_lk: Node3D = CtLook.new()
+			ct_lk.call("_ensure_assets")
+			var ct_mats: Dictionary = ct_lk.get("_mats")
+			var ct_nested: Dictionary = CtFlora.build_flora_prototypes(ct_mats["flora_vcol"] as Material, ct_lk.get("_glowwillow_mat"), ct_lk.get("_trumpet_pod_mat"), false)
+			ct_lk.free()
+			var ct_s: Script = load("res://krator/lplant/lplant_ct.gd")
+			return _nested_to_parts_lib(ct_nested, ct_s.call("keys"))
+		"rp":
+			var RpLook := preload("res://ricochetpeaks/rp_region_look.gd")
+			var RpFlora := preload("res://ricochetpeaks/rp_flora_and_craters.gd")
+			var rp_lk: Node3D = RpLook.new()
+			rp_lk.call("_ensure_assets")
+			var rp_mats: Dictionary = rp_lk.get("_mats")
+			var rp_nested: Dictionary = RpFlora.build_flora_prototypes(rp_mats["flora_vcol"] as Material, false)
+			rp_lk.free()
+			var rp_s: Script = load("res://krator/lplant/lplant_rp.gd")
+			return _nested_to_parts_lib(rp_nested, rp_s.call("keys"))
+		"nw":
+			var NwLook := preload("res://neouterwall/nw_region_look.gd")
+			var NwFlora := preload("res://neouterwall/nw_flora_and_cave.gd")
+			var nw_lk: Node3D = NwLook.new()
+			nw_lk.call("_ensure_assets")
+			var nw_mats: Dictionary = nw_lk.get("_mats")
+			var nw_nested: Dictionary = NwFlora.build_all_species_prototypes(nw_mats["flora_vcol"] as Material, false)
+			nw_lk.free()
+			var nw_s: Script = load("res://krator/lplant/lplant_nw.gd")
+			return _nested_to_parts_lib(nw_nested, nw_s.call("keys"))
+		"ph":
+			var PhLook := preload("res://paintedhighlands/ph_region_look.gd")
+			var PhFlora := preload("res://paintedhighlands/ph_flora_and_landforms.gd")
+			var ph_lk: Node3D = PhLook.new()
+			ph_lk.call("_ensure_assets")
+			var ph_mats: Dictionary = ph_lk.get("_mats")
+			var ph_nested: Dictionary = PhFlora.build_flora_prototypes(ph_mats, false)
+			ph_lk.free()
+			var ph_s: Script = load("res://krator/lplant/lplant_ph.gd")
+			return _nested_to_parts_lib(ph_nested, ph_s.call("keys"))
+		"db":
+			var DbLook := preload("res://dambasins/db_region_look.gd")
+			var DbFlora := preload("res://dambasins/db_wrecks_and_flora.gd")
+			var db_lk: Node3D = DbLook.new()
+			db_lk.call("_ensure_assets")
+			var db_mats: Dictionary = db_lk.get("_mats")
+			var db_nested: Dictionary = DbFlora.build_flora_prototypes(db_mats["flora_vcol"] as Material, false)
+			db_lk.free()
+			var db_s: Script = load("res://krator/lplant/lplant_db.gd")
+			return _nested_to_parts_lib(db_nested, db_s.call("keys"))
+		"no":
+			var NoLook := preload("res://nwouterwall/no_region_look.gd")
+			var NoFlora := preload("res://nwouterwall/no_flora_and_permafrost.gd")
+			var no_lk: Node3D = NoLook.new()
+			no_lk.call("_ensure_assets")
+			var no_mats: Dictionary = no_lk.get("_mats")
+			var no_nested: Dictionary = NoFlora.build_flora_prototypes(no_mats["flora_vcol"] as Material, no_lk.get("_deciduous_crown_mat"), false)
+			no_lk.free()
+			var no_s: Script = load("res://krator/lplant/lplant_no.gd")
+			return _nested_to_parts_lib(no_nested, no_s.call("keys"))
+		"sc":
+			var ScLook := preload("res://scablands/sc_region_look.gd")
+			var ScFlora := preload("res://scablands/sc_flora_and_cataracts.gd")
+			var sc_lk: Node3D = ScLook.new()
+			sc_lk.call("_ensure_assets")
+			var sc_mats: Dictionary = sc_lk.get("_mats")
+			var sc_nested: Dictionary = ScFlora.build_flora_prototypes(sc_mats["flora_vcol"] as Material, sc_lk.get("_glowwillow_calyx_mat"), false)
+			sc_lk.free()
+			var sc_s: Script = load("res://krator/lplant/lplant_sc.gd")
+			return _nested_to_parts_lib(sc_nested, sc_s.call("keys"))
+		"kr":
+			var KrLook := preload("res://korona/kr_region_look.gd")
+			var KrFlora := preload("res://korona/kr_flora.gd")
+			var kr_lk: Node3D = KrLook.new()
+			var kr_flat: Dictionary = {}
+			KrFlora.build_all_prototypes(kr_flat, repo, Callable(kr_lk, "_tex"), false)
+			kr_lk.free()
+			var kr_s: Script = load("res://krator/lplant/lplant_kr.gd")
+			return _flat_to_parts_lib(kr_flat, kr_s.call("keys"))
+		"ol":
+			var OlLook := preload("res://outlands_region/ol_region_look.gd")
+			var OlFlora := preload("res://outlands_region/ol_flora.gd")
+			var ol_lk: Node3D = OlLook.new()
+			ol_lk.call("_ensure_assets", "outland-gate", "threshold")
+			var ol_mats: Dictionary = ol_lk.get("_flora_mats")
+			var ol_nested: Dictionary = OlFlora.build_all_prototypes(ol_mats, false)
+			ol_lk.free()
+			var ol_s: Script = load("res://krator/lplant/lplant_ol.gd")
+			return _nested_to_parts_lib(ol_nested, ol_s.call("keys"))
+		"cb":
+			var CbLook := preload("res://clivobredos/cb_region_look.gd")
+			var CbFlora := preload("res://clivobredos/cb_lung_flora.gd")
+			var cb_lk: Node3D = CbLook.new()
+			var cb_nested: Dictionary = {}
+			var cb_struct: Dictionary = {}
+			CbFlora.build_all_prototypes(cb_nested, cb_struct, repo, Callable(cb_lk, "_tex"), false)
+			cb_lk.free()
+			var cb_s: Script = load("res://krator/lplant/lplant_cb.gd")
+			return _nested_to_parts_lib(cb_nested, cb_s.call("keys"))
+		"lx":
+			var LxLook := preload("res://leucoxene/lx_region_look.gd")
+			var LxFlora := preload("res://leucoxene/lx_flora_and_fauna.gd")
+			var lx_lk: Node3D = LxLook.new()
+			lx_lk.call("_ensure_assets")
+			var lx_mats: Dictionary = lx_lk.get("_mats")
+			var lx_nested: Dictionary = LxFlora.build_all_prototypes(lx_mats, false)
+			lx_lk.free()
+			var lx_s: Script = load("res://krator/lplant/lplant_lx.gd")
+			return _nested_to_parts_lib(lx_nested, lx_s.call("keys"))
 	return {"protos": {}, "by_species": {}}
 
 
@@ -888,6 +1221,16 @@ func _lineup_biome(pfx_name: String, row_offset_rad: float = 0.0) -> void:
 				ex_m = (parts0[0] as Dictionary).get("mesh") as ArrayMesh
 				ex_mat = (parts0[0] as Dictionary).get("material") as Material
 				y_lift = 0.48
+		elif pfx_name == "sr" and str(r["key"]) == "combtree_beehives" and r["kpk"] != "":
+			var parts_sr: Array = (kprotos[r["kpk"]] as Dictionary).get("parts", [])
+			if parts_sr.size() > 2:
+				ex_m = (parts_sr[2] as Dictionary).get("mesh") as ArrayMesh
+				ex_mat = (parts_sr[2] as Dictionary).get("material") as Material
+		elif pfx_name == "hl" and str(r["key"]) in ["nwl_glow_willow", "nh_bog_krummholz_cottongrass"] and r["kpk"] != "":
+			var parts_hl: Array = (kprotos[r["kpk"]] as Dictionary).get("parts", [])
+			if parts_hl.size() > 2:
+				ex_m = (parts_hl[2] as Dictionary).get("mesh") as ArrayMesh
+				ex_mat = (parts_hl[2] as Dictionary).get("material") as Material
 		_attach_lplant_node(hl, str(r["pname"]), r["lp"] as Dictionary, 1.0, y_lift, ex_m, ex_mat)
 		if r["kpk"] != "":
 			var hr := Node3D.new()

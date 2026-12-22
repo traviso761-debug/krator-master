@@ -45,13 +45,13 @@ static func _species_table() -> Dictionary:
 		"catch_saxaul_shrub": {
 			"name": "Saxaul shrub", "habit": "stems", "stems": 4, "H": [2.6, 3.8], "R": [2.0, 3.0], "rb": [0.12, 0.20], "boughs": 5,
 			"leaf": [0x96a67e, 0xa6b48c, 0x869670], "bark": [0x9a9082, 0x8a8072, 0xa89e90],
-			"card": "card.calligonum", "bset": "bark.saxaul",
+			"card": "card.saltbush", "bset": "bark.saxaul",
 			"lean": [40, 62], "bole": 0.80, "forks": 3, "twigs": 1, "droop": -0.04, "lk": 1.42, "lum": 1.28,
 		},
 		"twins_agate_krummholz": {
 			"name": "Agate-bark krummholz", "habit": "krumm", "H": [2.5, 3.6], "R": [2.2, 3.4], "rb": [0.16, 0.26], "boughs": 5,
 			"leaf": [0x4c7450, 0x5c845e, 0x3e6442], "bark": [0x8c7260, 0x7e6656, 0x9a806c],
-			"card": "card.krummholz",
+			"card": "card.juniper",
 			"bset": "bark.larch", "btile": 1.8,
 			"lean": [26, 46], "bole": 1.45, "forks": 2, "twigs": 1, "droop": -0.02, "lk": 1.25, "pads": true, "flat": true, "lum": 1.18,
 			"leaf_roughness": 0.90, "shader_over": {"leaf_specular": 0.16},

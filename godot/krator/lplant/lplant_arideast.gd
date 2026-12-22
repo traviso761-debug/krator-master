@@ -81,7 +81,7 @@ static func _species_table() -> Dictionary:
 			"name": "Bristlecone krummholz", "habit": "spread", "s_bole": true, "jin": true,
 			"H": [3.2, 5.0], "R": [2.6, 4.0], "rb": [0.44, 0.70], "boughs": 5,
 			"leaf": [0x466c48, 0x547c56, 0x3a5c3c], "bark": [0xc8884c, 0xd89858, 0xb47840],
-			"card": "card.krummholz", "bset": "bark.amber",
+			"card": "card.pine.b", "bset": "bark.amber",
 			"lean": [52, 74], "bole": 1.2, "forks": 2, "twigs": 2, "droop": -0.02, "lk": 1.22, "pads": true, "lum": 1.25,
 		},
 	}

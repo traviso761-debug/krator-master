@@ -10,6 +10,7 @@ const KLPresets := preload("res://krator/lplant/lplant_presets.gd")
 const KRand := preload("res://tests/rand/krand.gd")
 const KProcMesh := preload("res://krator/kproc_mesh.gd")
 const KFruit := preload("res://krator/fruit/kfruit.gd")
+const KratorCook := preload("res://krator/cook.gd")
 const SHADER := preload("res://shaders/realistic_tree.gdshader")
 
 static var _cache := {}
@@ -65,6 +66,36 @@ const NS_FILES := {
 	"rr.": ["lplant_oidong.gd", "lplant_riftrim.gd"],
 	"tb.": ["lplant_oidong.gd", "lplant_tectonic.gd"],
 	"fb.": ["lplant_oidong.gd", "lplant_firebliss.gd"],
+	"rs.": ["lplant_oidong.gd", "lplant_ringsea.gd"],
+	"cd.": ["lplant_oidong.gd", "lplant_crater.gd"],
+	"eh.": ["lplant_oidong.gd", "lplant_ehighlands.gd"],
+	"gp.": ["lplant_oidong.gd", "lplant_godstep.gd"],
+	"sr.": ["lplant_oidong.gd", "lplant_savannah.gd"],
+	"nc.": ["lplant_oidong.gd", "lplant_necanyons.gd"],
+	"hl.": ["lplant_oidong.gd", "lplant_hl.gd"],
+	"wr.": ["lplant_oidong.gd", "lplant_wr.gd"],
+	"na.": ["lplant_oidong.gd", "lplant_na.gd"],
+	"sp.": ["lplant_oidong.gd", "lplant_sp.gd"],
+	"dd.": ["lplant_oidong.gd", "lplant_dd.gd"],
+	"bi.": ["lplant_oidong.gd", "lplant_bi.gd"],
+	"mc.": ["lplant_oidong.gd", "lplant_mc.gd"],
+	"sh.": ["lplant_oidong.gd", "lplant_sh.gd"],
+	"av.": ["lplant_oidong.gd", "lplant_av.gd"],
+	"tr.": ["lplant_oidong.gd", "lplant_tr.gd"],
+	"gs.": ["lplant_oidong.gd", "lplant_gs.gd"],
+	"ns.": ["lplant_oidong.gd", "lplant_ns.gd"],
+	"ar.": ["lplant_oidong.gd", "lplant_ar.gd"],
+	"ct.": ["lplant_oidong.gd", "lplant_ct.gd"],
+	"rp.": ["lplant_oidong.gd", "lplant_rp.gd"],
+	"nw.": ["lplant_oidong.gd", "lplant_nw.gd"],
+	"ph.": ["lplant_oidong.gd", "lplant_ph.gd"],
+	"db.": ["lplant_oidong.gd", "lplant_db.gd"],
+	"no.": ["lplant_oidong.gd", "lplant_no.gd"],
+	"sc.": ["lplant_oidong.gd", "lplant_sc.gd"],
+	"kr.": ["lplant_oidong.gd", "lplant_kr.gd"],
+	"ol.": ["lplant_oidong.gd", "lplant_ol.gd"],
+	"cb.": ["lplant_oidong.gd", "lplant_cb.gd"],
+	"lx.": ["lplant_oidong.gd", "lplant_lx.gd"],
 }
 static var _src_hash := ""
 static var _ns_hash := {}
@@ -270,14 +301,30 @@ static func _leaf_tex(id: String, con: float = 1.0, sat: float = 1.0) -> Texture
 	if _sheet_cache.has(ck):
 		return _sheet_cache[ck]
 	var p := ProjectSettings.globalize_path("res://").path_join("../" + id)
+	var rp := KratorCook.resolve_lfs_path(p)
 	var t: Texture2D = null
-	if FileAccess.file_exists(p) and FileAccess.get_file_as_bytes(p).size() > 2048:
-		var img := Image.load_from_file(p)
-		if img != null and not img.is_empty():
-			if absf(con - 1.0) > 0.01 or absf(sat - 1.0) > 0.01:
-				_spread_contrast(img, con, sat)
-			img.generate_mipmaps()
-			t = ImageTexture.create_from_image(img)
+	if FileAccess.file_exists(rp):
+		var bytes := FileAccess.get_file_as_bytes(rp)
+		if bytes.size() > 1024:
+			var img := Image.new()
+			var err := ERR_FILE_CORRUPT
+			var is_webp := (bytes.size() >= 12 and bytes[0] == 0x52 and bytes[1] == 0x49 and bytes[2] == 0x46 and bytes[3] == 0x46 and bytes[8] == 0x57 and bytes[9] == 0x45 and bytes[10] == 0x42 and bytes[11] == 0x50)
+			var is_png := (bytes.size() >= 4 and bytes[0] == 0x89 and bytes[1] == 0x50 and bytes[2] == 0x4E and bytes[3] == 0x47)
+			var is_jpg := (bytes.size() >= 3 and bytes[0] == 0xFF and bytes[1] == 0xD8 and bytes[2] == 0xFF)
+			if is_webp or id.to_lower().ends_with(".webp"):
+				err = img.load_webp_from_buffer(bytes)
+			elif is_png or id.to_lower().ends_with(".png"):
+				err = img.load_png_from_buffer(bytes)
+			elif is_jpg or id.to_lower().ends_with(".jpg") or id.to_lower().ends_with(".jpeg"):
+				err = img.load_jpg_from_buffer(bytes)
+			else:
+				img = Image.load_from_file(rp)
+				err = OK if (img != null and not img.is_empty()) else ERR_FILE_CORRUPT
+			if err == OK and not img.is_empty():
+				if absf(con - 1.0) > 0.01 or absf(sat - 1.0) > 0.01:
+					_spread_contrast(img, con, sat)
+				img.generate_mipmaps()
+				t = ImageTexture.create_from_image(img)
 	if t == null:
 		push_warning("KLPLANT: sheet %s missing (an LFS pointer? git lfs pull --include=%s)" % [id, id])
 	_sheet_cache[ck] = t

@@ -411,7 +411,7 @@ static func _commit_mesh(surfaces: Array) -> ArrayMesh:
 	return mesh
 
 
-static func build_all_prototypes(mats: Dictionary) -> Dictionary:
+static func build_all_prototypes(mats: Dictionary, allow_lplant: bool = true) -> Dictionary:
 	## Returns `{species_key: Array[ArrayMesh]}` (5 stages `0..4` per species across all 40 species!).
 	var out: Dictionary = {}
 	for sp_k_v: Variant in OlColonyVoronoi.SPECIES_META.keys():
@@ -420,6 +420,11 @@ static func build_all_prototypes(mats: Dictionary) -> Dictionary:
 		for stg: int in range(5):
 			stages.append(_build_species_stage(sp_k, stg, mats))
 		out[sp_k] = stages
+	if allow_lplant:
+		var lp_sw: Script = load("res://krator/lplant/lplant_swap.gd")
+		var lp_spec: PackedStringArray = lp_sw.call("wanted", "ol")
+		if not lp_spec.is_empty():
+			lp_sw.call("swap_nested_stage_meshes", out, lp_spec, "ol", 7)
 	return out
 
 

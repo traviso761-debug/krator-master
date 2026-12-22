@@ -15,6 +15,7 @@ extends RefCounted
 ##     `clearcoat_enabled = false`, strictly `0` ecological bioluminescence day or night!).
 
 const KRand := preload("res://tests/rand/krand.gd")
+const KLPlantSwap := preload("res://krator/lplant/lplant_swap.gd")
 
 const STAGE_SCALES: Array[float] = [0.25, 0.48, 0.76, 1.05, 1.25]
 const DROWN_TRIMLINE_Y: float = 48.0
@@ -987,13 +988,17 @@ static func is_linden_sp(sp: String) -> bool:
 	return sp == "small_linden"
 
 
-static func build_all_species_prototypes(biome_id: String, mats: Dictionary) -> Dictionary:
+static func build_all_species_prototypes(biome_id: String, mats: Dictionary, allow_lplant: bool = true) -> Dictionary:
 	var out: Dictionary = {}
 	for sp: String in species_for_biome(biome_id):
 		var stages: Array[ArrayMesh] = []
 		for st_i: int in range(5):
 			stages.append(build_species_stage_mesh(sp, st_i, mats))
 		out[sp] = stages
+	if allow_lplant:
+		var want := KLPlantSwap.wanted("na")
+		if not want.is_empty():
+			KLPlantSwap.swap_nested_stage_meshes(out, want, "na", 7)
 	return out
 
 

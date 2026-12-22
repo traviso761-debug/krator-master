@@ -322,7 +322,8 @@ static func _build_bitten_hyperbamboo_culm(
 static func build_flora_prototypes(
 	vcol_mat: Material,
 	glowwillow_mat: Material,
-	trumpet_pod_mat: Material
+	trumpet_pod_mat: Material,
+	allow_lplant: bool = true
 ) -> Dictionary:
 	var protos: Dictionary = {}
 	for sp: String in ALL_SPECIES:
@@ -330,6 +331,13 @@ static func build_flora_prototypes(
 		for stg: int in range(5):
 			stages.append(_build_species_stage(sp, stg, vcol_mat, glowwillow_mat, trumpet_pod_mat))
 		protos[sp] = stages
+	if allow_lplant:
+		var lp_sw: Script = load("res://krator/lplant/lplant_swap.gd")
+		var lp_spec: PackedStringArray = lp_sw.call("wanted", "ct")
+		if not lp_spec.is_empty():
+			lp_sw.call("swap_nested_stage_meshes", protos, lp_spec, "ct", 7, {
+				"glowwillow": {"surface": 1, "min_stage": 1},
+			})
 	return protos
 
 

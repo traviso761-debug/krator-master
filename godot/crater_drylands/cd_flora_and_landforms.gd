@@ -16,6 +16,7 @@ extends RefCounted
 const KRand := preload("res://tests/rand/krand.gd")
 const OhFauna := preload("res://oidong_highrift/oh_serene_fauna.gd")
 const RfGeo := preload("res://rift/rf_alien_flora.gd")
+const KLPlantSwap := preload("res://krator/lplant/lplant_swap.gd")
 
 const STAGES := ["seedling", "sapling", "juvenile", "mature", "veteran"]
 const STAGE_MULTS := [0.16, 0.33, 0.56, 0.86, 1.15]
@@ -130,13 +131,17 @@ static func _make_card_mat(folder: String, tf: Callable, tint: Color) -> Standar
 # 2. 5-STAGE PYROPHYTIC & XENO TREE/SUCCULENT PROTOTYPES
 # ==============================================================================
 
-static func build_all_prototypes(protos: Dictionary, mats: Dictionary) -> void:
+static func build_all_prototypes(protos: Dictionary, mats: Dictionary, allow_lplant: bool = true) -> void:
 	protos.clear()
 	for sp: String in TREE_SPECIES:
 		var stage_map: Dictionary = {}
 		for si: int in STAGES.size():
 			stage_map[STAGES[si]] = _build_species_mesh(sp, si, mats)
 		protos[sp] = stage_map
+	if allow_lplant:
+		var lp_keys := KLPlantSwap.wanted("cd")
+		if not lp_keys.is_empty():
+			KLPlantSwap.swap_nested_stage_meshes(protos, KLPlantSwap.keys_for(lp_keys, "cd."), "cd", 7)
 
 	# Floor / burn-mosaic cluster prototypes
 	protos["floor_firelily"] = _build_crossed_cluster_mesh(0.55, 0.62, 5, Rect2(0.0, 0.0, 1.0, 1.0), mats["card_firelily"])

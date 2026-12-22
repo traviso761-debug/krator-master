@@ -27,6 +27,36 @@ const NS_SCRIPTS := {
 	"rr.": "res://krator/lplant/lplant_riftrim.gd",
 	"tb.": "res://krator/lplant/lplant_tectonic.gd",
 	"fb.": "res://krator/lplant/lplant_firebliss.gd",
+	"rs.": "res://krator/lplant/lplant_ringsea.gd",
+	"cd.": "res://krator/lplant/lplant_crater.gd",
+	"eh.": "res://krator/lplant/lplant_ehighlands.gd",
+	"gp.": "res://krator/lplant/lplant_godstep.gd",
+	"sr.": "res://krator/lplant/lplant_savannah.gd",
+	"nc.": "res://krator/lplant/lplant_necanyons.gd",
+	"hl.": "res://krator/lplant/lplant_hl.gd",
+	"wr.": "res://krator/lplant/lplant_wr.gd",
+	"na.": "res://krator/lplant/lplant_na.gd",
+	"sp.": "res://krator/lplant/lplant_sp.gd",
+	"dd.": "res://krator/lplant/lplant_dd.gd",
+	"bi.": "res://krator/lplant/lplant_bi.gd",
+	"mc.": "res://krator/lplant/lplant_mc.gd",
+	"sh.": "res://krator/lplant/lplant_sh.gd",
+	"av.": "res://krator/lplant/lplant_av.gd",
+	"tr.": "res://krator/lplant/lplant_tr.gd",
+	"gs.": "res://krator/lplant/lplant_gs.gd",
+	"ns.": "res://krator/lplant/lplant_ns.gd",
+	"ar.": "res://krator/lplant/lplant_ar.gd",
+	"ct.": "res://krator/lplant/lplant_ct.gd",
+	"rp.": "res://krator/lplant/lplant_rp.gd",
+	"nw.": "res://krator/lplant/lplant_nw.gd",
+	"ph.": "res://krator/lplant/lplant_ph.gd",
+	"db.": "res://krator/lplant/lplant_db.gd",
+	"no.": "res://krator/lplant/lplant_no.gd",
+	"sc.": "res://krator/lplant/lplant_sc.gd",
+	"kr.": "res://krator/lplant/lplant_kr.gd",
+	"ol.": "res://krator/lplant/lplant_ol.gd",
+	"cb.": "res://krator/lplant/lplant_cb.gd",
+	"lx.": "res://krator/lplant/lplant_lx.gd",
 }
 const SURVEY_NS_ENV := {
 	"lb": "KRATOR_LPLANT_LABYRINTH",
@@ -36,6 +66,36 @@ const SURVEY_NS_ENV := {
 	"rr": "KRATOR_LPLANT_RIFTRIM",
 	"tb": "KRATOR_LPLANT_TB",
 	"fb": "KRATOR_LPLANT_FIREBLISS",
+	"rs": "KRATOR_LPLANT_RINGSEA",
+	"cd": "KRATOR_LPLANT_CRATER",
+	"eh": "KRATOR_LPLANT_EHIGHLANDS",
+	"gp": "KRATOR_LPLANT_GODSTEP",
+	"sr": "KRATOR_LPLANT_SAVANNAH",
+	"nc": "KRATOR_LPLANT_NECANYONS",
+	"hl": "KRATOR_LPLANT_HL",
+	"wr": "KRATOR_LPLANT_WR",
+	"na": "KRATOR_LPLANT_NA",
+	"sp": "KRATOR_LPLANT_SP",
+	"dd": "KRATOR_LPLANT_DD",
+	"bi": "KRATOR_LPLANT_BI",
+	"mc": "KRATOR_LPLANT_MC",
+	"sh": "KRATOR_LPLANT_SH",
+	"av": "KRATOR_LPLANT_AV",
+	"tr": "KRATOR_LPLANT_TR",
+	"gs": "KRATOR_LPLANT_GS",
+	"ns": "KRATOR_LPLANT_NS",
+	"ar": "KRATOR_LPLANT_AR",
+	"ct": "KRATOR_LPLANT_CT",
+	"rp": "KRATOR_LPLANT_RP",
+	"nw": "KRATOR_LPLANT_NW",
+	"ph": "KRATOR_LPLANT_PH",
+	"db": "KRATOR_LPLANT_DB",
+	"no": "KRATOR_LPLANT_NO",
+	"sc": "KRATOR_LPLANT_SC",
+	"kr": "KRATOR_LPLANT_KR",
+	"ol": "KRATOR_LPLANT_OL",
+	"cb": "KRATOR_LPLANT_CB",
+	"lx": "KRATOR_LPLANT_LX",
 }
 const DEFAULT_TIERS := ["hero", "mid"]
 const STAGE_TIERS := ["seedling", "sapling", "juvenile", "juvenile_mid", "mature", "mature_mid", "veteran", "veteran_mid", "hero", "mid"]
@@ -467,6 +527,96 @@ static func swap_stage_meshes(flat_protos: Dictionary, spec: PackedStringArray, 
 				if km != null:
 					am.surface_set_material(am.get_surface_count() - 1, km)
 			flat_protos[pkey] = am
+			touched[sp] = true
+			st["protos"] = int(st["protos"]) + 1
+	st["species"] = touched.size()
+	return st
+
+
+## Format-C swap helper for nested flora tables (`rs_flora`, `cd_flora_and_landforms`, `sr_flora_and_landforms`
+## storing `nested_protos[sp][stage_name] = ArrayMesh`, AND `eh_flora_and_landforms`, `gp_flora_and_landforms`,
+## `nc_flora_and_traps` storing `nested_protos[sp] = Array[ArrayMesh]` of length 5).
+## `keep_extra_surfaces` maps `<species> -> {"surface": idx, "y_lift": float, "min_stage": int}`.
+static func swap_nested_stage_meshes(nested_protos: Dictionary, spec: PackedStringArray, ns: String, seed: int = 7, keep_extra_surfaces: Dictionary = {}) -> Dictionary:
+	var pfx := _ns_norm(ns)
+	var keys := keys_for(spec, pfx)
+	var st := {"species": 0, "protos": 0}
+	if keys.is_empty():
+		return st
+	var touched := {}
+	for sp: String in keys:
+		if not nested_protos.has(sp):
+			continue
+		var entry: Variant = nested_protos[sp]
+		var is_dict := entry is Dictionary
+		var is_arr := entry is Array
+		if not is_dict and not is_arr:
+			continue
+		var keep_cfg: Dictionary = keep_extra_surfaces.get(sp, {})
+		var keep_surf := int(keep_cfg.get("surface", -1))
+		var y_lift := float(keep_cfg.get("y_lift", 0.0))
+		var min_stage := int(keep_cfg.get("min_stage", 0))
+		for si: int in STAGE_NAMES.size():
+			var stg: String = STAGE_NAMES[si]
+			var old_m: ArrayMesh = null
+			if is_dict:
+				var d := entry as Dictionary
+				if not d.has(stg):
+					continue
+				old_m = d[stg] as ArrayMesh
+			else:
+				var a := entry as Array
+				if si >= a.size():
+					continue
+				old_m = a[si] as ArrayMesh
+			var pname := "%s%s%s" % [pfx, sp, "" if stg == "mature" else ("@" + stg)]
+			var vs: Array = KLPlantLib.variants(pname, seed, 1, 3, true)
+			if vs.is_empty():
+				continue
+			var v: Dictionary = vs[0]
+			var meshes: Array = v["meshes"]
+			var lod_i := 0 if (stg == "seedling" or stg == "sapling") else mini(1, meshes.size() - 1)
+			var src_m := meshes[lod_i] as ArrayMesh
+			if src_m == null or src_m.get_surface_count() == 0:
+				continue
+			var am := ArrayMesh.new()
+			var arr := src_m.surface_get_arrays(0)
+			if absf(y_lift) > 0.0001:
+				var vx: PackedVector3Array = (arr[Mesh.ARRAY_VERTEX] as PackedVector3Array).duplicate()
+				for vi in vx.size():
+					vx[vi].y += y_lift
+				arr[Mesh.ARRAY_VERTEX] = vx
+			am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+			if v.get("material") is Material:
+				am.surface_set_material(0, v["material"] as Material)
+			var pr := KLPlantLib.preset(pname)
+			if fruit_on_for(sp) and int(v.get("fruit_count", 0)) > 0 and pr.has("fruit"):
+				var fms: Array = v.get("fruit_meshes", [])
+				var fm := (fms[0] as ArrayMesh) if not fms.is_empty() else null
+				if fm != null and fm.get_surface_count() > 0:
+					var farr := fm.surface_get_arrays(0)
+					if absf(y_lift) > 0.0001:
+						var fvx: PackedVector3Array = (farr[Mesh.ARRAY_VERTEX] as PackedVector3Array).duplicate()
+						for fvi in fvx.size():
+							fvx[fvi].y += y_lift
+						farr[Mesh.ARRAY_VERTEX] = fvx
+					var f_flags := 0
+					if farr[Mesh.ARRAY_CUSTOM0] is PackedFloat32Array and not (farr[Mesh.ARRAY_CUSTOM0] as PackedFloat32Array).is_empty():
+						f_flags = Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT
+					am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, farr, [], {}, f_flags)
+					var fmk := "f0|%s" % pname
+					if not _mats.has(fmk):
+						_mats[fmk] = KFruit.material(pr["fruit"] as Dictionary, {"tree_wind_power": float(pr.get("wind_power", 0.12)), "dist_range": Vector2(0.0, FRUIT_HERO_R)})
+					am.surface_set_material(am.get_surface_count() - 1, _mats[fmk] as Material)
+			if keep_surf >= 0 and si >= min_stage and old_m != null and keep_surf < old_m.get_surface_count():
+				am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, old_m.surface_get_arrays(keep_surf))
+				var km := old_m.surface_get_material(keep_surf)
+				if km != null:
+					am.surface_set_material(am.get_surface_count() - 1, km)
+			if is_dict:
+				(entry as Dictionary)[stg] = am
+			else:
+				(entry as Array)[si] = am
 			touched[sp] = true
 			st["protos"] = int(st["protos"]) + 1
 	st["species"] = touched.size()

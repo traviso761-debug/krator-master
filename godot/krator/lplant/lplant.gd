@@ -485,10 +485,18 @@ func wood(T: Dictionary, R: Array, lod: Dictionary, buf: Buf) -> void:
 	var has_end_child: Array = []
 	has_end_child.resize(br.size())
 	has_end_child.fill(false)
+	var end_child_count: Array = []
+	end_child_count.resize(br.size())
+	end_child_count.fill(0)
+	var adj_end_r := PackedFloat32Array()
+	adj_end_r.resize(br.size())
 	for bi in range(br.size()):
+		var r_bi: PackedFloat32Array = R[bi]
+		adj_end_r[bi] = r_bi[r_bi.size() - 1] if r_bi.size() > 0 else 0.0
 		var bp_i := int(br[bi]["parent"])
 		if bp_i >= 0 and int(br[bi]["at"]) >= (br[bp_i]["pts"] as PackedVector3Array).size() - 1:
 			has_end_child[bp_i] = true
+			end_child_count[bp_i] = int(end_child_count[bp_i]) + 1
 	for i in range(br.size()):
 		var b: Dictionary = br[i]
 		var pts: PackedVector3Array = b["pts"]
@@ -510,9 +518,26 @@ func wood(T: Dictionary, R: Array, lod: Dictionary, buf: Buf) -> void:
 			continue
 		var start := pts.duplicate()
 		var rad := rr.duplicate()
+		# gentle upward taper for straight multi-segment main boles (non-bottle) so giant trunks never read as untapered cylinders
+		if i == 0 and bool(has_end_child[0]) and start.size() >= 3:
+			var bk0: PackedFloat32Array = b.get("rk", PackedFloat32Array())
+			var plain_bole := true
+			for rkv: float in bk0:
+				if absf(rkv - 1.0) > 0.02:
+					plain_bole = false
+					break
+			if plain_bole:
+				var denom := float(maxi(1, start.size() - 2))
+				for jb in range(1, start.size()):
+					var tb := float(jb - 1) / denom
+					rad[jb] *= lerpf(1.0, 0.82, tb)
+		# publish adjusted parent top radius (before crotch ease) so child collars query the exact wall radius
+		adj_end_r[i] = rad[rad.size() - 1]
 		# smooth the trunk-to-bough shoulder at a crotch where primary boughs fork out; free terminal twigs taper cleanly without vanishing
 		var r_end_orig := rad[rad.size() - 1]
-		if bool(has_end_child[i]):
+		if bool(has_end_child[i]) and int(b["o"]) <= 1 and start.size() >= 2:
+			rad[rad.size() - 1] = r_end_orig * 0.86
+		elif bool(has_end_child[i]):
 			rad[rad.size() - 1] = r_end_orig * 0.94
 		else:
 			rad[rad.size() - 1] = r_end_orig * (0.82 if preset.has("dome_cap") else 0.48)
@@ -525,20 +550,41 @@ func wood(T: Dictionary, R: Array, lod: Dictionary, buf: Buf) -> void:
 			var d0 := (start[1] - start[0])
 			var sl := d0.length()
 			if at_end and int(br[p_i]["o"]) <= 1:
+				var adj_p := adj_end_r[p_i]
+				if adj_p > 0.0:
+					pr_r = adj_p
 				var p_prev := p_pts[maxi(0, p_pts.size() - 2)]
 				var p_delta := p_pts[p_pts.size() - 1] - p_prev
 				var p_seg := p_delta.length()
 				var p_tg := (p_delta / p_seg) if p_seg > 1e-5 else Vector3.UP
-				var off_b := minf(pr_r * 0.58, p_seg * 0.48) if p_seg > 1e-5 else 0.0
-				var base_p := start[0] - p_tg * off_b
-				var r_col := minf(pr_r * 0.88, maxf(rad[0] * 1.28, pr_r * 0.62))
-				var r_sh := minf(pr_r * 0.82, maxf(rad[0] * 1.12, pr_r * 0.46))
-				if sl > 1e-5:
-					start[0] = start[0] + (d0 / sl) * minf(pr_r * 0.22, sl * 0.20)
-				rad[0] = r_sh
-				start.insert(0, base_p)
-				rad.insert(0, r_col)
-				v_base = v0 - off_b / tile
+				var d_out := d0 - p_tg * d0.dot(p_tg)
+				var off_b := minf(pr_r * 0.78, p_seg * 0.48) if p_seg > 1e-5 else 0.0
+				var r_col := clampf(rad[0] * 1.48, pr_r * 0.44, pr_r * 0.84)
+				var r_sh := clampf(rad[0] * 1.18, pr_r * 0.36, pr_r * 0.72)
+				if int(end_child_count[p_i]) >= 2 and d_out.length() > 0.15 * sl and sl > 1e-5:
+					var out_dir := d_out.normalized()
+					var shift_b := clampf(pr_r * 0.92 - r_col, 0.0, pr_r * 0.44)
+					var orig0 := start[0]
+					var base_p := orig0 - p_tg * off_b + out_dir * shift_b
+					var mid_p := orig0 + out_dir * (shift_b * 0.78) + (d0 / sl) * minf(pr_r * 0.34, sl * 0.24)
+					if sl > pr_r * 0.9:
+						start[0] = orig0 + (d0 / sl) * minf(pr_r * 0.72, sl * 0.36)
+					else:
+						start[0] = orig0 + out_dir * (shift_b * 0.35) + (d0 / sl) * minf(pr_r * 0.28, sl * 0.28)
+					rad[0] = lerpf(r_sh, rad[0], 0.55)
+					start.insert(0, mid_p)
+					rad.insert(0, r_sh)
+					start.insert(0, base_p)
+					rad.insert(0, r_col)
+					v_base = v0 - off_b / tile
+				else:
+					var base_p2 := start[0] - p_tg * off_b
+					if sl > 1e-5:
+						start[0] = start[0] + (d0 / sl) * minf(pr_r * 0.22, sl * 0.20)
+					rad[0] = r_sh
+					start.insert(0, base_p2)
+					rad.insert(0, r_col)
+					v_base = v0 - off_b / tile
 			elif sl > 1e-5:
 				if at_end:
 					rad[0] = minf(pr_r * 0.88, maxf(rad[0] * 1.22, pr_r * 0.52))
@@ -546,15 +592,22 @@ func wood(T: Dictionary, R: Array, lod: Dictionary, buf: Buf) -> void:
 				start[0] = start[0] - d0 / sl * off_s
 				v_base = v0 - off_s / tile
 		if bool(has_end_child[i]) and start.size() >= 2 and int(b["o"]) <= 1:
+			var e_pre := start.size() - 1
+			var el_pre := start[e_pre].distance_to(start[e_pre - 1])
+			if el_pre > r_end_orig * 1.1:
+				var pre_p := start[e_pre - 1].lerp(start[e_pre], 0.72)
+				var pre_r := lerpf(rad[e_pre - 1], r_end_orig * 0.96, 0.72)
+				start.insert(e_pre, pre_p)
+				rad.insert(e_pre, pre_r)
 			var e_idx := start.size() - 1
 			var ed := start[e_idx] - start[e_idx - 1]
 			var el := ed.length()
 			if el > 1e-5:
 				var tg_end := ed / el
 				var re := rad[e_idx]
-				start.append(start[e_idx] + tg_end * (0.20 * re))
-				rad.append(re * 0.58)
-				start.append(start[e_idx] + tg_end * (0.38 * re))
+				start.append(start[e_idx] + tg_end * (0.28 * re))
+				rad.append(re * 0.48)
+				start.append(start[e_idx] + tg_end * (0.54 * re))
 				rad.append(re * 0.14)
 		# recompute cumulative arc-length UVs on finalized collar/dome points so bark flows continuously across forks
 		vs.resize(start.size())
@@ -650,6 +703,12 @@ func leaves(T: Dictionary, seed: int, lod: Dictionary, centre: Vector3, buf: Buf
 			var a1 := KRand.unit(KRand.hash_ints(seed, [84, i])) * TAU
 			var sr := sqrt(maxf(0.0, 1.0 - u1 * u1))
 			D = (Vector3(sr * cos(a1), u1, sr * sin(a1)) + out * 0.4 + Vector3.UP * 0.25).normalized()
+		elif mode == 5:
+			# horizontal tuft / cloud-pad shingle: flat within ~4 deg, skyward-facing, wide overlapping shelf
+			var hl5 := Vector3(h.x, 0.0, h.z)
+			if hl5.length() < 1e-3:
+				hl5 = out if out != Vector3.ZERO else Vector3.RIGHT
+			D = (hl5.normalized() + Vector3.UP * (KRand.unit(KRand.hash_ints(seed, [82, i])) - 0.5) * 0.14).normalized()
 		var side := D.cross(Vector3.UP)
 		if side.length() < 1e-3:
 			side = D.cross(Vector3.RIGHT)
@@ -659,17 +718,18 @@ func leaves(T: Dictionary, seed: int, lod: Dictionary, centre: Vector3, buf: Buf
 			D = (Vector3.DOWN + h * 0.08).normalized()
 			var o2 := out if out != Vector3.ZERO else Vector3.FORWARD
 			side = Vector3.UP.cross(o2).normalized()
-		var roll := 0.0 if mode == 4 else (KRand.unit(KRand.hash_ints(seed, [78, i])) - 0.5) * PI * (0.25 if mode == 2 else 1.1)
+		var roll_k := 0.12 if mode == 5 else (0.25 if mode == 2 else 1.1)
+		var roll := 0.0 if mode == 4 else (KRand.unit(KRand.hash_ints(seed, [78, i])) - 0.5) * PI * roll_k
 		side = Basis(D, roll) * side
 		var cn := side.cross(D).normalized()
-		var face := Vector3.UP if mode == 2 else out + Vector3.UP * 0.5
+		var face := Vector3.UP if (mode == 2 or mode == 5) else out + Vector3.UP * 0.5
 		if cn.dot(face) < 0.0:
 			# mirrored, so the wound front face is still the one the normal leaves
 			side = -side
 			cn = -cn
 		var s := float(f["s"]) * grow * (0.8 + 0.4 * KRand.unit(KRand.hash_ints(seed, [79, i])))
-		# a hanging card is a strand's: narrow
-		var w := s * w_k * (0.55 if mode == 1 else 1.0)
+		# a hanging card is a strand's: narrow; a horizontal tuft card is wide so shelves shingle cleanly
+		var w := s * w_k * (0.55 if mode == 1 else (1.28 if mode == 5 else 1.0))
 		if mode == 4:
 			# a ribbon: one card stretched down the whole curtain (its cell's art drawn long, as the kit's are), its width
 			# the preset's ribbon_w of its length, never reaching the ground
@@ -689,12 +749,16 @@ func leaves(T: Dictionary, seed: int, lod: Dictionary, centre: Vector3, buf: Buf
 				var y := float(row)
 				var q := base + side * (x - 0.5) * w + D * (y * s)
 				if col_i == 1:
-					q += cn * fold * (w if mode == 4 else s)
+					q += cn * (fold * (0.45 if mode == 5 else 1.0)) * (w if mode == 4 else s)
 				if row == 1 and mode != 1:
-					q += Vector3.DOWN * s * (0.05 if mode == 2 else 0.12)
+					q += Vector3.DOWN * s * (0.025 if mode == 5 else (0.05 if mode == 2 else 0.12))
 				var sph := (q - centre).normalized()
 				buf.v.append(q)
-				buf.n.append((cn * (1.0 - sph_k) + sph * sph_k).normalized())
+				if mode == 5:
+					var sp5 := sph * (sph_k * 0.45) + Vector3.UP * 0.25
+					buf.n.append((cn * (1.0 - sph_k * 0.45) + sp5).normalized())
+				else:
+					buf.n.append((cn * (1.0 - sph_k) + sph * sph_k).normalized())
 				buf.uv.append(Vector2(x, y))
 				buf.c.append(col)
 		buf.tri(i0, i0 + 3, i0 + 1)
@@ -757,6 +821,46 @@ func _fitted(s: Array, seed: int) -> Dictionary:
 				lv["p"] = (lv["p"] as Vector3) * sc
 	if preset.has("dome_cap"):
 		_apply_dome_cap(T, preset["dome_cap"] as Dictionary)
+	if bool(preset.get("clamp_roots_y0", false)):
+		var br_all: Array = T["branches"]
+		for bi_r in range(1, br_all.size()):
+			var br_d: Dictionary = br_all[bi_r]
+			var bpts: PackedVector3Array = br_d["pts"]
+			if bpts.size() < 2:
+				continue
+			if bpts[0].y <= 0.0:
+				bpts = PackedVector3Array([Vector3(bpts[0].x, 0.0, bpts[0].z)])
+				br_d["pts"] = bpts
+				var brk0: PackedFloat32Array = br_d.get("rk", PackedFloat32Array())
+				if brk0.size() > 1:
+					brk0.resize(1)
+					br_d["rk"] = brk0
+				continue
+			for j_r in range(1, bpts.size()):
+				if bpts[j_r].y < 0.0:
+					var p_a := bpts[j_r - 1]
+					var p_b := bpts[j_r]
+					var denom_y := p_a.y - p_b.y
+					var t_hit := (p_a.y / denom_y) if absf(denom_y) > 1e-6 else 1.0
+					var hit_p := p_a.lerp(p_b, clampf(t_hit, 0.0, 1.0))
+					hit_p.y = 0.0
+					bpts[j_r] = hit_p
+					bpts.resize(j_r + 1)
+					br_d["pts"] = bpts
+					var brk: PackedFloat32Array = br_d.get("rk", PackedFloat32Array())
+					if brk.size() > j_r + 1:
+						brk.resize(j_r + 1)
+						br_d["rk"] = brk
+					break
+		var old_cl: Array = T["leaves"]
+		var kept_cl: Array = []
+		for l_v_cl: Variant in old_cl:
+			var ld_cl: Dictionary = l_v_cl
+			var p_cl: Vector3 = ld_cl["p"]
+			if p_cl.y >= 0.05:
+				kept_cl.append(ld_cl)
+		if not kept_cl.is_empty():
+			T["leaves"] = kept_cl
 	# Deadwood snags (no_leaves) and megafauna browse lines (browse_y): complete no-op when unset
 	if bool(preset.get("no_leaves", false)):
 		T["leaves"] = []
