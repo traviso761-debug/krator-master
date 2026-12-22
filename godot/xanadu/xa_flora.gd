@@ -3113,7 +3113,7 @@ func _ensure_wildflowers() -> void:
 			return true
 		if oi_on and XaOH.d_at("oidong", sp.x, sp.y) <= reach + XaOH.band + XaOH.jitter + 40.0:
 			return true
-		if se_on and _se_meadow_w(se_discs, at.x, at.y, reach) > 0.0:
+		if se_on and (_se_meadow_w(se_discs, at.x, at.y, reach) > 0.0 or _se_box.grow(reach).has_point(at)):
 			return true
 		return false
 	var palette_fn := func(x: float, z: float) -> String:
@@ -3131,6 +3131,8 @@ func _ensure_wildflowers() -> void:
 				return "pastel"
 		if se_on:
 			var w_se := _se_meadow_w(se_discs, x, z, 0.0)
+			if _se_box.has_point(Vector2(x, z)):
+				w_se = maxf(w_se, SE_CLIM_FLOWERS * se_flower_w(x, z))
 			if w_se > 0.0 and u < w_se:
 				return "meadow"
 		return xa_pal if xa_on else ""
@@ -3169,13 +3171,59 @@ const SE_MEADOW_STATIONS := ["station:seouterwall:gatetarn", "station:seouterwal
 	"station:bowl-sedesert:steppe"]
 
 
-## the SE expansion's meadow discs, scene frame: [x, z, r] (empty without the expansion)
+## BEYOND THE DISCS (2026-12-22, the quality pass: "wildflowers where appropriate"): over the SE expansion's whole ground (the
+## box round its pins, SE_BOX_PAD out) the flowers follow the climate, by se_flower_w: none on the desert floors (18 mm) and
+## the dry wall (under SE_FLOWER_MM.x), rising to the full drift by SE_FLOWER_MM.y (the Bowl's savanna, the tarns' meadows),
+## thinning on frozen fell-field and under the forest's canopy. The rest of Greater Xanadu keeps the owner's off-unless-asked
+const SE_BOX_PAD := 2000.0
+const SE_FLOWER_MM := Vector2(280.0, 600.0)
+const SE_CLIM_FLOWERS := 0.7          # the climate's share at its fullest (the station discs stay at 1)
+const SE_FLOWER_CELL := 32.0
+var _se_box := Rect2()
+var _se_fw := {}                      # Vector2i(32 m cell) -> weight (read on the flowers' worker)
+var _se_fw_mx := Mutex.new()
+
+
+## a point's climate weight for wildflowers (scene frame), per SE_FLOWER_CELL cell, cached
+func se_flower_w(x: float, z: float) -> float:
+	var k := Vector2i(int(floor(x / SE_FLOWER_CELL)), int(floor(z / SE_FLOWER_CELL)))
+	_se_fw_mx.lock()
+	var hit: Variant = _se_fw.get(k)
+	_se_fw_mx.unlock()
+	if hit != null:
+		return float(hit)
+	var cx := (float(k.x) + 0.5) * SE_FLOWER_CELL
+	var cz := (float(k.y) + 0.5) * SE_FLOWER_CELL
+	var Z := zones(cx, cz, float(ground.call("height_at", cx, cz)))
+	var w := smoothstep(SE_FLOWER_MM.x, SE_FLOWER_MM.y, float(Z.get("rain", 0.0)))
+	w *= smoothstep(-10.0, -5.0, float(Z.get("temp", 20.0))) * (1.0 - 0.85 * float(Z.get("forest", 0.0))) * (1.0 - float(Z.get("arid", 0.0)))
+	w *= 1.0 - 0.6 * float(Z.get("crag", 0.0))
+	_se_fw_mx.lock()
+	_se_fw[k] = w
+	_se_fw_mx.unlock()
+	return w
+
+
+## the SE expansion's meadow discs, scene frame: [x, z, r] (empty without the expansion); sets _se_box round every pin
 func _se_meadows() -> Array:
 	var out: Array = []
 	var idx: Variant = region.get("idx")
 	if not idx is Dictionary:
 		return out
 	var pins: Dictionary = ((idx as Dictionary).get("se_expansion", {}) as Dictionary).get("pins", {})
+	var bb := Rect2()
+	var first := true
+	for p_v: Variant in pins.values():
+		var pp: Dictionary = p_v
+		if not pp.has("drawn"):
+			continue
+		var sp: Vector2 = region.call("sphere_to_scene", float(pp["drawn"][0]), float(pp["drawn"][1]))
+		if first:
+			bb = Rect2(sp, Vector2.ZERO)
+			first = false
+		else:
+			bb = bb.expand(sp)
+	_se_box = bb.grow(SE_BOX_PAD) if not first else Rect2()
 	for id: String in SE_MEADOW_STATIONS:
 		var p: Dictionary = pins.get(id, {})
 		if p.has("drawn"):

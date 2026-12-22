@@ -268,6 +268,7 @@ func _audit(region: RefCounted, bs: Node) -> void:
 			off.append(pid)
 	ok("every pin of the plan lies on baked ground", n_pin >= 30 and off.is_empty(), "%d pins, off %s" % [n_pin, str(off)])
 	_steppe(region)
+	_flowers_and_rocks(region)
 	for nt: Variant in bs.get("notes"):
 		print("  note: ", nt)
 
@@ -322,6 +323,48 @@ func _steppe(region: RefCounted) -> void:
 	var db := float(smp.call("grass_cell_dens", bowl.x - 20.0, bowl.y - 20.0, bowl.x + 20.0, bowl.y + 20.0, 0.85))
 	ok("the steppe's sward: tussocks at the Gatehouse (under 0.42), full on the Bowl's floor", dg < 0.42 and absf(db - 0.85) < 1e-4,
 		"gate %.3f, bowl %.3f" % [dg, db])
+
+
+## 8. WILDFLOWERS BY CLIMATE AND THE ROCK PACKS (the 2026-12-22 quality pass). The SE box's flowers follow the climate
+## (xa_flora.gd se_flower_w): the Bowl's wet floor flowers, the dry desert floor past the wall does not (negative: a point 40 km
+## outside the box takes no SE flower). The rock packs (krator/rocks/krock_stream.gd) draw round the Gatehouse when the
+## licensed submodule is present, and every rock sits on the drawn ground (negative: one lifted by its radius plus 1 m is caught)
+func _flowers_and_rocks(region: RefCounted) -> void:
+	var fl: Node = scene.get("flora")
+	if fl != null:
+		var wb := float(fl.call("se_flower_w", 31125.0, -39588.0))
+		var wg := float(fl.call("se_flower_w", 61961.0, -31739.0))
+		var bx: Rect2 = fl.get("_se_box")
+		var out := not bx.has_point(Vector2(31125.0, -39588.0 - 40000.0 - bx.size.y))
+		ok("wildflowers by climate: the Bowl's floor flowers, the Gatehouse's steppe a little or none", wb > 0.3 and wg < wb,
+			"bowl %.2f, gate %.2f, box %s" % [wb, wg, str(bx)])
+		ok("  negative: a point past the SE box is outside it", out and bx.size.x > 1000.0)
+	var rk: Node = scene.get("rocks")
+	if rk == null or rk.get("G") == null:
+		print("  note: rocks idle (", "no stream" if rk == null else str((rk.get("stats") as Dictionary).get("off", "?")), "): no rock check")
+		return
+	var eye := Vector3(61961.0, 0.0, -31739.0)
+	eye.y = float(region.call("height_at", eye.x, eye.z))
+	rk.call("plan_now", eye)
+	var st: Dictionary = rk.get("stats")
+	var blocks: Dictionary = rk.get("_blocks")
+	var n := 0
+	var bad: Array = []
+	var lifted := 0
+	for bk: String in blocks:
+		for r: Dictionary in (blocks[bk]["recs"] as Array):
+			var o: Vector3 = (r["xf"] as Transform3D).origin
+			var g := float(region.call("height_at", o.x, o.z))
+			var rr := float(r["r"])
+			n += 1
+			if o.y - g > rr * 0.6 + 0.3 and bad.size() < 400:
+				bad.append("%s %.0f,%.0f +%.2f r%.2f" % [str(r["cls"]), o.x, o.z, o.y - g, rr])
+			if (o.y + rr + 1.0) - g > rr * 0.6 + 0.3:
+				lifted += 1
+	ok("the rock packs draw round the Gatehouse", int(st["instances"]) > 50, "instances %d, classes %s" % [int(st["instances"]), str(st["by_class"])])
+	ok("every rock sits on the drawn ground (centre at most 0.6 r + 0.3 m above it)", n > 50 and bad.size() * 100 <= n,
+		"%d rocks, high %d: %s" % [n, bad.size(), str(bad.slice(0, 6))])
+	ok("  negative: each rock lifted by its radius plus 1 m is caught", lifted == n, "%d of %d" % [lifted, n])
 
 
 ## the builders' seating rules (catch_twins_bowl/ctb_caravans_and_fauna.gd), read back on the drawn ground

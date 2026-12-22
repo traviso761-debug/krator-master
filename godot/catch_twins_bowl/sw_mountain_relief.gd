@@ -1155,6 +1155,30 @@ func build_station_relief(
 					step_disc.material_override = _mats["sinter_amber" if (ti % 2 == 0) else "sinter_white"]
 					step_disc.position = Vector3(sx, sy - 1.65 + (1.0 - u) * 0.85, sz)
 					root.add_child(step_disc)
+					# a rimstone dam holds a pool (2026-12-22, the quality pass: each tier read as a plain pale disc): the tier's
+					# top is a shallow pool of the tarn's water inside a raised sinter lip, the lip in the tier's own sinter
+					var top_y := step_disc.position.y + cm.height * 0.5
+					var lip := MeshInstance3D.new()
+					var lm := TorusMesh.new()
+					lm.inner_radius = tr_r - 0.75
+					lm.outer_radius = tr_r + 0.05
+					lm.rings = 48
+					lm.ring_segments = 8
+					lip.mesh = lm
+					lip.material_override = step_disc.material_override
+					lip.scale = Vector3(1.0, 0.7, 1.0)
+					lip.position = Vector3(sx, top_y + 0.05, sz)
+					root.add_child(lip)
+					var pool := MeshInstance3D.new()
+					var pm := CylinderMesh.new()
+					pm.top_radius = tr_r - 0.45
+					pm.bottom_radius = pm.top_radius
+					pm.height = 0.1
+					pm.radial_segments = 32
+					pool.mesh = pm
+					pool.material_override = _mats["tarn_water"]
+					pool.position = Vector3(sx, top_y + 0.12, sz)
+					root.add_child(pool)
 				_place_eroded_range(root, sampler, 225.0, -455.0, 760.0, 280.0, 172.0, "megabreccia", 341, -0.14, 3.6, 56.0, -1.0, 0.1, 0.14, true)
 				mid_massifs += 4
 				near_rocks += _scatter_near_felsenmeer(root, sampler, Vector2(228.0, -256.0), cam_2d, tgt_2d, "megabreccia", 54, 125.0, 348)
