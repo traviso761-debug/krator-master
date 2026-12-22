@@ -175,6 +175,23 @@ water and Ricochet alone grows boreal trees.
 13. Ricochet's crags and scree (`RICOCHET_ROCKS`): the planner's weights are in, but the two crag shots
     (`ricochet_crags_*_12.png`) show the peaks' walls bare but for a few clasts: the outcrop gate (crests convex by
     0.8 m over 12 m, slope under the face line) or the stream's settle at the shot is to check against the test's counts.
+14. **The owner's landform references (2026-12-22)**, 20 images in the GX notes folder,
+    `se-basins-refs-2026-12-22/` (numbered as sent). What each sets for these stations:
+    - **Slabfields = Io's tilted crustal blocks** (6, 7, 12, 13, 14: Hi'iaka, Shamshu, the Zal Montes). A slab is a flat
+      plate tilted up on one edge: a long straight bright scarp on the raised edge throwing a knife-edge shadow, a gentle
+      back slope with wrinkle ridges, a moat at its foot, dark paterae near it. **Halves** is Hi'iaka: one block split and
+      slid apart, two slabs across a gap with the water between them. **Leaner** is one slab tilted against the plain.
+      **Foot** is the scarp's base with a debris apron. Mesa walls with fluted cliffs and stepped benches (4, 5) give the
+      scarp's texture close up: vertical flutes over a talus bench.
+    - **Siphon Pits = maars and crater lakes** (8-11, 15, 16, and 17's horseshoe moat round a raised table). A sharp rim
+      a little above the plain (a tuff ring, 15), steep inner walls gullied in radial badland flutes (9), a flat floor
+      with a salt pan or a coloured lake (8: white pan in rings; 10, 11: green acid lakes), sometimes a cone inside (16 D).
+      **Pit Floor**, **Polynya** and **Siphon Breach** take this; **Siphon Breach** is a maar with one wall broken through.
+      **Terraces**: stepped benches down a pit's side; **Scarp**: one straight step the height of a mesa wall (4).
+    - **Ricochet Peaks = jagged pyramid peaks** (3, 18): sharp-crested peaks faced in bare rock with crags on every
+      crest, scree fans and boulders at their feet, cracked mud floors in the bowls between (3).
+    - **Ground and air** (1, 2, 17, 19, 20): hoodoo stacks and rock islands on a pale lilac-pink plain under dark scrub;
+      a dust wall in the distance; mesas rising out of a fog sea in the basins (19); black gravel with red moss (20).
 11. Load time on this machine (15 GB, mostly paged out): the stations build in 20 s, but the first view's ground and plants
     took 2 to 13 minutes to settle while other sessions held the memory.
 
