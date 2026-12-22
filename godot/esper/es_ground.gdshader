@@ -378,6 +378,8 @@ void fragment() {
 	// past the detail normal's reach (140 m) a normal-roughness tap gives only its roughness: from 150 to 220 m it moves to the
 	// set's mean (its last mip, one texel), so the far ground pays no anisotropic tap for a channel it shows only as gloss
 	float nr_far = smoothstep(150.0, 220.0, eye_d0);
+	// (near_detile) a per-pixel dither on the second tap's mask: its edges break into grain, not lines the eye can follow
+	float dith = near_detile > 0.5 ? hsh_fin((uint(FRAGCOORD.x) * 73856093u) ^ (uint(FRAGCOORD.y) * 19349663u)) : 0.5;
 	vec3 a_base = vec3(0.0);
 	vec3 a_sand = vec3(0.0);
 	vec3 a_rock = vec3(0.0);
@@ -391,7 +393,7 @@ void fragment() {
 		a_base = textureGrad(tex_base_albedo, p * it, pdx * it, pdy * it).rgb;
 		n_base = nr_tap(tex_base_nr, p * it, pdx * it, pdy * it, nr_far);
 		if (near_detile > 0.5 && eye_d0 < near_detile_d) {
-			float dk = smoothstep(0.30, 0.70, vn(v_w.xz * 0.11 + vec2(11.0, 23.0))) * (1.0 - smoothstep(0.6 * near_detile_d, near_detile_d, eye_d0));
+			float dk = smoothstep(0.30, 0.70, vn(v_w.xz * 0.11 + vec2(11.0, 23.0)) + (dith - 0.5) * 0.22) * (1.0 - smoothstep(0.6 * near_detile_d, near_detile_d, eye_d0));
 			a_base = mix(a_base, detile_tap(tex_base_albedo, p * it, pdx * it, pdy * it), dk);
 		}
 		if (far_k > 0.0) {
@@ -404,7 +406,7 @@ void fragment() {
 		a_sand = textureGrad(tex_sand_albedo, p * it, pdx * it, pdy * it).rgb;
 		n_sand = nr_tap(tex_sand_nr, p * it, pdx * it, pdy * it, nr_far);
 		if (near_detile > 0.5 && eye_d0 < near_detile_d) {
-			float dk = smoothstep(0.30, 0.70, vn(v_w.xz * 0.11 + vec2(11.0, 23.0))) * (1.0 - smoothstep(0.6 * near_detile_d, near_detile_d, eye_d0));
+			float dk = smoothstep(0.30, 0.70, vn(v_w.xz * 0.11 + vec2(11.0, 23.0)) + (dith - 0.5) * 0.22) * (1.0 - smoothstep(0.6 * near_detile_d, near_detile_d, eye_d0));
 			a_sand = mix(a_sand, detile_tap(tex_sand_albedo, p * it, pdx * it, pdy * it), dk);
 		}
 		if (far_k > 0.0) {
@@ -423,6 +425,12 @@ void fragment() {
 		n_rock = nr_tap(tex_rock_nr, p * it, pdx * it, pdy * it, nr_far);
 	}
 	vec3 alb = mix(a_base, a_sand, sand);
+	if (near_detile > 0.5) {
+		// (near_detile) the floor's mottle: lighter and darker drifts at about 3 m and 22 m on the flats, so a repeat of the
+		// tile lands on a different shade each time it comes round
+		float mot = 0.6 * vn(v_w.xz * 0.31 + vec2(5.0, 17.0)) + 0.4 * vn(v_w.xz * 0.045 + vec2(29.0, 7.0));
+		alb *= mix(1.0, 0.84 + 0.32 * mot, 1.0 - steep);
+	}
 	vec4 nr = mix(n_base, n_sand, sand);
 	alb = mix(alb, alb * vec3(0.62, 0.53, 0.45), pave * 0.62);
 	alb = mix(alb, alb * vec3(1.10, 1.06, 0.98), drift * 0.45);

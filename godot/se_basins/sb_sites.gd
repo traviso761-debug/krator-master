@@ -27,6 +27,7 @@ const STATIONS := {
 	"ricochetpeaks": ["ringlake", "notch", "vents", "glasssheet", "highbowl"],
 }
 const WANT := ["stations", "flora", "fauna", "buildings", "cargo", "landforms"]
+const SEAT_TOL := 2.5                  # metres: a piece this near the drawn ground is seated (tests/se_basins_open_test.gd)
 const DY_RING := [120.0, 220.0]        # the ring dy is measured on, metres from the box's centre
 const TB_SHARED := ["_flora_protos", "_flora_mats", "_pbr_mats", "_tex_cache"]
 const RP_SHARED := ["_tex_cache", "_tex_sets", "_mats", "_kit_mat_cache", "_yuni_kit", "_postapoc_kit", "_tents_kit", "_flora_protos",
@@ -61,6 +62,7 @@ var placed := {}                       # WANT kind -> count
 var missing: Array = []                # stations with no pin or no station data
 var notes: Array = []
 var _borrowers: Array = []             # rp looks holding the first look's kit packs
+var _page_smp := {}                    # station -> its page's own ground (biome_testbed_sampler on world.json), for the re-seat
 
 
 func report() -> Dictionary:
@@ -112,6 +114,7 @@ func _dy_for(p_region: RefCounted, kit: String, sid: String, bx: Vector4, o: Vec
 	var smp: RefCounted = load("res://krator/biome_testbed_sampler.gd").new()
 	smp.call("setup", {"id": kit}, {"id": sid, "box": [bx.x, bx.y, bx.z, bx.w]}, null, wj,
 		TESTBED + kit + "/" + sid + "/far_terrain.json")
+	_page_smp[sid] = smp
 	var bc := Vector2(0.5 * (bx.x + bx.z), 0.5 * (bx.y + bx.w))
 	var acc := 0.0
 	var n := 0
@@ -174,6 +177,8 @@ func place(p_region: RefCounted, only: Array = [], cam: Camera3D = null, hazard_
 		else:
 			stats = look.call("apply_station", kit, sid, empty, smp)
 		empty.queue_free()
+		stats["reseated"] = _reseat(sid, look, o, dy)
+		placed["reseated"] = int(placed.get("reseated", 0)) + int(stats["reseated"])
 		if not first.has(bk):
 			first[bk] = look
 		looks[sid] = look
@@ -247,6 +252,41 @@ func keep_rects(pad: float = 12.0) -> Array:
 		var o: Vector2 = F["origin"]
 		out.append(Rect2(o.x + b.x - pad, o.y + b.y - pad, b.z - b.x + 2.0 * pad, b.w - b.y + 2.0 * pad))
 	return out
+
+
+## THE PIECES THE PAGE'S GROUND PLACED, SEATED ON THE DRAWN GROUND (openworld/se-basins/PLAN.md, open issue 5). A builder
+## seats most of what it lays through the sampler (the drawn ground), but some pieces stand at the page's own heights
+## (a cable anchor at a fixed height, a terrace plinth, a glider's slot over the page's hill), and one dy for the whole
+## station leaves them where the two grounds part (31 of 373 pieces off by more than 2.5 m). A piece that follows the
+## page's ground better than the drawn ground is moved by the two grounds' difference under it, so it keeps its height over
+## the ground (a glider stays aloft, an anchor goes back to the rock). Pieces the drawn ground placed are left alone.
+## Returns how many moved
+func _reseat(sid: String, look: Node3D, o: Vector2, dy: float) -> int:
+	var pg: RefCounted = _page_smp.get(sid)
+	if pg == null:
+		return 0
+	var moved := 0
+	for root_nm: String in ["TectonicBasinCohesivePass", "RicochetPeaksRegionPassRoot"]:
+		var root := look.get_node_or_null(root_nm) as Node3D
+		if root == null:
+			continue
+		for ch: Node in root.get_children():
+			var n3 := ch as Node3D
+			if n3 == null or n3 is MultiMeshInstance3D or n3.position == Vector3.ZERO:
+				continue
+			var lp := look.to_local(n3.global_position)
+			var hp := float(pg.call("terrain_h", lp.x, lp.z))
+			if not is_finite(hp) or absf(hp) > 20000.0:
+				continue
+			var hd := float(region.call("height_at", lp.x + o.x, lp.z + o.y)) - dy
+			var off_d := absf(lp.y - hd)
+			if off_d <= SEAT_TOL or absf(lp.y - hp) + 0.5 >= off_d:
+				continue
+			n3.global_position.y += hd - hp
+			moved += 1
+	if moved > 0:
+		notes.append("%s: %d pieces at the page's heights re-seated on the drawn ground" % [sid, moved])
+	return moved
 
 
 ## every element the builders put down a test seats: [station, node, the look] for each MeshInstance3D / MultiMeshInstance3D /

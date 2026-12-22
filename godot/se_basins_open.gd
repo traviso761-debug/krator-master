@@ -20,8 +20,7 @@ const SiteGate := preload("res://xanadu/xa_site_gate.gd")
 const KRockStream := preload("res://krator/rocks/krock_stream.gd")
 const SE_PX := Vector2(1560.0, 1400.0)   # the sky's site: the basins' middle (scale-model px)
 const SUN_W_EPS := 0.99999
-const SNOW_REAL := 5000.0                # the region's snow line and tree line, real metres (the kits' stations: High Bowl's ice at 5,100)
-const TREE_REAL := 4300.0
+const TREE_REAL := 4300.0                # the region's tree line, real metres
 
 var region: RefCounted = null
 var anchor: Node3D = null
@@ -154,7 +153,9 @@ static func ground_look(mat: ShaderMaterial, rg: RefCounted) -> void:
 	mat.set_shader_parameter("site_temp", float(clim.get("tm", 9.0)))
 	mat.set_shader_parameter("site_h", float(meta.get("datum_m", 0.0)))
 	mat.set_shader_parameter("lapse", float(clim.get("lapse_c_per_km", 29.07)) / 1000.0)
-	var sn_line := float(rg.call("drawn_of_real", float(clim.get("snowline_real_m", SNOW_REAL))))
+	# the snow line is Greater Xanadu's (the owner, 2026-12-21: "the same as the neighbouring regions"): xanadu_open.gd reads
+	# the drawn bake's climate.snowline_m and its bake sets none, so neither ground has snow until the shared bake names one
+	var sn_line := float(clim.get("snowline_m", 99999.0))
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--snow-line="): sn_line = float(a.substr(12))
 	mat.set_shader_parameter("snow_line", sn_line)

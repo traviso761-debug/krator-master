@@ -144,6 +144,8 @@ func _audit() -> void:
 		var frac := float(seated) / float(maxi(n_el, 1))
 		ok("the builders' pieces stand on the drawn ground (%d of %d within %.1f m)" % [seated, n_el, SEAT_TOL], n_el > 50 and frac >= 0.8, "off: %s" % str(floaters))
 		ok("negative: the same pieces lifted 6 m are caught", lifted_caught == seated, "%d of %d" % [lifted_caught, seated])
+		var rs_n := int(((sites.call("report") as Dictionary)["placed"] as Dictionary).get("reseated", 0))
+		ok("the pieces at the pages' heights are re-seated on the drawn ground (%d moved), and 90%% now stand on it" % rs_n, rs_n > 0 and frac >= 0.9, "%.3f" % frac)
 
 	# 5. the plants between the stations: at Ring Lake (Ricochet) and at Pit Floor (the Siphon Pits)
 	var fl: Node = scene.get("flora")
