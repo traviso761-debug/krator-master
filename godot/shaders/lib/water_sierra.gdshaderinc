@@ -20,6 +20,7 @@ global uniform vec2 atm_wind;   // (water shaders do not include atmos.gdshaderi
 uniform float ssr_k = 0.0;
 uniform float ssr_far = 320.0;        // m: the march's reach
 uniform float ssr_gain = 1.0;
+uniform float ssr_distort = 0.06;     // screen UV per unit of the wave normal's lean (Sierra's reflection distortion)
 uniform float glint_k = 0.0;
 uniform float waves_k = 0.0;
 uniform float waves_gain = 1.0;
@@ -40,12 +41,15 @@ float ws_fresnel(float v) {
 	return 0.5 * (rs * rs + rp * rp);
 }
 
-// W1: the reflected ray from a surface point `pos` (view space) with normal `vn` (view space), marched in up to 24
-// growing steps against the depth buffer, then halved 5 times onto the crossing. Returns the colour behind the hit and how
-// far to trust it (0: no hit). P / IP the projection and its inverse, IV the inverse view (for the world's up)
-vec4 ws_ssr(sampler2D dtex, sampler2D stex, mat4 P, mat4 IP, mat4 IV, vec3 pos, vec3 vn, float rough) {
+// W1: the reflected ray from a surface point `pos` (view space), marched in up to 32 growing steps against the depth
+// buffer, then halved 5 times onto the crossing. Returns the colour behind the hit and how far to trust it (0: no hit).
+// As Sierra's planar mirror: the ray leaves about the water's flat plane `fn` (view space), so neighbouring pixels agree
+// on what they hit (the first cut marched about the wave normal and broke the banks' image into blotches), and the wave
+// normal `vn` only moves where the hit is read on screen (ssr_distort). P / IP the projection and its inverse, IV the
+// inverse view (for the world's up)
+vec4 ws_ssr(sampler2D dtex, sampler2D stex, mat4 P, mat4 IP, mat4 IV, vec3 pos, vec3 vn, vec3 fn, float rough) {
 	vec3 V = normalize(pos);
-	vec3 R = reflect(V, vn);
+	vec3 R = reflect(V, fn);
 	float up = (IV * vec4(R, 0.0)).y;
 	// a ray toward the camera leaves the screen at once; one bent down into the water finds the bed, not a reflection
 	float trust = (1.0 - smoothstep(-0.05, 0.35, R.z)) * smoothstep(-0.02, 0.04, up);
@@ -54,12 +58,12 @@ vec4 ws_ssr(sampler2D dtex, sampler2D stex, mat4 P, mat4 IP, mat4 IV, vec3 pos, 
 	}
 	float dist = length(pos);
 	float t0 = 0.35 + 0.012 * dist;
-	float grow = pow(max(ssr_far / t0, 2.0), 1.0 / 24.0);
+	float grow = pow(max(ssr_far / t0, 2.0), 1.0 / 32.0);
 	float t = t0;
 	float t_prev = 0.0;
 	bool hit = false;
 	vec2 uv = vec2(0.0);
-	for (int i = 0; i < 24; i++) {
+	for (int i = 0; i < 32; i++) {
 		vec3 p = pos + R * t;
 		vec4 c = P * vec4(p, 1.0);
 		if (c.w <= 0.0) {
@@ -100,11 +104,19 @@ vec4 ws_ssr(sampler2D dtex, sampler2D stex, mat4 P, mat4 IP, mat4 IV, vec3 pos, 
 			a = m;
 		}
 	}
+	// the waves' wobble: read the hit a little aside, by the wave normal's lean off the plane; kept only where the moved
+	// read still lands behind the water (not on the near bank or the sky)
+	vec2 uw = uv + (vn.xy - fn.xy) * ssr_distort;
+	float dw = textureLod(dtex, uw, 0.0).r;
+	vec4 sw = IP * vec4(uw * 2.0 - 1.0, dw, 1.0);
+	if (dw > 0.0 && sw.z / sw.w < pos.z - 0.5 && all(greaterThan(uw, vec2(0.0))) && all(lessThan(uw, vec2(1.0)))) {
+		uv = uw;
+	}
 	vec2 e = min(uv, 1.0 - uv);
 	trust *= smoothstep(0.0, 0.06, e.x) * smoothstep(0.0, 0.05, e.y);
 	trust *= 1.0 - smoothstep(ssr_far * 0.7, ssr_far, b);
 	// a rough surface and a long ray blur what is mirrored (the screen's mipmaps, as Sierra's footprint mip)
-	float lod = clamp(rough * 10.0 + log2(1.0 + b * 0.02), 0.0, 4.0);
+	float lod = clamp(rough * 10.0 + log2(1.0 + b * 0.005), 0.0, 4.0);
 	return vec4(textureLod(stex, uv, lod).rgb, trust);
 }
 

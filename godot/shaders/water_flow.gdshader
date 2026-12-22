@@ -216,7 +216,7 @@ void fragment() {
 	}
 	// W1: the banks mirrored where the march hits; the sky's reflection let go there
 	if (ssr_k > 0.0) {
-		vec4 rf = ws_ssr(depth_tex, screen_tex, PROJECTION_MATRIX, INV_PROJECTION_MATRIX, INV_VIEW_MATRIX, VERTEX, vn, rough_o);
+		vec4 rf = ws_ssr(depth_tex, screen_tex, PROJECTION_MATRIX, INV_PROJECTION_MATRIX, INV_VIEW_MATRIX, VERTEX, vn, normalize((VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz), rough_o);
 		float h = rf.a * ssr_k * (1.0 - fk);
 		EMISSION += rf.rgb * ws_fresnel(ndv) * h * ssr_gain;
 		spec_o *= pow(1.0 - h, 4.0);

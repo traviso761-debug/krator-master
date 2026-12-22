@@ -43,6 +43,8 @@ func _initialize() -> void:
 		jobs.append({"name": "river", "hour": h, "river": river})
 	for h in hours:
 		jobs.append({"name": "lake", "hour": h, "lake": true})
+	# the same lake's shallows seen from its bank, looking down: where the baked waves' caustics show
+	jobs.append({"name": "shore", "hour": hours[0], "lake": true, "shore": true})
 	var ps := load("res://xanadu_open.tscn") as PackedScene
 	scene = ps.instantiate()
 	root.add_child.call_deferred(scene)
@@ -80,58 +82,79 @@ func _region() -> Object:
 func _lake_job(j: Dictionary, near: Vector2) -> bool:
 	var R := _region()
 	var dry: Array = R.get("lakes_dry")
-	var best: Dictionary = {}
-	var bd := INF
+	var cands: Array = []   # [distance, lake]
 	for L_v: Variant in (R.get("region_lakes") as Array):
 		var L: Dictionary = L_v
 		if dry.has(L) or dry.has(str(L.get("id", ""))):
 			continue
 		var b: Array = L["box"]
 		var area := (float(b[2]) - float(b[0])) * (float(b[3]) - float(b[1]))
-		if area < 150000.0 or area > 6000000.0:
+		if area < 150000.0 or area > 20000000.0:
 			continue
 		var c := Vector2((float(b[0]) + float(b[2])) * 0.5, (float(b[1]) + float(b[3])) * 0.5)
-		var d := c.distance_to(near)
-		if d < bd:
-			bd = d
-			best = L
-	if best.is_empty():
+		cands.append([c.distance_to(near), L])
+	if cands.is_empty():
 		print("SIERRA-AB: no lake found")
 		return false
-	var b2: Array = best["box"]
-	var lv := float(best["level"])
-	var c2 := Vector2((float(b2[0]) + float(b2[2])) * 0.5, (float(b2[1]) + float(b2[3])) * 0.5)
-	var rr := maxf(float(b2[2]) - float(b2[0]), float(b2[3]) - float(b2[1])) * 0.5
-	# from the centre outward along 32 bearings: the first point where the ground comes up through the level
-	var found := false
+	cands.sort_custom(func(x: Array, y: Array) -> bool: return float(x[0]) < float(y[0]))
+	# the view must look over open water, not along a cove (run 1 stood in a 30 m arm): for each of the 12 nearest lakes,
+	# from the box's centre out along 32 bearings to where the ground comes up through the level (the run), and the water's
+	# width across that run at its middle; the bearing scored by the lesser of the two
+	var best_score := -1.0
+	var best: Dictionary = {}
 	var bank := Vector2.ZERO
 	var inward := Vector2.ZERO
-	var best_run := -1.0
-	for k in 32:
-		var dir := Vector2.from_angle(TAU * float(k) / 32.0)
-		var wet_run := 0.0
-		for s in 120:
-			var p := c2 + dir * (rr * 1.2 * float(s) / 119.0)
-			var hy := float(R.call("height_at", p.x, p.y))
-			if hy < lv - 0.3:
-				wet_run = float(s)
+	var run_m := 0.0
+	for ci in mini(12, cands.size()):
+		var L: Dictionary = cands[ci][1]
+		var b2: Array = L["box"]
+		var lv := float(L["level"])
+		var c2 := Vector2((float(b2[0]) + float(b2[2])) * 0.5, (float(b2[1]) + float(b2[3])) * 0.5)
+		if float(R.call("height_at", c2.x, c2.y)) >= lv - 0.3:
+			continue
+		for k in 32:
+			var dir := Vector2.from_angle(TAU * float(k) / 32.0)
+			var run := _wet_run(R, c2, dir, lv, 2500.0)
+			if run < 150.0:
 				continue
-			if hy >= lv - 0.3 and wet_run > 40.0 and wet_run > best_run:
-				best_run = wet_run
-				bank = p
+			var mid := c2 + dir * (run * 0.5)
+			var side := Vector2(-dir.y, dir.x)
+			var width := _wet_run(R, mid, side, lv, 1200.0) + _wet_run(R, mid, -side, lv, 1200.0)
+			var score := minf(run, width)
+			if score > best_score:
+				best_score = score
+				best = L
+				bank = c2 + dir * run
 				inward = -dir
-				found = true
-			break
-	if not found:
-		print("SIERRA-AB: lake %s: no bank found" % best.get("id", "?"))
+				run_m = run
+	if best.is_empty():
+		print("SIERRA-AB: no open lake water found near the river")
 		return false
+	var lv2 := float(best["level"])
 	var eye := bank + inward * 6.0
-	var at := bank + inward * (best_run / 119.0 * rr * 1.2)
-	j["eye"] = [eye.x, lv + 3.0, eye.y]
-	j["at"] = [at.x, lv + 1.0, at.y]
+	var at := bank + inward * run_m
+	j["eye"] = [eye.x, lv2 + 3.0, eye.y]
+	j["at"] = [at.x, lv2 + 1.0, at.y]
+	if j.has("shore"):
+		var e2 := bank - inward * 3.0
+		var a2 := bank + inward * 14.0
+		j["eye"] = [e2.x, maxf(lv2, float(R.call("height_at", e2.x, e2.y))) + 2.2, e2.y]
+		j["at"] = [a2.x, lv2 - 1.5, a2.y]
+		j.erase("shore")
 	j["lake_id"] = str(best.get("id", ""))
-	print("SIERRA-AB: lake %s level %.1f, eye %s, at %s" % [j["lake_id"], lv, j["eye"], j["at"]])
+	print("SIERRA-AB: lake %s level %.1f, open water %.0f m (run %.0f m), eye %s, at %s" % [j["lake_id"], lv2, best_score, run_m, j["eye"], j["at"]])
 	return true
+
+
+## metres from p along dir while the ground stays under the level (8 m steps), up to cap
+func _wet_run(R: Object, p: Vector2, dir: Vector2, lv: float, cap: float) -> float:
+	var d := 0.0
+	while d < cap:
+		var q := p + dir * (d + 8.0)
+		if float(R.call("height_at", q.x, q.y)) >= lv - 0.3:
+			break
+		d += 8.0
+	return d
 
 
 func _place() -> void:
