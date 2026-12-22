@@ -12,9 +12,9 @@ RHO0 = 1.6 * 101325 * 0.029 / (8.314 * 288)      # 1.96 kg/m3
 ANGLE = 1.0                                      # degrees below the horizontal at 120 km
 HULL = 25000.0                                   # beta of the hull while it holds together
 FIRST, LAST = 70e3, 28e3                         # the hull comes apart between these heights, m
-FLOOR, REST = 2000.0, 4600.0                     # the ground over most of the track, and at the rest site, m
+FLOOR, REST = 2000.0, 1440.0                     # the ground over most of the track, and at the rest site, m
 MAIN = 15000.0                                   # beta of the main wreck, let go last
-SKID = 62.0                                      # km the main wreck ploughs over the flat plateau before it stops
+SKID = 44.0                                      # km the main wreck ploughs over the flat shelf before it stops
 
 
 def fly(s, beta, stop, dt=0.05):

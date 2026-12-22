@@ -2,112 +2,112 @@
  "model": "5.1",
  "track": {
   "start": [
-   1466.0,
-   1076.0
+   1464.0,
+   1490.0
   ],
   "end": [
-   1672.0,
-   1584.0
+   1752.0,
+   1104.0
   ],
-  "km": 1096,
-  "bearing": 158
+  "km": 963,
+  "bearing": 37
  },
  "sample_tally": {
   "sheet": {
-   "Slabfields": 949,
-   "Loom-Chasms": 380,
-   "Siphon Pits": 380
+   "Slabfields": 585,
+   "Siphon Pits": 370,
+   "Loom-Chasms": 590
   },
   "car": {
-   "Loom-Chasms": 392,
-   "Siphon Pits": 533,
-   "Slabfields": 1082
+   "Siphon Pits": 391,
+   "Loom-Chasms": 790,
+   "Slabfields": 655
   },
   "house": {
-   "Slabfields": 639,
-   "Siphon Pits": 507,
-   "Loom-Chasms": 353
+   "Slabfields": 357,
+   "Loom-Chasms": 649,
+   "Siphon Pits": 357
   },
   "tower": {
-   "Siphon Pits": 107,
-   "Slabfields": 53
+   "Loom-Chasms": 118,
+   "Slabfields": 39
   }
  },
  "wreck": {
   "id": "kf-wreck",
   "what": "the south end cap with about 5 km of barrel",
   "px": [
-   1672.0,
-   1584.0
+   1752.0,
+   1104.0
   ],
-  "ground_m": 4498,
+  "ground_m": 1449,
   "size_m": 6400,
   "km_short": 0,
-  "region": "Siphon Pits",
+  "region": "Loom-Chasms",
   "clear": true
  },
  "groove": {
   "id": "kf-groove",
   "touchdown": [
-   1660.4,
-   1555.3
+   1738.8,
+   1121.6
   ],
   "rest": [
-   1672.0,
-   1584.0
+   1752.0,
+   1104.0
   ],
-  "km": 62.0
+  "km": 44.0
  },
  "landmarks": [
   {
    "id": "kf-lattice-1",
    "what": "window lattice, a sheet of ribs and mullions",
    "px": [
-    1488.2,
-    1118.8
+    1475.9,
+    1466.5
    ],
-   "ground_m": 3164,
+   "ground_m": 2146,
    "size_m": 1800,
-   "km_short": 1000,
-   "region": "Loom-Chasms",
+   "km_short": 911,
+   "region": "Siphon Pits",
    "clear": true
   },
   {
    "id": "kf-lattice-2",
    "what": "window lattice, folded over a mesa edge",
    "px": [
-    1501.5,
-    1179.6
+    1497.3,
+    1455.3
    ],
-   "ground_m": 2456,
+   "ground_m": 2147,
    "size_m": 1400,
-   "km_short": 878,
-   "region": "Loom-Chasms",
+   "km_short": 868,
+   "region": "Siphon Pits",
    "clear": true
   },
   {
    "id": "kf-lattice-3",
    "what": "window lattice with three ring frames still in it",
    "px": [
-    1527.3,
-    1219.3
+    1517.9,
+    1412.7
    ],
-   "ground_m": 2161,
+   "ground_m": 2885,
    "size_m": 2200,
-   "km_short": 785,
-   "region": "Slabfields",
+   "km_short": 775,
+   "region": "Siphon Pits",
    "clear": true
   },
   {
    "id": "kf-terrace",
    "what": "a piece of terraced end cap, its fields still steps",
    "px": [
-    1553.7,
-    1301.5
+    1574.6,
+    1347.6
    ],
-   "ground_m": 2044,
+   "ground_m": 2110,
    "size_m": 700,
-   "km_short": 613,
+   "km_short": 603,
    "region": "Slabfields",
    "clear": true
   },
@@ -115,12 +115,12 @@
    "id": "kf-suntube-1",
    "what": "a length of the sun tube, 68 m through",
    "px": [
-    1572.1,
-    1332.4
+    1591.5,
+    1315.8
    ],
-   "ground_m": 1998,
+   "ground_m": 1933,
    "size_m": 1100,
-   "km_short": 541,
+   "km_short": 531,
    "region": "Slabfields",
    "clear": true
   },
@@ -128,52 +128,52 @@
    "id": "kf-valley",
    "what": "a slab of valley floor with a town grid on it",
    "px": [
-    1609.8,
-    1441.3
+    1665.1,
+    1227.1
    ],
-   "ground_m": 4565,
+   "ground_m": 771,
    "size_m": 1300,
-   "km_short": 311,
-   "region": "Siphon Pits",
+   "km_short": 301,
+   "region": "Loom-Chasms",
    "clear": true
   },
   {
    "id": "kf-dock",
    "what": "the north dock and its bearing ring",
    "px": [
-    1625.0,
-    1458.8
+    1672.2,
+    1205.1
    ],
-   "ground_m": 4454,
+   "ground_m": 1330,
    "size_m": 900,
-   "km_short": 267,
-   "region": "Siphon Pits",
+   "km_short": 258,
+   "region": "Loom-Chasms",
    "clear": true
   },
   {
    "id": "kf-suntube-2",
    "what": "the sun tube again, driven in like a spear",
    "px": [
-    1637.5,
-    1502.9
+    1703.5,
+    1171.5
    ],
-   "ground_m": 4575,
+   "ground_m": 270,
    "size_m": 1600,
-   "km_short": 176,
-   "region": "Siphon Pits",
+   "km_short": 166,
+   "region": "Loom-Chasms",
    "clear": true
   },
   {
    "id": "kf-north-cap",
    "what": "half the north end cap, a broken bowl",
    "px": [
-    1653.3,
-    1531.3
+    1719.6,
+    1143.3
    ],
-   "ground_m": 4570,
+   "ground_m": 321,
    "size_m": 3200,
-   "km_short": 112,
-   "region": "Siphon Pits",
+   "km_short": 102,
+   "region": "Loom-Chasms",
    "clear": true
   }
  ],
@@ -181,62 +181,62 @@
   {
    "id": "kf-tower-0",
    "px": [
-    1598.23,
-    1412.31
+    1646.33,
+    1252.05
    ],
    "size_m": 259,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-1",
    "px": [
-    1645.78,
-    1512.0
+    1706.97,
+    1159.73
    ],
    "size_m": 105,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-2",
    "px": [
-    1629.93,
-    1473.28
+    1682.06,
+    1193.35
    ],
    "size_m": 101,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-3",
    "px": [
-    1607.56,
-    1413.26
+    1642.31,
+    1243.58
    ],
    "size_m": 212,
-   "region": "Slabfields"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-4",
    "px": [
-    1606.45,
-    1420.57
+    1649.14,
+    1240.74
    ],
    "size_m": 61,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-5",
    "px": [
-    1645.57,
-    1522.09
+    1715.71,
+    1154.69
    ],
    "size_m": 61,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-6",
    "px": [
-    1587.68,
-    1370.69
+    1616.2,
+    1282.64
    ],
    "size_m": 138,
    "region": "Slabfields"
@@ -244,26 +244,26 @@
   {
    "id": "kf-tower-7",
    "px": [
-    1628.83,
-    1477.6
+    1686.33,
+    1192.06
    ],
    "size_m": 75,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-8",
    "px": [
-    1631.34,
-    1486.65
+    1692.77,
+    1185.22
    ],
    "size_m": 64,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-9",
    "px": [
-    1583.95,
-    1374.28
+    1621.2,
+    1283.96
    ],
    "size_m": 206,
    "region": "Slabfields"
@@ -271,17 +271,17 @@
   {
    "id": "kf-tower-10",
    "px": [
-    1604.27,
-    1435.81
+    1663.3,
+    1234.71
    ],
    "size_m": 99,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-11",
    "px": [
-    1576.43,
-    1358.92
+    1611.95,
+    1298.36
    ],
    "size_m": 100,
    "region": "Slabfields"
@@ -289,35 +289,35 @@
   {
    "id": "kf-tower-12",
    "px": [
-    1639.77,
-    1510.71
+    1708.98,
+    1165.55
    ],
    "size_m": 111,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-13",
    "px": [
-    1644.64,
-    1513.07
+    1708.47,
+    1160.16
    ],
    "size_m": 90,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-14",
    "px": [
-    1595.76,
-    1396.95
+    1634.48,
+    1262.12
    ],
    "size_m": 161,
-   "region": "Slabfields"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-15",
    "px": [
-    1565.07,
-    1310.84
+    1576.72,
+    1332.98
    ],
    "size_m": 232,
    "region": "Slabfields"
@@ -325,8 +325,8 @@
   {
    "id": "kf-tower-16",
    "px": [
-    1593.11,
-    1360.53
+    1604.7,
+    1283.26
    ],
    "size_m": 116,
    "region": "Slabfields"
@@ -334,62 +334,53 @@
   {
    "id": "kf-tower-17",
    "px": [
-    1649.23,
-    1534.1
+    1724.09,
+    1145.33
    ],
    "size_m": 68,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-18",
    "px": [
-    1647.37,
-    1524.02
+    1716.43,
+    1152.15
    ],
    "size_m": 150,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-19",
    "px": [
-    1632.09,
-    1486.72
+    1692.44,
+    1184.54
    ],
    "size_m": 68,
-   "region": "Siphon Pits"
-  },
-  {
-   "id": "kf-tower-20",
-   "px": [
-    1637.36,
-    1496.98
-   ],
-   "size_m": 84,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-21",
    "px": [
-    1634.46,
-    1495.92
+    1699.09,
+    1177.75
    ],
    "size_m": 132,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-22",
    "px": [
-    1653.38,
-    1537.56
+    1724.9,
+    1139.99
    ],
    "size_m": 84,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-23",
    "px": [
-    1581.47,
-    1371.47
+    1620.08,
+    1287.54
    ],
    "size_m": 117,
    "region": "Slabfields"
@@ -397,26 +388,26 @@
   {
    "id": "kf-tower-24",
    "px": [
-    1645.33,
-    1533.79
+    1725.84,
+    1148.83
    ],
    "size_m": 124,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-25",
    "px": [
-    1618.79,
-    1465.71
+    1681.36,
+    1206.8
    ],
    "size_m": 112,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-26",
    "px": [
-    1560.7,
-    1315.09
+    1582.62,
+    1334.52
    ],
    "size_m": 76,
    "region": "Slabfields"
@@ -424,8 +415,8 @@
   {
    "id": "kf-tower-27",
    "px": [
-    1571.04,
-    1333.66
+    1593.14,
+    1316.05
    ],
    "size_m": 64,
    "region": "Slabfields"
@@ -433,17 +424,17 @@
   {
    "id": "kf-tower-28",
    "px": [
-    1625.67,
-    1468.76
+    1680.4,
+    1199.34
    ],
    "size_m": 64,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-29",
    "px": [
-    1567.94,
-    1331.08
+    1592.54,
+    1320.04
    ],
    "size_m": 70,
    "region": "Slabfields"
@@ -451,26 +442,26 @@
   {
    "id": "kf-tower-30",
    "px": [
-    1603.92,
-    1429.3
+    1657.92,
+    1238.39
    ],
    "size_m": 136,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-31",
    "px": [
-    1610.11,
-    1444.66
+    1667.84,
+    1225.13
    ],
    "size_m": 61,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-32",
    "px": [
-    1576.3,
-    1338.01
+    1594.14,
+    1309.3
    ],
    "size_m": 222,
    "region": "Slabfields"
@@ -478,71 +469,71 @@
   {
    "id": "kf-tower-33",
    "px": [
-    1641.31,
-    1513.25
+    1710.36,
+    1162.91
    ],
    "size_m": 64,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-34",
    "px": [
-    1653.05,
-    1534.87
+    1722.77,
+    1141.67
    ],
    "size_m": 116,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-35",
    "px": [
-    1610.71,
-    1445.44
+    1668.2,
+    1224.21
    ],
    "size_m": 86,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-36",
    "px": [
-    1613.85,
-    1444.1
+    1665.43,
+    1222.22
    ],
    "size_m": 239,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-37",
    "px": [
-    1591.7,
-    1374.32
+    1617.21,
+    1277.32
    ],
    "size_m": 83,
-   "region": "Slabfields"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-38",
    "px": [
-    1650.53,
-    1511.29
+    1703.9,
+    1156.04
    ],
    "size_m": 197,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-39",
    "px": [
-    1589.37,
-    1401.23
+    1641.44,
+    1265.38
    ],
    "size_m": 139,
-   "region": "Slabfields"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-40",
    "px": [
-    1581.6,
-    1374.94
+    1622.98,
+    1285.64
    ],
    "size_m": 143,
    "region": "Slabfields"
@@ -550,8 +541,8 @@
   {
    "id": "kf-tower-41",
    "px": [
-    1563.79,
-    1317.62
+    1583.18,
+    1330.56
    ],
    "size_m": 79,
    "region": "Slabfields"
@@ -559,53 +550,53 @@
   {
    "id": "kf-tower-42",
    "px": [
-    1617.75,
-    1454.53
+    1672.33,
+    1213.49
    ],
    "size_m": 115,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-43",
    "px": [
-    1626.93,
-    1480.96
+    1690.19,
+    1191.94
    ],
    "size_m": 127,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-44",
    "px": [
-    1635.02,
-    1503.99
+    1705.7,
+    1173.09
    ],
    "size_m": 125,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-45",
    "px": [
-    1627.7,
-    1470.85
+    1681.14,
+    1196.52
    ],
    "size_m": 70,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-46",
    "px": [
-    1606.96,
-    1438.41
+    1664.14,
+    1231.07
    ],
    "size_m": 236,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-47",
    "px": [
-    1582.68,
-    1366.97
+    1615.61,
+    1288.84
    ],
    "size_m": 97,
    "region": "Slabfields"
@@ -613,8 +604,8 @@
   {
    "id": "kf-tower-48",
    "px": [
-    1560.29,
-    1318.46
+    1585.71,
+    1333.12
    ],
    "size_m": 75,
    "region": "Slabfields"
@@ -622,17 +613,17 @@
   {
    "id": "kf-tower-49",
    "px": [
-    1630.01,
-    1479.91
+    1687.69,
+    1189.85
    ],
    "size_m": 104,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-50",
    "px": [
-    1585.29,
-    1364.83
+    1612.42,
+    1287.71
    ],
    "size_m": 95,
    "region": "Slabfields"
@@ -640,8 +631,8 @@
   {
    "id": "kf-tower-51",
    "px": [
-    1564.43,
-    1309.54
+    1575.93,
+    1334.2
    ],
    "size_m": 180,
    "region": "Slabfields"
@@ -649,26 +640,26 @@
   {
    "id": "kf-tower-52",
    "px": [
-    1626.03,
-    1464.25
+    1676.36,
+    1201.37
    ],
    "size_m": 166,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-53",
    "px": [
-    1610.64,
-    1429.55
+    1654.64,
+    1232.5
    ],
    "size_m": 125,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-54",
    "px": [
-    1568.86,
-    1337.59
+    1597.63,
+    1315.88
    ],
    "size_m": 112,
    "region": "Slabfields"
@@ -676,62 +667,62 @@
   {
    "id": "kf-tower-55",
    "px": [
-    1590.9,
-    1390.53
+    1631.5,
+    1269.6
    ],
    "size_m": 61,
-   "region": "Slabfields"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-56",
    "px": [
-    1626.02,
-    1462.27
+    1674.67,
+    1202.4
    ],
    "size_m": 100,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-57",
    "px": [
-    1612.68,
-    1424.08
+    1648.91,
+    1233.59
    ],
    "size_m": 76,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-58",
    "px": [
-    1613.35,
-    1448.05
+    1669.07,
+    1220.61
    ],
    "size_m": 76,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-59",
    "px": [
-    1641.84,
-    1502.47
+    1700.86,
+    1168.04
    ],
    "size_m": 271,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-60",
    "px": [
-    1602.93,
-    1415.45
+    1646.58,
+    1246.41
    ],
    "size_m": 87,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-61",
    "px": [
-    1571.85,
-    1325.5
+    1585.74,
+    1319.59
    ],
    "size_m": 273,
    "region": "Slabfields"
@@ -739,44 +730,44 @@
   {
    "id": "kf-tower-62",
    "px": [
-    1594.46,
-    1394.98
+    1633.46,
+    1264.25
    ],
    "size_m": 69,
-   "region": "Slabfields"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-63",
    "px": [
-    1603.83,
-    1443.51
+    1670.12,
+    1231.1
    ],
    "size_m": 96,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-64",
    "px": [
-    1647.54,
-    1521.78
+    1714.42,
+    1153.16
    ],
    "size_m": 216,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-65",
    "px": [
-    1633.48,
-    1506.11
+    1708.31,
+    1173.31
    ],
    "size_m": 267,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-66",
    "px": [
-    1564.57,
-    1315.44
+    1580.91,
+    1331.03
    ],
    "size_m": 268,
    "region": "Slabfields"
@@ -784,143 +775,143 @@
   {
    "id": "kf-tower-67",
    "px": [
-    1582.64,
-    1381.33
+    1627.91,
+    1281.44
    ],
    "size_m": 64,
-   "region": "Slabfields"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-68",
    "px": [
-    1583.62,
-    1381.82
+    1627.83,
+    1280.34
    ],
    "size_m": 289,
-   "region": "Slabfields"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-69",
    "px": [
-    1633.64,
-    1481.51
+    1687.18,
+    1185.92
    ],
    "size_m": 74,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-70",
    "px": [
-    1649.87,
-    1534.85
+    1724.4,
+    1144.4
    ],
    "size_m": 86,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-71",
    "px": [
-    1628.57,
-    1470.3
+    1680.22,
+    1196.06
    ],
    "size_m": 114,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-72",
    "px": [
-    1632.35,
-    1484.3
+    1690.23,
+    1185.58
    ],
    "size_m": 81,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-73",
    "px": [
-    1651.46,
-    1510.94
+    1703.12,
+    1155.43
    ],
    "size_m": 159,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-74",
    "px": [
-    1640.9,
-    1534.62
+    1728.85,
+    1152.19
    ],
    "size_m": 271,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-75",
    "px": [
-    1600.95,
-    1410.23
+    1643.14,
+    1250.81
    ],
    "size_m": 66,
-   "region": "Slabfields"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-76",
    "px": [
-    1651.5,
-    1527.32
+    1717.12,
+    1146.91
    ],
    "size_m": 209,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-77",
    "px": [
-    1639.35,
-    1493.5
+    1694.48,
+    1174.82
    ],
    "size_m": 160,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-78",
    "px": [
-    1624.04,
-    1452.82
+    1667.61,
+    1208.98
    ],
    "size_m": 120,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-79",
    "px": [
-    1589.24,
-    1381.37
+    1624.52,
+    1275.77
    ],
    "size_m": 252,
-   "region": "Slabfields"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-80",
    "px": [
-    1625.06,
-    1471.4
+    1682.97,
+    1198.49
    ],
    "size_m": 73,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-81",
    "px": [
-    1632.04,
-    1474.04
+    1681.62,
+    1191.16
    ],
    "size_m": 67,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-82",
    "px": [
-    1566.04,
-    1312.76
+    1577.85,
+    1331.16
    ],
    "size_m": 83,
    "region": "Slabfields"
@@ -928,71 +919,71 @@
   {
    "id": "kf-tower-83",
    "px": [
-    1603.27,
-    1416.51
+    1647.32,
+    1245.56
    ],
    "size_m": 118,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-84",
    "px": [
-    1655.21,
-    1531.44
+    1718.72,
+    1141.6
    ],
    "size_m": 79,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-85",
    "px": [
-    1634.18,
-    1498.43
+    1701.38,
+    1176.69
    ],
    "size_m": 278,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-86",
    "px": [
-    1621.32,
-    1456.2
+    1671.91,
+    1209.56
    ],
    "size_m": 117,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-87",
    "px": [
-    1640.33,
-    1509.49
+    1707.65,
+    1165.69
    ],
    "size_m": 136,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-88",
    "px": [
-    1605.75,
-    1417.39
+    1646.78,
+    1242.99
    ],
    "size_m": 69,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-89",
    "px": [
-    1653.18,
-    1529.86
+    1718.41,
+    1144.16
    ],
    "size_m": 218,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-90",
    "px": [
-    1573.59,
-    1342.67
+    1599.52,
+    1309.2
    ],
    "size_m": 65,
    "region": "Slabfields"
@@ -1000,17 +991,17 @@
   {
    "id": "kf-tower-91",
    "px": [
-    1604.69,
-    1394.68
+    1627.91,
+    1255.66
    ],
    "size_m": 238,
-   "region": "Slabfields"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-92",
    "px": [
-    1573.53,
-    1329.27
+    1588.1,
+    1316.2
    ],
    "size_m": 148,
    "region": "Slabfields"
@@ -1018,8 +1009,8 @@
   {
    "id": "kf-tower-93",
    "px": [
-    1589.44,
-    1373.07
+    1617.31,
+    1279.9
    ],
    "size_m": 63,
    "region": "Slabfields"
@@ -1027,17 +1018,17 @@
   {
    "id": "kf-tower-94",
    "px": [
-    1631.44,
-    1489.75
+    1695.37,
+    1183.53
    ],
    "size_m": 86,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-95",
    "px": [
-    1581.59,
-    1359.24
+    1609.55,
+    1293.78
    ],
    "size_m": 113,
    "region": "Slabfields"
@@ -1045,53 +1036,53 @@
   {
    "id": "kf-tower-96",
    "px": [
-    1605.28,
-    1422.74
+    1651.6,
+    1240.62
    ],
    "size_m": 72,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-97",
    "px": [
-    1632.96,
-    1491.3
+    1695.91,
+    1181.42
    ],
    "size_m": 202,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-98",
    "px": [
-    1641.49,
-    1503.18
+    1701.65,
+    1167.97
    ],
    "size_m": 106,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-99",
    "px": [
-    1647.74,
-    1534.73
+    1725.4,
+    1146.29
    ],
    "size_m": 85,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-100",
    "px": [
-    1641.4,
-    1519.55
+    1715.7,
+    1159.57
    ],
    "size_m": 62,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-101",
    "px": [
-    1566.99,
-    1308.73
+    1573.92,
+    1332.43
    ],
    "size_m": 81,
    "region": "Slabfields"
@@ -1099,62 +1090,62 @@
   {
    "id": "kf-tower-102",
    "px": [
-    1632.56,
-    1500.61
+    1704.08,
+    1176.94
    ],
    "size_m": 88,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-103",
    "px": [
-    1617.78,
-    1441.61
+    1661.26,
+    1220.15
    ],
    "size_m": 64,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-104",
    "px": [
-    1618.13,
-    1456.54
+    1673.86,
+    1212.12
    ],
    "size_m": 112,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-105",
    "px": [
-    1613.02,
-    1457.66
+    1677.46,
+    1215.9
    ],
    "size_m": 142,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-106",
    "px": [
-    1647.5,
-    1513.24
+    1707.14,
+    1157.63
    ],
    "size_m": 177,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-107",
    "px": [
-    1648.21,
-    1528.9
+    1720.17,
+    1148.9
    ],
    "size_m": 66,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-108",
    "px": [
-    1585.18,
-    1359.2
+    1607.67,
+    1290.72
    ],
    "size_m": 230,
    "region": "Slabfields"
@@ -1162,71 +1153,71 @@
   {
    "id": "kf-tower-109",
    "px": [
-    1609.95,
-    1438.78
+    1662.9,
+    1228.31
    ],
    "size_m": 68,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-110",
    "px": [
-    1635.82,
-    1484.37
+    1688.5,
+    1182.57
    ],
    "size_m": 60,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-111",
    "px": [
-    1627.09,
-    1470.04
+    1680.77,
+    1197.46
    ],
    "size_m": 294,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-112",
    "px": [
-    1647.89,
-    1518.81
+    1711.71,
+    1154.4
    ],
    "size_m": 108,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-113",
    "px": [
-    1637.77,
-    1506.6
+    1706.5,
+    1169.38
    ],
    "size_m": 67,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-114",
    "px": [
-    1590.03,
-    1387.24
+    1629.13,
+    1272.05
    ],
    "size_m": 62,
-   "region": "Slabfields"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-115",
    "px": [
-    1593.99,
-    1397.69
+    1636.02,
+    1263.25
    ],
    "size_m": 64,
-   "region": "Slabfields"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-116",
    "px": [
-    1578.28,
-    1363.7
+    1615.09,
+    1294.3
    ],
    "size_m": 127,
    "region": "Slabfields"
@@ -1234,26 +1225,26 @@
   {
    "id": "kf-tower-117",
    "px": [
-    1643.31,
-    1511.29
+    1707.64,
+    1162.21
    ],
    "size_m": 64,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-118",
    "px": [
-    1614.0,
-    1428.93
+    1652.37,
+    1229.95
    ],
    "size_m": 79,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-119",
    "px": [
-    1568.38,
-    1338.75
+    1598.88,
+    1315.69
    ],
    "size_m": 197,
    "region": "Slabfields"
@@ -1261,8 +1252,8 @@
   {
    "id": "kf-tower-120",
    "px": [
-    1587.85,
-    1375.85
+    1620.53,
+    1279.82
    ],
    "size_m": 73,
    "region": "Slabfields"
@@ -1270,53 +1261,53 @@
   {
    "id": "kf-tower-121",
    "px": [
-    1600.86,
-    1432.67
+    1662.38,
+    1239.26
    ],
    "size_m": 113,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-122",
    "px": [
-    1630.11,
-    1479.27
+    1687.09,
+    1190.09
    ],
    "size_m": 67,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-123",
    "px": [
-    1634.03,
-    1496.84
+    1700.09,
+    1177.64
    ],
    "size_m": 243,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-124",
    "px": [
-    1654.41,
-    1527.17
+    1715.48,
+    1144.5
    ],
    "size_m": 166,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-125",
    "px": [
-    1649.44,
-    1529.16
+    1719.76,
+    1147.72
    ],
    "size_m": 251,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-126",
    "px": [
-    1581.72,
-    1359.83
+    1610.0,
+    1293.36
    ],
    "size_m": 275,
    "region": "Slabfields"
@@ -1324,26 +1315,26 @@
   {
    "id": "kf-tower-127",
    "px": [
-    1624.52,
-    1491.76
+    1700.67,
+    1188.41
    ],
    "size_m": 62,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-128",
    "px": [
-    1649.12,
-    1525.07
+    1716.42,
+    1150.11
    ],
    "size_m": 60,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-129",
    "px": [
-    1565.4,
-    1327.36
+    1590.68,
+    1324.14
    ],
    "size_m": 171,
    "region": "Slabfields"
@@ -1351,35 +1342,26 @@
   {
    "id": "kf-tower-130",
    "px": [
-    1641.08,
-    1515.68
+    1712.56,
+    1161.85
    ],
    "size_m": 177,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-131",
    "px": [
-    1563.98,
-    1337.26
+    1599.88,
+    1320.22
    ],
    "size_m": 229,
    "region": "Slabfields"
   },
   {
-   "id": "kf-tower-132",
-   "px": [
-    1636.36,
-    1496.16
-   ],
-   "size_m": 109,
-   "region": "Siphon Pits"
-  },
-  {
    "id": "kf-tower-133",
    "px": [
-    1570.71,
-    1346.02
+    1603.88,
+    1309.93
    ],
    "size_m": 65,
    "region": "Slabfields"
@@ -1387,17 +1369,17 @@
   {
    "id": "kf-tower-134",
    "px": [
-    1641.29,
-    1506.04
+    1704.19,
+    1166.66
    ],
    "size_m": 143,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-135",
    "px": [
-    1568.14,
-    1332.06
+    1593.28,
+    1319.36
    ],
    "size_m": 67,
    "region": "Slabfields"
@@ -1405,62 +1387,62 @@
   {
    "id": "kf-tower-136",
    "px": [
-    1594.02,
-    1396.81
+    1635.26,
+    1263.69
    ],
    "size_m": 75,
-   "region": "Slabfields"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-137",
    "px": [
-    1640.44,
-    1520.66
+    1717.15,
+    1159.82
    ],
    "size_m": 150,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-138",
    "px": [
-    1607.3,
-    1433.33
+    1659.62,
+    1233.4
    ],
    "size_m": 134,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-139",
    "px": [
-    1637.6,
-    1501.15
+    1701.93,
+    1172.36
    ],
    "size_m": 80,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-140",
    "px": [
-    1643.29,
-    1533.86
+    1726.96,
+    1150.55
    ],
    "size_m": 145,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-141",
    "px": [
-    1626.37,
-    1479.37
+    1689.12,
+    1193.25
    ],
    "size_m": 192,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-142",
    "px": [
-    1585.6,
-    1359.82
+    1607.97,
+    1290.05
    ],
    "size_m": 221,
    "region": "Slabfields"
@@ -1468,35 +1450,35 @@
   {
    "id": "kf-tower-143",
    "px": [
-    1633.95,
-    1477.09
+    1683.24,
+    1187.94
    ],
    "size_m": 261,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-144",
    "px": [
-    1649.3,
-    1530.64
+    1721.09,
+    1147.07
    ],
    "size_m": 101,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-145",
    "px": [
-    1629.7,
-    1485.09
+    1692.28,
+    1187.43
    ],
    "size_m": 61,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-146",
    "px": [
-    1568.25,
-    1341.92
+    1601.65,
+    1314.16
    ],
    "size_m": 288,
    "region": "Slabfields"
@@ -1504,8 +1486,8 @@
   {
    "id": "kf-tower-147",
    "px": [
-    1570.07,
-    1333.42
+    1593.45,
+    1317.01
    ],
    "size_m": 60,
    "region": "Slabfields"
@@ -1513,17 +1495,17 @@
   {
    "id": "kf-tower-148",
    "px": [
-    1632.55,
-    1489.38
+    1694.47,
+    1182.77
    ],
    "size_m": 66,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-149",
    "px": [
-    1566.33,
-    1344.76
+    1605.08,
+    1314.33
    ],
    "size_m": 97,
    "region": "Slabfields"
@@ -1531,35 +1513,35 @@
   {
    "id": "kf-tower-150",
    "px": [
-    1641.17,
-    1501.55
+    1700.42,
+    1169.09
    ],
    "size_m": 132,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-151",
    "px": [
-    1625.65,
-    1467.12
+    1679.01,
+    1200.21
    ],
    "size_m": 93,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-152",
    "px": [
-    1648.51,
-    1518.82
+    1711.39,
+    1153.87
    ],
    "size_m": 82,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-153",
    "px": [
-    1571.7,
-    1327.4
+    1587.45,
+    1318.73
    ],
    "size_m": 77,
    "region": "Slabfields"
@@ -1567,56 +1549,47 @@
   {
    "id": "kf-tower-154",
    "px": [
-    1613.12,
-    1466.39
+    1684.87,
+    1211.3
    ],
    "size_m": 82,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-155",
    "px": [
-    1622.29,
-    1466.49
+    1680.22,
+    1203.41
    ],
    "size_m": 132,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-156",
    "px": [
-    1604.87,
-    1415.85
+    1645.92,
+    1244.54
    ],
    "size_m": 170,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-157",
    "px": [
-    1658.72,
-    1536.36
+    1721.11,
+    1136.05
    ],
    "size_m": 81,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   },
   {
    "id": "kf-tower-158",
    "px": [
-    1643.07,
-    1517.5
+    1713.07,
+    1159.21
    ],
    "size_m": 257,
-   "region": "Siphon Pits"
-  },
-  {
-   "id": "kf-tower-159",
-   "px": [
-    1635.7,
-    1495.57
-   ],
-   "size_m": 60,
-   "region": "Siphon Pits"
+   "region": "Loom-Chasms"
   }
  ]
 }

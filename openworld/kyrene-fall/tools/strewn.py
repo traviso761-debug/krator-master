@@ -16,18 +16,20 @@ import entry                                      # noqa: E402
 from smodel import page                           # noqa: E402
 
 KM = 2.0                                          # km per map px
-START, END = (1466.0, 1076.0), (1672.0, 1584.0)   # the basin's NW corner; the wreck, under the SE wall
+START, END = (1464.0, 1490.0), (1752.0, 1104.0)   # the Siphon Pits' SW corner; the wreck, on the NE shelf under the east wall
 REGIONS = {'rmvraoas90co7': 'Loom-Chasms', 'rmvmidbasin101': 'Slabfields', 'rmvra9zogfm9t': 'Siphon Pits'}
 PINS = {'Spindle Fan': (1561, 1140), 'Darling': (1582, 1341), 'Ostrukh-on-Water': (1516, 1471), 'Pit-Head 04': (1687, 1555),
         'Siphon Maar Works': (1678, 1542)}
-KEEP_OFF = 4.0                                    # km: no drawn piece this close to a pin
+STATIONS = {'the Loom': (1664, 1161), 'Mount Caelum': (1622, 1166), 'the White Loom': (1697, 1176), 'Pits terraces': (1519, 1453),
+            'Pits scarp': (1559, 1457), 'Pits polynya': (1520, 1465)}
+KEEP_OFF = 4.0                                    # km: no drawn piece this close to a pin or a built station
 #        class    beta  count  size m       cross-track sigma km  colour
 CLASSES = [('sheet', 150, 2600, (2, 12), 26, (150, 170, 190)),      # drawn sample; in the world, a density
            ('car', 600, 2600, (3, 8), 19, (222, 196, 120)),         # drawn sample; in the world, a density
            ('house', 2000, 1500, (8, 40), 13, (240, 150, 60)),
            ('tower', 7000, 160, (60, 300), 8, (226, 60, 40))]
 #          id          what                                                     beta   let go km  size m  cross km
-LANDMARKS = [('lattice-1', 'window lattice, a sheet of ribs and mullions',        420,  56, 1800,  9),
+LANDMARKS = [('lattice-1', 'window lattice, a sheet of ribs and mullions',        420,  54, 1800,  9),
              ('lattice-2', 'window lattice, folded over a mesa edge',             560,  54, 1400, -12),
              ('lattice-3', 'window lattice with three ring frames still in it',   800,  53, 2200,  6),
              ('terrace',   'a piece of terraced end cap, its fields still steps', 2600, 55, 700, -7),
@@ -74,7 +76,7 @@ def main():
     at = lambda short, cross: (END[0] - u[0] * short / KM + u[1] * cross / KM, END[1] - u[1] * short / KM - u[0] * cross / KM)
     ground = lambda p: float(E[int(round(p[1])), int(round(p[0]))])
     region = lambda p: next((n for n, q in polys.items() if inside(p, q)), None)
-    clear = lambda p: all(math.hypot(p[0] - q[0], p[1] - q[1]) * KM >= KEEP_OFF for q in PINS.values())
+    clear = lambda p: all(math.hypot(p[0] - q[0], p[1] - q[1]) * KM >= KEEP_OFF for q in [*PINS.values(), *STATIONS.values()])
     touch = entry.main_touch()
     alts = np.linspace(entry.LAST, entry.FIRST, 29)
     pieces, tally = [], {}
