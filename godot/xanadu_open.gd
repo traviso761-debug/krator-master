@@ -1653,6 +1653,8 @@ func _wind_water() -> void:
 		if region != null and region.get("water_clear") == true and m.get_shader_parameter("clear_look") != true:
 			KWaterBake.clear_material(m, 2.0)
 		m.set_shader_parameter("bk_amp", amp)
+		# the Sierra pass's baked waves (KWaterBake.sierra_material) grow with the same wind: 0.74x at the default breeze
+		m.set_shader_parameter("waves_gain", clampf(0.35 + 0.45 * w.length(), 0.3, 1.5))
 		m.set_shader_parameter("bk_env_size", 60.0)
 		m.set_shader_parameter("bk_drift", w * WATER_DRIFT)
 	stats["water_chop"] = snappedf(amp, 0.001)

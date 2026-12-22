@@ -1,0 +1,199 @@
+// THE SIERRA PASS (2026-12-21, the owner: "do 1-3" of godot/ADDON-EVAL-SIERRA-WATER.md): three opt-in layers for water_still and
+// water_flow, each off at its zero default, so a material that never sets them draws as before.
+// Formulas and constants after "Sierra Water" by Rehan (MIT licence, https://patch.gg/rehan/sierra-water, src/optics.js,
+// src/spectrum.js, src/caustics.js); the notice is in godot/THIRD_PARTY_NOTICES.md. Written for Godot; not Sierra's code.
+//   ssr_k   (W1) the land, trees and towns mirrored in the water: a ray marched from the surface against the depth buffer,
+//           its colour read from the screen behind the water, faded by Fresnel, the screen's edge and how sure the hit is;
+//           where it hits, the sky's reflection (the radiance map, through SPECULAR) gives way to it. Where it finds nothing
+//           (off screen, the sky, behind the camera) the sky stays.
+//   glint_k (W2) the sun's glitter: the lobe widened with distance (Sierra's alpha .028 by 8-50 m) and by how much the normal
+//           turns across a pixel (Toksvig), stretched along the wind (Sierra's 1.21:1), and the old 0.15 metal let go.
+//   waves_k (W3) a lake's wind waves from Sierra's two-band spectrum, baked to a looping slope array (tools/bake_lake_waves.py),
+//           turned to Atmos's wind; waves_caustic_k: caustics on the bed from the same waves' curvature (the Jacobian of the
+//           refracted sun's map, 1/|det(I - c d H)|, regularised), in place of the tiled caustic texture.
+#ifndef K_WATER_SIERRA
+#define K_WATER_SIERRA
+#include "res://shaders/atmos_waves.gdshaderinc"
+
+global uniform vec2 atm_wind;   // (water shaders do not include atmos.gdshaderinc, which declares it too)
+
+uniform float ssr_k = 0.0;
+uniform float ssr_far = 320.0;        // m: the march's reach
+uniform float ssr_gain = 1.0;
+uniform float glint_k = 0.0;
+uniform float waves_k = 0.0;
+uniform float waves_gain = 1.0;
+uniform float waves_caustic_k = 0.0;
+uniform float waves_caustic_h = 1.0;  // the curvature's gain (art)
+uniform sampler2DArray wave_tex : filter_linear_mipmap, repeat_enable;
+uniform sampler2DArray wave_curv : filter_linear_mipmap, repeat_enable;
+uniform vec4 wave_scale = vec4(32.0, 6.4, 0.324, 0.204);   // the bands' tiles (m) and slope ranges (lake_waves.json)
+uniform float wave_hmax = 4.556;                           // the short band's curvature range (1/m)
+uniform float wave_loop = 8.0;                             // s
+
+// Sierra's filmFresnel (optics.js:201-221): the unpolarised dielectric reflectance of water (n = 1.333), not Schlick's
+float ws_fresnel(float v) {
+	v = clamp(v, 0.0, 1.0);
+	float t = sqrt(0.43722 + 0.56278 * v * v);
+	float rs = (v - 1.333 * t) / (v + 1.333 * t);
+	float rp = (t - 1.333 * v) / (t + 1.333 * v);
+	return 0.5 * (rs * rs + rp * rp);
+}
+
+// W1: the reflected ray from a surface point `pos` (view space) with normal `vn` (view space), marched in up to 24
+// growing steps against the depth buffer, then halved 5 times onto the crossing. Returns the colour behind the hit and how
+// far to trust it (0: no hit). P / IP the projection and its inverse, IV the inverse view (for the world's up)
+vec4 ws_ssr(sampler2D dtex, sampler2D stex, mat4 P, mat4 IP, mat4 IV, vec3 pos, vec3 vn, float rough) {
+	vec3 V = normalize(pos);
+	vec3 R = reflect(V, vn);
+	float up = (IV * vec4(R, 0.0)).y;
+	// a ray toward the camera leaves the screen at once; one bent down into the water finds the bed, not a reflection
+	float trust = (1.0 - smoothstep(-0.05, 0.35, R.z)) * smoothstep(-0.02, 0.04, up);
+	if (trust <= 0.0) {
+		return vec4(0.0);
+	}
+	float dist = length(pos);
+	float t0 = 0.35 + 0.012 * dist;
+	float grow = pow(max(ssr_far / t0, 2.0), 1.0 / 24.0);
+	float t = t0;
+	float t_prev = 0.0;
+	bool hit = false;
+	vec2 uv = vec2(0.0);
+	for (int i = 0; i < 24; i++) {
+		vec3 p = pos + R * t;
+		vec4 c = P * vec4(p, 1.0);
+		if (c.w <= 0.0) {
+			break;
+		}
+		uv = c.xy / c.w * 0.5 + 0.5;
+		if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) {
+			break;
+		}
+		float d = textureLod(dtex, uv, 0.0).r;
+		if (d > 0.0) {
+			vec4 s = IP * vec4(uv * 2.0 - 1.0, d, 1.0);
+			float behind = s.z / s.w - p.z;   // > 0: the ray has passed behind what the screen shows there
+			if (behind > 0.0 && behind < max(1.2, (t - t_prev) * 2.5)) {
+				hit = true;
+				break;
+			}
+		}
+		t_prev = t;
+		t *= grow;
+	}
+	if (!hit) {
+		return vec4(0.0);
+	}
+	float a = t_prev;
+	float b = t;
+	for (int j = 0; j < 5; j++) {
+		float m = 0.5 * (a + b);
+		vec3 p = pos + R * m;
+		vec4 c = P * vec4(p, 1.0);
+		vec2 u2 = c.xy / c.w * 0.5 + 0.5;
+		float d = textureLod(dtex, u2, 0.0).r;
+		vec4 s = IP * vec4(u2 * 2.0 - 1.0, d, 1.0);
+		if (d > 0.0 && s.z / s.w - p.z > 0.0) {
+			b = m;
+			uv = u2;
+		} else {
+			a = m;
+		}
+	}
+	vec2 e = min(uv, 1.0 - uv);
+	trust *= smoothstep(0.0, 0.06, e.x) * smoothstep(0.0, 0.05, e.y);
+	trust *= 1.0 - smoothstep(ssr_far * 0.7, ssr_far, b);
+	// a rough surface and a long ray blur what is mirrored (the screen's mipmaps, as Sierra's footprint mip)
+	float lod = clamp(rough * 10.0 + log2(1.0 + b * 0.02), 0.0, 4.0);
+	return vec4(textureLod(stex, uv, lod).rgb, trust);
+}
+
+// W2: the roughness for the sun's glitter: Sierra's alpha = .009 + .014 rough + .028 smoothstep(8, 50, d) on top of the
+// material's, plus the normal's turn across the pixel (Toksvig; dn = fwidth(vn), taken in fragment()). In and out as
+// perceptual roughness (Godot's ROUGHNESS)
+float ws_glint_rough(float rough, vec3 dn, float dist) {
+	float a = rough * rough + glint_k * (0.028 * smoothstep(8.0, 50.0, dist) + 0.35 * dot(dn, dn));
+	return clamp(sqrt(a), 0.0, 0.6);
+}
+
+// the wind's direction on the water (unit, world xz)
+vec2 ws_wind_dir() {
+	return length(atm_wind) > 1e-3 ? normalize(atm_wind) : vec2(1.0, 0.0);
+}
+
+// W3: the baked field read with its heading along +x (sx, sz signs for the wind's quadrant) or along +z (axes swapped),
+// the two blended so their variance holds, between the loop's two frames about now. Tiles of 32 / 6.4 m divide the
+// floating origin's 64 m, so a rebase leaves the pattern where it was
+float ws_frame(out float f0, out float f1) {
+	float L = float(textureSize(wave_tex, 0).z);
+	float f = fract(atm_wave_t / wave_loop) * L;
+	f0 = floor(f);
+	f1 = mod(f0 + 1.0, L);
+	return f - f0;
+}
+
+vec4 ws_read(sampler2DArray tx, vec2 q, float f0, float f1, float fa) {
+	return mix(texture(tx, vec3(q, f0)), texture(tx, vec3(q, f1)), fa);
+}
+
+// the waves' slope (dh/dx, dh/dz) at world xz p
+vec2 ws_wave_slope(vec2 p) {
+	float f0;
+	float f1;
+	float fa = ws_frame(f0, f1);
+	vec2 w = ws_wind_dir();
+	float sx = w.x < 0.0 ? -1.0 : 1.0;
+	float sz = w.y < 0.0 ? -1.0 : 1.0;
+	float wx = w.x * w.x;
+	// heading +-x: read at (sx x, z), the slope back (sx s.x, s.y); heading +-z: read at (sz z, x), back (s.y, sz s.x)
+	vec2 qa = vec2(sx * p.x, p.y);
+	vec2 qb = vec2(sz * p.y, p.x);
+	vec2 s = vec2(0.0);
+	if (wx > 0.02) {
+		vec4 l = ws_read(wave_tex, qa / wave_scale.x, f0, f1, fa);
+		vec4 h = ws_read(wave_tex, qa / wave_scale.y, f0, f1, fa);
+		vec2 sa = (l.rg * 2.0 - 1.0) * wave_scale.z + (h.ba * 2.0 - 1.0) * wave_scale.w;
+		s += sqrt(wx) * vec2(sx * sa.x, sa.y);
+	}
+	if (wx < 0.98) {
+		vec4 l = ws_read(wave_tex, qb / wave_scale.x, f0, f1, fa);
+		vec4 h = ws_read(wave_tex, qb / wave_scale.y, f0, f1, fa);
+		vec2 sb = (l.rg * 2.0 - 1.0) * wave_scale.z + (h.ba * 2.0 - 1.0) * wave_scale.w;
+		s += sqrt(1.0 - wx) * vec2(sb.y, sz * sb.x);
+	}
+	return s * waves_gain;
+}
+
+// the short band's curvature (hxx, hzz, hxz) at world xz p, turned as ws_wave_slope turns the slope
+vec3 ws_wave_hess(vec2 p) {
+	float f0;
+	float f1;
+	float fa = ws_frame(f0, f1);
+	vec2 w = ws_wind_dir();
+	float sx = w.x < 0.0 ? -1.0 : 1.0;
+	float sz = w.y < 0.0 ? -1.0 : 1.0;
+	float wx = w.x * w.x;
+	vec3 H = vec3(0.0);
+	if (wx > 0.02) {
+		vec3 a = (ws_read(wave_curv, vec2(sx * p.x, p.y) / wave_scale.y, f0, f1, fa).rgb * 2.0 - 1.0) * wave_hmax;
+		H += sqrt(wx) * vec3(a.x, a.y, sx * a.z);
+	}
+	if (wx < 0.98) {
+		vec3 b = (ws_read(wave_curv, vec2(sz * p.y, p.x) / wave_scale.y, f0, f1, fa).rgb * 2.0 - 1.0) * wave_hmax;
+		H += sqrt(1.0 - wx) * vec3(b.y, b.x, sz * b.z);
+	}
+	return H * waves_gain;
+}
+
+// the caustic's brightening of the bed at world xz p under `depth` m of water: the sun's rays bent by the waves converge
+// and spread as 1 / |det(I - c d H)|, c = 1 - 1/n; regularised (Sierra's det(A'A + s^2 I)) and kept to [0.25, 4]
+float ws_caustic(vec2 p, float depth) {
+	vec3 H = ws_wave_hess(p) * waves_caustic_h;
+	float cd = 0.25 * depth;
+	float a = 1.0 - cd * H.x;
+	float d = 1.0 - cd * H.y;
+	float b = -cd * H.z;
+	float det = a * d - b * b;
+	return clamp(1.0 / sqrt(det * det + 0.04), 0.25, 4.0);
+}
+#endif

@@ -786,8 +786,93 @@ static func vary_material(sm: ShaderMaterial, k := 1.0) -> void:
 	sm.set_shader_parameter("vary_k", k)
 
 
+## THE SIERRA PASS (2026-12-21, the owner: "do 1-3" of godot/ADDON-EVAL-SIERRA-WATER.md; after Sierra Water by Rehan, MIT,
+## godot/THIRD_PARTY_NOTICES.md): lib/water_sierra.gdshaderinc's three layers on a water_flow or water_still material, each off
+## in the shaders until set here. On wherever the clear look goes:
+##   ssr_k    the shore, trees and towns mirrored (a march against the depth buffer; the sky where it finds nothing)  --no-water-ssr
+##   glint_k  the sun's glitter: the lobe widened with distance, stretched along the wind, the old metal let go       --no-water-glint
+##   waves_k  a lake's wind waves from Sierra's spectrum (tools/bake_lake_waves.py), with their caustics (water_still) --no-lake-waves
+## --no-sierra-water: all three off
+const WAVES_PATH := "res://shaders/tex/lake_waves.png"
+const WAVES_CURV_PATH := "res://shaders/tex/lake_waves_curv.png"
+const WAVES_META_PATH := "res://shaders/tex/lake_waves.json"
+static var _waves: Array = []   # [slopes Texture2DArray, curvature Texture2DArray, meta Dictionary]
+
+
+static func _sierra_off(flag: String) -> bool:
+	var ua := OS.get_cmdline_user_args()
+	return ua.has("--no-sierra-water") or ua.has(flag)
+
+
+static func ssr_on() -> bool:
+	return not _sierra_off("--no-water-ssr")
+
+
+static func glint_on() -> bool:
+	return not _sierra_off("--no-water-glint")
+
+
+static func waves_on() -> bool:
+	return not _sierra_off("--no-lake-waves")
+
+
+## the baked waves (tools/bake_lake_waves.py): each atlas cut into its frames, each frame with its mipmaps (the shader's
+## footprint filter), as one Texture2DArray; read straight from the files (no import), once. [] when a file is missing
+static func lake_waves() -> Array:
+	if _waves.is_empty():
+		var meta: Variant = JSON.parse_string(FileAccess.get_file_as_string(WAVES_META_PATH))
+		if not (meta is Dictionary):
+			return []
+		var a := _atlas_array(WAVES_PATH, meta)
+		var b := _atlas_array(WAVES_CURV_PATH, meta)
+		if a == null or b == null:
+			return []
+		_waves = [a, b, meta]
+	return _waves
+
+
+static func _atlas_array(path: String, meta: Dictionary) -> Texture2DArray:
+	var img := Image.load_from_file(ProjectSettings.globalize_path(path))
+	if img == null or img.is_empty():
+		return null
+	img.convert(Image.FORMAT_RGBA8)
+	var n := int(meta["n"])
+	var g := int(meta["grid"])
+	var imgs: Array[Image] = []
+	for f in int(meta["frames"]):
+		var sub := img.get_region(Rect2i((f % g) * n, floori(float(f) / float(g)) * n, n, n))
+		sub.generate_mipmaps()
+		imgs.append(sub)
+	var arr := Texture2DArray.new()
+	if arr.create_from_images(imgs) != OK:
+		return null
+	return arr
+
+
+static func sierra_material(sm: ShaderMaterial) -> void:
+	if sm == null or sm.shader == null:
+		return
+	if ssr_on():
+		sm.set_shader_parameter("ssr_k", 1.0)
+	if glint_on():
+		sm.set_shader_parameter("glint_k", 1.0)
+	if waves_on() and sm.shader.resource_path.ends_with("water_still.gdshader"):
+		var W := lake_waves()
+		if not W.is_empty():
+			var meta: Dictionary = W[2]
+			var bands: Array = meta["bands"]
+			sm.set_shader_parameter("wave_tex", W[0])
+			sm.set_shader_parameter("wave_curv", W[1])
+			sm.set_shader_parameter("wave_scale", Vector4(float(bands[0]["tile"]), float(bands[1]["tile"]), float(bands[0]["smax"]), float(bands[1]["smax"])))
+			sm.set_shader_parameter("wave_hmax", float(bands[1]["hmax"]))
+			sm.set_shader_parameter("wave_loop", float(meta["loop_s"]))
+			sm.set_shader_parameter("waves_k", 1.0)
+			sm.set_shader_parameter("waves_caustic_k", 1.0)
+
+
 static func clear_material(sm: ShaderMaterial, clarity := 3.0) -> void:
 	vary_material(sm)   # the varied ripple goes with it (its own flag)
+	sierra_material(sm)   # and the Sierra pass (its own flags)
 	if sm == null or not clear_on():
 		return
 	var ct := caustic_texture()

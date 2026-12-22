@@ -14,6 +14,9 @@ render_mode blend_mix, cull_disabled, depth_draw_opaque;
 #include "res://shaders/kcolour.gdshaderinc"
 #include "res://shaders/lib/water_kinds.gdshaderinc"
 #include "res://shaders/lib/water_breakup.gdshaderinc"
+// THE SIERRA PASS (2026-12-21; after Sierra Water by Rehan, MIT: godot/THIRD_PARTY_NOTICES.md): ssr_k the banks mirrored, glint_k
+// the sun's glitter (lib/water_sierra; the lake waves are water_still's alone). Both 0 here: KWaterBake.sierra_material
+#include "res://shaders/lib/water_sierra.gdshaderinc"
 
 uniform vec3 shallow = vec3(0.16, 0.32, 0.26);   // linear
 uniform vec3 deep = vec3(0.012, 0.05, 0.058);
@@ -172,9 +175,9 @@ void fragment() {
 	float edge_fade = smoothstep(-margin, 0.25, v_f.w) * k;
 	ALPHA = transparent ? clamp(mix(0.84, 0.98, max(fresnel, smoothstep(0.15, 3.2, w_depth))) * edge_fade, 0.0, 1.0) : 1.0;
 	float rough_aa = sqrt(roughness * roughness + clamp(n4.w * 1.85, 0.0, 0.18));
-	ROUGHNESS = mix(rough_aa, 0.82, fk);
-	METALLIC = metal * (1.0 - fk * 0.8);
-	SPECULAR = mix(0.52, 0.92, fresnel) * (1.0 - fk * 0.6);
+	float rough_o = mix(rough_aa, 0.82, fk);
+	float metal_o = metal * (1.0 - fk * 0.8);
+	float spec_o = mix(0.52, 0.92, fresnel) * (1.0 - fk * 0.6);
 	if (clear_look) {
 		float rd = texture(depth_tex, refr_uv).r;
 		vec4 ub = INV_PROJECTION_MATRIX * vec4(refr_uv * 2.0 - 1.0, rd, 1.0);
@@ -201,5 +204,26 @@ void fragment() {
 		EMISSION = (bed_c * tr3 + tint * (1.0 - tr3) * glow) * (1.0 - fresnel) * (1.0 - fk);
 		ALPHA = clamp(edge_fade, 0.0, 1.0);
 	}
+	// W2: the sun's glitter (lib/water_sierra), the metal let go
+	if (glint_k > 0.0) {
+		rough_o = mix(rough_o, ws_glint_rough(rough_o, fwidth(vn), frag_z), 1.0 - fk);
+		vec2 wd = ws_wind_dir();
+		vec3 tw = (VIEW_MATRIX * vec4(wd.x, 0.0, wd.y, 0.0)).xyz;
+		TANGENT = normalize(tw - vn * dot(tw, vn) + vec3(1e-5));
+		BINORMAL = cross(vn, TANGENT);
+		ANISOTROPY = 0.2 * glint_k * (1.0 - fk);
+		metal_o *= 1.0 - glint_k;
+	}
+	// W1: the banks mirrored where the march hits; the sky's reflection let go there
+	if (ssr_k > 0.0) {
+		vec4 rf = ws_ssr(depth_tex, screen_tex, PROJECTION_MATRIX, INV_PROJECTION_MATRIX, INV_VIEW_MATRIX, VERTEX, vn, rough_o);
+		float h = rf.a * ssr_k * (1.0 - fk);
+		EMISSION += rf.rgb * ws_fresnel(ndv) * h * ssr_gain;
+		spec_o *= pow(1.0 - h, 4.0);
+		metal_o *= 1.0 - h;
+	}
+	ROUGHNESS = rough_o;
+	METALLIC = metal_o;
+	SPECULAR = spec_o;
 	}
 }
