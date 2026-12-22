@@ -150,9 +150,12 @@ void fragment() {
 		vec3 lc = mix(la, lb, w0);
 		// the foam's thickness (Swash's foam.wgsl, MIT): T = mean - spread * G, both growing with the amount, so a rich raft
 		// keeps thin windows; G the lace (equalised: a threshold is an area), its threads with a little of its patches. Thin
-		// foam lets the water through by the two-flux law, tau / (1 + tau), tau = 3.2 (T - 0.25)
-		float G = clamp(0.7 * (1.0 - lc.g) + 0.3 * (1.0 - lc.r) + 0.08 * (lc.b - 0.5), 0.0, 1.0);
-		float T = (1.25 * fo - 0.12) - (0.28 + 0.32 * fo) * G;
+		// foam lets the water through by the two-flux law, tau / (1 + tau), tau = 3.2 (T - 0.25). Swash's amount is a cover
+		// (1: a closed raft); Krator's fo of 0.55 already drew solid foam, so the amount is fo stretched to that (run 1: fo
+		// taken as the amount left a bank's foam a few flecks)
+		float am = smoothstep(0.03, 0.55, fo);
+		float G = clamp(0.85 * (1.0 - lc.g) + 0.15 * (1.0 - lc.r) + 0.06 * (lc.b - 0.5), 0.0, 1.0);
+		float T = (1.25 * am - 0.12) - (0.28 + 0.32 * am) * G;
 		float tau = 3.2 * max(T - 0.25, 0.0);
 		float fk_l = min(1.2 * tau / (1.0 + tau), 1.0);
 		fk = mix(fk, fk_l, lace_k);

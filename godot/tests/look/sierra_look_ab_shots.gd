@@ -276,6 +276,25 @@ func _flip(on: bool) -> void:
 				env.volumetric_fog_anisotropy = float(sp["vfog_anisotropy"])
 
 
+## the veil and the air near the ground as drawn (after the last ON): whether the FogVolume is in the tree and its amounts
+func _air() -> Dictionary:
+	var out := {}
+	var sky: Variant = scene.get("sky")
+	var env: Environment = (sky as Object).get("env") if sky != null else null
+	if env != null:
+		out["vfog"] = [env.volumetric_fog_enabled, env.volumetric_fog_density, env.volumetric_fog_length, env.volumetric_fog_anisotropy]
+	var xl: Variant = scene.get("xlook")
+	var gf: Variant = (xl as Object).get("_ground_fog") if xl != null else null
+	if gf != null:
+		var f := gf as FogVolume
+		var m := f.material as ShaderMaterial
+		out["ground"] = [f.is_inside_tree(), f.is_visible_in_tree(), m.get_shader_parameter("dens_a"), m.get_shader_parameter("dens_b"),
+			m.get_shader_parameter("floor_y"), root.get_viewport().get_camera_3d().global_position.y]
+	else:
+		out["ground"] = "none"
+	return out
+
+
 func _counts() -> Dictionary:
 	var n := {}
 	for e: Array in mats:
@@ -319,6 +338,7 @@ func _run_step() -> void:
 				"gpu_delta_ms": snappedf(gon - goff, 0.001), "gpu_runs": gpu.duplicate(true), "materials": cn}
 			report["views"].append(rec)
 			print("SIERRA-LOOK %s: GPU p50 on %.3f ms, off %.3f ms, delta %+.3f ms; materials (all, on) %s" % [tag, gon, goff, gon - goff, cn])
+			print("SIERRA-LOOK %s: the air %s" % [tag, _air()])
 			_flip(true)
 			ji += 1
 			phase = "place"
