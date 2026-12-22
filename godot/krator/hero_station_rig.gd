@@ -4762,11 +4762,9 @@ static func long_hoist_period_s(h: Dictionary) -> float:
 ## How far below its rest place the load hangs at time t.
 static func long_hoist_drop(h: Dictionary, t: float) -> float:
 	var run := long_hoist_run_s(h)
-	var u := fposmod(t, long_hoist_period_s(h)) - float(h["top"])
-	if u <= 0.0:
-		return 0.0
+	var u := fposmod(t, long_hoist_period_s(h))   # the wait at the top comes last, so work begins with the load moving
 	if u > run:
-		u = run - maxf(0.0, u - run - float(h["bottom"]))   # filled, then the way down backwards
+		u = maxf(0.0, run - maxf(0.0, u - run - float(h["bottom"])))   # filled, then the way down backwards
 	var v := float(h["speed"])
 	var e := float(h["ease"])
 	if u < e:
