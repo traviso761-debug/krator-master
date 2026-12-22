@@ -281,6 +281,20 @@ func _run() -> void:
 	for g6: Variant in tot2:
 		parts.append("%s %.0f>%.0f" % [g6, float(tot0.get(g6, 0.0)), float(tot2[g6])])
 	print("  stocks (kg, start>end): " + ", ".join(parts))
+	# the registry's works (RECONCILE.md "Esper on the registry"): each good made, used and brought in over the run, and
+	# each recipe's batches
+	var led: Dictionary = sim.get("ledger")
+	var mu: Array = []
+	for g7: Variant in led:
+		var L7: Dictionary = led[g7]
+		if str(g7) != "water":
+			mu.append("%s +%.0f -%.0f in %.0f out %.0f" % [g7, float(L7.get("made", 0.0)), float(L7.get("consumed", 0.0)), float(L7.get("imported", 0.0)), float(L7.get("exported", 0.0))])
+	print("  made, used, imported, exported (kg): " + ", ".join(mu))
+	var bt: Dictionary = (sim.get("metrics") as Dictionary).get("batches", {})
+	var bl: Array = []
+	for r7: Variant in bt:
+		bl.append("%s %.1f" % [r7, float(bt[r7])])
+	print("  batches by recipe: %s; refused by the gate: %s; waiting in holds: %s" % [", ".join(bl), str((sim.get("metrics") as Dictionary).get("gate_refused", [])), str(_holds_waiting())])
 	# the containers each kind of place was given, and what it holds at the end
 	var by_kind := {}
 	var pls: Dictionary = sim.get("places")
@@ -416,6 +430,18 @@ func _goods_minute(h0: Dictionary, h1: Dictionary, led0: Dictionary, led1: Dicti
 					break
 			if not near:
 				_off("I3 used remote", "%.2f kg %s used from %s with nobody eating or working there, %s" % [float(f2[1]), g2, f2[0], stamp])
+
+
+## the output waiting out its hold_h in the works' vats and ovens, kg by good
+func _holds_waiting() -> Dictionary:
+	var out := {}
+	var pls: Dictionary = sim.get("places")
+	for id: String in pls:
+		for b_v: Variant in ((pls[id] as Dictionary).get("hold", []) as Array):
+			var o: Dictionary = (b_v as Dictionary)["out"]
+			for g: Variant in o:
+				out[str(g)] = snappedf(float(out.get(str(g), 0.0)) + float(o[g]), 0.1)
+	return out
 
 
 func _col_delta(l0: Dictionary, l1: Dictionary, g: String, col: String) -> float:

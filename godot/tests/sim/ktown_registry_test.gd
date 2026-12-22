@@ -95,5 +95,26 @@ func _initialize() -> void:
 	ok("crew: the factors of the hands present summed", near(crew, 2.4), str(crew))
 	var picked := KTownWork.pick_inputs({"wool|cotton": 1.4, "salt": 0.1}, {"wool": 2.0, "cotton": 9.0})
 	ok("inputs: an either-or input takes the one most in stock", near(float(picked.get("cotton", 0.0)), 1.4) and not picked.has("wool") and near(float(picked["salt"]), 0.1))
+	# the hold (TECH-TREE 6.3 item 6): leather waits 720 h in the vat, bread 3 h; a recipe with no hold books at once
+	var leather: Dictionary = reg.call("recipe", "leather")
+	var vat: Array = []
+	var now_out := KTownWork.hold_start(vat, leather, 2.0, 100.0)
+	ok("hold: a batch started waits (nothing booked now), one record on the place's list", now_out.is_empty() and vat.size() == 1)
+	var hv := KTownWork.hold_held(vat, {"leather": 500.0})
+	ok("hold: the waiting output fills the vessel (kg and m3)", near(hv.x, 2.0) and near(hv.y, 0.004), str(hv))
+	var early := KTownWork.hold_due(vat, 100.0 + 719.0)
+	ok("hold (neg): nothing is due an hour before hold_h is out, and the list keeps it", early.is_empty() and vat.size() == 1)
+	var due := KTownWork.hold_due(vat, 100.0 + 720.0)
+	ok("hold: at hold_h the output comes due and leaves the list", near(float(due.get("leather", 0.0)), 2.0) and vat.is_empty(), str(due))
+	var mill: Array = []
+	var fl_out := KTownWork.hold_start(mill, flour, 3.0, 5.0)
+	ok("hold (neg): a recipe with no hold_h books its output at once and holds nothing", near(float(fl_out.get("flour", 0.0)), 3.0) and mill.is_empty())
+	var oven: Array = []
+	KTownWork.hold_start(oven, reg.call("recipe", "bread"), 1.0, 10.0)
+	KTownWork.hold_start(oven, reg.call("recipe", "bread"), 1.0, 11.0)
+	var d1 := KTownWork.hold_due(oven, 13.0)
+	ok("hold: of two loaves' batches only the one due comes out (bread 3 h)", near(float(d1.get("bread", 0.0)), 1.4) and oven.size() == 1, str(d1))
+	ok("registry: dates_grove is a field recipe (estimate)", str((reg.call("recipe", "dates_grove") as Dictionary).get("basis", "")) == "estimate"
+		and "field" in ((reg.call("recipe", "dates_grove") as Dictionary).get("equipment", []) as Array))
 	print("ktown_registry: %d passed, %d failed" % [passed, failed])
 	quit(1 if failed > 0 else 0)

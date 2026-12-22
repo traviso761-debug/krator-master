@@ -44,11 +44,27 @@ const SLICE_MIN := 2.0            # the sim's step, minutes
 const EMBODY_EVERY := 0.45        # seconds between pool reassignments
 const EMBODY_RADIUS := 75.0      # sim_crowd culls past 98 m (Gemini's crowd pass, 618265da3); the pool fills within 75
 const NEED_KEYS := ["eat", "drink", "sleep", "social", "rest"]
-const GOODS := ["water", "grain", "bread", "dates", "fodder", "salt", "tea", "cloth", "wool", "hides", "leather", "tools", "timber"]
-const FOOD := ["bread", "dates", "grain"]   # grain cooked at home: porridge, flatbread on the household's own griddle
+const GOODS := ["water", "grain", "bread", "dates", "fodder", "salt", "tea", "cloth", "wool", "hides", "leather", "tools", "timber",
+	"flour", "fuelwood", "iron", "charcoal", "tanbark", "yarn", "livestock", "meat", "tallow", "bone"]
+## grain cooked at home: porridge, flatbread on the household's own griddle. (The butcher's meat is not among them: the
+## households' packed meals and the dole take bread, dates and grain only, so a larder of meat starved its far hands, run
+## esper-reg-1; the meat goes out with the Jabal string, dried, and what waits for it spoils)
+const FOOD := ["bread", "dates", "grain"]
 const MEAL := 0.35                          # units of food a meal (a unit is a kilo; three meals a day)
 const PRICE := {"water": 0.0, "grain": 0.4, "bread": 0.6, "dates": 0.7, "fodder": 0.15, "salt": 0.5, "tea": 3.0, "cloth": 2.2,
-	"wool": 1.2, "hides": 1.0, "leather": 2.6, "tools": 4.0, "timber": 0.5}
+	"wool": 1.2, "hides": 1.0, "leather": 2.6, "tools": 4.0, "timber": 0.5, "flour": 0.5, "fuelwood": 0.2, "iron": 1.5, "charcoal": 0.6,
+	"tanbark": 0.4, "yarn": 2.0, "livestock": 0.8, "meat": 1.2, "tallow": 0.9, "bone": 0.1}
+## THE REGISTRY (krator/sim/registry.json, KTownRegistry; RECONCILE.md "Esper on the registry"): Esper's works run its
+## recipes at its stations, gated by its polity's techs. Esper's polity is the Empire of Iziz: the reeve is Izani, the
+## coin the Izani Talent, the garrison Iziz's lancers and the works Iziz Vernacular (PLAN.md section 1); the Dasri
+## townsfolk hold the same levels in every family these recipes need (food 3, metal 2, textiles 2, agriculture 2)
+const KTownRegistry := preload("res://krator/sim/town/ktown_registry.gd")
+const POLITY := "iziz"
+## every worker's skill, the registry's average (Esper keeps no skill by trade yet), and the tools in hand
+const SKILL := 50.0
+const TOOL := "common"
+## each crop's registry recipe (a field is the `field` station worked by hand)
+const FIELD_RECIPE := {"dates": "dates_grove", "fodder": "fodder_field", "grain": "grain_field"}
 
 ## what each kit piece is in the town's life (posts: people working there at once; beds: for the house kinds, from the lot)
 const ROLE := {
@@ -56,15 +72,19 @@ const ROLE := {
 	"ds_jabal_souq_row": {"kind": "shop", "acts": ["BUY", "WORK"], "hours": [7, 21], "posts": 2, "shop": ["cloth", "tea", "salt", "tools"]},
 	"vern_shops": {"kind": "shop", "acts": ["BUY", "WORK"], "hours": [7, 21], "posts": 2, "shop": ["bread", "dates", "cloth"]},
 	"vern_provisioner": {"kind": "shop", "acts": ["BUY", "WORK"], "hours": [6, 20], "posts": 3, "shop": ["grain", "salt", "dates", "tea"]},
-	# eight bakers (two shifts of four, 3-9 and 9-13): the town eats some 280 kg of bread a day, and four bakers on
-	# split shifts made at most 170 (the bakery trace, 2026-12-12); the rate a baker works is as before
-	"vern_bakery": {"kind": "works", "acts": ["BUY", "WORK"], "hours": [3, 14], "posts": 8, "shop": ["bread"], "recipe": {"in": {"grain": 1.0, "water": 0.6}, "out": {"bread": 1.4}, "per_hour": 48.0}},
-	"ds_jabal_brazier": {"kind": "works", "acts": ["BUY", "WORK"], "hours": [6, 18], "posts": 3, "shop": ["tools"], "recipe": {"in": {"timber": 1.0}, "out": {"tools": 0.25}, "per_hour": 1.0}},
-	"vern_smithy": {"kind": "works", "acts": ["WORK"], "hours": [6, 18], "posts": 4, "recipe": {"in": {"timber": 1.0}, "out": {"tools": 0.25}, "per_hour": 1.2}},
-	"vern_weaver": {"kind": "works", "acts": ["BUY", "WORK"], "hours": [6, 19], "posts": 4, "shop": ["cloth"], "recipe": {"in": {"wool": 1.0}, "out": {"cloth": 1.6}, "per_hour": 1.5}},
-	"vern_tannery": {"kind": "works", "acts": ["WORK"], "hours": [5, 15], "posts": 4, "recipe": {"in": {"hides": 1.0, "water": 2.0}, "out": {"leather": 0.8}, "per_hour": 1.4}},
-	"vern_butcher": {"kind": "shop", "acts": ["BUY", "WORK"], "hours": [6, 13], "posts": 2, "shop": ["hides"]},
-	"vern_mill": {"kind": "works", "acts": ["WORK"], "hours": [5, 17], "posts": 2},
+	# eight bakers (two shifts of four, 3-9 and 9-13): the town eats some 280 kg of bread a day. A works names only the
+	# registry's recipes it runs, at which station on which power, and its posts (`lines`, TECH-TREE 6.1): the rates,
+	# inputs and outputs are the registry's (krator/sim/registry.json; _produce_hour)
+	"vern_bakery": {"kind": "works", "acts": ["BUY", "WORK"], "hours": [3, 14], "shop": ["bread"], "lines": [["bread", 8, "bread_oven", "hand"]]},
+	"ds_jabal_brazier": {"kind": "works", "acts": ["BUY", "WORK"], "hours": [6, 18], "shop": ["tools"], "lines": [["tools", 3, "forge", "hand"]]},
+	"vern_smithy": {"kind": "works", "acts": ["WORK"], "hours": [6, 18], "lines": [["tools", 4, "forge", "hand"]]},
+	# the weaver's: three at spinning wheels (Iziz holds textiles 2: the wheel, three times the spindle) and four at looms
+	"vern_weaver": {"kind": "works", "acts": ["BUY", "WORK"], "hours": [6, 19], "shop": ["cloth"], "lines": [["yarn", 3, "spinning_wheel", "hand"], ["cloth", 4, "loom", "hand"]]},
+	"vern_tannery": {"kind": "works", "acts": ["WORK"], "hours": [5, 15], "lines": [["leather", 4, "tannery", "hand"]]},
+	"vern_butcher": {"kind": "works", "acts": ["WORK"], "hours": [6, 13], "lines": [["butcher", 2, "butcher_block", "hand"]]},
+	# the mill: a geared mill turned by a beast (a desert saqiya town has no stream to turn it, and a hand quern makes 2.5
+	# kg an hour a hand, the geared mill on a beast 6.8): four hands, some 27 kg of flour an hour, the bakery's 20 to 40
+	"vern_mill": {"kind": "works", "acts": ["WORK"], "hours": [5, 17], "lines": [["flour", 4, "grain_mill", "beast"]]},
 	"ds_jabal_spice_khan": {"kind": "shop", "acts": ["BUY", "WORK", "SOCIALIZE"], "hours": [8, 22], "posts": 3, "shop": ["tea", "salt"]},
 	"vern_tavern": {"kind": "tavern", "acts": ["EAT", "DRINK", "SOCIALIZE", "WORK"], "hours": [10, 24], "posts": 4, "shop": ["bread", "tea"]},
 	"ds_jabal_hammam_cistern": {"kind": "bath", "acts": ["RELAX", "DRINK", "WORK"], "hours": [6, 22], "posts": 2},
@@ -72,10 +92,9 @@ const ROLE := {
 	"ds_vil_saqiya_well": {"kind": "well", "acts": ["DRINK", "WORK"], "hours": [0, 24], "posts": 1, "outdoor": true, "source": "water"},
 	"ds_jabal_caravanserai": {"kind": "serai", "acts": ["SLEEP", "EAT", "DRINK", "WORK", "SOCIALIZE"], "hours": [0, 24], "posts": 6, "rent_beds": 24, "store": true},
 	"vern_caravanserai": {"kind": "serai", "acts": ["SLEEP", "EAT", "DRINK", "WORK"], "hours": [0, 24], "posts": 4, "rent_beds": 16, "store": true},
-	"ds_vil_compound": {"kind": "pens", "acts": ["WORK"], "hours": [5, 20], "posts": 2, "outdoor": true,
-		"recipe": {"in": {"fodder": 6.0, "water": 3.0}, "out": {"hides": 0.12, "wool": 0.2}, "per_hour": 4.0}},
-	"vern_pens": {"kind": "pens", "acts": ["WORK"], "hours": [5, 20], "posts": 2, "outdoor": true,
-		"recipe": {"in": {"fodder": 6.0, "water": 3.0}, "out": {"hides": 0.12, "wool": 0.2}, "per_hour": 4.0}},
+	# the Dasri compound's flock is shorn (wool); the new pens fatten beasts for the butcher (livestock: live weight)
+	"ds_vil_compound": {"kind": "pens", "acts": ["WORK"], "hours": [5, 20], "outdoor": true, "lines": [["wool", 2, "byre", "hand"]]},
+	"vern_pens": {"kind": "pens", "acts": ["WORK"], "hours": [5, 20], "outdoor": true, "lines": [["livestock", 2, "byre", "hand"]]},
 	"ds_vil_granary": {"kind": "store", "acts": ["WORK"], "hours": [5, 19], "posts": 6, "store": true},
 	"vern_silos": {"kind": "store", "acts": ["WORK"], "hours": [5, 19], "posts": 6, "store": true},
 	"vern_watch_house": {"kind": "guard", "acts": ["WORK"], "hours": [0, 24], "posts": 3},
@@ -161,15 +180,21 @@ const TREASURY := "treasury:esper"
 const CARRY_KG := KTownCarry.CARRY_KG   # what one carries in a sack or a basket (kg)
 const KEEP_KG := 40.0          # what a shop or a works keeps of each good it sells or works up
 const FOOD_KEEP_KG := 160.0    # what a food shop keeps of each food it sells
-const SERAI_KEEP := {"dates": 120.0, "hides": 40.0, "leather": 30.0, "fodder": 80.0, "cloth": 40.0}   # what the caravans buy
+const SERAI_KEEP := {"dates": 120.0, "leather": 30.0, "fodder": 80.0, "cloth": 40.0, "tallow": 20.0, "bone": 20.0, "meat": 20.0}   # what the caravans buy
 const BASKET_KG := 10.0       # what a farmer picks before carrying it in
 const JOB_KG := 60.0           # the most one load-moving job asks (a porter takes it in sacks of CARRY_KG)
 ## what the town's stores hold (the granary, the silos, the khan); the pens hold the fodder; the serai anything
-const STORE_GOODS := ["grain", "dates", "salt", "tea", "timber", "wool", "hides", "leather", "cloth", "tools"]
+const STORE_GOODS := ["grain", "dates", "salt", "tea", "timber", "wool", "hides", "leather", "cloth", "tools", "flour", "fuelwood", "iron",
+	"charcoal", "tanbark", "tallow", "bone"]
 ## the share of a perishable's stock that rots each night in the stores, shops and fields (not the households' larders)
-const SPOIL := {"bread": 0.10, "dates": 0.004, "fodder": 0.01, "hides": 0.02, "grain": 0.002}
+const SPOIL := {"bread": 0.10, "dates": 0.004, "fodder": 0.01, "hides": 0.02, "grain": 0.002, "flour": 0.003, "meat": 0.3}
 const GOVERN := {"cover": 3.0, "least": {"bread": 60.0, "tools": 20.0, "cloth": 30.0, "leather": 20.0, "hides": 20.0, "wool": 20.0,
-	"fodder": 200.0, "grain": 200.0, "dates": 300.0}}
+	"fodder": 200.0, "grain": 200.0, "dates": 300.0, "flour": 60.0, "yarn": 5.0},
+	# (on the registry a hand cuts 20 kg of lucerne an hour, 15 times Esper's old figure: 72 hands on the fodder plots
+	# would heap 400 kg an hour at the governor's floor, run esper-reg-1. Their floor is low and the stock capped: at
+	# GOVERN_POLICY's max the plots stop, as the pens and the serai cannot use more)
+	"minBy": {"fodder": 0.005}}
+const GOVERN_POLICY := {"fodder": {"max": 500.0}}
 const SHOP_MARKUP := 1.2
 const SHOP_BUYS := {"dates": 0.7, "salt": 0.7, "wool": 0.7, "hides": 0.7, "cloth": 0.7}
 const PLAYER_PURSE := 20.0
@@ -425,12 +450,65 @@ func find_route(a: Vector2, b: Vector2) -> Array:
 func _add_place(id: String, spec: Dictionary) -> Dictionary:
 	var p: Dictionary = {"id": id, "kind": spec.get("kind", "house"), "acts": spec.get("acts", []), "hours": spec.get("hours", [0, 24]),
 		"posts": int(spec.get("posts", 0)), "workers": [], "residents": [], "beds": [], "bed_used": {}, "rent_beds": int(spec.get("rent_beds", 0)),
-		"rented": 0, "outdoor": bool(spec.get("outdoor", false)), "shop": spec.get("shop", []), "recipe": spec.get("recipe", {}),
+		"rented": 0, "outdoor": bool(spec.get("outdoor", false)), "shop": spec.get("shop", []), "recipe": {}, "lines": [], "hold": [],
 		"source": spec.get("source", ""), "store": bool(spec.get("store", false)), "stock": {}, "till": "", "keep": {}, "door": Vector2.ZERO,
 		"centre": Vector2.ZERO, "spots": [], "taken": {}, "key": spec.get("key", "")}
 	places[id] = p
 	place_ids.append(id)
+	if spec.has("lines"):
+		_place_lines(p, spec["lines"], spec.has("posts"))
 	return p
+
+
+## a works' lines from the registry (TECH-TREE 6.1: the town names the recipe, the station, its power and the posts; the
+## rest is the registry's): each {rid, rc, posts, station, nominal (batches an hour at full posts)}, gated by Esper's
+## polity (a line its polity cannot make is left out and named in metrics.gate_refused). `recipe` is the works' view for
+## the governor, the keeps and the porters: its outside inputs and outputs an hour at full posts (a good it both makes and
+## works up, the weaver's yarn, is inside it)
+var _reg: RefCounted = null
+var _techs: Array = []
+func _place_lines(p: Dictionary, specs: Array, posts_given: bool) -> void:
+	if _reg == null:
+		_reg = KTownRegistry.shared()
+		_techs = _reg.call("techs", POLITY)
+	var lines: Array = []
+	var posts := 0
+	for ln_v: Variant in specs:
+		var ln: Array = ln_v
+		var rc: Dictionary = _reg.call("recipe", str(ln[0]))
+		var st: Dictionary = _reg.call("station_at", str(ln[2]), str(ln[3]))
+		var why: String = "recipe" if rc.is_empty() else KTownWork.can_make(rc, {"techs": _techs, "station": st})
+		if why != "":
+			push_warning("esper: %s cannot run %s (%s)" % [p["id"], ln[0], why])
+			metrics["gate_refused"] = (metrics.get("gate_refused", []) as Array) + ["%s:%s:%s" % [p["id"], ln[0], why]]
+			continue
+		var crew: Array = []
+		for k in range(int(ln[1])):
+			crew.append(_worker_rec(rc))
+		var nominal: float = KTownWork.per_hour(rc) * KTownWork.crew_factor(rc, crew, st, {}, _reg.call("table"))
+		lines.append({"rid": str(ln[0]), "rc": rc, "posts": int(ln[1]), "station": st, "nominal": nominal})
+		posts += int(ln[1])
+	p["lines"] = lines
+	if not posts_given:
+		p["posts"] = posts
+	var ins := {}
+	var outs := {}
+	for l2: Dictionary in lines:
+		var rin: Dictionary = KTownWork.pick_inputs((l2["rc"] as Dictionary)["in"], {})
+		for g: String in rin:
+			ins[g] = float(ins.get(g, 0.0)) + float(rin[g]) * float(l2["nominal"])
+		for g2: Variant in ((l2["rc"] as Dictionary)["out"] as Dictionary):
+			outs[str(g2)] = float(outs.get(str(g2), 0.0)) + float(l2["rc"]["out"][g2]) * float(l2["nominal"])
+	for g3: String in outs.keys():
+		if ins.has(g3):
+			ins.erase(g3)
+			outs.erase(g3)
+	p["recipe"] = {} if lines.is_empty() else {"in": ins, "out": outs, "per_hour": 1.0}
+
+
+## a worker as KTownWork.work_factor reads one: the trade's skill (SKILL: Esper keeps none of its own yet), common tools
+func _worker_rec(rc: Dictionary) -> Dictionary:
+	return {"skill": {str(rc.get("trade", "")): SKILL}, "tool": TOOL}
 
 
 func _lot_door(L: Dictionary, out_m: float) -> Vector2:
@@ -554,7 +632,7 @@ func _register_places() -> void:
 		# (the yields feed the town from its own gardens, a little over what it eats: at the old 1.2 and 1.6 an hour the 755 ate twice what they grew, and
 		# lived off the opening stock while the stores were unbounded; tests/esper_sim_audit_test.gd prints the food books)
 		var fd := _add_place(str(f["id"]), {"kind": "field", "acts": ["WORK"], "hours": [5, 18], "posts": 0 if bool(f["burnt"]) else 3, "outdoor": true,
-			"recipe": {"in": {"water": 0.5}, "out": {crop: 1.0}, "per_hour": {"dates": 4.0, "fodder": 4.0, "grain": 5.0}[crop]}})
+			"lines": [[FIELD_RECIPE[crop], 3, "field", "hand"]]})
 		fd["door"] = fp
 		fd["centre"] = fp
 		fd["ry"] = float(f.get("ry", 0.0))
@@ -1499,8 +1577,10 @@ func _seed_stocks() -> void:
 				if g != "water":
 					_put(p, g, 30.0)
 		if bool(p["store"]):
-			for g: String in ["grain", "dates", "salt", "timber", "wool", "hides"]:
+			for g: String in ["grain", "dates", "salt", "timber", "wool", "hides", "fuelwood"]:
 				_put(p, g, 120.0)
+			for g1: String in ["iron", "charcoal", "tanbark"]:
+				_put(p, g1, 40.0)
 		if str(p["kind"]) == "pens":
 			_put(p, "fodder", 200.0)
 		if str(p["till"]) != "":
@@ -1544,54 +1624,112 @@ func get_ledger_report() -> Dictionary:
 
 ## the hour's work: the recipes run for the workers present (outdoor work turns to the cool hours in the heat), the wages
 func _produce_hour() -> void:
-	## the hour's work: each recipe runs for the workers present, at the governor's rate, as far as its inputs on hand and
-	## the room in its containers for what it makes allow (a field's crop not picked stays on the plant)
+	## the hour's work, on the registry (RECONCILE.md "Esper on the registry"): first what has waited out its hold (the
+	## vat's leather, the risen dough's bread) comes out; then each line runs its registry recipe for the hands present at
+	## it: batches = per_hour(rc) x crew_factor(the hands, the station, the space) x the governor's rate, as far as the
+	## inputs on hand and the room in its containers (the waiting batches counted in) allow; a batch with a hold_h takes
+	## its inputs now and books its output when it comes due (a field's crop not picked stays on the plant)
+	var now_h: float = clock_min / 60.0
+	var table: Dictionary = _reg.call("table") if _reg != null else {}
 	for id: String in place_ids:
 		var p: Dictionary = places[id]
-		var rc: Dictionary = p["recipe"]
-		if rc.is_empty() or bool(p.get("burnt", false)):
+		var lines: Array = p.get("lines", [])
+		if lines.is_empty():
 			continue
-		var present := KTownWork.hands_present(p["workers"], _cit, id, clock_min)
-		if present == 0:
+		var st: Dictionary = p["stock"]
+		var due: Dictionary = KTownWork.hold_due(p["hold"], now_h)
+		for g0: String in due:
+			st[g0] = float(st.get(g0, 0.0)) + float(due[g0])
+			_book("made", g0, float(due[g0]))
+			metrics["produced"] += float(due[g0])
+		if bool(p.get("burnt", false)):
+			continue
+		var present: int = mini(KTownWork.hands_present(p["workers"], _cit, id, clock_min), int(p["posts"]))
+		if present <= 0:
 			continue
 		var k: float = KTownWork.rate(gov_k, id, govern_enabled)
-		var batches: float = float(rc["per_hour"]) * k * KTownWork.crew_share(present, p["posts"])
-		var st: Dictionary = p["stock"]
-		batches = KTownWork.inputs_limit(rc["in"], st, batches, ["water"], short)
-		# the room for what it makes (with what its inputs free)
-		var free_kg := 0.0
-		var free_m3 := 0.0
-		for g: String in (rc["in"] as Dictionary).keys():
-			if g != "water":
-				free_kg += float((rc["in"] as Dictionary)[g])
-				free_m3 += float((rc["in"] as Dictionary)[g]) / float(EsGoods.KG_M3[g])
-		var out_kg := 0.0
-		var out_m3 := 0.0
-		for g: String in (rc["out"] as Dictionary).keys():
-			out_kg += float((rc["out"] as Dictionary)[g])
-			out_m3 += float((rc["out"] as Dictionary)[g]) / float(EsGoods.KG_M3[g])
-		var hm := held(id)
-		var net_kg: float = out_kg - free_kg
-		var net_m3: float = out_m3 - free_m3
-		if net_kg > 1e-9:
-			batches = minf(batches, maxf(0.0, float(p.get("cap_kg", 0.0)) - hm.x) / net_kg)
-		if net_m3 > 1e-12:
-			batches = minf(batches, maxf(0.0, float(p.get("cap_m3", 0.0)) - hm.y) / net_m3)
-		if batches <= 1e-6:
-			continue
-		for g: String in (rc["in"] as Dictionary).keys():
-			var q: float = float((rc["in"] as Dictionary)[g]) * batches
-			if g == "water":
-				_book("made", "water", q)     # the leat and the well: drawn as it is used
-				_book("consumed", "water", q)
+		var space := _work_space(p)
+		var split := _split_hands(present, lines)
+		for li in range(lines.size()):
+			if int(split[li]) <= 0:
 				continue
-			st[g] = float(st[g]) - q
-			_book("consumed", g, q)
-		for g: String in (rc["out"] as Dictionary).keys():
-			var q2: float = float((rc["out"] as Dictionary)[g]) * batches
-			st[g] = float(st.get(g, 0.0)) + q2
-			_book("made", g, q2)
-			metrics["produced"] += q2
+			var ln: Dictionary = lines[li]
+			var rc: Dictionary = ln["rc"]
+			var crew: Array = []
+			for n in range(int(split[li])):
+				crew.append(_worker_rec(rc))
+			var batches: float = KTownWork.per_hour(rc) * KTownWork.crew_factor(rc, crew, ln["station"], space, table) * k
+			var ins: Dictionary = KTownWork.pick_inputs(rc["in"], st)
+			batches = KTownWork.inputs_limit(ins, st, batches, ["water"], short)
+			# the room for what it makes (with what its inputs free), the waiting batches counted in (held)
+			var free_kg := 0.0
+			var free_m3 := 0.0
+			for g: String in ins.keys():
+				if g != "water":
+					free_kg += float(ins[g])
+					free_m3 += float(ins[g]) / float(EsGoods.KG_M3[g])
+			var out_kg := 0.0
+			var out_m3 := 0.0
+			for g: String in (rc["out"] as Dictionary).keys():
+				out_kg += float((rc["out"] as Dictionary)[g])
+				out_m3 += float((rc["out"] as Dictionary)[g]) / float(EsGoods.KG_M3[g])
+			var hm := held(id)
+			var net_kg: float = out_kg - free_kg
+			var net_m3: float = out_m3 - free_m3
+			if net_kg > 1e-9:
+				batches = minf(batches, maxf(0.0, float(p.get("cap_kg", 0.0)) - hm.x) / net_kg)
+			if net_m3 > 1e-12:
+				batches = minf(batches, maxf(0.0, float(p.get("cap_m3", 0.0)) - hm.y) / net_m3)
+			if batches <= 1e-6:
+				continue
+			for g: String in ins.keys():
+				var q: float = float(ins[g]) * batches
+				if g == "water":
+					_book("made", "water", q)     # the leat and the well: drawn as it is used
+					_book("consumed", "water", q)
+					continue
+				st[g] = float(st[g]) - q
+				_book("consumed", g, q)
+			var now_out: Dictionary = KTownWork.hold_start(p["hold"], rc, batches, now_h)
+			for g: String in now_out.keys():
+				st[g] = float(st.get(g, 0.0)) + float(now_out[g])
+				_book("made", g, float(now_out[g]))
+				metrics["produced"] += float(now_out[g])
+			var mk: Dictionary = metrics.get("batches", {})
+			mk[str(ln["rid"])] = float(mk.get(str(ln["rid"]), 0.0)) + batches
+			metrics["batches"] = mk
+
+
+## the hands present split over a works' lines, each to the line least manned for its posts (the weaver's spinners and
+## weavers in step) -> [n a line]
+func _split_hands(present: int, lines: Array) -> Array:
+	var split: Array = []
+	split.resize(lines.size())
+	split.fill(0)
+	for n in range(present):
+		var best := -1
+		var br := INF
+		for li in range(lines.size()):
+			var posts: int = int((lines[li] as Dictionary)["posts"])
+			if int(split[li]) >= posts:
+				continue
+			var r: float = float(split[li]) / float(posts)
+			if r < br:
+				br = r
+				best = li
+		if best < 0:
+			break
+		split[best] = int(split[best]) + 1
+	return split
+
+
+## the light a works has now (KTownWork.lit): an indoor works keeps its lamps and hearth lit (its oven, forge or brazier:
+## Esper draws no lamp record yet, so every indoor works counts as lit); outdoors, the day (06:00 to 19:00)
+func _work_space(p: Dictionary) -> Dictionary:
+	if not bool(p["outdoor"]):
+		return {"indoor": true, "windows": 1, "light": true, "night": false}
+	var h := _hour_of(clock_min)
+	return {"indoor": false, "light": false, "night": h < 6.0 or h >= 19.0}
 
 
 func _store_for(g: String) -> Dictionary:
@@ -1766,18 +1904,27 @@ func _holds(p: Dictionary, g: String) -> bool:
 
 ## what a place holds now, kg and m3
 func held(pid: String) -> Vector2:
-	return KTownStore.held(places[pid], EsGoods.KG_M3)
+	var p: Dictionary = places[pid]
+	var h := KTownStore.held(p, EsGoods.KG_M3)
+	if not (p.get("hold", []) as Array).is_empty():
+		h += KTownWork.hold_held(p["hold"], EsGoods.KG_M3)   # the batches waiting in the vat or the oven fill it
+	return h
 
 
 ## the room a place's containers have left for a good (kg): a kit's bulk bins for the goods they take, the laid pieces for
 ## the rest (each compartment bounded on its own, so the whole never holds more than both)
 func room_for(pid: String, g: String) -> float:
-	return KTownStore.room_for(places[pid], g, EsGoods.KG_M3)
+	var p: Dictionary = places[pid]
+	var r := KTownStore.room_for(p, g, EsGoods.KG_M3)
+	if not (p.get("hold", []) as Array).is_empty():
+		var hv := KTownWork.hold_held(p["hold"], EsGoods.KG_M3)
+		r = maxf(0.0, r - maxf(hv.x, hv.y * float(EsGoods.KG_M3.get(g, 500.0))))
+	return r
 
 
 ## put kg of a good into a place's containers -> what fitted
 func _put(p: Dictionary, g: String, kg: float) -> float:
-	return KTownStore.put(p, g, kg, EsGoods.KG_M3)
+	return KTownStore.put(p, g, minf(kg, room_for(str(p["id"]), g)), EsGoods.KG_M3)
 
 
 ## take up to kg of a good from a place -> what it got
@@ -2088,7 +2235,7 @@ func _govern_hour() -> void:
 		var bag: Dictionary = (c_v as Dictionary)["bag"]
 		for g3: String in bag.keys():
 			pos[g3] = float(pos.get(g3, 0.0)) + float(bag[g3])
-	gov_k = governor.call("look", clock_min, books, recipes, ins, func(g: Variant) -> float: return float(pos.get(g, 0.0)))
+	gov_k = governor.call("look", clock_min, books, recipes, ins, func(g: Variant) -> float: return float(pos.get(g, 0.0)), GOVERN_POLICY)
 
 
 # ---------------------------------------------------------------- the player at the market (the trade screen)
@@ -2176,8 +2323,15 @@ func _cit(id: String) -> Dictionary:
 
 # ================================================================================================================ caravans
 const CARAVAN_KINDS := [
-	{"from": "north", "name": "an Izani train from Eidolon", "cargo": {"tools": 18.0, "cloth": 30.0, "tea": 14.0, "timber": 40.0}, "buys": ["dates", "leather", "hides"]},
-	{"from": "valley", "name": "a Train of Jabal string up from the Bowl", "cargo": {"salt": 60.0, "tea": 10.0, "wool": 50.0, "grain": 80.0}, "buys": ["dates", "fodder", "cloth"]}]
+	# (on the registry, 2026-12-21: what Esper cannot make comes in by train: the smiths' iron and charcoal, the
+	# tanners' bark, the ovens' wood, paid for from the treasury like any import)
+	{"from": "north", "name": "an Izani train from Eidolon", "cargo": {"tools": 18.0, "cloth": 30.0, "tea": 14.0, "timber": 40.0, "iron": 30.0,
+		"charcoal": 30.0, "tanbark": 20.0, "fuelwood": 60.0}, "buys": ["dates", "leather", "tallow", "bone"]},
+	# (the Bowl's grain: by hoe a hand grows a kilo an hour (the registry's grain_field), so Esper's 57 hands on its grain
+	# plots feed its larders and not the mill as well; the string brings 300 kg a day up from the Bowl's fields, and the
+	# north train no longer buys raw hides, which the tannery now works up: run esper-reg-3)
+	{"from": "valley", "name": "a Train of Jabal string up from the Bowl", "cargo": {"salt": 60.0, "tea": 10.0, "wool": 50.0, "grain": 300.0,
+		"fuelwood": 80.0}, "buys": ["dates", "fodder", "cloth", "meat"]}]
 
 
 func _track_route(which: String, inward: bool) -> Array:

@@ -769,6 +769,70 @@ The audit comes first, so every later step is measured. Each step keeps every to
    - Left: hold time (6.3 item 6: a vat or kiln held `hold_h`), the fifth check (no town states a rate: the ratchet),
      and each town onto the registry. The towns' rates are 10 to 200 times off the recipes' (TECH-TREE finding 1), so a
      town moved onto it changes its numbers: one town at a time, its audit before and after.
+   **Esper on the registry (2026-12-21, `claude/town-audit-adapters-c95cc8`; the owner: "Full chains").** Esper is the
+   first town whose works run the registry's recipes. `esper/es_sim_layer.gd` states no rate, input or output of its own:
+   each works lists `lines` (recipe, posts, station, power; TECH-TREE 6.1), `_place_lines` reads the record, places the
+   station (`station_at`), gates it (`can_make` with `techs("iziz")`) and sums a nominal crew for the governor's and the
+   porters' view (`recipe`: outside inputs and outputs an hour at full posts, a good made and worked up in the same
+   place, the weaver's yarn, kept inside). `_produce_hour`: per line, batches = `per_hour(rc)` x `crew_factor(the hands
+   present, the station, the space, table())` x `rate(gov_k, id, on)`, then `pick_inputs`, `inputs_limit`, the room (the
+   waiting batches counted in) and the booking, as before.
+   - The polity is **`iziz`**: the reeve is Izani, the coin the Izani Talent, the garrison Iziz's lancers, the works Iziz
+     Vernacular (PLAN.md section 1). `dasri` and `jabal` hold the same levels in every family these recipes need (food,
+     metal, textiles 2+, agriculture), so the gate gives the same answer with either; nothing is refused.
+   - Workers: skill 50 in the recipe's trade for everyone (Esper keeps no skill by trade yet), common tools. Light: an
+     indoor works counts as lit (its hearth, oven or forge and lamps; Esper draws no lamp record yet); outdoor work is
+     dark before 06:00 and from 19:00 (the fields open at 05:00, at .7).
+   - **Hold time built** (TECH-TREE 6.3 item 6) in `ktown_work.gd`: `hold_start(place_hold, rc, batches, now_h)` (inputs
+     taken at the start by the host; the output waits `hold_h` on the place's list, or is returned at once when the
+     recipe holds nothing), `hold_due(place_hold, now_h) -> {good: kg}`, `hold_held(place_hold, kg_m3)` (the waiting
+     output fills the place's room: Esper's `held` and `room_for` count it, so I4 sees a full vat). Only Esper calls
+     them. `ktown_registry_test` 24 -> 31 (the hold, its negatives, `dates_grove`).
+   - Per works, at full posts, before -> after (kg an hour; average hands, hand power unless said):
+
+     | works | before (Esper's own) | after (the registry) |
+     |---|---|---|
+     | bakery, 8 | grain 1 + water .6 -> 67 bread | `bread` at `bread_oven`: flour 40, water 28, salt .6, fuelwood 16 -> 56 bread, out 3 h later (hold_h 3) |
+     | mill, 2 -> 4 | no recipe | `flour` at `grain_mill` on **beast** (a desert saqiya town has no stream; the quern makes 2.5 a hand, the beast mill 6.8): grain 30 -> 27.3 flour |
+     | smithy 4, brazier 3 | timber -> .30 and .25 tools | `tools` at `forge`: iron 1.2, charcoal 1, timber .15 a kg -> .67 and .50 tools (iron and charcoal imported; Iziz holds metal 4, so `tools_reforged` is not used) |
+     | weaver, 4 -> 7 | wool 1.5 -> 2.4 cloth | 3 at `spinning_wheel` (Iziz textiles 2): wool 1.05 -> .75 yarn; 4 at `loom`: yarn .7 -> .67 cloth (3.6 times less; the north train's 30 kg a day of cloth covers the market) |
+     | tannery, 4 | hides 1.4, water 2.8 -> 1.12 leather at once | `leather`: hides 1.39, tanbark .56, water 2.8 -> 1.11 leather, out **720 h later** (none leaves the vat in a two-day run: 12.2 kg waiting) |
+     | compound (pens) | fodder 24 -> .48 hides, .8 wool | `wool` at `byre`: fodder 24, water 48 -> .8 wool |
+     | new pens | as the compound | `livestock` at `byre` (the registry's own record, E/E: fodder 20, water 40 -> 1 kg live weight, 60 min; no new herd recipe was needed): 2 kg |
+     | butcher, 2 (was a hides shop) | none | `butcher` at `butcher_block`: livestock 100 -> meat 50, hides 7, tallow 4, bone 12 a batch, 1 batch an hour at most; fed by the pens' ~24 kg a day, so ~.25 beasts a day |
+     | grain plot, 3 | 5 | `grain_field` 3 |
+     | fodder plot, 3 | 4 | `fodder_field` 60 |
+     | date grove, 3 | 4 | `dates_grove` 4 (new) |
+
+   - **New recipe** in `registry.json`: `dates_grove` (dates 1 kg in 45 hand-minutes at the `field`, harvesting,
+     agriculture_1, outdoor, machine .1, basis **estimate**: Esper's 4 kg an hour a three-hand grove). `check()` stays
+     empty. The herd recipe the brief asked for exists already (`livestock`).
+   - **New goods** (`es_goods.gd` densities): flour 600, fuelwood 400, charcoal 220, iron 3500, tanbark 300, yarn 250,
+     meat 900, tallow 900, bone 700, livestock 250 (a beast with its standing room). The new pens draw a fold (`KIT_BULK`
+     `vern_pens`, 24 m3: some 6 t live weight) beside their hay racks. The stores take flour, fuelwood, iron, charcoal,
+     tanbark, tallow, bone; meat and flour spoil (.3, .003 a night). Prices: flour .5, fuelwood .2, iron 1.5, charcoal
+     .6, tanbark .4, yarn 2, livestock .8, meat 1.2, tallow .9, bone .1.
+   - **Imports** (the caravans, paid from the treasury): north train + iron 30, charcoal 30, tanbark 20, fuelwood 60 a
+     day; the Jabal string + fuelwood 80, grain 80 -> 300 (the Bowl's grain: 57 hands by hoe make ~340 kg a day, which
+     the larders take; the mill needs ~220). The north train no longer buys raw hides (the tannery works them); it
+     buys tallow and bone, the Jabal string the meat (dried).
+   - **Meat is not a food in Esper's meals** (run esper-reg-1): with meat in `FOOD`, households bought two days of it
+     and their far hands, who pack only bread, dates and grain, ate once (C9: 9). It is exported.
+   - **Fodder**: 20 kg an hour a hand heaped 3.5 t in two days at the governor's floor (G1, run esper-reg-1). The
+     governor now has `minBy` fodder .005 and a stockpile policy (`GOVERN_POLICY`, fodder max 500 kg: at it the plots
+     stop): G1 passes.
+   - Audits (2 days): town_audit esper before 25 / 0 / 0, walking 14.6%; after **25 / 0 / 0**, walking 14.8% (DELIVER 1.5%), 5009 meals, 0 hungry.
+     `esper_sim_audit_test` 24 / 0, walking 14.8%, 5009 meals, 0 hungry, 0 doles; the ledger closes. Made over the run:
+     flour 251, bread 202 (+83 in the ovens), grain 559, dates 1346, fodder 1214, wool 5, yarn 5, cloth 4, tools 5,
+     livestock 39, meat 28, hides 4; imported grain 600, fuelwood 280, iron 60, charcoal 60, tanbark 40.
+     `ktown_test` 242 / 0, `ktown_registry_test` 31 / 0.
+   - **Left.** (1) Bread: the mill and the bakery make ~140 kg of bread a day against the old ~470; the town eats its
+     opening bread down and then lives on dates and grain (fed, C9 passes), but a bakery of eight running on 100 batches
+     a day wants more flour: a second mill pair, or the hands present (two shifts of four) are the bound. (2) The
+     treasury pays ~300 Talents a day for the imports (800 -> 212 in two days); its takings may not keep up over a week,
+     and an empty treasury stops the imports (bounded, not broken): a longer run should be read. (3) The tannery's
+     hides come from the butcher at ~2 kg a day against its 14; it runs on its opening stock. (4) No skill by trade,
+     no lamp records, the fifth check (the ratchet) not built. (5) Leather and the hold: no leather for 30 game days.
    **7b, Loj Twenny (2026-12-17, `claude/recon7b-loj-twenny-ce58d4`).** `loj_twenny/lt_sim_layer.gd` is a host: steps 3
    to 6 and the chain in one pass, each call keeping the hold's arithmetic, so no number moves.
    - Stores (3): `held`, `room_for`, `_put` on `KTownStore` (the places' `stock`, `cap_kg`, `cap_m3`); a pantry's,

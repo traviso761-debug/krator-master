@@ -218,6 +218,59 @@ static func crew_factor(rc: Dictionary, workers: Array, station: Dictionary, spa
 	return k
 
 
+# ---------------------------------------------------------------- the hold (TECH-TREE 6.3 item 6: a vat, a kiln, the dough's rise)
+##
+## A recipe's `hold_h`: the batch, its worker-minutes done, then waits that many game hours before its output is there.
+## It takes no hands, but it fills a vessel. The host keeps one list a place (`place_hold`, plain records), takes the
+## inputs when the batch starts (as for any batch), counts the waiting output toward the place's room (`hold_held`: the
+## vat is full) and books the output when it comes due (`hold_due`). Nothing calls these but a host on the registry, so a
+## town not on it is unchanged.
+##   var now_out := KTownWork.hold_start(p["hold"], rc, batches, clock_min / 60.0)   # {} while it waits; its out when hold_h is 0
+##   var due := KTownWork.hold_due(p["hold"], clock_min / 60.0)                        # {good: kg} ready now, taken off the list
+
+## start `batches` of `rc` at game hour `now_h` -> the output to book now ({good: kg}) when the recipe holds nothing
+## (`hold_h` 0), else {} and one waiting record {due, out} on `place_hold`
+static func hold_start(place_hold: Array, rc: Dictionary, batches: float, now_h: float) -> Dictionary:
+	var out := {}
+	if batches <= 0.0:
+		return out
+	for g: Variant in (rc.get("out", {}) as Dictionary):
+		out[str(g)] = float(rc["out"][g]) * batches
+	var hh: float = float(rc.get("hold_h", 0.0))
+	if hh <= 0.0:
+		return out
+	place_hold.append({"due": now_h + hh, "out": out, "rid": str(rc.get("id", ""))})
+	return {}
+
+
+## the output of every waiting batch due by game hour `now_h`, taken off `place_hold` -> {good: kg}
+static func hold_due(place_hold: Array, now_h: float) -> Dictionary:
+	var out := {}
+	var i := 0
+	while i < place_hold.size():
+		var b: Dictionary = place_hold[i]
+		if float(b["due"]) <= now_h + 1e-9:
+			for g: Variant in (b["out"] as Dictionary):
+				out[str(g)] = float(out.get(str(g), 0.0)) + float(b["out"][g])
+			place_hold.remove_at(i)
+		else:
+			i += 1
+	return out
+
+
+## what the waiting batches hold, kg and m3 (`kg_m3`: each good's density, `d_default` for one not listed): it counts
+## toward the place's room
+static func hold_held(place_hold: Array, kg_m3: Dictionary, d_default: float = 500.0) -> Vector2:
+	var kg := 0.0
+	var m3 := 0.0
+	for b_v: Variant in place_hold:
+		var o: Dictionary = (b_v as Dictionary)["out"]
+		for g: Variant in o:
+			kg += float(o[g])
+			m3 += float(o[g]) / float(kg_m3.get(str(g), d_default))
+	return Vector2(kg, m3)
+
+
 ## a recipe's inputs with each either-or key ("wool|cotton") resolved to the one the stock holds most of (TECH-TREE 6.3
 ## item 7) -> {good: kg}, for inputs_limit and the booking
 static func pick_inputs(ins: Dictionary, stock: Dictionary) -> Dictionary:
