@@ -232,6 +232,7 @@ func place(p_region: RefCounted, only: Array = [], cam: Camera3D = null, hazard_
 		else:
 			stats = look.call("apply_station", kit, sid, empty, smp)
 		empty.queue_free()
+		stats["rigs_framed"] = _frame_rigs(sid, look)
 		stats["reseated"] = _reseat(sid, look, o, dy)
 		if laid.has(sid) and LANDFORMS.has(sid):
 			_fit_deck(sid, look, o, F["box"])
@@ -386,7 +387,9 @@ func _lay_ground(sid: String, o: Vector2, dy: float, bx: Vector4) -> void:
 				H[k] = hd
 				continue
 			var depth := maxf(0.0, pl.x + pl.y * float(i) * cell + pl.z * float(j) * cell - HP[k])
-			H[k] = pd.x + pd.y * float(i) * cell + pd.z * float(j) * cell - depth
+			# level across the slot (x): a plane tilted 150 m across it still left the west rim 108 m over the floor; the drawn
+			# ground's fall along x is taken up by the box's eased edge instead (test13, 2026-12-22)
+			H[k] = pd.x + pd.y * float(nx - 1) * cell * 0.5 + pd.z * float(j) * cell - depth
 			var edge := minf(minf(x - bx.x, bx.z - x), minf(z - bx.y, bx.w - z))
 			W[k] = smoothstep(0.0, ease_m, edge)
 			cut = maxf(cut, depth)
@@ -394,6 +397,37 @@ func _lay_ground(sid: String, o: Vector2, dy: float, bx: Vector4) -> void:
 		"nx": nx, "nz": nz, "H": H, "W": W, "id": "se." + sid + ".ground"})
 	laid[sid] = {"cell": cell, "ease": ease_m, "nodes": nx * nz, "deepest_cut": cut}
 	notes.append("%s: its page ground cut into the drawn ground's plane as depths under its mesa (%d x %d at %.0f m, the deepest cut %.0f m)" % [sid, nx, nz, cell, cut])
+
+
+## THE CARAVAN RIGS PUT INTO THE STATION'S FRAME (2026-12-22, the hang check: 49 meshes 2.3-3.9 km over the ground). The Siphon
+## Pits builder hitches its camel and wagon through KratorCaravanSpawner.pose_along_polyline, which sets the beast's and the
+## trailer's GLOBAL transforms from a track given in the builder's local frame (krator/caravan_spawner.gd
+## _set_node_world_or_local). On the station's own page that frame is the world; here the look sits at the frame origin and
+## dy, so the rigs stood at the page's heights over the wrong ground. The shared spawner is left as it is: each rig the
+## spawner holds is moved by its parent's transform once, so the track's local points become the frame's. Returns how many
+func _frame_rigs(sid: String, look: Node3D) -> int:
+	var n := 0
+	var stack: Array[Node] = [look]
+	while not stack.is_empty():
+		var nd: Node = stack.pop_back()
+		if nd.name == &"TectonicBasinCaravanAndLivestockSpawner" and nd is Node3D:
+			var par := nd.get_parent() as Node3D
+			if par == null:
+				continue
+			var P := par.global_transform
+			for ch: Node in nd.get_children():
+				var r3 := ch as Node3D
+				if r3 == null or r3.has_meta("se_framed"):
+					continue
+				r3.global_transform = P * r3.global_transform
+				r3.set_meta("se_framed", true)
+				n += 1
+			continue
+		for ch: Node in nd.get_children():
+			stack.append(ch)
+	if n > 0:
+		notes.append("%s: %d caravan rigs put into the station's frame (the spawner posed them in world space)" % [sid, n])
+	return n
 
 
 ## THE PIECES THE PAGE'S GROUND PLACED, SEATED ON THE DRAWN GROUND (openworld/se-basins/PLAN.md, open issue 5). A builder
