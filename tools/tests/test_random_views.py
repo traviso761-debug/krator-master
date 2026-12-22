@@ -71,6 +71,19 @@ with tempfile.TemporaryDirectory() as tmp:
     R.ok('the coverage table counts what was asked and what was taken', '| fresh | high_ground | 1 | 0 |' in said and '| fresh | water | 1 | 1 |' in said)
     R.ok('a contact sheet is made for the set', os.path.isfile(os.path.join(out, 'sheet-esper-fresh.jpg')))
 
+    # a scene that ran on without its textures: exit 0, every picture there, and nothing to be judged
+    gap = os.path.join(tmp, 'gap')
+    os.makedirs(gap)
+    rv.save(os.path.join(gap, 'records.json'), {'scene': 'res://esper.tscn', 'view_scene': 'esper', 'views': views[:1]})
+    fake = "print('%s'); print('KRESULT {\"checked\": 1, \"failed\": 0, \"name\": \"random_views\", \"outcome\": \"pass\", \"why\": []}')"
+    warn = 'WARNING: KLPLANT: sheet biomes/x/tex/willow.webp missing (an LFS pointer? git lfs pull)'
+    got, said = quiet(rv.go, [sys.executable, '-c', fake % warn], gap)
+    R.ok("a scene that ran without a texture is couldn't check, and says which", got[0] == kresult.COULDNT and 'willow' in got[1] and rv.load(os.path.join(gap, 'records.json')).get('missing') == [warn], str(got))
+    got, _ = quiet(rv.go, [sys.executable, '-c', fake % 'the plants are up'], os.path.join(tmp, 'nogap'))
+    R.ok('negative: a scene with all its files passes', got[0] == 0, str(got))
+    code, said = quiet(rv.main, ['pack', '--out', gap, '--pack', os.path.join(tmp, 'gp')])
+    R.ok('pack refuses pictures taken without files', code == kresult.COULDNT and 'willow' in said)
+
     anchors = os.path.join(tmp, 'anchors')
     os.makedirs(anchors)
     pack = os.path.join(tmp, 'pack')

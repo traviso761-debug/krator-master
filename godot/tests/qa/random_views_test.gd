@@ -62,6 +62,7 @@ func _initialize() -> void:
 		["the records replayed", _replay_of, _check_replay],
 		["ground that never loads", _run_of.bind("alpha", 1, {"never_loads": true}, ["street", "water"]), _check_never],
 		["a world under water", _run_of.bind("alpha", 1, {"everywhere_wet": true}, ["open_country"]), _check_wet],
+		["spots known to be bad", _probe_of, _check_probe],
 		["a sealed court", _run_of.bind("alpha", 1, {"sealed": true}, ["street"]), _check_sealed],
 	]
 
@@ -76,6 +77,20 @@ func _replay_of() -> RefCounted:
 	var r: RefCounted = ViewRun.new()
 	r.call("replay", ad, "again", first.slice(0, 6))
 	return r
+
+
+func _probe_of() -> RefCounted:
+	var ad: RefCounted = StandIn.new()
+	ad.call("bind", world)
+	var r: RefCounted = ViewRun.new()
+	r.call("probe", ad, ad.call("bad_spots"))
+	return r
+
+
+func _check_probe(r: RefCounted) -> void:
+	var why: Array = (r.get("records") as Array).map(func(v: Dictionary) -> String: return str(v["refused"]))
+	R.ok("the probe finds every bad spot refused", why.size() == 5 and not why.slice(0, 4).has(""), str(why))
+	R.ok("negative: the probe finds an open spot accepted", why.size() == 5 and why[4] == "")
 
 
 func _check_draw(r: RefCounted) -> void:

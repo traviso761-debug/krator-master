@@ -109,12 +109,30 @@ func _streams() -> Array:
 		var pts: Array = []
 		for q: Array in (S["pts"] as Array):
 			pts.append([q[0], q[1], 0.0])
-		_stream_list.append([pts, float(S.get("w", 2.0))])
+		_stream_list.append([_as_drawn(pts), float(S.get("w", 2.0)), str(S.get("id", "a stream"))])
 	if g.get("river") is Array and not (g.get("river") as Array).is_empty():
-		_stream_list.append([g.get("river"), 16.0])
+		_stream_list.append([_as_drawn(g.get("river")), 16.0, "the river"])
 	if g.get("leat") is Array and not (g.get("leat") as Array).is_empty():
-		_stream_list.append([g.get("leat"), 2.6])
+		_stream_list.append([_as_drawn(g.get("leat")), 2.6, "the leat"])
 	return _stream_list
+
+
+## a line of [x, z, y] as es_ground.gd's _ribbon draws it: a Catmull-Rom curve, 8 m a step, where its points stand far apart
+static func _as_drawn(line: Array) -> Array:
+	var out: Array = []
+	for i in line.size() - 1:
+		var a := _v(line[i])
+		var b := _v(line[i + 1])
+		var m := _v(line[maxi(i - 1, 0)])
+		var n := _v(line[mini(i + 2, line.size() - 1)])
+		var steps := clampi(ceili(a.distance_to(b) / 8.0), 1, 48) if a.distance_to(b) > 20.0 and line.size() > 2 else 1
+		for k in steps:
+			var t := float(k) / steps
+			var q := 0.5 * ((2.0 * a) + (b - m) * t + (2.0 * m - 5.0 * a + 4.0 * b - n) * t * t + (3.0 * a - m - 3.0 * b + n) * t * t * t)
+			out.append([q.x, q.y, 0.0])
+	var z := _v(line[line.size() - 1])
+	out.append([z.x, z.y, 0.0])
+	return out
 
 
 ## why a player cannot stand at p, from the ground alone ("" when nothing says so yet)
@@ -165,6 +183,30 @@ func propose(group: String, rng: RandomNumberGenerator) -> Dictionary:
 		"high_ground":
 			return _high(rng)
 	return {"no": "no such group: " + group}
+
+
+## spots no view may stand on: [{what, at}], for the probe set
+func bad_spots() -> Array:
+	var out: Array = []
+	var lots := bad_lots()
+	for k in mini(12, lots.size()):
+		out.append({"what": "in the middle of %s" % lots[k * lots.size() / mini(12, lots.size())][0], "at": lots[k * lots.size() / mini(12, lots.size())][1]})
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	var seen := {}
+	for q: Array in _water_points(rng):
+		if seen.size() < 4 and not seen.has(q[2]) and not off_ground(q[0]):
+			seen[q[2]] = true
+			out.append({"what": "in the middle of %s" % q[2], "at": q[0]})
+	out.append({"what": "past the edge", "at": home + Vector2(1.0e6, 0.0)})
+	return out
+
+
+## [name, centre] of the houses
+func bad_lots() -> Array:
+	start_cluster(RandomNumberGenerator.new(), 0)
+	return (((scene.get("town") as RefCounted).get("laid") as Dictionary).get("lots", []) as Array).map(
+		func(L: Dictionary) -> Array: return ["%s %s" % [L.get("id", "a lot"), L.get("key", "")], Vector2(float(L["x"]), float(L["z"]))])
 
 
 ## metres from the settlement within which open country is drawn
@@ -220,18 +262,18 @@ static func _v(q: Variant) -> Vector2:
 	return Vector2(float(q[0]), float(q[1]))
 
 
-## water within reach of the cluster: [a point in or on it, half its width there]
+## water within reach of the cluster: [a point in or on it, half its width there, whose water it is]
 func _water_points(rng: RandomNumberGenerator) -> Array:
 	var out: Array = []
 	for w: Array in _streams():
 		for q: Variant in (w[0] as Array):
-			out.append([_v(q), float(w[1]) * 0.5])
+			out.append([_v(q), float(w[1]) * 0.5, w[2]])
 	for L_v: Variant in (ground().get("lakes") as Array):
 		var b: Array = (L_v as Dictionary)["box"]
 		for k in 6:
 			var p := Vector2(rng.randf_range(float(b[0]), float(b[2])), rng.randf_range(float(b[1]), float(b[3])))
 			if water_depth(p) > 0.0:
-				out.append([p, 0.0])
+				out.append([p, 0.0, "a lake"])
 	return out
 
 
@@ -240,6 +282,13 @@ func _by_water(rng: RandomNumberGenerator) -> Dictionary:
 	var pts := _water_points(rng)
 	if pts.is_empty():
 		return {"no": "no water within reach"}
+	# the water first, then a point of it: a brook drawn with many points is not looked at more than a river drawn with few
+	var names: Array = []
+	for q: Array in pts:
+		if not names.has(q[2]):
+			names.append(q[2])
+	var whose: Variant = names[rng.randi() % names.size()]
+	pts = pts.filter(func(q2: Array) -> bool: return q2[2] == whose)
 	var w: Array = pts[rng.randi() % pts.size()]
 	var c: Vector2 = w[0]
 	var dir := Vector2.from_angle(rng.randf() * TAU)
@@ -252,7 +301,13 @@ func _by_water(rng: RandomNumberGenerator) -> Dictionary:
 	while s > 1.0 and step > 2.0 and water_depth(c + dir * (s - 2.0)) <= 0.0:
 		s -= 2.0
 	var p := c + dir * (s + on)
-	return {"at": p, "yaw": yaw_to(p, c), "spread": deg_to_rad(50.0), "near": "water %.0f m off" % on}
+	# faced: the nearest water, which need not be the point it started from
+	for r in range(1, 40):
+		for k in 32:
+			var q3 := p + Vector2.from_angle(TAU * k / 32.0) * float(r)
+			if water_depth(q3) > 0.0:
+				return {"at": p, "yaw": yaw_to(p, q3), "spread": deg_to_rad(25.0), "near": "%s, water %d m off" % [whose, r]}
+	return {"no": "the bank drawn has no water within 40 m", "at": p}
 
 
 ## the highest of a draw of spots within reach that stands well over the ground round it
@@ -302,6 +357,15 @@ func go(p: Vector2, yaw: float, pitch: float, hour: float) -> void:
 func aim(yaw: float, pitch: float) -> void:
 	scene.set("yaw", yaw)
 	scene.set("pitch", pitch)
+
+
+## the light the picture was taken in: how much of the sun the giant hides (0..1)
+func light() -> Dictionary:
+	var sky: Variant = scene.get("sky")
+	var st: Variant = (sky as Object).get("state") if sky != null else null
+	if not (st is Dictionary) or not (st as Dictionary).has("eclipse"):
+		return {}
+	return {"eclipse": snappedf(float((st as Dictionary)["eclipse"]), 0.01)}
 
 
 ## what is still loading round the eye ("" when nothing is)

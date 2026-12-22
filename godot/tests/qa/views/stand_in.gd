@@ -128,12 +128,17 @@ func propose(group: String, rng: RandomNumberGenerator) -> Dictionary:
 	return super.propose(group, rng)
 
 
+func bad_spots() -> Array:
+	return [{"what": "in the rock", "at": Vector2(100, 60)}, {"what": "in the pool", "at": Vector2(-180, -150)},
+		{"what": "in the sealed court", "at": Vector2(100, -60)}, {"what": "past the edge", "at": Vector2(900, 0)}, {"what": "in the open", "at": Vector2(0, 120)}]
+
+
 func ways() -> Array:
 	return [[[[-60.0, 0.0], [60.0, 0.0]], 6.0, "the toy street"]]
 
 
 func _water_points(_rng: RandomNumberGenerator) -> Array:
-	return [[Vector2(-180, -150), 0.0]]
+	return [[Vector2(-180, -150), 0.0, "the pool"]]
 
 
 func go(p: Vector2, yaw: float, pitch: float, hour: float) -> void:

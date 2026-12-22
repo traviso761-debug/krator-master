@@ -430,6 +430,7 @@ python godot/tools/random_views.py run --scene esper --out <dir>
 python godot/tools/random_views.py pack --out <dir> --pack <dir>/pack
 python godot/tools/random_views.py score --pack <dir>/pack
 python godot/tools/random_views.py replay --records <dir>/records.json --ids fresh-c0-water --out <dir2>
+python godot/tools/random_views.py probe --scene esper --out <dir3>
 ```
 
 - **Scenes**: `xanadu_open` (the open world, `--drawn`), `esper`, or `res://<town>.tscn` for another scene built on `esper.gd`.
@@ -438,13 +439,17 @@ python godot/tools/random_views.py replay --records <dir>/records.json --ids fre
 - **Where a view may be** (`tests/qa/views/view_run.gd`): the scene's own walker is put there and left to the scene's physics. A
   spot is refused past the edge, underwater, on a slope the walker cannot hold, inside something solid, under the ground, in the
   air, or where it cannot walk 10 m off; a bearing that faces something nearer than 1.6 m is drawn again. Every refusal is recorded.
+- **`probe`** checks those rules in the real scene, headless: it puts the player in the middle of houses, in the middle of each
+  water and past the edge, and fails for every such spot that is accepted. Run it for a new scene before trusting its pictures.
 - **Groups**: street, near a settlement, open country, by water, high ground, each at dawn, day, dusk or night. `--clusters` is how
   many places the views are gathered round, five views each.
 - **Nothing is shot before it has loaded**: the ground's rings, its collision, the plants, the sward and the towns. A place that
-  has not loaded in `--settle` seconds is "couldn't check", with no picture.
+  has not loaded in `--settle` seconds is "couldn't check", with no picture. A run whose scene reports a missing file (a texture
+  still an LFS pointer, a station with no data) is "couldn't check" as a whole, and `pack` refuses its pictures.
 - **Two sets, reported apart**: *fixed* is `tests/qa/views/<scene>.fixed.json`, the same poses every run (`pin` writes it from a
   run); *fresh* is a new draw every run. Do not tune a scene to a fresh view and then quote that view's score.
-- **`records.json`** is the replay record of each view: commit, scene, seed, group, hour, pose, refused spots.
+- **`records.json`** is the replay record of each view: commit, scene, seed, group, hour, pose, refused spots. The
+  commit is read when Godot starts, not when the job was queued, and `edited` lists the scripts and scenes that differed from it.
 - **Flags** (bare ground, speckle, black, blank) point at pictures. They never score.
 - **Scoring**: give a fresh subagent the pack folder and nothing else; its `RUBRIC.md` says what to do. The known good and bad
   pictures are `tests/qa/views/anchors/`; a scorer who does not put every good one above every bad one is refused. `score`

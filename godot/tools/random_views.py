@@ -8,6 +8,7 @@ settlement, open country, by water, high ground) and hours. Two sets, never mixe
 A picture that could not be taken (ground that never loaded, nowhere to stand) is "couldn't check" and is counted, never scored.
 
     python godot/tools/random_views.py run --scene xanadu_open --out <dir>         both sets, on the rtx lane, then sheets and flags
+    python godot/tools/random_views.py probe --scene esper --out <dir>             no pictures: are spots known to be bad refused here?
     python godot/tools/random_views.py pin --out <dir>                             commit-ready: this run's fixed views become THE fixed set
     python godot/tools/random_views.py pack --out <dir> [--out <dir2>] --pack <p>  pictures with anonymous ids, anchors mixed in, a rubric
     python godot/tools/random_views.py score --pack <p>                            reads <p>/scores.json; median, minimum, worst five
@@ -19,7 +20,7 @@ to do). The key that says which picture is which stays beside the pack, not in i
 The idea (a seeded postcard sampler with a replay record, a held-out set and a blind judge) is from the playdreams harness's
 documentation (LeanEntropy/playdreams-harness, Apache-2.0); the code here is Krator's own.
 """
-import argparse, json, os, random, secrets, statistics, subprocess, sys
+import argparse, json, os, random, re, secrets, statistics, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -73,12 +74,6 @@ def save(path, doc):
         f.write('\n')
 
 
-def commit():
-    def git(*a):
-        return subprocess.run(['git', '-C', ROOT, *a], capture_output=True, text=True, encoding='utf-8').stdout.strip()
-    return git('rev-parse', '--short=9', 'HEAD')
-
-
 def key_of(scene):
     return os.path.splitext(os.path.basename(scene))[0]
 
@@ -93,10 +88,21 @@ def godot_cmd(a, sets, extra=()):
     lock = [sys.executable, harness, 'lock']
     # the job's name for the queue: in the environment, since a harness from before 2026-12-21 knows no --desc
     os.environ['KRATOR_GPU_DESC'] = a.desc or 'random views: %s (%s)' % (key_of(a.scene), ', '.join(s.split('=')[0] for s in sets))
-    lock += ['--priority', '--lane', 'rtx', '--stall', str(a.stall), '--']
-    return lock + [a.godot, '--path', os.path.join(ROOT, 'godot'), '--resolution', a.size, '--script', 'res://tests/qa/random_views.gd', '--',
+    # pictures take the front of the rtx lane; a run without any is headless, on either lane, in turn
+    dry = '--dry' in extra
+    lock += [*(['--lane', 'auto'] if dry else ['--priority', '--lane', 'rtx']), '--stall', str(a.stall), '--']
+    return lock + [a.godot, *(['--headless'] if dry else []), '--path', os.path.join(ROOT, 'godot'), '--resolution', a.size, '--script', 'res://tests/qa/random_views.gd', '--',
                    '--view-scene=' + a.scene, *SCENE_ARGS.get(a.scene, []), '--sets=' + ','.join(sets), '--view-out=' + os.path.abspath(a.out).replace(os.sep, '/'),
-                   '--commit=' + commit(), '--settle-s=%d' % a.settle, *extra]
+                   '--settle-s=%d' % a.settle, *extra]
+
+
+# what a scene says when it runs on without a file it wanted: it still draws, with stand-ins or gaps, and looks wrong for it
+GAPS = re.compile(r'LFS pointer|no card texture|its cards are hidden', re.I)
+
+
+def gaps(lines):
+    """the scene's own complaints of missing files, each once"""
+    return list(dict.fromkeys(ln.strip()[:240] for ln in lines if GAPS.search(ln) and not ln.startswith(('KRESULT', 'random_views', "COULDN'T"))))
 
 
 def go(cmd, out):
@@ -110,7 +116,15 @@ def go(cmd, out):
             f.write(ln)
             if ln.startswith(('random_views', 'KRESULT', "COULDN'T", 'harness', 'gpu')):
                 print(ln.rstrip(), flush=True)
-    return kresult.classify(p.wait(), ''.join(lines), True)
+    got = kresult.classify(p.wait(), ''.join(lines), True)
+    gone, rec = gaps(lines), os.path.join(out, 'records.json')
+    if gone:
+        print("COULDN'T CHECK  the scene ran without files it wanted, so its pictures cannot be judged:\n  " + '\n  '.join(gone))
+        if os.path.isfile(rec):
+            save(rec, {**load(rec), 'missing': gone})
+        if got[0] == 0:
+            got = (kresult.COULDNT, 'the scene ran without %d files it wanted: %s' % (len(gone), gone[0]))
+    return got
 
 
 def cmd_run(a):
@@ -128,6 +142,12 @@ def cmd_run(a):
     print('run:', got)
     if os.path.isfile(os.path.join(a.out, 'records.json')):
         look(a.out)
+    return got[0] if isinstance(got, tuple) else got
+
+
+def cmd_probe(a):
+    got = go(godot_cmd(a, ['probe=bad'], ['--dry']), a.out)
+    print('probe:', got)
     return got[0] if isinstance(got, tuple) else got
 
 
@@ -214,7 +234,7 @@ def sheet(out, doc, set_name, scores=None):
         font = ImageFont.load_default()
     im = Image.new('RGB', (cols * (tw + 6) + 6, 34 + len(groups) * (th + cap + 6)), (24, 24, 26))
     d = ImageDraw.Draw(im)
-    d.text((8, 8), '%s, %s set, %s: %s' % (key_of(doc['scene']), set_name, doc['commit'], ' / '.join(groups)), (235, 235, 235), font)
+    d.text((8, 8), '%s, %s set, %s: %s' % (key_of(doc['scene']), set_name, doc['commit'] + (' + %d edited' % len(doc['edited']) if doc.get('edited') else ''), ' / '.join(groups)), (235, 235, 235), font)
     for row, g in enumerate(groups):
         for col, r in enumerate([r for r in recs if r['group'] == g]):
             x, y = 6 + col * (tw + 6), 34 + row * (th + cap + 6)
@@ -226,7 +246,7 @@ def sheet(out, doc, set_name, scores=None):
                 d.multiline_text((x + 10, y + 10), "COULDN'T CHECK\n" + '\n'.join(why[i:i + 58] for i in range(0, min(len(why), 400), 58)), (240, 210, 200), font)
             s = (scores or {}).get(r['id'])
             d.text((x + 2, y + th + 3), '%s%s  %s' % ('%s/10  ' % s['score'] if s else '', r['id'], hhmm(r['hour'])), (235, 235, 235), font)
-            d.text((x + 2, y + th + 22), ('flag: ' + ', '.join(f for f, _ in r['flags']) if r.get('flags') else str(r.get('near') or r.get('cluster_at', '')))[:62],
+            d.text((x + 2, y + th + 22), ('flag: ' + ', '.join(f for f, _ in r['flags']) if r.get('flags') else ('eclipse %d%%, ' % round(100 * r['eclipse']) if r.get('eclipse') else '') + str(r.get('near') or r.get('cluster_at', '')))[:62],
                    (240, 200, 90) if r.get('flags') else (165, 165, 165), font)
     path = os.path.join(out, 'sheet-%s-%s.jpg' % (key_of(doc['scene']), set_name))
     im.save(path, quality=86)
@@ -263,6 +283,9 @@ def cmd_pack(a):
     items = []
     for out in a.out:
         doc = load(os.path.join(out, 'records.json'))
+        if doc.get('missing'):
+            print("couldn't pack: %s was taken without files the scene wanted: %s" % (out, doc['missing'][0]))
+            return kresult.COULDNT
         items += [{'file': os.path.abspath(os.path.join(out, r['file'])).replace(os.sep, '/'), 'id': r['id'], 'set': r['set'], 'group': r['group'], 'scene': key_of(doc['scene']),
                    'run': os.path.abspath(out).replace(os.sep, '/')} for r in doc['views'] if r.get('file')]
     views = len(items)
@@ -352,7 +375,7 @@ def cmd_score(a):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest='cmd', required=True)
-    for n in ('run', 'replay'):
+    for n in ('run', 'replay', 'probe'):
         p = sub.add_parser(n)
         p.add_argument('--out', required=True)
         p.add_argument('--godot', default=os.environ.get('GODOT', 'godot'))
@@ -360,7 +383,9 @@ def main(argv=None):
         p.add_argument('--settle', type=int, default=600, help='seconds a place may take to load before it is "couldn\'t check"')
         p.add_argument('--stall', type=int, default=30, help='minutes without progress before the harness stops the run')
         p.add_argument('--desc', default='')
-        if n == 'run':
+        if n == 'probe':
+            p.add_argument('--scene', required=True)
+        elif n == 'run':
             p.add_argument('--scene', required=True, help='xanadu_open, esper, or res://<town>.tscn')
             p.add_argument('--set', choices=('both', 'fixed', 'fresh'), default='both')
             p.add_argument('--seed', default='', help='a fresh set drawn before (its records.json names it)')
@@ -382,7 +407,7 @@ def main(argv=None):
     if a.cmd == 'look':
         look(a.out)
         return 0
-    return {'run': cmd_run, 'replay': cmd_replay, 'pin': cmd_pin, 'pack': cmd_pack, 'score': cmd_score}[a.cmd](a)
+    return {'run': cmd_run, 'probe': cmd_probe, 'replay': cmd_replay, 'pin': cmd_pin, 'pack': cmd_pack, 'score': cmd_score}[a.cmd](a)
 
 
 if __name__ == '__main__':

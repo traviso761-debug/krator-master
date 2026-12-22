@@ -51,6 +51,10 @@ def main():
     ok('...and one that prints SKIP passes with a note', cl(0, 'SKIP  no character pieces\n')[0] == P and 'SKIP' in cl(0, 'SKIP  no character pieces\n')[1])
     ok('an old test that exits 1 or 2 is still a fail', cl(1, 'FAIL x')[0] == F and cl(2, 'usage')[0] == F)
     ok("exit 77 with no line is couldn't check", cl(77, 'SKIP  no pack\n') == (C, 'SKIP  no pack'))
+    crash = 'CrashHandlerException: Program crashed with signal 11\nGDScript backtrace (most recent call first):\n    [0] _stamp (res://a.gd:64)\n'
+    ok("a crash for want of memory is couldn't check", cl(3221225477, 'ERROR: Parameter "mem" is null.\n' + crash)[0] == C)
+    ok("...and so is a silent death after it, but not a test's own fail", cl(1, 'ERROR: Parameter "mem_new" is null.\n')[0] == C and cl(1, 'ERROR: Parameter "mem" is null.\n' + line('fail', 3, 1))[0] == F)
+    ok('negative: any other crash is a fail that says where', cl(3221225477, crash) == (F, 'Godot crashed (exit 3221225477) in _stamp (res://a.gd:64)'))
 
     with tempfile.TemporaryDirectory() as d:
         ptr, real, empty = (os.path.join(d, n) for n in ('p.glb', 'r.glb', 'e.glb'))

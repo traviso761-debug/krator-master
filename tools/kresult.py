@@ -108,6 +108,13 @@ def classify(code, out, wants=False):
         if code == 0:
             m = LEGACY_SKIP.search(out)
             return PASS, 'but it says "%s" (not on the shared result yet: tools/kresult.py survey)' % m.group(0).strip()[:140] if m else ''
+        # the engine's own words when Windows gives it no more memory: the machine's fault, and nothing was learned. It may die
+        # with its crash report or without a word
+        if re.search(r'Parameter "mem\w*" is null', out):
+            return COULDNT, 'the machine ran out of memory and Godot died (exit %s)' % code
+        if 'Program crashed with signal' in out:
+            m = re.search(r'GDScript backtrace[^\n]*\n\s*\[0\] ([^\n]+)', out)
+            return FAIL, 'Godot crashed (exit %s)%s' % (code, ' in ' + m.group(1).strip() if m else '')
         return FAIL, ''
     said = CODE[r['outcome']]
     n = r.get('checked', 0)

@@ -35,6 +35,7 @@ var settle_s := 600.0
 var commit := ""
 var scene_args: Array = []
 var replaying := false
+var probing := false
 var slots: Array = []             # {cluster, group, i, hour, band} or a record to replay
 var state := NEXT
 var records: Array = []           # finished: taken, or with "unchecked"
@@ -75,6 +76,15 @@ func replay(p_ad: RefCounted, p_set: String, recs: Array) -> void:
 	slots = recs.duplicate(true)
 
 
+## spots known to be bad, to see each one refused in the real scene: a rule that never refuses anything proves nothing.
+## Each is {what, at}; its record gets "refused" (the reason, or "") and "roofed" (it stands under something solid)
+func probe(p_ad: RefCounted, spots: Array) -> void:
+	ad = p_ad
+	set_name = "probe"
+	probing = true
+	slots = spots.duplicate(true)
+
+
 static func slot_rng(seed_text_: String, scene: String, what: String) -> RandomNumberGenerator:
 	var r := RandomNumberGenerator.new()
 	r.seed = ("%s|%s|%s" % [seed_text_, scene, what]).sha256_text().substr(0, 15).hex_to_int()
@@ -96,7 +106,14 @@ func step() -> void:
 			if cur.is_empty() and not _begin():
 				state = DONE
 				return
-			if replaying:
+			if probing:
+				var no := str(ad.call("refuse", _prop["at"]))
+				if no != "":
+					cur["refused"] = no
+					_finish()
+				else:
+					_go(_prop["at"], 0.0, 0.0)
+			elif replaying:
 				_visit_record()
 			else:
 				_propose()
@@ -121,6 +138,7 @@ func taken(file: String, why: String = "") -> void:
 		cur["unchecked"] = why
 	else:
 		cur["file"] = file
+		cur.merge(ad.call("light"), true)
 	_finish()
 
 
@@ -131,7 +149,11 @@ func _begin() -> bool:
 	var s: Dictionary = slots[_k]
 	_tries = 0
 	_visits = 0
-	if replaying:
+	if probing:
+		_prop = {"at": s["at"]}
+		cur = {"id": "probe-%d %s" % [_k, s["what"]], "scene": ad.call("scene_path"), "group": "probe", "hour": 12.0,
+			"at": [(s["at"] as Vector2).x, (s["at"] as Vector2).y], "rejected": [], "tries": 1}
+	elif replaying:
 		cur = s.duplicate(true)
 		cur["replay_of"] = {"commit": s.get("commit", ""), "set": s.get("set", ""), "file": s.get("file", "")}
 		cur.erase("file")
@@ -234,6 +256,12 @@ func _stand_step() -> void:
 		_pose(float(cur["yaw"]), float(cur["pitch"]))
 		return
 	var why := standing_fault()
+	if probing:
+		var wp := (ad.call("walker") as CharacterBody3D).global_position
+		cur["refused"] = why
+		cur["roofed"] = _ray(wp + Vector3.UP * 1.7, wp + Vector3.UP * 40.0)
+		_finish()
+		return
 	if why != "":
 		_reject(_prop["at"], why)
 		return

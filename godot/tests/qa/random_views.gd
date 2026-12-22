@@ -9,6 +9,9 @@ extends SceneTree
 ## --sets: one or more name=value, taken in one run so a big world is loaded once. A value is a seed (a new draw) or @ and a
 ## records file, whose poses are taken again (--ids picks some of them): a replay, and how the fixed set is taken.
 ##
+## A set named probe (--sets=probe=bad) takes no picture: it puts the player on spots known to be bad (the middle of houses, the
+## middle of the water, past the edge) and fails for each one the rules accept.
+##
 ## --view-scene: xanadu_open, esper, stand-in, or res://<town>.tscn for another scene built on esper.gd. --dry takes no picture
 ## (headless: the sampler alone). Writes <out>/<id>.png and, after every view, <out>/records.json. Ends in the shared result
 ## (tests/kresult.gd): pass when every view asked for was taken, couldn't check when some could not be, each with its reason.
@@ -29,6 +32,8 @@ var opt := {}
 var dry := false
 var _t0 := 0
 var _written := -1
+var _commit := ""
+var _edited: Array = []           # scripts and scenes that differed from that commit
 var _over := false
 
 
@@ -38,6 +43,7 @@ func _initialize() -> void:
 		if a.begins_with("--") and a.contains("="):
 			opt[a.substr(2).get_slice("=", 0)] = a.substr(a.find("=") + 1)
 	dry = args.has("--dry")
+	_stamp()
 	out_dir = str(opt.get("view-out", ""))
 	var key := str(opt.get("view-scene", ""))
 	if out_dir == "" or key == "":
@@ -72,6 +78,17 @@ func _initialize() -> void:
 		return
 	_t0 = Time.get_ticks_msec()
 	root.add_child(scene)
+
+
+## what code this run is of, asked now and not when the job was queued: hours can lie between the two
+func _stamp() -> void:
+	var dir := ProjectSettings.globalize_path("res://")
+	var out: Array = []
+	if OS.execute("git", ["-C", dir, "rev-parse", "--short=9", "HEAD"], out) == 0:
+		_commit = str(out[0]).strip_edges()
+	out = []
+	if OS.execute("git", ["-C", dir, "diff", "--name-only", "HEAD", "--", "*.gd", "*.tscn", "*.gdshader", "*.gdshaderinc"], out) == 0:
+		_edited = Array(str(out[0]).strip_edges().split("\n", false))
 
 
 func _process(_dt: float) -> bool:
@@ -117,14 +134,18 @@ func _deal() -> bool:
 
 func _deal_set(set_name: String, what: String) -> bool:
 	var r: RefCounted = ViewRun.new()
-	r.set("commit", str(opt.get("commit", "")))
+	r.set("commit", _commit)
 	r.set("settle_s", float(opt.get("settle-s", "600")))
 	var keep: Array = []
 	for a: String in OS.get_cmdline_user_args():
-		if not a.get_slice("=", 0) in ["--view-scene", "--view-out", "--sets", "--clusters", "--settle-s", "--groups", "--ids", "--commit", "--dry"]:
+		if not a.get_slice("=", 0) in ["--view-scene", "--view-out", "--sets", "--clusters", "--settle-s", "--groups", "--ids", "--dry"]:
 			keep.append(a)
 	r.set("scene_args", keep)
 	runs.append(r)
+	if set_name == "probe":
+		var spots: Array = ad.call("bad_spots")
+		r.call("probe", ad, spots)
+		return R.need(not spots.is_empty(), "the scene names no bad spot to probe")
 	if not what.begins_with("@"):
 		var gs: Array = Array(str(opt.get("groups", "")).split(",", false))
 		r.call("deal", ad, set_name, what, int(opt.get("clusters", "3")), gs)
@@ -160,12 +181,15 @@ func _save() -> void:
 	_written = recs.size()
 	if _written > 0:
 		var r: Dictionary = recs[-1]
-		print("random_views: %d/%d %s %s" % [_written, _asked(), r["id"], "loaded in %s s, %d refused first" % [
+		if r.has("refused"):
+			print("random_views: %d/%d %s: %s" % [_written, _asked(), r["id"], r["refused"] if r["refused"] != "" else "NOT REFUSED" + (" (indoors)" if r.get("roofed") else "")])
+		else:
+			print("random_views: %d/%d %s %s" % [_written, _asked(), r["id"], "loaded in %s s, %d refused first" % [
 			str(r.get("load_s", "?")), (r.get("rejected", []) as Array).size()] if r.has("file") else "COULDN'T CHECK: " + str(r.get("unchecked", ""))])
 	var f := FileAccess.open(out_dir.path_join("records.json"), FileAccess.WRITE)
 	f.store_string(JSON.stringify({"format": "krator-random-views", "version": 1, "sets": opt.get("sets", ""),
 		"scene": ad.call("scene_path") if not str(opt["view-scene"]).begins_with("res://") else opt["view-scene"],
-		"view_scene": opt["view-scene"], "commit": opt.get("commit", ""), "asked": _asked(),
+		"view_scene": opt["view-scene"], "commit": _commit, "edited": _edited, "asked": _asked(),
 		"gpu": RenderingServer.get_video_adapter_name(), "renderer": str(ProjectSettings.get_setting("rendering/renderer/rendering_method")),
 		"size": [root.size.x, root.size.y], "views": recs}, "\t"))
 	f.close()
@@ -176,7 +200,10 @@ func _end() -> void:
 	R.quiet_passes = true
 	for r_v: Variant in _records():
 		var r: Dictionary = r_v
-		if r.has("file"):
+		if r.has("refused"):
+			# in a house's middle a floor under a roof with a way out is a room: a player can be there
+			R.ok("%s is refused, or is a room" % r["id"], r["refused"] != "" or bool(r.get("roofed")), str(r["refused"]))
+		elif r.has("file"):
 			R.ok("%s taken" % r["id"], true)
 		else:
 			R.couldnt("%s: %s" % [r["id"], r.get("unchecked", "")])

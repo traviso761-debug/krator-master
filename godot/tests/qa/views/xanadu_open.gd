@@ -21,7 +21,8 @@ func needed_args() -> Array[String]:
 
 func needed_files() -> Array[String]:
 	return ["res://data/xanadu-drawn/index.json", "res://data/xanadu-drawn/wide_h.u16", "res://data/xanadu-sphere/towns.json",
-		"res://data/kits/xanadu-citadel.glb"] + textures()
+		"res://data/kits/xanadu-citadel.glb", "res://data/biome-testbed/manifest.json",
+		"res://../biomes/xanadu/tex/reed.albedo.webp", "res://../biomes/xanadu/tex/willow.albedo.webp"] + textures()
 
 
 func broken() -> String:
@@ -32,6 +33,13 @@ func broken() -> String:
 		return "the plants did not load (metrics.flora_loaded is false, or --no-flora)"
 	if pois().is_empty():
 		return "no settlement or station is drawn"
+	var tw: Variant = m.get("twins_sites")
+	if tw is Dictionary:
+		# (one with no drawn point is missing too, and that is the scene's own affair)
+		var gone: Array = ((tw as Dictionary).get("missing", []) as Array).filter(func(sid: Variant) -> bool:
+			return not ["twins", "catch"].any(func(kit: String) -> bool: return FileAccess.file_exists("res://data/biome-testbed/%s/%s/station_meta.json" % [kit, sid])))
+		if not gone.is_empty():
+			return "%d stations have no data to be placed from: %s" % [gone.size(), ", ".join(PackedStringArray(gone))]
 	return ""
 
 
@@ -98,6 +106,26 @@ func start_cluster(rng: RandomNumberGenerator, index: int) -> void:
 			home = p
 			home_name = "a random point of the drawn land"
 			return
+
+
+func bad_lots() -> Array:
+	start_cluster(RandomNumberGenerator.new(), 0)
+	var out: Array = []
+	var lt: RefCounted = scene.get("lake_towns")
+	if lt == null:
+		return out
+	for T_v: Variant in (lt.get("towns") as Array):
+		var T: Dictionary = T_v
+		var mine: Array = []
+		for L_v: Variant in ((T["town"] as Dictionary).get("lots", []) as Array):
+			var L: Dictionary = L_v
+			var s := (T["xf"] as Transform3D) * Vector3(float(L["x"]), 0.0, float(L["z"]))
+			mine.append(["%s, %s" % [T["name"], L.get("key", L.get("id", "a lot"))], Vector2(s.x, s.z)])
+		for k in mini(6, mine.size()):
+			out.append(mine[k * mine.size() / mini(6, mine.size())])
+		if out.size() >= 12:
+			break
+	return out
 
 
 func _nearest_poi(p: Vector2) -> Array:
@@ -169,7 +197,7 @@ func _water_points(rng: RandomNumberGenerator) -> Array:
 		for q: Variant in (S["pts"] as Array):
 			var p := _v(q)
 			if p.distance_to(home) < REACH:
-				out.append([p, float(S.get("w", 2.0)) * 0.5])
+				out.append([p, float(S.get("w", 2.0)) * 0.5, str(S.get("id", "a river"))])
 	var near := Rect2(home - Vector2.ONE * REACH, Vector2.ONE * REACH * 2.0)
 	var lakes: Array = []
 	for L_v: Variant in (region().get("region_lakes") as Array):
@@ -181,7 +209,7 @@ func _water_points(rng: RandomNumberGenerator) -> Array:
 		var r2: Rect2 = lakes[rng.randi() % lakes.size()]
 		var p2 := r2.position + Vector2(rng.randf(), rng.randf()) * r2.size
 		if water_depth(p2) > 0.0:
-			out.append([p2, 0.0])
+			out.append([p2, 0.0, "a lake"])
 	return out
 
 
