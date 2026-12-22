@@ -39,7 +39,7 @@ const SITES := [
 		"rects": [[-400, -340, 420, 320]], "ease": 160.0, "half": 640.0, "mask_cell": 10.0, "track_m": 1500.0},
 	{"key": "mantis", "name": "Mantis", "pin": "settlement:slw9dufqfs", "kind": "town", "data": "mantis", "laid": "mantis-laid.json",
 		"pin_at": [90.0, -250.0], "rects": [[-790, -320, 930, 520], [-1000, -320, -780, 740], [-790, 520, -300, 740]],
-		"ease": 220.0, "half": 1240.0, "mask_cell": 10.0, "track_m": 1300.0, "bias": 8.0, "lake": [-985, -300, -740, 725]},
+		"ease": 220.0, "half": 1240.0, "mask_cell": 10.0, "track_m": 1300.0, "bias": 8.0, "lake": [-985, -300, -700, 725]},
 	{"key": "estates", "name": "Resinmonger Estates", "pin": "settlement:slw9dufqfs", "kind": "town", "data": "mantis", "laid": "mantis-laid.json",
 		"at": [30100.0, -37500.0], "centre": [5984.0, 5440.0], "grid": "mid", "rects": [[5200, 5050, 6750, 5850]],
 		"ease": 180.0, "half": 1088.0, "mask_cell": 16.0, "track_m": 0.0},
