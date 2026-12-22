@@ -5,12 +5,14 @@ of the SE tectonic basin, with chunks of debris ranging from car-sized to house 
 from Kenshi, with the largest intact chunk coming to rest in the siphon pits' SE corner". The owner's four references: a rusted ribbed
 drum with its hub and spokes over a walled town; hull arcs half drowned in dunes; a broken shell on a flat; a field of torn ribs.
 
-**Status:** plan, ground track, a seeded strewn field (`strewn-map.jpg`, `data/strewn.json`) and **the grey blockout of the wreck**
-(`godot/kyrene_fall/kf_blockout.tscn`, step K0). Nothing is placed in the open world, and the scale model and `LORE.md` are untouched.
-*Proposed* marks what waits on the owner.
+**Status:** plan, ground track, a seeded strewn field (`strewn-map.jpg`, `data/strewn.json`) and **all ten big pieces at true scale, rusted, with
+wreckage round them** (`godot/kyrene_fall/kf_sites.tscn`, first pass). Nothing is placed in the open world, and the scale model and `LORE.md`
+are untouched. *Proposed* marks what waits on the owner.
 
-**Settled by the owner (2026-12-22):** it fell on **the day of the Cataclysm**; **true scale**; the placement (section 2) is fine; it is **a
-major scrap and artifact source for Yuni**.
+**Settled by the owner (2026-12-22):** it fell on **the day of the Cataclysm**; **true scale**; the placement (section 2) is fine; the field is
+**a major scrap and artifact source for Yuni**; **more rusted out, with more wreckage strewn around**. The owner is "not sold" on a town in the
+main wreck "as opposed to a lonely, hulking ruin for the player to discover", and is weighing "a scrap village in one of the other sections".
+So **the wreck stands empty** and the village is drawn at the terrace (section 4b).
 
 ## 1. What fell
 
@@ -74,53 +76,50 @@ across lying in a chasm about 1.1 km deep, so it can stand over the rims.
 
 **The wreck.** The south end cap with about 5 km of barrel, on its side at the end of its groove: ring frames and longerons bare
 where the windows were, the land strips' plating torn, the sun tube's stub and hub in the open end. Full width, crushed
-to 2.5 km high over the ground with its keel buried. **How far it reads** (the blockout, an assumed 75 km haze): it fills the view at 5 km,
-is a clear landmark at 20, a pale arch at 40 and almost lost at 80, because the east wall stands behind it. Its top is over Krator's
-horizon to about 155 km, but the haze and the wall hide it long before that.
+to 2.5 km high over the ground with its keel buried, the open end sagging. **Nobody lives there.** **How far it reads** (an assumed 75 km
+haze): it fills the view at 5 km, is a clear landmark at 20, a pale arch at 40 and almost lost at 80, because the east wall stands behind it.
 
-## 4b. Water, and how big the town can be (`tools/water.py`)
+## 4b. The scrap village, and the lonely wreck
 
-The owner's question: "if they have to import all their water that would limit the size". **They need not import it.** Scale model 5.1:
+**The village is at `kf-terrace`** (*proposed*; px 1575,1348, 2,145 m, the Slabfields): a piece of end cap on its back, thirteen farm steps 27 m deep
+still nearly level, its ribs standing behind them like a broken comb. The model makes the case (`tools/ground.py`):
 
-| Source | What the model gives |
-|---|---|
-| The shelf itself | 173 mm of rain, mean 20 C, hot desert: it all evaporates. No spring, river or lake within 80 km; Lake Nim is brine |
-| The east wall | 276 mm at 5,000-7,000 m, mean -9 C: snow, about 67 mm a year of it melting off |
-| The wash at its foot | passes 9 km from the wreck; about 1.75 m3/s on the year's average, **before** what sinks into the shelf. Seasonal: melt and floods |
-| The hull | 32 km2 of roof in plan. Draining 2% of it to tanks gives about 210 m3 a day, water for 4,200 people at 50 litres |
+- **20 km from Darling**, the walled caravan relay (700), so the scrap has a buyer and a road. The main wreck is 583 km from Darling and 390 km
+  from Spindle Fan, the nearest Yuni village.
+- **Water:** 282 mm of rain at 17 C, the Siphon-Breach's warm spring about 19 km off, the river Ostrukh Riba 20 km. Rain off the plate into
+  cisterns is the daily supply; the steps hold the soil. Nearly flat ground.
+- **Size**, *proposed:* 150-200 people. Drawn as stand-in huts on the lower steps and the ground before them, the upper steps free for fields.
+  The real houses would be Darling's frontier Yuni kit with hull plate for roofs. The ground close by is picked clean.
 
-- **Drinking water is not the limit.** *Proposed:* the hull is the town's rain-catcher (gutters on the plate, cisterns in Kyrene's own sealed
-  tanks), and Yuni qanats tap the fan under the wall. A dry year is the danger, and whoever holds the cisterns holds the town.
-- **Food is the limit.** Growing a person's food takes roughly 3-4 m3 a day, some seventy times what they drink. Catching a tenth of the
-  wash (15,000 m3 a day) would feed about 4,000.
-- **Size**, *proposed:* **about 3,000 people**, fed half from qanat gardens and half by caravan. Hauling water would have been hopeless: 3,000
-  people drink about 55,000 t a year, against about 660 t for all their grain.
-- **The road is the other limit.** Spindle Fan, the nearest Yuni village, is 390 km west across the chasms, so what leaves is what is worth the
-  carriage: artifacts, fine alloys and glass first, plain scrap only as far as the Loom.
-- The figures are 2 km cells and Turc's formula: right for a size, not for siting a well. The wash is not in the model's river list.
+**Why the wreck can stay lonely:** its shelf is hot desert (173 mm, all of it evaporating), the nearest fresh water is the snowmelt wash 9 km off,
+seasonal, and no village is within 390 km. People could live there on the hull's rain (`tools/water.py`: 2% of the roof waters 4,200), so
+the reason nobody does is the distance, not thirst. Its best artifacts are still in it for the same reason.
 
 ## 5. How it would be built (Godot only)
 
-1. **K0 blockout: done for the wreck** (2026-12-22): `kf_blockout.gd`, true scale on the 5.1 ground with Krator's curve; seven views, eye
-   height 1.7 m, from 0.5 to 80 km. Frame pieces that hold on to nothing are left out by a flood from the ground and the end cap. The
-   lattice's blockout is not done.
-2. **K1 the parts:** `godot/kyrene_fall/`: ring frame, longeron, skin plate, window mullion, terrace, sun tube, radiator, bearing ring; torn
-   by one seeded break function. `godot/shaders/rusted_hulk_pbr.gdshader` is the starting surface.
-3. **K2 the wreck**, then **K3 the landmarks**, then **K4 the T1-T3 scatter**, seeded with KRand per cell.
-4. **K5 the ground:** the groove, drag marks and craters carved before the rivers, as `openworld/xanadu-sphere` does.
-5. **K6 the open world.** The basin is not yet on the continuous open-world map. Until it is, the site stands as its own scene.
+1. **K0-K3, first pass: done** (2026-12-22): `kf_sites.gd` builds the wreck and the nine landmarks, one site at a time, on their own 5.1 ground
+   with Krator's curve; `kf_shell.gd` is the one torn-shell builder they share: plate and ribs on a grid, broken by seeded noise, and a flood
+   from the buried points that leaves out every piece holding on to nothing. `kf_steel.gdshader` rusts it at every range. Round each piece:
+   towers, houses, cars and litter from seven shapes, seated on the lowest ground under them; the wreck has up to 240, 4,500 and 7,000.
+2. **Still to do on the pieces:** the library's rust textures close up (the shader is procedural), thickness on the plate, colliders, the living
+   cables and other growth of a thousand years, interiors worth entering, the village's real houses.
+3. **The chasms.** They are one 2 km cell wide in the model, so the smoothed ground turns them into strings of pits: the north cap sits in a
+   round hole, not across a chasm. It needs the Loom-Chasms' own carved walls before it is judged.
+4. **K4 the scatter along the whole track** (so far only round the ten pieces), seeded with KRand per cell.
+5. **K5 the ground:** the groove, drag marks and craters carved before the rivers, as `openworld/xanadu-sphere` does.
+6. **K6 the open world.** The basin is not yet on the continuous open-world map. Until it is, the site stands as its own scene.
 
 **Checks, each with a negative:** nothing floats and every piece is seated on its lowest points; no piece within 4 km of a pin or on
 a station; the same seed gives the same field; frame time at the wreck and in the densest T2 ground.
 
 ## 6. For the owner
 
-1. **The town:** about 3,000 Yuni in the open end, on the hull's rain and the wall's melt (section 4b)?
+1. **The village:** at the terrace near Darling (section 4b), or none at all?
 2. **The White Loom.** The line passes 2 km from that built station. Debris is kept 4 km off its centre; *proposed:* let the sun-tube
    spear show on its horizon, about 12 km away.
 
 ## Files
 
-`tools/entry.py` (the re-entry), `tools/water.py` (section 4b; prints), `tools/strewn.py` (writes `data/strewn.json` and `strewn-map.jpg`; deterministic). In the data, sheet, car and
+`tools/entry.py` (the re-entry), `tools/water.py` (the wreck's water; prints), `tools/ground.py` (writes `godot/kyrene_fall/ground.json`), `tools/strewn.py` (writes `data/strewn.json` and `strewn-map.jpg`; deterministic). In the data, sheet, car and
 house pieces are a sample's tally by region, not a full census; towers and landmarks are placed one by one. Landmark places are the
-re-entry's and are not yet checked against slopes, pits or the biome stations.
+re-entry's; `ground.py` moves three that landed on chasm walls to a seat close by (the valley slab 7.5 km, the dock 7.8, the north cap 1.0).
