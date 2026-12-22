@@ -1014,9 +1014,9 @@ vec2 forest_tilt = vec2(0.0);
 			float drift = 0.35 + 0.65 * smoothstep(0.30, 0.75, vn(tq * 0.045 + vec2(3.0, 11.0)));
 			float g1 = vn(tq * 6.5) * 0.7 + vn(tq * 17.0 + vec2(7.0, 3.0)) * 0.3;
 			float g2 = vn(tq * 5.3 + vec2(19.0, 5.0)) * 0.7 + vn(tq * 13.0 + vec2(2.0, 9.0)) * 0.3;
-			float clast = smoothstep(0.80 - 0.10 * drift, 0.86 - 0.10 * drift, g1);
-			float redc = smoothstep(0.82 - 0.08 * drift, 0.88 - 0.08 * drift, g2);
-			alb = mix(alb, c_cinder * 1.3, clast * near_k * 0.6);
+			float clast = smoothstep(0.75 - 0.10 * drift, 0.81 - 0.10 * drift, g1);
+			float redc = smoothstep(0.77 - 0.08 * drift, 0.83 - 0.08 * drift, g2);
+			alb = mix(alb, c_cinder * 1.3, clast * near_k * 0.75);
 			alb = mix(alb, c_scoria * 1.3, redc * (1.0 - clast) * near_k * 0.5);
 		}
 		int pn = min(sbv_pit_count, 24);

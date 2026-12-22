@@ -93,9 +93,9 @@ var on := true
 ## from the between-station records (R["pit_inst"]): they stand inside the stations' boxes, under their own builder's pieces
 var pits: Array = []
 var tufts: Dictionary = {}              # name -> ArrayMesh (procedural, _tuft)
-const N_PIT := 2200                     # candidates a block that a pit floor covers
+const N_PIT := 4400                     # candidates a block that a pit floor covers
 const N_OPEN_TUFT := 700
-const N_CLASTS := 320                   # small stones a block of open basin ground                # candidates a block of open basin ground
+const N_CLASTS := 900                   # small stones a block of open basin ground                # candidates a block of open basin ground
 const SALT_G := 0x53424754
 const PIT_UNDER := [["woolly_siphon", 2.0], ["wax_cistern_bellows", 1.6], ["fumarole_broodcone", 0.6], ["brine_stromatolite", 0.5]]
 ## name -> [blades, height m, width m, base colour, tip colour (sRGB), spread]
@@ -130,6 +130,7 @@ func setup(p_region: RefCounted, p_keep: Array, tb_look: Node3D, rp_look: Node3D
 			on = false
 	for nm: String in TUFT_SPEC.keys():
 		tufts[nm] = _tuft(nm, TUFT_SPEC[nm])
+		tufts[nm + "_c"] = _tuft(nm, TUFT_SPEC[nm], 4)
 
 
 func set_pits(p: Array) -> void:
@@ -144,7 +145,8 @@ func set_pits(p: Array) -> void:
 
 ## an alien grass tuft: blades as tapered three-segment strips arching out from the root, coloured base to tip, both sides
 ## drawn; base at y = 0
-static func _tuft(nm: String, spec: Array) -> ArrayMesh:
+## n_c tussocks in a clump of about a metre and a half (the pits' floors: 4; the open basins' sprinkle: 1)
+static func _tuft(nm: String, spec: Array, n_c: int = 1) -> ArrayMesh:
 	var n_b: int = spec[0]
 	var ht: float = spec[1]
 	var wd: float = spec[2]
@@ -154,7 +156,13 @@ static func _tuft(nm: String, spec: Array) -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var salt := nm.hash()
-	for b: int in n_b:
+	for bb: int in n_b * n_c:
+		var b := bb % n_b
+		var ci := bb / n_b
+		var ca := TAU * KRand.unit(KRand._hash3(salt, ci, 7, 0x72))
+		var cr := 0.0 if ci == 0 else 0.45 + 0.35 * KRand.unit(KRand._hash3(salt, ci, 8, 0x72))
+		var co := Vector3(cos(ca) * cr, 0.0, sin(ca) * cr)
+		var cs := 1.0 if ci == 0 else 0.6 + 0.35 * KRand.unit(KRand._hash3(salt, ci, 9, 0x72))
 		var a := TAU * (float(b) + 0.5 * KRand.unit(KRand._hash3(salt, b, 1, 0x71))) / float(n_b)
 		var lean := spread * (0.45 + 0.55 * KRand.unit(KRand._hash3(salt, b, 2, 0x71)))
 		var hb := ht * (0.6 + 0.4 * KRand.unit(KRand._hash3(salt, b, 3, 0x71)))
@@ -164,7 +172,7 @@ static func _tuft(nm: String, spec: Array) -> ArrayMesh:
 		var pts: Array = []
 		for k: int in 4:
 			var t := float(k) / 3.0
-			pts.append(dir * (r0 + lean * hb * t * t) + Vector3.UP * hb * (t - 0.18 * lean * t * t * t))
+			pts.append(co + (dir * (r0 + lean * hb * t * t) + Vector3.UP * hb * (t - 0.18 * lean * t * t * t)) * cs)
 		for k: int in 3:
 			var w0 := wd * (1.0 - float(k) / 3.0) * 0.5
 			var w1 := wd * (1.0 - float(k + 1) / 3.0) * 0.5
@@ -468,8 +476,8 @@ func _build(k: Vector2i) -> void:
 			var is_tuft := pick < 0.86
 			if is_tuft:
 				var nm: String = ["goldwire", "goldwire", "rusttip", "tealfan"][int(_u(k.x, k.y, i, SALT_G + 4) * 4.0) % 4]
-				mesh = tufts[nm]
-				sc = lerpf(1.3, 2.8, pow(_u(k.x, k.y, i, SALT_G + 5), 1.5))      # tall alien grass
+				mesh = tufts[nm + "_c"]
+				sc = lerpf(1.1, 2.4, pow(_u(k.x, k.y, i, SALT_G + 5), 1.5))      # tall alien grass
 			else:
 				var wsum := 0.0
 				for r_v: Variant in PIT_UNDER:
@@ -573,7 +581,7 @@ func _build(k: Vector2i) -> void:
 			var n := _normal(x, z)
 			if n.y < 0.75:
 				continue
-			var s := lerpf(0.15, 0.6, pow(_u(k.x, k.y, i, SALT_R + 23), 1.6))
+			var s := lerpf(0.15, 0.95, pow(_u(k.x, k.y, i, SALT_R + 23), 1.6))
 			var yaw := _u(k.x, k.y, i, SALT_R + 24) * TAU
 			var m: Mesh = ms[int(_u(k.x, k.y, i, SALT_R + 25) * ms.size()) % ms.size()]
 			var xf := Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3(s, s, s)), Vector3(x - org.x, h - 0.12 * s, z - org.y))
