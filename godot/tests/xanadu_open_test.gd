@@ -38,6 +38,10 @@ var tour_i := 0
 var tour_max := 0
 var tour_keys := {}
 var drawn := false
+## `--part=k/n`: the town phase takes every n-th town from the k-th, and only part 1 runs the origin and the tour. The town phase
+## settles the ground 39 times over, past half an hour on a loaded machine; run every part (k = 1..n) for the whole test
+var part_i := 0
+var part_n := 1
 
 
 func ok(name: String, good: bool, detail: String = "") -> void:
@@ -50,6 +54,16 @@ func ok(name: String, good: bool, detail: String = "") -> void:
 
 func _initialize() -> void:
 	drawn = OS.get_cmdline_user_args().has("--drawn")
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("--part="):
+			var kn := a.trim_prefix("--part=").split("/")
+			var bad_part := kn.size() != 2 or int(kn[1]) < 1 or int(kn[0]) < 1 or int(kn[0]) > int(kn[1])
+			if bad_part:
+				ok("--part=k/n with 1 <= k <= n", false, a)
+				quit(1)
+				return
+			part_i = int(kn[0]) - 1
+			part_n = int(kn[1])
 	var missing: Array = []
 	for f: String in (REQUIRED_DRAWN if drawn else REQUIRED):
 		if not FileAccess.file_exists(f):
@@ -132,7 +146,7 @@ func _process(_dt: float) -> bool:
 		_phase_seams_rivers()
 		scene.set("walk_mode", false)
 		phase = 2
-		town_i = 0
+		town_i = part_i
 		wait = 0
 	elif phase == 2:
 		_phase_towns()
@@ -171,6 +185,8 @@ func _drawn_places() -> void:
 	var off: Vector2 = region.get("off")
 	var ids: Array = tw.keys()
 	var bad: Array = []
+	var regraded: Array = []
+	var cuts: Array = region.get("town_cuts")
 	var neg := 0
 	var n := 0
 	for q in range(ids.size()):
@@ -190,12 +206,21 @@ func _drawn_places() -> void:
 			lo = minf(lo, ho)
 			hi = maxf(hi, ho)
 		if absf(h - float(v[2])) > 2.0 and not (float(v[2]) > lo - 0.5 and float(v[2]) < hi + 0.5):
-			bad.append("%s %.1f vs %.1f" % [str(ids[q]), h, float(v[2])])
+			# a town whose own cut regrades the ground under its pin (Gihon's terrace, the Beacon's pad): the bake is what this
+			# check is about, so the point is read again with the cuts off. It is named in the detail with how far it moved
+			region.set("town_cuts", [])
+			var h0: float = region.call("height_at", sx, sz)
+			region.set("town_cuts", cuts)
+			if absf(h0 - float(v[2])) <= 2.0 and absf(h0 - h) > 0.01:
+				regraded.append("%s %+.1f" % [str(ids[q]), h - h0])
+			else:
+				bad.append("%s %.1f vs %.1f (%.1f with the cuts off)" % [str(ids[q]), h, float(v[2]), h0])
 		var v2: Array = tw[ids[(q + 1) % ids.size()]]
 		if absf(float(region.call("height_at", float(v2[0]) - off.x, float(v2[1]) - off.y)) - float(v[2])) > 2.0:
 			neg += 1
 	ok("every place's drawn point stands on its recorded drawn ground", n >= 20 and bad.is_empty(),
-		"%d places on the tiles; %s" % [n, "; ".join(bad.slice(0, 5)) if not bad.is_empty() else "all within 2 m"])
+		"%d places on the tiles; %s" % [n, "; ".join(bad.slice(0, 5)) if not bad.is_empty() else "all within 2 m"] + (
+			"; regraded by a town's cut: " + ", ".join(regraded) if not regraded.is_empty() else ""))
 	ok("negative: each place's ground read at the next place's point is off (the check catches it)", neg > n / 2, "%d of %d" % [neg, n])
 	ok("the scene's town table is at the drawn points", (scene.get("towns_table") as Array).size() == ids.size(), "%d places" % (scene.get("towns_table") as Array).size())
 	_drawn_trails()
@@ -365,9 +390,10 @@ func _phase_seams_rivers() -> void:
 func _phase_towns() -> void:
 	var towns: Array = scene.get("towns_table")
 	if town_i >= towns.size():
-		ok("collision under every town in the table", col_ok == towns.size() and towns.size() >= 30,
-			"%d of %d; %s" % [col_ok, towns.size(), "; ".join(col_bad.slice(0, 5)) if not col_bad.is_empty() else "all hit"])
-		phase = 3
+		var due := ceili(float(towns.size() - part_i) / float(part_n))
+		ok("collision under every town in the table", col_ok == due and towns.size() >= 30,
+			"%d of %d (part %d of %d, %d towns); %s" % [col_ok, due, part_i + 1, part_n, towns.size(), "; ".join(col_bad.slice(0, 5)) if not col_bad.is_empty() else "all hit"])
+		phase = 3 if part_i == 0 else 5
 		wait = 0
 		return
 	var r: Dictionary = towns[town_i]
@@ -385,10 +411,10 @@ func _phase_towns() -> void:
 		col_bad.append("%s: %s" % [str(r["id"]), "no hit" if hit.is_empty() else "hit %.1f, ground %.1f" % [(hit["position"] as Vector3).y, gy]])
 	else:
 		col_ok += 1
-	if town_i == 0:
+	if town_i == part_i:
 		var miss := _ray_down(lx + 3000.0, lz, gy + 3000.0)
 		ok("negative: a ray 3 km off the collision patch hits nothing (the check can fail)", miss.is_empty(), str(miss.get("position", "none")))
-	town_i += 1
+	town_i += part_n
 	wait = 0
 
 
