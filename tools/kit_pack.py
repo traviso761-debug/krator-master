@@ -1370,9 +1370,9 @@ def _seal_yuni_family(spec):
         match_js = 'function _ykMatch(A) { return Array.isArray(A.kit) ? A.kit.indexOf("locus") >= 0 : A.kit === "locus"; }'
     elif mode == 'abyss-salvage':
         import abysssalvage
-        bfiles = [locuskit.path(f) for f in locuskit.FILES] + [abysskit.path(f) for f in abysskit.FILES] + [abysssalvage.path(f) for f in abysssalvage.FILES]
+        bfiles = [locuskit.path(f) for f in locuskit.FILES] + [abysskit.path(f) for f in abysskit.FILES] + [abysssalvage.path(f) for f in abysssalvage.FILES + ['65y-yuni-scrap.js']]   # Yuni's shapes in scrap, for Darling: no page loads them
         target_name = 'abyss'
-        match_js = 'function _ykMatch(A) { return /^swamp_/.test(A.key); }'
+        match_js = 'function _ykMatch(A) { return /^(swamp|ysc)_/.test(A.key); }'
     else:
         # the abyss builders draw with the LOCUS.* helpers (piles, decks, stairs, guyed poles) and the Locus plants (the salt rice and
         # reed the farm sets out): kits/locus 64, as the kit's sheet reads them

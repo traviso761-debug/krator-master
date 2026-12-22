@@ -6,7 +6,7 @@ from Kenshi, with the largest intact chunk coming to rest in the siphon pits' SE
 drum with its hub and spokes over a walled town; hull arcs half drowned in dunes; a broken shell on a flat; a field of torn ribs.
 
 **Status:** ground track, a seeded strewn field (`strewn-map.jpg`, `data/strewn.json`), **all ten big pieces at true scale**, **Darling as the
-scrap town** (a massing), **the debris trail along the whole track** and **the inside of the wreck** (`godot/kyrene_fall/kf_sites.tscn`).
+scrap town and hub of the basin** (2,000 people, laid out as records), **the debris trail along the whole track** and **the inside of the wreck** (`godot/kyrene_fall/kf_sites.tscn`).
 Nothing is placed in the open world, and the scale model and `LORE.md` are untouched. *Proposed* marks what waits on the owner.
 
 **Settled by the owner (2026-12-22):** it fell on **the day of the Cataclysm**; **true scale**; the placement (section 2) is fine; the field is
@@ -124,12 +124,12 @@ a station; the same seed gives the same field; frame time at the wreck and in th
 
 ## 6. For the owner
 
-1. **Darling:** its size and who takes the artifacts (`PLAN-DARLING.md` section 6).
-2. **The White Loom.** The line passes 2 km from that built station. Debris is kept 4 km off its centre; *proposed:* let the sun-tube
+1. **The White Loom.** The line passes 2 km from that built station. Debris is kept 4 km off its centre; *proposed:* let the sun-tube
    spear show on its horizon, about 12 km away.
 
 ## Files
 
+`tools/darling.js` (writes `godot/kyrene_fall/darling.json`), `tools/darling_map.py` (writes `darling-map.jpg`), `tests/test-darling.js`,
 `tools/entry.py` (the re-entry), `tools/water.py` (the wreck's water; prints), `tools/ground.py` (writes `godot/kyrene_fall/ground.bin` and `fall.json`), `tools/strewn.py` (writes `data/strewn.json` and `strewn-map.jpg`; deterministic). In the data, sheet, car and
 house pieces are a sample's tally by region, not a full census; towers and landmarks are placed one by one. Landmark places are the
 re-entry's; `ground.py` moves three that landed on chasm walls to a seat close by (the valley slab 7.5 km, the dock 7.8, the north cap 1.0).

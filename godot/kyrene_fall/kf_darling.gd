@@ -1,53 +1,77 @@
 extends RefCounted
-## Darling, the scrap town (openworld/kyrene-fall/PLAN-DARLING.md), a massing at true scale: the sun tube, rolled crosswise, is its west wall
-## and its market hall, the break in it the gate; the terraced end cap its east side; hull-plate walls close the two ends.
-## Houses are the frontier Yuni pack (data/modhouse/yuni-frontier.json, KModDraw). `s` is metres along the slide, `c` across it.
+## Darling, the scrap town and the hub of the basin (openworld/kyrene-fall/PLAN-DARLING.md): draws darling.json and adds no building of its own.
+## The records come from openworld/kyrene-fall/tools/darling.js; the pieces from the abyss-salvage kit's pack (its swamp_* and ysc_* pieces):
+##   python3 tools/kit_pack.py --export-glb abyss-salvage --variants 3
+## `s` is metres along Kyrene's slide, `c` across it. The two wrecks' seats are the plan's: tube_at and cap_at are darling.js's tubeAt and capAt.
 
-const KModDraw := preload("res://krator/modhouse/kmod_draw.gd")
-const TUBE_S := -430.0                      # the tube's axis
-const FOOT_S := -150.0                      # the terrace's first step
+const PACKS := "res://data/kits"
+const KIT := "abyss-salvage"
 const TREAD := 27.0
 const RISE := 9.5
-const STREETS := [-362.0, -300.0, -238.0]   # three streets along the tube, then the foot street under the first step
-const END_C := 338.0                        # the end walls
-const STEP_ROWS := 3                        # steps with houses; the ones above are fields
+
+static var _plan := {}
 
 var h: Node3D                               # kf_sites
 var sh: RefCounted
-var at := {}                                # house id -> [Transform3D]
-var count := {"poor": 0, "middle": 0, "rich": 0, "civic": 0}
+var heaps := []
+
+
+static func plan() -> Dictionary:
+	if _plan.is_empty():
+		_plan = JSON.parse_string(FileAccess.get_file_as_string("res://kyrene_fall/darling.json"))
+	return _plan
+
+
+## u metres along the sun tube from the gate, `off` metres off its axis toward the town
+static func tube_at(u: float, off: float) -> Vector2:
+	var t: Dictionary = plan().tube
+	var a := deg_to_rad(float(t.ang))
+	var n := off + 9.0 * smoothstep(-20.0, 20.0, u) - 40.0 * smoothstep(340.0, 400.0, u)
+	return Vector2(float(t.s) + u * sin(a) + n * cos(a), float(t.c) + u * cos(a) - n * sin(a))
+
+
+## q metres along the end cap's first step, `up` metres behind its lip
+static func cap_at(q: float, up: float) -> Vector2:
+	var t: Dictionary = plan().cap
+	var a := deg_to_rad(float(t.ang))
+	var arc := float(t.arc)
+	var m := (arc + up) * cos(q / arc) - arc
+	var n := (arc + up) * sin(q / arc)
+	return Vector2(float(t.s) + m * cos(a) - n * sin(a), float(t.c) + m * sin(a) + n * cos(a))
+
+
+## is there a building or a street within `r` metres of (s, c)
+static func taken(s: float, c: float, r: float) -> bool:
+	for p: Dictionary in plan().pieces:
+		var d := Vector2(s - float(p.s), c - float(p.c))
+		if absf(d.x * float(p.fc) - d.y * float(p.fs)) < float(p.w) * 0.5 + r and absf(d.x * float(p.fs) + d.y * float(p.fc)) < float(p.d) * 0.5 + r:
+			return true
+	for l: Dictionary in plan().streets:
+		for i in (l.line as Array).size() - 1:
+			var a := Vector2(l.line[i][0], l.line[i][1])
+			var b := Vector2(l.line[i + 1][0], l.line[i + 1][1])
+			if Vector2(s, c).distance_to(Geometry2D.get_closest_point_to_segment(Vector2(s, c), a, b)) < float(l.w) * 0.5 + r:
+				return true
+	return false
 
 
 func build(host: Node3D, shell: RefCounted, pos: Callable, g: Dictionary) -> void:
 	h = host
 	sh = shell
-	_streets()
 	_steps(pos, g)
-	_walls()
-	_hall()
+	_streets()
+	_market()
 	_yard()
-	_houses()
-	print("Darling: %s houses, about %d people at 5.5 a house" % [count, int((count.poor + count.middle + count.rich) * 5.5)])
+	_yards()
+	_pieces()
 
 
-func _lot(kind: String, s: float, c: float, y: float, face: float, a: int, b: int) -> void:
-	var id := "yu_fr_%s#%d" % [kind, 1 if h._r(a, b, "pick") < 0.6 else 0]      # 1 is the basalt one of the poor pair
-	if kind == "civic":
-		id = "yu_fr_civic#%d" % b
-	count[kind] += 1
-	var w: Vector2 = h._xz(s, c)
-	var f: Vector2 = h._ax * face                                               # the front looks up or down the slide
-	var z := Vector3(f.x, 0, f.y).rotated(Vector3.UP, (h._r(a, b, "turn") - 0.5) * 0.10)
-	if kind != "civic" and h._r(a, b, "plate") < 0.75:                          # hull plate: a shade over the yard and a length of fence
-		var x := Vector3.UP.cross(z)
-		var o := Vector3(w.x, y, w.y) + x * (4.6 if h._r(a, b, "hand") < 0.5 else -4.6) + z * 5.2
-		var e: float = 1.9 + 1.2 * h._r(a, b, "wide")
-		for q in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
-			sh.beam(o + x * q.x * e * 0.9 + z * q.y * 1.7 - Vector3(0, 0.5, 0), o + x * q.x * e * 0.9 + z * q.y * 1.7 + Vector3(0, 3.0 - 0.35 * q.y, 0), 0.14)
-		sh.quad(o + x * -e + z * -2.1 + Vector3(0, 3.45, 0), o + x * e + z * -2.1 + Vector3(0, 3.45, 0), o + x * e + z * 2.1 + Vector3(0, 2.65, 0), o + x * -e + z * 2.1 + Vector3(0, 2.65, 0))
-		var f0 := Vector3(w.x, y, w.y) + z * 7.4 - x * 6.0
-		sh.quad(f0 - Vector3(0, 0.6, 0), f0 + x * 4.6 - Vector3(0, 0.6, 0), f0 + x * 4.6 + Vector3(0, 1.9, 0), f0 + Vector3(0, 2.3, 0))
-	at.get_or_add(id, []).append(Transform3D(Basis(Vector3.UP.cross(z), Vector3.UP, z), Vector3(w.x, y, w.y)))
+## the steps that kept their plate, for the planner: it puts homes only on these
+static func whole(g: Dictionary, k: int, j: int) -> bool:
+	for d in range(-1, 2):
+		if not (g.up.has((k * 4) * g.w + j + d) and g.up.has((k * 4 + 2) * g.w + j + d)):
+			return false
+	return true
 
 
 func _low(s: float, c: float, r: float) -> float:
@@ -58,42 +82,102 @@ func _low(s: float, c: float, r: float) -> float:
 	return y
 
 
+## the end cap's steps: fields above the homes, the great stair up the middle
+func _steps(pos: Callable, g: Dictionary) -> void:
+	var green := []
+	var cells := []
+	for k in 13:
+		for j in range(3, 68):
+			if not whole(g, k, j):
+				continue
+			cells.append([k, j])
+			if k > 3 and absi(j - 35) >= 2 and h._r(k, j / 4, "fallow") < 0.8:
+				green.append([pos.call(k * 4, j), pos.call(k * 4 + 3, j), pos.call(k * 4, j + 1), pos.call(k * 4 + 3, j + 1), h._r(k, j / 4, "crop")])
+	if OS.get_cmdline_user_args().has("--kf-dump-steps"):
+		var f := FileAccess.open("res://kyrene_fall/darling-steps.json", FileAccess.WRITE)
+		f.store_string(JSON.stringify({"note": "the end cap's whole plates as [step, column]: kf_sites.gd --kf-dump-steps; read by tools/darling.js", "cells": cells}) + "\n")
+	_fields(green)
+	for k in range(0, 9):                                                       # the great stair: 24 treads a riser, cut into the step below
+		if not g.up.has(k * 4 * g.w + 35):
+			break
+		for t in 24:
+			var y := k * RISE + 1.5 + RISE * (t + 1) / 24.0
+			_tread((k + 1) * TREAD - 13.0 + 0.54 * t, y - 0.2, 0.4)
+	for t in 8:                                                                 # and up onto the first step from the town
+		_tread(-5.0 + 0.6 * t, 1.5 * (t + 1) / 8.0 - 0.6, 1.2)
+
+
+func _tread(up: float, y: float, thick: float) -> void:
+	var a := cap_at(0.0, up)
+	var b := cap_at(0.0, up + 0.65)
+	sh.beam(h._p(a.x, a.y, y), h._p(b.x, b.y, y), 6.0, Color(0, 0.2, 0), thick)
+
+
+## trodden ground: a strip that fades out at its edges, following the land
 func _streets() -> void:
-	for k in STREETS.size():
-		for side in [-1.0, 1.0]:
-			var s: float = STREETS[k] + side * 15.0
-			var row := k * 2 + (1 if side > 0 else 0)
-			var c := -END_C + 16.0
-			var n := 0
-			while c < END_C - 14.0:
-				n += 1
-				var u: float = h._r(row, n, "lot")
-				var near := absf(c)
-				var kind := "poor"
-				if near < 130.0 and u < 0.42:
-					kind = "middle"
-				if near < 80.0 and u < 0.10:
-					kind = "rich"
-				var w: float = {"poor": 14.4, "middle": 16.8, "rich": 20.4}[kind]
-				var mid := c + w * 0.5
-				c += w + 0.6 + 2.0 * h._r(row, n, "gap")
-				if absf(mid) < w * 0.5 + 6.0:
-					continue                                                    # Gate Street, 12 m
-				if k == 1 and side > 0 and absf(mid) < 62.0:
-					continue                                                    # Scrap Market, between the second and third streets
-				if k == 2 and side < 0 and absf(mid) < 62.0:
-					continue
-				if h._r(row, n, "empty") < 0.10:
-					_heap(s, mid, 5.0 + 4.0 * h._r(row, n, "heap"), n)
-					continue
-				_lot(kind, s, mid, _low(s, mid, w * 0.4), -side, row, n)
-	_lot("civic", -262.0, -47.0, _low(-262.0, -47.0, 9.0), -1.0, 90, 0)          # the waypost on the market
-	_lot("civic", -262.0, 47.0, _low(-262.0, 47.0, 9.0), -1.0, 91, 1)            # the granary across from it
-	for i in 26:                                                                # stalls under sheets of hull
-		var s : float = -291.0 + 9.0 * (i % 4) + 3.0 * h._r(i, 1, "st")
-		var c : float = -30.0 + 9.5 * (i / 4) + 3.0 * h._r(i, 2, "st")
-		if absf(c) > 4.5:
-			_stall(s, c, _low(s, c, 1.0), i)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for l: Dictionary in plan().streets:
+		var c := Curve2D.new()
+		for q: Array in l.line:
+			c.add_point(Vector2(q[0], q[1]))
+		var n := int(c.get_baked_length() / 4.0)
+		var rows := []
+		for i in n + 1:
+			var p := c.sample_baked(c.get_baked_length() * i / n)
+			var f := (c.sample_baked(minf(c.get_baked_length(), c.get_baked_length() * i / n + 3.0)) - c.sample_baked(maxf(0.0, c.get_baked_length() * i / n - 3.0))).normalized()
+			var row := []
+			for e in [-0.75, -0.4, 0.0, 0.4, 0.75]:
+				row.append(_on(p + Vector2(-f.y, f.x) * float(l.w) * (e + 0.05 * sin(i * 0.9 + e * 5.0))))
+			rows.append(row)
+		_strip(st, rows, [0.0, 0.62, 0.75, 0.62, 0.0])
+	var m: Dictionary = plan().market
+	var rings := []
+	for i in 49:
+		var row := []
+		for r in [0.0, 0.5, 0.85, 1.1]:
+			row.append(_on(Vector2(m.s, m.c) + Vector2.from_angle(TAU * i / 48.0) * float(m.r) * r))
+		rings.append(row)
+	_strip(st, rings, [0.75, 0.75, 0.6, 0.0])
+	var mat := StandardMaterial3D.new()
+	mat.vertex_color_use_as_albedo = true
+	mat.vertex_color_is_srgb = false
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mat.roughness = 1.0
+	var o := MeshInstance3D.new()
+	o.mesh = st.commit()
+	o.material_override = mat
+	o.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	h._piece.add_child(o)
+
+
+func _on(q: Vector2) -> Vector3:
+	var w: Vector2 = h._xz(q.x, q.y)
+	return Vector3(w.x, h.height(w.x, w.y) + 0.07, w.y)
+
+
+func _strip(st: SurfaceTool, rows: Array, alpha: Array) -> void:
+	for i in rows.size() - 1:
+		for j in alpha.size() - 1:
+			for q in [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]]:
+				st.set_color(Color(0.20, 0.135, 0.085, alpha[j + q[1]]))
+				st.set_normal(Vector3.UP)
+				st.add_vertex(rows[i + q[0]][j + q[1]])
+
+
+## stalls under sheets of hull, in rings round the open middle of the market, clear of the streets
+func _market() -> void:
+	var m: Dictionary = plan().market
+	for i in 48:
+		var r := 13.0 + 6.5 * (i % 4)
+		var a: float = TAU * (i / 4) / 11.5 + 0.5 * h._r(i, 1, "st") + (i % 4) * 0.27
+		var p := Vector2(m.s, m.c) + Vector2.from_angle(a) * r
+		if not taken(p.x, p.y, 3.0):
+			_stall(p.x, p.y, _low(p.x, p.y, 1.0), i)
+			var y := _low(p.x, p.y, 1.0)                                        # a bench of cut plate, and what the finder brought in under it
+			sh.beam(h._p(p.x - 1.1, p.y - 1.3, y - h._base + 0.5), h._p(p.x - 1.1, p.y + 1.3, y - h._base + 0.5), 0.8, Color(0, 0.1, 0), 0.9)
+			_heap(p.x + 1.0, p.y, 1.5 + 1.1 * h._r(i, 9, "st"), 40 + i)
 
 
 func _stall(s: float, c: float, y: float, i: int) -> void:
@@ -106,46 +190,6 @@ func _stall(s: float, c: float, y: float, i: int) -> void:
 		var p: Vector2 = h._xz(s + (w + 0.4 if k < 2 else -w - 0.4), c + (w + 0.4 if k % 2 == 0 else -w - 0.4))
 		q.append(Vector3(p.x, y + (2.95 if k < 2 else 2.3), p.y))
 	sh.quad(q[0], q[1], q[2], q[3], Color(0, 0.3 * h._r(i, 4, "st"), 0))
-
-
-## the end cap's steps: houses on the lowest, fields above, the great stair up the middle, a cistern at the foot of each riser
-func _steps(pos: Callable, g: Dictionary) -> void:
-	var whole := func(k: int, j: int) -> bool:
-		for d in range(-1, 2):
-			if not (g.up.has((k * 4) * g.w + j + d) and g.up.has((k * 4 + 2) * g.w + j + d)):
-				return false
-		return true
-	var green := []
-	for k in 13:
-		for j in range(3, 68):
-			if not whole.call(k, j) or absi(j - 35) < 2:
-				continue
-			var a: Vector3 = pos.call(k * 4, j)
-			var b: Vector3 = pos.call(k * 4 + 3, j)
-			if k >= 1 and k <= STEP_ROWS:
-				if j % 2 == 0 and h._r(k, j, "step") < 0.45:
-					var m := a.lerp(b, 0.52)
-					var p := Vector2(m.x, m.z)
-					_lot("middle" if h._r(k, j, "rank") < 0.2 else "poor", p.dot(h._ax), p.dot(h._side), m.y - 0.1, -1.0, 100 + k, j)
-			elif k > STEP_ROWS and h._r(k, j / 4, "fallow") < 0.8:
-				green.append([a, b, pos.call(k * 4, j + 1), pos.call(k * 4 + 3, j + 1), h._r(k, j / 4, "crop")])
-			if k > 0 and k < 9 and j % 13 == 6:                                 # a tank of old hull on the tread, under the riser that fills it
-				var o := a.lerp(b, 0.90)
-				sh.beam(o - Vector3(0, 0.3, 0), o + Vector3(0, 3.4, 0), 3.6)
-	_fields(green)
-	for k in range(0, 9):                                                       # the great stair: 24 treads a riser, cut into the step below
-		if not g.up.has(k * 4 * g.w + 35):
-			break
-		for t in 24:
-			var top := (k + 1) * RISE * 1.0
-			var y := k * RISE + 1.5 + RISE * (t + 1) / 24.0 if k + 1 < 13 else top
-			var s := FOOT_S + (k + 1) * TREAD - 13.0 + 0.54 * t
-			var p: Vector3 = h._p(s, 0.0, y - 0.2)
-			var q: Vector3 = h._p(s + 0.6, 0.0, y - 0.2)
-			sh.beam(p, q, 6.0, Color(0, 0.2, 0), 0.4)
-	for t in 8:                                                                 # and up onto the first step from the foot street
-		var s := FOOT_S - 5.0 + 0.6 * t
-		sh.beam(h._p(s, 0.0, 1.5 * (t + 1) / 8.0 - 0.6), h._p(s + 0.7, 0.0, 1.5 * (t + 1) / 8.0 - 0.6), 6.0, Color(0, 0.2, 0), 1.2)
 
 
 func _fields(rows: Array) -> void:
@@ -173,57 +217,47 @@ func _fields(rows: Array) -> void:
 	h._piece.add_child(m)
 
 
-## hull plate on posts, tube to terrace, a gate in the south one for the breakers' yard
-func _walls() -> void:
-	for side in [-1.0, 1.0]:
-		var n := 38
-		for i in n:
-			var s0 := lerpf(TUBE_S + 20.0, FOOT_S + 45.0, float(i) / n)
-			var s1 := lerpf(TUBE_S + 20.0, FOOT_S + 45.0, float(i + 1) / n)
-			if side > 0 and i in [18, 19]:
-				continue
-			var a: Vector2 = h._xz(s0, side * END_C)
-			var b: Vector2 = h._xz(s1, side * END_C)
-			var ya: float = h.height(a.x, a.y)
-			var yb: float = h.height(b.x, b.y)
-			var t: float = 6.0 + 3.2 * h._r(i, int(side), "plate")
-			sh.quad(Vector3(a.x, ya - 1.0, a.y), Vector3(b.x, yb - 1.0, b.y), Vector3(b.x, ya + t, b.y), Vector3(a.x, ya + t, a.y), Color(0, 0, 0))
-			sh.beam(Vector3(a.x, ya - 1.0, a.y), Vector3(a.x, ya + 9.4, a.y), 0.6)
+## the plan's yard fences and lean-tos, in hull plate
+func _yards() -> void:
+	for e: Dictionary in plan().fences:
+		var a: Vector2 = h._xz(e.a[0], e.a[1])
+		var b: Vector2 = h._xz(e.b[0], e.b[1])
+		var ya: float = h.height(a.x, a.y)
+		var yb: float = h.height(b.x, b.y)
+		var t := float(e.h)
+		sh.quad(Vector3(a.x, ya - 0.4, a.y), Vector3(b.x, yb - 0.4, b.y), Vector3(b.x, yb + t * 0.9, b.y), Vector3(a.x, ya + t, a.y))
+	for p: Dictionary in plan().sheds:
+		var w: Vector2 = h._xz(p.s, p.c)
+		var f: Vector2 = h._xz(p.fs, p.fc)
+		var y: float = h.height(w.x, w.y)
+		if p.has("step"):
+			y = h._base + 1.5 + float(p.step) * RISE
+		var o := Vector3(w.x, y, w.y)
+		var z := Vector3(f.x, 0, f.y) * float(p.d) * 0.5
+		var x := Vector3(f.y, 0, -f.x) * float(p.w) * 0.5
+		var up := Vector3(0, 2.7, 0)
+		var lo := Vector3(0, 2.05, 0)
+		sh.quad(o - x * 1.06 - z + up, o + x * 1.06 - z + up, o + x * 1.06 + z * 1.15 + lo, o - x * 1.06 + z * 1.15 + lo)   # the roof falls away from the house
+		for s in [-1.0, 1.0]:
+			sh.quad(o + x * s - z - lo * 0.2, o + x * s + z - lo * 0.2, o + x * s + z + lo, o + x * s - z + up)
+		sh.quad(o - x + z - lo * 0.2, o + x * 0.1 + z - lo * 0.2, o + x * 0.1 + z + lo, o - x + z + lo)                   # half a front; the rest is the way in
 
 
-## the market hall inside the tube: two lines of stalls and huts down a street, either side of the gate
-func _hall() -> void:
-	var fr := Basis(h._p(1, 0, 0) - h._p(0, 0, 0), Vector3.UP, h._p(0, 1, 0) - h._p(0, 0, 0))
-	for i in 44:
-		var c : float = -400.0 + 24.0 * (i / 2) + 6.0 * h._r(i, 7, "hall")
-		if absf(c) < 45.0 or c > 330.0:
-			continue
-		var s: float = TUBE_S + h.tube_kink(c) + (14.0 if i % 2 == 0 else -14.0)
-		var w: Vector2 = h._xz(s, c)
-		if h._r(i, 8, "hall") < 0.6:
-			_stall(s, c, h.height(w.x, w.y), 200 + i)
-		else:
-			h._hut(sh, Vector3(w.x, h.height(w.x, w.y), w.y), fr, 300 + i, 1)
-
-
-## the breakers' yard outside the south wall, under the tube's far length: heaps by kind, two shear-leg cranes, a chunk half cut up
+## the breakers' yard: the plan's heaps, and two shear-leg cranes standing over the biggest
 func _yard() -> void:
-	for i in 34:
-		var s : float = -375.0 + 38.0 * (i % 6) + 14.0 * h._r(i, 1, "y")
-		var c : float = 372.0 + 44.0 * (i / 6) + 16.0 * h._r(i, 2, "y")
-		_heap(s, c, 7.0 + 10.0 * h._r(i, 3, "y"), i)
+	var by := (plan().heaps as Array).duplicate()
+	by.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.r > b.r)
+	for i in by.size():
+		_heap(by[i].s, by[i].c, float(by[i].r) * 1.7, i)
 	for k in 2:
-		var s := -330.0 + 110.0 * k
-		var c := 430.0 + 90.0 * k
+		var s: float = by[k * 2].s
+		var c: float = by[k * 2].c
 		var top: Vector3 = h._p(s, c, 34.0)
 		for q in [Vector2(-9, -8), Vector2(9, -8), Vector2(0, 15)]:
 			var f: Vector2 = h._xz(s + q.x, c + q.y)
 			sh.beam(Vector3(f.x, h.height(f.x, f.y) - 0.5, f.y), top, 0.9)
 		sh.beam(top, top - Vector3(0, 17.0, 0), 0.15)
 		sh.beam(top - Vector3(3.0, 18.0, 0), top - Vector3(-3.0, 17.0, 0), 2.6)
-
-
-var heaps := []
 
 
 func _heap(s: float, c: float, d: float, i: int) -> void:
@@ -234,30 +268,25 @@ func _heap(s: float, c: float, d: float, i: int) -> void:
 		heaps.append([[13, 8, 13, 12, 7, 13, 12][(i + k) % 7], Transform3D(b, Vector3(o.x, h.height(o.x, o.y), o.y))])
 
 
-func _houses() -> void:
-	var packs := KModDraw.load_kit("yuni-frontier")
-	for id in at:
-		var tmp := Node3D.new()
-		KModDraw.new().draw(tmp, KModDraw.house(packs, id), [], {"interior": false, "lights": false})
-		_instance(tmp, Transform3D.IDENTITY, at[id])
-		tmp.free()
+func _pieces() -> void:
 	for k in range(7, 14):
 		h._many(h._shapes[k], heaps.filter(func(q: Array) -> bool: return q[0] == k).map(func(q: Array) -> Transform3D: return q[1]), h._piece)
-
-
-func _instance(n: Node, t: Transform3D, places: Array) -> void:
-	if n is Node3D:
-		t = t * (n as Node3D).transform
-	if n is MeshInstance3D:
-		var mm := MultiMesh.new()
-		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.mesh = n.mesh
-		mm.instance_count = places.size()
-		for i in places.size():
-			mm.set_instance_transform(i, places[i] * t)
-		var o := MultiMeshInstance3D.new()
-		o.multimesh = mm
-		o.material_override = n.material_override
-		h._piece.add_child(o)
-	for q in n.get_children():
-		_instance(q, t, places)
+	var city := KratorMultikitCity.new(PACKS, KIT)
+	city.enable_lighting = false
+	if not FileAccess.file_exists(PACKS + "/" + KIT + ".glb"):
+		push_warning("Darling: no %s pack, so its buildings are not drawn; run python3 tools/kit_pack.py --export-glb %s --variants 3" % [KIT, KIT])
+		return
+	var lots := []
+	var live := 0
+	for p: Dictionary in plan().pieces:
+		var s := float(p.s)
+		var c := float(p.c)
+		var w: Vector2 = h._xz(s, c)
+		var f: Vector2 = h._xz(float(p.fs), float(p.fc))
+		var y: float = _low(s, c, minf(float(p.w), float(p.d)) * 0.4)
+		if p.has("step"):
+			y = h._base + 1.5 + float(p.step) * RISE - 0.1
+		live += int(p.live)
+		lots.append({"id": p.id, "key": p.key, "v": int(p.v), "kit": KIT, "x": w.x, "y": y, "z": w.y, "ry": atan2(f.x, f.y)})
+	h._piece.add_child(city.build_plan({"lots": lots}, {}))
+	print("Darling: %d pieces, %d people" % [lots.size(), live])

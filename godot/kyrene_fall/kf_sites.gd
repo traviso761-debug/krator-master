@@ -1,7 +1,7 @@
 extends Node3D
 ## Kyrene's fall, the ten big pieces at true scale (openworld/kyrene-fall/PLAN.md): the wreck and nine landmarks, each on its own ground
 ## (ground.bin, scale model 5.1), Darling, and stops along the trail (kf_trail.gd), rusted through, with wreckage strewn round it. Metres; +x east, +z south; the origin is the piece's px.
-##   godot --path godot res://kyrene_fall/kf_sites.tscn -- --kf-site=kf-wreck [--kf-out=<folder>] [--kf-only=<part of a shot name>]
+##   godot --path godot res://kyrene_fall/kf_sites.tscn -- --kf-site=kf-wreck [--kf-out=<folder>] [--kf-only=<parts of shot names, commas between>]
 ## With --kf-out it takes the site's shots and quits (site "all" does every one). Without it, keys 1-9 pick a shot.
 
 const KRand := preload("res://tests/rand/krand.gd")
@@ -34,8 +34,9 @@ const SHOTS := {
 	"kf-suntube-2": [["1_foot", -420.0, 260.0, 1.7, 250.0, 0.0, 520.0, 78.0], ["2_at_3km", -2600.0, 1500.0, 1.7, 250.0, 0.0, 420.0, 42.0], ["3_at_12km", -9000.0, 8000.0, 1.7, 0.0, 0.0, 350.0, 20.0]],
 	"kf-dock": [["1_foot", -640.0, 420.0, 1.7, 0.0, 0.0, 260.0, 75.0], ["2_at_2km", -1800.0, -1100.0, 1.7, 80.0, 60.0, 230.0, 40.0]],
 	"kf-valley": [["1_under_the_lip", -1050.0, 160.0, 1.7, -200.0, 0.0, 190.0, 72.0], ["2_the_streets", -640.0, -420.0, 420.0, 60.0, 0.0, 70.0, 58.0], ["3_at_3km", -2700.0, 1300.0, 1.7, 0.0, 0.0, 170.0, 34.0]],
-	"kf-darling": [["1_the_gate", -640.0, 45.0, 1.7, -400.0, -8.0, 26.0, 70.0], ["2_gate_street", -376.0, 1.5, 1.7, -150.0, -4.0, 22.0, 66.0], ["3_from_the_fields", -14.0, 60.0, -999.0, -330.0, -30.0, 6.0, 68.0],
-		["4_from_above", -780.0, -330.0, 330.0, -220.0, 30.0, 0.0, 48.0], ["5_market_hall", -432.0, -330.0, 1.7, -425.0, -100.0, 12.0, 75.0], ["6_breakers_yard", -215.0, 655.0, 1.7, -330.0, 440.0, 14.0, 70.0], ["7_at_3km", -3000.0, 900.0, 1.7, -200.0, 50.0, 60.0, 26.0]],
+	"kf-darling": [["1_the_gate", -520.0, 16.0, 1.7, -400.0, -4.0, 13.0, 72.0], ["2_gate_street", -385.0, -3.0, 1.7, -200.0, 3.0, 9.0, 66.0], ["3_from_the_fields", 6.5, 101.5, -999.0, -260.0, 10.0, 0.0, 68.0],
+		["4_from_above", -780.0, -330.0, 330.0, -200.0, -10.0, 0.0, 48.0], ["5_market_hall", -458.0, -226.0, 1.7, -436.0, -40.0, 9.0, 75.0], ["6_breakers_yard", -309.0, 398.0, 1.7, -215.0, 485.0, 9.0, 74.0],
+		["7_ranger_post", -204.0, -222.0, 1.7, -150.0, -206.0, 6.0, 80.0], ["8_scrap_market", -238.0, 3.0, 1.7, -180.0, -14.0, 6.0, 74.0], ["9_plan_view", -420.0, 40.0, 470.0, -215.0, 20.0, 0.0, 62.0], ["10_at_3km", -3000.0, 900.0, 1.7, -200.0, 50.0, 60.0, 26.0], ["11_over_the_roofs", -455.0, -165.0, 62.0, -190.0, 0.0, 0.0, 62.0]],
 	"trail-pits": [["1", 0.0, 0.0, 1.7, 1000.0, 60.0, 20.0, 65.0], ["2_air", -1500.0, 0.0, 420.0, 600.0, 0.0, 0.0, 55.0]],
 	"trail-slabs": [["1", 0.0, 0.0, 1.7, 1000.0, 60.0, 60.0, 65.0], ["2_air", -1500.0, 0.0, 700.0, 1400.0, 0.0, 0.0, 55.0]],
 	"trail-rim": [["1", 0.0, 0.0, 1.7, 1000.0, 60.0, 60.0, 65.0], ["2_air", -1500.0, 0.0, 700.0, 1400.0, 0.0, 0.0, 55.0]],
@@ -131,7 +132,7 @@ void sky() {
 	for id in (IDS if site == "all" else site.split(",")):
 		show_site(id)
 		for i in SHOTS[id].size():
-			if only != "" and not String(SHOTS[id][i][0]).contains(only):
+			if only != "" and not Array(only.split(",")).any(func(q: String) -> bool: return String(SHOTS[id][i][0]).contains(q)):
 				continue
 			_shot(i)
 			for k in 3:
@@ -448,7 +449,8 @@ func _tube(sh: KFShell, long: float, tilt: float) -> void:
 			var a := deg_to_rad(tilt)
 			return _p((t - 260.0) * cos(a) + 40.0 * pow(t / long, 3.0), 26.0 * sin(t / long * 2.4), (t - 260.0) * sin(a))
 		var c := t - 430.0                                                      # lying crosswise, as it rolled to rest; broken at the gate and past the south wall
-		var w := _xz(Darling.TUBE_S + tube_kink(c), c)
+		var q := Darling.tube_at(c, 0.0)
+		var w := _xz(q.x, q.y)
 		return Vector3(w.x, _land(w.x, w.y) + 12.0 + 5.0 * sin(c * 0.011), w.y)
 	var pos := func(i: int, j: int) -> Vector3:
 		var t := long * i / nu
@@ -585,9 +587,9 @@ func _terrace(sh: KFShell) -> void:
 		if q == 0 and k > 0:
 			run = k * tread
 		var a := (j - 35.0) * 10.0 / arc
-		var jag := 1.0 + 0.0 * a
-		var p := _p(-150.0 + (arc + run) * cos(a) * jag - arc, (arc + run) * sin(a), 1.5 + up)
-		return p
+		var o := Darling.cap_at(a * arc, run)
+		var w := _xz(o.x, o.y)
+		return Vector3(w.x, _base + 1.5 + up, w.y)
 	var gone := func(i: int, j: int) -> float:
 		var k := float(i / 4) / steps
 		var edge := smoothstep(20.0, 36.0, absf(j - 35.0) + 9.0 * _noise.get_noise_2d(i * 45.0, 30.0))
@@ -601,7 +603,9 @@ func _terrace(sh: KFShell) -> void:
 		var a := (j - 35.0) * 10.0 / arc
 		var run := 60.0 + 330.0 * sin(t * PI * 0.5)
 		var y := -30.0 + 290.0 * (1.0 - cos(t * PI * 0.5))
-		return _p(-150.0 + (arc + run) * cos(a) - arc, (arc + run) * sin(a), y) + Vector3(_r(i, j, "x") - 0.5, 0, _r(i, j, "z") - 0.5) * 3.0
+		var o := Darling.cap_at(a * arc, run)
+		var w := _xz(o.x, o.y)
+		return Vector3(w.x, _base + y, w.y) + Vector3(_r(i, j, "x") - 0.5, 0, _r(i, j, "z") - 0.5) * 3.0
 	sh.build({"nu": 26, "nv": 70, "pos": back, "gone": func(i: int, j: int) -> float: return 0.18 + 0.55 * smoothstep(10.0, 26.0, i) + 0.4 * smoothstep(24.0, 36.0, absf(j - 35.0)) + 1.3 * _n3(back.call(i, j), 5.0),
 		"anchor": _buried, "skin": 0.50, "rib": 0.84, "ru": 2, "rv": 2, "mu": 8, "mv": 8, "wu": 1.8, "wv": 3.2, "mw": 5.5})
 	for k in range(1, steps):                                                   # posts from each riser to the hull's back, so the steps rest on something
@@ -794,6 +798,8 @@ func _near_litter(e: Vector2, shot: int) -> void:
 		var w := e + Vector2.from_angle(a) * d
 		if _noise.get_noise_2d(w.x * 14.0, w.y * 14.0) < -0.02:
 			continue                                                            # it lies in drifts, not evenly
+		if site == "kf-darling" and Darling.taken(w.dot(_ax), w.dot(_side), 1.5):
+			continue
 		var z := 0.35 + 2.2 * pow(_r(m, shot, "ls"), 4.0)
 		by[m % 3].append(Transform3D(Basis(Vector3.UP, a * 7.0).scaled(Vector3.ONE * z / 100.0), Vector3(w.x, height(w.x, w.y), w.y)))
 	for k in 3:

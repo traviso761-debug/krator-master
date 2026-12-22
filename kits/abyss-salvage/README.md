@@ -4,7 +4,23 @@ Compact salvage-architecture kit for East Abyss hamlets, small marsh villages, a
 Mungo and Locus. Read in place via `abysssalvage.py` on the Locus/Yuni `ASSET` frame (zero extra draw calls;
 reuses existing `corrugate`, `rust`, `plank`, `timber`, `bark`, `rubble`, `canvas`, and `glowmat` material families).
 
-## Pieces (14)
+## Two sets
+
+The fourteen **swamp pieces** below (`src/65s-*.js`, `abysssalvage.FILES`) are read by Locus's and Mungo's pages. The seventeen **Yuni scrap
+pieces** (`src/65y-yuni-scrap.js`, `named in tools/kit_pack.py`; keys `ysc_*`, culture `yuni`) are for Darling (`openworld/kyrene-fall/PLAN-DARLING.md`)
+and load only in `tools/kit_pack.py`, so those pages do not change. They are Yuni's shapes (parabolas, battered walls, torons of cut pipe, the
+hyperboloid) in the rusted plate of the wrecked habitat Kyrene, with that wreck's own colours. Godot's pack:
+`python3 tools/kit_pack.py --export-glb abyss-salvage --variants 3`.
+
+- Homes: `ysc_egg_hut` (8 x 8), `ysc_egg_cluster` (12 x 11), `ysc_plate_house` (11 x 10), `ysc_drum_house` (15 x 13, rich).
+- Trade: `ysc_arcade_shop` (12 x 10), `ysc_vault_hall` (20.4 x 26.4), `ysc_breakers_shed` (18 x 14), `ysc_sorting_yard` (18 x 14).
+- Town: `ysc_waypost` (20.4 x 20.4), `ysc_granary` (12 x 12), `ysc_cistern` (13 x 13, about 470 m3).
+- Ranger post: `ysc_rangers_hall` (24 x 17), `ysc_barracks` (11 x 25), `ysc_watch_tower` (9 x 9, 25 m high), `ysc_wall` (12 x 3), `ysc_gate`
+  (18.8 x 7), `ysc_bounty_board` (4 x 2).
+
+Their footings go 0.4 to 0.6 m into the ground on purpose.
+
+## Swamp pieces (14)
 
 - `swamp_dome_hall` (`18 x 18`): large patchwork riveted-plate saucer dome on cross-braced stilts, collared gabled airlock, wrap-around catwalk, steep stair, braziers, guyed mast.
 - `swamp_tavern_dome` (`16 x 16`): stilt salvage dome tavern with collared airlock, lit overhead signboard, and flanking fire-braziers.
