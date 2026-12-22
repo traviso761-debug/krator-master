@@ -3219,7 +3219,7 @@ def build_17_twins_red_cistern_portcullis_rig(atlases: Tuple[bytes, ...]) -> Dic
 
     # Upper Drop-Slot Lintel Hood spanning x = -2.10 .. +2.10, y = 2.86 .. 4.60 m!
     for sz_h in (-0.36, +0.36):
-        mb.add_box("basalt", (3.20, 1.62, 0.34), center=(0.0, 3.74, sz_h))
+        mb.add_box("basalt", (2.985, 1.62, 0.34), center=(-0.1075, 3.74, sz_h))   # bears on the inner cheek, clear of the shaft
     mb.add_box("sinter_granite", (4.20, 0.16, 1.18), center=(0.0, 4.52, 0.0))
     # Carved Split-Horn & Cistern keystone relief + twin overhead iron chain sheaves at y = 4.28 m
     mb.add_box("banded_brick", (0.52, 0.42, 0.62), center=(0.0, 3.35, +0.32))

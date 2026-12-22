@@ -718,15 +718,17 @@ def build_horse_whim(mats) -> Tuple[str, SceneNodeSpec]:
     for i in range(6):
         st.add_box("oak", (0.02, 0.012, 0.11), (-1.04, 0.95 + i * 0.05, zs + 0.70))
 
-    # the drum's rope, drum to sheave: analytical 3-strand catenary cable stopping short of the sheave's crown
+    # the drum's rope, drum to sheave: a 3-strand catenary that meets the groove at its tangent, then lies in the groove over the
+    # crown to where the kibble's rope falls. Its own node, so the audit lets it touch the sheave.
+    rd = MultiMatMeshBuilder("Mesh_DrumRope", mats)
     p0 = np.array([0.0, 2.55, -drum_r - 0.05])
-    tgt = np.array([0.0, sh_y + sh_r + 0.02, zh])
-    d = tgt - p0
-    d /= float(np.linalg.norm(d))
-    sc = np.array([0.0, sh_y, zh])
-    t = float(np.dot(sc - p0, d))
-    p1 = p0 + d * (t - 0.62)
-    st.add_catenary_cable("rope", tuple(p0), tuple(p1), radius=0.020, slack_ratio=1.006, strands=3)
+    g_r = sh_r - 0.05 + 0.021                                                                    # the rope's centre in the groove
+    dy, dz = float(p0[1]) - sh_y, float(p0[2]) - zh
+    a_t = math.atan2(dy, dz) + math.acos(g_r / math.hypot(dy, dz))                               # the tangent on the crown's side
+    arc = [(0.0, sh_y + g_r * math.sin(a), zh + g_r * math.cos(a)) for a in np.linspace(a_t, math.pi, 15)]
+    rd.add_catenary_cable("rope", tuple(p0), arc[0], radius=0.020, slack_ratio=1.0008, strands=3)
+    for q0, q1 in zip(arc, arc[1:]):
+        rd.add_tube_between("rope", q0, q1, 0.020, 0.020, n_seg=8)
 
     # --- the drum and its sweep (Pivot_WhimDrum, spin_y at the spindle's foot)
     dr = MultiMatMeshBuilder("Mesh_WhimDrum", mats)
@@ -788,7 +790,8 @@ def build_horse_whim(mats) -> Tuple[str, SceneNodeSpec]:
     pivots = [SceneNodeSpec(name="Pivot_WhimDrum", translation=(0.0, foot_y, 0.0), visual=dr),
               SceneNodeSpec(name="Pivot_HeadSheave", translation=(0.0, sh_y, zh), visual=shv),
               SceneNodeSpec(name="Pivot_Kibble", translation=(0.0, k_bot, zs), visual=kb),
-              SceneNodeSpec(name="Rope_Kibble", translation=(0.0, sh_y, zs), visual=rp)]
+              SceneNodeSpec(name="Rope_Kibble", translation=(0.0, sh_y, zs), visual=rp),
+              SceneNodeSpec(name="Rope_Drum", visual=rd)]
     root = SceneNodeSpec(name=sid, visual=st, children=pivots
                          + [SceneNodeSpec(name="Socket_Draught", translation=(0.0, 0.0, 3.70))]
                          + _colliders(sid, [((0.9, top_y + 0.2, 0.9), 0.0, (0.0, 0.0)), ((3.2, 1.2, 3.2), drum_y0 - 0.05, (0.0, 0.0)),
