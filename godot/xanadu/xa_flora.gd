@@ -3173,10 +3173,10 @@ const SE_MEADOW_STATIONS := ["station:seouterwall:gatetarn", "station:seouterwal
 
 ## BEYOND THE DISCS (2026-12-22, the quality pass: "wildflowers where appropriate"): over the SE expansion's whole ground (the
 ## box round its pins, SE_BOX_PAD out) the flowers follow the climate, by se_flower_w: none on the desert floors (18 mm) and
-## the dry wall (under SE_FLOWER_MM.x), rising to the full drift by SE_FLOWER_MM.y (the Bowl's savanna, the tarns' meadows),
+## the dry wall (under SE_FLOWER_MM.x, where the ground still reads as desert), rising to the full drift by SE_FLOWER_MM.y (the Bowl's savanna, the tarns' meadows),
 ## thinning on frozen fell-field and under the forest's canopy. The rest of Greater Xanadu keeps the owner's off-unless-asked
 const SE_BOX_PAD := 2000.0
-const SE_FLOWER_MM := Vector2(280.0, 600.0)
+const SE_FLOWER_MM := Vector2(420.0, 750.0)    # from where es_ground's desert look ends (desert_arid, 420 mm)
 const SE_CLIM_FLOWERS := 0.7          # the climate's share at its fullest (the station discs stay at 1)
 const SE_FLOWER_CELL := 32.0
 var _se_box := Rect2()
@@ -3184,9 +3184,23 @@ var _se_fw := {}                      # Vector2i(32 m cell) -> weight (read on t
 var _se_fw_mx := Mutex.new()
 
 
-## a point's climate weight for wildflowers (scene frame), per SE_FLOWER_CELL cell, cached
+## a point's climate weight for wildflowers (scene frame): bilinear between the SE_FLOWER_CELL cells' centres (a weight held
+## per cell drew the far field's drifts as 32 m rectangles in the first RTX shot)
 func se_flower_w(x: float, z: float) -> float:
-	var k := Vector2i(int(floor(x / SE_FLOWER_CELL)), int(floor(z / SE_FLOWER_CELL)))
+	var fx := x / SE_FLOWER_CELL - 0.5
+	var fz := z / SE_FLOWER_CELL - 0.5
+	var ix := int(floor(fx))
+	var iz := int(floor(fz))
+	var tx := fx - float(ix)
+	var tz := fz - float(iz)
+	var a := lerpf(_se_fw_cell(ix, iz), _se_fw_cell(ix + 1, iz), tx)
+	var b := lerpf(_se_fw_cell(ix, iz + 1), _se_fw_cell(ix + 1, iz + 1), tx)
+	return lerpf(a, b, tz)
+
+
+## one cell's weight, at its centre, cached
+func _se_fw_cell(ix: int, iz: int) -> float:
+	var k := Vector2i(ix, iz)
 	_se_fw_mx.lock()
 	var hit: Variant = _se_fw.get(k)
 	_se_fw_mx.unlock()
