@@ -85,7 +85,12 @@ func _audit() -> void:
 	# 3. the pins on their model ground
 	var bad: Array = []
 	var bad_neg := 0
+	# (a station whose page ground is laid into the drawn ground, sb_sites.gd _lay_ground, stands on its page's ground by
+	# design: the Loom's pin is its slot canyon's floor; the canyon check below measures it)
+	var laid_d: Dictionary = (scene.get("sites") as Node).get("laid") if scene.get("sites") != null else {}
 	for sid: String in stations.keys():
+		if laid_d.has(sid):
+			continue
 		var sd: Dictionary = stations[sid]
 		var p := region.call("station_point", sid) as Vector2
 		var want_h := float(region.call("drawn_of_real", float(sd["ground_m"])))
@@ -94,7 +99,7 @@ func _audit() -> void:
 			bad.append("%s %.0f vs %.0f" % [sid, hg, want_h])
 		if absf(float(region.call("height_at", p.x + 2000.0, p.y + 1200.0)) - want_h) > 4.0:
 			bad_neg += 1
-	ok("each station's pin stands on its model ground (%d, within %.0f m drawn)" % [stations.size(), PIN_TOL], bad.is_empty() and stations.size() == 23, str(bad))
+	ok("each station's pin stands on its model ground (%d, within %.0f m drawn; %d laid)" % [stations.size() - laid_d.size(), PIN_TOL, laid_d.size()], bad.is_empty() and stations.size() == 23, str(bad))
 	ok("negative: read 2 km off, most pins disagree", bad_neg > stations.size() / 2, "%d of %d" % [bad_neg, stations.size()])
 
 	# 4. the stations, by their own builders, on the ground
