@@ -38,11 +38,15 @@ is made, what of the old Catch/Bowl pages runs in it, and **where the settlement
   variety (pavement, drift, ruddy) rises as the climate's rain falls from 420 to 160 mm, so the Bowl's floor and the dry
   wall read as desert and the wet Erewhon side does not change. Default 0 keeps every other scene as it was.
 - **Rock.** The stations' near felsenmeer and talus (`sw_mountain_relief.gd`), seated by its own rule (lowest corner of the
-  footprint, sunk 22 % of the height) and tested (none floating). `KRockStream` stays idle on this machine: the licensed
-  rock packs (`godot/assets/third-party/licensed`) are not checked out here.
+  footprint, sunk 22 % of the height) and tested (none floating). Between the stations the licensed rock packs
+  (`KRockStream`, `krator/rocks`: erratics on cold flats, meadow scatter, talus, tors) draw where the licensed submodule is
+  checked out (2026-12-22: 245 round the Gatehouse, 217 erratics and 28 meadow rocks, none floating); without it they stay idle.
 - **Wildflowers** (off by default elsewhere, the owner 12-16): masked meadows round the SE outer wall's five tarns, the
   Stalker Gate's Vapora and north col and the Bowl's steppe (`xa_flora.gd` `_se_meadows`, 1.1 km discs;
-  `KRATOR_SE_WILDFLOWERS=0` off), where the biome plans put grass and water. None on the Bowl's floor.
+  `KRATOR_SE_WILDFLOWERS=0` off), where the biome plans put grass and water. Over the rest of the expansion's box (its
+  pins, 2 km out) the flowers follow the climate (`se_flower_w`, 2026-12-22): none under 420 mm (where the ground still
+  reads as desert: the erg, the dry wall, the Gatehouse's steppe), the full drift from 750 mm (the Bowl's savanna round
+  Mantis), thinned on frozen fell-field, under forest and on crags. The rest of Greater Xanadu keeps the owner's off.
 
 ## 3. What of the Catch/Bowl pages runs here (CLAUDE.md rule 8: the stations' own builders, in place)
 
@@ -176,11 +180,20 @@ key form `<kind>:<id>` and the `session` field. The pins from `openworld/north-b
   as sheer-sided discs. On a region sampler (one with `slope_deg`) they now sit on the mean of their rim, 0.6 m down, with
   a 6.5 m batter; the page is unchanged. In the RTX shot the pale upper terrace no longer floats, but the big lower tier
   still reads as a flat pale disc with a steep lip over the tarn: rimstone pools are flat-topped, so what is left is the
-  tier's size and its plain top (a stepped lip and pool water on each tier would finish it).
+  tier's size and its plain top. Each tier now holds a shallow pool of the tarn's water inside a raised sinter lip
+  (2026-12-22), so the tiers read as rimstone pools, not discs.
 - **Jadecrest's sward** thins with the rain like the rest of the dry country (its tarn meadow keeps its flowers); the
   shot shows the ground's own rock and path texture through it where the blades were dense before.
 - The Bowl's floor near the soda lake reads green (Mantis's pocket: PLAN-BOWL.md's savanna, 1,000-1,550 mm, as designed);
   the erg and the floor further out read as steppe, not the BWh of the plan's 74 %.
+- **The quality pass (RTX shots of 2026-12-22).** Rocks: the Gatehouse's rise and the Bowl take erratics and meadow rocks;
+  the wall's dry slope (13) a scatter of small ones, no tors or talus in view. Still open: the north col's foreground (10) is a
+  large blurred green patch of the ground (there before the pass; not the flowers or the rocks); a few hot-coloured bushes
+  (purple, orange) remain round the Gatehouse (a town's or a station's own planting, at most 2 % of its trees); the far
+  field of the wildflowers (`wildflower_far.gdshader`) draws a dense drift as a solid sheet at range by the owner's
+  12-17 ask, which on the open Bowl reads as hard-edged coloured rectangles at 300-600 m (the reshoot with the climate weight
+  smoothed is the same, so it is the far shader's square stipple cells, a change for the wildflowers' owner, not this pass). The licensed packs other than `rocks/` are LFS pointers in
+  this worktree (a `Canyon_Arch.glb` load error in the shots' log comes from another pass, not this one).
 
 ## 6. The SE basins' tiles
 
@@ -195,6 +208,8 @@ neighbours, as this one reads Greater Xanadu's).
 - `godot/tests/xanadu_bowl_se_test.gd` (headless, `--drawn --no-grass --start=31125,-39588`): merge and streaming, seams,
   the Bowl a basin, one level a lake, lakes over beds, 17 stations placed with no massif left, every element and boulder
   seated, none under water, every pin on baked ground; the steppe (the Gatehouse cool steppe, its trees thinned and its
-  hot-country plants gone, the sward tussocks; the Bowl's floor unchanged); each with a negative.
+  hot-country plants gone, the sward tussocks; the Bowl's floor unchanged); the wildflowers' climate weight (the Bowl's
+  floor flowers, the Gatehouse's steppe hardly) and the rock packs round the Gatehouse (drawn, every rock seated) when the
+  licensed submodule is present; each with a negative.
 - `bake_se_expansion.py --check` (48).
 - `xanadu_twins_test.gd` still passes (the Catch stations beside the new ones).
