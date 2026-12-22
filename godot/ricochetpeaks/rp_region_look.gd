@@ -350,61 +350,57 @@ func _scatter_micro_relief(station_id: String, sampler: RefCounted, avoid_2d: Ar
 	return total
 
 
+## the station's hazards, in the set's own frame. A record's `at` is the page's point taken through this look's transform
+## into the set's parent (the identity on the station page; in an open world the look stands at the station's drawn
+## point, moved by its dy, and the set lives under the scene's floating-origin anchor: se_basins_open.gd). Every record
+## carries its shape (KHazard.shape reads `shape`, not a `radius`): a cylinder over the ground, its foot 2 m under it
 func _register_hazards(station_id: String, sampler: RefCounted, hazard_world: Variant) -> int:
 	if hazard_world == null:
 		return 0
 	var hz_set: Variant = hazard_world.get("hazards")
 	if hz_set == null or not hz_set.has_method("add"):
 		return 0
-	var added := 0
+	var n0 := _hazard_ids.size()
 	match station_id:
 		"ringlake":
-			var id1 := "rp_ringlake_cold_hollow"
-			hz_set.call("add", KHazard.record(id1, [0.0, 3251.0, 72.0], {"kind": "cold", "radius": 85.0, "dose": 0.25}))
-			_hazard_ids.append(id1)
-			var id2 := "rp_ringlake_drown"
-			hz_set.call("add", KHazard.record(id2, [0.0, 3250.0, 86.0], {"kind": "drown", "radius": 65.0, "dose": 0.50}))
-			_hazard_ids.append(id2)
-			added = 2
+			_hz(hz_set, "rp_ringlake_cold_hollow", Vector3(0.0, 3251.0, 72.0), "cold", 85.0, 0.25)
+			_hz(hz_set, "rp_ringlake_drown", Vector3(0.0, 3250.0, 86.0), "drown", 65.0, 0.50, 6.0)
 		"notch":
-			var id3 := "rp_notch_skipper_ambush"
 			var ny := float(sampler.call("terrain_h", 0.0, 6.0))
-			hz_set.call("add", KHazard.record(id3, [0.0, ny, 6.0], {"kind": "hunter", "radius": 38.0, "dose": 0.55}))
-			_hazard_ids.append(id3)
-			var id4 := "rp_notch_cold_venturi"
-			hz_set.call("add", KHazard.record(id4, [0.0, ny + 1.0, 0.0], {"kind": "cold", "radius": 62.0, "dose": 0.30}))
-			_hazard_ids.append(id4)
-			added = 2
+			_hz(hz_set, "rp_notch_skipper_ambush", Vector3(0.0, ny, 6.0), "hunter", 38.0, 0.55)
+			_hz(hz_set, "rp_notch_cold_venturi", Vector3(0.0, ny + 1.0, 0.0), "cold", 62.0, 0.30)
 		"vents":
 			for vi: int in range(3):
 				var vp: Array = RpFloraAndCraters.VENTS_POOLS[vi]
 				var vy := float(sampler.call("terrain_h", float(vp[0]), float(vp[1])))
-				var hid := "rp_vents_scald_%d" % vi
-				hz_set.call("add", KHazard.record(hid, [float(vp[0]), vy, float(vp[1])], {"kind": "heat", "radius": float(vp[3]), "dose": 0.65}))
-				_hazard_ids.append(hid)
-			var id_g := "rp_vents_h2s_gas"
-			hz_set.call("add", KHazard.record(id_g, [-26.0, 3181.0, -14.0], {"kind": "gas", "radius": 18.0, "dose": 0.45, "shape": {"type": "cylinder", "r": 18.0, "y0": -1.5, "y1": 5.0, "pool": 3.5}}))
-			_hazard_ids.append(id_g)
-			added = 4
+				_hz(hz_set, "rp_vents_scald_%d" % vi, Vector3(float(vp[0]), vy, float(vp[1])), "heat", float(vp[3]), 0.65)
+			# the H2S pools in the hollow: from 1.5 m under its floor to 5 m over it
+			var gy := float(sampler.call("terrain_h", -26.0, -14.0))
+			_hz(hz_set, "rp_vents_h2s_gas", Vector3(-26.0, gy + 0.5, -14.0), "gas", 18.0, 0.45, 6.5)
 		"glasssheet":
-			var id5 := "rp_glass_slip"
-			var gy := float(sampler.call("terrain_h", 8.0, -6.0))
-			hz_set.call("add", KHazard.record(id5, [8.0, gy, -6.0], {"kind": "slip", "radius": 58.0, "dose": 0.35}))
-			_hazard_ids.append(id5)
-			added = 1
+			var gy2 := float(sampler.call("terrain_h", 8.0, -6.0))
+			_hz(hz_set, "rp_glass_slip", Vector3(8.0, gy2, -6.0), "slip", 58.0, 0.35)
 		"highbowl":
-			var id6 := "rp_highbowl_hypothermia"
-			hz_set.call("add", KHazard.record(id6, [0.0, 5102.0, 0.0], {"kind": "cold", "radius": 180.0, "dose": 0.65}))
-			_hazard_ids.append(id6)
-			var id7 := "rp_highbowl_fumarole_gas"
+			var by := float(sampler.call("terrain_h", 0.0, 0.0))
+			_hz(hz_set, "rp_highbowl_hypothermia", Vector3(0.0, by, 0.0), "cold", 180.0, 0.65, 80.0)
 			var cy := float(sampler.call("terrain_h", -18.0, -16.0))
-			hz_set.call("add", KHazard.record(id7, [-18.0, cy + 8.0, -16.0], {"kind": "gas", "radius": 14.0, "dose": 0.40}))
-			_hazard_ids.append(id7)
-			if hz_set.has_method("provide"):
-				hz_set.call("provide", "pressure", func(_p: Vector3) -> float: return 0.82)
-				hz_set.call("provide", "temperature", func(_p: Vector3) -> float: return -12.5)
-			added = 2
-	return added
+			_hz(hz_set, "rp_highbowl_fumarole_gas", Vector3(-18.0, cy, -16.0), "gas", 14.0, 0.40, 12.0)
+			# the thin, cold air is the station page's whole world; an open world's set holds every station's records, and
+			# a field there would be the whole region's air, so the open world (whose sampler carries its region) takes none
+			if hz_set.has_method("provide") and not ("region" in sampler):
+				hz_set.call("provide", "pressure", func(_p: Vector3, _t: float) -> float: return 0.82)
+				hz_set.call("provide", "temperature", func(_p: Vector3, _t: float) -> float: return -12.5)
+	return _hazard_ids.size() - n0
+
+
+## one cylinder record at a page point (its foot 2 m under `at`, `h` metres tall), into the set's frame
+func _hz(hz_set: Variant, id: String, at: Vector3, kind: String, r: float, dose: float, h: float = 20.0) -> void:
+	var p := at - Vector3(0.0, 2.0, 0.0)
+	var hs := hz_set as Node3D
+	if hs != null and hs.is_inside_tree() and is_inside_tree():
+		p = hs.to_local(to_global(p))
+	hz_set.call("add", KHazard.record(id, p, {"kind": kind, "dose": dose, "shape": {"type": "cyl", "r": r, "h": h}}))
+	_hazard_ids.append(id)
 
 
 func _sync_clock() -> void:

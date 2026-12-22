@@ -554,7 +554,10 @@ def write_index(W, tr):
                       'list': [[i, j] for i, j in done], 'terraces': False},
              'trails': [], 'wide': wide, 'litho_palette': PALETTE,
              'layers': {'dir': 'res://data/ground_layers/se-basins/',
-                        'slots': {'valley_floor': 'tex_base', 'lake_shore': 'tex_sand', 'caldera_rock': 'tex_rock',
+                        # the shader's four slots by the set's layer names (ground_layer_sets/se-basins.json): the floors'
+                        # loess, the desert pavement in the macro field's patches (the slot is called sand), the flood
+                        # basalt on the rock faces, the alpine fellfield on the scree slopes
+                        'slots': {'valley_floor': 'tex_base', 'desert_pavement': 'tex_sand', 'flood_basalt': 'tex_rock',
                                   'alpine': 'tex_scree'}},
              'seed': XG.SEED, 'lakes': lakes,
              'streams_lines': [{'id': r['id'], 'name': r['name'], 'w': BD.RIVER_W, 'km2': 1000.0, 'river': True,

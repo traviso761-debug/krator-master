@@ -199,3 +199,23 @@ func _audit() -> void:
 	ok("the floating origin follows a long jump (%.0f km)" % (a.distance_to(b) / 1000.0), o1.distance_to(o2) > 30000.0 and absf(cam.global_position.x) < 4000.0 and absf(cam.global_position.z) < 4000.0,
 		"origins %s -> %s, eye %s" % [o1, o2, cam.global_position])
 	ok("negative: without the rebase the eye would stand %.0f km out" % (b.length() / 1000.0), b.length() > 4000.0)
+
+	# 7. Ricochet's hazards: eleven records in the anchor's frame, on the drawn ground, met by the walker after a rebase
+	var hw: Node = scene.get("hazard_world")
+	var recs_h: Array = (hw.get("hazards") as Node).get("records") if hw != null and hw.get("hazards") != null else []
+	ok("Ricochet's builder registers its hazards (11)", recs_h.size() == 11, "%d" % recs_h.size())
+	var off_g: Array = []
+	for r_v: Variant in recs_h:
+		var at_v: Array = (r_v as Dictionary)["at"]
+		var gh := float(region.call("height_at", float(at_v[0]), float(at_v[2])))
+		if absf(float(at_v[1]) + 2.0 - gh) > 25.0:
+			off_g.append("%s %+.0f" % [(r_v as Dictionary)["id"], float(at_v[1]) + 2.0 - gh])
+	ok("every hazard stands on the drawn ground (within 25 m)", recs_h.size() > 0 and off_g.is_empty(), str(off_g))
+	if not recs_h.is_empty():
+		var rc: Dictionary = recs_h[0]
+		var anc: Node3D = scene.get("anchor")
+		var at0 := Vector3(float(rc["at"][0]), float(rc["at"][1]) + 3.0, float(rc["at"][2]))
+		var feet_g := anc.to_global(at0)
+		var fr: Node3D = hw.get("frame")
+		ok("the walker meets a hazard through the rebased anchor (%s)" % rc["id"], fr != null and KHazard.inside(rc, fr.to_local(feet_g)) >= 0.0, str(feet_g))
+		ok("negative: its global feet, untaken into the anchor, miss it", KHazard.inside(rc, feet_g) < 0.0, "origin %s" % str(region.get("origin")))

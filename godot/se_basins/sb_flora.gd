@@ -108,12 +108,51 @@ func setup(p_region: RefCounted, p_keep: Array, tb_look: Node3D, rp_look: Node3D
 			on = false
 
 
+## four clasts a set. Not OrganicLoft's bevelled block: its superellipsoid is smooth, and on the open floor at 1 to 4 m it
+## read as dark rounded lumps (the first GPU batch, Slabfields foot). A basalt clast is broken stone: a coarse sphere
+## jittered per vertex, flattened, every face flat-shaded so the sun picks out its facets
 static func _rocks(mat: Material, salt: int) -> Array:
 	var out: Array = []
 	for i: int in 4:
 		var ex: Vector3 = [Vector3(1.0, 0.62, 0.84), Vector3(1.0, 0.44, 0.92), Vector3(0.82, 0.78, 0.74), Vector3(1.0, 0.36, 0.66)][i]
-		out.append(OrganicLoft.build_bevelled_rock_mesh(ex, 0.16, mat, salt + 17 * i, 14, 10))
+		out.append(_clast(ex, mat, salt + 17 * i))
 	return out
+
+
+## a faceted clast, base at y = 0, extents ex (metres), flat-shaded
+static func _clast(ex: Vector3, mat: Material, salt: int) -> ArrayMesh:
+	var n_az := 7
+	var n_el := 5
+	var g: Array = []
+	for ie: int in n_el + 1:
+		var phi := (float(ie) / float(n_el) - 0.5) * PI
+		var row: Array = []
+		for ia: int in n_az:
+			var th := (float(ia) + 0.5 * float(ie % 2)) / float(n_az) * TAU
+			var j := 0.0 if ie == 0 or ie == n_el else 1.0
+			var r := 1.0 + j * (KRand.unit(KRand._hash3(salt, ie, ia, 0xC1)) - 0.5) * 0.42
+			var p := Vector3(cos(phi) * cos(th) * r, sin(phi), cos(phi) * sin(th) * r)
+			# a flat bed underneath: the lower third squashed up towards the base (it sits, it does not balance)
+			p.y = maxf(p.y, -0.55 + 0.25 * p.y)
+			row.append(Vector3(p.x * ex.x * 0.5, (p.y + 0.7) / 1.7 * ex.y, p.z * ex.z * 0.5))
+		g.append(row)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_smooth_group(-1)
+	for ie: int in n_el:
+		for ia: int in n_az:
+			var a: Vector3 = g[ie][ia]
+			var b: Vector3 = g[ie][(ia + 1) % n_az]
+			var c: Vector3 = g[ie + 1][ia]
+			var d: Vector3 = g[ie + 1][(ia + 1) % n_az]
+			# clockwise seen from outside (Vulkan front faces: godot/CLAUDE.md rule 3)
+			for t: Array in [[a, b, c], [b, d, c]]:
+				for v: Vector3 in t:
+					st.set_uv(Vector2(v.x + v.y * 0.37, v.z - v.y * 0.29) * 0.5)
+					st.add_vertex(v)
+	st.generate_normals()
+	st.set_material(mat)
+	return st.commit()
 
 
 func stale() -> bool:

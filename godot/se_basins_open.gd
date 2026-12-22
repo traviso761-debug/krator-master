@@ -12,6 +12,7 @@ extends "res://esper.gd"
 ## --no-se-flora, --no-rocks, --no-horizon: parts off. --se-only=<station,...>: only those stations built (tests, shots)
 
 const SbRegion := preload("res://se_basins/sb_region_ground.gd")
+const SbHazardWorld := preload("res://se_basins/sb_hazard_world.gd")
 const SbSites := preload("res://se_basins/sb_sites.gd")
 const SbFlora := preload("res://se_basins/sb_flora.gd")
 const XaLook := preload("res://xanadu/xa_look.gd")
@@ -165,7 +166,7 @@ static func ground_look(mat: ShaderMaterial, rg: RefCounted) -> void:
 	mat.set_shader_parameter("puna_soil", Vector3(0.073, 0.04, 0.02))
 	mat.set_shader_parameter("green_rain", Vector2(500.0, 1300.0))
 	mat.set_shader_parameter("green_k", 0.6)
-	mat.set_shader_parameter("desert_variety", 0.35)
+	mat.set_shader_parameter("desert_variety", 1.0)                 # pavement, drifts and iron stain break the floors (0.35 read as one tiled sheet)
 	mat.set_shader_parameter("tree_line", float(rg.call("drawn_of_real", float(clim.get("tree_line_real_m", TREE_REAL)))))
 	mat.set_shader_parameter("tree_line_soft", 36.0)
 	mat.set_shader_parameter("forest_far", 0.6)
@@ -180,11 +181,13 @@ func _setup_sites() -> void:
 	sites = SbSites.new()
 	sites.name = "SeStations"
 	anchor.add_child(sites)
-	# no hazard world handed to the builders yet: Ricochet's (rp_region_look.gd _register_hazards) writes its records in an older
-	# KHazard.record shape (krator/hazard/khazard.gd reach() wants "pts"; its providers' lambdas take the wrong count) and in
-	# the page's frame and real heights, so the walker would meet them nowhere and the hazard world errors every frame. A
-	# follow-up in the kit, not here (openworld/se-basins/PLAN.md, open issues)
-	sites.call("place", region, _cli_only, cam, null)
+	# the hazard world on the floating origin: its set under the anchor, the walker's feet taken into it (se_basins/
+	# sb_hazard_world.gd); Ricochet's builder writes its records in that frame (rp_region_look.gd _register_hazards)
+	if hazard_world != null:
+		hazard_world.queue_free()
+	hazard_world = SbHazardWorld.attach_framed(self, anchor)
+	sites.call("place", region, _cli_only, cam, hazard_world)
+	metrics["hazards"] = hazard_world.count()
 	metrics["sites"] = (sites.call("report") as Dictionary).duplicate(true)
 	metrics["sites_ms"] = Time.get_ticks_msec() - t0
 	print("se_basins_open: %d stations in %d ms, placed %s, missing %s" % [int((metrics["sites"]["placed"] as Dictionary).get("stations", 0)),
