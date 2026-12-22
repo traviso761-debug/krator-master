@@ -138,9 +138,10 @@ def gx_index():
 
 
 def gx_own_tiles(idx=None):
-    """Greater Xanadu's own tiles: its index's list without what an earlier merge added"""
+    """Greater Xanadu's own tiles: its index's list without what a merge added (this expansion's, and any other's: the west
+    expansion's "west_expansion", bake_west_expansion.py)"""
     idx = idx or gx_index()
-    added = {tuple(t) for t in (idx.get('se_expansion') or {}).get('tiles', [])}
+    added = {tuple(t) for k, v in idx.items() if k.endswith('_expansion') and isinstance(v, dict) for t in v.get('tiles', [])}
     return {tuple(t) for t in idx['tile']['list']} - added
 
 
@@ -655,16 +656,18 @@ def merge():
     se = json.load(open(own_p, encoding='utf-8'))
     idx = gx_index()
     gx_tiles = gx_own_tiles(idx)
-    # take out what an earlier merge added
-    idx['tile']['list'] = [t for t in idx['tile']['list'] if tuple(t) in gx_tiles]
+    # take out what an earlier merge of this expansion added (another expansion's tiles stay)
+    mine = {tuple(t) for t in (idx.get('se_expansion') or {}).get('tiles', [])}
+    others = {tuple(t) for t in idx['tile']['list']} - gx_tiles - mine
+    idx['tile']['list'] = [t for t in idx['tile']['list'] if tuple(t) not in mine]
     idx['lakes'] = [L_ for L_ in idx['lakes'] if not str(L_.get('id', '')).startswith(ID + '.')]
     idx['rivers'] = [r for r in idx['rivers'] if not str(r.get('id', '')).startswith(ID + '.')]
     idx['streams_lines'] = [r for r in idx['streams_lines'] if not str(r.get('id', '')).startswith(ID + '.')]
     os.makedirs(os.path.join(GX, 'tiles'), exist_ok=True)
     added = []
     for i, j in se['tiles']:
-        if (i, j) in gx_tiles:
-            continue                    # Greater Xanadu's own tile wins
+        if (i, j) in gx_tiles or (i, j) in others:
+            continue                    # Greater Xanadu's own tile wins, and a tile another expansion merged
         for suf in ('h', 'c', 'w'):
             src = os.path.join(OUT, 'tiles', 't_%d_%d_%s.z' % (i, j, suf))
             dst = os.path.join(GX, 'tiles', 't_%d_%d_%s.z' % (i, j, suf))

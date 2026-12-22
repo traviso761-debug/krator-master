@@ -32,6 +32,7 @@ const XMOVE := 50.0                 # the eye's move that recomputes the lattice
 const XaMaquis := preload("res://xanadu/xa_maquis.gd")
 const XaGH := preload("res://xanadu/xa_godshearth.gd")
 const XaOH := preload("res://xanadu/xa_oh.gd")
+const XaWest := preload("res://xanadu/xa_west.gd")
 ## THE UPLANDS' MAQUIS (xanadu/xa_maquis.gd): the kit's plantDry mix on the dry zone's clusters, as the kit draws its share
 ## of each (the library's tuft 14 + 8 of the kit's grasses, its blood grass 10, the four shrubs 8, 8, 8 and 6 of 100, the
 ## limestone 7): every cluster cell of the zone planted, the maquis gathered where the patch field is up (its mounds stand
@@ -3094,7 +3095,12 @@ func _ensure_wildflowers() -> void:
 	# SE_MEADOW_R round each station's drawn point (the drawn index's se_expansion pins). The desert floors have none (18 mm)
 	var se_discs := _se_meadows() if OS.get_environment("KRATOR_SE_WILDFLOWERS").strip_edges() != "0" and not skip.has("se") else []
 	var se_on := not se_discs.is_empty()
-	if not xa_on and not oi_on and not op_on and not se_on:
+	# THE WEST EXPANSION'S FLOWERS (openworld/xanadu-sphere/PLAN-WEST-EXPANSION.md, the owner 2026-12-21): by region, from the
+	# bake's region mask (xanadu/xa_west.gd): the Rift alien, the Labyrinth the meadow's, Firebliss red, orange and yellow,
+	# the rift rim drifts of both. KRATOR_WEST_WILDFLOWERS=0 or KRATOR_XA_SKIP=west turns them off
+	var we_on := OS.get_environment("KRATOR_WEST_WILDFLOWERS").strip_edges() != "0" and not skip.has("west") \
+		and region.get("idx") is Dictionary and XaWest.load_mask(region.get("idx"))
+	if not xa_on and not oi_on and not op_on and not se_on and not we_on:
 		return
 	wildflowers = (load("res://krator/wildflowers/wildflowers.gd") as Script).new()
 	wildflowers.name = "Wildflowers"
@@ -3115,6 +3121,8 @@ func _ensure_wildflowers() -> void:
 			return true
 		if se_on and _se_meadow_w(se_discs, at.x, at.y, reach) > 0.0:
 			return true
+		if we_on and XaWest.near(sp.x, sp.y, reach):
+			return true
 		return false
 	var palette_fn := func(x: float, z: float) -> String:
 		var sp: Vector2 = reg.call("scene_to_sphere", x, z)
@@ -3133,6 +3141,13 @@ func _ensure_wildflowers() -> void:
 			var w_se := _se_meadow_w(se_discs, x, z, 0.0)
 			if w_se > 0.0 and u < w_se:
 				return "meadow"
+		if we_on:
+			# the region's edge wavers by a hashed 200 m; the rim's drifts (alien or meadow) are 36 m cells
+			var jx := (KRand.unit(KRand.cell(4513, int(floor(x / 24.0)), int(floor(z / 24.0)))) - 0.5) * 400.0
+			var jz := (KRand.unit(KRand.cell(4517, int(floor(x / 24.0)), int(floor(z / 24.0)))) - 0.5) * 400.0
+			var pw := XaWest.palette_at(sp.x + jx, sp.y + jz, KRand.unit(KRand.cell(4519, int(floor(x / 36.0)), int(floor(z / 36.0)))))
+			if pw != "":
+				return pw
 		return xa_pal if xa_on else ""
 	var height_fn := func(x: float, z: float) -> float: return float(g.call("height_at", x, z))
 	var water_fn := func(x: float, z: float) -> bool:

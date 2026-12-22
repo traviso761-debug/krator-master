@@ -88,6 +88,8 @@ var _sun_w := Vector3.ZERO
 const SUN_W_EPS := 0.9999995            # cos of the sun's move (0.06 deg, about 15 s of the day) before sun_w is set again
 var gate_stats := {}                    # the last gate: site root's name -> [shown, hidden, changed]
 var twins_sites: Node3D = null          # the Twins' and the Catch's stations, each its own builder (xanadu/xa_twins_sites.gd)
+var west_rocks: Node3D = null           # the west expansion's own boulder scatter (xanadu/xa_west_rocks.gd)
+var west_sites: Node3D = null           # the Rift's, the rift rim's, the Labyrinth's, the Copper Glacier's and Firebliss's stations (xanadu/xa_west_sites.gd)
 var bowl_se_sites: Node3D = null        # the Bowl's, the SE outer wall's and the Stalker Gate's stations (xanadu/xa_bowl_se_sites.gd)
 var twins_relief: RefCounted = null     # the Twins' mountain relief on the ground (xanadu/xa_twins.gd)
 var twins_tubes_mount: RefCounted = null # the Twins' KCAVERN lava tubes streamer (xanadu/xa_twins_tubes_mount.gd)
@@ -474,6 +476,15 @@ func _setup_world() -> void:
 			anchor.add_child(bowl_se_sites)
 			bowl_se_sites.call("lay_grounds", region)
 			_wlap("bowl-se lay_grounds")
+		# THE WEST EXPANSION'S STATIONS (openworld/xanadu-sphere/PLAN-WEST-EXPANSION.md; xanadu/xa_west_sites.gd: the Rift's, the
+		# rift rim's, the Labyrinth's, the Copper Glacier's and Firebliss's stations, each biome's own builder run in place at
+		# the expansion's pins, the drawn index's west_expansion): framed here, before the rivers. --no-west-sites
+		if not OS.get_cmdline_user_args().has("--no-west-sites") and (region.get("idx") as Dictionary).has("west_expansion"):
+			west_sites = (load("res://xanadu/xa_west_sites.gd") as GDScript).new()
+			west_sites.name = "WestSites"
+			anchor.add_child(west_sites)
+			west_sites.call("lay_grounds", region)
+			_wlap("west lay_grounds")
 		metrics["tree_line_m"] = snappedf(tree_line_m(region.get("meta")), 1.0)
 		if OS.get_cmdline_user_args().has("--no-far-forest"):
 			mg.set_shader_parameter("forest_far", 0.0)
@@ -644,6 +655,17 @@ func _setup_world() -> void:
 			"notes": bowl_se_sites.get("notes"), "ms": Time.get_ticks_msec() - t_bse}
 		print("xanadu_open: Bowl, SE wall and Stalker Gate stations ", metrics["bowl_se_sites"])
 		_wlap("bowl-se sites")
+	if west_sites != null:
+		var t_ws := Time.get_ticks_msec()
+		var ws_only: Array = []
+		for a: String in OS.get_cmdline_user_args():
+			if a.begins_with("--west-only="):
+				ws_only = Array(a.trim_prefix("--west-only=").split(",", false))
+		west_sites.call("place", region, ws_only)
+		metrics["west_sites"] = {"placed": west_sites.get("placed"), "missing": west_sites.get("missing"),
+			"notes": west_sites.get("notes"), "ms": Time.get_ticks_msec() - t_ws}
+		print("xanadu_open: the west expansion's stations ", metrics["west_sites"])
+		_wlap("west sites")
 	# THE ROCKS (krator/rocks/krock_stream.gd; the rock placement research, phase D): the owner's rock packs placed by the ground's
 	# own roles (talus under what the ground draws as rock, riverbed bars, cold-flat erratics, tors and outcrops on crests), on
 	# the drawn world's slope shift, planned on a worker round the eye. Kept out of every station's box (its own builder places
@@ -671,6 +693,14 @@ func _setup_world() -> void:
 		anchor.add_child(rocks)
 		rocks.call("setup", region, {"seed": 0x524F434B, "slope_shift": 0.15, "keep_rects": keep_rects, "keep_discs": keep_discs})
 		metrics["rocks"] = {"keep_rects": keep_rects.size(), "station_rects": station_rects.size(), "keep_discs": keep_discs.size()}
+		# THE WEST EXPANSION'S OWN ROCKS (xanadu/xa_west_rocks.gd; PLAN-WEST-EXPANSION.md): the rock stream above places the
+		# licensed packs and is idle without them; the west regions scatter rocks made here, by region and slope, seated on the
+		# drawn ground, out of the same keep-outs. --no-west-rocks
+		if (region.get("idx") as Dictionary).has("west_expansion") and not OS.get_cmdline_user_args().has("--no-west-rocks"):
+			west_rocks = (load("res://xanadu/xa_west_rocks.gd") as GDScript).new()
+			west_rocks.name = "WestRocks"
+			anchor.add_child(west_rocks)
+			west_rocks.call("setup", region, {"keep_rects": keep_rects, "keep_discs": keep_discs})
 	_wlap("rocks")
 	# the first look: the origin at the start, the rings round it built before the scene is shown
 	var start := _start_point()
@@ -1037,6 +1067,16 @@ func _station_views() -> Array:
 			var bspan := maxf(absf(bbx.z - bbx.x), absf(bbx.w - bbx.y))
 			var bback := clampf(bspan * 0.9, 320.0, 900.0)
 			out.append(_view_rec("%s · %s" % [bnames.get(str(bf["kit"]), "SE"), sid.replace("-", " ").capitalize()], bf["drawn_point"], bback, bback * 0.47, 4.0))
+	# the west expansion's stations (xanadu/xa_west_sites.gd frames), the same way
+	if west_sites != null:
+		var wfr: Dictionary = west_sites.get("frames")
+		var wnames: Dictionary = (west_sites.get_script() as GDScript).get_script_constant_map().get("NAMES", {})
+		for wkey: String in wfr.keys():
+			var wf: Dictionary = wfr[wkey]
+			var wbx: Vector4 = wf.get("box", Vector4.ZERO)
+			var wspan := maxf(absf(wbx.z - wbx.x), absf(wbx.w - wbx.y))
+			var wback := clampf(wspan * 0.9, 320.0, 900.0)
+			out.append(_view_rec("%s · %s" % [wnames.get(str(wf["kit"]), "West"), str(wf["sid"]).replace("-", " ").capitalize()], wf["drawn_point"], wback, wback * 0.47, 4.0))
 	return out
 
 
@@ -1368,7 +1408,7 @@ func gate_sites() -> void:
 	if cam == null or anchor == null:
 		return
 	var p := anchor.to_local(cam.global_position)
-	for root: Node3D in [gh_sites, oh_sites, twins_sites, bowl_se_sites]:
+	for root: Node3D in [gh_sites, oh_sites, twins_sites, bowl_se_sites, west_sites]:
 		if root != null and is_instance_valid(root):
 			gate_stats[str(root.name)] = SiteGate.update(root, p)
 	gate_stats["Theodiga"] = XaDam.gate(anchor, cam.global_position)   # the levels and the town (the ruin stays)
@@ -1821,6 +1861,9 @@ func _next_batch_job() -> void:
 		flora.call("settle")
 		flora.call("_request", flora.call("_eye"))
 		flora.call("settle")
+	if west_rocks != null:
+		var wr_at: Vector3 = region.call("local_to_scene", cam.global_position)
+		west_rocks.call("settle_at", Vector2(wr_at.x, wr_at.z))
 	if rocks != null:
 		rocks.call("plan_now", region.call("local_to_scene", cam.global_position),
 			region.call("local_to_scene", walker.global_position) if walk_mode else Vector3(INF, 0.0, 0.0))
