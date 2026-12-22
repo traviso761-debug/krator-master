@@ -30,9 +30,10 @@ var _info: Label = null
 var _toast: Label = null
 
 
-## a run of the Godot binary Krator.exe relaunches (its hard link in the project's .godot), or a project with Krator.exe beside it
-static func is_exe_run(root: String) -> bool:
-	return OS.get_executable_path().get_file().to_lower().begins_with("kratorhost") or FileAccess.file_exists(root.path_join("Krator.exe"))
+## a run of the Godot binary Krator.exe relaunches (godot/.godot/KratorHost.exe, tools/build_krator_exe.py). Not "Krator.exe
+## beside the project": every checkout here carries one at its root (2026-12-21), the repo's own runs included
+static func is_exe_run(_root: String = "") -> bool:
+	return OS.get_executable_path().get_file().to_lower().begins_with("kratorhost")
 
 
 static func _all_args() -> Array:
