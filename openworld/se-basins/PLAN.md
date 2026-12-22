@@ -112,15 +112,18 @@ water and Ricochet alone grows boreal trees.
    40 m, gated by a uniform so GX is unchanged) or near ground cover. The second tap is in (owner, 2026-12-21:
    `es_ground.gdshader` `near_detile`, off by default, on here). The third batch (`*_5.png`) shows the rows between 30 and
    150 m softened on the Loom and Siphon floors; faint rows remain past that and on the Slabfields' long slope, and the
-   floor is still one colour. Near ground cover (low plants, stones) is what is left.
-2. **Snow on every rim.** The rims stand 5,000-6,000 m real, over the 5,000 m snow line, so the plateau is white all round;
-   where the snow ends it ends in blocks (the 32 m climate grid). Wanted: a softer snow edge (noise on the climate
-   cell's edge), and the owner's word on the SE's snow line (an arid plateau may hold less).
+   floor is still one colour. Dithered (owner, 2026-12-21): `near_detile` also mixes the two taps by a noise field
+   jittered per pixel and mottles the albedo on the flats; the batch `*_6.png` shows the floor broken into light and dark
+   patches near the eye, rows still faint farther out. Near ground cover (low plants, stones) is what is left.
+2. ~~Snow on every rim.~~ The snow line is Greater Xanadu's (owner, 2026-12-21: "snow line is same as neighboring
+   regions"): `se_basins_open.gd` reads the climate's `snowline_m` as `xanadu_open.gd` does, and GX's drawn bake sets none,
+   so neither holds ground snow. Shots `*_6.png`: the rims are bare.
 3. **The streamed boulders read as dark lumps** (Slabfields foot): the bevelled rock was smooth and lit flat. Now faceted,
    flat-shaded clasts (`sb_flora.gd _clast`). The two round heaps in the Slabfields foot shot are the station's own
-   builder's rocks, not these: still to judge the clasts in a shot between stations. The licensed
-   rock packs (`godot/assets/third-party/licensed`) are not checked out on this machine, so KRockStream is idle here and
-   in Greater Xanadu; with them the region takes its rocks as GX does.
+   builder's rocks, not these: still to judge the clasts in a shot between stations. The licensed rock packs are in
+   (2026-12-21): the submodule `godot/assets/third-party/licensed` checked out (32e9526, its LFS objects from the local
+   `krator-licensed` clone), and KRockStream streams them as in GX (tested: 359 at Pit Floor). None stood in frame in the
+   floor shots yet.
 4. **Steep crater walls streak** (Ricochet, High Bowl): the ground's texture stretches down the near-vertical walls of the
    model's craters. Cause found: the bake's index named the rock slot `caldera_rock`, a layer the SE set does not have, so
    `tex_rock` (and with it the triplanar rock on the walls) was never filled. The slots now take the set's names
@@ -129,8 +132,14 @@ water and Ricochet alone grows boreal trees.
 5. **The station landforms do not match the drawn ground.** Each page's landforms (a crater lake, a pit, a terrace) are
    built at the page's own heights and moved by one dy (the page's ground against the drawn ground, `sb_sites.gd`
    `_dy_for`); where the model's ground differs inside the page's box they float or sink (31 of 373 pieces off by more
-   than 2.5 m: the Loom's cable anchors and gliders, the Monocline's terraces). A station's ground cut into the region's
-   ground (`add_basin`, as Opal Valley does) is the fix.
+   than 2.5 m: the Loom's cable anchors and gliders, the Monocline's terraces). Two fixes (2026-12-21): pieces placed at
+   the page's height and nearer the drawn ground's are re-seated on it (`sb_sites.gd _reseat`: 6 moved, 92.5% now on it);
+   and the Loom's slot canyon is cut into the drawn ground (owner: "dig the basins for the Loom's chasm pieces"). Round
+   bowls (`add_basin`) cannot make a 120 m wide floor under sheer walls and benches, so the page's whole ground goes in as
+   a shape (`add_shape`, as Strongbow's bay), 8 m nodes eased out over 80 m, cut only (the lower of the page's ground and
+   the drawn ground: filled, the page's mesa stood as a box). One line in the shared `xa_region_ground.gd _carve_box`:
+   shapes count as carves, or a shape with no scarp over it reached `height_at` but not the drawn chunks. The cable spans
+   now hang 135-150 m over the canyon floor (the test's "off" list counts them: they span it, as on the page).
 6. ~~Ricochet's hazards are off.~~ On (2026-12-21): `_register_hazards` writes cylinder records (the shape KHazard reads)
    through the look's transform into the set's frame; the set lives under the floating-origin anchor and the walker's feet
    are taken into it (`se_basins/sb_hazard_world.gd`). The thin-air fields (pressure, temperature) stay on the station
@@ -142,7 +151,18 @@ water and Ricochet alone grows boreal trees.
 8. **No collision on plants or boulders**; no 3D grass.
 9. Long diagonal light stripes across the ground in the Ricochet aerials (volumetric fog shafts or the shadow cascades
    at that range): to trace. Thin white lines on the Loom overview (river ribbons seen from far, or a page's outline): to trace.
-10. Load time on this machine (15 GB, mostly paged out): the stations build in 20 s, but the first view's ground and plants
+10. **Ricochet was a plain with craters in it** (owner, 2026-12-21: "make ricochet peaks an actual region of peaks and
+    valleys/depressions - like twins set up but even more rugged"). Done in the bake (`bake_se_drawn.py RELIEF`): a
+    ridged, domain-warped multifractal range (massifs on a 6 km field; horns 1.5-3 km apart; up to 640 drawn m) and closed
+    basins 240 m deep, designed in drawn metres on the model's px and added to the real ground through the height version,
+    so the tiles, the wide layer, the lakes and the rivers all carry it and it joins GX baked in (the Twins' relief is a
+    runtime offset; this needs no runtime code). Zero past the polygon (eased over 1 km), within 500 m of every station's
+    pin (full by 1.2 km), near the model's water and rivers. Ricochet's 10 tiles rebaked (`--redo=ricochetpeaks`, 13 min).
+    Shots `ricochet_range_*_9.png`: peaks and bowls under haze. Still to do: the peaks are smooth domes at the eye (the
+    16 m cells and the crest rounding): rock outcrops and scree on them, and the climate grid does not see the relief
+    (lithology by the model's ground). The Ring Lake ground shot (`ricochet_ground_ringlake_*`) frames an empty flat plain
+    since batch 6: its view or the ground under it is wrong, to trace.
+11. Load time on this machine (15 GB, mostly paged out): the stations build in 20 s, but the first view's ground and plants
     took 2 to 13 minutes to settle while other sessions held the memory.
 
 **Fixed in this pass.** Lakes with more than one level (the Old Ice-Bowl's sheet 1,600 m over High Bowl), Vents and High

@@ -316,6 +316,10 @@ func _build_slot_cable_web(
 		var sp: Array = spans_spec[i]
 		var pa: Vector3 = sp[0]
 		var pb: Vector3 = sp[1]
+		if _active_sampler != null:
+			var ends := _seat_span_on_walls(_active_sampler, pa, pb)
+			pa = ends[0]
+			pb = ends[1]
 		var is_pioneer := bool(sp[2])
 		var rad := lerpf(0.15, 0.20, float(i % 3) * 0.5) if thick_parent else (0.032 if is_pioneer else lerpf(0.082, 0.115, float(i % 3) * 0.5))
 		var slack := 0.038 if is_pioneer else 0.024
@@ -332,6 +336,63 @@ func _build_slot_cable_web(
 	return built
 
 
+## A SPAN'S ENDS IN ITS WALLS (2026-12-21; the owner, of the Loom in the open world: "cables don't seem to connect to opposite
+## wall"). The webs give each end at one rim height less a drop, a few metres off the slot's lip: on the page the two rims
+## stand level and the ends hung 8-25 m out in front of the upper walls, over the benches; in an open world the rims differ
+## (the slot is cut into the drawn ground) and one end hung far off its wall. Each end now takes its own side's rim (the
+## highest ground within WALL_REACH outward, away from the other end), less the drop the spec gave it under the higher rim,
+## and is moved along the span's line, outward to the first ground at that height (or inward, out of the rock), and set
+## WALL_BITE into the face. An end with no wall within reach is left as given
+const WALL_REACH := 90.0
+const WALL_BITE := 0.5
+var _ends_walled := 0                  # this station's span ends set in a wall, and all its span ends (apply_station's stats)
+var _ends_all := 0
+
+
+func _seat_span_on_walls(sampler: RefCounted, pa: Vector3, pb: Vector3) -> Array:
+	var d := Vector2(pb.x - pa.x, pb.z - pa.z)
+	if d.length() < 1.0:
+		return [pa, pb]
+	d = d.normalized()
+	var rim_a := _rim_outward(sampler, pa, -d)
+	var rim_b := _rim_outward(sampler, pb, d)
+	var top := maxf(rim_a, rim_b)
+	var ea := _end_on_wall(sampler, pa, -d, rim_a - (top - pa.y))
+	var eb := _end_on_wall(sampler, pb, d, rim_b - (top - pb.y))
+	_ends_all += 2
+	_ends_walled += (1 if ea != pa else 0) + (1 if eb != pb else 0)
+	return [ea, eb]
+
+
+func _rim_outward(sampler: RefCounted, p: Vector3, out: Vector2) -> float:
+	var r := -INF
+	var t := 0.0
+	while t <= WALL_REACH:
+		r = maxf(r, float(sampler.call("terrain_h", p.x + out.x * t, p.z + out.y * t)))
+		t += 2.0
+	return r
+
+
+func _end_on_wall(sampler: RefCounted, p: Vector3, out: Vector2, y: float) -> Vector3:
+	var h0 := float(sampler.call("terrain_h", p.x, p.z))
+	var step := 0.5
+	var t := 0.0
+	if h0 >= y:
+		# in the rock: back toward the span until the ground is under the end, then into the face
+		while t < WALL_REACH and float(sampler.call("terrain_h", p.x - out.x * t, p.z - out.y * t)) >= y:
+			t += step
+		if t >= WALL_REACH:
+			return p
+		t = -t + WALL_BITE
+	else:
+		while t < WALL_REACH and float(sampler.call("terrain_h", p.x + out.x * t, p.z + out.y * t)) < y:
+			t += step
+		if t >= WALL_REACH:
+			return p
+		t += WALL_BITE
+	return Vector3(p.x + out.x * t, y, p.z + out.y * t)
+
+
 func apply_station(biome_id: String, station_id: String, world_root: Node3D, sampler: RefCounted) -> Dictionary:
 	clear_pass()
 	if world_root == null or sampler == null:
@@ -341,6 +402,8 @@ func apply_station(biome_id: String, station_id: String, world_root: Node3D, sam
 	_active_biome = biome_id
 	_active_station = station_id
 	_active_sampler = sampler
+	_ends_walled = 0
+	_ends_all = 0
 
 	var smeta := _read_station_meta(biome_id, station_id)
 	var core_box: Array = smeta.get("box", [-320.0, -320.0, 320.0, 320.0])
@@ -818,6 +881,7 @@ func apply_station(biome_id: String, station_id: String, world_root: Node3D, sam
 		"hydrated_sites": hydrated_sites,
 		"homestead_pieces": int(_fh.get("homestead_count")),
 		"cables_built": cables_built,
+		"cable_ends_walled": [_ends_walled, _ends_all],
 		"alien_flora": int(flora_totals["alien"]),
 		"yuni_flora": int(flora_totals["yuni"]),
 		"stages": stage_coverage,

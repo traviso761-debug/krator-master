@@ -112,6 +112,16 @@ func _audit() -> void:
 		for r_v: Variant in rep["records"]:
 			var rr: Dictionary = r_v
 			print("  station %s/%s: dy %.0f m, %d ms, %s" % [rr["kit"], rr["station"], float(rr["dy"]), int(rr["ms"]), JSON.stringify(rr["stats"]).left(220)])
+		# the cable webs' ends in their walls (tb_region_look.gd _seat_span_on_walls): the Loom's every end
+		var ce_bad := []
+		for r_v2: Variant in rep["records"]:
+			var rr2: Dictionary = r_v2
+			var ce: Array = (rr2["stats"] as Dictionary).get("cable_ends_walled", [0, 0])
+			if int(ce[1]) > 0:
+				print("  cable ends in walls %s: %d of %d" % [rr2["station"], int(ce[0]), int(ce[1])])
+				if rr2["station"] == "loom" and int(ce[0]) < int(ce[1]):
+					ce_bad.append(rr2["station"])
+		ok("the Loom's cable ends are set in its walls", ce_bad.is_empty(), str(ce_bad))
 		for nt: Variant in rep["notes"]:
 			print("  note: ", nt)
 		var looks: Dictionary = sites.get("looks")
