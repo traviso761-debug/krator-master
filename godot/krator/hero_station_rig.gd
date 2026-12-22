@@ -4266,6 +4266,51 @@ const WORLD_KEY_ALIASES: Dictionary = {
 	"ley_line": "anomaly",
 }
 
+## Seconds the travel takes to grow from nothing to full when work starts, and to die down when it stops.
+const AMP_EASE_S := 1.0
+const SPIN_X_RATE := 1.85        # rad/s of a "spin_x" wheel that turns on its own
+
+## Parts that do not run on their own clock but follow another part of the machine: [follower, lead, radius].
+##   radius > 0    a drum, sheave or crank the lead's rope winds on: it turns by the lead's travel over that radius, both ways. The
+##                 radius is the barrel's or the groove's (metres, measured on the GLB), not the flange's or the handle's.
+##   COUNTER       a counterweight: it goes as far as its lead, the other way
+## A lead stands above its own followers in the list. A new hoist, winch or portcullis gets its row here;
+## tests/hero_station_motion_test.gd fails on a drum that shares a station with a load and has none.
+const COUNTER := 0.0
+const MOTION_LINKS: Dictionary = {
+	"battered_port_tsunami_cliff_hoist_rig": [["Pivot_SheavePulley", "Pivot_BucketRope", 0.32]],
+	"bdt_bw_thing_ring_court_rig": [["Pivot_BallastWindlassDrum", "Pivot_BallastCounterweightBlock", 0.18]],
+	"bdt_sth_sluice_wheel_court_rig": [["Pivot_SluiceWindlassCrank", "Pivot_SluiceHeadgate", 0.07]],
+	"catch_bab_al_hawa_shaft_winch": [["Pivot_CableDrum", "Pivot_DiverCage", 0.24], ["Pivot_SheavePulley", "Pivot_DiverCage", 0.30]],
+	"dlv_counterweight_shaft_cage_rig": [["Pivot_CounterweightBlock", "Pivot_DiverCage", COUNTER], ["Pivot_SheavePulley", "Pivot_DiverCage", 0.24]],
+	"dlv_historian_shaft_winch_rig": [["Pivot_MainDrum", "Pivot_DiverCage", 0.18]],
+	"drum_cauldron_arena_portcullis_rig": [["Pivot_WindlassCrank", "Pivot_BasaltSlab", 0.08]],
+	"drum_sky_gate_cable_hoist_rig": [["Pivot_SheavePulley", "Pivot_BosunChair", 0.56]],
+	"dv_chasm_wind_pipe_organ_rig": [["Pivot_WindlassCrank", "Pivot_BosunChair", 0.07], ["Pivot_SheavePulley", "Pivot_BosunChair", 0.18]],
+	"eternian_canal_miter_lock_winch_rig": [["Pivot_WindlassCrank", "Pivot_CounterweightBlock", 0.10]],
+	"fb_moonpool_nephrite_dive_winch_rig": [["Pivot_SheavePulley", "Pivot_PlatenBlock", 0.32]],
+	"hyk_trigon_karst_orchid_cliff_winch_rig": [["Pivot_Flywheel", "Pivot_BucketRope", 0.18], ["Pivot_SheavePulley", "Pivot_BucketRope", 0.20]],
+	"iziz_forgemaster_mech_gantry_winch_rig": [["Pivot_WinchDrum", "Pivot_PullRope", 0.22]],
+	# its DrawbarSweep is the jib, and the bucket hangs under its tip: it gives a few degrees as the load comes on, no more
+	"kl_karum_kiyomizu_wharf_crane_rig": [["Pivot_MainDrum", "Pivot_BucketRope", 0.11], ["Pivot_DrawbarSweep", "Pivot_BucketRope", 2.8]],
+	"krg_notch_gate_tusk_portcullis_winch_rig": [["Pivot_CableDrum", "Pivot_CounterweightBlock", 0.15]],
+	"marr_xedaz_smuggler_watergate_portcullis_rig": [["Pivot_WindlassCrank", "Pivot_CounterweightBlock", 0.06]],
+	"rep_footfall_starport_cryo_winch_rig": [["Pivot_MainDrum", "Pivot_DiverCage", 0.24]],
+	"siphon_arete_rim_windlass": [["Pivot_MainDrum", "Pivot_RoperBosunChair", 0.17]],
+	"twins_red_cistern_portcullis_rig": [["Pivot_CounterweightBlock", "Pivot_BasaltSlab", COUNTER]],
+	"valapo_twin_bellows_iron_hearth_rig": [["Pivot_CounterweightBlock", "Pivot_BucketRope", COUNTER]],
+	"wdn_cliff_counterweight_basket_derrick_rig": [["Pivot_CounterweightBlock", "Pivot_BucketRope", COUNTER], ["Pivot_SheavePulley", "Pivot_BucketRope", 0.18]],
+	"xau_gilders_roof_scaffold": [["Pivot_HoistPulley", "Pivot_Hoist", 0.10]],
+	"xau_horse_whim_hoist": [["Pivot_WhimDrum", "Pivot_Kibble", 1.52], ["Pivot_HeadSheave", "Pivot_Kibble", 0.49]],
+	"zeijani_rolling_tuff_gate_counterweight_rig": [["Pivot_CounterweightBlock", "Pivot_CounterweightSlide", COUNTER], ["Pivot_SheavePulley", "Pivot_CounterweightBlock", 0.22]],
+}
+
+## Endless chains: the chain climbs for as long as its wheel turns, stepping back one pitch at a time where the next ball stands in
+## the last one's place. chain -> [wheel, radius the chain rides at, pitch] (metres).
+const ENDLESS_CHAINS: Dictionary = {
+	"xau_rag_and_chain_pump": {"Pivot_Chain": ["Pivot_CrankWheel", 0.44, 0.15]},
+}
+
 const _GlbTexShare := preload("res://krator/glb_tex_share.gd")
 static var _proto_cache: Dictionary = {}   # glb_path -> Node3D (with colliders already converted & loop modes set)
 static var _wav_cache: Dictionary = {}     # audio_kind -> AudioStreamWAV
@@ -4290,6 +4335,8 @@ var _idle_clip: String = ""
 var _active_clip: String = ""
 var _playing_active: bool = false
 var _pivots: Array = []          # [{node, base_pos, base_rot, mode, idx}]
+var _links: Array = []           # [{node, lead, base_*, r, axis, sgn}] parts that follow another part (MOTION_LINKS)
+var _amp: float = -1.0           # how far the pivots travel, 0..1, eased between idling and working; below 0 before the first step
 var _stamp_step: float = PI * 0.5   # phase between stamps on one cam shaft (set when the pivots bind)
 var _lights: Array = []          # [{light, base_energy}]
 var _water_mats: Array = []      # [StandardMaterial3D] duplicated per-instance for downstream UV flow
@@ -4668,6 +4715,56 @@ func _bind_animation_or_pivots(inst: Node3D) -> void:
 		if str((pv_v as Dictionary)["mode"]) == "cam_stamp":
 			n_st += 1
 	_stamp_step = TAU / maxf(4.0, float(n_st))
+	_bind_motion_links()
+
+
+func _bind_motion_links() -> void:
+	_links.clear()
+	var by_name: Dictionary = {}
+	for pv_v: Variant in _pivots:
+		by_name[str((pv_v as Dictionary)["name"])] = pv_v
+	for row_v: Variant in (MOTION_LINKS.get(station_id, []) as Array):
+		var row := row_v as Array
+		if not by_name.has(row[0]) or not by_name.has(row[1]):
+			push_error("MOTION_LINKS %s: no %s or %s" % [station_id, row[0], row[1]])
+			continue
+		var f := by_name[row[0]] as Dictionary
+		var l := by_name[row[1]] as Dictionary
+		var axis := str(f["mode"]).substr(5, 1)   # "spin_x" -> "x"
+		# the rope runs over the drum's top toward its load, or hangs on that side: the load rising turns that side up with it
+		var d := (l["base_pos"] as Vector3) - (f["base_pos"] as Vector3)
+		var sgn := 1.0
+		if (axis == "x" and d.z > 0.0) or (axis == "z" and d.x < 0.0):
+			sgn = -1.0
+		_links.append({"node": f["node"], "base_pos": f["base_pos"], "base_rot": f["base_rot"], "lead": l["node"], "lead_pos": l["base_pos"],
+			"along_x": str(l["mode"]) == "slide_x", "r": float(row[2]), "axis": axis, "sgn": sgn})
+		f["linked"] = true
+
+
+## The followers, posed from where their leads stand now.
+func _pose_links() -> void:
+	for k_v: Variant in _links:
+		var k := k_v as Dictionary
+		var n3 := k["node"] as Node3D
+		var lead := k["lead"] as Node3D
+		if n3 == null or lead == null or not is_instance_valid(n3) or not is_instance_valid(lead):
+			continue
+		var d := lead.position - (k["lead_pos"] as Vector3)
+		var travel := d.x if bool(k["along_x"]) else d.y
+		var r := float(k["r"])
+		if r <= 0.0:
+			var bpos := k["base_pos"] as Vector3
+			n3.position = Vector3(bpos.x, bpos.y - travel, bpos.z)
+			continue
+		var ang := float(k["sgn"]) * travel / r
+		var brot := k["base_rot"] as Vector3
+		match str(k["axis"]):
+			"x":
+				n3.rotation = Vector3(wrapf(brot.x + ang, -PI, PI), brot.y, brot.z)
+			"y":
+				n3.rotation = Vector3(brot.x, wrapf(brot.y + ang, -PI, PI), brot.z)
+			_:
+				n3.rotation = Vector3(brot.x, brot.y, wrapf(brot.z + ang, -PI, PI))
 
 
 static func _classify_pivot_mode(nm: String, _st_id: String = "") -> String:
@@ -4862,18 +4959,25 @@ func step_station(dt: float) -> void:
 	var idle_rate := float(spec.get("ambient_idle", 0.25))
 	var speed_scale := 1.0 if is_active else idle_rate
 	clock_sec += dt * speed_scale
-	var activity_amp := 1.0 if is_active else clampf(idle_rate * 1.6, 0.0, 0.45)
+	var want_amp := 1.0 if is_active else clampf(idle_rate * 1.6, 0.0, 0.45)
+	_amp = want_amp if _amp < 0.0 else move_toward(_amp, want_amp, dt / AMP_EASE_S)
+	var activity_amp := _amp
+	var chains := ENDLESS_CHAINS.get(station_id, {}) as Dictionary
 
 	for pv_v: Variant in _pivots:
 		var pv := pv_v as Dictionary
 		var n3 := pv["node"] as Node3D
-		if n3 == null or not is_instance_valid(n3):
+		if n3 == null or not is_instance_valid(n3) or pv.has("linked"):
 			continue
 		var bpos := pv["base_pos"] as Vector3
 		var brot := pv["base_rot"] as Vector3
 		var idx := int(pv["idx"])
 		var mode := str(pv["mode"])
 		var ph := clock_sec * 2.2 + float(idx) * 0.65
+		if chains.has(pv["name"]):
+			var ch := chains[pv["name"]] as Array
+			n3.position = Vector3(bpos.x, bpos.y + fposmod(clock_sec * SPIN_X_RATE * float(ch[1]), float(ch[2])), bpos.z)
+			continue
 		match mode:
 			"spin_y":
 				n3.rotation = Vector3(brot.x, wrapf(brot.y + clock_sec * 1.35, -PI, PI), brot.z)
@@ -4884,7 +4988,7 @@ func step_station(dt: float) -> void:
 			"spin_z":
 				n3.rotation = Vector3(brot.x, brot.y, wrapf(brot.z + clock_sec * 1.65, -PI, PI))
 			"spin_x":
-				var wx := -1.40 if str(pv["name"]).to_lower().contains("camshaft") else 1.85
+				var wx := -1.40 if str(pv["name"]).to_lower().contains("camshaft") else SPIN_X_RATE
 				n3.rotation = Vector3(wrapf(brot.x + clock_sec * wx, -PI, PI), brot.y, brot.z)
 			"cam_stamp":
 				var cyc_st := fposmod(clock_sec * 2.8 + float(idx) * _stamp_step, TAU)
@@ -4959,6 +5063,7 @@ func step_station(dt: float) -> void:
 				n3.rotation = Vector3(brot.x + sin(ph) * 0.14 * activity_amp, brot.y, brot.z)
 			_:
 				n3.rotation = Vector3(brot.x + sin(ph) * 0.20 * activity_amp, brot.y, brot.z)
+	_pose_links()
 
 
 func trigger_interaction(interact_hud: Node = null) -> Dictionary:

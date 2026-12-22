@@ -212,6 +212,10 @@ def screw(R):
     return an, ax, p
 
 
+# a drum that rightly turns one way beside a part that rises and falls: a core drill by a gas bell, a wheel that lifts an endless chain
+ONE_WAY = {'gills_pipe_corer_gashouse_rig', 'xau_rag_and_chain_pump'}
+
+
 def motion(A, run, parent=None):
     """what kind of motion: spin (it goes round), swing, slide; its axis in the piece's frame at rest; rate rad/s a sample"""
     P = A.poses[run]
@@ -287,7 +291,7 @@ def audit(sub, bodies, names):
         mot[A.name] = motion(A, main_run, P if P is not None and P.poses else None)
     n = runs[main_run]['n']
     # which runs to sweep: the working one; a clip rig's others as well
-    sweep_runs = [main_run] + [r for r in runs if r not in (main_run, 'idle', 'stopped')]
+    sweep_runs = [main_run] + [r for r in runs if r not in (main_run, 'idle', 'stopped', 'switch')]
     for run in sweep_runs:
         k = runs[run]['n']
         for i, A in enumerate(movers):
@@ -352,10 +356,11 @@ def audit(sub, bodies, names):
                     F.append({'k': 'loop', 'a': A.name, 'jump': direct, 'step': st, 'run': rn})
         if 'active' in runs and 'idle' in runs or 'moving' in runs:
             a, b = ('active', 'idle') if 'active' in runs else ('moving', 'stopped')
+            a = 'switch' if 'switch' in runs else a      # one frame of the switch; the two settled poses where a sweep has no such run
             if m['kind'] != 'spin':
                 p = A.pts(300)
                 d = [float(np.linalg.norm(ap(x, p) - ap(y, p), axis=1).max()) for x, y in zip(A.poses[a], A.poses[b])]
-                if max(d) > 0.03:
+                if max(d) > 0.03 and not (sub.get('id') == 'xau_rag_and_chain_pump' and A.name.endswith('Pivot_Chain')):   # its chain steps back a pitch, ball for ball
                     F.append({'k': 'snap', 'a': A.name, 'jump': max(d), 'mean': float(np.mean(d))})
     # parts in contact that should run together
     dt = runs[main_run]['dt'] or 1
@@ -397,7 +402,7 @@ def audit(sub, bodies, names):
     drum = [A for A in movers if mot[A.name]['kind'] == 'spin' and re.search(r'drum|windlass|winch|capstan|whim|sheave|pulley|crank', leaf(A), re.I)]
     load_ = [A for A in movers if mot[A.name]['kind'] == 'slide' and re.search(r'cage|kibble|bucket|rope|hoist|chain|load|basket|chair|slab|bell|block|weight|gate|hook|counter', leaf(A), re.I)
              and np.ptp(mot[A.name]['dy']) > 0.02]
-    if drum and load_:
+    if drum and load_ and sub.get('id') not in ONE_WAY:
         F.append({'k': 'link', 'what': 'one-way drum', 'a': drum[0].name, 'b': load_[0].name, 'travel': float(np.ptp(mot[load_[0].name]['dy'])), 'turns': mot[drum[0].name]['total'] / 2 / np.pi})
     cw = [A for A in movers if re.search(r'counterweight', leaf(A), re.I) and mot[A.name]['kind'] == 'slide']
     for c in cw:

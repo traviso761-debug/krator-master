@@ -243,12 +243,18 @@ func _stations() -> void:
 				modes[str(model.get_path_to(pv["node"]))] = {"mode": pv["mode"], "idx": pv["idx"]}
 			info["modes"] = modes
 			var dt := SPAN / PHASES
-			runs = [{"name": "active", "n": PHASES, "loop": false, "dt": dt}, {"name": "idle", "n": PHASES, "loop": false, "dt": dt}]
+			# "switch": the frame after a worker sits down at an idle machine, against "idle" at the same clock (a part that jumps)
+			runs = [{"name": "active", "n": PHASES, "loop": false, "dt": dt}, {"name": "idle", "n": PHASES, "loop": false, "dt": dt},
+				{"name": "switch", "n": PHASES, "loop": false, "dt": dt}]
 			var pose_rig := func(rn: String, i: int) -> void:
 				rig.occupied = rn == "active"
 				var rate: float = 1.0 if rn == "active" else float(sp.get("ambient_idle", 0.25))
 				rig.clock_sec = dt * i - 0.0001 * rate
+				rig._amp = -1.0          # settled at this run's travel, not part-way through the ease
 				rig.step_station(0.0001)
+				if rn == "switch":
+					rig.occupied = true
+					rig.step_station(1.0 / 60.0)
 			_record(sid, "stations", model, runs, pose_rig, info)
 		stage.remove_child(rig)
 		rig.free()
@@ -304,9 +310,13 @@ func _boats() -> void:
 			continue
 		var dt := SPAN / PHASES
 		var clips := hull.has_meta("_wc_anim_player")
-		var runs: Array = [{"name": "moving", "n": PHASES, "loop": false, "dt": dt}, {"name": "stopped", "n": PHASES, "loop": false, "dt": dt}]
+		var runs: Array = [{"name": "moving", "n": PHASES, "loop": false, "dt": dt}, {"name": "stopped", "n": PHASES, "loop": false, "dt": dt},
+			{"name": "switch", "n": PHASES, "loop": false, "dt": dt}]
 		var pose_boat := func(rn: String, i: int) -> void:
+			hull.remove_meta("_wc_amp")   # settled at this run's travel, not part-way through the ease
 			RideCars._step_watercraft_hull(hull, dt * i, dt, rn == "moving")
+			if rn == "switch":
+				RideCars._step_watercraft_hull(hull, dt * i + 1.0 / 60.0, 1.0 / 60.0, true)
 		_record(k, "boats", hull, runs, pose_boat, {"src": str(sp.get("glb_path", "")), "node": str(sp.get("node_name", "")), "culture": sp.get("culture", ""), "family": "clips" if clips else "pivots"})
 		stage.remove_child(body)
 		body.free()
