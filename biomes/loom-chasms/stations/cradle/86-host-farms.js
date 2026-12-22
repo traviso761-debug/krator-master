@@ -1,7 +1,9 @@
 // ================================================================= HOST — STATION 1: THE YUNI FARMS AND THEIR FIELDS (PLAN.md sections 4 and 5)
-// THE VILLAGE is core/hamlet's (KHAMLET.village on the Yuni row, core/hamlet/ext/21: laid in 44w as data): every record registered in core/tags
-// before anything is drawn, then drawn as a STAND-IN AT ITS BOX (each is `pending`: the Yuni kit's buildings draw through the Yuni engine, which this
-// page does not carry), in the Yuni's banco adobe with the Tiebele bands, the Musgum houses as tall shells, the headman's tower-house as a tower.
+// THE VILLAGE is core/hamlet's (KHAMLET.village on the Yuni frontier row, core/hamlet/ext/23: laid in 44w as data; it was the colonists' town row,
+// ext/21, until PLAN-YUNI-SITES S3, 2026-12-21): every record registered in core/tags before anything is drawn, then drawn as a STAND-IN AT ITS BOX
+// (each is `pending`: the frontier tier's buildings, kits/yuni 59h YFMOD, draw through the Yuni engine, which this page does not carry): a claim
+// half sunk in the loess under a flat mud roof, a homestead's longhouse with its yard wall, the big house a tower with two wings, the civic
+// building (granary, hall or waystation) with its Gaudi dome; rammed loess walls, flat mud roofs, the Tiebele band on the better houses.
 // THE FIELDS: one crop a field (a terrace's field id: KRELIEF.terraces), picked from kits/crops' records for the Cradle's bands (CROPS.at: temperate,
 // standard air, semiarid; the bucket by the field's hash, the crop by CROPS.pick seeded by the field's id), drawn by the kit (LOOM.drawCrop) in clumps
 // on the core's cell lattice near the LOD spine; past it the ground's field layer carries them.
@@ -17,7 +19,8 @@ const CRADLE=(function(){const S=STATION,V=S.VILLAGE,W=99560;
  // ---------------------------------------------------------------- the village: footprints (for the mask), records, stand-ins
  const RECT=R.map(r=>({x:r.x,z:r.z,c:Math.cos(r.ry),s:Math.sin(r.ry),w:r.w/2+2,d:r.d/2+2}));
  function occupied(x,z){for(const q of RECT){const dx=x-q.x,dz=z-q.z,lx=dx*q.c-dz*q.s,lz=dx*q.s+dz*q.c;if(Math.abs(lx)<q.w&&Math.abs(lz)<q.d)return true;}return false;}
- const COL={adobe:0xb88c5e,band:0x2e2622,mud:0xa0744e,thatch:0x9a8458,wood:0x6a4e36};
+ const COL={adobe:0xb88c5e,band:0x2e2622,mud:0xa0744e,thatch:0x9a8458,wood:0x6a4e36,roof:0x8a6a48};
+ const ROW=KHAMLET.CULTURES.yuni_frontier||{pending:{}};   /* the row 44w lays the village on (the record's culture is the row's kit, 'yuni') */
  const out={records:R.length,pending:0,crops:{},clumps:0};
  function build(){if(!V||V.error){reportErr('the farms: '+(V?V.error:'no village'));return out;}
   const acc={};const add=(k,g,M)=>{(acc[k]=acc[k]||[]).push({g,M});};
@@ -25,20 +28,26 @@ const CRADLE=(function(){const S=STATION,V=S.VILLAGE,W=99560;
   const put=(k,g,x,y,z,ry,sx,sy,sz)=>add(k,g,new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),Q.clone().setFromEuler(E.set(0,ry,0)),new THREE.Vector3(sx,sy,sz)));
   for(const r of R){const ys=[[0,0],[.45,.45],[-.45,.45],[.45,-.45],[-.45,-.45]].map(o=>terrainH(r.x+o[0]*r.w*Math.cos(r.ry)+o[1]*r.d*Math.sin(r.ry),r.z-o[0]*r.w*Math.sin(r.ry)+o[1]*r.d*Math.cos(r.ry)));
    const y0=Math.min(...ys)-.4,top=Math.max(...ys)+r.h;r.y0=y0;
-   REGISTER({name:(KHAMLET.CULTURES.yuni.pending[r.key]||{what:r.key}).what.replace(/ \(kits\/yuni.*\)$/,'')+' (the Yuni farms, '+r.role+')',key:r.id,x:r.x,z:r.z,y:y0,r:Math.hypot(r.w,r.d)*.5,h:top-y0+1.5,
+   REGISTER({name:(ROW.pending[r.key]||{what:r.key}).what.replace(/ \(kits\/yuni.*\)$/,'')+' (the Yuni farms, '+r.role+')',key:r.id,x:r.x,z:r.z,y:y0,r:Math.hypot(r.w,r.d)*.5,h:top-y0+1.5,
     tags:{culture:'yuni',settlement:'cradle-farms',role:r.role,pending:!!r.pending,kit:'yuni:'+r.key}});
    OBSTACLES.push({x:r.x,z:r.z,r:Math.hypot(r.w,r.d)*.5+1,y0:y0-1,y1:top});if(r.pending)out.pending++;}
   for(const r of R){const y0=r.y0,H=r.h+(Math.max(0,terrainH(r.x,r.z)-y0));
-   if(r.key==='poor_musgum')put('adobe',DOME,r.x,y0,r.z,r.ry,r.w*.85,H,r.d*.85);
-   else if(r.key==='rich_tower_house'){put('adobe',BOX,r.x,y0,r.z,r.ry,r.w*.7,H,r.d*.7);for(let k=1;k<5;k++)put('band',BOX,r.x,y0+H*k/5,r.z,r.ry,r.w*.7+.06,.5,r.d*.7+.06);}
-   else if(r.key==='prop_granary'||r.key==='prop_hangar'){put('wood',BOX,r.x,y0,r.z,r.ry,r.w*.9,H*.75,r.d*.9);put('thatch',BOX,r.x,y0+H*.75,r.z,r.ry,r.w,H*.25,r.d);}
-   else if(r.key==='prop_animal_pen'){for(const s of [-1,1]){put('wood',BOX,r.x+s*r.w*.5*Math.cos(r.ry),y0,r.z-s*r.w*.5*Math.sin(r.ry),r.ry,.15,1.4,r.d);put('wood',BOX,r.x+s*r.d*.5*Math.sin(r.ry),y0,r.z+s*r.d*.5*Math.cos(r.ry),r.ry,r.w,1.4,.15);}}
+   const c=Math.cos(r.ry),sn=Math.sin(r.ry),at=(lx,lz)=>[r.x+lx*c+lz*sn,r.z-lx*sn+lz*c];
+   if(r.key==='yu_fr_poor'){/* a claim: a dugout cut into the loess, its front wall and flat mud roof showing */const b0=y0-1.2;
+    put('mud',BOX,r.x,b0,r.z,r.ry,r.w*.45,H*.55+1.2,r.d*.45);put('roof',BOX,r.x,b0+H*.55+1.2,r.z,r.ry,r.w*.5,.3,r.d*.5);}
+   else if(r.key==='yu_fr_middle'){/* a homestead: the longhouse at the back of its yard, the yard wall in front */const lh=at(0,-r.d*.2);
+    put('adobe',BOX,lh[0],y0,lh[1],r.ry,r.w*.7,H*.6,r.d*.35);put('roof',BOX,lh[0],y0+H*.6,lh[1],r.ry,r.w*.72,.3,r.d*.37);put('band',BOX,lh[0],y0+H*.4,lh[1],r.ry,r.w*.7+.05,.35,r.d*.35+.05);
+    for(const s of [-1,1]){const p=at(s*r.w*.42,r.d*.1);put('mud',BOX,p[0],y0,p[1],r.ry,.4,1.8,r.d*.55);}const f=at(0,r.d*.37);put('mud',BOX,f[0],y0,f[1],r.ry,r.w*.84,1.8,.4);}
+   else if(r.key==='yu_fr_rich'){/* the big house: a tower-house with a wing each side */put('adobe',BOX,r.x,y0,r.z,r.ry,r.w*.36,H,r.d*.4);for(let k=1;k<4;k++)put('band',BOX,r.x,y0+H*k/4,r.z,r.ry,r.w*.36+.06,.4,r.d*.4+.06);
+    put('roof',BOX,r.x,y0+H,r.z,r.ry,r.w*.38,.35,r.d*.42);for(const s of [-1,1]){const p=at(s*r.w*.31,0);put('adobe',BOX,p[0],y0,p[1],r.ry,r.w*.26,H*.5,r.d*.6);put('roof',BOX,p[0],y0+H*.5,p[1],r.ry,r.w*.28,.3,r.d*.62);}}
+   else if(r.key==='yu_fr_civic'){/* the civic building: a hall under a Gaudi dome */put('adobe',BOX,r.x,y0,r.z,r.ry,r.w*.75,H*.55,r.d*.7);put('band',BOX,r.x,y0+H*.45,r.z,r.ry,r.w*.75+.05,.45,r.d*.7+.05);
+    put('adobe',DOME,r.x,y0+H*.55,r.z,r.ry,r.w*.5,H*.45,r.d*.5);}
    else{put(r.role==='works'?'mud':'adobe',BOX,r.x,y0,r.z,r.ry,r.w,H,r.d);put('band',BOX,r.x,y0+H*.62,r.z,r.ry,r.w+.05,.45,r.d+.05);}}
   for(const k in acc){const L=acc[k];
    /* the dome and the box share a surface name: split them so each instanced mesh has one geometry */
    const byG=new Map();for(const e of L){if(!byG.has(e.g))byG.set(e.g,[]);byG.get(e.g).push(e.M);}
    for(const [g,Ms] of byG){const m=new THREE.InstancedMesh(g,new THREE.MeshLambertMaterial({color:COL[k]}),Ms.length);Ms.forEach((M,i)=>m.setMatrixAt(i,M));m.userData.host=true;m.userData.post=true;
-    m.userData.inspectLabel={adobe:'Banco adobe (a stand-in: the Yuni kit\'s)',band:'Tiebele band (a stand-in)',mud:'A farm compound\'s mud wall (a stand-in)',thatch:'Thatch',wood:'Poles and frames'}[k];scene.add(m);}}
+    m.userData.inspectLabel={adobe:'Banco adobe (a stand-in: the Yuni kit\'s)',band:'Tiebele band (a stand-in)',mud:'A farm compound\'s mud wall (a stand-in)',roof:'A flat mud roof (a stand-in)',thatch:'Thatch',wood:'Poles and frames'}[k];scene.add(m);}}
   /* THE CANAL'S KERBS: a stone kerb each side of the channel (S.CANAL: 2.2 m of water between them), from the cutting's floor to a quarter metre over
      the water; registered in core/tags in lengths of about 200 m first, then drawn as one instanced mesh */
   {const C=S.CANAL,P=C.pts,hw=C.width*.5,Ms=[],Q=new THREE.Quaternion(),UP=new THREE.Vector3(0,1,0);let k0=0,acc0=0;
@@ -69,8 +78,8 @@ const CRADLE=(function(){const S=STATION,V=S.VILLAGE,W=99560;
   return H;}
  // ---------------------------------------------------------------- the station's checks, each with a broken input
  const CK={
-  village(V){const ok=!!V&&!V.error&&V.records.length>8&&V.records.every(r=>r.pending)&&V.culture==='yuni';
-   return{ok,detail:V&&!V.error?V.records.length+' Yuni records (pop '+V.census.pop+', '+V.census.households+' households), every one pending: drawn as stand-ins':'no village: '+(V?V.error:'none')};},
+  village(V){const ok=!!V&&!V.error&&V.records.length>8&&V.records.every(r=>r.pending)&&V.culture==='yuni'&&V.records.every(r=>/^yu_fr_/.test(r.key));
+   return{ok,detail:V&&!V.error?V.records.length+' Yuni frontier records (pop '+V.census.pop+', '+V.census.households+' households), every one pending: drawn as stand-ins':'no village: '+(V?V.error:'none')};},
   crops(F){const ids=CROPS.at(BANDS).map(r=>r.crop.id),bad=Object.values(F).filter(f=>f.crop&&ids.indexOf(f.crop.id)<0),n=Object.keys(F).length;
    return{ok:n>0&&!bad.length,detail:bad.length?bad.length+' fields growing a crop the Cradle\'s bands do not ('+bad[0].crop.id+')':n+' fields, each a crop kits/crops gives the Cradle\'s bands: '+[...new Set(Object.values(F).map(f=>f.crop&&f.crop.id))].join(', ')};},
   xeno(P,X){if(!P||!X)return{ok:false,detail:'no Cradle xeno guilds placed'};
@@ -84,8 +93,9 @@ const CRADLE=(function(){const S=STATION,V=S.VILLAGE,W=99560;
    let len=0;for(let i=1;i<P.length;i++)len+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);
    return{ok:!up&&!hid&&!high,detail:up?up+' places the canal climbs':hid?hid+' places the drawn ground over the canal\'s water (hidden)':high?high+' places the canal\'s water over 0.8 m above the drawn ground':'the spring canal, '+(len/1000).toFixed(2)+' km falling '+(P[0][2]-P[P.length-1][2]).toFixed(2)+' m, its water over the drawn ground in its kerbed channel'};},
   water(L){let up=0;for(let i=1;i<L.length;i++)if(L[i][2]>L[i-1][2]+1e-6)up++;return{ok:L.length>2&&!up,detail:up?up+' places Aina Bruk climbs downstream':L.length+' points, the water never climbing downstream ('+L[0][2].toFixed(1)+' to '+L[L.length-1][2].toFixed(1)+' m)'};}};
- function checks(add){add('the Yuni farms are core/hamlet records (the Yuni row), pending stand-ins',CK.village(V));add('every field\'s crop fits the Cradle\'s bands (kits/crops)',CK.crops(FIELD));add('wadi-bank and spring xeno flora placed clear of the Yuni fields',CK.xeno(out.xenoPlan,out.xeno));add('Aina Bruk runs downhill',CK.water(S.RLEV));add('the spring canal falls and its water shows in its channel (the fields\' irrigation)',CK.canal(S.CANAL,drawnH));}
+ function checks(add){add('the Yuni farms are core/hamlet records (the Yuni frontier row), pending stand-ins',CK.village(V));add('every field\'s crop fits the Cradle\'s bands (kits/crops)',CK.crops(FIELD));add('wadi-bank and spring xeno flora placed clear of the Yuni fields',CK.xeno(out.xenoPlan,out.xeno));add('Aina Bruk runs downhill',CK.water(S.RLEV));add('the spring canal falls and its water shows in its channel (the fields\' irrigation)',CK.canal(S.CANAL,drawnH));}
  function negatives(add){add('a village with no culture row',CK.village(KHAMLET.village({id:'x',world:1,culture:'nonesuch',focus:'farming',site:{x:0,z:0}})));
+  add('a village with a colonists\' town house in it (ext/21\'s rich_tower_house, not a frontier homestead)',CK.village(Object.assign({},V,{records:R.map((r,i)=>i?r:Object.assign({},r,{key:'rich_tower_house'}))})));
   const hot=CROPS.LIST.find(c=>CROPS.at(BANDS).every(r=>r.crop.id!==c.id));add('a field of a crop from another climate',CK.crops({x:{crop:hot}}));
   if(out.xenoPlan&&out.xeno){let fx=0,fz=0;for(let x=-2000;x<=2000;x+=60)for(let z=-2000;z<=2000;z+=60)if(S.farm(x,z)>.7){fx=x;fz=z;break;}
    add('a xeno holdfast inside a Yuni crop terrace',CK.xeno({rims:[{p:[fx,drawnH(fx,fz),fz]}],crypts:[]},out.xeno));}
@@ -93,7 +103,7 @@ const CRADLE=(function(){const S=STATION,V=S.VILLAGE,W=99560;
   add('a canal standing 3 m over its channel',CK.canal(Object.assign({},S.CANAL,{pts:S.CANAL.pts.map(p=>[p[0],p[1],p[2]+3])}),drawnH));
   add('a canal buried under the ground',CK.canal(Object.assign({},S.CANAL,{pts:S.CANAL.pts.map(p=>[p[0],p[1],p[2]-2])}),drawnH));}
  // ---------------------------------------------------------------- the views
- function views(H){const {look}=H,P=S.POOL,Vs=V&&V.site?V.site:{x:0,z:0},PX=S.PX,head=R.find(r=>r.key==='rich_tower_house')||R[0]||{x:Vs.x,z:Vs.z};
+ function views(H){const {look}=H,P=S.POOL,Vs=V&&V.site?V.site:{x:0,z:0},PX=S.PX,head=R.find(r=>r.key==='yu_fr_rich')||R[0]||{x:Vs.x,z:Vs.z};
   /* the terraces: the field tread nearest the village, the camera standing at its edge and looking up the terraces toward the zone's middle */
   const zc=S.ZONE.reduce((a,p)=>[a[0]+p[0]/S.ZONE.length,a[1]+p[1]/S.ZONE.length],[0,0]);let fv=null,fd=1e18;
   for(let gx=-3000;gx<=3000;gx+=40)for(let gz=-3000;gz<=3000;gz+=40)if(S.farm(gx,gz)>.6){const d=Math.hypot(gx-Vs.x,gz-Vs.z);if(d<fd){fd=d;fv=[gx,gz];}}
