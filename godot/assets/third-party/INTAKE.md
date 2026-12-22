@@ -301,6 +301,14 @@ landmarks, livestock, horror dressing, sea life and reef, building fabric and th
 
 Tests: `third_party_import_test.gd` PASS (all 1,605 pieces load with their own maps and collision; Kingdom's 129 and Steampunk's 151 rigs keep their clips); `props_index_test.gd` PASS (867 resolve).
 
+## 15. Poly Haven rocks (CC0; 2026-12-21)
+
+Six scanned rocks from Poly Haven for the ten Ancient sites' quality pass (the owner: "we may want to pull in 3rd party rock
+assets"): a cliff and a rock face for the snow sites' massifs, two boulders, a stone set and a mossy set for the rocks strewn
+round each site. CC0, so public (`polyhaven-rocks/`, not `licensed/`); 1k maps, about 28 MB. Read at run time by
+`krator/rocks/kph_rocks.gd` (`KPHRocks`) on `kph_rock.gdshader` (the scan's maps, a tint, snow on what faces up, dust in the
+hollows). The licensed rock packs stay with the open-world scatter; these are for stations a public checkout must draw.
+
 ## Beside the new shader FX (`godot/krator/fx`, branch `claude/fx-shaders`, 5613c757b, not yet run or merged)
 
 The FX session's five effects overlap this intake in two places; the split:

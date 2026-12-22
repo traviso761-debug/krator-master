@@ -733,6 +733,22 @@ The Screamers’ mental faculties are a bit warped, but they are not stupid. The
   Order of Historians keeps a cordon on its road. It is the only place outside Ancient's Valley where the extraplanar are known
   to cross over. **Nowt** (*Nāuṭ*), the adit the Glaziers left out of their register: a photonic opal works behind light-beam
   traps, still tended by lamplighters. Its finds are the opal and the works' own register.
+- **Ten more Ancient sites across the crater** (the owner, 2026-12-21: "build the 10 proposed stations"; working names, which the
+  owner may change; `openworld/PLAN-ANCIENT-SITES-10.md`, `core/delve/sites/32-delve-world.js`, built in Godot as
+  `godot/ancient_sites.tscn`). None is extraplanar; each is a kind of building the Ancients left that no other site shows.
+  **The Ward**, which the Republic's shepherds call the White House: a hospital whose orderlies still sedate and carry whoever
+  comes in hurt. **The Cold Stacks** (the Ice Door), a data vault cut into the north-west outer wall at 6.5 km, flooded with
+  inert gas when it wakes; the Order of Historians has one catalogue line naming it. **The Dry Well** (the Three Mouths), a
+  missile field of three silos: two were blown from outside in the war, and the one left standing is empty. **The Candles**
+  (the Blue Wicks), a fuel depot of fourteen tanks on a Yuni badland terrace; Yuni claims the ground and the Geomancers of
+  Locus the pipeline. **The Pens** (the Sea Doors), submarine pens in the Ring Sea's cliff that flood with the tide, a boat
+  still moored in bay two. **The Nest** (the Humming Tree), an aerial drone carrier that came down into the crowns of the
+  northern hyperjungle in three pieces; Port Goto's loggers do not cut toward the sound. **The Lockup** (the Keeping House),
+  a police station of the Eternal State's country whose warders arrest the living; being arrested on purpose is the way into
+  the deep cells. **The Crib** (the Iron Cradle), a robotics works under Hill Talei's ridge, its line stopped with bodies half
+  built; it never made the great walkers. **The Larder** (the Cold Granary), a seed vault in the south-west outer wall that
+  Dalab's priests hold to be their God's sister. **The Long Rail** (the Ladder to Nowhere), a 43 km mass driver up the
+  north-east outer wall that fed the Station; nobody has yet put the Rail and the Begging Bowl together.
 
 ### 6.14 Jimjam
 

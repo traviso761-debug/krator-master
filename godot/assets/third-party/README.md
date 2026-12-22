@@ -9,6 +9,7 @@ forbids.
 | `quaternius-medieval/` | Medieval Village MegaKit (Quaternius) | CC0 |
 | `quaternius-scifi/` | Modular SciFi MegaKit (Quaternius) | CC0 |
 | `quaternius-enemies/` | Easy Enemy Pack (Quaternius, 2019) | CC0 |
+| `polyhaven-rocks/` | scanned rocks, cliffs and boulders (Poly Haven; read at run time by `krator/rocks/kph_rocks.gd`) | CC0 |
 | `licensed/city-decals/` | Mega City Decal Pack (Rabbit Hole Studio) | **no redistribution of the files** |
 | `licensed/tudor-egypt-harbour/` | Egypt City harbour (3D Tudor) | one creator, finished projects, **no redistribution** |
 | `licensed/tudor-jungle-vines/` | Jungle Vines (3D Tudor): the leaf atlas and bark strips, drawn by `krator/vines/kvines.gd` | finished projects, **no redistribution** |
