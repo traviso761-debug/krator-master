@@ -161,6 +161,8 @@ def main():
                 if f['k'] == 'float' and r['id'] in grp and grp[r['id']] == 'stations' and f['gap'] < .01:
                     continue
                 w = still(f)
+                if w and f['k'] == 'inside' and r['group'] == 'stations':
+                    w = (2, w[1] + ', not seen in the pictures')
                 if w:
                     best.setdefault(f['k'], []).append(w)
             for k, l in best.items():
