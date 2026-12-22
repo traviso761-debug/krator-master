@@ -163,11 +163,12 @@ func _audit() -> void:
 		var fr_l: Dictionary = (sites.get("frames") as Dictionary).get("loom", {})
 		if not fr_l.is_empty():
 			var o_l: Vector2 = fr_l["origin"]
-			var dy_l: float = fr_l["dy"]
+			# the floor against both rims, each read 40 m past the slot's lip: both walls stand, as on the page (~180 m)
 			var floor_h := float(region.call("height_at", 1120.0 + o_l.x, -40.0 + o_l.y))
-			var mesa_h := float(region.call("height_at", 860.0 + o_l.x, -40.0 + o_l.y))
-			ok("the Loom's slot canyon is cut into the drawn ground (floor %.0f m under the mesa)" % (mesa_h - floor_h),
-				absf(floor_h - (1355.3 + dy_l)) < 3.0 and mesa_h - floor_h > 150.0, "floor %.1f, page floor %.1f; %s" % [floor_h, 1355.3 + dy_l, str((sites.get("laid") as Dictionary).get("loom", {}))])
+			var rim_w := float(region.call("height_at", 960.0 + o_l.x, -40.0 + o_l.y))
+			var rim_e := float(region.call("height_at", 1290.0 + o_l.x, -40.0 + o_l.y))
+			ok("the Loom's slot canyon is cut into the drawn ground (its floor %.0f m under the west rim, %.0f under the east)" % [rim_w - floor_h, rim_e - floor_h],
+				rim_w - floor_h > 140.0 and rim_e - floor_h > 140.0, str((sites.get("laid") as Dictionary).get("loom", {})))
 			var loom_off := 0
 			for e2_v: Variant in sites.call("elements"):
 				var e2: Array = e2_v

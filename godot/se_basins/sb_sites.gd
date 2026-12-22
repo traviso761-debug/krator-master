@@ -278,28 +278,53 @@ func _lay_ground(sid: String, o: Vector2, dy: float, bx: Vector4) -> void:
 	var W := PackedFloat32Array()
 	H.resize(nx * nz)
 	W.resize(nx * nz)
+	# the page's heights, and the plane of its mesa (the nodes within 25 m of its highest), least squares
+	var HP := PackedFloat32Array()
+	HP.resize(nx * nz)
+	var hmax := -INF
+	for j: int in nz:
+		for i: int in nx:
+			var hp := float(pg.call("terrain_h", bx.x + float(i) * cell, bx.y + float(j) * cell))
+			HP[j * nx + i] = hp if is_finite(hp) and absf(hp) < 20000.0 else NAN
+			if is_finite(HP[j * nx + i]):
+				hmax = maxf(hmax, HP[j * nx + i])
+	var A := Basis(Vector3.ZERO, Vector3.ZERO, Vector3.ZERO)
+	var rhs := Vector3.ZERO
+	for j: int in nz:
+		for i: int in nx:
+			var hp := HP[j * nx + i]
+			if is_finite(hp) and hp > hmax - 25.0:
+				var v := Vector3(1.0, float(i) * cell, float(j) * cell)
+				A.x += v * v.x
+				A.y += v * v.y
+				A.z += v * v.z
+				rhs += v * hp
+	var pl := A.inverse() * rhs if absf(A.determinant()) > 1e-6 else Vector3(hmax, 0.0, 0.0)
+	# CUT AS A DEPTH UNDER THE DRAWN GROUND (2026-12-21: the second shots and the test). Laid at the page's own heights the
+	# canyon met the drawn ground only where the two agreed: filled, the mesa stood as a box; cut only, the Loom's west rim
+	# was drawn ground 70 m under the canyon floor, so the slot had no west wall and its cables nothing to reach. Each node
+	# now takes the drawn ground less the page's depth under its mesa's plane, so the slot, its benches and both walls are
+	# cut into whatever the drawn ground does there
 	var cut := 0.0
 	for j: int in nz:
 		var z := bx.y + float(j) * cell
 		for i: int in nx:
 			var x := bx.x + float(i) * cell
-			var hp := float(pg.call("terrain_h", x, z))
 			var k := j * nx + i
-			if not is_finite(hp) or absf(hp) > 20000.0:
-				W[k] = 0.0
-				H[k] = 0.0
-				continue
-			# cut only (2026-12-21, the first GPU shot: filled, the page's mesa stood as a box over the drawn ground where the
-			# drawn ground is lower): the canyon is dug, the rims keep the drawn ground
 			var hd := float(region.call("height_at", x + o.x, z + o.y))
-			H[k] = minf(hp + dy, hd)
+			if not is_finite(HP[k]):
+				W[k] = 0.0
+				H[k] = hd
+				continue
+			var depth := maxf(0.0, pl.x + pl.y * float(i) * cell + pl.z * float(j) * cell - HP[k])
+			H[k] = hd - depth
 			var edge := minf(minf(x - bx.x, bx.z - x), minf(z - bx.y, bx.w - z))
 			W[k] = smoothstep(0.0, ease_m, edge)
-			cut = maxf(cut, hd - H[k])
+			cut = maxf(cut, depth)
 	region.call("add_shape", {"c": o, "ax": Vector2(1.0, 0.0), "az": Vector2(0.0, 1.0), "gx0": bx.x, "gz0": bx.y, "cell": cell,
 		"nx": nx, "nz": nz, "H": H, "W": W, "id": "se." + sid + ".ground"})
 	laid[sid] = {"cell": cell, "ease": ease_m, "nodes": nx * nz, "deepest_cut": cut}
-	notes.append("%s: its page ground laid into the drawn ground (%d x %d at %.0f m, the deepest cut %.0f m)" % [sid, nx, nz, cell, cut])
+	notes.append("%s: its page ground cut into the drawn ground as depths under its mesa (%d x %d at %.0f m, the deepest cut %.0f m)" % [sid, nx, nz, cell, cut])
 
 
 ## THE PIECES THE PAGE'S GROUND PLACED, SEATED ON THE DRAWN GROUND (openworld/se-basins/PLAN.md, open issue 5). A builder
