@@ -152,7 +152,30 @@ key form `<kind>:<id>` and the `session` field. The pins from `openworld/north-b
 - **The SE basins session** (`claude/se-basin-ricochet-9a4e30`) bakes the basins east of here into its own region; this
   bake takes its one-level-a-lake rule and its land function, so the two agree where they meet.
 
-## 5. Tests
+## 5. Known issues (the RTX shots of 2026-12-21: the Bowl from the wall, Mantis, the erg, the wall from the Bowl, the
+## Godsgate, jadecrest, ambertarn, the Gate's gatehouse and Vapora, the north col)
+
+- **The open world's planting has no cold desert.** `xa_flora.gd` `zones` makes a cell arid only above 10.5 deg C, and
+  subalpine only under about 7 deg C: the wall's and the Gate's cool, dry ground (4-11 deg C, 80-400 mm) falls between and is
+  planted as hill woodland with grass; where it is arid, the desert-rose enrichment is dense. The climate bytes are right
+  (`bake_se_expansion.py`, from the model's `p.png` and `tm.png`, as PLAN-BOWL.md's bands); the fix is in the planter and
+  moves every Greater Xanadu region, so it is its own task.
+- **The rock faces** draw as smooth pale strata (the region shader's rock): no ledges, no blocks; the felsenmeer is the
+  only rock in hand. The licensed rock packs (`KRockStream`) are not checked out on this machine.
+- **Ambertarn**: a flat disc with sheer edges by its tarn, likely a dry hollow the bake lifted to its lake's level ("the dry
+  basins under a lake's level", up to 51 m): the lift wants an eased rim.
+- The Bowl's floor near the soda lake reads green (Mantis's pocket: PLAN-BOWL.md's savanna, 1,000-1,550 mm, as designed);
+  the erg and the floor further out read as steppe, not the BWh of the plan's 74 %.
+
+## 6. The SE basins' tiles
+
+The SE basins session (`claude/se-basin-ricochet-9a4e30`) bakes tiles i -14..-9, j -8..-4 into `godot/data/se-basins-drawn/`
+on the same lattice; 16 of them (i -14..-11, j -8..-5) are this expansion's too. Both come from the same land function and
+the same one-level rule, but their seams and fills differ: **a merge of both into `xanadu-drawn` takes each shared tile from
+one bake** (this one's, already merged and seamed to Greater Xanadu's; the basins' bake should read them as fixed
+neighbours, as this one reads Greater Xanadu's).
+
+## 7. Tests
 
 - `godot/tests/xanadu_bowl_se_test.gd` (headless, `--drawn --no-grass --start=31125,-39588`): merge and streaming, seams,
   the Bowl a basin, one level a lake, lakes over beds, 17 stations placed with no massif left, every element and boulder
