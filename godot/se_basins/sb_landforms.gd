@@ -52,6 +52,12 @@ static func plan(region: RefCounted, sid: String, c: Vector2, rec: Dictionary) -
 	var cut := 0.0
 	var lake_nodes := 0
 	var box_kept := 0
+	# the kept floor under a box (its level, a little over) and the drawn ground, node by node: the second pass slopes it
+	var KEEP := PackedFloat32Array()
+	KEEP.resize(nx * nz)
+	KEEP.fill(-INF)
+	var HDA := PackedFloat32Array()
+	HDA.resize(nx * nz)
 	for j: int in nz:
 		var v := lo.y + float(j) * CELL
 		for i: int in nx:
@@ -82,12 +88,46 @@ static func plan(region: RefCounted, sid: String, c: Vector2, rec: Dictionary) -
 				var bl := _box_level(region, q)
 				if bl > -INF and hd >= bl and h < bl + 0.6:
 					h = minf(hd, bl + 0.6)
+					KEEP[k] = h
 					box_kept += 1
+			HDA[k] = hd
 			H[k] = h if touched else hd
 			W[k] = 1.0 if touched else 0.0
 			if touched:
 				lifted = maxf(lifted, h - hd)
 				cut = maxf(cut, hd - h)
+	# THE KEPT GROUND SLOPED, NOT STEPPED (the shots of 2026-12-22: siphon-breach and polynya). Kept node by node, the
+	# ground under a box stood as a one-cell cliff where the cut met it, stepped along the cells. The kept heights now
+	# spread out of the box falling at a talus slope (~38 degrees), a chamfer distance pass each way, and no cut node
+	# goes under them (nor over the drawn ground): the lake's shore runs down into the pit as a bank
+	if box_kept > 0:
+		var drop := CELL * 0.78
+		var dd := drop * 1.41421
+		for pass_i: int in 2:
+			var j0 := 0 if pass_i == 0 else nz - 1
+			var dj := 1 if pass_i == 0 else -1
+			var i0 := 0 if pass_i == 0 else nx - 1
+			var di := 1 if pass_i == 0 else -1
+			var j := j0
+			while j >= 0 and j < nz:
+				var i := i0
+				while i >= 0 and i < nx:
+					var k := j * nx + i
+					var best := KEEP[k]
+					if i - di >= 0 and i - di < nx:
+						best = maxf(best, KEEP[k - di] - drop)
+					if j - dj >= 0 and j - dj < nz:
+						best = maxf(best, KEEP[k - dj * nx] - drop)
+						if i - di >= 0 and i - di < nx:
+							best = maxf(best, KEEP[k - dj * nx - di] - dd)
+						if i + di >= 0 and i + di < nx:
+							best = maxf(best, KEEP[k - dj * nx + di] - dd)
+					KEEP[k] = best
+					i += di
+				j += dj
+		for k: int in nx * nz:
+			if W[k] > 0.0 and H[k] < KEEP[k]:
+				H[k] = minf(HDA[k], KEEP[k])
 	var R := {"c": c, "ax": ax, "az": az, "gx0": lo.x, "gz0": lo.y, "cell": CELL, "nx": nx, "nz": nz, "H": H, "W": W,
 		"id": "se." + sid + ".landform"}
 	return {"shape": R, "summary": {"recipe": rec.get("name", ""), "nodes": nx * nz, "highest_lift": lifted, "deepest_cut": cut,

@@ -179,10 +179,20 @@ water and Ricochet alone grows boreal trees.
     terraces maar): refitted to the landform (`sb_sites.gd _fit_deck`: a maar's lid 55% of the way from its floor to the
     plain round it, a slab's 30% of its lift over its foot; the fog volume's world heights follow). Tested: each part
     stands (a slab's edge over its foot by half its lift, a maar's crest over its floor), its negative, nothing of those
-    stations hangs over its ground, and each deck's lid lies under the ground round it.
-13. Ricochet's crags and scree (`RICOCHET_ROCKS`): the planner's weights are in, but the two crag shots
-    (`ricochet_crags_*_12.png`) show the peaks' walls bare but for a few clasts: the outcrop gate (crests convex by
-    0.8 m over 12 m, slope under the face line) or the stream's settle at the shot is to check against the test's counts.
+    stations hangs over its ground, and each deck's lid lies under the ground round it. The hang check then caught the
+    builder's camel caravans 2.3-3.9 km up at every Siphon Pits station: `KratorCaravanSpawner.pose_along_polyline` sets
+    its rigs' global transforms from a track in the builder's local frame, so each rig is moved by its parent's
+    transform once (`sb_sites.gd _frame_rigs`; the shared spawner unchanged). Shots `lf_*_14.png`: the decks lie in the
+    maars, the Loom has both walls (now cut level across the slot, 180 m each side). Where a cut met a lake box the kept
+    ground stood as a stepped one-cell cliff (siphon-breach, polynya): the kept heights now fall out of the box at a talus
+    slope (`sb_landforms.gd`, a chamfer pass). Still open: a flat grey sheet hanging in the sky over the terraces maar
+    in `lf_terraces_hero_14.png`, not under the station's look (the hang check passes).
+13. Ricochet's crags and scree (`RICOCHET_ROCKS`), done 2026-12-22. The weights changed nothing (31 outcrops with them,
+    31 without): the planner already tries every slot, and the outcrop gate (a crest convex by 0.8 m over 12 m) refused
+    most of Ricochet's smooth crests. `place_k`'s density now eases that gate in proportion (`krock_scatter.gd`, only
+    where a caller passes `place_k`: se_basins alone), so the peaks carry 96 outcrops, 758 talus and 148 erratics, the
+    biggest crag r 21.8 m; without the weights 31, 347 and 77 (the test's negative). The crag shots
+    (`ricochet_crags_*_14.png`) are close on smooth flanks and show few of them: the next shots should stand back.
 14. **The owner's landform references (2026-12-22)**, 20 images in the GX notes folder,
     `se-basins-refs-2026-12-22/` (numbered as sent). What each sets for these stations:
     - **Slabfields = Io's tilted crustal blocks** (6, 7, 12, 13, 14: Hi'iaka, Shamshu, the Zal Montes). A slab is a flat
