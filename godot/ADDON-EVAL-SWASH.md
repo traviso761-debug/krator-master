@@ -278,8 +278,11 @@ stronger on a swell's forward face, which is what lets swell lines read from the
   (`water_flow.gdshader:168, 203`): up to 1.4 times Swash's.
 - Its thresholds are smoothsteps on value noise, whose coverage is not its threshold.
 - The new lace bake (`tools/bake_foam_lace.py`, Sierra #9) now rank-equalises its channels, and water_flow's lace branch
-  takes Swash's thickness, two-flux translucency and 0.66 albedo (2026-12-22, branch `claude/sierra-4-9-1222`). Lakes'
-  foam (`water_still`) is unchanged.
+  takes the lace as a cover (a threshold is an area, capped at 0.92 so a pillow keeps holes) with a soft edge and an
+  opacity that grows with the amount, and Swash's 0.66 albedo (2026-12-22, branch `claude/sierra-4-9-1222`). Two of
+  Swash's laws failed on Krator's foam amount, which is not Swash's: its thickness T = mean − spread·G left a bank's
+  foam a few flecks and a rock's pillow a hard white blot, and the two-flux opacity 1.2T/(1 + T) on the cover left the
+  rapids' soft streaks and the river's bank all but bare. Lakes' foam (`water_still`) is unchanged.
 - The 12-15 hand-over called the Sitar Drai's foam "white and blotchy".
 
 **Gain.** Medium on rivers and rapids: brightness and translucency are most of "white and blotchy".

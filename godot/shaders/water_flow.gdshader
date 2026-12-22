@@ -148,16 +148,16 @@ void fragment() {
 		vec3 la = texture(lace_tex, lq - ls * fract(p0 + 0.5) + vec2(0.441, 0.768)).rgb;
 		vec3 lb = texture(lace_tex, lq - ls * p0).rgb;
 		vec3 lc = mix(la, lb, w0);
-		// the foam's thickness (Swash's foam.wgsl, MIT): T = mean - spread * G, both growing with the amount, so a rich raft
-		// keeps thin windows; G the lace (equalised: a threshold is an area), its threads with a little of its patches. Thin
-		// foam lets the water through by the two-flux law, tau / (1 + tau), tau = 3.2 (T - 0.25). Swash's amount is a cover
-		// (1: a closed raft); Krator's fo of 0.55 already drew solid foam, so the amount is fo stretched to that (run 1: fo
-		// taken as the amount left a bank's foam a few flecks)
-		float am = smoothstep(0.03, 0.55, fo);
+		// the lace as a cover (Swash's foam bake, MIT: the texture equalised, so a threshold is an area): foam lies where G,
+		// the lace's threads with a little of its patches, is under the cover, the cover the amount, capped at 0.92 so even a
+		// rock's pillow keeps its holes. The edge is soft (0.16 either side of the threshold) and the foam's opacity grows
+		// with the amount, so the cover's mean, fo x (0.2 + 0.75 fo), sits a little over the old fo x noise to pay for the
+		// greyer foam below. Runs 1-3 took Swash's thickness T = mean - spread G on fo: a bank's foam fell to flecks and a
+		// rock's pillow went a hard white blot; run 4's cover with two-flux opacity, 1.2 T / (1 + T), left the soft streaks
+		// of the rapids and the river's bank all but bare
+		float cov = min(fo, 0.92);
 		float G = clamp(0.85 * (1.0 - lc.g) + 0.15 * (1.0 - lc.r) + 0.06 * (lc.b - 0.5), 0.0, 1.0);
-		float T = (1.25 * am - 0.12) - (0.28 + 0.32 * am) * G;
-		float tau = 3.2 * max(T - 0.25, 0.0);
-		float fk_l = min(1.2 * tau / (1.0 + tau), 1.0);
+		float fk_l = min(smoothstep(G - 0.16, G + 0.16, cov) * (0.2 + 0.75 * fo), 0.92);
 		fk = mix(fk, fk_l, lace_k);
 	}
 	// the foam's own colour: Swash's fine foam (0.66, about 1.5x lit dry sand: "no deep snow") with the lace, else as it was

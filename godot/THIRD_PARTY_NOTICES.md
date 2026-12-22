@@ -74,7 +74,7 @@ again for Godot (its code is TypeScript and WGSL); what came across:
 | What | From (Swash's file) | Where in Krator |
 |---|---|---|
 | The adaptive resolution's rules: half-second median windows, the GPU load against the budget, CPU-bound frames left alone, three steps of 3/4 the pixels, a predicted load before a step up, patience that doubles and halves, a hold after a change | `src/app/resolution.ts` | `krator/res_governor.gd`, `tests/look/res_governor_test.gd` |
-| A foam texture equalised so a threshold is an area covered | `docs/notes` (the foam notes), `src/shaders/foam.wgsl` | `tools/bake_foam_lace.py` |
+| A foam texture equalised so a threshold is an area covered; fine foam's albedo about 0.66 | `docs/notes` (the foam notes), `src/shaders/foam.wgsl` | `tools/bake_foam_lace.py`, water_flow's lace branch (`lace_k`) |
 
 ```
 MIT License
