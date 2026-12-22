@@ -29,6 +29,9 @@ static var lava: Image = null
 static var _surf_o := Vector3.ZERO      # x0, z0, cell, sphere frame
 static var _lava_o := Vector3.ZERO
 static var lava_rec := {}
+# the open vent's cone (es_ground.gdshader west_vent): bare cinder to VENT_CINDER, no ice inside VENT_MELT (metres, drawn)
+const VENT_CINDER := 470.0
+const VENT_MELT := 1000.0
 
 
 static func load_mask(idx: Dictionary) -> bool:
@@ -80,7 +83,18 @@ static func _tap(im: Image, o: Vector3, sx: float, sz: float) -> Color:
 
 ## r the bare-rock country, g the ice, b the copper country (0..1)
 static func surface_at(sx: float, sz: float) -> Color:
-	return _tap(surf, _surf_o, sx, sz)
+	var c := _tap(surf, _surf_o, sx, sz)
+	if c.g > 0.0:
+		c.g *= smoothstep(VENT_MELT * 0.7, VENT_MELT * 0.92, vent_d(sx, sz))   # (the hot cone melts it out)
+	return c
+
+
+## metres to the open vent (1e9 without its record)
+static func vent_d(sx: float, sz: float) -> float:
+	if lava_rec.is_empty():
+		return 1.0e9
+	var v: Array = lava_rec["vent"]
+	return Vector2(sx - float(v[0]), sz - float(v[1])).length()
 
 
 ## r the melt's cover, g how far it has crusted
@@ -88,9 +102,9 @@ static func lava_at(sx: float, sz: float) -> Color:
 	return _tap(lava, _lava_o, sx, sz)
 
 
-## ground nothing grows on: the ice (from its ragged margin in) and the lava with its hot verge
+## ground nothing grows on: the ice (from its ragged margin in), the lava with its hot verge, the open vent's cinders
 static func barren(sx: float, sz: float) -> bool:
-	return surface_at(sx, sz).g > 0.34 or lava_at(sx, sz).r > 0.03
+	return surface_at(sx, sz).g > 0.30 or lava_at(sx, sz).r > 0.03 or vent_d(sx, sz) < VENT_CINDER
 
 
 ## the lava's box, sphere frame (empty without it)
@@ -107,6 +121,8 @@ static func bind(m: ShaderMaterial, off: Vector2) -> bool:
 	if lava != null:
 		m.set_shader_parameter("west_lava", ImageTexture.create_from_image(lava))
 		m.set_shader_parameter("west_lava_box", _box_of(lava, _lava_o, off))
+		var v: Array = lava_rec["vent"]
+		m.set_shader_parameter("west_vent", Vector4(float(v[0]) - off.x, float(v[1]) - off.y, VENT_CINDER, VENT_MELT))
 	else:
 		m.set_shader_parameter("west_lava_box", Vector4(1.0e9, 1.0e9, 1.0e9 + 1.0, 1.0e9 + 1.0))
 	m.set_shader_parameter("west_on", 1.0)

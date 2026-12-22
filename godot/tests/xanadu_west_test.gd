@@ -485,6 +485,21 @@ func _audit_surface(region: RefCounted, ws: Node, idx: Dictionary, we: Dictionar
 		ok("  negative: lifted 5 m it is caught", caught == V.size())
 		var N: PackedVector3Array = ((wl.get("lake") as MeshInstance3D).mesh as ArrayMesh).surface_get_arrays(0)[Mesh.ARRAY_NORMAL]
 		ok("the crater lake faces up and lies under its rim's spill", N[0].y > 0.99 and float(st["level"]) < float(we["lava"]["spill"]))
+		# its shore is round, not the coarse floor's square on its corner, and stands over the ground within its rampart
+		var LV: PackedVector3Array = ((wl.get("lake") as MeshInstance3D).mesh as ArrayMesh).surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+		var rn := int(wl.get("RAYS"))
+		var r_lo := INF
+		var r_hi := 0.0
+		var sunk := 0
+		for a: int in rn:
+			var sv := LV[1 + 4 * rn + a]
+			var rr := Vector2(sv.x - LV[0].x, sv.z - LV[0].z).length()
+			r_lo = minf(r_lo, rr)
+			r_hi = maxf(r_hi, rr)
+			sunk += 1 if sv.y < float(region.call("height_at", sv.x + wl.position.x, sv.z + wl.position.z)) - 0.5 else 0
+		ok("the crater lake is round and its shore stands clear of the ground", r_lo > 50.0 and r_hi / r_lo < 1.3 and sunk <= rn / 12, "%.0f to %.0f m, %d of %d sunk" % [r_lo, r_hi, sunk, rn])
+		var vt: Array = we["lava"]["vent"]
+		ok("no ice and no plant on the open vent's cone", XaWest.surface_at(float(vt[0]), float(vt[1])).g == 0.0 and XaWest.barren(float(vt[0]) + 300.0, float(vt[1])))
 	# the stations' plants thin out at their edges
 	if ws != null:
 		ok("the stations' scatters are thinned at their pages' edges", int(ws.get("feathered")) > 500, "%d instances" % int(ws.get("feathered")))

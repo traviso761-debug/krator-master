@@ -49,13 +49,7 @@ func setup(p_region: RefCounted) -> bool:
 				kl[j * n + i] = 1
 			else:
 				kf[j * n + i] = 1
-	lake = _sheet(kl, n, o - v, cell, func(i: int, j: int) -> Array:
-		# a node of the lake: 1 in the open, 0 at the shore
-		var open := 1.0
-		for q: Vector2i in [Vector2i(-1, -1), Vector2i(0, -1), Vector2i(-1, 0), Vector2i(0, 0)]:
-			if kl[(j + q.y) * n + i + q.x] == 0:
-				open = 0.0
-		return [lv, Color(1.0, open, 0.0, 1.0)], 1)
+	lake = _pond(kl, n, o - v, cell, lv)
 	flow = _sheet(kf, n, o - v, cell, func(i: int, j: int) -> Array:
 		var a := im.get_pixel(i - 1, j - 1).lerp(im.get_pixel(i, j - 1), 0.5).lerp(im.get_pixel(i - 1, j).lerp(im.get_pixel(i, j), 0.5), 0.5)
 		var x := o.x + float(i) * cell
@@ -74,11 +68,74 @@ func setup(p_region: RefCounted) -> bool:
 	return lake != null and flow != null
 
 
+## the crater's lake as a round pond in its own spatter rampart. The drawn floor is one low node of a coarse ground, so its
+## contour is a square on its corner: the shore keeps inside it, drawn in toward a circle, and the rampart stands on the floor
+## the lake no longer covers. Rings of RAYS vertices: the middle, the open melt, the shore, the rampart's lip and its foot
+const RAYS := 72
+
+
+func _pond(k: PackedByteArray, n: int, o: Vector2, cell: float, lv: float) -> MeshInstance3D:
+	var c := Vector2.ZERO
+	var cnt := 0
+	for j in n:
+		for i in n:
+			if k[j * n + i] != 0:
+				c += Vector2(float(i) + 0.5, float(j) + 0.5)
+				cnt += 1
+	if cnt == 0:
+		return null
+	c = o + c / float(cnt) * cell
+	var ext := PackedFloat32Array()          # metres to the shore's contour along each ray
+	var r_in := INF
+	for a in RAYS:
+		var d := Vector2.from_angle(TAU * float(a) / float(RAYS))
+		var r := cell
+		while r < 400.0:
+			var g := (c + d * r - o) / cell
+			if k[clampi(int(g.y), 0, n - 1) * n + clampi(int(g.x), 0, n - 1)] == 0:
+				break
+			r += 2.0
+		ext.append(r)
+		r_in = minf(r_in, r)
+	var shore := PackedFloat32Array()
+	for a in RAYS:
+		var t := TAU * float(a) / float(RAYS)
+		shore.append(minf(ext[a], lerpf(r_in, ext[a], 0.25) * (0.97 + 0.045 * sin(3.0 * t + 0.7) + 0.03 * sin(7.0 * t + 2.1))) - 3.0)
+	var V := PackedVector3Array()
+	var C := PackedColorArray()
+	var UV := PackedVector2Array()
+	var I := PackedInt32Array()
+	# [share of the shore's radius, metres past it, height over the lake (NAN: on the ground), open melt]
+	var rings := [[0.25, 0.0, 0.0, 1.0], [0.5, 0.0, 0.0, 1.0], [0.75, 0.0, 0.0, 1.0], [0.92, 0.0, 0.0, 0.8], [1.0, 0.0, 0.0, 0.0],
+		[1.0, 2.5, 1.8, 0.0], [1.0, 6.0, 1.5, 0.0], [1.0, 15.0, NAN, 0.0]]
+	V.append(Vector3(c.x, lv, c.y))
+	C.append(Color(1.0, 1.0, 0.0, 1.0))
+	UV.append(c)
+	for rg: Array in rings:
+		for a in RAYS:
+			var p := c + Vector2.from_angle(TAU * float(a) / float(RAYS)) * (shore[a] * float(rg[0]) + float(rg[1]))
+			var y := lv + float(rg[2])
+			if is_nan(y):
+				y = float(region.call("height_at", p.x + position.x, p.y + position.z)) - 0.6
+			elif float(rg[1]) > 0.0:
+				y += 0.7 * sin(float(a) * 2.9) * sin(float(a) * 0.61)
+			V.append(Vector3(p.x, y, p.y))
+			C.append(Color(1.0 if float(rg[1]) == 0.0 else 0.05, float(rg[3]), 0.0, 1.0))
+			UV.append(p)
+	for a in RAYS:
+		var b := (a + 1) % RAYS
+		I.append_array([0, 1 + a, 1 + b])
+		for q in rings.size() - 1:
+			var p0 := 1 + q * RAYS
+			var p1 := p0 + RAYS
+			I.append_array([p0 + a, p1 + a, p1 + b, p0 + a, p1 + b, p0 + b])
+	return _mesh_of(V, C, UV, I)
+
+
 ## the marked cells as one mesh; node(i, j) -> [height, colour] at a cell corner. Its frame is this node's (the vent's)
 func _sheet(k: PackedByteArray, n: int, o: Vector2, cell: float, node: Callable, _pad: int) -> MeshInstance3D:
 	var at := {}
 	var V := PackedVector3Array()
-	var N := PackedVector3Array()
 	var C := PackedColorArray()
 	var UV := PackedVector2Array()
 	var I := PackedInt32Array()
@@ -93,14 +150,17 @@ func _sheet(k: PackedByteArray, n: int, o: Vector2, cell: float, node: Callable,
 					var r: Array = node.call(i + d.x, j + d.y)
 					at[key] = V.size()
 					V.append(Vector3(o.x + float(i + d.x) * cell, float(r[0]), o.y + float(j + d.y) * cell))
-					N.append(Vector3.ZERO)
 					C.append(r[1])
 					UV.append(Vector2(float(i + d.x), float(j + d.y)) * cell)
 				q.append(int(at[key]))
 			# clockwise from above: Godot's front faces
 			I.append_array([q[0], q[1], q[2], q[0], q[2], q[3]])
-	if I.is_empty():
-		return null
+	return _mesh_of(V, C, UV, I) if not I.is_empty() else null
+
+
+func _mesh_of(V: PackedVector3Array, C: PackedColorArray, UV: PackedVector2Array, I: PackedInt32Array) -> MeshInstance3D:
+	var N := PackedVector3Array()
+	N.resize(V.size())
 	for t in range(0, I.size(), 3):
 		var nr := (V[I[t + 2]] - V[I[t]]).cross(V[I[t + 1]] - V[I[t]])
 		for e in 3:

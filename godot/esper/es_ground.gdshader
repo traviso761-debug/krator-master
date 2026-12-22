@@ -103,6 +103,7 @@ uniform sampler2D west_mask : filter_linear, repeat_disable;
 uniform vec4 west_box = vec4(0.0, 0.0, 1.0, 1.0);
 uniform sampler2D west_lava : filter_linear, repeat_disable;
 uniform vec4 west_lava_box = vec4(0.0, 0.0, 1.0, 1.0);
+uniform vec4 west_vent = vec4(1.0e9, 1.0e9, 1.0, 2.0);   // the open vent: x, z (scene, un-rebased), its cinders to .z, no ice inside .w
 uniform float opal_scale = 3.0;   // the bedding's scale against the station's (the drawn world's walls are ~3x its)
 // the desert's variety (Esper's pavement, drifts and rust patches: 1); a site whose ground is not a desert turns it down
 uniform float desert_variety = 1.0;
@@ -756,10 +757,13 @@ vec2 forest_tilt = vec2(0.0);
 				float jag = (vn(q * 0.0031 + vec2(5.0, 23.0)) - 0.5) * 2.4 * tree_line_soft;
 				float below = 1.0 - smoothstep(tree_line - tree_line_soft + jag, tree_line + 0.25 * tree_line_soft + jag, v_w.y);
 				float krumm = smoothstep(tree_line - 2.2 * tree_line_soft + jag, tree_line - 0.4 * tree_line_soft + jag, v_w.y);
-				float dens = mix(0.64, 0.92, smoothstep(0.985, 0.90, up)) * smoothstep(forest_low.x, forest_low.y, v_w.y);
+				// the Rift's floor lies under the lake flats' line (forest_low is Erehwon's): its woods run on down it, in groves
+				float rift_f = west.r * (1.0 - smoothstep(-470.0, 0.0, v_w.y));
+				float dens = mix(0.64, 0.92, smoothstep(0.985, 0.90, up)) * mix(smoothstep(forest_low.x, forest_low.y, v_w.y), 1.0, west.r);
+				dens *= 1.0 - 0.26 * rift_f;
 				dens *= 1.0 - 0.55 * krumm;
 				// far off, the clearings close (2026-12-08): a 300 m meadow at 15 km drew a pale blotch, and the walls read as lichen, not woods
-				dens = mix(dens, max(dens, 1.0 - 0.3 * krumm), smoothstep(3000.0, 9000.0, eye_d0) * 0.9);
+				dens = mix(dens, max(dens, 1.0 - 0.3 * krumm), smoothstep(3000.0, 9000.0, eye_d0) * 0.9 * (1.0 - 0.7 * rift_f));
 				if (forest_thin.z > 0.0) {
 					// scattered groves, not none (2026-12-08, the owner: Abora read untextured): at .22 the woods' threshold drew nothing
 					dens *= mix(0.5, 1.0, smoothstep(forest_thin.z * 0.8, forest_thin.z * 1.2, length(q - forest_thin.xy)));
@@ -790,6 +794,12 @@ vec2 forest_tilt = vec2(0.0);
 					vec2 bc = floor(q / 12.0);
 					float bl = hsh(bc + vec2(311.0, 7.0));
 					vec3 bloom = hsh(bc + vec2(5.0, 917.0)) < 0.5 ? vec3(0.20, 0.075, 0.085) : vec3(0.20, 0.090, 0.020);
+					if (rift_f > 0.001) {
+						// the Rift's own crowns: teal columns, violet tiers, the red trumpets among them
+						vec3 fr = mix(vec3(0.014, 0.034, 0.040), vec3(0.044, 0.026, 0.060), smoothstep(0.35, 0.70, st));
+						fc = mix(fc, fr, rift_f * 0.85);
+						bloom = mix(bloom, hsh(bc + vec2(5.0, 917.0)) < 0.5 ? vec3(0.17, 0.060, 0.15) : vec3(0.15, 0.022, 0.040), step(0.5, rift_f));
+					}
 					fc = mix(fc, bloom, step(0.965, bl) * (1.0 - krumm) * mix(0.25, 0.6, aa));
 					// THE CANOPY (the owner, 2026-12-08: the far woods read as a flat wash, not as forest). Crowns as cells (11 m, each a dome
 					// of its own size with a dark gap round it) and groves (42 m: the clumps and the shaded gaps between them that still read
@@ -992,12 +1002,27 @@ vec2 forest_tilt = vec2(0.0);
 		}
 	}
 	vec3 west_glow = vec3(0.0);
-	if (west.g > 0.02 || westl.x > 0.02) {
+	float vent_d = west_on > 0.5 ? distance(v_w.xz + noise_off, west_vent.xy) : 1.0e9;
+	if (west.g > 0.02 || westl.x > 0.02 || vent_d < west_vent.w) {
 		vec2 wi = v_w.xz + noise_off;
+		// THE OPEN VENT'S CONE: bare cinder, dark and rust, its foot ragged; no ice lies on the hot ground
+		float vn_e = vn(wi * 0.0125 + vec2(9.0, 4.0)) * 0.6 + vn(wi * 0.061 + vec2(1.0, 7.0)) * 0.4 - 0.5;
+		float cinder = 1.0 - smoothstep(west_vent.z * 0.92, west_vent.z * 1.10, vent_d + vn_e * 260.0);
+		if (cinder > 0.002) {
+			float cn = vn(wi * 0.019 + vec2(31.0, 2.0)) * 0.55 + vn(wi * 0.13 + vec2(6.0, 27.0)) * 0.45;
+			vec3 cc = mix(vec3(0.040, 0.034, 0.033), vec3(0.135, 0.052, 0.032), smoothstep(0.45, 0.78, cn)) * (0.75 + 0.5 * vn(wi * 0.55));
+			alb = mix(alb, cc, cinder);
+			nr = mix(nr, vec4(0.5, 0.5, 0.92, nr.a), cinder * 0.6);
+			forest_k *= 1.0 - cinder;
+			sward_t *= 1.0 - cinder;
+			snow *= 1.0 - cinder;
+		}
 		// THE ICE: firn on the gentle ground, blue ice where it steepens and breaks (crevasses across the slope, faded to their
-		// mean under a pixel), bare dark rock where a wall is too steep to hold any; its edge ragged by two fields
-		float ie = vn(wi * 0.0042 + vec2(3.0, 17.0)) * 0.6 + vn(wi * 0.021 + vec2(8.0, 5.0)) * 0.4 - 0.5;
-		float ice = smoothstep(0.38, 0.62, west.g + ie * 0.45) * smoothstep(0.50, 0.66, up) * (1.0 - smoothstep(0.02, 0.3, westl.x));
+		// mean under a pixel), bare dark rock where a wall is too steep to hold any; its edge ragged by three fields
+		float ie = vn(wi * 0.0042 + vec2(3.0, 17.0)) * 0.42 + vn(wi * 0.021 + vec2(8.0, 5.0)) * 0.33 + vn(wi * 0.093 + vec2(14.0, 2.0)) * 0.25 - 0.5;
+		// (a gully holds it lower down, a spur sheds it: the slope moves the line)
+		float ice = smoothstep(0.465, 0.535, west.g + ie * 0.62 - 0.35 * smoothstep(0.97, 0.80, up) * (1.0 - west.g)) * smoothstep(0.50, 0.66, up) * (1.0 - smoothstep(0.02, 0.3, westl.x));
+		ice *= smoothstep(west_vent.w * 0.80, west_vent.w * 0.86, vent_d + vn_e * 260.0);
 		if (ice > 0.002) {
 			float drift_i = vn(wi * 0.011 + vec2(8.4, 21.6)) * 0.65 + vn(wi * 0.057 + vec2(2.3, 13.7)) * 0.35;
 			float bluek = clamp(smoothstep(0.965, 0.80, up) * 0.85 + smoothstep(0.62, 0.86, drift_i) * 0.35, 0.0, 1.0);
@@ -1033,6 +1058,8 @@ vec2 forest_tilt = vec2(0.0);
 			snow *= 1.0 - bed;
 			float heat = (1.0 - westl.y) * smoothstep(0.55, 0.95, westl.x);
 			west_glow = mix(vec3(0.42, 0.030, 0.002), vec3(1.0, 0.26, 0.03), heat) * heat * mix(smoothstep(0.50, 0.72, cr), 0.35, smoothstep(300.0, 1800.0, eye_d0)) * 2.2;
+			// (by the crater the lake's mesh stands in its rampart: the floor round it is cold cinder up close)
+			west_glow *= mix(1.0, smoothstep(700.0, 2200.0, eye_d0), step(vent_d, 330.0));
 		}
 	}
 	if (snow > 0.001) {
