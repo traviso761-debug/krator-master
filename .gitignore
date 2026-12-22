@@ -58,6 +58,8 @@ core/materials/demo/mockups/*/dist/
 
 # tools/edits: notes queued from the browser (tools/edits/README.md)
 /edits/
+# dev notes from the game (F1 in the open Xanadu: godot/krator/dev_notes.gd, tools/notes_watch.py)
+/notes/
 
 kits/scyvoi/three.min.js
 

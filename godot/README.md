@@ -141,6 +141,31 @@ WASD to move, Q/E down and up, Shift for x5, wheel to zoom (dolly), Ctrl+wheel f
 (Backspace resets it). `[` `]` step the
 hour, `T` runs a time-lapse, `P` pauses the clock, `F3` cycles the weather (or start with `-- --weather=storm`), `F1` hides the help, `F2` prints the case's report.
 
+## Dev notes (F1, the open Xanadu)
+
+In a windowed dev run of `res://xanadu_open.tscn` (the editor, `godot --path godot`, the gallery's Greater Xanadu), **F1**
+takes a screenshot, then opens a note box; typing in it moves neither the walker nor the camera. Enter (or Send) saves,
+Escape cancels. A note lands in `notes/new/` under the checkout the project runs from (the exe's folder,
+`C:\Users\travi\Documents\krator-godot-exe`, under `Krator.exe`), git-ignored, as three files with one stamp:
+`<stamp>.png` (the frame when F1 was pressed), `<stamp>.md` (the text; the camera's eye in the local, scene and sphere
+frames, its look direction, the ground at the view's centre, the walker; the hour, day, weather, walk or fly, FPS, the
+towns mounted or busy, the commit, the run's args, the log's last 40 lines; the command lines below) and
+`<stamp>.shot.json` (a one-job `--shot-batch` with the camera in the scene frame). Under `Krator.exe` it is off unless
+started with `--notes` (`Krator.exe --xanadu --notes`) or `KRATOR_NOTES=1`; `--no-notes` or `KRATOR_NOTES=0` turns it off
+anywhere; a headless run never makes it. Code: `krator/dev_notes.gd`; test: `tests/dev_notes_shots.gd` (windowed, in the
+rtx lane).
+
+**The loop for a Claude session.** Run `python tools/notes_watch.py` in the background (it polls `notes/new/` every 3 s
+with no model tokens; `--root C:/Users/travi/Documents/krator-godot-exe` for the exe's notes; it exits printing
+`NOTE <path>`), and when it wakes you:
+
+1. read the note and its `.png`;
+2. reproduce the view with the note's shot command (it writes `<stamp>.repro.png` beside the note; compare the two) or
+   open it live with the `--start= --eye= --at= --hour= --day= --weather=` line (`--eye`/`--at` are in the local frame
+   that `--start` gives; a shot job's `eye`/`at` are in the scene frame);
+3. fix it, and check the fix with the same shot;
+4. move the note's files to `notes/done/` and start the watcher again.
+
 ## The cases
 
 | Key | Case | Route | What it tests |

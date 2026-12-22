@@ -50,6 +50,7 @@ const WxHost := preload("res://krator/atmos_wx_host.gd")
 const WeatherFx := preload("res://krator/weather_fx.gd")
 const WeatherControl := preload("res://krator/weather_control.gd")
 const XaWeatherClimate := preload("res://xanadu/xa_weather_climate.gd")
+const DevNotes := preload("res://krator/dev_notes.gd")
 const TOWN_TABLE := "res://data/xanadu-sphere/towns.json"
 const WXCELLS := "res://data/atmos/wxcells.json"
 const ER_PX := Vector2(841.0, 1507.9)
@@ -1271,10 +1272,18 @@ var map_pins: Node = null
 
 
 var air_gauges: Control = null
+## DEV NOTES (krator/dev_notes.gd): F1 saves a screenshot and a note with the view's pose and its repro command to
+## <checkout>/notes/new/ (tools/notes_watch.py wakes a session on one). Repo runs only, or Krator.exe with --notes /
+## KRATOR_NOTES=1; never headless. While its box is open the walker and the camera stand still
+var dev_notes: CanvasLayer = null
 
 
 func _setup_hud() -> void:
 	super._setup_hud()
+	if DevNotes.wanted(repo_root):
+		dev_notes = DevNotes.new()
+		dev_notes.call("setup", self, repo_root)
+		add_child(dev_notes)
 	var vl: Array = site_pois()
 	metrics["views"] = vl.size()
 	var vlabels: Array = []
@@ -1294,6 +1303,8 @@ func _setup_hud() -> void:
 
 
 func _unhandled_input(ev: InputEvent) -> void:
+	if dev_notes != null and bool(dev_notes.get("is_open")):
+		return
 	if weather_ctl != null and bool(weather_ctl.call("handle_input", ev)):
 		get_viewport().set_input_as_handled()
 		return
@@ -1304,6 +1315,14 @@ func _unhandled_input(ev: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	super._unhandled_input(ev)
+
+
+## the walk and fly step (esper.gd polls W A S D, E Q, Space, Shift): none while the note box is open, so typing a note
+## moves neither the walker nor the camera
+func _physics_process(dt: float) -> void:
+	if dev_notes != null and bool(dev_notes.get("is_open")):
+		return
+	super._physics_process(dt)
 
 
 ## the weather toggle over the cells' host _setup_life made (none with --no-life)
