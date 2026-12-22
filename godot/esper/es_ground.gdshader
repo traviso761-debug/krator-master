@@ -1008,12 +1008,16 @@ vec2 forest_tilt = vec2(0.0);
 		alb = mix(alb, pal * det, flat_k * 0.62);
 		float band = vn(vec2(v_w.y * 0.05, tq.x * 0.0007 + tq.y * 0.0005));
 		alb = mix(alb, alb * vec3(1.5, 0.82, 0.70), smoothstep(0.55, 0.80, band) * rocky * 0.7 * (1.0 - snow));
-		float near_k = (1.0 - smoothstep(120.0, 420.0, eye_d0)) * flat_k;
+		// the clasts near the eye: grains of a few decimetres, thicker in the drifts (f1), not a camouflage of metre blotches
+		float near_k = (1.0 - smoothstep(35.0, 150.0, eye_d0)) * flat_k;
 		if (near_k > 0.0) {
-			float clast = smoothstep(0.70, 0.80, vn(tq * 0.85) * 0.65 + vn(tq * 2.3 + vec2(7.0, 3.0)) * 0.35);
-			float redc = smoothstep(0.72, 0.82, vn(tq * 1.1 + vec2(19.0, 5.0)));
-			alb = mix(alb, c_cinder * 0.7, clast * near_k * 0.85);
-			alb = mix(alb, c_scoria * 1.2, redc * (1.0 - clast) * near_k * 0.7);
+			float drift = 0.35 + 0.65 * smoothstep(0.30, 0.75, vn(tq * 0.045 + vec2(3.0, 11.0)));
+			float g1 = vn(tq * 6.5) * 0.7 + vn(tq * 17.0 + vec2(7.0, 3.0)) * 0.3;
+			float g2 = vn(tq * 5.3 + vec2(19.0, 5.0)) * 0.7 + vn(tq * 13.0 + vec2(2.0, 9.0)) * 0.3;
+			float clast = smoothstep(0.80 - 0.10 * drift, 0.86 - 0.10 * drift, g1);
+			float redc = smoothstep(0.82 - 0.08 * drift, 0.88 - 0.08 * drift, g2);
+			alb = mix(alb, c_cinder * 1.3, clast * near_k * 0.6);
+			alb = mix(alb, c_scoria * 1.3, redc * (1.0 - clast) * near_k * 0.5);
 		}
 		int pn = min(sbv_pit_count, 24);
 		for (int pk = 0; pk < pn; pk++) {
@@ -1033,11 +1037,21 @@ vec2 forest_tilt = vec2(0.0);
 			float kf = (1.0 - smoothstep(P.z * 0.92, P.z * 1.18, d + ne * P.z * 0.3))
 				* (1.0 - smoothstep(PH.x + 0.16 * wall, PH.x + 0.42 * wall, v_w.y)) * smoothstep(0.55, 0.82, up) * (1.0 - snow);
 			if (kf > 0.0) {
-				float gn = vn(tq * 0.021 + vec2(float(pk), 9.0)) * 0.6 + vn(tq * 0.09 + vec2(4.0, float(pk))) * 0.4;
-				vec3 lush = mix(vec3(0.20, 0.24, 0.035), vec3(0.045, 0.115, 0.022), smoothstep(0.35, 0.72, gn));
-				lush = mix(lush, vec3(0.30, 0.25, 0.05), smoothstep(0.78, 0.92, gn) * 0.7);
-				alb = mix(alb, lush * clamp(det, 0.75, 1.25), kf * 0.9);
+				// not a lawn: olive and deep green in drifts, gold where it dries, mottled at the tussocks' scale near the eye,
+				// and the cinder showing through in bare patches
+				float gn = vn(tq * 0.021 + vec2(float(pk), 9.0)) * 0.5 + vn(tq * 0.07 + vec2(4.0, float(pk))) * 0.3
+					+ vn(tq * 0.33 + vec2(float(pk), 1.0)) * 0.2;
+				float tus = vn(tq * 1.7 + vec2(3.0, float(pk))) * (1.0 - smoothstep(30.0, 140.0, eye_d0));
+				vec3 lush = mix(vec3(0.15, 0.19, 0.030), vec3(0.035, 0.090, 0.020), smoothstep(0.38, 0.66, gn));
+				lush = mix(lush, vec3(0.27, 0.22, 0.045), smoothstep(0.70, 0.86, gn) * 0.8);
+				lush *= 0.80 + 0.45 * tus;
+				float bare = smoothstep(0.66, 0.80, vn(tq * 0.045 + vec2(float(pk) * 7.0, 31.0)));
+				alb = mix(alb, lush * clamp(det, 0.75, 1.25), kf * 0.85 * (1.0 - 0.75 * bare));
 			}
+			// the lower walls: moss and lichen in the gullies, thinning up the slope
+			float kw = (1.0 - smoothstep(P.z * 0.95, P.w * 0.9, d)) * (1.0 - smoothstep(PH.x + 0.10 * wall, PH.x + 0.55 * wall, v_w.y))
+				* smoothstep(0.35, 0.75, vn(tq * 0.03 + vec2(float(pk) * 5.0, 3.0))) * (1.0 - snow);
+			alb = mix(alb, vec3(0.08, 0.12, 0.03) * det, kw * 0.45);
 		}
 	}
 	if (snow > 0.001) {

@@ -465,11 +465,11 @@ func _build(k: Vector2i) -> void:
 			var pick := _u(k.x, k.y, i, SALT_G + 3)
 			var mesh: Mesh = null
 			var sc := 1.0
-			var is_tuft := pick < 0.78
+			var is_tuft := pick < 0.86
 			if is_tuft:
 				var nm: String = ["goldwire", "goldwire", "rusttip", "tealfan"][int(_u(k.x, k.y, i, SALT_G + 4) * 4.0) % 4]
 				mesh = tufts[nm]
-				sc = lerpf(0.8, 1.7, _u(k.x, k.y, i, SALT_G + 5))
+				sc = lerpf(1.3, 2.8, pow(_u(k.x, k.y, i, SALT_G + 5), 1.5))      # tall alien grass
 			else:
 				var wsum := 0.0
 				for r_v: Variant in PIT_UNDER:
