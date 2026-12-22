@@ -10,7 +10,22 @@ are in the notes folder, `side-session-notes/local_1d4ea2d9-9d8c-4e73-a1b0-41241
 
 ## Fixed since the audit
 
-**Fix 3, station and boat motion** (`3d13c3899`). The numbers and tables below are as the audit found them, before this fix.
+The numbers and tables further down are as the audit found them, before these fixes.
+
+**Fix 1, upside-down pictures** (`c729089e6`). 869 exported parts turned the right way up: 801 catalogue pieces, 46 Ring Sea vessels, 20 mechs, 2 port ships.
+
+- The exporter (`tools/vehicles_pack.py`) now turns the picture itself. The eight committed packs were corrected in place by `tools/fix_gen_tex_v.py`,
+  which marks each material (`genTexV: "down"`), so a second run changes nothing.
+- 43 pieces were looked at afterwards (signs, mosaics, hangings, banners, sails, mechs, a carrier): all upright. The rest are corrected by the same rule, not looked at.
+
+**The Red Cistern gate and the yak whim** (`7a826c13c`, `e6bdd4410`, `35b7a54ce`).
+
+- `twins_red_cistern_portcullis_rig`: the counterweight hangs in an open shaft of its own and no longer cuts the frame. The lintel stops at the shaft.
+- `xau_horse_whim_hoist`: the yak walks full circles and the kibble goes 9.55 m down the shaft and back, about 62 s a trip. The drum's rope reaches its sheave.
+- Left: chains sit 2.7 cm into their sheaves on the gate and its trigger lever cuts 3.2 cm; the gate still lifts only 16 cm; the whim's rope leaves the
+  drum at its near face, not at a tangent.
+
+**Fix 3, station and boat motion** (`3d13c3899`).
 
 | Machines and boats with | Before | After |
 |---|---|---|
@@ -21,8 +36,10 @@ are in the notes folder, `side-session-notes/local_1d4ea2d9-9d8c-4e73-a1b0-41241
   `kor_silkhead_gorge_winch_rig`, whose motion is a clip baked in its GLB. The gas-bell drill turns one way rightly; the rag pump's chain now climbs with its wheel.
 - Travel eases in over a second on stations and 1.4 seconds on boats. The sweep still lists four ferries: their gangway and oarsmen run on eased clocks of their own, which it resets.
 - `godot/tests/hero_station_motion_test.gd` checks all of this, and fails on a new drum that has no row.
-- One side effect: the counterweight of `twins_red_cistern_portcullis_rig` cuts 6.6 cm into its frame, where it cut 5.4, since it now goes as far as its gate.
 - Not touched: parts held by nothing (fix 4), parts that turn about the wrong line, clips that do not close, gates that lift only 16 cm. Those are in the models, or need the owner's word.
+
+**Found while testing, not fixed:** 23 bath pieces (islander, kimr, lizardmen, yuni, nomad, xanadu) are in `vehicles-manifest.json` but in no catalogue pack,
+which fails `vehicles_test` and `legacy_furniture_godot_test`. `xanadu_gold_stations_test` still fails on three older Strongwall collider overlaps.
 
 ## In short
 
@@ -30,7 +47,7 @@ are in the notes folder, `side-session-notes/local_1d4ea2d9-9d8c-4e73-a1b0-41241
   fault is a wheel, load, bell or arm that touches nothing: on 73 stations a moving part hangs 5 cm or more clear of everything, on 51 it is 15 cm or more.
 - **Their motion comes from one script that knows only the part's name.** It gives drums a one-way spin while their load bobs, and jumps the part
   when work starts or stops: 113 machines and boats jump by 10 cm or more.
-- **Drawn pictures are upside down.** Signs, banners, tapestries and timetables on 581 catalogue pieces, and Ring Sea sails. One mistake in the exporter.
+- **Drawn pictures are upside down** (since fixed). Signs, banners, tapestries and timetables on 581 catalogue pieces, and Ring Sea sails. One mistake in the exporter.
 - **No runtime-loaded prop texture has mipmaps**, so stations, setpieces, trade goods and boats sparkle at a distance. One helper fixes all.
 - **The worst furniture is about 18 templates repeated in every culture**, so a few functions in one file account for 129 of the catalogue's 219 worst pieces.
 - **Ancient cars hide their wheels** inside the bodywork, the trebuchet has no arm, and about 30 setpieces have parts hanging in the air.
@@ -39,7 +56,7 @@ are in the notes folder, `side-session-notes/local_1d4ea2d9-9d8c-4e73-a1b0-41241
 
 | # | Fix | Where | What it repairs |
 |---|---|---|---|
-| 1 | Flip V when a drawn picture is copied to a GLB (`v = 1 - v`), then export again | `tools/vehicles_pack.py:2577`; the same unflipped copy feeds Ring Sea vessels (about line 1180), port ships (:1497) and mech banners | upside-down pictures on 581 catalogue pieces and on the sails of 36 Ring Sea vessels. 13 mechs and 2 port ships take the same path and need a look after the fix |
+| 1 (done) | Flip V when a drawn picture is copied to a GLB (`v = 1 - v`), then export again | `tools/vehicles_pack.py:2577`; the same unflipped copy feeds Ring Sea vessels (about line 1180), port ships (:1497) and mech banners | upside-down pictures on 581 catalogue pieces and on the sails of 36 Ring Sea vessels. 13 mechs and 2 port ships take the same path and need a look after the fix |
 | 2 | Make mipmaps for textures of GLBs loaded at run time | `hero_station_rig.gd:4388`, `trailside_setpieces.gd:1783`, `ruin_props.gd:51`, `ride_cars.gd:1025,1115`, `caravan_spawner.gd:1456,1646`: one shared loader | the sparkle on every station, setpiece, ruin, boat, trailer and trade good |
 | 3 (done) | Drive a drum from its load: turn = travel / radius, both ways; move the counterweight against the load; ramp the amplitude over about a second | `hero_station_rig.gd:4865-4930` (`hoist_y`, `spin_*`, `activity_amp`); the same jump for boats at `ride_cars.gd:1446` | 25 drums that turn for ever while the load bobs, 4 counterweights that rise with it, the jump on 216 machines and boats |
 | 4 | Join up the 29 stations that both the tool and the eye put at severity 3 (first rows of the table below) | their GLBs' builders | cranes, winches and presses hanging in the air |
