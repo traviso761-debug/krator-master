@@ -15,6 +15,8 @@ const EsTown := preload("res://esper/es_town.gd")
 const LAKE_LVL := -520.0
 const KIT_DIR := "res://data/erewhon/kits"
 const LAKE_KIT_DIR := "res://data/xanadu-lake/kits"
+const GLOBAL_KIT_DIR := "res://data/kits"
+const LIGHTWALL_KIT_DIR := "res://data/lightwall/kits"
 
 
 ## the lake towns' own pack (the fixed pieces they use, the modular menu with its option entries, the Orders' temples:
@@ -53,6 +55,7 @@ static func _proto_key(L: Dictionary) -> String:
 ## mount's lots (only kit, key and v are read)
 static func set_shared_city(kdir: String, lots: Array) -> KratorMultikitCity:
 	var city := KratorMultikitCity.new(kdir, "xanadu")
+	city.extra_kit_dirs = [GLOBAL_KIT_DIR, LIGHTWALL_KIT_DIR]
 	city.keep_arrays = false   # the open world never slices a lot under construction: its surfaces live on the GPU only
 	city.lazy_lighting = true  # each building's fixture lights made only as the eye comes near (KitLighting lazy rig)
 	city.light_full_m = 80.0
@@ -154,6 +157,7 @@ static func new_city(kdir: String, lots: Array) -> KratorMultikitCity:
 			_shared_city.ensure_kit(str(k_v))
 		return _shared_city
 	var city := KratorMultikitCity.new(kdir, "xanadu")
+	city.extra_kit_dirs = [GLOBAL_KIT_DIR, LIGHTWALL_KIT_DIR]
 	var kits := {}
 	for L_v: Variant in lots:
 		var L: Dictionary = L_v
@@ -302,7 +306,7 @@ static func build_buildings(parent: Node3D, lots: Array, city: KratorMultikitCit
 				body.add_child(gd_cs)
 				nb += 1
 			continue
-		if bool(L.get("walk_through", false)) and not str(L.get("key", "")).begins_with("xa_fort_"):
+		if bool(L.get("walk_through", false)) and not XaRooms.walkable(str(L.get("key", "")), int(L.get("v", 0))):
 			continue
 		var nr := XaRooms.add_colliders(L, body)
 		if nr > 0:

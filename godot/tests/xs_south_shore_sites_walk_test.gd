@@ -89,7 +89,7 @@ func _initialize() -> void:
 	south_mount = XaSouthSitesMount.new()
 	south_mount.set("auto", false)
 	var ss_ok := bool(south_mount.call("setup", region, anchor, table))
-	ok("XaSouthSitesMount setup all 8 island & south-shore sites", ss_ok and (south_mount.get("sites") as Array).size() == 8,
+	ok("XaSouthSitesMount setup all 24 island, south-shore, Opal Valley & frontier sites", ss_ok and (south_mount.get("sites") as Array).size() == 24,
 		"sites=%d cuts=%d" % [(south_mount.get("sites") as Array).size(), (south_mount.get("cut_records") as Array).size()])
 
 	var all_cuts: Array = (region.get("town_cuts") as Array).duplicate()
@@ -257,6 +257,40 @@ func _run_audits() -> void:
 			[[-1.5, 92], [-1.5, 60], [0, 48], [0, 24], [-12, 24]]],
 		["march_south", "South Watch Fort: Contour Gold March Highway -> Fortress Ward -> East Gate",
 			[[-132, 2], [-88, 0], [-40, 0], [0, 0], [56, 0], [98, 0]]],
+		["strongwall", "Strongwall: West Approach -> Toll Gate -> Fortress Courtyard -> East Road",
+			[[-132, 2], [-88, 0], [-40, 0], [0, 0], [56, 0], [98, 0]]],
+		["tempest", "House of the Tempest: Barbican Approach -> Main Gate -> Outer Muster Court",
+			[[0, 198], [0, 165], [0, 136], [0, 108]]],
+		["tempest", "House of the Tempest: Outer Muster -> Utse Stair -> Inner Talus Court -> Monastery",
+			[[0, 108], [0, 64], [0, 42], [0, 34], [0, 28]]],
+		["renbo_phal", "Rēnbō-Phāl: Lower Court -> Hall of the Bow -> Upper Sanctuary Stair",
+			[[-26, 62], [-26, 56], [-26, 50], [-26, 62], [12, 62], [12, 72], [12, 88], [12, 92]]],
+		["opal_ford", "Ōpal-Phōrḍ: Main Crossroads -> Waterfront Road -> Wharf Crane",
+			[[-60, 0], [0, 0], [0, 36], [0, 68]]],
+		["opal_ford_house", "Ōpal-Phōrḍ House: Forecourt -> OpalFordHallOfTheBow",
+			[[0, 42], [16, 22], [38, 22], [38, 32], [38, 38]]],
+		["opal_mines", "Opal Valley Mines: Crossroads -> OpalMinesAssayHall",
+			[[-24, 0], [0, 0], [0, 38], [24, 38], [24, 32], [24, 26]]],
+		["opal_adits", "Opal Valley Mines Adits: Adit 0 Bench Walk",
+			[[-114, -64], [-114, -58], [-126, -58]]],
+		["post_g1", "Gold-Line Post G1: Approach -> Courtyard",
+			[[0, 34], [0, 12], [0, 4]]],
+		["post_g2", "Gold-Line Post G2: Approach -> Courtyard",
+			[[0, 34], [0, 12], [0, 4]]],
+		["post_g3", "Gold-Line Post G3: Approach -> Courtyard",
+			[[0, 34], [0, 12], [0, 4]]],
+		["post_r1", "Rift-Line Post R1: Approach -> Courtyard",
+			[[0, 34], [0, 12], [0, 4]]],
+		["post_r2", "Rift-Line Post R2: Approach -> Courtyard",
+			[[0, 34], [0, 12], [0, 4]]],
+		["post_r3", "Rift-Line Post R3: Approach -> Courtyard",
+			[[0, 34], [0, 12], [0, 4]]],
+		["tempest_lookout", "Tempest West-Brow Lookout: Approach -> Courtyard",
+			[[0, 34], [0, 12], [0, 4]]],
+		["tears_camp", "Golden Tears Rift Camp: Cross-Camp Walk -> Command Pavilion",
+			[[-24, 0], [0, 0], [0, 12], [0, 18]]],
+		["koldlod", "Kōlḍ-Lōḍ: Adit Lane -> KoldLodTallyAssayHall",
+			[[-24, 108], [6, 108], [6, 74], [20, 74], [20, 86]]],
 	]
 
 	var only_site := ""
@@ -284,12 +318,54 @@ func _run_audits() -> void:
 			mounted_checked[skey] = true
 			await physics_frame
 			await physics_frame
+		if skey in ["strongwall", "tempest"]:
+			var pad_xf: Transform3D = S["xf"]
+			var datum_y: float = float(S["datum_y"])
+			var p_c: Vector3 = pad_xf * Vector3.ZERO
+			var pad_h: float = float(region.call("height_at", p_c.x, p_c.z))
+			ok("%s pad centre on cut ground (<= 0.5 m)" % skey, absf(pad_h - datum_y) <= 0.5,
+				"ground=%.2f datum=%.2f diff=%.2f" % [pad_h, datum_y, pad_h - datum_y])
+			var p_far: Vector3 = pad_xf * Vector3(900.0, 0.0, 900.0)
+			var far_h: float = float(region.call("height_at", p_far.x, p_far.z))
+			ok("Negative: %s point 1.27 km off-pad is off datum (> 2.0 m)" % skey, absf(far_h - datum_y) > 2.0,
+				"far_ground=%.2f datum=%.2f diff=%.2f" % [far_h, datum_y, far_h - datum_y])
 		var res := await _walk_route(S["xf"] as Transform3D, pts)
 		ok("Walk [%s]" % label,
 			bool(res["reached"]) and int(res["floor_ticks"]) > 10,
 			"reached=%s ticks=%d y=[%.1f..%.1f] end=%s hit=%s" % [
 				str(res["reached"]), int(res["ticks"]), float(res["min_y"]), float(res["max_y"]),
 				str(res["end_pos"]), str(res.get("hit_collider", ""))])
+		if skey == "strongwall" and not mounted_checked.has("_sw_checked"):
+			mounted_checked["_sw_checked"] = true
+			var sw_nd: Node3D = S["node"]
+			var sw_built: Dictionary = ((south_mount.get("stats") as Dictionary)["built"] as Dictionary).get(skey, {})
+			var has_furn := sw_nd != null and sw_nd.find_child("StrongwallAssayFurnace", true, false) != null
+			var has_bal := sw_nd != null and sw_nd.find_child("StrongwallAssayBalance", true, false) != null
+			var has_box := sw_nd != null and sw_nd.find_child("StrongwallVaultStrongbox", true, false) != null
+			var sw_b := sw_nd.get_node_or_null("Buildings") if sw_nd != null else null
+			var sw_drig: Dictionary = sw_b.get_meta("door_rig", {}) if (sw_b != null and sw_b.has_meta("door_rig")) else {}
+			var sw_locked := 0
+			for e_v: Variant in (sw_drig.get("doors", []) as Array):
+				var e: Dictionary = e_v
+				if str(e.get("piece_key", "")) == "xa_fort_march" and (bool(e.get("locked", false)) or bool((e.get("rec", {}) as Dictionary).get("locked", false))):
+					sw_locked += 1
+			ok("Strongwall assay stations, strongbox, furniture (>200) & 0 locked xa_fort_march doors",
+				has_furn and has_bal and has_box and int(sw_built.get("furniture_pieces", 0)) > 200 and sw_locked == 0,
+				"furn=%s bal=%s box=%s pieces=%s locked=%d" % [str(has_furn), str(has_bal), str(has_box), str(sw_built.get("furniture_pieces", 0)), sw_locked])
+		if skey == "tempest" and label.contains("Monastery"):
+			var tp_nd: Node3D = S["node"]
+			var tp_built: Dictionary = ((south_mount.get("stats") as Dictionary)["built"] as Dictionary).get(skey, {})
+			var has_arch := tp_nd != null and tp_nd.find_child("TempestArcheryRange", true, false) != null
+			var tp_b := tp_nd.get_node_or_null("Buildings") if tp_nd != null else null
+			var tp_drig: Dictionary = tp_b.get_meta("door_rig", {}) if (tp_b != null and tp_b.has_meta("door_rig")) else {}
+			var tp_locked := 0
+			for e_v: Variant in (tp_drig.get("doors", []) as Array):
+				var e: Dictionary = e_v
+				if str(e.get("piece_key", "")) == "qb_monastery" and (bool(e.get("locked", false)) or bool((e.get("rec", {}) as Dictionary).get("locked", false))):
+					tp_locked += 1
+			ok("Tempest archery station, hollow qb_monastery (>=1), furniture (>40) & 0 locked monastery doors",
+				has_arch and int(tp_built.get("hollow_lots", 0)) >= 1 and int(tp_built.get("furniture_pieces", 0)) > 40 and tp_locked == 0,
+				"arch=%s hollow=%s pieces=%s locked=%d" % [str(has_arch), str(tp_built.get("hollow_lots", 0)), str(tp_built.get("furniture_pieces", 0)), tp_locked])
 
 	if OS.get_cmdline_user_args().has("--only-south"):
 		audit_done = true

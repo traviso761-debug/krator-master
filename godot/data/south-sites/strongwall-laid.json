@@ -1,0 +1,342 @@
+{
+  "frame": {
+    "key": "strongwall",
+    "table_id": "sxan7r1sln",
+    "name": "Strongwall \u2014 Master of Mines' Fort",
+    "origin_sphere": [
+      -229923.9,
+      -51224.6
+    ],
+    "rot_rad": 0.0,
+    "datum_m": -273.0,
+    "centre_local": [
+      0.0,
+      -273.0,
+      0.0
+    ],
+    "mount_r": 6500.0,
+    "drop_r": 11500.0
+  },
+  "lots": [
+    {
+      "id": "ms.fort_march",
+      "kit": "xanadu-citadel",
+      "key": "xa_fort_march",
+      "v": 0,
+      "x": 0.0,
+      "z": 0.0,
+      "ry": 1.5708,
+      "w": 214.0,
+      "d": 191.0,
+      "h": 40.0,
+      "y": -273.0,
+      "y_mode": "abs",
+      "walk_through": true
+    },
+    {
+      "id": "ms.outpost_w",
+      "kit": "xanadu-citadel",
+      "key": "xa_fort_post",
+      "v": 0,
+      "x": -114.0,
+      "z": -28.0,
+      "ry": 1.5708,
+      "w": 18.0,
+      "d": 17.0,
+      "h": 12.0,
+      "y": -273.0,
+      "y_mode": "abs"
+    },
+    {
+      "id": "ms.cistern",
+      "kit": "marches",
+      "key": "mr_cistern",
+      "v": 0,
+      "x": 22.0,
+      "z": 24.0,
+      "ry": 0.0,
+      "w": 7.0,
+      "d": 7.0,
+      "h": 3.0,
+      "y": -273.0,
+      "y_mode": "abs"
+    },
+    {
+      "id": "ms.shrine",
+      "kit": "marches",
+      "key": "mr_wayside_shrine",
+      "v": 0,
+      "x": -104.0,
+      "z": 22.0,
+      "ry": -1.5708,
+      "w": 6.0,
+      "d": 6.0,
+      "h": 6.4,
+      "y": -273.0,
+      "y_mode": "abs"
+    }
+  ],
+  "boats": [],
+  "masonry": [
+    {
+      "x": 0.0,
+      "z": -86.0,
+      "w": 196.0,
+      "d": 4.2,
+      "y0": -315.0,
+      "y1": -272.9,
+      "batter": 0.12,
+      "mat": "terrace_stone"
+    },
+    {
+      "x": 46.0,
+      "z": -78.0,
+      "w": 6.4,
+      "d": 6.4,
+      "y0": -275.0,
+      "y1": -270.2,
+      "mat": "sandstone_ashlar"
+    },
+    {
+      "x": -22.0,
+      "z": -78.0,
+      "w": 6.0,
+      "d": 6.0,
+      "y0": -275.0,
+      "y1": -271.8,
+      "mat": "slate_wall"
+    },
+    {
+      "x": 22.0,
+      "z": -78.0,
+      "w": 6.0,
+      "d": 6.0,
+      "y0": -275.0,
+      "y1": -271.8,
+      "mat": "slate_wall"
+    },
+    {
+      "x": -67.88,
+      "z": -18.0,
+      "w": 7.6,
+      "d": 16.2,
+      "y0": -273.15,
+      "y1": -272.97,
+      "mat": "flagstone",
+      "collide": false
+    },
+    {
+      "x": -67.88,
+      "z": -38.0,
+      "w": 8.2,
+      "d": 11.8,
+      "y0": -273.15,
+      "y1": -272.97,
+      "mat": "flagstone",
+      "collide": false
+    }
+  ],
+  "stairs": [],
+  "ways": [
+    {
+      "cls": "main",
+      "w": 7.0,
+      "pts": [
+        [
+          -195.0,
+          8.0
+        ],
+        [
+          -104.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          104.0,
+          0.0
+        ],
+        [
+          195.0,
+          -14.0
+        ]
+      ]
+    },
+    {
+      "cls": "side",
+      "w": 5.5,
+      "pts": [
+        [
+          0.0,
+          -36.0
+        ],
+        [
+          0.0,
+          36.0
+        ]
+      ]
+    }
+  ],
+  "stations": [
+    {
+      "id": "beacon_shutter_searchlight",
+      "name": "strongwallSearchlight",
+      "x": 46.0,
+      "z": -78.0,
+      "y": -270.18,
+      "ry": 3.141592653589793
+    },
+    {
+      "id": "xw_bronze_field_gun_carriage",
+      "name": "strongwallGun_West",
+      "x": -22.0,
+      "z": -78.0,
+      "y": -271.78,
+      "ry": 3.141592653589793
+    },
+    {
+      "id": "xw_bronze_field_gun_carriage",
+      "name": "strongwallGun_East",
+      "x": 22.0,
+      "z": -78.0,
+      "y": -271.78,
+      "ry": 3.141592653589793
+    },
+    {
+      "id": "xg_strongwall_assay_furnace_rig",
+      "name": "StrongwallAssayFurnace",
+      "x": -67.9,
+      "z": -18.0,
+      "y": -272.95,
+      "ry": 0.0
+    },
+    {
+      "id": "xau_sultans_assay_balance_case",
+      "name": "StrongwallAssayBalance",
+      "x": -67.9,
+      "z": -38.0,
+      "y": -272.95,
+      "ry": 0.0
+    }
+  ],
+  "setpieces": [
+    {
+      "glb": "res://data/xanadu/xanadu_oidong_trailside_kit.glb",
+      "root": "Oidong_CourierRelayStele",
+      "name": "strongwall_RelayStele",
+      "x": -112.0,
+      "z": -14.0,
+      "ry": 1.5707963267948966,
+      "box": [
+        1.8,
+        2.8,
+        1.8
+      ]
+    },
+    {
+      "glb": "res://data/props/world/xanadu_frontier_props_kit.glb",
+      "root": "Marches_MatchlockArmoryRack",
+      "name": "strongwallMatchlocks",
+      "x": 16.0,
+      "z": -18.0,
+      "y": -273.0,
+      "ry": 0.0,
+      "box": [
+        2.2,
+        1.5,
+        0.8
+      ]
+    },
+    {
+      "glb": "res://data/props/trade/xw_powder_keg.glb",
+      "root": "",
+      "name": "strongwallPowderKeg",
+      "x": -18.0,
+      "z": -74.0,
+      "y": -273.0,
+      "ry": 0.2,
+      "box": [
+        0.8,
+        0.9,
+        0.8
+      ]
+    },
+    {
+      "glb": "res://data/props/trade/xw_arrow_sheaf.glb",
+      "root": "",
+      "name": "strongwallArrowSheaf",
+      "x": 18.0,
+      "z": -74.0,
+      "y": -273.0,
+      "ry": -0.2,
+      "box": [
+        0.8,
+        0.9,
+        0.8
+      ]
+    },
+    {
+      "glb": "res://data/props/trade/north_rim_amber_strongbox.glb",
+      "root": "",
+      "name": "StrongwallVaultStrongbox",
+      "x": -55.9,
+      "z": 6.0,
+      "y": -272.18,
+      "ry": 0.0,
+      "box": [
+        1.0,
+        0.8,
+        0.8
+      ]
+    }
+  ],
+  "lamps": [
+    [
+      -96.0,
+      -10.0,
+      -273.0
+    ],
+    [
+      -96.0,
+      10.0,
+      -273.0
+    ],
+    [
+      0.0,
+      -10.0,
+      -273.0
+    ],
+    [
+      0.0,
+      10.0,
+      -273.0
+    ],
+    [
+      96.0,
+      -10.0,
+      -273.0
+    ],
+    [
+      96.0,
+      10.0,
+      -273.0
+    ]
+  ],
+  "beacon_lights": [
+    {
+      "name": "strongwall_BeaconGlow",
+      "x": 46.0,
+      "y": -267.4,
+      "z": -78.0,
+      "color": [
+        1.0,
+        0.82,
+        0.44
+      ],
+      "energy": 3.4,
+      "range": 64.0
+    }
+  ]
+}

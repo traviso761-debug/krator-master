@@ -25,7 +25,7 @@ const COL := "catalog-props"
 ## draw() widens each one's visibility range by the cell's half-diagonal, so a piece at the eye still stands)
 const CELL_M := 96.0
 const PACK_DIR := "res://data/xanadu/props"
-const KIT_DIRS := ["res://data/xanadu-lake/kits", "res://data/erewhon/kits", "res://data/xanadu/kits", "res://data/kits"]
+const KIT_DIRS := ["res://data/xanadu-lake/kits", "res://data/erewhon/kits", "res://data/xanadu/kits", "res://data/kits", "res://data/lightwall/kits"]
 static var _cache_mutex := Mutex.new()
 static var _shared_loader: KratorVehiclesLoader = null
 ## the pack's glowing surfaces dimmed by day (the owner, 2026-12-17: the lanterns glared at noon)
@@ -442,6 +442,11 @@ const ROOMS := {
 	"xa_mat_shed": [LOOM_ROOM, ""], "xa_quarry_yard": [WORKSHOP_ROOM, ""],
 	"xa_sulfur_works": [ALCHEMY_ROOM, ""], "xa_timber_yard": [WORKSHOP_ROOM, ""],
 	"xa_apiary": [SAFFRON_ROOM, ""], "xa_farm": [POOR_ROOM, "poor"], "xa_corral": [STALL_ROOM, ""],
+	# Lāitwāl Glazier Light Wall fronts (`tungang.glb`)
+	"gz-front": [MID_ROOM, "poor"], "gz-house": [RICH_ROOM, "mid"],
+	"gz-glass-shop": [SHOP_ROOM, ""], "gz-tea-hall": [TEAHOUSE_ROOM, ""],
+	"gz-register-room": [CUSTOMS_ROOM, ""], "gz-monks-house": [STUDY_MID, "cot"],
+	"gz-cell": [POOR_ROOM, "poor"], "gz-wheel-walk": [WORKSHOP_ROOM, ""],
 }
 ## buildings whose room is known exactly: the inner faces of their walls ([x0, floor, z0, x1, ceiling, z1]) and their pieces
 ## at [key, u, v, quarter_turns, use] in metres. The caravan stable (kits/xanadu 88m, XA_STABLE: 15.2 x 17.4 m outside, 0.6 m

@@ -32,6 +32,7 @@ var auto := DisplayServer.get_name() != "headless"
 var stats := {"sites": 0, "cuts": 0, "mounted": 0, "dropped": 0, "failed": 0, "keep_bins": 0, "built": {}}
 
 var _city: KratorMultikitCity = null
+var _koldlod_city: KratorMultikitCity = null
 var _all_proto_lots: Array = []
 var _task := -1
 var _warm_failed := false
@@ -80,7 +81,8 @@ func setup(p_region: RefCounted, p_holder: Node3D, table: Array = []) -> bool:
 			mount_r = maxf(mount_r, float(row.get("mount_r", mount_r)))
 			drop_r = maxf(drop_r, float(row.get("drop_r", drop_r)))
 
-		_all_proto_lots.append_array(XaSouthSitesTown.proto_lots_for_laid(laid))
+		if key != "koldlod":
+			_all_proto_lots.append_array(XaSouthSitesTown.proto_lots_for_laid(laid))
 
 		var S := {
 			"key": key,
@@ -203,7 +205,7 @@ func _site_to_scene2(xf: Transform3D, x: float, z: float) -> Vector2:
 func _bin_site_keep(S: Dictionary) -> void:
 	var laid: Dictionary = S["laid"]
 	var xf: Transform3D = S["xf"]
-	for arr_key: String in ["lots", "masonry"]:
+	for arr_key: String in ["lots", "masonry", "halls"]:
 		for L_v: Variant in (laid.get(arr_key, []) as Array):
 			var L: Dictionary = L_v
 			var lx := float(L["x"])
@@ -253,6 +255,19 @@ func _bin_site_keep(S: Dictionary) -> void:
 				var tp2 := c2 + nrm2 * s2
 				_stamp_scene(_site_to_scene2(xf, tp2.x, tp2.y))
 				s2 += KEEP_BIN * 0.5
+
+
+	var keep_r := float((laid.get("frame", {}) as Dictionary).get("keep_radius", 0.0))
+	if keep_r > 0.0:
+		var step_k := KEEP_BIN
+		var rk := -keep_r
+		while rk <= keep_r:
+			var zk := -keep_r
+			while zk <= keep_r:
+				if rk * rk + zk * zk <= keep_r * keep_r:
+					_stamp_scene(_site_to_scene2(xf, rk, zk))
+				zk += step_k
+			rk += step_k
 
 
 func keep_plants(flora: Object) -> void:
@@ -379,12 +394,20 @@ func _warm_worker(J: Dictionary) -> void:
 
 func _build_worker(J: Dictionary) -> void:
 	var S: Dictionary = J["site"]
+	var skey := str(S["key"])
 	var T := XaSouthSitesTown.new()
-	if not T.load_site(str(S["key"])):
+	if not T.load_site(skey):
 		return
-	if _city == null:
-		_city = XsLakeTownBuild.new_city(XsLakeTownBuild.kit_dir(), _all_proto_lots)
-	T.build(J["node"] as Node3D, _city, _height_fn(S))
+	var use_city: KratorMultikitCity = null
+	if skey == "koldlod":
+		if _koldlod_city == null:
+			_koldlod_city = XsLakeTownBuild.new_city("res://data/koldlod/kits", XaSouthSitesTown.proto_lots_for_laid(S["laid"] as Dictionary))
+		use_city = _koldlod_city
+	else:
+		if _city == null:
+			_city = XsLakeTownBuild.new_city(XsLakeTownBuild.kit_dir(), _all_proto_lots)
+		use_city = _city
+	T.build(J["node"] as Node3D, use_city, _height_fn(S))
 	J["town"] = T
 
 

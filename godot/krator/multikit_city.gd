@@ -10,6 +10,7 @@ const KitLighting := preload("res://krator/kit_lighting.gd")
 const IndoorSplit := preload("res://krator/indoor_split.gd")
 
 var kit_dir := "res://data/kits"
+var extra_kit_dirs: Array = []
 var repo_root := ""
 var default_kit := "islanders"
 var enable_lighting := true
@@ -153,8 +154,16 @@ func ensure_kit(kit_id: String) -> bool:
 		return true
 	if missing_kits.has(kit_id):
 		return false
-	var glb_path := kit_dir + "/" + kit_id + ".glb"
-	var meta_path := kit_dir + "/" + kit_id + ".glb.json"
+	var src_dir := kit_dir
+	var glb_path := src_dir + "/" + kit_id + ".glb"
+	if not FileAccess.file_exists(glb_path):
+		for d_v: Variant in extra_kit_dirs:
+			var cand := str(d_v).trim_suffix("/")
+			if FileAccess.file_exists(cand + "/" + kit_id + ".glb"):
+				src_dir = cand
+				glb_path = cand + "/" + kit_id + ".glb"
+				break
+	var meta_path := src_dir + "/" + kit_id + ".glb.json"
 	if not FileAccess.file_exists(glb_path):
 		missing_kits[kit_id] = true
 		return false
@@ -301,7 +310,14 @@ func ensure_kit(kit_id: String) -> bool:
 			# room and those that look out (glass and glow are drawn whole on both layers)
 			# (made when a plan first lays the piece, _indoor_split, so a kit's pieces no town lays cost nothing; now when the
 			# arrays are about to be dropped)
-			var ictx: Dictionary = IndoorSplit.plan(pmeta, split_kits_on) if split_on else {}
+			var open_compound := str(pmeta.get("key", "")) in ["xa_fort_march", "xa_fort_watch", "xa_fort_beacon", "xa_fort_gate", "xa_tempest_outer", "xa_tempest_inner"]
+			if not open_compound:
+				var ib_v: Variant = (pmeta.get("lighting", {}) as Dictionary).get("interiorBox", [])
+				if ib_v is Array and (ib_v as Array).size() >= 6:
+					var ib: Array = ib_v
+					if (float(ib[3]) - float(ib[0])) > 60.0 or (float(ib[5]) - float(ib[2])) > 60.0:
+						open_compound = true
+			var ictx: Dictionary = IndoorSplit.plan(pmeta, split_kits_on) if (split_on and not open_compound) else {}
 			var P_new := {"surfaces": surfaces, "meta": pmeta, "indoor": not ictx.is_empty(),
 				"indoor_rooms": ictx.get("rooms", PackedFloat32Array())}
 			if not ictx.is_empty():

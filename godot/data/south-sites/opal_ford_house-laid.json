@@ -1,0 +1,359 @@
+{
+  "frame": {
+    "key": "opal_ford_house",
+    "table_id": "sopalfordh1",
+    "name": "\u014cpal-Ph\u014dr\u1e0d \u2014 Iridescent Lowlands House",
+    "origin_sphere": [
+      -223720.0,
+      -52060.0
+    ],
+    "rot_rad": 0.0,
+    "datum_m": -406.0,
+    "centre_local": [
+      0.0,
+      -406.0,
+      10.0
+    ],
+    "mount_r": 7000.0,
+    "drop_r": 12000.0
+  },
+  "lots": [
+    {
+      "id": "ofh.monastery",
+      "kit": "qiblai",
+      "key": "qb_monastery",
+      "v": 0,
+      "x": 0.0,
+      "z": -18.0,
+      "ry": 0.0,
+      "w": 52.0,
+      "d": 56.0,
+      "h": 28.0,
+      "y": -406.0,
+      "y_mode": "abs",
+      "spoke": "turquoise"
+    },
+    {
+      "id": "ofh.college_w",
+      "kit": "opal-ford",
+      "key": "of_college_range_m",
+      "v": 0,
+      "x": -50.0,
+      "z": -12.0,
+      "ry": 1.5708,
+      "w": 50.0,
+      "d": 15.0,
+      "h": 9.0,
+      "y": -406.0,
+      "y_mode": "abs"
+    },
+    {
+      "id": "ofh.cell_e",
+      "kit": "opal-ford",
+      "key": "of_cell_range",
+      "v": 0,
+      "x": 50.0,
+      "z": -12.0,
+      "ry": -1.5708,
+      "w": 48.0,
+      "d": 10.0,
+      "h": 6.0,
+      "y": -406.0,
+      "y_mode": "abs"
+    },
+    {
+      "id": "ofh.hostel",
+      "kit": "qiblai",
+      "key": "qb_hostel",
+      "v": 0,
+      "x": -38.0,
+      "z": 42.0,
+      "ry": 0.0,
+      "w": 24.0,
+      "d": 18.0,
+      "h": 16.0,
+      "y": -406.0,
+      "y_mode": "abs",
+      "spoke": "turquoise"
+    },
+    {
+      "id": "ofh.gate",
+      "kit": "qiblai",
+      "key": "qb_gate_temple",
+      "v": 0,
+      "x": 0.0,
+      "z": 56.0,
+      "ry": 0.0,
+      "w": 17.0,
+      "d": 20.0,
+      "h": 20.0,
+      "y": -406.0,
+      "y_mode": "abs",
+      "gate": true,
+      "spoke": "turquoise"
+    },
+    {
+      "id": "ofh.chorten",
+      "kit": "qiblai",
+      "key": "qb_chorten",
+      "v": 0,
+      "x": 20.0,
+      "z": 58.0,
+      "ry": 0.0,
+      "w": 12.0,
+      "d": 12.0,
+      "h": 12.0,
+      "y": -406.0,
+      "y_mode": "abs"
+    },
+    {
+      "id": "ofh.g.0.26",
+      "kit": "xanadu-garden",
+      "key": "xa_lily_pond",
+      "v": 0,
+      "x": 0.0,
+      "z": 26.0,
+      "ry": 0.0,
+      "w": 8.0,
+      "d": 8.0,
+      "h": 4.0,
+      "y": -405.92,
+      "y_mode": "abs",
+      "garden": true
+    },
+    {
+      "id": "ofh.g.-8.26",
+      "kit": "xanadu-garden",
+      "key": "xa_garden_beds",
+      "v": 0,
+      "x": -8.0,
+      "z": 26.0,
+      "ry": 0.0,
+      "w": 8.0,
+      "d": 8.0,
+      "h": 3.0,
+      "y": -405.92,
+      "y_mode": "abs",
+      "garden": true
+    },
+    {
+      "id": "ofh.g.8.26",
+      "kit": "xanadu-garden",
+      "key": "xa_garden_beds",
+      "v": 0,
+      "x": 8.0,
+      "z": 26.0,
+      "ry": 0.0,
+      "w": 8.0,
+      "d": 8.0,
+      "h": 3.0,
+      "y": -405.92,
+      "y_mode": "abs",
+      "garden": true
+    },
+    {
+      "id": "ofh.g.0.34",
+      "kit": "xanadu-garden",
+      "key": "xa_garden_beds",
+      "v": 0,
+      "x": 0.0,
+      "z": 34.0,
+      "ry": 0.0,
+      "w": 8.0,
+      "d": 8.0,
+      "h": 3.0,
+      "y": -405.92,
+      "y_mode": "abs",
+      "garden": true
+    }
+  ],
+  "boats": [],
+  "masonry": [],
+  "stairs": [],
+  "ways": [
+    {
+      "cls": "main",
+      "w": 6.0,
+      "pts": [
+        [
+          0.0,
+          82.0
+        ],
+        [
+          0.0,
+          56.0
+        ],
+        [
+          0.0,
+          40.0
+        ]
+      ]
+    },
+    {
+      "cls": "side",
+      "w": 4.8,
+      "pts": [
+        [
+          -34.0,
+          18.0
+        ],
+        [
+          0.0,
+          18.0
+        ],
+        [
+          34.0,
+          18.0
+        ]
+      ]
+    }
+  ],
+  "stations": [],
+  "setpieces": [],
+  "halls": [
+    {
+      "name": "OpalFordHallOfTheBow",
+      "x": 38.0,
+      "z": 36.0,
+      "y": -405.58,
+      "ry": 0.0,
+      "w": 18.0,
+      "d": 14.0,
+      "h": 5.8,
+      "plinth_depth": 5.0,
+      "cols_x": 5,
+      "cols_z": 4,
+      "back_wall": "south",
+      "step_sides": [
+        "north"
+      ],
+      "side_wainscot": true,
+      "roof_tiers": 2,
+      "floor_mat": "marble_floor",
+      "plinth_mat": "slate_wall",
+      "pillar_mat": "alabaster",
+      "wall_mat": "slate_wall",
+      "mural_mat": "moonglass",
+      "beam_mat": "timber_beam",
+      "soffit_mat": "ganch_plaster",
+      "roof_mat": "celadon_roof",
+      "trim_mat": "bronze_trim",
+      "dado_mat": "teal_tile",
+      "carpet_mat": "turquoise_cloth",
+      "stations": [
+        {
+          "id": "lw_crystal_opal_lens_lapidary_rig",
+          "name": "OpalFordLapidaryRig",
+          "x": 0.0,
+          "y": 0.03,
+          "z": 4.2,
+          "ry": 3.141592653589793
+        }
+      ],
+      "glbs": [
+        {
+          "glb": "res://data/xanadu/gihon_fifth_bullion_scale.glb",
+          "root": "",
+          "name": "OpalFordHouseScale",
+          "x": -4.6,
+          "y": 0.03,
+          "z": 2.4,
+          "ry": 0.2,
+          "box": [
+            2.2,
+            2.2,
+            1.8
+          ]
+        },
+        {
+          "glb": "res://data/props/trade/crown_flint_lens_case.glb",
+          "root": "",
+          "name": "OpalFordLensCase",
+          "x": 5.2,
+          "y": 0.03,
+          "z": 2.6,
+          "ry": -0.3,
+          "box": [
+            1.0,
+            0.8,
+            0.8
+          ]
+        }
+      ],
+      "props": [
+        {
+          "key": "xanadu_common_table",
+          "x": -4.8,
+          "y": 0.03,
+          "z": -1.8,
+          "ry": 0.0
+        },
+        {
+          "key": "xanadu_common_chair",
+          "x": -4.8,
+          "y": 0.03,
+          "z": -3.2,
+          "ry": 0.0
+        },
+        {
+          "key": "xanadu_court_floor_cushions",
+          "x": 4.6,
+          "y": 0.03,
+          "z": -1.8,
+          "ry": -1.57
+        },
+        {
+          "key": "xanadu_court_lamp",
+          "x": -5.8,
+          "y": 0.03,
+          "z": -4.4,
+          "ry": 0.0
+        },
+        {
+          "key": "xanadu_court_lamp",
+          "x": 5.8,
+          "y": 0.03,
+          "z": -4.4,
+          "ry": 0.0
+        }
+      ]
+    }
+  ],
+  "lamps": [
+    [
+      -8.0,
+      46.0,
+      -406.0
+    ],
+    [
+      8.0,
+      46.0,
+      -406.0
+    ],
+    [
+      -18.0,
+      18.0,
+      -406.0
+    ],
+    [
+      18.0,
+      18.0,
+      -406.0
+    ]
+  ],
+  "beacon_lights": [
+    {
+      "name": "OpalFordBowGlow",
+      "x": 38.0,
+      "y": -401.6,
+      "z": 40.0,
+      "color": [
+        0.24,
+        0.86,
+        0.82
+      ],
+      "energy": 3.2,
+      "range": 48.0
+    }
+  ]
+}
