@@ -28,6 +28,9 @@ const STATIONS := {
 }
 const WANT := ["stations", "flora", "fauna", "buildings", "cargo", "landforms"]
 const SEAT_TOL := 2.5                  # metres: a piece this near the drawn ground is seated (tests/se_basins_open_test.gd)
+## stations whose page ground is laid into the drawn ground before their builder runs (_lay_ground): the Loom's slot canyon
+## (a 120 m floor 180 m under its mesa, benches at 90 m) that its cable spans and stryders hang in. -> [cell, ease] metres
+const LAY_GROUND := {"loom": [8.0, 80.0]}
 const DY_RING := [120.0, 220.0]        # the ring dy is measured on, metres from the box's centre
 const TB_SHARED := ["_flora_protos", "_flora_mats", "_pbr_mats", "_tex_cache"]
 const RP_SHARED := ["_tex_cache", "_tex_sets", "_mats", "_kit_mat_cache", "_yuni_kit", "_postapoc_kit", "_tents_kit", "_flora_protos",
@@ -62,11 +65,12 @@ var placed := {}                       # WANT kind -> count
 var missing: Array = []                # stations with no pin or no station data
 var notes: Array = []
 var _borrowers: Array = []             # rp looks holding the first look's kit packs
+var laid := {}                        # station -> its page ground laid by _lay_ground: {cell, ease, nodes, deepest_cut}
 var _page_smp := {}                    # station -> its page's own ground (biome_testbed_sampler on world.json), for the re-seat
 
 
 func report() -> Dictionary:
-	return {"want": WANT, "placed": placed, "missing": missing, "records": records, "notes": notes}
+	return {"want": WANT, "placed": placed, "missing": missing, "records": records, "notes": notes, "laid": laid}
 
 
 static func station_meta(kit: String, sid: String) -> Dictionary:
@@ -167,6 +171,8 @@ func place(p_region: RefCounted, only: Array = [], cam: Camera3D = null, hazard_
 		smp.biome_id = kit
 		smp.station_id = sid
 		smp.core_box = F["box"]
+		if LAY_GROUND.has(sid):
+			_lay_ground(sid, o, dy, F["box"])
 		var empty := Node3D.new()
 		empty.name = "EmptyPage"
 		look.add_child(empty)
@@ -252,6 +258,45 @@ func keep_rects(pad: float = 12.0) -> Array:
 		var o: Vector2 = F["origin"]
 		out.append(Rect2(o.x + b.x - pad, o.y + b.y - pad, b.z - b.x + 2.0 * pad, b.w - b.y + 2.0 * pad))
 	return out
+
+
+## THE STATION'S OWN GROUND LAID INTO THE DRAWN GROUND (openworld/se-basins/PLAN.md, open issue 5; godot/CLAUDE.md rule 8:
+## "dig basins with add_basin"). A round bowl cannot make a slot canyon with benches and sheer walls, so the page's whole
+## ground goes in as a shape (xa_region_ground.gd add_shape, as Strongbow's bay): its box at `cell`, each node the page's height
+## moved by the station's dy, weight 1 inside and eased to 0 over `ease` metres to the box's edge. Cut and fill: the canyon is
+## cut, the mesa meets the drawn mesa (dy is their mean difference). Then the builder seats on it through the sampler
+func _lay_ground(sid: String, o: Vector2, dy: float, bx: Vector4) -> void:
+	var pg: RefCounted = _page_smp.get(sid)
+	if pg == null or not region.has_method("add_shape"):
+		notes.append("%s: no page ground or no add_shape: its ground is not laid" % sid)
+		return
+	var cell: float = float(LAY_GROUND[sid][0])
+	var ease_m: float = float(LAY_GROUND[sid][1])
+	var nx := int(ceil((bx.z - bx.x) / cell)) + 1
+	var nz := int(ceil((bx.w - bx.y) / cell)) + 1
+	var H := PackedFloat32Array()
+	var W := PackedFloat32Array()
+	H.resize(nx * nz)
+	W.resize(nx * nz)
+	var cut := 0.0
+	for j: int in nz:
+		var z := bx.y + float(j) * cell
+		for i: int in nx:
+			var x := bx.x + float(i) * cell
+			var hp := float(pg.call("terrain_h", x, z))
+			var k := j * nx + i
+			if not is_finite(hp) or absf(hp) > 20000.0:
+				W[k] = 0.0
+				H[k] = 0.0
+				continue
+			H[k] = hp + dy
+			var edge := minf(minf(x - bx.x, bx.z - x), minf(z - bx.y, bx.w - z))
+			W[k] = smoothstep(0.0, ease_m, edge)
+			cut = maxf(cut, float(region.call("height_at", x + o.x, z + o.y)) - H[k])
+	region.call("add_shape", {"c": o, "ax": Vector2(1.0, 0.0), "az": Vector2(0.0, 1.0), "gx0": bx.x, "gz0": bx.y, "cell": cell,
+		"nx": nx, "nz": nz, "H": H, "W": W, "id": "se." + sid + ".ground"})
+	laid[sid] = {"cell": cell, "ease": ease_m, "nodes": nx * nz, "deepest_cut": cut}
+	notes.append("%s: its page ground laid into the drawn ground (%d x %d at %.0f m, the deepest cut %.0f m)" % [sid, nx, nz, cell, cut])
 
 
 ## THE PIECES THE PAGE'S GROUND PLACED, SEATED ON THE DRAWN GROUND (openworld/se-basins/PLAN.md, open issue 5). A builder

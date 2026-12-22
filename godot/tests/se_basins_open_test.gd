@@ -144,6 +144,25 @@ func _audit() -> void:
 		var frac := float(seated) / float(maxi(n_el, 1))
 		ok("the builders' pieces stand on the drawn ground (%d of %d within %.1f m)" % [seated, n_el, SEAT_TOL], n_el > 50 and frac >= 0.8, "off: %s" % str(floaters))
 		ok("negative: the same pieces lifted 6 m are caught", lifted_caught == seated, "%d of %d" % [lifted_caught, seated])
+		# the Loom's slot canyon: its page ground laid into the drawn ground (sb_sites.gd _lay_ground)
+		var fr_l: Dictionary = (sites.get("frames") as Dictionary).get("loom", {})
+		if not fr_l.is_empty():
+			var o_l: Vector2 = fr_l["origin"]
+			var dy_l: float = fr_l["dy"]
+			var floor_h := float(region.call("height_at", 1120.0 + o_l.x, -40.0 + o_l.y))
+			var mesa_h := float(region.call("height_at", 860.0 + o_l.x, -40.0 + o_l.y))
+			ok("the Loom's slot canyon is cut into the drawn ground (floor %.0f m under the mesa)" % (mesa_h - floor_h),
+				absf(floor_h - (1355.3 + dy_l)) < 3.0 and mesa_h - floor_h > 150.0, "floor %.1f, page floor %.1f; %s" % [floor_h, 1355.3 + dy_l, str((sites.get("laid") as Dictionary).get("loom", {}))])
+			var loom_off := 0
+			for e2_v: Variant in sites.call("elements"):
+				var e2: Array = e2_v
+				var n4 := e2[1] as Node3D
+				if e2[0] != "loom" or n4 is MultiMeshInstance3D or n4.position == Vector3.ZERO:
+					continue
+				var sc4: Vector3 = region.call("local_to_scene", n4.global_position)
+				if absf(n4.global_position.y - float(region.call("height_at", sc4.x, sc4.z))) > SEAT_TOL:
+					loom_off += 1
+			print("  the Loom's pieces off the drawn ground: %d" % loom_off)
 		var rs_n := int(((sites.call("report") as Dictionary)["placed"] as Dictionary).get("reseated", 0))
 		ok("the pieces at the pages' heights are re-seated on the drawn ground (%d moved), and 90%% now stand on it" % rs_n, rs_n > 0 and frac >= 0.9, "%.3f" % frac)
 

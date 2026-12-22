@@ -617,6 +617,12 @@ func _carve_box(x0: float, z0: float, x1: float, z1: float) -> bool:
 		var o: float = B["out"]
 		if x1 > c.x - o and x0 < c.x + o and z1 > c.y - o and z0 < c.y + o:
 			return true
+	# (2026-12-21, the SE basins' station grounds: a shape on its own, with no scarp or step over its box as Strongbow has,
+	# was in height_at but not in the drawn chunks)
+	for R: Dictionary in shapes:
+		var rb: Rect2 = R["box"]
+		if x1 > rb.position.x and x0 < rb.end.x and z1 > rb.position.y and z0 < rb.end.y:
+			return true
 	if fill_on and x1 > FILL_BOX[0] and x0 < FILL_BOX[2] and z1 > FILL_BOX[1] and z0 < FILL_BOX[3]:
 		return true
 	for K: Dictionary in lake_carves:
