@@ -197,7 +197,7 @@ func _turn_to_sun() -> void:
 	var sun: DirectionalLight3D = (sky as Object).get("sun") if sky != null else null
 	if sun == null:
 		return
-	var sd := -sun.global_transform.basis.z
+	var sd := sun.global_transform.basis.z   # toward the sun (sky.gd aims the light down -sunDir)
 	var h := Vector2(sd.x, sd.z).normalized()
 	var cam := root.get_viewport().get_camera_3d()
 	var o := _origin()
@@ -320,7 +320,9 @@ func _run_step() -> void:
 	if sub > 30:
 		var rid := root.get_viewport_rid()
 		acc.append([RenderingServer.viewport_get_measured_render_time_gpu(rid), RenderingServer.viewport_get_measured_render_time_cpu(rid)])
-	if sub == 30 and step < 2:
+	# the shots: the first OFF and the last ON (run 2's first ON, taken straight after the settle, had the meadow's flower beds
+	# still streaming in)
+	if sub == 30 and (step == 1 or step == seq.size() - 1):
 		root.get_texture().get_image().save_png("%s/%s-%s.png" % [out_dir, tag, "on" if on else "off"])
 	if sub >= 150:
 		var g: Array = []

@@ -185,7 +185,9 @@ func frame(sky: Node, agl := 0.0) -> void:
 	var sun: DirectionalLight3D = sky.get("sun")
 	if env == null or sun == null or spec.is_empty():
 		return
-	var sd: Vector3 = -sun.global_transform.basis.z
+	# toward the sun: sky.gd aims the light down -sunDir (look_at), so its +z is the sun's way. Until 2026-12-22 this read
+	# -z, the light's travel, so the sun's height was negative by day: the veil and the shafts off all day, a noon "low sun"
+	var sd: Vector3 = sun.global_transform.basis.z
 	var sa := asin(clampf(sd.y, -1.0, 1.0))
 	var night_k := clampf((0.10 - sa) / 0.22, 0.0, 1.0)
 	var day_k := smoothstep(0.01, 0.14, sa)
@@ -193,6 +195,13 @@ func frame(sky: Node, agl := 0.0) -> void:
 	var se: Vector2 = spec["shaft_energy"]
 	sun.light_volumetric_fog_energy = lerpf(se.x, se.y, crep_k) * day_k
 	var va: Vector2 = spec["vfog_agl"]
+	# KratorAir sets the veil's amount only while it is on, and this turns it off at night: wake it when the look wanted it,
+	# at the day's base (KratorAir's own amount from the next frame), or it stays off from the first night on
+	if _vfog_want < 0:
+		_vfog_want = 1 if env.volumetric_fog_enabled else 0
+	if _vfog_want == 1 and not env.volumetric_fog_enabled:
+		env.volumetric_fog_enabled = true
+		env.volumetric_fog_density = float(spec["vfog_day"])
 	env.volumetric_fog_density = env.volumetric_fog_density * day_k * (1.0 - smoothstep(va.x, va.y, agl))
 	env.volumetric_fog_enabled = env.volumetric_fog_enabled and env.volumetric_fog_density > 0.00002
 	env.volumetric_fog_albedo = (spec["vfog_albedo"] as Color).lerp(spec["vfog_albedo_low"], crep_k * 0.62)
@@ -209,6 +218,7 @@ func frame(sky: Node, agl := 0.0) -> void:
 ##     profile over the ground under the eye, scaled from the veil's own density (Sierra: 0.29 + 0.74 x the droplets, so at
 ##     the ground 1.6x and 0.9x the veil's density more, in its 11 m and 1.8 m layers).
 ## --no-shafts: neither (the veil as it was)
+var _vfog_want := -1   # whether the look turned the veil on (read at the first frame; -1 not yet)
 var _ground_fog: FogVolume
 var _ground_fog_mat: ShaderMaterial
 var _shafts_off := OS.get_cmdline_user_args().has("--no-shafts")
