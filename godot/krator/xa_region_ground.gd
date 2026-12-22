@@ -2582,6 +2582,7 @@ func _invalidate_box_all(x0: float, z0: float, x1: float, z1: float) -> void:
 ## water, the ground's own contour. Lake Erehwon and the big lakes keep their rows (their shores are the bake's banks).
 ##   --lake-rows draws every lake as its rows (the before)
 const SHEET_MAX_M2 := 10.0e6
+const SHEET_MAX_TESTS := 8.0e6        # cells of the rows' box times rows a sheet may cost (see _sheet_index)
 const SHEET_REACH := 40.0            # metres past a row's box the flood may reach (the bake's grown cells and a cell's slack)
 const SHEET_CELLS := 160.0           # the grid's cells across the lake's longest side (between 4 and 10 m a cell)
 var _sheet_of := {}                  # row id -> the lake's key ("xd.lake.<k>"), for rows of lakes drawn as one sheet
@@ -2612,6 +2613,23 @@ func _sheet_index() -> void:
 			var b: Array = L2["box"]
 			area += (float(b[2]) - float(b[0])) * (float(b[3]) - float(b[1]))
 		if area > SHEET_MAX_M2:
+			continue
+		# A SHEET'S COST (the west expansion, 2026-12-22): _lake_sheet tests every cell of the rows' whole box against every
+		# row. The xd bake's lakes cost 0.3 million tests at most; a long winding water of an expansion (11 km by 9 km, 191
+		# rows: 188 million) or the SE bake's ids, which make a whole column of tiles one family 60 km long, stalled or died
+		# of it. Over SHEET_MAX_TESTS the water is drawn by its rows, as the large lakes are
+		var bx0 := INF
+		var bz0 := INF
+		var bx1 := -INF
+		var bz1 := -INF
+		for L4: Dictionary in groups[key]:
+			var b4: Array = L4["box"]
+			bx0 = minf(bx0, float(b4[0]))
+			bz0 = minf(bz0, float(b4[1]))
+			bx1 = maxf(bx1, float(b4[2]))
+			bz1 = maxf(bz1, float(b4[3]))
+		var c4 := clampf(maxf(bx1 - bx0, bz1 - bz0) / SHEET_CELLS, 4.0, 10.0)
+		if (bx1 - bx0 + 2.0 * SHEET_REACH) * (bz1 - bz0 + 2.0 * SHEET_REACH) / (c4 * c4) * float((groups[key] as Array).size()) > SHEET_MAX_TESTS:
 			continue
 		_sheet_rows[key] = groups[key]
 		for L3: Dictionary in groups[key]:

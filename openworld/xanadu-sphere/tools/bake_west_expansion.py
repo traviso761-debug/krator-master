@@ -237,6 +237,43 @@ def region_mask(W, P, tiles):
             'z': base64.b64encode(zlib.compress(code.tobytes(), 9)).decode('ascii')}
 
 
+def water_ids(rows):
+    """THE ROWS' IDS BY WATER, NOT BY TILE: xa_region_ground.gd takes an id's first three parts as the lake's family (the xd
+    bake's 'xd.lake.<lake>.<row>'), judges a family dry or not as one and draws a family under 10 km2 as one fine sheet over
+    its rows' whole box. The SE bake's 'gxse.lake.<i>.<j>.<n>' makes every lake of a column of tiles one family; here that
+    drew four waters 45 km long as one sheet each (the first shot run died of it). So: the touching rows are one water
+    (boxes that meet), and a row is 'gxw.lake.<water>.<row>'"""
+    n = len(rows)
+    par = list(range(n))
+
+    def root(x):
+        while par[x] != x:
+            par[x] = par[par[x]]
+            x = par[x]
+        return x
+    order = sorted(range(n), key=lambda q: rows[q]['box'][1])
+    for a_, i in enumerate(order):
+        A = rows[i]['box']
+        for k in order[a_ + 1:]:
+            B = rows[k]['box']
+            if B[1] > A[3] + 1.0:
+                break
+            if B[0] <= A[2] + 1.0 and A[0] <= B[2] + 1.0:
+                ra, rb = root(i), root(k)
+                if ra != rb:
+                    par[ra] = rb
+    waters, count, out = {}, {}, []
+    for q in range(n):
+        r = root(q)
+        w = waters.setdefault(r, len(waters))
+        c = count.get(w, 0)
+        count[w] = c + 1
+        out.append(dict(rows[q], id='%s.lake.%d.%d' % (ID, w, c)))
+    big = sorted(count.values())[-3:]
+    print('  %d lake rows in %d waters (the largest %s rows)' % (n, len(waters), big), flush=True)
+    return out
+
+
 def write_own_index(W, tr):
     P = SE.polygons()
     done = SE.tiles_on_disk()
@@ -260,6 +297,7 @@ def write_own_index(W, tr):
         kept.append(L_)
     if dry:
         print('  %d lake rows over dry ground dropped (of %d)' % (dry, len(lakes)), flush=True)
+    kept = water_ids(kept)
     regions = {}
     for key, poly in P.items():
         a, b = SE.outline(W, poly, n=6)
