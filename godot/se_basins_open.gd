@@ -143,6 +143,7 @@ static func ground_look(mat: ShaderMaterial, rg: RefCounted) -> void:
 	mat.set_shader_parameter("strata_k", 1.0)
 	mat.set_shader_parameter("strata_m", 9.0)
 	mat.set_shader_parameter("meadow_var", 1.0)
+	mat.set_shader_parameter("near_detile", 1.0)                       # the floors' second tap (es_ground.gdshader, off elsewhere)
 	mat.set_shader_parameter("far_rock_a", Vector3(0.055, 0.052, 0.048))   # flood basalt, darker than Xanadu's andesite
 	mat.set_shader_parameter("far_rock_b", Vector3(0.11, 0.10, 0.088))
 	var clim: Dictionary = meta.get("climate", {})

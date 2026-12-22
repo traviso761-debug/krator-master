@@ -159,6 +159,12 @@ uniform float tex_salt_tile = 3.0;
 // (core/materials/PROMPTS-NEEDED.md 75). 0 by default: Esper's and Solta's ground is unchanged.
 uniform float verdure = 0.0;
 uniform float macro_scale = 0.0035;
+// THE NEAR GROUND'S SECOND SAMPLE (2026-12-21, openworld/se-basins/PLAN.md: the basins' floors read as one tile repeated
+// in rows to the horizon). Off at 0 (Greater Xanadu, Esper and every other scene unchanged: the branch is on a uniform).
+// At 1 the base and the sand slots each take a second tap, turned 37 degrees, 1.37x larger and shifted, mixed in by a
+// 9 m noise field, out to near_detile_d metres, where the far blend (6.3x) takes over the anti-tiling
+uniform float near_detile = 0.0;
+uniform float near_detile_d = 260.0;
 uniform int debug_mode = 0;   // 1 macro, 2 sand, 3 wet, 4 base albedo only, 5 normal
 
 varying vec3 v_w;
@@ -296,6 +302,12 @@ float vn(vec2 p) {
 	return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
 }
 
+// a second tap of an albedo, turned and shifted (near_detile)
+vec3 detile_tap(sampler2D t, vec2 uv, vec2 dx, vec2 dy) {
+	mat2 R = mat2(vec2(0.5829, 0.4393), vec2(-0.4393, 0.5829));   // 37 degrees, 1 / 1.37
+	return textureGrad(t, R * uv + vec2(0.37, 0.71), R * dx, R * dy).rgb;
+}
+
 // a normal-roughness tap that moves to the set's mean by far (0 near, 1 far); the mean is the last mip
 vec4 nr_tap(sampler2D s, vec2 uv, vec2 dx, vec2 dy, float far) {
 	vec4 m = far > 0.0 ? textureLod(s, uv, 16.0) : vec4(0.0);
@@ -378,6 +390,10 @@ void fragment() {
 		float it = 1.0 / tex_base_tile;
 		a_base = textureGrad(tex_base_albedo, p * it, pdx * it, pdy * it).rgb;
 		n_base = nr_tap(tex_base_nr, p * it, pdx * it, pdy * it, nr_far);
+		if (near_detile > 0.5 && eye_d0 < near_detile_d) {
+			float dk = smoothstep(0.30, 0.70, vn(v_w.xz * 0.11 + vec2(11.0, 23.0))) * (1.0 - smoothstep(0.6 * near_detile_d, near_detile_d, eye_d0));
+			a_base = mix(a_base, detile_tap(tex_base_albedo, p * it, pdx * it, pdy * it), dk);
+		}
 		if (far_k > 0.0) {
 			float itf = it / 6.3;
 			a_base = mix(a_base, textureGrad(tex_base_albedo, p * itf, pdx * itf, pdy * itf).rgb, far_k);
@@ -387,6 +403,10 @@ void fragment() {
 		float it = 1.0 / tex_sand_tile;
 		a_sand = textureGrad(tex_sand_albedo, p * it, pdx * it, pdy * it).rgb;
 		n_sand = nr_tap(tex_sand_nr, p * it, pdx * it, pdy * it, nr_far);
+		if (near_detile > 0.5 && eye_d0 < near_detile_d) {
+			float dk = smoothstep(0.30, 0.70, vn(v_w.xz * 0.11 + vec2(11.0, 23.0))) * (1.0 - smoothstep(0.6 * near_detile_d, near_detile_d, eye_d0));
+			a_sand = mix(a_sand, detile_tap(tex_sand_albedo, p * it, pdx * it, pdy * it), dk);
+		}
 		if (far_k > 0.0) {
 			float itf = it / 6.3;
 			a_sand = mix(a_sand, textureGrad(tex_sand_albedo, p * itf, pdx * itf, pdy * itf).rgb, far_k);
