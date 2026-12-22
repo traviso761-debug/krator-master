@@ -116,6 +116,8 @@ func _check_ruin() -> void:
 	ok("the fallen: %d wrecks (%d triangles), %d rubble heaps (%.0f m3)" % [int(st.get("sever_wrecks", 0)), int(st.get("sever_wreck_tris", 0)), int(st.get("sever_heaps", 0)), float(st.get("sever_heap_m3", 0.0))],
 		int(st.get("sever_wrecks", 0)) >= 4 and int(st.get("sever_heaps", 0)) >= 3)
 	var fm: float = sv.call("float_max")
+	ok("the wreckage is broken, not whole slabs: %d fragments, %d glass triangles shattered" % [int(st.get("sever_wrecks", 0)), int(st.get("sever_glass_shattered", 0))],
+		int(st.get("sever_wrecks", 0)) >= 60)
 	ok("no wreck floats: the worst lowest point is %.2f m over the ground or a heap" % fm, fm <= 0.3)
 	ok("the pit's cliffs and the wrecks collide (%d boxes)" % int(st.get("sever_colliders", 0)), int(st.get("sever_colliders", 0)) >= 4 + int(st.get("sever_wrecks", 0)))
 

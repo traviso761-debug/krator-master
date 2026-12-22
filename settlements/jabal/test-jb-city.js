@@ -79,6 +79,13 @@ const streets=X.ways;
  T.ok('the Train\'s serai in the yards',ALL.some(q=>q.role==='train-serai'&&q.district==='yards'));
  T.ok('two birkas and the market pitch and the bridge as extras',X.extras.filter(e=>e.kind==='birka').length===2&&X.extras.some(e=>e.kind==='market-pitch')&&X.extras.some(e=>e.kind==='bridge'));}
 
+// 6b. the souq's stalls: in the open square, clear of the avenues and of each other
+{const S=X.extras.filter(e=>e.kind==='stall'),inSq=s=>Math.pow(s.x/42.5,2)+Math.pow(s.z/34,2)<1;
+ const bad=ss=>ss.filter((s,i)=>!inSq(s)||streets.some(w=>toLine(s.x,s.z,w.pts)<w.w/2+2)||ss.some((q,j)=>j!==i&&hyp(q.x-s.x,q.z-s.z)<2.6));
+ T.ok(S.length+' stalls in the souq, clear of the avenues and of each other',S.length>=24&&bad(S).length===0,bad(S).slice(0,4).map(s=>s.id).join(', '));
+ T.neg('a stall on an avenue is caught',ss=>bad(ss).length===0,[Object.assign({},S[0],{x:0,z:0})],[S[0]]);
+ T.ok('every stall has a good',S.every(s=>typeof s.good==='string'&&s.good.length>0));}
+
 // 7. the gardens clear of the lots and the ways
 {const F=X.fields,C=ALL.map(corners);
  const hit=fs=>fs.filter(f=>ALL.some((r,i)=>hyp(r.x-f.x,r.z-f.z)<(r.w+r.d+f.w+f.d)/2&&sat(corners(f),C[i],-1))||streets.some(w=>toLine(f.x,f.z,w.pts)<w.w/2+2));

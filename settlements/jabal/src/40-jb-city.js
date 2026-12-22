@@ -265,6 +265,16 @@ var JB_CITY=(function(){
     if(fields.some(g=>hypot(g.x-x,g.z-z)<Math.min(FW,FD)))continue;
     const u=hj(Math.floor((i+20)/4),Math.floor(j/3),31);
     fields.push({id:'jb.field.'+(fi++),x,z,y:o.ground(x,z),ry:f.ry,w:FW,d:FD,crop:u<.72?'dates':u<.9?'figs':'kitchen',burnt:false});}}
+  /* the souq's stalls in its open square (42.5 x 34 m, held open above): an outer ring facing in and an inner ring facing
+     out, a 7 m aisle between, none within 3 m of an avenue's edge; each a 3.4 x 2.4 m stall with its good on the counter
+     (drawn by jabal/jb_works.gd as real cargo: KratorItemCatalog.instantiate_cargo) */
+  const SQ=[42.5,34],STALL={w:3.4,d:2.4},GOODS=['fruit','salt','incense','cloth','cotton','saffron','coffee','copper','wool','honey','tools','sugar','tea','clothes'];
+  {let si=0;for(const ring of [{k:.86,face:-1,step:4.4},{k:.5,face:1,step:4.4}]){
+    const a=SQ[0]*ring.k,b=SQ[1]*ring.k,per=Math.PI*(3*(a+b)-Math.sqrt((3*a+b)*(a+3*b))),n=Math.floor(per/ring.step);
+    for(let i=0;i<n;i++){const t=2*Math.PI*(i+.5)/n,x=a*Math.cos(t),z=b*Math.sin(t),r=hypot(x,z),fx=ring.face*x/r,fz=ring.face*z/r;
+     if(ways.some(w=>{for(let k=1;k<w.pts.length;k++)if(segD(x,z,w.pts[k-1],w.pts[k])<w.w/2+3+STALL.w/2)return true;return false;}))continue;
+     extras.push({id:'jb.stall.'+si,kind:'stall',x,z,y:o.ground(x,z),ry:Math.atan2(fx,fz),w:STALL.w,d:STALL.d,
+      good:GOODS[Math.floor(hj(si,7,53)*GOODS.length)%GOODS.length],district:'souq'});si++;}}}
   /* the bands' market pitch WSW of the city, and the Hmm bridge (ground.json) as extras for the native builders */
   extras.push({id:'jb.market',kind:'market-pitch',x:-2600,z:-700,y:o.ground(-2600,-700),r:180});
   if(M.bridge)extras.push(Object.assign({id:'jb.bridge',kind:'bridge'},M.bridge));

@@ -9,9 +9,9 @@ extends RefCounted
 ##                 centroid is east of a jagged line (x > line_x + jag x a smooth noise of z) and more than 3 m over the rim
 ##                 (y > above_y in the kit's frame) is down. What stays is the sound west half, where the 130 live
 ##   THE WRECKS    the fallen triangles binned by `cell` m (x, z) and 20 m of height; every `wreck_every`-th bin, in order, is
-##                 kept as a wreck: its triangles one mesh, tilted 14-38 deg about a horizontal axis and seated with its
-##                 lowest points on the ground under it (core/ruins' rule, ported: nothing floats), soot over its materials,
-##                 a box collider from its turned bounds
+##                 kept as wreckage: its glass shattered, the rest broken into fragments of `frag` m, each turned 18-62 deg
+##                 and seated with its lowest points on the ground under it (core/ruins' rule, ported: nothing floats),
+##                 soot over its materials, a box collider from its turned bounds
 ##   THE HEAPS     the other bins' masonry is rubble: each bin's loose volume (its area x 0.35 m of shell, bulked) put into a
 ##                 KDestructHeap over the ground below it (one heap a 44 m cell; mounds of radius (6V/pi)^(1/3), laid as put
 ##                 down: the heap's slump is the destruct sim's and costs minutes over a field this size)
@@ -19,7 +19,7 @@ extends RefCounted
 const KHeap := preload("res://krator/destruct/kdestruct_heap.gd")
 
 var stats := {"ruin": 0, "meshes": 0, "mesa_hidden": 0, "tris_kept": 0, "tris_fallen": 0, "wrecks": 0, "wreck_tris": 0,
-	"heaps": 0, "heap_m3": 0.0, "wreck_float_max": 0.0, "colliders": 0}
+	"heaps": 0, "heap_m3": 0.0, "wreck_float_max": 0.0, "colliders": 0, "glass_shattered": 0}
 var ruin: Node3D = null
 var wrecks: Array = []           # [{node, aabb_lo_y, ground_y}] for the test's float check
 var heaps: Array = []            # KDestructHeap
@@ -37,14 +37,69 @@ func _noise(z: float) -> float:
 	return 0.55 * sin(z * 0.031 + 1.3) + 0.3 * sin(z * 0.083 + 0.4) + 0.15 * sin(z * 0.19 + 2.2)
 
 
-## a triangle comes down when its centre is east of the jagged line and above the cut height; and, in a 16 m fringe on the
-## standing side, when it is small (under 12 m2: a pane, a rail, a roof fitting): its floor slab has gone, so it would hang
-## in the air (the first GPU shots showed them floating over the roof by the line)
+## a triangle comes down when its centre is east of the jagged line and above the cut height; and, above the cut height,
+## when it is small (under 12 m2: a pane, a rail, a roof fitting) and no standing floor slab lies within 6 m under it (4 m
+## cells, its own and the eight round it): its slab has gone, so it would hang in the air (the first GPU shots showed them
+## floating over the roof by the line)
+var _slabs := {}                 # Vector2i 4 m cell -> PackedFloat32Array of standing slab heights
+
+
+func _cut(c: Vector3) -> bool:
+	return c.y > float(_sev.get("above_y", 31.0)) and c.x > float(_sev.get("line_x", 28.0)) + float(_sev.get("jag", 22.0)) * _noise(c.z)
+
+
 func _down(c: Vector3, area: float = INF) -> bool:
 	if c.y <= float(_sev.get("above_y", 31.0)):
 		return false
-	var lx := float(_sev.get("line_x", 28.0)) + float(_sev.get("jag", 22.0)) * _noise(c.z)
-	return c.x > lx or (c.x > lx - 16.0 and area < 12.0)
+	if _cut(c):
+		return true
+	if area >= 12.0 or _slabs.is_empty():
+		return false
+	var k := Vector2i(int(floor(c.x / 4.0)), int(floor(c.z / 4.0)))
+	for dx in range(-1, 2):
+		for dz in range(-1, 2):
+			var ys: Variant = _slabs.get(k + Vector2i(dx, dz))
+			if ys == null:
+				continue
+			for y: float in (ys as PackedFloat32Array):
+				if y <= c.y + 0.5 and y >= c.y - 6.0:
+					return false
+	return true
+
+
+## the prepass: every standing slab (a near-level triangle over 12 m2 the cut leaves up), by 4 m cell over its whole extent
+func _collect_slabs(mis: Array) -> void:
+	_slabs = {}
+	for mi_v: Variant in mis:
+		var mi := mi_v as MeshInstance3D
+		var am := mi.mesh as ArrayMesh
+		if am == null or not mi.visible:
+			continue
+		var xf := mi.transform
+		for s in am.get_surface_count():
+			var arr := am.surface_get_arrays(s)
+			var V: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+			var I: PackedInt32Array = arr[Mesh.ARRAY_INDEX] if arr[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
+			var n := I.size() if not I.is_empty() else V.size()
+			for t in range(0, n - 2, 3):
+				var p0 := xf * V[I[t] if not I.is_empty() else t]
+				var p1 := xf * V[I[t + 1] if not I.is_empty() else t + 1]
+				var p2 := xf * V[I[t + 2] if not I.is_empty() else t + 2]
+				var cr := (p1 - p0).cross(p2 - p0)
+				var area := 0.5 * cr.length()
+				if area < 12.0 or absf(cr.normalized().y) < 0.8:
+					continue
+				var c := (p0 + p1 + p2) / 3.0
+				if _cut(c):
+					continue
+				var lo := Vector2(minf(p0.x, minf(p1.x, p2.x)), minf(p0.z, minf(p1.z, p2.z)))
+				var hi := Vector2(maxf(p0.x, maxf(p1.x, p2.x)), maxf(p0.z, maxf(p1.z, p2.z)))
+				for cx in range(int(floor(lo.x / 4.0)), int(floor(hi.x / 4.0)) + 1):
+					for cz in range(int(floor(lo.y / 4.0)), int(floor(hi.y / 4.0)) + 1):
+						var key := Vector2i(cx, cz)
+						var ys: PackedFloat32Array = _slabs.get(key, PackedFloat32Array())
+						ys.append(c.y)
+						_slabs[key] = ys
 
 
 func build(town: RefCounted, p_ground: RefCounted, root: Node3D) -> void:
@@ -74,6 +129,7 @@ func build(town: RefCounted, p_ground: RefCounted, root: Node3D) -> void:
 	var bins := {}                   # bin key -> {surfaces: {material: [PackedVector3Array, PackedVector3Array normals, PackedVector2Array uvs]}, area, c}
 	var mis: Array = []
 	_collect(built, mis)
+	_collect_slabs(mis)
 	for mi_v: Variant in mis:
 		var mi := mi_v as MeshInstance3D
 		stats["meshes"] += 1
@@ -216,25 +272,89 @@ func _fall(root: Node3D, bins: Dictionary, soot: Material) -> void:
 		stats["heaps"] += 1
 
 
+## a wreck bin breaks as it falls: its glass shatters (no pane survives the fall: the shards are in the heaps' rubble), and
+## the rest breaks into fragments of `frag` m (x, z) and 8 m of height, each turned 18-62 deg about its own horizontal axis,
+## thrown a little east and apart, and seated on the lowest ground under it (nothing floats). The first GPU shots showed whole
+## 22 m bins tilted as one: they read as big glass slabs, not wreckage
 func _wreck(wroot: Node3D, body: StaticBody3D, b: Dictionary, c: Vector3, i: int, soot: Material) -> void:
+	var frag := float(_sev.get("frag", 7.0))
+	var parts := {}                  # Vector3i -> {material key: {v, n, uv, mat}}
+	for mk: Variant in (b["surf"] as Dictionary).keys():
+		var S: Dictionary = (b["surf"] as Dictionary)[mk]
+		var V: PackedVector3Array = S["v"]
+		var N: PackedVector3Array = S["n"]
+		var U: PackedVector2Array = S["uv"]
+		if V.size() < 3:
+			continue
+		if _is_glass(S["mat"]):
+			stats["glass_shattered"] = int(stats.get("glass_shattered", 0)) + V.size() / 3
+			continue
+		for t in range(0, V.size() - 2, 3):
+			var cc := (V[t] + V[t + 1] + V[t + 2]) / 3.0
+			var key := Vector3i(int(floor(cc.x / frag)), int(floor(cc.y / 8.0)), int(floor(cc.z / frag)))
+			if not parts.has(key):
+				parts[key] = {}
+			var P: Dictionary = parts[key]
+			if not P.has(mk):
+				P[mk] = {"v": PackedVector3Array(), "n": PackedVector3Array(), "uv": PackedVector2Array(), "mat": S["mat"]}
+			var Q: Dictionary = P[mk]
+			var qv: PackedVector3Array = Q["v"]
+			var qn: PackedVector3Array = Q["n"]
+			var qu: PackedVector2Array = Q["uv"]
+			for k in 3:
+				qv.append(V[t + k])
+				qn.append(N[t + k] if t + k < N.size() else Vector3.UP)
+				qu.append(U[t + k] if t + k < U.size() else Vector2.ZERO)
+			Q["v"] = qv
+			Q["n"] = qn
+			Q["uv"] = qu
+	var fi := 0
+	for key: Vector3i in parts:
+		var P: Dictionary = parts[key]
+		var sum := Vector3.ZERO
+		var cnt := 0
+		for Q_v: Variant in P.values():
+			for v: Vector3 in ((Q_v as Dictionary)["v"] as PackedVector3Array):
+				sum += v
+				cnt += 1
+		if cnt < 3:
+			continue
+		var pc := sum / float(cnt)
+		var h := absi(hash(Vector3i(i, fi, 977)))
+		var ang := float(h % 6283) * 0.001
+		var tilt := deg_to_rad(18.0 + float((h >> 13) % 44))
+		var spin := float((h >> 7) % 628) * 0.01
+		var basis := Basis(Vector3.UP, spin) * Basis(Vector3(cos(ang), 0.0, sin(ang)), tilt)
+		# thrown east (the blast) and apart from the bin's centre
+		var at := Vector2(pc.x + 6.0 + (pc.x - c.x) * 0.35, pc.z + (pc.z - c.z) * 0.35)
+		_fragment(wroot, body, P, pc, basis, at, "Wreck_%d_%d" % [i, fi], soot)
+		fi += 1
+
+
+func _is_glass(m: Variant) -> bool:
+	if m is BaseMaterial3D:
+		var bm := m as BaseMaterial3D
+		# the export's glass: blended panes (kglass:smoked), or the curtain walls' opaque glazing (roughness 0.04-0.1)
+		return (bm.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED or bm.albedo_color.a < 0.95 or bm.roughness < 0.15
+			or str(bm.resource_name).to_lower().contains("glass"))
+	if m is Material:
+		return str((m as Material).resource_name).to_lower().contains("glass")
+	return false
+
+
+func _fragment(wroot: Node3D, body: StaticBody3D, P: Dictionary, pivot: Vector3, basis: Basis, at: Vector2, nm: String, soot: Material) -> void:
 	var am := ArrayMesh.new()
 	var lo := Vector3(INF, INF, INF)
 	var hi := -lo
-	var tilt_axis := Vector3(cos(i * 2.39), 0.0, sin(i * 2.39)).normalized()
-	var tilt := deg_to_rad(14.0 + fmod(i * 7.3, 24.0))
-	var basis := Basis(tilt_axis, tilt)
-	var pivot := c
 	var tris := 0
-	for S_v: Variant in (b["surf"] as Dictionary).values():
-		var S: Dictionary = S_v
-		var V: PackedVector3Array = S["v"]
-		var N: PackedVector3Array = S["n"]
-		if V.size() < 3:
-			continue
+	for Q_v: Variant in P.values():
+		var Q: Dictionary = Q_v
+		var V: PackedVector3Array = Q["v"]
+		var N: PackedVector3Array = Q["n"]
 		var V2 := PackedVector3Array()
 		var N2 := PackedVector3Array()
 		V2.resize(V.size())
-		N2.resize(N.size())
+		N2.resize(V.size())
 		for k in V.size():
 			V2[k] = basis * (V[k] - pivot)
 			N2[k] = basis * N[k]
@@ -244,29 +364,26 @@ func _wreck(wroot: Node3D, body: StaticBody3D, b: Dictionary, c: Vector3, i: int
 		arr.resize(Mesh.ARRAY_MAX)
 		arr[Mesh.ARRAY_VERTEX] = V2
 		arr[Mesh.ARRAY_NORMAL] = N2
-		arr[Mesh.ARRAY_TEX_UV] = S["uv"]
+		arr[Mesh.ARRAY_TEX_UV] = Q["uv"]
 		am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
-		am.surface_set_material(am.get_surface_count() - 1, S["mat"])
+		am.surface_set_material(am.get_surface_count() - 1, Q["mat"])
 		tris += V.size() / 3
 	if tris == 0:
 		return   # nothing to seat: an empty wreck would give an infinite collider
-	# it fell where it stood, a little east (the blast threw the east half down and out): its lowest points on the ground
-	var at := Vector2(c.x + 6.0, c.z)
 	var mi := MeshInstance3D.new()
-	mi.name = "Wreck_%d" % i
+	mi.name = nm
 	mi.mesh = am
 	mi.material_overlay = soot
-	# seat: the lowest vertex of the turned mesh onto the lowest ground under the wreck's plan (sampled on a 3 m lattice)
+	# seat: the lowest vertex of the turned fragment onto the lowest ground under its plan (a 2 m lattice)
 	var gl := INF
 	var x := lo.x
-	while x <= hi.x:
+	while x <= hi.x + 0.01:
 		var z := lo.z
-		while z <= hi.z:
+		while z <= hi.z + 0.01:
 			gl = minf(gl, _gy(at.x + x, at.y + z) + 0.15)
-			z += 3.0
-		x += 3.0
-	var y := gl - lo.y - 0.3
-	mi.position = Vector3(at.x, y, at.y)
+			z += 2.0
+		x += 2.0
+	mi.position = Vector3(at.x, gl - lo.y - 0.3, at.y)
 	wroot.add_child(mi)
 	var cs := CollisionShape3D.new()
 	var bs := BoxShape3D.new()

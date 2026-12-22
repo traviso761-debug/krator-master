@@ -10,6 +10,9 @@ extends RefCounted
 ##   THE BARRACKS   the citadel guard's long range: a two-storey block, its parapet, its stair to the roof
 ##   THE BRIDGE     the Hmm bridge on the causeway (ground.json bridge): piers in the bed, a deck at the higher bank's height,
 ##                  its parapets
+##   THE STALLS     the souq's market stalls (laid as kind 'stall' in its open square): a timber frame, a counter at the front,
+##                  a canvas awning sloping to it, and its good on the stall's floor behind the counter as real cargo
+##                  (KratorItemCatalog.instantiate_cargo, filled to 60 % of what that floor holds: CARGO.md)
 ## Records in, nodes out: nothing here decides where a thing goes.
 const STILL_SHADER := preload("res://shaders/water_still.gdshader")
 const EsperTown := preload("res://esper/es_town.gd")
@@ -18,7 +21,9 @@ var town: RefCounted = null
 var ground: RefCounted = null
 var laid: Dictionary = {}
 var meta: Dictionary = {}
-var stats := {"mosque": 0, "mosque_piers": 0, "birkas": 0, "barracks": 0, "bridge": 0, "bridge_piers": 0, "colliders": 0}
+var stats := {"mosque": 0, "mosque_piers": 0, "birkas": 0, "barracks": 0, "bridge": 0, "bridge_piers": 0, "colliders": 0,
+	"stalls": 0, "stall_goods": 0, "stall_cargo_errors": 0}
+var stall_nodes: Array = []      # [{id, node, good, kg}] for the test
 var body: StaticBody3D = null
 
 
@@ -69,6 +74,11 @@ func build(p_town: RefCounted, p_ground: RefCounted, root: Node3D, water_root: N
 	var banco: Material = town.call("lib_mat", "earth.banco.eroded", 2.4)
 	var mb_b = EsperTown.MeshBuild.new()   # brick
 	var mb_r = EsperTown.MeshBuild.new()   # banco render (roofs, floors, copings)
+	var mb_w = EsperTown.MeshBuild.new()   # timber (the stalls' frames and counters)
+	var mb_c: Array = [EsperTown.MeshBuild.new(), EsperTown.MeshBuild.new(), EsperTown.MeshBuild.new()]   # the awnings' three dyes
+	var goods_root := Node3D.new()
+	goods_root.name = "SouqGoods"
+	root.add_child(goods_root)
 	for e_v: Variant in (laid.get("extras", []) as Array):
 		var e: Dictionary = e_v
 		match str(e.get("kind", "")):
@@ -80,8 +90,15 @@ func build(p_town: RefCounted, p_ground: RefCounted, root: Node3D, water_root: N
 				_barracks(e, mb_b, mb_r)
 			"bridge":
 				_bridge(e, mb_b, mb_r)
+			"stall":
+				_stall(e, mb_w, mb_c, goods_root)
 	town.call("_mi", root, "JabalWorksBrick", mb_b.mesh(brick))
 	town.call("_mi", root, "JabalWorksRender", mb_r.mesh(banco))
+	if stats["stalls"] > 0:
+		town.call("_mi", root, "JabalStallTimber", mb_w.mesh(town.call("lib_mat", "wood.timber", 1.6)))
+		var dyes := [Vector3(0.62, 0.16, 0.10), Vector3(0.16, 0.24, 0.52), Vector3(0.86, 0.78, 0.60)]   # madder, indigo, undyed
+		for k in 3:
+			town.call("_mi", root, "JabalStallAwning%d" % k, mb_c[k].mesh(town.call("lib_mat", "cloth.canvas", 1.2, dyes[k], 0.7)))
 
 
 func _water(water_root: Node3D, name: String, c: Vector3, w: float, d: float, ry: float) -> void:
@@ -220,3 +237,48 @@ func _bridge(e: Dictionary, mb_b, mb_r) -> void:
 		_lbox(mb_b, Vector3(o.x, bed, o.z), ry, 0, v, 0.0, wd + 0.8, 2.2, deck - 0.9 - bed)
 		stats["bridge_piers"] += 1
 	stats["bridge"] += 1
+
+
+# ------------------------------------------------------------------------------------------------------------ the stalls
+## local frame: +v the stall's front (toward the aisle), the counter across it; the awning from 2.6 m at the back to 2.2 m
+## over the counter; the good on the floor behind the counter. The counter and the back collide (the walker cannot walk
+## through a stall); the posts and the awning do not
+func _stall(e: Dictionary, mb_w, mb_c: Array, goods_root: Node3D) -> void:
+	var x := float(e["x"])
+	var z := float(e["z"])
+	var ry := float(e["ry"])
+	var w := float(e.get("w", 3.4))
+	var d := float(e.get("d", 2.4))
+	var o := Vector3(x, _foot(x, z, ry, w, d), z)
+	for u: float in [-0.5, 0.5]:
+		_lbox(mb_w, o, ry, u * (w - 0.12), -d * 0.5 + 0.06, 0.0, 0.12, 0.12, 2.6, false)
+		_lbox(mb_w, o, ry, u * (w - 0.12), d * 0.5 - 0.06, 0.0, 0.12, 0.12, 2.2, false)
+	_lbox(mb_w, o, ry, 0.0, d * 0.5 - 0.3, 0.0, w, 0.6, 0.95)                # the counter
+	_lbox(mb_w, o, ry, 0.0, -d * 0.5 + 0.04, 0.0, w, 0.08, 1.4)              # the back board
+	var tilt := atan2(0.4, d)
+	var c := cos(ry)
+	var s := sin(ry)
+	var ap := Vector3(o.x, o.y + 2.4 + 0.06, o.z)
+	var bas := Basis(Vector3.UP, ry) * Basis(Vector3.RIGHT, tilt)
+	var dye := int(hash(str(e.get("id", ""))) % 3)
+	(mb_c[dye]).box(ap, Vector3(w * 0.5 + 0.15, 0.03, sqrt(d * d + 0.16) * 0.5 + 0.2), bas)
+	stats["stalls"] += 1
+	var good := str(e.get("good", ""))
+	if good == "":
+		return
+	var cat := KratorItemCatalog.shared()
+	var bed := Vector2(w - 0.4, d - 1.0)
+	var cap := float(cat.cargo_bed_kg(good, bed, 1, 0.9))
+	if cap <= 0.0:
+		stats["stall_cargo_errors"] += 1
+		return
+	var kg := cap * 0.6
+	var node: Node3D = cat.instantiate_cargo(good, kg, "dasri", {"bed": bed, "height": 0.9})
+	if node == null or node.has_meta("cargo_error"):
+		stats["stall_cargo_errors"] += 1
+		return
+	var bv := -d * 0.5 + 0.1 + bed.y * 0.5
+	node.transform = Transform3D(Basis(Vector3.UP, ry), Vector3(o.x + bv * s, o.y, o.z + bv * c))
+	goods_root.add_child(node)
+	stats["stall_goods"] += 1
+	stall_nodes.append({"id": str(e.get("id", "")), "node": node, "good": good, "kg": kg})

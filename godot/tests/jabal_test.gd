@@ -154,6 +154,21 @@ func _check_works() -> void:
 	var water := scene.find_child("MosqueBasin", true, false) as Node3D
 	ok("the mosque's basin holds still water over its floor", water != null and water.global_position.y > g.height_at(float(mq["x"]), float(mq["z"])) - 1.5
 		and ((water as MeshInstance3D).mesh.surface_get_material(0) as ShaderMaterial) != null)
+	var want_stalls := 0
+	for e_v: Variant in (_laid()["extras"] as Array):
+		if str((e_v as Dictionary).get("kind", "")) == "stall":
+			want_stalls += 1
+	ok("the souq's %d stalls are drawn, each with its good as cargo (%d drawn, %d goods, %d cargo errors)" % [want_stalls,
+		int(st.get("works_stalls", 0)), int(st.get("works_stall_goods", 0)), int(st.get("works_stall_cargo_errors", 0))],
+		want_stalls >= 24 and int(st.get("works_stalls", 0)) == want_stalls and int(st.get("works_stall_goods", 0)) == want_stalls
+		and int(st.get("works_stall_cargo_errors", 0)) == 0)
+	var sn: Array = (scene.get("works") as RefCounted).get("stall_nodes")
+	var bare := 0
+	for r_v: Variant in sn:
+		var nd := (r_v as Dictionary)["node"] as Node3D
+		if nd.get_child_count() == 0 or nd.global_position.y < g.height_at(nd.global_position.x, nd.global_position.z) - 0.6:
+			bare += 1
+	ok("every stall's good lies on its floor, drawn (%d bare or sunk)" % bare, sn.size() > 0 and bare == 0)
 	var br := _extra("bridge")
 	var bp := Vector2(float(br["x"]), float(br["z"]))
 	var space := (scene as Node3D).get_world_3d().direct_space_state
