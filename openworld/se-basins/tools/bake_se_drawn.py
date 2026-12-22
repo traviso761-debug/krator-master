@@ -176,8 +176,9 @@ def real_grid():
     return _G
 
 
-def real_h(xs, zs):
-    """the real ground: the real grid (bilinear); the scale model's base past it (bake_strip.model_base)"""
+def real_h(xs, zs, relief=True):
+    """the real ground: the real grid (bilinear); the scale model's base past it (bake_strip.model_base); plus Ricochet's
+    relief (RELIEF below; relief=False: the model's ground alone, what the climate grid reads)"""
     xs, zs = np.asarray(xs, float).ravel(), np.asarray(zs, float).ravel()
     G = real_grid()
     fi, fj = (xs - G['x0']) / REAL_CELL, (zs - G['z0']) / REAL_CELL
@@ -191,7 +192,141 @@ def real_h(xs, zs):
         h[m] = ndimage.map_coordinates(win, [fj[m] - j0, fi[m] - i0], order=1, mode='nearest')
     if (~m).any():
         h[~m] = BS.model_base(xs[~m], zs[~m])
+    if relief and '--no-relief' not in sys.argv:
+        h += relief_real(xs, zs)
     return h
+
+
+# -------------------------------------------------------------------------------------------------------- Ricochet's relief
+# RICOCHET PEAKS AS A RANGE (the owner, 2026-12-21: "make ricochet peaks an actual region of peaks and valleys/depressions -
+# like twins set up but even more rugged"). The scale model draws Ricochet as one smooth upland (2 km pixels, bicubic: at 1:20
+# a pixel is 100 drawn metres, and the height version divides its relief by sqrt(K)), so the drawn region read as a plain with
+# five craters in it. As the Twins' relief is the Catch-Bowl range laid on the model's ground (godot/xanadu/xa_twins.gd), this
+# is a range laid on Ricochet's: designed in drawn metres on the model's pixels (one px = 100 drawn m), carried to real metres
+# by the height version (x sqrt(K): version c is linear over BASE), and added to the real ground every drawn cell averages, so
+# the tiles, the wide layer, the lakes and the rivers all see it and the region joins Greater Xanadu with it baked in.
+#   - peaks: a ridged multifractal (gradient noise, quintic, domain-warped), sharpened, RELIEF['peak'] drawn metres at most:
+#     knife ridges and horns 1.5-3 km apart, spurs and gullies down to 130 m;
+#   - depressions: closed basins where a second low field is high: floors RELIEF['basin'] metres under the model's ground,
+#     ringed by the peaks (which fall away inside them), so each is a bowl with no outlet (dry: the bake fills only the
+#     model's own water);
+#   - zero where it must not move the ground: past the polygon (eased in over RELIEF['edge'] px), round every station's pin
+#     (their page grounds and dy ring: flat to RELIEF['st'][0] px, full by [1]), round the model's water and rivers.
+RELIEF = {'region': 'ricochetpeaks', 'peak': 640.0, 'basin': 240.0, 'edge': 10.0, 'st': [5.0, 12.0], 'water': [2.0, 7.0],
+          'river': [1.5, 5.0], 'cell_px': 0.5, 'v': 1}
+_R = {}
+
+
+def _grad_noise(x, y, seed):
+    """2D gradient noise, quintic fade, about -0.7..0.7 (numpy; a hashed gradient per lattice point)"""
+    ix, iy = np.floor(x), np.floor(y)
+    fx, fy = x - ix, y - iy
+    ix, iy = ix.astype(np.int64), iy.astype(np.int64)
+
+    def g(i, j, dx, dy):
+        h = (i * 374761393 + j * 668265263 + seed * 2246822519) & 0xFFFFFFFF
+        h = ((h ^ (h >> 13)) * 1274126177) & 0xFFFFFFFF
+        a = (h & 0xFFFF) / 65536.0 * 2.0 * math.pi
+        return np.cos(a) * dx + np.sin(a) * dy
+
+    u = fx * fx * fx * (fx * (fx * 6.0 - 15.0) + 10.0)
+    v = fy * fy * fy * (fy * (fy * 6.0 - 15.0) + 10.0)
+    n00, n10 = g(ix, iy, fx, fy), g(ix + 1, iy, fx - 1.0, fy)
+    n01, n11 = g(ix, iy + 1, fx, fy - 1.0), g(ix + 1, iy + 1, fx - 1.0, fy - 1.0)
+    return (n00 + (n10 - n00) * u) + ((n01 + (n11 - n01) * u) - (n00 + (n10 - n00) * u)) * v
+
+
+def _smooth(a, b, x):
+    t = np.clip((x - a) / (b - a), 0.0, 1.0)
+    return t * t * (3.0 - 2.0 * t)
+
+
+def relief_drawn(px, py):
+    """the range in drawn metres at scale-model px (unmasked)"""
+    wx = px + 7.0 * _grad_noise(px / 22.0, py / 22.0, 11)
+    wy = py + 7.0 * _grad_noise(px / 22.0 + 5.3, py / 22.0 + 1.7, 12)
+    r = np.zeros(np.shape(px))
+    wgt = np.ones(np.shape(px))
+    amp, tot = 1.0, 0.0
+    for o, lam in enumerate((26.0, 12.0, 5.6, 2.6, 1.3)):
+        n = 1.0 - np.abs(_grad_noise(wx / lam, wy / lam, 31 + o) * 1.4)
+        n = np.clip(n, 0.0, 1.0) ** 2
+        n = n * wgt
+        wgt = np.clip(n * 1.6, 0.0, 1.0)
+        r += n * amp
+        tot += amp
+        amp *= 0.52
+    r = r / tot
+    # massifs: a 6 km field lifts some groups of peaks and lowers others, so the range has high cores and lower saddles
+    env = 0.5 + 0.5 * _smooth(-0.35, 0.35, _grad_noise(px / 60.0, py / 60.0, 53))
+    peaks = RELIEF['peak'] * env * np.clip(r * 1.35, 0.0, 1.0) ** 1.7
+    b = _grad_noise(px / 30.0, py / 30.0, 47) + 0.35 * _grad_noise(px / 11.0, py / 11.0, 48)
+    bowl = _smooth(0.18, 0.42, b)
+    return peaks * (1.0 - 0.85 * bowl) - RELIEF['basin'] * bowl
+
+
+def relief_mask():
+    """the relief's weight on a RELIEF['cell_px'] raster over Ricochet's box: the polygon's inside eased in, holes round the
+    stations, the model's water and its rivers"""
+    if 'm' in _R:
+        return _R
+    P = polygons()[RELIEF['region']]
+    pa = np.array(P, float)
+    c = RELIEF['cell_px']
+    x0, y0 = pa.min(0) - 2.0
+    x1, y1 = pa.max(0) + 2.0
+    xs = np.arange(x0, x1 + c, c)
+    ys = np.arange(y0, y1 + c, c)
+    PX, PY = np.meshgrid(xs, ys)
+    inside = point_in(P, PX, PY)
+    w = _smooth(0.0, RELIEF['edge'], ndimage.distance_transform_edt(inside) * c)
+    S = json.load(open(STATIONS_JSON, encoding='utf-8'))['stations']
+    for s in S.values():
+        d = np.hypot(PX - s['px'][0], PY - s['px'][1])
+        w *= _smooth(RELIEF['st'][0], RELIEF['st'][1], d)
+    M_ = model_water()
+    ins = M_['inside']
+    jy0, jy1 = int(max(0, math.floor(y0))), int(min(ins.shape[0] - 1, math.ceil(y1)))
+    jx0, jx1 = int(max(0, math.floor(x0))), int(min(ins.shape[1] - 1, math.ceil(x1)))
+    wet = ndimage.map_coordinates(ins[jy0:jy1 + 1, jx0:jx1 + 1].astype(np.float32), [PY - jy0, PX - jx0], order=0,
+                                  mode='constant', cval=0.0) > 0.5
+    if wet.any():
+        w *= _smooth(RELIEF['water'][0], RELIEF['water'][1], ndimage.distance_transform_edt(~wet) * c)
+    riv = np.zeros(PX.shape, bool)
+    for r in M_['rivers']:
+        p = np.array(r['pts'], float)
+        if len(p) < 2:
+            continue
+        qx, qy = XG.ORIGIN_PX[0] + p[:, 0] / XG.M, XG.ORIGIN_PX[1] + p[:, 1] / XG.M
+        for k in range(len(p) - 1):
+            n = int(max(2, math.ceil(math.hypot(qx[k + 1] - qx[k], qy[k + 1] - qy[k]) / (c * 0.5))))
+            f = np.linspace(0.0, 1.0, n)
+            gi = np.round((qx[k] + (qx[k + 1] - qx[k]) * f - x0) / c).astype(int)
+            gj = np.round((qy[k] + (qy[k + 1] - qy[k]) * f - y0) / c).astype(int)
+            ok = (gi >= 0) & (gj >= 0) & (gi < PX.shape[1]) & (gj < PX.shape[0])
+            riv[gj[ok], gi[ok]] = True
+    if riv.any():
+        w *= _smooth(RELIEF['river'][0], RELIEF['river'][1], ndimage.distance_transform_edt(~riv) * c)
+    _R.update(m=w.astype(np.float32), x0=float(x0), y0=float(y0), c=c, wet=int(wet.sum()), riv=int(riv.sum()))
+    return _R
+
+
+def relief_real(xs, zs):
+    """Ricochet's relief at real points, real metres (zero past its box)"""
+    px = XG.ORIGIN_PX[0] + np.asarray(xs, float) / XG.M
+    py = XG.ORIGIN_PX[1] + np.asarray(zs, float) / XG.M
+    R = relief_mask()
+    fi, fj = (px - R['x0']) / R['c'], (py - R['y0']) / R['c']
+    ny, nx = R['m'].shape
+    out = np.zeros(px.shape)
+    m = (fi >= 0) & (fj >= 0) & (fi <= nx - 1) & (fj <= ny - 1)
+    if m.any():
+        w = ndimage.map_coordinates(R['m'], [fj[m], fi[m]], order=1, mode='nearest')
+        k = w > 1e-4
+        if k.any():
+            idx = np.nonzero(m)[0][k]
+            out[idx] = w[k] * relief_drawn(px[idx], py[idx]) * math.sqrt(K)
+    return out
 
 
 BS.real_h = real_h                      # drawn_real_h averages this ground
@@ -232,7 +367,7 @@ def clim_grid():
         nx = int(round((box[2] - box[0]) / CLIM_CELL)) + 1
         nz = int(round((box[3] - box[1]) / CLIM_CELL)) + 1
         X, Z = np.meshgrid(box[0] + np.arange(nx) * CLIM_CELL, box[1] + np.arange(nz) * CLIM_CELL)
-        H = real_h(X, Z).reshape(X.shape)
+        H = real_h(X, Z, relief=False).reshape(X.shape)
         pal = XG.PALETTE
         XG.PALETTE = PALETTE
         try:
@@ -549,6 +684,7 @@ def write_index(W, tr):
                       'y metres above sea level, drawn by height version c about Lake Erehwon' % XG.ORIGIN_PX,
              'world': {'k': K, 'lens': BS.ADOPTED_LENS, 'held': [], 'anchor': 'Erehwon'},
              'origin_px': list(XG.ORIGIN_PX), 'm_per_px': XG.M, 'h_range': [XG.H_LO, XG.H_HI],
+             'relief': dict(RELIEF, on='--no-relief' not in sys.argv),
              'tile': {'size': TILE, 'cell': TCELL, 'n': int(round(TILE / TCELL)) + 1, 'clim_cell': CCELL,
                       'clim_n': int(round(TILE / CCELL)) + 1, 'i': [i0, i1], 'j': [j0, j1],
                       'list': [[i, j] for i, j in done], 'terraces': False},
@@ -657,6 +793,18 @@ def main(argv):
             if a.startswith('--tiles='):
                 s, e = a.split('=')[1].split(':')
                 todo = todo[int(s):int(e)]
+        for a in argv:
+            if a.startswith('--redo='):
+                ox, oz = outline(W, P[a.split('=')[1]])
+                ri0, ri1 = int(math.floor((ox.min() - MARGIN) / TILE)), int(math.floor((ox.max() + MARGIN) / TILE))
+                rj0, rj1 = int(math.floor((oz.min() - MARGIN) / TILE)), int(math.floor((oz.max() + MARGIN) / TILE))
+                todo = [t for t in todo if ri0 <= t[0] <= ri1 and rj0 <= t[1] <= rj1]
+                for t in todo:
+                    for suf in 'hcw':
+                        f = os.path.join(OUT, 'tiles', 't_%d_%d_%s.z' % (t[0], t[1], suf))
+                        if os.path.exists(f):
+                            os.replace(f, f + '.old')
+                print('redo %s: %d tiles' % (a.split('=')[1], len(todo)), flush=True)
         todo = [t for t in todo if not os.path.exists(os.path.join(OUT, 'tiles', 't_%d_%d_w.z' % t))]
         print('tiles to bake: %d' % len(todo), flush=True)
         for k, (i, j) in enumerate(todo):
