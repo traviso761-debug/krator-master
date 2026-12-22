@@ -215,12 +215,22 @@ The places that were built before the expansion was drawn, at their pins in the 
 - **Exports:** `godot/tools/export_gx_sites_godot.py` (Ranger HQ, Hub 01).
 - **Test:** `godot/tests/xanadu_placed_sites_test.gd` (headless, `--drawn --no-grass --start=28465,-38607`).
 - **Shots:** a batch job takes `"placed_site": "<key>"`, its eye and target then in that place's frame.
-- **Results (2026-12-22):** the test passes 71 of 71. Headless build times: Mantis 52 s, Esper 25 s, Solta 7 s, the Estates
-  5 s, Ranger HQ 2 s, all on a worker; Esper's sim starts in 15 s on the main thread, a hitch to spread out. The mount's
-  setup adds 24 s to the region's load.
+- **Streams.** No camp is put within 2 m of a stream's edge. The drawn river `gxse.river.-14.-7.0` ran corner to corner
+  through Esper; the mount bends it round the town's west and south sides (`ESPER_RIVER`, `_bend_river`).
+- **Results (2026-12-22):** the test passes 81 of 81. Headless build times over two runs: Mantis 41 to 52 s, Esper 19 to 25 s,
+  Solta 5 to 7 s, the Estates 5 to 6 s, Ranger HQ 1 to 2 s, all on a worker; Esper's sim starts in 10 to 15 s on the main
+  thread, a hitch to spread out. The mount's setup adds 14 to 24 s to the region's load.
 - **Memory.** The drawn region with Mantis mounted takes 9 to 13 GB. Run one such job at a time: two together, or one beside the
   gallery app, run a 16 GB machine out of memory. A shot batch frees the places its last eye left behind (`mount_now`).
 - **Esper's test failures that are older than this work** (same checks, same figures on the base commit): `esper_kamal` 3,
   `esper_dead` 1, `esper_sim_audit` 1 (walking 16.2% of the day against 15%), `esper_fight` 1 (clock cap 20, not 1).
 - **Not placed:** Parabola (Ruinsgate replaces it), Jabal, Eidolon, Ruinsgate (gx-new-settlements); Solta's salt lake, quarry
   and loading yard (they lie past its cut).
+- **Look issues (RTX shots, 2026-12-22).**
+  - Solta's paving breaks into straight-edged wedges at some junctions; its own scene shows the same, so the fault is the
+    town's or the shared street builder's. Solta was built as a desert town and here stands in grass and woodland (flora zoning).
+  - The expansion's rivers have no cut bed and read as flat, pale, streaky ribbons: `carve_rivers` takes only `xd.river.` ids.
+  - Mantis's lake has straight banks, and its wall a sharp corner on the lake side (the town's own plan).
+  - No path through the grass at Esper's north gate or Ranger HQ's gate.
+  - The nine outlaw camps repeat one layout (a wagon touches the long shelter) and the ten wayhouses another; the bothies are
+    plain stone boxes, the last cairn shares the tent camp's look, and trees crowd some camps.
