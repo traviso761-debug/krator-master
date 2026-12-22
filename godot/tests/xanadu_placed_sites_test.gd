@@ -238,6 +238,13 @@ func _built(S: Dictionary, ms: int) -> void:
 			var p: Dictionary = p_v
 			bad += int(absf(_hs(o + Vector2(float(p["x"]), float(p["z"]))) - float(S["lift"]) - float(p["y"])) > 0.4)
 		ok("%s: its pieces stand on its pad" % key, bad == 0, "%d of %d off" % [bad, pcs.size()])
+		var gone := 0          # drawn parts that go at a distance and are not furniture: the HQ's walls did
+		var far_n := 0
+		for gi: Node in nd.find_children("*", "GeometryInstance3D", true, false):
+			if (gi as GeometryInstance3D).visibility_range_end > 0.0:
+				far_n += 1
+				gone += 0 if str(gi.name).begins_with("furniture") else 1
+		ok("%s: its buildings are drawn from afar" % key, gone == 0 and (key != "ranger_hq" or far_n > 20), "%d hidden, %d of furniture" % [gone, far_n - gone])
 		ok("%s: it draws and it is solid" % key, nd.find_children("*", "GeometryInstance3D", true, false).size() > 20 and nd.get_node("SiteCollision").get_child_count() > 3)
 	var labels := nd.find_children("*", "Label3D", true, false).size()
 	ok("%s: no lettering on it" % key, labels == 0, str(labels))

@@ -52,6 +52,7 @@ const SITES := [
 	{"key": "hub01", "name": "", "pin": "settlement:sodpa02bfv", "kind": "glb", "disc": 1850.0, "ease": 800.0, "half": 2704.0,
 		"mask_cell": 32.0, "bias": 40.0, "hidden": true, "mount_r": 9000.0, "drop_r": 13000.0},
 ]
+const FURNITURE_FAR := 320.0          # an exported site's furniture is drawn this near its middle (m)
 const QAHT_PIN := "camp:BF-05.qaht"
 const CAMP_R := 26.0             # a camp's level pad, eased out by CAMP_EASE
 const CAMP_EASE := 46.0
@@ -974,13 +975,10 @@ func _build_glb(S: Dictionary, nd: Node3D) -> bool:
 		var rep := KratorMultikitCity._upgrade_kit_scene_materials(scene, st, [repo + "/settlements/yuni/tex", repo + "/kits/catalog/tex"], repo, "yuni")
 		S["materials"] = {"replaced": rep.get("replaced"), "unmatched": rep.get("unmatched")}
 		_linear_colours(scene)
-	for n: Node in scene.find_children("*", "GeometryInstance3D", true, false):
-		var gi := n as GeometryInstance3D
-		var mesh: Mesh = (gi as MeshInstance3D).mesh if gi is MeshInstance3D else ((gi as MultiMeshInstance3D).multimesh.mesh if gi is MultiMeshInstance3D and (gi as MultiMeshInstance3D).multimesh != null else null)
-		if mesh != null and mesh.get_aabb().get_longest_axis_size() < 2.0:
-			gi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			gi.visibility_range_end = 260.0
-			gi.visibility_range_end_margin = 20.0
+	# the furniture goes at a distance; the buildings never do (their walls are scaled copies of a 1 m block, so a mesh's own size says nothing)
+	for n: Node in scene.find_children("furniture*", "GeometryInstance3D", true, false):
+		(n as GeometryInstance3D).visibility_range_end = FURNITURE_FAR
+		(n as GeometryInstance3D).visibility_range_end_margin = 20.0
 	var body := StaticBody3D.new()
 	body.name = "SiteCollision"
 	nd.add_child(body)
