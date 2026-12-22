@@ -75,7 +75,8 @@ def load(sub, meshes, binf):
         X = np.linalg.inv(rests[mi['mover']]) @ M(mi['xf'])
         for s in meshes[mi['mesh']]:
             nm = s['mat'] or mi['path'].split('/')[-1]
-            if FX.search(nm) or FX.search(mi['path'].split('/')[-1]) or s['alpha']:
+            leaf = mi['path'].split('/')[-1]        # a node named after the piece says nothing (a kiln_fire_watch is no fire)
+            if FX.search(nm if s['mat'] else '') or (leaf != sub['id'] and FX.search(leaf)) or s['alpha']:
                 continue
             V = np.frombuffer(binf, '<f4', s['nv'] * 3, s['v']).reshape(-1, 3).astype(float)
             I = np.frombuffer(binf, '<i4', s['ni'], s['i']).reshape(-1, 3)
