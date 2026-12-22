@@ -179,6 +179,66 @@ func _audit() -> void:
 				if absf(n4.global_position.y - float(region.call("height_at", sc4.x, sc4.z))) > SEAT_TOL:
 					loom_off += 1
 			print("  the Loom's pieces off the drawn ground: %d" % loom_off)
+		# the Siphon Pits' and the Slabfields' landforms (sb_landforms.gd): each stands where its recipe puts it. A slab's
+		# raised edge over its foot by at least half its lift; a maar's crest over its floor by half its walls' height (a maar
+		# holding a region lake: its crest over the lake). Negative: the same reads with the slab's sides swapped fall, and a
+		# maar's "floor" read 3 rims off is not under its ring
+		var LF: Dictionary = (load("res://se_basins/sb_sites.gd") as GDScript).get_script_constant_map()["LANDFORMS"]
+		var lf_bad: Array = []
+		var lf_neg := 0
+		var lf_n := 0
+		for sid_lf: String in LF.keys():
+			var fr: Dictionary = (sites.get("frames") as Dictionary).get(sid_lf, {})
+			if fr.is_empty():
+				lf_bad.append(sid_lf + " no frame")
+				continue
+			var b4: Vector4 = fr["box"]
+			var cc: Vector2 = (fr["origin"] as Vector2) + Vector2(0.5 * (b4.x + b4.z), 0.5 * (b4.y + b4.w))
+			var ang := deg_to_rad(float(LF[sid_lf].get("deg", 0.0)))
+			var ax := Vector2(cos(ang), sin(ang))
+			var az := Vector2(-sin(ang), cos(ang))
+			for P: Dictionary in LF[sid_lf]["parts"]:
+				lf_n += 1
+				if P["kind"] == "slab":
+					var sg: float = P.get("dir", 1.0)
+					var u0: float = P["at"][0]
+					var ev: float = P["at"][1]
+					var top := cc + ax * u0 + az * (ev - sg * 25.0)
+					var foot := cc + ax * u0 + az * (ev + sg * (float(P["face"]) + 30.0))
+					var rise := float(region.call("height_at", top.x, top.y)) - float(region.call("height_at", foot.x, foot.y))
+					if rise < 0.5 * float(P["lift"]):
+						lf_bad.append("%s slab rises %.0f of %.0f" % [sid_lf, rise, float(P["lift"])])
+					var top2 := cc + ax * u0 + az * (ev + sg * (float(P["face"]) + 30.0))
+					var foot2 := cc + ax * u0 + az * (ev - sg * 25.0)
+					if float(region.call("height_at", top2.x, top2.y)) - float(region.call("height_at", foot2.x, foot2.y)) < 0.0:
+						lf_neg += 1
+				else:
+					var mc := cc + ax * float(P["at"][0]) + az * float(P["at"][1])
+					var hf := float(region.call("height_at", mc.x, mc.y))
+					var lk: Dictionary = region.call("lake_at", mc.x, mc.y)
+					if not lk.is_empty():
+						hf = maxf(hf, float(lk["level"]))
+					var crest := -INF
+					var far_lo := INF
+					var far_c := mc + Vector2(3.0 * float(P["rim"]), 0.0)
+					var crest_far := -INF
+					for q_i: int in 24:
+						var aq := TAU * float(q_i) / 24.0
+						var rq := mc + Vector2(cos(aq), sin(aq)) * float(P["rim"])
+						crest = maxf(crest, float(region.call("height_at", rq.x, rq.y)))
+						var rf := far_c + Vector2(cos(aq), sin(aq)) * float(P["rim"])
+						crest_far = maxf(crest_far, float(region.call("height_at", rf.x, rf.y)))
+					far_lo = float(region.call("height_at", far_c.x, far_c.y))
+					var want := 0.5 * (float(P["rim_h"]) + (float(P["depth"]) if lk.is_empty() else 0.0))
+					if crest - hf < want:
+						lf_bad.append("%s maar crest %.0f over its floor, wants %.0f" % [sid_lf, crest - hf, want])
+					if crest_far - far_lo < want:
+						lf_neg += 1
+		print("  landforms: %s" % str(sites.get("laid")))
+		ok("the Siphon Pits' and the Slabfields' landforms stand on the drawn ground (%d parts at %d stations)" % [lf_n, LF.size()],
+			lf_bad.is_empty() and lf_n >= 14, str(lf_bad))
+		ok("negative: read the other way round (a slab's sides swapped, a maar 3 rims off), they do not", lf_neg >= lf_n - 2,
+			"%d of %d" % [lf_neg, lf_n])
 		var rs_n := int(((sites.call("report") as Dictionary)["placed"] as Dictionary).get("reseated", 0))
 		ok("the pieces at the pages' heights are re-seated on the drawn ground (%d moved), and 90%% now stand on it" % rs_n, rs_n > 0 and frac >= 0.9, "%.3f" % frac)
 

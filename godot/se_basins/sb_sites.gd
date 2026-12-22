@@ -31,6 +31,48 @@ const SEAT_TOL := 2.5                  # metres: a piece this near the drawn gro
 ## stations whose page ground is laid into the drawn ground before their builder runs (_lay_ground): the Loom's slot canyon
 ## (a 120 m floor 180 m under its mesa, benches at 90 m) that its cable spans and stryders hang in. -> [cell, ease] metres
 const LAY_GROUND := {"loom": [8.0, 80.0]}
+## THE LANDFORMS (sb_landforms.gd; the owner's references, 2026-12-22): each station's landform at the open world's scale,
+## cut and filled round its centre before its builder runs. Frame: u along `deg`, v across it, metres from the box's centre.
+## slab: at [u0, the raised edge's v], dir (+1: the scarp faces +v), len, back, lift, face, moat, moat_w, talus, mesa.
+## maar: at [u, v], floor, rim (radii), rim_h, depth, gullies, gully, steps, breach [deg, half-width], cone [u, v, r, h]
+const LANDFORMS := {
+	"pitfloor": {"name": "the pit: a maar with a cinder cone on its floor", "deg": 20.0, "parts": [
+		{"kind": "maar", "at": [0.0, 0.0], "floor": 420.0, "rim": 600.0, "rim_h": 40.0, "depth": 150.0, "gullies": 30, "gully": 14.0,
+			"cone": [-250.0, 180.0, 110.0, 45.0], "seed": 3.0}]},
+	"terraces": {"name": "travertine benches down a pit's east side", "deg": 0.0, "parts": [
+		{"kind": "maar", "at": [-480.0, 0.0], "floor": 170.0, "rim": 780.0, "rim_h": 30.0, "depth": 120.0, "steps": 6, "gullies": 18,
+			"gully": 3.0, "seed": 5.0}]},
+	"scarp": {"name": "a fault step: a fluted mesa wall over the tollhouse", "deg": -15.0, "parts": [
+		{"kind": "slab", "at": [0.0, 300.0], "dir": -1.0, "len": 3200.0, "back": 1400.0, "lift": 220.0, "face": 40.0, "talus": 0.15,
+			"mesa": true, "seed": 7.0}]},
+	"polynya": {"name": "a crater lake's maar", "deg": 0.0, "parts": [
+		{"kind": "maar", "at": [0.0, 0.0], "floor": 380.0, "rim": 560.0, "rim_h": 35.0, "depth": 60.0, "gullies": 22, "gully": 9.0,
+			"seed": 11.0}]},
+	"gjar-siphon-hinge": {"name": "twin maars on the hinge", "deg": 10.0, "parts": [
+		{"kind": "maar", "at": [-270.0, 0.0], "floor": 160.0, "rim": 260.0, "rim_h": 25.0, "depth": 70.0, "gullies": 18, "seed": 13.0},
+		{"kind": "maar", "at": [300.0, 80.0], "floor": 140.0, "rim": 230.0, "rim_h": 22.0, "depth": 60.0, "gullies": 16, "seed": 17.0}]},
+	"foot": {"name": "the foot of a tilted block's scarp", "deg": 30.0, "parts": [
+		{"kind": "slab", "at": [0.0, 340.0], "dir": -1.0, "len": 3000.0, "back": 1100.0, "lift": 260.0, "face": 35.0, "moat": 25.0,
+			"moat_w": 120.0, "talus": 0.14, "seed": 19.0}]},
+	"leaner": {"name": "the back of a tilted block, its scarp beyond", "deg": -40.0, "parts": [
+		{"kind": "slab", "at": [0.0, 700.0], "dir": 1.0, "len": 2800.0, "back": 1500.0, "lift": 280.0, "face": 35.0, "moat": 30.0,
+			"moat_w": 150.0, "seed": 23.0}]},
+	"halves": {"name": "one block split and slid apart (Hi'iaka)", "deg": 70.0, "parts": [
+		{"kind": "slab", "at": [-450.0, -330.0], "dir": 1.0, "len": 2400.0, "back": 1000.0, "lift": 230.0, "face": 35.0, "moat": 20.0,
+			"moat_w": 100.0, "seed": 29.0},
+		{"kind": "slab", "at": [450.0, 330.0], "dir": -1.0, "len": 2200.0, "back": 900.0, "lift": 200.0, "face": 35.0, "moat": 20.0,
+			"moat_w": 100.0, "seed": 31.0}]},
+	"siphon-breach": {"name": "a maar breached through its wall", "deg": 0.0, "parts": [
+		{"kind": "maar", "at": [0.0, 0.0], "floor": 300.0, "rim": 470.0, "rim_h": 35.0, "depth": 110.0, "gullies": 26, "gully": 12.0,
+			"breach": [0.0, 22.0], "seed": 37.0}]},
+	"warp-head": {"name": "an amphitheatre open to the south", "deg": 0.0, "parts": [
+		{"kind": "maar", "at": [0.0, -150.0], "floor": 260.0, "rim": 520.0, "rim_h": 20.0, "depth": 160.0, "gullies": 34, "gully": 18.0,
+			"breach": [90.0, 55.0], "seed": 41.0}]},
+	"relay-corridor": {"name": "a relay ramp between two offset blocks", "deg": -25.0, "parts": [
+		{"kind": "slab", "at": [-700.0, -420.0], "dir": 1.0, "len": 2600.0, "back": 1000.0, "lift": 200.0, "face": 35.0, "seed": 43.0},
+		{"kind": "slab", "at": [700.0, 420.0], "dir": -1.0, "len": 2600.0, "back": 1000.0, "lift": 220.0, "face": 35.0, "seed": 47.0}]},
+}
+const SbLandforms := preload("res://se_basins/sb_landforms.gd")
 const DY_RING := [120.0, 220.0]        # the ring dy is measured on, metres from the box's centre
 const TB_SHARED := ["_flora_protos", "_flora_mats", "_pbr_mats", "_tex_cache"]
 const RP_SHARED := ["_tex_cache", "_tex_sets", "_mats", "_kit_mat_cache", "_yuni_kit", "_postapoc_kit", "_tents_kit", "_flora_protos",
@@ -173,6 +215,13 @@ func place(p_region: RefCounted, only: Array = [], cam: Camera3D = null, hazard_
 		smp.core_box = F["box"]
 		if LAY_GROUND.has(sid):
 			_lay_ground(sid, o, dy, F["box"])
+		elif LANDFORMS.has(sid) and region.has_method("add_shape"):
+			var bx4: Vector4 = F["box"]
+			var lf := SbLandforms.plan(region, sid, o + Vector2(0.5 * (bx4.x + bx4.z), 0.5 * (bx4.y + bx4.w)), LANDFORMS[sid])
+			region.call("add_shape", lf["shape"])
+			laid[sid] = lf["summary"]
+			notes.append("%s: %s (lift %.0f m, cut %.0f m)" % [sid, LANDFORMS[sid]["name"], float(lf["summary"]["highest_lift"]),
+				float(lf["summary"]["deepest_cut"])])
 		var empty := Node3D.new()
 		empty.name = "EmptyPage"
 		look.add_child(empty)
