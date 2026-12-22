@@ -102,6 +102,12 @@ uniform float desert_variety = 1.0;
 // desert pavement, drifts and rust while the wet Vale keeps the site's own (0: off, every scene but Greater Xanadu)
 uniform float desert_arid = 0.0;
 uniform vec2 desert_arid_mm = vec2(420.0, 160.0);
+// DESERT VARNISH (2026-12-21, the SE wall's and the Gate's faces drew as smooth pale strata): a dry land's rock faces darken
+// under the manganese and iron skin they grow, in streaks down the face. On the faces only, by desert_arid's own dryness
+// (never desert_variety's), so a wet region's faces are as they were. The bake's lithology is on a 1 km grid whose slopes never
+// reach its dark-face class
+uniform vec3 desert_varnish = vec3(0.07, 0.05, 0.04);
+uniform float desert_varnish_k = 0.72;
 // the puna (the climate pass): its tussock gold and straw, the dark soil and rubble between the clumps, linear
 uniform vec3 puna_gold = vec3(0.46, 0.27, 0.035);
 uniform vec3 puna_straw = vec3(0.60, 0.46, 0.11);
@@ -350,8 +356,10 @@ void fragment() {
 	float drift = 0.0;
 	float ruddy = 0.0;
 	float dvar = desert_variety;
+	float arid_k = 0.0;
 	if (desert_arid > 0.0 && v_clim.x > 0.0005) {   // a cell with no climate (rain byte 0, or -1 past the rings) is not a desert
-		dvar = max(dvar, desert_arid * smoothstep(desert_arid_mm.x / 4080.0, desert_arid_mm.y / 4080.0, v_clim.x));
+		arid_k = desert_arid * smoothstep(desert_arid_mm.x / 4080.0, desert_arid_mm.y / 4080.0, v_clim.x);
+		dvar = max(dvar, arid_k);
 	}
 	if (dvar != 0.0) {
 		float m2 = vn(v_w.xz * 0.0011 + vec2(17.0, 5.0)) * 0.6 + vn(v_w.xz * 0.0062 + vec2(3.0, 41.0)) * 0.4;
@@ -481,6 +489,16 @@ vec2 forest_tilt = vec2(0.0);
 			vec2 fq = vec2(dot(v_w.xz, ht), v_w.y);
 			float fm = 0.6 * vn(fq * vec2(0.017, 0.026) + vec2(3.1, 8.3)) + 0.4 * vn(fq * vec2(0.07, 0.11) + vec2(9.7, 1.9));
 			rockc *= mix(1.0, 0.76 + 0.48 * fm, smoothstep(0.3, 0.8, face_w));
+		}
+		if (arid_k > 0.0 && desert_varnish_k > 0.0) {
+			// the varnish's streaks: narrow across the face, long down it, and a patchier wash over the whole wall
+			vec2 vh = v_n.xz;
+			float vl = length(vh);
+			vec2 vt = vl > 1.0e-3 ? vec2(-vh.y, vh.x) / vl : vec2(1.0, 0.0);
+			float across = dot(v_w.xz, vt);
+			float st = 0.65 * vn(vec2(across * 0.11, v_w.y * 0.006) + vec2(7.0, 13.0)) + 0.35 * vn(vec2(across * 0.035, v_w.y * 0.002) + vec2(2.0, 5.0));
+			float vk = arid_k * desert_varnish_k * smoothstep(0.2, 0.7, face_w) * smoothstep(0.25, 0.6, st);
+			rockc = mix(rockc, desert_varnish * rgrain, vk);
 		}
 		if (strata_k > 0.001 && strata_k * smoothstep(0.15, 0.6, face_w) > 0.0) {
 			// THE STRATA: the bed's place along its block's bedding (y + g . xz), wavering a little; each bed its own shade, a

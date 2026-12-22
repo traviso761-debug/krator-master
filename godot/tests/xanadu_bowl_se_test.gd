@@ -16,6 +16,7 @@ extends SceneTree
 ##   - every near boulder of the stations (the felsenmeer) sits in the drawn ground, none floating (negative: each lifted 2 m)
 ##   - every settlement, camp and trail-station pin of the plan lies on baked ground
 
+const KRand := preload("res://tests/rand/krand.gd")
 const SEAT_TOL := 1.6
 const N_STATIONS := 17
 
@@ -266,8 +267,61 @@ func _audit(region: RefCounted, bs: Node) -> void:
 		if not have.has(t) or not is_finite(_h_sphere(region, float(dr[0]), float(dr[1]))):
 			off.append(pid)
 	ok("every pin of the plan lies on baked ground", n_pin >= 30 and off.is_empty(), "%d pins, off %s" % [n_pin, str(off)])
+	_steppe(region)
 	for nt: Variant in bs.get("notes"):
 		print("  note: ", nt)
+
+
+## 7. THE STEPPE (xanadu/xa_flora.gd zones, STEPPE_MM; xanadu/xa_sampler.gd grass_cell_dens): the Gatehouse's cool dry country
+## (about 320 mm, 10 C) thins its trees and takes no hot-country plant; the Bowl's floor (912 mm, 24 C) is as it was. The negative
+## turns the steppe off at the same points
+func _tree_tally(fl: Node, c: Vector2, on: bool) -> Dictionary:
+	fl.set("steppe_on", on)
+	var n := 0
+	var hot := 0
+	var hot_list: Array = fl.get("HOT_DRY")
+	for j in range(-30, 31):
+		for i in range(-30, 31):
+			var x := c.x + float(i) * 12.0
+			var z := c.y + float(j) * 12.0
+			var hh: int = KRand.cell(9001, i, j)
+			var sp := str(fl.call("_tree_species", x, z, float(scene.get("region").call("height_at", x, z)),
+				KRand.unit(hh), KRand.unit(KRand.mix32(hh + 1))))
+			if sp != "":
+				n += 1
+				if hot_list.has(sp):
+					hot += 1
+	fl.set("steppe_on", true)
+	return {"n": n, "hot": hot}
+
+
+func _steppe(region: RefCounted) -> void:
+	var fl: Node = scene.get("flora")
+	if fl == null:
+		ok("the steppe: the flora is up", false)
+		return
+	var gate := Vector2(61961.0, -31739.0)
+	var bowl := Vector2(31125.0, -39588.0)
+	var zg: Dictionary = fl.call("zones", gate.x, gate.y, float(region.call("height_at", gate.x, gate.y)))
+	var zb: Dictionary = fl.call("zones", bowl.x, bowl.y, float(region.call("height_at", bowl.x, bowl.y)))
+	ok("the steppe: the Gatehouse is cool steppe, the Bowl's floor is not", float(zg.get("cold_steppe", 0.0)) > 0.5 and float(zb.get("steppe", 1.0)) == 0.0,
+		"gate steppe %.2f cold %.2f (rain %.0f, %.1f C); bowl steppe %.2f (rain %.0f)" % [float(zg.get("steppe", 0.0)),
+		float(zg.get("cold_steppe", 0.0)), float(zg.get("rain", 0.0)), float(zg.get("temp", 0.0)), float(zb.get("steppe", 1.0)), float(zb.get("rain", 0.0))])
+	var g_on := _tree_tally(fl, gate, true)
+	var g_off := _tree_tally(fl, gate, false)
+	var b_on := _tree_tally(fl, bowl, true)
+	var b_off := _tree_tally(fl, bowl, false)
+	# a hot-country plant may stand where a pass before the country's own chose it (a town's garden): at most 2 % of the trees
+	ok("the steppe: the Gatehouse's trees thinned, its hot-country plants gone", int(g_on["hot"]) * 50 <= int(g_on["n"]) and int(g_on["n"]) * 2 < int(g_off["n"]),
+		"on %s, off %s" % [str(g_on), str(g_off)])
+	ok("  negative: without the steppe the same ground grows hot-country woodland", int(g_off["hot"]) > 0 and int(g_off["n"]) > 20, str(g_off))
+	ok("the steppe: the Bowl's floor is unchanged", b_on == b_off and int(b_on["n"]) > 0, "on %s, off %s" % [str(b_on), str(b_off)])
+	var XaS: GDScript = load("res://xanadu/xa_sampler.gd")
+	var smp: RefCounted = XaS.new(region)
+	var dg := float(smp.call("grass_cell_dens", gate.x - 20.0, gate.y - 20.0, gate.x + 20.0, gate.y + 20.0, 0.85))
+	var db := float(smp.call("grass_cell_dens", bowl.x - 20.0, bowl.y - 20.0, bowl.x + 20.0, bowl.y + 20.0, 0.85))
+	ok("the steppe's sward: tussocks at the Gatehouse (under 0.42), full on the Bowl's floor", dg < 0.42 and absf(db - 0.85) < 1e-4,
+		"gate %.3f, bowl %.3f" % [dg, db])
 
 
 ## the builders' seating rules (catch_twins_bowl/ctb_caravans_and_fauna.gd), read back on the drawn ground

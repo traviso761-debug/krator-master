@@ -1136,11 +1136,19 @@ func build_station_relief(
 					var sx := lerpf(276.0, 148.0, u)
 					var sz := lerpf(-334.0, -304.0, u)
 					var tr_r := 13.0 + float(ti) * 1.6
+					# seated on the mean of its rim, not its lowest corner, and battered (2026-12-21, the SE expansion's shots: on
+					# the open world's steeper ground a terrace seated on its low corner stood as a 4 m sheer-sided disc)
 					var sy := maxf(0.05, CtbLiving._min_corner_y(sampler, sx, sz, tr_r * 0.75))
+					if sampler.has_method("slope_deg"):
+						var ms := 0.0
+						for k in 8:
+							var ang := TAU * float(k) / 8.0
+							ms += float(sampler.call("terrain_h", sx + cos(ang) * tr_r, sz + sin(ang) * tr_r))
+						sy = maxf(0.05, ms / 8.0 - 0.6)
 					var step_disc := MeshInstance3D.new()
 					var cm := CylinderMesh.new()
 					cm.top_radius = tr_r
-					cm.bottom_radius = cm.top_radius + 3.2
+					cm.bottom_radius = cm.top_radius + (6.5 if sampler.has_method("slope_deg") else 3.2)
 					cm.height = 4.2
 					cm.radial_segments = 24
 					step_disc.mesh = cm

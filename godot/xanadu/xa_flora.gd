@@ -3279,6 +3279,12 @@ func _in_house(x: float, z: float, pad: float) -> bool:
 ## where the grove noise is up): meadow with copses, a little dream-like, never a carpet
 const HILL_UP := Vector2(0.48, 0.20)     # `up` where the hills' vale is gone, and where it is whole
 const HILL_VALE := 0.85
+const STEPPE_MM := Vector2(540.0, 300.0)   # rain (mm): the steppe begins under .x and is full by .y (zones; Koppen BS)
+var steppe_on := OS.get_environment("KRATOR_XA_STEPPE") != "0"   # the steppe (zones); KRATOR_XA_STEPPE=0 or a test turns it off
+const STEPPE_THIN := 0.88                  # the share of the vale's, the forest's and the dry pass's trees the full steppe takes
+## the dry pass's and the vale's hot-country plants (succulents, palms, the olive and the strawberry tree): not on the cool steppe
+const HOT_DRY := ["opuntia", "pitaya", "ponytail", "adenium", "barrelfrill", "silverfan", "whorlolive", "arbutus", "emberpalm",
+	"travelers", "cacao"]
 const HILL_WOOD := 0.75
 
 
@@ -3312,6 +3318,20 @@ func zones(x: float, z: float, y: float) -> Dictionary:
 	var hill := _sm(HILL_UP.x, HILL_UP.y, up_v) * (1.0 - float(Z["crag"])) * (1.0 - float(Z["dry"])) * (1.0 - 0.85 * arid) * (1.0 - alpine)
 	Z["vale"] = maxf(float(Z["vale"]), HILL_VALE * hill)
 	Z["forest"] = maxf(float(Z["forest"]), HILL_WOOD * hill * smoothstep(0.35, 0.8, float(Z["grove"])))
+	# THE STEPPE (2026-12-21, the SE expansion's RTX shots: the wall and the Gate, 4-11 C and 80-400 mm, drew as hill woodland
+	# with succulents): ev_flora's zones were written for Erewhon's shore (700 mm and more), so dry lowland reads as the vale
+	# (moist 0 is its open meadow with trees) and its dry pass is the dry uplands' by height, not by rain. By rain alone, at
+	# any warmth: under STEPPE_MM the vale, the forest and the dry pass thin (to 1 - STEPPE_THIN); the shore and the creeks'
+	# strips stay (a desert's trees are by its water). Where it is cool too (cold_steppe), the dry pass's hot-desert plants
+	# give way (_tree_species HOT_DRY) and the floor's halophyte coral does not grow
+	var steppe := _sm(STEPPE_MM.x, STEPPE_MM.y, rain) if (clim_valid and steppe_on) else 0.0
+	if steppe > 0.0:
+		var thin := 1.0 - STEPPE_THIN * steppe
+		Z["vale"] = float(Z["vale"]) * thin
+		Z["forest"] = float(Z["forest"]) * thin
+		Z["dry"] = float(Z["dry"]) * (1.0 - 0.65 * steppe)
+	Z["steppe"] = steppe
+	Z["cold_steppe"] = steppe * _sm(18.0, 13.0, temp)   # Koppen BSk under 18 C (BSh over it)
 	Z["rain"] = rain
 	Z["temp"] = temp
 	Z["subalpine"] = clampf(subalpine, 0.0, 1.0)
@@ -3585,6 +3605,15 @@ func _tree_species(x: float, z: float, y: float, u: float, u2: float) -> String:
 			return "frostlantern" if u2 < lerpf(0.54, 0.82, alpine) else "windbonsai"
 
 	var base := super._tree_species(x, z, y, u, u2)
+	# the cool steppe (zones): no hot-country plant; a share of them stands as the dry conifer, the rest is open ground
+	var cold_st := float(Z.get("cold_steppe", 0.0))
+	# THE TREELINE (2026-12-21): the alpine weight (zones, by the climate's temperature) adds the alpine plants above and here
+	# takes the country's own trees away (ev_flora's passes know only the drawn height, which the lens keeps under its treeline:
+	# jadecrest's polje at -7 C, treeless by its station, drew palms by its tarn); the belts and krummholz above stand
+	if base != "" and alpine > 0.35 and KRand.unit(KRand.cell(SEED + 931, int(floor(x / 4.0)), int(floor(z / 4.0)))) < smoothstep(0.35, 0.75, alpine):
+		return ""
+	if base != "" and cold_st > 0.3 and HOT_DRY.has(base):
+		return "agatepine" if (by_species.has("agatepine") and u2 < 0.25 * cold_st) else ""
 	# the stations' kin of the country's species: the floor's tall cousins, the cloud forest's (in the fog belt and the wettest
 	# cool air: Cfb, ~1,300 mm), the cloud cherry among them
 	if has_st and base != "":
@@ -3641,8 +3670,8 @@ func _tree_species(x: float, z: float, y: float, u: float, u2: float) -> String:
 	if crag > 0.55:
 		return base
 
-	# 4. Hot arid / dry rain-shadow enrichment
-	if has_ext and (arid > 0.32 or float(Z["dry"]) > 0.38):
+	# 4. Hot arid / dry rain-shadow enrichment (not on the cool steppe: these are hot-country plants)
+	if has_ext and (arid > 0.32 or float(Z["dry"]) > 0.38) and cold_st < 0.3:
 		if KRand.unit(ho) < 0.28:
 			if by_species.has("pompomspire") and up_p >= 0.78:
 				return "pompomspire"
@@ -3743,7 +3772,11 @@ func _cluster_species(x: float, z: float, y: float, u: float, u2: float) -> Stri
 			return "xa_frostcushion" if u2 < 0.78 else "xa_jewelbells"
 		if base == "xa_garrigue" and u2 < 0.52:
 			return "xa_frostcushion"
-	if has_ext and (arid > 0.32 or float(Z["dry"]) > 0.45):
+	var cold_st := float(Z.get("cold_steppe", 0.0))
+	# the cool steppe's floor: cushions and the garrigue's tufts where the floor is bare (zones)
+	if has_ext and cold_st > 0.4 and base == "" and sl < 0.6 and u < 0.10 * cold_st:
+		return "xa_frostcushion" if u2 < 0.45 else "xa_garrigue"
+	if has_ext and (arid > 0.32 or (float(Z["dry"]) > 0.45 and cold_st < 0.3)):
 		var p_sc := (0.12 + 0.20 * smoothstep(0.32, 0.76, Smp.vnoise2(x / 46.0, z / 46.0, 367))) * maxf(arid, float(Z["dry"]) * 0.8)
 		if base == "" and u < p_sc and sl < 0.52:
 			return "xa_saltcoral"
