@@ -2855,6 +2855,17 @@ function loadCollection(colId, genTexDir) {
   throw new Error('Unknown collection: ' + colId);
 }
 
+// A canvas is saved to gen_tex/ top row first, and a GLB counts V down from the top; three counts it up from the bottom of a canvas
+// texture (flipY). So a part that wears a drawn picture has its V turned over, once, on its way out. `genTexV` in the material's extras
+// records it (tools/fix_gen_tex_v.py turns over packs written before 2026-12-22).
+function turnPictureV(pt) {
+  const ud = pt.mat.userData, uv = pt.geo.attributes.uv;
+  if (!ud || !ud.genTex || !uv || ud.genTexV === 'down') return;
+  for (let i = 1; i < uv.array.length; i += 2) uv.array[i] = 1 - uv.array[i];
+  if (ud.uvOffset) ud.uvOffset = [ud.uvOffset[0], r3(1 - (ud.uvScale ? ud.uvScale[1] : 1) - ud.uvOffset[1])];
+  ud.genTexV = 'down';
+}
+
 async function run() {
   const sbOut = createSandbox();
   const THREE_OUT = sbOut.THREE;
@@ -2931,6 +2942,7 @@ async function run() {
           const surfSummaries = [];
 
           built.parts.forEach((pt, si) => {
+            turnPictureV(pt);
             const mud = pt.mat.userData || {};
             const triCnt = pt.geo.index ? (pt.geo.index.count / 3) : (pt.geo.attributes.position.count / 3);
             const mesh = new THREE_OUT.Mesh(pt.geo, pt.mat);
