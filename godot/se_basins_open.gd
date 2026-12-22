@@ -228,6 +228,14 @@ func _setup_flora() -> void:
 	anchor.add_child(flora)
 	flora.call("setup", region, keep, tb_l, rp_l)
 	_set_pits()
+	if not OS.get_cmdline_user_args().has("--no-rocks"):
+		rocks = KRockStream.new()
+		rocks.name = "Rocks"
+		anchor.add_child(rocks)
+		region.call("region_of", 1.0e9, 1.0e9)      # the polygons cached here, on the main thread, before the workers read them
+		rocks.call("setup", region, {"seed": 0x53455243, "slope_shift": 0.15, "keep_rects": keep, "keep_discs": [],
+			"place_k": _rock_place_k.bind(region)})
+		metrics["rocks"] = (rocks.get("stats") as Dictionary).duplicate()
 
 
 ## THE MAARS' MICROCLIMATE (the owner, 2026-12-22: the pits' floors "a lusher yellow/green ... a unique microclimate"). Each
@@ -263,14 +271,6 @@ func _set_pits() -> void:
 	metrics["pits"] = recs
 	if flora != null:
 		flora.call("set_pits", recs)
-	if not OS.get_cmdline_user_args().has("--no-rocks"):
-		rocks = KRockStream.new()
-		rocks.name = "Rocks"
-		anchor.add_child(rocks)
-		region.call("region_of", 1.0e9, 1.0e9)      # the polygons cached here, on the main thread, before the workers read them
-		rocks.call("setup", region, {"seed": 0x53455243, "slope_shift": 0.15, "keep_rects": keep, "keep_discs": [],
-			"place_k": _rock_place_k.bind(region)})
-		metrics["rocks"] = (rocks.get("stats") as Dictionary).duplicate()
 
 
 ## RICOCHET'S CRAGS AND SCREE (owner, 2026-12-21: "add rock outcrops and scree to the Ricochet peaks"). The range the bake
