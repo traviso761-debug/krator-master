@@ -447,7 +447,16 @@ func _audit_surface(region: RefCounted, ws: Node, idx: Dictionary, we: Dictionar
 	var own: Array = (fl.get("RIFT_FLOOR") as Array) + (fl.get("RIFT_CLOUD") as Array)
 	var kinds := {}
 	var strange := 0
+	var inner := 0
 	for p: Vector2 in open_pts:
+		# the plants' border wavers by up to 200 m each way (xa_flora._rift_w): only points with the Rift all round them count
+		var inside := true
+		for dj in range(-2, 3):
+			for di in range(-2, 3):
+				inside = inside and XaWest.code_at(p.x + di * 100.0, p.y + dj * 100.0) == XaWest.RIFT
+		if not inside:
+			continue
+		inner += 1
 		var q := _sx(region, p.x, p.y)
 		for t: float in [10.0, 28.0]:
 			for u2: float in [0.1, 0.8]:
@@ -458,7 +467,7 @@ func _audit_surface(region: RefCounted, ws: Node, idx: Dictionary, we: Dictionar
 				var cl := str(fl.call("_west_cluster", q.x, q.y, 0.0, u2, {"sl": 0.05, "temp": t, "rain": 900.0}))
 				if not cl.begins_with("rf_"):
 					strange += 1
-	ok("the Rift's open country grows the Rift's own trees and undergrowth only", kinds.size() >= 6 and strange == 0, "%s, %d strange" % [str(kinds.keys()), strange])
+	ok("the Rift's open country grows the Rift's own trees and undergrowth only", inner > open_pts.size() / 2 and kinds.size() >= 6 and strange == 0, "%s, %d strange, %d of %d points inside its border" % [str(kinds.keys()), strange, inner, open_pts.size()])
 	ok("  negative: Erehwon's country is left to its climate", str(fl.call("_west_tree", 0.0, 0.0, 0.0, 0.3, {"sl": 0.05, "temp": 20.0})) == "?")
 	# the lava's meshes
 	var wl: Node3D = scene.get("west_lava")
