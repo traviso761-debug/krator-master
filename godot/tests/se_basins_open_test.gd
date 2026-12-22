@@ -215,9 +215,9 @@ func _audit() -> void:
 				else:
 					var mc := cc + ax * float(P["at"][0]) + az * float(P["at"][1])
 					var hf := float(region.call("height_at", mc.x, mc.y))
-					var lk: Dictionary = region.call("lake_at", mc.x, mc.y)
-					if not lk.is_empty():
-						hf = maxf(hf, float(lk["level"]))
+					var lake_d: Dictionary = region.call("lake_at", mc.x, mc.y)
+					if not lake_d.is_empty():
+						hf = maxf(hf, float(lake_d["level"]))
 					var crest := -INF
 					var far_lo := INF
 					var far_c := mc + Vector2(3.0 * float(P["rim"]), 0.0)
@@ -229,10 +229,10 @@ func _audit() -> void:
 						var rf := far_c + Vector2(cos(aq), sin(aq)) * float(P["rim"])
 						crest_far = maxf(crest_far, float(region.call("height_at", rf.x, rf.y)))
 					far_lo = float(region.call("height_at", far_c.x, far_c.y))
-					var want := 0.5 * (float(P["rim_h"]) + (float(P["depth"]) if lk.is_empty() else 0.0))
-					if crest - hf < want:
-						lf_bad.append("%s maar crest %.0f over its floor, wants %.0f" % [sid_lf, crest - hf, want])
-					if crest_far - far_lo < want:
+					var want_m := 0.5 * (float(P["rim_h"]) + (float(P["depth"]) if lake_d.is_empty() else 0.0))
+					if crest - hf < want_m:
+						lf_bad.append("%s maar crest %.0f over its floor, wants %.0f" % [sid_lf, crest - hf, want_m])
+					if crest_far - far_lo < want_m:
 						lf_neg += 1
 		print("  landforms: %s" % str(sites.get("laid")))
 		ok("the Siphon Pits' and the Slabfields' landforms stand on the drawn ground (%d parts at %d stations)" % [lf_n, LF.size()],
