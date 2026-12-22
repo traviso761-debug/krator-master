@@ -29,8 +29,8 @@
    "Siphon Pits": 357
   },
   "tower": {
-   "Loom-Chasms": 118,
-   "Slabfields": 39
+   "Loom-Chasms": 1143,
+   "Slabfields": 342
   }
  },
  "wreck": {
@@ -102,12 +102,12 @@
    "id": "kf-terrace",
    "what": "a piece of terraced end cap, its fields still steps",
    "px": [
-    1574.6,
-    1347.6
+    1582.1,
+    1341.0
    ],
-   "ground_m": 2110,
+   "ground_m": 2026,
    "size_m": 700,
-   "km_short": 603,
+   "km_short": 583,
    "region": "Slabfields",
    "clear": true
   },
@@ -115,12 +115,12 @@
    "id": "kf-suntube-1",
    "what": "a length of the sun tube, 68 m through",
    "px": [
-    1591.5,
-    1315.8
+    1581.9,
+    1341.1
    ],
-   "ground_m": 1933,
+   "ground_m": 2026,
    "size_m": 1100,
-   "km_short": 531,
+   "km_short": 584,
    "region": "Slabfields",
    "clear": true
   },
@@ -1590,6 +1590,11958 @@
    ],
    "size_m": 257,
    "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-160",
+   "px": [
+    1606.09,
+    1303.74
+   ],
+   "size_m": 110,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-161",
+   "px": [
+    1712.13,
+    1158.35
+   ],
+   "size_m": 100,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-162",
+   "px": [
+    1654.08,
+    1235.43
+   ],
+   "size_m": 73,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-163",
+   "px": [
+    1657.89,
+    1238.43
+   ],
+   "size_m": 71,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-164",
+   "px": [
+    1590.48,
+    1311.7
+   ],
+   "size_m": 60,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-165",
+   "px": [
+    1634.04,
+    1274.52
+   ],
+   "size_m": 238,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-166",
+   "px": [
+    1665.5,
+    1217.8
+   ],
+   "size_m": 170,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-167",
+   "px": [
+    1665.05,
+    1227.5
+   ],
+   "size_m": 92,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-168",
+   "px": [
+    1659.24,
+    1229.6
+   ],
+   "size_m": 85,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-169",
+   "px": [
+    1648.18,
+    1245.08
+   ],
+   "size_m": 68,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-170",
+   "px": [
+    1721.65,
+    1144.91
+   ],
+   "size_m": 66,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-171",
+   "px": [
+    1641.52,
+    1249.04
+   ],
+   "size_m": 70,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-172",
+   "px": [
+    1691.67,
+    1186.63
+   ],
+   "size_m": 66,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-174",
+   "px": [
+    1719.56,
+    1151.42
+   ],
+   "size_m": 85,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-175",
+   "px": [
+    1710.38,
+    1151.5
+   ],
+   "size_m": 65,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-176",
+   "px": [
+    1711.12,
+    1162.58
+   ],
+   "size_m": 69,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-177",
+   "px": [
+    1709.67,
+    1162.31
+   ],
+   "size_m": 76,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-178",
+   "px": [
+    1644.66,
+    1245.99
+   ],
+   "size_m": 118,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-179",
+   "px": [
+    1602.4,
+    1304.77
+   ],
+   "size_m": 73,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-180",
+   "px": [
+    1710.41,
+    1166.03
+   ],
+   "size_m": 137,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-181",
+   "px": [
+    1581.88,
+    1330.64
+   ],
+   "size_m": 80,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-182",
+   "px": [
+    1611.58,
+    1301.59
+   ],
+   "size_m": 87,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-183",
+   "px": [
+    1658.2,
+    1226.2
+   ],
+   "size_m": 110,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-184",
+   "px": [
+    1633.29,
+    1266.45
+   ],
+   "size_m": 60,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-185",
+   "px": [
+    1588.08,
+    1322.58
+   ],
+   "size_m": 76,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-186",
+   "px": [
+    1640.4,
+    1246.08
+   ],
+   "size_m": 72,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-187",
+   "px": [
+    1721.86,
+    1144.22
+   ],
+   "size_m": 81,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-188",
+   "px": [
+    1612.65,
+    1300.02
+   ],
+   "size_m": 74,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-189",
+   "px": [
+    1707.56,
+    1173.92
+   ],
+   "size_m": 128,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-190",
+   "px": [
+    1696.62,
+    1183.84
+   ],
+   "size_m": 78,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-192",
+   "px": [
+    1709.27,
+    1163.15
+   ],
+   "size_m": 117,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-193",
+   "px": [
+    1701.07,
+    1169.34
+   ],
+   "size_m": 260,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-194",
+   "px": [
+    1642.53,
+    1252.95
+   ],
+   "size_m": 62,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-195",
+   "px": [
+    1697.65,
+    1184.82
+   ],
+   "size_m": 255,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-196",
+   "px": [
+    1717.57,
+    1144.33
+   ],
+   "size_m": 68,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-197",
+   "px": [
+    1600.6,
+    1298.94
+   ],
+   "size_m": 62,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-198",
+   "px": [
+    1713.22,
+    1159.31
+   ],
+   "size_m": 83,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-199",
+   "px": [
+    1586.81,
+    1316.41
+   ],
+   "size_m": 67,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-200",
+   "px": [
+    1720.44,
+    1147.91
+   ],
+   "size_m": 134,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-201",
+   "px": [
+    1623.42,
+    1273.25
+   ],
+   "size_m": 270,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-202",
+   "px": [
+    1677.95,
+    1207.93
+   ],
+   "size_m": 183,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-203",
+   "px": [
+    1643.17,
+    1258.34
+   ],
+   "size_m": 193,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-204",
+   "px": [
+    1651.4,
+    1236.94
+   ],
+   "size_m": 74,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-205",
+   "px": [
+    1654.26,
+    1236.59
+   ],
+   "size_m": 171,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-206",
+   "px": [
+    1574.91,
+    1335.11
+   ],
+   "size_m": 94,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-207",
+   "px": [
+    1717.28,
+    1144.46
+   ],
+   "size_m": 284,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-208",
+   "px": [
+    1721.69,
+    1146.52
+   ],
+   "size_m": 222,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-209",
+   "px": [
+    1614.87,
+    1284.38
+   ],
+   "size_m": 147,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-210",
+   "px": [
+    1611.65,
+    1283.38
+   ],
+   "size_m": 198,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-211",
+   "px": [
+    1723.51,
+    1139.27
+   ],
+   "size_m": 254,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-212",
+   "px": [
+    1717.99,
+    1138.48
+   ],
+   "size_m": 167,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-213",
+   "px": [
+    1601.3,
+    1306.58
+   ],
+   "size_m": 93,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-214",
+   "px": [
+    1636.01,
+    1258.15
+   ],
+   "size_m": 68,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-215",
+   "px": [
+    1714.3,
+    1152.11
+   ],
+   "size_m": 64,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-216",
+   "px": [
+    1583.33,
+    1328.47
+   ],
+   "size_m": 62,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-217",
+   "px": [
+    1659.54,
+    1221.85
+   ],
+   "size_m": 173,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-218",
+   "px": [
+    1606.55,
+    1291.63
+   ],
+   "size_m": 68,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-219",
+   "px": [
+    1630.34,
+    1267.4
+   ],
+   "size_m": 94,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-220",
+   "px": [
+    1621.03,
+    1262.65
+   ],
+   "size_m": 127,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-221",
+   "px": [
+    1697.5,
+    1168.18
+   ],
+   "size_m": 143,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-222",
+   "px": [
+    1706.8,
+    1163.89
+   ],
+   "size_m": 76,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-223",
+   "px": [
+    1640.15,
+    1252.06
+   ],
+   "size_m": 70,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-224",
+   "px": [
+    1682.83,
+    1201.46
+   ],
+   "size_m": 261,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-225",
+   "px": [
+    1700.51,
+    1175.86
+   ],
+   "size_m": 64,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-226",
+   "px": [
+    1708.34,
+    1155.17
+   ],
+   "size_m": 176,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-227",
+   "px": [
+    1714.14,
+    1154.63
+   ],
+   "size_m": 232,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-228",
+   "px": [
+    1648.17,
+    1235.75
+   ],
+   "size_m": 229,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-229",
+   "px": [
+    1626.73,
+    1268.33
+   ],
+   "size_m": 77,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-230",
+   "px": [
+    1720.71,
+    1148.58
+   ],
+   "size_m": 83,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-231",
+   "px": [
+    1614.27,
+    1284.18
+   ],
+   "size_m": 60,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-232",
+   "px": [
+    1726.91,
+    1144.18
+   ],
+   "size_m": 61,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-233",
+   "px": [
+    1701.16,
+    1161.0
+   ],
+   "size_m": 86,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-234",
+   "px": [
+    1704.66,
+    1168.03
+   ],
+   "size_m": 214,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-235",
+   "px": [
+    1634.37,
+    1252.03
+   ],
+   "size_m": 91,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-236",
+   "px": [
+    1628.22,
+    1278.06
+   ],
+   "size_m": 66,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-237",
+   "px": [
+    1607.62,
+    1304.96
+   ],
+   "size_m": 66,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-238",
+   "px": [
+    1676.72,
+    1198.67
+   ],
+   "size_m": 82,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-239",
+   "px": [
+    1596.12,
+    1310.23
+   ],
+   "size_m": 93,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-240",
+   "px": [
+    1720.72,
+    1148.0
+   ],
+   "size_m": 241,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-241",
+   "px": [
+    1666.53,
+    1224.48
+   ],
+   "size_m": 63,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-242",
+   "px": [
+    1701.48,
+    1182.22
+   ],
+   "size_m": 61,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-243",
+   "px": [
+    1724.75,
+    1162.31
+   ],
+   "size_m": 167,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-244",
+   "px": [
+    1637.43,
+    1253.8
+   ],
+   "size_m": 69,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-245",
+   "px": [
+    1644.39,
+    1254.5
+   ],
+   "size_m": 198,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-246",
+   "px": [
+    1707.33,
+    1158.53
+   ],
+   "size_m": 148,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-247",
+   "px": [
+    1683.78,
+    1204.11
+   ],
+   "size_m": 89,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-248",
+   "px": [
+    1673.61,
+    1209.93
+   ],
+   "size_m": 60,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-249",
+   "px": [
+    1648.26,
+    1244.9
+   ],
+   "size_m": 98,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-250",
+   "px": [
+    1602.02,
+    1297.8
+   ],
+   "size_m": 295,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-251",
+   "px": [
+    1677.95,
+    1207.27
+   ],
+   "size_m": 196,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-252",
+   "px": [
+    1644.63,
+    1257.47
+   ],
+   "size_m": 71,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-253",
+   "px": [
+    1710.69,
+    1156.6
+   ],
+   "size_m": 219,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-254",
+   "px": [
+    1704.96,
+    1172.13
+   ],
+   "size_m": 154,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-255",
+   "px": [
+    1586.2,
+    1329.12
+   ],
+   "size_m": 65,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-256",
+   "px": [
+    1697.49,
+    1170.44
+   ],
+   "size_m": 116,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-257",
+   "px": [
+    1626.25,
+    1268.45
+   ],
+   "size_m": 65,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-258",
+   "px": [
+    1625.62,
+    1268.17
+   ],
+   "size_m": 139,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-259",
+   "px": [
+    1646.68,
+    1233.81
+   ],
+   "size_m": 85,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-260",
+   "px": [
+    1639.15,
+    1245.57
+   ],
+   "size_m": 236,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-261",
+   "px": [
+    1666.93,
+    1217.6
+   ],
+   "size_m": 171,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-262",
+   "px": [
+    1713.12,
+    1147.93
+   ],
+   "size_m": 174,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-263",
+   "px": [
+    1614.18,
+    1295.08
+   ],
+   "size_m": 62,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-264",
+   "px": [
+    1658.27,
+    1243.57
+   ],
+   "size_m": 100,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-265",
+   "px": [
+    1646.0,
+    1251.95
+   ],
+   "size_m": 209,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-266",
+   "px": [
+    1719.02,
+    1151.54
+   ],
+   "size_m": 73,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-267",
+   "px": [
+    1606.4,
+    1294.79
+   ],
+   "size_m": 263,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-268",
+   "px": [
+    1720.05,
+    1157.12
+   ],
+   "size_m": 97,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-269",
+   "px": [
+    1680.54,
+    1186.95
+   ],
+   "size_m": 62,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-270",
+   "px": [
+    1723.61,
+    1144.19
+   ],
+   "size_m": 196,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-271",
+   "px": [
+    1686.75,
+    1189.59
+   ],
+   "size_m": 61,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-272",
+   "px": [
+    1634.08,
+    1274.5
+   ],
+   "size_m": 61,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-273",
+   "px": [
+    1685.53,
+    1199.06
+   ],
+   "size_m": 78,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-274",
+   "px": [
+    1706.19,
+    1144.37
+   ],
+   "size_m": 113,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-275",
+   "px": [
+    1713.14,
+    1152.11
+   ],
+   "size_m": 71,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-276",
+   "px": [
+    1714.12,
+    1158.96
+   ],
+   "size_m": 64,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-277",
+   "px": [
+    1668.37,
+    1216.71
+   ],
+   "size_m": 189,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-278",
+   "px": [
+    1703.16,
+    1174.43
+   ],
+   "size_m": 113,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-279",
+   "px": [
+    1600.26,
+    1306.29
+   ],
+   "size_m": 158,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-281",
+   "px": [
+    1712.77,
+    1138.29
+   ],
+   "size_m": 142,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-282",
+   "px": [
+    1697.83,
+    1172.59
+   ],
+   "size_m": 274,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-283",
+   "px": [
+    1663.0,
+    1215.62
+   ],
+   "size_m": 75,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-284",
+   "px": [
+    1699.75,
+    1170.26
+   ],
+   "size_m": 63,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-285",
+   "px": [
+    1699.81,
+    1175.94
+   ],
+   "size_m": 60,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-286",
+   "px": [
+    1713.36,
+    1155.87
+   ],
+   "size_m": 298,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-287",
+   "px": [
+    1711.15,
+    1153.76
+   ],
+   "size_m": 70,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-288",
+   "px": [
+    1628.69,
+    1265.38
+   ],
+   "size_m": 62,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-289",
+   "px": [
+    1716.73,
+    1155.38
+   ],
+   "size_m": 83,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-290",
+   "px": [
+    1671.75,
+    1202.6
+   ],
+   "size_m": 218,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-291",
+   "px": [
+    1700.87,
+    1162.49
+   ],
+   "size_m": 62,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-292",
+   "px": [
+    1692.34,
+    1189.52
+   ],
+   "size_m": 60,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-293",
+   "px": [
+    1592.19,
+    1331.64
+   ],
+   "size_m": 109,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-294",
+   "px": [
+    1625.64,
+    1271.78
+   ],
+   "size_m": 61,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-295",
+   "px": [
+    1602.27,
+    1309.76
+   ],
+   "size_m": 153,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-296",
+   "px": [
+    1631.18,
+    1263.04
+   ],
+   "size_m": 68,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-297",
+   "px": [
+    1726.88,
+    1139.29
+   ],
+   "size_m": 105,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-298",
+   "px": [
+    1614.82,
+    1299.95
+   ],
+   "size_m": 137,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-299",
+   "px": [
+    1642.42,
+    1248.42
+   ],
+   "size_m": 265,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-300",
+   "px": [
+    1731.4,
+    1149.71
+   ],
+   "size_m": 67,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-301",
+   "px": [
+    1706.64,
+    1169.62
+   ],
+   "size_m": 178,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-302",
+   "px": [
+    1712.75,
+    1158.49
+   ],
+   "size_m": 185,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-303",
+   "px": [
+    1708.06,
+    1166.13
+   ],
+   "size_m": 61,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-304",
+   "px": [
+    1692.55,
+    1178.45
+   ],
+   "size_m": 68,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-305",
+   "px": [
+    1685.24,
+    1183.92
+   ],
+   "size_m": 206,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-306",
+   "px": [
+    1715.51,
+    1154.0
+   ],
+   "size_m": 113,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-307",
+   "px": [
+    1693.39,
+    1191.33
+   ],
+   "size_m": 92,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-308",
+   "px": [
+    1723.92,
+    1141.91
+   ],
+   "size_m": 181,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-309",
+   "px": [
+    1655.43,
+    1249.28
+   ],
+   "size_m": 179,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-310",
+   "px": [
+    1699.78,
+    1170.97
+   ],
+   "size_m": 78,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-311",
+   "px": [
+    1615.1,
+    1285.87
+   ],
+   "size_m": 138,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-312",
+   "px": [
+    1583.56,
+    1316.35
+   ],
+   "size_m": 66,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-313",
+   "px": [
+    1677.29,
+    1207.76
+   ],
+   "size_m": 94,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-314",
+   "px": [
+    1632.99,
+    1262.64
+   ],
+   "size_m": 95,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-315",
+   "px": [
+    1624.34,
+    1285.42
+   ],
+   "size_m": 70,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-316",
+   "px": [
+    1691.7,
+    1184.72
+   ],
+   "size_m": 185,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-317",
+   "px": [
+    1688.24,
+    1176.16
+   ],
+   "size_m": 164,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-318",
+   "px": [
+    1618.04,
+    1276.33
+   ],
+   "size_m": 84,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-319",
+   "px": [
+    1684.09,
+    1197.08
+   ],
+   "size_m": 106,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-320",
+   "px": [
+    1695.58,
+    1172.19
+   ],
+   "size_m": 150,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-321",
+   "px": [
+    1670.44,
+    1216.65
+   ],
+   "size_m": 282,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-322",
+   "px": [
+    1724.88,
+    1150.53
+   ],
+   "size_m": 83,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-323",
+   "px": [
+    1690.96,
+    1184.88
+   ],
+   "size_m": 121,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-324",
+   "px": [
+    1699.75,
+    1171.94
+   ],
+   "size_m": 68,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-325",
+   "px": [
+    1622.34,
+    1279.19
+   ],
+   "size_m": 99,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-326",
+   "px": [
+    1709.53,
+    1162.87
+   ],
+   "size_m": 78,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-327",
+   "px": [
+    1600.94,
+    1304.28
+   ],
+   "size_m": 172,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-328",
+   "px": [
+    1681.3,
+    1183.86
+   ],
+   "size_m": 261,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-329",
+   "px": [
+    1703.74,
+    1169.66
+   ],
+   "size_m": 252,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-330",
+   "px": [
+    1652.47,
+    1229.07
+   ],
+   "size_m": 272,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-331",
+   "px": [
+    1627.83,
+    1257.07
+   ],
+   "size_m": 190,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-332",
+   "px": [
+    1594.16,
+    1324.37
+   ],
+   "size_m": 74,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-333",
+   "px": [
+    1682.27,
+    1188.94
+   ],
+   "size_m": 65,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-334",
+   "px": [
+    1698.65,
+    1182.87
+   ],
+   "size_m": 126,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-335",
+   "px": [
+    1676.75,
+    1195.88
+   ],
+   "size_m": 164,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-336",
+   "px": [
+    1728.4,
+    1142.84
+   ],
+   "size_m": 69,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-337",
+   "px": [
+    1718.93,
+    1154.93
+   ],
+   "size_m": 250,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-338",
+   "px": [
+    1668.65,
+    1209.76
+   ],
+   "size_m": 60,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-339",
+   "px": [
+    1654.06,
+    1248.66
+   ],
+   "size_m": 67,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-340",
+   "px": [
+    1641.07,
+    1248.93
+   ],
+   "size_m": 68,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-341",
+   "px": [
+    1595.4,
+    1313.38
+   ],
+   "size_m": 88,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-342",
+   "px": [
+    1654.54,
+    1241.24
+   ],
+   "size_m": 133,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-343",
+   "px": [
+    1722.74,
+    1138.36
+   ],
+   "size_m": 96,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-344",
+   "px": [
+    1688.78,
+    1183.53
+   ],
+   "size_m": 203,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-345",
+   "px": [
+    1684.51,
+    1207.29
+   ],
+   "size_m": 179,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-346",
+   "px": [
+    1645.22,
+    1241.85
+   ],
+   "size_m": 196,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-347",
+   "px": [
+    1713.11,
+    1150.12
+   ],
+   "size_m": 142,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-348",
+   "px": [
+    1595.01,
+    1311.87
+   ],
+   "size_m": 90,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-349",
+   "px": [
+    1715.42,
+    1141.38
+   ],
+   "size_m": 71,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-350",
+   "px": [
+    1635.89,
+    1262.1
+   ],
+   "size_m": 63,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-351",
+   "px": [
+    1631.84,
+    1263.37
+   ],
+   "size_m": 276,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-352",
+   "px": [
+    1651.99,
+    1238.48
+   ],
+   "size_m": 73,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-353",
+   "px": [
+    1655.89,
+    1230.89
+   ],
+   "size_m": 86,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-354",
+   "px": [
+    1689.29,
+    1186.85
+   ],
+   "size_m": 99,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-355",
+   "px": [
+    1701.45,
+    1164.85
+   ],
+   "size_m": 124,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-356",
+   "px": [
+    1617.34,
+    1281.08
+   ],
+   "size_m": 88,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-357",
+   "px": [
+    1578.5,
+    1326.74
+   ],
+   "size_m": 63,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-358",
+   "px": [
+    1696.84,
+    1180.65
+   ],
+   "size_m": 208,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-359",
+   "px": [
+    1695.14,
+    1173.62
+   ],
+   "size_m": 232,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-360",
+   "px": [
+    1630.03,
+    1272.43
+   ],
+   "size_m": 63,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-361",
+   "px": [
+    1662.57,
+    1235.95
+   ],
+   "size_m": 157,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-362",
+   "px": [
+    1671.07,
+    1213.24
+   ],
+   "size_m": 68,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-363",
+   "px": [
+    1654.22,
+    1236.66
+   ],
+   "size_m": 76,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-364",
+   "px": [
+    1657.61,
+    1226.49
+   ],
+   "size_m": 199,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-365",
+   "px": [
+    1686.32,
+    1188.82
+   ],
+   "size_m": 88,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-366",
+   "px": [
+    1593.39,
+    1320.74
+   ],
+   "size_m": 107,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-367",
+   "px": [
+    1690.58,
+    1187.23
+   ],
+   "size_m": 120,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-368",
+   "px": [
+    1594.72,
+    1316.07
+   ],
+   "size_m": 71,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-369",
+   "px": [
+    1663.12,
+    1220.4
+   ],
+   "size_m": 86,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-370",
+   "px": [
+    1670.39,
+    1212.03
+   ],
+   "size_m": 88,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-371",
+   "px": [
+    1710.25,
+    1156.74
+   ],
+   "size_m": 98,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-372",
+   "px": [
+    1609.18,
+    1291.76
+   ],
+   "size_m": 123,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-373",
+   "px": [
+    1669.3,
+    1212.86
+   ],
+   "size_m": 130,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-374",
+   "px": [
+    1579.0,
+    1335.67
+   ],
+   "size_m": 150,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-375",
+   "px": [
+    1654.96,
+    1228.75
+   ],
+   "size_m": 224,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-376",
+   "px": [
+    1643.78,
+    1250.11
+   ],
+   "size_m": 173,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-377",
+   "px": [
+    1693.53,
+    1193.02
+   ],
+   "size_m": 293,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-378",
+   "px": [
+    1707.98,
+    1170.01
+   ],
+   "size_m": 191,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-379",
+   "px": [
+    1699.76,
+    1177.22
+   ],
+   "size_m": 64,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-380",
+   "px": [
+    1713.96,
+    1159.15
+   ],
+   "size_m": 101,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-381",
+   "px": [
+    1687.9,
+    1195.55
+   ],
+   "size_m": 95,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-382",
+   "px": [
+    1710.21,
+    1166.54
+   ],
+   "size_m": 60,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-383",
+   "px": [
+    1710.44,
+    1167.61
+   ],
+   "size_m": 103,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-384",
+   "px": [
+    1718.49,
+    1168.79
+   ],
+   "size_m": 244,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-385",
+   "px": [
+    1713.27,
+    1154.53
+   ],
+   "size_m": 63,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-386",
+   "px": [
+    1625.37,
+    1279.7
+   ],
+   "size_m": 81,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-387",
+   "px": [
+    1678.61,
+    1194.91
+   ],
+   "size_m": 170,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-388",
+   "px": [
+    1690.33,
+    1181.47
+   ],
+   "size_m": 208,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-389",
+   "px": [
+    1676.56,
+    1201.99
+   ],
+   "size_m": 118,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-390",
+   "px": [
+    1701.23,
+    1169.55
+   ],
+   "size_m": 60,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-391",
+   "px": [
+    1590.62,
+    1323.35
+   ],
+   "size_m": 270,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-392",
+   "px": [
+    1637.25,
+    1253.09
+   ],
+   "size_m": 109,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-393",
+   "px": [
+    1704.79,
+    1154.34
+   ],
+   "size_m": 60,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-394",
+   "px": [
+    1612.83,
+    1290.58
+   ],
+   "size_m": 72,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-395",
+   "px": [
+    1605.73,
+    1292.39
+   ],
+   "size_m": 61,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-396",
+   "px": [
+    1680.16,
+    1192.64
+   ],
+   "size_m": 73,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-397",
+   "px": [
+    1609.73,
+    1293.75
+   ],
+   "size_m": 75,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-398",
+   "px": [
+    1583.03,
+    1327.13
+   ],
+   "size_m": 80,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-399",
+   "px": [
+    1655.33,
+    1222.41
+   ],
+   "size_m": 71,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-400",
+   "px": [
+    1645.55,
+    1238.32
+   ],
+   "size_m": 83,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-401",
+   "px": [
+    1608.23,
+    1297.52
+   ],
+   "size_m": 203,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-402",
+   "px": [
+    1628.35,
+    1269.15
+   ],
+   "size_m": 90,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-403",
+   "px": [
+    1721.14,
+    1146.42
+   ],
+   "size_m": 85,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-404",
+   "px": [
+    1718.25,
+    1149.83
+   ],
+   "size_m": 62,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-405",
+   "px": [
+    1625.32,
+    1274.22
+   ],
+   "size_m": 61,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-406",
+   "px": [
+    1637.87,
+    1256.07
+   ],
+   "size_m": 125,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-407",
+   "px": [
+    1621.33,
+    1285.8
+   ],
+   "size_m": 125,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-408",
+   "px": [
+    1618.84,
+    1284.47
+   ],
+   "size_m": 137,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-409",
+   "px": [
+    1680.51,
+    1208.49
+   ],
+   "size_m": 72,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-410",
+   "px": [
+    1665.51,
+    1214.33
+   ],
+   "size_m": 73,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-411",
+   "px": [
+    1589.02,
+    1323.77
+   ],
+   "size_m": 239,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-412",
+   "px": [
+    1715.73,
+    1155.33
+   ],
+   "size_m": 79,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-413",
+   "px": [
+    1597.49,
+    1318.85
+   ],
+   "size_m": 93,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-414",
+   "px": [
+    1702.37,
+    1164.71
+   ],
+   "size_m": 68,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-416",
+   "px": [
+    1722.84,
+    1141.86
+   ],
+   "size_m": 222,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-417",
+   "px": [
+    1649.01,
+    1245.73
+   ],
+   "size_m": 63,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-418",
+   "px": [
+    1609.61,
+    1290.23
+   ],
+   "size_m": 84,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-419",
+   "px": [
+    1598.42,
+    1321.85
+   ],
+   "size_m": 241,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-420",
+   "px": [
+    1592.85,
+    1315.32
+   ],
+   "size_m": 208,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-421",
+   "px": [
+    1699.72,
+    1167.5
+   ],
+   "size_m": 273,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-422",
+   "px": [
+    1693.55,
+    1178.57
+   ],
+   "size_m": 95,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-423",
+   "px": [
+    1676.37,
+    1192.56
+   ],
+   "size_m": 125,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-424",
+   "px": [
+    1581.52,
+    1331.62
+   ],
+   "size_m": 291,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-425",
+   "px": [
+    1579.82,
+    1327.49
+   ],
+   "size_m": 204,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-426",
+   "px": [
+    1658.31,
+    1221.69
+   ],
+   "size_m": 162,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-427",
+   "px": [
+    1725.57,
+    1143.82
+   ],
+   "size_m": 111,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-428",
+   "px": [
+    1592.8,
+    1305.3
+   ],
+   "size_m": 115,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-429",
+   "px": [
+    1685.18,
+    1202.98
+   ],
+   "size_m": 121,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-430",
+   "px": [
+    1601.43,
+    1300.83
+   ],
+   "size_m": 62,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-431",
+   "px": [
+    1688.76,
+    1176.45
+   ],
+   "size_m": 78,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-432",
+   "px": [
+    1638.94,
+    1261.2
+   ],
+   "size_m": 202,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-433",
+   "px": [
+    1601.49,
+    1311.13
+   ],
+   "size_m": 85,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-434",
+   "px": [
+    1691.9,
+    1182.42
+   ],
+   "size_m": 272,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-435",
+   "px": [
+    1685.95,
+    1187.71
+   ],
+   "size_m": 79,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-436",
+   "px": [
+    1709.89,
+    1160.01
+   ],
+   "size_m": 64,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-437",
+   "px": [
+    1721.79,
+    1160.73
+   ],
+   "size_m": 159,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-438",
+   "px": [
+    1689.22,
+    1187.75
+   ],
+   "size_m": 88,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-439",
+   "px": [
+    1613.46,
+    1294.67
+   ],
+   "size_m": 244,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-440",
+   "px": [
+    1637.58,
+    1262.35
+   ],
+   "size_m": 89,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-441",
+   "px": [
+    1666.0,
+    1215.45
+   ],
+   "size_m": 105,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-442",
+   "px": [
+    1633.65,
+    1271.84
+   ],
+   "size_m": 86,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-443",
+   "px": [
+    1685.48,
+    1189.67
+   ],
+   "size_m": 79,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-444",
+   "px": [
+    1675.45,
+    1201.67
+   ],
+   "size_m": 70,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-445",
+   "px": [
+    1618.15,
+    1287.69
+   ],
+   "size_m": 95,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-446",
+   "px": [
+    1712.27,
+    1151.59
+   ],
+   "size_m": 68,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-447",
+   "px": [
+    1662.91,
+    1226.83
+   ],
+   "size_m": 233,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-448",
+   "px": [
+    1658.43,
+    1230.56
+   ],
+   "size_m": 70,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-449",
+   "px": [
+    1648.27,
+    1237.94
+   ],
+   "size_m": 104,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-450",
+   "px": [
+    1709.84,
+    1155.85
+   ],
+   "size_m": 170,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-451",
+   "px": [
+    1662.54,
+    1223.8
+   ],
+   "size_m": 139,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-452",
+   "px": [
+    1674.85,
+    1199.45
+   ],
+   "size_m": 197,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-453",
+   "px": [
+    1714.0,
+    1164.33
+   ],
+   "size_m": 198,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-454",
+   "px": [
+    1685.99,
+    1187.05
+   ],
+   "size_m": 89,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-455",
+   "px": [
+    1663.41,
+    1214.34
+   ],
+   "size_m": 89,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-456",
+   "px": [
+    1690.52,
+    1195.37
+   ],
+   "size_m": 64,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-457",
+   "px": [
+    1674.26,
+    1205.6
+   ],
+   "size_m": 76,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-458",
+   "px": [
+    1717.22,
+    1149.96
+   ],
+   "size_m": 262,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-459",
+   "px": [
+    1639.96,
+    1257.09
+   ],
+   "size_m": 83,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-460",
+   "px": [
+    1592.09,
+    1314.13
+   ],
+   "size_m": 120,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-461",
+   "px": [
+    1700.55,
+    1165.89
+   ],
+   "size_m": 127,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-462",
+   "px": [
+    1696.82,
+    1190.16
+   ],
+   "size_m": 107,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-463",
+   "px": [
+    1661.31,
+    1218.68
+   ],
+   "size_m": 281,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-464",
+   "px": [
+    1715.54,
+    1148.96
+   ],
+   "size_m": 78,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-465",
+   "px": [
+    1579.12,
+    1335.06
+   ],
+   "size_m": 88,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-466",
+   "px": [
+    1625.2,
+    1273.95
+   ],
+   "size_m": 110,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-467",
+   "px": [
+    1712.24,
+    1162.52
+   ],
+   "size_m": 167,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-468",
+   "px": [
+    1722.08,
+    1152.64
+   ],
+   "size_m": 65,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-469",
+   "px": [
+    1693.83,
+    1168.46
+   ],
+   "size_m": 110,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-470",
+   "px": [
+    1612.13,
+    1289.74
+   ],
+   "size_m": 62,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-471",
+   "px": [
+    1647.61,
+    1240.97
+   ],
+   "size_m": 132,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-472",
+   "px": [
+    1721.03,
+    1143.71
+   ],
+   "size_m": 123,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-473",
+   "px": [
+    1599.39,
+    1298.61
+   ],
+   "size_m": 84,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-474",
+   "px": [
+    1604.28,
+    1296.34
+   ],
+   "size_m": 133,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-475",
+   "px": [
+    1711.72,
+    1156.0
+   ],
+   "size_m": 61,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-476",
+   "px": [
+    1699.89,
+    1189.86
+   ],
+   "size_m": 65,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-477",
+   "px": [
+    1725.06,
+    1145.45
+   ],
+   "size_m": 258,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-478",
+   "px": [
+    1648.02,
+    1240.16
+   ],
+   "size_m": 110,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-479",
+   "px": [
+    1621.11,
+    1278.83
+   ],
+   "size_m": 70,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-480",
+   "px": [
+    1724.22,
+    1148.07
+   ],
+   "size_m": 83,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-482",
+   "px": [
+    1662.85,
+    1218.04
+   ],
+   "size_m": 160,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-483",
+   "px": [
+    1629.81,
+    1258.68
+   ],
+   "size_m": 179,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-484",
+   "px": [
+    1662.69,
+    1227.19
+   ],
+   "size_m": 142,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-485",
+   "px": [
+    1621.19,
+    1285.05
+   ],
+   "size_m": 211,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-486",
+   "px": [
+    1708.72,
+    1155.01
+   ],
+   "size_m": 63,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-487",
+   "px": [
+    1615.61,
+    1301.31
+   ],
+   "size_m": 62,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-488",
+   "px": [
+    1660.75,
+    1230.51
+   ],
+   "size_m": 173,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-489",
+   "px": [
+    1603.94,
+    1300.19
+   ],
+   "size_m": 62,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-490",
+   "px": [
+    1718.06,
+    1151.88
+   ],
+   "size_m": 87,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-491",
+   "px": [
+    1582.66,
+    1334.78
+   ],
+   "size_m": 243,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-492",
+   "px": [
+    1685.57,
+    1188.32
+   ],
+   "size_m": 77,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-493",
+   "px": [
+    1648.02,
+    1253.05
+   ],
+   "size_m": 99,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-494",
+   "px": [
+    1678.65,
+    1208.44
+   ],
+   "size_m": 124,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-495",
+   "px": [
+    1715.24,
+    1146.68
+   ],
+   "size_m": 63,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-496",
+   "px": [
+    1644.26,
+    1252.98
+   ],
+   "size_m": 153,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-497",
+   "px": [
+    1654.83,
+    1228.81
+   ],
+   "size_m": 243,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-498",
+   "px": [
+    1578.51,
+    1335.95
+   ],
+   "size_m": 182,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-499",
+   "px": [
+    1682.28,
+    1203.77
+   ],
+   "size_m": 154,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-500",
+   "px": [
+    1719.74,
+    1137.09
+   ],
+   "size_m": 64,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-501",
+   "px": [
+    1666.2,
+    1226.14
+   ],
+   "size_m": 102,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-502",
+   "px": [
+    1646.79,
+    1252.36
+   ],
+   "size_m": 263,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-503",
+   "px": [
+    1721.89,
+    1155.88
+   ],
+   "size_m": 88,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-504",
+   "px": [
+    1704.7,
+    1166.34
+   ],
+   "size_m": 84,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-505",
+   "px": [
+    1653.8,
+    1227.84
+   ],
+   "size_m": 106,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-506",
+   "px": [
+    1698.24,
+    1173.44
+   ],
+   "size_m": 61,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-507",
+   "px": [
+    1702.66,
+    1177.6
+   ],
+   "size_m": 197,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-508",
+   "px": [
+    1597.28,
+    1299.04
+   ],
+   "size_m": 95,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-509",
+   "px": [
+    1693.16,
+    1180.5
+   ],
+   "size_m": 205,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-510",
+   "px": [
+    1658.03,
+    1230.96
+   ],
+   "size_m": 63,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-511",
+   "px": [
+    1686.39,
+    1194.09
+   ],
+   "size_m": 109,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-512",
+   "px": [
+    1652.43,
+    1229.29
+   ],
+   "size_m": 165,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-513",
+   "px": [
+    1669.71,
+    1222.67
+   ],
+   "size_m": 67,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-514",
+   "px": [
+    1619.47,
+    1289.34
+   ],
+   "size_m": 89,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-515",
+   "px": [
+    1602.03,
+    1311.85
+   ],
+   "size_m": 124,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-516",
+   "px": [
+    1657.67,
+    1230.22
+   ],
+   "size_m": 79,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-517",
+   "px": [
+    1624.65,
+    1282.05
+   ],
+   "size_m": 108,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-518",
+   "px": [
+    1605.48,
+    1298.8
+   ],
+   "size_m": 68,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-519",
+   "px": [
+    1675.95,
+    1206.11
+   ],
+   "size_m": 155,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-520",
+   "px": [
+    1644.01,
+    1247.31
+   ],
+   "size_m": 85,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-521",
+   "px": [
+    1642.31,
+    1235.07
+   ],
+   "size_m": 72,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-522",
+   "px": [
+    1705.56,
+    1172.52
+   ],
+   "size_m": 185,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-523",
+   "px": [
+    1716.88,
+    1155.75
+   ],
+   "size_m": 76,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-524",
+   "px": [
+    1597.07,
+    1314.03
+   ],
+   "size_m": 102,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-525",
+   "px": [
+    1589.9,
+    1322.59
+   ],
+   "size_m": 68,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-526",
+   "px": [
+    1650.15,
+    1250.92
+   ],
+   "size_m": 179,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-527",
+   "px": [
+    1626.69,
+    1274.45
+   ],
+   "size_m": 155,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-528",
+   "px": [
+    1690.17,
+    1180.49
+   ],
+   "size_m": 66,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-529",
+   "px": [
+    1654.9,
+    1240.21
+   ],
+   "size_m": 64,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-530",
+   "px": [
+    1684.34,
+    1195.26
+   ],
+   "size_m": 80,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-531",
+   "px": [
+    1611.29,
+    1293.35
+   ],
+   "size_m": 219,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-532",
+   "px": [
+    1595.5,
+    1318.96
+   ],
+   "size_m": 80,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-533",
+   "px": [
+    1642.37,
+    1246.98
+   ],
+   "size_m": 66,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-534",
+   "px": [
+    1663.35,
+    1230.4
+   ],
+   "size_m": 69,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-535",
+   "px": [
+    1716.69,
+    1148.22
+   ],
+   "size_m": 70,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-536",
+   "px": [
+    1621.86,
+    1268.63
+   ],
+   "size_m": 105,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-537",
+   "px": [
+    1718.72,
+    1153.15
+   ],
+   "size_m": 240,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-538",
+   "px": [
+    1676.75,
+    1221.94
+   ],
+   "size_m": 63,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-539",
+   "px": [
+    1692.35,
+    1186.19
+   ],
+   "size_m": 136,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-540",
+   "px": [
+    1724.89,
+    1149.63
+   ],
+   "size_m": 104,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-541",
+   "px": [
+    1581.08,
+    1334.84
+   ],
+   "size_m": 92,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-542",
+   "px": [
+    1656.92,
+    1227.98
+   ],
+   "size_m": 62,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-543",
+   "px": [
+    1678.39,
+    1207.01
+   ],
+   "size_m": 120,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-544",
+   "px": [
+    1714.45,
+    1151.16
+   ],
+   "size_m": 70,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-545",
+   "px": [
+    1590.5,
+    1325.76
+   ],
+   "size_m": 61,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-546",
+   "px": [
+    1716.55,
+    1157.72
+   ],
+   "size_m": 140,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-547",
+   "px": [
+    1666.14,
+    1220.35
+   ],
+   "size_m": 79,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-548",
+   "px": [
+    1708.07,
+    1153.49
+   ],
+   "size_m": 95,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-549",
+   "px": [
+    1596.06,
+    1304.6
+   ],
+   "size_m": 107,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-550",
+   "px": [
+    1602.39,
+    1311.08
+   ],
+   "size_m": 129,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-551",
+   "px": [
+    1700.48,
+    1183.34
+   ],
+   "size_m": 60,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-552",
+   "px": [
+    1687.42,
+    1172.99
+   ],
+   "size_m": 76,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-553",
+   "px": [
+    1646.62,
+    1248.27
+   ],
+   "size_m": 60,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-554",
+   "px": [
+    1685.12,
+    1199.6
+   ],
+   "size_m": 88,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-555",
+   "px": [
+    1720.78,
+    1149.86
+   ],
+   "size_m": 157,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-556",
+   "px": [
+    1674.1,
+    1217.88
+   ],
+   "size_m": 130,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-557",
+   "px": [
+    1705.27,
+    1165.73
+   ],
+   "size_m": 105,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-558",
+   "px": [
+    1656.74,
+    1235.14
+   ],
+   "size_m": 117,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-559",
+   "px": [
+    1643.45,
+    1248.76
+   ],
+   "size_m": 224,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-560",
+   "px": [
+    1626.84,
+    1272.45
+   ],
+   "size_m": 74,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-561",
+   "px": [
+    1719.22,
+    1136.34
+   ],
+   "size_m": 64,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-562",
+   "px": [
+    1652.94,
+    1233.02
+   ],
+   "size_m": 123,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-563",
+   "px": [
+    1614.48,
+    1279.15
+   ],
+   "size_m": 153,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-564",
+   "px": [
+    1719.64,
+    1145.52
+   ],
+   "size_m": 139,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-565",
+   "px": [
+    1631.06,
+    1273.26
+   ],
+   "size_m": 69,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-566",
+   "px": [
+    1711.91,
+    1156.88
+   ],
+   "size_m": 60,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-567",
+   "px": [
+    1687.33,
+    1195.64
+   ],
+   "size_m": 160,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-568",
+   "px": [
+    1718.37,
+    1143.61
+   ],
+   "size_m": 81,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-569",
+   "px": [
+    1712.52,
+    1150.87
+   ],
+   "size_m": 67,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-570",
+   "px": [
+    1716.45,
+    1157.19
+   ],
+   "size_m": 74,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-571",
+   "px": [
+    1713.68,
+    1149.79
+   ],
+   "size_m": 222,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-572",
+   "px": [
+    1623.51,
+    1268.66
+   ],
+   "size_m": 265,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-573",
+   "px": [
+    1619.76,
+    1280.59
+   ],
+   "size_m": 103,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-574",
+   "px": [
+    1611.19,
+    1300.29
+   ],
+   "size_m": 61,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-575",
+   "px": [
+    1724.75,
+    1142.18
+   ],
+   "size_m": 185,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-576",
+   "px": [
+    1623.53,
+    1269.55
+   ],
+   "size_m": 93,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-577",
+   "px": [
+    1709.41,
+    1158.78
+   ],
+   "size_m": 63,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-578",
+   "px": [
+    1642.54,
+    1238.79
+   ],
+   "size_m": 65,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-579",
+   "px": [
+    1687.48,
+    1180.04
+   ],
+   "size_m": 80,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-580",
+   "px": [
+    1635.17,
+    1264.13
+   ],
+   "size_m": 132,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-581",
+   "px": [
+    1597.36,
+    1312.77
+   ],
+   "size_m": 151,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-582",
+   "px": [
+    1609.81,
+    1290.24
+   ],
+   "size_m": 118,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-583",
+   "px": [
+    1708.1,
+    1164.12
+   ],
+   "size_m": 61,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-584",
+   "px": [
+    1700.55,
+    1166.45
+   ],
+   "size_m": 151,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-585",
+   "px": [
+    1690.95,
+    1174.16
+   ],
+   "size_m": 80,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-586",
+   "px": [
+    1697.11,
+    1170.64
+   ],
+   "size_m": 82,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-587",
+   "px": [
+    1704.79,
+    1169.97
+   ],
+   "size_m": 66,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-588",
+   "px": [
+    1591.87,
+    1313.37
+   ],
+   "size_m": 183,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-589",
+   "px": [
+    1717.36,
+    1153.61
+   ],
+   "size_m": 60,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-590",
+   "px": [
+    1702.58,
+    1178.18
+   ],
+   "size_m": 72,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-591",
+   "px": [
+    1685.8,
+    1196.5
+   ],
+   "size_m": 210,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-592",
+   "px": [
+    1615.22,
+    1294.11
+   ],
+   "size_m": 176,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-593",
+   "px": [
+    1580.88,
+    1335.19
+   ],
+   "size_m": 90,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-594",
+   "px": [
+    1593.13,
+    1313.09
+   ],
+   "size_m": 295,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-595",
+   "px": [
+    1685.73,
+    1197.73
+   ],
+   "size_m": 121,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-596",
+   "px": [
+    1682.73,
+    1202.71
+   ],
+   "size_m": 62,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-597",
+   "px": [
+    1726.84,
+    1143.31
+   ],
+   "size_m": 133,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-598",
+   "px": [
+    1713.6,
+    1159.9
+   ],
+   "size_m": 142,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-599",
+   "px": [
+    1688.27,
+    1192.09
+   ],
+   "size_m": 89,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-600",
+   "px": [
+    1629.79,
+    1269.31
+   ],
+   "size_m": 83,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-601",
+   "px": [
+    1728.94,
+    1142.3
+   ],
+   "size_m": 84,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-602",
+   "px": [
+    1646.03,
+    1235.74
+   ],
+   "size_m": 262,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-603",
+   "px": [
+    1702.57,
+    1173.36
+   ],
+   "size_m": 61,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-604",
+   "px": [
+    1600.87,
+    1314.78
+   ],
+   "size_m": 76,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-605",
+   "px": [
+    1681.28,
+    1191.02
+   ],
+   "size_m": 72,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-606",
+   "px": [
+    1606.95,
+    1307.16
+   ],
+   "size_m": 98,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-607",
+   "px": [
+    1656.09,
+    1225.3
+   ],
+   "size_m": 66,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-608",
+   "px": [
+    1659.62,
+    1229.78
+   ],
+   "size_m": 184,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-609",
+   "px": [
+    1687.65,
+    1185.91
+   ],
+   "size_m": 61,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-610",
+   "px": [
+    1690.32,
+    1179.3
+   ],
+   "size_m": 62,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-611",
+   "px": [
+    1680.87,
+    1190.07
+   ],
+   "size_m": 79,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-612",
+   "px": [
+    1629.9,
+    1270.73
+   ],
+   "size_m": 106,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-613",
+   "px": [
+    1584.91,
+    1329.78
+   ],
+   "size_m": 227,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-614",
+   "px": [
+    1701.44,
+    1168.94
+   ],
+   "size_m": 143,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-615",
+   "px": [
+    1686.32,
+    1185.22
+   ],
+   "size_m": 224,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-616",
+   "px": [
+    1654.96,
+    1246.17
+   ],
+   "size_m": 66,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-617",
+   "px": [
+    1688.57,
+    1203.25
+   ],
+   "size_m": 66,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-618",
+   "px": [
+    1599.54,
+    1303.3
+   ],
+   "size_m": 61,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-619",
+   "px": [
+    1638.53,
+    1264.06
+   ],
+   "size_m": 61,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-620",
+   "px": [
+    1654.96,
+    1239.25
+   ],
+   "size_m": 271,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-621",
+   "px": [
+    1653.18,
+    1241.79
+   ],
+   "size_m": 150,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-622",
+   "px": [
+    1728.52,
+    1143.46
+   ],
+   "size_m": 73,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-623",
+   "px": [
+    1726.62,
+    1147.95
+   ],
+   "size_m": 83,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-624",
+   "px": [
+    1640.18,
+    1259.22
+   ],
+   "size_m": 83,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-625",
+   "px": [
+    1674.31,
+    1213.63
+   ],
+   "size_m": 153,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-626",
+   "px": [
+    1659.62,
+    1224.73
+   ],
+   "size_m": 183,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-627",
+   "px": [
+    1593.33,
+    1327.26
+   ],
+   "size_m": 241,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-628",
+   "px": [
+    1692.42,
+    1172.93
+   ],
+   "size_m": 154,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-629",
+   "px": [
+    1664.89,
+    1223.59
+   ],
+   "size_m": 91,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-630",
+   "px": [
+    1676.34,
+    1211.1
+   ],
+   "size_m": 112,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-631",
+   "px": [
+    1603.67,
+    1310.4
+   ],
+   "size_m": 87,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-632",
+   "px": [
+    1704.53,
+    1169.27
+   ],
+   "size_m": 63,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-633",
+   "px": [
+    1579.07,
+    1321.89
+   ],
+   "size_m": 173,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-634",
+   "px": [
+    1589.53,
+    1315.27
+   ],
+   "size_m": 230,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-635",
+   "px": [
+    1721.64,
+    1150.96
+   ],
+   "size_m": 170,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-636",
+   "px": [
+    1619.71,
+    1293.13
+   ],
+   "size_m": 64,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-637",
+   "px": [
+    1717.41,
+    1148.77
+   ],
+   "size_m": 67,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-638",
+   "px": [
+    1652.7,
+    1234.05
+   ],
+   "size_m": 238,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-639",
+   "px": [
+    1685.63,
+    1196.41
+   ],
+   "size_m": 96,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-640",
+   "px": [
+    1687.1,
+    1178.3
+   ],
+   "size_m": 132,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-641",
+   "px": [
+    1640.21,
+    1249.61
+   ],
+   "size_m": 84,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-642",
+   "px": [
+    1709.27,
+    1162.36
+   ],
+   "size_m": 60,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-643",
+   "px": [
+    1635.75,
+    1260.53
+   ],
+   "size_m": 110,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-644",
+   "px": [
+    1695.19,
+    1187.28
+   ],
+   "size_m": 166,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-645",
+   "px": [
+    1626.54,
+    1277.33
+   ],
+   "size_m": 136,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-646",
+   "px": [
+    1634.65,
+    1263.17
+   ],
+   "size_m": 139,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-647",
+   "px": [
+    1717.69,
+    1150.74
+   ],
+   "size_m": 68,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-648",
+   "px": [
+    1719.54,
+    1148.66
+   ],
+   "size_m": 158,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-649",
+   "px": [
+    1604.49,
+    1300.73
+   ],
+   "size_m": 153,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-650",
+   "px": [
+    1624.73,
+    1281.61
+   ],
+   "size_m": 63,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-651",
+   "px": [
+    1679.63,
+    1208.61
+   ],
+   "size_m": 72,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-652",
+   "px": [
+    1670.55,
+    1210.27
+   ],
+   "size_m": 290,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-653",
+   "px": [
+    1584.29,
+    1321.48
+   ],
+   "size_m": 103,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-654",
+   "px": [
+    1618.23,
+    1285.3
+   ],
+   "size_m": 64,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-655",
+   "px": [
+    1673.99,
+    1194.42
+   ],
+   "size_m": 63,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-656",
+   "px": [
+    1663.27,
+    1221.13
+   ],
+   "size_m": 262,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-657",
+   "px": [
+    1680.21,
+    1200.88
+   ],
+   "size_m": 70,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-658",
+   "px": [
+    1595.2,
+    1307.98
+   ],
+   "size_m": 232,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-659",
+   "px": [
+    1710.85,
+    1158.55
+   ],
+   "size_m": 78,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-660",
+   "px": [
+    1656.21,
+    1231.38
+   ],
+   "size_m": 299,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-661",
+   "px": [
+    1688.15,
+    1179.28
+   ],
+   "size_m": 78,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-662",
+   "px": [
+    1723.12,
+    1142.24
+   ],
+   "size_m": 96,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-663",
+   "px": [
+    1703.78,
+    1167.09
+   ],
+   "size_m": 60,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-664",
+   "px": [
+    1613.76,
+    1294.96
+   ],
+   "size_m": 114,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-665",
+   "px": [
+    1593.77,
+    1319.74
+   ],
+   "size_m": 65,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-666",
+   "px": [
+    1675.78,
+    1200.0
+   ],
+   "size_m": 150,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-667",
+   "px": [
+    1712.52,
+    1154.52
+   ],
+   "size_m": 249,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-668",
+   "px": [
+    1661.01,
+    1227.6
+   ],
+   "size_m": 64,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-669",
+   "px": [
+    1689.16,
+    1199.33
+   ],
+   "size_m": 65,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-670",
+   "px": [
+    1707.99,
+    1164.52
+   ],
+   "size_m": 162,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-671",
+   "px": [
+    1688.28,
+    1186.08
+   ],
+   "size_m": 167,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-672",
+   "px": [
+    1723.68,
+    1145.91
+   ],
+   "size_m": 118,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-673",
+   "px": [
+    1605.63,
+    1298.94
+   ],
+   "size_m": 248,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-674",
+   "px": [
+    1587.64,
+    1325.31
+   ],
+   "size_m": 173,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-675",
+   "px": [
+    1579.57,
+    1322.17
+   ],
+   "size_m": 103,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-677",
+   "px": [
+    1607.84,
+    1292.27
+   ],
+   "size_m": 177,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-678",
+   "px": [
+    1718.97,
+    1143.88
+   ],
+   "size_m": 76,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-679",
+   "px": [
+    1628.69,
+    1276.44
+   ],
+   "size_m": 130,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-680",
+   "px": [
+    1649.05,
+    1251.98
+   ],
+   "size_m": 92,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-681",
+   "px": [
+    1584.26,
+    1340.35
+   ],
+   "size_m": 149,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-682",
+   "px": [
+    1679.11,
+    1202.94
+   ],
+   "size_m": 60,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-683",
+   "px": [
+    1646.57,
+    1250.75
+   ],
+   "size_m": 94,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-684",
+   "px": [
+    1597.53,
+    1304.32
+   ],
+   "size_m": 75,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-685",
+   "px": [
+    1603.51,
+    1300.44
+   ],
+   "size_m": 63,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-686",
+   "px": [
+    1639.16,
+    1263.69
+   ],
+   "size_m": 223,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-687",
+   "px": [
+    1695.82,
+    1183.87
+   ],
+   "size_m": 70,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-688",
+   "px": [
+    1695.16,
+    1182.27
+   ],
+   "size_m": 80,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-689",
+   "px": [
+    1634.26,
+    1252.87
+   ],
+   "size_m": 71,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-690",
+   "px": [
+    1713.13,
+    1151.98
+   ],
+   "size_m": 62,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-691",
+   "px": [
+    1622.1,
+    1285.51
+   ],
+   "size_m": 148,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-692",
+   "px": [
+    1677.51,
+    1208.3
+   ],
+   "size_m": 236,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-693",
+   "px": [
+    1589.67,
+    1327.8
+   ],
+   "size_m": 64,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-694",
+   "px": [
+    1677.52,
+    1208.2
+   ],
+   "size_m": 261,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-695",
+   "px": [
+    1717.3,
+    1149.59
+   ],
+   "size_m": 120,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-696",
+   "px": [
+    1720.89,
+    1151.03
+   ],
+   "size_m": 92,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-697",
+   "px": [
+    1719.01,
+    1152.15
+   ],
+   "size_m": 165,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-698",
+   "px": [
+    1605.09,
+    1303.46
+   ],
+   "size_m": 182,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-699",
+   "px": [
+    1667.84,
+    1215.04
+   ],
+   "size_m": 164,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-700",
+   "px": [
+    1591.44,
+    1318.18
+   ],
+   "size_m": 61,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-701",
+   "px": [
+    1706.23,
+    1157.77
+   ],
+   "size_m": 60,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-702",
+   "px": [
+    1606.89,
+    1298.88
+   ],
+   "size_m": 69,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-703",
+   "px": [
+    1674.5,
+    1223.84
+   ],
+   "size_m": 65,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-704",
+   "px": [
+    1610.3,
+    1302.46
+   ],
+   "size_m": 267,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-705",
+   "px": [
+    1626.92,
+    1276.96
+   ],
+   "size_m": 61,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-706",
+   "px": [
+    1721.06,
+    1150.57
+   ],
+   "size_m": 81,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-707",
+   "px": [
+    1585.58,
+    1333.94
+   ],
+   "size_m": 70,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-708",
+   "px": [
+    1629.87,
+    1271.76
+   ],
+   "size_m": 61,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-709",
+   "px": [
+    1610.54,
+    1300.88
+   ],
+   "size_m": 282,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-710",
+   "px": [
+    1694.36,
+    1174.95
+   ],
+   "size_m": 122,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-712",
+   "px": [
+    1589.05,
+    1323.43
+   ],
+   "size_m": 89,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-713",
+   "px": [
+    1729.36,
+    1144.35
+   ],
+   "size_m": 161,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-714",
+   "px": [
+    1689.37,
+    1184.04
+   ],
+   "size_m": 273,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-715",
+   "px": [
+    1698.56,
+    1170.11
+   ],
+   "size_m": 215,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-716",
+   "px": [
+    1678.86,
+    1208.36
+   ],
+   "size_m": 225,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-717",
+   "px": [
+    1664.35,
+    1223.59
+   ],
+   "size_m": 250,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-718",
+   "px": [
+    1707.21,
+    1162.36
+   ],
+   "size_m": 95,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-719",
+   "px": [
+    1706.68,
+    1164.25
+   ],
+   "size_m": 77,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-720",
+   "px": [
+    1704.22,
+    1170.18
+   ],
+   "size_m": 112,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-721",
+   "px": [
+    1671.79,
+    1207.63
+   ],
+   "size_m": 194,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-722",
+   "px": [
+    1639.21,
+    1262.0
+   ],
+   "size_m": 132,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-723",
+   "px": [
+    1725.59,
+    1144.12
+   ],
+   "size_m": 63,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-724",
+   "px": [
+    1614.43,
+    1302.89
+   ],
+   "size_m": 61,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-725",
+   "px": [
+    1619.6,
+    1285.73
+   ],
+   "size_m": 69,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-726",
+   "px": [
+    1621.3,
+    1272.42
+   ],
+   "size_m": 169,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-727",
+   "px": [
+    1591.34,
+    1315.08
+   ],
+   "size_m": 207,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-728",
+   "px": [
+    1720.43,
+    1140.14
+   ],
+   "size_m": 299,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-729",
+   "px": [
+    1626.53,
+    1274.47
+   ],
+   "size_m": 118,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-730",
+   "px": [
+    1721.29,
+    1143.61
+   ],
+   "size_m": 80,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-731",
+   "px": [
+    1716.12,
+    1145.53
+   ],
+   "size_m": 117,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-732",
+   "px": [
+    1715.09,
+    1163.58
+   ],
+   "size_m": 298,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-733",
+   "px": [
+    1673.79,
+    1203.64
+   ],
+   "size_m": 132,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-734",
+   "px": [
+    1720.44,
+    1152.59
+   ],
+   "size_m": 245,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-735",
+   "px": [
+    1585.02,
+    1328.3
+   ],
+   "size_m": 188,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-736",
+   "px": [
+    1667.76,
+    1219.95
+   ],
+   "size_m": 177,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-737",
+   "px": [
+    1713.41,
+    1142.01
+   ],
+   "size_m": 135,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-738",
+   "px": [
+    1711.91,
+    1147.99
+   ],
+   "size_m": 74,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-739",
+   "px": [
+    1674.1,
+    1206.86
+   ],
+   "size_m": 180,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-740",
+   "px": [
+    1674.21,
+    1224.54
+   ],
+   "size_m": 100,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-741",
+   "px": [
+    1617.74,
+    1286.7
+   ],
+   "size_m": 80,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-742",
+   "px": [
+    1681.52,
+    1195.45
+   ],
+   "size_m": 193,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-743",
+   "px": [
+    1717.85,
+    1150.72
+   ],
+   "size_m": 84,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-744",
+   "px": [
+    1660.83,
+    1223.17
+   ],
+   "size_m": 60,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-745",
+   "px": [
+    1641.27,
+    1243.29
+   ],
+   "size_m": 192,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-746",
+   "px": [
+    1609.89,
+    1306.65
+   ],
+   "size_m": 273,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-747",
+   "px": [
+    1664.76,
+    1215.4
+   ],
+   "size_m": 61,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-748",
+   "px": [
+    1703.22,
+    1169.78
+   ],
+   "size_m": 82,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-749",
+   "px": [
+    1672.76,
+    1195.87
+   ],
+   "size_m": 62,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-750",
+   "px": [
+    1677.72,
+    1208.62
+   ],
+   "size_m": 239,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-751",
+   "px": [
+    1688.66,
+    1185.43
+   ],
+   "size_m": 173,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-752",
+   "px": [
+    1711.04,
+    1151.55
+   ],
+   "size_m": 109,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-753",
+   "px": [
+    1649.32,
+    1236.1
+   ],
+   "size_m": 69,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-754",
+   "px": [
+    1652.35,
+    1253.41
+   ],
+   "size_m": 219,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-755",
+   "px": [
+    1591.42,
+    1323.84
+   ],
+   "size_m": 79,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-756",
+   "px": [
+    1627.54,
+    1272.37
+   ],
+   "size_m": 120,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-757",
+   "px": [
+    1597.0,
+    1303.76
+   ],
+   "size_m": 76,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-758",
+   "px": [
+    1716.05,
+    1160.86
+   ],
+   "size_m": 78,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-759",
+   "px": [
+    1615.67,
+    1291.53
+   ],
+   "size_m": 130,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-760",
+   "px": [
+    1640.53,
+    1250.27
+   ],
+   "size_m": 118,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-761",
+   "px": [
+    1647.04,
+    1239.09
+   ],
+   "size_m": 64,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-762",
+   "px": [
+    1608.43,
+    1295.56
+   ],
+   "size_m": 95,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-763",
+   "px": [
+    1572.44,
+    1328.97
+   ],
+   "size_m": 185,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-764",
+   "px": [
+    1574.81,
+    1335.11
+   ],
+   "size_m": 71,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-765",
+   "px": [
+    1717.59,
+    1151.37
+   ],
+   "size_m": 80,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-766",
+   "px": [
+    1700.35,
+    1172.21
+   ],
+   "size_m": 60,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-767",
+   "px": [
+    1633.45,
+    1252.72
+   ],
+   "size_m": 67,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-768",
+   "px": [
+    1687.72,
+    1176.4
+   ],
+   "size_m": 64,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-769",
+   "px": [
+    1668.46,
+    1220.77
+   ],
+   "size_m": 60,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-770",
+   "px": [
+    1701.73,
+    1179.11
+   ],
+   "size_m": 99,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-771",
+   "px": [
+    1710.6,
+    1138.88
+   ],
+   "size_m": 62,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-772",
+   "px": [
+    1600.71,
+    1304.35
+   ],
+   "size_m": 277,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-773",
+   "px": [
+    1699.29,
+    1169.67
+   ],
+   "size_m": 64,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-774",
+   "px": [
+    1702.05,
+    1174.66
+   ],
+   "size_m": 87,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-775",
+   "px": [
+    1672.69,
+    1211.5
+   ],
+   "size_m": 83,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-776",
+   "px": [
+    1663.77,
+    1217.06
+   ],
+   "size_m": 167,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-777",
+   "px": [
+    1583.68,
+    1323.04
+   ],
+   "size_m": 104,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-778",
+   "px": [
+    1685.41,
+    1197.71
+   ],
+   "size_m": 171,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-779",
+   "px": [
+    1712.92,
+    1154.83
+   ],
+   "size_m": 208,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-780",
+   "px": [
+    1594.12,
+    1300.2
+   ],
+   "size_m": 192,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-781",
+   "px": [
+    1580.78,
+    1331.69
+   ],
+   "size_m": 61,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-782",
+   "px": [
+    1695.28,
+    1179.78
+   ],
+   "size_m": 66,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-783",
+   "px": [
+    1639.18,
+    1256.56
+   ],
+   "size_m": 239,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-784",
+   "px": [
+    1663.4,
+    1213.49
+   ],
+   "size_m": 68,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-785",
+   "px": [
+    1635.71,
+    1266.35
+   ],
+   "size_m": 78,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-786",
+   "px": [
+    1676.99,
+    1211.45
+   ],
+   "size_m": 240,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-787",
+   "px": [
+    1581.57,
+    1327.51
+   ],
+   "size_m": 240,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-788",
+   "px": [
+    1701.56,
+    1159.27
+   ],
+   "size_m": 133,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-789",
+   "px": [
+    1601.91,
+    1308.38
+   ],
+   "size_m": 148,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-790",
+   "px": [
+    1640.62,
+    1248.65
+   ],
+   "size_m": 103,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-791",
+   "px": [
+    1633.35,
+    1258.14
+   ],
+   "size_m": 60,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-792",
+   "px": [
+    1685.92,
+    1198.61
+   ],
+   "size_m": 129,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-793",
+   "px": [
+    1581.62,
+    1337.52
+   ],
+   "size_m": 60,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-794",
+   "px": [
+    1589.68,
+    1341.3
+   ],
+   "size_m": 60,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-795",
+   "px": [
+    1641.75,
+    1255.75
+   ],
+   "size_m": 277,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-796",
+   "px": [
+    1667.02,
+    1225.71
+   ],
+   "size_m": 81,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-797",
+   "px": [
+    1681.52,
+    1197.71
+   ],
+   "size_m": 225,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-798",
+   "px": [
+    1718.35,
+    1151.32
+   ],
+   "size_m": 106,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-799",
+   "px": [
+    1651.43,
+    1235.45
+   ],
+   "size_m": 146,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-800",
+   "px": [
+    1613.35,
+    1289.18
+   ],
+   "size_m": 151,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-801",
+   "px": [
+    1712.01,
+    1163.14
+   ],
+   "size_m": 124,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-802",
+   "px": [
+    1695.51,
+    1182.5
+   ],
+   "size_m": 145,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-803",
+   "px": [
+    1691.03,
+    1195.1
+   ],
+   "size_m": 62,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-804",
+   "px": [
+    1682.06,
+    1189.08
+   ],
+   "size_m": 74,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-805",
+   "px": [
+    1647.36,
+    1242.82
+   ],
+   "size_m": 157,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-806",
+   "px": [
+    1658.69,
+    1228.86
+   ],
+   "size_m": 135,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-807",
+   "px": [
+    1620.25,
+    1267.26
+   ],
+   "size_m": 292,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-808",
+   "px": [
+    1657.73,
+    1228.42
+   ],
+   "size_m": 248,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-809",
+   "px": [
+    1612.19,
+    1297.05
+   ],
+   "size_m": 114,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-810",
+   "px": [
+    1606.48,
+    1300.62
+   ],
+   "size_m": 184,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-811",
+   "px": [
+    1656.55,
+    1230.24
+   ],
+   "size_m": 66,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-812",
+   "px": [
+    1687.83,
+    1185.03
+   ],
+   "size_m": 143,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-813",
+   "px": [
+    1594.41,
+    1311.4
+   ],
+   "size_m": 201,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-814",
+   "px": [
+    1723.28,
+    1137.23
+   ],
+   "size_m": 65,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-815",
+   "px": [
+    1599.86,
+    1314.53
+   ],
+   "size_m": 287,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-816",
+   "px": [
+    1665.82,
+    1229.51
+   ],
+   "size_m": 61,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-817",
+   "px": [
+    1691.23,
+    1176.42
+   ],
+   "size_m": 61,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-818",
+   "px": [
+    1717.47,
+    1139.35
+   ],
+   "size_m": 151,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-819",
+   "px": [
+    1688.04,
+    1188.57
+   ],
+   "size_m": 66,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-820",
+   "px": [
+    1663.03,
+    1222.38
+   ],
+   "size_m": 60,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-821",
+   "px": [
+    1707.64,
+    1164.24
+   ],
+   "size_m": 64,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-822",
+   "px": [
+    1692.55,
+    1183.09
+   ],
+   "size_m": 97,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-823",
+   "px": [
+    1718.94,
+    1142.28
+   ],
+   "size_m": 62,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-824",
+   "px": [
+    1703.98,
+    1163.07
+   ],
+   "size_m": 75,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-825",
+   "px": [
+    1632.1,
+    1268.82
+   ],
+   "size_m": 108,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-826",
+   "px": [
+    1669.85,
+    1219.06
+   ],
+   "size_m": 248,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-827",
+   "px": [
+    1627.44,
+    1274.12
+   ],
+   "size_m": 62,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-828",
+   "px": [
+    1711.56,
+    1149.16
+   ],
+   "size_m": 237,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-829",
+   "px": [
+    1700.38,
+    1173.92
+   ],
+   "size_m": 232,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-830",
+   "px": [
+    1673.43,
+    1213.49
+   ],
+   "size_m": 118,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-831",
+   "px": [
+    1601.82,
+    1307.97
+   ],
+   "size_m": 84,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-832",
+   "px": [
+    1599.62,
+    1313.28
+   ],
+   "size_m": 96,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-833",
+   "px": [
+    1653.62,
+    1244.39
+   ],
+   "size_m": 228,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-834",
+   "px": [
+    1654.07,
+    1228.17
+   ],
+   "size_m": 94,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-835",
+   "px": [
+    1662.07,
+    1229.47
+   ],
+   "size_m": 67,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-836",
+   "px": [
+    1614.79,
+    1292.63
+   ],
+   "size_m": 294,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-837",
+   "px": [
+    1616.34,
+    1278.77
+   ],
+   "size_m": 213,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-838",
+   "px": [
+    1579.63,
+    1338.81
+   ],
+   "size_m": 205,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-839",
+   "px": [
+    1668.97,
+    1208.43
+   ],
+   "size_m": 63,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-840",
+   "px": [
+    1586.9,
+    1329.22
+   ],
+   "size_m": 130,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-841",
+   "px": [
+    1677.28,
+    1202.36
+   ],
+   "size_m": 236,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-842",
+   "px": [
+    1639.36,
+    1258.75
+   ],
+   "size_m": 82,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-843",
+   "px": [
+    1687.17,
+    1188.15
+   ],
+   "size_m": 219,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-844",
+   "px": [
+    1677.57,
+    1202.76
+   ],
+   "size_m": 130,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-845",
+   "px": [
+    1650.03,
+    1238.45
+   ],
+   "size_m": 60,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-846",
+   "px": [
+    1583.6,
+    1327.45
+   ],
+   "size_m": 124,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-847",
+   "px": [
+    1707.76,
+    1183.4
+   ],
+   "size_m": 81,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-848",
+   "px": [
+    1663.25,
+    1222.58
+   ],
+   "size_m": 225,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-849",
+   "px": [
+    1655.34,
+    1242.33
+   ],
+   "size_m": 99,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-850",
+   "px": [
+    1645.45,
+    1257.15
+   ],
+   "size_m": 181,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-851",
+   "px": [
+    1661.85,
+    1232.37
+   ],
+   "size_m": 80,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-853",
+   "px": [
+    1577.23,
+    1336.29
+   ],
+   "size_m": 69,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-854",
+   "px": [
+    1581.09,
+    1335.23
+   ],
+   "size_m": 104,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-855",
+   "px": [
+    1611.07,
+    1292.94
+   ],
+   "size_m": 222,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-856",
+   "px": [
+    1660.09,
+    1219.53
+   ],
+   "size_m": 155,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-857",
+   "px": [
+    1699.04,
+    1178.8
+   ],
+   "size_m": 141,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-858",
+   "px": [
+    1708.05,
+    1160.38
+   ],
+   "size_m": 63,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-859",
+   "px": [
+    1708.37,
+    1174.69
+   ],
+   "size_m": 160,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-860",
+   "px": [
+    1618.3,
+    1281.93
+   ],
+   "size_m": 72,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-861",
+   "px": [
+    1693.69,
+    1182.39
+   ],
+   "size_m": 63,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-862",
+   "px": [
+    1707.33,
+    1161.13
+   ],
+   "size_m": 184,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-863",
+   "px": [
+    1717.9,
+    1147.71
+   ],
+   "size_m": 66,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-864",
+   "px": [
+    1664.25,
+    1211.46
+   ],
+   "size_m": 64,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-865",
+   "px": [
+    1618.0,
+    1286.76
+   ],
+   "size_m": 62,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-866",
+   "px": [
+    1682.98,
+    1179.68
+   ],
+   "size_m": 185,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-867",
+   "px": [
+    1696.78,
+    1179.05
+   ],
+   "size_m": 81,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-868",
+   "px": [
+    1724.14,
+    1138.44
+   ],
+   "size_m": 77,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-869",
+   "px": [
+    1612.51,
+    1295.07
+   ],
+   "size_m": 258,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-870",
+   "px": [
+    1618.6,
+    1291.85
+   ],
+   "size_m": 125,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-871",
+   "px": [
+    1641.83,
+    1244.25
+   ],
+   "size_m": 68,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-872",
+   "px": [
+    1686.56,
+    1190.79
+   ],
+   "size_m": 151,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-873",
+   "px": [
+    1603.71,
+    1304.03
+   ],
+   "size_m": 260,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-874",
+   "px": [
+    1647.2,
+    1248.26
+   ],
+   "size_m": 128,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-875",
+   "px": [
+    1615.18,
+    1290.91
+   ],
+   "size_m": 64,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-876",
+   "px": [
+    1702.5,
+    1166.7
+   ],
+   "size_m": 173,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-877",
+   "px": [
+    1704.4,
+    1157.35
+   ],
+   "size_m": 62,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-878",
+   "px": [
+    1671.42,
+    1213.57
+   ],
+   "size_m": 63,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-879",
+   "px": [
+    1696.85,
+    1181.76
+   ],
+   "size_m": 156,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-880",
+   "px": [
+    1635.92,
+    1263.24
+   ],
+   "size_m": 62,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-881",
+   "px": [
+    1684.84,
+    1184.61
+   ],
+   "size_m": 68,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-882",
+   "px": [
+    1717.28,
+    1147.76
+   ],
+   "size_m": 175,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-883",
+   "px": [
+    1632.99,
+    1260.34
+   ],
+   "size_m": 132,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-884",
+   "px": [
+    1621.02,
+    1274.49
+   ],
+   "size_m": 213,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-885",
+   "px": [
+    1600.91,
+    1305.35
+   ],
+   "size_m": 221,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-886",
+   "px": [
+    1725.02,
+    1149.36
+   ],
+   "size_m": 88,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-887",
+   "px": [
+    1709.53,
+    1161.77
+   ],
+   "size_m": 67,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-888",
+   "px": [
+    1652.52,
+    1231.14
+   ],
+   "size_m": 141,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-889",
+   "px": [
+    1693.8,
+    1180.14
+   ],
+   "size_m": 145,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-890",
+   "px": [
+    1684.59,
+    1200.69
+   ],
+   "size_m": 153,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-891",
+   "px": [
+    1608.4,
+    1294.96
+   ],
+   "size_m": 236,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-892",
+   "px": [
+    1609.71,
+    1299.78
+   ],
+   "size_m": 297,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-893",
+   "px": [
+    1712.81,
+    1154.5
+   ],
+   "size_m": 169,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-894",
+   "px": [
+    1656.78,
+    1225.78
+   ],
+   "size_m": 295,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-895",
+   "px": [
+    1660.88,
+    1228.08
+   ],
+   "size_m": 217,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-896",
+   "px": [
+    1718.67,
+    1148.58
+   ],
+   "size_m": 94,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-897",
+   "px": [
+    1691.31,
+    1184.57
+   ],
+   "size_m": 189,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-898",
+   "px": [
+    1688.17,
+    1188.72
+   ],
+   "size_m": 141,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-899",
+   "px": [
+    1607.19,
+    1303.51
+   ],
+   "size_m": 77,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-900",
+   "px": [
+    1652.5,
+    1230.39
+   ],
+   "size_m": 82,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-901",
+   "px": [
+    1613.52,
+    1292.55
+   ],
+   "size_m": 60,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-902",
+   "px": [
+    1683.8,
+    1203.98
+   ],
+   "size_m": 255,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-903",
+   "px": [
+    1644.56,
+    1258.07
+   ],
+   "size_m": 94,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-904",
+   "px": [
+    1692.01,
+    1176.94
+   ],
+   "size_m": 82,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-905",
+   "px": [
+    1668.47,
+    1220.91
+   ],
+   "size_m": 142,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-906",
+   "px": [
+    1605.95,
+    1302.69
+   ],
+   "size_m": 72,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-907",
+   "px": [
+    1684.05,
+    1184.19
+   ],
+   "size_m": 135,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-908",
+   "px": [
+    1719.05,
+    1137.92
+   ],
+   "size_m": 102,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-909",
+   "px": [
+    1639.35,
+    1249.87
+   ],
+   "size_m": 67,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-910",
+   "px": [
+    1583.57,
+    1321.48
+   ],
+   "size_m": 178,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-911",
+   "px": [
+    1729.84,
+    1145.64
+   ],
+   "size_m": 61,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-912",
+   "px": [
+    1598.6,
+    1308.56
+   ],
+   "size_m": 117,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-913",
+   "px": [
+    1721.91,
+    1141.54
+   ],
+   "size_m": 165,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-914",
+   "px": [
+    1632.05,
+    1268.29
+   ],
+   "size_m": 180,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-915",
+   "px": [
+    1599.09,
+    1303.71
+   ],
+   "size_m": 88,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-916",
+   "px": [
+    1725.17,
+    1146.17
+   ],
+   "size_m": 246,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-917",
+   "px": [
+    1698.98,
+    1170.48
+   ],
+   "size_m": 237,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-918",
+   "px": [
+    1627.27,
+    1264.91
+   ],
+   "size_m": 64,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-919",
+   "px": [
+    1703.28,
+    1178.6
+   ],
+   "size_m": 63,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-920",
+   "px": [
+    1658.76,
+    1223.97
+   ],
+   "size_m": 223,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-921",
+   "px": [
+    1655.29,
+    1230.34
+   ],
+   "size_m": 86,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-922",
+   "px": [
+    1665.3,
+    1206.39
+   ],
+   "size_m": 97,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-923",
+   "px": [
+    1692.33,
+    1184.16
+   ],
+   "size_m": 138,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-924",
+   "px": [
+    1717.01,
+    1151.64
+   ],
+   "size_m": 178,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-925",
+   "px": [
+    1637.07,
+    1262.35
+   ],
+   "size_m": 114,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-926",
+   "px": [
+    1672.63,
+    1204.78
+   ],
+   "size_m": 247,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-927",
+   "px": [
+    1693.34,
+    1179.63
+   ],
+   "size_m": 192,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-928",
+   "px": [
+    1589.05,
+    1322.92
+   ],
+   "size_m": 86,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-929",
+   "px": [
+    1674.16,
+    1201.67
+   ],
+   "size_m": 150,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-930",
+   "px": [
+    1630.41,
+    1270.04
+   ],
+   "size_m": 94,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-931",
+   "px": [
+    1696.38,
+    1180.39
+   ],
+   "size_m": 191,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-932",
+   "px": [
+    1601.58,
+    1301.2
+   ],
+   "size_m": 256,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-933",
+   "px": [
+    1719.25,
+    1143.15
+   ],
+   "size_m": 102,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-934",
+   "px": [
+    1587.9,
+    1325.9
+   ],
+   "size_m": 84,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-935",
+   "px": [
+    1707.21,
+    1165.04
+   ],
+   "size_m": 89,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-936",
+   "px": [
+    1658.3,
+    1230.49
+   ],
+   "size_m": 89,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-937",
+   "px": [
+    1619.76,
+    1280.14
+   ],
+   "size_m": 155,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-938",
+   "px": [
+    1610.47,
+    1302.06
+   ],
+   "size_m": 67,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-939",
+   "px": [
+    1682.08,
+    1187.63
+   ],
+   "size_m": 89,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-940",
+   "px": [
+    1698.94,
+    1172.58
+   ],
+   "size_m": 139,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-941",
+   "px": [
+    1679.91,
+    1193.77
+   ],
+   "size_m": 188,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-942",
+   "px": [
+    1601.57,
+    1293.67
+   ],
+   "size_m": 174,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-943",
+   "px": [
+    1714.18,
+    1146.05
+   ],
+   "size_m": 110,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-944",
+   "px": [
+    1699.27,
+    1174.81
+   ],
+   "size_m": 136,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-945",
+   "px": [
+    1717.13,
+    1161.01
+   ],
+   "size_m": 96,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-946",
+   "px": [
+    1635.44,
+    1268.82
+   ],
+   "size_m": 245,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-947",
+   "px": [
+    1667.25,
+    1218.85
+   ],
+   "size_m": 242,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-948",
+   "px": [
+    1711.92,
+    1164.48
+   ],
+   "size_m": 211,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-949",
+   "px": [
+    1615.12,
+    1287.11
+   ],
+   "size_m": 94,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-950",
+   "px": [
+    1702.35,
+    1171.12
+   ],
+   "size_m": 127,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-951",
+   "px": [
+    1680.38,
+    1200.99
+   ],
+   "size_m": 61,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-952",
+   "px": [
+    1621.97,
+    1279.33
+   ],
+   "size_m": 61,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-953",
+   "px": [
+    1658.17,
+    1230.39
+   ],
+   "size_m": 120,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-954",
+   "px": [
+    1713.06,
+    1147.8
+   ],
+   "size_m": 259,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-955",
+   "px": [
+    1674.82,
+    1211.45
+   ],
+   "size_m": 75,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-956",
+   "px": [
+    1714.68,
+    1151.88
+   ],
+   "size_m": 120,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-957",
+   "px": [
+    1680.14,
+    1200.47
+   ],
+   "size_m": 73,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-958",
+   "px": [
+    1685.59,
+    1183.32
+   ],
+   "size_m": 67,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-959",
+   "px": [
+    1701.78,
+    1169.02
+   ],
+   "size_m": 249,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-960",
+   "px": [
+    1699.41,
+    1182.07
+   ],
+   "size_m": 203,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-961",
+   "px": [
+    1592.78,
+    1313.91
+   ],
+   "size_m": 132,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-962",
+   "px": [
+    1694.27,
+    1185.73
+   ],
+   "size_m": 72,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-963",
+   "px": [
+    1716.4,
+    1148.95
+   ],
+   "size_m": 163,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-964",
+   "px": [
+    1647.92,
+    1247.21
+   ],
+   "size_m": 63,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-965",
+   "px": [
+    1602.25,
+    1301.1
+   ],
+   "size_m": 89,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-966",
+   "px": [
+    1728.18,
+    1150.1
+   ],
+   "size_m": 68,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-967",
+   "px": [
+    1614.19,
+    1280.12
+   ],
+   "size_m": 108,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-968",
+   "px": [
+    1661.57,
+    1219.12
+   ],
+   "size_m": 75,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-969",
+   "px": [
+    1708.51,
+    1152.17
+   ],
+   "size_m": 135,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-970",
+   "px": [
+    1677.02,
+    1198.97
+   ],
+   "size_m": 205,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-971",
+   "px": [
+    1609.37,
+    1299.48
+   ],
+   "size_m": 149,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-972",
+   "px": [
+    1711.75,
+    1160.82
+   ],
+   "size_m": 75,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-973",
+   "px": [
+    1656.1,
+    1230.39
+   ],
+   "size_m": 97,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-974",
+   "px": [
+    1701.83,
+    1174.83
+   ],
+   "size_m": 60,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-975",
+   "px": [
+    1608.58,
+    1297.36
+   ],
+   "size_m": 64,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-976",
+   "px": [
+    1721.06,
+    1148.68
+   ],
+   "size_m": 131,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-977",
+   "px": [
+    1702.25,
+    1174.8
+   ],
+   "size_m": 66,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-978",
+   "px": [
+    1653.81,
+    1234.61
+   ],
+   "size_m": 130,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-979",
+   "px": [
+    1597.48,
+    1316.88
+   ],
+   "size_m": 112,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-980",
+   "px": [
+    1712.33,
+    1158.35
+   ],
+   "size_m": 64,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-981",
+   "px": [
+    1721.33,
+    1143.17
+   ],
+   "size_m": 180,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-982",
+   "px": [
+    1723.37,
+    1153.28
+   ],
+   "size_m": 165,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-983",
+   "px": [
+    1631.99,
+    1253.64
+   ],
+   "size_m": 92,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-984",
+   "px": [
+    1683.78,
+    1205.47
+   ],
+   "size_m": 85,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-985",
+   "px": [
+    1709.67,
+    1167.3
+   ],
+   "size_m": 262,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-986",
+   "px": [
+    1577.78,
+    1331.99
+   ],
+   "size_m": 78,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-987",
+   "px": [
+    1681.31,
+    1206.19
+   ],
+   "size_m": 273,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-988",
+   "px": [
+    1670.9,
+    1208.58
+   ],
+   "size_m": 105,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-989",
+   "px": [
+    1580.26,
+    1344.67
+   ],
+   "size_m": 121,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-990",
+   "px": [
+    1584.73,
+    1336.59
+   ],
+   "size_m": 91,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-991",
+   "px": [
+    1613.11,
+    1280.85
+   ],
+   "size_m": 109,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-992",
+   "px": [
+    1663.59,
+    1222.91
+   ],
+   "size_m": 221,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-993",
+   "px": [
+    1688.47,
+    1186.39
+   ],
+   "size_m": 60,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-994",
+   "px": [
+    1614.55,
+    1275.39
+   ],
+   "size_m": 125,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-995",
+   "px": [
+    1708.41,
+    1155.32
+   ],
+   "size_m": 257,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-996",
+   "px": [
+    1715.39,
+    1145.18
+   ],
+   "size_m": 83,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-997",
+   "px": [
+    1718.28,
+    1140.87
+   ],
+   "size_m": 67,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-998",
+   "px": [
+    1596.6,
+    1314.41
+   ],
+   "size_m": 85,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-999",
+   "px": [
+    1684.74,
+    1185.55
+   ],
+   "size_m": 74,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1000",
+   "px": [
+    1659.74,
+    1240.28
+   ],
+   "size_m": 61,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1001",
+   "px": [
+    1670.14,
+    1212.46
+   ],
+   "size_m": 110,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1002",
+   "px": [
+    1690.58,
+    1195.51
+   ],
+   "size_m": 63,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1003",
+   "px": [
+    1714.76,
+    1159.75
+   ],
+   "size_m": 74,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1004",
+   "px": [
+    1714.77,
+    1151.16
+   ],
+   "size_m": 82,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1005",
+   "px": [
+    1703.56,
+    1172.48
+   ],
+   "size_m": 210,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1006",
+   "px": [
+    1625.92,
+    1278.67
+   ],
+   "size_m": 68,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1007",
+   "px": [
+    1618.65,
+    1279.0
+   ],
+   "size_m": 80,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1008",
+   "px": [
+    1725.41,
+    1146.04
+   ],
+   "size_m": 69,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1009",
+   "px": [
+    1610.37,
+    1302.49
+   ],
+   "size_m": 74,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1010",
+   "px": [
+    1620.69,
+    1275.66
+   ],
+   "size_m": 66,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1011",
+   "px": [
+    1716.96,
+    1152.89
+   ],
+   "size_m": 63,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1012",
+   "px": [
+    1607.54,
+    1316.27
+   ],
+   "size_m": 92,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1013",
+   "px": [
+    1714.32,
+    1147.71
+   ],
+   "size_m": 68,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1014",
+   "px": [
+    1673.58,
+    1227.11
+   ],
+   "size_m": 61,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1015",
+   "px": [
+    1715.64,
+    1146.07
+   ],
+   "size_m": 188,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1016",
+   "px": [
+    1585.4,
+    1335.29
+   ],
+   "size_m": 135,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1017",
+   "px": [
+    1586.16,
+    1315.61
+   ],
+   "size_m": 62,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1018",
+   "px": [
+    1707.52,
+    1157.5
+   ],
+   "size_m": 135,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1019",
+   "px": [
+    1652.95,
+    1229.61
+   ],
+   "size_m": 225,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1020",
+   "px": [
+    1684.65,
+    1202.9
+   ],
+   "size_m": 151,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1021",
+   "px": [
+    1721.83,
+    1144.38
+   ],
+   "size_m": 81,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1022",
+   "px": [
+    1589.48,
+    1319.61
+   ],
+   "size_m": 66,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1023",
+   "px": [
+    1685.03,
+    1196.95
+   ],
+   "size_m": 181,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1024",
+   "px": [
+    1585.97,
+    1331.17
+   ],
+   "size_m": 106,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1025",
+   "px": [
+    1710.49,
+    1149.07
+   ],
+   "size_m": 195,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1026",
+   "px": [
+    1720.88,
+    1139.74
+   ],
+   "size_m": 105,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1027",
+   "px": [
+    1617.97,
+    1294.66
+   ],
+   "size_m": 174,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1028",
+   "px": [
+    1574.98,
+    1334.91
+   ],
+   "size_m": 239,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1029",
+   "px": [
+    1676.31,
+    1209.07
+   ],
+   "size_m": 223,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1030",
+   "px": [
+    1610.61,
+    1293.46
+   ],
+   "size_m": 165,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1031",
+   "px": [
+    1653.93,
+    1222.63
+   ],
+   "size_m": 145,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1032",
+   "px": [
+    1704.95,
+    1163.14
+   ],
+   "size_m": 173,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1033",
+   "px": [
+    1625.4,
+    1271.81
+   ],
+   "size_m": 124,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1034",
+   "px": [
+    1664.46,
+    1214.93
+   ],
+   "size_m": 236,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1035",
+   "px": [
+    1595.88,
+    1313.97
+   ],
+   "size_m": 84,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1036",
+   "px": [
+    1628.0,
+    1259.63
+   ],
+   "size_m": 166,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1037",
+   "px": [
+    1684.18,
+    1193.56
+   ],
+   "size_m": 80,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1038",
+   "px": [
+    1684.11,
+    1198.89
+   ],
+   "size_m": 71,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1039",
+   "px": [
+    1706.27,
+    1158.48
+   ],
+   "size_m": 63,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1040",
+   "px": [
+    1602.2,
+    1315.61
+   ],
+   "size_m": 219,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1041",
+   "px": [
+    1691.17,
+    1184.28
+   ],
+   "size_m": 78,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1042",
+   "px": [
+    1721.7,
+    1148.87
+   ],
+   "size_m": 130,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1043",
+   "px": [
+    1687.18,
+    1191.99
+   ],
+   "size_m": 77,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1045",
+   "px": [
+    1715.48,
+    1147.53
+   ],
+   "size_m": 77,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1046",
+   "px": [
+    1714.79,
+    1157.85
+   ],
+   "size_m": 146,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1047",
+   "px": [
+    1656.7,
+    1232.78
+   ],
+   "size_m": 113,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1048",
+   "px": [
+    1620.84,
+    1277.29
+   ],
+   "size_m": 60,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1049",
+   "px": [
+    1633.46,
+    1266.87
+   ],
+   "size_m": 73,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1050",
+   "px": [
+    1711.15,
+    1152.8
+   ],
+   "size_m": 75,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1051",
+   "px": [
+    1624.08,
+    1269.15
+   ],
+   "size_m": 65,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1052",
+   "px": [
+    1674.94,
+    1202.51
+   ],
+   "size_m": 73,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1053",
+   "px": [
+    1709.12,
+    1160.77
+   ],
+   "size_m": 77,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1054",
+   "px": [
+    1613.14,
+    1294.02
+   ],
+   "size_m": 171,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1055",
+   "px": [
+    1604.21,
+    1289.96
+   ],
+   "size_m": 235,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1056",
+   "px": [
+    1720.0,
+    1146.19
+   ],
+   "size_m": 95,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1057",
+   "px": [
+    1684.61,
+    1197.94
+   ],
+   "size_m": 110,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1058",
+   "px": [
+    1592.7,
+    1325.49
+   ],
+   "size_m": 211,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1059",
+   "px": [
+    1698.14,
+    1165.39
+   ],
+   "size_m": 83,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1060",
+   "px": [
+    1690.12,
+    1175.08
+   ],
+   "size_m": 100,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1061",
+   "px": [
+    1596.2,
+    1316.98
+   ],
+   "size_m": 88,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1062",
+   "px": [
+    1674.24,
+    1208.99
+   ],
+   "size_m": 148,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1063",
+   "px": [
+    1701.75,
+    1170.0
+   ],
+   "size_m": 96,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1064",
+   "px": [
+    1707.3,
+    1165.56
+   ],
+   "size_m": 79,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1065",
+   "px": [
+    1653.38,
+    1244.54
+   ],
+   "size_m": 232,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1066",
+   "px": [
+    1616.61,
+    1273.9
+   ],
+   "size_m": 61,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1067",
+   "px": [
+    1641.91,
+    1233.69
+   ],
+   "size_m": 245,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1068",
+   "px": [
+    1680.27,
+    1200.2
+   ],
+   "size_m": 283,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1069",
+   "px": [
+    1718.51,
+    1145.15
+   ],
+   "size_m": 65,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1070",
+   "px": [
+    1705.97,
+    1168.29
+   ],
+   "size_m": 72,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1071",
+   "px": [
+    1691.58,
+    1177.25
+   ],
+   "size_m": 92,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1072",
+   "px": [
+    1710.59,
+    1164.97
+   ],
+   "size_m": 195,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1073",
+   "px": [
+    1681.93,
+    1194.68
+   ],
+   "size_m": 124,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1074",
+   "px": [
+    1612.32,
+    1284.56
+   ],
+   "size_m": 126,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1075",
+   "px": [
+    1714.57,
+    1145.37
+   ],
+   "size_m": 60,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1076",
+   "px": [
+    1701.91,
+    1169.05
+   ],
+   "size_m": 65,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1077",
+   "px": [
+    1705.33,
+    1160.39
+   ],
+   "size_m": 159,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1078",
+   "px": [
+    1681.08,
+    1195.07
+   ],
+   "size_m": 64,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1079",
+   "px": [
+    1708.15,
+    1165.59
+   ],
+   "size_m": 60,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1080",
+   "px": [
+    1651.92,
+    1235.84
+   ],
+   "size_m": 122,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1081",
+   "px": [
+    1695.62,
+    1173.82
+   ],
+   "size_m": 256,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1082",
+   "px": [
+    1622.44,
+    1277.83
+   ],
+   "size_m": 177,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1083",
+   "px": [
+    1717.86,
+    1148.7
+   ],
+   "size_m": 128,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1084",
+   "px": [
+    1620.66,
+    1267.6
+   ],
+   "size_m": 62,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1085",
+   "px": [
+    1670.55,
+    1212.76
+   ],
+   "size_m": 259,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1086",
+   "px": [
+    1685.79,
+    1186.46
+   ],
+   "size_m": 62,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1087",
+   "px": [
+    1591.36,
+    1311.45
+   ],
+   "size_m": 64,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1088",
+   "px": [
+    1627.87,
+    1269.72
+   ],
+   "size_m": 275,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1089",
+   "px": [
+    1688.4,
+    1193.0
+   ],
+   "size_m": 60,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1090",
+   "px": [
+    1658.56,
+    1232.89
+   ],
+   "size_m": 64,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1091",
+   "px": [
+    1695.73,
+    1187.16
+   ],
+   "size_m": 81,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1092",
+   "px": [
+    1605.14,
+    1289.85
+   ],
+   "size_m": 130,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1093",
+   "px": [
+    1707.46,
+    1162.93
+   ],
+   "size_m": 75,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1094",
+   "px": [
+    1655.32,
+    1242.35
+   ],
+   "size_m": 61,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1095",
+   "px": [
+    1706.54,
+    1164.3
+   ],
+   "size_m": 252,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1096",
+   "px": [
+    1634.48,
+    1249.19
+   ],
+   "size_m": 106,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1097",
+   "px": [
+    1702.33,
+    1172.68
+   ],
+   "size_m": 110,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1098",
+   "px": [
+    1652.75,
+    1238.65
+   ],
+   "size_m": 188,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1099",
+   "px": [
+    1625.62,
+    1270.5
+   ],
+   "size_m": 257,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1100",
+   "px": [
+    1699.71,
+    1184.43
+   ],
+   "size_m": 75,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1101",
+   "px": [
+    1615.24,
+    1284.05
+   ],
+   "size_m": 136,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1102",
+   "px": [
+    1704.34,
+    1168.41
+   ],
+   "size_m": 96,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1103",
+   "px": [
+    1616.07,
+    1294.15
+   ],
+   "size_m": 63,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1104",
+   "px": [
+    1681.64,
+    1194.7
+   ],
+   "size_m": 65,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1105",
+   "px": [
+    1704.86,
+    1168.05
+   ],
+   "size_m": 66,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1106",
+   "px": [
+    1666.79,
+    1219.08
+   ],
+   "size_m": 68,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1107",
+   "px": [
+    1712.4,
+    1161.54
+   ],
+   "size_m": 164,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1108",
+   "px": [
+    1649.96,
+    1238.06
+   ],
+   "size_m": 65,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1109",
+   "px": [
+    1712.81,
+    1161.9
+   ],
+   "size_m": 118,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1110",
+   "px": [
+    1618.55,
+    1288.65
+   ],
+   "size_m": 60,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1111",
+   "px": [
+    1652.72,
+    1244.24
+   ],
+   "size_m": 209,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1112",
+   "px": [
+    1655.96,
+    1227.14
+   ],
+   "size_m": 85,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1113",
+   "px": [
+    1714.95,
+    1148.56
+   ],
+   "size_m": 92,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1114",
+   "px": [
+    1611.16,
+    1291.41
+   ],
+   "size_m": 81,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1115",
+   "px": [
+    1713.62,
+    1158.34
+   ],
+   "size_m": 163,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1116",
+   "px": [
+    1705.68,
+    1169.43
+   ],
+   "size_m": 65,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1117",
+   "px": [
+    1705.36,
+    1157.14
+   ],
+   "size_m": 123,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1118",
+   "px": [
+    1620.14,
+    1285.19
+   ],
+   "size_m": 187,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1119",
+   "px": [
+    1607.47,
+    1294.97
+   ],
+   "size_m": 61,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1120",
+   "px": [
+    1673.86,
+    1214.85
+   ],
+   "size_m": 210,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1121",
+   "px": [
+    1695.87,
+    1182.5
+   ],
+   "size_m": 99,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1122",
+   "px": [
+    1683.78,
+    1193.5
+   ],
+   "size_m": 114,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1123",
+   "px": [
+    1667.23,
+    1214.9
+   ],
+   "size_m": 258,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1124",
+   "px": [
+    1694.32,
+    1178.67
+   ],
+   "size_m": 110,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1125",
+   "px": [
+    1678.37,
+    1192.7
+   ],
+   "size_m": 85,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1126",
+   "px": [
+    1645.45,
+    1250.63
+   ],
+   "size_m": 211,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1127",
+   "px": [
+    1631.29,
+    1263.23
+   ],
+   "size_m": 144,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1128",
+   "px": [
+    1711.6,
+    1164.31
+   ],
+   "size_m": 86,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1129",
+   "px": [
+    1581.34,
+    1315.8
+   ],
+   "size_m": 132,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1130",
+   "px": [
+    1584.72,
+    1324.8
+   ],
+   "size_m": 74,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1131",
+   "px": [
+    1633.21,
+    1265.68
+   ],
+   "size_m": 197,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1132",
+   "px": [
+    1698.71,
+    1172.08
+   ],
+   "size_m": 60,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1133",
+   "px": [
+    1643.64,
+    1251.35
+   ],
+   "size_m": 111,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1134",
+   "px": [
+    1707.43,
+    1168.08
+   ],
+   "size_m": 149,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1135",
+   "px": [
+    1586.82,
+    1320.48
+   ],
+   "size_m": 80,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1136",
+   "px": [
+    1607.3,
+    1300.87
+   ],
+   "size_m": 113,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1137",
+   "px": [
+    1635.69,
+    1256.34
+   ],
+   "size_m": 197,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1138",
+   "px": [
+    1701.32,
+    1186.16
+   ],
+   "size_m": 61,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1139",
+   "px": [
+    1582.41,
+    1335.34
+   ],
+   "size_m": 70,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1140",
+   "px": [
+    1713.6,
+    1170.84
+   ],
+   "size_m": 142,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1141",
+   "px": [
+    1710.9,
+    1168.4
+   ],
+   "size_m": 69,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1142",
+   "px": [
+    1714.1,
+    1164.18
+   ],
+   "size_m": 60,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1143",
+   "px": [
+    1686.0,
+    1198.32
+   ],
+   "size_m": 97,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1144",
+   "px": [
+    1717.41,
+    1141.35
+   ],
+   "size_m": 175,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1145",
+   "px": [
+    1686.71,
+    1189.06
+   ],
+   "size_m": 95,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1146",
+   "px": [
+    1652.26,
+    1247.38
+   ],
+   "size_m": 67,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1147",
+   "px": [
+    1647.91,
+    1237.72
+   ],
+   "size_m": 244,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1148",
+   "px": [
+    1715.75,
+    1159.02
+   ],
+   "size_m": 76,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1149",
+   "px": [
+    1635.51,
+    1268.2
+   ],
+   "size_m": 75,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1150",
+   "px": [
+    1582.25,
+    1333.97
+   ],
+   "size_m": 163,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1151",
+   "px": [
+    1585.66,
+    1328.2
+   ],
+   "size_m": 75,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1152",
+   "px": [
+    1641.86,
+    1245.39
+   ],
+   "size_m": 155,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1153",
+   "px": [
+    1594.81,
+    1320.27
+   ],
+   "size_m": 122,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1154",
+   "px": [
+    1717.24,
+    1146.1
+   ],
+   "size_m": 114,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1155",
+   "px": [
+    1589.18,
+    1331.51
+   ],
+   "size_m": 77,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1156",
+   "px": [
+    1720.34,
+    1140.47
+   ],
+   "size_m": 102,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1157",
+   "px": [
+    1710.79,
+    1170.97
+   ],
+   "size_m": 104,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1158",
+   "px": [
+    1573.7,
+    1332.92
+   ],
+   "size_m": 68,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1159",
+   "px": [
+    1682.43,
+    1209.73
+   ],
+   "size_m": 75,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1160",
+   "px": [
+    1710.57,
+    1157.67
+   ],
+   "size_m": 128,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1161",
+   "px": [
+    1705.83,
+    1162.95
+   ],
+   "size_m": 142,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1162",
+   "px": [
+    1676.68,
+    1194.68
+   ],
+   "size_m": 77,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1163",
+   "px": [
+    1593.34,
+    1315.47
+   ],
+   "size_m": 74,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1164",
+   "px": [
+    1726.15,
+    1144.21
+   ],
+   "size_m": 178,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1165",
+   "px": [
+    1711.41,
+    1159.03
+   ],
+   "size_m": 79,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1166",
+   "px": [
+    1617.0,
+    1285.68
+   ],
+   "size_m": 210,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1167",
+   "px": [
+    1645.51,
+    1242.34
+   ],
+   "size_m": 187,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1168",
+   "px": [
+    1706.44,
+    1171.31
+   ],
+   "size_m": 99,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1169",
+   "px": [
+    1670.85,
+    1207.26
+   ],
+   "size_m": 92,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1170",
+   "px": [
+    1581.77,
+    1331.53
+   ],
+   "size_m": 151,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1171",
+   "px": [
+    1716.51,
+    1156.94
+   ],
+   "size_m": 212,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1172",
+   "px": [
+    1712.88,
+    1150.44
+   ],
+   "size_m": 102,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1173",
+   "px": [
+    1678.7,
+    1196.83
+   ],
+   "size_m": 246,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1174",
+   "px": [
+    1688.35,
+    1194.29
+   ],
+   "size_m": 257,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1175",
+   "px": [
+    1712.48,
+    1165.76
+   ],
+   "size_m": 128,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1176",
+   "px": [
+    1724.15,
+    1150.03
+   ],
+   "size_m": 77,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1177",
+   "px": [
+    1690.96,
+    1174.11
+   ],
+   "size_m": 83,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1178",
+   "px": [
+    1636.53,
+    1250.04
+   ],
+   "size_m": 71,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1179",
+   "px": [
+    1697.13,
+    1171.2
+   ],
+   "size_m": 84,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1180",
+   "px": [
+    1661.81,
+    1223.65
+   ],
+   "size_m": 69,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1181",
+   "px": [
+    1661.87,
+    1217.68
+   ],
+   "size_m": 61,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1182",
+   "px": [
+    1671.57,
+    1209.1
+   ],
+   "size_m": 74,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1183",
+   "px": [
+    1625.73,
+    1267.52
+   ],
+   "size_m": 121,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1184",
+   "px": [
+    1691.31,
+    1184.36
+   ],
+   "size_m": 250,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1185",
+   "px": [
+    1609.44,
+    1303.04
+   ],
+   "size_m": 86,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1186",
+   "px": [
+    1629.91,
+    1264.84
+   ],
+   "size_m": 195,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1187",
+   "px": [
+    1704.42,
+    1163.49
+   ],
+   "size_m": 63,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1188",
+   "px": [
+    1702.94,
+    1178.46
+   ],
+   "size_m": 72,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1189",
+   "px": [
+    1721.01,
+    1140.3
+   ],
+   "size_m": 105,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1190",
+   "px": [
+    1728.9,
+    1138.54
+   ],
+   "size_m": 108,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1191",
+   "px": [
+    1613.54,
+    1283.52
+   ],
+   "size_m": 64,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1192",
+   "px": [
+    1653.78,
+    1239.0
+   ],
+   "size_m": 83,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1193",
+   "px": [
+    1638.47,
+    1240.86
+   ],
+   "size_m": 123,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1194",
+   "px": [
+    1629.41,
+    1272.88
+   ],
+   "size_m": 130,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1195",
+   "px": [
+    1696.97,
+    1184.32
+   ],
+   "size_m": 79,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1196",
+   "px": [
+    1713.44,
+    1159.96
+   ],
+   "size_m": 86,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1197",
+   "px": [
+    1656.1,
+    1232.84
+   ],
+   "size_m": 92,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1198",
+   "px": [
+    1617.96,
+    1281.98
+   ],
+   "size_m": 67,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1199",
+   "px": [
+    1709.52,
+    1156.23
+   ],
+   "size_m": 227,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1200",
+   "px": [
+    1686.73,
+    1200.64
+   ],
+   "size_m": 77,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1201",
+   "px": [
+    1583.7,
+    1322.14
+   ],
+   "size_m": 106,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1202",
+   "px": [
+    1594.44,
+    1313.09
+   ],
+   "size_m": 89,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1203",
+   "px": [
+    1639.18,
+    1260.05
+   ],
+   "size_m": 79,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1204",
+   "px": [
+    1608.41,
+    1296.79
+   ],
+   "size_m": 139,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1205",
+   "px": [
+    1633.06,
+    1272.98
+   ],
+   "size_m": 98,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1206",
+   "px": [
+    1721.68,
+    1154.2
+   ],
+   "size_m": 62,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1207",
+   "px": [
+    1629.41,
+    1258.14
+   ],
+   "size_m": 66,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1208",
+   "px": [
+    1694.5,
+    1173.86
+   ],
+   "size_m": 131,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1209",
+   "px": [
+    1698.64,
+    1170.86
+   ],
+   "size_m": 67,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1210",
+   "px": [
+    1717.4,
+    1162.65
+   ],
+   "size_m": 73,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1211",
+   "px": [
+    1677.98,
+    1200.89
+   ],
+   "size_m": 95,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1212",
+   "px": [
+    1641.05,
+    1242.63
+   ],
+   "size_m": 74,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1213",
+   "px": [
+    1673.45,
+    1210.9
+   ],
+   "size_m": 61,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1214",
+   "px": [
+    1596.8,
+    1310.7
+   ],
+   "size_m": 85,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1215",
+   "px": [
+    1635.23,
+    1273.7
+   ],
+   "size_m": 136,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1216",
+   "px": [
+    1649.6,
+    1236.91
+   ],
+   "size_m": 165,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1217",
+   "px": [
+    1708.26,
+    1157.43
+   ],
+   "size_m": 70,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1218",
+   "px": [
+    1704.64,
+    1159.04
+   ],
+   "size_m": 144,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1219",
+   "px": [
+    1718.59,
+    1145.26
+   ],
+   "size_m": 251,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1220",
+   "px": [
+    1667.78,
+    1207.5
+   ],
+   "size_m": 212,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1221",
+   "px": [
+    1679.9,
+    1196.07
+   ],
+   "size_m": 65,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1222",
+   "px": [
+    1614.8,
+    1286.94
+   ],
+   "size_m": 202,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1223",
+   "px": [
+    1653.82,
+    1233.12
+   ],
+   "size_m": 240,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1224",
+   "px": [
+    1586.98,
+    1324.9
+   ],
+   "size_m": 95,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1225",
+   "px": [
+    1706.64,
+    1184.64
+   ],
+   "size_m": 145,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1226",
+   "px": [
+    1646.62,
+    1243.65
+   ],
+   "size_m": 258,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1227",
+   "px": [
+    1615.21,
+    1287.01
+   ],
+   "size_m": 61,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1228",
+   "px": [
+    1684.98,
+    1192.79
+   ],
+   "size_m": 68,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1229",
+   "px": [
+    1603.28,
+    1300.59
+   ],
+   "size_m": 61,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1230",
+   "px": [
+    1620.71,
+    1264.0
+   ],
+   "size_m": 173,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1231",
+   "px": [
+    1657.08,
+    1239.09
+   ],
+   "size_m": 227,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1232",
+   "px": [
+    1678.78,
+    1199.73
+   ],
+   "size_m": 75,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1233",
+   "px": [
+    1646.03,
+    1241.81
+   ],
+   "size_m": 78,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1234",
+   "px": [
+    1586.21,
+    1327.6
+   ],
+   "size_m": 72,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1235",
+   "px": [
+    1629.76,
+    1265.89
+   ],
+   "size_m": 159,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1236",
+   "px": [
+    1668.4,
+    1206.49
+   ],
+   "size_m": 132,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1237",
+   "px": [
+    1717.21,
+    1152.33
+   ],
+   "size_m": 82,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1238",
+   "px": [
+    1683.27,
+    1194.47
+   ],
+   "size_m": 110,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1239",
+   "px": [
+    1725.81,
+    1148.49
+   ],
+   "size_m": 200,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1240",
+   "px": [
+    1709.37,
+    1159.47
+   ],
+   "size_m": 217,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1241",
+   "px": [
+    1700.12,
+    1173.2
+   ],
+   "size_m": 149,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1242",
+   "px": [
+    1712.24,
+    1152.76
+   ],
+   "size_m": 144,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1243",
+   "px": [
+    1609.52,
+    1286.9
+   ],
+   "size_m": 60,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1244",
+   "px": [
+    1630.54,
+    1266.3
+   ],
+   "size_m": 77,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1245",
+   "px": [
+    1674.5,
+    1206.38
+   ],
+   "size_m": 170,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1246",
+   "px": [
+    1680.34,
+    1201.0
+   ],
+   "size_m": 210,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1247",
+   "px": [
+    1697.11,
+    1180.13
+   ],
+   "size_m": 127,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1248",
+   "px": [
+    1684.95,
+    1191.13
+   ],
+   "size_m": 62,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1249",
+   "px": [
+    1579.46,
+    1330.46
+   ],
+   "size_m": 252,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1250",
+   "px": [
+    1694.28,
+    1188.53
+   ],
+   "size_m": 98,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1251",
+   "px": [
+    1647.5,
+    1248.07
+   ],
+   "size_m": 221,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1252",
+   "px": [
+    1599.26,
+    1312.59
+   ],
+   "size_m": 167,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1253",
+   "px": [
+    1598.03,
+    1304.52
+   ],
+   "size_m": 82,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1254",
+   "px": [
+    1718.94,
+    1146.42
+   ],
+   "size_m": 96,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1255",
+   "px": [
+    1643.96,
+    1255.12
+   ],
+   "size_m": 149,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1256",
+   "px": [
+    1595.11,
+    1322.48
+   ],
+   "size_m": 83,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1257",
+   "px": [
+    1715.69,
+    1153.67
+   ],
+   "size_m": 188,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1258",
+   "px": [
+    1642.74,
+    1244.41
+   ],
+   "size_m": 86,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1259",
+   "px": [
+    1703.44,
+    1161.45
+   ],
+   "size_m": 76,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1260",
+   "px": [
+    1597.95,
+    1310.2
+   ],
+   "size_m": 292,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1261",
+   "px": [
+    1651.97,
+    1243.46
+   ],
+   "size_m": 86,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1262",
+   "px": [
+    1599.43,
+    1310.41
+   ],
+   "size_m": 156,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1263",
+   "px": [
+    1671.59,
+    1212.57
+   ],
+   "size_m": 229,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1264",
+   "px": [
+    1660.9,
+    1226.08
+   ],
+   "size_m": 287,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1265",
+   "px": [
+    1654.91,
+    1238.24
+   ],
+   "size_m": 181,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1266",
+   "px": [
+    1701.97,
+    1171.87
+   ],
+   "size_m": 71,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1267",
+   "px": [
+    1612.19,
+    1288.64
+   ],
+   "size_m": 116,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1268",
+   "px": [
+    1630.55,
+    1265.59
+   ],
+   "size_m": 76,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1269",
+   "px": [
+    1637.65,
+    1254.53
+   ],
+   "size_m": 162,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1270",
+   "px": [
+    1655.72,
+    1238.05
+   ],
+   "size_m": 62,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1271",
+   "px": [
+    1657.31,
+    1236.84
+   ],
+   "size_m": 155,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1272",
+   "px": [
+    1596.96,
+    1311.61
+   ],
+   "size_m": 124,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1273",
+   "px": [
+    1661.18,
+    1232.7
+   ],
+   "size_m": 72,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1274",
+   "px": [
+    1709.74,
+    1157.22
+   ],
+   "size_m": 61,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1275",
+   "px": [
+    1581.91,
+    1328.25
+   ],
+   "size_m": 65,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1276",
+   "px": [
+    1688.69,
+    1189.25
+   ],
+   "size_m": 95,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1277",
+   "px": [
+    1581.12,
+    1329.09
+   ],
+   "size_m": 159,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1278",
+   "px": [
+    1675.31,
+    1204.48
+   ],
+   "size_m": 213,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1279",
+   "px": [
+    1707.68,
+    1172.66
+   ],
+   "size_m": 63,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1280",
+   "px": [
+    1617.6,
+    1288.65
+   ],
+   "size_m": 67,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1281",
+   "px": [
+    1701.97,
+    1165.32
+   ],
+   "size_m": 141,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1282",
+   "px": [
+    1720.4,
+    1143.47
+   ],
+   "size_m": 204,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1283",
+   "px": [
+    1580.65,
+    1329.54
+   ],
+   "size_m": 115,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1284",
+   "px": [
+    1654.7,
+    1237.64
+   ],
+   "size_m": 85,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1285",
+   "px": [
+    1609.05,
+    1291.97
+   ],
+   "size_m": 111,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1286",
+   "px": [
+    1716.22,
+    1149.63
+   ],
+   "size_m": 67,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1287",
+   "px": [
+    1650.45,
+    1239.24
+   ],
+   "size_m": 102,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1288",
+   "px": [
+    1670.66,
+    1211.05
+   ],
+   "size_m": 65,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1289",
+   "px": [
+    1691.71,
+    1181.78
+   ],
+   "size_m": 213,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1290",
+   "px": [
+    1617.04,
+    1266.83
+   ],
+   "size_m": 66,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1291",
+   "px": [
+    1693.01,
+    1171.52
+   ],
+   "size_m": 83,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1292",
+   "px": [
+    1702.13,
+    1172.95
+   ],
+   "size_m": 62,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1293",
+   "px": [
+    1640.78,
+    1259.13
+   ],
+   "size_m": 166,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1294",
+   "px": [
+    1704.75,
+    1164.38
+   ],
+   "size_m": 98,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1295",
+   "px": [
+    1621.63,
+    1274.49
+   ],
+   "size_m": 63,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1296",
+   "px": [
+    1697.14,
+    1179.14
+   ],
+   "size_m": 212,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1297",
+   "px": [
+    1576.52,
+    1326.13
+   ],
+   "size_m": 164,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1298",
+   "px": [
+    1652.46,
+    1242.39
+   ],
+   "size_m": 124,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1299",
+   "px": [
+    1660.69,
+    1220.44
+   ],
+   "size_m": 255,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1301",
+   "px": [
+    1704.33,
+    1164.3
+   ],
+   "size_m": 296,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1302",
+   "px": [
+    1637.05,
+    1264.68
+   ],
+   "size_m": 109,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1303",
+   "px": [
+    1623.64,
+    1274.45
+   ],
+   "size_m": 143,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1304",
+   "px": [
+    1721.42,
+    1146.21
+   ],
+   "size_m": 73,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1305",
+   "px": [
+    1651.23,
+    1232.52
+   ],
+   "size_m": 67,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1306",
+   "px": [
+    1692.07,
+    1188.73
+   ],
+   "size_m": 196,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1307",
+   "px": [
+    1688.11,
+    1180.96
+   ],
+   "size_m": 268,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1308",
+   "px": [
+    1717.67,
+    1152.01
+   ],
+   "size_m": 97,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1309",
+   "px": [
+    1654.33,
+    1236.91
+   ],
+   "size_m": 145,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1310",
+   "px": [
+    1702.88,
+    1165.07
+   ],
+   "size_m": 290,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1311",
+   "px": [
+    1725.77,
+    1142.79
+   ],
+   "size_m": 206,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1312",
+   "px": [
+    1708.62,
+    1161.0
+   ],
+   "size_m": 178,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1313",
+   "px": [
+    1727.18,
+    1148.87
+   ],
+   "size_m": 75,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1314",
+   "px": [
+    1633.82,
+    1266.78
+   ],
+   "size_m": 188,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1315",
+   "px": [
+    1707.14,
+    1161.47
+   ],
+   "size_m": 70,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1316",
+   "px": [
+    1635.06,
+    1259.5
+   ],
+   "size_m": 89,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1317",
+   "px": [
+    1720.2,
+    1154.2
+   ],
+   "size_m": 60,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1318",
+   "px": [
+    1688.61,
+    1187.75
+   ],
+   "size_m": 211,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1319",
+   "px": [
+    1646.85,
+    1242.85
+   ],
+   "size_m": 143,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1320",
+   "px": [
+    1586.95,
+    1331.68
+   ],
+   "size_m": 73,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1321",
+   "px": [
+    1719.32,
+    1160.74
+   ],
+   "size_m": 123,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1322",
+   "px": [
+    1697.07,
+    1170.59
+   ],
+   "size_m": 110,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1323",
+   "px": [
+    1655.64,
+    1232.87
+   ],
+   "size_m": 73,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1324",
+   "px": [
+    1692.04,
+    1192.1
+   ],
+   "size_m": 243,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1325",
+   "px": [
+    1690.51,
+    1195.05
+   ],
+   "size_m": 286,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1326",
+   "px": [
+    1694.38,
+    1173.33
+   ],
+   "size_m": 79,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1327",
+   "px": [
+    1707.75,
+    1156.95
+   ],
+   "size_m": 283,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1328",
+   "px": [
+    1583.28,
+    1337.14
+   ],
+   "size_m": 75,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1329",
+   "px": [
+    1637.97,
+    1261.97
+   ],
+   "size_m": 213,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1330",
+   "px": [
+    1618.94,
+    1270.64
+   ],
+   "size_m": 219,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1331",
+   "px": [
+    1681.17,
+    1196.17
+   ],
+   "size_m": 272,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1332",
+   "px": [
+    1614.66,
+    1285.59
+   ],
+   "size_m": 256,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1333",
+   "px": [
+    1688.05,
+    1199.71
+   ],
+   "size_m": 210,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1334",
+   "px": [
+    1687.03,
+    1197.99
+   ],
+   "size_m": 86,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1335",
+   "px": [
+    1576.51,
+    1332.78
+   ],
+   "size_m": 254,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1336",
+   "px": [
+    1630.32,
+    1264.92
+   ],
+   "size_m": 60,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1337",
+   "px": [
+    1707.26,
+    1164.8
+   ],
+   "size_m": 216,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1338",
+   "px": [
+    1619.08,
+    1276.19
+   ],
+   "size_m": 106,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1339",
+   "px": [
+    1629.48,
+    1259.29
+   ],
+   "size_m": 229,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1340",
+   "px": [
+    1669.61,
+    1207.17
+   ],
+   "size_m": 73,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1341",
+   "px": [
+    1635.63,
+    1267.32
+   ],
+   "size_m": 90,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1342",
+   "px": [
+    1640.04,
+    1256.53
+   ],
+   "size_m": 145,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1343",
+   "px": [
+    1621.89,
+    1282.71
+   ],
+   "size_m": 114,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1344",
+   "px": [
+    1661.58,
+    1229.56
+   ],
+   "size_m": 184,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1345",
+   "px": [
+    1727.77,
+    1142.29
+   ],
+   "size_m": 65,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1346",
+   "px": [
+    1716.47,
+    1153.51
+   ],
+   "size_m": 168,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1347",
+   "px": [
+    1652.45,
+    1233.54
+   ],
+   "size_m": 67,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1348",
+   "px": [
+    1676.32,
+    1213.12
+   ],
+   "size_m": 93,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1349",
+   "px": [
+    1690.89,
+    1186.64
+   ],
+   "size_m": 74,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1350",
+   "px": [
+    1648.13,
+    1242.31
+   ],
+   "size_m": 71,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1351",
+   "px": [
+    1651.86,
+    1239.4
+   ],
+   "size_m": 60,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1352",
+   "px": [
+    1623.74,
+    1276.89
+   ],
+   "size_m": 174,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1353",
+   "px": [
+    1685.74,
+    1199.2
+   ],
+   "size_m": 112,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1354",
+   "px": [
+    1604.98,
+    1312.03
+   ],
+   "size_m": 248,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1355",
+   "px": [
+    1689.83,
+    1183.76
+   ],
+   "size_m": 60,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1357",
+   "px": [
+    1604.77,
+    1297.52
+   ],
+   "size_m": 69,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1358",
+   "px": [
+    1726.41,
+    1142.26
+   ],
+   "size_m": 74,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1359",
+   "px": [
+    1618.23,
+    1298.29
+   ],
+   "size_m": 72,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1360",
+   "px": [
+    1579.97,
+    1333.16
+   ],
+   "size_m": 77,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1361",
+   "px": [
+    1704.77,
+    1165.76
+   ],
+   "size_m": 76,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1362",
+   "px": [
+    1672.81,
+    1210.51
+   ],
+   "size_m": 160,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1363",
+   "px": [
+    1679.33,
+    1201.82
+   ],
+   "size_m": 67,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1364",
+   "px": [
+    1621.27,
+    1268.52
+   ],
+   "size_m": 105,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1365",
+   "px": [
+    1719.44,
+    1154.22
+   ],
+   "size_m": 127,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1366",
+   "px": [
+    1645.53,
+    1251.16
+   ],
+   "size_m": 79,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1367",
+   "px": [
+    1611.91,
+    1291.51
+   ],
+   "size_m": 65,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1368",
+   "px": [
+    1686.75,
+    1193.71
+   ],
+   "size_m": 226,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1369",
+   "px": [
+    1599.65,
+    1313.47
+   ],
+   "size_m": 221,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1370",
+   "px": [
+    1702.04,
+    1175.58
+   ],
+   "size_m": 191,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1371",
+   "px": [
+    1690.65,
+    1186.27
+   ],
+   "size_m": 73,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1372",
+   "px": [
+    1588.53,
+    1314.4
+   ],
+   "size_m": 208,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1373",
+   "px": [
+    1703.99,
+    1154.13
+   ],
+   "size_m": 122,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1374",
+   "px": [
+    1674.05,
+    1210.96
+   ],
+   "size_m": 138,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1375",
+   "px": [
+    1684.87,
+    1194.57
+   ],
+   "size_m": 110,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1376",
+   "px": [
+    1692.21,
+    1183.11
+   ],
+   "size_m": 151,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1377",
+   "px": [
+    1688.29,
+    1208.27
+   ],
+   "size_m": 75,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1378",
+   "px": [
+    1706.77,
+    1148.44
+   ],
+   "size_m": 241,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1379",
+   "px": [
+    1630.19,
+    1268.44
+   ],
+   "size_m": 125,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1380",
+   "px": [
+    1659.88,
+    1226.06
+   ],
+   "size_m": 100,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1381",
+   "px": [
+    1688.78,
+    1189.22
+   ],
+   "size_m": 86,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1382",
+   "px": [
+    1621.67,
+    1270.03
+   ],
+   "size_m": 66,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1383",
+   "px": [
+    1612.22,
+    1288.85
+   ],
+   "size_m": 63,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1384",
+   "px": [
+    1588.78,
+    1324.21
+   ],
+   "size_m": 93,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1385",
+   "px": [
+    1703.62,
+    1175.5
+   ],
+   "size_m": 100,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1386",
+   "px": [
+    1588.32,
+    1336.15
+   ],
+   "size_m": 212,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1387",
+   "px": [
+    1644.73,
+    1254.99
+   ],
+   "size_m": 66,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1388",
+   "px": [
+    1590.49,
+    1326.4
+   ],
+   "size_m": 61,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1389",
+   "px": [
+    1683.78,
+    1188.14
+   ],
+   "size_m": 150,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1390",
+   "px": [
+    1705.07,
+    1168.64
+   ],
+   "size_m": 75,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1391",
+   "px": [
+    1711.25,
+    1156.68
+   ],
+   "size_m": 231,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1392",
+   "px": [
+    1701.63,
+    1174.58
+   ],
+   "size_m": 277,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1393",
+   "px": [
+    1682.97,
+    1194.2
+   ],
+   "size_m": 82,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1394",
+   "px": [
+    1598.41,
+    1311.78
+   ],
+   "size_m": 72,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1395",
+   "px": [
+    1655.08,
+    1238.66
+   ],
+   "size_m": 81,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1396",
+   "px": [
+    1687.4,
+    1191.66
+   ],
+   "size_m": 283,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1397",
+   "px": [
+    1618.03,
+    1278.05
+   ],
+   "size_m": 72,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1398",
+   "px": [
+    1719.09,
+    1151.45
+   ],
+   "size_m": 182,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1399",
+   "px": [
+    1686.58,
+    1204.34
+   ],
+   "size_m": 68,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1400",
+   "px": [
+    1672.75,
+    1203.63
+   ],
+   "size_m": 230,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1402",
+   "px": [
+    1674.89,
+    1211.73
+   ],
+   "size_m": 65,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1403",
+   "px": [
+    1705.72,
+    1156.57
+   ],
+   "size_m": 65,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1404",
+   "px": [
+    1670.99,
+    1213.94
+   ],
+   "size_m": 285,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1405",
+   "px": [
+    1625.19,
+    1279.71
+   ],
+   "size_m": 220,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1406",
+   "px": [
+    1688.87,
+    1189.75
+   ],
+   "size_m": 108,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1407",
+   "px": [
+    1720.32,
+    1146.01
+   ],
+   "size_m": 61,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1408",
+   "px": [
+    1602.19,
+    1324.48
+   ],
+   "size_m": 273,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1409",
+   "px": [
+    1661.91,
+    1222.43
+   ],
+   "size_m": 76,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1410",
+   "px": [
+    1707.33,
+    1165.28
+   ],
+   "size_m": 61,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1411",
+   "px": [
+    1711.22,
+    1155.52
+   ],
+   "size_m": 150,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1412",
+   "px": [
+    1602.03,
+    1311.95
+   ],
+   "size_m": 131,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1413",
+   "px": [
+    1591.71,
+    1321.66
+   ],
+   "size_m": 261,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1414",
+   "px": [
+    1592.26,
+    1310.94
+   ],
+   "size_m": 104,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1415",
+   "px": [
+    1697.4,
+    1173.86
+   ],
+   "size_m": 85,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1416",
+   "px": [
+    1594.96,
+    1304.75
+   ],
+   "size_m": 188,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1417",
+   "px": [
+    1697.28,
+    1162.96
+   ],
+   "size_m": 64,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1418",
+   "px": [
+    1672.83,
+    1218.74
+   ],
+   "size_m": 75,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1419",
+   "px": [
+    1726.74,
+    1144.8
+   ],
+   "size_m": 173,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1420",
+   "px": [
+    1701.54,
+    1168.07
+   ],
+   "size_m": 140,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1421",
+   "px": [
+    1591.48,
+    1312.02
+   ],
+   "size_m": 68,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1422",
+   "px": [
+    1715.33,
+    1150.59
+   ],
+   "size_m": 261,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1423",
+   "px": [
+    1665.76,
+    1221.21
+   ],
+   "size_m": 88,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1424",
+   "px": [
+    1692.1,
+    1174.07
+   ],
+   "size_m": 61,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1425",
+   "px": [
+    1638.55,
+    1257.92
+   ],
+   "size_m": 234,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1426",
+   "px": [
+    1633.29,
+    1273.08
+   ],
+   "size_m": 92,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1427",
+   "px": [
+    1666.87,
+    1226.83
+   ],
+   "size_m": 134,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1428",
+   "px": [
+    1623.64,
+    1270.37
+   ],
+   "size_m": 132,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1429",
+   "px": [
+    1664.96,
+    1207.38
+   ],
+   "size_m": 61,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1430",
+   "px": [
+    1656.81,
+    1242.18
+   ],
+   "size_m": 75,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1431",
+   "px": [
+    1619.8,
+    1275.1
+   ],
+   "size_m": 292,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1432",
+   "px": [
+    1684.13,
+    1192.74
+   ],
+   "size_m": 109,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1433",
+   "px": [
+    1628.52,
+    1270.17
+   ],
+   "size_m": 230,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1434",
+   "px": [
+    1602.72,
+    1310.65
+   ],
+   "size_m": 205,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1435",
+   "px": [
+    1589.49,
+    1318.03
+   ],
+   "size_m": 138,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1436",
+   "px": [
+    1695.94,
+    1170.95
+   ],
+   "size_m": 129,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1437",
+   "px": [
+    1722.14,
+    1144.4
+   ],
+   "size_m": 92,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1438",
+   "px": [
+    1596.8,
+    1308.98
+   ],
+   "size_m": 282,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1439",
+   "px": [
+    1613.77,
+    1284.31
+   ],
+   "size_m": 186,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1440",
+   "px": [
+    1612.75,
+    1286.83
+   ],
+   "size_m": 138,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1441",
+   "px": [
+    1708.02,
+    1178.96
+   ],
+   "size_m": 210,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1442",
+   "px": [
+    1690.39,
+    1198.19
+   ],
+   "size_m": 108,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1443",
+   "px": [
+    1695.87,
+    1169.22
+   ],
+   "size_m": 187,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1444",
+   "px": [
+    1591.14,
+    1302.12
+   ],
+   "size_m": 145,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1445",
+   "px": [
+    1668.63,
+    1205.66
+   ],
+   "size_m": 113,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1446",
+   "px": [
+    1667.01,
+    1220.77
+   ],
+   "size_m": 81,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1447",
+   "px": [
+    1690.05,
+    1187.85
+   ],
+   "size_m": 62,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1448",
+   "px": [
+    1667.24,
+    1217.11
+   ],
+   "size_m": 127,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1449",
+   "px": [
+    1709.57,
+    1170.78
+   ],
+   "size_m": 167,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1450",
+   "px": [
+    1709.83,
+    1158.95
+   ],
+   "size_m": 131,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1451",
+   "px": [
+    1709.29,
+    1161.89
+   ],
+   "size_m": 87,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1452",
+   "px": [
+    1570.51,
+    1334.82
+   ],
+   "size_m": 62,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1453",
+   "px": [
+    1672.05,
+    1206.54
+   ],
+   "size_m": 252,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1454",
+   "px": [
+    1645.58,
+    1252.33
+   ],
+   "size_m": 62,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1455",
+   "px": [
+    1693.53,
+    1190.3
+   ],
+   "size_m": 103,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1456",
+   "px": [
+    1587.41,
+    1322.73
+   ],
+   "size_m": 109,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1457",
+   "px": [
+    1711.59,
+    1155.05
+   ],
+   "size_m": 77,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1458",
+   "px": [
+    1675.7,
+    1207.78
+   ],
+   "size_m": 176,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1459",
+   "px": [
+    1602.46,
+    1308.03
+   ],
+   "size_m": 105,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1460",
+   "px": [
+    1690.6,
+    1183.52
+   ],
+   "size_m": 160,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1461",
+   "px": [
+    1660.44,
+    1222.26
+   ],
+   "size_m": 69,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1462",
+   "px": [
+    1587.75,
+    1325.99
+   ],
+   "size_m": 208,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1463",
+   "px": [
+    1598.15,
+    1313.14
+   ],
+   "size_m": 110,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1464",
+   "px": [
+    1689.13,
+    1191.33
+   ],
+   "size_m": 114,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1465",
+   "px": [
+    1589.99,
+    1318.72
+   ],
+   "size_m": 97,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1466",
+   "px": [
+    1626.89,
+    1265.21
+   ],
+   "size_m": 80,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1467",
+   "px": [
+    1698.08,
+    1184.62
+   ],
+   "size_m": 183,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1468",
+   "px": [
+    1688.3,
+    1187.08
+   ],
+   "size_m": 67,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1469",
+   "px": [
+    1703.21,
+    1175.13
+   ],
+   "size_m": 180,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1470",
+   "px": [
+    1706.32,
+    1153.69
+   ],
+   "size_m": 280,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1471",
+   "px": [
+    1725.98,
+    1143.36
+   ],
+   "size_m": 158,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1472",
+   "px": [
+    1602.33,
+    1313.35
+   ],
+   "size_m": 112,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1473",
+   "px": [
+    1596.41,
+    1312.19
+   ],
+   "size_m": 114,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1474",
+   "px": [
+    1620.78,
+    1282.42
+   ],
+   "size_m": 132,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1475",
+   "px": [
+    1667.28,
+    1209.81
+   ],
+   "size_m": 127,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1476",
+   "px": [
+    1723.04,
+    1140.17
+   ],
+   "size_m": 137,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1477",
+   "px": [
+    1694.71,
+    1179.86
+   ],
+   "size_m": 69,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1478",
+   "px": [
+    1706.51,
+    1155.19
+   ],
+   "size_m": 251,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1479",
+   "px": [
+    1601.63,
+    1306.75
+   ],
+   "size_m": 205,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1480",
+   "px": [
+    1602.71,
+    1321.49
+   ],
+   "size_m": 97,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1481",
+   "px": [
+    1572.93,
+    1336.24
+   ],
+   "size_m": 126,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1482",
+   "px": [
+    1719.74,
+    1147.71
+   ],
+   "size_m": 64,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1483",
+   "px": [
+    1599.64,
+    1312.97
+   ],
+   "size_m": 95,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1484",
+   "px": [
+    1708.5,
+    1160.57
+   ],
+   "size_m": 128,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1485",
+   "px": [
+    1686.81,
+    1188.66
+   ],
+   "size_m": 71,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1486",
+   "px": [
+    1677.49,
+    1196.85
+   ],
+   "size_m": 113,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1487",
+   "px": [
+    1610.57,
+    1284.79
+   ],
+   "size_m": 216,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1488",
+   "px": [
+    1719.21,
+    1149.81
+   ],
+   "size_m": 93,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1489",
+   "px": [
+    1665.74,
+    1213.12
+   ],
+   "size_m": 60,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1490",
+   "px": [
+    1621.68,
+    1266.18
+   ],
+   "size_m": 164,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1491",
+   "px": [
+    1573.65,
+    1328.59
+   ],
+   "size_m": 71,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1492",
+   "px": [
+    1690.03,
+    1190.09
+   ],
+   "size_m": 96,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1493",
+   "px": [
+    1708.47,
+    1155.49
+   ],
+   "size_m": 80,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1494",
+   "px": [
+    1712.17,
+    1151.24
+   ],
+   "size_m": 97,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1495",
+   "px": [
+    1626.19,
+    1262.84
+   ],
+   "size_m": 222,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1496",
+   "px": [
+    1601.92,
+    1298.4
+   ],
+   "size_m": 115,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1497",
+   "px": [
+    1713.12,
+    1156.28
+   ],
+   "size_m": 63,
+   "region": "Loom-Chasms"
+  },
+  {
+   "id": "kf-tower-1498",
+   "px": [
+    1594.63,
+    1306.05
+   ],
+   "size_m": 65,
+   "region": "Slabfields"
+  },
+  {
+   "id": "kf-tower-1499",
+   "px": [
+    1583.94,
+    1341.7
+   ],
+   "size_m": 63,
+   "region": "Slabfields"
   }
  ]
 }

@@ -22,12 +22,13 @@ PINS = {'Spindle Fan': (1561, 1140), 'Darling': (1582, 1341), 'Ostrukh-on-Water'
         'Siphon Maar Works': (1678, 1542)}
 STATIONS = {'the Loom': (1664, 1161), 'Mount Caelum': (1622, 1166), 'the White Loom': (1697, 1176), 'Pits terraces': (1519, 1453),
             'Pits scarp': (1559, 1457), 'Pits polynya': (1520, 1465)}
+AT_DARLING = {'terrace': (1582.1, 1340.95), 'suntube-1': (1581.9, 1341.1)}    # the owner, 2026-12-22: they make the scrap town (PLAN-DARLING.md)
 KEEP_OFF = 4.0                                    # km: no drawn piece this close to a pin or a built station
 #        class    beta  count  size m       cross-track sigma km  colour
 CLASSES = [('sheet', 150, 2600, (2, 12), 26, (150, 170, 190)),      # drawn sample; in the world, a density
            ('car', 600, 2600, (3, 8), 19, (222, 196, 120)),         # drawn sample; in the world, a density
            ('house', 2000, 1500, (8, 40), 13, (240, 150, 60)),
-           ('tower', 7000, 160, (60, 300), 8, (226, 60, 40))]
+           ('tower', 7000, 1500, (60, 300), 8, (226, 60, 40))]
 #          id          what                                                     beta   let go km  size m  cross km
 LANDMARKS = [('lattice-1', 'window lattice, a sheet of ribs and mullions',        420,  54, 1800,  9),
              ('lattice-2', 'window lattice, folded over a mesa edge',             560,  54, 1400, -12),
@@ -97,8 +98,13 @@ def main():
     for mid, what, beta, alt, size, cross in LANDMARKS:
         km, v, ang = entry.land(beta, alt * 1e3, touch=touch)
         p = at(km, cross)
+        if mid in AT_DARLING:                     # moved by hand: say what height it would have been let go at to land there
+            p = AT_DARLING[mid]
+            km = ((END[0] - p[0]) * u[0] + (END[1] - p[1]) * u[1]) * KM
+            alt = min((abs(entry.land(beta, a, touch=touch)[0] - km), a / 1e3) for a in alts)[1]
+            print('%s at Darling: %.0f km short, %.1f km off the line, let go near %.0f km up' % (mid, km, abs((p[0] - END[0]) * u[1] - (p[1] - END[1]) * u[0]) * KM, alt))
         marks.append(dict(id='kf-' + mid, what=what, px=[round(p[0], 1), round(p[1], 1)], ground_m=round(ground(p)), size_m=size,
-                          km_short=round(km), region=region(p), clear=clear(p)))
+                          km_short=round(km), region=region(p), clear=clear(p) or mid in AT_DARLING))
     wreck = dict(id='kf-wreck', what='the south end cap with about 5 km of barrel', px=list(END), ground_m=round(ground(END)),
                  size_m=6400, km_short=0, region=region(END), clear=clear(END))
     groove = dict(id='kf-groove', touchdown=[round(c, 1) for c in at(entry.SKID, 0)], rest=list(END), km=entry.SKID)
@@ -145,7 +151,8 @@ def draw(E, polys, pieces, marks, groove, L):
     for i, m in enumerate(marks):
         a, b = q(m['px'])
         d.rectangle([a - 7, b - 7, a + 7, b + 7], fill=(255, 80, 200), outline='white')
-        text((a + 13, b), m['id'][3:], 17)
+        if m['id'][3:] not in AT_DARLING:                                       # Darling's own label stands for the two beside it
+            text((a + 13, b), m['id'][3:], 17)
     a, b = q(END)
     d.ellipse([a - 13, b - 13, a + 13, b + 13], fill=(255, 255, 255), outline=(200, 20, 20), width=5)
     text((a - 22, b + 6), 'main wreck', 24, anchor='rm')

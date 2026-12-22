@@ -1,7 +1,7 @@
 shader_type spatial;
 render_mode cull_disabled, diffuse_burley;
 // Kyrene's steel at every range: rust in patches from 400 m down to 1 m, rain streaks, rust-through holes in thin plate.
-// COLOR.r: 1 thin plate (may hold holes), 0 a frame. COLOR.g: soil lying on it. Krator's curve and haze as kf_ground.
+// COLOR.b: a house wall. COLOR.r: 1 thin plate (may hold holes), 0 a frame. COLOR.g: soil lying on it. Krator's curve and haze as kf_ground.
 // The palette is shaders/rusted_hulk_pbr.gdshader's, whose patches (4.5 m and down) go flat at these ranges.
 uniform float haze = 75000.0;
 uniform vec3 haze_col = vec3(0.60, 0.67, 0.72);
@@ -54,6 +54,7 @@ void fragment() {
 	c *= 0.62 + 0.52 * (fine * 0.55 + grit * 0.45);
 	vec3 n = normalize(wn) * (FRONT_FACING ? 1.0 : -1.0);
 	float dust = smoothstep(0.55, 0.95, n.y) * smoothstep(0.30, 0.60, mid * 0.5 + big * 0.5);
+	c = mix(c, vec3(0.37, 0.33, 0.27) * (0.65 + 0.6 * n3(wp / 5.0)), COLOR.b);     // COLOR.b: plaster and concrete, not steel
 	c = mix(c, vec3(0.44, 0.30, 0.205), clamp(dust * 0.8 + COLOR.g * step(-0.3, n.y), 0.0, 1.0));
 	float t = exp(-dist / haze);
 	ALBEDO = c * t;

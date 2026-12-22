@@ -1,16 +1,19 @@
 extends Node3D
 ## Kyrene's fall, the ten big pieces at true scale (openworld/kyrene-fall/PLAN.md): the wreck and nine landmarks, each on its own ground
-## (ground.json, scale model 5.1), rusted through, with wreckage strewn round it. Metres; +x east, +z south; the origin is the piece's px.
+## (ground.bin, scale model 5.1), Darling, and stops along the trail (kf_trail.gd), rusted through, with wreckage strewn round it. Metres; +x east, +z south; the origin is the piece's px.
 ##   godot --path godot res://kyrene_fall/kf_sites.tscn -- --kf-site=kf-wreck [--kf-out=<folder>] [--kf-only=<part of a shot name>]
 ## With --kf-out it takes the site's shots and quits (site "all" does every one). Without it, keys 1-9 pick a shot.
 
 const KRand := preload("res://tests/rand/krand.gd")
 const KFShell := preload("res://kyrene_fall/kf_shell.gd")
+const Trail := preload("res://kyrene_fall/kf_trail.gd")
+const Darling := preload("res://kyrene_fall/kf_darling.gd")
+const Inside := preload("res://kyrene_fall/kf_inside.gd")
 const STEEL := preload("res://kyrene_fall/kf_steel.gdshader")
 const EARTH := preload("res://kyrene_fall/kf_ground.gdshader")
 const TRACK := Vector2(0.5980, -0.8015)     # the way everything slid: 37 degrees east of north
 const HAZE_COL := Color(0.60, 0.67, 0.72)
-const IDS := ["kf-wreck", "kf-north-cap", "kf-suntube-2", "kf-dock", "kf-valley", "kf-suntube-1", "kf-terrace", "kf-lattice-3", "kf-lattice-2", "kf-lattice-1"]
+const IDS := ["kf-wreck", "kf-north-cap", "kf-suntube-2", "kf-dock", "kf-valley", "kf-darling", "kf-lattice-3", "kf-lattice-2", "kf-lattice-1"]
 
 # the wreck, m along the slide: the open end, where the barrel meets the end cap, the cap's depth
 const RX := 3200.0
@@ -20,17 +23,23 @@ const TAIL := -3500.0
 const NOSE := 1500.0
 const CAP := 1344.0
 
-## name, eye along and across the slide from the origin, eye height, target along, across, height, fov
+## name, eye along and across the slide from the origin, eye height, target along, across, height, fov[, the eye's height over the base instead]
 const SHOTS := {
 	"kf-wreck": [["1_open_end", -4100.0, 300.0, 1.7, -1500.0, 0.0, 900.0, 75.0], ["2_at_4km", -7600.0, -900.0, 1.7, -1000.0, 0.0, 800.0, 58.0],
 		["3_at_20km", -23000.0, 900.0, 1.7, -1000.0, 0.0, 700.0, 34.0], ["4_inside", 300.0, -900.0, 1.7, -2600.0, 500.0, 900.0, 80.0],
-		["5_from_the_air", -10500.0, 7600.0, 3600.0, -700.0, 0.0, 300.0, 50.0], ["6_side", -1000.0, 9000.0, 1.7, -700.0, 0.0, 700.0, 55.0]],
+		["5_from_the_air", -10500.0, 7600.0, 3600.0, -700.0, 0.0, 300.0, 50.0], ["6_side", -1000.0, 9000.0, 1.7, -700.0, 0.0, 700.0, 55.0],
+		["7_tube_mouth", -1420.0, 352.0, 1.7, -1180.0, 304.0, 62.0, 78.0], ["8_in_the_tube", -300.0, 182.0, 0.0, -100.0, 154.0, 372.0, 80.0, 302.0], ["9_the_hub", 1032.0, 6.0, 0.0, 1240.0, -10.0, 735.0, 84.0, 675.7],
+		["10_from_the_hub", 1003.0, -60.0, 0.0, -2600.0, 900.0, 120.0, 82.0, 676.5], ["11_high_gallery", 1330.0, 222.0, 0.0, 1150.0, -40.0, 720.0, 82.0, 765.0], ["12_hanging_town", -500.0, 2200.0, 1.7, 150.0, 3150.0, 430.0, 78.0], ["13_the_town_close", -420.0, 2250.0, 90.0, 0.0, 2950.0, 260.0, 74.0]],
 	"kf-north-cap": [["1_foot", -1900.0, 500.0, 1.7, 0.0, 0.0, 750.0, 75.0], ["2_in_the_chasm", -5200.0, -300.0, 1.7, 0.0, 0.0, 600.0, 55.0], ["3_from_the_air", -5200.0, 2600.0, 1900.0, 0.0, 0.0, 400.0, 45.0]],
 	"kf-suntube-2": [["1_foot", -420.0, 260.0, 1.7, 250.0, 0.0, 520.0, 78.0], ["2_at_3km", -2600.0, 1500.0, 1.7, 250.0, 0.0, 420.0, 42.0], ["3_at_12km", -9000.0, 8000.0, 1.7, 0.0, 0.0, 350.0, 20.0]],
 	"kf-dock": [["1_foot", -640.0, 420.0, 1.7, 0.0, 0.0, 260.0, 75.0], ["2_at_2km", -1800.0, -1100.0, 1.7, 80.0, 60.0, 230.0, 40.0]],
 	"kf-valley": [["1_under_the_lip", -1050.0, 160.0, 1.7, -200.0, 0.0, 190.0, 72.0], ["2_the_streets", -640.0, -420.0, 420.0, 60.0, 0.0, 70.0, 58.0], ["3_at_3km", -2700.0, 1300.0, 1.7, 0.0, 0.0, 170.0, 34.0]],
-	"kf-suntube-1": [["1_side", -260.0, 330.0, 1.7, 40.0, 0.0, 25.0, 65.0], ["2_inside", -395.0, 4.0, 1.7, 100.0, 0.0, 18.0, 75.0], ["3_from_above", -900.0, 700.0, 260.0, 0.0, 0.0, 0.0, 45.0]],
-	"kf-terrace": [["1_the_village", -330.0, -150.0, 1.7, 60.0, 30.0, 52.0, 62.0], ["2_on_the_steps", 90.0, -190.0, 1.7, 20.0, 330.0, 45.0, 75.0], ["3_from_above", -620.0, 520.0, 330.0, 90.0, 0.0, 40.0, 42.0], ["4_at_2km", -2100.0, 900.0, 1.7, 0.0, 0.0, 60.0, 24.0]],
+	"kf-darling": [["1_the_gate", -640.0, 45.0, 1.7, -400.0, -8.0, 26.0, 70.0], ["2_gate_street", -376.0, 1.5, 1.7, -150.0, -4.0, 22.0, 66.0], ["3_from_the_fields", -14.0, 60.0, -999.0, -330.0, -30.0, 6.0, 68.0],
+		["4_from_above", -780.0, -330.0, 330.0, -220.0, 30.0, 0.0, 48.0], ["5_market_hall", -432.0, -330.0, 1.7, -425.0, -100.0, 12.0, 75.0], ["6_breakers_yard", -215.0, 655.0, 1.7, -330.0, 440.0, 14.0, 70.0], ["7_at_3km", -3000.0, 900.0, 1.7, -200.0, 50.0, 60.0, 26.0]],
+	"trail-pits": [["1", 0.0, 0.0, 1.7, 1000.0, 60.0, 20.0, 65.0], ["2_air", -1500.0, 0.0, 420.0, 600.0, 0.0, 0.0, 55.0]],
+	"trail-slabs": [["1", 0.0, 0.0, 1.7, 1000.0, 60.0, 60.0, 65.0], ["2_air", -1500.0, 0.0, 700.0, 1400.0, 0.0, 0.0, 55.0]],
+	"trail-rim": [["1", 0.0, 0.0, 1.7, 1000.0, 60.0, 60.0, 65.0], ["2_air", -1500.0, 0.0, 700.0, 1400.0, 0.0, 0.0, 55.0]],
+	"trail-chasms": [["1", 0.0, 0.0, 1.7, 1000.0, 60.0, 60.0, 65.0], ["2_air", -1500.0, 0.0, 700.0, 1400.0, 0.0, 0.0, 55.0]],
 	"kf-lattice-1": [["1_foot", -1150.0, 300.0, 1.7, 0.0, 0.0, 420.0, 75.0], ["2_at_5km", -4400.0, 2300.0, 1.7, 0.0, 0.0, 330.0, 36.0]],
 	"kf-lattice-2": [["1_foot", -900.0, -420.0, 1.7, 0.0, 0.0, 130.0, 75.0], ["2_from_above", -1500.0, 1300.0, 700.0, 0.0, 0.0, 0.0, 45.0]],
 	"kf-lattice-3": [["1_foot", -1650.0, 200.0, 1.7, 0.0, 0.0, 560.0, 75.0], ["2_at_6km", -5200.0, -2900.0, 1.7, 0.0, 0.0, 420.0, 36.0]],
@@ -38,10 +47,14 @@ const SHOTS := {
 
 var site := "kf-wreck"
 var _all: Dictionary
-var _h: Array = []
+var _fall: Dictionary
+var _trail: RefCounted
+var _inside: RefCounted
+var _h := PackedInt32Array()
 var _g0 := Vector2.ZERO
 var _px := Vector2.ZERO
 var _n := 0
+var _m := 0
 var _ax := TRACK                           # this piece's own "along" and "across"
 var _side := Vector2(-TRACK.y, TRACK.x)
 var _noise := FastNoiseLite.new()
@@ -54,12 +67,19 @@ var _piece := Node3D.new()
 var _litter := Node3D.new()
 var _base := 0.0
 var _dents := {}                            # 1 km cell -> [Vector4(x, z, radius, depth)]: the bigger wreckage's hollows
-var _homes: Array[Vector3] = []
 
 
 func _ready() -> void:
-	var f := FileAccess.get_file_as_string("res://kyrene_fall/ground.json")
-	_all = JSON.parse_string(f).sites
+	_fall = JSON.parse_string(FileAccess.get_file_as_string("res://kyrene_fall/fall.json"))
+	_all = _fall.sites
+	_trail = Trail.new(_fall)
+	var raw := FileAccess.get_file_as_bytes("res://kyrene_fall/ground.bin")
+	_n = int(_fall.w)
+	_m = int(_fall.h)
+	_g0 = Vector2(_fall.x0, _fall.y0)
+	_h.resize(_n * _m)
+	for i in _h.size():
+		_h[i] = raw.decode_s16(i * 2)
 	_noise.seed = 1974
 	_noise.frequency = 1.0 / 900.0
 	_noise.fractal_octaves = 4
@@ -133,7 +153,7 @@ func _xz(s: float, c: float) -> Vector2:
 
 
 func _cell(x: int, y: int) -> float:
-	return _h[clampi(y, 0, _n - 1) * _n + clampi(x, 0, _n - 1)]
+	return _h[clampi(y, 0, _m - 1) * _n + clampi(x, 0, _n - 1)]
 
 
 func _land(x: float, z: float) -> float:
@@ -144,7 +164,7 @@ func _land(x: float, z: float) -> float:
 	var r: Array[float] = []
 	for j in range(-1, 3):
 		r.append(cubic_interpolate(_cell(ix, iz + j), _cell(ix + 1, iz + j), _cell(ix - 1, iz + j), _cell(ix + 2, iz + j), px - ix))
-	var rough := 3.0 if site == "kf-suntube-2" else 14.0                        # the playa is flat
+	var rough := 3.0 if site == "kf-suntube-2" else (1.0 if site == "kf-darling" else 14.0)                        # the playa is flat
 	return cubic_interpolate(r[1], r[2], r[0], r[3], pz - iz) + _noise.get_noise_2d(x, z) * rough + _noise.get_noise_2d(x * 7.0, z * 7.0) * rough * 0.12
 
 
@@ -179,6 +199,10 @@ func height(x: float, z: float) -> float:
 		var q := Vector2(x - d.x, z - d.y).length() / d.z
 		if q < 2.2:
 			h += d.w * (0.7 * exp(-pow((q - 1.15) / 0.3, 2.0)) - (1.0 - smoothstep(0.4, 1.0, q)))
+		var fs := Vector2(x - d.x, z - d.y).dot(TRACK) / d.z                    # and the furrow it ploughed getting there
+		if fs < 0.0 and fs > -6.0:
+			var fc := absf(Vector2(x - d.x, z - d.y).dot(Vector2(-TRACK.y, TRACK.x))) / d.z
+			h += d.w * smoothstep(-6.0, -3.0, fs) * smoothstep(0.0, -0.8, fs) * (0.6 * exp(-pow((fc - 1.0) / 0.22, 2.0)) - 0.9 * (1.0 - smoothstep(0.45, 0.85, fc)))
 	return h
 
 
@@ -226,31 +250,33 @@ func _lay_ground(e: Vector2) -> void:
 func show_site(id: String) -> void:
 	site = id
 	var d: Dictionary = _all[id]
-	_h = d.m
-	_n = int(round(sqrt(_h.size())))
-	_g0 = Vector2(d.x0, d.y0)
 	_px = Vector2(d.px[0], d.px[1])
 	_dents.clear()
-	_homes.clear()
 	for n in _piece.get_children():
 		n.free()
 	_earth.set_shader_parameter("salt", 0.85 if id == "kf-suntube-2" else 0.0)
 	_ax = _down_the_chasm() if id == "kf-north-cap" else TRACK
 	_side = Vector2(-_ax.y, _ax.x)
 	_base = height(0.0, 0.0)
+	_shape_up()
 	var sh := KFShell.new()
 	match id:
 		"kf-wreck": _wreck(sh)
 		"kf-north-cap": _north_cap(sh)
-		"kf-suntube-1": _tube(sh, 1100.0, 0.0)
 		"kf-suntube-2": _tube(sh, 1600.0, 57.0)
 		"kf-dock": _dock(sh)
 		"kf-valley": _valley(sh)
-		"kf-terrace": _terrace(sh)
-		_: _lattice(sh, int(id.right(1)))
-	_show(sh.mesh())
-	_strew(float(d.size_m))
-	print("%s: %d plates and ribs kept, %d left out as floating, ground %d m" % [id, sh.kept, sh.dropped, _base])
+		"kf-darling":
+			_tube(sh, 1100.0, 0.0)
+			_terrace(sh)
+		"kf-lattice-1", "kf-lattice-2", "kf-lattice-3": _lattice(sh, int(id.right(1)))
+	if not sh.v.is_empty():
+		_show(sh.mesh())
+	if id.begins_with("trail"):
+		_strew_trail()
+	else:
+		_strew(float(d.size_m))
+	print("%s: %d plates and ribs kept, %d left out as floating, %d points snapped off, longest one-footed overhang %d m, ground %d m" % [id, sh.kept, sh.dropped, sh.snapped, sh.worst, _base])
 
 
 ## which way the north cap faces: it rolled to a stop across its chasm, so it looks along the lowest open ground
@@ -273,6 +299,11 @@ func _show(m: ArrayMesh) -> void:
 	i.mesh = m
 	i.material_override = _steel
 	i.extra_cull_margin = 16000.0
+	var body := StaticBody3D.new()
+	var col := CollisionShape3D.new()
+	col.shape = m.create_trimesh_shape()
+	body.add_child(col)
+	i.add_child(body)
 	_piece.add_child(i)
 
 
@@ -280,10 +311,10 @@ func _shot(i: int) -> void:
 	var q: Array = SHOTS[site][i]
 	var e := _xz(q[1], q[2])
 	_cam.position = Vector3(e.x, height(e.x, e.y) + float(q[3]), e.y)
-	if site == "kf-terrace" and String(q[0]).begins_with("2") and _homes.size() > 0:
-		_cam.position.y = _homes[0].y + 1.7                                     # on a tread, not under it
-		e = Vector2(_homes[0].x, _homes[0].z)
-		_cam.position = Vector3(e.x, _homes[0].y + 1.7, e.y)
+	if q.size() > 8:
+		_cam.position.y = _base + float(q[8])
+	if float(q[3]) < 0.0:                                                       # on the terrace's sixth step
+		_cam.position.y = _base + 1.5 + 5 * 9.5 + 1.7
 	_cam.fov = q[7]
 	var t := _xz(q[4], q[5])
 	var d2 := (t - e).length_squared()
@@ -292,7 +323,7 @@ func _shot(i: int) -> void:
 	_lay_ground(e)
 	for n in _litter.get_children():
 		n.free()
-	if float(q[3]) > 10.0:
+	if float(q[3]) > 10.0 or float(q[3]) < 0.0 or q.size() > 8:
 		return
 	_near_litter(e, i)
 	var f := (t - e).normalized()
@@ -307,8 +338,7 @@ func _shot(i: int) -> void:
 	mat.albedo_color = Color(0.70, 0.16, 0.08)
 	b.material_override = mat
 	b.position = Vector3(w.x, y + 0.9, w.y)
-	if site != "kf-terrace" or i != 1:
-		_litter.add_child(b)
+	_litter.add_child(b)
 
 
 # ---- the pieces ----
@@ -349,7 +379,7 @@ func _wreck(sh: KFShell) -> void:
 	var at := func(i: int) -> float:
 		return TAIL + 50.0 * i if i <= nb else NOSE + CAP * sin(PI / 2 * float(i - nb) / 26.0) * 0.996
 	var ang := func(j: int) -> float: return deg_to_rad(-42.0 + float(j))
-	sh.build({"nu": nu, "nv": nv,
+	var g: Dictionary = sh.build({"nu": nu, "nv": nv,
 		"pos": func(i: int, j: int) -> Vector3:
 			var s: float = at.call(i)
 			var th: float = ang.call(j)
@@ -366,11 +396,14 @@ func _wreck(sh: KFShell) -> void:
 		"centre": func(i: int, _j: int) -> Vector3: return _p(at.call(i), 0.0, CY)})
 	var hub := NOSE - 500.0                                                     # the hub in the end cap, and the sun tube fallen from it
 	_drum(sh, _p(hub, 0.0, CY), _p(NOSE + CAP * 0.97, 0.0, CY), 260.0, 0.35)
-	_drum(sh, _p(hub, 0.0, CY), _p(TAIL + 1500.0, 420.0, -160.0), 34.0, 0.30)
+	_inside = Inside.new()
+	_inside.build(self, sh, g)
 	for k in 9:                                                                 # spokes from the hub to the frame the cap hangs on
 		var th := deg_to_rad(8.0 + 20.5 * k)
 		if k != 2 and k != 5:
-			sh.beam(_p(hub + 60.0, 0.0, CY), _hull(NOSE, th), 44.0)
+			var o := _p(hub + 60.0, 0.0, CY)
+			var e := _hull(NOSE, th)
+			sh.beam(o + (e - _p(NOSE, 0.0, CY)).normalized() * 256.0, e, 44.0)     # from the hub's rim: the chamber inside it is clear
 
 
 ## a tube of ribs and torn plate between two points
@@ -414,10 +447,9 @@ func _tube(sh: KFShell, long: float, tilt: float) -> void:
 		if tilt > 0.0:                                                          # a spear, a little bent, 260 m of it in the ground
 			var a := deg_to_rad(tilt)
 			return _p((t - 260.0) * cos(a) + 40.0 * pow(t / long, 3.0), 26.0 * sin(t / long * 2.4), (t - 260.0) * sin(a))
-		var s := t - long * 0.5                                                 # lying, broken-backed in two places
-		var kink := 46.0 * smoothstep(-150.0, -90.0, s) - 74.0 * smoothstep(210.0, 260.0, s)
-		var w := _xz(s, kink)
-		return Vector3(w.x, _land(w.x, w.y) + 12.0 + 7.0 * sin(s * 0.011), w.y)
+		var c := t - 430.0                                                      # lying crosswise, as it rolled to rest; broken at the gate and past the south wall
+		var w := _xz(Darling.TUBE_S + tube_kink(c), c)
+		return Vector3(w.x, _land(w.x, w.y) + 12.0 + 5.0 * sin(c * 0.011), w.y)
 	var pos := func(i: int, j: int) -> Vector3:
 		var t := long * i / nu
 		var o: Vector3 = line.call(t)
@@ -429,9 +461,13 @@ func _tube(sh: KFShell, long: float, tilt: float) -> void:
 	sh.build({"nu": nu, "nv": nv, "wrap": true, "pos": pos,
 		"gone": func(i: int, j: int) -> float:
 			var t := long * i / nu
-			var ends := 0.75 * smoothstep(long - 260.0, long, t) if tilt > 0.0 else 0.6 * exp(-pow((t - long * 0.5 + 120.0) / 45.0, 2.0)) + 0.6 * exp(-pow((t - long * 0.5 - 235.0) / 40.0, 2.0))
+			var ends := 0.75 * smoothstep(long - 260.0, long, t) if tilt > 0.0 else 1.6 * exp(-pow((t - 430.0) / 24.0, 4.0)) + 0.6 * exp(-pow((t - 785.0) / 30.0, 2.0))
 			return 0.36 + ends + 1.5 * _n3(pos.call(i, j), 9.0) + 0.20 * (_r(i, j, "g") - 0.5),
 		"anchor": _buried, "skin": 0.52, "rib": 0.92, "ru": 3, "rv": 5, "mu": 12, "wu": 1.3, "wv": 1.6, "mw": 3.6})
+
+
+func tube_kink(c: float) -> float:
+	return 9.0 * smoothstep(-20.0, 20.0, c) - 40.0 * smoothstep(340.0, 400.0, c)
 
 
 ## the north dock: its bearing ring stood on edge like a wheel, and the docking drum with its berths beside it
@@ -518,9 +554,9 @@ func _valley(sh: KFShell) -> void:
 				_shell_house(sh, top.call(s, c), Basis(_p(1, 0, 0) - _p(0, 0, 0), Vector3.UP, _p(0, 1, 0) - _p(0, 0, 0)).rotated(Vector3(_side.x, 0, _side.y), -tilt), i, j)
 
 
-func _shell_house(sh: KFShell, o: Vector3, b: Basis, i: int, j: int) -> void:
-	var w := 9.0 + 5.0 * _r(i, j, "w")
-	var d := 9.0 + 5.0 * _r(i, j, "d")
+func _shell_house(sh: KFShell, o: Vector3, b: Basis, i: int, j: int, big := 1.0) -> void:
+	var w := (9.0 + 5.0 * _r(i, j, "w")) * big
+	var d := (9.0 + 5.0 * _r(i, j, "d")) * big
 	var tall := 6.0 + 30.0 * pow(_r(i, j, "h"), 2.2)
 	var c := [Vector2(-w, -d), Vector2(w, -d), Vector2(w, d), Vector2(-w, d)]
 	for k in 4:                                                                 # four walls, their tops broken in steps
@@ -532,10 +568,10 @@ func _shell_house(sh: KFShell, o: Vector3, b: Basis, i: int, j: int) -> void:
 			var e := p.lerp(q, (m + 1) / 4.0)
 			var pa := o + b * Vector3(a.x, -4.0, a.y)
 			var pe := o + b * Vector3(e.x, -4.0, e.y)
-			sh.quad(pa, pe, pe + b.y * (h + 4.0), pa + b.y * (h + 4.0), Color(0, 0.45, 0))
+			sh.quad(pa, pe, pe + b.y * (h + 4.0), pa + b.y * (h + 4.0), Color(0, 0.45, 0.85))
 
 
-## the scrap village's site: a piece of end cap lying on its back, its farm steps nearly level
+## Darling's east side: a piece of end cap lying on its back, its farm steps nearly level
 func _terrace(sh: KFShell) -> void:
 	var steps := 13
 	var tread := 27.0
@@ -573,27 +609,7 @@ func _terrace(sh: KFShell) -> void:
 			if g.up.has(k * 4 * g.w + j):
 				var p: Vector3 = pos.call(k * 4, j)
 				sh.beam(p, Vector3(p.x, height(p.x, p.z) - 3.0, p.z), 3.0)
-	_village(sh, pos, g)
-
-
-## stand-ins for size: some 45 scrap huts on the lower steps and the ground before them, the fields above, a gate of ribs
-func _village(sh: KFShell, pos: Callable, g: Dictionary) -> void:
-	var fr := Basis(_p(1, 0, 0) - _p(0, 0, 0), Vector3.UP, _p(0, 1, 0) - _p(0, 0, 0))
-	for k in range(1, 6):
-		for j in range(13, 58, 3):
-			if _r(k, j, "hut") < 0.42 or not (g.up.has((k * 4 + 1) * g.w + j) and g.up.has((k * 4 + 1) * g.w + j + 1) and g.up.has((k * 4 + 1) * g.w + j - 1)):
-				continue
-			var p: Vector3 = (pos.call(k * 4 + 1, j) + pos.call(k * 4 + 2, j)) * 0.5
-			_hut(sh, p, fr, k, j)
-			if k == 4:
-				_homes.append(pos.call(k * 4, j + 1).lerp(pos.call(k * 4 + 1, j + 2), 0.4))
-	for q in 16:
-		var s := -190.0 - 60.0 * _r(q, 1, "s")
-		var c := -120.0 + 16.0 * q
-		if absf(c + 8.0) < 14.0:
-			continue
-		var w := _xz(s, c)
-		_hut(sh, Vector3(w.x, height(w.x, w.y), w.y), fr, 40 + q, 0)
+	Darling.new().build(self, sh, pos, g)
 
 
 func _hut(sh: KFShell, p: Vector3, fr: Basis, a: int, b: int) -> void:
@@ -634,6 +650,11 @@ func _lattice(sh: KFShell, kind: int) -> void:
 		"gone": func(i: int, j: int) -> float:
 			var ends := smoothstep(0.30, 0.5, absf(float(i) / nu - 0.5))
 			return 0.46 + 0.36 * ends + 0.25 * smoothstep(0.5, 1.0, float(j) / nv) * (1.0 if kind == 1 else 0.0) + 1.4 * _n3(pos.call(i, j), 1.7) + 0.16 * (_r(i, j, "g") - 0.5),
+		"reach": 430.0 if kind == 1 else INF,
+		"fall": func(p: Vector3, i: int, j: int) -> Vector3:                    # the far arm of the wave: dropped flat, crushed, a little turned
+			var q := Vector2(p.x, p.z) - _side * (70.0 + 0.05 * (i - nu * 0.5) * 25.0) + _ax * 30.0
+			var fold := 34.0 * absf(sin(i * 0.23 + j * 0.06)) + 40.0 * maxf(0.0, _noise.get_noise_2d(q.x * 2.2, q.y * 2.2))
+			return Vector3(q.x, height(q.x, q.y) - 12.0 + maxf(0.0, p.y - _base - 430.0) * 0.22 + fold * 0.7, q.y),
 		"anchor": _buried, "skin": 0.20, "rib": 0.70, "ru": 2, "rv": 4, "mu": 8, "mv": 12, "wu": 5.0, "wv": 7.0, "mw": 19.0, "truss": 26.0 if kind == 1 else 0.0,
 		"centre": func(i: int, _j: int) -> Vector3: return _p(long * (float(i) / nu - 0.5), 0.0, 0.0)})
 	if kind == 3:
@@ -672,14 +693,56 @@ func _chunk(k: int, fine: int) -> ArrayMesh:
 	return sh.mesh()
 
 
+## a stop on the trail: everything kf_trail puts round it, by class to its own range, and the towers with their furrows
+func _strew_trail() -> void:
+	_shape_up()
+	var x := _px.x * 2000.0
+	var z := _px.y * 2000.0
+	var by: Array = []
+	for k in 14:
+		by.append([])
+	for t in _trail.towers(x, z, 26000.0):
+		var w := Vector2(t[0] - x, t[1] - z)
+		_dent(w, t[2])
+	for t in _trail.towers(x, z, 26000.0):
+		by[int(t[3] * 6.0) % 6].append(_seat(Vector2(t[0] - x, t[1] - z), t[2], t[4]))
+	for q in [["house", 9000.0, 0], ["car", 3500.0, 7], ["sheet", 1000.0, 7]]:
+		for t in _trail.near(q[0], x, z, q[1]):
+			var w := Vector2(t[0] - x, t[1] - z)
+			if w.length() > 12.0 + t[2] * 1.5:
+				by[int(t[3] * 7.0) % 7 + int(q[2])].append(_seat(w, t[2], t[4]))
+	for k in 14:
+		_many(_shapes[k], by[k], _piece)
+
+
+## a piece d metres across standing at w: on the lowest ground under it
+func _seat(w: Vector2, d: float, yaw: float) -> Transform3D:
+	var low := INF
+	for a in 4:
+		var o := w + Vector2.from_angle(TAU * a / 4.0) * d * 0.4
+		low = minf(low, height(o.x, o.y))
+	return Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * d / 100.0), Vector3(w.x, low, w.y))
+
+
+## the hollow and furrow of a big piece, filed by 1 km cell
+func _dent(w: Vector2, d: float) -> void:
+	for a in range(floori((w.x - d * 5.4) / 1000.0), floori((w.x + d * 5.4) / 1000.0) + 1):
+		for e in range(floori((w.y - d * 5.4) / 1000.0), floori((w.y + d * 5.4) / 1000.0) + 1):
+			_dents.get_or_add(Vector2i(a, e), []).append(Vector4(w.x, w.y, d * 0.85, d * 0.07))
+
+
 static var _shapes: Array[ArrayMesh] = []       # 0-6 for towers and houses, 7-13 the same, light, for cars and litter
 
 
-func _strew(size: float) -> void:
+func _shape_up() -> void:
 	if _shapes.is_empty():
 		for fine in [16, 5]:
 			for k in 7:
 				_shapes.append(_chunk(k, fine))
+
+
+func _strew(size: float) -> void:
+	_shape_up()
 	var heavy := site in ["kf-wreck", "kf-north-cap", "kf-dock", "kf-valley"]
 	var big := site == "kf-wreck"
 	# tier, how many, size from and to, how far along (short of the piece, past it) and across
@@ -709,23 +772,16 @@ func _tier(tier: String, many: int, lo: float, hi: float, size: float) -> void:
 				clear = false
 		if tier == "tower" and site != "kf-wreck" and w.length() < size * 0.5 + d:
 			clear = false                                                       # not up through the piece itself
-		if site == "kf-terrace" and s > -280.0 and s < 260.0 and absf(c) < 370.0:
-			clear = false                                                       # the village has long since cut up what lay here
+		if site == "kf-darling" and s > -700.0 and s < 300.0 and absf(c) < 720.0:
+			clear = false                                                       # the town has long since cut up what lay here
 		if not clear:
 			continue
 		var k := int(_r(m, 6, tier) * 7.0) % 7
 		if site.begins_with("kf-lattice") and k in [0, 5]:
 			k = 2
-		var low := INF                                                          # seated on the lowest ground under it
-		for a in 4:
-			var o := w + Vector2.from_angle(TAU * a / 4.0) * d * 0.4
-			low = minf(low, height(o.x, o.y))
 		if tier == "tower":
-			for a in range(floori((w.x - d * 1.9) / 1000.0), floori((w.x + d * 1.9) / 1000.0) + 1):
-				for e in range(floori((w.y - d * 1.9) / 1000.0), floori((w.y + d * 1.9) / 1000.0) + 1):
-					_dents.get_or_add(Vector2i(a, e), []).append(Vector4(w.x, w.y, d * 0.85, d * 0.07))
-		var b := Basis(Vector3.UP, TAU * _r(m, 7, tier)).scaled(Vector3.ONE * d / 100.0)
-		by[k].append(Transform3D(b, Vector3(w.x, low, w.y)))
+			_dent(w, d)
+		by[k].append(_seat(w, d, TAU * _r(m, 7, tier)))
 	for k in 7:
 		_many(_shapes[k + (7 if tier == "car" else 0)], by[k], _piece)
 
@@ -740,8 +796,6 @@ func _near_litter(e: Vector2, shot: int) -> void:
 			continue                                                            # it lies in drifts, not evenly
 		var z := 0.35 + 2.2 * pow(_r(m, shot, "ls"), 4.0)
 		by[m % 3].append(Transform3D(Basis(Vector3.UP, a * 7.0).scaled(Vector3.ONE * z / 100.0), Vector3(w.x, height(w.x, w.y), w.y)))
-	if site == "kf-terrace" and shot == 1:
-		return
 	for k in 3:
 		_many(_shapes[[13, 8, 11][k]], by[k], _litter)
 
