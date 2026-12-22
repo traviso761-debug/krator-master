@@ -4277,6 +4277,14 @@ const SPIN_X_RATE := 1.85        # rad/s of a "spin_x" wheel that turns on its o
 ## A lead stands above its own followers in the list. A new hoist, winch or portcullis gets its row here;
 ## tests/hero_station_motion_test.gd fails on a drum that shares a station with a load and has none.
 const COUNTER := 0.0
+
+## Loads that go down a real shaft: from their rest place at the top, `depth` metres straight down at `speed` (m/s, reached over
+## `ease` seconds), `bottom` seconds there while they are filled, up again, and `top` seconds landed. `rope` is the node of the fall,
+## its origin at the sheave; it is paid out to the load's eye, `eye` metres over the load's own origin. How busy the station is does not scale it:
+## an idle station runs it slowly. The whim: one round of the yak at 1 m/s on its 3.7 m sweep turns the 1.52 m drum once.
+const LONG_HOISTS: Dictionary = {
+	"xau_horse_whim_hoist": {"load": "Pivot_Kibble", "rope": "Rope_Kibble", "eye": 1.05, "depth": TAU * 1.52, "speed": 0.411, "ease": 2.0, "top": 7.0, "bottom": 5.0},
+}
 const MOTION_LINKS: Dictionary = {
 	"battered_port_tsunami_cliff_hoist_rig": [["Pivot_SheavePulley", "Pivot_BucketRope", 0.32]],
 	"bdt_bw_thing_ring_court_rig": [["Pivot_BallastWindlassDrum", "Pivot_BallastCounterweightBlock", 0.18]],
@@ -4301,7 +4309,7 @@ const MOTION_LINKS: Dictionary = {
 	"valapo_twin_bellows_iron_hearth_rig": [["Pivot_CounterweightBlock", "Pivot_BucketRope", COUNTER]],
 	"wdn_cliff_counterweight_basket_derrick_rig": [["Pivot_CounterweightBlock", "Pivot_BucketRope", COUNTER], ["Pivot_SheavePulley", "Pivot_BucketRope", 0.18]],
 	"xau_gilders_roof_scaffold": [["Pivot_HoistPulley", "Pivot_Hoist", 0.10]],
-	"xau_horse_whim_hoist": [["Pivot_WhimDrum", "Pivot_Kibble", 1.52], ["Pivot_HeadSheave", "Pivot_Kibble", 0.49]],
+	"xau_horse_whim_hoist": [["Pivot_WhimDrum", "Pivot_Kibble", 1.52], ["Pivot_HeadSheave", "Pivot_Kibble", 0.58]],
 	"zeijani_rolling_tuff_gate_counterweight_rig": [["Pivot_CounterweightBlock", "Pivot_CounterweightSlide", COUNTER], ["Pivot_SheavePulley", "Pivot_CounterweightBlock", 0.22]],
 }
 
@@ -4741,6 +4749,42 @@ func _bind_motion_links() -> void:
 		f["linked"] = true
 
 
+## Seconds a long hoist takes one way.
+static func long_hoist_run_s(h: Dictionary) -> float:
+	return float(h["depth"]) / float(h["speed"]) + float(h["ease"])
+
+
+## Seconds of the station's clock from one landing to the next.
+static func long_hoist_period_s(h: Dictionary) -> float:
+	return float(h["top"]) + float(h["bottom"]) + 2.0 * long_hoist_run_s(h)
+
+
+## How far below its rest place the load hangs at time t.
+static func long_hoist_drop(h: Dictionary, t: float) -> float:
+	var run := long_hoist_run_s(h)
+	var u := fposmod(t, long_hoist_period_s(h)) - float(h["top"])
+	if u <= 0.0:
+		return 0.0
+	if u > run:
+		u = run - maxf(0.0, u - run - float(h["bottom"]))   # filled, then the way down backwards
+	var v := float(h["speed"])
+	var e := float(h["ease"])
+	if u < e:
+		return 0.5 * v * u * u / e
+	if u > run - e:
+		return float(h["depth"]) - 0.5 * v * (run - u) * (run - u) / e
+	return v * (u - 0.5 * e)
+
+
+func _pose_long_hoist(h: Dictionary, load_node: Node3D, rest: Vector3) -> void:
+	var drop := long_hoist_drop(h, clock_sec)
+	load_node.position = Vector3(rest.x, rest.y - drop, rest.z)
+	var rope := load_node.get_parent().get_node_or_null(str(h["rope"])) as Node3D
+	if rope != null:
+		var len0 := rope.position.y - (rest.y + float(h["eye"]))
+		rope.scale = Vector3(1.0, (len0 + drop) / len0, 1.0)
+
+
 ## The followers, posed from where their leads stand now.
 func _pose_links() -> void:
 	for k_v: Variant in _links:
@@ -4963,6 +5007,7 @@ func step_station(dt: float) -> void:
 	_amp = want_amp if _amp < 0.0 else move_toward(_amp, want_amp, dt / AMP_EASE_S)
 	var activity_amp := _amp
 	var chains := ENDLESS_CHAINS.get(station_id, {}) as Dictionary
+	var long_h := LONG_HOISTS.get(station_id, {}) as Dictionary
 
 	for pv_v: Variant in _pivots:
 		var pv := pv_v as Dictionary
@@ -4974,6 +5019,9 @@ func step_station(dt: float) -> void:
 		var idx := int(pv["idx"])
 		var mode := str(pv["mode"])
 		var ph := clock_sec * 2.2 + float(idx) * 0.65
+		if not long_h.is_empty() and str(pv["name"]) == str(long_h["load"]):
+			_pose_long_hoist(long_h, n3, bpos)
+			continue
 		if chains.has(pv["name"]):
 			var ch := chains[pv["name"]] as Array
 			n3.position = Vector3(bpos.x, bpos.y + fposmod(clock_sec * SPIN_X_RATE * float(ch[1]), float(ch[2])), bpos.z)

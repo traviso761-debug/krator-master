@@ -117,7 +117,8 @@ func _stations() -> void:
 			var ax: int = {"x": 0, "y": 1, "z": 2}[str(lk["axis"])] if float(lk["r"]) > 0.0 else 0
 			var pa := f.rotation[ax]
 			var pt := 0.0
-			for i in 330:
+			var lh := Rig.LONG_HOISTS.get(sid, {}) as Dictionary
+			for i in (330 if lh.is_empty() else int(Rig.long_hoist_period_s(lh) / FRAME)):
 				rig.step_station(FRAME)
 				var d := l.position - (lk["lead_pos"] as Vector3)
 				var t := d.x if bool(lk["along_x"]) else d.y
@@ -133,11 +134,41 @@ func _stations() -> void:
 				pa = f.rotation[ax]
 				pt = t
 			_check(off < 0.002 and ups > 20 and downs > 20, "%s: %s keeps with %s (off %.4f m, turned %.2f rad, %d up, %d down)" % [sid, f.name, l.name, off, turn, ups, downs])
+		if Rig.LONG_HOISTS.has(sid):
+			_long_hoist(sid, rig)
 		root.remove_child(rig)
 		rig.free()
 	_check(jumped_before > 100, "the negative: the old one-frame switch jumps on %d stations" % jumped_before)
 	print("stations: %d links, the old switch jumped on %d" % [linked, jumped_before])
 	Rig.clear_cache()
+
+
+## a load that goes down a real shaft: all the way, back to its landing, its rope always from the sheave to its eye, its drum a full turn
+func _long_hoist(sid: String, rig: Node3D) -> void:
+	var h := Rig.LONG_HOISTS[sid] as Dictionary
+	var ld := rig.find_child(str(h["load"]), true, false) as Node3D
+	var rope := rig.find_child(str(h["rope"]), true, false) as MeshInstance3D
+	_check(ld != null and rope != null, "%s: has its load and its rope" % sid)
+	if ld == null or rope == null:
+		return
+	rig.clock_sec = 0.0
+	rig.step_station(0.0001)
+	var y0 := ld.position.y
+	var low := y0
+	var gap := 0.0
+	var fastest := 0.0
+	var last := y0
+	for i in int(Rig.long_hoist_period_s(h) / FRAME) + 2:
+		rig.step_station(FRAME)
+		var bb := rope.transform * rope.mesh.get_aabb()
+		gap = maxf(gap, maxf(absf(bb.end.y - rope.position.y), absf(bb.position.y - (ld.position.y + float(h["eye"])))))
+		low = minf(low, ld.position.y)
+		fastest = maxf(fastest, absf(ld.position.y - last) / FRAME)
+		last = ld.position.y
+	_check(absf(y0 - low - float(h["depth"])) < 0.01 and absf(last - y0) < 0.001, "%s: the load goes %.2f m down and lands again" % [sid, y0 - low])
+	_check(gap < 0.01, "%s: the rope reaches from the sheave to the load (off %.3f m)" % [sid, gap])
+	_check(fastest <= float(h["speed"]) * 1.01, "%s: the load runs at %.2f m/s at most" % [sid, fastest])
+	_check((y0 - low) / float((Rig.MOTION_LINKS[sid] as Array)[0][2]) >= TAU - 0.01, "%s: the drum goes full circle" % sid)
 
 
 func _boats() -> void:

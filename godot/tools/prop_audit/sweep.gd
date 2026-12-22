@@ -243,6 +243,8 @@ func _stations() -> void:
 				modes[str(model.get_path_to(pv["node"]))] = {"mode": pv["mode"], "idx": pv["idx"]}
 			info["modes"] = modes
 			var dt := SPAN / PHASES
+			if Rig.LONG_HOISTS.has(sid):          # one whole trip down the shaft and back
+				dt = Rig.long_hoist_period_s(Rig.LONG_HOISTS[sid]) / PHASES
 			# "switch": the frame after a worker sits down at an idle machine, against "idle" at the same clock (a part that jumps)
 			runs = [{"name": "active", "n": PHASES, "loop": false, "dt": dt}, {"name": "idle", "n": PHASES, "loop": false, "dt": dt},
 				{"name": "switch", "n": PHASES, "loop": false, "dt": dt}]

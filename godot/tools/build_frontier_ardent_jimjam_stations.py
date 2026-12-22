@@ -3196,10 +3196,26 @@ def build_17_twins_red_cistern_portcullis_rig(atlases: Tuple[bytes, ...]) -> Dic
     # Left & Right piers at x = -1.62 and +1.62 leaving clear 2.32 m wide central choke passage (x = -1.16 .. +1.16)!
     for sx in (-1.0, +1.0):
         px = sx * 1.64
-        add_masonry_plinth(mb, "basalt", "sinter_granite", 0.92, 1.18, 4.48, y0=0.08, cx=px, cz=0.0)
+        if sx < 0.0:
+            add_masonry_plinth(mb, "basalt", "sinter_granite", 0.92, 1.18, 4.48, y0=0.08, cx=px, cz=0.0)
         # Deep twin basalt portcullis guide cheeks flanking z = -0.16 and z = +0.16
         for sz_g in (-0.22, +0.22):
             mb.add_box("basalt", (0.18, 4.20, 0.14), center=(sx * 1.14, 2.18, sz_g))
+    # The right pier is built round the counterweight's shaft, open to the front: x 1.40 .. 1.98, z -0.26 .. +0.55, from its sill
+    # to the crown. Above y 3.90 the inner cheek stops, so the chain's sheave has the pier's whole width.
+    cw_x = 1.69                               # the weight, 3 cm clear of each cheek
+    sh_x = cw_x - 0.22                        # it hangs from the sheave's outer edge
+    mb.add_box("sinter_granite", (0.92, 0.14, 1.18), center=(1.64, 0.15, 0.0))
+    mb.add_box("basalt", (0.84, 4.24, 0.29), center=(1.64, 2.34, -0.405))            # back wall
+    mb.add_box("basalt", (0.20, 3.68, 0.81), center=(1.30, 2.06, 0.145))             # inner cheek, to y 3.90
+    mb.add_box("basalt", (0.08, 4.24, 0.81), center=(2.02, 2.34, 0.145))             # outer cheek
+    mb.add_box("sinter_granite", (0.24, 0.10, 0.83), center=(1.30, 3.95, 0.145))     # the cheek's cap, under the sheave
+    for qi in range(6):                                                              # ashlar quoins up the front corners and the back
+        qy, qw = 0.22 + (qi + 0.5) * 0.6133, 0.16 if qi % 2 == 0 else 0.12
+        mb.add_box("sinter_granite", (qw, 0.55, 0.05), center=(1.21 + 0.5 * qw, qy, 0.565))
+        mb.add_box("sinter_granite", (0.10, 0.55, 0.05), center=(2.02, qy, 0.565))
+        for qx in (1.28, 2.00):
+            mb.add_box("sinter_granite", (qw, 0.55, 0.05), center=(qx, qy, -0.565))
 
     # Upper Drop-Slot Lintel Hood spanning x = -2.10 .. +2.10, y = 2.86 .. 4.60 m!
     for sz_h in (-0.36, +0.36):
@@ -3207,10 +3223,10 @@ def build_17_twins_red_cistern_portcullis_rig(atlases: Tuple[bytes, ...]) -> Dic
     mb.add_box("sinter_granite", (4.20, 0.16, 1.18), center=(0.0, 4.52, 0.0))
     # Carved Split-Horn & Cistern keystone relief + twin overhead iron chain sheaves at y = 4.28 m
     mb.add_box("banded_brick", (0.52, 0.42, 0.62), center=(0.0, 3.35, +0.32))
-    for sx_sh in (-0.72, +0.72, +1.56):
+    for sx_sh in (-0.72, +0.72, sh_x):
         add_spoked_wheel(mb, "dark_iron", "bronze", 0.22, 0.16, 0.06, 0.055, n_spokes=6, n_seg=20, axis="z", center=(sx_sh, 4.28, 0.0))
     # Horizontal chain run across crown from slab sheaves to right-pier counterweight shaft!
-    add_chain_span(mb, "dark_iron", (-0.72, 4.48, 0.0), (+1.56, 4.48, 0.0), link_pitch=0.09, r_maj=0.036, r_min=0.010)
+    add_chain_span(mb, "dark_iron", (-0.72, 4.48, 0.0), (sh_x, 4.48, 0.0), link_pitch=0.09, r_maj=0.036, r_min=0.010)
 
     fr_idx = sb.add_visual("BasaltArchFrame", mb, parent=0)
     # Left & Right pier colliders keep the central 2.24 m lava-tube doorway 100% open to walkers!
@@ -3225,14 +3241,14 @@ def build_17_twins_red_cistern_portcullis_rig(atlases: Tuple[bytes, ...]) -> Dic
     mb_tr.add_sphere("banded_brick", 0.052, center=(0.0, +0.60, +0.25), n_seg=12, n_rings=8)
     sb.add_pivot_with_geom("Pivot_TriggerLever", mb_tr, parent=0, translation=(-1.58, 1.05, +0.62))
 
-    # Pivot_CounterweightBlock [+1.56, 1.65, +0.44] (Y rise/fall alongside right pier!)
+    # Pivot_CounterweightBlock [+1.69, 1.65, 0.0] (Y rise/fall in the right pier's shaft)
     mb_cwb = MultiMatMeshBuilder("CounterweightBlock")
     mb_cwb.add_box("basalt", (0.48, 0.92, 0.42), center=(0.0, 0.0, 0.0))
     for yh in (-0.34, 0.0, +0.34):
         mb_cwb.add_box("dark_iron", (0.51, 0.06, 0.45), center=(0.0, yh, 0.0))
     mb_cwb.add_torus("bronze", 0.08, 0.020, n_maj=14, n_min=6, axis="z", offset=(0.0, +0.52, 0.0))
-    add_chain_span(mb_cwb, "dark_iron", (0.0, +0.58, 0.0), (0.0, +2.45, 0.0), link_pitch=0.09, r_maj=0.034, r_min=0.010)
-    sb.add_pivot_with_geom("Pivot_CounterweightBlock", mb_cwb, parent=0, translation=(+1.56, 1.65, +0.44))
+    add_chain_span(mb_cwb, "dark_iron", (0.0, +0.58, 0.0), (0.0, 4.28 - 1.65, 0.0), link_pitch=0.09, r_maj=0.034, r_min=0.010)
+    sb.add_pivot_with_geom("Pivot_CounterweightBlock", mb_cwb, parent=0, translation=(cw_x, 1.65, 0.0))
 
     # Pivot_BasaltSlab [0.0, 2.92, 0.0] (Y drop — poised in upper choke slot so spiked teeth gleam at y ~ 1.75 m!)
     mb_slb = MultiMatMeshBuilder("BasaltSlab")

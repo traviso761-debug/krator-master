@@ -171,9 +171,13 @@ def audit_station_16_phases_connected(sid: str, root: SceneNodeSpec) -> Tuple[fl
     assert abs(float(raw_static[:, 1].min())) <= 1e-4, f"{sid}: static min_y={raw_static[:, 1].min():.5f} != 0"
     st_parts = [_sample_mesh_surface(root.visual, 2000)]
     for ch in root.children:
-        if not ch.name.startswith("Pivot_") and ch.visual is not None:
+        if not ch.name.startswith(("Pivot_", "Rope_")) and ch.visual is not None:
             st_parts.append(_sample_mesh_surface(ch.visual, 1200) + np.asarray(ch.translation, np.float32))
     st_sub = np.vstack(st_parts)
+    # a `Rope_*` lies in its sheave's groove and carries its load: it holds a pivot up, and it is not something a pivot can clip
+    ropes = [_sample_mesh_surface(ch.visual, 600) + np.asarray(ch.translation, np.float32)
+             for ch in root.children if ch.name.startswith("Rope_") and ch.visual is not None]
+    st_joint = np.vstack([st_sub] + ropes)
 
     child_names = [ch.name for ch in root.children]
     for ch in root.children:
@@ -207,7 +211,7 @@ def audit_station_16_phases_connected(sid: str, root: SceneNodeSpec) -> Tuple[fl
     # 1. Physical connection check at rest: no floating pivots!
     for nm, mode, idx, bpos, lpts, _ in pivots:
         w0 = lpts + bpos
-        d0 = float(np.linalg.norm(_sub(w0, 700)[:, None, :] - st_sub[None, :, :], axis=-1).min())
+        d0 = float(np.linalg.norm(_sub(w0, 700)[:, None, :] - st_joint[None, :, :], axis=-1).min())
         if d0 > 0.045:
             raise AssertionError(
                 f"{sid}: FLOATING PIVOT `{nm}` (mode={mode}) has min distance {d0 * 100.0:.1f} cm > 4.5 cm from Base!"

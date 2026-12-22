@@ -693,7 +693,7 @@ def build_horse_whim(mats) -> Tuple[str, SceneNodeSpec]:
     # the head frame over the shaft, 6.4 m toward -z
     zh = -6.4
     sh_y = 5.00
-    sh_r = 0.50
+    sh_r = 0.61                         # its groove is 5 cm in, so the rope leaves it straight over the shaft
     zs = zh - 0.58                      # the rope's fall, the shaft's axis
     _crib(st, "beam", 0.0, zs, 1.40, 1.40, 0.56, log=0.14)
     st.add_box("dark", (1.20, 0.01, 1.20), (0.0, 0.005, zs))                                     # the shaft's mouth, dark
@@ -707,11 +707,11 @@ def build_horse_whim(mats) -> Tuple[str, SceneNodeSpec]:
         st.add_bearing_pillow_block("clock_bronze", bore_r=0.041, width=0.20, center_h=0.075, thickness=0.08, axis="x",
                                     center=(sx * 0.38, sh_y, zh))
     st.add_box("beam", (1.02, 0.16, 0.16), (0.0, 4.30, zs - 0.48))
-    st.add_box("beam", (1.02, 0.16, 0.16), (0.0, 4.30, zh + 0.10))
+    st.add_box("beam", (1.02, 0.16, 0.16), (0.0, 4.27, zh + 0.10))
     st.add_box("timber", (1.02, 0.10, 0.12), (0.0, 4.30, zs))                                    # fairlead bar
     _bearing(st, (0.0, 4.30, zs), "y", 0.02, 0.12, mat="iron")
-    st.add_box("plank", (1.10, 0.05, 0.44), (0.0, 0.585, zs + 0.47))                             # the banksman's landing
-    st.add_wear_decal("wear_decal", 0.96, 0.38, center=(0.0, 0.61, zs + 0.47))
+    st.add_box("plank", (1.10, 0.05, 0.32), (0.0, 0.585, zs + 0.53))                             # the banksman's landing, clear of the kibble
+    st.add_wear_decal("wear_decal", 0.96, 0.28, center=(0.0, 0.61, zs + 0.53))
     st.add_rock_boulder("ore", (0.42, 0.20, 0.36), 0.0, cx=1.35, cz=zs + 0.30, seed=31)
     st.add_rock_boulder("ore", (0.30, 0.14, 0.28), 0.0, cx=1.10, cz=zs - 0.40, seed=32)
     st.add_box("timber", (0.10, 1.30, 0.10), (-1.10, 0.65, zs + 0.70))                           # the tally post
@@ -781,11 +781,14 @@ def build_horse_whim(mats) -> Tuple[str, SceneNodeSpec]:
     kb.add_torus("iron", 0.30, 0.012, n_maj=20, n_min=4, axis="z", arc0=0.0, arc1=math.pi, offset=(0.0, 0.62, 0.0))    # the bail
     kb.add_tube_between("iron", (0.0, 0.92, 0.0), (0.0, 0.99, 0.0), 0.016, 0.016, n_seg=6)
     kb.add_torus("iron", 0.03, 0.008, n_maj=10, n_min=4, axis="z", offset=(0.0, 1.02, 0.0))
-    kb.add_tube_between("rope", (0.0, 1.05, 0.0), (0.0, sh_y - k_bot, 0.0), 0.020, 0.020, n_seg=8)
+    # the rope's fall is its own node, hung from the sheave: the rig pays it out as the kibble goes down the shaft (LONG_HOISTS)
+    rp = MultiMatMeshBuilder("Mesh_KibbleRope", mats)
+    rp.add_tube_between("rope", (0.0, 0.0, 0.0), (0.0, k_bot + 1.05 - sh_y, 0.0), 0.020, 0.020, n_seg=8)
 
     pivots = [SceneNodeSpec(name="Pivot_WhimDrum", translation=(0.0, foot_y, 0.0), visual=dr),
               SceneNodeSpec(name="Pivot_HeadSheave", translation=(0.0, sh_y, zh), visual=shv),
-              SceneNodeSpec(name="Pivot_Kibble", translation=(0.0, k_bot, zs), visual=kb)]
+              SceneNodeSpec(name="Pivot_Kibble", translation=(0.0, k_bot, zs), visual=kb),
+              SceneNodeSpec(name="Rope_Kibble", translation=(0.0, sh_y, zs), visual=rp)]
     root = SceneNodeSpec(name=sid, visual=st, children=pivots
                          + [SceneNodeSpec(name="Socket_Draught", translation=(0.0, 0.0, 3.70))]
                          + _colliders(sid, [((0.9, top_y + 0.2, 0.9), 0.0, (0.0, 0.0)), ((3.2, 1.2, 3.2), drum_y0 - 0.05, (0.0, 0.0)),
