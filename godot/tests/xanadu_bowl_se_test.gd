@@ -280,7 +280,7 @@ func _tree_tally(fl: Node, c: Vector2, on: bool) -> Dictionary:
 	fl.set("steppe_on", on)
 	var n := 0
 	var hot := 0
-	var hot_list: Array = fl.get("HOT_DRY")
+	var hot_list: Array = (fl.get("HOT_DRY") as Array) + (fl.get("VALE_ORNAMENT") as Array)
 	for j in range(-30, 31):
 		for i in range(-30, 31):
 			var x := c.x + float(i) * 12.0

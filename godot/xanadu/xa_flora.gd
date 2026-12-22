@@ -3347,6 +3347,10 @@ const STEPPE_THIN := 0.88                  # the share of the vale's, the forest
 ## the dry pass's and the vale's hot-country plants (succulents, palms, the olive and the strawberry tree): not on the cool steppe
 const HOT_DRY := ["opuntia", "pitaya", "ponytail", "adenium", "barrelfrill", "silverfan", "whorlolive", "arbutus", "emberpalm",
 	"travelers", "cacao"]
+## the vale's garden-country ornamentals (the violet wisteria, the haze blossom, the dream crowns of the Erewhon export):
+## a lowland orchard's trees, not the cool steppe's (the Gatehouse's purple and orange crowns, 2026-12-22)
+const VALE_ORNAMENT := ["wisteria", "hazeblossom", "anemonestalk", "breakercrown", "braidcloud", "lanterntree", "topiary",
+	"hivelily", "cloudfrill"]
 const HILL_WOOD := 0.75
 
 
@@ -3674,7 +3678,7 @@ func _tree_species(x: float, z: float, y: float, u: float, u2: float) -> String:
 	# jadecrest's polje at -7 C, treeless by its station, drew palms by its tarn); the belts and krummholz above stand
 	if base != "" and alpine > 0.35 and KRand.unit(KRand.cell(SEED + 931, int(floor(x / 4.0)), int(floor(z / 4.0)))) < smoothstep(0.35, 0.75, alpine):
 		return ""
-	if base != "" and cold_st > 0.3 and HOT_DRY.has(base):
+	if base != "" and cold_st > 0.3 and (HOT_DRY.has(base) or VALE_ORNAMENT.has(base)):
 		return "agatepine" if (by_species.has("agatepine") and u2 < 0.25 * cold_st) else ""
 	# the stations' kin of the country's species: the floor's tall cousins, the cloud forest's (in the fog belt and the wettest
 	# cool air: Cfb, ~1,300 mm), the cloud cherry among them

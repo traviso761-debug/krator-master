@@ -37,6 +37,19 @@ float h21(vec2 p) {
 	return fract(p.x * p.y);
 }
 
+// smooth value noise on the hash (quintic), so the drift's thinning has no cell's square in it (the far field showed
+// its 1.9 m and 0.9 m hash cells as hard rectangles at range, 2026-12-22)
+float vn21(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	vec2 u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+	float a = h21(i);
+	float b = h21(i + vec2(1.0, 0.0));
+	float c = h21(i + vec2(0.0, 1.0));
+	float d = h21(i + vec2(1.0, 1.0));
+	return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
+}
+
 vec3 hue_turn(vec3 c, float a) {
 	mat3 to_yiq = mat3(vec3(0.299, 0.596, 0.211), vec3(0.587, -0.274, -0.523), vec3(0.114, -0.322, 0.312));
 	mat3 to_rgb = mat3(vec3(1.0, 1.0, 1.0), vec3(0.956, -0.272, -1.106), vec3(0.621, -0.647, 1.703));
@@ -52,11 +65,11 @@ void fragment() {
 	float k = smoothstep(in_start, in_end, cam_d) * (1.0 - smoothstep(out_start, out_end, cam_d));
 	// the patch's own edge, soft and ragged, so patches merge into a drift and never show a square
 	vec2 q = UV * 2.0 - 1.0;
-	float edge = 1.0 - smoothstep(0.55, 1.0, length(q) + 0.18 * (h21(floor(v_wp.xz * 1.3) + 3.1) - 0.5));
+	float edge = 1.0 - smoothstep(0.55, 1.0, length(q) + 0.3 * (vn21(v_wp.xz * 1.3 + 3.1) - 0.5));
 	// the stipple: a flower per cell of the ground, its chance the drift's density
 	vec3 g = v_wp + stream_origin;
 	// ragged drifts: a coarse noise of the ground thins the patch in blotches, so its edge is never a disc's
-	float blot = h21(floor(g.xz / 1.9)) * 0.6 + h21(floor(g.xz / 0.9) + 7.3) * 0.4;
+	float blot = vn21(g.xz / 1.9) * 0.6 + vn21(g.xz / 0.9 + 7.3) * 0.4;
 	// LEGIBLE AT RANGE (the owner, 2026-12-17: "legible flower patches at this distance"): a stipple that thins a drift
 	// three times over reads past 150 m as a tan haze. With distance the dots swell to fill their cells, the chance a cell
 	// flowers rises and the pixel screen-door lets go, so a far drift is a solid sheet of its colour with a ragged edge
