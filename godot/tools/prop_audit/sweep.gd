@@ -2,7 +2,7 @@ extends SceneTree
 ## THE PROP AUDIT'S SWEEP (2026-12-22): every rigged piece driven through its travel by the game's own driver, headless, and its
 ## meshes and poses written out for godot/tools/prop_audit/measure.py, which does the measuring (no GPU lane needed for that).
 ##
-##   godot --headless --path godot -s res://tools/prop_audit/sweep.gd -- --out=<dir> [--only=<id,id>] [--groups=stations,furniture,boats,trailers,lifts]
+##   godot --headless --path godot -s res://tools/prop_audit/sweep.gd -- --out=<dir> [--only=<id,id>] [--groups=stations,furniture,boats,trailers,lifts,doors]
 ##
 ## Writes <dir>/sweep.json (subjects: meshes, movers, poses) and <dir>/sweep.bin (float32 vertices, int32 indices).
 ##   stations   KratorHeroStationRig, `occupied`, PHASES samples of its clock (family B) or of each clip (family A), and the same clock idle,
@@ -10,6 +10,7 @@ extends SceneTree
 ##   furniture  KratorFurnitureCompartments, every drawer, door and lid shut to open
 ##   boats      RideCars' hulls under way
 ##   trailers   KratorCaravanSpawner's carts, the wheels turned by KWheeled over a rolled distance, a wagon's front axle to its lock
+##   doors      KDoor's kinds in a plain frame
 ##   lifts      XaCliffLift (krator/cliff_lift.gd) and the Warden rope hoist, a whole trip
 ## A mover is a node whose own local transform changes; a mesh belongs to its nearest mover, or to the base.
 
@@ -21,7 +22,7 @@ const SPAN := 12.0          # seconds of the station's clock (a wheel at 1.35 ra
 var out_dir := ""
 var stage: Node = null          # where a piece stands while it is driven (shots.gd: its own viewport)
 var only := {}
-var groups := PackedStringArray(["stations", "furniture", "boats", "trailers", "lifts"])
+var groups := PackedStringArray(["stations", "furniture", "boats", "trailers", "lifts", "doors"])
 var subjects: Array = []
 var bin: FileAccess
 var off := 0
@@ -57,6 +58,7 @@ func _process(_dt: float) -> bool:
 			"boats": _boats()
 			"trailers": _trailers()
 			"lifts": _lifts()
+			"doors": _doors()
 		print("group %s: %d subjects in %d ms" % [g, subjects.size() - n0, Time.get_ticks_msec() - t0])
 	bin.close()
 	var f := FileAccess.open(out_dir + "/sweep.json", FileAccess.WRITE)
@@ -361,3 +363,40 @@ func _lifts() -> void:
 		_record(k, "lifts", l, [{"name": "trip", "n": 120, "loop": false, "dt": 0.2}], pose_lift, {"src": path, "family": "script"})
 		stage.remove_child(l)
 		l.free()
+
+
+## krator/kdoor.gd: every kind the kits' doors use, single and in pairs, in a plain frame (jambs and head 0.12 m wide, 0.25 m deep), shut to open
+func _doors() -> void:
+	for kind: String in ["swing", "slide", "lift", "roll", "tilt", "fold", "iris", "hatch"]:
+		for pair: bool in [false, true]:
+			if pair and kind in ["roll", "tilt", "iris", "hatch"]:
+				continue
+			var id := "kdoor_%s%s" % [kind, "_pair" if pair else ""]
+			if not _want(id):
+				continue
+			var w := 1.8 if pair else 1.0
+			var h := 1.2 if kind == "hatch" else 2.1
+			var up := 1.0 if kind == "hatch" else 0.0
+			var rec := {"id": id, "kind": "lift" if kind == "roll" else kind, "pair": pair, "at": [0.0, up, 0.0], "hinge": [-w * 0.5, h * 0.5, 0.0], "yaw": 0.0, "w": w, "h": h, "t": 0.07, "roll": kind == "roll"}
+			var node := KDoor.build({"doors": [rec]})
+			var wood := StandardMaterial3D.new()
+			wood.resource_name = "frame"
+			wood.albedo_color = Color(0.4, 0.4, 0.42)
+			var parts: Array = [[Vector3(0.12, h, 0.25), Vector3(-w * 0.5 - 0.06, h * 0.5, 0)], [Vector3(0.12, h, 0.25), Vector3(w * 0.5 + 0.06, h * 0.5, 0)], [Vector3(w + 0.24, 0.12, 0.25), Vector3(0, h + 0.06, 0)]]
+			if kind == "hatch":
+				parts = [[Vector3(0.3, 0.2, 1.8), Vector3(-w * 0.5 - 0.15, up, 0.6)], [Vector3(0.3, 0.2, 1.8), Vector3(w * 0.5 + 0.15, up, 0.6)], [Vector3(w, 0.2, 0.3), Vector3(0, up, -0.15)]]
+			for p: Array in parts:
+				var mi := MeshInstance3D.new()
+				var bm := BoxMesh.new()
+				bm.size = p[0]
+				mi.mesh = bm
+				mi.position = p[1]
+				mi.material_override = wood
+				node.add_child(mi)
+			stage.add_child(node)
+			var dn := node.get_child(0) as Node3D
+			var pose_door := func(_rn: String, i: int) -> void:
+				KDoor.pose(dn, i / 32.0)
+			_record(id, "doors", node, [{"name": "open", "n": 33, "loop": false, "dt": 0.015}], pose_door, {"src": "res://krator/kdoor.gd", "family": "doors"})
+			stage.remove_child(node)
+			node.free()

@@ -6,6 +6,7 @@ extends "res://tools/prop_audit/sweep.gd"
 ##
 ## A rigged piece (the sweep's groups, driven as sweep.gd drives it) has six cells: front, back and side at rest, then three points of its
 ## travel. A still one (--list) has two: with the figure, and close. Floor lines are 1 m apart. Not headless: it draws.
+## The rigged pieces' poses go to <name>/sweep.json and sweep.bin, as sweep.gd writes them.
 ## It writes <name>-NN.jpg and <name>.json (which piece is on which sheet, column and row); label.py writes the names on the sheets.
 
 var name_ := "sheet"
@@ -44,6 +45,8 @@ func _process(_dt: float) -> bool:
 		return true
 	started = true
 	DirAccess.make_dir_recursive_absolute(out_dir)
+	DirAccess.make_dir_recursive_absolute(out_dir + "/" + name_)
+	bin = FileAccess.open(out_dir + "/" + name_ + "/sweep.bin", FileAccess.WRITE)
 	_build_stage()
 	stage = holder
 	for g: String in groups:
@@ -53,11 +56,16 @@ func _process(_dt: float) -> bool:
 			"boats": _boats()
 			"trailers": _trailers()
 			"lifts": _lifts()
+			"doors": _doors()
 	if list_path != "":
 		_still(JSON.parse_string(FileAccess.get_file_as_string(list_path)) as Array)
 	_flush()
 	var f := FileAccess.open(out_dir + "/" + name_ + ".json", FileAccess.WRITE)
 	f.store_string(JSON.stringify(index))
+	f.close()
+	bin.close()
+	f = FileAccess.open(out_dir + "/" + name_ + "/sweep.json", FileAccess.WRITE)
+	f.store_string(JSON.stringify({"phases": PHASES, "meshes": meshes, "subjects": subjects}, "", false))
 	f.close()
 	print("%d passed, 0 failed" % index.size())
 	quit(0)
@@ -206,6 +214,7 @@ func _flush() -> void:
 
 
 func _record(id: String, group: String, r: Node3D, runs: Array, step: Callable, info: Dictionary) -> void:
+	super._record(id, group, r, runs, step, info)     # the poses of what is pictured, so measure.py and the pictures speak of the same run
 	_begin(id, group, 6)
 	wall.visible = false
 	var bb := _box(r)
@@ -225,7 +234,7 @@ func _record(id: String, group: String, r: Node3D, runs: Array, step: Callable, 
 			run = q
 	var n := int(run["n"])
 	var done := -1
-	for u: float in ([0.25, 0.55, 0.9] if group != "furniture" else [0.3, 0.65, 1.0]):
+	for u: float in ([0.25, 0.55, 0.9] if group not in ["furniture", "doors"] else [0.3, 0.65, 1.0]):
 		var i := mini(n - 1, int(u * (n - 1)))
 		if group == "lifts" or group == "boats":
 			while done < i:

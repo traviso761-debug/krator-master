@@ -391,6 +391,8 @@ def one(p):
         if P is None:
             return dict(p, f=[{'k': 'empty'}])
         r = audit(P, ml, p['anchor'], p['id'], p.get('dim'))
+        if p['group'] not in ('catalogue', 'furniture'):       # a machine's or a sack's name says 'press_bench' or 'throne': judged by eye
+            r['f'] = [x for x in r['f'] if x['k'] != 'scale']
         return dict(p, **r, sec=round(time.time() - t0, 2))
     except Exception as e:  # noqa: BLE001
         return dict(p, f=[], error='%s: %s' % (type(e).__name__, e))
