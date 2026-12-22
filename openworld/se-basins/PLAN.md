@@ -109,7 +109,10 @@ water and Ricochet alone grows boreal trees.
    The near tiling (under 40 m the shader takes no second tap) is the shared `es_ground.gdshader`'s and stays as GX has it.
    The second batch (2026-12-21, `*_4.png`) shows no change at walking height: the macro field's patches are hundreds of
    metres across and the near floor is the loess alone. What is left is in the shared shader (a second, rotated tap under
-   40 m, gated by a uniform so GX is unchanged) or near ground cover; both are for the owner or gx-bowl-se to agree.
+   40 m, gated by a uniform so GX is unchanged) or near ground cover. The second tap is in (owner, 2026-12-21:
+   `es_ground.gdshader` `near_detile`, off by default, on here). The third batch (`*_5.png`) shows the rows between 30 and
+   150 m softened on the Loom and Siphon floors; faint rows remain past that and on the Slabfields' long slope, and the
+   floor is still one colour. Near ground cover (low plants, stones) is what is left.
 2. **Snow on every rim.** The rims stand 5,000-6,000 m real, over the 5,000 m snow line, so the plateau is white all round;
    where the snow ends it ends in blocks (the 32 m climate grid). Wanted: a softer snow edge (noise on the climate
    cell's edge), and the owner's word on the SE's snow line (an arid plateau may hold less).
