@@ -494,7 +494,7 @@ vec2 forest_tilt = vec2(0.0);
 			// the varnish's streaks: narrow across the face, long down it, broken into runs. Laid on the fixed world axes
 			// (blended by the normal), never on a tangent from the pixel's own normal: v_w is kilometres from the origin, so
 			// a tangent that wobbles with the normal swings dot(v_w, t) by hundreds of metres and drew wood-grain swirls
-			vec2 aw = abs(v_n.xz) + vec2(1.0e-4);
+			vec2 aw = pow(abs(v_n.xz) + vec2(1.0e-4), vec2(6.0));
 			aw /= (aw.x + aw.y);
 			float sx = 0.7 * vn(vec2(v_w.z * 0.21, v_w.y * 0.012) + vec2(7.0, 13.0)) + 0.3 * vn(vec2(v_w.z * 0.05, v_w.y * 0.02) + vec2(2.0, 5.0));
 			float sz = 0.7 * vn(vec2(v_w.x * 0.21, v_w.y * 0.012) + vec2(11.0, 3.0)) + 0.3 * vn(vec2(v_w.x * 0.05, v_w.y * 0.02) + vec2(4.0, 9.0));
