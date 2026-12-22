@@ -845,6 +845,10 @@ func _step7c() -> void:
 	ok("7c: a caravan kind takes a caravan want", KTownCarry.KINDS.has("caravan") and KTownCarry.can_take(KTownCarry.carrier("caravan", "cv1"), wt))
 	KTownCarry.take_up(wt, 4.0)
 	ok("7c: what a carrier has coming aboard", absf(KTownCarry.coming_to_carrier(b, "cv", "cv1") - 4.0) < 1e-6 and KTownCarry.coming_to_carrier(b, "cv", "cv2") == 0.0)
+	var rw: Dictionary = KTownCarry.want_of(b, "2")
+	KTownCarry.reroute(b, rw, "Z")
+	ok("7c: a rerouted want counts at its new end, not its old", absf(KTownCarry.coming_into(b, "Z", "salt") - 10.0) < 1e-6 and KTownCarry.coming_into(b, "A", "salt") == 0.0)
+	KTownCarry.reroute(b, rw, "A")
 	var doors := {"S": Vector2(100, 0), "T": Vector2(60, 0)}
 	var door_of := func(id: String) -> Vector2: return doors[id]
 	var walk := func(_h: Vector2, from: String) -> float: return 10.0 if from == "S" else 500.0

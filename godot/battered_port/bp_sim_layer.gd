@@ -1187,10 +1187,10 @@ func _hour_of(t: float) -> float:
 	return fposmod(t / 60.0, 24.0)
 
 
-## a window of hours [from, to), `to` past 24 for one over midnight ([18, 30]: the night watch): the shared test, at h and
-## at h a day on (KTownPlaces.in_window does not wrap)
+## a window of hours [from, to), `to` past 24 for one over midnight ([18, 30]: the night watch): the shared test, which
+## wraps (step 7c)
 func _in_window(h: float, w: Array) -> bool:
-	return KTownPlaces.in_window(h, w) or KTownPlaces.in_window(h + 24.0, w)
+	return KTownPlaces.in_window(h, w)
 
 
 ## the role's working hours now (the tune's schedule: the hours its work activity holds), split by the noon meal
@@ -1330,7 +1330,7 @@ func _task_eat(c: Dictionary, t: Dictionary) -> Dictionary:
 	var shop := _nearest_food_shop(c)
 	if shop != "":
 		return KTownTask.act(shop, "BUY")
-	return KTownTask.task(str(c["home"]), "DOLE", 5.0)
+	return KTownTask.act(str(c["home"]), "DOLE")
 
 
 ## a stretch of the shift at the post (the pail taken on the way out); a rigger's or a hand's carrying job first
@@ -2294,8 +2294,7 @@ func _delivery_done(key: String, q: float) -> void:
 	if pr > 0.0:
 		_pay(_acct_place(to), TREASURY, pr, "stock delivered")
 	metrics["delivery_loads"] = int(metrics.get("delivery_loads", 0)) + 1
-	if KTownCarry.asked(d) <= KTownCarry.MIN_ORDER and float(d["carrying"]) <= 0.0 and float(d["claimed"]) <= 0.0:
-		KTownCarry.drop(book, d)
+	KTownCarry.close_if_done(book, key)
 
 
 ## a good the ships want down the hoists: its want on the book (`make`: posted when there is none)
@@ -4019,7 +4018,7 @@ func _heat_task(c: Dictionary, _t: Dictionary = {}) -> Dictionary:
 		return KTownTask.act(dest, "COOL_OFF" if dest != str(c["home"]) else "REST")
 	elif h <= -HEAT_SEEK:
 		metrics["warm_trips"] = int(metrics.get("warm_trips", 0)) + 1
-		return KTownTask.task(str(c["home"]), "WARM_UP", KGamePace.act_min("COOL_OFF"))
+		return KTownTask.act(str(c["home"]), "WARM_UP")
 	return {}
 
 

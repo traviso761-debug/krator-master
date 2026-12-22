@@ -258,13 +258,8 @@ var book := KTownCarry.book()    # the order book (KTownCarry, RECONCILE step 6)
 var jobs: Array:                  # (the book's wants in posting order, as the audits read them)
 	get:
 		return KTownCarry.wants(book)
-## the book's promises indexed for a town of six thousand (KTownCarry.promised_from and coming_into walk every want):
-## "pid|g" -> kg promised out of it, and kg on its way to it, rebuilt from the book at each hour's plan and kept as wants
-## are posted (as the old board's were: a load counts at its source until the next plan)
-var _claimed := {}
-var _coming := {}
-var _by_act := {}                # act -> [place ids]
-var _act_grid := {}              # act -> {Vector2i(cell 160 m) -> [place ids]}
+## (what the book has promised out of a place and has on its way into it are KTownCarry.promised_from and coming_into,
+## read by the book's own "place|good" index: RECONCILE step 7c item 12; every want goes on through KTownCarry.want)
 var places_reg = KTownPlaces.new(places, place_ids)   # the places' slots and the town's stand grid (ktown_places, step 5)
 var _work_places: Array = []
 var _store_ids: Array = []
@@ -674,24 +669,12 @@ func _lay_beds(p: Dictionary, L: Dictionary, people: int) -> void:
 		(p["beds"] as Array).append((mats[k % mats.size()] as Dictionary)["pos"])
 
 
-## the places each act is done at, by a 160 m grid
+## the work places, stores and food shops; the places for each act are places_reg's, searched on a 160 m grid
+## (KTownPlaces.nearest_with, RECONCILE step 7c item 10: the town's own act grid and search are gone)
 func _index_places() -> void:
+	places_reg.use_grid(160.0)
 	for id: String in place_ids:
 		var p: Dictionary = places[id]
-		var kind: String = str(p["kind"])
-		for a: String in (p["acts"] as Array):
-			if a in ["SLEEP", "EAT", "RELAX"] and kind == "house":
-				continue                  # (one's own home: never another's)
-			if a == "DRINK" and kind == "house":
-				continue
-			if not _by_act.has(a):
-				_by_act[a] = []
-				_act_grid[a] = {}
-			(_by_act[a] as Array).append(id)
-			var k := Vector2i(int(floor((p["door"] as Vector2).x / 160.0)), int(floor((p["door"] as Vector2).y / 160.0)))
-			if not (_act_grid[a] as Dictionary).has(k):
-				(_act_grid[a] as Dictionary)[k] = []
-			((_act_grid[a] as Dictionary)[k] as Array).append(id)
 		if int(p["posts"]) > 0:
 			_work_places.append(id)
 		if bool(p["store"]):
@@ -704,30 +687,9 @@ func _index_places() -> void:
 			_food_shop_ids.append(id)
 
 
-## the nearest place open for `act` (by the act's grid, ring by ring); `ok` may refuse one
-func _nearest_with(act: String, from: Vector2, ok: Callable = Callable()) -> String:
-	var grid: Dictionary = _act_grid.get(act, {})
-	if grid.is_empty():
-		return ""
-	var h := _hour_of(clock_min)
-	var k := Vector2i(int(floor(from.x / 160.0)), int(floor(from.y / 160.0)))
-	var best := ""
-	var bd := INF
-	for r in range(0, 40):
-		for cell: Vector2i in _ring(k, r):
-			for id: String in grid.get(cell, []):
-				var p: Dictionary = places[id]
-				if not _in_window(h, p["hours"]):
-					continue
-				if ok.is_valid() and not bool(ok.call(p)):
-					continue
-				var d: float = (p["door"] as Vector2).distance_squared_to(from)
-				if d < bd:
-					bd = d
-					best = id
-		if best != "" and sqrt(bd) <= float(r) * 160.0:
-			return best
-	return best
+## a DRINK place that is not a house (one's own rain jar is its home, never another's)
+func _not_a_house(id: String) -> bool:
+	return str((places[id] as Dictionary)["kind"]) != "house"
 
 
 # ================================================================================================================ people
@@ -981,10 +943,10 @@ func _build_task_chain() -> void:
 			return float(x["h"]) >= 12.0 and float(x["h"]) < 14.0 and float(x["n"]["rest"]) < 0.7,
 			func(c: Dictionary, _x: Dictionary) -> Dictionary: return KTownTask.act(str(c["home"]), "REST")),
 		"social": KTownTask.step(func(_c: Dictionary, x: Dictionary) -> bool: return float(x["n"]["social"]) < 0.45,
-			func(c: Dictionary, _x: Dictionary) -> Dictionary: return KTownTask.act(_nearest_with("SOCIALIZE", c["spot"]), "SOCIALIZE")),
+			func(c: Dictionary, _x: Dictionary) -> Dictionary: return KTownTask.act(places_reg.nearest_with("SOCIALIZE", c["spot"], _hour_of(clock_min)), "SOCIALIZE")),
 		"play": KTownTask.step(func(c: Dictionary, x: Dictionary) -> bool:
 			return str(c["age"]) == "child" and float(x["h"]) >= 7.0 and float(x["h"]) < 18.0,
-			func(c: Dictionary, _x: Dictionary) -> Dictionary: return KTownTask.act(_nearest_with("PLAY", c["spot"]), "PLAY")),
+			func(c: Dictionary, _x: Dictionary) -> Dictionary: return KTownTask.act(places_reg.nearest_with("PLAY", c["spot"], _hour_of(clock_min)), "PLAY")),
 	}, TASK_ORDER, func(c: Dictionary, _x: Dictionary) -> Dictionary: return KTownTask.act(str(c["home"]), "RELAX"))
 
 
@@ -998,7 +960,7 @@ func _task_drink(c: Dictionary, x: Dictionary) -> Dictionary:
 	if bool(x["at_work_now"]) or str(c["place"]) == str(c["home"]) or places.has(str(c["place"])):
 		dest = str(c["place"])
 	else:
-		dest = _nearest_with("DRINK", c["spot"])
+		dest = places_reg.nearest_with("DRINK", c["spot"], _hour_of(clock_min), _not_a_house)   # (another's house: never)
 		if dest == "" or ((places[dest] as Dictionary)["door"] as Vector2).distance_to(c["spot"]) > ((places[c["home"]] as Dictionary)["door"] as Vector2).distance_to(c["spot"]):
 			dest = str(c["home"])
 	return KTownTask.act(dest, "DRINK")
@@ -1110,7 +1072,7 @@ func _choose_task(c: Dictionary) -> void:
 
 ## where the feast is kept: the town's square or ceremonial ground nearest the house (the greens of its quarter)
 func _feast_ground(c: Dictionary) -> String:
-	return _nearest_with("FEAST", (places[c["home"]] as Dictionary)["door"])
+	return places_reg.nearest_with("FEAST", (places[c["home"]] as Dictionary)["door"], _hour_of(clock_min))
 
 
 func _assign(c: Dictionary, dest: String, act: String, dur: float) -> void:
@@ -1380,9 +1342,10 @@ func _buy(c: Dictionary, hh: Dictionary) -> bool:
 			# (sold out before it came: the next shop with food in reach, before the dole; K4, a ward's stall emptied by
 			# its neighbours left a household of five unfed all day)
 			var here_id := str(p["id"])
-			var nxt := _nearest_with("BUY", (places[c["home"]] as Dictionary)["door"], func(q: Dictionary) -> bool:
-				if str(q["id"]) == here_id:
+			var nxt: String = places_reg.nearest_with("BUY", (places[c["home"]] as Dictionary)["door"], _hour_of(clock_min), func(qid: String) -> bool:
+				if qid == here_id:
 					return false
+				var q: Dictionary = places[qid]
 				for g3: Variant in (q["shop"] as Array):
 					if str(g3) in FOOD and float((q["stock"] as Dictionary).get(g3, 0.0)) >= MEAL * 3.0:
 						return true
@@ -1474,7 +1437,8 @@ func _sells_food_here(c: Dictionary) -> bool:
 func _meal_shop(c: Dictionary) -> String:
 	if clock_min - float(c.get("no_bowl_t", -1e9)) < 120.0:
 		return ""                      # (it went for a bowl and found none: not again for a while)
-	var id := _nearest_with("BUY", c["spot"], func(p: Dictionary) -> bool:
+	var id: String = places_reg.nearest_with("BUY", c["spot"], _hour_of(clock_min), func(pid: String) -> bool:
+		var p: Dictionary = places[pid]
 		for g: Variant in (p["shop"] as Array):
 			if str(g) in FOOD and float((p["stock"] as Dictionary).get(g, 0.0)) >= MEAL:
 				return true
@@ -1486,7 +1450,8 @@ func _meal_shop(c: Dictionary) -> String:
 
 
 func _nearest_food_shop(from: Vector2) -> String:
-	return _nearest_with("BUY", from, func(p: Dictionary) -> bool:
+	return places_reg.nearest_with("BUY", from, _hour_of(clock_min), func(pid: String) -> bool:
+		var p: Dictionary = places[pid]
 		for g: Variant in (p["shop"] as Array):
 			if str(g) in FOOD and float((p["stock"] as Dictionary).get(g, 0.0)) >= MEAL * 3.0:
 				return true             # (a meal's worth or more: _buy sells nothing under a meal, and a stall with a scrap
@@ -1646,7 +1611,7 @@ func _store_for(g: String, not_id: String = "") -> Dictionary:
 		var p: Dictionary = places[id]
 		if not _holds(p, g) or bool(p.get("sealed", false)):
 			continue
-		var r := room_for(id, g) - float(_coming.get(id + "|" + g, 0.0))
+		var r := room_for(id, g) - KTownCarry.coming_into(book, id, g)
 		if r > br:
 			br = r
 			best = p
@@ -1873,7 +1838,7 @@ func _source_for(g: String, not_id: String, near: Vector2, reach: float = HAUL_M
 		var kind := str(p["kind"])
 		if kind == "field" or bool(p.get("sealed", false)):
 			continue                      # (a sealed store's holdings stay where they are: the old arsenal, is_hooks.gd)
-		var have: float = float((p["stock"] as Dictionary).get(g, 0.0)) - float(_claimed.get(id + "|" + g, 0.0))
+		var have: float = float((p["stock"] as Dictionary).get(g, 0.0)) - KTownCarry.promised_from(book, id, g)
 		var spare: float
 		if bool(p["store"]):
 			spare = have - float((p["keep"] as Dictionary).get(g, 0.0))
@@ -1895,21 +1860,15 @@ func _source_for(g: String, not_id: String, near: Vector2, reach: float = HAUL_M
 
 func _plan_jobs() -> void:
 	KTownCarry.reopen(book)
-	_claimed = {}
-	_coming = {}
-	for j_v: Variant in jobs:
-		var j: Dictionary = j_v
-		_claimed[str(j["from"]) + "|" + str(j["g"])] = float(_claimed.get(str(j["from"]) + "|" + str(j["g"]), 0.0)) + float(j["kg"])
-		_coming[str(j["to"]) + "|" + str(j["g"])] = float(_coming.get(str(j["to"]) + "|" + str(j["g"]), 0.0)) + float(j["kg"])
 	for id: String in _holder_ids:
 		var p: Dictionary = places[id]
 		var keep: Dictionary = p["keep"]
 		for g: String in keep.keys():
-			var have: float = float((p["stock"] as Dictionary).get(g, 0.0)) + float(_coming.get(id + "|" + g, 0.0))
+			var have: float = float((p["stock"] as Dictionary).get(g, 0.0)) + KTownCarry.coming_into(book, id, g)
 			if have >= float(keep[g]) * 0.75:
 				continue
 			var fill: float = float(keep[g])
-			var want: float = minf(fill - have, room_for(id, g) - float(_coming.get(id + "|" + g, 0.0)))
+			var want: float = minf(fill - have, room_for(id, g) - KTownCarry.coming_into(book, id, g))
 			while want >= 4.0:
 				var src := _source_for(g, id, p["door"])
 				if src.is_empty():
@@ -1920,7 +1879,7 @@ func _plan_jobs() -> void:
 						src = {}                                         # (judged by the streets: 750 m straight was 1.4 km in Valapo)
 				if src.is_empty():
 					break
-				var avail: float = float((src["stock"] as Dictionary).get(g, 0.0)) - float(_claimed.get(str(src["id"]) + "|" + g, 0.0))
+				var avail: float = float((src["stock"] as Dictionary).get(g, 0.0)) - KTownCarry.promised_from(book, str(src["id"]), g)
 				if bool(src["store"]):
 					avail -= float((src["keep"] as Dictionary).get(g, 0.0))
 				var q: float = minf(minf(want, avail), JOB_KG)
@@ -1936,13 +1895,13 @@ func _plan_jobs() -> void:
 			continue
 		for g2: String in (p2["stock"] as Dictionary).keys():
 			var lim: float = float((p2["keep"] as Dictionary).get(g2, 0.0)) * (1.0 if kind == "quay" else 2.0)
-			var over: float = float((p2["stock"] as Dictionary)[g2]) - lim - float(_claimed.get(id2 + "|" + g2, 0.0))
+			var over: float = float((p2["stock"] as Dictionary)[g2]) - lim - KTownCarry.promised_from(book, id2, g2)
 			if over < 10.0:
 				continue
 			var dst := _store_near(g2, p2["door"], minf(over, JOB_KG))
 			if dst.is_empty() or str(dst["id"]) == id2 or str(dst["kind"]) == "quay":
 				continue
-			_add_job(id2, str(dst["id"]), g2, minf(minf(over, room_for(str(dst["id"]), g2) - float(_coming.get(str(dst["id"]) + "|" + g2, 0.0))), JOB_KG))
+			_add_job(id2, str(dst["id"]), g2, minf(minf(over, room_for(str(dst["id"]), g2) - KTownCarry.coming_into(book, str(dst["id"]), g2)), JOB_KG))
 
 
 func _add_job(from: String, to: String, g: String, kg: float) -> void:
@@ -1951,43 +1910,37 @@ func _add_job(from: String, to: String, g: String, kg: float) -> void:
 	if kg >= KTownCarry.MIN_JOB_KG and _route_len((places[from] as Dictionary)["door"], (places[to] as Dictionary)["door"]) > COMMUTE_ROUTE_M:
 		metrics["haul_too_far"] = int(metrics.get("haul_too_far", 0)) + 1
 		return
-	if KTownCarry.want(book, from, to, g, kg).is_empty():
-		return
-	_claimed[from + "|" + g] = float(_claimed.get(from + "|" + g, 0.0)) + kg
-	_coming[to + "|" + g] = float(_coming.get(to + "|" + g, 0.0)) + kg
+	KTownCarry.want(book, from, to, g, kg)
 
 
-## a porter takes the nearest open want on the book (its own store's first) on its beat: the town's rule, so the claim is
-## the host's (KTownCarry.claim has no beat): within a haul end to end, both ends round its own store and the end near home
+## a porter takes the nearest open want on the book (its own store's first, at a quarter of the squared line) on its
+## beat: KTownCarry.claim (RECONCILE step 7c item 11) with the town's beat as its `ok`: within a haul end to end, both
+## ends round its own store and the end near home, and no further than JOB_M by the claim's own weighed measure (a
+## kilometre's walk for a load is the town's other stores' hands'). `max_d` only skips what no weighing brings in
 func _claim_job(c: Dictionary) -> Dictionary:
-	var best: Dictionary = {}
-	var bd := INF
 	var here: Vector2 = c["spot"]
-	var beat: Vector2 = (places[c["work"]] as Dictionary)["door"] if str(c["work"]) != "" else here
-	for j_v: Variant in jobs:
-		var j: Dictionary = j_v
-		if str(j["by"]) != "":
-			continue
-		var d: float = ((places[str(j["from"])] as Dictionary)["door"] as Vector2).distance_squared_to(here)
-		if ((places[str(j["from"])] as Dictionary)["door"] as Vector2).distance_to((places[str(j["to"])] as Dictionary)["door"]) > HAUL_M:
-			continue
-		# its beat: the loads round its own store (a porter is never more than a quarter from home)
-		var hd: Vector2 = (places[c["home"]] as Dictionary)["door"]
-		if str(c["work"]) != "" and (((places[str(j["from"])] as Dictionary)["door"] as Vector2).distance_to(beat) > BEAT_M
-				or ((places[str(j["to"])] as Dictionary)["door"] as Vector2).distance_to(beat) > BEAT_M
-				or ((places[str(j["to"])] as Dictionary)["door"] as Vector2).distance_to(hd) > BEAT_M + 80.0):
-			continue
-		if str(j["from"]) == str(c["work"]):
-			d *= 0.25
-		if d < bd:
-			bd = d
-			best = j
-	# a porter goes no further than a kilometre for a load: the town's other stores have their own hands
-	if not best.is_empty() and sqrt(bd) < JOB_M:
-		best["by"] = str(c["id"])
+	var own: String = str(c["work"])
+	var beat: Vector2 = (places[own] as Dictionary)["door"] if own != "" else here
+	var hd: Vector2 = (places[c["home"]] as Dictionary)["door"]
+	var on_beat := func(w: Dictionary) -> bool:
+		var fd: Vector2 = (places[str(w["from"])] as Dictionary)["door"]
+		var td: Vector2 = (places[str(w["to"])] as Dictionary)["door"]
+		if fd.distance_to(td) > HAUL_M:
+			return false
+		if own != "" and (fd.distance_to(beat) > BEAT_M or td.distance_to(beat) > BEAT_M or td.distance_to(hd) > BEAT_M + 80.0):
+			return false
+		var d2: float = fd.distance_squared_to(here)
+		if str(w["from"]) == own:
+			d2 *= 0.25
+		return sqrt(d2) < JOB_M
+	var best: Dictionary = KTownCarry.claim(book, here, _door_of, own, str(c["id"]), {}, {"ok": on_beat, "max_d": JOB_M * 2.0})
+	if not best.is_empty():
 		c["job"] = best
-		return best
-	return {}
+	return best
+
+
+func _door_of(id: String) -> Vector2:
+	return (places[id] as Dictionary)["door"]
 
 
 ## an open want on the book bringing stock to c's own place, from within a haul
@@ -2302,10 +2255,15 @@ func _hungriest_store() -> String:
 
 
 ## the town's whole stock of a good in its stores, shops and works (what a carrier's load is measured against)
+## the town's own stock of a good: its holders' and what its porters carry between them on the book (step 7c: the ships'
+## clove cap read the stores alone, so a load in a porter's hands at a ship's loading was bought again: G1, 130 kg)
 func _town_has(g: String) -> float:
 	var q := 0.0
 	for id: String in _holder_ids:
 		q += float(((places[id] as Dictionary)["stock"] as Dictionary).get(g, 0.0))
+	for w: Dictionary in KTownCarry.wants(book):
+		if str(w["g"]) == g:
+			q += float(w.get("carrying", 0.0))
 	return q
 
 

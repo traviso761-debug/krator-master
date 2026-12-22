@@ -34,7 +34,7 @@ extends RefCounted
 ## CLAIMING (step 7c): `claim(b, here, door_of, own, by, cr, opts)`; opts.dist (`dist(here, from) -> metres`, the walk
 ##   in place of the straight line: Loj), opts.ok (`ok(want) -> bool`: a porter's beat, Kautoa), opts.max_d.
 ## THE INDEX: the book keeps "place|good" -> want keys for each end, so `promised_from` / `coming_into` read only the
-##   wants that touch the place (Kautoa asks per place and good every hour). A want's ends and good never change.
+##   wants that touch the place (Kautoa asks per place and good every hour). A want's ends change only by `reroute`.
 ## ROOM ON ARRIVAL: a carrier takes up only what the end will have room for once what is on its way there is in:
 ##   `room_left(room_for(end, g), coming)`, with `coming_in` summing the loads of any list of carriers bound there.
 
@@ -239,6 +239,14 @@ static func _touching(b: Dictionary, end: String, pid: String, g: String) -> Arr
 		else:
 			keys.erase(k)
 	return out
+
+
+## a want sent to another end (Loj: no room at its end, the rest goes back to the stores), kept in the index; a want's
+## ends change only through this
+static func reroute(b: Dictionary, w: Dictionary, to: String) -> void:
+	w["to"] = to
+	if str(w.get("key", "")) != "" and (b["wants"] as Dictionary).has(str(w["key"])):
+		_index(b, w)
 
 
 ## what a carrier has coming aboard: the kg carried of the wants whose `field` names it (Erewhon's caravans: "cv")

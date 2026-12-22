@@ -64,7 +64,10 @@ kind and ends.
 Moving a town onto it: Battered Port's `deliveries` become `standing` wants (its `q` is `asked(w)`, its `claimed`
 and `carrying` the want's own, `order_set_down` is `landed`, `order_prune` is `prune`); Skywatch's `_haul_wants`
 become `want_most` (its `qty` is `kg`, `dst` is `to`, `src` is `from`; `want_less` is `less(book, to + "|" + g, q)`).
-The old calls stay as wrappers on their old shapes until a town moves: delete them when the last caller is gone.
+Every town is on the book since step 7c (2026-12-21), and the old wrappers are deleted. Since 7c: `claim` takes `opts`
+(`dist(here, from)`, `ok(want)`, `max_d`), the book keeps a "place|good" index for `promised_from` / `coming_into` (a
+want's ends change only by `reroute`), `close_if_done` closes a standing want with nothing asked, carried or claimed,
+and `coming_to_carrier(book, field, id)` sums what is coming aboard a carrier.
 Esper's board records no `carrying` yet (a fetched load counts at its source until it lands, its numbers before this
 step); a host that calls `take_up` gets the true promise.
 

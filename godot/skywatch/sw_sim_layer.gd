@@ -5454,7 +5454,7 @@ func _choose_hero_task(c: Dictionary, hr_now: float, _wday: int, initial_snap: b
 				"act": "CONTEMPLATE",
 				"contemplate_kind": "vigil",
 				"place_id": "sw_forecourt_plaza",
-				"dur": CONTEMPLATE_MIN["vigil"],
+				"dur": KGamePace.act_min("CONTEMPLATE", 38.0, "vigil"),
 				"custom_spot": Vector3(-3.35, 4.64, 99.75),
 				"exact_spot": true,
 				"exact_y": false,
@@ -5497,7 +5497,7 @@ func _choose_hero_task(c: Dictionary, hr_now: float, _wday: int, initial_snap: b
 				"exact_y": true,
 				"look_target": Vector3(0.90, 28.95, -45.75),
 			}
-		return {"act": "CONTEMPLATE", "place_id": "sw_forecourt_plaza", "dur": CONTEMPLATE_MIN["stargazing"], "contemplate_kind": "stargazing"}
+		return {"act": "CONTEMPLATE", "place_id": "sw_forecourt_plaza", "dur": KGamePace.act_min("CONTEMPLATE", 38.0, "stargazing"), "contemplate_kind": "stargazing"}
 
 	if hk == "barista":
 		var chotu_sleep_hr: bool = (hr_now >= 23.4 or hr_now < 6.3)
@@ -5652,21 +5652,12 @@ func _choose_porter_work_task(c: Dictionary, initial_snap: bool) -> Dictionary:
 	return _porter_rest_task(c)
 
 
-## Skywatch's own minutes for each kind of contemplation, until step 7c gives every kind its row in
-## KGamePace.ACT_MIN (the owner, 2026-12-17: one shared time per kind, the same in every town; a key here maps
-## one to one onto that row). The act stays CONTEMPLATE; the task carries its kind.
-const CONTEMPLATE_MIN: Dictionary = {
-	"vigil": 45.0,        # the chief astronomer's night vigil in the forecourt
-	"stargazing": 34.0,   # the chief astronomer's evening under the sky
-	"witness": 30.0,      # sitting in witness at the moot pavilion
-	"reflection": 38.0,   # free-time reflection at a shrine, garden or observatory
-}
-
-
+## a contemplation of a kind: the kind's own row of the one table (KGamePace.ACT_MIN, step 7c: vigil 45, stargazing 34,
+## witness 30, reflection 38). The act stays CONTEMPLATE; the task carries its kind.
 static func _contemplate(dest: String, kind: String, extra: Dictionary = {}) -> Dictionary:
 	var e: Dictionary = extra.duplicate()
 	e["contemplate_kind"] = kind
-	return _task(dest, "CONTEMPLATE", float(CONTEMPLATE_MIN[kind]), e)
+	return _task(dest, "CONTEMPLATE", KGamePace.act_min("CONTEMPLATE", 38.0, kind), e)
 
 
 ## THE CHOICE OF TASK (KTownTask, RECONCILE step 7b): one chain of steps in the needs' order, each a gate and Skywatch's
@@ -6518,20 +6509,25 @@ func work_use(c: Dictionary, k: String, hrs: float) -> float:
 	return g
 
 
+const SW_WORK_KEYS := {"act": "act", "place": "place_id", "t1": "travel_end_min"}
+
+
+func _work_weight(c: Dictionary) -> float:
+	var tr := trade_of(str(c["place_id"]))
+	return float(c["eff"]) * (work_pace(c, tr) if tr != "" else 1.0)
+
+
 func _tick_hourly_production(hrs: float) -> void:
-	var place_eff_sum: Dictionary = {}
+	# the hands at their posts, each weighed by its efficiency x its trade's pace by skill (step 7c: the shared count)
+	var place_eff_sum: Dictionary = KTownWork.present_weighted(citizens, sim_minute, "WORK", SW_WORK_KEYS, _work_weight)
 	for ci: int in range(citizens.size()):
 		var c: Dictionary = citizens[ci]
 		if str(c["act"]) == "WORK":
 			c["worked_h"] = float(c.get("worked_h", 0.0)) + hrs   # the hours on the job, its walks and hauls with them: the wage's
 		if str(c["act"]) == "WORK" and sim_minute >= float(c["travel_end_min"]):
-			var wid: String = str(c["place_id"])
-			var tr := trade_of(wid)
-			var pace := 1.0
+			var tr := trade_of(str(c["place_id"]))
 			if tr != "":
-				pace = work_pace(c, tr)
 				work_use(c, tr, hrs)
-			place_eff_sum[wid] = float(place_eff_sum.get(wid, 0.0)) + float(c["eff"]) * pace
 			c["tool_wear"] = clampf(float(c["tool_wear"]) + 0.012 * hrs, 0.0, 1.0)
 
 	for pid: String in place_ids:

@@ -170,21 +170,28 @@ static func spot_nearest_free(spots: Array, taken: Dictionary, near: Variant, ci
 
 
 ## the pairs of standing points closer than r (a grid of r cells; Vector2 or Vector3, compared on the flat or in 3D as
-## given): the audit's C11 rule in one copy, for Esper's, Loj's and Erewhon's own counts
-static func stacked(points: Array, r: float = 0.6) -> int:
+## given): the audit's C11 rule in one copy, for Esper's, Loj's and Erewhon's own counts. `floors[i]` (optional, null
+## for none) is a sitter's floor height: two sitters on floors more than `floor_gap` apart are not stacked (Erewhon's
+## tower houses, their rooms laid out alike one above the other)
+static func stacked(points: Array, r: float = 0.6, floors: Array = [], floor_gap: float = 1.5) -> int:
 	var grid := {}
 	var n := 0
-	for p_v: Variant in points:
+	for i in range(points.size()):
+		var p_v: Variant = points[i]
 		var q3: Vector3 = p_v if p_v is Vector3 else Vector3((p_v as Vector2).x, 0.0, (p_v as Vector2).y)
+		var fy: Variant = floors[i] if i < floors.size() else null
 		var key := Vector2i(int(floor(q3.x / r)), int(floor(q3.z / r)))
 		for dx in range(-1, 2):
 			for dz in range(-1, 2):
 				for o: Variant in grid.get(key + Vector2i(dx, dz), []):
-					if (o as Vector3).distance_to(q3) < r:
+					var oa: Array = o
+					if (oa[0] as Vector3).distance_to(q3) < r:
+						if fy != null and oa[1] != null and absf(float(fy) - float(oa[1])) > floor_gap:
+							continue
 						n += 1
 		if not grid.has(key):
 			grid[key] = []
-		(grid[key] as Array).append(q3)
+		(grid[key] as Array).append([q3, fy])
 	return n
 
 

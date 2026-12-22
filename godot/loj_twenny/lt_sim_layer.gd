@@ -138,6 +138,7 @@ var hold: RefCounted = null
 var H: Dictionary = {}
 var crowd: Node3D = null
 var walk_m_min := 4.29
+var trolley_m_min := 4.29       # a haulier pushing its trolley (KGamePace.TOWN_TROLLEY_MPS, step 7c: a hand trolley at the walk)
 var clock_min := 0.0
 var seed := 20261120
 
@@ -149,7 +150,7 @@ var places_reg = KTownPlaces.new(places, place_ids)
 var households: Array = []
 var citizens: Array = []
 var caravans: Array = []
-var carts: Array = []           # the trolleys: KTownCarry carrier records ("cart")
+var carts: Array = []           # the trolleys: KTownCarry carrier records ("trolley")
 var book := KTownCarry.book()   # the order book (KTownCarry): the loads the trolleys move, one want each
 ## the book's wants, read-only (the audits read `jobs`)
 var jobs: Array:
@@ -196,6 +197,7 @@ func setup_simulation(p_hold: RefCounted, day: float, hour: float, p_crowd: Node
 	H = hold.get("hold")
 	crowd = p_crowd
 	walk_m_min = WALK_MPS / KGamePace.game_min_per_s()
+	trolley_m_min = KGamePace.TOWN_TROLLEY_MPS / KGamePace.game_min_per_s()
 	clock_min = floorf(day) * 1440.0 + hour * 60.0
 	_build_nav()
 	_register_places()
@@ -521,6 +523,8 @@ func _populate() -> void:
 			(_cit_by_id[str(mid)] as Dictionary)["hh"] = i
 
 
+## (step 7c: kept off KTownPlaces.beds_open_shifts, whose bed_take_shift deals a home's next free bed in a shift; Loj scores
+## every berth of every home by way, walk to work, mats and the grown-ups already there, which that cannot express)
 func _berth_for(berths: Array, pp: Dictionary, slot: String, hh_of: Dictionary) -> Dictionary:
 	var R: Dictionary = pp["R"]
 	var ways: Array = R["ways"]
@@ -952,9 +956,11 @@ func _free_time(c: Dictionary, end_t: float) -> void:
 		var d_food := float((hh["pantry"] as Dictionary).get("fungus", 0.0)) / maxf(1e-6, n * MEALS_DAY * float(MEAL["fungus"]))
 		var d_water := float((hh["pantry"] as Dictionary).get("water", 0.0)) / maxf(1e-6, n * MEALS_DAY * float(MEAL["water"]))
 		var buy_min := KGamePace.act_min("BUY")
-		var food := [["BUY", "lt.market", buy_min], ["STOW", home, 5.0]]
-		var water := [["WATER", "lt.cistern", 8.0], ["STOW", home, 5.0]]
-		var rounds: Array = [[["BUY", "lt.market", buy_min], ["WATER", "lt.cistern", 8.0], ["STOW", home, 5.0]]]
+		var water_min := KGamePace.act_min("WATER")
+		var stow_min := KGamePace.act_min("STOW")
+		var food := [["BUY", "lt.market", buy_min], ["STOW", home, stow_min]]
+		var water := [["WATER", "lt.cistern", water_min], ["STOW", home, stow_min]]
+		var rounds: Array = [[["BUY", "lt.market", buy_min], ["WATER", "lt.cistern", water_min], ["STOW", home, stow_min]]]
 		rounds.append_array([water, food] if d_water < d_food else [food, water])
 		for r: Array in rounds:
 			var m := 0.0
@@ -968,9 +974,10 @@ func _free_time(c: Dictionary, end_t: float) -> void:
 				hh["runner_due"] = t + m + 60.0
 				break
 	if plan.is_empty() and float((c["nd"] as Dictionary).get("wash", 0.0)) > 45.0 and str(c["age"]) == "adult":
-		var bm := walk_min(str(c["place"]), "lt.bath") + walk_min("lt.bath", home) + 50.0
+		var bathe_min := KGamePace.act_min("BATHE")
+		var bm := walk_min(str(c["place"]), "lt.bath") + walk_min("lt.bath", home) + bathe_min + 5.0
 		if t + bm < end_t:
-			plan = [["BATHE", "lt.bath", 45.0]]
+			plan = [["BATHE", "lt.bath", bathe_min]]
 	if plan.is_empty():
 		_assign(c, _dest_for(c, "SOCIALIZE"), "SOCIALIZE", end_t)
 		return
@@ -1046,10 +1053,13 @@ func _assign(c: Dictionary, dest: String, act: String, end_t: float) -> void:
 	var L := 0.0
 	for i in range(clean.size() - 1):
 		L += (clean[i] as Vector3).distance_to(clean[i + 1])
+	# a haulier with its trolley goes at the trolley's pace, anyone else at the walk
+	var m_min: float = trolley_m_min if str(c["role"]) == "hauler" and int(c["cart"]) >= 0 else walk_m_min
 	c["path"] = clean
 	c["path_m"] = L
+	c["m_min"] = m_min
 	c["t0"] = clock_min
-	c["t1"] = clock_min + L / walk_m_min
+	c["t1"] = clock_min + L / m_min
 	c["task_end"] = maxf(end_t, float(c["t1"]) + 1.0)
 	c["act"] = act
 	c["place"] = dest
@@ -1101,18 +1111,9 @@ func _pick_spot(c: Dictionary, p: Dictionary, act: String) -> Vector3:
 			near = Vector3(float(f["x"]), float(f["y"]), float(f["z"]))
 	elif act in ["SOCIALIZE", "PLAY"]:
 		near = spots[int(_h(int(c["i"]), int(clock_min / 60.0)) * spots.size()) % spots.size()]
-	var best := -1
-	var bd := INF
-	for i in range(spots.size()):
-		if taken.has(i):
-			continue
-		var d: float = (spots[i] as Vector3).distance_to(near)
-		if d < bd:
-			bd = d
-			best = i
+	var best := KTownPlaces.spot_nearest_free(spots, taken, near, str(c["id"]))
 	if best < 0:
 		return Vector3.INF
-	taken[best] = str(c["id"])
 	c["stand"] = [str(p["id"]), best]
 	return spots[best]
 
@@ -1288,8 +1289,8 @@ func _park_cart(c: Dictionary) -> void:
 ## walk's minutes are the distance the book weighs) that its trolley can take
 func _claim_job(c: Dictionary) -> Dictionary:
 	var here := str(c["place"])
-	var j: Dictionary = KTownCarry.claim(book, Vector2.ZERO, func(pid: String) -> Vector2: return Vector2(walk_min(here, pid), 0.0),
-		"", str(c["id"]), carts[int(c["cart"])])
+	var j: Dictionary = KTownCarry.claim(book, Vector2.ZERO, Callable(), "", str(c["id"]), carts[int(c["cart"])],
+		{"dist": func(_at: Vector2, pid: String) -> float: return walk_min(here, pid)})
 	if not j.is_empty():
 		c["job"] = j
 	return j
@@ -1307,6 +1308,8 @@ func _fetch(c: Dictionary) -> void:
 		(ct["load"] as Dictionary)[job["g"]] = float((ct["load"] as Dictionary).get(job["g"], 0.0)) + q
 		job["loaded"] = true
 		job["kg"] = q
+		# loaded: promised_from no longer counts it at its source (step 7c)
+		KTownCarry.take_up(job, q)
 	else:
 		KTownCarry.drop(book, job)
 		c["job"] = {}
@@ -1329,7 +1332,7 @@ func _deliver(c: Dictionary) -> void:
 		metrics["undelivered_kg"] = float(metrics["undelivered_kg"]) + have - q
 		# no room there: the rest goes back to the stores
 		if str(job["to"]) != "lt.stores":
-			job["to"] = "lt.stores"
+			KTownCarry.reroute(book, job, "lt.stores")
 			return
 	KTownCarry.drop(book, job)
 	c["job"] = {}
@@ -1338,8 +1341,8 @@ func _deliver(c: Dictionary) -> void:
 ## a trolley-load wanted from one place to another: at most a trolley's bed, not less than 5 kg (a walk with a trolley
 ## for less is not made)
 func _add_job(from: String, to: String, g: String, kg: float) -> void:
-	KTownCarry.want(book, from, to, g, minf(kg, KTownCarry.room_of(KTownCarry.carrier("cart", "", {"cap_kg": CART_KG, "cap_m3": CART_M3}),
-		g, LtGoods.KG_M3)), {"kind": "cart", "min_kg": 5.0})
+	KTownCarry.want(book, from, to, g, minf(kg, KTownCarry.room_of(KTownCarry.carrier("trolley", "", {"cap_kg": CART_KG, "cap_m3": CART_M3}),
+		g, LtGoods.KG_M3)), {"kind": "trolley", "min_kg": 5.0})
 
 
 ## the hour's loads to move: the beds' mash and the vein's ore to the stores and the stop, the train's goods from the stop
@@ -1380,7 +1383,7 @@ func _make_carriers() -> void:
 	var sd: Dictionary = places["lt.stores"]
 	for i in range(3):
 		var p3: Vector3 = (sd["spots"] as Array)[(sd["spots"] as Array).size() - 1 - i * 2]
-		carts.append(KTownCarry.carrier("cart", "lt.trolley.%d" % i, {"cap_kg": CART_KG, "cap_m3": CART_M3, "pos": Vector2(p3.x, p3.z),
+		carts.append(KTownCarry.carrier("trolley", "lt.trolley.%d" % i, {"cap_kg": CART_KG, "cap_m3": CART_M3, "pos": Vector2(p3.x, p3.z),
 			"p3": p3, "yaw": 0.0, "by": ""}))
 	var st: Dictionary = places["lt.stop"]
 	caravans.append({"id": "lt.line", "name": "the segment's train", "kind": "train", "state": "gone", "door": st["door"], "place": "lt.stop",
@@ -1552,23 +1555,27 @@ func _produce_hour() -> void:
 	for id: String in place_ids:
 		var p: Dictionary = places[id]
 		var rc: Dictionary = p["recipe"]
-		var present: Array = _present(id)
+		# the hands at work here now (KTownWork's rule: of the place's workers, at WORK there and arrived)
+		var hands: Array = []
+		for w_id: Variant in p["workers"]:
+			hands.append(_cit(str(w_id)))
+		var n_present: float = float(KTownWork.present_weighted(hands, clock_min).get(id, 0.0))
 		var kind := str(p["kind"])
-		if kind == "fans" and not present.is_empty():
+		if kind == "fans" and n_present > 0.0:
 			var w := _take(p["stock"], "wax", WAX_HR)
 			if w > 0.0:
 				_book("consumed", "wax", w)
 			_short("wax", WAX_HR - w)
-		if kind == "shop" and not present.is_empty():
-			var pl := _take(p["stock"], "plate", PLATE_HR * float(present.size()))
+		if kind == "shop" and n_present > 0.0:
+			var pl := _take(p["stock"], "plate", PLATE_HR * n_present)
 			if pl > 0.0:
 				_book("consumed", "plate", pl)
-			_short("plate", PLATE_HR * float(present.size()) - pl)
-		if rc.is_empty() or present.is_empty():
+			_short("plate", PLATE_HR * n_present - pl)
+		if rc.is_empty() or n_present <= 0.0:
 			continue
-		var eff := 0.0
-		for c_v: Variant in present:
-			eff += float(needs.call("efficiency", c_v, clock_min))
+		# each hand weighed by its efficiency (the meters' band)
+		var eff: float = float(KTownWork.present_weighted(hands, clock_min, "WORK", KTownWork.KEYS,
+			func(c: Dictionary) -> float: return float(needs.call("efficiency", c, clock_min))).get(id, 0.0))
 		var k: float = KTownWork.rate(gov_k, id)
 		k *= float(crisis.call("factor", kind, clock_min))
 		var cl := "beds" if kind == "beds" else ("vein" if kind == "vein" else "")
@@ -1590,15 +1597,6 @@ func _produce_hour() -> void:
 		if h == int(TURNS[tn]):
 			turns_rung.append({"t": clock_min, "turn": tn, "at_work": _at_work()})
 			metrics["bells"] = int(metrics["bells"]) + 1
-
-
-## the hands at work at a place now (KTownWork's rule, a worker at a time: each one's efficiency counts)
-func _present(pid: String) -> Array:
-	var out: Array = []
-	for w: Variant in (places[pid] as Dictionary)["workers"]:
-		if KTownWork.hands_present([w], _cit, pid, clock_min) == 1:
-			out.append(_cit(str(w)))
-	return out
 
 
 func _at_work() -> int:
@@ -1868,7 +1866,7 @@ func citizen_pos(c: Dictionary) -> Dictionary:
 	var p: Dictionary = places.get(str(c["place"]), {})
 	var path: Array = c["path"]
 	if t < float(c["t1"]) and path.size() >= 2:
-		var s: float = (t - float(c["t0"])) * walk_m_min
+		var s: float = (t - float(c["t0"])) * float(c.get("m_min", walk_m_min))
 		var acc := 0.0
 		for i in range(path.size() - 1):
 			var a: Vector3 = path[i]

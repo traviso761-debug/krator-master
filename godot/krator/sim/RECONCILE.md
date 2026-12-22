@@ -647,6 +647,34 @@ The audit comes first, so every later step is measured. Each step keeps every to
          falls, Valapo 1, all ship or farm-cart departures; both baselines 24 / 1 for it). Port Kautoa's own audit's
          rule (`tests/kautoa_sim_audit_test.gd` lines 462-468: skip a fall covered by that minute's exported delta)
          into `town_audit._goods_minute`, and re-run every town's line, since every town reads I3.
+   **7c, done (2026-12-21, `claude/town-audit-adapters-c95cc8`, after every 7b branch merged).** The shared side is
+   `0dd9154c9`; each town moved onto it after.
+   - **Rows** (items 2, 8, 17): `KGamePace.ACT_MIN` gains WATER 8, STOW 5, BATHE 45, WARM_UP 45, DOLE 5 and contemplation
+     a row a kind (`act_min(act, fallback, kind)`: CONTEMPLATE_VIGIL 45, _STARGAZING 34, _WITNESS 30, _REFLECTION 38;
+     `KTownTask.contemplate`). Two towns' times moved to the one row: Esper's dole 4 -> 5 and its stow 3 -> 5.
+     `TOWN_TROLLEY_MPS` (1.43, the walk) for a pushed trolley (item 9).
+   - **KTownPlaces / KTownTask** (4, 5, 10, 15, 16): `in_window` wraps past 24 in both (the bug); `nearest_with(act,
+     from, h, ok)` and `use_grid(m)` (Kautoa's 160 m cells); `spot_nearest_free`; `beds_open_shifts` /
+     `bed_take_shift`; `stacked(points, r, floors)` (Esper's, Loj's and Erewhon's adapter's counts).
+   - **KTownWork** (1, 7): `present_weighted(people, now, act, keys, weight)` (Skywatch by efficiency x pace, Loj by
+     efficiency).
+   - **KTownCarry** (3, 6, 11, 12, 13, 14, 18, 19): a "place|good" index for `promised_from` / `coming_into` (ends change
+     only by `reroute`); `claim(..., opts)` with `dist`, `ok`, `max_d`; kinds caravan and trolley; `coming_to_carrier`;
+     `close_if_done`. Deleted: the jobs board (`add_job` .. `release`), the orders (`order` .. `order_prune`) and the old
+     wants (`want_add`, `want_less`, `want_prune`); `ktown_test` 242 / 0 with 23 checks for 7c.
+   - **The audit** (20): I3 lets a minute's exports cover its falls (Kautoa's own rule).
+   - **The towns:** Skywatch (contemplation rows, `present_weighted`), Esper (rows, `stacked`), Battered Port (the window,
+     rows, `close_if_done`), Erewhon (`coming_to_carrier`; its adapter on `stacked` with floors), Loj Twenny (spots,
+     claim by the walk, weighted hands, rows, trolleys at their speed with `take_up` on loading, `reroute`), Kautoa and
+     Valapo (`isles/is_sim_layer.gd`: the gridded nearest, claim with its beat as `ok`, the book's index for its own).
+     Left: Loj's berths (item 5) stay `_berth_for`, which weighs every berth by way, walk, mats and the grown-ups
+     already there, not the next bed of one home.
+   - **Kautoa's index (item 12) is a correction:** its snapshot took a load being carried off a store's stock twice. With
+     it gone, cloves reached 130 kg in town (G1); the ships' clove cap read the stores alone, so `_town_has` now counts
+     what porters carry on the book too.
+   - **Audits after 7c (two days, 2026-12-21):** Esper, Erewhon, Loj Twenny, Kautoa, Valapo 25 / 0 / 0 (Kautoa and Valapo
+     were 24 / 1, the I3 exports); Battered Port 24 / 0 / 1 and Skywatch 22 / 1 / 2 as before; walking shares unchanged
+     (Kautoa 14.8%, Valapo 11.7%, Loj 10.9%). Girder, Pinnacle Rock, Longsong and Mav's Refuge take none of 7c's changes.
    **7a, the shared pieces (2026-12-17, `claude/recon-step7a-shared-4ff01d`).** What step 6 left, written as shared
    rules, with Esper moved onto them first; the town sessions (Battered Port, Erewhon, Girder with Pinnacle Rock, Mav's
    Refuge) are cut from this branch and build on them (`krator/sim/town/README.md`, "For the town sessions of step 7"):

@@ -6,6 +6,7 @@ extends RefCounted
 ##   & <godot> --headless --path godot --script res://tests/sim/town_audit.gd '--' --town=erewhon --days=2 --no-crowd
 ## (--no-crowd skips the figures, as erewhon_test.gd does with enable_crowd = false; the sim is the same without them.)
 const ErSim := preload("res://erewhon/er_sim_layer.gd")
+const KTownPlaces := preload("res://krator/sim/town/ktown_places.gd")
 const EPS := 1e-5
 const USE_ACTS := ["EAT", "DRINK", "WORK"]
 const KTrade := preload("res://krator/items/ktrade.gd")
@@ -356,32 +357,17 @@ func seat_audit() -> Variant:
 ## since step 7b, as Esper's are) are on their seat's floor: two on storeys more than 1.5 m apart (a tower house's rooms
 ## laid out alike, one above the other) are not stacked, though their plan positions meet
 func stacked() -> int:
-	var r := 0.6
-	var grid := {}
-	var n := 0
 	var S: RefCounted = sim.get("seats")
 	var by: Dictionary = S.get("by_id") if S != null else {}
+	var pts: Array = []
+	var floors: Array = []
 	for c: Dictionary in cits:
 		var cp: Dictionary = sim.call("citizen_pos", c)
 		if not bool(cp["outdoor"]) or bool(cp["moving"]):
 			continue
-		var q: Vector2 = cp["pos"]
-		var fy: Variant = null
-		if cp.has("seat") and by.has(str(cp["seat"])):
-			fy = float((by[str(cp["seat"])] as Dictionary)["floor_y"])
-		var key := Vector2i(int(floor(q.x / r)), int(floor(q.y / r)))
-		for dx in range(-1, 2):
-			for dz in range(-1, 2):
-				for o: Variant in grid.get(key + Vector2i(dx, dz), []):
-					var oa: Array = o
-					if (oa[0] as Vector2).distance_to(q) < r:
-						if fy != null and oa[1] != null and absf(float(fy) - float(oa[1])) > 1.5:
-							continue
-						n += 1
-		if not grid.has(key):
-			grid[key] = []
-		(grid[key] as Array).append([q, fy])
-	return n
+		pts.append(cp["pos"])
+		floors.append(float((by[str(cp["seat"])] as Dictionary)["floor_y"]) if cp.has("seat") and by.has(str(cp["seat"])) else null)
+	return KTownPlaces.stacked(pts, 0.6, floors)
 
 
 ## those eating, drinking or working now, and those who were at it at the start of the last minute

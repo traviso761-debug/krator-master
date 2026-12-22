@@ -1309,11 +1309,7 @@ func caravan_kg(cv: Dictionary) -> float:
 
 ## what the hands are carrying to a train now (the book's wants for it, taken up and not yet landed)
 func _coming_aboard(cv: Dictionary) -> float:
-	var q := 0.0
-	for w: Dictionary in KTownCarry.wants(book):
-		if str(w.get("cv", "")) == str(cv["id"]):
-			q += float(w["carrying"])
-	return q
+	return KTownCarry.coming_to_carrier(book, "cv", str(cv["id"]))
 
 
 ## the place the caravan halts at: the one whose door is nearest the end of its route

@@ -1034,7 +1034,7 @@ func _task_eat(c: Dictionary, t: Dictionary) -> Dictionary:
 	if shop != "":
 		return KTownTask.act(shop, "BUY")
 	metrics["no_food_shop"] = int(metrics.get("no_food_shop", 0)) + 1
-	return KTownTask.task(_dole_source(c["pos"]), "DOLE", 4.0)
+	return KTownTask.act(_dole_source(c["pos"]), "DOLE")
 
 
 ## the household's errand: its larder under two days' food and a food shop open, one of the house goes to buy (so the
@@ -1267,23 +1267,12 @@ func _stand_release(c: Dictionary) -> void:
 
 ## people standing outdoors closer than `r` to another (Skywatch's no-overlap rule for the embodied crowd; must be 0)
 func stacked_pairs(r: float = 0.6) -> int:
-	var grid := {}
-	var n := 0
+	var pts: Array = []
 	for c_v: Variant in citizens:
 		var cp := citizen_pos(c_v as Dictionary)
-		if not bool(cp["outdoor"]) or bool(cp["moving"]):
-			continue
-		var q: Vector2 = cp["pos"]
-		var key := Vector2i(int(floor(q.x / r)), int(floor(q.y / r)))
-		for dx in range(-1, 2):
-			for dz in range(-1, 2):
-				for o: Variant in grid.get(key + Vector2i(dx, dz), []):
-					if (o as Vector2).distance_to(q) < r:
-						n += 1
-		if not grid.has(key):
-			grid[key] = []
-		(grid[key] as Array).append(q)
-	return n
+		if bool(cp["outdoor"]) and not bool(cp["moving"]):
+			pts.append(cp["pos"])
+	return KTownPlaces.stacked(pts, r)
 
 
 func _complete(c: Dictionary) -> void:
@@ -1391,13 +1380,13 @@ func _buy(c: Dictionary, hh: Dictionary) -> bool:
 			var src := _dole_source(c["pos"], str(p["id"]))
 			if src != "":
 				c["dole_tried"] = true
-				_assign(c, src, "DOLE", 4.0)
+				_assign(c, src, "DOLE", KGamePace.act_min("DOLE"))
 				return true
 	c.erase("dole_tried")
 	if str(hh.get("shopper", "")) == str(c["id"]) and _bag_kg(c) <= 1e-6:
 		hh["shopper"] = ""
 	if _bag_kg(c) > 1e-6:
-		_assign(c, str(c["home"]), "STOW", 3.0)
+		_assign(c, str(c["home"]), "STOW", KGamePace.act_min("STOW"))
 		return true
 	metrics["hungry"] = int(metrics.get("hungry", 0)) + 1
 	return false
@@ -3025,7 +3014,7 @@ func _heat_task(c: Dictionary) -> bool:
 		if dest2 == str(c["place"]) and (float(nd["eat"]) < 0.35 or float(nd["drink"]) < 0.35):
 			return false
 		if dest2 != "":
-			_assign(c, dest2, "WARM_UP", 45.0)
+			_assign(c, dest2, "WARM_UP", KGamePace.act_min("WARM_UP"))
 			metrics["warm_trips"] = int(metrics.get("warm_trips", 0)) + 1
 			return true
 	return false
