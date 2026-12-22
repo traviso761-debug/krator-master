@@ -287,6 +287,11 @@ static func build(path: String) -> Node3D:
 				var px := x + (o0 if loc else 0.0)
 				var pz := z + (o2 if loc else 0.0)
 				return KData.height_at(g_node, px - (o0 if g_shift else 0.0), pz - (o2 if g_shift else 0.0)) - (o1 if loc else 0.0)
+		# the licensed water add-ons, when here (rendered runs only): the FFT open sea, and the dressing on falls of 8 m or more
+		if KSeaFFT.present():
+			w_opts["sea_fft"] = {}
+		if KFallDress.present():
+			w_opts["fall_dress"] = {"min_drop": 8.0}
 		var wn := KratorWater.build(d["water"], d.get("box"), atm, 2.0, w_opts)
 		w_parent.add_child(wn)
 		var wr: Dictionary = wn.get_meta("report")

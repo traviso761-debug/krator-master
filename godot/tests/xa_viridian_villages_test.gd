@@ -86,8 +86,8 @@ func _initialize() -> void:
 		"%d placed of %d, %d massing %s" % [S["lots_placed"], lots.size(), S["massing_lots"], str(massing_keys.keys())])
 	# (a way over a stream is drawn in pieces, stopped at its bridge's deck: xanadu/xa_bridges.gd split_ways)
 	var n_pieces := XaBridges.split_ways(T.laid["ways"] as Array).size()
-	ok("every building has a collider; every lane and road is drawn", int(S.get("colliders", 0)) >= lots.size() and int(S["street_strips"]) == n_pieces,
-		"%d colliders, %d strips of %d ways (%d pieces)" % [S.get("colliders", 0), S["street_strips"], (T.laid["ways"] as Array).size(), n_pieces])
+	ok("every building has a collider; every lane and road is drawn", int(S.get("colliders", 0)) >= lots.size() and int(S["street_ways"]) == n_pieces,
+		"%d colliders, %d pieces drawn of %d (%d ways; %d strips)" % [S.get("colliders", 0), S["street_ways"], n_pieces, (T.laid["ways"] as Array).size(), S["street_strips"]])
 	var off := 0
 	var off_neg := 0
 	for L_v: Variant in T._plan_lots():
@@ -170,7 +170,7 @@ func _initialize() -> void:
 	print("grange: %s" % str(GS).substr(0, 300))
 	var gl: Array = Gr._plan_lots()
 	var pad: Dictionary = (Gr.laid["pads"] as Array)[0]
-	ok("the grange is drawn from the estate's pack, with its collider and its path", int(GS["lots_placed"]) == 1 and int(GS["massing_lots"]) == 0 and int(GS.get("colliders", 0)) >= 1 and int(GS["street_strips"]) == 1,
+	ok("the grange is drawn from the estate's pack, with its collider and its path", int(GS["lots_placed"]) == 1 and int(GS["massing_lots"]) == 0 and int(GS.get("colliders", 0)) >= 1 and int(GS["street_ways"]) == 1,
 		"%d placed, %d massing, %d colliders, %d strips" % [GS["lots_placed"], GS["massing_lots"], GS.get("colliders", 0), GS["street_strips"]])
 	var gy := float((gl[0] as Dictionary)["y"])
 	ok("the grange stands at its pad's level, its terrace drawn (the placed bake rounds to 0.1 m)", absf(gy - float(pad["y"])) < 0.15 and int(GS.get("plinths", 0)) == 1,

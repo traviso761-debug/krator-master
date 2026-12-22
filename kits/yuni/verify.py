@@ -26,6 +26,14 @@ SITES_JS = r"""()=>{const R=[],Y=window.YSITES,L=(window.YS_SITES||{}).list||[],
  const H=Y.rangerHQ(),t=H.pieces.find(p=>p.key==='site_watch_tower'&&p.x>60);H.pieces.push(Object.assign({},t,{id:'neg.block',key:'rich_tower_house',kind:'building',role:'neg',x:t.x+20,z:t.z,w:14,d:14,h:29,y:0}));
  const Q=Y.lasso();Q.pieces.filter(p=>p.group==='geomancers').forEach(p=>{p.x-=70;});
  const nb=Y.check(H).some(s=>/looks east/.test(s)),nl=Y.check(Q).some(s=>/apart/.test(s));
+ /* the rooms (extra/59u-59v, 66: Travis 2026-12-15 "build interiors"): every building with a 59u block has its rooms planned and
+    furnished, one room a cell, none empty, every home passing the residence rule, no catalog key missing */
+ const RB=window.YSROOMS,F=window.YSF;
+ if(!RB||!F||!F.useInteriors)R.push({name:'site-interiors',ok:false,detail:'no YSROOMS or YSF with the interiors on'});
+ else{const want=A.SHEET_ITEMS.filter(it=>RB.BLOCKS[it.key]).length,H=F.houses,bad=H.filter(h=>h.rooms!==RB.cells(h.key).length||h.empty.length),miss=Object.keys(F.missing||{});
+  const rooms=H.reduce((a,h)=>a+h.rooms,0),pieces=H.reduce((a,h)=>a+h.pieces,0);
+  R.push({name:'site-interiors',ok:H.length===want&&!bad.length&&!F.fails.length&&!miss.length,
+   detail:H.length+' of '+want+' buildings planned, '+rooms+' rooms, '+pieces+' pieces'+(bad.length?'; short: '+bad.slice(0,4).map(h=>h.key+' '+h.empty.join(',')).join(' | '):'')+(F.fails.length?'; residence: '+F.fails.slice(0,3).join(' | '):'')+(miss.length?'; missing keys '+miss.slice(0,5).join(', '):'')});}
  R.push({name:'site-negatives',ok:nb&&nl,detail:'a 29 m tower east of the east wall tower '+(nb?'is caught':'is NOT caught')+'; the compounds pushed together '+(nl?'are caught':'are NOT caught')});
  return R;}"""
 

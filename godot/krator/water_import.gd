@@ -80,6 +80,7 @@ static func build(sec: Dictionary, box = null, atm: Object = null, spacing := 2.
 			rep["not_drawn"].append("%s (%s, %s): drawn by its open water" % [r.get("id"), r.get("name"), r.get("kind")])
 			continue
 		var w := KWater.from_record(r, sec, atm)
+		w.set_meta("raw", r)
 		by_id[w.id] = w
 		var e = w.extent if w.extent is Array else w.bounds
 		var rect := _rect(e, box)
@@ -137,6 +138,19 @@ static func build(sec: Dictionary, box = null, atm: Object = null, spacing := 2.
 			m.set_shader_parameter("cf_n", n + 1)
 	root.set_meta("report", rep)
 	root.set_meta("surfaces", by_id)
+	# the open sea by Godot FFT Water, when the host asks and the licensed pack is here (krator/water_fx/ksea_fft.gd)
+	if opts.get("sea_fft") is Dictionary:
+		var so: Dictionary = (opts["sea_fft"] as Dictionary).duplicate()
+		if has_loc and not so.has("origin"):
+			so["local_origin"] = loc_org
+		var sea := KSeaFFT.replace_open(root, so)
+		rep["sea_fft"] = sea != null
+	# the hero falls' dressing by Stylized Waterfall, likewise (krator/water_fx/kfall_dress.gd)
+	if opts.get("fall_dress") is Dictionary:
+		var fo2: Dictionary = (opts["fall_dress"] as Dictionary).duplicate()
+		if has_loc and not fo2.has("origin"):
+			fo2["local_origin"] = loc_org
+		rep["fall_dress"] = KFallDress.dress_falls(root, fo2).size()
 	return root
 
 

@@ -81,8 +81,8 @@ func _initialize() -> void:
 	ok("every place is drawn from its kit, none as massing", int(S["lots_placed"]) == lots.size() and int(S["massing_lots"]) == 0,
 		"%d placed of %d, %d massing %s" % [S["lots_placed"], lots.size(), S["massing_lots"], str(massing_keys.keys())])
 	ok("  negative: the places counted are the bake's (the page's 52)", lots.size() >= 50, "%d" % lots.size())
-	ok("every building has a volumetric collider; the ways are drawn", int(S.get("colliders", 0)) >= lots.size() and int(S["street_strips"]) == (T.laid["ways"] as Array).size(),
-		"%d colliders, %d strips" % [S.get("colliders", 0), S["street_strips"]])
+	ok("every building has a volumetric collider; the ways are drawn", int(S.get("colliders", 0)) >= lots.size() and int(S["street_ways"]) == (T.laid["ways"] as Array).size(),
+		"%d colliders, %d ways drawn, in %d strips" % [S.get("colliders", 0), S["street_ways"], S["street_strips"]])
 	# seated
 	var off := 0
 	var off_neg := 0

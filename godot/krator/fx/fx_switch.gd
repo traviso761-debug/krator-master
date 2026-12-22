@@ -24,6 +24,9 @@ const NAMES := {
 	"dissolve": "KDissolve: a teleporter's user forms out of the air where it lands (krator/party/kparty_combat.gd blink)",
 	"shield": "KShield: the shield arm's bubble, rippling where it is struck (krator/combat/kcombat_fx.gd shield)",
 	"steam": "KSteamPlume over the cauldron and steam-kiln hero stations (krator/hero_station_rig.gd)",
+	"muzzle": "a gun's flash at its mouth, Binbun's pack (krator/combat/kcombat_fx.gd muzzle; kparty_combat, the launchers)",
+	"sea_fft": "the FFT open sea, the licensed pack, when present (krator/water_fx/ksea_fft.gd)",
+	"fall_dress": "the Stylized Waterfall dressing on hero falls, the licensed pack, when present (krator/water_fx/kfall_dress.gd)",
 }
 
 static var _off = null   # name -> true, read from the command line once

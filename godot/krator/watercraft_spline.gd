@@ -226,6 +226,18 @@ func step(dt: float) -> void:
 
 		var xf := Transform3D(basis, Vector3(p_c.x, water_y + heave, p_c.z))
 		var body := v["body"] as AnimatableBody3D
+		# on an FFT sea at this water level (krator/water_fx/ksea_fft.gd, the licensed add-on): the hull rides its waves,
+		# pitched and rolled to them, in place of the made-up heave; anywhere else, or without the pack, as above
+		if body.is_inside_tree() and KSeaFFT.any(body.get_tree()):
+			var par := body.get_parent() as Node3D
+			if par != null:
+				var flat := Transform3D(Basis(-right, Vector3.UP, tangent) if plus_z else Basis(right, Vector3.UP, -tangent), Vector3(p_c.x, water_y, p_c.z))
+				var g := par.global_transform * flat
+				if KSeaFFT.sea_at(body.get_tree(), g.origin.y) != null:
+					var spec: Dictionary = RideCarsScript.WATERCRAFT_SPECS.get(str(v["hull_id"]), {})
+					var hl := float(spec.get("hull_len_m", 6.0)) * 0.4
+					var hb := float(spec.get("beam_m", 2.0)) * 0.4
+					xf = par.global_transform.affine_inverse() * KSeaFFT.float_pose(body.get_tree(), g, g.origin.y, hl, hb, plus_z)
 		if body.is_inside_tree():
 			body.global_transform = xf
 		else:

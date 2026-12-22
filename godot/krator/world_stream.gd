@@ -164,6 +164,8 @@ func rebase(x: float, z: float) -> void:
 	var was: Array = origin.duplicate()
 	origin = [roundf(x), 0.0, roundf(z)]
 	KratorWeather.set_origin(origin)   # world-space noise stays on the world (shaders/lib/weather.gdshaderinc)
+	if is_inside_tree():
+		KSeaFFT.set_origin_all(get_tree(), origin)   # the FFT sea's waves too (krator/water_fx/ksea_fft.gd)
 	var delta := Vector3(float(was[0]) - origin[0], float(was[1]) - origin[1], float(was[2]) - origin[2])
 	for id in chunks:
 		_seat(chunks[id])
@@ -3104,6 +3106,10 @@ func water_height_at(rx: float, rz: float, probe_y := NAN) -> float:
 									best = fy
 					elif k.contains(rx, rz):
 						var ly := k.level_at(0.0)
+						# open water the FFT sea draws (krator/water_fx/ksea_fft.gd): its waves, for the underwater view
+						if k.kind == "open" and k.has_meta("k_sea_fft"):
+							var hf = k.height(rx, rz, 0.0)
+							ly = float(hf) if hf != null else ly
 						if check_y and k.kind == "still" and probe_y < ly - 6.0:
 							continue
 						if not is_finite(best) or ly > best:

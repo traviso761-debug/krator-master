@@ -276,7 +276,9 @@ func _build(J: Dictionary) -> void:
 	var t0 := Time.get_ticks_msec()
 	var st: Dictionary = XsLakeTownBuild.build_buildings(nd, lots, _city, J["height"], ways)
 	var t1 := Time.get_ticks_msec()
-	st["street_strips"] = XsLakeTownBuild.build_ways(nd, ways, J["height"], lots)
+	var wst := {}
+	st["street_strips"] = XsLakeTownBuild.build_ways(nd, ways, J["height"], lots, wst)
+	st["street_ways"] = int(wst.get("street_ways", 0))
 	# THE PIERS (xanadu/xa_lake_harbour.gd: the page's own plan, in the town's frame, on this world's ground): none without
 	# the licensed packs
 	var recs := XaLakeHarbour.town_plan(lots, _city, J["height"], XsLakeTownBuild.LAKE_LVL, XaLakeHarbour.TOWN_ROUTE)

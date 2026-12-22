@@ -186,10 +186,11 @@ func _check_town(T: Dictionary) -> void:
 	for L_v: Variant in lots:
 		if not bool((L_v as Dictionary).get("walk_through", false)):
 			solid_want += 1
-	ok("%s: its colliders and its ways (%d of %d solid lots hold a collider, %d shapes; %d strips of %d ways)" % [key, int(st.get("solid_lots", 0)), solid_want,
-		int(st.get("box_colliders", 0)), int(st.get("street_strips", 0)), (t.get("ways", []) as Array).size()],
+	ok("%s: its colliders and its ways (%d of %d solid lots hold a collider, %d shapes; %d of %d ways drawn, in %d strips)" % [key, int(st.get("solid_lots", 0)), solid_want,
+		int(st.get("box_colliders", 0)), int(st.get("street_ways", 0)), (t.get("ways", []) as Array).size(), int(st.get("street_strips", 0))],
 		int(st.get("solid_lots", 0)) >= solid_want and int(st.get("solid_lots", 0)) <= lots.size() and int(st.get("box_colliders", 0)) >= solid_want
-			and int(st.get("street_strips", 0)) == (t.get("ways", []) as Array).size(), str(st))
+			and int(st.get("street_ways", 0)) == (t.get("ways", []) as Array).size()
+			and int(st.get("street_strips", 0)) >= int(st.get("street_ways", 0)), str(st))
 	# THE STAGED ADD's shapes: every shape queued on a shape body (xanadu/xa_shape_body.gd, split into cell bodies) is on the
 	# physics server once the town is in, none left queued, and every cell body at its town body's origin
 	var on_server := func(n: Node) -> Array:

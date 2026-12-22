@@ -21,6 +21,8 @@ MANIFEST = os.path.join(ROOT, 'tools', 'licensed_manifest.json')
 FOLDERS = ('city-decals', 'tudor-egypt-harbour', 'godot-rock-pack-1', 'psx-rocks', 'dark-isles', 'orbital-salvage',
            'psx-tech', 'soi-tavern', 'scifi-cave',
            'desert-canyon', 'desert-stones', 'amber-court', 'maya-metropolis', 'aurelia-rome',
+           # the two bought water add-ons (2026-12-20): KSeaFFT and KFallDress reach them in the submodule
+           'fft-water', 'stylized-waterfall', 'fft_water', 'stylized_waterfall',
            # the sword-slash VFX pack (bought, never redistributed): godot/addons/slash_vfx, git-ignored, its own
            # private mount (its scenes load each other by that fixed path); godot/krator/fx/LICENSES.md
            'slash_vfx')

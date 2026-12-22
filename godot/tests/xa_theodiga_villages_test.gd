@@ -82,8 +82,8 @@ func _initialize() -> void:
 		"%d placed of %d, %d massing %s" % [S["lots_placed"], lots.size(), S["massing_lots"], str(massing_keys.keys())])
 	# (a way over a stream is drawn in pieces, stopped at its bridge's deck: xanadu/xa_bridges.gd split_ways)
 	var n_pieces := XaBridges.split_ways(T.laid["ways"] as Array).size()
-	ok("every building has a collider; every lane is drawn", int(S.get("colliders", 0)) >= lots.size() and int(S["street_strips"]) == n_pieces,
-		"%d colliders, %d strips of %d ways (%d pieces)" % [S.get("colliders", 0), S["street_strips"], (T.laid["ways"] as Array).size(), n_pieces])
+	ok("every building has a collider; every lane is drawn", int(S.get("colliders", 0)) >= lots.size() and int(S["street_ways"]) == n_pieces,
+		"%d colliders, %d pieces drawn of %d (%d ways; %d strips)" % [S.get("colliders", 0), S["street_ways"], n_pieces, (T.laid["ways"] as Array).size(), S["street_strips"]])
 	# seated, but the landing at the lake's level
 	var lake := float(T.laid.get("lake", 190.9))
 	var off := 0

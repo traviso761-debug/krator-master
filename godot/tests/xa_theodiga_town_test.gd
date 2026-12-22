@@ -75,8 +75,12 @@ func _initialize() -> void:
 	ok("every lot is drawn from its kit, none as massing", int(S["lots_placed"]) == lots.size() and int(S["massing_lots"]) == 0,
 		"%d placed of %d, %d massing %s" % [S["lots_placed"], lots.size(), S["massing_lots"], str(massing_keys.keys())])
 	ok("  negative: the lots count is what the bake laid (not a fixed number)", lots.size() > 300, "%d" % lots.size())
-	ok("every building has a volumetric collider; the streets are drawn", int(S.get("colliders", 0)) >= lots.size() and int(S["street_strips"]) == (T.laid["ways"] as Array).size(),
-		"%d colliders, %d strips" % [S.get("colliders", 0), S["street_strips"]])
+	# (es_town draws a way cut at its junctions in several strips, one patch filling each junction: street_ways counts the
+	# ways drawn, street_strips the strips)
+	ok("every building has a volumetric collider; the streets are drawn", int(S.get("colliders", 0)) >= lots.size() and int(S["street_ways"]) == (T.laid["ways"] as Array).size(),
+		"%d colliders, %d ways drawn of %d" % [S.get("colliders", 0), S["street_ways"], (T.laid["ways"] as Array).size()])
+	ok("  negative: the strips are the pieces between junctions, more than the ways (%d strips of %d ways, %d junction patches)" % [S["street_strips"], S["street_ways"], int(S.get("junction_patches", 0))],
+		int(S["street_strips"]) > int(S["street_ways"]) and int(S.get("junction_patches", 0)) > 0)
 	# seated: each lot's foot at its footprint's lowest ground
 	var off := 0
 	var off_neg := 0
