@@ -1316,6 +1316,9 @@ static func ground_look(mat: ShaderMaterial, meta: Dictionary) -> void:
 	# the desert where the climate is one (es_ground.gdshader desert_arid: the Bowl's, the Catch's and the SE wall's dry floors,
 	# under 420 mm of rain, take the pavement, drifts and rust by 160 mm; the Vale keeps its 0.2). --no-desert-arid: off
 	mat.set_shader_parameter("desert_arid", 0.0 if OS.get_cmdline_user_args().has("--no-desert-arid") else 1.0)
+	# the lakes' beds silt and gravel under the clear water, not the meadow (es_ground.gdshader THE LAKES' BEDS: Gate Tarn's
+	# shallow bed read as a green lawn). --no-bed-silt: off
+	mat.set_shader_parameter("bed_silt", 0.0 if OS.get_cmdline_user_args().has("--no-bed-silt") else 1.0)
 	# THE FAR FOREST and THE TREE LINE (the owner, 2026-12-07: "distant mountains look forested up to the tree-line instead of
 	# bare"). The line is where the trees' growing season averages TREE_LINE_C (Koerner's global isotherm, 6.4 C); the sphere's
 	# lowland climate has little season, so the season's mean is the year's: the site's mean (tm at the datum) carried up by the

@@ -397,8 +397,10 @@ func _compute(at: Vector2) -> Dictionary:
 		var fj1 := int(ceil((at.y + r_out) / fs))
 		for fj in range(fj0, fj1 + 1):
 			for fi in range(fi0, fi1 + 1):
-				var x := (float(fi) + 0.5) * fs
-				var z := (float(fj) + 0.5) * fs
+				# jittered in its cell (2026-12-22, the SE quality pass): on the bare grid a drift's outline was a staircase along
+				# the world's axes, which read from afar as hard-edged rectangles of colour
+				var x := (float(fi) + 0.5 + (_u(fi, fj, 41) - 0.5) * 0.8) * fs
+				var z := (float(fj) + 0.5 + (_u(fi, fj, 43) - 0.5) * 0.8) * fs
 				var dd := Vector2(x, z).distance_to(at)
 				if dd > r_out or dd < r_in:
 					continue

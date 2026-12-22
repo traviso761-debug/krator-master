@@ -26,6 +26,10 @@ uniform vec3 wet_tint = vec3(0.55, 0.60, 0.42);   // linear: damp silt with a gr
 uniform vec3 ground_tint = vec3(1.0, 1.0, 1.0);
 uniform vec3 wet_color = vec3(0.10, 0.20, 0.06);   // linear
 uniform float wet_mix = 0.0;
+// the lakes' beds under the water (see THE LAKES' BEDS below; Greater Xanadu sets 1)
+uniform float bed_silt = 0.0;
+uniform vec3 bed_silt_color = vec3(0.105, 0.088, 0.062);   // linear: grey-brown silt
+uniform vec3 bed_gravel_color = vec3(0.16, 0.15, 0.13);    // linear: pale gravel
 // how much the wet ground shines (Esper's damp silt: 0.25); a meadow's wet ground is grass, not a sheet (the valley: 0.05)
 uniform float wet_gloss = 0.25;
 // THE CLIMATE PASS (Guari's megabreccia, godot/guari.gd; off by default, so Esper, Solta and Mantis are unchanged). The bake's
@@ -982,6 +986,18 @@ vec2 forest_tilt = vec2(0.0);
 				alb = mix(alb, s_col, s_k);
 				nr.b = mix(nr.b, 0.34, s_k * 0.75);
 			}
+		}
+	}
+	// THE LAKES' BEDS (2026-12-22, the SE quality pass: Gate Tarn, 3.5 m deep at its median under the clear water, showed its
+	// bed as a bright green lawn): where the bake marks the ground under water (wet near 1) the bed is silt and gravel, toned by
+	// a 14 m field, the damp shore (wet below 0.6) as it was. 0: off (every scene but Greater Xanadu)
+	if (bed_silt > 0.001) {
+		float bed_k = smoothstep(0.6, 0.95, wet) * bed_silt;
+		if (bed_k > 0.001) {
+			float bl = dot(alb, vec3(0.3, 0.5, 0.2));
+			float bn = vn(v_w.xz * 0.07 + vec2(31.0, 5.0));
+			vec3 silt = mix(bed_silt_color, bed_gravel_color, smoothstep(0.45, 0.75, bn)) * (0.75 + 0.9 * clamp(bl, 0.0, 0.5));
+			alb = mix(alb, silt, bed_k);
 		}
 	}
 	if (snow > 0.001) {
