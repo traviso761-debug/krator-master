@@ -197,18 +197,30 @@ The places that were built before the expansion was drawn, at their pins in the 
 | Ranger HQ | an export of `kits/yuni`'s sites page | its pin |
 | Hub 01 | an export of `kits/ancients`' page | its pin; hidden: no name, no label, no road, nothing to enter |
 | Bani Qaht | the camp Esper's sim draws | its pin |
-| The Gate's ten wayhouses, 39 bothies, the last cairn, the outlaws' 3 camps and 6 lesser ones | the catch-bowl network's layouts, without its markers | their pins; a pin in a station's box is moved just outside it |
+| The Gate's ten wayhouses, 39 bothies, the last cairn, the outlaws' 3 camps and 6 lesser ones | the catch-bowl network's layouts, without its markers | their pins, or the nearest dry, clear and (for a bothy) level spot: most within 150 m, BF-05 by 142 m, off a station's box |
 
 - **The ground.** Each town's page ground is stamped into the region as a town cut, eased out at its edge and before every
   station's box. The town's node stands at its own zero, so its builders' coordinates and heights hold.
 - **One Mantis.** With the town mounted, the `mantis` station leaves out its four houses and three town set pieces
   (`xa_bowl_se_sites.gd` `town_built`) and keeps its pond, plants, resin rig, cargo and beasts.
 - **Roads** (`godot/tools/bake_gx_placed.py`, from `godot/data/catch-bowl/meta.json`): the Rangers' three trails, the Yuni
-  highway and the Izani highway, and a spur from a town's track to the nearest road. None goes to Hub 01.
+  highway and the Izani highway, and a spur from a town's track to the nearest road. Mantis's south track is carried on to the
+  Estates, and the Estates' two hamlets are joined. None goes to Hub 01.
+- **Mantis's lake** is a 1.0 km reach here, held by banks on its west, north and south sides: its page's lake runs on for
+  kilometres over ground the region draws dry.
+- **The camps' tents** are read from `data/kits/tents.glb` by the mount itself (`_tent`): `catch_bowl_network.gd`'s own kit
+  reader looks for the pieces at the pack's top level, where the present packs do not have them, and draws none.
 - **Sims.** Only Esper's runs. Out of range it sleeps and catches up with the clock on return. Raids there are rolled, not
   fought live. The other towns are buildings and dressing; their sims are a later pass.
 - **Exports:** `godot/tools/export_gx_sites_godot.py` (Ranger HQ, Hub 01).
 - **Test:** `godot/tests/xanadu_placed_sites_test.gd` (headless, `--drawn --no-grass --start=28465,-38607`).
 - **Shots:** a batch job takes `"placed_site": "<key>"`, its eye and target then in that place's frame.
+- **Results (2026-12-22):** the test passes 71 of 71. Headless build times: Mantis 52 s, Esper 25 s, Solta 7 s, the Estates
+  5 s, Ranger HQ 2 s, all on a worker; Esper's sim starts in 15 s on the main thread, a hitch to spread out. The mount's
+  setup adds 24 s to the region's load.
+- **Memory.** The drawn region with Mantis mounted takes 9 to 13 GB. Run one such job at a time: two together, or one beside the
+  gallery app, run a 16 GB machine out of memory. A shot batch frees the places its last eye left behind (`mount_now`).
+- **Esper's test failures that are older than this work** (same checks, same figures on the base commit): `esper_kamal` 3,
+  `esper_dead` 1, `esper_sim_audit` 1 (walking 16.2% of the day against 15%), `esper_fight` 1 (clock cap 20, not 1).
 - **Not placed:** Parabola (Ruinsgate replaces it), Jabal, Eidolon, Ruinsgate (gx-new-settlements); Solta's salt lake, quarry
   and loading yard (they lie past its cut).
