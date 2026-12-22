@@ -1,7 +1,8 @@
 extends SceneTree
 ## Negative-paired open-world mount test for Full Canonical The Landing (`slanding001`, `res://xanadu/xa_landing_mount.gd`).
 ## Run headless on the auto GPU lane:
-##   python tools/harness.py lock --desc "gemini gemini/lower-lake: Landing mount test" --lane auto --stall 90 -- <godot> --headless --path godot --script res://tests/xanadu_landing_mount_test.gd -- --drawn
+##   python tools/harness.py lock --desc "gemini gemini/lower-lake: Landing mount test" --lane auto --stall 90 -- <godot> --headless --path godot --script res://tests/xanadu_landing_mount_test.gd -- --drawn --no-flora --no-grass
+## (without the last two, xa_flora's plant worker races mount_now in the headless renderer, which can crash)
 
 const LAKE_LEVEL := -780.48
 
