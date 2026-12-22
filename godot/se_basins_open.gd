@@ -230,8 +230,24 @@ func _setup_flora() -> void:
 		rocks = KRockStream.new()
 		rocks.name = "Rocks"
 		anchor.add_child(rocks)
-		rocks.call("setup", region, {"seed": 0x53455243, "slope_shift": 0.15, "keep_rects": keep, "keep_discs": []})
+		region.call("region_of", 1.0e9, 1.0e9)      # the polygons cached here, on the main thread, before the workers read them
+		rocks.call("setup", region, {"seed": 0x53455243, "slope_shift": 0.15, "keep_rects": keep, "keep_discs": [],
+			"place_k": _rock_place_k.bind(region)})
 		metrics["rocks"] = (rocks.get("stats") as Dictionary).duplicate()
+
+
+## RICOCHET'S CRAGS AND SCREE (owner, 2026-12-21: "add rock outcrops and scree to the Ricochet peaks"). The range the bake
+## lays on Ricochet (openworld/se-basins/tools/bake_se_drawn.py RELIEF) is 16 m cells: its peaks read as smooth domes. The rock
+## planner (krator/rocks/krock_scatter.gd) already puts outcrops on convex crests and talus under what the shader draws as
+## rock; on Ricochet they come thicker and bigger: crags of 9-25 m on the crests, scree fans under every face, more erratics
+## in the bowls. Elsewhere the planner's own weights. -> Vector2(density, size) for a class at a scene point
+const RICOCHET_ROCKS := {"outcrop": Vector2(7.0, 3.2), "talus": Vector2(4.0, 1.7), "erratic": Vector2(2.5, 1.5)}
+
+
+static func _rock_place_k(x: float, z: float, cls: String, rg: RefCounted) -> Vector2:
+	if not RICOCHET_ROCKS.has(cls) or str(rg.call("region_of", x, z)) != "ricochetpeaks":
+		return Vector2.ONE
+	return RICOCHET_ROCKS[cls]
 
 
 ## the station's pin in the scene frame (INF where it has none)

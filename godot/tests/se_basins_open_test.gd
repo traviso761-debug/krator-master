@@ -263,6 +263,35 @@ func _audit() -> void:
 	ok("negative: within 300 m of the Vents' pin the ground spans %.0f m, a fraction of the range's" % (near_hi - near_lo),
 		near_hi - near_lo < 0.4 * (rr_hi - rr_lo), "")
 
+	# 5d. Ricochet's crags and scree (se_basins_open.gd RICOCHET_ROCKS on the rock planner): over the range between the Notch
+	# and the High Bowl the planner sets more and bigger outcrops and talus than its own weights would; negative: without them
+	if preload("res://krator/kthirdparty.gd").licensed_present() and rk != null and rk.get("ctx") != null:
+		var Sc := preload("res://krator/rocks/krock_scatter.gd")
+		var ctx_on: Dictionary = rk.get("ctx")
+		var ctx_off: Dictionary = ctx_on.duplicate()
+		ctx_off["place_k"] = null
+		var c5 := ((region.call("station_point", "notch") as Vector2) + (region.call("station_point", "highbowl") as Vector2)) * 0.5
+		var cnt := {"on": {}, "off": {}}
+		var big_on := 0.0
+		for side: String in ["on", "off"]:
+			var cx: Dictionary = ctx_on if side == "on" else ctx_off
+			for tier: String in ["far", "near"]:
+				var cm := float(Sc.cell_m(tier))
+				var half := 1500.0 if tier == "far" else 600.0
+				for iz: int in range(int(floor((c5.y - half) / cm)), int(floor((c5.y + half) / cm)) + 1):
+					for ix: int in range(int(floor((c5.x - half) / cm)), int(floor((c5.x + half) / cm)) + 1):
+						for r5: Dictionary in Sc.plan_cell(region, tier, ix, iz, cx):
+							var cd: Dictionary = cnt[side]
+							cd[r5["cls"]] = int(cd.get(r5["cls"], 0)) + 1
+							if side == "on" and r5["cls"] == "outcrop":
+								big_on = maxf(big_on, float(r5["r"]))
+		var on_d: Dictionary = cnt["on"]
+		var off_d: Dictionary = cnt["off"]
+		print("  Ricochet's rocks between the Notch and the High Bowl: %s; without its weights %s; the biggest crag r %.1f m" % [str(on_d), str(off_d), big_on])
+		ok("Ricochet's peaks carry crags and scree (%d outcrops, %d talus)" % [int(on_d.get("outcrop", 0)), int(on_d.get("talus", 0))],
+			int(on_d.get("outcrop", 0)) >= 20 and int(on_d.get("talus", 0)) >= 40 and big_on > 7.0, str(on_d))
+		ok("negative: without Ricochet's weights the planner sets a fraction of them", int(off_d.get("outcrop", 0)) * 3 < int(on_d.get("outcrop", 0)) + 3, str(off_d))
+
 	# 6. the floating origin: Ring Lake to Pit Floor is some 60 km
 	var cam: Camera3D = scene.get("cam")
 	var a := region.call("station_point", "glasssheet") as Vector2
