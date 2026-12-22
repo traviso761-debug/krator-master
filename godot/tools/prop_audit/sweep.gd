@@ -358,6 +358,8 @@ func _lifts() -> void:
 		l.call("setup", {"id": k, "stops": [{"y": 0.0, "label": "a"}, {"y": 24.0, "label": "b"}, {"y": 40.0, "label": "c"}], "speed_mps": 4.0, "dwell_s": 1.0})
 		l.set("auto_step", false)
 		l.set_physics_process(false)
+		for b: Node in l.find_children("*", "AnimatableBody3D", true, false):
+			(b as AnimatableBody3D).sync_to_physics = false      # else the car's node only moves with the physics frames, which do not run here
 		var pose_lift := func(_rn: String, _i: int) -> void:
 			l.call("step_lift", 0.2)
 		_record(k, "lifts", l, [{"name": "trip", "n": 120, "loop": false, "dt": 0.2}], pose_lift, {"src": path, "family": "script"})

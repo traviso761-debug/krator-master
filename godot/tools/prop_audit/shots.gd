@@ -25,6 +25,7 @@ var index: Array = []
 var holder: Node3D
 var loader: KratorVehiclesLoader = null
 var glbs := {}
+var tex_seen := {}
 
 
 func _initialize() -> void:
@@ -162,6 +163,29 @@ static func _figure() -> Node3D:
 	return n
 
 
+## do a piece's colour maps carry mipmaps? (without them a map sparkles as soon as it is drawn smaller than it is)
+func _mips(n: Node3D) -> Array:
+	var a := 0
+	var b := 0
+	for c: Node in n.find_children("*", "MeshInstance3D", true, false):
+		var mi := c as MeshInstance3D
+		if mi.mesh == null:
+			continue
+		for i in mi.mesh.get_surface_count():
+			var m := mi.get_active_material(i) as BaseMaterial3D
+			if m == null or m.albedo_texture == null:
+				continue
+			var t := m.albedo_texture
+			var k := t.get_instance_id()
+			if not tex_seen.has(k):
+				var im := t.get_image()
+				tex_seen[k] = im != null and im.has_mipmaps()
+			a += 1
+			if not tex_seen[k]:
+				b += 1
+	return [a, b]
+
+
 static func _box(n: Node3D) -> AABB:
 	var bb := AABB()
 	var any := false
@@ -216,6 +240,7 @@ func _flush() -> void:
 func _record(id: String, group: String, r: Node3D, runs: Array, step: Callable, info: Dictionary) -> void:
 	super._record(id, group, r, runs, step, info)     # the poses of what is pictured, so measure.py and the pictures speak of the same run
 	_begin(id, group, 6)
+	index[-1]["nomip"] = _mips(r)
 	wall.visible = false
 	var bb := _box(r)
 	figure.visible = true
@@ -234,6 +259,9 @@ func _record(id: String, group: String, r: Node3D, runs: Array, step: Callable, 
 			run = q
 	var n := int(run["n"])
 	var done := -1
+	var car := r.find_child("*Car", true, false) as Node3D
+	if car == null:
+		car = r.find_child("*Basket", true, false) as Node3D
 	for u: float in ([0.25, 0.55, 0.9] if group not in ["furniture", "doors"] else [0.3, 0.65, 1.0]):
 		var i := mini(n - 1, int(u * (n - 1)))
 		if group == "lifts" or group == "boats":
@@ -242,7 +270,12 @@ func _record(id: String, group: String, r: Node3D, runs: Array, step: Callable, 
 				step.call(str(run["name"]), done)
 		else:
 			step.call(str(run["name"]), i)
-		_shoot(bb, Vector3(0.7, 0.3, 1.0), "%s %d%%" % [run["name"], int(u * 100)], 0.95)
+		var view := bb
+		if group == "lifts" and car != null:
+			view = AABB(_to(r, car).origin + Vector3(-4, -2, -4), Vector3(8, 8, 8))
+		_shoot(view, Vector3(0.7, 0.3, 1.0), "%s %d%%" % [run["name"], int(u * 100)], 0.95)
+	if group == "stations":
+		Rig.clear_cache()     # 273 stations' maps at once would not fit the card
 
 
 func _still(ps: Array) -> void:
@@ -263,6 +296,7 @@ func _still(ps: Array) -> void:
 		n.position.y = up
 		bb.position.y += up
 		_begin(str(p["id"]), str(p["group"]), 2)
+		index[-1]["nomip"] = _mips(n)
 		wall.visible = anchor == "wall"
 		if wall.visible:
 			wall.scale = Vector3(bb.size.x + 2.4, maxf(2.4, bb.end.y + 0.3), 1.0)

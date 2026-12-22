@@ -389,15 +389,16 @@ def audit(sub, bodies, names):
                     best = c if best is None or c[0] < best[0] else best
             if best and best[0] > 0.35:
                 F.append({'k': 'slip', 'a': A.name, 'b': B.name, 'slip': best[0], 'va': best[1], 'vb': best[2], 'at': best[3]})
-    drum = [A for A in movers if mot[A.name]['kind'] == 'spin' and re.search(r'drum|windlass|winch|capstan|whim|sheave|pulley|crank', A.name, re.I)]
-    load_ = [A for A in movers if mot[A.name]['kind'] == 'slide' and re.search(r'cage|kibble|bucket|rope|hoist|chain|load|basket|chair|slab|bell|block|weight|gate|hook|counter', A.name, re.I)
+    leaf = lambda b: b.name.split('/')[-1]      # the rig's own name may say 'hoist' or 'counterweight'
+    drum = [A for A in movers if mot[A.name]['kind'] == 'spin' and re.search(r'drum|windlass|winch|capstan|whim|sheave|pulley|crank', leaf(A), re.I)]
+    load_ = [A for A in movers if mot[A.name]['kind'] == 'slide' and re.search(r'cage|kibble|bucket|rope|hoist|chain|load|basket|chair|slab|bell|block|weight|gate|hook|counter', leaf(A), re.I)
              and np.ptp(mot[A.name]['dy']) > 0.02]
     if drum and load_:
         F.append({'k': 'link', 'what': 'one-way drum', 'a': drum[0].name, 'b': load_[0].name, 'travel': float(np.ptp(mot[load_[0].name]['dy'])), 'turns': mot[drum[0].name]['total'] / 2 / np.pi})
-    cw = [A for A in movers if re.search(r'counterweight', A.name, re.I) and mot[A.name]['kind'] == 'slide']
+    cw = [A for A in movers if re.search(r'counterweight', leaf(A), re.I) and mot[A.name]['kind'] == 'slide']
     for c in cw:
         for o in load_:
-            if o is not c and not re.search('counterweight', o.name, re.I):
+            if o is not c and not re.search('counterweight', leaf(o), re.I):
                 x, y = mot[c.name]['dy'], mot[o.name]['dy']
                 if x.std() > 1e-4 and y.std() > 1e-4:
                     r = float(np.corrcoef(x, y)[0, 1])

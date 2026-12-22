@@ -147,9 +147,9 @@ def floats(S, anchor, d_back, top):
         r = max(groups, key=lambda r: sum(S[i].area for i in groups[r]))
         held[r] = True
     out = []
-    for r, g in groups.items():
-        if held[r]:
-            continue
+    loose = sorted((r for r in groups if not held[r]), key=lambda r: -sum(S[i].area for i in groups[r]))
+    for r in loose[:40]:          # the biggest forty: a ship has hundreds of small ones
+        g = groups[r]
         glo, ghi = lo[g].min(0), hi[g].max(0)
         size = float(np.linalg.norm(ghi - glo))
         if size < 0.03:
@@ -460,7 +460,11 @@ def main():
     ps.sort(key=lambda p: p['glb'])
     t0 = time.time()
     with mp.Pool(int(a.get('jobs', 6))) as pool:
-        res = list(pool.imap(one, ps, chunksize=8))
+        res = []
+        for r in pool.imap_unordered(one, ps, chunksize=4):
+            res.append(r)
+            if r.get('sec', 0) > 40:
+                print('  slow', r['id'], r['sec'], flush=True)
     with open(a['out'], 'w', encoding='utf-8', newline='\n') as f:
         json.dump(res, f)
     import collections
