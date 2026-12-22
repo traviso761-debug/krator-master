@@ -37,8 +37,14 @@ func _noise(z: float) -> float:
 	return 0.55 * sin(z * 0.031 + 1.3) + 0.3 * sin(z * 0.083 + 0.4) + 0.15 * sin(z * 0.19 + 2.2)
 
 
-func _down(c: Vector3) -> bool:
-	return c.x > float(_sev.get("line_x", 28.0)) + float(_sev.get("jag", 22.0)) * _noise(c.z) and c.y > float(_sev.get("above_y", 31.0))
+## a triangle comes down when its centre is east of the jagged line and above the cut height; and, in a 16 m fringe on the
+## standing side, when it is small (under 12 m2: a pane, a rail, a roof fitting): its floor slab has gone, so it would hang
+## in the air (the first GPU shots showed them floating over the roof by the line)
+func _down(c: Vector3, area: float = INF) -> bool:
+	if c.y <= float(_sev.get("above_y", 31.0)):
+		return false
+	var lx := float(_sev.get("line_x", 28.0)) + float(_sev.get("jag", 22.0)) * _noise(c.z)
+	return c.x > lx or (c.x > lx - 16.0 and area < 12.0)
 
 
 func build(town: RefCounted, p_ground: RefCounted, root: Node3D) -> void:
@@ -103,7 +109,7 @@ func build(town: RefCounted, p_ground: RefCounted, root: Node3D) -> void:
 				var p1 := xf * V[I[t + 1]]
 				var p2 := xf * V[I[t + 2]]
 				var c := (p0 + p1 + p2) / 3.0
-				if not _down(c):
+				if not _down(c, 0.5 * (p1 - p0).cross(p2 - p0).length()):
 					kept.append(I[t])
 					kept.append(I[t + 1])
 					kept.append(I[t + 2])

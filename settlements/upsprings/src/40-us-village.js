@@ -32,7 +32,8 @@ var US_VILLAGE = (function(){
   const M=o.meta,g=o.ground,up=M.fan_up,ax=-up[1],az=up[0],R=row(),notes=[];
   const piece=(id,key,x,z,ry,role)=>{const d=o.dims(key);return {id,key,v:0,cls:'civic',civic:true,x,z,y:g(x,z),ry,w:d.w,d:d.d,h:d.h,people:0,district:'muster',role};};
   const ryUp=Math.atan2(up[0],up[1]);
-  const serai=piece('us.lot.serai','trade_caravanserai',up[0]*37,up[1]*37,ryUp,'muster-yard');
+  // the kit's one gate is on its local +z face: turned half round, it faces down the fan to the valley road (the frame's origin)
+  const serai=piece('us.lot.serai','trade_caravanserai',up[0]*37,up[1]*37,ryUp+Math.PI,'muster-yard');
   const S=M.spring,sx=S.x,sz=S.z;
   const hand=[serai,
    piece('us.lot.wellhouse','prop_fountain_kiosk',sx-ax*16,sz-az*16,ryUp,'well-house'),

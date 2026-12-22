@@ -85,7 +85,11 @@ class Ground:
         natural = self.natural(P[:, 0], P[:, 1])
         w = np.array([self.bench_w(np.array([p[0]]), np.array([p[1]]))[0] for p in pts])
         y = natural * (1 - w) + self.bench_y(P[:, 0], P[:, 1]) * w - SPRING['runnel_d'] * 0.4
-        y[0] = float(self.natural(np.array([sx]), np.array([sz]))[0]) - 0.6
+        # the spring's level from the ground as the bench's feather leaves it (not the natural fan: the first shots showed the
+        # pool 15 m in the air where the feather had lowered the ground)
+        x0, z0 = np.array([sx]), np.array([sz])
+        w0 = float(self.bench_w(x0, z0)[0])
+        y[0] = float(self.natural(x0, z0)[0]) * (1 - w0) + float(self.bench_y(x0, z0)[0]) * w0 - 0.6
         y = np.minimum.accumulate(y - np.arange(len(y)) * 0.02)
         self.runnel = np.column_stack([P, y])
 

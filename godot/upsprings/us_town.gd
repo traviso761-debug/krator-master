@@ -10,8 +10,8 @@ func _init() -> void:
 	kit_order = ["yuni"]
 
 
-## the muster yard is a court the trains wait in, not a block: the caravanserai collides by its four ranges (3 m deep) with a
-## 10 m gate in each end the road runs through (the range road through the yard: in at the valley's end, out at the range's)
+## the muster yard is a court the trains wait in, not a block: the caravanserai collides by its four ranges (3 m deep), with a
+## 10 m gap where the kit draws its one gate (its local +z face, turned to the valley road); the back range is whole
 func _lot_colliders(L: Dictionary, add_box: Callable, _body: StaticBody3D) -> int:
 	if str(L["key"]) != "trade_caravanserai":
 		return 0
@@ -27,9 +27,10 @@ func _lot_colliders(L: Dictionary, add_box: Callable, _body: StaticBody3D) -> in
 		add_box.call(c + Vector3(sx * (w * 0.5 - T * 0.5), 0, 0).rotated(Vector3.UP, ry), Vector3(T, h, d), ry)
 		n += 1
 	var seg := (w - gate) * 0.5
-	for sz: float in [-1.0, 1.0]:   # each end: two pieces either side of its gate
-		for sx2: float in [-1.0, 1.0]:
-			var off := Vector3(sx2 * (gate * 0.5 + seg * 0.5), 0, sz * (d * 0.5 - T * 0.5))
-			add_box.call(c + off.rotated(Vector3.UP, ry), Vector3(seg, h, T), ry)
-			n += 1
+	for sx2: float in [-1.0, 1.0]:   # the gate's end: two pieces either side of the gate
+		var off := Vector3(sx2 * (gate * 0.5 + seg * 0.5), 0, d * 0.5 - T * 0.5)
+		add_box.call(c + off.rotated(Vector3.UP, ry), Vector3(seg, h, T), ry)
+		n += 1
+	add_box.call(c + Vector3(0, 0, -(d * 0.5 - T * 0.5)).rotated(Vector3.UP, ry), Vector3(w, h, T), ry)   # the back range
+	n += 1
 	return n

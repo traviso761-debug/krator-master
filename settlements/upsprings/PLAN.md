@@ -19,7 +19,7 @@ offset in `ground.json`.
 **As built (2026-12-21).** The fan is uniformly steep for 3 km round the pin (about 48 m of relief over 440 m everywhere),
 so the bake keeps the pin: 20 m of relief a km of distance is the search's penalty. One bench of r 240 m (feathered 160 m)
 is graded at 40 % of the fan's 11 % fall, so the cut and fill are about 9 m. A dead-level bench would cut about 15 m.
-The spring's pool sits 260 m up the fan from the yard's gate, at 1,212 m. Its runnel falls every point down past the
+The spring's pool sits 260 m up the fan from the yard's gate, at 1,196 m, set from the ground the bench's feather leaves. Its runnel falls every point down past the
 bench's side.
 
 ## 3. The village (`core/hamlet`, as built)
@@ -31,7 +31,7 @@ pending keys for Yuni kit pieces. `share` gives the exact 380.
 - The village is set 200 m down the fan from the yard's gate. Its main lane runs up the valley road to the gate.
 - The yard, the well-house, the basin and the two wells are set by hand on ground the village is kept off.
 - The gate gun is drawn native (`godot/upsprings/us_works.gd`).
-- The caravanserai collides by its four ranges, with a 10 m gate at each end (`us_town.gd`).
+- The caravanserai is turned so its one gate faces down the fan to the valley road. It collides by its four ranges, with a 10 m gap at the gate (`us_town.gd`).
 
 The plan as first written:
 

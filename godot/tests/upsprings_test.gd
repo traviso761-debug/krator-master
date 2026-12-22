@@ -94,9 +94,10 @@ func _check_town() -> void:
 	var w: RefCounted = scene.get("works")
 	var pool: MeshInstance3D = w.get("pool")
 	var S: Dictionary = ((scene.get("ground") as RefCounted).get("meta") as Dictionary)["spring"]
-	ok("the spring's pool holds still water over its basin (%.2f m)" % [pool.global_position.y if pool else 0.0],
+	ok("the spring's pool holds still water over its basin and below its rim (%.2f m)" % [pool.global_position.y if pool else 0.0],
 		pool != null and (pool.mesh.surface_get_material(0) as ShaderMaterial).shader.resource_path.ends_with("water_still.gdshader")
-		and pool.global_position.y > float((scene.get("ground") as RefCounted).height_at(float(S["x"]), float(S["z"]))) + 0.5)
+		and pool.global_position.y > float((scene.get("ground") as RefCounted).height_at(float(S["x"]), float(S["z"]))) + 0.5
+		and pool.global_position.y < float((scene.get("ground") as RefCounted).height_at(float(S["x"]) + float(S["pool_r"]) + 3.0, float(S["z"]))) + 0.5)
 	ok("the gate gun stands on its post beside the gate (%d, %d colliders)" % [int(st.get("works_gun", 0)), int(st.get("works_colliders", 0))], int(st.get("works_gun", 0)) == 1 and int(st.get("works_colliders", 0)) == 1)
 	var yard: Dictionary = {}
 	for L_v: Variant in (laid["lots"] as Array):
