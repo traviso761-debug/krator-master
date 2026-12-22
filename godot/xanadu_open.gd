@@ -1861,6 +1861,35 @@ func _next_batch_job() -> void:
 		flora.call("settle")
 		flora.call("_request", flora.call("_eye"))
 		flora.call("settle")
+	# "flowers_frame": true: the camera moved to look across the nearest wildflower carpet's heart (the layer's cluster_points
+	# round the eye), from "flowers_dist" m (5) at "flowers_eye" m over the ground (1.1): a flower close-up finds its flowers
+	var fj: Dictionary = _batch_jobs[_batch_i]
+	if flora != null and bool(fj.get("flowers_frame", false)):
+		var wf: Node3D = flora.get("wildflowers")
+		var cpts: PackedVector2Array = wf.get("cluster_points") if wf != null else PackedVector2Array()
+		var best := Vector3.INF
+		var bd := INF
+		for q: Vector2 in cpts:
+			var gp := wf.to_global(Vector3(q.x, 0.0, q.y))
+			var dd := Vector2(gp.x - cam.global_position.x, gp.z - cam.global_position.z).length()
+			if dd < bd and dd > 4.0:
+				bd = dd
+				best = gp
+		if bd < INF:
+			var fs: Vector3 = region.call("local_to_scene", best)
+			var fdist := float(fj.get("flowers_dist", 5.0))
+			var fdir := Vector2(cam.global_position.x - best.x, cam.global_position.z - best.z).normalized()
+			var fe := Vector3(best.x + fdir.x * fdist, 0.0, best.z + fdir.y * fdist)
+			var fes: Vector3 = region.call("local_to_scene", fe)
+			fe.y = float(region.call("height_at", fes.x, fes.z)) + float(fj.get("flowers_eye", 1.1))
+			cam.global_position = fe
+			cam.look_at(Vector3(best.x, float(region.call("height_at", fs.x, fs.z)) + 0.35, best.z))
+			flora.call("settle")
+			flora.call("_request", flora.call("_eye"))
+			flora.call("settle")
+			print("xanadu_open: flowers_frame on a carpet at scene %.0f, %.0f (%.0f m off, %d carpets' points round the eye)" % [fs.x, fs.z, bd, cpts.size()])
+		else:
+			print("xanadu_open: flowers_frame finds no carpet round the eye (%d points)" % cpts.size())
 	if west_rocks != null:
 		var wr_at: Vector3 = region.call("local_to_scene", cam.global_position)
 		west_rocks.call("settle_at", Vector2(wr_at.x, wr_at.z))

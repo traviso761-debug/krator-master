@@ -17,6 +17,7 @@ extends SceneTree
 ##   - every pin of the plan lies on baked ground
 
 const XaWest := preload("res://xanadu/xa_west.gd")
+const KNOWN_EMPTY := ["firebliss:glass"]
 const N_STATIONS := 28
 const ELEMENT_TOL := 60.0            # metres: a built node's origin from the drawn ground under it (see _audit_stations)
 
@@ -46,6 +47,10 @@ func _process(_dt: float) -> bool:
 	var ws: Node = scene.get("west_sites")
 	var region: RefCounted = scene.get("region")
 	if (ws == null or (ws.get("records") as Array).is_empty()) and frame < 900:
+		return false
+	# the plants' library is read on a worker; the wildflower layer is made when it is adopted
+	var fl0: Node = scene.get("flora")
+	if fl0 != null and bool(fl0.call("loading")) and frame < 20000:
 		return false
 	_audit(region, ws)
 	print("%d passed, %d failed" % [passes, fails])
@@ -219,7 +224,9 @@ func _audit_stations(region: RefCounted, ws: Node) -> void:
 	for key: String in looks.keys():
 		var look: Node3D = looks[key]
 		var n_mesh := look.find_children("*", "MeshInstance3D", true, false).size() + look.find_children("*", "MultiMeshInstance3D", true, false).size()
-		if n_mesh < 3:
+		# Firebliss's glass flow has nothing of mvg_region_look.gd's but its trees, which stand only under
+		# KRATOR_LPLANT_FIREBLISS (PLAN-WEST-EXPANSION.md section 3): its look is rightly empty
+		if n_mesh < 3 and not KNOWN_EMPTY.has(key):
 			empty.append("%s (%d)" % [key, n_mesh])
 		# the station's own point is dry (a pin in a lake: the SE basins' finding)
 		var dp: Vector2 = (frames[key] as Dictionary)["drawn_point"]
@@ -388,6 +395,9 @@ func _audit_flowers(region: RefCounted, pins: Dictionary) -> void:
 	ok("the Rift's flowers are none of the meadow's hues (teal to violet only, no green)", (hues["alien"] as PackedFloat32Array).size() > 300 and alien_bad == 0, "%d flowers, %d of another hue" % [(hues["alien"] as PackedFloat32Array).size(), alien_bad])
 	ok("  negative: the meadow's own palette does hold other hues (its magenta spikes)", meadow_fire > 0, "%d" % meadow_fire)
 	var fl: Node = scene.get("flora")
+	if fl != null:
+		# the plants' library is read on a worker and the wildflower layer made when it is adopted: wait for it
+		fl.call("settle")
 	ok("the open world's wildflower layer is up for the west regions", fl != null and fl.get("wildflowers") != null)
 
 
