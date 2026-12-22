@@ -102,7 +102,7 @@ XT_DRAW.beacon=c=>{xtReg('beacon lamp room (crown)',c.x,c.z,Math.max(c.w,c.d)/2,
  vnHipRoof('xHipG',c.x,y+.45,c.z,w,w,rise,0,c.col.gold,.5);xtFinial(c.x,y+.45+rise-.15,c.z,.8,c.col);};
 
 /* ---------------------------------------------------------------- the fronts (the frame of the way in) */
-const xtDoor=(c,w,h)=>vnDoor(c.x,c.y,c.z+.02,0,w,h,XT_MATTE,c.col.trim,c.col.dark,false);
+const xtDoor=(c,w,h)=>{if(c.hollow){for(const s of[-1,1])vB(XT_MATTE,c.x+s*(w/2+.16),c.y,c.z+.02,.28,h+.2,.78,0,c.col.trim);vB(XT_MATTE,c.x,c.y+h,c.z+.02,w+.6,.28,.82,0,c.col.trim);return;}vnDoor(c.x,c.y,c.z+.02,0,w,h,XT_MATTE,c.col.trim,c.col.dark,false);};
 XT_DRAW.portico=c=>{const w=Math.min(c.w-1.2,c.T.wealth==='temple'?11:6.5),h=Math.min(4.2,c.h-.2);xtReg('portico (front)',c.x,c.z+1.1,w/2,c.y+h+.5);
  xnPortico(c.x,c.y,c.z,0,w,2.1,h,c.col.wall,{band:true,valC:c.col.band,colC:c.col.hall,capC:c.col.trim});xtDoor(c,c.T.wealth==='temple'?2.2:1.6,Math.min(3.0,h-.9));
  if(c.w>7)for(const s of[-1,1])xnMural('xMosA',c.x+s*(w*.28),c.y+.5,c.z+.02,0,1.3,Math.min(2.2,h-1.4));

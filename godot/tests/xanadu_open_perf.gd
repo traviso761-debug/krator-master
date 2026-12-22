@@ -219,6 +219,21 @@ func _make_stops() -> void:
 		if lw_p != Vector2.ZERO:
 			var lw_s := Vector2(lw_p.x, lw_p.y + 160.0)
 			stops.append(["laitwal", Vector3(lw_s.x + 420.0, 195.0, lw_s.y + 920.0), Vector3(lw_s.x, -90.0, lw_s.y)])
+	# qiblai (opt-in, --qiblai): inside Qiblai's SE outer mandala looking NW across lay rings, monasteries, Kora, Temple Mountain & walls
+	if OS.get_cmdline_user_args().has("--qiblai"):
+		var q_org: Vector2 = region.call("sphere_to_scene", -228240.0, -54940.0)
+		var qe := Vector3(q_org.x + 560.0, _h(q_org.x + 560.0, q_org.y + 620.0) + 52.0, q_org.y + 620.0)
+		var qt := Vector3(q_org.x - 40.0, _h(q_org.x - 40.0, q_org.y - 60.0) + 22.0, q_org.y - 60.0)
+		stops.append(["qiblai", qe, qt])
+	# gihon (opt-in, --gihon): from over Lake Qiblai harbour looking SSW over mole, lighthouse, quays, barges, walls, temple, gardens & Forbidden City / Mint
+	if OS.get_cmdline_user_args().has("--gihon"):
+		var g_org: Vector2 = region.call("sphere_to_scene", -224045.0, -55291.8)
+		var gxf := Transform3D(Basis(Vector3.UP, 0.1745329252), Vector3(g_org.x, 0.0, g_org.y))
+		var ge0 := gxf * Vector3(240.0, 0.0, -410.0)
+		var gt0 := gxf * Vector3(-10.0, 0.0, 480.0)
+		var ge := Vector3(ge0.x, maxf(_h(ge0.x, ge0.z), -780.48) + 48.0, ge0.z)
+		var gt := Vector3(gt0.x, maxf(_h(gt0.x, gt0.z), -780.48) + 22.0, gt0.z)
+		stops.append(["gihon", ge, gt])
 
 
 func _process(_dt: float) -> bool:
@@ -349,11 +364,11 @@ func _ablate_start() -> void:
 						cands.append(k)
 			# a town's parts (its furniture, gardens, lamps, stations) and its kit city's (the building MultiMeshes, the
 			# lights, the doors): the city block's render CPU hunt, 2026-12-14
-			if str(c.name) in ["ErehwonCity", "LakeTown"]:
+			if str(c.name) in ["ErehwonCity", "LakeTown", "QiblaiCity", "GihonCity"]:
 				for k: Node in c.get_children():
 					if k is Node3D:
 						cands.append(k)
-						if str(k.name) == "Buildings":
+						if str(k.name) in ["Buildings", "GardenTiles", "OilfieldAndMission"]:
 							for k2: Node in k.get_children():
 								if k2 is Node3D:
 									cands.append(k2)
@@ -823,7 +838,7 @@ func _towns_pending() -> int:
 			if T["node"] == null and not bool(T.get("failed", false)) \
 					and float((lt as Object).call("_centre_global", T).distance_to(cg)) < float(T["mount_r"]):
 				n += 1
-	for k: String in ["pher_mount", "thalaba_mount", "erehwon_mount", "caves_of_ice_mount"]:
+	for k: String in ["pher_mount", "thalaba_mount", "erehwon_mount", "caves_of_ice_mount", "qiblai_mount", "gihon_mount"]:
 		var m: Variant = scene.get(k)
 		if m != null and (m as Object).get("node") == null and not bool((m as Object).get("_failed")) \
 				and float((m as Object).call("distance_to", cg)) < float((m as Object).get("mount_r")):

@@ -1,0 +1,32 @@
+{
+  "datum_m": -826.0,
+  "drawn_pin_sphere": [
+    -228512.7,
+    -56050.3
+  ],
+  "format": "krator-qiblai-town-ground",
+  "frame": "north-aligned at drawn pin: +x east, -z north, +z south; y in metres relative to datum_m",
+  "from": "godot/tools/lower_lake_survey.gd",
+  "hi": 183.4,
+  "lake_level_m": -780.48,
+  "lo": -16.8,
+  "name": "Qiblai",
+  "nx": 426,
+  "nz": 426,
+  "origin_scene": [
+    9487.3,
+    8149.7
+  ],
+  "pin_height_m": -826.38,
+  "radius_m": 0.0,
+  "rot_rad": 0.0,
+  "shape": "square",
+  "step": 4.0,
+  "table_id": "skm4jjo2vl",
+  "unit": "int16 decimetres over datum_m, row-major z then x (-32768 = no ground)",
+  "version": 1,
+  "x0": -850.0,
+  "x1": 850.0,
+  "z0": -850.0,
+  "z1": 850.0
+}

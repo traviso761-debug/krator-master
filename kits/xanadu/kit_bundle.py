@@ -74,7 +74,7 @@ GARDEN_EXTRA = ['88m-xa-homes-shrines.js', '88n-xa-garden-pieces.js']
 
 
 TEMPLES_PLACE_OLD = 'footC: o.footC, rotor: o.rotor }'
-TEMPLES_PLACE_NEW = 'footC: o.footC, rotor: o.rotor, lit: o.lit, open: o.open }'
+TEMPLES_PLACE_NEW = 'footC: o.footC, rotor: o.rotor, lit: o.lit, open: o.open, hollow: o.hollow }'
 
 
 def files(scrap=False, qiblai=False, modular=False, temples=False, atitlan=False, garden=False, halls=False):

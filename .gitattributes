@@ -78,3 +78,6 @@ godot/assets/third-party/**/*.bin filter=lfs diff=lfs merge=lfs -text
 godot/assets/third-party/**/*.fbx filter=lfs diff=lfs merge=lfs -text
 godot/assets/third-party/**/*.glb filter=lfs diff=lfs merge=lfs -text
 godot/assets/third-party/**/*.jpg filter=lfs diff=lfs merge=lfs -text
+# the lower lake survey grids: 16-bit heights and masks with no NUL in their first 8 KB, which git (and text=auto) would
+# otherwise read as text and may renormalize (their CRLF byte pairs are data)
+godot/data/lower-lake-survey/*.bin binary

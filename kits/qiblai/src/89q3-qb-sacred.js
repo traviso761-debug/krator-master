@@ -25,7 +25,7 @@ function qnCloister(x,y,z,ry,L,dd,c,o){o=o||{};const wk=2.2,n=Math.max(2,Math.ro
 // piece, the storeys of the ranges.
 function buildQbMonastery(G,o){const V=xV(o)%8;reseed(33501+V);const W=52,D=52,P=1.2,Dr=7;
  const SP=QSPOKE[V],red=xC(SP.wall).multiplyScalar(rr(.96,1.02)),wash=xC(xPick(XPAL.wash)),stone=xC(xPick(QSTONE)),band=xC(SP.band);   /* red: the spoke's colour (QSPOKE) */
- const trim=xC(SP.trim),hr=V%2?[3.4,3.0,2.8]:[3.4,3.0];
+ const trim=xC(SP.trim),hr=[3.4,3.0];   /* equalized 2-storey cell ranges across all 8 Orders (~3,604 m2 whole vs ~3,648 m2 split halves: 1.2% spread) */
  vnReg('Great monastery (spoke '+(V+1)+', '+SP.name+(SP.house?', '+SP.house:SP.order?', '+SP.order:'')+')',0,0,30,P+16+5,{colour:SP.name.toLowerCase()});
  qnPlinth(0,0,W,D,P,0,stone);
  // the four cell ranges; the front one parted by the gate
@@ -246,13 +246,14 @@ function buildQbCaravanserai(G,o){reseed(33591+(o.v|0));const V=xV(o),W=44,D=44,
  qnPlinth(0,0,W,D,P,0,stone);
  const rs=[[0,-D/2+Dr/2,W,Dr,Math.PI],[W/2-Dr/2,0,D-2*Dr,Dr,Math.PI/2],[-W/2+Dr/2,0,D-2*Dr,Dr,-Math.PI/2]];for(const s of[-1,1])rs.push([s*(W/4+3),D/2-Dr/2,W/2-6,Dr,0]);
  for(const [x,z,L,dd,ry] of rs){const S=qnStack(x,P,z,L,dd,ry,hr,wash,'wash');
+  const du=ry===0?-Math.sign(x)*1.7:1.7;
   qnWins(x,P,z,L,dd,ry,hr,S.k,{pitch:3,ww:.75,wh:.95,trim:R.trim,left:false,right:false,from:1,val:'all'});
-  qnWins(x,P,z,L,dd,ry,hr,S.k,{pitch:3,ww:.9,wh:1.1,trim:R.trim,left:false,right:false,front:false,top:1});
+  qnWins(x,P,z,L,dd,ry,hr,S.k,{pitch:3,ww:.9,wh:1.1,trim:R.trim,left:false,right:false,front:false,top:1,skipBack:[[du-1.5,du+1.5]]});
   qnRoof(x,S.y,z,S.w,S.d,ry,wash,{parapet:.7});
   // the stables' lean-to along the court face, on posts
   const lp=loc(x,z,0,-dd/2-1.6,ry);kput('vWood',[lp[0],P+2.6,lp[1]],vQ(ry,.12,0),[L-4,.12,3.4],aged);
   const n=Math.max(2,Math.round((L-4)/3.4));for(let i=0;i<=n;i++){const p=loc(x,z,-(L-4)/2+(L-4)*i/n,-dd/2-3.1,ry);vPst('vPost',p[0],P,p[1],.08,2.3,aged);}
-  const cd=loc(x,z,ry===0?-Math.sign(x)*1.7:1.7,-dd/2,ry);qnDoor(cd[0],P,cd[1],ry+Math.PI,1.2,2.4,{c:R.trim,step:false,val:false});}   /* the range's door to the court, between two posts (a front range's toward the gate: its far end is the side range's),  (settlements/qiblai 90u: the merchants' rooms) */
+  const cd=loc(x,z,du,-dd/2,ry);qnDoor(cd[0],P,cd[1],ry+Math.PI,1.2,2.4,{c:R.trim,step:false,val:false});}   /* the range's door to the court, between two posts (a front range's toward the gate: its far end is the side range's),  (settlements/qiblai 90u: the merchants' rooms) */
  // the gate block: a tall cube with the arch through it, rooms over it, flags
  const GB=qnStack(0,P,D/2-Dr/2,12,Dr+1,0,[hr[0]+hr[1]+3],wash,'wash');vB('vDarkB',0,P,D/2-Dr/2,4,4.2,Dr+1.1,0);
  xnArch('xArchS',0,P,D/2+.52,0,5.4,5.4,.4,stone);qnWins(0,P,D/2-Dr/2,12,Dr+1,0,[hr[0]+hr[1]+3],GB.k,{pitch:2.8,ww:.85,wh:1.1,trim:R.trim,left:false,right:false,from:0,skip:[[-3,3]],sill:5.4});

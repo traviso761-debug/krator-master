@@ -54,9 +54,17 @@ def git(args, cwd):
 def staged(cwd):
     """[(path, bytes as staged, bytes in HEAD or None)] for files added, copied or modified in the index."""
     r = git(['diff', '--cached', '--name-only', '-z', '--diff-filter=ACMR'], cwd)
+    # what git itself takes for binary (numstat "-"): its test counts non-printable bytes too, so a grid of 16-bit heights
+    # with no NUL in its first 8 KB (lower-lake-survey/*-ground.bin) is binary to git but not to the NUL test in scan_bytes
+    ns = git(['diff', '--cached', '--numstat', '-z', '--diff-filter=ACMR'], cwd)
+    binary = set()
+    for rec in ns.stdout.decode('utf-8', errors='replace').split('\0'):
+        f = rec.split('\t')
+        if len(f) == 3 and f[0] == '-' and f[1] == '-' and f[2]:
+            binary.add(f[2])
     out = []
     for p in r.stdout.decode('utf-8', errors='replace').split('\0'):
-        if p:
+        if p and p not in binary:
             b = git(['show', ':' + p], cwd)
             if b.returncode == 0:
                 h = git(['show', 'HEAD:' + p], cwd)

@@ -463,5 +463,30 @@
     L.push({ key: k + '_palopo', name: b.name + ' (Palopó paint)', like: k });
   });
 
+  /* ================================================================ Gihon's sacred dresses & badgir wind-catcher twins (88f, 88h) */
+  L.push({ key: 'xa_grand_temple_gold', name: 'Grand Temple (gold and opal)', like: 'xa_grand_temple' });
+  L.push({ key: 'xa_monastery_white', name: 'Monastery (White Monastery)', like: 'xa_monastery' });
+  L.push({ key: 'xa_monastery_violet', name: 'Monastery (Violet Storm daughter house)', like: 'xa_monastery' });
+  ['xa_poor_b', 'xa_mid_a', 'xa_mid_b', 'xa_rich_a', 'xa_rich_c', 'xa_house_turk_a', 'xa_house_turk_b'].forEach(function (k) {
+    const b = L.find(function (it) { return it.key === k; });
+    if (b) L.push({ key: k + '_badgir', name: b.name + ' (wind-catcher)', like: k });
+  });
+
+  /* ================================================================ harbour warehouse & customs house (88f, 88g) */
+  add({ key: 'xa_harbour_warehouse', name: 'Harbour warehouse', wealth: MID, types: ['industry', 'market/shop'], lot: [33, 24],
+    bodies: [blocks(0, 0, [[30, 16, 4.4], [29.6, 15.6, 3.4]], { y: 0.5, doors: [{ at: [0, 8], w: 2.8 }],
+      program: [['store', 'store', 'counting_house'], ['store', 'store']] })],
+    note: 'ground stone bay storey (4.4 m) and loft storey (3.4 m) under tiled gable roof' });
+  add({ key: 'xa_harbour_warehouse#1', name: 'Harbour warehouse (two loft storeys)', wealth: MID, types: ['industry', 'market/shop'], lot: [33, 24],
+    bodies: [blocks(0, 0, [[30, 16, 4.4], [29.6, 15.6, 3.4], [29.6, 15.6, 3.4]], { y: 0.5, doors: [{ at: [0, 8], w: 2.8 }],
+      program: [['store', 'store', 'counting_house'], ['store', 'store'], ['store', 'store']] })],
+    note: 'variant 1: ground stone bay storey plus two loft storeys' });
+  L.push({ key: 'xa_harbour_warehouse#2', name: 'Harbour warehouse (timber arcade)', like: 'xa_harbour_warehouse' });
+  add({ key: 'xa_customs_house', name: 'Customs house', wealth: CIVIC, types: ['civic', 'infrastructure'], lot: [22, 18],
+    bodies: [stack(0, -3, 12, 8, [3.4, 3.0], { id: 'house', y: 0.4, doors: [{ at: [0, 1], w: 1.6 }],
+        program: [['counting_house', 'antechamber'], ['office', 'study']] }),
+      stack(-8.4, -2, 4.4, 5, [3.0], { id: 'tally', y: 0, doors: [{ at: [-8.4, 0.5], w: 1.2 }], program: ['office'] })],
+    note: 'two-storey customs house on its 0.4 m plinth and the tally office beside it' });
+
   IX.sets.add({ set: 'xanadu', title: 'Xanadu: the Sultanate', culture: 'xanadu', items: L });
 })(KratorInteriors);
