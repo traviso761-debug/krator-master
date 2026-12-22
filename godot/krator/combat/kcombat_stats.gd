@@ -725,7 +725,7 @@ static var _use_per_s := -1.0
 
 static func use_per_s() -> float:
 	if _use_per_s < 0.0:
-		_use_per_s = float((KGamePace.read("growth.use", {"per_s": 0.0005919}) as Dictionary).get("per_s", 0.0005919))
+		_use_per_s = float((KGamePace.read("growth.use", {"per_s": 0.0003946}) as Dictionary).get("per_s", 0.0003946))
 	return _use_per_s
 
 
