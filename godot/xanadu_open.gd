@@ -251,6 +251,10 @@ func _setup_life() -> void:
 		flora.name = "XanaduFlora"
 		anchor.add_child(flora)
 		metrics["flora_loaded"] = bool(flora.call("setup", self, region, cam))
+		# the Rift's own plants, as its stations' builder made them, lent to the open country's placer (the stations are placed
+		# in _setup_world, before this layer exists, so the loan is made here)
+		if west_sites != null:
+			metrics["west_sites"]["rift_flora"] = flora.call("lend_rift", west_sites.call("rift_library"))
 		metrics["flora_ms"] = Time.get_ticks_msec() - t0
 		var overland_trails: Dictionary = (flora.get("trail_bins") as Dictionary).duplicate()
 		# the lake towns' lots and ways kept clear of the wild forest trees (into flora.trail_bins)
@@ -670,9 +674,6 @@ func _setup_world() -> void:
 		west_sites.call("place", region, ws_only)
 		metrics["west_sites"] = {"placed": west_sites.get("placed"), "missing": west_sites.get("missing"),
 			"notes": west_sites.get("notes"), "ms": Time.get_ticks_msec() - t_ws}
-		# the Rift's own plants, as its stations' builder made them, lent to the open country's placer (xanadu/xa_flora.gd)
-		if flora != null and flora.has_method("lend_rift"):
-			metrics["west_sites"]["rift_flora"] = flora.call("lend_rift", west_sites.call("rift_library"))
 		if (region.get("idx") as Dictionary)["west_expansion"].has("lava"):
 			west_lava = (load("res://xanadu/xa_west_lava.gd") as GDScript).new()
 			west_lava.name = "WestLava"
