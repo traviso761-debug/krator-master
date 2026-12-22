@@ -617,3 +617,10 @@ Run and inspected on RTX shots (`tests/streets/lamp_glow_test.gd`, `tests/street
 - **A whole-tree sheet is not a needle card**: `card.krummholz` holds 2x3 small trees; on a conifer's twigs it draws trees on a tree. Use a 3x3 needle card.
 - **Roots and low crowns are clamped at the ground**: child root forks start at or under y=0 and leaf cards below 0.05 m are dropped. Krummholz lifts its low boughs (`krumm_lift`) rather than burying them.
 - **A kit tree the user likes stays**: `KEEP_KIT` in `lplant_test.gd` lists the originals kept as drawn; a reworked form beside one gets its own species name (`cloudoak` and `shelf_cloudoak`).
+
+## 58. Sierra Look Items: Sun Height, the Daytime Veil, Foam Lace & A/B Shots (sweep 2026-12-22, claude/sierra-4-9-1222 cc0e89499)
+- **The sun's height is `+basis.z.y`, not `-basis.z.y`**: `sky.gd` sets the DirectionalLight3D with `look_at_from_position(ZERO, -sunDir)`, so `+basis.z` points at the sun and `-basis.z` is the light's travel. `xa_look.frame()` had it backwards from 0f2cb01b1, so the sun read as down all day: no veil by day, no shaft energy, and no error anywhere. Grep for `-sun.global_transform.basis.z` before trusting a sun height.
+- **What turns the veil off at night must turn it back on**: KratorAir sets the veil's density only while the veil is on, so it latched off after the first night.
+- **An equalised lace texture makes a threshold an area**: foam laws tuned to another project's foam amount need their own mapping onto Krator's `fo`. Judge the result at the rapids, not only on a calm reach.
+- **Take A/B shots late**: the meadow's flower beds stream in after the ground settles, so an early OFF frame lacks them and looks like a difference. Compare the first OFF with the last ON.
+- **Each look item has its own switch**: `--no-shafts`, `--no-lum-blend`, `--no-fol-dist`, `--no-rock-ao`, `--no-foam-lace`, `--no-lake-waves` (`--no-sierra-water` for all of the water's); `--res-governor [--res-target=<fps>]` is opt-in. The shafts cannot be seen in clear air (density 1e-4); that needs thicker air, not more shaft.
