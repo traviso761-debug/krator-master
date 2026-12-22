@@ -226,6 +226,32 @@ func _audit() -> void:
 	else:
 		print("  (the licensed packs are not checked out: the rock check is skipped)")
 
+	# 5c. Ricochet's range (openworld/se-basins/tools/bake_se_drawn.py RELIEF): between the stations the ground rises in peaks
+	# and falls into closed basins; round a station's pin it is the model's ground, flat to 500 m
+	var rr_lo := 1e9
+	var rr_hi := -1e9
+	for sid3: String in ["ringlake", "notch", "highbowl", "vents"]:
+		var c3 := region.call("station_point", sid3) as Vector2
+		for k3: int in 48:
+			var a3 := TAU * float(k3) / 48.0
+			for rad: float in [1800.0, 2600.0, 3400.0]:
+				var q3 := c3 + Vector2(cos(a3), sin(a3)) * rad
+				var h3 := float(region.call("height_at", q3.x, q3.y)) - float(region.call("height_at", c3.x, c3.y))
+				rr_lo = minf(rr_lo, h3)
+				rr_hi = maxf(rr_hi, h3)
+	var near_lo := 1e9
+	var near_hi := -1e9
+	var cv := region.call("station_point", "vents") as Vector2
+	for k4: int in 24:
+		var q4 := cv + Vector2(cos(TAU * float(k4) / 24.0), sin(TAU * float(k4) / 24.0)) * 300.0
+		var h4 := float(region.call("height_at", q4.x, q4.y))
+		near_lo = minf(near_lo, h4)
+		near_hi = maxf(near_hi, h4)
+	ok("Ricochet is a range: round its stations the ground spans %.0f m (peaks to %+.0f, basins to %+.0f)" % [rr_hi - rr_lo, rr_hi, rr_lo],
+		rr_hi - rr_lo > 450.0 and rr_hi > 250.0, "")
+	ok("negative: within 300 m of the Vents' pin the ground spans %.0f m, a fraction of the range's" % (near_hi - near_lo),
+		near_hi - near_lo < 0.4 * (rr_hi - rr_lo), "")
+
 	# 6. the floating origin: Ring Lake to Pit Floor is some 60 km
 	var cam: Camera3D = scene.get("cam")
 	var a := region.call("station_point", "glasssheet") as Vector2
