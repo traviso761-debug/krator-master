@@ -107,17 +107,22 @@ water and Ricochet alone grows boreal trees.
    (2026-12-21, second pass): the ground's slots were wrong (the rock slot empty, moss in the sand slot: below), and
    `desert_variety` is 1.0, so the desert pavement, drifts and iron stain lie over the loess in the macro field's patches.
    The near tiling (under 40 m the shader takes no second tap) is the shared `es_ground.gdshader`'s and stays as GX has it.
+   The second batch (2026-12-21, `*_4.png`) shows no change at walking height: the macro field's patches are hundreds of
+   metres across and the near floor is the loess alone. What is left is in the shared shader (a second, rotated tap under
+   40 m, gated by a uniform so GX is unchanged) or near ground cover; both are for the owner or gx-bowl-se to agree.
 2. **Snow on every rim.** The rims stand 5,000-6,000 m real, over the 5,000 m snow line, so the plateau is white all round;
    where the snow ends it ends in blocks (the 32 m climate grid). Wanted: a softer snow edge (noise on the climate
    cell's edge), and the owner's word on the SE's snow line (an arid plateau may hold less).
 3. **The streamed boulders read as dark lumps** (Slabfields foot): the bevelled rock was smooth and lit flat. Now faceted,
-   flat-shaded clasts (`sb_flora.gd _clast`); to judge in the next shots. The licensed
+   flat-shaded clasts (`sb_flora.gd _clast`). The two round heaps in the Slabfields foot shot are the station's own
+   builder's rocks, not these: still to judge the clasts in a shot between stations. The licensed
    rock packs (`godot/assets/third-party/licensed`) are not checked out on this machine, so KRockStream is idle here and
    in Greater Xanadu; with them the region takes its rocks as GX does.
 4. **Steep crater walls streak** (Ricochet, High Bowl): the ground's texture stretches down the near-vertical walls of the
    model's craters. Cause found: the bake's index named the rock slot `caldera_rock`, a layer the SE set does not have, so
    `tex_rock` (and with it the triplanar rock on the walls) was never filled. The slots now take the set's names
-   (`bake_se_drawn.py`, index rebaked); if the walls still streak, the strata pass is next.
+   (`bake_se_drawn.py`, index rebaked). The second batch shows the crater walls as banded rock, no longer washed out; the
+   bands still run in streaks down the steepest walls.
 5. **The station landforms do not match the drawn ground.** Each page's landforms (a crater lake, a pit, a terrace) are
    built at the page's own heights and moved by one dy (the page's ground against the drawn ground, `sb_sites.gd`
    `_dy_for`); where the model's ground differs inside the page's box they float or sink (31 of 373 pieces off by more
