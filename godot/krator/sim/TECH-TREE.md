@@ -1,7 +1,8 @@
 # The tech tree and production system (design)
 
 Proposed, 2026-12-17, with the owner's answers of the same day. It builds on the owner's rulings in `RECONCILE.md` section 7 (decisions 5 to 14). Nothing here is
-built: no sim, town or catalog file was changed. The same data is in `tech_tree.sketch.json`, and the tables below were
+built: no sim, town or catalog file was changed. The same data is in `registry.json` (the sketch until 2026-12-21, when it became the registry the sim reads,
+`krator/sim/town/ktown_registry.gd`), and the tables below were
 made from it.
 
 **In short**
@@ -1160,4 +1161,4 @@ record, so nothing is special for it.
 - Every input is made by some recipe or listed as gathered.
 - No town states a rate, an input or an output of its own (a ratchet, as `check_sim_drift.py` is planned).
 
-The sketch beside this file passes the first four.
+`registry.json` passes the first four (`KTownRegistry.check`, `tests/sim/ktown_registry_test.gd`); the fifth is not built.

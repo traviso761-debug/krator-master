@@ -84,7 +84,7 @@ static func rate(gov_k: Dictionary, pid: String, enabled: bool = true, work: Dic
 ## `culture` {cultural tech: k on the workshop it unlocks}
 const NEUTRAL := {"skill": {}, "power": {}, "tier_step": 0.0, "dark": 1.0, "mods": {}, "culture": {}}
 ## the powers a station runs on (decision 11)
-const POWERS := ["hand", "beast", "water", "wind", "petrol", "electric"]
+const POWERS := ["hand", "beast", "water", "wind", "steam", "petrol", "electric"]
 
 
 ## a shared recipe record: one batch makes `outs` from `ins` (kg) in `minutes` at the base (a journeyman's hands, a
@@ -112,14 +112,18 @@ static func per_hour(rc: Dictionary) -> float:
 static func can_make(rc: Dictionary, place: Dictionary) -> String:
 	var st: Dictionary = place.get("station", {})
 	var techs: Array = place.get("techs", [])
-	if str(rc.get("region", "")) != "" and str(rc["region"]) != str(place.get("region", "")):
+	# (step R1: region and culture_tech take a list, any one of them: mezcal, ranjrum and lacquerware have several)
+	var regions := _list(rc.get("region", ""))
+	if not regions.is_empty() and not (str(place.get("region", "")) in regions):
 		return "region"
 	if str(rc.get("tech", "")) != "" and not (str(rc["tech"]) in techs):
 		return "tech"
-	if str(rc.get("culture_tech", "")) != "":
-		if not (str(rc["culture_tech"]) in techs):
+	var cts := _list(rc.get("culture_tech", ""))
+	if not cts.is_empty():
+		var held := cts.filter(func(ct: String) -> bool: return ct in techs)
+		if held.is_empty():
 			return "culture_tech"
-		if str(st.get("culture_tech", "")) != str(rc["culture_tech"]):
+		if not (str(st.get("culture_tech", "")) in held):
 			return "workshop"
 	for e: Variant in rc.get("equipment", []):
 		if not (e in (st.get("equipment", []) as Array)):
@@ -127,6 +131,13 @@ static func can_make(rc: Dictionary, place: Dictionary) -> String:
 	if int(st.get("tier", 0)) < int(rc.get("tier", 0)):
 		return "tier"
 	return ""
+
+
+## a field that is one id or a list of them, as a list ("" none)
+static func _list(v: Variant) -> Array:
+	if v is Array:
+		return (v as Array).map(func(x: Variant) -> String: return str(x))
+	return [] if str(v) == "" else [str(v)]
 
 
 ## the light of a space (decision 12): indoors a window by day or a light source at any hour; outside, day or a light
@@ -140,10 +151,16 @@ static func lit(space: Dictionary) -> bool:
 	return not night
 
 
-## THE WORK'S FACTOR on a recipe's base rate, from `w`: {recipe, worker: {skill: {trade: level}, mods: [ids]},
-## station: {tier, power, culture_tech}, space: (as `lit`)}, by `table` (NEUTRAL: 1). Skill by the recipe's trade; the
-## station's tiers over the recipe's (`tier_step` each); its power; its cultural tech's workshop; an unlit space's
-## penalty, waived for a worker with the "night_vision" mod; each mod's factor on the recipe's trade or act
+## THE WORK'S FACTOR on a recipe's base rate, from `w`: {recipe, worker: {skill: {trade: level}, mods: [ids], tool:
+## crude|common|fine}, station: {tier, power, speed, culture_tech}, space: (as `lit`)}, by `table` (NEUTRAL: 1; the
+## registry's `table()`: TECH-TREE.md 3.2, skill x tool x station x power x light x mods). Each factor reads either form:
+##   skill   {level: k} (exact level) or {form, a, b}: a + b x level / 100 (the registry's curve, 50 is 1)
+##   power   {power: k} (flat) or `gains` {power: gain} with the recipe's `machine` share: 1 / ((1 - m) + m / gain)
+##   dark    k for any unlit space, or {lit_general, lit_fine} by the recipe's `fine`; an `outdoor` recipe is lit by day
+##           alone (windows count for nothing); the mod "night_vision" waives it
+##   tool    {grade: k} by the worker's tool; the station's own `speed` (a wheel spins 3 times a spindle) multiplies
+## The station's tiers over the recipe's (`tier_step`, 0 in the registry: a better station states its own speed) and its
+## cultural workshop's factor (`culture`) as before; each mod's factor on the recipe's trade or act
 static func work_factor(w: Dictionary, table: Dictionary = NEUTRAL) -> float:
 	var rc: Dictionary = w.get("recipe", {})
 	var wk: Dictionary = w.get("worker", {})
@@ -151,19 +168,68 @@ static func work_factor(w: Dictionary, table: Dictionary = NEUTRAL) -> float:
 	var trade: String = str(rc.get("trade", ""))
 	var k := 1.0
 	var lvl: Variant = (wk.get("skill", {}) as Dictionary).get(trade, null)
+	var sk: Dictionary = table.get("skill", {})
 	if lvl != null:
-		k *= float((table.get("skill", {}) as Dictionary).get(lvl, 1.0))
+		if sk.has("form"):
+			k *= float(sk.get("a", 1.0)) + float(sk.get("b", 0.0)) * float(lvl) / 100.0
+		else:
+			k *= float(sk.get(lvl, 1.0))
+	k *= float((table.get("tool", {}) as Dictionary).get(str(wk.get("tool", "common")), 1.0))
+	k *= float(st.get("speed", 1.0))
 	k *= 1.0 + float(table.get("tier_step", 0.0)) * float(maxi(0, int(st.get("tier", 0)) - int(rc.get("tier", 0))))
-	k *= float((table.get("power", {}) as Dictionary).get(str(st.get("power", "hand")), 1.0))
+	var pw: String = str(st.get("power", "hand"))
+	if table.has("gains"):
+		var m: float = clampf(float(rc.get("machine", 0.0)), 0.0, 1.0)
+		var gain: float = maxf(float((table["gains"] as Dictionary).get(pw, 1.0)), 1e-6)
+		k *= 1.0 / ((1.0 - m) + m / gain)
+	else:
+		k *= float((table.get("power", {}) as Dictionary).get(pw, 1.0))
 	if str(st.get("culture_tech", "")) != "":
 		k *= float((table.get("culture", {}) as Dictionary).get(str(st["culture_tech"]), 1.0))
 	var mods: Array = wk.get("mods", [])
-	if bool(rc.get("lit", true)) and w.has("space") and not lit(w["space"]) and not ("night_vision" in mods):
-		k *= float(table.get("dark", 1.0))
-	for m: Variant in mods:
-		var on: Dictionary = (table.get("mods", {}) as Dictionary).get(m, {})
-		k *= float(on.get(trade, on.get(str(rc.get("act", "WORK")), 1.0)))
+	if bool(rc.get("lit", true)) and w.has("space") and not ("night_vision" in mods):
+		var sp: Dictionary = w["space"]
+		if bool(rc.get("outdoor", false)):
+			sp = {"indoor": false, "night": sp.get("night", false), "light": sp.get("light", false)}
+		if not lit(sp):
+			var dk: Variant = table.get("dark", 1.0)
+			if dk is Dictionary:
+				k *= float((dk as Dictionary).get("lit_fine" if bool(rc.get("fine", false)) else "lit_general", 1.0))
+			else:
+				k *= float(dk)
+	for m2: Variant in mods:
+		var on: Variant = (table.get("mods", {}) as Dictionary).get(m2, {})
+		if on is Dictionary:
+			var f: Variant = (on as Dictionary).get(trade, (on as Dictionary).get(str(rc.get("act", "WORK")), 1.0))
+			if f is float or f is int:
+				k *= float(f)
 	return k
+
+
+## a crew's factor: the sum of each hand's work_factor (TECH-TREE 6.3 item 8: a works with five reads five workers),
+## each `w` sharing the recipe, station and space -> the batches an hour over per_hour(rc)
+static func crew_factor(rc: Dictionary, workers: Array, station: Dictionary, space: Dictionary, table: Dictionary = NEUTRAL) -> float:
+	var k := 0.0
+	for wk: Variant in workers:
+		var w := {"recipe": rc, "worker": wk, "station": station}
+		if not space.is_empty():
+			w["space"] = space
+		k += work_factor(w, table)
+	return k
+
+
+## a recipe's inputs with each either-or key ("wool|cotton") resolved to the one the stock holds most of (TECH-TREE 6.3
+## item 7) -> {good: kg}, for inputs_limit and the booking
+static func pick_inputs(ins: Dictionary, stock: Dictionary) -> Dictionary:
+	var out := {}
+	for k: Variant in ins:
+		var opts: PackedStringArray = str(k).split("|")
+		var best: String = opts[0]
+		for g: String in opts:
+			if float(stock.get(g, 0.0)) > float(stock.get(best, 0.0)):
+				best = g
+		out[best] = float(out.get(best, 0.0)) + float(ins[k])
+	return out
 
 
 ## the batches the inputs on hand allow: each input short of what the batches need (past `least`) cuts them pro rata, in

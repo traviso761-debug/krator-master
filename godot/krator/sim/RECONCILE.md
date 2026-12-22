@@ -737,7 +737,7 @@ The audit comes first, so every later step is measured. Each step keeps every to
      unless the worker has night vision, mods on the trade or act), taken by `rate(gov_k, pid, enabled, w, table)`.
      No polity factor (decision 14). With no inputs or the `NEUTRAL` table the factor is 1: no town's numbers move.
    - `ktown_test.gd` 235 / 0; Esper's two-day audit identical to the run before these additions (25 / 0 / 0, 14.6%).
-   **The registry: its own step after 7a (not built).** One shared registry the 7b towns read, so no sim carries a
+   **The registry: its own step after 7a (R1 built 2026-12-21, below).** One shared registry the 7b towns read, so no sim carries a
    production number of its own. Its interface, as the hooks above take it:
    - `recipes`: `{id: KTownWork.recipe(...)}`, a town listing only which recipes its works run (decision 6);
    - `techs(polity) -> [tech ids]`: tiered techs (`electronics_1` ..), cultural techs (a regional product's region,
@@ -748,6 +748,27 @@ The audit comes first, so every later step is measured. Each step keeps every to
    - `table`: the effects (`skill`, `power`, `tier_step`, `dark`, `mods`, `culture`), replacing `KTownWork.NEUTRAL`.
    Two gaps for 7b, not fixed here: Esper and Kautoa never read `TOWN_PORTER_MPS` (their laden porters walk at 1.43
    m/s, not 1.2); Pinnacle Rock reads nothing from KGamePace.
+   **The registry, R1 (2026-12-21, `claude/town-audit-adapters-c95cc8`): built, no town on it yet.**
+   - `krator/sim/registry.json` (the tech tree's sketch promoted, TECH-TREE.md): 106 techs, 134 stations, 7 powers, 180
+     recipes, 42 polities, the effects. Added to the sketch: `culture_tech` a list on every recipe; `serves` on 12
+     stations that stand in for a simpler one (a geared mill for the quern, a wheel for the spindle, a plough, seed
+     drill, tractor, ring terrace and glasshouse for the field, the power loom, sewing machine, trip-hammer, machine
+     shop, sawmill), inferred from TECH-TREE 3.2's worked rates and marked `serves_basis` for the owner to confirm;
+     `takes_in` (sulfuric acid: water and air) and `energy` (power-kwh) for the mass check.
+   - `krator/sim/town/ktown_registry.gd` (`KTownRegistry.shared()`): `recipe`, `techs(polity)` (levels expanded,
+     cultural, regional holders, kept), `station`, `station_at(kind, power, tier)`, `table()`, `check()` (6.4's first
+     four: ids, loops, held techs, mass, inputs).
+   - KTownWork (TECH-TREE 6.3 items 1-5, 7, 8): region and culture_tech lists; skill as a curve; power by the recipe's
+     `machine` share and the power's gain; dark by `fine`, outdoor work lit by day alone; steam; tool grades and a
+     station's own speed; `crew_factor` (the hands summed); `pick_inputs` (either-or inputs). With NEUTRAL every factor
+     is 1: `ktown_test` 242 / 0.
+   - `tests/sim/ktown_registry_test.gd` 24 / 0: the checks and a broken copy caught on each, techs and their
+     negatives, the gate's refusals (tech, culture_tech, workshop, tier, region, equipment), TECH-TREE 3.2's worked
+     rates (flour 2.5 by hand quern, 10.4 / 14.8 / 22.1 by mill on wind / water / electric; yarn .0833 / .25; a rifle
+     .161), light, night vision, skill and tool, the crew, either-or inputs.
+   - Left: hold time (6.3 item 6: a vat or kiln held `hold_h`), the fifth check (no town states a rate: the ratchet),
+     and each town onto the registry. The towns' rates are 10 to 200 times off the recipes' (TECH-TREE finding 1), so a
+     town moved onto it changes its numbers: one town at a time, its audit before and after.
    **7b, Loj Twenny (2026-12-17, `claude/recon7b-loj-twenny-ce58d4`).** `loj_twenny/lt_sim_layer.gd` is a host: steps 3
    to 6 and the chain in one pass, each call keeping the hold's arithmetic, so no number moves.
    - Stores (3): `held`, `room_for`, `_put` on `KTownStore` (the places' `stock`, `cap_kg`, `cap_m3`); a pantry's,
