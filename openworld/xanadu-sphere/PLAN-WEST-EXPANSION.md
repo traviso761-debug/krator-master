@@ -221,3 +221,60 @@ ground" is metres in the drawn frame. Stations are built by this session; every 
   mons, glass) is what runs.
 - **The licensed rock packs and the kit packs are not in a fresh worktree.** This worktree hard-links session 1's kit
   packs and copies its drawn data; the rocks seen in the shots are the west's own scatter.
+
+- **Lake rows are keyed by water, not by tile column** (`bake_west_expansion.py` `water_ids`: `gxw.lake.<water>.<row>`,
+  1495 rows in 69 waters). `xa_region_ground.gd` draws a lake family (an id's first three parts) as one fine sheet over
+  the family's whole box; a tile column as one family asked for a sheet of hundreds of millions of cells and the first
+  shot run died in `_lake_sheet`. The ground now also skips the sheet when it would cost more than `SHEET_MAX_TESTS`
+  (8 M cell-row tests) and draws that family by rows. **The SE bake's ids are still column families**
+  (`gxse.lake.-12`, `-11`: 1579 M and 625 M tests): they now draw by rows through the guard, and `_basinless` still
+  judges them per column. The SE session should re-key them the same way.
+- **Station fauna stepped in page coordinates** (`rf_fauna.gd`, `rr_fauna.gd`, `lb_megafauna.gd` wrote
+  `global_position`): off the origin every animal jumped to its page's place on the first step (median 355 m off the
+  ground here). They now write `position`, the same on the testbed where the look stands at zero.
+
+### Seen in the shots (2026-12-22, RTX, 20 frames, each inspected)
+
+- **Flowers read right in every region**: the Rift blue, violet and cyan; the Labyrinth poppies, daisies, lupins and
+  buttercups; Firebliss red, orange and yellow; the rim both kinds, in separate drifts and mixed at their edges.
+- **The Rift has some terrestrial bloom**: white daisies and red forbs stand among the alien carpets. They are not the
+  wildflower layer's (its audit reads 0 of another hue): they are `xa_flora.gd`'s meadow forbs and the station's own
+  plants, which follow climate, not region.
+- **The Rift's and the rim's walls are smooth green slopes** from the air: no cliff or scree reads on them at the far
+  level, and the far ground's normals look melted. The Labyrinth's and Firebliss's banded walls read well.
+- **The Copper Glacier shows ice only at its stations**: the snout station's blue ice cliff and cave stand by the lake
+  and read as the kit's, but from the air the glacier is a pale banded wall and the ground is grass. A glacier surface
+  over the model's ice (the kit's ice shader on the drawn ground) is not drawn.
+- **Firebliss has no lava in view** (as above); its cliffs read like the Labyrinth's.
+- **A station's own plants end at a square edge** and the ground between stations is thin by comparison.
+- **Far wildflower carpets show as small flat rectangles** on the slopes in the overviews, and near at hand a dense
+  carpet can end on a straight edge (the rim's cyan drift in `riftrim_4_meadow`).
+- **Lake shores are stepped** where a water is drawn by rows (16 m cells), most visibly on the Rift floor's lakes.
+- **Cloud shadows have hard edges kilometres long** (the shared sky, not the west).
+- Few rocks are in frame: the scatter is sparse on the gentle ground the views stand on.
+- **Four frames of the first batch were re-shot**: three station ground views stood on a lake's bed (a fixed offset from
+  the pin; `west_shot_jobs.py` now picks dry ground 120 to 420 m off) and one rim meadow view stood inside a fir.
+
+## 6. Tests and shots
+
+    python openworld/xanadu-sphere/tools/bake_west_expansion.py --check
+    python tools/harness.py lock --desc "<who>: west test" --lane auto --stall 60 -- <godot> --headless --path godot --script res://tests/xanadu_west_test.gd -- --drawn --no-grass --start=-22243,-6921
+    python openworld/xanadu-sphere/tools/west_shot_jobs.py <out dir>
+    python tools/harness.py lock --priority --desc "<who>: west shots" --lane rtx -- <godot> --path godot res://xanadu_open.tscn -- --drawn --start=-22243,-6921 --shot-batch=<out dir>/jobs.json
+
+Results, 2026-12-22, on the committed code with the lake rows re-keyed:
+
+| Test | Result |
+|---|---|
+| `bake_west_expansion.py --check` | all PASS (seams to Greater Xanadu 0.00 m, new to new 0.00 m) |
+| `xanadu_west_test.gd` | 35 passed, 0 failed (792 station nodes by the ground; 4179 rocks, none floating, steep, wet or in a station's box; flowers 0 of the wrong kind) |
+| `xanadu_bowl_se_test.gd` | 22 passed, 0 failed |
+| `xanadu_twins_test.gd` | 18 passed, 0 failed |
+
+The west test's process peaks at 6.2 GB of committed memory (sampled every 45 s).
+
+**A fresh worktree fails `xanadu_twins_test` 17/18 for want of LFS files, not for the code**: with
+`godot/data/catch_bowl/*.glb`, `godot/data/frontier/*.glb` and `godot/data/props/trade/*.glb` as pointers the Red
+Cistern's court is never built and its cargo reads 1.9 m off. `git lfs pull --include` those three first.
+**The open world with the west loaded is heavy**: on the 16 GB machine with other sessions' jobs in the second lane,
+four runs died in an allocation (`Parameter "mem" is null`, then signal 11) at different places. Rerun.
