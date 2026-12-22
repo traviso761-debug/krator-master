@@ -233,6 +233,8 @@ func place(p_region: RefCounted, only: Array = [], cam: Camera3D = null, hazard_
 			stats = look.call("apply_station", kit, sid, empty, smp)
 		empty.queue_free()
 		stats["reseated"] = _reseat(sid, look, o, dy)
+		if laid.has(sid) and LANDFORMS.has(sid):
+			_fit_deck(sid, look, o, F["box"])
 		placed["reseated"] = int(placed.get("reseated", 0)) + int(stats["reseated"])
 		if not first.has(bk):
 			first[bk] = look
@@ -354,26 +356,44 @@ func _lay_ground(sid: String, o: Vector2, dy: float, bx: Vector4) -> void:
 	# was drawn ground 70 m under the canyon floor, so the slot had no west wall and its cables nothing to reach. Each node
 	# now takes the drawn ground less the page's depth under its mesa's plane, so the slot, its benches and both walls are
 	# cut into whatever the drawn ground does there
+	# UNDER A PLANE OF THE DRAWN GROUND (2026-12-22, the test: the floor 52 m under the west rim, 198 under the east). The drawn
+	# ground falls ~130 m across the slot's 160 m west bench, so depths under it node by node gave the slot a low west wall.
+	# The depths now go under the drawn ground's own least-squares plane over the box: the page's relief whole, tilted as the
+	# drawn ground runs, eased into it over the box's edge
+	var HD := PackedFloat32Array()
+	HD.resize(nx * nz)
+	var Ad := Basis(Vector3.ZERO, Vector3.ZERO, Vector3.ZERO)
+	var rd := Vector3.ZERO
+	for j: int in nz:
+		for i: int in nx:
+			var hd0 := float(region.call("height_at", bx.x + float(i) * cell + o.x, bx.y + float(j) * cell + o.y))
+			HD[j * nx + i] = hd0
+			var vd := Vector3(1.0, float(i) * cell, float(j) * cell)
+			Ad.x += vd * vd.x
+			Ad.y += vd * vd.y
+			Ad.z += vd * vd.z
+			rd += vd * hd0
+	var pd := Ad.inverse() * rd if absf(Ad.determinant()) > 1e-6 else Vector3(HD[0], 0.0, 0.0)
 	var cut := 0.0
 	for j: int in nz:
 		var z := bx.y + float(j) * cell
 		for i: int in nx:
 			var x := bx.x + float(i) * cell
 			var k := j * nx + i
-			var hd := float(region.call("height_at", x + o.x, z + o.y))
+			var hd := HD[k]
 			if not is_finite(HP[k]):
 				W[k] = 0.0
 				H[k] = hd
 				continue
 			var depth := maxf(0.0, pl.x + pl.y * float(i) * cell + pl.z * float(j) * cell - HP[k])
-			H[k] = hd - depth
+			H[k] = pd.x + pd.y * float(i) * cell + pd.z * float(j) * cell - depth
 			var edge := minf(minf(x - bx.x, bx.z - x), minf(z - bx.y, bx.w - z))
 			W[k] = smoothstep(0.0, ease_m, edge)
 			cut = maxf(cut, depth)
 	region.call("add_shape", {"c": o, "ax": Vector2(1.0, 0.0), "az": Vector2(0.0, 1.0), "gx0": bx.x, "gz0": bx.y, "cell": cell,
 		"nx": nx, "nz": nz, "H": H, "W": W, "id": "se." + sid + ".ground"})
 	laid[sid] = {"cell": cell, "ease": ease_m, "nodes": nx * nz, "deepest_cut": cut}
-	notes.append("%s: its page ground cut into the drawn ground as depths under its mesa (%d x %d at %.0f m, the deepest cut %.0f m)" % [sid, nx, nz, cell, cut])
+	notes.append("%s: its page ground cut into the drawn ground's plane as depths under its mesa (%d x %d at %.0f m, the deepest cut %.0f m)" % [sid, nx, nz, cell, cut])
 
 
 ## THE PIECES THE PAGE'S GROUND PLACED, SEATED ON THE DRAWN GROUND (openworld/se-basins/PLAN.md, open issue 5). A builder
@@ -409,6 +429,55 @@ func _reseat(sid: String, look: Node3D, o: Vector2, dy: float) -> int:
 	if moved > 0:
 		notes.append("%s: %d pieces at the page's heights re-seated on the drawn ground" % [sid, moved])
 	return moved
+
+
+## THE INVERSION DECK ON THE LANDFORM (2026-12-22). The Siphon Pits' builder lays its cloud sea at the page's absolute lid
+## (tb_region_look.gd SiphonInversionFogDeck: pitfloor 2,580 m, scarp 2,725 m, ...), a lid inside the page's pits. Over this
+## station's own landform it hung over the plain (the batch-13 shots: white sheets over the aerials, its quads seen from under
+## in the terraces maar). Refitted to the landform as the page meant it: a maar's lid at 55% of the way from its floor to the
+## plain round it (the walls' upper part and the brim stand clear); a slab's at 30% of its lift over its foot. The fog volume's
+## lid and floor (world heights in its shader) follow
+func _fit_deck(sid: String, look: Node3D, o: Vector2, bx: Vector4) -> void:
+	var deck := look.find_child("SiphonInversionFogDeck", true, false) as Node3D
+	if deck == null:
+		return
+	var rec: Dictionary = LANDFORMS[sid]
+	var P: Dictionary = (rec["parts"] as Array)[0]
+	var a := deg_to_rad(float(rec.get("deg", 0.0)))
+	var ax := Vector2(cos(a), sin(a))
+	var az := Vector2(-sin(a), cos(a))
+	var c := o + Vector2(0.5 * (bx.x + bx.z), 0.5 * (bx.y + bx.w))
+	var pc: Vector2 = c + ax * float(P["at"][0]) + az * float(P["at"][1])
+	var floor_y: float
+	var lid: float
+	if P["kind"] == "maar":
+		floor_y = float(region.call("height_at", pc.x, pc.y))
+		var ring: Array = []
+		for k in 24:
+			var th := TAU * float(k) / 24.0
+			var q := pc + Vector2(cos(th), sin(th)) * float(P["rim"]) * 1.7
+			ring.append(float(region.call("height_at", q.x, q.y)))
+		ring.sort()
+		var plain: float = ring[12]
+		lid = floor_y + 0.55 * maxf(plain - floor_y, 0.0)
+	else:
+		var s_dir := float(P.get("dir", 1.0))
+		var fq := pc + az * s_dir * (float(P["face"]) + 400.0)
+		floor_y = float(region.call("height_at", fq.x, fq.y))
+		lid = floor_y + 0.3 * float(P["lift"])
+	# heights here are the region's; the look's own frame is the region's less dy (look.position.y); the world's, whatever the
+	# parents add (the fog volume's shader reads world heights)
+	var lid0 := float(deck.get_meta("lid_y", 0.0))
+	var dy := look.position.y
+	var shift := (lid - dy) - (look.to_local(deck.global_position).y + lid0)
+	deck.position.y += shift
+	var to_world := look.global_position.y - dy
+	var fm := deck.get_meta("fog_vol_mat", null) as ShaderMaterial
+	if fm != null:
+		fm.set_shader_parameter("u_lid_y", lid + to_world)
+		fm.set_shader_parameter("u_floor_y", floor_y + to_world)
+	notes.append("%s: its inversion deck refitted to the landform (lid %.0f m, %.0f m over the floor; moved %+.0f m)" % [sid, lid,
+		lid - floor_y, shift])
 
 
 ## every element the builders put down a test seats: [station, node, the look] for each MeshInstance3D / MultiMeshInstance3D /

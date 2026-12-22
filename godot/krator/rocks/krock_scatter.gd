@@ -248,7 +248,12 @@ static func _try(G: Object, cls: String, C: Dictionary, x: float, z: float, h: i
 				for a in 4:
 					var o := Vector2.from_angle(float(a) * PI * 0.5 + 0.4) * 12.0
 					m += float(G.call("height_at", x + o.x, z + o.y))
-				if gh - m * 0.25 < 0.8:
+				# a crest convex by 0.8 m over 12 m; a place's density weight over 1 eases it (every slot is already tried for
+				# outcrops, so a weight on the slots alone sets none more: se_basins_open.gd RICOCHET_ROCKS, 2026-12-22)
+				var need := 0.8
+				if ctx.get("place_k") is Callable:
+					need /= maxf(1.0, ((ctx["place_k"] as Callable).call(x, z, cls) as Vector2).x)
+				if gh - m * 0.25 < need:
 					return {}
 	var rc: Color = G.call("rock_colour_at", x, z, cl)
 	var gc := look_for(rc, cl)

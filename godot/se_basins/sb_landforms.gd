@@ -51,6 +51,7 @@ static func plan(region: RefCounted, sid: String, c: Vector2, rec: Dictionary) -
 	var lifted := 0.0
 	var cut := 0.0
 	var lake_nodes := 0
+	var box_kept := 0
 	for j: int in nz:
 		var v := lo.y + float(j) * CELL
 		for i: int in nx:
@@ -75,6 +76,13 @@ static func plan(region: RefCounted, sid: String, c: Vector2, rec: Dictionary) -
 			if touched and not (region.call("lake_at", q.x, q.y) as Dictionary).is_empty():
 				touched = false
 				lake_nodes += 1
+			# a lake's sheet is its box at its level, hidden by the ground above it: a cut never takes dry ground under a box's level
+			# (the siphon-breach shot, 2026-12-22: the breach channel bared a rectangle of a neighbour's water)
+			if touched and h < hd:
+				var bl := _box_level(region, q)
+				if bl > -INF and hd >= bl and h < bl + 0.6:
+					h = minf(hd, bl + 0.6)
+					box_kept += 1
 			H[k] = h if touched else hd
 			W[k] = 1.0 if touched else 0.0
 			if touched:
@@ -83,7 +91,25 @@ static func plan(region: RefCounted, sid: String, c: Vector2, rec: Dictionary) -
 	var R := {"c": c, "ax": ax, "az": az, "gx0": lo.x, "gz0": lo.y, "cell": CELL, "nx": nx, "nz": nz, "H": H, "W": W,
 		"id": "se." + sid + ".landform"}
 	return {"shape": R, "summary": {"recipe": rec.get("name", ""), "nodes": nx * nz, "highest_lift": lifted, "deepest_cut": cut,
-		"lake_nodes": lake_nodes, "frame_deg": float(rec.get("deg", 0.0))}}
+		"lake_nodes": lake_nodes, "box_kept": box_kept, "frame_deg": float(rec.get("deg", 0.0))}}
+
+
+## the highest level of the region's lake boxes round q (dry or not: the box is where a sheet may draw), -INF where none
+static func _box_level(region: RefCounted, q: Vector2) -> float:
+	var lakes: Variant = region.get("region_lakes")
+	var hash: Variant = region.get("_lake_hash")
+	if not (lakes is Array) or not (hash is Dictionary):
+		return -INF
+	var lst: Variant = (hash as Dictionary).get(int(floor(q.x / 2000.0)) * 100003 + int(floor(q.y / 2000.0)))
+	if lst == null:
+		return -INF
+	var best := -INF
+	for li_v: Variant in (lst as Array):
+		var L: Dictionary = (lakes as Array)[int(li_v)]
+		var b: Array = L["box"]
+		if q.x >= float(b[0]) and q.x <= float(b[2]) and q.y >= float(b[1]) and q.y <= float(b[3]):
+			best = maxf(best, float(L["level"]))
+	return best
 
 
 ## the part's reach in the frame

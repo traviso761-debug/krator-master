@@ -136,8 +136,11 @@ water and Ricochet alone grows boreal trees.
    the page's height and nearer the drawn ground's are re-seated on it (`sb_sites.gd _reseat`: 6 moved, 92.5% now on it);
    and the Loom's slot canyon is cut into the drawn ground (owner: "dig the basins for the Loom's chasm pieces"). Round
    bowls (`add_basin`) cannot make a 120 m wide floor under sheer walls and benches, so the page's whole ground goes in as
-   a shape (`add_shape`, as Strongbow's bay), 8 m nodes eased out over 80 m, cut only (the lower of the page's ground and
-   the drawn ground: filled, the page's mesa stood as a box). One line in the shared `xa_region_ground.gd _carve_box`:
+   a shape (`add_shape`, as Strongbow's bay), 8 m nodes eased out over 80 m. Cut only (the lower of the page's ground and
+   the drawn ground; filled, the page's mesa stood as a box) left no west wall; cut as depths under the drawn ground node
+   by node, a 52 m one (the drawn ground falls ~130 m across the west bench). Now (2026-12-22) each node is the drawn
+   ground's least-squares plane over the box less the page's depth under its mesa's plane: the slot, both 180 m walls
+   and the benches whole, tilted as the drawn ground runs. One line in the shared `xa_region_ground.gd _carve_box`:
    shapes count as carves, or a shape with no scarp over it reached `height_at` but not the drawn chunks. The cable spans
    now hang 135-150 m over the canyon floor (the test's "off" list counts them: they span it, as on the page).
 6. ~~Ricochet's hazards are off.~~ On (2026-12-21): `_register_hazards` writes cylinder records (the shape KHazard reads)
@@ -162,16 +165,21 @@ water and Ricochet alone grows boreal trees.
     16 m cells and the crest rounding): rock outcrops and scree on them, and the climate grid does not see the relief
     (lithology by the model's ground). The Ring Lake ground shot (`ricochet_ground_ringlake_*`) frames an empty flat plain
     since batch 6: its view or the ground under it is wrong, to trace.
-12. **The Siphon Pits' and the Slabfields' landforms are mostly not there** (batch `*_12.png`, 2026-12-22: an aerial and the
-    page's hero view of each of the 12 stations). The stations' own pieces stand (settlements, flora, cables, the dens), but
-    each page's ground is not laid into the drawn ground (the Loom's alone is), so its landform is the model's smooth
-    ground: no travertine terraces (terraces), no scarp step under the tollhouse (scarp), no tilting slab (leaner), no two
-    halves across the water (halves: a round pond in a dish), no dam or maar (siphon-breach), and the Warp Head's cables
-    lie on an open slope with no amphitheatre to span. Pit Floor reads (a pit with its lake), the arete reads as a ridge.
-    The fix is the Loom's, generalised to cut and fill: each node the drawn ground plus the page's relief over its own
-    trend (its least-squares plane), so a slab stands up and a maar sinks into whatever the drawn ground does there.
-    White banks lie over Pit Floor, the arete, gjar-siphon-hinge and the Polynya's lake from the aerials: the stations'
-    steam and mist volumes (or the Polynya's ice) seen from above, to identify.
+12. ~~The Siphon Pits' and the Slabfields' landforms are mostly not there~~ (batch `*_12.png`). Built (2026-12-22,
+    `se_basins/sb_landforms.gd`, recipes in `sb_sites.gd LANDFORMS`, after the owner's references, item 14): eleven
+    stations get a landform cut and filled into the drawn ground as a shape round their centre. A **slab** (foot, leaner,
+    halves' two blocks, relay-corridor's two, the scarp's mesa) is a plate lifted 220-280 m on one edge: a straight face
+    with flutes and a wandering outline, a back slope with wrinkle ridges, a talus apron and a moat at the foot. A **maar**
+    (pitfloor with its cone, terraces' six benches, polynya, gjar's twin, siphon-breach and warp-head breached) is a tuff
+    ring over the plain, gullied inner walls, a flat floor at the region lake's level where one lies there, else at its
+    depth. Nodes under a region lake keep the drawn ground, and a cut never takes dry ground under a lake box's level (the
+    box is the sheet: the siphon-breach shot bared a rectangle of a neighbour's water). Shots `lf_*_13.png`: the slabs and
+    the maars read. The white banks were the Siphon Pits builder's **inversion cloud deck**
+    (`SiphonInversionFogDeck`) at the page's absolute lid, hanging over the new ground (its quads seen from under in the
+    terraces maar): refitted to the landform (`sb_sites.gd _fit_deck`: a maar's lid 55% of the way from its floor to the
+    plain round it, a slab's 30% of its lift over its foot; the fog volume's world heights follow). Tested: each part
+    stands (a slab's edge over its foot by half its lift, a maar's crest over its floor), its negative, nothing of those
+    stations hangs over its ground, and each deck's lid lies under the ground round it.
 13. Ricochet's crags and scree (`RICOCHET_ROCKS`): the planner's weights are in, but the two crag shots
     (`ricochet_crags_*_12.png`) show the peaks' walls bare but for a few clasts: the outcrop gate (crests convex by
     0.8 m over 12 m, slope under the face line) or the stream's settle at the shot is to check against the test's counts.

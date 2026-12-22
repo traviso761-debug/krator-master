@@ -100,7 +100,7 @@ func _audit() -> void:
 		if absf(float(region.call("height_at", p.x + 2000.0, p.y + 1200.0)) - want_h) > 4.0:
 			bad_neg += 1
 	ok("each station's pin stands on its model ground (%d, within %.0f m drawn; %d laid)" % [stations.size() - laid_d.size(), PIN_TOL, laid_d.size()], bad.is_empty() and stations.size() == 23, str(bad))
-	ok("negative: read 2 km off, most pins disagree", bad_neg > stations.size() / 2, "%d of %d" % [bad_neg, stations.size()])
+	ok("negative: read 2 km off, most pins checked disagree", bad_neg > (stations.size() - laid_d.size()) / 2, "%d of %d" % [bad_neg, stations.size() - laid_d.size()])
 
 	# 4. the stations, by their own builders, on the ground
 	var sites: Node = scene.get("sites")
@@ -239,6 +239,62 @@ func _audit() -> void:
 			lf_bad.is_empty() and lf_n >= 14, str(lf_bad))
 		ok("negative: read the other way round (a slab's sides swapped, a maar 3 rims off), they do not", lf_neg >= lf_n - 2,
 			"%d of %d" % [lf_neg, lf_n])
+		# what hangs over a landform's ground: every mesh of those stations whose underside stands more than 25 m over the drawn
+		# ground at its centre (the terraces shot, 2026-12-22: flat quads over the cut maar). Listed, the count asserted
+		var hang: Array = []
+		var hang_n := 0
+		for sid_h: String in LF.keys():
+			var lk_h := (sites.get("looks") as Dictionary).get(sid_h) as Node3D
+			if lk_h == null:
+				continue
+			var stack: Array = [lk_h]
+			while not stack.is_empty():
+				var nd: Node = stack.pop_back()
+				stack.append_array(nd.get_children())
+				var mi := nd as MeshInstance3D
+				if nd.name == "SiphonInversionFogDeck":
+					# the cloud sea hangs by design, its lid refitted inside the landform (sb_sites.gd _fit_deck): checked below
+					stack.resize(stack.size() - nd.get_child_count())
+					continue
+				if mi == null or mi.mesh == null or not mi.is_visible_in_tree():
+					continue
+				var ab: AABB = mi.global_transform * mi.mesh.get_aabb()
+				var cen := ab.get_center()
+				var sc_h: Vector3 = region.call("local_to_scene", Vector3(cen.x, 0.0, cen.z))
+				var gh_h := float(region.call("height_at", sc_h.x, sc_h.z))
+				var lk_d: Dictionary = region.call("lake_at", sc_h.x, sc_h.z)
+				if not lk_d.is_empty():
+					gh_h = maxf(gh_h, float(lk_d["level"]))
+				var up := ab.position.y - gh_h
+				if up > 25.0:
+					hang_n += 1
+					if hang.size() < 24:
+						hang.append("%s %s %+.0f m (%.0fx%.0fx%.0f)" % [sid_h, str(lk_h.get_path_to(mi)), up, ab.size.x, ab.size.y, ab.size.z])
+		print("  over the landforms' ground: %d  %s" % [hang_n, str(hang)])
+		ok("nothing of the landform stations hangs over their ground (%d meshes)" % hang_n, hang_n == 0, str(hang))
+		# each refitted deck's lid stands under the plain round its landform: its sheet shows only in the pit (or at the foot)
+		var deck_bad: Array = []
+		var deck_n := 0
+		for note_v: Variant in sites.get("notes"):
+			var nt := str(note_v)
+			if nt.find("inversion deck refitted") >= 0:
+				deck_n += 1
+		for sid_d: String in LF.keys():
+			var lk_d2 := (sites.get("looks") as Dictionary).get(sid_d) as Node3D
+			var dk := lk_d2.find_child("SiphonInversionFogDeck", true, false) as Node3D if lk_d2 != null else null
+			if dk == null:
+				continue
+			var lid_l := lk_d2.to_local(dk.global_position).y + float(dk.get_meta("lid_y", 0.0)) + lk_d2.position.y
+			var dsc: Vector3 = region.call("local_to_scene", dk.global_position)
+			var ring_hi := 0
+			for k2 in 16:
+				var th2 := TAU * float(k2) / 16.0
+				if float(region.call("height_at", dsc.x + cos(th2) * 1800.0, dsc.z + sin(th2) * 1800.0)) > lid_l:
+					ring_hi += 1
+			if ring_hi < 6:
+				deck_bad.append("%s lid %.0f, %d of 16 ring points over it" % [sid_d, lid_l, ring_hi])
+		ok("the Siphon Pits' cloud decks are refitted into their landforms (%d), each lid under the ground round it" % deck_n,
+			deck_n >= 4 and deck_bad.is_empty(), str(deck_bad))
 		var rs_n := int(((sites.call("report") as Dictionary)["placed"] as Dictionary).get("reseated", 0))
 		ok("the pieces at the pages' heights are re-seated on the drawn ground (%d moved), and 90%% now stand on it" % rs_n, rs_n > 0 and frac >= 0.9, "%.3f" % frac)
 
