@@ -509,10 +509,14 @@ def faults(sub, bodies, names):
         return [c if x is b else x for x in bodies]
     m0 = mv[0]
     n = len(m0.poses[run])
-    c = (base.lo.min(0) + base.hi.max(0)) / 2
-    d = c - m0.rest[:3, 3]
+    touch = [b for b in mv if body_gap(b, [x for x in bodies if x is not b], run, None)[0] <= 0.02]      # one that floats already cannot come away
+    # straight through the middle of the base's biggest solid
+    big = max(base.S, key=lambda s: s.area)
+    p0 = ap(m0.rest, m0.pts(300)).mean(0)
+    d = 1.3 * ((big.lo + big.hi) / 2 - p0)
     out.append(('slid into the housing', 'clip', edit(m0, lambda i, X: shift(d * (i / n)) @ X)))
-    out.append(('lifted off 0.5 m', 'detach', edit(m0, lambda i, X: shift([0, 0.5 * i / n + (0 if i == 0 else 5), 0]) @ X)))
+    if touch:
+        out.append(('lifted off 0.5 m', 'detach', edit(touch[0], lambda i, X: shift([0, 0.5 * i / n + (0 if i == 0 else 5), 0]) @ X)))
     out.append(('dropped through the floor', 'ground', edit(m0, lambda i, X: shift([0, -4.0 * i / n, 0]) @ X)))
     for b in mv:
         if mot[b.name]['kind'] == 'spin' and own_axis(b.S):
