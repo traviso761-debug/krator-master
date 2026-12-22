@@ -602,6 +602,42 @@ def pins(W):
     return out
 
 
+def water_ids(rows, prefix):
+    """THE ROWS' IDS BY WATER, NOT BY TILE: xa_region_ground.gd takes an id's first three parts as the lake's family (the xd
+    bake's 'xd.lake.<lake>.<row>'), judges a family dry or not as one and draws a small one as one fine sheet over its rows'
+    whole box. 'gxse.lake.<i>.<j>.<n>' made every lake of a column of tiles one family 60 km long. So: the touching rows are
+    one water (boxes that meet), and a row is '<prefix>.lake.<water>.<row>'. The west expansion's bake takes it too"""
+    n = len(rows)
+    par = list(range(n))
+
+    def root(x):
+        while par[x] != x:
+            par[x] = par[par[x]]
+            x = par[x]
+        return x
+    order = sorted(range(n), key=lambda q: rows[q]['box'][1])
+    for a_, i in enumerate(order):
+        A = rows[i]['box']
+        for k in order[a_ + 1:]:
+            B = rows[k]['box']
+            if B[1] > A[3] + 1.0:
+                break
+            if B[0] <= A[2] + 1.0 and A[0] <= B[2] + 1.0:
+                ra, rb = root(i), root(k)
+                if ra != rb:
+                    par[ra] = rb
+    waters, count, out = {}, {}, []
+    for q in range(n):
+        r = root(q)
+        w = waters.setdefault(r, len(waters))
+        c = count.get(w, 0)
+        count[w] = c + 1
+        out.append(dict(rows[q], id='%s.lake.%d.%d' % (prefix, w, c)))
+    big = sorted(count.values())[-3:]
+    print('  %d lake rows in %d waters (the largest %s rows)' % (n, len(waters), big), flush=True)
+    return out
+
+
 def write_own_index(W, tr):
     P = polygons()
     done = tiles_on_disk()
@@ -626,6 +662,7 @@ def write_own_index(W, tr):
         kept.append(L_)
     if dry:
         print('  %d lake rows over dry ground dropped (of %d)' % (dry, len(lakes)), flush=True)
+    kept = water_ids(kept, ID)
     regions = {}
     for key, poly in P.items():
         a, b = outline(W, poly, n=6)

@@ -197,6 +197,9 @@ func _audit(region: RefCounted, ws: Node) -> void:
 	# 7. the wildflowers
 	_audit_flowers(region, pins)
 
+	# 7b. the surface: ice, lava, the Rift's own plants, the stations' edges, the lakes' sheets, the far land
+	_audit_surface(region, ws, idx, we)
+
 	# 8. the pins
 	var off: Array = []
 	var n_pin := 0
@@ -399,6 +402,97 @@ func _audit_flowers(region: RefCounted, pins: Dictionary) -> void:
 		# the plants' library is read on a worker and the wildflower layer made when it is adopted: wait for it
 		fl.call("settle")
 	ok("the open world's wildflower layer is up for the west regions", fl != null and fl.get("wildflowers") != null)
+
+
+func _audit_surface(region: RefCounted, ws: Node, idx: Dictionary, we: Dictionary) -> void:
+	XaWest.load_mask(idx)
+	ok("the surface and lava masks are read", XaWest.surf != null and XaWest.lava != null)
+	if XaWest.surf == null or XaWest.lava == null:
+		return
+	var m: ShaderMaterial = region.get("mat_ground")
+	ok("the ground's shader has them (es_ground.gdshader west_*)", m != null and float(m.get_shader_parameter("west_on")) == 1.0 and m.get_shader_parameter("west_mask") is Texture2D)
+	# nothing grows on ice or lava
+	var fl: Node = scene.get("flora")
+	var ice_pts: Array = []
+	var open_pts: Array = []
+	var bx := XaWest.box()
+	for j in range(0, int(bx.size.y / 512.0), 2):
+		for i in range(0, int(bx.size.x / 512.0), 2):
+			var p := bx.position + (Vector2(i, j) + Vector2(0.5, 0.5)) * 512.0
+			var cd := XaWest.code_at(p.x, p.y)
+			var ic := XaWest.surface_at(p.x, p.y).g
+			if ic > 0.6:
+				ice_pts.append(p)
+			elif cd == XaWest.RIFT and ic < 0.01:
+				open_pts.append(p)
+	var on_ice := 0
+	for p: Vector2 in ice_pts:
+		var q := _sx(region, p.x, p.y)
+		if not bool(fl.call("_west_barren", q.x, q.y)) or str(fl.call("_west_tree", q.x, q.y, 0.0, 0.3, {"sl": 0.05, "temp": 12.0})) != "" \
+				or str(fl.call("_west_cluster", q.x, q.y, 0.0, 0.3, {"sl": 0.05, "temp": 12.0})) != "":
+			on_ice += 1
+	ok("no tree, bush or flower is let on the ice", ice_pts.size() > 20 and on_ice == 0, "%d points on ice, %d let" % [ice_pts.size(), on_ice])
+	var lx: Array = we["lava"]["line"]
+	var lm: Array = lx[lx.size() / 2]
+	ok("  nor on the lava", XaWest.barren(float(lm[0]), float(lm[1])))
+	var off_ice := 0
+	for p: Vector2 in open_pts:
+		off_ice += 0 if XaWest.barren(p.x, p.y) else 1
+	ok("  negative: the Rift's open ground is not barren", open_pts.size() > 20 and off_ice == open_pts.size(), "%d of %d" % [off_ice, open_pts.size()])
+	# the Rift grows the Rift's own
+	if not (fl.get("_rift_lend") as Dictionary).is_empty():
+		fl.call("_merge_rift")
+	var rs: Dictionary = fl.get("rift_stats")
+	ok("the Rift's stations lent the open country their plants", int(rs.get("protos", 0)) > 20, str(rs))
+	var own: Array = (fl.get("RIFT_FLOOR") as Array) + (fl.get("RIFT_CLOUD") as Array)
+	var kinds := {}
+	var strange := 0
+	for p: Vector2 in open_pts:
+		var q := _sx(region, p.x, p.y)
+		for t: float in [10.0, 28.0]:
+			for u2: float in [0.1, 0.8]:
+				var sp := str(fl.call("_west_tree", q.x, q.y, 0.0, u2, {"sl": 0.05, "temp": t, "rain": 900.0}))
+				kinds[sp] = true
+				if not own.has(sp):
+					strange += 1
+				var cl := str(fl.call("_west_cluster", q.x, q.y, 0.0, u2, {"sl": 0.05, "temp": t, "rain": 900.0}))
+				if not cl.begins_with("rf_"):
+					strange += 1
+	ok("the Rift's open country grows the Rift's own trees and undergrowth only", kinds.size() >= 6 and strange == 0, "%s, %d strange" % [str(kinds.keys()), strange])
+	ok("  negative: Erehwon's country is left to its climate", str(fl.call("_west_tree", 0.0, 0.0, 0.0, 0.3, {"sl": 0.05, "temp": 20.0})) == "?")
+	# the lava's meshes
+	var wl: Node3D = scene.get("west_lava")
+	var st: Dictionary = wl.get("stats") if wl != null else {}
+	ok("the vent's lake and flow are built", int(st.get("lake_cells", 0)) > 100 and int(st.get("flow_cells", 0)) > 300, str(st))
+	if wl != null and wl.get("flow") != null:
+		var V: PackedVector3Array = ((wl.get("flow") as MeshInstance3D).mesh as ArrayMesh).surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+		var bad := 0
+		var caught := 0
+		for v: Vector3 in V:
+			var g := float(region.call("height_at", v.x + wl.position.x, v.z + wl.position.z))
+			bad += 1 if v.y - g < 0.0 or v.y - g > 4.0 else 0
+			caught += 1 if v.y + 5.0 - g > 4.0 else 0
+		ok("the flow lies on the drawn ground", bad == 0, "%d of %d nodes off" % [bad, V.size()])
+		ok("  negative: lifted 5 m it is caught", caught == V.size())
+		var N: PackedVector3Array = ((wl.get("lake") as MeshInstance3D).mesh as ArrayMesh).surface_get_arrays(0)[Mesh.ARRAY_NORMAL]
+		ok("the crater lake faces up and lies under its rim's spill", N[0].y > 0.99 and float(st["level"]) < float(we["lava"]["spill"]))
+	# the stations' plants thin out at their edges
+	if ws != null:
+		ok("the stations' scatters are thinned at their pages' edges", int(ws.get("feathered")) > 500, "%d instances" % int(ws.get("feathered")))
+		var b := Vector4(-400, -400, 400, 400)
+		ok("  whole in the middle, none in a corner", float(ws.call("edge_keep", b, 0.0, 0.0)) == 1.0 and float(ws.call("edge_keep", b, 398.0, 398.0)) == 0.0)
+	# the lakes drawn as sheets
+	var sheets := {"gxw": 0, "gxse": 0, "xd": 0}
+	for k_v: Variant in (region.get("_sheet_rows") as Dictionary).keys():
+		var pre := str(k_v).split(".")[0]
+		sheets[pre] = int(sheets.get(pre, 0)) + 1
+	var fam := {}
+	for L_v: Variant in (idx["lakes"] as Array):
+		var a := str((L_v as Dictionary)["id"]).split(".")
+		if a[0] == "gxw":
+			fam[".".join(a.slice(0, 3))] = true
+	ok("the west's lakes are drawn as sheets that follow the shore", int(sheets["gxw"]) > fam.size() / 2, "%s; %d west waters" % [str(sheets), fam.size()])
+	ok("the far land reaches past the west tiles", float((idx["wide"]["box"] as Array)[0]) < bx.position.x)
 
 
 ## the waters: rows (lake strips, box [x0, z0, x1, z1]) that touch (their boxes overlap or meet within 1 m) are one water

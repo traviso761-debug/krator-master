@@ -94,6 +94,15 @@ uniform vec2 twr_n = vec2(2.0, 2.0);
 uniform float twr_band = 7.6;   // the flows' banding, 34 m on the station / sqrt(20) on the drawn world
 uniform vec4 twins_ice_a = vec4(0.0);   // (scene_x, scene_z, inner_r, outer_r): Erebus glacier snow & volcanic basalt
 uniform vec4 twins_ice_b = vec4(0.0);   // (scene_x, scene_z, inner_r, outer_r): Shroud-Vale -34 C blue glacier ice
+// THE WEST EXPANSION'S GROUND (xanadu/xa_west.gd bind, from the bake's surface_mask and lava; PLAN-WEST-EXPANSION.md): over
+// west_box (scene, un-rebased) west_mask r is the bare-rock country (the Rift and its rims: rock and scree show from gentler
+// slopes), g the ice (the model's EF climate), b the copper country, whose ice is veined; over west_lava_box west_lava r is
+// the Copper-Fissure Vent's lava, g how far it has crusted. Off unless west_on
+uniform float west_on = 0.0;
+uniform sampler2D west_mask : filter_linear, repeat_disable;
+uniform vec4 west_box = vec4(0.0, 0.0, 1.0, 1.0);
+uniform sampler2D west_lava : filter_linear, repeat_disable;
+uniform vec4 west_lava_box = vec4(0.0, 0.0, 1.0, 1.0);
 uniform float opal_scale = 3.0;   // the bedding's scale against the station's (the drawn world's walls are ~3x its)
 // the desert's variety (Esper's pavement, drifts and rust patches: 1); a site whose ground is not a desert turns it down
 uniform float desert_variety = 1.0;
@@ -335,8 +344,26 @@ void fragment() {
 		up = min(up, mix(up, face_up, smoothstep(0.58, 0.40, face_up)));
 	}
 	float soft = slope_soft * mix(1.0, slope_soft_far, smoothstep(slope_far.x, slope_far.y, length(v_w - INV_VIEW_MATRIX[3].xyz)));
-	float steep = clamp((0.93 - slope_shift - up) / (0.12 * soft), 0.0, 1.0);
-	float rocky = clamp((0.80 - slope_shift - up) / (0.15 * soft), 0.0, 1.0);
+	// the west expansion's masks (0 everywhere else): in the bare-rock country the drawn world's slope shift (which keeps its
+	// hills grassed) is taken back and the far softening halved, so the Rift's walls stand as rock over scree
+	vec3 west = vec3(0.0);
+	vec2 westl = vec2(0.0, 1.0);
+	float s_shift = slope_shift;
+	if (west_on > 0.5) {
+		vec2 w_q = v_w.xz + noise_off;
+		vec2 w_uv = (w_q - west_box.xy) / (west_box.zw - west_box.xy);
+		if (w_uv.x > 0.0 && w_uv.x < 1.0 && w_uv.y > 0.0 && w_uv.y < 1.0) {
+			west = textureLod(west_mask, w_uv, 0.0).rgb;
+			s_shift -= 0.115 * west.r;
+			soft = mix(soft, min(soft, slope_soft), west.r * 0.7);
+			vec2 l_uv = (w_q - west_lava_box.xy) / (west_lava_box.zw - west_lava_box.xy);
+			if (l_uv.x > 0.0 && l_uv.x < 1.0 && l_uv.y > 0.0 && l_uv.y < 1.0) {
+				westl = textureLod(west_lava, l_uv, 0.0).rg;
+			}
+		}
+	}
+	float steep = clamp((0.93 - s_shift - up) / (0.12 * soft), 0.0, 1.0);
+	float rocky = clamp((0.80 - s_shift - up) / (0.15 * soft), 0.0, 1.0);
 	float macro = vn(v_w.xz * macro_scale) * 0.6 + vn(v_w.xz * macro_scale * 3.7) * 0.4;
 	float sand = smoothstep(0.35, 0.75, macro * (0.55 + 0.45 * v_c.g)) * (1.0 - steep);
 	// THE WIDER DESERT'S VARIETY (the owner, 2026-11-30: "it's very montonous"). Two coarser fields (about 900 m and 160 m)
@@ -964,6 +991,50 @@ vec2 forest_tilt = vec2(0.0);
 			}
 		}
 	}
+	vec3 west_glow = vec3(0.0);
+	if (west.g > 0.02 || westl.x > 0.02) {
+		vec2 wi = v_w.xz + noise_off;
+		// THE ICE: firn on the gentle ground, blue ice where it steepens and breaks (crevasses across the slope, faded to their
+		// mean under a pixel), bare dark rock where a wall is too steep to hold any; its edge ragged by two fields
+		float ie = vn(wi * 0.0042 + vec2(3.0, 17.0)) * 0.6 + vn(wi * 0.021 + vec2(8.0, 5.0)) * 0.4 - 0.5;
+		float ice = smoothstep(0.38, 0.62, west.g + ie * 0.45) * smoothstep(0.50, 0.66, up) * (1.0 - smoothstep(0.02, 0.3, westl.x));
+		if (ice > 0.002) {
+			float drift_i = vn(wi * 0.011 + vec2(8.4, 21.6)) * 0.65 + vn(wi * 0.057 + vec2(2.3, 13.7)) * 0.35;
+			float bluek = clamp(smoothstep(0.965, 0.80, up) * 0.85 + smoothstep(0.62, 0.86, drift_i) * 0.35, 0.0, 1.0);
+			vec3 firn = vec3(0.66, 0.72, 0.79) * (0.88 + 0.18 * drift_i);
+			vec3 blue_i = vec3(0.23, 0.43, 0.58) * (0.78 + 0.42 * drift_i);
+			vec3 ic = mix(firn, blue_i, bluek);
+			// malachite and azurite in the copper country's ice: thin wandering bands, only where the blue ice is bared
+			float vb = abs(vn(wi * vec2(0.0031, 0.0052) + vec2(41.0, 7.0)) - 0.5);
+			vec3 veinc = mix(vec3(0.05, 0.36, 0.24), vec3(0.05, 0.17, 0.46), smoothstep(0.35, 0.65, vn(wi * 0.0017 + vec2(5.0, 29.0))));
+			ic = mix(ic, veinc, (1.0 - smoothstep(0.010, 0.045, vb)) * west.b * bluek * 0.6);
+			vec2 fall_i = length(v_n.xz) > 0.02 ? normalize(v_n.xz) : vec2(1.0, 0.0);
+			float cph = dot(wi, fall_i) / 19.0 + 2.2 * vn(wi * 0.013 + vec2(1.0, 31.0));
+			float caa_i = 1.0 - smoothstep(0.12, 0.5, fwidth(cph));
+			float crev = (1.0 - smoothstep(0.03, 0.11, abs(fract(cph) - 0.5))) * smoothstep(0.55, 0.75, vn(wi * 0.0083 + vec2(12.0, 3.0)));
+			ic = mix(ic, vec3(0.045, 0.12, 0.20), mix(0.10, crev, caa_i) * smoothstep(0.985, 0.93, up) * 0.8);
+			// the dirty margin: till melting out at the edge
+			ic = mix(mix(alb, ic, 0.55), ic, smoothstep(0.0, 0.9, ice));
+			alb = mix(alb, ic, ice);
+			nr = mix(nr, vec4(0.5, 0.5, mix(0.62, 0.30, bluek), nr.a), ice * 0.85);
+			forest_k *= 1.0 - ice;
+			sward_t *= 1.0 - ice;
+			relief_t *= 1.0 - 0.6 * ice;
+		}
+		// THE LAVA'S BED (the melt itself is krator_lava.gdshader's, on its own mesh: xanadu/xa_west_lava.gd): fresh basalt under
+		// and beside it, and past the mesh's reach the cracks' glow, so the flow still reads from the next valley
+		if (westl.x > 0.02) {
+			float bed = smoothstep(0.04, 0.45, westl.x);
+			float cr = vn(wi * 0.09 + vec2(4.0, 9.0)) * 0.6 + vn(wi * 0.31 + vec2(6.0, 2.0)) * 0.4;
+			alb = mix(alb, vec3(0.020, 0.018, 0.018) * (0.7 + 0.7 * cr), bed);
+			nr = mix(nr, vec4(0.5, 0.5, 0.88, nr.a), bed * 0.8);
+			forest_k *= 1.0 - bed;
+			sward_t *= 1.0 - bed;
+			snow *= 1.0 - bed;
+			float heat = (1.0 - westl.y) * smoothstep(0.55, 0.95, westl.x);
+			west_glow = mix(vec3(0.42, 0.030, 0.002), vec3(1.0, 0.26, 0.03), heat) * heat * mix(smoothstep(0.50, 0.72, cr), 0.35, smoothstep(300.0, 1800.0, eye_d0)) * 2.2;
+		}
+	}
 	if (snow > 0.001) {
 		alb = mix(alb, snow_color * (0.92 + 0.12 * vn(v_w.xz * 0.05)), snow);
 		nr = mix(nr, vec4(0.5, 0.5, 0.42, nr.a), snow * 0.8);
@@ -1006,7 +1077,7 @@ vec2 forest_tilt = vec2(0.0);
 		ALBEDO = mix(ALBEDO, temp_ramp(t_air) * band * 0.6, 0.75);
 	}
 	// the street lamps' glow (off by day and where no town has a lamp map)
-	EMISSION = lamp_glow(v_w, normalize(v_n), ALBEDO);
+	EMISSION = lamp_glow(v_w, normalize(v_n), ALBEDO) + west_glow;
 	if (debug_mode == 1) { ALBEDO = vec3(macro); }
 	if (debug_mode == 9) { ALBEDO = vec3(pave, drift, ruddy); NORMAL = normalize((VIEW_MATRIX * vec4(v_n, 0.0)).xyz); }
 	if (debug_mode == 2) { ALBEDO = vec3(sand); }

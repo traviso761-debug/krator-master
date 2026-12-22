@@ -89,6 +89,7 @@ const SUN_W_EPS := 0.9999995            # cos of the sun's move (0.06 deg, about
 var gate_stats := {}                    # the last gate: site root's name -> [shown, hidden, changed]
 var twins_sites: Node3D = null          # the Twins' and the Catch's stations, each its own builder (xanadu/xa_twins_sites.gd)
 var west_rocks: Node3D = null           # the west expansion's own boulder scatter (xanadu/xa_west_rocks.gd)
+var west_lava: Node3D = null            # the Copper-Fissure Vent's lava (xanadu/xa_west_lava.gd)
 var west_sites: Node3D = null           # the Rift's, the rift rim's, the Labyrinth's, the Copper Glacier's and Firebliss's stations (xanadu/xa_west_sites.gd)
 var bowl_se_sites: Node3D = null        # the Bowl's, the SE outer wall's and the Stalker Gate's stations (xanadu/xa_bowl_se_sites.gd)
 var twins_relief: RefCounted = null     # the Twins' mountain relief on the ground (xanadu/xa_twins.gd)
@@ -485,6 +486,11 @@ func _setup_world() -> void:
 			anchor.add_child(west_sites)
 			west_sites.call("lay_grounds", region)
 			_wlap("west lay_grounds")
+		# THE WEST'S SURFACE (xanadu/xa_west.gd: the bake's rock, ice and lava masks) on the ground's material. --no-west-surface
+		if (region.get("idx") as Dictionary).has("west_expansion") and not OS.get_cmdline_user_args().has("--no-west-surface"):
+			var XaWestS: GDScript = load("res://xanadu/xa_west.gd")
+			if XaWestS.load_mask(region.get("idx")):
+				metrics["west_surface"] = XaWestS.bind(region.get("mat_ground"), region.get("off"))
 		metrics["tree_line_m"] = snappedf(tree_line_m(region.get("meta")), 1.0)
 		if OS.get_cmdline_user_args().has("--no-far-forest"):
 			mg.set_shader_parameter("forest_far", 0.0)
@@ -664,6 +670,15 @@ func _setup_world() -> void:
 		west_sites.call("place", region, ws_only)
 		metrics["west_sites"] = {"placed": west_sites.get("placed"), "missing": west_sites.get("missing"),
 			"notes": west_sites.get("notes"), "ms": Time.get_ticks_msec() - t_ws}
+		# the Rift's own plants, as its stations' builder made them, lent to the open country's placer (xanadu/xa_flora.gd)
+		if flora != null and flora.has_method("lend_rift"):
+			metrics["west_sites"]["rift_flora"] = flora.call("lend_rift", west_sites.call("rift_library"))
+		if (region.get("idx") as Dictionary)["west_expansion"].has("lava"):
+			west_lava = (load("res://xanadu/xa_west_lava.gd") as GDScript).new()
+			west_lava.name = "WestLava"
+			anchor.add_child(west_lava)
+			west_lava.call("setup", region)
+			metrics["west_lava"] = west_lava.get("stats")
 		print("xanadu_open: the west expansion's stations ", metrics["west_sites"])
 		_wlap("west sites")
 	# THE ROCKS (krator/rocks/krock_stream.gd; the rock placement research, phase D): the owner's rock packs placed by the ground's

@@ -237,43 +237,6 @@ def region_mask(W, P, tiles):
             'z': base64.b64encode(zlib.compress(code.tobytes(), 9)).decode('ascii')}
 
 
-def water_ids(rows):
-    """THE ROWS' IDS BY WATER, NOT BY TILE: xa_region_ground.gd takes an id's first three parts as the lake's family (the xd
-    bake's 'xd.lake.<lake>.<row>'), judges a family dry or not as one and draws a family under 10 km2 as one fine sheet over
-    its rows' whole box. The SE bake's 'gxse.lake.<i>.<j>.<n>' makes every lake of a column of tiles one family; here that
-    drew four waters 45 km long as one sheet each (the first shot run died of it). So: the touching rows are one water
-    (boxes that meet), and a row is 'gxw.lake.<water>.<row>'"""
-    n = len(rows)
-    par = list(range(n))
-
-    def root(x):
-        while par[x] != x:
-            par[x] = par[par[x]]
-            x = par[x]
-        return x
-    order = sorted(range(n), key=lambda q: rows[q]['box'][1])
-    for a_, i in enumerate(order):
-        A = rows[i]['box']
-        for k in order[a_ + 1:]:
-            B = rows[k]['box']
-            if B[1] > A[3] + 1.0:
-                break
-            if B[0] <= A[2] + 1.0 and A[0] <= B[2] + 1.0:
-                ra, rb = root(i), root(k)
-                if ra != rb:
-                    par[ra] = rb
-    waters, count, out = {}, {}, []
-    for q in range(n):
-        r = root(q)
-        w = waters.setdefault(r, len(waters))
-        c = count.get(w, 0)
-        count[w] = c + 1
-        out.append(dict(rows[q], id='%s.lake.%d.%d' % (ID, w, c)))
-    big = sorted(count.values())[-3:]
-    print('  %d lake rows in %d waters (the largest %s rows)' % (n, len(waters), big), flush=True)
-    return out
-
-
 def write_own_index(W, tr):
     P = SE.polygons()
     done = SE.tiles_on_disk()
@@ -297,7 +260,7 @@ def write_own_index(W, tr):
         kept.append(L_)
     if dry:
         print('  %d lake rows over dry ground dropped (of %d)' % (dry, len(lakes)), flush=True)
-    kept = water_ids(kept)
+    kept = SE.water_ids(kept, ID)
     regions = {}
     for key, poly in P.items():
         a, b = SE.outline(W, poly, n=6)
@@ -311,11 +274,274 @@ def write_own_index(W, tr):
                        'bed': [p[2] for p in r['pts']]} for r in rivers],
            'water_rule': {'one_level_a_lake': True, 'waters': M_['waters'], 'multi_level_waters': M_['multi']},
            'regions': regions, 'pins': SE.pins(W), 'region_mask': region_mask(W, P, done)}
+    doc['surface_mask'] = surface_mask(W, doc['region_mask'], done)
+    doc['lava'] = lava_mask(W, done, kept)
     os.makedirs(OUT, exist_ok=True)
     SE._write(os.path.join(OUT, 'index.json'), json.dumps(doc, ensure_ascii=False).encode('utf-8'))
     print('wrote godot/data/xanadu-drawn-west: %d tiles, %d lake rows, %d river runs, %d pins' % (
         len(done), len(kept), len(rivers), len(doc['pins'])), flush=True)
     return doc
+
+
+# ----------------------------------------------------------------------------------- the surface: rock, ice and the lava
+SURF_CELL = 128.0
+VENT_PX = (298.0, 1286.0)       # the Copper-Fissure Vent: the one open vent of the range (biomes/firebliss/PLAN.md sections 5
+                                # and 7: the other cones only degas)
+LAVA_CELL = 8.0
+LAVA_N = 512
+LAVA_RUN = 1700.0               # drawn metres of flow down the flank from the fissure
+
+
+def _real_lattice(W, x0, z0, nx, nz, cell, step):
+    """the real point of each node of a drawn grid: the inverse map on a coarse lattice, cubic between"""
+    a = np.arange(0.0, nx * cell + step, step)
+    b = np.arange(0.0, nz * cell + step, step)
+    SG, TG = np.meshgrid(x0 + a, z0 + b)
+    x, z = W.inverse(SG.ravel(), TG.ravel())
+    jj, ii = np.meshgrid((np.arange(nz) + 0.5) * cell / step, (np.arange(nx) + 0.5) * cell / step, indexing='ij')
+    return [ndimage.map_coordinates(np.asarray(q).reshape(SG.shape), [jj, ii], order=3, mode='nearest') for q in (x, z)]
+
+
+def surface_mask(W, mask, tiles):
+    """WHAT LIES ON THE GROUND (godot/esper/es_ground.gdshader west_*, xanadu/xa_west.gd): three bytes a SURF_CELL over the
+    region mask's box. R: the bare-rock country (the Rift and its rims), feathered. G: the ice, by the climate: where the
+    model's warm month, at the drawn ground's own height, stays under freezing (EF), in the Copper Glacier's and Firebliss's
+    country; the warm calderas and the tarn's shore melt out by the same rule. B: the Copper Glacier's country (its ice is veined
+    with malachite and azurite: biomes/copperglacier/PLAN.md)"""
+    import base64
+    x0, z0 = mask['x0'], mask['z0']
+    code = np.frombuffer(zlib.decompress(base64.b64decode(mask['z'])), np.uint8).reshape(mask['nz'], mask['nx'])
+    nx = int(round((max(t[0] for t in tiles) + 1) * TILE - x0) / SURF_CELL)
+    nz = int(round((max(t[1] for t in tiles) + 1) * TILE - z0) / SURF_CELL)
+    # the region code at each surface cell's centre (the region grid's last half cell is cut off: its edge cell stands in)
+    big = code[np.minimum(((np.arange(nz) + 0.5) * SURF_CELL / MASK_CELL).astype(int), mask['nz'] - 1)][
+        :, np.minimum(((np.arange(nx) + 0.5) * SURF_CELL / MASK_CELL).astype(int), mask['nx'] - 1)]
+
+    def feather(m, cells):
+        return ndimage.gaussian_filter(m.astype(np.float32), cells)
+    rock = feather((big == 1) | (big == 2), 3.0)
+    cold = feather((big == 4) | (big == 5), 2.0)
+    copper = feather(big == 4, 4.0)
+    X, Z = _real_lattice(W, x0, z0, nx, nz, SURF_CELL, 1024.0)
+    L = XG.land()
+    D = XG.P.load()
+    tw = XG.P.raster(D, 'tw', 'L').astype(float) - 90.0
+    warm = L.model(tw, X, Z) - L.model(L.TM, X, Z)          # the warm month over the year's mean
+    tm = np.full((nz, nx), 99.0)
+    k = int(round(TILE / SURF_CELL))
+    st = int(round(SURF_CELL / CCELL))
+    nc = int(round(TILE / CCELL)) + 1
+    for (i, j) in tiles:
+        c = np.frombuffer(zlib.decompress(open(os.path.join(OUT, 'tiles', 't_%d_%d_c.z' % (i, j)), 'rb').read()), np.uint8)
+        t = ndimage.uniform_filter(c.reshape(nc, nc, 10)[..., 1].astype(np.float32) / 4.0 - 40.0, st)[st // 2::st, st // 2::st][:k, :k]
+        a, b = int(round((j * TILE - z0) / SURF_CELL)), int(round((i * TILE - x0) / SURF_CELL))
+        tm[a:a + k, b:b + k] = t
+    tl = tm + warm
+    ice = np.clip((0.75 - tl) / 1.5, 0.0, 1.0) * np.clip((cold - 0.15) / 0.5, 0.0, 1.0)
+    ice[tm > 90.0] = 0.0
+    # Firebliss's plateau is tundra and ash (ET): its ice caps stand over about 5.1 km of the model's ground (its plan, section 4)
+    cap = np.clip((L.model(L.E, X, Z) - 4950.0) / 300.0, 0.0, 1.0)
+    ice *= 1.0 - (1.0 - cap) * np.clip(feather(big == 5, 2.0) * 2.0 - 0.5, 0.0, 1.0)
+    ice = ndimage.gaussian_filter(ice, 0.8)
+    share = {MASK_CODES[c]: round(float((ice[big == c] > 0.5).mean()), 3) for c in range(1, 6)}
+    print('  the ice\'s share by region: %s' % share, flush=True)
+    b2 = np.stack([np.clip(np.round(q * 255), 0, 255) for q in (rock, ice, copper)], -1).astype(np.uint8)
+    return {'x0': x0, 'z0': z0, 'cell': SURF_CELL, 'nx': nx, 'nz': nz, 'channels': ['rock', 'ice', 'copper'], 'ice_share': share,
+            'z': base64.b64encode(zlib.compress(b2.tobytes(), 9)).decode('ascii')}
+
+
+def lava_mask(W, tiles, lakes):
+    """THE COPPER-FISSURE VENT'S LAVA (two bytes a LAVA_CELL round the vent, drawn frame): R the melt's cover, G how far it has
+    crusted (0 the open vent, 1 the flow's toe). The crater's floor holds a small lake; a fissure low on the outer flank
+    feeds one flow, which runs down the baked ground by its own drainage (a priority flood from the lowest ground, so the
+    line never climbs), widening as it slows, and stops short of any water"""
+    import base64
+    import heapq
+    x, z = SE.px_to_real(*VENT_PX)
+    d = W.forward(np.array([float(x)]), np.array([float(z)]))
+    vx, vz = float(d[0][0]), float(d[1][0])
+    n = LAVA_N
+    x0 = math.floor((vx - n * LAVA_CELL / 2) / TCELL) * TCELL
+    z0 = math.floor((vz - n * LAVA_CELL / 2) / TCELL) * TCELL
+    have = {tuple(t) for t in tiles}
+    gx, gz = np.meshgrid(x0 + (np.arange(n) + 0.5) * LAVA_CELL, z0 + (np.arange(n) + 0.5) * LAVA_CELL)
+    H = np.full((n, n), np.nan)
+    ti, tj = np.floor(gx / TILE).astype(int), np.floor(gz / TILE).astype(int)
+    for (i, j) in set(zip(ti.ravel().tolist(), tj.ravel().tolist())):
+        if (i, j) not in have:
+            continue
+        m = (ti == i) & (tj == j)
+        H[m] = BD.sample_grid(SE.tile_h(i, j), i * TILE, j * TILE, TCELL, gx[m], gz[m])
+    if np.isnan(H).any():
+        raise SystemExit('the vent\'s ground is not all on the west\'s tiles')
+    # the crater: the lowest ground within 160 m of the vent, inside a rim
+    rv = np.hypot(gx - vx, gz - vz)
+    q = int(np.argmin(np.where(rv < 160.0, H, np.inf)))
+    cj, ci = divmod(q, n)
+    # the spill: the lowest level at which the crater's floor drains out of a 420 m disc
+    lev = np.full((n, n), np.inf)
+    prev = np.full((n, n, 2), -1, int)
+    lev[cj, ci] = H[cj, ci]
+    pq = [(H[cj, ci], cj, ci)]
+    out = None
+    while pq:
+        lv, j, i = heapq.heappop(pq)
+        if lv > lev[j, i]:
+            continue
+        if math.hypot(j - cj, i - ci) * LAVA_CELL > 420.0:
+            out = (j, i)
+            break
+        for dj, di in ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (1, -1), (-1, 1), (-1, -1)):
+            a, b = j + dj, i + di
+            if 0 <= a < n and 0 <= b < n and max(lv, H[a, b]) < lev[a, b]:
+                lev[a, b] = max(lv, H[a, b])
+                prev[a, b] = (j, i)
+                heapq.heappush(pq, (lev[a, b], a, b))
+    spill = float(lev[out])
+    path = [out]
+    while tuple(prev[path[-1]]) != (-1, -1):
+        path.append(tuple(int(v) for v in prev[path[-1]]))
+    path = path[::-1]
+    top = max(range(len(path)), key=lambda k_: H[path[k_]])
+    # the crater's lake: the floor flooded a third of the way to the spill, 9 m at most
+    level = float(H[cj, ci]) + min(9.0, max(2.0, (spill - float(H[cj, ci])) / 3.0))
+    lab, _ = ndimage.label(H < level)
+    lake = (lab == lab[cj, ci]) & (rv < 420.0)
+    # the fissure: on the spill's outer side, 60 m or more down the flank from its brink
+    st = next((path[k_] for k_ in range(top, len(path)) if (k_ - top) * LAVA_CELL >= 60.0), path[-1])
+    # the flow's line: from the fissure to the lowest ground in reach, by the least climb (max level first, then length)
+    wet = np.zeros((n, n), bool)
+    for L_ in lakes:
+        b = L_['box']
+        wet |= (gx > b[0] - 60) & (gx < b[2] + 60) & (gz > b[1] - 60) & (gz < b[3] + 60)
+    line, seen, cur, run = [st], {st}, st, 0.0
+    F = ndimage.gaussian_filter(H, 1.5)
+    # drained: every cell's way down off the block, its pits filled (Barnes' priority flood), so a hollow never ends the flow
+    Fd = F.copy()
+    done = np.zeros((n, n), bool)
+    to = np.full((n, n, 2), -1, int)
+    pq = []
+    for k_ in range(n):
+        for e in ((0, k_), (n - 1, k_), (k_, 0), (k_, n - 1)):
+            if not done[e]:
+                done[e] = True
+                heapq.heappush(pq, (Fd[e], e[0], e[1]))
+    while pq:
+        lv, j, i = heapq.heappop(pq)
+        for dj, di in ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (1, -1), (-1, 1), (-1, -1)):
+            a, b = j + dj, i + di
+            if 0 <= a < n and 0 <= b < n and not done[a, b]:
+                done[a, b] = True
+                to[a, b] = (j, i)
+                Fd[a, b] = max(lv, F[a, b])
+                heapq.heappush(pq, (Fd[a, b], a, b))
+    while run < LAVA_RUN:
+        nxt = tuple(int(v) for v in to[cur])
+        if nxt == (-1, -1) or wet[nxt] or lake[nxt] or min(nxt) < 12 or max(nxt) > n - 13:
+            break
+        run += LAVA_CELL * math.hypot(nxt[0] - cur[0], nxt[1] - cur[1])
+        line.append(nxt)
+        cur = nxt
+    P = np.array(line, float)
+    P = np.c_[ndimage.gaussian_filter1d(P[:, 0], 3.0, mode='nearest'), ndimage.gaussian_filter1d(P[:, 1], 3.0, mode='nearest')]
+    s = np.r_[0.0, np.cumsum(np.hypot(*np.diff(P, axis=0).T))] * LAVA_CELL
+    cover = np.where(lake, 1.0, 0.0)
+    cool = np.where(lake, 0.12, 1.0)
+    jj, ii = np.mgrid[0:n, 0:n]
+    best = np.full((n, n), np.inf)
+    for (pj, pi), sk in zip(P, s):
+        f = sk / max(s[-1], 1.0)
+        # a channel near the fissure, a lobe at the toe; the edge wanders by the run
+        half = 13.0 + 20.0 * f + 5.0 * math.sin(sk / 47.0) + 3.0 * math.sin(sk / 19.0 + 1.0)
+        dd = np.hypot(jj - pj, ii - pi) * LAVA_CELL / half
+        near = dd < best
+        best = np.where(near, dd, best)
+        cool = np.where(near & (dd < 1.6) & ~lake, 0.10 + 0.90 * f ** 0.8, cool)
+    cover = np.maximum(cover, np.clip((1.35 - best) / 0.7, 0.0, 1.0))
+    cover = np.clip(ndimage.gaussian_filter(cover, 0.7), 0, 1)
+    b2 = np.stack([np.round(cover * 255), np.round(np.clip(cool, 0, 1) * 255)], -1).astype(np.uint8)
+    drop = float(H[line[0]] - H[line[-1]])
+    climb = max([0.0] + [float(F[line[k_ + 1]] - F[line[k_]]) for k_ in range(len(line) - 1)])
+    print('  the vent at drawn %.0f,%.0f: crater floor %.0f m, spill %.0f m, lake %.0f m2 at %.0f m; the flow %.0f m long, %.0f m down (worst step up %.1f m)' % (
+        vx, vz, H[cj, ci], spill, lake.sum() * LAVA_CELL ** 2, level, s[-1], drop, climb), flush=True)
+    return {'x0': x0, 'z0': z0, 'cell': LAVA_CELL, 'nx': n, 'nz': n, 'channels': ['cover', 'cooled'], 'vent_px': list(VENT_PX),
+            'vent': [round(vx, 1), round(vz, 1)], 'level': round(level, 1), 'spill': round(spill, 1),
+            'line': [[round(x0 + (p[1] + 0.5) * LAVA_CELL, 1), round(z0 + (p[0] + 0.5) * LAVA_CELL, 1)] for p in P[::4]],
+            'run_m': round(float(s[-1]), 0), 'drop_m': round(drop, 1),
+            'z': base64.b64encode(zlib.compress(b2.tobytes(), 9)).decode('ascii')}
+
+
+# ------------------------------------------------------------------------------------------------ the far land to the west
+WIDE_X0 = -345856.0             # the wide layer's new west edge: 280 cells of 128 m past the drawn bake's own (-310016)
+
+
+def extend_wide(idx, W):
+    """THE FAR LAND PAST THE DRAWN BAKE'S WIDE LAYER (its box stops at drawn x -310 km, 26 km short of the west's tiles): the
+    same 128 m heights and 256 m climate over the columns west of it, off the scale model by the bake's own drawn heights,
+    and the west's own tiles' heights and climate over the ground they cover, so a far ring and a near one are one ground.
+    Idempotent: the first run keeps the bake's own box in the index (wide.own) and its files beside (wide_*.own)"""
+    wd = idx['wide']
+    own = wd.get('own') or {'h': wd['h'], 'c': wd['c'], 'box': wd['box'], 'min': wd['min'], 'max': wd['max']}
+    ph, pc = os.path.join(GX, 'wide_h.u16'), os.path.join(GX, 'wide_clim.bin')
+    for p in (ph, pc):
+        if not wd.get('own') or not os.path.exists(p + '.own'):
+            shutil.copyfile(p, p + '.own')
+    (nx, nz), cell = own['h']['n'], own['h']['cell']
+    (cx, cz), ccell = own['c']['n'], own['c']['cell']
+    bx = own['box']
+    H0 = np.fromfile(ph + '.own', '<u2').reshape(nz, nx)
+    C0 = np.fromfile(pc + '.own', np.uint8).reshape(cz, cx, 10)
+    add = int(round((bx[0] - WIDE_X0) / cell))
+    cadd = int(round((bx[0] - WIDE_X0) / ccell))
+    assert add * cell == cadd * ccell == bx[0] - WIDE_X0
+    # the new strip and an overlap of 32 columns, eased into the bake's own over it
+    ov = 32
+    BS.real_h = SE.real_h               # as bake_tile: the averaged ground is this bake's own
+    D = SE.SEWorld(K, cell, (WIDE_X0, bx[1], bx[0] + ov * cell, bx[1] + (nz - 1) * cell))
+    D.bake()
+    HN = np.asarray(D.H, float)[:nz, :add + ov]
+    lo, hi = idx['h_range']
+    H0f = H0.astype(float) / 65535.0 * (hi - lo) + lo
+    w = np.clip((np.arange(ov) + 0.5) / ov, 0, 1)
+    H = np.concatenate([HN[:, :add], HN[:, add:add + ov] * (1 - w) + H0f[:, :ov] * w, H0f[:, ov:]], 1)
+    gx, gz = np.meshgrid(WIDE_X0 + np.arange(cadd) * ccell, bx[1] + np.arange(cz) * ccell)
+    x, z, _ = D.u_to_x(gx, gz)
+    CN = np.asarray(SE.real_clim(x, z), np.uint8).reshape(cz, cadd, 10)
+    C = np.concatenate([CN, C0], 1)
+    tile_c = {}
+    for (i, j) in SE.tiles_on_disk():
+        a0, b0 = int(math.ceil((j * TILE - bx[1]) / cell)), int(math.ceil((i * TILE - WIDE_X0) / cell))
+        a1, b1 = int(math.floor(((j + 1) * TILE - bx[1]) / cell)), int(math.floor(((i + 1) * TILE - WIDE_X0) / cell))
+        a0, b0, a1, b1 = max(a0, 0), max(b0, 0), min(a1, nz - 1), min(b1, nx + add - 1)
+        gx, gz = np.meshgrid(WIDE_X0 + np.arange(b0, b1 + 1) * cell, bx[1] + np.arange(a0, a1 + 1) * cell)
+        H[a0:a1 + 1, b0:b1 + 1] = BD.sample_grid(SE.tile_h(i, j), i * TILE, j * TILE, TCELL, gx, gz)
+        nc = int(round(TILE / CCELL)) + 1
+        c = np.frombuffer(zlib.decompress(open(os.path.join(OUT, 'tiles', 't_%d_%d_c.z' % (i, j)), 'rb').read()), np.uint8).reshape(nc, nc, 10)
+        a0, b0 = max(int(math.ceil((j * TILE - bx[1]) / ccell)), 0), max(int(math.ceil((i * TILE - WIDE_X0) / ccell)), 0)
+        a1, b1 = min(int(math.floor(((j + 1) * TILE - bx[1]) / ccell)), cz - 1), min(int(math.floor(((i + 1) * TILE - WIDE_X0) / ccell)), cx + cadd - 1)
+        ja = np.round((bx[1] + np.arange(a0, a1 + 1) * ccell - j * TILE) / CCELL).astype(int)
+        ia = np.round((WIDE_X0 + np.arange(b0, b1 + 1) * ccell - i * TILE) / CCELL).astype(int)
+        C[a0:a1 + 1, b0:b1 + 1] = c[np.ix_(ja, ia)]
+    # past the scale model's west edge (its canvas ends near drawn x -325 km) there is no map: its last column runs on, and drew
+    # straight ridges 20 km long. They ease over 6 km into a smooth upland (10 km along the edge)
+    ex, _, _ = D.u_to_x(*np.meshgrid(WIDE_X0 + np.arange(add) * cell, bx[1] + np.arange(0, nz, 8) * cell))
+    past = np.median(XG.ORIGIN_PX[0] + np.asarray(ex).reshape(-1, add) / XG.M, axis=0) < 2.0
+    if past.any():
+        ce = int(np.nonzero(past)[0].max()) + 1
+        t_ = np.clip((ce - np.arange(ce)) * cell / 6000.0, 0.0, 1.0)
+        t_ = t_ * t_ * (3.0 - 2.0 * t_)
+        H[:, :ce] = H[:, :ce] * (1.0 - t_) + ndimage.gaussian_filter1d(H[:, :ce], 80.0, axis=0, mode='nearest') * t_
+        print('  the model ends at drawn x %.0f km: %d columns past it eased' % ((WIDE_X0 + ce * cell) / 1e3, ce))
+    dj = np.abs(HN[:, add:add + ov] - H0f[:, :ov])
+    print('  the join: the two bakes differ by %.1f m (median) and %.0f m (p95) over the %d columns eased' % (np.median(dj), np.percentile(dj, 95), ov))
+    print('  the steepest 128 m step of the bake\'s own next 100 columns: %.0f m' % np.abs(np.diff(H0f[:, ov:ov + 100], axis=1)).max())
+    SE._write(ph, XG.q16(H).tobytes())
+    SE._write(pc, C.tobytes())
+    idx['wide'] = {'h': {'n': [nx + add, nz], 'cell': cell}, 'c': {'n': [cx + cadd, cz], 'cell': ccell},
+                   'box': [WIDE_X0] + bx[1:], 'min': float(H.min()), 'max': float(H.max()), 'own': own}
+    step = np.abs(np.diff(H[:, add - 2:add + ov + 2], axis=1)).max()
+    print('  the wide layer: %d columns added west (now %d x %d from drawn x %.0f km; worst step across the join %.0f m in %.0f)' % (
+        add, nx + add, nz, WIDE_X0 / 1e3, step, cell), flush=True)
 
 
 # ---------------------------------------------------------------------------------------------------------------- the merge
@@ -346,12 +572,18 @@ def merge():
     allt = idx['tile']['list']
     idx['tile']['i'] = [min(t[0] for t in allt), max(t[0] for t in allt)]
     idx['tile']['j'] = [min(t[1] for t in allt), max(t[1] for t in allt)]
+    # the SE expansion's rows by water too (an index merged before its bake named them so)
+    se_rows = [r for r in idx['lakes'] if str(r.get('id', '')).startswith('gxse.')]
+    if se_rows:
+        idx['lakes'] = [r for r in idx['lakes'] if not str(r.get('id', '')).startswith('gxse.')] + SE.water_ids(se_rows, 'gxse')
     idx['lakes'] += we['lakes']
     idx['rivers'] += we['rivers']
     idx['streams_lines'] += [{'id': r['id'], 'name': r['name'], 'w': r['w'], 'km2': 1000.0, 'river': True, 'pts': r['pts']}
                              for r in we['rivers']]
     idx[KEY] = {'from': we['from'], 'plan': we['plan'], 'tiles': added, 'regions': we['regions'],
-                'pins': we['pins'], 'water_rule': we['water_rule'], 'region_mask': we['region_mask']}
+                'pins': we['pins'], 'water_rule': we['water_rule'], 'region_mask': we['region_mask'],
+                'surface_mask': we['surface_mask'], 'lava': we['lava']}
+    extend_wide(idx, BC.world(K))
     SE._write(os.path.join(GX, 'index.json'), json.dumps(idx, ensure_ascii=False).encode('utf-8'))
     print('merged into godot/data/xanadu-drawn: %d tiles added (%d in all), %d lake rows, %d river runs' % (
         len(added), len(allt), len(we['lakes']), len(we['rivers'])), flush=True)
@@ -418,6 +650,24 @@ def check():
             continue
         hc = float(BD.sample_grid(A, i * TILE, j * TILE, TCELL, np.array([L_['x']]), np.array([L_['z']]))[0])
         bad += int(hc > L_['level'] + 2.0)
+    fam = {}
+    for L_ in idx['lakes']:
+        p_ = str(L_.get('id', '')).split('.')
+        if p_[0] in ('gxse', ID):
+            fam.setdefault('.'.join(p_[:3]), set()).add(round(L_['level'], 2))
+    many = [k for k, v in fam.items() if len(v) > 1]
+    good &= report(fam and not many, 'a lake family (the id\'s first three parts) is one water at one level, the SE\'s too', '%d families, split %s' % (len(fam), many[:4]))
+    S = we.get('surface_mask') or {}
+    good &= report(bool(S) and 0.35 < S['ice_share']['copper-glacier'] < 0.7 and 0.1 < S['ice_share']['firebliss'] < 0.4
+                   and S['ice_share']['rift'] == 0 and S['ice_share']['labyrinth'] == 0, 'the ice lies on the Copper Glacier and Firebliss\'s caps only', str(S.get('ice_share')))
+    V = we.get('lava') or {}
+    good &= report(bool(V) and V['drop_m'] > 50 and V['run_m'] > 800 and V['level'] < V['spill'], 'the one open vent\'s lake lies under its spill and its flow runs down',
+                   '%s' % {k: V.get(k) for k in ('level', 'spill', 'run_m', 'drop_m')})
+    wb = idx['wide']
+    hn = np.fromfile(os.path.join(GX, 'wide_h.u16'), '<u2')
+    west_edge = min(t[0] for t in we['tiles']) * TILE
+    good &= report(wb['box'][0] < west_edge and hn.size == wb['h']['n'][0] * wb['h']['n'][1], 'the far land reaches past the west tiles', 'from %.0f, tiles from %.0f' % (wb['box'][0], west_edge))
+    good &= report(not (wb.get('own') or wb)['box'][0] < west_edge, 'negative: the bake\'s own far land did not')
     good &= report(bad <= max(2, nl // 50), 'the expansion\'s lakes stand over their beds', '%d of %d rows over dry ground' % (bad, nl))
 
     def h_at(x, z):

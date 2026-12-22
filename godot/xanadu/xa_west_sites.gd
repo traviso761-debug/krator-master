@@ -23,6 +23,8 @@ extends Node3D
 ## Test: tests/xanadu_west_test.gd.
 
 const SiteGate := preload("res://xanadu/xa_site_gate.gd")
+const KRand := preload("res://tests/rand/krand.gd")
+const Smp := preload("res://krator/biome_testbed_sampler.gd")
 const TESTBED := "res://data/biome-testbed/"
 const BUILDERS := {
 	"rift": "res://rift/rf_station_look.gd",
@@ -218,6 +220,7 @@ func place(p_region: RefCounted, only: Array = []) -> void:
 			else:
 				stats = look.call("apply_station", sid, empty, smp, cam)
 			empty.queue_free()
+			feathered += _feather_edge(look, smp.core_box)
 			if not _first.has(path):
 				_first[path] = look
 			looks[key] = look
@@ -226,6 +229,69 @@ func place(p_region: RefCounted, only: Array = []) -> void:
 			placed["stations"] += 1
 			placed[kit] += 1
 	set_process(true)
+
+
+## A STATION'S PLANTS THIN OUT AT ITS PAGE'S EDGE (the first shots, 2026-12-22: each ended on a straight line). The builders
+## scatter to their page box's edge; on the open ground the outer EDGE_BAND of it loses instances, more toward the edge and
+## all of them at the corners (the box's edge drawn as a rounded one, wavering). By the instance's place, so a tree's trunk and
+## crown, two MultiMeshes at one point, go or stay together. Only scatters (EDGE_MIN instances and more reaching into the
+## band); an instance dropped is scaled to nothing where it stood. Returns how many
+const EDGE_BAND := 0.34               # of the box's half width
+const EDGE_MIN := 24
+var feathered := 0
+
+
+static func edge_keep(box: Vector4, x: float, z: float) -> float:
+	var hx := maxf((box.z - box.x) * 0.5, 1.0)
+	var hz := maxf((box.w - box.y) * 0.5, 1.0)
+	var qx := absf(x - (box.x + box.z) * 0.5) / hx
+	var qz := absf(z - (box.y + box.w) * 0.5) / hz
+	# a superellipse's radius: 1 on the middle of a side, past 1 toward a corner; its line wavers by a slow field
+	var r := pow(pow(qx, 4.0) + pow(qz, 4.0), 0.25) + (Smp.vnoise2(x / 70.0, z / 70.0, 2213) - 0.5) * 0.22
+	return 1.0 - smoothstep(1.0 - EDGE_BAND, 1.0, r)
+
+
+func _feather_edge(look: Node3D, box: Vector4) -> int:
+	var cut := 0
+	for n: Node in look.find_children("*", "MultiMeshInstance3D", true, false):
+		var mmi := n as MultiMeshInstance3D
+		var mm := mmi.multimesh
+		if mm == null or mm.instance_count < EDGE_MIN or mm.transform_format != MultiMesh.TRANSFORM_3D:
+			continue
+		var buf := mm.buffer
+		var stride := 12 + (4 if mm.use_colors else 0) + (4 if mm.use_custom_data else 0)
+		if buf.size() != mm.instance_count * stride:
+			continue
+		# the node's frame in the look's
+		var xf := Transform3D.IDENTITY
+		var p: Node = mmi
+		while p != look and p is Node3D:
+			xf = (p as Node3D).transform * xf
+			p = p.get_parent()
+		var hit := 0
+		for i in mm.instance_count:
+			var o := i * stride
+			var q := xf * Vector3(buf[o + 3], buf[o + 7], buf[o + 11])
+			var k := edge_keep(box, q.x, q.z)
+			if k >= 1.0 or KRand.unit(KRand.cell(2217, int(round(q.x * 4.0)), int(round(q.z * 4.0)))) < k:
+				continue
+			for e: int in [0, 1, 2, 4, 5, 6, 8, 9, 10]:
+				buf[o + e] = 0.0
+			hit += 1
+		if hit > 0:
+			mm.buffer = buf
+			mmi.set_meta("feathered", hit)
+			cut += hit
+	return cut
+
+
+## the Rift's own flora as its station's builder made and dressed it: {protos, by_species}, for the open country between the
+## stations (xanadu/xa_flora.gd lend_rift); {} where no Rift station was built
+func rift_library() -> Dictionary:
+	var look: Variant = _first.get(BUILDERS["rift"])
+	if look == null or not ("_flora_protos" in look) or (look.get("_flora_protos") as Dictionary).is_empty():
+		return {}
+	return {"protos": look.get("_flora_protos"), "by_species": look.get("_flora_by_species")}
 
 
 ## the builder's shared assets from its first look (the flora prototypes, the texture cache), where the builder keeps them

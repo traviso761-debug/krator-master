@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """THE WEST EXPANSION'S SHOT BATCH (PLAN-WEST-EXPANSION.md section 6): for each of the five areas an overview, a ground
 view at one of its stations and (but the Copper Glacier, which has none) a wildflower close-up on gentle open ground of the
-region, plus a second rim close-up (its drifts are of two kinds). Writes a --shot-batch JSON for xanadu_open.tscn.
+region, plus a second rim close-up (its drifts are of two kinds); then the vent (its cone, its flow, the flow at dusk), the
+ice from above, a lake's shore and the far land past the west edge. `--only=<part>,<part>` keeps the shots so named. Writes a --shot-batch JSON for xanadu_open.tscn.
 
     python openworld/xanadu-sphere/tools/west_shot_jobs.py <out dir>      writes <out dir>/jobs.json, shots to <out dir>/*.png
     <godot> --path godot res://xanadu_open.tscn -- --drawn --start=-22243,-6921 --shot-batch=<out dir>/jobs.json
@@ -122,6 +123,45 @@ def main(argv):
                         {'out': '%s/%s_4_meadow.png' % (out, area), 'hour': HOUR, 'wait': 120,
                          'eye_agl': [mx - 45.0, 14.0, mz + 60.0], 'at_agl': [mx, 0.5, mz]})   # the first stood inside a fir
             print('%s: meadow at scene %.0f, %.0f (worst slope %.0f deg)' % (area, mx, mz, m[0]))
+    # the Copper-Fissure Vent (the bake's lava record)
+    V = we['lava']
+    vx, vz = V['vent']
+    ln = V['line']
+    mx, mz = ln[len(ln) // 2]
+    fx, fz = ln[-1]
+    for nm, hour, ex, ez, up, ax, az in (
+            ('vent_1_cone', HOUR, vx + (mx - vx) * 3.2, vz + (mz - vz) * 3.2 + 900.0, 520.0, vx, vz),
+            ('vent_2_flow', HOUR, mx + 150.0, mz + 230.0, 60.0, mx, mz),
+            ('vent_3_night', 21, vx + (mx - vx) * 2.4, vz + (mz - vz) * 2.4 + 700.0, 380.0, (vx + fx) / 2, (vz + fz) / 2),
+            ('vent_4_lake', HOUR, vx + 170.0, vz + 170.0, 90.0, vx, vz)):
+        jobs.append({'out': '%s/%s.png' % (out, nm), 'hour': hour, 'wait': 120,
+                     'eye_agl': [ex - SEAT[0], up, ez - SEAT[1]], 'at_agl': [ax - SEAT[0], 4.0, az - SEAT[1]]})
+    # the ice: the deepest of the mask on the Copper Glacier, from 700 m up
+    S = we['surface_mask']
+    ice = np.frombuffer(zlib.decompress(base64.b64decode(S['z'])), np.uint8).reshape(S['nz'], S['nx'], 3)[..., 1]
+    gx, gz = we['pins']['station:copperglacier:icefield']['drawn']
+    jobs.append({'out': out + '/ice_1_field.png', 'hour': HOUR, 'wait': 120,
+                 'eye_agl': [gx - SEAT[0] + 2600.0, 900.0, gz - SEAT[1] + 2600.0], 'at_agl': [gx - SEAT[0], 20.0, gz - SEAT[1]]})
+    # a lake's shore: a west water of 0.3 to 2 km2
+    fam = {}
+    for L in idx['lakes']:
+        if str(L['id']).startswith('gxw.'):
+            fam.setdefault('.'.join(L['id'].split('.')[:3]), []).append(L)
+    size = {k: sum((L['box'][2] - L['box'][0]) * (L['box'][3] - L['box'][1]) for L in v) for k, v in fam.items()}
+    for q, k in enumerate(sorted((k for k in fam if 3e5 < size[k] < 2e6), key=lambda k: -size[k])[:1] + [max(size, key=size.get)]):
+        b = np.array([L['box'] for L in fam[k]])
+        x0, z0, x1, z1 = b[:, 0].min(), b[:, 1].min(), b[:, 2].max(), b[:, 3].max()
+        cx, cz, r = (x0 + x1) / 2, (z0 + z1) / 2, min(max(x1 - x0, z1 - z0), 3000.0)
+        print('lake view %d: %s, %.2f km2' % (q + 1, k, size[k] / 1e6))
+        jobs.append({'out': '%s/lake_%d.png' % (out, q + 1), 'hour': HOUR, 'wait': 120,
+                     'eye_agl': [cx - SEAT[0], r * 0.55, cz + r * 0.8 - SEAT[1]], 'at_agl': [cx - SEAT[0], 0.0, cz - SEAT[1]]})
+    # the far land from Firebliss's west tiles
+    x, z = -334000.0, -100000.0
+    jobs.append({'out': out + '/far_west.png', 'hour': HOUR, 'wait': 120,
+                 'eye_agl': [x + 9000.0 - SEAT[0], 1200.0, z - SEAT[1]], 'at_agl': [x - 6000.0 - SEAT[0], 0.0, z - SEAT[1]]})
+    only = [a[7:].split(',') for a in argv if a.startswith('--only=')]
+    if only:
+        jobs = [j for j in jobs if any(o in j['out'].rsplit('/', 1)[1] for o in only[0])]
     with open(out + '/jobs.json', 'w', encoding='utf-8', newline='\n') as f:
         json.dump(jobs, f, indent=1)
     print('wrote %s/jobs.json: %d shots' % (out, len(jobs)))

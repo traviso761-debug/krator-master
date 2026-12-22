@@ -3142,10 +3142,12 @@ func _ensure_wildflowers() -> void:
 			if w_se > 0.0 and u < w_se:
 				return "meadow"
 		if we_on:
-			# the region's edge wavers by a hashed 200 m; the rim's drifts (alien or meadow) are 36 m cells
-			var jx := (KRand.unit(KRand.cell(4513, int(floor(x / 24.0)), int(floor(z / 24.0)))) - 0.5) * 400.0
-			var jz := (KRand.unit(KRand.cell(4517, int(floor(x / 24.0)), int(floor(z / 24.0)))) - 0.5) * 400.0
-			var pw := XaWest.palette_at(sp.x + jx, sp.y + jz, KRand.unit(KRand.cell(4519, int(floor(x / 36.0)), int(floor(z / 36.0)))))
+			# the region's edge wavers by a smooth 200 m and dithers over 60 m, flower by flower; the rim's drifts (alien or
+			# meadow) are a smooth field's two halves, 50 m or so across, their border dithered (hashed 24 m and 36 m squares of
+			# each drew carpets with straight edges and, from afar, small rectangles: the first shots, 2026-12-22)
+			var jx := (Smp.vnoise2(x / 90.0, z / 90.0, 4513) - 0.5) * 400.0 + (u - 0.5) * 60.0
+			var jz := (Smp.vnoise2(x / 90.0, z / 90.0, 4517) - 0.5) * 400.0 + (KRand.unit(KRand.cell(7927, int(floor(x * 1.7)), int(floor(z * 1.7)))) - 0.5) * 60.0
+			var pw := XaWest.palette_at(sp.x + jx, sp.y + jz, Smp.vnoise2(x / 50.0, z / 50.0, 4519) + (u - 0.5) * 0.12)
 			if pw != "":
 				return pw
 		return xa_pal if xa_on else ""
@@ -3154,6 +3156,8 @@ func _ensure_wildflowers() -> void:
 		if not (g.call("lake_at", x, z) as Dictionary).is_empty():
 			return true
 		if float(g.call("wet_at", x, z)) > 0.94:
+			return true
+		if we_on and _west_barren(x, z):
 			return true
 		if _in_house(x, z, 0.0):
 			return true
@@ -3216,7 +3220,7 @@ func loading() -> bool:
 
 ## the plants round the eye are not standing yet: the library reading, a lattice computing, or the eye moved off the last one
 func stale() -> bool:
-	return loading() or _task != -1 or _oh_task != -1 or (lib_ok and (_centre.x == INF or _eye().distance_to(_centre) > XMOVE))
+	return loading() or _task != -1 or _oh_task != -1 or not _rift_lend.is_empty() or (lib_ok and (_centre.x == INF or _eye().distance_to(_centre) > XMOVE))
 
 
 ## no lattice while the library reads (it would place from no species and stand as the eye's: the first shot of a batch drew
@@ -3438,6 +3442,116 @@ func _gh_cluster(x: float, z: float, y: float, u: float, u2: float, Z: Dictionar
 	return sp if by_species.has(sp) else "?"
 
 
+## THE WEST EXPANSION (xanadu/xa_west.gd; openworld/xanadu-sphere/PLAN-WEST-EXPANSION.md): nothing grows on its ice or its lava;
+## in the Rift the open country grows the Rift's own plants (rift/rf_alien_flora.gd, as the stations' builder made and dressed
+## them, lent by xanadu_open.gd), none of the old world's: the hot floor's guild at 19 C mean and over, the sky-islands'
+## in the cool, the frost barrels over the trees. The rim keeps the climate's plants, a share of them the Rift's near its
+## brink. "?" leaves the point to the climate: every region but these, and the whole world without the expansion
+const RIFT_FLOOR := ["lacecap_pagoda", "abyssal_frill_column", "maw_trumpet_colony", "reef_chimney_coral"]
+const RIFT_CLOUD := ["cloud_beard_lantern", "mantle_hood_palm", "glass_comb_frill", "horst_table_pine"]
+const RIFT_MAX_SLOPE := 0.42
+var rift_stats := {}                 # what was lent: {protos, species}
+var _rift_lend := {}                 # waiting to join between lattices
+var _west_state := -1                # -1 not asked, 0 no expansion, 1 on
+
+
+func _west_on() -> bool:
+	if _west_state < 0:
+		_west_state = 1 if region != null and region.get("idx") is Dictionary and (region.get("idx") as Dictionary).has("west_expansion") \
+			and OS.get_environment("KRATOR_XA_SKIP").split(",", false).has("west") == false and XaWest.load_mask(region.get("idx")) else 0
+	return _west_state == 1
+
+
+func _west_barren(x: float, z: float) -> bool:
+	if not _west_on():
+		return false
+	var sp: Vector2 = region.call("scene_to_sphere", x, z)
+	return XaWest.barren(sp.x, sp.y)
+
+
+## the Rift's share of the open country at a scene point: 1 in it, a third on its rim, 0 elsewhere; its edge wavers
+func _rift_w(x: float, z: float) -> float:
+	var sp: Vector2 = region.call("scene_to_sphere", x, z)
+	var jx := (Smp.vnoise2(x / 90.0, z / 90.0, 4513) - 0.5) * 400.0
+	var jz := (Smp.vnoise2(x / 90.0, z / 90.0, 4517) - 0.5) * 400.0
+	match XaWest.code_at(sp.x + jx, sp.y + jz):
+		XaWest.RIFT:
+			return 1.0
+		XaWest.RIM:
+			return 0.34
+	return 0.0
+
+
+func _west_tree(x: float, z: float, u: float, u2: float, Z: Dictionary) -> String:
+	if not _west_on():
+		return "?"
+	if _west_barren(x, z):
+		return ""
+	if rift_stats.is_empty():
+		return "?"
+	var w := _rift_w(x, z)
+	var hw := KRand.cell(SEED + 1321, int(floor(x / 3.0)), int(floor(z / 3.0)))
+	if w <= 0.0 or KRand.unit(hw) >= w:
+		return "?"
+	if float(Z["sl"]) > RIFT_MAX_SLOPE:
+		return ""
+	var temp := float(Z.get("temp", 15.0))
+	var grove := smoothstep(0.30, 0.72, Smp.vnoise2(x / 120.0, z / 120.0, 1327))
+	var p := lerpf(0.04, 0.30, grove) * smoothstep(3.0, 8.0, temp) * lerpf(0.45, 1.0, smoothstep(350.0, 900.0, float(Z.get("rain", 800.0))))
+	if u > p:
+		return ""
+	var hot := temp + (KRand.unit(KRand.mix32(hw + 3)) - 0.5) * 2.0 > 19.0
+	var pool: Array = RIFT_FLOOR if hot else RIFT_CLOUD
+	# a stand is mostly of one kind (a 160 m field), the rest mixed in
+	var k := Smp.vnoise2(x / 160.0, z / 160.0, 1361) if u2 < 0.65 else KRand.unit(KRand.mix32(hw + 2))
+	var sp := str(pool[clampi(int(k * 4.0), 0, 3)])
+	return sp if by_species.has(sp) else ""
+
+
+func _west_cluster(x: float, z: float, u: float, u2: float, Z: Dictionary) -> String:
+	if not _west_on():
+		return "?"
+	if _west_barren(x, z):
+		return ""
+	if rift_stats.is_empty():
+		return "?"
+	var w := _rift_w(x, z)
+	var hc := KRand.cell(SEED + 1323, int(floor(x / 2.0)), int(floor(z / 2.0)))
+	if w <= 0.0 or KRand.unit(hc) >= w:
+		return "?"
+	if float(Z["sl"]) > 0.6:
+		return ""
+	var temp := float(Z.get("temp", 15.0))
+	var patch := smoothstep(0.34, 0.70, Smp.vnoise2(x / 38.0, z / 38.0, 1367))
+	if u > lerpf(0.05, 0.30, patch) * smoothstep(-6.0, 4.0, temp):
+		return ""
+	var sp := "rf_crown_barrel"
+	if temp > 19.0:
+		sp = "rf_blade_pear" if float(Z.get("rain", 800.0)) < 550.0 else ("rf_thornwhip_aroid" if u2 < 0.5 else "rf_slime_spore_mat")
+	elif temp > 7.0:
+		sp = "rf_cloud_mist_fern" if u2 < 0.7 else "rf_crown_barrel"
+	return sp if by_species.has(sp) else ""
+
+
+## the Rift's built and dressed library {protos, by_species} joins the placer, between lattices (_process_parts)
+func lend_rift(lib: Dictionary) -> int:
+	if lib.is_empty() or not _west_on():
+		return 0
+	_rift_lend = lib
+	return (lib["protos"] as Dictionary).size()
+
+
+func _merge_rift() -> void:
+	var P: Dictionary = _rift_lend["protos"]
+	var B: Dictionary = _rift_lend["by_species"]
+	protos.merge(P, false)
+	by_species.merge(B, false)
+	rift_stats = {"protos": P.size(), "species": B.size()}
+	_rift_lend = {}
+	_centre = Vector2(INF, INF)
+	print("xa_flora: the Rift's own flora lent by its stations: %d prototypes, %d species" % [rift_stats["protos"], rift_stats["species"]])
+
+
 ## OIDONG VALLEY AND THE HIGH RIFT (xa_oh.gd): inside their dithered weight, their nearest station's trees (none on the treeless
 ## passes and the Wedge, the woody ones under the treeline), its floor by the same; "?" leaves the point to Xanadu's
 func _oh_tree(x: float, z: float, y: float, u: float, u2: float, Z: Dictionary) -> String:
@@ -3552,6 +3666,9 @@ func _tree_species(x: float, z: float, y: float, u: float, u2: float) -> String:
 	var sl: float = Z["sl"]
 	if sl > 0.75 or float(Z["wet"]) > 0.985:
 		return ""
+	var wt := _west_tree(x, z, u, u2, Z)
+	if wt != "?":
+		return wt
 	var gt := _gh_tree(x, z, y, u, u2, Z)
 	if gt != "?":
 		return gt
@@ -3732,6 +3849,9 @@ func _cluster_species(x: float, z: float, y: float, u: float, u2: float) -> Stri
 	var sl := float(Z["sl"])
 	if sl > 0.8 or float(Z["wet"]) > 0.985:
 		return base
+	var wc := _west_cluster(x, z, u, u2, Z)
+	if wc != "?":
+		return wc
 	var gc := _gh_cluster(x, z, y, u, u2, Z)
 	if gc != "?":
 		return gc
@@ -4363,6 +4483,8 @@ func _process_parts() -> void:
 		return
 	if _oh_task != -1 and WorkerThreadPool.is_task_completed(_oh_task):
 		_merge_oh()
+	if not _rift_lend.is_empty() and lib_ok:
+		_merge_rift()
 	if cam == null or region == null or not lib_ok:
 		return
 	var c := _eye()

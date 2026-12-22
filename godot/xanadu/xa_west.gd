@@ -23,6 +23,12 @@ static var _nx := 0
 static var _nz := 0
 static var _codes := PackedByteArray()
 static var _names: Array = []
+# the surface (the bake's surface_mask: rock, ice, copper, a byte each a 128 m cell) and the vent's lava (cover, cooled; 8 m)
+static var surf: Image = null
+static var lava: Image = null
+static var _surf_o := Vector3.ZERO      # x0, z0, cell, sphere frame
+static var _lava_o := Vector3.ZERO
+static var lava_rec := {}
 
 
 static func load_mask(idx: Dictionary) -> bool:
@@ -40,12 +46,83 @@ static func load_mask(idx: Dictionary) -> bool:
 	_names = M["codes"]
 	_codes = Marshalls.base64_to_raw(str(M["z"])).decompress(_nx * _nz, FileAccess.COMPRESSION_DEFLATE)
 	_ok = _codes.size() == _nx * _nz
+	var we: Dictionary = idx.get("west_expansion", {})
+	var S: Dictionary = we.get("surface_mask", {})
+	if _ok and not S.is_empty():
+		var sb := Marshalls.base64_to_raw(str(S["z"])).decompress(int(S["nx"]) * int(S["nz"]) * 3, FileAccess.COMPRESSION_DEFLATE)
+		surf = Image.create_from_data(int(S["nx"]), int(S["nz"]), false, Image.FORMAT_RGB8, sb)
+		_surf_o = Vector3(float(S["x0"]), float(S["z0"]), float(S["cell"]))
+	var V: Dictionary = we.get("lava", {})
+	if _ok and not V.is_empty():
+		var vb := Marshalls.base64_to_raw(str(V["z"])).decompress(int(V["nx"]) * int(V["nz"]) * 2, FileAccess.COMPRESSION_DEFLATE)
+		lava = Image.create_from_data(int(V["nx"]), int(V["nz"]), false, Image.FORMAT_RG8, vb)
+		_lava_o = Vector3(float(V["x0"]), float(V["z0"]), float(V["cell"]))
+		lava_rec = V
 	return _ok
+
+
+## an image's value at a sphere point, bilinear between cell centres (black outside)
+static func _tap(im: Image, o: Vector3, sx: float, sz: float) -> Color:
+	if im == null:
+		return Color(0, 0, 0)
+	var fx := (sx - o.x) / o.z - 0.5
+	var fz := (sz - o.y) / o.z - 0.5
+	var w := im.get_width()
+	var h := im.get_height()
+	if fx < -0.5 or fz < -0.5 or fx > float(w) - 0.5 or fz > float(h) - 0.5:
+		return Color(0, 0, 0)
+	var i := clampi(int(floor(fx)), 0, w - 2)
+	var j := clampi(int(floor(fz)), 0, h - 2)
+	var tx := clampf(fx - float(i), 0.0, 1.0)
+	var tz := clampf(fz - float(j), 0.0, 1.0)
+	return im.get_pixel(i, j).lerp(im.get_pixel(i + 1, j), tx).lerp(im.get_pixel(i, j + 1).lerp(im.get_pixel(i + 1, j + 1), tx), tz)
+
+
+## r the bare-rock country, g the ice, b the copper country (0..1)
+static func surface_at(sx: float, sz: float) -> Color:
+	return _tap(surf, _surf_o, sx, sz)
+
+
+## r the melt's cover, g how far it has crusted
+static func lava_at(sx: float, sz: float) -> Color:
+	return _tap(lava, _lava_o, sx, sz)
+
+
+## ground nothing grows on: the ice (from its ragged margin in) and the lava with its hot verge
+static func barren(sx: float, sz: float) -> bool:
+	return surface_at(sx, sz).g > 0.34 or lava_at(sx, sz).r > 0.03
+
+
+## the lava's box, sphere frame (empty without it)
+static func lava_box() -> Rect2:
+	return Rect2(_lava_o.x, _lava_o.y, float(lava.get_width()) * _lava_o.z, float(lava.get_height()) * _lava_o.z) if lava != null else Rect2()
+
+
+## the ground's material given the masks (es_ground.gdshader west_*); off the region's scene offset
+static func bind(m: ShaderMaterial, off: Vector2) -> bool:
+	if m == null or surf == null:
+		return false
+	m.set_shader_parameter("west_mask", ImageTexture.create_from_image(surf))
+	m.set_shader_parameter("west_box", _box_of(surf, _surf_o, off))
+	if lava != null:
+		m.set_shader_parameter("west_lava", ImageTexture.create_from_image(lava))
+		m.set_shader_parameter("west_lava_box", _box_of(lava, _lava_o, off))
+	else:
+		m.set_shader_parameter("west_lava_box", Vector4(1.0e9, 1.0e9, 1.0e9 + 1.0, 1.0e9 + 1.0))
+	m.set_shader_parameter("west_on", 1.0)
+	return true
+
+
+static func _box_of(im: Image, o: Vector3, off: Vector2) -> Vector4:
+	return Vector4(o.x - off.x, o.y - off.y, o.x + float(im.get_width()) * o.z - off.x, o.y + float(im.get_height()) * o.z - off.y)
 
 
 static func reset() -> void:
 	_tried = false
 	_ok = false
+	surf = null
+	lava = null
+	lava_rec = {}
 
 
 ## the mask's box, sphere frame: Rect2 (empty without the mask)

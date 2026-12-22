@@ -246,6 +246,10 @@ func rocks_for(c: Vector2i) -> Array:
 			stats["rejected_steep"] += 1
 			continue
 		# talus where the ground slopes (12 deg and more), erratics on the gentle ground
+		var spq: Vector2 = region.call("scene_to_sphere", x, z)
+		if XaWest.lava_at(spq.x, spq.y).r > 0.03:
+			stats["rejected_lava"] = int(stats.get("rejected_lava", 0)) + 1
+			continue
 		var share: float = float(K[2]) * smoothstep(8.0, 16.0, sl) + float(K[3]) * (1.0 - smoothstep(8.0, 16.0, sl))
 		if u > share:
 			continue
