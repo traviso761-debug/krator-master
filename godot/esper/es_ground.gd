@@ -5,7 +5,8 @@ extends RefCounted
 ##   mid  32 m cells, +-6,400 m  (the valley, the weir, the tracks out)  collision: HeightMapShape3D
 ##   far   2 km cells, +-80 km   (the region's own height.png)            no collision
 ## Each ring skips the cells the finer ring covers and hangs an 8 m skirt round its own edge, so the seams never open.
-## The river (the Bruk cedra) and the leat are ribbons on res://shaders/water_flow.gdshader with the current in CUSTOM0.
+## The river (the Bruk cedra) and the leat lie in beds of their own: finer cells in place of the rings' own along them
+## (channels.json, channels.bin: settlements/esper/tools/bake_water.py; THE BEDS OF RUNNING WATER below). They are ribbons on res://shaders/water_flow.gdshader with the current in CUSTOM0.
 ## The frame: metres east (x) and south (z) of the pin (px 1037,1085), y metres above sea level. Godot's -Z is north.
 
 const DATA := "res://data/esper/"
@@ -86,6 +87,20 @@ var water_slope_run := 0.0
 var water_foam := {}
 ## the flow bake's white water round what breaks the surface, at its strongest (KWaterBake.flow_texture pillow)
 var water_pillow := 0.7
+## THE BEDS OF RUNNING WATER (2026-12-22; a site with a channels.json, Esper's alone so far): a river narrower than a ring's
+## cell has no bed in that ring, so its water hung in the air or lay in the ground. Along such water the ring's cells are left out,
+## and finer ones with the bed cut into them drawn, stood on and answered by height_at in their place.
+##   beds_mid    mid cell (j * n_mid + i) -> its first vertex: 9 x 9 of them, 4 m apart
+##   beds_fine   4 m cell (j * BED_N + i, from the mid grid's corner) -> Vector2i(its cells a side, its first vertex)
+const BED_N := 4096
+const MID_DROP := -0.3        # the mid ring is drawn this much under the near one (_build_ring), and what lies on it with it
+var beds: Dictionary = {}     # channels.json
+var beds_mid := {}
+var beds_fine := {}
+var bed_h := PackedFloat32Array()
+var bed_gx := PackedFloat32Array()
+var bed_gz := PackedFloat32Array()
+var bed_wet := PackedByteArray()
 ## the ribbons wear KWaterBake's clear look (the bed seen through them, caustics) where a region sets it
 var water_clear := false
 
@@ -135,6 +150,7 @@ func load_data() -> bool:
 		site_px = Vector2(float((meta["px"] as Array)[0]), float((meta["px"] as Array)[1]))
 	leat = (meta["leat"] as Dictionary)["pts"] as Array if meta.has("leat") else []
 	river = (meta["river"] as Dictionary)["pts"] as Array if meta.has("river") else []
+	_load_beds()
 	if meta.get("region") is String:
 		region_dir = str(meta["region"])
 	if meta.get("layers") is Dictionary:
@@ -264,6 +280,13 @@ func far_at(x: float, z: float) -> float:
 
 ## how wet the ground is (0..1), from the bake's grids (within 70 m of the river or 9 m of the leat), nearest cell
 func wet_at(x: float, z: float) -> float:
+	if not beds_fine.is_empty():
+		var F: Variant = beds_fine.get(int(floor((z + h_mid) * 0.25)) * BED_N + int(floor((x + h_mid) * 0.25)))
+		if F != null:
+			var f: Vector2i = F
+			var u := roundi(fposmod((x + h_mid) * 0.25, 1.0) * f.x)
+			var v := roundi(fposmod((z + h_mid) * 0.25, 1.0) * f.x)
+			return bed_wet[f.y + v * (f.x + 1) + u] / 255.0
 	if not near_wet.is_empty() and absf(x) < h_near and absf(z) < h_near:
 		return near_wet[clampi(int(round((z + h_near) / c_near)), 0, n_near - 1) * n_near + clampi(int(round((x + h_near) / c_near)), 0, n_near - 1)] / 255.0
 	if not mid_wet.is_empty() and absf(x) < h_mid and absf(z) < h_mid:
@@ -282,11 +305,279 @@ func crust_at(x: float, z: float) -> float:
 
 ## the ground's height anywhere: near, then mid, then the wide ring where the site has one, then the region's far land
 func height_at(x: float, z: float) -> float:
+	if not beds_fine.is_empty():
+		var bh := _bed_at(x, z)
+		if bh > -INF:
+			return bh
 	if absf(x) < h_near - c_near and absf(z) < h_near - c_near:
 		return _grid(near, n_near, c_near, h_near, x, z)
 	if absf(x) < h_mid - c_mid and absf(z) < h_mid - c_mid:
 		return _grid(mid, n_mid, c_mid, h_mid, x, z)
 	return _wide_at(x, z)
+
+
+# ------------------------------------------------------------------------------------------- the beds of running water
+func _load_beds() -> void:
+	if not FileAccess.file_exists(data_dir + "channels.json"):
+		return
+	var doc: Variant = JSON.parse_string(FileAccess.get_file_as_string(data_dir + "channels.json"))
+	if not (doc is Dictionary):
+		push_error("es_ground: channels.json will not load")
+		return
+	var d: Dictionary = doc
+	var b := FileAccess.get_file_as_bytes(data_dir + str(d["file"]))
+	var nm := int(d["mid"])
+	var nf := int(d["fine"])
+	var nv := int(d["verts"])
+	var o_f := nm * 8
+	var o_v := o_f + nf * 12
+	if b.size() != o_v + nv * 13 or not is_equal_approx(c_near, 4.0) or not is_equal_approx(c_mid, 32.0):
+		push_error("es_ground: channels.bin does not match channels.json, or the site's grids")
+		return
+	beds = d
+	var ij := b.slice(0, o_f).to_int32_array()
+	var ijs := b.slice(o_f, o_v).to_int32_array()
+	var at := 0
+	for k in range(nm):
+		beds_mid[ij[k * 2 + 1] * n_mid + ij[k * 2]] = at
+		at += 81
+	for k in range(nf):
+		var s := ijs[k * 3 + 2]
+		beds_fine[ijs[k * 3 + 1] * BED_N + ijs[k * 3]] = Vector2i(s, at)
+		at += (s + 1) * (s + 1)
+	bed_h = b.slice(o_v, o_v + nv * 4).to_float32_array()
+	bed_gx = b.slice(o_v + nv * 4, o_v + nv * 8).to_float32_array()
+	bed_gz = b.slice(o_v + nv * 8, o_v + nv * 12).to_float32_array()
+	bed_wet = b.slice(o_v + nv * 12)
+	# the water's own lines, on the ground as it is drawn there (meta keeps the first ones: the town was laid out by them)
+	for nmv: String in ["river", "leat"]:
+		if d.has(nmv):
+			set(nmv, (d[nmv] as Dictionary)["pts"] as Array)
+
+
+## the ground where a bed's cells stand in for the rings' own, -INF elsewhere
+func _bed_at(x: float, z: float) -> float:
+	var fx := (x + h_mid) * 0.25
+	var fz := (z + h_mid) * 0.25
+	var i := int(floor(fx))
+	var j := int(floor(fz))
+	var F: Variant = beds_fine.get(j * BED_N + i)
+	if F != null:
+		var f: Vector2i = F
+		return _bed_bil(f.y, f.x + 1, (fx - i) * f.x, (fz - j) * f.x)
+	if absf(x) < h_near and absf(z) < h_near:
+		return -INF
+	var mi := i >> 3
+	var mj := j >> 3
+	if mi < 0 or mi >= n_mid:
+		return -INF
+	var M: Variant = beds_mid.get(mj * n_mid + mi)
+	if M == null:
+		return -INF
+	return _bed_bil(int(M), 9, fx - mi * 8, fz - mj * 8)
+
+
+func _bed_bil(o: int, w: int, u: float, v: float) -> float:
+	var i := clampi(int(u), 0, w - 2)
+	var j := clampi(int(v), 0, w - 2)
+	var k := o + j * w + i
+	return lerpf(lerpf(bed_h[k], bed_h[k + 1], u - i), lerpf(bed_h[k + w], bed_h[k + w + 1], u - i), v - j)
+
+
+## whether a ring (near, else mid) leaves its cell (i, j) to a bed's cells
+func _bed_cell(near_ring: bool, i: int, j: int) -> bool:
+	if near_ring:
+		var o := int((h_mid - h_near) * 0.25)
+		return beds_fine.has((j + o) * BED_N + i + o)
+	return beds_mid.has(j * n_mid + i)
+
+
+## the beds' cells drawn, a mesh every 512 m, and stood on (their own mesh as the collision); the ring's other cells that touch
+## the grid points sunk under them (_bed_sunk) are stood on too
+func _build_beds(parent: Node3D, col: Node3D) -> void:
+	var groups := {}
+	var near_n := int(beds["near"])
+	var c0 := int((h_near + h_mid) * 0.25)      # the near ring's square on the 4 m lattice: from n0 up to c0
+	var n0 := int((h_mid - h_near) * 0.25)
+	var seen := 0
+	for key: int in beds_fine:
+		var f: Vector2i = beds_fine[key]
+		var i := key % BED_N
+		var j := key / BED_N
+		_bed_group(groups, seen < near_n, i, j).append(Vector4i(i, j, f.x, f.y))
+		seen += 1
+	for key: int in beds_mid:
+		var i0 := (key % n_mid) * 8
+		var j0 := (key / n_mid) * 8
+		var o: int = beds_mid[key]
+		for b in range(8):
+			for a in range(8):
+				var i := i0 + a
+				var j := j0 + b
+				if beds_fine.has(j * BED_N + i) or (i >= n0 and i < c0 and j >= n0 and j < c0):
+					continue
+				# (a plain 4 m cell of the mid cell's own 9 x 9: marked by a negative side)
+				_bed_group(groups, false, i, j).append(Vector4i(i, j, -1, o + b * 9 + a))
+	for gk: Vector3i in groups:
+		var is_near := gk.z == 1
+		var mesh := _bed_mesh(groups[gk], is_near, n0, c0)
+		var mi := MeshInstance3D.new()
+		mi.name = "Bed%s_%d_%d" % ["Near" if is_near else "Mid", gk.x, gk.y]
+		mi.mesh = mesh
+		mi.material_override = mat_ground
+		mi.position.y = 0.0 if is_near else MID_DROP
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		parent.add_child(mi)
+		stats["ground_chunks"] += 1
+		_bed_body(col, String(mi.name), mesh.create_trimesh_shape(), 0.0 if is_near else -0.35)
+	_bed_body(col, "BedRimNear", _bed_rim(true), 0.0)
+	_bed_body(col, "BedRimMid", _bed_rim(false), -0.35)
+
+
+func _bed_group(groups: Dictionary, is_near: bool, i: int, j: int) -> Array:
+	var k := Vector3i(i >> 7, j >> 7, 1 if is_near else 0)
+	if not groups.has(k):
+		groups[k] = []
+	return groups[k]
+
+
+func _bed_body(col: Node3D, nm: String, shape: Shape3D, y: float) -> void:
+	if shape == null:
+		return
+	var body := StaticBody3D.new()
+	body.name = nm
+	body.position.y = y
+	var cs := CollisionShape3D.new()
+	cs.shape = shape
+	body.add_child(cs)
+	col.add_child(body)
+
+
+func _bed_mesh(cells: Array, is_near: bool, n0: int, c0: int) -> ArrayMesh:
+	var V := PackedVector3Array()
+	var N := PackedVector3Array()
+	var C := PackedColorArray()
+	var I := PackedInt32Array()
+	var ring_k := 0.0 if is_near else 0.5
+	for c: Vector4i in cells:
+		var s := maxi(c.z, 1)
+		var w := s + 1 if c.z > 0 else 9          # the vertices a row in bed_h
+		var step := 4.0 / s
+		var x0 := -h_mid + c.x * 4.0
+		var z0 := -h_mid + c.y * 4.0
+		var v0 := V.size()
+		for b in range(s + 1):
+			for a in range(s + 1):
+				var k := c.w + b * w + a
+				var nrm := Vector3(-bed_gx[k], 1.0, -bed_gz[k]).normalized()
+				V.append(Vector3(x0 + a * step, bed_h[k], z0 + b * step))
+				N.append(nrm)
+				C.append(Color(bed_wet[k] / 255.0, clampf((nrm.y - 0.95) / 0.045, 0.0, 1.0), ring_k, 1.0))
+		for b in range(s):
+			for a in range(s):
+				var p := v0 + b * (s + 1) + a
+				# split along the flatter diagonal, so a bank running across the cells is no saw
+				if absf(V[p + 1].y - V[p + s + 1].y) > absf(V[p].y - V[p + s + 2].y):
+					I.append_array([p, p + 1, p + s + 2, p, p + s + 2, p + s + 1])
+				else:
+					I.append_array([p, p + 1, p + s + 1, p + 1, p + s + 2, p + s + 1])
+		if is_near:
+			# at the near ring's own edge the mid ring lies a hand lower: a skirt down to it
+			for e: Array in [[c.x == n0, 0, s + 1], [c.x == c0 - 1, s, s + 1], [c.y == n0, 0, 1], [c.y == c0 - 1, s * (s + 1), 1]]:
+				if not e[0]:
+					continue
+				for q in range(s):
+					var p0: int = v0 + int(e[1]) + q * int(e[2])
+					var p1: int = p0 + int(e[2])
+					var d := V.size()
+					for p2: int in [p0, p1]:
+						V.append(V[p2] - Vector3(0.0, 1.0, 0.0))
+						N.append(N[p2])
+						C.append(C[p2])
+					I.append_array([p0, d, p1, p1, d, d + 1, p0, p1, d, p1, d + 1, d])
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = V
+	arr[Mesh.ARRAY_NORMAL] = N
+	arr[Mesh.ARRAY_COLOR] = C
+	arr[Mesh.ARRAY_INDEX] = I
+	var m := ArrayMesh.new()
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	stats["ground_tris"] += I.size() / 3
+	return m
+
+
+## a ring's heights for its collision with every grid point of a bed's cells sunk 90 m: the bed's own collision stands there
+func _bed_sunk(a: PackedFloat32Array, near_ring: bool) -> PackedFloat32Array:
+	if beds_mid.is_empty() and beds_fine.is_empty():
+		return a
+	var out := a.duplicate()
+	var n := n_near if near_ring else n_mid
+	for k: int in _bed_ring_cells(near_ring):
+		for g: int in [k, k + 1, k + n, k + n + 1]:
+			out[g] = a[g] - 90.0
+	return out
+
+
+## a ring's cells (j * n + i) that a bed's cells replace
+func _bed_ring_cells(near_ring: bool) -> Array:
+	if not near_ring:
+		return beds_mid.keys()
+	var out: Array = []
+	var o := int((h_mid - h_near) * 0.25)
+	var seen := 0
+	for key: int in beds_fine:
+		if seen >= int(beds["near"]):
+			break                               # (the near ring's come first in the file)
+		seen += 1
+		out.append((key / BED_N - o) * n_near + key % BED_N - o)
+	return out
+
+
+## the ring's own cells beside a bed's, which the sunk points would have pulled down
+func _bed_rim(near_ring: bool) -> ConcavePolygonShape3D:
+	var a := near if near_ring else mid
+	var n := n_near if near_ring else n_mid
+	var c := c_near if near_ring else c_mid
+	var h := h_near if near_ring else h_mid
+	var own := {}
+	for k: int in _bed_ring_cells(near_ring):
+		own[k] = true
+	var rim := {}
+	for k: int in own:
+		for dj in range(-1, 2):
+			for di in range(-1, 2):
+				var i := k % n + di
+				var j := k / n + dj
+				if i >= 0 and j >= 0 and i < n - 1 and j < n - 1 and not own.has(j * n + i):
+					rim[j * n + i] = true
+	var F := PackedVector3Array()
+	for k: int in rim:
+		var x := -h + (k % n) * c
+		var z := -h + (k / n) * c
+		if not near_ring and absf(x + c * 0.5) < h_near and absf(z + c * 0.5) < h_near:
+			continue
+		var p00 := Vector3(x, a[k], z)
+		var p10 := Vector3(x + c, a[k + 1], z)
+		var p01 := Vector3(x, a[k + n], z + c)
+		var p11 := Vector3(x + c, a[k + n + 1], z + c)
+		F.append_array([p00, p10, p01, p10, p11, p01])
+	if F.is_empty():
+		return null
+	var sh := ConcavePolygonShape3D.new()
+	sh.set_faces(F)
+	return sh
+
+
+## a line of running water [x, z, level] with its level on the ground as drawn: the mid ring's drop outside the near one,
+## taken up over 50 m either side of its edge (half of it at the edge: the bed is deep enough inside, the bank high enough outside)
+func _as_drawn(line: Array) -> Array:
+	var out: Array = []
+	for p_v: Variant in line:
+		var p: Array = p_v
+		var far := maxf(absf(float(p[0])), absf(float(p[1]))) - h_near
+		out.append([float(p[0]), float(p[1]), float(p[2]) + MID_DROP * clampf(0.5 + far / 100.0, 0.0, 1.0)])
+	return out
 
 
 func _wide_at(x: float, z: float) -> float:
@@ -569,6 +860,9 @@ func _chunk_mesh(sampler: Callable, i0: int, j0: int, i1: int, j1: int, cell: fl
 	var s_mid_c: int = int(mid_clim.size() / n_mid_sq) if (n_mid_sq > 0 and not mid_clim.is_empty()) else 0
 	var s_wide_c: int = int(wide_clim.size() / n_wide_sq) if (n_wide_sq > 0 and not wide_clim.is_empty()) else 0
 	var two_cell := 2.0 * cell
+	# the cells a bed's own stand in for (_build_beds): not drawn, and no skirt hung across the bed
+	var near_ring := ring_k < 0.25
+	var bedded := not beds_mid.is_empty() and ring_k < 0.6
 
 	for jj in range(nz):
 		var z: float = -half + float(j0 + jj) * cell
@@ -660,6 +954,8 @@ func _chunk_mesh(sampler: Callable, i0: int, j0: int, i1: int, j1: int, cell: fl
 				var xa: float = -half + float(i0 + ii) * cell
 				if xa >= -hole and xa + cell <= hole:
 					continue
+			if bedded and _bed_cell(near_ring, i0 + ii, j0 + jj):
+				continue
 			var a: int = row_a + ii
 			var b: int = a + 1
 			var c: int = a + nx
@@ -743,11 +1039,19 @@ func _chunk_mesh(sampler: Callable, i0: int, j0: int, i1: int, j1: int, cell: fl
 		var t1: int = edge[kn]
 		var s0: int = nv + k
 		var s1: int = nv + kn
+		if bedded:
+			var ea := mini(t0 % nx, t1 % nx)
+			var eb := mini(t0 / nx, t1 / nx)
+			if _bed_cell(near_ring, i0 + mini(ea, nx - 2), j0 + mini(eb, nz - 2)):
+				continue
 		I[si] = t0; I[si + 1] = s0; I[si + 2] = t1
 		I[si + 3] = t1; I[si + 4] = s0; I[si + 5] = s1
 		I[si + 6] = t0; I[si + 7] = t1; I[si + 8] = s0
 		I[si + 9] = t1; I[si + 10] = s1; I[si + 11] = s0
 		si += 12
+	if si < total_i:
+		I.resize(si)
+		total_i = si
 
 	var arr := []
 	arr.resize(Mesh.ARRAY_MAX)
@@ -957,7 +1261,7 @@ func _heightmap_sub(parent: Node3D, sub_name: String, a: PackedFloat32Array, n: 
 func _near_collision(near_body: Node3D) -> void:
 	var holes: Array = meta.get("holes", []) as Array
 	if holes.is_empty():
-		_heightmap_body(near_body, "NearHeightMap", near, n_near, c_near)
+		_heightmap_body(near_body, "NearHeightMap", _bed_sunk(near, true), n_near, c_near)
 		return
 	var H: Dictionary = holes[0]
 	var hx := float(H.get("x", 0.0))
@@ -986,7 +1290,12 @@ func _ribbon(parent: Node3D, name: String, line: Array, width: float, lift: floa
 	if line.size() < 2:
 		return
 	var flow_k := float(S.get("flow", 1.0))
-	var clamp_ground := lift >= 0.0
+	# IN ITS OWN BED ("bed": channels.json's lines): the line's level is the water's, and its banks cut it off: nothing is lifted
+	# over the ground. "ends": the metres over which its first and its last end thin out to nothing
+	var in_bed := bool(S.get("bed", false))
+	var clamp_ground := lift >= 0.0 and not in_bed
+	# "calm": a ditch narrower than the foam's own scale, which would whiten it from bank to bank: no shoals, no wakes, a thin edge
+	var calm := bool(S.get("calm", false))
 	var min_clear := maxf(lift, 0.24) if clamp_ground else lift
 	var pts_sub: Array[Vector3] = []
 	# a line point's 4th figure is the river's width there (krator/xa_region_ground.gd river_widths): the rows take it,
@@ -1071,6 +1380,7 @@ func _ribbon(parent: Node3D, name: String, line: Array, width: float, lift: floa
 	# (within END_NEAR m: a source trimmed out of its lake starts on the bank just over the water)
 	var fade_a := n_rows > 1 and _near_lake(pts_sub[0].x, pts_sub[0].z)
 	var fade_b := n_rows > 1 and _near_lake(pts_sub[n_rows - 1].x, pts_sub[n_rows - 1].z)
+	var ends: Vector2 = S.get("ends", Vector2.ZERO)
 	for r in range(n_rows):
 		var p := pts_sub[r]
 		# the row's own width (a river widening downstream), its columns spread over it
@@ -1081,6 +1391,10 @@ func _ribbon(parent: Node3D, name: String, line: Array, width: float, lift: floa
 			keep *= smoothstep(0.0, END_FADE, along[r])
 		if fade_b:
 			keep *= smoothstep(0.0, END_FADE, total - along[r])
+		if ends.x > 0.0:
+			keep *= smoothstep(0.0, ends.x, along[r])
+		if ends.y > 0.0:
+			keep *= smoothstep(0.0, ends.y, total - along[r])
 		var q := pts_sub[mini(r + 1, n_rows - 1)]
 		var o := pts_sub[maxi(r - 1, 0)]
 		if water_slope_run > 0.0:
@@ -1117,6 +1431,8 @@ func _ribbon(parent: Node3D, name: String, line: Array, width: float, lift: floa
 			hgs.append(h0)
 			if rw * 0.5 - absf(u0 * rhw) > 0.0:
 				floor_y = minf(floor_y, h0)
+		if calm:
+			floor_y = INF
 		for k in range(na + 1):
 			var u_s := (float(k) / float(na)) * 2.0 - 1.0
 			var off_m := u_s * rhw
@@ -1153,7 +1469,7 @@ func _ribbon(parent: Node3D, name: String, line: Array, width: float, lift: floa
 	arr[Mesh.ARRAY_CUSTOM1] = CB
 	arr[Mesh.ARRAY_INDEX] = I
 	# the flow texture (krator/water_bake.gd: Waterways' bake, round what breaks the surface and wakes behind it; --no-water-flowtex off)
-	var ftex: Dictionary = KWaterBake.flow_texture(V, CU, CB, stride, ground_fn, _water_salt(S), water_pillow) if baking and KWaterBake.tex_on() else {}
+	var ftex: Dictionary = KWaterBake.flow_texture(V, CU, CB, stride, ground_fn, _water_salt(S), water_pillow) if baking and not calm and KWaterBake.tex_on() else {}
 	if ftex.has("uv2"):
 		arr[Mesh.ARRAY_TEX_UV2] = ftex["uv2"]
 		stats["water_tex_ms"] = float(stats.get("water_tex_ms", 0.0)) + float(ftex["stats"]["ms"])
@@ -1163,12 +1479,14 @@ func _ribbon(parent: Node3D, name: String, line: Array, width: float, lift: floa
 	var mat := ShaderMaterial.new()
 	mat.shader = FLOW_SHADER
 	mat.set_shader_parameter("use_bake", baking)
-	mat.set_shader_parameter("use_keep", fade_a or fade_b)
+	mat.set_shader_parameter("use_keep", fade_a or fade_b or ends != Vector2.ZERO)
 	mat.set_shader_parameter("shallow", Vector3(shallow.r, shallow.g, shallow.b))
 	mat.set_shader_parameter("deep", Vector3(deep.r, deep.g, deep.b))
 	mat.set_shader_parameter("margin", mg)
 	if ftex.has("tex"):
 		KWaterBake.flow_tex_material(mat, ftex["tex"])
+	if calm:
+		mat.set_shader_parameter("wk_flow_f", Vector2(0.2, 0.12))
 	for key: String in water_foam:
 		mat.set_shader_parameter(key, water_foam[key])
 	if water_clear:
@@ -1232,11 +1550,13 @@ func build(terrain_root: Node3D, water_root: Node3D) -> void:
 	near_body.name = "GroundCollision"
 	terrain_root.add_child(near_body)
 	_near_collision(near_body)
+	if not beds_mid.is_empty():
+		_build_beds(terrain_root, near_body)
 	# a coarser map under a finer one: its coarse cells span the finer ground's hummocks, so lowered by only a hand it still stands
 	# over the ground where the ground dips (a ceiling the walker cannot leave: Guari's hamlets 6 km out, G6c). So its samples
 	# well inside the finer map's square sink 60 m; its band at the finer map's edge stays (a hand under, as before), so the two
 	# meet where the finer one ends
-	_heightmap_body(near_body, "MidHeightMap", _sunk(mid, n_mid, c_mid, h_mid, h_near), n_mid, c_mid)
+	_heightmap_body(near_body, "MidHeightMap", _sunk(_bed_sunk(mid, false), n_mid, c_mid, h_mid, h_near), n_mid, c_mid)
 	(near_body.get_node("MidHeightMap") as Node3D).position.y = -0.35
 	if not wide.is_empty():
 		_heightmap_body(near_body, "WideHeightMap", _sunk(wide, n_wide, c_wide, h_wide, h_mid), n_wide, c_wide)
@@ -1255,6 +1575,14 @@ func build(terrain_root: Node3D, water_root: Node3D) -> void:
 			line.append([float(p[0]), float(p[1]), float(p[2]) if bool(S.get("bed_y", false)) else height_at(float(p[0]), float(p[1]))])
 		# a stream's own lift (a river in a channel cut for it: the valley's, bake_valley.py); a hand's breadth otherwise
 		_ribbon(water_root, str(S.get("id", "Stream")), line, float(S.get("w", 2.0)), float(S.get("lift", 0.14)), Color(0.10, 0.20, 0.20), Color(0.02, 0.06, 0.07))
+	# the water in its own bed (channels.json): at its level, cut off by its banks; the river thins out where the mid ring ends, the
+	# leat comes out of the river's water and thins out at the tanks
+	if not beds.is_empty():
+		for W: Array in [["BrukCedra", "river", Vector2(60.0, 60.0), Color(0.13, 0.27, 0.22), Color(0.012, 0.05, 0.052)],
+				["Leat", "leat", Vector2(4.0, 12.0), Color(0.16, 0.30, 0.26), Color(0.03, 0.08, 0.07)]]:
+			if beds.has(W[1]):
+				_ribbon(water_root, W[0], _as_drawn(get(W[1])), float((beds[W[1]] as Dictionary)["w"]), 0.0, W[3], W[4], {"bed": true, "ends": W[2], "calm": W[1] == "leat"})
+		return
 	# the water: the Bruk cedra (its bed + 1.9 m, 16 m across) and the leat (its level, 2.6 m across), where the site has them
 	if not river.is_empty():
 		var riv_line: Array = []
