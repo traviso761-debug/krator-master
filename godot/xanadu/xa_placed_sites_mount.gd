@@ -837,6 +837,11 @@ func mount_now(only := "", near: Vector3 = Vector3.INF) -> void:
 		KWorkers.join(_task)
 		_task = -1
 		_finish()
+	if near != Vector3.INF:    # a shot batch runs no update(): what the last eye left behind is freed here, or the towns pile up
+		for F_v: Variant in sites:
+			var F: Dictionary = F_v
+			if F["node"] != null and _site_d(F, near) > float(F["drop_r"]):
+				_drop(F)
 	for S_v: Variant in sites:
 		var S: Dictionary = S_v
 		if S["node"] != null or bool(S["failed"]):
