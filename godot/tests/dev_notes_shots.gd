@@ -90,15 +90,16 @@ func _process(_dt: float) -> bool:
 		1:
 			var hid := chrome() != _chrome0
 			ok("negative: F1 with no note box toggles the host's chrome", hid, "chrome %s -> %s" % [_chrome0, chrome()])
-			if hid:
-				key(KEY_F1, true)
-				key(KEY_F1, false)
+			# the chrome put back directly (an F1 event would reach the box once it is back in the tree)
+			var ui: Object = (scene.get("host") as Object).get("ui")
+			ui.call("set_chrome_visible", _chrome0)
 			scene.add_child(dev)
 			stage = 2
 			wait = 3
 		2:
 			# walking: F1 opens, the chrome stays, W held moves no walker
 			ok("the walker starts walking", bool(scene.get("walk_mode")))
+			ok("the box is closed before F1", not bool(dev.get("is_open")))
 			_chrome0 = chrome()
 			_p0 = (scene.get("walker") as Node3D).global_position
 			key(KEY_F1, true)

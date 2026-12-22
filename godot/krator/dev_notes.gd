@@ -514,7 +514,7 @@ func write_note(text: String, img: Image, c: Dictionary) -> String:
 	L.append("- when: %s" % c.get("when", ""))
 	L.append("- screenshot: %s%s" % [stamp + ".png", "" if png_ok else " (NOT SAVED)"])
 	L.append("- where: %s" % c.get("near", ""))
-	L.append("- mode: %s%s" % [c["mode"], " (first person)" if bool(c.get("first_person", false)) else ""])
+	L.append("- mode: %s%s" % [c["mode"], " (first person)" if bool(c.get("walk_mode", false)) and bool(c.get("first_person", false)) else ""])
 	L.append("- hour %s, day %s, clock rate %s" % [_f(float(c.get("hour", -1.0))), _f(float(c.get("day", -1.0))), _f(float(c.get("clock_rate", 0.0)))])
 	L.append("- weather: %s; look region %s, look %s" % [c.get("weather", ""), c.get("look_region", ""), JSON.stringify(c.get("look", {}))])
 	L.append("- drawn world: %s" % str(c.get("drawn", false)))
