@@ -491,13 +491,15 @@ vec2 forest_tilt = vec2(0.0);
 			rockc *= mix(1.0, 0.76 + 0.48 * fm, smoothstep(0.3, 0.8, face_w));
 		}
 		if (arid_k > 0.0 && desert_varnish_k > 0.0) {
-			// the varnish's streaks: narrow across the face, long down it, and a patchier wash over the whole wall
-			vec2 vh = v_n.xz;
-			float vl = length(vh);
-			vec2 vt = vl > 1.0e-3 ? vec2(-vh.y, vh.x) / vl : vec2(1.0, 0.0);
-			float across = dot(v_w.xz, vt);
-			float st = 0.65 * vn(vec2(across * 0.11, v_w.y * 0.006) + vec2(7.0, 13.0)) + 0.35 * vn(vec2(across * 0.035, v_w.y * 0.002) + vec2(2.0, 5.0));
-			float vk = arid_k * desert_varnish_k * smoothstep(0.2, 0.7, face_w) * smoothstep(0.25, 0.6, st);
+			// the varnish's streaks: narrow across the face, long down it, broken into runs. Laid on the fixed world axes
+			// (blended by the normal), never on a tangent from the pixel's own normal: v_w is kilometres from the origin, so
+			// a tangent that wobbles with the normal swings dot(v_w, t) by hundreds of metres and drew wood-grain swirls
+			vec2 aw = abs(v_n.xz) + vec2(1.0e-4);
+			aw /= (aw.x + aw.y);
+			float sx = 0.7 * vn(vec2(v_w.z * 0.21, v_w.y * 0.012) + vec2(7.0, 13.0)) + 0.3 * vn(vec2(v_w.z * 0.05, v_w.y * 0.02) + vec2(2.0, 5.0));
+			float sz = 0.7 * vn(vec2(v_w.x * 0.21, v_w.y * 0.012) + vec2(11.0, 3.0)) + 0.3 * vn(vec2(v_w.x * 0.05, v_w.y * 0.02) + vec2(4.0, 9.0));
+			float st = aw.x * sx + aw.y * sz;
+			float vk = arid_k * desert_varnish_k * smoothstep(0.2, 0.7, face_w) * smoothstep(0.48, 0.72, st);
 			rockc = mix(rockc, desert_varnish * rgrain, vk);
 		}
 		if (strata_k > 0.001 && strata_k * smoothstep(0.15, 0.6, face_w) > 0.0) {
