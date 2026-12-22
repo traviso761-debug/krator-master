@@ -140,21 +140,21 @@ func _run() -> void:
 			spurs[str((R_v as Dictionary)["id"])] = true
 	ok("Esper, Mantis and Solta's roads are joined where a road is near", spurs.size() >= 1, str(spurs.keys()))
 	# each of the Estates' two joins is one unbroken run, from the end of Mantis's track (or the upper hamlet) to the lane it is carried to
-	var es: Dictionary = M.call("site_of", "estates")
+	var est: Dictionary = M.call("site_of", "estates")
 	var mt: Dictionary = M.call("site_of", "mantis")
-	var rec: Dictionary = es["rec"]
+	var rec: Dictionary = est["rec"]
 	var tr: Array = (((mt["ground"] as RefCounted).get("meta") as Dictionary)["tracks"] as Dictionary)["izani"]
 	var lane: Array = (rec["lanes"] as Dictionary)["upper"]
 	var met: Array = (rec["met_by"] as Array)[2]
 	var v2 := func(S: Dictionary, q: Array) -> Vector2: return (S["origin"] as Vector2) + Vector2(float(q[0]), float(q[1]))
-	var want := {"spur.estates.izani": [v2.call(mt, tr[-1]), v2.call(es, met[-1])], "lane.estates.upper": [v2.call(es, lane[0]), v2.call(es, lane[-1])]}
+	var want := {"spur.estates.izani": [v2.call(mt, tr[-1]), v2.call(est, met[-1])], "lane.estates.upper": [v2.call(est, lane[0]), v2.call(est, lane[-1])]}
 	for id: String in want:
 		var runs: Array = (M.get("roads") as Array).filter(func(r: Dictionary) -> bool: return str(r["id"]) == id)
-		var off := INF
+		var miss := INF
 		if runs.size() == 1:
 			var wp: Array = (runs[0] as Dictionary)["pts"]
-			off = maxf((wp[0] as Vector2).distance_to(want[id][0]), (wp[-1] as Vector2).distance_to(want[id][1]))
-		ok("%s is one run that meets both its ends" % id, off < 8.0, "%d runs, %.1f m off" % [runs.size(), off])
+			miss = maxf((wp[0] as Vector2).distance_to(want[id][0]), (wp[-1] as Vector2).distance_to(want[id][1]))
+		ok("%s is one run that meets both its ends" % id, miss < 8.0, "%d runs, %.1f m off" % [runs.size(), miss])
 
 	# the ground under each is its own
 	for S_v: Variant in sites:
