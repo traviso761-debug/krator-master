@@ -12,6 +12,7 @@ const XaWest := preload("res://xanadu/xa_west.gd")
 const THICK := 3.2                  # metres the flow stands over the ground along its middle
 const LIFT := 0.25
 const REACH := 5200.0               # metres: past it the ground's own glow stands in
+const CRATER := 330.0              # metres round the vent that are the crater's: the flow starts beyond (its fissure is 400 m out)
 const COVER_LAKE_COOL := 0.14       # the bake writes 0.12 for the lake's cells
 
 var region: RefCounted = null
@@ -47,7 +48,7 @@ func setup(p_region: RefCounted) -> bool:
 			var z := o.y + (float(j) + 0.5) * cell
 			if Vector2(x, z).distance_to(v) < 420.0 and c.g < COVER_LAKE_COOL:
 				kl[j * n + i] = 1
-			else:
+			elif Vector2(x, z).distance_to(v) > CRATER:          # (inside it: the lake's own soft edge, which is no flow)
 				kf[j * n + i] = 1
 	lake = _pond(kl, n, o - v, cell, lv)
 	flow = _sheet(kf, n, o - v, cell, func(i: int, j: int) -> Array:
@@ -100,7 +101,7 @@ func _pond(k: PackedByteArray, n: int, o: Vector2, cell: float, lv: float) -> Me
 	var shore := PackedFloat32Array()
 	for a in RAYS:
 		var t := TAU * float(a) / float(RAYS)
-		shore.append(minf(ext[a], lerpf(r_in, ext[a], 0.25) * (0.97 + 0.045 * sin(3.0 * t + 0.7) + 0.03 * sin(7.0 * t + 2.1))) - 3.0)
+		shore.append(minf(ext[a], lerpf(r_in, ext[a], 0.10) * (0.97 + 0.045 * sin(3.0 * t + 0.7) + 0.03 * sin(7.0 * t + 2.1))) - 3.0)
 	var V := PackedVector3Array()
 	var C := PackedColorArray()
 	var UV := PackedVector2Array()

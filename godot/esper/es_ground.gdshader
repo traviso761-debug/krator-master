@@ -1049,7 +1049,7 @@ vec2 forest_tilt = vec2(0.0);
 		// THE LAVA'S BED (the melt itself is krator_lava.gdshader's, on its own mesh: xanadu/xa_west_lava.gd): fresh basalt under
 		// and beside it, and past the mesh's reach the cracks' glow, so the flow still reads from the next valley
 		if (westl.x > 0.02) {
-			float bed = smoothstep(0.04, 0.45, westl.x);
+			float bed = smoothstep(0.04, 0.45, westl.x) * step(330.0, vent_d);   // (the crater's floor is its cinders: the lake is a mesh)
 			float cr = vn(wi * 0.09 + vec2(4.0, 9.0)) * 0.6 + vn(wi * 0.31 + vec2(6.0, 2.0)) * 0.4;
 			alb = mix(alb, vec3(0.020, 0.018, 0.018) * (0.7 + 0.7 * cr), bed);
 			nr = mix(nr, vec4(0.5, 0.5, 0.88, nr.a), bed * 0.8);

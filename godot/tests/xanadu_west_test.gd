@@ -477,11 +477,14 @@ func _audit_surface(region: RefCounted, ws: Node, idx: Dictionary, we: Dictionar
 		var V: PackedVector3Array = ((wl.get("flow") as MeshInstance3D).mesh as ArrayMesh).surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
 		var bad := 0
 		var caught := 0
+		var in_crater := 0
 		for v: Vector3 in V:
+			in_crater += 1 if Vector2(v.x, v.z).length() < 300.0 else 0
 			var g := float(region.call("height_at", v.x + wl.position.x, v.z + wl.position.z))
 			bad += 1 if v.y - g < 0.0 or v.y - g > 4.0 else 0
 			caught += 1 if v.y + 5.0 - g > 4.0 else 0
 		ok("the flow lies on the drawn ground", bad == 0, "%d of %d nodes off" % [bad, V.size()])
+		ok("no flow is drawn inside the crater (the lake's soft edge once was, as a ring)", in_crater == 0, "%d nodes" % in_crater)
 		ok("  negative: lifted 5 m it is caught", caught == V.size())
 		var N: PackedVector3Array = ((wl.get("lake") as MeshInstance3D).mesh as ArrayMesh).surface_get_arrays(0)[Mesh.ARRAY_NORMAL]
 		ok("the crater lake faces up and lies under its rim's spill", N[0].y > 0.99 and float(st["level"]) < float(we["lava"]["spill"]))
