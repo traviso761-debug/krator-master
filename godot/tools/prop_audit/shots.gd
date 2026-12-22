@@ -2,7 +2,7 @@ extends "res://tools/prop_audit/sweep.gd"
 ## THE PROP AUDIT'S PICTURES (2026-12-22): every piece on one neutral stage beside a 1.75 m figure, laid into contact sheets.
 ##
 ##   godot --path godot -s res://tools/prop_audit/shots.gd -- --out=<dir> --name=<sheet prefix> [--groups=stations,boats,...] [--only=<id,id>]
-##       [--list=<json from static_audit.py's listing>] [--cell=300] [--cols=6] [--rows=6]
+##       [--list=<json from static_audit.py's listing>] [--cell=300] [--cols=6] [--rows=6] [--count]
 ##
 ## A rigged piece (the sweep's groups, driven as sweep.gd drives it) has six cells: front, back and side at rest, then three points of its
 ## travel. A still one (--list) has two: with the figure, and close. Floor lines are 1 m apart. Not headless: it draws.
@@ -26,6 +26,7 @@ var holder: Node3D
 var loader: KratorVehiclesLoader = null
 var glbs := {}
 var tex_seen := {}
+var count_only := false               # --count: no pictures, only <name>.json with each piece's textures
 
 
 func _initialize() -> void:
@@ -36,6 +37,7 @@ func _initialize() -> void:
 		if a.begins_with("--name="): name_ = v
 		elif a.begins_with("--list="): list_path = a.trim_prefix("--list=")
 		elif a.begins_with("--cell="): cell = int(v)
+		elif a == "--count": count_only = true
 		elif a.begins_with("--cols="): cols = int(v)
 		elif a.begins_with("--rows="): rows = int(v)
 		elif a.begins_with("--groups="): groups = v.split(",")
@@ -167,9 +169,11 @@ static func _figure() -> Node3D:
 func _mips(n: Node3D) -> Array:
 	var a := 0
 	var b := 0
-	for c: Node in n.find_children("*", "MeshInstance3D", true, false):
+	var all := n.find_children("*", "MeshInstance3D", true, false)
+	all.append(n)                      # a piece's own node may be its mesh
+	for c: Node in all:
 		var mi := c as MeshInstance3D
-		if mi.mesh == null:
+		if mi == null or mi.mesh == null:
 			continue
 		for i in mi.mesh.get_surface_count():
 			var m := mi.get_active_material(i) as BaseMaterial3D
@@ -189,9 +193,11 @@ func _mips(n: Node3D) -> Array:
 static func _box(n: Node3D) -> AABB:
 	var bb := AABB()
 	var any := false
-	for c: Node in n.find_children("*", "MeshInstance3D", true, false):
+	var all := n.find_children("*", "MeshInstance3D", true, false)
+	all.append(n)                      # a piece's own node may be its mesh
+	for c: Node in all:
 		var mi := c as MeshInstance3D
-		if mi.mesh == null or not mi.visible or String(mi.name).to_lower().contains("collider"):
+		if mi == null or mi.mesh == null or not mi.visible or String(mi.name).to_lower().contains("collider"):
 			continue
 		var b := _to(n, mi) * mi.get_aabb()
 		bb = b if not any else bb.merge(b)
@@ -200,6 +206,8 @@ static func _box(n: Node3D) -> AABB:
 
 
 func _shoot(bb: AABB, dir: Vector3, txt: String, tight := 1.0) -> void:
+	if count_only:
+		return
 	var r := maxf(0.08, bb.size.length() * 0.5) * tight
 	var c := bb.get_center()
 	cam.look_at_from_position(c + dir.normalized() * (r / sin(deg_to_rad(cam.fov * 0.5)) * 0.92), c)

@@ -254,6 +254,9 @@ def scale_check(pid, P, dim):
     return out
 
 
+ONLY = os.environ.get('PROP_AUDIT_ONLY', '')       # 'zfight' skips the slow float search
+
+
 def audit(P, mats, anchor, pid, dim=None):
     """P as Glb.piece gives it; mats: [{'name', 'two', 'tex', 'fx', 'scale', 'blend'}] by material index, one more for 'none' at the end"""
     T = P['T']
@@ -284,7 +287,7 @@ def audit(P, mats, anchor, pid, dim=None):
         if z > 0.015 or z < -0.03:
             add('base', off=z, what='stands off its wall' if z > 0 else 'goes into its wall')
     # float
-    if S and len(S) < 4000:
+    if ONLY != 'zfight' and S and len(S) < 4000:
         for g in floats(S, anchor, -dim[2] / 2, float(hi[1])):
             if g['gap'] > TOUCH:
                 add('float', gap=g['gap'], size=g['size'], at=g['at'], dim=g['dim'], solids=g['solids'], mats=[mats[m]['name'] for m in g['mats']][:4])
@@ -309,7 +312,13 @@ def audit(P, mats, anchor, pid, dim=None):
             add('normals', area=ar, share=ar / float(a.sum() * 0.5), mats=[mats[m]['name'] for m in np.unique(mk[w])][:4])
     # z-fighting
     blend = np.array([m['blend'] or m['fx'] for m in mats])
-    pr, _ = geom.cop.audit(T, mk, blend)
+    geom.cop.PLANE_TOL = 0.0003        # 0.3 mm: at 2 mm (the kits' lint) nothing showed in the close-ups; the depth buffer parts them
+    ny = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0])
+    ny = ny / np.maximum(np.linalg.norm(ny, axis=1), 1e-12)[:, None]
+    seen = ny[:, 1] > -0.9                                     # undersides are not looked at
+    if anchor == 'wall':
+        seen &= ny[:, 2] > -0.9                                # nor a wall piece's back
+    pr, _ = geom.cop.audit(T[seen], mk[seen], blend)
     pr = {k: v for k, v in pr.items() if not (fx[k[0]] or fx[k[1]])}
     if sum(pr.values()) > 0.0025:
         add('zfight', area=float(sum(pr.values())), pairs=[[mats[a]['name'], mats[b]['name'], round(v, 4)] for (a, b), v in sorted(pr.items(), key=lambda x: -x[1])[:3]])
