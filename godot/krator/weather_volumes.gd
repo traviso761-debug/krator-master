@@ -385,6 +385,9 @@ func _process(dt: float) -> void:
 		while not _thunders.is_empty() and float(_thunders[0]["at"]) <= now:
 			var th: Dictionary = _thunders.pop_front()
 			thunder.emit(float(th["dist"]), float(th["power"]))
+			var feel_k: float = preload("res://krator/feel/kcam_feel.gd").falloff(float(th["dist"]), 3000.0)
+			preload("res://krator/feel/kcam_feel.gd").add_trauma(0.35 * float(th["power"]) * feel_k)
+			preload("res://krator/feel/krumble.gd").play("thunder", feel_k)
 
 
 ## an emitter turned on starts full (its preprocess run again), so a weather asked for is in the air at once

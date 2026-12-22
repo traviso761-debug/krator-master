@@ -1390,7 +1390,9 @@ func burn_lot(id: String) -> bool:
 				pid = pk
 				break
 	stats["burn_hidden"] = hidden
-	if pid == "" or not city.protos.has(pid):
+	# a burnt-out shell is open: its occluder goes
+	KratorOccluders.remove_building(city_root, id)
+	if pid == ""or not city.protos.has(pid):
 		return false
 	var g := Node3D.new()
 	g.name = ("Burnt_" + id).validate_node_name()

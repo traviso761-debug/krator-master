@@ -53,6 +53,8 @@ const REGIONS := {
 
 var spec: Dictionary = {}
 var region_id := ""
+var _curve: Texture = null      # the lift and gain ramp, kept so it can go back when an hour band has no LUT
+var _lut_band := ""
 
 
 static func for_region(id: String) -> Dictionary:
@@ -112,7 +114,9 @@ func setup(sky: Node, look: Dictionary, vp: Viewport, p_region_id := "", floor_y
 	sky.call("_update")
 	# the clouds' shadows on the ground, the plants and the towns (lib/klight; SHADER-PARITY.md row 1; the HTML pages'
 	# ATMOS.cloudShade): on in the open world, --no-cloud-shade off (the before of a shot)
-	RenderingServer.global_shader_parameter_set("k_cloud_shade_on", 0.0 if OS.get_cmdline_user_args().has("--no-cloud-shade") else 1.0)
+	# KratorLook.apply writes k_cloud_shade_on from the spec (below): on here in every tier, the low one too, as it was
+	look["cloud_shade"] = not OS.get_cmdline_user_args().has("--no-cloud-shade")
+	RenderingServer.global_shader_parameter_set("k_cloud_shade_on", 1.0 if bool(look["cloud_shade"]) else 0.0)   # (a scene with no env or sun skips apply)
 	RenderingServer.global_shader_parameter_set("k_gao_on", 0.0 if OS.get_cmdline_user_args().has("--no-ground-ao") else 1.0)   # bark's trunk-foot contact shade
 	var mist_set := false
 	for a: String in OS.get_cmdline_user_args():
@@ -173,8 +177,23 @@ func setup(sky: Node, look: Dictionary, vp: Viewport, p_region_id := "", floor_y
 		env.adjustment_saturation = float(spec["saturation"])
 		env.adjustment_contrast = float(spec["contrast"])
 		env.adjustment_brightness = float(spec["brightness"])
-		env.adjustment_color_correction = grade_curve(spec["lift"], spec["gain"])
+		_curve = grade_curve(spec["lift"], spec["gain"])
+		env.adjustment_color_correction = _curve
+		_lut_band = ""
+		_grade_lut(env, float(sky.get("hour")) if sky.get("hour") != null else 12.0)
 	return look
+
+
+## THE REGION'S 3D LUT (KratorLook.lut_for: res://luts/<region>_<band>.png and its fallbacks). Where a file exists for
+## the region and the hour's band it takes the place of the lift and gain ramp (one slot, see KratorLook's note on
+## precedence); where none does, the ramp stays. Checked when the band changes, not every frame
+func _grade_lut(env: Environment, hour: float) -> void:
+	var band := KratorLookS.hour_band(hour)
+	if band == _lut_band:
+		return
+	_lut_band = band
+	var L: Dictionary = KratorLookS.lut_for(region_id, hour)
+	env.adjustment_color_correction = _curve if bool(L["neutral"]) else L["tex"]
 
 
 ## each frame, after KratorAir.update (which sets the veil's density by the mist and the rain): the shafts' energy by the
@@ -197,6 +216,8 @@ func frame(sky: Node, agl := 0.0) -> void:
 	env.volumetric_fog_enabled = env.volumetric_fog_enabled and env.volumetric_fog_density > 0.00002
 	env.volumetric_fog_albedo = (spec["vfog_albedo"] as Color).lerp(spec["vfog_albedo_low"], crep_k * 0.62)
 	env.fog_sun_scatter = float(spec["fog_sun_scatter"]) * (1.0 - night_k)
+	if _curve != null and sky.get("hour") != null:
+		_grade_lut(env, float(sky.get("hour")))
 
 
 ## the mist's k at an hour: the morning's whole, the evening's share (an explicit --mist= or --no-mist keeps the scene's own)

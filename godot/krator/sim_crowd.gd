@@ -320,6 +320,8 @@ func step_external_pool(dt: float, cam_pos: Vector3, bound_slots: Dictionary) ->
 		if String(e["playing_clip"]) != want_clip:
 			var resolved: String = _resolve_anim(fig, want_clip)
 			fig.play(resolved)
+			if fig.has_method("loco_match"):
+				fig.loco_match(float(e["walk_speed"]))
 			e["playing_clip"] = want_clip
 			var init_dt: float = 0.05 + fmod(float(e["seed"]) * 0.037, 0.35)
 			if is_talking or (cam_dist < cloth_hero_dist and in_front):
@@ -490,6 +492,8 @@ func step_crowd(dt: float, hour_24: float, clock_rate: float, cam_pos: Vector3) 
 		if String(e["playing_clip"]) != want_clip:
 			var resolved := _resolve_anim(fig, want_clip)
 			fig.play(resolved)
+			if fig.has_method("loco_match"):
+				fig.loco_match(float(e["walk_speed"]))
 			e["playing_clip"] = want_clip
 			# Advance immediately so skeleton assumes the clip's natural posture on frame 0 (zero T-pose!)
 			var init_dt := 0.05 + fmod(float(e["seed"]) * 0.037, 0.35)

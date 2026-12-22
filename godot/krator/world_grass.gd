@@ -92,6 +92,29 @@ func _init() -> void:
 		add_child(under[kind])
 
 
+# The trample field's caller (krator/ktrample_feed.gd): the sward makes its own feeder when it enters the tree, so a host
+# edits nothing and whatever is in the group `k_trampler` bends the grass. The feeder asks trample_on() each tick, so the
+# look's switch (trample_enabled, set after this node is made) and a cleared ring cost nothing.
+func _ready() -> void:
+	if get_node_or_null("TrampleFeed") != null:
+		return
+	var feed: Node = KratorFlora.TrampleFeed.new()
+	feed.name = "TrampleFeed"
+	feed.call("add_grass", self)
+	add_child(feed)
+
+
+# whether the field is wanted now: the look's switch, the sward on, and blades drawn near the camera
+func trample_on() -> bool:
+	return trample_enabled and enabled and near_mmi != null and near_mmi.visible
+
+
+# what to add to a world point to reach the region's metres the blades' reg_pos is in (the stream's origin; zero before
+# the first sync)
+func trample_offset() -> Vector3:
+	return _last_origin if absf(_last_origin.x) < 1e8 else Vector3.ZERO
+
+
 func update_trample(center_reg_xz: Vector2, agents_reg: Array, dt: float) -> Vector4:
 	if not trample_enabled or not enabled:
 		var off := Vector4(center_reg_xz.x, center_reg_xz.y, 1.0 / 24.0, 0.0)

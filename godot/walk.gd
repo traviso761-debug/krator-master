@@ -275,6 +275,8 @@ func _load_case(index_path: String, use_cmdline_at: bool) -> void:
 	W = KratorWorldWalk.make(case_index, _collide)
 	KratorLook.apply_stream(look, W.stream)
 	KratorLook.apply_camera(look, W.cam)
+	if ui != null:
+		ui.bind_graphics(look, env_res, W.cam)  # the Graphics (F10) panel changes this scene live
 	W.stream.flora_enabled = _flora_vis
 	W.interactive = true
 	add_child(W)

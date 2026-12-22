@@ -350,6 +350,19 @@ func _paint_sky(e: Environment, n: Dictionary) -> void:
 # that makes sun read as sun. The three scalars ease with the weather like everything else.
 var _ramp: GradientTexture1D
 var _ramp_warm := -1.0
+# A REGION'S 3D LUT (KratorLook.lut_for). PRECEDENCE: Environment.adjustment_color_correction holds one texture, so
+# while a region LUT is set it takes the slot and the weather's warmth ramp is not drawn; the weather's contrast,
+# saturation and brightness below go on easing beside it. null (the default, and what a region with no LUT file
+# gives) is the ramp as before.
+var region_lut: Texture3D = null
+
+
+# the LUT for a region id and an hour, when a file exists for them (res://luts); else back to the weather's ramp.
+# Returns true when a LUT file was taken. A host calls it when the region or the hour band (KratorLook.hour_band) changes
+func set_region_lut(region_id: String, hour: float) -> bool:
+	var L: Dictionary = KratorLook.lut_for(region_id, hour)
+	region_lut = null if bool(L["neutral"]) else (L["tex"] as Texture3D)
+	return region_lut != null
 
 
 func _grade(e: Environment) -> void:
@@ -372,4 +385,4 @@ func _grade(e: Environment) -> void:
 		_ramp = GradientTexture1D.new()
 		_ramp.gradient = gr
 		_ramp.width = 256
-	e.adjustment_color_correction = _ramp
+	e.adjustment_color_correction = region_lut if region_lut != null else _ramp
