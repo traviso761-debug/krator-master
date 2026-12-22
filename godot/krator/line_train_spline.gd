@@ -282,7 +282,8 @@ func _build_car(idx: int, car_count: int) -> Dictionary:
 	}
 
 
-func _build_4track_bed() -> void:
+## cfg track_offsets: the tracks laid (metres off the curve); track_deck false: rails only, on a bed that already stands
+func _build_4track_bed(cfg: Dictionary = {}) -> void:
 	if curve == null:
 		return
 	var L := curve.get_baked_length()
@@ -291,7 +292,8 @@ func _build_4track_bed() -> void:
 	var B := KBuild.new()
 	var n_seg := clampi(int(round(L / 8.0)), 4, 140)
 	# Canonical 4-track guideway offsets (-9.0, -3.0, +3.0, +9.0 m) on 26 m concrete/stone bed
-	var track_offsets := [-9.0, -3.0, 3.0, 9.0]
+	var track_offsets: Array = cfg.get("track_offsets", [-9.0, -3.0, 3.0, 9.0])
+	var deck := bool(cfg.get("track_deck", true))
 	for i: int in range(n_seg):
 		var d0 := L * float(i) / float(n_seg)
 		var d1 := L * float(i + 1) / float(n_seg)
@@ -310,7 +312,8 @@ func _build_4track_bed() -> void:
 		var up := right.cross(fwd).normalized()
 		var xf := Transform3D(Basis(right, up, -fwd), (p0 + p1) * 0.5)
 		B.push(xf)
-		B.box("deck_floor", Vector3(0.0, -0.18, 0.0), Vector3(24.0, 0.36, slen + 0.15), 0.0, true)
+		if deck:
+			B.box("deck_floor", Vector3(0.0, -0.18, 0.0), Vector3(24.0, 0.36, slen + 0.15), 0.0, true)
 		for tx: float in track_offsets:
 			B.box("rail_steel", Vector3(tx - 0.72, 0.08, 0.0), Vector3(0.14, 0.18, slen + 0.12), 0.0, false)
 			B.box("rail_steel", Vector3(tx + 0.72, 0.08, 0.0), Vector3(0.14, 0.18, slen + 0.12), 0.0, false)
@@ -342,7 +345,7 @@ func setup(cfg: Dictionary) -> void:
 		curve = _make_curve(wps, closed)
 
 	if bool(cfg.get("build_track", false)) and curve != null:
-		_build_4track_bed()
+		_build_4track_bed(cfg)
 
 	stations.clear()
 	for st: Variant in (cfg.get("stations", []) as Array):

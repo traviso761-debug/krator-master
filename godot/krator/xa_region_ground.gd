@@ -400,7 +400,7 @@ static func step_h(S: Dictionary, x: float, z: float, h: float) -> float:
 ## lowers into the slope at its ends. {box: Rect2, cell, nx, nz, mask: PackedByteArray, c0, c1, drop, ctr: Vector2, r0, r1}
 ## SHAPES: a place's own ground laid into the drawn ground: a grid in the place's frame (ax, az: its axes in the scene frame,
 ## unit; origin c), each node a target height and a weight (1 inside the place, eased to 0 round it), cut and filled. Strongbow's
-## bay on the Oidong scarp's spur (xanadu/xa_strongbow_mount.gd: its scene's own cliff, scaled to the face, and its foot terrace).
+## bay on the Oidong scarp's spur (xanadu/xa_strongbow_mount.gd: the design's bay, its podium's floor, its lip's yard).
 ## Laid after the scarps and steps (the cliff it is cut into is theirs), before the basins and rivers
 var shapes: Array = []                # {c, ax, az, gx0, gz0, cell, nx, nz, H, W, box, x0, x1, z0, z1}
 

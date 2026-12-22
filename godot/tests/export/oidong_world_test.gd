@@ -503,12 +503,77 @@ func _arcology(S: KratorWorldStream) -> void:
 		for v in [150.0, 300.0, 500.0]:
 			worst = maxf(worst, absf(fl - under.call(0.0, u, v)))
 	ok(worst > FLOOR_TOL, "negative: the page unturned (facing south) puts its floor up to %.0f m off the ground under it" % worst)
+	_seat(w, a)
 	# Strongbow seepage decals use BLEND_MODE_MUL rather than opaque white alpha sheets
 	var mul_audit := KratorWorldAudit.audit_materials(w)
 	ok(bool(mul_audit["ok"]) and int(mul_audit["mul_decals"]) > 0,
 		"Strongbow's seepage stain decals use BLEND_MODE_MUL (%d decal mesh(es), 0 opaque-white mix sheets)" % int(mul_audit["mul_decals"]))
 	ok(BaseMaterial3D.BLEND_MODE_MIX != BaseMaterial3D.BLEND_MODE_MUL,
 		"negative: BLEND_MODE_MIX (%d) != BLEND_MODE_MUL (%d) on opaque-alpha stain maps" % [int(BaseMaterial3D.BLEND_MODE_MIX), int(BaseMaterial3D.BLEND_MODE_MUL)])
+
+
+# 2e. Strongbow's page is seated on the region's ground (strongbow/sb_seat.gd; the owner, 2026-12-22, on it standing "super
+#     deformed"): none of the drawn scarp stands in its bay, its streets lie on the apron, its cliff has no square ends.
+#     Negatives: what stood in the bay before it was opened, the streets on the page's own flat floor, a full-width block
+const SbSeat := preload("res://strongbow/sb_seat.gd")
+const STREET_TOL := 1.0
+func _seat(w: Node3D, a: Node3D) -> void:
+	var rep: Dictionary = a.get_meta("seat", {})
+	var g: Node3D = w.get_meta("ground") if w.has_meta("ground") else null
+	if rep.is_empty() or g == null:
+		ok(false, "Strongbow's page is seated on its ground (no seat report)")
+		return
+	var mi: MeshInstance3D = g as MeshInstance3D if g is MeshInstance3D else g.get_node_or_null("Terrain") as MeshInstance3D
+	var X := a.transform.affine_inverse() * (g.transform if mi == g else g.transform * mi.transform)
+	var inside := 0
+	for v: Vector3 in mi.mesh.get_faces():
+		if SbSeat.in_bay(X * v):
+			inside += 1
+	ok(inside == 0, "no drawn ground stands in Strongbow's bay (%d corners)" % inside)
+	ok(int(rep["notch"]) > 0, "negative: %d of the scarp's triangles stood there" % int(rep["notch"]))
+	var o: Array = w.get_meta("origin", [0.0, 0.0, 0.0])
+	var off := 0.0
+	var flat := 0.0
+	var n := 0
+	for b: Node in a.get_node("Buckets").get_children():
+		if not str((b.get_meta("krator", {}) as Dictionary).get("label", "")).contains("streets"):
+			continue
+		for v: Vector3 in (b as MeshInstance3D).mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+			if SbSeat.drape_w(v.x, v.z) < 1.0 or v.z < 175.0:     # nearer the cliff the page draws them up its scree
+				continue
+			var q := a.transform * v
+			var h := _h(w, q.x + float(o[0]), q.z + float(o[2])) - float(o[1])
+			n += 1
+			off = maxf(off, absf(q.y - h))
+			flat = maxf(flat, absf(a.transform.origin.y + SbSeat.FLOOR - h))
+	ok(n > 100 and off < STREET_TOL, "Strongbow's streets lie on the apron: %d corners within %.2f m of it" % [n, off])
+	ok(flat > 3.0, "negative: on the page's flat floor they would stand up to %.1f m off it" % flat)
+	var rock := SbSeat.rock_of(a)
+	# its plateau's ends go down into the ground where they stand: no corner is carried back to stand higher over the ground than the
+	# slab's own ease (z -170 to -420, from 15 m at most over the ground to SINK under it) has it there
+	var flap := func(v: Vector3) -> bool:
+		var q := a.transform * v
+		var back := smoothstep(-170.0, -420.0, v.z)
+		return v.z < -290.0 and absf(v.x) > 840.0 and q.y > _h(w, q.x + float(o[0]), q.z + float(o[2])) - float(o[1]) + 0.2 + maxf(0.0, lerpf(15.0, -SbSeat.SINK, back))
+	var flaps := 0
+	for v: Vector3 in rock.mesh.get_faces():
+		if flap.call(v):
+			flaps += 1
+	ok(flaps == 0, "its plateau's ends lie in the ground (%d corners of a flap over it)" % flaps)
+	ok(flap.call(Vector3(940.0, 0.93, -336.6)), "negative: a corner once folded back there, 1.5 m up, counts as one")
+	var cs: Array = rock.find_children("*", "CollisionShape3D", true, false)
+	var S: PackedVector3Array = ((cs[0] as CollisionShape3D).shape as ConcavePolygonShape3D).get_faces() if not cs.is_empty() else SbSeat.rock_shape(rock).get_faces()
+	var ends := 0
+	var F := rock.mesh.get_faces()
+	var down := Vector2i.ZERO
+	for i in range(0, F.size(), 3):
+		down += Vector2i(int(SbSeat.floor_down(S, i)), int(SbSeat.floor_down(F, i)))
+	ok(down.x == 0, "a walker meets its plateau from above (%d floors face down)" % down.x)
+	ok(down.y > 1000, "negative: as the page winds them %d do" % down.y)
+	for i in range(0, F.size(), 3):
+		if absf(F[i].x) > 1099.0 and absf(F[i].x - F[i + 1].x) < 0.01 and absf(F[i].x - F[i + 2].x) < 0.01:
+			ends += 1
+	ok(ends == 0 and int((rep["rock"] as Dictionary)["dropped"]) > 0, "its cliff's square ends are gone (%d faces left; %d dropped)" % [ends, int((rep["rock"] as Dictionary)["dropped"])])
 
 
 # 2e. Rīfar al-Jadwal 1,166 m Great Cataract & cauldron under Place_sfgtxw10kr, Longsong Monastery under Place_sq80bzd7ep,

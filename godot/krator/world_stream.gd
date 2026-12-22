@@ -1284,7 +1284,7 @@ static func collide_case(w: Node3D) -> void:
 				if b is MeshInstance3D and (b as MeshInstance3D).visible and (b as MeshInstance3D).mesh != null and not _is_nonstructural_bucket(b as MeshInstance3D):
 					if (b as MeshInstance3D).get_node_or_null("Collision") != null:
 						continue
-					var shape: Shape3D = (b as MeshInstance3D).mesh.create_trimesh_shape()
+					var shape: Shape3D = SbSeat.rock_shape(b as MeshInstance3D) if w.has_meta("sb_rock") and b == SbSeat.rock_of(w) else (b as MeshInstance3D).mesh.create_trimesh_shape()
 					if shape == null:
 						continue
 					var body := StaticBody3D.new()
@@ -1303,7 +1303,28 @@ func arcology(p: Dictionary, w: Node3D) -> Node3D:
 	var at: Array = A["at"]
 	a.transform = Transform3D(Basis(Vector3.UP, float(A["ry"])), Vector3(float(at[0]) - float(o[0]), float(at[1]) - float(o[1]), float(at[2]) - float(o[2])))
 	a.set_meta("arcology", A)
+	_seat_arcology(a, w)
 	return a
+
+
+# Strongbow's page set on the region's ground (strongbow/sb_seat.gd): the foot town on the apron (it falls 14 m over the town's
+# kilometre: the page is drawn on a flat floor), the ends of the cliff and the plateau slab let into the scarp, and the region's
+# own scarp opened where the page's bay is quarried (it stood 20 to 40 m behind the lip, in front of the bay's back wall)
+const SbSeat := preload("res://strongbow/sb_seat.gd")
+const ARC_TINT := Color(0.62, 0.92, 0.88)   # the page's basalt toward the region's grown-over scarp, over the ends' taper
+
+static func _seat_arcology(a: Node3D, w: Node3D) -> void:
+	var g: Node3D = w.get_meta("ground") if w.has_meta("ground") else null
+	if g == null:
+		return
+	var X := a.transform
+	var ground := func(x: float, z: float) -> float:
+		var q := X * Vector3(x, 0.0, z)
+		return KData.height_at(g, q.x, q.z) + g.position.y - X.origin.y
+	var rep := {"drape": SbSeat.drape(a, ground), "rock": SbSeat.fit_rock(a, ground, Vector2(840, 840), Vector2(1095, 1095), ARC_TINT)}
+	var mi: MeshInstance3D = g as MeshInstance3D if g is MeshInstance3D else g.get_node_or_null("Terrain") as MeshInstance3D
+	rep["notch"] = SbSeat.notch(mi, X.affine_inverse() * (g.transform if mi == g else g.transform * mi.transform)) if mi != null else 0
+	a.set_meta("seat", rep)
 
 
 # Longsong Monastery (settlements/longsong -> places/sq80bzd7ep-monastery): seated at pin, turned by ry (-LS.SITE.rot),

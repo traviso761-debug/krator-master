@@ -11,8 +11,8 @@ const XaInteriorBuilder := preload("res://xanadu/xa_interior_builder.gd")
 
 const FOOT_Y := 760.0
 const LIP_Y := 1400.0   # +640 m above foot terrace (strongbow.gd's own ground)
-## the lip's height in this frame: LIP_Y on the scene's own ground; a host that seats the arcology on another cliff (the Xanadu
-## sphere's Oidong scarp: xanadu/xa_strongbow_mount.gd) sets sb_lip_y to its table's height there
+## the lip's height in this frame: LIP_Y on the scene's own ground; a host that seats this stand-in on another cliff sets sb_lip_y
+## (the Xanadu sphere's mount did until 2026-12-22; it stands the full design up now, not this one: strongbow/sb_seat.gd)
 var lip_y := LIP_Y
 
 var lifts: Array = []
