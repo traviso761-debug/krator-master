@@ -15,17 +15,13 @@ extends SceneTree
 
 const KitCity := preload("res://krator/multikit_city.gd")
 
-var passes := 0
-var fails := 0
+const KResult := preload("res://tests/kresult.gd")
+
+var R := KResult.new("kit_cpu_arrays_test")
 
 
 func ok(label: String, cond: bool, detail := "") -> void:
-	if cond:
-		passes += 1
-		print("  PASS  %s%s" % [label, (" (" + detail + ")") if detail != "" else ""])
-	else:
-		fails += 1
-		print("  FAIL  %s%s" % [label, (" (" + detail + ")") if detail != "" else ""])
+	R.ok(label, cond, detail)
 
 
 ## the largest difference between two arrays of one kind (-1: not comparable, sizes or types differ)
@@ -65,8 +61,7 @@ func _diff(a: Variant, b: Variant) -> float:
 
 func _kit(kit_id: String) -> void:
 	var glb := "res://data/kits/%s.glb" % kit_id
-	if not FileAccess.file_exists(glb):
-		print("  (skipped %s: no pack here)" % kit_id)
+	if not R.need_file(glb, "the packs are git-ignored: hard-link them from a checkout that has them"):
 		return
 	var doc := GLTFDocument.new()
 	var state := GLTFState.new()
@@ -163,7 +158,7 @@ func _initialize() -> void:
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("--kits="):
 			kits = Array(a.substr(7).split(",", false))
-	for k: String in kits:
-		_kit(k)
-	print("%d passed, %d failed" % [passes, fails])
-	quit(1 if fails > 0 else 0)
+	if R.need(DisplayServer.get_name() != "headless", "the headless renderer keeps no mesh data to compare with: run it windowed"):
+		for k: String in kits:
+			_kit(k)
+	R.finish(self)

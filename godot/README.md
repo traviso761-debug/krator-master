@@ -394,6 +394,66 @@ is the GPU's and the table says what it measured at.
 crashes or cannot write, never on a number. `--compare` prints, before overwriting, each figure that moved against the
 previous capture of the case (`--compare=<dir>` reads them from elsewhere).
 
+## The result of a check: pass, fail, couldn't check
+
+A test that finds its kit pack missing and exits 0 has told everyone it passed. New Godot tests end in the shared result,
+`tests/kresult.gd`, which has three outcomes and an exit code for each:
+
+| Outcome | Exit | When |
+|---|---|---|
+| pass | 0 | every check held, and at least one ran: a pass on zero checks is refused |
+| fail | 1 | a check did not hold (a fail outranks a "couldn't check"), or the run broke |
+| couldn't check | 77 | an input is missing, empty or still a Git LFS pointer, or a scene never came up; the reason is printed |
+
+```gdscript
+const KResult := preload("res://tests/kresult.gd")
+var R := KResult.new("my_test")
+if R.need_file("res://data/kits/dasri.glb"):      # missing, empty or a pointer: couldn't check, with the reason
+	R.ok("the hall has a door", doors > 0, "%d doors" % doors)
+R.finish(self)                                     # prints the summary, KRESULT {json}, KTEST-END code=N, and quits
+```
+
+`tools/kresult.py` is the Python side (`Result`, the twin, for Python checks). `tools/test_all.py` reads every step through it:
+"couldn't check" is its own line and is listed again at the end, never counted as a pass; `--strict` makes the whole run exit 77
+when something could not be checked and nothing failed. `python tools/kresult.py survey` lists the tests not converted yet, first
+those whose own skip still ends in exit 0. Converted so far: `sim/town_audit.gd`, `character/cape_test.gd`,
+`docks/kdocks_test.gd`, `kit_cpu_arrays_test.gd`, `street_audit_test.gd`, `terrain/kfield_test.gd`. Tests: `tests/kresult_test.gd`
+and `tools/tests/test_kresult.py` (`--godot=<binary>`, on a lane, proves the real exit codes case by case).
+
+## Random views: does a world look right from places nobody chose
+
+Hand-picked views hide faults: the SE basins looked fine from above and bare at walking height. `godot/tools/random_views.py`
+draws views by a seed among the places a player can stand and has them scored by someone who did not build the scene.
+
+```powershell
+python godot/tools/random_views.py run --scene esper --out <dir>
+python godot/tools/random_views.py pack --out <dir> --pack <dir>/pack
+python godot/tools/random_views.py score --pack <dir>/pack
+python godot/tools/random_views.py replay --records <dir>/records.json --ids fresh-c0-water --out <dir2>
+```
+
+- **Scenes**: `xanadu_open` (the open world, `--drawn`), `esper`, or `res://<town>.tscn` for another scene built on `esper.gd`.
+  A new kind of scene needs an adapter in `tests/qa/views/` (its ground, water, streets, and what is still loading); no scene
+  is edited. `run` takes the front of the rtx lane; set `KRATOR_HARNESS` to use another copy of the harness, `GODOT` to the binary.
+- **Where a view may be** (`tests/qa/views/view_run.gd`): the scene's own walker is put there and left to the scene's physics. A
+  spot is refused past the edge, underwater, on a slope the walker cannot hold, inside something solid, under the ground, in the
+  air, or where it cannot walk 10 m off; a bearing that faces something nearer than 1.6 m is drawn again. Every refusal is recorded.
+- **Groups**: street, near a settlement, open country, by water, high ground, each at dawn, day, dusk or night. `--clusters` is how
+  many places the views are gathered round, five views each.
+- **Nothing is shot before it has loaded**: the ground's rings, its collision, the plants, the sward and the towns. A place that
+  has not loaded in `--settle` seconds is "couldn't check", with no picture.
+- **Two sets, reported apart**: *fixed* is `tests/qa/views/<scene>.fixed.json`, the same poses every run (`pin` writes it from a
+  run); *fresh* is a new draw every run. Do not tune a scene to a fresh view and then quote that view's score.
+- **`records.json`** is the replay record of each view: commit, scene, seed, group, hour, pose, refused spots.
+- **Flags** (bare ground, speckle, black, blank) point at pictures. They never score.
+- **Scoring**: give a fresh subagent the pack folder and nothing else; its `RUBRIC.md` says what to do. The known good and bad
+  pictures are `tests/qa/views/anchors/`; a scorer who does not put every good one above every bad one is refused. `score`
+  reports the median, the minimum and the worst five of each set. No picture goes to an outside service.
+
+Tests: `tests/qa/random_views_test.gd` (the sampler on a toy world, with a pond, a cliff, a rock and a sealed court) and
+`tools/tests/test_random_views.py`. The idea is from the documentation of LeanEntropy/playdreams-harness (Apache-2.0); no code
+of theirs is used.
+
 ## Re-exporting the data
 
 ```

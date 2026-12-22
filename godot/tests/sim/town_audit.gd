@@ -7,7 +7,9 @@ extends SceneTree
 ##   & <godot> --headless --path godot --script res://tests/sim/town_audit.gd '--' --town=esper --days=2
 ##
 ## A rule a town cannot be read on (no stores, no accounts, no ledger of meals) is MISS, not PASS: a town missing a whole
-## system is a finding, not a free pass. Each line of the summary is "<town> PASS|FAIL|MISS <rule>".
+## system is a finding, not a free pass. Each line of the summary is "<town> PASS|FAIL|MISS <rule>". The run ends in the shared
+## result (tests/kresult.gd): fail (1) when a rule is broken; couldn't check (77) when none is and some rule is MISS, when the
+## town has no adapter here, or when its scene or sim never comes up; pass (0) only with every rule read.
 ##
 ## The adapter (RefCounted) answers:
 ##   scene_path(), bind(scene) -> bool (ready), label(), walk_m_min(), step(min), now() -> float, host_checks(off)
@@ -19,6 +21,7 @@ extends SceneTree
 ##   assumed() -> [ids], seat_audit() -> [lines] or null, stacked() -> int or -1, users() -> [Vector2] (eating, drinking or
 ##   working now), worked_places() -> [ids] (places with posts and workers, for C7), kmoney() -> KMoney or null,
 ##   trade_once() -> {ok, why} or null, extra_report()
+const KResult := preload("res://tests/kresult.gd")
 const KGamePaceRef := preload("res://krator/game_pace.gd")
 const ADAPTERS := {
 	"esper": "res://tests/sim/adapters/esper.gd",
@@ -41,6 +44,7 @@ const RESIDUAL := 1e-3
 const EPS := 1e-5
 const NEAR_USE_M := 40.0
 
+var R: KResult = null
 var town := "esper"
 var days := 2
 var ad: RefCounted = null
@@ -69,12 +73,22 @@ func _initialize() -> void:
 			days = int(a.substr(7))
 		elif a.begins_with("--town="):
 			town = a.substr(7)
-	if not ADAPTERS.has(town):
-		print("FAIL  no adapter for town '%s' (have %s)" % [town, ", ".join(ADAPTERS.keys())])
-		quit(2)
+	R = KResult.new("town_audit " + town)
+	if not R.need(ADAPTERS.has(town), "no adapter is listed for town '%s' (have %s)" % [town, ", ".join(ADAPTERS.keys())]) \
+			or not R.need_file(ADAPTERS[town], "the town's adapter is not in this checkout, so none of its rules can be read"):
+		R.finish(self)
 		return
-	ad = (load(ADAPTERS[town]) as GDScript).new()
-	scene = (load(str(ad.call("scene_path"))) as PackedScene).instantiate()
+	var gs := load(ADAPTERS[town]) as GDScript
+	if not R.need(gs != null and gs.can_instantiate(), "%s does not compile" % ADAPTERS[town]):
+		R.finish(self)
+		return
+	var a2: RefCounted = gs.new()
+	var ps := load(str(a2.call("scene_path"))) as PackedScene
+	if not R.need(ps != null, "the town's scene %s does not load" % str(a2.call("scene_path"))):
+		R.finish(self)
+		return
+	ad = a2
+	scene = ps.instantiate()
 	root.add_child(scene)
 
 
@@ -83,8 +97,8 @@ func _process(_dt: float) -> bool:
 		return true
 	frame += 1
 	if frame > 20000:
-		print("FAIL  %s's sim did not come up in 20000 frames" % town)
-		quit(2)
+		R.couldnt("%s's sim did not come up in 20000 frames" % town)
+		R.finish(self)
 		return true
 	if frame < 10 or not bool(ad.call("bind", scene)):
 		return false
@@ -391,17 +405,18 @@ func _report() -> void:
 	for r: String in RULES:
 		if found.has(r):
 			fails += 1
-			print("FAIL  %s: %d" % [r, int(found[r]["n"])])
+			R.ok(r, false, str(int(found[r]["n"])))
 			for ln: Variant in found[r]["lines"]:
 				print("        " + str(ln))
 		elif missing.has(r):
 			misses += 1
 			print("MISS  %s: %s" % [r, missing[r]])
+			R.couldnt("%s: %s" % [r, missing[r]])
 		else:
-			print("PASS  %s" % r)
+			R.ok(r, true)
 	var line := "TOWN %s:" % town
 	for r2: String in RULES:
 		line += " %s=%s" % [r2.split(" ")[0], "F" if found.has(r2) else ("M" if missing.has(r2) else "P")]
 	print(line)
 	print("town_audit %s: %d passed, %d failed, %d missing" % [town, RULES.size() - fails - misses, fails, misses])
-	quit(1 if fails + misses > 0 else 0)
+	R.finish(self)

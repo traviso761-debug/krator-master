@@ -1,0 +1,30 @@
+{
+	"about": "Known good and known bad pictures, mixed into every judge pack (godot/tools/random_views.py). A scorer who does not put every good one over every bad one is not believed.",
+	"anchors": [
+		{
+			"file": "good_tree.jpg",
+			"expect": "good",
+			"why": "a big tree on lit grass with flowers and rock walls behind (Theodiga, retaken 2026-12-14)"
+		},
+		{
+			"file": "good_quays.jpg",
+			"expect": "good",
+			"why": "a harbour town on its hill over the water (2026-12-16)"
+		},
+		{
+			"file": "bad_unloaded_plain.jpg",
+			"expect": "bad",
+			"why": "the ground never loaded: a flat tiled plain to a ruled horizon (Ringlake, 2026-12-21)"
+		},
+		{
+			"file": "bad_flat_green.jpg",
+			"expect": "bad",
+			"why": "bare ground of one flat green, smeared hills"
+		},
+		{
+			"file": "bad_bare_basin.jpg",
+			"expect": "bad",
+			"why": "a basin bare at walking height: one evenly repeated tile (Siphon Pits, 2026-12-21)"
+		}
+	]
+}

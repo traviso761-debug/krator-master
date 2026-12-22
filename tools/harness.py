@@ -673,7 +673,8 @@ SUMMARY_LINES = (
     (re.compile(r"^\s*all passed\s*$", re.I), lambda m: False),
     (re.compile(r"^\s*(\d+)\s+FAILED\s*$"), lambda m: int(m.group(1)) > 0),
     (re.compile(r"^(?:PASS|FAIL):\s*(\d+)\s+failed\s*$"), lambda m: int(m.group(1)) > 0),
-    (re.compile(r"^KTEST-END\s+code=(-?\d+)"), lambda m: int(m.group(1)) != 0),
+    # (77: the shared result's "couldn't check", tools/kresult.py; any other code that is not 0 is a fail)
+    (re.compile(r"^KTEST-END\s+code=(-?\d+)"), lambda m: 77 if int(m.group(1)) == 77 else int(m.group(1)) != 0),
 )
 SCRIPT_ERROR_LINE = re.compile(r"SCRIPT ERROR:|Parse Error:|Compile Error:|Failed to load script")
 
@@ -859,7 +860,7 @@ def run_watched(argv, stall_min=None, watch=(), env=None, cwd=None, feed=None, e
                 print("\nharness: SCRIPT ERROR LOOP: the same script error %d times over (%s); killed the job's process tree (%s) "
                       "and released its GPU lock. Exit 1." % (ERROR_LOOP_N, ew.loop[:160], pids), flush=True)
                 return 1
-            code = 1 if ew.summary[2] else 0
+            code = int(ew.summary[2])   # False 0, True 1, 77 couldn't check
             print("\nharness: EXIT HANG: the job printed its summary (%s) and did not exit in %.0f s; killed its process tree "
                   "(%s), released its GPU lock and kept the summary's result (exit %d)." % (ew.summary[0][:160], grace, pids, code),
                   flush=True)
