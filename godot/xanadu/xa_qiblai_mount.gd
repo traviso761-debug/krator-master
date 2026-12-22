@@ -12,6 +12,7 @@ extends RefCounted
 ##     thread in `_finish()`, and manages horizon LOD shell `qiblai_lod.glb`.
 
 const XaQiblaiTown := preload("res://xanadu/xa_qiblai_town.gd")
+const XsLakeMount := preload("res://xsphere/xs_lake_mount.gd")
 
 const LAID_PATH := "res://data/lower-lake-survey/qiblai-laid.json"
 const CUT_META_PATH := "res://data/lower-lake-survey/qiblai-cut-ground.json"
@@ -112,6 +113,10 @@ func setup(p_region: RefCounted, p_holder: Node3D, table: Array) -> bool:
 			break
 
 	cut_record = _build_cut_record(rot)
+	# xd.river.16 (Nahr ash-Shalalat) leaves Lake Qiblai through the flats at this frame's (970..1010, -797..-823), inside the
+	# north guard's 835: the cut lifted its head 6.7 m over the lake's level (XsLakeMount.keep_off_rivers)
+	if not cut_record.is_empty():
+		stats["river_keep_cells"] = XsLakeMount.keep_off_rivers(cut_record, region.get("region_streams") as Array, ["xd.river.16"])
 	XaQiblaiTown.warm_materials()
 	return true
 

@@ -202,6 +202,63 @@ static func cut_h(r: Dictionary, x: float, z: float, h: float) -> float:
 	return h + (hp - h) * w
 
 
+## A CUT KEPT OFF A RIVER'S LINE (merge of gemini/lower-lake, 2026-12-22): a cut record's weight zeroed within keep0 m of the
+## named rivers' drawn lines (streams: the region's region_streams, the scene frame), eased back to its own by keep1. Where a
+## river runs from a lake through the flats (ground under the lake's level is its water: carve_rivers lays no bed there, so
+## river_in_bed does not keep it), a cut lifting the ground over the level stood a dry dam across the river: Qiblai's lifted
+## xd.river.16's head 6.7 m, The Landing's xd.river.0 2.8 m (xanadu_rivers_test's downhill). keep0 is over a weight cell's
+## diagonal (20 m: 28.3), so the bilinear weight on the line is 0. The distances are taken in the record's own grid (a turn and
+## a half-turn keep them). Returns the cells whose weight it lowered
+static func keep_off_rivers(r: Dictionary, streams: Array, ids: Array, keep0 := 30.0, keep1 := 60.0) -> int:
+	var mask: PackedFloat32Array = r["mask"]
+	var mn := int(r["mn"])
+	var cell := float(r.get("mcell", CUT_CELL))
+	var half: float = r["ghalf"]
+	var pin: Vector2 = r["pin"]
+	var ca := cos(float(r["rot"]))
+	var sa := sin(float(r["rot"]))
+	var c0 := float(r["c0"])
+	var c1 := float(r["c1"])
+	var D := PackedFloat32Array()
+	D.resize(mn * mn)
+	D.fill(INF)
+	var hit := false
+	for S_v: Variant in streams:
+		var S: Dictionary = S_v
+		if not ids.has(str(S["id"])):
+			continue
+		var pts: Array = S["pts"]
+		var prev := Vector2(INF, INF)
+		for q in range(pts.size()):
+			var o := Vector2(float(pts[q][0]), float(pts[q][1])) - pin
+			# the scene point in the record's grid (cut_h's inverse of page_to_offset)
+			var g := Vector2(-(o.x * ca - o.y * sa) - c0, -(o.x * sa + o.y * ca) - c1)
+			if q > 0:
+				var lo := Vector2(minf(prev.x, g.x), minf(prev.y, g.y)) - Vector2(keep1, keep1)
+				var hi := Vector2(maxf(prev.x, g.x), maxf(prev.y, g.y)) + Vector2(keep1, keep1)
+				if hi.x > -half and lo.x < half and hi.y > -half and lo.y < half:
+					hit = true
+					var ab := g - prev
+					var L2 := maxf(ab.length_squared(), 1e-6)
+					for j in range(maxi(int(floor((lo.y + half) / cell)), 0), mini(int(ceil((hi.y + half) / cell)), mn - 1) + 1):
+						for i in range(maxi(int(floor((lo.x + half) / cell)), 0), mini(int(ceil((hi.x + half) / cell)), mn - 1) + 1):
+							var c := Vector2(-half + float(i) * cell, -half + float(j) * cell)
+							var t := clampf((c - prev).dot(ab) / L2, 0.0, 1.0)
+							var d := c.distance_to(prev + ab * t)
+							if d < D[j * mn + i]:
+								D[j * mn + i] = d
+			prev = g
+	if not hit:
+		return 0
+	var n := 0
+	for k in range(mn * mn):
+		if D[k] < keep1 and mask[k] > 0.0:
+			mask[k] *= smoothstep(keep0, keep1, D[k])
+			n += 1
+	r["mask"] = mask
+	return n
+
+
 static func _bil(A: PackedFloat32Array, n: int, cell: float, half: float, x: float, z: float) -> float:
 	var fx := clampf((x + half) / cell, 0.0, n - 1.0001)
 	var fz := clampf((z + half) / cell, 0.0, n - 1.0001)

@@ -6,6 +6,7 @@ extends RefCounted
 
 const XaLandingTown := preload("res://xanadu/xa_landing_town.gd")
 const RideCarsScript := preload("res://krator/ride_cars.gd")
+const XsLakeMount := preload("res://xsphere/xs_lake_mount.gd")
 
 const LAID_PATH := "res://data/lower-lake-survey/landing-laid.json"
 const CUT_META_PATH := "res://data/lower-lake-survey/landing-cut-ground.json"
@@ -195,6 +196,10 @@ func setup(p_region: RefCounted, p_holder: Node3D, table: Array) -> bool:
 			break
 
 	cut_record = _build_cut_record(rot)
+	# xd.river.0 reaches Lake Qiblai through the flats across this frame's box edge (local 120..160, -470..-450): the cut lifted
+	# it 2.8 m over the lake's level. xd.river.16 keeps its own band (|z| < 22 m) above (XsLakeMount.keep_off_rivers)
+	if not cut_record.is_empty():
+		stats["river_keep_cells"] = XsLakeMount.keep_off_rivers(cut_record, region.get("region_streams") as Array, ["xd.river.0"])
 	XaLandingTown.warm_materials()
 	return true
 
