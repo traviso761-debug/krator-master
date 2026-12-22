@@ -1,0 +1,354 @@
+extends SceneTree
+## GREATER XANADU'S SE EXPANSION (openworld/xanadu-sphere/PLAN-SE-EXPANSION.md): the Bowl, the SE outer wall and the Stalker
+## range and gate on the drawn ground (tools/bake_se_expansion.py, merged into godot/data/xanadu-drawn), and their seventeen
+## stations built by their own builder (xanadu/xa_bowl_se_sites.gd). Headless:
+##   & <godot> --headless --path godot --script res://tests/xanadu_bowl_se_test.gd '--' --drawn --no-grass --start=31125,-39588
+## Checks, each with a negative:
+##   - the expansion is merged and every one of its tiles streams (negative: a tile 48 km past the box is not baked)
+##   - the ground is one ground across the seams with Greater Xanadu's own tiles (each step across a seam no more than the
+##     ground's own step beside it, plus 1 m) (negative: two points 2 km apart across the same seam differ more)
+##   - the Bowl is a basin: its floor at Mantis's green pocket and Solta under the SE outer wall's crest by a kilometre and more
+##     (drawn) (negative: the wall's own crest is not under itself)
+##   - one level a lake: the touching rows of each water share one level, and every row stands over its bed at its centre
+##     (negative: one row of each water lifted 5 m is caught)
+##   - every station is placed (17), none missing, no mid or far massif left (negative: a planted massif is counted), and every
+##     set piece, compound, cargo stage and hero rig stands on the drawn ground (negative: each lifted 4 m is caught)
+##   - every near boulder of the stations (the felsenmeer) sits in the drawn ground, none floating (negative: each lifted 2 m)
+##   - every settlement, camp and trail-station pin of the plan lies on baked ground
+
+const SEAT_TOL := 1.6
+const N_STATIONS := 17
+
+var scene: Node3D = null
+var frame := 0
+var fails := 0
+var passes := 0
+
+
+func ok(name: String, good: bool, detail: String = "") -> void:
+	if good:
+		passes += 1
+	else:
+		fails += 1
+	print(("PASS  " if good else "FAIL  "), name, ("  (" + detail + ")") if detail != "" else "")
+
+
+func _initialize() -> void:
+	scene = (load("res://xanadu_open.tscn") as PackedScene).instantiate() as Node3D
+	root.add_child(scene)
+
+
+func _process(_dt: float) -> bool:
+	frame += 1
+	if frame < 3:
+		return false
+	var bs: Node = scene.get("bowl_se_sites")
+	var region: RefCounted = scene.get("region")
+	if (bs == null or (bs.get("records") as Array).is_empty()) and frame < 900:
+		return false
+	_audit(region, bs)
+	print("%d passed, %d failed" % [passes, fails])
+	quit(1 if fails > 0 else 0)
+	return true
+
+
+func _sx(region: RefCounted, sx: float, sz: float) -> Vector2:
+	return region.call("sphere_to_scene", sx, sz)
+
+
+func _h_sphere(region: RefCounted, sx: float, sz: float) -> float:
+	var p := _sx(region, sx, sz)
+	return float(region.call("height_at", p.x, p.y))
+
+
+func _audit(region: RefCounted, bs: Node) -> void:
+	ok("the open world is up on the drawn ground (run with '--' --drawn)", region != null)
+	if region == null:
+		return
+	var idx: Dictionary = region.get("idx")
+	var se: Dictionary = idx.get("se_expansion", {})
+	ok("the expansion is merged into the drawn index (python openworld/xanadu-sphere/tools/bake_se_expansion.py)", not se.is_empty())
+	if se.is_empty():
+		return
+	var tsz: float = float((idx["tile"] as Dictionary)["size"])
+	var have := {}
+	for t_v: Variant in (idx["tile"] as Dictionary)["list"]:
+		have[Vector2i(int(t_v[0]), int(t_v[1]))] = true
+
+	# 1. every expansion tile streams: its centre has baked ground (the region's 16 m tile, not the wide layer)
+	var dark: Array = []
+	for t_v: Variant in (se["tiles"] as Array):
+		var t := Vector2i(int(t_v[0]), int(t_v[1]))
+		var c := _sx(region, (float(t.x) + 0.5) * tsz, (float(t.y) + 0.5) * tsz)
+		var td: Dictionary = region.call("_tile", t.x, t.y)
+		var hs := float(region.call("height_at", c.x, c.y)) if not td.is_empty() else NAN
+		if not is_finite(hs):
+			dark.append(str(t))
+	ok("every expansion tile streams its 16 m ground", (se["tiles"] as Array).size() >= 10 and dark.is_empty(),
+		"%d tiles, without ground: %s" % [(se["tiles"] as Array).size(), str(dark)])
+	var far_t := Vector2i(int((idx["tile"] as Dictionary)["i"][1]) + 3, 0)
+	ok("  negative: a tile 48 km past the box is not baked", not have.has(far_t))
+
+	# 2. the seams: with Greater Xanadu's own tiles a step across no more than the steps beside it plus 1 m; between two new
+	# tiles (each baked alone, met at their mean, their notches relaxed: bake_se_expansion.py _relax_seams) plus 1 m and a
+	# quarter of the ground's own step (steep ground curves: a 9 m step beside 7 m ones on a 57 % slope)
+	var se_set := {}
+	for t_v: Variant in (se["tiles"] as Array):
+		se_set[Vector2i(int(t_v[0]), int(t_v[1]))] = true
+	var worst := {"gx": -INF, "new": -INF}
+	var worst_at := {"gx": "", "new": ""}
+	var n_seam := {"gx": 0, "new": 0}
+	var neg_gap := 0.0
+	for t: Vector2i in se_set.keys():
+		for nb: Vector2i in [Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, -1), Vector2i(0, 1)]:
+			var o := t + nb
+			if not have.has(o):
+				continue
+			var kind := "new" if se_set.has(o) else "gx"
+			for k: int in 32:
+				var u := (float(k) + 0.5) / 32.0 * tsz
+				var sx: float
+				var sz: float
+				var d := Vector2(nb)
+				if nb.x != 0:
+					sx = float(t.x + maxi(nb.x, 0)) * tsz
+					sz = float(t.y) * tsz + u
+				else:
+					sx = float(t.x) * tsz + u
+					sz = float(t.y + maxi(nb.y, 0)) * tsz
+				var a := _h_sphere(region, sx - d.x * 8.0, sz - d.y * 8.0)
+				var b := _h_sphere(region, sx + d.x * 8.0, sz + d.y * 8.0)
+				var a2 := _h_sphere(region, sx - d.x * 24.0, sz - d.y * 24.0)
+				var b2 := _h_sphere(region, sx + d.x * 24.0, sz + d.y * 24.0)
+				var beside := maxf(absf(a - a2), absf(b2 - b))
+				var step := absf(b - a) - beside - 1.0 - (0.25 * beside if kind == "new" else 0.0)
+				n_seam[kind] += 1
+				if step > float(worst[kind]):
+					worst[kind] = step
+					worst_at[kind] = "%s|%s at %.0f,%.0f: %.1f vs %.1f, beside %.1f" % [str(t), str(o), sx, sz, a, b, beside]
+				neg_gap = maxf(neg_gap, absf(_h_sphere(region, sx + d.x * 1000.0, sz + d.y * 1000.0) - _h_sphere(region, sx - d.x * 1000.0, sz - d.y * 1000.0)))
+	ok("the ground is one ground across the seams with Greater Xanadu's tiles", int(n_seam["gx"]) > 0 and float(worst["gx"]) <= 0.0,
+		"%d samples, worst excess %.2f m (%s)" % [n_seam["gx"], worst["gx"], worst_at["gx"]])
+	ok("the ground is one ground across the seams between the expansion's own tiles", int(n_seam["new"]) > 0 and float(worst["new"]) <= 0.0,
+		"%d samples, worst excess %.2f m (%s)" % [n_seam["new"], worst["new"], worst_at["new"]])
+	ok("  negative: points 2 km apart across the seams do differ", neg_gap > 5.0, "%.0f m" % neg_gap)
+
+	# 3. the Bowl is a basin under its walls
+	var pins: Dictionary = se.get("pins", {})
+	var hp := func(id: String) -> float:
+		var p: Dictionary = pins.get(id, {})
+		if p.is_empty():
+			return NAN
+		return _h_sphere(region, float(p["drawn"][0]), float(p["drawn"][1]))
+	var h_mantis: float = hp.call("settlement:slw9dufqfs")
+	var h_solta: float = hp.call("settlement:s0zgu7u6yb")
+	var h_crest: float = hp.call("station:seouterwall:crest")
+	var h_babal: float = hp.call("station:seouterwall:babalhawa")
+	ok("the Bowl's floor lies a kilometre and more (real) under the SE outer wall's Godsgate",
+		is_finite(h_mantis) and is_finite(h_babal) and h_babal - maxf(h_mantis, h_solta) > 1000.0 / sqrt(20.0),
+		"Mantis %.0f, Solta %.0f, the Godsgate %.0f, the crest station %.0f m drawn" % [h_mantis, h_solta, h_babal, h_crest])
+	ok("  negative: the same test with the two swapped fails", not (maxf(h_mantis, h_solta) - h_babal > 1000.0 / sqrt(20.0)))
+
+	# 4. one level a lake: the rows of one water (strips of a tile's lake, touching along z or across a tile's edge) share one level
+	var rows: Array = []
+	for L_v: Variant in (idx.get("lakes", []) as Array):
+		if str((L_v as Dictionary).get("id", "")).begins_with("gxse."):
+			rows.append(L_v)
+	var n_lk := rows.size()
+	var dry := 0
+	for L: Dictionary in rows:
+		if _h_sphere(region, float(L["x"]), float(L["z"])) > float(L["level"]) + 2.0:
+			dry += 1
+	var lv := PackedFloat32Array()
+	for L: Dictionary in rows:
+		lv.append(float(L["level"]))
+	var groups := _water_groups(rows)
+	var split := _level_splits(groups, rows, lv)
+	var multi := 0
+	var lifted_caught := 0
+	for g: Array in groups:
+		if g.size() < 2:
+			continue
+		multi += 1
+		var lv2 := lv.duplicate()
+		lv2[int(g[0])] += 5.0
+		if not _level_splits([g], rows, lv2).is_empty():
+			lifted_caught += 1
+	ok("one level a lake: the touching rows of each water share one level", n_lk > 0 and split.is_empty(),
+		"%d rows in %d waters (%d of more than one row), split: %s" % [n_lk, groups.size(), multi, str(split.slice(0, 6))])
+	ok("  negative: one row of each water lifted 5 m is caught", multi > 0 and lifted_caught == multi, "%d of %d" % [lifted_caught, multi])
+	ok("the expansion's lake rows stand over their beds", dry <= maxi(2, n_lk / 50), "%d of %d over dry ground at their centre" % [dry, n_lk])
+	var wr: Dictionary = se.get("water_rule", {})
+	print("  note: water rule ", JSON.stringify(wr))
+
+	# 5. the stations
+	ok("the SE expansion's stations are mounted (xanadu/xa_bowl_se_sites.gd)", bs != null)
+	if bs == null:
+		return
+	var placed: Dictionary = bs.get("placed")
+	ok("every station is placed (%d) and none missing" % N_STATIONS, int(placed.get("stations", 0)) == N_STATIONS and (bs.get("missing") as Array).is_empty(),
+		"%s, missing %s" % [str(placed), str(bs.get("missing"))])
+	var left := int(bs.call("massifs_left"))
+	ok("no page massif or far peak ring stands in the open world (near felsenmeer only)", left == 0, "%d left" % left)
+	var any_look: Node3D = (bs.get("looks") as Dictionary).values()[0] if not (bs.get("looks") as Dictionary).is_empty() else null
+	if any_look != null:
+		var dummy := Node3D.new()
+		dummy.name = "MountainMassif_999"
+		any_look.add_child(dummy)
+		ok("  negative: a planted massif is counted", int(bs.call("massifs_left")) == left + 1)
+		dummy.free()
+	var els: Array = bs.call("elements")
+	var bad := []
+	var wet := []
+	var n_seat := 0
+	var caught := 0
+	for e: Array in els:
+		var look: Node3D = e[3]
+		var nd: Node3D = e[4]
+		if nd == null or not is_instance_valid(nd):
+			continue
+		var q: Vector3 = (bs as Node3D).to_local(nd.global_position)
+		var g := _seat_y(region, look, nd, str(e[1]), q)
+		n_seat += 1
+		if absf(q.y - g) > SEAT_TOL:
+			bad.append("%s/%s %+.1f" % [e[0], e[1], q.y - g])
+		if absf(q.y + 4.0 - g) > SEAT_TOL:
+			caught += 1
+		var L: Dictionary = region.call("lake_at", q.x, q.z)
+		if not L.is_empty() and float(L["level"]) > q.y + 0.5:
+			wet.append("%s/%s %.1f m under" % [e[0], e[1], float(L["level"]) - q.y])
+	ok("every station element stands on the drawn ground", n_seat > 20 and bad.is_empty(), "%d elements, off: %s" % [n_seat, str(bad.slice(0, 12))])
+	ok("  negative: each lifted 4 m is caught", caught == n_seat, "%d of %d" % [caught, n_seat])
+	ok("no station element stands under a lake's water", wet.is_empty(), str(wet.slice(0, 10)))
+
+	# 5b. the near felsenmeer: every boulder's mesh bottom at or under the lowest drawn ground of its footprint (none floating)
+	var n_rock := 0
+	var floating: Array = []
+	var lifted_rock := 0
+	var sinks: Array = []
+	for mmi_n: Node in (bs as Node).find_children("FelsenmeerMM_*", "MultiMeshInstance3D", true, false):
+		var mmi := mmi_n as MultiMeshInstance3D
+		var mm := mmi.multimesh
+		var ab := mm.mesh.get_aabb()
+		var xfs: Array = mmi.get_meta("xforms", [])         # the dummy renderer keeps no MultiMesh transforms
+		for i: int in xfs.size():
+			var xf := mmi.global_transform * (xfs[i] as Transform3D)
+			var q: Vector3 = (bs as Node3D).to_local(xf.origin)
+			var sc := xf.basis.get_scale()
+			var bottom := q.y + ab.position.y * sc.y
+			var r := maxf(sc.x, sc.z) * 0.65
+			var lo := float(region.call("height_at", q.x, q.z))
+			for co: Vector2 in [Vector2(-r, -r), Vector2(r, -r), Vector2(-r, r), Vector2(r, r)]:
+				lo = minf(lo, float(region.call("height_at", q.x + co.x, q.z + co.y)))
+			n_rock += 1
+			sinks.append(lo - bottom)
+			if bottom > lo + 0.10:
+				var lk_n: Node = mmi
+				while lk_n != null and not str(lk_n.name).begins_with("BowlSE_"):
+					lk_n = lk_n.get_parent()
+				var dl := region.call("lake_at", q.x, q.z) as Dictionary
+				floating.append("%s at %.0f,%.0f r %.1f %+.2f (ground %.2f, %s)" % [lk_n.name if lk_n != null else "?", q.x, q.z, r, bottom - lo, float(region.call("height_at", q.x, q.z)), "lake %.1f" % float(dl["level"]) if not dl.is_empty() else "dry"])
+			if bottom + sc.y * ab.size.y > lo + 0.10:
+				lifted_rock += 1
+	sinks.sort()
+	var sink_note := "min %.2f, median %.2f, max %.2f m" % [sinks[0], sinks[sinks.size() / 2], sinks[-1]] if not sinks.is_empty() else "-"
+	ok("the stations' boulders sit in the drawn ground (none floating)", n_rock > 50 and floating.is_empty(), "%d boulders, floating %d: %s" % [n_rock, floating.size(), str(floating.slice(0, 8))])
+	ok("  negative: each boulder lifted by its own height is caught", lifted_rock == n_rock, "%d of %d (sunk %s)" % [lifted_rock, n_rock, sink_note])
+
+	# 6. the pins
+	var off: Array = []
+	var n_pin := 0
+	for pid: String in pins.keys():
+		var p: Dictionary = pins[pid]
+		var dr: Array = p["drawn"]
+		var t := Vector2i(floori(float(dr[0]) / tsz), floori(float(dr[1]) / tsz))
+		n_pin += 1
+		if not have.has(t) or not is_finite(_h_sphere(region, float(dr[0]), float(dr[1]))):
+			off.append(pid)
+	ok("every pin of the plan lies on baked ground", n_pin >= 30 and off.is_empty(), "%d pins, off %s" % [n_pin, str(off)])
+	for nt: Variant in bs.get("notes"):
+		print("  note: ", nt)
+
+
+## the builders' seating rules (catch_twins_bowl/ctb_caravans_and_fauna.gd), read back on the drawn ground
+func _seat_y(region: RefCounted, look: Node3D, nd: Node3D, nm: String, q: Vector3) -> float:
+	var g := float(region.call("height_at", q.x, q.z))
+	if nm.begins_with("TradeCargoStage"):
+		return _min_corner(region, q, g, 1.4)
+	if nm.begins_with("Vernacular_"):
+		var s := nd.transform.basis.get_scale().x
+		return _min_corner(region, q, g, 5.2 * s) - 0.22
+	if nm.begins_with("Setpiece_") and absf(q.y - g) > SEAT_TOL and look.get("_living") != null:
+		var rn := nm.trim_prefix("Setpiece_")
+		var fp: AABB = (look.get("_living") as Object).call("_setpiece_footprint", rn, nd)
+		var bs := nd.transform.basis
+		var lo := INF
+		var hi := -INF
+		for iz: int in 5:
+			for ix: int in 5:
+				var wp := bs * Vector3(fp.position.x + fp.size.x * float(ix) / 4.0, 0.0, fp.position.z + fp.size.z * float(iz) / 4.0)
+				var hh := float(region.call("height_at", q.x + wp.x, q.z + wp.z))
+				lo = minf(lo, hh)
+				hi = maxf(hi, hh)
+		if is_finite(lo):
+			return maxf(lo + 0.30 * (hi - lo), hi - 1.10) - 0.10
+	if nd is KratorHeroStationRig and absf(q.y - g) > SEAT_TOL:
+		return _min_corner(region, q, g, 2.2) - 0.06
+	return g
+
+
+func _min_corner(region: RefCounted, q: Vector3, g: float, r: float) -> float:
+	var hmin := g
+	for co: Vector2 in [Vector2(-r, -r), Vector2(r, -r), Vector2(-r, r), Vector2(r, r)]:
+		hmin = minf(hmin, float(region.call("height_at", q.x + co.x, q.z + co.y)))
+	return maxf(hmin, g - 2.6)
+
+
+## the waters: rows (lake strips, box [x0, z0, x1, z1]) that touch (their boxes overlap or meet within 1 m) are one water
+func _water_groups(rows: Array) -> Array:
+	var par := PackedInt32Array()
+	par.resize(rows.size())
+	for i: int in rows.size():
+		par[i] = i
+	var order: Array = range(rows.size())
+	order.sort_custom(func(a: int, b: int) -> bool: return float(rows[a]["box"][1]) < float(rows[b]["box"][1]))
+	for ii: int in order.size():
+		var i: int = order[ii]
+		var A: Array = rows[i]["box"]
+		for kk: int in range(ii + 1, order.size()):
+			var k: int = order[kk]
+			var B: Array = rows[k]["box"]
+			if float(B[1]) > float(A[3]) + 1.0:
+				break
+			if float(B[0]) <= float(A[2]) + 1.0 and float(A[0]) <= float(B[2]) + 1.0:
+				var ra := _root(par, i)
+				var rb := _root(par, k)
+				if ra != rb:
+					par[ra] = rb
+	var g := {}
+	for i: int in rows.size():
+		var r := _root(par, i)
+		if not g.has(r):
+			g[r] = []
+		(g[r] as Array).append(i)
+	return g.values()
+
+
+func _root(par: PackedInt32Array, x: int) -> int:
+	while par[x] != x:
+		x = par[x]
+	return x
+
+
+## the waters whose rows' levels differ by more than 0.5 m
+func _level_splits(groups: Array, rows: Array, lv: PackedFloat32Array) -> Array:
+	var out: Array = []
+	for g: Array in groups:
+		var lo := INF
+		var hi := -INF
+		for i: int in g:
+			lo = minf(lo, lv[i])
+			hi = maxf(hi, lv[i])
+		if hi - lo > 0.5:
+			out.append("%s +%.1f m" % [rows[int(g[0])]["id"], hi - lo])
+	return out

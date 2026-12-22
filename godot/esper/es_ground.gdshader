@@ -97,6 +97,11 @@ uniform vec4 twins_ice_b = vec4(0.0);   // (scene_x, scene_z, inner_r, outer_r):
 uniform float opal_scale = 3.0;   // the bedding's scale against the station's (the drawn world's walls are ~3x its)
 // the desert's variety (Esper's pavement, drifts and rust patches: 1); a site whose ground is not a desert turns it down
 uniform float desert_variety = 1.0;
+// ... and by the climate (the Greater Xanadu SE expansion, 2026-12-21): where the baked rain (v_clim.x, rain / 4080 mm) is under
+// desert_arid_mm.x, the variety rises toward desert_arid by desert_arid_mm.y, so the Bowl's and the Catch's floors read as
+// desert pavement, drifts and rust while the wet Vale keeps the site's own (0: off, every scene but Greater Xanadu)
+uniform float desert_arid = 0.0;
+uniform vec2 desert_arid_mm = vec2(420.0, 160.0);
 // the puna (the climate pass): its tussock gold and straw, the dark soil and rubble between the clumps, linear
 uniform vec3 puna_gold = vec3(0.46, 0.27, 0.035);
 uniform vec3 puna_straw = vec3(0.60, 0.46, 0.11);
@@ -344,11 +349,15 @@ void fragment() {
 	float pave = 0.0;
 	float drift = 0.0;
 	float ruddy = 0.0;
-	if (desert_variety != 0.0) {
+	float dvar = desert_variety;
+	if (desert_arid > 0.0 && v_clim.x > 0.0005) {   // a cell with no climate (rain byte 0, or -1 past the rings) is not a desert
+		dvar = max(dvar, desert_arid * smoothstep(desert_arid_mm.x / 4080.0, desert_arid_mm.y / 4080.0, v_clim.x));
+	}
+	if (dvar != 0.0) {
 		float m2 = vn(v_w.xz * 0.0011 + vec2(17.0, 5.0)) * 0.6 + vn(v_w.xz * 0.0062 + vec2(3.0, 41.0)) * 0.4;
-		pave = smoothstep(0.56, 0.80, m2) * (1.0 - steep) * desert_variety;
-		drift = smoothstep(0.34, 0.12, m2) * (1.0 - steep) * desert_variety;
-		ruddy = smoothstep(0.62, 0.86, vn(v_w.xz * 0.0021 + vec2(31.0, 9.0))) * desert_variety;
+		pave = smoothstep(0.56, 0.80, m2) * (1.0 - steep) * dvar;
+		drift = smoothstep(0.34, 0.12, m2) * (1.0 - steep) * dvar;
+		ruddy = smoothstep(0.62, 0.86, vn(v_w.xz * 0.0021 + vec2(31.0, 9.0))) * dvar;
 	}
 	sand = clamp(sand + drift * 0.55 - pave * 0.6, 0.0, 1.0);
 	// THE TAPS BY WEIGHT (GPU, 2026-12-15, godot/krator/GROUND-SHADER-PERF.md): a set is read only where its weight in the mix

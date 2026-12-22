@@ -2130,7 +2130,8 @@ def terraces_only(k):
     BC.BENCH_W = max(BC.BENCH_W, 0.75 * TCELL)
     TW = BC.terrace_weight(D, paths)
     nc = int(round(TILE / CCELL)) + 1
-    for i, j in idx['tile']['list']:
+    se_tiles = (idx.get('se_expansion') or {}).get('tiles', [])      # the SE expansion's tiles (bake_se_expansion.py): no terraces
+    for i, j in [t for t in idx['tile']['list'] if list(t) not in se_tiles]:
         pw = os.path.join(OUT, 'tiles', 't_%d_%d_w.z' % (i, j))
         Wt = np.frombuffer(zlib.decompress(open(pw, 'rb').read()), np.uint8).reshape(nc, nc)
         with open(os.path.join(OUT, 'tiles', 't_%d_%d_t.z' % (i, j)), 'wb') as f:
@@ -2256,6 +2257,12 @@ def bake(k):
     json.dump(index, open(os.path.join(OUT, 'index.json'), 'w', encoding='utf-8'), ensure_ascii=False)
     print('wrote godot/data/xanadu-drawn: %d tiles, wide %d x %d, %d lake rows, %d rivers, %d places (%.0f s)' % (
         len(done), len(sw), len(tw), len(lakes), len(lines), len(towns), time.time() - t_start))
+    # GREATER XANADU'S SE EXPANSION (bake_se_expansion.py; PLAN-SE-EXPANSION.md): its tiles and records merged back into this bake
+    # when they are on disk (the tiles were cleared above), so a re-bake of the drawn world keeps the Bowl, the SE outer wall and
+    # the Stalker range
+    if os.path.exists(os.path.join(ROOT, 'godot', 'data', 'xanadu-drawn-se', 'index.json')) and OUT == os.path.join(ROOT, 'godot', 'data', 'xanadu-drawn'):
+        import bake_se_expansion
+        bake_se_expansion.merge()
 
 
 # ---------------------------------------------------------------------------------------------------------------- the checks

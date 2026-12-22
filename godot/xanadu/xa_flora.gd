@@ -3088,7 +3088,13 @@ func _ensure_wildflowers() -> void:
 	var xa_on := mode != "" and mode != "0"
 	var oi_on := OS.get_environment("KRATOR_OIDONG_WILDFLOWERS").strip_edges() != "0" and not skip.has("oh") and XaOH.load_masks()
 	var op_on := OS.get_environment("KRATOR_OPAL_WILDFLOWERS").strip_edges() != "0" and not skip.has("opal") and XaOpal.load_mask()
-	if not xa_on and not oi_on and not op_on:
+	# THE SE EXPANSION'S MEADOWS (openworld/xanadu-sphere/PLAN-SE-EXPANSION.md): the biome plans' flowered ground there, the SE outer
+	# wall's five tarn oases (feather-grass steppe and alpine meadow round each tarn: biomes/seouterwall/PLAN.md section 4), the
+	# Stalker Gate's Lake Vapora and North Col (grass 0.78: stalker-gate PLAN.md section 5) and the Bowl's rim steppe: a disc of
+	# SE_MEADOW_R round each station's drawn point (the drawn index's se_expansion pins). The desert floors have none (18 mm)
+	var se_discs := _se_meadows() if OS.get_environment("KRATOR_SE_WILDFLOWERS").strip_edges() != "0" and not skip.has("se") else []
+	var se_on := not se_discs.is_empty()
+	if not xa_on and not oi_on and not op_on and not se_on:
 		return
 	wildflowers = (load("res://krator/wildflowers/wildflowers.gd") as Script).new()
 	wildflowers.name = "Wildflowers"
@@ -3107,6 +3113,8 @@ func _ensure_wildflowers() -> void:
 			return true
 		if oi_on and XaOH.d_at("oidong", sp.x, sp.y) <= reach + XaOH.band + XaOH.jitter + 40.0:
 			return true
+		if se_on and _se_meadow_w(se_discs, at.x, at.y, reach) > 0.0:
+			return true
 		return false
 	var palette_fn := func(x: float, z: float) -> String:
 		var sp: Vector2 = reg.call("scene_to_sphere", x, z)
@@ -3121,6 +3129,10 @@ func _ensure_wildflowers() -> void:
 			var w_oi := XaOH.oidong_weight(sp.x, sp.y)
 			if w_oi > 0.0 and u < w_oi:
 				return "pastel"
+		if se_on:
+			var w_se := _se_meadow_w(se_discs, x, z, 0.0)
+			if w_se > 0.0 and u < w_se:
+				return "meadow"
 		return xa_pal if xa_on else ""
 	var height_fn := func(x: float, z: float) -> float: return float(g.call("height_at", x, z))
 	var water_fn := func(x: float, z: float) -> bool:
@@ -3149,6 +3161,37 @@ func _ensure_wildflowers() -> void:
 	wildflowers.call("configure", opts)
 	add_child(wildflowers)
 	wildflowers.call("follow", _eye)
+
+
+const SE_MEADOW_R := 1100.0          # drawn metres round an SE meadow station's point (its flowers thin out over the outer 40 %)
+const SE_MEADOW_STATIONS := ["station:seouterwall:gatetarn", "station:seouterwall:ambertarn", "station:seouterwall:mirrorscarp",
+	"station:seouterwall:jadecrest", "station:seouterwall:coppertarn", "station:stalker-gate:vapora", "station:stalker-gate:north-col",
+	"station:bowl-sedesert:steppe"]
+
+
+## the SE expansion's meadow discs, scene frame: [x, z, r] (empty without the expansion)
+func _se_meadows() -> Array:
+	var out: Array = []
+	var idx: Variant = region.get("idx")
+	if not idx is Dictionary:
+		return out
+	var pins: Dictionary = ((idx as Dictionary).get("se_expansion", {}) as Dictionary).get("pins", {})
+	for id: String in SE_MEADOW_STATIONS:
+		var p: Dictionary = pins.get(id, {})
+		if p.has("drawn"):
+			var sc: Vector2 = region.call("sphere_to_scene", float(p["drawn"][0]), float(p["drawn"][1]))
+			out.append([sc.x, sc.y, SE_MEADOW_R])
+	return out
+
+
+## a point's share of the SE meadows (scene frame): 1 inside 60 % of a disc, 0 past it (and past reach more)
+static func _se_meadow_w(discs: Array, x: float, z: float, reach: float) -> float:
+	var w := 0.0
+	for d_v: Variant in discs:
+		var d: Array = d_v
+		var r := Vector2(x - float(d[0]), z - float(d[1])).length() - reach
+		w = maxf(w, 1.0 - smoothstep(0.6 * float(d[2]), float(d[2]), r))
+	return w
 
 
 ## still reading the library: a caller waits by letting frames pass (xanadu_open holds its shot batch), never by joining it
