@@ -10,13 +10,13 @@ d = sys.argv[1]
 for name in sys.argv[2:]:
     by = {}
     for r in json.load(open(os.path.join(d, name + '.json'), encoding='utf-8')):
+        cell = r.get('cell', 300)
         by.setdefault(r['sheet'], []).extend(r['cells'])
     for sheet, cells in by.items():
         p = os.path.join(d, sheet)
         im = Image.open(p).convert('RGB')
         q = ImageDraw.Draw(im)
-        cell = 300 if im.width % 300 == 0 else im.width // 8
-        f = ImageFont.truetype('arial.ttf', 15)
+        f = ImageFont.truetype('arial.ttf', 15 if cell > 250 else 12)
         for x, y, t in cells:
             x, y = x * cell + 4, y * cell + 2
             while t:

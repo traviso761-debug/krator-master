@@ -224,7 +224,7 @@ func _begin(id: String, group: String, cells: int) -> void:
 	if at >= cols * rows:
 		_flush()
 	@warning_ignore("integer_division")
-	index.append({"id": id, "group": group, "sheet": "%s-%02d.jpg" % [name_, page + 1], "col": at % cols + 1, "row": at / cols + 1, "cells": []})
+	index.append({"id": id, "group": group, "sheet": "%s-%02d.jpg" % [name_, page + 1], "col": at % cols + 1, "row": at / cols + 1, "cells": [], "cell": cell})
 
 
 func _flush() -> void:
@@ -301,6 +301,16 @@ func _still(ps: Array) -> void:
 		if wall.visible:
 			wall.scale = Vector3(bb.size.x + 2.4, maxf(2.4, bb.end.y + 0.3), 1.0)
 			wall.position = Vector3(bb.get_center().x, wall.scale.y * 0.5, bb.position.z - 0.052)
+		if p.get("look") != null:          # a finding close to: [x, y, z, radius] in the piece's frame, from two sides
+			var q: Array = p["look"]
+			var rr := float(q[3])
+			var lb := AABB(Vector3(q[0], q[1] + up, q[2]) - Vector3.ONE * rr, Vector3.ONE * rr * 2.0)
+			figure.visible = false
+			_shoot(lb, Vector3(0.7, 0.35, 1.0), str(p["id"]), 0.6)
+			_shoot(lb, Vector3(-1.0, 0.25, -0.6) if not wall.visible else Vector3(-0.8, 0.3, 1.0), str(p.get("note", "")), 0.6)
+			holder.remove_child(n)
+			n.free()
+			continue
 		figure.visible = true
 		figure.position = Vector3(bb.position.x - 0.42, 0.0, bb.get_center().z + (0.15 if wall.visible else 0.0))
 		_shoot(bb.merge(AABB(figure.position - Vector3(0.2, 0, 0.2), Vector3(0.4, 1.75, 0.4))), Vector3(0.7, 0.35, 1.0), str(p["id"]), 0.86)
