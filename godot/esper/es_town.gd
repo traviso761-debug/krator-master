@@ -32,6 +32,7 @@ var data_dir := DATA
 var laid_file := "esper-laid.json"
 var default_kit := "dasri"
 var preload_camel_protos := true
+var own_look := true          # false: a town placed in the open world leaves the region's own weathering and detail globals alone
 var kit_order := ["dasri", "iziz-vernacular", "yuni", "tents", "desert-nomads"]
 ## the streets' junctions as one patch each (build_streets, krator/kways.gd); --no-junctions draws the overlapping strips as before
 var junction_patches := not OS.get_cmdline_user_args().has("--no-junctions")
@@ -349,8 +350,9 @@ func _extra_protos() -> Array:
 
 
 func build_buildings(town_root: Node3D) -> void:
-	KratorWeather.apply({"weather": 0.55, "wet": 0.0, "aridity": 0.85})
-	KratorDetail.apply({"detail": 0.55, "tangents": true})
+	if own_look:
+		KratorWeather.apply({"weather": 0.55, "wet": 0.0, "aridity": 0.85})
+		KratorDetail.apply({"detail": 0.55, "tangents": true})
 	# Esper's own subset packs (settlements/esper/PLAN.md section 3: kit_pack.py --export-glb ... --only <its keys>), the full packs
 	# as the fallback: a quarter of the bytes to parse, the build's dominant cost
 	var kdir := data_dir + "kits" if (FileAccess.file_exists(data_dir + "kits/" + default_kit + ".glb") or FileAccess.file_exists(data_dir + "kits/dasri.glb")) else "res://data/kits"

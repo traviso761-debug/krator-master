@@ -182,3 +182,33 @@ neighbours, as this one reads Greater Xanadu's).
   seated, none under water, every pin on baked ground; each with a negative.
 - `bake_se_expansion.py --check` (48).
 - `xanadu_twins_test.gd` still passes (the Catch stations beside the new ones).
+
+## 8. The placed sites (gx-place-built, 2026-12-21)
+
+The places that were built before the expansion was drawn, at their pins in the open world:
+`godot/xanadu/xa_placed_sites_mount.gd` (off with `--no-placed-sites`), its data in `godot/data/gx-placed/`.
+
+| Place | How it is built | Where it stands |
+|---|---|---|
+| Mount Esper | its own builders, **with its sim** | its pin |
+| Mantis | its own builders, with its lake, springs and boats | 250 m south of its pin, so the Bowl's `mantis` station lies outside its wall |
+| Resinmonger Estates | Mantis's far village and hamlet | a place of their own 2.0 km SE of Mantis (5.5 km out at 1:1) |
+| Solta | its own builders, with its pans | its pin |
+| Ranger HQ | an export of `kits/yuni`'s sites page | its pin |
+| Hub 01 | an export of `kits/ancients`' page | its pin; hidden: no name, no label, no road, nothing to enter |
+| Bani Qaht | the camp Esper's sim draws | its pin |
+| The Gate's ten wayhouses, 39 bothies, the last cairn, the outlaws' 3 camps and 6 lesser ones | the catch-bowl network's layouts, without its markers | their pins; a pin in a station's box is moved just outside it |
+
+- **The ground.** Each town's page ground is stamped into the region as a town cut, eased out at its edge and before every
+  station's box. The town's node stands at its own zero, so its builders' coordinates and heights hold.
+- **One Mantis.** With the town mounted, the `mantis` station leaves out its four houses and three town set pieces
+  (`xa_bowl_se_sites.gd` `town_built`) and keeps its pond, plants, resin rig, cargo and beasts.
+- **Roads** (`godot/tools/bake_gx_placed.py`, from `godot/data/catch-bowl/meta.json`): the Rangers' three trails, the Yuni
+  highway and the Izani highway, and a spur from a town's track to the nearest road. None goes to Hub 01.
+- **Sims.** Only Esper's runs. Out of range it sleeps and catches up with the clock on return. Raids there are rolled, not
+  fought live. The other towns are buildings and dressing; their sims are a later pass.
+- **Exports:** `godot/tools/export_gx_sites_godot.py` (Ranger HQ, Hub 01).
+- **Test:** `godot/tests/xanadu_placed_sites_test.gd` (headless, `--drawn --no-grass --start=28465,-38607`).
+- **Shots:** a batch job takes `"placed_site": "<key>"`, its eye and target then in that place's frame.
+- **Not placed:** Parabola (Ruinsgate replaces it), Jabal, Eidolon, Ruinsgate (gx-new-settlements); Solta's salt lake, quarry
+  and loading yard (they lie past its cut).

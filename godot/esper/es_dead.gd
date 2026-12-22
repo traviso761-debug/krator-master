@@ -264,7 +264,7 @@ func tick() -> void:
 			rec["pos"] = Vector3(p3.x, _h(p3.x, p3.z), p3.z)
 			reg.call("set_state", id, "lying", now)
 			var bd: Body = bodies[id]
-			bd.global_position = rec["pos"]
+			bd.position = rec["pos"]
 			rec["yaw"] = bd.rotation.y + bd.axis_yaw
 			jobs.erase(id)
 	if bool(sim.get("alarm")):
@@ -409,7 +409,7 @@ func _set_down(id: String, j: Dictionary, now: float) -> void:
 	reg.call("set_state", id, "laid_out", now)
 	rec["pos"] = Vector3(plot.x, _h(plot.x, plot.y), plot.y)
 	if b != null:
-		b.global_position = rec["pos"]
+		b.position = rec["pos"]
 		b.rotation.y = 0.0
 		if b.litter != null:
 			b.litter.position.y = -LITTER_Y + 0.05
@@ -560,7 +560,7 @@ func _ensure_figs() -> void:
 		var b := Body.new()
 		b.name = "Body_u%d" % n
 		add_child(b)
-		b.global_position = p3
+		b.position = p3
 		b.add_child(fig)
 		var enemy := str(rec["side"]) == "enemy"
 		fig.apply(KratorSimCrowdScript.build_cultural_record(9100 + n * 17, fig.kit, "dasri", "dune_raider" if enemy else "peasant"))
@@ -606,9 +606,9 @@ func frame() -> void:
 		mid /= float(pts.size())
 		if pts.size() == 1:
 			mid -= Vector2(sin(yaw), cos(yaw)) * 1.3        # dragged behind one
-		b.global_position = Vector3(mid.x, _h(mid.x, mid.y) + (LITTER_Y if pts.size() > 1 else 0.05), mid.y)
+		b.position = Vector3(mid.x, _h(mid.x, mid.y) + (LITTER_Y if pts.size() > 1 else 0.05), mid.y)
 		b.rotation.y = yaw - b.axis_yaw
-		rec["pos"] = b.global_position
+		rec["pos"] = b.position
 
 
 func report() -> Dictionary:

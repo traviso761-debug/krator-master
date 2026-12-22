@@ -55,6 +55,8 @@ var records: Array = []                # [G data] {station, kit, at (scene), px,
 var placed := {}                       # WANT kind -> count
 var missing: Array = []                # stations with no pin, no drawn ground or no station data
 var notes: Array = []
+var town_built := {}                   # station -> true where the town itself stands beside it: the station keeps its pond, plants and
+                                       # beasts and leaves the houses and the town's set pieces to the town (xa_placed_sites_mount.gd)
 
 
 func report() -> Dictionary:
@@ -204,6 +206,7 @@ func place(p_region: RefCounted, only: Array = []) -> void:
 			empty.name = "EmptyPage"
 			look.add_child(empty)
 			var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
+			look.set_meta("town_built", bool(town_built.get(sid, false)))
 			var stats: Dictionary = look.call("apply_station", kit, sid, empty, smp, cam)
 			empty.queue_free()
 			if first == null:

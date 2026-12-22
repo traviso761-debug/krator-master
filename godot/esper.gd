@@ -690,16 +690,25 @@ func _setup_sim() -> void:
 ## the furnished rooms' seats (krator/kseats.gd): every bench, diwan and stool the interiors placed, each seat's height
 ## read off its mesh, linked to its tables and hearths; the sim sits its eaters, drinkers and talkers on them
 func _make_seats() -> void:
-	if interiors == null or interiors.loader == null or not interiors.stats.has("records"):
+	var S := seats_for(interiors, sim)
+	if S == null:
 		return
+	metrics["seated_at_start"] = sim.call("seat_present")
+	metrics["seats"] = S.call("report")
+
+
+## the seats of an interiors' records, given to its sim (the open world's Esper calls this too: xanadu/xa_placed_sites_mount.gd)
+static func seats_for(p_interiors: RefCounted, p_sim: Node) -> RefCounted:
+	if p_interiors == null or p_interiors.loader == null or not p_interiors.stats.has("records"):
+		return null
 	var S: RefCounted = KSeats.new()
 	var heights := {}
-	for r_v: Variant in (interiors.stats["records"] as Array):
+	for r_v: Variant in (p_interiors.stats["records"] as Array):
 		var r: Dictionary = r_v
 		var key := str(r["key"])
 		if KSeats.kind_of(key) == "" or not r.has("room"):
 			continue
-		var P: Dictionary = interiors.loader.get_proto(EsperInteriors.COL, key, 0)
+		var P: Dictionary = p_interiors.loader.get_proto(EsperInteriors.COL, key, 0)
 		if P.is_empty():
 			continue
 		var m: Dictionary = P["meta"]
@@ -711,9 +720,8 @@ func _make_seats() -> void:
 		S.call("add_piece", key, Vector3(float(r["x"]), float(r["y"]), float(r["z"])), float(r["ry"]),
 			Vector3(float(m.get("w", 1.0)), float(m.get("h", 1.0)), float(m.get("d", 1.0))), str(r["room"]), float(heights[key]))
 	S.call("link")
-	sim.set("seats", S)
-	metrics["seated_at_start"] = sim.call("seat_present")
-	metrics["seats"] = S.call("report")
+	p_sim.set("seats", S)
+	return S
 
 
 ## the desert round the town: the region's boulders on the slopes, stone fields on the flats, scrub and the river's
