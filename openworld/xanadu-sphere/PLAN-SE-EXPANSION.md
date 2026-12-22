@@ -168,11 +168,17 @@ key form `<kind>:<id>` and the `session` field. The pins from `openworld/north-b
 - **The rock faces (eased 2026-12-21).** The bake's lithology is on a 1 km climate grid whose slopes never reach its
   dark-face class, so every face took the pale weathered tuff. `es_ground.gdshader` now lays desert varnish on the faces
   (`desert_varnish`, `desert_varnish_k`: dark streaks down the face) by `desert_arid`'s own dryness, so a wet region's faces
-  are unchanged. Still no ledges or blocks: the licensed rock packs (`KRockStream`) are not checked out on this machine.
-- **Ambertarn (fixed 2026-12-21).** The "disc" was not the bake's lift: it was the station's own six rimstone terraces
+  are unchanged. The streaks are laid on the fixed world axes, blended by the normal (a tangent taken from the pixel's own
+  normal, with `v_w` kilometres from the origin, drew wood-grain swirls in the first RTX shot). Still no ledges or blocks:
+  the licensed rock packs (`KRockStream`) are not checked out on this machine.
+- **Ambertarn (eased 2026-12-21).** The "disc" was not the bake's lift: it was the station's own six rimstone terraces
   (`sw_mountain_relief.gd`), 4.2 m cylinders seated on their lowest corner, which on the open world's steeper ground stood
   as sheer-sided discs. On a region sampler (one with `slope_deg`) they now sit on the mean of their rim, 0.6 m down, with
-  a 6.5 m batter; the page is unchanged.
+  a 6.5 m batter; the page is unchanged. In the RTX shot the pale upper terrace no longer floats, but the big lower tier
+  still reads as a flat pale disc with a steep lip over the tarn: rimstone pools are flat-topped, so what is left is the
+  tier's size and its plain top (a stepped lip and pool water on each tier would finish it).
+- **Jadecrest's sward** thins with the rain like the rest of the dry country (its tarn meadow keeps its flowers); the
+  shot shows the ground's own rock and path texture through it where the blades were dense before.
 - The Bowl's floor near the soda lake reads green (Mantis's pocket: PLAN-BOWL.md's savanna, 1,000-1,550 mm, as designed);
   the erg and the floor further out read as steppe, not the BWh of the plan's 74 %.
 
