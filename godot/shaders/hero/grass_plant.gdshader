@@ -51,11 +51,12 @@ void vertex() {
 
 void fragment() {
 	vec3 n = normalize(v_n);
+	vec4 c = clamp(v_c, 0.0, 1.0);                 // read outside a leaf thinner than a pixel, a varying runs away
 	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
-	ALBEDO = v_c.rgb * mix(0.55, 1.0, v_c.a);
+	ALBEDO = c.rgb * mix(0.55, 1.0, c.a);
 	ROUGHNESS = 0.95;
 	SPECULAR = 0.0;
-	IRRADIANCE = vec4(hl_shade(n, v_c.a, 0.20 * (1.0 - 0.6 * v_c.a)), 1.0);
+	IRRADIANCE = vec4(hl_shade(n, c.a, 0.20 * (1.0 - 0.6 * c.a)), 1.0);
 	FOG = hl_haze(v_w, CAMERA_POSITION_WORLD);
 }
 

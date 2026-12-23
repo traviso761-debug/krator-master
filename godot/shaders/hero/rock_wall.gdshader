@@ -24,6 +24,7 @@ void vertex() {
 void fragment() {
 	vec3 eye = CAMERA_POSITION_WORLD;
 	vec3 n = normalize(v_n);
+	vec4 col = clamp(COLOR, vec4(0.0), vec4(1.0));     // read outside a sliver, a varying runs away
 	float dist = distance(v_w, eye);
 	vec3 dxw = dFdx(v_w), dyw = dFdy(v_w);
 	float f = UV.x, dxf = dFdx(f), dyf = dFdy(f);
@@ -56,7 +57,7 @@ void fragment() {
 	c = mix(c, rk_gold * (0.45 + 0.9 * la), smoothstep(0.70, 0.78, hl_vnoise(v_w.zy * 0.9) * 0.55 + lm * 0.55) * 0.45 * fine * step(0.01, li));
 
 	// ledges: soil first in the joints, then turf and straw over it
-	float lay = COLOR.g;
+	float lay = col.g;
 	float up = clamp((n.y + tn.y * 0.5 - 0.20) / 0.5, 0.0, 1.0);
 	float grow = smoothstep(0.34, 0.60, lay * 0.8 + up * 0.35 + (0.5 - a.h) * 0.35 + 0.35 * (hl_fbm(v_w.xz * 0.35 + v_w.y * 0.11, 3) - 0.5));
 	grow = max(grow, smoothstep(0.55, 0.8, up + 0.25 * (0.5 - a.h)) * 0.8);
@@ -72,7 +73,7 @@ void fragment() {
 		n = normalize(n + vec3(0.0, 0.55, 0.0) * grow);
 		ao = mix(ao, 0.9, grow);
 	}
-	float crack = COLOR.a * (1.0 - 0.6 * grow);
+	float crack = col.a * (1.0 - 0.6 * grow);
 	c *= 1.0 - 0.62 * crack;
 	ao *= 1.0 - 0.55 * crack;
 	vec3 wn = normalize(n + tn * mix(1.0, 0.7, smoothstep(200.0, 1500.0, dist)));
@@ -80,10 +81,10 @@ void fragment() {
 	ALBEDO = clamp(c, vec3(0.012), vec3(0.85));
 	ROUGHNESS = 0.92;
 	SPECULAR = 0.2;
-	float sky = COLOR.r;
-	IRRADIANCE = vec4(hl_shade(wn, sky * ao, COLOR.b * 1.5 * mix(1.0, ao, 0.5)) , 1.0);
+	float sky = col.r;
+	IRRADIANCE = vec4(hl_shade(wn, sky * ao, col.b * 1.5 * mix(1.0, ao, 0.5)) , 1.0);
 	FOG = hl_haze(v_w, eye);
-	if (debug_view > 0.5) { ALBEDO = vec3(0.0); EMISSION = debug_view < 1.5 ? c : (debug_view < 2.5 ? wn * 0.5 + 0.5 : COLOR.rgb); IRRADIANCE = vec4(0.0, 0.0, 0.0, 1.0); }
+	if (debug_view > 0.5) { ALBEDO = vec3(0.0); EMISSION = debug_view < 1.5 ? c : (debug_view < 2.5 ? wn * 0.5 + 0.5 : col.rgb); IRRADIANCE = vec4(0.0, 0.0, 0.0, 1.0); }
 }
 
 void light() {

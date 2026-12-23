@@ -1,8 +1,9 @@
 """The far land seen from the rim: the rift floor stepping down to Xanadu's lake, the plateau behind, the ranges beyond.
-A polar grid round the path. Heights are the shipped 64 m posts out to 14 km and the region raster past them; the fault
-blocks and the drainage between the posts are ours (the shipped floor is a plane there).
+A polar grid round the path. Heights are the shipped 64 m posts out to 14 km and the region raster past them; what lies
+between the posts is ours (the shipped floor is a plane there): the rift's floor as bake_rift.py has cut it, and beyond its
+25 km the fault blocks here.
 
-    python bake_far.py        # writes far.bin
+    python bake_far.py        # writes far.bin (reads w/rift.npz when bake_rift.py has made it)
 """
 import json
 import os
@@ -22,6 +23,7 @@ from land import fbm, noise, ridged, smooth
 
 CENTRE = (-40.0, -160.0)
 LAKE = -1684.0 - land.ORIGIN[1]
+RIFT = (-25800.0, -21700.0, 25600.0, 25600.0)       # the square bake_rift.py cuts: its corner and size
 
 
 def region():
@@ -38,7 +40,8 @@ def region():
 
 
 @njit(parallel=True, cache=True)
-def _far(x, z, px0, pz0, P, PV, rx0, rz0, rst, R, W, lipz0, lipdz, lip, near):
+def _far(x, z, px0, pz0, P, PV, rx0, rz0, rst, R, W, lipz0, lipdz, lip, own):
+    """own: 1 with the relief that is ours between the posts of the rift's floor, 0 without (what bake_rift.py cuts into)"""
     n = x.size
     y, wat, veg = np.empty(n), np.zeros(n), np.empty(n)
     for i in prange(n):
@@ -64,12 +67,10 @@ def _far(x, z, px0, pz0, P, PV, rx0, rz0, rst, R, W, lipz0, lipdz, lip, near):
             blk = np.floor(t)
             amp = 210.0 * (0.35 + 0.9 * abs(noise(Z / 3100.0, blk * 5.3, 0.5, 203)) * 2.0)
             saw = s if s < 0.86 else (1 - s) / 0.14 * 0.86
-            h += g * amp * (saw - 0.35)
+            h += own * g * amp * (saw - 0.35)
             # streams off the wall and between the blocks
             rr = ridged(X / 2300.0 + 0.12 * noise(X / 400.0, 0.1, Z / 400.0, 206), 0.5, Z / 1700.0, 204, 5)
-            h += g * 130.0 * (rr - 0.55) + smooth(300, 1500, west) * 26.0 * (ridged(X / 420.0, 0.3, Z / 420.0, 205, 4) - 0.5)
-            if west < 900:
-                h += 0.0
+            h += own * (g * 130.0 * (rr - 0.55) + smooth(300, 1500, west) * 26.0 * (ridged(X / 420.0, 0.3, Z / 420.0, 205, 4) - 0.5))
         else:
             h += smooth(500, 2500, -west) * (22.0 * fbm(X / 900.0, 0.4, Z / 900.0, 207, 5) + 5.0 * fbm(X / 170.0, 0.2, Z / 170.0, 208, 3))
         # the ranges: the raster is smooth at 500 m; ridges and spurs in proportion to its own relief
@@ -89,7 +90,7 @@ def _far(x, z, px0, pz0, P, PV, rx0, rz0, rst, R, W, lipz0, lipdz, lip, near):
     return y, wat, veg
 
 
-def height(x, z):
+def height(x, zq, own=1.0):
     x0, z0, st, h = land.posts()
     v = np.isfinite(h)
     v = v[:, :]
@@ -102,8 +103,21 @@ def height(x, z):
     rx0, rz0, rst, R, W = region()
     zr, sm, lip = land.rim()
     s = np.shape(x)
-    a = _far(np.ravel(x).astype(float), np.ravel(z).astype(float), x0, z0, f.astype(float), pv, rx0, rz0, rst, R, W.astype(float), zr[0], land.DZR, lip, 1.0)
-    return [q.reshape(s) for q in a]
+    a = _far(np.ravel(x).astype(float), np.ravel(zq).astype(float), x0, z0, f.astype(float), pv, rx0, rz0, rst, R, W.astype(float), zr[0], land.DZR, lip, float(own))
+    out = [q.reshape(s) for q in a]
+    p = os.path.join(land.CACHE, 'rift.npz')
+    if own and os.path.exists(p):
+        with np.load(p) as d:
+            z, x1, z1, st = d['z'].astype(float), float(d['x0']), float(d['z0']), float(d['st'])
+        u, v = (np.asarray(x) - x1) / st - 0.5, (np.asarray(zq) - z1) / st - 0.5
+        n = z.shape[0]
+        e = np.minimum(np.minimum(u, v), np.minimum(n - 1 - u, n - 1 - v)) * st
+        inner = np.minimum(np.minimum(u, v), n - 1 - v) * st              # its east side runs in under the wall
+        k = np.clip(np.where(e > 0, inner, 0) / 1300, 0, 1)
+        k = k * k * (3 - 2 * k)
+        out[0] = out[0] * (1 - k) + k * ndimage.map_coordinates(z, [np.clip(v, 0, n - 1), np.clip(u, 0, n - 1)], order=1)
+        out[1] = np.where(k > 0.5, out[0] <= LAKE + 0.4, out[1])
+    return out
 
 
 def F_flip(f):
@@ -115,7 +129,7 @@ def grid():
     az = np.concatenate([np.arange(168, 215, .45), np.arange(215, 362, .17), np.arange(362, 528.01, .8)])
     r = [240.0]
     while r[-1] < 150000:
-        r.append(r[-1] * 1.0195)
+        r.append(r[-1] * (1.0125 if 700 < r[-1] < 15000 else 1.0195))
     r = np.array(r)
     A, Rr = np.meshgrid(np.radians(az), r, indexing='ij')
     return az, r, CENTRE[0] + Rr * np.sin(A), CENTRE[1] - Rr * np.cos(A)
@@ -159,5 +173,5 @@ if __name__ == '__main__':
         for k, v in bufs.items():
             arr['%d%s' % (len(meta), k)] = v
         meta.append(m)
-    n = pack.write(os.path.join(land.OUT, 'far.bin'), dict(format='krator-hero-mesh', kind='far', surfaces=meta, bearings=trace.AZ, lake=LAKE), arr)
+    n = pack.write(os.path.join(land.OUT, 'far.bin'), dict(format='krator-hero-mesh', kind='far', surfaces=meta, bearings=trace.AZ, lake=LAKE, rift=RIFT), arr)
     print('far.bin', n, len(meta), 'chunks')

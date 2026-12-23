@@ -194,7 +194,7 @@ def izani(st, h=1.):
         c.uvn = np.zeros((g.n, 2)); c.uvn[g.of] = g.UV; w.cls = np.full(g.n, TRUNK, 'i8'); c.allow[:] = TRUNK | LEGS; W.append(w)
         return w
     w = wear('braccae', Pt.braccae(h=.0130 * h), None, density=.26, bend=5e-6, thick=.004, self_thick=.0085 * h, friction=.2)
-    w.c.mid = .6
+    w.c.mid = .6; w.c.air = .7
     side = np.zeros(w.g.n, 'i8')                                             # each leg of them on its own leg; the seam between on both
     np.bitwise_or.at(side, w.g.of, np.where(w.g.pid < 2, LEG_L, LEG_R))
     v = w.c.uvn[:, 1]; w.c.allow[:] = TRUNK | side; w.c.allow[v > .62] &= ~(CALF_L | CALF_R); w.c.allow[v < .43] &= ~(THIGH_L | THIGH_R | TRUNK); low = v < .80; w.cls[low] = np.where(side[low] & LEG_L, LEG_L, LEG_R)
@@ -207,9 +207,10 @@ def izani(st, h=1.):
     u, v = np.abs(w.c.uvn[:, 0]), w.c.uvn[:, 1]
     w.c.allow[(u > .09) & (v > 1.15)] = TRUNK | UARM; out = np.where(v > 1.2, u, 0.)          # along the sleeve; the skirt is as wide, but hangs on the legs
     w.c.allow[out > .36] = UARM; w.c.allow[out > .405] = ARM; w.c.allow[out > .545] = FARM; w.c.allow[out > .75] = FARM | HAND
+    w.c.allow[(v < 1.0) & (u > .10)] |= HAND; w.c.air = .7                      # a hand at his side presses the skirt in, it does not go through it
     w.cls[out > .36] = ARM; w.c.may[:] = (out > .42) | (v < 1.05)                # a pinched sleeve or skirt may let go of the skin; never the shoulders, which carry it
     trunk = on('Hips', 'Spine', 'Spine1', 'Spine2', 'LeftShoulder', 'RightShoulder', 'LeftArm', 'RightArm', 'LeftForeArm', 'RightForeArm') & (y < 1.47)
-    w = wear('focale', Pt.focale(h=.0112 * h), trunk, density=.17, bend=9e-6, thick=.005, self_thick=.0085 * h, friction=.45)
+    w = wear('focale', Pt.focale(h=.0112 * h), trunk, density=.17, bend=9e-6, thick=.005, self_thick=.0085 * h, friction=.45); w.c.air = .6
 
     u, k = w.c.uvn[:, 0], Pt.rolls(w.c.uvn[:, 0], w.c.uvn[:, 1])[1]; r_ = np.random.RandomState(3); n_ = len(Pt.FOLDS)
 
@@ -225,7 +226,7 @@ def izani(st, h=1.):
         from scipy.spatial import cKDTree
         return (cKDTree(B).query(x)[0] < .012) & (x[:, 2] < x[:, 2].min() + .115)
     w.anchor = nape
-    w = wear('lacinia', Pt.lacinia(h=.0112 * h), trunk, under=1, density=.17, bend=9e-6, thick=.005, self_thick=.0085 * h, friction=.3)
+    w = wear('lacinia', Pt.lacinia(h=.0112 * h), trunk, under=1, density=.17, bend=9e-6, thick=.005, self_thick=.0085 * h, friction=.3); w.c.air = .35     # pleated, and behind him
     k = w.c.uvn[:, 0] / .26 * 6; y_ = -w.c.uvn[:, 1]
     for i in range(-3, 2):                                                   # its folds tacked too, closer at the top than at the hem
         A, B = np.flatnonzero(np.abs(k - i) < .16), np.flatnonzero(np.abs(k - i - 2) < .16); at = np.arange(.05, .56, .075); near = lambda S_, x_: S_[np.argmin(np.abs(y_[S_] - x_))]

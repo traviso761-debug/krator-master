@@ -21,10 +21,10 @@ const LEATHER := preload("res://shaders/hero/hero_leather.gdshader")
 
 # what each garment is made of (colours sRGB)
 const STUFF := {
-	"braccae": {"kind": 1, "weave": "wool", "weave_m": 0.15, "weave_k": 0.45, "dye": Color("4f5964"), "faded": Color("7b858f"), "sheen": Vector3(0.010, 0.011, 0.013), "sheen_r": 0.40, "wrap": 0.09, "thin": 0.0, "wave": 0.042, "wave_k": 0.13, "dusty": 0.75},
-	"tunica": {"kind": 0, "weave": "wool", "weave_m": 0.14, "weave_k": 0.42, "dye": Color("44695f"), "faded": Color("7f9c90"), "sheen": Vector3(0.015, 0.018, 0.016), "sheen_r": 0.42, "wrap": 0.12, "thin": 0.045, "thin_col": Vector3(0.75, 1.0, 0.55), "wave": 0.040, "wave_k": 0.12, "dusty": 0.45},
-	"focale": {"kind": 2, "weave": "felt", "weave_m": 0.16, "weave_k": 0.45, "dye": Color("c65f1f"), "faded": Color("e59a58"), "sheen": Vector3(0.026, 0.017, 0.010), "sheen_r": 0.45, "wrap": 0.16, "thin": 0.11, "thin_col": Vector3(1.0, 0.36, 0.08), "wave": 0.028, "wave_k": 0.13, "dusty": 0.0},
-	"lacinia": {"kind": 3, "weave": "felt", "weave_m": 0.16, "weave_k": 0.45, "dye": Color("c65f1f"), "faded": Color("e59a58"), "sheen": Vector3(0.026, 0.017, 0.010), "sheen_r": 0.45, "wrap": 0.16, "thin": 0.13, "thin_col": Vector3(1.0, 0.36, 0.08), "wave": 0.028, "wave_k": 0.12, "dusty": 0.0},
+	"braccae": {"kind": 1, "weave": "wool", "weave_m": 0.15, "weave_k": 0.45, "dye": Color("4f5964"), "faded": Color("7b858f"), "sheen": Vector3(0.010, 0.011, 0.013), "sheen_r": 0.40, "wrap": 0.09, "thin": 0.0, "wave": 0.042, "wave_k": 0.20, "gate": Vector2(0.07, 0.36), "dusty": 0.75},
+	"tunica": {"kind": 0, "weave": "wool", "weave_m": 0.14, "weave_k": 0.42, "dye": Color("44695f"), "faded": Color("7f9c90"), "sheen": Vector3(0.015, 0.018, 0.016), "sheen_r": 0.42, "wrap": 0.12, "thin": 0.045, "thin_col": Vector3(0.75, 1.0, 0.55), "wave": 0.040, "wave_k": 0.15, "gate": Vector2(0.12, 0.48), "dusty": 0.45},
+	"focale": {"kind": 2, "weave": "felt", "weave_m": 0.16, "weave_k": 0.45, "dye": Color("b5541c"), "faded": Color("cd8447"), "sheen": Vector3(0.026, 0.017, 0.010), "sheen_r": 0.45, "wrap": 0.16, "thin": 0.07, "thin_col": Vector3(1.0, 0.36, 0.08), "wave": 0.028, "wave_k": 0.13, "dusty": 0.0},
+	"lacinia": {"kind": 3, "weave": "felt", "weave_m": 0.16, "weave_k": 0.45, "dye": Color("b5541c"), "faded": Color("cd8447"), "sheen": Vector3(0.026, 0.017, 0.010), "sheen_r": 0.45, "wrap": 0.16, "thin": 0.08, "thin_col": Vector3(1.0, 0.36, 0.08), "wave": 0.028, "wave_k": 0.12, "dusty": 0.0},
 }
 # how readily each swings when wind or a change of pace pushes it: Hz, damping, how much
 const SWING := {"braccae": [3.4, 0.5, 0.7], "tunica": [2.3, 0.30, 1.0], "focale": [3.0, 0.5, 0.8], "lacinia": [1.7, 0.24, 1.0]}
@@ -248,11 +248,14 @@ func _make_hair(p: RefCounted, skin: Skin, land: bool) -> void:
 			m.set_shader_parameter("shadowed", 0.5)
 			m.set_shader_parameter("gleam", 0.6)
 			m.set_shader_parameter("least", 0.42)
-			m.set_shader_parameter("under", Color("7d5a40") if n != "lash" else Color("3a281c"))
+			m.set_shader_parameter("under", Color("7d5a40") if n != "lash" else Color("6b4b38"))
+			if n == "lash":
+				m.set_shader_parameter("thick", float(h["r"]) * 0.7)
+				m.set_shader_parameter("least_near", 0.16)
 		else:
-			m.set_shader_parameter("root_c", Color("2b2018"))
-			m.set_shader_parameter("tip_c", Color("5d4330"))
-			m.set_shader_parameter("under", Color("34271c"))
+			m.set_shader_parameter("root_c", Color("241a13"))
+			m.set_shader_parameter("tip_c", Color("4c3627"))
+			m.set_shader_parameter("under", Color("2a1f17"))
 			m.set_shader_parameter("least", 0.75)
 		# farther off, fewer strands: they are shuffled, so the first part of them is an even thinning
 		var idx: PackedInt32Array = p.ints(n + ".i")

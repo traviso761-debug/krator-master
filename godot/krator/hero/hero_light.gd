@@ -7,12 +7,18 @@ extends RefCounted
 #   HeroLight.bind(material, L)                          # any shader that includes shaders/hero/ground_light.gdshaderinc
 #   HeroLight.read_sky(L)                                # once the sky has drawn a few frames: haze and shade from the sky itself
 #
-# setup() options: hour (17.25), day (22), cover (0.5), clouds ("volumes", "layers", "off"), tier ("high": a KratorLook tier),
-# base_y (metres of the ground, 40), haze (1.0), grade (true).
+# setup() options: hour (17.25), day (22), cover (0.5), clouds ("heaps": the hero sky's own; "layers", "volumes", "off": the
+# shared sky's), tier ("high": a KratorLook tier),
+# base_y (metres of the ground, 40), haze (1.0), grade (true); and for trials sun (its strength), warm (0 the shared sky's own
+# sun colour, 1 what the air leaves of sunlight at that height), ambient, shade_warm (0 the sky's own blue), bounce, sun_size.
 
 const SKY := preload("res://krator/sky.gd")
+const PACK := preload("res://krator/hero/hero_pack.gd")
+const HEAPS := preload("res://shaders/hero/sky_rim.gdshader")
+const NOISE := "res://data/hero/ground/sky.bin"
 const GRADE_PATH := "res://krator/hero/hero_grade.gd"
 const SITE := Vector2(-609984.0, -53200.0)
+const LUM := Vector3(0.2126, 0.7152, 0.0722)
 const BEARINGS := [225.0, 255.0, 285.0, 315.0]     # of the horizons baked into the land (tools/hero_ground/trace.py AZ)
 
 
@@ -28,9 +34,12 @@ static func setup(parent: Node3D, opts := {}) -> Dictionary:
 	s.day = float(opts.get("day", 22.0))
 	s.hour = float(opts.get("hour", 17.25))
 	s.cover = float(opts.get("cover", 0.5))
-	s.cloud_quality = str(opts.get("clouds", "volumes"))
+	var kind := str(opts.get("clouds", "heaps"))
+	s.cloud_quality = "off" if kind == "heaps" else kind
 	parent.add_child(s)
 	s.set_process(false)
+	if kind == "heaps":
+		_heaps(s.mat, opts)
 	var by := float(opts.get("base_y", 40.0))
 	s.preset["clouds"]["height"] = by + 1650.0
 	s.preset["clouds"]["cirrusHeight"] = maxf(by + 7200.0, 9000.0)
@@ -55,6 +64,27 @@ static func setup(parent: Node3D, opts := {}) -> Dictionary:
 	return L
 
 
+# the hero sky's own clouds on the shared sky's material: every other setting stays krator/sky.gd's
+static func _heaps(m: ShaderMaterial, opts: Dictionary) -> void:
+	var p: RefCounted = PACK.open(NOISE)
+	if p == null:
+		return
+	m.shader = HEAPS
+	for q: Array in [["shape", int(p.head["shape"])], ["detail", int(p.head["detail"])]]:
+		var n: int = q[1]
+		var b: PackedByteArray = p.raw(q[0])
+		var L: Array[Image] = []
+		for z in n:
+			L.append(Image.create_from_data(n, n, false, Image.FORMAT_R8, b.slice(z * n * n, (z + 1) * n * n)))
+		var t := ImageTexture3D.new()
+		t.create(Image.FORMAT_R8, n, n, n, false, L)
+		m.set_shader_parameter("cl_" + str(q[0]), t)
+	var w := int(p.head["weather"])
+	m.set_shader_parameter("cl_weather", ImageTexture.create_from_image(Image.create_from_data(w, w, false, Image.FORMAT_RGBA8, p.raw("weather"))))
+	for k: String in opts.get("sky", {}):
+		m.set_shader_parameter(k, opts["sky"][k])
+
+
 # after a change of hour, day or cover (or every frame for drifting clouds)
 static func refresh(L: Dictionary, dt := 0.0) -> void:
 	var s = L["sky"]
@@ -74,29 +104,43 @@ static func refresh(L: Dictionary, dt := 0.0) -> void:
 	env.volumetric_fog_emission_energy = 0.0
 	env.ambient_light_energy = 1.0
 	env.ambient_light_sky_contribution = 0.95
-	sun.light_energy *= float(o.get("sun", 1.55))
-	sun.light_color = sun.light_color.lerp(Color(1.0, 0.80, 0.58), float(o.get("warm", 0.22)))
+	var d: Vector3 = s.state["sunDir"]
+	var alt := rad_to_deg(asin(clampf(d.y, -1.0, 1.0)))
+	var was := _lin(sun.light_color)
+	var sc := was.lerp(_sunlight(alt), float(o.get("warm", 0.95)))
+	sc *= was.dot(LUM) / maxf(sc.dot(LUM), 1e-3)         # as bright as the shared sky has it, times `sun`
+	var e := sun.light_energy * float(o.get("sun", 3.4)) * maxf(sc.x, maxf(sc.y, sc.z))
+	sun.light_color = Color(sc.x, sc.y, sc.z).clamp(Color(0, 0, 0), Color(100, 100, 100)) * (1.0 / maxf(sc.x, maxf(sc.y, sc.z)))
+	sun.light_color = sun.light_color.linear_to_srgb()
+	sun.light_energy = e
 	sun.shadow_bias = 0.03
 	sun.shadow_normal_bias = 1.2
 	sun.shadow_blur = 1.0
 	sun.light_angular_distance = float(o.get("sun_size", 0.45))
-	var d: Vector3 = s.state["sunDir"]
 	var K: Dictionary = L["look"]
 	K["hl_sun"] = d
-	K["hl_sun_alt"] = rad_to_deg(asin(clampf(d.y, -1.0, 1.0)))
+	K["hl_sun_alt"] = alt
 	K["hl_sun_w"] = _bearing_mix(fposmod(rad_to_deg(atan2(d.x, -d.z)), 360.0))
-	var e := sun.light_energy
-	var sc := Vector3(sun.light_color.r, sun.light_color.g, sun.light_color.b).lerp(Vector3.ONE, 0.0)
-	sc = _lin(sun.light_color) * e
-	K["hl_sun_col"] = sc
-	if not L.has("read"):
-		var z := _lin(s._c(N["zen"])); var h := _lin(s._c(N["hor"])); var w := _lin(s._c(N["sunHor"]))
-		_shade(L, z, w, h)
+	K["hl_sun_col"] = _lin(sun.light_color) * e
+	if L.has("read"):
+		_shade(L, L["read"]["zen"], L["read"]["west"], L["read"]["east"])
+	else:
+		_shade(L, _lin(s._c(N["zen"])), _lin(s._c(N["sunHor"])), _lin(s._c(N["hor"])))
 	_push(L)
 
 
+# a colour as light: the engine turns a lamp's colour to linear itself, a shader's own parameters must come so
 static func _lin(c: Color) -> Vector3:
-	return Vector3(c.r, c.g, c.b)
+	var q := c.srgb_to_linear()
+	return Vector3(q.r, q.g, q.b)
+
+
+# what is left of white sunlight after the air it has crossed, the strongest channel 1: molecules, ozone and the little haze
+# of high dry land at 680, 550 and 440 nm, along Kasten and Young's path length for a sun `alt` degrees up
+static func _sunlight(alt: float) -> Vector3:
+	var a := maxf(alt, 0.0)
+	var m := 1.0 / (sin(deg_to_rad(a)) + 0.50572 * pow(a + 6.07995, -1.6364))
+	return Vector3(1.0, exp(-0.075 * m), exp(-0.165 * m))
 
 
 # the two baked bearings either side of the sun's
@@ -114,18 +158,20 @@ static func _shade(L: Dictionary, zen: Vector3, west: Vector3, east: Vector3) ->
 	var K: Dictionary = L["look"]
 	var o: Dictionary = L["opts"]
 	var warm := func(c: Vector3, k: float) -> Vector3:
-		var l := c.dot(Vector3(0.2126, 0.7152, 0.0722))
-		return c.lerp(Vector3(1.09, 0.99, 0.88) * l, k)
+		return c.lerp(Vector3(1.09, 0.99, 0.88) * c.dot(LUM), k)
 	var a := float(o.get("ambient", 1.0))
-	var k := float(o.get("shade_warm", 0.55))
-	K["hl_zen"] = warm.call(zen, k) * a
-	K["hl_west"] = warm.call(west, k * 0.6) * a
+	var k := float(o.get("shade_warm", 0.12))
+	# level ground sees the high sky most, and the bright low sky aslant
+	K["hl_zen"] = warm.call(zen.lerp((west + east) * 0.5, 0.24), k) * a
+	K["hl_west"] = warm.call(west, k) * a
 	K["hl_east"] = warm.call(east, k) * a
 	# light off the lit rock and grass round about: the sun's colour on a pale straw land
-	K["hl_bounce"] = (K["hl_sun_col"] as Vector3) * Vector3(0.40, 0.32, 0.22) * float(o.get("bounce", 1.0))
-	K["hl_air_sun"] = west * 1.0
-	K["hl_air_away"] = east * 0.98
-	K["hl_air"] = Vector4(1.35, 15000.0, 2100.0, float(o.get("haze", 1.0)))
+	K["hl_bounce"] = (K["hl_sun_col"] as Vector3) * Vector3(0.40, 0.32, 0.22) * float(o.get("bounce", 0.8))
+	# the air: warm toward the sun, bluer than the low sky away from it, as thick at 17 km as one whole depth of haze
+	K["hl_air_sun"] = west * float(o.get("air_sun", 1.3))
+	K["hl_air_away"] = (east * 0.72 + zen * 0.42) * float(o.get("air_away", 0.92))
+	var air: Vector3 = o.get("air", Vector3(2.3, 40000.0, 2100.0))
+	K["hl_air"] = Vector4(air.x, air.y, air.z, float(o.get("haze", 1.0)))
 
 
 # the shade's and the haze's colours read off the sky itself, once it has drawn (a few frames after setup)

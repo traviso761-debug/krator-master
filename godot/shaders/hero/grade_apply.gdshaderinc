@@ -12,6 +12,7 @@ layout(push_constant, std430) uniform Params {
 	float amount; float expose; float local; float grain;
 	float vignette; float toe; float seed; float adapt;
 	vec4 wb;           // how strong each balance is: near sun, near shade, far; saturation
+	vec4 more;         // contrast about middle grey
 } p;
 
 float h12(vec2 q) { vec3 a = fract(vec3(q.xyx) * 0.1031); a += dot(a, a.yzx + 33.33); return fract((a.x + a.y) * a.z); }
@@ -41,14 +42,15 @@ void main() {
 	// white balance by where the light comes from
 	float lit = smoothstep(0.10, 0.55, l);
 	float away = 1.0 - exp(-max(dist - 60.0, 0.0) / 2600.0);
-	vec3 sun = mix(vec3(1.0), vec3(0.955, 1.0, 1.105), p.wb.x), shade = mix(vec3(1.0), vec3(1.035, 1.0, 0.955), p.wb.y);
-	vec3 off = mix(vec3(1.0), mix(vec3(0.985, 1.0, 1.03), vec3(0.90, 1.0, 1.13), away), p.wb.z);
+	vec3 sun = mix(vec3(1.0), vec3(1.030, 1.0, 0.955), p.wb.x), shade = mix(vec3(1.0), vec3(0.955, 1.0, 1.085), p.wb.y);
+	vec3 off = mix(vec3(1.0), mix(vec3(0.985, 1.0, 1.03), vec3(0.92, 1.0, 1.11), away), p.wb.z);
 	vec3 w = mix(mix(shade, sun, lit), off, sky ? 0.35 : smoothstep(0.02, 0.5, away));
 	x *= w / dot(w, L);
 
 	// colour: held back in the deepest shade and in the brightest light
 	float sat = mix(0.84, 1.10, smoothstep(0.015, 0.16, l)) * mix(1.0, 0.82, smoothstep(0.7, 3.0, l)) * p.wb.w;
 	x = max(mix(vec3(l), x, sat), vec3(0.0));
+	x *= pow(max(dot(x, L), 1e-4) / 0.18, p.more.x - 1.0);
 	// the toe: true darks without crushing what stands in them
 	vec3 t = mix(x, vec3(l), 0.6);
 	x *= pow(min(t / 0.20 + 1e-4, vec3(1.0)), vec3(p.toe));

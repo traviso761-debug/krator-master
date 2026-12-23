@@ -2,9 +2,11 @@ extends Node3D
 # The hero rim as a scene: the ground, its light, a mark on the path where a character stands, and a camera.
 #   godot --path godot res://hero_rim.tscn                       # walk it: W A S D, mouse, Shift fast, E and Q up and down
 #   ... -- --shot-batch=<json>     [{"eye":[x,y,z],"at":[x,y,z],"fov":50,"out":"abs.png","frames":n}] then quit; eye and at may
-#                                  give y as "+1.6": metres above the ground there
+#                                  give y as "+1.6": metres above the ground there. A shot may carry "light", "grade", "sky"
+#                                  and "env": {name: value}, for that picture and the ones after it
 # Switches for A/B: --no-grade, --no-hero-ground, --no-grass, --no-rocks, --no-plants, --hour=17.25, --day=22, --cover=0.5, --tier=high,
-# --haze=1, --clouds=volumes|layers|off, --debug=1|2|3 (ground and rock: albedo, normal, cover).
+# --haze=1, --clouds=heaps|layers|volumes|off, --debug=1|2|3 (ground and rock: albedo, normal, cover). For trials, name:value,...
+# with a vector as 1/2/3: --set= (the sky's shader), --light= (hero_light.gd's options), --grade= (hero_grade.gd's).
 
 const HeroGround := preload("res://krator/hero/ground/hero_ground.gd")
 const HeroLight := preload("res://krator/hero/hero_light.gd")
@@ -26,6 +28,20 @@ func _arg(n: String, d: Variant = null) -> Variant:
 	return d
 
 
+func _trial(n: String) -> Dictionary:
+	var out := {}
+	for q: String in str(_arg(n, "")).split(",", false):
+		var kv := q.split(":")
+		out[kv[0]] = _value(Array(kv[1].split("/")).map(func(x: String) -> float: return float(x)))
+	return out
+
+
+static func _value(v: Variant) -> Variant:
+	if not v is Array:
+		return v
+	return v[0] if v.size() == 1 else (Vector3(v[0], v[1], v[2]) if v.size() == 3 else Vector4(v[0], v[1], v[2], v[3]))
+
+
 func _ready() -> void:
 	var t0 := Time.get_ticks_msec()
 	cam = Camera3D.new()
@@ -35,8 +51,11 @@ func _ready() -> void:
 	cam.far = 160000.0
 	add_child(cam)
 	cam.make_current()
-	light = HeroLight.setup(self, {"hour": float(_arg("hour", 17.25)), "day": float(_arg("day", 22.0)), "cover": float(_arg("cover", 0.5)),
-		"tier": str(_arg("tier", "high")), "clouds": str(_arg("clouds", "volumes")), "haze": float(_arg("haze", 1.0)), "grade": _arg("no-grade") == null})
+	var o := {"sky": _trial("set"), "hour": float(_arg("hour", 17.25)), "day": float(_arg("day", 22.0)), "cover": float(_arg("cover", 0.5)),
+		"tier": str(_arg("tier", "high")), "clouds": str(_arg("clouds", "heaps")), "haze": float(_arg("haze", 1.0)), "grade": _arg("no-grade") == null}
+	o.merge(_trial("light"), true)
+	light = HeroLight.setup(self, o)
+	_try({"grade": _trial("grade")})
 	print("hero_rim: light %d ms" % (Time.get_ticks_msec() - t0))
 	if _arg("no-hero-ground") == null:
 		ground = HeroGround.new()
@@ -56,10 +75,28 @@ func _ready() -> void:
 	print("hero_rim: ready in %d ms" % (Time.get_ticks_msec() - t0))
 	var b: Variant = _arg("shot-batch")
 	if b != null:
-		_batch = JSON.parse_string(FileAccess.get_file_as_string(str(b)))
+		var q: Variant = JSON.parse_string(FileAccess.get_file_as_string(str(b)))
+		if not q is Array:
+			push_error("hero_rim: no shot list at %s (give an absolute path)" % b)
+			get_tree().quit(1)
+			return
+		_batch = q
 		_shoot.call_deferred()
 	else:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+# a shot's own settings, on top of what stands
+func _try(s: Dictionary) -> void:
+	for k: String in s.get("light", {}):
+		light["opts"][k] = _value(s["light"][k])
+	for k: String in s.get("grade", {}):
+		if light.has("grade"):
+			light["grade"].set(k, _value(s["grade"][k]))
+	for k: String in s.get("sky", {}):
+		(light["sky"].mat as ShaderMaterial).set_shader_parameter(k, _value(s["sky"][k]))
+	for k: String in s.get("env", {}):
+		(light["env"] as Environment).set(k, _value(s["env"][k]))
 
 
 func _view(eye: Vector3, at: Vector3) -> void:
@@ -97,13 +134,29 @@ func _unhandled_input(e: InputEvent) -> void:
 
 
 func _shoot() -> void:
-	for f in 6:
+	# the sky's light map and the followed grids settle in small frames without the land; the last two are drawn whole
+	var full := get_viewport().scaling_3d_scale
+	if light.has("grade"):
+		light["grade"].rate = 1.0
+	get_viewport().scaling_3d_scale = 0.25
+	if ground != null:
+		ground.visible = false              # it follows the camera all the same
+	for f in 30:
 		await get_tree().process_frame
 	for s: Dictionary in _batch:
 		var t := Time.get_ticks_msec()
 		cam.fov = float(s.get("fov", 50.0))
+		_try(s)
 		_view(_point(s["eye"]), _point(s["at"]))
-		for f in int(s.get("frames", 4)):
+		get_viewport().scaling_3d_scale = 0.25
+		if ground != null:
+			ground.visible = false
+		for f in int(s.get("frames", 3)):
+			await get_tree().process_frame
+		if ground != null:
+			ground.visible = true
+		get_viewport().scaling_3d_scale = full
+		for f in 2:
 			await get_tree().process_frame
 		await RenderingServer.frame_post_draw
 		var img := get_viewport().get_texture().get_image()

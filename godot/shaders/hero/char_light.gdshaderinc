@@ -6,7 +6,12 @@
 #endif
 #include "res://shaders/hero/ground_light.gdshaderinc"
 
-uniform float cl_bounce = 0.16;          // the lit ground's share of what a point sees, standing on open grass
+uniform float cl_bounce = 0.22;          // how much of the ground round him is in the sun: of open land half and more, under a low sun with long shadows less
+
+float cl_sq(float x) { return x * x; }   // never pow(x, 2.0): below zero that is undefined, and a card may answer with nothing at all
+// metres one pixel covers at view-space place v. The projection's y is upside down under Vulkan: without the abs this is less
+// than nothing, and every fade by distance goes wrong with it
+float cl_pixel(vec3 v, mat4 proj, float high) { return length(v) * 2.0 / (abs(proj[1][1]) * high); }
 
 float cl_d(float nh, float r) { float a = r * r; float b = nh * nh * (a * a - 1.0) + 1.0; return a * a / (PI * b * b); }
 float cl_g(float nl, float nv, float r) { return 0.5 / max(mix(2.0 * nl * nv, nl + nv, r * r), 1e-4); }
@@ -19,7 +24,7 @@ float cl_sheen(float nh, float nl, float nv, float r) {
 // shade on a point of him: n in world space, open = the share of the sky his own body and clothes leave it
 vec3 cl_shade(vec3 n, float open, vec3 alb) {
 	vec3 a = hl_multi(clamp(open, 0.0, 1.0), alb);
-	return hl_shade(n, 1.0, cl_bounce * (1.0 - 0.75 * n.y)) * a;
+	return hl_shade(n, 1.0, cl_bounce * (1.0 - n.y)) * a;      // a wall sees the ground over half of what is before it, his chin nearly nothing else
 }
 // a slope in the surface (metres of height a metre, along the screen's x and y pixel steps) as a bent normal: Mikkelsen 2010
 vec3 cl_bend(vec3 n, vec3 px, vec3 py, vec2 dh) {

@@ -1,59 +1,84 @@
-// Loose pebbles round the camera: one instance a pebble, drawn where the maps say the ground is stony or trodden.
-// COLOR: a number per shape's face, for a broken look.
+// Loose stones round the camera, scanned shapes cut small (bake_rocks.py). One instance is one cell of the land
+// (ground_scatter pb_stone); the ground under them draws the same stones' feet and shade. They lie flat, a third to two
+// thirds of them in the soil, and wear its dust: the land's colour first, their own second.
 shader_type spatial;
 render_mode cull_back, skip_vertex_transform, specular_disabled;
 
 #include "ground_light.gdshaderinc"
 #include "ground_maps.gdshaderinc"
 #include "rock_strata.gdshaderinc"
+#include "ground_scatter.gdshaderinc"
 
+uniform sampler2DArray scan_c : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2DArray scan_n : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform vec3 eye_pos;
-uniform float reach = 9.0;
+instance uniform float octave = 0.0;
+instance uniform float reach = 9.0;
 varying vec3 v_w;
 varying vec3 v_n;
-varying vec3 v_l;
-varying flat vec2 v_h;
+varying flat vec4 v_h;          // its number, path, slab, how far it stands out of the soil in metres
 varying float v_y;
 
 void vertex() {
 	vec2 r = MODEL_MATRIX[3].xz;
-	ivec2 q = ivec2(floor(r * 128.0));
-	vec2 h = hl_hash2(q), h2 = hl_hash2(q + 917);
+	int o = int(octave + 0.5);
+	ivec2 c = ivec2(floor(r / PB_CELL[o]));
 	float k = hg_core(r);
-	float path = hg_cover(r, k, 0.0), bare = hg_cover(r, k, 1.0), stone = hg_cover(r, k, 4.0), slab = hg_cover(r, k, 9.0), crack = hg_cover(r, k, 10.0), lip = hg_cover(r, k, 7.0);
-	// the middle of the tread is swept; they gather at its edges and in the joints
-	float edge = path * (1.0 - path) * 4.0;
-	float many = max(max(0.30 * path + 0.75 * edge, bare * 0.8), max(stone * 0.9, slab * (0.12 + 0.8 * crack)));
-	float on = step(h.x, many * 0.95) * step(0.52, lip) * (1.0 - smoothstep(reach * 0.65, reach, distance(r, eye_pos.xz) * (0.85 + 0.3 * h.y)));
-	float size = 0.009 + 0.052 * h2.x * h2.x * h2.x * h2.x + 0.012 * h2.y;
-	mat3 m = mat3(MODEL_MATRIX);
-	vec3 l = VERTEX * vec3(1.0, 0.62 + 0.3 * h2.y, 0.75 + 0.3 * h.y) * size * on;
-	vec3 w = m * l;
-	float y = hg_height(r);
-	v_l = l;
-	v_y = w.y / max(size, 1e-4);
-	v_w = vec3(r.x, y, r.y) + w + vec3(0.0, size * 0.22, 0.0);
-	v_n = normalize(m * (NORMAL * vec3(1.0, 1.3, 1.2)));
-	v_h = h2;
-	VERTEX = (VIEW_MATRIX * vec4(v_w, 1.0)).xyz;
-	NORMAL = (VIEW_MATRIX * vec4(v_n, 0.0)).xyz;
+	float path = hg_cover(r, k, 0.0), slab = hg_cover(r, k, 9.0);
+	vec4 t = pb_stone(c, o, pb_many(r, path, hg_cover(r, k, 1.0), hg_cover(r, k, 4.0), slab, hg_cover(r, k, 10.0)));
+	float d = distance(t.xy, eye_pos.xz) * (0.85 + 0.3 * t.w);
+	float size = t.z * step(0.52, hg_cover(r, k, 7.0)) * (1.0 - smoothstep(reach * 0.7, reach, d));
+	if (size < 0.001) {
+		VERTEX = vec3(0.0); NORMAL = vec3(0.0, 1.0, 0.0);
+		v_w = vec3(0.0); v_n = vec3(0.0, 1.0, 0.0); v_h = vec4(0.0); v_y = 0.0;
+	} else {
+		float a = t.w * 6.2832 * 7.0, f1 = fract(t.w * 5.31), f2 = fract(t.w * 9.77), f3 = fract(t.w * 23.1);
+		vec3 q = vec3(0.92 + 0.30 * f1, 0.52 + 0.36 * f2, 0.74 + 0.24 * f3);
+		vec3 up = normalize(hg_normal(t.xy, 0.25) + vec3(f1 - 0.5, 0.0, f2 - 0.5) * 0.34);
+		vec3 x = normalize(cross(up, vec3(-sin(a), 0.0, cos(a)))), z = cross(x, up);
+		mat3 m = mat3(x, up, z);
+		vec3 l = VERTEX * q * size;
+		float sink = mix(-0.12, 0.20, f3) * size;       // where its middle lies, below or above the soil
+		vec3 w = m * l + up * sink;
+		float y = hg_height(t.xy);
+		v_y = w.y;
+		v_w = vec3(t.x, y, t.y) + w;
+		v_n = normalize(m * (NORMAL / q));
+		v_h = vec4(t.w, path, slab, size);
+		VERTEX = (VIEW_MATRIX * vec4(v_w, 1.0)).xyz;
+		NORMAL = (VIEW_MATRIX * vec4(v_n, 0.0)).xyz;
+	}
 }
 
 void fragment() {
 	vec3 n = normalize(v_n);
-	vec4 g = texture(rock_c, vec3(v_l.xy * 5.0 + v_l.zz * 3.0 + v_h * 7.0, 1.0));
-	vec3 c = mix(rk_mid, rk_pale, smoothstep(0.35, 0.8, v_h.x));
-	c = mix(c, rk_dark, step(0.80, v_h.y) * 0.8);
-	c = mix(c, rk_pink, step(0.62, v_h.y) * step(v_h.y, 0.80) * 0.7);
-	c *= 0.45 + 0.55 * dot(g.rgb, vec3(0.333)) / 0.28;
-	float low = smoothstep(-0.25, 0.45, v_y);
-	c = mix(c * vec3(0.72, 0.62, 0.52), c, low);
-	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
+	vec3 dxw = dFdx(v_w), dyw = dFdy(v_w);
+	vec4 sc = texture(scan_c, vec3(UV, 3.0)), sn = texture(scan_n, vec3(UV, 3.0));
+	vec2 du = dFdx(UV), dv = dFdy(UV);
+	vec3 pa = cross(dyw, n), pb = cross(n, dxw);
+	float det = dot(dxw, pa);
+	vec3 T = (pa * du.x + pb * dv.x) * sign(det), B = (pa * du.y + pb * dv.y) * sign(det);
+	float inv = 1.0 / sqrt(max(max(dot(T, T), dot(B, B)), 1e-20));
+	vec2 t = sn.xy * 2.0 - 1.0;
+	vec3 wn = normalize(n + (T * t.x - B * t.y) * inv);
+	float ls = dot(sc.rgb, vec3(0.333)) / 0.29;
+	vec3 c = mix(rk_mid, rk_pale, smoothstep(0.55, 0.95, v_h.x));
+	c = mix(c, rk_dark, step(0.86, fract(v_h.x * 3.1)) * 0.7);
+	c = mix(c, rk_pink, step(0.80, fract(v_h.x * 7.9)) * 0.6);
+	// the soil it lies in, averaged: earth on the path, the slabs' crumbs on the shelf
+	vec3 soil = textureLod(soil_c, vec3(v_w.xz * 0.47, mix(3.0, 2.0, step(0.5, v_h.y))), 6.5).rgb * (0.80 + 0.40 * hl_fbm(v_w.xz * 0.035 + 5.0, 3));
+	c = mix(c, soil, mix(0.66, 0.40, v_h.z));
+	c *= 0.42 + 0.58 * ls;
+	// dust settles on top; the foot is damp and dark
+	float up = clamp(wn.y, 0.0, 1.0);
+	c = mix(c, soil * 1.08, 0.25 * up * up);
+	float low = smoothstep(-0.05, 0.55, v_y / max(v_h.w, 0.001));
+	c *= mix(0.55, 1.0, low);
+	NORMAL = normalize((VIEW_MATRIX * vec4(wn, 0.0)).xyz);
 	ALBEDO = c;
 	ROUGHNESS = 0.95;
 	SPECULAR = 0.0;
-	float s = mix(0.35, 0.95, low) * clamp(0.62 + 0.4 * n.y, 0.0, 1.0);
-	IRRADIANCE = vec4(hl_shade(n, s, 0.16), 1.0);
+	IRRADIANCE = vec4(hl_shade(wn, mix(0.30, 1.0, low) * clamp(0.60 + 0.4 * wn.y, 0.0, 1.0) * sn.a, 0.16 * (1.0 - 0.5 * up)), 1.0);
 	FOG = hl_haze(v_w, CAMERA_POSITION_WORLD);
 }
 

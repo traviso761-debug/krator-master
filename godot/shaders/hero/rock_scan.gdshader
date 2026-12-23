@@ -2,7 +2,7 @@
 // colour, and where it meets the turf it darkens, takes soil and moss, and blades stand against it.
 // INSTANCE_CUSTOM: a number of its own, how mossy, 1 on the wall below the rim, metres of its foot that take soil and shade.
 shader_type spatial;
-render_mode cull_back;
+render_mode cull_disabled;       // a joint in a scan is open: what is seen through it is rock, not nothing
 
 #include "ground_light.gdshaderinc"
 #include "ground_maps.gdshaderinc"
@@ -30,7 +30,7 @@ void vertex() {
 void fragment() {
 	vec3 eye = CAMERA_POSITION_WORLD;
 	float dist = distance(v_w, eye);
-	vec3 n = normalize(v_n);
+	vec3 n = normalize(v_n) * (FRONT_FACING ? 1.0 : -1.0);
 	vec3 dxw = dFdx(v_w), dyw = dFdy(v_w);
 	float px = max(length(dxw), length(dyw));
 	vec4 sc = texture(scan_c, vec3(UV, layer)), sn = texture(scan_n, vec3(UV, layer));
@@ -42,6 +42,13 @@ void fragment() {
 	float inv = 1.0 / sqrt(max(max(dot(T, T), dot(B, B)), 1e-20));
 	vec2 t = (sn.xy * 2.0 - 1.0) * 1.15;
 	vec3 wn = normalize(n + (T * t.x - B * t.y) * inv);
+	if (UV.x > 1.5) {
+		// the sides no scan shows (bake_rocks.py close): the wall's own stone
+		vec3 at = v_w + v_c.x * 37.0;
+		Rk s = rk_tri(0.0, at, at.y, n, 2.9, dxw, dyw, dxw.y, dyw.y);
+		sc = vec4(s.c, s.h); sn = vec4(0.5, 0.5, 1.0, s.ao);
+		wn = normalize(n + s.n * 1.3);
+	}
 
 	// bands: a face still in place carries the wall's, a fallen block its own
 	float f = mix(v_l.y + v_c.x * 90.0 + v_l.x * 0.15, v_w.y + 0.21 * v_w.z - 0.12 * v_w.x, v_c.z);

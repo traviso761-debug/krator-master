@@ -17,7 +17,7 @@ void vertex() {
 
 void fragment() {
 	vec3 n = normalize(v_n), wn = n;
-	vec3 c = pow(COLOR.rgb, vec3(2.2)) * 0.8;
+	vec3 c = pow(clamp(COLOR.rgb, vec3(0.0), vec3(1.0)), vec3(2.2)) * 0.8;
 	float ao = 1.0;
 	if (layer > -0.5) {
 		vec4 t = texture(wood_c, vec3(UV, layer)), m = texture(wood_n, vec3(UV, layer));
@@ -39,7 +39,7 @@ void fragment() {
 	ALBEDO = c;
 	ROUGHNESS = 0.92;
 	SPECULAR = 0.0;
-	float s = COLOR.a * ao;
+	float s = clamp(COLOR.a, 0.0, 1.0) * ao;
 	IRRADIANCE = vec4(hl_shade(wn, s, 0.16 * ao * clamp(0.6 - 0.6 * wn.y, 0.0, 1.0)), 1.0);
 	FOG = hl_haze(v_w, CAMERA_POSITION_WORLD);
 }

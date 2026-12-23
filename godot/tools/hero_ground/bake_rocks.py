@@ -89,7 +89,7 @@ def cut(V, N, UV, F, tris, levels=(0.32, 0.10, 0.03)):
     A = np.concatenate([N, UV * 0.5], 1)
     L = []
     for k in levels:
-        f, e = simplify(V, A, [0.1, 0.1, 0.1, 0.05, 0.05], F0, max(60, len(F0) * k), 1.0)
+        f, e = simplify(V, A, [0.1, 0.1, 0.1, 0.05, 0.05], F0, max(60, len(F0) * k), 0.05)
         L.append((e, cached(f, len(V))))
     return V, N, UV, cached(F0, len(V)), L
 
@@ -120,16 +120,124 @@ def scan_maps():
     print('scan maps', tot)
 
 
+def close(V, N, UV, F, rings=(0.03, 0.08, 0.15, 0.24, 0.34, 0.46, 0.60, 0.78, 1.0)):
+    """a cliff scanned from in front is a skin: this gives it sides, from its open edge back to a plane behind it, so it can
+    lie on the ground as a rock. No scan shows them: they are marked (UV.x 2 and more) and rock_scan.gdshader lays the
+    wall's own stone on them"""
+    size = np.ptp(V, 0)
+    _, one, weld = np.unique(np.round(V / size.max() * 1e5).astype(np.int64), axis=0, return_index=True, return_inverse=True)
+    weld = weld.reshape(-1)
+    H = np.concatenate([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]])
+    h = weld[H]
+    ok = h[:, 0] != h[:, 1]
+    H, h = H[ok], h[ok]
+    k = len(one)
+    have = set((h[:, 0].astype(np.int64) * k + h[:, 1]).tolist())
+    rim = np.array([i for i, (a, b) in enumerate(h) if int(b) * k + int(a) not in have])
+    nxt, val = {}, {}
+    for i in rim:
+        nxt.setdefault(int(h[i, 0]), []).append((int(h[i, 1]), int(H[i, 0])))
+    loops = []
+    while nxt:
+        a = next(iter(nxt))
+        L, at = [], a
+        while at in nxt:
+            b, src = nxt[at].pop()
+            if not nxt[at]:
+                del nxt[at]
+            L.append(src)
+            at = b
+            if at == a:
+                break
+        loops.append(L)
+    zb = V[:, 2].min() - 0.32 * size[2]
+    oV, oN, oU, oF, base = [V], [N], [UV], [F], len(V)
+    for L in loops:
+        P = V[L]
+        if len(L) < 12 or np.linalg.norm(np.diff(P, axis=0, append=P[:1]), axis=1).sum() < size.max() * 0.4:
+            continue
+        m = len(L)
+        t = np.roll(P, -1, 0) - np.roll(P, 1, 0)
+        t = ndimage.gaussian_filter1d(t, 3, axis=0, mode='wrap')
+        t /= np.maximum(np.linalg.norm(t, axis=1, keepdims=True), 1e-9)
+        out = np.stack([t[:, 1], -t[:, 0], np.zeros(m)], 1)
+        out = ndimage.gaussian_filter1d(out, 6, axis=0, mode='wrap')
+        out /= np.maximum(np.linalg.norm(out, axis=1, keepdims=True), 0.3)
+        R = [P]
+        big = size.max()
+        for r in rings:
+            q = P + np.stack([np.zeros(m), np.zeros(m), (zb - P[:, 2]) * r], 1)
+            d = (P[:, 2] - q[:, 2])[:, None]
+            a = np.array([(land.fbm(x * 7 / big, y * 7 / big, z * 9 / big, 471, 4), land.noise(x * 1.3 / big, y * 1.3 / big, z * 15 / big, 473)) for x, y, z in q])
+            q = q + out * (0.07 * d + (a[:, :1] * 0.17 + np.round(a[:, 1:] * 3) / 3 * 0.070) * big * min(1.0, r * 7))
+            R.append(q)
+        n = len(R)
+        v = np.concatenate(R)
+        i = np.arange(m)
+        j = (i + 1) % m
+        f = np.concatenate([np.concatenate([np.stack([g * m + j, g * m + i, g * m + m + i], 1), np.stack([g * m + j, g * m + m + i, g * m + m + j], 1)]) for g in range(n - 1)])
+        fn = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]])
+        vn = np.zeros_like(v)
+        for c in range(3):
+            np.add.at(vn, f[:, c], fn)
+        vn /= np.maximum(np.linalg.norm(vn, axis=1, keepdims=True), 1e-9)
+        oV.append(v)
+        oN.append(vn)
+        oU.append(np.full((len(v), 2), 2.0))
+        oF.append(f + base)
+        base += len(v)
+    return np.concatenate(oV), np.concatenate(oN), np.concatenate(oU), np.concatenate(oF).astype(np.uint32)
+
+
+SKINS = ('cliff', 'face1', 'face2')          # scanned from in front only
+
+
 def models():
     M = {}
     for name, scan, node, tris, st, layer in MODELS:
         V, N, UV, F = gltf(scan, node)
         lo, hi = V.min(0), V.max(0)
         V = V - [(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2]
+        if name in SKINS:
+            V, N, UV, F = close(V, N, UV, F)
+            tris = int(tris * 1.18)
         V, N, UV, F, L = cut(V, N, UV, F, tris)
         M[name] = dict(V=V.astype(np.float32), N=N.astype(np.float32), UV=UV.astype(np.float32), F=F, L=L, size=hi - lo, set=st, layer=layer)
         print(name, 'verts', len(V), 'tris', len(F), [(round(e, 3), len(f)) for e, f in L], 'size', np.round(hi - lo, 2), flush=True)
     return M
+
+
+# the loose stones (rock_pebble.gdshader lays them): five of the scanned ones, their widest half made 1, at three sizes
+PEBBLES = ('stone0', 'stone1', 'stone3', 'stone4', 'stone6')
+PEB_TRIS = (150, 44, 16)
+
+
+def pebbles(M):
+    out = []
+    for name in PEBBLES:
+        m = M[name]
+        c = np.sort(m['size'])
+        ax = np.argsort(m['size'])                                   # its thinnest way stands up: a loose stone lies flat
+        P = np.zeros((3, 3))
+        P[0, ax[2]] = P[1, ax[0]] = P[2, ax[1]] = 1
+        if np.linalg.det(P) < 0:
+            P[2] *= -1
+        V, N = m['V'] @ P.T * (2 / c[2]), m['N'] @ P.T
+        A = np.concatenate([N, m['UV'] * 0.5], 1)
+        F = m['F']
+        for t in PEB_TRIS:
+            f, e = simplify(V, A, [0.05, 0.05, 0.05, 0.02, 0.02], F, t, 2.0)
+            use, inv = np.unique(f.reshape(-1), return_inverse=True)
+            f = inv.reshape(-1, 3)
+            v = V[use]
+            fn = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]])
+            n = np.zeros_like(v)
+            for q in range(3):
+                np.add.at(n, f[:, q], fn)
+            n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9)
+            out.append((v, n if t < 100 else N[use], m['UV'][use], cached(f, len(use))))
+    print('pebbles', [len(q[3]) for q in out], flush=True)
+    return out
 
 
 # ---------------------------------------------------------------------------------------------------------------- placing
@@ -347,10 +455,38 @@ def scatter(M):
         z_ = h * 1.22 / M['tall']['size'][2]                        # a fifth of it is in the ground
         R = rot((0, 0, 1), np.radians(lean)) @ rot((0, 1, 0), np.radians(yaw)) @ rot((1, 0, 0), -np.pi / 2)
         P.put('tall', (x, hs(x, q) + h * 0.5 - h * 0.11, q), R, (h * 0.27 / M['tall']['size'][0] * 1.15, h * 0.16 / M['tall']['size'][1] * 1.15, z_), 0.35)
+    # 8. outcrops over the plateau past the path's own ground: a rib along the strike and what has broken off it
+    ox, oz, O = land.window('outer')
+    oh = lambda a, x, q: float(a[int(np.clip(round(q - oz[0]), 0, len(oz) - 1)), int(np.clip(round(x - ox[0]), 0, len(ox) - 1))])
+    done = []
+    for m in range(9000):
+        if len(done) >= 84:
+            break
+        x, q = rng.uniform(ox[0] + 20, ox[-1] - 20), rng.uniform(oz[0] + 20, oz[-1] - 20)
+        if oh(O['e'], x, q) < 12 or oh(O['H'], x, q) < 16 or P.clear(x, q, FAR) is False or any((x - a) ** 2 + (q - b) ** 2 < 34 ** 2 for a, b in done):
+            continue
+        if land.fbm(x / 160.0, 0.2, q / 160.0, 975, 3) < 0.05:
+            continue
+        done.append((x, q))
+        s = rng.uniform(0.22, 0.75) * (1 + 0.5 * rng.random() ** 3)
+        yaw = 95 + rng.normal(0, 26)
+        for c in range(2 if s > 0.45 else 1):
+            R = rot((0, 1, 0), np.radians(yaw + 180 * c + rng.normal(0, 9))) @ rot((1, 0, 0), np.radians(rng.uniform(-18, -4)))
+            b = R @ np.array([0, 0, -1.0]) * 2.6 * s
+            X, Z = x - b[0], q - b[2]
+            P.put('cliff', (X, oh(O['H'], X, Z) + hgt('cliff', s) * rng.uniform(0.02, 0.16), Z), R, s * np.array([rng.uniform(0.7, 1.1), rng.uniform(0.8, 1.2), 1.0]), 0.6)
+        for c in range(rng.integers(3, 9)):
+            a, d = rng.uniform(0, 6.283), rng.uniform(4, 13) * (0.5 + s)
+            k = rng.choice(['long', 'block', 'tall', 'stone3'])
+            D = 0.9 + 4.2 * s * rng.random() ** 1.7
+            X, Z = x + np.cos(a) * d, q + np.sin(a) * d
+            if oh(O['e'], X, Z) > 6:
+                P.put(k, (X, oh(O['H'], X, Z) + hgt(k, dim(k, D)) * rng.uniform(-0.05, 0.20), Z), turn(0.2), dim(k, D), 0.6)
     return P.at
 
 
 CELL = 64.0            # the drawn groups' squares
+FAR = 90.0             # metres from the path past which they are four times as wide
 # x, z, yaw, size, how deep (share of its height)
 TORS = [(17.5, 20, 62, 0.62, 0.34), (62.0, -58, 108, 0.80, 0.36), (69.0, -150, 160, 0.55, 0.30), (8.0, -236, 128, 0.72, 0.36),
         (-62.0, -300, 118, 0.60, 0.32), (-96.0, -366, 30, 0.85, 0.40), (-60.0, -428, 78, 0.70, 0.36), (32.0, 96, 84, 0.70, 0.36), (120.0, -190, 40, 1.0, 0.36)]
@@ -398,13 +534,20 @@ if __name__ == '__main__':
             q['lods'].append(dict(edge=round(e, 5), n=int(f.size)))
             arr['%dl%d' % (i, j)] = f[:, [0, 2, 1]].astype('<u2').reshape(-1)
         meta.append(q)
+    for j, (v, n, uv, f) in enumerate(pebbles(M)):
+        q, bufs = meshpack.surface(v, n, f, uv=uv, quant=4096)
+        q.update(name='pebble%d.%d' % (j // len(PEB_TRIS), j % len(PEB_TRIS)))
+        for k, b in bufs.items():
+            arr['%d%s' % (len(meta), k)] = b
+        meta.append(q)
     # one drawn group a model and cell of the ground, so far ones draw their coarse level
-    cells = {}
+    cells, way = {}, Place(M)
     for name, pos, R, moss, foot in at:
-        cells.setdefault((names.index(name), int(np.floor(pos[0] / CELL)), int(np.floor(pos[2] / CELL)), pos[1] < 12), []).append((pos, R, moss, foot))
+        c = CELL if pos[1] < 12 or not way.clear(pos[0], pos[2], FAR) else CELL * 4
+        cells.setdefault((names.index(name), int(np.floor(pos[0] / c)), int(np.floor(pos[2] / c)), pos[1] < 12, c), []).append((pos, R, moss, foot))
     buf, off = [], 0
-    for (i, cx, cz, low), L in sorted(cells.items()):
-        ctr = np.array([(cx + .5) * CELL, np.mean([p[0][1] for p in L]), (cz + .5) * CELL])
+    for (i, cx, cz, low, c), L in sorted(cells.items()):
+        ctr = np.array([(cx + .5) * c, np.mean([p[0][1] for p in L]), (cz + .5) * c])
         for p, R, moss, foot in L:
             h = land.rnd(int(p[0] * 97), int(p[2] * 89), 5)
             d = p - ctr

@@ -2,8 +2,10 @@
 visibility, its ledge soil, its cracks, and how high the horizon stands to the south-west, west and north-west (so the sun
 sets behind the right head at any hour).
 
-    python bake_wall.py            # writes wall.npz to the cache (bake_pack.py packs it for Godot)
+    python bake_wall.py            # writes wall.bin; wall_raw.npz stays in the cache for bake_rocks.py
+    python bake_wall.py levels     # only the coarser levels of the wall.bin that is there
 """
+import json
 import os
 import sys
 import time
@@ -82,8 +84,43 @@ def scene(P, extra=()):
     return trace.Scene(m + ground_top() + list(extra))
 
 
+def levels(meta, arr, share=(0.30, 0.09)):
+    """coarser index lists for every chunk over the same vertices, its edges held so that neighbours still meet"""
+    from bake_rocks import cached, simplify
+    n = [0] * (len(share) + 1)
+    for k, m in enumerate(meta):
+        raw = np.asarray(arr['%dv' % k], np.uint8).tobytes()
+        V = np.frombuffer(raw, '<f4', m['n'] * 3).reshape(-1, 3)
+        o = np.frombuffer(raw, '<u2', m['n'] * 2, m['n'] * 12).reshape(-1, 2) / 65535.0 * 2 - 1
+        N = np.concatenate([o, 1 - np.abs(o).sum(1, keepdims=True)], 1)
+        F = np.asarray(arr['%di' % k]).reshape(-1, 3)
+        n[0] += len(F)
+        m['lods'] = []
+        for j, q in enumerate(share):
+            f, e = simplify(V, N, [0.5, 0.5, 0.5], F, len(F) * q, 0.05, lock=True)
+            arr['%dl%d' % (k, j)] = cached(f, m['n']).astype('<u2').reshape(-1)
+            m['lods'].append(dict(edge=round(max(e, 0.01 * (j + 1)), 4), n=int(f.size)))
+            n[j + 1] += len(f)
+    print('triangles by level', n)
+
+
+def reopen(path):
+    """a baked file's header and arrays"""
+    import zlib
+    b = open(path, 'rb').read()
+    n = int.from_bytes(b[4:8], 'little')
+    h = json.loads(b[8:8 + n])
+    return h, {k: np.frombuffer(zlib.decompress(b[8 + n + a['at']:8 + n + a['at'] + a['z']]), np.dtype(a['dtype'])).reshape(a['shape']) if a['raw'] else np.zeros(a['shape'], a['dtype']) for k, a in h.pop('arrays').items()}
+
+
 if __name__ == '__main__':
     t = time.time()
+    if sys.argv[1:] == ['levels']:                    # only the coarser levels of the file that is there
+        p = os.path.join(land.OUT, 'wall.bin')
+        h, arr = reopen(p)
+        levels(h['surfaces'], arr)
+        print('wall.bin', pack.write(p, h, arr), 'in', round(time.time() - t, 1), 's')
+        sys.exit()
     P = patches(sys.argv[1].split(',') if len(sys.argv) > 1 else None)
     n = sum(q['V'].shape[0] * q['V'].shape[1] for q in P)
     print('verts', n, 'in', round(time.time() - t, 1), 's', flush=True)
@@ -117,5 +154,6 @@ if __name__ == '__main__':
                 arr['%d%s' % (len(meta), k)] = v
             meta.append(m)
         print(q['name'], V.shape[:2], 'sky', sky.mean().round(2), 'bounce', bou.mean().round(2), round(time.time() - t, 1), 's', flush=True)
+    levels(meta, arr)
     b = pack.write(os.path.join(land.OUT, 'wall.bin'), dict(format='krator-hero-mesh', kind='wall', surfaces=meta, bearings=trace.AZ), arr)
     print('wall.bin', b, 'in', round(time.time() - t, 1), 's')

@@ -8,26 +8,37 @@ render_mode specular_disabled;
 #include "ground_light.gdshaderinc"
 #include "ground_maps.gdshaderinc"
 #include "ground_sward.gdshaderinc"
+#include "ground_scatter.gdshaderinc"
 #include "rock_strata.gdshaderinc"
 
 uniform vec2 eye_xz;
 instance uniform float cell = 1.0;
+instance uniform float half_ = 128.0;   // cells from a grid's middle to its edge
+instance uniform float sink = 0.0;      // metres the grid that throws the shadows lies under the drawn one
 // 0 turf, 1 thatch, 2 path, 3 gravel, 4 moss, 5 fines: colour + relief, normal.xy + roughness + occlusion
 // (soil_c and soil_n, declared in rock_strata; the rock's own maps there too)
 uniform float blades = 1.0;            // 1 when grass is drawn, 0 without
 uniform float blade_reach = 60.0;      // metres to where the ground stands in for the last of the blades
+uniform float tuft_shadow = 9.0;       // metres to which the tussocks throw real shadows; past it they are drawn here
+uniform float stones = 1.0;            // 1 when the loose stones are drawn
 uniform float debug_view = 0.0;
 
 varying vec3 v_w;
 varying float v_grass;
 varying float v_bare;
+varying float v_sun;                   // the low sun past the soil's own clods, the small stones and the far tussocks
 
 const float CRAG = 4.6;                 // metres a repeat of the slab picture covers
 
+// each picture's tile in metres; a kind's lookup is moved by its number times 3.1, so no two repeat together
+const float TILE[6] = { 2.5, 2.0, 2.15, 1.7, 1.15, 1.6 };
+const float SHARP = 0.62;              // the pictures are read this much finer than the pixel asks: there is no blur to hide in
+
 float relief(vec2 p, float k) {
-	// what the finest rings raise: stones in the path, crumbs of earth
+	// what the finest rings raise: the very stones and crumbs the pictures show, as finely as the grid can hold them
 	float path = hg_cover(p, k, 0.0), stone = hg_cover(p, k, 4.0), bare = hg_cover(p, k, 1.0);
-	float a = textureLod(soil_c, vec3(p * 0.47, 2.0), 1.0).a, b = textureLod(soil_c, vec3(p * 0.43 + 0.3, 3.0), 1.0).a;
+	float lod = max(log2(cell * 950.0) - 0.4, 0.0);
+	float a = textureLod(soil_c, vec3((p + 6.2) / TILE[2], 2.0), lod).a, b = textureLod(soil_c, vec3((p + 9.3) / TILE[3], 3.0), lod).a;
 	float slab = hg_cover(p, k, 9.0), r = textureLod(rock_c, vec3(p / CRAG, 2.0), 2.0).a;
 	return ((a - 0.40) * 0.030 * max(path, bare * 0.8) + (b - 0.45) * 0.045 * stone * (1.0 - path * 0.6)) * (1.0 - slab) + (r - 0.5) * 0.16 * slab;
 }
@@ -36,32 +47,104 @@ void vertex() {
 	vec2 o = MODEL_MATRIX[3].xz;
 	vec2 g = VERTEX.xz;
 	vec2 d = abs(o + g * cell - eye_xz) / cell;
-	float m = clamp((max(d.x, d.y) - 46.0) / 14.0, 0.0, 1.0);
+	float m = clamp((max(d.x, d.y) / half_ - 0.8125) / 0.156, 0.0, 1.0);
 	g -= fract(g * 0.5) * 2.0 * m;
 	vec2 p = o + g * cell;
 	float y = hg_height(p);
-	if (cell < 0.2) y += relief(p, hg_core(p)) * (1.0 - smoothstep(6.0, 9.0, distance(p, eye_xz)));
+	if (cell < 0.2) y += relief(p, hg_core(p)) * (1.0 - smoothstep(9.0, 14.0, distance(p, eye_xz)));
+	y -= sink;
 	VERTEX = vec3(g.x, y, g.y);
 	NORMAL = vec3(0.0, 1.0, 0.0);
 	v_w = vec3(p.x, y, p.y);
 }
 
-struct Lay { vec3 c; float h; vec2 n; float ao; };
-Lay soil(float id, vec2 p, vec2 dx, vec2 dy, float tile, float far) {
-	// near scale and one three times as wide, traded by distance, so neither repeats in view
-	Lay o;
-	vec2 u = p / tile;
-	vec4 c = textureGrad(soil_c, vec3(u, id), dx / tile, dy / tile);
-	vec4 n = textureGrad(soil_n, vec3(u, id), dx / tile, dy / tile);
-	if (far > 0.01) {
-		mat2 r = mat2(vec2(0.83, 0.557), vec2(-0.557, 0.83));
-		float t2 = tile * 3.37;
-		vec2 u2 = r * p / t2, dx2 = r * dx / t2, dy2 = r * dy / t2;
-		c = mix(c, textureGrad(soil_c, vec3(u2, id), dx2, dy2), far * 0.6);
-		n = mix(n, textureGrad(soil_n, vec3(u2, id), dx2, dy2), far * 0.6);
+struct Lay { vec3 c; float h; vec3 d; float ao; };
+// a scan laid on the land from above and, where the land is steep, from its sides (w: the share of each plane). d: how
+// its relief leans the ground's normal, in the world
+Lay soil(float id, vec3 q, vec3 qx, vec3 qy, float tile, float far, vec3 w) {
+	Lay o; o.c = vec3(0.0); o.h = 0.0; o.d = vec3(0.0); o.ao = 0.0;
+	q /= tile; qx *= SHARP / tile; qy *= SHARP / tile;
+	if (w.y > 0.01) {
+		vec4 c = textureGrad(soil_c, vec3(q.xz, id), qx.xz, qy.xz), n = textureGrad(soil_n, vec3(q.xz, id), qx.xz, qy.xz);
+		vec2 l = vec2(n.x, 1.0 - n.y) * 2.0 - 1.0;
+		if (far > 0.01) {
+			// near scale and one three times as wide, traded by distance, so neither repeats in view
+			mat2 r = mat2(vec2(0.83, 0.557), vec2(-0.557, 0.83)) * (1.0 / 3.37);
+			vec4 c2 = textureGrad(soil_c, vec3(r * q.xz, id), r * qx.xz, r * qy.xz), n2 = textureGrad(soil_n, vec3(r * q.xz, id), r * qx.xz, r * qy.xz);
+			c = mix(c, c2, far * 0.6);
+			n.a = mix(n.a, n2.a, far * 0.6);
+			l = mix(l, (vec2(n2.x, 1.0 - n2.y) * 2.0 - 1.0) * r * 3.37, far * 0.6);
+		}
+		o.c += c.rgb * w.y; o.h += c.a * w.y; o.ao += n.a * w.y; o.d += vec3(l.x, 0.0, l.y) * w.y;
 	}
-	o.c = c.rgb; o.h = c.a; o.n = n.xy * 2.0 - 1.0; o.ao = n.a;
+	if (w.x > 0.01) {
+		vec2 u = vec2(q.z, -q.y), ux = vec2(qx.z, -qx.y), uy = vec2(qy.z, -qy.y);
+		vec4 c = textureGrad(soil_c, vec3(u, id), ux, uy), n = textureGrad(soil_n, vec3(u, id), ux, uy);
+		o.c += c.rgb * w.x; o.h += c.a * w.x; o.ao += n.a * w.x; o.d += vec3(0.0, n.y * 2.0 - 1.0, n.x * 2.0 - 1.0) * w.x;
+	}
+	if (w.z > 0.01) {
+		vec2 u = vec2(q.x, -q.y), ux = vec2(qx.x, -qx.y), uy = vec2(qy.x, -qy.y);
+		vec4 c = textureGrad(soil_c, vec3(u, id), ux, uy), n = textureGrad(soil_n, vec3(u, id), ux, uy);
+		o.c += c.rgb * w.z; o.h += c.a * w.z; o.ao += n.a * w.z; o.d += vec3(n.x * 2.0 - 1.0, n.y * 2.0 - 1.0, 0.0) * w.z;
+	}
 	return o;
+}
+
+// the sun along the ground past the soil's own clods: dir the way to it, rise how fast its ray climbs off the ground
+float clod_sun(float id, vec2 q, vec2 dx, vec2 dy, float tile, float h0, vec2 dir, float rise, float amp) {
+	float s = 0.0, reach = min(amp / max(rise, 0.05), 0.16);
+	for (int i = 1; i <= 6; i++) {
+		float x = reach * float(i * i + i) / 42.0;
+		float h = textureGrad(soil_c, vec3((q + dir * x) / tile, id), dx / tile, dy / tile).a;
+		s = max(s, ((h - h0) * amp - x * rise) / (0.0012 + 0.030 * x));
+	}
+	return 1.0 - clamp(s, 0.0, 1.0);
+}
+
+// the shade the loose stones throw and the dark line at their feet: x sun, y sky
+vec2 stone_shade(vec2 p, int o, float many, vec2 dir, float rise, float px) {
+	float s = PB_CELL[o];
+	ivec2 c = ivec2(floor(p / s));
+	vec2 a = vec2(1.0);
+	for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) {
+		vec4 t = pb_stone(c + ivec2(i, j), o, many);
+		if (t.z <= 0.0) continue;
+		vec2 e = p - t.xy;
+		float along = -dot(e, dir), side = abs(dot(e, vec2(-dir.y, dir.x))), r = t.z;
+		float hi = r * 0.62;
+		// its shadow narrows as it runs out to where the ray clears its top
+		float run = clamp(along * rise / hi, 0.0, 1.0);
+		float sh = smoothstep(r * (1.02 - 0.55 * run) + px, r * (0.80 - 0.55 * run) - px, side) * step(-r * 0.5, along) * (1.0 - smoothstep(0.75, 1.0, run));
+		a.x *= 1.0 - 0.85 * sh;
+		a.y *= 1.0 - 0.72 * exp(-max(length(e) - r * 0.80, 0.0) / (r * 0.30));
+	}
+	return a;
+}
+
+// the same for the tussocks: their darkness at the foot, and past the shadow maps the shade they lay toward the east
+vec2 tuft_shade(vec2 p, float g, vec2 dir, float rise, float cast) {
+	ivec2 c = ivec2(floor(p / GR_CELL));
+	vec2 a = vec2(1.0);
+	for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) {
+		vec4 t = gr_tuft(c + ivec2(i, j), g);
+		if (t.z <= 0.0) continue;
+		float w = 0.30 * t.z + 0.02, e = length(p - t.xy) / w;
+		a.y *= 1.0 - 0.74 * exp(-0.55 * e * e);
+	}
+	if (cast > 0.01) {
+		bool ew = abs(dir.x) > abs(dir.y);
+		int step_ = (ew ? dir.x : dir.y) > 0.0 ? 1 : -1;
+		float lean = ew ? dir.y / dir.x : dir.x / dir.y;
+		for (int i = 0; i < 5; i++) for (int j = -1; j <= 1; j++) {
+			int m = i * step_, q = int(round(lean * float(m))) + j;
+			vec4 t = gr_tuft(c + (ew ? ivec2(m, q) : ivec2(q, m)), g);
+			if (t.z <= 0.0) continue;
+			vec2 e = t.xy - p;
+			float along = dot(e, dir), side = dot(e, vec2(-dir.y, dir.x)) / (0.50 * t.z);
+			a.x *= 1.0 - 0.80 * cast * exp(-side * side) * smoothstep(1.0, 0.35, along * rise / t.z) * smoothstep(-0.25 * t.z, 0.15 * t.z, along);
+		}
+	}
+	return a;
 }
 
 void fragment() {
@@ -74,10 +157,12 @@ void fragment() {
 	float path = hg_cover(p, k, 0.0), bare = hg_cover(p, k, 1.0), tall = hg_cover(p, k, 2.0), dry = hg_cover(p, k, 3.0);
 	float slab = hg_cover(p, k, 9.0), crack = hg_cover(p, k, 10.0);
 	float stone = hg_cover(p, k, 4.0), moss = hg_cover(p, k, 5.0), touch = hg_cover(p, k, 6.0), sky = hg_cover(p, k, 8.0);
-	vec2 dx = dFdx(p), dy = dFdy(p);
+	vec3 dxw = dFdx(v_w), dyw = dFdy(v_w);
+	vec2 dx = dxw.xz, dy = dyw.xz;
 	float px = max(length(dx), length(dy));
 	vec3 n = hg_normal(p, clamp(px * 1.5, 0.25, 6.0));
 	float slope = 1.0 - n.y;
+	v_sun = 1.0;
 
 	// how much each kind covers, before their relief decides the edges
 	float brk = hl_fbm(p * 0.9, 3) - 0.5;
@@ -87,8 +172,18 @@ void fragment() {
 	float w_stone = smoothstep(0.35, 0.75, stone + brk * 0.3 + smoothstep(0.18, 0.35, slope) * 0.8 + 0.75 * slab * smoothstep(-0.16, 0.10, brk));
 	float w_moss = smoothstep(0.42, 0.66, moss + brk * 0.4) * (1.0 - w_path);
 	vec4 dr = gr_drift(p, dry);
-	float w_thatch = smoothstep(0.30, 0.70, dr.x * 0.8 + 0.35 * tall + brk * 0.3);
+	float w_thatch = smoothstep(0.22, 0.60, dr.x * 0.7 + 0.55 * tall + brk * 0.5);
 	float far = smoothstep(6.0, 40.0, dist);
+	// seen from above a picture smears down a bank: past thirty degrees it is laid on from the side instead
+	vec3 lay = vec3(0.0, 1.0, 0.0);
+	float side = max(abs(n.x), abs(n.z)) / max(n.y, 0.05);
+	if (side > 0.42) {
+		float s = smoothstep(0.46, 0.74, side + brk * 0.30);
+		vec2 h = abs(n.xz); h *= h; h *= h; h += 1e-5;
+		h = smoothstep(vec2(0.25), vec2(0.75), h / (h.x + h.y) + vec2(brk, -brk) * 0.5);
+		lay = vec3(s * h.x, 1.0 - s, s * h.y);
+		lay /= lay.x + lay.y + lay.z;
+	}
 
 	float w[6];
 	w[0] = 1.0; w[1] = w_thatch; w[2] = w_path; w[3] = w_stone; w[4] = w_moss; w[5] = max(w_bare, w_path * smoothstep(0.75, 0.95, path));
@@ -98,29 +193,30 @@ void fragment() {
 	w[0] *= 1.0 - soilw; w[1] *= (1.0 - soilw) * (1.0 - 0.8 * w[4]);
 	w[2] *= 1.0 - 0.55 * w[5]; w[5] *= 1.0 - 0.35 * w[2];
 	w[0] *= 1.0 - 0.7 * w[3]; w[1] *= 1.0 - 0.6 * w[3];
-	float tile[6] = { 1.55, 2.1, 2.15, 1.7, 1.4, 1.6 };
-	vec3 c = vec3(0.0); vec2 tn = vec2(0.0); float ao = 0.0, hsum = 0.0, wsum = 0.0;
-	Lay l[6]; float best = 0.0;
+	const float RISE[6] = { 0.012, 0.018, 0.022, 0.034, 0.034, 0.012 };       // metres of relief in each picture
+	vec3 c = vec3(0.0); vec3 tn = vec3(0.0); float ao = 0.0, hsum = 0.0, wsum = 0.0;
+	Lay l[6]; float best = 0.0; int top = 0;
 	for (int i = 0; i < 6; i++) {
 		if (w[i] > 0.02) {
-			l[i] = soil(float(i), p + float(i) * 3.1, dx, dy, tile[i], far);
+			l[i] = soil(float(i), v_w + float(i) * 3.1, dxw, dyw, TILE[i], far, lay);
 			w[i] = w[i] * (0.25 + 1.5 * l[i].h);
-			best = max(best, w[i]);
+			if (w[i] > best) { best = w[i]; top = i; }
 		}
 	}
 	for (int i = 0; i < 6; i++) {
 		if (w[i] > 0.02) {
 			float q = max(w[i] - best + 0.28, 0.0); q *= q;
-			c += l[i].c * q; tn += l[i].n * q; ao += l[i].ao * q; hsum += l[i].h * q; wsum += q;
+			c += l[i].c * q; tn += l[i].d * q; ao += l[i].ao * q; hsum += l[i].h * q; wsum += q;
 		}
 	}
 	c /= wsum; tn /= wsum; ao /= wsum; hsum /= wsum;
 
-	// one palette: the scan keeps its light and shade, the place gives the colour
+	// one palette: the scan keeps its own light and dark and how its colours differ, the place gives the colour they have
+	// on the whole
 	float veg = clamp((w[0] + w[1] + w[4]) / max(w[0] + w[1] + w[2] + w[3] + w[4] + w[5], 1e-3), 0.0, 1.0);
 	vec3 field = gr_colour(dr);
-	float lum = dot(c, vec3(0.2126, 0.7152, 0.0722));
-	c = mix(c, field * (lum / 0.20), veg * 0.55);
+	vec3 whole = textureLod(soil_c, vec3(0.5, 0.5, float(top)), 11.0).rgb;
+	c = mix(c, field * pow(max(c / max(whole, vec3(0.02)), vec3(0.0)), vec3(1.12)), veg * 0.70);
 	c *= 0.80 + 0.40 * hl_fbm(p * 0.035 + 5.0, 3);
 
 	// the rock coming through: slabs seen from above, banded along the strike, turf and moss in the hollows between them
@@ -131,7 +227,7 @@ void fragment() {
 		vec4 bl = textureGrad(rock_c, vec3(p / 7.7 + 0.3, 0.0), dx / 7.7, dy / 7.7), bn = textureGrad(rock_n, vec3(p / 7.7 + 0.3, 0.0), dx / 7.7, dy / 7.7);
 		mat2 q = mat2(vec2(0.42, 0.907), vec2(-0.907, 0.42));      // the gneiss picture's bands laid along the strike
 		vec2 gu = q * p / 2.3, gx = q * dx / 2.3, gy = q * dy / 2.3;
-		vec4 gn = textureGrad(rock_c, vec3(gu, 1.0), gx, gy);
+		vec4 gn = textureGrad(rock_c, vec3(gu, 1.0), gx * SHARP, gy * SHARP), gm = textureGrad(rock_n, vec3(gu, 1.0), gx * SHARP, gy * SHARP);
 		float fold = 2.6 * (hl_vnoise(p * 0.12) - 0.5) + 0.7 * (hl_vnoise(p * 0.45 + 5.0) - 0.5);
 		vec4 band = rk_bands(v_w, p.x * 0.86 + p.y * 0.25 + v_w.y * 0.5 + fold, px);
 		float la = dot(cr.rgb, vec3(0.333)), lb = dot(bl.rgb, vec3(0.333)), lg = dot(gn.rgb, vec3(0.333));
@@ -147,27 +243,65 @@ void fragment() {
 		rc = mix(rc, gc, gro);
 		rc = mix(rc, c, 0.45 * path);
 		c = mix(c, rc, w_rock);
-		vec2 rn = (cn.xy * 2.0 - 1.0) * 1.2 + (bn.xy * 2.0 - 1.0) * 0.9 * (1.0 - gro);
-		tn = mix(tn, rn, w_rock);
+		vec2 rn = (cn.xy * 2.0 - 1.0) * 1.3 + (bn.xy * 2.0 - 1.0) * 0.9 * (1.0 - gro);
+		vec2 rg = vec2(gm.x, 1.0 - gm.y) * 2.0 - 1.0;
+		rg = (rg * q) * 1.3 * (1.0 - gro) * (1.0 - far);
+		tn = mix(tn, vec3(rn.x + rg.x, 0.0, -rn.y + rg.y), w_rock);
 		ao = mix(ao, cn.a * mix(1.0, bn.a, 0.6) * (1.0 - 0.5 * crack), w_rock);
 	}
 
-	// under standing blades the ground is dark; past their reach it takes the field's look
+	// the way to the sun along the ground, and how fast its ray climbs off it
+	vec3 sl = hl_sun - n * dot(hl_sun, n);
+	vec2 sd = normalize(hl_sun.xz + vec2(1e-5));
+	float rise = max(dot(hl_sun, n), 0.0) / max(length(sl), 0.05);
+	float close = 1.0 - smoothstep(9.0, 16.0, dist);
+	if (close > 0.01 && lay.y > 0.4 && rise > 0.02) {
+		float s = clod_sun(float(top), p + float(top) * 3.1, dx, dy, TILE[top], l[top].h, sd, rise, RISE[top]);
+		v_sun *= mix(1.0, s, 0.85 * close * (1.0 - 0.7 * w_rock) * smoothstep(0.4, 0.8, lay.y));
+	}
+	float foot = 1.0;                                       // what the things standing on it take of the sky
+	if (stones > 0.5 && dist < 14.0) {
+		float many = pb_many(p, path, bare, stone, slab, crack);
+		if (many > 0.03) {
+			vec2 a = stone_shade(p, 0, many, sd, max(rise, 0.08), px);
+			a = mix(a, vec2(1.0), smoothstep(9.0, 14.0, dist));
+			foot *= a.y; v_sun *= a.x;
+			if (dist < 7.0) {
+				a = stone_shade(p, 1, many, sd, max(rise, 0.08), px);
+				a = mix(a, vec2(1.0), smoothstep(4.5, 7.0, dist));
+				foot *= a.y; v_sun *= a.x;
+			}
+			if (dist < 3.8) {
+				a = stone_shade(p, 2, many, sd, max(rise, 0.08), px);
+				a = mix(a, vec2(1.0), smoothstep(2.4, 3.8, dist));
+				foot *= a.y; v_sun *= a.x;
+			}
+		}
+	}
+
+	// the ground among the tussocks: dark at each one's foot, striped by their shade; past their reach it takes the
+	// field's look
 	float stand = blade_reach * (0.75 + 0.5 * hl_vnoise(p * 0.23));
-	float gone = mix(1.0, smoothstep(stand * 0.45, stand, dist), blades) * tall;
-	float under = blades * tall * (1.0 - smoothstep(stand * 0.5, stand, dist));
+	float gone = mix(1.0, smoothstep(stand * 0.55, stand, dist), blades) * tall;
+	if (blades > 0.5 && tall > 0.05) {
+		float seen = 1.0 - smoothstep(0.10, 0.42, px);
+		float cast = mix(0.55, 1.0, smoothstep(tuft_shadow * 0.75, tuft_shadow, dist));     // near, the shadow maps draw half of it
+		vec2 a = vec2(1.0);
+		if (seen > 0.01) a = tuft_shade(p, tall, sd, max(rise, 0.10), cast);
+		a = mix(vec2(1.0 - 0.62 * cast * smoothstep(0.1, 0.6, tall), 1.0 - 0.42 * smoothstep(0.05, 0.6, tall)), a, seen);
+		a = mix(a, vec2(1.0), gone);
+		foot *= a.y; v_sun *= a.x;
+	}
 	float tf = gr_tufts(p);
 	float tk = 1.0 - smoothstep(0.35, 1.6, px * 2.3);
-	vec3 crop = field * mix(0.86, 0.34 + 1.12 * tf, tk);
+	vec3 crop = field * mix(0.80, 0.30 + 1.06 * tf, tk);
 	c = mix(c, crop, clamp(gone * 1.35, 0.0, 0.92));
 	v_grass = clamp(gone * 1.2, 0.0, 1.0);
-	c *= 1.0 - 0.50 * under;
-	ao *= 1.0 - 0.45 * under;
+	c *= mix(0.62, 1.0, foot);
+	ao *= foot;
 
-	float bump = mix(1.15, 0.7, far);
-	vec3 t = normalize(vec3(1.0, 0.0, 0.0) - n * n.x), b = cross(t, n);
-	// texture v runs along +z, its normal's green points up the picture (-z)
-	vec3 wn = normalize(n + (t * tn.x + b * tn.y) * bump);
+	float bump = mix(1.45, 0.9, far);
+	vec3 wn = normalize(n + (tn - n * dot(tn, n)) * bump);
 	if (v_grass > 0.01) {
 		// blades stand up: the field leans its light toward the sky, and tufts turn it
 		float e = 0.22;
@@ -195,5 +329,5 @@ void light() {
 	// dust and worn rock throw the low sun forward: a glare on the ground toward it
 	float graze = 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0);
 	float glare = v_bare * 1.1 * pow(max(dot(-VIEW, LIGHT), 0.0), 7.0) * graze * graze * graze;
-	DIFFUSE_LIGHT += (d * (1.0 + glare) + thru) * ATTENUATION * LIGHT_COLOR / PI;
+	DIFFUSE_LIGHT += (d * (1.0 + glare) + thru) * v_sun * ATTENUATION * LIGHT_COLOR / PI;
 }

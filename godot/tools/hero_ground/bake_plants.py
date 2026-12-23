@@ -27,6 +27,7 @@ from land import fbm, noise
 
 PH = os.environ.get('HERO_SCANS', '')
 CELL = 32.0
+FAR_CELL = 128.0
 BARK = ('4a3a30', '8a6f5c', 'c9b49e')
 
 
@@ -141,7 +142,7 @@ def needles(rng, n, wide):
         d = np.array([np.sin(th) * np.cos(a), np.cos(th), np.sin(th) * np.sin(a)])
         b = np.array([0, 0.30 + 0.72 * u, 0])
         L = rng.uniform(0.62, 0.92)
-        c = hexc('5d7a5e') * (1 - u) + hexc('8ea788') * u
+        c = hexc('43583a') * (1 - u) + hexc('72895a') * u
         m.strip([b, b + d * L * 0.55, b + d * L + np.array([0, -0.05, 0])], side(d, rng.uniform(0, 3.14)), [0.0075 * wide, 0.0070 * wide, 0], unit(d + [0, 0.6, 0]),
                 [c * 0.80, c, c * 1.10], [0.55, 0.85, 1.0], [0.1, 0.3, 0.6])
     return m
@@ -267,9 +268,9 @@ def heath(rng, lv):
         L = (0.62 - 0.10 * u) * rng.uniform(0.84, 1.1)
         tip = d * L * [0.86, 0.92, 0.86]
         s0 = d * L * 0.25
-        g = hexc('8d9c77') * (1 - 0.4 * rng.random()) + hexc('c0ccb0') * 0.4 * rng.random()
+        g = hexc('707f52') * (1 - 0.4 * rng.random()) + hexc('a9b488') * 0.4 * rng.random()
         if rng.random() < 0.16:
-            g = hexc('a98066')
+            g = hexc('93694c')
         nn = unit(d + [0, 0.35, 0])
         m.strip([s0 * 0.2, s0 * 1.2, tip], side(d, a), [0.004 * (1, 1.5, 3)[lv], 0.003 * (1, 1.5, 3)[lv], 0.001], nn, hexc('6f5d4e'), [0.3, 0.45, 0.8], [0, 0.1, 0.4])
         k = (7, 5, 3)[lv]
@@ -281,6 +282,34 @@ def heath(rng, lv):
             w = (0.0085, 0.017, 0.040)[lv]
             c = g * (0.72 + 0.42 * v)
             m.strip([b, b + e * l * 0.5, b + e * l], side(e, rng.uniform(0, 3.14)), [0, w, 0], nn, [c * 0.8, c, c * 1.06], [0.35 + 0.35 * v, 0.55 + 0.4 * v, 0.7 + 0.3 * v], [0.1, 0.25, 0.4])
+    return m
+
+
+SCRUB = (('4a5a30', '8b9a58'), ('5b6a48', '9ba67c'), ('5a4c36', '98804f'))         # olive, sage, dry
+
+
+def scrub(rng, lv, v):
+    """a rounded bush a metre across at scale 1, for the land past the path: a dark heart and leaf clusters over it"""
+    m = Leafy()
+    H = (0.72, 0.60, 0.52)[v]
+    a, b = (hexc(q) for q in SCRUB[v])
+    V, F = dome((3, 2)[lv], (8, 6)[lv])
+    lump = np.array([1 + 0.30 * noise(q[0] * 2.3 + v * 7, q[1] * 2.3, q[2] * 2.3, 955) for q in V])
+    m.solid(V * lump[:, None] * [0.40, 0.84 * H, 0.40], F, unit(V * [1, 1 / H, 1]), a * 0.70, 0.40)
+    n = (64, 13)[lv]
+    for i in range(n):
+        y = 1 - 1.10 * (i + 0.5) / n
+        t = i * 2.39996
+        r = np.sqrt(max(0, 1 - y * y))
+        d = np.array([r * np.cos(t), y, r * np.sin(t)])
+        k = 1 + 0.30 * noise(d[0] * 2.3 + v * 7, d[1] * 2.3, d[2] * 2.3, 955)
+        o = unit(d * [1, 1 / H, 1] + rng.normal(0, 0.16, 3))
+        p = d * [0.36, 0.76 * H, 0.36] * k
+        q = unit(o * 0.8 + [0, 0.55, 0] + rng.normal(0, 0.22, 3))
+        L = (0.21, 0.40)[lv] * rng.uniform(0.75, 1.25)
+        g = (a + (b - a) * rng.random()) * rng.uniform(0.86, 1.12)
+        hi = 0.42 + 0.58 * np.clip(y * 0.6 + 0.45, 0, 1)
+        m.strip([p, p + q * L * 0.55, p + q * L], side(q, rng.uniform(0, 3.14)), [0, L * (0.34, 0.42)[lv], 0], o, [g * 0.72, g, g * 1.10], [hi * 0.6, hi, min(1, hi * 1.1)], [0, 0.1, 0.25])
     return m
 
 
@@ -536,6 +565,57 @@ def shrubs(rng, f):
     return P
 
 
+class Outer:
+    """the metre grid round the core, for what stands far off"""
+    def __init__(s):
+        s.xs, s.zs, s.G = land.window('outer')
+        gz, gx = np.gradient(s.G['H'], 1.0)
+        s.g = np.stack([gx, gz], -1)
+        s.hollow = ndimage.gaussian_filter(s.G['H'], 22) - s.G['H']
+
+    def at(s, a, x, z):
+        return a[int(np.clip(round(z - s.zs[0]), 0, len(s.zs) - 1)), int(np.clip(round(x - s.xs[0]), 0, len(s.xs) - 1))]
+
+
+def far_scrub(rng, o):
+    """bushes over the plateau from where the path's own plants end: thick in the hollows and round rock, none on the crests"""
+    P, near = [], land.path()
+    t = cKDTree(near)
+    for m in range(60000):
+        x, z = rng.uniform(o.xs[0] + 6, o.xs[-1] - 6), rng.uniform(o.zs[0] + 6, o.zs[-1] - 6)
+        e = float(o.at(o.G['e'], x, z))
+        if e < 1.5:
+            continue
+        d = t.query((x, z))[0]
+        if d < 34:
+            continue
+        w = fbm(x / 74.0, 0.3, z / 74.0, 967, 4) + 0.35 * fbm(x / 17.0, 0.7, z / 17.0, 968, 2) + 0.10 * np.clip(float(o.at(o.hollow, x, z)), -1.5, 2.5) + 0.12 * np.exp(-e / 14.0)
+        if w + rng.normal(0, 0.05) < 0.17 + 0.10 * np.exp(-(d - 34) / 25.0):
+            continue
+        s = rng.uniform(0.7, 1.5) * (1.0 + 0.9 * rng.random() ** 4)
+        v = 2 if rng.random() < 0.16 else int(fbm(x / 120.0, 0.9, z / 120.0, 969, 2) > 0.02)
+        P.append(('scrub%d' % v, x, z, s * 1.15, rng.uniform(0, 6.283), rng.random(), -0.06 * s))
+    return P
+
+
+def far_pines(rng, o):
+    """more pines on the plateau, in ones and threes, where there is a hollow to stand in"""
+    P, t = [], cKDTree(land.path())
+    for m in range(4000):
+        if len(P) >= 54:
+            break
+        x, z = rng.uniform(o.xs[0] + 20, o.xs[-1] - 20), rng.uniform(o.zs[0] + 20, o.zs[-1] - 20)
+        if float(o.at(o.G['e'], x, z)) < 6 or t.query((x, z))[0] < 85 or any((x - q[1]) ** 2 + (z - q[2]) ** 2 < 60 ** 2 for q in P + PINES):
+            continue
+        if fbm(x / 210.0, 0.5, z / 210.0, 970, 3) + 0.08 * np.clip(float(o.at(o.hollow, x, z)), -1, 2) < 0.10:
+            continue
+        for i in range(rng.choice([1, 3, 5], p=[0.45, 0.4, 0.15])):
+            X, Z = x + rng.normal(0, 5.5) * (i > 0), z + rng.normal(0, 5.5) * (i > 0)
+            if float(o.at(o.G['e'], X, Z)) > 5:
+                P.append(('pine%d' % rng.integers(3), X, Z, rng.uniform(0, 360), rng.uniform(1.25, 1.85), rng.uniform(2, 7)))
+    return P
+
+
 if __name__ == '__main__':
     t0 = time.time()
     rng = np.random.default_rng(land.SEED + 5)
@@ -558,7 +638,7 @@ if __name__ == '__main__':
             L.append(dict(edge=e, n=int(F.size)))
         add(k, m, b, **(dict(lods=L) if L else {}))
         arr['at_' + k] = w['at']
-    sage, pale = hexc('8a9a78'), hexc('bcc7a6')
+    sage, pale = hexc('66774c'), hexc('97a673')
     for lv in range(3):
         add('needles.%d' % lv, *needles(np.random.default_rng(31), (30, 13, 7)[lv], (1, 2.6, 6.0)[lv]).surface())
         add('sprig.%d' % lv, *sprig(np.random.default_rng(32), (11, 6, 4)[lv], (1, 1.7, 3.2)[lv], sage, pale).surface())
@@ -566,8 +646,12 @@ if __name__ == '__main__':
             add('cushion%d.%d' % (v, lv), *cushion(np.random.default_rng(40 + v), lv, (1.0, 0.45, 1.5)[v]).surface())
             add('heath%d.%d' % (v, lv), *heath(np.random.default_rng(50 + v), lv).surface())
             add('poppy%d.%d' % (v, lv), *poppy(np.random.default_rng(60 + v), lv).surface())
-    f = Field()
+        if lv < 2:
+            for v in range(3):
+                add('scrub%d.%d' % (v, lv), *scrub(np.random.default_rng(70 + v), lv, v).surface())
+    f, o = Field(), Outer()
     trees = [(k, x, float(f.h(x, z)) - 0.06 * s, z, y, s, l) for k, x, z, y, s, l in PINES + shrubs(rng, f)]
+    trees += [(k, x, float(o.at(o.G['H'], x, z)) - 0.10 * s, z, y, s, l) for k, x, z, y, s, l in far_pines(rng, o)]
     S = small(rng, f)
     # small plants in squares, a buffer for each: transform rows, then (a number, sky, 0, 0)
     G, buf, n0 = {}, [], 0
@@ -589,9 +673,24 @@ if __name__ == '__main__':
             buf.append(np.concatenate([B[0], [p[0]], B[1], [p[1]], B[2], [p[2]], [h, float(f.at(sky, x, z)) / 255, 0, 0]]))
         groups.append([k, n0, len(L)] + [round(float(q), 3) for q in c])
         n0 += len(L)
+    far, G = far_scrub(rng, o), {}
+    for q in far:
+        G.setdefault((q[0], int(np.floor(q[1] / FAR_CELL)), int(np.floor(q[2] / FAR_CELL))), []).append(q)
+    for (k, cx, cz), L in sorted(G.items()):
+        c = np.array([(cx + 0.5) * FAR_CELL, 0, (cz + 0.5) * FAR_CELL])
+        c[1] = np.mean([o.at(o.G['H'], q[1], q[2]) for q in L])
+        for (_, x, z, s, a, h, dy) in L:
+            g = o.at(o.g, x, z)
+            up = unit(np.array([-g[0], 2.2, -g[1]]))
+            X = unit(np.cross(up, [np.sin(a), 0, np.cos(a)]))
+            B = np.stack([X * rng.uniform(0.85, 1.2), up * rng.uniform(0.75, 1.2), np.cross(X, up) * rng.uniform(0.85, 1.2)], 1) * s
+            p = np.array([x, float(o.at(o.G['H'], x, z)) + dy, z]) - c
+            buf.append(np.concatenate([B[0], [p[0]], B[1], [p[1]], B[2], [p[2]], [h, 1, 0, 0]]))
+        groups.append([k, n0, len(L)] + [round(float(q), 3) for q in c])
+        n0 += len(L)
     arr['at'] = (np.round(np.array(buf) * 2048) / 2048).astype('<f4')
     cnt = {}
-    for q in S:
+    for q in S + far:
         cnt[q[0][:-1]] = cnt.get(q[0][:-1], 0) + 1
     n = pack.write(os.path.join(land.OUT, 'plants.bin'), dict(format='krator-hero-plants', surfaces=meta, groups=groups, trees=[[q[0]] + [round(float(v), 3) for v in q[1:]] for q in trees],
                    kinds={k: dict(tuft=w['tuft'], layer=w['layer'], n=len(w['at'])) for k, w in W.items()}), arr)

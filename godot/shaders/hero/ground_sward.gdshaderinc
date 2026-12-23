@@ -1,8 +1,8 @@
 // What grows where, and its colours: one set of functions for the blades (grass_blades), the ground under them and the
 // ground that stands for them past their reach (ground_rim), so the join does not show.
-uniform vec3 gr_sage : source_color = vec3(0.42, 0.53, 0.42);     // the native turf
-uniform vec3 gr_straw : source_color = vec3(0.74, 0.71, 0.57);    // bent grass, cured
-uniform vec3 gr_green : source_color = vec3(0.34, 0.47, 0.30);    // in the damp hollows
+uniform vec3 gr_sage : source_color = vec3(0.49, 0.53, 0.41);     // the native turf
+uniform vec3 gr_straw : source_color = vec3(0.79, 0.73, 0.55);    // bent grass, cured
+uniform vec3 gr_green : source_color = vec3(0.42, 0.475, 0.30);    // in the damp hollows
 uniform vec3 gr_seed : source_color = vec3(0.86, 0.82, 0.71);     // seed heads
 uniform vec3 gr_rust : source_color = vec3(0.62, 0.45, 0.34);     // stems turned by the cold
 

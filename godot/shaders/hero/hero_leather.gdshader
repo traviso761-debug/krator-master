@@ -25,7 +25,7 @@ vec4 tri(sampler2D t, vec3 p, vec3 n, float m) {
 }
 
 void fragment() {
-	vec3 n0 = normalize(NORMAL), rn = normalize(v_rn), px = dFdx(VERTEX), py = dFdy(VERTEX), p = v_rest; float mpp = length(VERTEX) * 2.0 / (PROJECTION_MATRIX[1][1] * VIEWPORT_SIZE.y);
+	vec3 n0 = normalize(NORMAL), rn = normalize(v_rn), px = dFdx(VERTEX), py = dFdy(VERTEX), p = v_rest; float mpp = cl_pixel(VERTEX, PROJECTION_MATRIX, VIEWPORT_SIZE.y);
 	int part = int(v_a.x + 0.5); bool metal = belt && part == 1; float open = clamp(v_a.w, 0.16, 1.0), cav = v_a.y;
 	vec4 g = tri(hide, p, rn, hide_m), g2 = tri(hide, p + 0.37, rn, hide_m * 0.37);
 	float big = cl_noise3(p * 26.0) * 0.6 + cl_noise3(p * 70.0) * 0.4, scuff = smoothstep(0.58, 0.80, cl_noise3(p * vec3(120.0, 40.0, 120.0)) * 0.6 + cl_noise3(p * 330.0) * 0.4);
@@ -51,7 +51,7 @@ void light() {
 	if (debug_view < 0.5) {
 		vec3 lc = LIGHT_COLOR * ATTENUATION, h = normalize(LIGHT + VIEW); float nl = clamp(dot(NORMAL, LIGHT), 0.0, 1.0), nv = max(dot(NORMAL, VIEW), 0.03), nh = clamp(dot(NORMAL, h), 0.0, 1.0), f = cl_f(clamp(dot(VIEW, h), 0.0, 1.0));
 		vec3 f0 = mix(vec3(0.042), ALBEDO, v_mat.z); DIFFUSE_LIGHT += vec3(nl * (1.0 - v_mat.z)) * lc / PI;
-		float r = v_mat.x; float s = cl_d(nh, r) * cl_g(nl, nv, r) + (1.0 - v_mat.w) * (1.0 - v_mat.z) * 0.16 * cl_d(nh, 0.24) * cl_g(nl, nv, 0.24);         // the wax on top
+		float r = v_mat.x; float s = cl_d(nh, r) * cl_g(nl, nv, r) + (1.0 - v_mat.w) * (1.0 - v_mat.z) * 0.08 * cl_d(nh, 0.28) * cl_g(nl, nv, 0.28);         // the wax on top
 		SPECULAR_LIGHT += lc * s * (f0 + (1.0 - f0) * f) * nl * mix(0.4, 1.0, v_mat.y);
 	}
 }

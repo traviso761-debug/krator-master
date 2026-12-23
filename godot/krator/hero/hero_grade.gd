@@ -12,14 +12,18 @@ const DIR := "res://shaders/hero/grade_%s.gdshaderinc"
 const PASSES := ["measure", "meter", "blur", "apply"]
 
 @export_range(0.0, 1.0) var amount := 1.0
-@export var exposure := 1.0                 # on top of the meter's
-@export_range(0.0, 1.0) var adapt := 0.65   # how far the meter is followed
+@export var exposure := 0.92                # on top of the meter's
+@export_range(0.0, 1.0) var adapt := 0.55   # how far the meter is followed
 @export var key := 0.20                     # the light the meter brings the middle of the frame to
-@export_range(0.0, 0.6) var local := 0.20   # local tone mapping
-@export var vignette := 0.16
+@export_range(0.0, 0.6) var local := 0.05   # local tone mapping
+@export var vignette := 0.20
+@export var contrast := 1.28               # about middle grey
 @export var toe := 0.20
 @export var grain := 0.022
-@export var balance := Vector4(1.0, 1.0, 1.0, 1.0)      # near sun, near shade, far, saturation
+@export var balance := Vector4(0.0, 0.5, 0.6, 1.10)     # warmth of the near sun, coolness of the near shade and of the distance, saturation
+
+## how fast the meter moves, share of the way a frame; 0 its own pace (stills set 1)
+var rate := 0.0
 
 var _rd: RenderingDevice
 var _shader := {}
@@ -125,10 +129,10 @@ func _render_callback(_type: int, data: RenderData) -> void:
 		var g := Vector2i(ceili(small.x / 8.0), ceili(small.y / 8.0))
 		var list := _rd.compute_list_begin()
 		_run(list, "measure", [_u(TEX, 0, [_linear, color]), _u(IMG, 1, [a]), _u(BUF, 2, [_meter])], PackedFloat32Array([size.x, size.y, small.x, small.y]).to_byte_array(), g)
-		_run(list, "meter", [_u(BUF, 0, [_meter])], PackedFloat32Array([0.5 if _frame < 4 else 0.06, key, 0.6, 2.6]).to_byte_array(), Vector2i.ONE)
+		_run(list, "meter", [_u(BUF, 0, [_meter])], PackedFloat32Array([rate if rate > 0.0 else (0.5 if _frame < 4 else 0.06), key, 0.6, 2.6]).to_byte_array(), Vector2i.ONE)
 		_run(list, "blur", [_u(IMG, 0, [a]), _u(IMG, 1, [b])], PackedInt32Array([small.x, small.y, 1, 0]).to_byte_array(), g)
 		_run(list, "blur", [_u(IMG, 0, [b]), _u(IMG, 1, [a])], PackedInt32Array([small.x, small.y, 0, 1]).to_byte_array(), g)
 		_run(list, "apply", [_u(IMG, 0, [color]), _u(TEX, 1, [_linear, depth]), _u(TEX, 2, [_linear, a]), _u(BUF, 3, [_meter])],
-			PackedFloat32Array([size.x, size.y, proj.get_z_near(), proj.get_z_far(), amount, exposure, local, grain, vignette, toe, float(_frame % 97), adapt, balance.x, balance.y, balance.z, balance.w]).to_byte_array(),
+			PackedFloat32Array([size.x, size.y, proj.get_z_near(), proj.get_z_far(), amount, exposure, local, grain, vignette, toe, float(_frame % 97), adapt, balance.x, balance.y, balance.z, balance.w, contrast, 0.0, 0.0, 0.0]).to_byte_array(),
 			Vector2i(ceili(size.x / 8.0), ceili(size.y / 8.0)))
 		_rd.compute_list_end()

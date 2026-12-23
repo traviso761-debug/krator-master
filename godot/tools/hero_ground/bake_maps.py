@@ -60,8 +60,8 @@ def topdown(H, x0, z0, st, V, F):
 
 @njit(parallel=True, cache=True)
 def _cover(xs, zs, e, dp, H, ny, rock, near, conc, slab, crack):
-    """path wear, bare earth, grass height, dryness, stones, moss: all 0..1. Oidong's sward is a clipped lawn of sage turf
-    with islands of tall pale grass standing in it, round the rocks and in the hollows."""
+    """path wear, bare earth, grass height, dryness, stones, moss: all 0..1. Oidong's sward is low sage tussocks with islands of
+    tall pale grass standing in it, longest round the rocks and in the hollows, short and trodden beside the path."""
     n, m = H.shape
     O = np.zeros((n, m, 6))
     for j in prange(n):
@@ -81,15 +81,15 @@ def _cover(xs, zs, e, dp, H, ny, rock, near, conc, slab, crack):
             # islands: the edge of each is crisp, their size and spacing from two scales of noise
             isl = fbm(x / 15.0, 0.7, z / 15.0, 303, 3) + 0.55 * fbm(x / 52.0, 0.2, z / 52.0, 307, 2) + 0.16 * hollow - 0.14 * crest + 0.34 * near[j, i] - 0.10 * lipb
             isle = smooth(0.02, 0.13, isl + 0.10 * noise(x / 1.6, 0.3, z / 1.6, 308))
-            lawn = 0.15 + 0.10 * noise(x / 5.0, 0.8, z / 5.0, 309) + 0.10 * near[j, i]
+            lawn = 0.27 + 0.20 * noise(x / 4.0, 0.8, z / 4.0, 309) + 0.12 * noise(x / 1.4, 0.8, z / 1.4, 312) + 0.42 * near[j, i]
             tall = lawn * (1 - isle) + isle * (0.62 + 0.75 * fbm(x / 21.0, 0.9, z / 21.0, 310, 3) + 0.15 * near[j, i])
             tall *= 1 - 0.45 * lipb
-            tall *= smooth(0.8, 2.2, d) * 0.72 + 0.28 * smooth(0.45, 1.0, d)
+            tall *= smooth(0.8, 2.6, d) * 0.62 + 0.38 * smooth(0.45, 1.0, d)
             tall = min(max(tall, 0.05), 1.0)
             grass = tall * (1 - path) * (1 - 0.85 * bare) * (1 - rock[j, i])
             # on the rock only the joints hold any
-            tuft = smooth(0.35, 0.75, ck) * smooth(-0.12, 0.10, fbm(x / 1.9, 0.6, z / 1.9, 311, 2))
-            grass = grass * (1 - sl) + sl * 0.34 * tuft * (1 - path)
+            tuft = smooth(0.18, 0.55, ck) * smooth(-0.20, 0.06, fbm(x / 1.9, 0.6, z / 1.9, 311, 2))
+            grass = grass * (1 - sl) + sl * 0.55 * tuft * (1 - path) * (1 - rock[j, i])
             dry = 0.30 + 0.42 * isle + 0.55 * fbm(x / 47.0, 0.2, z / 47.0, 304, 4) + 0.22 * crest - 0.30 * hollow + 0.18 * lipb
             st = 0.75 * bare * smooth(-0.2, 0.35, fbm(x / 5.0, 0.6, z / 5.0, 305, 3)) + 0.30 * lipb * (1 - sl) + 0.35 * path
             st += 0.8 * smooth(0.22, 0.45, 1 - ny[j, i]) * (1 - sl)

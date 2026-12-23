@@ -24,6 +24,9 @@ uniform float thin = 0.05;               // how much of the sun one layer lets t
 uniform vec3 thin_col = vec3(1.0, 0.9, 0.7);
 uniform float wave = 0.026;              // the finest wrinkles' length, metres
 uniform float wave_k = 0.20;             // their steepest slope
+uniform vec2 gate = vec2(0.17, 0.55);    // how hard it is squeezed when the first of them show, and when all do
+uniform float lift = 0.006;              // metres its own shadow is looked up off the surface: a shadow thrown along a cloth shows every facet of what threw it
+uniform vec3 stripe : source_color = vec3(0.70, 0.62, 0.49);      // undyed wool
 uniform vec3 dust : source_color = vec3(0.56, 0.48, 0.36);
 uniform float dusty = 0.5;
 uniform float debug_view = 0.0;
@@ -69,11 +72,11 @@ float dash(float x, float step_, float duty) { float t = abs(fract(x / step_) - 
 void fragment() {
 	vec3 n0 = normalize(NORMAL), px = dFdx(VERTEX), py = dFdy(VERTEX); vec2 ux = dFdx(UV), uy = dFdy(UV);
 	float mpp = max(length(ux), length(uy));                 // metres a pixel on the cloth
-	float mpv = length(VERTEX) * 2.0 / (PROJECTION_MATRIX[1][1] * VIEWPORT_SIZE.y);
+	float mpv = cl_pixel(VERTEX, PROJECTION_MATRIX, VIEWPORT_SIZE.y);
 	vec2 dh = vec2(0.0); float h = 0.0;                      // slope along the screen's steps; height of the small sewn things
 	// ---- wrinkles
 	float ang = 0.5 * atan(v_sq.y, v_sq.x + 1e-6); vec2 dir = vec2(-sin(ang), cos(ang));
-	float sq = smoothstep(0.17, 0.55, length(v_sq));
+	float sq = smoothstep(gate.x, gate.y, length(v_sq));
 	vec3 a1 = wrinkles(UV, dir, wave, 0.0), a2 = wrinkles(UV, dir, wave * 0.47, 1.0);
 	float k1 = wave_k * wave / TAU * 1.6 * sq * smoothstep(0.7, 0.2, mpp / wave), k2 = wave_k * 0.6 * wave * 0.47 / TAU * 1.6 * sq * smoothstep(0.7, 0.2, mpp / (wave * 0.47));
 	vec2 sl = a1.yz * k1 + a2.yz * k2; float hollow = 1.0 - sq * (0.20 * (1.0 - a1.x) + 0.12 * (1.0 - a2.x));
@@ -103,16 +106,16 @@ void fragment() {
 		float side = min(min(abs(abs(cv) - 1.0) * 0.0125 + (hem > 0.058 ? 0.0 : 1.0), abs(abs(hb) - 1.0) * 0.0165), min(abs(abs(cb) - 1.0) * 0.0150, abs(abs(nb) - 1.0) * 0.0085)); side = min(side, abs(length(ro) - 1.0) * 0.062);
 		float sew = exp(-side * side / 6e-7); c = mix(c, oc * (0.86 + 0.28 * thread * 0.5) * mix(vec3(1.0), vec3(1.05, 0.98, 0.90), up), orn); h += (orn * 0.0009 + orn * (in_ * t.a + (1.0 - in_) * 0.5) * 0.00035) - sew * 0.0006; c *= 1.0 - 0.45 * sew;
 		// hems: turned under and stitched down
-		float st = exp(-pow((hem - 0.0185) / 0.0007, 2.0)) * dash(v_along.x, 0.0062, 0.62); h -= st * 0.0005; c = mix(c, c * 0.55, st * 0.6);
+		float st = exp(-cl_sq((hem - 0.0185) / 0.0007)) * dash(v_along.x, 0.0062, 0.62); h -= st * 0.0005; c = mix(c, c * 0.55, st * 0.6);
 		r = mix(r, 0.80, orn);
 	} else if (kind == 1) {
-		float seam = v_trim.x; edge = v_trim.z; h += 0.0011 * exp(-pow(seam / 0.0035, 2.0)); c *= 1.0 - 0.35 * exp(-pow((seam - 0.0050) / 0.0011, 2.0));
-		float st = exp(-pow((seam - 0.0085) / 0.0006, 2.0)) * dash(UV.y, 0.0050, 0.6); c *= 1.0 - 0.35 * st; h -= st * 0.0004;
+		float seam = v_trim.x; edge = v_trim.z; h += 0.0011 * exp(-cl_sq(seam / 0.0035)); c *= 1.0 - 0.35 * exp(-cl_sq((seam - 0.0050) / 0.0011));
+		float st = exp(-cl_sq((seam - 0.0085) / 0.0006)) * dash(UV.y, 0.0050, 0.6); c *= 1.0 - 0.35 * st; h -= st * 0.0004;
 	} else {
 		edge = min(v_trim.x, v_trim.y);
-		float line = (kind == 2) ? edge : v_trim.y; float s1 = exp(-pow((line - 0.017) / 0.0022, 2.0)), s2 = exp(-pow((line - 0.0245) / 0.0010, 2.0)); c = mix(c, vec3(0.62, 0.52, 0.37), 0.8 * max(s1, s2 * 0.8));
+		float line = (kind == 2) ? edge : v_trim.y; float s1 = exp(-cl_sq((line - 0.017) / 0.0022)), s2 = exp(-cl_sq((line - 0.0245) / 0.0010)); c = mix(c, stripe, 0.8 * max(s1, s2 * 0.8));
 		if (kind == 3) {                                      // woven bars, then its own warp ends, knotted
-			float d = v_trim.x; float bar = max(exp(-pow((d - 0.085) / 0.006, 2.0) * 1.0), max(exp(-pow((d - 0.104) / 0.0022, 2.0)), exp(-pow((d - 0.066) / 0.0022, 2.0)))); c = mix(c, vec3(0.62, 0.52, 0.37), 0.85 * bar);
+			float d = v_trim.x; float bar = max(exp(-cl_sq((d - 0.085) / 0.006) * 1.0), max(exp(-cl_sq((d - 0.104) / 0.0022)), exp(-cl_sq((d - 0.066) / 0.0022)))); c = mix(c, stripe, 0.85 * bar);
 		}
 	}
 	// the edge itself is a fold two layers thick, not the end of a sheet
@@ -123,10 +126,10 @@ void fragment() {
 	float low = smoothstep(0.95, 0.30, v_y) * dusty; float du = clamp(low * (0.35 + 1.1 * hl_fbm(UV * 16.0 + 3.0, 3)) * (0.7 + 0.6 * thread * 0.5), 0.0, 0.8); c = mix(c, dust * (0.7 + 0.3 * thread * 0.5), du * 0.55);
 	vec3 wn = normalize((INV_VIEW_MATRIX * vec4(n, 0.0)).xyz);
 	float open = clamp(v_open, 0.10, 1.0) * hollow; if (!FRONT_FACING) { open = 0.10 + 0.40 * open; }
-	LIGHT_VERTEX = VERTEX + n0 * 0.004;
+	LIGHT_VERTEX = VERTEX + n0 * lift;
 	ALBEDO = c; ROUGHNESS = r; SPECULAR = 0.18 * open; NORMAL = n; v_n = n0;
 	float nv0 = clamp(dot(n0, VIEW), 0.0, 1.0); float line = cl_outline(nv0, mpv);
-	v_mat = vec4(r, open, exp(-pow(line / 0.0034, 2.0)) * (1.0 - 0.5 * orn), du);
+	v_mat = vec4(r, open, exp(-cl_sq(line / 0.0034)) * (1.0 - 0.5 * orn), du);
 #if CL_LAND
 	IRRADIANCE = vec4(cl_shade(wn, open, c), 1.0);
 	FOG = hl_haze(v_w, CAMERA_POSITION_WORLD);

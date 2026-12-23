@@ -352,7 +352,7 @@ class Cloth:
         """X (n,3) start; T (m,3); UV (m,3,2) each corner's place on the flat pattern, metres. Compliances in m/N for a strip as
         wide as it is long: a woven wool hardly gives along its threads (1e-4), gives 40 times more on the bias (4e-3: that is
         what makes cloth drape and paper not), and buckles rather than compresses. bend in N m: shirting 5e-6, wool 1.2e-5."""
-        n = len(X)
+        n = len(X); self.air = 1.                          # how much of the air reaches it: less for cloth in folds, or in the lee of a back
         self.x = X.astype('f8').copy(); self.v = np.zeros_like(self.x); self.T = T.astype(np.int64); self.UV = UV
         d1 = UV[:, 1] - UV[:, 0]; d2 = UV[:, 2] - UV[:, 0]
         A = .5 * np.abs(d1[:, 0] * d2[:, 1] - d1[:, 1] * d2[:, 0])
@@ -450,7 +450,7 @@ class Cloth:
             f = s / sub
             B = B0 + (B1 - B0) * f; BN = N0 + (N1 - N0) * f
             if s % 2 == 1:
-                _air(x, v, self.T, wind, 1.2, drag, lift, self.F)
+                _air(x, v, self.T, wind, 1.2 * self.air, drag, lift, self.F)
             v += (g + self.F * w[:, None]) * h * (w[:, None] > 0)
             v *= dk
             sp2 = np.linalg.norm(v, axis=1)

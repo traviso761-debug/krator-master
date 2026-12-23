@@ -1,6 +1,6 @@
 """The surfaces, all brought to one palette: a scan keeps its light and dark and a share of its own colour, the rest is
 this place's (pale banded gneiss, sage turf, straw, dun earth). Slow brightness drifts are taken out so the tile does not
-show. Sources: SOURCES.md. Out: godot/data/hero/ground/tex/*.webp, colour + height and normal + roughness + occlusion.
+show. The scans and their licences: the README beside the bakes. Out: godot/data/hero/ground/tex/*.webp, colour + height and normal + roughness + occlusion.
 
     HERO_SCANS=<folder of Poly Haven downloads> python bake_tex.py [name...]
 """
@@ -35,12 +35,12 @@ def srgb(c):
 LUM = np.array([0.2126, 0.7152, 0.0722])
 # name: source, size, palette dark / mid / light, share of its own colour kept, contrast, tile in metres
 SURF = {
-    'turf': ('lib:ground.turf.native', 1024, ('3b3d28', '7d8060', 'b6b489'), .30, .92),
-    'thatch': ('ph:forrest_ground_01', 1024, ('4c4128', '95845a', 'cdbd8e'), .16, 1.05),
-    'path': ('ph:rocky_trail', 1024, ('4e4235', '94826a', 'cbbca2'), .18, 1.0),
-    'gravel': ('ph:rocks_ground_01', 1024, ('47423b', '948c7f', 'd2cabb'), .20, .95),
-    'moss': ('lib:ground.moss001', 1024, ('2e3517', '6a7438', 'a3aa63'), .30, 1.0),
-    'fines': ('ph:grass_path_3', 1024, ('493e31', '8d7d63', 'c4b495'), .16, 1.0),
+    'turf': ('ph:grass_ground', 2048, ('39351f', '807a55', 'c2b688'), .45, 1.20),
+    'thatch': ('ph:withered_grass', 2048, ('3d3122', '98845c', 'e2d1a3'), .25, 1.20),
+    'path': ('ph:rocky_trail', 2048, ('4a3d30', '94826a', 'd2c3a8'), .20, 1.10),
+    'gravel': ('ph:rocks_ground_01', 2048, ('423c34', '948c7f', 'd8d0c1'), .22, 1.05),
+    'moss': ('lib:ground.turf.native', 2048, ('33371f', '747c57', 'b9bb8e'), .35, 1.05),
+    'fines': ('ph:grass_path_3', 2048, ('443829', '8d7d63', 'cabb9c'), .18, 1.10),
     'blocks': ('ph:marble_cliff_03', 2048, ('453f39', '968d80', 'cfc6b6'), .20, .95),
     'gneiss': ('lib:rock.gneiss.banded', 2048, ('45433f', '8f887d', 'cdc3b4'), .42, .95),
     'crag': ('ph:aerial_rocks_02', 2048, ('3f3f2c', '86806a', 'c6bfae'), .34, .95),

@@ -5,8 +5,9 @@ extends Node3D
 #        {"speed": 1.4, "secs": 2, "turn": 0, "wind": [x,y,z], "look": [yaw,pitch], "eye": [x,y,z], "at": [x,y,z], "fov": 30, "out": "abs.png"}
 #        eye and at are his own: +z the way he faces, +x his left. "reel": n takes n frames 1/30 s apart, out_0000.png and on
 # Switches: --no-grade, --no-sway, --engine-light (the shaders' other half: the engine's ambient and fog), --debug=1|2|3,
+# --set=name:value,... (any setting of his shaders, for trials),
 # --hour=17.25, --cover=0.5, --clouds=layers, --sun-size=0.45 (degrees across: how soft shadows are), --no-shadow,
-# --shadow-near=5 (metres the sharpest shadow map covers; 0: the look tier's own), --shadow-q=4, --smaa
+# --slope=0.3 (the floor climbs so much a metre along +z), --shadow-near=5 (metres the sharpest shadow map covers; 0: the look tier's own), --shadow-q=4, --smaa
 
 const HeroChar := preload("res://krator/hero/hero_char.gd")
 const HeroLight := preload("res://krator/hero/hero_light.gd")
@@ -21,6 +22,7 @@ var orbit := Vector3(0.6, 0.12, 3.4)
 var _batch: Array = []
 var _read := 0
 var _gust := 0.0
+var _height := Callable()
 
 
 func _arg(n: String, d: Variant = null) -> Variant:
@@ -68,9 +70,17 @@ func _ready() -> void:
 		get_tree().quit(1)
 		return
 	hero.sway = _arg("no-sway") == null
+	var climb := float(_arg("slope", 0.0))
+	if climb != 0.0:
+		f.rotation.x = -atan(climb)
+		var up := Vector3(0, 1, -climb).normalized()
+		_height = func(_x: float, z: float) -> float: return z * climb
+		hero.stand(_height, func(_x: float, _z: float) -> Vector3: return up)
 	for x: ShaderMaterial in hero.materials:
 		HeroLight.bind(x, light)
 		x.set_shader_parameter("debug_view", float(_arg("debug", 0.0)))
+		for q: String in str(_arg("set", "")).split(",", false):
+			x.set_shader_parameter(q.get_slice(":", 0), float(q.get_slice(":", 1)))
 	var b: Variant = _arg("shot-batch")
 	if b != null:
 		_batch = JSON.parse_string(FileAccess.get_file_as_string(str(b)))
@@ -80,6 +90,8 @@ func _ready() -> void:
 func _run(dt: float) -> void:
 	var v := Vector3(sin(facing), 0.0, cos(facing)) * pace
 	hero.position += v * dt
+	if _height.is_valid():
+		hero.position.y = _height.call(hero.position.x, hero.position.z)
 	hero.drive(dt, v, facing)
 
 
