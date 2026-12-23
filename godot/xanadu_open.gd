@@ -753,6 +753,7 @@ func _setup_world() -> void:
 		for a: String in OS.get_cmdline_user_args():
 			if a.begins_with("--bowl-se-only="):
 				bse_only = Array(a.trim_prefix("--bowl-se-only=").split(",", false))
+		bowl_se_sites.set("defer", defer_stations())
 		bowl_se_sites.call("place", region, bse_only)
 		metrics["bowl_se_sites"] = {"placed": bowl_se_sites.get("placed"), "missing": bowl_se_sites.get("missing"),
 			"notes": bowl_se_sites.get("notes"), "ms": Time.get_ticks_msec() - t_bse}
@@ -763,7 +764,7 @@ func _setup_world() -> void:
 	if defer_stations():
 		var s0 := _start_point()
 		var built := 0
-		for root: Node3D in [oh_sites, twins_sites]:
+		for root: Node3D in [oh_sites, twins_sites, bowl_se_sites]:
 			if root != null:
 				built += int((SiteGate.update(root, Vector3(s0.x, 0.0, s0.y)) as Array)[3])
 		metrics["deferred_stations"] = {"built_at_start": built}

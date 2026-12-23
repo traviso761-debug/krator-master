@@ -55,6 +55,9 @@ var records: Array = []                # [G data] {station, kit, at (scene), px,
 var placed := {}                       # WANT kind -> count
 var missing: Array = []                # stations with no pin, no drawn ground or no station data
 var notes: Array = []
+var defer := false                     # xanadu_open defer_stations: each look's build waits for the eye (xa_site_gate.gd BUILD)
+var build_ms := {}                     # station -> its build, ms
+var _first: Node3D = null              # the first look built: the later ones share its assets
 
 
 func report() -> Dictionary:
@@ -166,7 +169,6 @@ func place(p_region: RefCounted, only: Array = []) -> void:
 		frames = frames_for(region)
 	for k: String in WANT:
 		placed[k] = 0
-	var first: Node3D = null
 	for kit: String in KITS.keys():
 		for sid: String in (KITS[kit] as Array):
 			if not only.is_empty() and not only.has(sid):
@@ -187,12 +189,6 @@ func place(p_region: RefCounted, only: Array = []) -> void:
 			var dy: float = F.get("dy", 0.0)
 			look.position = Vector3(o.x, dy, o.y)
 			add_child(look)
-			# the near felsenmeer only (the module's docstring), and the shared assets of the first look
-			var relief: RefCounted = SwMountainRelief.new()
-			relief.set("near_only", true)
-			look.set("_mtn_relief", relief)
-			if first != null:
-				_share_assets(first, look)
 			var smp := RegionSampler.new()
 			smp.region = region
 			smp.off = o
@@ -200,25 +196,47 @@ func place(p_region: RefCounted, only: Array = []) -> void:
 			smp.biome_id = kit
 			smp.station_id = sid
 			smp.core_box = F["box"]
-			var empty := Node3D.new()
-			empty.name = "EmptyPage"
-			look.add_child(empty)
-			var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
-			var stats: Dictionary = look.call("apply_station", kit, sid, empty, smp, cam)
-			empty.queue_free()
-			if first == null:
-				first = look
 			looks[sid] = look
-			SiteGate.register(look, smp.core_box)
-			records.append({"station": sid, "kit": kit, "at": [dp.x, hg, dp.y], "px": F["px"], "stats": stats})
+			var rec := {"station": sid, "kit": kit, "at": [dp.x, hg, dp.y], "px": F["px"], "stats": {}}
+			records.append(rec)
 			placed["stations"] += 1
-			placed["setpieces"] += int(stats.get("compounds_placed", 0)) + int(stats.get("hero_stations_placed", 0))
-			placed["cargo"] += int(stats.get("cargo_clusters", 0))
-			placed["caravan_rigs"] += int(stats.get("caravan_rigs", 0))
-			placed["trees"] += int(stats.get("trees_placed", 0))
-			placed["fauna"] += int(stats.get("fauna_total", 0))
-			placed["near_boulders"] += int(stats.get("mountain_near_boulders", 0))
+			# the first look builds now even when deferring: it makes the shared assets, a freeze if left to the gate
+			if defer and _first != null:
+				SiteGate.register_deferred(look, smp.core_box, _build_look.bind(look, sid, kit, smp, rec))
+			else:
+				SiteGate.register(look, smp.core_box)
+				_build_look(look, sid, kit, smp, rec)
 	set_process(true)
+
+
+## a station's own build (bc_region_look.gd apply_station) on its placed look: in place, or when the gate first finds the eye
+## near it (defer), as xa_twins_sites.gd does
+func _build_look(look: Node3D, sid: String, kit: String, smp: RegionSampler, rec: Dictionary) -> void:
+	var t0 := Time.get_ticks_msec()
+	# the near felsenmeer only (the module's docstring), and the shared assets of the first look
+	var relief: RefCounted = SwMountainRelief.new()
+	relief.set("near_only", true)
+	look.set("_mtn_relief", relief)
+	if _first != null:
+		_share_assets(_first, look)
+	var empty := Node3D.new()
+	empty.name = "EmptyPage"
+	look.add_child(empty)
+	var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
+	var stats: Dictionary = look.call("apply_station", kit, sid, empty, smp, cam)
+	empty.queue_free()
+	if _first == null:
+		_first = look
+	rec["stats"] = stats
+	placed["setpieces"] += int(stats.get("compounds_placed", 0)) + int(stats.get("hero_stations_placed", 0))
+	placed["cargo"] += int(stats.get("cargo_clusters", 0))
+	placed["caravan_rigs"] += int(stats.get("caravan_rigs", 0))
+	placed["trees"] += int(stats.get("trees_placed", 0))
+	placed["fauna"] += int(stats.get("fauna_total", 0))
+	placed["near_boulders"] += int(stats.get("mountain_near_boulders", 0))
+	build_ms[sid] = Time.get_ticks_msec() - t0
+	if defer:
+		print("[stations] %s built in %d ms" % [sid, build_ms[sid]])
 
 
 ## the builder's shared assets from the first look (its flora prototypes, dressed; its materials and texture cache), so each
