@@ -12,12 +12,15 @@ const Plan := preload("res://sanctum/sn_plan.gd")
 const Mats := preload("res://sanctum/sn_mats.gd")
 const Zone := preload("res://sanctum/sn_zone.gd")
 const Light := preload("res://sanctum/sn_light.gd")
+const Audio := preload("res://sanctum/sn_audio.gd")
 const SimPlan := preload("res://sanctum/sn_sim_plan.gd")
 const SimLayer := preload("res://sanctum/sn_sim_layer.gd")
 const Folk := preload("res://sanctum/sn_folk.gd")
 const PROMPT := preload("res://krator/interact_prompt.gd")
 
 const BUILDERS := {
+	"gate": "res://sanctum/sn_z_gate.gd",
+	"roof": "res://sanctum/sn_z_roof.gd",
 	"petitions": "res://sanctum/sn_z_petitions.gd",
 	"register": "res://sanctum/sn_z_register.gd",
 	"undercroft": "res://sanctum/sn_z_undercroft.gd",
@@ -25,9 +28,15 @@ const BUILDERS := {
 	"roll": "res://sanctum/sn_z_roll.gd",
 	"well": "res://sanctum/sn_z_well.gd",
 	"refuge": "res://sanctum/sn_z_refuge.gd",
+	"house": "res://sanctum/sn_z_house.gd",
+	"suite_kept": "res://sanctum/sn_z_suite.gd",
+	"suite_held": "res://sanctum/sn_z_suite.gd",
+	"gallery": "res://sanctum/sn_z_gallery.gd",
+	"lastlight": "res://sanctum/sn_z_lastlight.gd",
+	"quiet": "res://sanctum/sn_z_quiet.gd",
 	"shell": "res://sanctum/sn_z_shell.gd",
 }
-const ORDER := ["gate", "petitions", "register", "undercroft", "throat", "roll", "well", "refuge", "house", "gallery", "lastlight", "quiet", "roof", "shell"]
+const ORDER := ["gate", "petitions", "register", "undercroft", "throat", "roll", "well", "refuge", "house", "suite_kept", "suite_held", "gallery", "lastlight", "quiet", "roof", "shell"]
 
 var mats: RefCounted = null
 var zones := {}                  # id -> sn_zone node
@@ -53,6 +62,7 @@ var _mask_k := 0.0
 var _ride := {}
 var sim: Node3D = null           # the residents (sanctum/sn_sim_layer.gd), and who draws them
 var folk: Node3D = null
+var audio: Node3D = null         # what is heard (sanctum/sn_audio.gd)
 var sim_day := float(Plan.DAY)   # the residents' clock: it runs at the game's pace (KGamePace) from ten in the morning. The LIGHT of
 var sim_hour := 10.0             # a zone is the hour the zone was drawn for (Plan.ZONES) and does not move
 var _view: ShaderMaterial = null
@@ -77,7 +87,7 @@ func _ready() -> void:
 	rooms = Plan.rooms()
 	for r: Dictionary in rooms:
 		var f: Transform3D = frames[r["zone"]]
-		if str(r["zone"]).begins_with("suite_"):
+		if str(r["zone"]).begins_with("suite_") and not BUILDERS.has(r["zone"]):
 			r["built"] = "house"
 		r["wp"] = Plan.world_poly(r, frames)
 		r["y0"] = f.origin.y + float(r["y"])
@@ -97,6 +107,9 @@ func _ready() -> void:
 	_setup_title()
 	_setup_view()
 	picker.add("sanctum", _uses_provider)
+	audio = Audio.new()
+	add_child(audio)
+	audio.call("setup", self)
 	var first: Array = _start()
 	_place_walker((first[0] as Vector3).x, (first[0] as Vector3).z, (first[0] as Vector3).y)
 	safe = first[0]
@@ -192,7 +205,7 @@ func _build_sim() -> void:
 	add_child(sim)
 	if not zones.is_empty():
 		folk = Folk.new()
-		folk.call("setup", sim, self, mats, 0xFFFFF)
+		folk.call("setup", sim, self, mats, 0xFFFFF & ~(1 << (1 + ORDER.find("shell"))))      # (never lit by the sun that shines on the star outside)
 		add_child(folk)
 	print("SANCTUM %d residents in %d ms%s" % [(sim.get("citizens") as Array).size(), Time.get_ticks_msec() - t, "" if crowd != null else "; robed figures only"])
 
@@ -244,12 +257,18 @@ func _place_figures(z: Node3D) -> void:
 		if n == null:
 			continue
 		_lawful(n)
+		if f.has("body"):      # a colossus: its own plates, its foot the plinth's stone
+			for g: Node in n.find_children("*", "MeshInstance3D", true, false):
+				var mi := g as MeshInstance3D
+				for si in mi.mesh.get_surface_count():
+					var mn := str(mi.get_active_material(si).resource_name) if mi.get_active_material(si) != null else ""
+					mi.set_surface_override_material(si, mats.call("mat", f.get("foot", "blk") if mn.ends_with("_plinth") else ("gilt" if mn.ends_with("_trim") else f["body"])))
 		var box := _bounds(n)
 		var s := float(f["h"]) / maxf(box.size.y, 0.01) if float(f["h"]) > 0.0 else 1.0        # (h 0: as it was made)
 		n.transform = Transform3D(Basis(Vector3.UP, float(f["ry"])).scaled(Vector3.ONE * s), (f["p"] as Vector3) - Vector3(0, box.position.y * s, 0))
 		for g: Node in n.find_children("*", "GeometryInstance3D", true, false):
 			(g as GeometryInstance3D).layers = z.call("layers")
-			(g as GeometryInstance3D).gi_mode = GeometryInstance3D.GI_MODE_STATIC if not f.get("live", false) else GeometryInstance3D.GI_MODE_DYNAMIC
+			(g as GeometryInstance3D).gi_mode = GeometryInstance3D.GI_MODE_STATIC if not f.get("live", false) else GeometryInstance3D.GI_MODE_DISABLED
 		if f.get("solid", false):
 			var c := CollisionShape3D.new()
 			var cy := CylinderShape3D.new()
@@ -485,7 +504,7 @@ func _setup_environment() -> void:
 	env.glow_bloom = 0.03
 	env.glow_hdr_threshold = 1.15
 	env.glow_hdr_scale = 1.6
-	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SOFTLIGHT if false else Environment.GLOW_BLEND_MODE_SCREEN
+	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SCREEN
 	env.volumetric_fog_enabled = KFxSwitch.on("fog")
 	env.volumetric_fog_length = 90.0
 	env.volumetric_fog_detail_spread = 1.6
@@ -505,6 +524,7 @@ func _setup_environment() -> void:
 
 
 ## the settings a zone asks for: the plan's, and what its builder adds in z.spec
+var _far0 := -1.0
 func _enter(id: String, now := false) -> void:
 	if id == "" or not zones.has(id) or id == active:
 		return
@@ -520,8 +540,20 @@ func _enter(id: String, now := false) -> void:
 	env.background_mode = Environment.BG_SKY if open else Environment.BG_COLOR
 	env.background_color = Color.BLACK
 	sky.sun.visible = bool(sp.get("sun", open))
+	# a room with a window onto the sky ("sun_out"): the sun lights the star outside and nothing in here
+	var out: bool = sp.get("sun_out", false) and zones.has("shell")
+	sky.sun.light_cull_mask = int((zones["shell"] as Node3D).call("layers")) if out else 0xFFFFF
+	sky.sun.light_volumetric_fog_energy = 0.0 if out else 1.0
 	sky.shine.visible = false
+	if _far0 < 0.0:
+		_far0 = sky.sun.directional_shadow_max_distance
+	sky.sun.directional_shadow_max_distance = float(sp.get("sunfar", _far0))
+	if zones.has("shell") and (zones["shell"] as Node3D).has_meta("sea"):
+		((zones["shell"] as Node3D).get_meta("sea") as Node3D).visible = bool(sp.get("sea", true))
+		((zones["shell"] as Node3D).get_meta("ridges") as Node3D).visible = bool(sp.get("sea", true))
 	_set_air(sp, 1.0 if now else 0.0)
+	if audio != null:
+		audio.call("enter", id)
 	if not _seen.has(id):
 		_seen[id] = true
 		_show_title(str(sp.get("title", id)), str(sp.get("sub", "")))
@@ -537,6 +569,7 @@ func _show_neighbours(y: float) -> void:
 		(zones[o] as Node3D).visible = on
 
 
+var _air0: Array = []            # the sky's own haze, for the zones that do not bring one
 func _set_air(sp: Dictionary, k: float) -> void:
 	var want := {"exp": float(sp.get("exp", 1.0)), "fog": float(sp.get("fog", 5.0)) * 0.001, "amb": float(sp.get("amb", 0.0)), "skyc": float(sp.get("skyc", 1.0 if sp.get("sky", false) else 0.0))}
 	for q: String in want:
@@ -547,6 +580,7 @@ func _set_air(sp: Dictionary, k: float) -> void:
 	env.volumetric_fog_density = _env["fog"]
 	env.volumetric_fog_albedo = sp.get("fogc", Color(0.92, 0.90, 0.86))
 	env.volumetric_fog_length = float(sp.get("foglen", 90.0))
+	env.volumetric_fog_gi_inject = float(sp.get("gif", 0.6))
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY if open else Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = sp.get("ambc", Color(0.75, 0.8, 0.9))
 	env.ambient_light_sky_contribution = _env["skyc"]
@@ -554,6 +588,13 @@ func _set_air(sp: Dictionary, k: float) -> void:
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY if open else Environment.REFLECTION_SOURCE_DISABLED
 	env.fog_enabled = open
 	env.fog_density = float(sp.get("haze", 0.0004))
+	if _air0.is_empty():
+		_air0 = [env.fog_light_color, env.fog_sun_scatter, env.fog_aerial_perspective]
+	env.fog_light_color = sp.get("hazec", _air0[0])
+	env.fog_sun_scatter = 0.0 if sp.has("hazec") else float(_air0[1])
+	env.fog_aerial_perspective = 0.0 if sp.has("hazec") else float(_air0[2])
+	env.fog_height = float(sp.get("hazeh", 0.0))
+	env.fog_height_density = float(sp.get("hazek", 0.0)) if open else 0.0
 
 
 ## which zone a point is in: its room by the plan, the present zone kept while it still holds the point
@@ -658,6 +699,19 @@ func _on_batch_hook(j: Dictionary) -> void:
 		var e: Array = j["eye"]
 		active = ""
 		_enter(_zone_at(Vector3(e[0], e[1], e[2])), true)
+	if j.has("run") and zones.has(active):      # so many seconds go by in the room before the shot: doors, lamps, servitors
+		var e: Array = j.get("eye", [0, 0, 0])
+		cam.global_position = Vector3(e[0], e[1], e[2])
+		for i in int(float(j["run"]) / 0.05):
+			for q: String in ["ticks", "pticks"]:
+				for c: Callable in ((zones[active] as Node3D).get(q) as Array):
+					c.call(0.05)
+
+
+## (a batch's "do") ring for the held suite's steward
+func do_ring() -> void:
+	if zones.has("suite_held"):
+		((zones["suite_held"] as Node3D).get_meta("ring") as Callable).call({})
 
 
 ## where the walker's feet are (the eye less a person's height, when one flies)
@@ -665,8 +719,25 @@ func eye_feet() -> Vector3:
 	return walker.global_position if walk_mode else cam.global_position - Vector3(0, 1.62, 0)
 
 
-func sound(_name: String, _at: Vector3, _k: float) -> void:
-	pass
+func sound(what: String, at: Vector3, k: float) -> void:
+	if audio != null:
+		audio.call("cue", what, at, k)
+
+
+## is one of the residents at a door: within hw of its middle and dz of its face
+func someone_near(t: Transform3D, hw: float, dz: float) -> bool:
+	if sim == null:
+		return false
+	var o := t.origin
+	var inv := t.affine_inverse()
+	for c: Dictionary in sim.get("citizens"):
+		var p: Vector3 = (sim.call("citizen_pos", c) as Dictionary)["pos3"]
+		if absf(p.y - o.y) > 2.0 or absf(p.x - o.x) > hw + dz or absf(p.z - o.z) > hw + dz:
+			continue
+		var l := inv * p
+		if absf(l.x) < hw and absf(l.z) < dz:
+			return true
+	return false
 
 
 # ------------------------------------------------------------------ what the walker is, has and wears
@@ -678,6 +749,10 @@ func set_flag(flag: String, v: Variant = true) -> void:
 	flags[flag] = v
 
 
+func flag(what: String, d: Variant = null) -> Variant:
+	return flags.get(what, d)
+
+
 ## is the head bowed: for half a second, by looking down or by the key. One who flies is not asked
 func bowed() -> bool:
 	return not walk_mode or _bow_held > 0.45
@@ -685,6 +760,7 @@ func bowed() -> bool:
 
 func bow() -> void:
 	_bow_t = 2.6
+	sound("cloth", eye_feet() + Vector3(0, 1.0, 0), 0.5)
 
 
 func wear_mask(on: bool) -> void:

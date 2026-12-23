@@ -1,0 +1,819 @@
+extends RefCounted
+## THE LANTERN (sector N1's well, y 345): the roof, "where the light is caught". A square with a hole in it seventy storeys down gets
+## no sun; so on the side away from the sun stand twenty-four mirrors in two tiers, like a choir, each turned so that it throws the
+## noon to one place, a cone of mirrors held over the well by six ribs, which throws it down: the Sunfall, seen from above. Round it a
+## garden nobody of the Forum has been in: tea in clipped rows, moss, ginkgos that have dropped the last of their gold, a black pool.
+## The lift's corner looks straight at the noon sun: one comes up in the dark and steps out into it.
+##   the light: the sun, twice.
+## Local axes: the well's middle, -z out over the valley to the NNE, +z to the spire; the noon sun stands at -120 degrees.
+
+const Kit := preload("res://sanctum/sn_kit.gd")
+const Parts := preload("res://sanctum/sn_parts.gd")
+const Plan := preload("res://sanctum/sn_plan.gd")
+
+const AP := 24.2487
+const FACES := [30.0, 90.0, 150.0, 210.0, 270.0, 330.0]
+const CORES := [0, 2, 5]
+const CORE_X := -11.2
+const LIFT_A := -2.0943951
+const LIFT_R := 25.9
+const T30 := 0.57735027
+const NZ := -50.8                # the belvedere's parapet
+const RING := [47.35 - 2.45, 47.35 + 2.45]      # the ring walk (corner radii; its middle 41 m from the axis on a face)
+const SUN := Vector3(0.0, 0.4802, -0.8771)      # noon of the shortest day, toward the sun, in the world
+const R1 := 52.5                 # the choir: the front row's radius, the back row's
+const R2 := 62.0
+const TER := 2.4                 # the back row's terrace
+const CR := 13.0                 # the crown's ring
+const CY := 22.0                 # ... its height
+
+const KEYS := ["cream", "ash", "ashd", "bas", "blk", "cal", "sand", "brz", "brzb", "brass", "gilt", "verd", "iron", "moss", "tea", "soil", "bark", "obs", "velv", "dam", "f.flag", "f.court", "f.loz", "g.dim", "l.late", "l.fallen", "l.tea", "l.fern", "l.vine0", "l.vine1", "l.vine4", "water", "port.k", "parch"]
+
+
+static func materials(mats: Object) -> void:
+	var m := StandardMaterial3D.new()
+	m.metallic = 1.0
+	m.roughness = 0.035
+	m.albedo_color = Color(0.93, 0.95, 0.97)
+	m.metallic_specular = 0.9
+	mats.call("add", "mir", {"mat": m, "gi": Color(0.6, 0.65, 0.7)})
+	for q: String in ["mir.hot", "mir.far"]:
+		var f := ShaderMaterial.new()
+		f.shader = load("res://sanctum/shaders/sn_facet.gdshader")
+		mats.call("add", q, {"mat": f, "gi": Color(0.6, 0.65, 0.7)})
+	mats.call("add", "l.late", {"s": "sn_leaf", "lib": "card.ginkgo", "tint": "ffdf86", "back": 0.8, "sway": 0.02, "sat": 1.15})
+	mats.call("add", "l.fallen", {"s": "sn_leaf", "lib": "card.ginkgo", "tint": "f3cf74", "back": 0.1, "sway": 0.0, "sat": 1.1})
+	for q: Array in [["beam", 0.060, 0.22], ["beam.down", 0.050, 0.10]]:
+		var b := ShaderMaterial.new()
+		b.shader = load("res://sanctum/shaders/sn_beam.gdshader")
+		b.set_shader_parameter("dens", q[1])
+		b.set_shader_parameter("scale", q[2])
+		mats.call("add", q[0], {"mat": b, "cast": false, "gi": Color(0, 0, 0)})
+
+
+static func build(z: Node3D) -> void:
+	var k: Kit = z.get("k")
+	z.set_meta("no_gi", true)
+	z.set_meta("start", [Vector3(cos(LIFT_A), 0.0, sin(LIFT_A)) * 32.0 + Vector3(0, 0.1, 0), 150.0])
+	var sp: Dictionary = (z.get("spec") as Dictionary).duplicate()
+	sp.merge({"sky": true, "sun": true, "skyc": 1.0, "ambe": 0.85, "haze": 0.00012, "fog": 0.35, "foglen": 120.0, "exp": 0.86, "sunfar": 230.0}, true)
+	z.set("spec", sp)
+	var c := {"k": k, "z": z, "keep": _keep(z)}
+	_deck(c)
+	_edge(c)
+	_parapet(c)
+	_ribs(k)
+	_crown(k, "crown", "mir.hot")
+	_crown(k, "crown_far", "mir.far")
+	k.put("crown", Transform3D.IDENTITY)
+	_choir(c)
+	_beds(c)
+	_belvedere(c)
+	_kiosks(c)
+	_others(c)
+	_light(c)
+	_uses(c)
+
+
+# ------------------------------------------------------------------ frames
+## a face's frame: x along it, left to right for one at the middle, z toward the middle, the axis at the origin
+static func fr(i: int) -> Transform3D:
+	return Kit.facing_in(deg_to_rad(FACES[i]), 0.0, 0.0)
+
+
+## what the residents' plan needs left bare, a face at a time: rectangles [x0, x1, ap0, ap1] in a face's own frame
+static func _keep(z: Node3D) -> Array:
+	var out: Array = [[], [], [], [], [], []]
+	var pl: Dictionary = ((z.call("sim_plan") as Object).get("places") as Dictionary).get("roof.garden", {})
+	var inv := z.transform.affine_inverse()
+	for q: Vector3 in (pl.get("spots", []) as Array):
+		var p := inv * q
+		for i in 6:
+			var l := fr(i).affine_inverse() * p
+			if absf(l.x) < absf(l.z) * T30 and -l.z > 0.0:
+				(out[i] as Array).append([l.x - 1.25, l.x + 1.25, minf(-l.z - 1.1, 40.0), maxf(-l.z + 1.1, 42.0)])
+	for i: int in CORES:
+		(out[i] as Array).append([CORE_X - 3.1, CORE_X + 3.1, 34.2, 42.0])
+	return out
+
+
+static func _free(keep: Array, x: float, ap: float, r := 1.0) -> bool:
+	for q: Array in keep:
+		if x > float(q[0]) - r and x < float(q[1]) + r and ap > float(q[2]) - r * 0.5 and ap < float(q[3]) + r * 0.5:
+			return false
+	return true
+
+
+# ------------------------------------------------------------------ the deck
+static func outline() -> PackedVector2Array:
+	return PackedVector2Array([Vector2(78, 0), Vector2(39, 67.55), Vector2(-39, 67.55), Vector2(-78, 0), Vector2(-48.7, NZ), Vector2(48.7, NZ)])
+
+
+static func _deck(c: Dictionary) -> void:
+	var k: Kit = c["k"]
+	var o := outline()
+	var h := Plan.hexagon(28.0)
+	k.band("f.flag", o, h, 0.0)
+	for j in 6:
+		k.sol_floor(PackedVector2Array([h[j], o[j], o[(j + 1) % 6], h[(j + 1) % 6]]), 0.0, 1.2)
+	# the ring walk, between two lines of white; a white line each side of the six ways to it
+	k.band("f.court", Plan.hexagon(RING[1]), Plan.hexagon(RING[0]), 0.004)
+	for r: float in [RING[0], RING[1]]:
+		k.band("cal", Plan.hexagon(r + 0.16), Plan.hexagon(r - 0.16), 0.007)
+	k.band("f.loz", Plan.hexagon(33.6), Plan.hexagon(28.9), 0.004)
+	k.band("cal", Plan.hexagon(33.8), Plan.hexagon(33.5), 0.007)
+	for j in 6:
+		k.push(Kit.radial(j * PI / 3.0))
+		for s: float in [-1.0, 1.0]:
+			k.flat("cal", Plan.rect(33.7, minf(s * 1.55, s * 1.75), RING[0] - 0.1, maxf(s * 1.55, s * 1.75)), 0.006)
+		k.pop()
+	# the noon line: brass, from the lift's corner through the well to the choir
+	for s: float in [0.0, PI]:
+		k.push(Kit.radial(LIFT_A + s))
+		k.flat("brass", Plan.rect(28.4, -0.07, 54.6, 0.07), 0.010)
+		for j in 13:
+			k.flat("brass", Plan.rect(30.0 + 2.0 * j - 0.03, -0.42, 30.0 + 2.0 * j + 0.03, 0.42), 0.010)
+		k.pop()
+	# the sill of the lift, and a bronze hoop that ties its guides
+	k.push(Kit.radial(LIFT_A))
+	k.sb("brzb", LIFT_R + 1.30, -0.16, -0.95, 28.6, 0.004, 0.95, 0.0, "")
+	k.pop()
+	k.push(Kit.radial(LIFT_A, 0.0, LIFT_R))
+	for q: Array in [[1.95, 5.62, 0.16, 0.30, "brz"], [2.0, 5.92, 0.20, 0.08, "gilt"]]:
+		k.sweep(q[4], Plan.ngon(6, q[0], 30.0), PackedVector2Array([Vector2(0, 0), Vector2(q[2], 0), Vector2(q[2], q[3]), Vector2(0, q[3]), Vector2(0, 0)]), q[1], {"closed": true, "at": Vector2.ZERO, "flip": true})
+	k.pop()
+
+
+## the garden's outer edge: a clipped hedge taller than a man between stone piers; the star's roof goes on beyond it
+static func _edge(c: Dictionary) -> void:
+	var k: Kit = c["k"]
+	var o := outline()
+	for j in 6:
+		if j == 4:
+			continue
+		var a := o[j]
+		var b := o[(j + 1) % 6]
+		var L := a.distance_to(b)
+		var m := (a + b) * 0.5
+		var n := -m.normalized()
+		var d := (b - a) / L
+		n = Vector2(-d.y, d.x) if Vector2(-d.y, d.x).dot(n) > 0.0 else Vector2(d.y, -d.x)
+		k.push(Transform3D(Basis(Vector3.UP, atan2(n.x, n.y)), Vector3(m.x, 0, m.y)))
+		k.sol_box(-L * 0.5, 0.0, -1.2, L * 0.5, 3.0, 0.1)
+		var N := maxi(1, int(roundf((L - 3.0) / 2.0)))
+		for q in N:
+			k.put(_hedge(k, 1.9), Transform3D(Basis.IDENTITY, Vector3(-(L - 3.0) * 0.5 + (L - 3.0) * (q + 0.5) / N, 0, -0.55)))
+		for q: float in [-0.5, 0.5]:
+			k.prism("ash", Kit.cruci(0.75, 0.75, 3, 0.15, Vector2(q * L, -0.5)), 0.0, 2.5)
+			k.prism("gilt", Kit.cruci(0.77, 0.77, 3, 0.15, Vector2(q * L, -0.5)), 2.2, 2.27, {"bot": true})
+			k.prism("ash", Kit.cruci(0.90, 0.90, 3, 0.15, Vector2(q * L, -0.5)), 2.5, 2.75, {"bot": true})
+			k.put(Parts.bust(k, "brz" if j % 2 == 0 else "verd", q > 0.0), Transform3D(Basis.from_scale(Vector3.ONE * 1.25), Vector3(q * L, 2.75, -0.5)))
+		k.pop()
+
+
+# ------------------------------------------------------------------ the well's edge
+static func _parapet(c: Dictionary) -> void:
+	var k: Kit = c["k"]
+	for i in 6:
+		k.push(Kit.facing_in(deg_to_rad(FACES[i]), 0.0, AP))
+		var x0 := -12.4 if i != 4 else -12.7
+		var x1 := 12.4 if i != 3 else 12.7
+		k.bx("cream", x0, -0.6, -0.62, x1, 0.98, 0.02, 0.03, "b")
+		k.bx("cream", x0, 0.98, -0.72, x1, 1.10, 0.10, 0.02, "")
+		k.bx("gilt", x0, 0.90, -0.65, x1, 0.94, 0.05, 0.0, "tb")
+		k.sol_box(x0, 0.0, -0.72, x1, 1.35, 0.10)
+		for x: float in [-10.5, -5.5, 5.5, 10.5]:      # what has seeded itself there hangs down the inside
+			if absf(x) < 12.0:
+				k.put(Parts.vine(k, 1.8, 3.4, absi(int(x)) % 3), Transform3D(Basis.IDENTITY, Vector3(x, 0.95, 0.12)))
+		k.pop()
+		# a rib's foot, in the middle of a face
+		k.push(Kit.radial(deg_to_rad(FACES[i])))
+		k.prism("bas", Kit.cruci(1.7, 1.45, 3, 0.2, Vector2(26.1, 0)), 0.0, 0.5)
+		k.prism("cream", Kit.cruci(1.5, 1.25, 3, 0.2, Vector2(26.1, 0)), 0.5, 1.7)
+		k.prism("gilt", Kit.cruci(1.53, 1.28, 3, 0.2, Vector2(26.1, 0)), 1.5, 1.58, {"bot": true})
+		k.sol_box(24.3, 0.0, -1.4, 27.7, 4.0, 1.4)
+		k.pop()
+		if i != 3:        # the corner after it (240 degrees is the lift's)
+			# a bronze balcony on the head of the well's corner shaft: the one place from which one can look straight down
+			var a := deg_to_rad(FACES[i] + 30.0)
+			k.push(Kit.radial(a, 0.0, 26.45))
+			for q: Array in [[1.95, -0.42, 0.006, "brzb"], [1.55, -0.95, -0.42, "cream"], [1.1, -1.6, -0.95, "cream"]]:
+				k.prism(q[3], Plan.hexagon(q[0], 30.0), q[1], q[2], {"bot": true})
+			k.prism("gilt", Plan.hexagon(1.98, 30.0), -0.16, -0.08, {"bot": true})
+			k.sol_floor(Plan.hexagon(1.95, 30.0), 0.0, 0.4)
+			var hx := Plan.hexagon(1.80, 30.0)
+			for j in 5:
+				Parts.rails(k, hx[j], hx[j + 1], 0.0, 1.8, "brz")
+			k.pop()
+			for s: float in [-1.0, 1.0]:      # the parapet's two ends beside it
+				k.push(Kit.radial(a, 0.0, 28.0) * Transform3D(Basis.IDENTITY, Vector3(-0.35, 0, s * 1.75)))
+				k.prism("bas", Kit.cruci(0.52, 0.52, 3, 0.1), 0.0, 0.3)
+				k.prism("cream", Kit.cruci(0.43, 0.43, 3, 0.1), 0.3, 1.45)
+				k.prism("gilt", Kit.cruci(0.52, 0.52, 3, 0.1), 1.45, 1.53, {"bot": true})
+				k.ball("gilt", Vector3(0, 1.72, 0), 0.20, 12)
+				k.sol_box(-0.5, 0.0, -0.5, 0.5, 1.6, 0.5)
+				k.pop()
+	for s: float in [-1.0, 1.0]:       # the lift's two posts
+		k.push(Kit.radial(LIFT_A, 0.0, 28.1) * Transform3D(Basis.IDENTITY, Vector3(0, 0, s * 1.62)))
+		k.prism("bas", Kit.cruci(0.62, 0.62, 3, 0.12), 0.0, 0.3)
+		k.prism("cream", Kit.cruci(0.50, 0.50, 3, 0.12), 0.3, 2.5)
+		k.prism("gilt", Kit.cruci(0.62, 0.62, 3, 0.12), 2.5, 2.6, {"bot": true})
+		k.sol_box(-0.62, 0.0, -0.62, 0.62, 2.6, 0.62)
+		k.pop()
+
+
+# ------------------------------------------------------------------ the crown: six ribs, a cone of mirrors, a stepped roof over it
+static func _rib(p: Kit, key: String, pts: PackedVector2Array, w: Array, d: Array) -> void:
+	var rows: Array = []
+	for i in pts.size():
+		var t := (pts[mini(i + 1, pts.size() - 1)] - pts[maxi(i - 1, 0)]).normalized()
+		var n := Vector2(-t.y, t.x)
+		var hw: float = float(w[0]) + (float(w[1]) - float(w[0])) * i / (pts.size() - 1.0)
+		var hd: float = float(d[0]) + (float(d[1]) - float(d[0])) * i / (pts.size() - 1.0)
+		var a := pts[i] - n * hd
+		var b := pts[i] + n * hd
+		rows.append([Vector3(a.x, a.y, -hw), Vector3(a.x, a.y, hw), Vector3(b.x, b.y, hw), Vector3(b.x, b.y, -hw), Vector3(n.x, n.y, 0)])
+	for i in rows.size() - 1:
+		var A: Array = rows[i]
+		var B: Array = rows[i + 1]
+		var n: Vector3 = ((A[4] as Vector3) + (B[4] as Vector3)).normalized()
+		p.quad(key, A[0], A[1], B[1], B[0], -n)
+		p.quad(key, A[3], A[2], B[2], B[3], n)
+		p.quad(key, A[1], A[2], B[2], B[1], Vector3.BACK)
+		p.quad(key, A[0], A[3], B[3], B[0], Vector3.FORWARD)
+
+
+static func _bez(a: Vector2, b: Vector2, c: Vector2, d: Vector2, n: int) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for i in n + 1:
+		out.append(a.bezier_interpolate(b, c, d, float(i) / n))
+	return out
+
+
+static func _ribs(k: Kit) -> void:
+	var r := k.part("rib", 0.0)
+	var line := _bez(Vector2(26.1, 1.6), Vector2(26.4, 13.5), Vector2(22.0, 21.6), Vector2(12.6, CY + 0.7), 16)
+	_rib(r, "brz", line, [0.72, 0.44], [1.05, 0.55])
+	for s: float in [-1.0, 1.0]:      # gilt at its edges
+		var q := PackedVector2Array()
+		for i in line.size():
+			q.append(line[i])
+		r.push(Transform3D(Basis.IDENTITY, Vector3(0, 0, s * 0.50)))
+		_rib(r, "gilt", q, [0.05, 0.035], [1.11, 0.60])
+		r.pop()
+	for j in 5:                       # and bands
+		var i := 2 + j * 3
+		var t := (line[i + 1] - line[i - 1]).normalized()
+		r.push(Transform3D(Basis(Vector3(t.y, -t.x, 0), Vector3(t.x, t.y, 0), Vector3.BACK), Vector3(line[i].x, line[i].y, 0)))
+		var f := float(i) / (line.size() - 1)
+		r.prism("brass", Kit.cruci(lerpf(1.18, 0.66, f), lerpf(0.84, 0.54, f), 2, 0.1), -0.14, 0.14, {"bot": true})
+		r.pop()
+	for i in 6:
+		k.put("rib", Kit.radial(deg_to_rad(FACES[i])))
+
+
+static func _crown(k: Kit, nm: String, hot: String) -> void:
+	var p := k.part(nm, 0.0)
+	var hx := func(rr: float) -> PackedVector2Array: return Plan.hexagon(rr, 30.0)
+	p.flat("brzb", hx.call(CR - 0.2), CY, false)
+	p.taper("brz", hx.call(CR - 0.2), CY, hx.call(CR + 0.5), CY + 0.9, {})
+	p.prism("gilt", hx.call(CR + 0.65), CY + 0.9, CY + 1.08, {"bot": true})
+	p.prism("brz", hx.call(CR + 0.3), CY + 1.08, CY + 2.4)
+	p.prism("gilt", hx.call(CR + 0.55), CY + 2.4, CY + 2.55, {"bot": true})
+	# the storey of faces: blind bronze, somebody gilt on each side with their back to all that light
+	p.prism("brzb", hx.call(CR - 1.0), CY + 2.55, CY + 6.6)
+	for j in 6:
+		p.prism("brz", Plan.hexagon(0.55, 0.0, Vector2(cos(PI / 6.0 + j * PI / 3.0), sin(PI / 6.0 + j * PI / 3.0)) * (CR - 1.0)), CY + 2.55, CY + 6.6)
+		var a := j * PI / 3.0
+		p.push(Transform3D(Basis(Vector3.UP, PI * 0.5 - a), Vector3(cos(a), 0, sin(a)) * ((CR - 1.0) * 0.866 - 0.1) + Vector3(0, CY + 4.75, 0)) * Transform3D(Basis.from_scale(Vector3.ONE * 11.5), Vector3.ZERO))
+		Parts.face(p, "gilt", 0.125, 0.13, 20, 28)
+		p.pop()
+	var y := CY + 6.6
+	for q: Array in [[CR + 0.2, 0.5, "gilt"], [CR - 0.8, 1.7, "verd"], [CR - 3.0, 1.6, "verd"], [CR - 5.2, 1.5, "verd"], [CR - 7.4, 1.4, "verd"], [CR - 9.4, 1.3, "verd"]]:
+		if q[2] == "gilt":
+			p.prism("gilt", hx.call(q[0]), y, y + 0.22, {"bot": true})
+			y += 0.22
+			continue
+		p.taper(q[2], hx.call(q[0]), y, hx.call(float(q[0]) - 1.5), y + float(q[1]), {"top": true})
+		p.prism("gilt", hx.call(float(q[0]) - 1.42), y + float(q[1]) - 0.10, y + float(q[1]) + 0.06, {"bot": true})
+		y += float(q[1])
+	p.lathe("gilt", PackedVector2Array([Vector2(1.9, y), Vector2(1.5, y + 0.9), Vector2(0.75, y + 1.5), Vector2(0.55, y + 2.6), Vector2(0.95, y + 3.3), Vector2(0.55, y + 4.0), Vector2(0.16, y + 5.6), Vector2(0.0, y + 9.0)]), 12)
+	# the cone under it: three rings of twenty-four, bronze between
+	var N := 24
+	var ring := [Vector2(CR - 1.5, CY - 0.05), Vector2(6.6, CY - 3.7), Vector2(2.9, CY - 5.9), Vector2(0.5, CY - 7.2)]
+	for j in 3:
+		var a: Vector2 = ring[j]
+		var b: Vector2 = ring[j + 1]
+		for i in N:
+			var t0 := TAU * i / N
+			var t1 := TAU * (i + 1) / N
+			var tm := (t0 + t1) * 0.5
+			var P := func(q: Vector2, t: float) -> Vector3: return Vector3(cos(t) * q.x, q.y, sin(t) * q.x)
+			var n := Vector3(cos(tm) * (a.y - b.y), -(a.x - b.x), sin(tm) * (a.y - b.y)).normalized()
+			p.quad(hot if j < 2 else "mir", P.call(a, t0), P.call(a, t1), P.call(b, t1), P.call(b, t0), n)
+	for i in N:
+		var t := TAU * i / N
+		var pts := PackedVector3Array()
+		for q: Vector2 in ring:
+			pts.append(Vector3(cos(t) * (q.x + 0.02), q.y - 0.03, sin(t) * (q.x + 0.02)))
+		p.tube("brz", pts, 0.055, 5)
+	for j in 3:
+		var pts := PackedVector3Array()
+		for i in N + 1:
+			pts.append(Vector3(cos(TAU * i / N) * (ring[j] as Vector2).x, (ring[j] as Vector2).y - 0.04, sin(TAU * i / N) * (ring[j] as Vector2).x))
+		p.tube("gilt", pts, 0.09, 5)
+	p.ball("gilt", Vector3(0, CY - 7.5, 0), 0.62, 14)
+
+
+# ------------------------------------------------------------------ the choir
+## seven mirrors in one: +z the way it looks
+static func _dish(k: Kit) -> String:
+	if k.has_part("dish"):
+		return "dish"
+	var p := k.part("dish", 0.0)
+	var a := 1.42
+	var lay := Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3.ZERO)
+	for j in 7:
+		var c := Vector2.ZERO if j == 0 else Vector2(cos(PI / 6.0 + j * PI / 3.0), sin(PI / 6.0 + j * PI / 3.0)) * a * sqrt(3.0)
+		var B := Basis.IDENTITY if j == 0 else Basis(Vector3(c.y, -c.x, 0).normalized(), 0.030)
+		p.push(Transform3D(B, Vector3(c.x, c.y, 0.0 if j == 0 else 0.07)) * lay)
+		p.prism("verd", Plan.hexagon(a * 0.985), -0.11, 0.0, {"bot": true, "top": false})
+		p.prism("brz", Plan.hexagon(a * 0.55), -0.17, -0.11, {"bot": true, "top": false})
+		p.flat("mir", Plan.hexagon(a * 0.935), 0.002)
+		p.band("gilt", Plan.hexagon(a * 0.985), Plan.hexagon(a * 0.935), 0.004)
+		p.pop()
+		if j > 0:
+			p.tube("brz", PackedVector3Array([Vector3(0, 0, -0.95), Vector3(c.x * 0.6, c.y * 0.6, -0.55), Vector3(c.x, c.y, -0.08)]), 0.075, 6)
+	var rim := PackedVector3Array()
+	for j in 7:
+		rim.append(Vector3(cos(PI / 6.0 + j * PI / 3.0) * 1.5, sin(PI / 6.0 + j * PI / 3.0) * 1.5, -0.54))
+	p.tube("brz", rim, 0.06, 6)
+	p.ball("brass", Vector3(0, 0, -0.95), 0.40, 12)
+	p.tube("brz", PackedVector3Array([Vector3(0, 0, -0.95), Vector3(0, -0.35, -2.1)]), 0.09, 6)
+	p.ball("gilt", Vector3(0, -0.40, -2.25), 0.34, 10)
+	return "dish"
+
+
+## what a mirror stands on, its joint h up
+static func _yoke(k: Kit, h: float) -> String:
+	var nm := "yoke_%d" % int(h * 10.0)
+	if k.has_part(nm):
+		return nm
+	var p := k.part(nm, 0.0)
+	p.prism("bas", Kit.cruci(1.45, 1.45, 3, 0.28), 0.0, 0.32)
+	p.prism("ash", Kit.cruci(1.10, 1.10, 3, 0.22), 0.32, 1.05)
+	p.prism("gilt", Kit.cruci(1.13, 1.13, 3, 0.22), 0.88, 0.94, {"bot": true})
+	p.prism("brz", Plan.hexagon(0.78), 1.05, 1.32)
+	p.taper("brz", Plan.hexagon(0.44), 1.32, Plan.hexagon(0.27), h - 0.25, {})
+	for f: float in [0.0, 0.34, 0.68]:
+		var y := lerpf(1.32, h - 0.4, f)
+		p.prism("brass", Plan.hexagon(0.52 - 0.16 * f), y, y + 0.12, {"bot": true})
+	p.prism("brass", Plan.hexagon(0.42), h - 0.45, h - 0.18, {"bot": true})
+	p.sol_box(-1.3, 0.0, -1.3, 1.3, 1.05, 1.3)
+	p.sol_cyl(Vector3.ZERO, 0.45, h)
+	return nm
+
+
+## the mirrors of a well, toward the sun `s` in its own axes: [where each one's middle is, its foot, the joint's height, its azimuth]
+static func choir(s: Vector3) -> Array:
+	var away := atan2(-s.z, -s.x)
+	var out: Array = []
+	for row in 2:
+		for i in 12:
+			var a := away + deg_to_rad(15.0 * (i - 5.5 + (0.5 if row == 1 else 0.0)))
+			var r := R1 if row == 0 else R2
+			var y0 := 0.0 if row == 0 else TER
+			var C := Vector3(cos(a) * r, y0 + (5.5 if row == 0 else 6.9), sin(a) * r)
+			var T := Vector3(cos(a) * 7.6, CY - 2.6, sin(a) * 7.6)
+			var n := ((T - C).normalized() + s).normalized()
+			out.append({"c": C, "n": n, "to": T, "y0": y0, "a": a, "j": C - n * 0.95, "row": row})
+	return out
+
+
+static func aim(C: Vector3, n: Vector3) -> Transform3D:
+	return Transform3D(Basis.looking_at(-n, Vector3.UP if absf(n.y) < 0.98 else Vector3.FORWARD), C)
+
+
+static func _terrace(k: Kit) -> String:
+	if k.has_part("terrace"):
+		return "terrace"
+	var p := k.part("terrace", 0.0)
+	var a0 := deg_to_rad(-87.0)
+	var a1 := deg_to_rad(95.0)
+	p.arc("f.flag", Vector2.ZERO, 57.6, 66.6, a0, a1, TER, TER, 40, {"edge": "ash", "under": "ash", "outer": true, "solid": false})
+	for q: Array in [[0.0, 0.5, 0.16, "bas"], [TER - 0.22, TER + 0.05, 0.16, "ash"], [TER - 0.42, TER - 0.36, 0.07, "gilt"]]:
+		p.arc(q[3], Vector2.ZERO, 57.6 - float(q[2]), 57.8, a0, a1, q[1], float(q[1]) - float(q[0]), 40, {"solid": false})
+	return "terrace"
+
+
+static func _choir(c: Dictionary) -> void:
+	var k: Kit = c["k"]
+	var z: Node3D = c["z"]
+	var s := (z.transform.basis.inverse() * SUN).normalized()
+	var L := choir(s)
+	c["sun"] = s
+	((z.get("mats") as Object).call("mat", "mir.hot") as ShaderMaterial).set_shader_parameter("away", atan2(-s.z, -s.x))
+	c["choir"] = L
+	var kd := Kit.new()
+	_dish(kd)
+	var kb := Kit.new()
+	var at0: Array = []
+	var at1: Array = []
+	for q: Dictionary in L:
+		var t := aim(q["c"], q["n"])
+		at0.append(t)
+		# put away: face up, turned a little from the sun, so that what it throws goes back to the sky
+		var up: Vector3 = (Vector3.UP - s * 0.25).normalized()
+		at1.append(aim((q["c"] as Vector3) + (up - (q["n"] as Vector3)) * 0.95, up))
+		kd.put("dish", t)
+		k.put(_yoke(k, (q["j"] as Vector3).y - float(q["y0"])), Transform3D(Basis(Vector3.UP, -float(q["a"])), Vector3((q["j"] as Vector3).x, q["y0"], (q["j"] as Vector3).z)))
+		var A: Vector3 = q["c"]
+		var B: Vector3 = q["to"]
+		kb.tube("beam", PackedVector3Array([A + (B - A).normalized() * 0.4, A.lerp(B, 0.5), B]), [3.3, 2.1, 1.0], 12)
+	# down the well: what they make together
+	kb.tube("beam.down", PackedVector3Array([Vector3(0, CY - 5.0, 0), Vector3(0, -30.0, 0), Vector3(0, -120.0, 0), Vector3(0, -209.0, 0)]), [8.4, 9.0, 11.0, 13.0], 24)
+	c["dishes"] = z.call("mover", "Choir", kd)
+	c["beams"] = z.call("mover", "Beams", kb)
+	c["at0"] = at0
+	c["at1"] = at1
+	var away := atan2(-s.z, -s.x)
+	k.put(_terrace(k), Transform3D(Basis(Vector3.UP, -away), Vector3.ZERO))
+	for j in 26:      # its collider, coarser
+		var a := away + deg_to_rad(-87.0 + 7.0 * j)
+		var b := a + deg_to_rad(7.0)
+		var pts := PackedVector3Array()
+		for y: float in [0.0, TER]:
+			for q: Vector2 in [Vector2(57.6, a), Vector2(66.7, a), Vector2(66.7, b), Vector2(57.6, b)]:
+				pts.append(Vector3(cos(q.y) * q.x, y, sin(q.y) * q.x))
+		k.sol_hull(pts)
+	k.push(Kit.radial(away))      # the way up
+	for i in 8:
+		k.sb("ash", 54.88 + 0.34 * i, 0.0, -1.5, 57.7, 0.3 * (i + 1), 1.5, 0.0, "be")
+	for t: float in [-1.0, 1.0]:
+		k.sb("ash", 54.4, 0.0, minf(t * 1.5, t * 2.0), 57.7, TER + 0.05, maxf(t * 1.5, t * 2.0), 0.03, "b")
+		k.put(Parts.tub(k, 0.42, 0.5, "brzb"), Transform3D(Basis.IDENTITY, Vector3(55.1, TER + 0.05, t * 1.75)))
+	k.pop()
+	var n := 0
+	for j in 84:      # a low hedge on its brink
+		var a := deg_to_rad(-86.0 + 2.16 * j)
+		if absf(a) < 0.045 or a > deg_to_rad(94.0):
+			continue
+		n += 1
+		k.put(_hedge(k, 0.8), Kit.radial(away + a, TER, 58.9) * Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3.ZERO))
+	# raked gravel at their feet, a ring of moss round each foot
+	k.arc("sand", Vector2.ZERO, 50.6, 57.5, away - deg_to_rad(87.0), away + deg_to_rad(95.0), 0.03, 0.05, 40, {"solid": false})
+	for q: Dictionary in L:
+		if int(q["row"]) == 0:
+			k.flat("moss", Plan.ngon(18, 2.4, 0.0, Vector2((q["j"] as Vector3).x, (q["j"] as Vector3).z)), 0.05)
+
+
+# ------------------------------------------------------------------ the planting
+## two metres of clipped tea, h high: a leafy box, its top and shoulders broken by the new leaf
+static func _hedge(k: Kit, h: float, w := 1.0) -> String:
+	var nm := "hedge_%d_%d" % [int(h * 100.0), int(w * 100.0)]
+	if k.has_part(nm):
+		return nm
+	var p := k.part(nm, 0.0)
+	var g := RandomNumberGenerator.new()
+	g.seed = 515 + int(h * 100.0)
+	p.bx("tea", -1.02, 0.0, -w * 0.5, 1.02, h, w * 0.5, 0.16, "b")
+	for j in int(60 + 30 * h):
+		var side := g.randi() % 4
+		var x := g.randf_range(-1.0, 1.0)
+		var y := h - 0.05
+		var zz := g.randf_range(-w * 0.44, w * 0.44)
+		var n := Vector3(g.randf_range(-0.5, 0.5), 1.0, g.randf_range(-0.5, 0.5)).normalized()
+		if side >= 2:
+			var s := 1.0 if side == 2 else -1.0
+			y = g.randf_range(0.12, h - 0.1)
+			zz = s * (w * 0.5 - 0.05)
+			n = Vector3(g.randf_range(-0.5, 0.5), g.randf_range(0.1, 0.8), s).normalized()
+		Parts.card(p, "l.tea", Vector3(x, y, zz), n, Vector3(cos(j * 2.4), 0.0, sin(j * 2.4)), 0.24, 0.20, n)
+	p.sol_box(-1.02, 0.0, -w * 0.5, 1.02, h, w * 0.5)
+	return nm
+
+
+## what a ginkgo has let fall
+static func _litter(k: Kit) -> String:
+	if k.has_part("litter"):
+		return "litter"
+	var p := k.part("litter", 70.0)
+	var g := RandomNumberGenerator.new()
+	g.seed = 808
+	for j in 170:
+		var r := 3.6 * sqrt(g.randf())
+		var a := g.randf() * TAU
+		var t := g.randf() * TAU
+		var tip := Vector3(cos(t), g.randf_range(-0.02, 0.10), sin(t))
+		Parts.card(p, "l.fallen", Vector3(cos(a) * r, 0.012 + 0.0002 * j, sin(a) * r), tip, Vector3(-sin(t), 0, cos(t)), 0.42, 0.42, Vector3.UP)
+	return "litter"
+
+
+static func _trap(ap0: float, ap1: float, m: float) -> PackedVector2Array:
+	return PackedVector2Array([Vector2(-(ap0 * T30 - m), -ap0), Vector2(ap0 * T30 - m, -ap0), Vector2(ap1 * T30 - m, -ap1), Vector2(-(ap1 * T30 - m), -ap1)])
+
+
+## a bed in a face's frame: moss in a kerb, cut back round what must stay bare
+static func _bed(k: Kit, poly: PackedVector2Array, keep: Array, top := "moss") -> void:
+	var ps: Array = [poly]
+	for q: Array in keep:
+		var r := Plan.rect(q[0], -float(q[3]), q[1], -float(q[2]))
+		var nx: Array = []
+		for p: PackedVector2Array in ps:
+			for u: PackedVector2Array in Geometry2D.clip_polygons(p, r):
+				nx.append(u)
+		ps = nx
+	for p: PackedVector2Array in ps:
+		k.prism("bas", p, 0.0, 0.17, {"top": false})
+		var ins := Geometry2D.offset_polygon(p, -0.20)
+		k.flat("bas", p, 0.17)
+		for q: PackedVector2Array in ins:
+			k.flat(top, q, 0.185)
+
+
+static func _beds(c: Dictionary) -> void:
+	var k: Kit = c["k"]
+	for i in 6:
+		var keep: Array = c["keep"][i]
+		k.push(fr(i))
+		match i:
+			4:      # over the valley: black water between two hedges
+				_pool(k)
+			1:      # toward the spire: paved; the wheel that turns the choir
+				k.flat("f.loz", _trap(29.4, 38.4, 2.1), 0.006)
+				for x: float in [-13.5, 13.5]:
+					_bed(k, Plan.rect(x - 3.4, -37.6, x + 3.4, -31.0), [])
+					k.put(Parts.tree(k, "l.late", 7.5, 3.0, 1 if x < 0.0 else 2, 0.55, 0.34), Transform3D(Basis(Vector3.UP, x), Vector3(x, 0.15, -34.3)))
+					k.put(_litter(k), Transform3D(Basis(Vector3.UP, x * 2.0), Vector3(x, 0.19, -34.3)))
+			_:
+				_bed(k, _trap(29.6, 38.4, 2.1), keep)
+				for ap: float in [30.7, 32.6, 34.5, 36.4]:
+					var L := ap * T30 - 3.3
+					var n := int(L)
+					for j in n:
+						var x := -L + 2.0 * L * (j + 0.5) / n
+						if _free(keep, x, ap) and Vector2(x - 3.0, ap - 33.5).length() > 2.1 and Vector2(x + 7.0, ap - 33.5).length() > (2.1 if i == 3 or i == 5 else 0.0):
+							k.put(_hedge(k, 0.8), Transform3D(Basis.IDENTITY, Vector3(x, 0.15, -ap)))
+				k.put(Parts.tree(k, "l.late", 7.5, 3.0, i % 3, 0.55, 0.34), Transform3D(Basis(Vector3.UP, i * 1.7), Vector3(3.0, 0.15, -33.5)))
+				k.put(_litter(k), Transform3D(Basis(Vector3.UP, i * 1.1), Vector3(3.0, 0.19, -33.5)))
+				if i == 3 or i == 5:
+					k.put(Parts.tree(k, "l.late", 6.6, 2.7, (i + 1) % 3, 0.5, 0.34), Transform3D(Basis(Vector3.UP, i * 2.9), Vector3(-7.0, 0.15, -33.5)))
+					k.put(_litter(k), Transform3D(Basis(Vector3.UP, i * 0.7), Vector3(-7.0, 0.19, -33.5)))
+		# the outer beds
+		if i == 3 or i == 5:
+			_bed(k, PackedVector2Array([Vector2(-22.0, -44.6), Vector2(22.0, -44.6), Vector2(26.0, -56.0), Vector2(-26.0, -56.0)]), keep)
+			for q: Array in [[-14.0, 50.4, 8.2, 0], [0.5, 51.6, 8.8, 1], [13.0, 50.0, 7.8, 2]]:
+				k.put(Parts.tree(k, "l.late", q[2], 3.3, q[3], 0.58, 0.34), Transform3D(Basis(Vector3.UP, float(q[0])), Vector3(q[0], 0.15, -float(q[1]))))
+				k.put(_litter(k), Transform3D(Basis(Vector3.UP, float(q[0]) * 0.3), Vector3(q[0], 0.19, -float(q[1]))))
+			for j in 12:
+				k.put(_hedge(k, 1.25), Transform3D(Basis.IDENTITY, Vector3(-23.0 + 4.2 * j, 0.15, -54.9)))
+		elif i != 4:
+			for j in 18:
+				var x := -18.9 + 2.1 * j
+				if _free(keep, x, 44.9) and absf(x) > 2.0:
+					k.put(_hedge(k, 0.8), Transform3D(Basis.IDENTITY, Vector3(x, 0.0, -45.2)))
+		# seats on the inner walk, their backs to the tea
+		for x: float in [-9.0, 9.0]:
+			if i != 1:
+				k.put(Parts.bench(k, 2.6, "bas", "ash"), Transform3D(Basis.IDENTITY, Vector3(x, 0, -28.75)))
+		k.pop()
+
+
+static func _pool(k: Kit) -> void:
+	var p := Plan.rect(-13.0, -37.6, 13.0, -31.0)
+	k.prism("bas", Plan.rect(-13.6, -38.2, 13.6, -30.4), 0.0, 0.34, {"top": false})
+	k.band("bas", Plan.rect(-13.6, -38.2, 13.6, -30.4), p, 0.34)
+	k.band("gilt", Plan.rect(-13.04, -37.64, 13.04, -30.96), p, 0.344)
+	for q: Array in [[Vector2(-13, -37.6), Vector2(13, -37.6), Vector3.BACK], [Vector2(-13, -31), Vector2(13, -31), Vector3.FORWARD], [Vector2(-13, -37.6), Vector2(-13, -31), Vector3.RIGHT], [Vector2(13, -37.6), Vector2(13, -31), Vector3.LEFT]]:
+		var a: Vector2 = q[0]
+		var b: Vector2 = q[1]
+		k.quad("blk", Vector3(a.x, -0.25, a.y), Vector3(b.x, -0.25, b.y), Vector3(b.x, 0.34, b.y), Vector3(a.x, 0.34, a.y), q[2])
+	k.flat("blk", p, 0.02)
+	k.flat("water", p, 0.28)
+	k.sol_box(-13.6, 0.0, -38.2, 13.6, 0.34, -30.4)
+	for x: float in [-9.0, -3.0, 3.0, 9.0]:      # four stones in it, a small face looking up out of each
+		k.prism("bas", Kit.cruci(0.42, 0.42, 3, 0.08, Vector2(x, -34.3)), 0.0, 0.52)
+		k.put(Parts.mask(k, "brz"), Transform3D(Basis(Vector3.RIGHT, -PI * 0.5 + 0.25), Vector3(x, 0.60, -34.3)) * Transform3D(Basis.from_scale(Vector3.ONE * 1.7), Vector3.ZERO))
+
+
+# ------------------------------------------------------------------ the belvedere: a deck across the head of the valley
+static func _belvedere(c: Dictionary) -> void:
+	var k: Kit = c["k"]
+	var z: Node3D = c["z"]
+	k.prism("cream", PackedVector2Array([Vector2(-37.0, NZ - 0.4), Vector2(37.0, NZ - 0.4), Vector2(4.0, -39.6), Vector2(-4.0, -39.6)]), -1.5, -0.02, {"bot": true, "top": false})
+	for i in 7:      # what carries it
+		var x := -21.0 + 7.0 * i
+		for q: Array in [[NZ + 0.2, -2.4], [NZ + 2.6, -3.5], [NZ + 5.2, -4.8]]:
+			if float(q[0]) < -40.0 - (absf(x) - 4.0) * 0.33:
+				k.bx("cream", x - 0.5, q[1], q[0], x + 0.5, -1.5, -38.5, 0.0, "t")
+	k.flat("f.court", PackedVector2Array([Vector2(-26.0, NZ + 0.6), Vector2(26.0, NZ + 0.6), Vector2(25.0, -44.0), Vector2(-25.0, -44.0)]), 0.004)
+	k.bx("cream", -48.4, 0.0, NZ - 0.4, 48.4, 0.86, NZ + 0.14, 0.03, "b")
+	k.bx("cream", -48.4, 0.86, NZ - 0.52, 48.4, 0.98, NZ + 0.24, 0.02, "")
+	k.bx("gilt", -48.4, 0.78, NZ - 0.43, 48.4, 0.82, NZ + 0.17, 0.0, "tb")
+	k.bx("cream", -48.4, -0.7, NZ - 0.62, 48.4, 0.0, NZ - 0.3, 0.03, "")
+	k.tube("brz", PackedVector3Array([Vector3(-48.0, 1.14, NZ - 0.13), Vector3(48.0, 1.14, NZ - 0.13)]), 0.045, 8)
+	k.sol_box(-48.7, 0.0, NZ - 0.5, 48.7, 1.4, NZ + 0.2)
+	for i in 17:
+		var x := -48.0 + 6.0 * i
+		k.prism("cream", Kit.cruci(0.50, 0.50, 3, 0.10, Vector2(x, NZ - 0.13)), 0.0, 1.22)
+		k.prism("gilt", Kit.cruci(0.52, 0.52, 3, 0.10, Vector2(x, NZ - 0.13)), 1.22, 1.29, {"bot": true})
+		if i % 2 == 0:
+			k.put(Parts.bust(k, ["brz", "verd", "iron"][(i / 2) % 3], false), Transform3D(Basis(Vector3.UP, PI), Vector3(x, 1.29, NZ - 0.13)))
+	for s: float in [-1.0, 1.0]:
+		for x: float in [9.0, 21.0]:
+			k.put(Parts.bench(k, 3.0, "bas", "ash"), Transform3D(Basis(Vector3.UP, PI), Vector3(s * x, 0, -46.8)))
+		# the State's cloth, on poles, in whatever wind there is
+		k.push(Transform3D(Basis.IDENTITY, Vector3(s * 27.0, 0, -48.6)))
+		k.prism("bas", Kit.cruci(0.7, 0.7, 3, 0.14), 0.0, 0.6)
+		k.taper("brz", Plan.hexagon(0.16), 0.6, Plan.hexagon(0.09), 12.0, {})
+		k.ball("gilt", Vector3(0, 12.2, 0), 0.26, 12)
+		k.bx("brz", -1.25, 11.3, 0.10, 1.25, 11.44, 0.24, 0.02)
+		k.push(Transform3D(Basis.IDENTITY, Vector3(0, 11.3, 0.17)))
+		Parts.banner(k, 2.1, 7.5)
+		k.pop()
+		k.sol_cyl(Vector3.ZERO, 0.7, 3.0)
+		k.pop()
+		# somebody's bronze face on a post, at the height of one's own, looking out
+		k.push(Transform3D(Basis.IDENTITY, Vector3(s * 5.6, 0, NZ + 0.95)))
+		k.prism("bas", Kit.cruci(0.30, 0.30, 3, 0.06), 0.0, 0.25)
+		k.taper("brz", Plan.hexagon(0.11), 0.25, Plan.hexagon(0.07), 1.38, {})
+		for t: float in [0.0, PI]:      # (two faces, back to back)
+			k.put(Parts.mask(k, "brz"), Transform3D(Basis(Vector3.UP, t), Vector3(0, 1.56, 0.0)) * Transform3D(Basis.from_scale(Vector3.ONE * 1.35), Vector3.ZERO))
+		k.sol_cyl(Vector3.ZERO, 0.28, 1.6)
+		k.pop()
+	# the table of what can be seen
+	k.push(Transform3D(Basis.IDENTITY, Vector3(0, 0, -47.4)))
+	k.prism("bas", Plan.hexagon(1.0), 0.0, 0.2)
+	k.prism("ash", Plan.hexagon(0.72), 0.2, 0.86)
+	k.prism("bas", Plan.hexagon(1.25), 0.86, 0.95, {"bot": true})
+	k.flat("brzb", Plan.hexagon(1.16), 0.955)
+	k.band("brass", Plan.hexagon(1.16), Plan.hexagon(1.12), 0.958)
+	for j in 6:       # the star and the six Ministries, a hand high
+		var a := j * PI / 3.0 + PI / 6.0
+		for q: Array in [[0.085, 0.0, 0.10], [0.055, 0.10, 0.17], [0.02, 0.17, 0.22]]:
+			k.prism("brass", Plan.hexagon(q[0], 0.0, Vector2(cos(a), sin(a)) * 0.88), 0.955 + float(q[1]), 0.955 + float(q[2]))
+	var star := PackedVector2Array()
+	for j in 12:
+		var a := j * PI / 6.0
+		star.append(Vector2(cos(a), sin(a)) * (0.55 if j % 2 == 0 else 0.36))
+	k.prism("gilt", star, 0.955, 1.10)
+	k.prism("gilt", Plan.hexagon(0.13), 1.10, 1.30)
+	k.sol_cyl(Vector3.ZERO, 1.2, 1.0)
+	k.pop()
+
+
+# ------------------------------------------------------------------ the heads of the cores
+static func _kiosks(c: Dictionary) -> void:
+	var k: Kit = c["k"]
+	if not k.has_part("kiosk"):
+		var p := k.part("kiosk", 0.0)
+		p.prism("bas", Plan.rect(-2.5, -2.25, 2.5, 2.25), 0.0, 0.18, {"top": false})
+		p.bx("cream", -2.35, 0.0, -2.1, 2.35, 3.7, 1.55, 0.03, "b")
+		for s: float in [-1.0, 1.0]:
+			p.bx("cream", minf(s * 1.9, s * 2.35), 0.0, 1.5, maxf(s * 1.9, s * 2.35), 3.7, 2.13, 0.02, "bn")
+			for zz: float in [-1.4, -0.3, 0.8]:
+				p.bx("brzb", minf(s * 2.33, s * 2.38), 0.7, zz - 0.32, maxf(s * 2.33, s * 2.38), 3.0, zz + 0.32, 0.0, "")
+		p.bx("cream", -2.35, 3.2, 1.5, 2.35, 3.7, 2.13, 0.02, "n")
+		p.bx("gilt", -2.55, 3.7, -2.3, 2.55, 3.82, 2.33, 0.0, "")
+		for j in 4:
+			var f := 1.0 - 0.24 * j
+			p.bx("verd", -2.45 * f, 3.82 + 0.42 * j, -2.2 * f, 2.45 * f, 4.24 + 0.42 * j, 2.23 * f, 0.02, "b")
+			p.bx("gilt", -2.45 * f - 0.03, 4.16 + 0.42 * j, -2.2 * f - 0.03, 2.45 * f + 0.03, 4.22 + 0.42 * j, 2.23 * f + 0.03, 0.0, "tb")
+		p.lathe("gilt", PackedVector2Array([Vector2(0.30, 5.5), Vector2(0.18, 5.9), Vector2(0.26, 6.15), Vector2(0.0, 6.9)]), 10)
+		p.sol_box(-2.5, 0.0, -2.25, 2.5, 4.0, 2.2)
+	for i: int in CORES:
+		k.put("kiosk", fr(i) * Transform3D(Basis(Vector3.UP, PI), Vector3(CORE_X, 0, -37.2)))
+	(c["z"] as Node3D).call("portieres", k, {"core": ["port.k", "brass", 0.16, Vector2(3.8, 3.3), "cream", 0.04]})
+
+
+# ------------------------------------------------------------------ the other five, and the star's six arms
+static func _others(c: Dictionary) -> void:
+	var k: Kit = c["k"]
+	var z: Node3D = c["z"]
+	var inv := z.transform.affine_inverse()
+	var w := k.part("wellfar", 0.0)
+	for i in 6:
+		w.push(Kit.facing_in(deg_to_rad(FACES[i]), 0.0, AP))
+		w.bx("cream", -14.0, -1.2, -0.62, 14.0, 1.1, 0.02, 0.0, "b")
+		w.pop()
+		w.push(Kit.radial(deg_to_rad(FACES[i])))
+		w.prism("cream", Kit.cruci(1.6, 1.35, 3, 0.2, Vector2(26.1, 0)), 0.0, 1.7)
+		w.pop()
+		w.push(fr(i))
+		for ap: float in [31.0, 34.0, 37.0]:
+			w.bx("tea", -ap * T30 + 2.4, 0.0, -ap - 0.6, ap * T30 - 2.4, 0.9, -ap + 0.6, 0.1, "b")
+		w.pop()
+	w.band("f.court", Plan.hexagon(RING[1]), Plan.hexagon(RING[0]), 0.01)
+	_dish(k)
+	for j in 6:
+		var a := j * PI / 3.0
+		var cw := Plan.well_centre(j)
+		if cw.distance_to(Vector2(z.transform.origin.x, z.transform.origin.z)) < 5.0:
+			continue
+		var F := inv * Transform3D(Basis(Vector3.UP, atan2(-cos(a), -sin(a))), Vector3(cw.x, 345.0, cw.y))
+		var s := (F.basis.inverse() * (z.transform.basis.inverse() * SUN)).normalized()
+		k.put("wellfar", F)
+		k.put("crown_far", F)
+		for i in 6:
+			k.put("rib", F * Kit.radial(deg_to_rad(FACES[i])))
+		var away := atan2(-s.z, -s.x)
+		k.put("terrace", F * Transform3D(Basis(Vector3.UP, -away), Vector3.ZERO))
+		for q: Dictionary in choir(s):
+			k.put("dish", F * aim(q["c"], q["n"]))
+			k.put(_yoke(k, (q["j"] as Vector3).y - float(q["y0"])), F * Transform3D(Basis(Vector3.UP, -float(q["a"])), Vector3((q["j"] as Vector3).x, q["y0"], (q["j"] as Vector3).z)))
+	# the arms: a paved way down each, clipped cones either side of it, to the corner tower's door
+	var cone := k.part("cone", 0.0)
+	cone.prism("bas", Plan.hexagon(1.05), 0.0, 0.5)
+	cone.taper("tea", Plan.ngon(10, 1.15), 0.5, Plan.ngon(10, 0.16), 4.4, {"top": true})
+	for j in 6:
+		var a := PI / 6.0 + j * PI / 3.0
+		k.push(inv * Transform3D(Basis(Vector3.UP, -a), Vector3(0, 345.0, 0)))
+		k.flat("f.flag", Plan.rect(64.0, -5.0, 178.0, 5.0), -0.26)
+		for s: float in [-1.0, 1.0]:
+			k.flat("moss", Plan.rect(66.0, minf(s * 6.0, s * 12.0), 170.0, maxf(s * 6.0, s * 12.0)), -0.255)
+			k.bx("cream", 66.0, -0.3, minf(s * 5.4, s * 6.0), 170.0, 0.1, maxf(s * 5.4, s * 6.0), 0.0, "b")
+			for q in 12:
+				k.put("cone", Transform3D(Basis.IDENTITY, Vector3(70.0 + 9.0 * q, -0.28, s * 9.0)))
+		k.pop()
+
+
+# ------------------------------------------------------------------ the light
+static func _light(c: Dictionary) -> void:
+	var z: Node3D = c["z"]
+	# what twenty-four suns do to the underside of the crown, the ribs and the walk under it
+	z.call("omni", Vector3(0, CY - 8.6, 0), Color(1.0, 0.88, 0.66), 2.4, 34.0, {"att": 0.8, "fog": 0.0, "spec": 0.5, "name": "OnTheCone", "shadow": false})
+	z.call("probe", Vector3(0, 16.0, 10.0), Vector3(170.0, 70.0, 150.0), {"off": Vector3(0, -9.0, 30.0), "interior": false, "far": 4000.0, "box": false, "shadow": false, "blend": 8.0})
+	z.call("dust", Vector3(0, 9.0, -6.0), Vector3(90.0, 20.0, 84.0), 900, Color(1.0, 0.97, 0.90), 0.018)
+
+
+# ------------------------------------------------------------------ what one can do here
+static func _uses(c: Dictionary) -> void:
+	var z: Node3D = c["z"]
+	var host: Node = z.get("host")
+	var mats: Object = z.get("mats")
+	# the wheel
+	z.call("figure", "res://data/stations/eternian_state/eternian_canal_miter_lock_winch_rig.glb", Vector3(0, 0, 33.6), PI, 0.0, {"solid": true, "live": true})
+	var st := {"t": -1.0, "k": 0.0}
+	z.set_meta("turn", st)
+	var mms: Array = []
+	for n: Node in (c["dishes"] as Node3D).get_children():
+		if n is MultiMeshInstance3D:
+			mms.append((n as MultiMeshInstance3D).multimesh)
+			(n as MultiMeshInstance3D).custom_aabb = AABB(Vector3(-80, -4, -80), Vector3(160, 40, 160))
+	var at0: Array = c["at0"]
+	var at1: Array = c["at1"]
+	var set_ := func(e: float) -> void:
+		var thrown := 1.0 - smoothstep(0.02, 0.30, e)
+		for i in at0.size():
+			var ei := smoothstep(0.0, 1.0, clampf(e * 1.35 - 0.35 * absf(float(i % 12) - 5.5) / 5.5, 0.0, 1.0))
+			var t: Transform3D = (at0[i] as Transform3D).interpolate_with(at1[i], ei)
+			for m: MultiMesh in mms:
+				m.set_instance_transform(i, t)
+		for q: String in ["beam", "beam.down"]:
+			(mats.call("mat", q) as ShaderMaterial).set_shader_parameter("k", thrown)
+		(mats.call("mat", "mir.hot") as ShaderMaterial).set_shader_parameter("k", thrown)
+		var l := z.find_child("OnTheCone", true, false) as Light3D
+		if l != null:
+			l.light_energy = 2.4 * thrown
+		if (host.get("zones") as Dictionary).has("well"):
+			var w: Node3D = (host.get("zones") as Dictionary)["well"]
+			var s := w.find_child("Sunfall", true, false) as Light3D
+			if s != null:
+				if not s.has_meta("e"):
+					s.set_meta("e", s.light_energy)
+				s.light_energy = float(s.get_meta("e")) * maxf(thrown, 0.02)
+	z.call("tick", func(dt: float) -> void:
+		if float(st["t"]) < 0.0:
+			return
+		st["t"] = float(st["t"]) + dt
+		var t: float = st["t"]
+		set_.call(smoothstep(0.8, 6.0, t) * (1.0 - smoothstep(17.0, 23.0, t)))
+		if t > 23.5:
+			st["t"] = -1.0
+			set_.call(0.0)
+			host.call("toast", "It is noon again", "Two of the gardeners have turned it back between them. They have not looked at you, either of them.", 8.0))
+	var turn := func(_c: Dictionary) -> bool:
+		if float(st["t"]) >= 0.0:
+			return true
+		st["t"] = 0.0
+		host.call("set_flag", "sunfall_turned", true)
+		host.call("sound", "choir", z.transform * Vector3(0, 6, 40), 1.0)
+		host.call("toast", "You put your weight on the wheel", "Twenty-four mirrors look away. Two hundred and ten metres down, a square full of people looks up.", 9.0)
+		return true
+	z.set_meta("ring", turn)
+	z.call("use", Vector3(0, 1.1, 32.0), "Turn the wheel", turn, {"sub": "Every mirror in the choir is on it. One hand is enough", "reach": 2.8, "until": func() -> bool: return float(st["t"]) >= 0.0})
+	z.call("use", Vector3(0, 1.1, -47.0), "Read the table", func(_c: Dictionary) -> bool:
+		host.call("toast", "What can be seen from here", "The six Ministries, by their spires; the mountains, by number. The bronze is worn in one place only: under the cloud, where the city is.", 10.0)
+		return true, {"sub": "Bronze, a hand high, and warm on the side toward the sun", "reach": 2.6})
+	for s: float in [-1.0, 1.0]:
+		z.call("use", Vector3(s * 5.6, 1.5, NZ + 1.4), "Look through the ancestor's eyes", func(_c: Dictionary) -> bool:
+			host.call("toast", "You put your face to the bronze", "The eyes are shut. That, it seems, is the view.", 7.0)
+			return true, {"sub": "It has been set at exactly your height. It is always exactly your height", "reach": 1.9})
+	z.call("use", fr(3) * Vector3(0.0, 1.0, -29.4), "Take a leaf of the tea", func(_c: Dictionary) -> bool:
+		host.call("set_flag", "tea_leaf", true)
+		host.call("toast", "Cold, and then bitter", "It is weighed every spring to the gram. Somebody will be asked about this.", 7.0)
+		return true, {"sub": "The Administration's own", "reach": 2.2})
+	for a: float in [-PI / 3.0, PI]:
+		z.call("use", Vector3(cos(a), 0.0, sin(a)) * 24.9 + Vector3(0, 1.0, 0), "Look down", func(_c: Dictionary) -> bool:
+			host.call("toast", "Two hundred and seventy metres", "Six rings of alabaster leaf, and at the bottom of them a coin of light with people on it. None of them is looking up. It would be like looking at the sun.", 10.0)
+			return true, {"reach": 2.0})

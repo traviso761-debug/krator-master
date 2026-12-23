@@ -134,6 +134,10 @@ static func build(z: Node3D) -> void:
 		(z.get("host") as Node).call("toast", "A recorded precedent", "\"In the matter of a person asking who hears petitions: petitions are heard.\"  The jaw shuts. It has said this eleven thousand times.")
 		return true, {"sub": "It answers from what was said before"})
 	z.call("use", Vector3(-5.6, 1.2, HZ + 5.4), "Read the top capsule", func(_c: Dictionary) -> bool:
+		if (z.get("host") as Node).call("has", "tally"):
+			(z.get("host") as Node).call("toast", "Number 4,511", "It is yours. Received at the screen, sorted, copied twice, and marked for a floor higher than any on the board. As you put it back the tube takes it out of your hand.", 11.0)
+			(z.get("host") as Node).call("sound", "capsule", (z as Node3D).transform * Vector3(-5.6, 1.6, HZ + 4.6), 1.2)
+			return true
 		(z.get("host") as Node).call("toast", "Routing slip", "Received at the screen. Sorted. Copied twice. Sent up. No reply is on file for any petition sent higher than the ninth floor.")
 		return true, {"sub": "Dispatch bank"})
 	_light(z)

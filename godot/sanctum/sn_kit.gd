@@ -104,8 +104,8 @@ func quad(key: String, a: Vector3, b: Vector3, c: Vector3, d: Vector3, n: Vector
 
 
 ## a quad whose UV runs 0..1 (u along a->b, v from the top edge down): pictures, screens, panels with their own drawing
-func panel(key: String, a: Vector3, b: Vector3, c: Vector3, d: Vector3, n: Vector3) -> void:
-	# a, b: the foot, left to right as seen; c, d: the head, right to left
+func panel(key: String, a: Vector3, b: Vector3, c: Vector3, d: Vector3, n: Vector3, ur := Vector2(0, 1)) -> void:
+	# a, b: the foot, left to right as seen; c, d: the head, right to left; ur: which part of the picture, left to right, is here
 	var bf := buf(key)
 	var base := bf.v.size()
 	var N := (xf.basis * n).normalized()
@@ -115,12 +115,33 @@ func panel(key: String, a: Vector3, b: Vector3, c: Vector3, d: Vector3, n: Vecto
 		bf.v.append(xf * p)
 		bf.n.append(N)
 		bf.t.append_array(PackedFloat32Array([ua.x, ua.y, ua.z, w]))
-	var u0 := pid + 0.0005
-	var u1 := pid + 0.9995
+	var u0 := pid + maxf(ur.x, 0.0005)
+	var u1 := pid + minf(ur.y, 0.9995)
 	pid += 1
 	bf.u.append_array(PackedVector2Array([Vector2(u0, 1), Vector2(u1, 1), Vector2(u1, 0), Vector2(u0, 0)]))
 	var cw := (bf.v[base + 1] - bf.v[base]).cross(bf.v[base + 2] - bf.v[base]).dot(N) < 0.0
 	bf.i.append_array(PackedInt32Array([base, base + 1, base + 2, base, base + 2, base + 3] if cw else [base, base + 2, base + 1, base, base + 3, base + 2]))
+
+
+## one picture on a strip that bends (a frond, a strap of leaf): its two edges from the foot to the tip
+func strip(key: String, l: PackedVector3Array, r: PackedVector3Array, up := Vector3.UP) -> void:
+	var bf := buf(key)
+	var m := l.size() - 1
+	for j in m:
+		var base := bf.v.size()
+		var n := (r[j] - l[j]).cross(l[j + 1] - l[j])
+		n = (xf.basis * (n if n.dot(up) > 0.0 else -n)).normalized()
+		var ua := (xf.basis * (r[j] - l[j])).normalized()
+		for p: Vector3 in [l[j], r[j], r[j + 1], l[j + 1]]:
+			bf.v.append(xf * p)
+			bf.n.append(n)
+			bf.t.append_array(PackedFloat32Array([ua.x, ua.y, ua.z, 1.0]))
+		var v0 := 1.0 - float(j) / m
+		var v1 := 1.0 - float(j + 1) / m
+		bf.u.append_array(PackedVector2Array([Vector2(pid + 0.0005, v0), Vector2(pid + 0.9995, v0), Vector2(pid + 0.9995, v1), Vector2(pid + 0.0005, v1)]))
+		var cw := (bf.v[base + 1] - bf.v[base]).cross(bf.v[base + 2] - bf.v[base]).dot(n) < 0.0
+		bf.i.append_array(PackedInt32Array([base, base + 1, base + 2, base, base + 2, base + 3] if cw else [base, base + 2, base + 1, base, base + 3, base + 2]))
+	pid += 1
 
 
 func flat(key: String, poly: PackedVector2Array, y: float, up := true, uo := Vector2.ZERO) -> void:

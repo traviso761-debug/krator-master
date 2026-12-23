@@ -15,6 +15,7 @@ uniform float thick = 1.5;              // how strongly the figure of the stone 
 uniform int figure = 0;                 // 1: the giant on the screen
 uniform float fig_h = 15.0;
 uniform float talk = 0.0;
+uniform float skin = 0.42;              // how much of its own colour the room's light picks out on it (little: the shadow stays dark)
 
 float box(vec2 p, vec2 b, float r) { vec2 d = abs(p) - b + r; return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0) - r; }
 float ell(vec2 p, vec2 r) { float k = length(p / r); return (k - 1.0) * min(r.x, r.y); }
@@ -73,7 +74,7 @@ void fragment() {
 	vec2 e = min(fract(g), 1.0 - fract(g)) * slab;
 	float w = fwidth(p.x) + fwidth(p.y) + 1e-5;
 	float seam = (1.0 - smoothstep(0.012, 0.012 + w, min(e.x, e.y))) * clamp(0.03 / w, 0.0, 1.0);
-	ALBEDO = t * 0.42 * (1.0 - seam * 0.7);
+	ALBEDO = t * skin * (1.0 - seam * 0.7);
 	EMISSION = through * glow * lit * energy * (1.0 - seam * 0.85);
 	ROUGHNESS = clamp(texture(rgh, uv).r * 0.5, 0.08, 0.6);
 	SPECULAR = 0.5;

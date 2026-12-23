@@ -14,6 +14,7 @@ uniform float bay = 24.5;
 uniform float win = 5.5;              // the lancet's half width; 0: none
 uniform float rib = 4.9;
 uniform float gold = 0.0;
+uniform float tall = 0.0;              // a tower: its lights are strips the height of a storey, a green bronze panel between
 varying vec3 wp;
 
 float h2(vec2 p) { vec3 q = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973)); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
@@ -47,7 +48,8 @@ void fragment() {
 	vec2 sc = vec2(m.x / rib, m.y / 5.0);
 	vec2 si = floor(sc);
 	vec2 sp = vec2(abs(rx) - rib * 0.27, sy - 2.5);
-	float sm = max(abs(sp.x) - 0.42, abs(sp.y) - 1.35);
+	float sm = max(abs(sp.x) - mix(0.42, 0.66, tall), abs(sp.y) - mix(1.35, 1.95, tall));
+	st = mix(st, vec3(0.07, 0.12, 0.10), tall * (1.0 - smoothstep(-w, w, abs(sp.x) - 0.66)));
 	float so = 1.0 - smoothstep(-w, w, sm);
 	float slit = step(h2(si + vec2(sign(rx) * 0.3, 3.0)), lit);
 	vec3 e = glow * slit * so * 0.7 * far;

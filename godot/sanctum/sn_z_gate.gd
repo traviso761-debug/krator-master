@@ -1,0 +1,610 @@
+extends RefCounted
+## THE SOUTH GATE (the podium's S face, sector S): where a subject of the State arrives. "Midwinter. The sun is behind the building":
+## this side has no sun from May to August, and the cloud lies on the roof of the podium, so what one sees is the first thirty metres
+## of a building half a kilometre high, a gold face, and over it a darker place in the grey that goes up and does not end. Then a
+## hexagon of lamplit onyx (the exterior's own: 28 m wide, 24 tall, a gold ring in a stone one), a court open to the sky with black
+## water in it and somebody thirteen metres tall with both hands raised, and a small door.
+##   the light: a grey sky, four lamps to a side in the onyx, the glass of the offices, where they have been at work since six.
+## Local axes: +z south, the way one came; -z in. The podium's face at z 46.41, the atrium round 0, the hall's door at -29.44.
+
+const Kit := preload("res://sanctum/sn_kit.gd")
+const Parts := preload("res://sanctum/sn_parts.gd")
+const Plan := preload("res://sanctum/sn_plan.gd")
+const Servant := preload("res://sanctum/sn_servant.gd")
+
+const R := 14.0                  # the gate: a hexagon standing on the ground, its corner radius
+const C := 12.1244               # ... and its middle's height
+const ZF := 46.41                # the podium's face
+const ZI := 29.4449              # the atrium's
+const TOP := 29.5                # the podium's roof
+const FORE := -0.5               # the forecourt
+const ZP := 53.0                 # the platform's edge
+const RIB := 5                   # ribs in the passage
+const RW := 1.10
+
+const KEYS := ["ash", "ashd", "cream", "blk", "bas", "brz", "brzb", "brass", "gilt", "verd", "iron", "cel", "cal", "velv", "f.court", "f.flag", "f.nave", "f.black", "g.warm", "g.lamp", "g.dim", "g.off", "scale", "obs", "parch", "mask", "musl", "dam", "blkc", "wood"]
+
+
+static func materials(mats: Object) -> void:
+	var pw := (ZF - ZI - RIB * RW) / (RIB - 1)
+	mats.call("add", "onyx.gate", {"s": "sn_onyx", "lib": "stone.onyx", "size": Vector2(pw, 14.0), "slab": Vector2(pw * 0.5, 2.0), "tile": 4.4, "lamp": Vector4(0, 1.6, 7.5, 1.0),
+		"energy": 1.25, "dark": 0.09, "lit": 1.0, "gi": Color(0.5, 0.32, 0.14), "emit": Color(1.0, 0.60, 0.24), "e": 0.34})
+	mats.call("add", "onyx.crown", {"s": "sn_onyx", "lib": "stone.onyx", "size": Vector2(pw, 14.0), "slab": Vector2(pw * 0.5, 2.0), "tile": 4.4, "lamp": Vector4(0, 7.0, 8.0, 0.6),
+		"energy": 1.1, "dark": 0.08, "lit": 1.0, "gi": Color(0.5, 0.32, 0.14), "emit": Color(1.0, 0.60, 0.24), "e": 0.2})
+	for q: Array in [["alab.off", 0.30, 0.10, Vector3(1.0, 0.76, 0.46)], ["alab.cold", 0.05, 0.6, Vector3(0.62, 0.78, 1.0)]]:
+		mats.call("add", q[0], {"s": "sn_onyx", "lib": "stone.alabaster", "size": Vector2(5.0, 20.4), "slab": Vector2(1.25, 1.7), "tile": 2.4, "lamp": Vector4(0.4, 2.0, 7.0, 1.0), "glow": q[3],
+			"energy": q[1], "dark": q[2], "thick": 0.8, "lit": 1.0, "emit": Color(q[3].x, q[3].y, q[3].z), "e": float(q[1]) * 0.35})
+	mats.call("add", "g.pane", {"s": "sn_glow", "lib": "stone.alabaster", "glow": Vector3(1.0, 0.74, 0.44), "energy": 0.55, "tile": 1.6, "lit": 1.0})
+	mats.call("add", "pale", {"lib": "stone.marble.ashlar", "tile": 3.4, "tint": "e6e2da", "macro_k": 0.6, "rough_mul": 0.95, "calm": 0.35, "sat": 0.6})
+	mats.call("add", "far", {"lib": "stone.marble.ashlar", "tile": 9.0, "tint": "8f959c", "macro_k": 0.6, "calm": 0.6, "sat": 0.3, "cast": false})
+	var gp := ShaderMaterial.new()
+	gp.shader = load("res://sanctum/shaders/sn_plate.gdshader")
+	gp.set_shader_parameter("alb", mats.call("tex", "metal.gilt.leaf", "albedo"))
+	gp.set_shader_parameter("rgh", mats.call("tex", "metal.gilt.leaf", "roughness"))
+	mats.call("add", "gold.plate", {"mat": gp, "gi": Color(0.62, 0.42, 0.14)})
+	var ov := ShaderMaterial.new()
+	ov.shader = load("res://sanctum/shaders/sn_overcast.gdshader")
+	for q: Array in [["low", Vector3(0.30, 0.355, 0.42)], ["high", Vector3(0.275, 0.325, 0.385)], ["glow", Vector3(0.17, 0.165, 0.15)]]:
+		ov.set_shader_parameter(q[0], q[1])
+	mats.call("add", "overcast", {"mat": ov, "gi": Color(0.3, 0.35, 0.4), "cast": false})
+
+
+static func build(z: Node3D) -> void:
+	var k: Kit = z.get("k")
+	z.set_meta("start", [Vector3(0, -0.3, 92.0), 0.0])
+	var sp: Dictionary = (z.get("spec") as Dictionary).duplicate()
+	# under the cloud: a grey haze that thickens with distance and with height
+	sp.merge({"sky": true, "sun": false, "skyc": 0.0, "ambc": Color(0.62, 0.74, 0.92), "ambe": 0.27, "haze": 0.0050, "hazec": Color(0.30, 0.355, 0.42).linear_to_srgb(), "hazeh": 30.0, "hazek": -0.0105, "fog": 1.2, "exp": 1.12, "sea": false}, true)
+	z.set("spec", sp)
+	_front(k, z)
+	_passage(k, z)
+	_atrium(k, z)
+	_portal(k, z)
+	_pool(k, z)
+	_fore(k, z)
+	_beyond(k, z)
+	_dock(k, z)
+	_light(k, z)
+	_uses(k, z)
+	z.call("stores")
+
+
+# ------------------------------------------------------------------ the hexagon
+## corner j of a hexagon standing on the ground, r its radius, its middle as high as the gate's; its lower corners brought to y = 0
+static func hx(r: float, j: int) -> Vector2:
+	var jj := posmod(j, 6)
+	var p := Vector2(cos(jj * PI / 3.0) * r, C + sin(jj * PI / 3.0) * r)
+	if jj == 4 or jj == 5:       # along the lower side from the middle corner to the ground
+		var s := -1.0 if jj == 4 else 1.0
+		return Vector2(s * (r - C / tan(PI / 3.0)), 0.0)
+	return p
+
+
+## a hexagonal hoop standing on the ground, z0 to z1 (z1 the greater), its opening r0, its outside r1
+static func hoop(k: Kit, key: String, r0: float, r1: float, z0: float, z1: float, front := true, back := true, outer := true) -> void:
+	for j: int in [0, 1, 2, 3, 5]:
+		var a := hx(r0, j)
+		var b := hx(r0, j + 1)
+		var c := hx(r1, j + 1)
+		var d := hx(r1, j)
+		if j == 3:
+			b = hx(r0, 4)
+			c = hx(r1, 4)
+		var n := ((a + b) * 0.5 - Vector2(0, C)).normalized()
+		if j in [3, 5]:
+			n = Vector2(-0.8660254 if j == 3 else 0.8660254, -0.5)
+		var V := func(p: Vector2, zz: float) -> Vector3: return Vector3(p.x, p.y, zz)
+		if front:
+			k.quad(key, V.call(a, z1), V.call(b, z1), V.call(c, z1), V.call(d, z1), Vector3.BACK)
+		if back:
+			k.quad(key, V.call(a, z0), V.call(b, z0), V.call(c, z0), V.call(d, z0), Vector3.FORWARD)
+		k.quad(key, V.call(a, z0), V.call(b, z0), V.call(b, z1), V.call(a, z1), Vector3(-n.x, -n.y, 0))
+		if outer:
+			k.quad(key, V.call(d, z0), V.call(c, z0), V.call(c, z1), V.call(d, z1), Vector3(n.x, n.y, 0))
+
+
+## an upright wall at z, x0..x1 by y0..y1, looking along `out` (1: +z), with the gate cut out of it
+static func pierced(k: Kit, key: String, x0: float, x1: float, y0: float, y1: float, r: float, zz: float, out: float) -> void:
+	var hole := PackedVector2Array()
+	for p: Vector2 in [hx(r, 0), hx(r, 1), hx(r, 2), hx(r, 3), hx(r, 4), Vector2(hx(r, 4).x, -2.0), Vector2(hx(r, 5).x, -2.0), hx(r, 5)]:
+		hole.append(Vector2(p.x, -out * p.y))
+	var w := Plan.rect(x0, minf(-out * y0, -out * y1), x1, maxf(-out * y0, -out * y1))
+	k.push(Transform3D(Basis(Vector3.RIGHT, out * PI * 0.5), Vector3(0, 0, zz)))
+	for q: PackedVector2Array in Geometry2D.clip_polygons(w, hole):
+		k.flat(key, q, 0.0)
+	k.pop()
+
+
+# ------------------------------------------------------------------ the podium's face
+static func _front(k: Kit, z: Node3D) -> void:
+	pierced(k, "pale", -20.6, 20.6, FORE, TOP, R, ZF, 1.0)
+	hoop(k, "gilt", R, R + 1.4, ZF - 0.2, ZF + 1.0, true, false)
+	hoop(k, "pale", R + 1.4, R + 3.2, ZF - 0.1, ZF + 0.7, true, false)
+	hoop(k, "pale", R + 3.2, R + 4.0, ZF - 0.1, ZF + 0.42, true, false)
+	hoop(k, "pale", R + 4.0, R + 4.7, ZF - 0.1, ZF + 0.18, true, false)
+	for s: float in [-1.0, 1.0]:
+		k.sol_box(minf(s * 14.0, s * 21.0), FORE, ZI, maxf(s * 14.0, s * 21.0), TOP, ZF + 0.6)
+		k.sol_box(minf(s * 20.0, s * 116.0), FORE, ZF - 2.0, maxf(s * 20.0, s * 116.0), TOP, ZF + 0.1)
+		for i in 6:
+			var x := s * (28.5 + 15.0 * i)
+			k.put(_bay(k, (i * 5 + (2 if s > 0 else 0)) % 3), Transform3D(Basis.IDENTITY, Vector3(x, FORE, ZF)))
+		for i in 7:
+			var x := s * (21.0 + 15.0 * i)
+			k.put(_buttress(k, i == 0), Transform3D(Basis.IDENTITY, Vector3(x, FORE, ZF)))
+			k.sol_box(x - 2.3, FORE, ZF, x + 2.3, 12.0, ZF + 2.9)
+			var keys := ["brz", "iron", "brzb", "brz", "verd", "iron", "brz"]
+			k.put(Parts.bust(k, keys[(i * 3 + (1 if s > 0 else 0)) % 7], false), Transform3D(Basis.from_scale(Vector3.ONE * 5.75), Vector3(x, TOP + 3.1, ZF - 0.4)))
+	# the cornice and the parapet, broken by the buttresses
+	k.sweep("pale", PackedVector2Array([Vector2(-116, ZF), Vector2(116, ZF)]), PackedVector2Array([Vector2(0, -1.5), Vector2(0.35, -1.1), Vector2(0.35, -0.7), Vector2(0.8, -0.3), Vector2(0.8, 0.5), Vector2(0.15, 0.5), Vector2(0.15, 1.5), Vector2(-1.0, 1.5)]), TOP, {"at": Vector2(0, 200)})
+	k.sweep("gilt", PackedVector2Array([Vector2(-116, ZF), Vector2(116, ZF)]), PackedVector2Array([Vector2(0.80, 0.02), Vector2(0.86, 0.02), Vector2(0.86, 0.14), Vector2(0.80, 0.14)]), TOP, {"at": Vector2(0, 200)})
+	# the face over the gate
+	k.prism("pale", Kit.cruci(9.0, 7.0, 3, 0.8, Vector2(0, ZF - 8.0)), TOP, TOP + 3.4)
+	k.prism("gilt", Kit.cruci(9.1, 7.1, 3, 0.8, Vector2(0, ZF - 8.0)), TOP + 3.0, TOP + 3.12, {"bot": true})
+	# (its own plinth sunk in this one: twenty metres from the chin to the crown)
+	z.call("figure", "res://data/statues/eternian/et_head_colossus_crowned_gold.glb", Vector3(0, TOP + 3.4 - 7.0, ZF - 8.0), 0.0, 27.1, {"body": "gold.plate"})
+	# the State's cloth, either side
+	for s: float in [-1.0, 1.0]:
+		k.push(Transform3D(Basis.IDENTITY, Vector3(s * 21.0, TOP - 3.4, ZF + 3.02)))
+		Parts.banner(k, 2.7, 17.0)
+		k.bx("brz", -1.6, 0.0, -0.10, 1.6, 0.16, 0.10, 0.02)
+		k.pop()
+
+
+## a buttress in four setbacks, a pedestal on top for somebody's head
+static func _buttress(k: Kit, big: bool) -> String:
+	var nm := "butt_%d" % int(big)
+	if k.has_part(nm):
+		return nm
+	var p := k.part(nm, 0.0)
+	var y := 0.0
+	for q: Array in [[2.15, 2.8, 3.2, "bas"], [1.95, 2.5, 12.6, "pale"], [1.70, 2.05, 21.5, "pale"], [1.45, 1.55, 28.0, "pale"], [1.70, 1.80, 29.4, "pale"], [1.45, 1.55, 33.0, "pale"]]:
+		p.prism(q[3], Kit.cruci(q[0], q[1], 3, 0.24), y, q[2])
+		y = q[2]
+	for q: Array in [[1.96, 2.51, 12.2], [1.71, 2.06, 21.1], [1.71, 1.81, 29.0]]:
+		p.prism("gilt", Kit.cruci(float(q[0]) + 0.03, float(q[1]) + 0.03, 3, 0.24), q[2], float(q[2]) + 0.10, {"bot": true})
+	if not big:       # a lamp in a bronze cage at a third of its height
+		p.push(Transform3D(Basis.IDENTITY, Vector3(0, 6.6, 2.52)))
+		p.bx("brz", -0.34, 0.0, 0.0, 0.34, 0.12, 0.62, 0.02)
+		p.bx("brz", -0.34, 1.9, 0.0, 0.34, 2.06, 0.62, 0.02)
+		p.bx("g.lamp", -0.21, 0.12, 0.12, 0.21, 1.9, 0.52, 0.0)
+		for x: float in [-0.27, 0.27]:
+			for d: float in [0.08, 0.56]:
+				p.bx("brz", x - 0.035, 0.12, d - 0.035, x + 0.035, 1.9, d + 0.035, 0.0)
+		p.pop()
+	return nm
+
+
+## a bay of offices between two buttresses: a stepped recess, five storeys of bronze and glass in it, somebody's lamp here and there
+static func _bay(k: Kit, v: int) -> String:
+	var nm := "bay_%d" % v
+	if k.has_part(nm):
+		return nm
+	var p := k.part(nm, 0.0)
+	p.wall("pale", Vector2(-7.5, 0), Vector2(7.5, 0), 3.0, 0.0, 30.0, [{"s": 7.5, "w": 7.2, "y": 3.6, "h": 21.6, "head": "step", "n": 4, "rise": 3.2, "shut": true, "fill": "obs", "fill_d": 2.5, "metres": true}], {"at": Vector2(0, 90), "orders": 3, "od": 0.36, "os": 0.42, "sillkey": "bas", "solid": false})
+	p.bx("bas", -7.5, 0.0, 0.0, 7.5, 1.4, 0.42, 0.04, "bnew")
+	p.bx("pale", -7.5, 1.4, 0.0, 7.5, 2.5, 0.22, 0.03, "bnew")
+	for j in 5:
+		var y := 3.6 + 4.2 * j
+		p.bx("brzb", -3.6, y - 0.55, -2.5, 3.6, y + 0.35, -2.20, 0.0, "new")
+		p.bx("verd", -3.6, y - 0.42, -2.20, 3.6, y + 0.22, -2.16, 0.0, "new")
+	for i in 7:
+		var x := -3.6 + 1.2 * i
+		p.bx("brz", x - 0.07, 3.6, -2.5, x + 0.07, 24.2 - 0.5 * absf(i - 3), -2.02, 0.0, "nb")
+	var g := RandomNumberGenerator.new()
+	g.seed = 77 + v * 13
+	for j in 4:
+		for i in 6:
+			if g.randf() < 0.30:
+				var x := -3.6 + 1.2 * i
+				var y := 3.95 + 4.2 * j
+				p.quad("g.pane", Vector3(x + 0.08, y, -2.46), Vector3(x + 1.12, y, -2.46), Vector3(x + 1.12, y + 3.25, -2.46), Vector3(x + 0.08, y + 3.25, -2.46), Vector3.BACK)
+	return nm
+
+
+# ------------------------------------------------------------------ the passage: five ribs, four bays of lamplit onyx
+static func _passage(k: Kit, z: Node3D) -> void:
+	var L := ZF - ZI
+	var pw := (L - RIB * RW) / (RIB - 1)
+	k.flat("f.nave", Plan.rect(-7.6, ZI - 0.4, 7.6, ZF + 0.2), 0.0)
+	k.sol_box(-9.0, -1.2, ZI - 0.6, 9.0, 0.0, ZP)
+	for i in RIB:
+		var z0 := ZI + (pw + RW) * i
+		hoop(k, "ash", R - 0.95, R + 0.1, z0, z0 + RW, true, true, false)
+		hoop(k, "gilt", R - 1.02, R - 0.95, z0 + RW * 0.5 - 0.10, z0 + RW * 0.5 + 0.10, true, true, false)
+		for s: float in [-1.0, 1.0]:      # its foot
+			var x := s * absf(hx(R - 0.95, 5).x)
+			k.bx("blk", minf(x - s * 0.18, x + s * 1.5), 0.0, z0 - 0.06, maxf(x - s * 0.18, x + s * 1.5), 1.0, z0 + RW + 0.06, 0.03, "b")
+	for i in RIB - 1:
+		var z0 := ZI + (pw + RW) * i + RW
+		var z1 := z0 + pw
+		for j: int in [0, 1, 2, 3, 5]:
+			var a := hx(R, j)
+			var b := hx(R, 4 if j == 3 else j + 1)
+			var lo := a if a.y < b.y else b
+			var hi := b if a.y < b.y else a
+			var n := Vector2(0, C) - (a + b) * 0.5
+			n = n.normalized()
+			k.panel("onyx.gate" if j in [3, 5] else "onyx.crown", Vector3(lo.x, lo.y, z0), Vector3(lo.x, lo.y, z1), Vector3(hi.x, hi.y, z1), Vector3(hi.x, hi.y, z0), Vector3(n.x, n.y, 0))
+		# a bronze lattice over it, and the bars at its corners
+		for j: int in [3, 5]:
+			var a := hx(R - 0.10, j if j == 3 else 5)
+			var b := hx(R - 0.10, 4 if j == 3 else 0)
+			for q in 4:
+				var t := 0.2 + 0.2 * q
+				var p := a.lerp(b, t)
+				k.tube("brz", PackedVector3Array([Vector3(p.x, p.y, z0), Vector3(p.x, p.y, z1)]), 0.045, 5)
+			k.tube("brz", PackedVector3Array([Vector3(a.x, a.y, (z0 + z1) * 0.5), Vector3(b.x, b.y, (z0 + z1) * 0.5)]), 0.06, 5)
+		for j: int in [0, 1, 2, 3]:
+			var a := hx(R - 0.06, j)
+			k.tube("brz", PackedVector3Array([Vector3(a.x, a.y, z0), Vector3(a.x, a.y, z1)]), 0.16, 6)
+		if i % 2 == 1:
+			k.put(Parts.pendant(k, 8.5, 0.85, "g.warm"), k.at(Vector3(0, hx(R, 1).y, (z0 + z1) * 0.5)))
+	for s: float in [-1.0, 1.0]:
+		k.sol_hull(PackedVector3Array([Vector3(s * 5.9, 0, ZI), Vector3(s * 13.0, C, ZI), Vector3(s * 16.0, C, ZI), Vector3(s * 16.0, -0.4, ZI), Vector3(s * 5.9, 0, ZF), Vector3(s * 13.0, C, ZF), Vector3(s * 16.0, C, ZF), Vector3(s * 16.0, -0.4, ZF)]))
+
+
+# ------------------------------------------------------------------ the atrium
+static func _atrium(k: Kit, z: Node3D) -> void:
+	var h := Plan.hexagon(34.0)
+	k.flat("f.court", Plan.hexagon(34.6), 0.0)
+	k.sol_floor(Plan.hexagon(36.0), 0.0, 1.2)
+	# the gate's inner face
+	pierced(k, "pale", -17.0, 17.0, 0.0, TOP, R, ZI, -1.0)
+	hoop(k, "gilt", R, R + 1.2, ZI - 0.9, ZI + 0.1, false, true)
+	hoop(k, "pale", R + 1.2, R + 2.4, ZI - 0.6, ZI + 0.1, false, true)
+	for j in 6:
+		var a := h[j]
+		var b := h[(j + 1) % 6]
+		var mid := (a + b) * 0.5
+		var n := -mid.normalized()
+		var t := Transform3D(Basis(Vector3.UP, atan2(n.x, n.y)), Vector3(mid.x, 0, mid.y))
+		if j != 1:
+			for i in 3:
+				if j == 4 and i == 1:
+					continue
+				k.put(_lancet(k, (j + i * 2) % 3, i == 1), t * Transform3D(Basis.IDENTITY, Vector3((i - 1) * 11.3333, 0, 0)))
+			k.push(t)
+			if j == 4:
+				k.sol_box(-17.0, 0.0, -2.0, -6.4, TOP, 0.0)
+				k.sol_box(6.4, 0.0, -2.0, 17.0, TOP, 0.0)
+			else:
+				k.sol_box(-17.0, 0.0, -2.0, 17.0, TOP, 0.0)
+				k.put(Parts.bench(k, 3.0, "bas", "blk"), Transform3D(Basis.IDENTITY, Vector3(-5.67, 0, 1.9)))
+				k.put(Parts.bench(k, 3.0, "bas", "blk"), Transform3D(Basis.IDENTITY, Vector3(5.67, 0, 1.9)))
+			for x: float in [-5.6667, 5.6667]:
+				k.put(_shaft(k), Transform3D(Basis.IDENTITY, Vector3(x, 0, 0)))
+				k.sol_box(x - 0.9, 0.0, 0.0, x + 0.9, 8.0, 1.3)
+			k.pop()
+		# the corner: a cluster of shafts to the parapet, a mast's lamp at its foot
+		var c := a.normalized() * 33.0
+		k.prism("bas", Plan.hexagon(1.9, 0.0, c), 0.0, 2.6)
+		k.prism("pale", Plan.hexagon(1.55, 0.0, c), 2.6, TOP + 0.4)
+		k.prism("gilt", Plan.hexagon(1.60, 0.0, c), 2.6, 2.72, {"bot": true})
+		k.sol_cyl(Vector3(c.x, 0, c.y), 1.8, 8.0)
+		var u := a.normalized()
+		k.put(Parts.lamp(k, "g.warm", 4.6), k.at(Vector3(u.x * 26.5, 0, u.y * 26.5)))
+	k.sweep("pale", h, Kit.prof_string(0.9, 0.55), 26.2, {"closed": true})
+	k.sweep("pale", h, PackedVector2Array([Vector2(0, -1.0), Vector2(0.45, -0.6), Vector2(0.45, 0.0), Vector2(0.9, 0.3), Vector2(0.9, 1.5), Vector2(-0.6, 1.5)]), TOP, {"closed": true})
+	k.sweep("gilt", h, PackedVector2Array([Vector2(0.90, 0.6), Vector2(0.95, 0.6), Vector2(0.95, 0.72), Vector2(0.90, 0.72)]), TOP, {"closed": true})
+
+
+## a third of a side: one great lancet of alabaster in four orders, its bronze, a shut door under the middle one
+static func _lancet(k: Kit, v: int, door: bool) -> String:
+	var nm := "lan_%d_%d" % [v, int(door)]
+	if k.has_part(nm):
+		return nm
+	var p := k.part(nm, 0.0)
+	var W := 5.6667
+	var op := {"s": W, "w": 4.8, "y": 4.4, "h": 19.6, "head": "lancet", "n": 9, "rise": 7.0, "shut": true, "fill": "alab.off" if v != 1 else "alab.cold", "fill_d": 2.1}
+	var ops: Array = [op]
+	if door:
+		ops.append({"s": W, "w": 2.2, "y": 0.0, "h": 2.7, "shut": true, "nosill": true, "fill": "brzb", "fill_d": 0.9, "metres": true})
+	p.wall("pale", Vector2(-W, 0), Vector2(W, 0), 2.4, 0.0, TOP, ops, {"at": Vector2(0, 40), "orders": 3, "od": 0.40, "os": 0.30, "sillkey": "bas", "solid": false})
+	p.push(Transform3D(Basis.IDENTITY, Vector3(0, 0, -1.96)))
+	var o2 := op.duplicate()
+	o2["s"] = 0.0
+	Parts.tracery(p, "brz", o2, 4, 2.8, 0.10, 0.20)
+	Parts.tracery(p, "brz", o2, 8, 1.4, 0.035, 0.07)
+	p.pop()
+	p.bx("bas", -W, 0.0, 0.0, -1.45 if door else W, 1.0, 0.30, 0.03, "bnew")
+	if door:
+		p.bx("bas", 1.45, 0.0, 0.0, W, 1.0, 0.30, 0.03, "bnew")
+		for s: float in [-1.0, 1.0]:
+			p.push(Transform3D(Basis.IDENTITY, Vector3(s * 1.1, 0, -0.86)))
+			Parts.leaf(p, 1.09, 2.7, "brzb", s > 0.0)
+			p.pop()
+		p.bx("pale", -1.9, 3.1, 0.0, 1.9, 3.5, 0.5, 0.03, "n")
+		p.bx("g.lamp", -0.5, 3.0, 0.12, 0.5, 3.1, 0.36, 0.0)
+	return nm
+
+
+static func _shaft(k: Kit) -> String:
+	if k.has_part("shaft"):
+		return "shaft"
+	var p := k.part("shaft", 0.0)
+	p.prism("bas", Kit.cruci(0.95, 1.25, 3, 0.20), 0.0, 2.2, {})
+	p.prism("pale", Kit.cruci(0.78, 1.02, 3, 0.18), 2.2, 25.6, {"top": false})
+	for j in 3:
+		p.prism("pale", Kit.cruci(0.78 + 0.16 * (j + 1), 1.02 + 0.16 * (j + 1), 3, 0.18), 24.0 + 0.6 * j, 24.6 + 0.6 * j, {"bot": true})
+	p.prism("gilt", Kit.cruci(0.80, 1.04, 3, 0.18), 2.2, 2.3, {"bot": true})
+	return "shaft"
+
+
+## the hall's door: a frontispiece three metres out from the wall, the round window of the hall over it, the State's cloth
+static func _portal(k: Kit, z: Node3D) -> void:
+	var zf := -26.4
+	var W := 6.4
+	k.wall("pale", Vector2(-W, zf), Vector2(W, zf), 3.05, 0.0, TOP + 3.6, [{"s": W, "w": 5.0, "y": 0.0, "h": 10.5, "head": "arc", "n": 6, "rise": 2.6, "nosill": true}, {"s": W, "w": 6.0, "y": 14.6, "h": 6.0, "head": "round", "n": 16, "shut": true, "fill": "alab.cold", "fill_d": 2.6}],
+		{"at": Vector2(0, 20), "orders": 3, "od": 0.5, "os": 0.32, "revkey": "pale", "sillkey": "blk"})
+	k.push(Transform3D(Basis.IDENTITY, Vector3(0, 0, zf - 2.4)))
+	Parts.tracery(k, "brz", {"s": 0.0, "w": 6.0, "y": 14.6, "h": 6.0, "head": "round", "n": 16}, 7, 0.86, 0.09, 0.14)
+	k.pop()
+	k.flat("blk", Plan.rect(-2.6, -29.6, 2.6, zf + 0.02), 0.004)
+	for s: float in [-1.0, 1.0]:
+		k.quad("pale", Vector3(s * W, 0, zf), Vector3(s * W, 0, -29.5), Vector3(s * W, TOP + 3.6, -29.5), Vector3(s * W, TOP + 3.6, zf), Vector3(s, 0, 0))
+		k.sol_box(minf(s * 2.5, s * W), 0.0, -29.6, maxf(s * 2.5, s * W), 11.0, zf)
+		k.put(_shaft(k), Transform3D(Basis.IDENTITY, Vector3(s * (W - 0.2), 0, zf - 0.4)))
+		k.sb("bas", minf(s * 3.4, s * 5.4), 0.0, zf - 0.1, maxf(s * 3.4, s * 5.4), 1.0, zf + 0.7, 0.03, "bn")
+		k.push(Transform3D(Basis.IDENTITY, Vector3(s * 9.2, 24.6, -28.2)))
+		Parts.banner(k, 2.4, 15.5)
+		k.bx("brz", -1.4, 0.0, -0.09, 1.4, 0.15, 0.09, 0.02)
+		k.pop()
+		z.call("figure", "res://data/statues/eternian/et_statue_tablet_titanium.glb", Vector3(s * 4.4, 1.0, zf + 0.25), 0.0, 5.2)
+	# its head: three steps and a gilt eye that is shut
+	k.prism("pale", Kit.cruci(W + 0.5, 2.0, 2, 0.4, Vector2(0, zf - 1.6)), TOP + 3.6, TOP + 4.5, {"bot": true})
+	k.prism("pale", Kit.cruci(W - 1.4, 1.6, 2, 0.4, Vector2(0, zf - 1.6)), TOP + 4.5, TOP + 6.0)
+	k.prism("gilt", Kit.cruci(W - 1.3, 1.7, 2, 0.4, Vector2(0, zf - 1.6)), TOP + 4.5, TOP + 4.62, {"bot": true})
+	const KS := preload("res://krator/kscript_plaques.gd")
+	(z.get("mats") as Object).call("add", "sign.gate", {"mat": KS.eternian_plaque_mat(["word", "gate", "open"], "h", "heir"), "gi": Color(0.2, 0.18, 0.12)})
+	k.push(Transform3D(Basis.IDENTITY, Vector3(0, 12.15, zf)))
+	k.bx("brz", -1.75, -0.05, 0.0, 1.75, 1.05, 0.10, 0.02, "n")
+	k.panel("sign.gate", Vector3(-1.6, 0.05, 0.105), Vector3(1.6, 0.05, 0.105), Vector3(1.6, 0.95, 0.105), Vector3(-1.6, 0.95, 0.105), Vector3.BACK)
+	k.pop()
+
+
+## black water to the brim, and the first of the dead standing in it with both hands raised
+static func _pool(k: Kit, z: Node3D) -> void:
+	k.band("bas", Plan.hexagon(10.1), Plan.hexagon(9.0), 0.42)
+	k.prism("bas", Plan.hexagon(10.1), 0.0, 0.42, {"top": false})
+	k.prism("bas", Plan.hexagon(10.5), 0.0, 0.14)
+	var inner := Plan.hexagon(9.0)
+	for j in 6:
+		var a := inner[j]
+		var b := inner[(j + 1) % 6]
+		var n := -((a + b) * 0.5).normalized()
+		k.quad("blk", Vector3(a.x, -0.2, a.y), Vector3(b.x, -0.2, b.y), Vector3(b.x, 0.42, b.y), Vector3(a.x, 0.42, a.y), Vector3(n.x, 0, n.y))
+	k.band("gilt", Plan.hexagon(9.06), Plan.hexagon(9.0), 0.423)
+	k.flat("blk", Plan.hexagon(9.1), 0.03)
+	k.flat("water", Plan.hexagon(9.0), 0.385)
+	k.sol_hull(_drum(10.1, 0.42))
+	k.sol_cyl(Vector3.ZERO, 4.2, 6.0)
+	for q: Array in [[4.1, 0.0, 0.75, "bas"], [3.75, 0.75, 1.9, "blk"]]:
+		k.prism(q[3], Kit.cruci(q[0], q[0], 3, 0.36), q[1], q[2])
+	k.prism("gilt", Kit.cruci(3.78, 3.78, 3, 0.36), 1.72, 1.82, {"bot": true})
+	# (thirteen metres of somebody on a foot that is mostly sunk in these steps)
+	z.call("figure", "res://data/statues/eternian/et_statue_orans_gold.glb", Vector3(0, 2.6 - 3.0, 0), 0.0, 16.0, {"body": "gold.plate"})
+
+
+static func _drum(r: float, h: float) -> PackedVector3Array:
+	var out := PackedVector3Array()
+	for p: Vector2 in Plan.hexagon(r):
+		out.append(Vector3(p.x, 0, p.y))
+		out.append(Vector3(p.x, h, p.y))
+	return out
+
+
+# ------------------------------------------------------------------ the forecourt, and what is behind one in the mist
+static func _fore(k: Kit, z: Node3D) -> void:
+	# the platform before the gate, three steps the width of it
+	k.flat("f.flag", Plan.rect(-34.0, ZF, 34.0, ZP), 0.0)
+	for i in 3:
+		var y := -0.1667 * i
+		var d := 0.42 * i
+		k.quad("bas", Vector3(-34.0 - d, y - 0.1667, ZP + d), Vector3(34.0 + d, y - 0.1667, ZP + d), Vector3(34.0 + d, y, ZP + d), Vector3(-34.0 - d, y, ZP + d), Vector3.BACK)
+		if i < 2:
+			k.flat("bas", Plan.rect(-34.0 - d - 0.42, ZP + d, 34.0 + d + 0.42, ZP + d + 0.42), y - 0.1667)
+		for s: float in [-1.0, 1.0]:
+			k.quad("bas", Vector3(s * (34.0 + d), y - 0.1667, ZP + d), Vector3(s * (34.0 + d), y - 0.1667, ZF), Vector3(s * (34.0 + d), y, ZF), Vector3(s * (34.0 + d), y, ZP + d), Vector3(s, 0, 0))
+			if i < 2:
+				k.flat("bas", Plan.rect(minf(s * (34.0 + d), s * (34.42 + d)), ZF, maxf(s * (34.0 + d), s * (34.42 + d)), ZP + d), y - 0.1667)
+	k.sol_box(-34.0, -1.2, ZF - 0.6, 34.0, 0.0, ZP)
+	k.sol_hull(PackedVector3Array([Vector3(-34, 0, ZP), Vector3(34, 0, ZP), Vector3(-34, FORE, ZP + 1.5), Vector3(34, FORE, ZP + 1.5), Vector3(-34, -1.2, ZP), Vector3(34, -1.2, ZP), Vector3(-34, -1.2, ZP + 1.5), Vector3(34, -1.2, ZP + 1.5)]))
+	k.flat("f.flag", Plan.rect(-150.0, ZF - 0.2, 150.0, 330.0), FORE)
+	k.sol_box(-62.0, FORE - 1.0, ZF - 1.0, 62.0, FORE, 123.0)
+	# the Heirs' way: white stone down the middle that nobody walks on; it has been worn by no one
+	k.flat("cal", Plan.rect(-2.2, ZP + 0.85, 2.2, 330.0), FORE + 0.006)
+	for s: float in [-1.0, 1.0]:
+		k.bx("bas", s * 2.35 - 0.15, FORE, ZP + 0.85, s * 2.35 + 0.15, FORE + 0.10, 330.0, 0.0, "bns")
+		for i in 9:
+			var zz := 60.0 + 15.0 * i
+			k.put(_mast(k), Transform3D(Basis.IDENTITY, Vector3(s * 11.0, FORE, zz)))
+			if zz < 128.0:
+				k.sol_box(s * 11.0 - 0.9, FORE, zz - 0.9, s * 11.0 + 0.9, 6.0, zz + 0.9)
+		for i in 5:
+			k.put(Parts.bench(k, 3.0, "bas", "blk"), k.at(Vector3(s * 16.5, FORE, 67.5 + 15.0 * i), s * PI * -0.5))
+	_parapet(k)
+
+
+## the forecourt's own edge: a parapet of pale stone in steps, a pier every seven and a half metres, a lantern on every other one; behind
+## one, across the white way, the grille that is let down when a procession has gone in
+static func _parapet(k: Kit) -> void:
+	var X := 60.0
+	var Z := 121.0
+	var p := k.part("parapet", 0.0)
+	p.bx("bas", -3.75, 0.0, -0.42, 3.75, 0.22, 0.42, 0.02, "bew")
+	p.bx("pale", -3.75, 0.22, -0.26, 3.75, 0.98, 0.26, 0.0, "tbew")
+	for s: float in [-1.0, 1.0]:
+		for x: float in [-1.75, 1.75]:
+			p.bx("ash", x - 1.35, 0.34, minf(s * 0.26, s * 0.30), x + 1.35, 0.86, maxf(s * 0.26, s * 0.30), 0.012, "s" if s < 0.0 else "n")
+	p.bx("bas", -3.75, 0.98, -0.34, 3.75, 1.08, 0.34, 0.02, "ew")
+	p.bx("pale", -3.75, 1.08, -0.25, 3.75, 1.18, 0.25, 0.02, "bew")
+	p.sol_box(-3.75, 0.0, -0.34, 3.75, 2.4, 0.34)
+	var q := k.part("parapier", 0.0)
+	q.prism("bas", Kit.cruci(0.62, 0.62, 3, 0.11), 0.0, 0.34)
+	q.prism("pale", Kit.cruci(0.46, 0.46, 3, 0.09), 0.34, 1.42)
+	q.prism("bas", Kit.cruci(0.56, 0.56, 3, 0.10), 1.42, 1.56, {"bot": true})
+	q.taper("pale", Kit.cruci(0.44, 0.44, 3, 0.09), 1.56, Kit.cruci(0.20, 0.20, 3, 0.04), 1.86)
+	q.sol_box(-0.5, 0.0, -0.5, 0.5, 2.4, 0.5)
+	var t := k.part("paralamp", 0.0)
+	t.prism("brz", Plan.hexagon(0.20), 1.86, 1.94, {"bot": true})
+	t.prism("g.lamp", Plan.hexagon(0.15), 1.94, 2.36, {})
+	for j in 6:
+		t.prism("brz", Plan.hexagon(0.022, 0.0, Vector2(cos(j * PI / 3.0), sin(j * PI / 3.0)) * 0.18), 1.94, 2.36, {})
+	for r: Array in [[0.25, 2.36, 2.42], [0.17, 2.42, 2.54], [0.08, 2.54, 2.72]]:
+		t.prism("verd", Plan.hexagon(r[0]), r[1], r[2], {"bot": true})
+	var post := func(x: float, zz: float, lit: bool) -> void:
+		k.put("parapier", Transform3D(Basis.IDENTITY, Vector3(x, FORE, zz)))
+		if lit:
+			k.put("paralamp", Transform3D(Basis.IDENTITY, Vector3(x, FORE, zz)))
+	for s: float in [-1.0, 1.0]:
+		for i in 10:
+			k.put("parapet", k.at(Vector3(s * X, FORE, Z - 3.75 - 7.5 * i), PI * 0.5))
+			post.call(s * X, Z - 7.5 * i, i % 2 == 0)
+		for i in 7:
+			k.put("parapet", k.at(Vector3(s * (X - 3.75 - 7.5 * i), FORE, Z), 0.0))
+			if i > 0:
+				post.call(s * (X - 7.5 * i), Z, i % 2 == 0)
+		k.sb("pale", minf(s * 7.5, s * 3.6), FORE, Z - 0.26, maxf(s * 7.5, s * 3.6), FORE + 1.18, Z + 0.26, 0.02, "b")
+		k.bx("bas", minf(s * 7.5, s * 3.6), FORE + 0.98, Z - 0.34, maxf(s * 7.5, s * 3.6), FORE + 1.08, Z + 0.34, 0.02, "")
+		post.call(s * 7.5, Z, false)
+		# the grille's two posts
+		k.prism("bas", Kit.cruci(0.85, 0.85, 3, 0.16, Vector2(s * 3.2, Z)), FORE, FORE + 0.5)
+		k.prism("pale", Kit.cruci(0.62, 0.62, 3, 0.12, Vector2(s * 3.2, Z)), FORE + 0.5, FORE + 4.2)
+		k.prism("bas", Kit.cruci(0.80, 0.80, 3, 0.15, Vector2(s * 3.2, Z)), FORE + 4.2, FORE + 4.5, {"bot": true})
+		k.taper("verd", Kit.cruci(0.62, 0.62, 3, 0.12, Vector2(s * 3.2, Z)), FORE + 4.5, Kit.cruci(0.2, 0.2, 3, 0.04, Vector2(s * 3.2, Z)), FORE + 5.3)
+		k.sol_box(s * 3.2 - 0.7, FORE, Z - 0.7, s * 3.2 + 0.7, FORE + 4.5, Z + 0.7)
+	for j in 17:
+		k.bx("brz", -2.5 + 0.3125 * j - 0.018, FORE + 0.06, Z - 0.018, -2.5 + 0.3125 * j + 0.018, FORE + (3.0 + 0.55 * floorf(4.0 - absf(j - 8) * 0.5) * 0.25), Z + 0.018, 0.0, "b")
+	for y: float in [0.18, 1.35, 2.75]:
+		k.bx("brass", -2.6, FORE + y, Z - 0.035, 2.6, FORE + y + 0.07, Z + 0.035, 0.0, "")
+	k.sol_box(-2.6, FORE, Z - 0.1, 2.6, FORE + 3.4, Z + 0.1)
+
+
+## a lamp standard twelve metres high: a stepped foot, a bronze stem, a lantern like a small building
+static func _mast(k: Kit) -> String:
+	if k.has_part("mast"):
+		return "mast"
+	var p := k.part("mast", 0.0)
+	p.prism("bas", Kit.cruci(0.85, 0.85, 3, 0.16), 0.0, 0.5)
+	p.prism("bas", Kit.cruci(0.62, 0.62, 3, 0.12), 0.5, 1.5)
+	p.taper("brz", Plan.hexagon(0.30), 1.5, Plan.hexagon(0.17), 9.0, {})
+	for y: float in [1.5, 4.0, 6.5, 8.9]:
+		p.prism("brass", Plan.hexagon(0.36 - 0.016 * y), y, y + 0.14, {"bot": true})
+	p.prism("brz", Plan.hexagon(0.62), 9.0, 9.16, {"bot": true})
+	p.prism("g.lamp", Plan.hexagon(0.44), 9.16, 10.9, {})
+	for j in 6:
+		var a := j * PI / 3.0
+		p.prism("brz", Plan.hexagon(0.05, 0.0, Vector2(cos(a), sin(a)) * 0.52), 9.16, 10.9, {})
+	for q: Array in [[0.72, 10.9, 11.05], [0.52, 11.05, 11.35], [0.32, 11.35, 11.65], [0.12, 11.65, 12.3]]:
+		p.prism("verd", Plan.hexagon(q[0]), q[1], q[2], {"bot": true})
+	return "mast"
+
+
+## the court city's own gate, two hundred metres off, and its walls: shapes in the mist
+static func _beyond(k: Kit, z: Node3D) -> void:
+	var zz := 232.0
+	for s: float in [-1.0, 1.0]:
+		k.bx("far", minf(s * 9.0, s * 150.0), FORE, zz, maxf(s * 9.0, s * 150.0), 13.0, zz + 8.0, 0.0, "bs")
+		k.bx("far", minf(s * 9.0, s * 150.0), 13.0, zz - 0.8, maxf(s * 9.0, s * 150.0), 14.4, zz + 8.0, 0.0, "s")
+		for q: Array in [[58.0, 9.0, 26.0], [128.0, 7.0, 21.0]]:
+			_tower(k, Vector2(s * float(q[0]), zz + 4.0), q[1], q[2])
+		k.bx("far", minf(s * 118.0, s * 126.0), FORE, 40.0, maxf(s * 118.0, s * 126.0), 11.0, zz, 0.0, "bs")
+	k.bx("far", -9.0, 11.0, zz, 9.0, 14.4, zz + 8.0, 0.0, "s")
+	_tower(k, Vector2(0, zz + 4.0), 22.0, 34.0)
+	var mi := MeshInstance3D.new()
+	var sm := SphereMesh.new()
+	sm.radius = 1.0
+	sm.height = 2.0
+	sm.radial_segments = 48
+	sm.rings = 24
+	mi.mesh = sm
+	mi.name = "Lid"
+	mi.material_override = (z.get("mats") as Object).call("mat", "overcast")
+	mi.scale = Vector3.ONE * 3000.0
+	mi.position = Vector3(0, -20, 0)
+	mi.layers = z.call("layers")
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	z.add_child(mi)
+
+
+static func _tower(k: Kit, c: Vector2, w: float, h: float) -> void:
+	k.prism("far", Kit.cruci(w, 6.0, 2, 1.0, c), FORE, h * 0.55)
+	var y := h * 0.55
+	for i in 3:
+		var f := 1.0 - 0.24 * i
+		k.taper("far", Kit.cruci(w * f + 2.4, 6.0 * f + 2.4, 2, 1.0, c), y, Kit.cruci(w * f - 0.6, 6.0 * f - 0.6, 2, 1.0, c), y + h * 0.085, {"bot": true, "top": true})
+		k.prism("far", Kit.cruci(w * f - 1.8, 6.0 * f - 1.8, 2, 0.7, c), y + h * 0.085, y + h * 0.155, {"top": false})
+		y += h * 0.15
+
+
+# ------------------------------------------------------------------ the porters' stone
+static func _dock(k: Kit, z: Node3D) -> void:
+	k.push(Transform3D(Basis.IDENTITY, Vector3(10.6, 0, -16.2)))
+	k.sb("bas", -1.3, 0.0, -2.4, 1.3, 0.62, 2.4, 0.05, "b")
+	k.bx("blk", -1.4, 0.62, -2.5, 1.4, 0.72, 2.5, 0.02)
+	k.pop()
+	k.put(Parts.lamp(k, "g.warm", 3.2), k.at(Vector3(12.9, 0, -13.2)))
+
+
+# ------------------------------------------------------------------ the light
+static func _light(k: Kit, z: Node3D) -> void:
+	var day := Color(0.72, 0.84, 1.0)
+	var warm := Color(1.0, 0.76, 0.46)
+	# the sky over the court, and over the forecourt: two great soft panels
+	z.call("area", Vector3(0, TOP + 9.0, 0), Vector3(0, -1, 0.0), 54.0, 54.0, day, 0.0058, 60.0, {"shadow": true, "fog": 0.5, "spec": 0.4, "att": 0.6, "name": "Sky"})
+	z.call("area", Vector3(0, 66.0, ZF + 62.0), Vector3(0, -0.80, -0.60), 130.0, 90.0, day, 0.0037, 150.0, {"shadow": true, "fog": 0.3, "spec": 0.4, "att": 0.4, "name": "SkyOut"})
+	var L := ZF - ZI
+	var pw := (L - RIB * RW) / (RIB - 1)
+	for i in RIB - 1:
+		var zc := ZI + (pw + RW) * i + RW + pw * 0.5
+		for s: float in [-1.0, 1.0]:
+			z.call("omni", Vector3(s * 7.4, 2.6, zc), warm, 0.75, 13.0, {"att": 0.9, "fog": 0.9, "spec": 0.4, "far": 150.0})
+		z.call("omni", Vector3(0, 19.0, zc), warm, 0.55, 15.0, {"att": 0.8, "fog": 0.6, "spec": 0.2, "far": 150.0})
+	for s: float in [-1.0, 1.0]:
+		z.call("omni", Vector3(s * 9.0, 7.0, ZF + 6.0), warm, 1.6, 20.0, {"att": 1.0, "fog": 0.6, "spec": 0.3, "far": 160.0})
+		z.call("spot", Vector3(s * 9.0, TOP + 2.2, ZF + 7.0), Vector3(0, TOP + 14.0, ZF - 6.0), warm, 6.0, 40.0, 34.0, {"att": 0.8, "fog": 0.8, "spec": 1.0, "name": "OnTheFace%d" % int(s)})
+		for i in 5:
+			z.call("omni", Vector3(s * 11.0, 9.6, 60.0 + 15.0 * i), warm, 1.6, 15.0, {"att": 1.0, "fog": 2.2, "spec": 0.5, "far": 130.0})
+		for i in 4:
+			z.call("omni", Vector3(s * (36.0 + 15.0 * i), 7.4, ZF + 3.6), warm, 1.2, 10.0, {"att": 1.1, "fog": 1.2, "spec": 0.3, "far": 130.0})
+	for j in 6:
+		var a := j * PI / 3.0
+		z.call("omni", Vector3(cos(a) * 26.5, 4.3, sin(a) * 26.5), warm, 1.3, 11.0, {"att": 1.0, "fog": 1.4, "spec": 0.5, "far": 120.0})
+	# the statue's own: from the water's edge, up
+	for s: float in [-1.0, 1.0]:
+		z.call("spot", Vector3(s * 6.4, 0.7, 6.4), Vector3(0, 10.0, 0), Color(1.0, 0.84, 0.58), 5.5, 22.0, 30.0, {"att": 0.7, "fog": 0.5, "spec": 1.2, "shadow": true, "size": 0.2, "name": "OnTheDead%d" % int(s)})
+	z.call("omni", Vector3(0, 6.0, -23.6), warm, 1.3, 10.0, {"att": 0.9, "fog": 0.8, "spec": 0.4})
+	z.call("bounce", Vector3(0, 14.0, 12.0), Vector3(72.0, 34.0, 96.0), {"interior": false, "energy": 0.8, "prop": 0.5})
+	z.call("probe", Vector3(0, 14.0, 0), Vector3(66.0, 34.0, 60.0), {"off": Vector3(0, -11.0, 15.0), "interior": false, "far": 200.0, "box": true, "shadow": false})
+	z.call("probe", Vector3(0, 12.0, (ZF + ZI) * 0.5), Vector3(30.0, 27.0, L), {"off": Vector3(0, -8.0, 0), "far": 120.0, "blend": 1.5})
+	z.call("probe", Vector3(0, 16.0, 88.0), Vector3(130.0, 40.0, 84.0), {"off": Vector3(0, -12.0, -6.0), "interior": false, "far": 260.0, "blend": 6.0})
+	# mist on the ground, outside and in the court
+	for q: Array in [[Vector3(0, 2.6, 92.0), Vector3(150.0, 7.0, 100.0), 0.085], [Vector3(0, 1.9, 0.0), Vector3(60.0, 4.2, 56.0), 0.060]]:
+		var f := FogVolume.new()
+		f.size = q[1]
+		f.position = q[0]
+		f.layers = z.call("layers")
+		var m := ShaderMaterial.new()
+		m.shader = load("res://sanctum/shaders/sn_mist.gdshader")
+		m.set_shader_parameter("dens", q[2])
+		f.material = m
+		z.add_child(f)
+	z.call("dust", Vector3(0, 9.0, 0), Vector3(40.0, 18.0, 40.0), 260, Color(0.90, 0.95, 1.0), 0.014)
+
+
+# ------------------------------------------------------------------ who is here
+static func _uses(k: Kit, z: Node3D) -> void:
+	var host: Node = z.get("host")
+	for s: float in [-1.0, 1.0]:      # the two at the gate: they have not turned their heads in anyone's lifetime
+		Servant.stand(z, Servant.steward(z, "Warden%d" % int(s), k.at(Vector3(s * 4.6, 0, ZF + 1.7), PI - s * 0.12), {"cloth": "blkc", "sash": "dam", "glow": "g.warm", "s": 1.12}))
+	z.call("use", Vector3(0, 1.0, ZP + 4.0), "Step off the white stone", func(_c: Dictionary) -> bool:
+		host.call("toast", "The Heirs' way", "It runs straight to the gate from the far side of the city, four metres wide, and it has no wear in it at all.", 8.0)
+		return true, {"sub": "Nobody has said anything. Nobody needs to", "reach": 3.0})
+	z.call("use", Vector3(0, 1.2, 10.6), "Bow", func(_c: Dictionary) -> bool:
+		host.call("bow")
+		host.call("toast", "The Gatekeeper", "The hands are up, the palms are out, the eyes are shut. It means welcome. It is also how one stops a cart.", 9.0)
+		return true, {"sub": "Thirteen metres of gold leaf, in black water", "reach": 3.4})
+	z.call("use", Vector3(9.0, 0.9, -16.2), "Look at the bales", func(_c: Dictionary) -> bool:
+		host.call("toast", "This morning's", "Paper going in. Under your hand it is still cold from the canal. Nobody here has seen any come out.", 8.0)
+		return true, {"sub": "The porters set down here and go no farther", "reach": 2.8})

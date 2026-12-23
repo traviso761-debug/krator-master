@@ -260,6 +260,27 @@ static func bust(k: Kit, key := "brz", veil := false) -> String:
 	return nm
 
 
+## a resident's figure cut in stone or cast (sn_person.gd's, every cloth and the face in one key): 1.8 m, facing +z
+static func statue(k: Kit, kind: String, pose: String, key: String, v := 0, lod := 0) -> String:
+	var nm := "statue_%s_%s_%s_%d_%d" % [kind, pose, key, v, lod]
+	if k.has_part(nm):
+		return nm
+	var p := k.part(nm, 85.0)
+	var q: RefCounted = (load("res://sanctum/sn_person.gd") as Script).call("build", kind, pose, v, lod)
+	var bufs: Dictionary = (q.get("k") as RefCounted).get("bufs")
+	var to: Variant = p.buf(key)
+	for mk: String in bufs:
+		var b: Variant = bufs[mk]
+		var base: int = to.v.size()
+		to.v.append_array(b.v)
+		to.n.append_array(b.n)
+		to.t.append_array(b.t)
+		to.u.append_array(b.u)
+		for i: int in b.i:
+			to.i.append(base + i)
+	return nm
+
+
 # ------------------------------------------------------------------ doors and grids
 ## one bronze leaf w by h, 0.09 thick, its foot at 0, hinged at x = 0 and running to +x: stepped panels, a grid of studs, a bar to pull
 static func leaf(k: Kit, w: float, h: float, key := "brz", mirror := false) -> void:
@@ -431,6 +452,19 @@ static func desk(k: Kit, v := 0) -> String:
 
 # ------------------------------------------------------------------ cloth
 ## a hanging cloth w by h from its top edge at the origin, facing +z: folds, a little fuller at the foot
+## a robe on a hook: the hook at y 2.05, the hem a hand off the floor
+static func cape(k: Kit, key := "blkc") -> String:
+	var nm := "cape_" + key
+	if k.has_part(nm):
+		return nm
+	var p := k.part(nm, 60.0)
+	p.push(Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(0, 1.88, 0)))
+	curtain(p, key, 0.52, 1.55, 4, 0.055, 0.7)
+	p.pop()
+	p.tube("brass", PackedVector3Array([Vector3(0, 2.05, 0), Vector3(0, 1.9, 0)]), 0.008, 5)
+	return nm
+
+
 static func curtain(p: Kit, key: String, w: float, h: float, folds := 5, amp := 0.07, seed := 1.0, from_hem := false) -> void:
 	var rows: Array = []
 	var nx := folds * 6
@@ -499,8 +533,8 @@ static func card(p: Kit, key: String, c: Vector3, d: Vector3, side: Vector3, w: 
 
 
 ## a tree h high, its crown r across: a trunk that forks, limbs, sprigs of leaf cards at their ends. v: which one
-static func tree(k: Kit, leaf: String, h := 6.0, r := 2.4, v := 0, size := 0.75) -> String:
-	var nm := "tree_%s_%d_%d" % [leaf.replace(".", ""), int(h * 10), v]
+static func tree(k: Kit, leaf: String, h := 6.0, r := 2.4, v := 0, size := 0.75, fill := 1.0) -> String:
+	var nm := "tree_%s_%d_%d" % [leaf.replace(".", ""), int(h * 10), v] + ("" if fill >= 1.0 else "_f%d" % int(fill * 100.0))
 	if k.has_part(nm):
 		return nm
 	var p := k.part(nm, 0.0)
@@ -539,6 +573,8 @@ static func tree(k: Kit, leaf: String, h := 6.0, r := 2.4, v := 0, size := 0.75)
 				var side := d.cross(Vector3.UP if absf(d.y) < 0.9 else Vector3.RIGHT).rotated(d, g.randf_range(-0.9, 0.9))
 				var lit := ((c - cen).normalized() * 0.8 + Vector3.UP * 0.55 + d * 0.3).normalized()
 				var s := size * g.randf_range(0.75, 1.3)
+				if fill < 1.0 and g.randf() > fill:      # (a tree that has dropped most of it)
+					continue
 				card(p, leaf, c, d, side, s, s, lit)
 	p.sol_cyl(Vector3.ZERO, tk * 1.6, h * 0.5)
 	return nm

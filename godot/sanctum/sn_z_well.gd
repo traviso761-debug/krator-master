@@ -21,7 +21,7 @@ const CORES := [0, 2, 5]      # the faces with a core of cars behind them (sn_si
 const FACES := [30.0, 90.0, 150.0, 210.0, 270.0, 330.0]    # 1: the Roll; 3: the N prow's way; 4: the valley; 5: the Refuge
 const LIFT_A := -2.0943951    # the cage's corner: between the faces 3 and 4
 const LIFT_R := 25.9
-const STOPS := [[75.0, "the Hanging Farms", -1], [105.0, "the Refuge", 1], [135.0, "the Forum", -1], [255.0, "the Gold Houses", 1], [285.0, "the Ancestors' Gallery", 1], [315.0, "the Long Quiet", 1], [345.0, "the Lantern", -1]]
+const STOPS := [[75.0, "the Hanging Farms", -1], [105.0, "the Refuge", 1], [135.0, "the Forum", -1], [255.0, "the Gold Houses", 1], [285.0, "the Ancestors' Gallery", 1], [315.0, "the Long Quiet", 1], [345.0, "the Lantern", 1]]
 const KEYS := ["cream", "ash", "ashd", "sand", "dark", "blk", "bas", "brz", "brzb", "brass", "gilt", "iron", "verd", "scale", "anc", "ancd", "cer", "cel", "neph", "dam", "velv", "musl", "wood", "carve", "alab", "obs", "cal",
 	"f.pale", "f.ring", "f.check", "f.flag", "f.black", "f.cer", "f.loz", "g.warm", "g.white", "g.cyan", "g.dim", "g.neph", "g.day", "soil", "moss", "bark", "parch", "rug",
 	"l.ginkgo", "l.willow", "l.fern", "l.frond", "l.palm", "l.greens", "l.tea", "l.grain", "l.vine0", "l.vine1", "l.vine4", "l.lotus"]
@@ -146,7 +146,7 @@ static func _walls(k: Kit) -> void:
 	# the works: an iron frame, tanks behind it, green gauges
 	var w := k.part("st_wrk", 0.0)
 	w.quad("dark", Vector3(-15.73, 0, -3), Vector3(15.73, 0, -3), Vector3(15.73, 5, -3), Vector3(-15.73, 5, -3), Vector3.BACK)
-	w.bx("conc" if false else "ashd", -14, -0.4, -3.0, 14, 0.0, 0.2, 0.0, "nwe")
+	w.bx("ashd", -14, -0.4, -3.0, 14, 0.0, 0.2, 0.0, "nwe")
 	for j in 8:
 		var x := -14.0 + 4.0 * j
 		w.bx("iron", maxf(x - 0.18, -14.0), 0.0, -0.4, minf(x + 0.18, 14.0), 4.6, 0.0, 0.0, "tb")
@@ -653,7 +653,7 @@ static func _sunfall(k: Kit) -> void:
 				k.put("sunleaf", Transform3D(Basis(Vector3.UP, atan2(-c.x, -c.z) + g.randf_range(-0.8, 0.8)) * Basis(Vector3.RIGHT, g.randf_range(-0.12, 0.35)), c))
 	for j in 6:      # the wires
 		var a := TAU * j / 6.0 + PI / 6.0
-		var pts := PackedVector3Array([Vector3(cos(a) * 12.6, TOP + 4.0, sin(a) * 12.6)])
+		var pts := PackedVector3Array([Vector3(cos(a) * 12.6, TOP + 22.0, sin(a) * 12.6)])
 		for q: Array in rings():
 			pts.append(Vector3(cos(a), 0, sin(a)) * float(q[1]) * 0.866 + Vector3(0, q[0], 0))
 		k.tube("brz", pts, 0.028, 5)

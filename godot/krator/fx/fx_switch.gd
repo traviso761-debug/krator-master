@@ -24,6 +24,7 @@ const NAMES := {
 	"dissolve": "KDissolve: a teleporter's user forms out of the air where it lands (krator/party/kparty_combat.gd blink)",
 	"shield": "KShield: the shield arm's bubble, rippling where it is struck (krator/combat/kcombat_fx.gd shield)",
 	"steam": "KSteamPlume over the cauldron and steam-kiln hero stations (krator/hero_station_rig.gd)",
+	"sn_sound": "the Sanctum's own sound: its rooms' echoes, beds, doors, steps (sanctum/sn_audio.gd)",
 }
 
 static var _off = null   # name -> true, read from the command line once

@@ -1,0 +1,297 @@
+extends RefCounted
+## WHERE A PERSON CAN GET TO: the floors of a built place, flooded from where one comes in, by the same physics that will carry the
+## walker (CharacterBody3D) through it. It answers what a drawing cannot, for any interior one can walk:
+##   can every room, every prompt, every resident's spot be walked to?                  flood(), near()
+##   is there an edge that nobody guards, and how far does one fall from it?            drops
+##   does the floor run out of the building, through a wall that was never closed?      leaks (give `inside`)
+##   does anybody's way go through a wall, a desk or a statue?                          sweep(), stands()
+##   what is the way from here to there, for a test that walks it with a real body?     path()
+## Things that move (AnimatableBody3D: doors, gates, a lift's cage) go in `skip`: a door is taken as open, and the far end of a lift or a
+## closed car is given to flood() as one more place to start from. It reads the space directly: call it from _physics_process.
+##
+##   var a := preload("res://krator/walk_audit.gd").new()
+##   a.setup(root.get_world_3d().direct_space_state)
+##   a.skip_moving(root)
+##   a.flood([start])                       (about 60,000 cells of half a metre in five seconds)
+##   for d: Dictionary in a.gathered(a.drops, 2.0): print(d)
+##
+## Used by tests/sanctum_walk_test.gd.
+
+const D4: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
+const FLAT := 0.12          # a step a capsule of 0.36 m gets up by itself; anything higher has to be a ramp
+const FALL := 1.2           # a drop from here on is one that hurts
+
+var space: PhysicsDirectSpaceState3D = null
+var step := 0.5
+var r := 0.36
+var h := 1.74
+var lift := 0.36            # the body is tried from this height over the floor: what is lower is a step or a kerb, and the floor's affair
+var skip: Array[RID] = []
+var inside := Callable()    # (Vector3) -> bool: is this point in the plan. A floor that is not is a leak, and is not followed
+var pos := PackedVector3Array()
+var leaks: Array = []       # {p}
+var drops: Array = []       # {p, fall}: fall INF where there is nothing under it
+var star := AStar3D.new()
+var asked := 0
+var _at := {}               # Vector2i -> PackedInt32Array of the cells one above the other
+var _no := {}               # Vector2i -> PackedFloat32Array of the heights a body does not fit at
+var _ray := PhysicsRayQueryParameters3D.new()
+var _body := PhysicsShapeQueryParameters3D.new()
+var _cap := CapsuleShape3D.new()
+
+
+func setup(s: PhysicsDirectSpaceState3D, o := {}) -> void:
+	space = s
+	step = o.get("step", step)
+	r = o.get("r", r)
+	h = o.get("h", h)
+	_cap.radius = r
+	_cap.height = h - lift
+	_body.shape = _cap
+	_body.margin = 0.0
+
+
+## the bodies that move, and the walker
+func skip_moving(n: Node) -> void:
+	for q: Node in n.find_children("*", "AnimatableBody3D", true, false):
+		skip.append((q as CollisionObject3D).get_rid())
+	for q: Node in n.find_children("*", "CharacterBody3D", true, false):
+		skip.append((q as CollisionObject3D).get_rid())
+	_ray.exclude = skip
+	_body.exclude = skip
+
+
+## the floor under (x, z) between y + up and y - down: {} or {y, n}
+func floor_at(x: float, z: float, y: float, up := 0.9, down := 0.76) -> Dictionary:
+	_ray.from = Vector3(x, y + up, z)
+	_ray.to = Vector3(x, y - down, z)
+	asked += 1
+	var q := space.intersect_ray(_ray)
+	return {} if q.is_empty() else {"y": (q["position"] as Vector3).y, "n": (q["normal"] as Vector3).y}
+
+
+func fits(p: Vector3) -> bool:
+	_body.transform = Transform3D(Basis.IDENTITY, p + Vector3(0, (lift + h) * 0.5, 0))
+	asked += 1
+	return space.intersect_shape(_body, 1).is_empty()
+
+
+func _find(c: Vector2i, y: float, dy := 0.7) -> int:
+	if _at.has(c):
+		for i: int in (_at[c] as PackedInt32Array):
+			if absf(pos[i].y - y) < dy:
+				return i
+	return -1
+
+
+func _add(c: Vector2i, y: float) -> int:
+	var i := pos.size()
+	var p := Vector3(c.x * step, y, c.y * step)
+	pos.append(p)
+	var l: PackedInt32Array = _at.get(c, PackedInt32Array())
+	l.append(i)
+	_at[c] = l
+	star.add_point(i, p)
+	return i
+
+
+## can one walk from height a at one cell to height b at the next (their middles x0,z0 and x1,z1)
+func _goes(x0: float, z0: float, a: float, na: float, x1: float, z1: float, b: float, nb: float) -> bool:
+	var dy := absf(b - a)
+	if dy <= FLAT:
+		return true
+	if dy > step * 1.28 + 0.06:
+		return false
+	if na < 0.995 or nb < 0.995:
+		return true
+	var m := floor_at((x0 + x1) * 0.5, (z0 + z1) * 0.5, maxf(a, b), 0.5, 0.9)
+	return not m.is_empty() and float(m["n"]) < 0.995
+
+
+## everything that can be walked to from the seeds and from what was flooded before
+func flood(seeds: Array, limit := 600000) -> int:
+	var q := PackedInt32Array()
+	var before := pos.size()
+	for s: Vector3 in seeds:
+		var best := -1
+		for ring in 4:
+			for dx in range(-ring, ring + 1):
+				for dz in range(-ring, ring + 1):
+					if best >= 0 or maxi(absi(dx), absi(dz)) != ring:
+						continue
+					var c := Vector2i(roundi(s.x / step) + dx, roundi(s.z / step) + dz)
+					var f := floor_at(c.x * step, c.y * step, s.y, 0.9, 1.2)
+					if f.is_empty() or _find(c, f["y"]) >= 0 or not fits(Vector3(c.x * step, f["y"], c.y * step)):
+						continue
+					best = _add(c, f["y"])
+		if best >= 0:
+			q.append(best)
+	var i := 0
+	while i < q.size() and pos.size() < limit:
+		var a := q[i]
+		i += 1
+		var p := pos[a]
+		var c := Vector2i(roundi(p.x / step), roundi(p.z / step))
+		var na := -1.0
+		for d: Vector2i in D4:
+			var n := c + d
+			var x := n.x * step
+			var z := n.y * step
+			var b := _find(n, p.y)
+			if b >= 0 and absf(pos[b].y - p.y) <= FLAT:
+				star.connect_points(a, b)
+				continue
+			if b < 0 and _blocked(n, p.y):
+				continue
+			var f := floor_at(x, z, p.y)
+			if f.is_empty():
+				_edge(p, Vector3(x, p.y, z), n)
+				continue
+			if na < 0.0:
+				var g := floor_at(p.x, p.z, p.y, 0.3, 0.3)
+				na = 1.0 if g.is_empty() else float(g["n"])
+			if not _goes(p.x, p.z, p.y, na, x, z, f["y"], f["n"]):
+				continue
+			if b >= 0 and absf(pos[b].y - float(f["y"])) < 0.05:
+				star.connect_points(a, b)
+				continue
+			var w := Vector3(x, f["y"], z)
+			if not fits(w):
+				_block(n, p.y)
+				continue
+			if inside.is_valid() and not bool(inside.call(w)):
+				leaks.append({"p": w})
+				_block(n, p.y)
+				continue
+			var e := _add(n, f["y"])
+			star.connect_points(a, e)
+			q.append(e)
+	return pos.size() - before
+
+
+func _blocked(c: Vector2i, y: float) -> bool:
+	if _no.has(c):
+		for q: float in (_no[c] as PackedFloat32Array):
+			if absf(q - y) < 0.06:
+				return true
+	return false
+
+
+func _block(c: Vector2i, y: float) -> void:
+	var l: PackedFloat32Array = _no.get(c, PackedFloat32Array())
+	l.append(y)
+	_no[c] = l
+
+
+## no floor on the next cell: is there a rail, or does one fall
+func _edge(p: Vector3, to: Vector3, n: Vector2i) -> void:
+	_block(n, p.y)
+	if not fits(to) or not fits((p + to) * 0.5):
+		return
+	_ray.from = to + Vector3(0, 0.5, 0)
+	_ray.to = to - Vector3(0, 400.0, 0)
+	var q := space.intersect_ray(_ray)
+	var fall := INF if q.is_empty() else p.y - (q["position"] as Vector3).y
+	if fall > FALL:
+		drops.append({"p": p, "fall": fall})
+
+
+## the reached cell nearest to p on the flat within d metres, its floor within dy of p; -1 for none
+func near(p: Vector3, d: float, dy := 1.0, least := 0.0) -> int:
+	var c := Vector2i(roundi(p.x / step), roundi(p.z / step))
+	var n := int(ceilf(d / step))
+	var best := -1
+	var bd := d
+	for dx in range(-n, n + 1):
+		for dz in range(-n, n + 1):
+			var k := c + Vector2i(dx, dz)
+			if not _at.has(k):
+				continue
+			for i: int in (_at[k] as PackedInt32Array):
+				var q := pos[i]
+				if absf(q.y - p.y) > dy:
+					continue
+				var e := Vector2(q.x - p.x, q.z - p.z).length()
+				if e < bd and e >= least:
+					bd = e
+					best = i
+	return best
+
+
+## the way from a to b over what was flooded ([] for none)
+func path(a: Vector3, b: Vector3) -> PackedVector3Array:
+	var i := near(a, 2.0, 1.2)
+	var j := near(b, 2.0, 1.2)
+	return PackedVector3Array() if i < 0 or j < 0 else star.get_point_path(i, j)
+
+
+## what a narrower body (radius q, from `foot` to `top` over the floor) runs into on the straight way from a to b: {} or {p, what}
+func sweep(a: Vector3, b: Vector3, q := 0.2, foot := 0.4, top := 1.6) -> Dictionary:
+	var s := CapsuleShape3D.new()
+	s.radius = q
+	s.height = top - foot
+	var u := PhysicsShapeQueryParameters3D.new()
+	u.shape = s
+	u.exclude = skip
+	u.transform = Transform3D(Basis.IDENTITY, a + Vector3(0, (foot + top) * 0.5, 0))
+	asked += 1
+	var in0 := space.intersect_shape(u, 1)
+	if not in0.is_empty():
+		return {"p": a, "what": _what(in0[0])}
+	u.motion = b - a
+	var m := space.cast_motion(u)
+	if m[0] >= 0.9999:
+		return {}
+	var at := a + (b - a) * m[1]
+	u.transform.origin = at + (b - a).normalized() * 0.02 + Vector3(0, (foot + top) * 0.5, 0)
+	u.motion = Vector3.ZERO
+	var hit := space.intersect_shape(u, 1)
+	return {"p": at, "what": {} if hit.is_empty() else _what(hit[0])}
+
+
+## what somebody standing at p stands in: {} or {what}
+func stands(p: Vector3, q := 0.2, foot := 0.4, top := 1.6) -> Dictionary:
+	return sweep(p, p + Vector3(0, 0.001, 0), q, foot, top)
+
+
+## which collider: its body's name, the middle of the shape in the world and its size
+func _what(hit: Dictionary) -> Dictionary:
+	var rid: RID = hit["rid"]
+	var i: int = hit["shape"]
+	var t := PhysicsServer3D.body_get_state(rid, PhysicsServer3D.BODY_STATE_TRANSFORM) as Transform3D * PhysicsServer3D.body_get_shape_transform(rid, i)
+	var sh := PhysicsServer3D.body_get_shape(rid, i)
+	var d: Variant = PhysicsServer3D.shape_get_data(sh)
+	var size := Vector3.ZERO
+	if d is Vector3:
+		size = (d as Vector3) * 2.0
+	elif d is Dictionary:
+		size = Vector3(float((d as Dictionary).get("radius", 0.0)) * 2.0, float((d as Dictionary).get("height", 0.0)), 0.0)
+	elif d is PackedVector3Array and not (d as PackedVector3Array).is_empty():
+		var b := AABB((d as PackedVector3Array)[0], Vector3.ZERO)
+		for v: Vector3 in (d as PackedVector3Array):
+			b = b.expand(v)
+		size = b.size
+		t = t * Transform3D(Basis.IDENTITY, b.get_center())
+	var n := hit["collider"] as Node
+	return {"body": str(n.get_path()) if n != null else "", "at": t.origin, "size": size}
+
+
+## records {p, ...} gathered where they lie within d of each other: the first of each heap, with `n`, how many
+static func gathered(list: Array, d: float) -> Array:
+	var out: Array = []
+	for q: Dictionary in list:
+		var p: Vector3 = q["p"]
+		var home := {}
+		for o: Dictionary in out:
+			if (o["last"] as Array).any(func(v: Vector3) -> bool: return v.distance_to(p) < d):
+				home = o
+				break
+		if home.is_empty():
+			home = q.duplicate()
+			home["n"] = 0
+			home["last"] = []
+			out.append(home)
+		home["n"] = int(home["n"]) + 1
+		if (home["last"] as Array).size() < 160:
+			(home["last"] as Array).append(p)
+	return out

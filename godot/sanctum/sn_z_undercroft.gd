@@ -31,6 +31,13 @@ static func build(z: Node3D) -> void:
 	_plant(k, z)
 	_stalk(k)
 	_light(z)
+	var host: Node = z.get("host")
+	z.call("use", Vector3(0, 0.9, PLZ + 6.4), "Look at the Sleeper", func(_c: Dictionary) -> bool:
+		host.call("toast", "It was carved asleep", "The first of them to come down here, with lamps, found the water already lit from above. They cut a face to lie in the light, and shut its eyes, so that nobody should be the one who woke it.", 12.0)
+		return true, {"sub": "Seven metres from chin to crown, and it is lying in the State's drinking water", "reach": 3.4})
+	z.call("use", Vector3(-1.96, 1.5, HZ - 10.6), "Touch the line in the wall", func(_c: Dictionary) -> bool:
+		host.call("toast", "It is not warm", "One in five of them is still lit. The Heirs have measured it: whatever it carries, it has carried the same amount of it, to eleven places, since they began to measure.", 11.0)
+		return true, {"sub": "The wall is older than everybody", "reach": 1.9})
 
 
 static func _forest(k: Kit) -> void:

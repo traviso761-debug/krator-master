@@ -19,10 +19,19 @@ static func materials(mats: Object) -> void:
 		m.set_shader_parameter("win", q[3])
 		m.set_shader_parameter("rib", q[4])
 		m.set_shader_parameter("lit", q[5])
+		m.set_shader_parameter("tall", 1.0 if q[0] in ["fac.min", "fac.spire"] else 0.0)
 		mats.call("add", q[0], {"mat": m, "gi": Color(0.7, 0.68, 0.64), "cast": false})
 	var c := ShaderMaterial.new()
 	c.shader = load("res://sanctum/shaders/sn_cloudsea.gdshader")
 	mats.call("add", "cloudsea", {"mat": c, "gi": Color(0.85, 0.87, 0.9), "cast": false})
+	var gp := ShaderMaterial.new()
+	gp.shader = load("res://sanctum/shaders/sn_plate.gdshader")
+	gp.set_shader_parameter("alb", mats.call("tex", "metal.gilt.leaf", "albedo"))
+	gp.set_shader_parameter("rgh", mats.call("tex", "metal.gilt.leaf", "roughness"))
+	mats.call("add", "gold.plate", {"mat": gp, "gi": Color(0.62, 0.42, 0.14)})
+	var rg := ShaderMaterial.new()
+	rg.shader = load("res://sanctum/shaders/sn_ridge.gdshader")
+	mats.call("add", "ridge", {"mat": rg, "gi": Color(0.4, 0.45, 0.5), "cast": false})
 
 
 static func build(z: Node3D) -> void:
@@ -39,14 +48,23 @@ static func build(z: Node3D) -> void:
 			k.flat("ashd", o, float(t[2]) - 0.02)
 	k.flat("ash", Plan.outline(0), 75.0, false)
 	_roof(k)
-	_star_tower(k, Vector2.ZERO, [[50.0, 42.0, 56.0, 0.0], [30.0, 20.0, 54.0, PI / 6.0]], 345.0, 46.0, 0.75, "fac.spire", 0.0)
+	_star_tower(k, Vector2.ZERO, [[50.0, 42.0, 56.0, 0.0], [30.0, 20.0, 54.0, PI / 6.0]], 345.0, 46.0, 0.75, "fac.spire", 0.0, 4)
+	# the stalk under it, flaring to carry it, and the podium's face either side of what the gate draws for itself
+	for q: Array in [[66.7, 30.0, 66.7, 50.0], [66.7, 50.0, 80.0, 62.0], [80.0, 62.0, 112.0, 75.0]]:
+		_skirt(k, "fac.min", q[0], q[1], q[2], q[3])
+	for s: float in [-1.0, 1.0]:
+		k.quad("fac.min", Vector3(s * 116.0, 0, 346.41), Vector3(s * 200.0, 0, 346.41), Vector3(s * 200.0, 30.0, 346.41), Vector3(s * 116.0, 30.0, 346.41), Vector3.BACK)
 	for j in 6:
 		var a := PI / 6.0 + j * PI / 3.0
 		var u := Vector2(cos(a), sin(a))
-		_star_tower(k, u * (float(Plan.TIERS[2][0]) - 34.0), [[13.0, 8.0, 48.0, 0.0]], 345.0, 16.0, 0.75, "fac.min", a)
+		# on each point: a gold face over its gate on the lower terrace, a pinnacle on the upper
+		z.call("figure", "res://data/statues/eternian/et_head_colossus_crowned_gold_lod1.glb", Vector3(u.x * 252.0, 195.0 - 5.7, u.y * 252.0), PI * 0.5 - a, 21.7, {"body": "gold.plate", "foot": "cream"})
+		_star_tower(k, u * 235.0, [[5.5, 3.6, 24.0, 0.0]], 285.0, 10.0, 0.75, "fac.min", a)
+		_star_tower(k, u * (float(Plan.TIERS[2][0]) - 34.0), [[13.0, 8.0, 48.0, 0.0]], 345.0, 16.0, 0.75, "fac.min", a, 3)
 		var b := j * PI / 3.0
 		_star_tower(k, Vector2(cos(b), sin(b)) * 340.0, [[52.0, 45.0, 70.0, 0.0], [40.0, 26.0, 90.0, 0.0]], 30.0, 34.0, 0.75, "fac.min", b)
 	_sea(z)
+	_ridges(z)
 
 
 ## a tier's walls, an edge a quad (its u from its own left end), the short faces of the prows plain
@@ -64,6 +82,22 @@ static func _walls(k: Kit, key: String, plain: String, o: PackedVector2Array, y0
 		k.quad(q, Vector3(a.x, y0, a.y), Vector3(b.x, y0, b.y), Vector3(b.x, y1, b.y), Vector3(a.x, y1, a.y), Vector3(nrm.x, 0, nrm.y), Vector2(u0, 0))
 
 
+## a star's skirt between two heights: r the points, its valleys at 0.7 of them
+static func _skirt(k: Kit, key: String, r0: float, y0: float, r1: float, y1: float) -> void:
+	var P := func(r: float, i: int) -> Vector2:
+		var a := PI / 6.0 + i * PI / 6.0
+		return Vector2(cos(a), sin(a)) * r * (1.0 if i % 2 == 0 else 0.7)
+	for i in 12:
+		var a: Vector2 = P.call(r0, i)
+		var b: Vector2 = P.call(r0, i + 1)
+		var c: Vector2 = P.call(r1, i + 1)
+		var d: Vector2 = P.call(r1, i)
+		var n := Vector2(b.y - a.y, a.x - b.x).normalized()
+		if n.dot(a + b) < 0.0:
+			n = -n
+		k.quad(key, Vector3(a.x, y0, a.y), Vector3(b.x, y0, b.y), Vector3(c.x, y1, c.y), Vector3(d.x, y1, d.y), Vector3(n.x, -0.3 if r1 > r0 else 0.0, n.y).normalized())
+
+
 ## the roof's deck, a hole at each well
 static func _roof(k: Kit) -> void:
 	var o := Plan.outline(2)
@@ -75,12 +109,11 @@ static func _roof(k: Kit) -> void:
 			var w := PackedVector2Array([Vector2.ZERO, Vector2(cos(a), sin(a)) * 400.0, Vector2(cos(a + s * PI / 6.0), sin(a + s * PI / 6.0)) * 462.0])
 			for p: PackedVector2Array in Geometry2D.intersect_polygons(w, o):
 				for r: PackedVector2Array in Geometry2D.clip_polygons(p, h):
-					if not Geometry2D.is_polygon_clockwise(r) or true:
-						k.flat("ash", r, 344.7)
+					k.flat("ash", r, 344.7)
 
 
 ## a tapering tower on a star's plan: tiers of [foot radius, head radius, height, turn], a stepped bronze roof, a gilt finial
-static func _star_tower(k: Kit, c: Vector2, tiers: Array, y0: float, roof: float, q: float, key: String, turn: float) -> void:
+static func _star_tower(k: Kit, c: Vector2, tiers: Array, y0: float, roof: float, q: float, key: String, turn: float, ribs := 0) -> void:
 	var y := y0
 	var star := func(R: float, a0: float) -> PackedVector2Array:
 		var p := PackedVector2Array()
@@ -104,6 +137,24 @@ static func _star_tower(k: Kit, c: Vector2, tiers: Array, y0: float, roof: float
 			if nn.dot(m) < 0.0:
 				nn = -nn
 			k.quad(key, Vector3(a.x, y, a.y), Vector3(b.x, y, b.y), Vector3(b2.x, y + float(t[2]), b2.y), Vector3(a2.x, y + float(t[2]), a2.y), Vector3(nn.x, 0.1, nn.y))
+			if ribs > 0:
+				var d3 := Vector3(b.x - a.x, 0, b.y - a.y).normalized()
+				var o3 := Vector3(nn.x, 0, nn.y)
+				for e in ribs + 1:
+					var f := float(e) / ribs
+					var hw: float = (0.75 if e in [0, ribs] else 0.42) * float(t[0]) / 40.0
+					var dp := hw * 1.7
+					var A := Vector3(lerpf(a.x, b.x, f), y, lerpf(a.y, b.y, f))
+					var B := Vector3(lerpf(a2.x, b2.x, f), y + float(t[2]), lerpf(a2.y, b2.y, f))
+					k.quad("cream", A - d3 * hw + o3 * dp, A + d3 * hw + o3 * dp, B + d3 * hw * 0.7 + o3 * dp * 0.7, B - d3 * hw * 0.7 + o3 * dp * 0.7, o3)
+					for s: float in [-1.0, 1.0]:
+						k.quad("cream", A + d3 * hw * s, A + d3 * hw * s + o3 * dp, B + d3 * hw * 0.7 * s + o3 * dp * 0.7, B + d3 * hw * 0.7 * s, d3 * s)
+		for e in ribs:        # belts, a gold line under each
+			var f := (e + 1.0) / (ribs + 1.0)
+			var yb := y + float(t[2]) * f
+			var rb: float = lerpf(float(t[0]), float(t[1]), f)
+			k.prism("cream", star.call(rb + 1.1, a0), yb, yb + 0.9, {"bot": true})
+			k.prism("gilt", star.call(rb + 1.15, a0), yb - 0.05, yb + 0.12, {"bot": true, "top": false})
 		y += float(t[2])
 		R = t[1]
 		k.taper("cream", star.call(R + 0.8, a0), y - 1.6, star.call(R + 2.2, a0), y + 0.4, {"bot": true, "top": true})
@@ -116,6 +167,51 @@ static func _star_tower(k: Kit, c: Vector2, tiers: Array, y0: float, roof: float
 	k.push(Transform3D(Basis.IDENTITY, Vector3(c.x, 0, c.y)))
 	k.lathe("gilt", PackedVector2Array([Vector2(R * 0.07, y + roof * 0.82), Vector2(R * 0.03, y + roof * 0.90), Vector2(R * 0.05, y + roof * 0.93), Vector2(0.0, y + roof * 1.06)]), 10)
 	k.pop()
+
+
+## the mountains: two broken rings of them, five kilometres off and nine, seeded by their place
+static func _ridges(z: Node3D) -> void:
+	var fn := FastNoiseLite.new()
+	fn.seed = 409621
+	fn.noise_type = FastNoiseLite.TYPE_SIMPLEX
+	fn.fractal_type = FastNoiseLite.FRACTAL_RIDGED
+	fn.fractal_octaves = 6
+	fn.fractal_gain = 0.46
+	fn.frequency = 0.00052
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var base := 0
+	for q: Array in [[4300.0, 6600.0, 620, 26, 520.0], [8200.0, 11500.0, 620, 20, 1050.0]]:
+		var n: int = q[2]
+		var m: int = q[3]
+		for j in m + 1:
+			var r := lerpf(q[0], q[1], float(j) / m)
+			for i in n:
+				var a := TAU * i / n
+				var x := cos(a) * r
+				var y := sin(a) * r
+				var e := sin(PI * float(j) / m)      # nothing at the ring's two edges
+				var gap := smoothstep(-0.35, 0.45, fn.get_noise_2d(x * 0.10 + 900.0, y * 0.10) + 0.15)
+				var h := maxf(0.0, fn.get_noise_2d(x, y) * 0.5 + 0.5)
+				st.set_uv(Vector2(x, y) * 0.01)
+				st.add_vertex(Vector3(x, SEA - 60.0 + float(q[4]) * pow(h, 1.7) * e * gap * 1.5, y))
+		for j in m:
+			for i in n:
+				var a := base + j * n + i
+				var b := base + j * n + (i + 1) % n
+				for v: int in [a, b, a + n, b, b + n, a + n]:
+					st.add_index(v)
+		base += (m + 1) * n
+	st.generate_normals()
+	var mi := MeshInstance3D.new()
+	mi.name = "Ridges"
+	mi.mesh = st.commit()
+	mi.material_override = (z.get("mats") as Object).call("mat", "ridge")
+	mi.layers = z.call("layers")
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	z.add_child(mi)
+	z.set_meta("ridges", mi)
 
 
 static func _sea(z: Node3D) -> void:

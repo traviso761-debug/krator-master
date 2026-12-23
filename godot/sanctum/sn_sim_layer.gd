@@ -790,6 +790,8 @@ func _free_time(c: Dictionary, end_t: float) -> void:
 		# (by evening the hall is empty of those who ask, and belongs to those who work it)
 		if r < 0.5 and _hour_of(t) > 17.2:
 			_assign(c, "pet.hall", "SIT", until)
+		elif r < 0.42 and _hour_of(t) > 6.5:
+			_assign(c, "near.atrium", "SOCIALIZE" if r < 0.26 else "READ", until)
 		elif r < 0.75:
 			_assign(c, "reg.ways", "SOCIALIZE", until)
 		else:
@@ -1123,6 +1125,10 @@ func _ask(c: Dictionary, end_t: float) -> void:
 				c["file"] = [s, last + 1]
 				_go(c, "pet.hall", "ASK", end_t, _slot(s, last + 1))
 				return
+	# no room at the end of either file: he sits in the hall, or goes out to the pool for a while, for the air
+	if _h(int(c["i"]), int(clock_min / 100.0), 8) < 0.45 and end_t - clock_min > 40.0:
+		_assign(c, "near.atrium", "SOCIALIZE" if int(c["i"]) % 3 > 0 else "READ", minf(end_t, clock_min + 24.0 + 30.0 * _h(int(c["i"]), int(clock_min), 3)))
+		return
 	_assign(c, "pet.hall", "SIT", minf(end_t, clock_min + 12.0 + 16.0 * _h(int(c["i"]), int(clock_min), 3)))
 
 

@@ -11,8 +11,8 @@ const DIR := "user://sanctum/"
 const VERSION := 5
 
 
-static func key_of(z: Node3D) -> String:
-	var h := hash(str(z.get("gi_spec")) + str(VERSION))
+static func key_of(z: Node3D, g: Dictionary, n: int) -> String:
+	var h := hash(str(g) + str(VERSION))
 	for c: Node in z.get_children():
 		if c is MeshInstance3D and (c as MeshInstance3D).mesh is ArrayMesh:
 			var am: ArrayMesh = (c as MeshInstance3D).mesh
@@ -22,7 +22,7 @@ static func key_of(z: Node3D) -> String:
 			h = hash([h, (c as MultiMeshInstance3D).multimesh.instance_count, (c as MultiMeshInstance3D).get_aabb().size.snappedf(0.01)])
 	for b: Array in (z.get("bake_only") as Array):
 		h = hash([h, str(b)])
-	return "%s-%08x" % [z.get("id"), h & 0xffffffff]
+	return "%s%s-%08x" % [z.get("id"), "" if n == 0 else "-%d" % (n + 1), h & 0xffffffff]
 
 
 static func _face(z: Node3D, key: String) -> String:
@@ -32,21 +32,30 @@ static func _face(z: Node3D, key: String) -> String:
 	return "%s %s %.3f" % [m.albedo_color.to_html(false), m.emission.to_html(false) if m.emission_enabled else "-", m.emission_energy_multiplier]
 
 
-## the zone's VoxelGI, from the store or baked now (0.5 to 2 s). Returns what happened: "" (none asked), "kept", "baked"
+## the zone's VoxelGI (or two), from the store or baked now (0.5 to 2 s). Returns what happened: "" (none asked), "kept", "baked"
 static func bake(z: Node3D, force := false) -> String:
-	var g: Dictionary = z.get("gi_spec")
-	if g.is_empty():
+	if (z.get("gi_spec") as Dictionary).is_empty():
 		return ""
-	var v: VoxelGI = z.get("gi")
+	var how := _box(z, z.get("gi_spec"), 0, force)
+	var more: Array = z.get("gi_more")
+	for i in more.size():
+		how = _box(z, more[i], i + 1, force)
+	return how
+
+
+static func _box(z: Node3D, g: Dictionary, n: int, force: bool) -> String:
+	var nm := "GI" if n == 0 else "GI%d" % (n + 1)
+	var v: VoxelGI = z.get_node_or_null(nm)
 	if v == null:
 		v = VoxelGI.new()
-		v.name = "GI"
-		v.position = g["c"]
+		v.name = nm
+		v.transform = Transform3D(Basis(Vector3.UP, float(g.get("yaw", 0.0))), g["c"])
 		v.size = g["s"]
 		v.subdiv = g["sub"]
 		z.add_child(v)
-		z.set("gi", v)
-	var p := DIR + key_of(z) + ".res"
+		if n == 0:
+			z.set("gi", v)
+	var p := DIR + key_of(z, g, n) + ".res"
 	var how := "kept"
 	if not force and FileAccess.file_exists(p):
 		v.data = ResourceLoader.load(p, "VoxelGIData", ResourceLoader.CACHE_MODE_IGNORE)

@@ -43,7 +43,7 @@ const SPEC := {
 	"cel": {"lib": "ceramic.celadon.glazed", "tile": 1.6, "rough_mul": 0.7, "macro_k": 0.1},
 	"mask": {"lib": "ceramic.mask.porcelain", "tile": 1.0, "rough_mul": 0.7},
 	# soft and made
-	"wood": {"lib": "wood.mahogany", "tile": 1.6, "tint": "8d7c68", "sat": 0.45, "rough_mul": 0.7, "macro_k": 0.2},
+	"wood": {"lib": "wood.mahogany", "tile": 1.6, "tint": "8a826c", "gain": 1.8, "sat": 0.26, "rough_mul": 0.7, "macro_k": 0.2},
 	"woods": {"lib": "wood.silver", "tile": 1.8, "macro_k": 0.2},
 	"musl": {"lib": "cloth.cotton.muslin", "tile": 1.6, "tint": "f0ece2", "rough_add": 0.2, "macro_k": 0.1},
 	"velv": {"lib": "cloth.velvet", "tile": 1.4, "tint": "3c5a4a", "sat": 0.2, "rough_add": 0.15},
@@ -332,9 +332,9 @@ func mat(key: String) -> Material:
 		m.set_shader_parameter("alb2", tex(s["lib2"], "albedo"))
 		m.set_shader_parameter("rgh2", tex(s["lib2"], "roughness"))
 	for k: String in s:
-		if k in ["lib", "lib2", "s", "lit", "cast", "gi", "emit", "e"]:
+		if k in ["lib", "lib2", "s", "lit", "cast", "gi", "emit", "e", "gain"]:
 			continue
-		m.set_shader_parameter(k, lin(s[k]) if k in ["tint", "tint2"] else s[k])
+		m.set_shader_parameter(k, lin(s[k]) * float(s.get("gain", 1.0)) if k in ["tint", "tint2"] else s[k])       # (gain: a cloth paler than its scan)
 	_m[key] = m
 	return m
 
@@ -350,7 +350,7 @@ func gi(key: String) -> StandardMaterial3D:
 		c = s["gi"]
 	elif s.has("lib"):
 		c = avg(s["lib"])
-		var t: Vector3 = lin(s.get("tint", "ffffff"))
+		var t: Vector3 = lin(s.get("tint", "ffffff")) * float(s.get("gain", 1.0))
 		c = Color(minf(c.r * t.x, 0.9), minf(c.g * t.y, 0.9), minf(c.b * t.z, 0.9))
 		if float(s.get("metal", 0.0)) > 0.5:
 			c = c * 0.6

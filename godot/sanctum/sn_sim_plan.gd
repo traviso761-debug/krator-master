@@ -307,11 +307,32 @@ func _near_side() -> void:
 	for q: Vector2 in [Vector2(-20.2, -60.6), Vector2(-20.4, -62.2), Vector2(-20.2, -63.7), Vector2(-17.4, -60.6), Vector2(-17.0, -62.2), Vector2(-18.7, -63.2)]:
 		spot(st, P.call(q.x, q.y), yaw_of("petitions", -PI * 0.5), "lobby.w")
 	var pr := place("near.porters", "room", "the porters' room", "petitions", "lobby.e", {"side": "near", "acts": ["REST", "SOCIALIZE"]})
-	for q: Vector2 in [Vector2(20.2, -60.4), Vector2(21.8, -61.6), Vector2(20.4, -62.8), Vector2(21.9, -64.2), Vector2(17.2, -60.6), Vector2(16.4, -62.0)]:
-		spot(pr, P.call(q.x, q.y), yaw_of("petitions", PI * 0.5 * (1.0 if q.x > 20.0 else -1.0)), "lobby.e")
+	for q: Array in [[19.55, -62.0, 0.5], [19.55, -62.75, 0.5], [19.6, -63.5, 0.4], [20.6, -61.15, 1.0], [21.75, -61.75, -0.55], [16.6, -61.4, 0.5]]:      # (round the table, and one by himself)
+		spot(pr, P.call(q[0], q[1]), yaw_of("petitions", PI * float(q[2])), "lobby.e")
 	var dk := place("near.dock", "dock", "the porters' stone in the south atrium", "gate", "gate.dock", {"side": "near"})
 	for j in 6:
 		spot(dk, at("gate", Vector3(5.6 + 0.9 * (j % 3), 0, -15.0 + 1.1 * int(j / 3.0))), PI, "gate.dock")
+	# the atrium: a way round the pool; people out of the files for the air, by twos at its kerb and by threes and fours on the stones
+	for j in 6:
+		var a := TAU * j / 6.0
+		node("gate.a%d" % j, at("gate", Vector3(cos(a) * 14.2, 0, sin(a) * 14.2)))
+	for j in 6:
+		link("gate.a%d" % j, "gate.a%d" % ((j + 1) % 6))
+	link("gate.a5", "gate.dock")
+	link("gate.a5", "gate.n")
+	link("gate.a4", "gate.n")
+	var am := place("near.atrium", "yard", "the south atrium", "gate", "gate.a4", {"side": "near", "acts": ["READ", "SOCIALIZE"]})
+	for j in 6:
+		var a := TAU * (j + 0.5) / 6.0
+		var out := Vector3(cos(a), 0, sin(a))
+		var along := Vector3(-out.z, 0, out.x)
+		var nn := "gate.a%d" % j
+		var face := yaw_of("gate", atan2(-out.x, -out.z))
+		if j != 4:                         # (the side toward the portal is a way through)
+			pair(am, at("gate", out * 10.5 + along * (1.9 - 0.7 * (j % 3))), face + PI * 0.5, nn)
+		spot(am, at("gate", out * 10.35 - along * (2.6 - 0.5 * (j % 2))), face, nn)
+		if j in [0, 2, 3]:
+			knot(am, at("gate", out * 18.6 + along * (3.0 - 2.0 * j)), 0.85, 3 + j % 2, 0.7 * j, nn)
 	# the Register: an axis, a way between the desks, the stools; its wards over the near side, up two stairs in the entrance wall
 	node("reg.in", R.call(0.0, -1.6))
 	link("paper.stair.foot", "reg.in")
@@ -693,7 +714,11 @@ func _top() -> void:
 		link("rf.%d" % i, "rfc.%d" % i)
 		link("rfc.%d" % i, "rf.%d" % ((i + 1) % 6))
 	for c: int in CORES:
-		link("core.%d.345" % c, "rf.%d" % c)
+		node("rfk.%d" % c, w(c, CORE_X, 41.0, 345.0))
+		link("core.%d.345" % c, "rfk.%d" % c)
+		link("rfk.%d" % c, "rf.%d" % c)
+		link("rfk.%d" % c, "rfc.%d" % ((c + 5) % 6))
+		door("roof", w(c, CORE_X, 39.33, 345.0), wyaw(c, PI), 1.7, 2.9, "core")
 	var r := place("roof.garden", "garden", "the lantern garden", "roof", "rf.2", {"posts": 1})
 	for i in 6:
 		spot(r, w(i, 6.0, 36.4, 345.0), wyaw(i), "rf.%d" % i)

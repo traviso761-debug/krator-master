@@ -138,7 +138,7 @@ static func frames() -> Dictionary:
 		"refuge": frame(w + Vector3(WAP + WALL, 105, 0), -90),
 		"house": frame(w + o * (WAP + WALL) + Vector3(0, 255, 0), -30),
 		"gallery": frame(w + g * (WAP + WALL) + Vector3(0, 285, 0), 30),
-		"lastlight": frame(Vector3(0, 285, -206.0), 180),
+		"lastlight": frame(Vector3(0, 285, -WC * sqrt(3.0)), 180),      # (the well's side face looks straight at it)
 		"quiet": frame(Vector3(0, 315, -146.0), 180),
 		"roof": frame(w + Vector3(0, 345, 0), -30),
 	}
@@ -162,11 +162,13 @@ const ZONES := {
 	"roll": {"title": "The Roll", "sub": "Five thousand names. The lit ones are at home.", "grammar": "government", "hour": 9.6, "exp": 1.0, "fog": 6.0, "sees": ["well"], "lux": 20, "rev": [0.7, 0.3]},
 	"well": {"title": "The Forum", "sub": "A square with a hole in it", "grammar": "public", "hour": 9.8, "exp": 1.0, "fog": 5.0, "sees": ["roll", "refuge", "house", "gallery", "quiet", "roof"], "lux": 2500, "rev": [1.0, 0.38]},
 	"refuge": {"title": "The Refuge", "sub": "Cybernetics, the first bay", "grammar": "bays", "hour": 9.8, "exp": 1.0, "fog": 4.0, "sees": ["well"], "lux": 900, "rev": [0.45, 0.16]},
-	"house": {"title": "A Gold House", "sub": "One solar, forty-two suites, nine lit", "grammar": "suites", "hour": 10.0, "exp": 1.0, "fog": 6.0, "sees": ["well", "shell"], "lux": 1200, "rev": [0.6, 0.2]},
+	"house": {"title": "A Gold House", "sub": "One solar, forty-two suites, nine lit", "grammar": "suites", "hour": 10.0, "exp": 1.0, "fog": 6.0, "sees": ["well", "shell", "suite_kept", "suite_held"], "lux": 1200, "rev": [0.6, 0.2]},
+	"suite_kept": {"title": "A Gold Suite, Kept", "sub": "Someone is at home. No one is here.", "grammar": "suites", "hour": 10.0, "exp": 1.0, "fog": 5.0, "sees": ["house", "shell"], "lux": 120, "rev": [0.45, 0.1]},
+	"suite_held": {"title": "A Gold Suite, Held", "sub": "Everything is ready", "grammar": "suites", "hour": 10.0, "exp": 1.0, "fog": 5.0, "sees": ["house", "shell"], "lux": 20, "rev": [0.45, 0.08]},
 	"gallery": {"title": "The Ancestors' Gallery", "sub": "One lamp in ten", "grammar": "galleries", "hour": 11.6, "exp": 1.0, "fog": 8.0, "sees": ["well", "lastlight"], "lux": 8, "rev": [0.85, 0.42]},
 	"lastlight": {"title": "The Hall of Last Light", "sub": "The living turn at every door. The light goes straight.", "grammar": "funerary", "hour": 12.0, "exp": 1.0, "fog": 9.0, "sees": ["gallery", "shell", "quiet"], "lux": 3000, "rev": [0.8, 0.36]},
 	"quiet": {"title": "The Long Quiet", "sub": "It opens only inward", "grammar": "suites", "hour": 12.2, "exp": 1.0, "fog": 6.0, "sees": ["well", "lastlight"], "lux": 25, "rev": [0.6, 0.24]},
-	"roof": {"title": "The Lantern", "sub": "Where the light is caught", "grammar": "public", "hour": 12.6, "exp": 1.0, "fog": 0.6, "sees": ["shell", "well"], "lux": 40000, "rev": [0.1, 0.02]},
+	"roof": {"title": "The Lantern", "sub": "Where the light is caught", "grammar": "public", "hour": 12.0, "exp": 1.0, "fog": 0.6, "sees": ["shell", "well"], "lux": 40000, "rev": [0.1, 0.02]},
 }
 
 ## the rooms: id, zone, name, floor (local y), clear height, plan (local x, z), state, the grammar's own density (m2 a piece)
@@ -183,6 +185,9 @@ static func rooms() -> Array:
 	add.call("pet.portal", "petitions", "The Petitioners' Door", 0.0, 13.0, rect(-3.5, -4.56, 3.5, 0))
 	add.call("pet.hall", "petitions", "The Hall of Petitions", 0.0, 25.0, rect(-23, -58.4, 23, -4.56), {"density": 14.0})
 	add.call("pet.near", "petitions", "The Near Side", 1.6, 18.0, rect(-12, -66, 12, -59.4), {"density": 8.0})
+	# (the first draft drew these two and never entered them here: the walk audit found that nobody could get behind the screen)
+	add.call("pet.porters", "petitions", "The Porters' Room", 0.0, 5.0, rect(14.6, -66, 23, -59.4), {"density": 12.0})
+	add.call("pet.store", "petitions", "The Near Side's Store", 0.0, 5.0, rect(-23, -66, -14.6, -59.4), {"density": 12.0})
 	add.call("reg.hall", "register", "The Register", 0.0, 14.0, rect(-15, -36, 15, 0), {"density": 7.0})
 	add.call("reg.gate", "register", "The Paper Gate", 0.0, 5.0, rect(-2.5, -52, 2.5, -36))
 	add.call("und.hall", "undercroft", "The Undercroft", 0.0, 26.0, rect(-45.5, -92, 45.5, 0), {"state": "machine", "density": 40.0})
@@ -213,15 +218,33 @@ static func rooms() -> Array:
 		add.call(z + ".bed", z, "The Bedchamber", 0.0, 5.0, rect(-8.7 * m, -24.5, -17.0 * m, -13.0), {"state": s[1], "density": 14.0})
 	# H: the dead, and those about to be
 	add.call("gal.run", "gallery", "The Ancestors' Gallery", 0.0, 10.0, rect(-4, -78.8, 4, 0), {"density": 6.0})
-	add.call("fun.last", "lastlight", "The Hall of Last Light", 0.0, 28.0, ngon(12, 11.0, 15.0), {"density": 40.0})
-	add.call("fun.unrobe", "lastlight", "The Unrobing", 0.0, 12.0, hexagon(7.0, 0.0, Vector2(0, -20.2)), {"density": 30.0})
+	add.call("fun.last", "lastlight", "The Hall of Last Light", 0.0, 28.0, ngon(12, 11.0, 15.0), {"density": 40.0, "wall": 1.45})     # (let into the prow: a metre and a half of wall round its window, and it is an arch on plan)
+	add.call("fun.unrobe", "lastlight", "The Unrobing", 0.0, 15.0, hexagon(7.0, 0.0, Vector2(0, -20.2)), {"density": 30.0})
 	add.call("fun.carve", "lastlight", "The Carving Room", 0.0, 8.0, hexagon(6.2, 0.0, Vector2(0, -35.5)), {"density": 26.0})
 	add.call("fun.withdraw", "lastlight", "The Chamber of Withdrawal", 0.0, 4.6, ngon(16, 3.8, 11.25, Vector2(0, -47.8)), {"density": 40.0})
 	# I and the roof
-	add.call("qui.mask", "quiet", "The Proxy's Room", 0.0, 5.0, rect(-5, -12, 5, 0), {"density": 12.0})
-	add.call("qui.way", "quiet", "The Long Quiet", 0.0, 6.0, PackedVector2Array([Vector2(-5, -9.5), Vector2(-5, -5.5), Vector2(-36.5, -26.5), Vector2(-38.5, -30.0)]), {"density": 60.0})
-	add.call("roof.garden", "roof", "The Lantern", 0.0, 60.0, hexagon(64.0, 0.0), {"open": true, "ring": hexagon(WR + 2.0, 0.0)})
+	add.call("qui.car", "quiet", "The Chamber of Withdrawal, Arrived", 0.0, 4.6, ngon(16, 3.8, 11.25, Vector2(0, 14.046)), {"density": 40.0})
+	add.call("qui.bed", "quiet", "The Withdrawn's Room", 0.0, 4.8, rect(-6, 2.1, 6, 9.6), {"density": 20.0})
+	add.call("qui.mask", "quiet", "The Proxy's Room", 0.0, 4.6, hexagon(5.0, 0.0, QM), {"density": 9.0})
+	add.call("qui.way", "quiet", "The Long Quiet", 0.0, 5.4, quiet_way(), {"density": 60.0})
+	# (its north side is cut off where the valley opens under it, at the belvedere's parapet)
+	add.call("roof.garden", "roof", "The Lantern", 0.0, 60.0, PackedVector2Array([Vector2(78, 0), Vector2(39, 67.55), Vector2(-39, 67.55), Vector2(-78, 0), Vector2(-48.7, -50.8), Vector2(48.7, -50.8)]), {"open": true, "ring": hexagon(WR + 2.0, 0.0)})
 	return R
+
+
+## THE LONG QUIET runs from the proxy's hexagon (QM) out of its flat at 210 degrees to the one door in the well's wall at 315 m,
+## which stands 30 degrees across it (measured from the well's own drawing: face 3, 4.4 m from its end)
+const QM := Vector2(0, -3.036)
+const QD := Vector2(-36.5618, -24.1450)
+const QW := 2.1                          # half its width
+static func quiet_frame() -> Transform3D:      # z = 0 where the corridor leaves the hexagon's wall, -z toward the well
+	return Transform3D(Basis(Vector3.UP, PI / 3.0), Vector3(QM.x - sqrt(0.75) * 5.0, 0, QM.y - 2.5))
+static func quiet_way() -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for p: Vector3 in [Vector3(-QW, 0, 0), Vector3(QW, 0, 0), Vector3(QW, 0, -34.85), Vector3(-QW, 0, -37.275)]:
+		var q := quiet_frame() * p
+		out.append(Vector2(q.x, q.z))
+	return out
 
 
 ## what joins them. kind: open | door | gate | stair | lift | bridge | screen (no way) ; who: person, servitor, paper, light
@@ -232,7 +255,10 @@ const LINKS := [
 	{"a": "gate.atrium", "b": "pet.portal", "kind": "door", "w": 5.0, "h": 10.5},
 	{"a": "pet.portal", "b": "pet.hall", "kind": "door", "w": 5.0, "h": 10.5},
 	{"a": "pet.hall", "b": "pet.near", "kind": "screen", "w": 0.0, "h": 0.0, "who": "light"},
-	{"a": "pet.hall", "b": "pet.near", "kind": "stair", "w": 1.8, "h": 3.2},
+	{"a": "pet.hall", "b": "pet.porters", "kind": "door", "w": 1.8, "h": 3.2},
+	{"a": "pet.hall", "b": "pet.store", "kind": "door", "w": 1.8, "h": 3.2},
+	{"a": "pet.porters", "b": "pet.near", "kind": "stair", "w": 1.5, "h": 2.7},
+	{"a": "pet.store", "b": "pet.near", "kind": "stair", "w": 1.5, "h": 2.7},
 	{"a": "pet.near", "b": "reg.hall", "kind": "stair", "w": 1.8, "h": 3.2},
 	{"a": "reg.hall", "b": "reg.gate", "kind": "door", "w": 3.0, "h": 4.4},
 	{"a": "reg.gate", "b": "und.hall", "kind": "door", "w": 5.0, "h": 5.0},
@@ -269,9 +295,11 @@ const LINKS := [
 	{"a": "fun.last", "b": "fun.unrobe", "kind": "door", "w": 2.0, "h": 3.6, "one": true},
 	{"a": "fun.unrobe", "b": "fun.carve", "kind": "door", "w": 1.8, "h": 3.2, "one": true},
 	{"a": "fun.carve", "b": "fun.withdraw", "kind": "door", "w": 1.6, "h": 2.8, "one": true},
-	{"a": "fun.withdraw", "b": "qui.mask", "kind": "lift", "w": 1.6, "h": 2.6, "one": true},
-	{"a": "qui.mask", "b": "qui.way", "kind": "door", "w": 2.0, "h": 3.2},
-	{"a": "qui.way", "b": "well.forum", "kind": "lift", "w": 2.2, "h": 2.8},
+	{"a": "fun.withdraw", "b": "qui.car", "kind": "lift", "w": 1.6, "h": 2.6, "one": true},
+	{"a": "qui.car", "b": "qui.bed", "kind": "door", "w": 1.5, "h": 2.8},
+	{"a": "qui.bed", "b": "qui.mask", "kind": "door", "w": 1.4, "h": 2.8},
+	{"a": "qui.mask", "b": "qui.way", "kind": "door", "w": 1.6, "h": 2.9},
+	{"a": "qui.way", "b": "well.shaft", "kind": "door", "w": 2.2, "h": 3.0},
 	{"a": "well.works", "b": "gate.atrium", "kind": "lift", "w": 2.2, "h": 2.8, "later": true},
 ]
 
@@ -310,7 +338,7 @@ static func audit() -> Dictionary:
 		var t := tier_at(y0 + 0.1)
 		if t >= 0 and not bool(r.get("open", false)):
 			for p: Vector2 in wp:
-				if not in_solid(p, t, WALL - 0.6):
+				if not in_solid(p, t, float(r.get("wall", WALL - 0.6))):
 					faults.append("%s: a corner at %.1f, %.1f stands in the star's wall" % [r["id"], p.x, p.y])
 					break
 		if float(r["h"]) < 2.2:

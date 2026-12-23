@@ -19,7 +19,8 @@ var bit := 0                     # the zone's render layer, 1..18
 var lamps: Array = []            # its Light3Ds
 var probes: Array = []
 var gi: VoxelGI = null
-var gi_spec := {}                # {c, s, sub, interior, energy, bias, nbias}
+var gi_spec := {}                # {c, s, sub, interior, energy, bias, nbias[, yaw]}
+var gi_more: Array = []          # ... and further boxes, where a zone's rooms lie on more than one axis
 var ticks: Array = []            # Callable(dt), called while the zone is seen
 var pticks: Array = []           # ... and on the physics clock, before the walker's step (what carries people)
 var props: Array = []            # {key, x, y, z, ry, s}: catalogue pieces, placed by the host
@@ -71,6 +72,7 @@ func _lamp(l: Light3D, col: Color, e: float, o: Dictionary) -> void:
 	l.light_energy = e
 	l.shadow_enabled = o.get("shadow", false)
 	l.light_cull_mask = layers() | (1 << 19)
+	l.shadow_caster_mask = l.light_cull_mask      # (the star's own cornices stand in the way of every window's sun; a room has blockers of its own)
 	l.light_specular = o.get("spec", 0.5)
 	l.light_size = o.get("size", 0.0)
 	l.light_volumetric_fog_energy = o.get("fog", 1.0)
@@ -149,9 +151,16 @@ func probe(c: Vector3, s: Vector3, o := {}) -> ReflectionProbe:
 
 
 ## the zone's bounce: a VoxelGI box, baked from plain-coloured stand-ins (sn_light.gd)
+## (o.yaw turns the box; o.more: a second one, for a zone whose rooms lie on two axes)
 func bounce(c: Vector3, s: Vector3, o := {}) -> void:
-	gi_spec = {"c": c, "s": s, "sub": o.get("sub", VoxelGI.SUBDIV_128), "interior": o.get("interior", true), "energy": o.get("energy", 1.0),
+	var g := {"c": c, "s": s, "sub": o.get("sub", VoxelGI.SUBDIV_128), "interior": o.get("interior", true), "energy": o.get("energy", 1.0),
 		"prop": o.get("prop", 0.7), "bias": o.get("bias", 1.5), "nbias": o.get("nbias", 1.0), "range": o.get("range", 2.0)}
+	if o.has("yaw"):
+		g["yaw"] = o["yaw"]
+	if o.get("more", false):
+		gi_more.append(g)
+	else:
+		gi_spec = g
 
 
 # ------------------------------------------------------------------ what stands here
@@ -187,7 +196,9 @@ func mover(p_name: String, kit: Kit, xform := Transform3D.IDENTITY, solid := fal
 	kit.build(n, mats, n as CollisionObject3D if solid else null, layers())
 	for c: Node in n.get_children():
 		if c is GeometryInstance3D:
-			(c as GeometryInstance3D).gi_mode = GeometryInstance3D.GI_MODE_DYNAMIC
+			# (lit by the bake but no part of it: a DYNAMIC piece beside a turned VoxelGI box, inside the box's bounds in the world
+			# and outside the box, sends the renderer a negative rectangle, four errors a frame)
+			(c as GeometryInstance3D).gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 	return n
 
 
@@ -257,6 +268,13 @@ func door(p_name: String, xform: Transform3D, w: float, h: float, ml: Callable, 
 		var lp: Vector3 = (transform * xform).affine_inverse() * v
 		var near: bool = absf(lp.x) < w * 0.5 + 2.0 and absf(lp.z) < float(d["near"]) and absf(lp.y) < 3.0
 		var may: bool = near and (not (d["when"] as Callable).is_valid() or bool((d["when"] as Callable).call()))
+		# (a door that asks nothing opens for whoever comes to it, not only for the one who is looking)
+		if not may and not (d["when"] as Callable).is_valid():
+			d["look"] = float(d.get("look", 0.0)) - dt
+			if float(d["look"]) <= 0.0:
+				d["look"] = 0.25
+				d["folk"] = host.call("someone_near", transform * xform, w * 0.5 + 0.6, 2.4)
+			may = d["folk"]
 		if d.has("force"):
 			may = d["force"]
 		if may:
