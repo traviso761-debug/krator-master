@@ -37,6 +37,12 @@ Ranked by what each took from the picture, or from the walk.
 
 Found since by the tools the critique led to, in no picture anyone had complained of: 3,000 m2 of faces in one plane (`tools/coplanar.py`), holes in all
 zones but two (`tools/holes.py`), and the parapets of a staircase built inside out since the first hour (`tools/holes.py --backs`, `tools/who.py`).
+And when the same tools were turned on two rooms at a time, and on the building from outside: ten doorways where two rooms lay in one plane, a great
+window whose frame stopped a hand short of its glass, cornices turned inward, and five wells that were a rim with the sea in it. And when they
+looked from the corners of the rooms and no longer from the middle: four slits forty centimetres wide at the ends of the Gallery, the arcade's six
+corners open behind their piers, the Long Quiet's way out without its first half metre of wall and the last corner of its ceiling, a palm, a hedge's
+leaf and every second bust that were drawn only for people who stood a long way off. The last tool asked each small thing for its volume, and found
+that the kit's smooth prism had been inside out from the first day: the collar of every giant, the pilgrims' packs, every basket.
 And by walking the whole of it again: a visitor who could be wedged at any upright edge in the building until they jumped (`tests/walker_corner_test.gd`).
 
 ## 3. Rubric (`VISUAL-BAR.md` section 7)

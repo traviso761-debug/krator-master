@@ -285,7 +285,7 @@ func taper(key: String, p0: PackedVector2Array, y0: float, p1: PackedVector2Arra
 			var q1 := p1[j % m]
 			r0.append(Vector3(q0.x, y0, q0.y))
 			r1.append(Vector3(q1.x, y1, q1.y))
-		sheet(key, [r0, r1], true, sg)
+		sheet(key, [r0, r1], true, -sg)      # (a sheet's own side is the other one: with sg every round thing made here was inside out, the giants' collars and the pilgrims' packs)
 	else:
 		for j in m:
 			var k := (j + 1) % m
@@ -389,6 +389,8 @@ func sweep(key: String, path: PackedVector2Array, prof: PackedVector2Array, y: f
 		c += p / m
 	var to: Vector2 = o.get("at", c)
 	var segs := m if closed else m - 1
+	var turn: Variant = o.get("flip", false)      # (true, or -1.0: the skin shows its other side)
+	var fs := -1.0 if (turn if turn is bool else float(turn) < 0.0) else 1.0
 	var sg := 1.0
 	var d0 := (path[1] - path[0]).normalized()
 	if Vector2(-d0.y, d0.x).dot(to - (path[0] + path[1]) * 0.5) < 0.0:
@@ -422,7 +424,7 @@ func sweep(key: String, path: PackedVector2Array, prof: PackedVector2Array, y: f
 			if ds.length_squared() < 1e-10:
 				continue
 			# the profile runs with the solid behind it: its outward side is to the right of the run in (out, up)
-			var fl := Vector2(ds.y, -ds.x).normalized() * float(o.get("flip", 1.0))
+			var fl := Vector2(ds.y, -ds.x).normalized() * fs
 			var N := Vector3(nn.x * fl.x, fl.y, nn.y * fl.x)
 			var p0 := path[j] + mit[j] * a.x
 			var p1 := path[k] + mit[k] * a.x
@@ -434,6 +436,10 @@ func sweep(key: String, path: PackedVector2Array, prof: PackedVector2Array, y: f
 		for en: int in [0, 1]:
 			var j := 0 if en == 0 else m - 1
 			var pts := PackedVector2Array(prof)
+			if pts[0].x > 0.001:      # (closed along the wall's face: a skirting's profile begins at its toe, and straight from there to its head the cap left out a corner)
+				pts.insert(0, Vector2(0.0, pts[0].y))
+			if pts[pts.size() - 1].x > 0.001:
+				pts.append(Vector2(0.0, pts[pts.size() - 1].y))
 			var idx := Geometry2D.triangulate_polygon(pts)
 			var dir := (path[0] - path[1]).normalized() if en == 0 else (path[m - 1] - path[m - 2]).normalized()
 			for q in range(0, idx.size(), 3):
@@ -522,17 +528,24 @@ static func _sub(A: Array, B: Array) -> Array:
 	return out
 
 
-## how deep the reveal round s goes: the wall's depth, or its own ("deep")
-static func _to(ops: Array, s: Vector2, d: float) -> float:
+## how deep the reveal at s and y goes: the wall's depth, or its own opening's ("deep"). The opening that place is nearest to says it, up and
+## down as well as along: a great window over a door took the door's, and stopped a hand short of its glass
+static func _to(ops: Array, s: Vector2, y: float, d: float) -> float:
+	var best := INF
+	var deep := d
 	for op: Dictionary in ops:
-		if op.has("deep") and absf((s.x + s.y) * 0.5 - float(op["s"])) < float(op["w"]) * 0.5 + 0.8:
-			return minf(d, float(op["deep"]))
-	return d
+		var y0: float = op.get("y", 0.0)
+		var off := maxf(absf((s.x + s.y) * 0.5 - float(op["s"])) - float(op["w"]) * 0.5, 0.0) + maxf(maxf(y0 - y, y - y0 - float(op["h"])), 0.0)
+		if off < best:
+			best = off
+			deep = minf(d, float(op.get("deep", d)))
+	return deep
 
 
 ## ops: {s: its middle along the wall, w, h, y: its sill, head: flat | step | lancet, n, rise, fill: a key behind it, fill_d, shut: nobody
 ## passes, deep: how far in the reveal goes (a door between two rooms, each with its own face of ONE wall: the faces stand the wall's
-## thickness apart, and each side's reveal goes to the middle; else each wall's thickness stands in the other's room, a fin without a back)}. o: at (a point in the room), orders / od / os (recessed orders: how many, how deep, how wide), back, backkey, revkey, solid, sillkey
+## thickness apart, and each side's reveal goes to the middle; else each wall's thickness stands in the other's room, a fin without a back)}. o: at (a point in the room), orders / od / os (recessed orders: how many, how deep, how wide), back, backkey, revkey, solid, sillkey,
+## long: how much farther the back runs than the front, at both ends (walls round a many-sided court: outside, the corners lie farther apart)
 func wall(key: String, a: Vector2, b: Vector2, t: float, y0: float, y1: float, ops := [], o := {}) -> void:
 	var to: Vector2 = o.get("at", Vector2.ZERO)
 	var d := b - a
@@ -550,7 +563,7 @@ func wall(key: String, a: Vector2, b: Vector2, t: float, y0: float, y1: float, o
 	var rev: String = o.get("revkey", key)
 	var P := func(s: float, y: float, dp: float) -> Vector3:
 		return A3 + D3 * s - N3 * dp + Vector3(0, y, 0)
-	var near := _too_near(ops, os * orders)
+	var near := _too_near(ops, os * orders, L)
 	if near != "":
 		push_warning("Kit.wall: " + near)
 	var prev_rows: Array = []
@@ -594,23 +607,33 @@ func wall(key: String, a: Vector2, b: Vector2, t: float, y0: float, y1: float, o
 			for s: Vector2 in show:
 				quad(key, P.call(s.x, by.x, dep), P.call(s.y, by.x, dep), P.call(s.y, by.y, dep), P.call(s.x, by.y, dep), N3)
 			if j == orders and o.get("back", false):
+				var lg: float = o.get("long", 0.0)
 				for s: Vector2 in solid:
-					quad(str(o.get("backkey", key)), P.call(s.x, by.x, t), P.call(s.y, by.x, t), P.call(s.y, by.y, t), P.call(s.x, by.y, t), -N3)
+					var e0 := s.x - (lg if s.x < 1e-4 else 0.0)
+					var e1 := s.y + (lg if s.y > L - 1e-4 else 0.0)
+					quad(str(o.get("backkey", key)), P.call(e0, by.x, t), P.call(e1, by.x, t), P.call(e1, by.y, t), P.call(e0, by.y, t), -N3)
 			for s: Vector2 in iv:   # the jambs
-				var to1 := _to(ops, s, dep1)
+				var to1 := _to(ops, s, ym, dep1)
 				if s.x > 1e-4:
 					quad(rev, P.call(s.x, by.x, dep), P.call(s.x, by.y, dep), P.call(s.x, by.y, to1), P.call(s.x, by.x, to1), D3)
 				if s.y < L - 1e-4:
 					quad(rev, P.call(s.y, by.x, dep), P.call(s.y, by.y, dep), P.call(s.y, by.y, to1), P.call(s.y, by.x, to1), -D3)
 			for s: Vector2 in _sub(last, iv):   # what the row below opens and this one shuts: a soffit
-				var to1 := _to(ops, s, dep1)
+				var to1 := _to(ops, s, by.x, dep1)
 				quad(rev, P.call(s.x, by.x, dep), P.call(s.y, by.x, dep), P.call(s.y, by.x, to1), P.call(s.x, by.x, to1), Vector3.DOWN)
 			if q > 0:
 				for s: Vector2 in _sub(iv, last):   # ... and the other way round: a sill
-					var to1 := _to(ops, s, dep1)
+					var to1 := _to(ops, s, by.x, dep1)
 					quad(str(o.get("sillkey", rev)), P.call(s.x, by.x, dep), P.call(s.y, by.x, dep), P.call(s.y, by.x, to1), P.call(s.x, by.x, to1), Vector3.UP)
 			last = iv
 		prev_rows = rows_by
+	# two walls that meet in a corner share its line but not the points along it, and a thread of what is behind the house stood in it, a pixel
+	# wide, here and there. So behind each end of a wall there is a strip across the line
+	for e: float in [0.0, L]:
+		if not ops.any(func(op: Dictionary) -> bool: return absf(e - float(op["s"])) < float(op["w"]) * 0.5 + os * orders + 0.02):
+			var out := 0.0015 if e > 0.0 else -0.0015
+			var back := 0.0045 if e > 0.0 else 0.003      # (not one depth: where two bays meet in line the end of the one lies over the beginning of the next)
+			quad(key, P.call(minf(e + out, e - out * 7.0), y0, back), P.call(maxf(e + out, e - out * 7.0), y0, back), P.call(maxf(e + out, e - out * 7.0), y1, back), P.call(minf(e + out, e - out * 7.0), y1, back), N3)
 	for op: Dictionary in ops:
 		var g2 := os * orders
 		if op.has("fill"):
@@ -668,8 +691,9 @@ func rib(key: String, a: Vector2, b: Vector2, t: float, y0: float, y1: float, op
 
 ## walls round a convex room: poly its corners, ops {edge index: [openings]}
 ## every opening is widened by its orders, and two that stand close may leave less than nothing between them: a mullion inside out, which
-## no picture shows (the Hall's lancets had one of minus two centimetres). "" when all is well
-static func _too_near(ops: Array, g: float) -> String:
+## no picture shows (the Hall's lancets had one of minus two centimetres). So may one and the end of its wall: there the outermost order has
+## no return, and one looks out of the house past it (the Last Light's third turn). "" when all is well
+static func _too_near(ops: Array, g: float, L: float) -> String:
 	var rows: Array = []
 	for op: Dictionary in ops:
 		rows.append(_op_rows(op, g))
@@ -681,6 +705,11 @@ static func _too_near(ops: Array, g: float) -> String:
 					var gap: float = ds - float(r[2]) - float(p[2])
 					if gap < 0.02 and gap > -0.25 and minf(r[1], p[1]) - maxf(r[0], p[0]) > 0.02:
 						return "%.3f m of stone between the openings at %.2f and %.2f" % [gap, ops[q].get("s", 0.0), ops[i].get("s", 0.0)]
+		var s0 := float(ops[i].get("s", 0.0))
+		for r: Array in rows[i]:
+			var end: float = minf(s0, L - s0) - float(r[2])
+			if g > 0.0 and end < 0.01 and end > -0.25:
+				return "%.3f m of stone between the opening at %.2f and the end of its wall (%.2f m long)" % [end, s0, L]
 	return ""
 
 
@@ -1115,24 +1144,28 @@ func build(parent: Node3D, mats: Object, body: CollisionObject3D, layers := 1) -
 			var am := _mesh(pk, mats, split[casts])
 			if am.get_surface_count() == 0:
 				continue
-			var mm := MultiMesh.new()
-			mm.transform_format = MultiMesh.TRANSFORM_3D
-			mm.mesh = am
-			mm.instance_count = xs.size()
-			for j in xs.size():
-				mm.set_instance_transform(j, xs[j])
-			var mmi := MultiMeshInstance3D.new()
-			mmi.name = "P_" + name + ("" if casts else "_lit")
-			mmi.multimesh = mm
-			mmi.layers = layers
-			mmi.gi_mode = GeometryInstance3D.GI_MODE_STATIC
-			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if casts else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			if float(part_far.get(name, 0.0)) > 0.0:
-				mmi.visibility_range_end = part_far[name]
-			mmi.set_meta("key", (split[casts] as Array)[0])
-			if DisplayServer.get_name() == "headless":
-				mmi.set_meta("xfs", xs)      # (with no renderer a MultiMesh forgets them; tools/dump_tris.gd asks here)
-			parent.add_child(mmi)
+			var far := float(part_far.get(name, 0.0))
+			var herds := herd(xs, far)
+			for h in herds.size():
+				var here: Array = herds[h]
+				var mm := MultiMesh.new()
+				mm.transform_format = MultiMesh.TRANSFORM_3D
+				mm.mesh = am
+				mm.instance_count = here.size()
+				for j in here.size():
+					mm.set_instance_transform(j, here[j])
+				var mmi := MultiMeshInstance3D.new()
+				mmi.name = "P_" + name + ("" if casts else "_lit") + ("_h%d" % h if h > 0 else "")
+				mmi.multimesh = mm
+				mmi.layers = layers
+				mmi.gi_mode = GeometryInstance3D.GI_MODE_STATIC
+				mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if casts else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				if far > 0.0:
+					mmi.visibility_range_end = _seen_from(here, far)
+				mmi.set_meta("key", (split[casts] as Array)[0])
+				if DisplayServer.get_name() == "headless":
+					mmi.set_meta("xfs", here)      # (with no renderer a MultiMesh forgets them; tools/dump_tris.gd asks here)
+				parent.add_child(mmi)
 			st["parts"] += xs.size()
 		st["tris"] += pk.tris() * xs.size()
 		for x: Transform3D in xs:
@@ -1146,6 +1179,33 @@ func build(parent: Node3D, mats: Object, body: CollisionObject3D, layers := 1) -
 		_collide(c, body)
 		st["cols"] += 1
 	return st
+
+
+## the places of one part, in groups of those that stand together. The engine asks how far off a GROUP's middle is, and hides all of it: seventeen
+## palms on two walks 150 m above one another were one group, and nobody ever saw a palm. A part without a viewing distance stays one group
+static func herd(xs: Array, far: float) -> Array:
+	if far <= 0.0:
+		return [xs]
+	var side := far * 0.5
+	var got := {}
+	for x: Transform3D in xs:
+		var c := Vector3i((x.origin / side).floor())
+		if not got.has(c):
+			got[c] = []
+		(got[c] as Array).append(x)
+	return got.values()
+
+
+## from how far off a group is to be drawn: the part's own distance, more for one set up larger than it was made (a head of four metres on a
+## gatepost is no bust on a desk), and as far again as the farthest of the group stands from its middle
+static func _seen_from(xs: Array, far: float) -> float:
+	var b := AABB((xs[0] as Transform3D).origin, Vector3.ZERO)
+	var big := 1.0
+	for x: Transform3D in xs:
+		b = b.expand(x.origin)
+		var s := x.basis.get_scale()
+		big = maxf(big, maxf(s.x, maxf(s.y, s.z)))
+	return far * big + b.size.length() * 0.5
 
 
 static func _dress(mi: MeshInstance3D, mats: Object, key: String) -> void:

@@ -411,7 +411,7 @@ static func giant(p: Kit, h: float, o := {}) -> void:
 			row.append(Vector3(u * 0.186, q[0], float(q[1]) - 0.020 * pow(absf(u), 6.0) + deep * signf(w) * pow(absf(w), 0.6)) * h)
 		row.append(Vector3(0.187, q[0], 0.055) * h)
 		sk.append(row)
-	p.sheet(cloth, sk, false, -1.0)
+	p.sheet(cloth, sk, false, -1.0, true)      # (cloth has two sides, and the spare one is seen from behind)
 	loft.call(under, [[0.150, 0.0, 0.150, 0.100, 0.0], [0.240, 0.0, 0.146, 0.092, 0.0], [0.330, 0.0, 0.142, 0.084, 0.0], [0.460, 0.0, 0.140, 0.080, 0.0]], 9, 0.05, 54)
 	# (between the mantle and the lap a sash, wound five times and tied, its two ends down between the falls of the stole)
 	var sash: String = o.get("sash", "musl")
@@ -423,7 +423,7 @@ static func giant(p: Kit, h: float, o := {}) -> void:
 		var tail: Array = []
 		for q: Array in [[0.322, 0.126], [0.290, 0.128], [0.262, 0.140], [0.246, 0.172], [0.206, 0.200], [0.120, 0.208], [0.082, 0.211]]:
 			tail.append(PackedVector3Array([Vector3(s * 0.013 - 0.012, q[0], q[1]) * h, Vector3(s * 0.013 + 0.012, float(q[0]) - (0.012 * s if float(q[0]) < 0.1 else 0.0), q[1]) * h]))
-		p.sheet(sash, tail, false, -1.0)
+		p.sheet(sash, tail, false, -1.0, true)
 	for s: float in [-1.0, 1.0]:
 		loft.call(cloth, [[0.250, s * 0.236, 0.044, 0.064, 0.090], [0.262, s * 0.236, 0.046, 0.066, 0.088], [0.300, s * 0.235, 0.043, 0.060, 0.062], [0.360, s * 0.231, 0.041, 0.054, 0.025], [0.440, s * 0.222, 0.042, 0.052, 0.0]], 5, 0.09, 30)
 		loft.call(trim, [[0.249, s * 0.236, 0.047, 0.067, 0.091], [0.268, s * 0.236, 0.048, 0.068, 0.087]], 0, 0.0, 30)
@@ -436,7 +436,7 @@ static func giant(p: Kit, h: float, o := {}) -> void:
 		var st: Array = []
 		for q: Array in [[0.540, 0.072], [0.514, 0.100], [0.480, 0.117], [0.440, 0.130], [0.390, 0.137], [0.350, 0.120], [0.300, 0.112], [0.270, 0.118], [0.250, 0.150], [0.215, 0.193], [0.120, 0.203], [0.055, 0.208]]:
 			st.append(PackedVector3Array([Vector3(s * 0.052 - 0.021, q[0], q[1]) * h, Vector3(s * 0.052, q[0], float(q[1]) + 0.004) * h, Vector3(s * 0.052 + 0.021, q[0], q[1]) * h]))
-		p.sheet(trim, st, false, -1.0)
+		p.sheet(trim, st, false, -1.0, true)
 	# the collar, the neck, and on it a face or a ball of black cloth
 	var ring := func(rx: float, rz: float) -> PackedVector2Array:
 		var out := PackedVector2Array()
@@ -1068,6 +1068,21 @@ static func curtain(p: Kit, key: String, w: float, h: float, folds := 5, amp := 
 			q.append(v - Vector3(0, 0, 0.012))
 		back.append(q)
 	p.sheet(key, back, false, -1.0 if from_hem else 1.0)
+	hem(p, key, rows, back, 1.0 if from_hem else -1.0)
+
+
+## the two edges of a cloth that is drawn as two skins: from beside it one looked in between them. front, back: its rows as Kit.sheet had
+## them; sg: the front's own side
+static func hem(p: Kit, key: String, front: Array, back: Array, sg: float) -> void:
+	for right: bool in [false, true]:
+		var a := PackedVector3Array()
+		var b := PackedVector3Array()
+		for j in front.size():
+			var f: PackedVector3Array = front[j]
+			var r: PackedVector3Array = back[j]
+			a.append(f[f.size() - 1 if right else 0])
+			b.append(r[r.size() - 1 if right else 0])
+		p.sheet(key, [a, b], false, -sg if right else sg)
 
 
 ## a curtained door, its foot at the origin, +z the way out of it: a stepped bronze frame before the wall and two leaves of cloth from

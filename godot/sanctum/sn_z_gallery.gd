@@ -114,6 +114,13 @@ static func build(z: Node3D) -> void:
 	# the pilasters at the two ends: a bay brings its own on its left, so the right-hand wall wants one at its far end, the left at its near
 	for s: float in [-1.0, 1.0]:
 		k.put(_pier(k), k.at(Vector3(s * HW, 0, -0.4 - (BAY * N if s > 0.0 else 0.0)), -s * PI * 0.5))
+		for zz: float in [-0.2, -L + 0.2]:      # (and from there to the end walls is another forty centimetres: the piers hid all but a hand of it, and the sky stood in that)
+			k.push(k.at(Vector3(s * HW, 0, zz), -s * PI * 0.5))
+			k.bx("ash", -0.2, 0.5, -0.1, 0.2, 8.4, 0.0, 0.0, "tbnew")
+			k.bx("blk", -0.2, 0.0, 0.0, 0.2, 0.42, 0.10, 0.0, "bnew")
+			k.bx("blk", -0.2, 0.42, 0.0, 0.2, 0.50, 0.05, 0.0, "bnew")
+			_over(k, true, 0.2)
+			k.pop()
 	# benches where the plan says, every thirty metres, against the piers
 	for zz: float in [-0.4 - BAY * 5.0, -0.4 - BAY * 20.0]:
 		for s: float in [-1.0, 1.0]:
@@ -174,16 +181,17 @@ static func _uncut(k: Kit) -> String:
 	return "gbay_u"
 
 
-static func _over(p: Kit, string: bool) -> void:
+static func _over(p: Kit, string: bool, h := 1.5) -> void:
 	if string:
-		p.bx("ash", -1.5, 4.55, 0.0, 1.5, 4.66, 0.10, 0.0, "new")
-		p.bx("ash", -1.5, 4.66, 0.0, 1.5, 4.86, 0.18, 0.0, "new")
-		p.bx("brass", -1.5, 4.745, 0.18, 1.5, 4.775, 0.187, 0.0, "tbnew")
+		p.bx("ash", -h, 4.55, 0.0, h, 4.66, 0.10, 0.0, "new")
+		p.bx("ash", -h, 4.66, 0.0, h, 4.86, 0.18, 0.0, "new")
+		p.bx("brass", -h, 4.745, 0.18, h, 4.775, 0.187, 0.0, "tbnew")
 	# the corbels: four steps out over the walk, a line of brass on the last
 	for q in 4:
-		p.bx("ash", -1.5, 8.40 + 0.40 * q, -0.1, 1.5, 8.80 + 0.40 * q, 0.65 * (q + 1), 0.0, "tnew")
-	p.bx("brass", -1.5, 9.62, 2.598, 1.5, 9.66, 2.606, 0.0, "tbnew")
-	_pier_at(p, 1.5)
+		p.bx("ash", -h, 8.40 + 0.40 * q, -0.1, h, 8.80 + 0.40 * q, 0.65 * (q + 1), 0.0, "tnew")
+	p.bx("brass", -h, 9.62, 2.598, h, 9.66, 2.606, 0.0, "tbnew")
+	if h == 1.5:
+		_pier_at(p, 1.5)
 
 
 ## the pier between two bays and the rib it carries across the corbels

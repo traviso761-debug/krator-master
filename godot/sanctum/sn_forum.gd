@@ -151,7 +151,7 @@ static func _lamps(p: Kit, s: float, g: RandomNumberGenerator) -> void:
 	# on the floor of it one taken to pieces: its glass, two rings, the pin, and the tools in their roll
 	p.lathe_at("alab", Vector2(-0.38, -0.30), PackedVector2Array([Vector2(0.075, 0.005), Vector2(0.095, 0.05), Vector2(0.095, 0.17), Vector2(0.06, 0.22), Vector2(0.05, 0.21)]), 16)
 	for q: Array in [[-0.12, -0.24, 0.075], [-0.02, -0.40, 0.055]]:
-		p.lathe_at("brass", Vector2(q[0], q[1]), PackedVector2Array([Vector2(float(q[2]) - 0.014, 0.022), Vector2(float(q[2]), 0.022), Vector2(float(q[2]), 0.005), Vector2(float(q[2]) + 0.002, 0.005)]), 18)
+		p.lathe_at("brass", Vector2(q[0], q[1]), PackedVector2Array([Vector2(float(q[2]) + 0.002, 0.005), Vector2(q[2], 0.005), Vector2(q[2], 0.022), Vector2(float(q[2]) - 0.014, 0.022), Vector2(float(q[2]) - 0.014, 0.005)]), 18)
 	p.bx("felt", 0.12, 0.005, -0.46, 0.60, 0.018, -0.16, 0.004, "b")
 	for j in 6:
 		p.tube("brass" if j % 2 == 0 else "iron", PackedVector3Array([Vector3(0.17 + 0.075 * j, 0.026, -0.42 + 0.02 * (j % 3)), Vector3(0.17 + 0.075 * j, 0.026, -0.21 - 0.025 * (j % 2))]), 0.007, 6, true)

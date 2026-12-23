@@ -108,7 +108,7 @@ static func packet(k: Kit, v: int) -> String:
 	var rows: Array = []
 	for z: float in [-d, 0.0, d]:
 		rows.append(PackedVector3Array([Vector3(-w, 0.004 + c, z), Vector3(0.0, 0.004, z), Vector3(w, 0.004 + c * 0.6, z)]))
-	p.sheet(key, rows, false, -1.0)
+	p.sheet(key, rows, false, -1.0, true)      # (both sides of it: one that leans over the edge of the heap is seen from below)
 	var o: Array = [Vector3(-w, 0.004 + c, d), Vector3(0, 0.004, d), Vector3(w, 0.004 + c * 0.6, d), Vector3(w, 0.004 + c * 0.6, -d), Vector3(0, 0.004, -d), Vector3(-w, 0.004 + c, -d)]
 	for i in 6:      # its edge: what tells a folded sheet from a petal
 		var a: Vector3 = o[i]
@@ -600,10 +600,17 @@ static func _way(k: Kit, z: Node3D) -> void:
 		var n := maxi(1, int(roundf(L / 1.15)))
 		for j in n:
 			k.put(quilt(k, "quilt", 1.02, 3.3, 4, 14), Transform3D(Basis(Vector3.UP, -s * PI * 0.5), Vector3(s * (w - 0.01), 0.55, z0 - L * (j + 0.5) / n)))
+		# ... and from the door to the first pier: half a metre of wall, without which the sky stood in both corners, floor to ceiling
+		k.wall("ashd", Vector2(s * w, 0.0), Vector2(s * w, -0.5), 0.3, 0.0, WH, [], {"at": Vector2(0, -20), "solid": false})
+		k.bx("blk", minf(s * w, s * (w - 0.07)), 0.0, -0.5, maxf(s * w, s * (w - 0.07)), 0.45, 0.0, 0.012, "bns")
+		k.bx("ashd", minf(s * w, s * (w - 0.10)), 4.02, -0.5, maxf(s * w, s * (w - 0.10)), 4.14, 0.0, 0.0, "ns")
+		k.bx("ashd", minf(s * w, s * (w - 0.16)), 4.14, -0.5, maxf(s * w, s * (w - 0.16)), WH, 0.0, 0.0, "ns")
 		# (a bay brings its pier on its left: the right-hand wall wants one more at the far end, the left-hand one at the near)
 		k.put(_post_pier(k), Transform3D(Basis(Vector3.UP, -s * PI * 0.5), Vector3(s * w, 0, -0.5 - (BAY * NB if s > 0.0 else 0.0))))
-		k.sweep("ashd", PackedVector2Array([Vector2(s * w, 0), Vector2(s * w, e)]), Kit.prof_coffer(3, 0.45, 0.30), WH, {"at": Vector2(0, -18)})
-		k.sweep("verd", PackedVector2Array([Vector2(s * (w - 0.42), 0), Vector2(s * (w - 0.42), e)]), PackedVector2Array([Vector2(-0.01, 0), Vector2(0.040, 0), Vector2(0.040, 0.035), Vector2(-0.01, 0.035)]), WH + 0.262, {"at": Vector2(0, -18)})
+		# (the end wall stands askew: on the short side the steps of the ceiling go on into it, or a corner of the ceiling is missing)
+		var ec := e - (0.82 if s > 0.0 else 0.0)
+		k.sweep("ashd", PackedVector2Array([Vector2(s * w, 0), Vector2(s * w, ec)]), Kit.prof_coffer(3, 0.45, 0.30), WH, {"at": Vector2(0, -18)})
+		k.sweep("verd", PackedVector2Array([Vector2(s * (w - 0.42), 0), Vector2(s * (w - 0.42), ec)]), PackedVector2Array([Vector2(-0.01, 0), Vector2(0.040, 0), Vector2(0.040, 0.035), Vector2(-0.01, 0.035)]), WH + 0.262, {"at": Vector2(0, -18)})
 	# the crown: a slot of the same morning, crossed by the ribs
 	k.flat("felt", PackedVector2Array([Vector2(-0.9, 0), Vector2(0.9, 0), Vector2(0.9, -35.7), Vector2(-0.9, -36.7)]), WH + 0.90, false)
 	k.flat("g.slot", PackedVector2Array([Vector2(-0.20, 0), Vector2(0.20, 0), Vector2(0.20, -35.7), Vector2(-0.20, -36.2)]), WH + 0.88, false)

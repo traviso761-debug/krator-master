@@ -3,6 +3,7 @@
 
   godot --headless --path godot --script res://sanctum/tools/dump_tris.gd -- --out=<dir>       (through a lane, as every Godot run)
   python3 godot/sanctum/tools/coplanar.py <dir> [zone ...] [--gap=0.0015] [--min=0.02]
+  python3 godot/sanctum/tools/coplanar.py <dir> --doors          (instead: every two zones that are seen together, one against the other)
 
 A triangle is put in a bucket by its plane (its normal, and how far that plane lies from the zone's middle). In each bucket the
 triangles that face the same way and lie within `gap` metres are cut by one another; the area both cover is the fault, if they are
@@ -12,6 +13,7 @@ is in the zone's own axes, so that a camera can be put before it.
 """
 import json
 import os
+import re
 import sys
 
 import numpy as np
@@ -88,11 +90,35 @@ def shared(A, B):
     return abs(ar) * 0.5, np.array([cx, cy]) / (3.0 * ar)
 
 
-def zone(d, z, gap, least):
+def seen_together():
+    """the pairs of zones that may both be drawn, off the plan (`sees` in sn_plan.gd)"""
+    src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "sn_plan.gd"), encoding="utf-8").read()
+    sees = {m[1]: re.findall(r'"(\w+)"', m[2]) for m in re.finditer(r'^\t"(\w+)": \{[^\n]*?"sees": \[([^\]]*)\]', src, re.M)}
+    return sorted({tuple(sorted((a, b))) for a in sees for b in sees[a]} | {tuple(sorted((b, c))) for a in sees for b in sees[a] for c in sees[a] if b != c})
+
+
+def beside(d, z, other):
+    """what of two zones lies where both are: (triangles in z's axes, uvs, who, names, whose)"""
+    fr = json.load(open(os.path.join(d, "frames.json"), encoding="utf-8"))
+    A, B = load(d, z), load(d, other)
+    (ma, oa), (mb, ob) = ((np.array(fr[q][:9]).reshape(3, 3).T, np.array(fr[q][9:])) for q in (z, other))
+    tb = (B[0] @ mb.T + ob - oa) @ ma
+    la, ha, lb, hb = A[0].min(axis=1), A[0].max(axis=1), tb.min(axis=1), tb.max(axis=1)
+    lo, hi = np.maximum(la.min(axis=0), lb.min(axis=0)) - 0.05, np.minimum(ha.max(axis=0), hb.max(axis=0)) + 0.05
+    ka, kb = np.all((la < hi) & (ha > lo), axis=1), np.all((lb < hi) & (hb > lo), axis=1)
+    names = [("%s: %s" % (z, n), m) for n, m in A[3]] + [("%s: %s" % (other, n), m) for n, m in B[3]]
+    return (np.concatenate([A[0][ka], tb[kb]]), np.concatenate([A[1][ka], B[1][kb]]), np.concatenate([A[2][ka], B[2][kb] + len(A[3])]), names, len(A[3]))
+
+
+def zone(d, z, gap, least, other=None):
     if os.path.getsize(os.path.join(d, z + ".bin")) == 0:
         print("== %s: nothing drawn" % z)
         return
-    T, U, W, names = load(d, z)
+    border = 0
+    if other:
+        T, U, W, names, border = beside(d, z, other)
+    else:
+        T, U, W, names = load(d, z)
     # Godot's front faces are wound clockwise: the normal that faces the eye is (c-a) x (b-a)
     n = np.cross(T[:, 2] - T[:, 0], T[:, 1] - T[:, 0])
     ar = np.linalg.norm(n, axis=1)
@@ -118,6 +144,8 @@ def zone(d, z, gap, least):
             continue
         s = slice(i + 1, j1)
         c = np.all(lo[s] < hi[i] - 1e-3 + (hi[i] - lo[i] < 4e-3) * 5e-3, axis=1) & np.all(hi[s] > lo[i] + 1e-3 - (hi[i] - lo[i] < 4e-3) * 5e-3, axis=1)
+        if other:
+            c &= (W[s] >= border) != (W[i] >= border)
         for j in np.nonzero(c)[0] + i + 1:
             same = names[W[i]][1] == names[W[j]][1]
             if n[i] @ n[j] < 0.9995:
@@ -148,7 +176,7 @@ def zone(d, z, gap, least):
             if area > f[3]:
                 f[3], f[4], f[5] = area, mid, n[i]
     out = sorted(((f[0], p, f) for p, f in found.items()), key=lambda q: -q[0])
-    print("== %s: %d triangles, %d pairs of stuffs share a plane" % (z, N, len([1 for a, _, _ in out if a >= least])))
+    print("== %s: %d triangles, %d pairs of stuffs share a plane" % (z + (" against " + other if other else ""), N, len([1 for a, _, _ in out if a >= least])))
     for area, p, f in out:
         if area < least:
             continue
@@ -159,8 +187,13 @@ def zone(d, z, gap, least):
 
 def main():
     a = [q for q in sys.argv[1:] if not q.startswith("--")]
-    o = dict(q[2:].split("=") for q in sys.argv[1:] if q.startswith("--"))
+    o = dict((q[2:].split("=") + ["1"])[:2] for q in sys.argv[1:] if q.startswith("--"))
     d = a[0]
+    if "doors" in o:
+        for x, y in seen_together():
+            if not a[1:] or x in a[1:] or y in a[1:]:
+                zone(d, x, float(o.get("gap", 0.0015)), float(o.get("min", 0.02)), y)
+        return
     zs = a[1:] or sorted(f[:-5] for f in os.listdir(d) if f.endswith(".json"))
     for z in zs:
         zone(d, z, float(o.get("gap", 0.0015)), float(o.get("min", 0.02)))

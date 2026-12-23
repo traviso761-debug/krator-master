@@ -52,6 +52,8 @@ func _zone(id: String, z: Node3D) -> void:
 	for g: Node in z.find_children("*", "GeometryInstance3D", true, false):
 		if (g as GeometryInstance3D).cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
 			continue
+		if String(z.get_path_to(g)).contains("Blind_"):      # (what stands in a room's doorway only while the room is not drawn)
+			continue
 		var mesh: Mesh = null
 		var xfs: Array = []
 		if g is MultiMeshInstance3D and (g as MultiMeshInstance3D).multimesh != null:

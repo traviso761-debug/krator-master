@@ -50,8 +50,9 @@ game's character pieces where `data/characters/pieces/` is installed, and plain 
 | `tools/dump_plan.gd`, `tools/draw_plan.py` | the drawings in `docs/` |
 | `tools/dump_tris.gd`, `tools/coplanar.py` | finds faces that lie in one plane and would flicker (the skill's pitfalls.md says how to read it) |
 | `shaders/sn_page.gdshader` | everything written: the book of those withdrawn, forms, answers, letters, desk papers (`page.*` in `sn_mats.gd`) |
-| `tools/find_holes.gd`, `tools/holes.py` | looks round from the middle of every room (and from the places a zone names in its `look` meta) for places one sees out of the building through; with `--backs`, for faces one sees from behind (same file); `--rooms=<start of a name>` asks only those |
+| `tools/find_holes.gd`, `tools/holes.py` | looks round from the middle of every room (with `--corners` from its corners; and from the places a zone names in its `look` meta) for places one sees out of the building through; with `--backs`, for faces one sees from behind (same file); `--rooms=<start of a name>` asks only those |
 | `tools/who.py` | names the part, the stuff and the place behind each point those pictures mark |
+| `tools/inside_out.py` | lists the small things whose faces enclose less than nothing: drawn inside out, or a lining (read it once, then compare) |
 | `tools/stretched.py` | finds faces on which a scan is drawn out or laid at the wrong size, in every zone or in those named |
 | `tools/plane.py` | names every face lying in one plane near one point: which two flicker, and which edge to move |
 | `tools/pixel.py` | what stands behind a pixel of a picture (part, stuff, place, facing), or along a line of pixels: ask this first. `--also=<zone>` looks on through a door |

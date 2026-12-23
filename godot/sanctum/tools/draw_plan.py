@@ -5,8 +5,8 @@
     G="godot --headless --path godot"                                  # every Godot run through tools/harness.py lock, see CLAUDE.md
     $G --script res://sanctum/tools/dump_plan.gd -- --out=/tmp/plan.json
     python3 godot/sanctum/tools/draw_plan.py cuts /tmp/plan.json /tmp/cuts          # writes /tmp/cuts/wide.json and tall.json
-    godot --path godot --resolution 1280x720 res://sanctum.tscn -- --shot-batch=/tmp/cuts/wide.json
-    godot --path godot --resolution 720x1280 res://sanctum.tscn -- --shot-batch=/tmp/cuts/tall.json
+    godot --path godot --resolution 1920x1080 res://sanctum.tscn -- --shot-batch=/tmp/cuts/wide.json
+    godot --path godot --resolution 1080x1920 res://sanctum.tscn -- --shot-batch=/tmp/cuts/tall.json
     python3 godot/sanctum/tools/draw_plan.py sheets /tmp/plan.json /tmp/cuts /tmp/sheets
     python3 godot/sanctum/tools/draw_plan.py rooms /tmp/plan.json godot/sanctum/PLAN.md      # the table of rooms between its two marks
 
@@ -20,21 +20,21 @@ import sys
 # brighter than one sees it (plan, section), how deep the plan looks
 CUTS = {
     "gate": {"z": (124, -36), "y": (-4, 64), "w": 64, "cut": 2.4, "k": (1.0, 1.0), "deep": 6},
-    "petitions": {"z": (4, -70), "y": (-2, 28), "w": 25, "cut": 3.8, "k": (1.6, 1.3), "deep": 8},
-    "register": {"z": (2, -54), "y": (-1.5, 15), "w": 17, "cut": 3.4, "k": (1.1, 1.3), "deep": 6},
-    "undercroft": {"z": (2, -133), "y": (-3, 58), "w": 47, "cut": 4.6, "k": (2.2, 1.8), "deep": 8},
-    "roll": {"z": (5, -62), "y": (-1.5, 13), "w": 9, "cut": 2.6, "k": (1.5, 1.5), "deep": 6},
-    "refuge": {"z": (2, -35), "y": (-1.5, 13.5), "w": 17, "cut": 2.4, "k": (1.0, 1.0), "deep": 6},
+    "petitions": {"z": (4, -70), "y": (-2, 28), "w": 25, "cut": 3.8, "k": (2.6, 1.4), "deep": 8},
+    "register": {"z": (2, -54), "y": (-1.5, 15), "w": 17, "cut": 3.4, "k": (1.2, 1.3), "deep": 6},
+    "undercroft": {"z": (2, -133), "y": (-3, 58), "w": 47, "cut": 4.6, "k": (3.6, 3.4), "deep": 8},
+    "roll": {"z": (5, -62), "y": (-1.5, 13), "w": 9, "cut": 2.6, "k": (3.0, 1.8), "deep": 6},
+    "refuge": {"z": (2, -35), "y": (-1.5, 13.5), "w": 17, "cut": 2.4, "k": (1.5, 2.6), "deep": 6},
     "house": {"z": (3, -26), "y": (-1.5, 30), "w": 13, "cut": 2.4, "k": (1.0, 1.0), "deep": 6},
-    "suite_kept": {"z": (2, -61), "y": (-1.5, 15.5), "w": 18, "cut": 2.2, "k": (1.3, 1.2), "deep": 6},
-    "gallery": {"z": (3, -82), "y": (-1.5, 12), "w": 7, "cut": 2.4, "k": (2.0, 1.6), "deep": 6},
-    "lastlight": {"z": (14, -54), "y": (-1.5, 30), "w": 13, "cut": 2.2, "k": (1.3, 1.2), "deep": 6},
-    "quiet": {"z": (20, -30), "y": (-1.5, 8), "w": 40, "cut": 2.2, "k": (1.4, 1.4), "deep": 6},
+    "suite_kept": {"z": (2, -61), "y": (-1.5, 15.5), "w": 18, "cut": 2.2, "k": (1.6, 1.2), "deep": 6},
+    "gallery": {"z": (3, -82), "y": (-1.5, 12), "w": 7, "cut": 2.4, "k": (3.4, 1.7), "deep": 6},
+    "lastlight": {"z": (14, -54), "y": (-1.5, 30), "w": 13, "cut": 2.2, "k": (1.7, 1.2), "deep": 6},
+    "quiet": {"z": (20, -30), "y": (-1.5, 8), "w": 40, "cut": 2.2, "k": (2.6, 2.8), "deep": 6},
     "well": {"z": (43, -43), "y": (130, 178), "w": 43, "cut": 137.4, "k": (1.0, 1.0), "deep": 8},
-    "roof": {"z": (70, -56), "y": (-6, 64), "w": 80, "cut": 3.2, "k": (0.8, 0.8), "deep": 12},
+    "roof": {"z": (70, -56), "y": (-6, 64), "w": 80, "cut": 3.2, "k": (0.8, 1.4), "deep": 12},
 }
-TALL = {"well": {"y": (70, 352), "w": 42, "k": 1.2}, "throat": {"y": (-2, 92), "w": 21, "k": 1.8}}
-PLANS = {"throat": {"z": (21, -21), "w": 21, "cut": 31.0, "k": 1.8, "deep": 14}}
+TALL = {"well": {"y": (70, 352), "w": 42, "k": 1.2}, "throat": {"y": (-2, 92), "w": 21, "k": 2.4}}
+PLANS = {"throat": {"z": (21, -21), "w": 21, "cut": 31.0, "k": 2.8, "deep": 14}}
 
 ROUTE = ["gate.fore", "gate.passage", "gate.atrium", "pet.portal", "pet.hall", "pet.near", "reg.hall", "reg.gate", "und.hall", "und.cut", "thr.shaft", "roll.lobby", "roll.hall",
          "well.arcade", "hou.solar", "suite_kept.ante", "suite_kept.aud", "suite_kept.heads", "suite_kept.visor", "suite_kept.lib", "gal.run", "gal.round", "gal.far", "fun.last", "fun.t1", "fun.unrobe", "fun.t2",

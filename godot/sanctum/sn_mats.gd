@@ -32,7 +32,7 @@ const SPEC := {
 	# metal
 	# (one bronze, clean: the burnished scan calmed and drawn to a hue of 44 degrees. A scan with a patina in it reads as rust under a warm lamp)
 	"brz": {"lib": "metal.brass.burnished", "tile": 1.6, "metal": 1.0, "tint": "aec5ff", "gain": 1.55, "sat": 0.86, "calm": 0.72, "nscale": 0.06, "macro_k": 0.15, "rough_mul": 0.4, "rough_add": 0.25, "gi": Color(0.24, 0.20, 0.11)},
-	"brzd": {"lib": "metal.brass.burnished", "tile": 1.6, "metal": 1.0, "tint": "a4bbff", "gain": 1.25, "sat": 0.86, "calm": 0.72, "nscale": 0.06, "macro_k": 0.15, "rough_mul": 0.4, "rough_add": 0.27, "gi": Color(0.17, 0.14, 0.08)},
+	"brzd": {"both": true, "lib": "metal.brass.burnished", "tile": 1.6, "metal": 1.0, "tint": "a4bbff", "gain": 1.25, "sat": 0.86, "calm": 0.72, "nscale": 0.06, "macro_k": 0.15, "rough_mul": 0.4, "rough_add": 0.27, "gi": Color(0.17, 0.14, 0.08)},
 	# ... and what a head is made of: bronze, honed stone, celadon, basalt, each without its veins
 	"hd.b": {"both": true, "lib": "metal.brass.burnished", "tile": 1.6, "metal": 1.0, "tint": "b5caff", "gain": 2.49, "sat": 0.86, "calm": 0.72, "nscale": 0.05, "macro_k": 0.12, "rough_mul": 0.4, "rough_add": 0.24, "gi": Color(0.40, 0.32, 0.17)},
 	"hd.w": {"both": true, "lib": "stone.alabaster", "tile": 2.2, "tint": "e9e8e6", "calm": 0.70, "nscale": 0.06, "macro_k": 0.05, "rough_mul": 0.5, "rough_add": 0.30},
@@ -54,7 +54,7 @@ const SPEC := {
 	"cer": {"lib": "cyber.ceramic.surgical", "tile": 2.0, "rough_mul": 0.7, "macro_k": 0.1},
 	"cab": {"lib": "cyber.cable.bundle", "tile": 0.8, "metal": 0.2},
 	"cel": {"lib": "ceramic.celadon.glazed", "tile": 1.6, "rough_mul": 0.7, "macro_k": 0.1, "nscale": 0.22, "calm": 0.62},
-	"mask": {"lib": "ceramic.mask.porcelain", "tile": 1.0, "rough_mul": 0.7},
+	"mask": {"both": true, "lib": "ceramic.mask.porcelain", "tile": 1.0, "rough_mul": 0.7},
 	# soft and made
 	"wood": {"lib": "wood.mahogany", "tile": 1.6, "tint": "8a866a", "gain": 4.2, "sat": 0.14, "rough_mul": 1.0, "rough_add": 0.17, "nscale": 0.25, "macro_k": 0.2},
 	"woods": {"lib": "wood.silver", "tile": 1.8, "macro_k": 0.2},
@@ -117,7 +117,7 @@ const SPEC := {
 	"g.hall": {"s": "sn_glow", "lib": "stone.alabaster", "glow": Vector3(0.50, 0.39, 0.25), "energy": 0.62, "tile": 3.0, "lit": 1.0},      # (a lit hall, seen from sixty metres off: sanctum.gd, _make_blinds)
 	"g.dim": {"s": "sn_glow", "lib": "stone.alabaster", "glow": Vector3(1.0, 0.60, 0.30), "energy": 0.55, "tile": 0.9, "lit": 1.0},
 	"g.neph": {"s": "sn_glow", "lib": "stone.nephrite", "glow": Vector3(0.42, 1.0, 0.60), "energy": 2.4, "tile": 0.6, "lit": 1.0},
-	"g.bowl": {"s": "sn_glow", "lib": "stone.alabaster", "glow": Vector3(1.0, 0.74, 0.46), "energy": 1.05, "tile": 0.8, "rim": 0.55, "lit": 1.0},      # a bowl of alabaster with a lamp in it: stone first, light second
+	"g.bowl": {"both": true, "s": "sn_glow", "lib": "stone.alabaster", "glow": Vector3(1.0, 0.74, 0.46), "energy": 1.05, "tile": 0.8, "rim": 0.55, "lit": 1.0},      # a bowl of alabaster with a lamp in it: stone first, light second
 	"g.cloth": {"s": "sn_glow", "lib": "cloth.cotton.muslin", "glow": Vector3(1.0, 0.74, 0.44), "energy": 1.05, "tile": 0.6, "rim": 0.45, "near": Vector2(0.12, 0.34), "lit": 1.0},      # and a shade of cloth
 	"g.shade": {"s": "sn_glow", "lib": "stone.nephrite", "glow": Vector3(0.34, 0.86, 0.50), "energy": 0.32, "tile": 0.4, "lit": 1.0},      # a desk lamp's shade: seen from above it is stone with a light in it
 	"g.cyan": {"s": "sn_glow", "lib": "glass.frosted", "glow": Vector3(0.10, 0.80, 0.95), "energy": 3.6, "tile": 1.0, "rim": 0.9, "lit": 1.0},

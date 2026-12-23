@@ -157,7 +157,7 @@ static func _deck(c: Dictionary) -> void:
 	k.pop()
 	k.push(Kit.radial(LIFT_A, 0.0, LIFT_R))
 	for q: Array in [[1.95, 5.62, 0.16, 0.30, "brz"], [2.0, 5.92, 0.20, 0.08, "gilt"]]:
-		k.sweep(q[4], Plan.ngon(6, q[0], 30.0), PackedVector2Array([Vector2(0, 0), Vector2(q[2], 0), Vector2(q[2], q[3]), Vector2(0, q[3]), Vector2(0, 0)]), q[1], {"closed": true, "at": Vector2.ZERO, "flip": true})
+		k.sweep(q[4], Plan.ngon(6, q[0], 30.0), PackedVector2Array([Vector2(0, 0), Vector2(q[2], 0), Vector2(q[2], q[3]), Vector2(0, q[3]), Vector2(0, 0)]), q[1], {"closed": true, "at": Vector2.ZERO})
 	k.pop()
 
 
@@ -177,6 +177,9 @@ static func _edge(c: Dictionary) -> void:
 		n = Vector2(-d.y, d.x) if Vector2(-d.y, d.x).dot(n) > 0.0 else Vector2(d.y, -d.x)
 		k.push(Transform3D(Basis(Vector3.UP, atan2(n.x, n.y)), Vector3(m.x, 0, m.y)))
 		k.sol_box(-L * 0.5, 0.0, -1.2, L * 0.5, 3.0, 0.1)
+		# (its bed, behind a kerb: it stood a hand's breadth beyond the last flagstone with nothing under it)
+		k.quad("soil", Vector3(-L * 0.5, -0.025, -1.45), Vector3(L * 0.5, -0.025, -1.45), Vector3(L * 0.5, -0.025, 0.01), Vector3(-L * 0.5, -0.025, 0.01), Vector3.UP)
+		k.bx("ash", -L * 0.5, -0.10, -0.13, L * 0.5, 0.06, 0.03, 0.012, "bew")
 		var N := maxi(1, int(roundf((L - 3.0) / 2.0)))
 		for q in N:
 			_plant(k, Transform3D(Basis.IDENTITY, Vector3(-(L - 3.0) * 0.5 + (L - 3.0) * (q + 0.5) / N, 0, -0.55)), 1.9, q)
@@ -1160,7 +1163,7 @@ static func _snow(c: Dictionary) -> void:
 		k.pop()
 	# somebody has begun on it
 	k.push(Transform3D(Basis.IDENTITY, Vector3(26.9, 0, NZ + 1.05)))
-	k.lathe("snow", PackedVector2Array([Vector2(0.0, 0.42), Vector2(0.12, 0.40), Vector2(0.34, 0.25), Vector2(0.58, 0.07), Vector2(0.70, -0.02)]), 20)
+	k.lathe("snow", PackedVector2Array([Vector2(0.70, -0.02), Vector2(0.58, 0.07), Vector2(0.34, 0.25), Vector2(0.12, 0.40), Vector2(0.0, 0.42)]), 20)
 	k.pop()
 	k.tube("wood", PackedVector3Array([Vector3(25.9, 0.10, NZ + 0.75), Vector3(25.62, 1.42, NZ + 0.20)]), 0.016, 7, true)
 	k.push(Transform3D(Basis.looking_at(Vector3(-0.28, 1.32, -0.55).normalized(), Vector3.RIGHT) * Basis(Vector3.RIGHT, -PI * 0.5), Vector3(25.93, 0.0, NZ + 0.80)))
@@ -1201,6 +1204,12 @@ static func _others(c: Dictionary) -> void:
 	for i in 6:
 		w.push(Kit.facing_in(deg_to_rad(FACES[i]), 0.0, AP))
 		w.bx("cream", -14.0, -1.2, -0.62, 14.0, 1.1, 0.02, 0.0, "b")
+		# its inside, as deep as a look from this garden goes: eight storeys, and the dark under them. (Without it one saw through the next well's
+		# mouth, out under the whole tower, to the sea)
+		for q in 8:
+			var y := -1.2 - 5.0 * q
+			w.quad("blk", Vector3(-14.52, y - 3.4, -0.9), Vector3(14.52, y - 3.4, -0.9), Vector3(14.52, y, -0.9), Vector3(-14.52, y, -0.9), Vector3.BACK)
+			w.bx("cream", -14.0, y - 5.0, -0.9, 14.0, y - 3.4, 0.0, 0.0, "bnew")
 		w.pop()
 		w.push(Kit.radial(deg_to_rad(FACES[i])))
 		w.prism("cream", Kit.cruci(1.6, 1.35, 3, 0.2, Vector2(26.1, 0)), 0.0, 1.7)
@@ -1210,6 +1219,7 @@ static func _others(c: Dictionary) -> void:
 			w.bx("tea", -ap * T30 + 2.4, 0.0, -ap - 0.6, ap * T30 - 2.4, 0.9, -ap + 0.6, 0.1, "b")
 		w.pop()
 	w.band("f.court", Plan.hexagon(RING[1]), Plan.hexagon(RING[0]), 0.01)
+	w.flat("blk", Plan.hexagon(28.0), -41.2)
 	_dish(k)
 	var feet: Array = []      # (on the line between two wells their choirs meet: one mirror stands there, not two in each other)
 	for q: Dictionary in c["choir"]:

@@ -75,7 +75,8 @@ static func build(z: Node3D) -> void:
 	slab.call(HX - GD, HZ, HX, -3.4)
 	slab.call(-HX + GD, HZ, HX - GD, HZ + GD)
 	var edge := PackedVector2Array([Vector2(-HX + GD, -3.4), Vector2(-HX + GD, HZ + GD), Vector2(HX - GD, HZ + GD), Vector2(HX - GD, -3.4)])
-	k.sweep("brz", edge, PackedVector2Array([Vector2(0.0, -0.42), Vector2(0.10, -0.42), Vector2(0.10, -0.06), Vector2(0.16, -0.06), Vector2(0.16, 0.02), Vector2(0, 0.02)]), GY, {"at": Vector2(0, -12)})
+	# (it hangs a hand lower than the floor's underside, and is seen from under there: so it has a back that far up, and its ends)
+	k.sweep("brz", edge, PackedVector2Array([Vector2(0.0, -0.33), Vector2(0.0, -0.42), Vector2(0.10, -0.42), Vector2(0.10, -0.06), Vector2(0.16, -0.06), Vector2(0.16, 0.02), Vector2(0, 0.02)]), GY, {"at": Vector2(0, -12), "caps": true})
 	Parts.rails(k, Vector2(-HX + GD - 0.06, -3.5), Vector2(-HX + GD - 0.06, HZ + GD), GY, 2.0)
 	Parts.rails(k, Vector2(-HX + GD, HZ + GD - 0.06), Vector2(HX - GD, HZ + GD - 0.06), GY, 2.0)
 	Parts.rails(k, Vector2(HX - GD + 0.06, HZ + GD), Vector2(HX - GD + 0.06, -3.5), GY, 2.0)
@@ -140,10 +141,12 @@ static func build(z: Node3D) -> void:
 				k.put("drop", k.at(Vector3(x + 0.72, 0, zd + 0.1)))
 	z.call("portieres", k, {"ward": ["port.s", "brass", 0.14, Vector2.ZERO, "cream", 0.02]})
 	# the Paper Gate's passage
-	k.flat("f.black", Plan.rect(-2.5, -52, 2.5, HZ - 0.8), 0.0)
+	# (as far as -51, where the metre of the Undercroft's wall begins: that brings its own sill, jambs and head)
+	k.flat("f.black", Plan.rect(-2.5, -51, 2.5, HZ - 0.8), 0.0)
 	for s: float in [-1.0, 1.0]:
-		k.wall("ash", Vector2(s * 2.5, HZ - 0.8), Vector2(s * 2.5, -52), 0.5, 0.0, 5.0, [], {"at": Vector2(0, -44)})
-		k.sweep("blk", PackedVector2Array([Vector2(s * 2.5, HZ - 0.8), Vector2(s * 2.5, -52)]), Kit.prof_skirt(0.4, 0.1), 0.0, {"at": Vector2(0, -44)})
+		k.wall("ash", Vector2(s * 2.5, HZ - 0.8), Vector2(s * 2.5, -51), 0.5, 0.0, 5.0, [], {"at": Vector2(0, -44)})
+		k.sweep("blk", PackedVector2Array([Vector2(s * 2.5, HZ - 0.8), Vector2(s * 2.5, -51)]), Kit.prof_skirt(0.4, 0.1), 0.0, {"at": Vector2(0, -44)})
+		k.bx("blk", minf(s * 2.5, s * 2.36), 0.0, -51.0, maxf(s * 2.5, s * 2.36), 0.44, -50.82, 0.012, "b" + ("e" if s > 0.0 else "w"))      # (the skirting's stop)
 		for j in 3:
 			k.tube("tube", PackedVector3Array([Vector3(s * (2.25 - 0.3 * j), 4.6, HZ - 0.6), Vector3(s * (2.25 - 0.3 * j), 4.6, -52.0)]), 0.11, 10)
 		for i in 4:
@@ -151,7 +154,7 @@ static func build(z: Node3D) -> void:
 			k.bx("ash", minf(s * 2.5, s * 2.16), 0.0, zc - 0.35, maxf(s * 2.5, s * 2.16), 5.0, zc + 0.35, 0.02, "tb")
 			if i < 3:
 				k.put(Parts.sconce(k), k.at(Vector3(s * 2.5, 1.9, zc - 2.0), -s * PI * 0.5))
-	k.flat("ash", Plan.rect(-2.5, -52, 2.5, HZ - 0.8), 5.0, false)
+	k.flat("ash", Plan.rect(-2.5, -51, 2.5, HZ - 0.8), 5.0, false)
 	z.call("bronze", "PaperGate", k.at(Vector3(0, 0, HZ - 0.5)), 3.0, 4.4)
 	_tallies(k, z)
 	# the engines of the place

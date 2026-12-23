@@ -26,7 +26,7 @@ Everything is drawn by material key, in metres, with UVs in metres, so stone is 
 | `flat(key, poly, y, up)`, `band(key, outer, inner, y)` | floors, ceilings, borders |
 | `wall(key, a, b, thick, y0, y1, openings, o)` | a wall with any number of openings. The inner face lies on a to b; the thickness goes away from `o.at`; an opening is `{s, w, y, h, head, n, rise, fill, fill_d, shut, nosill, deep}`, `s` measured from a; `o.orders`, `od`, `os` recess it. Colliders come with it. Two rooms that share a wall each draw their own face of it, and each brings its reveal to the middle: `deep` says how far in this side goes |
 | `pier`, `cruci`, `prism`, `taper`, `rib` | piers with a stepped plan, solids by outline, arches that stand free |
-| `sweep(key, path, profile, y, {closed, at})` | skirtings, strings, cornices, coffers: `prof_skirt`, `prof_string`, `prof_steps`, `prof_coffer` |
+| `sweep(key, path, profile, y, {closed, at, caps})` | skirtings, strings, cornices, coffers: `prof_skirt`, `prof_string`, `prof_steps`, `prof_coffer`. The profile grows **toward `at`**: the room's middle for a skirting, a point outside for a cornice. An end that stands free wants `caps`, or a block to stop against |
 | `sheet(key, rows, closed, side)` | anything smooth: vaults, cloth, bells. Repeat the first point last when closed |
 | `panel(key, a, b, c, d, n)` | a leaf one reads or looks at whole: UV 0 to 1 over it (a written page, a banner) |
 | `lathe`, `tube`, `ball` | turned, bent and round things |

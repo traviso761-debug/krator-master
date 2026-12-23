@@ -505,8 +505,8 @@ static func _doors(k: Kit, z: Node3D) -> void:
 		# a splayed throat from the solar's wall to the suite's own line
 		var a := Vector2(s * (W + 0.55), SUITE_Z + 1.2)
 		var b := Vector2(s * (W + 0.55), SUITE_Z - 1.2)
-		var j0 := t * Vector3(1.2, 0, 0)
-		var j1 := t * Vector3(-1.2, 0, 0)
+		var j0 := t * Vector3(1.2, 0, 0.36)      # (to the back of the suite's own wall, whose sill and reveal go on from there)
+		var j1 := t * Vector3(-1.2, 0, 0.36)
 		var c := Vector2(j0.x, j0.z)
 		var d := Vector2(j1.x, j1.z)
 		if c.distance_to(a) > c.distance_to(b):

@@ -220,11 +220,13 @@ func _reach() -> void:
 	var lk: Array = Audit.gathered(a.get("leaks"), 2.0)
 	ok("no floor that runs out of the plan", lk.is_empty(), _list(lk.map(func(q: Dictionary) -> String: return "(%.1f, %.1f, %.1f), %d cells" % [q["p"].x, q["p"].y, q["p"].z, q["n"]])))
 	_strays()
+	_drawn()
 	_people()
 
 
-## how far from the rooms of its own zone a part may stand, [out, down, up]: what is drawn beyond them is scenery, and named
-const REACH := {"gate": [64.0, 3.0, 12.0], "well": [17.0, 62.0, 192.0], "roof": [270.0, 14.0, 70.0], "shell": [400.0, 400.0, 400.0]}
+## how far from the rooms of its own zone a part may stand, [out, down, up]: what is drawn beyond them is scenery, and named (the Gate's own
+## front runs on past the forecourt's corner, down the street one sees there)
+const REACH := {"gate": [97.0, 3.0, 12.0], "well": [17.0, 62.0, 192.0], "roof": [270.0, 14.0, 70.0], "shell": [400.0, 400.0, 400.0]}
 
 ## every part stands in or beside its own zone's rooms. (A part put with a frame that was pushed already lands at twice the distance, in the
 ## dark outside the walls, and no picture shows that it is missing: the Throat's sixty masks were lost so, and the arcade's lamps.)
@@ -270,6 +272,31 @@ func _strays() -> void:
 			if out > 0:
 				bad.append("%s: %d of %d \"%s\", one at (%.1f, %.1f, %.1f)" % [id, out, (where[nm] as PackedVector3Array).size(), nm, one.x, one.y, one.z])
 	ok("every part (%d) stands beside its own zone's rooms" % n, bad.is_empty(), _list(bad))
+
+
+## what has a viewing distance is drawn for whoever stands three metres from it. (The engine measures to the middle of a whole MultiMesh and
+## hides all of it at once: a part strewn over a long zone was never seen, in any draft, the palms on the Well's walks among them.)
+func _drawn() -> void:
+	var bad: Array = []
+	var n := 0
+	var zones: Dictionary = host.get("zones")
+	for id: String in zones:
+		for g: Node in (zones[id] as Node).find_children("*", "MultiMeshInstance3D", true, false):
+			var m := g as MultiMeshInstance3D
+			if m.visibility_range_end <= 0.0 or not m.has_meta("xfs"):
+				continue
+			var one: AABB = m.multimesh.mesh.get_aabb()
+			var all := AABB()
+			var mids: Array = []
+			for x: Transform3D in (m.get_meta("xfs") as Array):
+				var b: AABB = x * one
+				all = b if mids.is_empty() else all.merge(b)
+				mids.append(b.get_center())
+			n += mids.size()
+			var gone := mids.filter(func(q: Vector3) -> bool: return all.get_center().distance_to(q) + 3.0 > m.visibility_range_end)
+			if not gone.is_empty():
+				bad.append("%s: %d of %d \"%s\", one at (%.1f, %.1f, %.1f)" % [id, gone.size(), mids.size(), m.name, gone[0].x, gone[0].y, gone[0].z])
+	ok("every repeated part with a viewing distance (%d) is drawn for whoever stands beside it" % n, bad.is_empty(), _list(bad))
 
 
 ## the residents' spots and the ways between them, against what is built

@@ -83,6 +83,15 @@ What the second draft taught, beyond the single cures:
   The Throat's parapets had been like that from the first hour. The critic had seen their edge ("teeth"), the maker had treated the teeth. The same tool
   with `--backs` shows every face one sees from behind, and `tools/who.py` says whose it is: some forty things in fourteen zones, all of them "a little odd"
   in pictures that had been looked at and passed.
+- **A room that is clean by itself can still be drawn twice at its door.** Every zone had passed the check for faces in one plane; compared two and two
+  (`tools/coplanar.py --doors`) they shared a jamb, a sill or a floor at ten doorways, and at the Gold House a pier of the Well came through the wall and stood
+  before the steps of its great window. Each doorway needs one line: here the one room's stone ends and the other's begins.
+- **What nobody sees, nobody misses.** Seventeen palms, the loose leaves of a hundred and seventy hedges and most of the bronze heads on the front
+  were set out in the first draft and never drawn: the engine hides a repeated part by the distance to the middle of the whole group, and these groups
+  were strewn over a hundred metres. No picture can show it; a count can ("is each copy drawn for somebody three metres off?"), and that is a step
+  of the reach test now. The same holds for the gaps in the corners behind the arcade's piers: whoever checks only the picture checks what is there.
+- **An option that does nothing is worse than none.** The cornices of the tower's three terraces were swept inward. The call said `"flip": true`; the kit read
+  that as the number one, which is "as it is". The tower had no edge from the road, in every picture since the first, and it passed for the design.
 - **A mark is not always light.** Fine stripes on the walls of the drum looked like shadows, and an hour went into lamps: a probe that switches off one
   thing at a time and measures the same patch acquitted them one by one. Then a ray through the pixel (`tools/pixel.py`) said in a second what it was:
   the wall's own recesses, three steps of 14 cm, four pixels each from across the room. Two broad ones read as a moulding. **Ask what is there before

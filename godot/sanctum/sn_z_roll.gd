@@ -102,7 +102,8 @@ static func build(z: Node3D) -> void:
 		host.call("ride", "throat", Vector3(cos(Throat.car()) * 16.4, 75.1, sin(Throat.car()) * 16.4), 0.0, "Back to the third threshold")
 		return true, {"sub": "Down to the Visor", "reach": 3.0})
 	# the way out to the light
-	k.wall("dark", Vector2(-HX, L), Vector2(HX, L), 0.5, 0.0, 10.3, [{"s": HX, "w": 7.6, "h": 8.4, "head": "step", "n": 5, "rise": 2.6}], {"at": Vector2(0, -20), "orders": 2, "od": 0.14, "os": 0.2, "sillkey": "brass", "revkey": "bas"})
+	# (as deep as leaves the last twenty centimetres to the Forum's own wall)
+	k.wall("dark", Vector2(-HX, L), Vector2(HX, L), 0.357, 0.0, 10.3, [{"s": HX, "w": 7.6, "h": 8.4, "head": "step", "n": 5, "rise": 2.6}], {"at": Vector2(0, -20), "orders": 2, "od": 0.14, "os": 0.2, "sillkey": "brass", "revkey": "bas"})
 	# the keeper's lectern, a third of the way: the book of those who have withdrawn
 	k.push(Transform3D(Basis.IDENTITY, Vector3(0, 0, -20.0)))
 	k.prism("blk", Kit.cruci(0.62, 0.42, 3, 0.07), 0.0, 0.14)

@@ -161,9 +161,9 @@ static func _drum(k: Kit, z: Node3D) -> void:
 	# the gallery's line comes in and stops at the disc; the sill it crosses is as deep as the two walls and what lies between them
 	k.push(Transform3D(Basis(Vector3.UP, deg_to_rad(30.0)), Vector3.ZERO))
 	k.bx("brass", -0.035, 0.0, -13.6, 0.035, 0.0065, -1.62, 0.0, "bnsew")
-	k.flat("blk", Plan.rect(-2.32, -13.62, 2.32, -10.72), 0.003)
+	k.flat("blk", Plan.rect(-2.32, -13.551, 2.32, -10.72), 0.003)      # (13.551: where the Gallery's own wall ends)
 	k.sol_box(-3.0, -0.8, -14.2, 3.0, 0.0, -10.0)
-	k.wall("white", Vector2(-4, -12.42), Vector2(4, -12.42), 1.18, 0.0, 9.6, [{"s": 4.0, "w": 4.6, "y": 0.0, "h": 8.0, "head": "step", "n": 3, "rise": 1.2, "nosill": true}], {"at": Vector2.ZERO, "orders": 0, "revkey": "white"})
+	k.wall("white", Vector2(-4, -12.42), Vector2(4, -12.42), 1.131, 0.0, 9.6, [{"s": 4.0, "w": 4.6, "y": 0.0, "h": 8.0, "head": "step", "n": 3, "rise": 1.2, "nosill": true}], {"at": Vector2.ZERO, "orders": 0, "revkey": "white"})
 	k.pop()
 	# where the top of the light falls at noon, month by month: six bars on the floor, four on the far wall, and the opening
 	for j in 6:
@@ -304,7 +304,7 @@ static func _turn(k: Kit, z: Node3D, i: int) -> void:
 				k.sol_box(-0.4, 0.0, -0.10, 0.4, h, 0.10)
 				k.pop()
 		elif j == bay:
-			k.wall(w, a, b, 0.55, 0.0, h, [{"s": at, "w": 2.2, "y": 0.52, "h": 2.05, "head": "step", "n": 3, "rise": 0.45, "shut": true, "fill": ["w.3", "w.3", "w.5"][i], "fill_d": 0.46, "metres": true}], o.merged({"orders": 1, "od": 0.07, "os": 0.10, "sillkey": "blk"}, true))
+			k.wall(w, a, b, 0.55, 0.0, h, [{"s": at, "w": 2.14 if i == 2 else 2.2, "y": 0.52, "h": 2.05, "head": "step", "n": 3, "rise": 0.45, "shut": true, "fill": ["w.3", "w.3", "w.5"][i], "fill_d": 0.46, "metres": true}], o.merged({"orders": 1, "od": 0.07, "os": 0.10, "sillkey": "blk"}, true))
 		elif i == 1 and j == 4:      # the slot (see below)
 			k.wall(w, a, b, 0.04, 0.0, h, [{"s": absf(a.y + 28.6), "w": 0.30, "y": 1.44, "h": 0.22, "shut": true}], o)
 		else:
@@ -410,7 +410,7 @@ static func _unrobing(k: Kit, z: Node3D) -> void:
 			_eye(k, mid.y, 1.0, "w.3")
 			_shaft(k, mid.y - 0.03, CC.y + CAP + 0.03)
 			k.push(t)
-			k.bx("blk", -1.3, 0.0, -1.18, 1.3, 0.16, -0.06, 0.012, "bnew")
+			k.bx("blk", -1.3, 0.0, -1.18, 1.3, 0.16, -0.06, 0.012, "bn")      # (with its ends: the recess widens toward the room, and one sees past them)
 			k.sol_box(-1.3, 0.0, -1.25, 1.3, 3.0, -0.4)
 			_robe(k, z, "", 0.30)
 			k.pop()
@@ -422,7 +422,7 @@ static func _unrobing(k: Kit, z: Node3D) -> void:
 		elif j == 2:              # no robe here: the ancestors' gallery goes by behind this wall. Black glass, and in it the room
 			k.wall("w.3", a, b, 0.42, 0.0, UH, [{"s": w, "w": 3.4, "y": 0.0, "h": 8.2, "head": "step", "n": 5, "rise": 2.6, "nosill": true, "shut": true, "fill": "mir.k", "fill_d": 0.34, "metres": true}], o.merged({"od": 0.10, "os": 0.14}, true))
 			k.push(t)
-			k.bx("blk", -1.7, 0.0, -0.34, 1.7, 0.16, 0.02, 0.012, "bnew")
+			k.bx("blk", -1.7, 0.0, -0.34, 1.7, 0.16, 0.02, 0.012, "bn")
 			k.bx("brass", -1.66, 0.16, -0.335, 1.66, 0.225, -0.27, 0.008, "bn")
 			k.sol_box(-1.8, 0.0, -0.45, 1.8, 6.0, -0.06)
 			k.pop()
@@ -430,7 +430,7 @@ static func _unrobing(k: Kit, z: Node3D) -> void:
 		else:
 			k.wall("w.3", a, b, 1.7, 0.0, UH, [{"s": w, "w": 3.4, "y": 0.0, "h": 8.2, "head": "step", "n": 5, "rise": 2.6, "nosill": true, "shut": true, "fill": "velv", "fill_d": 1.6, "metres": true}], o)      # (lined like an instrument case)
 		k.push(t)
-		k.bx("blk", -1.7, 0.0, -1.6, 1.7, 0.16, -0.1, 0.012, "bnew")
+		k.bx("blk", -1.7, 0.0, -1.6, 1.7, 0.16, -0.1, 0.012, "bn")
 		k.sol_box(-1.7, 0.0, -1.7, 1.7, 3.0, -0.5)
 		_robe(k, z, "dam" if j == 1 else "musl", 0.0)
 		k.pop()

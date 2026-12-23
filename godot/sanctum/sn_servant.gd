@@ -33,7 +33,7 @@ static func steward(z: Node3D, nm: String, xf: Transform3D, o := {}) -> Dictiona
 	var k := Kit.new()
 	pleats(k, cloth, PackedVector2Array([Vector2(0.40, 0.015), Vector2(0.375, 0.12), Vector2(0.315, 0.45), Vector2(0.245, 0.85), Vector2(0.190, 1.12), Vector2(0.165, 1.24)]), 15, Vector2(0.10, 0.03))
 	k.lathe("gilt", PackedVector2Array([Vector2(0.408, 0.0), Vector2(0.414, 0.03), Vector2(0.395, 0.035)]), 30)
-	k.lathe(str(o.get("sash", "velv")), PackedVector2Array([Vector2(0.172, 1.17), Vector2(0.186, 1.19), Vector2(0.186, 1.31), Vector2(0.172, 1.33)]), 22)
+	k.lathe(str(o.get("sash", "velv")), PackedVector2Array([Vector2(0.172, 1.17), Vector2(0.186, 1.19), Vector2(0.186, 1.31), Vector2(0.172, 1.33), Vector2(0.172, 1.33), Vector2(0.10, 1.334)]), 22)      # (closed over the top: the body in it is flatter than round, and one looked down into the hoop)
 	k.lathe("gilt", PackedVector2Array([Vector2(0.176, 1.235), Vector2(0.194, 1.240), Vector2(0.194, 1.262), Vector2(0.176, 1.268)]), 22)
 	k.push(Transform3D(Basis.from_scale(Vector3(1.0, 1.0, 0.78)), Vector3.ZERO))
 	k.lathe(cloth, PackedVector2Array([Vector2(0.170, 1.31), Vector2(0.196, 1.42), Vector2(0.222, 1.56), Vector2(0.205, 1.645), Vector2(0.120, 1.70)]), 26)
@@ -56,7 +56,7 @@ static func steward(z: Node3D, nm: String, xf: Transform3D, o := {}) -> Dictiona
 	hk.tube("obs", line, 0.0042, 6, true)
 	hk.push(Transform3D(Basis.from_scale(Vector3(0.90, 1.0, 0.94)), Vector3(0, 0, -0.004)))
 	for q: Array in [[0.120, 0.075, 0.105], [0.106, 0.105, 0.140], [0.080, 0.140, 0.180], [0.045, 0.180, 0.228]]:
-		hk.lathe("gilt", PackedVector2Array([Vector2(q[0], q[1]), Vector2(q[0], q[2]), Vector2(float(q[0]) - 0.028, float(q[2]) + 0.001)]), 26)
+		hk.lathe("gilt", PackedVector2Array([Vector2(float(q[0]) - 0.03, q[1]), Vector2(q[0], q[1]), Vector2(q[0], q[1]), Vector2(q[0], q[2]), Vector2(float(q[0]) - 0.028, float(q[2]) + 0.001)]), 26)
 	hk.pop()
 	var ring := PackedVector3Array()
 	for j in 41:

@@ -1,6 +1,7 @@
 extends SceneTree
 ## Where one looks out of the building through a crack: from the middle of every room, six ways, with no light and nothing behind the walls.
 ##   godot --rendering-driver vulkan --path godot --script res://sanctum/tools/find_holes.gd -- --zones=a,b,c --in=a,b --holes=<dir> [--px=560]
+## With --corners, from every corner of every room instead, a step from both walls: what stands open behind a pilaster shows along the wall only.
 ## (--zones: what is built, with the neighbours one sees through a door; --in: the zones whose rooms are gone through, else all)
 ## (it draws, so not --headless). What no face covers stays see-through in the picture. A face that has any of that is kept, as <dir>/<room>.<n>.<face>.png,
 ## and a line says how much. holes.py sorts them: a window is one big piece, a fault a sliver. The doors stand shut.
@@ -21,6 +22,9 @@ var at := -1
 var found := 0
 var zone := ""
 var backs := false
+var corners := false
+# the tower's own skin hangs before the great windows of the House, the suites and the Last Light, turned outward: from inside it is not there
+const SKIN := ["M_fac_prow", "M_fac_star"]
 # --backs: the other question. Nobody inside a building should ever see the back of a face before the front of one: where he does, a solid is wound
 # inside out (one looks through its near side at the inside of its far one), or a wall was drawn for the room next door only. Backs are magenta,
 # what is meant to be seen from both sides (cloth, leaves) is grey or left out. (A back counts only if no front follows within a hand behind it:
@@ -40,6 +44,8 @@ func _initialize() -> void:
 			some = a.substr(8)
 		elif a == "--backs":
 			backs = true
+		elif a == "--corners":
+			corners = true
 	host = (load("res://sanctum.tscn") as PackedScene).instantiate()
 	root.add_child(host)
 
@@ -91,6 +97,7 @@ func _repaint() -> void:
 		m.set_shader_parameter("two", float(i))
 		paint.append(m)
 	var done := {}
+	var outside: bool = only.is_empty() or ["gate", "petitions", "roof", "shell"].any(func(q: String) -> bool: return only.has(q))
 	for g: Node in host.find_children("*", "GeometryInstance3D", true, false):
 		var gi := g as GeometryInstance3D
 		var mesh: Mesh = null
@@ -108,7 +115,7 @@ func _repaint() -> void:
 		done[mesh] = true
 		for s in mesh.get_surface_count():
 			var m: Material = over if over != null else (g as MeshInstance3D).get_active_material(s) if g is MeshInstance3D else mesh.surface_get_material(s)
-			var how := _sides(m)
+			var how := 2 if String(g.name) in SKIN and not outside else _sides(m)
 			if g is MeshInstance3D and (g as MeshInstance3D).get_surface_override_material(s) != null:
 				(g as MeshInstance3D).set_surface_override_material(s, null)
 			if mesh is PrimitiveMesh:
@@ -135,15 +142,18 @@ func _stand() -> void:
 		if not (host.get("zones") as Dictionary).has(r["zone"]) or (r.get("open", false) and not backs) or r.has("built") or (not only.is_empty() and not only.has(r["zone"])):
 			continue
 		var j := 0
-		for e: Vector3 in _eyes(r):
+		for e: Vector3 in (_corners(r) if corners else _eyes(r)):
 			var g := _aside(r, e, frames[r["zone"]])
+			if g == Vector3.INF:
+				j += 1
+				continue
 			for f: String in FACES:
 				todo.append([r["zone"], r["id"], j, g, f])
 			j += 1
 	# ... and where one walks that is no room of the plan's: the walkways round the well were looked at by nobody for two drafts, and three of
 	# their doors had two walls in one place. A zone says where: set_meta("look", [[name, eye in its own axes], ...])
 	for zn: String in host.get("zones"):
-		if not only.is_empty() and not only.has(zn):
+		if corners or not only.is_empty() and not only.has(zn):
 			continue
 		var seen := {}
 		for q: Array in (host.get("zones")[zn] as Node).get_meta("look", []):
@@ -167,9 +177,13 @@ func _aside(r: Dictionary, e: Vector3, frame: Transform3D) -> Vector3:
 			if not Geometry2D.is_point_in_polygon(Vector2(c.x, c.z), r["poly"]):
 				continue
 			var g: Vector3 = frame * c
-			var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(g + Vector3(0, 2.6, 0), g + Vector3(0, -3.2, 0)))
+			var up := minf(2.6, float(r["h"]) - EYE - 0.15)      # (from under the ceiling: from over it the eye was set down on the room's roof)
+			var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(g + Vector3(0, up, 0), g + Vector3(0, -3.2, 0)))
 			if not hit.is_empty():
-				g.y = (hit["position"] as Vector3).y + EYE
+				var fl: float = (hit["position"] as Vector3).y
+				if fl - (g.y - EYE) > float(r["h"]) - EYE - 0.15:      # (that is the top of a wall, or the roof)
+					continue
+				g.y = fl + EYE
 			if first == Vector3.INF:
 				first = g
 			ask.transform = Transform3D(Basis.IDENTITY, g)
@@ -178,6 +192,8 @@ func _aside(r: Dictionary, e: Vector3, frame: Transform3D) -> Vector3:
 					print("  %s: something stands where the eye was to be; %.1f m aside" % [r["id"], step])
 				return g
 	print("  %s: NO ROOM for an eye at (%.1f, %.1f)" % [r["id"], e.x, e.z])
+	if corners:      # (a corner of the plan's outline that is wall in the building: nothing is to be seen from inside it)
+		return Vector3.INF
 	return first if first != Vector3.INF else frame * e
 
 
@@ -197,6 +213,27 @@ func _eyes(r: Dictionary) -> Array:
 			c = b.get_center() + along * (long * ((i + 0.5) / m - 0.5)) * 0.8
 		if Geometry2D.is_point_in_polygon(c, poly):
 			got.append(Vector3(c.x, float(r["y"]) + EYE, c.y))
+	return got
+
+
+## its corners, eighty centimetres from both walls; one for two that are closer to one another than a man is tall
+func _corners(r: Dictionary) -> Array:
+	var poly: PackedVector2Array = r["poly"]
+	var m := poly.size()
+	var got: Array = []
+	for i in m:
+		var a := (poly[(i + m - 1) % m] - poly[i]).normalized()
+		var b := (poly[(i + 1) % m] - poly[i]).normalized()
+		var wide := absf(a.cross(b))
+		if a.dot(b) < -0.9 or wide < 0.05:
+			continue
+		for s: float in [1.0, -1.0]:      # (inward, whichever way the outline runs and the corner turns)
+			var c := poly[i] + (a + b) * s * 0.8 / wide
+			var e := Vector3(c.x, float(r["y"]) + EYE, c.y)
+			if Geometry2D.is_point_in_polygon(c, poly):
+				if not got.any(func(q: Vector3) -> bool: return q.distance_to(e) < 1.7):
+					got.append(e)
+				break
 	return got
 
 

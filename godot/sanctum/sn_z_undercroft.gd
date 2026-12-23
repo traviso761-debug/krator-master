@@ -479,7 +479,7 @@ static func _plant(k: Kit, z: Node3D) -> void:
 			t.lathe_at("brz", Vector2(e.x, e.z), PackedVector2Array([Vector2(0.34, 8.86), Vector2(0.46, 9.0), Vector2(0.46, 9.0), Vector2(0.46, 9.50), Vector2(0.46, 9.50), Vector2(0.34, 9.50)]), 16)
 		else:                   # a collar where it goes into the wall
 			t.push(Transform3D(Basis(Vector3.BACK, PI * 0.5), Vector3(13.84, e.y, 0)))
-			t.lathe("brz", PackedVector2Array([Vector2(0.34, 0.0), Vector2(0.54, 0.0), Vector2(0.54, 0.0), Vector2(0.54, 0.18), Vector2(0.54, 0.18), Vector2(0.34, 0.26)]), 16, 0.0, TAU, true)
+			t.lathe("brz", PackedVector2Array([Vector2(0.34, 0.0), Vector2(0.54, 0.0), Vector2(0.54, 0.0), Vector2(0.54, 0.18), Vector2(0.54, 0.18), Vector2(0.34, 0.26)]), 16)
 			t.pop()
 		t.push(Transform3D(Basis.IDENTITY, Vector3(0, 1.9, 2.8)))
 		t.bx("brzb", -0.45, 0.0, -0.1, 0.45, 1.0, 0.12, 0.02)
@@ -537,9 +537,9 @@ static func _stalk(k: Kit) -> void:
 	for i in 6:      # a band of basalt from rib to rib, for the foot
 		k.bx("bas", -2.08, 0.0, HZ - 4.6 - 6.0 * i - 0.22, 2.08, 0.008, HZ - 4.6 - 6.0 * i + 0.22, 0.0, "bew")
 	for s: float in [-1.0, 1.0]:
-		k.wall("anc", Vector2(s * 2.2, HZ - 1.6), Vector2(s * 2.2, -131.2), 0.6, 0.0, 7.0, [], {"at": Vector2(0, -110), "solid": false})
+		k.wall("anc", Vector2(s * 2.2, HZ - 1.6), Vector2(s * 2.2, -130.563), 0.6, 0.0, 7.0, [], {"at": Vector2(0, -110), "solid": false})      # (where the Throat's wall begins)
 		var bk := "e" if s > 0.0 else "w"
-		k.bx("ancd", minf(s * 2.2, s * 2.08), 0.0, -131.2, maxf(s * 2.2, s * 2.08), 0.30, HZ - 1.6, 0.02, "b" + bk)
+		k.bx("ancd", minf(s * 2.2, s * 2.08), 0.0, -130.563, maxf(s * 2.2, s * 2.08), 0.30, HZ - 1.6, 0.02, "b" + bk)
 		for i in 6:
 			var zz := HZ - 4.6 - 6.0 * i
 			k.bx("anc", minf(s * 2.2, s * 1.98), 0.0, zz - 0.6, maxf(s * 2.2, s * 1.98), 7.0, zz + 0.6, 0.05, "tb" + bk)

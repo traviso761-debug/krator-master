@@ -182,19 +182,19 @@ static func _front(k: Kit, z: Node3D) -> void:
 	hoop(k, "pale", R + 4.0, R + 4.7, ZF - 0.1, ZF + 0.18, true, false)
 	for s: float in [-1.0, 1.0]:
 		k.sol_box(minf(s * 14.0, s * 21.0), FORE, ZI, maxf(s * 14.0, s * 21.0), TOP, ZF + 0.6)
-		k.sol_box(minf(s * 20.0, s * 116.0), FORE, ZF - 2.0, maxf(s * 20.0, s * 116.0), TOP, ZF + 0.1)
-		for i in 6:
+		k.sol_box(minf(s * 20.0, s * 156.0), FORE, ZF - 2.0, maxf(s * 20.0, s * 156.0), TOP, ZF + 0.1)
+		for i in 9:      # (six before the forecourt, and three that one sees down the street at its corner)
 			var x := s * (28.5 + 15.0 * i)
 			k.put(_bay(k, (i * 5 + (2 if s > 0 else 0)) % 3), Transform3D(Basis.IDENTITY, Vector3(x, FORE, ZF)))
-		for i in 7:
+		for i in 10:
 			var x := s * (21.0 + 15.0 * i)
 			k.put(_buttress(k, i == 0), Transform3D(Basis.IDENTITY, Vector3(x, FORE, ZF)))
 			k.sol_box(x - 2.3, FORE, ZF, x + 2.3, 12.0, ZF + 2.9)
 			var who := i * 3 + (1 if s > 0 else 0)
 			k.put(Parts.bust(k, ["hd.b", "hd.k", "hd.b", "hd.w"][who % 4], false, (who / 2) % 4), Transform3D(Basis.from_scale(Vector3.ONE * 5.75), Vector3(x, TOP + 3.1, ZF - 0.4)))
 	# the cornice and the parapet, broken by the buttresses
-	k.sweep("pale", PackedVector2Array([Vector2(-116, ZF), Vector2(116, ZF)]), PackedVector2Array([Vector2(0, -1.5), Vector2(0.35, -1.1), Vector2(0.35, -0.7), Vector2(0.8, -0.3), Vector2(0.8, 0.5), Vector2(0.15, 0.5), Vector2(0.15, 1.5), Vector2(-1.0, 1.5)]), TOP, {"at": Vector2(0, 200)})
-	k.sweep("gilt", PackedVector2Array([Vector2(-116, ZF), Vector2(116, ZF)]), PackedVector2Array([Vector2(0.80, 0.02), Vector2(0.86, 0.02), Vector2(0.86, 0.14), Vector2(0.80, 0.14)]), TOP, {"at": Vector2(0, 200)})
+	k.sweep("pale", PackedVector2Array([Vector2(-156, ZF), Vector2(156, ZF)]), PackedVector2Array([Vector2(0, -1.5), Vector2(0.35, -1.1), Vector2(0.35, -0.7), Vector2(0.8, -0.3), Vector2(0.8, 0.5), Vector2(0.15, 0.5), Vector2(0.15, 1.5), Vector2(-1.0, 1.5)]), TOP, {"at": Vector2(0, 200)})
+	k.sweep("gilt", PackedVector2Array([Vector2(-156, ZF), Vector2(156, ZF)]), PackedVector2Array([Vector2(0.80, 0.02), Vector2(0.86, 0.02), Vector2(0.86, 0.14), Vector2(0.80, 0.14)]), TOP, {"at": Vector2(0, 200)})
 	# the face over the gate
 	k.prism("pale", Kit.cruci(9.0, 7.0, 3, 0.8, Vector2(0, ZF - 8.0)), TOP, TOP + 3.4)
 	k.prism("gilt", Kit.cruci(9.1, 7.1, 3, 0.8, Vector2(0, ZF - 8.0)), TOP + 3.0, TOP + 3.12, {"bot": true})
@@ -406,12 +406,12 @@ static func _shaft(k: Kit) -> String:
 static func _portal(k: Kit, z: Node3D) -> void:
 	var zf := -26.4
 	var W := 6.4
-	k.wall("pale", Vector2(-W, zf), Vector2(W, zf), 3.05, 0.0, TOP + 3.6, [{"s": W, "w": 5.0, "y": 0.0, "h": 10.5, "head": "arc", "n": 6, "rise": 2.6, "nosill": true}, {"s": W, "w": 6.0, "y": 14.6, "h": 6.0, "head": "round", "n": 16, "shut": true, "fill": "alab.cold", "fill_d": 2.6}],
+	k.wall("pale", Vector2(-W, zf), Vector2(W, zf), 3.04, 0.0, TOP + 3.6, [{"s": W, "w": 5.0, "y": 0.0, "h": 10.5, "head": "arc", "n": 6, "rise": 2.6, "nosill": true}, {"s": W, "w": 6.0, "y": 14.6, "h": 6.0, "head": "round", "n": 16, "shut": true, "fill": "alab.cold", "fill_d": 2.6}],
 		{"at": Vector2(0, 20), "orders": 3, "od": 0.5, "os": 0.32, "revkey": "pale", "sillkey": "blk"})
 	k.push(Transform3D(Basis.IDENTITY, Vector3(0, 0, zf - 2.4)))
 	Parts.tracery(k, "brz", {"s": 0.0, "w": 6.0, "y": 14.6, "h": 6.0, "head": "round", "n": 16}, 7, 0.86, 0.09, 0.14)
 	k.pop()
-	k.flat("blk", Plan.rect(-2.6, -29.6, 2.6, zf + 0.02), 0.004)
+	k.flat("blk", Plan.rect(-2.6, -29.44, 2.6, zf + 0.02), 0.004)      # (the hall's own sill goes on from there)
 	for s: float in [-1.0, 1.0]:
 		k.quad("pale", Vector3(s * W, 0, zf), Vector3(s * W, 0, -29.5), Vector3(s * W, TOP + 3.6, -29.5), Vector3(s * W, TOP + 3.6, zf), Vector3(s, 0, 0))
 		k.sol_box(minf(s * 2.5, s * W), 0.0, -29.6, maxf(s * 2.5, s * W), 11.0, zf)

@@ -119,6 +119,13 @@ with a see-through point. Small pieces are faults, large ones are windows. It is
 - **It looks only where it has eyes.** The Well's four covered walks are ways between rooms, not rooms, so no eye ever stood in them, and they had
   most of what was still wrong in the building: a walk without a ceiling at both its ends, a front that ended in the open sky, a hair of daylight in
   every corner. A zone names such places itself: `z.set_meta("look", [[name, eye], ...])`; `--rooms=<start of the name>` asks only those.
+- **And from the corners as well as the middle** (`--corners`: every corner of every room, a step from both walls). The Gallery's long walls came in
+  bays of three metres and stopped forty centimetres short of its end walls. A pilaster hid all but a hand of that, the eye in the middle saw seven
+  pixels, and a picture taken at the door showed the sky from floor to ceiling. What stands open behind a pilaster shows along the wall only.
+- **Round a many-sided court every corner is a wedge nobody laid.** A side is drawn as a straight piece as long as its inner face, and three metres
+  farther out the sides are 1.7 m longer at each end. The arcade's walls (`Kit.wall`, `"long"`) and the floors of the works under it (a slab as a
+  trapezoid, both its faces) had to be told; a pier stood before each of the gaps, and the only eye that caught one looked in through the door of
+  another room. A ring has no middle to stand in: name places in it for the tool.
 
 ## Backs: the fault no picture shows
 
@@ -140,6 +147,12 @@ python3 godot/sanctum/tools/holes.py <dir> <sheet.png> --backs
 - **Name the face, do not guess it.** `tools/who.py` shoots a ray through each magenta piece at the dumped triangles and prints the first three
   things it meets: part, material, front or back, and the place in the zone's own axes. A second a picture.
 - **Ask it with the neighbours built, too.** Alone, a room's wall is a wall; with the room behind it, it was one of two in the same place.
+- **And from outside, with the building's own exterior built.** From the forecourt one looks up through the edges of the three terraces: their
+  cornices had been swept inward, because the option that was to turn them was read as "do nothing". From the road the tower simply had no
+  edge, and maker and critic both took it for the design. (The exterior's skin before a room's great window is turned outward and is not there
+  from inside: `SKIN` in the tool leaves it out for eyes that are indoors.)
+- **A hole in a roof is a look into whatever is under it.** The building has six wells and one of them is a room; the other five were a rim with
+  the sea in it. Line what one can see into, as deep as the flattest and the steepest look from there go, and end it in the dark.
 - A back is drawn a hand farther off than it is, so that two walls standing back to back do not count. A line one point wide is the edge two
   faces share: the tool leaves it out.
 - Rules that prevent it: a lofted sheet's visible side is (along a row) x (row to row), so give it a sign and look at it once from both
@@ -150,6 +163,17 @@ python3 godot/sanctum/tools/holes.py <dir> <sheet.png> --backs
   a corbel that was left off at a desk and is looked up at from a floor thirteen metres below.
 - The usual slit at a deck's edge: the fascia stands 4 cm proud of the floor's edge and is drawn without its top, 4 mm low "because the floor covers
   it". It does not. The fascia keeps its top, level with the floor.
+- **Ask for the fault by its number as well as by sight.** `python3 godot/sanctum/tools/inside_out.py <dump_tris dir>` (no lane, ten seconds a zone)
+  takes every loose piece under three metres and asks for the volume its faces enclose: a thing has a positive one, a lining a negative one.
+  It found what forty eyes in every room had passed as "a slightly odd version of itself": **the kit's own smooth prism had been inside out from
+  the first day**, and with it the collars of all the giants, the pilgrims' packs and every basket; a heap of swept snow, a ring on a shop's floor.
+  Niches, reveals and folds are on the list too and are right: read it once, then compare the next one with it.
+- **Cloth in two skins has edges.** A curtain drawn as a front and a back a centimetre apart is right from the front and from behind, and from
+  beside it one looks in between them, floor to ceiling. The strip that closes it (`Parts.hem`) is two triangles a row.
+- Something worn round something flatter than itself (a sash, a hat's band) needs a top and an underside, or one looks down into the hoop.
+- **A corner is a line two walls share, and not its points.** Stone laid in courses on one wall and in one piece on the next shares the line and none of
+  the points along it, and a thread of the sky a pixel wide flickers in the corner as one walks. `Kit.wall` lays a strip of itself three
+  millimetres behind each of its ends (and four and a half behind the other: where two bays meet in line, the two strips meet too).
 - The ends of a lathe's profile are flat rings: they take their facing from their own segment. From normals smoothed at the corners a flat
   underside can come out facing up.
 - **An opening's orders widen it.** Openings 0.80 wide with two orders of 0.16, at 1.42 from one to the next, leave a mullion of minus 2 cm: inside
@@ -163,6 +187,7 @@ it. The check is a standing step after every round of building:
 ```
 python3 tools/harness.py lock --desc "what is drawn, for the coplanar check" --lane arc --stall 5 -- godot --headless --audio-driver Dummy --path godot --script res://sanctum/tools/dump_tris.gd -- --out=<dir>
 python3 godot/sanctum/tools/coplanar.py <dir> <zone> [<zone> ...] [--gap=0.0015] [--min=0.05]
+python3 godot/sanctum/tools/coplanar.py <dir> --doors          # every two rooms that are seen together, one against the other
 ```
 
 It lists pairs of surfaces by their shared area, with a point to go and look at. The rule it enforces: **slabs, soffits, strings and reveals
@@ -176,6 +201,11 @@ here, largest first, and will find again:
 - a string course level with the floor above; a wall's own sill under a balcony's floor; a frame edge to edge with the stone it stands in;
 - one material laid twice with two sets of texture coordinates: it tears as two materials do;
 - **things standing in each other**: two stone piers at a shared corner, six pipe flanges, the same mirror put up by two neighbours.
+
+**Then room against room (`--doors`, forty seconds for the building).** Every room here was clean by itself, and at ten of its doorways two rooms
+lay in one plane: a jamb that ran a hand into the next room's jamb, two sills on one floor, a pier of the well that came through the House's
+front wall and hid the steps of its great window from inside. The rule that prevents it is one line for each doorway in the plan: *here one
+room's stone ends and the other's begins*, and both rooms take their numbers from it.
 
 Traps in the tool, already dealt with: headless Godot forgets a MultiMesh's transforms (the kit keeps them as metadata when headless); hidden
 zones must be dumped too; meshes that only cast shadows do not count; the hidden backs of things hung on a wall are noise, so do not draw them.
@@ -195,6 +225,7 @@ zones must be dumped too; meshes that only cast shadows do not count; the hidden
 | A door that has been left ajar on purpose lets nobody through | the gap was drawn, not measured | the walker's width checked in plan (0.72 m and a hand); the room behind it asked for on the fine grid, or the test never finds it |
 | A floor's collider sticks out into the next room | it ran on through the wall | end every floor at its own wall |
 | A gardener walks through hedges | the way was laid as a radius | through the gap at each corner, and behind whatever stands on the ring |
+| Residents walk through a planter that was never in their way | the planter stood off the wall, the way off the parapet, and the wall had since been moved forward | nothing on a walk under 2.4 m; the reach test after every wall that moves, not only after the ones on the visitor's way |
 
 ## People
 
@@ -222,6 +253,7 @@ zones must be dumped too; meshes that only cast shadows do not count; the hidden
 | One small room draws six million triangles | a quilted door of half a million, drawn again for the shadow of every lamp | count triangles x copies x shadows before looking at anything else. Fewer sides on what is small, no shadow from what hangs flat on a wall |
 | Two gigabytes of stone | textures read from their files and kept as plain pixels | the game's cook (`krator/cook.gd`): BC7 for the card, made once, read back after. Do not cook at the door: a first visit takes the pixels and cooks behind the visitor's back |
 | The first cook takes minutes | the compressor is slow and uses every core | one thread, one map at a time, a rest after each, stopped on leaving |
+| Things that were certainly put there are nowhere to be seen, or go out as one walks up to them | a repeated part (one `MultiMesh`) with a viewing distance: the engine measures to the middle of the whole group and hides all of it. Seventeen palms on two walks 150 m above one another, the loose leaves of a hundred and seventy hedges and most of the heads on the front were never drawn, in no draft, and nobody missed them | groups by where they stand, half a viewing distance wide, the group's own reach added to its distance, and the distance multiplied by the size a piece is set up at (`herd`, `_seen_from` in `sn_kit.gd`). Then count: for every copy, is it drawn for somebody three metres off? (`_drawn` in `tests/sanctum_walk_test.gd`) |
 | A doorway across the court is a pale empty rectangle | the room behind it is not drawn from that far off, and it took its door leaves with it | each such room says what its doorway looks like from afar (`blind(k)` in its script: the door, shut), and that stands there exactly while the room is away. A finder that shows every room never sees this: shoot across the court from every level |
 
 ## Working

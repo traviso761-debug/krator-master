@@ -43,7 +43,7 @@ static func build(z: Node3D) -> void:
 		var o := Plan.outline(i)
 		_walls(k, "fac.star", "fac.prow", o, t[1], t[2], 20.0)
 		# its cornice, its roof
-		k.sweep("cream", o, PackedVector2Array([Vector2(0, -2.4), Vector2(0.7, -1.6), Vector2(0.7, -0.9), Vector2(1.5, -0.2), Vector2(1.5, 1.1), Vector2(-1.0, 1.1), Vector2(-1.0, 0.0)]), t[2], {"closed": true, "at": Vector2.ZERO, "flip": true})
+		k.sweep("cream", o, PackedVector2Array([Vector2(0, -2.4), Vector2(0.7, -1.6), Vector2(0.7, -0.9), Vector2(1.5, -0.2), Vector2(1.5, 1.1), Vector2(-1.0, 1.1), Vector2(-1.0, 0.0)]), t[2], {"closed": true, "at": (o[0] + o[1]) * 0.75})      # (`at` lies outside: it stood inward, and from the road the terraces had no edge)
 		if i < 2:
 			k.band("ashd", o, Plan.outline(i + 1, -0.6), float(t[2]) - 0.02)      # (a ring, not a lid: the wells go down through all three)
 	k.flat("ash", Plan.outline(0), 75.0, false)
@@ -53,7 +53,8 @@ static func build(z: Node3D) -> void:
 	for q: Array in [[66.7, 30.0, 66.7, 50.0], [66.7, 50.0, 80.0, 62.0], [80.0, 62.0, 112.0, 75.0]]:
 		_skirt(k, "fac.min", q[0], q[1], q[2], q[3])
 	for s: float in [-1.0, 1.0]:
-		k.quad("fac.min", Vector3(s * 116.0, 0, 346.41), Vector3(s * 200.0, 0, 346.41), Vector3(s * 200.0, 30.0, 346.41), Vector3(s * 116.0, 30.0, 346.41), Vector3.BACK)
+		# (from where the Gate's last bay ends, behind its last buttress)
+		k.quad("fac.min", Vector3(s * 156.0, 0, 346.41), Vector3(s * 200.0, 0, 346.41), Vector3(s * 200.0, 30.0, 346.41), Vector3(s * 156.0, 30.0, 346.41), Vector3.BACK)
 	for j in 6:
 		var a := PI / 6.0 + j * PI / 3.0
 		var u := Vector2(cos(a), sin(a))

@@ -158,7 +158,7 @@ static func _shell(k: Kit) -> void:
 	# the Heirs' white way comes in from the atrium as its two edges only, and stops at the dais: the files stand either side of it, and
 	# nobody between
 	for s: float in [-1.0, 1.0]:
-		k.flat("f.way", Plan.rect(minf(s * 0.74, s * 0.86), -51.66, maxf(s * 0.74, s * 0.86), 0.3), 0.008)
+		k.flat("f.way", Plan.rect(minf(s * 0.74, s * 0.86), -51.66, maxf(s * 0.74, s * 0.86), -0.15), 0.008)
 	# where to stand: brass discs let into the floor, two files a side, a pace and a half apart (sn_sim_plan.gd stands them there)
 	var d := k.part("disc", 60.0)
 	d.lathe("brass", PackedVector2Array([Vector2(0.17, 0.0), Vector2(0.165, 0.006), Vector2(0.10, 0.006), Vector2(0.10, 0.004), Vector2(0.0, 0.004)]), 20)
@@ -194,6 +194,7 @@ static func _screen(k: Kit) -> void:
 			var h := 0.32 * (i + 1) + 0.46
 			k.sb("blk", minf(s * (PX - 0.3), s * PX), 0.0, zc - (0.45 if i < 4 else 0.26), maxf(s * (PX - 0.3), s * PX), h, zc, 0.012, "b")
 			k.bx("brass", minf(s * (PX - 0.27), s * (PX - 0.03)), h, zc - (0.42 if i < 4 else 0.23), maxf(s * (PX - 0.27), s * (PX - 0.03)), h + 0.012, zc - 0.03, 0.0, "b")
+		k.sb("blk", minf(s * (PX - 0.3), s * PX), 0.0, -55.4, maxf(s * (PX - 0.3), s * PX), DAIS - 0.004, -54.06, 0.0, "bs")      # (and on to the pier: from the side aisle one saw under the dais)
 	Parts.rails(k, Vector2(-PX + 0.6, -54.6), Vector2(-1.6, -54.6), DAIS, 2.0)
 	Parts.rails(k, Vector2(1.6, -54.6), Vector2(PX - 0.6, -54.6), DAIS, 2.0)
 	for s: float in [-1.0, 1.0]:      # ... and its two ends
@@ -244,7 +245,8 @@ static func _near(k: Kit, z: Node3D) -> void:
 	for s: float in [-1.0, 1.0]:
 		k.wall("stage", Vector2(s * 12, Z1 - 1.0), Vector2(s * 12, ZB), 0.4, DAIS, 20.6, [{"s": 5.2, "w": 1.5, "y": DAIS, "h": 2.7, "nosill": true}], {"at": Vector2(0, -62)})
 		k.flat("f.stage", Plan.rect(s * 12.0, Z1 - 6.95, s * 12.4, Z1 - 5.45), DAIS)      # (the boards go on through its door)
-	k.wall("stage", Vector2(-12, ZB), Vector2(12, ZB), 2.56, 0.0, 20.6, [{"s": 12.0, "w": 2.2, "y": 0.0, "h": 5.0, "nosill": true}], {"at": Vector2(0, -62), "sillkey": "blk"})
+	# (as far as the Register's own wall and no farther: thirty centimetres more, and its jambs stood in the recess of the Register's door)
+	k.wall("stage", Vector2(-12, ZB), Vector2(12, ZB), 2.26, 0.0, 20.6, [{"s": 12.0, "w": 2.2, "y": 0.0, "h": 5.0, "nosill": true}], {"at": Vector2(0, -62), "sillkey": "blk"})
 	# ... and the back of the screen: the same stone, seen with the lamp on it
 	k.wall("stage", Vector2(-12, Z1 - 1.0), Vector2(12, Z1 - 1.0), 0.06, DAIS, 20.6, [{"s": 12.0, "w": SCREEN_W + 0.02, "y": DAIS + 1.29, "h": SCREEN_H - 0.98, "head": "arc", "n": 9, "rise": 5.6, "fill": "onyx.in", "fill_d": 0.05, "shut": true}], {"at": Vector2(0, -62)})
 	k.flat("stage", Plan.rect(-12, ZB, 12, Z1 - 1.0), 20.6, false)
@@ -254,7 +256,7 @@ static func _near(k: Kit, z: Node3D) -> void:
 		k.bx("brz", x - 0.96, DAIS + 0.05, Z1 - 1.12, x + 0.96, DAIS + 1.24, Z1 - 1.0, 0.012, "s")
 		k.bx("brzb", x - 0.66, DAIS + 0.22, Z1 - 1.16, x + 0.66, DAIS + 1.04, Z1 - 1.12, 0.012, "s")
 		k.lathe_z("brass", Vector3(x, DAIS + 0.63, Z1 - 1.16), 0.24, 0.10)
-	k.tube("brass", PackedVector3Array([Vector3(-8.0, DAIS + 1.34, Z1 - 1.14), Vector3(8.0, DAIS + 1.34, Z1 - 1.14)]), 0.045, 8)
+	k.tube("brass", PackedVector3Array([Vector3(-8.0, DAIS + 1.34, Z1 - 1.14), Vector3(8.0, DAIS + 1.34, Z1 - 1.14)]), 0.045, 8, true)
 	k.bx("brz", -9.05, DAIS + 1.24, Z1 - 1.2, 9.05, DAIS + 1.29, Z1 - 1.0, 0.01, "s")
 	# the wall behind: the State's grey ashlar in three courses, a lamp at each end
 	for y: float in [DAIS + 5.6, DAIS + 11.2]:
@@ -658,6 +660,8 @@ static func _stands(k: Kit, z: Node3D) -> void:
 			k.taper("brz", Kit.cruci(0.34, 0.2, 2, 0.05), 0.92, Kit.cruci(0.60, 0.34, 2, 0.05), 1.02, {"bot": true})
 			k.face("brz", PackedVector3Array([Vector3(-0.56, 1.02, 0.32), Vector3(0.56, 1.02, 0.32), Vector3(0.56, 1.22, -0.30), Vector3(-0.56, 1.22, -0.30)]), Vector3(0, 0.95, 0.3))
 			k.bx("brz", -0.56, 1.0, -0.32, 0.56, 1.22, -0.28, 0.01, "b")
+			for e: float in [-0.56, 0.56]:      # (its cheeks: from the side one looked in under the slope)
+				k.face("brz", PackedVector3Array([Vector3(e, 1.0, 0.32), Vector3(e, 1.02, 0.32), Vector3(e, 1.22, -0.30), Vector3(e, 1.0, -0.30)]), Vector3(signf(e), 0, 0))
 			k.panel("page.f", Vector3(-0.2, 1.045, 0.27), Vector3(0.16, 1.045, 0.27), Vector3(0.16, 1.20, -0.2), Vector3(-0.2, 1.20, -0.2), Vector3(0, 0.95, 0.3))      # (a form, begun)
 			k.pop()
 			k.put(Parts.desk_lamp(k).replace("desk_lamp", "desk_lamp"), k.at(Vector3(s * 10.62, 1.22, zp - 0.32), -s * PI * 0.5))

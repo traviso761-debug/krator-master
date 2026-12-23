@@ -922,6 +922,7 @@ static func _model(c: Dictionary, p: Vector3, s: float) -> void:
 ## way its width runs. Two skins, so that it has a back
 static func _fall(k: Kit, key: String, q: Array, across: Vector3, folds: int, sd: float) -> void:
 	var out := across.cross(Vector3.UP).normalized()
+	var skins: Array = []
 	for s: float in [1.0, -1.0]:
 		var rows: Array = []
 		for r: Array in q:
@@ -932,6 +933,8 @@ static func _fall(k: Kit, key: String, q: Array, across: Vector3, folds: int, sd
 				row.append((r[0] as Vector3) + across * ((u - 0.5) * float(r[1])) + out * (f - (0.0 if s > 0.0 else 0.010)))
 			rows.append(row)
 		k.sheet(key, rows, false, -s)
+		skins.append(rows)
+	Parts.hem(k, key, skins[0], skins[1], -1.0)
 
 
 ## One axis: the bed under its crown at one end, the window of its own light court at the other. One comes in across it, by a door
@@ -1331,10 +1334,15 @@ static func _bare(c: Dictionary) -> void:
 		spiral.append(row)
 	k.push(Transform3D(Basis(Vector3.UP, 0.07), Vector3((cx + 0.15) * m, 0.24 + 0.285, -13.55)))
 	k.sheet("musl", spiral, false, 1.0, true)
-	for e: float in [-0.80, 0.80]:      # its ends: the ticking wound up, seen from the side
-		k.push(Transform3D(Basis(Vector3.UP, PI * 0.5 * signf(e)), Vector3(e * 0.985, 0, 0)))
-		for q: Array in [[0.10, 0.165], [0.19, 0.250]]:
-			k.lathe_z("felt", Vector3(0, 0, -0.004), float(q[1]), 0.006, 28)
+	for s: float in [-1.0, 1.0]:      # its ends: the wool between the windings, a finger's breadth in (its outline the outermost winding)
+		var wool := PackedVector2Array()
+		for i in 38:
+			var t := i / 96.0
+			var a := -PI * 0.5 + TAU * 2.6 * (1.0 - t)
+			var r := lerpf(0.075, 0.285, 1.0 - t) - 0.002
+			wool.append(Vector2(-s * cos(a + PI) * r, sin(a + PI) * r))
+		k.push(Transform3D(Basis(Vector3.BACK, -PI * 0.5 * s), Vector3(s * 0.785, 0, 0)))
+		k.flat("felt", wool, 0.0)
 		k.pop()
 	for x: float in [-0.44, 0.46]:
 		var cord := PackedVector3Array()
