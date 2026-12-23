@@ -66,6 +66,7 @@ const OIDONG_STOPS := [
 
 
 func _initialize() -> void:
+	KratorLook.dyn_res_hold = true   # a timing run: the 3D scale stays the tier's (--dyn-res times the controller)
 	_run()
 
 

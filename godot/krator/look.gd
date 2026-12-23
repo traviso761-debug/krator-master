@@ -597,6 +597,16 @@ static func moss_ready() -> bool:
 	return true
 
 
+# A TIMING RUN HOLDS THE SCALE STILL: a perf harness sets `KratorLook.dyn_res_hold = true` before it makes its scene, so
+# every frame it times is drawn at the tier's own scale and two runs compare. --dyn-res on the command line wins (to
+# time the controller itself)
+static var dyn_res_hold := false
+
+
+static func dyn_res_held() -> bool:
+	return dyn_res_hold and not OS.get_cmdline_user_args().has("--dyn-res")
+
+
 # the frame-time controller on a viewport (krator/dyn_res.gd): made when the spec asks, switched off (and the scale
 # put back) when it does not. Returns the node, or null
 static func attach_dyn_res(spec: Dictionary, vp: Viewport) -> Node:
@@ -604,7 +614,7 @@ static func attach_dyn_res(spec: Dictionary, vp: Viewport) -> Node:
 		return null
 	var node: Node = vp.get_meta(DYN_RES_NODE) if vp.has_meta(DYN_RES_NODE) and is_instance_valid(vp.get_meta(DYN_RES_NODE)) else null
 	var budget := float((CAPS.get(str(spec.get("tier", "")), {}) as Dictionary).get("frame_ms", 0.0))
-	var want := bool(spec.get("dyn_res", false)) and budget > 0.0
+	var want := bool(spec.get("dyn_res", false)) and budget > 0.0 and not dyn_res_held()
 	if not want:
 		if node != null:
 			node.call("configure", 0.0, float(spec["scale"]), float(spec["scale"]))
@@ -710,6 +720,9 @@ static func newer(env: Environment, sun: DirectionalLight3D) -> Dictionary:
 static func apply(spec: Dictionary, env: Environment, sun: DirectionalLight3D, vp: Viewport) -> Dictionary:
 	var rep := {"tier": str(spec.get("tier", "?")), "set": {}, "texels": shadow_texels(spec)}
 	KratorFaunaLod.set_slope_tier(str(spec.get("tier", "high")))
+	# every interior rig made from here on takes the tier's portals and probes (kit_lighting.gd create_rig), and a hero
+	# interior its VoxelGI (look_voxel_gi)
+	KratorKitLighting.rig_look = {"area_portals": bool(spec.get("area_portals", true)), "interior_probes": bool(spec.get("interior_probes", true)), "voxel_gi": bool(spec.get("voxel_gi", false))}
 	var nw := newer(env, sun)
 	rep["newer"] = {}
 	for k in nw:

@@ -437,6 +437,7 @@ func _place() -> void:
 	gmat.set_shader_parameter("fade_start", GRASS_FADE.x)
 	gmat.set_shader_parameter("fade_end", GRASS_FADE.y)
 	gmat.set_shader_parameter("is_plume_card", false)
+	KratorFlora.attach_trample(self, [gmat])   # whoever is in the group k_trampler bends the town's grass
 	var gmesh: ArrayMesh = KGrass._build_clump_mesh(12, 0.46, 0.035, 0.24)
 	var groot := Node3D.new()
 	groot.name = "TownGrass"

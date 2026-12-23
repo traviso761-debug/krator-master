@@ -172,6 +172,7 @@ func _load_step(step_id: String) -> void:
 			_setup_camera(_arg("at", "overview"))
 			fx = KratorAtmosFx.new()
 			fx.name = "AtmosFx"
+			fx.region_id = "ehighlands"   # res://luts/ehighlands_<band>.png, when one is made (KratorLook.lut_for)
 			add_child(fx)
 			if _arg("nofog", "") != "":
 				fx.fog_scale = 0.0

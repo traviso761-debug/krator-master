@@ -80,6 +80,7 @@ func _ready() -> void:
 	add_child(near_mmi)
 	add_child(mid_mmi)
 	add_child(plume_mmi)
+	KratorFlora.attach_trample(self, [_near_mat, _mid_mat, _plume_mat])   # whoever is in the group k_trampler bends it
 
 	for kind: String in UNDER_KINDS:
 		var um := ShaderMaterial.new()

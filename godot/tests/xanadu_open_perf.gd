@@ -105,6 +105,7 @@ func _snap_region(s: Dictionary) -> void:
 
 
 func _initialize() -> void:
+	KratorLook.dyn_res_hold = true   # a timing run: the 3D scale stays the tier's (--dyn-res times the controller)
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("--out="):
 			out_dir = a.get_slice("=", 1)

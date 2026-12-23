@@ -13,6 +13,9 @@ class_name KratorSettingsMenu
 extends PanelContainer
 
 const KratorLookS := preload("res://krator/look.gd")
+const KInputS := preload("res://krator/interact/kinput.gd")
+const KCamFeelS := preload("res://krator/feel/kcam_feel.gd")
+const KRumbleS := preload("res://krator/feel/krumble.gd")
 
 signal applied(settings: Dictionary, spec: Dictionary)
 signal closed()
@@ -22,6 +25,7 @@ const AA_ITEMS := ["auto", "msaa", "taa", "fsr2"]
 const TRI_ITEMS := ["auto", "on", "off"]
 
 var settings_path := KratorLookS.SETTINGS_PATH
+var feel_path := KInputS.CFG       # where the feel sliders are saved (KInput's file; a test's own beside its settings)
 var settings: Dictionary = {}
 var spec: Dictionary = {}          # the host's look spec, when bound
 var env: Environment = null
@@ -37,12 +41,15 @@ var chk_scale: CheckBox
 var sld_scale: HSlider
 var lbl_scale: Label
 var opt_vsync: OptionButton
+var sld_shake: HSlider             # camera shake, 0..1 (KInput "shake_scale" -> KCamFeel.shake_scale; 0 is off)
+var sld_rumble: HSlider            # pad vibration, 0..1 (KInput "rumble" -> KRumble.intensity; 0 is off)
 var lbl_note: Label
 
 
 func _init(p_path := "") -> void:
 	if p_path != "":
 		settings_path = p_path
+		feel_path = p_path.get_basename() + "_input.cfg"
 	name = "GraphicsSettings"
 	visible = false
 
@@ -65,6 +72,7 @@ func open() -> void:
 	settings = KratorLookS.load_settings(settings_path)
 	if opt_tier != null:
 		_show(settings)
+		_show_feel()
 	visible = true
 
 
@@ -146,6 +154,17 @@ func _build() -> void:
 	opt_vsync = _opt(TRI_ITEMS, "Vertical sync. auto: as the game was started")
 	_row(v, "Vertical sync", opt_vsync)
 
+	# FEEL (accessibility): kept in KInput's own file (user://krator_input.cfg), not the look's settings
+	var feel := Label.new()
+	feel.text = "FEEL"
+	feel.add_theme_font_size_override("font_size", 13)
+	v.add_child(feel)
+	sld_shake = _unit_slider("Camera shake from blasts, thunder and landings. 0 turns it off")
+	_row(v, "Camera shake", sld_shake)
+	sld_rumble = _unit_slider("Controller vibration. 0 turns it off")
+	_row(v, "Controller rumble", sld_rumble)
+	_show_feel()
+
 	lbl_note = Label.new()
 	lbl_note.add_theme_font_size_override("font_size", 10)
 	lbl_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -163,7 +182,11 @@ func _build() -> void:
 	var b_def := Button.new()
 	b_def.text = "Defaults"
 	b_def.focus_mode = Control.FOCUS_NONE
-	b_def.pressed.connect(func(): _show(KratorLookS.SETTINGS_DEFAULT))
+	b_def.pressed.connect(func():
+		_show(KratorLookS.SETTINGS_DEFAULT)
+		sld_shake.value = float(KInputS.SETTINGS["shake_scale"])
+		sld_rumble.value = float(KInputS.SETTINGS["rumble"])
+	)
 	bh.add_child(b_def)
 	var b_close := Button.new()
 	b_close.text = "Close"
@@ -185,6 +208,32 @@ func _build() -> void:
 		sld_scale.editable = false
 		names.append("scale")
 	lbl_note.text = "The tier takes effect when the next scene starts." + ("" if names.is_empty() else "  Set by the command line: %s." % ", ".join(names))
+
+
+static func _unit_slider(tip: String) -> HSlider:
+	var s := HSlider.new()
+	s.min_value = 0.0
+	s.max_value = 1.0
+	s.step = 0.05
+	s.tooltip_text = tip
+	s.focus_mode = Control.FOCUS_NONE
+	s.custom_minimum_size = Vector2(90, 0)
+	return s
+
+
+# the feel sliders from KInput's settings
+func _show_feel() -> void:
+	sld_shake.value = clampf(float(KInputS.get_setting("shake_scale")), 0.0, 1.0)
+	sld_rumble.value = clampf(float(KInputS.get_setting("rumble")), 0.0, 1.0)
+
+
+# the feel sliders to KInput (saved), the camera's shake and the pad's rumble, at once
+func apply_feel() -> void:
+	KInputS.set_setting("shake_scale", float(sld_shake.value))
+	KInputS.set_setting("rumble", float(sld_rumble.value))
+	KInputS.save(feel_path)
+	KCamFeelS.shake_scale = float(KInputS.get_setting("shake_scale"))
+	KRumbleS.intensity = float(KInputS.get_setting("rumble"))
 
 
 func _sync_scale() -> void:
@@ -228,6 +277,7 @@ func read() -> Dictionary:
 
 # save, and write the change to the running scene. Returns the spec that was applied
 func apply_now() -> Dictionary:
+	apply_feel()
 	settings = read()
 	var err := KratorLookS.save_settings(settings, settings_path)
 	if err != OK:

@@ -225,6 +225,11 @@ func _sample_basin_floor(at: Vector3) -> float:
 func _process(delta: float) -> void:
 	if _blend < 1.0:
 		_blend = minf(1.0, _blend + delta / maxf(0.01, ease_s))
+	var lut_hr := float(sky_host.get("hour")) if sky_host != null and sky_host.get("hour") != null else 12.0
+	var lut_key := region_id + "|" + KratorLook.hour_band(lut_hr)
+	if lut_key != _lut_key:
+		_lut_key = lut_key
+		set_region_lut(region_id, lut_hr)
 	var A := get_node_or_null("/root/Atmos")
 	var w_vec: Vector2 = A.wind_now() if (A and A.has_method("wind_now")) else Vector2(0.80, -0.60)
 	_wind_off += w_vec * delta
@@ -355,6 +360,10 @@ var _ramp_warm := -1.0
 # saturation and brightness below go on easing beside it. null (the default, and what a region with no LUT file
 # gives) is the ramp as before.
 var region_lut: Texture3D = null
+# the host's region id (res://luts/<region_id>_<band>.png, lut_file's fallbacks after it). _process takes the region's
+# LUT whenever the id or the sky's hour band changes; with no file under res://luts nothing changes
+var region_id := ""
+var _lut_key := "-"
 
 
 # the LUT for a region id and an hour, when a file exists for them (res://luts); else back to the weather's ramp.
