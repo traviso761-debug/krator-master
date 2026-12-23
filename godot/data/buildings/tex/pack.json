@@ -18269,11 +18269,11 @@
     "industry-transport"
    ]
   },
-  "yuni.accent_fire.161553b1": {
+  "yuni.accent_fire.c7a52d80": {
    "files": {
-    "map": "m161553b1.albedo.jpg",
-    "roughnessMap": "m161553b1.orm.jpg",
-    "normalMap": "m161553b1.normal.jpg"
+    "map": "mc7a52d80.albedo.jpg",
+    "roughnessMap": "mc7a52d80.orm.jpg",
+    "normalMap": "mc7a52d80.normal.jpg"
    },
    "lib": "ceramic.glaze",
    "scale": [
@@ -18292,11 +18292,11 @@
     "yuni-flamboyant"
    ]
   },
-  "yuni.accent_night.8720e026": {
+  "yuni.accent_night.9014253f": {
    "files": {
-    "map": "m8720e026.albedo.jpg",
-    "roughnessMap": "m8720e026.orm.jpg",
-    "normalMap": "m8720e026.normal.jpg"
+    "map": "m9014253f.albedo.jpg",
+    "roughnessMap": "m9014253f.orm.jpg",
+    "normalMap": "m9014253f.normal.jpg"
    },
    "lib": "ceramic.glaze",
    "scale": [
@@ -18315,11 +18315,11 @@
     "yuni-flamboyant"
    ]
   },
-  "yuni.accent_orchard.1e652dda": {
+  "yuni.accent_orchard.c0d27a4e": {
    "files": {
-    "map": "m1e652dda.albedo.jpg",
-    "roughnessMap": "m1e652dda.orm.jpg",
-    "normalMap": "m1e652dda.normal.jpg"
+    "map": "mc0d27a4e.albedo.jpg",
+    "roughnessMap": "mc0d27a4e.orm.jpg",
+    "normalMap": "mc0d27a4e.normal.jpg"
    },
    "lib": "ceramic.glaze",
    "scale": [
@@ -18337,11 +18337,11 @@
     "yuni-flamboyant"
    ]
   },
-  "yuni.accent_sea.68b2284d": {
+  "yuni.accent_sea.c9c22c3f": {
    "files": {
-    "map": "m68b2284d.albedo.jpg",
-    "roughnessMap": "m68b2284d.orm.jpg",
-    "normalMap": "m68b2284d.normal.jpg"
+    "map": "mc9c22c3f.albedo.jpg",
+    "roughnessMap": "mc9c22c3f.orm.jpg",
+    "normalMap": "mc9c22c3f.normal.jpg"
    },
    "lib": "ceramic.glaze",
    "scale": [
@@ -18359,11 +18359,11 @@
     "yuni-flamboyant"
    ]
   },
-  "yuni.accent_sugar.f92f066f": {
+  "yuni.accent_sugar.7296cf38": {
    "files": {
-    "map": "mf92f066f.albedo.jpg",
-    "roughnessMap": "mf92f066f.orm.jpg",
-    "normalMap": "mf92f066f.normal.jpg"
+    "map": "m7296cf38.albedo.jpg",
+    "roughnessMap": "m7296cf38.orm.jpg",
+    "normalMap": "m7296cf38.normal.jpg"
    },
    "lib": "ceramic.glaze",
    "scale": [
@@ -19216,11 +19216,11 @@
     "yuni-works"
    ]
   },
-  "yuni.glazed_fire.0d3f337e": {
+  "yuni.glazed_fire.63330e11": {
    "files": {
-    "map": "m0d3f337e.albedo.jpg",
-    "roughnessMap": "m0d3f337e.orm.jpg",
-    "normalMap": "m0d3f337e.normal.jpg"
+    "map": "m63330e11.albedo.jpg",
+    "roughnessMap": "m63330e11.orm.jpg",
+    "normalMap": "m63330e11.normal.jpg"
    },
    "lib": "ceramic.glaze",
    "scale": [
@@ -19981,11 +19981,11 @@
     "yuni-works"
    ]
   },
-  "yuni.render_fire.bffbc368": {
+  "yuni.render_fire.3297ccfa": {
    "files": {
-    "map": "mbffbc368.albedo.jpg",
-    "roughnessMap": "mbffbc368.orm.jpg",
-    "normalMap": "mbffbc368.normal.jpg"
+    "map": "m3297ccfa.albedo.jpg",
+    "roughnessMap": "m3297ccfa.orm.jpg",
+    "normalMap": "m3297ccfa.normal.jpg"
    },
    "lib": "stone.rendered",
    "scale": [
@@ -20004,11 +20004,11 @@
     "yuni-flamboyant"
    ]
   },
-  "yuni.render_night.1d24530f": {
+  "yuni.render_night.a7205cb7": {
    "files": {
-    "map": "m1d24530f.albedo.jpg",
-    "roughnessMap": "m1d24530f.orm.jpg",
-    "normalMap": "m1d24530f.normal.jpg"
+    "map": "ma7205cb7.albedo.jpg",
+    "roughnessMap": "ma7205cb7.orm.jpg",
+    "normalMap": "ma7205cb7.normal.jpg"
    },
    "lib": "stone.rendered",
    "scale": [
@@ -20027,11 +20027,11 @@
     "yuni-flamboyant"
    ]
   },
-  "yuni.render_orchard.6c8123db": {
+  "yuni.render_orchard.a236074b": {
    "files": {
-    "map": "m6c8123db.albedo.jpg",
-    "roughnessMap": "m6c8123db.orm.jpg",
-    "normalMap": "m6c8123db.normal.jpg"
+    "map": "ma236074b.albedo.jpg",
+    "roughnessMap": "ma236074b.orm.jpg",
+    "normalMap": "ma236074b.normal.jpg"
    },
    "lib": "stone.rendered",
    "scale": [
@@ -20050,11 +20050,11 @@
     "yuni-flamboyant"
    ]
   },
-  "yuni.render_sea.693a1863": {
+  "yuni.render_sea.c40cfa36": {
    "files": {
-    "map": "m693a1863.albedo.jpg",
-    "roughnessMap": "m693a1863.orm.jpg",
-    "normalMap": "m693a1863.normal.jpg"
+    "map": "mc40cfa36.albedo.jpg",
+    "roughnessMap": "mc40cfa36.orm.jpg",
+    "normalMap": "mc40cfa36.normal.jpg"
    },
    "lib": "stone.rendered",
    "scale": [
@@ -20073,11 +20073,11 @@
     "yuni-flamboyant"
    ]
   },
-  "yuni.render_sugar.135bfc8e": {
+  "yuni.render_sugar.21ea5ecd": {
    "files": {
-    "map": "m135bfc8e.albedo.jpg",
-    "roughnessMap": "m135bfc8e.orm.jpg",
-    "normalMap": "m135bfc8e.normal.jpg"
+    "map": "m21ea5ecd.albedo.jpg",
+    "roughnessMap": "m21ea5ecd.orm.jpg",
+    "normalMap": "m21ea5ecd.normal.jpg"
    },
    "lib": "stone.rendered",
    "scale": [
@@ -20489,11 +20489,11 @@
     "yuni-archies"
    ]
   },
-  "yuni.tren2_fire.9fdef0dc": {
+  "yuni.tren2_fire.8b22b966": {
    "files": {
-    "map": "m9fdef0dc.albedo.jpg",
-    "roughnessMap": "m9fdef0dc.orm.jpg",
-    "normalMap": "m9fdef0dc.normal.jpg"
+    "map": "m8b22b966.albedo.jpg",
+    "roughnessMap": "m8b22b966.orm.jpg",
+    "normalMap": "m8b22b966.normal.jpg"
    },
    "lib": "mosaic.trencadis",
    "scale": [
@@ -20513,11 +20513,11 @@
     "yuni-flamboyant"
    ]
   },
-  "yuni.tren2_night.694c13de": {
+  "yuni.tren2_night.48273f26": {
    "files": {
-    "map": "m694c13de.albedo.jpg",
-    "roughnessMap": "m694c13de.orm.jpg",
-    "normalMap": "m694c13de.normal.jpg"
+    "map": "m48273f26.albedo.jpg",
+    "roughnessMap": "m48273f26.orm.jpg",
+    "normalMap": "m48273f26.normal.jpg"
    },
    "lib": "mosaic.trencadis",
    "scale": [
@@ -20536,11 +20536,11 @@
     "yuni-flamboyant"
    ]
   },
-  "yuni.tren2_orchard.85f273d8": {
+  "yuni.tren2_orchard.5e2131c0": {
    "files": {
-    "map": "m85f273d8.albedo.jpg",
-    "roughnessMap": "m85f273d8.orm.jpg",
-    "normalMap": "m85f273d8.normal.jpg"
+    "map": "m5e2131c0.albedo.jpg",
+    "roughnessMap": "m5e2131c0.orm.jpg",
+    "normalMap": "m5e2131c0.normal.jpg"
    },
    "lib": "mosaic.trencadis",
    "scale": [
@@ -20559,11 +20559,11 @@
     "yuni-flamboyant"
    ]
   },
-  "yuni.tren2_sea.75f3dc8b": {
+  "yuni.tren2_sea.7ef25ded": {
    "files": {
-    "map": "m75f3dc8b.albedo.jpg",
-    "roughnessMap": "m75f3dc8b.orm.jpg",
-    "normalMap": "m75f3dc8b.normal.jpg"
+    "map": "m7ef25ded.albedo.jpg",
+    "roughnessMap": "m7ef25ded.orm.jpg",
+    "normalMap": "m7ef25ded.normal.jpg"
    },
    "lib": "mosaic.trencadis",
    "scale": [
@@ -20581,11 +20581,11 @@
     "yuni-flamboyant"
    ]
   },
-  "yuni.tren2_sugar.97bf490c": {
+  "yuni.tren2_sugar.4890d14e": {
    "files": {
-    "map": "m97bf490c.albedo.jpg",
-    "roughnessMap": "m97bf490c.orm.jpg",
-    "normalMap": "m97bf490c.normal.jpg"
+    "map": "m4890d14e.albedo.jpg",
+    "roughnessMap": "m4890d14e.orm.jpg",
+    "normalMap": "m4890d14e.normal.jpg"
    },
    "lib": "mosaic.trencadis",
    "scale": [
@@ -20604,11 +20604,11 @@
     "yuni-flamboyant"
    ]
   },
-  "yuni.tren_fire.f52d5e06": {
+  "yuni.tren_fire.c987deec": {
    "files": {
-    "map": "mf52d5e06.albedo.jpg",
-    "roughnessMap": "mf52d5e06.orm.jpg",
-    "normalMap": "mf52d5e06.normal.jpg"
+    "map": "mc987deec.albedo.jpg",
+    "roughnessMap": "mc987deec.orm.jpg",
+    "normalMap": "mc987deec.normal.jpg"
    },
    "lib": "mosaic.trencadis",
    "scale": [
@@ -20628,11 +20628,11 @@
     "yuni-flamboyant"
    ]
   },
-  "yuni.tren_night.9b10fc03": {
+  "yuni.tren_night.e89b6789": {
    "files": {
-    "map": "m9b10fc03.albedo.jpg",
-    "roughnessMap": "m9b10fc03.orm.jpg",
-    "normalMap": "m9b10fc03.normal.jpg"
+    "map": "me89b6789.albedo.jpg",
+    "roughnessMap": "me89b6789.orm.jpg",
+    "normalMap": "me89b6789.normal.jpg"
    },
    "lib": "mosaic.trencadis",
    "scale": [
@@ -20651,11 +20651,11 @@
     "yuni-flamboyant"
    ]
   },
-  "yuni.tren_orchard.5164fc1f": {
+  "yuni.tren_orchard.76b45e04": {
    "files": {
-    "map": "m5164fc1f.albedo.jpg",
-    "roughnessMap": "m5164fc1f.orm.jpg",
-    "normalMap": "m5164fc1f.normal.jpg"
+    "map": "m76b45e04.albedo.jpg",
+    "roughnessMap": "m76b45e04.orm.jpg",
+    "normalMap": "m76b45e04.normal.jpg"
    },
    "lib": "mosaic.trencadis",
    "scale": [
@@ -20674,11 +20674,11 @@
     "yuni-flamboyant"
    ]
   },
-  "yuni.tren_sea.2212dad9": {
+  "yuni.tren_sea.fd5cf629": {
    "files": {
-    "map": "m2212dad9.albedo.jpg",
-    "roughnessMap": "m2212dad9.orm.jpg",
-    "normalMap": "m2212dad9.normal.jpg"
+    "map": "mfd5cf629.albedo.jpg",
+    "roughnessMap": "mfd5cf629.orm.jpg",
+    "normalMap": "mfd5cf629.normal.jpg"
    },
    "lib": "mosaic.trencadis",
    "scale": [
@@ -20697,11 +20697,11 @@
     "yuni-flamboyant"
    ]
   },
-  "yuni.tren_sugar.83e9c09d": {
+  "yuni.tren_sugar.05fe9625": {
    "files": {
-    "map": "m83e9c09d.albedo.jpg",
-    "roughnessMap": "m83e9c09d.orm.jpg",
-    "normalMap": "m83e9c09d.normal.jpg"
+    "map": "m05fe9625.albedo.jpg",
+    "roughnessMap": "m05fe9625.orm.jpg",
+    "normalMap": "m05fe9625.normal.jpg"
    },
    "lib": "mosaic.trencadis",
    "scale": [

@@ -102,17 +102,19 @@ CITY_MATS: Dict[str, Tuple[str, Tuple[float, float, float], float, float, float]
 # The Flamboyant set's colour sets (PLAN-YUNI-CITY.md section 10): role -> tint for tile, glass (here a glazed tile
 # standing in for coloured glass: the native kernel draws no glass), iron paint, accent.
 COLOUR_SETS: Dict[str, Dict[str, Tuple[float, float, float]]] = {
-    "sea": {"tile": (0.36, 0.62, 0.86), "tile2": (0.30, 0.74, 0.62), "glass": (0.40, 0.66, 0.92), "iron": (0.16, 0.30, 0.36),
-            "accent": (0.96, 0.96, 0.94), "wall": (0.92, 0.94, 0.92)},
-    "fire": {"tile": (0.94, 0.48, 0.18), "tile2": (0.92, 0.80, 0.22), "glass": (0.96, 0.62, 0.20), "iron": (0.36, 0.10, 0.08),
-             "accent": (0.86, 0.20, 0.14), "wall": (0.96, 0.86, 0.66)},
-    "orchard": {"tile": (0.44, 0.66, 0.28), "tile2": (0.62, 0.36, 0.52), "glass": (0.72, 0.62, 0.30), "iron": (0.20, 0.26, 0.14),
-                "accent": (0.84, 0.62, 0.24), "wall": (0.90, 0.82, 0.62)},
-    "night": {"tile": (0.18, 0.24, 0.62), "tile2": (0.42, 0.22, 0.58), "glass": (0.30, 0.30, 0.80), "iron": (0.10, 0.10, 0.16),
-              "accent": (0.92, 0.74, 0.30), "wall": (0.72, 0.74, 0.86)},
-    "sugar": {"tile": (0.94, 0.58, 0.70), "tile2": (0.56, 0.88, 0.74), "glass": (0.96, 0.70, 0.80), "iron": (0.40, 0.56, 0.52),
-              "accent": (0.98, 0.92, 0.78), "wall": (0.98, 0.90, 0.86)},
+    "sea": {"tile": (0.16, 0.48, 0.86), "tile2": (0.12, 0.70, 0.56), "glass": (0.24, 0.58, 0.94), "iron": (0.10, 0.26, 0.34),
+            "accent": (0.98, 0.94, 0.84), "wall": (0.66, 0.84, 0.90)},
+    "fire": {"tile": (0.96, 0.38, 0.08), "tile2": (0.96, 0.78, 0.10), "glass": (0.98, 0.56, 0.12), "iron": (0.34, 0.08, 0.06),
+             "accent": (0.86, 0.14, 0.10), "wall": (0.96, 0.74, 0.46)},
+    "orchard": {"tile": (0.36, 0.66, 0.16), "tile2": (0.62, 0.24, 0.50), "glass": (0.80, 0.62, 0.18), "iron": (0.18, 0.24, 0.10),
+                "accent": (0.90, 0.58, 0.14), "wall": (0.84, 0.86, 0.56)},
+    "night": {"tile": (0.10, 0.16, 0.66), "tile2": (0.44, 0.14, 0.62), "glass": (0.24, 0.24, 0.86), "iron": (0.08, 0.08, 0.14),
+              "accent": (0.96, 0.74, 0.22), "wall": (0.54, 0.60, 0.84)},
+    "sugar": {"tile": (0.96, 0.44, 0.62), "tile2": (0.40, 0.88, 0.70), "glass": (0.98, 0.62, 0.76), "iron": (0.38, 0.56, 0.50),
+              "accent": (0.99, 0.90, 0.66), "wall": (0.98, 0.78, 0.80)},
 }
+# how much of the library albedo each colour role keeps (the rest is the set's tint): low, so the sets read as colour
+COLOUR_KEEP = {"tile": 0.3, "glassy": 0.25, "iron": 0.45, "accent": 0.3, "wall": 0.35}
 
 
 def _spec(role: str, lib: str, tint, tile: float, met: float, keep: float) -> PBRMatSpec:
@@ -146,13 +148,14 @@ def cp(key: str, venue: str, name: str, family: str, types: Sequence[str], wealt
 
 def add_colour_set(p: Piece, colour: str) -> None:
     cs = COLOUR_SETS[colour]
-    lib, _t, tile, met, keep = CITY_MATS["tren"]
-    p.add_mat("tile", _spec(f"tren_{colour}", lib, cs["tile"], tile, met, keep))
-    p.add_mat("tile2", _spec(f"tren2_{colour}", lib, cs["tile2"], tile, met, keep))
-    p.add_mat("glassy", _spec(f"glazed_{colour}", "ceramic.glaze", cs["glass"], 0.8, 0.0, 0.5))
-    p.add_mat("ironp", _spec(f"iron_{colour}", "metal.iron", cs["iron"], 0.8, 0.6, 0.45))
-    p.add_mat("accent", _spec(f"accent_{colour}", "ceramic.glaze", cs["accent"], 1.0, 0.0, 0.5))
-    p.add_mat("fwall", _spec(f"render_{colour}", "stone.rendered", cs["wall"], 2.4, 0.0, 0.45))
+    lib, _t, tile, met, _keep = CITY_MATS["tren"]
+    k = COLOUR_KEEP
+    p.add_mat("tile", _spec(f"tren_{colour}", lib, cs["tile"], tile, met, k["tile"]))
+    p.add_mat("tile2", _spec(f"tren2_{colour}", lib, cs["tile2"], tile, met, k["tile"]))
+    p.add_mat("glassy", _spec(f"glazed_{colour}", "ceramic.glaze", cs["glass"], 0.8, 0.0, k["glassy"]))
+    p.add_mat("ironp", _spec(f"iron_{colour}", "metal.iron", cs["iron"], 0.8, 0.6, k["iron"]))
+    p.add_mat("accent", _spec(f"accent_{colour}", "ceramic.glaze", cs["accent"], 1.0, 0.0, k["accent"]))
+    p.add_mat("fwall", _spec(f"render_{colour}", "stone.rendered", cs["wall"], 2.4, 0.0, k["wall"]))
 
 
 def io_rec(trade: str, inputs, outputs, station: str, **extra) -> dict:
