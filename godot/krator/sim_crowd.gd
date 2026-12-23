@@ -1694,6 +1694,7 @@ func spawn_palanquin_party(route_pts: Array, noble_spec: Dictionary = {}) -> Dic
 	if FileAccess.file_exists(pal_path):
 		var doc := GLTFDocument.new()
 		var st := GLTFState.new()
+		preload("res://krator/glb_mips.gd").want(st)
 		if doc.append_from_file(ProjectSettings.globalize_path(pal_path), st) == OK:
 			pal_node = doc.generate_scene(st) as Node3D
 	if pal_node != null:

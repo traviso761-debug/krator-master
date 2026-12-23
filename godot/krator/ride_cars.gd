@@ -1024,6 +1024,7 @@ static func _build_vehicles_loader_entry(vessel_key: String, wspec: Dictionary) 
 	if not _pack_cache.has(glb_path) or not is_instance_valid(_pack_cache[glb_path]) or _ringsea_state_cache == null:
 		var doc := GLTFDocument.new()
 		var st := GLTFState.new()
+		preload("res://krator/glb_mips.gd").want(st)
 		if doc.append_from_file(ProjectSettings.globalize_path(glb_path), st) != OK:
 			return {}
 		var sc := doc.generate_scene(st) as Node3D
@@ -1114,6 +1115,7 @@ static func _ensure_hull_entry(vessel_key: String) -> Dictionary:
 	if not _pack_cache.has(glb_path) or not is_instance_valid(_pack_cache[glb_path]):
 		var doc := GLTFDocument.new()
 		var state := GLTFState.new()
+		preload("res://krator/glb_mips.gd").want(state)
 		if doc.append_from_file(ProjectSettings.globalize_path(glb_path), state) != OK:
 			return {}
 		var sc := doc.generate_scene(state) as Node3D

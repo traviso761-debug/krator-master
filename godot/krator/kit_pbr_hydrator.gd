@@ -30,6 +30,7 @@ static func load_runtime_glb_cached(rel_res: String, cache: Dictionary) -> Node3
 		return null
 	var doc := GLTFDocument.new()
 	var st := GLTFState.new()
+	preload("res://krator/glb_mips.gd").want(st)
 	if doc.append_from_file(eff_p, st) != OK:
 		cache[rel_res] = null
 		return null
@@ -463,6 +464,7 @@ static func load_embedded_pbr_glb(res_path: String, repo: String, tex_fn: Callab
 		return out_protos
 	var doc := GLTFDocument.new()
 	var st := GLTFState.new()
+	preload("res://krator/glb_mips.gd").want(st)
 	if doc.append_from_file(glb_abs, st) != OK:
 		return out_protos
 	var scene_root := doc.generate_scene(st)

@@ -257,6 +257,7 @@ static func _instantiate_glb_root(glb_path: String, subnode_name: String = "") -
 	if not _glb_scene_cache.has(glb_path):
 		var doc := GLTFDocument.new()
 		var st := GLTFState.new()
+		preload("res://krator/glb_mips.gd").want(st)
 		if doc.append_from_file(ProjectSettings.globalize_path(glb_path), st) == OK:
 			var gen := doc.generate_scene(st) as Node3D
 			if gen != null:

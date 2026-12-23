@@ -197,6 +197,7 @@ func _try_spawn_dynamic_glb(res_path: String, subnode_name: String = "") -> Node
 		else:
 			var doc: GLTFDocument = GLTFDocument.new()
 			var state: GLTFState = GLTFState.new()
+			preload("res://krator/glb_mips.gd").want(state)
 			var err: Error = doc.append_from_file(ProjectSettings.globalize_path(res_path), state)
 			if err != OK:
 				_glb_cache[cache_key] = null

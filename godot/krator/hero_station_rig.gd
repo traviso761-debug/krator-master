@@ -4444,6 +4444,7 @@ static func _instantiate_cached_glb(glb_path: String) -> Node3D:
 		var state := GLTFState.new()
 		var abs_p := ProjectSettings.globalize_path(glb_path)
 		var tex_h := _GlbTexShare.image_hashes(abs_p)
+		preload("res://krator/glb_mips.gd").want(state)
 		if doc.append_from_file(abs_p, state) != OK:
 			return null
 		_GlbTexShare.share(state, tex_h)   # the stations embed the same library textures: one copy each, not one a GLB

@@ -1782,6 +1782,7 @@ static func ensure_prototypes_loaded() -> void:
 		_loaded_glbs[glb_path] = true
 		var doc := GLTFDocument.new()
 		var st := GLTFState.new()
+		preload("res://krator/glb_mips.gd").want(st)
 		if doc.append_from_file(ProjectSettings.globalize_path(glb_path), st) != OK:
 			continue
 		var scene_root := doc.generate_scene(st) as Node3D

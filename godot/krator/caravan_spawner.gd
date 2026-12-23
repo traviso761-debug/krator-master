@@ -1455,6 +1455,7 @@ static func _get_pack_scene(glb_path: String) -> Node3D:
 	if not _pack_cache.has(glb_path) or not is_instance_valid(_pack_cache[glb_path]):
 		var doc := GLTFDocument.new()
 		var state := GLTFState.new()
+		preload("res://krator/glb_mips.gd").want(state)
 		if doc.append_from_file(ProjectSettings.globalize_path(glb_path), state) != OK:
 			return null
 		var sc := doc.generate_scene(state) as Node3D

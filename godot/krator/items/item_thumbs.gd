@@ -65,6 +65,7 @@ static func model(id: String) -> Node3D:
 		if path != "" and FileAccess.file_exists(path):
 			var doc := GLTFDocument.new()
 			var st := GLTFState.new()
+			preload("res://krator/glb_mips.gd").want(st)
 			if doc.append_from_file(path, st) == OK:
 				node = doc.generate_scene(st) as Node3D
 		elif path == "" and KItemModels.has(id):

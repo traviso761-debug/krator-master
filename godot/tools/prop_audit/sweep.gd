@@ -293,6 +293,7 @@ func _furniture() -> void:
 static func _load_glb(p: String) -> Node3D:
 	var doc := GLTFDocument.new()
 	var st := GLTFState.new()
+	preload("res://krator/glb_mips.gd").want(st)
 	if doc.append_from_file(ProjectSettings.globalize_path(p), st) != OK:
 		return null
 	return doc.generate_scene(st) as Node3D
