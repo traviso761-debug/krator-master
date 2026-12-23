@@ -47,12 +47,14 @@ func _soles(fig: KCharFigure) -> Array:
 	return out
 
 
-# `step`ped for `secs` after half a second to settle into it: each step's drift, the clips, the speed it went at
+# `step`ped for `secs` after half a second to settle into it: each step's drift, the clips, the speed it went at, and how far
+# over level a shin comes (at 54 degrees, as the run had it, the heel went up through the tail of a long coat)
 func _walk(fig: KCharFigure, step: Callable, secs: float) -> Dictionary:
 	var sk := fig.skeleton
 	var soles := _soles(fig)
 	var at := []
 	var turned := INF
+	var over := -90.0
 	var was: Array[Quaternion] = []
 	var clips := {}
 	var from := NAN
@@ -70,6 +72,9 @@ func _walk(fig: KCharFigure, step: Callable, secs: float) -> Dictionary:
 		for side in 2:
 			for p: Array in soles[side]:
 				row.append(sk.global_transform * (sk.get_bone_global_pose(p[0]) * (p[1] as Vector3)))
+			var knee := sk.get_bone_global_pose(sk.find_bone(["LeftLeg", "RightLeg"][side])).origin
+			var ankle := sk.get_bone_global_pose(sk.find_bone(["LeftFoot", "RightFoot"][side])).origin
+			over = maxf(over, rad_to_deg(asin(clampf((ankle.y - knee.y) / ankle.distance_to(knee), -1.0, 1.0))))
 		at.append(row)
 		var now: Array[Quaternion] = []
 		for b: String in ["LeftUpLeg", "RightUpLeg", "LeftLeg", "RightLeg", "LeftArm", "RightArm"]:
@@ -112,7 +117,7 @@ func _walk(fig: KCharFigure, step: Callable, secs: float) -> Dictionary:
 	var mean := 0.0
 	for d: float in drift:
 		mean += d / drift.size()
-	return {"drift": mean, "path": path / maxf(1.0, drift.size()), "steps": drift.size(), "clips": clips.keys(), "still": turned,
+	return {"drift": mean, "path": path / maxf(1.0, drift.size()), "steps": drift.size(), "clips": clips.keys(), "still": turned, "over": over,
 		"speed": (fig.global_position.z - from) / secs_on}
 
 
@@ -164,6 +169,7 @@ func _run() -> void:
 				ok("%s at %.1f m/s, %s: the foot that bears holds" % [who[0], p[0], p[2]], r["steps"] >= 2 and r["drift"] <= float(p[3]) * rig.fig.size, said)
 			if p[0] == 6.0:
 				ok("... and nothing stands still in the stride", r["still"] > 0.5, "the least a limb turns from frame to frame: %.2f degrees" % r["still"])
+				ok("... nor is a heel thrown up through a coat's tail", r["over"] < 10.0, "the shin comes to %.0f degrees over level" % r["over"])
 		body.queue_free()
 	for g: String in ["male", "female"]:
 		if not FileAccess.file_exists("%s/pieces/mpfb_%s/base.glb" % [DIR, g]):

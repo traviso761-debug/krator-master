@@ -181,7 +181,7 @@ func load_body(data_dir: String, body_id: String) -> void:
 			for lib_name in src.get_animation_library_list():
 				var from := src.get_animation_library(lib_name)
 				for nm in from.get_animation_list():
-					lib.add_animation(nm, _cut_hold(nm, _retarget(from.get_animation(nm))))
+					lib.add_animation(nm, _low_heel(nm, _cut_hold(nm, _retarget(from.get_animation(nm)))))
 		anims.free()
 		# the body's clip packs (tools/make_mpfb.py clip-pack): a few clips more in files of their own, the private ones in a
 		# folder git ignores (a source whose licence keeps its files out of a public repo); a build without them plays without
@@ -286,6 +286,46 @@ func _cut_hold(nm: String, a: Animation) -> Animation:
 			return a
 		ends = minf(ends, a.track_get_key_time(i, n - 2))
 	a.length = ends
+	return a
+
+
+# the run threw its heels at its own seat (the knee bent 146 degrees, the shin 54 over level), and up through the tail of any
+# long coat. The captured runner (krator/hero/) bends the knee to 115 and brings the shin level: from HEEL_FROM on, in degrees
+# over level, the shin here rises ever more slowly too, to HEEL_TO at most. The leg that bears never comes so far up
+const HEEL_FROM := -25.0
+const HEEL_TO := 2.0
+func _low_heel(nm: String, a: Animation) -> Animation:
+	if nm != "run":
+		return a
+	for side: String in ["Left", "Right"]:
+		var shin := skeleton.find_bone(side + "Leg")
+		var own := a.find_track(NodePath("Skeleton3D:" + side + "Leg"), Animation.TYPE_ROTATION_3D)
+		if own < 0:
+			continue
+		var straight := skeleton.get_bone_rest(shin).basis.get_rotation_quaternion()
+		var down := skeleton.get_bone_rest(skeleton.find_bone(side + "Foot")).origin.normalized()
+		for k in a.track_get_key_count(own):
+			var t := a.track_get_key_time(own, k)
+			var thigh := Quaternion()
+			var b := skeleton.get_bone_parent(shin)
+			while b >= 0:
+				var tr := a.find_track(NodePath("Skeleton3D:" + skeleton.get_bone_name(b)), Animation.TYPE_ROTATION_3D)
+				thigh = (a.rotation_track_interpolate(tr, t) if tr >= 0 else skeleton.get_bone_rest(b).basis.get_rotation_quaternion()) * thigh
+				b = skeleton.get_bone_parent(b)
+			var q: Quaternion = a.track_get_key_value(own, k)
+			var over := rad_to_deg(asin(clampf((thigh * (q * down)).y, -1.0, 1.0)))
+			if over <= HEEL_FROM:
+				continue
+			var want := deg_to_rad(HEEL_FROM + (HEEL_TO - HEEL_FROM) * (1.0 - exp((HEEL_FROM - over) / (HEEL_TO - HEEL_FROM))))
+			var lo := 0.0
+			var hi := 1.0
+			for i in 14:                     # how much of its bend the knee keeps
+				var s := (lo + hi) * 0.5
+				if asin(clampf((thigh * (straight.slerp(q, s) * down)).y, -1.0, 1.0)) > want:
+					hi = s
+				else:
+					lo = s
+			a.track_set_key_value(own, k, straight.slerp(q, lo))
 	return a
 
 
