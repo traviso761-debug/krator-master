@@ -62,6 +62,11 @@ signal strike(bearing: float, distance: float)   # a bolt: draw it at that beari
 
 
 func load_presets(export: Dictionary) -> void:
+	# a worker that builds a page (the plants' library reads Opal Valley's stations) hands them to the main thread: the
+	# clock was written here while the main thread read it in night(), and the game crashed (xanadu_flora_test, 2026-12-23)
+	if OS.get_thread_caller_id() != OS.get_main_thread_id():
+		load_presets.call_deferred(export)
+		return
 	var p: Dictionary = export.get("presets", {})
 	if p.has("clock"):
 		# over the defaults, key by key: a page's clock without dawn/dusk (Esper's) left night() reading a key
@@ -69,7 +74,10 @@ func load_presets(export: Dictionary) -> void:
 		for ck: Variant in (p["clock"] as Dictionary).keys():
 			clock[ck] = p["clock"][ck]
 	if p.has("wind"):
-		wind = p["wind"]
+		# over the defaults, key by key, as the clock: a page's wind without a base (Xanadu's) left wind_now() reading a key
+		# that was gone (xanadu_flora_test, 2026-12-23)
+		for wk: Variant in (p["wind"] as Dictionary).keys():
+			wind[wk] = p["wind"][wk]
 		if wind.has("weather"):
 			weather_wind = wind["weather"]
 	if p.has("waves"):
