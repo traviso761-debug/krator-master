@@ -388,7 +388,14 @@ func _audit() -> void:
 		print("  lakes over their shores: %d of %d drawn rows hang; %d rows lowered to their outlets, %d of them hung at the old level; %d dry" % [
 			lk_hang, lk_rows, lk_low, lk_neg, dry_ids.size()])
 		ok("no lake stands over its shore (%d of %d rows)" % [lk_hang, lk_rows], lk_rows > 50 and lk_hang <= int(0.03 * lk_rows), str(lk_hang))
-		ok("negative: at their old levels the lowered lakes hung (%d rows)" % lk_neg, lk_neg >= 5)
+		# the negative: the lake that hung (se.lake.-13.-4, 43.5 m) is lowered by 20 m or more, or dry, and others with it
+		var dia_ok := false
+		for Ld_v: Variant in region.get("region_lakes"):
+			var Ld: Dictionary = Ld_v
+			if str(Ld.get("id", "")) == "se.lake.-13.-4.44":
+				dia_ok = dry_ids.has("se.lake.-13.-4.44") or float(Ld.get("level0", -INF)) - float(Ld["level"]) >= 20.0
+		ok("negative: the grey diamond's lake was over its outlet and is lowered or dry (%d rows lowered in all)" % lk_low,
+			dia_ok and lk_low >= 5)
 		var rs_n := int(((sites.call("report") as Dictionary)["placed"] as Dictionary).get("reseated", 0))
 		ok("the pieces at the pages' heights are re-seated on the drawn ground (%d moved), and 90%% now stand on it" % rs_n, rs_n > 0 and frac >= 0.9, "%.3f" % frac)
 
