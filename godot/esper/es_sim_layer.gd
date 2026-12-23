@@ -846,6 +846,11 @@ func _hut_night(c: Dictionary, day: int = -1) -> bool:
 func _base(c: Dictionary) -> String:
 	var h := _hour_of(clock_min)
 	if (h >= 17.0 or h < 5.0) and _hut_night(c):
+		# (unless the day ended nearer home: a hand who had carried the crop in and supped at the tavern walked 175 minutes
+		# back out to the hut, run esper-14d-5)
+		var at := str(c["place"])
+		if places.has(at) and _walk_min(at, str(c["home"])) < _walk_min(at, str(c["hut"])):
+			return str(c["home"])
 		return str(c["hut"])
 	# (the morning after a night out: warmed and fed at the hut's hearth, then out to the field, not an hour's walk home)
 	if h >= 5.0 and h < 8.0 and str(c["place"]) == str(c.get("hut", "")) and _hut_night(c, int(floor((clock_min - 300.0) / 1440.0)) - 1):
@@ -1308,7 +1313,9 @@ func _assign(c: Dictionary, dest: String, act: String, dur: float, speed: float 
 		pass
 	elif act in HAND_ACTS:
 		target = _hand_spot(p, c)
-	elif act == "SLEEP" or act == "REST":
+	elif act == "SLEEP" or (act == "REST" and (dest == str(c["home"]) or dest == str(c.get("hut", "")))):
+		# (a rest at the works or in the gardens' shade is taken there: every rest was sent to the bed at home, so a far
+		# hand "resting at the works" walked home and back at midday, run esper-walkwhen)
 		target = _bed_of(c, dest)
 	elif (p["spots"] as Array).size() > 0:
 		var got: Array = places_reg.take_slot(p, str(c["id"]), true, 4000)
@@ -2420,15 +2427,16 @@ const CARAVAN_KINDS := [
 	# (on the registry, 2026-12-21: what Esper cannot make comes in by train: the smiths' iron and charcoal, the
 	# tanners' bark, the ovens' wood, paid for from the treasury like any import)
 	{"from": "north", "name": "an Izani train from Eidolon", "cargo": {"tools": 18.0, "cloth": 30.0, "tea": 14.0, "timber": 40.0, "iron": 30.0,
-		"charcoal": 30.0, "tanbark": 20.0, "fuelwood": 60.0}, "buys": ["dates", "leather", "tallow", "bone", "tools", "cloth", "fodder"]},
+		"charcoal": 30.0, "tanbark": 20.0, "fuelwood": 90.0}, "buys": ["dates", "leather", "tallow", "bone", "tools", "cloth", "fodder"]},
 	# (the Bowl's grain: by hoe a hand grows a kilo an hour (the registry's grain_field), so Esper's 57 hands on its grain
 	# plots feed its larders and not the mill as well; the string brings 300 kg a day up from the Bowl's fields, and the
 	# north train no longer buys raw hides, which the tannery now works up: run esper-reg-3). The Bowl's herders' hides
 	# come up with it: Esper's own pens fatten a few beasts for the butcher (some 2 kg of hides a day), the tannery works
 	# 14, and the Jabal of the Bowl are herders (2026-12-21, the owner: "fix Esper's shortfalls"). The treasury buys of
-	# any cargo only what the town will use (_import_want)
+	# any cargo only what the town will use (_import_want). Fuelwood 210 kg a day between the two: the ovens burn some 140,
+	# and at 140 brought the stores ran down to nothing by the tenth day (run esper-14d)
 	{"from": "valley", "name": "a Train of Jabal string up from the Bowl", "cargo": {"salt": 60.0, "tea": 10.0, "wool": 50.0, "grain": 200.0,
-		"fuelwood": 80.0, "hides": 40.0}, "buys": ["dates", "fodder", "cloth", "meat"]}]
+		"fuelwood": 120.0, "hides": 40.0}, "buys": ["dates", "fodder", "cloth", "meat"]}]
 
 
 func _track_route(which: String, inward: bool) -> Array:
@@ -3529,7 +3537,8 @@ func citizen_pos(c: Dictionary) -> Dictionary:
 	if seats != null and c.has("seat"):
 		return {"pos": c["spot"], "yaw": float(seats.call("facing", str(c["seat"]))), "moving": false, "outdoor": true, "seat": str(c["seat"]),
 			"purpose": str(c.get("seat_for", "relax")), "sat_t": (t - float(c["t1"])) / maxf(_mps, 1e-4)}
-	var indoor: bool = not bool(p.get("outdoor", false)) or str(c["act"]) in ["SLEEP", "REST", "EAT", "SHELTER", "ESCORT", "DEAD"]
+	var indoor: bool = not bool(p.get("outdoor", false)) or str(c["act"]) in ["SLEEP", "EAT", "SHELTER", "ESCORT", "DEAD"] \
+		or (str(c["act"]) == "REST" and str(c["place"]) in [str(c["home"]), str(c.get("hut", ""))])   # (in her own bed: the market and the pens are lived at too)
 	var spot: Vector2 = c["spot"]
 	return {"pos": spot, "yaw": float(int(c["seed"]) % 360) * 0.0174533, "moving": false, "outdoor": not indoor}
 

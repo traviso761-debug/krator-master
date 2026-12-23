@@ -23,6 +23,9 @@ var scene: Node3D = null
 var sim: Node3D = null
 var frame := 0
 var days := 2
+const RAID_ACTS := ["SHELTER", "DEFEND", "SALLY", "MUSTER"]
+const SALLY_LINE_MIN := 7.0   # half the lancers' line (24 abreast at 2.4 m) walked at the town's pace: the route is from its middle
+var hides0 := -1.0   # --hides=N
 var found: Dictionary = {}
 var fails := 0
 
@@ -39,6 +42,8 @@ func _initialize() -> void:
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("--days="):
 			days = int(a.substr(7))
+		if a.begins_with("--hides="):
+			hides0 = float(a.substr(8))
 	scene = (load("res://esper.tscn") as PackedScene).instantiate()
 	root.add_child(scene)
 
@@ -115,6 +120,14 @@ func _ledger_cols() -> Dictionary:
 
 
 func _run() -> void:
+	if hides0 >= 0.0:   # (--hides=N: the town opens with N kg of hides in its stores, to see it buy a train's)
+		var left0 := hides0
+		for pid0: String in (sim.get("places") as Dictionary):
+			var st0: Dictionary = ((sim.get("places") as Dictionary)[pid0] as Dictionary)["stock"]
+			if st0.has("hides"):
+				st0["hides"] = minf(left0, float(st0["hides"]))
+				left0 -= float(st0["hides"])
+		sim.call("reset_ledger")
 	var cits: Array = sim.get("citizens")
 	var n := cits.size()
 	var prev_pos: Array = []
@@ -133,7 +146,14 @@ func _run() -> void:
 	var teleports := 0
 	var tele_people := {}
 	var stuck_rec := {}
+	var legs := {}   # citizen index -> the legs walked since it was last standing (C6a's report)
 	# C6a's bound: the longest walk the plan makes (home to work, at the drawn pace) and a margin; past it a walk is lost
+	# a lancer walking home from a raid: no commute is as long, so that one walk is held to its own route from the raid's
+	# line, plus the same 15 (run esper-14d-2: 24 lancers, one 274-minute walk each)
+	var sallied := {}   # citizen index -> true from the sally until she next stands anywhere else
+	var walk_when := {}   # "HH FROM>TO" -> citizen-minutes on the way (C6b's report: what the walk left, what for, and when)
+	var stood_act := {}   # citizen index -> the act she last stood at, home or away
+	var was_belled := {}   # citizen index -> whether her act a minute ago was a raid's
 	var stuck_max := float(STUCK_MIN)
 	for c_v: Variant in cits:
 		var cw: Dictionary = c_v
@@ -169,13 +189,33 @@ func _run() -> void:
 					_off("C1 teleport", "%s (%s, %s at %s) moved %.0f m in a minute at %s" % [c["id"], c["role"], c["act"], c["place"], d, stamp], 0)
 			prev_pos[i] = pos
 			# C6a: on the way past its walk's end
+			if str(c["act"]) == "SALLY":
+				sallied[i] = true
+			# (the bell, or its all clear, turned her on the way: what follows is a walk of its own)
+			var belled: bool = str(c["act"]) in RAID_ACTS
+			if was_belled.has(i) and bool(was_belled[i]) != belled:
+				far_since[i] = -1
+			was_belled[i] = belled
 			if t < float(c["t1"]):
+				var wkey := "%02dh %s > %s %s%s" % [int(hour), stood_act.get(i, "?"), c["act"], "home" if str(c["place"]) == str(c["home"]) else "out",
+					" (far)" if bool(sim.call("_far", c)) else ""]
+				walk_when[wkey] = int(walk_when.get(wkey, 0)) + 1
+				var bound := stuck_max
+				if sallied.has(i) and str(c["act"]) != "SALLY":
+					bound = maxf(stuck_max, float(sim.call("_route_m", "es.raid.target", str(c["place"]))) / KGamePace.town_m_per_min() + 15.0 + SALLY_LINE_MIN)
+				var leg := "%s to %s %.0f-%.0f" % [c["act"], c["place"], fposmod(float(c["t0"]), 1440.0), fposmod(float(c["t1"]), 1440.0)]
 				if int(far_since[i]) < 0:
 					far_since[i] = int(t)
-				elif int(t) - int(far_since[i]) > int(stuck_max) and not stuck_rec.has(i):
-					stuck_rec[i] = "%s (%s) on its way to %s (%s) for %d min, %s" % [c["id"], c["role"], c["place"], c["act"], int(stuck_max), stamp]
+					legs[i] = [leg]
+				elif str((legs[i] as Array)[-1]) != leg:
+					(legs[i] as Array).append(leg)
+				elif int(t) - int(far_since[i]) > int(bound) and not stuck_rec.has(i):
+					stuck_rec[i] = "%s (%s) on its way to %s (%s) for %d min, %s; legs %s" % [c["id"], c["role"], c["place"], c["act"], int(bound), stamp, str(legs[i])]
 			else:
 				far_since[i] = -1
+				stood_act[i] = str(c["act"]) + (" home" if str(c["place"]) == str(c["home"]) else " out")
+				if str(c["act"]) != "SALLY":
+					sallied.erase(i)
 			# C9: a meal or a drink is the need met (eat and drink set back to full)
 			var ne: float = float((c["needs"] as Dictionary)["eat"])
 			var nd: float = float((c["needs"] as Dictionary)["drink"])
@@ -218,6 +258,13 @@ func _run() -> void:
 			if int(t) % 720 == 0:
 				print("  %s: held grain %.0f fodder %.0f bread %.0f flour %.0f; undelivered %.0f" % [stamp, float(tot["grain"]), float(tot["fodder"]),
 					float(tot["bread"]), float(tot["flour"]), float((sim.get("metrics") as Dictionary).get("undelivered_kg", 0.0))])
+				var on_hand := {"hides": 0.0, "fuelwood": 0.0}   # (in the town's places: not a train's cargo)
+				for pid: Variant in (sim.get("places") as Dictionary):
+					var st: Dictionary = ((sim.get("places") as Dictionary)[pid] as Dictionary).get("stock", {})
+					for g3: String in on_hand:
+						on_hand[g3] = float(on_hand[g3]) + float(st.get(g3, 0.0))
+				print("  %s: treasury %.0f; in the places hides %.0f fuelwood %.0f" % [stamp, float(sim.call("treasury_t")),
+					float(on_hand["hides"]), float(on_hand["fuelwood"])])
 		if int(t) % 1440 == 0:
 			for i2: int in range(n):
 				var c2: Dictionary = cits[i2]
@@ -240,6 +287,14 @@ func _run() -> void:
 		(found["C1 teleport"]["lines"] as Array).push_front("%d jumps by %d of %d people" % [teleports, tele_people.size(), n])
 	for sr2: Variant in stuck_rec:
 		_off("C6a stuck walking", str(stuck_rec[sr2]))
+	var rm: Dictionary = sim.get("metrics")
+	print("  raids: bells %d, broken %d, passed %d, tolled %d, mauled %d; escorted trains %d" % [int(rm.get("bells", 0)), int(rm.get("raids_broken", 0)),
+		int(rm.get("raids_passed", 0)), int(rm.get("raids_tolled", 0)), int(rm.get("raids_mauled", 0)), int(rm.get("escorted_trains", 0))])
+	for rd_v: Variant in (sim.get("raids") as Array):
+		var rd: Dictionary = rd_v
+		var clear_t := float(rd["t_clear"])
+		print("    %s on the %s: %s, all clear day %d %02d:%02d, %.0f m from the square" % [rd["id"], rd["target"], rd["outcome"], int(clear_t / 1440.0),
+			int(fposmod(clear_t / 60.0, 24.0)), int(clear_t) % 60, (rd["target_pt"] as Vector2).distance_to(((sim.get("places") as Dictionary)["es.square"] as Dictionary)["door"] as Vector2)])
 	if off_bed_n > 0:
 		_off("C8 off bed", "%d sleeper-minutes away from a bed" % off_bed_n, off_bed_n)
 	var routes := int((sim.get("metrics") as Dictionary).get("route_failures", 0)) - routes0
@@ -248,7 +303,7 @@ func _run() -> void:
 	# C6b: at the drawn walking pace the plan keeps the town's walks short (the owner, 2026-12-12)
 	var ws: float = float(sim.call("walk_share"))
 	print("  walking: %.1f%% of the town's time on the way (%.0f m a game minute); %d meals eaten from a packed bag" % [ws * 100.0,
-		float(sim.get("WALK_M_MIN")), int((sim.get("metrics") as Dictionary).get("meals_packed", 0))])
+		KGamePace.town_m_per_min(), int((sim.get("metrics") as Dictionary).get("meals_packed", 0))])
 	var wba: Dictionary = sim.get("walk_by_act")
 	var wtot := 0.0
 	for k: Variant in wba:
@@ -262,6 +317,10 @@ func _run() -> void:
 	for pr: Variant in wparts.slice(0, 10):
 		line += " %s %.0f%%" % [(pr as Array)[1], 100.0 * float((pr as Array)[0]) / maxf(wtot, 1.0)]
 	print(line)
+	var whens: Array = walk_when.keys()
+	whens.sort_custom(func(a: String, b: String) -> bool: return int(walk_when[a]) > int(walk_when[b]))
+	for wk_v: Variant in whens.slice(0, 30):
+		print("    walk %s: %.2f%% of the town's time" % [wk_v, 100.0 * float(walk_when[wk_v]) / (float(n) * 1440.0 * float(days))])
 	if ws > WALK_SHARE_MAX:
 		_off("C6b walking share", "%.1f%% of the town's time is spent walking (at most %.0f%%)" % [ws * 100.0, WALK_SHARE_MAX * 100.0])
 	var mt: Dictionary = sim.get("metrics")

@@ -850,14 +850,28 @@ The audit comes first, so every later step is measured. Each step keeps every to
      jobless adult does the house's errands; with none, a worker goes only under 2 meals a head and before 14:00.
      **Six days** (`esper_sim_audit_test --no-desert --days=6`, run esper-fix-12): **24 / 0**, walking 15.0% (the limit
      is 15%: no slack); 0 missed meals. Bread 2524 kg made against 2728 eaten; held at midnight 672, 457, 633, 706, 812,
-     835 kg (a dip on the first day, then rising). Treasury 800 -> 680, some 20 Talents a day down: wages stop at the reserve of 600,
-     but no run longer than six days has shown it level off. Hides 270 -> 200, none bought: they stand above two days'
-     use, so the buying is untried. Fuelwood 270 -> 114 is the low before a train (topped up to two days' use), never short.
+     835 kg (a dip on the first day, then rising). The fourteen-day runs below answer what six days could not.
      `town_audit esper --days=2` 25 / 0 / 0 (walking 14.8%), `ktown_test` 242 / 0, `ktown_registry_test` 31 / 0.
      Fixed on the way: a recipe's alternative input must beat the best by 1e-6 in `pick_inputs` (a stock of -1e-14 made
      the mill choose rice, no Esper good); I3 allows a fall no bigger than the night's spoilage booked that minute.
-   - **Left.** (1) A longer run: the treasury's level, the first hides bought, the walking share. (2) No skill by trade, no
-     lamp records, the fifth check (the ratchet) not built. (3) Leather and the hold: no leather for 30 game days.
+   - **Fourteen days (2026-12-23).** `esper_sim_audit_test --no-desert --days=14` (run esper-14d-6) **24 / 0**, walking
+     12.4%; six days (esper-6d-6) 24 / 0, walking 12.7%; `town_audit esper --days=2` 25 / 0 / 0, walking 12.3%.
+     - Treasury: level. It stands at 600 to 605 every midnight from the third day (the wage reserve) and 630 to 1000 at
+       noon: wages take whatever comes in above the reserve.
+     - Bread 6904 kg made against 6137 eaten; 0 hungry, 1 dole.
+     - Fuelwood: the first run ran out by the tenth day (the ovens burn some 140 kg a day and the trains brought 140). They
+       now bring 210 (north 90, Jabal 120); the lowest noon or midnight reading since is 97 kg.
+     - Hides 270 -> 154, none bought in fourteen days: still above two days' use. The buying was tried on its own
+       (`--hides=20`, run esper-hides, before the two walking fixes): 20 -> 39 kg, held there.
+     - Walking: every REST was sent to the bed at home, so a far hand told to rest at the works or in the gardens' shade
+       walked home and back at midday. A rest is now taken where it was sent; people resting outdoors are drawn there
+       (**not looked at in a GPU shot**). A hand whose evening ends nearer home than the field hut sleeps at home (one walked
+       175 minutes out to the hut after supper in town). Erewhon's `_assign` has the same REST line
+       (`erewhon/er_sim_layer.gd`), but nothing in that file was found to send anyone to a REST; unchanged.
+     - C6a in Esper's own audit: a walk the raid bell or its all clear begins is timed afresh, and a lancer's walk home from
+       a raid is held to its own route plus 15 minutes and half the line's length. Everyone else keeps the commute bound.
+   - **Left.** (1) No skill by trade, no lamp records, the fifth check (the ratchet) not built. (2) Leather and the hold:
+     no leather for 30 game days. (3) The outdoor rests seen in a shot.
    **7b, Loj Twenny (2026-12-17, `claude/recon7b-loj-twenny-ce58d4`).** `loj_twenny/lt_sim_layer.gd` is a host: steps 3
    to 6 and the chain in one pass, each call keeping the hold's arithmetic, so no number moves.
    - Stores (3): `held`, `room_for`, `_put` on `KTownStore` (the places' `stock`, `cap_kg`, `cap_m3`); a pantry's,
