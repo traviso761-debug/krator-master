@@ -11,6 +11,7 @@ render_mode blend_mix, cull_disabled, depth_draw_opaque;
 
 #include "res://shaders/kcolour.gdshaderinc"
 #include "res://shaders/lib/water_kinds.gdshaderinc"
+#include "res://shaders/lib/water_rain.gdshaderinc"
 #include "res://shaders/lib/water_breakup.gdshaderinc"   // the breakup (core/water ext/56): off unless bk_on
 
 uniform vec3 colour = vec3(0.018, 0.058, 0.05);   // linear
@@ -71,6 +72,7 @@ void fragment() {
 		n = normalize(vec3(n.x * mix(1.0, wv_env(v_p), vary_k), n.y, n.z * mix(1.0, wv_env(v_p), vary_k)));
 	}
 	if (bk_on) n = wb_breakup(n, v_p);
+	n = wk_rain_n(n, v_p);   // rain rings (lib/water_rain): the normal as it came when dry
 	vec3 vn = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
 	if (!FRONT_FACING) vn = -vn;
 	NORMAL = vn;

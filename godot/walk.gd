@@ -155,6 +155,8 @@ func _ready() -> void:
 	sky_node.name = "KratorSky"
 	sky_node.site_px = _origin_px
 	add_child(sky_node)
+	if not OS.get_cmdline_user_args().has("--no-season"):
+		preload("res://krator/kseason_driver.gd").attach(self, sky_node)
 	sky_node.set_process(false)   # driven deterministically in _update_sun_and_ambience
 	env_res = sky_node.env
 	sun = sky_node.sun
