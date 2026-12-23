@@ -56,8 +56,18 @@ The numbers and tables further down are as the audit found them, before these fi
 - `godot/tests/hero_station_motion_test.gd` checks all of this, and fails on a new drum that has no row.
 - Not touched: parts held by nothing (fix 4), parts that turn about the wrong line, clips that do not close, gates that lift only 16 cm. Those are in the models, or need the owner's word.
 
-**Found while testing, not fixed:** 23 bath pieces (islander, kimr, lizardmen, yuni, nomad, xanadu) are in `vehicles-manifest.json` but in no catalogue pack,
-which fails `vehicles_test` and `legacy_furniture_godot_test`. `xanadu_gold_stations_test` still fails on three older Strongwall collider overlaps.
+**Missing baths** (`acc334824`). 23 bath pieces (islander, kimr, lizardmen, yuni, nomad, xanadu) were in `vehicles-manifest.json` but in no pack:
+the manifest was rebuilt on 2026-12-13, the packs on 2026-12-10.
+
+- They are in a shard of their own, `catalog-props-5.glb`, made with the new `tools/vehicles_pack.py --add <keys>`; the older shards are untouched.
+- `vehicles_test` and `legacy_furniture_godot_test` pass. The first also expected 11 gallery cards; the settlement builder's, added on 2026-12-17, makes 12.
+- All 23 were looked at: textured, on the floor, in scale. The mirror of `yuni_court_brass_washstand` is a frame with nothing in it.
+
+**Found while testing, not fixed:**
+
+- The rest of the catalogue packs are behind the catalogue too: at least 305 pieces have changed since 2026-12-10, and 12 newer Xanadu pieces
+  (shop signs, stall canopies, a lantern post, a goods cover) are not in the shared packs. It takes a full re-export (258 MB) and a look at what changes.
+- `xanadu_gold_stations_test` still fails on three older Strongwall collider overlaps.
 
 ## In short
 
