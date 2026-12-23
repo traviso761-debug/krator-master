@@ -69,7 +69,7 @@ func _process(_dt: float) -> bool:
 	var reg: RefCounted = dl.get("reg")
 	var seen := {"fetching_pairs": 0, "borne": false, "mourners": 0}
 	var st := func(id: String) -> String: return str((reg.call("get_rec", id) as Dictionary).get("state", ""))
-	for i in range(80):
+	for i in range(140):   # to 21:30: a body is borne at a litter's pace, and the funeral waits for its mourners' walks (up to three hours)
 		sim.call("step_minutes", 6.0)
 		for j_v: Variant in (dl.get("jobs") as Dictionary).values():
 			if ((j_v as Dictionary)["bearers"] as Array).size() >= 2:
@@ -85,6 +85,7 @@ func _process(_dt: float) -> bool:
 		if st.call(raider) == "dumped" and st.call(lancer) == "buried":
 			break
 	var rep: Dictionary = dl.call("report")
+	print("      said: ", dl.get("said"))
 	print("      by %.1f h: %s; seen %s" % [fmod(float(sim.get("clock_min")) / 60.0, 24.0), str(rep), str(seen)])
 	ok("two bearers go out to a body on the town's ground", int(seen["fetching_pairs"]) > 0)
 	ok("a body is borne on the litter", bool(seen["borne"]))

@@ -946,6 +946,19 @@ const RIVER_PROFILE := {
 	"xa.river.r070": {"flow": 2.4},             # the real ground's Ālph: its baked bed (35 m) kept, its current raised
 }
 const RIV_STRIDE := 8                  # riv_seg floats a segment
+## THE EXPANSIONS' RIVERS (2026-12-22): the SE's and the west's own bakes give their rivers other ids, so they had no bed, width
+## or rapids and lay on the slopes as flat ribbons. They take all three; not the ends' walk (_connect_rivers): their bakes cut
+## them at tile edges, and a walk from each cut end would dig a pond there. --no-expansion-beds: as they were
+const EXPANSION_RIVERS := ["gxse.river.", "gxw.river."]
+static func has_bed(id: String) -> bool:
+	if id.begins_with("xd.river."):
+		return true
+	for pre: String in EXPANSION_RIVERS:
+		if id.begins_with(pre):
+			return not OS.get_cmdline_user_args().has("--no-expansion-beds")
+	return false
+
+
 var riv_on := false
 var riv_seg := PackedFloat32Array()     # a segment: ax, az, bx, bz, bed a, bed b, reach, the bed's half-width (RIV_STRIDE floats)
 var riv_grid := {}                      # cell key -> PackedInt32Array of segment indices
@@ -1009,7 +1022,7 @@ func river_widths() -> void:
 	var R: Array = []                           # [S, PackedVector2Array pts, PackedFloat32Array along km]
 	for S_v: Variant in region_streams:
 		var S: Dictionary = S_v
-		if not str(S["id"]).begins_with("xd.river.") or (S["pts"] as Array).size() < 2:
+		if not has_bed(str(S["id"])) or (S["pts"] as Array).size() < 2:
 			continue
 		var P := PackedVector2Array()
 		var A := PackedFloat32Array()
@@ -1170,7 +1183,7 @@ func _carve_rivers_now() -> void:
 	var bz1 := -INF
 	for S_v: Variant in region_streams:
 		var S: Dictionary = S_v
-		if not str(S["id"]).begins_with("xd.river."):
+		if not has_bed(str(S["id"])):
 			continue
 		var pts: Array = S["pts"]
 		var half := riv_half(S)
@@ -1257,7 +1270,7 @@ func _riv_monotone(banks: bool) -> int:
 	var added := 0
 	for S_v: Variant in region_streams:
 		var S: Dictionary = S_v
-		if not str(S["id"]).begins_with("xd.river."):
+		if not has_bed(str(S["id"])):
 			continue
 		var pts: Array = S["pts"]
 		var half := riv_half(S)
@@ -1970,7 +1983,7 @@ func river_rapids() -> void:
 	for S_v: Variant in region_streams:
 		var S: Dictionary = S_v
 		var id := str(S["id"])
-		if not id.begins_with("xd.river."):
+		if not has_bed(id):
 			continue
 		ri += 1
 		var pts: Array = S["pts"]

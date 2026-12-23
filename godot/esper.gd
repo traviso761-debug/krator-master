@@ -264,7 +264,10 @@ func start_raid_with_kamal() -> Dictionary:
 	sim.set("raid", {})
 	(sim.get("raids") as Array).pop_back()
 	var dist: float = rc.distance_to(probe["target_pt"] as Vector2)
-	var lead_min: float = maxf(dist / (PARTY_RUN * 60.0) + 2.0, (dist - 260.0) / 300.0 + 260.0 / 150.0 + 0.5)
+	# (in game minutes at the game's pace: the band's canter to where it dismounts and its run in from there, or the party's run.
+	# The old figures were for a game minute a real minute: at the 72-minute day the band was at the gardens as it set out)
+	var dsm: float = EsperSim.DISMOUNT_M
+	var lead_min: float = maxf(dist / PARTY_RUN * KGamePace.game_min_per_s() + 2.0, (dist - dsm) / EsperSim.RIDE_M_MIN + dsm / EsperSim.RUN_M_MIN + 0.5)
 	var r: Dictionary = sim.call("make_raid", "fields", float(sim.get("clock_min")) + lead_min, rc)
 	r["with_player"] = true
 	if party_hud != null:
@@ -690,16 +693,25 @@ func _setup_sim() -> void:
 ## the furnished rooms' seats (krator/kseats.gd): every bench, diwan and stool the interiors placed, each seat's height
 ## read off its mesh, linked to its tables and hearths; the sim sits its eaters, drinkers and talkers on them
 func _make_seats() -> void:
-	if interiors == null or interiors.loader == null or not interiors.stats.has("records"):
+	var S := seats_for(interiors, sim)
+	if S == null:
 		return
+	metrics["seated_at_start"] = sim.call("seat_present")
+	metrics["seats"] = S.call("report")
+
+
+## the seats of an interiors' records, given to its sim (the open world's Esper calls this too: xanadu/xa_placed_sites_mount.gd)
+static func seats_for(p_interiors: RefCounted, p_sim: Node) -> RefCounted:
+	if p_interiors == null or p_interiors.loader == null or not p_interiors.stats.has("records"):
+		return null
 	var S: RefCounted = KSeats.new()
 	var heights := {}
-	for r_v: Variant in (interiors.stats["records"] as Array):
+	for r_v: Variant in (p_interiors.stats["records"] as Array):
 		var r: Dictionary = r_v
 		var key := str(r["key"])
 		if KSeats.kind_of(key) == "" or not r.has("room"):
 			continue
-		var P: Dictionary = interiors.loader.get_proto(EsperInteriors.COL, key, 0)
+		var P: Dictionary = p_interiors.loader.get_proto(EsperInteriors.COL, key, 0)
 		if P.is_empty():
 			continue
 		var m: Dictionary = P["meta"]
@@ -711,9 +723,8 @@ func _make_seats() -> void:
 		S.call("add_piece", key, Vector3(float(r["x"]), float(r["y"]), float(r["z"])), float(r["ry"]),
 			Vector3(float(m.get("w", 1.0)), float(m.get("h", 1.0)), float(m.get("d", 1.0))), str(r["room"]), float(heights[key]))
 	S.call("link")
-	sim.set("seats", S)
-	metrics["seated_at_start"] = sim.call("seat_present")
-	metrics["seats"] = S.call("report")
+	p_sim.set("seats", S)
+	return S
 
 
 ## the desert round the town: the region's boulders on the slopes, stone fields on the flats, scrub and the river's

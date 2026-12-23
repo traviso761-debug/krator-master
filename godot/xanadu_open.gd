@@ -42,6 +42,7 @@ const XaGihonMount := preload("res://xanadu/xa_gihon_mount.gd")
 const XaKirstabalMount := preload("res://xanadu/xa_kirstabal_mount.gd")
 const XaLandingMount := preload("res://xanadu/xa_landing_mount.gd")
 const XaLowerVillagesMount := preload("res://xanadu/xa_lower_villages_mount.gd")
+const XaPlacedSitesMount := preload("res://xanadu/xa_placed_sites_mount.gd")
 const XaTownLods := preload("res://xanadu/xa_town_lods.gd")
 const XaTwins := preload("res://xanadu/xa_twins.gd")
 const XaTwinsTubesMount := preload("res://xanadu/xa_twins_tubes_mount.gd")
@@ -128,6 +129,7 @@ var gihon_mount: RefCounted = null        # Gihon fortress city & Sultan's Mint 
 var kirstabal_mount: RefCounted = null    # Kirstabal fortified lakeside town & tea/latex port (xanadu/xa_kirstabal_mount.gd)
 var landing_mount: RefCounted = null      # The Landing relocated to the real drawn Lake Qiblai outlet (xanadu/xa_landing_mount.gd)
 var lower_villages_mount: RefCounted = null # 7 remaining T.lowerLake villages + Jāl on Lake Qiblai (xanadu/xa_lower_villages_mount.gd)
+var placed_sites_mount: RefCounted = null # Greater Xanadu's already-built places: Esper with its sim, Mantis, Solta, Ranger HQ, wayhouses, camps, roads (xanadu/xa_placed_sites_mount.gd)
 var town_lods: RefCounted = null          # Horizon-ring pre-baked settlement LOD shells (xanadu/xa_town_lods.gd)
 var _hold_all_towns := false              # --mount-all-towns / "mount_all_towns": true keeps all 32 basin settlements mounted
 var _all_towns_mounted := false
@@ -296,6 +298,9 @@ func _setup_life() -> void:
 			landing_mount.call("keep_plants", flora)
 		if lower_villages_mount != null:
 			lower_villages_mount.call("keep_plants", flora)
+		if placed_sites_mount != null:
+			placed_sites_mount.call("keep_plants", flora)
+			overland_trails.merge(placed_sites_mount.call("road_bins"))
 		var th_m := _theodiga_town_mount()
 		if th_m != null:
 			th_m.call("keep_plants", flora)
@@ -513,6 +518,8 @@ func _setup_world() -> void:
 	# THE RIVERS' BEDS (krator/xa_region_ground.gd carve_rivers): after the dam, the sites and the pools are in, before the first look
 	if drawn:
 		var t_rv := Time.get_ticks_msec()
+		if not OS.get_cmdline_user_args().has("--no-placed-sites"):    # a river that would run through a placed town, taken round it first
+			metrics["rivers_bent"] = XaPlacedSitesMount.bend_rivers(region)
 		region.call("carve_rivers")
 		_wlap("carve_rivers")
 		metrics["river_beds"] = {"ms": Time.get_ticks_msec() - t_rv, "segments": (region.get("riv_seg") as PackedFloat32Array).size() / XaRegion.RIV_STRIDE, "cut": region.get("riv_stats"), "ends": region.get("riv_ends"), "flow": region.get("riv_flow")}
@@ -676,6 +683,20 @@ func _setup_world() -> void:
 		else:
 			lower_villages_mount = null
 	_wlap("mounts (pher, thalaba, erehwon, caves, south, lightwall, twins tubes, lower lake)")
+	# GREATER XANADU'S ALREADY-BUILT PLACES (PLAN-SE-EXPANSION.md, "The placed sites"): after the stations' frames, whose boxes
+	# their cuts keep out of. --no-placed-sites off
+	if drawn and not OS.get_cmdline_user_args().has("--no-placed-sites"):
+		placed_sites_mount = XaPlacedSitesMount.new()
+		if not _batch_jobs.is_empty():
+			placed_sites_mount.set("auto", false)
+		if bool(placed_sites_mount.call("setup", region, anchor, _se_station_boxes())):
+			metrics["placed_sites"] = placed_sites_mount.get("stats")
+			extra_cuts.append_array(placed_sites_mount.get("cut_records"))
+			if bowl_se_sites != null:
+				bowl_se_sites.set("town_built", {"mantis": not (placed_sites_mount.call("site_of", "mantis") as Dictionary).is_empty()})
+		else:
+			placed_sites_mount = null
+		_wlap("placed sites")
 	if not extra_cuts.is_empty():
 		var all_cuts: Array = (region.get("town_cuts") as Array).duplicate()
 		all_cuts.append_array(extra_cuts)
@@ -1534,6 +1555,19 @@ func defer_stations() -> bool:
 	return a.has("--defer-stations") or DisplayServer.get_name() != "headless"
 
 
+## the Twins', the Catch's and the SE expansion's station boxes in the scene frame
+func _se_station_boxes() -> Array:
+	var out: Array = []
+	for root: Node3D in [twins_sites, bowl_se_sites]:
+		if root == null:
+			continue
+		for F_v: Variant in (root.get("frames") as Dictionary).values():
+			var F: Dictionary = F_v
+			var b: Vector4 = F["box"]
+			out.append(Rect2((F["origin"] as Vector2) + Vector2(b.x, b.y), Vector2(b.z - b.x, b.w - b.y)))
+	return out
+
+
 ## the stations' distance gate, now (a shot's jump calls it before it counts frames; a deferred station is built here)
 func gate_sites() -> void:
 	if cam == null or anchor == null:
@@ -1649,6 +1683,11 @@ func _process(dt: float) -> void:
 			viridian_mount.call("update", cam.global_position)
 		if twins_tubes_mount != null and not lt_busy and not ph_busy and not tb_busy and not er_busy and not ci_busy and not ss_busy and not lw_busy and not qb_busy and not gh_busy and not ks_busy and not ld_busy and not lv_busy:
 			twins_tubes_mount.call("update", cam.global_position)
+			tt_busy = bool(twins_tubes_mount.call("is_busy"))
+		if placed_sites_mount != null and bool(placed_sites_mount.get("auto")) and not lt_busy and not ph_busy and not tb_busy and not er_busy and not ci_busy and not ss_busy and not tt_busy:
+			placed_sites_mount.call("update", cam.global_position)
+	if placed_sites_mount != null:
+		placed_sites_mount.call("tick", dt, float(sky.day), float(sky.hour), cam.global_position)
 	if twins_tubes_mount != null:
 		twins_tubes_mount.call("update_lighting", sky, cam)
 		if flora_root != null:
@@ -1969,6 +2008,17 @@ func _next_batch_job() -> void:
 					var ss2: Vector3 = sx_xf * Vector3(float(ws2[0]), 0.0, float(ws2[1]))
 					j["walk_pos"] = [ss2.x, ss2.z]
 				south_sites_mount.call("mount_now", str(SS["key"]))
+		# "placed_site": "<key>": eye_agl, at_agl and walk_pos in that place's own frame (xa_placed_sites_mount.gd frame_of)
+		if j.has("placed_site") and placed_sites_mount != null:
+			var px_f: Transform3D = placed_sites_mount.call("frame_of", str(j["placed_site"]))
+			if px_f.origin.is_finite():
+				for key_p: String in ["eye", "at", "eye_agl", "at_agl"]:
+					if j.has(key_p):
+						var qp: Array = j[key_p]
+						j[key_p] = [float(qp[0]) + px_f.origin.x, float(qp[1]) + (0.0 if key_p.ends_with("agl") else px_f.origin.y), float(qp[2]) + px_f.origin.z]
+				if j.has("walk_pos"):
+					j["walk_pos"] = [float((j["walk_pos"] as Array)[0]) + px_f.origin.x, float((j["walk_pos"] as Array)[1]) + px_f.origin.z]
+				placed_sites_mount.call("mount_now", str(j["placed_site"]))
 		if j.has("lake_town") and lake_towns != null:
 			var LT: Dictionary = lake_towns.call("town_of", str(j["lake_town"]))
 			if not LT.is_empty():
@@ -2118,6 +2168,8 @@ func _next_batch_job() -> void:
 			landing_mount.call("mount_now")
 		if lower_villages_mount != null:
 			lower_villages_mount.call("mount_now", "", cam.global_position)
+		if placed_sites_mount != null:
+			placed_sites_mount.call("mount_now", "", cam.global_position)
 	if town_lods != null:
 		town_lods.call("update", cam.global_position, 1.0, true)
 	if qiblai_mount != null:
@@ -2374,6 +2426,11 @@ func _active_city_roots() -> Array:
 			var nd_lv := (LV_v as Dictionary).get("node") as Node3D
 			if nd_lv != null and is_instance_valid(nd_lv) and nd_lv.global_position.distance_to(ref_p) < 600.0:
 				_collect_city_roots_in(nd_lv, out)
+	if placed_sites_mount != null:
+		for P_v: Variant in (placed_sites_mount.get("sites") as Array):
+			var nd_p := (P_v as Dictionary).get("node") as Node3D
+			if nd_p != null and is_instance_valid(nd_p) and nd_p.visible and nd_p.to_global(Vector3(((P_v as Dictionary)["centre"] as Vector2).x, 0.0, ((P_v as Dictionary)["centre"] as Vector2).y)).distance_to(ref_p) < 2400.0:
+				_collect_city_roots_in(nd_p, out)
 	if anchor != null:
 		var dw := anchor.get_node_or_null("TheodigaDam") as Node3D
 		if dw != null and dw.has_meta("town_mount"):
@@ -2424,6 +2481,10 @@ func _register_town_grass_paving(smp: RefCounted) -> void:
 			smp.call("register_settlement_paving", VP["xf"], VP["lots"] as Array, VP["ways"] as Array)
 	if twins_tubes_mount != null:
 		twins_tubes_mount.call("register_grass_keeps", smp)
+	if placed_sites_mount != null:
+		for PP_v: Variant in (placed_sites_mount.call("paving_sets") as Array):
+			var PP: Dictionary = PP_v
+			smp.call("register_settlement_paving", PP["xf"], PP["lots"] as Array, PP["ways"] as Array, PP["pin"])
 	smp.call("rebuild_town_cores")
 
 

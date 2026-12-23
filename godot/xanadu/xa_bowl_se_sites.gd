@@ -58,6 +58,8 @@ var notes: Array = []
 var defer := false                     # xanadu_open defer_stations: each look's build waits for the eye (xa_site_gate.gd BUILD)
 var build_ms := {}                     # station -> its build, ms
 var _first: Node3D = null              # the first look built: the later ones share its assets
+var town_built := {}                   # station -> true where the town itself stands beside it: the station keeps its pond, plants and
+                                       # beasts and leaves the houses and the town's set pieces to the town (xa_placed_sites_mount.gd)
 
 
 func report() -> Dictionary:
@@ -223,6 +225,7 @@ func _build_look(look: Node3D, sid: String, kit: String, smp: RegionSampler, rec
 	empty.name = "EmptyPage"
 	look.add_child(empty)
 	var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
+	look.set_meta("town_built", bool(town_built.get(sid, false)))
 	var stats: Dictionary = look.call("apply_station", kit, sid, empty, smp, cam)
 	empty.queue_free()
 	if _first == null:
