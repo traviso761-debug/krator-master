@@ -480,8 +480,8 @@ func _setup_world() -> void:
 			oidong_sites = (load("res://xanadu/xa_oidong_sites.gd") as GDScript).new()
 			oidong_sites.name = "OidongSites"
 			anchor.add_child(oidong_sites)
-			# STRONGBOW (xanadu/xa_strongbow_mount.gd): the cliff arcology in its bay on the spur's end face, built by its own scene's
-			# builder (strongbow/sb_arcology.gd) when the camera comes within the town table's mount_r. Sited once the scarp's ground
+			# STRONGBOW (xanadu/xa_strongbow_mount.gd): the cliff arcology in its bay on the spur's end face, the full design's export
+			# seated on the drawn ground (strongbow/sb_seat.gd) when the camera comes within the town table's mount_r. Sited once the scarp's ground
 			# is in and before its face is laid, which keeps out of the bay. --no-strongbow
 			if not OS.get_cmdline_user_args().has("--no-strongbow"):
 				oidong_sites.set("before_face", _mount_strongbow)
@@ -1379,6 +1379,8 @@ func _unhandled_input(ev: InputEvent) -> void:
 func _physics_process(dt: float) -> void:
 	if dev_notes != null and bool(dev_notes.get("is_open")):
 		return
+	if strongbow != null and walker != null:
+		strongbow.call("let_through", walker)     # in a house in the hillside: the hill is not there
 	super._physics_process(dt)
 
 
@@ -1833,7 +1835,7 @@ func _next_batch_job() -> void:
 			# a shot's jump: the town built at once on the main thread (the mount's worker is for the camera's approach)
 			if dw.has_meta("town_mount"):
 				(dw.get_meta("town_mount") as RefCounted).call("mount_now")
-		# "sb_frame": true: eye and at in Strongbow's builder frame (strongbow/sb_arcology.gd: its foot at y 760, the cliff toward
+		# "sb_frame": true: eye and at in Strongbow's own frame (xanadu/xa_strongbow_mount.gd: its foot at y 760, the cliff toward
 		# -z), turned into the scene frame; the arcology built at once for the shot (the mount's worker is for the approach)
 		if bool(j.get("sb_frame", false)) and strongbow != null:
 			for key: String in ["eye", "at"]:
@@ -2501,6 +2503,8 @@ func _under_ground_ok(p: Vector3) -> bool:
 		if float(caves_of_ice_mount.call("distance_to", p)) < 450.0 and p.y > height_at(p.x, p.z) - 28.0:
 			return true
 	if twins_tubes_mount != null and bool(twins_tubes_mount.call("contains_point", p)):
+		return true
+	if strongbow != null and bool(strongbow.call("room_at", p)):
 		return true
 	if walk_mode and walker != null and walker.is_on_floor() and p.y > height_at(p.x, p.z) - 8.5:
 		return true

@@ -1,25 +1,42 @@
-extends "res://xanadu/xa_scene_base.gd"
-## STRONGBOW ON THE OIDONG SCARP (the owner, 2026-12-10: "Place Strongbow"; the town table's sfgtxw10kr). The cliff arcology is
-## built by its own scene's builder (strongbow/sb_arcology.gd, godot/CLAUDE.md rule 8), in place on the open world's ground: this
-## node is the builder's host, under the scene's anchor, its frame turned so the builder's own frame fits the cliff here.
-##   - The builder's frame: its foot terrace at y FOOT_Y (760), the cliff rising toward -z, the lip behind it at z -190 to -280.
-##     Here the frame's origin is set on the cliff's foot, -z pointing into the face, and y shifted so FOOT_Y is the drawn foot.
-##   - The lip: the builder took 640 m (strongbow.gd's own ground); the scarp here is the drawn one, so the host sets sb_lip_y,
-##     the table's height behind the face in the builder's frame (its gallery, customs hall and stele stand on it).
-##   - height_at: the open world's ground (region.height_at, the scene frame) read through this frame, so every lot, tree and
-##     the customs fort sit on the drawn ground.
-## Mounted on the main thread when the camera comes within the table's mount_r, dropped past drop_r (the builder makes nodes
-## that want the tree: the cliff-lifts, the derelict line, the caravan's rigs). Its sim (strongbow/sb_sim.gd) and crowd are not
-## run here: the town's people are the open world's sim layer's to bring (02-SETTLEMENTS.md).
+extends Node3D
+## STRONGBOW ON THE OIDONG SCARP (the owner, 2026-12-10: "Place Strongbow"; the town table's sfgtxw10kr): the full design (the
+## strongbow-today page's export, the one the streamed world stands up: wedge tower, Nock deck, drum terraces, mast and stays,
+## ringed town), seated on the open world's ground by strongbow/sb_seat.gd. The owner, 2026-12-22, on the simple stand-in that
+## strongbow/sb_arcology.gd drew here before ("super deformed compared to the standalone version"): the full design, "69% size",
+## the land left as it is.
+##   - THIS NODE'S FRAME (kept from the stand-in: the shots' "sb_frame" and the tests read it): y FOOT_Y the drawn foot, -z into
+##     the face, z 0 a little out from the drawn face's middle; sb_lip_y the table's height behind the face.
+##   - THE DESIGN under it: its own metres about its lip, scaled by design_k (the drawn face over the design's 900 m) at design_z.
+##   - ITS PEOPLE'S SIZES (strongbow/sb_human.gd): fewer, full-height storeys; the houses at full size on their plots, those
+##     that no longer fit left out; the doors on the way up opened to 2.6 m.
+##     The houses themselves are the page's own kit's, whole (strongbow/sb_homes.gd): the export holds the far copies only.
+##   - THE HOUSES IN THE HILL: each stands level with the slope running into its back; inside its plot the hill is not drawn, not
+##     grown on and not solid (the owner, 2026-12-23: as Kenshi does). region.set_house_mask, let_through, room_at.
+##   - THE WORKING PIECES (strongbow/sb_refit.gd): the three lifts, the two halls, the caravan, the derelict line.
+##   - THE GROUND: opened for the bay and cleared before the face, filled only under the podium (_lay_bay); the table, the apron
+##     and the scarp to either side stay as they are drawn, and the design is fitted to them.
+## Mounted when the camera comes within the table's mount_r (the ground read over some frames, the build on a worker), dropped
+## past drop_r. The town's people are the open world's sim layer's to bring (02-SETTLEMENTS.md).
 
-const SbArcology := preload("res://strongbow/sb_arcology.gd")
+const SbSeat := preload("res://strongbow/sb_seat.gd")
+const SbHuman := preload("res://strongbow/sb_human.gd")
+const SbRefit := preload("res://strongbow/sb_refit.gd")
+const SbHomes := preload("res://strongbow/sb_homes.gd")
+const CASE := "res://data/world-oidong-highrift/places/sfgtxw10kr-arcology/world.json"
+const FACE_OUT := 26.0                # the design's foot line this far out: its face stands just before the drawn one
+const ROCK_TINT := Color(0.80, 0.80, 0.84)   # its basalt toward the drawn scarp's, over the ends' taper
 const FOOT_Y := 760.0
 const TABLE := "res://data/xanadu-sphere/towns.json"
 const TABLE_ID := "sfgtxw10kr"
 
 var region: RefCounted = null
-var sb_lip_y: Variant = null          # read by sb_arcology.build (the lip's height in its frame)
-var arcology: RefCounted = null
+var sb_lip_y: Variant = null          # the lip's height in this frame
+var arcology: Node3D = null            # the design (KratorWorld.build's root), seated
+var refit: Node3D = null               # the lifts, halls, caravan and line on it (sb_refit.gd)
+var homes: Node3D = null               # the houses, whole (sb_homes.gd); null without the kit's pack
+var houses: Array = []                 # the houses standing: plot, floor level (sb_human.gd, design metres)
+var design_k := 0.69
+var design_z := 0.0
 var foot := Vector2.ZERO              # the face's foot, scene frame
 var into := Vector2.ZERO              # the way into the face (unit, scene frame)
 var foot_h := 0.0
@@ -34,6 +51,7 @@ var report := {"mounted": 0, "dropped": 0, "build_ms": 0}
 
 ## set the frame: the foot (scene frame), the way into the face, the foot's and the lip's drawn heights
 func place(rg: RefCounted, foot_xz: Vector2, into_dir: Vector2, foot_y: float, lip_y: float) -> void:
+	KratorMultikitCity._ensure_keep_ext()   # on the main thread, before a worker reads the houses' pack
 	region = rg
 	foot = foot_xz
 	into = into_dir.normalized()
@@ -56,16 +74,25 @@ func place(rg: RefCounted, foot_xz: Vector2, into_dir: Vector2, foot_y: float, l
 ##   - the face is found by walking down from the pin (5 m steps: the lip where the ground first falls over 5 m in 10 m, the foot
 ##     where it next falls under 3 m in 10 m), twice more 40 m either side, for the face's line; its outward way is square to it;
 ##   - the builder's frame stands on that line, -z into the face, its z -12 (where its own cliff starts) on the face;
-##   - THE BAY: strongbow.gd's own ground (_compute_scarp_height: the foot amphitheatre, the cliff rising over 182 m with the bay
-##     cut behind the spine, the customs plateau), scaled from its 640 m to the face here, is laid into the drawn ground over the
-##     builder's footprint (BAY_X, BAY_Z) and eased into it over BAY_EASE: its terraces and drums then stand on the slope they were
-##     built for, not inside a sheer face. The face's rock (xa_oidong_sites.gd) keeps out of it.
+##   - THE BAY (_lay_bay): the drawn ground opened where the design stands. The face's rock (xa_oidong_sites.gd) keeps out of
+##     the design's own cliff and stands again over its ends' taper.
 ## False where no face is found (the scarp off, a changed ground)
-const SbScene := preload("res://strongbow.gd")
-const BAY_X := Vector2(-170.0, 130.0)  # the bay in the builder's frame: x across (the fallen hulls at -156 to the caravanserai)
-const BAY_Z := Vector2(-300.0, 175.0)  # z out from the cliff: the customs plateau behind (-210..-295) to the foot town's ring
-const BAY_EASE := 120.0
-const BAY_CELL := 4.0
+const BAY_X := Vector2(-600.0, 600.0)   # the ground before the face, cleared to the floor (this frame's metres)
+## the design's own cliff, west and east: from FACE_FROM it goes back into the drawn scarp, all in it by FACE_TO. The spur's end face
+## runs straight to the west and turns away 250 m east of the bay
+const FACE_FROM := Vector2(600.0, 250.0)
+const FACE_TO := Vector2(758.0, 520.0)
+const BAY_Z := Vector2(-130.0, 340.0)   # behind the lip's yard to the end of the terrace's slope
+const TERRACE_EASE := 120.0             # the terrace under the podium runs out into the hillside over this (as the stand-in's did)
+const BURY := 5.5                       # a house may stand this deep in the hill at its back; steeper, it is left out
+const LIP_UNDER := 1.5                  # the table is cut this far under the lip's floor where the design builds on it
+const BAY_EASE := 100.0
+const BAY_GRID := Vector2(-800.0, 700.0)   # the laid ground, x: to the line's west end
+## the line's bed is benched into the hillside: level across this far from its middle, eased out by the second
+const LINE_BENCH := Vector2(12.0, 26.0)
+## and level round its corners, where two legs of different slope meet (as far, eased out by)
+const LINE_CORNER := Vector2(14.0, 40.0)
+const BAY_CELL := 5.0
 var bay: Dictionary = {}
 var walk := {}                         # the site walk: lip_s, foot_s (metres along it), lip_h, foot_h, face (its slant to the way down)
 
@@ -119,20 +146,84 @@ func site(rg: RefCounted, pin: Vector2, down: Vector2) -> bool:
 	sb_lip_y = lip_h - (foot_h - FOOT_Y)
 	W["face"] = snappedf(rad_to_deg(out.angle_to(dn)), 0.1)
 	W["table_h"] = lip_h
+	design_k = (lip_h - foot_h) / -SbSeat.FLOOR
+	design_z = FACE_OUT - 31.876 * design_k
+	W["scale"] = design_k
 	walk = W
 	_lay_bay(rg)
 	return true
 
 
-## the bay's grid: strongbow.gd's ground in the builder's frame, scaled from its 640 m to foot_h..lip_h, weight 1 over the
-## footprint and eased to 0 over BAY_EASE round it (the target there the footprint's nearest point's)
+## a point of this frame in the design's own metres (about its lip), and the design's transform here
+func to_design(p: Vector3) -> Vector3:
+	return Vector3(p.x, p.y - float(sb_lip_y), p.z - design_z) / design_k
+
+
+func design_xf() -> Transform3D:
+	return Transform3D(Basis.from_scale(Vector3.ONE * design_k), Vector3(0.0, float(sb_lip_y), design_z))
+
+
+## the ground a point of the footprint wants (this frame's x, z; h the drawn height, scene metres), pure: the bay open to its
+## floor; before the face, whatever stands over the floor cut to it; under the podium the floor, filled too, and
+## out over TERRACE_EASE into the hillside; on the
+## lip, under the yard and the gallery, the table cut below their floor; elsewhere h
+static func bay_h(x: float, z: float, h: float, k: float, dz: float, floor_h: float, top_h: float) -> float:
+	var u := x / k
+	var v := (z - dz) / k
+	if absf(u) < SbSeat.BAY_HW + 16.0 and v > SbSeat.BAY_BACK - 16.0 and v < 40.0:
+		return floor_h
+	if v < -20.0:
+		return lerpf(h, minf(h, top_h - LIP_UNDER), SbSeat.lip_w(u, v))
+	var side := 1.0 - smoothstep(BAY_X.y, BAY_X.y + BAY_EASE, absf(x))
+	var front := 1.0 - smoothstep(BAY_Z.y, BAY_Z.y + BAY_EASE, z)
+	var t := minf(h, floor_h)
+	var e := clampf(SbSeat.off_flat(u, v, SbSeat.HILL_FOOT) * k / TERRACE_EASE, 0.0, 1.0)
+	t = lerpf(floor_h, t, 1.0 - (1.0 - e) * (1.0 - e))
+	return lerpf(h, t, side * front)
+
+
+## the ground t at a point, or near the line the ground at the line's own middle abreast of it
+func _line_bed(rg: RefCounted, x: float, z: float, t: float) -> float:
+	var p := Vector2(x, z)
+	var best := LINE_BENCH.y
+	var c := Vector2.ZERO
+	for i in SbRefit.LINE.size() - 1:
+		var a := _page(SbRefit.LINE[i])
+		var b := _page(SbRefit.LINE[i + 1])
+		var q := Geometry2D.get_closest_point_to_segment(p, a, b)
+		if q.distance_to(p) < best:
+			best = q.distance_to(p)
+			c = q
+	if best >= LINE_BENCH.y:
+		return t
+	var g := _bay_at(rg, c)
+	var near := LINE_CORNER.y
+	var corner := Vector2.ZERO
+	for i in range(1, SbRefit.LINE.size() - 1):
+		var q := _page(SbRefit.LINE[i])
+		if q.distance_to(c) < near:
+			near = q.distance_to(c)
+			corner = q
+	if near < LINE_CORNER.y:
+		g = lerpf(_bay_at(rg, corner), g, smoothstep(LINE_CORNER.x, LINE_CORNER.y, near))
+	return lerpf(g, t, smoothstep(LINE_BENCH.x, LINE_BENCH.y, best))
+
+
+func _bay_at(rg: RefCounted, c: Vector2) -> float:
+	var w := transform * Vector3(c.x, 0.0, c.y)
+	return bay_h(c.x, c.y, float(rg.call("height_at", w.x, w.z)), design_k, design_z, foot_h, lip_h)
+
+
+## a point of the page's plan (x, z) in this frame's
+func _page(q: Vector2) -> Vector2:
+	return Vector2(q.x * design_k, (q.y + SbHuman.PAGE.z) * design_k + design_z)
+
+
 func _lay_bay(rg: RefCounted) -> void:
-	var sc: Node3D = SbScene.new()
-	var k := (lip_h - foot_h) / (SbScene.LIP_Y_REF - FOOT_Y)
-	var gx0 := BAY_X.x - BAY_EASE
-	var gz0 := BAY_Z.x - BAY_EASE
-	var nx := int(ceil((BAY_X.y - BAY_X.x + 2.0 * BAY_EASE) / BAY_CELL)) + 1
-	var nz := int(ceil((BAY_Z.y - BAY_Z.x + 2.0 * BAY_EASE) / BAY_CELL)) + 1
+	var gx0 := BAY_GRID.x
+	var gz0 := BAY_Z.x
+	var nx := int(ceil((BAY_GRID.y - BAY_GRID.x) / BAY_CELL)) + 1
+	var nz := int(ceil((BAY_Z.y - BAY_Z.x + BAY_EASE) / BAY_CELL)) + 1
 	var H := PackedFloat32Array()
 	var Wt := PackedFloat32Array()
 	H.resize(nx * nz)
@@ -141,21 +232,42 @@ func _lay_bay(rg: RefCounted) -> void:
 		for i in range(nx):
 			var x := gx0 + float(i) * BAY_CELL
 			var z := gz0 + float(j) * BAY_CELL
-			var cx := clampf(x, BAY_X.x, BAY_X.y)
-			var cz := clampf(z, BAY_Z.x, BAY_Z.y)
-			var dist := Vector2(x - cx, z - cz).length()
-			var v := FOOT_Y if cz >= 18.0 else float(sc.call("_compute_scarp_height", cx, cz))
-			H[j * nx + i] = foot_h + (v - FOOT_Y) * k
-			Wt[j * nx + i] = 1.0 - smoothstep(0.0, BAY_EASE, dist)
-	sc.free()
+			var w := transform * Vector3(x, 0.0, z)
+			var h := float(rg.call("height_at", w.x, w.z))
+			var t := _line_bed(rg, x, z, bay_h(x, z, h, design_k, design_z, foot_h, lip_h))
+			H[j * nx + i] = t
+			Wt[j * nx + i] = 1.0 if absf(t - h) > 0.01 else 0.0
+	# a node beside a changed one carries its own drawn height at full weight, so the change eases to it and no farther
+	var W2 := Wt.duplicate()
+	for j in range(1, nz - 1):
+		for i in range(1, nx - 1):
+			var q := j * nx + i
+			if Wt[q] == 0.0 and (Wt[q - 1] + Wt[q + 1] + Wt[q - nx] + Wt[q + nx] + Wt[q - nx - 1] + Wt[q - nx + 1] + Wt[q + nx - 1] + Wt[q + nx + 1]) > 0.0:
+				W2[q] = 1.0
+	for i in range(nx):
+		W2[i] = 0.0
+		W2[(nz - 1) * nx + i] = 0.0
+	for j in range(nz):
+		W2[j * nx] = 0.0
+		W2[j * nx + nx - 1] = 0.0
 	var ax := Vector2(transform.basis.x.x, transform.basis.x.z)
 	var az := Vector2(transform.basis.z.x, transform.basis.z.z)
 	bay = rg.call("add_shape", {"c": foot, "ax": ax, "az": az, "gx0": gx0, "gz0": gz0, "cell": BAY_CELL, "nx": nx, "nz": nz,
-		"H": H, "W": Wt, "x0": BAY_X.x, "x1": BAY_X.y, "z0": BAY_Z.x, "z1": BAY_Z.y, "margin": BAY_EASE * 0.75, "id": "strongbow.bay"})
+		"H": H, "W": W2, "x0": -FACE_FROM.x, "x1": FACE_FROM.y, "z0": -300.0, "z1": 300.0, "margin": 0.0, "id": "strongbow.bay"})
 
 
-## the open world's ground in the builder's frame
+## the open world's ground in the builder's frame: under the town the laid ground itself (its own 5 m grid, on any thread), past it
+## the ground read for the worker, or the region's
 func height_at(x: float, z: float) -> float:
+	if not bay.is_empty():
+		var bx := (x - BAY_GRID.x) / BAY_CELL
+		var bz := (z - BAY_Z.x) / BAY_CELL
+		var bn := int(bay["nx"])
+		if bx >= 1.0 and bz >= 1.0 and bx < float(bn - 2) and bz < float(int(bay["nz"]) - 2):
+			var H: PackedFloat32Array = bay["H"]
+			var b := int(bz) * bn + int(bx)
+			var u := bx - floorf(bx)
+			return lerpf(lerpf(H[b], H[b + 1], u), lerpf(H[b + bn], H[b + bn + 1], u), bz - floorf(bz)) - transform.origin.y
 	if not _hg.is_empty():
 		var fx := (x - HG_X0) / HG_CELL
 		var fz := (z - HG_Z0) / HG_CELL
@@ -170,26 +282,41 @@ func height_at(x: float, z: float) -> float:
 	return float(region.call("height_at", w.x, w.z)) - transform.origin.y
 
 
-## THE GROUND FOR A WORKER: the builder reads height_at about 70 times (its lots and trees); on a worker it must not touch the
-## region (its level caches are the main thread's), so the ground over the builder's reach is read here first, on the main
-## thread, into a grid it then reads (HG_*: x -260..260, z -340..320 in its frame, 4 m)
-const HG_X0 := -260.0
-const HG_Z0 := -340.0
-const HG_CELL := 4.0
+## what the town stands on: the ground, or the design's own scree where it lies over it (once built; its houses open in it)
+var _land := Callable()
+func land_at(x: float, z: float) -> float:
+	return float(_land.call(x, z)) if _land.is_valid() else height_at(x, z)
+
+
+## THE GROUND FOR A WORKER: the design's fit reads the ground some 200,000 times (every vertex of its town, its cliff's ends); on
+## a worker it must not touch the region (its level caches are the main thread's), so the ground under the whole design is read
+## here first, on the main thread, into a grid it then reads (HG_*: 8 m), HG_BUDGET_MS of it a frame on the camera's approach
+const HG_X := Vector2(-784.0, 784.0)
+const HG_Z := Vector2(-520.0, 760.0)
+const HG_CELL := 8.0
+const HG_BUDGET_MS := 4.0
+const HG_X0 := HG_X.x
+const HG_Z0 := HG_Z.x
 var _hg := PackedFloat32Array()
 var _hg_n := Vector2i.ZERO
+var _hg_part := PackedFloat32Array()
 
 
-func prefetch_ground() -> void:
-	var n := Vector2i(int(520.0 / HG_CELL) + 1, int(660.0 / HG_CELL) + 1)
-	var g := PackedFloat32Array()
-	g.resize(n.x * n.y)
-	for j in range(n.y):
-		for i in range(n.x):
-			var w := transform * Vector3(HG_X0 + float(i) * HG_CELL, 0.0, HG_Z0 + float(j) * HG_CELL)
-			g[j * n.x + i] = float(region.call("height_at", w.x, w.z)) - transform.origin.y
+## reads for up to budget_ms (0: all of it); true once the grid is whole
+func prefetch_ground(budget_ms := 0.0) -> bool:
+	if not _hg.is_empty():
+		return true
+	var n := Vector2i(int((HG_X.y - HG_X.x) / HG_CELL) + 1, int((HG_Z.y - HG_Z.x) / HG_CELL) + 1)
+	var t0 := Time.get_ticks_usec()
+	for q in range(_hg_part.size(), n.x * n.y):
+		var w := transform * Vector3(HG_X0 + float(q % n.x) * HG_CELL, 0.0, HG_Z0 + float(q / n.x) * HG_CELL)
+		_hg_part.append(float(region.call("height_at", w.x, w.z)) - transform.origin.y)
+		if budget_ms > 0.0 and q % 16 == 15 and Time.get_ticks_usec() - t0 > int(budget_ms * 1000.0):
+			return false
 	_hg_n = n
-	_hg = g
+	_hg = _hg_part
+	_hg_part = PackedFloat32Array()
+	return true
 
 
 ## a point of the builder's frame in the scene frame (tests, shots)
@@ -201,76 +328,174 @@ func build_now() -> void:
 	if built or region == null:
 		return
 	var t0 := Time.get_ticks_msec()
-	town_root = Node3D.new()
-	town_root.name = "TownRoot"
-	add_child(town_root)
-	interiors_root = Node3D.new()
-	interiors_root.name = "InteriorsRoot"
-	add_child(interiors_root)
-	flora_root = Node3D.new()
-	flora_root.name = "FloraRoot"
-	add_child(flora_root)
-	people_root = Node3D.new()
-	people_root.name = "PeopleRoot"
-	add_child(people_root)
-	static_body = StaticBody3D.new()
-	static_body.name = "StrongbowColliders"
-	town_root.add_child(static_body)
-	arcology = SbArcology.new()
-	arcology.build(self)
+	prefetch_ground()
+	var d := KratorWorld.build(CASE)
+	var rep: Dictionary = d.get_meta("report", {})
+	if d.get_node_or_null("Buckets") == null or d.get_node("Buckets").get_child_count() == 0:
+		push_warning("xa_strongbow_mount: the design's export did not load: %s" % str(rep.get("gaps")))
+		d.free()
+		return
+	d.name = "Design"
+	var k := design_k
+	var ground := func(x: float, z: float) -> float:
+		return (height_at(x * k, z * k + design_z) - float(sb_lip_y)) / k
+	var t1 := Time.get_ticks_msec()
+	var whole := SbHomes.has_kit()
+	report["standins"] = SbHomes.strip(d) if whole else 0
+	report["rows"] = SbHuman.rows(d, k)
+	# the cliff first: its scree is what the houses nearest it stand on. Where the cliff's end comes down it is deep: no house there
+	report["rock"] = SbSeat.fit_rock(d, ground, FACE_FROM / k, FACE_TO / k, ROCK_TINT, SbSeat.HILL_FOOT)
+	var land := SbSeat.on_scree(d, ground)
+	_land = func(x: float, z: float) -> float:
+		return float(sb_lip_y) + float(land.call(x / k, (z - design_z) / k)) * k
+	var fits := func(p: Dictionary, q: Dictionary) -> bool:
+		var h := SbHuman.plot_ground(p, land)
+		return (h.z - h.x) * k < minf(BURY, float(SbHuman.TALL.get(q["key"], 11.0)) * 0.5) and (h.x - SbHuman.plot_ground(p, ground).x) * k < BURY
+	report["town"] = SbHuman.town(d, k, fits)
+	houses = (report["town"] as Dictionary)["plots"]
+	SbHuman.level(houses, land, BURY / k)
+	report["stalls"] = SbHuman.stalls(d, k, SbRefit.lobby_rect(k))
+	report["doors"] = SbHuman.carve(d, SbRefit.cuts(k))
+	report["cleared"] = SbRefit.clear(d)
+	var t1b := Time.get_ticks_msec()
+	report["drape"] = SbSeat.drape(d, ground, SbSeat.HILL_FOOT, houses)
+	report["blocks"] = SbSeat.seat_blocks(d, land, houses)
+	if whole:
+		report["scree_cut"] = SbSeat.cut_scree(d, SbHomes.holes(houses, k))
+	var t2 := Time.get_ticks_msec()
+	d.transform = design_xf()
+	arcology = d
+	add_child(d)
+	report["colliders"] = _collide(d)
+	var t3 := Time.get_ticks_msec()
+	if whole:
+		homes = SbHomes.new()
+		homes.name = "Homes"
+		add_child(homes)
+		homes.call("build", houses, design_xf(), k, false, land_at)
+		report["homes"] = homes.get("metrics")
+	var t4 := Time.get_ticks_msec()
+	refit = SbRefit.new()
+	refit.name = "Refit"
+	add_child(refit)
+	refit.call("fit", self)
 	built = true
 	report["mounted"] = int(report["mounted"]) + 1
 	report["build_ms"] = Time.get_ticks_msec() - t0
-	report["stats"] = stats.duplicate()
-	report["metrics"] = (arcology.get("metrics") as Dictionary).duplicate()
+	report["phase_ms"] = {"load": t1 - t0, "people": t1b - t1, "fit": t2 - t1b, "collide": t3 - t2, "homes": t4 - t3, "refit": Time.get_ticks_msec() - t4}
+	report["metrics"] = {"items": d.get_node("Items").get_child_count(), "buckets": d.get_node("Buckets").get_child_count(), "scale": snappedf(k, 0.001)}
+	(report["metrics"] as Dictionary).merge(refit.get("metrics") as Dictionary, true)
+	if is_inside_tree():
+		_open_hill()
 	print("xa_strongbow_mount: Strongbow built at %.0f, %.0f (foot %.0f m, lip %.0f m: %.0f m of face) in %d ms: %s" % [
 		foot.x, foot.y, foot_h, lip_h, lip_h - foot_h, int(report["build_ms"]), str(report["metrics"])])
 
 
-## the builder's calls, timed (report.phase_ms) and its lots kept (report.lots: the records it laid, for the seat check)
-func _timed(nm: String, t0: int) -> void:
-	var P: Dictionary = report.get_or_add("phase_ms", {})
-	P[nm] = int(P.get(nm, 0)) + Time.get_ticks_msec() - t0
-
-
-func place_multidir_kit_lots(kit_dirs_by_kit: Dictionary, lots: Array, batch_name: String = "Buildings") -> void:
-	var t0 := Time.get_ticks_msec()
-	(report.get_or_add("lots", []) as Array).append_array(lots)
-	super.place_multidir_kit_lots(kit_dirs_by_kit, lots, batch_name)
-	_timed("kit_lots", t0)
-
-
-func place_catalog_props(parent: Node3D, records: Array, prop_keys: Array, body: StaticBody3D = null) -> int:
-	var t0 := Time.get_ticks_msec()
-	var n := super.place_catalog_props(parent, records, prop_keys, body)
-	_timed("catalog_props", t0)
+## the walker's colliders: the design's structural buckets (world_stream.gd's own choice), their faces scaled into this frame
+## (a scaled body is not the physics engine's to trust)
+func _collide(d: Node3D) -> int:
+	var body := StaticBody3D.new()
+	body.name = "StrongbowColliders"
+	var X := design_xf()
+	var n := 0
+	var rock := SbSeat.rock_of(d)
+	for b: Node in d.get_node("Buckets").get_children():
+		var mi := b as MeshInstance3D
+		if mi == null or not mi.visible or mi.mesh == null or (KratorWorldStream._is_nonstructural_bucket(mi) and not _label(mi).contains("walk fixtures")):
+			continue
+		var F := mi.mesh.get_faces()
+		if F.is_empty():
+			continue
+		var sh: ConcavePolygonShape3D
+		if mi == rock:
+			sh = SbSeat.rock_shape(mi, X)
+		else:
+			for i in F.size():
+				F[i] = X * F[i]
+			sh = ConcavePolygonShape3D.new()
+			sh.backface_collision = true
+			sh.set_faces(F)
+		var cs := CollisionShape3D.new()
+		cs.shape = sh
+		cs.name = "Bucket_%s" % mi.name
+		body.add_child(cs)
+		n += 1
+	# the pieces laid as boxes (landings, gangways, bridges, treads, platforms); not rails and ties thinner than a hand
+	for m: MultiMeshInstance3D in SbHuman.multis(d):
+		var mm := m.multimesh
+		if not SbHuman.unit_box(mm):
+			continue
+		var st := SbHuman.stride(mm)
+		var B := mm.buffer
+		for r in mm.instance_count:
+			var T := SbHuman.get_xf(B, r * st)
+			var s := T.basis.get_scale().abs() * design_k
+			if T.origin.y < SbSeat.FLOOR - 50.0 or minf(s.x, minf(s.y, s.z)) < 0.12:
+				continue
+			var bs := BoxShape3D.new()
+			bs.size = s
+			var c2 := CollisionShape3D.new()
+			c2.shape = bs
+			c2.name = "%s_%d" % [m.name, r]
+			c2.transform = Transform3D(T.basis.orthonormalized(), X * T.origin)
+			body.add_child(c2)
+			n += 1
+	add_child(body)
 	return n
 
 
-func place_runtime_glb(parent: Node3D, glb_path: String, nm: String, pos: Vector3, ry: float, scale_f: float, box_sz: Vector3, body: StaticBody3D = null) -> Node3D:
-	var t0 := Time.get_ticks_msec()
-	var n := super.place_runtime_glb(parent, glb_path, nm, pos, ry, scale_f, box_sz, body)
-	_timed("runtime_glb", t0)
-	return n
+static func _label(mi: MeshInstance3D) -> String:
+	return str((mi.get_meta("krator", {}) as Dictionary).get("label", ""))
 
 
-func place_runtime_glb_node(parent: Node3D, glb_path: String, node_name: String, inst_name: String, pos: Vector3, ry: float, scale_f: float, box_sz: Vector3, body: StaticBody3D = null) -> Node3D:
-	var t0 := Time.get_ticks_msec()
-	var n := super.place_runtime_glb_node(parent, glb_path, node_name, inst_name, pos, ry, scale_f, box_sz, body)
-	_timed("runtime_glb", t0)
-	return n
+## the houses' plots handed to the region: no hill drawn or grown on in them (main thread, once built and in the tree)
+func _open_hill() -> void:
+	var m: Dictionary = homes.get("mask") if homes != null else {}
+	if m.is_empty():
+		region.call("set_house_mask", {})
+		return
+	var o := Vector2(roundf(transform.origin.x), roundf(transform.origin.z))
+	var ax := Vector2(transform.basis.x.x, transform.basis.x.z)
+	var az := Vector2(transform.basis.z.x, transform.basis.z.z)
+	var off := Vector2(transform.origin.x, transform.origin.z) - o
+	m = m.duplicate()
+	m.merge({"o": o, "ax": ax, "az": az, "x0": float(m["x0"]) + off.dot(ax), "z0": float(m["z0"]) + off.dot(az)}, true)
+	region.call("set_house_mask", m)
 
 
-func add_caravan_train(fauna_key: String, count: int, spacing: float, pts3: PackedVector3Array, speed_mps: float = 1.25, tack: Array = []) -> void:
-	var t0 := Time.get_ticks_msec()
-	super.add_caravan_train(fauna_key, count, spacing, pts3, speed_mps, tack)
-	_timed("caravan", t0)
+## a point (world) in the plot of a house in the hillside: its rooms, and the yard before its door
+func room_at(p: Vector3) -> bool:
+	if not built or homes == null or not is_inside_tree():
+		return false
+	var q := get_parent_node_3d().to_local(p)
+	return float(region.call("house_sd", q.x, q.z)) < 0.0
 
 
-func build_simple_trees(pts: Array, mat_bark: Material = null, mat_leaf: Material = null) -> void:
-	var t0 := Time.get_ticks_msec()
-	super.build_simple_trees(pts, mat_bark, mat_leaf)
-	_timed("trees", t0)
+## the walker let through the ground's collider while in such a plot (the house's own floor, walls and yard hold it), the hill solid
+## again as it leaves. Each physics step, before the walker's own: the ground's body is remade as the walker goes
+var _through: Array = []
+
+
+func let_through(w: PhysicsBody3D) -> void:
+	if _through.is_empty() and not built:
+		return
+	var want := []
+	if room_at(w.global_position):
+		for n: String in ["_col_body", "_col_next"]:
+			if region.get(n) != null:
+				want.append(region.get(n))
+	for b: Variant in _through:
+		if is_instance_valid(b) and not want.has(b):
+			w.remove_collision_exception_with(b)
+	for b: Node in want:
+		w.add_collision_exception_with(b)
+	_through = want
+
+
+## the caravan, for a host that steps it itself (tests/xa_theodiga_phys_probe.gd)
+func step_caravan_trains(dt: float) -> void:
+	if refit != null:
+		refit.call("step_caravan_trains", dt)
 
 
 func drop() -> void:
@@ -278,16 +503,11 @@ func drop() -> void:
 		return
 	for c in get_children():
 		c.queue_free()
-	town_root = null
-	interiors_root = null
-	flora_root = null
-	people_root = null
-	static_body = null
 	arcology = null
-	_caravan_spawner = null
-	_caravan_trains = []
-	_glb_cache = {}
+	refit = null
+	homes = null
 	built = false
+	region.call("set_house_mask", {})
 	report["dropped"] = int(report["dropped"]) + 1
 
 
@@ -306,22 +526,17 @@ func update(cam_global: Vector3) -> void:
 		WorkerThreadPool.wait_for_task_completion(_task)
 		_task = -1
 		_holder.add_child(self)
+		_open_hill()
 		print("xa_strongbow_mount: Strongbow mounted (built on a worker in %d ms)" % int(report.get("build_ms", 0)))
 		return
 	if not is_inside_tree():
 		return
 	var d := (global_transform * Vector3(0.0, FOOT_Y, 0.0)).distance_to(cam_global)
 	if not built and d < mount_r:
-		var t0 := Time.get_ticks_msec()
-		prefetch_ground()
-		report["prefetch_ms"] = Time.get_ticks_msec() - t0
+		if not prefetch_ground(HG_BUDGET_MS):
+			return
 		_holder = get_parent()
 		_holder.remove_child(self)
 		_task = WorkerThreadPool.add_task(build_now, false, "strongbow")
 	elif built and d > drop_r:
 		drop()
-
-
-func _physics_process(dt: float) -> void:
-	if built:
-		step_caravan_trains(dt)

@@ -304,6 +304,8 @@ func grass_cell(x0: float, z0: float, x1: float, z1: float) -> bool:
 	var dm: Variant = ground.get("dam")
 	if dm is Dictionary and not (dm as Dictionary).is_empty() and ((dm as Dictionary)["box"] as Rect2).intersects(r, true):
 		return false
+	if ground.has_method("house_near") and bool(ground.call("house_near", r)):
+		return false
 	var lh: Variant = ground.get("_lake_hash")
 	var lakes: Variant = ground.get("region_lakes")
 	if lh is Dictionary and lakes is Array:

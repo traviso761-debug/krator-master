@@ -8,7 +8,7 @@
 #                                as under), never floating over it (FLOAT_TOL)
 #   it stays on the road         within ROAD_TOL of the road's line
 #   no jump at a rebase          no step moves it more than the drive allows, across every rebase of the floating origin
-# and at the end it stands on Strongbow's plateau at the lip's level. Negative: the first stretch again with no collision
+# and at the end it stands on Strongbow's plateau, at the height the page draws it there (PLATEAU_END). Negative: the first stretch again with no collision
 # falls through the ground.
 #   godot --headless --path godot --script res://tests/export/oidong_walk_test.gd     exits 0 when every check passes
 # (the case: tools/harness.py lock -- python3 openworld/oidong-highrift/tools/godot_case.py, as oidong_world_test.gd)
@@ -19,6 +19,7 @@ const SPEED := 30.0       # m/s: a rider, so a stretch is a minute or two of phy
 const STRETCH := 5000.0   # metres of road a stretch: past the floating origin's rebase distance (4 km), so every stretch crosses one
 const FALL_TOL := 0.5     # metres the feet may sit under the region's ground (the capsule's rounded foot on a slope)
 const FLOAT_TOL := 1.5    # metres over it, on the road
+const PLATEAU_END := 6.1  # the page's plateau rolls: 60 m behind the lip it stands this far over it (the region's ground under it, 0.5 m below the lip)
 const PLATEAU_TOL := 7.0  # metres over it on Strongbow's plateau (the page's plateau over the cut's bowl, 6 m at most)
 const ROAD_TOL := 8.0     # metres off the road's line (the carriageway is 6 m wide; corners are cut at 30 m/s)
 var fails := 0
@@ -145,9 +146,9 @@ func _run() -> void:
 	var m2: Dictionary = await _walk(W, climb, last, from)
 	var lip := float(at[1])
 	ok(m2["reached"] and m2["under"] <= FALL_TOL and m2["over"] <= FLOAT_TOL and m2["over_plateau"] <= PLATEAU_TOL and m2["off"] <= ROAD_TOL and m2["jump"] <= 0.5
-		and absf(float(m2["feet"]) - lip) <= 3.0,
-		"the last climb to Strongbow and over its plateau: there in %d steps; feet at most %.2f m under the ground, %.2f m over it on the road and %.2f m on the plateau, %.1f m off the road, %d rebases, the largest jump %.2f m; it stands %.0f m behind the lip with its feet at %.1f m (the lip %.1f m)"
-		% [m2["steps"], m2["under"], m2["over"], m2["over_plateau"], m2["off"], m2["rebases"], m2["jump"], float(m2["end"].x) - float(at[0]), m2["feet"], lip])
+		and absf(float(m2["feet"]) - lip - PLATEAU_END) <= 1.0,
+		"the last climb to Strongbow and over its plateau: there in %d steps; feet at most %.2f m under the ground, %.2f m over it on the road and %.2f m on the plateau, %.1f m off the road, %d rebases, the largest jump %.2f m; it stands %.0f m behind the lip with its feet at %.1f m (the lip %.1f m, the plateau there %.1f m)"
+		% [m2["steps"], m2["under"], m2["over"], m2["over_plateau"], m2["off"], m2["rebases"], m2["jump"], float(m2["end"].x) - float(at[0]), m2["feet"], lip, lip + PLATEAU_END])
 	# the seam: Strongbow's square stands on the chunk lattice and its ground's edge is stitched to the chunk's cell edges,
 	# so the climb crosses into it without a step-up. Negative: the place's ground as exported (unstitched) leaves the
 	# chunk's straight cell edges between lattice points

@@ -400,7 +400,7 @@ static func step_h(S: Dictionary, x: float, z: float, h: float) -> float:
 ## lowers into the slope at its ends. {box: Rect2, cell, nx, nz, mask: PackedByteArray, c0, c1, drop, ctr: Vector2, r0, r1}
 ## SHAPES: a place's own ground laid into the drawn ground: a grid in the place's frame (ax, az: its axes in the scene frame,
 ## unit; origin c), each node a target height and a weight (1 inside the place, eased to 0 round it), cut and filled. Strongbow's
-## bay on the Oidong scarp's spur (xanadu/xa_strongbow_mount.gd: its scene's own cliff, scaled to the face, and its foot terrace).
+## bay on the Oidong scarp's spur (xanadu/xa_strongbow_mount.gd: the design's bay, its podium's floor, its lip's yard).
 ## Laid after the scarps and steps (the cliff it is cut into is theirs), before the basins and rivers
 var shapes: Array = []                # {c, ax, az, gx0, gz0, cell, nx, nz, H, W, box, x0, x1, z0, z1}
 
@@ -3451,8 +3451,68 @@ func dam_h(x: float, z: float, h: float) -> float:
 	return g
 
 
-## what the plants, the sward's bushes and the grass keep off: the block's floor and the faces' feet
+## ROOMS IN A HILLSIDE (the owner, 2026-12-23: "have the interior room mask/override the slope", as Kenshi does). Houses standing
+## level in a slope hand the region a mask of their plots: the ground is not drawn in them (es_ground.gdshader house_mask), nothing
+## grows in them (dam_keep), and whoever walks the town is let through the ground's collider in them (the town's to do: the
+## strongbow mount's let_through). height_at still answers with the hill.
+##   m: o (scene frame, whole metres), ax, az (its axes, unit), x0, z0 (its corner along them), cell, nx, nz,
+##   D (bytes, a cell's middle each: the distance to the nearest plot's edge, 0 .. 255 for -1 .. +1 m); {}: none. Main thread
+const HOUSE_KEEP := 0.8           # the plants stand this far off a plot
+var house_mask := {}              # (swapped whole, never written in place: the plants' workers read it)
+
+
+func set_house_mask(m: Dictionary) -> void:
+	house_mask = m
+	if mat_ground == null:
+		return
+	if m.is_empty():
+		mat_ground.set_shader_parameter("house_mask_box", Vector4.ZERO)
+		return
+	var img := Image.create_from_data(int(m["nx"]), int(m["nz"]), false, Image.FORMAT_R8, m["D"])
+	var ax: Vector2 = m["ax"]
+	var az: Vector2 = m["az"]
+	var c := float(m["cell"])
+	mat_ground.set_shader_parameter("house_mask", ImageTexture.create_from_image(img))
+	mat_ground.set_shader_parameter("house_mask_ax", Vector4(ax.x, ax.y, az.x, az.y))
+	mat_ground.set_shader_parameter("house_mask_o", m["o"])
+	mat_ground.set_shader_parameter("house_mask_box", Vector4(float(m["x0"]), float(m["z0"]), float(m["nx"]) * c, float(m["nz"]) * c))
+
+
+## how far a point (scene frame) is from the nearest masked plot, metres: under 0 in one, never over 1
+func house_sd(x: float, z: float) -> float:
+	var m := house_mask
+	if m.is_empty():
+		return 1.0
+	var d := Vector2(x, z) - (m["o"] as Vector2)
+	var c := float(m["cell"])
+	var u := (d.dot(m["ax"]) - float(m["x0"])) / c - 0.5
+	var v := (d.dot(m["az"]) - float(m["z0"])) / c - 0.5
+	var nx := int(m["nx"])
+	if u < 0.0 or v < 0.0 or u >= float(nx - 1) or v >= float(int(m["nz"]) - 1):
+		return 1.0
+	var i := int(u)
+	var j := int(v)
+	var D: PackedByteArray = m["D"]
+	var k := j * nx + i
+	return lerpf(lerpf(D[k], D[k + 1], u - i), lerpf(D[k + nx], D[k + nx + 1], u - i), v - j) / 127.5 - 1.0
+
+
+## a square (scene frame) the mask's town may reach (the sward asks its keep-outs only where something stands: xa_sampler grass_cell)
+func house_near(r: Rect2) -> bool:
+	var m := house_mask
+	if m.is_empty():
+		return false
+	var s := Vector2(float(m["nx"]), float(m["nz"])) * float(m["cell"]) * 0.5
+	var ax: Vector2 = m["ax"]
+	var az: Vector2 = m["az"]
+	var c := (m["o"] as Vector2) + ax * (float(m["x0"]) + s.x) + az * (float(m["z0"]) + s.y)
+	return Rect2(c, Vector2.ZERO).grow(s.length() + 1.0).intersects(r, true)
+
+
+## what the plants, the sward's bushes and the grass keep off: the block's floor and the faces' feet, the houses in a hillside
 func dam_keep(x: float, z: float) -> bool:
+	if not house_mask.is_empty() and house_sd(x, z) < HOUSE_KEEP:
+		return true
 	for s: Vector3 in site_keeps:
 		if (x - s.x) * (x - s.x) + (z - s.y) * (z - s.y) < s.z * s.z:
 			return true
