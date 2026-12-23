@@ -280,6 +280,8 @@ func _tree_tally(fl: Node, c: Vector2, on: bool) -> Dictionary:
 	fl.set("steppe_on", on)
 	var n := 0
 	var hot := 0
+	var orn := 0
+	var orn_list: Array = fl.get("VALE_ORNAMENT")
 	var hot_list: Array = (fl.get("HOT_DRY") as Array) + (fl.get("VALE_ORNAMENT") as Array)
 	# and a town's lowland garden trees (the cool steppe's towns plant COOL_GARDEN)
 	var cool: Array = fl.get("COOL_GARDEN")
@@ -298,8 +300,10 @@ func _tree_tally(fl: Node, c: Vector2, on: bool) -> Dictionary:
 				n += 1
 				if hot_list.has(sp):
 					hot += 1
+				if orn_list.has(sp):
+					orn += 1
 	fl.set("steppe_on", true)
-	return {"n": n, "hot": hot}
+	return {"n": n, "hot": hot, "orn": orn}
 
 
 func _steppe(region: RefCounted) -> void:
@@ -322,6 +326,13 @@ func _steppe(region: RefCounted) -> void:
 	ok("the steppe: the Gatehouse's trees thinned, its hot-country plants gone", int(g_on["hot"]) * 50 <= int(g_on["n"]) and int(g_on["n"]) * 2 < int(g_off["n"]),
 		"on %s, off %s" % [str(g_on), str(g_off)])
 	ok("  negative: without the steppe the same ground grows hot-country woodland", int(g_off["hot"]) > 0 and int(g_off["n"]) > 20, str(g_off))
+	# the warm steppe below the Gatehouse (about 16-17 C: not cold_steppe) keeps its dry-country plants, never the vale's
+	# garden ornamentals (the purple and orange crowns of the 2026-12-22 shots)
+	var w_on := _tree_tally(fl, Vector2(61700.0, -32300.0), true)
+	var w_off := _tree_tally(fl, Vector2(61700.0, -32300.0), false)
+	ok("the steppe: no garden ornamentals on the warm steppe below the Gatehouse", int(w_on["orn"]) == 0 and int(w_on["n"]) > 50,
+		"on %s" % str(w_on))
+	ok("  negative: without the steppe the same ground grows them", int(w_off["orn"]) > 0, str(w_off))
 	ok("the steppe: the Bowl's floor is unchanged", b_on == b_off and int(b_on["n"]) > 0, "on %s, off %s" % [str(b_on), str(b_off)])
 	var XaS: GDScript = load("res://xanadu/xa_sampler.gd")
 	var smp: RefCounted = XaS.new(region)
