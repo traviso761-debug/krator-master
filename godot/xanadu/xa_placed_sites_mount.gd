@@ -37,9 +37,9 @@ const FULL := 0.97               # a cut's weight at which the ground is the tow
 ## `at` a place of its own (the Estates, 5.5 km out at 1:1, inside Mantis's wall on the 1:20 ground)
 ## the drawn river ran through Esper's streets, corner to corner. The town's own plan has the Bruk cedra pass south-west of it, so
 ## its line is taken round the west and south, outside the plots: the least-climb line over the drawn ground (town's frame, metres)
-## It follows the slope down past the south-west corner, not along the south wall: held there its bed ran 40 m under the town and
-## its banks (RIV_GRADE) cut the town's ground away
-const ESPER_RIVER := [[-400, -600], [-430, -440], [-450, -344], [-456, 8], [-500, 216], [-520, 340], [-490, 470], [-320, 610],
+## It keeps past the ground eased into the town's (`ease`): a bed is the drawn world's own height, so on ground eased down beside it
+## the river stood on a wall 25 m high, and nearer still its banks (RIV_GRADE) cut the town's ground away
+const ESPER_RIVER := [[-521, -719], [-580, -600], [-610, -400], [-620, -150], [-620, 150], [-610, 360], [-540, 490], [-330, 620],
 	[-290, 690], [-56, 880], [300, 912], [960, 904]]
 const SITES := [
 	{"key": "esper", "name": "Mount Esper", "pin": "settlement:sq11desertw7", "kind": "town", "data": "esper", "laid": "esper-laid.json",
@@ -57,7 +57,7 @@ const SITES := [
 		"mask_cell": 20.0, "track_m": 1500.0, "bias": 12.0},
 	{"key": "ranger_hq", "name": "Ranger HQ", "pin": "settlement:sz85a8i5js", "kind": "glb", "rects": [[-134, -70, 88, 70]], "ease": 90.0,
 		"half": 240.0, "mask_cell": 8.0},
-	{"key": "hub01", "name": "", "pin": "settlement:sodpa02bfv", "kind": "glb", "disc": 1850.0, "ease": 800.0, "half": 2704.0, "dry_r": 2000.0,
+	{"key": "hub01", "name": "", "pin": "settlement:sodpa02bfv", "kind": "glb", "disc": 1850.0, "ease": 800.0, "half": 2704.0, "dry_r": 2650.0,
 		"mask_cell": 32.0, "bias": 40.0, "hidden": true, "mount_r": 9000.0, "drop_r": 13000.0},
 ]
 const FURNITURE_FAR := 320.0          # an exported site's furniture is drawn this near its middle (m)
@@ -1038,6 +1038,8 @@ func mount_now(only := "", near: Vector3 = Vector3.INF) -> void:
 				_drop(F)
 	for S_v: Variant in sites:
 		var S: Dictionary = S_v
+		if S["node"] != null and bool(S["asleep"]) and (str(S["key"]) == only or (near != Vector3.INF and _site_d(S, near) < float(S["mount_r"]))):
+			_wake(S, true)       # Esper, left and come back to
 		if S["node"] != null or bool(S["failed"]):
 			continue
 		if str(S["key"]) == only or (only == "" and near != Vector3.INF and _site_d(S, near) < float(S["mount_r"])):

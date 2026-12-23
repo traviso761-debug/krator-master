@@ -156,6 +156,10 @@ func _run() -> void:
 				low = minf(low, _hs(p))
 				climb = maxf(climb, _hs(p) - low)
 		ok("Esper's river runs whole and downhill round it", round_n > 100 and gap < 16.0 and climb < 2.0, "%d points near, widest gap %.1f m, worst climb %.2f m" % [round_n, gap, climb])
+	# and none stands over the ground beside it where a place's cut eases that down
+	var perch := _perched(0.0)
+	ok("no river stands on a wall by a place", perch.x == 0 and perch.y > 20, "%d of %d points" % [perch.x, perch.y])
+	ok("negative: 8 m up they would", _perched(8.0).x > perch.y / 2)
 	# the expansion's rivers lie in beds (xa_region_ground.gd EXPANSION_RIVERS): the ground at the line under both banks'
 	var bed := _bedded(0.0)
 	ok("the expansion's rivers lie in beds", bed.y > 150 and bed.x > bed.y * 0.85, "%d of %d sections" % [bed.x, bed.y])
@@ -326,6 +330,27 @@ func _built(S: Dictionary, ms: int) -> void:
 		ok("the ruin is not named", str(S["name"]) == "" and named == 0, "%d nodes" % named)
 
 
+## river points on the places' cut ground: (those over 5 m above the ground 6 m past the bed's own keep on either side, all).
+## `up` lifts the line, for the negative
+func _perched(up: float) -> Vector2i:
+	var out := Vector2i.ZERO
+	for W_v: Variant in (region.get("region_streams") as Array):
+		var W: Dictionary = W_v
+		var P: Array = W["pts"]
+		for k in range(0, P.size() - 1, 2):
+			var p := Vector2(float((P[k] as Array)[0]), float((P[k] as Array)[1]))
+			var on := false
+			for S_v: Variant in (M.get("sites") as Array):
+				on = on or (((S_v as Dictionary)["cut"] as Dictionary)["box"] as Rect2).grow(60.0).has_point(p)
+			if not on or not bool(region.call("river_in_bed", p.x, p.y)):
+				continue
+			var nx := (Vector2(float((P[k + 1] as Array)[0]), float((P[k + 1] as Array)[1])) - p).normalized().orthogonal()
+			var side := float(region.call("riv_half_at", W, k, 0.0)) + 12.0
+			out.y += 1
+			out.x += int(_hs(p) + up - minf(_hs(p + nx * side), _hs(p - nx * side)) > 5.0)
+	return out
+
+
 ## sections across the expansion's rivers near the start, the line moved `aside` metres: (those with both banks over it, all)
 func _bedded(aside: float) -> Vector2i:
 	var o: Vector2 = (M.call("site_of", "esper") as Dictionary)["origin"]
@@ -472,6 +497,11 @@ func _stream(only: Array) -> void:
 		if (C_v as Dictionary)["node"] != null and Vector2(at.x, at.z).length() > 2300.0:
 			left.append((C_v as Dictionary)["key"])
 	ok("out of range every place is freed, Esper asleep", left.is_empty(), str(left))
+	var es3: Dictionary = M.call("site_of", "esper")
+	if es3["node"] != null and bool(es3["asleep"]):      # a picture run calls mount_now, never update: it wakes the town too
+		M.call("mount_now", "esper")
+		ok("mount_now wakes Esper", not bool(es3["asleep"]) and (es3["node"] as Node3D).visible)
+		M.call("_wake", es3, false)
 	# back near one: built again on its worker
 	var key: String = "ranger_hq" if only.has("ranger_hq") else str(only[0])
 	if only.has("esper"):
