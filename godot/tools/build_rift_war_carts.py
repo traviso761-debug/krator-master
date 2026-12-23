@@ -57,7 +57,7 @@ def mats() -> List[LibMat]:
         LibMat("RiftCart_Gilt", "metal.gold.sheet.beaten", scale=(0.35, 0.35)),
         LibMat("RiftCart_Felt", "cloth.felt", tint=(0.40, 0.17, 0.12)),
         LibMat("RiftCart_Leather", "leather.polished", tint=(0.30, 0.16, 0.09)),
-        LibMat("RiftCart_BlackLacquer", "wood.lacquer", tint=(0.05, 0.045, 0.04), recolour=True, scale=(0.8, 0.8)),
+        LibMat("RiftCart_BlackLacquer", "wood.lacquer.black", tint=(0.05, 0.045, 0.04), recolour=True, scale=(0.8, 0.8)),
         LibMat("RiftCart_Oxblood", "wood.lacquer", tint=(0.30, 0.05, 0.04), recolour=True, scale=(0.8, 0.8)),
         LibMat("RiftCart_Bone", "bone.ivory", scale=(0.6, 0.6)),
         LibMat("RiftCart_Rawhide", "leather.buckskin", tint=(0.74, 0.62, 0.44), rough_bias=-0.10),

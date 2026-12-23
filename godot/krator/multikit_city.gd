@@ -494,6 +494,8 @@ func _prune_unused_protos(state: GLTFState, kit_id: String, proto_table: Diction
 # kits whose exported UVs are not in metres (their texture would stretch along a member): their textured surfaces are
 # mapped triplanar in world metres at the family's tile size instead of by their UVs
 const KIT_TRIPLANAR := ["voth-colony"]
+# families whose meshes carry 0 to 1 UVs at any size (Dalab's awnings: one tile over 25 m), laid in metres instead
+const FAM_TRIPLANAR := ["dHide"]
 
 const KIT_TEX_FALLBACKS := {
 	# the Voth colonies draw in the Voth catalog's families (vcTimber, vcTile, vcPalm ...); triplanar (KIT_TRIPLANAR)
@@ -567,6 +569,8 @@ const KIT_TEX_FALLBACKS := {
 	"shell": ["settlements/iziz/tex", "kits/iziz-vernacular/tex", "kits/ancients/tex", "kits/post-apoc/tex", "kits/coyote/tex", "kits/metropolis/tex"],
 	"iziz-ancient": ["settlements/iziz/tex", "kits/iziz-vernacular/tex", "kits/ancients/tex", "kits/metropolis/tex"],
 	"eternian": ["kits/eternian/tex", "kits/post-apoc/tex", "kits/shore-kin/tex", "kits/islanders/tex"],
+	# Yonni's own pack has no travertine, gilt or relief (kits/yonni/materials.json names the sets): its neighbours' do
+	"yonni": ["kits/yonni/tex", "kits/ria/tex", "kits/eternian/tex", "settlements/yuni/tex"],
 	"yusar": ["kits/eternian/tex", "kits/post-apoc/tex", "kits/metropolis/tex", "kits/shore-kin/tex", "kits/islanders/tex", "kits/catalog/tex"],
 }
 
@@ -665,8 +669,46 @@ const FAM_ALIASES := {
 }
 
 
+## GENERIC FAMILIES NO PACK NAMES (2026-12-23): the pages drew these on a bare colour (MAT.iron, MAT.clay, MAT.xGold ...), so the
+## packs carry no family for them and Godot drew flat vertex colour. Each takes the catalog furniture's DETAIL map for its
+## material (kits/catalog/tex `f_<value>`), projected triplanar and gained to a mean of one: the page's colour stays, the
+## surface gets its grain. A kit's own family of the same name always wins. Left out on purpose: paint that covers
+## anything (xPaint, plain), unlit dots and strips, dark voids, leaves
+const DETAIL_FAMS := {
+	"iron": "metal", "steel": "metal", "pkiron": "metal", "hymagnetite": "metal", "cable": "metal", "xscable": "metal", "chain": "metal",
+	"gold": "gold", "xgold": "gold", "xgoldds": "gold", "vpgilt": "gold", "gilt": "gold",
+	"brass": "bronze", "nbbrass": "bronze", "rvbrass": "bronze", "bronze": "bronze", "rbbronze": "bronze", "afbronze": "bronze", "copper": "bronze",
+	"clay": "clay", "terracotta": "clay", "nbterracotta": "clay",
+	"bone": "bone", "rubber": "rubber", "dhide": "hide", "dbarkliving": "bark",
+	"slab": "stone", "rock": "stone", "hbrock": "stone", "rcrock": "stone", "jjmilrock": "stone", "nbbasalt": "stone",
+	"xslate": "slate", "xslated": "slate",
+	"hxcell": "tgConcrete", "pkrip": "tgConcrete", "pkcope": "tgConcrete", "afpave": "tgConcrete",
+	"flag": "canvasB", "nbtarp": "canvasB",
+	"nbtimber": "wood", "nbreed": "reed", "nbwattle": "wicker", "hfadobe": "adobe",
+}
+const DETAIL_PACK := "kits/catalog/tex"
+
+
+## the catalog pack's families, read once an upgrade ({}: no repo root, no pack, or KRATOR_TEXWIRE=0, the before picture)
+static func _detail_pack(p_repo_root: String) -> Dictionary:
+	var pj := p_repo_root + "/" + DETAIL_PACK + "/pack.json"
+	if p_repo_root == "" or OS.get_environment("KRATOR_TEXWIRE") == "0" or not FileAccess.file_exists(pj):
+		return {}
+	var pack = KData.read_json(pj)
+	return pack["families"] if pack is Dictionary and (pack as Dictionary).get("families") is Dictionary else {}
+
+
 func _resolve_tex_dirs(kit_id: String, tex_rel: String) -> Array:
+	return tex_dirs_of(repo_root, kit_id, tex_rel)
+
+
+## the packs a kit's families are looked up in, in order (krator/kit_pbr_hydrator.gd reads them too)
+static func tex_dirs_of(repo_root: String, kit_id: String, tex_rel: String) -> Array:
 	var rels: Array = []
+	# sets that came after the pages were retired: a Godot-only pack (tools/textures/pack.py godot/data/kit_tex/<kit>),
+	# first, so its families win over the page pack's stand-ins
+	if OS.get_environment("KRATOR_TEXWIRE") != "0":
+		rels.append("godot/data/kit_tex/%s/tex" % kit_id)
 	if KIT_TEX_FALLBACKS.has(kit_id):
 		for r in KIT_TEX_FALLBACKS[kit_id]:
 			rels.append(str(r))
@@ -755,7 +797,7 @@ static func _match_family(ex: Dictionary, fams: Dictionary, by_lib: Dictionary) 
 
 
 static func _upgrade_kit_scene_materials(scene: Node, state: GLTFState, tex_dirs: Array, p_repo_root := "", p_kit_id := "") -> Dictionary:
-	var out := {"replaced": 0, "vertex_colored": 0, "families": {}, "unmatched": {}}
+	var out := {"replaced": 0, "vertex_colored": 0, "families": {}, "unmatched": {}, "detailed": {}}
 	var t_up := Time.get_ticks_usec()
 	var fams := {}        # fam -> [F_dict, tex_dir]
 	var by_lib := {}      # lib -> [F_dict, tex_dir, fam]
@@ -810,6 +852,7 @@ static func _upgrade_kit_scene_materials(scene: Node, state: GLTFState, tex_dirs
 					if mlk != "" and not by_lib.has(mlk):
 						by_lib[mlk] = [merged_f, src_dir, mfk]
 
+	var detail_fams := _detail_pack(p_repo_root)
 	var gmats: Array = state.json.get("materials", [])
 	var imported: Array = state.get_materials()
 	var swap := {}
@@ -934,7 +977,7 @@ static func _upgrade_kit_scene_materials(scene: Node, state: GLTFState, tex_dirs
 			var F_dir := str(matched_pair[1])
 			var ds := bool(gmat.get("doubleSided", false))
 			var uv_in_m := bool(ex.get("uvMetres", false))
-			var use_tri := bool(ex.get("triplanar", false)) or KIT_TRIPLANAR.has(p_kit_id)
+			var use_tri := bool(ex.get("triplanar", false)) or KIT_TRIPLANAR.has(p_kit_id) or FAM_TRIPLANAR.has(matched_name)
 			var col_hex := (imp as BaseMaterial3D).albedo_color.to_html(false) if imp is BaseMaterial3D else "ffffff"
 			var has_uv_xf := (imp is BaseMaterial3D) and ((imp as BaseMaterial3D).uv1_scale != Vector3.ONE or (imp as BaseMaterial3D).uv1_offset != Vector3.ZERO)
 			var mat_ckey := "%s|%s|%d|%d|%d|%s" % [F_dir, matched_name, 1 if ds else 0, 1 if uv_in_m else 0, 1 if use_tri else 0, col_hex]
@@ -1022,6 +1065,16 @@ static func _upgrade_kit_scene_materials(scene: Node, state: GLTFState, tex_dirs
 				sm_pl.set_shader_parameter("edge_bevel", _bevel_for_class(pl_cls))
 				if bm.roughness_texture != null:
 					sm_pl.set_shader_parameter("pom_depth", _pom_for_class(pl_cls))
+				var DF: Dictionary = detail_fams.get(str(DETAIL_FAMS.get(cf_low, "")), {}) if bm.albedo_texture == null else {}
+				if not DF.is_empty():
+					var dt := KratorKmat._tex(p_repo_root + "/" + DETAIL_PACK + "/" + str((DF["files"] as Dictionary)["map"]), {})
+					if dt != null:
+						sm_pl.set_shader_parameter("has_albedo", true)
+						sm_pl.set_shader_parameter("albedo_tex", dt)
+						sm_pl.set_shader_parameter("triplanar", true)
+						sm_pl.set_shader_parameter("tri_per_m", 1.0 / maxf(float((DF.get("scale", [1.0]) as Array)[0]), 0.01))
+						sm_pl.set_shader_parameter("tri_gain", pow(1.0 / maxf(float((DF.get("tint", {}) as Dictionary).get("mean", 0.5)), 0.05), 2.2))
+						(out["detailed"] as Dictionary)[clean_fam] = true
 				swap[imp] = sm_pl
 				out["vertex_colored"] = int(out["vertex_colored"]) + 1
 				if clean_fam != "":
@@ -1033,7 +1086,27 @@ static func _upgrade_kit_scene_materials(scene: Node, state: GLTFState, tex_dirs
 				# Non-library special material (`leafy`, `fig`, `dark`, `glowmat`, `bulb`, `glass`, `water`, etc.): preserve vertex colors!
 				bm.vertex_color_use_as_albedo = true
 				bm.vertex_color_is_srgb = false
-				if is_glow:
+				if clean_fam == "kglass:stained" and p_repo_root != "" and OS.get_environment("KRATOR_TEXWIRE") != "0":
+					# the leaded star panel, a window to a tile (its UVs run 0 to 1, a pane about 1.0 x 1.8 m), lit a little from
+					# within; before the glow branch, which would take it (the kit exports it emissive)
+					var lib_g := p_repo_root + "/core/materials/library/glass.stained.prismatic/"
+					bm.albedo_texture = KratorKmat._tex(lib_g + "albedo.jpg", {})
+					bm.albedo_color = Color(1.0, 1.0, 1.0, 0.86)
+					bm.vertex_color_use_as_albedo = false
+					bm.normal_enabled = true
+					bm.normal_texture = KratorKmat._tex(lib_g + "normal.jpg", {}, "normal")
+					bm.uv1_scale = Vector3(1.0, 2.0, 1.0)
+					bm.emission_enabled = true
+					bm.emission = Color.BLACK
+					bm.emission_texture = bm.albedo_texture
+					bm.emission_energy_multiplier = 0.35
+					bm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+					bm.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_OPAQUE_ONLY
+					bm.roughness = 0.14
+					bm.cull_mode = BaseMaterial3D.CULL_DISABLED
+					bm.next_pass = KDoor.glass_rim()
+					(out["detailed"] as Dictionary)[clean_fam] = true
+				elif is_glow:
 					bm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 				elif is_glass:
 					bm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA

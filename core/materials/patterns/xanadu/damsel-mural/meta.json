@@ -1,0 +1,61 @@
+{
+ "maps": {
+  "map": "albedo.jpg",
+  "normalMap": "normal.jpg",
+  "roughnessMap": "roughness.png"
+ },
+ "processing": {
+  "log": {
+   "seam_after": [
+    2.083,
+    3.5
+   ],
+   "seam_before": [
+    2.396,
+    3.873
+   ],
+   "source_size": [
+    1152,
+    1536
+   ]
+  },
+  "options": {
+   "band": 0.06,
+   "dark_gloss": 0.0,
+   "delight": 0.6,
+   "height_soften": 0.8,
+   "invert_height": false,
+   "keep_aspect": true,
+   "lift": 0.12,
+   "mute": 0.0,
+   "normal_strength": 1.0,
+   "pattern": false,
+   "rough": 0.85,
+   "rough_var": 0.2,
+   "seam_axes": "none",
+   "size": 1024
+  },
+  "script": "tools/textures/process.py",
+  "version": 1
+ },
+ "record": {
+  "colour": "#ffffff",
+  "family": "xanadu",
+  "id": "xanadu/damsel-mural",
+  "metal": 0,
+  "roughness": 0.85,
+  "scale": [
+   3.0,
+   4.0
+  ],
+  "tint": false
+ },
+ "source": {
+  "file": "damsel-mural.png",
+  "generator": "Meshy text-to-image (gpt-image-2, task 01a2a211-bc54-772c-ad32-45d7afd616e5), 2026-12-23, by tools/textures/gen_meshy.py",
+  "licence": "generated for this project by its owner",
+  "prompt": "Flat, front-on painted wall panel, portrait, 1536x2048, filling the frame edge to edge with no perspective and even shadowless lighting, as if scanned; no text, no border, no watermark. A temple mural in mineral pigments on plaster in a Tibetan-Persian style: a seated woman in flowing robes playing a hammered dulcimer on her lap, shown small in the lower centre inside a lotus-petal aureole, with a great eight-spoked golden wheel filling the upper half of the panel behind her, stylised clouds and a river winding down both sides, rows of small flowering trees along the bottom. Palette: deep lapis blue ground (#1e3f8a), cinnabar red, malachite green, ochre and gold leaf outlines, slightly faded with fine cracks in the plaster.",
+  "prompt_sent": "Flat, front-on painted temple wall panel, portrait, filling the frame, shadowless scan light; no text, border or perspective. Mineral pigments on plaster, Tibetan-Persian style: a seated woman in flowing robes playing a hammered dulcimer on her lap, small in the lower centre inside a lotus-petal aureole; a great eight-spoked golden wheel fills the upper half behind her; stylised clouds, a river winding down both sides, rows of small flowering trees along the bottom. Deep lapis ground (#1e3f8a), cinnabar red, malachite green, ochre, gold leaf outlines, slightly faded, fine plaster cracks.",
+  "sha1": "4b0a9176b0be6a696f9e99f2d504e25b5371cd46"
+ }
+}

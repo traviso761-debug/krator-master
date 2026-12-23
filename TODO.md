@@ -360,7 +360,7 @@ From the integration round (`claude/merge-1205`, 2026-12-08; reds it found on `m
   (`tools/pack/camp.py`) are built for the sellable pack only; the game's caravans (`_living` rigs in the station looks) do
   not use them yet.
 - **Theodiga's open items**: `xnBand` over Xanadu-lineage hollow buildings; the Qiblai modular houses' triangle caps
-  (`test-modular-draw.js` 13/2); a paddy drawer; `foliage.tea.clipped` (PROMPTS-NEEDED §107); the as-built probe's budgets
+  (`test-modular-draw.js` 13/2); a paddy drawer; `foliage.tea.clipped` (done 2026-12-23); the as-built probe's budgets
   and nightly run; `settlements/theodiga` has no build.py (check_stale NO-MANIFEST).
 - **The Thunderdome**: a full house's crowd costs about 50 ms a frame (`step_external_pool`); `tools/kit_pack.py` drops
   canvas textures (post-apoc `chain`).

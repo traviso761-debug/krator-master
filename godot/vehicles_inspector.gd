@@ -18,6 +18,7 @@
 #     Pin (`C`), Inspector (`I`), Polygon Measure (`P`), Minimap (`M`), and `<< Gallery (F2)`.
 extends Node3D
 
+const KTexWire := preload("res://krator/ktex_wire.gd")
 const SkyScript := preload("res://krator/sky.gd")
 const LoaderScript := preload("res://krator/vehicles_loader.gd")
 const ObjectsNav := preload("res://krator/krator_objects_nav.gd")
@@ -295,49 +296,60 @@ func _init_shared_materials() -> void:
 	_mat_pier_wood = StandardMaterial3D.new()
 	_mat_pier_wood.albedo_color = Color(0.36, 0.27, 0.19)
 	_mat_pier_wood.roughness = 0.86
+	KTexWire.dress(_mat_pier_wood, "wood.weathered_brown_planks", 2.0)
 
 	_mat_pier_pile = StandardMaterial3D.new()
 	_mat_pier_pile.albedo_color = Color(0.22, 0.17, 0.12)
 	_mat_pier_pile.roughness = 0.92
+	KTexWire.dress(_mat_pier_pile, "wood.beam", 1.4)
 
 	_mat_quay_stone = StandardMaterial3D.new()
 	_mat_quay_stone.albedo_color = Color(0.52, 0.48, 0.41)
 	_mat_quay_stone.roughness = 0.88
+	KTexWire.dress(_mat_quay_stone, "stone.cut", 2.0)
 
 	_mat_display_wall = StandardMaterial3D.new()
 	_mat_display_wall.albedo_color = Color(0.68, 0.64, 0.56)
 	_mat_display_wall.roughness = 0.89
+	KTexWire.dress(_mat_display_wall, "plaster.white_stucco_02", 2.4)
 
 	_mat_bollard = StandardMaterial3D.new()
 	_mat_bollard.albedo_color = Color(0.18, 0.16, 0.14)
 	_mat_bollard.metallic = 0.55
 	_mat_bollard.roughness = 0.48
+	KTexWire.dress(_mat_bollard, "metal.iron", 0.8)
 
 	_mat_proving_ground = StandardMaterial3D.new()
 	_mat_proving_ground.albedo_color = Color(0.38, 0.35, 0.30)
 	_mat_proving_ground.roughness = 0.93
+	KTexWire.dress(_mat_proving_ground, "concrete.slab", 3.0)
 
 	_mat_pad_concrete = StandardMaterial3D.new()
 	_mat_pad_concrete.albedo_color = Color(0.46, 0.43, 0.38)
 	_mat_pad_concrete.roughness = 0.84
+	KTexWire.dress(_mat_pad_concrete, "concrete.brushed_concrete", 2.5)
 
 	_mat_pad_trim = StandardMaterial3D.new()
 	_mat_pad_trim.albedo_color = Color(0.68, 0.56, 0.32)
 	_mat_pad_trim.metallic = 0.35
 	_mat_pad_trim.roughness = 0.58
+	KTexWire.dress(_mat_pad_trim, "metal.brass.burnished", 0.8)
 
 	_mat_ballast = StandardMaterial3D.new()
 	_mat_ballast.albedo_color = Color(0.30, 0.28, 0.26)
 	_mat_ballast.roughness = 0.95
+	KTexWire.dress(_mat_ballast, "ground.ballast.rail", 1.2)
 
 	_mat_sleeper = StandardMaterial3D.new()
 	_mat_sleeper.albedo_color = Color(0.26, 0.20, 0.15)
 	_mat_sleeper.roughness = 0.88
+	KTexWire.dress(_mat_sleeper, "wood.beam", 1.4)
 
 	_mat_rail_steel = StandardMaterial3D.new()
 	_mat_rail_steel.albedo_color = Color(0.56, 0.58, 0.62)
 	_mat_rail_steel.metallic = 0.82
 	_mat_rail_steel.roughness = 0.32
+	KTexWire.dress(_mat_rail_steel, "metal.steel.brushed", 0.8)
 
 	_mat_scale_human = StandardMaterial3D.new()
 	_mat_scale_human.albedo_color = Color(0.76, 0.62, 0.38)

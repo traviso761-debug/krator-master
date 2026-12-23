@@ -18,6 +18,7 @@ extends RefCounted
 ##       * Strips `temporal_frozen` from every extraplanar NPC, restoring full PBR materials & animations
 ##       * Drops the lattice barriers and unleashes them as live hostile NPCs pursuing & attacking the player.
 
+const KTexWire := preload("res://krator/ktex_wire.gd")
 const KratorSimCrowdScript := preload("res://krator/sim_crowd.gd")
 const KitPiece := preload("res://oidong/ov_kit_piece.gd")
 const WHEEL_GLB := "res://data/oidong/longsong_procrastinator_wheel.glb"
@@ -484,6 +485,7 @@ func _build_turning_wheel() -> void:
 	rib_mat.albedo_color = Color(0.76, 0.56, 0.22)
 	rib_mat.metallic = 0.82
 	rib_mat.roughness = 0.28
+	KTexWire.dress(rib_mat, "metal.gold.sheet.beaten", 1.0)
 	var rib_mesh := BoxMesh.new()
 	rib_mesh.size = Vector3(0.32, WHEEL_H, 0.32)
 	for i in range(12):
@@ -499,6 +501,7 @@ func _build_turning_wheel() -> void:
 	var bar_mat := StandardMaterial3D.new()
 	bar_mat.albedo_color = Color(0.45, 0.28, 0.14)
 	bar_mat.roughness = 0.55
+	KTexWire.dress(bar_mat, "wood.mahogany", 0.9)
 	var bar_mesh := CylinderMesh.new()
 	bar_mesh.top_radius = 0.15
 	bar_mesh.bottom_radius = 0.15

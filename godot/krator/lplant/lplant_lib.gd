@@ -244,10 +244,18 @@ static func material(pr: Dictionary, centre: Vector3, radius: float, over: Dicti
 	var sh := _shared_tex()
 	var m := ShaderMaterial.new()
 	m.shader = SHADER
-	var leaf := _leaf_tex(str(pr.get("leaf", "card.orchard.small")))
+	var leaf_id := str(pr.get("leaf", "card.orchard.small"))
+	var has_maps := not leaf_id.contains("/")
+	var leaf := _leaf_tex(leaf_id)
 	if leaf != null:
 		m.set_shader_parameter("leaf_texture", leaf)
-		m.set_shader_parameter("leaf_scattering_texture", leaf)
+		# a set with its own back-lit pass (translucency.png) and leaf normal draws them; the rest glow with their colour
+		var back := KProcMesh.tex(leaf_id, "translucency") if has_maps else null
+		m.set_shader_parameter("leaf_scattering_texture", back if back != null else leaf)
+		var leaf_n := KProcMesh.tex(leaf_id, "normal") if has_maps else null
+		if leaf_n != null:
+			m.set_shader_parameter("leaf_normal", leaf_n)
+			m.set_shader_parameter("leaf_normal_map_depth", float(pr.get("leaf_normal_depth", 1.0)))
 	# the bark: a library set, or a kit's own map by its path (its relief then from the library set bark_n names),
 	# its pattern's contrast raised about its mean by bark_con
 	var bark := str(pr.get("bark", "bark.smooth"))
@@ -271,7 +279,9 @@ static func material(pr: Dictionary, centre: Vector3, radius: float, over: Dicti
 	m.set_shader_parameter("leaf_atlas_cells", 3.0 if int(pr.get("leaf_cells", 9)) == 9 else 1.0)
 	var tint: Color = pr.get("tint", Color.WHITE)
 	m.set_shader_parameter("leaf_tint", Vector3(tint.r, tint.g, tint.b))
-	m.set_shader_parameter("scatter_tint", Vector3(tint.r * 1.5, tint.g * 1.4, tint.b * 0.8))
+	# `scatter`: the back light's tint of a set photographed back-lit (its map already is the glow's colour)
+	var sct: Color = pr.get("scatter", Color(tint.r * 1.5, tint.g * 1.4, tint.b * 0.8))
+	m.set_shader_parameter("scatter_tint", Vector3(sct.r, sct.g, sct.b))
 	m.set_shader_parameter("leaf_center_position", centre)
 	m.set_shader_parameter("distance_from_center_factor_offset", -centre)
 	m.set_shader_parameter("distance_from_center_factor", maxf(0.1, radius))

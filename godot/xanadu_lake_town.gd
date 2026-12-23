@@ -673,7 +673,7 @@ func _build_azure_dream_monastery() -> void:
 		"back_wall": "south", "step_sides": ["north"], "side_wainscot": true, "roof_tiers": 2,
 		"floor_mat": "marble_floor", "plinth_mat": "ashlar_plinth", "pillar_mat": "marble_wall",
 		"wall_mat": "ganch_plaster", "mural_mat": "dream_mural", "beam_mat": "timber_beam",
-		"soffit_mat": "ganch_plaster", "roof_mat": "azure_roof", "trim_mat": "gold_trim",
+		"soffit_mat": "star_ceiling", "roof_mat": "azure_roof", "trim_mat": "gold_trim",
 		"dado_mat": "teal_tile", "carpet_mat": "azure_cloth",
 	}, mats)
 	stats["box_colliders"] += int(res["box_colliders"])

@@ -1,0 +1,61 @@
+{
+ "maps": {
+  "map": "albedo.jpg",
+  "normalMap": "normal.jpg",
+  "roughnessMap": "roughness.png"
+ },
+ "processing": {
+  "log": {
+   "seam_after": [
+    0.901,
+    1.024
+   ],
+   "seam_before": [
+    1.473,
+    1.135
+   ],
+   "source_size": [
+    1024,
+    1024
+   ]
+  },
+  "options": {
+   "band": 0.06,
+   "dark_gloss": 0.0,
+   "delight": 0.6,
+   "height_soften": 0.8,
+   "invert_height": false,
+   "keep_aspect": false,
+   "lift": 0.12,
+   "mute": 0.0,
+   "normal_strength": 1.0,
+   "pattern": false,
+   "rough": 0.92,
+   "rough_var": 0.2,
+   "seam_axes": "xy",
+   "size": 1024
+  },
+  "script": "tools/textures/process.py",
+  "version": 1
+ },
+ "record": {
+  "colour": "#ffffff",
+  "family": "wall",
+  "id": "wall.stone.dry",
+  "metal": 0,
+  "roughness": 0.92,
+  "scale": [
+   1.8,
+   1.8
+  ],
+  "tint": true
+ },
+ "source": {
+  "file": "wall.stone.dry.png",
+  "generator": "Meshy text-to-image (gpt-image-2, task 01a2a211-ca45-77f1-aa32-2f2ee3668508), 2026-12-23, by tools/textures/gen_meshy.py",
+  "licence": "generated for this project by its owner",
+  "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic front view of a\nwall face, perfectly flat, filling the whole frame edge to edge. Flat, even,\nshadowless lighting, as if scanned: no highlights, no vignette, no shading\ngradient across the image. No perspective, no objects, no text, no border,\nno watermark. The left edge must continue into the right edge and the top\ninto the bottom. Material: a dry-stone wall laid without any mortar: flat\ngrey-brown fieldstones and split basalt slabs of mixed sizes (10 to 50 cm\nacross) stacked in rough horizontal courses, long stones laid lengthwise\nthrough the wall, small wedge stones (pinnings) packed into the gaps, the\njoints open and dark between the stones with no mortar at all, a little\nyellow-green lichen on a few faces. Keep colours natural but slightly muted\nand even, so the texture can be tinted to different palettes without\nlooking stained.",
+  "prompt_sent": "Seamless tileable texture, square. Top-down, flat, filling the frame. Flat shadowless scan light. No perspective, objects, text or border. Edges wrap. Material: a dry-stone wall face without any mortar: flat grey-brown fieldstones and split basalt slabs of mixed sizes, 10 to 50 cm, in rough horizontal courses, long stones laid lengthwise, small wedge stones packed into the gaps, joints open and dark, a little yellow-green lichen on a few faces. Muted, even colour so it can be tinted.",
+  "sha1": "fe4c74cce3737039b88527da9fdee6812f5e518c"
+ }
+}
