@@ -154,7 +154,14 @@ down half way; the way round is the pump hall, whose floor has dropped out over 
 4. **K4 the scatter along the whole track: done as cells** (section 4), tested, and streamed round a walker
    with far versions (`godot/tests/kyrene_trail_walk_test.gd`).
 5. **K5 the ground:** the groove, drag marks and craters carved before the rivers, as `openworld/xanadu-sphere` does.
-6. **K6 the open world.** The basin is not yet on the continuous open-world map. Until it is, the site stands as its own scene.
+6. **K6 the open world: placed** (2026-12-23, in the SE basins' open world, `godot/se_basins_open.gd`; `openworld/se-basins/PLAN.md`,
+   "Placed on the map"). The owner: **true scale** in the 1:20 drawn world. Each piece is `kf_sites.gd`'s own builder in place
+   (`godot/se_basins/sb_kyrene_host.gd`, a subclass with the region's ground and none of the scene's sky, camera or save), at its drawn point
+   (`godot/se_basins/places.json`). The trail (`sb_kyrene_trail.gd`) is asked on the drawn map: a drawn point's density is the real place's,
+   so the field is as thick and the track 48 km long; its cross-track spread is 26 km real, so 1.3 km drawn. **Not in the open world yet:**
+   the site's own ground shaping (the groove, the banked sand, the craters and furrows: K5, to be carved into the drawn ground before the
+   rivers), so every piece sits on the drawn ground as it is; the wreck's interior and Darling's people are built but not yet driven by the
+   open world's walker and clock. The scene (`kf_sites.tscn`) stays as the test bed.
 
 **Checks, each with a negative:** nothing floats and every piece is seated on its lowest points; no piece within 4 km of a pin or on
 a station; the same seed gives the same field; frame time at the wreck and in the densest T2 ground.

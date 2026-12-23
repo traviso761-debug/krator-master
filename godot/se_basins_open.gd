@@ -15,6 +15,8 @@ const SbRegion := preload("res://se_basins/sb_region_ground.gd")
 const SbHazardWorld := preload("res://se_basins/sb_hazard_world.gd")
 const SbSites := preload("res://se_basins/sb_sites.gd")
 const SbFlora := preload("res://se_basins/sb_flora.gd")
+const SbKyrene := preload("res://se_basins/sb_kyrene.gd")
+const SbTowns := preload("res://se_basins/sb_towns.gd")
 const XaLook := preload("res://xanadu/xa_look.gd")
 const SiteGate := preload("res://xanadu/xa_site_gate.gd")
 const KRockStream := preload("res://krator/rocks/krock_stream.gd")
@@ -25,6 +27,8 @@ const TREE_REAL := 4300.0                # the region's tree line, real metres
 var region: RefCounted = null
 var anchor: Node3D = null
 var sites: Node3D = null
+var towns: Node3D = null               # the settlements (se_basins/sb_towns.gd)
+var kyrene: Node3D = null              # Kyrene's fall on the map (se_basins/sb_kyrene.gd)
 var flora: Node3D = null
 var rocks: Node3D = null
 var xlook: RefCounted = null
@@ -60,7 +64,7 @@ func _ready() -> void:
 	var t := Time.get_ticks_msec()
 	var t_all := t
 	for st: Array in [["args", _parse_cli_args], ["sky", _setup_sky], ["world", _setup_world], ["walker and camera", _setup_walker_and_camera],
-			["stations", _setup_sites], ["plants and rocks", _setup_flora], ["host", _setup_hud], ["first view", _apply_initial_view]]:
+			["stations", _setup_sites], ["kyrene", _setup_kyrene], ["towns", _setup_towns], ["plants and rocks", _setup_flora], ["host", _setup_hud], ["first view", _apply_initial_view]]:
 		(st[1] as Callable).call()
 		var now := Time.get_ticks_msec()
 		steps.append([st[0], now - t])
@@ -280,12 +284,59 @@ func _dry_dug_lakes() -> int:
 	return n
 
 
+## KYRENE'S FALL ON THE MAP (se_basins/sb_kyrene.gd): its ten pieces at true scale by its own builder, and the trail along the track.
+## After the stations (their pages are in the ground it seats on, and it keeps off them), before the plants (which keep off it)
+func _setup_kyrene() -> void:
+	if not metrics.get("ground_loaded", false) or OS.get_cmdline_user_args().has("--no-kyrene"):
+		return
+	var t0 := Time.get_ticks_msec()
+	var only: Array = []
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("--kyrene-only="):
+			only = Array(a.get_slice("=", 1).split(","))
+	kyrene = SbKyrene.new()
+	kyrene.name = "Kyrene"
+	anchor.add_child(kyrene)
+	kyrene.call("setup", region, sites.call("keep_rects", 12.0) if sites != null else [], only)
+	metrics["kyrene"] = {"pieces": (kyrene.get("report") as Dictionary).duplicate(true), "notes": (kyrene.get("notes") as Array).duplicate(),
+		"ms": Time.get_ticks_msec() - t0}
+	print("se_basins_open: Kyrene's %d pieces in %d ms; %s" % [(kyrene.get("hosts") as Dictionary).size(), int(metrics["kyrene"]["ms"]),
+		"; ".join(PackedStringArray(kyrene.get("notes")))])
+
+
+## THE SETTLEMENTS (se_basins/sb_towns.gd): each laid out on the drawn ground from its plan and drawn from the kit packs, clear of the
+## stations' pages and Kyrene's pieces
+func _setup_towns() -> void:
+	if not metrics.get("ground_loaded", false) or OS.get_cmdline_user_args().has("--no-se-towns"):
+		return
+	var t0 := Time.get_ticks_msec()
+	var only: Array = []
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("--se-towns-only="):
+			only = Array(a.get_slice("=", 1).split(","))
+	var avoid: Array = sites.call("keep_rects", 12.0) if sites != null else []
+	if kyrene != null:
+		avoid.append_array(kyrene.call("keep_rects"))
+	towns = SbTowns.new()
+	towns.name = "Towns"
+	anchor.add_child(towns)
+	towns.call("setup", region, avoid, only)
+	metrics["towns"] = {"towns": (towns.get("report") as Dictionary).duplicate(true), "notes": (towns.get("notes") as Array).duplicate(),
+		"ms": Time.get_ticks_msec() - t0}
+	print("se_basins_open: %d settlements in %d ms; %s" % [(towns.get("towns") as Dictionary).size(), int(metrics["towns"]["ms"]),
+		"; ".join(PackedStringArray(towns.get("notes")))])
+
+
 ## the kits' plants and boulders between the stations (se_basins/sb_flora.gd), and the licensed rock sets where they are
 ## checked out (krator/rocks/krock_stream.gd: idle without them)
 func _setup_flora() -> void:
 	if not metrics.get("ground_loaded", false):
 		return
 	var keep: Array = sites.call("keep_rects", 12.0) if sites != null else []
+	if kyrene != null:
+		keep.append_array(kyrene.call("keep_rects"))
+	if towns != null:
+		keep.append_array(towns.call("keep_rects"))
 	var tb_l: Node3D = null
 	var rp_l: Node3D = null
 	if sites != null:
@@ -506,17 +557,26 @@ func _process(dt: float) -> void:
 			stats[k] = (region.get("stats") as Dictionary)[k]
 
 
-## a shot batch's jobs in the scene frame, or by station: "station": "<id>" with "eye_st" / "at_st" [dx, metres over the ground,
+## a piece of Kyrene (sb_kyrene.gd) or a settlement (sb_towns.gd) where it was set down, scene frame; INF if it is not built
+func place_point(id: String) -> Vector2:
+	if kyrene != null and (kyrene.get("hosts") as Dictionary).has(id):
+		return (kyrene.get("hosts") as Dictionary)[id].get("origin")
+	if towns != null and (towns.get("towns") as Dictionary).has(id):
+		return ((towns.get("towns") as Dictionary)[id] as Dictionary).origin
+	return Vector2.INF
+
+
+## a shot batch's jobs in the scene frame, or by station (or "place": a piece of Kyrene or a settlement, by id): "station": "<id>" with "eye_st" / "at_st" [dx, metres over the ground,
 ## dz] from its pin (and "walk_st" [dx, dz]); "eye_agl" / "at_agl" [x, metres over the ground, z] in the scene frame. The origin
 ## goes to the job's eye before the frames are counted; the ground, the plants and the rocks round it are built at once
 func _next_batch_job() -> void:
 	var nxt := _batch_i + 1
 	if region != null and nxt < _batch_jobs.size():
 		var j: Dictionary = (_batch_jobs[nxt] as Dictionary).duplicate(true)
-		if j.has("station"):
-			var sp := station_point(str(j["station"]))
+		if j.has("station") or j.has("place"):
+			var sp := station_point(str(j["station"])) if j.has("station") else place_point(str(j["place"]))
 			if sp.x == INF:
-				print("se_basins_open: the batch's station %s has no pin" % str(j["station"]))
+				print("se_basins_open: the batch's station or place %s has no pin" % str(j.get("station", j.get("place", ""))))
 			else:
 				for key: String in ["eye", "at"]:
 					if j.has(key + "_st"):

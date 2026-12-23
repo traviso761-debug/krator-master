@@ -88,6 +88,34 @@ Pins still to place, from the kits' own notes (each kit publishes them as `core/
 
 Then (step 3) the sim on `krator/sim/town` (the one town sim), and caravans on the Yuni road as carriers.
 
+### Placed on the map (2026-12-23)
+
+The owner (2026-12-23): "Layout the debris field, setpieces and settlement from confident Edison on the world map, and place all other
+planned settlements"; Kyrene **at true scale** in the 1:20 drawn world; every settlement a **full town build**.
+
+- **Where they stand:** `openworld/se-basins/settlements.json` lists all fifteen (Darling, Ostrukh-on-Water, Spindle Fan with the Weavers'
+  Cradle, Pit-Head 04 with its rim gantries, the Sill, Singing Gjar Quartz, the Scarp Pass tollhouse, the Leaner, the Halves' outlaws,
+  and Ricochet's homestead, bath claim, bandit shore camp, glass claim, ice refuge and bandit gate); `tools/places.py` carries them and
+  Kyrene's pieces from model px to the drawn frame by the drawn world's own map (W.forward) into `godot/se_basins/places.json`, with the
+  trail's 1,485 towers and a drawn-to-px lattice for the trail (`--check`: the lattice reads back to 0.001 px, with its negative).
+- **Kyrene** (`godot/se_basins/sb_kyrene.gd`, `sb_kyrene_host.gd`, `sb_kyrene_trail.gd`; `openworld/kyrene-fall/PLAN.md` K6): the ten pieces
+  by Kyrene's own builder in place, at true scale, on the drawn ground; the trail along the whole track (48 km drawn) streamed round the eye.
+  The wreck slides back down its groove until its nose clears the east wall; a piece on a station's page or a settlement's ground moves clear.
+- **The towns** (`godot/se_basins/sb_towns.gd`, `sb_town_plan.gd`, `sb_town_specs.gd`): each laid out on the drawn ground by a Godot-native
+  planner from its plan (main street on the contour, a square, lanes, the civic pieces round the square, its yards, its households from
+  its people, a wall and towers where it is walled, pens and granaries outside), drawn from the kit packs on stone plinths with its streets,
+  solid near the walker. A settlement whose station draws its edge (the polynya's quay, the scarp's tollhouse, Spindle Fan's homestead)
+  stands just outside the station's page.
+- **Tests:** `godot/tests/se_kyrene_open_test.gd`, `godot/tests/se_towns_open_test.gd` (each check with a negative).
+
+**Kits the towns want** (stand-ins until they exist; `sb_town_specs.gd` names each):
+1. the frontier Yuni families (YFMOD: basalt, rammed earth, turf, felt; `kits/yuni` 59f-59h) as a pack: the city Yuni pack stands in;
+2. Ricochet's boreal Yuni (snow-shingle hoods over the adobe; `biomes/ricochetpeaks/PLAN.md` section 5): no kit;
+3. the Coyote Men's trade post at the Sill: no kit (tents and the post-apoc palisade stand in);
+4. the Ropers' rendering kettles and ingot racks (`kits/catalog`) in a pack;
+5. rooms for the Yuni pieces (`res://data/hamlet-rooms/rooms.json` has Xanadu's and Qiblai's only), so the towns' houses can be entered;
+6. the sims (step 3) on `krator/sim/town`.
+
 ## Look: state and open issues
 
 The first GPU batch (2026-12-21, RTX lane, ten views: an overview and a ground view of each basin and of the peaks, two
