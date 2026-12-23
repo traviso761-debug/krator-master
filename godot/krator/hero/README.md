@@ -2,6 +2,7 @@
 
 One place and one person at the quality Krator is aiming for: a cliff-top path on the Oidong high rift's rim, late in the afternoon, and
 a man in wool walking along it. Everything is Godot 4.7 Forward+. Nothing here changes a world that does not ask for it.
+`PLAN.md` beside this file is what it would take to bring the rest of Krator up to it.
 
 ```
 godot --path godot res://hero_walk.tscn       # play: W A S D, Shift runs, the mouse turns the camera, the wheel brings it nearer

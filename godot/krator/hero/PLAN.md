@@ -1,0 +1,114 @@
+# From the slice to the rest of Krator
+
+`README.md` beside this file says what the slice is and how it works. This is what it would take to bring the rest up to it, in the order
+that pays best, with what was measured on the way and what was tried and dropped.
+
+Figures marked (here) were measured on a four-core machine without a graphics card, drawing in software: they say what a thing costs to
+make and how much there is to draw, never how fast it plays. No step carries a duration: none of them has been done yet, so there is
+nothing to base one on.
+
+## What the reference does that Krator did not
+
+Read from the source of the game that set the bar (a small downhill longboard game):
+
+1. **Clothes are cloth.** Simulated beforehand over every clip and played back as a mean and a few dozen shapes, with a coarse live net
+   for the difference. Folds fall where gravity and the body put them, and change as the rider moves. A garment modelled on a body and
+   skinned to it has none of that, and light alone does not put it back (tried: see "Tried and dropped").
+2. **Motion is captured, then disturbed.** Real strides, some thirty springs on top, hips first, shoulders after, arms last, a head
+   steadier than the chest, feet that do not slide.
+3. **One palette.** Every scan is regraded toward the land's own colours: the ground keeps about a quarter of what its photograph had,
+   a cliff about an eighth.
+4. **Shade has a colour and a direction.** Sky above, warm ground below, traced beforehand; distance takes the colour of the sky behind it.
+5. **Everything has something at the next smaller scale:** cliff, block, ledge, crack, lichen; meadow, tussock, blade; coat, fold, weave.
+
+## What there is now
+
+| | Where | Asked for with |
+|---|---|---|
+| The rim: land, light, sky, grade | `hero_rim.tscn` | its own scene |
+| The man: body, clothes, hair, motion | `hero_walk.tscn`, `hero_studio.tscn` | their own scenes |
+| Him in any world | `hero_stand_in.gd` | `--hero-pc` |
+| His motion on a preset's own figure | `hero_gait.gd` | `--hero-gait` |
+
+Nothing changes in any world unless one of these is asked for.
+
+## Steps
+
+### 0. Time it on the owner's card
+
+Nothing after this should start before it: nobody has seen the slice run on a graphics card. `hero_walk.tscn` at 1920x1080, camera behind
+him: the frame's time, then the same with `--no-grass`, `--no-rocks`, `--no-hero` and `--no-grade`. For scale, `GROUND-SHADER-PERF.md` has
+the open world's ground alone at 10 to 11 ms on an RTX 5060 Laptop at 1600x900, so the rim has to come in as a replacement for that, not
+on top of it. If it does not fit, give things up in this order: the grass's far tiles, the sun's last shadow split, coarser rocks sooner,
+the cloth's middle points beyond a few metres.
+
+### 1. The motion on every player character
+
+The nearest to done, and it touches every preset at once. What it changes, measured on one figure over the same flat ground: at 1.45 m/s
+a foot that is down slides about 13 cm in a step with today's walk clip, and under half a centimetre with the captured stride. At the 6 m/s
+the worlds' walker goes without Shift (`world_walk.gd`), today's figure still plays its walk and the foot skates at some 4 m/s; the
+captured one runs. Whatever else is done, that speed wants to come down to a person's walk, or the walk clip off it.
+
+`--hero-gait` works on the man at three heights (about 1.45, 1.65 and 2 m;
+`tests/hero/hero_gait_test.gd`). Left: the women's body (no women's pieces were in the container this was made in), a look at each preset
+standing and walking, then on by default for walkers. It costs 2 to 3 ms a figure in script (here), so it is for the player and a few
+people near by. A crowd would need the solver moved out of script.
+
+### 2. The shade and the grade in every world
+
+`hero_light.gd` (a sky and a ground colour read from the sky, haze that takes the sky's colour) and `hero_grade.gd` (exposure read from the
+frame, local tone, a white balance each for near sun, near shade and distance) are the rim's own. Each world has its ambient tuned
+against the old look, so they go in one world at a time, with a shot before and after. The night has to stay as dark as the rules say: the
+exposure's range must close after sunset.
+
+### 3. Clothes for the player characters
+
+For each outfit: a cut (flat pieces and their seams, a function a garment in `tools/hero_cloth/pattern.py`; four garments are 270 lines
+with the helpers), a simulation through every gait and through wind, a bake. Measured (here): 13 minutes of simulation, 4 of leather,
+baking and export. The four garments come to 41 MB, 24 of it the long coat's shapes. The machine is not the slow part: this one outfit
+went through four full rounds of simulation after a string of trial runs, to get the cut right.
+
+- The recruitable characters have fixed bodies, so each can be simulated on its own body: no blending, no compromise.
+- For characters the player makes with sliders: simulate each outfit on a few bodies a sex and mix the shapes by build. Not tried. The
+  shapes are linear, which is why it should work; a belt is where I would expect it to fail first.
+- 28 characters at 41 MB are over a gigabyte. Half the points (the run time puts one in the middle of every edge anyway) and 40 shapes
+  on the coat in place of 72 come to about 15 MB each by arithmetic. Not tried either: it needs looking at.
+- Hair as strands goes with it: 25,000 for the crop, grown from the scalp by a script, not modelled.
+
+### 4. Skin and faces
+
+The library has no human skin close up (`core/materials/PROMPTS-NEEDED.md`, section 109); until it has, the pores come from a script. The
+hero's own head moves only its eyes and lids. `KCharFigure` already has talking and brow shapes; his head wants the same.
+
+### 5. The land, region by region
+
+Most of the rim's recipe does not depend on the rim: six regraded soils laid over one another by their relief, grass and stones placed by
+the vertex stage from cover maps, scanned boulders with their light traced into them, the far land worked out in the pixel. To bring it
+to `es_ground.gdshader`:
+
+1. The cover maps for a region from its climate fields, in place of the rim's hand-tuned ones.
+2. The same six soil slots with a regraded set for each biome.
+3. Cliffs where the scale model is steep. This is the hard one: the rim's wall was made for this one place, with 670 m of it in close
+   detail. Pieces of wall that meet without a seam are something `bake_wall.py` cannot make yet.
+4. Grass and stones replace the near ring only; the far ring keeps what it has.
+5. The gate at each step is `tests/ground_shader_perf.gd`, on the owner's card.
+
+### 6. The moves he does not have
+
+Jump, land, climb, sit, ride, swim, fight, carry. Each needs a capture or two and a rule for when it may start; the springs and the foot
+solver serve all of them. Until a move exists the figure's own clip plays it, as in a saddle now.
+
+## Tried and dropped
+
+- **The hero's light on the garments Krator has.** The cloth and skin terms (a soft edge to the light, fibres against the sun, red bleeding
+  past the shadow) were put on `kchar_push` and `kchar_skin` behind a switch and shot against the plain ones from four sides in a low sun.
+  The skin came out a little softer and some white specks went; otherwise the clothes could hardly be told apart, and the knit's stripes
+  got harsher where the light grazes it. What those garments lack is folds, seams and an edge with a thickness, and that is in the mesh.
+  Taken out again. The garments in that container were an older export: worth one more look with the current ones.
+- **The rim's grade over the open world as it is.** Tried on the high rift's meadow at five in the afternoon: the grass and the lit ground
+  came alive, but the trees in shade went black and the sky by the horizon burnt out. It is tuned to the rim's own shade and haze, so it
+  has to follow them into a world, with that world's own numbers (step 2).
+- **Instances for rocks.** One level of detail for the whole batch, so ten times the triangles. A node for each rock lets the engine choose.
+
+Decided against without trying: a cloth solver running in the game for the whole outfit. The small folds need tens of thousands of
+points, and a stored shape can be looked at and corrected before it ships.
