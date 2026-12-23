@@ -264,7 +264,10 @@ func start_raid_with_kamal() -> Dictionary:
 	sim.set("raid", {})
 	(sim.get("raids") as Array).pop_back()
 	var dist: float = rc.distance_to(probe["target_pt"] as Vector2)
-	var lead_min: float = maxf(dist / (PARTY_RUN * 60.0) + 2.0, (dist - 260.0) / 300.0 + 260.0 / 150.0 + 0.5)
+	# (in game minutes at the game's pace: the band's canter to where it dismounts and its run in from there, or the party's run.
+	# The old figures were for a game minute a real minute: at the 72-minute day the band was at the gardens as it set out)
+	var dsm: float = EsperSim.DISMOUNT_M
+	var lead_min: float = maxf(dist / PARTY_RUN * KGamePace.game_min_per_s() + 2.0, (dist - dsm) / EsperSim.RIDE_M_MIN + dsm / EsperSim.RUN_M_MIN + 0.5)
 	var r: Dictionary = sim.call("make_raid", "fields", float(sim.get("clock_min")) + lead_min, rc)
 	r["with_player"] = true
 	if party_hud != null:
