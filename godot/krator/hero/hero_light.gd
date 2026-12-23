@@ -8,9 +8,10 @@ extends RefCounted
 #   HeroLight.read_sky(L)                                # once the sky has drawn a few frames: haze and shade from the sky itself
 #
 # setup() options: hour (17.25), day (22), cover (0.5), clouds ("heaps": the hero sky's own; "layers", "volumes", "off": the
-# shared sky's), tier ("high": a KratorLook tier),
+# shared sky's), tier ("high": a KratorLook tier), aa ("smaa", over the tier's MSAA; "none", "fxaa"),
 # base_y (metres of the ground, 40), haze (1.0), grade (true); and for trials sun (its strength), warm (0 the shared sky's own
-# sun colour, 1 what the air leaves of sunlight at that height), ambient, shade_warm (0 the sky's own blue), bounce, sun_size;
+# sun colour, 1 what the air leaves of sunlight at that height), ambient, shade_warm (0 the sky's own blue), bounce, sun_size,
+# night (the light dark hours have over their sky's own) and ring (how much of that an eclipse has);
 # shadow_near (5.0: metres the first, sharpest shadow map covers), shadow_steps (the next two maps' reach in those metres),
 # shadow_max (400: metres the last one reaches), shadow_pancake (1).
 
@@ -21,6 +22,7 @@ const NOISE := "res://data/hero/ground/sky.bin"
 const GRADE_PATH := "res://krator/hero/hero_grade.gd"
 const SITE := Vector2(-609984.0, -53200.0)
 const LUM := Vector3(0.2126, 0.7152, 0.0722)
+const NIGHT := Color(0.16, 0.22, 0.33)              # the Giant's and its ring's light on a night to walk in: sky.gd's own (giant_hemi_night)
 const BEARINGS := [225.0, 255.0, 285.0, 315.0]     # of the horizons baked into the land (tools/hero_ground/trace.py AZ)
 
 
@@ -56,6 +58,7 @@ static func setup(parent: Node3D, opts := {}) -> Dictionary:
 	L["camera_attributes"] = cam
 	L["world_env"].camera_attributes = cam
 	var spec: Dictionary = KratorLook.tier(str(opts.get("tier", "high")))
+	spec["aa"] = str(opts.get("aa", "smaa"))              # MSAA averages before the tone curve: hair, and a lit fold against a dark one, still step
 	for k: String in opts.get("look", {}):
 		spec[k] = opts["look"][k]
 	L["spec"] = spec
@@ -111,9 +114,11 @@ static func refresh(L: Dictionary, dt := 0.0) -> void:
 	var was := _lin(sun.light_color)
 	var sc := was.lerp(_sunlight(alt), float(o.get("warm", 0.95)))
 	sc *= was.dot(LUM) / maxf(sc.dot(LUM), 1e-3)         # as bright as the shared sky has it, times `sun`
-	var e := sun.light_energy * float(o.get("sun", 3.4)) * maxf(sc.x, maxf(sc.y, sc.z))
-	sun.light_color = Color(sc.x, sc.y, sc.z).clamp(Color(0, 0, 0), Color(100, 100, 100)) * (1.0 / maxf(sc.x, maxf(sc.y, sc.z)))
-	sun.light_color = sun.light_color.linear_to_srgb()
+	var top := maxf(sc.x, maxf(sc.y, sc.z))
+	# the strength is set for a sun some 13 degrees up; from there it eases off, or lit grass bleaches at midday
+	var e := sun.light_energy * float(o.get("sun", 3.4)) * lerpf(1.0, 0.55, smoothstep(14.0, 36.0, alt)) * top
+	sc = sc / top if top > 1e-4 else Vector3.ONE         # the shared sky's sun is black once it is down, and a shader handed 0 / 0 blacks out the frame
+	sun.light_color = Color(sc.x, sc.y, sc.z).linear_to_srgb()
 	sun.light_energy = e
 	sun.shadow_bias = 0.03
 	sun.shadow_normal_bias = 1.2
@@ -125,6 +130,9 @@ static func refresh(L: Dictionary, dt := 0.0) -> void:
 	K["hl_sun_alt"] = alt
 	K["hl_sun_w"] = _bearing_mix(fposmod(rad_to_deg(atan2(d.x, -d.z)), 360.0))
 	K["hl_sun_col"] = _lin(sun.light_color) * e
+	# the sky's own colours are nearly nothing at night, and the shared sky adds this to them. In an eclipse the Giant is dark, but its
+	# ring stands in the sun
+	L["dark"] = _lin(NIGHT) * 0.8 * maxf(float(N["night"]), float(o.get("ring", 1.2)) * float(s.state["eclipse"])) * float(o.get("night", 1.2))
 	if L.has("read"):
 		_shade(L, L["read"]["zen"], L["read"]["west"], L["read"]["east"])
 	else:
@@ -182,9 +190,10 @@ static func _shade(L: Dictionary, zen: Vector3, west: Vector3, east: Vector3) ->
 	var a := float(o.get("ambient", 1.0))
 	var k := float(o.get("shade_warm", 0.12))
 	# level ground sees the high sky most, and the bright low sky aslant
-	K["hl_zen"] = warm.call(zen.lerp((west + east) * 0.5, 0.24), k) * a
-	K["hl_west"] = warm.call(west, k) * a
-	K["hl_east"] = warm.call(east, k) * a
+	var dark: Vector3 = L.get("dark", Vector3.ZERO)
+	K["hl_zen"] = warm.call(zen.lerp((west + east) * 0.5, 0.24), k) * a + dark
+	K["hl_west"] = warm.call(west, k) * a + dark * 0.6
+	K["hl_east"] = warm.call(east, k) * a + dark * 0.6
 	# light off the lit rock and grass round about: the sun's colour on a pale straw land
 	K["hl_bounce"] = (K["hl_sun_col"] as Vector3) * Vector3(0.40, 0.32, 0.22) * float(o.get("bounce", 0.8))
 	# the air: warm toward the sun, bluer than the low sky away from it, as thick at 17 km as one whole depth of haze

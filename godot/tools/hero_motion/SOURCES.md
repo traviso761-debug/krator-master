@@ -19,5 +19,7 @@ Credit lines for the game's credits screen:
 > Some of the motion data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from
 > NSF EIA-0196217.
 
-**Still to check by hand:** mocap.cs.cmu.edu did not answer (503) on 2026-12-22, so CMU's own wording was not read again. From memory it allows use in
-products and asks that the data itself is not sold on; the archive's text says the same of its copy.
+**Still to check by hand:** mocap.cs.cmu.edu did not answer (503) on 2026-12-22 nor on 2026-12-23, so CMU's own wording was not read again. From
+memory it allows use in products and asks that the data itself is not sold on; the archive's text says the same of its copy. Summaries on other
+sites disagree (some say research only), so read CMU's own page before the game ships. One other FBX conversion, 4TU's, is non-commercial: it is
+not the one used here.

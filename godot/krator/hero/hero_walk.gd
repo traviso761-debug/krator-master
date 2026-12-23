@@ -2,7 +2,8 @@ extends "res://krator/hero/hero_rim.gd"
 # The hero slice, to play: the rim's land and light, and the hero on its path under a player's hand.
 #   godot --path godot res://hero_walk.tscn
 #   W A S D walk, Shift runs, the mouse turns the camera, the wheel brings it nearer. T: he walks the path by himself.
-#   1 the grade, 2 the clothes' own swing, 3 a gust of wind: each on and off, to compare. Esc frees the mouse.
+#   1 the grade, 2 the clothes' own swing, 3 a gust of wind: each on and off, to compare. Q and E, held, turn the hour back and on.
+#   Esc frees the mouse.
 #   ... -- --shot-batch=<json>    then quit. Each shot walks him on from the last at 1/60 s:
 #        {"point": 178, "round": false, "pace": 1.4, "secs": 3, "wind": [x,y,z], "gaze": [yaw,pitch], "fov": 40, "out": "abs.png"}
 #        and the camera: "eye" and "at" as in hero_rim; with "own": true they are his (+z the way he faces, +x his left, y from his
@@ -50,12 +51,13 @@ func _process(dt: float) -> void:
 	if walker == null:
 		super(dt)
 		return
-	HeroLight.refresh(light, dt)
-	_read += 1
-	if _read in [4, 24, 90]:
-		HeroLight.read_sky(light)
+	_follow_sky(dt)
 	if not _batch.is_empty():
 		return
+	var turn := float(Input.is_key_pressed(KEY_E)) - float(Input.is_key_pressed(KEY_Q))
+	if turn != 0.0:
+		light["sky"].hour = fposmod(light["sky"].hour + turn * minf(dt, 0.05) * 0.8, 24.0)
+		_read %= 8                             # while it turns, shade and haze are read anew every eighth frame
 	if auto:
 		dt = minf(dt, 0.05)
 		walker.stroll(dt, 1.4)

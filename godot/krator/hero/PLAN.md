@@ -36,11 +36,19 @@ Nothing changes in any world unless one of these is asked for.
 
 ### 0. Time it on the owner's card
 
-Nothing after this should start before it: nobody has seen the slice run on a graphics card. `hero_walk.tscn` at 1920x1080, camera behind
-him: the frame's time, then the same with `--no-grass`, `--no-rocks`, `--no-hero` and `--no-grade`. For scale, `GROUND-SHADER-PERF.md` has
-the open world's ground alone at 10 to 11 ms on an RTX 5060 Laptop at 1600x900, so the rim has to come in as a replacement for that, not
-on top of it. If it does not fit, give things up in this order: the grass's far tiles, the sun's last shadow split, coarser rocks sooner,
-the cloth's middle points beyond a few metres.
+Nothing after this should start before it: nobody has seen the slice run on a graphics card. One command walks and runs him along the path
+at 1920x1080 and prints what the whole costs and what each part saves when it is left out (`tests/hero/hero_perf.gd` has the options):
+
+```
+git lfs pull --include="godot/data/hero/**"
+python tools/harness.py lock --desc "hero slice timing" --priority --lane rtx -- godot --path godot --resolution 1920x1080 --script res://tests/hero/hero_perf.gd
+```
+
+For scale, `GROUND-SHADER-PERF.md` has the open world's ground alone at 10 to 11 ms on an RTX 5060 Laptop at 1600x900, so the rim has to
+come in as a replacement for that, not on top of it. If it does not fit, give things up in this order: the grass's far tiles, the sun's last
+shadow split, coarser rocks sooner, the cloth's middle points beyond a few metres. What there is to draw (here): behind him where he starts,
+at least 5.2 million triangles in 860 draws and 2.8 million more in 580 for the shadows, 0.46 million of it him, and as many again in each
+shadow map he is in.
 
 ### 1. The motion on every player character
 
@@ -58,8 +66,12 @@ people near by. A crowd would need the solver moved out of script.
 
 `hero_light.gd` (a sky and a ground colour read from the sky, haze that takes the sky's colour) and `hero_grade.gd` (exposure read from the
 frame, local tone, a white balance each for near sun, near shade and distance) are the rim's own. Each world has its ambient tuned
-against the old look, so they go in one world at a time, with a shot before and after. The night has to stay as dark as the rules say: the
-exposure's range must close after sunset.
+against the old look, so they go in one world at a time, with a shot before and after, by day, at dusk, at night and in the daily eclipse.
+In those dark hours the sky's own colours leave the ground nearly black. What brought it back on the rim: the light `sky.gd` gives a night
+(`night` and `ring` in `hero_light.gd`) and room for the exposure to rise (`most` in `hero_grade.gd`), with nothing glowing of itself.
+
+One line of it is free: `directional_shadow_pancake_size` at 1 m in place of the engine's 20 took the lit specks out of the shade on his
+hands, cuffs and boots. It matters only where the sun has a width, which in `look.gd` is the `photo` tier. Not tried there.
 
 ### 3. Clothes for the player characters
 
@@ -93,7 +105,10 @@ to `es_ground.gdshader`:
 3. Cliffs where the scale model is steep. This is the hard one: the rim's wall was made for this one place, with 670 m of it in close
    detail. Pieces of wall that meet without a seam are something `bake_wall.py` cannot make yet.
 4. Grass and stones replace the near ring only; the far ring keeps what it has.
-5. The gate at each step is `tests/ground_shader_perf.gd`, on the owner's card.
+5. The region's own plants. The rim was dressed as dry grassland, after the reference; today it is a green meadow under giant trees in
+   blossom. Those trees and flowers need what the grass got: colours from the land's own palette, shade worked into the crowns, blades and
+   leaves that hold up at a metre. Not started, and until it is, a region would gain good ground and lose its look.
+6. The gate at each step is `tests/ground_shader_perf.gd`, on the owner's card.
 
 ### 6. The moves he does not have
 

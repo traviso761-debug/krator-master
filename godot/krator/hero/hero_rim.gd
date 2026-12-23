@@ -5,9 +5,9 @@ extends Node3D
 #                                  give y as "+1.6": metres above the ground there. A shot may carry "light", "grade", "sky"
 #                                  and "env": {name: value}, for that picture and the ones after it; and "off": what this one
 #                                  picture goes without, of grade, grass, rocks, plants, wall, far
-# Switches for A/B: --no-grade, --no-hero-ground, --no-grass, --no-rocks, --no-plants, --hour=17.25, --day=22, --cover=0.5, --tier=high,
+# Switches for A/B: --no-grade, --no-hero-ground, --no-grass, --no-rocks, --no-plants, --hour=17.25, --day=22, --cover=0.5, --tier=high, --aa=smaa|fxaa|none,
 # --haze=1, --clouds=heaps|layers|volumes|off, --debug=1|2|3 (ground and rock: albedo, normal, cover). For trials, name:value,...
-# with a vector as 1/2/3: --set= (the sky's shader), --light= (hero_light.gd's options), --grade= (hero_grade.gd's).
+# with a vector as 1/2/3: --set= (the sky's shader), --light= (hero_light.gd's options), --look= (the tier's), --grade= (hero_grade.gd's).
 
 const HeroGround := preload("res://krator/hero/ground/hero_ground.gd")
 const HeroLight := preload("res://krator/hero/hero_light.gd")
@@ -60,7 +60,8 @@ func _ready() -> void:
 	add_child(cam)
 	cam.make_current()
 	var o := {"sky": _trial("set"), "hour": float(_arg("hour", 17.25)), "day": float(_arg("day", 22.0)), "cover": float(_arg("cover", 0.5)),
-		"tier": str(_arg("tier", "high")), "clouds": str(_arg("clouds", "heaps")), "haze": float(_arg("haze", 1.0)), "grade": _arg("no-grade") == null}
+		"tier": str(_arg("tier", "high")), "aa": str(_arg("aa", "smaa")), "clouds": str(_arg("clouds", "heaps")), "haze": float(_arg("haze", 1.0)), "grade": _arg("no-grade") == null}
+	o["look"] = _trial("look")
 	o.merge(_trial("light"), true)
 	light = HeroLight.setup(self, o)
 	_try({"grade": _trial("grade")})
@@ -95,7 +96,17 @@ func _ready() -> void:
 
 
 # a shot's own settings, on top of what stands
+## another hour or another sky from now on. Sun and clouds follow at once, shade and haze as the new sky is read (a few frames)
+func set_sky(hour: float, cover := -1.0) -> void:
+	light["sky"].hour = fposmod(hour, 24.0)
+	if cover >= 0.0:
+		light["sky"].cover = clampf(cover, 0.0, 1.0)
+	_read = 0
+
+
 func _try(s: Dictionary) -> void:
+	if s.has("hour") or s.has("cover"):
+		set_sky(float(s.get("hour", light["sky"].hour)), float(s.get("cover", -1.0)))
 	for k: String in s.get("light", {}):
 		light["opts"][k] = _value(s["light"][k])
 	for k: String in s.get("grade", {}):
@@ -119,13 +130,17 @@ func _point(a: Array) -> Vector3:
 	return Vector3(a[0], y, a[2])
 
 
-func _process(dt: float) -> void:
-	if light.is_empty():
-		return
+func _follow_sky(dt: float) -> void:
 	HeroLight.refresh(light, dt)
 	_read += 1
 	if _read in [4, 24, 90]:                 # the sky's radiance map settles over a few frames
 		HeroLight.read_sky(light)
+
+
+func _process(dt: float) -> void:
+	if light.is_empty():
+		return
+	_follow_sky(dt)
 	if _batch.is_empty() and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		var v := Vector3(Input.get_axis("ui_left", "ui_right"), 0, Input.get_axis("ui_up", "ui_down"))
 		v += Vector3(float(Input.is_key_pressed(KEY_D)) - float(Input.is_key_pressed(KEY_A)), float(Input.is_key_pressed(KEY_E)) - float(Input.is_key_pressed(KEY_Q)), float(Input.is_key_pressed(KEY_S)) - float(Input.is_key_pressed(KEY_W)))

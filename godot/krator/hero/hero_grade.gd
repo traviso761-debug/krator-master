@@ -16,6 +16,7 @@ const METER := 288                          # bytes: 8 numbers, then 64 bins (th
 @export var exposure := 0.92                # on top of the meter's
 @export_range(0.0, 1.0) var adapt := 0.55   # how far the meter is followed
 @export var key := 0.20                     # the light the meter brings the middle of the frame to
+@export var most := 4.5                     # how far up it may go, for a night and an eclipse (a day here reads 0.6 to 0.85)
 ## how firmly exposure is held down so that the brightest hundredth of the frame (the sky left out) stays under `guard_at`:
 ## a face square to a low sun in a dull frame. 0 lets the meter alone decide
 @export_range(0.0, 1.0) var guard := 1.0
@@ -146,7 +147,7 @@ func _render_callback(_type: int, data: RenderData) -> void:
 		var g := Vector2i(ceili(small.x / 8.0), ceili(small.y / 8.0))
 		var list := _rd.compute_list_begin()
 		_run(list, "measure", [_u(TEX, 0, [_linear, color]), _u(IMG, 1, [a]), _u(BUF, 2, [_meter]), _u(TEX, 3, [_linear, depth])], PackedFloat32Array([size.x, size.y, small.x, small.y]).to_byte_array(), g)
-		_run(list, "meter", [_u(BUF, 0, [_meter])], PackedFloat32Array([rate if rate > 0.0 else (0.5 if _frame < 4 else 0.06), key, 0.6, 2.6,
+		_run(list, "meter", [_u(BUF, 0, [_meter])], PackedFloat32Array([rate if rate > 0.0 else (0.5 if _frame < 4 else 0.06), key, 0.6, most,
 			adapt, exposure, guard, guard_at, small.x * small.y, 0.01, 0.0, 0.0]).to_byte_array(), Vector2i.ONE)
 		_run(list, "blur", [_u(IMG, 0, [a]), _u(IMG, 1, [b])], PackedInt32Array([small.x, small.y, 1, 0]).to_byte_array(), g)
 		_run(list, "blur", [_u(IMG, 0, [b]), _u(IMG, 1, [a])], PackedInt32Array([small.x, small.y, 0, 1]).to_byte_array(), g)

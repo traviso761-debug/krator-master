@@ -1,4 +1,4 @@
-// The hero's skin: the blood under it, light that leaks round the terminator and through ears and nostrils (each colour as far
+// The hero's skin: the blood under it, light that leaks round the terminator and through the ears (each colour as far
 // as it travels in flesh), two lobes of oil and water, pores, stubble and the scalp under the hair. He blinks by his own lids.
 shader_type spatial;
 render_mode cull_back;
@@ -36,7 +36,8 @@ vec4 tri(sampler2D t, vec3 p, vec3 n, float m) {
 void fragment() {
 	vec3 n0 = normalize(NORMAL), px = dFdx(VERTEX), py = dFdy(VERTEX), rn = normalize(v_rn); vec3 p = v_rest;
 	float mpp = cl_pixel(VERTEX, PROJECTION_MATRIX, VIEWPORT_SIZE.y);
-	float lips = smoothstep(0.10, 0.95, v_b.z) * step(v_b.z, 1.5), nail = step(1.5, v_b.z), scalp = v_a.y, jaw = v_a.z, lobe = v_a.w;
+	float lips = smoothstep(0.10, 0.95, v_b.z) * step(v_b.z, 1.5), nail = step(1.5, v_b.z), scalp = v_a.y, jaw = v_a.z;
+	float lobe = v_a.w * mix(0.10, 1.0, smoothstep(0.03, 0.06, abs(p.x)));      // an ear is thin; behind a nostril the light has the whole nose to come through
 	vec3 map = texture(face, UV).rgb / face_ref; vec3 c = tint * mix(vec3(1.0), clamp(map, 0.25, 1.7), mix(0.75, 0.45, lips));
 	// blood near the surface, thin pale skin over bone, a sunburnt nose, a little unevenness everywhere
 	float blot = cl_noise3(p * 34.0) * 0.6 + cl_noise3(p * 90.0) * 0.4;

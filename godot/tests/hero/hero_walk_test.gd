@@ -126,5 +126,29 @@ func _initialize() -> void:
 	run(3.0)
 	ok(p.distance_to(w.hero.position) > 2.0, "along the path", "%.1f m in 3 s" % p.distance_to(w.hero.position))
 
+	var sky: Node = scene.light["sky"]
+	var h := float(sky.hour)
+	key(KEY_E, true)
+	run(1.0)
+	key(KEY_E, false)
+	ok(absf(fposmod(sky.hour - h, 24.0) - 0.8) < 0.1, "E: the hour goes on", "%.2f to %.2f" % [h, sky.hour])
+	# round the clock: one colour that is no number blacks out the whole frame, through the bloom, and shade of nearly nothing does the same
+	var broken := []
+	var least := INF
+	var sun := Vector2(90.0, -90.0)          # how low it went and how high
+	for q in 96:
+		scene.set_sky(q * 0.25)
+		scene._follow_sky(0.0)
+		var alt := float(scene.light["look"]["hl_sun_alt"])
+		sun = Vector2(minf(sun.x, alt), maxf(sun.y, alt))
+		for k: String in scene.light["look"]:
+			var v: Variant = scene.light["look"][k]
+			if not (is_finite(v) if v is float else v.is_finite()):
+				broken.append("%s at %.2f" % [k, q * 0.25])
+		least = minf(least, (scene.light["look"]["hl_zen"] as Vector3).dot(Vector3(0.2126, 0.7152, 0.0722)))
+	ok(sun.x < -10.0 and sun.y > 30.0, "round the clock: the light follows the sun up and down", "%.0f to %.0f degrees" % [sun.x, sun.y])
+	ok(broken.is_empty(), "no hour of the day hands the surfaces a broken colour", ", ".join(broken.slice(0, 4)))
+	ok(least > 0.01, "and none leaves the shade without light, the eclipse and the night included", "%.3f at the least" % least)
+
 	print("hero_walk_test: ", "PASS" if bad == 0 else "%d FAILED" % bad)
 	quit(1 if bad else 0)

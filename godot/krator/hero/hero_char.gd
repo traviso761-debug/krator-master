@@ -253,7 +253,7 @@ func _make_hair(p: RefCounted, skin: Skin, land: bool) -> void:
 			m.set_shader_parameter("tip_c", Color("34261b") if n != "lash" else Color("1a1410"))
 			m.set_shader_parameter("shadowed", 0.5)
 			m.set_shader_parameter("gleam", 0.4)
-			m.set_shader_parameter("least", 0.42)
+			m.set_shader_parameter("least", 0.30 if n != "lash" else 0.42)
 			m.set_shader_parameter("under", Color("5c4637") if n == "beard" else Color("6b4b38"))
 			if n == "lash":
 				m.set_shader_parameter("lash", true)
@@ -264,7 +264,7 @@ func _make_hair(p: RefCounted, skin: Skin, land: bool) -> void:
 			m.set_shader_parameter("root_c", Color("241a13"))
 			m.set_shader_parameter("tip_c", Color("4c3627"))
 			m.set_shader_parameter("under", Color("2a1f17"))
-			m.set_shader_parameter("least", 0.75)
+			m.set_shader_parameter("least", 0.30)                # thinner than a pixel, or the outline of his head is cut out with scissors
 		# farther off, fewer strands: they are shuffled, so the first part of them is an even thinning
 		var idx: PackedInt32Array = p.ints(n + ".i")
 		var lods := {}

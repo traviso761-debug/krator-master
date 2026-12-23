@@ -19,6 +19,7 @@ var _next := 0
 var _down := [true, true]
 var _buf := PackedFloat32Array()
 var _rng := RandomNumberGenerator.new()
+var _drift := Vector3.ZERO
 
 
 func setup(earth: Callable) -> void:
@@ -52,7 +53,7 @@ func _puff(at: Vector3, push: Vector3, n: int, speed: float, earth: float) -> vo
 		_next = (_next + 1) % MOST
 		var th := _rng.randf() * TAU
 		var out := Vector3(cos(th), 0.0, sin(th))
-		_p[k] = at + out * _rng.randf() * 0.05 + Vector3(0, 0.02, 0)
+		_p[k] = at + out * _rng.randf() * 0.09 + Vector3(0, 0.02, 0)
 		_v[k] = push * _rng.randf_range(0.4, 1.0) + out * _rng.randf_range(0.10, 0.22) * (0.8 + 0.5 * speed) + Vector3(0, _rng.randf_range(0.10, 0.34) * (0.6 + 0.35 * speed), 0)
 		_a[k] = Vector4(0.0, _rng.randf_range(0.7, 1.7), _rng.randf_range(0.10, 0.20) * (0.8 + 0.42 * speed), earth * clampf(0.030 + 0.050 * speed, 0.0, 0.24) * _rng.randf_range(0.5, 1.0))
 		_g[k] = at.y
@@ -76,6 +77,8 @@ func step(dt: float, hero: Node3D) -> void:
 					_puff(at, -ahead * 0.34 * m.speed, 1 + int(m.speed * 1.4), m.speed, loose)
 		_down[s] = now
 	var air: Vector3 = hero.wind
+	_drift += air * 0.45 * dt
+	material.set_shader_parameter("drift", _drift)
 	live = 0
 	for k in MOST:
 		var a := _a[k]

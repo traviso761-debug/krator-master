@@ -6,7 +6,8 @@ a man in wool walking along it. Everything is Godot 4.7 Forward+. Nothing here c
 
 ```
 godot --path godot res://hero_walk.tscn       # play: W A S D, Shift runs, the mouse turns the camera, the wheel brings it nearer
-                                              # T he walks the path himself, 1 the grade, 2 the clothes' own swing, 3 a gust of wind
+                                              # T he walks the path himself, 1 the grade, 2 the clothes' own swing, 3 a gust of wind,
+                                              # Q and E, held, turn the hour back and on
 godot --path godot res://hero_studio.tscn     # him alone
 godot --path godot res://hero_rim.tscn        # the land alone, with a flying camera
 godot --path godot res://walk.tscn -- --third-person --hero-pc      # him in any Krator world, in place of the walker's figure
@@ -66,7 +67,7 @@ character. Tried on the man at three builds, about 1.45 m, 1.65 m and 2 m tall; 
 `godot --headless --path godot --script res://tests/hero/hero_char_test.gd` : feet that hold, on the flat, on slopes and on rough ground;
 joints that never jump; starts, stops and turns. `.../hero_stand_in_test.gd` : the same in a physics world, with a ramp, a kerb, a moved
 origin and a saddle. `.../hero_gait_test.gd` : Krator's own figure moving so, at three builds. `.../hero_walk_test.gd` : the scene as it is
-played, by its keys.
+played, by its keys. `tests/hero/hero_perf.gd`, run with a window on a real card, times the whole and what each part of it saves.
 
 ### What he is not yet
 
@@ -116,16 +117,20 @@ drawn in a little so that it does not darken the lit side.
 `height_at`, which includes the relief of the path's stones as the finest ring draws it.
 
 **Switches** (after `--`): `--no-grade --no-hero-ground --no-grass --no-rocks --no-plants --no-far --no-wall`,
-`--hour= --day= --cover= --tier= --haze= --clouds=heaps|layers|volumes|off --debug=1|2|3` (colour, normal, masks), and trial
-values `--light=name:value,... --grade=... --set=...` (`--set` is the sky shader's own; with `--no-hero-ground` a sky alone
-takes some 5 seconds a frame even without a graphics card).
+`--hour= --day= --cover= --tier= --aa=smaa|fxaa|none --haze= --clouds=heaps|layers|volumes|off --debug=1|2|3` (colour, normal,
+masks), and trial values `--light=name:value,... --look=... --grade=... --set=...` (`--look` changes the tier's own settings, `--set`
+is the sky shader's own; with `--no-hero-ground` a sky alone takes some 5 seconds a frame even without a graphics card).
 `hero_light.gd` options worth knowing: `shadow_near` (5: metres the sharpest shadow map covers), `shadow_steps`, `shadow_max`
-(400), `sun` (strength), `ambient`, `air_sun`, `air_away`, `sun_size`.
+(400), `sun` (strength), `ambient`, `air_sun`, `air_away`, `sun_size`, `night` and `ring` (the light of the Giant and its ring on the
+shade at night and in an eclipse).
+
+**Edges.** SMAA runs over the tier's MSAA. MSAA averages before the tone curve, so hair, straw and a lit fold against a dark one still
+step; SMAA mends those and leaves the blades alone.
 
 A shot in a batch is `{"eye": [x, y, z], "at": [x, y, z], "fov": 50, "out": "/abs/path.png"}`; a height written as a text
 (`"+1.7"`) is that much over the ground. It may carry `"light"`, `"grade"`, `"sky"` and `"env"` values, which stay for the shots
-after it, and `"off": ["grade", "grass", "rocks", "plants", "wall", "far"]` for that picture alone. Each prints its draws and
-triangles and what the grade's meter read.
+after it, `"hour"` and `"cover"` likewise (with 26 `"frames"` or more, so that the new sky is read), and `"off": ["grade", "grass",
+"rocks", "plants", "wall", "far"]` for that picture alone. Each prints its draws and triangles and what the grade's meter read.
 
 **Texture memory.** The pictures are compressed (BC7) when they are first loaded, and kept in the cook folder (`KRATOR_COOK_DIR`);
 that first load took 70 s on two slow cores here, the next one 4 s for the whole scene, from the kept files (163 MB). It takes
@@ -165,11 +170,19 @@ Heights: Krator's own scale model. Everything else (land, strata, grass, needles
 
 ### What the land is not yet
 
-- **670 m of cliff in close detail**, along one path, at one hour (a quarter past five) and in one weather. Other hours and other skies
-  run, but nobody has looked at them.
+- **670 m of cliff in close detail**, along one path, tuned at one hour (a quarter past five) and in one weather. One view each has been
+  looked at for 7:00, midday, dusk, the daily eclipse, night and a sky full of clouds: they hold together, and none has been tuned. The
+  sky has no rain, no snow and no true overcast here.
+- **It is not dressed as the region is.** Today this rim is a green meadow under giant trees in blossom
+  (`openworld/xanadu-oidong-highrift`). The slice is dry grassland with pines and shrubs, after the game it was measured against. None of
+  the region's own plants are in it.
 - Seen from a distance it has soft spots: the lip north of the path's end is bare of blocks and looks brushed; the wall's top 20 m shows pale
-  vertical smears from 100 to 300 m; the plateau past a kilometre is soft; the beds of the southern escarpment are too even.
-- **Not timed.** The follow camera draws 3.8 million triangles and 1.3 million more for shadows, the worst of 24 views along the path 5.2
+  vertical smears from 100 to 300 m; the plateau past a kilometre is soft; the beds of the southern escarpment are too even; from above, the
+  gaps where blocks have fallen from the wall are too square.
+- **Not timed** (`tests/hero/hero_perf.gd` will). Of the land alone, the camera behind him at point 150 of the path draws 3.8 million
+  triangles and 1.3 million more for shadows; with him in it, where he starts, at least 5.2 and 2.8; the worst of 24 views along the path 5.2
   million. The land is some 17,000 nodes, which is the first thing to look at on a real machine; the second is what the pixel does for the
   far tussocks, the rift's trees and the river.
+- At 1920x1080 the last column of pixels came out too dark here, in software: the engine's own ambient occlusion does it (`"env":
+  {"ssao_enabled": false}` clears it, full-size occlusion does not, and at 1280 wide it is not there). Look for it on a real card.
 - Only stills and one short clip have been judged: how levels of detail change under a walker, and the wind, want an eye on a real screen.

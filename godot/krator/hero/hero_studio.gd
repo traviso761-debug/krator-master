@@ -7,7 +7,7 @@ extends Node3D
 # Switches: --no-grade, --no-sway, --engine-light (the shaders' other half: the engine's ambient and fog), --debug=1|2|3,
 # --set=name:value,... (any setting of his shaders, for trials),
 # --hour=17.25, --cover=0.5, --clouds=layers, --sun-size=0.45 (degrees across: how soft shadows are), --no-shadow,
-# --slope=0.3 (the floor climbs so much a metre along +z), --shadow-near=5 (metres the sharpest shadow map covers; 0: the look tier's own), --shadow-q=4, --smaa
+# --slope=0.3 (the floor climbs so much a metre along +z), --shadow-near=5 (metres the sharpest shadow map covers; 0: the look tier's own), --shadow-q=4, --aa=smaa|fxaa|none
 
 const HeroChar := preload("res://krator/hero/hero_char.gd")
 const HeroLight := preload("res://krator/hero/hero_light.gd")
@@ -40,7 +40,7 @@ func _ready() -> void:
 	cam.far = 60000.0
 	add_child(cam)
 	cam.make_current()
-	light = HeroLight.setup(self, {"hour": float(_arg("hour", 17.25)), "cover": float(_arg("cover", 0.5)), "clouds": str(_arg("clouds", "layers")), "base_y": 0.0, "grade": _arg("no-grade") == null, "sun_size": float(_arg("sun-size", 0.45))})
+	light = HeroLight.setup(self, {"aa": str(_arg("aa", "smaa")), "hour": float(_arg("hour", 17.25)), "cover": float(_arg("cover", 0.5)), "clouds": str(_arg("clouds", "layers")), "base_y": 0.0, "grade": _arg("no-grade") == null, "sun_size": float(_arg("sun-size", 0.45))})
 	var sun: DirectionalLight3D = light["sun"]
 	sun.shadow_enabled = _arg("no-shadow") == null
 	var near := float(_arg("shadow-near", 5.0))
@@ -51,8 +51,6 @@ func _ready() -> void:
 		sun.directional_shadow_split_3 = 9.0 * near / sun.directional_shadow_max_distance
 	sun.directional_shadow_pancake_size = float(_arg("pancake", sun.directional_shadow_pancake_size))
 	RenderingServer.directional_soft_shadow_filter_set_quality(int(_arg("shadow-q", RenderingServer.SHADOW_QUALITY_SOFT_HIGH)))      # medium leaves white dots where the caster is close
-	if _arg("smaa") != null:
-		get_viewport().screen_space_aa = Viewport.SCREEN_SPACE_AA_SMAA
 	var s := Shader.new()
 	s.code = FLOOR
 	var m := ShaderMaterial.new()
