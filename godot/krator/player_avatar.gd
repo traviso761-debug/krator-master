@@ -1912,6 +1912,47 @@ class WalkerAvatarRig extends Node3D:
 	var current_yaw: float = 0.0
 	var current_clip: String = "idle"
 	var _yaw_initialized: bool = false
+	var hero: Node3D = null            # --hero-pc: krator/hero/hero_stand_in.gd stands where the figure would (the figure stays, hidden)
+	var _hero_asked: int = -1
+
+	# the hero, made on first use; null when nobody asked for him or he cannot be built (then the figure is shown as ever)
+	func _hero_here() -> Node3D:
+		if _hero_asked < 0:
+			_hero_asked = 0
+			if ("--hero-pc" in OS.get_cmdline_user_args() or "--hero-pc" in OS.get_cmdline_args() or OS.get_environment("KRATOR_HERO_PC") == "1") and FileAccess.file_exists("res://data/hero/char/hero.bin"):
+				var h: Node3D = (load("res://krator/hero/hero_stand_in.gd") as GDScript).new()
+				add_child(h)
+				if bool(h.call("setup", get_parent())):
+					hero = h
+					_hero_asked = 1
+				else:
+					h.queue_free()
+		return hero
+
+	func _show_hero(on: bool) -> void:
+		if hero != null:
+			hero.visible = on
+		if fig != null and is_instance_valid(fig):
+			fig.visible = not on
+
+	func _sync_hero(dt: float, vel: Vector3, cam_yaw_rad: float) -> void:
+		visible = not _hidden_for_portrait()
+		_show_hero(true)
+		if fallback_mesh != null and is_instance_valid(fallback_mesh):
+			fallback_mesh.visible = false
+		if not _yaw_initialized:
+			current_yaw = wrapf(cam_yaw_rad + PI, -PI, PI)
+			_yaw_initialized = true
+		if Vector2(vel.x, vel.z).length() >= 0.25:
+			current_yaw = atan2(vel.x, vel.z)      # he turns to it on a spring of his own
+		hero.call("sync", dt, global_position, vel, current_yaw)
+		current_clip = "hero"
+
+	func _hidden_for_portrait() -> bool:
+		if is_inside_tree() and get_tree() != null and get_tree().root != null:
+			var talk_hud := get_tree().root.find_child("NpcTalkHUD", true, false)
+			return talk_hud != null and bool(talk_hud.get("_walker_hidden_for_portrait"))
+		return false
 
 	func reload_from_active_preset() -> void:
 		var api: Script = _api if _api != null else load("res://krator/player_avatar.gd")
@@ -1961,6 +2002,10 @@ class WalkerAvatarRig extends Node3D:
 		position = Vector3(0.0, foot_offset_y, 0.0)
 		var should_show := is_walk_mode and (not is_first_person)
 
+		if should_show and _hero_here() != null:
+			_sync_hero(dt, world_horiz_vel, cam_yaw_rad)
+			return
+
 		if fig == null or not is_instance_valid(fig):
 			visible = false
 			if fallback_mesh != null and is_instance_valid(fallback_mesh):
@@ -1975,12 +2020,7 @@ class WalkerAvatarRig extends Node3D:
 			_yaw_initialized = false
 			return
 
-		var portrait_hid := false
-		if is_inside_tree() and get_tree() != null and get_tree().root != null:
-			var talk_hud := get_tree().root.find_child("NpcTalkHUD", true, false)
-			if talk_hud != null and bool(talk_hud.get("_walker_hidden_for_portrait")):
-				portrait_hid = true
-		visible = not portrait_hid
+		visible = not _hidden_for_portrait()
 
 		var h_spd := Vector2(world_horiz_vel.x, world_horiz_vel.z).length()
 		if not _yaw_initialized:
@@ -2026,6 +2066,7 @@ class WalkerAvatarRig extends Node3D:
 		beast_pitch_rad: float = 0.0,
 		beast_bank_rad: float = 0.0
 	) -> void:
+		_show_hero(false)                  # he has no seat of his own yet: the figure rides
 		if fig == null or not is_instance_valid(fig):
 			visible = false
 			return

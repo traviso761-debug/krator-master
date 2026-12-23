@@ -22,7 +22,7 @@ const LEATHER := preload("res://shaders/hero/hero_leather.gdshader")
 # what each garment is made of (colours sRGB)
 const STUFF := {
 	"braccae": {"kind": 1, "weave": "wool", "weave_m": 0.15, "weave_k": 0.45, "dye": Color("4f5964"), "faded": Color("7b858f"), "sheen": Vector3(0.010, 0.011, 0.013), "sheen_r": 0.40, "wrap": 0.09, "thin": 0.0, "wave": 0.042, "wave_k": 0.20, "gate": Vector2(0.07, 0.36), "dusty": 0.75},
-	"tunica": {"kind": 0, "weave": "wool", "weave_m": 0.14, "weave_k": 0.42, "dye": Color("3f6459"), "faded": Color("6f8f82"), "sheen": Vector3(0.015, 0.018, 0.016), "sheen_r": 0.42, "wrap": 0.12, "thin": 0.045, "thin_col": Vector3(0.75, 1.0, 0.55), "wave": 0.040, "wave_k": 0.13, "gate": Vector2(0.20, 0.60), "dusty": 0.45},
+	"tunica": {"kind": 0, "weave": "wool", "weave_m": 0.14, "weave_k": 0.42, "dye": Color("4a685f"), "faded": Color("7a958a"), "sheen": Vector3(0.015, 0.018, 0.016), "sheen_r": 0.42, "wrap": 0.12, "thin": 0.045, "thin_col": Vector3(0.75, 1.0, 0.55), "wave": 0.040, "wave_k": 0.13, "gate": Vector2(0.20, 0.60), "dusty": 0.45},
 	"focale": {"kind": 2, "weave": "felt", "weave_m": 0.16, "weave_k": 0.45, "dye": Color("b5541c"), "faded": Color("cd8447"), "sheen": Vector3(0.026, 0.017, 0.010), "sheen_r": 0.45, "wrap": 0.16, "thin": 0.07, "thin_col": Vector3(1.0, 0.36, 0.08), "wave": 0.028, "wave_k": 0.13, "dusty": 0.0},
 	"lacinia": {"kind": 3, "weave": "felt", "weave_m": 0.16, "weave_k": 0.45, "dye": Color("b5541c"), "faded": Color("cd8447"), "sheen": Vector3(0.026, 0.017, 0.010), "sheen_r": 0.45, "wrap": 0.16, "thin": 0.08, "thin_col": Vector3(1.0, 0.36, 0.08), "wave": 0.028, "wave_k": 0.12, "dusty": 0.0},
 }
@@ -67,6 +67,9 @@ var _yaw := 0.0
 var _tex := {}
 var _weave: RefCounted
 var _rows := PackedVector4Array()
+var _tail := {}                            # the scarf's loose end: its top and hem, how each shape moves them
+var _flutter := 0.0
+var _wave_at := Vector2.ZERO
 
 
 func build(opts := {}) -> bool:
@@ -320,6 +323,24 @@ func _make_cloth(p: RefCounted, n: String, land: bool) -> void:
 	g.amt.resize(g.k)
 	g.swing = SWING[n]
 	garments.append(g)
+	if n == "lacinia":
+		var mean: PackedFloat32Array = p.floats(n + ".mean")
+		var sh: PackedByteArray = p.raw(n + ".shapes")
+		var hi := 0
+		var lo := 0
+		for i in int(h["n"]):
+			if mean[i * 12 + 1] > mean[hi * 12 + 1]:
+				hi = i
+			if mean[i * 12 + 1] < mean[lo * 12 + 1]:
+				lo = i
+		var moves := []
+		for i: int in [hi, lo]:
+			var t := PackedVector3Array()
+			for k in g.k:
+				var at := (i * g.k + k) * 24
+				t.append(Vector3(sh.decode_half(at), sh.decode_half(at + 2), sh.decode_half(at + 4)))
+			moves.append(t)
+		_tail = {"g": g, "top": Vector3(mean[hi * 12], mean[hi * 12 + 1], mean[hi * 12 + 2]), "hem": Vector3(mean[lo * 12], mean[lo * 12 + 1], mean[lo * 12 + 2]), "shapes": moves}
 
 
 # -------------------------------------------------------------------------------------------------------------- driving
@@ -397,4 +418,28 @@ func _cloth(dt: float, velocity: Vector3) -> void:
 				a = clampf(a + o, g.lo[k] - room, g.hi[k] + room)
 			g.amt[k] = a
 		amounts.append(g.amt)
-	_weave.run(_rows, amounts)
+	_weave.run(_rows, amounts, _ripple(dt, rel))
+
+
+# the scarf's loose end in the wind he meets: how far it swings and how fast the wave runs, for cloth_pose.gdshaderinc. rel: the air past him, in his frame
+func _ripple(dt: float, rel: Vector3) -> PackedVector4Array:
+	var out := PackedVector4Array()
+	out.resize(8)
+	if _tail.is_empty() or not sway:
+		return out
+	var g: Garment = _tail["g"]
+	var ends: Array[Vector3] = [_tail["top"], _tail["hem"]]
+	for e in 2:
+		var t: PackedVector3Array = _tail["shapes"][e]
+		for k in g.k:
+			ends[e] += t[k] * g.amt[k]
+	var way := ends[1] - ends[0]
+	var pace := rel.length()
+	_flutter = _flutter + (pace - _flutter) * (1.0 - exp(-dt / 0.25))
+	var hz := 0.7 + 0.8 * minf(_flutter, 5.0)
+	_wave_at = Vector2(fposmod(_wave_at.x + dt * hz * 0.62, 1.0), fposmod(_wave_at.y + dt * hz, 1.0))
+	var full := smoothstep(0.5, 3.2, _flutter) * (0.75 + 0.35 * Motion._wave(_t * 1.3, 4.0))
+	out[0] = Vector4(0.034 * full + 1e-6, 0.050 * full, 4.6, _wave_at.x * TAU)
+	out[1] = Vector4(_tail["top"].y, 1.0 / maxf(0.1, _tail["top"].y - _tail["hem"].y), 7.2, _wave_at.y * TAU)
+	out[2] = Vector4(0.0, way.z, -way.y, 0.0).normalized()
+	return out

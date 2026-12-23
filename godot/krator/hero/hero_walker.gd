@@ -17,9 +17,10 @@ var camera: Camera3D
 var path := PackedVector3Array()
 var velocity := Vector3.ZERO
 var facing := 0.0
-var back := 3.6                            # metres from the camera to him
+var back := 4.2                            # metres from the camera to him
 var side := 0.42                           # and how far he stands off the middle of the picture
-var look := Vector2(PI, -0.10)             # the camera's yaw and pitch, radians
+var look := Vector2(PI, -0.12)             # the camera's yaw and pitch, radians
+var dust: Node3D                           # hero_dust.gd, if there is to be any
 var step_done := Callable()                # called with his feet after each step (the ground bends its grass there)
 var _height := Callable()
 var _normal := Callable()
@@ -111,6 +112,8 @@ func go(dt: float, want: Vector3) -> void:
 	hero.position.z = p.z
 	hero.position.y = _y.to(_height.call(p.x, p.z), 5.0, 1.0, dt)      # his middle rides over stones; his feet find them
 	hero.drive(dt, velocity, was + (yaw - was))
+	if dust != null:
+		dust.step(dt, hero)
 	if step_done.is_valid():
 		step_done.call(hero.position)
 

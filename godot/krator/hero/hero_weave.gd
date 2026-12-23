@@ -70,15 +70,16 @@ func _uniform(type: int, at: int, id: RID) -> RDUniform:
 	return u
 
 
-# rows: three a bone, rest to posed; amounts: an array a garment, in the order they were added
-func run(rows: PackedVector4Array, amounts: Array[PackedFloat32Array]) -> void:
+# rows: three a bone, rest to posed; amounts: an array a garment, in the order they were added; tail: the scarf's ripple (hero_char.gd _ripple)
+func run(rows: PackedVector4Array, amounts: Array[PackedFloat32Array], tail: PackedVector4Array) -> void:
 	if not works:
 		return
 	var frames: Array[PackedByteArray] = []
 	for a in amounts:
 		var b := rows.to_byte_array()
 		b.append_array(a.to_byte_array())
-		b.resize((66 + 24 + 8) * 16)
+		b.resize((66 + 24) * 16)
+		b.append_array(tail.to_byte_array())
 		frames.append(b)
 	RenderingServer.call_on_render_thread(_run.bind(frames))
 	for g in _parts:                       # the texture exists once the render thread has made it

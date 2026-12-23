@@ -7,9 +7,10 @@ extends "res://krator/hero/hero_rim.gd"
 #        {"point": 178, "round": false, "pace": 1.4, "secs": 3, "wind": [x,y,z], "gaze": [yaw,pitch], "fov": 40, "out": "abs.png"}
 #        and the camera: "eye" and "at" as in hero_rim; with "own": true they are his (+z the way he faces, +x his left, y from his
 #        feet); with "behind": [yaw, pitch, metres, aside] the player's camera. "reel": n takes n frames 1/30 s apart, out_0000.png on
-# Switches: hero_rim's, and --no-hero, --at=178 (where on the path he begins), --auto (he sets off by himself)
+# Switches: hero_rim's, and --no-hero, --at=178 (where on the path he begins), --auto (he sets off by himself), --no-dust
 
 const HeroWalker := preload("res://krator/hero/hero_walker.gd")
+const HeroDust := preload("res://krator/hero/hero_dust.gd")
 
 var walker: Node3D
 var auto := false
@@ -31,6 +32,12 @@ func _ready() -> void:
 		HeroLight.bind(m, light)
 		m.set_shader_parameter("debug_view", float(_arg("debug", 0.0)))
 	walker.step_done = func(feet: Vector3) -> void: ground.set_walker(feet)
+	if _arg("no-dust") == null:
+		walker.dust = HeroDust.new()
+		walker.dust.name = "Dust"
+		add_child(walker.dust)
+		walker.dust.setup(func(x: float, z: float) -> float: return ground.cover_at("path", x, z) + 0.5 * ground.cover_at("bare", x, z))
+		HeroLight.bind(walker.dust.material, light)
 	walker.hero.sway = _arg("no-sway") == null
 	auto = _arg("auto") != null
 	walker.place(int(_arg("at", 178)), 0.0)
@@ -98,6 +105,8 @@ func _place(s: Dictionary) -> void:
 func _walk(steps: int, s: Dictionary) -> void:
 	for i in steps:
 		walker.stroll(1.0 / 60.0, float(s.get("pace", 0.0)))
+		if s.has("behind") and s.has("reel"):                # the player's camera keeps up with him, on its springs
+			_place(s)
 
 
 func _shoot() -> void:
@@ -133,7 +142,8 @@ func _shoot() -> void:
 		for k in maxi(n, 1):
 			if n > 0:
 				_walk(2, s)
-				_place(s)
+				if not s.has("behind"):
+					_place(s)
 			for f in (2 if k == 0 else 1):
 				await get_tree().process_frame
 			await RenderingServer.frame_post_draw

@@ -8,7 +8,7 @@ layout(set = 0, binding = 0, std430) restrict readonly buffer Mean { vec4 mean_[
 layout(set = 0, binding = 1, std430) restrict readonly buffer Shapes { uint half_[]; };   // a point, a shape, the same three, as half floats
 layout(set = 0, binding = 2, std430) restrict readonly buffer Skins { vec4 skin_[]; };    // three a point: bones 0-3; bones 4, 5 and weights 0, 1; weights 2-5
 layout(set = 0, binding = 3, std430) restrict readonly buffer Edges { uvec2 edge_[]; };
-layout(set = 0, binding = 4, std430) restrict readonly buffer Frame { vec4 rows[66]; vec4 amt[24]; vec4 legs[8]; };
+layout(set = 0, binding = 4, std430) restrict readonly buffer Frame { vec4 rows[66]; vec4 amt[24]; vec4 tail[8]; };
 layout(set = 0, binding = 5, rgba32f) uniform restrict image2D posed;                     // two texels a point: place and openness; normal (octahedral) and squeeze
 layout(push_constant, std430) uniform Params { uint points; uint edges; uint shapes; uint wide; uint stage; uint kind; float slack; float spare; };
 
@@ -18,8 +18,13 @@ vec3 unpack(vec2 e) { vec3 n = vec3(e, 1.0 - abs(e.x) - abs(e.y)); if (n.z < 0.0
 vec4 halves(uint o) { return vec4(unpackHalf2x16(half_[o]), unpackHalf2x16(half_[o + 1u])); }
 
 void woven(uint i) {
-	vec4 p = mean_[i * 3u], a = mean_[i * 3u + 1u], b = mean_[i * 3u + 2u]; float rest = p.y; uint o = i * shapes * 6u;
+	vec4 p = mean_[i * 3u], a = mean_[i * 3u + 1u], b = mean_[i * 3u + 2u]; float rest = p.y; vec2 fall = vec2(a.y, b.y); uint o = i * shapes * 6u;
 	for (uint k = 0u; k < shapes; k++, o += 6u) { float t = amt[k >> 2u][k & 3u]; p += halves(o) * t; a += halves(o + 2u) * t; b += halves(o + 4u) * t; }
+	if (kind == 3u && tail[0].x > 0.0) {            // the scarf's loose end ripples in the air that goes by, more toward its hem: a wave that runs down it, side to side and up and down
+		float s = clamp((tail[1].x - rest) * tail[1].y, 0.0, 1.2), q = sqrt(s), u = tail[0].z * s - tail[0].w, w = tail[1].z * s - tail[1].w;
+		vec3 across = vec3(tail[0].x, 0.0, 0.0), flap = tail[2].xyz * tail[0].y; p.xyz += (across * sin(u) + flap * sin(w)) * s * q;
+		vec3 d = (across * (1.5 * q * sin(u) + s * q * tail[0].z * cos(u)) + flap * (1.5 * q * sin(w) + s * q * tail[1].z * cos(w))) * -tail[1].y; a.xyz += d * fall.x; b.xyz += d * fall.y;
+	}
 	vec4 j = skin_[i * 3u], u = skin_[i * 3u + 1u], v = skin_[i * 3u + 2u]; vec4 r0 = vec4(0.0), r1 = vec4(0.0), r2 = vec4(0.0);
 	int J[6] = int[](int(j.x), int(j.y), int(j.z), int(j.w), int(u.x), int(u.y)); float W[6] = float[](u.z, u.w, v.x, v.y, v.z, v.w);
 	for (int k = 0; k < 6; k++) { int c = J[k] * 3; r0 += rows[c] * W[k]; r1 += rows[c + 1] * W[k]; r2 += rows[c + 2] * W[k]; }

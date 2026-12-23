@@ -77,6 +77,7 @@ var blink := 0.0
 var ground: Callable = func(_x: float, _z: float) -> float: return 0.0          # in his frame: height at x, z
 var slope: Callable = func(_x: float, _z: float) -> Vector3: return Vector3.UP
 var plant := true
+var grip := true                               # off: the feet follow the ground's height, but none is held (faster than legs can go)
 var alive := true
 var look_at := Vector2.ZERO                    # where he wants to look: yaw, pitch from straight ahead (radians)
 
@@ -110,6 +111,8 @@ var _gait := 0.0                               # the pace his gait has caught up
 var _share := {}                               # how much of each clip is in him now: follows what his pace asks for
 var stride := 1.0                              # his steps against the captured ones: what the beat does not make up
 var _tilt := [Vector3.UP, Vector3.UP]
+var _over := [Vector3.ZERO, Vector3.ZERO]      # the ground under each foot last frame, in the world
+var _ledge := [0.0, 0.0]                       # how far a foot in the air still is from it, after an edge
 var _t := 0.0
 var _breath := 0.0
 var _blink_in := 2.0
@@ -396,7 +399,7 @@ func _feet(dt: float, node: Transform3D) -> void:
 				var sn := sin(PI * float(_step[s]))
 				up = 0.045 * sn * sn * clampf(maxf(Vector2(_from[s].x, _from[s].z).length() / 0.12, absf(_from[s].y) / 0.5), 0.35, 1.0)
 		if _step[s] < 0.0:
-			if contact[s] > 0.55:
+			if contact[s] > 0.55 and grip:
 				if not _held[s]:
 					_held[s] = true
 					_lock[s] = node * (pin + _off[s])
@@ -431,6 +434,23 @@ func _feet(dt: float, node: Transform3D) -> void:
 		var ang := Vector3.UP.angle_to(_tilt[s])
 		lay[s] = Quaternion.IDENTITY.slerp(Quaternion(Vector3.UP, _tilt[s]), lerpf(0.35, 1.0, firm) * (minf(ang, 0.62) / ang if ang > 1e-4 else 0.0)) * Quaternion(Vector3.UP, _spin[s])
 		p.y = ground.call(p.x, p.z)
+		# in the air, a kerb or a stair ahead lifts it before it gets there, and no edge moves it all at once
+		if dt > 0.0 and not _held[s]:
+			var ax := _vel.x * 0.12
+			var az := _vel.z * 0.12
+			var edge: float = float(ground.call(p.x + ax, p.z + az)) - p.y + (n.x * ax + n.z * az) / maxf(n.y, 0.3)
+			if edge > 0.03:
+				p.y += minf(edge, 0.35)
+		var under := node * p
+		if dt > 0.0 and _started and not _held[s]:
+			var went: Vector3 = under - (_over[s] as Vector3)
+			var wn := node.basis * n
+			var jump := went.y + (wn.x * went.x + wn.z * went.z) / maxf(wn.y, 0.3)
+			if absf(jump) > 0.02:
+				_ledge[s] = clampf(float(_ledge[s]) - jump, -0.5, 0.5)
+		_over[s] = under
+		_ledge[s] = float(_ledge[s]) * exp(-dt / (0.025 if _held[s] else 0.055))
+		p.y += float(_ledge[s])
 		# a capture may hold its standing foot a little over the ground, or press the toes into it: he does neither
 		p += (Vector3.UP * 0.35 + (_tilt[s] as Vector3) * 0.65) * (maxf(pin.y, -0.004) - maxf(pin.y, 0.0) * firm + up)
 		at[s] = p + lay[s] * (bs - pin)
@@ -475,10 +495,18 @@ func settle() -> void:
 	_off = [Vector3.ZERO, Vector3.ZERO]
 	_spin = [0.0, 0.0]
 	_raised = [0.0, 0.0]
+	_ledge = [0.0, 0.0]
 	for s in 2:
 		_let_go(s)
 	_sink = Spring.new()
 	_drop = Spring.new()
+
+
+# the world was moved by d under him, or he in it: what he stands on goes along
+func shift(d: Vector3) -> void:
+	for s in 2:
+		_lock[s] += d
+		_over[s] += d
 
 
 func _let_go(s: int) -> void:                  # from here the foot comes back to where the pose has it
