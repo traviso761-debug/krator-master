@@ -186,7 +186,7 @@ water and Ricochet alone grows boreal trees.
     maars, the Loom has both walls (now cut level across the slot, 180 m each side). Where a cut met a lake box the kept
     ground stood as a stepped one-cell cliff (siphon-breach, polynya): the kept heights now fall out of the box at a talus
     slope (`sb_landforms.gd`, a chamfer pass). Still open: a flat grey sheet hanging in the sky over the terraces maar
-    in `lf_terraces_hero_14.png`, not under the station's look (the hang check passes).
+    in `lf_terraces_hero_14.png`, not under the station's look (the hang check passes). See issue 16.
 13. Ricochet's crags and scree (`RICOCHET_ROCKS`), done 2026-12-22. The weights changed nothing (31 outcrops with them,
     31 without): the planner already tries every slot, and the outcrop gate (a crest convex by 0.8 m over 12 m) refused
     most of Ricochet's smooth crests. `place_k`'s density now eases that gate in proportion (`krock_scatter.gd`, only
@@ -230,6 +230,40 @@ water and Ricochet alone grows boreal trees.
       The lake now lies just under a dry floor: a crater lake that follows the floor would need a shaped water sheet.
     - Open: the Siphon Pits' cloud decks still hide most floors from the air (Polynya, Pit Floor); the grey diamond sheet
       in the sky over Terraces and Siphon Breach (issue 12) is still there.
+      Both taken up in issue 16.
+16. **The maars' fog by the hour, and the grey sheets in the sky** (the owner, 2026-12-23: "can we make the cloud vary with
+    time of day according to realistic physics"). Done:
+    - `se_basins/sb_inversion_fog.gd`: radiation fog as a cold-air pool's heat budget. Its deficit D (J/m2) is integrated
+      over the 48 h before the hour from the sky model's own sun (`sky_state`: altitude and eclipse) and cloud cover:
+      night longwave loss 22 W/m2 (cut 75% under full overcast), the sun's sensible heating 30% of its flux, the fog's
+      albedo shading the floor once it forms. Fog forms past a dew deficit and fills to the pool's depth; the lid rises
+      with the pool. Earth-like tuning: forming 21-22 h, full by midnight, densest at dawn, burnt off late morning, clear
+      afternoons; an overcast night leaves little. `sb_sites.gd tick_fog` drives every deck from it each 0.02 h of game
+      time (lid height, sea opacity, fog volume density); the builder is unchanged.
+    - Each deck's sea is cut to the hollow that pools it (`_fit_sea`: the ground at 0.7 of its half-width within 28 m of the
+      full pool's lid on 14 of 16 bearings); a deck over no hollow (arete's, on a ridge of the open world's ground) is
+      hidden: it pools nothing. Arete's 6.2 km sheet had hung 144 m in the air past its page (found by `tests/sb_sky_probe.gd`).
+    - Bake lakes over dug ground: the landforms and relief cut up to 190 m under some bake lakes (`se_lake_-13_-4_*`,
+      level 44 m), and their 72 m rows hung stepped in the air. A lake now stands no higher than its lowest outlet:
+      `se_basins_open.gd _dry_dug_lakes` takes the shore 12 m past each row's ends, lowers the lake to that shore's 10th
+      percentile, and marks it dry (`_dry_ids`, so the stream draws a stub) when no row's middle lies under the new level.
+      133 rows lowered, 44 of them dry. (The family key the region judges lakes by lumps a whole SE tile column, so its
+      no-basin rule never fired here.)
+    - The grey diamond over Terraces and Siphon Breach (issue 12): `se.lake.-11.-8.0`, drawn as one 15 x 74 km sheet at
+      1,074 m, 1 km over Terraces. The shared lake index keys a lake by its id's first three parts (`xd.lake.<k>`); this
+      bake names rows `se.lake.<tile i>.<tile j>.<n>`, so the key lumped a whole column of tiles, every lake at its own
+      level, into one sheet at its first row's level. `sb_region_ground.gd _sheet_index` (SE only) keys a lake by tile and
+      level; a group over 4 km is drawn by rows. Found by `tests/sb_sky_probe.gd -- --start=terraces` (it had started at
+      the pit floor, where the sheet was not streamed).  `--no-horizon` had ruled out the horizon march.
+    - From the air the arid basin read "nubby" (the owner): the shared ground shader's far forest drew a canopy of crowns
+      on every slope under the tree line, rain or not. Under `sbv_on` (the SE only) the woods now need water: Koppen's
+      dry line P = 20 T + 140 mm, none under 1.3 times it, full past twice it; Ricochet's wet boreal craters keep theirs.
+      The woolly siphon left the open-ground flora tables (the Siphon Pits, the Loom): siphons grow in the pits only.
+    - Tested: fog by the hour (dense at 06:30, gone at 13:00, forming at 23:00, an overcast dawn under half), no sea hangs
+      past its station (with the builder's whole span as negative), no lake row hangs over dug ground (with the bake's rows
+      as negative), each lake sheet one lake (the three-part key's mixed families as negative). Shots 21-27.
+    - Open: the fog at 09:00 is still full (Krator's sun climbs slower than the tuning's); the decks still need the
+      environment sync of issue 7 to colour the region's own fog.
 11. Load time on this machine (15 GB, mostly paged out): the stations build in 20 s, but the first view's ground and plants
     took 2 to 13 minutes to settle while other sessions held the memory.
 
