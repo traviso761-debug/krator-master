@@ -388,7 +388,8 @@ func _checks() -> void:
 			shade == best_n or (shade == -1 and OS.get_cmdline_user_args().has("--no-rock-ao")), "%d of %d" % [shade, best_n])
 	else:
 		ok("a river has rocks to bake", false)
-	# 6: the water over the bed's steps, every river; the negative on the steepest three
+	# 6: the water over the bed's steps, every river; the negative on the steepest ten (three showed it while the beds still
+	# had their stairs: xa_region_ground.gd THE LIPS LET DOWN took most of what the rows are for, 0.7% to 0.4%)
 	var worst_u := 0.0
 	var worst_id := ""
 	var steep: Array = []
@@ -417,7 +418,7 @@ func _checks() -> void:
 	var u_on := 0.0
 	var u_off := 0.0
 	region.set("water_steps", false)
-	for e: Array in steep.slice(0, 3):
+	for e: Array in steep.slice(0, 10):
 		var b2: Array = _build(_river(str(e[1])))
 		if b2[1] != null:
 			u_off += _under(b2[1])
@@ -425,7 +426,7 @@ func _checks() -> void:
 		u_on += float(e[2])
 	region.set("water_steps", true)
 	ok("  negative: without the rows over the steps, more of the steep rivers' water lies under the ground", u_off > u_on * 1.5 + 0.005,
-		"%.1f%% vs %.1f%% (summed over three)" % [100.0 * u_off, 100.0 * u_on])
+		"%.2f%% vs %.2f%% (summed over ten)" % [100.0 * u_off, 100.0 * u_on])
 	# 7: the steep rivers are white where they break, not all over (the lower Sitar's blotches): their slope foam, as the
 	# shader makes it from each vertex's slope (lib/water_kinds wk_flow_foam), white (over 0.3, a rock's pillow) nowhere and
 	# under 0.15 on the mean; negative: the shader's own foam and the slope from row to row, white on over a fifth of them
