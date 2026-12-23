@@ -48,8 +48,11 @@ const APRON = 5.0;
    the ground (a narrower LEDGE_MIN where that does not fit, and where even that does not, a SETBACK: a 1.5 m planter shelf in the
    wall itself); the upper course's back keeps STEP_CLEAR from another row's street
    (it may stand under the next street's downhill edge, as a wall under a road), else the point keeps one course */
+const FLIGHT_RISE = 0.18, FLIGHT_TREAD = 0.28, FLIGHT_LAND = 1.8, FLIGHT_IN = 0.6;   /* xa_theodiga_town.gd's flights */
 const STEP_MIN = 9.0, LEDGE = 4.5, LEDGE_MIN = 3.0, SETBACK = 1.5, STEP_CLEAR = 1.0;
 const BACK_GAP = 1.6, WALL_MAX = 16.0, WALL_MAX_FIXED = 19.0, ROW_CLEAR = 4.0, ROW_DEEP = 21.5, GULLY = 0.5;
+const FLIGHT_AHEAD = 14.0;   /* the window reaches this far past the flights' run: the top is raised to the window's highest after the run is reckoned, and each course's flight rounds up, so the top landing stood past the window's end where the wall climbs again */
+const COURSE_MAX = 12.0;   /* the tallest one course of a bench's wall may stand (the Godot town test's cap) */
 const PODIUM = {civic: 9.5, fixed: 7.0};
 /* the town laid compactly (the owner, 2026-12-17: rows 7-17 had been cut and walled but stood empty, the civic and work buildings
    and the rich houses on the shoulder 200 m above the houses, the only ground gentle enough for their podia). The slope under the
@@ -331,16 +334,31 @@ module.exports = function hillTown(P) {
           for (const i of [j - 1, j, j + 1]) if (i >= 0 && i < B.length) A[i] = Math.max(A[i], need); } } }
     const topAt = i => { const q = B[i], off = hw + A[i] + WALL_T; let top = -1e9;
       for (let t = -1; t <= 1; t += .5) top = Math.max(top, H(q[0] - q[3] * off - q[4] * t, q[1] - q[4] * off + q[3] * t)); return top + .2; };
-    /* where a stair lane crosses the bench Godot runs a flight along the wall's face (xa_theodiga_town.gd build_walls: its point
-       is the bench's nearest the lane within 3 m, its run 0.28 m a 0.18 m rise, centred there): over that run and 2 m past it the
-       verge is held to its deepest, so the wall is straight behind the houses there and the flight climbs in the BACK_GAP behind them */
-    const flightWin = [];
-    for (const w of ways) { if (w.cls !== 'stair') continue; let best = -1, bd = 3;
-      for (let i = 0; i < B.length; i++) for (const p of w.pts) { const d = Math.hypot(B[i][0] - p[0], B[i][1] - p[2]); if (d < bd) { bd = d; best = i; } }
+    /* where a stair lane crosses the bench Godot runs its flights along the wall's face (xa_theodiga_town.gd build_walls: the bake's
+       `flights`, below). The lower flight's foot is in the lane at the wall's foot (FLIGHT_IN back into
+       it) and the flights climb from there in one direction, `dir` (+1 along the bench's points, -1 back, whichever the bench has
+       room for), 0.28 m a 0.18 m rise, a FLIGHT_LAND landing at each head (the owner, 2026-12-21: the stairs were unwalkable, their
+       foot half a flight away behind a house). Over that run, 2 m past its head and 4.5 m back past its foot (the point before the crossing, whose course
+       the window's holds) the verge is held to its deepest, so the wall
+       is straight behind the houses there and the flights climb in the BACK_GAP behind them. The run is the wall's whole height
+       in one flight and two landings (never less than its courses' runs) */
+    const flightWin = [], flights = [];
+    /* the crossing is the bench point whose wall foot (hw + its verge out from the street's line) is in the lane, not the point
+       nearest the lane on the street's line: a lane running slant to the wall meets its foot metres along from where it crosses the
+       street, and the flights' foot there stood behind the houses (2026-12-22). Chosen again once the window's verge is held */
+    const footBest = w => { let best = -1, bd = 2.5;
+      for (let i = 0; i < B.length; i++) { const f = hw + A[i], x = B[i][0] - B[i][3] * f, z = B[i][1] - B[i][4] * f;
+        for (const p of w.pts) { const d = Math.hypot(x - p[0], z - p[2]); if (d < bd) { bd = d; best = i; } } }
+      return best; };
+    for (const w of ways) { if (w.cls !== 'stair') continue; let best = footBest(w);
       if (best <= 0 || best >= B.length - 1) continue;
-      for (let pass = 0; pass < 2; pass++) { const half = Math.ceil((topAt(best) - B[best][2]) / .18) * .28 / 2 + 2, S0 = R.S[best];
-        const idx = B.map((q, i) => i).filter(i => Math.abs(R.S[i] - S0) <= half), m = Math.max(...idx.map(i => A[i])); for (const i of idx) A[i] = m;
-        if (pass) flightWin.push([best, idx]); } }
+      const total = R.S[B.length - 1];
+      const held = new Set();   /* every point either pass held the verge of: their courses are the crossing's too */
+      for (let pass = 0; pass < 2; pass++) { if (pass) { const b2 = footBest(w); if (b2 > 0 && b2 < B.length - 1) best = b2; }
+        const S0 = R.S[best], run = Math.ceil((topAt(best) - B[best][2] + .5) / FLIGHT_RISE) * FLIGHT_TREAD + 2 * FLIGHT_LAND;
+        const dir = S0 + run + 3 < total ? 1 : -1, ahead = run + 2 + FLIGHT_AHEAD, lo = Math.min(S0 - (FLIGHT_IN + 4.5) * dir, S0 + ahead * dir), hi = Math.max(S0 - (FLIGHT_IN + 4.5) * dir, S0 + ahead * dir);
+        const idx = B.map((q, i) => i).filter(i => R.S[i] >= lo && R.S[i] <= hi), m = Math.max(...idx.map(i => A[i])); for (const i of idx) { A[i] = m; held.add(i); }
+        if (pass) { flightWin.push([best, [...held].sort((p, q) => p - q)]); flights.push({i: best, dir, way: w.name}); } } }
     /* the courses: [5] the wall's top (the upper course's, stepped), [7] the ledge's level (the lower course's top; the top where
        there is one course), [8] the upper course's foot from the street's line (0: one course) */
     const groundBack = (q, off) => { let top = -1e9; for (let t = -1; t <= 1; t += .5) top = Math.max(top, H(q[0] - q[3] * off - q[4] * t, q[1] - q[4] * off + q[3] * t)); return top + .2; };
@@ -358,9 +376,20 @@ module.exports = function hillTown(P) {
     /* over a flight's window the courses are held to the crossing's (the flights climb them in a switchback) */
     for (const [i0, idx] of flightWin) { let j0 = i0;   /* (the crossing's, or the nearest stepped point's in the window) */
       if (!(C[i0][2] > 0)) for (const i of idx.slice().sort((p, q) => Math.abs(p - i0) - Math.abs(q - i0))) if (C[i][2] > 0) { j0 = i; break; }
-      const c0 = C[j0].slice(); for (const i of idx) C[i] = c0.slice(); }
+      /* the top the window's highest: held to the crossing's, the top stood 1-2 m under the raw ground behind the wall at the
+         flights' head, metres along the bench, a step past the coping no walker got up (2026-12-22) */
+      /* and up to the next terrace's street where it stands just behind the top (2026-12-23): the rows are about 24 m apart and the
+         top stood 2-4 m under the next street a metre or three behind the coping, a slope no walker climbed off the top landing; the
+         top is raised to that street's deck, as far as COURSE_MAX lets the courses go (the ledge raised to share it) */
+      const c0 = C[j0].slice(); let tup = -1e9;
+      for (const i of idx) { const q = B[i], off = (C[i][2] > 0 ? C[i][2] : hw + A[i]) + WALL_T + 4; const x = q[0] - q[3] * off, z = q[1] - q[4] * off;
+        for (const R2 of rows) { if (R2 === R) continue; for (const q2 of R2.B) if (q2[2] > q[2] + 1 && Math.hypot(q2[0] - x, q2[1] - z) < hw + 6) tup = Math.max(tup, q2[2]); } }
+      const deck0 = Math.min(...idx.map(i => B[i][2])), cap = c0[2] > 0 ? deck0 + 2 * (COURSE_MAX - .1) : deck0 + COURSE_MAX - .1;
+      const tmax = Math.min(Math.max(tup, ...idx.map(i => C[i][0])), Math.max(cap, ...idx.map(i => C[i][0])));
+      const dy = c0[2] > 0 ? Math.max(0, tmax - c0[1] - (COURSE_MAX - .1)) : 0;   /* (the ledge raised so the upper course stays under COURSE_MAX) */
+      for (const i of idx) C[i] = [tmax, c0[2] > 0 ? c0[1] + dy : tmax, c0[2] > 0 ? c0[2] + dy * WALL_BATTER + A[i] - A[j0] : 0]; }   /* (the upper foot as far behind the lower's as at j0: the lower set back where the bench curves) */
     for (let i = 0; i < B.length; i++) B[i].push(C[i][0], A[i], C[i][1], C[i][2]);
-    benches.push({row: R.id, w: ROW_W, apron: APRON, wall_t: WALL_T, batter: WALL_BATTER, pts: B.map(q => q.map(r3))});
+    benches.push({row: R.id, w: ROW_W, apron: APRON, wall_t: WALL_T, batter: WALL_BATTER, flights, pts: B.map(q => q.map(r3))});
   }
   rep.benches = benches.length; rep.wall_max = r3(Math.max(...benches.flatMap(b => b.pts.map(q => q[5] - q[2])))); rep.course_max = r3(Math.max(...benches.flatMap(b => b.pts.map(q => Math.max(q[7] - q[2], q[8] ? q[5] - q[7] : 0))))); rep.stepped = benches.reduce((n, b) => n + b.pts.filter(q => q[8] > 0).length, 0) + ' of ' + benches.reduce((n, b) => n + b.pts.length, 0);
   return {lots: placed, ways, landmarks, benches, report: rep};

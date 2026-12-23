@@ -105,12 +105,13 @@ const CHECKS = {
       if (hit) { n++; if (!first) first = L.id + ' on ' + b.row; break; } } }
     return [n === 0, n + ' in a bench wall' + (first ? ' (' + first + ')' : '')]; },
   /* the benches' cut ground (town-cut.bin), what Godot draws the town on and cuts the region's ground with: the bake's ground
-     (within 2 cm) at every sampled node more than 6 m past a bench's verge (APRON) from its line, and at least a metre under it on each bench's uphill
+     (within 2 cm) at every sampled node more than 6 m past a bench's verge (APRON) from its line (and past the walk along a top, lay_town.js TOP_WALK), and at least a metre under it on each bench's uphill
      half (the cut is there) */
   'the cut ground is the bake\'s but for the benches, cut on each': X => { const M = X.bench_cut; if (!M || !X.cutGrid) return [false, 'no cut ground'];
-    const n = M.n, g = X.cutGrid, x0 = M.cx - M.ghalf, z0 = M.cz - M.ghalf, pts = (X.benches || []).flatMap(b => b.pts), R = 6 + Math.max(0, ...(X.benches || []).map(b => b.apron || 0), ...pts.map(q => q.length > 8 && q[8] > 0 ? q[8] + (q[5] - q[7]) / 8 + 1 : q.length > 6 ? q[6] + (q[5] - q[2]) / 8 + 1 : 0));
-    const bins = new Map(); for (const q of pts) { const k = Math.floor(q[0] / 16) + ',' + Math.floor(q[1] / 16); if (!bins.has(k)) bins.set(k, []); bins.get(k).push(q); }
-    const near = (x, z) => { for (let a = -1; a <= 1; a++) for (let c = -1; c <= 1; c++) for (const q of bins.get((Math.floor(x / 16) + a) + ',' + (Math.floor(z / 16) + c)) || []) if (Math.hypot(q[0] - x, q[1] - z) < R) return true; return false; };
+    const n = M.n, g = X.cutGrid, x0 = M.cx - M.ghalf, z0 = M.cz - M.ghalf, pts = (X.benches || []).flatMap(b => b.pts), R = 6 + (M.top_walk ? M.top_walk.w + 2 : 0) + Math.max(0, ...(X.benches || []).map(b => b.apron || 0), ...pts.map(q => q.length > 8 && q[8] > 0 ? q[8] + (q[5] - q[7]) / 8 + 1 : q.length > 6 ? q[6] + (q[5] - q[2]) / 8 + 1 : 0));
+    const BIN = Math.ceil(R);   /* (the bins as wide as R: at 16 m a node 35 m from the nearest point read as far) */
+    const bins = new Map(); for (const q of pts) { const k = Math.floor(q[0] / BIN) + ',' + Math.floor(q[1] / BIN); if (!bins.has(k)) bins.set(k, []); bins.get(k).push(q); }
+    const near = (x, z) => { for (let a = -1; a <= 1; a++) for (let c = -1; c <= 1; c++) for (const q of bins.get((Math.floor(x / BIN) + a) + ',' + (Math.floor(z / BIN) + c)) || []) if (Math.hypot(q[0] - x, q[1] - z) < R) return true; return false; };
     let far = 0, off = 0, worst = 0;
     for (let j = 3; j < n; j += 17) for (let i = 5; i < n; i += 17) { const x = x0 + i * M.cell, z = z0 + j * M.cell; if (near(x, z)) continue; const h = H(x, z); if (!isFinite(h)) continue;
       far++; const e = Math.abs(g[j * n + i] - h); worst = Math.max(worst, e); if (e > .02) off++; }

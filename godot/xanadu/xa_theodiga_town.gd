@@ -82,7 +82,61 @@ class TownGround:
 		ccell = float(M["cell"])
 		cx0 = float(M["cx"]) - float(M["ghalf"])
 		cz0 = float(M["cz"]) - float(M["ghalf"])
+		# the walker's ground at the walls (lay_town.js town-cut-col.bin): the town's ground body's heights, then the 4 m cells' ceiling
+		var C: Variant = M.get("col", null)
+		if C is Dictionary and FileAccess.file_exists(dir.path_join(str((C as Dictionary)["file"]))):
+			var b := FileAccess.get_file_as_bytes(dir.path_join(str((C as Dictionary)["file"]))).to_float32_array()
+			if b.size() == 2 * n * n:
+				col_body = b.slice(0, n * n)
+				col_low = b.slice(n * n)
+				col_nolow = float((C as Dictionary)["nolow"]) * 0.5
 		return true
+
+	## THE WALKER'S GROUND AT THE WALLS (the owner, 2026-12-21: the stairs between the terraces "are unwalkable"): the open world's
+	## walker stands on 4 m cells (krator/eh_region_ground.gd COL_CELL), so the cell spanning a wall's foot and its top stood as a
+	## slope up to 4 m out over the street and over the flights' feet. The town carries its own body on the cut grid (col_body:
+	## the cut ground near the benches, sunk elsewhere; build_ground_body) and the 4 m cells are held under it (col_low_at, the
+	## ceiling a 4 m node takes: the least of the town's ground about it, less 0.3; INF where the town's body does not cover it)
+	var col_body := PackedFloat32Array()
+	var col_low := PackedFloat32Array()
+	var col_nolow := 5.0e8
+
+	## the ceiling at (x, z) (the dam frame, y over the foot) for a 4 m node of the open world's walker ground; INF where none.
+	## Pure (the region's collision worker calls it)
+	func col_low_at(x: float, z: float) -> float:
+		if col_low.is_empty():
+			return INF
+		var fx := (x - cx0) / ccell
+		var fz := (z - cz0) / ccell
+		var ix := int(floor(fx))
+		var iz := int(floor(fz))
+		if ix < 0 or iz < 0 or ix >= cn - 1 or iz >= cn - 1:
+			return INF
+		var k := iz * cn + ix
+		var a := col_low[k]
+		var b := col_low[k + 1]
+		var c := col_low[k + cn]
+		var d := col_low[k + cn + 1]
+		if a > col_nolow or b > col_nolow or c > col_nolow or d > col_nolow:
+			return INF
+		var tx := fx - ix
+		var tz := fz - iz
+		return lerpf(lerpf(a, b, tx), lerpf(c, d, tx), tz)
+
+	## the town's ground body's height at (x, z) (the dam frame, y over the foot); NAN off its grid or where it is sunk
+	func col_body_at(x: float, z: float) -> float:
+		if col_body.is_empty():
+			return NAN
+		var fx := (x - cx0) / ccell
+		var fz := (z - cz0) / ccell
+		var ix := int(floor(fx))
+		var iz := int(floor(fz))
+		if ix < 0 or iz < 0 or ix >= cn - 1 or iz >= cn - 1:
+			return NAN
+		var k := iz * cn + ix
+		var tx := fx - ix
+		var tz := fz - iz
+		return lerpf(lerpf(col_body[k], col_body[k + 1], tx), lerpf(col_body[k + cn], col_body[k + cn + 1], tx), tz)
 
 	## a wider bake read past this one's edge (the villages': the province's ground at 8 m, godot/tools/theodiga_town_ground.gd
 	## --out province-ground; settlements/theodiga/world/lay_villages.js reads the two the same way)
@@ -267,9 +321,79 @@ const BUTTRESS_EVERY := 9.0     # metres of wall between counterforts
 const BUTTRESS_W := 1.1          # along the wall
 const BUTTRESS_OUT := 0.8        # out from the face at its foot (a house's back stands BACK_GAP 1.6 m from it)
 const SHELF_W := 3.5             # a ledge narrower than this is paved (the region's 4 m cells cannot draw it as ground)
+const FLIGHT_LAND := 1.8         # a landing's length along the wall at each flight's head
+const RAMP_PIECE := 4           # steps a piece of a flight's ramp body (it follows the bench's curve piece by piece)
+const TOP_WALK := 1.8           # the walk behind a flight window's top coping (lay_town.js TOP_WALK cuts the ground level there)
+const LAND_PROUD := 0.1         # a landing's slab over its flight's top step (the flight's ramp runs on to meet it flush)
+const FLIGHT_IN := 0.6           # the lower flight's foot this far back into the lane, so the lane walks straight onto it
+
+
+## where each stair lane crosses a bench, and how its flights run (the owner, 2026-12-21: "the streets and staircases that go
+## between terrace levels ... are unwalkable"): the lower flight's foot is in the lane at the wall's foot, not half a flight
+## away behind a house; it climbs along the face in one direction (dir: +1 along the bench's points, -1 back, whichever the
+## bench has room for), a landing at its head reaching back over the coping onto the ledge, and the upper course's flight runs
+## on from the landing the same way, a landing at its head too. [{i: the bench point, s: its arc length, dir, lo, hi: the arc
+## span the flights and landings take, way}] for bench B; ways: the town's ways
+static func flight_plan(B: Dictionary, ways: Array) -> Array:
+	var P: Array = B["pts"]
+	var hw0 := float(B["w"]) * 0.5
+	var ap0 := float(B.get("apron", 0.0))
+	var S: Array = [0.0]
+	for i in range(1, P.size()):
+		S.append(float(S[i - 1]) + Vector2(float((P[i] as Array)[0]), float((P[i] as Array)[1])).distance_to(Vector2(float((P[i - 1] as Array)[0]), float((P[i - 1] as Array)[1]))))
+	var total := float(S[S.size() - 1])
+	var out: Array = []
+	for w_v: Variant in ways:
+		if str((w_v as Dictionary).get("cls", "")) != "stair":
+			continue
+		var best := -1
+		var bd := 3.0
+		for i in range(P.size()):
+			var qq := Vector2(float((P[i] as Array)[0]), float((P[i] as Array)[1]))
+			for s_v: Variant in ((w_v as Dictionary)["pts"] as Array):
+				var d := qq.distance_to(Vector2(float((s_v as Array)[0]), float((s_v as Array)[1])))
+				if d < bd:
+					bd = d
+					best = i
+		# the bake's crossing for this lane (hill_town.js `flights`: the point whose wall foot is in the lane) over the nearest
+		var baked := {}
+		for f_v: Variant in (B.get("flights", []) as Array):
+			if str((f_v as Dictionary).get("way", "")) == str((w_v as Dictionary).get("name", "")):
+				baked = f_v
+		if not baked.is_empty():
+			best = int(baked.get("i", best))
+		if best <= 0 or best >= P.size() - 1:
+			continue
+		var CQ := _courses(P[best], hw0, ap0)
+		var run := 0.0
+		for K_v: Variant in CQ:
+			var rise := float((K_v as Array)[2]) - float((K_v as Array)[1])
+			if rise >= 0.6:
+				run += ceilf(rise / FLIGHT_RISE) * FLIGHT_TREAD + FLIGHT_LAND
+		var s0 := float(S[best])
+		var dir := 1.0 if s0 + run + 3.0 < total else -1.0
+		# the bake's own (hill_town.js `flights`: it held the wall straight behind the houses over this run in this direction)
+		if not baked.is_empty():
+			dir = float(baked.get("dir", dir))
+		var a := s0 - FLIGHT_IN * dir
+		var b := s0 + run * dir
+		out.append({"i": best, "s": s0, "dir": dir, "lo": minf(a, b), "hi": maxf(a, b), "way": str((w_v as Dictionary).get("name", ""))})
+	return out
 
 
 ## a point's courses: [foot (m from the street's line), base, top] for each, lower first (one where the wall is not stepped)
+## the top coping's back from the bench's line s m along it (lerped between its points)
+static func _cop_at(P: Array, SA: Array, s: float, hw0: float, ap0: float, bat: float, wt: float) -> float:
+	var cop := func(q: Array) -> float:
+		var K: Array = _courses(q, hw0, ap0).back()
+		return float(K[0]) + (float(K[2]) - float(K[1])) * bat + wt
+	var i := 1
+	while i < SA.size() - 1 and float(SA[i]) < s:
+		i += 1
+	var u := clampf((s - float(SA[i - 1])) / maxf(0.001, float(SA[i]) - float(SA[i - 1])), 0.0, 1.0)
+	return lerpf(float(cop.call(P[i - 1])), float(cop.call(P[i])), u)
+
+
 static func _courses(q: Array, hw0: float, ap0: float) -> Array:
 	var deck := float(q[2])
 	var top := float(q[5])
@@ -301,12 +425,14 @@ func build_walls(parent: Node3D) -> void:
 	var stepped := 0
 	var piers := 0
 	var shelves := 0
-	# the stair lanes' points, to find where each crosses a bench
-	var stairs: Array = []
+	var flights := 0
+	var ramp_pieces := 0
+	var landings := 0
+	flight_routes.clear()
+	var lane_pts := {}
 	for w_v: Variant in (laid.get("ways", []) as Array):
 		if str((w_v as Dictionary).get("cls", "")) == "stair":
-			stairs.append((w_v as Dictionary)["pts"])
-	var flights := 0
+			lane_pts[str((w_v as Dictionary).get("name", ""))] = (w_v as Dictionary)["pts"]
 	for b_v: Variant in benches:
 		var B: Dictionary = b_v
 		var P: Array = B["pts"]
@@ -314,30 +440,10 @@ func build_walls(parent: Node3D) -> void:
 		var ap0 := float(B.get("apron", 0.0))
 		var wt := float(B["wall_t"])
 		var bat := float(B["batter"])
-		# the flights' crossings first: no counterfort within a flight's run of one
-		var cross: Array = []
-		for S_v: Variant in stairs:
-			var S: Array = S_v
-			var best := -1
-			var bd := 3.0
-			for i in range(P.size()):
-				var qq := Vector2(float((P[i] as Array)[0]), float((P[i] as Array)[1]))
-				for s_v: Variant in S:
-					var d := qq.distance_to(Vector2(float((s_v as Array)[0]), float((s_v as Array)[1])))
-					if d < bd:
-						bd = d
-						best = i
-			if best > 0 and best < P.size() - 1:
-				cross.append(best)
+		# the flights' crossings first: no counterfort on a flight's or a landing's span
+		var plan := flight_plan(B, laid.get("ways", []) as Array)
 		var arc := 0.0
 		var next_pier := BUTTRESS_EVERY * 0.5
-		var cross_s: Array = []
-		var acc := 0.0
-		for i in range(P.size()):
-			if i > 0:
-				acc += Vector2(float((P[i] as Array)[0]), float((P[i] as Array)[1])).distance_to(Vector2(float((P[i - 1] as Array)[0]), float((P[i - 1] as Array)[1])))
-			if cross.has(i):
-				cross_s.append([acc, float((P[i] as Array)[5]) - float((P[i] as Array)[2])])
 		for i in range(1, P.size()):
 			var qa: Array = P[i - 1]
 			var qb: Array = P[i]
@@ -403,7 +509,15 @@ func build_walls(parent: Node3D) -> void:
 					XsLakePlinths._quad(st, A_f, A_u, A_k, A_g, Vector3(a.x - c.x, 0.0, a.y - c.y))
 				if i == P.size() - 1:
 					XsLakePlinths._quad(st, C_f, C_g, C_k, C_u, Vector3(c.x - a.x, 0.0, c.y - a.y))
-				XsLakePlinths._add_convex_collider(body, kka, kkc, uc, ua, ga, gc, fc, fa, (ta + tc) * 0.5, minf(da, dc) - 0.3)
+				# its body's top follows the wall's from end to end (one level top at the ends' mean stood over a landing's slab where
+				# the wall rises along the bench: a lip at the coping a walker could not pass)
+				var wsh := ConvexPolygonShape3D.new()
+				var wb := minf(da, dc) - 0.3
+				wsh.points = PackedVector3Array([Vector3(kka.x, ta, kka.y), Vector3(ua.x, ta, ua.y), Vector3(kkc.x, tc, kkc.y), Vector3(uc.x, tc, uc.y),
+					Vector3(ga.x, wb, ga.y), Vector3(fa.x, wb, fa.y), Vector3(gc.x, wb, gc.y), Vector3(fc.x, wb, fc.y)])
+				var wcs := CollisionShape3D.new()
+				wcs.shape = wsh
+				body.add_child(wcs)
 				n_seg += 1
 				tallest = maxf(tallest, maxf(ta - da, tc - dc))
 				course_max = maxf(course_max, maxf(ta - da, tc - dc))
@@ -417,14 +531,20 @@ func build_walls(parent: Node3D) -> void:
 						var s2 := a - na * float((CA[1] as Array)[0])
 						var s3 := c - nc * float((CC[1] as Array)[0])
 						XsLakePlinths._quad(st_cap, Vector3(s0.x, ta + 0.08, s0.y), Vector3(s1.x, tc + 0.08, s1.y), Vector3(s3.x, tc + 0.08, s3.y), Vector3(s2.x, ta + 0.08, s2.y), Vector3.UP)
+						# its body: the open world's 4 m cells cannot hold a ledge this narrow, so a walker stands on the shelf
+						var shs := ConvexPolygonShape3D.new()
+						shs.points = PackedVector3Array([Vector3(s0.x, ta + 0.08, s0.y), Vector3(s1.x, tc + 0.08, s1.y), Vector3(s3.x, tc + 0.08, s3.y), Vector3(s2.x, ta + 0.08, s2.y),
+							Vector3(s0.x, ta - 0.4, s0.y), Vector3(s1.x, tc - 0.4, s1.y), Vector3(s3.x, tc - 0.4, s3.y), Vector3(s2.x, ta - 0.4, s2.y)])
+						var shc := CollisionShape3D.new()
+						shc.shape = shs
+						body.add_child(shc)
 						shelves += 1
 			# the counterforts: one every BUTTRESS_EVERY m along the bench, on each course's face, none on a flight's run
 			while next_pier <= arc + seg_len:
 				var u := (next_pier - arc) / maxf(seg_len, 0.01)
 				var on_flight := false
-				for cs_v: Variant in cross_s:
-					var run := ceilf(float((cs_v as Array)[1]) / FLIGHT_RISE) * FLIGHT_TREAD
-					if absf(next_pier - float((cs_v as Array)[0])) < run * 0.5 + 2.5:
+				for fp_v: Variant in plan:
+					if next_pier > float((fp_v as Dictionary)["lo"]) - 2.5 and next_pier < float((fp_v as Dictionary)["hi"]) + 2.5:
 						on_flight = true
 				next_pier += BUTTRESS_EVERY
 				if on_flight:
@@ -441,28 +561,89 @@ func build_walls(parent: Node3D) -> void:
 					piers += _pier(st_pier, body, p, nd, tg, foot, base, top, bat)
 			arc += seg_len
 			wall_m += seg_len
-		# the flights: where a stair lane's line comes within 3 m of the bench's line, a flight along each course's face, the upper
-		# turning back over the ledge (a switchback)
-		for best: int in cross:
+		# the flights (flight_plan): from the lane at the wall's foot along each course's face in one direction, a landing at each
+		# head reaching back over the coping (onto the ledge, or past the top onto the ground), the next flight on from the landing
+		# the bench's line by arc length (the wall is drawn along it, its points' normals lerped): the flights follow it, so where
+		# the bench curves the face never stands in a flight's way
+		var SA: Array = [0.0]
+		for ii in range(1, P.size()):
+			SA.append(float(SA[ii - 1]) + Vector2(float((P[ii] as Array)[0]), float((P[ii] as Array)[1])).distance_to(Vector2(float((P[ii - 1] as Array)[0]), float((P[ii - 1] as Array)[1]))))
+		for fp_v: Variant in plan:
+			var fp: Dictionary = fp_v
+			var best := int(fp["i"])
 			var q: Array = P[best]
 			var p := Vector2(float(q[0]), float(q[1]))
 			var nd := Vector2(float(q[3]), float(q[4]))
-			var tg := (Vector2(float((P[best + 1] as Array)[0]), float((P[best + 1] as Array)[1])) - Vector2(float((P[best - 1] as Array)[0]), float((P[best - 1] as Array)[1]))).normalized()
+			var dirf := float(fp["dir"])
+			var s0 := float(SA[best])
+			# fr(u): [the bench's point, its downhill normal, the way the flights climb] u m along the bench from the crossing
+			var fr := func(u: float) -> Array: return _bench_at(P, SA, s0 + u * dirf, dirf)
+			var at := func(u: float, d: float, y: float) -> Vector3:
+				var F: Array = fr.call(u)
+				var v: Vector2 = (F[0] as Vector2) - (F[1] as Vector2) * d
+				return Vector3(v.x, y, v.y)
+			var tg: Vector2 = (fr.call(0.0) as Array)[2]
 			var CQ := _courses(q, hw0, ap0)
-			var run0 := ceilf((float((CQ[0] as Array)[2]) - float((CQ[0] as Array)[1])) / FLIGHT_RISE) * FLIGHT_TREAD
-			var start := -run0 * 0.5
-			var dir := 1.0
+			var start := -FLIGHT_IN
+			# the walk a body takes up it (tests/xa_theodiga_town_test.gd walks it): from the street in the lane, down the lane
+			# between the houses to the wall's foot, then each flight's foot and head and its landing
+			var route: Array = []
+			var lane: Array = lane_pts.get(str(fp["way"]), [])
+			var lane_on: Array = []
+			var f0 := float((CQ[0] as Array)[0])
+			for l_v: Variant in lane:
+				var lp := Vector2(float((l_v as Array)[0]), float((l_v as Array)[1]))
+				var t := (lp - p).dot(-nd)
+				if t > -1.0 and t < f0 - 1.5 and absf((lp - p).dot(tg)) < f0 + 4.0:
+					lane_on.append(Vector3(lp.x, t, lp.y))
+			lane_on.sort_custom(func(u: Vector3, v: Vector3) -> bool: return u.y < v.y)
+			for l_v: Variant in lane_on:
+				route.append(Vector3((l_v as Vector3).x, float(q[2]), (l_v as Vector3).z))
+			if route.is_empty():
+				route.append(Vector3(p.x, float(q[2]), p.y))
+			var foot_i := -1
+			var top_cop := NAN
+			var top_y := 0.0
 			for k in range(CQ.size()):
 				var K: Array = CQ[k]
 				var rise := float(K[2]) - float(K[1])
 				if rise < 0.6:
 					continue
 				var run := ceilf(rise / FLIGHT_RISE) * FLIGHT_TREAD
-				_flight(st, body, p, nd, tg * dir, float(K[0]), float(K[1]), rise, bat, start)
+				var foot := float(K[0])
+				top_cop = foot + rise * bat + wt
+				top_y = float(K[2])
+				ramp_pieces += _flight(st, body, fr, foot, float(K[1]), rise, bat, start)
 				flights += 1
-				# the next flight starts where this one landed, climbing back the other way
-				start = -(start + run)
-				dir = -dir
+				var dm := foot - FLIGHT_W * 0.5
+				if k == 0:   # onto the lower flight from the lane, along the wall (not over its side)
+					foot_i = route.size()
+					route.append(at.call(start - 1.2, dm, float(K[1])))
+				route.append(at.call(start + 0.3, dm, float(K[1])))
+				route.append(at.call(start + run - 0.3, dm, float(K[2])))
+				# straight on off the flight's head onto the landing before turning in over the coping (turned at the head, a body
+				# still a step under the top walks into the wall's face)
+				route.append(at.call(start + run + 0.6, dm, float(K[2])))
+				# the landing: from the flight's outer edge back over the coping, onto the ledge to the next course's foot (or 1.5 m
+				# onto the ground past the top), FLIGHT_LAND along the wall from the flight's head
+				var back := foot + rise * bat + wt + (maxf(0.3, float((CQ[k + 1] as Array)[0]) - (foot + rise * bat + wt)) if k + 1 < CQ.size() else 1.5)
+				var l0 := start + run - 0.2
+				var l1 := start + run + FLIGHT_LAND
+				_landing(st_cap, body, fr, foot - FLIGHT_W, back, l0, l1, float(K[2]), start + run + _head_run(rise))
+				landings += 1
+				route.append(at.call(l1 - 0.6, (foot + back) * 0.5 if k + 1 < CQ.size() else back - 0.6, float(K[2])))
+				start = l1
+			# off the top landing back along the walk behind the top coping (lay_town.js TOP_WALK: the ground cut level there over
+			# the flights' window) to the crossing, where the stair lane goes on up the hill
+			# (waypoints every 3 m along the bench: one straight leg back cut the curve's chord over the coping onto the ledge)
+			if not is_nan(top_cop):
+				var u_back := start - 0.6
+				# (each waypoint behind the coping where it stands there: the verge, so the coping, varies along the window)
+				while u_back > 0.0:
+					route.append(at.call(u_back, _cop_at(P, SA, s0 + u_back * dirf, hw0, ap0, bat, wt) + TOP_WALK * 0.5, top_y))
+					u_back -= 3.0
+				route.append(at.call(0.0, _cop_at(P, SA, s0, hw0, ap0, bat, wt) + TOP_WALK * 0.5, top_y))
+			flight_routes.append({"route": route, "foot": foot_i, "way": fp["way"], "bench": str(B.get("row", ""))})
 	if n_seg == 0:
 		body.free()
 		return
@@ -482,6 +663,8 @@ func build_walls(parent: Node3D) -> void:
 	stats["bench_wall_piers"] = piers
 	stats["bench_wall_shelves"] = shelves
 	stats["bench_flights"] = flights
+	stats["bench_flight_pieces"] = ramp_pieces
+	stats["bench_landings"] = landings
 
 
 ## a counterfort against a course's face at p (the bench's line), its foot `foot` m back along -nd: BUTTRESS_W along the wall,
@@ -518,40 +701,103 @@ static func _pier(st: SurfaceTool, body: StaticBody3D, p: Vector2, nd: Vector2, 
 
 ## a flight against a course's face: its inner edge at the face's foot `foot` m back from p along -nd, from `start` m along tg,
 ## rising `rise` from `base` (rise 0.18, tread 0.28, FLIGHT_W wide), its steps reaching back to the battered face; a ramp its body
-static func _flight(st: SurfaceTool, body: StaticBody3D, p: Vector2, nd: Vector2, tg: Vector2, foot: float, base: float, rise: float, bat: float, start: float) -> void:
+static func _flight(st: SurfaceTool, body: StaticBody3D, fr: Callable, foot: float, base: float, rise: float, bat: float, start: float) -> int:
 	var nstep := int(ceilf(rise / FLIGHT_RISE))
 	var run := nstep * FLIGHT_TREAD
-	var o := p - nd * (foot - FLIGHT_W * 0.5) + tg * start
-	var t3 := Vector3(tg.x, 0.0, tg.y)
-	var n3 := Vector3(nd.x, 0.0, nd.y)
+	var d_out := foot - FLIGHT_W   # the flight's outer edge, m from the street's line
+	var P := func(u: float, d: float, y: float) -> Vector3:
+		var F: Array = fr.call(u)
+		var v: Vector2 = (F[0] as Vector2) - (F[1] as Vector2) * d
+		return Vector3(v.x, y, v.y)
+	var yb := base - 0.2
 	for k in range(nstep):
 		var y1 := base + (k + 1) * rise / nstep
-		var s0 := o + tg * (k * FLIGHT_TREAD)
-		var s1 := s0 + tg * FLIGHT_TREAD
-		var hwv := nd * (FLIGHT_W * 0.5)
-		var back := nd * (FLIGHT_W * 0.5 + (y1 - base) * bat)   # to the battered face at the step's height
-		var c0 := s0 - back
-		var c1 := s1 - back
-		var c2 := s1 + hwv
-		var c3 := s0 + hwv
-		var yb := base - 0.2
-		XsLakePlinths._quad(st, Vector3(c0.x, y1, c0.y), Vector3(c1.x, y1, c1.y), Vector3(c2.x, y1, c2.y), Vector3(c3.x, y1, c3.y), Vector3.UP)
-		XsLakePlinths._quad(st, Vector3(c0.x, yb, c0.y), Vector3(c3.x, yb, c3.y), Vector3(c3.x, y1, c3.y), Vector3(c0.x, y1, c0.y), -t3)
-		XsLakePlinths._quad(st, Vector3(c3.x, yb, c3.y), Vector3(c2.x, yb, c2.y), Vector3(c2.x, y1, c2.y), Vector3(c3.x, y1, c3.y), n3)
+		var u0 := start + k * FLIGHT_TREAD
+		var u1 := u0 + FLIGHT_TREAD
+		var F0: Array = fr.call(u0)
+		var t3 := Vector3((F0[2] as Vector2).x, 0.0, (F0[2] as Vector2).y)
+		var n3 := Vector3((F0[1] as Vector2).x, 0.0, (F0[1] as Vector2).y)
+		var d_in := foot + (y1 - base) * bat   # to the battered face at the step's height
+		var c0: Vector3 = P.call(u0, d_in, y1)
+		var c1: Vector3 = P.call(u1, d_in, y1)
+		var c2: Vector3 = P.call(u1, d_out, y1)
+		var c3: Vector3 = P.call(u0, d_out, y1)
+		XsLakePlinths._quad(st, c0, c1, c2, c3, Vector3.UP)
+		XsLakePlinths._quad(st, Vector3(c0.x, yb, c0.z), Vector3(c3.x, yb, c3.z), c3, c0, -t3)
+		XsLakePlinths._quad(st, Vector3(c3.x, yb, c3.z), Vector3(c2.x, yb, c2.z), c2, c3, n3)
 		if k == nstep - 1:
-			XsLakePlinths._quad(st, Vector3(c1.x, yb, c1.y), Vector3(c2.x, yb, c2.y), Vector3(c2.x, y1, c2.y), Vector3(c1.x, y1, c1.y), t3)
-	# the flight's body: a ramp over its nosings (a walker climbs it at 33 degrees)
-	var e0 := o - nd * (FLIGHT_W * 0.5)
-	var e3 := o + nd * (FLIGHT_W * 0.5)
-	var e1 := e0 + tg * run
-	var e2 := e3 + tg * run
-	var pts := PackedVector3Array([Vector3(e0.x, base, e0.y), Vector3(e3.x, base, e3.y), Vector3(e1.x, base + rise, e1.y), Vector3(e2.x, base + rise, e2.y),
-		Vector3(e0.x, base - 0.2, e0.y), Vector3(e3.x, base - 0.2, e3.y), Vector3(e1.x, base - 0.2, e1.y), Vector3(e2.x, base - 0.2, e2.y)])
-	var sh := ConvexPolygonShape3D.new()
-	sh.points = pts
-	var cs := CollisionShape3D.new()
-	cs.shape = sh
-	body.add_child(cs)
+			XsLakePlinths._quad(st, Vector3(c1.x, yb, c1.z), Vector3(c2.x, yb, c2.z), c2, c1, t3)
+	# the flight's body: a ramp over its nosings (a walker climbs it at 33 degrees) in pieces of RAMP_PIECE steps along the bench's
+	# curve, each a convex hull, their tops meeting edge to edge; its inner edge following the battered face back as it rises, as
+	# the steps do, so its head meets the coping with no gap to fall into
+	var k0 := 0
+	var pieces := 0
+	while k0 < nstep:
+		var k1 := mini(k0 + RAMP_PIECE, nstep)
+		var ua := start + k0 * FLIGHT_TREAD
+		var ub := start + k1 * FLIGHT_TREAD
+		var ya := base + rise * float(k0) / nstep
+		var yt := base + rise * float(k1) / nstep
+		if k1 == nstep:   # the head runs on at the flight's pitch up to the landing's slab (LAND_PROUD over the top), flush with it
+			ub += _head_run(rise)
+			yt += LAND_PROUD
+		var pts := PackedVector3Array([P.call(ua, foot + (ya - base) * bat, ya), P.call(ua, d_out, ya), P.call(ub, foot + (yt - base) * bat, yt), P.call(ub, d_out, yt),
+			P.call(ua, foot + (ya - base) * bat, yb), P.call(ua, d_out, yb), P.call(ub, foot + (yt - base) * bat, yb), P.call(ub, d_out, yb)])
+		var sh := ConvexPolygonShape3D.new()
+		sh.points = pts
+		var cs := CollisionShape3D.new()
+		cs.shape = sh
+		body.add_child(cs)
+		k0 = k1
+		pieces += 1
+	return pieces
+
+
+## how far past its top step a flight's ramp runs on, at its pitch, to rise LAND_PROUD onto the landing's slab: flush there, so a
+## walker's foot meets no lip (a 4 cm one, met by the capsule's round on a 33 degree ramp, touches at 58 degrees: a wall, and
+## move_and_slide's floor_block_on_wall stopped every walker at the first flight's head)
+static func _head_run(rise: float) -> float:
+	var nstep := ceilf(rise / FLIGHT_RISE)
+	return LAND_PROUD * FLIGHT_TREAD * nstep / rise
+
+
+## the bench's line at arc length s (clamped to its ends): [point, its downhill normal (the points' lerped, as the wall draws them),
+## the bench's direction times dir]
+static func _bench_at(P: Array, S: Array, s: float, dir: float) -> Array:
+	var n := P.size()
+	var i := 0
+	while i < n - 2 and float(S[i + 1]) < s:
+		i += 1
+	var qa: Array = P[i]
+	var qc: Array = P[i + 1]
+	var u := clampf((s - float(S[i])) / maxf(float(S[i + 1]) - float(S[i]), 0.001), -0.5, 1.5)
+	var a := Vector2(float(qa[0]), float(qa[1]))
+	var c := Vector2(float(qc[0]), float(qc[1]))
+	var na := Vector2(float(qa[3]), float(qa[4]))
+	var nc := Vector2(float(qc[3]), float(qc[4]))
+	return [a.lerp(c, u), na.lerp(nc, clampf(u, 0.0, 1.0)).normalized(), (c - a).normalized() * dir]
+
+
+## a landing at a flight's head: flagstone at y from `near` to `far` m back from p along -nd (the flight's outer edge to the ledge
+## or the ground past the coping), from a to b m along tg; a slab its body (from body_a along tg, when given)
+static func _landing(st: SurfaceTool, body: StaticBody3D, fr: Callable, near: float, far: float, a: float, b: float, y: float, body_a: float = NAN) -> void:
+	var P := func(u: float, d: float) -> Vector2:
+		var F: Array = fr.call(u)
+		return (F[0] as Vector2) - (F[1] as Vector2) * d
+	var c0: Vector2 = P.call(a, near)
+	var c1: Vector2 = P.call(b, near)
+	var c2: Vector2 = P.call(b, far)
+	var c3: Vector2 = P.call(a, far)
+	var nm: Vector2 = (fr.call((a + b) * 0.5) as Array)[1]
+	var t := y + LAND_PROUD
+	XsLakePlinths._quad(st, Vector3(c0.x, t, c0.y), Vector3(c1.x, t, c1.y), Vector3(c2.x, t, c2.y), Vector3(c3.x, t, c3.y), Vector3.UP)
+	XsLakePlinths._quad(st, Vector3(c0.x, y - 0.4, c0.y), Vector3(c1.x, y - 0.4, c1.y), Vector3(c1.x, t, c1.y), Vector3(c0.x, t, c0.y), Vector3(nm.x, 0.0, nm.y))
+	# its body from body_a (where the flight's ramp, run on, reaches the slab's top) at the slab's top, flush with the ramp: no lip
+	# to stop a walker (the slab drawn from a over the top steps' nosings, LAND_PROUD proud)
+	var ba := a if is_nan(body_a) else body_a
+	var d0: Vector2 = P.call(ba, near)
+	var d3: Vector2 = P.call(ba, far)
+	XsLakePlinths._add_convex_collider(body, d3, c2, c1, d0, d3, c2, c1, d0, t, y - 0.4)
 
 
 ## the walls' planting (the owner, 2026-12-20: "plant the ledges"): shrubs along every ledge between two courses (the sward's own
@@ -565,16 +811,13 @@ const VINE_STEP := 1.5           # metres along a coping a creeper's chance
 const VINE_P := 0.6
 const PLANT_RANGE := 420.0
 var ledge_shrubs: Array[Transform3D] = []
+var flight_routes: Array = []    # build_walls: [{route: [Vector3], foot: the route's index onto the lower flight, way, bench}] the walk up each crossing's flights
 
 
 func build_planting(parent: Node3D) -> void:
 	var benches: Array = laid.get("benches", [])
 	if benches.is_empty():
 		return
-	var stairs: Array = []
-	for w_v: Variant in (laid.get("ways", []) as Array):
-		if str((w_v as Dictionary).get("cls", "")) == "stair":
-			stairs.append((w_v as Dictionary)["pts"])
 	var per: Array = []
 	for q in range(XaBushes.SHAPES.size()):
 		per.append([[], []])
@@ -594,19 +837,9 @@ func build_planting(parent: Node3D) -> void:
 		for i in range(1, P.size()):
 			S.append(float(S[i - 1]) + Vector2(float((P[i] as Array)[0]), float((P[i] as Array)[1])).distance_to(Vector2(float((P[i - 1] as Array)[0]), float((P[i - 1] as Array)[1]))))
 		var keep_off: Array = []
-		for W_v: Variant in stairs:
-			var best := -1
-			var bd := 3.0
-			for i in range(P.size()):
-				var qq := Vector2(float((P[i] as Array)[0]), float((P[i] as Array)[1]))
-				for s_v: Variant in (W_v as Array):
-					var d := qq.distance_to(Vector2(float((s_v as Array)[0]), float((s_v as Array)[1])))
-					if d < bd:
-						bd = d
-						best = i
-			if best > 0 and best < P.size() - 1:
-				var h := float((P[best] as Array)[5]) - float((P[best] as Array)[2])
-				keep_off.append([float(S[best]), ceilf(h / FLIGHT_RISE) * FLIGHT_TREAD * 0.5 + 3.0])
+		for fp_v: Variant in flight_plan(B, laid.get("ways", []) as Array):
+			var fp: Dictionary = fp_v
+			keep_off.append([(float(fp["lo"]) + float(fp["hi"])) * 0.5, (float(fp["hi"]) - float(fp["lo"])) * 0.5 + 3.0])
 		var total := float(S[S.size() - 1])
 		# a point at arc length s: [position, outward normal, its courses]
 		var at := func(s: float) -> Array:
@@ -818,15 +1051,99 @@ func _gy(x: float, z: float) -> float:
 
 func build_streets_bridged(parent: Node3D) -> void:
 	_over_on = true
-	if (laid.get("bridges", []) as Array).is_empty():
-		build_streets(parent)
-		_over_on = false
-		return
 	var whole: Array = laid["ways"]
-	laid["ways"] = XaBridges.split_ways(whole)
+	var cut := stair_pieces(whole)
+	laid["ways"] = cut if (laid.get("bridges", []) as Array).is_empty() else XaBridges.split_ways(cut)
 	build_streets(parent)
 	laid["ways"] = whole
 	_over_on = false
+
+
+## the ways as drawn: a stair lane is cut where it crosses a bench's wall (from the street's uphill edge to the back of the wall's
+## top course), so its strip stops at the wall's foot and goes on from the flights' head, not up the face (build_walls draws the
+## flights there). Other ways as they are
+func stair_pieces(ways: Array) -> Array:
+	var bands: Array = []   # [point on the bench's line, outward normal, from, to (m back along -nd)]
+	for b_v: Variant in (laid.get("benches", []) as Array):
+		var B: Dictionary = b_v
+		var P: Array = B["pts"]
+		var hw0 := float(B["w"]) * 0.5
+		var ap0 := float(B.get("apron", 0.0))
+		var bat := float(B["batter"])
+		var wt := float(B["wall_t"])
+		for i in range(P.size()):
+			var q: Array = P[i]
+			var CQ := _courses(q, hw0, ap0)
+			var K: Array = CQ[CQ.size() - 1]
+			bands.append([Vector2(float(q[0]), float(q[1])), Vector2(float(q[3]), float(q[4])), hw0 - 0.2, float(K[0]) + (float(K[2]) - float(K[1])) * bat + wt + 0.6])
+	var g := {}
+	for i in range(bands.size()):
+		var c: Vector2 = bands[i][0]
+		var key := Vector2i(floori(c.x / 8.0), floori(c.y / 8.0))
+		if not g.has(key):
+			g[key] = []
+		(g[key] as Array).append(i)
+	var out: Array = []
+	for w_v: Variant in ways:
+		var w: Dictionary = w_v
+		if str(w.get("cls", "")) != "stair":
+			out.append(w)
+			continue
+		var piece: Array = []
+		var n := 0
+		for p_v: Variant in (w["pts"] as Array):
+			var pp := Vector2(float((p_v as Array)[0]), float((p_v as Array)[1]))
+			var inside := false
+			var key := Vector2i(floori(pp.x / 8.0), floori(pp.y / 8.0))
+			for dx in range(-3, 4):
+				for dz in range(-3, 4):
+					for i_v: Variant in (g.get(key + Vector2i(dx, dz), []) as Array):
+						var bd: Array = bands[int(i_v)]
+						var rel := pp - (bd[0] as Vector2)
+						var nd: Vector2 = bd[1]
+						var along := absf(rel.x * nd.y - rel.y * nd.x)
+						var back := -rel.dot(nd)
+						if along < 1.6 and back > float(bd[2]) and back < float(bd[3]):
+							inside = true
+			if inside:
+				if piece.size() >= 2:
+					var w2 := w.duplicate()
+					w2["pts"] = piece
+					w2["name"] = "%s (%d)" % [str(w.get("name", "")), n]
+					out.append(w2)
+					n += 1
+				piece = []
+			else:
+				piece.append(p_v)
+		if piece.size() >= 2:
+			var w3 := w.duplicate()
+			w3["pts"] = piece
+			w3["name"] = "%s (%d)" % [str(w.get("name", "")), n]
+			out.append(w3)
+	return out
+
+
+## the town's own ground body (TownGround.col_body, lay_town.js town-cut-col.bin): the cut ground at 1 m where the benches are, so
+## a walker stands on the streets to the walls' feet and on the ledges (the open world's 4 m cells are held under it there:
+## xa_theodiga_mount.gd, TownGround.col_low_at); sunk out of the way elsewhere. One HeightMapShape3D
+func build_ground_body(parent: Node3D) -> void:
+	var G := ground as TownGround
+	if G == null or G.col_body.is_empty():
+		return
+	var hm := HeightMapShape3D.new()
+	hm.map_width = G.cn
+	hm.map_depth = G.cn
+	hm.map_data = G.col_body
+	var cs := CollisionShape3D.new()
+	cs.shape = hm
+	cs.position = Vector3(G.cx0 + (G.cn - 1) * G.ccell * 0.5, 0.0, G.cz0 + (G.cn - 1) * G.ccell * 0.5)
+	if not is_equal_approx(G.ccell, 1.0):
+		cs.scale = Vector3(G.ccell, 1.0, G.ccell)
+	var b := StaticBody3D.new()
+	b.name = "TownGroundBody"
+	b.add_child(cs)
+	parent.add_child(b)
+	stats["ground_body_nodes"] = G.cn * G.cn
 
 
 ## the town under `parent` (a node in the dam frame): its buildings, their colliders, its interiors, its fields, its streets
@@ -834,7 +1151,7 @@ func build(parent: Node3D) -> void:
 	for s_v: Variant in [["buildings", func(): build_buildings(parent)], ["colliders", func(): build_colliders(parent)],
 			["furniture", func(): build_furniture(parent)], ["plinths", func(): build_plinths(parent)],
 			["walls", func(): build_walls(parent)], ["planting", func(): build_planting(parent)], ["water", func(): build_water(parent)], ["fields", func(): build_fields(parent)],
-			["bridges", func(): build_bridges(parent)], ["streets", func(): build_streets_bridged(parent)]]:
+			["bridges", func(): build_bridges(parent)], ["streets", func(): build_streets_bridged(parent)], ["ground_body", func(): build_ground_body(parent)]]:
 		var t0 := Time.get_ticks_msec()
 		((s_v as Array)[1] as Callable).call()
 		stats["ms_" + str((s_v as Array)[0])] = Time.get_ticks_msec() - t0

@@ -70,6 +70,7 @@ const CUT_NEAR := 30.0
 ## its terrace, pts [6] the verge to the wall's foot, up to 22 m; the owner, 2026-12-19, fronts outward): from the street alone the
 ## 20 m weight cells faded the cut out under the houses and the open world's slope ran over their feet and the walls
 var cut_record := {}
+var col_ground: RefCounted = null   # the TownGround whose col_low_at the region's collision worker calls (kept alive here)
 
 
 func _cut_benches(L: Dictionary) -> void:
@@ -138,6 +139,16 @@ func _cut_benches(L: Dictionary) -> void:
 	cuts.append(cut_record)
 	region.call("set_town_cuts", cuts)
 	stats["bench_cut_cells"] = gn * gn
+	# the walker's 4 m cells held under the town's own ground body at the walls (XaTown.TownGround.col_low_at, build_ground_body)
+	if not G.col_low.is_empty() and region.has_method("set_col_lows"):
+		col_ground = G
+		var lows: Array = []
+		for r_v: Variant in (region.get("col_lows") as Array):
+			if str((r_v as Dictionary).get("key", "")) != BENCH_CUT_KEY:
+				lows.append(r_v)
+		lows.append({"key": BENCH_CUT_KEY, "box": bx, "inv": to_region.affine_inverse(), "at": Callable(G, "col_low_at"), "dy": to_region.origin.y})
+		region.call("set_col_lows", lows)
+		stats["bench_col_low"] = true
 
 
 ## THE FIELDS IN THE REGION'S GROUND (xanadu/xa_fields.gd cut_records): the town's fields and the villages' farmland drawn on the
