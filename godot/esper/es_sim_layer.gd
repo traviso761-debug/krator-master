@@ -72,10 +72,10 @@ const ROLE := {
 	"ds_jabal_souq_row": {"kind": "shop", "acts": ["BUY", "WORK"], "hours": [7, 21], "posts": 2, "shop": ["cloth", "tea", "salt", "tools"]},
 	"vern_shops": {"kind": "shop", "acts": ["BUY", "WORK"], "hours": [7, 21], "posts": 2, "shop": ["bread", "dates", "cloth"]},
 	"vern_provisioner": {"kind": "shop", "acts": ["BUY", "WORK"], "hours": [6, 20], "posts": 3, "shop": ["grain", "salt", "dates", "tea"]},
-	# eight bakers (two shifts of four, 3-9 and 9-13): the town eats some 280 kg of bread a day. A works names only the
+	# sixteen bakers (two shifts of eight, 3-9 and 9-13; was eight, see the mill below). A works names only the
 	# registry's recipes it runs, at which station on which power, and its posts (`lines`, TECH-TREE 6.1): the rates,
 	# inputs and outputs are the registry's (krator/sim/registry.json; _produce_hour)
-	"vern_bakery": {"kind": "works", "acts": ["BUY", "WORK"], "hours": [3, 14], "shop": ["bread"], "lines": [["bread", 8, "bread_oven", "hand"]]},
+	"vern_bakery": {"kind": "works", "acts": ["BUY", "WORK"], "hours": [3, 14], "shop": ["bread"], "lines": [["bread", 16, "bread_oven", "hand"]]},
 	"ds_jabal_brazier": {"kind": "works", "acts": ["BUY", "WORK"], "hours": [6, 18], "shop": ["tools"], "lines": [["tools", 3, "forge", "hand"]]},
 	"vern_smithy": {"kind": "works", "acts": ["WORK"], "hours": [6, 18], "lines": [["tools", 4, "forge", "hand"]]},
 	# the weaver's: three at spinning wheels (Iziz holds textiles 2: the wheel, three times the spindle) and four at looms
@@ -83,8 +83,12 @@ const ROLE := {
 	"vern_tannery": {"kind": "works", "acts": ["WORK"], "hours": [5, 15], "lines": [["leather", 4, "tannery", "hand"]]},
 	"vern_butcher": {"kind": "works", "acts": ["WORK"], "hours": [6, 13], "lines": [["butcher", 2, "butcher_block", "hand"]]},
 	# the mill: a geared mill turned by a beast (a desert saqiya town has no stream to turn it, and a hand quern makes 2.5
-	# kg an hour a hand, the geared mill on a beast 6.8): four hands, some 27 kg of flour an hour, the bakery's 20 to 40
-	"vern_mill": {"kind": "works", "acts": ["WORK"], "hours": [5, 17], "lines": [["flour", 4, "grain_mill", "beast"]]},
+	# kg an hour a hand, the geared mill on a beast 6.8). THE BREAD'S BOUND (run esper-fix-1, the line diagnostics): split
+	# into an early and a late shift, kept out of the small hours by the night and the midday heat, the bakers were at the
+	# ovens 8 hours a day, 3.3 at a time, and the mill's four hands 9 hours, 2.4 at a time: 100 kg of bread a day against
+	# some 280 to 470 eaten. A baker makes 7 kg an hour and a miller 6.8 (the registry's rates, unchanged): so sixteen
+	# bakers (two shifts of eight) and eight millers (two of four), some 370 kg of bread and 290 of flour a day
+	"vern_mill": {"kind": "works", "acts": ["WORK"], "hours": [5, 17], "lines": [["flour", 8, "grain_mill", "beast"]]},
 	"ds_jabal_spice_khan": {"kind": "shop", "acts": ["BUY", "WORK", "SOCIALIZE"], "hours": [8, 22], "posts": 3, "shop": ["tea", "salt"]},
 	"vern_tavern": {"kind": "tavern", "acts": ["EAT", "DRINK", "SOCIALIZE", "WORK"], "hours": [10, 24], "posts": 4, "shop": ["bread", "tea"]},
 	"ds_jabal_hammam_cistern": {"kind": "bath", "acts": ["RELAX", "DRINK", "WORK"], "hours": [6, 22], "posts": 2},
@@ -180,8 +184,9 @@ const TREASURY := "treasury:esper"
 const CARRY_KG := KTownCarry.CARRY_KG   # what one carries in a sack or a basket (kg)
 const KEEP_KG := 40.0          # what a shop or a works keeps of each good it sells or works up
 const FOOD_KEEP_KG := 160.0    # what a food shop keeps of each food it sells
-const SERAI_KEEP := {"dates": 120.0, "leather": 30.0, "fodder": 80.0, "cloth": 40.0, "tallow": 20.0, "bone": 20.0, "meat": 20.0}   # what the caravans buy
+const SERAI_KEEP := {"dates": 120.0, "leather": 30.0, "fodder": 80.0, "cloth": 40.0, "tallow": 20.0, "bone": 20.0, "meat": 20.0, "tools": 20.0}   # what the caravans buy
 const BASKET_KG := 10.0       # what a farmer picks before carrying it in
+const BREAD_CHAIN := ["grain", "flour", "fuelwood"]   # what the mill and the ovens work up: carried first (_claim_job), a day's work kept
 const JOB_KG := 60.0           # the most one load-moving job asks (a porter takes it in sacks of CARRY_KG)
 ## what the town's stores hold (the granary, the silos, the khan); the pens hold the fodder; the serai anything
 const STORE_GOODS := ["grain", "dates", "salt", "tea", "timber", "wool", "hides", "leather", "cloth", "tools", "flour", "fuelwood", "iron",
@@ -194,8 +199,15 @@ const GOVERN := {"cover": 3.0, "least": {"bread": 60.0, "tools": 20.0, "cloth": 
 	# would heap 400 kg an hour at the governor's floor, run esper-reg-1. Their floor is low and the stock capped: at
 	# GOVERN_POLICY's max the plots stop, as the pens and the serai cannot use more)
 	"minBy": {"fodder": 0.005}}
-const GOVERN_POLICY := {"fodder": {"max": 500.0}}
+## (and flour, milled to order: the mill of eight outran the ovens' draw, 30 -> 258 kg in six days, run esper-fix-2; at
+## 90 kg the cap starved the ovens, 1646 kg of bread against 1987 eaten, run esper-fix-4)
+## (grain: two days' use in the stores, the larders holding their own beside it; at the governor's three days the town
+## stood at 1.8 t from 590 kg, run esper-trace-1; at 700 kg the mill went short, bread 1561 kg against 1938 eaten, run
+## esper-fix-8). A max holds inside the hour too (_policy_room): 72 hands cut over a
+## tonne of lucerne between two of the governor's looks
+const GOVERN_POLICY := {"fodder": {"max": 700.0}, "flour": {"max": 240.0}, "grain": {"max": 800.0}}
 const SHOP_MARKUP := 1.2
+const WAGE_RESERVE := 600.0
 const SHOP_BUYS := {"dates": 0.7, "salt": 0.7, "wool": 0.7, "hides": 0.7, "cloth": 0.7}
 const PLAYER_PURSE := 20.0
 const PLAYER_STRENGTH := 40.0
@@ -1065,7 +1077,7 @@ func _build_task_chain() -> void:
 		"drink": KTownTask.need_step("drink", _task_drink),
 		"eat": KTownTask.meal_step(KTownNeeds.meal_policy("meter"), _task_eat),
 		"errand": KTownTask.step(func(c: Dictionary, t: Dictionary) -> bool:
-				return str(c["age"]) != "child" and not _hut_night(c) and _errand_due(c, t["hh"], float(t["h"])),
+				return str(c["age"]) != "child" and _errand_due(c, t["hh"], float(t["h"])),
 			_task_errand),
 		"work": KTownTask.step(_work_due, _task_work),
 		"rest": KTownTask.step(func(_c: Dictionary, t: Dictionary) -> bool:
@@ -1115,11 +1127,11 @@ func _task_eat(c: Dictionary, t: Dictionary) -> Dictionary:
 	return KTownTask.act(_dole_source(c["pos"]), "DOLE")
 
 
-## the household's errand: its larder under two days' food and a food shop open, one of the house goes to buy (so the
+## the household's errand: its larder under ERRAND_MEALS a head and a food shop open, one of the house goes to buy (so the
 ## morning's hunger, before the shops open, finds food at home and not the reeve's dole)
 func _task_errand(c: Dictionary, t: Dictionary) -> Dictionary:
 	var hh: Dictionary = t["hh"]
-	var dest := _nearest_food_shop(c["pos"])
+	var dest := _errand_shop(c, hh)
 	hh["shopper"] = str(c["id"])
 	hh["shopper_t"] = clock_min
 	c["errand"] = true
@@ -1421,11 +1433,19 @@ func _buy(c: Dictionary, hh: Dictionary) -> bool:
 	var stock: Dictionary = p["stock"]
 	var acct := "hh:" + str(hh["id"])
 	if str(c["act"]) == "BUY":
+		var want: float = float((hh["members"] as Array).size()) * MEAL * 6.0   # two days' meals (a sack's worth: CARRY_KG), of one food or several
 		for g: String in FOOD:
 			if not (p["shop"] as Array).has(g):
 				continue
-			var need: float = float((hh["members"] as Array).size()) * MEAL * 6.0   # two days' meals (a sack's worth: CARRY_KG)
-			var q: float = KTownNeeds.buy_kg(need, float(stock.get(g, 0.0)), _carry_room(c), _bal(acct), float(PRICE[g]))
+			if want < MEAL:
+				break
+			if g == "grain":
+				# (grain is the mill's first: a house buys it only up to a day's meals, when bread and dates did not fill that;
+				# bought for two days it lay a tonne deep in the larders while the mill stood empty, run esper-trace-2)
+				want = minf(want, float((hh["members"] as Array).size()) * MEAL * 3.0 - KTownNeeds.food_kg(hh["pantry"], FOOD) - _packed_kg(c))
+				if want < MEAL:
+					break
+			var q: float = KTownNeeds.buy_kg(want, float(stock.get(g, 0.0)), _carry_room(c), _bal(acct), float(PRICE[g]))
 			if q < MEAL:
 				continue
 			var got: float = _take(p, g, q)
@@ -1433,7 +1453,7 @@ func _buy(c: Dictionary, hh: Dictionary) -> bool:
 			_pay(acct, str(p["till"]) if str(p["till"]) != "" else TREASURY, got * float(PRICE[g]), "food")
 			metrics["purchases"] += 1
 			metrics["bought_units"] = float(metrics.get("bought_units", 0.0)) + got
-			break
+			want -= got
 	if _bag_kg(c) <= 1e-6 and bool(c.get("errand", false)):
 		# an errand (nobody hungry yet) that found nothing it could pay for: home again; hunger, if it comes, asks the dole
 		c.erase("errand")
@@ -1470,8 +1490,13 @@ func _buy(c: Dictionary, hh: Dictionary) -> bool:
 	return false
 
 
-## a household's errand is due: its larder under two days of its meals, nobody of it already out buying (or gone over two
-## hours), a food shop open; one who works goes only outside its hours (an elder any time)
+## the larder's level (meals a head) that sends a household to the shops: it buys two days' meals (six) a trip, so sent at six
+## it went nearly every day and the town walked 15.2% of its time, run esper-fix-10
+const ERRAND_MEALS := 4.0
+## a household's errand is due: its larder under ERRAND_MEALS a head, nobody of it already out buying (or gone over two
+## hours), a food shop open; one who works goes only outside its hours, and not on a night out at the hut (an elder any
+## time); but with under a day's meals in the larder whoever can goes, work or no (a house whose grown hands all work the
+## far plots is never home while the shops are open: hh.116 and hh.119 went hungry with 90 Talents, run esper-trace-1)
 func _errand_due(c: Dictionary, hh: Dictionary, h: float) -> bool:
 	if h < 6.0 or h >= 20.0:
 		return false
@@ -1480,11 +1505,34 @@ func _errand_due(c: Dictionary, hh: Dictionary, h: float) -> bool:
 	var food := 0.0
 	for g: String in FOOD:
 		food += float((hh["pantry"] as Dictionary).get(g, 0.0))
-	if food >= float((hh["members"] as Array).size()) * MEAL * 6.0:
+	if food >= float((hh["members"] as Array).size()) * MEAL * ERRAND_MEALS:
 		return false
-	if str(c["work"]) != "" and _in_window(h, _work_window(c)):
+	# (one who works leaves the shopping to whoever of the house works nowhere: the first to notice went, a field hand off
+	# an hour's walk as soon as a grandmother at home, and the town walked 15.1% of its time, run esper-fix-11)
+	if str(c["work"]) != "" and _house_has_free_hand(hh):
 		return false
-	return _nearest_food_shop(c["pos"]) != ""
+	if _hut_night(c) or (str(c["work"]) != "" and _in_window(h, _work_window(c))):
+		# (from its work only for a larder under a day's meals, and in time to be back)
+		if food >= float((hh["members"] as Array).size()) * MEAL * 2.0 or h >= 14.0:
+			return false
+	return _errand_shop(c, hh) != ""
+
+
+## someone of the house, no child, who works nowhere: the one who does its shopping
+func _house_has_free_hand(hh: Dictionary) -> bool:
+	for m: Variant in (hh["members"] as Array):
+		var o: Dictionary = _cit(str(m))
+		if not o.is_empty() and str(o["age"]) != "child" and str(o["work"]) == "" and not bool(o.get("dead", false)):
+			return true
+	return false
+
+
+## the shop an errand goes to: the nearest whose bread and dates (its grain too, for a larder under half a day) are worth
+## the walk, a day of the household's meals; a shelf with a kilo left sent 929 errands in six days, run esper-fix-9
+func _errand_shop(c: Dictionary, hh: Dictionary) -> String:
+	var day_kg: float = minf(float((hh["members"] as Array).size()) * MEAL * 3.0, 10.0)   # (a sack, for the lancers' mess)
+	var low: bool = KTownNeeds.food_kg(hh["pantry"], FOOD) < day_kg * 0.5
+	return _nearest_food_shop(c["pos"], day_kg, FOOD if low else ["bread", "dates"])
 
 
 ## where the reeve's dole is drawn: the nearest place (not a field, not a house) holding a meal of food, stores first
@@ -1507,8 +1555,8 @@ func _dole_source(from: Vector2, not_id: String = "") -> String:
 	return best
 
 
-## the nearest open shop with food on its shelves
-func _nearest_food_shop(from: Vector2) -> String:
+## the nearest open shop with food on its shelves (`least` kg in all of `foods`)
+func _nearest_food_shop(from: Vector2, least: float = 1.0, foods: Array = FOOD) -> String:
 	var best := ""
 	var bd := 1e18
 	var h := _hour_of(clock_min)
@@ -1516,11 +1564,11 @@ func _nearest_food_shop(from: Vector2) -> String:
 		var p: Dictionary = places[id]
 		if not (p["acts"] as Array).has("BUY") or not _in_window(h, p["hours"]):
 			continue
-		var has := false
-		for g: String in FOOD:
-			if (p["shop"] as Array).has(g) and float((p["stock"] as Dictionary).get(g, 0.0)) >= 1.0:
-				has = true
-		if not has:
+		var kg := 0.0
+		for g: String in foods:
+			if (p["shop"] as Array).has(g):
+				kg += float((p["stock"] as Dictionary).get(g, 0.0))
+		if kg < least:
 			continue
 		var d: float = (p["door"] as Vector2).distance_squared_to(from)
 		if d < bd:
@@ -1579,7 +1627,8 @@ func _seed_stocks() -> void:
 		if bool(p["store"]):
 			for g: String in ["grain", "dates", "salt", "timber", "wool", "hides", "fuelwood"]:
 				_put(p, g, 120.0)
-			for g1: String in ["iron", "charcoal", "tanbark"]:
+			# (and flour: the ovens draw some 270 kg a day, and a town with a mill keeps flour in its stores, run esper-fix-4)
+			for g1: String in ["iron", "charcoal", "tanbark", "flour"]:
 				_put(p, g1, 40.0)
 		if str(p["kind"]) == "pens":
 			_put(p, "fodder", 200.0)
@@ -1622,6 +1671,25 @@ func get_ledger_report() -> Dictionary:
 		"money_total": _money_total()}
 
 
+## what the town may still make of each good its policy caps before it holds the cap: the stock of every place but the
+## houses, the fields' sacks and the loads in hand counted -> {good: kg}
+func _policy_room() -> Dictionary:
+	var left := {}
+	if not govern_enabled:
+		return left
+	for g: String in GOVERN_POLICY:
+		if (GOVERN_POLICY[g] as Dictionary).has("max"):
+			left[g] = float(GOVERN_POLICY[g]["max"])
+	for g: String in left:
+		var has := 0.0
+		for id: String in place_ids:
+			has += float(((places[id] as Dictionary)["stock"] as Dictionary).get(g, 0.0))
+		for c_v: Variant in citizens:
+			has += float(((c_v as Dictionary)["bag"] as Dictionary).get(g, 0.0))
+		left[g] = maxf(0.0, float(left[g]) - has)
+	return left
+
+
 ## the hour's work: the recipes run for the workers present (outdoor work turns to the cool hours in the heat), the wages
 func _produce_hour() -> void:
 	## the hour's work, on the registry (RECONCILE.md "Esper on the registry"): first what has waited out its hold (the
@@ -1631,6 +1699,7 @@ func _produce_hour() -> void:
 	## its inputs now and books its output when it comes due (a field's crop not picked stays on the plant)
 	var now_h: float = clock_min / 60.0
 	var table: Dictionary = _reg.call("table") if _reg != null else {}
+	var left := _policy_room()
 	for id: String in place_ids:
 		var p: Dictionary = places[id]
 		var lines: Array = p.get("lines", [])
@@ -1660,19 +1729,30 @@ func _produce_hour() -> void:
 				crew.append(_worker_rec(rc))
 			var batches: float = KTownWork.per_hour(rc) * KTownWork.crew_factor(rc, crew, ln["station"], space, table) * k
 			var ins: Dictionary = KTownWork.pick_inputs(rc["in"], st)
+			# (what bounds each line, for the audit's print: [hand-hours, governor sum, hours worked, batches the hands
+			# and governor allow, after the inputs on hand, after the room])
+			var dg: Dictionary = metrics.get("line_diag", {})
+			var dl: Array = dg.get(str(ln["rid"]), [0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+			dl[0] = float(dl[0]) + float(split[li])
+			dl[1] = float(dl[1]) + k
+			dl[2] = float(dl[2]) + 1.0
+			dl[3] = float(dl[3]) + batches
 			batches = KTownWork.inputs_limit(ins, st, batches, ["water"], short)
+			dl[4] = float(dl[4]) + batches
+			dg[str(ln["rid"])] = dl
+			metrics["line_diag"] = dg
 			# the room for what it makes (with what its inputs free), the waiting batches counted in (held)
 			var free_kg := 0.0
 			var free_m3 := 0.0
 			for g: String in ins.keys():
 				if g != "water":
 					free_kg += float(ins[g])
-					free_m3 += float(ins[g]) / float(EsGoods.KG_M3[g])
+					free_m3 += float(ins[g]) / float(EsGoods.KG_M3.get(g, 500.0))   # (a recipe's alternative, rice for the mill's grain, is no Esper good)
 			var out_kg := 0.0
 			var out_m3 := 0.0
 			for g: String in (rc["out"] as Dictionary).keys():
 				out_kg += float((rc["out"] as Dictionary)[g])
-				out_m3 += float((rc["out"] as Dictionary)[g]) / float(EsGoods.KG_M3[g])
+				out_m3 += float((rc["out"] as Dictionary)[g]) / float(EsGoods.KG_M3.get(g, 500.0))
 			var hm := held(id)
 			var net_kg: float = out_kg - free_kg
 			var net_m3: float = out_m3 - free_m3
@@ -1680,6 +1760,10 @@ func _produce_hour() -> void:
 				batches = minf(batches, maxf(0.0, float(p.get("cap_kg", 0.0)) - hm.x) / net_kg)
 			if net_m3 > 1e-12:
 				batches = minf(batches, maxf(0.0, float(p.get("cap_m3", 0.0)) - hm.y) / net_m3)
+			for g: String in (rc["out"] as Dictionary).keys():
+				if left.has(g) and float(rc["out"][g]) > 0.0:
+					batches = minf(batches, float(left[g]) / float(rc["out"][g]))
+			dl[5] = float(dl[5]) + maxf(batches, 0.0)
 			if batches <= 1e-6:
 				continue
 			for g: String in ins.keys():
@@ -1695,6 +1779,8 @@ func _produce_hour() -> void:
 				st[g] = float(st.get(g, 0.0)) + float(now_out[g])
 				_book("made", g, float(now_out[g]))
 				metrics["produced"] += float(now_out[g])
+				if left.has(g):
+					left[g] = maxf(0.0, float(left[g]) - float(now_out[g]))
 			var mk: Dictionary = metrics.get("batches", {})
 			mk[str(ln["rid"])] = float(mk.get(str(ln["rid"]), 0.0)) + batches
 			metrics["batches"] = mk
@@ -1878,13 +1964,13 @@ func _lay_containers() -> void:
 			p["keep"] = SERAI_KEEP.duplicate()
 		elif not bool(p["store"]) and kind != "field" and kind != "pens":
 			# a food shop keeps a day's custom (the town eats some 800 kg a day across its shops); a works four hours of its
-			# inputs; never more than a third of its containers' room
+			# inputs, the mill and the ovens eight (the bakers start at three, before the mill and the porters); never more than a third of its containers' room
 			for g: String in (p["shop"] as Array):
 				(p["keep"] as Dictionary)[g] = minf(FOOD_KEEP_KG if g in FOOD else KEEP_KG, room_for(id, g) / 3.0)
 			var rc: Dictionary = p["recipe"]
 			for g2: String in (rc.get("in", {}) as Dictionary).keys():
 				if g2 != "water":
-					(p["keep"] as Dictionary)[g2] = minf(maxf(KEEP_KG, float(rc["in"][g2]) * float(rc["per_hour"]) * 4.0), room_for(id, g2) / 3.0)
+					(p["keep"] as Dictionary)[g2] = minf(maxf(KEEP_KG, float(rc["in"][g2]) * float(rc["per_hour"]) * (8.0 if BREAD_CHAIN.has(g2) else 4.0)), room_for(id, g2) / 3.0)
 		elif kind == "pens":
 			p["keep"] = {"fodder": 150.0}
 	metrics["store_pieces_laid"] = laid_n
@@ -2060,8 +2146,13 @@ func _add_job(from: String, to: String, g: String, kg: float) -> void:
 
 ## a porter takes the nearest unclaimed load (from its own store first)
 func _claim_job(c: Dictionary) -> Dictionary:
-	var best := KTownCarry.claim(book, c["spot"], func(pid: String) -> Vector2: return places[pid]["door"],
-		str(c["work"]), str(c["id"]))
+	var door := func(pid: String) -> Vector2: return places[pid]["door"]
+	# the mill's grain and the ovens' flour and wood before any shelf: by the nearest load alone the shops filled to 160 kg
+	# each while the mill stood empty, and 174 kg of flour lay unclaimed at the mill at nine (run esper-trace-2)
+	var best := KTownCarry.claim(book, c["spot"], door, str(c["work"]), str(c["id"]), {}, {"ok": func(w: Dictionary) -> bool:
+		return BREAD_CHAIN.has(str(w["g"])) and str((places[str(w["to"])] as Dictionary)["kind"]) == "works"})
+	if best.is_empty():
+		best = KTownCarry.claim(book, c["spot"], door, str(c["work"]), str(c["id"]))
 	if not best.is_empty():
 		c["job"] = best
 	return best
@@ -2309,7 +2400,10 @@ func _end_of_day() -> void:
 		var c: Dictionary = c_v
 		if str(c["work"]) != "" and str(c["age"]) == "adult" and str(c["role"]) != "lancer":
 			earners.append("hh:" + str(c["hh"]))
-	var pay: float = KTownMoney.day_close(kmoney, tills, TREASURY, earners, {"float": 20.0, "cap": 2.5, "reserve": 60.0})
+	# (the reeve keeps a reserve of WAGE_RESERVE: wages are paid out of what the treasury takes above it, so the treasury
+	# holds level and the wage follows the town's takings. With a reserve of 60 it paid 2.5 a worker whatever came in:
+	# 5957 Talents of wages against 2152 of dues and a trade surplus of 400 in six days, 800 -> 145, run esper-fix-2)
+	var pay: float = KTownMoney.day_close(kmoney, tills, TREASURY, earners, {"float": 20.0, "cap": 2.5, "reserve": WAGE_RESERVE})
 	if pay >= 0.0:
 		metrics["wage"] = pay
 
@@ -2326,12 +2420,15 @@ const CARAVAN_KINDS := [
 	# (on the registry, 2026-12-21: what Esper cannot make comes in by train: the smiths' iron and charcoal, the
 	# tanners' bark, the ovens' wood, paid for from the treasury like any import)
 	{"from": "north", "name": "an Izani train from Eidolon", "cargo": {"tools": 18.0, "cloth": 30.0, "tea": 14.0, "timber": 40.0, "iron": 30.0,
-		"charcoal": 30.0, "tanbark": 20.0, "fuelwood": 60.0}, "buys": ["dates", "leather", "tallow", "bone"]},
+		"charcoal": 30.0, "tanbark": 20.0, "fuelwood": 60.0}, "buys": ["dates", "leather", "tallow", "bone", "tools", "cloth", "fodder"]},
 	# (the Bowl's grain: by hoe a hand grows a kilo an hour (the registry's grain_field), so Esper's 57 hands on its grain
 	# plots feed its larders and not the mill as well; the string brings 300 kg a day up from the Bowl's fields, and the
-	# north train no longer buys raw hides, which the tannery now works up: run esper-reg-3)
-	{"from": "valley", "name": "a Train of Jabal string up from the Bowl", "cargo": {"salt": 60.0, "tea": 10.0, "wool": 50.0, "grain": 300.0,
-		"fuelwood": 80.0}, "buys": ["dates", "fodder", "cloth", "meat"]}]
+	# north train no longer buys raw hides, which the tannery now works up: run esper-reg-3). The Bowl's herders' hides
+	# come up with it: Esper's own pens fatten a few beasts for the butcher (some 2 kg of hides a day), the tannery works
+	# 14, and the Jabal of the Bowl are herders (2026-12-21, the owner: "fix Esper's shortfalls"). The treasury buys of
+	# any cargo only what the town will use (_import_want)
+	{"from": "valley", "name": "a Train of Jabal string up from the Bowl", "cargo": {"salt": 60.0, "tea": 10.0, "wool": 50.0, "grain": 200.0,
+		"fuelwood": 80.0, "hides": 40.0}, "buys": ["dates", "fodder", "cloth", "meat"]}]
 
 
 func _track_route(which: String, inward: bool) -> Array:
@@ -2478,6 +2575,35 @@ func _tick_caravans() -> void:
 
 ## at the serai: the train sells its cargo into the serai's store (paid by the treasury), buys what it came for, rents beds and
 ## fodder; every unit and coin moved between two books, so the ledger closes
+## what the treasury buys of a good from a train (2026-12-21, the owner: "the town should pay its way"): up to
+## IMPORT_DAYS of what the town used of it a day (the books' rate: the works and the meals) or the shelves' and works'
+## keeps, whichever is more, less what its stores, shops, works and serai hold (not the larders nor a field's sacks: the
+## larders' grain is the households' and never reaches the mill; counted, the treasury left the trains' grain on the
+## camels and the mill stood short, 470 kg of bread in six days, run esper-fix-3). Two days, not three: at three the
+## stores stood at 2194 kg of grain, run esper-fix-2. And only what the town does not make itself: its fields made
+## 2434 kg of grain against 2435 used while the treasury bought 1200 more, run esper-trace-1
+const IMPORT_DAYS := 2.0
+func _import_want(g: String) -> float:
+	var use := 0.0
+	if books != null:
+		var rt: Dictionary = books.call("rate", g, clock_min, ["used", "made"])
+		use = maxf(0.0, float(rt.get("used", 0.0)) - float(rt.get("made", 0.0)))
+	var floor_kg := 0.0
+	var pos := 0.0
+	for id: String in place_ids:
+		var p: Dictionary = places[id]
+		if str(p["kind"]) in ["field", "house", "tent"]:
+			continue
+		pos += float((p["stock"] as Dictionary).get(g, 0.0))
+		if str(p["kind"]) != "serai":
+			floor_kg += float((p["keep"] as Dictionary).get(g, 0.0))
+	var want: float = maxf(floor_kg, IMPORT_DAYS * use) - pos
+	var cap: Dictionary = _policy_room()   # (nor past the cap its own makers stop at)
+	if cap.has(g):
+		want = minf(want, float(cap[g]))
+	return maxf(0.0, want)
+
+
 func _trade(cv: Dictionary) -> void:
 	## at the serai: the train sells its cargo into the serai's bins as far as they have room (paid by the treasury; the
 	## rest stays on the camels), buys what it came for from what the serai holds (the porters bring it there), rents
@@ -2487,6 +2613,7 @@ func _trade(cv: Dictionary) -> void:
 	for g: String in (cv["cargo"] as Dictionary).keys():
 		var q: float = minf(float((cv["cargo"] as Dictionary)[g]), room_for(str(serai["id"]), g))
 		q = minf(q, _bal(TREASURY) / maxf(float(PRICE[g]) * 0.85, 0.01))
+		q = minf(q, _import_want(g))   # (only what the town will use: the rest stays on the camels and goes on)
 		if q <= 1e-6:
 			continue
 		(cv["cargo"] as Dictionary)[g] = float((cv["cargo"] as Dictionary)[g]) - q

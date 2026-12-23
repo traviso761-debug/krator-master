@@ -279,7 +279,7 @@ static func pick_inputs(ins: Dictionary, stock: Dictionary) -> Dictionary:
 		var opts: PackedStringArray = str(k).split("|")
 		var best: String = opts[0]
 		for g: String in opts:
-			if float(stock.get(g, 0.0)) > float(stock.get(best, 0.0)):
+			if float(stock.get(g, 0.0)) > float(stock.get(best, 0.0)) + 1e-6:   # (a stock drawn to -1e-14 is empty, not less than none)
 				best = g
 		out[best] = float(out.get(best, 0.0)) + float(ins[k])
 	return out

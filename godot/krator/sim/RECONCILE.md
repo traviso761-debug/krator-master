@@ -826,13 +826,38 @@ The audit comes first, so every later step is measured. Each step keeps every to
      flour 251, bread 202 (+83 in the ovens), grain 559, dates 1346, fodder 1214, wool 5, yarn 5, cloth 4, tools 5,
      livestock 39, meat 28, hides 4; imported grain 600, fuelwood 280, iron 60, charcoal 60, tanbark 40.
      `ktown_test` 242 / 0, `ktown_registry_test` 31 / 0.
-   - **Left.** (1) Bread: the mill and the bakery make ~140 kg of bread a day against the old ~470; the town eats its
-     opening bread down and then lives on dates and grain (fed, C9 passes), but a bakery of eight running on 100 batches
-     a day wants more flour: a second mill pair, or the hands present (two shifts of four) are the bound. (2) The
-     treasury pays ~300 Talents a day for the imports (800 -> 212 in two days); its takings may not keep up over a week,
-     and an empty treasury stops the imports (bounded, not broken): a longer run should be read. (3) The tannery's
-     hides come from the butcher at ~2 kg a day against its 14; it runs on its opening stock. (4) No skill by trade,
-     no lamp records, the fifth check (the ratchet) not built. (5) Leather and the hold: no leather for 30 game days.
+   - **The shortfalls (2026-12-22, the owner: "fix Esper's shortfalls").** No recipe's numbers moved; posts, keeps,
+     imports, exports, the governor's policy and the wage reserve did. (1) Bread: the line diagnostics
+     (`metrics.line_diag`, printed as "what bounds each works") showed the hands, not the grain or the fuel: split into
+     an early and a late shift and kept out of the small hours, the eight bakers were at the ovens 3.3 at a time 8 hours
+     a day and the mill's four 2.4 at a time 9 hours (100 kg of bread a day). Sixteen bakers and eight millers (two
+     shifts each); flour in the stores' opening stock (the mill to order: flour capped at 240 kg by the governor's
+     policy). (2) Treasury: the reeve paid 2.5 a worker whatever came in (5957 Talents of wages against 2152 of dues
+     in six days); wages are now paid from what stands above a reserve of 600 (`WAGE_RESERVE`), so the wage follows the
+     takings (~1.3-1.5 a day). The treasury buys of a train's cargo only what the town will use (`_import_want`: two
+     days of the books' use or the shelves' keeps, less what the stores, shops, works and serai hold); the north train
+     now buys tools, cloth and fodder besides dates, leather, tallow and bone (tools kept 20 kg at the serai). (3) Hides:
+     the Bowl's herders' hides come up with the Jabal train (40 kg a visit), bought only as the stores run down: Esper's
+     pens fatten a few beasts for the butcher, the Jabal are herders, and a tannery town buying its hides is how such
+     towns stood. The tannery's four posts stay: at the hands present it works ~9 kg of hides a day, not 14.
+     (4) Fodder: 72 hands cut over a tonne between two of the governor's hourly looks, and the field sacks are outside its
+     count. A policy `max` (fodder 700, flour 240, grain 800 kg) now holds inside the hour, sacks and bags counted
+     (`_policy_room`, also the cap on imports). (5) Grain: the treasury bought 1200 kg while the fields made what was
+     used; an import now covers only the use the town does not make itself. (6) The mill and the ovens: porters took the
+     nearest load, so the shops filled while the works stood empty; grain, flour and fuelwood bound for a works are
+     claimed first (`BREAD_CHAIN`), and a works keeps 8 hours of them. A house buys two days' meals of several foods, grain
+     only to a day's meals. (7) Missed meals: a house whose grown hands all work far plots could never shop. A
+     jobless adult does the house's errands; with none, a worker goes only under 2 meals a head and before 14:00.
+     **Six days** (`esper_sim_audit_test --no-desert --days=6`, run esper-fix-12): **24 / 0**, walking 15.0% (the limit
+     is 15%: no slack); 0 missed meals. Bread 2524 kg made against 2728 eaten; held at midnight 672, 457, 633, 706, 812,
+     835 kg (a dip on the first day, then rising). Treasury 800 -> 680, some 20 Talents a day down: wages stop at the reserve of 600,
+     but no run longer than six days has shown it level off. Hides 270 -> 200, none bought: they stand above two days'
+     use, so the buying is untried. Fuelwood 270 -> 114 is the low before a train (topped up to two days' use), never short.
+     `town_audit esper --days=2` 25 / 0 / 0 (walking 14.8%), `ktown_test` 242 / 0, `ktown_registry_test` 31 / 0.
+     Fixed on the way: a recipe's alternative input must beat the best by 1e-6 in `pick_inputs` (a stock of -1e-14 made
+     the mill choose rice, no Esper good); I3 allows a fall no bigger than the night's spoilage booked that minute.
+   - **Left.** (1) A longer run: the treasury's level, the first hides bought, the walking share. (2) No skill by trade, no
+     lamp records, the fifth check (the ratchet) not built. (3) Leather and the hold: no leather for 30 game days.
    **7b, Loj Twenny (2026-12-17, `claude/recon7b-loj-twenny-ce58d4`).** `loj_twenny/lt_sim_layer.gd` is a host: steps 3
    to 6 and the chain in one pass, each call keeping the hold's arithmetic, so no number moves.
    - Stores (3): `held`, `room_for`, `_put` on `KTownStore` (the places' `stock`, `cap_kg`, `cap_m3`); a pantry's,

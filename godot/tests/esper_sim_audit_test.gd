@@ -213,13 +213,20 @@ func _run() -> void:
 			var tot: Dictionary = sim.call("_holdings")
 			for g: Variant in tot:
 				peak[g] = maxf(float(peak.get(g, 0.0)), float(tot[g]))
+			if int(t) % 180 == 0:
+				print("  %s: %s" % [stamp, _where_line(["grain", "flour"])])
+			if int(t) % 720 == 0:
+				print("  %s: held grain %.0f fodder %.0f bread %.0f flour %.0f; undelivered %.0f" % [stamp, float(tot["grain"]), float(tot["fodder"]),
+					float(tot["bread"]), float(tot["flour"]), float((sim.get("metrics") as Dictionary).get("undelivered_kg", 0.0))])
 		if int(t) % 1440 == 0:
 			for i2: int in range(n):
 				var c2: Dictionary = cits[i2]
 				if bool(c2.get("dead", false)):
 					continue
 				if int(ate[i2]) < MEALS_DAY:
-					_off("C9 meals", "%s (%s, %s) ate %d times on day %d" % [c2["id"], c2["role"], c2["age"], int(ate[i2]), day - 1])
+					var hh2: Dictionary = sim.call("_hh", c2)
+					_off("C9 meals", "%s (%s, %s) ate %d times on day %d (%s at %s; house %s purse %.1f larder %s)" % [c2["id"], c2["role"], c2["age"], int(ate[i2]), day - 1,
+						str(c2["act"]), str(c2["place"]), str(hh2.get("id", "")), float(sim.call("_bal", "hh:" + str(hh2.get("id", "")))), str(hh2.get("pantry", {}))])
 				if int(drank[i2]) < DRINKS_DAY:
 					_off("C9 meals", "%s (%s) drank %d times on day %d" % [c2["id"], c2["role"], int(drank[i2]), day - 1])
 				ate[i2] = 0
@@ -294,6 +301,46 @@ func _run() -> void:
 	var bl: Array = []
 	for r7: Variant in bt:
 		bl.append("%s %.1f" % [r7, float(bt[r7])])
+	var dg: Dictionary = (sim.get("metrics") as Dictionary).get("line_diag", {})
+	var dgl: Array = []
+	for r8: Variant in dg:
+		var d8: Array = dg[r8]
+		if not str(r8).ends_with("_field") and str(r8) != "dates_grove":
+			dgl.append("%s: %.0f hand-h over %.0f h, gov %.2f, hands allow %.0f, inputs %.0f, room %.0f" % [r8, float(d8[0]), float(d8[2]),
+				float(d8[1]) / maxf(1.0, float(d8[2])), float(d8[3]), float(d8[4]), float(d8[5])])
+	print("  what bounds each works: " + "; ".join(dgl))
+	print("  treasury %.1f; short %s" % [float(sim.call("treasury_t")), str(sim.get("short"))])
+	# where the piled goods lie at the end (the biggest holders by kind and place, the larders summed)
+	var pl: Dictionary = sim.get("places")
+	for gw: String in ["grain", "fodder", "flour", "bread"]:
+		var rows: Array = []
+		var by_kind := {}
+		for pid_v: Variant in pl.keys():
+			var pq: Dictionary = pl[pid_v]
+			var q: float = float((pq["stock"] as Dictionary).get(gw, 0.0))
+			if q > 0.5:
+				rows.append([q, str(pid_v)])
+				by_kind[str(pq["kind"])] = float(by_kind.get(str(pq["kind"]), 0.0)) + q
+		rows.sort()
+		rows.reverse()
+		var lar := 0.0
+		for hh_v: Variant in (sim.get("households") as Array):
+			lar += float(((hh_v as Dictionary)["pantry"] as Dictionary).get(gw, 0.0))
+		print("  %s lies: larders %.0f; by kind %s; top %s" % [gw, lar, str(by_kind), str(rows.slice(0, 5))])
+		# and in hands (by role and act) and on the trains standing in town
+		var hands := {}
+		for cb_v: Variant in (sim.get("citizens") as Array):
+			var cb: Dictionary = cb_v
+			var qb: float = float((cb.get("bag", {}) as Dictionary).get(gw, 0.0))
+			if qb > 0.01:
+				var hk: String = "%s %s" % [cb["role"], cb["act"]]
+				var hv: Array = hands.get(hk, [0, 0.0])
+				hands[hk] = [int(hv[0]) + 1, snappedf(float(hv[1]) + qb, 0.1)]
+		var trains := 0.0
+		for tr_v: Variant in (sim.get("caravans") as Array):
+			if str((tr_v as Dictionary)["state"]) == "here":
+				trains += float(((tr_v as Dictionary)["cargo"] as Dictionary).get(gw, 0.0))
+		print("    in hands %s; on the trains here %.0f" % [str(hands), trains])
 	print("  batches by recipe: %s; refused by the gate: %s; waiting in holds: %s" % [", ".join(bl), str((sim.get("metrics") as Dictionary).get("gate_refused", [])), str(_holds_waiting())])
 	# the containers each kind of place was given, and what it holds at the end
 	var by_kind := {}
@@ -413,7 +460,11 @@ func _goods_minute(h0: Dictionary, h1: Dictionary, led0: Dictionary, led1: Dicti
 		var used: float = _col_delta(led0, led1, g2, "consumed")
 		if used <= EPS or rises.has(g2):
 			continue
+		var rot: float = float((sim.get_script().get_script_constant_map()["SPOIL"] as Dictionary).get(g2, 0.0)) if _col_delta(led0, led1, g2, "spoiled") > EPS else 0.0
 		for f2: Array in falls[g2]:
+			# (the night's rot falls in the same minute as a meal somewhere: a holder that lost its rot's share and no more used nothing)
+			if rot > 0.0 and float(f2[1]) <= rot * float(((h0[f2[0]] as Array)[1] as Dictionary).get(g2, 0.0)) + EPS:
+				continue
 			# used up: someone eating, drinking or at work within reach of the holder, or the holder a person
 			if str(f2[0]).begins_with("cit:"):
 				continue
@@ -545,3 +596,37 @@ func _who_stacked() -> String:
 		if out.size() >= 4:
 			break
 	return ", ".join(out)
+
+
+## where the mill's and the ovens' goods lie, one line: kg by kind of place (a works by its key), larders, hands, trains, the
+## jobs asked and claimed, and each works' unmet draws
+func _where_line(goods: Array) -> String:
+	var parts: Array = []
+	for g: String in goods:
+		var by := {}
+		for p_v: Variant in (sim.get("places") as Dictionary).values():
+			var p: Dictionary = p_v
+			var k: String = str(p["key"]) if str(p["kind"]) == "works" else str(p["kind"])
+			by[k] = snappedf(float(by.get(k, 0.0)) + float((p["stock"] as Dictionary).get(g, 0.0)), 1.0)
+		for hh_v: Variant in sim.get("households"):
+			by["larders"] = float(by.get("larders", 0.0)) + float(((hh_v as Dictionary)["pantry"] as Dictionary).get(g, 0.0))
+		for c_v: Variant in sim.get("citizens"):
+			by["hands"] = float(by.get("hands", 0.0)) + float(((c_v as Dictionary)["bag"] as Dictionary).get(g, 0.0))
+		for cv_v: Variant in sim.get("caravans"):
+			if str((cv_v as Dictionary)["state"]) == "here":
+				by["trains"] = float(by.get("trains", 0.0)) + float(((cv_v as Dictionary)["cargo"] as Dictionary).get(g, 0.0))
+		var out := ""
+		for k2: String in by:
+			if float(by[k2]) >= 1.0:
+				out += " %s %.0f" % [k2, float(by[k2])]
+		var asked := 0.0
+		var open_kg := 0.0
+		for w_v: Variant in sim.get("jobs"):
+			if str((w_v as Dictionary)["g"]) == g:
+				asked += float((w_v as Dictionary)["kg"])
+				if str((w_v as Dictionary)["by"]) == "":
+					open_kg += float((w_v as Dictionary)["kg"])
+		var v: Dictionary = ((sim.get("governor") as Object).get("view") as Dictionary).get(g, {})
+		parts.append("%s:%s; jobs %.0f (unclaimed %.0f), short %.0f, rate %.2f of cap %.0f" % [g, out, asked, open_kg,
+			float((sim.get("short") as Dictionary).get(g, 0.0)), float(v.get("mult", 0.0)), float(v.get("cap", 0.0))])
+	return " | ".join(PackedStringArray(parts))
