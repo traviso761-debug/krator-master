@@ -18,6 +18,7 @@ const RpRegionLook := preload("res://ricochetpeaks/rp_region_look.gd")
 const RpFauna := preload("res://ricochetpeaks/rp_fauna.gd")
 const KitPbrHydrator := preload("res://krator/kit_pbr_hydrator.gd")
 const SiteGate := preload("res://xanadu/xa_site_gate.gd")
+const SbFog := preload("res://se_basins/sb_inversion_fog.gd")
 const TESTBED := "res://data/biome-testbed/"
 const KITS := ["loom-chasms", "siphon-pits", "slabfields", "ricochetpeaks"]
 const STATIONS := {
@@ -108,6 +109,10 @@ var missing: Array = []                # stations with no pin or no station data
 var notes: Array = []
 var _borrowers: Array = []             # rp looks holding the first look's kit packs
 var laid := {}                        # station -> its page ground laid by _lay_ground: {cell, ease, nodes, deepest_cut}
+var decks: Array = []                 # the refitted inversion decks the day drives (_fit_deck, _tick_fog)
+var fog_now := {}                     # the maars' fog this hour (sb_inversion_fog.gd): {fog, pool, D, hour}
+var _fog: RefCounted = SbFog.new()
+var _fog_t := -1.0
 var pits: Array = []                  # the landforms' maars, scene frame: [station, Vector4(x, z, floor r, rim r)] (the ground shader, the pits' sward)
 var _page_smp := {}                    # station -> its page's own ground (biome_testbed_sampler on world.json), for the re-seat
 
@@ -244,6 +249,8 @@ func place(p_region: RefCounted, only: Array = [], cam: Camera3D = null, hazard_
 		stats["reseated"] = _reseat(sid, look, o, dy)
 		if laid.has(sid) and LANDFORMS.has(sid):
 			_fit_deck(sid, look, o, F["box"])
+		else:
+			_clip_deck(sid, look, F["box"])
 		placed["reseated"] = int(placed.get("reseated", 0)) + int(stats["reseated"])
 		if not first.has(bk):
 			first[bk] = look
@@ -300,6 +307,7 @@ func _exit_tree() -> void:
 
 ## the stations' living things step on the camera the scene shows
 func _process(_dt: float) -> void:
+	tick_fog()
 	var cam := get_viewport().get_camera_3d()
 	if cam == null:
 		return
@@ -307,6 +315,69 @@ func _process(_dt: float) -> void:
 		var look := look_v as Node3D
 		if look.get("_active_cam") != null and look.get("_active_cam") != cam:
 			look.set("_active_cam", cam)
+
+
+## THE MAARS' FOG BY THE HOUR (sb_inversion_fog.gd): the scene's sky (its model, site, hour, day, cloud cover) gives the pool's
+## fog and depth; each deck's lid rides from just over its floor (a shallow pool) to its fitted lid (the pool to the brim:
+## a maar's 55% of its wall, a slab's 30% of its lift), its cloud sea's opacity and its fog volume's density follow the fog,
+## and the sea is hidden while there is none. Re-run when the clock moves 0.02 h (72 s of game time) or force is set
+func tick_fog(force := false) -> void:
+	if decks.is_empty():
+		return
+	var sky: Object = null
+	var host := get_parent()
+	while host != null and sky == null:
+		var v: Variant = host.get("sky") if "sky" in host else null
+		sky = v as Object if v is Object else null
+		host = host.get_parent()
+	if sky == null or sky.get("model") == null:
+		return
+	var t := float(sky.get("day")) * 24.0 + float(sky.get("hour"))
+	if not force and absf(t - _fog_t) < 0.02:
+		return
+	_fog_t = t
+	var model: Object = sky.get("model")
+	var spx: Vector2 = sky.get("site_px")
+	var pre: Dictionary = sky.get("preset")
+	var cover := float(sky.get("cover"))
+	if cover < 0.0:
+		cover = float((pre.get("clouds", {}) as Dictionary).get("cover", 0.0))
+	fog_now = _fog.call("state", model, model.call("site_at", spx.x, spx.y), float(sky.get("hour")), float(sky.get("day")), cover)
+	fog_now["hour"] = float(sky.get("hour"))
+	fog_now["cover"] = cover
+	var f := float(fog_now["fog"])
+	var pool := float(fog_now["pool"])
+	for d: Dictionary in decks:
+		var deck := d["deck"] as Node3D
+		if deck == null or not is_instance_valid(deck):
+			continue
+		var look := d["look"] as Node3D
+		var cm := d["cm"] as ShaderMaterial
+		var fm := d["fm"] as ShaderMaterial
+		var sea := d["sea"] as Node3D
+		if d.get("fixed", false):
+			if fm != null:
+				fm.set_shader_parameter("u_density", float(d["dens0"]) * f)
+			if cm != null:
+				cm.set_shader_parameter("u_opacity", float(d["op0"]) * f)
+			if sea != null:
+				sea.visible = f > 0.02
+			d["op"] = float(d["op0"]) * f
+			continue
+		var depth := float(d["depth"])
+		var lid := float(d["floor"]) + depth * lerpf(0.12 if d["maar"] else 0.05, 0.55 if d["maar"] else 0.3, pool)
+		deck.position.y = float(d["y_fit"]) + (lid - float(d["lid_fit"]))
+		var to_world := look.global_position.y - look.position.y
+		if fm != null:
+			fm.set_shader_parameter("u_lid_y", lid + to_world)
+			fm.set_shader_parameter("u_floor_y", float(d["floor"]) + to_world)
+			fm.set_shader_parameter("u_density", float(d["dens0"]) * f)
+		if cm != null:
+			cm.set_shader_parameter("u_opacity", float(d["op0"]) * f)
+		if sea != null:
+			sea.visible = f > 0.02
+		d["lid"] = lid
+		d["op"] = float(d["op0"]) * f
 
 
 ## the stations' boxes in the scene frame (the open world's plants and rocks keep out of them): Rect2 each, grown by pad
@@ -518,8 +589,45 @@ func _fit_deck(sid: String, look: Node3D, o: Vector2, bx: Vector4) -> void:
 	if fm != null:
 		fm.set_shader_parameter("u_lid_y", lid + to_world)
 		fm.set_shader_parameter("u_floor_y", floor_y + to_world)
+	# the deck as the day has it: the maars' radiation fog (sb_inversion_fog.gd) sets its lid, opacity and fog density each
+	# game minute or so (_tick_fog); the builder is unchanged
+	var cm := deck.get_meta("cloud_mat", null) as ShaderMaterial
+	var kmaar: bool = P["kind"] == "maar"
+	var depth := (lid - floor_y) / (0.55 if kmaar else 0.3)
+	decks.append({"station": sid, "deck": deck, "look": look, "floor": floor_y, "lid_fit": lid, "depth": depth, "maar": kmaar,
+		"y_fit": deck.position.y, "cm": cm, "fm": fm, "op0": float(cm.get_shader_parameter("u_opacity")) if cm != null else 0.0,
+		"dens0": float(fm.get_shader_parameter("u_density")) if fm != null else 0.0,
+		"sea": deck.find_child("SiphonInversionCloudSea", false, false), "lid": lid, "op": 0.0})
 	notes.append("%s: its inversion deck refitted to the landform (lid %.0f m, %.0f m over the floor; moved %+.0f m)" % [sid, lid,
 		lid - floor_y, shift])
+
+
+## A STATION WITH A DECK AND NO LANDFORM (arete, ...): the builder's cloud sea spans 6.2 km at the page's lid, which lies in
+## the page's own gullies inside its box; past the box the drawn ground falls away and the sheet hung 144 m in the air (the
+## grey sheet over Terraces and Siphon Breach, PLAN issues 12 and 15; found by tests/sb_sky_probe.gd). Its sea is scaled
+## down round its centre to the page's box (the builder's radial fade then lies inside the box), its lid kept; the day drives
+## its opacity and fog as the landforms' decks (tick_fog), the lid fixed
+func _clip_deck(sid: String, look: Node3D, bx: Vector4) -> void:
+	var deck := look.find_child("SiphonInversionFogDeck", true, false) as Node3D
+	if deck == null:
+		return
+	var sea := deck.find_child("SiphonInversionCloudSea", false, false) as MeshInstance3D
+	if sea == null or sea.mesh == null:
+		return
+	var span := sea.mesh.get_aabb().size.x
+	var k := minf(1.0, 0.95 * minf(bx.z - bx.x, bx.w - bx.y) / maxf(span, 1.0))
+	sea.scale = Vector3(k, 1.0, k)
+	var fv := deck.find_child("SiphonInversionFogVolume", false, false) as FogVolume
+	if fv != null:
+		var lim := 0.9 * minf(bx.z - bx.x, bx.w - bx.y)
+		fv.size = Vector3(minf(fv.size.x, lim), fv.size.y, minf(fv.size.z, lim))
+	var cm := deck.get_meta("cloud_mat", null) as ShaderMaterial
+	var fm := deck.get_meta("fog_vol_mat", null) as ShaderMaterial
+	var lid := float(deck.get_meta("lid_y", 0.0)) + look.to_local(deck.global_position).y + look.position.y
+	decks.append({"station": sid, "deck": deck, "look": look, "fixed": true, "lid": lid, "op": 0.0, "cm": cm, "fm": fm, "sea": sea,
+		"op0": float(cm.get_shader_parameter("u_opacity")) if cm != null else 0.0,
+		"dens0": float(fm.get_shader_parameter("u_density")) if fm != null else 0.0})
+	notes.append("%s: its inversion deck clipped to the page's box (x%.2f of %.0f m)" % [sid, k, span])
 
 
 ## every element the builders put down a test seats: [station, node, the look] for each MeshInstance3D / MultiMeshInstance3D /

@@ -295,6 +295,73 @@ func _audit() -> void:
 				deck_bad.append("%s lid %.0f, %d of 16 ring points over it" % [sid_d, lid_l, ring_hi])
 		ok("the Siphon Pits' cloud decks are refitted into their landforms (%d), each lid under the ground round it" % deck_n,
 			deck_n >= 4 and deck_bad.is_empty(), str(deck_bad))
+		# the decks by the hour (sb_inversion_fog.gd, PLAN issue 16): radiation fog thick at dawn, gone by early afternoon,
+		# forming again late in the evening; an overcast night (less long-wave loss) makes less of it (the negative)
+		var sky_o: Object = scene.get("sky")
+		if sky_o != null:
+			var h0 := float(sky_o.get("hour"))
+			var c0 := float(sky_o.get("cover"))
+			var fogs := {}
+			var vis := {}
+			for hh: float in [6.5, 9.0, 13.0, 23.0]:
+				sky_o.set("hour", hh)
+				sites.call("tick_fog", true)
+				var fn: Dictionary = sites.get("fog_now")
+				fogs[hh] = float(fn.get("fog", -1.0))
+				var on := 0
+				for dd: Dictionary in sites.get("decks"):
+					var sea_n := dd["sea"] as Node3D
+					if sea_n != null and sea_n.visible and float(dd["op"]) > 0.4 * float(dd["op0"]):
+						on += 1
+				vis[hh] = on
+			sky_o.set("hour", 6.5)
+			sky_o.set("cover", 0.95)
+			sites.call("tick_fog", true)
+			var f_over := float((sites.get("fog_now") as Dictionary).get("fog", -1.0))
+			sky_o.set("cover", c0)
+			sky_o.set("hour", h0)
+			sites.call("tick_fog", true)
+			var nd_k := (sites.get("decks") as Array).size()
+			print("  the maars' fog by the hour: %s, decks showing %s of %d; overcast dawn %.2f" % [str(fogs), str(vis), nd_k, f_over])
+			ok("the maars' fog follows the day: thick at dawn (%.2f), clear at 13 h (%.2f), forming by 23 h (%.2f), every deck with it"
+				% [fogs[6.5], fogs[13.0], fogs[23.0]], fogs[6.5] > 0.8 and fogs[13.0] < 0.02 and fogs[23.0] > 0.05 \
+				and fogs[23.0] < fogs[6.5] and nd_k >= 4 and vis[6.5] == nd_k and vis[13.0] == 0, str(vis))
+			ok("negative: under an overcast night the dawn fog is less than half the clear night's (%.2f)" % f_over,
+				f_over < 0.5 * fogs[6.5])
+		# no deck's sea hangs over the drawn ground at its edge (arete's 6.2 km sheet 144 m in the air past its page: the grey
+		# sheet over Terraces and Siphon Breach). 16 points at 0.7 of each sea's drawn half-width; the negative reads the
+		# builder's whole span
+		var sea_bad: Array = []
+		var sea_neg := 0
+		var sea_n := 0
+		for dd2: Dictionary in sites.get("decks"):
+			var sea_m := dd2["sea"] as MeshInstance3D
+			if sea_m == null:
+				continue
+			sea_n += 1
+			var lid_s := float(dd2["lid"])
+			var half_w := 0.5 * sea_m.mesh.get_aabb().size.x
+			var sc_c: Vector3 = region.call("local_to_scene", sea_m.global_position)
+			var hi_n := 0
+			var hi_neg := 0
+			for k3 in 16:
+				var th3 := TAU * float(k3) / 16.0
+				var dir3 := Vector2(cos(th3), sin(th3))
+				var q3 := Vector2(sc_c.x, sc_c.z) + dir3 * half_w * sea_m.scale.x * 0.7
+				var q3n := Vector2(sc_c.x, sc_c.z) + dir3 * half_w * 0.7
+				var lk3: Dictionary = region.call("lake_at", q3.x, q3.y)
+				var g3 := maxf(float(region.call("height_at", q3.x, q3.y)), float(lk3.get("level", -1e9)))
+				if lid_s > g3 + 30.0:
+					hi_n += 1
+				if lid_s > float(region.call("height_at", q3n.x, q3n.y)) + 30.0:
+					hi_neg += 1
+			if hi_n > 3:
+				sea_bad.append("%s lid %.0f, %d of 16 edge points under it" % [str(dd2["station"]), lid_s, hi_n])
+			if hi_neg > 3:
+				sea_neg += 1
+		print("  the decks' seas over the ground: %d decks, %s; the builder's whole span would hang at %d" % [sea_n, str(sea_bad), sea_neg])
+		ok("no deck's cloud sea hangs in the air past its station (%d decks)" % sea_n, sea_n >= 5 and sea_bad.is_empty(), str(sea_bad))
+		ok("negative: at the builder's whole span some sea hangs (%d)" % sea_neg, sea_neg >= 1)
 		var rs_n := int(((sites.call("report") as Dictionary)["placed"] as Dictionary).get("reseated", 0))
 		ok("the pieces at the pages' heights are re-seated on the drawn ground (%d moved), and 90%% now stand on it" % rs_n, rs_n > 0 and frac >= 0.9, "%.3f" % frac)
 
