@@ -41,7 +41,7 @@ at 1920x1080 and prints what the whole costs and what each part saves when it is
 
 ```
 git lfs pull --include="godot/data/hero/**"
-python tools/harness.py lock --desc "hero slice timing" --priority --lane rtx -- godot --path godot --resolution 1920x1080 --script res://tests/hero/hero_perf.gd
+python tools/harness.py lock --desc "hero slice timing" --priority --lane rtx '--' godot --path godot --resolution 1920x1080 --script res://tests/hero/hero_perf.gd
 ```
 
 For scale, `GROUND-SHADER-PERF.md` has the open world's ground alone at 10 to 11 ms on an RTX 5060 Laptop at 1600x900, so the rim has to
