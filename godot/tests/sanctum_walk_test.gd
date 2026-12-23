@@ -4,7 +4,8 @@ extends SceneTree
 ## the Forum, a gold house, the last rites, the Quiet, the roof.
 ##   godot --headless --fixed-fps 60 --audio-driver Dummy --path godot --script res://tests/sanctum_walk_test.gd [-- --part=reach|walk]
 ## `--part=reach`: every room, prompt and resident's spot can be walked to; no unguarded drop, no leak, nobody's way through a wall.
-## `--part=walk`: the way itself, its doors and what they ask. `--from=<n>`: start the way at step n (a name in ROUTE), for work on one part.
+## `--part=walk`: the way itself, its doors and what they ask. `--from=<name>`, `--to=<name>`: only from one named step to another (gate,
+##   petitions, register, undercroft, throat, roll, forum, house, kept, held, gallery, lastlight, quiet, ring, roof, down).
 const Plan := preload("res://sanctum/sn_plan.gd")
 const SimPlan := preload("res://sanctum/sn_sim_plan.gd")
 const Kit := preload("res://sanctum/sn_kit.gd")
@@ -18,10 +19,12 @@ var passed := 0
 var failed := 0
 var part := ""
 var from := ""
+var to := ""
 var frame := 0
 var t0 := 0
 var done := false
 var verbose := false
+var sweeps: Array = []
 
 
 func ok(name: String, cond: bool, why: String = "") -> void:
@@ -39,8 +42,12 @@ func _initialize() -> void:
 			part = q.get_slice("=", 1)
 		elif q.begins_with("--from="):
 			from = q.get_slice("=", 1)
+		elif q.begins_with("--to="):
+			to = q.get_slice("=", 1)
 		elif q == "--verbose":
 			verbose = true
+		elif q.begins_with("--sweep="):      # zone,x,y,z,x,y,z: what stands on that straight way (to find out why a place is not reached)
+			sweeps.append(q.get_slice("=", 1).split(","))
 	t0 = Time.get_ticks_msec()
 	host = (load("res://sanctum.tscn") as PackedScene).instantiate()
 	(host.get("_opt") as Dictionary)["gi"] = false
@@ -95,12 +102,13 @@ func _in(p: Vector3, v: Vector3) -> Vector3:
 
 # ------------------------------------------------------------------ what can be walked to
 var rides: Array = []
+var fine: Array = []        # the suites' own, on a finer grid
 
 
 func _flood() -> void:
 	a = Audit.new()
 	a.call("setup", root.get_world_3d().direct_space_state)
-	a.call("skip_moving", root)
+	a.call("skip_moving", root, func(n: Node) -> bool: return "Landing" in str(n.get_path()) or "Cage" in str(n.get_path()))
 	var rooms: Array = host.get("rooms")
 	var grown := {}
 	for q: Dictionary in rooms:
@@ -130,6 +138,22 @@ func _flood() -> void:
 				again = true
 	for q: Array in open:
 		ok("%s can be got to" % q[0], false, l(q[1]))
+	# (a door a metre wide leaves a body 28 cm to pass in, and that falls between cells half a metre apart: the suites, whose servitors have
+	# such doors, once more on a grid four times as fine)
+	for id: String in ["suite_kept", "suite_held"]:
+		var f: RefCounted = Audit.new()
+		f.call("setup", root.get_world_3d().direct_space_state, {"step": 0.125})
+		f.call("skip_moving", root)
+		f.set("inside", func(p: Vector3) -> bool:
+			for q: Dictionary in rooms:
+				if str(q["zone"]) == id and p.y > float(q["y0"]) - 0.6 and p.y < float(q["y1"]) and Geometry2D.is_point_in_polygon(Vector2(p.x, p.z), grown[q["id"]]):
+					return true
+			return false)
+		f.call("flood", [w(id, Vector3(0, 0.1, -3.0))])
+		if verbose:
+			var s := 1.0 if id == "suite_kept" else -1.0
+			print("       %s on the fine grid: %d cells" % [id, (f.get("pos") as PackedVector3Array).size()], [-4.0, -4.6, -5.0, -5.4, -5.8, -6.2, -6.6, -7.0].map(func(x: float) -> int: return int(f.call("near", w(id, Vector3(x * s, 0, -1.25)), 0.2, 0.5))), (f.get("leaks") as Array).size())
+		fine.append(f)
 	print("  %d cells of floor (%d m2) in %.1f s, %d questions" % [(a.get("pos") as PackedVector3Array).size(), (a.get("pos") as PackedVector3Array).size() / 4, (Time.get_ticks_msec() - t) / 1000.0, a.get("asked")])
 
 
@@ -140,12 +164,26 @@ func _list(what: Array, n := 24) -> String:
 
 
 func _reach() -> void:
+	for q: PackedStringArray in sweeps:
+		var p0 := w(q[0], Vector3(float(q[1]), float(q[2]), float(q[3])))
+		var p1 := w(q[0], Vector3(float(q[4]), float(q[5]), float(q[6])))
+		var s: Dictionary = a.call("sweep", p0, p1, 0.34, 0.36, 1.74)
+		print("       sweep %s: %s; floors %s, %s" % [",".join(q), "clear" if s.is_empty() else "%s at %s" % [_thing(s["what"]), l(s["p"])], a.call("floor_at", p0.x, p0.z, p0.y), a.call("floor_at", p1.x, p1.z, p1.y)])
 	var rooms: Array = host.get("rooms")
 	var n := {}
 	for p: Vector3 in (a.get("pos") as PackedVector3Array):
 		for q: Dictionary in rooms:
 			if p.y > float(q["y0"]) - 0.6 and p.y < float(q["y1"]) and Geometry2D.is_point_in_polygon(Vector2(p.x, p.z), q["wp"]):
 				n[q["id"]] = int(n.get(q["id"], 0)) + 1
+	for f: RefCounted in fine:
+		for q: Dictionary in rooms:
+			if not str(q["id"]).begins_with("suite_"):
+				continue
+			var m := 0
+			for p: Vector3 in (f.get("pos") as PackedVector3Array):
+				if p.y > float(q["y0"]) - 0.6 and p.y < float(q["y1"]) and Geometry2D.is_point_in_polygon(Vector2(p.x, p.z), q["wp"]):
+					m += 1
+			n[q["id"]] = maxi(int(n.get(q["id"], 0)), m / 16)
 	var none: Array = []
 	for q: Dictionary in rooms:
 		if verbose:
@@ -169,7 +207,7 @@ func _reach() -> void:
 	# edges and holes
 	var dr: Array = Audit.gathered(a.get("drops"), 1.6)
 	dr.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return int(x["n"]) > int(y["n"]))
-	ok("no edge to walk off", dr.is_empty(), _list(dr.map(func(q: Dictionary) -> String: return "%s: %s m down, %d cells" % [l(q["p"]), "a bottomless way" if is_inf(q["fall"]) else "%.1f" % float(q["fall"]), q["n"]])))
+	ok("no edge to walk off", dr.is_empty(), _list(dr.map(func(q: Dictionary) -> String: return "%s: %s m down, %d cells, on %s" % [l(q["p"]), "a bottomless way" if is_inf(q["fall"]) else "%.1f" % float(q["fall"]), q["n"], _thing(a.call("under", q["p"]))])))
 	if verbose:
 		for q: Dictionary in dr:
 			print("       drop %s fall %.1f: %s" % [l(q["p"]), q["fall"], " ".join((q["last"] as Array).map(func(v: Vector3) -> String: return "%.1f,%.1f" % [_in(q["p"], v).x, _in(q["p"], v).z]))])
@@ -190,9 +228,14 @@ func _people() -> void:
 	var away: Array = []
 	var ways: Array = []
 	var n := 0
+	var high := 0
 	for pid: String in (sp.get("places") as Dictionary):
 		var p: Dictionary = sp.get("places")[pid]
 		if tag[int(p["node"])] == "in" or str(p["kind"]) == "home":
+			continue
+		# the galleries over the Forum: their people are seen from the square, the lift does not stop there and they have no collider
+		if pid.begins_with("rail."):
+			high += (p["spots"] as Array).size()
 			continue
 		for i in (p["spots"] as Array).size():
 			var q: Vector3 = p["spots"][i]
@@ -210,6 +253,7 @@ func _people() -> void:
 			var g: Dictionary = a.call("sweep", pos[int(p["spot_node"][i])], q, 0.16, 0.45, 1.6)
 			if not g.is_empty() and s.is_empty():
 				ways.append({"p": g["p"], "t": "%s: node %s to spot %d, at %s: %s" % [pid, key[int(p["spot_node"][i])], i, l(g["p"]), _thing(g["what"])]})
+	print("       %d spots on the galleries over the Forum left out: a visitor cannot go there" % high)
 	ok("nobody stands in a wall, a desk or a statue (%d spots)" % n, stand.is_empty(), _list(stand.map(func(q: Dictionary) -> String: return q["t"]), 40))
 	ok("... and each has a floor under it", no_floor.is_empty(), _list(no_floor))
 	ok("... and can be walked up to", away.is_empty(), _list(away))
@@ -249,9 +293,19 @@ func _cage(dx: float, stop: int) -> Vector3:
 	return Kit.radial(Well.LIFT_A, 0.0, Well.LIFT_R) * Vector3(dx, float(Well.STOPS[stop][0]) + 0.05, 0)
 
 
+## the walker in the undercroft's own axes
+func _und() -> Vector3:
+	return ((host.get("frames") as Dictionary)["undercroft"] as Transform3D).affine_inverse() * (host.get("walker") as Node3D).global_position
+
+
+func _boat() -> Dictionary:
+	return ((host.get("zones") as Dictionary)["undercroft"] as Node).get_meta("boat")
+
+
 ## call the lift at stop i, ride to stop j, step out
 func _ride(i: int, j: int) -> Array:
-	var out: Array = [["use", "well", "Call the lift", i], ["until", "the lift comes to %s" % Well.STOPS[i][1], func() -> bool: return int(_lift()["at"]) == i, 70.0], ["wait", 0.8], ["line", "well", _cage(0.0, i)]]
+	var out: Array = [["call", i], ["until", "the lift comes to %s" % Well.STOPS[i][1], func() -> bool: return int(_lift()["at"]) == i, 70.0], ["wait", 0.8],
+		["go", "well", _cage(float(Well.STOPS[i][2]) * 2.3, i)], ["line", "well", _cage(0.0, i)]]
 	var s := signi(j - i)
 	var q := i
 	while q != j:
@@ -282,7 +336,20 @@ func _route() -> void:
 		["name", "register"],
 		["use", "register", "Ask the ancestor", 0], ["use", "register", "Read the top capsule", 0],
 		["name", "undercroft"],
-		["use", "undercroft", "Look at the Sleeper", 0], ["use", "undercroft", "Touch the line in the wall", 0],
+		["go", "undercroft", Vector3(3.4, 0, -28.0)], ["line", "undercroft", Vector3(6.05, -0.8, -28.0)], ["line", "undercroft", Vector3(5.9, -1.6, -24.6)],
+		["ok", "one can go down into the water", func() -> bool: return _und().y < -1.45],
+		["line", "undercroft", Vector3(5.95, -0.8, -27.4)], ["line", "undercroft", Vector3(3.4, 0, -28.0)],
+		["ok", "... and up out of it", func() -> bool: return _und().y > -0.1],
+		["use", "undercroft", "Look at the Sleeper", 0],
+		["go", "undercroft", Vector3(-3.4, 0, -70.0)], ["line", "undercroft", Vector3(-6.0, -0.8, -70.0)],
+		["until", "the boat lies at its stage", func() -> bool: return float(_boat()["hold"]) > 1.0, 130.0], ["line", "undercroft", Vector3(-6.94, -0.8, -70.3)], ["wait", 0.5],
+		["ok", "... and one can step on", func() -> bool: return bool(_boat()["aboard"])],
+		["do", func() -> void: _boat().merge({"called": true, "yaw0": host.get("yaw"), "p0": _und()}, true)], ["wait", 14.0],
+		["ok", "... and is taken along", func() -> bool: return bool(_boat()["aboard"]) and _und().distance_to(_boat()["p0"]) > 9.0],
+		["until", "... and brought back", func() -> bool: return float(_boat()["hold"]) > 1.0, 90.0],
+		["ok", "... to where one stepped on, and facing the way one faced", func() -> bool: return bool(_boat()["aboard"]) and _und().distance_to(_boat()["p0"]) < 0.5 and absf(wrapf(float(host.get("yaw")) - float(_boat()["yaw0"]), -PI, PI)) < 0.1],
+		["line", "undercroft", Vector3(-5.9, -0.8, -70.0)], ["line", "undercroft", Vector3(-3.4, 0, -70.0)],
+		["use", "undercroft", "Touch the line in the wall", 0],
 		["name", "throat"],
 		["go", "throat", past.call(0, 4.0)], ["do", func() -> void: host.set("pitch", 0.0)], ["wait", 1.6],
 		["ok", "the Closed Eye stays shut to a face that looks at it", func() -> bool: return float(door.call("throat", "eye_door")["open"]) < 0.02],
@@ -300,8 +367,18 @@ func _route() -> void:
 	steps.append_array([
 		["name", "house"],
 		["use", "house", "Put your hands in the water", 0], ["use", "house", "Look out", 0], ["use", "house", "Pour a cup", 0],
-		["use", "suite_kept", "Look for your own", 0], ["use", "suite_kept", "Address the Heir", 0], ["use", "suite_kept", "Look through the visor", 0], ["use", "suite_kept", "Read the letter", 0],
-		["use", "suite_held", "Ring for the steward", 0], ["wait", 4.0], ["use", "suite_held", "Address the Heir", 0], ["use", "suite_held", "Look through the visor", 0], ["use", "suite_held", "Find where you are", 0]])
+		["name", "kept"],
+		["use", "suite_kept", "Look for your own", 0], ["use", "suite_kept", "Address the Heir", 0], ["use", "suite_kept", "Push the screen", 0], ["wait", 2.0],
+		["line", "suite_kept", Vector3(-2.1, 0, -15.5)], ["line", "suite_kept", Vector3(-2.1, 0, -18.4)],
+		["use", "suite_kept", "Look at the giant", 0], ["use", "suite_kept", "Look through the visor", 0], ["use", "suite_kept", "Read the letter", 0],
+		["use", "suite_kept", "Push the screen", 0], ["wait", 2.0], ["line", "suite_kept", Vector3(-2.1, 0, -17.5)], ["line", "suite_kept", Vector3(-2.1, 0, -14.6)],
+		["name", "held"],
+		["use", "suite_held", "Ring for the steward", 0], ["wait", 4.0], ["use", "suite_held", "Address the Heir", 0],
+		["line", "suite_held", Vector3(2.1, 0, -15.4)], ["line", "suite_held", Vector3(2.1, 0, -18.4)],
+		["use", "suite_held", "Look through the visor", 0], ["use", "suite_held", "Find where you are", 0],
+		["until", "the woken suite draws its screen shut behind one", func() -> bool: return float((((host.get("zones") as Dictionary)["suite_held"] as Node).get_meta("wake") as Dictionary)["t"]) > 29.0, 34.0],
+		["use", "suite_held", "Push the screen", 0], ["wait", 2.0], ["line", "suite_held", Vector3(2.1, 0, -17.5)], ["line", "suite_held", Vector3(2.1, 0, -14.6)],
+		["go", "house", Vector3(3.1, 0, -5.2)]])
 	steps.append(["name", "gallery"])
 	steps.append_array(_ride(3, 4))
 	steps.append_array([
@@ -329,15 +406,16 @@ func _route() -> void:
 		for i in steps.size():
 			if steps[i][0] == "name" and steps[i][1] == from:
 				at = i
-		for f: String in ["petition", "tally", "mask", "read"]:
-			host.call("set_flag", f, 3 if f == "petition" else true)
-		var z: Dictionary = {"gate": "gate", "forum": "well", "ring": "quiet", "down": "roof"}
+		for f: Array in [["petition", 3, "petitions"], ["tally", true, "petitions"], ["mask", true, "throat"], ["read", true, "throat"]]:      # what one has by then
+			if steps.find(["name", f[2]]) < at:
+				host.call("set_flag", f[0], f[1])
+		var z: Dictionary = {"forum": "well", "kept": "suite_kept", "held": "suite_held", "gallery": "house", "ring": "well", "down": "roof"}
 		var id: String = z.get(from, from)
 		var st: Array = (host.get("zones") as Dictionary)[id].get_meta("start")
 		if from == "gallery":
-			st = [Vector3(0, 0.1, -3.0), 0.0]
+			st = [Vector3(0, 0.1, -3.0), 180.0]
 		if from == "ring":
-			host.call("set_flag", "proxy", true)
+			st = [_cage(float(Well.STOPS[5][2]) * 2.7, 5), 0.0]
 		host.call("stand", id, st[0], st[1])
 	print("  the way: %d steps" % steps.size())
 
@@ -382,7 +460,7 @@ func _face(p: Vector3) -> void:
 
 ## one step's worth: true when the way is done
 func _walk(dt: float) -> bool:
-	if at >= steps.size():
+	if at >= steps.size() or (to != "" and str(steps[at][0]) == "name" and str(steps[at][1]) == to):
 		_key(KEY_W, false)
 		_key(KEY_SHIFT, false)
 		return true
@@ -429,6 +507,16 @@ func _walk(dt: float) -> bool:
 					return false
 			if _toward(run["way"], dt, "to %s" % l(w(s[1], s[2]))):
 				_next()
+		"call":      # (it may be standing there already)
+			if int(_lift()["at"]) == int(s[1]) or bool(run.get("called", false)):
+				if not run.has("called"):
+					run["way"] = a.call("path", b.global_position, w("well", _cage(float(Well.STOPS[s[1]][2]) * 2.7, s[1]))) if (run["way"] as PackedVector3Array).is_empty() else run["way"]
+					if not _toward(run["way"], dt, "to the lift at %s" % Well.STOPS[s[1]][1]):
+						return false
+				_next()
+			else:
+				steps[at] = ["use", "well", "Call the lift", s[1]]
+				run = {}
 		"use":
 			return _press(s, dt)
 	return false
@@ -446,22 +534,26 @@ func _toward(way: PackedVector3Array, dt: float, what: String) -> bool:
 	var b := host.get("walker") as CharacterBody3D
 	var p := b.global_position
 	var i: int = run["i"]
-	while i < way.size() and Vector2(way[i].x - p.x, way[i].z - p.z).length() < (0.62 if i < way.size() - 1 else 0.3):
+	var tight: bool = float(run["still"]) > 0.35      # (held up: it has cut a corner, and goes from cell to cell)
+	while i < way.size() and Vector2(way[i].x - p.x, way[i].z - p.z).length() < (0.3 if tight or i >= way.size() - 1 else 0.62):
 		i += 1
 	run["i"] = i
 	if i >= way.size():
 		return true
-	_face(way[mini(i + 1, way.size() - 1)] if way.size() > 1 else way[i])
+	_face(way[mini(i + 1, way.size() - 1)] if way.size() > 1 and not tight else way[i])
 	_key(KEY_W, true)
-	_key(KEY_SHIFT, way.size() - i > 8)
+	_key(KEY_SHIFT, way.size() - i > 8 and not tight)
 	var left := float(way.size() - i) * 0.5 + Vector2(way[i].x - p.x, way[i].z - p.z).length()
 	if left < float(run["best"]) - 0.25:
 		run["best"] = left
 		run["still"] = 0.0
 	else:
 		run["still"] = float(run["still"]) + dt
+	# held up: somebody stands there (the residents near one are solid), so one goes round them, now by the left, now by the right
+	if float(run["still"]) > 1.2:
+		host.set("yaw", float(host.get("yaw")) + (0.95 if int(float(run["still"]) / 0.8) % 2 == 0 else -0.95))
 	# (a door on the way takes its time)
-	if float(run["still"]) > 7.0:
+	if float(run["still"]) > 9.0:
 		var by := ""
 		for j in b.get_slide_collision_count():
 			var c := b.get_slide_collision(j)
@@ -501,7 +593,7 @@ func _press(s: Array, dt: float) -> bool:
 		if d > float(u["reach"]) * 0.55 or absf(p.y - b.global_position.y) > 2.4:
 			if _toward(run["way"], dt, "to \"%s\" in the %s" % [s[2], zone]):
 				run["there"] = true
-				if float(run["still"]) > 7.0:
+				if float(run["still"]) > 9.0:
 					_next()
 			return false
 	run["there"] = true

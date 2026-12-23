@@ -888,6 +888,22 @@ func helix(key: String, c: Vector2, r0: float, r1: float, y0: float, th0: float,
 		j0 = j1
 
 
+## what keeps one on a winding stair: a collider h high at radius r over its treads j0..j1 (the posts and the handrail are drawn by the caller)
+func helix_guard(c: Vector2, r: float, h: float, y0: float, th0: float, dth: float, rise: float, j0: int, j1: int, per := 2) -> void:
+	var a := j0
+	while a < j1:
+		var b := mini(j1, a + per)
+		var pts := PackedVector3Array()
+		for j: int in [a, b]:
+			var th := th0 + dth * j
+			var y := y0 + rise * (j + 0.4)
+			for q: float in [r - 0.02, r + 0.02]:
+				pts.append(Vector3(c.x + cos(th) * q, y, c.y + sin(th) * q))
+				pts.append(Vector3(c.x + cos(th) * q, y + h, c.y + sin(th) * q))
+		sol_hull(pts)
+		a = b
+
+
 ## a wall t thick that follows a winding stair at radius r: y(th) its foot, h its height, from th0 to th1 in m pieces
 func helix_wall(key: String, c: Vector2, r: float, t: float, h: float, th0: float, th1: float, m: int, y: Callable, o := {}) -> void:
 	for side: float in [-1.0, 1.0]:

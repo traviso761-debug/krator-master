@@ -49,7 +49,7 @@ static func materials(mats: Object) -> void:
 		"energy": 0.8, "dark": 0.4, "thick": 0.6, "lit": 1.0, "emit": Color(0.62, 0.78, 1.0), "e": 0.3})
 
 
-const KEYS := ["f.nave", "ash", "ashd", "cream", "blk", "bas", "brz", "brzb", "brass", "g.warm", "g.lamp", "g.dim", "ony", "f.black", "dam", "blkc", "mask", "carve", "gilt", "velv", "alab", "onyx.big", "onyx.lan", "day.oc", "dark", "wood"]
+const KEYS := ["f.nave", "ash", "ashd", "cream", "blk", "bas", "brz", "brzb", "brass", "g.warm", "g.lamp", "g.dim", "ony", "f.black", "dam", "blkc", "mask", "carve", "gilt", "velv", "alab", "onyx.big", "onyx.lan", "day.oc", "dark", "wood", "felt", "musl"]
 
 
 static func build(z: Node3D) -> void:
@@ -159,6 +159,12 @@ static func _screen(k: Kit) -> void:
 		k.bx("blk", -PX + 0.3, 0.0, Z1, PX - 0.3, 0.32 * (i + 1), z, 0.02, "bnew")
 		k.bx("brass", -PX + 0.35, 0.32 * (i + 1) - 0.004, z - 0.12, PX - 0.35, 0.32 * (i + 1) + 0.004, z - 0.07, 0.0, "b")
 	k.sol_hull(PackedVector3Array([Vector3(-PX, 0, -51.7), Vector3(PX, 0, -51.7), Vector3(-PX, 0, Z1), Vector3(PX, 0, Z1), Vector3(-PX, DAIS, -53.8), Vector3(PX, DAIS, -53.8), Vector3(-PX, DAIS, Z1), Vector3(PX, DAIS, Z1)]))
+	for s: float in [-1.0, 1.0]:      # its cheeks, a block to each step
+		for i in 5:
+			var zc := -52.0 - 0.45 * i
+			var h := 0.32 * (i + 1) + 0.46
+			k.sb("blk", minf(s * (PX - 0.3), s * PX), 0.0, zc - (0.45 if i < 4 else 0.26), maxf(s * (PX - 0.3), s * PX), h, zc, 0.012, "b")
+			k.bx("brass", minf(s * (PX - 0.27), s * (PX - 0.03)), h, zc - (0.42 if i < 4 else 0.23), maxf(s * (PX - 0.27), s * (PX - 0.03)), h + 0.012, zc - 0.03, 0.0, "b")
 	Parts.rails(k, Vector2(-PX + 0.6, -54.6), Vector2(-1.6, -54.6), DAIS, 2.0)
 	Parts.rails(k, Vector2(1.6, -54.6), Vector2(PX - 0.6, -54.6), DAIS, 2.0)
 	for s: float in [-1.0, 1.0]:      # ... and its two ends
@@ -311,6 +317,7 @@ static func _lobbies(k: Kit) -> void:
 			for i in 6:
 				k.sb("bas", minf(e * 1.0, e * 1.16), 0.0, -0.42 * (i + 1) if i < 5 else -2.6, maxf(e * 1.0, e * 1.16), 0.32 * mini(i + 1, 5) + 0.92, -0.42 * i, 0.012, "b")
 		k.pop()
+		k.put(Parts.pendant(k, 1.5, 0.30, "g.lamp"), k.at(Vector3(s * 20.2, 5.2, -62.2), 0.0))
 	# the store: its books, on the wall that sees no lamp from the hall
 	k.put(Parts.shelf(k, 2.0, 2.4, 2), k.at(Vector3(-16.2, 0, Z1 - 1.02), PI))
 	# the porters' room: grey capes on a brass rail, felt overshoes under them so that nobody hears an usher come, two cases of visors
@@ -326,7 +333,7 @@ static func _lobbies(k: Kit) -> void:
 	k.pop()
 	for j in 11:
 		if j != 7:
-			k.put(Parts.cape(k), f * Transform3D(Basis(Vector3.UP, 0.14 * sin(j * 2.3)), Vector3(-2.5 + 0.5 * j, 0, 0.46)))
+			k.put(Parts.cape(k, ["felt", "velv", "felt", "musl", "felt"][j % 5], j % 3), f * Transform3D(Basis(Vector3.UP, 0.22 * sin(j * 2.3)), Vector3(-2.5 + 0.5 * j, 0, 0.46)))
 	for j in 10:
 		for q: float in [-0.07, 0.07]:
 			if (j * 3) % 7 != 5:
@@ -463,8 +470,12 @@ static func _light(z: Node3D) -> void:
 			z.call("spot", Vector3(s * 19.6, 8.4, zc), Vector3(s * 23.6, 3.4, zc), lamp, 1.5, 9.0, 30.0, {"far": 60.0, "fog": 0.0, "nogi": true})
 	# the lobbies: a wall lamp and a table lamp each, small and warm after the hall
 	for s: float in [-1.0, 1.0]:
-		z.call("omni", Vector3(s * 20.3, 2.7, -65.3), lamp, 0.85, 6.5, {"far": 40.0, "fog": 0.5, "shadow": true})
-		z.call("omni", Vector3(s * 20.75, 1.55, -62.2), Color(1.0, 0.80, 0.55), 0.35, 3.6, {"far": 40.0, "fog": 0.3})
+		z.call("omni", Vector3(s * 20.3, 2.7, -65.3), lamp, 0.55, 6.5, {"far": 40.0, "fog": 0.5, "shadow": true})
+		z.call("omni", Vector3(s * 20.2, 2.95, -62.2), Color(1.0, 0.84, 0.60), 0.95, 7.5, {"far": 40.0, "fog": 0.4, "shadow": true, "att": 0.9})
+	z.call("omni", Vector3(20.66, 1.35, -62.95), Color(0.80, 1.0, 0.80), 0.30, 2.6, {"far": 40.0, "fog": 0.2})      # (the porters' table lamp)
+	# what the one who dresses it sees by: a lamp drawn down low over the next one
+	(z.get("k") as Kit).put(Parts.pendant(z.get("k"), 3.4, 0.26, "g.lamp"), Transform3D(Basis.IDENTITY, Vector3(-9.5, DAIS + 6.6, -61.3)))
+	z.call("omni", Vector3(-9.5, DAIS + 2.62, -61.3), Color(1.0, 0.84, 0.60), 2.0, 7.5, {"far": 40.0, "fog": 0.5, "shadow": true, "att": 0.9})
 	for s: float in [-1.0, 1.0]:
 		z.call("omni", Vector3(s * 10.0, 13.0, -9.0), Color(0.62, 0.78, 1.0), 0.4, 14.0, {"nogi": true, "fog": 0.0})
 	# behind the screen: one lamp, and the shadow it throws

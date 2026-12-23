@@ -352,7 +352,7 @@ func _near_side() -> void:
 			for c in 3:
 				var x := s * (4.0 + 2.55 * c)
 				var kk := "reg.d.%d.%d.%d" % [j, int(s), c]
-				node(kk, R.call(x, zd - 1.72))
+				node(kk, R.call(x, zd - (1.72 if j < 8 else 1.46)))      # (behind the last row stand the dispatch rigs)
 				link(last, kk)
 				last = kk
 				if (j * 7 + c * 3 + (1 if s > 0 else 0)) % 5 != 0:
@@ -360,12 +360,13 @@ func _near_side() -> void:
 					seat("sn_desk_stool", R.call(x, zd - 0.68), yaw_of("register", 0.06 * (((desks.size() - 1) * 5) % 7 - 3)), Vector3(0.44, 0.46, 0.40), "reg.desks", 0.45, kk)
 			spot(dsk, R.call(s * 2.55, zd - 0.9), yaw_of("register", s * PI * 0.5), row)
 	holds(dsk, "desk_tray", 43)
-	node("reg.end", R.call(0.0, -33.4))
+	node("reg.end", R.call(0.0, -33.8))
 	link(prev, "reg.end")
 	for q: float in [-1.0, 1.0]:
+		node("reg.n.%d" % int(q), R.call(q * 8.6, -4.9))
 		node("reg.side.%d" % int(q), R.call(q * 12.9, -4.4))
-		node("reg.back.%d" % int(q), R.call(q * 12.9, -32.6))
-		link("reg.x", "reg.side.%d" % int(q))
+		node("reg.back.%d" % int(q), R.call(q * 12.9, -33.8))
+		chain(["reg.x", "reg.n.%d" % int(q), "reg.side.%d" % int(q)])
 		link("reg.side.%d" % int(q), "reg.back.%d" % int(q))
 		link("reg.back.%d" % int(q), "reg.end")
 	var dis := place("reg.dispatch", "dispatch", "the dispatch bank", "register", "reg.end", {"side": "near"})
@@ -377,11 +378,11 @@ func _near_side() -> void:
 		for j in 5:
 			var n0 := "reg.side.%d" % int(s) if j < 3 else "reg.back.%d" % int(s)
 			spot(wy, R.call(s * 13.6, -7.0 - 5.6 * j), yaw_of("register", s * PI * 0.5), n0)
-		pair(wy, R.call(s * 9.0, -3.7), yaw_of("register", 0.7 * s), "reg.x")
+		pair(wy, R.call(s * 9.0, -3.7), yaw_of("register", 0.7 * s), "reg.n.%d" % int(s))
 	for s: float in [-1.0, 1.0]:
 		var nm := "w" if s < 0.0 else "e"
 		node("ward.%s.door" % nm, R.call(s * 10.0, -1.4))
-		link("ward.%s.door" % nm, "reg.x")
+		link("ward.%s.door" % nm, "reg.n.%d" % int(s))
 		door("register", R.call(s * 10.0, 0.0), yaw_of("register", PI), 1.6, 2.8)
 		var last := "ward.%s.door" % nm
 		var flights := 7 if s < 0.0 else 8
@@ -419,7 +420,7 @@ func _near_side() -> void:
 	for q: Vector3 in [Vector3(-2.7, 0, -89.6), Vector3(-1.2, 0, -89.9), Vector3(-2.8, 0, -87.8), Vector3(1.6, 0, -89.6)]:
 		spot(mn, U.call(q.x, q.z), yaw_of("undercroft", PI + 0.5 if q.x < 0.0 else PI - 0.5), "und.7")
 	var wd := place("und.round", "round", "the wardens' round", "undercroft", "und.1", {"side": "near", "posts": 1})
-	for q: Array in [[3.2, -9.0, 0.5, "und.1"], [-3.2, -19.0, -0.5, "und.1"], [3.2, -29.0, 0.5, "und.2"], [7.5, -40.0, -0.5, "und.i.e1"], [-7.5, -44.0, 0.5, "und.i.w1"], [3.2, -56.0, 0.5, "und.5"], [-3.2, -67.0, -0.5, "und.5"], [3.2, -80.0, 0.5, "und.6"]]:
+	for q: Array in [[3.2, -9.0, 0.5, "und.1"], [-3.2, -19.0, -0.5, "und.1"], [3.3, -30.7, 0.5, "und.2"], [7.5, -40.0, -0.5, "und.i.e1"], [-7.5, -44.0, 0.5, "und.i.w1"], [3.2, -56.0, 0.5, "und.5"], [-3.2, -67.0, -0.5, "und.5"], [3.2, -80.0, 0.5, "und.6"]]:
 		spot(wd, U.call(q[0], q[1]), yaw_of("undercroft", float(q[2]) * PI), q[3])
 	var pool := place("und.pool", "yard", "the Sleeper's kerb", "undercroft", "und.3", {"side": "near", "acts": ["SOCIALIZE", "READ"]})
 	for q: Array in [[2.6, -34.9, 0.0, "und.3"], [-2.6, -34.9, 0.0, "und.3"], [6.7, -37.8, -1.05, "und.i.e0"], [-6.7, -37.8, 1.05, "und.i.w0"], [6.7, -46.2, -2.1, "und.i.e2"], [-6.7, -46.2, 2.1, "und.i.w2"], [2.4, -49.0, PI, "und.4"], [-2.4, -49.0, PI, "und.4"]]:
@@ -497,7 +498,10 @@ func _square() -> void:
 			node("sq.i%d.%d" % [i, int(x)], w(i, x, 16.9, FY))
 		node("sq.ic%d" % i, wc(i, 16.9, FY))
 		for x: float in [-11.0, -6.0, 0.0, 6.0, 11.0]:
-			node("sq.o%d.%d" % [i, int(x)], w(i, x * 1.01, 22.4, FY))
+			var xo := x * 1.01
+			if (i == 3 and x > 10.0) or (i == 4 and x < -10.0):
+				xo = signf(x) * 9.2      # (the lift's shaft has its rail in that corner)
+			node("sq.o%d.%d" % [i, int(x)], w(i, xo, 22.4, FY))
 			node("sq.r%d.%d" % [i, int(x)], w(i, x * 1.01, 25.75, FY))
 			node("sq.a%d.%d" % [i, int(x)], w(i, x * 1.01, 30.4, FY))
 			chain(["sq.o%d.%d" % [i, int(x)], "sq.r%d.%d" % [i, int(x)], "sq.a%d.%d" % [i, int(x)]])
@@ -505,7 +509,8 @@ func _square() -> void:
 		chain(["sq.i%d.-7" % i, "sq.i%d.0" % i, "sq.i%d.7" % i, "sq.ic%d" % i])
 		chain(["sq.o%d.-11" % i, "sq.o%d.-6" % i, "sq.o%d.0" % i, "sq.o%d.6" % i, "sq.o%d.11" % i])
 		chain(["sq.a%d.-11" % i, "sq.a%d.-6" % i, "sq.a%d.0" % i, "sq.a%d.6" % i, "sq.a%d.11" % i, "sq.ac%d" % i])
-		link("sq.i%d.0" % i, "sq.o%d.0" % i)
+		if i % 2 == 1:      # (on the other sides the middle is the tea stand's or the stones players')
+			link("sq.i%d.0" % i, "sq.o%d.0" % i)
 		link("sq.i%d.-7" % i, "sq.o%d.-6" % i)
 		link("sq.i%d.7" % i, "sq.o%d.6" % i)
 	for i in 6:
@@ -517,10 +522,14 @@ func _square() -> void:
 		link("sq.a%d.-11" % c, "sq.core%d" % c)
 		link("sq.core%d" % c, "core.%d.%d" % [c, int(FY)])
 	# the three bridges and the platform round the clock
+	for i in 6:
+		node("sq.p%d" % i, w(i, 0.0, 5.06, FY))
+		node("sq.pc%d" % i, wc(i, 5.06, FY))
+	for i in 6:
+		chain(["sq.p%d" % i, "sq.pc%d" % i, "sq.p%d" % ((i + 1) % 6)])
 	for i: int in [1, 3, 5]:
 		node("sq.b%d" % i, w(i, 0.0, 7.2, FY + 0.0))
-		link("sq.i%d.0" % i, "sq.b%d" % i)
-	chain(["sq.b1", "sq.b3", "sq.b5", "sq.b1"])
+		chain(["sq.i%d.0" % i, "sq.b%d" % i, "sq.p%d" % i])
 	# the square as the place it is: the Exchange, where proxies stand in pairs and say what they were told to say
 	var ex := place("forum.exchange", "exchange", "the Exchange", "well", "sq.i3.0", {"posts": 120, "acts": ["WORK", "SOCIALIZE"]})
 	# benches by the hole, the kerb of the clock's pool, the stools of the stones game
@@ -528,7 +537,7 @@ func _square() -> void:
 		for x: float in [-4.0, 4.0]:
 			seat("sn_bench", w(i, x, 14.6, FY), wyaw(i, PI if x > 0.0 else 0.0), Vector3(2.4, 0.5, 0.52), "forum", 0.5, "sq.i%d.%d" % [i, 7 if x > 0.0 else -7])
 	for i in 6:
-		seat("sn_kerb_bench", w(i, 0.0, 3.9, FY), wyaw(i, PI), Vector3(3.2, 0.46, 0.5), "forum", 0.46, "sq.b%d" % (i if i % 2 == 1 else (i + 1) % 6))
+		seat("sn_kerb_bench", w(i, 0.0, 3.9, FY), wyaw(i, PI), Vector3(3.2, 0.46, 0.5), "forum", 0.46, "sq.p%d" % i)
 	for i: int in [0, 2]:
 		for q in 3:
 			var t := (fr["well"] as Transform3D) * Kit.facing_in(deg_to_rad(FACES[i]), FY, 19.4 + 0.5 * (q % 2)) * Transform3D(Basis(Vector3.UP, 0.3 * (q - 1)), Vector3(-5.0 + 5.0 * q, 0, 0))
@@ -541,14 +550,14 @@ func _square() -> void:
 			spot(fo, w(i, x, 13.55, FY), wyaw(i), "sq.i%d.%d" % [i, 7 if x > 5.0 else (0 if x > 0.0 else -7)])
 	for i in 6:                       # round the clock, faces up
 		for x: float in [-1.7, 1.5]:
-			spot(fo, w(i, x, 5.5, FY), wyaw(i, 0.06 * x), "sq.b%d" % (i if i % 2 == 1 else (i + 1) % 6))
+			spot(fo, w(i, x, 5.5, FY), wyaw(i, 0.06 * x), "sq.p%d" % i)
 	# the knots, two a side between the hole and the trees and one under the arcade; then the pairs, wherever there is room left
 	for i in 6:
 		for q: Array in [[-7.6, 16.6, 4], [7.4, 17.0, 5]]:
 			knot(ex, w(i, q[0], q[1], FY), 0.80 + 0.05 * (int(q[2]) - 4), q[2], 0.9 * i + float(q[0]), "sq.i%d.%d" % [i, 7 if float(q[0]) > 0.0 else -7])
 		knot(ex, w(i, [-2.6, 2.4, 11.6][i % 3], 28.7, FY), 0.78, 3 + i % 2, 1.7 * i, "sq.a%d.%d" % [i, [0, 0, 11][i % 3]])
 	for i in 6:
-		var xs: Array = [-9.4, -3.9, 3.9, 9.4] if i in [1, 3, 5] else ([-8.6, 8.6] if i == 4 else [-9.6, 9.6])
+		var xs: Array = [-7.9, -3.9, 3.9, 7.9] if i in [1, 3, 5] else ([-7.7, 7.7] if i == 4 else [-7.9, 7.9])      # (at 9.4 begins the seat round the tree)
 		for x: float in xs:
 			pair(ex, w(i, x, 19.7 + 0.5 * fposmod(x + i, 1.7), FY), wyaw(i, 0.8 * x + i), "sq.o%d.%d" % [i, (6 if x > 0.0 else -6)])
 		for x: float in [-8.4, 3.2, 8.7]:
@@ -572,7 +581,7 @@ func _square() -> void:
 			holds(p, "container_slatted_crate", 1, w(f, x + 1.85, 34.42, FY), wyaw(f))
 			holds(p, "generic_storage_jar", 1, w(f, x + 1.02, 34.5, FY), wyaw(f))
 	var tea := place("forum.tea", "tea", "the tea stand", "well", "sq.i4.0", {"posts": 1, "door3": w(4, 0.0, 19.4, FY)})
-	spot(tea, w(4, 0.3, 20.4, FY), wyaw(4), "sq.o4.0")
+	spot(tea, w(4, 0.94, 20.3, FY), wyaw(4, 0.2), "sq.o4.0")      # (beside the brazier, not in it)
 	for j in 5:
 		spot(tea, w(4, -1.7 + 0.85 * j, 18.3 - 0.25 * (j % 2), FY), wyaw(4, PI), "sq.i4.0")
 	holds(tea, "generic_storage_jar", 2, w(4, -0.85, 20.95, FY), wyaw(4))
@@ -583,13 +592,18 @@ func _farm() -> void:
 	for i in 6:
 		for r in rings.size():
 			node("fm.%d.%d" % [r, i], w(i, 0.0, rings[r], 75.0))
-			node("fc.%d.%d" % [r, i], wc(i, rings[r], 75.0))
-			link("fm.%d.%d" % [r, i], "fc.%d.%d" % [r, i])
+			node("fc.%d.%d" % [r, i], wc(i, rings[r] if r < 4 or i != 3 else 19.2, 75.0))      # (in that corner stands the lift)
+			if r == 4 and i == 3:      # (round the ends of the two short beds)
+				node("fk.3", w(3, 9.0, 21.9, 75.0))
+				node("fk.4", w(4, -9.0, 21.9, 75.0))
+				chain(["fm.4.3", "fk.3", "fc.4.3", "fk.4"])
+			else:
+				link("fm.%d.%d" % [r, i], "fc.%d.%d" % [r, i])
 			if r > 0:
 				link("fc.%d.%d" % [r - 1, i], "fc.%d.%d" % [r, i])
 	for i in 6:
 		for r in rings.size():
-			link("fc.%d.%d" % [r, i], "fm.%d.%d" % [r, (i + 1) % 6])
+			link("fc.%d.%d" % [r, i] if r != 4 or i != 3 else "fk.4", "fm.%d.%d" % [r, (i + 1) % 6])
 	for c: int in CORES:
 		node("fm.core%d" % c, w(c, CORE_X, 22.2, 75.0))
 		door("well", w(c, CORE_X, 23.95, 75.0), wyaw(c), 1.6, 3.0, "core.f")
@@ -654,7 +668,7 @@ func _refuge() -> void:
 	link("ref.w", "ref.e")
 	var p := place("refuge.table", "clinic", "the first theatre", "refuge", "ref.2", {"posts": 3})
 	for q: Array in [[-1.5, -19.5, 1.9, "ref.w"], [1.55, -19.8, -1.8, "ref.e"], [-4.6, -19.8, 2.3, "ref.w"], [4.6, -17.6, -2.4, "ref.e"], [2.9, -10.6, 3.4, "ref.2"], [-3.4, -10.9, 2.7, "ref.2"]]:
-		spot(p, F.call(q[0], q[1], -0.34 if float(q[1]) < -12.0 else 0.0), yaw_of("refuge", q[2]), q[3])
+		spot(p, F.call(q[0], q[1], 0.0 if float(q[1]) > -12.0 else (-0.14 if absf(float(q[0])) < 1.6 else -0.34)), yaw_of("refuge", q[2]), q[3])
 	# those who watch: up a stair behind the walkway's last door, to the dark rooms behind the glass
 	node("kin.door", w(5, 10.5, 28.8, 105.0), "in")
 	link(_porch(105.0, 5, 10.5, "leaf"), "kin.door")
@@ -683,7 +697,8 @@ func _house() -> void:
 		var nm := "w" if s < 0.0 else "e"
 		for q: Array in [[0, 7.4, -4.2], [1, 7.4, -11.0], [2, 7.4, -17.6], [3, 8.4, -21.2]]:
 			node("ho.%s%d" % [nm, q[0]], H.call(s * float(q[1]), q[2]))
-		chain(["ho.0", "ho.%s0" % nm, "ho.%s1" % nm, "ho.%s2" % nm, "ho.%s3" % nm])
+		node("ho.%sx" % nm, H.call(s * 3.1, -5.2))
+		chain(["ho.0", "ho.%sx" % nm, "ho.%s0" % nm, "ho.%s1" % nm, "ho.%s2" % nm, "ho.%s3" % nm])
 	link("ho.w3", "ho.e3")
 	var p := place("house.solar", "house", "the solar of the house", "house", "ho.w1", {"posts": 4})
 	for s: float in [-1.0, 1.0]:
@@ -721,8 +736,8 @@ func _top() -> void:
 		door("roof", w(c, CORE_X, 39.33, 345.0), wyaw(c, PI), 1.7, 2.9, "core")
 	var r := place("roof.garden", "garden", "the lantern garden", "roof", "rf.2", {"posts": 1})
 	for i in 6:
-		spot(r, w(i, 6.0, 36.4, 345.0), wyaw(i), "rf.%d" % i)
-		spot(r, w(i, -7.0, 47.0, 345.0), wyaw(i, PI), "rf.%d" % i)
+		spot(r, w(i, 6.0, 36.4 if i != 4 else 39.9, 345.0), wyaw(i), "rf.%d" % i)      # (on the prow's side the water is there)
+		spot(r, w(i, -4.2, 44.1, 345.0), wyaw(i, PI), "rf.%d" % i)      # before a bed of the tea
 
 
 ## the wards behind the public floors (eight beds each, in two rows), and the houses of those who live where they serve

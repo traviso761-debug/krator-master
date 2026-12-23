@@ -79,6 +79,7 @@ static func build(z: Node3D) -> void:
 		q.bx("anc", minf(s * 0.004, s * 1.196), 0.0, -0.07, maxf(s * 0.004, s * 1.196), 3.2, 0.07, 0.03)
 		q.bx("ancd", minf(s * 0.004, s * 0.05), 0.0, -0.08, maxf(s * 0.004, s * 0.05), 3.2, 0.08, 0.0)
 	z.call("door", "Trunk", k.at(Vector3(0, 0, 3.3)), 2.4, 3.2, func(q: Kit) -> void: fl.call(q, -1.0), func(q: Kit) -> void: fl.call(q, 1.0), {"when": func() -> bool: return false})
+	k.sol_box(-1.5, 0.0, 3.45, 1.5, 3.4, 3.8)      # (behind the car's door, which is never seen open)
 	var host: Node = z.get("host")
 	z.call("use", Vector3(0, 1.4, 2.6), "Call the trunk car", func(_c: Dictionary) -> bool:
 		host.call("ride", "throat", Vector3(-13.0, 75.1, 9.5) if false else Vector3(cos(deg_to_rad(-495.0)) * 16.4, 75.1, sin(deg_to_rad(-495.0)) * 16.4), 0.0, "Back to the third threshold")

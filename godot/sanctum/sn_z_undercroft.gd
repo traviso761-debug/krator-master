@@ -3,10 +3,14 @@ extends RefCounted
 ## stepping out till they meet, in a sheet of black water; one causeway; the paper mains running over it; and where the only shaft
 ## of day comes down, the thing the State keeps under itself: a face ten metres long, lying in the water, asleep. The path goes round it.
 ##   the light: one shaft (cold), a low lamp every seven metres (warm), the sparks in the mains, the gauges of the plant.
+##   and one that moves: how the plant in the side aisles is kept. A flight goes down through each kerb to a stage at the water; at the
+##   wardens' lies a punt, at the servitors' a boat puts in that has gone its round, with a lamp and one who holds it, since before the
+##   causeway was laid. It takes whoever steps on. (The flights are also the way out for one who has jumped in.)
 
 const Kit := preload("res://sanctum/sn_kit.gd")
 const Parts := preload("res://sanctum/sn_parts.gd")
 const Plan := preload("res://sanctum/sn_plan.gd")
+const Servant := preload("res://sanctum/sn_servant.gd")
 
 const HX := 45.5
 const HZ := -92.0
@@ -14,7 +18,9 @@ const TOP := 26.0
 const WY := -1.0
 const GRID := 14.0
 const PLZ := -42.0        # the middle of the island
-const KEYS := ["cream", "gilt", "dark", "ash", "ashd", "bas", "blk", "brz", "brzb", "brass", "verd", "iron", "f.flag", "f.court", "g.warm", "g.neph", "g.cyan", "g.day", "anc", "ancd", "conc", "moss", "cab"]
+const STEPS := [[1.0, -28.0], [-1.0, -70.0]]      # the water steps: on which side of the causeway, and where
+const STAGE := -0.80      # their stage over the water, and the deck of the boat
+const KEYS := ["cream", "gilt", "dark", "ash", "ashd", "bas", "blk", "brz", "brzb", "brass", "verd", "iron", "f.flag", "f.court", "g.warm", "g.neph", "g.cyan", "g.day", "anc", "ancd", "conc", "moss", "cab", "woods", "cel", "dam", "velv", "mask", "obs", "blkc", "g.lamp", "parch"]
 
 
 static func materials(mats: Object) -> void:
@@ -26,9 +32,16 @@ static func materials(mats: Object) -> void:
 static func build(z: Node3D) -> void:
 	var k: Kit = z.get("k")
 	z.set_meta("start", [Vector3(0, 0.1, -2.0), 0.0])
+	var sp: Dictionary = (z.get("spec") as Dictionary).duplicate()
+	sp.merge({"amb": 0.055, "ambc": Color(0.46, 0.70, 0.86)}, true)      # (what the shaft leaves in the dark: cold, and enough to see the next pier by)
+	z.set("spec", sp)
 	_forest(k)
 	_way(k, z)
+	_water_steps(k, z)
 	_plant(k, z)
+	_foot(k, z)
+	_waterline(k, z)
+	_boat(z)
 	_stalk(k)
 	_light(z)
 	var host: Node = z.get("host")
@@ -86,7 +99,12 @@ static func _way(k: Kit, z: Node3D) -> void:
 		k.sol_box(-4.5, -2.0, z1, 4.5, 0.0, z0)
 		for s: float in [-1.0, 1.0]:
 			k.quad("bas", Vector3(s * 4.5, -1.8, z0), Vector3(s * 4.5, -1.8, z1), Vector3(s * 4.5, 0.0, z1), Vector3(s * 4.5, 0.0, z0), Vector3(s, 0, 0))
-			k.sb("bas", minf(s * 4.5, s * 4.1), 0.0, z1, maxf(s * 4.5, s * 4.1), 0.34, z0, 0.03, "b")
+			var zz := z0
+			for q: Array in STEPS:
+				if float(q[0]) == s and float(q[1]) < z0 and float(q[1]) > z1:
+					k.sb("bas", minf(s * 4.5, s * 4.1), 0.0, float(q[1]) + 1.2, maxf(s * 4.5, s * 4.1), 0.34, zz, 0.03, "b")
+					zz = float(q[1]) - 1.2
+			k.sb("bas", minf(s * 4.5, s * 4.1), 0.0, z1, maxf(s * 4.5, s * 4.1), 0.34, zz, 0.03, "b")
 	for j in 6:   # the island's own kerb, open at the two ends
 		if j == 1 or j == 4:
 			for s: float in [-1.0, 1.0]:
@@ -95,10 +113,10 @@ static func _way(k: Kit, z: Node3D) -> void:
 			continue
 		var a := isl[j]
 		var b := isl[(j + 1) % 6]
-		var d := (b - a).normalized()
-		k.push(Transform3D(Basis(Vector3.UP, atan2(-d.y, d.x)), Vector3((a.x + b.x) * 0.5, 0, (a.y + b.y) * 0.5)))
-		k.sb("bas", -4.8, 0.0, -0.4, 4.8, 0.34, 0.0, 0.03, "b")
-		k.pop()
+		var c3 := Vector2(0, PLZ)      # (mitred, so that two meet at a corner and neither overhangs the water)
+		var ring := PackedVector2Array([a, b, c3 + (b - c3) * 0.952, c3 + (a - c3) * 0.952])
+		k.prism("bas", ring, 0.0, 0.34)
+		k.sol_floor(ring, 0.34, 0.34)
 	# the sleeper: a face of pale stone lying in its own water, looking up the shaft with its eyes shut, a stepped crown behind it
 	var pool := Plan.ngon(6, 7.0, 0.0, Vector2(0, PLZ))
 	for j in 6:
@@ -150,6 +168,224 @@ static func _way(k: Kit, z: Node3D) -> void:
 				k.bx("iron", minf(s * 6.5, s * 8.6), 9.7, zz + dz - 0.12, maxf(s * 6.5, s * 8.6), 9.9, zz + dz + 0.12, 0.02)
 
 
+## a flight through the kerb down to a stage a hand over the water, and from the stage's end another down into it
+static func _water_steps(k: Kit, z: Node3D) -> void:
+	for q: Array in STEPS:
+		var s: float = q[0]
+		k.push(Transform3D(Basis(Vector3.UP, 0.0 if s > 0.0 else PI), Vector3(s * 4.5, 0.0, q[1])))      # (x is out over the water)
+		for j in 4:
+			k.bx("bas", 0.30 * j, -1.9, -1.2, 0.30 * (j + 1), -0.16 * (j + 1), 1.2, 0.0, "bwn" if j == 3 else "bwns")
+			k.bx("brz", 0.30 * (j + 1) - 0.045, -0.16 * (j + 1) - 0.02, -1.2, 0.30 * (j + 1) + 0.004, -0.16 * (j + 1) + 0.003, 1.2, 0.0, "bw")
+		k.bx("bas", 1.2, -1.9, -1.2, 1.86, STAGE, 1.2, 0.0, "bwn")
+		k.bx("brz", 1.82, STAGE - 0.05, -1.2, 1.864, STAGE + 0.003, 1.2, 0.0, "bw")
+		for j in 4:
+			k.bx("bas", 0.90, -1.9, 1.2 + 0.28 * j, 1.86, STAGE - 0.16 * (j + 1), 1.2 + 0.28 * (j + 1), 0.0, "bn")
+		k.sol_hull(PackedVector3Array([Vector3(0, 0, -1.2), Vector3(0, 0, 1.2), Vector3(1.4, STAGE, -1.2), Vector3(1.4, STAGE, 1.2),
+			Vector3(0, -1.9, -1.2), Vector3(0, -1.9, 1.2), Vector3(1.4, -1.9, -1.2), Vector3(1.4, -1.9, 1.2)]))
+		k.sol_box(1.4, -1.9, -1.2, 1.86, STAGE, 1.2)
+		k.sol_hull(PackedVector3Array([Vector3(0.9, STAGE, 1.2), Vector3(1.86, STAGE, 1.2), Vector3(0.9, WY - 0.6, 2.6), Vector3(1.86, WY - 0.6, 2.6),
+			Vector3(0.9, -1.9, 1.2), Vector3(1.86, -1.9, 1.2), Vector3(0.9, -1.9, 2.6), Vector3(1.86, -1.9, 2.6)]))
+		# the cheeks, a lamp on each, the post one moors to; and how deep it is, cut in the causeway's side
+		k.sb("bas", 0.0, -1.9, 1.2, 0.86, 0.34, 1.66, 0.03, "bw")
+		k.sb("bas", 0.0, -1.9, -1.66, 0.86, 0.34, -1.2, 0.03, "bw")
+		k.sb("bas", 0.86, -1.9, -1.66, 1.86, -0.30, -1.2, 0.03, "bw")
+		for e: float in [-1.0, 1.0]:
+			k.put("bollard", k.at(Vector3(0.42, 0.34, e * 1.43)))
+		k.lathe_at("brz", Vector2(1.55, -1.43), PackedVector2Array([Vector2(0.10, -0.30), Vector2(0.10, -0.27), Vector2(0.055, -0.24), Vector2(0.055, 0.02), Vector2(0.10, 0.05), Vector2(0.10, 0.09), Vector2(0.0, 0.11)]), 14)
+		for j in 11:
+			k.bx("gilt" if j % 5 == 0 else "ashd", 0.0, -1.0 + 0.09 * j, 2.6, 0.012, -0.985 + 0.09 * j, 2.6 + (0.34 if j % 5 == 0 else 0.20), 0.0, "w")
+		k.pop()
+		z.call("omni", Vector3(s * 5.6, 0.9, float(q[1]) + s * 1.1), Color(1.0, 0.72, 0.42), 0.7, 5.5, {"att": 1.2, "fog": 0.8, "far": 60.0})
+	# the wardens' punt: flat, tarred, swim-ended; a pole, a pail for the measure, a lamp
+	var p := Kit.new()
+	_hull(p, "cab", "brz", "woods", 1.70, 2.30, 0.40, 0.52, -0.14, 0.34)
+	for x: float in [-1.05, 0.55]:
+		p.bx("woods", -0.49, 0.22, x - 0.11, 0.49, 0.255, x + 0.11, 0.006)
+	p.bx("woods", -0.44, 0.28, 1.50, 0.44, 0.32, 2.12, 0.006)
+	p.tube("woods", PackedVector3Array([Vector3(0.30, 0.385, -2.45), Vector3(0.22, 0.365, 2.60)]), 0.022, 7, true)
+	p.tube("iron", PackedVector3Array([Vector3(0.302, 0.386, -2.55), Vector3(0.298, 0.384, -2.38)]), 0.027, 7, true)
+	p.push(Transform3D(Basis.IDENTITY, Vector3(-0.17, 0.04, -0.35)))
+	p.lathe("verd", PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.12, 0.0), Vector2(0.155, 0.27), Vector2(0.165, 0.27), Vector2(0.165, 0.29), Vector2(0.145, 0.29), Vector2(0.115, 0.02), Vector2(0.0, 0.02)]), 18)
+	p.tube("brz", Kit.bend(PackedVector3Array([Vector3(-0.155, 0.28, 0), Vector3(-0.13, 0.50, 0), Vector3(0.13, 0.50, 0), Vector3(0.155, 0.28, 0)]), 0.10), 0.007, 6)
+	p.pop()
+	p.tube("brz", PackedVector3Array([Vector3(0, 0.32, 1.95), Vector3(0, 0.62, 1.95)]), 0.014, 7)
+	p.prism("brz", Kit.cruci(0.085, 0.085, 2, 0.02), 0.62, 0.64, {"bot": true})
+	p.prism("g.lamp", Kit.cruci(0.065, 0.065, 2, 0.015), 0.64, 0.80, {"top": false})
+	p.prism("brz", Kit.cruci(0.09, 0.09, 2, 0.02), 0.80, 0.83, {"bot": true})
+	p.sol_box(-0.5, -0.14, -2.2, 0.5, 0.34, 2.2)
+	var t := Transform3D(Basis.IDENTITY, Vector3(4.5 + 1.34, WY, float(STEPS[0][1]) + 6.7))
+	var punt: Node3D = z.call("mover", "Punt", p, t, true)
+	k.tube("parch", PackedVector3Array([Vector3(4.92, 0.42, float(STEPS[0][1]) + 1.62), Vector3(5.12, -0.10, float(STEPS[0][1]) + 2.4), Vector3(5.45, -0.55, float(STEPS[0][1]) + 3.4), Vector3(5.72, -0.66, float(STEPS[0][1]) + 4.1), Vector3(5.84, -0.64, float(STEPS[0][1]) + 4.45)]), 0.013, 6)
+	var ph := [0.0]
+	z.call("tick", func(dt: float) -> void:
+		ph[0] = float(ph[0]) + dt
+		punt.transform = t * Transform3D(Basis.from_euler(Vector3(0.004 * sin(float(ph[0]) * 0.71), 0.006 * sin(float(ph[0]) * 0.23), 0.011 * sin(float(ph[0]) * 0.93))), Vector3(0, 0.008 * sin(float(ph[0]) * 0.8), 0)))
+
+
+## a flat boat about the origin, its length along z: half its length at the bottom and at the rim, half its breadth, the same; hollow
+static func _hull(p: Kit, key: String, rim: String, floor_: String, l0: float, l1: float, b0: float, b1: float, y0: float, y1: float) -> void:
+	var T := 0.045
+	for s: float in [-1.0, 1.0]:
+		p.quad(key, Vector3(s * b0, y0, -l0), Vector3(s * b0, y0, l0), Vector3(s * b1, y1, l1), Vector3(s * b1, y1, -l1), Vector3(s, 0, 0))
+		p.quad(key, Vector3(-b0, y0, s * l0), Vector3(b0, y0, s * l0), Vector3(b1, y1, s * l1), Vector3(-b1, y1, s * l1), Vector3(0, -0.4, s))
+		p.quad(key, Vector3(s * (b0 - T), y0 + 0.16, -l0), Vector3(s * (b0 - T), y0 + 0.16, l0), Vector3(s * (b1 - T), y1, l1 - T), Vector3(s * (b1 - T), y1, -l1 + T), Vector3(-s, 0, 0))
+		p.quad(key, Vector3(-b0 + T, y0 + 0.16, s * l0), Vector3(b0 - T, y0 + 0.16, s * l0), Vector3(b1 - T, y1, s * (l1 - T)), Vector3(-b1 + T, y1, s * (l1 - T)), Vector3(0, 0.4, -s))
+		p.bx(rim, minf(s * b1, s * (b1 - T)) - 0.006, y1 - 0.004, -l1, maxf(s * b1, s * (b1 - T)) + 0.006, y1 + 0.016, l1, 0.0)
+		p.bx(rim, -b1 + T, y1 - 0.004, minf(s * l1, s * (l1 - T)), b1 - T, y1 + 0.016, maxf(s * l1, s * (l1 - T)), 0.0, "ew")
+	p.quad(floor_, Vector3(-b0, y0 + 0.16, -l0), Vector3(b0, y0 + 0.16, -l0), Vector3(b0, y0 + 0.16, l0), Vector3(-b0, y0 + 0.16, l0), Vector3.UP)
+
+
+## the boat that goes round: a long way about two piers of the left side, and it waits at its stage. Whoever stands on it goes with it.
+static func _boat(z: Node3D) -> void:
+	var host: Node = z.get("host")
+	var X := -6.94
+	var zs: float = STEPS[1][1]
+	var way := PackedVector3Array()
+	var c := [Vector3(X, 0, zs - 14.0), Vector3(-17.5, 0, zs - 14.0), Vector3(-17.5, 0, zs + 14.0), Vector3(X, 0, zs + 14.0)]
+	way.append(Vector3(X, 0, zs))
+	way.append_array(Kit.bend(PackedVector3Array([Vector3(X, 0, zs), c[0], c[1], c[2], c[3], Vector3(X, 0, zs)]), 3.4, 12))
+	var run := PackedFloat32Array([0.0])
+	for j in range(1, way.size()):
+		run.append(run[j - 1] + way[j].distance_to(way[j - 1]))
+	var L := run[run.size() - 1]
+	var pos := func(d: float) -> Vector3:
+		d = fposmod(d, L)
+		var j := 0
+		while j < run.size() - 2 and d > run[j + 1]:
+			j += 1
+		return way[j].lerp(way[j + 1], clampf((d - run[j]) / maxf(run[j + 1] - run[j], 1e-4), 0.0, 1.0))
+	var deck := STAGE - WY
+	var b := Kit.new()      # (it faces +z)
+	var lo := PackedVector2Array([Vector2(-0.42, -1.6), Vector2(-0.22, -2.1), Vector2(0.22, -2.1), Vector2(0.42, -1.6), Vector2(0.42, 1.6), Vector2(0.22, 2.1), Vector2(-0.22, 2.1), Vector2(-0.42, 1.6)])
+	var hi := PackedVector2Array([Vector2(-0.55, -1.7), Vector2(-0.30, -2.35), Vector2(0.30, -2.35), Vector2(0.55, -1.7), Vector2(0.55, 1.7), Vector2(0.30, 2.35), Vector2(-0.30, 2.35), Vector2(-0.55, 1.7)])
+	b.taper("anc", lo, -0.28, hi, deck - 0.05, {"top": false})
+	b.prism("brz", hi, deck - 0.05, deck - 0.004)
+	b.flat("woods", Kit.inset(hi, 0.05), deck)
+	b.bx("g.cyan", -0.551, deck - 0.12, -1.2, -0.549, deck - 0.105, 1.2, 0.0, "e")
+	b.bx("g.cyan", 0.549, deck - 0.12, -1.2, 0.551, deck - 0.105, 1.2, 0.0, "w")
+	for s: float in [-1.0, 1.0]:      # a hoop at either end, and three jars of the water it has fetched
+		b.tube("brz", Kit.bend(PackedVector3Array([Vector3(-0.36, deck, s * 1.98), Vector3(-0.36, deck + 0.62, s * 1.98), Vector3(0.36, deck + 0.62, s * 1.98), Vector3(0.36, deck, s * 1.98)]), 0.16), 0.016, 8)
+		b.sol_box(-0.4, deck, s * 1.98 - 0.04, 0.4, deck + 0.7, s * 1.98 + 0.04)
+	for j in 3:
+		b.push(Transform3D(Basis.IDENTITY, Vector3(-0.27 + 0.27 * j, deck, -1.62)))
+		b.lathe("cel", PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.065, 0.0), Vector2(0.112, 0.12), Vector2(0.115, 0.22), Vector2(0.07, 0.33), Vector2(0.052, 0.36), Vector2(0.065, 0.385), Vector2(0.0, 0.385)]), 18)
+		b.pop()
+	b.sol_box(-0.40, deck, -1.76, 0.40, deck + 0.4, -1.48)
+	b.sol_box(-0.55, -0.28, -2.1, 0.55, deck, 2.1)
+	b.sol_cyl(Vector3(0, deck, 1.35), 0.36, 2.0)
+	var boat: Node3D = z.call("mover", "Boat", b, Transform3D(Basis.IDENTITY, Vector3(X, WY, zs)), true)
+	var a: Dictionary = Servant.steward(z, "Boatman", Transform3D.IDENTITY, {"cloth": "blkc", "sash": "velv", "holds": "lamp", "glow": "g.lamp"})
+	var lamp: Light3D = z.call("omni", Vector3(X, WY + 1.7, zs + 1.9), Color(1.0, 0.76, 0.46), 1.6, 12.0, {"nogi": true, "fog": 2.2, "att": 1.1, "name": "BoatLamp"})
+	var st := {"d": 0.0, "v": 0.0, "hold": 14.0, "yaw": PI, "called": false, "aboard": false, "t": 0.0, "told": false, "wet": false}
+	z.set_meta("boat", st)
+	z.call("use", Vector3(-4.5 - 1.55, STAGE + 1.0, zs + 1.43), "Ring for the boat", func(_c: Dictionary) -> bool:
+		st["called"] = true
+		host.call("sound", "bell", (z as Node3D).transform * Vector3(-6.0, 0.4, zs + 1.4), 0.6)
+		host.call("toast", "A small clear note", "Out between the piers the lamp stops, thinks about it, and comes on a little faster.", 7.0)
+		return true, {"sub": "It has a round to go. It will come when it comes", "reach": 2.4, "until": func() -> bool: return bool(st["called"]) or float(st["hold"]) > 0.0})
+	(z.get("pticks") as Array).append(func(dt: float) -> void:
+		var w: CharacterBody3D = host.get("walker")
+		var was: Transform3D = boat.transform
+		var here: Vector3 = (z as Node3D).transform.affine_inverse() * w.global_position
+		var lp: Vector3 = was.affine_inverse() * here
+		var aboard: bool = absf(lp.x) < 0.75 and absf(lp.z) < 2.3 and lp.y > deck - 0.15 and lp.y < deck + 0.5
+		if aboard and not bool(st["told"]):
+			st["told"] = true
+			host.call("toast", "It takes your weight", "One does not look round. The lamp dips by the breadth of a finger, and comes level again.", 8.0)
+		if aboard and not bool(st["aboard"]) and float(st["hold"]) > 2.5:
+			st["hold"] = 2.5
+		if aboard != bool(st["aboard"]):      # (aboard, one is carried here to the millimetre; the body's own reckoning of a floor that turns slips)
+			w.platform_floor_layers = 0 if aboard else 0xFFFFFFFF
+		st["aboard"] = aboard
+		st["t"] = float(st["t"]) + dt
+		var d: float = st["d"]
+		if float(st["hold"]) > 0.0:
+			st["hold"] = float(st["hold"]) - dt
+		else:
+			var left := L - d
+			var top := 1.9 if bool(st["called"]) else 0.85
+			st["v"] = move_toward(float(st["v"]), minf(top, sqrt(2.0 * 0.28 * left) + 0.02), dt * 0.35)
+			d += float(st["v"]) * dt
+			if d >= L - 0.004:
+				d = 0.0
+				st["v"] = 0.0
+				st["hold"] = 14.0
+				st["called"] = false
+			st["d"] = d
+		var p: Vector3 = pos.call(d)
+		var to: Vector3 = (pos.call(d + 0.9) as Vector3) - (pos.call(d - 0.9) as Vector3)
+		var yaw := atan2(to.x, to.z)
+		var turn := wrapf(yaw - float(st["yaw"]), -PI, PI)
+		st["yaw"] = yaw
+		boat.transform = Transform3D(Basis(Vector3.UP, yaw) * Basis.from_euler(Vector3(0.0, 0.0, 0.006 * sin(float(st["t"]) * 0.9))), p + Vector3(0, WY + 0.006 * sin(float(st["t"]) * 0.7), 0))
+		if aboard:
+			w.global_position = (z as Node3D).transform * (boat.transform * lp)
+			host.set("yaw", float(host.get("yaw")) + turn)
+		(a["root"] as Node3D).transform = boat.transform * Transform3D(Basis.IDENTITY, Vector3(0, deck, 1.35))
+		lamp.position = boat.transform * Vector3(0, deck + 1.35, 1.95)
+		# one who has got into the water is told what it is
+		if here.y < WY - 0.35 and absf(here.x) < HX and here.z < 0.0 and here.z > HZ and not bool(st["wet"]):
+			st["wet"] = true
+			host.call("sound", "water", w.global_position, 0.8)
+			host.call("toast", "It comes to the thigh, and it is cold", "This is what the State drinks. Somebody will have to write down that you stood in it. There are steps, on either side of the causeway.", 10.0))
+	Servant.stand(z, a)
+
+
+## what tells one how far it goes: a lamp on the ledge of every pier, a hand above the high-water mark, on the side that faces the way.
+## The wardens fill them from the punt. Seen from the causeway they stand in rows behind one another until the dark has them all
+static func _waterline(k: Kit, z: Node3D) -> void:
+	var am := Color(1.0, 0.80, 0.52)
+	for i in 6:
+		var zz := -7.0 - GRID * i
+		for s: float in [-1.0, 1.0]:
+			for q: Array in [[24.5, -1.0, 1.15, 10.0], [38.5, -1.0, 0.95 if i % 2 == 0 else 0.0, 10.0], [10.5, 1.0, 0.85 if i % 2 == 1 else 0.0, 8.5]]:
+				var x := s * (float(q[0]) + float(q[1]) * 2.23)
+				if float(q[0]) < 11.0 and i % 2 == 0:
+					continue
+				k.put("bollard", k.at(Vector3(x, 0.5, zz)))
+				if float(q[2]) > 0.0:
+					z.call("omni", Vector3(x + s * float(q[1]) * 0.55, 0.95, zz), am, q[2], q[3], {"att": 1.0, "fog": 1.2, "far": 70.0, "spec": 1.0})
+
+
+## the foot of the great main: where what has been written is put into the tubes that go up through the stalk. A breech of bronze lying
+## along the causeway's edge, three throats rising from it to the mains, a door of glass at each, and the rack the capsules wait in
+static func _foot(k: Kit, z: Node3D) -> void:
+	k.sb("bas", -4.08, 0.0, -90.7, -3.18, 0.46, -86.3, 0.03, "b")
+	k.sol_box(-4.0, 0.0, -90.6, -3.24, 1.7, -86.4)
+	k.push(Transform3D(Basis(Vector3.RIGHT, -PI * 0.5), Vector3(-3.62, 1.08, -86.55)))      # (its length up the lathe's axis: away along the edge)
+	var pr := PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.18, 0.02), Vector2(0.29, 0.10), Vector2(0.31, 0.16), Vector2(0.31, 3.74), Vector2(0.29, 3.80), Vector2(0.18, 3.88), Vector2(0.0, 3.90)])
+	k.lathe("brzb", pr, 26)
+	for y: float in [0.20, 1.02, 1.36, 2.18, 2.52, 3.34, 3.66]:
+		k.lathe("brass", PackedVector2Array([Vector2(0.31, y), Vector2(0.345, y + 0.01), Vector2(0.345, y + 0.05), Vector2(0.31, y + 0.06)]), 26)
+	k.pop()
+	for zz: float in [-87.2, -89.8]:      # what it lies in
+		k.sb("brz", -3.92, 0.46, zz - 0.09, -3.32, 0.84, zz + 0.09, 0.02, "b")
+	for j in 3:
+		var zc := -87.24 - 1.24 * j
+		var ym := 7.2 + 0.86 * j
+		k.tube("main", Kit.bend(PackedVector3Array([Vector3(-3.62, 1.72, zc), Vector3(-3.62, ym - 1.2 + 0.25 * j, zc), Vector3(-7.4, ym, zc - 0.8)]), 1.1, 8), 0.17, 14)
+		for y: float in [1.38, 1.70, 2.9, 4.1]:
+			k.push(k.at(Vector3(-3.62, y, zc)))
+			k.lathe("brass", PackedVector2Array([Vector2(0.17, 0.0), Vector2(0.225, 0.01), Vector2(0.225, 0.06), Vector2(0.17, 0.07)]), 18)
+			k.pop()
+		k.push(k.at(Vector3(-3.62, 1.36, zc)))
+		k.lathe("brz", PackedVector2Array([Vector2(0.24, -0.02), Vector2(0.20, 0.10), Vector2(0.19, 0.34)]), 18)
+		k.pop()
+		# the door: a ring of brass on the side one stands at, frosted glass in it, a lever; and over it a dial
+		k.push(Transform3D(Basis(Vector3.UP, PI * 0.5) * Basis(Vector3.RIGHT, PI * 0.5), Vector3(-3.30, 1.08, zc)))
+		k.lathe("brass", PackedVector2Array([Vector2(0.20, -0.02), Vector2(0.20, 0.05), Vector2(0.155, 0.05), Vector2(0.150, 0.02)]), 22)
+		k.lathe("g.dim", PackedVector2Array([Vector2(0.150, 0.020), Vector2(0.0, 0.028)]), 22)
+		k.pop()
+		k.tube("brass", PackedVector3Array([Vector3(-3.27, 1.08, zc + 0.17), Vector3(-3.20, 1.06, zc + 0.30), Vector3(-3.17, 0.90, zc + 0.33)]), 0.013, 6, true)
+		k.push(Transform3D(Basis(Vector3.UP, PI * 0.5) * Basis(Vector3.RIGHT, PI * 0.5 - 0.5), Vector3(-3.36, 1.50, zc + 0.62)))
+		k.lathe("brass", PackedVector2Array([Vector2(0.095, -0.06), Vector2(0.095, 0.02), Vector2(0.080, 0.02)]), 18)
+		k.lathe("g.neph", PackedVector2Array([Vector2(0.080, 0.012), Vector2(0.0, 0.014)]), 18)
+		k.pop()
+		k.tube("brass", PackedVector3Array([Vector3(-3.40, 1.46, zc + 0.62), Vector3(-3.55, 1.30, zc + 0.62)]), 0.014, 6)
+	z.call("prop", "eternian_common_tube_rack", Vector3(-3.80, 0, -85.1), PI * 0.5)
+	z.call("omni", Vector3(-2.7, 2.3, -88.4), Color(1.0, 0.80, 0.52), 0.55, 4.5, {"att": 1.1, "fog": 0.5, "far": 60.0})
+
+
 static func _plant(k: Kit, z: Node3D) -> void:
 	# the plant in the side aisles: cisterns of verdigrised bronze, a pump with its wheel, the pipes that join them
 	var t := k.part("tank", 0.0)
@@ -171,7 +407,7 @@ static func _plant(k: Kit, z: Node3D) -> void:
 		t.lathe("g.neph", PackedVector2Array([Vector2(0.085, 0.025), Vector2(0.0, 0.026)]), 14)
 		t.pop()
 	t.pop()
-	for i: Array in [[-17.5, -14.0, 0.0], [17.5, -28.0, PI], [-17.5, -56.0, 0.3], [17.5, -70.0, PI], [31.5, -14.0, PI], [-31.5, -42.0, 0.0], [31.5, -56.0, 2.4], [-31.5, -84.0 + 14.0, 0.0]]:
+	for i: Array in [[-17.5, -14.0, 0.0], [17.5, -28.0, PI], [-31.5, -56.0, 0.0], [17.5, -70.0, PI], [31.5, -14.0, PI], [-31.5, -42.0, 0.0], [31.5, -56.0, 2.4], [-31.5, -84.0 + 14.0, 0.0]]:
 		k.put("tank", k.at(Vector3(i[0], 0, i[1]), i[2]))
 	for w: Array in [[17.5, -42.0], [-17.5, -28.0]]:
 		var s := signf(w[0])
@@ -222,7 +458,7 @@ static func _stalk(k: Kit) -> void:
 
 
 static func _light(z: Node3D) -> void:
-	var am := Color(1.0, 0.66, 0.34)
+	var am := Color(1.0, 0.77, 0.48)
 	z.call("spot", Vector3(0, 56.0, PLZ), Vector3(0, 0, PLZ), Color(0.80, 0.90, 1.0), 24.0, 74.0, 8.0, {"shadow": true, "fog": 5.0, "size": 0.4, "att": 0.35, "edge": 0.5, "gi": 1.6, "name": "Shaft"})
 	for i in 13:
 		var zz := -3.5 - GRID * 0.5 * i
@@ -235,10 +471,10 @@ static func _light(z: Node3D) -> void:
 	for i in 6:
 		var zz := -7.0 - GRID * i
 		for s: float in [-1.0, 1.0]:
-			z.call("spot", Vector3(s * 14.2, -0.6, zz + 6.6), Vector3(s * 11.5, 17.0, zz), cold, 2.4, 30.0, 42.0, {"fog": 0.25, "att": 0.9, "far": 90.0})
+			z.call("spot", Vector3(s * 14.2, -0.6, zz + 6.6), Vector3(s * 11.5, 17.0, zz), cold, 4.2, 30.0, 42.0, {"fog": 0.25, "att": 0.9, "far": 90.0})
 			if i % 2 == 0:
-				z.call("omni", Vector3(s * 31.5, 3.0, zz - 7.0), cold, 1.2, 26.0, {"att": 0.9, "fog": 0.4})
-	for q: Array in [[-17.5, -11.0], [17.5, -25.0], [-17.5, -53.0], [17.5, -67.0], [31.5, -11.0]]:
+				z.call("omni", Vector3(s * 31.5, 3.0, zz - 7.0), cold, 2.0, 26.0, {"att": 0.9, "fog": 0.4})
+	for q: Array in [[-17.5, -11.0], [17.5, -25.0], [-31.5, -53.0], [17.5, -67.0], [31.5, -11.0]]:
 		z.call("omni", Vector3(q[0], 2.6, float(q[1]) + 1.0), Color(0.45, 1.0, 0.66), 0.5, 7.0, {"att": 1.2, "fog": 1.0})
 	for x: float in [-21.0, 21.0, 28.0]:
 		z.call("omni", Vector3(x, 8.0, HZ + 2.4), Color(0.15, 0.82, 0.95), 0.9, 13.0, {"att": 1.1, "fog": 1.0})

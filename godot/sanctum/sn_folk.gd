@@ -180,10 +180,10 @@ func draw(dt: float, eye: Vector3, shows: Callable) -> void:
 			mm.set_instance_transform(j, Transform3D(b * Basis.from_scale(Vector3(0.90, 0.985, 0.90)), s["at"]))
 			mm.set_instance_custom_data(j, how)
 		if d < 6.0:
-			near.append([d, s["at"], float(s["pose"])])
+			near.append([d, s["at"], float(s["pose"]), c["id"]])
 	for k: String in _mm:
 		(_mm[k] as MultiMesh).visible_instance_count = _n[k]
-	_solids(near, eye)
+	_solids(near, eye, dt)
 
 
 func _pose(c: Dictionary, cp: Dictionary, s: Dictionary, dt: float, still: bool, clock: float, seats: RefCounted) -> void:
@@ -238,17 +238,26 @@ func _pose(c: Dictionary, cp: Dictionary, s: Dictionary, dt: float, still: bool,
 	s["yaw"] = lerp_angle(float(s["yaw"]), yaw, clampf(dt * (4.5 if moving else 3.0), 0.0, 1.0))
 
 
-## the nearest are solid; one who has already walked into the walker is let through until they are apart
-func _solids(near: Array, eye: Vector3) -> void:
+## the nearest are solid. One who has already walked into the walker is let through until they are apart; and so is one leaned upon: two
+## in talk would otherwise hold a visitor between them for as long as they had something to say
+const GIVES_S := 0.9
+var _lean := {}              # citizen id -> how long the walker has been up against them
+func _solids(near: Array, eye: Vector3, dt: float) -> void:
 	near.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
+	var lean := {}
 	for j in BODIES:
 		var b: StaticBody3D = _solid[j]
 		if j < near.size():
 			var at: Vector3 = near[j][1]
-			if Vector2(at.x - eye.x, at.z - eye.z).length() > 0.62:
+			var q := Vector2(at.x - eye.x, at.z - eye.z).length()
+			var t := float(_lean.get(near[j][3], 0.0))
+			t = minf(t + dt, 9.0) if q < 0.74 else (t if t >= GIVES_S and q < 1.15 else 0.0)
+			lean[near[j][3]] = t
+			if q > 0.62 and t < GIVES_S:
 				b.position = at
 				continue
 		b.position = Vector3(0, -900.0 - 4.0 * j, 0)
+	_lean = lean
 
 
 ## whom one is looking at, within reach: a citizen drawn here, or {}

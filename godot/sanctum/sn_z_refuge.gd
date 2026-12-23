@@ -47,7 +47,11 @@ static func build(z: Node3D) -> void:
 	for j in 6:
 		var oo := Plan.hexagon(R + 1.2, 0.0, Vector2(C.x, C.z))
 		k.sol_floor(PackedVector2Array([oo[j], oo[(j + 1) % 6], p1[(j + 1) % 6], p1[j]]), 0.0, 0.9)
-		k.sol_floor(PackedVector2Array([p1[j], p1[(j + 1) % 6], p2[(j + 1) % 6], p2[j]]), -0.17, 0.7)
+		var q0 := p1[j]      # (the two steps are a ramp to the feet)
+		var q1 := p1[(j + 1) % 6]
+		var q2 := p3[(j + 1) % 6]
+		var q3 := p3[j]
+		k.sol_hull(PackedVector3Array([Vector3(q0.x, 0, q0.y), Vector3(q1.x, 0, q1.y), Vector3(q2.x, -0.34, q2.y), Vector3(q3.x, -0.34, q3.y), Vector3(q0.x, -0.9, q0.y), Vector3(q1.x, -0.9, q1.y), Vector3(q2.x, -0.9, q2.y), Vector3(q3.x, -0.9, q3.y)]))
 	k.sol_floor(p2, -0.34, 0.6)
 	# walls: six sides, a deep bay in five of them, the lock in the sixth; above, the families' gallery
 	for j in 6:
@@ -225,6 +229,7 @@ static func _hand(k: Kit, m: float) -> void:
 ## what each of the five bays holds. t: the wall's frame, its floor behind z = 0 going back three metres
 static func _bay(k: Kit, z: Node3D, t: Transform3D, i: int) -> void:
 	k.quad("f.cer", Vector3(-3.6, 0.0, 0.1), Vector3(3.6, 0.0, 0.1), Vector3(3.6, 0.0, -3.0), Vector3(-3.6, 0.0, -3.0), Vector3.UP)
+	k.sol_box(-3.7, -0.6, -3.1, 3.7, 0.0, 0.2)
 	k.quad("tiles", Vector3(-3.6, 0, -3.0), Vector3(3.6, 0, -3.0), Vector3(3.6, 4.1, -3.0), Vector3(-3.6, 4.1, -3.0), Vector3.BACK)
 	for s: float in [-1.0, 1.0]:
 		k.quad("tiles", Vector3(s * 3.6, 0, 0), Vector3(s * 3.6, 0, -3.0), Vector3(s * 3.6, 4.1, -3.0), Vector3(s * 3.6, 4.1, 0), Vector3(-s, 0, 0))
@@ -305,7 +310,8 @@ static func _table(k: Kit, z: Node3D) -> void:
 	k.push(Transform3D(Basis.IDENTITY, C + Vector3(0, -0.34, 0)))
 	k.prism("anc", Plan.hexagon(2.0), 0.0, 0.10, {})
 	k.prism("cer", Plan.hexagon(1.6), 0.10, 0.20, {})
-	k.sol_cyl(Vector3.ZERO, 1.7, 0.2)
+	k.sol_cyl(Vector3.ZERO, 1.9, 0.1)
+	k.sol_cyl(Vector3.ZERO, 1.52, 0.2)
 	# the couch itself
 	k.prism("ancd", Plan.hexagon(0.42), 0.20, 0.62, {"top": false})
 	k.bx("anc", -0.38, 0.62, -1.05, 0.38, 0.78, 1.05, 0.06)

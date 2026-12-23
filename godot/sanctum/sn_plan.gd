@@ -190,7 +190,7 @@ static func rooms() -> Array:
 	add.call("pet.store", "petitions", "The Near Side's Store", 0.0, 5.0, rect(-23, -66, -14.6, -59.4), {"density": 12.0})
 	add.call("reg.hall", "register", "The Register", 0.0, 14.0, rect(-15, -36, 15, 0), {"density": 7.0})
 	add.call("reg.gate", "register", "The Paper Gate", 0.0, 5.0, rect(-2.5, -52, 2.5, -36))
-	add.call("und.hall", "undercroft", "The Undercroft", 0.0, 26.0, rect(-45.5, -92, 45.5, 0), {"state": "machine", "density": 40.0})
+	add.call("und.hall", "undercroft", "The Undercroft", 0.0, 26.0, rect(-45.5, -92, 45.5, 0), {"state": "machine", "density": 40.0, "low": 1.6})      # (low: the floor under its water)
 	add.call("und.cut", "undercroft", "The Cut", 0.0, 7.0, rect(-2.2, -131, 2.2, -92))
 	# the stalk
 	add.call("thr.shaft", "throat", "The Throat", 0.0, 90.0, ngon(24, 19.0, 7.5), {"density": 40.0})

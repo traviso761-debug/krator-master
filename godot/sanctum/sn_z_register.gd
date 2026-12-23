@@ -3,6 +3,8 @@ extends RefCounted
 ## brass tube from the ceiling; two floors of file boxes; the upper offices' frosted windows, some lit, someone passing. All the
 ## desks face the door one comes in by, so the first thing a petitioner sees is every clerk's covered face.
 ##   the light: nephrite and lamp oil. Green low, amber high.
+## And when one turns round, the wall one came in by: a tag on a hook for every petition that has not been answered. They hang in the
+## order they came, from the left; the oldest have gone green, the last are bright. The last of all is the visitor's.
 
 const Kit := preload("res://sanctum/sn_kit.gd")
 const Parts := preload("res://sanctum/sn_parts.gd")
@@ -14,11 +16,16 @@ const GY := 4.8          # the gallery's floor
 const GD := 3.2          # its depth
 const TOP := 13.2
 
-const KEYS := ["cream", "ash", "blk", "brz", "brzb", "brass", "wood", "parch", "velv", "blkc", "musl", "obs", "g.neph", "g.warm", "g.dim", "f.pale", "f.loz", "f.black", "carve", "gilt", "rug", "dark"]
+const KEYS := ["cream", "ash", "blk", "brz", "brzb", "brass", "wood", "parch", "velv", "blkc", "musl", "obs", "g.neph", "g.warm", "g.dim", "f.pale", "f.loz", "f.black", "carve", "gilt", "rug", "dark", "g.shade", "woods", "tag0", "tag1", "tag2", "tag3", "tag4"]
+const TAGS := 4511
+const COLS := 56
+const ROWS := 41
 
 
-static func materials(_mats: Object) -> void:
-	pass
+static func materials(mats: Object) -> void:
+	for q: Array in [["tag0", "metal.bronze.verdigris", "c4e0d2", 0.10, 1.0, 1.5], ["tag1", "metal.bronze.verdigris", "c9bd9c", 0.20, 0.9, 1.3], ["tag2", "metal.bronze.cast", "cdb384", 0.40, 0.9, 1.7],
+		["tag3", "metal.brass.burnished", "e8cf98", 0.50, 0.8, 1.3], ["tag4", "metal.brass.burnished", "fff0cc", 0.55, 0.7, 1.6]]:
+		mats.call("add", q[0], {"lib": q[1], "tint": q[2], "metal": q[3], "rough_mul": q[4], "gain": q[5], "tile": 0.6, "macro_k": 0.5})
 
 
 static func build(z: Node3D) -> void:
@@ -75,8 +82,22 @@ static func build(z: Node3D) -> void:
 	for s: float in [-1.0, 1.0]:
 		var c := Vector2(s * (HX - 1.55), -1.85)
 		k.lathe_at("brz", c, PackedVector2Array([Vector2(0.10, 0.0), Vector2(0.10, 6.0), Vector2(0.14, 6.0), Vector2(0.0, 6.2)]), 12)
-		k.helix("brz", c, 0.10, 1.25, 0.0, PI * 0.5 if s > 0 else PI * 0.5, -s * TAU / 26.0, GY / 26.0, 26, {"thick": 0.05, "nose": "brass", "per": 2})
-		k.helix_wall("brass", c, 1.24, 0.03, 0.05, PI * 0.5, PI * 0.5 - s * TAU, 40, func(a: float) -> float: return absf(a - PI * 0.5) / TAU * GY + 0.95, {"solid": false})
+		# a turn and a half: up from the entrance's side, off on the gallery's
+		var dth := -s * TAU * 1.5 / 26.0
+		k.helix("brz", c, 0.10, 1.25, 0.0, PI * 0.5, dth, GY / 26.0, 26, {"thick": 0.05, "nose": "brass", "per": 1})
+		k.helix_wall("brass", c, 1.22, 0.035, 0.05, PI * 0.5, PI * 0.5 + dth * 24.0, 48, func(a: float) -> float: return absf(a - PI * 0.5) / (TAU * 1.5) * GY + 1.02, {"solid": false})
+		k.helix_wall("brz", c, 1.22, 0.02, 0.03, PI * 0.5, PI * 0.5 + dth * 24.0, 48, func(a: float) -> float: return absf(a - PI * 0.5) / (TAU * 1.5) * GY + 0.32, {"solid": false})
+		for j in 24:
+			var a := PI * 0.5 + dth * (j + 0.5)
+			var y := GY / 26.0 * (j + 1)
+			var p := Vector3(c.x + cos(a) * 1.22, y, c.y + sin(a) * 1.22)
+			k.tube("brz", PackedVector3Array([p, p + Vector3(0, 0.98, 0)]), 0.013, 5)
+		k.helix_guard(c, 1.22, 1.0, 0.0, PI * 0.5, dth, GY / 26.0, 0, 24)
+		k.sb("ash", c.x - 0.72, GY - 0.12, -3.44, c.x + 0.72, GY, -2.92, 0.0, "s")
+		k.flat("f.pale", Plan.rect(c.x - 0.72, -3.4, c.x + 0.72, -2.92), GY + 0.006)
+		k.bx("brass", c.x - 0.72, GY - 0.12, -2.92, c.x + 0.72, GY + 0.008, -2.90, 0.0, "n")
+		for q: Array in [[HX - GD, c.x * s - 0.72], [c.x * s + 0.72, HX]]:
+			Parts.rails(k, Vector2(s * float(q[0]), -3.46), Vector2(s * float(q[1]), -3.46), GY, 1.0)
 	# the shelves: two floors of boxes
 	for s: float in [-1.0, 1.0]:
 		for i in 10:
@@ -125,11 +146,13 @@ static func build(z: Node3D) -> void:
 				k.put(Parts.sconce(k), k.at(Vector3(s * 2.5, 1.9, zc - 2.0), -s * PI * 0.5))
 	k.flat("ash", Plan.rect(-2.5, -52, 2.5, HZ - 0.8), 5.0, false)
 	z.call("bronze", "PaperGate", k.at(Vector3(0, 0, HZ - 0.5)), 3.0, 4.4)
+	_tallies(k, z)
 	# the engines of the place
 	for s: float in [-1.0, 1.0]:
 		z.call("figure", "res://data/stations/eternian_state/eternian_pneumatic_tube_dispatch_rig.glb", Vector3(s * 5.6, 0, HZ + 4.6), 0.0, 2.7, {"solid": true})
 	z.call("figure", "res://data/stations/eternian_state/eternian_anker_clock_parade_rig.glb", Vector3(0, GY, HZ + 1.2), 0.0, 3.4)
-	z.call("figure", "res://data/stations/eternian_state/eternian_talking_head_terminal_rig.glb", Vector3(3.4, 0, -3.2), PI * 0.5 + 0.5, 2.2, {"solid": true})
+	z.call("figure", "res://data/stations/eternian_state/eternian_talking_head_terminal_rig.glb", Vector3(3.4, 0, -3.2), -0.82, 2.2, {"solid": true})
+	_spine(k)
 	z.call("use", Vector3(3.4, 1.2, -3.2), "Ask the ancestor", func(_c: Dictionary) -> bool:
 		(z.get("host") as Node).call("toast", "A recorded precedent", "\"In the matter of a person asking who hears petitions: petitions are heard.\"  The jaw shuts. It has said this eleven thousand times.")
 		return true, {"sub": "It answers from what was said before"})
@@ -141,6 +164,107 @@ static func build(z: Node3D) -> void:
 		(z.get("host") as Node).call("toast", "Routing slip", "Received at the screen. Sorted. Copied twice. Sent up. No reply is on file for any petition sent higher than the ninth floor.")
 		return true, {"sub": "Dispatch bank"})
 	_light(z)
+
+
+## the ancestor's other side: it faces whoever comes in, so the clerks see this. What it says comes down a pipe
+static func _spine(k: Kit) -> void:
+	k.push(k.at(Vector3(3.4, 0, -3.2), -0.82))
+	k.bx("brz", -0.40, 0.30, -0.80, 0.40, 1.72, -0.40, 0.03, "")
+	k.bx("brzb", -0.33, 0.40, -0.815, 0.33, 1.62, -0.80, 0.008, "s")
+	for j in 9:
+		k.push(Transform3D(Basis(Vector3.RIGHT, -0.55), Vector3(0, 0.50 + 0.075 * j, -0.822)))
+		k.bx("brass", -0.27, -0.020, -0.018, 0.27, 0.020, 0.0, 0.0, "s")
+		k.pop()
+	k.push(Transform3D(Basis(Vector3.RIGHT, -PI * 0.5), Vector3(0, 1.38, -0.80)))
+	k.lathe("brass", PackedVector2Array([Vector2(0.125, 0.0), Vector2(0.125, 0.045), Vector2(0.104, 0.045)]), 22)
+	k.lathe("g.neph", PackedVector2Array([Vector2(0.104, 0.030), Vector2(0.0, 0.034)]), 22)
+	k.pop()
+	k.lathe_at("brass", Vector2(0, -0.60), PackedVector2Array([Vector2(0.17, 1.72), Vector2(0.17, 1.80), Vector2(0.11, 1.90)]), 18)
+	k.tube("brz", PackedVector3Array([Vector3(0, 1.80, -0.60), Vector3(0, 13.4, -0.60)]), 0.085, 14)
+	for y: float in [3.4, 6.6, 9.8]:
+		k.lathe_at("brass", Vector2(0, -0.60), PackedVector2Array([Vector2(0.085, y), Vector2(0.115, y + 0.01), Vector2(0.115, y + 0.10), Vector2(0.085, y + 0.11)]), 16)
+	k.sol_box(-0.40, 0.0, -0.80, 0.40, 2.2, -0.40)
+	k.pop()
+
+
+## where the tag of petition i hangs (0 the oldest). One who faces the wall has the east on his left, and reads from there
+static func tag_at(i: int) -> Vector3:
+	var q := i % (COLS * ROWS)
+	var x := (8.78 if i < COLS * ROWS else -2.06) - 0.12 * (q % COLS + 0.5)
+	return Vector3(x, 0.98 + 0.19 * (ROWS - 1 - q / COLS), -0.075)
+
+
+static func _tallies(k: Kit, z: Node3D) -> void:
+	var host: Node = z.get("host")
+	for s: float in [-1.0, 1.0]:
+		k.bx("wood", minf(s * 2.0, s * 8.84), 0.70, -0.05, maxf(s * 2.0, s * 8.84), 8.92, 0.0, 0.0, "s")
+		for q: Array in [[1.93, 2.02, 0.62, 9.0], [8.82, 8.91, 0.62, 9.0]]:
+			k.bx("brzb", minf(s * float(q[0]), s * float(q[1])), q[2], -0.09, maxf(s * float(q[0]), s * float(q[1])), q[3], 0.0, 0.01, "s")
+		for y: float in [0.62, 8.91]:
+			k.bx("brzb", minf(s * 1.93, s * 8.91), y, -0.10, maxf(s * 1.93, s * 8.91), y + 0.09, 0.0, 0.01, "s")
+		k.sweep("blk", PackedVector2Array([Vector2(s * 1.45, 0.0), Vector2(s * 9.0, 0.0)]), Kit.prof_skirt(0.34, 0.07), 0.0, {"at": Vector2(0, -18)})
+		for r in ROWS:      # (the rails the hooks stand in)
+			k.bx("brass", minf(s * 2.04, s * 8.80), 1.052 + 0.19 * r, -0.060, maxf(s * 2.04, s * 8.80), 1.064 + 0.19 * r, -0.048, 0.0, "sew")
+		# a trough of light along the top of it, on three brackets
+		k.bx("brass", minf(s * 2.1, s * 8.74), 9.36, -0.72, maxf(s * 2.1, s * 8.74), 9.50, -0.50, 0.02, "")
+		k.quad("g.warm", Vector3(s * 2.2, 9.357, -0.70), Vector3(s * 8.64, 9.357, -0.70), Vector3(s * 8.64, 9.357, -0.52), Vector3(s * 2.2, 9.357, -0.52), Vector3.DOWN)
+		for x: float in [2.6, 5.42, 8.24]:
+			k.tube("brass", Kit.bend(PackedVector3Array([Vector3(s * x, 9.20, -0.02), Vector3(s * x, 9.72, -0.12), Vector3(s * x, 9.72, -0.61), Vector3(s * x, 9.48, -0.61)]), 0.16), 0.018, 7)
+		z.call("area", Vector3(s * 5.42, 9.33, -0.62), Vector3(0, -1.0, 0.30), 6.4, 0.18, Color(1.0, 0.86, 0.62), 5.5, 14.0, {"fog": 0.3, "spec": 1.0, "att": 0.7, "name": "TagLight"})
+	var hook := k.part("taghook", 14.0)
+	hook.tube("brass", PackedVector3Array([Vector3(0, 0.0, 0.02), Vector3(0, 0.0, -0.012), Vector3(0, 0.016, -0.016)]), 0.0030, 5)
+	for g in 5:
+		var t := k.part("tag%d" % g, 0.0)
+		t.bx("tag%d" % g, -0.038, -0.128, -0.003, 0.038, -0.022, 0.003, 0.0, "s")
+		t.bx("tag%d" % g, -0.018, -0.022, -0.003, 0.018, 0.006, 0.003, 0.0, "sb")
+		t.quad("brzb", Vector3(-0.024, -0.090, -0.0036), Vector3(0.024, -0.090, -0.0036), Vector3(0.024, -0.052, -0.0036), Vector3(-0.024, -0.052, -0.0036), Vector3.FORWARD)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = TAGS
+	var gone := {}
+	while gone.size() < 11:
+		gone[rng.randi_range(240, TAGS - 420)] = true
+	for i in COLS * ROWS * 2:
+		var p := tag_at(i)
+		if i >= TAGS - 1 or gone.has(i):
+			k.put("taghook", k.at(p))
+			if gone.has(i):      # (the wood is paler where it hung)
+				k.quad("woods", p + Vector3(-0.040, -0.130, 0.024), p + Vector3(0.040, -0.130, 0.024), p + Vector3(0.040, 0.004, 0.024), p + Vector3(-0.040, 0.004, 0.024), Vector3.FORWARD)
+			continue
+		var age := 1.0 - float(i) / TAGS + rng.randf_range(-0.09, 0.09)
+		var b := Basis(Vector3.BACK, rng.randf_range(-0.055, 0.055)) * Basis(Vector3.UP, rng.randf_range(-0.10, 0.10))
+		k.put("tag%d" % clampi(4 - int(age * 5.0), 0, 4), Transform3D(b, p))
+	# the visitor's, when there is one; and a lamp on an arm, pulled down to the row the clerks have got to
+	var mine := tag_at(TAGS - 1)
+	const KS := preload("res://krator/kscript_plaques.gd")
+	(z.get("mats") as Object).call("add", "sign.tag", {"mat": KS.eternian_plaque_mat(["n4", "n5", "n1", "n1"], "v", "heir"), "gi": Color(0.4, 0.3, 0.1), "cast": false})
+	var tg := Kit.new()
+	tg.bx("gilt", -0.040, -0.150, -0.004, 0.040, -0.022, 0.004, 0.002, "")
+	tg.bx("gilt", -0.018, -0.022, -0.004, 0.018, 0.006, 0.004, 0.0, "b")
+	tg.panel("sign.tag", Vector3(0.030, -0.144, -0.0055), Vector3(-0.030, -0.144, -0.0055), Vector3(-0.030, -0.030, -0.0055), Vector3(0.030, -0.030, -0.0055), Vector3.FORWARD)
+	var mn: Node3D = z.call("mover", "MyTally", tg, Transform3D(Basis.IDENTITY, mine))
+	var sway := [0.0]
+	z.call("tick", func(dt: float) -> void:
+		mn.visible = host.call("has", "tally")
+		sway[0] = float(sway[0]) + dt
+		mn.rotation.z = 0.03 * sin(float(sway[0]) * 1.7) * exp(-fmod(float(sway[0]), 14.0) * 0.4))
+	k.tube("brass", PackedVector3Array([mine + Vector3(-0.62, 0.85, 0.03), mine + Vector3(-0.62, 0.85, -0.10), mine + Vector3(-0.50, 0.62, -0.42), mine + Vector3(-0.12, 0.60, -0.46)]), 0.010, 7)
+	for q: Vector3 in [Vector3(-0.62, 0.85, -0.10), Vector3(-0.50, 0.62, -0.42)]:
+		k.ball("brass", mine + q, 0.020, 10)
+	k.push(k.at(mine + Vector3(-0.02, 0.24, -0.46), 0.0))
+	for e: float in [1.0, -1.0]:
+		var o := PackedVector2Array([Vector2(0.10, 0.28), Vector2(0.10, 0.31), Vector2(0.07, 0.34), Vector2(0.07, 0.37), Vector2(0.03, 0.39)])
+		for j in o.size() - 1:
+			k.quad("g.shade", Vector3(-0.19, o[j].y, o[j].x * e), Vector3(0.19, o[j].y, o[j].x * e), Vector3(0.19, o[j + 1].y, o[j + 1].x * e), Vector3(-0.19, o[j + 1].y, o[j + 1].x * e), Vector3(0, 0.4, e))
+	k.quad("g.warm", Vector3(-0.18, 0.279, -0.09), Vector3(0.18, 0.279, -0.09), Vector3(0.18, 0.279, 0.09), Vector3(-0.18, 0.279, 0.09), Vector3.DOWN)
+	k.bx("brass", -0.19, 0.388, -0.032, 0.19, 0.398, 0.032)
+	k.pop()
+	z.call("omni", mine + Vector3(0.0, 0.34, -0.50), Color(1.0, 0.90, 0.66), 0.30, 2.4, {"att": 1.0, "fog": 0.2, "far": 30.0})
+	z.call("use", mine + Vector3(0, 0.1, -0.05), "Find the last one", func(_c: Dictionary) -> bool:
+		if host.call("has", "tally"):
+			host.call("toast", "Number 4,511", "It is there already, at the end of the last row, and it is the only bright one. The first on the wall is green all over. Between the two of them eleven hooks are empty.", 12.0)
+		else:
+			host.call("toast", "Four thousand five hundred and ten", "They hang in the order they came. The first is green all over. Eleven hooks are empty, and the wood behind them is paler.", 11.0)
+		return true, {"sub": "A tag for every petition that is still being considered", "reach": 2.6})
 
 
 static func _light(z: Node3D) -> void:

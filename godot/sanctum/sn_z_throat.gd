@@ -356,6 +356,11 @@ static func _white_leaf(q: Kit, w: float, h: float, s: float) -> void:
 
 
 static func _top(k: Kit, z: Node3D) -> void:
+	# where the landing ends, and with it the climb: the parapet comes round
+	k.push(Kit.radial(float(climb()[3]["a2"]), 75.0))
+	k.sb("anc", R0 - 0.17, -0.62, 0.0, R1 + 0.25, 1.10, 0.30, 0.02, "b")
+	k.bx("brass", R0 - 0.20, 1.10, -0.03, R1 + 0.25, 1.17, 0.33, 0.012, "b")
+	k.pop()
 	# the landing under the lantern: the trunk's car, in the wall
 	var a := deg_to_rad(-495.0)
 	var fr := Kit.facing_in(a, 75.0, AP)

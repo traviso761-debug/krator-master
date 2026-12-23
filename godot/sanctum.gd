@@ -6,6 +6,8 @@ extends "res://xanadu/xa_scene_base.gd"
 ##   godot --path godot res://sanctum.tscn
 ##   ... -- --zones=petitions,register     build only these          --no-gi  no baked bounce     --rebake  bake again
 ##   ... -- --shot-batch=<abs>.json        [{"zone", "eye", "at", "fov", "wait", "out"}]
+##   and a drawing instead of a view: {"zone", "cut": "plan"|"long"|"cross", "c": [x, y, z] in the zone's axes, "size": metres high,
+##   "deep": metres looked into, "bright": exposure}: the room cut open there and seen square on (sanctum/tools/draw_plan.py)
 ##   ... -- --fx-off=fog,dust,ssr,glow     an effect left out, for the A/B shot
 
 const Plan := preload("res://sanctum/sn_plan.gd")
@@ -90,7 +92,7 @@ func _ready() -> void:
 		if str(r["zone"]).begins_with("suite_") and not BUILDERS.has(r["zone"]):
 			r["built"] = "house"
 		r["wp"] = Plan.world_poly(r, frames)
-		r["y0"] = f.origin.y + float(r["y"])
+		r["y0"] = f.origin.y + float(r["y"]) - float(r.get("low", 0.0))
 		r["y1"] = f.origin.y + float(r["y"]) + float(r["h"])
 	mats = Mats.new()
 	_build_zones()
@@ -677,11 +679,43 @@ func _process(dt: float) -> void:
 	_tick_prompt()
 	_tick_title(dt)
 	_tick_shots_and_cam(dt, "THE SANCTUM · Fulcrum", "%s\n%s" % [str(Plan.ZONES.get(active, {}).get("title", "")), str(Plan.ZONES.get(active, {}).get("sub", ""))])
+	if not _cut.is_empty():
+		cam.global_transform = _cut["xf"]
+		sky.env.tonemap_exposure = float(_env.get("exp", 1.0)) * float(_cut["bright"])
 
 
+var _cut := {}                   # a drawing being made: where the camera stands, square on, and how bright
+
+
+## one walks to the right on the sheet: a plan has the visitor's left hand at the top, a long section looks to that hand
+func _set_cut(j: Dictionary) -> void:
+	var was := not _cut.is_empty()
+	_cut = {}
+	if not j.has("cut"):
+		if was:
+			cam.projection = Camera3D.PROJECTION_PERSPECTIVE
+			cam.near = _cam0[0]
+			cam.far = _cam0[1]
+			sky.env.volumetric_fog_enabled = true
+		return
+	if not was:
+		_cam0 = [cam.near, cam.far]
+	var c: Array = j["c"]
+	var b: Basis = {"plan": Basis(Vector3(0, 0, -1), Vector3(-1, 0, 0), Vector3(0, 1, 0)), "long": Basis(Vector3(0, 0, -1), Vector3(0, 1, 0), Vector3(1, 0, 0)),
+		"cross": Basis(Vector3(1, 0, 0), Vector3(0, 1, 0), Vector3(0, 0, 1))}[j["cut"]]
+	_cut = {"xf": (frames[j["zone"]] as Transform3D) * Transform3D(b, Vector3(c[0], c[1], c[2])), "bright": float(j.get("bright", 1.0))}
+	cam.projection = Camera3D.PROJECTION_ORTHOGONAL
+	cam.size = float(j["size"])
+	cam.near = 0.02
+	cam.far = float(j.get("deep", 60.0))
+	sky.env.volumetric_fog_enabled = false
+
+
+var _cam0 := []
 func _on_batch_hook(j: Dictionary) -> void:
 	_fixed_zone = str(j.get("zone", ""))
 	cam.fov = float(j.get("fov", 70.0))
+	_set_cut(j)
 	if ui != null:
 		ui.visible = not bool(j.get("hide_ui", true))
 	if _title != null:
@@ -689,8 +723,12 @@ func _on_batch_hook(j: Dictionary) -> void:
 		_subt.visible = false
 	if j.has("do"):
 		for d: String in (j["do"] as Array):
-			if has_method("do_" + d):
-				call("do_" + d)
+			var q := d.split("=")      # ("boat=40": with a number)
+			if has_method("do_" + q[0]):
+				if q.size() > 1:
+					call("do_" + q[0], float(q[1]))
+				else:
+					call("do_" + q[0])
 	var hold := _fixed_zone
 	if hold != "" and zones.has(hold):
 		active = ""
@@ -712,6 +750,25 @@ func _on_batch_hook(j: Dictionary) -> void:
 func do_ring() -> void:
 	if zones.has("suite_held"):
 		((zones["suite_held"] as Node3D).get_meta("ring") as Callable).call({})
+
+
+## (a batch's "do") one has given up a petition and carries its number
+func do_tally() -> void:
+	set_flag("petition", 3)
+	set_flag("tally", true)
+
+
+## (a batch's "do") lean on the screen of the suite one is in
+func do_push() -> void:
+	for id: String in ["suite_kept", "suite_held"]:
+		if zones.has(id):
+			((zones[id] as Node3D).get_meta("push") as Dictionary)["on"] = true
+
+
+## (a batch's "do") the boat of the undercroft, so many metres along its round, and there it stays
+func do_boat(d: float) -> void:
+	if zones.has("undercroft"):
+		((zones["undercroft"] as Node3D).get_meta("boat") as Dictionary).merge({"d": d, "hold": 1e9, "v": 0.0}, true)
 
 
 ## where the walker's feet are (the eye less a person's height, when one flies)

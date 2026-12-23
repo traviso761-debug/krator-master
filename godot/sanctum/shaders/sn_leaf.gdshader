@@ -28,6 +28,8 @@ void fragment() {
 	vec2 gy = dFdy(vec2(UV.x, UV.y)) / grid;
 	vec4 t = textureGrad(alb, (c + u) / grid, gx, gy);
 	float lod = log2(max(length(gx), length(gy)) * 1024.0 + 1.0);
+	float rd = max(0.0, t.r - max(t.g, t.b) * 1.12);      // no red in this house, and its gardens know it: a red vein turns to straw
+	t.rgb += vec3(-0.35, 0.42, 0.05) * rd;
 	float l = dot(t.rgb, vec3(0.2126, 0.7152, 0.0722));
 	ALBEDO = mix(vec3(l), t.rgb, sat) * tint * (0.78 + 0.44 * h1(id + 5.0));
 	NORMAL = FRONT_FACING ? NORMAL : -NORMAL;      // undoes the engine's own turn: a card keeps its crown's normal from both sides

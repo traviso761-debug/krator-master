@@ -20,6 +20,7 @@ extends RefCounted
 const D4: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
 const FLAT := 0.12          # a step a capsule of 0.36 m gets up by itself; anything higher has to be a ramp
 const FALL := 1.2           # a drop from here on is one that hurts
+const ASIDE: Array[Vector2] = [Vector2.ZERO, Vector2(0.05, 0.03), Vector2(-0.05, -0.03)]
 
 var space: PhysicsDirectSpaceState3D = null
 var step := 0.5
@@ -51,23 +52,28 @@ func setup(s: PhysicsDirectSpaceState3D, o := {}) -> void:
 	_body.margin = 0.0
 
 
-## the bodies that move, and the walker
-func skip_moving(n: Node) -> void:
+## the bodies that move, and the walker; keep(node) -> bool: one that is to stand as it stands (a landing's gate is shut while the car is away)
+func skip_moving(n: Node, keep := Callable()) -> void:
 	for q: Node in n.find_children("*", "AnimatableBody3D", true, false):
-		skip.append((q as CollisionObject3D).get_rid())
+		if not (keep.is_valid() and bool(keep.call(q))):
+			skip.append((q as CollisionObject3D).get_rid())
 	for q: Node in n.find_children("*", "CharacterBody3D", true, false):
 		skip.append((q as CollisionObject3D).get_rid())
 	_ray.exclude = skip
 	_body.exclude = skip
 
 
-## the floor under (x, z) between y + up and y - down: {} or {y, n}
+## the floor under (x, z) between y + up and y - down: {} or {y, n}. A ray down the very seam of two floors goes through between them,
+## so one that finds nothing is asked again a finger's breadth to either side
 func floor_at(x: float, z: float, y: float, up := 0.9, down := 0.76) -> Dictionary:
-	_ray.from = Vector3(x, y + up, z)
-	_ray.to = Vector3(x, y - down, z)
-	asked += 1
-	var q := space.intersect_ray(_ray)
-	return {} if q.is_empty() else {"y": (q["position"] as Vector3).y, "n": (q["normal"] as Vector3).y}
+	for e: Vector2 in ASIDE:
+		_ray.from = Vector3(x + e.x, y + up, z + e.y)
+		_ray.to = Vector3(x + e.x, y - down, z + e.y)
+		asked += 1
+		var q := space.intersect_ray(_ray)
+		if not q.is_empty():
+			return {"y": (q["position"] as Vector3).y, "n": (q["normal"] as Vector3).y}
+	return {}
 
 
 func fits(p: Vector3) -> bool:
@@ -95,17 +101,24 @@ func _add(c: Vector2i, y: float) -> int:
 	return i
 
 
-## can one walk from height a at one cell to height b at the next (their middles x0,z0 and x1,z1)
-func _goes(x0: float, z0: float, a: float, na: float, x1: float, z1: float, b: float, nb: float) -> bool:
+## can one walk from height a at one cell to height b at the next (their middles x0,z0 and x1,z1)? Between two of one height it is enough
+## that no kerb stands half way; else the floor is felt every six centimetres, and nowhere may it rise or fall by more than a foot takes
+func _goes(x0: float, z0: float, a: float, x1: float, z1: float, b: float) -> bool:
 	var dy := absf(b - a)
-	if dy <= FLAT:
-		return true
 	if dy > step * 1.28 + 0.06:
 		return false
-	if na < 0.995 or nb < 0.995:
-		return true
-	var m := floor_at((x0 + x1) * 0.5, (z0 + z1) * 0.5, maxf(a, b), 0.5, 0.9)
-	return not m.is_empty() and float(m["n"]) < 0.995
+	if dy <= 0.02:
+		var m := floor_at((x0 + x1) * 0.5, (z0 + z1) * 0.5, maxf(a, b), 0.5, 0.5)
+		return m.is_empty() or absf(float(m["y"]) - a) <= FLAT + 0.03
+	var n := int(ceilf(step / 0.0625))
+	var y := a
+	for i in range(1, n + 1):
+		var t := float(i) / n
+		var m := floor_at(lerpf(x0, x1, t), lerpf(z0, z1, t), y, 0.5, 0.5)
+		if m.is_empty() or absf(float(m["y"]) - y) > FLAT + 0.015:
+			return false
+		y = m["y"]
+	return absf(y - b) < 0.05
 
 
 ## everything that can be walked to from the seeds and from what was flooded before
@@ -132,7 +145,6 @@ func flood(seeds: Array, limit := 600000) -> int:
 		i += 1
 		var p := pos[a]
 		var c := Vector2i(roundi(p.x / step), roundi(p.z / step))
-		var na := -1.0
 		for d: Vector2i in D4:
 			var n := c + d
 			var x := n.x * step
@@ -147,10 +159,7 @@ func flood(seeds: Array, limit := 600000) -> int:
 			if f.is_empty():
 				_edge(p, Vector3(x, p.y, z), n)
 				continue
-			if na < 0.0:
-				var g := floor_at(p.x, p.z, p.y, 0.3, 0.3)
-				na = 1.0 if g.is_empty() else float(g["n"])
-			if not _goes(p.x, p.z, p.y, na, x, z, f["y"], f["n"]):
+			if not _goes(p.x, p.z, p.y, x, z, f["y"]):
 				continue
 			if b >= 0 and absf(pos[b].y - float(f["y"])) < 0.05:
 				star.connect_points(a, b)
@@ -188,10 +197,12 @@ func _edge(p: Vector3, to: Vector3, n: Vector2i) -> void:
 	_block(n, p.y)
 	if not fits(to) or not fits((p + to) * 0.5):
 		return
-	_ray.from = to + Vector3(0, 0.5, 0)
-	_ray.to = to - Vector3(0, 400.0, 0)
-	var q := space.intersect_ray(_ray)
-	var fall := INF if q.is_empty() else p.y - (q["position"] as Vector3).y
+	for t: float in [0.2, 0.4, 0.6, 0.8, 1.0]:      # (a kerb between here and there is a kerb: one stops at it)
+		var m := floor_at(lerpf(p.x, to.x, t), lerpf(p.z, to.z, t), p.y, 0.7, 0.0)
+		if not m.is_empty() and float(m["y"]) > p.y + FLAT + 0.04:
+			return
+	var f := floor_at(to.x, to.z, p.y, 0.5, 400.0)
+	var fall := INF if f.is_empty() else p.y - float(f["y"])
 	if fall > FALL:
 		drops.append({"p": p, "fall": fall})
 
@@ -247,6 +258,14 @@ func sweep(a: Vector3, b: Vector3, q := 0.2, foot := 0.4, top := 1.6) -> Diction
 	u.motion = Vector3.ZERO
 	var hit := space.intersect_shape(u, 1)
 	return {"p": at, "what": {} if hit.is_empty() else _what(hit[0])}
+
+
+## what is under somebody at p: its body's name, the middle of the shape and its size
+func under(p: Vector3) -> Dictionary:
+	_ray.from = p + Vector3(0, 0.3, 0)
+	_ray.to = p - Vector3(0, 0.6, 0)
+	var q := space.intersect_ray(_ray)
+	return {} if q.is_empty() else _what(q)
 
 
 ## what somebody standing at p stands in: {} or {what}

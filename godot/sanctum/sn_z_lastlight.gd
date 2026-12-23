@@ -315,7 +315,7 @@ static func _carving(k: Kit, z: Node3D) -> void:
 			# the door and the opening are one here: the shaft has come down to the lintel
 			k.wall("ashd", a, b, 1.93, 0.0, CH, [{"s": 3.1, "w": 1.8, "y": 0.0, "h": 5.2}], o)
 		elif j == 4:
-			k.wall("ashd", a, b, 1.6, 0.0, CH, [{"s": 3.1, "w": 1.6, "y": 0.0, "h": 2.8}], o)
+			k.wall("ashd", a, b, 2.62, 0.0, CH, [{"s": 3.1, "w": 1.6, "y": 0.0, "h": 2.8}], o)      # (as deep as the way to the Chamber's own wall)
 		else:
 			k.wall("ashd", a, b, 0.7, 0.0, CH, [{"s": 3.1, "w": 3.9, "y": 0.95, "h": 3.6, "head": "step", "n": 2, "rise": 0.5, "shut": true, "fill": "velv", "fill_d": 0.40, "metres": true}], o)
 			k.push(Transform3D(Basis(Vector3.UP, atan2(n.x, n.y)), Vector3(mid.x, 0, mid.y)))

@@ -15,7 +15,7 @@ const SPEC := {
 	# masonry
 	"ash": {"lib": "stone.travertine", "tile": 2.4, "tint": "f2ead8", "macro_k": 0.5, "nscale": 0.9},
 	"ashd": {"lib": "stone.travertine", "tile": 2.4, "tint": "b3a792", "macro_k": 0.6, "nscale": 0.9},
-	"cream": {"lib": "stone.marble.ashlar", "tile": 2.4, "tint": "f4eee0", "macro_k": 0.4, "rough_mul": 0.8, "calm": 0.55},
+	"cream": {"lib": "stone.marble.ashlar", "tile": 2.4, "tint": "f4eee0", "macro_k": 0.4, "rough_mul": 1.0, "rough_add": 0.06, "calm": 0.55, "nscale": 0.18},
 	"sand": {"lib": "stone.sandstone.ashlar", "tile": 2.4, "tint": "d8cfbc", "macro_k": 0.6, "sat": 0.7},
 	"dark": {"lib": "stone.ashlar.tuff", "tile": 2.4, "tint": "6e6a64", "macro_k": 0.7, "sat": 0.4},
 	"cal": {"lib": "stone.marble.calacatta", "tile": 2.6, "turn_k": 0.8, "rough_mul": 0.6, "macro_k": 0.1},
@@ -47,6 +47,7 @@ const SPEC := {
 	"woods": {"lib": "wood.silver", "tile": 1.8, "macro_k": 0.2},
 	"musl": {"lib": "cloth.cotton.muslin", "tile": 1.6, "tint": "f0ece2", "rough_add": 0.2, "macro_k": 0.1},
 	"velv": {"lib": "cloth.velvet", "tile": 1.4, "tint": "3c5a4a", "sat": 0.2, "rough_add": 0.15},
+	"felt": {"lib": "cloth.cotton.muslin", "tile": 1.2, "tint": "8f948c", "rough_add": 0.3, "macro_k": 0.2},
 	"blkc": {"lib": "cloth.velvet", "tile": 1.4, "tint": "2a2a2e", "sat": 0.0, "rough_add": 0.15},
 	"dam": {"lib": "cloth.brocade.damask", "tile": 1.8, "tint": "a8bcae", "sat": 0.35, "rough_add": 0.1},
 	"rug": {"lib": "cloth.damask.maze", "tile": 2.4, "tint": "7e9486", "sat": 0.4, "rough_add": 0.2, "nscale": 0.9},
@@ -85,6 +86,7 @@ const SPEC := {
 	"g.lamp": {"s": "sn_glow", "lib": "stone.alabaster", "glow": Vector3(1.0, 0.58, 0.26), "energy": 5.0, "tile": 0.7, "flick": 1.0, "lit": 1.0},
 	"g.dim": {"s": "sn_glow", "lib": "stone.alabaster", "glow": Vector3(1.0, 0.60, 0.30), "energy": 0.55, "tile": 0.9, "lit": 1.0},
 	"g.neph": {"s": "sn_glow", "lib": "stone.nephrite", "glow": Vector3(0.42, 1.0, 0.60), "energy": 2.4, "tile": 0.6, "lit": 1.0},
+	"g.shade": {"s": "sn_glow", "lib": "stone.nephrite", "glow": Vector3(0.34, 0.86, 0.50), "energy": 0.32, "tile": 0.4, "lit": 1.0},      # a desk lamp's shade: seen from above it is stone with a light in it
 	"g.cyan": {"s": "sn_glow", "lib": "glass.frosted", "glow": Vector3(0.10, 0.80, 0.95), "energy": 3.6, "tile": 1.0, "rim": 0.9, "lit": 1.0},
 	"g.day": {"s": "sn_glow", "lib": "glass.frosted", "glow": Vector3(0.80, 0.90, 1.0), "energy": 4.0, "tile": 2.0, "rim": 0.85, "lit": 1.0},
 	"g.white": {"s": "sn_glow", "lib": "glass.frosted", "glow": Vector3(1.0, 0.97, 0.92), "energy": 5.0, "tile": 1.0, "rim": 0.9, "lit": 1.0},

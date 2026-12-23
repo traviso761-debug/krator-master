@@ -238,9 +238,10 @@ static func _arcade(k: Kit, z: Node3D) -> void:
 		k.push(Kit.facing_in(a, 0.0, 0.0))
 		var hi := 15.73
 		var ho := 20.232
+		var hs := (AR + 1.0) * 0.57735 + 0.03      # (the floors of two sides meet at the corner)
 		k.face("f.check", PackedVector3Array([Vector3(-hi, FY, -BK), Vector3(hi, FY, -BK), Vector3(ho, FY, -AR), Vector3(-ho, FY, -AR)]), Vector3.UP)
 		k.face("ash", PackedVector3Array([Vector3(-hi, FY + 9.0, -BK), Vector3(hi, FY + 9.0, -BK), Vector3(ho, FY + 9.0, -AR), Vector3(-ho, FY + 9.0, -AR)]), Vector3.DOWN)
-		k.sol_hull(PackedVector3Array([Vector3(-14, FY - 1.0, -AP + 0.4), Vector3(14, FY - 1.0, -AP + 0.4), Vector3(ho, FY - 1.0, -AR - 1), Vector3(-ho, FY - 1.0, -AR - 1), Vector3(-14, FY, -AP + 0.4), Vector3(14, FY, -AP + 0.4), Vector3(ho, FY, -AR - 1), Vector3(-ho, FY, -AR - 1)]))
+		k.sol_hull(PackedVector3Array([Vector3(-14, FY - 1.0, -AP + 0.4), Vector3(14, FY - 1.0, -AP + 0.4), Vector3(hs, FY - 1.0, -AR - 1), Vector3(-hs, FY - 1.0, -AR - 1), Vector3(-14, FY, -AP + 0.4), Vector3(14, FY, -AP + 0.4), Vector3(hs, FY, -AR - 1), Vector3(-hs, FY, -AR - 1)]))
 		for j in 7:
 			var x := -16.8 + 5.6 * j + 2.8
 			if j < 6:
@@ -373,6 +374,22 @@ static func _deck(k: Kit, z: Node3D) -> void:
 		k.push(Kit.facing_in(a, FY, 0.0))
 		Parts.rails(k, Vector2(-3.3, -PLT * 0.866 + 0.12), Vector2(3.3, -PLT * 0.866 + 0.12), 0.0, 1.65)
 		k.pop()
+	for j: int in gaps:
+		k.push(Kit.facing_in(deg_to_rad(FACES[j]), FY, 0.0))
+		for s: float in [-1.0, 1.0]:
+			Parts.rails(k, Vector2(s * 1.66, -PLT * 0.866 + 0.12), Vector2(s * 3.3, -PLT * 0.866 + 0.12), 0.0, 1.64)
+		k.pop()
+	# the lift's shaft comes up through the square: a bronze rail round the hole, open where the gate is
+	k.push(Kit.radial(LIFT_A, FY, LIFT_R))
+	var hx := Plan.ngon(6, 1.94, 30.0)
+	for j in 6:
+		var m := (hx[j] + hx[(j + 1) % 6]) * 0.5
+		if m.x < -1.0 and absf(m.y) < 0.2:
+			for s: float in [-1.0, 1.0]:
+				k.sb("brz", -1.74, 0.0, minf(s * 0.76, s * 0.99), -1.58, 1.15, maxf(s * 0.76, s * 0.99), 0.02, "b")
+			continue
+		Parts.rails(k, hx[j], hx[(j + 1) % 6], 0.0, 1.94)
+	k.pop()
 	for j in 6:
 		var a := deg_to_rad(FACES[j])
 		k.push(Kit.facing_in(a, FY, 0.0))
@@ -495,7 +512,7 @@ static func _kiosk(k: Kit, z: Node3D, t: Transform3D) -> void:
 			k.lathe("cel" if j % 2 == 0 else "cal", PackedVector2Array([Vector2(0.025, 0.0), Vector2(0.03, 0.02), Vector2(0.055, 0.07), Vector2(0.05, 0.07), Vector2(0.0, 0.02)]), 12)
 		k.pop()
 	k.pop()
-	z.call("prop", "et_common_tea_brazier", t * Vector3(0, 0, -0.35), 0.0)
+	z.call("prop", "et_common_tea_brazier", t * Vector3(-0.62, 0, -0.35), 0.0)
 	z.call("use", t * Vector3(0, 1.2, 1.5), "Take a bowl of tea", func(_c: Dictionary) -> bool:
 		(z.get("host") as Node).call("toast", "Tea", "Grown sixty metres under your feet, smoked over larch. Nobody asks for money. Nobody is there to ask.", 6.0)
 		return true, {"sub": "The kettle is hot", "reach": 2.6})
@@ -518,6 +535,8 @@ static func _farm(k: Kit) -> void:
 		for q in 4:
 			var ap := 8.6 + 3.7 * q
 			var hw := ap * 0.57735 - 1.1
+			if q == 3 and (i == 3 or i == 4):      # (two beds stop short of the corner where the lift comes down)
+				hw -= 2.4
 			k.push(Kit.facing_in(a, 75.0, ap))
 			k.sb("ash", -hw, 0.0, -0.75, hw, 0.62, 0.75, 0.03, "b")
 			k.bx("brz", -hw - 0.012, 0.40, -0.762, hw + 0.012, 0.46, 0.762, 0.0, "tb")
@@ -606,11 +625,11 @@ static func _walkways(k: Kit) -> void:
 					continue
 				k.put(Parts.pendant(k, 1.1, 0.16, q[5]), Kit.facing_in(a, y + 4.55, AP + 1.6) * Transform3D(Basis.IDENTITY, Vector3(x, 0, 0)))
 			if y in [105.0, 255.0]:
-				for x: float in [-13.0, 13.0]:
+				for x: float in [-13.4, 13.4]:
 					if (i == 4 and x < 0.0) or (i == 3 and x > 0.0):
 						continue
-					k.put(Parts.tub(k, 0.6, 0.55, "cal" if y > 200.0 else "cer"), Kit.facing_in(a, y, AP + 0.95) * Transform3D(Basis.IDENTITY, Vector3(x, 0, 0)))
-					k.put(Parts.clump(k, "l.palm", 1.1, 1.5, 7, i % 3), Kit.facing_in(a, y + 0.45, AP + 0.95) * Transform3D(Basis.IDENTITY, Vector3(x, 0, 0)))
+					k.put(Parts.tub(k, 0.6, 0.55, "cal" if y > 200.0 else "cer"), Kit.facing_in(a, y, AP + 2.34) * Transform3D(Basis.IDENTITY, Vector3(x, 0, 0)))
+					k.put(Parts.clump(k, "l.palm", 1.1, 1.5, 7, i % 3), Kit.facing_in(a, y + 0.45, AP + 2.34) * Transform3D(Basis.IDENTITY, Vector3(x, 0, 0)))
 		# the step from the gallery's corner to the cage
 		k.push(Kit.radial(LIFT_A, y))
 		k.sb(q[4], LIFT_R + 1.30, -0.16, -0.95, 28.3, 0.004, 0.95, 0.0, "")
@@ -701,18 +720,18 @@ static func _lift(z: Node3D) -> void:
 		c.ball("obs", Vector3(-0.1, 1.3, 0), 0.035, 10)
 		c.pop()
 	var cage: Node3D = z.call("mover", "Cage", c, base * Transform3D(Basis.IDENTITY, Vector3(0, FY, 0)), true)
-	var gate_kit := func() -> Kit:
+	var gate_kit := func(high: float) -> Kit:
 		var g := Kit.new()
 		for m in 7:
 			g.bx("brz", -0.66 + 0.22 * m - 0.012, 0.03, -0.012, -0.66 + 0.22 * m + 0.012, 1.25, 0.012, 0.0, "tb")
 		for y: float in [0.06, 0.66, 1.22]:
 			g.bx("brass", -0.70, y - 0.02, -0.018, 0.70, y + 0.02, 0.018, 0.0, "")
-		g.sol_box(-0.72, 0.0, -0.05, 0.72, 2.3, 0.05)
+		g.sol_box(-0.72, 0.0, -0.05, 0.72, high, 0.05)
 		return g
 	var gates: Array = []
 	for s: float in [-1.0, 1.0]:      # the cage's own two gates: outward (+x) and inward (-x)
 		var gt := Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(s * 1.30, 0, 0))
-		var n: Node3D = z.call("mover", "CageGate%d" % int(s), gate_kit.call(), gt, true)
+		var n: Node3D = z.call("mover", "CageGate%d" % int(s), gate_kit.call(2.3), gt, true)
 		n.get_parent().remove_child(n)
 		cage.add_child(n)
 		n.transform = gt
@@ -723,7 +742,7 @@ static func _lift(z: Node3D) -> void:
 		var y: float = STOPS[i][0]
 		var side: float = float(STOPS[i][2])
 		var t := base * Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(side * (1.50 if side > 0.0 else 1.66), y, 0))
-		var n: Node3D = z.call("mover", "Landing%d" % i, gate_kit.call(), t, true)
+		var n: Node3D = z.call("mover", "Landing%d" % i, gate_kit.call(1.27), t, true)      # (it sinks 1.3 m into the floor)
 		land.append({"n": n, "xf": t, "open": 0.0})
 	# the lift's brain
 	var st := {"y": FY, "v": 0.0, "to": 2, "at": 2, "wait": 0.0}

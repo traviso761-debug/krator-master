@@ -318,7 +318,12 @@ static func _screen(c: Dictionary) -> void:
 	var held: bool = c["held"]
 	k.bx("blk", -3.95, 0.0, SCREEN - 0.46, 3.95, 0.09, SCREEN + 0.46, 0.012, "b")
 	k.bx("blk", -3.85, 0.09, SCREEN - 0.34, 3.85, 0.18, SCREEN + 0.34, 0.012, "b")
-	k.sol_box(-3.95, 0.0, SCREEN - 0.3, 3.95, 0.18, SCREEN + 0.3)
+	var ramp := PackedVector3Array()      # (two low steps up to the sill, a ramp to the feet)
+	for q: Array in [[0.70, 0.0], [0.34, 0.18]]:
+		for x: float in [-3.95, 3.95]:
+			for e: float in [-1.0, 1.0]:
+				ramp.append(Vector3(x, q[1], SCREEN + e * float(q[0])))
+	k.sol_hull(ramp)
 	for s: float in [-1.0, 1.0]:
 		for q: Array in [[3.5, 3.80, 0.20], [3.62, 3.74, 0.27]]:
 			k.bx("brz", minf(s * float(q[0]), s * float(q[1])), 0.18, SCREEN - float(q[2]), maxf(s * float(q[0]), s * float(q[1])), 8.68, SCREEN + float(q[2]), 0.012, "b")
@@ -349,6 +354,30 @@ static func _screen(c: Dictionary) -> void:
 		var n: Node3D = z.call("mover", "Leaf%d" % j, q, k.at(Vector3(-2.8 + 1.4 * j, 0.20, SCREEN), PI * 0.5 if held else 0.0), true)
 		leaves.append(n)
 	c["leaves"] = leaves
+	# where each leaf stands (0 shut, 1 on edge to one), and the pair that gives when it is pushed: from either side, while one is near
+	c["turn"] = [1.0, 1.0, 1.0, 1.0, 1.0] if held else [0.0, 0.0, 0.0, 0.0, 0.0]
+	var m: float = c["m"]
+	var pair: Array = [0, 1] if m > 0.0 else [3, 4]
+	var gx := -2.1 * m
+	var host: Node = z.get("host")
+	var push := {"on": false, "k": 0.0}
+	c["push"] = push
+	z.set_meta("push", push)
+	z.call("tick", func(dt: float) -> void:
+		var v: Vector3 = (z as Node3D).transform.affine_inverse() * (host.call("eye_feet") as Vector3)
+		if absf(v.z - SCREEN) > 5.0 or absf(v.y) > 3.0:
+			push["on"] = false
+		push["k"] = move_toward(float(push["k"]), 1.0 if push["on"] else 0.0, dt / 1.8)
+		for j in 5:
+			var open: float = c["turn"][j]
+			if j in pair:
+				open = maxf(open, smoothstep(0.0, 1.0, float(push["k"])))
+			(leaves[j] as Node3D).rotation.y = PI * 0.5 * open)
+	z.call("use", Vector3(gx, 1.3, SCREEN), "Push the screen", func(_c: Dictionary) -> bool:
+		if not push["on"]:
+			push["on"] = true
+			host.call("sound", "door", (z as Node3D).transform * Vector3(gx, 1.5, SCREEN), 0.8)
+		return true, {"sub": "It is on pivots. Nobody has been told that they may not", "reach": 2.3, "until": func() -> bool: return bool(push["on"]) or float(c["turn"][pair[0]]) > 0.8})
 	# what throws the giant: a lamp on a pole, and in front of it a mask on another
 	for q: Array in [[-17.15, 1.36], [-17.95, 1.42]]:
 		k.push(k.at(Vector3(0, 0, q[0])))
@@ -934,7 +963,7 @@ static func _held(c: Dictionary) -> void:
 			n.visible = k < 0.98
 		for j in (c["leaves"] as Array).size():
 			var k := smoothstep(0.0, 1.0, clampf((t - span - 4.0 - 0.5 * j) / 4.0, 0.0, 1.0))
-			(c["leaves"][j] as Node3D).rotation.y = PI * 0.5 * (1.0 - k)
+			c["turn"][j] = 1.0 - k
 		var a: Dictionary = c["steward"]
 		a["bow"] = 1.0 - smoothstep(0.4, 2.4, t)
 		var out := smoothstep(2.0, 6.0, t)

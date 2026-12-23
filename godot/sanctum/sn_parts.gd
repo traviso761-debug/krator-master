@@ -106,7 +106,7 @@ static func desk_lamp(k: Kit) -> String:
 	var o := PackedVector2Array([Vector2(0.10, 0.34), Vector2(0.10, 0.37), Vector2(0.07, 0.40), Vector2(0.07, 0.43), Vector2(0.03, 0.45)])
 	for s in [1.0, -1.0]:
 		for j in o.size() - 1:
-			p.quad("g.neph", Vector3(-0.19, o[j].y, o[j].x * s), Vector3(0.19, o[j].y, o[j].x * s), Vector3(0.19, o[j + 1].y, o[j + 1].x * s), Vector3(-0.19, o[j + 1].y, o[j + 1].x * s), Vector3(0, 0.4, s))
+			p.quad("g.shade", Vector3(-0.19, o[j].y, o[j].x * s), Vector3(0.19, o[j].y, o[j].x * s), Vector3(0.19, o[j + 1].y, o[j + 1].x * s), Vector3(-0.19, o[j + 1].y, o[j + 1].x * s), Vector3(0, 0.4, s))
 	p.bx("brass", -0.19, 0.448, -0.032, 0.19, 0.458, 0.032)
 	p.quad("g.warm", Vector3(-0.18, 0.338, -0.09), Vector3(0.18, 0.338, -0.09), Vector3(0.18, 0.338, 0.09), Vector3(-0.18, 0.338, 0.09), Vector3.DOWN)
 	return "desk_lamp"
@@ -435,7 +435,7 @@ static func desk(k: Kit, v := 0) -> String:
 	var o := PackedVector2Array([Vector2(0.10, 0.36), Vector2(0.10, 0.39), Vector2(0.07, 0.42), Vector2(0.07, 0.45), Vector2(0.03, 0.47)])
 	for s in [1.0, -1.0]:
 		for j in o.size() - 1:
-			p.quad("g.neph", Vector3(-0.19, o[j].y, o[j].x * s), Vector3(0.19, o[j].y, o[j].x * s), Vector3(0.19, o[j + 1].y, o[j + 1].x * s), Vector3(-0.19, o[j + 1].y, o[j + 1].x * s), Vector3(0, 0.4, s))
+			p.quad("g.shade", Vector3(-0.19, o[j].y, o[j].x * s), Vector3(0.19, o[j].y, o[j].x * s), Vector3(0.19, o[j + 1].y, o[j + 1].x * s), Vector3(-0.19, o[j + 1].y, o[j + 1].x * s), Vector3(0, 0.4, s))
 	p.bx("brass", -0.19, 0.468, -0.032, 0.19, 0.478, 0.032)
 	p.quad("g.warm", Vector3(-0.18, 0.358, -0.09), Vector3(0.18, 0.358, -0.09), Vector3(0.18, 0.358, 0.09), Vector3(-0.18, 0.358, 0.09), Vector3.DOWN)
 	p.pop()
@@ -453,15 +453,25 @@ static func desk(k: Kit, v := 0) -> String:
 # ------------------------------------------------------------------ cloth
 ## a hanging cloth w by h from its top edge at the origin, facing +z: folds, a little fuller at the foot
 ## a robe on a hook: the hook at y 2.05, the hem a hand off the floor
-static func cape(k: Kit, key := "blkc") -> String:
-	var nm := "cape_" + key
+static func cape(k: Kit, key := "blkc", v := 0) -> String:
+	var nm := "cape_%s_%d" % [key, v]
 	if k.has_part(nm):
 		return nm
 	var p := k.part(nm, 60.0)
-	p.push(Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(0, 1.88, 0)))
-	curtain(p, key, 0.52, 1.55, 4, 0.055, 0.7)
-	p.pop()
-	p.tube("brass", PackedVector3Array([Vector3(0, 2.05, 0), Vector3(0, 1.9, 0)]), 0.008, 5)
+	var L := 1.33 + 0.08 * v
+	var top := 1.90
+	var rows: Array = []
+	for q: Array in [[0.030, 0.050, 0.044, 0.0], [-0.012, 0.086, 0.050, 0.0], [-0.060, 0.170, 0.057, 0.1], [-0.105, 0.222, 0.062, 0.2], [-0.170, 0.238, 0.068, 0.3], [-0.42, 0.226, 0.074, 0.55], [-0.75, 0.232, 0.084, 0.8], [-1.05, 0.244, 0.094, 0.95], [-L, 0.254, 0.100, 1.0]]:
+		var row := PackedVector3Array()
+		for i in 41:
+			var a := TAU * (i % 40) / 40.0
+			var f := 0.024 * float(q[3]) * sin(a * 9.0 + v * 1.7 + 0.7 * sin(2.0 * a + v))
+			row.append(Vector3(sin(a) * (float(q[2]) + f), top + float(q[0]) - 0.012 * float(q[3]) * absf(sin(3.0 * a)), cos(a) * (float(q[1]) + 0.4 * f)))
+		rows.append(row)
+	p.sheet(key, rows, true, 1.0)
+	for s: float in [-1.0, 1.0]:      # the sleeves, hanging
+		p.tube(key, Kit.bend(PackedVector3Array([Vector3(0, top - 0.115, s * 0.190), Vector3(0.0, top - 0.20, s * 0.262), Vector3(0.012 * s, top - 0.78 - 0.03 * v, s * 0.288)]), 0.07, 3), [0.045, 0.054, 0.060, 0.064, 0.074, 0.086], 10)
+	p.tube("brass", PackedVector3Array([Vector3(0, 1.925, 0), Vector3(0, 2.045, 0), Vector3(0.022, 2.075, 0), Vector3(0.030, 2.055, 0)]), 0.0055, 5)
 	return nm
 
 
