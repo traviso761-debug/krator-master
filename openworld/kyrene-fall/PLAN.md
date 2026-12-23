@@ -129,7 +129,7 @@ a station; the same seed gives the same field; frame time at the wreck and in th
 
 ## Files
 
-`tools/darling.js` (writes `godot/kyrene_fall/darling.json`), `tools/darling_map.py` (writes `darling-map.jpg`), `tests/test-darling.js`,
+`tools/darling.js` with `tools/darling-dress.js` (writes `godot/kyrene_fall/darling.json`), `tools/darling_map.py` (writes `darling-map.jpg`), `tests/test-darling.js`,
 `tools/entry.py` (the re-entry), `tools/water.py` (the wreck's water; prints), `tools/ground.py` (writes `godot/kyrene_fall/ground.bin` and `fall.json`), `tools/strewn.py` (writes `data/strewn.json` and `strewn-map.jpg`; deterministic). In the data, sheet, car and
 house pieces are a sample's tally by region, not a full census; towers and landmarks are placed one by one. Landmark places are the
 re-entry's; `ground.py` moves three that landed on chasm walls to a seat close by (the valley slab 7.5 km, the dock 7.8, the north cap 1.0).

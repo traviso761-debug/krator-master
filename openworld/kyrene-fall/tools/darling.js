@@ -69,7 +69,7 @@ function plan() {
 
   /* walls: plate from the tube to the first step, north and south, a gate in each */
   const wall = (name, a, b, key) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), x = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], out = name === 'n' ? [x[1], -x[0]] : [-x[1], x[0]];
-    const near = !key ? a : name === 'g' ? tubeAt(0, 0) : seam[name === 'n' ? 0 : seam.length - 1], g = key ? Math.min(L - 14, Math.max(14, (near[0] - a[0]) * x[0] + (near[1] - a[1]) * x[1])) : 0, G = key ? KIT[key].w / 2 : 0;
+    const near = !key ? a : name === 'g' ? tubeAt(0, -31) : seam[name === 'n' ? 0 : seam.length - 1], g = key ? Math.min(L - 14, Math.max(14, (near[0] - a[0]) * x[0] + (near[1] - a[1]) * x[1])) : 0, G = key ? KIT[key].w / 2 : 0;
     if (key) add(mk('gate-' + name, key, 0, [a[0] + x[0] * g, a[1] + x[1] * g], out, 'gate'));
     (key ? [[0, g - G], [g + G, L]] : [[0, L]]).forEach((r, h) => { const n = Math.max(1, Math.ceil((r[1] - r[0]) / 12)); for (let i = 0; i < n; i++) { const t = r[0] + (r[1] - r[0]) * (i + 0.5) / n, o = i % 2 * 0.3;   /* panels lap, one behind the next */
       const p = mk('wall-' + name + h + '-' + i, 'ysc_wall', i, [a[0] + x[0] * t + out[0] * o, a[1] + x[1] * t + out[1] * o], out, 'wall'); p.w = (r[1] - r[0]) / n; add(p); } });
@@ -151,7 +151,10 @@ function plan() {
     if (u('y') < 0.75 && (p.step ? free(q, 0.1) : clearOf(q) && laneClear(q, p.id[3] === 't' ? 'T' : 'C') && free(q, 0.1))) { sheds.push(q); index.insert(q, q.s, q.c, Math.hypot(q.w, q.d) / 2); } }
   /* points of both frames, for the Godot test: kf_darling.gd has its own copy of tubeAt and capAt */
   const probes = { tube: [[-400, 0], [-10, 20], [10, -5], [370, 60], [600, 0]].map(q => [...q, ...tubeAt(...q)]), cap: [[-300, 0], [0, -8], [150, 40], [320, 200]].map(q => [...q, ...capAt(...q)]) };
-  return { probes, fences, sheds, note: 'openworld/kyrene-fall/tools/darling.js; drawn by kf_darling.gd', tube: TUBE, cap: CAP, market, post, streets, pieces, heaps };
+  /* the lanes between the rows, as they are walked: a line for each run that has homes on it */
+  const ways = []; for (const L of lanes) { let run = []; const end = () => { if (run.length > 3) ways.push(run); run = []; };
+    for (let u = -336; u <= 336; u += 8) { const q = L.at(u, L.off); if (inTown(q) && side(q) === L.z && homes.some(p => Math.hypot(p.s - q[0], p.c - q[1]) < 17) && !overlap({ s: q[0], c: q[1], w: 3, d: 3, fs: 1, fc: 0 }, post, 1)) run.push(q); else end(); } end(); }
+  return { probes, lanes: ways, fences, sheds, note: 'openworld/kyrene-fall/tools/darling.js; drawn by kf_darling.gd', tube: TUBE, cap: CAP, market, post, streets, pieces, heaps };
 }
 
 /* ---- the checks: plain functions on the records ---- */
@@ -165,6 +168,7 @@ function unreached(P, start) { const x0 = -640, z0 = -460, nx = 760, nz = 1160, 
   const box = (p, m) => { const C = corners(p, m), a = C.map(q => q[0]), b = C.map(q => q[1]); for (let i = Math.max(0, Math.floor(Math.min(...a) - x0)); i <= Math.min(nx - 1, Math.max(...a) - x0); i++) for (let j = Math.max(0, Math.floor(Math.min(...b) - z0)); j <= Math.min(nz - 1, Math.max(...b) - z0); j++) {
     const s = x0 + i - p.s, c = z0 + j - p.c; if (Math.abs(s * p.fc - c * p.fs) <= p.w / 2 + m && Math.abs(s * p.fs + c * p.fc) <= p.d / 2 + m && !(p.use === 'gate' && Math.abs(s * p.fc - c * p.fs) < 2)) B[i * nz + j] = 1; } };
   P.pieces.concat(P.sheds).forEach(p => { if (p.step == null) box(p, 0.2); });
+  for (const k of ['stalls', 'goods', 'carts', 'posts']) (P[k] || []).forEach(p => { if (p.step == null) box(p, 0.2); });
   P.fences.forEach(e => { const l = Math.hypot(e.b[0] - e.a[0], e.b[1] - e.a[1]); box({ s: (e.a[0] + e.b[0]) / 2, c: (e.a[1] + e.b[1]) / 2, w: l, d: 0.4, fc: (e.b[0] - e.a[0]) / l, fs: -(e.b[1] - e.a[1]) / l }, 0.3); }); P.heaps.forEach(p => box({ s: p.s, c: p.c, w: 2 * p.r, d: 2 * p.r, fs: 1, fc: 0 }, 0));
   const S = new Uint8Array(nx * nz), Q = [Math.round(start[0] - x0) * nz + Math.round(start[1] - z0)]; S[Q[0]] = 1; for (let n = 0; n < Q.length; n++) { const a = Q[n], i = Math.floor(a / nz), j = a % nz; for (const [x, y] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const m = i + x, k = j + y; if (m < 0 || k < 0 || m >= nx || k >= nz) continue; const b = m * nz + k; if (!S[b] && !B[b]) { S[b] = 1; Q.push(b); } } }
   return P.pieces.filter(p => !['wall', 'gate'].includes(p.use) && p.step == null).filter(p => { const d = door(p), i = Math.round(d[0] - x0), j = Math.round(d[1] - z0); for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) if (S[(i + a) * nz + j + b]) return false; return true; }).map(p => p.id); }
@@ -174,9 +178,12 @@ const people = P => P.pieces.reduce((a, p) => a + p.live, 0);
 function build() {
   const P = plan(), dead = new Set(unreached(P));
   P.pieces = P.pieces.filter(p => !(dead.has(p.id) && HOME(p)));                                             /* a home nobody could walk to was never built */
+  Object.assign(P, require('./darling-dress.js').dress(P, { KRAND, KSPACE, SEED, overlap, lineD, rim, door, tubeAt, tubeOf, capOf }));
   const r = x => Math.round(x * 1000) / 1000, all = (L, ks) => L.forEach(p => { for (const k of ks) p[k] = r(p[k]); });
   all(P.pieces, ['s', 'c', 'fs', 'fc', 'w']); all(P.heaps, ['s', 'c', 'r']); all(P.sheds, ['s', 'c', 'fs', 'fc', 'w', 'd']);
   P.fences.forEach(p => { p.a = p.a.map(r); p.b = p.b.map(r); p.h = r(p.h); }); P.streets.forEach(L => { L.line = L.line.map(q => q.map(r)); });
+  P.lanes = P.lanes.map(L => L.map(q => q.map(r))); all(P.stalls, ['s', 'c', 'fs', 'fc', 'w', 'fill']); all(P.goods, ['s', 'c', 'fs', 'fc', 'fill']); all(P.carts, ['s', 'c', 'fs', 'fc']); all(P.posts, ['s', 'c']);
+  P.lines.forEach(p => { p.a = p.a.map(r); p.b = p.b.map(r); }); P.sails.forEach(p => { p.at = p.at.map(q => q.map(r)); });
   return { P, dropped: dead.size };
 }
 
@@ -184,6 +191,6 @@ module.exports = { build, offPlate, STEPS, plan, clashes, inWreck, unreached, pe
 if (require.main === module) {
   const { P, dropped } = build(), by = {}; P.pieces.forEach(p => { by[p.use] = (by[p.use] || 0) + 1; });
   fs.writeFileSync(OUT, JSON.stringify(P) + '\n');
-  console.log(P.fences.length + ' fences, ' + P.sheds.length + ' lean-tos, ' + P.pieces.length + ' pieces, ' + people(P) + ' people;', JSON.stringify(by));
+  console.log(P.fences.length + ' fences, ' + P.sheds.length + ' lean-tos, ' + P.stalls.length + ' stalls, ' + P.goods.length + ' piles of goods, ' + P.carts.length + ' carts, ' + P.posts.length + ' lamps, ' + P.sails.length + ' sails, ' + P.lanes.length + ' lanes, ' + P.pieces.length + ' pieces, ' + people(P) + ' people;', JSON.stringify(by));
   console.log('dropped as out of reach:', dropped, '; clashes', clashes(P).length, clashes(P).slice(0, 4), '; in a wreck', inWreck(P).slice(0, 5), '; unreached now', unreached(P).slice(0, 6));
 }

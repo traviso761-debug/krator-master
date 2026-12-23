@@ -2,10 +2,11 @@ extends Node3D
 ## Kyrene's fall, the ten big pieces at true scale (openworld/kyrene-fall/PLAN.md): the wreck and nine landmarks, each on its own ground
 ## (ground.bin, scale model 5.1), Darling, and stops along the trail (kf_trail.gd), rusted through, with wreckage strewn round it. Metres; +x east, +z south; the origin is the piece's px.
 ##   godot --path godot res://kyrene_fall/kf_sites.tscn -- --kf-site=kf-wreck [--kf-out=<folder>] [--kf-only=<parts of shot names, commas between>]
-## With --kf-out it takes the site's shots and quits (site "all" does every one). Without it, keys 1-9 pick a shot.
+## With --kf-out it takes the site's shots and quits (site "all" does every one). Without it, keys 1-9 pick a shot, and in Darling F (or --kf-walk) goes on foot.
 
 const KRand := preload("res://tests/rand/krand.gd")
 const KFShell := preload("res://kyrene_fall/kf_shell.gd")
+const Walk := preload("res://kyrene_fall/kf_walk.gd")
 const Trail := preload("res://kyrene_fall/kf_trail.gd")
 const Darling := preload("res://kyrene_fall/kf_darling.gd")
 const Inside := preload("res://kyrene_fall/kf_inside.gd")
@@ -36,7 +37,7 @@ const SHOTS := {
 	"kf-valley": [["1_under_the_lip", -1050.0, 160.0, 1.7, -200.0, 0.0, 190.0, 72.0], ["2_the_streets", -640.0, -420.0, 420.0, 60.0, 0.0, 70.0, 58.0], ["3_at_3km", -2700.0, 1300.0, 1.7, 0.0, 0.0, 170.0, 34.0]],
 	"kf-darling": [["1_the_gate", -520.0, 16.0, 1.7, -400.0, -4.0, 13.0, 72.0], ["2_gate_street", -385.0, -3.0, 1.7, -200.0, 3.0, 9.0, 66.0], ["3_from_the_fields", 6.5, 101.5, -999.0, -260.0, 10.0, 0.0, 68.0],
 		["4_from_above", -780.0, -330.0, 330.0, -200.0, -10.0, 0.0, 48.0], ["5_market_hall", -458.0, -226.0, 1.7, -436.0, -40.0, 9.0, 75.0], ["6_breakers_yard", -309.0, 398.0, 1.7, -215.0, 485.0, 9.0, 74.0],
-		["7_ranger_post", -204.0, -222.0, 1.7, -150.0, -206.0, 6.0, 80.0], ["8_scrap_market", -238.0, 3.0, 1.7, -180.0, -14.0, 6.0, 74.0], ["9_plan_view", -420.0, 40.0, 470.0, -215.0, 20.0, 0.0, 62.0], ["10_at_3km", -3000.0, 900.0, 1.7, -200.0, 50.0, 60.0, 26.0], ["11_over_the_roofs", -455.0, -165.0, 62.0, -190.0, 0.0, 0.0, 62.0]],
+		["7_ranger_post", -204.0, -222.0, 1.7, -150.0, -206.0, 6.0, 80.0], ["12_among_the_stalls", -224.0, 9.0, 1.7, -190.0, 12.0, 1.0, 74.0], ["14_the_caravans", -345.0, -219.0, 1.7, -380.0, -238.0, 1.5, 74.0], ["15_the_plating", -366.0, -10.0, 1.7, -410.0, 60.0, 6.0, 74.0], ["13_a_stall", -189.6, 20.6, 1.7, -184.5, 17.5, 0.7, 62.0], ["8_scrap_market", -238.0, 3.0, 1.7, -180.0, -14.0, 6.0, 74.0], ["9_plan_view", -420.0, 40.0, 470.0, -215.0, 20.0, 0.0, 62.0], ["10_at_3km", -3000.0, 900.0, 1.7, -200.0, 50.0, 60.0, 26.0], ["11_over_the_roofs", -455.0, -165.0, 62.0, -190.0, 0.0, 0.0, 62.0]],
 	"trail-pits": [["1", 0.0, 0.0, 1.7, 1000.0, 60.0, 20.0, 65.0], ["2_air", -1500.0, 0.0, 420.0, 600.0, 0.0, 0.0, 55.0]],
 	"trail-slabs": [["1", 0.0, 0.0, 1.7, 1000.0, 60.0, 60.0, 65.0], ["2_air", -1500.0, 0.0, 700.0, 1400.0, 0.0, 0.0, 55.0]],
 	"trail-rim": [["1", 0.0, 0.0, 1.7, 1000.0, 60.0, 60.0, 65.0], ["2_air", -1500.0, 0.0, 700.0, 1400.0, 0.0, 0.0, 55.0]],
@@ -67,6 +68,8 @@ var _ground := MeshInstance3D.new()
 var _piece := Node3D.new()
 var _litter := Node3D.new()
 var _base := 0.0
+var _darling: RefCounted                     # Darling, when it is drawn (kf_darling.gd)
+var _foot: CharacterBody3D                  # and whoever walks it (kf_walk.gd)
 var _dents := {}                            # 1 km cell -> [Vector4(x, z, radius, depth)]: the bigger wreckage's hollows
 
 
@@ -128,6 +131,8 @@ void sky() {
 	if out == "":
 		show_site(site)
 		_shot(1)
+		if OS.get_cmdline_user_args().has("--kf-walk"):
+			walk(-500.0, 9.0, -400.0, 0.0)
 		return
 	for id in (IDS if site == "all" else site.split(",")):
 		show_site(id)
@@ -142,7 +147,27 @@ void sky() {
 	get_tree().quit()
 
 
+## go on foot in Darling, from (s, c) looking toward (s1, c1)
+func walk(s: float, c: float, s1: float, c1: float) -> void:
+	if _darling == null:
+		return
+	while not _darling.solid():
+		await get_tree().process_frame
+	_lay_ground(_xz(-200.0, 5.0))
+	for n in _litter.get_children():
+		n.free()
+	if _foot == null:
+		_foot = Walk.new()
+		add_child(_foot)
+	_cam.near = 0.12
+	_cam.fov = 72.0
+	_foot.start(self, _xz(s, c), _xz(s1 - s, c1 - c))
+	_foot.set_physics_process(true)
+
+
 func _unhandled_key_input(e: InputEvent) -> void:
+	if e is InputEventKey and e.pressed and e.keycode == KEY_F:
+		walk(-500.0, 9.0, -400.0, 0.0)
 	if e is InputEventKey and e.pressed and e.keycode >= KEY_1 and e.keycode < KEY_1 + SHOTS[site].size():
 		_shot(e.keycode - KEY_1)
 
@@ -302,13 +327,18 @@ func _show(m: ArrayMesh) -> void:
 	i.extra_cull_margin = 16000.0
 	var body := StaticBody3D.new()
 	var col := CollisionShape3D.new()
-	col.shape = m.create_trimesh_shape()
+	var tri := m.create_trimesh_shape() as ConcavePolygonShape3D
+	tri.backface_collision = true                                               # plate is solid from either side
+	col.shape = tri
 	body.add_child(col)
 	i.add_child(body)
 	_piece.add_child(i)
 
 
 func _shot(i: int) -> void:
+	if _foot != null:
+		_foot.set_physics_process(false)
+	_cam.near = 0.5
 	var q: Array = SHOTS[site][i]
 	var e := _xz(q[1], q[2])
 	_cam.position = Vector3(e.x, height(e.x, e.y) + float(q[3]), e.y)
@@ -613,7 +643,8 @@ func _terrace(sh: KFShell) -> void:
 			if g.up.has(k * 4 * g.w + j):
 				var p: Vector3 = pos.call(k * 4, j)
 				sh.beam(p, Vector3(p.x, height(p.x, p.z) - 3.0, p.z), 3.0)
-	Darling.new().build(self, sh, pos, g)
+	_darling = Darling.new()
+	_darling.build(self, sh, pos, g)
 
 
 func _hut(sh: KFShell, p: Vector3, fr: Basis, a: int, b: int) -> void:

@@ -4,6 +4,8 @@ extends RefCounted
 ##   python3 tools/kit_pack.py --export-glb abyss-salvage --variants 3
 ## `s` is metres along Kyrene's slide, `c` across it. The two wrecks' seats are the plan's: tube_at and cap_at are darling.js's tubeAt and capAt.
 
+const Collide := preload("res://kyrene_fall/kf_collide.gd")
+const Dress := preload("res://kyrene_fall/kf_dress.gd")
 const PACKS := "res://data/kits"
 const KIT := "abyss-salvage"
 const TREAD := 27.0
@@ -13,7 +15,10 @@ static var _plan := {}
 
 var h: Node3D                               # kf_sites
 var sh: RefCounted
-var heaps := []
+var heaps := []                             # [shape, Transform3D]
+var _yard_heaps := 0                        # the first of them, the big ones, are solid
+var collide := Collide.new()
+var dress := Dress.new()
 
 
 static func plan() -> Dictionary:
@@ -42,7 +47,7 @@ static func cap_at(q: float, up: float) -> Vector2:
 
 ## is there a building or a street within `r` metres of (s, c)
 static func taken(s: float, c: float, r: float) -> bool:
-	for p: Dictionary in plan().pieces:
+	for p: Dictionary in plan().pieces + plan().stalls + plan().goods + plan().carts:
 		var d := Vector2(s - float(p.s), c - float(p.c))
 		if absf(d.x * float(p.fc) - d.y * float(p.fs)) < float(p.w) * 0.5 + r and absf(d.x * float(p.fs) + d.y * float(p.fc)) < float(p.d) * 0.5 + r:
 			return true
@@ -60,10 +65,85 @@ func build(host: Node3D, shell: RefCounted, pos: Callable, g: Dictionary) -> voi
 	sh = shell
 	_steps(pos, g)
 	_streets()
-	_market()
+	_plating()
+	_skirt(g)
+	_gangways()
 	_yard()
 	_yards()
+	dress.build(self.h, self, sh)
 	_pieces()
+
+
+## a step's plate, metres up in the scene
+func step_y(k: int) -> float:
+	return h._base + 1.5 + k * RISE
+
+
+## the tube's holes, plated from inside: lapped sheets on posts down both walls of the market hall, and a return at each end to the shell, so the
+## gates are the only way in. What of the old hull is whole stands in front of them.
+func _plating() -> void:
+	for side in [-1.0, 1.0]:
+		for run in [[-268.0, -30.0 if side < 0.0 else -23.0], [30.0 if side < 0.0 else 23.0, 322.0]]:
+			var n := int((run[1] - run[0]) / 4.6)
+			var du: float = (run[1] - run[0]) / n
+			for i in n:
+				var u: float = run[0] + i * du
+				var off: float = side * (27.7 + 0.16 * (i % 2))
+				var tall: float = 5.5 + 3.5 * h._r(i, int(side * 2.0 + run[0]), "plate")
+				_sheet(tube_at(u - 0.25, off), tube_at(u + du + 0.25, off), tall, side * 0.10)
+				if h._r(i, int(side * 2.0 + run[0]), "patch") < 0.4:                # a second sheet over the first
+					_sheet(tube_at(u + 0.8, off - side * 0.12), tube_at(u + 3.4, off - side * 0.12), tall * 0.55, side * 0.10)
+				var p := tube_at(u, off - side * 0.2)
+				sh.beam(h._p(p.x, p.y, 0.0) + Vector3(0, _on(p).y - h._base - 0.6, 0), h._p(p.x, p.y, 0.0) + Vector3(0, _on(p).y - h._base + tall + 0.5, 0), 0.26)
+			for e in run:
+				if side < 0.0 or absf(e) > 100.0:
+					_sheet(tube_at(e, side * 27.4), tube_at(e + (0.0 if absf(e) > 100.0 else signf(e) * 2.2), side * 32.6), 6.5, 0.0)
+
+
+func _sheet(a: Vector2, b: Vector2, tall: float, lean: float) -> void:
+	var o: Vector2 = tube_at(0.0, 1.0) - tube_at(0.0, 0.0)
+	var up: Vector2 = h._xz(o.x, o.y) * lean * tall
+	var p := _on(a)
+	var q := _on(b)
+	var t := Vector3(up.x, tall, up.y)
+	sh.quad(p - Vector3(0, 0.7, 0), q - Vector3(0, 0.7, 0), q + t * 0.96, p + t)
+
+
+## plate under the first step's lip, so nobody walks in beneath the end cap; higher where the step itself is gone
+func _skirt(g: Dictionary) -> void:
+	for i in 70:
+		var q := -350.0 + i * 10.0
+		var here := whole(g, 0, clampi(int(roundf((q + 5.0) / 10.0)) + 35, 1, 68))
+		var a := cap_at(q - 0.2, 0.3)
+		var b := cap_at(q + 10.2, 0.3)
+		var y: float = h._base + (1.45 if here else 3.6 + h._r(i, 0, "skirt"))
+		var p := _on(a)
+		var w := _on(b)
+		sh.quad(p - Vector3(0, 0.7, 0), w - Vector3(0, 0.7, 0), Vector3(w.x, y, w.z), Vector3(p.x, y, p.z))
+
+
+## plank ways over the plate: up the middle from flight to flight, and along each step past its homes, bridging what has rusted out
+func _gangways() -> void:
+	for k in 9:
+		_way(func(t: float) -> Vector2: return cap_at(0.0, k * TREAD - 0.3 + t), TREAD - 12.0, k, 6.0)
+	for k in range(1, 4):
+		var far := [0.0, 0.0]
+		for p: Dictionary in plan().pieces:
+			if int(p.get("step", -1)) == k:
+				var q := (float(String(p.id).get_slice("-", 3)) - 35.0) * 10.0
+				far[0] = minf(far[0], q)
+				far[1] = maxf(far[1], q)
+		for e: float in far:
+			_way(func(t: float) -> Vector2: return cap_at(signf(e) * t, k * TREAD + 3.4), absf(e) + 4.0, k, 2.6)
+
+
+func _way(line: Callable, long: float, k: int, wide: float) -> void:
+	var n := maxi(1, int(long / 5.0))
+	for i in n:
+		var a: Vector2 = line.call(long * i / n)
+		var b: Vector2 = line.call(long * (i + 1) / n + 0.2)
+		var y: float = 1.5 + k * RISE
+		sh.beam(h._p(a.x, a.y, y), h._p(b.x, b.y, y), wide, Color(0, 0.15, 0), 0.16)
 
 
 ## the steps that kept their plate, for the planner: it puts homes only on these
@@ -121,16 +201,9 @@ func _streets() -> void:
 		var c := Curve2D.new()
 		for q: Array in l.line:
 			c.add_point(Vector2(q[0], q[1]))
-		var n := int(c.get_baked_length() / 4.0)
-		var rows := []
-		for i in n + 1:
-			var p := c.sample_baked(c.get_baked_length() * i / n)
-			var f := (c.sample_baked(minf(c.get_baked_length(), c.get_baked_length() * i / n + 3.0)) - c.sample_baked(maxf(0.0, c.get_baked_length() * i / n - 3.0))).normalized()
-			var row := []
-			for e in [-0.75, -0.4, 0.0, 0.4, 0.75]:
-				row.append(_on(p + Vector2(-f.y, f.x) * float(l.w) * (e + 0.05 * sin(i * 0.9 + e * 5.0))))
-			rows.append(row)
-		_strip(st, rows, [0.0, 0.62, 0.75, 0.62, 0.0])
+		_path(st, c, float(l.w), [0.0, 0.62, 0.75, 0.62, 0.0], 0.0)
+		for e in [-1.0, 1.0]:                                                   # the wheel ruts
+			_path(st, c, 0.62, [0.0, 0.42, 0.5, 0.42, 0.0], e * 0.95)
 	var m: Dictionary = plan().market
 	var rings := []
 	for i in 49:
@@ -139,6 +212,11 @@ func _streets() -> void:
 			row.append(_on(Vector2(m.s, m.c) + Vector2.from_angle(TAU * i / 48.0) * float(m.r) * r))
 		rings.append(row)
 	_strip(st, rings, [0.75, 0.75, 0.6, 0.0])
+	for l: Array in plan().lanes:                                               # the lanes between the rows, trodden less
+		var c := Curve2D.new()
+		for q: Array in l:
+			c.add_point(Vector2(q[0], q[1]))
+		_path(st, c, 4.2, [0.0, 0.40, 0.48, 0.40, 0.0], 0.0)
 	var mat := StandardMaterial3D.new()
 	mat.vertex_color_use_as_albedo = true
 	mat.vertex_color_is_srgb = false
@@ -150,6 +228,20 @@ func _streets() -> void:
 	o.material_override = mat
 	o.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	h._piece.add_child(o)
+
+
+func _path(st: SurfaceTool, c: Curve2D, wide: float, alpha: Array, off: float) -> void:
+	var rows := []
+	var long := c.get_baked_length()
+	var n := int(long / 4.0)
+	for i in n + 1:
+		var p := c.sample_baked(long * i / n)
+		var f := (c.sample_baked(minf(long, long * i / n + 3.0)) - c.sample_baked(maxf(0.0, long * i / n - 3.0))).normalized()
+		var row := []
+		for e in [-0.75, -0.4, 0.0, 0.4, 0.75]:
+			row.append(_on(p + Vector2(-f.y, f.x) * (off + wide * (e + 0.05 * sin(i * 0.9 + e * 5.0)))) + Vector3(0, 0.03 if off != 0.0 else 0.0, 0))
+		rows.append(row)
+	_strip(st, rows, alpha)
 
 
 func _on(q: Vector2) -> Vector3:
@@ -164,32 +256,6 @@ func _strip(st: SurfaceTool, rows: Array, alpha: Array) -> void:
 				st.set_color(Color(0.20, 0.135, 0.085, alpha[j + q[1]]))
 				st.set_normal(Vector3.UP)
 				st.add_vertex(rows[i + q[0]][j + q[1]])
-
-
-## stalls under sheets of hull, in rings round the open middle of the market, clear of the streets
-func _market() -> void:
-	var m: Dictionary = plan().market
-	for i in 48:
-		var r := 13.0 + 6.5 * (i % 4)
-		var a: float = TAU * (i / 4) / 11.5 + 0.5 * h._r(i, 1, "st") + (i % 4) * 0.27
-		var p := Vector2(m.s, m.c) + Vector2.from_angle(a) * r
-		if not taken(p.x, p.y, 3.0):
-			_stall(p.x, p.y, _low(p.x, p.y, 1.0), i)
-			var y := _low(p.x, p.y, 1.0)                                        # a bench of cut plate, and what the finder brought in under it
-			sh.beam(h._p(p.x - 1.1, p.y - 1.3, y - h._base + 0.5), h._p(p.x - 1.1, p.y + 1.3, y - h._base + 0.5), 0.8, Color(0, 0.1, 0), 0.9)
-			_heap(p.x + 1.0, p.y, 1.5 + 1.1 * h._r(i, 9, "st"), 40 + i)
-
-
-func _stall(s: float, c: float, y: float, i: int) -> void:
-	var w: float = 2.0 + h._r(i, 3, "st")
-	for k in 4:
-		var p: Vector2 = h._xz(s + (w if k < 2 else -w), c + (w if k % 2 == 0 else -w))
-		sh.beam(Vector3(p.x, y - 0.4, p.y), Vector3(p.x, y + (2.9 if k < 2 else 2.3), p.y), 0.14)
-	var q: Array[Vector3] = []
-	for k in [0, 1, 3, 2]:
-		var p: Vector2 = h._xz(s + (w + 0.4 if k < 2 else -w - 0.4), c + (w + 0.4 if k % 2 == 0 else -w - 0.4))
-		q.append(Vector3(p.x, y + (2.95 if k < 2 else 2.3), p.y))
-	sh.quad(q[0], q[1], q[2], q[3], Color(0, 0.3 * h._r(i, 4, "st"), 0))
 
 
 func _fields(rows: Array) -> void:
@@ -243,12 +309,42 @@ func _yards() -> void:
 		sh.quad(o - x + z - lo * 0.2, o + x * 0.1 + z - lo * 0.2, o + x * 0.1 + z + lo, o - x + z + lo)                   # half a front; the rest is the way in
 
 
+## scraps blown and thrown against the fences and lean-tos
+func _scraps() -> void:
+	var i := 0
+	for e: Dictionary in plan().fences:
+		for k in 3:
+			i += 1
+			var q := Vector2(e.a[0], e.a[1]).lerp(Vector2(e.b[0], e.b[1]), h._r(i, 0, "scrap"))
+			var w: Vector2 = h._xz(q.x + 0.5 * h._r(i, 1, "scrap") - 0.25, q.y + 0.5 * h._r(i, 2, "scrap") - 0.25)
+			var d: float = 0.4 + 1.1 * pow(h._r(i, 3, "scrap"), 2.0)
+			heaps.append([[13, 8, 12, 7][i % 4], Transform3D(Basis(Vector3.UP, TAU * h._r(i, 4, "scrap")).scaled(Vector3.ONE * d / 100.0), Vector3(w.x, h.height(w.x, w.y), w.y))])
+
+
+## get the town ready to be walked: call each frame until it says true (the kit's boxes are worked out on worker threads)
+var _solid := false
+func solid() -> bool:
+	if not _solid:
+		_solid = true
+		var f := PackedVector3Array()
+		var by := {}
+		for q in heaps.slice(0, _yard_heaps):
+			if not by.has(q[0]):
+				by[q[0]] = h._shapes[q[0]].get_faces()
+			for v: Vector3 in by[q[0]]:
+				f.append(q[1] * v)
+		collide.ground(-680.0, 160.0, -480.0, 760.0, dress.solids, f)
+	return collide.ready()
+
+
 ## the breakers' yard: the plan's heaps, and two shear-leg cranes standing over the biggest
 func _yard() -> void:
 	var by := (plan().heaps as Array).duplicate()
 	by.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.r > b.r)
 	for i in by.size():
 		_heap(by[i].s, by[i].c, float(by[i].r) * 1.7, i)
+	_yard_heaps = heaps.size()
+	_scraps()
 	for k in 2:
 		var s: float = by[k * 2].s
 		var c: float = by[k * 2].c
@@ -289,4 +385,5 @@ func _pieces() -> void:
 		live += int(p.live)
 		lots.append({"id": p.id, "key": p.key, "v": int(p.v), "kit": KIT, "x": w.x, "y": y, "z": w.y, "ry": atan2(f.x, f.y)})
 	h._piece.add_child(city.build_plan({"lots": lots}, {}))
+	collide.setup(h, city, lots)
 	print("Darling: %d pieces, %d people" % [lots.size(), live])

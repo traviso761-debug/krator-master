@@ -55,22 +55,39 @@ python3 tools/kit_pack.py --export-glb abyss-salvage --variants 3
 **Goods are real** (`godot/krator/CARGO.md`): scrap needs its own goods, each with a density: plate, frame, wire, glass, sorted artifacts. The
 yard's heaps are its store and are to be drawn from the kilograms in them.
 
+**In the streets** (`tools/darling-dress.js`, drawn by `kf_dress.gd`): stalls round the market and down the market hall, goods by the doors, caravan
+carts inside the north wall and handcarts by the works, lamp posts with pennant lines, and shade sails over Gate Street. A pile's record says
+which good, the bed it lies on and the share of the bed that is full; the item catalogue turns that into kilograms. It needs these from LFS:
+`godot/data/props/trade/*.glb`, `godot/data/vehicles/carts-sleds.glb`, and the `tex/` folders of the catalog, scyvoi, desert-nomads and tungang kits.
+
+**On foot.** `kf_sites.tscn -- --kf-site=kf-darling --kf-walk` (or F): W A S D, Shift, Space, the mouse. The town is solid (`kf_collide.gd`): the
+kit pieces are volumetric boxes that stand within 60 m of the walker, and the plate is two-sided. The tube is plated from inside to 5.5-9 m up both
+sides of the market hall, a skirt closes the first step, and plank ways cross the holes on the stair's landings and past the homes on the steps.
+
 ## 4. Checks
 
 `node openworld/kyrene-fall/tests/test-darling.js`: the committed plan is what the planner writes; nobody overlaps; nothing stands in a wreck;
 homes on the steps stand on whole plate; every door off the steps is reached on foot from the road, and none is when the gates are shut. `godot/tests/kyrene_darling_test.gd`:
 Godot's copy of the two wrecks' frames agrees with the planner's, and every piece is one the kit has.
 
+The dressing stands clear of buildings, doors, and the middle of every street and lane, and no bed is more than full.
+`godot/tests/kyrene_darling_walk_test.gd` (about 30 s): a person-sized capsule floods the town as drawn. Every door off the steps is reached; with the
+three gates barred, only the breakers' yard is, which is outside the south wall. A walker then goes from the road up the stair to the
+furthest home on the third step, and is stopped by the tube's side at sixteen places.
+
 After moving the end cap, dump its whole plates again and rerun the planner: `kf_sites.tscn -- --kf-site=kf-darling --kf-dump-steps`, then
 `node openworld/kyrene-fall/tools/darling.js`.
 
 ## 5. Not done
 
-- The walk check treats the tube's shell as solid. As drawn it is full of holes, and some are big enough to climb through; those want plating.
-- The homes on the steps are not in the walk check. Only the great stair climbs; the steps' own side stairs are not drawn.
-- The kit pieces have no colliders and no interiors, the lamps are off, and there are no people or goods. The stalls' scrap and the yard's
-  heaps are shrunken wreck shapes with no mass behind them.
+- No interiors (the doors are drawn shut and collide), no people, and the lamps glow but cast no light.
+- The stalls, goods and carts are set dressing: each pile is a real amount of a real good, but no sim owns it yet. The yard's big heaps are
+  still wreck shapes with no mass behind them.
+- The basin's own goods (plate, frame, wire, sorted artifacts) do not exist yet; the piles use the catalogue's nearest ones.
+- The walker is this scene's own (`kf_walk.gd`): the shared one needs a streamed region. When Darling goes on the open-world map it takes
+  `KratorWorldWalk` and this file goes.
+- The frame rate has not been measured on a real graphics card.
 - The plan is its own generator on `core/rand` and `core/space`, not on `core/city`: two grids that collide between two wrecks is not a shape
   `core/city` lays out today.
-- Next: colliders and the market hall's floor; signs in the Krator script; cranes worked; crops from `kits/crops`; then the sim on Skywatch's
+- Next: interiors; signs in the Krator script; cranes worked; crops from `kits/crops`; then the sim on Skywatch's
   rules with the scrap chain.
