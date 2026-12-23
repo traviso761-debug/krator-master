@@ -10,6 +10,7 @@ extends SceneTree
 var scene: Node3D = null
 var fails := 0
 var passes := 0
+var lakes40: Array = []             # the lakes standing at frame 40
 var frame := 0
 var stage := 0
 
@@ -56,15 +57,20 @@ func _process(_dt: float) -> bool:
 			"clouds %s, base %s" % [str(cv), str(bv)])
 		ok("  negative: a wind across the drift is caught", not (cv.normalized().dot(bv.orthogonal().normalized()) > 0.95))
 		var mats := _lake_mats()
-		var on := 0
-		for m: ShaderMaterial in mats:
-			if bool(m.get_shader_parameter("bk_on")):
-				on += 1
-		ok("the lakes' breakup is on (%d of %d lakes)" % [on, mats.size()], mats.size() > 0 and on == mats.size())
+		lakes40 = mats
 		var amp := float(mats[0].get_shader_parameter("bk_amp")) if mats.size() > 0 else 0.0
 		var want := 0.018 + 0.035 * clampf(w.length(), 0.0, 3.0)
 		ok("the chop follows the wind (%.4f at wind %.2f)" % [amp, w.length()], absf(amp - want) < 0.004, "want %.4f" % want)
 		ok("  negative: the calm's chop (%.3f) is told from it" % 0.018, absf(amp - 0.018) > 0.01)
+		stage = 1
+	elif stage == 1 and frame == 56:
+		# the lakes stream in for some hundred frames and the wind's pass over them runs every 15 (_wind_water): the lakes
+		# standing at frame 40 have all had one by now (a lake with none yet reads null)
+		var on := 0
+		for m: ShaderMaterial in lakes40:
+			if m.get_shader_parameter("bk_on") == true:
+				on += 1
+		ok("the lakes' breakup is on (%d of %d lakes)" % [on, lakes40.size()], lakes40.size() > 0 and on == lakes40.size())
 		wx.set("mode", "rain")
 		stage = 2
 	elif stage == 2 and frame == 500:

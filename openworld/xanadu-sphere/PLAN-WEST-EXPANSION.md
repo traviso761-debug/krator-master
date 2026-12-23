@@ -278,7 +278,9 @@ The west test's process peaks at 6.2 GB of committed memory (sampled every 45 s)
 Cistern's court is never built and its cargo reads 1.9 m off. `git lfs pull --include` those three first.
 **The open world with the west loaded is heavy**: on the 16 GB machine with other sessions' jobs in the second lane,
 runs die in an allocation (`Parameter "mem" is null`, then signal 11). Rerun.
-**The first frame after loading sometimes crashes, cause not found**: signal 11 inside ntdll, script line `_update_air`
-(`xanadu_open.gd`, the `floor_round` call), in 3 windowed runs on 2026-12-22. One had failed allocations before it, one had
-none and the machine had memory to spare afterwards. The same code also runs through. The heap is probably damaged earlier,
-during loading. It was there before the second pass; a session saw a like crash in the weather scripts on 2026-12-15.
+**The crash on the first frames after loading: found and fixed (2026-12-23, d61fd01fee).** It hit 4 of 9 windowed runs, each on a
+launch that rebuilt the plants' library: the library's worker built five Opal Valley pages, and each page's presets replaced
+the Atmos autoload's weather, wind and clock while the main thread read them (signal 11 at a read of `Atmos.W`; reproduced
+headless on the old code). `KratorWorld.build(path, false)` now keeps a page read for its parts off the autoload, and presets
+loaded on any worker are applied on the main thread (`krator/atmos.gd`, as on `claude/merge-1205`). Four loads with the build
+cache off ran clean; `tests/atmos/atmos_library_read_test.gd` repeats the race.
