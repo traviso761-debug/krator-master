@@ -76,6 +76,7 @@ var hips_k := 1.0                        # a child's hip height over the adult's
 var head_k := 1.0                        # a child's head over the adult's: the face's points and the mouth are sized by it
 var stride := 1.0                        # size x hips_k: a game moving a figure by a clip's root speed scales that by it
 var body_fix_off := false                # tools: the clip without _body_fix
+var gait: Node3D = null                  # krator/hero/hero_gait.gd, if it moves this figure: captured strides and feet that hold, over the clip's pose
 var four_arms := false                   # a mod gives it a second pair of arms (KChar.arms)
 var debug_mode := 0                      # 0=PBR, 1=RGB Layer Audit, 2=Normals, 3=ORM, 4=Edge Bevel/Crease
 var _debug_mats: Array = []
@@ -181,7 +182,7 @@ func load_body(data_dir: String, body_id: String) -> void:
 			for lib_name in src.get_animation_library_list():
 				var from := src.get_animation_library(lib_name)
 				for nm in from.get_animation_list():
-					lib.add_animation(nm, _retarget(from.get_animation(nm)))
+					lib.add_animation(nm, _low_heel(nm, _cut_hold(nm, _retarget(from.get_animation(nm)))))
 		anims.free()
 		# the body's clip packs (tools/make_mpfb.py clip-pack): a few clips more in files of their own, the private ones in a
 		# folder git ignores (a source whose licence keeps its files out of a public repo); a build without them plays without
@@ -193,7 +194,7 @@ func load_body(data_dir: String, body_id: String) -> void:
 					var pfrom := psrc.get_animation_library(lib_name)
 					for nm in pfrom.get_animation_list():
 						if not lib.has_animation(nm):
-							lib.add_animation(nm, _retarget(pfrom.get_animation(nm)))
+							lib.add_animation(nm, _cut_hold(nm, _retarget(pfrom.get_animation(nm))))
 			pack.free()
 		_anim_lib_cache[anim_key] = lib
 	player.add_animation_library("", _anim_lib_cache[anim_key] as AnimationLibrary)
@@ -266,6 +267,67 @@ func _retarget(a: Animation) -> Animation:
 			continue
 		b.track_set_path(i, NodePath("Skeleton3D:" + bone))
 	return b
+
+
+# a loop whose last frame only repeats the one before (the run's) stands still that long in every stride, its feet sliding: it
+# ends there instead. Only for the clips that go somewhere
+func _cut_hold(nm: String, a: Animation) -> Animation:
+	var goes := false
+	for c: Dictionary in skel.get("clips", []):
+		if c["name"] == nm:
+			goes = c.get("loop", true) and c.has("root_speed") and absf(float(c["root_speed"][2])) > 0.5
+	if not goes:
+		return a
+	var ends := a.length
+	for i in a.get_track_count():
+		var n := a.track_get_key_count(i)
+		if a.track_get_type(i) != Animation.TYPE_ROTATION_3D or n < 4:
+			continue
+		if (a.track_get_key_value(i, n - 1) as Quaternion).angle_to(a.track_get_key_value(i, n - 2)) > 0.004:
+			return a
+		ends = minf(ends, a.track_get_key_time(i, n - 2))
+	a.length = ends
+	return a
+
+
+# the run threw its heels at its own seat (the knee bent 146 degrees, the shin 54 over level), and up through the tail of any
+# long coat. The captured runner (krator/hero/) bends the knee to 115 and brings the shin level: from HEEL_FROM on, in degrees
+# over level, the shin here rises ever more slowly too, to HEEL_TO at most. The leg that bears never comes so far up
+const HEEL_FROM := -25.0
+const HEEL_TO := 2.0
+func _low_heel(nm: String, a: Animation) -> Animation:
+	if nm != "run":
+		return a
+	for side: String in ["Left", "Right"]:
+		var shin := skeleton.find_bone(side + "Leg")
+		var own := a.find_track(NodePath("Skeleton3D:" + side + "Leg"), Animation.TYPE_ROTATION_3D)
+		if own < 0:
+			continue
+		var straight := skeleton.get_bone_rest(shin).basis.get_rotation_quaternion()
+		var down := skeleton.get_bone_rest(skeleton.find_bone(side + "Foot")).origin.normalized()
+		for k in a.track_get_key_count(own):
+			var t := a.track_get_key_time(own, k)
+			var thigh := Quaternion()
+			var b := skeleton.get_bone_parent(shin)
+			while b >= 0:
+				var tr := a.find_track(NodePath("Skeleton3D:" + skeleton.get_bone_name(b)), Animation.TYPE_ROTATION_3D)
+				thigh = (a.rotation_track_interpolate(tr, t) if tr >= 0 else skeleton.get_bone_rest(b).basis.get_rotation_quaternion()) * thigh
+				b = skeleton.get_bone_parent(b)
+			var q: Quaternion = a.track_get_key_value(own, k)
+			var over := rad_to_deg(asin(clampf((thigh * (q * down)).y, -1.0, 1.0)))
+			if over <= HEEL_FROM:
+				continue
+			var want := deg_to_rad(HEEL_FROM + (HEEL_TO - HEEL_FROM) * (1.0 - exp((HEEL_FROM - over) / (HEEL_TO - HEEL_FROM))))
+			var lo := 0.0
+			var hi := 1.0
+			for i in 14:                     # how much of its bend the knee keeps
+				var s := (lo + hi) * 0.5
+				if asin(clampf((thigh * (straight.slerp(q, s) * down)).y, -1.0, 1.0)) > want:
+					hi = s
+				else:
+					lo = s
+			a.track_set_key_value(own, k, straight.slerp(q, lo))
+	return a
 
 
 # ---- reading the pieces ----
@@ -1736,12 +1798,17 @@ func _hold_seat() -> void:
 
 func _after_clip(dt: float) -> void:
 	_posture()
+	if gait != null and dt >= 0.0:
+		gait.call("pose")
 	_look(dt)
 	_nictitating_step(dt)
 	_arms2(dt)
 	_body_fix()
+	if gait != null and dt >= 0.0:
+		gait.call("hold")
 	_hold_seat()
-	_toes_flat()
+	if gait == null:
+		_toes_flat()                         # it lays them along the ground itself
 	_grip()
 	_blade_clear(dt)
 	_stock_arm(dt)

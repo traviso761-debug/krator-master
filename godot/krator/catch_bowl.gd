@@ -1782,8 +1782,7 @@ func _step_walk(dt: float) -> void:
 	_sync_walk_camera(false)
 	if avatar_rig != null:
 		var cur_yaw: float = float(cam._yaw) if "_yaw" in cam else 0.0
-		var anim_vel := dir * (9.5 if sprinting else 5.4)
-		avatar_rig.sync_walker(dt, true, first_person, anim_vel, cur_yaw, sprinting)
+		avatar_rig.sync_walker(dt, true, first_person, dir * spd, cur_yaw, sprinting)
 
 
 func _parse_shot_batch(spec: String) -> void:
