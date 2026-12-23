@@ -69,7 +69,10 @@ func load_presets(export: Dictionary) -> void:
 		for ck: Variant in (p["clock"] as Dictionary).keys():
 			clock[ck] = p["clock"][ck]
 	if p.has("wind"):
-		wind = p["wind"]
+		# over the defaults, key by key, as the clock: a page's wind without a base (Xanadu's) left wind_now() reading a key
+		# that was gone (xanadu_flora_test, 2026-12-23)
+		for wk: Variant in (p["wind"] as Dictionary).keys():
+			wind[wk] = p["wind"][wk]
 		if wind.has("weather"):
 			weather_wind = wind["weather"]
 	if p.has("waves"):

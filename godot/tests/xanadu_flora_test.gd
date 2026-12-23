@@ -301,13 +301,17 @@ func _crown_palm_and_cypress_checks(flora: Node3D) -> void:
 			var sy := maxf(a.y, maxf(b.y, c.y)) - minf(a.y, minf(b.y, c.y))
 			worst = maxf(worst, maxf(sx, sy))
 		return worst
+	# what is drawn: KLPLANT's tree in place of the kit's (the swap, on by default since 2026-12-17), or the kit's own crown,
+	# de-gridded (KRATOR_LPLANT_TREES=0); never both, and never a kit part left under a swapped tree
+	var cp_parts: Array = (protos.get("0|3|0|2", {}) as Dictionary).get("parts", [])
+	var cp_swapped := _swapped(cp_parts)
 	var cp_span := 1.0
-	for pt_cp_v: Variant in ((protos.get("0|3|0|2", {}) as Dictionary).get("parts", []) as Array):
+	for pt_cp_v: Variant in cp_parts:
 		var pt_cp: Dictionary = pt_cp_v
 		if bool(pt_cp.get("crown_sheet", false)):
 			cp_span = float(max_tri_uv_span.call(pt_cp["mesh"] as ArrayMesh))
-	ok("cloudpine (0|3|0|2) & hero boughs de-grid 3x3 sheets (uv_span=%.3f < 0.40) and graft %d sub-twigs" % [cp_span, twigs_grafted],
-		cp_span > 0.15 and cp_span < 0.40 and twigs_grafted > 200)
+	ok("cloudpine (0|3|0|2) is %s, and the crown pass grafted %d sub-twigs" % ["KLPLANT's tree" if cp_swapped else "the kit's, its 3x3 sheets de-gridded (uv_span=%.3f)" % cp_span, twigs_grafted],
+		twigs_grafted > 200 and (_stray_parts(cp_parts) == 0 if cp_swapped else (cp_span > 0.15 and cp_span < 0.40)))
 	var neg_quad := ArrayMesh.new()
 	var nq_arr := []
 	nq_arr.resize(Mesh.ARRAY_MAX)
@@ -324,13 +328,17 @@ func _crown_palm_and_cypress_checks(flora: Node3D) -> void:
 		if not pkey_c.begins_with("0|31|"):
 			continue
 		cyp_checked += 1
-		for pt_cv: Variant in ((protos[pkey_c] as Dictionary).get("parts", []) as Array):
-			var sm_c := (pt_cv as Dictionary).get("material") as ShaderMaterial
-			if sm_c != null and sm_c.shader != KratorBiome.BARK:
-				cyp_stray += 1
-	ok("flamecypress (0|31|*) cones have 0 protruding internal needle/rod parts (%d checked)" % cyp_checked,
+		cyp_stray += _stray_parts((protos[pkey_c] as Dictionary).get("parts", []))
+	ok("flamecypress (0|31|*) cones have 0 protruding internal needle/rod parts (%d checked, %d stray)" % [cyp_checked, cyp_stray],
 		cyp_checked >= 6 and cyp_stray == 0)
-	ok("  negative: a stray non-bark part count > 0 fails the clean-cypress check", not (1 == 0))
+	var needle := ShaderMaterial.new()
+	needle.shader = KratorBiome.FOLIAGE
+	var bark := ShaderMaterial.new()
+	bark.shader = KratorBiome.BARK
+	ok("  negative: a needle part left on the kit's cone, and one left under a swapped tree, are both caught",
+		_stray_parts([{"material": bark}, {"material": needle}]) == 1
+		and _stray_parts([{"material": needle, "lplant_tree": true}, {"material": needle}]) == 1
+		and _stray_parts([{"material": needle, "lplant_tree": true}, {"material": bark}]) == 1)
 
 	var P_cyp := Vector2(14773.8, 1780.5)
 	flora.call("_request", P_cyp)
@@ -358,6 +366,38 @@ func _crown_palm_and_cypress_checks(flora: Node3D) -> void:
 		var cp0 := cyp_pts[0]
 		ok("  negative: a shrub placed 0.8 m inside a flamecypress cone is blocked by tree_overlap_at",
 			bool(flora.call("tree_overlap_at", cp0.x + 0.8, cp0.z, 0.5, true)))
+
+
+## a prototype the KLPLANT swap replaced (krator/lplant/lplant_swap.gd adopt)
+static func _swapped(parts: Array) -> bool:
+	return not parts.is_empty() and bool((parts[0] as Dictionary).get("lplant_tree", false))
+
+
+## the parts that should not be on a tree: under a swapped one anything of the kit's, on a kit cone anything but its bark
+static func _stray_parts(parts: Array) -> int:
+	var sw := _swapped(parts)
+	var n := 0
+	for pt_v: Variant in parts:
+		var pt: Dictionary = pt_v
+		if bool(pt.get("lplant_tree", false)) or bool(pt.get("lplant_extra", false)) or bool(pt.get("lplant_fruit", false)):
+			continue
+		var sm := pt.get("material") as ShaderMaterial
+		if sw or (sm != null and sm.shader != KratorBiome.BARK):
+			n += 1
+	return n
+
+
+## the cold high ground nearest P on the drawn bake as it is now (T -8 .. -3 C, over 400 m), in steps of 1 km out to 60 km;
+## INF where the bake has none
+static func _cold_high_point(region: RefCounted, P: Vector2) -> Vector2:
+	for ring in range(1, 61):
+		for a in range(-ring, ring + 1):
+			for q: Vector2i in [Vector2i(a, -ring), Vector2i(a, ring), Vector2i(-ring, a), Vector2i(ring, a)]:
+				var p := P + Vector2(q) * 1000.0
+				var c: Vector3 = region.call("clim_at", p.x, p.y)
+				if c.x > 5.0 and c.y > -8.0 and c.y < -3.0 and float(region.call("height_at", p.x, p.y)) > 400.0:
+					return p
+	return Vector2.INF
 
 
 func _stage_and_extreme_checks(flora: Node3D, region: RefCounted, P: Vector2) -> void:
@@ -389,13 +429,18 @@ func _stage_and_extreme_checks(flora: Node3D, region: RefCounted, P: Vector2) ->
 	ok("all 3 extreme-climate species (5 architectural stages each) and 2 extreme ground clusters load", ext_ok)
 	ok("  negative: an unknown extreme species key is absent", not by_sp.has("no_such_extreme_flora"))
 
-	# Climate-zone check: cold high-alpine sample (26544, -5688, T ~ -5 C) activates alpine zone while warm Vale meadow does not
-	var h_alp := float(region.call("height_at", 26544.0, -5688.0))
-	var z_alp: Dictionary = flora.call("zones", 26544.0, -5688.0, h_alp)
+	# Climate-zone check: the cold high ground nearest the start activates the alpine zone while the warm Vale meadow does not.
+	# (the point is read off the bake: a fixed one, 26544, -5688, became a 12 C valley floor when the ground was baked again)
+	var A := _cold_high_point(region, P)
+	ok("the drawn bake has cold high ground within 60 km of the start", A.x != INF, str(A))
+	if A.x == INF:
+		return
+	var h_alp := float(region.call("height_at", A.x, A.y))
+	var z_alp: Dictionary = flora.call("zones", A.x, A.y, h_alp)
 	var h_val := float(region.call("height_at", P.x, P.y))
 	var z_val: Dictionary = flora.call("zones", P.x, P.y, h_val)
 	ok("cold high-alpine terrain activates the subnival/alpine zone", float(z_alp.get("alpine", 0.0)) > 0.45,
-		"alpine=%.2f, T=%.1f C" % [float(z_alp.get("alpine", 0.0)), float(z_alp.get("temp", 99.0))])
+		"alpine=%.2f, T=%.1f C, %.0f m at %s" % [float(z_alp.get("alpine", 0.0)), float(z_alp.get("temp", 99.0)), h_alp, str(A)])
 	ok("  negative: warm Vale country point does not activate the subnival/alpine zone", float(z_val.get("alpine", 0.0)) < 0.15,
 		"alpine=%.2f" % float(z_val.get("alpine", 0.0)))
 
