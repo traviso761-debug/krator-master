@@ -3350,7 +3350,8 @@ const HOT_DRY := ["opuntia", "pitaya", "ponytail", "adenium", "barrelfrill", "si
 ## the vale's garden-country ornamentals (the violet wisteria, the haze blossom, the dream crowns of the Erewhon export):
 ## a lowland orchard's trees, not the steppe's, cool or warm (the Gatehouse's purple and orange crowns, 2026-12-22)
 const VALE_ORNAMENT := ["wisteria", "hazeblossom", "anemonestalk", "breakercrown", "braidcloud", "lanterntree", "topiary",
-	"hivelily", "cloudfrill"]
+	"hivelily", "cloudfrill", "silkparasol", "peacockfan", "chrysanthemum", "prismgum", "chromaoak", "amethystgiant", "pagodabell",
+	"royalmusa"]
 ## a cool-steppe town's garden trees (_tree_species, the town's ring)
 const COOL_GARDEN := ["ginkgo", "frostwillow", "flamecypress", "cloudpine", "agatepine"]
 const HILL_WOOD := 0.75
@@ -3733,6 +3734,7 @@ func _tree_species(x: float, z: float, y: float, u: float, u2: float) -> String:
 
 	var ho := KRand.cell(SEED + 909, int(floor(x / 6.0)), int(floor(z / 6.0)))
 	var up_p := KRand.unit(KRand.mix32(ho + 1))
+	var steppe_w := float(Z.get("steppe", 0.0))
 
 	# 3. Wind-sheared crag & cold subalpine treeline enrichment (frostlantern only in cold subalpine/alpine air)
 	if has_ext and (crag > 0.44 or subalpine > 0.36):
@@ -3747,8 +3749,16 @@ func _tree_species(x: float, z: float, y: float, u: float, u2: float) -> String:
 		if KRand.unit(ho) < 0.28:
 			if by_species.has("pompomspire") and up_p >= 0.78:
 				return "pompomspire"
+			# the steppe (by rain, warm or cool) takes the saline chalice only: the amber chrysanthemum tree and the blue
+			# peacock fan are the vale's ornamentals (the Gatehouse's 2026-12-22 shots)
+			if steppe_w > 0.3:
+				return "salinechalice"
 			return "salinechalice" if up_p < 0.58 else ("chrysanthemum" if up_p < 0.86 else "peacockfan")
 
+	# the Oriental pass's ornamentals (the parasol, the peacock fan, the chrysanthemum, the prism gum, the chroma oak, the
+	# amethyst giant) are the vale's and the gardens': not on the steppe
+	if steppe_w > 0.3:
+		return base
 	var ori_drift := smoothstep(0.30, 0.72, Smp.vnoise2(x / 185.0, z / 185.0, 93))
 	var share := (0.09 + 0.14 * ori_drift) * (0.65 + 0.55 * float(Z["grove"]))
 	if KRand.unit(ho) > share:
