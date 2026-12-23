@@ -50,6 +50,14 @@ static func build(z: Node3D) -> void:
 			k.bx("brz", -0.13, 0.0, 0.0, 0.13, 0.16, 0.10, 0.012, "n")
 			k.quad("g.warm", Vector3(-0.10, -0.004, 0.01), Vector3(0.10, -0.004, 0.01), Vector3(0.10, -0.004, 0.09), Vector3(-0.10, -0.004, 0.09), Vector3.DOWN)
 			k.pop()
+		# the last two metres of the wall, at either end: ruled like the rest, and blank. There is room for a few hundred more (*proposed*)
+		k.pier("blk", Vector2(x - s * 0.02, -2.6), 0.0, top + 0.42, 0.42, 0.30, 3, 0.07, {"base": 2, "bs": 0.06, "bh": 0.22, "head": 2, "hs": 0.08, "hh": 0.16})
+		for q: Array in [[L, -2.6 - bay * BAYS], [-2.6, 0.0]]:
+			k.wall("blk", Vector2(x, q[0]), Vector2(x, q[1]), 0.4, 0.0, top + 0.42, [], {"at": Vector2(0, -30), "solid": false})
+			var n := floori((float(q[1]) - float(q[0]) - 0.36) / 0.48)
+			for c in n:
+				for r in ROWS:
+					k.put(_blank(k), k.at(Vector3(x, Y0 + 0.36 * (r + 0.5) + 0.03, (float(q[0]) + float(q[1])) * 0.5 + (c - (n - 1) * 0.5) * 0.48), -s * PI * 0.5))
 		k.bx("blk", minf(x, x - s * 0.05), 0.0, L, maxf(x, x - s * 0.05), Y0 + 0.03, -2.4, 0.0, "b")
 		k.bx("blk", minf(x, x - s * 0.05), top, L, maxf(x, x - s * 0.05), top + 0.42, -2.4, 0.0, "")
 		k.sb("bas", minf(x, x - s * 0.62), 0.0, L, maxf(x, x - s * 0.62), 0.16, -2.6, 0.02, "be" if s > 0.0 else "bw")
@@ -80,7 +88,8 @@ static func build(z: Node3D) -> void:
 		q.bx("anc", minf(s * 0.004, s * 1.196), 0.0, -0.07, maxf(s * 0.004, s * 1.196), 3.2, 0.07, 0.03)
 		q.bx("ancd", minf(s * 0.004, s * 0.05), 0.0, -0.08, maxf(s * 0.004, s * 0.05), 3.2, 0.08, 0.0)
 	z.call("door", "Trunk", k.at(Vector3(0, 0, 3.3)), 2.4, 3.2, func(q: Kit) -> void: fl.call(q, -1.0), func(q: Kit) -> void: fl.call(q, 1.0), {"when": func() -> bool: return false})
-	k.sol_box(-1.5, 0.0, 3.45, 1.5, 3.4, 3.8)      # (behind the car's door, which is never seen open)
+	k.sol_box(-1.5, 0.0, 3.45, 1.5, 3.4, 3.8)      # (behind the car's door, which is never seen open; the board is for the slit between its leaves)
+	k.bx("obs", -1.4, 0.0, 3.42, 1.4, 3.4, 3.45, 0.0, "sewb")
 	var host: Node = z.get("host")
 	z.call("use", Vector3(0, 1.4, 2.6), "Call the trunk car", func(_c: Dictionary) -> bool:
 		host.call("ride", "throat", Vector3(cos(Throat.car()) * 16.4, 75.1, sin(Throat.car()) * 16.4), 0.0, "Back to the third threshold")
@@ -111,6 +120,13 @@ static func build(z: Node3D) -> void:
 			continue
 		k.put(Parts.bench(k, 2.2, "blk", "bas"), k.at(Vector3(0, 0, -10.0 - 10.0 * i), PI * 0.5))
 	_light(z, bay)
+
+
+## a plate nobody has cut a name in yet
+static func _blank(k: Kit) -> String:
+	if not k.has_part("blank"):
+		k.part("blank", 40.0).bx("bas", -0.215, -0.155, 0.0, 0.215, 0.155, 0.024, 0.007, "n")
+	return "blank"
 
 
 static func _light(z: Node3D, bay: float) -> void:

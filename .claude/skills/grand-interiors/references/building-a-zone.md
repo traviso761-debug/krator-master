@@ -36,20 +36,27 @@ Everything is drawn by material key, in metres, with UVs in metres, so stone is 
 Traps: a wall is drawn only on the side of `at`, so put a `cast_only` box where the sun must not pass; recessed orders widen an
 opening outward, so its head plus `orders x os` must stay under the wall's top; a loop variable may not shadow a parameter.
 
+**The floor through a wall is yours to lay.** An opening draws its own threshold, 4 mm above the wall's foot and as wide and deep as the
+recessed opening; with `nosill` it draws nothing, and between the two rooms' floors there is a strip of sky as wide as the wall is thick. It
+was the commonest hole here (thirteen of twenty). Lay the floor of one of the two rooms on through the wall, under the recess too, and keep
+every other thing on that strip out of the 3 to 5 mm where a threshold lies.
+
 ## The zone (`sn_zone.gd`), called as `z.call("...")`
 
 | Call | For |
 |---|---|
 | `omni`, `spot`, `area` | lamps; energies in light.md. They light this zone only |
 | `bounce(centre, size, o)` | the VoxelGI box, baked once and cached; `yaw` turns it, `more: true` adds a second for another axis |
-| `probe(centre, size, o)` | what a polished floor reflects |
+| `probe(centre, size, o)` | what a polished floor reflects. Taken once: after a room has changed for good (woken, lit), call `look_again()` |
 | `use(p, prompt, callable, o)` | something to do. The callable returns true when it did something |
-| `door(...)`, `bronze(...)` | leaves that open for the visitor and for residents |
+| `door(...)`, `bronze(...)`, `swing(...)` | leaves that open for the visitor and for residents: into the wall, into the wall heavily, on hinges (`rest`: how far ajar they stand) |
 | `mover(name, kit, xf, solid)` | what moves. Carry people by the platform's own transform in `pticks` |
 | `tick(callable)`, `pticks` | each frame; each physics step before the walker's |
 | `prop(key, p, yaw)`, `figure(glb, p, yaw, height, o)` | catalogue pieces, statues, machines, dressed in this building's palette by `z.set_meta("dress", {...})` |
 | `stores()`, `portieres(...)` | what the residents' plan puts here: goods, curtained doors |
 | `dust(...)` | motes in the light |
+| `set_meta("airs", [{"box", "fog", "exp", "gif", ...}])` | a room's own air and exposure: a small room in a tall zone wants a third of its fog |
+| lamp options | `shadow`, `cube` (straight edges stay straight), `size` (softness), `blur`, `bias`, `nbias`, `spec`, `fog`, `gi`, `far`, `att` (0: a sun), `live` (moves or fades), `nogi` |
 
 The host gives `toast(title, text)`, `sound(name, at, loudness)`, `set_flag` / `has` / `flag` (a story's memory), `bow()`, `ride(...)`.
 
@@ -65,4 +72,5 @@ Give each zone its places in the residents' plan before it is dressed: nodes, li
 ## Checks for a zone
 
 1. `--check-only` on its script. 2. The plan's `audit()`. 3. The reach half of the walk test (`-- --part=reach`, half a minute).
-4. Two to six views, one of them looking back. 5. The sheet: is the section as good as the view?
+4. Two to six views, one of them looking back. 5. The sheet: is the section as good as the view? 6. Holes one sees through
+(`tools/find_holes.gd`, `holes.py`) and faces in one plane (`tools/dump_tris.gd`, `coplanar.py`): both in pitfalls.md.

@@ -416,7 +416,7 @@ func _hood(f: Array, trim: String, hi: bool) -> void:
 				var fall := maxf(0.0, -0.10 - y) * hw
 				var wave := sin(x * 6.1 + 0.7) * smoothstep(-0.5, -2.0, y)
 				var z := lerpf(0.010 + 0.052 * fz + 0.020 * (1.0 - x * x), 0.093 - 0.020 * x * x + 0.006 * wave, hang) + tan(tilt) * fall * 0.80
-				row.append(Vector3(x * hw * (1.0 + 0.10 * hang), (y - 0.16 * hang * (1.0 - x * x)) * hw, z + 0.018 * smoothstep(-1.7, -2.5, y)))
+				row.append(Vector3(x * hw * (1.0 + 0.10 * hang), (y - 0.16 * hang * (1.0 - x * x)) * hw, z + 0.034 * smoothstep(-1.5, -2.5, y)))
 				vl.append((0.80 + 0.20 * smoothstep(0.0, 0.5, fz)) * (1.0 - 0.30 * smoothstep(-0.5, -1.4, y) * maxf(0.0, -wave)))
 			veil.append(row)
 		_sheet(f[1], veil, vl, false, 1.0)

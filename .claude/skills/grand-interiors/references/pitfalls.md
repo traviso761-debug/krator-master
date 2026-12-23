@@ -30,6 +30,24 @@ What was seen, why, and what cured it. Most cost an hour the first time.
 | Hatched white bands of sun on an inner floor, or a skylight that is black | the picture was made without the neighbour that shades the sun, or that is seen through the glass | a batch loads every zone the room `sees`, not only the one it stands in |
 | A thin rail's shadow is a dotted line | the rod is finer than a texel of the sun's shadow map | it casts none (`shadeless`); its posts and handrail do |
 | Black glass sparkles in blocks beside a bright window | screen-space reflections breaking up on many small glossy steps | less gloss on small stepped things, gloss on large flat ones |
+| A window's sun has a staircase for an edge | a spotlight gets at most 1024 x 1024 of the shadow atlas: a cone of 12.6 degrees at 150 m is 65 mm a texel | the cone no wider than its windows; `size` as big as the sun's disc there (0.0093 x distance) |
+| A far lamp that stands for the sun lights a wall only halfway up | lamps' shadow maps keep 16 bits of depth, and at 160 m one step of them is metres | `positional_shadow_atlas_16_bits = false` (light.md has the table) |
+| Soft shadows are a halftone of dots | eight samples a pixel by default; or a lamp with a `size` hangs right beside its own shade | 24 samples (`SHADOW_QUALITY_SOFT_HIGH`, lamps and sun both). For a shaded lamp: a spot downward for what the shade lets out, a faint omni without a shadow for what comes through it |
+| Honed stone, waxed wood and brocade glitter under a raking sun | the scan's normal map at full strength | normal scale 0.18 to 0.30, a floor of 0.2 under the roughness, the screen-space roughness limiter at 1.0 / 0.40 |
+| A white card lies in the polished floor before a door; white eggs hang in black stone | the gloss of the area light in that door, of a bare lamp over the stone | `light_specular` 0.06 to 0.15 for the panel, 0 to 0.1 for the lamp. The fitting itself is still reflected |
+| A gallery's handrail is a white line right round the well | polished brass under a shaft of daylight | roughness at least 0.40 there: a key of its own |
+| Milk glass, lampshades and frosted panes are flat white cards | an energy that suits a flame | about half (0.6 for a pane, 1.0 for a bowl, 1.15 for alabaster with bars), whiter, and falling off with height |
+| A face on a wall has a moustache | its lamp hangs straight above | a metre out, 41 to 50 degrees up |
+| White enamel under an operating lamp is a hole in the picture | it is white, and the only thing lit | a darker porcelain (albedo about 0.45), and something pale below to light the undersides |
+| Watchers behind a window are floating ovals | only their faces are lit, and the wall behind them is dark wood: no wash shows on it | a pale wall behind them, then a faint wash on that |
+| A shadow thrown by a wide lamp has a saw's edge | a cone of 74 degrees each way lays its shadow map across 49 m at 7 m: 5 cm a texel | `shadow_blur` 1.3 to 2.6, or a narrow lamp for the shadow that matters and a wide one for the rest |
+| A straight door throws a shadow with a round edge | an omni's shadow is by default folded into two bowls, and between far-apart corners a straight line comes out bent | `SHADOW_CUBE` for any small lamp beside walls and doors (six faces, drawn once while nothing moves) |
+| Cloth that hangs along a lamp's rays is covered in contour lines | the shadow's depth steps, seen edge on | `shadow_bias` 0.06 and `shadow_normal_bias` 2.4 on that lamp |
+| The one tree that stands in the sun is white | leaf cards are painted bright (mean 0.27) and shine through on top of that; a leaf gives back about a seventh | tint the card until its linear mean is 0.10 to 0.15; then the light through it may be generous |
+| Eighteen metres of glowing stone do not light the room before them | a shader's glow is no light, and the bounce is coarse | an area light of the wall's own size, facing the room |
+| A room meant to be white is yellow | lamp, bounce, tone curve and grade each add a little | lamps slightly cool (0.95, 0.975, 1.0); gilt then wants a white lamp of its own |
+| A saw's edge of light down a wall | a lip of 2 cm over it, lit from straight above | no overhang: let the rail into the coping |
+| White marble floors drown the square | it lies where the whole well's light falls | a darker honed stone there |
 
 ## Geometry
 
@@ -49,6 +67,70 @@ What was seen, why, and what cured it. Most cost an hour the first time.
 | Something one placed is nowhere, and nothing complains | its transform was applied twice: once by hand, once by the frame already pushed | a test that every part stands beside the rooms of its own zone (`_strays` in the walk test); it found three at once |
 | A railing's ornament is clutter | the figure was laid over the bars | make the figure where the bars change direction, and end every slat on an upright. Draw it flat, in numpy, before building it |
 | A line that ties the building together stops at a door | nobody asked where it goes | follow it to its end and make the end a place: here it runs out over the clouds |
+| A floor or a cornice tears and flickers as one walks | two faces in one plane | do not hunt for these by eye: `sanctum/tools/dump_tris.gd` and `coplanar.py` find them all in two minutes (next section) |
+| A row of bays has two piers at one end and none at the other | the bay brings its own pier on one side | one closing pier, placed by the row |
+| A curved parapet cut off by a straight wall ends in a needle | geometry | a square newel on either side of the opening |
+| A beam ends in the air | wall and beam are lit alike | two corbel stones under each end |
+| Brass nosings are dashes thirty metres off | a strip let into the tread alone is under a pixel half the time | an angle over the arris, 5 mm proud of both faces |
+| A colossal head on a gate is a severed head | it was put down on the parapet | a collar, and shoulders if there is room |
+| Rough statues, faceted like cut paper | generated models of 2,000 triangles | PN triangles with a crease angle of 52 degrees and angle-weighted normals (`sn_smooth.gd`): 45 ms a statue. Plinths stay sharp |
+| From forty metres an ashlar wall is a diagonal hatch | the scan's veins all run one way, and it repeats | lay it block by block: every block reads another block of the scan (`sn_laid.gdshaderinc`) |
+| Two floors meet and their joints miss each other | each stone has a grid of its own | one joint grid a floor: size and origin shared, inlays in whole fractions of it |
+| A lattice floats in its window | it was drawn inside the opening, not into the jambs | bars against the jambs |
+| A pattern of coloured stripes hides the one line one should follow | they compete | one inlaid band with brass edges on an otherwise plain floor |
+| Ninety treads between two rooms are a corridor | nothing happens on them | a landing every 30, each with one thing to look at or do |
+| A crown or hood has a black dot on top | the last row has shrunk to a point and has no normal of its own | set that normal by hand; and wind a lofted sheet one way round for all of it, never quad by quad from its normals |
+
+## Holes one sees through
+
+A room drawn from one-sided faces is full of places where nothing was drawn: under a door in a thick wall, round a door hung before the
+last recess, over an arch whose vault starts lower than its crown, behind a wall drawn for the room on its other side only. In a render
+they are a dark slit, a bright line or (over the arches of the Hall of Petitions) two pale strips that the maker and a critic both took for
+rooflights. The check makes them unmistakable:
+
+```
+python3 tools/harness.py lock --desc "look for holes" --lane arc --stall 8 -- xvfb-run -a -s "-screen 0 1280x800x24" godot --rendering-driver vulkan --audio-driver Dummy --path godot --resolution 640x360 --script res://sanctum/tools/find_holes.gd -- --zones=<what to build> --in=<whose rooms to look from> --holes=<dir>
+python3 godot/sanctum/tools/holes.py <dir> <sheet.png>
+```
+
+From the middle of every room it takes six square pictures with no lights, no probes and nothing behind the building, and keeps the ones
+with a see-through point. Small pieces are faults, large ones are windows. It is two minutes for three zones, on any card.
+
+- **Build the neighbours too** (`--zones` wider than `--in`), or every doorway into a room that is not there counts.
+- **Lamps, probes and VoxelGI are hidden first**: on a software renderer they are nine tenths of the time.
+- What it found in the thirteen closed zones: ten floors missing in the thickness of a wall (`nosill` doors and niches), a vault 1.7 m lower
+  than its arches, a wall with no back, a door leaf hung before the last of three recessed orders, both ends of the Roll's two walls left
+  open for 2.5 m, a sliver where a corbel met a crossing. Nine of them had been in a picture that was looked at, and passed.
+- The eyes stand on the floor a ray finds (a floor may climb, or be a landing). Cast it before the scene is switched off: a body whose
+  `process_mode` is disabled leaves the physics, and the ray falls through.
+- The kit now warns of a filling that stands in front of an opening's last order.
+- Where two floors meet at different heights, even a finger apart, the lower one runs on under the upper, or the step wants a riser.
+- An eye placed by formula can stand inside a solid; a speck in the corner of one picture that no other picture shows is that.
+
+## Faces in one plane
+
+Four hundred parts put by formula lay some faces exactly on others, and the picture tears there on a real card long before a still shows
+it. The check is a standing step after every round of building:
+
+```
+python3 tools/harness.py lock --desc "what is drawn, for the coplanar check" --lane arc --stall 5 -- godot --headless --audio-driver Dummy --path godot --script res://sanctum/tools/dump_tris.gd -- --out=<dir>
+python3 godot/sanctum/tools/coplanar.py <dir> <zone> [<zone> ...] [--gap=0.0015] [--min=0.05]
+```
+
+It lists pairs of surfaces by their shared area, with a point to go and look at. The rule it enforces: **slabs, soffits, strings and reveals
+overlap by centimetres in depth and never share a plane; what lies on a floor that is seen from galleries is 5 mm proud.** What it found
+here, largest first, and will find again:
+
+- a paving laid under the edge of its own slab, and a ceiling under a soffit, in every storey of the well: 3,000 m2;
+- the undersides of terraces and steps that stand on the ground (leave them off);
+- two rooms' floors, both laid through the passage between them;
+- the first and the last rib of a vault in the plane of the wall before it;
+- a string course level with the floor above; a wall's own sill under a balcony's floor; a frame edge to edge with the stone it stands in;
+- one material laid twice with two sets of texture coordinates: it tears as two materials do;
+- **things standing in each other**: two stone piers at a shared corner, six pipe flanges, the same mirror put up by two neighbours.
+
+Traps in the tool, already dealt with: headless Godot forgets a MultiMesh's transforms (the kit keeps them as metadata when headless); hidden
+zones must be dumped too; meshes that only cast shadows do not count; the hidden backs of things hung on a wall are noise, so do not draw them.
 
 ## Feet
 
@@ -61,6 +143,9 @@ What was seen, why, and what cured it. Most cost an hour the first time.
 | Climbs into a forbidden place | a kerb stops a walker, not a jumper | make the place worth visiting, or rail it at 1.1 m |
 | Trapped behind a screen pushed shut | doors were tried from one side | every leaf opens from both |
 | A gate that sinks into the floor still stops people | its collider was taller than its travel | no higher than it sinks |
+| A door that has been left ajar on purpose lets nobody through | the gap was drawn, not measured | the walker's width checked in plan (0.72 m and a hand); the room behind it asked for on the fine grid, or the test never finds it |
+| A floor's collider sticks out into the next room | it ran on through the wall | end every floor at its own wall |
+| A gardener walks through hedges | the way was laid as a radius | through the gap at each corner, and behind whatever stands on the ring |
 
 ## People
 
@@ -74,6 +159,11 @@ What was seen, why, and what cured it. Most cost an hour the first time.
 | People on the wrong storey | paths searched on a flat graph | nodes with heights; stacked levels joined only by stairs and lifts |
 | One side of a great hall is full and the other empty | everyone takes the seat nearest the way in | each gets a bay by a hash of who they are (`place["spread"]`) |
 | Residents spend their free hour in the lift | the hour was counted from leaving | count a stay from arrival, and go only where there is time to arrive (`_out`); eat where one is when the table is too far |
+| A line of people shuffles like a train, or bunches and gaps | the step along the line was one order with waits added up | each stands until his own moment: a second or two after the place before him fell empty. Who finds several empty walks up to the last back in one go; who comes new stands behind the last who **stands** |
+| One new resident and two tests fail | nobody had given him a bed | a bed, a seat to eat on and a chest with a meal in it come with the person |
+| Everything in the line works and the tea runs out elsewhere | a new priority starved another load | after a new priority, compare what every store held before and after |
+| At one metre a robe tears at the elbow, a veil has ears, a crown a hole | nobody had stood that near | a test room with every dress in every pose, looked at from one metre: `--try=<zone>=<script>` puts them on a real floor in real light |
+| Hands in someone's sleeves stick out behind the elbow | the sleeve's rings were each turned by themselves | carry one frame along the arm, wrist to shoulder |
 
 ## Cost
 

@@ -17,6 +17,7 @@ const Z1 := -58.4        # the screen wall
 const ZB := -66.0        # the near side's back wall
 const ZN := -68.56       # the Register's door
 const TOP := 25.0
+const VAULT := 23.0      # where the nave's coffers begin: at the crown of the arches' widest order, or one looks out over every arch
 const SCREEN_W := 18.0
 const SCREEN_H := 18.4
 const DAIS := 1.6
@@ -61,7 +62,7 @@ static func materials(mats: Object) -> void:
 		for i in q.size():
 			tread.append(Vector4(q[i][0], q[i][1], 1.0 if i == q.size() - 1 else 0.0, q[i][2]))
 	var hall: Dictionary = (mats.call("spec", "f.nave") as Dictionary).duplicate()
-	hall.merge({"worn": tread, "worn_n": tread.size(), "worn_k": 0.9, "worn_to": Vector2(3.4, 0.30), "worn_c": Vector3(0.085, 0.075, 0.062)}, true)
+	hall.merge({"worn": tread, "worn_n": tread.size(), "worn_k": 0.9, "worn_to": Vector2(3.4, 0.30), "worn_c": Vector3(0.105, 0.095, 0.082)}, true)
 	mats.call("add", "f.hall", hall)
 	mats.call("add", "sign.no", {"mat": preload("res://krator/kscript_plaques.gd").eternian_plaque_mat(["no:man"], "h", "heir"), "gi": Color(0.10, 0.09, 0.06)})
 	mats.call("add", "g.arc", {"s": "sn_glow", "glow": Vector3(1.0, 0.93, 0.80), "energy": 60.0, "lit": 1.0, "cast": false})
@@ -119,17 +120,18 @@ static func _shell(k: Kit) -> void:
 	# the stepped arches across the nave, one a pier, marching to the screen
 	for i in 6:
 		var zp := pier_z(i)
-		k.rib("ash", Vector2(-NX, zp), Vector2(NX, zp), 2.2, 14.6, TOP, {"s": NX, "w": 23.7, "y": 0.0, "h": 23.6, "head": "arc", "n": 9, "rise": 8.2, "nosill": true}, {"orders": 2, "od": 0.28, "os": 0.34})
+		k.rib("ash", Vector2(-NX, zp), Vector2(NX, zp), 2.2, 14.6, TOP, {"s": NX, "w": 23.7, "y": 0.0, "h": VAULT - 0.68, "head": "arc", "n": 9, "rise": VAULT - 0.68 - 15.4, "nosill": true}, {"orders": 2, "od": 0.28, "os": 0.34})
+	k.flat("ash", Plan.rect(-NX, pier_z(0) + 1.0, NX, Z0), VAULT, false)      # (and the strip of it between the first arch and the door's wall)
 	# the vault between them: a coffer of four steps a bay, black bronze at its head with a gilt ring
 	for i in 5:
 		var zc := pier_z(i) - 5.0
 		var r := Plan.rect(-NX, zc - 3.9, NX, zc + 3.9)
-		k.sweep("ash", r, Kit.prof_coffer(4, 0.62, 0.42), 22.6, {"closed": true})
-		k.flat("brzb", Kit.inset(r, 2.48), 24.28, false)
-		k.sweep("gilt", Kit.inset(r, 2.48), PackedVector2Array([Vector2(0, 0.0), Vector2(0.10, 0.0), Vector2(0.10, 0.05)]), 24.2, {"closed": true})
+		k.sweep("ash", r, Kit.prof_coffer(4, 0.62, 0.42), VAULT, {"closed": true})
+		k.flat("brzb", Kit.inset(r, 2.48), VAULT + 1.68, false)
+		k.sweep("gilt", Kit.inset(r, 2.48), PackedVector2Array([Vector2(0, 0.0), Vector2(0.10, 0.0), Vector2(0.10, 0.05)]), VAULT + 1.60, {"closed": true})
 		for j in 7:
 			var x := -9.0 + 3.0 * j
-			k.bx("brz", x - 0.06, 24.16, zc - 1.42, x + 0.06, 24.28, zc + 1.42, 0.0, "t")
+			k.bx("brz", x - 0.06, VAULT + 1.56, zc - 1.42, x + 0.06, VAULT + 1.68, zc + 1.42, 0.0, "t")
 	# the aisles: a niche a bay with one of the State's dead standing in it, beams, a lantern
 	for s: float in [-1.0, 1.0]:
 		var ops: Array = []
@@ -240,6 +242,7 @@ static func _near(k: Kit, z: Node3D) -> void:
 	k.sol_box(-14.7, 0.0, ZB, 14.7, DAIS, Z1 - 1.0)
 	for s: float in [-1.0, 1.0]:
 		k.wall("stage", Vector2(s * 12, Z1 - 1.0), Vector2(s * 12, ZB), 0.4, DAIS, 20.6, [{"s": 5.2, "w": 1.5, "y": DAIS, "h": 2.7, "nosill": true}], {"at": Vector2(0, -62)})
+		k.flat("f.stage", Plan.rect(s * 12.0, Z1 - 6.95, s * 12.4, Z1 - 5.45), DAIS)      # (the boards go on through its door)
 	k.wall("stage", Vector2(-12, ZB), Vector2(12, ZB), 2.56, 0.0, 20.6, [{"s": 12.0, "w": 2.2, "y": 0.0, "h": 5.0, "nosill": true}], {"at": Vector2(0, -62), "sillkey": "blk"})
 	# ... and the back of the screen: the same stone, seen with the lamp on it
 	k.wall("stage", Vector2(-12, Z1 - 1.0), Vector2(12, Z1 - 1.0), 0.06, DAIS, 20.6, [{"s": 12.0, "w": SCREEN_W + 0.02, "y": DAIS + 1.29, "h": SCREEN_H - 0.98, "head": "arc", "n": 9, "rise": 5.6, "fill": "onyx.in", "fill_d": 0.05, "shut": true}], {"at": Vector2(0, -62)})
@@ -677,21 +680,22 @@ static func _light(z: Node3D) -> void:
 		for i in 5:
 			var zc := pier_z(i) - 5.0
 			(z.get("k") as Kit).put(Parts.pendant(z.get("k"), 2.6, 0.34), Transform3D(Basis.IDENTITY, Vector3(s * 18.4, 10.4, zc)))
-			z.call("omni", Vector3(s * 18.4, 7.5, zc), lamp, 0.30, 9.0, {"att": 1.5, "fog": 0.8, "far": 60.0})
-			z.call("spot", Vector3(s * 19.6, 8.4, zc), Vector3(s * 23.6, 3.4, zc), lamp, 1.5, 9.0, 30.0, {"far": 60.0, "fog": 0.0, "nogi": true})
+			# (the aisles are paler than the nave, or their stone reads as wood; a white figure takes a third less than a dark one)
+			z.call("omni", Vector3(s * 18.4, 7.5, zc), Color(1.0, 0.89, 0.72), 0.46, 9.5, {"att": 1.4, "fog": 0.6, "far": 60.0})
+			z.call("spot", Vector3(s * 19.6, 8.4, zc), Vector3(s * 23.6, 3.4, zc), Color(1.0, 0.92, 0.80), 1.5 if i != 3 else 0.75, 9.0, 30.0, {"far": 60.0, "fog": 0.0, "nogi": true})
 	# over the bench its own lamp, whiter than any of the others
 	(z.get("k") as Kit).put(Parts.tin(z.get("k"), 2.35, 0.24, "g.lamp"), Transform3D(Basis.IDENTITY, Vector3(BENCH.x + 0.1, 5.0, BENCH.z - 0.62)))
 	z.call("spot", Vector3(BENCH.x + 0.1, 2.72, BENCH.z - 0.62), Vector3(BENCH.x + 0.05, 0.9, BENCH.z - 0.40), Color(1.0, 0.89, 0.72), 3.4, 4.2, 62.0, {"shadow": true, "fog": 0.3, "size": 0.03, "att": 1.0, "edge": 0.5, "far": 40.0, "spec": 0.2, "name": "BenchLamp"})
 	z.call("omni", Vector3(BENCH.x + 0.1, 2.35, BENCH.z - 0.95), Color(1.0, 0.87, 0.68), 0.35, 3.4, {"far": 40.0, "fog": 0.1, "spec": 0.0, "shadow": false})
 	# the lobbies: a wall lamp and a table lamp each, small and warm after the hall
 	for s: float in [-1.0, 1.0]:
-		z.call("omni", Vector3(s * 20.3, 2.7, -65.3), lamp, 0.55, 6.5, {"far": 40.0, "fog": 0.5, "shadow": true})
-		z.call("omni", Vector3(s * 20.2, 3.78, -62.2), Color(1.0, 0.84, 0.60), 1.5, 8.5, {"far": 70.0, "fog": 0.4, "shadow": true, "att": 0.9})
-		z.call("spot", Vector3(s * 20.2, 4.32, -62.2), Vector3(s * 17.55, 0.0, -56.6), Color(1.0, 0.76, 0.46), 15.0, 17.0, 24.0, {"far": 110.0, "fog": 1.6, "shadow": true, "size": 0.05, "att": 0.9, "edge": 0.4, "spec": 0.35, "nogi": true, "name": "WayOn"})
+		z.call("omni", Vector3(s * 20.3, 2.7, -65.3), lamp, 0.55, 6.5, {"far": 40.0, "fog": 0.5, "shadow": true, "cube": true})
+		z.call("omni", Vector3(s * 20.2, 3.78, -62.2), Color(1.0, 0.84, 0.60), 1.5, 8.5, {"far": 70.0, "fog": 0.4, "shadow": true, "cube": true, "att": 0.9})
+		z.call("spot", Vector3(s * 20.2, 4.32, -62.2), Vector3(s * 17.55, 0.0, -56.6), Color(1.0, 0.80, 0.52), 27.0, 17.0, 24.0, {"far": 110.0, "fog": 1.2, "shadow": true, "size": 0.05, "att": 0.9, "edge": 0.4, "spec": 0.35, "nogi": true, "name": "WayOn"})
 	z.call("omni", Vector3(20.66, 1.35, -62.95), Color(0.80, 1.0, 0.80), 0.30, 2.6, {"far": 40.0, "fog": 0.2})      # (the porters' table lamp)
 	# what the one who dresses it sees by: a lamp drawn down low over the next one
 	(z.get("k") as Kit).put(Parts.tin(z.get("k"), 3.72, 0.27, "g.lamp"), Transform3D(Basis.IDENTITY, Vector3(-9.5, DAIS + 6.6, -61.3)))
-	z.call("omni", Vector3(-9.5, DAIS + 2.62, -61.3), Color(1.0, 0.84, 0.60), 2.0, 7.5, {"far": 40.0, "fog": 0.5, "shadow": true, "att": 0.9, "spec": 0.0})
+	z.call("omni", Vector3(-9.5, DAIS + 2.62, -61.3), Color(1.0, 0.84, 0.60), 2.0, 7.5, {"far": 40.0, "fog": 0.5, "shadow": true, "cube": true, "att": 0.9, "spec": 0.0})
 	for s: float in [-1.0, 1.0]:
 		z.call("omni", Vector3(s * 10.0, 13.0, -9.0), Color(0.62, 0.78, 1.0), 0.4, 14.0, {"nogi": true, "fog": 0.0})
 	# behind the screen: one lamp, and the shadow it throws. (Its light goes out level as well as up: whoever walks between it and the stone
@@ -702,7 +706,7 @@ static func _light(z: Node3D) -> void:
 	# ... what comes out of the back of its dish climbs the wall behind
 	z.call("spot", Vector3(0, DAIS + 1.35, -65.35), Vector3(0, DAIS + 13.0, -66.25), Color(1.0, 0.80, 0.54), 1.7, 17.0, 27.0, {"shadow": false, "fog": 0.5, "att": 0.5, "edge": 0.8, "spec": 0.0, "name": "Leak"})
 	# ... and what the answers are read by: a hand's breadth of lamp over the stand
-	z.call("omni", Vector3(1.42, DAIS + 1.60, -65.0), Color(1.0, 0.86, 0.66), 0.45, 3.4, {"att": 1.3, "fog": 0.3, "shadow": true, "spec": 0.0, "name": "ReadingLamp"})
+	z.call("omni", Vector3(1.42, DAIS + 1.60, -65.0), Color(1.0, 0.86, 0.66), 0.45, 3.4, {"att": 1.3, "fog": 0.3, "shadow": true, "cube": true, "spec": 0.0, "name": "ReadingLamp"})
 	# (every bare lamp in here has the polished stone in front of it, eighteen metres square, to show it as a white egg: none has a gloss)
 	z.call("omni", Vector3(0, DAIS + 13.0, -62.6), Color(1.0, 0.72, 0.42), 0.8, 14.0, {"att": 1.0, "fog": 0.3, "spec": 0.0})
 	for s: float in [-1.0, 1.0]:

@@ -192,7 +192,7 @@ static func _bedroom(k: Kit, z: Node3D) -> void:
 	var r := Plan.rect(-6, 2.1, 6, 9.6)
 	k.flat("carpet", r, 0.0)
 	k.sol_box(-6.6, -0.6, 1.2, 6.6, 0.0, 10.4)
-	k.quad("blk", Vector3(-0.75, 0.003, 10.35), Vector3(0.75, 0.003, 10.35), Vector3(0.75, 0.003, 9.55), Vector3(-0.75, 0.003, 9.55), Vector3.UP)
+	k.quad("blk", Vector3(-0.75, -0.004, 10.35), Vector3(0.75, -0.004, 10.35), Vector3(0.75, -0.004, 9.55), Vector3(-0.75, -0.004, 9.55), Vector3.UP)      # (under the car's brass threshold, not in its plane)
 	k.wall("ashd", Vector2(-6, 9.6), Vector2(6, 9.6), 0.13, 0.0, BH, [{"s": 6.0, "w": 1.5, "y": 0.0, "h": 2.8}], {"at": Vector2(0, 6), "orders": 0, "revkey": "obs", "sillkey": "blk"})
 	k.wall("ashd", Vector2(-6, 2.1), Vector2(6, 2.1), 0.40, 0.0, BH, [{"s": 6.0, "w": 1.4, "y": 0.0, "h": 2.8}], {"at": Vector2(0, 6), "orders": 1, "od": 0.08, "os": 0.10, "revkey": "ashd", "sillkey": "brass"})
 	for s: float in [-1.0, 1.0]:
@@ -426,6 +426,10 @@ static func _proxy(k: Kit, z: Node3D) -> void:
 			4: k.wall("plas", a, b, 1.0, 0.0, MH, [{"s": 2.5, "w": 2.7, "y": 0.0, "h": 3.7, "head": "step", "n": 3, "rise": 0.8, "nosill": true, "shut": true, "fill": "velv", "fill_d": 0.95, "metres": true}], o.merged({"orders": 2, "revkey": "gilt"}, true))
 			_: k.wall("plas", a, b, 0.3, 0.0, MH, [], o)
 		var t: Transform3D = Transform3D(Basis(Vector3.UP, atan2(n.x, n.y)), Vector3(mid.x, 0, mid.y))
+		if j == 4:               # (the floor goes on into the niche)
+			k.push(t)
+			k.flat("wood", Plan.rect(-1.60, -1.20, 1.60, 0.0), 0.0)
+			k.pop()
 		if j in [0, 2, 5]:       # a wainscot with a rail at the height of a chair's back
 			k.push(t)
 			k.bx("wood", -2.35, 0.0, 0.0, 2.35, 1.12, 0.045, 0.01, "bn")

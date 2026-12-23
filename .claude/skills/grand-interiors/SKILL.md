@@ -5,13 +5,16 @@ description: Method, tools, light recipes and pitfall list for building a large 
 
 # Grand interiors
 
-How `godot/sanctum.tscn` (Fulcrum's arcology: 15 zones, 46 rooms, 374 residents, one walk from the gate to the roof) was made, so
+How `godot/sanctum.tscn` (Fulcrum's arcology: 15 zones, 50 rooms, 465 residents, 101 things to do, one walk from the road to the roof) was made, so
 that the next arcology, monastery or palace starts where it ended. The Sanctum's own facts are in `godot/sanctum/NOTES.md` and its
 plan in `godot/sanctum/PLAN.md`; read those two for a worked example, and these when you need them:
 
 - [references/briefs.md](references/briefs.md): the brief to write first; what an arcology, a monastery and a palace each want
+- [references/stories.md](references/stories.md): how rooms tell something without text; arrivals, staff, twin rooms
 - [references/building-a-zone.md](references/building-a-zone.md): the kit, the zone, the host; a small complete zone to copy
 - [references/light.md](references/light.md): the light recipes, with the numbers that worked
+- [references/critique.md](references/critique.md): the views, the brief for a fresh critic, what to do with its report, and what it will
+  probably say. Read section 4 **before** the first draft
 - [references/pitfalls.md](references/pitfalls.md): symptom, cause, cure
 
 It stands beside `godot-worldbuilding` (settlements, kits, biomes) and `sim-integration` (a town's economy); their rules hold here.
@@ -28,10 +31,11 @@ Each step has a gate. Do not start the next one with the gate open: every fault 
 | 4 | **Two zones end to end**, the darkest and the brightest, with final materials and light. All the technical risk is here | both looked at, both walked |
 | 5 | **The residents' plan as data** (`sn_sim_plan.gd`): walk graph, places, seats, stores, homes; people drawn by `KMover` from the first day | the shared town audit passes |
 | 6 | **The other zones**, two to six views of each while the next is written | each has its hero frame and nothing broken behind it |
-| 7 | **Flood the floors** (`krator/walk_audit.gd`) as soon as two zones join, then drive a visitor along the whole way with real keys and a real body | reach: 0 faults. Walk: unbroken, once, after every safety fix |
+| 7 | **Flood the floors** (`krator/walk_audit.gd`) as soon as two zones join, then drive a visitor along the whole way with real keys and a real body | reach: 0 faults, every prompt within reach, every part beside its own rooms. Walk: unbroken, once, after every safety fix |
+| 7b | **Look for faces in one plane** with the tool, after every round of building (pitfalls.md): no eye finds them all and a still hides them | nothing over 0.5 m2 where people walk |
 | 8 | **The building draws itself**: plans and sections by an orthographic camera at a cut (`tools/draw_plan.py`) | an architect could read the sheets |
-| 9 | **A fresh agent's critique** of 50 to 70 views and the sheets. Give it the brief and the laws, not your own list of faults | a ranked list you did not write |
-| 10 | **Second draft**: fix by rank; layout before light, light before dressing; shoot the same views again | each finding fixed, or answered with a reason |
+| 9 | **A fresh agent's critique** of 50 to 70 views and the sheets, with the brief of critique.md. Give it the idea and the laws, not your own list of faults | a ranked list you did not write |
+| 10 | **Second draft**: fix by rank; layout before light, light before dressing; shoot the same views again. It cost as much as the first draft and is worth more | each finding fixed, or answered with a reason |
 
 Commit and push at the end of steps 4, 6, 7 and 10 at least. A cloud container can vanish.
 
@@ -48,7 +52,7 @@ Commit and push at the end of steps 4, 6, 7 and 10 at least. A cloud container c
    A wall that is one plane with a texture is a wall not yet designed.
 7. **A long view ends on something**, and what one sees through a door is composed as carefully as the room.
 8. **Backstage.** Behind each spectacle, the room that makes it work: it is where a visitor learns what the building is for.
-9. **One object met three times.** A form filled in at the gate, on a wall, in the last room. It costs three small props and makes
+9. **One object met three times.** A form filled in in the first hall, on a wall, in the last room. It costs three small props and makes
    fifteen rooms one place.
 10. **When a room fails, look at its composition before its lamps.** The Sanctum's worst room was cured by one axis across the way in
     (a bed under a crown at one end, a court with one tree at the other), an order of pilasters and panels, a lit cove, a pale shell
@@ -56,6 +60,11 @@ Commit and push at the end of steps 4, 6, 7 and 10 at least. A cloud container c
 11. **One thing runs through all of it.** A strip of white stone from the road to the hall's door ties four spaces into one sequence;
     before it, they were four pictures.
 12. **A blank wall is a place for something true**: 4,511 tags, one for each case not answered, beats a tapestry.
+13. **The way on shows itself**: lit unlike its neighbours, one inlaid line on a plain floor, somebody whose errand goes through it.
+14. **The section moves.** Down three metres into the dark and up again by a ramp nobody explains. A building on one level is a plan.
+15. **What stands outside belongs to the room.** Look out of every window from the middle of the floor, and along the line of its sun.
+16. **Things meet by overlapping**, stone into stone by centimetres, never edge to edge in one plane; and every end has a piece made for it: a newel
+    where a curved parapet meets a wall, a corbel under a beam, a pier at the last bay, a collar under a head.
 
 ## What makes it a place to play
 
@@ -64,6 +73,9 @@ Commit and push at the end of steps 4, 6, 7 and 10 at least. A cloud container c
 - What must not be entered is made interesting instead: people climbed the undercroft's kerb, so it got steps and a boat.
 - The first room teaches the building's manners (here: bow) and a late one rewards them.
 - A resident gives way when leaned on, turns when greeted, and is on the way to somewhere.
+- What one did in one room changes another (a wheel turned on the roof takes the sun from the square 210 m below; a form given up in the first hall
+  hangs on a wall two rooms on).
+- A hidden room answers a gap that was shown earlier. A hidden thing is within reach of somebody who only looked closely.
 
 ## Reuse these; do not write them again
 
@@ -89,5 +101,12 @@ These still live in the Sanctum's folder because it is their only user. **The se
 - Compute camera positions from the plan. A guessed camera stands in a wall one time in four.
 - Compile-check a shared script before a queued render reads it (`--check-only`).
 - Look at every picture, and say what is wrong with it before what is right.
+- **A test room for whatever is seen from one metre** (`--try=<zone>=<script>`: a script of rows and lamps in another zone's place): every robe in every
+  pose, every statue in every metal, old beside new. One such picture settled what five rounds in the room had not.
+- **Measure one change at a time.** When a lamp behaves strangely, a probe script that sets one number, reads the brightness up a wall and prints a line is
+  quicker than looking (it is how 16 bits of shadow depth were found out).
+- Cameras in the room's own axes, in a file, one line a view: a moved room keeps its views. Prompts can be pressed from the batch.
+- **Every switch has an off** (`KFxSwitch`): a look that cannot be turned off cannot be judged, nor its cost measured.
 - When a room is wrong, change the light first, then the largest surface, then the dressing.
+- A test that finds nothing must have been seen to find something: feed it one fault on purpose. And it says who, when and what, not only how many.
 - Say in every report how the pictures were made (GPU or software), what was measured and what was only heard or seen by a machine.

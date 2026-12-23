@@ -59,7 +59,8 @@ static func build(z: Node3D) -> void:
 		var u := Vector2(cos(a), sin(a))
 		# on each point: a gold face over its gate on the lower terrace, a pinnacle on the upper
 		z.call("figure", "res://data/statues/eternian/et_head_colossus_crowned_gold_lod1.glb", Vector3(u.x * 252.0, 195.0 - 5.7, u.y * 252.0), PI * 0.5 - a, 21.7, {"body": "gold.plate", "foot": "cream"})
-		_star_tower(k, u * 235.0, [[5.5, 3.6, 24.0, 0.0]], 285.0, 10.0, 0.75, "fac.min", a)
+		if j != 4:      # (not on the north point: it would stand sixteen metres before the Hall of Last Light's one window, and between it and the noon)
+			_star_tower(k, u * 235.0, [[5.5, 3.6, 24.0, 0.0]], 285.0, 10.0, 0.75, "fac.min", a)
 		_star_tower(k, u * (float(Plan.TIERS[2][0]) - 34.0), [[13.0, 8.0, 48.0, 0.0]], 345.0, 16.0, 0.75, "fac.min", a, 3)
 		var b := j * PI / 3.0
 		_star_tower(k, Vector2(cos(b), sin(b)) * 340.0, [[52.0, 45.0, 70.0, 0.0], [40.0, 26.0, 90.0, 0.0]], 30.0, 34.0, 0.75, "fac.min", b)

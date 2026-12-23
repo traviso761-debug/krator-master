@@ -31,6 +31,7 @@ static func materials(mats: Object) -> void:
 	var cw := ShaderMaterial.new()      # (the water in the clock: a lens as tall as four men, shaders/sn_column.gdshader)
 	cw.shader = load("res://sanctum/shaders/sn_column.gdshader")
 	cw.set_shader_parameter("radius", GLASS_R - 0.012)
+	cw.set_shader_parameter("sun", 0.55)      # (at 1 it was one flat mint from across the square)
 	mats.call("add", "clk.water", {"mat": cw, "gi": Color(0.05, 0.3, 0.2), "cast": false})
 	mats.call("add", "clk.small", {"s": "sn_glow", "lib": "stone.nephrite", "glow": Vector3(0.06, 0.36, 0.24), "energy": 0.9, "tile": 0.5, "rim": 1.5, "lit": 1.0, "emit": Color(0.1, 0.4, 0.3), "e": 0.2})
 	mats.call("add", "g.lantern", {"s": "sn_glow", "lib": "stone.alabaster", "glow": Vector3(1.0, 0.72, 0.43), "energy": 1.15, "tile": 0.9, "rim": 0.8, "lit": 1.0, "emit": Color(1.0, 0.78, 0.5), "e": 0.8})

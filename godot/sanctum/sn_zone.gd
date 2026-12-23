@@ -153,6 +153,13 @@ func probe(c: Vector3, s: Vector3, o := {}) -> ReflectionProbe:
 	return p
 
 
+## what the polished stone shows is taken once, when the zone is first drawn. A room whose lamps have changed since asks for it again
+## (a probe draws itself anew when one of its properties moves)
+func look_again() -> void:
+	for p: ReflectionProbe in probes:
+		p.origin_offset += Vector3(0.0, 0.002 if p.origin_offset.y < 0.0 else -0.002, 0.0)
+
+
 ## the zone's bounce: a VoxelGI box, baked from plain-coloured stand-ins (sn_light.gd)
 ## (o.yaw turns the box; o.more: a second one, for a zone whose rooms lie on two axes)
 func bounce(c: Vector3, s: Vector3, o := {}) -> void:

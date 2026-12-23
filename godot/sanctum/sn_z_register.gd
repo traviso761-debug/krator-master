@@ -47,7 +47,7 @@ static func build(z: Node3D) -> void:
 		k.wall("cream", Vector2(s * HX, 0), Vector2(s * HX, HZ), 0.6, 0.0, TOP, win.call(8, 36.0), {"at": Vector2(0, -18), "orders": 2, "od": 0.14, "os": 0.12, "sillkey": "brass"})
 	var no: Array = win.call(5, 30.0)
 	no.append({"s": HX, "w": 3.0, "h": 4.4, "head": "flat"})
-	k.wall("cream", Vector2(-HX, HZ), Vector2(HX, HZ), 0.8, 0.0, TOP, no, {"at": Vector2(0, -18), "orders": 2, "od": 0.2, "os": 0.16, "sillkey": "blk"})
+	k.wall("cream", Vector2(-HX, HZ), Vector2(HX, HZ), 0.8, 0.0, TOP, no, {"at": Vector2(0, -18), "orders": 2, "od": 0.2, "os": 0.16, "sillkey": "blk", "back": true, "backkey": "ash"})      # (its back is the Paper Gate's end wall)
 	k.wall("cream", Vector2(-HX, 0), Vector2(HX, 0), 0.3, 0.0, TOP, [{"s": HX, "w": 2.2, "h": 5.0}], {"at": Vector2(0, -18), "orders": 1, "od": 0.12, "os": 0.2, "sillkey": "blk"})
 	# the ceiling: beams a desk row apart, and down the middle a trough of alabaster
 	for s: float in [-1.0, 1.0]:

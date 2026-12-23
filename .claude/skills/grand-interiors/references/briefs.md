@@ -12,10 +12,11 @@
 6. **The laws** of the culture that touch the eye: colours banned, metals allowed, how faces are shown, what script stands on walls.
 7. **One object met three times** along the way.
 8. **What a visitor may do that the building did not intend.**
-9. **The numbers that can sink it**: light down its shafts, people out of its doors, weight on its feet, metres of shelf or niche or
+9. **The staff's own place**, and where the servants' way ends (stories.md).
+10. **The numbers that can sink it**: light down its shafts, people out of its doors, weight on its feet, metres of shelf or niche or
    bed. Work them out now (`godot/sanctum/tools/audit_plan.py`).
 
-If the plan exists already, audit it with 9 first, then read it with 1 to 8 and write down what it does not answer. Revise freely, and
+If the plan exists already, audit it with 10 first, then read it with 1 to 9 and write down what it does not answer. Revise freely, and
 keep a table: what it said, the check, what was done.
 
 ## An arcology

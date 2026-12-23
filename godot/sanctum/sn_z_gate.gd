@@ -367,7 +367,7 @@ static func _lancet(k: Kit, v: int, door: bool) -> String:
 	var op := {"s": W, "w": 4.8, "y": 4.4, "h": 19.6, "head": "lancet", "n": 9, "rise": 7.0, "shut": true, "fill": "alab.off" if v != 1 else "alab.cold", "fill_d": 2.1}
 	var ops: Array = [op]
 	if door:
-		ops.append({"s": W, "w": 2.2, "y": 0.0, "h": 2.7, "shut": true, "nosill": true, "fill": "brzb", "fill_d": 0.9, "metres": true})
+		ops.append({"s": W, "w": 2.2, "y": 0.0, "h": 2.7, "shut": true, "nosill": true, "fill": "brzb", "fill_d": 1.36, "metres": true})
 	p.wall("pale", Vector2(-W, 0), Vector2(W, 0), 2.4, 0.0, TOP, ops, {"at": Vector2(0, 40), "orders": 3, "od": 0.40, "os": 0.30, "sillkey": "bas", "solid": false})
 	p.push(Transform3D(Basis.IDENTITY, Vector3(0, 0, -1.96)))
 	var o2 := op.duplicate()
@@ -379,7 +379,7 @@ static func _lancet(k: Kit, v: int, door: bool) -> String:
 	if door:
 		p.bx("bas", 1.45, 0.0, 0.0, W, 1.0, 0.30, 0.03, "bnew")
 		for s: float in [-1.0, 1.0]:
-			p.push(Transform3D(Basis.IDENTITY, Vector3(s * 1.1, 0, -0.86)))
+			p.push(Transform3D(Basis.IDENTITY, Vector3(s * 1.1, 0, -1.32)))      # (inside the last order: a leaf hung before it leaves a gap all round)
 			Parts.leaf(p, 1.09, 2.7, "brzb", s > 0.0)
 			p.pop()
 		p.bx("pale", -1.9, 3.1, 0.0, 1.9, 3.5, 0.5, 0.03, "n")
@@ -853,7 +853,7 @@ static func _checked(k: Kit, z: Node3D) -> void:
 		if int(q[2]) != 2:
 			k.put("pack%d" % int(q[2]), k.at(Vector3(q[0], 0, q[1]), q[3]))
 	k.put(Parts.lamp(k, "g.warm", 3.0), k.at(Vector3(-7.5, 0, -27.7)))
-	z.call("omni", Vector3(-7.5, 2.75, -27.6), Color(1.0, 0.76, 0.46), 1.0, 8.5, {"att": 1.0, "fog": 0.6, "spec": 0.0, "shadow": true, "size": 0.08, "far": 90.0})
+	z.call("omni", Vector3(-7.5, 2.75, -27.6), Color(1.0, 0.76, 0.46), 1.0, 8.5, {"att": 1.0, "fog": 0.6, "spec": 0.0, "shadow": true, "cube": true, "size": 0.08, "far": 90.0})
 	z.call("use", Vector3((X0 + X1) * 0.5, 1.1, ZB + D), "Look at the bundles", func(_c: Dictionary) -> bool:
 		(z.get("host") as Node).call("toast", "Left at the door", "Bedding, mostly. A pan. Somebody's basket has a lid tied down over something that weighs almost nothing. There is a brass check on each. The upper shelves are this week's. On the lowest the cloths have all gone the same colour.", 10.0)
 		return true, {"sub": "They were told it might be some time", "reach": 3.4})

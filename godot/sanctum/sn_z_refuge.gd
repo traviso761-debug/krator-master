@@ -21,7 +21,7 @@ const G := 5.4                # the gallery's floor
 const BUSY := {1: Vector3(0.452, 0.605, -0.02), 5: Vector3(0.222, 0.668, -0.548)}      # the arms at work, and what at: the wrist, the shoulder's seam
 const WATCH := 4              # the side across from the door, where they stand
 const STANDS := [-4.5, -3.75, -3.0, -2.0, -1.25, -0.5, 0.5, 1.25, 2.0, 3.0, 3.75, 4.5]      # (three to a pane)
-const KEYS := ["f.anc", "tube", "cer", "wood", "anc", "ancd", "ash", "blk", "brz", "brass", "gilt", "iron", "obs", "cab", "mask", "alab", "cel", "musl", "velv", "blkc", "f.cer", "f.black", "g.white", "g.cyan", "g.day", "g.warm", "g.dim", "g.off", "neph", "f.celad", "wall.c", "skin", "porc", "g.pale", "tiles"]
+const KEYS := ["f.anc", "tube", "cer", "wood", "anc", "ancd", "ash", "blk", "brz", "brass", "gilt", "iron", "obs", "cab", "mask", "alab", "cel", "musl", "musl.s", "velv", "blkc", "f.cer", "f.black", "g.white", "g.cyan", "g.day", "g.warm", "g.dim", "g.off", "neph", "f.celad", "wall.c", "skin", "porc", "g.pale", "tiles"]
 
 
 static func materials(mats: Object) -> void:
@@ -33,6 +33,8 @@ static func materials(mats: Object) -> void:
 		"joint_col": Vector3(0.05, 0.065, 0.06), "tint": "a3b5aa", "sat": 0.7, "gi": Color(0.33, 0.40, 0.36)})
 	mats.call("add", "tiles", {"lib": "tile.hex.ceramic", "tile": 1.6, "tint": "8fa89b", "macro_k": 0.15, "rough_mul": 0.5, "sat": 0.3, "gi": Color(0.24, 0.32, 0.28)})
 	mats.call("add", "wall.c", {"lib": "cyber.ceramic.surgical", "tile": 2.0, "tint": "6a8378", "rough_mul": 0.62, "macro_k": 0.22, "sat": 0.6, "gi": Color(0.12, 0.17, 0.145)})
+	# the sheet hangs along the lamp's rays: a cloth that shadowed itself there would be drawn all over with the contour lines of its own depth
+	mats.call("add", "musl.s", (mats.call("spec", "musl") as Dictionary).merged({"cast": false}, true))
 	mats.call("add", "porc", {"lib": "ceramic.mask.porcelain", "tile": 1.0, "rough_mul": 0.7, "tint": "b4b1ab", "nscale": 0.15})
 	mats.call("add", "skin", {"lib": "plaster", "tile": 0.7, "tint": "c4946f", "gain": 1.55, "sat": 0.0, "calm": 0.94, "nscale": 0.03, "rough_mul": 0.62, "spec": 0.35, "macro_k": 0.03, "gi": Color(0.5, 0.3, 0.17)})
 	mats.call("add", "g.pale", {"s": "sn_glow", "lib": "glass.frosted", "glow": Vector3(0.80, 0.92, 0.90), "energy": 0.16, "tile": 1.0, "rim": 0.9, "lit": 1.0})
@@ -97,7 +99,8 @@ static func build(z: Node3D) -> void:
 		for q: Array in ([[-w + 0.6, 1.7, "g.cyan"], [1.7, w - 0.6, "g.off"]] if j == 3 else [[-w + 0.6, w - 0.6, "g.off"]]):
 			k.bx(q[2], q[0], G - 0.3, 0.55, q[1], G - 0.26, 0.562, 0.0, "nwe")
 		k.quad("f.black", Vector3(-9.4, G, -3.2), Vector3(9.4, G, -3.2), Vector3(w, G, 0.55), Vector3(-w, G, 0.55), Vector3.UP)
-		k.quad("wood", Vector3(-9.4, G, -3.2), Vector3(9.4, G, -3.2), Vector3(9.4, G + 3.4, -3.2), Vector3(-9.4, G + 3.4, -3.2), Vector3.BACK)
+		# (the families' boxes are boarded and warm. The Twelve have no box: the wall behind them is the Ancients' own white, bare, so that against it one sees who stands there)
+		k.quad("cer" if j == WATCH else "wood", Vector3(-9.4, G, -3.2), Vector3(9.4, G, -3.2), Vector3(9.4, G + 3.4, -3.2), Vector3(-9.4, G + 3.4, -3.2), Vector3.BACK)
 		var we := lerpf(9.4, w, 2.6 / 3.4)      # (the boards end where the wall over the glass begins: one over the other they tore like paper)
 		k.quad("wood", Vector3(-9.4, G + 3.4, -3.2), Vector3(9.4, G + 3.4, -3.2), Vector3(we, G + 3.4, -0.6), Vector3(-we, G + 3.4, -0.6), Vector3.DOWN)
 		for q in (2 if j != WATCH else 0):
@@ -124,7 +127,7 @@ static func build(z: Node3D) -> void:
 		var c2 := Vector3(cos(deg_to_rad(60.0 * j)), 0, sin(deg_to_rad(60.0 * j))) * (R - 0.42) + C
 		k.push(Transform3D(Basis(Vector3.UP, -deg_to_rad(60.0 * j)), c2))
 		k.prism("anc", Kit.cruci(0.42, 0.62, 3, 0.09), 0.0, H, {"top": false})
-		k.bx("g.white" if j == 3 else "g.off", -0.445, 0.5, -0.045, -0.425, H - 1.6, 0.045, 0.0, "e")
+		k.bx("g.cyan" if j == 3 else "g.off", -0.445, 0.5, -0.045, -0.425, H - 1.6, 0.045, 0.0, "e")
 		k.pop()
 	k.push(Transform3D(Basis.IDENTITY, C))
 	k.flat("ancd", Plan.hexagon(R), H + 0.0, false)
@@ -449,16 +452,17 @@ static func _table(k: Kit, z: Node3D) -> void:
 				y -= 0.022
 			if tz > 0.985:
 				y -= 0.2
-			row.append(Vector3(clampf(u, -0.37, 0.37) + signf(u) * edge * 0.12, y, v + (0.012 if j == 0 else 0.0)))
+			var fold := edge / 0.13 * (0.016 * sin(v * 21.0 + 1.3 * signf(u)) + 0.009 * sin(v * 37.0 + 2.0))      # (where it hangs, it hangs in folds)
+			row.append(Vector3(clampf(u, -0.37, 0.37) + signf(u) * (edge * 0.12 + maxf(fold, -0.010)), y, v + (0.012 if j == 0 else 0.0)))
 		rows.append(row)
-	k.sheet("musl", rows.slice(9), false, -1.0)
+	k.sheet("musl.s", rows.slice(9), false, -1.0)
 	var over: Array = []
 	for j in 11:
 		var row := PackedVector3Array()
 		for v: Vector3 in (rows[j] as PackedVector3Array):
 			row.append(v + Vector3(0, 0.002, 0))
 		over.append(row)
-	bk.sheet("musl", over, false, -1.0)
+	bk.sheet("musl.s", over, false, -1.0)
 	# neck, shoulders and breast: rings along him, [where, half as wide, half as thick, how high]
 	var skin: Array = []
 	for q: Array in [[-0.730, 0.050, 0.054, 0.945], [-0.690, 0.056, 0.058, 0.945], [-0.655, 0.090, 0.066, 0.942], [-0.622, 0.150, 0.080, 0.938], [-0.585, 0.192, 0.092, 0.935], [-0.530, 0.206, 0.102, 0.937], [-0.450, 0.194, 0.112, 0.943], [-0.370, 0.180, 0.114, 0.945], [-0.300, 0.172, 0.108, 0.944], [-0.230, 0.166, 0.100, 0.940]]:
@@ -467,14 +471,12 @@ static func _table(k: Kit, z: Node3D) -> void:
 			var a := TAU * (i % 32) / 32.0
 			var x := signf(cos(a)) * pow(absf(cos(a)), 0.80) * float(q[1])
 			var y := signf(sin(a)) * pow(absf(sin(a)), 0.88) * float(q[2])
-			# the two flat muscles of the breast, the dip between them, the collar bones
+			# the two flat muscles of the breast and the dip between them
 			if y > 0.0 and float(q[0]) > -0.60:
 				y += 0.011 * exp(-pow((absf(x) - 0.085) / 0.055, 2.0)) * smoothstep(-0.60, -0.46, float(q[0])) * smoothstep(-0.27, -0.40, float(q[0])) - 0.006 * exp(-pow(x / 0.022, 2.0))
 			ring.append(Vector3(x, float(q[3]) + y, q[0]))
 		skin.append(ring)
 	bk.sheet("skin", skin, true, 1.0)
-	for s: float in [-1.0, 1.0]:
-		bk.tube("skin", PackedVector3Array([Vector3(s * 0.020, 0.996, -0.638), Vector3(s * 0.085, 1.0135, -0.606), Vector3(s * 0.150, 1.002, -0.590)]), [0.009, 0.010, 0.006], 12, true)
 	bk.pop()
 	var breast: Node3D = z.call("mover", "Breath", bk, Transform3D(Basis.IDENTITY, C + Vector3(0, -0.34 + 0.84, 0)))
 	var air := {"t": 0.0}
@@ -490,9 +492,9 @@ static func _table(k: Kit, z: Node3D) -> void:
 	k.push(Transform3D(Basis.IDENTITY.scaled(Vector3(0.094, 0.098, 0.080)), Vector3(0, 0.950, -0.925)))
 	k.ball("musl", Vector3.ZERO, 1.0, 18)
 	k.pop()
-	k.tube("musl", PackedVector3Array([Vector3(-0.24, 0.880, -0.80), Vector3(0.24, 0.880, -0.80)]), 0.050, 12, true)
+	k.tube("musl", PackedVector3Array([Vector3(-0.262, 0.880, -0.80), Vector3(-0.258, 0.880, -0.80), Vector3(-0.244, 0.880, -0.80), Vector3(-0.21, 0.880, -0.80), Vector3(0.21, 0.880, -0.80), Vector3(0.244, 0.880, -0.80), Vector3(0.258, 0.880, -0.80), Vector3(0.262, 0.880, -0.80)]), [0.004, 0.026, 0.043, 0.050, 0.050, 0.043, 0.026, 0.004], 16, true)
 	# the arm he came with
-	k.tube("skin", PackedVector3Array([Vector3(-0.190, 0.955, -0.575), Vector3(-0.260, 0.945, -0.50), Vector3(-0.360, 0.912, -0.30), Vector3(-0.392, 0.904, -0.24), Vector3(-0.428, 0.902, -0.12), Vector3(-0.462, 0.894, 0.06)]), [0.058, 0.054, 0.041, 0.040, 0.041, 0.026], 14, true)
+	k.tube("skin", PackedVector3Array([Vector3(-0.110, 0.940, -0.590), Vector3(-0.185, 0.946, -0.572), Vector3(-0.260, 0.945, -0.50), Vector3(-0.360, 0.912, -0.30), Vector3(-0.392, 0.904, -0.24), Vector3(-0.428, 0.902, -0.12), Vector3(-0.462, 0.894, 0.06)]), [0.038, 0.058, 0.054, 0.041, 0.040, 0.041, 0.026], 14, true)
 	k.push(Transform3D(Basis(Vector3.UP, PI + 0.20), Vector3(-0.486, 0.870, 0.215)))
 	_hand(k, -1.0, "skin", "skin")
 	k.pop()
@@ -578,16 +580,16 @@ static func _watchers(k: Kit, z: Node3D) -> void:
 ## table reached them; the machines and the shelf of faces have their own, and it is little
 static func _light(z: Node3D) -> void:
 	var w := Color(0.93, 0.98, 1.0)
-	z.call("spot", C + Vector3(0, H - 5.1, 0), C, w, 13.0, 14.0, 21.5, {"shadow": true, "size": 0.35, "fog": 3.2, "att": 0.55, "name": "Theatre", "edge": 0.30})
-	z.call("spot", C + Vector3(0, H - 5.1, 0), C, w, 1.9, 19.0, 74.0, {"shadow": true, "size": 0.8, "fog": 0.35, "att": 0.6, "spec": 0.1, "name": "Spill", "edge": 0.8})      # (what passes the lamp's rim: it finds the ring's walls, with the arms' shadows on them)
+	z.call("spot", C + Vector3(0, H - 5.1, 0), C, w, 13.0, 14.0, 21.5, {"shadow": true, "size": 0.35, "bias": 0.06, "nbias": 2.4, "fog": 3.2, "att": 0.55, "name": "Theatre", "edge": 0.30})      # (the sheet hangs along its rays: with less bias it shades itself in contour lines)
+	z.call("spot", C + Vector3(0, H - 5.1, 0), C, w, 1.9, 19.0, 74.0, {"shadow": true, "size": 0.8, "blur": 2.6, "fog": 0.35, "att": 0.6, "spec": 0.1, "name": "Spill", "edge": 0.8})      # (what passes the lamp's rim: it finds the ring's walls, with the arms' shadows on them. So wide a cone has texels of 5 cm: hence the blur)
 	z.call("area", C + Vector3(0, -0.12, 0), Vector3.UP, 3.4, 3.4, w, 0.10, 3.2, {"spec": 0.0, "fog": 0.0, "name": "FromTheSteps"})
 	z.call("spot", Vector3(0, 3.55, -4.3), Vector3(0, 0.0, -10.6), w, 2.4, 11.0, 24.0, {"shadow": true, "size": 0.25, "fog": 0.5, "att": 0.7, "spec": 0.05, "edge": 0.6, "name": "FromTheLock"})
 	for j in 6:
 		var a := deg_to_rad(30.0 + 60.0 * j)
 		var t := Transform3D(Basis(Vector3.UP, atan2(-cos(a), -sin(a))), C) * Transform3D(Basis.IDENTITY, Vector3(0, 0, -AP))
 		if j == WATCH:
-			z.call("area", t * Vector3(0, G + 0.86, 0.72), t.basis * Vector3(0, 0.50, -0.87), 10.4, 0.10, Color(0.90, 0.98, 0.96), 4.2, 2.1, {"fog": 0.0, "spec": 0.25, "name": "Twelve"})
-			z.call("area", t * Vector3(0, G + 0.10, -1.45), t.basis * Vector3(0, 0.72, -0.69), 10.8, 0.12, Color(0.62, 0.96, 0.88), 1.5, 4.0, {"fog": 0.0, "spec": 0.0, "name": "Behind"})
+			z.call("area", t * Vector3(0, G + 0.86, 0.72), t.basis * Vector3(0, 0.50, -0.87), 10.4, 0.10, Color(0.90, 0.98, 0.96), 6.4, 2.2, {"fog": 0.0, "spec": 0.25, "name": "Twelve"})
+			z.call("area", t * Vector3(0, G + 0.10, -1.45), t.basis * Vector3(0, 0.72, -0.69), 10.8, 0.12, Color(0.62, 0.96, 0.88), 1.6, 4.2, {"fog": 0.0, "spec": 0.0, "name": "Behind"})
 		elif j in [0, 2, 5]:
 			for x: float in [-3.6, 3.6]:
 				z.call("omni", t * Vector3(x, G + 2.05, -2.85), Color(1.0, 0.78, 0.50), 0.42, 5.0, {"att": 1.0, "fog": 0.2, "spec": 0.3})

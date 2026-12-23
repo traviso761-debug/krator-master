@@ -4,7 +4,7 @@ The Sanctum is the True Heirs' arcology at the middle of Fulcrum. Its interior w
 `kits/ancients/targets/sanctum/PLAN-INTERIORS.md` (2026-12-08, "a plan, nothing built"). This file says what an audit of that
 plan found, what was changed and why, and what now stands in `godot/sanctum.tscn`.
 
-**Built:** one continuous way through the building, from the forecourt to the roof garden: 15 zones, 46 rooms, one worked
+**Built:** one continuous way through the building, from the forecourt to the roof garden: 15 zones, 50 rooms, one worked
 example of each of the source plan's seven grammars. **Not built:** the rest of its 9.7 M m2 (the Ministries, the Seals, the
 Conclave, the Works' plant halls, twenty-nine of the thirty houses).
 
@@ -48,8 +48,37 @@ The arithmetic is `python3 godot/sanctum/tools/audit_plan.py` (under a second, r
 | 16 | The Undercroft is machines only, reached by seam cores | True of the Heirs; the way in from the Paper Floor crosses it | A causeway over the cistern; the plant stands in the water on both sides. Water steps, the wardens' punt, and a servitors' boat that goes round with a lamp |
 | 17 | The roof garden | Five neighbouring wells and a notch in the star's edge take much of it | A belvedere deck bridges the notch; the mirrors stand only opposite the sun, in two tiers |
 
+| 18 | A line of white stone from the road to the Hall's door | It stopped at a door | It is the State's own way, never stepped on, and goes on: across the Hall as a runner nobody uses beside a worn track everybody does, through the Register, and out over the roof's north parapet, where it ends above the clouds |
+
 Checked in the running scene as well: `Plan.audit()` (no room in the star's wall, no two in one volume, every way at least 0.9 by
-2.1 m, every room reached and every one left again) finds no fault in 46 rooms and 51 links.
+2.1 m, every room reached and every one left again, and at least 0.6 m of solid behind every niche) finds no fault in 50 rooms and
+54 links.
+
+### What a fresh eye found in the plan, and the second draft
+
+A second agent, given the brief and the laws and 65 pictures but none of the notes above, marked the first draft. Its verdict: "as a
+story told in space it works; as a building it does not work yet". These are its findings about the layout and what became of each.
+
+| Found | Done |
+|---|---|
+| **The giant has no cause.** A figure of a metre stood behind the screen, and nothing said how it came to be eighteen metres tall | One bare arc lamp at the figure's feet, the figure as flat as a shadow puppet, the light's own wedge on the floor and up the wall. Whoever walks between lamp and stone is eighteen metres tall as well. (The critic proposed a lens. A lens would explain it to a physicist; a lamp explains it to everyone) |
+| **Two rooms stand in one another**: the Gallery's niches came out in the Unrobing | The Gallery's last bays on that side are blank and uncut; niches and alcoves are now part of the plan as data, and the audit counts them |
+| **The light does not go straight, and the living do not turn** | The ray was drawn first. Three shafts lined with gilt lie on one slope of 28.7 degrees, from the last window to the carver's chair. The doors are gone from that line: at each wall one leaves by a corner, goes through a dark lobby with a bend in it, and comes in by another corner |
+| **420 m in one straight line on one level** | The Undercroft lies under something now: one comes in 3 m up on a landing with a prow, sees all of it on the axis, goes down a flight along the wall and has to walk back. The Cut climbs the 3 m again, without a step |
+| **Two empty courts before the first room** | The queue begins at the road. Eighty-four places on one worn line, in families and knots, with mats, bundles, a rack and a tea stand; the visitor joins it and has it for company as far as the screen |
+| **The way on is not shown, twice** | In the Hall the aisle's last door is ajar, a bar of lamplight lies across the dark floor, and an usher goes in there, or comes out nine minutes later: through one or the other of the two doors every eleven minutes of the building's day (43 times in the eight hours counted), which is every 35 seconds of a visitor's. In the Forum the lift is a lit cage two storeys high at the end of a green line |
+| **The Refuge is an empty white box** | One operating lamp over one patient, a dark ring, twelve white faces in a row at the window above, and a wall with hands on it. Nearly all the Ancient strips are dead |
+| **The Throat is 450 treads and three events** | Fifteen flights of 30, a landing after each, and one thing on every landing |
+| **The Gallery keeps one beat for 79 m** | A crossing at the thirteenth bay, 12 m wide and 14 m high, with one figure who has her back to everybody; the floors beyond it uncut, waiting. One lamp in ten, and eight that follow the visitor |
+| **The held suite is the kept one in a mirror** | Pegs and no masks; the two leaves at the far end tied shut with a line of light under them; a bed that has been stripped, a mattress rolled up |
+| **The bedchamber is not a bedchamber** | A bed of state on two steps under a crown, opposite a lit court; a lobby with leaves across the servitors' passage. And, on no drawing the State has, a cell 2.4 m wide behind a panel: an iron bed, still warm |
+| **The Forum's galleries have a wall for a rail** | An open rail whose bars turn to make the pattern |
+
+Two of its findings (no floor edge in the Long Quiet, a lid on the well) had been cured while it was reading.
+
+Added by the second draft, asked for by nobody: the workshop on the near side, where somebody makes the giant's hands; the gardeners'
+tea room on the roof, with a petition under its teapot that was answered on a window seat ninety metres below; a servant's cupboard with
+its lamp lit at the end of the passage; the seed drawers of the Hanging Farms, one of them open.
 
 ## 3. The way through
 
@@ -57,23 +86,25 @@ The drawing `docs/00_route.jpg` is this table to scale.
 
 | | Zone | Light | What one meets there |
 |---|---|---|---|
-| I | The South Gate | 08:40, cloud; the sun behind the building; onyx lit from inside | The star stands in a cloud whose top one will walk out over later. A nave of lamp masts; a gate 14 m wide with walls of lit onyx |
-| II | The Hall of Petitions | amber, from one screen | A queue down the middle of a black floor; a pneumatic stand at every pier; a giant's shadow that nods. **Fill in a petition** |
-| | its near side | bare lamps, a counterweight | the giant is wood; the visitor's shadow is on the screen if they stand by the lamp |
-| III | The Register | green shades and brass | Clerks round a talking head; 4,511 tags on a wall for petitions not answered, the last one the visitor's |
-| IV | The Undercroft | black water, lamps along it, one cold shaft | 26 m high, piers of 5 m; the great main; a ride in a lamp boat |
-| | the Cut | | 2.2 m wide between the podium and the stalk |
-| V | The Throat | a drop of daylight at the top | 90 m, walked: the eye, the robing, the visor. The robing gives a petitioner's mask |
+| I | The South Gate | 08:40, cloud; the sun behind the building; onyx lit from inside | The star stands in a cloud whose top one will walk out over later. A white stripe down the middle of the road that nobody steps on; bales, bundles and a tea urn of people who have waited; a gate 14 m wide with walls of lit onyx |
+| II | The Hall of Petitions | amber, from one screen | A queue down the middle of a black floor; a pneumatic stand at every pier; a giant's shadow that nods. **Fill in a petition, and give it up** |
+| | its near side | a bare arc lamp, a white line under the door | how it is done: a lamp, a flat wooden figure, a bow that one may work oneself; the visitor's own shadow beside it. The workshop with its nine pairs of hands; the porters' room |
+| III | The Register | green shades and brass | 41 clerks round a talking head; 4,511 tags on a wall for petitions not answered, the last one the visitor's. An usher comes through with a tube every half a minute or so and goes back with one |
+| IV | The Undercroft | black water, lamps along it, one cold shaft | one comes in three metres up and goes down to the water. 26 m high, piers of 5 m; the great main with a closed-eyed face over it; a ride in a lamp boat |
+| | the Cut | | 2.2 m wide between the podium and the stalk, so that what comes next is high |
+| V | The Throat | a drop of daylight at the top | 90 m, walked, with a landing for each thing taken from one: the eyes lowered, the robing (a petitioner's mask, or none), the visor. A trunk car for those who will not walk |
 | VI | The Roll | 5,000 names as a wall of small lamps | about 1,500 are lit: those at home. One changes while one watches |
-| VII | The Forum | the Sunfall, 2,500 lx and moving | the first full daylight since the gate. Tea, benches, six shops (the mask maker's among them), a lift with seven stops |
-| VIII | The Refuge | white, cold | a theatre: a chair under a rig, a gallery to look on from |
-| IX | A Gold House | 10:00, the seam's sun through 28 m of glass | the shared solar: trees, a fountain, five storeys of balconies, forty-two doors of which nine are lit |
-| X | A Gold Suite, kept | shafts from lancets behind onyx | antechamber, audience room, heads, visors, library: nobody is at home, tea is hot |
-| | the one beside it, held | slits of cold light, one lamp | the same rooms under sheets. **Ring**: the steward wakes and the suite with it |
-| XI | The Ancestors' Gallery | one lamp in ten | 79 m long; walking past, one is lit to the next |
-| XII | The Hall of Last Light | noon | the last window; the Unrobing, the Carving Room, the Chamber |
-| XIII | The Long Quiet | an onyx ceiling with no window behind it | someone breathing. The petition from II is here, in a tube nobody opened |
-| XIV | The Lantern | noon, 40,000 lx | the mirrors, the glass, the other five wells, and the tops of the clouds one walked in under |
+| VII | The Forum | the Sunfall, 2,500 lx and moving | the first full daylight since the gate. A water clock, a hanging lantern, a green line of beds, tea, four shops one can look into, six more; a lift with seven stops |
+| | the Hanging Farms, at its foot | what is left of the Sunfall | six walls of beds on six kinds of works: tanks, mushroom racks, drying lofts, a wall of seed drawers. One drawer is open, and has no label |
+| VIII | The Refuge | one white lamp | a theatre: a man in a chair under a rig of six arms, two of them at work; twelve who watch from behind glass and are not named; a gallery from which one looks on, too |
+| IX | A Gold House | 10:00, the seam's sun through 28 m of glass | the shared solar: trees, a rill, a fountain, five storeys of balconies, forty-two doors of which nine are lit; a gold face on onyx, seen from the window |
+| X | A Gold Suite, kept | shafts from lancets, a lamp behind onyx | 24 pegs, 23 faces; a giant on the screen, and behind it an empty robe on a chair; the family's heads; a visor for every birthday; a library whose upper shelves nobody has opened; a bedchamber under gold stars |
+| | behind its panelling | a tin shade; a door ajar | the servitors' passage, the lamp room, and the cell of the one person who lives here, with two books read to pieces |
+| | the one beside it, held | slits of cold light, one lamp | the same rooms under sheets, the pegs empty. **Ring**: the steward wakes and the suite with it. One door stays tied |
+| XI | The Ancestors' Gallery | one lamp in ten | 79 m long; walking past, one is lit to the next. Half way a crossing under a round eye. The last bays are uncut |
+| XII | The Hall of Last Light | noon | the last window, and one ray that goes from it through three doors to a stone (section 2); the Unrobing, the Carving Room, the Chamber |
+| XIII | The Long Quiet | an onyx ceiling with no window behind it | someone breathing. The petition from II is here, in a tube nobody opened. The way out passes through the proxy's room and a mask one may put on |
+| XIV | The Lantern | noon, 40,000 lx | a wheel that turns the mirrors away from the square 210 m below; hedges, a tea garden and the gardeners' room, where one petition is answered; the tops of the clouds one walked in under. The white stripe from the gate ends at the north parapet, where a face looks out |
 
 ## 4. The rooms
 
@@ -92,8 +123,8 @@ From the same data the scene is built on (`sn_plan.gd`; `tools/draw_plan.py room
 | The Near Side's Store | II The Hall of Petitions | 0.5 m | 55 m2 | 5 m | kept |
 | The Register | III The Register | 0.5 m | 1,080 m2 | 14 m | kept |
 | The Paper Gate | III The Register | 0.5 m | 80 m2 | 5 m | kept |
-| The Undercroft | IV The Undercroft | 0.5 m | 8,372 m2 | 26 m | machine |
-| The Cut | IV The Undercroft | 0.5 m | 172 m2 | 7 m | kept |
+| The Undercroft | IV The Undercroft | -2.5 m | 8,372 m2 | 26 m | machine |
+| The Cut | IV The Undercroft | -2.5 m | 172 m2 | 10 m | kept |
 | The Throat | V The Throat | 0.5 m | 1,121 m2 | 90 m | kept |
 | The Trunk's Lobby | VI The Roll | 135.0 m | 36 m2 | 10 m | kept |
 | The Roll | VI The Roll | 135.0 m | 707 m2 | 10 m | kept |
@@ -109,27 +140,31 @@ From the same data the scene is built on (`sn_plan.gd`; `tools/draw_plan.py room
 | The Gallery of Heads | X A Gold Suite, Kept | 255.0 m | 46 m2 | 6 m | kept |
 | The Visor Room | X A Gold Suite, Kept | 255.0 m | 55 m2 | 8 m | kept |
 | The Library | X A Gold Suite, Kept | 255.0 m | 115 m2 | 9 m | kept |
+| The Room That Is Used | X A Gold Suite, Kept | 255.0 m | 7 m2 | 2.5 m | kept |
 | The Servitors' Passage | X A Gold Suite, Kept | 255.0 m | 81 m2 | 2.5 m | machine |
 | The Bedchamber | X A Gold Suite, Kept | 255.0 m | 96 m2 | 5 m | kept |
 | The Proxies' Antechamber | X A Gold Suite, Held | 255.0 m | 75 m2 | 9 m | held |
 | The Audience Room | X A Gold Suite, Held | 255.0 m | 160 m2 | 14 m | held |
-| The Gallery of Heads | X A Gold Suite, Held | 255.0 m | 46 m2 | 6 m | held |
-| The Visor Room | X A Gold Suite, Held | 255.0 m | 55 m2 | 8 m | held |
-| The Library | X A Gold Suite, Held | 255.0 m | 115 m2 | 9 m | held |
-| The Servitors' Passage | X A Gold Suite, Held | 255.0 m | 81 m2 | 2.5 m | machine |
+| The Servitors' Passage | X A Gold Suite, Held | 255.0 m | 29 m2 | 2.5 m | machine |
 | The Bedchamber | X A Gold Suite, Held | 255.0 m | 96 m2 | 5 m | held |
-| The Ancestors' Gallery | XI The Ancestors' Gallery | 285.0 m | 630 m2 | 10 m | kept |
+| The Ancestors' Gallery | XI The Ancestors' Gallery | 285.0 m | 267 m2 | 10 m | kept |
+| The One in the Way | XI The Ancestors' Gallery | 285.0 m | 136 m2 | 14 m | kept |
+| The Gallery, Not Yet Filled | XI The Ancestors' Gallery | 285.0 m | 267 m2 | 10 m | kept |
 | The Hall of Last Light | XII The Hall of Last Light | 285.0 m | 363 m2 | 28 m | kept |
-| The Unrobing | XII The Hall of Last Light | 285.0 m | 127 m2 | 15 m | kept |
+| The Unrobing | XII The Hall of Last Light | 285.0 m | 106 m2 | 15 m | kept |
 | The Carving Room | XII The Hall of Last Light | 285.0 m | 100 m2 | 8 m | kept |
+| The First Turn | XII The Hall of Last Light | 285.0 m | 34 m2 | 4.6 m | kept |
+| The Second Turn | XII The Hall of Last Light | 285.0 m | 21 m2 | 4.2 m | kept |
+| The Third Turn | XII The Hall of Last Light | 285.0 m | 32 m2 | 3.8 m | kept |
 | The Chamber of Withdrawal | XII The Hall of Last Light | 285.0 m | 44 m2 | 4.6 m | kept |
 | The Chamber of Withdrawal, Arrived | XIII The Long Quiet | 315.0 m | 44 m2 | 4.6 m | kept |
 | The Withdrawn's Room | XIII The Long Quiet | 315.0 m | 90 m2 | 4.8 m | kept |
 | The Proxy's Room | XIII The Long Quiet | 315.0 m | 65 m2 | 4.6 m | kept |
 | The Long Quiet | XIII The Long Quiet | 315.0 m | 152 m2 | 5.4 m | kept |
 | The Lantern | XIV The Lantern | 345.0 m | 14,340 m2 | 60 m | kept |
+| The End of the White Way | XIV The Lantern | 345.0 m | 35 m2 | 40 m | kept |
 
-46 rooms; 30,170 m2 of floor under a roof (the forecourt, the garden and the well's own shaft left out).
+50 rooms; 30,051 m2 of floor under a roof (the forecourt, the garden and the well's own shaft left out).
 <!-- /rooms -->
 
 ## 5. The drawings
@@ -159,3 +194,10 @@ The source plan's ten forks stand. This build adds:
 4. **The Trunk's car** for whoever has climbed the Throat once: a kindness to players that the building would not offer.
 5. **Outside the gate** the forecourt ends at the Forbidden City's court (`kits/forbidden-city/PLAN.md`), drawn here only as roofs
    in the cloud.
+6. **The pinnacle over the north face is left out.** The exterior (`kits/ancients/targets/sanctum/8ar3-sanctum-draw.js`) has six on the
+   upper terrace, and the northern one stands exactly between the noon sun and the last window. Either that face goes without, as here, or
+   the last window moves up a tier. The exterior has not been changed.
+7. **Who works here** (*proposed*, all of it): the joiner who cuts the giant's hands, nine pairs of them; the one person who sleeps behind the
+   panelling of an empty suite; the gardeners who answered a petition because they were the only ones who read it.
+8. **The Twelve** watch from behind glass at the Refuge as they do everywhere, unnamed. That they were once twelve patients is said by the
+   building's own text and by nothing in the lore.

@@ -50,9 +50,10 @@ static func materials(mats: Object) -> void:
 	for q: Array in [["onyx.kback", 0.7], ["onyx.hback", 0.7]]:
 		mats.call("add", q[0], {"s": "sn_onyx", "lib": "stone.onyx", "size": Vector2(7.0, 8.4), "slab": Vector2(1.4, 1.4), "tile": 3.0, "figure": 1, "fig_h": 7.4, "front": 1.0, "skin": 0.90, "energy": q[1], "dark": 0.12,
 			"lamp": Vector4(0.0, 2.6, 4.6, 1.0), "thick": 1.4, "gi": Color(0.6, 0.36, 0.14), "emit": Color(1.0, 0.58, 0.24), "e": 0.4, "lit": 1.0})
-	for q: Array in [["alab.kept", 0.62], ["alab.held", 0.62]]:
-		mats.call("add", q[0], {"s": "sn_onyx", "lib": "stone.alabaster", "size": Vector2(3.4, 5.0), "slab": Vector2(0.85, 1.0), "tile": 2.0, "energy": q[1], "dark": 0.45,
-			"lamp": Vector4(0.0, 1.6, 3.2, 0.9), "glow": Vector3(1.0, 0.87, 0.68), "thick": 1.0, "gi": Color(0.7, 0.6, 0.45), "emit": Color(1.0, 0.72, 0.42), "e": 0.5, "lit": 1.0})
+	# (one lamp behind each, at the height of the visors before it: a pool of light in the stone and dusk at its corners. Lit evenly it was a white card)
+	for q: Array in [["alab.kept", 0.46], ["alab.held", 0.46]]:
+		mats.call("add", q[0], {"s": "sn_onyx", "lib": "stone.alabaster", "size": Vector2(3.4, 5.0), "slab": Vector2(0.85, 1.0), "tile": 2.0, "energy": q[1], "dark": 0.17,
+			"lamp": Vector4(0.0, 1.35, 2.1, 1.15), "glow": Vector3(1.0, 0.82, 0.58), "thick": 1.25, "gi": Color(0.7, 0.6, 0.45), "emit": Color(1.0, 0.72, 0.42), "e": 0.5, "lit": 1.0})
 	for q: Array in [["ony.nk", 0.55], ["ony.nh", 0.55]]:       # what is behind a head in its niche
 		mats.call("add", q[0], {"s": "sn_onyx", "lib": "stone.onyx", "size": Vector2(1.25, 1.75), "slab": Vector2(1.25, 0.875), "tile": 1.7, "energy": q[1], "dark": 0.05,
 			"lamp": Vector4(0.0, 0.70, 0.95, 1.0), "thick": 0.8, "gi": Color(0.6, 0.36, 0.14), "emit": Color(1.0, 0.60, 0.26), "e": 0.22, "lit": 1.0})
@@ -225,7 +226,8 @@ static func _ante(c: Dictionary) -> void:
 	_wall(c, "wood", HX, 0.0, -7.5, TW, 0.0, 9.0, [_op(LANCETS[0], 0.0)], {"orders": 2, "od": 0.14, "os": 0.18, "revkey": "cream", "sillkey": "cal"})
 	_wall(c, "wood", -HX, 0.0, -7.5, 1.3, 0.0, 9.0, [{"s": 1.25, "w": 1.0, "y": 0.0, "h": 2.3, "nosill": true}, {"s": 3.95, "w": 3.5, "y": 1.15, "h": 2.75, "head": "step", "n": 2, "rise": 0.4, "fill": "velv.dust" if c["held"] else "velv", "fill_d": 0.30, "metres": true, "shut": true},
 		{"s": 6.72, "w": 1.15, "y": 0.0, "h": 2.75, "head": "step", "n": 3, "rise": 0.45, "fill": "obs", "fill_d": 1.05, "metres": true, "nosill": true}], {"orders": 1, "od": 0.05, "os": 0.10, "revkey": "gilt", "sillkey": "brz"})
-	k.quad("f.black", Vector3(-m * 6.1, 0.004, -7.3), Vector3(-m * 5.0, 0.004, -7.3), Vector3(-m * 5.0, 0.004, -6.1), Vector3(-m * 6.1, 0.004, -6.1), Vector3.UP)
+	k.flat("f.black", _rect(c, -6.32, -1.90, -HX, -0.60), 0.0)      # (a floor goes on through every wall there is a way through: find_holes.gd)
+	k.quad("f.black", Vector3(-m * 6.1, 0.0, -7.3), Vector3(-m * 5.0, 0.0, -7.3), Vector3(-m * 5.0, 0.0, -6.1), Vector3(-m * 6.1, 0.0, -6.1), Vector3.UP)
 	# twenty-four pegs, twenty-three of the same face. In the held suite there is not one: they have gone out to look for whoever it is
 	# the face of, and in the dust on the velvet each has left the shape of it
 	for r in 3:
@@ -725,6 +727,8 @@ static func _library(c: Dictionary) -> void:
 	k.bx("rug", -2.3, 0.0, -56.6, 2.3, 0.018, -48.9, 0.0, "b")
 	k.wall("wood", Vector2(-HX, za), Vector2(HX, za), 0.71, 0.0, 8.2, [{"s": 5.0, "w": 2.4, "y": 0.0, "h": 4.4}], {"at": Vector2(0, -52), "orders": 2, "od": 0.10, "os": 0.15, "revkey": "wood", "sillkey": "brz"})
 	k.wall("wood", Vector2(-HX, zb), Vector2(HX, zb), 1.6, 0.0, 8.2, [{"s": 5.0, "w": 2.7, "y": 0.0, "h": 6.6, "head": "step", "n": 4, "rise": 1.3, "fill": "neph", "fill_d": 1.35, "metres": true, "nosill": true}], {"at": Vector2(0, -52), "orders": 3, "od": 0.13, "os": 0.17, "revkey": "gilt", "sillkey": "brz"})
+	k.flat("blk", Plan.rect(-1.90, zb - 1.50, 1.90, zb), 0.0)      # (the floor goes on into the niche: either side of the plinth one saw the sky)
+	k.flat("f.pale", _rect(c, -6.32, -48.60, -HX, -47.40), 0.0)
 	var lo: Array = []
 	for j in [5, 6, 7]:
 		lo.append(_op(LANCETS[j], za))
@@ -1219,7 +1223,7 @@ static func _cell(c: Dictionary) -> void:
 	k.wall("pnl", Vector2(x0, za), Vector2(x0, zb), 0.15, 0.0, h, [], {"at": mid})
 	k.wall("pnl", Vector2(x1, za), Vector2(x1, zb), 0.15, 0.0, h, [], {"at": mid})
 	k.wall("pnl", Vector2(x1, zb), Vector2(x0, zb), 0.10, 0.0, h, [{"s": JIB - x1, "w": 0.94, "y": 0.0, "h": 2.42, "nosill": true}], {"at": mid, "revkey": "pnl", "solid": false})
-	k.sweep("wood", Plan.rect(x1, zb, x0, za), PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.014, 0.0), Vector2(0.014, 0.09), Vector2(0.0, 0.10)]), 0.0, {"closed": true})
+	k.sweep("wood", PackedVector2Array([Vector2(JIB - 0.47, zb), Vector2(x1, zb), Vector2(x1, za), Vector2(x0, za), Vector2(x0, zb), Vector2(JIB + 0.47, zb)]), PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.014, 0.0), Vector2(0.014, 0.09), Vector2(0.0, 0.10)]), 0.0, {"at": mid})
 	z.call("prop", "ancients_med_bed", Vector3(-15.86, 0, -9.88), -PI * 0.5)
 	# at its head a shelf within reach: a cup, two books that have been read
 	k.bx("wood", x0 - 0.24, 1.02, -11.22, x0, 1.045, -10.50, 0.004, "e")
@@ -1353,12 +1357,14 @@ static func _lobby(c: Dictionary) -> void:
 	var dz := -20.5
 	var h := 3.0
 	k.flat("f.black", _rect(c, -8.75, dz - 0.8, -4.95, dz + 0.8), 0.009)      # (over the two sills)
+	k.flat("f.black", _rect(c, -5.36, dz - 1.2, -5.0, dz + 1.2), 0.0)
 	k.flat("wood", _rect(c, -8.05, dz - 0.8, -6.25, dz + 0.8), h, false)
 	_b(c, _g(c, 5) if c["held"] else "g.warm", -7.42, h - 0.02, dz - 0.27, -6.88, h - 0.004, dz + 0.27, 0.0, "t")
 	for s: float in [-1.0, 1.0]:
 		var through: bool = s > 0.0 or not c["held"]
 		k.wall("wood", Vector2(-6.25 * m, dz + s * 0.8), Vector2(-8.05 * m, dz + s * 0.8), 0.15, 0.0, h, [{"s": 0.75, "w": 1.0, "y": 0.0, "h": 2.2, "nosill": true}] if through else [], {"at": Vector2(-7.0 * m, dz), "revkey": "wood", "back": true, "backkey": "ancd"})
 		if through:
+			k.flat("ancd", _rect(c, -7.55, dz + s * 0.60, -6.45, dz + s * 0.96), 0.0)      # (it runs on under the lobby's own floor, which lies a finger higher)
 			k.push(k.at(Vector3(-7.0 * m, 2.2, dz + s * 0.86), 0.0))
 			Parts.curtain(k, "blkc", 1.02, 2.18, 4, 0.035, s)
 			k.pop()
@@ -1392,6 +1398,7 @@ static func _passage(c: Dictionary) -> void:
 		if seg[0] != za:
 			for q in 3:
 				ops2.append({"s": 6.5 + 2.3 * q, "w": 1.3, "y": 0.0, "h": 2.2, "fill": "anc", "fill_d": 0.95, "metres": true, "nosill": true})
+				k.flat("anc", _rect(c, x1 - 0.96, float(seg[0]) - 6.5 - 2.3 * q - 0.65, x1, float(seg[0]) - 6.5 - 2.3 * q + 0.65), 0.002)
 		_wall(c, "ancd", x1, seg[0], seg[1], 1.0, 0.0, h, ops2, {"in": -7.0, "revkey": "anc"})
 		# pipes in two rows, a tube for the letters, ribs every 2.4 m, and one strip that still burns
 		for q: Array in [[0.10, 2.36, 0.045, "brzb"], [0.21, 2.38, 0.030, "brass"], [0.30, 2.40, 0.022, "verd"]]:
@@ -1463,7 +1470,7 @@ static func _lamp_room(c: Dictionary, x1: float, x0: float, h: float, zb: float)
 	k.pop()
 	k.sol_box(minf(a * m, -6.84 * m), 0.0, zb, maxf(a * m, -6.84 * m), y, zb + 0.70)
 	k.put(Parts.bowl(k, 0.24, 0.10), k.at(Vector3(-7.0 * m, h - 0.02, zb - 0.34)))
-	z.call("omni", Vector3(-7.0 * m, h - 0.46, zb - 0.30), Color(1.0, 0.82, 0.56), 1.5, 6.5, {"att": 1.0, "fog": 0.5, "spec": 0.15, "shadow": true, "size": 0.05})
+	z.call("omni", Vector3(-7.0 * m, h - 0.46, zb - 0.30), Color(1.0, 0.82, 0.56), 1.5, 6.5, {"att": 1.0, "fog": 0.5, "spec": 0.15, "shadow": true, "cube": true, "size": 0.05})
 
 
 ## the windows of the rooms one can come to
@@ -1544,7 +1551,7 @@ static func _light(c: Dictionary) -> void:
 	_lit(c, z.call("spot", Vector3(0, 7.9, -4.6), Vector3(0, 2.0, -7.5), Color(1.0, 0.82, 0.56), 5.0, 9.0, 21.0, {"shadow": true, "fog": 0.2, "spec": 0.8, "att": 0.7, "edge": 0.9, "size": 0.06, "name": "OnDoor"}), -3.5)
 	# the audience room: the lit stone in front, the bare lamp behind it
 	_lit(c, z.call("area", Vector3(0, 3.6, SCREEN + 0.10), Vector3(0, 0, 1), 6.0, 5.5, Color(1.0, 0.64, 0.33), 0.16, 14.0, {"fog": 0.7, "spec": 0.3}), -15.0)
-	_lit(c, z.call("spot", Vector3(0, 0.10, GIANT_Z - 1.15), Vector3(0, 0.10 + 0.574, GIANT_Z - 1.15 + 0.819), Color(1.0, 0.78, 0.50), 5.5, 15.0, 74.0, {"att": 0.5, "edge": 0.3, "fog": 1.2, "spec": 0.0, "shadow": true, "size": 0.015, "blur": 0.6, "name": "BareLamp"}), -17.0)
+	_lit(c, z.call("spot", Vector3(0, 0.10, GIANT_Z - 1.15), Vector3(0, 0.10 + 0.574, GIANT_Z - 1.15 + 0.819), Color(1.0, 0.78, 0.50), 5.5, 15.0, 74.0, {"att": 0.5, "edge": 0.3, "fog": 1.2, "spec": 0.0, "shadow": true, "size": 0.015, "blur": 1.3, "name": "BareLamp"}), -17.0)
 	_lit(c, z.call("area", Vector3(0, 3.8, SCREEN - 0.12), Vector3(0, 0, -1), 6.0, 5.5, Color(1.0, 0.78, 0.54), 0.13, 12.0, {"fog": 0.2, "spec": 0.12}), -17.0)
 	for zz: float in [-12.4, -20.6]:
 		_lit(c, z.call("omni", Vector3(0, 8.4, zz), warm, 0.8, 9.6, {"att": 1.0, "fog": 0.4, "spec": 0.0}), zz)      # (no lamp hangs there, so the lit stone has none to show)
@@ -1730,9 +1737,14 @@ static func _held(c: Dictionary) -> void:
 		if float(st["t"]) > span + 14.0:
 			Servant.look(z, c["steward"], dt)
 			return
-		st["t"] = float(st["t"]) + dt
+		var was: float = st["t"]
+		st["t"] = was + dt
 		var t: float = st["t"]
 		air.call(smoothstep(3.0, span + 2.0, t))
+		# the black floor showed the sleeping room; as the light goes down the suite it is made to look again
+		for at_t: float in [5.0, 8.0, 11.0, 14.0, 18.0, 24.0, span + 13.9]:
+			if was < at_t and t >= at_t:
+				z.call("look_again")
 		for w: Array in c["wake"]:
 			var k: float = ease_.call(w[1], 2.6, t - 1.6)
 			(w[0] as Light3D).light_energy = float((w[0] as Light3D).get_meta("e")) * k

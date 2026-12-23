@@ -1,8 +1,8 @@
 # The Sanctum, inside (Godot)
 
 The interior of Fulcrum's central arcology, the True Heirs' house, as one walk: from the forecourt under the clouds to the roof
-garden over them. 15 zones, 46 rooms, 374 residents who live there by the sim layer's rules. `PLAN.md` says what it is and why;
-`NOTES.md` says how it was made; the skill `.claude/skills/grand-interiors` turns that into a method for the next one.
+garden over them. 15 zones, 50 rooms, 101 things to do, 465 residents who live there by the sim layer's rules. `PLAN.md` says what it is and why;
+`NOTES.md` says how it was made; `DELTA.md` what a critic thought of it, before and after; the skill `.claude/skills/grand-interiors` turns that into a method for the next one.
 
 Its plan was `kits/ancients/targets/sanctum/PLAN-INTERIORS.md`; its outside is that folder's build. **Names, rites and numbers are
 proposals**; nothing here is in `LORE.md`.
@@ -39,13 +39,17 @@ game's character pieces where `data/characters/pieces/` is installed, and plain 
 | `../sanctum.gd`, `.tscn` | the host: zones shown and hidden, air, figures, prompts, batch shots, drawings |
 | `sn_plan.gd` | the plan as data: zones, frames, rooms, ways, and its own audit |
 | `sn_kit.gd`, `sn_parts.gd`, `sn_mats.gd`, `shaders/` | the mason's kit, its repeated parts, the materials |
-| `sn_zone.gd`, `sn_light.gd` | a zone's lamps, bake, probes, doors, movers |
-| `sn_z_<zone>.gd` | the rooms themselves |
+| `sn_face.gd`, `sn_smooth.gd` | faces, modelled (never a skull, eyes always shut); rough low-poly statues made round at load, their edges kept |
+| `sn_zone.gd`, `sn_light.gd`, `sn_grade.gd` | a zone's lamps, bake, probes, doors, movers; the bake and its cache; the last colour table (no red) |
+| `sn_z_<zone>.gd`, `sn_forum.gd` | the rooms themselves; the Forum's shops, water clock, lantern and green line |
 | `sn_sim_plan.gd`, `sn_sim_layer.gd` | the residents' plan, and their sim on the shared town modules |
 | `sn_folk.gd`, `sn_person.gd`, `sn_servant.gd` | who one sees: the crowd near by, the robed figure, the steward |
 | `sn_audio.gd` | thirty sounds made at start-up; no recordings. `--fx-off=sn_sound` turns them off |
 | `tools/audit_plan.py` | the plan's arithmetic |
 | `tools/dump_plan.gd`, `tools/draw_plan.py` | the drawings in `docs/` |
+| `tools/dump_tris.gd`, `tools/coplanar.py` | finds faces that lie in one plane and would flicker (the skill's pitfalls.md says how to read it) |
+| `tools/find_holes.gd`, `tools/holes.py` | looks round from the middle of every room for places one sees out of the building through (same file) |
+| `tools/grade_preview.py` | tries the colour table on pictures already taken |
 | `tools/zone_template.gd` | a room to start from |
 
 ## The residents
@@ -65,6 +69,14 @@ $L --script res://tests/sanctum_sim_test.gd                       # the resident
 $L --script res://tests/sim/town_audit.gd -- --town=sanctum --days=2 --no-crowd --zones=none
 python3 godot/sanctum/tools/audit_plan.py
 ```
+
+## Switches
+
+Each look that costs something can be left out: `--fx-off=<name>[,<name>]`. `sn_calm` the glitter's damping, `sn_depth32` the lamps' 32 bits of
+shadow depth, `sn_soft` 24 samples in a soft shadow, `sn_own` the visitor's shadow, `sn_round` the statues' rounding, `sn_grade` the colour table,
+`sn_airs` a room's own air, `sn_grille` the openwork rails, `sn_sound` the sound. A picture batch (`--shot-batch=<file>.json`) takes a list of
+`{zone, eye, at, fov, out}` in world metres and may also `use` prompts, `run` for some seconds, stage a state (`do`) or wait `until` somebody
+comes by.
 
 ## Known limits
 

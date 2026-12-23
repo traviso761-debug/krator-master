@@ -1,7 +1,9 @@
 shader_type spatial;
 render_mode cull_back, diffuse_burley, specular_schlick_ggx;
 // THE ROLL: five thousand plates of alabaster in a bronze grid, a name of three signs cut in each. A lit one is at home; a dark one
-// is not, or is asleep; a barred one has withdrawn. Now and then, somewhere, one goes out and another comes on.
+// is not, or is asleep; a barred one has withdrawn. Now and then, somewhere, one goes out and another comes on. They hang by houses, four
+// wide and five high, and some houses are at home and some are not, as in any wall of windows at night. And in every bay there is one, at
+// the height of the eyes, that goes out when somebody comes near to read it.
 //   signs: an atlas of 8 x 8 Eternian signs (sn_mats.gd draws it from core/script/eternian-signs.json). UV in metres.
 uniform sampler2D signs : filter_linear_mipmap_anisotropic, repeat_disable;
 uniform sampler2D alb : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -11,8 +13,13 @@ uniform float gone_share = 0.07;
 uniform float energy = 0.92;
 uniform vec3 glow = vec3(1.0, 0.62, 0.29);
 uniform float seed = 0.0;
+varying vec3 wp;
 
 float h2(vec2 p) { vec3 q = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973)); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+
+void vertex() {
+	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+}
 
 void fragment() {
 	vec2 m = vec2(UV.x, -UV.y);
@@ -26,10 +33,13 @@ void fragment() {
 	float on = 1.0 - smoothstep(-w * 0.5, w * 0.5, d);
 	float a = h2(id), b = h2(id + 31.7), c = h2(id + 67.1);
 	float gone = step(a, gone_share);
-	float lit = step(b, lit_share);
+	float home = h2(floor(id / vec2(4.0, 5.0)) + 3.7);
+	float lit = step(b, lit_share * (0.14 + 2.5 * pow(home, 1.9)));
 	float rest = step(c, 0.012);                             // the few that change while one stands there
 	float per = 9.0 + 14.0 * h2(id + 5.5);
 	lit = mix(lit, step(h2(id + floor(TIME / per + c * 7.0) * 3.1), 0.5), rest) * (1.0 - gone);
+	float shy = step(h2(id + 12.3), 0.10) * step(abs(id.y - 4.0), 0.5) * (1.0 - gone);
+	lit = mix(lit, smoothstep(1.7, 2.5, distance(wp, CAMERA_POSITION_WORLD)), shy);
 	// the name: three signs in a row, and under it a line as long as the rank
 	vec2 s = vec2((p.x + hs.x * 0.86) / (hs.x * 1.72 / 3.0), 0.5 - (p.y - 0.018) / (hs.x * 1.72 / 3.0));
 	float n = floor(s.x);

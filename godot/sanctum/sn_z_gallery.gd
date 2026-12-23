@@ -250,8 +250,9 @@ static func _round(k: Kit, z: Node3D) -> void:
 		for s: float in [-1.0, 1.0]:
 			for e: Array in [[RZ0, -1.0], [RZ1, 1.0]]:
 				var x0 := s * (HW - 0.65 * (q + 1))
-				var zz: float = float(e[0]) + 0.01 * float(e[1])
-				k.quad("ash", Vector3(x0, 8.40 + 0.40 * q, zz), Vector3(s * HW, 8.40 + 0.40 * q, zz), Vector3(s * HW, 8.80 + 0.40 * q, zz), Vector3(x0, 8.80 + 0.40 * q, zz), Vector3(0, 0, e[1]))
+				var zz: float = e[0]
+				var yt := minf(8.80 + 0.40 * q, H - 0.05)      # (where the wall over the opening begins)
+				k.quad("ash", Vector3(x0, 8.40 + 0.40 * q, zz), Vector3(s * HW, 8.40 + 0.40 * q, zz), Vector3(s * HW, yt, zz), Vector3(x0, yt, zz), Vector3(0, 0, e[1]))
 	for j in 8:
 		k.prism("ash", Plan.ngon(8, 0.34, 22.5, p[j]), 0.0, top, {"top": false})
 		k.prism("blk", Plan.ngon(8, 0.44, 22.5, p[j]), 0.0, 0.432)
@@ -331,7 +332,8 @@ const LAMP := Vector2(1.32, 4.06)      # how far out from the wall a lamp hangs 
 
 static func _light(_k: Kit, z: Node3D) -> void:
 	var wh := Color(1.0, 0.90, 0.74)          # (paler than flame: a deeper amber goes red as it falls off, and nothing here is red)
-	var o := {"shadow": true, "att": 0.9, "edge": 0.7, "fog": 0.5, "spec": 0.6, "size": 0.05}
+	# (hardly any gloss: behind every head there is polished black, and it showed each lamp as a white egg)
+	var o := {"shadow": true, "att": 0.9, "edge": 0.7, "fog": 0.5, "spec": 0.08, "size": 0.05}
 	for i in N:
 		for s: float in [-1.0, 1.0]:
 			if not there(i) or (i >= FLAT and s < 0.0):
@@ -348,6 +350,9 @@ static func _light(_k: Kit, z: Node3D) -> void:
 	z.call("area", Vector3(0, 4.2, -L - 0.2), Vector3(0, -0.06, 1), 4.4, 7.6, Color(1.0, 0.95, 0.86), 0.45, 26.0, {"fog": 0.6, "spec": 0.06, "nogi": true})
 	# ... the ring over the one in the way (a pipe from a mirror on the roof)
 	z.call("area", Vector3(0, RH - 0.10, RC), Vector3.DOWN, 3.4, 3.4, Color(0.94, 0.97, 1.0), 1.5, 17.0, {"shadow": true, "fog": 0.9, "spec": 0.15, "name": "Eye"})
+	# (straight from above she had no face: a narrow lamp from the edge of the coffer, before her and high. One who comes from the well
+	# has it against him, and meets her outline first)
+	z.call("spot", Vector3(0, 9.6, RC - 5.2), Vector3(0, 3.6, RC), Color(0.98, 0.98, 1.0), 9.0, 13.0, 17.0, {"shadow": true, "fog": 0.5, "spec": 0.3, "att": 0.8, "edge": 0.6, "size": 0.05, "name": "OnHer"})
 	# ... and the well's, much less, at the near one
 	z.call("area", Vector3(0, 2.2, 0.35), Vector3(0, -0.1, -1), 4.6, 4.0, Color(0.72, 0.84, 1.0), 0.10, 12.0, {"fog": 0.8, "spec": 0.05})
 	var low: Array = []

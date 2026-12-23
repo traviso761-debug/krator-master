@@ -29,10 +29,68 @@ for a room of the same size, and scale by area.
 | Open sky as a panel | 130 x 90 m | 0.004 |
 | Sun through a window (spot, attenuation 0) | | 4 to 9.5 |
 | Lamp on a table or under a lantern (omni) | range 7 to 9 m | 0.9 to 2.0 |
+| Long lamp over a table, facing down | 0.28 x 1.9 m | 5.0 |
+| Cove behind a cornice, facing up at a pale ceiling | 10 x 0.10 m | 5 to 6 |
+| Line of light under a door | 2.3 x 0.03 m | 9.0 |
+| Skylight over a crossing 14 m high | 3.4 x 3.4 m | 1.5 |
+| Shop window, one at the top front of each box (omni) | range 3 m | 1.9 |
 
 **The bake sees plain colours, not shaders.** Each material needs a stand-in of its mean colour as drawn: the scan's linear mean, then
 whatever greying, tint and gain its shader applies, in that order. Print the list once and read it: a wood that is brown on the wall and
 orange in the list will turn the room orange, and it will look like a lamp's fault.
+
+## A lamp that stands for the sun
+
+A room cannot have a `DirectionalLight3D` of its own, so the sun in it is a `SpotLight3D` far out on the ray. Five things make it a sun:
+
+1. **It stands on the ray it is to throw**: `position = target + sun_direction * distance`. At any other place the light diverges from the
+   axis one has cut all the openings to.
+2. **The shadow map needs 32 bits of depth.** `get_viewport().positional_shadow_atlas_16_bits = false` (a 4096 atlas: 32 to 64 MB). With 16 bits
+   one step at 160 m is metres deep, and the wall the light goes past shades itself. Brightness up one wall that should be lit from 1.5 to 14 m,
+   every metre:
+
+   | | |
+   |---|---|
+   | 16 bits, range 240 | 93 85 93 95 94 95 95 **71 47 33 30** ... |
+   | 32 bits, range 240 | 93 85 93 95 95 95 96 98 93 98 97 96 97 79 83 76 |
+
+   Some ranges happen to work with 16 bits and some do not (400 to 1600 did, 165, 200 and 4000 did not): do not tune it, change the depth.
+3. **The cone is no wider than its windows.** One lamp gets at most 1024 x 1024 texels: at 150 m a half angle of 12.6 degrees is a disc 67 m wide,
+   65 mm a texel, and every shadow has stairs. Two narrow lamps beat one wide one.
+4. **`light_size` is the sun's own disc at that distance**, 0.0093 x distance: 1.4 m at 150 m. The edge of a shadow is then sharp at the sill and
+   soft across the room, as it should be.
+5. **24 samples a pixel for soft shadows** (`RenderingServer.positional_soft_shadow_filter_set_quality(SHADOW_QUALITY_SOFT_HIGH)`, and the
+   directional one). At the default 8 a penumbra is a halftone.
+
+## A bar of light through a door
+
+"This way" said without a sign. The door stands ajar, a lamp stands in the next room, and a bar of its light lies across the dark floor.
+
+- Length: lamp at height h, d behind an opening whose head is at y: the bar is d x y / (h - y) long. A lamp at 4.3 m, 3.7 m behind a head at 2.6 m,
+  gives six metres.
+- Width: the gap as the lamp sees it x (d + D) / d. The leaf that stands ajar is the one on the side away from the lamp.
+- **Polished black cannot show a light that lies on it.** Give the way a worn track of its own, a real grey, and the bar lands on that.
+- Somebody whose own errand goes through that door every minute or so says it better than the lamp does.
+
+## A shadow larger than the thing
+
+A figure a metre high thrown eighteen metres tall on a screen (the Sanctum's giant):
+
+- a pea-sized source at the height of the figure's **feet**, so that the shadow stands on the ground;
+- the figure **flat**, a relief a fifth as deep as it is wide: a round one throws a blot. Its face keeps its own depth, or seen from in front it is
+  a blank oval;
+- one outline shared by the model and the stone's shader. The shader draws the shadow on both faces of the stone; the figure's own shadow casting is off;
+- an area light as large as the lit stone, facing the room: the stone's glow alone lights nothing;
+- the visitor needs a shadow too, and it should fall on the same stone.
+
+## Glass, water, mirrors
+
+- **Coloured glass is what it does**: multiply what is behind it (`blend_mul`, unshaded, deeper at a glancing angle), never a tinted surface.
+- **A tall glass of water is a lens**: bend the ray twice and read the screen where it then points (`sn_column.gdshader`).
+- **A mirror computes its own reflection** when one must be able to trust it: the sky, the sun, the ground, as formulas (`sn_mirror.gdshader`). A probe
+  shows the wrong place. Then say nothing in a text that the mirror cannot show: one set for the sun cannot show the person below it.
+- **A shaft of light drawn as a tube comes up softly** out of what throws it over the first metres, or it starts with a hard polygon.
+- **A jet of water is drops**, each on its own parabola, lit by the room. One bright sheet is a glowing blob.
 
 ## Keep light in its room
 
@@ -51,7 +109,12 @@ one's window. People are on every layer. It allows about 18 zones; show only the
   (`VoxelGI.data.energy`) **and** the fog's share of it, or the walls stay lit by lamps that are off.
 - **A tower into cloud**: dome and fog in the same colour in the same colour space (`fog_light_color` is sRGB, a shader's uniform is
   linear: `.linear_to_srgb()`), and `fog_height_density` below 0, so that the fog grows with height.
-- **One day a year.** Write the sun's ray as a function of depth, `y(z)`, and cut every opening along the axis from it.
+- **One day a year.** Write the sun's ray as a function of depth, `y(z)`, and cut every opening along the axis from it. Then look what stands
+  outside on that line: a pinnacle of our own roof stood sixteen metres before the one window that mattered.
+- **One lamp in a dark room**, and everybody who watches stands in what little it gives. Entering should bring a wedge of the last room's light in.
+- **White falling to grey**, for a place of the dead: lamps slightly cool, the stone the same all the way, each room a third of the last one's light.
+- **A hanging lamp says whose room it is.** Five shapes, kept to: a stepped lantern in public halls, tin where somebody works, cloth where somebody
+  lives, alabaster for private state, a long green shade over a table.
 - **Mirrors**: normal = the bisector of the ways to the sun and to the target. Compute it; it will look designed because it is.
 
 ## Air, room by room

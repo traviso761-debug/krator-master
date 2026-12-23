@@ -600,11 +600,12 @@ static func _light(z: Node3D) -> void:
 static func lamps_at() -> Array:
 	var out: Array = []
 	for f: Dictionary in climb():
-		var a := float(f["a0"]) + DTH * FLIGHT * 0.5
+		# (on the pilaster nearest the middle of the flight: between two of them there is a sunk panel, and a lamp hung there stood off its wall)
+		var a := deg_to_rad(7.5 + 15.0 * roundf((rad_to_deg(float(f["a0"]) + DTH * FLIGHT * 0.5) - 7.5) / 15.0))
 		out.append([a, y_at(a)])
 	return out
 
 
 static func wall_lamps(k: Kit) -> void:
 	for q: Array in lamps_at():
-		k.put(Parts.sconce(k, "g.warm" if float(q[1]) < 46.0 else "g.white"), Kit.facing_in(q[0], float(q[1]) + 1.9, 18.62))
+		k.put(Parts.sconce(k, "g.warm" if float(q[1]) < 46.0 else "g.white"), Kit.facing_in(q[0], float(q[1]) + 1.9, (AP - 0.26) / cos(deg_to_rad(7.5)) - 0.003))

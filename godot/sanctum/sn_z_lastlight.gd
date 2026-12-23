@@ -147,7 +147,7 @@ static func _drum(k: Kit, z: Node3D) -> void:
 	# the floor: white, a black ring, the meridian, and the disc on which one turns
 	k.flat("f.pale", Plan.ngon(12, DR + 0.6, 15.0), 0.0)
 	k.sol_floor(Plan.ngon(12, DR + 1.6, 15.0), 0.0, 0.8)
-	k.band("blk", Plan.ngon(12, DR - 0.55, 15.0), Plan.ngon(12, DR - 1.35, 15.0), 0.004)
+	k.band("blk", Plan.ngon(12, DR - 0.55, 15.0), Plan.ngon(12, DR - 1.35, 15.0), 0.002)
 	k.band("brass", Plan.ngon(12, DR - 1.35, 15.0), Plan.ngon(12, DR - 1.41, 15.0), 0.005)
 	k.band("blk", Plan.ngon(72, 1.60), Plan.ngon(72, 1.12), 0.005)
 	k.band("brass", Plan.ngon(72, 1.66), Plan.ngon(72, 1.60), 0.006)
@@ -241,10 +241,13 @@ static func _drum(k: Kit, z: Node3D) -> void:
 static func _reed(k: Kit, key: String, x: float, y0: float, y1: float, r: float, zb: float) -> void:
 	var r0 := PackedVector3Array()
 	var r1 := PackedVector3Array()
+	# (a shallow reed: sixty degrees to each side and no more. A half round one ends in a flank that faces the window full on and is seen
+	# as a hair, and forty of them were forty broken white lines)
+	var rr := r / sin(PI / 3.0)
 	for j in 9:
-		var a := PI * j / 8.0
-		r0.append(Vector3(x - cos(a) * r, y0, zb + sin(a) * r))
-		r1.append(Vector3(x - cos(a) * r, y1, zb + sin(a) * r))
+		var a := deg_to_rad(-60.0 + 15.0 * j)
+		r0.append(Vector3(x + sin(a) * rr, y0, zb + (cos(a) - 0.5) * rr))
+		r1.append(Vector3(x + sin(a) * rr, y1, zb + (cos(a) - 0.5) * rr))
 	k.sheet(key, [r0, r1], false, 1.0)
 	var cap := PackedVector2Array()
 	for v: Vector3 in r1:
@@ -330,12 +333,12 @@ static func _turn(k: Kit, z: Node3D, i: int) -> void:
 						k.bx("musl", x - 0.26 + 0.006 * sin(q * 3.1 + x), 0.522 + 0.034 * q, -0.40, x + 0.26 - 0.008 * sin(q * 2.3), 0.554 + 0.034 * q, -0.06 + 0.010 * sin(q * 1.7 + x), 0.010, "")
 	k.pop()
 	z.call("spot", f * Vector3(0, 2.05, -0.16), f * Vector3(0, 0.5, -0.22), tone, [2.6, 1.8, 2.2][i], 2.6, 58.0, {"shadow": false, "fog": 0.1, "spec": 0.4, "att": 0.8, "edge": 0.7})
-	z.call("omni", f * Vector3(0, 1.75, 0.45), tone, [0.85, 0.62, 0.55][i], 6.5, {"shadow": true, "att": 1.0, "fog": 0.15, "spec": 0.0, "size": 0.10, "name": "Turn%d" % (i + 1)})      # (no gloss: a black floor shows a bare lamp as a white egg)
+	z.call("omni", f * Vector3(0, 1.75, 0.45), tone, [0.85, 0.62, 0.55][i], 6.5, {"shadow": true, "cube": true, "att": 1.0, "fog": 0.15, "spec": 0.0, "size": 0.10, "name": "Turn%d" % (i + 1)})      # (no gloss: a black floor shows a bare lamp as a white egg)
 	if i == 2:      # ... but for a bowl of light on the floor where one comes in: past it there is a wall to put a hand on
 		k.push(k.at(Vector3(7.02, 0.0, -39.7)))
 		k.lathe("alab.b", PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.075, 0.0), Vector2(0.085, 0.012), Vector2(0.150, 0.080), Vector2(0.158, 0.128), Vector2(0.148, 0.128), Vector2(0.136, 0.085), Vector2(0.0, 0.050)]), 28)
 		k.pop()
-		z.call("omni", Vector3(7.02, 0.42, -39.7), tone, 0.42, 5.5, {"shadow": true, "att": 1.0, "fog": 0.1, "spec": 0.0, "size": 0.12, "name": "Bowl"})
+		z.call("omni", Vector3(7.02, 0.42, -39.7), tone, 0.42, 5.5, {"shadow": true, "cube": true, "att": 1.0, "fog": 0.1, "spec": 0.0, "size": 0.12, "name": "Bowl"})
 	# the living's line, bending
 	var way: Array = [[Vector2(5.8126, -10.068), Vector2(7.3, -12.65), Vector2(7.3, -17.19), Vector2(5.579, -18.179)], [Vector2(-5.579, -24.621), Vector2(-6.3, -25.04), Vector2(-6.3, -31.86), Vector2(-5.429, -32.365)],
 		[Vector2(5.429, -38.635), Vector2(6.1, -39.02), Vector2(6.1, -47.8), Vector2(4.33, -47.8)]][i]

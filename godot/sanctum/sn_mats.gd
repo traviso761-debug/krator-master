@@ -44,8 +44,9 @@ const SPEC := {
 	"brass": {"lib": "metal.brass.burnished", "tile": 1.4, "metal": 1.0, "rough_mul": 0.75, "rough_add": 0.07, "nscale": 0.10, "macro_k": 0.25, "calm": 0.55},
 	"gilt": {"lib": "metal.gilt.leaf", "tile": 1.4, "metal": 1.0, "rough_mul": 0.8, "rough_add": 0.04, "nscale": 0.35, "macro_k": 0.2},
 	"iron": {"lib": "metal.pewter", "tile": 1.6, "metal": 0.9, "tint": "6a7076", "macro_k": 0.4},
-	"anc": {"lib": "metal.ancient.white.macro", "tile": 3.2, "metal": 0.1, "rough_mul": 0.8, "macro_k": 0.2},
-	"ancd": {"lib": "metal.ancient", "tile": 2.4, "metal": 0.4, "macro_k": 0.3},
+	# (what the Ancients left. Old it may be, rusty it may not: here somebody has washed it every day for three hundred years)
+	"anc": {"lib": "metal.ancient.white.macro", "tile": 3.2, "metal": 0.1, "rough_mul": 0.8, "macro_k": 0.2, "sat": 0.35},
+	"ancd": {"lib": "metal.ancient", "tile": 2.4, "metal": 0.4, "macro_k": 0.3, "sat": 0.22},
 	"cer": {"lib": "cyber.ceramic.surgical", "tile": 2.0, "rough_mul": 0.7, "macro_k": 0.1},
 	"cab": {"lib": "cyber.cable.bundle", "tile": 0.8, "metal": 0.2},
 	"cel": {"lib": "ceramic.celadon.glazed", "tile": 1.6, "rough_mul": 0.7, "macro_k": 0.1, "nscale": 0.22, "calm": 0.62},
@@ -83,9 +84,10 @@ const SPEC := {
 	"f.cer": {"s": "sn_floor", "lib": "cyber.ceramic.surgical", "tile": 2.0, "slab": Vector2(1.2, 1.2), "rough_mul": 0.5, "vary": 0.05, "calm": 0.92, "joint": 0.008, "joint_col": Vector3(0.3, 0.32, 0.33)},
 	# what grows (cards), and what it grows on
 	"bark": {"lib": "bark.bark015", "tile": 0.9, "tint": "b8a894", "macro_k": 0.3},
-	"l.ginkgo": {"s": "sn_leaf", "lib": "card.ginkgo", "tint": "e9f0c0", "back": 0.7, "sway": 0.02},
-	"l.willow": {"s": "sn_leaf", "lib": "card.willow.woolly", "pin": 1.0, "back": 0.4},
-	"l.fern": {"s": "sn_leaf", "lib": "card.fern.porcelain", "pin": 1.0, "back": 0.6, "tint": "d8f0c8"},
+	# (a leaf gives back a seventh of the light it gets and lets as much through: brighter than that, the one tree that stands in the sun is white)
+	"l.ginkgo": {"s": "sn_leaf", "lib": "card.ginkgo", "tint": "bcc68c", "back": 0.9, "sway": 0.02},
+	"l.willow": {"s": "sn_leaf", "lib": "card.willow.woolly", "pin": 1.0, "back": 0.4, "tint": "b2bba6"},
+	"l.fern": {"s": "sn_leaf", "lib": "card.fern.porcelain", "pin": 1.0, "back": 0.7, "tint": "b8d2a8"},
 	"l.frond": {"s": "sn_leaf", "lib": "card.treefern", "grid": Vector2(1, 1), "pin": 1.0, "back": 0.7, "sway": 0.05},
 	"l.palm": {"s": "sn_leaf", "lib": "card.palm.fan", "pin": 1.0, "back": 0.5},
 	"l.greens": {"s": "sn_leaf", "lib": "card.crop.greens", "pin": 1.0, "back": 0.6},

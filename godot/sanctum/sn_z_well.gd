@@ -166,6 +166,107 @@ static func _bays(k: Kit) -> void:
 					k.put("airing%d" % int(b * 2.999), f * Transform3D(Basis.IDENTITY, Vector3(g.randf_range(-0.9, 0.9), 0, 0)))
 
 
+## A storey of the works: an iron frame, two pipes, and behind them what the farm is for. The tanks it drinks from; the shelves that want
+## no light; the loft where it dries; and the seed of everything that was ever grown here, with a ladder on a rail and one drawer open
+const WORKS := ["st_tank", "st_caps", "st_loft", "st_seed"]
+const WORK_AT := [0, 1, 2, 0, 3, 1]      # (from the floor up; every face starts two further on)
+const DRAWER := Vector3(7.6, 1.49, -1.35)      # the open one, on a storey's own axes
+
+
+static func _works(k: Kit, kind: int) -> void:
+	var w := k.part(WORKS[kind], 0.0)
+	var g := RandomNumberGenerator.new()
+	g.seed = 2207 + kind
+	w.quad("dark", Vector3(-15.73, 0, -3), Vector3(15.73, 0, -3), Vector3(15.73, 5, -3), Vector3(-15.73, 5, -3), Vector3.BACK)
+	w.bx("ashd", -14, -0.4, -3.0, 14, -0.01, 0.2, 0.0, "nwe")
+	for j in 8:
+		var x := -14.0 + 4.0 * j
+		w.bx("iron", maxf(x - 0.18, -14.0), 0.0, -0.4, minf(x + 0.18, 14.0), 4.6, 0.0, 0.0, "tb")
+	w.tube("verd", PackedVector3Array([Vector3(-14, 4.42, -0.62), Vector3(14, 4.42, -0.62)]), 0.13, 8)
+	w.tube("brz", PackedVector3Array([Vector3(-14, 4.12, -0.62), Vector3(14, 4.12, -0.62)]), 0.08, 8)
+	match kind:
+		0:
+			for j in 7:
+				w.push(Transform3D(Basis.IDENTITY, Vector3(-12.0 + 4.0 * j, 0, -1.7)))
+				if j % 2 == 0:
+					w.lathe("verd", PackedVector2Array([Vector2(1.0, 0.0), Vector2(1.0, 3.2), Vector2(0.8, 3.7), Vector2(0.0, 3.9)]), 20)
+					for y: float in [0.5, 1.7, 2.9]:
+						w.lathe("brz", PackedVector2Array([Vector2(1.0, y - 0.05), Vector2(1.035, y - 0.05), Vector2(1.035, y + 0.05), Vector2(1.0, y + 0.05)]), 20)
+				else:
+					w.bx("brzb", -1.2, 0.0, -0.8, 1.2, 2.6, 0.6, 0.05, "b")
+					w.bx("g.neph", -0.7, 1.7, 0.6, 0.7, 2.1, 0.62, 0.0, "n")
+				w.pop()
+		1:
+			for q in 3:
+				var y := 0.44 + 1.24 * q
+				w.bx("ashd", -14.0, y - 0.08, -2.7, 14.0, y, -0.55, 0.0, "new")
+				w.bx("g.dim", -13.8, y + 1.10, -0.76, 13.8, y + 1.155, -0.70, 0.0, "tew")      # (one thin lamp under the shelf above, enough to pick by)
+				for j in 7:
+					for s: float in [-1.0, 1.0]:
+						var x := -12.0 + 4.0 * j + 0.90 * s
+						w.bx("wood", x - 0.80, y, -2.20, x + 0.80, y + 0.13, -0.70, 0.0, "tb")
+						w.quad("soil", Vector3(x - 0.78, y + 0.11, -0.72), Vector3(x + 0.78, y + 0.11, -0.72), Vector3(x + 0.78, y + 0.11, -2.18), Vector3(x - 0.78, y + 0.11, -2.18), Vector3.UP)
+						var kd: String = ["musl", "sand", "musl", "cel"][(j * 2 + q * 3 + int(s > 0.0)) % 4]
+						for n in 8:
+							var r := g.randf_range(0.07, 0.17)
+							var at := Vector3(x - 0.62 + 0.40 * (n % 4) + g.randf_range(-0.09, 0.09), y + 0.10, -0.95 - 0.55 * (n / 4) + g.randf_range(-0.12, 0.12))
+							w.push(Transform3D(Basis(Vector3(1, 0, 0), g.randf_range(-0.15, 0.25)), at))
+							var h := r * g.randf_range(1.1, 1.9)
+							w.lathe(kd, PackedVector2Array([Vector2(r * 0.30, 0.0), Vector2(r * 0.26, h), Vector2(r, h * 0.96), Vector2(r * 0.92, h + r * 0.34), Vector2(r * 0.55, h + r * 0.62), Vector2(0.0, h + r * 0.72)]), 8)
+							w.pop()
+		2:
+			for z: float in [-1.05, -2.10]:
+				w.bx("wood", -14.0, 3.74, z - 0.05, 14.0, 3.86, z + 0.05, 0.0, "ew")
+			w.bx("ashd", -14.0, 0.56, -2.75, 14.0, 0.66, -1.35, 0.0, "new")
+			w.bx("ashd", -14.0, 0.0, -2.6, 14.0, 0.56, -1.60, 0.0, "tbnew")
+			for j in 7:
+				for n in 3:
+					var q := g.randf_range(0.85, 1.15)
+					w.push(Transform3D(Basis.from_scale(Vector3(q, q * g.randf_range(0.9, 1.15), q)), Vector3(-12.0 + 4.0 * j - 1.05 + 1.05 * n + g.randf_range(-0.1, 0.1), 0.66, -1.95 + g.randf_range(-0.15, 0.15))))
+					w.lathe(["cel", "sand", "cel", "verd"][(j + n * 2) % 4], PackedVector2Array([Vector2(0.16, 0.0), Vector2(0.27, 0.16), Vector2(0.29, 0.34), Vector2(0.20, 0.54), Vector2(0.14, 0.58), Vector2(0.17, 0.62), Vector2(0.17, 0.66), Vector2(0.05, 0.71), Vector2(0.0, 0.76)]), 22)
+					w.pop()
+		_:
+			var zf := DRAWER.z
+			w.bx("wood", -14.0, 0.0, zf - 0.3, 14.0, 0.30, zf + 0.06, 0.0, "bnew")
+			w.bx("wood", -14.0, 4.18, zf - 0.3, 14.0, 4.34, zf + 0.10, 0.0, "new")
+			w.quad("blk", Vector3(-14, 0.3, zf), Vector3(14, 0.3, zf), Vector3(14, 4.18, zf), Vector3(-14, 4.18, zf), Vector3.BACK)      # (the shadow between the drawers)
+			for c in 34:
+				for r in 10:
+					var x := -13.6 + 0.80 * c + 0.40
+					var y := 0.35 + 0.38 * r
+					var out := 0.022
+					if c == 26 and r == 3:
+						out = 0.46      # the open one: a box one can look into
+						w.quad("soil", Vector3(x - 0.36, y + 0.05, zf + out), Vector3(x + 0.36, y + 0.05, zf + out), Vector3(x + 0.36, y + 0.05, zf), Vector3(x - 0.36, y + 0.05, zf), Vector3.UP)
+						for s: float in [-1.0, 1.0]:
+							w.bx("wood", x + s * 0.35 - 0.012, y, zf, x + s * 0.35 + 0.012, y + 0.30, zf + out - 0.02, 0.0, "nsb")
+						w.bx("wood", x - 0.375, y, zf + out - 0.02, x + 0.375, y + 0.345, zf + out, 0.0, "b")
+					else:
+						w.bx("wood", x - 0.375, y, zf, x + 0.375, y + 0.345, zf + out, 0.0, "n")
+					w.bx("brass", x - 0.09, y + 0.10, zf + out, x + 0.09, y + 0.125, zf + out + 0.03, 0.0, "n")
+					if c == 26 and r == 3:
+						continue      # (... which is the one without a label)
+					w.quad("parch", Vector3(x - 0.10, y + 0.17, zf + out + 0.002), Vector3(x + 0.10, y + 0.17, zf + out + 0.002), Vector3(x + 0.10, y + 0.26, zf + out + 0.002), Vector3(x - 0.10, y + 0.26, zf + out + 0.002), Vector3.BACK)
+			w.tube("brass", PackedVector3Array([Vector3(-13.8, 3.96, zf + 0.16), Vector3(13.8, 3.96, zf + 0.16)]), 0.022, 6)
+			for s: float in [-1.0, 1.0]:      # the ladder, a column along from what somebody was looking for
+				w.tube("wood", PackedVector3Array([Vector3(DRAWER.x + 1.25 + 0.24 * s, 0.0, zf + 0.92), Vector3(DRAWER.x + 1.25 + 0.24 * s, 4.10, zf + 0.17)]), 0.028, 6)
+			for q in 12:
+				var t := (q + 1) / 13.0
+				w.tube("wood", PackedVector3Array([Vector3(DRAWER.x + 1.01, 4.10 * t, zf + 0.92 - 0.75 * t), Vector3(DRAWER.x + 1.49, 4.10 * t, zf + 0.92 - 0.75 * t)]), 0.018, 6)
+
+
+## what hangs from the loft's two rails, heads down
+static func _sheaves(k: Kit, f: Transform3D, v: int) -> void:
+	var g := RandomNumberGenerator.new()
+	g.seed = 5100 + v
+	for j in 7:
+		var what: String = ["l.grain", "l.vine4", "l.grain", "l.tea"][(j + v) % 4]
+		for r in 2:
+			for n in 5:
+				var s := g.randf_range(0.85, 1.15)
+				k.put(Parts.clump(k, what, 0.55, 1.05, 7, n % 3), f * Transform3D(Basis(Vector3.UP, g.randf() * TAU) * Basis(Vector3.RIGHT, PI) * Basis.from_scale(Vector3(s, s, s)), Vector3(-12.0 + 4.0 * j - 1.4 + 0.70 * n, 3.72, -1.05 - 1.05 * r)))
+
+
 static func _walls(k: Kit) -> void:
 	_st(k, "st_pub", "cream", "brz", "w.public", -14, 14)
 	for q: Array in [["st_gun1", "iron", "w.house1"], ["st_gun2", "iron", "w.house2"], ["st_brz2", "brz", "w.house2"], ["st_brz3", "brz", "w.house3"]]:
@@ -195,30 +296,17 @@ static func _walls(k: Kit) -> void:
 	s.bx("dark", -14, 0.0, -0.5, 14, 0.3, 0.08, 0.0, "nwe")
 	for j in 7:
 		s.bx("verd", -12.0 + 4.0 * j - 1.2, 1.9, -0.5, -12.0 + 4.0 * j + 1.2, 2.12, -0.32, 0.0, "n")
-	# the works: an iron frame, tanks behind it, green gauges
-	var w := k.part("st_wrk", 0.0)
-	w.quad("dark", Vector3(-15.73, 0, -3), Vector3(15.73, 0, -3), Vector3(15.73, 5, -3), Vector3(-15.73, 5, -3), Vector3.BACK)
-	w.bx("ashd", -14, -0.4, -3.0, 14, -0.01, 0.2, 0.0, "nwe")
-	for j in 8:
-		var x := -14.0 + 4.0 * j
-		w.bx("iron", maxf(x - 0.18, -14.0), 0.0, -0.4, minf(x + 0.18, 14.0), 4.6, 0.0, 0.0, "tb")
-	for j in 7:
-		w.push(Transform3D(Basis.IDENTITY, Vector3(-12.0 + 4.0 * j, 0, -1.7)))
-		if j % 2 == 0:
-			w.lathe("verd", PackedVector2Array([Vector2(1.0, 0.0), Vector2(1.0, 3.2), Vector2(0.8, 3.7), Vector2(0.0, 3.9)]), 14)
-		else:
-			w.bx("brzb", -1.2, 0.0, -0.8, 1.2, 2.6, 0.6, 0.05, "b")
-			w.bx("g.neph", -0.7, 1.7, 0.6, 0.7, 2.1, 0.62, 0.0, "n")
-		w.pop()
-	w.tube("verd", PackedVector3Array([Vector3(-14, 4.2, -0.8), Vector3(14, 4.2, -0.8)]), 0.16, 8)
-	w.tube("brz", PackedVector3Array([Vector3(-14, 3.8, -0.8), Vector3(14, 3.8, -0.8)]), 0.10, 8)
+	for q in 4:
+		_works(k, q)
 	for i in 6:
 		var a := deg_to_rad(FACES[i])
 		for q in 54:
 			var y := 75.0 + 5.0 * q
 			var nm := ""
 			if y < 105.0:
-				nm = "st_wrk"
+				nm = WORKS[WORK_AT[(q + 2 * i) % 6]]
+				if nm == "st_loft":
+					_sheaves(k, Kit.facing_in(a, y, AP), i * 7 + q)
 			elif y < 135.0:
 				nm = "st_wht" if y > 106.0 else ""
 			elif y < 145.0:
@@ -347,6 +435,18 @@ static func _arcade(k: Kit, z: Node3D) -> void:
 	z.call("use", Kit.facing_in(deg_to_rad(FACES[1]), FY + 1.5, AR) * Vector3(9.67, 0, 0.35), "Look at the masks", func(_c: Dictionary) -> bool:
 		(z.get("host") as Node).call("toast", "The mask maker's window", "He makes four a week. Three are for people who are still alive, and come in to try them.", 8.0)
 		return true, {"sub": "One peg is empty", "reach": 2.6})
+	# ... and by the open drawer the lamp somebody hung on the ladder
+	var lamp_f := Kit.facing_in(deg_to_rad(FACES[2]), 75.0, AP)
+	k.push(lamp_f * Transform3D(Basis.IDENTITY, Vector3(DRAWER.x + 0.92, 1.86, DRAWER.z + 0.62)))
+	k.tube("brass", PackedVector3Array([Vector3(0.0, 0.10, 0.0), Vector3(0.0, 0.22, 0.0), Vector3(0.05, 0.27, -0.01), Vector3(0.11, 0.25, -0.02)]), 0.006, 6)
+	k.lathe("brass", PackedVector2Array([Vector2(0.055, -0.10), Vector2(0.055, -0.08), Vector2(0.040, -0.075)]), 14)
+	k.lathe("g.lamp", PackedVector2Array([Vector2(0.036, -0.078), Vector2(0.040, 0.0), Vector2(0.036, 0.05)]), 14)
+	k.lathe("brass", PackedVector2Array([Vector2(0.052, 0.048), Vector2(0.050, 0.062), Vector2(0.018, 0.10), Vector2(0.0, 0.105)]), 14)
+	k.pop()
+	z.call("omni", lamp_f * Vector3(DRAWER.x + 0.80, 1.86, DRAWER.z + 0.72), Color(1.0, 0.80, 0.54), 1.6, 3.4, {"att": 1.2, "fog": 0.4, "spec": 0.12})
+	z.call("use", Kit.facing_in(deg_to_rad(FACES[2]), 75.0, AP) * Vector3(DRAWER.x, DRAWER.y + 0.2, DRAWER.z + 0.45), "Look in the open drawer", func(_c: Dictionary) -> bool:
+		(z.get("host") as Node).call("toast", "The earth in it has been watered", "It is the only drawer of the three hundred and forty without a label. Somebody is trying it out in secret, and has been at it for some time.", 9.0)
+		return true, {"sub": "The seed of everything that was ever grown here", "reach": 3.0})
 	z.set_meta("sun_window", Kit.facing_in(deg_to_rad(FACES[4]), FY + 4.5, AR - 0.1))
 
 
@@ -927,11 +1027,11 @@ static func _light(z: Node3D) -> void:
 	z.call("tick", func(dt: float) -> void:
 		ca.rotate_object_local(Vector3.BACK, dt * 0.035))
 	var sw: Transform3D = z.get_meta("sun_window")
-	z.call("area", sw.origin, sw.basis.z, 7.2, 8.0, day, 1.5, 26.0, {"shadow": true, "fog": 0.8, "spec": 0.4})
+	z.call("area", sw.origin, sw.basis.z, 7.2, 8.0, day, 1.5, 26.0, {"shadow": true, "fog": 0.8, "spec": 0.10})      # (more, and every step of the arches has a white line under it)
 	for i in 6:
 		var a := deg_to_rad(FACES[i])
 		for x: float in [-11.2, 0.0, 11.2]:
-			z.call("omni", Kit.facing_in(a, FY + 6.4, 31.1) * Vector3(x, 0, 0), am, 1.25, 11.0, {"att": 1.0, "fog": 0.2, "far": 80.0, "gi": 0.7})
+			z.call("omni", Kit.facing_in(a, FY + 6.4, 31.1) * Vector3(x, 0, 0), am, 1.25, 11.0, {"att": 1.0, "fog": 0.2, "far": 80.0, "gi": 0.7, "spec": 0.08})
 		for y: float in [105.0, 255.0, 285.0, 315.0]:
 			var c: Color = {105.0: day, 255.0: am, 285.0: am, 315.0: Color(0.7, 0.82, 0.95)}[y]
 			var e: float = {105.0: 1.0, 255.0: 1.0, 285.0: 0.42, 315.0: 0.30}[y]

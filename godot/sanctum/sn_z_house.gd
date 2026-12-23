@@ -48,7 +48,7 @@ static func build(z: Node3D) -> void:
 	z.set_meta("start", [Vector3(0, 0.1, -1.6), 0.0])
 	var sp: Dictionary = (z.get("spec") as Dictionary).duplicate()
 	# (the sky and the sunlit cloud are seen through the window; what lights the room is its own lamp in the sun's place)
-	sp.merge({"sky": true, "sun": true, "sun_out": true, "ambe": 0.0, "haze": 0.0, "exp": 0.90, "fog": 5.0, "gif": 0.34}, true)      # (white walls bounce a great deal: less of it in the air)
+	sp.merge({"sky": true, "sun": true, "sun_out": true, "ambe": 0.0, "haze": 0.0, "exp": 0.90, "fog": 4.0, "gif": 0.22}, true)      # (white walls bounce a great deal: less of it in the air)
 	z.set("spec", sp)
 	_floor(k, z)
 	_sides(k, z)
@@ -251,7 +251,7 @@ static func _alcove(k: Kit, z: Node3D, t: Transform3D, v: int) -> void:
 	k.push(t)
 	var x := 2.42
 	var d := -2.05
-	k.bx("blk", -x, 0.0, d, x, 0.15, -0.02, 0.02, "bnwe")
+	k.bx("blk", -x, -0.03, d, x, 0.15, 0.012, 0.02, "bnwe")      # (its foot is under the floor and a hand before the wall: no crack)
 	k.sol_box(-x, 0.0, d, x, 0.15, -0.02)
 	k.quad("rug", Vector3(-1.3, 0.156, -0.14), Vector3(1.3, 0.156, -0.14), Vector3(1.3, 0.156, d + 0.66), Vector3(-1.3, 0.156, d + 0.66), Vector3.UP)
 	k.quad("wood", Vector3(-x, 0, d), Vector3(x, 0, d), Vector3(x, 3.95, d), Vector3(-x, 3.95, d), Vector3.BACK)
@@ -506,8 +506,10 @@ static func _doors(k: Kit, z: Node3D) -> void:
 			var m := c
 			c = d
 			d = m
-		k.flat("f.black", PackedVector2Array([a, b, d, c]), 0.004)
-		k.flat("wood", PackedVector2Array([a, b, d, c]), 4.4, false)
+		var a6 := a + Vector2(s * 0.05, 0.0)      # (floor and boards begin where the wall's own threshold and head end)
+		var b6 := b + Vector2(s * 0.05, 0.0)
+		k.flat("f.black", PackedVector2Array([a6, b6, d, c]), 0.004)
+		k.flat("wood", PackedVector2Array([a6, b6, d, c]), 4.4, false)
 		for e: Array in [[a, c, b], [b, d, a]]:
 			var n := Vector2((e[1] as Vector2).y - (e[0] as Vector2).y, (e[0] as Vector2).x - (e[1] as Vector2).x).normalized()
 			if n.dot((e[2] as Vector2) - (e[0] as Vector2)) < 0.0:

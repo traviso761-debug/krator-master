@@ -16,13 +16,15 @@ the skill `.claude/skills/grand-interiors`; the plan is `PLAN.md`; how to run an
 
 ## 2. What it weighs
 
-| | |
-|---|---|
-| Whole building, every zone built | 3.07 M triangles, 13,601 parts, 3,639 colliders, 374 residents |
-| Shown at once | the zone one is in and the ones it `sees`: 2 to 5 of 16 |
-| Time to build | 13 to 16 s on this CPU; a zone's bake 1 to 4 s, once |
-| A picture, software-rendered | 40 to 60 s to start, then 10 to 60 s a view at 1280 x 720 |
-| Script | about 14,000 lines, of which 2,900 (the kit, the zone, the bake, the walk audit) know nothing of the Sanctum |
+| | First draft | Second |
+|---|---|---|
+| Whole building, every zone built | 3.07 M triangles, 13,601 parts, 3,639 colliders, 374 residents | 4.64 M triangles, 18,154 parts, 4,009 colliders, 717 lamps, 465 residents |
+| Shown at once | the zone one is in and the ones it `sees`: 2 to 5 of 16 | the same |
+| Time to build | 13 to 16 s on this CPU; a zone's bake 1 to 4 s, once | the same |
+| A picture, software-rendered | 40 to 60 s to start, then 10 to 60 s a view at 1280 x 720 | the same |
+| Script | about 14,000 lines | about 22,000 lines, of which 4,300 (the kit, the zone, the parts, the bake, the walk audit, the tools) know nothing of the Sanctum |
+
+The heaviest zone is the well (1.28 M triangles, 161 lamps, seven storeys of it in sight at once), then the roof (1.01 M, nearly all of it leaves).
 
 **Never measured: a frame's time on a GPU.** The likeliest costs, in the order to look: the volumetric fog's froxels on the Forum,
 shadowed area lights (the petitions' hall has two), 130 residents within sight on the Forum, SSR on black floors.
@@ -31,8 +33,9 @@ shadowed area lights (the petitions' hall has two), 130 residents within sight o
 
 - **One continuous way, not a set of rooms.** The source plan has seven grammars; fifteen zones show one worked example of each, in
   the order a petitioner would never be allowed to see them. The building is understood by crossing it.
-- **Compress and release** sets every height. The way's row, in metres: sky, 24, 29.5, 13, 25, 5 behind the screen, 14, 5, 26, 7, 90,
-  10, 30 with 210 more above it, 4, 12, 28, 9, 14, 6, 10, 28, 15, 8, 4.6, 5.4, sky.
+- **Compress and release** sets every height. The way's row, in metres: sky, 24, 29.5, 13, 25, 18 behind the screen and 5 in the lobbies beside it,
+  14, 5, 26 (seen from a landing 3 m up), 7 (climbing 3), 90, 10, 30 with 210 more above it, 4, 12, 28, 9, 14, 6, 8, 9, 10 (14 at the crossing), 28,
+  then 15, 8 and 4.6 with a turn between each two (4.6, 4.2, 3.8), 4.8, 4.6, 5.4, sky.
 - **The light idea of each room was written before its walls**, one line each (`PLAN.md` 3). Where a room was reworked it was nearly
   always because its light had two ideas.
 - **The kit draws masonry, not boxes.** An opening knows its orders and its reveal; a pier has a stepped plan. It is why a plain
@@ -49,3 +52,31 @@ shadowed area lights (the petitions' hall has two), 130 residents within sight o
 The Sunfall, the Descents, the Trunk's car, the two-axis suite, the Chamber as lift, the mask that lets one out, the wall of tallies
 and the coin's name ("tally"), the Stillness at noon and at six, the names of residents' offices, every number in `PLAN.md`. The
 owner rules on them (`PLAN.md` 6).
+
+## 5. The critique, and the second draft
+
+Sixty-five views of the frozen first draft, the drawings and a brief went to a fresh agent (the brief is in the skill, `references/critique.md`). It
+opened every picture and came back with 56 findings, a mark for each zone and five things not to touch. Verdict: "As a story told in space it works. As a
+building it does not work yet." Its layout findings, with what was done, are in `PLAN.md` 2; how it marked and what became of the marks is in `DELTA.md`.
+
+What the second draft taught, beyond the single cures:
+
+- **The plan's audit had a hole in it.** It compared floors. Two rooms stood in each other by the depth of a niche, and every test was green. Niches,
+  alcoves and what a wall must be thick enough for are now in the data, with a case that must fail (`behind()` in `sn_plan.gd`).
+- **An effect has to be explained by what stands behind it.** The giant's shadow was a picture painted on the front of a stone. Once the lamp, the flat
+  figure and the visitor's own shadow stood on one line, the room behind it went from a store with a story attached to the best discovery in the building.
+- **The ray first, then the openings.** The noon light through the funerary rooms had been placed by eye and could not have happened at any latitude. Drawn
+  as `y(z)` it fixed three rooms, their doors and their lobbies in an hour. (And then a pinnacle of our own roof turned out to stand in front of the window.)
+- **Four real faults were in the engine's defaults, not in the lamps**: 16 bits of depth for a lamp's shadow, eight samples for a soft one, a baked bounce
+  that comes back dark after its zone has been hidden, a fog that remembers the last room. Each looked like bad taste until it was measured.
+- **Faces in one plane** were everywhere (3,000 m2 in the well alone) and in no still. A tool finds them (`tools/dump_tris.gd`, `tools/coplanar.py`).
+- **Holes** were in every zone but two, mostly floors missing in the thickness of a wall, and the two pale strips over the nave that
+  everybody took for rooflights. Another tool finds those (`tools/find_holes.gd`, `tools/holes.py`).
+- **People were the least looked at.** Three rounds in the rooms did not show what one test room at one metre showed: a hole in every crown, a veil with
+  ears, a sleeve that turned over in the elbow.
+- **The best new rooms answered no finding**: the workshop for the giant's hands, the servant's cell, the gardeners' tea room, the seed drawers. They came of
+  going back into rooms with the question "and who works here?".
+- **What was declined**: a lens before the lamp (a bare arc explains it to anyone); lowering the noon sun to fit the openings (the site is where it is);
+  taking the Heir's chair round to face the petitioners (nobody is in it, and it faces the stone they see from the other side).
+
+What it cost: about as long as the first draft, and more pictures: the first draft was built in rooms, the second in faults.

@@ -598,6 +598,8 @@ func wall(key: String, a: Vector2, b: Vector2, t: float, y0: float, y1: float, o
 		var g2 := os * orders
 		if op.has("fill"):
 			var fd: float = op.get("fill_d", t * 0.6)
+			if fd < od * orders - 1e-3:      # (it stands in one of the wider orders: a gap all round it, and one sees past its edge)
+				push_warning("Kit.wall: a fill %.2f m deep behind %d orders of %.2f m" % [fd, orders, od])
 			var s0: float = float(op["s"]) - float(op["w"]) * 0.5 - 0.02
 			var s1: float = float(op["s"]) + float(op["w"]) * 0.5 + 0.02
 			var fy0: float = op.get("y", 0.0)
@@ -686,16 +688,14 @@ func sheet(key: String, rows: Array, closed := false, sg := 1.0, both := false) 
 			b.n.append(n)
 			b.t.append_array(PackedFloat32Array([T.x, T.y, T.z, 1.0 if n.cross(T).dot(xf.basis * dv) > 0.0 else -1.0]))
 			b.u.append(Vector2(uacc, -vacc))
+	var turned := sg * xf.basis.determinant() < 0.0      # (one way round for the whole sheet: judged quad by quad from the normals, those where a row shrinks to a line came out back to front)
 	for r in nr - 1:
 		for c in m - 1:
 			var i0 := base + r * m + c
 			var i1 := i0 + 1
 			var i2 := i0 + m
 			var i3 := i2 + 1
-			var fn := (b.v[i1] - b.v[i0]).cross(b.v[i2] - b.v[i0])
-			if fn.length_squared() < 1e-14:
-				fn = (b.v[i1] - b.v[i3]).cross(b.v[i2] - b.v[i3]) * -1.0
-			if fn.dot(b.n[i0] + b.n[i3]) < 0.0:
+			if turned:
 				b.i.append_array(PackedInt32Array([i0, i1, i2, i1, i3, i2]))
 			else:
 				b.i.append_array(PackedInt32Array([i0, i2, i1, i1, i2, i3]))
