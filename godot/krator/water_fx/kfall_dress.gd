@@ -20,6 +20,13 @@ const SCRIPT := ROOT + "scripts/stylized_waterfall.gd"
 const PRESETS := {"mountain_torrent": ROOT + "presets/mountain_torrent.tres", "tropical_cascade": ROOT + "presets/tropical_cascade.tres",
 	"mystic_lagoon": ROOT + "presets/mystic_lagoon.tres"}
 
+## the pack's own limits (its height and crest_reach ranges): a fall past either is TALL, and is dressed over the lowest
+## stretch of its curtain that is within both, so the boil, foam and mist stand where the water lands. (Hung from the lip,
+## Theodiga's 271 m cascade, landing 79 m out, had its foam inside the dam: 2026-12-23)
+const MAX_HEIGHT := 60.0
+const MAX_REACH := 16.0
+const MAX_WIDTH := 40.0
+
 static var _present := -1
 
 var dress: Node3D = null     # the pack's StylizedWaterfall
@@ -36,7 +43,8 @@ static func present() -> bool:
 
 
 ## the pack's numbers for a fall: its lip (world, x y z), width, height over the pool, crest reach (how far out the foot
-## lands), and its frame (basis: +z the way the water goes, +x along the lip). k: a fall's KWater
+## lands), and its frame (basis: +z the way the water goes, +x along the lip). k: a fall's KWater. A tall fall (MAX_HEIGHT,
+## MAX_REACH) gives "tall" true and the curtain's point at the top of its dressed stretch as the lip
 static func fit(k: KWater) -> Dictionary:
 	var a := k.curtain_at(0.5, 0.0)
 	var b := k.curtain_at(0.5, 1.0)
@@ -49,13 +57,32 @@ static func fit(k: KWater) -> Dictionary:
 	fwd = fwd.normalized() if fwd.length_squared() > 1e-8 else Vector3.FORWARD
 	var x := Vector3.UP.cross(fwd).normalized()
 	var reach := Vector2(foot.x - lip.x, foot.z - lip.z).dot(Vector2(fwd.x, fwd.z))
-	return {"lip": lip, "pool_y": float(P[1]), "width": maxf(0.6, k.lip_w), "height": maxf(1.0, lip.y - float(P[1])),
+	var width := maxf(0.6, k.lip_w)
+	var tall := lip.y - float(P[1]) > MAX_HEIGHT or reach > MAX_REACH
+	if tall:
+		# down the curtain (it only falls, and only goes out) to the first point within both limits of the foot
+		var f0 := 0.0
+		var f1 := 1.0
+		for _i in range(24):
+			var fm := (f0 + f1) * 0.5
+			var c := k.curtain_at(0.5, fm)
+			var out := Vector2(foot.x - c[0], foot.z - c[2]).dot(Vector2(fwd.x, fwd.z))
+			if c[1] - float(P[1]) > MAX_HEIGHT or out > MAX_REACH:
+				f0 = fm
+			else:
+				f1 = fm
+		var t := k.curtain_at(0.5, f1)
+		lip = Vector3(t[0], t[1], t[2])
+		reach = Vector2(foot.x - lip.x, foot.z - lip.z).dot(Vector2(fwd.x, fwd.z))
+		width = minf(width + k.spread * 2.0, MAX_WIDTH)
+	return {"lip": lip, "pool_y": float(P[1]), "width": width, "height": maxf(1.0, lip.y - float(P[1])), "tall": tall,
 		"reach": clampf(reach, 0.4, 16.0), "basis": Basis(x, Vector3.UP, fwd), "plunge_r": float(P[3])}
 
 
-## the dressing on fall k under parent, or null. opts: preset (PRESETS' key, default "mountain_torrent"), cull (m),
-## origin (Vector3: world metres at the scene's 0,0,0, when the water is built about a local origin), veil (default true),
-## rainbow (default true)
+## the dressing on fall k under parent, or null. opts: preset (PRESETS' key, default "mountain_torrent"), cull (m)
+## (default 160, or 1.5 x the drop where that is more),
+## origin (Vector3: world metres at the scene's 0,0,0, when the water is built about a local origin), veil (default true;
+## false on a tall fall, whose veil would start in mid-air), rainbow (default true)
 static func on(parent: Node, k: KWater, opts := {}) -> KFallDress:
 	if not present() or parent == null or k == null or k.kind != "fall" or k.lip.is_empty():
 		return null
@@ -63,15 +90,15 @@ static func on(parent: Node, k: KWater, opts := {}) -> KFallDress:
 	var o: Vector3 = opts.get("origin", Vector3.ZERO)
 	var d := KFallDress.new()
 	d.name = "FallDress_" + k.id.replace(":", "_")
-	d.cull = float(opts.get("cull", 160.0))
+	d.cull = float(opts.get("cull", maxf(160.0, k.drop * 1.5)))
 	var w := (load(SCRIPT) as GDScript).new() as Node3D
 	var pp: String = PRESETS.get(String(opts.get("preset", "mountain_torrent")), PRESETS["mountain_torrent"])
 	w.set("preset", load(pp))
 	w.set("width", float(f["width"]))
-	w.set("height", clampf(float(f["height"]), 1.0, 60.0))
+	w.set("height", clampf(float(f["height"]), 1.0, MAX_HEIGHT))
 	w.set("crest_reach", float(f["reach"]))
 	w.set("crest_back", clampf(float(f["width"]) * 0.3, 0.2, 3.4))
-	w.set("enable_outer_veil", bool(opts.get("veil", true)))
+	w.set("enable_outer_veil", bool(opts.get("veil", not bool(f["tall"]))))
 	w.set("enable_rainbow", bool(opts.get("rainbow", true)))
 	# the boil, apron and ripples to the plunge disc Krator draws
 	w.set("boil_radius", clampf(float(f["plunge_r"]) * 0.6, 0.5, 8.0))

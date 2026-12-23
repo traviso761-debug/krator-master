@@ -87,6 +87,28 @@ func _run() -> void:
 		ok("fit: +z runs from the lip to the foot", b.z.dot(Vector3(a1[0] - a0[0], 0.0, a1[2] - a0[2]).normalized()) > 0.95, str(b.z))
 		ok("fit: an orthonormal right-handed frame", absf(b.determinant() - 1.0) < 1e-4)
 		ok("fit: the width is the lip's", absf(float(f["width"]) - maxf(0.6, k.lip_w)) < 1e-6)
+	# a fall past the pack's limits (Theodiga's cascade, 271 m, landing 79 m out): dressed at its foot, not under its lip
+	var dam: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/theodiga/dam/world.json"))
+	ok("Theodiga's dam export is here", dam is Dictionary)
+	if dam is Dictionary:
+		var tw := KratorWater.build((dam as Dictionary)["water"], null, null, 2.0, {})
+		var tk: KWater = null
+		for id in tw.get_meta("surfaces"):
+			if (tw.get_meta("surfaces")[id] as KWater).kind == "fall":
+				tk = tw.get_meta("surfaces")[id]
+		var tf := KFallDress.fit(tk)
+		var tl: Vector3 = tf["lip"]
+		var tb: Basis = tf["basis"]
+		var fp := tk.curtain_at(0.5, 1.0)
+		var foot2 := Vector2(fp[0], fp[2])
+		var land := Vector2(tl.x, tl.z) + Vector2(tb.z.x, tb.z.z) * float(tf["reach"])
+		ok("tall fit: within the pack's height and reach", bool(tf["tall"]) and float(tf["height"]) <= KFallDress.MAX_HEIGHT + 0.01 and float(tf["height"]) > 20.0
+			and float(tf["reach"]) <= KFallDress.MAX_REACH, "height %.1f, reach %.1f" % [float(tf["height"]), float(tf["reach"])])
+		ok("tall fit: the dressing lands where the water does", land.distance_to(foot2) < 0.5, "%.2f m" % land.distance_to(foot2))
+		var t0 := tk.curtain_at(0.5, 0.0)
+		var old := Vector2(t0[0], t0[2]) + Vector2(tb.z.x, tb.z.z) * KFallDress.MAX_REACH
+		ok("  negative: hung from the lip it lands far short", old.distance_to(foot2) > 40.0, "%.1f m" % old.distance_to(foot2))
+		tw.free()
 	w.free()
 
 	# ---- the FFT's floating-origin patch (the licensed copy)
