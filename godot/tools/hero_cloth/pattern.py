@@ -166,7 +166,7 @@ def tunica(h=.0115, chest=.330, waist=.345, hem=.455, hem_y=.55, cuff=.068, slit
         cf = curve([(arm, yc + cuff), (arm, yc - cuff)])
         under = curve([(arm, yc - cuff), (arm - .055, yc - cuff - .001), (.70, yc - max(cuff, .070)), (.58, 1.331 - loose), (.43, 1.317 - loose), (chest + .059, 1.296 - loose * .5), (chest, 1.232)])
         up = curve([(chest, 1.232), (waist + .002, 1.06), (waist + .02, .93), (waist + .052, slit)])
-        lo = curve([(waist + .052, slit), (waist + .10, .70), (hem, hem_y)])
+        lo = curve([(waist + .052, slit), (waist + .10, .70), (hem, hem_y)])      # the vent: hero_cloth.gdshader's vent() lays its facing by this line
         hm = curve([(hem, hem_y), (hem * .55, hem_y - .016), (0, hem_y - .02)])
         nk = curve([(0, ns[1] - dn), (.050, ns[1] - dn * .80), ns])
         R = [('neckR', nk), ('topR', top), ('cuffR', cf), ('underR', under), ('sideR', up), ('slitR', lo), ('hemR', hm)]

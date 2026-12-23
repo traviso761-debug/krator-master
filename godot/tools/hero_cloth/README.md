@@ -32,7 +32,8 @@ python export.py <body> <anims> gaits.npz kit.npz hair.npz bake.npz <godot/data/
 What the shapes lose against the simulation (2026-12-23, over 1,307 frames; how far off the points are, half of them and 95 in 100):
 braccae 0.6 and 4.7 mm, tunica 2.5 and 11 mm, focale 0.7 and 4.8 mm, lacinia 2.3 and 10.2 mm.
 
-A new outfit is a new cutting table in `pattern.py` and a row a garment in `hero_char.gd`'s `STUFF`. A new body needs the whole bake again: the
+A new outfit is a new cutting table in `pattern.py` and a row a garment in `hero_char.gd`'s `STUFF`. The tunic's side vents
+have their facing drawn by the shader: move the cut (`slitR`) and move `vent()` in `hero_cloth.gdshader` with it. A new body needs the whole bake again: the
 shapes hold for one figure, one build.
 
 Things learned, each of which cost a broken bake:

@@ -25,6 +25,8 @@ void vertex() {
 	v_rest = CUSTOM2.xyz; v_a = CUSTOM0; v_b = CUSTOM1; v_rn = CUSTOM3.xyz;
 	vec3 q = cl_lids(v_rest, eye0, eye_r, lid.x, lid.z, false) + cl_lids(v_rest, eye1, eye_r, lid.y, lid.z, false);
 	VERTEX += vec3(dot(head_rows[0].xyz, q), dot(head_rows[1].xyz, q), dot(head_rows[2].xyz, q));
+	// what the coat always hides goes well in under it: a hard turn at a run drags the cloth tight over the chest
+	VERTEX -= NORMAL * 0.045 * (1.0 - smoothstep(1.445, 1.495, v_rest.y)) * step(abs(v_rest.x), 0.3);
 	v_w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
 

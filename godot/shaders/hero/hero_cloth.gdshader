@@ -67,6 +67,18 @@ vec3 wrinkles(vec2 uv, vec2 dir, float len, float seed) {
 	return vec3(r * r, -r * s * dp) * a;                    // round ridges, wider hollows
 }
 
+// metres to the edge of the tunica's side vent, and along it: slitR of pattern.py in four straight pieces. The facing runs round its top
+vec2 vent(vec2 p) {
+	const vec2 q[5] = vec2[](vec2(0.3970, 0.7600), vec2(0.4343, 0.7233), vec2(0.4438, 0.7041), vec2(0.4494, 0.6758), vec2(0.4550, 0.5500));
+	float d = 9.0, at = 0.0, s = 0.0;
+	for (int i = 0; i < 4; i++) {
+		vec2 ab = q[i + 1] - q[i], o = p - q[i]; float l = length(ab), t = clamp(dot(o, ab) / (l * l), 0.0, 1.0), e = length(o - ab * t);
+		if (e < d) { d = e; at = s + t * l; if (i == 0 && t <= 0.0) { vec2 n = vec2(ab.y, -ab.x) / l; at = -0.0125 * abs(atan(o.x * n.y - o.y * n.x, dot(o, n))); } }
+		s += l;
+	}
+	return vec2(d, at);
+}
+
 float dash(float x, float step_, float duty) { float t = abs(fract(x / step_) - 0.5) * 2.0; return smoothstep(1.0 - duty - 0.25, 1.0 - duty + 0.25, 1.0 - t); }
 
 void fragment() {
@@ -91,19 +103,20 @@ void fragment() {
 	float r = 0.62 + 0.38 * w.w, fuzz = 1.0, orn = 0.0;
 	float edge = 9.0;
 	if (kind == 0) {
-		float hem = v_trim.x, cuff = v_trim.y, neck = v_trim.z, au = abs(UV.x); edge = min(hem, min(cuff, neck));
+		float hem = v_trim.x, cuff = v_trim.y, neck = v_trim.z, au = abs(UV.x); vec2 ve = (au > 0.34 && UV.y < 0.80) ? vent(vec2(au, UV.y)) : vec2(9.0, 0.0); edge = min(min(hem, ve.x), min(cuff, neck));
 		vec2 b = vec2(0.0); float in_ = 0.0;
-		// the two stripes a man of standing wears down his tunica, the bands at hem and wrist, the facing at the neck, two roundels
+		// the two stripes a man of standing wears down his tunica, the bands at hem and wrist, the facings at the neck and the side vents, two roundels
 		float cv = (au - 0.142) / 0.0125, k_ = clamp((1.0 - abs(cv)) * 0.0125 / mpp + 0.5, 0.0, 1.0); if (k_ > 0.0 && hem > 0.058 && v_trim.w < 1.5) { b = vec2(cv * 0.5 + 0.5, -UV.y / 0.040); in_ = k_; }
 		float hb = (hem - 0.040) / 0.0165; k_ = clamp((1.0 - abs(hb)) * 0.0165 / mpp + 0.5, 0.0, 1.0); if (k_ > 0.0) { b = vec2(hb * 0.5 + 0.5, v_along.x / 0.0528); in_ = max(in_, k_); }
 		float cb = (cuff - 0.032) / 0.0150; k_ = clamp((1.0 - abs(cb)) * 0.0150 / mpp + 0.5, 0.0, 1.0); if (k_ > 0.0) { b = vec2(cb * 0.5 + 0.5, v_along.y / 0.048); in_ = max(in_, k_); }
 		float nb = (neck - 0.0125) / 0.0085; k_ = clamp((1.0 - abs(nb)) * 0.0085 / mpp + 0.5, 0.0, 1.0); if (k_ > 0.0) { b = vec2(nb * 0.5 + 0.5, v_along.z / 0.0272); in_ = max(in_, k_); }
+		float vb = (ve.x - 0.0125) / 0.0085; k_ = clamp((1.0 - abs(vb)) * 0.0085 / mpp + 0.5, 0.0, 1.0); if (k_ > 0.0 && hem > 0.058) { b = vec2(vb * 0.5 + 0.5, ve.y / 0.0272); in_ = max(in_, k_); }
 		vec2 e = fwidth(UV); vec4 t = textureLod(band, vec2(clamp(b.x, 0.01, 0.99), b.y), min(log2(max(max(e.x, e.y) / 0.000069, 1.0)), 6.0));
 		vec2 ro = (vec2(au, UV.y) - vec2(0.262, 0.690)) / 0.062; float ri = clamp((1.0 - length(ro)) * 0.062 / mpp + 0.5, 0.0, 1.0) * (1.0 - in_);
 		vec4 rt = textureLod(round_, vec2(ro.x, -ro.y) * 0.5 + 0.5, min(log2(max(max(e.x, e.y) / 0.000242, 1.0)), 6.0));
 		orn = max(in_, ri * rt.a); vec3 oc = mix(rt.rgb, t.rgb, in_);
 		// sewn on: a sunk stitch line either side
-		float side = min(min(abs(abs(cv) - 1.0) * 0.0125 + (hem > 0.058 ? 0.0 : 1.0), abs(abs(hb) - 1.0) * 0.0165), min(abs(abs(cb) - 1.0) * 0.0150, abs(abs(nb) - 1.0) * 0.0085)); side = min(side, abs(length(ro) - 1.0) * 0.062);
+		float side = min(min(abs(abs(cv) - 1.0) * 0.0125 + (hem > 0.058 ? 0.0 : 1.0), abs(abs(hb) - 1.0) * 0.0165), min(abs(abs(cb) - 1.0) * 0.0150, abs(abs(nb) - 1.0) * 0.0085)); side = min(min(side, abs(abs(vb) - 1.0) * 0.0085 + (hem > 0.058 ? 0.0 : 1.0)), abs(length(ro) - 1.0) * 0.062);
 		float sew = exp(-side * side / 6e-7); c = mix(c, oc * (0.86 + 0.28 * thread * 0.5) * mix(vec3(1.0), vec3(1.05, 0.98, 0.90), up), orn); h += (orn * 0.0009 + orn * (in_ * t.a + (1.0 - in_) * 0.5) * 0.00035) - sew * 0.0006; c *= 1.0 - 0.45 * sew;
 		// hems: turned under and stitched down
 		float st = exp(-cl_sq((hem - 0.0185) / 0.0007)) * dash(v_along.x, 0.0062, 0.62); h -= st * 0.0005; c = mix(c, c * 0.55, st * 0.6);
