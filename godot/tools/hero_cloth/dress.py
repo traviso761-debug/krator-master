@@ -86,23 +86,21 @@ def timeline(st, G, part):
     return F, keep
 
 
-TRUNK, ARM, HAND, LEG_L, LEG_R = 1, 2, 4, 8, 16
+TRUNK, UARM, HAND, THIGH_L, THIGH_R, FARM, CALF_L, CALF_R = 1, 2, 4, 8, 16, 32, 64, 128
+ARM, LEG_L, LEG_R = UARM | FARM, THIGH_L | CALF_L, THIGH_R | CALF_R
 LEGS = LEG_L | LEG_R
 
 
 def classes(st):
     """What each skin point belongs to. A piece of cloth only ever feels the parts it is worn on: where two limbs pass close, the
-    nearest skin can be the other limb's, and cloth pushed out of that one is pushed into its own."""
+    nearest skin can be the other limb's, and cloth pushed out of that one is pushed into its own: two legs, or the two halves of a bent
+    arm. Round the joint itself it feels both halves."""
     j = st.b.joints; c = np.ones(len(j), 'i8')
+    own = {'Arm': (UARM, UARM), 'ForeArm': (FARM, FARM), 'UpLeg': (THIGH_L, THIGH_R), 'Leg': (CALF_L, CALF_R), 'Foot': (CALF_L, CALF_R), 'ToeBase': (CALF_L, CALF_R)}
     for i, n in enumerate(j):
-        if 'Hand' in n:
-            c[i] = 4
-        elif n in ('LeftArm', 'RightArm', 'LeftForeArm', 'RightForeArm'):
-            c[i] = 2
-        elif n in ('LeftUpLeg', 'LeftLeg', 'LeftFoot', 'LeftToeBase'):
-            c[i] = 8
-        elif n in ('RightUpLeg', 'RightLeg', 'RightFoot', 'RightToeBase'):
-            c[i] = 16
+        for k, side in enumerate(('Left', 'Right')):
+            if n.startswith(side):
+                c[i] = HAND if 'Hand' in n else own.get(n[len(side):], (TRUNK, TRUNK))[k]
     return c[st.dom]
 
 
@@ -155,8 +153,15 @@ def run(st, worn, F, log=240, sub=14, cinch=None):
         c.x[c.pin] = p0; c.w[c.pin] = 0
     c.attach(col, X0); out[0] = c.x; t0 = time.time(); worst = 0
     for f in range(n):
+        if f == GROW + DOWN + SETTLE - 4 and hasattr(worn, 'anchor'):
+            worn.waist = np.flatnonzero(worn.anchor(c.x, X0, lay)); c.hold[worn.waist] = 1
         if f == GROW + DOWN + SETTLE - 4 and (c.hold > 0).any():             # tied off: from here belts, cuffs and hems ride with the body
-            tie = np.flatnonzero(c.hold > 0); M = st.mats(F[f][0], F[f][1]); trunk = np.isin(cl, (TRUNK,)); J, W = st.weights(c.x[tie], B=st.verts(M))
+            tie = np.flatnonzero(c.hold > 0); M = st.mats(F[f][0], F[f][1]); trunk = np.isin(cl, (TRUNK,)); own = c.allow[tie] & ~HAND; J, W = None, None
+            for k in np.unique(own):                                        # each to the part it is worn on: at rest a wrist hangs against the thigh
+                m = own == k; j, w_ = st.weights(c.x[tie[m]], (cl & k) != 0, B=st.verts(M))
+                if J is None:
+                    J, W = np.zeros((len(tie), j.shape[1]), j.dtype), np.zeros((len(tie), w_.shape[1]))
+                J[m], W[m] = j, w_
             mid = np.isin(tie, worn.waist) if hasattr(worn, 'waist') else np.zeros(len(tie), bool)
             if mid.any():
                 J[mid], W[mid] = st.weights(c.x[tie[mid]], trunk, 24, st.verts(M))
@@ -192,18 +197,23 @@ def izani(st, h=1.):
     w.c.mid = .6
     side = np.zeros(w.g.n, 'i8')                                             # each leg of them on its own leg; the seam between on both
     np.bitwise_or.at(side, w.g.of, np.where(w.g.pid < 2, LEG_L, LEG_R))
-    w.c.allow[:] = TRUNK | side; low = w.c.uvn[:, 1] < .80; w.cls[low] = np.where(side[low] & LEG_L, LEG_L, LEG_R)
+    v = w.c.uvn[:, 1]; w.c.allow[:] = TRUNK | side; w.c.allow[v > .62] &= ~(CALF_L | CALF_R); w.c.allow[v < .43] &= ~(THIGH_L | THIGH_R | TRUNK); low = v < .80; w.cls[low] = np.where(side[low] & LEG_L, LEG_L, LEG_R)
     g = Pt.tunica(h=.0118 * h); uv = g.UVc.mean(1)
     dens = np.full(len(g.T), .23); bend = np.full(len(g.T), 1.1e-5)
-    band = (uv[:, 1] < .580) | (np.abs(uv[:, 0]) > .745)                    # hem and cuffs are turned twice: heavier, stiffer
+    band = (uv[:, 1] < .580) | (np.abs(uv[:, 0]) > .795)                    # hem and cuffs are turned twice: heavier, stiffer
     dens[band] = .46; bend[band] = 8e-5
     w = wear('tunica', g, on('Hips', 'LeftUpLeg', 'RightUpLeg', 'LeftLeg', 'RightLeg') & (y < 1.03) & (y > .30),
              density=dens, bend=bend, thick=.0045, self_thick=.0078 * h, friction=.42)
     u, v = np.abs(w.c.uvn[:, 0]), w.c.uvn[:, 1]
-    w.c.allow[(u > .09) & (v > 1.15)] = TRUNK | ARM; w.c.allow[u > .42] = ARM; w.c.allow[u > .70] = ARM | HAND
-    w.cls[u > .36] = ARM; w.c.may[:] = (u > .42) | (v < 1.05)                # never at the shoulders, which carry it
+    w.c.allow[(u > .09) & (v > 1.15)] = TRUNK | UARM; w.c.allow[u > .36] = UARM; w.c.allow[u > .405] = ARM; w.c.allow[u > .545] = FARM; w.c.allow[u > .75] = FARM | HAND
+    w.cls[u > .36] = ARM; w.c.may[:] = (u > .42) | (v < 1.05)                # a pinched sleeve or skirt may let go of the skin; never the shoulders, which carry it
     trunk = on('Hips', 'Spine', 'Spine1', 'Spine2', 'LeftShoulder', 'RightShoulder', 'LeftArm', 'RightArm', 'LeftForeArm', 'RightForeArm') & (y < 1.47)
-    wear('focale', Pt.focale(h=.0112 * h), trunk, density=.17, bend=9e-6, thick=.005, self_thick=.0085 * h, friction=.3)
+    w = wear('focale', Pt.focale(h=.0112 * h), trunk, density=.17, bend=9e-6, thick=.005, self_thick=.0085 * h, friction=.45)
+
+    def nape(x, B, lay):                                                     # pinned to the tunic behind the neck, or every stride works it up his jaw
+        from scipy.spatial import cKDTree
+        return (cKDTree(B).query(x)[0] < .012) & (x[:, 2] < x[:, 2].min() + .115)
+    w.anchor = nape
     w = wear('lacinia', Pt.lacinia(h=.0112 * h), trunk, under=1, density=.17, bend=9e-6, thick=.005, self_thick=.0085 * h, friction=.3)
     w.c.pin = w.g.verts(('E', 'top')); X0 = w.g.X[w.c.pin].copy(); i = b.ix['Spine2']
     w.bridge = (24, .004)
@@ -215,14 +225,15 @@ def izani(st, h=1.):
 def cinch_trousers(c):
     belt(c, 1.040, .018, .005, .3); w = np.flatnonzero(c.hold > 0)
     v = c.uvn[:, 1]
-    m = v < .262                                                            # tied under the boot's top, and close inside it
-    c.hold[m] = .3; c.gap[m] = np.where(v[m] > .215, .012, .008)
+    m = v < .300                                                            # tucked into the boot and tied there
+    c.hold[m] = .3; c.gap[m] = np.where(v[m] > .245, .010, .007)
+    c.thick[:] = np.maximum(c.thick, .021 * Pt.ss(.302, .318, v) * (1 - Pt.ss(.44, .53, v)))    # and hung over its rim, which is not simulated
     return w
 
 
 def cinch_tunica(c):
     belt(c, 1.075, .017, .008, .35); w = np.flatnonzero(c.hold > 0)
-    m = np.abs(c.uvn[:, 0]) > .752                                          # tied at the wrist
+    m = np.abs(c.uvn[:, 0]) > .802                                          # tied at the wrist
     c.hold[m] = .22; c.gap[m] = .010
     return w
 

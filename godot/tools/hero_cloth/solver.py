@@ -463,7 +463,7 @@ class Cloth:
             if len(pr):
                 _self(x, p, w, pr, self.sth, .25, self.loose)
             if self.mid > 0 and s % 2 == 0:
-                _body_mid(x, w, self.T, self.near, B, BN, c.T, c.vp, c.vt, self.mid * self.thick[0], self.allow, c.cls, self.far, self.loose)
+                _body_mid(x, w, self.T, self.near, B, BN, c.T, c.vp, c.vt, self.mid * self.thick.min(), self.allow, c.cls, self.far, self.loose)
             _body(x, p, w, self.near, B, Bp, BN, c.T, c.vp, c.vt, c.np_, c.nv, self.thick, self.mu, self.hold, self.gap, s % 3 == 1, self.far, c.cls, self.allow, self.loose, self.deep)
             _limit(x, w, self.E, self.L, 1.12)
             v[:] = (x - p) / h

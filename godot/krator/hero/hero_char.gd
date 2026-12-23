@@ -1,0 +1,405 @@
+extends Node3D
+# The hero: a MakeHuman body in simulated clothes, for close shots and the player's own figure.
+#   const HeroChar := preload("res://krator/hero/hero_char.gd")
+#   var h := HeroChar.new(); add_child(h); h.build({"land": true})
+#   for m in h.materials: HeroLight.bind(m, L)            # land: lit by hero_light.gd; without it the engine's ambient and fog
+#   h.stand(ground_height, ground_normal)                 # Callables (x, z) in the world; without them he walks on y = 0
+#   h.drive(dt, velocity, yaw)                            # every frame: the world velocity, and the way he faces (0 is +z)
+# His place in the world is this node's: the caller moves it. `wind` is the weather, metres a second.
+# Baked by tools/hero_cloth (clothes, hair, leather, export.py) and tools/hero_motion (gaits). His look follows the owner's brief
+# for the Izani: a verdigris wool tunica with woven bands, slate braccae, oiled boots, a sun-orange focale.
+
+const Pack := preload("res://krator/hero/hero_pack.gd")
+const Motion := preload("res://krator/hero/hero_motion.gd")
+const DIR := "res://data/hero/char/"
+const CLOTH := preload("res://shaders/hero/hero_cloth.gdshader")
+const SKIN := preload("res://shaders/hero/hero_skin.gdshader")
+const EYE := preload("res://shaders/hero/hero_eye.gdshader")
+const HAIR := preload("res://shaders/hero/hero_hair.gdshader")
+const LEATHER := preload("res://shaders/hero/hero_leather.gdshader")
+
+# what each garment is made of (colours sRGB)
+const STUFF := {
+	"braccae": {"kind": 1, "weave": "wool", "weave_m": 0.22, "weave_k": 0.55, "dye": Color("4b5560"), "faded": Color("76808a"), "sheen": Vector3(0.010, 0.011, 0.013), "sheen_r": 0.40, "wrap": 0.09, "thin": 0.0, "wave": 0.030, "wave_k": 0.22, "dusty": 0.75},
+	"tunica": {"kind": 0, "weave": "wool", "weave_m": 0.20, "weave_k": 0.50, "dye": Color("35665a"), "faded": Color("6b9a8a"), "sheen": Vector3(0.015, 0.018, 0.016), "sheen_r": 0.42, "wrap": 0.12, "thin": 0.045, "thin_col": Vector3(0.75, 1.0, 0.55), "wave": 0.027, "wave_k": 0.20, "dusty": 0.45},
+	"focale": {"kind": 2, "weave": "felt", "weave_m": 0.16, "weave_k": 0.45, "dye": Color("c65f1f"), "faded": Color("e59a58"), "sheen": Vector3(0.026, 0.017, 0.010), "sheen_r": 0.45, "wrap": 0.16, "thin": 0.11, "thin_col": Vector3(1.0, 0.36, 0.08), "wave": 0.021, "wave_k": 0.24, "dusty": 0.0},
+	"lacinia": {"kind": 3, "weave": "felt", "weave_m": 0.16, "weave_k": 0.45, "dye": Color("c65f1f"), "faded": Color("e59a58"), "sheen": Vector3(0.026, 0.017, 0.010), "sheen_r": 0.45, "wrap": 0.16, "thin": 0.13, "thin_col": Vector3(1.0, 0.36, 0.08), "wave": 0.021, "wave_k": 0.20, "dusty": 0.0},
+}
+# how readily each swings when wind or a change of pace pushes it: Hz, damping, how much
+const SWING := {"braccae": [3.4, 0.5, 0.7], "tunica": [2.3, 0.30, 1.0], "focale": [3.0, 0.5, 0.8], "lacinia": [1.7, 0.24, 1.0]}
+
+
+# one garment's amounts of its shapes: what the stride calls for, and on top of it a sway of its own
+class Garment:
+	var name := ""
+	var k := 0
+	var mat: ShaderMaterial
+	var tables := {}                       # clip: PackedFloat32Array (frames x k)
+	var frames := {}
+	var wind := PackedFloat32Array()       # 4 x k: x, z, |x|, |z| of the wind's push in his frame
+	var lo := PackedFloat32Array()
+	var hi := PackedFloat32Array()
+	var amt := PackedFloat32Array()
+	var off := PackedFloat32Array()
+	var vel := PackedFloat32Array()
+	var swing: Array = []
+
+
+var motion: RefCounted
+var materials: Array[ShaderMaterial] = []
+var garments: Array[Garment] = []
+var wind := Vector3.ZERO
+var gusty := 0.35
+var sway := true                           # the clothes' own swing; off, they only follow the stride
+var skeleton: Skeleton3D
+var parts := {}                            # name: MeshInstance3D
+var _eyes: Array[MeshInstance3D] = []
+var _eye_at := PackedVector3Array()
+var _skin: ShaderMaterial
+var _height := Callable()
+var _normal := Callable()
+var _t := 0.0
+var _yaw := 0.0
+var _tex := {}
+
+
+func build(opts := {}) -> bool:
+	var t0 := Time.get_ticks_msec()
+	var p: RefCounted = Pack.open(DIR + "hero.bin")
+	if p == null:
+		return false
+	motion = Motion.new()
+	motion.setup(p)
+	motion.ground = _ground_at
+	motion.slope = _slope_at
+	_make_skeleton()
+	var land: bool = opts.get("land", true)
+	var skin := Skin.new()
+	for i in motion.bones:
+		skin.add_bind(i, motion.rest_i[i])
+	_make_skin(p, skin, land)
+	_make_eyes(p, land)
+	_make_hair(p, skin, land)
+	_make_leather(p, skin, land)
+	for n: String in p.head["cloth"]:
+		_make_cloth(p, n, land)
+	drive(0.0, Vector3.ZERO, rotation.y)
+	print("hero: ready in %d ms" % (Time.get_ticks_msec() - t0))
+	return true
+
+
+func stand(height: Callable, normal: Callable) -> void:
+	_height = height
+	_normal = normal
+
+
+func _ground_at(x: float, z: float) -> float:
+	if not _height.is_valid():
+		return 0.0
+	var w := global_transform * Vector3(x, 0.0, z)
+	return float(_height.call(w.x, w.z)) - global_position.y
+
+
+func _slope_at(x: float, z: float) -> Vector3:
+	if not _normal.is_valid():
+		return Vector3.UP
+	var w := global_transform * Vector3(x, 0.0, z)
+	return (global_basis.inverse() * (_normal.call(w.x, w.z) as Vector3)).normalized()
+
+
+# ------------------------------------------------------------------------------------------------------------- building
+func _texture(n: String, srgb: bool) -> Texture2D:
+	if not _tex.has(n):
+		var im := Image.new()
+		im.load_webp_from_buffer(FileAccess.get_file_as_bytes(DIR + "tex/%s.webp" % n))
+		if srgb:
+			im.generate_mipmaps()
+		else:
+			im.generate_mipmaps()
+		_tex[n] = ImageTexture.create_from_image(im)
+	return _tex[n]
+
+
+func _material(s: Shader, land: bool) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	if land:
+		m.shader = s
+	else:
+		var key := "plain:" + s.resource_path
+		if not _tex.has(key):
+			var c := Shader.new()
+			c.code = s.code.replace("#include \"res://shaders/hero/char_light.gdshaderinc\"", "#define CL_LAND 0\n#include \"res://shaders/hero/char_light.gdshaderinc\"")
+			_tex[key] = c
+		m.shader = _tex[key]
+	materials.append(m)
+	return m
+
+
+func _make_skeleton() -> void:
+	skeleton = Skeleton3D.new()
+	skeleton.name = "Skeleton3D"
+	for i in motion.bones:
+		skeleton.add_bone(motion.names[i])
+		if motion.parent[i] >= 0:
+			skeleton.set_bone_parent(i, motion.parent[i])
+		skeleton.set_bone_rest(i, Transform3D(Basis(motion.rest_q[i]), motion.rest_t[i]))
+		skeleton.set_bone_pose_position(i, motion.rest_t[i])
+	add_child(skeleton)
+
+
+# a baked mesh with its custom columns; `at_rest` adds where each point is on the rest body and its normal there
+func _mesh(p: RefCounted, n: String, at_rest := false, lods := {}) -> ArrayMesh:
+	var a := []
+	a.resize(Mesh.ARRAY_MAX)
+	a[Mesh.ARRAY_VERTEX] = p.vec3s(n + ".v")
+	a[Mesh.ARRAY_NORMAL] = p.vec3s(n + ".n")
+	a[Mesh.ARRAY_INDEX] = p.ints(n + ".i")
+	var flags := 0
+	if p.has(n + ".uv"):
+		a[Mesh.ARRAY_TEX_UV] = p.vec2s(n + ".uv")
+	if p.has(n + ".j"):
+		a[Mesh.ARRAY_BONES] = p.ints(n + ".j")
+		a[Mesh.ARRAY_WEIGHTS] = p.floats(n + ".w")
+	if p.has(n + ".t"):                    # a strand: its direction goes where the normal goes, the scalp's normal in the tangent
+		a[Mesh.ARRAY_NORMAL] = p.vec3s(n + ".t")
+		var t := PackedFloat32Array()
+		for v: Vector3 in p.vec3s(n + ".n"):
+			t.append_array([v.x, v.y, v.z, 1.0])
+		a[Mesh.ARRAY_TANGENT] = t
+	for c in 2:
+		if p.has("%s.c%d" % [n, c]):
+			a[Mesh.ARRAY_CUSTOM0 + c] = p.floats("%s.c%d" % [n, c])
+			flags |= Mesh.ARRAY_CUSTOM_RGBA_FLOAT << (Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT + c * Mesh.ARRAY_FORMAT_CUSTOM_BITS)
+	if at_rest:
+		for c in 2:
+			var f := PackedFloat32Array()
+			for v: Vector3 in (a[Mesh.ARRAY_VERTEX] if c == 0 else a[Mesh.ARRAY_NORMAL]):
+				f.append_array([v.x, v.y, v.z])
+			a[Mesh.ARRAY_CUSTOM2 + c] = f
+			flags |= Mesh.ARRAY_CUSTOM_RGB_FLOAT << (Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT + (2 + c) * Mesh.ARRAY_FORMAT_CUSTOM_BITS)
+	var m := ArrayMesh.new()
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], lods, flags)
+	return m
+
+
+func _put(n: String, m: ArrayMesh, mat: ShaderMaterial, skin: Skin) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.name = n.capitalize().replace(" ", "")
+	mi.mesh = m
+	mi.material_override = mat
+	mi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	mi.custom_aabb = AABB(Vector3(-1.2, -0.4, -1.2), Vector3(2.4, 2.6, 2.4))
+	if skin != null:
+		mi.skin = skin
+		skeleton.add_child(mi)
+		mi.skeleton = NodePath("..")
+	else:
+		add_child(mi)
+	parts[n] = mi
+	return mi
+
+
+func _make_skin(p: RefCounted, skin: Skin, land: bool) -> void:
+	_skin = _material(SKIN, land)
+	_skin.set_shader_parameter("face", _texture("face", true))
+	_skin.set_shader_parameter("pores", _texture("pores", false))
+	var r: Array = p.head.get("face_ref", [0.8, 0.72, 0.68])
+	_skin.set_shader_parameter("face_ref", Vector3(r[0], r[1], r[2]))
+	_skin.set_shader_parameter("tint", Color("bf9068"))
+	_skin.set_shader_parameter("hair", Color("2a1f17"))
+	_put("skin", _mesh(p, "skin", true), _skin, skin)
+
+
+func _make_eyes(p: RefCounted, land: bool) -> void:
+	for i in 2:
+		var e: Dictionary = p.head["eyes"][i]
+		_eye_at.append(Vector3(e["at"][0], e["at"][1], e["at"][2]))
+		var m := _material(EYE, land)
+		m.set_shader_parameter("seed", float(i) * 0.37)
+		m.set_shader_parameter("iris_a", Color("3b2414"))
+		m.set_shader_parameter("iris_b", Color("7a4e27"))
+		var mi := _put("eye%d" % i, _mesh(p, "eye%d" % i), m, null)
+		mi.custom_aabb = AABB(Vector3.ONE * -0.03, Vector3.ONE * 0.06)
+		_eyes.append(mi)
+	_skin.set_shader_parameter("eye0", _eye_at[0])
+	_skin.set_shader_parameter("eye1", _eye_at[1])
+	_skin.set_shader_parameter("eye_r", float(p.head["eyes"][0]["r"]))
+
+
+func _make_hair(p: RefCounted, skin: Skin, land: bool) -> void:
+	for n in ["crop", "beard", "brow", "lash"]:
+		if not p.head["meshes"].has(n):
+			continue
+		var h: Dictionary = p.head["meshes"][n]
+		var m := _material(HAIR, land)
+		m.set_shader_parameter("thick", float(h["r"]))
+		if n != "crop":
+			m.set_shader_parameter("root_c", Color("241a13"))
+			m.set_shader_parameter("tip_c", Color("3f2c1e") if n != "lash" else Color("1a1410"))
+			m.set_shader_parameter("shadowed", 0.5)
+			m.set_shader_parameter("gleam", 0.6)
+			m.set_shader_parameter("least", 0.42)
+		else:
+			m.set_shader_parameter("root_c", Color("1d1510"))
+			m.set_shader_parameter("tip_c", Color("4a3322"))
+		# farther off, fewer strands: they are shuffled, so the first part of them is an even thinning
+		var idx: PackedInt32Array = p.ints(n + ".i")
+		var lods := {}
+		for f in [[0.0009, 0.5], [0.0022, 0.22], [0.006, 0.08]]:
+			var cut := int(float(h["strands"]) * f[1]) * (int(h["joints"]) - 1) * 6
+			lods[f[0]] = idx.slice(0, cut)
+		var mi := _put(n, _mesh(p, n, false, lods), m, skin)
+		if n == "lash" or n == "brow":
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+func _make_leather(p: RefCounted, skin: Skin, land: bool) -> void:
+	for n in ["bootLeft", "bootRight", "belt"]:
+		var m := _material(LEATHER, land)
+		m.set_shader_parameter("hide", _texture("hide", false))
+		m.set_shader_parameter("belt", n == "belt")
+		_put(n, _mesh(p, n, true), m, skin)
+
+
+func _make_cloth(p: RefCounted, n: String, land: bool) -> void:
+	var h: Dictionary = p.head["cloth"][n]
+	var wide := int(h["wide"])
+	var rows := int(h["rows"])
+	var k := int(h["k"])
+	var raw: PackedByteArray = p.raw(n + ".shapes")
+	var size := wide * rows * 3 * 8
+	var ims: Array[Image] = []
+	for l in k + 1:
+		ims.append(Image.create_from_data(wide, rows * 3, false, Image.FORMAT_RGBAH, raw.slice(l * size, (l + 1) * size)))
+	var ta := Texture2DArray.new()
+	ta.create_from_images(ims)
+	var m := _material(CLOTH, land)
+	m.set_shader_parameter("shapes", ta)
+	m.set_shader_parameter("skins", ImageTexture.create_from_image(Image.create_from_data(wide, rows * 3, false, Image.FORMAT_RGBAF, p.raw(n + ".skin"))))
+	m.set_shader_parameter("count", k)
+	m.set_shader_parameter("wide", wide)
+	m.set_shader_parameter("high", rows)
+	for s: String in STUFF[n]:
+		m.set_shader_parameter(s, _texture(STUFF[n][s], false) if s == "weave" else STUFF[n][s])
+	if n == "tunica":
+		m.set_shader_parameter("band", _texture("band", true))
+		m.set_shader_parameter("round_", _texture("round", true))
+	var a := []
+	a.resize(Mesh.ARRAY_MAX)
+	var v: PackedVector3Array = p.vec3s(n + ".v")
+	a[Mesh.ARRAY_VERTEX] = v
+	var nn := PackedVector3Array()
+	nn.resize(v.size())
+	nn.fill(Vector3.UP)
+	a[Mesh.ARRAY_NORMAL] = nn
+	a[Mesh.ARRAY_TEX_UV] = p.vec2s(n + ".uv")
+	var pid: PackedInt32Array = p.ints(n + ".pid")
+	var id := PackedVector2Array()
+	for i in v.size():
+		id.append(Vector2(i, pid[i]))
+	a[Mesh.ARRAY_TEX_UV2] = id
+	var tr_: PackedFloat32Array = p.floats(n + ".trim")
+	var c0 := PackedFloat32Array()
+	var c1 := PackedFloat32Array()
+	for i in v.size():
+		c0.append_array([tr_[i * 6], tr_[i * 6 + 1], tr_[i * 6 + 2], tr_[i * 6 + 3]])
+		c1.append_array([tr_[i * 6 + 4], tr_[i * 6 + 5]])
+	a[Mesh.ARRAY_CUSTOM0] = c0
+	a[Mesh.ARRAY_CUSTOM1] = c1
+	a[Mesh.ARRAY_INDEX] = p.ints(n + ".i")
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], {}, (Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT) | (Mesh.ARRAY_CUSTOM_RG_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT))
+	_put(n, mesh, m, null)
+	var g := Garment.new()
+	g.name = n
+	g.k = k
+	g.mat = m
+	for c: String in motion.clips:
+		g.tables[c] = p.floats("%s.a.%s" % [n, c])
+		g.frames[c] = int(p.shape("%s.a.%s" % [n, c])[0])
+	g.wind = p.floats(n + ".wind")
+	g.lo = p.floats(n + ".lo")
+	g.hi = p.floats(n + ".hi")
+	for x in [g.amt, g.off, g.vel]:
+		x.resize(k)
+	g.off.resize(k)
+	g.vel.resize(k)
+	g.amt.resize(k)
+	g.swing = SWING[n]
+	garments.append(g)
+
+
+# -------------------------------------------------------------------------------------------------------------- driving
+# velocity: the world's, metres a second; yaw: the way he faces, 0 is +z
+func drive(dt: float, velocity: Vector3, yaw: float) -> void:
+	var rate := wrapf(yaw - _yaw, -PI, PI) / dt if dt > 1e-5 else 0.0
+	_yaw = yaw
+	rotation.y = yaw
+	_t += dt
+	motion.step(dt, velocity, clampf(rate, -9.0, 9.0), global_transform if is_inside_tree() else transform)
+	_apply()
+	_cloth(dt, velocity)
+
+
+func _apply() -> void:
+	skeleton.set_bone_pose_position(0, motion.hips)
+	for i in motion.bones:
+		skeleton.set_bone_pose_rotation(i, motion.q[i])
+	var rows := PackedVector4Array()
+	rows.resize(Motion.MAIN * 3)
+	for i in Motion.MAIN:
+		var m: Transform3D = motion.g[i] * motion.rest_i[i]
+		rows[i * 3] = Vector4(m.basis.x.x, m.basis.y.x, m.basis.z.x, m.origin.x)
+		rows[i * 3 + 1] = Vector4(m.basis.x.y, m.basis.y.y, m.basis.z.y, m.origin.y)
+		rows[i * 3 + 2] = Vector4(m.basis.x.z, m.basis.y.z, m.basis.z.z, m.origin.z)
+	for g in garments:
+		g.mat.set_shader_parameter("rows", rows)
+	var hm: Transform3D = motion.g[Motion.HEAD] * motion.rest_i[Motion.HEAD]
+	_skin.set_shader_parameter("head_rows", rows.slice(Motion.HEAD * 3, Motion.HEAD * 3 + 3))
+	_skin.set_shader_parameter("lid", Vector4(motion.blink, motion.blink, motion.gaze.y, 0.0))
+	for i in 2:
+		_eyes[i].transform = hm * Transform3D(Basis(Vector3.UP, motion.gaze.x) * Basis(Vector3.RIGHT, -motion.gaze.y), _eye_at[i])
+
+
+func _cloth(dt: float, velocity: Vector3) -> void:
+	# the push of the air beyond what his own pace brings (which the stride's shapes hold), and what a change of pace leaves behind
+	var inv := global_basis.inverse() if is_inside_tree() else basis.inverse()
+	var gust := 1.0 + gusty * (sin(_t * 1.9) * 0.5 + sin(_t * 4.7 + 1.3) * 0.3 + sin(_t * 0.63 + 2.0) * 0.6)
+	var w: Vector3 = inv * (wind * gust)
+	var own: Vector3 = inv * velocity
+	var rel := w - own
+	var push := rel * rel.length() + own * own.length()
+	push -= Vector3(motion.accel.x, 0.0, motion.accel.z) * 0.55
+	push = push.limit_length(70.0)
+	var f := [push.x, push.z, absf(push.x), absf(push.z)]
+	for g in garments:
+		var hz: float = g.swing[0]
+		var z: float = g.swing[1]
+		var n := maxi(1, ceili(dt * hz * 9.0))
+		var h := dt / n
+		var om := TAU * hz
+		for k in g.k:
+			var a := 0.0
+			for m in motion.mix:
+				var t: PackedFloat32Array = g.tables[m[0]]
+				var nf: int = g.frames[m[0]]
+				var x: float = float(m[2]) / float(motion.clips[m[0]]["n"]) * nf
+				var i := int(x) % nf
+				var u := x - floorf(x)
+				a += float(m[1]) * (t[i * g.k + k] * (1.0 - u) + t[((i + 1) % nf) * g.k + k] * u)
+			if sway:
+				var goal := 0.0
+				for c in 4:
+					goal += g.wind[c * g.k + k] * f[c]
+				goal *= g.swing[2]
+				var o := g.off[k]
+				var v := g.vel[k]
+				for s in n:
+					v += (om * om * (goal - o) - 2.0 * z * om * v) * h
+					o += v * h
+				g.off[k] = o
+				g.vel[k] = v
+				var room := (g.hi[k] - g.lo[k]) * 0.2
+				a = clampf(a + o, g.lo[k] - room, g.hi[k] + room)
+			g.amt[k] = a
+		g.mat.set_shader_parameter("amt", g.amt)

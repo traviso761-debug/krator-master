@@ -153,8 +153,9 @@ def mirror(c):
     return q
 
 
-def tunica(h=.0115, chest=.312, waist=.30, hem=.42, hem_y=.55, cuff=.068, slit=.76, neck_f=.075, neck_b=.022, blouse=.055, arm=.775):
-    """The T-cut tunica (dalmatic cut): one front, one back, seams along the shoulder and arm, the under-arm and the side."""
+def tunica(h=.0115, chest=.312, waist=.30, hem=.42, hem_y=.55, cuff=.068, slit=.76, neck_f=.075, neck_b=.022, blouse=.055, arm=.825, wrist=.736):
+    """The T-cut tunica (dalmatic cut): one front, one back, seams along the shoulder and arm, the under-arm and the side. The sleeve is
+    cut longer than the arm to the `wrist`: an elbow bent for running takes 9 cm more cloth than a straight one."""
     ns = (.092, 1.522)
     out = {}
     for side, dn in (('F', neck_f), ('B', neck_b)):
@@ -185,11 +186,11 @@ def tunica(h=.0115, chest=.312, waist=.30, hem=.42, hem_y=.55, cuff=.068, slit=.
         s = 1 if name == 'F' else -1
         # the cloth below the belt is hitched up by `blouse`: the slack over the belt has to bag out above it
         lift = blouse * (1 - ss(1.00, 1.24, V[:, 1]))
-        return np.stack([V[:, 0] * np.where(ax > .3, 1 - .05 * ss(.45, arm, ax), 1), V[:, 1] + lift, s * z + np.where(ax < .3, .02, .0)], 1)
+        return np.stack([V[:, 0] * np.where(ax > .3, 1 - (1 - wrist / arm) * ss(.45, arm, ax), 1), V[:, 1] + lift, s * z + np.where(ax < .3, .02, .0)], 1)
     return Garment(out, seams, h, place, flip=('B',))
 
 
-def braccae(h=.0125, legx=None, waist_y=1.056, crotch=.815, bottom=.17, ease=1.0, blouse=.105):
+def braccae(h=.0125, legx=None, waist_y=1.056, crotch=.815, bottom=.17, ease=1.0, blouse=.060):
     """Trousers in four panels with a deep curved rise, cut full in the thigh and `blouse` longer than the leg: the slack hangs
     over the boot and is what a bent knee takes up."""
     out = {}
@@ -249,7 +250,7 @@ def focale(h=.011, turn=.80, high=.30, y=1.462):
     return Garment(out, [(('S', 'a'), ('S', 'b'), True)], h, place)
 
 
-def lacinia(h=.0112, wide=.15, long=.60, top=(.045, 1.488, -.150), pleat=.74):
+def lacinia(h=.0112, wide=.15, long=.62, top=(.040, 1.522, -.066), pleat=.74):
     """The scarf's loose end, down the back: a strip gathered where it comes out from under the rolls."""
     out = {'E': [('top', curve([(wide / 2, 0), (-wide / 2, 0)])), ('l', curve([(-wide / 2, 0), (-wide / 2 - .008, -long)])),
                  ('hem', curve([(-wide / 2 - .008, -long), (wide / 2 + .008, -long)])), ('r', curve([(wide / 2 + .008, -long), (wide / 2, 0)]))]}
@@ -257,5 +258,5 @@ def lacinia(h=.0112, wide=.15, long=.60, top=(.045, 1.488, -.150), pleat=.74):
     def place(name, V):
         k = pleat + (1 - pleat) * ss(0, .16, -V[:, 1])
         z = .0155 * np.cos(V[:, 0] / wide * 4 * np.pi) * (1 - ss(0, .2, -V[:, 1]))      # two pleats, as long over as the cloth is wide
-        return np.stack([top[0] + V[:, 0] * k, top[1] + V[:, 1], top[2] - .045 * ss(0, .1, -V[:, 1]) + z], 1)
+        return np.stack([top[0] + V[:, 0] * k, top[1] + V[:, 1], top[2] - .085 * ss(0, .12, -V[:, 1]) + z], 1)
     return Garment(out, [], h, place, flip=('E',))
