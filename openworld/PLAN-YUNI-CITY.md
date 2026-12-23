@@ -361,3 +361,21 @@ The trencadis, ceramic discs and stained glass are shader-made (section 10) and 
 
 About 260 new pieces, a new YMOD form, the city layout and one minigame. By step: Y0 and Y1 the biggest (the city at 1,900
 buildings, the new form), Y3 next, Y4 a dungeon of four levels, the rest small and reuse-heavy.
+
+## 15. Built (2026-12-23)
+
+The assets of groups 1 to 8 and the Flamboyant set are built natively for Godot (the rule of 2026-12-15: no HTML twin).
+
+| Group | What | Where | Test |
+|---|---|---|---|
+| 1 Vault | 16 pieces: gatehouse, antechamber (six doors, two opened), turbine, control, exchanger, cable galleries, bore hall, archive, the sealed floor and the Lowest Door, lift foot, shaft landing, ramps, the summit head; `vault_layout.json` stacks V0-V4 | `godot/tools/build_yuni_vault.py` -> `godot/data/buildings/yuni-vault.glb` | `native_buildings_test --pack=yuni-vault` 212/212 |
+| 2 Campus | 25 pieces in four rebuild states (kept, patched, wrapped, replaced): the Engineering quad (Geomancers), the Admo, the Great Library, four department houses, the grounds (UNIV. gate, clock tower, bell court, amphitheatre, wall) | `build_yuni_campus.py` -> `yuni-campus.glb` | 341/341 |
+| 3 Rangers | recruiting hall, bunkhouse, quartermaster, caravan shed and dock, stable, muster gate, infirmary | `build_yuni_rangers_works.py` -> `yuni-rangers.glb` | 106/106 |
+| 4 Industry | petrol still-house and tank farm, rare-earth stamp mill and leach house, foundry, rolling shed, cell works, charging house, works office (each with an io record) | same -> `yuni-works.glb` | 135/135 |
+| Flamboyant | 13 parts as functions on any shell, 11 houses and courts in the five colour sets; `godot/data/yuni/flamboyant_parts.json` is the slot/part/colour library | `build_yuni_flamboyant.py` -> `yuni-flamboyant.glb` | 156/156 |
+| 8 Archie's | the tavern (bar, pool room, kitchen, Archie's rooms, two rooms to let, the memorabilia) and the beer yard; eight-ball as plain rules and physics (`krator/games/keightball.gd`) and the table node with [E] and KMoney wagers (`kpool_table.gd`) | `build_yuni_archies.py` -> `yuni-archies.glb` | 46/46; `eightball_test` 24/24 |
+| 5, 6, 7 | street props (three electric streetlights), vehicle-yard gear and refit dress, five crude vehicles with turning wheels, the Stalkers' collar, cell pack, cradle, patrol post and wand; `krator/yuni/ystreetlights.gd` (hour and Vault load), `ytame_stalker.gd` + `godot/data/yuni/tame_stalkers.json` (twelve, the Vault pair armed) | `build_yuni_city_props.py` -> `godot/data/props/yuni/`, loader `krator/yuni/yuni_props.gd` | `yuni_city_props_test` 30/30 |
+
+Still owed: the Flamboyant form as YMOD records (the parts exist as native functions), the city's layout (Y9) and so
+the Stalkers' real routes (theirs are in campus-plan coordinates for now), the trencadis shader (a tinted library set
+stands in), and GPU shots on the owner's RTX (these were taken on the container's software renderer).
