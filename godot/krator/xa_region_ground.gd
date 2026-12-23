@@ -1399,12 +1399,12 @@ func _riv_grade_run(run: PackedFloat32Array, st: Dictionary) -> void:
 				var t1 := float(k + 1) / RIV_RAMP_SUB
 				var p0 := a.lerp(b, t0)
 				var p1 := a.lerp(b, t1)
-				_riv_add(p0.x, p0.y, p1.x, p1.y, _bed_at(s, w, i, lerpf(s[i], s[i + 1], t0) - half), _bed_at(s, w, i, lerpf(s[i], s[i + 1], t1) - half),
+				_riv_add(p0.x, p0.y, p1.x, p1.y, _grade_bed_at(s, w, i, lerpf(s[i], s[i + 1], t0) - half), _grade_bed_at(s, w, i, lerpf(s[i], s[i + 1], t1) - half),
 					depth / RIV_GRADE + half + 40.0 + RIV_FADE + RIV_FADE_K * depth, half)
 
 
 ## the bed `w` at `x` m along (the knots' own distances `s`), looked for upstream from knot i + 1; held at the stretch's head
-static func _bed_at(s: PackedFloat32Array, w: PackedFloat32Array, i: int, x: float) -> float:
+static func _grade_bed_at(s: PackedFloat32Array, w: PackedFloat32Array, i: int, x: float) -> float:
 	var j := i + 1
 	while j > 0 and s[j - 1] > x:
 		j -= 1
