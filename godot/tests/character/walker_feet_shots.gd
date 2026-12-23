@@ -4,7 +4,7 @@ extends SceneTree
 ##   python tools/harness.py lock --priority --lane rtx --desc "feet shots" -- <godot> --path godot --resolution 480x240 --script res://tests/character/walker_feet_shots.gd
 ## FEET_OUT: the folder the sheets go to (<who>-<clip>-<view>.png). FEET_WHO: whom, with commas (WHO below; "man,woman,giant").
 ## FEET_VIEW: "step", the camera standing on the ground beside one step of the right foot, "side", going along with the hips, or
-## "body", the whole figure going along; several with commas ("step,side"). FEET_SPEED: metres a second (1.6).
+## "body", the whole figure going along (one that is dressed); several with commas ("step,side"). FEET_SPEED: metres a second (1.6).
 ## FEET_CLIP: clips to play in place of the pace's own, each at the speed its feet hold ("walk_formal,crouch_walk"), or standing (idle_4).
 const Legs := preload("res://krator/character/kchar_stride.gd")
 const DIR := "res://data/characters"
@@ -103,6 +103,8 @@ func _run() -> void:
 		var legs := Legs.new(fig)
 		for clip: String in _env("FEET_CLIP", "").split(","):
 			for view: String in _env("FEET_VIEW", "step,side").split(","):
+				if view == "body" and not (WHO[who][1] as Dictionary).get("armour", {}).has("torso"):
+					continue
 				await _sheet(fig, legs, clip, speed, view, "%s/%s-%s-%s.png" % [out, who, clip if clip != "" else "%.1f" % speed, view])
 		fig.queue_free()
 	quit(0)
@@ -131,13 +133,17 @@ func _sheet(fig: KCharFigure, legs: Legs, clip: String, speed: float, view: Stri
 	for i in 45:
 		step.call()
 	# once through, for where the right foot stands: from the frame it comes down to the one it leaves by, and where that is
-	var turn := fig.player.current_animation_length / (rate * fig.cadence)
+	var own := fig.player.get_animation(clip)
+	var turn := own.length / (rate * fig.cadence)
 	var n := maxi(COLS * ROWS, int(round(turn / DT)))
 	n = mini(n, 240)
 	var went := []
+	var hips := fig.skeleton.find_bone("Hips")
+	var seat := INF                            # how low the hips come: "side" is of the legs, and ends under them
 	for i in n:
 		step.call()
 		went.append((fig.skeleton.global_transform * fig._gp(ball)).origin)
+		seat = minf(seat, (fig.skeleton.global_transform * fig._gp(hips)).origin.y)
 	var low := INF
 	for p: Vector3 in went:
 		low = minf(low, p.y)
@@ -159,9 +165,12 @@ func _sheet(fig: KCharFigure, legs: Legs, clip: String, speed: float, view: Stri
 	if view == "step" and most < n:
 		from = first - int(0.10 * n)
 		every = (most + 0.20 * n) / float(COLS * ROWS)
-		var mid := (first + most / 2) % n
-		stands = (went[mid] as Vector3).z + v * DT * (n if first + most / 2 < n else n * 2)
+		var mid := first + most / 2                    # (that step comes again a stride on, and another where the film begins past the seam)
+		stands = (went[mid % n] as Vector3).z + v * DT * n * (1 + mid / n + (1 if from < 0 else 0))
 	from = posmod(from, n)
+	if own.loop_mode == Animation.LOOP_NONE:   # (a kick is over by now: from its start)
+		from = 0
+		fig.play(clip)
 	for i in from:
 		step.call()
 	var sheet: Image = null
@@ -170,13 +179,13 @@ func _sheet(fig: KCharFigure, legs: Legs, clip: String, speed: float, view: Stri
 		while done < s * every:
 			step.call()
 			done += 1.0
-		var hips := (fig.skeleton.global_transform * fig._gp(fig.skeleton.find_bone("Hips"))).origin
+		var at := (fig.skeleton.global_transform * fig._gp(hips)).origin.z
 		if view == "step" and most < n:
 			_film(stands - 0.04 * k, 0.72 * k, 0.13 * k)
 		elif view == "body":
-			_film(hips.z, 4.0 * k, 0.95 * k)
+			_film(at, 4.0 * k, 0.95 * k)
 		else:
-			_film(hips.z, 1.5 * k, 0.32 * k)
+			_film(at, 1.5 * k, minf(0.32 * k, seat - 0.6 * k))
 		for i in 2:
 			await process_frame
 		await RenderingServer.frame_post_draw
