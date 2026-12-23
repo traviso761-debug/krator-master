@@ -66,7 +66,9 @@ exposure's range must close after sunset.
 For each outfit: a cut (flat pieces and their seams, a function a garment in `tools/hero_cloth/pattern.py`; four garments are 270 lines
 with the helpers), a simulation through every gait and through wind, a bake. Measured (here): 13 minutes of simulation, 4 of leather,
 baking and export. The four garments come to 41 MB, 24 of it the long coat's shapes. The machine is not the slow part: this one outfit
-went through four full rounds of simulation after a string of trial runs, to get the cut right.
+went through five full rounds of simulation after a string of trial runs, to get the cut right. The fifth was for two faults that had stood
+in every picture until someone looked closely: a cuff that hung beside its wrist, and a back stretched to twice its length at a run. Allow
+for that look, close and from all sides, with the stretch drawn on the pattern, before an outfit is called done.
 
 - The recruitable characters have fixed bodies, so each can be simulated on its own body: no blending, no compromise.
 - For characters the player makes with sliders: simulate each outfit on a few bodies a sex and mix the shapes by build. Not tried. The

@@ -140,6 +140,8 @@ func _take(out: String, n: int) -> void:
 
 
 func _shoot() -> void:
+	if light.has("grade"):                 # a still is metered at once, as on the rim
+		light["grade"].rate = 1.0
 	for f in 6:
 		await get_tree().process_frame
 	print("studio: msaa %d, taa %s, size %s" % [get_viewport().msaa_3d, get_viewport().use_taa, get_viewport().get_visible_rect().size])

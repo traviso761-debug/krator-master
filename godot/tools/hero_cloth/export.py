@@ -124,7 +124,9 @@ def main(body, anims, gaits, kit, hair, bake, out, tex):
     # ---- skin: what shows between the clothes (the map's mean is taken on the forehead and cheeks: its eyelids, nose and mouth are drawn red)
     N_all = H.tri_normals(st.P, st.T)[st.inv]; P = b.P.astype('f8'); nb = len(st.inv); dom = np.array(b.joints)[st.dom[st.inv]]; y = P[:nb, 1]; red, pale = blood(P[:nb], N_all); ao = Z['body_ao'][st.inv]
     elbow, wrist = WM[b.ix['LeftForeArm']][:3, 3], WM[b.ix['LeftHand']][:3, 3]; q = P[:nb].copy(); q[:, 0] = np.abs(q[:, 0]); along = ((q - elbow) @ (wrist - elbow)) / ((wrist - elbow) @ (wrist - elbow))
-    vis = np.isin(dom, ['Head', 'Neck']) | (np.isin(dom, ['Spine2', 'LeftShoulder', 'RightShoulder']) & (y > 1.40) & (np.abs(P[:nb, 0]) < .115)) | np.array(['Hand' in d for d in dom]) | (np.isin(dom, ['LeftForeArm', 'RightForeArm']) & (along > .66))
+    vis = np.isin(dom, ['Head', 'Neck']) | (np.isin(dom, ['Spine2', 'LeftShoulder', 'RightShoulder']) & (y > 1.40) & (np.abs(P[:nb, 0]) < .115)) | np.array(['Hand' in d for d in dom]) | (np.isin(dom, ['LeftForeArm', 'RightForeArm']) & (along > .86))
+    # the cuff's edge never rides above .95 of the forearm: skin further up is only ever seen where it comes through the sleeve. What is left of it under the cuff lies 4 mm in
+    P_in = P[:nb] - N_all * (.004 * np.clip((.97 - along) / .09, 0, 1) * np.isin(dom, ['LeftForeArm', 'RightForeArm']))[:, None]
     kind = np.zeros(nb); prim = np.zeros(nb, 'i4')
     for i, p in enumerate(b.prims):
         s, n = p[1], p[2]
@@ -132,7 +134,7 @@ def main(body, anims, gaits, kit, hair, bake, out, tex):
             prim[s:s + n] = i; kind[s:s + n] = {'Human.lips': 1., 'Human.fingernails': 2.}.get(p[0], 0.)
     F = b.T[(b.T < nb).all(1)]; F = F[vis[F].any(1) & ~np.isin(prim[F[:, 0]], [1, 4])]
     sc = Hr.scalp(P[:nb], np.zeros(nb)); bd = Hr.beard(P[:nb], np.zeros(nb)); uv = b.UV[:nb]; lobe = np.exp(-(((q - [.086, 1.654, .045]) / [.012, .034, .024]) ** 2).sum(1)); nose = np.exp(-(((q - [.011, 1.630, .160]) / [.008, .012, .014]) ** 2).sum(1))
-    F, A = compact(F, P[:nb], N_all, uv, np.stack([ao, sc, bd, np.clip(lobe + .8 * nose, 0, 1)], 1), np.stack([red, pale, kind, bend(st.P, st.T)[st.inv]], 1), b.J[:nb], b.W[:nb]); V, N, uv, C, C1, J, W = A
+    F, A = compact(F, P_in, N_all, uv, np.stack([ao, sc, bd, np.clip(lobe + .8 * nose, 0, 1)], 1), np.stack([red, pale, kind, bend(st.P, st.T)[st.inv]], 1), b.J[:nb], b.W[:nb]); V, N, uv, C, C1, J, W = A
     fine = np.isin(np.array(b.joints)[J[np.arange(len(V)), W.argmax(1)]], ['Head', 'Neck']) | (V[:, 1] < 1.2); J, W = bones(J, W)
     V, N, F, (uv, C, C1), J, W = finer(V.astype('f8'), N, F, [uv, C, C1], J, W); O.mesh('skin', V, F, N, J, W, uv=uv, c0=C, c1=C1); print('skin', len(V), len(F))
     im = Hr_lin(np.asarray(Image.open(os.path.join(tex, 'face.webp')).convert('RGB'), 'f8') / 255); o = (((V[:, 1] > 1.695) & (V[:, 2] > .085) & (C[:, 1] < .1)) | ((np.abs(np.abs(V[:, 0]) - .045) < .012) & (np.abs(V[:, 1] - 1.625) < .012) & (V[:, 2] > .06) & (C[:, 2] < .1))) & (uv[:, 0] > .70) & (uv[:, 0] < .90) & (uv[:, 1] > .40) & (uv[:, 1] < .64); q = (np.clip(uv[o], 0, .9999) * [im.shape[1], im.shape[0]]).astype(int); head['face_ref'] = np.median(im[q[:, 1], q[:, 0]], 0).round(4).tolist(); print('open face on the map', head['face_ref'])

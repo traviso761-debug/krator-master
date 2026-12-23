@@ -109,6 +109,13 @@ def belt(c, y, band, gap, hold):
     c.hold[m] = hold; c.gap[m] = gap
 
 
+def girdle(P, n=48):
+    """a tied belt as the solver wants it: its middle, its axes (across, up, forward) and how far out it runs, by angle"""
+    o = P.mean(0); up = np.linalg.svd(P - o, full_matrices=False)[2][2]; up = up * np.sign(up[1]); a = np.cross(up, [0, 0, 1.]); a /= np.linalg.norm(a); R = np.stack([a, up, np.cross(a, up)])
+    q = (P - o) @ R.T; t = np.arctan2(q[:, 2], q[:, 0]); r = np.hypot(q[:, 0], q[:, 2]); at = np.arange(n) * 2 * np.pi / n; w = np.exp(-((np.angle(np.exp(1j * (at[:, None] - t[None]))) / .10) ** 2)) + 1e-9
+    return o, R, (w @ r) / w.sum(1)
+
+
 def bridged(g, iters, lift):
     """The cloth under a loose layer as that layer feels it: the folds bridged over, and lifted clear of their crests."""
     import scipy.sparse as sp
@@ -151,7 +158,7 @@ def run(st, worn, F, log=240, sub=14, cinch=None):
     col = S.Collider(lay.T, lay.n, np.r_[cl, worn.under.cls] if worn.under else cl)
     if p0 is not None:
         c.x[c.pin] = p0; c.w[c.pin] = 0
-    c.attach(col, X0); out[0] = c.x; t0 = time.time(); worst = 0
+    c.attach(col, X0); out[0] = c.x; t0 = time.time(); worst = 0; over_belt = None
     for f in range(n):
         if f == GROW + DOWN + SETTLE - 4 and hasattr(worn, 'anchor'):
             worn.waist = np.flatnonzero(worn.anchor(c.x, X0, lay)); c.hold[worn.waist] = 1
@@ -170,9 +177,12 @@ def run(st, worn, F, log=240, sub=14, cinch=None):
             def pins(M, J=J, W=W, X=Xt):
                 A = st.blend(M, J, W); return np.einsum('ikl,il->ik', A[:, :, :3], X) + A[:, :, 3]
             p0 = pins(M)
+            if getattr(worn, 'bags', None) is not None:                     # what bags over the belt stays above it
+                over_belt = np.setdiff1d(np.flatnonzero(worn.bags), tie); ring = np.flatnonzero(mid); low = worn.low[over_belt]
         X1, N1, p1 = body(f + 1); early = f < GROW + 8; pre = f < GROW + DOWN + SETTLE; c.let = 0. if pre else 1.42; c.deep = .03 if early else .10
         k = c.frame(X0, X1, N0, N1, dt=F[f + 1][3], sub=12 if early else sub, g=(0, -9.81 * float(Pt.ss(GROW + 3, GROW + 16, f)), 0), damp=40. if early else 3. if pre else .7,
-                    wind=F[f + 1][4], retree=True, vsmooth=.05 if pre else .03, pin=None if p0 is None else (c.pin, p0, p1))
+                    wind=F[f + 1][4], retree=True, vsmooth=.05 if pre else .03, pin=None if p0 is None else (c.pin, p0, p1),
+                    ledge=None if over_belt is None else (over_belt, girdle(p0[ring]), girdle(p1[ring]), .010, low))
         if cinch and f == GROW + 2:
             worn.waist = cinch(c)
         X0, N0, p0 = X1, N1, p1
@@ -182,6 +192,27 @@ def run(st, worn, F, log=240, sub=14, cinch=None):
                   np.linalg.norm(c.v, axis=1).max()), flush=True)
     worn.frames = out
     return out
+
+
+def cuffs(st, w, half=.068, mid=1.415, band=.023, gap=.010, folds=7, past=.006, seed=4):
+    """Both sleeves end round the wrists from the first moment, gathered into folds, and ride them. Left to slip on by itself while he
+    grows into it, a sleeve cut longer than the arm runs out over the hand, and the thumb goes through its side."""
+    c, g = w.c, w.g; back = np.zeros(g.n, bool); back[g.of] = g.pid == 1; u, v = c.uvn.T; end = np.abs(u).max(); fore = (classes(st) & FARM) != 0
+    M = st.mats(*st.tpose()); G = st.b.world(*st.tpose())[:, :3, 3]; B = st.verts(M); r_ = np.random.RandomState(seed); pins = []
+    for s, side in ((1, 'Left'), (-1, 'Right')):
+        el, wr = G[st.b.ix[side + 'ForeArm']], G[st.b.ix[side + 'Hand']]; ax = (wr - el) / np.linalg.norm(wr - el); up = np.array([0, 1., 0]); up -= ax * (up @ ax); up /= np.linalg.norm(up)
+        to = np.cross(ax, up) * s; to *= np.sign(to[2]); e = end - u * s; m = np.flatnonzero((e < .17) & (v > 1.15)); e = e[m]           # to: forward, where the front panel lies
+        near = np.abs((B - wr) @ ax - past + band / 2) < .014; at = B[near & (np.abs(B[:, 0] - wr[0]) < .1)]; mid_ = .5 * (at.max(0) + at.min(0)); o = wr + ax * ((mid_ - wr) @ ax) + up * ((mid_ - wr) @ up) + to * ((mid_ - wr) @ to)
+        ry, rz = np.abs((at - o) @ up).max() + gap, np.abs((at - o) @ to).max() + gap; th = np.linspace(0, 2 * np.pi, 1441); wob = 1.1 * np.sin(th + 6 * r_.rand()) + .6 * np.sin(2 * th + 6 * r_.rand())
+        f = (.5 + .5 * np.cos(folds * th + wob)) * (.75 + .25 * np.sin(2 * th + 6 * r_.rand())); lo, hi = 0., .03
+        for _ in range(40):                                                 # as deep as takes up the cloth there is
+            A = .5 * (lo + hi); y, z = (ry + A * f) * np.cos(th), (rz + A * f) * np.sin(th); long = np.r_[0, np.cumsum(np.hypot(np.diff(y), np.diff(z)))]
+            lo, hi = (A, hi) if long[-1] < 4 * half * .985 else (lo, A)
+        a = .5 * np.clip((mid + half - v[m]) / (2 * half), 0, 1); a = np.where(back[m], 1 - a, a) * long[-1]
+        Y = wr + ax * (past - e * .78)[:, None] + ((o - wr) @ up + np.interp(a, long, y))[:, None] * up + ((o - wr) @ to + np.interp(a, long, z))[:, None] * to
+        k = 1 - Pt.ss(band, .16, e); c.x[m] = c.x[m] * (1 - k)[:, None] + Y * k[:, None]; i = m[e <= band]; J, W = st.weights(c.x[i], fore, B=B); pins.append((i, J, W, st.unskin(st.blend(M, J, W), c.x[i])))
+        print('  %-5s cuff: %d points tied, wrist %.0f by %.0f mm, %d folds %.1f mm deep' % (side, len(i), 2000 * (ry - gap), 2000 * (rz - gap), folds, 1000 * A))
+    c.pin, J, W, X = (np.concatenate(x) for x in zip(*pins)); w.pins = lambda M: (lambda A: np.einsum('ikl,il->ik', A[:, :, :3], X) + A[:, :, 3])(st.blend(M, J, W))
 
 
 def izani(st, h=1.):
@@ -209,6 +240,8 @@ def izani(st, h=1.):
     w.c.allow[out > .36] = UARM; w.c.allow[out > .405] = ARM; w.c.allow[out > .545] = FARM; w.c.allow[out > .75] = FARM | HAND
     w.c.allow[(v < 1.0) & (u > .10)] |= HAND; w.c.air = .7                      # a hand at his side presses the skirt in, it does not go through it
     w.cls[out > .36] = ARM; w.c.may[:] = (out > .42) | (v < 1.05)                # a pinched sleeve or skirt may let go of the skin; never the shoulders, which carry it
+    w.bags = (v > 1.045) & (v < 1.35) & (u < .36); w.low = (.75 - .30 * Pt.ss(.20, .30, u)) * (v - 1.045) - .002     # as low as it hangs when he stands or walks, and no lower
+    cuffs(st, w)
     trunk = on('Hips', 'Spine', 'Spine1', 'Spine2', 'LeftShoulder', 'RightShoulder', 'LeftArm', 'RightArm', 'LeftForeArm', 'RightForeArm') & (y < 1.47)
     w = wear('focale', Pt.focale(h=.0112 * h), trunk, density=.17, bend=9e-6, thick=.005, self_thick=.0085 * h, friction=.45); w.c.air = .6
 

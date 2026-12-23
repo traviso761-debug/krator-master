@@ -30,7 +30,7 @@ python export.py <body> <anims> gaits.npz kit.npz hair.npz bake.npz <godot/data/
 ```
 
 What the shapes lose against the simulation (2026-12-23, over 1,307 frames; how far off the points are, half of them and 95 in 100):
-braccae 0.6 and 4.7 mm, tunica 2.4 and 11 mm, focale 0.7 and 4.9 mm, lacinia 2.2 and 10.4 mm.
+braccae 0.6 and 4.7 mm, tunica 2.5 and 11 mm, focale 0.7 and 4.8 mm, lacinia 2.3 and 10.2 mm.
 
 A new outfit is a new cutting table in `pattern.py` and a row a garment in `hero_char.gd`'s `STUFF`. A new body needs the whole bake again: the
 shapes hold for one figure, one build.
@@ -40,6 +40,12 @@ Things learned, each of which cost a broken bake:
 - **Dress on the skin first, then let the under layer fill out.** A layer that starts outside the one above it ties a knot.
 - **Damp heavily while dressing.** Undamped cloth flies about a still-thin body and tangles.
 - **A tied edge rides the body from the moment it is tied.** Held only by friction, a cuff or hem ratchets itself into a rope over a run.
+- **Tie a cuff round the wrist before he grows into the sleeve.** Left to slip on, a sleeve cut longer than the arm runs out over the hand, the thumb
+  goes through its side, and the cuff hangs beside the wrist from then on (`dress.py`, `cuffs`).
+- **What bags over a belt keeps its rows in order.** In the air between two running steps the whole bag drops on the belt, its layers mesh like a zip,
+  and the back is stretched to twice its length from that knot. No row may hang lower than it does at a walk (`solver.py`, `_ledge`).
+- **Look at the stretch by region, not only over the whole garment.** The knot above showed as 1.5 at the 99th percentile, which one had put down to the
+  knees; drawn on the pattern it was a red V from the belt to both shoulders.
 - **Each trouser leg feels only its own leg.** The nearest skin to a knee can be the other knee.
 - **Tight cloth needs contact at triangle centres too**, or a knee parts the weave.
 - **Let go of pinched cloth.** Behind a bent knee the thigh and calf push at once; an edge past 1.42 of its length drops contact for a

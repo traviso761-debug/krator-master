@@ -6,6 +6,7 @@ extends SceneTree
 
 const HeroChar := preload("res://krator/hero/hero_char.gd")
 const Walker := preload("res://krator/hero/hero_walker.gd")
+const Pack := preload("res://krator/hero/hero_pack.gd")
 const M := preload("res://krator/hero/hero_motion.gd")
 const DT := 1.0 / 60.0
 
@@ -84,6 +85,29 @@ func walk(h: Node3D, f: Callable, paces: Array) -> Dictionary:
 	return out
 
 
+# how much of the circle round each wrist the edge of its cuff covers, in degrees: a hand can go out through the side of a sleeve
+# while it is simulated, and the cuff then hangs beside the wrist. moved: the cloth set aside, to see that this is noticed
+func cuffs(p: RefCounted, moved: Vector3) -> Array[float]:
+	var rest: PackedFloat32Array = p.floats("rest")
+	var mean: PackedFloat32Array = p.floats("tunica.mean")
+	var c: PackedFloat32Array = p.floats("tunica.c0")
+	var out: Array[float] = []
+	for side in ["Left", "Right"]:
+		var h: int = (p.head["bones"] as Array).find(side + "Hand") * 12
+		var e: int = (p.head["bones"] as Array).find(side + "ForeArm") * 12
+		var w := Vector3(rest[h + 3], rest[h + 7], rest[h + 11])
+		var along := (w - Vector3(rest[e + 3], rest[e + 7], rest[e + 11])).normalized()
+		var u := along.cross(Vector3.BACK).normalized()
+		var v := along.cross(u)
+		var seen := {}
+		for i in mean.size() / 12:
+			var x := Vector3(mean[i * 12], mean[i * 12 + 1], mean[i * 12 + 2]) + moved - w
+			if c[i * 4 + 2] < 0.004 and x.length() < 0.16:
+				seen[floori(atan2(x.dot(v), x.dot(u)) / TAU * 18.0)] = true
+		out.append(seen.size() * 20.0)
+	return out
+
+
 func _initialize() -> void:
 	await process_frame                    # before that nothing is in the tree
 	var h: Node3D = HeroChar.new()
@@ -98,6 +122,11 @@ func _initialize() -> void:
 		for c: String in g.tables:
 			sound = sound and g.tables[c].size() == g.frames[c] * g.k
 		ok("%s: a table of amounts for every gait, %d shapes, no more than the pass takes" % [g.name, g.k], sound and g.k <= 96 and g.tables.size() == 6)
+	var pack: RefCounted = Pack.open("res://data/hero/char/hero.bin")
+	var round_ := cuffs(pack, Vector3.ZERO)
+	ok("each cuff goes all the way round its wrist", round_.min() >= 340.0, "%.0f and %.0f degrees" % round_)
+	var off := cuffs(pack, Vector3(0.0, -0.06, 0.0))
+	ok("which a cuff hanging beside it would not", off.max() < 200.0, "%.0f and %.0f degrees" % off)
 	var stand := walk(h, flat, [[3.0, 0.0, 0.0]])
 	ok("standing, he keeps his feet still and on the ground", stand["slide"] < 0.005 and stand["sink"] < 0.006 and stand["float"] < 0.006, "%.1f mm/s" % (stand["slide"] * 1000))
 	var w := walk(h, flat, [[1.0, 0.0, 0.0], [5.0, 1.4, 0.0], [2.0, 0.0, 0.0]])

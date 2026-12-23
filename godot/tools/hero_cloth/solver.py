@@ -210,6 +210,27 @@ def _letgo(x, w, E, L, lim, n, loose, may):
 
 
 @njit(fastmath=True, cache=True)
+def _ledge(x, w, idx, o, R, rad, h, low):
+    """The cloth that bags over a tied belt. It never slides down behind it, where the trousers would drag it further at every stride: inside
+    the belt no point goes below h over its middle. Nor does it all drop on the belt at once in the air between two steps, and tie a knot there:
+    no point goes below its own `low`. o: the belt's middle; R: its axes, across, up and forward; rad: how far out it runs, by angle."""
+    n = len(rad)
+    for k in range(len(idx)):
+        i = idx[k]
+        if w[i] == 0:
+            continue
+        d0 = x[i, 0] - o[0]; d1 = x[i, 1] - o[1]; d2 = x[i, 2] - o[2]
+        u = d0 * R[1, 0] + d1 * R[1, 1] + d2 * R[1, 2]
+        if u >= h and u >= low[k]:
+            continue
+        a = d0 * R[0, 0] + d1 * R[0, 1] + d2 * R[0, 2]; b = d0 * R[2, 0] + d1 * R[2, 1] + d2 * R[2, 2]
+        t = (np.arctan2(b, a) / (2 * np.pi) + 1.) * n; j = int(t); f = t - j; r = rad[j % n] * (1 - f) + rad[(j + 1) % n] * f
+        m = max(low[k] - u, (h - u) * min(1., max(0., (r + .005 - np.sqrt(a * a + b * b)) / .005)) if u > h - .03 else 0.)
+        if m > 0:
+            m = min(m, .02); x[i, 0] += R[1, 0] * m; x[i, 1] += R[1, 1] * m; x[i, 2] += R[1, 2] * m
+
+
+@njit(fastmath=True, cache=True)
 def _limit(x, w, E, L, lim):
     """No edge leaves a step longer than wool can be drawn."""
     for e in range(len(E)):
@@ -428,8 +449,9 @@ class Cloth:
             self.near[m] = u[cKDTree(B[u]).query(self.x[m], workers=1)[1]]
 
     def frame(self, B0, B1, N0, N1, dt=1 / 60, sub=14, g=(0, -9.81, 0), wind=(0, 0, 0), drag=.18, lift=1.1, damp=.6,
-              vsmooth=.035, vmax=26., retree=False, self_on=True, pin=None):
-        """One frame: the body goes from B0 to B1 (vertex positions) and the cloth with it. pin: (points, places before, places after)."""
+              vsmooth=.035, vmax=26., retree=False, self_on=True, pin=None, ledge=None):
+        """One frame: the body goes from B0 to B1 (vertex positions) and the cloth with it. pin: (points, places before, places after).
+        ledge: (points, belt before, belt after, how high they stay over it inside and anywhere), a belt as (middle, axes, radius by angle)."""
         c = self.col
         if retree or self.near is None:
             self._look(B0)                                     # where the body IS: a running thigh is 16 cm on by the end of the frame, and the cloth before it would be matched to its back
@@ -470,6 +492,9 @@ class Cloth:
             if self.mid > 0 and s % 2 == 0:
                 _body_mid(x, w, self.T, self.near, B, BN, c.T, c.vp, c.vt, self.mid * self.thick.min(), self.allow, c.cls, self.far, self.loose)
             _body(x, p, w, self.near, B, Bp, BN, c.T, c.vp, c.vt, c.np_, c.nv, self.thick, self.mu, self.hold, self.gap, s % 3 == 1, self.far, c.cls, self.allow, self.loose, self.deep)
+            if ledge is not None:
+                (o0, R0, r0), (o1, R1, r1) = ledge[1:3]
+                _ledge(x, w, ledge[0], o0 + (o1 - o0) * f, R0 + (R1 - R0) * f, r0 + (r1 - r0) * f, *ledge[3:])
             _limit(x, w, self.E, self.L, 1.12)
             v[:] = (x - p) / h
             if vsmooth > 0:
