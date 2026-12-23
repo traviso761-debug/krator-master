@@ -99,7 +99,7 @@ static func pendant(k: Kit, drop := 4.0, r := 0.6, glow := "g.warm") -> String:
 
 ## a green-shaded desk lamp, 0.46 m
 ## four more that hang, so that the stepped lantern stays the public halls' own. A shallow bowl of alabaster on three rods
-static func bowl(k: Kit, drop := 3.0, r := 0.45, glow := "g.warm") -> String:
+static func bowl(k: Kit, drop := 3.0, r := 0.45, glow := "g.bowl") -> String:
 	var nm := "bowl_%d_%d_%s" % [int(drop * 10), int(r * 100), glow.replace(".", "")]
 	if k.has_part(nm):
 		return nm
@@ -118,7 +118,7 @@ static func bowl(k: Kit, drop := 3.0, r := 0.45, glow := "g.warm") -> String:
 
 
 ## a drum of cloth on a wire frame: somebody's own room
-static func drum(k: Kit, drop := 1.0, r := 0.30, glow := "g.warm") -> String:
+static func drum(k: Kit, drop := 1.0, r := 0.30, glow := "g.cloth") -> String:
 	var nm := "drum_%d_%d_%s" % [int(drop * 10), int(r * 100), glow.replace(".", "")]
 	if k.has_part(nm):
 		return nm
@@ -195,7 +195,7 @@ static func rail(k: Kit, w := 2.0, key := "brz") -> String:
 		return nm
 	var p := k.part(nm, 140.0)
 	p.bx(key, -w * 0.5, 0.0, -0.05, -w * 0.5 + 0.08, 1.02, 0.05, 0.008, "b")
-	p.bx("brass", -w * 0.5 - 0.005, 1.0, -0.075, w * 0.5 + 0.005, 1.055, 0.075, 0.012, "ew")
+	p.bx("brass.r", -w * 0.5 - 0.005, 1.0, -0.075, w * 0.5 + 0.005, 1.055, 0.075, 0.012, "ew")
 	p.bx(key, -w * 0.5, 0.06, -0.02, w * 0.5, 0.10, 0.02, 0.0, "ew")
 	p.bx(key, -w * 0.5, 0.93, -0.02, w * 0.5, 0.96, 0.02, 0.0, "ew")
 	# the figure is where the bars change direction: uprights, and inside a stepped lozenge the slats of a closed eye. Every slat ends on
@@ -528,27 +528,28 @@ static func statue(k: Kit, kind: String, pose: String, key: String, v := 0, lod 
 static func leaf(k: Kit, w: float, h: float, key := "brz", mirror := false) -> void:
 	var s := -1.0 if mirror else 1.0
 	var X := func(x: float) -> float: return x * s
-	var b := func(ky: String, xa: float, y0: float, z0: float, xb: float, y1: float, z1: float, ch: float) -> void:
-		k.bx(ky, minf(X.call(xa), X.call(xb)), y0, z0, maxf(X.call(xa), X.call(xb)), y1, z1, ch)
-	b.call(key, 0.0, 0.0, -0.035, w, h, 0.035, 0.0)
+	var b := func(ky: String, xa: float, y0: float, z0: float, xb: float, y1: float, z1: float, ch: float, skip: String) -> void:
+		k.bx(ky, minf(X.call(xa), X.call(xb)), y0, z0, maxf(X.call(xa), X.call(xb)), y1, z1, ch, skip)
+	b.call(key, 0.0, 0.0, -0.035, w, h, 0.035, 0.0, "")
 	for f: float in [-1.0, 1.0]:
 		var z0 := 0.035 * f
 		var z1 := 0.06 * f
-		b.call(key, 0.0, 0.0, minf(z0, z1), 0.12, h, maxf(z0, z1), 0.008)
-		b.call(key, w - 0.12, 0.0, minf(z0, z1), w, h, maxf(z0, z1), 0.008)
-		b.call(key, 0.12, 0.0, minf(z0, z1), w - 0.12, 0.22, maxf(z0, z1), 0.008)
-		b.call(key, 0.12, h - 0.16, minf(z0, z1), w - 0.12, h, maxf(z0, z1), 0.008)
+		var bk := "n" if f > 0.0 else "s"      # (what lies on the leaf has no back)
+		b.call(key, 0.0, 0.0, minf(z0, z1), 0.12, h, maxf(z0, z1), 0.008, bk)
+		b.call(key, w - 0.12, 0.0, minf(z0, z1), w, h, maxf(z0, z1), 0.008, bk)
+		b.call(key, 0.12, 0.0, minf(z0, z1), w - 0.12, 0.22, maxf(z0, z1), 0.008, bk)
+		b.call(key, 0.12, h - 0.16, minf(z0, z1), w - 0.12, h, maxf(z0, z1), 0.008, bk)
 		var n := maxi(2, int(h / 1.1))
 		for j in n:
 			var y0 := 0.22 + (h - 0.38) * j / n
 			var y1 := 0.22 + (h - 0.38) * (j + 1) / n
 			if j > 0:
-				b.call(key, 0.12, y0 - 0.05, minf(z0, z1), w - 0.12, y0 + 0.05, maxf(z0, z1), 0.008)
+				b.call(key, 0.12, y0 - 0.05, minf(z0, z1), w - 0.12, y0 + 0.05, maxf(z0, z1), 0.008, bk)
 			for q in 2:
 				var g := 0.09 + 0.09 * q
 				var z2 := (0.035 + 0.012 * (q + 1)) * f
-				b.call("brzb" if q == 0 else key, 0.12 + g, y0 + g + 0.02, minf(z0, z2), w - 0.12 - g, y1 - g - 0.02, maxf(z0, z2), 0.006)
-		b.call("brass", w - 0.09, h * 0.30, minf(0.06 * f, 0.13 * f), w - 0.05, h * 0.30 + 0.9, maxf(0.06 * f, 0.13 * f), 0.01)
+				b.call("brzb" if q == 0 else key, 0.12 + g, y0 + g + 0.02, minf(z0, z2), w - 0.12 - g, y1 - g - 0.02, maxf(z0, z2), 0.006, bk)
+		b.call("brass", w - 0.09, h * 0.30, minf(0.06 * f, 0.13 * f), w - 0.05, h * 0.30 + 0.9, maxf(0.06 * f, 0.13 * f), 0.01, bk)
 
 
 ## a grid of flat bars filling an opening (its outline from the kit's own steps), in a wall's frame: x along, y up, z = 0
@@ -564,8 +565,8 @@ static func tracery(k: Kit, key: String, op: Dictionary, nx: int, dy: float, t :
 			if absf(x) < float(r[2]):
 				y = maxf(y, r[1])
 		return y
-	for j in range(1, nx):
-		var x := -w * 0.5 + w * j / nx
+	for j in nx + 1:      # (the first and the last stand against the jambs: without them the bars across run out past the window)
+		var x := clampf(-w * 0.5 + w * j / nx, -w * 0.5 + t * 0.5, w * 0.5 - t * 0.5)
 		var y: float = top_at.call(x)
 		k.bx(key, s + x - t * 0.5, y0, -d * 0.5, s + x + t * 0.5, y, d * 0.5, 0.0, "tb")
 	var y := y0 + dy
@@ -926,19 +927,31 @@ static func portiere(k: Kit, w: float, h: float, cloth := "port", frame := "brz"
 	var p := k.part(nm, 160.0)
 	var hw := w * 0.5
 	if panel.x > 0.0:
+		var hs := hw + 0.03      # (the stone begins behind the frame: edge to edge the two would lie in one plane)
 		for s: float in [-1.0, 1.0]:
-			p.bx(stone, minf(s * hw, s * panel.x * 0.5), 0.0, -back, maxf(s * hw, s * panel.x * 0.5), panel.y, deep - 0.05, 0.02, "nb")
-		p.bx(stone, -hw, h, -back, hw, panel.y, deep - 0.05, 0.0, "nbew")
+			p.bx(stone, minf(s * hs, s * panel.x * 0.5), 0.0, -back, maxf(s * hs, s * panel.x * 0.5), panel.y, deep - 0.05, 0.02, "nb" + ("w" if s > 0.0 else "e"))
+		p.bx(stone, -hs, h + 0.03, -back, hs, panel.y, deep - 0.05, 0.0, "nbew")
 		p.sol_box(-panel.x * 0.5, 0.0, -back, panel.x * 0.5, panel.y, deep)
-		# what it is, for those who do not read: a ring of cars going round
-		p.push(Transform3D(Basis.IDENTITY, Vector3(0, h + (panel.y - h) * 0.55, deep - 0.045)))
+		# what it is, for those who do not read: a plate, and on it a ring of cars going round between two rails. (The cars alone, on the
+		# bare stone, were gold crumbs from across the square)
+		p.push(Transform3D(Basis.IDENTITY, Vector3(0, h + 0.24 + (panel.y - h - 0.24) * 0.5, deep - 0.055)))
+		var ph := minf(0.44, (panel.y - h - 0.24) * 0.5 - 0.04)
+		p.bx("brzb", -0.33, -ph, 0.0, 0.33, ph, 0.022, 0.006, "n")
+		p.bx("blk", -0.30, -ph + 0.03, 0.0, 0.30, ph - 0.03, 0.026, 0.0, "n")
+		var ry := ph - 0.12
+		for q: float in [-0.052, 0.052]:
+			var oval := PackedVector3Array()
+			for j in 33:
+				oval.append(Vector3(cos(TAU * j / 32.0) * (0.185 + q), sin(TAU * j / 32.0) * (ry + q), 0.027))
+			p.tube("brass", oval, 0.006, 5)
 		for j in 8:
-			var a := TAU * j / 8.0
-			p.push(Transform3D(Basis(Vector3(0, 0, 1), 0.0), Vector3(cos(a) * 0.20, sin(a) * 0.30, 0)))
-			p.bx("gilt", -0.055, -0.045, 0.0, 0.055, 0.045, 0.025, 0.004, "n")
+			var a := TAU * (j + 0.5) / 8.0
+			p.push(Transform3D(Basis.IDENTITY, Vector3(cos(a) * 0.185, sin(a) * ry, 0.026)))
+			p.bx("gilt", -0.040, -0.034, 0.0, 0.040, 0.034, 0.018, 0.004, "n")
 			p.pop()
 		p.pop()
-	p.quad("blkc", Vector3(-hw, 0.0, deep - 0.12), Vector3(hw, 0.0, deep - 0.12), Vector3(hw, h, deep - 0.12), Vector3(-hw, h, deep - 0.12), Vector3.BACK)
+	var bz := maxf(0.012, deep - 0.12)      # (what is behind the cloth stands clear of the wall)
+	p.quad("blkc", Vector3(-hw, 0.0, bz), Vector3(hw, 0.0, bz), Vector3(hw, h, bz), Vector3(-hw, h, bz), Vector3.BACK)
 	for s: float in [-1.0, 1.0]:
 		for q: Array in [[0.0, 0.07, 0.10], [0.07, 0.16, 0.04]]:
 			p.bx(frame, minf(s * (hw + float(q[0])), s * (hw + float(q[1]))), 0.0, -0.02, maxf(s * (hw + float(q[0])), s * (hw + float(q[1]))), h + float(q[1]), deep + float(q[2]), 0.012, "nb")

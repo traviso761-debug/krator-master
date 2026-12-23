@@ -85,7 +85,7 @@ func _ready() -> void:
 		elif a.begins_with("--try="):      # (--try=<zone>=<script>: another builder in that zone's place, to try a room in)
 			_opt["try"][a.get_slice("=", 1)] = a.get_slice("=", 2)
 	process_priority = 10
-	_deep(KFxSwitch.on("sn_depth32"), KFxSwitch.on("sn_calm"))
+	_deep(KFxSwitch.on("sn_depth32"), KFxSwitch.on("sn_calm"), KFxSwitch.on("sn_soft"))
 	_setup_sky_and_roots(Plan.SITE, 1.0, 8.6, 260.0)
 	sky.day = Plan.DAY if _cli_day < 0.0 else _cli_day
 	_setup_environment()
@@ -479,6 +479,8 @@ func _place_props(z: Node3D) -> void:
 		var surf: Array = P["surfaces"]
 		for si in surf.size():
 			var s: Dictionary = surf[si]
+			if s["gen_tex"] != null and key in (z.get_meta("bare", []) as Array):      # (its own label left off: the zone hangs one that can be read)
+				continue
 			var mm := MultiMesh.new()
 			mm.transform_format = MultiMesh.TRANSFORM_3D
 			mm.mesh = _dress_mesh(key, si, s, own)
@@ -494,6 +496,8 @@ func _place_props(z: Node3D) -> void:
 				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			mi.visibility_range_end = 120.0
 			mi.set_meta("key", "brz")
+			if DisplayServer.get_name() == "headless":
+				mi.set_meta("xfs", xfs)
 			z.add_child(mi)
 			if str(kt[1]) != "":
 				(_counted.get_or_add(kt[1], []) as Array).append(mm)
@@ -899,7 +903,7 @@ func do_ring() -> void:
 
 
 func _exit_tree() -> void:
-	_deep(false, false)
+	_deep(false, false, false)
 	if mats != null:
 		mats.call("stop_cooking")
 
@@ -907,13 +911,16 @@ func _exit_tree() -> void:
 ## how finely the lamps' shadow maps measure depth. A lamp that stands for the sun stands 150 m off, and at that distance one step of the
 ## engine's 16 bits is several metres: walls shadow themselves in blocks, and a window's light arrives with pieces cut out of it along
 ## ruled lines. 32 bits end that (they cost the shadow atlas twice its memory: 64 MB at 4096)
-func _deep(on: bool, calm: bool) -> void:
+func _deep(on: bool, calm: bool, soft: bool) -> void:
 	var vp := get_viewport()
 	if vp != null:
 		vp.positional_shadow_atlas_16_bits = not on
 	# (and what of a stone's grain falls between two pixels goes into its roughness, four times as readily as the engine's default: a
 	# honed wall seen from thirty metres glittered like foil)
 	RenderingServer.screen_space_roughness_limiter_set_active(true, 1.0 if calm else 0.25, 0.40 if calm else 0.18)
+	# (a lamp here has a size, and so its shadow an edge that widens: asked for at eight points that edge is a halftone, at twenty-four a blur)
+	RenderingServer.positional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_HIGH if soft else RenderingServer.SHADOW_QUALITY_SOFT_LOW)
+	RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_HIGH if soft else RenderingServer.SHADOW_QUALITY_SOFT_LOW)
 
 
 ## (a batch's "do") the roof: turn the wheel; let oneself be seen at the end of the white way (one has the mask by then)

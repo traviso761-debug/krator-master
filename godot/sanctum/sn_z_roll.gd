@@ -52,7 +52,7 @@ static func build(z: Node3D) -> void:
 			k.pop()
 		k.bx("blk", minf(x, x - s * 0.05), 0.0, L, maxf(x, x - s * 0.05), Y0 + 0.03, -2.4, 0.0, "b")
 		k.bx("blk", minf(x, x - s * 0.05), top, L, maxf(x, x - s * 0.05), top + 0.42, -2.4, 0.0, "")
-		k.sb("bas", minf(x, x - s * 0.62), 0.0, L, maxf(x, x - s * 0.62), 0.16, -2.6, 0.02, "b")
+		k.sb("bas", minf(x, x - s * 0.62), 0.0, L, maxf(x, x - s * 0.62), 0.16, -2.6, 0.02, "be" if s > 0.0 else "bw")
 		k.tube("brass", PackedVector3Array([Vector3(x - s * 0.52, 1.0, L + 0.4), Vector3(x - s * 0.52, 1.0, -2.9)]), 0.028, 8, true)
 		for i in BAYS * 2 + 1:
 			var zz := -2.9 - (absf(L) - 3.5) * i / (BAYS * 2.0)
@@ -63,7 +63,7 @@ static func build(z: Node3D) -> void:
 		for j in 6:
 			var y := top + 0.42 + 0.33 * j
 			var o := 0.10 + 0.74 * j
-			k.bx("dark" if j % 2 == 0 else "bas", minf(x, x - s * (o + 0.8)), y, L, maxf(x, x - s * (o + 0.8)), y + 0.33, 0.0, 0.0, "tn")
+			k.bx("dark" if j % 2 == 0 else "bas", minf(x, x - s * (o + 0.8)), y, L, maxf(x, x - s * (o + 0.8)), y + 0.33, 0.0, 0.0, "tns" + ("e" if s > 0.0 else "w"))
 			if j in [1, 3, 5]:
 				k.bx("brz", minf(x - s * (o + 0.8), x - s * (o + 0.815)), y + 0.05, L, maxf(x - s * (o + 0.8), x - s * (o + 0.815)), y + 0.09, 0.0, 0.0, "tn")
 	k.flat("bas", Plan.rect(-1.5, L, 1.5, 0), 10.3, false)

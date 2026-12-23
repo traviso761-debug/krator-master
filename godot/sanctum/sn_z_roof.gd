@@ -30,8 +30,10 @@ const TER := 2.4                 # the back row's terrace
 const CR := 13.0                 # the crown's ring
 const CY := 22.0                 # ... its height
 const WZ := -66.6                # where the white way stops
+const TEA_F := Plan.TEA_F        # the tea room: its face, its table
+const TEA := Plan.TEA
 
-const KEYS := ["cream", "ash", "ashd", "bas", "blk", "cal", "sand", "brz", "brzb", "brass", "gilt", "verd", "iron", "moss", "tea", "soil", "bark", "obs", "velv", "dam", "f.flag", "f.court", "f.loz", "f.way", "f.black", "anc", "ancd", "g.cyan", "g.dim", "l.late", "l.fallen", "l.tea", "l.fern", "l.vine0", "l.vine1", "l.vine4", "water", "port.k", "parch", "wood", "hd.b", "hd.w", "hd.k"]
+const KEYS := ["cream", "ash", "ashd", "bas", "blk", "cal", "sand", "brz", "brzb", "brass", "gilt", "verd", "iron", "moss", "tea", "soil", "bark", "obs", "velv", "dam", "f.flag", "f.court", "f.loz", "f.way", "f.black", "anc", "ancd", "g.cyan", "g.dim", "l.late", "l.fallen", "l.tea", "l.fern", "l.vine0", "l.vine1", "l.vine4", "water", "port.k", "parch", "wood", "reed.mat", "straw", "cel", "mask", "felt", "musl", "hd.b", "hd.w", "hd.k"]
 
 
 static func materials(mats: Object) -> void:
@@ -41,6 +43,11 @@ static func materials(mats: Object) -> void:
 	m.albedo_color = Color(0.93, 0.95, 0.97)
 	m.metallic_specular = 0.9
 	mats.call("add", "mir", {"mat": m, "gi": Color(0.6, 0.65, 0.7)})
+	var mm := ShaderMaterial.new()
+	mm.shader = load("res://sanctum/shaders/sn_mirror.gdshader")
+	mm.set_shader_parameter("sun", SUN)
+	mats.call("add", "straw", {"lib": "reed.mat.woven", "tile": 0.22, "tint": "c79a4e", "sat": 0.8, "macro_k": 0.2, "rough_add": 0.1, "nscale": 0.9, "spec": 0.15})
+	mats.call("add", "mir.d", {"mat": mm, "gi": Color(0.6, 0.65, 0.7)})
 	for q: String in ["mir.hot", "mir.far"]:
 		var f := ShaderMaterial.new()
 		f.shader = load("res://sanctum/shaders/sn_facet.gdshader")
@@ -53,6 +60,7 @@ static func materials(mats: Object) -> void:
 		b.shader = load("res://sanctum/shaders/sn_beam.gdshader")
 		b.set_shader_parameter("dens", q[1])
 		b.set_shader_parameter("scale", q[2])
+		b.set_shader_parameter("rise", 9.0)
 		mats.call("add", q[0], {"mat": b, "cast": false, "gi": Color(0, 0, 0)})
 
 
@@ -101,6 +109,8 @@ static func _keep(z: Node3D) -> Array:
 				(out[i] as Array).append([l.x - 1.25, l.x + 1.25, minf(-l.z - 1.1, 40.0), maxf(-l.z + 1.1, 42.0)])
 	for i: int in CORES:
 		(out[i] as Array).append([CORE_X - 3.1, CORE_X + 3.1, 34.2, 42.0])
+	(out[TEA_F] as Array).append([TEA.x - 1.25, TEA.x + 1.25, 35.2, 42.0])
+	(out[TEA_F] as Array).append([TEA.x - 2.3, TEA.x + 2.5, TEA.y - 1.85, 35.3])
 	return out
 
 
@@ -169,12 +179,23 @@ static func _edge(c: Dictionary) -> void:
 		k.sol_box(-L * 0.5, 0.0, -1.2, L * 0.5, 3.0, 0.1)
 		var N := maxi(1, int(roundf((L - 3.0) / 2.0)))
 		for q in N:
-			k.put(_hedge(k, 1.9), Transform3D(Basis.IDENTITY, Vector3(-(L - 3.0) * 0.5 + (L - 3.0) * (q + 0.5) / N, 0, -0.55)))
-		for q: float in [-0.5, 0.5]:
-			k.prism("ash", Kit.cruci(0.75, 0.75, 3, 0.15, Vector2(q * L, -0.5)), 0.0, 2.5)
-			k.prism("gilt", Kit.cruci(0.77, 0.77, 3, 0.15, Vector2(q * L, -0.5)), 2.2, 2.27, {"bot": true})
-			k.prism("ash", Kit.cruci(0.90, 0.90, 3, 0.15, Vector2(q * L, -0.5)), 2.5, 2.75, {"bot": true})
-			k.put(Parts.bust(k, "hd.b" if j % 2 == 0 else "hd.k", false, (2 * j + (1 if q > 0.0 else 0)) % 4), Transform3D(Basis.from_scale(Vector3.ONE * 1.25), Vector3(q * L, 2.75, -0.5)))
+			_plant(k, Transform3D(Basis.IDENTITY, Vector3(-(L - 3.0) * 0.5 + (L - 3.0) * (q + 0.5) / N, 0, -0.55)), 1.9, q)
+		k.pop()
+	# a pier at each corner, its face to the garden; where two hedges meet they share it
+	for j in 6:
+		var n := Vector2.ZERO
+		for e: int in [(j + 5) % 6, j]:
+			if e != 4:
+				var d := (o[(e + 1) % 6] - o[e]).normalized()
+				var q := Vector2(-d.y, d.x)
+				n += q if q.dot(o[e]) < 0.0 else -q
+		n = n.normalized()
+		k.push(Transform3D(Basis(Vector3.UP, atan2(n.x, n.y)), Vector3(o[j].x - n.x * 0.5, 0, o[j].y - n.y * 0.5)))
+		k.prism("ash", Kit.cruci(0.85, 0.85, 3, 0.17), 0.0, 2.5)
+		k.prism("gilt", Kit.cruci(0.87, 0.87, 3, 0.17), 2.2, 2.27, {"bot": true})
+		k.prism("ash", Kit.cruci(1.00, 1.00, 3, 0.17), 2.5, 2.75, {"bot": true})
+		k.sol_box(-0.85, 0.0, -0.85, 0.85, 2.7, 0.85)
+		k.put(Parts.bust(k, ["hd.b", "hd.k", "hd.w"][j % 3], false, j % 4), Transform3D(Basis.from_scale(Vector3.ONE * 1.25), Vector3(0, 2.75, 0)))
 		k.pop()
 
 
@@ -187,7 +208,7 @@ static func _parapet(c: Dictionary) -> void:
 		var x1 := 12.4 if i != 3 else 12.7
 		k.bx("cream", x0, -0.6, -0.62, x1, 0.98, 0.02, 0.03, "b")
 		k.bx("cream", x0, 0.98, -0.72, x1, 1.10, 0.10, 0.02, "")
-		k.bx("gilt", x0, 0.90, -0.65, x1, 0.94, 0.05, 0.0, "tb")
+		k.bx("gilt", x0 - 0.006, 0.90, -0.65, x1 + 0.006, 0.94, 0.05, 0.0, "tb")
 		k.sol_box(x0, 0.0, -0.72, x1, 1.35, 0.10)
 		for x: float in [-10.5, -5.5, 5.5, 10.5]:      # what has seeded itself there hangs down the inside
 			if absf(x) < 12.0:
@@ -226,6 +247,14 @@ static func _parapet(c: Dictionary) -> void:
 		k.prism("cream", Kit.cruci(0.50, 0.50, 3, 0.12), 0.3, 2.5)
 		k.prism("gilt", Kit.cruci(0.62, 0.62, 3, 0.12), 2.5, 2.6, {"bot": true})
 		k.sol_box(-0.62, 0.0, -0.62, 0.62, 2.6, 0.62)
+		k.pop()
+		# ... and from each post to the gate, what does not open
+		k.push(Kit.radial(LIFT_A, 0.0, LIFT_R) * Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(1.50, 0, s * 0.955)))
+		for m in 3:
+			k.bx("brz", -0.21 + 0.21 * m - 0.012, 0.03, -0.012, -0.21 + 0.21 * m + 0.012, 1.25, 0.012, 0.0, "tb")
+		for y: float in [0.06, 0.66, 1.22]:
+			k.bx("brass", -0.235, y - 0.02, -0.018, 0.235, y + 0.02, 0.018, 0.0, "")
+		k.sol_box(-0.24, 0.0, -0.05, 0.24, 1.27, 0.05)
 		k.pop()
 
 
@@ -288,9 +317,9 @@ static func _crown(k: Kit, nm: String, hot: String) -> void:
 	p.prism("brz", hx.call(CR + 0.3), CY + 1.08, CY + 2.4)
 	p.prism("gilt", hx.call(CR + 0.55), CY + 2.4, CY + 2.55, {"bot": true})
 	# the storey of faces: blind bronze, somebody gilt on each side with their back to all that light
-	p.prism("brzb", hx.call(CR - 1.0), CY + 2.55, CY + 6.6)
+	p.prism("brzb", hx.call(CR - 1.0), CY + 2.55, CY + 6.6, {"top": false})
 	for j in 6:
-		p.prism("brz", Plan.hexagon(0.55, 0.0, Vector2(cos(PI / 6.0 + j * PI / 3.0), sin(PI / 6.0 + j * PI / 3.0)) * (CR - 1.0)), CY + 2.55, CY + 6.6)
+		p.prism("brz", Plan.hexagon(0.55, 0.0, Vector2(cos(PI / 6.0 + j * PI / 3.0), sin(PI / 6.0 + j * PI / 3.0)) * (CR - 1.0)), CY + 2.55, CY + 6.6, {"top": false})
 		var a := j * PI / 3.0
 		p.push(Transform3D(Basis(Vector3.UP, PI * 0.5 - a), Vector3(cos(a), 0, sin(a)) * ((CR - 1.0) * 0.866 - 0.1) + Vector3(0, CY + 4.75, 0)) * Transform3D(Basis.from_scale(Vector3.ONE * 11.5), Vector3.ZERO))
 		Parts.face(p, "gilt", 0.125, 0.13, 20, 28)
@@ -346,7 +375,7 @@ static func _dish(k: Kit) -> String:
 		p.push(Transform3D(B, Vector3(c.x, c.y, 0.0 if j == 0 else 0.07)) * lay)
 		p.prism("verd", Plan.hexagon(a * 0.985), -0.11, 0.0, {"bot": true, "top": false})
 		p.prism("brz", Plan.hexagon(a * 0.55), -0.17, -0.11, {"bot": true, "top": false})
-		p.flat("mir", Plan.hexagon(a * 0.935), 0.002)
+		p.flat("mir.d", Plan.hexagon(a * 0.935), 0.002)
 		p.band("gilt", Plan.hexagon(a * 0.985), Plan.hexagon(a * 0.935), 0.004)
 		p.pop()
 		if j > 0:
@@ -407,9 +436,9 @@ static func _terrace(k: Kit) -> String:
 	var p := k.part("terrace", 0.0)
 	var a0 := deg_to_rad(-87.0)
 	var a1 := deg_to_rad(95.0)
-	p.arc("f.flag", Vector2.ZERO, 57.6, 66.6, a0, a1, TER, TER, 40, {"edge": "ash", "under": "ash", "outer": true, "solid": false})
+	p.arc("f.flag", Vector2.ZERO, 57.6, 66.6, a0, a1, TER, TER, 40, {"edge": "ash", "under": "", "outer": true, "solid": false})
 	for q: Array in [[0.0, 0.5, 0.16, "bas"], [TER - 0.22, TER + 0.05, 0.16, "ash"], [TER - 0.42, TER - 0.36, 0.07, "gilt"]]:
-		p.arc(q[3], Vector2.ZERO, 57.6 - float(q[2]), 57.8, a0, a1, q[1], float(q[1]) - float(q[0]), 40, {"solid": false})
+		p.arc(q[3], Vector2.ZERO, 57.6 - float(q[2]), 57.8, a0, a1, q[1], float(q[1]) - float(q[0]), 40, {"edge": q[3], "under": q[3] if float(q[0]) > 0.0 else "", "solid": false})
 	return "terrace"
 
 
@@ -438,6 +467,8 @@ static func _choir(c: Dictionary) -> void:
 		# ... and turned on whoever stands at the end of the white way
 		var n2: Vector3 = ((tip - (q["c"] as Vector3)).normalized() + s).normalized()
 		at2.append(aim((q["c"] as Vector3) + (n2 - (q["n"] as Vector3)) * 0.95, n2))
+		ks.pid = 0      # (each beam measured from its own mirror: sn_beam lets it come up over its first metres)
+		kb.pid = 0
 		ks.tube("beam.show", PackedVector3Array([(q["c"] as Vector3).move_toward(tip, 0.5), (q["c"] as Vector3).lerp(tip, 0.5), tip]), [3.3, 1.9, 0.5], 12)
 		kd.put("dish", t)
 		k.put(_yoke(k, (q["j"] as Vector3).y - float(q["y0"])), Transform3D(Basis(Vector3.UP, -float(q["a"])), Vector3((q["j"] as Vector3).x, q["y0"], (q["j"] as Vector3).z)))
@@ -445,6 +476,7 @@ static func _choir(c: Dictionary) -> void:
 		var B: Vector3 = q["to"]
 		kb.tube("beam", PackedVector3Array([A + (B - A).normalized() * 0.4, A.lerp(B, 0.5), B]), [3.3, 2.1, 1.0], 12)
 	# down the well: what they make together
+	kb.pid = 0
 	kb.tube("beam.down", PackedVector3Array([Vector3(0, CY - 5.0, 0), Vector3(0, -30.0, 0), Vector3(0, -120.0, 0), Vector3(0, -209.0, 0)]), [8.4, 9.0, 11.0, 13.0], 24)
 	c["dishes"] = z.call("mover", "Choir", kd)
 	c["beams"] = z.call("mover", "Beams", kb)
@@ -454,6 +486,7 @@ static func _choir(c: Dictionary) -> void:
 	c["at1"] = at1
 	c["at2"] = at2
 	var away := atan2(-s.z, -s.x)
+	c["away"] = away
 	k.put(_terrace(k), Transform3D(Basis(Vector3.UP, -away), Vector3.ZERO))
 	for j in 26:      # its collider, coarser
 		var a := away + deg_to_rad(-87.0 + 7.0 * j)
@@ -465,10 +498,12 @@ static func _choir(c: Dictionary) -> void:
 		k.sol_hull(pts)
 	k.push(Kit.radial(away))      # the way up
 	for i in 8:
-		k.sb("ash", 54.88 + 0.34 * i, 0.0, -1.5, 57.7, 0.3 * (i + 1), 1.5, 0.0, "be")
+		k.sb("ash", 54.88 + 0.34 * i, 0.0, -1.5, 57.7, 0.3 * (i + 1) - 0.008, 1.5, 0.0, "be")
 	for t: float in [-1.0, 1.0]:
 		k.sb("ash", 54.4, 0.0, minf(t * 1.5, t * 2.0), 57.7, TER + 0.05, maxf(t * 1.5, t * 2.0), 0.03, "b")
-		k.put(Parts.tub(k, 0.42, 0.5, "brzb"), Transform3D(Basis.IDENTITY, Vector3(55.1, TER + 0.05, t * 1.75)))
+		# (a tub at the head of the stair with something clipped in it: empty, it was a black box nobody could name)
+		k.put(Parts.tub(k, 0.42, 0.5, "cal"), Transform3D(Basis.IDENTITY, Vector3(55.1, TER + 0.05, t * 1.75)))
+		k.put(_ball(k), Transform3D(Basis(Vector3.UP, t * 1.1), Vector3(55.1, TER + 0.46, t * 1.75)))
 	k.pop()
 	var n := 0
 	for j in 84:      # a low hedge on its brink
@@ -476,7 +511,9 @@ static func _choir(c: Dictionary) -> void:
 		if absf(a) < 0.045 or a > deg_to_rad(94.0):
 			continue
 		n += 1
-		k.put(_hedge(k, 0.8), Kit.radial(away + a, TER, 58.9) * Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3.ZERO))
+		_plant(k, Kit.radial(away + a, TER, 58.9) * Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3.ZERO), 0.8, j)
+	# the steps of whoever keeps them, pushed aside between two, and what one does it with
+	k.put(_steps(k), Transform3D(Basis(Vector3.UP, PI * 0.5 - away - deg_to_rad(15.0)), Vector3(cos(away + deg_to_rad(15.0)), 0, sin(away + deg_to_rad(15.0))) * 48.1))
 	# raked gravel at their feet, a ring of moss round each foot
 	k.arc("sand", Vector2.ZERO, 50.6, 57.5, away - deg_to_rad(87.0), away + deg_to_rad(95.0), 0.03, 0.05, 40, {"solid": false})
 	for q: Dictionary in L:
@@ -484,46 +521,181 @@ static func _choir(c: Dictionary) -> void:
 			k.flat("moss", Plan.ngon(18, 2.4, 0.0, Vector2((q["j"] as Vector3).x, (q["j"] as Vector3).z)), 0.05)
 
 
+## a flight of steps on four wheels, a rail round its top, a pail and two cloths on it, a fleece on a long pole leaning there: up toward +z
+static func _steps(k: Kit) -> String:
+	if k.has_part("steps"):
+		return "steps"
+	var p := k.part("steps", 0.0)
+	var n := 8
+	var rise := 0.27
+	var run := 0.21
+	for s: float in [-1.0, 1.0]:
+		var x := s * 0.46
+		# the string, the post at the back, the rail
+		p.tube("brz", PackedVector3Array([Vector3(x, 0.16, 0.0), Vector3(x, 0.16 + rise * n, run * n)]), 0.028, 8)
+		p.tube("brz", PackedVector3Array([Vector3(x, 0.16, run * n + 0.62), Vector3(x, 0.16 + rise * n, run * n + 0.62)]), 0.028, 8)
+		p.tube("brz", PackedVector3Array([Vector3(x, 0.16, 0.0), Vector3(x, 0.16, run * n + 0.62)]), 0.028, 8)
+		p.tube("brz", PackedVector3Array([Vector3(x, 0.16 + rise * n, run * n), Vector3(x, 0.16 + rise * n, run * n + 0.62)]), 0.028, 8)
+		p.tube("brz", PackedVector3Array([Vector3(x, 0.16, run * n + 0.60), Vector3(x, 0.16 + rise * (n - 1), run * (n - 1) + 0.05)]), 0.014, 6)
+		p.tube("brass", Kit.bend(PackedVector3Array([Vector3(x, 0.25, 0.02), Vector3(x, 1.02, 0.02), Vector3(x, 1.02 + rise * n, run * n), Vector3(x, 1.02 + rise * n, run * n + 0.62), Vector3(x, 0.16 + rise * n, run * n + 0.62)]), 0.10, 4), 0.016, 8)
+		p.tube("brass", PackedVector3Array([Vector3(x, 0.16 + rise * 4, run * 4), Vector3(x, 1.02 + rise * 4, run * 4)]), 0.012, 6)
+		p.tube("brass", PackedVector3Array([Vector3(x, 0.16 + rise * n, run * n), Vector3(x, 1.02 + rise * n, run * n)]), 0.012, 6)
+		for zz: float in [0.06, run * n + 0.56]:
+			p.push(Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(x + s * 0.045, 0.085, zz)))
+			p.lathe_z("iron", Vector3(0, 0, 0.018), 0.085, 0.036, 18)
+			p.lathe_z("brass", Vector3(0, 0, 0.026), 0.030, 0.052, 12)
+			p.pop()
+	p.tube("brass", PackedVector3Array([Vector3(-0.46, 1.02 + rise * n, run * n + 0.62), Vector3(0.46, 1.02 + rise * n, run * n + 0.62)]), 0.016, 8)
+	for j in n:
+		var y := 0.16 + rise * (j + 1)
+		p.bx("wood", -0.45, y - 0.030, run * (j + 1) - 0.12, 0.45, y, run * (j + 1) + 0.12, 0.006, "")
+	p.bx("wood", -0.45, 0.16 + rise * n - 0.030, run * n + 0.12, 0.45, 0.16 + rise * n, run * n + 0.62, 0.006, "")
+	# up there: the pail, a cloth over the rail and one over the side
+	p.push(Transform3D(Basis.IDENTITY, Vector3(0.22, 0.16 + rise * n, run * n + 0.40)))
+	p.lathe("verd", PackedVector2Array([Vector2(0.10, 0.0), Vector2(0.135, 0.25), Vector2(0.142, 0.25), Vector2(0.128, 0.24), Vector2(0.10, 0.02)]), 18)
+	p.flat("water", Plan.ngon(16, 0.122), 0.20)
+	p.tube("iron", Kit.bend(PackedVector3Array([Vector3(-0.135, 0.24, 0), Vector3(-0.12, 0.10, 0.12), Vector3(0.12, 0.10, 0.12), Vector3(0.135, 0.24, 0)]), 0.05, 3), 0.004, 4)
+	p.pop()
+	for q: Array in [[-0.20, 0.0, 0.34], [0.30, 0.0, 0.26]]:
+		var y := 1.02 + rise * n
+		var rows: Array = []
+		for j in 7:
+			var row := PackedVector3Array()
+			for i in 6:
+				var u := i / 5.0
+				var a := PI * clampf((j - 1.0) / 4.0, 0.0, 1.0)
+				var dn: float = [0.38, 0.0, 0.0, 0.0, 0.0, 0.0, 0.22][j]
+				row.append(Vector3(float(q[0]) + (u - 0.5) * float(q[2]), y + 0.020 * sin(a) - dn * (1.0 + 0.10 * sin(u * 9.0)), run * n + 0.62 - 0.022 * cos(a) + 0.012 * sin(u * 11.0) * (1.0 if dn > 0.0 else 0.0)))
+			rows.append(row)
+		p.sheet("musl", rows, false, 1.0, true)
+	# the fleece on its pole
+	p.tube("wood", PackedVector3Array([Vector3(0.70, 0.0, -0.10), Vector3(0.53, 2.05, run * n - 0.35), Vector3(0.46, 3.10, run * n + 0.10)]), 0.015, 6)
+	p.push(Transform3D(Basis(Vector3.RIGHT, 0.35), Vector3(0.455, 3.16, run * n + 0.13)))
+	p.lathe("musl", PackedVector2Array([Vector2(0.02, -0.14), Vector2(0.075, -0.10), Vector2(0.095, 0.02), Vector2(0.07, 0.14), Vector2(0.0, 0.19)]), 14)
+	p.pop()
+	p.sol_box(-0.50, 0.0, -0.05, 0.50, 2.4, run * n + 0.66)
+	return "steps"
+
+
 # ------------------------------------------------------------------ the planting
-## two metres of clipped tea, h high: a leafy box, its top and shoulders broken by the new leaf
-static func _hedge(k: Kit, h: float, w := 1.0) -> String:
-	var nm := "hedge_%d_%d" % [int(h * 100.0), int(w * 100.0)]
+## two metres of tea, h high, clipped to a round back by somebody who does it by eye: swells and hollows that come to nothing at the ends, so
+## that one length runs into the next, and a fur of new leaf a hand's breadth long, over the joints too. v: which of three
+static func _hedge(k: Kit, h: float, w := 1.0, v := 0) -> String:
+	var nm := "hedge_%d_%d_%d" % [int(h * 100.0), int(w * 100.0), v]
 	if k.has_part(nm):
 		return nm
 	var p := k.part(nm, 0.0)
 	var g := RandomNumberGenerator.new()
-	g.seed = 515 + int(h * 100.0)
-	p.bx("tea", -1.02, 0.0, -w * 0.5, 1.02, h, w * 0.5, 0.16, "b")
-	for j in int(60 + 30 * h):
-		var side := g.randi() % 4
-		var x := g.randf_range(-1.0, 1.0)
-		var y := h - 0.05
-		var zz := g.randf_range(-w * 0.44, w * 0.44)
-		var n := Vector3(g.randf_range(-0.5, 0.5), 1.0, g.randf_range(-0.5, 0.5)).normalized()
-		if side >= 2:
-			var s := 1.0 if side == 2 else -1.0
-			y = g.randf_range(0.12, h - 0.1)
-			zz = s * (w * 0.5 - 0.05)
-			n = Vector3(g.randf_range(-0.5, 0.5), g.randf_range(0.1, 0.8), s).normalized()
-		Parts.card(p, "l.tea", Vector3(x, y, zz), n, Vector3(cos(j * 2.4), 0.0, sin(j * 2.4)), 0.24, 0.20, n)
+	g.seed = 515 + int(h * 100.0) + v * 71
+	var n := FastNoiseLite.new()
+	n.seed = 77 + v * 13
+	n.frequency = 1.15
+	# its section, from the ground on one side over the top to the ground on the other
+	var r := 0.24
+	var sec := PackedVector2Array([Vector2(-w * 0.5 + 0.05, 0.0), Vector2(-w * 0.5 + 0.01, h * 0.30), Vector2(-w * 0.5, h * 0.62), Vector2(-w * 0.5 + 0.015, h - r)])
+	for i in range(1, 5):
+		var a := PI * 0.5 * i / 5.0
+		sec.append(Vector2(-w * 0.5 + 0.015 + r * (1.0 - cos(a)), h - r + r * sin(a) * 0.96))
+	sec.append(Vector2(-w * 0.16, h))
+	sec.append(Vector2(0.0, h + 0.012))
+	for i in range(sec.size() - 2, -1, -1):
+		sec.append(Vector2(-sec[i].x, sec[i].y))
+	var mid := Vector2(0, h * 0.45)
+	var at := func(x: float, i: int) -> Vector3:
+		var q := sec[i]
+		var win := pow(maxf(1.0 - pow(absf(x) / 1.02, 4.0), 0.0), 0.7)
+		var out := (q - mid).normalized()
+		var f := (n.get_noise_3d(x, q.y * 1.3, q.x * 1.3) * 0.105 + n.get_noise_3d(x * 3.1, q.y * 3.0 + 7.0, q.x * 3.0) * 0.045) * win * smoothstep(0.0, 0.3, q.y)
+		return Vector3(x, q.y + out.y * f, q.x + out.x * f)
+	var rows: Array = []
+	for j in 15:
+		var row := PackedVector3Array()
+		for i in sec.size():
+			row.append(at.call(-1.02 + 2.04 * j / 14.0, i))
+		rows.append(row)
+	p.sheet("tea", rows, false, 1.0)
+	for s: float in [-1.0, 1.0]:
+		var end := PackedVector3Array()
+		for i in sec.size():
+			end.append(at.call(s * 1.02, i))
+		p.face("tea", end, Vector3(s, 0, 0))
 	p.sol_box(-1.02, 0.0, -w * 0.5, 1.02, h, w * 0.5)
+	var fur := nm + "_fur"
+	var f := k.part(fur, 46.0)
+	k.shadeless(fur)
+	var last := sec.size() - 1
+	for j in int(230 * (0.6 + 0.5 * h)):
+		var x := g.randf_range(-1.07, 1.07)
+		var t := g.randf()
+		var u := lerpf(2.0, last - 2.0, 0.5 + 0.5 * signf(t - 0.5) * pow(absf(t - 0.5) * 2.0, 0.8))      # (thickest on the back of it)
+		var i := int(u)
+		var a: Vector3 = at.call(clampf(x, -1.02, 1.02), i)
+		var b: Vector3 = at.call(clampf(x, -1.02, 1.02), i + 1)
+		var q := a.lerp(b, u - i)
+		q.x = x
+		var up := Vector3(0, (b.z - a.z), -(b.y - a.y)).normalized()
+		var nn := (up + Vector3(g.randf_range(-0.55, 0.55), g.randf_range(-0.1, 0.6), g.randf_range(-0.55, 0.55))).normalized()
+		var l := g.randf_range(0.085, 0.145)
+		Parts.card(f, "l.tea", q + up * 0.010, nn, Vector3(cos(j * 2.4), 0.25, sin(j * 2.4)), l, l * 0.86, nn)
 	return nm
 
 
-## what a ginkgo has let fall
-static func _litter(k: Kit) -> String:
-	if k.has_part("litter"):
-		return "litter"
-	var p := k.part("litter", 70.0)
+## and where it stands: its body, and the leaf on it
+static func _plant(k: Kit, t: Transform3D, h: float, j: int, w := 1.0) -> void:
+	var nm := _hedge(k, h, w, absi(j) % 3)
+	var q := t * Transform3D(Basis(Vector3.UP, PI if (absi(j) / 3) % 2 == 1 else 0.0), Vector3.ZERO)
+	k.put(nm, q)
+	k.put(nm + "_fur", q)
+
+
+## a clipped ball for a tub, the hedge's own leaf on a round body: its foot at the origin
+static func _ball(k: Kit) -> String:
+	if k.has_part("ball"):
+		return "ball"
+	var p := k.part("ball", 60.0)
+	var r := 0.40
+	var rows: Array = []
+	for j in 11:
+		var b := lerpf(-1.1, PI * 0.5, j / 10.0)
+		var row := PackedVector3Array()
+		for i in 19:
+			var a := TAU * (i % 18) / 18.0
+			var rr := r * (1.0 + 0.045 * sin(a * 3.0 + b * 4.0) * cos(b))
+			row.append(Vector3(cos(a) * cos(b) * rr, r * 0.86 + sin(b) * rr, sin(a) * cos(b) * rr))
+		rows.append(row)
+	p.sheet("tea", rows, true, -1.0)
 	var g := RandomNumberGenerator.new()
-	g.seed = 808
-	for j in 170:
-		var r := 3.6 * sqrt(g.randf())
+	g.seed = 907
+	for j in 150:
+		var a := g.randf() * TAU
+		var b := asin(g.randf_range(-0.7, 1.0))
+		var n := Vector3(cos(a) * cos(b), sin(b), sin(a) * cos(b))
+		var side := n.cross(Vector3(g.randf_range(-1, 1), g.randf_range(-1, 1), g.randf_range(-1, 1))).normalized()
+		var d := (n * 0.55 + side.cross(n) * g.randf_range(0.5, 1.0)).normalized()
+		var h := g.randf_range(0.07, 0.11)
+		Parts.card(p, "l.tea", Vector3(0, r * 0.86, 0) + n * r * 0.97, d, side, h * 0.8, h, n)
+	return "ball"
+
+
+## what a tree has let go of, each leaf as long as a finger: thick at its foot, thinning out to where the tea begins. ok: where they may lie
+static func _litter(k: Kit, nm := "litter", n := 620, r1 := 2.5, ok := Callable()) -> String:
+	if k.has_part(nm):
+		return nm
+	var p := k.part(nm, 60.0)
+	k.shadeless(nm)
+	var g := RandomNumberGenerator.new()
+	g.seed = 808 + n
+	for j in n:
+		var r := r1 * pow(g.randf(), 0.72)
 		var a := g.randf() * TAU
 		var t := g.randf() * TAU
-		var tip := Vector3(cos(t), g.randf_range(-0.02, 0.10), sin(t))
-		Parts.card(p, "l.fallen", Vector3(cos(a) * r, 0.012 + 0.0002 * j, sin(a) * r), tip, Vector3(-sin(t), 0, cos(t)), 0.42, 0.42, Vector3.UP)
-	return "litter"
+		var at := Vector3(cos(a) * r, 0.008 + 0.012 * g.randf(), sin(a) * r)
+		if ok.is_valid() and not bool(ok.call(at)):
+			continue
+		var tip := Vector3(cos(t), g.randf_range(-0.05, 0.42), sin(t))
+		var l := g.randf_range(0.075, 0.115)
+		Parts.card(p, "l.fallen", at, tip, Vector3(-sin(t), g.randf_range(-0.25, 0.25), cos(t)), l, l, Vector3.UP)
+	return nm
 
 
 static func _trap(ap0: float, ap1: float, m: float) -> PackedVector2Array:
@@ -560,7 +732,7 @@ static func _beds(c: Dictionary) -> void:
 				k.flat("f.loz", _trap(29.4, 38.4, 2.1), 0.006)
 				for x: float in [-13.5, 13.5]:
 					_bed(k, Plan.rect(x - 3.4, -37.6, x + 3.4, -31.0), [])
-					k.put(Parts.tree(k, "l.late", 7.5, 3.0, 1 if x < 0.0 else 2, 0.55, 0.34), Transform3D(Basis(Vector3.UP, x), Vector3(x, 0.15, -34.3)))
+					k.put(Parts.tree(k, "l.late", 7.5, 3.0, 1 if x < 0.0 else 2, 0.30, 0.92), Transform3D(Basis(Vector3.UP, x), Vector3(x, 0.15, -34.3)))
 					k.put(_litter(k), Transform3D(Basis(Vector3.UP, x * 2.0), Vector3(x, 0.19, -34.3)))
 			_:
 				_bed(k, _trap(29.6, 38.4, 2.1), keep)
@@ -570,30 +742,190 @@ static func _beds(c: Dictionary) -> void:
 					for j in n:
 						var x := -L + 2.0 * L * (j + 0.5) / n
 						if _free(keep, x, ap) and Vector2(x - 3.0, ap - 33.5).length() > 2.1 and Vector2(x + 7.0, ap - 33.5).length() > (2.1 if i == 3 or i == 5 else 0.0):
-							k.put(_hedge(k, 0.8), Transform3D(Basis.IDENTITY, Vector3(x, 0.15, -ap)))
-				k.put(Parts.tree(k, "l.late", 7.5, 3.0, i % 3, 0.55, 0.34), Transform3D(Basis(Vector3.UP, i * 1.7), Vector3(3.0, 0.15, -33.5)))
-				k.put(_litter(k), Transform3D(Basis(Vector3.UP, i * 1.1), Vector3(3.0, 0.19, -33.5)))
+							_plant(k, Transform3D(Basis.IDENTITY, Vector3(x, 0.15, -ap)), 0.8, j + int(ap * 7.0) + i)
+				k.put(Parts.tree(k, "l.late", 7.5, 3.0, i % 3, 0.30, 0.92), Transform3D(Basis(Vector3.UP, i * 1.7), Vector3(3.0, 0.15, -33.5)))
+				if i == TEA_F:
+					# (on its own moss; and what the wind has carried over the kerb lies on the stones of the tea room)
+					k.put(_litter(k, "litter_moss", 760, 2.7, func(q: Vector3) -> bool: return q.x < TEA.x - 2.3 - 3.0 - 0.24), Transform3D(Basis.IDENTITY, Vector3(3.0, 0.19, -33.5)))
+					k.put(_litter(k, "litter_stone", 210, 4.6, func(q: Vector3) -> bool: return q.x > TEA.x - 2.3 - 3.0 + 0.08 and q.x < TEA.x + 2.4 - 3.0 and absf(q.z + 0.2) < 1.7), Transform3D(Basis.IDENTITY, Vector3(3.0, 0.035, -33.5)))
+					_tea_room(c)
+				else:
+					k.put(_litter(k), Transform3D(Basis(Vector3.UP, i * 1.1), Vector3(3.0, 0.19, -33.5)))
 				if i == 3 or i == 5:
-					k.put(Parts.tree(k, "l.late", 6.6, 2.7, (i + 1) % 3, 0.5, 0.34), Transform3D(Basis(Vector3.UP, i * 2.9), Vector3(-7.0, 0.15, -33.5)))
+					k.put(Parts.tree(k, "l.late", 6.6, 2.7, (i + 1) % 3, 0.28, 0.92), Transform3D(Basis(Vector3.UP, i * 2.9), Vector3(-7.0, 0.15, -33.5)))
 					k.put(_litter(k), Transform3D(Basis(Vector3.UP, i * 0.7), Vector3(-7.0, 0.19, -33.5)))
 		# the outer beds
 		if i == 3 or i == 5:
 			_bed(k, PackedVector2Array([Vector2(-22.0, -44.6), Vector2(22.0, -44.6), Vector2(26.0, -56.0), Vector2(-26.0, -56.0)]), keep)
 			for q: Array in [[-14.0, 50.4, 8.2, 0], [0.5, 51.6, 8.8, 1], [13.0, 50.0, 7.8, 2]]:
-				k.put(Parts.tree(k, "l.late", q[2], 3.3, q[3], 0.58, 0.34), Transform3D(Basis(Vector3.UP, float(q[0])), Vector3(q[0], 0.15, -float(q[1]))))
+				k.put(Parts.tree(k, "l.late", q[2], 3.3, q[3], 0.32, 0.92), Transform3D(Basis(Vector3.UP, float(q[0])), Vector3(q[0], 0.15, -float(q[1]))))
 				k.put(_litter(k), Transform3D(Basis(Vector3.UP, float(q[0]) * 0.3), Vector3(q[0], 0.19, -float(q[1]))))
 			for j in 12:
-				k.put(_hedge(k, 1.25), Transform3D(Basis.IDENTITY, Vector3(-23.0 + 4.2 * j, 0.15, -54.9)))
+				_plant(k, Transform3D(Basis.IDENTITY, Vector3(-23.0 + 4.2 * j, 0.15, -54.9)), 1.25, j + i)
 		elif i != 4:
 			for j in 18:
 				var x := -18.9 + 2.1 * j
 				if _free(keep, x, 44.9) and absf(x) > 2.0:
-					k.put(_hedge(k, 0.8), Transform3D(Basis.IDENTITY, Vector3(x, 0.0, -45.2)))
+					_plant(k, Transform3D(Basis.IDENTITY, Vector3(x, 0.0, -45.2)), 0.8, j * 2 + i)
 		# seats on the inner walk, their backs to the tea
 		for x: float in [-9.0, 9.0]:
 			if i != 1:
 				k.put(Parts.bench(k, 2.6, "bas", "ash"), Transform3D(Basis.IDENTITY, Vector3(x, 0, -28.75)))
 		k.pop()
+
+
+## where the ones who grow it drink it: a room cut out of the tea at the end of its path, open to the ring walk, the tree leaning over it. Five
+## cushions, a low table, the pot still warm; and under the pot, where the wind cannot have it, a bird (*proposed*: the answer to a petition)
+static func _tea_room(c: Dictionary) -> void:
+	var k: Kit = c["k"]
+	var g := RandomNumberGenerator.new()
+	g.seed = 2207
+	var x0 := TEA.x - 2.3
+	var x1 := TEA.x + 2.5
+	var z0 := -35.3
+	var z1 := -(TEA.y - 1.85)
+	# raked gravel, five stones to walk on, a flat one to sit round
+	k.flat("sand", Plan.rect(x0, z0, x1, z1), 0.022)
+	for q: Array in [[0.10, -5.3, 0.46], [-0.16, -4.45, 0.40], [0.14, -3.55, 0.47], [-0.10, -2.72, 0.42]]:
+		k.prism("bas", Plan.ngon(7, q[2], g.randf() * 50.0, Vector2(TEA.x + float(q[0]), -TEA.y + float(q[1]))), 0.0, 0.05 + 0.01 * g.randf(), {})
+	k.prism("ashd", Plan.hexagon(1.72, 0.0, Vector2(TEA.x, -TEA.y)), 0.0, 0.09, {"top": false})
+	k.flat("ash", Plan.hexagon(1.72, 0.0, Vector2(TEA.x, -TEA.y)), 0.09)
+	k.sol_floor(Plan.hexagon(1.72, 0.0, Vector2(TEA.x, -TEA.y)), 0.09, 0.09)
+	k.flat("reed.mat", Plan.hexagon(1.46, 0.0, Vector2(TEA.x, -TEA.y)), 0.098)
+	k.band("velv", Plan.hexagon(1.46, 0.0, Vector2(TEA.x, -TEA.y)), Plan.hexagon(1.40, 0.0, Vector2(TEA.x, -TEA.y)), 0.100)
+	k.push(k.at(Vector3(TEA.x, 0.098, -TEA.y)))
+	# the table, a hand and a half high
+	k.prism("wood", Plan.hexagon(0.52), 0.285, 0.325, {"bot": true})
+	k.prism("wood", Plan.hexagon(0.47), 0.262, 0.285, {"bot": true, "top": false})
+	for j in 3:
+		var a := j * TAU / 3.0 + 0.52
+		k.bx("wood", cos(a) * 0.32 - 0.035, 0.0, sin(a) * 0.32 - 0.035, cos(a) * 0.32 + 0.035, 0.27, sin(a) * 0.32 + 0.035, 0.008, "tb")
+	k.sol_cyl(Vector3.ZERO, 0.50, 0.33)
+	for j in Plan.TEA_SEATS.size():
+		var a := deg_to_rad(float(Plan.TEA_SEATS[j]))
+		k.put(_cushion(k, ["velv", "felt", "velv", "velv", "felt"][j]), k.at(Vector3(sin(a), 0, -cos(a)) * Plan.TEA_R, atan2(-sin(a), cos(a)) + g.randf_range(-0.12, 0.12)))
+	# on it: a tray, the pot, cups where hands have left them, a dish of something dried, one leaf
+	k.put(_tea_things(k), k.at(Vector3(0, 0.325, 0)))
+	k.pop()
+	# at the back, out of the way of the knees: a fire bowl with the kettle over it, two baskets of what was picked this morning
+	k.put(_kettle(k), k.at(Vector3(TEA.x + 1.95, 0.022, z1 - 0.62), 0.4))
+	for q: Array in [[x0 + 0.42, z1 - 0.42, 0.2, 1.0], [x0 + 1.00, z1 - 0.30, 1.9, 0.86]]:
+		k.put(_basket(k), Transform3D(Basis(Vector3.UP, q[2]).scaled(Vector3.ONE * float(q[3])), Vector3(q[0], 0.022, q[1])))
+	k.sol_box(x0 + 0.05, 0.0, z1 - 0.75, x0 + 1.3, 0.45, z1)
+	# two hats: one on the trunk, one on the gravel, as one puts it down
+	k.put(_hat(k), Transform3D(Basis(Vector3.BACK, -1.22), Vector3(3.27, 1.62, -33.46)))
+	k.put(_hat(k), Transform3D(Basis(Vector3.UP, 0.5) * Basis(Vector3.RIGHT, -0.95), Vector3(x0 + 1.52, 0.225, z1 - 0.26)))
+	# a rake against the tea
+	k.tube("wood", PackedVector3Array([Vector3(x1 - 0.55, 0.06, z1 - 0.35), Vector3(x1 + 0.10, 1.30, z1 + 0.30), Vector3(x1 + 0.30, 1.68, z1 + 0.50)]), 0.015, 6)
+	for j in 7:
+		var t := (j - 3) * 0.055
+		k.tube("wood", PackedVector3Array([Vector3(x1 - 0.55 + t * 0.7, 0.10, z1 - 0.35 - t * 0.7), Vector3(x1 - 0.60 + t * 0.7, 0.026, z1 - 0.40 - t * 0.7)]), 0.005, 4)
+	k.tube("wood", PackedVector3Array([Vector3(x1 - 0.55 - 0.17 * 0.7, 0.10, z1 - 0.35 + 0.17 * 0.7), Vector3(x1 - 0.55 + 0.17 * 0.7, 0.10, z1 - 0.35 - 0.17 * 0.7)]), 0.010, 5)
+
+
+static func _cushion(k: Kit, key: String) -> String:
+	var nm := "cushion_" + key.replace(".", "")
+	if k.has_part(nm):
+		return nm
+	var p := k.part(nm, 60.0)
+	# a square of cloth filled by hand: thick in the middle, thin at the hem, its corners drawn out
+	var rows: Array = []
+	for j in 9:
+		var v := j / 8.0 * 2.0 - 1.0
+		var row := PackedVector3Array()
+		for i in 9:
+			var u := i / 8.0 * 2.0 - 1.0
+			var e := (1.0 - pow(absf(u), 3.0)) * (1.0 - pow(absf(v), 3.0))
+			var f := 1.0 - 0.045 * (1.0 - absf(u)) * absf(v) - 0.045 * (1.0 - absf(v)) * absf(u)
+			row.append(Vector3(u * 0.27 * f, 0.012 + 0.062 * pow(e, 0.45) - 0.014 * exp(-(u * u + v * v) * 5.0), v * 0.27 * f))
+		rows.append(row)
+	p.sheet(key, rows, false, -1.0)
+	p.prism(key, Plan.rect(-0.262, -0.262, 0.262, 0.262), 0.0, 0.014, {"top": false})
+	return nm
+
+
+static func _tea_things(k: Kit) -> String:
+	if k.has_part("tea_things"):
+		return "tea_things"
+	var p := k.part("tea_things", 45.0)
+	var tray := Vector2(0.02, 0.05)
+	p.lathe_at("brz", tray, PackedVector2Array([Vector2(0.0, 0.004), Vector2(0.185, 0.004), Vector2(0.20, 0.018), Vector2(0.206, 0.018), Vector2(0.192, 0.0)]), 28)
+	# the pot, its lid, a cane handle over it
+	var o := Vector3(tray.x - 0.05, 0.006, tray.y - 0.03)
+	p.push(k.at(o, 0.7))
+	p.lathe("cel", PackedVector2Array([Vector2(0.048, 0.0), Vector2(0.078, 0.022), Vector2(0.088, 0.052), Vector2(0.076, 0.088), Vector2(0.046, 0.104)]), 22)
+	p.lathe("cel", PackedVector2Array([Vector2(0.050, 0.103), Vector2(0.030, 0.114), Vector2(0.010, 0.118), Vector2(0.013, 0.130), Vector2(0.0, 0.136)]), 18)
+	p.tube("cel", PackedVector3Array([Vector3(0.070, 0.038, 0), Vector3(0.112, 0.058, 0), Vector3(0.132, 0.098, 0)]), [0.019, 0.012, 0.008], 8)
+	p.tube("reed.mat", Kit.bend(PackedVector3Array([Vector3(-0.060, 0.090, 0), Vector3(-0.062, 0.178, 0), Vector3(0.062, 0.178, 0), Vector3(0.060, 0.090, 0)]), 0.05, 4), 0.006, 6)
+	p.pop()
+	# the bird, a wing under the foot of the pot
+	p.push(Transform3D(Basis(Vector3.UP, -0.9) * Basis(Vector3.BACK, 0.10), Vector3(tray.x + 0.075, 0.040, tray.y + 0.045)) * Transform3D(Basis.from_scale(Vector3.ONE * 0.92), Vector3.ZERO))
+	Parts.bird(p, "parch")
+	p.pop()
+	# five cups: four of the garden's own green, and a white one
+	for q: Array in [[-0.31, -0.13, "cel"], [0.16, -0.36, "cel"], [0.36, 0.02, "cel"], [0.21, 0.30, "hd.w"], [-0.24, 0.26, "cel"]]:
+		var at := Vector2(q[0], q[1])
+		p.lathe_at(q[2], at, PackedVector2Array([Vector2(0.018, 0.0), Vector2(0.030, 0.010), Vector2(0.036, 0.046), Vector2(0.033, 0.046), Vector2(0.027, 0.012), Vector2(0.0, 0.010)]), 16)
+		p.flat("moss", Plan.ngon(12, 0.0325, 0.0, at), 0.036)
+	# a dish of dried fruit, a knife's length of cane, three leaves somebody has laid side by side to compare
+	p.lathe_at("mask", Vector2(-0.06, 0.38), PackedVector2Array([Vector2(0.03, 0.0), Vector2(0.066, 0.016), Vector2(0.063, 0.018), Vector2(0.0, 0.008)]), 18)
+	for j in 6:
+		var a := j * 1.05
+		p.ball("gilt", Vector3(-0.06 + cos(a) * 0.030, 0.020, 0.38 + sin(a) * 0.030), 0.012, 6, 0.6)
+	for j in 3:
+		p.push(k.at(Vector3(-0.38 + 0.06 * j, 0.003, 0.08), 0.1 * j))
+		Parts.card(p, "l.tea", Vector3(0, 0, 0.05), Vector3(0, 0.04, -1), Vector3.RIGHT, 0.055, 0.10 - 0.015 * j, Vector3.UP)
+		p.pop()
+	return "tea_things"
+
+
+static func _kettle(k: Kit) -> String:
+	if k.has_part("kettle"):
+		return "kettle"
+	var p := k.part("kettle", 60.0)
+	p.lathe("bas", PackedVector2Array([Vector2(0.16, 0.0), Vector2(0.27, 0.05), Vector2(0.30, 0.20), Vector2(0.27, 0.20), Vector2(0.23, 0.12), Vector2(0.0, 0.10)]), 20)
+	p.flat("soil", Plan.ngon(14, 0.24), 0.135)
+	p.flat("g.dim", Plan.ngon(9, 0.11), 0.140)
+	for j in 3:
+		var a := j * TAU / 3.0
+		p.tube("wood", PackedVector3Array([Vector3(cos(a) * 0.40, 0.0, sin(a) * 0.40), Vector3(-cos(a) * 0.03, 1.12, -sin(a) * 0.03)]), 0.014, 6)
+	p.tube("iron", PackedVector3Array([Vector3(0, 1.04, 0), Vector3(0, 0.56, 0)]), 0.004, 4)
+	p.push(k.at(Vector3(0, 0.30, 0)))
+	p.lathe("iron", PackedVector2Array([Vector2(0.04, 0.0), Vector2(0.105, 0.020), Vector2(0.120, 0.075), Vector2(0.085, 0.125), Vector2(0.03, 0.140), Vector2(0.012, 0.155), Vector2(0.0, 0.165)]), 20)
+	p.tube("iron", PackedVector3Array([Vector3(0.10, 0.06, 0), Vector3(0.150, 0.085, 0), Vector3(0.172, 0.13, 0)]), [0.020, 0.013, 0.009], 8)
+	p.tube("iron", Kit.bend(PackedVector3Array([Vector3(-0.09, 0.115, 0), Vector3(-0.08, 0.255, 0), Vector3(0.08, 0.255, 0), Vector3(0.09, 0.115, 0)]), 0.06, 4), 0.005, 5)
+	p.pop()
+	p.sol_cyl(Vector3.ZERO, 0.36, 0.7)
+	return "kettle"
+
+
+## a picker's basket, heaped
+static func _basket(k: Kit) -> String:
+	if k.has_part("basket"):
+		return "basket"
+	var p := k.part("basket", 60.0)
+	p.lathe("reed.mat", PackedVector2Array([Vector2(0.17, 0.0), Vector2(0.20, 0.03), Vector2(0.255, 0.30), Vector2(0.27, 0.32), Vector2(0.255, 0.335), Vector2(0.235, 0.32), Vector2(0.225, 0.27)]), 22)
+	p.lathe("tea", PackedVector2Array([Vector2(0.24, 0.285), Vector2(0.17, 0.355), Vector2(0.08, 0.385), Vector2(0.0, 0.392)]), 16)
+	var g := RandomNumberGenerator.new()
+	g.seed = 91
+	for j in 90:
+		var r := 0.235 * sqrt(g.randf())
+		var a := g.randf() * TAU
+		var n := Vector3(cos(a) * r * 2.4 + g.randf_range(-0.4, 0.4), 1.0, sin(a) * r * 2.4 + g.randf_range(-0.4, 0.4)).normalized()
+		Parts.card(p, "l.tea", Vector3(cos(a) * r, 0.385 - 1.5 * r * r, sin(a) * r), n, Vector3(cos(j * 2.4), 0.3, sin(j * 2.4)), 0.075, 0.075, n)
+	for s: float in [-1.0, 1.0]:
+		p.tube("reed.mat", Kit.bend(PackedVector3Array([Vector3(-0.07, 0.30, s * 0.262), Vector3(-0.06, 0.41, s * 0.275), Vector3(0.06, 0.41, s * 0.275), Vector3(0.07, 0.30, s * 0.262)]), 0.03, 3), 0.008, 5)
+	return "basket"
+
+
+static func _hat(k: Kit) -> String:
+	if k.has_part("hat"):
+		return "hat"
+	var p := k.part("hat", 60.0)
+	p.lathe("straw", PackedVector2Array([Vector2(0.255, 0.0), Vector2(0.250, 0.008), Vector2(0.13, 0.075), Vector2(0.05, 0.125), Vector2(0.0, 0.140)]), 26)
+	p.lathe("straw", PackedVector2Array([Vector2(0.0, 0.130), Vector2(0.05, 0.115), Vector2(0.13, 0.066), Vector2(0.255, 0.0)]), 26, 0.0, TAU, true)
+	p.lathe("velv", PackedVector2Array([Vector2(0.138, 0.071), Vector2(0.136, 0.078), Vector2(0.098, 0.099), Vector2(0.094, 0.096)]), 26)
+	return "hat"
 
 
 static func _pool(k: Kit) -> void:
@@ -874,6 +1206,9 @@ static func _others(c: Dictionary) -> void:
 		w.pop()
 	w.band("f.court", Plan.hexagon(RING[1]), Plan.hexagon(RING[0]), 0.01)
 	_dish(k)
+	var feet: Array = []      # (on the line between two wells their choirs meet: one mirror stands there, not two in each other)
+	for q: Dictionary in c["choir"]:
+		feet.append(Vector2((q["j"] as Vector3).x, (q["j"] as Vector3).z))
 	for j in 6:
 		var a := j * PI / 3.0
 		var cw := Plan.well_centre(j)
@@ -886,8 +1221,12 @@ static func _others(c: Dictionary) -> void:
 		for i in 6:
 			k.put("rib", F * Kit.radial(deg_to_rad(FACES[i])))
 		var away := atan2(-s.z, -s.x)
-		k.put("terrace", F * Transform3D(Basis(Vector3.UP, -away), Vector3.ZERO))
+		k.put("terrace", F * Transform3D(Basis(Vector3.UP, -away), Vector3(0, -0.02 * (1 + j % 2), 0)))
 		for q: Dictionary in choir(s):
+			var ft := F * (q["j"] as Vector3)
+			if feet.any(func(e: Vector2) -> bool: return e.distance_to(Vector2(ft.x, ft.z)) < 6.8):
+				continue
+			feet.append(Vector2(ft.x, ft.z))
 			k.put("dish", F * aim(q["c"], q["n"]))
 			k.put(_yoke(k, (q["j"] as Vector3).y - float(q["y0"])), F * Transform3D(Basis(Vector3.UP, -float(q["a"])), Vector3((q["j"] as Vector3).x, q["y0"], (q["j"] as Vector3).z)))
 	# the arms: a paved way down each, clipped cones either side of it, to the corner tower's door
@@ -1020,6 +1359,14 @@ static func _uses(c: Dictionary) -> void:
 		host.call("set_flag", "tea_leaf", true)
 		host.call("toast", "Cold, and then bitter", "It is weighed every spring to the gram. Somebody will be asked about this.", 7.0)
 		return true, {"sub": "The Administration's own", "reach": 2.2})
+	z.call("use", fr(TEA_F) * Vector3(TEA.x, 0.45, -TEA.y), "Unfold the bird", func(_c: Dictionary) -> bool:
+		host.call("set_flag", "bird_read", true)
+		host.call("toast", "“May those who grow the tea drink it?”", "Eleven seals, and no answer in any of them. Underneath, in a round hand that has not yet learned to join its letters: Yes.", 11.0)
+		return true, {"sub": "It is under the foot of the pot, where the wind cannot have it", "reach": 2.3})
+	var az := float(c["away"]) - deg_to_rad(7.5)
+	z.call("use", Vector3(cos(az), 0.0, sin(az)) * 50.6 + Vector3(0, 1.4, 0), "Look for yourself in it", func(_c: Dictionary) -> bool:
+		host.call("toast", "Sky, seven times over", "Each piece is a different blue. It is set to look at the sun and at the crown, and at nothing lower: you would have to be carried up here on somebody's shoulders.", 10.0)
+		return true, {"sub": "Seven mirrors in one frame, each trimmed by hand", "reach": 3.0})
 	for a: float in [-PI / 3.0, PI]:
 		z.call("use", Vector3(cos(a), 0.0, sin(a)) * 24.9 + Vector3(0, 1.0, 0), "Look down", func(_c: Dictionary) -> bool:
 			host.call("toast", "Two hundred and seventy metres", "Six rings of alabaster leaf, and at the bottom of them a coin of light with people on it. None of them is looking up. It would be like looking at the sun.", 10.0)

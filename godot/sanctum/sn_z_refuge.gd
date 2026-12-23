@@ -92,13 +92,14 @@ static func build(z: Node3D) -> void:
 			k.wall("wall.c", Vector2(-w, 0), Vector2(w, 0), 0.6, 0.0, G - 0.5, [{"s": 7.5, "w": 7.2, "h": 4.1, "nosill": true}], {"at": Vector2(0, 9), "orders": 1, "od": 0.2, "os": 0.3, "revkey": "anc"})
 			_bay(k, z, t, [2, 3, 4, 5, 0].find(j))
 		# the gallery: a deck over the bays, a bowed glass front, a dark room behind it with three rows of seats
-		k.bx("ancd", -w, G - 0.5, -0.6, w, G, 0.55, 0.0, "nwe")
+		k.bx("ancd", -w, G - 0.5, -0.6, w, G, 0.55, 0.0, "nwet")
 		k.bx("anc", -w, G - 0.06, 0.55, w, G, 0.60, 0.0, "nwe")
 		for q: Array in ([[-w + 0.6, 1.7, "g.cyan"], [1.7, w - 0.6, "g.off"]] if j == 3 else [[-w + 0.6, w - 0.6, "g.off"]]):
 			k.bx(q[2], q[0], G - 0.3, 0.55, q[1], G - 0.26, 0.562, 0.0, "nwe")
 		k.quad("f.black", Vector3(-9.4, G, -3.2), Vector3(9.4, G, -3.2), Vector3(w, G, 0.55), Vector3(-w, G, 0.55), Vector3.UP)
 		k.quad("wood", Vector3(-9.4, G, -3.2), Vector3(9.4, G, -3.2), Vector3(9.4, G + 3.4, -3.2), Vector3(-9.4, G + 3.4, -3.2), Vector3.BACK)
-		k.quad("wood", Vector3(-9.4, G + 3.4, -3.2), Vector3(9.4, G + 3.4, -3.2), Vector3(w, G + 3.4, 0.2), Vector3(-w, G + 3.4, 0.2), Vector3.DOWN)
+		var we := lerpf(9.4, w, 2.6 / 3.4)      # (the boards end where the wall over the glass begins: one over the other they tore like paper)
+		k.quad("wood", Vector3(-9.4, G + 3.4, -3.2), Vector3(9.4, G + 3.4, -3.2), Vector3(we, G + 3.4, -0.6), Vector3(-we, G + 3.4, -0.6), Vector3.DOWN)
 		for q in (2 if j != WATCH else 0):
 			k.bx("blk", -5.6 + 0.4 * q, G, -2.7 + 1.1 * q, 5.6 - 0.4 * q, G + 0.42, -2.3 + 1.1 * q, 0.02, "b")
 			k.bx("velv", -5.5 + 0.4 * q, G + 0.42, -2.66 + 1.1 * q, 5.5 - 0.4 * q, G + 0.48, -2.34 + 1.1 * q, 0.02, "b")
@@ -160,7 +161,7 @@ static func build(z: Node3D) -> void:
 
 
 static func _lock(k: Kit, z: Node3D) -> void:
-	k.flat("f.cer", Plan.rect(-2.5, -7.4, 2.5, 0.5), 0.0)
+	k.flat("f.cer", Plan.rect(-2.5, C.z + (R + 0.6) * 0.8660254, 2.5, 0.5), 0.0)      # (to the edge of the theatre's own)
 	k.sol_box(-3, -0.5, -7.6, 3, 0.0, 0.6)
 	for s: float in [-1.0, 1.0]:
 		k.wall("cer", Vector2(s * 2.5, -7.05), Vector2(s * 2.5, 0.0), 0.5, 0.0, 4.0, [], {"at": Vector2(0, -3), "solid": true})
@@ -271,10 +272,11 @@ static func _feeds(k: Kit) -> void:
 			continue
 		var a := deg_to_rad(30.0 + 60.0 * j)
 		k.push(Transform3D(Basis(Vector3.UP, atan2(-cos(a), -sin(a))), Vector3.ZERO))       # (-z is out, to the bay)
-		k.bx("cab", -0.24, 0.0, -AP - 0.1, 0.24, 0.003, -7.12, 0.0, "bnsew")
-		k.bx("glass", -0.27, 0.0, -AP - 0.1, 0.27, 0.006, -7.12, 0.0, "bnsew")
+		var fz := -AP + 0.1      # (where the bay's own floor begins)
+		k.bx("cab", -0.24, 0.0, fz, 0.24, 0.003, -7.12, 0.0, "bnsew")
+		k.bx("glass", -0.27, 0.0, fz, 0.27, 0.007, -7.12, 0.0, "bnsew")
 		for s: float in [-1.0, 1.0]:
-			k.bx("anc", minf(s * 0.25, s * 0.33), 0.0, -AP - 0.1, maxf(s * 0.25, s * 0.33), 0.008, -7.10, 0.0, "bns")
+			k.bx("anc", minf(s * 0.25, s * 0.33), 0.0, fz, maxf(s * 0.25, s * 0.33), 0.009, -7.10, 0.0, "bs")
 		for q in 5:
 			k.bx("anc", -0.33, 0.0, -AP + 0.9 + 1.0 * q, 0.33, 0.009, -AP + 0.98 + 1.0 * q, 0.0, "b")
 		k.bx("anc", -0.40, 0.0, -7.32, 0.40, 0.17, -7.03, 0.03, "b")
@@ -313,9 +315,9 @@ static func _bay(k: Kit, z: Node3D, t: Transform3D, i: int) -> void:
 	k.sol_box(-3.7, -0.6, -3.1, 3.7, 0.0, 0.2)
 	k.quad("tiles", Vector3(-3.6, 0, -3.0), Vector3(3.6, 0, -3.0), Vector3(3.6, 4.1, -3.0), Vector3(-3.6, 4.1, -3.0), Vector3.BACK)
 	for s: float in [-1.0, 1.0]:
-		k.quad("tiles", Vector3(s * 3.6, 0, 0), Vector3(s * 3.6, 0, -3.0), Vector3(s * 3.6, 4.1, -3.0), Vector3(s * 3.6, 4.1, 0), Vector3(-s, 0, 0))
+		k.quad("tiles", Vector3(s * 3.6, 0, -0.6), Vector3(s * 3.6, 0, -3.0), Vector3(s * 3.6, 4.1, -3.0), Vector3(s * 3.6, 4.1, -0.6), Vector3(-s, 0, 0))
 		k.sol_box(minf(s * 3.6, s * 3.9), 0.0, -3.0, maxf(s * 3.6, s * 3.9), 4.1, 0.0)
-	k.quad("anc", Vector3(-3.6, 4.1, 0.1), Vector3(3.6, 4.1, 0.1), Vector3(3.6, 4.1, -3.0), Vector3(-3.6, 4.1, -3.0), Vector3.DOWN)
+	k.quad("anc", Vector3(-3.6, 4.1, -0.6), Vector3(3.6, 4.1, -0.6), Vector3(3.6, 4.1, -3.0), Vector3(-3.6, 4.1, -3.0), Vector3.DOWN)
 	k.bx("ancd", -3.6, 0.0, -3.0, 3.6, 0.12, -2.9, 0.0, "nb")
 	k.bx("g.pale" if i in [2, 3] else "g.off", -3.0, 4.02, -1.7, 3.0, 4.09, -1.45, 0.0, "t")
 	var at := func(x: float, y: float, zz: float) -> Vector3: return t * Vector3(x, y, zz)

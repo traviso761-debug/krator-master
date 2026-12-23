@@ -60,12 +60,13 @@ const KEEP := {"near.store": {"grain": 215.0, "roots": 90.0, "tea": 10.0, "paper
 
 ## who they are: role, how many, the side, the post, the turns, the day (`_schedule`), the figure's dress, labour
 const ROLES := [
-	{"role": "clerk", "n": 42, "side": "near", "work": "reg.desks", "day": "clerk", "look": "clerk", "labour": 0.25, "tier": "archivist", "cls": "register", "says": "a clerk of the Register"},
+	{"role": "clerk", "n": 41, "side": "near", "work": "reg.desks", "day": "clerk", "look": "clerk", "labour": 0.25, "tier": "archivist", "cls": "register", "says": "a clerk of the Register"},
 	{"role": "runner", "n": 6, "side": "near", "work": "reg.desks", "day": "turn", "look": "clerk", "labour": 0.5, "tier": "tube_runner", "cls": "register", "says": "a runner for the tubes"},
 	{"role": "censor", "n": 4, "side": "near", "work": "pet.screen", "day": "turn", "look": "censor", "labour": 0.2, "tier": "censor", "cls": "censorate", "says": "a censor of the screen"},
 	{"role": "usher", "n": 4, "side": "near", "work": "pet.round", "day": "turn", "look": "censor", "labour": 0.3, "tier": "censor", "cls": "censorate", "says": "an usher of the hall"},
 	{"role": "warden", "n": 4, "side": "near", "work": "und.round", "day": "turn", "look": "steward", "labour": 0.4, "tier": "canal_citizen", "cls": "works", "says": "a warden of the undercroft"},
 	{"role": "mainsman", "n": 1, "side": "near", "work": "und.mains", "day": "clerk", "look": "steward", "labour": 0.4, "tier": "canal_citizen", "cls": "works", "says": "the man at the great main"},
+	{"role": "joiner", "n": 1, "side": "near", "work": "near.bench", "day": "clerk", "look": "steward", "labour": 0.4, "tier": "canal_citizen", "cls": "works", "says": "the one who makes the giant"},
 	{"role": "porter", "n": 5, "side": "near", "work": "near.store", "day": "porter", "look": "steward", "labour": 0.8, "tier": "canal_citizen", "cls": "works", "says": "a porter of the near store"},
 	{"role": "asker", "n": 154, "side": "near", "work": "pet.hall", "day": "asker", "look": "asker", "labour": 0.1, "tier": "canal_citizen", "cls": "asker", "says": "one who has come to ask"},
 	{"role": "proxy", "n": 156, "side": "far", "work": "forum.exchange", "day": "proxy", "look": "proxy", "labour": 0.2, "tier": "withdrawn_proxy", "cls": "proxy", "says": "a proxy, speaking for someone upstairs"},
@@ -79,7 +80,8 @@ const ROLES := [
 	{"role": "steward", "n": 8, "side": "far", "work": "house.solar", "day": "turn", "look": "steward", "labour": 0.3, "tier": "prefect", "cls": "house", "says": "a steward of the house"},
 	{"role": "lampkeeper", "n": 2, "side": "far", "work": "gallery.lamps", "day": "turn", "look": "quiet", "labour": 0.3, "tier": "archivist", "cls": "dead", "says": "the lamp keeper of the Ancestors' Gallery"},
 	{"role": "doorkeeper", "n": 2, "side": "far", "work": "quiet.door", "day": "turn", "look": "censor", "labour": 0.1, "tier": "censor", "cls": "dead", "says": "a keeper of the door that opens inward"},
-	{"role": "lanterner", "n": 2, "side": "far", "work": "roof.garden", "day": "turn", "look": "quiet", "labour": 0.5, "tier": "canal_citizen", "cls": "works", "says": "a gardener of the lantern"},
+	{"role": "lanterner", "n": 4, "side": "far", "work": "roof.garden", "day": "gardener", "look": "quiet", "labour": 0.5, "tier": "canal_citizen", "cls": "works", "says": "a gardener of the lantern"},
+	{"role": "glasskeeper", "n": 1, "side": "far", "work": "roof.choir", "day": "gardener", "look": "steward", "labour": 0.5, "tier": "canal_citizen", "cls": "works", "says": "the keeper of the mirrors"},
 	{"role": "pensioner", "n": 34, "side": "far", "work": "", "day": "elder", "look": "proxy", "labour": 0.0, "tier": "canal_citizen", "cls": "proxy", "says": "one who has served, and may sit", "age": "elder"},
 ]
 const SHOPS := ["shop.provisions", "shop.lamps", "shop.masks", "shop.brushes", "shop.cloth", "shop.clocks"]
@@ -331,7 +333,7 @@ func _berth_for(by_home: Dictionary, side: String, role: String, work: String) -
 		var p: Dictionary = places[pid]
 		if str(p["side"]) != side or (role == "asker") != pid.begins_with("home.hostel"):
 			continue
-		var own := {"home.stewards1": "steward", "home.stewards2": "steward", "home.surgeons1": "surgeon", "home.surgeons2": "surgeon", "home.kin": "kin", "home.gardeners": "gardener", "home.quiet": "lampkeeper doorkeeper lanterner"}
+		var own := {"home.stewards1": "steward", "home.stewards2": "steward", "home.surgeons1": "surgeon", "home.surgeons2": "surgeon", "home.kin": "kin", "home.gardeners": "gardener", "home.quiet": "lampkeeper doorkeeper", "home.lantern": "lanterner glasskeeper"}
 		if own.has(pid) != _lives_in(role) or (own.has(pid) and not str(own[pid]).split(" ").has(role)):
 			continue
 		var free: Array = (by_home[pid] as Array).filter(func(b: Dictionary) -> bool: return str(b["by"]) == "")
@@ -345,7 +347,7 @@ func _berth_for(by_home: Dictionary, side: String, role: String, work: String) -
 
 
 func _lives_in(role: String) -> bool:
-	return role in ["steward", "surgeon", "kin", "gardener", "lampkeeper", "doorkeeper", "lanterner"]
+	return role in ["steward", "surgeon", "kin", "gardener", "lampkeeper", "doorkeeper", "lanterner", "glasskeeper"]
 
 
 func _new_citizen(ci: int, k: int, R: Dictionary, work: String, b: Dictionary) -> Dictionary:
@@ -749,6 +751,10 @@ func _work(c: Dictionary, end_t: float) -> void:
 				return
 		"farm", "garden":
 			stay = 14.0 + 16.0 * _h(i, bucket, 1)
+			# (up under the lantern there is a table laid in the tea: one goes and sits down at it, a quarter of the time)
+			if str(c["role"]) == "lanterner" and _h(i, bucket, 5) < 0.30:
+				_assign(c, pid, "SIT", minf(end_t, clock_min + 0.6 * stay))
+				return
 		"house", "clinic":
 			stay = 20.0 + 30.0 * _h(i, bucket, 1)
 	_assign(c, pid, "WORK", minf(end_t, clock_min + stay))
@@ -1941,8 +1947,14 @@ func describe(c: Dictionary) -> Array:
 				l = "\"A cup? Turn your back to the hole when you lift the mask. It is only manners.\""
 			"rollkeeper":
 				l = "\"Three hundred and fifty-one. There is a line ruled for the next.\""
-			"gardener", "lanterner":
+			"gardener":
 				l = "\"The light comes at ten and goes at two. Everything here knows it.\""
+			"lanterner":
+				l = "\"We asked. Eleven years ago, we asked. Sit down, there is a cup.\""
+			"glasskeeper":
+				l = "\"There is never anything on them. That is the work.\""
+			"joiner":
+				l = "\"I have made nine pairs. They only ever ask for the one.\""
 			"surgeon":
 				l = "\"They ask us to stop at the elbow. Then they come back.\""
 			"kin":

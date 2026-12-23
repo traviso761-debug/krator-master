@@ -34,6 +34,7 @@ static func materials(mats: Object) -> void:
 	var w := (((mats.call("spec", "water") as Dictionary)["mat"]) as ShaderMaterial).duplicate() as ShaderMaterial
 	w.set_shader_parameter("drop", Vector4(2.6, 150.0 + PLZ + 4.2, 5.0, 0.10))
 	mats.call("add", "sleepw", {"mat": w, "gi": Color(0.02, 0.03, 0.03), "cast": false})
+	mats.call("add", "sign.post", {"mat": preload("res://krator/kscript_plaques.gd").eternian_plaque_mat(["letter", "up"], "h", "heir"), "gi": Color(0.10, 0.09, 0.06), "cast": false})
 
 
 static func build(z: Node3D) -> void:
@@ -125,7 +126,7 @@ static func _forest(k: Kit) -> void:
 	for y: float in [4.2, 8.2]:
 		p.prism("verd", Kit.cruci(2.11, 2.11, 3, 0.4), y, y + 0.22, {"bot": true})
 	for j in 8:
-		var hw := 2.05 + 0.62 * (j + 1)
+		var hw := 2.05 + 0.615 * (j + 1)      # (the last step of one pier stops a hand short of the next one's: a joint, not two stones in one place)
 		p.prism("dark", Kit.cruci(hw, hw, 3, 0.4 - 0.03 * j), 12.2 + 1.5 * j, 12.2 + 1.5 * (j + 1), {"top": false, "bot": true})
 	p.sol_box(-2.4, -2.0, -2.4, 2.4, 6.0, 2.4)
 	for i in 6:
@@ -445,6 +446,14 @@ static func _foot(k: Kit, z: Node3D) -> void:
 		k.pop()
 		k.tube("brass", PackedVector3Array([Vector3(-3.40, 1.46, zc + 0.62), Vector3(-3.55, 1.30, zc + 0.62)]), 0.014, 6)
 	z.call("prop", "eternian_common_tube_rack", Vector3(-3.80, 0, -85.1), PI * 0.5)
+	z.set_meta("bare", ["eternian_common_tube_rack"])
+	# (the rack's label over it, where no capsule stands in front: letters, up)
+	k.push(k.at(Vector3(-3.86, 1.80, -85.1), PI * 0.5))
+	k.bx("brz", -0.36, 0.05, -0.05, 0.36, 0.33, -0.015, 0.008, "")
+	for s: float in [-1.0, 1.0]:
+		k.bx("brz", s * 0.24 - 0.02, -0.02, -0.045, s * 0.24 + 0.02, 0.06, -0.02, 0.0, "tb")
+	k.panel("sign.post", Vector3(-0.325, 0.078, -0.010), Vector3(0.325, 0.078, -0.010), Vector3(0.325, 0.302, -0.010), Vector3(-0.325, 0.302, -0.010), Vector3.BACK)
+	k.pop()
 	z.call("omni", Vector3(-2.7, 2.3, -88.4), Color(1.0, 0.80, 0.52), 0.55, 4.5, {"att": 1.1, "fog": 0.5, "far": 60.0})
 
 
@@ -517,12 +526,13 @@ static func _stalk(k: Kit) -> void:
 		k.bx("bas", -2.08, 0.0, HZ - 4.6 - 6.0 * i - 0.22, 2.08, 0.008, HZ - 4.6 - 6.0 * i + 0.22, 0.0, "bew")
 	for s: float in [-1.0, 1.0]:
 		k.wall("anc", Vector2(s * 2.2, HZ - 1.6), Vector2(s * 2.2, -131.2), 0.6, 0.0, 7.0, [], {"at": Vector2(0, -110), "solid": false})
-		k.bx("ancd", minf(s * 2.2, s * 2.08), 0.0, -131.2, maxf(s * 2.2, s * 2.08), 0.30, HZ - 1.6, 0.02, "b")
+		var bk := "e" if s > 0.0 else "w"
+		k.bx("ancd", minf(s * 2.2, s * 2.08), 0.0, -131.2, maxf(s * 2.2, s * 2.08), 0.30, HZ - 1.6, 0.02, "b" + bk)
 		for i in 6:
 			var zz := HZ - 4.6 - 6.0 * i
-			k.bx("anc", minf(s * 2.2, s * 1.98), 0.0, zz - 0.6, maxf(s * 2.2, s * 1.98), 7.0, zz + 0.6, 0.05, "tb")
+			k.bx("anc", minf(s * 2.2, s * 1.98), 0.0, zz - 0.6, maxf(s * 2.2, s * 1.98), 7.0, zz + 0.6, 0.05, "tb" + bk)
 			k.bx("g.cyan" if (i == 1 and s < 0) or (i == 4 and s > 0) else "ancd", minf(s * 1.98, s * 1.96), 1.0, zz - 0.03, maxf(s * 1.98, s * 1.96), 6.2, zz + 0.03, 0.0)
-		k.bx("g.warm", minf(s * 2.2, s * 2.12), 6.75, -131.0, maxf(s * 2.2, s * 2.12), 6.85, HZ - 2.0, 0.0)
+		k.bx("g.warm", minf(s * 2.2, s * 2.12), 6.75, -131.0, maxf(s * 2.2, s * 2.12), 6.85, HZ - 2.0, 0.0, bk)
 	k.pop()
 
 

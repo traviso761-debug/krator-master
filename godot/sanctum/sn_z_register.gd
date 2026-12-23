@@ -16,7 +16,7 @@ const GY := 4.8          # the gallery's floor
 const GD := 3.2          # its depth
 const TOP := 13.2
 
-const KEYS := ["cream", "ash", "blk", "brz", "brzb", "brass", "wood", "parch", "velv", "blkc", "musl", "obs", "g.neph", "g.warm", "g.dim", "f.pale", "f.loz", "f.black", "carve", "gilt", "rug", "dark", "g.shade", "woods", "tag0", "tag1", "tag2", "tag3", "tag4"]
+const KEYS := ["cream", "ash", "blk", "brz", "brzb", "brass", "wood", "parch", "velv", "blkc", "musl", "obs", "g.neph", "g.warm", "g.dim", "f.pale", "f.reg", "f.loz", "f.black", "carve", "gilt", "rug", "dark", "g.shade", "woods", "tag0", "tag1", "tag2", "tag3", "tag4"]
 const TAGS := 4511
 const COLS := 56
 const ROWS := 41
@@ -31,9 +31,10 @@ static func materials(mats: Object) -> void:
 static func build(z: Node3D) -> void:
 	var k: Kit = z.get("k")
 	z.set_meta("start", [Vector3(0, 0.1, -1.6), 0.0])
-	k.flat("f.loz", Plan.rect(-2.3, HZ, 2.3, 0), 0.0)
+	# (one grid from wall to wall: slabs of 1.25 by 1, five small tiles by four of the runner's lozenges to each)
+	k.flat("f.loz", Plan.rect(-2.5, HZ, 2.5, 0), 0.0)
 	for s: float in [-1.0, 1.0]:
-		k.flat("f.pale", Plan.rect(s * 2.3, HZ, s * HX, 0), 0.0)
+		k.flat("f.reg", Plan.rect(s * 2.5, HZ, s * HX, 0), 0.0)
 	k.sol_box(-HX - 1, -1, -37.5, HX + 1, 0, 0.5)
 	k.sol_box(-3.6, -1, -52, 3.6, 0, -37)      # (no farther than the wall it ends in: on the other side of that a stair goes down)
 	# the walls: cream stone, frosted windows high up, the door out under the clock
@@ -64,7 +65,7 @@ static func build(z: Node3D) -> void:
 	# the gallery on its bronze posts, all round but the door's side
 	var slab := func(x0: float, z0: float, x1: float, z1: float) -> void:
 		k.sb("ash", x0, GY - 0.34, z0, x1, GY, z1, 0.0)
-		k.flat("f.pale", Plan.rect(x0, z0, x1, z1), GY + 0.006)
+		k.flat("f.reg", Plan.rect(x0, z0, x1, z1), GY + 0.006)
 	slab.call(-HX, HZ, -HX + GD, -3.4)
 	slab.call(HX - GD, HZ, HX, -3.4)
 	slab.call(-HX + GD, HZ, HX - GD, HZ + GD)

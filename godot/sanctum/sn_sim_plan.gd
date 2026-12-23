@@ -324,6 +324,10 @@ func _near_side() -> void:
 	holds(st, "eternian_mulberry_paper_ream_bale", 6, P.call(-22.4, -60.5), out_e)
 	for q: Vector2 in [Vector2(-20.2, -60.6), Vector2(-20.4, -62.2), Vector2(-20.2, -63.7), Vector2(-17.4, -60.6), Vector2(-17.0, -62.2), Vector2(-18.7, -63.2)]:
 		spot(st, P.call(q.x, q.y), yaw_of("petitions", -PI * 0.5), "lobby.w")
+	# ... and whoever makes the giant: at the bench, or behind the screen with a hand in each hand, trying them on the next one
+	var bn := place("near.bench", "garden", "the bench where the giant is made", "petitions", "lobby.w", {"side": "near", "posts": 1})
+	spot(bn, P.call(-16.10, -60.62), yaw_of("petitions", 0.0), "lobby.w")
+	spot(bn, P.call(-9.95, -61.75, 1.6), yaw_of("petitions", -0.30), "side.w")
 	var pr := place("near.porters", "room", "the porters' room", "petitions", "lobby.e", {"side": "near", "acts": ["REST", "SOCIALIZE"]})
 	for q: Array in [[19.55, -62.0, 0.5], [19.55, -62.75, 0.5], [19.6, -63.5, 0.4], [20.6, -61.15, 1.0], [21.75, -61.75, -0.55], [16.6, -61.4, 0.5]]:      # (round the table, and one by himself)
 		spot(pr, P.call(q[0], q[1]), yaw_of("petitions", PI * float(q[2])), "lobby.e")
@@ -862,10 +866,35 @@ func _top() -> void:
 		link("rfk.%d" % c, "rf.%d" % c)
 		link("rfk.%d" % c, "rfc.%d" % ((c + 5) % 6))
 		door("roof", w(c, CORE_X, 39.33, 345.0), wyaw(c, PI), 1.7, 2.9, "core")
-	var r := place("roof.garden", "garden", "the lantern garden", "roof", "rf.2", {"posts": 1})
+	var r := place("roof.garden", "garden", "the lantern garden", "roof", "rf.2", {"posts": 4, "acts": ["SIT", "WORK", "PAIL"]})
 	for i in 6:
-		spot(r, w(i, 6.0, 36.4 if i != 4 else 39.9, 345.0), wyaw(i), "rf.%d" % i)      # (on the prow's side the water is there)
+		if i != Plan.TEA_F:
+			spot(r, w(i, 6.0, 36.4 if i != 4 else 39.9, 345.0), wyaw(i), "rf.%d" % i)      # (on the prow's side the water is there)
 		spot(r, w(i, -4.2, 44.1, 345.0), wyaw(i, PI), "rf.%d" % i)      # before a bed of the tea
+	# their room in the tea: in by the path, round the table on either hand, five cushions
+	var T := Plan.TEA
+	for t: Array in [["rt.a", T.x, 40.6], ["rt.b", T.x, 35.3], ["rt.w", T.x - 1.85, T.y], ["rt.e", T.x + 1.85, T.y]]:
+		node(t[0], w(Plan.TEA_F, t[1], t[2], 345.0))
+	chain(["rf.%d" % Plan.TEA_F, "rt.a", "rt.b", "rt.w"])
+	link("rt.b", "rt.e")
+	link("rt.a", "rfc.%d" % Plan.TEA_F)
+	r["spread"] = [w(Plan.TEA_F, T.x, T.y, 345.0)]
+	for a: float in Plan.TEA_SEATS:
+		var v := Vector2(sin(deg_to_rad(a)), cos(deg_to_rad(a)))
+		var p := w(Plan.TEA_F, T.x + v.x * Plan.TEA_R, T.y + v.y * Plan.TEA_R, 345.09)
+		var to := w(Plan.TEA_F, T.x, T.y, 345.09) - p
+		seat("sn_cushion_seat", p, atan2(to.x, to.z), Vector3(0.8, 0.06, 0.6), "roof.garden", 0.06, "rt.e" if a < 180.0 else "rt.w")
+	# the glass: whoever keeps it stands before one of six of the front row, and looks for what the wind has left on it
+	var ch := place("roof.choir", "garden", "the choir of mirrors", "roof", "rfc.0", {"posts": 1})
+	for j in 6:
+		var a := deg_to_rad(22.5 + 15.0 * j)
+		var o := Vector3(cos(a), 0.0, sin(a))
+		node("rm.%d" % j, at("roof", o * 50.6))
+		spot(ch, at("roof", o * 50.6), yaw_of("roof", atan2(o.x, o.z)), "rm.%d" % j)
+	node("rm.m", at("roof", Vector3(cos(PI / 3.0), 0.0, sin(PI / 3.0)) * 50.2))      # (in by the gap the hedges leave at the corner)
+	node("rm.s", at("roof", Vector3(cos(deg_to_rad(75.0)), 0.0, sin(deg_to_rad(75.0))) * 51.5))      # (behind the steps, where they stand between two mirrors)
+	chain(["rm.0", "rm.1", "rm.2", "rm.m", "rm.3", "rm.s", "rm.4", "rm.5"])
+	link("rm.m", "rfc.0")
 	# the last parapet: whoever has an hour comes up to look out, or to sit in the sun, or to hold his hands over the brazier
 	var pr := place("roof.prow", "yard", "the last parapet", "roof", "rf.4", {"acts": ["SOCIALIZE", "READ", "SIT", "WORK"], "posts": 0})
 	for s: String in ["w", "e"]:
@@ -910,4 +939,5 @@ func _wards() -> void:
 	own.call("home.surgeons2", "the surgeons' rooms", "", 0, 10.5, 105.0, 4)
 	own.call("home.kin", "the families' rooms", "", 4, 10.5, 105.0, 4)
 	own.call("home.gardeners", "the gardeners' room", "fm.corein2", 2, -6.5, 75.0, 8)
-	own.call("home.quiet", "the keepers' room", "", 2, 5.4, 315.0, 6)
+	own.call("home.quiet", "the keepers' room", "", 2, 5.4, 315.0, 4)
+	own.call("home.lantern", "the lanterners' room", "", 2, 10.5, 315.0, 6)

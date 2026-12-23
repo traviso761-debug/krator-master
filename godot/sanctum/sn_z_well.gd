@@ -97,8 +97,9 @@ static func _st(k: Kit, nm: String, stone: String, trim: String, ward: String, x
 	var a := x0 if x0 > -13.9 else -15.73
 	var b := x1 if x1 < 13.9 else 15.73
 	p.quad(ward, Vector3(a, 0, -3.0), Vector3(b, 0, -3.0), Vector3(b, 4.6, -3.0), Vector3(a, 4.6, -3.0), Vector3.BACK)
-	p.quad("ash", Vector3(x0, 0, 0), Vector3(x1, 0, 0), Vector3(b, 0, -3.0), Vector3(a, 0, -3.0), Vector3.UP)
-	p.quad("ashd", Vector3(x0, 4.55, 0), Vector3(x1, 4.55, 0), Vector3(b, 4.55, -3.0), Vector3(a, 4.55, -3.0), Vector3.DOWN)
+	# (the walk's stone begins where the brink's ends, and the ceiling behind the beam: laid under each other they tear)
+	p.quad("ash", Vector3(lerpf(x0, a, 0.25 / 3.0), 0, -0.25), Vector3(lerpf(x1, b, 0.25 / 3.0), 0, -0.25), Vector3(b, 0, -3.0), Vector3(a, 0, -3.0), Vector3.UP)
+	p.quad("ashd", Vector3(lerpf(x0, a, 0.45 / 3.0), 4.55, -0.45), Vector3(lerpf(x1, b, 0.45 / 3.0), 4.55, -0.45), Vector3(b, 4.55, -3.0), Vector3(a, 4.55, -3.0), Vector3.DOWN)
 	p.bx(stone, x0, -0.45, -0.25, x1, 0.0, 0.24, 0.0, "nwe")
 	for z: float in [0.050, 0.098]:      # (openwork: one leans on it to look down, and it must not be all that one sees)
 		p.quad("gr." + trim, Vector3(x0, 0.0, z), Vector3(x1, 0.0, z), Vector3(x1, 0.94, z), Vector3(x0, 0.94, z), Vector3.BACK)
@@ -115,7 +116,7 @@ static func _st(k: Kit, nm: String, stone: String, trim: String, ward: String, x
 		p.bx(stone, x - 0.56, 3.85, -0.45, x + 0.56, 4.12, 0.08, 0.0, "t")
 	if x1 < 13.9 or x0 > -13.9:      # an end that stands open
 		var e := x1 if x1 < 13.9 else x0
-		p.bx(stone, e - 0.6, -0.45, -3.0, e + 0.6, 5.0, 0.3, 0.0, "tb")
+		p.bx(stone, e - 0.6, -0.45, -3.0, e + 0.6, 4.55, 0.3, 0.0, "tb")
 
 
 ## what people have hung out over the square: an awning, a lamp, a cloth to air. Every bay of the four public floors has something, and
@@ -157,7 +158,7 @@ static func _bays(k: Kit) -> void:
 				var a := g.randf()
 				var b := g.randf()
 				var c := g.randf()
-				if a < share:
+				if a < share and not ((j == 0 or j == 6) and n in [2, 3]):      # (a banner hangs on the pier there)
 					k.put("awn%d" % ([0, 0, 0, 2, 2, 1, 3][int(a / share * 6.99)]), f)
 				if b < share * 0.95:
 					k.put("hung", f)
@@ -179,7 +180,7 @@ static func _walls(k: Kit) -> void:
 	for j in 7:
 		ops.append({"s": 2.0 + 4.0 * j, "w": 1.9, "y": 0.6, "h": 3.7, "head": "step", "n": 3, "rise": 0.9, "shut": true, "fill": "dark", "metres": true, "fill_d": 0.95})
 	d.wall("ashd", Vector2(-14, 0), Vector2(14, 0), 1.0, 0.0, 5.0, ops, {"at": Vector2(0, 9), "orders": 1, "od": 0.14, "os": 0.2, "solid": false})
-	d.bx("ash", -14, 4.6, 0.0, 14, 5.0, 0.26, 0.0, "nwe")
+	d.bx("ash", -14, 4.6, 0.0, 14, 4.99, 0.26, 0.0, "nwe")      # (a finger under the floor above it)
 	for j in 7:
 		d.push(Transform3D(Basis.IDENTITY, Vector3(-12.0 + 4.0 * j, 0.6, -0.5)))
 		d.lathe("musl" if j % 3 != 1 else "brzb", PackedVector2Array([Vector2(0.46, 0.0), Vector2(0.44, 0.5), Vector2(0.38, 1.1), Vector2(0.44, 1.5), Vector2(0.22, 1.95), Vector2(0.24, 2.25), Vector2(0.14, 2.55), Vector2(0.0, 2.62)]), 10)
@@ -197,7 +198,7 @@ static func _walls(k: Kit) -> void:
 	# the works: an iron frame, tanks behind it, green gauges
 	var w := k.part("st_wrk", 0.0)
 	w.quad("dark", Vector3(-15.73, 0, -3), Vector3(15.73, 0, -3), Vector3(15.73, 5, -3), Vector3(-15.73, 5, -3), Vector3.BACK)
-	w.bx("ashd", -14, -0.4, -3.0, 14, 0.0, 0.2, 0.0, "nwe")
+	w.bx("ashd", -14, -0.4, -3.0, 14, -0.01, 0.2, 0.0, "nwe")
 	for j in 8:
 		var x := -14.0 + 4.0 * j
 		w.bx("iron", maxf(x - 0.18, -14.0), 0.0, -0.4, minf(x + 0.18, 14.0), 4.6, 0.0, 0.0, "tb")
@@ -298,6 +299,9 @@ static func _arcade(k: Kit, z: Node3D) -> void:
 			var x := -16.8 + 5.6 * j + 2.8
 			if j < 6:
 				k.bx("ash", x - 0.3, FY + 8.3, -AR, x + 0.3, FY + 9.0, -BK - 0.02, 0.0, "tns")
+				for q: Array in [[-AR, 1.0], [-BK, -1.0]]:      # two stones under each end of it: without them it ended in the air
+					for r: Array in [[7.94, 8.31, 0.86], [7.58, 7.95, 0.46]]:
+						k.bx("cream", x - 0.36, FY + float(r[0]), minf(q[0], float(q[0]) + float(q[1]) * float(r[2])), x + 0.36, FY + float(r[1]), maxf(q[0], float(q[0]) + float(q[1]) * float(r[2])), 0.02, "tn" if float(q[1]) > 0.0 else "ts")
 		var axis := i in [1, 4]
 		var bw: Array = []
 		if axis:
@@ -613,7 +617,7 @@ static func _farm(k: Kit) -> void:
 			# not the lamps
 			k.bx("brz", -hw, 3.62, -0.20, hw, 3.72, 0.20, 0.0, "b")
 			for s: float in [-1.0, 1.0]:
-				k.bx("brz", -hw, 3.40, minf(s * 0.185, s * 0.20), hw, 3.62, maxf(s * 0.185, s * 0.20), 0.0, "t")
+				k.bx("brz", -hw, 3.40, minf(s * 0.185, s * 0.20), hw, 3.62, maxf(s * 0.185, s * 0.20), 0.0, "tn" if s > 0.0 else "ts")
 				k.quad("g.baf", Vector3(-hw + 0.02, 3.405, s * 0.184), Vector3(hw - 0.02, 3.405, s * 0.184), Vector3(hw - 0.02, 3.62, s * 0.184), Vector3(-hw + 0.02, 3.62, s * 0.184), Vector3(0, 0, -s))
 				k.bx("brz", minf(s * (hw - 0.015), s * hw), 3.40, -0.185, maxf(s * (hw - 0.015), s * hw), 3.62, 0.185, 0.0, "t")
 			k.quad("g.farm", Vector3(-hw + 0.05, 3.615, -0.15), Vector3(hw - 0.05, 3.615, -0.15), Vector3(hw - 0.05, 3.615, 0.15), Vector3(-hw + 0.05, 3.615, 0.15), Vector3.DOWN)
@@ -662,7 +666,7 @@ static func _walkways(k: Kit) -> void:
 			k.bx(q[2], -14, y - 0.45, -0.3, 14, y - 0.004, 0.24, 0.0, "nwet")
 			k.sol_hull(PackedVector3Array([Vector3(-14, y - 0.5, 0.24), Vector3(14, y - 0.5, 0.24), Vector3(16.3, y - 0.5, -4), Vector3(-16.3, y - 0.5, -4), Vector3(-14, y, 0.24), Vector3(14, y, 0.24), Vector3(16.3, y, -4), Vector3(-16.3, y, -4)]))
 			if not big:
-				k.face(q[2], PackedVector3Array([Vector3(-14, y + 4.55, 0), Vector3(14, y + 4.55, 0), Vector3(15.73, y + 4.55, -3), Vector3(-15.73, y + 4.55, -3)]), Vector3.DOWN)
+				k.face(q[2], PackedVector3Array([Vector3(-14.26, y + 4.55, -0.45), Vector3(14.26, y + 4.55, -0.45), Vector3(15.73, y + 4.55, -3), Vector3(-15.73, y + 4.55, -3)]), Vector3.DOWN)
 				k.bx(q[2], -14, y + 4.12, -0.45, 14, y + 4.55, 0.10, 0.0, "twe")
 				if y > 254.0 and y < 256.0 or y == 105.0:
 					pass

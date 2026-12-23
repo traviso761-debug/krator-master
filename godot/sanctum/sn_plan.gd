@@ -14,6 +14,12 @@ const RK := 66.7                 # the stalk's points
 const YS0 := 75.0                # the solid's underside
 const YS1 := 345.0               # its roof
 const Q := 0.7                   # a valley's radius over a point's
+# the roof's tea room (sn_z_roof.gd _tea_room; the residents sit down in it): the face it is on, its table's middle (x, apothem) in that
+# face's frame, the cushions' distance from it, and where each lies, in degrees from the way in
+const TEA_F := 2
+const TEA := Vector2(6.0, 33.3)
+const TEA_R := 1.02
+const TEA_SEATS := [68.0, 126.0, 180.0, 234.0, 292.0]
 const CLEFT := 8.0               # the seam's width
 const TIERS := [[266.7, 75.0, 195.0, 16.0], [246.7, 195.0, 285.0, 12.0], [226.7, 285.0, 345.0, 12.0]]   # [points' radius, y0, y1, prow]
 const WC := 120.0                # a well's centre from the axis

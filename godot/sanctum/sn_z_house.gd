@@ -24,7 +24,7 @@ const SUN := Vector3(0.0, 0.3827, -0.9239)     # toward the sun, in the room's o
 const FACE_Y := 9.4
 const LIT := [2, 5, 9, 12, 16, 19, 23, 26, 29]   # which of the loggias have somebody in them
 
-const KEYS := ["cream", "ash", "ashd", "cal", "blk", "carve", "gilt", "brz", "brass", "wood", "plas", "dam", "velv", "rug", "musl", "cel", "neph", "alab", "obs", "soil", "moss", "bark", "parch", "iron",
+const KEYS := ["g.bowl", "cream", "ash", "ashd", "cal", "blk", "carve", "gilt", "brz", "brass", "wood", "plas", "dam", "velv", "rug", "musl", "cel", "neph", "alab", "obs", "soil", "moss", "bark", "parch", "iron",
 	"f.loz", "f.pale", "f.black", "l.ginkgo", "l.palm", "l.frond", "l.fern", "l.vine0", "l.vine1", "l.vine4", "l.willow", "g.warm", "g.dim", "g.off", "g.neph", "g.gold", "verd", "mask"]
 
 
@@ -100,10 +100,18 @@ static func _floor(k: Kit, z: Node3D) -> void:
 	var jets: Node3D = Fountains.build_fountains_for_proto([{"pos": [0.0, 0.37, 0.0], "r": 2.15, "sides": 6, "spoutY": 0.82, "jetH": 0.55, "bowlR": 0.60, "bowlY": 0.70}], 60.0)
 	if jets != null:
 		jets.position = Vector3(POOL.x, 0, POOL.y)
+		for g: Node in jets.find_children("WaterPlume*", "GeometryInstance3D", true, false):      # (its water, its rings; the spray is ours: drops)
+			g.get_parent().remove_child(g)
+			g.free()
+		_drops(z, jets, Vector3(0, 0.83, 0), 150, {"up": 2.35, "across": 0.42, "land": -0.14})
+		_drops(z, jets, Vector3(0, 0.695, 0), 200, {"up": 0.0, "across": 0.10, "r0": 0.655, "land": -0.325, "turn": 0.0, "size": 0.006})
 		for g: Node in jets.find_children("*", "GeometryInstance3D", true, false):
 			(g as GeometryInstance3D).layers = z.call("layers")
 			(g as GeometryInstance3D).gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 		z.add_child(jets)
+	k.push(Transform3D(Basis.IDENTITY, Vector3(POOL.x, 0, POOL.y)))
+	k.lathe("water", PackedVector2Array([Vector2(0.011, 0.80), Vector2(0.012, 0.92), Vector2(0.016, 1.00), Vector2(0.010, 1.03), Vector2(0.0, 1.035)]), 8)      # (where the jet is still whole)
+	k.pop()
 	# the rill: black stone, a hand deep, a gilt line at each lip; three slabs across it
 	var z0 := -23.0
 	var z1 := POOL.y - 2.38
@@ -156,7 +164,7 @@ static func _sides(k: Kit, z: Node3D) -> void:
 			for j in TIERS.size():
 				var n := i + 3 * j + (12 if s > 0.0 else 0)
 				var lit: bool = LIT.has(n)
-				var t: Transform3D = at * Transform3D(Basis.IDENTITY, Vector3(0, TIERS[j], 0))
+				var t: Transform3D = at * Transform3D(Basis.IDENTITY, Vector3(0, float(TIERS[j]) + 0.008, 0))      # (over the wall's own sill)
 				k.put(_loggia(k, lit), t)
 				# (the balcony's rails stand on the main kit: a part does not hold parts)
 				for x: float in [-1.2, 1.2]:
@@ -170,6 +178,34 @@ static func _sides(k: Kit, z: Node3D) -> void:
 					k.put(Parts.clump(k, "l.fern", 0.9, 0.8, 9, n % 3), t * Transform3D(Basis.IDENTITY, Vector3(1.7 - 3.4 * (n % 4) / 3.0, 0.02, 0.36)))
 
 
+## drops from a spout or a lip (shaders/sn_drops.gdshader), n of them in the air at a time; `at` in the parent's axes
+static func _drops(z: Node3D, to: Node3D, at: Vector3, n: int, o: Dictionary) -> void:
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_custom_data = true
+	mm.mesh = QuadMesh.new()
+	mm.instance_count = n
+	var g := RandomNumberGenerator.new()
+	g.seed = 3301 + n
+	var lip := float(o.get("turn", 1.0)) < 0.5
+	for i in n:
+		mm.set_instance_transform(i, Transform3D.IDENTITY)
+		mm.set_instance_custom_data(i, Color(g.randf(), (floorf(g.randf() * 26.0) + g.randf_range(-0.06, 0.06)) / 26.0 if lip else g.randf(), g.randf(), g.randf_range(0.15, 1.0)))
+	mm.custom_aabb = AABB(Vector3(-1.2, -0.8, -1.2), Vector3(2.4, 1.8, 2.4))
+	var m := ShaderMaterial.new()
+	m.shader = load("res://sanctum/shaders/sn_drops.gdshader")
+	for q: String in o:
+		m.set_shader_parameter(q, o[q])
+	var mi := MultiMeshInstance3D.new()
+	mi.name = "Drops"
+	mi.multimesh = mm
+	mi.material_override = m
+	mi.position = at
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.visibility_range_end = 45.0
+	to.add_child(mi)
+
+
 ## a loggia 4.4 by 3.7, 2.3 deep, with a balcony; its foot's middle at the origin, +z the room
 static func _loggia(k: Kit, lit: bool) -> String:
 	var name := "loggia_%d" % int(lit)
@@ -177,7 +213,7 @@ static func _loggia(k: Kit, lit: bool) -> String:
 		return name
 	var p: Kit = k.part(name, 0.0)
 	var x := 2.42
-	p.quad("cal", Vector3(-x, 0.0, -2.3), Vector3(x, 0.0, -2.3), Vector3(x, 0.0, 0.1), Vector3(-x, 0.0, 0.1), Vector3.UP)
+	p.quad("cal", Vector3(-x, 0.0, -2.3), Vector3(x, 0.0, -2.3), Vector3(x, 0.0, -0.1), Vector3(-x, 0.0, -0.1), Vector3.UP)
 	p.quad("wood", Vector3(-x, 3.72, -2.3), Vector3(x, 3.72, -2.3), Vector3(x, 3.72, -0.2), Vector3(-x, 3.72, -0.2), Vector3.DOWN)
 	for s: float in [-1.0, 1.0]:
 		p.quad("plas", Vector3(s * x, 0, -2.3), Vector3(s * x, 0, -0.3), Vector3(s * x, 3.72, -0.3), Vector3(s * x, 3.72, -2.3), Vector3(-s, 0, 0))
@@ -483,7 +519,7 @@ static func _doors(k: Kit, z: Node3D) -> void:
 		k.sol_hull(PackedVector3Array([Vector3(a.x, -0.4, a.y), Vector3(b.x, -0.4, b.y), Vector3(c.x + s * 0.6, -0.4, c.y), Vector3(d.x + s * 0.6, -0.4, d.y), Vector3(a.x, 0, a.y), Vector3(b.x, 0, b.y), Vector3(c.x + s * 0.6, 0, c.y), Vector3(d.x + s * 0.6, 0, d.y)]))
 		z.call("bronze", "Suite_" + str(q[0]), t * Transform3D(Basis.IDENTITY, Vector3(0, 0, 0.14)), 2.4, 4.4, {"near": 3.0, "speed": 0.7})
 		z.call("omni", Vector3(s * (W + 1.6), 3.6, SUITE_Z), Color(1.0, 0.70, 0.40), 0.9, 4.5, {"att": 1.0, "fog": 0.2})
-		k.put(Parts.bowl(k, 0.9, 0.24, "g.warm"), k.at(Vector3(s * (W + 1.6), 4.4, SUITE_Z)))
+		k.put(Parts.bowl(k, 0.9, 0.24), k.at(Vector3(s * (W + 1.6), 4.4, SUITE_Z)))
 		z.call("prop", "eternian_court_alabaster_lamp", Vector3(s * 10.2, 0, SUITE_Z + 1.95 - 0.0), 0.0)
 	z.call("prop", "et_court_anker_horologium", Vector3(-9.9, 0, -23.2), 0.0)
 	z.call("prop", "eternian_court_ancestor_niche", Vector3(9.9, 0, -23.35), 0.0)

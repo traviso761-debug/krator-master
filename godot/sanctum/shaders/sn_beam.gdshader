@@ -6,6 +6,7 @@ uniform float k = 1.0;
 uniform vec3 col = vec3(1.0, 0.91, 0.74);
 uniform float dens = 0.055;
 uniform float scale = 0.22;
+uniform float rise = 0.0;      // metres over which a shaft comes up out of what throws it (its v counts them; 0: a cut end, as at a window)
 varying vec3 wp;
 
 float h3(vec3 p) { p = fract(p * vec3(0.1031, 0.1030, 0.0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }
@@ -20,5 +21,6 @@ void fragment() {
 	vec3 q = wp * scale + vec3(0.11, -0.05, 0.07) * TIME;
 	float n = vn(q) * 0.6 + vn(q * 2.7 + 4.0) * 0.4;
 	float near = smoothstep(1.5, 9.0, -VERTEX.z);
-	ALBEDO = col * k * dens * f * f * (0.45 + 1.1 * n) * near;
+	float up = rise > 0.0 ? smoothstep(0.0, rise, -UV.y) : 1.0;
+	ALBEDO = col * k * dens * f * f * (0.45 + 1.1 * n) * near * up;
 }

@@ -40,6 +40,7 @@ const SPEC := {
 	"brzb": {"lib": "metal.bronze.black.inlaid", "tile": 1.2, "metal": 0.9, "rough_mul": 0.8, "rough_add": 0.06, "nscale": 0.38, "macro_k": 0.2},
 	"verd": {"lib": "metal.bronze.verdigris", "tile": 2.0, "metal": 0.35, "macro_k": 0.25, "nscale": 0.12, "calm": 0.72},
 	"scale": {"lib": "metal.bronze.leafscale", "tile": 1.6, "metal": 0.9, "macro_k": 0.4},
+	"brass.r": {"lib": "metal.brass.burnished", "tile": 1.4, "metal": 1.0, "rough_mul": 0.75, "rough_add": 0.07, "rough_min": 0.40, "nscale": 0.10, "macro_k": 0.25, "calm": 0.55},      # (a rail: under the light of the whole well a smoother one was a white line round every gallery)
 	"brass": {"lib": "metal.brass.burnished", "tile": 1.4, "metal": 1.0, "rough_mul": 0.75, "rough_add": 0.07, "nscale": 0.10, "macro_k": 0.25, "calm": 0.55},
 	"gilt": {"lib": "metal.gilt.leaf", "tile": 1.4, "metal": 1.0, "rough_mul": 0.8, "rough_add": 0.04, "nscale": 0.35, "macro_k": 0.2},
 	"iron": {"lib": "metal.pewter", "tile": 1.6, "metal": 0.9, "tint": "6a7076", "macro_k": 0.4},
@@ -76,9 +77,10 @@ const SPEC := {
 	"f.ring": {"s": "sn_floor", "lib": "stone.marble.calacatta", "lib2": "stone.nephrite", "tile": 2.6, "slab": Vector2(1.6, 1.6), "pat": 2, "p0": 3.0, "p1": 0.7, "rough_mul": 0.5, "vary": 0.12, "calm": 0.45, "sat": 0.75},
 	"f.court": {"s": "sn_floor", "lib": "stone.travertine", "lib2": "stone.flag.basalt", "tile": 2.4, "slab": Vector2(1.8, 1.2), "pat": 2, "p0": 7.0, "p1": 1.2, "rough_mul": 1.0, "rough_add": 0.1, "vary": 0.16, "joint": 0.02, "joint_metal": 0.0, "joint_col": Vector3(0.05, 0.05, 0.045)},
 	"f.flag": {"s": "sn_floor", "lib": "stone.flag.basalt", "lib2": "stone.travertine", "tile": 2.4, "slab": Vector2(1.5, 1.0), "rough_mul": 0.8, "vary": 0.25, "joint": 0.018, "joint_metal": 0.0, "joint_col": Vector3(0.02, 0.02, 0.02)},
-	"f.loz": {"s": "sn_floor", "lib": "stone.marble.calacatta", "lib2": "stone.nephrite", "tile": 2.6, "slab": Vector2(1.2, 1.2), "pat": 5, "p0": 4.0, "p1": 0.25, "rough_mul": 0.45, "vary": 0.1, "sat": 0.45, "calm": 0.45},
+	"f.reg": {"s": "sn_floor", "lib": "stone.marble.calacatta", "lib2": "stone.marble.black", "tile": 2.6, "slab": Vector2(1.25, 1.0), "rough_mul": 0.5, "vary": 0.1, "sat": 0.45, "calm": 0.45},
+	"f.loz": {"s": "sn_floor", "lib": "stone.marble.calacatta", "lib2": "stone.nephrite", "tile": 2.6, "slab": Vector2(1.25, 1.0), "pat": 5, "p0": 4.0, "p1": 0.25, "rough_mul": 0.45, "vary": 0.1, "sat": 0.45, "calm": 0.45},
 	"f.blkloz": {"s": "sn_floor", "lib": "stone.marble.black", "lib2": "stone.alabaster", "tile": 2.6, "slab": Vector2(1.5, 1.5), "pat": 5, "p0": 6.0, "p1": 0.3, "rough_mul": 0.36, "vary": 0.25},
-	"f.cer": {"s": "sn_floor", "lib": "cyber.ceramic.surgical", "lib2": "metal.ancient.white.macro", "tile": 2.0, "slab": Vector2(1.2, 1.2), "pat": 2, "p0": 3.0, "p1": 0.15, "rough_mul": 0.5, "vary": 0.05, "joint": 0.008, "joint_col": Vector3(0.3, 0.32, 0.33)},
+	"f.cer": {"s": "sn_floor", "lib": "cyber.ceramic.surgical", "tile": 2.0, "slab": Vector2(1.2, 1.2), "rough_mul": 0.5, "vary": 0.05, "calm": 0.92, "joint": 0.008, "joint_col": Vector3(0.3, 0.32, 0.33)},
 	# what grows (cards), and what it grows on
 	"bark": {"lib": "bark.bark015", "tile": 0.9, "tint": "b8a894", "macro_k": 0.3},
 	"l.ginkgo": {"s": "sn_leaf", "lib": "card.ginkgo", "tint": "e9f0c0", "back": 0.7, "sway": 0.02},
@@ -98,6 +100,8 @@ const SPEC := {
 	"g.lamp": {"s": "sn_glow", "lib": "stone.alabaster", "glow": Vector3(1.0, 0.58, 0.26), "energy": 5.0, "tile": 0.7, "flick": 1.0, "lit": 1.0},
 	"g.dim": {"s": "sn_glow", "lib": "stone.alabaster", "glow": Vector3(1.0, 0.60, 0.30), "energy": 0.55, "tile": 0.9, "lit": 1.0},
 	"g.neph": {"s": "sn_glow", "lib": "stone.nephrite", "glow": Vector3(0.42, 1.0, 0.60), "energy": 2.4, "tile": 0.6, "lit": 1.0},
+	"g.bowl": {"s": "sn_glow", "lib": "stone.alabaster", "glow": Vector3(1.0, 0.74, 0.46), "energy": 1.05, "tile": 0.8, "rim": 0.55, "lit": 1.0},      # a bowl of alabaster with a lamp in it: stone first, light second
+	"g.cloth": {"s": "sn_glow", "lib": "cloth.cotton.muslin", "glow": Vector3(1.0, 0.76, 0.48), "energy": 0.95, "tile": 0.6, "rim": 0.45, "lit": 1.0},      # and a shade of cloth
 	"g.shade": {"s": "sn_glow", "lib": "stone.nephrite", "glow": Vector3(0.34, 0.86, 0.50), "energy": 0.32, "tile": 0.4, "lit": 1.0},      # a desk lamp's shade: seen from above it is stone with a light in it
 	"g.cyan": {"s": "sn_glow", "lib": "glass.frosted", "glow": Vector3(0.10, 0.80, 0.95), "energy": 3.6, "tile": 1.0, "rim": 0.9, "lit": 1.0},
 	"g.day": {"s": "sn_glow", "lib": "glass.frosted", "glow": Vector3(0.80, 0.90, 1.0), "energy": 4.0, "tile": 2.0, "rim": 0.85, "lit": 1.0},

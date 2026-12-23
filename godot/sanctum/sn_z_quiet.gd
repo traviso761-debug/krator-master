@@ -24,7 +24,7 @@ const NB := 6
 const WH := 4.5                  # the corridor's walls, and its crown
 const DN := Vector2(-0.5, -0.8660254)      # through the last door, toward the well
 
-const KEYS := ["ash", "ashd", "blk", "bas", "brz", "brzb", "brass", "gilt", "verd", "obs", "mask", "musl", "dam", "velv", "blkc", "plas", "wood", "cel", "cal", "parch", "rug", "neph", "quilt", "felt", "carpet", "silk", "silk.wet", "parch.o", "parch.d", "w.sleep", "hd.w",
+const KEYS := ["g.cloth", "ash", "ashd", "blk", "bas", "brz", "brzb", "brass", "gilt", "verd", "obs", "mask", "musl", "dam", "velv", "blkc", "plas", "wood", "cel", "cal", "parch", "rug", "neph", "quilt", "felt", "carpet", "silk", "silk.wet", "parch.o", "parch.d", "w.sleep", "hd.w",
 	"f.black", "g.warm", "g.lamp", "g.dim", "g.neph", "g.white", "g.off", "glass"]
 
 
@@ -33,7 +33,7 @@ static func materials(mats: Object) -> void:
 	mats.call("add", "felt", {"lib": "cloth.velvet", "tile": 1.6, "tint": "8d9896", "gain": 1.2, "sat": 0.12, "rough_add": 0.2})
 	mats.call("add", "carpet", {"lib": "cloth.damask.maze", "tile": 2.4, "tint": "a7adab", "sat": 0.2, "rough_add": 0.25})
 	mats.call("add", "silk", {"lib": "cloth.cotton.muslin", "tile": 0.8, "tint": "f2f0ea", "gain": 2.4, "sat": 0.0, "rough_add": 0.1, "nscale": 0.5})
-	mats.call("add", "silk.wet", {"lib": "cloth.cotton.muslin", "tile": 0.8, "tint": "55616b", "gain": 1.5, "sat": 0.0, "rough_mul": 0.40, "nscale": 0.35, "spec": 0.7})      # (white, it was milk on the water)
+	mats.call("add", "silk.wet", {"lib": "cloth.cotton.muslin", "tile": 0.8, "tint": "3a434b", "gain": 1.0, "sat": 0.0, "rough_mul": 0.62, "nscale": 0.30, "spec": 0.35})      # (white, it was milk on the water)
 	mats.call("add", "parch.o", {"lib": "paper.parchment", "tile": 0.9, "tint": "bda679"})      # (thirty years in one place)
 	mats.call("add", "parch.d", {"lib": "paper.parchment", "tile": 0.9, "tint": "5c513b"})      # (between them: the dark of a stack of paper)
 	var w := ShaderMaterial.new()
@@ -297,7 +297,7 @@ static func _sleeper(k: Kit, z: Node3D, at: Vector3) -> void:
 	# two hands, open, as they were left
 	for s: float in [-1.0, 1.0]:
 		# (they are of the Refuge's make, jointed at the wrist; the wrist lies lower than the palm, and the water has the arm)
-		k.push(Transform3D(Basis(Vector3.UP, PI + s * 0.16) * Basis(Vector3(1, 0, 0), 0.34) * Basis(Vector3(0, 0, 1), s * 0.12), Vector3(s * 0.285, LEVEL - 0.010, 0.10 - 0.05 * s)))
+		k.push(Transform3D(Basis(Vector3.UP, PI + s * 0.16) * Basis(Vector3(1, 0, 0), 0.40) * Basis(Vector3(0, 0, 1), s * 0.12), Vector3(s * 0.285, LEVEL - 0.016, 0.10 - 0.05 * s)))
 		Refuge._hand(k, -s, "hd.w", "hd.w")
 		k.pop()
 	# the frame over it: four posts, a rail, a lamp drawn down over the face, three lines from the vessel, one of which drips
@@ -438,7 +438,7 @@ static func _proxy(k: Kit, z: Node3D) -> void:
 		var d := Vector2(cos(PI / 6.0 + j * PI / 3.0), sin(PI / 6.0 + j * PI / 3.0)) * 3.6
 		var s := Vector2(-d.y, d.x).normalized() * 0.09
 		k.prism("wood", PackedVector2Array([M + d + s, M + d - s, M - d - s, M - d + s]), MH + 0.22, MH + 0.40, {"bot": true, "top": false})
-	k.put(Parts.drum(k, 1.1, 0.34, "g.warm"), k.at(Vector3(M.x, MH + 0.40, M.y)))
+	k.put(Parts.drum(k, 1.1, 0.34), k.at(Vector3(M.x, MH + 0.40, M.y)))
 	# j = 0: the desk, where the Heir's hand has been written for forty years
 	var F := func(j: int, out: float, x: float, y := 0.0, turn := 0.0) -> Transform3D:
 		var a := deg_to_rad(30.0 + 60.0 * j)
@@ -571,9 +571,10 @@ static func _way(k: Kit, z: Node3D) -> void:
 		var n := maxi(1, int(roundf(L / 1.15)))
 		for j in n:
 			k.put(quilt(k, "quilt", 1.02, 3.3, 4, 14), Transform3D(Basis(Vector3.UP, -s * PI * 0.5), Vector3(s * (w - 0.01), 0.55, z0 - L * (j + 0.5) / n)))
-		k.put(_post_pier(k), Transform3D(Basis(Vector3.UP, -s * PI * 0.5), Vector3(s * w, 0, -0.5)))
+		# (a bay brings its pier on its left: the right-hand wall wants one more at the far end, the left-hand one at the near)
+		k.put(_post_pier(k), Transform3D(Basis(Vector3.UP, -s * PI * 0.5), Vector3(s * w, 0, -0.5 - (BAY * NB if s > 0.0 else 0.0))))
 		k.sweep("ashd", PackedVector2Array([Vector2(s * w, 0), Vector2(s * w, e)]), Kit.prof_coffer(3, 0.45, 0.30), WH, {"at": Vector2(0, -18)})
-		k.sweep("verd", PackedVector2Array([Vector2(s * (w - 0.42), 0), Vector2(s * (w - 0.42), e)]), PackedVector2Array([Vector2(-0.01, 0), Vector2(0.03, 0), Vector2(0.03, 0.035), Vector2(-0.01, 0.035)]), WH + 0.262, {"at": Vector2(0, -18)})
+		k.sweep("verd", PackedVector2Array([Vector2(s * (w - 0.42), 0), Vector2(s * (w - 0.42), e)]), PackedVector2Array([Vector2(-0.01, 0), Vector2(0.040, 0), Vector2(0.040, 0.035), Vector2(-0.01, 0.035)]), WH + 0.262, {"at": Vector2(0, -18)})
 	# the crown: a slot of the same morning, crossed by the ribs
 	k.flat("felt", PackedVector2Array([Vector2(-0.9, 0), Vector2(0.9, 0), Vector2(0.9, -35.7), Vector2(-0.9, -36.7)]), WH + 0.90, false)
 	k.flat("g.dawn", PackedVector2Array([Vector2(-0.20, 0), Vector2(0.20, 0), Vector2(0.20, -35.7), Vector2(-0.20, -36.2)]), WH + 0.88, false)
@@ -600,7 +601,7 @@ static func _way(k: Kit, z: Node3D) -> void:
 		q.pop()
 	z.call("door", "Inward", k.at(D, PI / 6.0), 2.2, 3.0, func(q: Kit) -> void: half.call(q, -1.0), func(q: Kit) -> void: half.call(q, 1.0),
 		{"near": 2.6, "when": func() -> bool: return bool(host.call("has", "proxy")) or bool(past.call())})
-	k.quad("blk", Vector3(D.x, 0.004, D.z) + Vector3(-1.1 * 0.866 + 0.25, 0, 1.1 * 0.5 + 0.433), Vector3(D.x, 0.004, D.z) + Vector3(1.1 * 0.866 + 0.25, 0, -1.1 * 0.5 + 0.433), Vector3(D.x, 0.004, D.z) + Vector3(1.1 * 0.866 - 0.25, 0, -1.1 * 0.5 - 0.433), Vector3(D.x, 0.004, D.z) + Vector3(-1.1 * 0.866 - 0.25, 0, 1.1 * 0.5 - 0.433), Vector3.UP)
+	k.quad("blk", Vector3(D.x, 0.001, D.z) + Vector3(-1.1 * 0.866 + 0.25, 0, 1.1 * 0.5 + 0.433), Vector3(D.x, 0.001, D.z) + Vector3(1.1 * 0.866 + 0.25, 0, -1.1 * 0.5 + 0.433), Vector3(D.x, 0.001, D.z) + Vector3(1.1 * 0.866 - 0.25, 0, -1.1 * 0.5 - 0.433), Vector3(D.x, 0.001, D.z) + Vector3(-1.1 * 0.866 - 0.25, 0, 1.1 * 0.5 - 0.433), Vector3.UP)
 	var din := D - Vector3(DN.x, 0, DN.y) * 0.9
 	z.call("use", din + Vector3(0, 1.3, 0), "Push", func(_c: Dictionary) -> bool:
 		if host.call("has", "proxy"):
@@ -635,7 +636,7 @@ static func _bay(k: Kit) -> String:
 	quilt(k, "quilt", 0.80, 3.3, 4, 14)
 	var p := k.part("qbay", 0.0)
 	p.wall("ashd", Vector2(-2.5, 0), Vector2(2.5, 0), 0.8, 0.0, WH, [{"s": 2.5, "w": 1.9, "y": 0.0, "h": 3.1, "shut": true, "nosill": true, "fill": "brzb", "fill_d": 0.58, "metres": true}], {"at": Vector2(0, 5), "orders": 3, "od": 0.10, "os": 0.10, "revkey": "ashd", "sillkey": "blk", "solid": false})
-	p.quad("blk", Vector3(-1.30, 0.0, 0.01), Vector3(1.30, 0.0, 0.01), Vector3(1.30, 0.0, -0.62), Vector3(-1.30, 0.0, -0.62), Vector3.UP)      # (the floor goes in under the door)
+	p.quad("blk", Vector3(-1.30, 0.0, 0.0), Vector3(1.30, 0.0, 0.0), Vector3(1.30, 0.0, -0.62), Vector3(-1.30, 0.0, -0.62), Vector3.UP)      # (the floor goes in under the door)
 	p.bx("brass", -0.95, 0.0, -0.56, 0.95, 0.012, -0.50, 0.0, "b")
 	for s: float in [-1.0, 1.0]:
 		var q := Kit.new()

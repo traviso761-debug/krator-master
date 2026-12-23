@@ -200,6 +200,17 @@ static func _front(k: Kit, z: Node3D) -> void:
 	k.prism("gilt", Kit.cruci(9.1, 7.1, 3, 0.8, Vector2(0, ZF - 8.0)), TOP + 3.0, TOP + 3.12, {"bot": true})
 	# (its own plinth sunk in this one: twenty metres from the chin to the crown)
 	z.call("figure", "res://data/statues/eternian/et_head_colossus_crowned_gold.glb", Vector3(0, TOP + 3.4 - 7.0, ZF - 8.0), 0.0, 27.1, {"body": "gold.plate", "round": 5})
+	# ... and it wears the State's collar: without one it was a head somebody had put down there
+	var hc := Vector2(0, ZF - 8.0)
+	k.prism("pale", Kit.cruci(7.2, 5.6, 3, 0.7, hc), TOP + 3.4, TOP + 4.5, {})
+	k.push(Transform3D(Basis.from_scale(Vector3(1.0, 1.0, 0.80)), Vector3(hc.x, TOP + 4.5, hc.y)))
+	for j in 4:      # four rows of it, falling away from the neck
+		var r0 := 6.65 - 0.72 * j
+		var y0 := 0.46 * j
+		k.lathe(["obs", "verd", "blk", "verd"][j], PackedVector2Array([Vector2(r0, y0), Vector2(r0 - 0.10, y0 + 0.22), Vector2(r0 - 0.72, y0 + 0.52)]), 48)
+		k.lathe("gilt", PackedVector2Array([Vector2(r0 + 0.02, y0 - 0.02), Vector2(r0 + 0.10, y0 + 0.05), Vector2(r0 + 0.02, y0 + 0.13), Vector2(r0 - 0.08, y0 + 0.13)]), 48)
+	k.lathe("gilt", PackedVector2Array([Vector2(3.86, 1.80), Vector2(3.98, 1.92), Vector2(3.92, 2.12), Vector2(3.60, 2.20)]), 48)
+	k.pop()
 	# the State's cloth, either side
 	for s: float in [-1.0, 1.0]:
 		k.push(Transform3D(Basis.IDENTITY, Vector3(s * 21.0, TOP - 3.4, ZF + 3.02)))
@@ -263,11 +274,11 @@ static func _bay(k: Kit, v: int) -> String:
 static func _passage(k: Kit, z: Node3D) -> void:
 	var L := ZF - ZI
 	var pw := (L - RIB * RW) / (RIB - 1)
-	k.flat("f.pass", Plan.rect(-7.6, ZI - 0.4, 7.6, ZF + 0.2), 0.0)
+	k.flat("f.pass", Plan.rect(-7.6, 34.6 * 0.8660254, 7.6, ZF), 0.0)      # (from where the atrium's floor ends to where the portico's begins)
 	k.sol_box(-9.0, -1.2, ZI - 0.6, 9.0, 0.0, ZP)
 	for i in RIB:
 		var z0 := ZI + (pw + RW) * i
-		hoop(k, "ash", R - 0.95, R + 0.1, z0, z0 + RW, true, true, false)
+		hoop(k, "ash", R - 0.95, R + 0.1, z0 + (0.06 if i == 0 else 0.0), z0 + RW - (0.06 if i == RIB - 1 else 0.0), true, true, false)      # (the first and the last stand a hand back from the walls they come out of, not in their planes)
 		hoop(k, "gilt", R - 1.02, R - 0.95, z0 + RW * 0.5 - 0.10, z0 + RW * 0.5 + 0.10, true, true, false)
 		for s: float in [-1.0, 1.0]:      # its foot
 			var x := s * absf(hx(R - 0.95, 5).x)

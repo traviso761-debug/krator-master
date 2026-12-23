@@ -29,13 +29,14 @@ const MANTLE := [[1.195, 1.285, 1.110, 0.256, 0.150, 0.150], [1.135, 1.238, 1.02
 ## the hood by its height: half width, how far back, how far before its edge comes. A head is in it, and the cloth is more than the head
 ## needs: it lies in a fold on the nape and has a peak to it, behind
 const HOOD := [[-0.056, 0.134, 0.128, 0.052], [-0.024, 0.114, 0.126, 0.078], [0.012, 0.104, 0.134, 0.094], [0.060, 0.104, 0.138, 0.100], [0.115, 0.110, 0.140, 0.102], [0.165, 0.113, 0.146, 0.104],
-	[0.205, 0.108, 0.148, 0.103], [0.236, 0.094, 0.142, 0.098], [0.260, 0.074, 0.128, 0.088], [0.276, 0.051, 0.108, 0.072], [0.286, 0.027, 0.085, 0.050], [0.290, 0.004, 0.062, 0.010]]
+	[0.205, 0.108, 0.148, 0.103], [0.236, 0.094, 0.142, 0.098], [0.260, 0.074, 0.128, 0.088], [0.276, 0.051, 0.108, 0.072], [0.286, 0.029, 0.086, 0.052], [0.2905, 0.012, 0.068, 0.030], [0.2925, 0.0, 0.056, 0.014]]
 const DROP := {"stand": 0.0, "sit": 0.43, "kneel": 0.76}
 const HANDS := {"stand": Vector3(0.0, 1.050, 0.222), "sit": Vector3(0.0, 1.005, 0.285), "kneel": Vector3(0.0, 1.150, 0.240)}
 const LAP := {"stand": [[0.82, 0.076, 0.206], [0.56, 0.084, 0.252]], "sit": [[0.962, 0.076, 0.250], [0.890, 0.084, 0.455]], "kneel": [[0.968, 0.076, 0.226], [0.862, 0.084, 0.306]]}
 const TILT := {"stand": 0.05, "sit": 0.24, "kneel": 0.55}
 
 var k: Kit = Kit.new()
+var tilt := 0.0
 var ao := {}                 # key -> PackedFloat32Array
 
 
@@ -116,7 +117,8 @@ func _build(kind: String, pose: String, v: int, lod: int) -> void:
 		k.pop()
 	_mantle(f, trim, hi, ph, p2)
 	_worn(f, trim, hi)
-	var head := Transform3D(Basis(Vector3.RIGHT, TILT[pose]), Vector3(0, 1.53, 0.0))
+	tilt = TILT[pose]
+	var head := Transform3D(Basis(Vector3.RIGHT, tilt), Vector3(0, 1.53, 0.0))
 	k.push(head)
 	_hood(f, trim, hi)
 	k.pop()
@@ -135,21 +137,31 @@ static func _fold(a: float, m: float, p1: float, p2: float) -> float:
 func _sleeves(f: Array, trim: String, hands: Vector3, hi: bool) -> void:
 	for s: float in [-1.0, 1.0]:
 		var over := s > 0.0
-		var end := hands + (Vector3(-0.050, 0.004, 0.012) if over else Vector3(0.030, -0.004, -0.022))
-		var arm := Kit.bend(PackedVector3Array([Vector3(s * 0.160, 1.330, -0.010), Vector3(s * 0.240, 1.078, 0.006), end]), 0.09, 3 if hi else 1)
+		var way := PackedVector3Array([Vector3(s * 0.160, 1.330, -0.010), Vector3(s * 0.240, 1.078, 0.006), hands + Vector3(-0.050, 0.004, 0.012)])
+		if not over:      # (this one goes in at the other's mouth: a turn at the wrist)
+			way = PackedVector3Array([Vector3(s * 0.160, 1.330, -0.010), Vector3(s * 0.240, 1.078, 0.012), hands + Vector3(-0.112, 0.004, -0.020), hands + Vector3(0.045, 0.004, -0.064)])
+		var arm := Kit.bend(way, 0.12, 5 if hi else 1)
 		var m := arm.size()
-		var seg := 14 if hi else 6
+		var seg := 16 if hi else 6
 		var rows: Array = []
 		var lit := PackedFloat32Array()
 		var last := []
+		var tan: Array[Vector3] = []
+		var top: Array[Vector3] = []
+		for q in m:
+			tan.append((arm[mini(q + 1, m - 1)] - arm[maxi(q - 1, 0)]).normalized())
+			top.append(Vector3.UP)
+		for q in range(m - 1, -1, -1):
+			var ref: Vector3 = Vector3.UP if q == m - 1 else top[q + 1]
+			top[q] = (ref - tan[q] * ref.dot(tan[q])).normalized()
 		for j in m + 2:
 			var q := mini(j, m - 1)
 			var t := float(q) / (m - 1)
-			var T := ((arm[mini(q + 1, m - 1)] - arm[maxi(q - 1, 0)]) as Vector3).normalized()
-			var sd := T.cross(Vector3.UP).normalized()
-			var u := sd.cross(T).normalized()
-			var r := lerpf(0.046, 0.074, smoothstep(0.15, 0.62, t)) * (1.0 if over or t < 0.6 else 0.90)
-			var hang := (0.150 if over else 0.118) * smoothstep(0.52, 1.0, t)
+			var T := tan[q]
+			var u := top[q]
+			var sd := T.cross(u).normalized()
+			var r := lerpf(0.050, 0.074, smoothstep(0.15, 0.62, t)) * (1.0 if over else lerpf(1.0, 0.76, smoothstep(0.55, 0.95, t)))
+			var hang := (0.150 if over else 0.012) * smoothstep(0.52, 1.0, t)
 			var c := arm[q]
 			var shut := 1.0
 			if j == m:          # turned in at the cuff, and away into the dark
@@ -163,12 +175,12 @@ func _sleeves(f: Array, trim: String, hands: Vector3, hi: bool) -> void:
 				var a := TAU * (i % seg) / seg
 				var y := sin(a) * r if sin(a) > 0.0 else sin(a) * (r + hang)
 				row.append(c + (sd * cos(a) * r * (1.0 - 0.30 * smoothstep(0.0, 1.0, -sin(a)) * smoothstep(0.5, 1.0, t)) + u * y) * shut)
-				lit.append((1.0 - 0.50 * smoothstep(0.0, -1.0, sin(a))) * (1.0 if j < m else (0.45 if j == m else 0.05)))
+				lit.append((1.0 - 0.50 * smoothstep(0.0, -1.0, sin(a)) * smoothstep(0.25, 0.6, t)) * lerpf(0.40, 1.0, smoothstep(0.05, 0.30, t)) * (1.0 if j < m else (0.45 if j == m else 0.05)))
 			rows.append(row)
 			if j < m:
 				last = [row, T]
 		_sheet(f[0], rows, lit, true, -1.0)
-		if trim != "" and hi:      # an edge of it in metal thread
+		if trim != "" and hi and over:      # an edge of it in metal thread
 			var a0: PackedVector3Array = last[0]
 			var T0: Vector3 = last[1]
 			var o := PackedVector3Array()
@@ -186,12 +198,22 @@ func _sleeves(f: Array, trim: String, hands: Vector3, hi: bool) -> void:
 func _stole(f: Array, trim: String, lap: Array, hi: bool) -> void:
 	for s: float in [-1.0, 1.0]:
 		var pts: Array = []
-		for q: Array in [[1.462, 0.070, 0.112], [1.42, 0.074, 0.138], [1.37, 0.080, 0.164], [1.31, 0.083, 0.190], [1.245, 0.082, 0.205], [1.18, 0.078, 0.180], [1.09, 0.073, 0.166], [1.0, 0.070, 0.160]] + lap:
-			pts.append(PackedVector3Array([Vector3(s * (float(q[1]) + 0.038), q[0], float(q[2]) - 0.012), Vector3(s * float(q[1]), q[0], q[2]), Vector3(s * (float(q[1]) - 0.038), q[0], float(q[2]) + 0.004)]))
 		var lit := PackedFloat32Array()
-		for j in pts.size():
-			for i in 3:
-				lit.append([0.7, 1.0, 1.0, 1.0, 1.0, 0.75, 0.5, 0.55, 0.9, 1.0][j])
+		# height, how far from the middle, how far before, and the light there
+		var way: Array = [[1.545, 0.058, 0.040, 0.3], [1.508, 0.063, 0.094, 0.5], [1.462, 0.070, 0.117, 0.8], [1.42, 0.074, 0.140, 1.0], [1.37, 0.080, 0.166, 1.0], [1.31, 0.083, 0.191, 1.0], [1.245, 0.082, 0.204, 1.0], [1.18, 0.078, 0.184, 0.7],
+			[1.09, 0.073, 0.168, 0.5], [1.0, 0.070, 0.162, 0.55], lap[0] + [0.9], lap[1] + [1.0]]
+		var fine := 3 if hi else 1
+		for j in way.size():
+			for e in (fine if j < way.size() - 1 else 1):
+				var w := float(e) / fine
+				var a: Array = way[j]
+				var b: Array = way[mini(j + 1, way.size() - 1)]
+				var a0: Array = way[maxi(j - 1, 0)]
+				var b1: Array = way[mini(j + 2, way.size() - 1)]
+				var q := Vector3(a[1], a[0], a[2]).cubic_interpolate(Vector3(b[1], b[0], b[2]), Vector3(a0[1], a0[0], a0[2]), Vector3(b1[1], b1[0], b1[2]), w)
+				pts.append(PackedVector3Array([Vector3(s * (q.x + 0.038), q.y, q.z - 0.012), Vector3(s * q.x, q.y, q.z), Vector3(s * (q.x - 0.038), q.y, q.z + 0.004)]))
+				for i in 3:
+					lit.append(lerpf(a[3], b[3], w))
 		_sheet(f[1], pts, lit, false, s)
 		if trim != "" and hi:
 			var ly := float(lap[1][0])
@@ -246,7 +268,7 @@ func _worn(f: Array, trim: String, hi: bool) -> void:
 				if hi:
 					var a := PackedVector3Array()
 					var b := PackedVector3Array()
-					for q: Array in [[-0.236, 1.00, 0.090], [-0.150, 1.10, 0.162], [-0.045, 1.21, 0.218], [0.060, 1.32, 0.212], [0.120, 1.395, 0.168], [0.145, 1.436, 0.126]]:
+					for q: Array in [[-0.200, 1.00, 0.030], [-0.165, 1.075, 0.092], [-0.112, 1.145, 0.158], [-0.045, 1.215, 0.214], [0.030, 1.29, 0.216], [0.085, 1.352, 0.190], [0.122, 1.400, 0.156], [0.140, 1.452, 0.112], [0.128, 1.500, 0.060]]:
 						a.append(Vector3(q[0], float(q[1]) + 0.022, q[2]))
 						b.append(Vector3(float(q[0]) + 0.012, float(q[1]) - 0.018, float(q[2]) + 0.004))
 					k.sheet("robe.k", [a, b], false, -1.0)
@@ -266,7 +288,7 @@ func _fall(f: Array, trim: String, hi: bool, head: Transform3D, p2: float) -> vo
 	for i in m + 1:
 		var u := 2.0 * i / m - 1.0
 		var pts: Array = []
-		for q: Array in [[0.186 if band else 0.222, 82.0, 0.002], [0.120, 80.0, 0.010], [0.040, 72.0, 0.020]]:      # over the hood
+		for q: Array in [[0.186 if band else 0.222, 82.0, 0.002], [0.120, 80.0, 0.014], [0.040, 72.0, 0.036]]:      # over the hood
 			var y := float(q[0])
 			var r := 0
 			while r < HOOD.size() - 2 and float((HOOD[r + 1] as Array)[0]) < y:
@@ -276,7 +298,7 @@ func _fall(f: Array, trim: String, hi: bool, head: Transform3D, p2: float) -> vo
 			var hd := lerpf((HOOD[r] as Array)[2], (HOOD[r + 1] as Array)[2], e) + float(q[2])
 			var a := PI * 0.5 - u * deg_to_rad(q[1])
 			pts.append(head * Vector3(cos(a) * hw, y, -sin(a) * hd))
-		for q: Array in [[6, 66.0, 0.030], [5, 63.0, 0.022], [4, 60.0, 0.018], [3, 56.0, 0.017]]:      # over the mantle
+		for q: Array in [[6, 66.0, 0.040], [5, 63.0, 0.032], [4, 60.0, 0.030], [3, 56.0, 0.032]]:      # over the mantle
 			var r: Array = MANTLE[q[0]]
 			var a := PI * 0.5 - u * deg_to_rad(q[1])
 			var bk := pow(maxf(0.0, sin(a)), 1.4)
@@ -318,7 +340,7 @@ func _hood(f: Array, trim: String, hi: bool) -> void:
 		var h: Array = HOOD[j]
 		var y := float(h[0])
 		var t := float(j) / (hn - 1)
-		var gap := (6.0 + 33.0 * pow(clampf((y + 0.030) / 0.100, 0.0, 1.0), 0.6)) * sqrt(maxf(0.0, 1.0 - pow(clampf((y - 0.130) / 0.108, 0.0, 1.0), 2.2)))
+		var gap := (6.0 + 33.0 * pow(clampf((y + 0.030) / 0.100, 0.0, 1.0), 0.6)) * sqrt(maxf(0.0, 1.0 - pow(clampf((y - 0.130) / 0.104, 0.0, 1.0), 2.2)))
 		var row := PackedVector3Array()
 		for i in hm:          # from one cheek round the back to the other
 			var e := float(i) / (hm - 1)
@@ -326,13 +348,22 @@ func _hood(f: Array, trim: String, hi: bool) -> void:
 			var sa := sin(a)          # (behind: +1)
 			var edge := smoothstep(0.14, 0.0, minf(e, 1.0 - e))
 			var back := maxf(0.0, sa)
-			var fold := (0.0060 * sin(e * 27.0) * (1.0 - t) + 0.0045 * sin(e * 61.0) * back) * (1.0 if hi else 0.0)
+			var fold := (0.0060 * sin(e * 27.0) * (1.0 - t) + 0.0045 * sin(e * 61.0) * back) * (smoothstep(0.0, 0.08, minf(e, 1.0 - e)) if hi else 0.0)      # (none at the two edges: over the brow they are one)
 			var nape := 0.020 * exp(-pow((y - 0.012) / 0.026, 2.0)) * smoothstep(0.35, 0.95, back)      # it lies in a fold there
 			var d := float(h[2]) if sa > 0.0 else float(h[3])
-			row.append(Vector3(cos(a) * (float(h[1]) + fold), y + 0.010 * edge * t - 0.016 * nape / 0.020, -sa * (d + fold + nape) + 0.012 * edge * (1.0 - 0.5 * t)))
+			row.append(Vector3(cos(a) * (float(h[1]) + fold), y + 0.010 * edge * t * (1.0 - smoothstep(0.75, 0.96, t)) - 0.016 * nape / 0.020, -sa * (d + fold + nape) + 0.012 * edge * (1.0 - 0.5 * t)))
 			lit.append((0.50 + 0.50 * smoothstep(-0.05, 0.05, y)) * (1.0 - 0.25 * edge) * (1.0 - 0.45 * exp(-pow((y - 0.050) / 0.018, 2.0)) * back))
 		rows.append(row)
+	var b0: int = k.buf(f[0]).v.size()
 	_sheet(f[0], rows, lit, false, 1.0)
+	var bf: Variant = k.buf(f[0])
+	for j in range(8, hn):       # (over the brow the two edges are one: one normal for both, or there is a seam; and the last row is a line, which has none of its own)
+		var i0 := b0 + j * hm
+		var nn: Vector3 = (bf.n[i0] + bf.n[i0 + hm - 1]).normalized()
+		bf.n[i0] = nn
+		bf.n[i0 + hm - 1] = nn
+	for i in hm:
+		bf.n[b0 + (hn - 1) * hm + i] = (k.xf.basis * ((rows[hn - 1] as PackedVector3Array)[i] - Vector3(0, 0.22, -0.02))).normalized()
 	if hi:
 		var rim := PackedVector3Array()
 		var top := 8          # (the row at which the two edges meet, over the brow)
@@ -352,7 +383,7 @@ func _hood(f: Array, trim: String, hi: bool) -> void:
 					var row := PackedVector3Array()
 					for i in (28 if hi else 10) + 1:
 						var a := TAU * i / (28.0 if hi else 10.0)
-						row.append(Vector3(cos(a) * 0.1165, float(q[0]) + dy, -sin(a) * (0.1510 if sin(a) > 0.0 else 0.1215)))
+						row.append(Vector3(cos(a) * 0.1165, float(q[0]) + dy, -sin(a) * (0.1575 if sin(a) > 0.0 else 0.1215)))
 					o.append(row)
 				k.sheet(trim, o, true, 1.0)
 			if w == "crown":      # three steps at the brow
@@ -375,15 +406,18 @@ func _hood(f: Array, trim: String, hi: bool) -> void:
 		var ny := 15 if hi else 5
 		var nx := 12 if hi else 5
 		for j in ny + 1:
-			var y := lerpf(-2.05, 1.10, float(j) / ny)
+			var y := lerpf(-2.55, 1.10, float(j) / ny)
 			var row := PackedVector3Array()
 			for i in nx + 1:
 				var x := lerpf(-1.0, 1.0, float(i) / nx)
 				var fz := maxf(Parts.face_z(x * 0.80, maxf(y, -0.95)), 0.0)
-				var hang := smoothstep(-0.7, -1.7, y)
-				var yy := y - 0.55 * hang * (1.0 - x * x)
-				row.append(Vector3(x * hw * (1.0 - 0.16 * hang), yy * hw, 0.010 + 0.052 * fz + 0.020 * (1.0 - x * x) + 0.060 * hang + 0.012 * hang * sin(x * 7.0 + 0.7)))
-				vl.append(0.80 + 0.20 * smoothstep(0.0, 0.5, fz) - 0.40 * hang * maxf(0.0, -sin(x * 7.0 + 0.7)))
+				# from the brow it lies on the face as far as the tip of the nose; from there it hangs, over the hood's edge and down to the breast
+				var hang := smoothstep(-0.10, -0.85, y)
+				var fall := maxf(0.0, -0.10 - y) * hw
+				var wave := sin(x * 6.1 + 0.7) * smoothstep(-0.5, -2.0, y)
+				var z := lerpf(0.010 + 0.052 * fz + 0.020 * (1.0 - x * x), 0.093 - 0.020 * x * x + 0.006 * wave, hang) + tan(tilt) * fall * 0.80
+				row.append(Vector3(x * hw * (1.0 + 0.10 * hang), (y - 0.16 * hang * (1.0 - x * x)) * hw, z + 0.018 * smoothstep(-1.7, -2.5, y)))
+				vl.append((0.80 + 0.20 * smoothstep(0.0, 0.5, fz)) * (1.0 - 0.30 * smoothstep(-0.5, -1.4, y) * maxf(0.0, -wave)))
 			veil.append(row)
 		_sheet(f[1], veil, vl, false, 1.0)
 	k.pop()

@@ -169,7 +169,8 @@ static func _star_tower(k: Kit, c: Vector2, tiers: Array, y0: float, roof: float
 	k.pop()
 
 
-## the mountains: two broken rings of them, five kilometres off and nine, seeded by their place
+## the mountains, seeded by their place, in three planes that differ in kind, not only in tone: rocks that just break the cloud at four
+## kilometres, a broken chain at seven, and at fourteen a few great massifs, one of them half as high again as all the others
 static func _ridges(z: Node3D) -> void:
 	var fn := FastNoiseLite.new()
 	fn.seed = 409621
@@ -177,11 +178,15 @@ static func _ridges(z: Node3D) -> void:
 	fn.fractal_type = FastNoiseLite.FRACTAL_RIDGED
 	fn.fractal_octaves = 6
 	fn.fractal_gain = 0.46
-	fn.frequency = 0.00052
+	fn.domain_warp_enabled = true
+	fn.domain_warp_amplitude = 420.0
+	fn.domain_warp_frequency = 0.0007
+	var lone := Vector2(cos(-2.02), sin(-2.02)) * 14200.0      # (the one that has a name: left of the noon sun, from the last parapet)
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var base := 0
-	for q: Array in [[4300.0, 6600.0, 620, 26, 520.0], [8200.0, 11500.0, 620, 20, 1050.0]]:
+	for q: Array in [[3300.0, 4900.0, 1000, 16, 250.0, 0.00105, 0.10], [6000.0, 8600.0, 1000, 18, 640.0, 0.00055, -0.02], [11200.0, 16800.0, 1000, 20, 1500.0, 0.00023, 0.06]]:
+		fn.frequency = q[5]
 		var n: int = q[2]
 		var m: int = q[3]
 		for j in m + 1:
@@ -191,10 +196,15 @@ static func _ridges(z: Node3D) -> void:
 				var x := cos(a) * r
 				var y := sin(a) * r
 				var e := sin(PI * float(j) / m)      # nothing at the ring's two edges
-				var gap := smoothstep(-0.35, 0.45, fn.get_noise_2d(x * 0.10 + 900.0, y * 0.10) + 0.15)
+				# where there are any, and how high they are allowed: slowly, over a third of the horizon
+				var gap := smoothstep(-0.25, 0.55, fn.get_noise_2d(x * 0.14 + 900.0, y * 0.14) + float(q[6]))
 				var h := maxf(0.0, fn.get_noise_2d(x, y) * 0.5 + 0.5)
+				var y1 := float(q[4]) * pow(h, 1.9) * e * lerpf(0.12, 1.9, gap)
+				if float(q[4]) > 1000.0:
+					var d := (Vector2(x, y) - lone).length()
+					y1 += 2100.0 * pow(maxf(0.0, 1.0 - d / 4300.0), 1.55) * (0.72 + 0.42 * h)
 				st.set_uv(Vector2(x, y) * 0.01)
-				st.add_vertex(Vector3(x, SEA - 60.0 + float(q[4]) * pow(h, 1.7) * e * gap * 1.5, y))
+				st.add_vertex(Vector3(x, SEA - 60.0 + y1, y))
 		for j in m:
 			for i in n:
 				var a := base + j * n + i

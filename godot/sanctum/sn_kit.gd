@@ -853,7 +853,8 @@ func stair(key: String, x0: float, y0: float, z0: float, w: float, rise: float, 
 		var under := y0 + (rise * j - 0.35 if o.get("open", false) else 0.0)
 		bx(key, x0 - w * 0.5, under, z - run - 0.03, x0 + w * 0.5, y, z, 0.025, "b" if not o.get("open", false) else "")
 		if nose != "":
-			bx(nose, x0 - w * 0.5 + 0.06, y - 0.004, z - 0.075, x0 + w * 0.5 - 0.06, y + 0.004, z - 0.03, 0.0, "b")
+			# (an angle over the arris, five millimetres proud of both faces: a strip let into the tread alone broke into dashes thirty metres off)
+			bx(nose, x0 - w * 0.5 + 0.06, y - 0.045, z - 0.055, x0 + w * 0.5 - 0.06, y + 0.005, z + 0.005, 0.0, "")
 	var H := rise * n
 	var D := run * n
 	sol_hull(PackedVector3Array([Vector3(x0 - w * 0.5, y0, z0 + run * 0.5), Vector3(x0 + w * 0.5, y0, z0 + run * 0.5), Vector3(x0 - w * 0.5, y0, z0 - D), Vector3(x0 + w * 0.5, y0, z0 - D),
@@ -874,9 +875,9 @@ func helix(key: String, c: Vector2, r0: float, r1: float, y0: float, th0: float,
 			var e := -signf(dth) * a
 			var q0 := Vector2(cos(e), sin(e))
 			var t := Vector2(-sin(e), cos(e)) * signf(dth)
-			var z0 := q0 * (r0 + 0.12) + t * 0.05
-			var z1 := q0 * (r1 - 0.12) + t * 0.05
-			p.prism(str(o["nose"]), PackedVector2Array([z0, z1, z1 + t * 0.045, z0 + t * 0.045]), -0.01, 0.005)
+			var z0 := q0 * (r0 + 0.12) - t * 0.005
+			var z1 := q0 * (r1 - 0.12) - t * 0.005
+			p.prism(str(o["nose"]), PackedVector2Array([z0, z1, z1 + t * 0.06, z0 + t * 0.06]), -minf(0.045, th - 0.012), 0.005, {"bot": true})
 	for j in n:
 		var a2 := th0 + dth * (j + 0.5)
 		put(nm, Transform3D(Basis(Vector3.UP, -a2), Vector3(c.x, y0 + rise * (j + 1), c.y)))
@@ -966,7 +967,8 @@ func arc(key: String, c: Vector2, r0: float, r1: float, a0: float, a1: float, y:
 		var am := (a + b) * 0.5
 		var out := Vector3(cos(am), 0, sin(am))
 		quad(key, P.call(r0, a, y), P.call(r1, a, y), P.call(r1, b, y), P.call(r0, b, y), Vector3.UP)
-		quad(uk, P.call(r0, a, y - th), P.call(r1, a, y - th), P.call(r1, b, y - th), P.call(r0, b, y - th), Vector3.DOWN)
+		if uk != "":      # ("under": "" for what stands on the ground)
+			quad(uk, P.call(r0, a, y - th), P.call(r1, a, y - th), P.call(r1, b, y - th), P.call(r0, b, y - th), Vector3.DOWN)
 		quad(ek, P.call(r0, a, y - th), P.call(r0, b, y - th), P.call(r0, b, y), P.call(r0, a, y), -out)
 		if o.get("outer", false):
 			quad(ek, P.call(r1, a, y - th), P.call(r1, b, y - th), P.call(r1, b, y), P.call(r1, a, y), out)
@@ -1085,6 +1087,8 @@ func build(parent: Node3D, mats: Object, body: CollisionObject3D, layers := 1) -
 			if float(part_far.get(name, 0.0)) > 0.0:
 				mmi.visibility_range_end = part_far[name]
 			mmi.set_meta("key", (split[casts] as Array)[0])
+			if DisplayServer.get_name() == "headless":
+				mmi.set_meta("xfs", xs)      # (with no renderer a MultiMesh forgets them; tools/dump_tris.gd asks here)
 			parent.add_child(mmi)
 			st["parts"] += xs.size()
 		st["tris"] += pk.tris() * xs.size()

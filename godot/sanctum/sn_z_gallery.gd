@@ -103,9 +103,9 @@ static func build(z: Node3D) -> void:
 				if row == 0:
 					k.put(_arm(k, "g.tenth" if tenth(i, s, row) else "g.niche", 0.62), t * Transform3D(Basis.IDENTITY, Vector3(0, 4.30, 0)))
 	z.call("bronze", "Dead", k.at(Vector3(0, 0, -0.22)), 5.0, 4.3, {"near": 5.5, "key": "brzb", "speed": 0.55})
-	# the pilasters at the two ends
+	# the pilasters at the two ends: a bay brings its own on its left, so the right-hand wall wants one at its far end, the left at its near
 	for s: float in [-1.0, 1.0]:
-		k.put(_pier(k), k.at(Vector3(s * HW, 0, -0.4), -s * PI * 0.5))
+		k.put(_pier(k), k.at(Vector3(s * HW, 0, -0.4 - (BAY * N if s > 0.0 else 0.0)), -s * PI * 0.5))
 	# benches where the plan says, every thirty metres, against the piers
 	for zz: float in [-0.4 - BAY * 5.0, -0.4 - BAY * 20.0]:
 		for s: float in [-1.0, 1.0]:
@@ -180,7 +180,7 @@ static func _over(p: Kit, string: bool) -> void:
 
 ## the pier between two bays and the rib it carries across the corbels
 static func _pier_at(p: Kit, x: float) -> void:
-	p.bx("blk", x - 0.30, 0.0, 0.0, x + 0.30, 0.42, 0.42, 0.012, "bn")
+	p.bx("blk", x - 0.30, 0.0, 0.0, x + 0.30, 0.426, 0.42, 0.012, "bn")
 	p.bx("ash", x - 0.24, 0.42, 0.0, x + 0.24, 8.40, 0.30, 0.02, "bnt")
 	p.bx("ash", x - 0.14, 0.42, 0.30, x + 0.14, 8.40, 0.38, 0.012, "bnt")
 	p.bx("brass", x - 0.012, 0.9, 0.38, x + 0.012, 7.7, 0.388, 0.0, "tbn")
@@ -254,7 +254,7 @@ static func _round(k: Kit, z: Node3D) -> void:
 				k.quad("ash", Vector3(x0, 8.40 + 0.40 * q, zz), Vector3(s * HW, 8.40 + 0.40 * q, zz), Vector3(s * HW, 8.80 + 0.40 * q, zz), Vector3(x0, 8.80 + 0.40 * q, zz), Vector3(0, 0, e[1]))
 	for j in 8:
 		k.prism("ash", Plan.ngon(8, 0.34, 22.5, p[j]), 0.0, top, {"top": false})
-		k.prism("blk", Plan.ngon(8, 0.44, 22.5, p[j]), 0.0, 0.42)
+		k.prism("blk", Plan.ngon(8, 0.44, 22.5, p[j]), 0.0, 0.432)
 		k.sol_cyl(Vector3(p[j].x, 0, p[j].y), 0.40, 6.0)
 	# the coffer: four steps in and up, from the eight sides to a round eye
 	var y := top

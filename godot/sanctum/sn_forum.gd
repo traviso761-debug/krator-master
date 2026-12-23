@@ -465,7 +465,7 @@ static func way(k: Kit, fy: float, lift_a: float, lift_r: float) -> void:
 		pts.append(Vector2(cos(deg_to_rad(a)), sin(deg_to_rad(a))) * r)
 	var e := Vector2(cos(lift_a), sin(lift_a))
 	pts.append(e * (lift_r - 3.0))
-	for q: Array in [["brass", 0.40, 0.003], ["neph", 0.365, 0.005]]:
+	for q: Array in [["brass", 0.40, 0.003], ["neph", 0.365, 0.008]]:      # (five millimetres apart, or it flickers from the galleries)
 		for poly: PackedVector2Array in Geometry2D.offset_polyline(pts, q[1], Geometry2D.JOIN_MITER, Geometry2D.END_BUTT):
 			k.flat(q[0], poly, fy + float(q[2]))
-		k.flat(q[0], Plan.ngon(6, float(q[1]) + 0.86, rad_to_deg(lift_a) + 30.0, e * (lift_r - 3.2)), fy + float(q[2]) + 0.001)
+		k.flat(q[0], Plan.ngon(6, float(q[1]) + 0.86, rad_to_deg(lift_a) + 30.0, e * (lift_r - 3.2)), fy + float(q[2]) + 0.002)

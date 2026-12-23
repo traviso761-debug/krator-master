@@ -71,7 +71,7 @@ static func materials(mats: Object) -> void:
 		"energy": 0.8, "dark": 0.4, "thick": 0.6, "lit": 1.0, "emit": Color(0.62, 0.78, 1.0), "e": 0.3})
 
 
-const KEYS := ["f.nave", "f.hall", "hd.b", "hd.w", "verd", "sign.no", "obs", "parch", "f.way", "cel", "cream", "ash", "ashd", "cream", "blk", "bas", "brz", "brzb", "brass", "g.warm", "g.lamp", "g.dim", "ony", "f.black", "dam", "blkc", "mask", "carve", "gilt", "velv", "alab", "onyx.big", "onyx.in", "g.arc", "f.stage", "iron", "onyx.lan", "day.oc", "stage", "wood", "felt", "musl"]
+const KEYS := ["f.nave", "f.hall", "hd.b", "hd.w", "verd", "sign.no", "obs", "parch", "f.way", "cel", "cream", "ash", "ashd", "cream", "blk", "bas", "brz", "brzb", "brass", "g.warm", "g.lamp", "g.dim", "g.cloth", "ony", "f.black", "dam", "blkc", "mask", "carve", "gilt", "velv", "alab", "onyx.big", "onyx.in", "g.arc", "f.stage", "iron", "onyx.lan", "day.oc", "stage", "wood", "felt", "musl"]
 
 
 static func build(z: Node3D) -> void:
@@ -155,7 +155,7 @@ static func _shell(k: Kit) -> void:
 	# the Heirs' white way comes in from the atrium as its two edges only, and stops at the dais: the files stand either side of it, and
 	# nobody between
 	for s: float in [-1.0, 1.0]:
-		k.flat("f.way", Plan.rect(minf(s * 0.74, s * 0.86), -51.66, maxf(s * 0.74, s * 0.86), 0.3), 0.004)
+		k.flat("f.way", Plan.rect(minf(s * 0.74, s * 0.86), -51.66, maxf(s * 0.74, s * 0.86), 0.3), 0.008)
 	# where to stand: brass discs let into the floor, two files a side, a pace and a half apart (sn_sim_plan.gd stands them there)
 	var d := k.part("disc", 60.0)
 	d.lathe("brass", PackedVector2Array([Vector2(0.17, 0.0), Vector2(0.165, 0.006), Vector2(0.10, 0.006), Vector2(0.10, 0.004), Vector2(0.0, 0.004)]), 20)
@@ -229,7 +229,7 @@ static func _near(k: Kit, z: Node3D) -> void:
 		k.flat("f.black", Plan.rect(s * 14.6, ZB, s * AX, Z1 - 1.0), 0.0)
 		k.wall("cream", Vector2(s * AX, Z1 - 1.0), Vector2(s * AX, ZB), 0.5, 0.0, 5.0, [], {"at": Vector2(s * 18, -62)})
 		k.wall("cream", Vector2(s * 14.6, ZB), Vector2(s * AX, ZB), 0.5, 0.0, 5.0, [], {"at": Vector2(s * 18, -62)})
-		k.wall("cream", Vector2(s * 14.6, Z1 - 1.0), Vector2(s * 14.6, ZB), 2.6, 0.0, 5.0, [{"s": 5.2, "w": 1.5, "y": DAIS, "h": 2.7}], {"at": Vector2(s * 18, -62), "orders": 1, "od": 0.2, "os": 0.16, "sillkey": "blk"})
+		k.wall("cream", Vector2(s * 14.6, Z1 - 1.0), Vector2(s * 14.6, ZB), 2.2, 0.0, 5.0, [{"s": 5.2, "w": 1.5, "y": DAIS, "h": 2.7}], {"at": Vector2(s * 18, -62), "orders": 1, "od": 0.2, "os": 0.16, "sillkey": "blk"})
 		k.flat("cream", Plan.rect(s * 14.6, ZB, s * AX, Z1 - 1.0), 5.0, false)
 		k.push(Transform3D(Basis(Vector3.UP, s * PI * 0.5), Vector3(s * 17.2, 0, -64.6)))
 		k.stair("ash", 0.0, 0.0, 0.0, 2.0, 0.32, 0.42, 5, {"nose": "brz"})
@@ -242,7 +242,7 @@ static func _near(k: Kit, z: Node3D) -> void:
 		k.wall("stage", Vector2(s * 12, Z1 - 1.0), Vector2(s * 12, ZB), 0.4, DAIS, 20.6, [{"s": 5.2, "w": 1.5, "y": DAIS, "h": 2.7, "nosill": true}], {"at": Vector2(0, -62)})
 	k.wall("stage", Vector2(-12, ZB), Vector2(12, ZB), 2.56, 0.0, 20.6, [{"s": 12.0, "w": 2.2, "y": 0.0, "h": 5.0, "nosill": true}], {"at": Vector2(0, -62), "sillkey": "blk"})
 	# ... and the back of the screen: the same stone, seen with the lamp on it
-	k.wall("stage", Vector2(-12, Z1 - 1.0), Vector2(12, Z1 - 1.0), 0.06, DAIS, 20.6, [{"s": 12.0, "w": SCREEN_W, "y": DAIS + 1.3, "h": SCREEN_H - 1.0, "head": "arc", "n": 9, "rise": 5.6, "fill": "onyx.in", "fill_d": 0.05, "shut": true}], {"at": Vector2(0, -62)})
+	k.wall("stage", Vector2(-12, Z1 - 1.0), Vector2(12, Z1 - 1.0), 0.06, DAIS, 20.6, [{"s": 12.0, "w": SCREEN_W + 0.02, "y": DAIS + 1.29, "h": SCREEN_H - 0.98, "head": "arc", "n": 9, "rise": 5.6, "fill": "onyx.in", "fill_d": 0.05, "shut": true}], {"at": Vector2(0, -62)})
 	k.flat("stage", Plan.rect(-12, ZB, 12, Z1 - 1.0), 20.6, false)
 	# the back of the wainscot: bronze, the backs of the speaking grilles, the wires of the horn; a rail of cast-off capes
 	for i in 9:
@@ -370,9 +370,10 @@ static func _lobbies(k: Kit) -> void:
 				k.sb("cream", minf(e * 1.0, e * 1.16), 0.0, z0, maxf(e * 1.0, e * 1.16), top, z1, 0.008, "b")
 				k.bx("brz", minf(e * 0.985, e * 1.175), top, z0 - 0.012, maxf(e * 0.985, e * 1.175), top + 0.035, z1 + 0.012, 0.006, "b")
 		k.pop()
-		k.put(Parts.pendant(k, 0.72, 0.30, "g.lamp"), k.at(Vector3(s * 20.2, 5.12, -62.2), 0.0))
-	# the store: its books, on the wall that sees no lamp from the hall
-	k.put(Parts.shelf(k, 2.0, 2.4, 2), k.at(Vector3(-16.2, 0, Z1 - 1.02), PI))
+	# (whose rooms they are is said by the lamps: a tin shade where somebody works, a cloth one where they take their shoes off)
+	k.put(Parts.tin(k, 1.55, 0.27, "g.lamp"), k.at(Vector3(-20.2, 5.0, -62.2), 0.0))
+	k.put(Parts.drum(k, 1.35, 0.27), k.at(Vector3(20.2, 5.0, -62.2), 0.0))
+	_bench(k)
 	# the porters' room: grey capes on a brass rail, felt overshoes under them so that nobody hears an usher come, two cases of visors
 	var f := k.at(Vector3(AX, 0, -62.7), -PI * 0.5)
 	k.push(f)
@@ -394,7 +395,146 @@ static func _lobbies(k: Kit) -> void:
 	k.flat("blkc", Plan.rect(19.0, -64.0, 21.9, -60.9), 0.012)
 
 
+const BENCH := Vector3(-16.05, 0.0, -59.4)      # the middle of the wall it stands against (Z1 - 1.0)
+
+
+## the store is also where the giant is made (*proposed*): a joiner's bench under a lamp of its own, an arm of the next one lying on it, and on
+## the wall every hand it has ever had, two by two, cut from board and painted. One pair is worn
+static func _bench(k: Kit) -> void:
+	k.push(k.at(BENCH, PI))
+	# the bench: a slab, four legs, a shelf under it with bolts of damask
+	k.bx("wood", -1.22, 0.84, 0.02, 1.22, 0.92, 0.74, 0.012, "")
+	for x: float in [-1.08, 1.08]:
+		for zz: float in [0.12, 0.64]:
+			k.bx("wood", x - 0.05, 0.0, zz - 0.05, x + 0.05, 0.84, zz + 0.05, 0.006, "tb")
+		k.bx("wood", x - 0.035, 0.24, 0.12, x + 0.035, 0.32, 0.64, 0.0, "")
+	k.bx("wood", -1.08, 0.32, 0.10, 1.08, 0.35, 0.66, 0.004, "")
+	k.sol_box(-1.24, 0.0, 0.0, 1.24, 0.95, 0.76)
+	for j in 5:
+		k.push(Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3(-0.80 + 0.22 * j, 0.45 + (0.0 if j < 4 else 0.16), 0.12)))
+		k.lathe(["dam", "blkc", "dam", "velv", "dam"][j], PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.095, 0.0), Vector2(0.10, 0.02), Vector2(0.10, 0.48), Vector2(0.095, 0.50), Vector2(0.0, 0.50)]), 16)
+		k.pop()
+	for j in 3:
+		k.bx("parch", 0.42 + 0.02 * j, 0.35 + 0.05 * j, 0.16, 0.86 - 0.03 * j, 0.395 + 0.05 * j, 0.56, 0.004, "")
+	# a vice at the end of it
+	k.bx("iron", -1.16, 0.80, 0.74, -0.92, 0.94, 0.80, 0.008, "")
+	k.bx("iron", -1.16, 0.80, 0.83, -0.92, 0.94, 0.88, 0.008, "")
+	k.tube("iron", PackedVector3Array([Vector3(-1.04, 0.86, 0.80), Vector3(-1.04, 0.86, 0.99)]), 0.014, 8)
+	k.tube("brass", PackedVector3Array([Vector3(-1.13, 0.82, 0.97), Vector3(-0.95, 0.90, 0.97)]), 0.007, 6)
+	# the arm: a sleeve sawn out of board with the cloth already glued to it, and a hand that has had its first coat; two blocks under it
+	for x: float in [-0.42, 0.10]:
+		k.bx("wood", x - 0.03, 0.92, 0.26, x + 0.03, 0.965, 0.52, 0.003, "b")
+	k.push(Transform3D(Basis(Vector3.UP, 0.10), Vector3(-0.10, 0.966, 0.40)))
+	k.prism("dam", PackedVector2Array([Vector2(-0.50, -0.075), Vector2(-0.30, -0.095), Vector2(0.10, -0.135), Vector2(0.14, -0.10), Vector2(0.14, 0.15), Vector2(0.06, 0.17), Vector2(-0.28, 0.085), Vector2(-0.50, 0.070)]), 0.0, 0.014, {"bot": true})
+	k.prism("gilt", PackedVector2Array([Vector2(0.11, -0.115), Vector2(0.14, -0.10), Vector2(0.14, 0.15), Vector2(0.11, 0.158)]), 0.014, 0.017)
+	k.push(Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(0.135, 0.002, 0.02)) * Transform3D(Basis.from_scale(Vector3(1.0, 1.0, 1.0)), Vector3.ZERO))
+	_hand(k, 0, 1.0)
+	k.pop()
+	k.pop()
+	# what it was cut with; glue, and its brush; what has fallen off it
+	k.push(Transform3D(Basis(Vector3.UP, -0.5), Vector3(0.62, 0.926, 0.44)))
+	k.tube("iron", Kit.bend(PackedVector3Array([Vector3(-0.14, 0, 0.0), Vector3(-0.14, 0, -0.26), Vector3(0.14, 0, -0.26), Vector3(0.14, 0, 0.0)]), 0.05, 4), 0.006, 6)
+	k.tube("brass", PackedVector3Array([Vector3(-0.14, 0, 0.0), Vector3(0.14, 0, 0.0)]), 0.0016, 4)
+	k.tube("wood", PackedVector3Array([Vector3(0.14, 0, 0.0), Vector3(0.14, 0, 0.12)]), [0.012, 0.015], 8, true)
+	k.pop()
+	k.lathe_at("brass", Vector2(0.98, 0.30), PackedVector2Array([Vector2(0.050, 0.92), Vector2(0.055, 1.01), Vector2(0.062, 1.015), Vector2(0.050, 1.012), Vector2(0.046, 0.95), Vector2(0.0, 0.95)]), 18)
+	k.tube("wood", PackedVector3Array([Vector3(0.97, 0.955, 0.30), Vector3(1.03, 1.13, 0.26)]), 0.005, 6)
+	var g := RandomNumberGenerator.new()
+	g.seed = 5118
+	for j in 60:
+		var on := j < 34
+		var at := Vector3(g.randf_range(-0.55, 0.75), 0.922, g.randf_range(0.24, 0.70)) if on else Vector3(g.randf_range(-0.7, 0.9), 0.004, g.randf_range(0.70, 1.15))
+		var a := g.randf() * TAU
+		var d := Vector3(cos(a), 0.0, sin(a)) * g.randf_range(0.010, 0.026)
+		var e := Vector3(-sin(a), 0.0, cos(a)) * 0.0045
+		k.quad("cream", at - d - e, at + d - e, at + d * 0.92 + e + Vector3(0, 0.006, 0), at - d + e + Vector3(0, 0.003, 0), Vector3.UP)
+	# the hands, on a board of the State's green: nine pairs
+	k.bx("wood", -1.22, 1.30, 0.0, 1.22, 2.62, 0.035, 0.008, "n")
+	k.quad("velv", Vector3(-1.17, 1.35, 0.041), Vector3(1.17, 1.35, 0.041), Vector3(1.17, 2.57, 0.041), Vector3(-1.17, 2.57, 0.041), Vector3.BACK)
+	for j in 9:
+		var row := 0 if j < 5 else 1
+		var cx := (-0.92 + 0.46 * j) if row == 0 else (-0.69 + 0.46 * (j - 5))
+		var y := 2.10 if row == 0 else 1.52
+		for s: float in [-1.0, 1.0]:
+			k.push(Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3(cx + s * 0.100, y, 0.039)) * Transform3D(Basis(Vector3.UP, 0.0), Vector3.ZERO))
+			_hand(k, j, s)
+			k.pop()
+			k.ball("brass", Vector3(cx + s * 0.100, y + 0.025, 0.052), 0.006, 6)
+	k.pop()
+
+
+## a hand sawn out of board, flat in the xz plane, its fingers toward -z, a hand's length and a half; how: what it is doing. s: which hand
+static func _hand(k: Kit, how: int, s: float) -> void:
+	var key := "cream" if how == 6 else "mask"      # (the paint is through to the wood on the pair that has been used)
+	var f := func(b: Vector2, a: float, l: float, w: float) -> void:
+		var o := PackedVector2Array()
+		var d := Vector2(sin(a) * s, -cos(a))
+		var n := Vector2(-d.y, d.x)
+		b.x *= s
+		for i in 7:
+			var t := PI * i / 6.0
+			o.append(b + d * l + (n * cos(t) + d * sin(t)) * w)
+		o.append(b - n * w)
+		o.append(b + n * w)
+		if s < 0.0:
+			o.reverse()
+		k.prism(key, o, 0.0, 0.011, {"bot": true})
+	# the palm and the wrist
+	var palm := PackedVector2Array([Vector2(-0.026, 0.055), Vector2(0.026, 0.055), Vector2(0.034, 0.010), Vector2(0.040, -0.045), Vector2(-0.040, -0.045), Vector2(-0.036, 0.010)])
+	if s < 0.0:
+		for i in palm.size():
+			palm[i].x = -palm[i].x
+		palm.reverse()
+	k.prism(key, palm, 0.0, 0.011, {"bot": true})
+	var L := [0.066, 0.076, 0.070, 0.052]      # little finger last
+	var X := [-0.030, -0.010, 0.010, 0.030]
+	match how:
+		0:      # open
+			for i in 4:
+				f.call(Vector2(X[i], -0.042), -0.10 + 0.07 * i, L[i], 0.0088)
+			f.call(Vector2(-0.034, -0.004), -0.75, 0.055, 0.0100)
+		1:      # shut
+			for i in 4:
+				f.call(Vector2(X[i], -0.042), 0.0, 0.012, 0.0100)
+			f.call(Vector2(-0.030, -0.020), 0.9, 0.050, 0.0100)
+		2:      # one finger up
+			f.call(Vector2(X[0], -0.042), -0.02, L[0] + 0.012, 0.0088)
+			for i in range(1, 4):
+				f.call(Vector2(X[i], -0.042), 0.0, 0.012, 0.0100)
+			f.call(Vector2(-0.030, -0.016), 0.8, 0.046, 0.0100)
+		3:      # two
+			for i in 4:
+				f.call(Vector2(X[i], -0.042), 0.0, L[i] if i < 2 else 0.012, 0.0092)
+			f.call(Vector2(-0.030, -0.016), 0.85, 0.050, 0.0100)
+		4:      # no
+			for i in 4:
+				f.call(Vector2(X[i], -0.042), -0.42 + 0.27 * i, L[i], 0.0088)
+			f.call(Vector2(-0.034, 0.0), -1.15, 0.055, 0.0100)
+		5:      # it points at somebody
+			for i in 4:
+				f.call(Vector2(X[i], -0.042), 0.0, 0.012, 0.0100)
+			f.call(Vector2(-0.034, -0.034), -1.45, L[1] + 0.012, 0.0088)
+			f.call(Vector2(-0.032, 0.004), -0.9, 0.045, 0.0100)
+		6:      # flat on the arm of a chair
+			for i in 4:
+				f.call(Vector2(X[i], -0.042), 0.0, L[i], 0.0098)
+			f.call(Vector2(-0.034, -0.002), -0.28, 0.052, 0.0100)
+		7:      # it gives something
+			for i in 4:
+				f.call(Vector2(X[i], -0.042), 0.55 + 0.06 * i, L[i], 0.0088)
+			f.call(Vector2(-0.034, -0.012), 0.10, 0.056, 0.0100)
+		8:      # come here
+			for i in 4:
+				f.call(Vector2(X[i], -0.042), -0.10, L[i] * 0.50, 0.0088)
+				f.call(Vector2(X[i], -0.042) + Vector2(sin(-0.10), -cos(0.10)) * L[i] * 0.50, 1.15, L[i] * 0.42, 0.0084)
+			f.call(Vector2(-0.034, -0.006), -0.55, 0.050, 0.0100)
+
+
 static func _lobby_props(k: Kit, z: Node3D) -> void:
+	var host: Node = z.get("host")
+	z.call("use", BENCH + Vector3(0, 1.75, -0.2), "Look at the hands", func(_c: Dictionary) -> bool:
+		host.call("toast", "Nine pairs, cut out of board", "Open, shut, one finger, two; one that points at somebody, one that plainly means: come here. The paint on them is as good as new. Only the pair that lies flat on the arm of a chair is worn through.", 11.0)
+		return true, {"sub": "Every one it has ever had", "reach": 2.4})
 	for x: float in [19.1, 21.85]:
 		z.call("prop", "eternian_court_visor_case", Vector3(x, 0, ZB + 0.26), 0.0)
 	z.call("prop", "eternian_common_table", Vector3(20.6, 0, -62.6), PI * 0.5 + 0.03)
@@ -539,6 +679,10 @@ static func _light(z: Node3D) -> void:
 			(z.get("k") as Kit).put(Parts.pendant(z.get("k"), 2.6, 0.34), Transform3D(Basis.IDENTITY, Vector3(s * 18.4, 10.4, zc)))
 			z.call("omni", Vector3(s * 18.4, 7.5, zc), lamp, 0.30, 9.0, {"att": 1.5, "fog": 0.8, "far": 60.0})
 			z.call("spot", Vector3(s * 19.6, 8.4, zc), Vector3(s * 23.6, 3.4, zc), lamp, 1.5, 9.0, 30.0, {"far": 60.0, "fog": 0.0, "nogi": true})
+	# over the bench its own lamp, whiter than any of the others
+	(z.get("k") as Kit).put(Parts.tin(z.get("k"), 2.35, 0.24, "g.lamp"), Transform3D(Basis.IDENTITY, Vector3(BENCH.x + 0.1, 5.0, BENCH.z - 0.62)))
+	z.call("spot", Vector3(BENCH.x + 0.1, 2.72, BENCH.z - 0.62), Vector3(BENCH.x + 0.05, 0.9, BENCH.z - 0.40), Color(1.0, 0.89, 0.72), 3.4, 4.2, 62.0, {"shadow": true, "fog": 0.3, "size": 0.03, "att": 1.0, "edge": 0.5, "far": 40.0, "spec": 0.2, "name": "BenchLamp"})
+	z.call("omni", Vector3(BENCH.x + 0.1, 2.35, BENCH.z - 0.95), Color(1.0, 0.87, 0.68), 0.35, 3.4, {"far": 40.0, "fog": 0.1, "spec": 0.0, "shadow": false})
 	# the lobbies: a wall lamp and a table lamp each, small and warm after the hall
 	for s: float in [-1.0, 1.0]:
 		z.call("omni", Vector3(s * 20.3, 2.7, -65.3), lamp, 0.55, 6.5, {"far": 40.0, "fog": 0.5, "shadow": true})

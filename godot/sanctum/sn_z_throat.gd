@@ -87,7 +87,7 @@ static func _shaft(k: Kit) -> void:
 	lo.quad("dark", Vector3(-W, 0, 0), Vector3(W, 0, 0), Vector3(W, 5, 0), Vector3(-W, 5, 0), Vector3.BACK)
 	for s: float in [-1.0, 1.0]:
 		lo.bx("ashd", minf(s * W, s * 2.12), 0.0, 0.0, maxf(s * W, s * 2.12), 5.0, 0.26, 0.03, "ntb")
-	lo.bx("ashd", -2.12, 4.62, 0.0, 2.12, 5.0, 0.20, 0.03, "nwe")
+	lo.bx("ashd", -2.12, 4.62, 0.0, 2.12, 5.0, 0.20, 0.03, "nwet")
 	lo.bx("ashd", -2.12, 0.0, 0.0, 2.12, 0.22, 0.14, 0.03, "nwe")
 	for j in 2:
 		var g := 0.30 + 0.34 * j
@@ -103,7 +103,7 @@ static func _shaft(k: Kit) -> void:
 			hi.bx("anc", minf(s * 1.9, s * 0.42), 0.18, 0.0, maxf(s * 1.9, s * 0.42), 4.82, 0.07, 0.05, "n")
 		hi.bx("ancd", -0.30, 0.0, 0.0, 0.30, 5.0, 0.03, 0.0, "ntb")
 		hi.bx("g.cyan" if v == 1 else "ancd", -0.035, 0.0, 0.03, 0.035, 5.0, 0.05, 0.0, "ntb")
-		hi.bx("ancd", -2.25, 4.94, 0.0, 2.25, 5.0, 0.05, 0.0, "n")
+		hi.bx("ancd", -2.25, 4.94, 0.0, 2.25, 5.0, 0.056, 0.0, "nt")
 	for i in 24:
 		var a := deg_to_rad(15.0 * (i + 1))
 		for j in 18:
@@ -126,12 +126,13 @@ static func _shaft(k: Kit) -> void:
 	for j in 3:
 		var rr := AP - 0.42 + 0.14 * j
 		var o := Plan.ngon(24, rr / 0.99144, 7.5)
-		k.taper("ashd", Plan.ngon(24, R - 0.02, 7.5), 29.6 + 0.4 * j, o, 29.6 + 0.4 * j, {"top": false})
-		k.band("ashd", Plan.ngon(24, R - 0.02, 7.5), o, 30.0 + 0.4 * j)
+		var y0 := 29.59 + 0.4 * j      # (a finger under the landing's floor, which reaches in over the first)
+		k.taper("ashd", Plan.ngon(24, R - 0.02, 7.5), y0, o, y0, {"top": false})
+		k.band("ashd", Plan.ngon(24, R - 0.02, 7.5), o, y0 + 0.4)
 		for i in 24:
 			var a := o[i]
 			var b := o[(i + 1) % 24]
-			k.quad("brz" if j == 1 else "ashd", Vector3(a.x, 29.6 + 0.4 * j, a.y), Vector3(b.x, 29.6 + 0.4 * j, b.y), Vector3(b.x, 30.0 + 0.4 * j, b.y), Vector3(a.x, 30.0 + 0.4 * j, a.y), -Vector3(a.x + b.x, 0, a.y + b.y))
+			k.quad("brz" if j == 1 else "ashd", Vector3(a.x, y0, a.y), Vector3(b.x, y0, b.y), Vector3(b.x, y0 + 0.4, b.y), Vector3(a.x, y0 + 0.4, a.y), -Vector3(a.x + b.x, 0, a.y + b.y))
 	# the floor: a ring to walk on, and the pool
 	var ring := Plan.ngon(24, R + 0.4, 7.5)
 	var pool := Plan.ngon(24, 11.6, 7.5)
@@ -160,9 +161,14 @@ static func _mains(k: Kit) -> void:
 			var y := 7.2 + 0.86 * j
 			var to: Vector2 = [Vector2(0.95 * s, 1.65), Vector2(0.95 * s, -1.65), Vector2(1.9 * s, 0.0)][j]
 			k.tube("main", Kit.bend(PackedVector3Array([Vector3(7.4 * s, y, 18.2), Vector3(7.4 * s, y, 5.5), Vector3(to.x, y, to.y), Vector3(to.x, H, to.y)]), 1.5, 7), 0.42, 16)
-			k.push(Transform3D(Basis(Vector3.RIGHT, -PI * 0.5), Vector3(7.4 * s, y, 17.35)))
-			k.lathe("brz", PackedVector2Array([Vector2(0.44, -0.6), Vector2(0.66, -0.6), Vector2(0.66, -0.6), Vector2(0.66, 0.0), Vector2(0.66, 0.0), Vector2(0.44, 0.0)]), 20)
+			k.push(Transform3D(Basis(Vector3.RIGHT, -PI * 0.5), Vector3(7.4 * s, y, 16.28)))      # a ring before each goes into the plate
+			k.lathe("brass", PackedVector2Array([Vector2(0.415, -0.08), Vector2(0.447, -0.08), Vector2(0.447, -0.08), Vector2(0.447, 0.0), Vector2(0.447, 0.0), Vector2(0.415, 0.0)]), 24)
 			k.pop()
+		# the plate the three go into, across a corner of the wall: one casting (three flanges of their own would have stood in each other)
+		k.push(Kit.facing_in(PI * 0.5 - s * deg_to_rad(22.5), 0.0, AP))
+		k.bx("brz", -s * 0.476 - 0.72, 6.46, -0.10, -s * 0.476 + 0.72, 9.66, 0.42, 0.09, "n")
+		k.bx("brzb", -s * 0.476 - 0.60, 6.58, 0.42, -s * 0.476 + 0.60, 9.54, 0.46, 0.03, "n")
+		k.pop()
 	k.prism("blk", Plan.ngon(6, 3.6, 0.0), -0.9, 0.35)
 	k.prism("blk", Plan.ngon(6, 3.2, 0.0), 0.35, 0.8)
 	k.prism("brz", Plan.ngon(6, 0.62, 0.0), 0.8, H, {"top": false})
@@ -352,6 +358,12 @@ static func _bar(k: Kit, key: String, trim: String, th: float, y: float, w: floa
 	for j in 4:
 		k.taper(key, Kit.cruci(0.75 - 0.16 * (j + 1), 1.15 - 0.2 * (j + 1), 2, 0.06, Vector2(13.4 + 0.12 * (j + 1), -0.85)), -1.6 - 0.8 * (j + 1), Kit.cruci(0.75 - 0.16 * j, 1.15 - 0.2 * j, 2, 0.08, Vector2(13.4 + 0.12 * j, -0.85)), -1.6 - 0.8 * j, {"bot": true, "top": false})
 	k.sol_box(12.74, -1.0, -2.0, 14.78, 9.6, 0.3)
+	# where the stair's parapet meets it, a newel on either side: a curved coping cut by a straight wall ends in a needle
+	for q: Vector2 in [Vector2(14.565, 0.44), Vector2(14.41, -2.16)]:
+		k.prism(key, Kit.cruci(0.28, 0.28, 2, 0.05, q), -0.62, 1.24)
+		k.prism(trim, Kit.cruci(0.31, 0.31, 2, 0.05, q), 1.24, 1.30, {"bot": true})
+		k.prism(key, Kit.cruci(0.21, 0.21, 2, 0.05, q), 1.30, 1.40)
+		k.sol_box(q.x - 0.28, -0.6, q.y - 0.28, q.x + 0.28, 1.4, q.y + 0.28)
 	for j in 3:
 		var g := 0.30 - 0.10 * j
 		k.bx(trim if j == 1 else key, 13.0 - g, 9.0 + 0.42 * j, -1.7 - g, 18.95, 9.42 + 0.42 * j, g, 0.03, "be" if j > 0 else "e")
@@ -405,7 +417,7 @@ static func _robing(k: Kit, z: Node3D) -> void:
 	var mid := deg_to_rad(15.0 * (ai - 0.0))
 	for q in 1:
 		var a := deg_to_rad(15.0 * (ai - q))
-		var fr := Kit.facing_in(a, y, AP)
+		var fr := Kit.facing_in(a, y, AP - 0.02)      # (its frame a finger before the wall's own panels)
 		k.push(fr)
 		k.bx("brz", -2.16, 0.70, 0.0, 2.16, 3.42, 0.07, 0.02, "n")
 		k.bx("velv", -2.08, 0.78, 0.07, 2.08, 3.36, 0.085, 0.0, "n")
@@ -538,7 +550,7 @@ static func _top(k: Kit, z: Node3D) -> void:
 			var b3 := o[(i + 1) % 24]
 			k.quad("anc", Vector3(a3.x, H + 0.8 * j, a3.y), Vector3(b3.x, H + 0.8 * j, b3.y), Vector3(b3.x, H + 0.8 * (j + 1), b3.y), Vector3(a3.x, H + 0.8 * (j + 1), a3.y), -Vector3(a3.x + b3.x, 0, a3.y + b3.y))
 		k.band("g.day" if j in [1, 3] else "anc", o, i2, H + 0.8 * (j + 1), false)
-	k.flat("anc", Plan.ngon(24, 4.7, 7.5), H + 3.2, false)
+	k.flat("anc", Plan.ngon(24, 4.6, 7.5), H + 3.2, false)
 
 
 static func _light(z: Node3D) -> void:
