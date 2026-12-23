@@ -284,7 +284,7 @@ func _run() -> void:
 				if float(M.call("weight_at", ww, p.x - wo.x, p.y - wo.y)) > 0.999:
 					on += 1
 					ww_off = maxf(ww_off, absf(h - float(ww["lift"]) - float(M.call("_own_h", ww, p - wo))))
-		ok("the Winda Riba runs downhill through Wadi Winda's own ground", on > 40 and ww_climb < 2.0 and ww_off < 16.0, "%d points on it, worst climb %.2f m, bed %.1f m under the plan's at the most" % [on, ww_climb, ww_off])
+		ok("the Winda Riba runs downhill through Wadi Winda's own ground", on > 40 and ww_climb < 2.0 and ww_off < 8.0, "%d points on it, worst climb %.2f m, bed %.1f m under the plan's at the most" % [on, ww_climb, ww_off])
 		var ww_wet := 0
 		for F_v: Variant in ((ww["laid"] as Dictionary).get("fields", []) as Array):
 			var fc: Rect2 = _foot(wo, F_v as Dictionary)

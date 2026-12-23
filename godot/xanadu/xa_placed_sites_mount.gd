@@ -63,7 +63,7 @@ const ESPER_RIVER := [[-521, -719], [-580, -600], [-610, -400], [-620, -150], [-
 ##   SE; Eidolon 340 m NW, its pin still inside its walls, its plan not turned (24 deg on its page's map)
 ## Wadi Winda stands at its pin, on the floor of the Winda Riba's valley, and the river takes the bed its plan gives it, round
 ## the west and south of the gardens (`own_river`: it runs over the site's own ground)
-const WINDA_RIBA := [[-852, -232], [-760, -262], [-660, -258], [-560, -160], [-460, -32], [-299, 201], [-215, 325], [-120, 375],
+const WINDA_RIBA := [[-852, -232], [-770, -280], [-672, -306], [-615, -255], [-545, -155], [-460, -32], [-299, 201], [-215, 325], [-120, 375],
 	[0, 385], [140, 370], [260, 320], [340, 250], [372, 190]]
 const SITES := [
 	{"key": "esper", "name": "Mount Esper", "pin": "settlement:sq11desertw7", "kind": "town", "data": "esper", "laid": "esper-laid.json",
@@ -90,7 +90,7 @@ const SITES := [
 		"half": 680.0, "mask_cell": 10.0, "track_m": 1300.0, "own_lake": true},
 	{"key": "wadi_winda", "name": "Wadi Winda", "pin": "settlement:wadi-winda", "kind": "town", "data": "wadi-winda", "laid": "wadi-winda-laid.json",
 		"rects": [[-215, -185, 215, 230], [-645, -390, -170, 300]], "ease": 110.0, "half": 800.0, "mask_cell": 10.0,
-		"track_m": 900.0, "bias": -8.0, "river": "gxse.river.-13.-8.5", "river_pts": WINDA_RIBA, "own_river": true},
+		"track_m": 900.0, "bias": 10.0, "river": "gxse.river.-13.-8.5", "river_pts": WINDA_RIBA, "own_river": true},
 	{"key": "upsprings", "name": "Upsprings", "pin": "settlement:upsprings", "kind": "town", "data": "upsprings", "laid": "upsprings-laid.json",
 		"pin_at": [-1300.0, -1400.0], "off_pin": 2000.0, "rects": [[-240, -420, 240, 290]], "ease": 130.0, "half": 600.0,
 		"mask_cell": 10.0, "track_m": 1300.0},
