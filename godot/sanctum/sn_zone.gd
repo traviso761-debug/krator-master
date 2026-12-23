@@ -105,9 +105,9 @@ func omni(p: Vector3, col: Color, e: float, r: float, o := {}) -> OmniLight3D:
 	return l
 
 
-## (`att` 0: a lamp far away that stands for the sun. Its shadow map keeps 16 bits, from 0.005 x range out to the range: at 160 m of a
-## range of 240 one step of depth is 0.33 m, and the light ends on the wall along a ruled line. So the range of such a lamp is made
-## fifteen times its distance (a step of 3 cm), and what the shorter range took off its strength is taken off by hand)
+## (`att` 0: a lamp far away that stands for the sun. Three things make it one: the host's shadow atlas keeps 32 bits of depth (sanctum.gd
+## `_deep`; at 16 its own wall cuts it off along a ruled line); its cone is no wider than the windows it is for, since a shadow map is
+## 1024 across however much it covers; and its `size` is the sun's own disc at that distance, 0.0093 of it, which hides what steps are left)
 func spot(p: Vector3, to: Vector3, col: Color, e: float, r: float, ang: float, o := {}) -> SpotLight3D:
 	var l := SpotLight3D.new()
 	l.spot_range = r

@@ -610,7 +610,10 @@ func wall(key: String, a: Vector2, b: Vector2, t: float, y0: float, y1: float, o
 		if float(op.get("y", 0.0)) <= y0 + 1e-3 and not op.has("nosill"):   # a door's threshold, the wall's depth
 			var h0: float = float(op["s"]) - float(op["w"]) * 0.5 - g2
 			var h1: float = float(op["s"]) + float(op["w"]) * 0.5 + g2
-			quad(str(o.get("sillkey", rev)), P.call(h0, y0 + 0.004, 0.0), P.call(h1, y0 + 0.004, 0.0), P.call(h1, y0 + 0.004, t), P.call(h0, y0 + 0.004, t), Vector3.UP)
+			var sk := str(o.get("sillkey", rev))
+			quad(sk, P.call(h0, y0 + 0.004, 0.0), P.call(h1, y0 + 0.004, 0.0), P.call(h1, y0 + 0.004, t), P.call(h0, y0 + 0.004, t), Vector3.UP)
+			for e in 2:      # (its two edges, or the sky shines through four millimetres under every door in the house)
+				quad(sk, P.call(h0, y0 - 0.03, t * e), P.call(h1, y0 - 0.03, t * e), P.call(h1, y0 + 0.004, t * e), P.call(h0, y0 + 0.004, t * e), N3 * (1.0 - 2.0 * e))
 	if o.get("solid", true):
 		var ev: Array = [y0, y1]
 		for op: Dictionary in ops:

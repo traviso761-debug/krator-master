@@ -328,7 +328,8 @@ static func _arcade(k: Kit, z: Node3D) -> void:
 		k.pop()
 		for q: Array in sold:
 			k.put(_shop(k, Forum.trade(i, q[0]), not (i == 2 and int(q[0]) == 2)), Kit.facing_in(a, FY, AR) * Transform3D(Basis.IDENTITY, Vector3(q[1], 0, 0)))
-			z.call("omni", Kit.facing_in(a, FY, AR) * Vector3(q[1], 3.35, -0.34), Color(1.0, 0.84, 0.62), 0.85, 3.2, {"att": 0.9, "fog": 0.0, "spec": 0.12, "far": 50.0, "nogi": true, "name": "Shop"})      # (one lamp a shop, behind the door's head: it finds both windows)
+			for s: float in [-1.0, 1.0]:
+				z.call("omni", Kit.facing_in(a, FY, AR) * Vector3(float(q[1]) + s * 1.53, 3.40, -0.26), Color(1.0, 0.86, 0.66), 0.8 if Forum.trade(i, q[0]) == 1 else 1.9, 3.1, {"att": 0.8, "fog": 0.0, "spec": 0.10, "far": 45.0, "nogi": true, "name": "Shop"})      # (one lamp a shop, behind the door's head: it finds both windows)
 		for j in 5:
 			k.put(Parts.pendant(k, 2.0, 0.26), Kit.facing_in(a, FY + 9.0, 31.1) * Transform3D(Basis.IDENTITY, Vector3(-11.2 + 5.6 * j, 0, 0)))
 		if i == 4:      # the window's armature
@@ -423,7 +424,7 @@ static func _deck(k: Kit, z: Node3D) -> void:
 			for s: float in [-1.0, 1.0]:
 				Parts.rails(k, Vector2(s * 7.3, -ae - 0.12), Vector2(s * 1.7, -ae - 0.12), 0.10, 1.9)
 				Parts.rails(k, Vector2(s * 1.62, -ae - 0.1), Vector2(s * 1.62, -ap + 0.1), 0.0, 1.75)
-			k.quad("f.pale", Vector3(-1.75, 0.0, -ae), Vector3(1.75, 0.0, -ae), Vector3(1.75, 0.0, -ap), Vector3(-1.75, 0.0, -ap), Vector3.UP)
+			k.quad("f.trav", Vector3(-1.75, 0.0, -ae), Vector3(1.75, 0.0, -ae), Vector3(1.75, 0.0, -ap), Vector3(-1.75, 0.0, -ap), Vector3.UP)
 			k.bx("ash", -1.75, -0.5, -ae, 1.75, -0.004, -ap, 0.0, "tns")
 			k.bx("brz", -1.78, -0.32, -ae, 1.78, -0.16, -ap, 0.0, "tbns")
 			for q in 4:      # the arch that carries it
@@ -435,7 +436,7 @@ static func _deck(k: Kit, z: Node3D) -> void:
 		k.pop()
 	# the platform: a kerb to sit on round a pool, the hours turning in the middle of it
 	var pl := Plan.hexagon(PLT)
-	k.flat("f.pale", pl, FY)
+	k.flat("f.trav", pl, FY)
 	k.prism("ash", pl, FY - 1.0, FY - 0.004, {"top": false, "bot": true})
 	k.prism("brz", Plan.hexagon(PLT + 0.06), FY - 0.42, FY - 0.24, {"bot": true})
 	for j in 4:
@@ -698,7 +699,7 @@ static func _walkways(k: Kit) -> void:
 			for x: float in [-8.0, 0.0, 8.0]:
 				if big and x == 0.0:
 					continue
-				k.put(Parts.pendant(k, 1.1, 0.16, q[5]), Kit.facing_in(a, y + 4.55, AP + 1.6) * Transform3D(Basis.IDENTITY, Vector3(x, 0, 0)))
+				k.put(Parts.drum(k, 1.1, 0.17, q[5]), Kit.facing_in(a, y + 4.55, AP + 1.6) * Transform3D(Basis.IDENTITY, Vector3(x, 0, 0)))
 			if y in [105.0, 255.0]:
 				for x: float in [-13.4, 13.4]:
 					if (i == 4 and x < 0.0) or (i == 3 and x > 0.0):
@@ -911,7 +912,7 @@ static func _light(z: Node3D) -> void:
 	var sun := Color(1.0, 0.95, 0.86)
 	var day := Color(0.86, 0.94, 1.0)
 	var am := Color(1.0, 0.82, 0.58)
-	z.call("spot", Vector3(0, 366.0, 0.01), Vector3(0, FY, 0), sun, 4.4, 420.0, 3.3, {"shadow": true, "fog": 2.4, "att": 0.0, "edge": 0.5, "size": 0.5, "gi": 1.6, "name": "Sunfall", "bias": 0.08, "nbias": 2.0})
+	z.call("spot", Vector3(0, 366.0, 0.01), Vector3(0, FY, 0), sun, 3.5, 420.0, 3.3, {"shadow": true, "fog": 1.6, "att": 0.0, "edge": 0.5, "size": 1.8, "gi": 1.6, "name": "Sunfall", "bias": 0.08, "nbias": 2.0})
 	for q: Array in rings():      # what each hoop of leaves gives off
 		z.call("omni", Vector3(0, float(q[0]) - 3.0, 0), sun, 2.0, 44.0, {"att": 0.6, "fog": 0.05, "spec": 0.1, "nogi": true, "name": "Hoop%d" % int(q[0])})
 	z.call("omni", Vector3(0, 170.0, 0), sun, 1.9, 58.0, {"att": 0.6, "fog": 0.05, "spec": 0.1, "gi": 0.5})

@@ -18,6 +18,7 @@ const Audio := preload("res://sanctum/sn_audio.gd")
 const SimPlan := preload("res://sanctum/sn_sim_plan.gd")
 const SimLayer := preload("res://sanctum/sn_sim_layer.gd")
 const Folk := preload("res://sanctum/sn_folk.gd")
+const Smooth := preload("res://sanctum/sn_smooth.gd")
 const PROMPT := preload("res://krator/interact_prompt.gd")
 
 const BUILDERS := {
@@ -298,6 +299,8 @@ func _place_figures(z: Node3D) -> void:
 		if f.has("body"):      # a colossus: its own plates, its foot the plinth's stone
 			for g: Node in n.find_children("*", "MeshInstance3D", true, false):
 				var mi := g as MeshInstance3D
+				if KFxSwitch.on("sn_round") and int(f.get("round", 3)) > 1:      # (as it came: 1,900 flat triangles)
+					mi.mesh = Smooth.mesh(mi.mesh, int(f.get("round", 3)))
 				for si in mi.mesh.get_surface_count():
 					var mn := str(mi.get_active_material(si).resource_name) if mi.get_active_material(si) != null else ""
 					mi.set_surface_override_material(si, mats.call("mat", f.get("foot", "blk") if mn.ends_with("_plinth") else ("gilt" if mn.ends_with("_trim") else f["body"])))
@@ -867,6 +870,19 @@ func _on_batch_hook(j: Dictionary) -> void:
 			if str(u["prompt"]) == str(j["use"]):
 				(u["act"] as Callable).call({})
 				break
+	if j.has("until") and sim != null:      # [their trade, zone, x, y, z, how near]: the day goes on until one of them is there, on foot
+		var u: Array = j["until"]
+		var at: Vector3 = (frames[u[1]] as Transform3D) * Vector3(u[2], u[3], u[4])
+		var found := false
+		for i in 2400:
+			for c: Dictionary in (sim.get("citizens") as Array):
+				if str(c["role"]) == str(u[0]):
+					var p: Dictionary = sim.call("citizen_pos", c)
+					found = found or (bool(p["moving"]) and bool(p["drawn"]) and (p["pos3"] as Vector3).distance_to(at) < float(u[5]))
+			if found:
+				break
+			sim.call("step_minutes", 0.1)
+		print("SANCTUM until %s: %s at minute %.1f" % [u[0], "there" if found else "nobody came", float(sim.get("clock_min"))])
 	if j.has("run") and zones.has(active):      # so many seconds go by in the room before the shot: doors, lamps, servitors
 		var e: Array = j.get("eye", [0, 0, 0])
 		cam.global_position = Vector3(e[0], e[1], e[2])

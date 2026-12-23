@@ -160,7 +160,7 @@ const ZONES := {
 	"undercroft": {"title": "The Undercroft", "sub": "What the star stands on", "grammar": "infrastructure", "hour": 9.0, "exp": 1.0, "fog": 11.0, "sees": ["register", "throat"], "lux": 15, "rev": [1.0, 0.5]},
 	"throat": {"title": "The Throat", "sub": "Three thresholds. No lift passes them.", "grammar": "threshold", "hour": 9.2, "exp": 1.0, "fog": 4.0, "sees": ["undercroft"], "lux": 60, "rev": [0.95, 0.42]},
 	"roll": {"title": "The Roll", "sub": "Five thousand names. The lit ones are at home.", "grammar": "government", "hour": 9.6, "exp": 1.0, "fog": 6.0, "sees": ["well"], "lux": 20, "rev": [0.7, 0.3]},
-	"well": {"title": "The Forum", "sub": "A square with a hole in it", "grammar": "public", "hour": 9.8, "exp": 1.0, "fog": 5.0, "sees": ["roll", "refuge", "house", "gallery", "quiet", "roof"], "lux": 2500, "rev": [1.0, 0.38]},
+	"well": {"title": "The Forum", "sub": "A square with a hole in it", "grammar": "public", "hour": 9.8, "exp": 1.0, "fog": 3.6, "sees": ["roll", "refuge", "house", "gallery", "quiet", "roof"], "lux": 2500, "rev": [1.0, 0.38]},
 	"refuge": {"title": "The Refuge", "sub": "Cybernetics, the first bay", "grammar": "bays", "hour": 9.8, "exp": 1.0, "fog": 4.0, "sees": ["well"], "lux": 900, "rev": [0.45, 0.16]},
 	"house": {"title": "A Gold House", "sub": "One solar, forty-two suites, nine lit", "grammar": "suites", "hour": 10.0, "exp": 1.0, "fog": 6.0, "sees": ["well", "shell", "suite_kept", "suite_held"], "lux": 1200, "rev": [0.6, 0.2]},
 	"suite_kept": {"title": "A Gold Suite, Kept", "sub": "Someone is at home. No one is here.", "grammar": "suites", "hour": 10.0, "exp": 1.0, "fog": 5.0, "sees": ["house", "shell"], "lux": 120, "rev": [0.45, 0.1]},

@@ -15,7 +15,7 @@ const Folk := preload("res://sanctum/sn_folk.gd")
 const KS := preload("res://krator/kscript_plaques.gd")
 
 const KEYS := ["cal", "cream", "blk", "bas", "brz", "brzb", "brass", "gilt", "iron", "verd", "obs", "neph", "cel", "wood", "mask", "musl", "velv", "blkc", "dam", "felt", "parch", "rug", "pack.a", "pack.b", "moss", "soil", "alab", "glass", "g.warm",
-	"clk.water", "g.lantern", "sign.up"]
+	"clk.water", "clk.small", "g.lantern", "sign.up", "f.trav"]
 const TRADES := ["the provisioner", "the lamp mender", "the mask maker", "the brush maker", "the robe house", "the clock man"]
 const SAYS := [["house:bowl", "grain"], ["house:lamp", "fire"], ["office:eye", "man"], ["house:brush", "paper"], ["house:shirt", "needle"], ["house:clock", "bell"]]
 ## [the side of the arcade, the shop's place in it] -> its trade: the six that are kept by somebody (sn_sim_plan.gd)
@@ -28,8 +28,14 @@ const LAN_R := 2.20            # the lantern's posts, round the lift's middle
 
 
 static func materials(mats: Object) -> void:
-	mats.call("add", "clk.water", {"s": "sn_glow", "lib": "stone.nephrite", "glow": Vector3(0.16, 0.62, 0.44), "energy": 1.15, "tile": 0.9, "rim": 0.75, "lit": 1.0, "emit": Color(0.2, 0.6, 0.45), "e": 0.3})
-	mats.call("add", "g.lantern", {"s": "sn_glow", "lib": "stone.alabaster", "glow": Vector3(1.0, 0.76, 0.48), "energy": 1.9, "tile": 0.9, "rim": 0.85, "lit": 1.0, "emit": Color(1.0, 0.78, 0.5), "e": 0.8})
+	var cw := ShaderMaterial.new()      # (the water in the clock: a lens as tall as four men, shaders/sn_column.gdshader)
+	cw.shader = load("res://sanctum/shaders/sn_column.gdshader")
+	cw.set_shader_parameter("radius", GLASS_R - 0.012)
+	mats.call("add", "clk.water", {"mat": cw, "gi": Color(0.05, 0.3, 0.2), "cast": false})
+	mats.call("add", "clk.small", {"s": "sn_glow", "lib": "stone.nephrite", "glow": Vector3(0.06, 0.36, 0.24), "energy": 0.9, "tile": 0.5, "rim": 1.5, "lit": 1.0, "emit": Color(0.1, 0.4, 0.3), "e": 0.2})
+	mats.call("add", "g.lantern", {"s": "sn_glow", "lib": "stone.alabaster", "glow": Vector3(1.0, 0.72, 0.43), "energy": 1.15, "tile": 0.9, "rim": 0.8, "lit": 1.0, "emit": Color(1.0, 0.78, 0.5), "e": 0.8})
+	# the platform and its bridges are of a darker stone than the square: the light of the whole well falls on them, and white would drown in it
+	mats.call("add", "f.trav", {"s": "sn_floor", "lib": "stone.travertine", "tile": 2.4, "slab": Vector2(1.5, 1.5), "rough_mul": 0.62, "vary": 0.12, "sat": 0.55, "calm": 0.35, "tint": "ddd5c6"})
 	mats.call("add", "sign.up", {"mat": KS.eternian_plaque_mat(["up", "sun"], "h", "heir"), "gi": Color(0.2, 0.18, 0.12)})
 	for j in SAYS.size():
 		mats.call("add", "sign%d" % j, {"mat": KS.eternian_plaque_mat(SAYS[j], "h", "heir" if j % 2 == 0 else "stone"), "gi": Color(0.2, 0.18, 0.12)})
@@ -174,7 +180,8 @@ static func _brushes(p: Kit, s: float, g: RandomNumberGenerator) -> void:
 		p.tube("brass", PackedVector3Array([Vector3(0, 0.02, 0), Vector3(0, -0.05, 0)]), 0.003, 5)
 		p.tube(["wood", "obs", "cel"][j % 3], PackedVector3Array([Vector3(0, -0.05, 0), Vector3(0, -0.05 - L * 0.66, 0)]), [r * 0.8, r], 10, true)
 		p.tube("brass", PackedVector3Array([Vector3(0, -0.05 - L * 0.66, 0), Vector3(0, -0.05 - L * 0.73, 0)]), [r * 1.08, r * 1.2], 10)
-		p.tube("musl" if j % 2 == 0 else "blkc", PackedVector3Array([Vector3(0, -0.05 - L * 0.73, 0), Vector3(0, -0.05 - L * 0.84, 0), Vector3(0, -0.05 - L * 0.95, 0), Vector3(0, -0.05 - L * 1.04, 0)]), [r * 1.2, r * 1.75, r * 1.05, 0.001], 10)
+		p.tube("musl" if j % 2 == 0 else "blkc", PackedVector3Array([Vector3(0, -0.05 - L * 0.73, 0), Vector3(0, -0.05 - L * 0.78, 0), Vector3(0, -0.05 - L * 0.85, 0), Vector3(0, -0.05 - L * 0.92, 0), Vector3(0, -0.05 - L * 0.98, 0), Vector3(0, -0.05 - L * 1.02, 0), Vector3(0, -0.05 - L * 1.04, 0)]),
+			[r * 1.16, r * 1.34, r * 1.36, r * 1.10, r * 0.68, r * 0.28, 0.0008], 10)      # (hair, full and soft: with a shoulder to it, it was a spear)
 		p.pop()
 	# paper: sheets in a pile, rolls in a heap; a stone, a stick of ink
 	for j in 5:
@@ -224,7 +231,7 @@ static func _clocks(p: Kit, s: float) -> void:
 	p.push(Transform3D(Basis.IDENTITY, Vector3(-0.28 * s, 0.005, -0.42)))
 	for j in 3:
 		p.prism("cal", Parts._hex(0.20 - 0.035 * j), 0.035 * j, 0.035 * (j + 1))
-	p.lathe("clk.water", PackedVector2Array([Vector2(0.075, 0.105), Vector2(0.075, 0.27), Vector2(0.0, 0.27)]), 16)
+	p.lathe("clk.small", PackedVector2Array([Vector2(0.075, 0.105), Vector2(0.075, 0.27), Vector2(0.0, 0.27)]), 16)
 	p.lathe("glass", PackedVector2Array([Vector2(0.082, 0.105), Vector2(0.082, 0.50)]), 16)
 	p.prism("cal", Parts._hex(0.125), 0.50, 0.56, {"bot": true})
 	p.prism("gilt", Parts._hex(0.09), 0.56, 0.59)

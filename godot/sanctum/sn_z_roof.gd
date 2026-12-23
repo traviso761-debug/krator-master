@@ -31,7 +31,7 @@ const CR := 13.0                 # the crown's ring
 const CY := 22.0                 # ... its height
 const WZ := -66.6                # where the white way stops
 
-const KEYS := ["cream", "ash", "ashd", "bas", "blk", "cal", "sand", "brz", "brzb", "brass", "gilt", "verd", "iron", "moss", "tea", "soil", "bark", "obs", "velv", "dam", "f.flag", "f.court", "f.loz", "f.way", "f.black", "anc", "ancd", "g.cyan", "g.dim", "l.late", "l.fallen", "l.tea", "l.fern", "l.vine0", "l.vine1", "l.vine4", "water", "port.k", "parch", "wood"]
+const KEYS := ["cream", "ash", "ashd", "bas", "blk", "cal", "sand", "brz", "brzb", "brass", "gilt", "verd", "iron", "moss", "tea", "soil", "bark", "obs", "velv", "dam", "f.flag", "f.court", "f.loz", "f.way", "f.black", "anc", "ancd", "g.cyan", "g.dim", "l.late", "l.fallen", "l.tea", "l.fern", "l.vine0", "l.vine1", "l.vine4", "water", "port.k", "parch", "wood", "hd.b", "hd.w", "hd.k"]
 
 
 static func materials(mats: Object) -> void:
@@ -174,7 +174,7 @@ static func _edge(c: Dictionary) -> void:
 			k.prism("ash", Kit.cruci(0.75, 0.75, 3, 0.15, Vector2(q * L, -0.5)), 0.0, 2.5)
 			k.prism("gilt", Kit.cruci(0.77, 0.77, 3, 0.15, Vector2(q * L, -0.5)), 2.2, 2.27, {"bot": true})
 			k.prism("ash", Kit.cruci(0.90, 0.90, 3, 0.15, Vector2(q * L, -0.5)), 2.5, 2.75, {"bot": true})
-			k.put(Parts.bust(k, "brz" if j % 2 == 0 else "verd", q > 0.0), Transform3D(Basis.from_scale(Vector3.ONE * 1.25), Vector3(q * L, 2.75, -0.5)))
+			k.put(Parts.bust(k, "hd.b" if j % 2 == 0 else "hd.k", false, (2 * j + (1 if q > 0.0 else 0)) % 4), Transform3D(Basis.from_scale(Vector3.ONE * 1.25), Vector3(q * L, 2.75, -0.5)))
 		k.pop()
 
 
@@ -640,7 +640,7 @@ static func _belvedere(c: Dictionary) -> void:
 		k.prism("cream", Kit.cruci(0.50, 0.50, 3, 0.10, Vector2(x, NZ - 0.13)), 0.0, 1.22)
 		k.prism("gilt", Kit.cruci(0.52, 0.52, 3, 0.10, Vector2(x, NZ - 0.13)), 1.22, 1.29, {"bot": true})
 		if i % 2 == 0:
-			k.put(Parts.bust(k, ["brz", "verd", "iron"][(i / 2) % 3], false), Transform3D(Basis(Vector3.UP, PI), Vector3(x, 1.29, NZ - 0.13)))
+			k.put(Parts.bust(k, ["hd.b", "hd.k", "hd.w"][(i / 2) % 3], false, (i / 2) % 4), Transform3D(Basis(Vector3.UP, PI), Vector3(x, 1.29, NZ - 0.13)))
 	for s: float in [-1.0, 1.0]:
 		for x: float in [9.0, 21.0]:
 			k.put(Parts.bench(k, 3.0, "bas", "ash"), Transform3D(Basis(Vector3.UP, PI), Vector3(s * x, 0, -46.8)))
@@ -714,7 +714,7 @@ static func _white_way(c: Dictionary) -> void:
 		k.prism("bas", Kit.cruci(0.62, 0.62, 3, 0.12), 0.0, 0.3)
 		k.prism("cream", Kit.cruci(0.50, 0.50, 3, 0.12), 0.3, 2.5)
 		k.prism("gilt", Kit.cruci(0.62, 0.62, 3, 0.12), 2.5, 2.6, {"bot": true})
-		k.put(Parts.bust(k, "verd", s > 0.0), Transform3D(Basis(Vector3.UP, PI) * Basis.from_scale(Vector3.ONE * 1.3), Vector3(0, 2.6, 0)))
+		k.put(Parts.bust(k, "hd.k", s > 0.0, 0), Transform3D(Basis(Vector3.UP, PI) * Basis.from_scale(Vector3.ONE * 1.3), Vector3(0, 2.6, 0)))
 		k.sol_box(-0.62, 0.0, -0.62, 0.62, 2.6, 0.62)
 		k.pop()
 	# and on: a keel of the old white, deep at the root and gone at the tip

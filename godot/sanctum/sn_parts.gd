@@ -98,6 +98,80 @@ static func pendant(k: Kit, drop := 4.0, r := 0.6, glow := "g.warm") -> String:
 
 
 ## a green-shaded desk lamp, 0.46 m
+## four more that hang, so that the stepped lantern stays the public halls' own. A shallow bowl of alabaster on three rods
+static func bowl(k: Kit, drop := 3.0, r := 0.45, glow := "g.warm") -> String:
+	var nm := "bowl_%d_%d_%s" % [int(drop * 10), int(r * 100), glow.replace(".", "")]
+	if k.has_part(nm):
+		return nm
+	var p := k.part(nm, 0.0)
+	var y := -drop
+	p.lathe("brass", PackedVector2Array([Vector2(0.0, -0.05), Vector2(0.07, -0.05), Vector2(0.10, 0.0)]), 16)
+	p.tube("brass", PackedVector3Array([Vector3(0, -0.04, 0), Vector3(0, y + r * 1.9, 0)]), 0.012, 6)
+	p.ball("brass", Vector3(0, y + r * 1.9, 0), 0.034, 10)
+	p.lathe(glow, PackedVector2Array([Vector2(0.0, y - r * 0.36), Vector2(r * 0.30, y - r * 0.33), Vector2(r * 0.62, y - r * 0.22), Vector2(r * 0.88, y - r * 0.05), Vector2(r, y + r * 0.13)]), 36)
+	p.lathe("brass", PackedVector2Array([Vector2(r * 0.985, y + r * 0.10), Vector2(r * 1.035, y + r * 0.12), Vector2(r * 1.035, y + r * 0.17), Vector2(r * 0.95, y + r * 0.17)]), 36)
+	p.lathe("brass", PackedVector2Array([Vector2(0.0, y - r * 0.46), Vector2(0.022, y - r * 0.44), Vector2(0.012, y - r * 0.37), Vector2(0.05, y - r * 0.355)]), 12)
+	for j in 3:
+		var a := TAU * j / 3.0 + 0.4
+		p.tube("brass", PackedVector3Array([Vector3(cos(a) * 0.02, y + r * 1.88, sin(a) * 0.02), Vector3(cos(a) * r, y + r * 0.15, sin(a) * r)]), 0.006, 5)
+	return nm
+
+
+## a drum of cloth on a wire frame: somebody's own room
+static func drum(k: Kit, drop := 1.0, r := 0.30, glow := "g.warm") -> String:
+	var nm := "drum_%d_%d_%s" % [int(drop * 10), int(r * 100), glow.replace(".", "")]
+	if k.has_part(nm):
+		return nm
+	var p := k.part(nm, 0.0)
+	var y := -drop
+	p.tube("blk", PackedVector3Array([Vector3(0, 0, 0), Vector3(0, y + r * 0.9, 0)]), 0.006, 5)
+	p.lathe("brass", PackedVector2Array([Vector2(0.0, -0.03), Vector2(0.045, -0.03), Vector2(0.055, 0.0)]), 14)
+	p.lathe(glow, PackedVector2Array([Vector2(r, y - r * 0.42), Vector2(r * 0.92, y + r * 0.62)]), 36)
+	p.lathe("brass", PackedVector2Array([Vector2(r * 0.99, y - r * 0.45), Vector2(r * 1.02, y - r * 0.45), Vector2(r * 1.02, y - r * 0.40), Vector2(r * 0.99, y - r * 0.40)]), 36)
+	p.lathe("brass", PackedVector2Array([Vector2(r * 0.91, y + r * 0.60), Vector2(r * 0.94, y + r * 0.60), Vector2(r * 0.94, y + r * 0.65), Vector2(r * 0.91, y + r * 0.65)]), 36)
+	p.lathe(glow, PackedVector2Array([Vector2(0.0, y - r * 0.30), Vector2(r * 0.97, y - r * 0.32)]), 28)
+	for j in 3:
+		var a := TAU * j / 3.0
+		p.tube("brass", PackedVector3Array([Vector3(0, y + r * 0.85, 0), Vector3(cos(a) * r * 0.92, y + r * 0.62, sin(a) * r * 0.92)]), 0.004, 4)
+	return nm
+
+
+## a tin shade on a cord: the lamp of whoever works here
+static func tin(k: Kit, drop := 3.0, r := 0.24, glow := "g.lamp") -> String:
+	var nm := "tin_%d_%d_%s" % [int(drop * 10), int(r * 100), glow.replace(".", "")]
+	if k.has_part(nm):
+		return nm
+	var p := k.part(nm, 0.0)
+	var y := -drop
+	p.tube("iron", PackedVector3Array([Vector3(0, 0, 0), Vector3(0, y + r * 0.8, 0)]), 0.005, 5)
+	p.lathe("iron", PackedVector2Array([Vector2(r, y), Vector2(r * 0.98, y + 0.012), Vector2(r * 0.30, y + r * 0.50), Vector2(r * 0.20, y + r * 0.62), Vector2(r * 0.18, y + r * 0.84), Vector2(0.0, y + r * 0.88)]), 28)
+	p.lathe("cream", PackedVector2Array([Vector2(r * 0.985, y + 0.004), Vector2(r * 0.27, y + r * 0.48), Vector2(0.0, y + r * 0.50)]), 28, 0.0, TAU, true)
+	p.ball(glow, Vector3(0, y + r * 0.20, 0), r * 0.20, 12, 1.25)
+	return nm
+
+
+## a long green shade over a table, on two rods: l its length
+static func bar(k: Kit, drop := 3.0, l := 1.6, glow := "g.warm") -> String:
+	var nm := "bar_%d_%d_%s" % [int(drop * 10), int(l * 100), glow.replace(".", "")]
+	if k.has_part(nm):
+		return nm
+	var p := k.part(nm, 0.0)
+	var y := -drop
+	for s: float in [-1.0, 1.0]:
+		p.tube("brass", PackedVector3Array([Vector3(0, 0, s * l * 0.32), Vector3(0, y + 0.13, s * l * 0.32)]), 0.008, 6)
+		p.ball("brass", Vector3(0, y + 0.14, s * l * 0.32), 0.022, 8)
+	var o := PackedVector2Array([Vector2(0.17, 0.0), Vector2(0.165, 0.035), Vector2(0.12, 0.085), Vector2(0.06, 0.115), Vector2(0.0, 0.125)])
+	for s: float in [-1.0, 1.0]:
+		for j in o.size() - 1:
+			var a := o[j]
+			var b := o[j + 1]
+			p.quad("g.shade", Vector3(s * a.x, y + a.y, -l * 0.5), Vector3(s * a.x, y + a.y, l * 0.5), Vector3(s * b.x, y + b.y, l * 0.5), Vector3(s * b.x, y + b.y, -l * 0.5), Vector3(s * (b.y - a.y), a.x - b.x, 0).normalized())
+		p.bx("brass", s * 0.17 - 0.006, y - 0.006, -l * 0.5, s * 0.17 + 0.006, y + 0.006, l * 0.5)
+		p.bx("brass", -0.17, y - 0.004, s * l * 0.5 - 0.008, 0.17, y + 0.05, s * l * 0.5 + 0.008, 0.004)
+	p.quad(glow, Vector3(-0.150, y + 0.012, -l * 0.49), Vector3(0.150, y + 0.012, -l * 0.49), Vector3(0.150, y + 0.012, l * 0.49), Vector3(-0.150, y + 0.012, l * 0.49), Vector3.DOWN)
+	return nm
+
+
 static func desk_lamp(k: Kit) -> String:
 	if k.has_part("desk_lamp"):
 		return "desk_lamp"
@@ -522,6 +596,177 @@ static func banner(k: Kit, w: float, h: float, key := "banner") -> void:
 			b.u[base + j * 9 + i] = Vector2(i / 8.0, float(j) / ny)
 	k.tube("brass", PackedVector3Array([Vector3(-w * 0.5 - 0.12, 0, 0), Vector3(w * 0.5 + 0.12, 0, 0)]), 0.03, 8, true)
 	k.bx("brass", -w * 0.5, -h - 0.04, -0.02, w * 0.5, -h, 0.02)
+
+
+## a case of bound books, in bays no wider than a board will carry. Two parts: the case, and what stands in it (which throws no shadow of
+## its own). Five tones of leather, three heights, folios at the foot, in sets that were delivered as sets. used: up to that height
+## somebody has had them out: spines pale from handling, nothing flush, gaps, a few lying down
+const SPINES := ["bk.0", "bk.1", "bk.2", "bk.3", "bk.4"]
+
+
+static func bookcase(k: Kit, t: Transform3D, w := 3.0, h := 4.1, v := 0, used := 0.0) -> void:
+	var nm := "case_%d_%d" % [int(w * 100), int(h * 10)]
+	var ys: Array[float] = [0.16]
+	var want := [0.44, 0.40, 0.35, 0.33, 0.33, 0.31]
+	while ys[-1] + float(want[mini(ys.size() - 1, 5)]) < h - 0.14:
+		ys.append(ys[-1] + float(want[mini(ys.size() - 1, 5)]))
+	var ex := (h - 0.14 - 0.16) / (ys[-1] - 0.16)
+	for i in ys.size():
+		ys[i] = 0.16 + (ys[i] - 0.16) * ex
+	var bays := maxi(1, roundi(w / 0.98))
+	var bw := (w - 0.12) / bays
+	if not k.has_part(nm):
+		var p := k.part(nm, 70.0)
+		p.quad("wood", Vector3(-w * 0.5, 0, 0.02), Vector3(w * 0.5, 0, 0.02), Vector3(w * 0.5, h, 0.02), Vector3(-w * 0.5, h, 0.02), Vector3.BACK)
+		for i in bays + 1:
+			var x := -w * 0.5 + 0.06 + bw * i
+			var e := i == 0 or i == bays
+			var hw := 0.030 if e else 0.017
+			x += (0.030 if i == bays else -0.030) if e else 0.0
+			p.bx("wood", x - hw, 0.0, 0.0, x + hw, h, 0.45 if e else 0.415, 0.006, "bn")
+		p.bx("wood", -w * 0.5, 0.0, 0.0, w * 0.5, 0.16, 0.47, 0.008, "bn")
+		p.bx("wood", -w * 0.5 - 0.03, h - 0.12, 0.0, w * 0.5 + 0.03, h + 0.04, 0.51, 0.012, "n")
+		p.bx("brass", -w * 0.5, h - 0.14, 0.45, w * 0.5, h - 0.12, 0.475)
+		for r in range(1, ys.size() - 1):
+			p.bx("wood", -w * 0.5 + 0.06, ys[r] - 0.028, 0.02, w * 0.5 - 0.06, ys[r], 0.40, 0.0, "new")
+			for i in bays:      # (a name for the board, on brass)
+				var x := -w * 0.5 + 0.06 + bw * (i + 0.5)
+				p.quad("brass", Vector3(x - 0.05, ys[r] - 0.024, 0.4015), Vector3(x + 0.05, ys[r] - 0.024, 0.4015), Vector3(x + 0.05, ys[r] - 0.004, 0.4015), Vector3(x - 0.05, ys[r] - 0.004, 0.4015), Vector3.BACK)
+		p.sol_box(-w * 0.5, 0.0, 0.0, w * 0.5, h, 0.47)
+	var bn := "%s_%d%s" % [nm, v, "u" if used > 0.0 else ""]
+	if not k.has_part(bn):
+		var p := k.part(bn, 60.0)
+		k.shadeless(bn)
+		var g := RandomNumberGenerator.new()
+		g.seed = 5201 + v * 131 + int(w * 100.0)
+		for r in ys.size() - 1:
+			for i in bays:
+				var x0 := -w * 0.5 + 0.06 + bw * i + (0.017 if i > 0 else 0.0)
+				var x1 := -w * 0.5 + 0.06 + bw * (i + 1) - (0.017 if i < bays - 1 else 0.0)
+				if ys[r] + 0.10 < used:
+					_had_out(p, g, x0, x1, ys[r], ys[r + 1] - ys[r] - 0.034)
+				else:
+					_in_sets(p, g, x0, x1, ys[r], ys[r + 1] - ys[r] - 0.034)
+	k.put(nm, t)
+	k.put(bn, t)
+
+
+static func _in_sets(p: Kit, g: RandomNumberGenerator, x0: float, x1: float, y: float, clear: float) -> void:
+	var x := x0 + 0.003
+	while x < x1 - 0.022:
+		var key: String = SPINES[g.randi() % 5]
+		var fit := [0.205, 0.265, 0.315, 0.375].filter(func(q: float) -> bool: return q < clear - 0.012)
+		var bh: float = fit[-1] if g.randf() < 0.62 or fit.size() < 2 else fit[-2]
+		var t := g.randf_range(0.027, 0.056) * (1.25 if bh > 0.30 else 1.0)
+		var lab := g.randi() % 3
+		var n := g.randi_range(5, 15)
+		for i in n:
+			var tt := minf(t, x1 - 0.003 - x)
+			if tt < 0.016:
+				x = x1
+				break
+			_book(p, key, x, tt, y, bh, 0.368, lab, (1 if i == 0 else 0) + (2 if i == n - 1 else 0), 0.17 + 0.3 * bh)
+			x += tt
+
+
+static func _had_out(p: Kit, g: RandomNumberGenerator, x0: float, x1: float, y: float, clear: float) -> void:
+	var x := x0 + 0.008
+	var tone := func() -> String: return "bk.w" if g.randf() < 0.42 else SPINES[g.randi() % 5]
+	while x < x1 - 0.05:
+		var roll := g.randf()
+		if roll < 0.13:       # (it is on the floor by the window)
+			x += g.randf_range(0.05, 0.17)
+			continue
+		if roll < 0.26 and x1 - x > 0.33:
+			var yy := y
+			for i in g.randi_range(2, 4):
+				var t := g.randf_range(0.022, 0.048)
+				var l := g.randf_range(0.21, 0.30)
+				if yy + t > y + clear - 0.02:
+					break
+				var o := g.randf_range(0.0, 0.02)
+				var zf := 0.372 + g.randf_range(-0.03, 0.015)
+				p.bx(tone.call(), x + o, yy, zf - 0.19, x + o + l, yy + t, zf, 0.003, "bn")
+				p.quad("parch", Vector3(x + o + 0.004, yy + 0.004, zf + 0.0005), Vector3(x + o + l - 0.004, yy + 0.004, zf + 0.0005), Vector3(x + o + l - 0.004, yy + t - 0.004, zf + 0.0005), Vector3(x + o + 0.004, yy + t - 0.004, zf + 0.0005), Vector3.BACK)
+				yy += t
+			x += 0.325
+			continue
+		var n := g.randi_range(2, 6)
+		for i in n:
+			var bh := minf(g.randf_range(0.17, 0.36), clear - 0.02)
+			var t := g.randf_range(0.016, 0.046)
+			var a := g.randf_range(0.10, 0.24) if i == n - 1 and g.randf() < 0.6 else 0.0
+			if x + bh * sin(a) + t > x1 - 0.004:
+				x = x1
+				break
+			p.push(Transform3D(Basis(Vector3.BACK, a), Vector3(x + bh * sin(a), y, 0)))
+			_book(p, tone.call(), 0.0, t, 0.0, bh, 0.368 - g.randf_range(-0.012, 0.045), g.randi() % 4, 3, 0.16)
+			p.pop()
+			x += bh * sin(a) + t + 0.001
+
+
+## one of them, its back to the room: a round back in three faces, the block of its pages, two fillets of gold and a label. ends: 1 its left
+## side is seen, 2 its right, 3 both
+static func _book(p: Kit, key: String, x: float, t: float, y: float, bh: float, zf: float, lab: int, ends: int, deep: float) -> void:
+	var e := minf(t * 0.24, 0.010)
+	var ax := [x + 0.0006, x + e, x + t - e, x + t - 0.0006]
+	var az := [zf - 0.008, zf, zf, zf - 0.008]
+	for i in 3:
+		p.quad(key, Vector3(ax[i], y, az[i]), Vector3(ax[i + 1], y, az[i + 1]), Vector3(ax[i + 1], y + bh, az[i + 1]), Vector3(ax[i], y + bh, az[i]), Vector3(0.62 * (i - 1), 0, 1).normalized())
+	var zb := zf - deep
+	p.quad("parch", Vector3(x + 0.002, y + bh - 0.004, zf - 0.010), Vector3(x + t - 0.002, y + bh - 0.004, zf - 0.010), Vector3(x + t - 0.002, y + bh - 0.004, zb), Vector3(x + 0.002, y + bh - 0.004, zb), Vector3.UP)
+	if ends & 1:
+		p.quad(key, Vector3(x, y, zb), Vector3(x, y, zf - 0.008), Vector3(x, y + bh, zf - 0.008), Vector3(x, y + bh, zb), Vector3.LEFT)
+	if ends & 2:
+		p.quad(key, Vector3(x + t, y, zf - 0.008), Vector3(x + t, y, zb), Vector3(x + t, y + bh, zb), Vector3(x + t, y + bh, zf - 0.008), Vector3.RIGHT)
+	if lab == 3 or t < 0.02:
+		return
+	var zg := zf + 0.0007
+	var tag := func(q: String, y0: float, y1: float) -> void:
+		p.quad(q, Vector3(ax[1], y0, zg), Vector3(ax[2], y0, zg), Vector3(ax[2], y1, zg), Vector3(ax[1], y1, zg), Vector3.BACK)
+	tag.call("gilt", y + bh * 0.13, y + bh * 0.13 + 0.0032)
+	tag.call("gilt", y + bh * 0.87, y + bh * 0.87 + 0.0032)
+	if lab < 2:
+		var yl := y + bh * (0.66 if lab == 0 else 0.30)
+		tag.call("bk.1" if key in ["bk.2", "bk.3", "bk.4"] else "bk.4", yl, yl + minf(bh * 0.13, 0.036))
+	else:
+		tag.call("gilt", y + bh * 0.70, y + bh * 0.70 + 0.0032)
+		tag.call("gilt", y + bh * 0.30, y + bh * 0.30 + 0.0032)
+
+
+## a picture's lamp: an arm out of the wall, a trough at the end of it turned back to what is below. +z is out of the wall
+static func piclamp(k: Kit, out := 0.42, l := 0.30, glow := "g.lamp") -> String:
+	var nm := "piclamp_%d_%d_%s" % [int(out * 100), int(l * 100), glow.replace(".", "")]
+	if k.has_part(nm):
+		return nm
+	var p := k.part(nm, 45.0)
+	k.shadeless(nm)
+	p.bx("brass", -0.040, -0.040, 0.0, 0.040, 0.040, 0.012, 0.004, "n")
+	p.tube("brass", Kit.bend(PackedVector3Array([Vector3(0, 0, 0.01), Vector3(0, 0.0, 0.07), Vector3(0, 0.085, out * 0.45), Vector3(0, 0.075, out)]), 0.05, 4), 0.0065, 6)
+	p.push(Transform3D(Basis(Vector3(1, 0, 0), 0.75), Vector3(0, 0.060, out)))
+	p.bx("brass", -l * 0.5, -0.012, -0.026, l * 0.5, 0.020, 0.026, 0.006, "b")
+	p.quad(glow, Vector3(-l * 0.47, -0.010, 0.020), Vector3(l * 0.47, -0.010, 0.020), Vector3(l * 0.47, -0.010, -0.020), Vector3(-l * 0.47, -0.010, -0.020), Vector3.DOWN)
+	p.pop()
+	return nm
+
+
+## a bird folded out of one sheet of paper, nineteen centimetres across; it flies toward -z
+static func bird(p: Kit, key: String) -> void:
+	var nose := Vector3(0, 0.006, -0.082)
+	var tail := Vector3(0, 0.026, 0.086)
+	var k1 := Vector3(0, -0.020, -0.016)
+	var k2 := Vector3(0, -0.014, 0.046)
+	var f: Array = []
+	for s: float in [-1.0, 1.0]:
+		var s1 := Vector3(s * 0.004, 0.012, -0.018)
+		var s2 := Vector3(s * 0.004, 0.010, 0.040)
+		var w1 := Vector3(s * 0.058, 0.030, -0.014)
+		var w2 := Vector3(s * 0.096, 0.046, 0.034)
+		f.append_array([[nose, k1, s1], [k1, k2, s2, s1], [k2, tail, s2], [s1, w1, w2], [s1, w2, s2]])
+	for q: Array in f:
+		var n := ((q[1] as Vector3) - (q[0] as Vector3)).cross((q[2] as Vector3) - (q[0] as Vector3)).normalized()
+		p.face(key, PackedVector3Array(q), n)
+		p.face(key, PackedVector3Array(q), -n)
 
 
 # ------------------------------------------------------------------ paper

@@ -31,7 +31,7 @@ const MATS := [[-15.6, 75.0, 0.30, "w.2"], [-15.6, 90.4, -0.45, "w.3"], [15.6, 7
 const RIB := 5                   # ribs in the passage
 const RW := 1.10
 
-const KEYS := ["f.wet", "f.fore", "f.pass", "f.way", "holm", "l.holm", "moss.w", "shade.tree", "bark", "wood", "cer", "ash", "ashd", "cream", "blk", "bas", "brz", "brzb", "brass", "gilt", "verd", "iron", "cel", "cal", "velv", "f.court", "f.flag", "f.nave", "f.black", "g.warm", "g.lamp", "g.dim", "g.off", "scale", "obs", "parch", "mask", "musl", "dam", "blkc", "felt", "woods", "pack.a", "pack.b", "reed.mat", "silk"]
+const KEYS := ["f.wet", "f.fore", "f.pass", "f.way", "holm", "l.holm", "moss.w", "shade.tree", "bark", "wood", "cer", "ash", "ashd", "cream", "blk", "bas", "brz", "brzb", "brass", "gilt", "verd", "iron", "cel", "cal", "velv", "f.court", "f.flag", "f.nave", "f.black", "g.warm", "g.lamp", "g.dim", "g.off", "scale", "obs", "parch", "mask", "musl", "dam", "blkc", "felt", "woods", "pack.a", "pack.b", "reed.mat", "silk", "hd.b", "hd.w", "hd.k"]
 
 
 static func materials(mats: Object) -> void:
@@ -190,8 +190,8 @@ static func _front(k: Kit, z: Node3D) -> void:
 			var x := s * (21.0 + 15.0 * i)
 			k.put(_buttress(k, i == 0), Transform3D(Basis.IDENTITY, Vector3(x, FORE, ZF)))
 			k.sol_box(x - 2.3, FORE, ZF, x + 2.3, 12.0, ZF + 2.9)
-			var keys := ["brz", "iron", "brzb", "brz", "verd", "iron", "brz"]
-			k.put(Parts.bust(k, keys[(i * 3 + (1 if s > 0 else 0)) % 7], false), Transform3D(Basis.from_scale(Vector3.ONE * 5.75), Vector3(x, TOP + 3.1, ZF - 0.4)))
+			var who := i * 3 + (1 if s > 0 else 0)
+			k.put(Parts.bust(k, ["hd.b", "hd.k", "hd.b", "hd.w"][who % 4], false, (who / 2) % 4), Transform3D(Basis.from_scale(Vector3.ONE * 5.75), Vector3(x, TOP + 3.1, ZF - 0.4)))
 	# the cornice and the parapet, broken by the buttresses
 	k.sweep("pale", PackedVector2Array([Vector2(-116, ZF), Vector2(116, ZF)]), PackedVector2Array([Vector2(0, -1.5), Vector2(0.35, -1.1), Vector2(0.35, -0.7), Vector2(0.8, -0.3), Vector2(0.8, 0.5), Vector2(0.15, 0.5), Vector2(0.15, 1.5), Vector2(-1.0, 1.5)]), TOP, {"at": Vector2(0, 200)})
 	k.sweep("gilt", PackedVector2Array([Vector2(-116, ZF), Vector2(116, ZF)]), PackedVector2Array([Vector2(0.80, 0.02), Vector2(0.86, 0.02), Vector2(0.86, 0.14), Vector2(0.80, 0.14)]), TOP, {"at": Vector2(0, 200)})
@@ -199,7 +199,7 @@ static func _front(k: Kit, z: Node3D) -> void:
 	k.prism("pale", Kit.cruci(9.0, 7.0, 3, 0.8, Vector2(0, ZF - 8.0)), TOP, TOP + 3.4)
 	k.prism("gilt", Kit.cruci(9.1, 7.1, 3, 0.8, Vector2(0, ZF - 8.0)), TOP + 3.0, TOP + 3.12, {"bot": true})
 	# (its own plinth sunk in this one: twenty metres from the chin to the crown)
-	z.call("figure", "res://data/statues/eternian/et_head_colossus_crowned_gold.glb", Vector3(0, TOP + 3.4 - 7.0, ZF - 8.0), 0.0, 27.1, {"body": "gold.plate"})
+	z.call("figure", "res://data/statues/eternian/et_head_colossus_crowned_gold.glb", Vector3(0, TOP + 3.4 - 7.0, ZF - 8.0), 0.0, 27.1, {"body": "gold.plate", "round": 5})
 	# the State's cloth, either side
 	for s: float in [-1.0, 1.0]:
 		k.push(Transform3D(Basis.IDENTITY, Vector3(s * 21.0, TOP - 3.4, ZF + 3.02)))
@@ -440,7 +440,7 @@ static func _pool(k: Kit, z: Node3D) -> void:
 		k.prism(q[3], Kit.cruci(q[0], q[0], 3, 0.36), q[1], q[2])
 	k.prism("gilt", Kit.cruci(3.78, 3.78, 3, 0.36), 1.72, 1.82, {"bot": true})
 	# (thirteen metres of somebody on a foot that is mostly sunk in these steps)
-	z.call("figure", "res://data/statues/eternian/et_statue_orans_gold.glb", Vector3(0, 2.6 - 3.0, 0), 0.0, 16.0, {"body": "gold.plate"})
+	z.call("figure", "res://data/statues/eternian/et_statue_orans_gold.glb", Vector3(0, 2.6 - 3.0, 0), 0.0, 16.0, {"body": "gold.plate", "round": 5})
 
 
 static func _drum(r: float, h: float) -> PackedVector3Array:

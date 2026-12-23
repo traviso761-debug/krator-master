@@ -27,6 +27,7 @@ const NAMES := {
 	"sn_sound": "the Sanctum's own sound: its rooms' echoes, beds, doors, steps (sanctum/sn_audio.gd)",
 	"sn_grade": "the Sanctum's colour table: no red, some blue left in the darks (sanctum/sn_grade.gd)",
 	"sn_calm": "the Sanctum: a polished stone grows rougher where its grain is finer than a pixel (sanctum.gd _deep)",
+	"sn_round": "the Sanctum's statues finished round, not left in the 1,900 flat planes they were roughed out in (sanctum/sn_smooth.gd)",
 	"sn_depth32": "the Sanctum's lamps: 32 bits of depth in their shadows, not 16 (sanctum.gd _deep)",
 	"sn_own": "the Sanctum: the visitor throws a shadow like anybody else (sanctum.gd _tick_own)",
 	"sn_grille": "the Sanctum's well: its parapets openwork near by, not plates of bronze (sanctum/shaders/sn_grille.gdshader)",

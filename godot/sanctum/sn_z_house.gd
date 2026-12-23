@@ -483,7 +483,7 @@ static func _doors(k: Kit, z: Node3D) -> void:
 		k.sol_hull(PackedVector3Array([Vector3(a.x, -0.4, a.y), Vector3(b.x, -0.4, b.y), Vector3(c.x + s * 0.6, -0.4, c.y), Vector3(d.x + s * 0.6, -0.4, d.y), Vector3(a.x, 0, a.y), Vector3(b.x, 0, b.y), Vector3(c.x + s * 0.6, 0, c.y), Vector3(d.x + s * 0.6, 0, d.y)]))
 		z.call("bronze", "Suite_" + str(q[0]), t * Transform3D(Basis.IDENTITY, Vector3(0, 0, 0.14)), 2.4, 4.4, {"near": 3.0, "speed": 0.7})
 		z.call("omni", Vector3(s * (W + 1.6), 3.6, SUITE_Z), Color(1.0, 0.70, 0.40), 0.9, 4.5, {"att": 1.0, "fog": 0.2})
-		k.put(Parts.pendant(k, 0.9, 0.16, "g.warm"), k.at(Vector3(s * (W + 1.6), 4.4, SUITE_Z)))
+		k.put(Parts.bowl(k, 0.9, 0.24, "g.warm"), k.at(Vector3(s * (W + 1.6), 4.4, SUITE_Z)))
 		z.call("prop", "eternian_court_alabaster_lamp", Vector3(s * 10.2, 0, SUITE_Z + 1.95 - 0.0), 0.0)
 	z.call("prop", "et_court_anker_horologium", Vector3(-9.9, 0, -23.2), 0.0)
 	z.call("prop", "eternian_court_ancestor_niche", Vector3(9.9, 0, -23.35), 0.0)
@@ -493,7 +493,7 @@ static func _doors(k: Kit, z: Node3D) -> void:
 static func _light(z: Node3D) -> void:
 	var sun := Color(1.0, 0.80, 0.50)
 	var to := Vector3(0, 10.0, -13.0)
-	z.call("spot", to + SUN * 150.0, to, sun, 6.4, 260.0, 6.6, {"shadow": true, "fog": 0.9, "att": 0.0, "edge": 0.25, "size": 0.35, "gi": 1.0, "bias": 0.03, "nbias": 1.0, "blur": 1.0, "name": "Ten"})
+	z.call("spot", to + SUN * 150.0, to, sun, 6.4, 260.0, 6.0, {"shadow": true, "fog": 0.9, "att": 0.0, "edge": 0.25, "size": 1.3, "gi": 1.0, "bias": 0.03, "nbias": 1.0, "blur": 0.8, "name": "Ten"})      # (size: the sun's own disc at that distance)
 	z.call("area", Vector3(0, 12.5, -D - 1.2), Vector3(0, -0.12, 1), 7.6, 22.0, Color(0.74, 0.86, 1.0), 0.13, 34.0, {"fog": 0.4, "spec": 0.5, "att": 0.9, "nogi": true})
 	for s: float in [-1.0, 1.0]:
 		for zz: float in [-4.07, -16.33]:

@@ -61,7 +61,7 @@ static func materials(mats: Object) -> void:
 		for i in q.size():
 			tread.append(Vector4(q[i][0], q[i][1], 1.0 if i == q.size() - 1 else 0.0, q[i][2]))
 	var hall: Dictionary = (mats.call("spec", "f.nave") as Dictionary).duplicate()
-	hall.merge({"worn": tread, "worn_n": tread.size(), "worn_k": 0.85, "worn_to": Vector2(3.4, 0.30)}, true)
+	hall.merge({"worn": tread, "worn_n": tread.size(), "worn_k": 0.9, "worn_to": Vector2(3.4, 0.30), "worn_c": Vector3(0.085, 0.075, 0.062)}, true)
 	mats.call("add", "f.hall", hall)
 	mats.call("add", "sign.no", {"mat": preload("res://krator/kscript_plaques.gd").eternian_plaque_mat(["no:man"], "h", "heir"), "gi": Color(0.10, 0.09, 0.06)})
 	mats.call("add", "g.arc", {"s": "sn_glow", "glow": Vector3(1.0, 0.93, 0.80), "energy": 60.0, "lit": 1.0, "cast": false})
@@ -71,7 +71,7 @@ static func materials(mats: Object) -> void:
 		"energy": 0.8, "dark": 0.4, "thick": 0.6, "lit": 1.0, "emit": Color(0.62, 0.78, 1.0), "e": 0.3})
 
 
-const KEYS := ["f.nave", "f.hall", "sign.no", "obs", "parch", "f.way", "cel", "cream", "ash", "ashd", "cream", "blk", "bas", "brz", "brzb", "brass", "g.warm", "g.lamp", "g.dim", "ony", "f.black", "dam", "blkc", "mask", "carve", "gilt", "velv", "alab", "onyx.big", "onyx.in", "g.arc", "f.stage", "iron", "onyx.lan", "day.oc", "stage", "wood", "felt", "musl"]
+const KEYS := ["f.nave", "f.hall", "hd.b", "hd.w", "verd", "sign.no", "obs", "parch", "f.way", "cel", "cream", "ash", "ashd", "cream", "blk", "bas", "brz", "brzb", "brass", "g.warm", "g.lamp", "g.dim", "ony", "f.black", "dam", "blkc", "mask", "carve", "gilt", "velv", "alab", "onyx.big", "onyx.in", "g.arc", "f.stage", "iron", "onyx.lan", "day.oc", "stage", "wood", "felt", "musl"]
 
 
 static func build(z: Node3D) -> void:
@@ -518,8 +518,8 @@ static func _stands(k: Kit, z: Node3D) -> void:
 			k.pop()
 			k.put(Parts.desk_lamp(k).replace("desk_lamp", "desk_lamp"), k.at(Vector3(s * 10.62, 1.22, zp - 0.32), -s * PI * 0.5))
 			k.sol_cyl(Vector3(s * 10.3, 0, zp), 0.5, 1.3)
-	# (in the house's own stones and metals: the models' sparkle like foil from across the nave)
-	var who := [["pray_bronze", "brz"], ["orans_gold", "gilt"], ["tablet_titanium", "cel"], ["cross_stone", "cream"], ["orans_gold", "brzb"]]
+	# (in the house's own stones and metals, clean ones: a leafed or a patined scan on a figure sparkles like foil from across the nave)
+	var who := [["pray_bronze", "brzb"], ["orans_gold", "hd.b"], ["tablet_titanium", "cel"], ["cross_stone", "hd.w"], ["orans_gold", "verd"]]
 	for s: float in [-1.0, 1.0]:
 		for i in 5:
 			var st: Array = who[(i + (2 if s > 0 else 0)) % 5]
@@ -546,7 +546,7 @@ static func _light(z: Node3D) -> void:
 		z.call("spot", Vector3(s * 20.2, 4.32, -62.2), Vector3(s * 17.55, 0.0, -56.6), Color(1.0, 0.76, 0.46), 15.0, 17.0, 24.0, {"far": 110.0, "fog": 1.6, "shadow": true, "size": 0.05, "att": 0.9, "edge": 0.4, "spec": 0.35, "nogi": true, "name": "WayOn"})
 	z.call("omni", Vector3(20.66, 1.35, -62.95), Color(0.80, 1.0, 0.80), 0.30, 2.6, {"far": 40.0, "fog": 0.2})      # (the porters' table lamp)
 	# what the one who dresses it sees by: a lamp drawn down low over the next one
-	(z.get("k") as Kit).put(Parts.pendant(z.get("k"), 3.4, 0.26, "g.lamp"), Transform3D(Basis.IDENTITY, Vector3(-9.5, DAIS + 6.6, -61.3)))
+	(z.get("k") as Kit).put(Parts.tin(z.get("k"), 3.72, 0.27, "g.lamp"), Transform3D(Basis.IDENTITY, Vector3(-9.5, DAIS + 6.6, -61.3)))
 	z.call("omni", Vector3(-9.5, DAIS + 2.62, -61.3), Color(1.0, 0.84, 0.60), 2.0, 7.5, {"far": 40.0, "fog": 0.5, "shadow": true, "att": 0.9, "spec": 0.0})
 	for s: float in [-1.0, 1.0]:
 		z.call("omni", Vector3(s * 10.0, 13.0, -9.0), Color(0.62, 0.78, 1.0), 0.4, 14.0, {"nogi": true, "fog": 0.0})

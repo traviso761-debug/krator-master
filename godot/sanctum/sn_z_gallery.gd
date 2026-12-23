@@ -286,7 +286,7 @@ static func _round(k: Kit, z: Node3D) -> void:
 			k.push(Kit.radial(a0 + (TAU / 4.0 - 0.20) * t, 0.0, 2.30, c))
 			k.bx("brzb", -0.18, 0.0, -0.05, 0.18, 0.375, 0.05, 0.01, "b")
 			k.pop()
-	z.call("figure", "res://data/statues/eternian/et_statue_orans_gold.glb", Vector3(c.x, 1.15, c.y), PI, 4.5, {"solid": false, "body": "brzd", "foot": "blk"})
+	z.call("figure", "res://data/statues/eternian/et_statue_orans_gold.glb", Vector3(c.x, 1.15, c.y), PI, 4.5, {"solid": false, "body": "hd.b", "foot": "blk"})
 	z.call("use", Vector3(0, 1.2, RC + 1.9), "Look up", func(_c: Dictionary) -> bool:
 		host.call("toast", "She has her back to you", "Everybody meets her that way. She went first, before there was a gallery, and it was built up to her from behind.", 9.0)
 		return true, {"sub": "One has to go round her", "reach": 2.8})

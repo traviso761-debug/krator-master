@@ -790,7 +790,8 @@ static func _light(k: Kit, z: Node3D) -> void:
 	box.call(-12.0, 12.0, 17.0, 17.4, -30.0, -12.3)
 	box.call(-9.0, 9.0, 9.0, 9.4, -50.0, -28.3)
 	# (a lamp that stands for the sun has to stand on the line of the ray it is there for: from anywhere else its rays, which spread, miss)
-	z.call("spot", FACE + S * 186.0, Vector3(0, 8.0, -12.0), Color(1.0, 0.93, 0.80), 6.6, 260.0, 9.4, {"shadow": true, "fog": 1.1, "att": 0.0, "edge": 0.15, "size": 0.2, "gi": 0.9, "bias": 0.03, "nbias": 0.8, "blur": 0.8, "name": "Noon"})
+	# ... its cone no wider than the window (134 m from it): every metre it lights in vain is taken from the sharpness of the rest
+	z.call("spot", FACE + S * 186.0, Vector3(0, 14.8, 11.5), Color(1.0, 0.93, 0.80), 6.6, 260.0, 5.6, {"shadow": true, "fog": 1.1, "att": 0.0, "edge": 0.15, "size": 1.0, "gi": 0.9, "bias": 0.03, "nbias": 0.8, "blur": 0.8, "name": "Noon"})
 	z.call("area", Vector3(0, 13.5, DAP + 0.2), Vector3(0, -0.15, -1), 4.2, 25.0, Color(0.74, 0.86, 1.0), 0.26, 21.0, {"fog": 0.4, "spec": 0.3, "nogi": true})      # (no farther than the far wall: it throws no shadow)
 	# what one sees of it in the air of the two rooms behind
 	var rk := Kit.new()
