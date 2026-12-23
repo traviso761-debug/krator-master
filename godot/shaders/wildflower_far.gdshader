@@ -65,7 +65,11 @@ void fragment() {
 	float k = smoothstep(in_start, in_end, cam_d) * (1.0 - smoothstep(out_start, out_end, cam_d));
 	// the patch's own edge, soft and ragged, so patches merge into a drift and never show a square
 	vec2 q = UV * 2.0 - 1.0;
-	float edge = 1.0 - smoothstep(0.55, 1.0, length(q) + 0.3 * (vn21(v_wp.xz * 1.3 + 3.1) - 0.5));
+	// at range a dense drift is a solid sheet (far_k below): its rim then takes lobes a third of the patch wide, so a far
+	// patch is an irregular drift, never a foreshortened disc's crisp dash (2026-12-22)
+	float far_e = smoothstep(90.0, 220.0, cam_d) * smoothstep(0.45, 0.8, v_den);
+	float rim_n = mix(vn21(v_wp.xz * 1.3 + 3.1) - 0.5, 0.65 * (vn21(v_wp.xz * 0.33 + 11.7) - 0.5) + 0.35 * (vn21(v_wp.xz * 1.3 + 3.1) - 0.5), far_e);
+	float edge = 1.0 - smoothstep(mix(0.55, 0.25, far_e), 1.0, length(q) + mix(0.3, 1.1, far_e) * rim_n);
 	// the stipple: a flower per cell of the ground, its chance the drift's density
 	vec3 g = v_wp + stream_origin;
 	// ragged drifts: a coarse noise of the ground thins the patch in blotches, so its edge is never a disc's

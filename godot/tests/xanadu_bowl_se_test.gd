@@ -281,6 +281,12 @@ func _tree_tally(fl: Node, c: Vector2, on: bool) -> Dictionary:
 	var n := 0
 	var hot := 0
 	var hot_list: Array = (fl.get("HOT_DRY") as Array) + (fl.get("VALE_ORNAMENT") as Array)
+	# and a town's lowland garden trees (the cool steppe's towns plant COOL_GARDEN)
+	var cool: Array = fl.get("COOL_GARDEN")
+	for kind: Variant in (fl.get("GARDEN_TREES") as Dictionary):
+		for g: Variant in (fl.get("GARDEN_TREES") as Dictionary)[kind]:
+			if not cool.has(g) and not hot_list.has(g):
+				hot_list.append(g)
 	for j in range(-30, 31):
 		for i in range(-30, 31):
 			var x := c.x + float(i) * 12.0

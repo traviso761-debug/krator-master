@@ -3351,6 +3351,8 @@ const HOT_DRY := ["opuntia", "pitaya", "ponytail", "adenium", "barrelfrill", "si
 ## a lowland orchard's trees, not the cool steppe's (the Gatehouse's purple and orange crowns, 2026-12-22)
 const VALE_ORNAMENT := ["wisteria", "hazeblossom", "anemonestalk", "breakercrown", "braidcloud", "lanterntree", "topiary",
 	"hivelily", "cloudfrill"]
+## a cool-steppe town's garden trees (_tree_species, the town's ring)
+const COOL_GARDEN := ["ginkgo", "frostwillow", "flamecypress", "cloudpine", "agatepine"]
 const HILL_WOOD := 0.75
 
 
@@ -3639,6 +3641,10 @@ func _tree_species(x: float, z: float, y: float, u: float, u2: float) -> String:
 			var kinds: Array = ["orchard", "shade", "tree"]
 			var gmap: Dictionary = GARDEN_TREES if has_ori else XPLANT
 			var list: Array = gmap[kinds[int(KRand.unit(KRand.mix32(h + 1)) * 3.0) % 3]]
+			# a town on the cool steppe (the Gatehouse) plants the hardy trees, not the lowland orchard's violet, amber and
+			# parasol crowns (2026-12-22)
+			if float(Z.get("cold_steppe", 0.0)) > 0.3:
+				list = COOL_GARDEN
 			var sp := str(list[int(u2 * list.size()) % list.size()])
 			if by_species.has(sp):
 				return sp
