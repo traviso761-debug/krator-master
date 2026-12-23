@@ -23,16 +23,8 @@ varying vec3 v_rest; varying vec4 v_a; varying vec4 v_b; varying vec3 v_w; varyi
 
 void vertex() {
 	v_rest = CUSTOM2.xyz; v_a = CUSTOM0; v_b = CUSTOM1; v_rn = CUSTOM3.xyz;
-	for (int e = 0; e < 2; e++) {                      // the lids turn about the middle of the eye
-		vec3 c = e == 0 ? eye0 : eye1; vec3 o = v_rest - c; float d = length(o); float shut = e == 0 ? lid.x : lid.y;
-		if (d < eye_r * 2.1 && o.z > 0.0) {
-			float el = atan(o.y, o.z); float near = smoothstep(2.05, 1.12, d / eye_r) * smoothstep(1.25, 0.75, abs(o.x) / eye_r);
-			float up = smoothstep(-0.02, 0.18, el) * smoothstep(1.35, 0.55, el), dn = smoothstep(0.02, -0.18, el) * smoothstep(-1.2, -0.45, el);
-			float a = near * (up * (shut * 0.62 - lid.z * 0.55) - dn * (shut * 0.13 + lid.z * 0.25));
-			float s = sin(a), k = cos(a); vec3 q = vec3(o.x, o.y * k - o.z * s, o.y * s + o.z * k) - o;
-			VERTEX += vec3(dot(head_rows[0].xyz, q), dot(head_rows[1].xyz, q), dot(head_rows[2].xyz, q));
-		}
-	}
+	vec3 q = cl_lids(v_rest, eye0, eye_r, lid.x, lid.z, false) + cl_lids(v_rest, eye1, eye_r, lid.y, lid.z, false);
+	VERTEX += vec3(dot(head_rows[0].xyz, q), dot(head_rows[1].xyz, q), dot(head_rows[2].xyz, q));
 	v_w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
 
@@ -58,7 +50,7 @@ void fragment() {
 	// pores and the lines between them, stretched into creases on the lips
 	vec4 g = tri(pores, p, rn, 0.034), g2 = tri(pores, p + 0.31, rn, 0.0135); float k = pore_k * smoothstep(0.0009, 0.0002, mpp) * (1.0 - 0.7 * nail) * (1.0 - 0.6 * scalp);
 	float h = (g.z - 0.72) * 0.00026 + (g2.z - 0.72) * 0.00010 + ((cl_noise3(p * 230.0) - 0.5) * 0.00012 + (cl_noise3(p * 480.0 + 5.0) - 0.5) * 0.00007) * (1.0 - lips);
-	h += lips * 0.00007 * sin(p.x * 2500.0 + 7.0 * cl_noise3(p * vec3(420.0, 160.0, 420.0))) * (0.3 + 0.9 * cl_noise3(p * 260.0 + 3.0));
+	h += lips * 0.00003 * sin(p.x * 2500.0 + 7.0 * cl_noise3(p * vec3(420.0, 160.0, 420.0))) * (0.3 + 0.9 * cl_noise3(p * 260.0 + 3.0));
 	vec3 n = cl_bend(n0, px, py, clamp(vec2(dFdx(h), dFdy(h)) * k * 2.4, -mpp * 0.7, mpp * 0.7));
 	c *= mix(1.0, 0.86 + 0.14 * clamp(g.z * 1.35, 0.0, 1.1), k);
 	float oil = clamp(wet + 0.35 * v_b.x * (1.0 - jaw) + 0.2 * smoothstep(0.02, 0.0, abs(p.x)) * smoothstep(1.60, 1.70, p.y), 0.0, 1.0);
@@ -93,11 +85,11 @@ void light() {
 		vec3 w = v_bleed * bleed_k; vec3 s = vec3(sl, mix(sl, nl, 0.55), nl); vec3 x = clamp(s + w, vec3(0.0), 2.0 * w);
 		vec3 d = max(s - w, vec3(0.0)) + x * x / (4.0 * w);      // the plain cosine, but rounded off within w of the edge
 		d *= mix(1.0, v_mat.y, 0.2); float through = cl_sq(clamp(0.5 - 0.5 * dot(LIGHT, VIEW), 0.0, 1.0)) * v_mat.z * thin_k * (0.5 + 0.5 * clamp(-sl + 0.4, 0.0, 1.0));
-		DIFFUSE_LIGHT += (d + vec3(1.1, 0.30, 0.13) * through) * lc / PI;
-		float r = v_mat.x, f = 0.028 + 0.972 * cl_f(vh); float q = clamp(nl, 0.0, 1.0);
+		DIFFUSE_LIGHT += (d + vec3(0.60, 0.19, 0.09) * through) * lc / PI;
+		float r = v_mat.x, f = 0.028 + 0.60 * cl_f(vh); float q = clamp(nl, 0.0, 1.0);
 		float a = cl_d(nh, r) * cl_g(q, nv, r) * 0.72 + cl_d(nh, r * 0.62) * cl_g(q, nv, r * 0.62) * 0.28;
 		SPECULAR_LIGHT += lc * a * f * q * mix(0.35, 1.0, v_mat.y);
 		// down on the skin, seen against the sun
-		SPECULAR_LIGHT += lc * ALBEDO * pow(1.0 - nv, 5.0) * pow(clamp(0.5 - 0.5 * dot(LIGHT, VIEW), 0.0, 1.0), 3.0) * clamp(nl * 0.7 + 0.45, 0.0, 1.0) * 0.55 * (1.0 - v_mat.w);
+		SPECULAR_LIGHT += lc * ALBEDO * pow(1.0 - nv, 5.0) * pow(clamp(0.5 - 0.5 * dot(LIGHT, VIEW), 0.0, 1.0), 3.0) * clamp(nl * 0.7 + 0.45, 0.0, 1.0) * 0.30 * (1.0 - v_mat.w);
 	}
 }

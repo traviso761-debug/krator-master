@@ -14,12 +14,19 @@ uniform float vary = 0.35;
 uniform float gleam = 1.0;
 uniform float shadowed = 1.0;            // how dark the mass of it is inside
 uniform vec3 under : source_color = vec3(0.11, 0.08, 0.06);     // what is behind a strand: one drawn wider than it is lets that much of it through
+uniform bool lash = false;               // these go with the lids
+uniform vec4 lid = vec4(0.0); uniform vec3 eye0 = vec3(0.0); uniform vec3 eye1 = vec3(0.0); uniform float eye_r = 0.0125; uniform vec4 head_rows[3];
 uniform float debug_view = 0.0;
 
 varying vec3 v_t; varying vec4 v_a; varying vec3 v_nn; varying vec3 v_w; varying float v_lock; varying float v_cover;
 
 void vertex() {
 	vec4 a = CUSTOM0; vec3 t = normalize(NORMAL), n = normalize(TANGENT.xyz);     // carried by the bones as normal and tangent
+	if (lash) {
+		vec3 o = VERTEX - vec3(head_rows[0].w, head_rows[1].w, head_rows[2].w); vec3 p = head_rows[0].xyz * o.x + head_rows[1].xyz * o.y + head_rows[2].xyz * o.z;      // back to where it is at rest
+		vec3 q = cl_lids(p, eye0, eye_r, lid.x, lid.z, true) + cl_lids(p, eye1, eye_r, lid.y, lid.z, true);
+		VERTEX += vec3(dot(head_rows[0].xyz, q), dot(head_rows[1].xyz, q), dot(head_rows[2].xyz, q));
+	}
 	vec3 eye = IN_SHADOW_PASS ? normalize((inverse(MODELVIEW_MATRIX) * vec4(0.0, 0.0, 1.0, 0.0)).xyz) : normalize((inverse(MODELVIEW_MATRIX) * vec4(0.0, 0.0, 0.0, 1.0)).xyz - VERTEX);
 	vec3 side = normalize(cross(t, eye) + 1e-6); float w = thick * mix(1.0, 0.45, a.x * a.x);
 	v_cover = 1.0;

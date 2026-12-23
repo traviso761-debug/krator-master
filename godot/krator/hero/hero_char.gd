@@ -22,7 +22,7 @@ const LEATHER := preload("res://shaders/hero/hero_leather.gdshader")
 # what each garment is made of (colours sRGB)
 const STUFF := {
 	"braccae": {"kind": 1, "weave": "wool", "weave_m": 0.15, "weave_k": 0.45, "dye": Color("4f5964"), "faded": Color("7b858f"), "sheen": Vector3(0.010, 0.011, 0.013), "sheen_r": 0.40, "wrap": 0.09, "thin": 0.0, "wave": 0.042, "wave_k": 0.20, "gate": Vector2(0.07, 0.36), "dusty": 0.75},
-	"tunica": {"kind": 0, "weave": "wool", "weave_m": 0.14, "weave_k": 0.42, "dye": Color("44695f"), "faded": Color("7f9c90"), "sheen": Vector3(0.015, 0.018, 0.016), "sheen_r": 0.42, "wrap": 0.12, "thin": 0.045, "thin_col": Vector3(0.75, 1.0, 0.55), "wave": 0.040, "wave_k": 0.15, "gate": Vector2(0.12, 0.48), "dusty": 0.45},
+	"tunica": {"kind": 0, "weave": "wool", "weave_m": 0.14, "weave_k": 0.42, "dye": Color("3f6459"), "faded": Color("6f8f82"), "sheen": Vector3(0.015, 0.018, 0.016), "sheen_r": 0.42, "wrap": 0.12, "thin": 0.045, "thin_col": Vector3(0.75, 1.0, 0.55), "wave": 0.040, "wave_k": 0.13, "gate": Vector2(0.20, 0.60), "dusty": 0.45},
 	"focale": {"kind": 2, "weave": "felt", "weave_m": 0.16, "weave_k": 0.45, "dye": Color("b5541c"), "faded": Color("cd8447"), "sheen": Vector3(0.026, 0.017, 0.010), "sheen_r": 0.45, "wrap": 0.16, "thin": 0.07, "thin_col": Vector3(1.0, 0.36, 0.08), "wave": 0.028, "wave_k": 0.13, "dusty": 0.0},
 	"lacinia": {"kind": 3, "weave": "felt", "weave_m": 0.16, "weave_k": 0.45, "dye": Color("b5541c"), "faded": Color("cd8447"), "sheen": Vector3(0.026, 0.017, 0.010), "sheen_r": 0.45, "wrap": 0.16, "thin": 0.08, "thin_col": Vector3(1.0, 0.36, 0.08), "wave": 0.028, "wave_k": 0.12, "dusty": 0.0},
 }
@@ -59,6 +59,7 @@ var parts := {}                            # name: MeshInstance3D
 var _eyes: Array[MeshInstance3D] = []
 var _eye_at := PackedVector3Array()
 var _skin: ShaderMaterial
+var _lids: Array[ShaderMaterial] = []      # what blinks: the skin and the lashes
 var _height := Callable()
 var _normal := Callable()
 var _t := 0.0
@@ -85,6 +86,10 @@ func build(opts := {}) -> bool:
 	_make_skin(p, skin, land)
 	_make_eyes(p, land)
 	_make_hair(p, skin, land)
+	for m in _lids:
+		m.set_shader_parameter("eye0", _eye_at[0])
+		m.set_shader_parameter("eye1", _eye_at[1])
+		m.set_shader_parameter("eye_r", float(p.head["eyes"][0]["r"]))
 	_make_leather(p, skin, land)
 	_weave = Weave.new()
 	for n: String in p.head["cloth"]:
@@ -216,6 +221,7 @@ func _make_skin(p: RefCounted, skin: Skin, land: bool) -> void:
 	_skin.set_shader_parameter("face_ref", Vector3(r[0], r[1], r[2]))
 	_skin.set_shader_parameter("tint", Color("bf9068"))
 	_skin.set_shader_parameter("hair", Color("2a1f17"))
+	_lids.append(_skin)
 	_put("skin", _mesh(p, "skin", true), _skin, skin)
 
 
@@ -230,9 +236,6 @@ func _make_eyes(p: RefCounted, land: bool) -> void:
 		var mi := _put("eye%d" % i, _mesh(p, "eye%d" % i), m, null)
 		mi.custom_aabb = AABB(Vector3.ONE * -0.03, Vector3.ONE * 0.06)
 		_eyes.append(mi)
-	_skin.set_shader_parameter("eye0", _eye_at[0])
-	_skin.set_shader_parameter("eye1", _eye_at[1])
-	_skin.set_shader_parameter("eye_r", float(p.head["eyes"][0]["r"]))
 
 
 func _make_hair(p: RefCounted, skin: Skin, land: bool) -> void:
@@ -244,12 +247,14 @@ func _make_hair(p: RefCounted, skin: Skin, land: bool) -> void:
 		m.set_shader_parameter("thick", float(h["r"]))
 		if n != "crop":
 			m.set_shader_parameter("root_c", Color("241a13"))
-			m.set_shader_parameter("tip_c", Color("3f2c1e") if n != "lash" else Color("1a1410"))
+			m.set_shader_parameter("tip_c", Color("34261b") if n != "lash" else Color("1a1410"))
 			m.set_shader_parameter("shadowed", 0.5)
-			m.set_shader_parameter("gleam", 0.6)
+			m.set_shader_parameter("gleam", 0.4)
 			m.set_shader_parameter("least", 0.42)
-			m.set_shader_parameter("under", Color("7d5a40") if n != "lash" else Color("6b4b38"))
+			m.set_shader_parameter("under", Color("5c4637") if n == "beard" else Color("6b4b38"))
 			if n == "lash":
+				m.set_shader_parameter("lash", true)
+				_lids.append(m)
 				m.set_shader_parameter("thick", float(h["r"]) * 0.7)
 				m.set_shader_parameter("least_near", 0.16)
 		else:
@@ -342,8 +347,9 @@ func _apply() -> void:
 		rows[i * 3 + 2] = Vector4(m.basis.x.z, m.basis.y.z, m.basis.z.z, m.origin.z)
 	_rows = rows
 	var hm: Transform3D = motion.g[Motion.HEAD] * motion.rest_i[Motion.HEAD]
-	_skin.set_shader_parameter("head_rows", rows.slice(Motion.HEAD * 3, Motion.HEAD * 3 + 3))
-	_skin.set_shader_parameter("lid", Vector4(motion.blink, motion.blink, motion.gaze.y, 0.0))
+	for m in _lids:
+		m.set_shader_parameter("head_rows", rows.slice(Motion.HEAD * 3, Motion.HEAD * 3 + 3))
+		m.set_shader_parameter("lid", Vector4(motion.blink, motion.blink, motion.gaze.y, 0.0))
 	for i in 2:
 		_eyes[i].transform = hm * Transform3D(Basis(Vector3.UP, motion.gaze.x) * Basis(Vector3.RIGHT, -motion.gaze.y), _eye_at[i])
 

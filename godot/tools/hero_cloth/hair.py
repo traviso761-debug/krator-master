@@ -65,8 +65,8 @@ def scalp_line(th):
 
 
 def scalp(X, part):
-    th, y = polar(X); e = y - scalp_line(th) + .0035 * wob(X, 420., 3)
-    return np.where(part == 0, ss(-.001, .010, e), 0.) * (X[:, 1] > 1.56)
+    th, y = polar(X); front = ss(60, 25, th); e = y - scalp_line(th) + (.0035 + .0015 * front) * wob(X, 420., 3) + .0020 * front * wob(X, 1100., 4)
+    return np.where(part == 0, ss(-.002, .010 + .005 * front, e) ** (1 + .5 * front), 0.) * (X[:, 1] > 1.56)
 
 
 def beard(X, part):
@@ -86,6 +86,7 @@ def comb(X, N):
     d = unit(X - CROWN); th, y = polar(X); t = np.stack([-(X[:, 2] - CROWN[2]), np.zeros(len(X)), X[:, 0] - CROWN[0]], 1)
     f = d + .35 * np.exp(-np.linalg.norm(X - CROWN, axis=1) / .03)[:, None] * unit(t)                                   # it turns at the whorl
     f = f + np.outer(ss(35, 60, th) * ss(150, 95, th), [0, -.35, .55]) + np.outer(ss(1.735, 1.76, y) * ss(120, 60, th), [0, 0, .5])
+    f = f + np.outer(ss(48, 12, th) * ss(1.728, 1.752, y), [.55, 0, 0])                                                  # and swept a little to his left in front
     f = f + .22 * np.stack([wob(X, 90., 11), wob(X, 90., 12), wob(X, 90., 13)], 1)
     return unit(f - (f * N).sum(1, keepdims=True) * N)
 
@@ -114,7 +115,7 @@ def locks(sk, X, N, F, L, lift, lay, sink, K, r, n, amount, **kw):
 def crop(sk, r, count=25000, K=6):
     X, N = sk.scatter(lambda X, p: scalp(X, p) * (.62 + .38 * ss(1.70, 1.745, X[:, 1])), count, r); n = len(X); th, y = polar(X); F = comb(X, N)
     top = ss(1.70, 1.752, y); L = .0075 + .0095 * ss(1.585, 1.68, y) + .022 * top; L *= 1 + .16 * wob(X, 160., 21) + .16 * (r.rand(n) - .5); edge = ss(.0, .014, y - scalp_line(th)); L *= .55 + .45 * edge
-    L += .006 * ss(35, 10, th) * ss(1.765, 1.745, y)                                                                    # the fringe, a little longer
+    fr = ss(50, 20, th) * ss(1.775, 1.745, y); L *= 1 - fr * np.clip(.12 + .30 * wob(X, 330., 23) + .55 * (r.rand(n) - .35), -.10, .62)                 # the fringe, no two strands cut to one length
     lift = .30 + .22 * top + .12 * wob(X, 210., 22) + .10 * (r.rand(n) - .5); lift = np.clip(lift, .12, .8) * (.6 + .4 * edge)
     u = r.rand(n); lay = (.0018 + .0100 * top + .0030 * ss(1.60, 1.70, y)) * (.25 + .75 * u) * (.35 + .65 * edge); sink = .10 + .05 * r.rand(n)
     am = np.where(r.rand(n) < .06, .1, .52 + .34 * r.rand(n)) * (.55 + .45 * top)

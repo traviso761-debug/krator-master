@@ -26,6 +26,16 @@ vec3 cl_shade(vec3 n, float open, vec3 alb) {
 	vec3 a = hl_multi(clamp(open, 0.0, 1.0), alb);
 	return hl_shade(n, 1.0, cl_bounce * (1.0 - n.y)) * a;      // a wall sees the ground over half of what is before it, his chin nearly nothing else
 }
+// the lids: how far a point of the skin (or of a lash, which goes with them whole) moves when they shut or follow the gaze.
+// They turn about the middle of the eye; the brow above them stays where it is. p at rest; lid: shut left, shut right, gaze
+vec3 cl_lids(vec3 p, vec3 c, float r, float shut, float gaze, bool lash) {
+	vec3 o = p - c; float d = length(o) / r;
+	if (o.z <= 0.0 || abs(o.x) > 1.3 * r || d > 2.6) return vec3(0.0);
+	float el = atan(o.y, o.z), near = lash ? 1.0 : smoothstep(1.46, 1.14, d) * smoothstep(1.25, 0.75, abs(o.x) / r);
+	float up = smoothstep(-0.02, 0.18, el) * (lash ? 1.0 : smoothstep(0.95, 0.50, el)), dn = smoothstep(0.02, -0.18, el) * (lash ? 1.0 : smoothstep(-1.2, -0.45, el));
+	float a = near * (up * (shut * 0.62 - gaze * 0.55) - dn * (shut * 0.13 + gaze * 0.25));
+	float s = sin(a), k = cos(a); return vec3(o.x, o.y * k - o.z * s, o.y * s + o.z * k) - o;
+}
 // a slope in the surface (metres of height a metre, along the screen's x and y pixel steps) as a bent normal: Mikkelsen 2010
 vec3 cl_bend(vec3 n, vec3 px, vec3 py, vec2 dh) {
 	vec3 r1 = cross(py, n), r2 = cross(n, px); float d = dot(px, r1);

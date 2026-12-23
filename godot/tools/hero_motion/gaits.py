@@ -14,34 +14,52 @@ GAITS = [('stroll', '07_03'), ('walk', '07_01'), ('brisk', '08_03'), ('jog', '02
 N = 64                                                        # samples a stride
 
 
-def relaxed_hands(rt, curl=1.):
-    """Fingers half closed, as they hang when no one thinks about them: more from first to little finger, thumb along."""
+# how far each finger bends at its three joints, hanging loose and half shut on a run; where the thumb's three bones point then,
+# as shares of ahead (wrist to middle knuckle), the thumb's side of the hand, and the palm
+LOOSE = {'Index': (20, 26, 16), 'Middle': (28, 34, 20), 'Ring': (35, 40, 24), 'Pinky': (39, 42, 26)}
+SHUT = {'Index': (42, 60, 32), 'Middle': (50, 66, 36), 'Ring': (56, 70, 38), 'Pinky': (58, 68, 38)}
+THUMB_LOOSE = ((.80, .44, .40), (.93, .20, .30), (.97, .04, .24))
+THUMB_SHUT = ((.78, .32, .54), (.88, -.06, .47), (.74, -.46, .49))
+CLOSED = {'idle': 0., 'stroll': .05, 'walk': .15, 'brisk': .35, 'jog': .8, 'run': 1.}
+
+
+def arc(a, b):
+    """the shortest turn that brings direction a to direction b"""
+    v = np.cross(a, b); n = np.linalg.norm(v)
+    return np.eye(3) if n < 1e-9 else axis_rot(v / n, np.arctan2(n, a @ b))
+
+
+def hands_at(rt, shut):
+    """The fingers no capture records: as they hang when no one thinks about them (shut 0) or loosely closed for a run (1), the thumb
+    along the first finger and never standing off by itself. {joint: turn from its rest}"""
     b = rt.b; ix = b.ix; G = rt.G; P = G[:, :3, 3]; out = {}
+    unit = lambda v: v / np.linalg.norm(v)
     for s in ('Left', 'Right'):
+        k_ = shut * (.92 if s == 'Left' else 1.)                # no one's two hands do the same
         w, m = P[ix[s + 'Hand']], P[ix[s + 'HandMiddle1']]
-        fwd = (m - w) / np.linalg.norm(m - w)
-        across = P[ix[s + 'HandPinky1']] - P[ix[s + 'HandIndex1']]; across -= fwd * (across @ fwd); across /= np.linalg.norm(across)
-        palm = np.array([0, -1., 0]); palm -= fwd * (palm @ fwd) + across * (palm @ across); palm /= np.linalg.norm(palm)
+        fwd = unit(m - w)
+        across = P[ix[s + 'HandPinky1']] - P[ix[s + 'HandIndex1']]; across = unit(across - fwd * (across @ fwd))
+        palm = np.array([0, -1., 0]); palm = unit(palm - fwd * (palm @ fwd) - across * (palm @ across))
         flex = np.cross(fwd, palm)                             # about this, a finger turns from straight ahead toward the palm
-        for k, (f, a) in enumerate((('Index', (22, 26, 16)), ('Middle', (29, 34, 20)), ('Ring', (35, 40, 24)), ('Pinky', (38, 42, 26)))):
-            d = P[ix[s + 'Hand%s2' % f]] - P[ix[s + 'Hand%s1' % f]]; d /= np.linalg.norm(d)
+        for k, f in enumerate(LOOSE):
+            a = np.array(LOOSE[f]) * (1 - k_) + np.array(SHUT[f]) * k_
+            d = unit(P[ix[s + 'Hand%s2' % f]] - P[ix[s + 'Hand%s1' % f]])
             sp = np.arctan2(d @ across, d @ fwd)                # splay from the middle of the hand
-            keep = (-3, 0, 2.5, 5)[k]
+            keep = (-3, 0, 2.5, 5)[k] * (1 - .6 * k_)
             for j in (1, 2, 3):
                 n = s + 'Hand%s%d' % (f, j)
                 if n not in ix:
                     continue
-                g = G[ix[n], :3, :3]
-                R = axis_rot(flex, np.radians(a[j - 1]) * curl)
+                g = G[ix[n], :3, :3]; R = axis_rot(flex, np.radians(a[j - 1]))
                 if j == 1:
                     R = R @ axis_rot(palm, (np.radians(keep) - sp) * (1 if np.cross(fwd, across) @ palm > 0 else -1))
                 out[n] = stage.mat_quat(g.T @ R @ g)
-        for j, a in ((1, 12), (2, 14), (3, 12)):
-            n = s + 'HandThumb%d' % j
-            if n in ix:
-                g = G[ix[n], :3, :3]
-                R = axis_rot(flex, np.radians(a) * curl) @ axis_rot(fwd, np.radians(14 if j == 1 else 0) * (1 if np.cross(across, palm) @ fwd > 0 else -1))
-                out[n] = stage.mat_quat(g.T @ R @ g)
+        T0 = np.eye(3); t = [s + 'HandThumb%d' % j for j in (1, 2, 3)]
+        for j, n in enumerate(t):
+            to = np.array(THUMB_LOOSE[j]) * (1 - k_) + np.array(THUMB_SHUT[j]) * k_
+            d = unit(P[ix[t[min(j + 1, 2)]]] - P[ix[t[min(j, 1)]]])
+            T1 = arc(d, unit(fwd * to[0] - across * to[1] + palm * to[2])); g = G[ix[n], :3, :3]
+            out[n] = stage.mat_quat(g.T @ (T0.T @ T1) @ g); T0 = T1
     return out
 
 
@@ -140,19 +158,19 @@ def world_from(rt, q, root):
 
 
 def main(cap, body, anims, out):
-    st = stage.Stage(body, anims); rt = RT.Retarget(st.b); ix = st.b.ix; hands = relaxed_hands(rt)
+    st = stage.Stage(body, anims); rt = RT.Retarget(st.b); ix = st.b.ix; hands = {g: hands_at(rt, k) for g, k in CLOSED.items()}
     for n, w in (('Hips', 2.), ('Spine1', 1.5), ('LeftUpLeg', 2.), ('RightUpLeg', 2.), ('LeftLeg', 1.5), ('RightLeg', 1.5), ('LeftArm', 1.), ('RightArm', 1.),
                  ('LeftForeArm', .7), ('RightForeArm', .7), ('LeftFoot', .7), ('RightFoot', .7)):
         KEYS[ix[n]] = w
     D = {}
     rest = rt.q.copy()
-    for n, r in hands.items():
+    for n, r in hands['idle'].items():
         rest[ix[n]] = H.quat_mul(rest[ix[n]], r)
 
-    def finish(Rg):
+    def finish(Rg, g):
         q = rt.locals(Rg)
-        for n in hands:
-            q[:, ix[n]] = rest[ix[n]]
+        for n, r in hands[g].items():
+            q[:, ix[n]] = H.quat_mul(rt.q[ix[n]], r)
         return q
     for g, take in GAITS:
         s = RT.load_cmu('%s/cmu60/%s.npz' % (cap, take)); Rg, root = rt.run(s); Rg, log = calibrate(rt, Rg, root)
@@ -170,7 +188,7 @@ def main(cap, body, anims, out):
         # pin the feet once more, on three rounds of the loop at its even speed, and keep the middle one
         q3 = np.tile(Q, (3, 1, 1)); r3 = np.tile(Rr, (3, 1)); r3[:, 2] += np.arange(3 * N) / N * v
         G3 = world_from(rt, q3, r3); G3, info = RT.plant(rt, G3, r3, dt=T / N, vmax=.55); G3 = RT.bend_toes(rt, G3, info)
-        q3 = finish(G3); mid = slice(N, 2 * N); P = rt.fk(G3, r3)
+        q3 = finish(G3, g); mid = slice(N, 2 * N); P = rt.fk(G3, r3)
         c = np.c_[info['Left'][mid], info['Right'][mid]]
         sl = [np.linalg.norm(np.diff(P[mid][:, ix[s + 'ToeBase']], axis=0)[c[1:, i] & c[:-1, i]], axis=1).max() * N / T * 100 / 60 if (c[1:, i] & c[:-1, i]).any() else 0 for i, s in enumerate(('Left', 'Right'))]
         D[g + '_q'] = q3[mid]; D[g + '_r'] = Rr; D[g + '_len'] = v; D[g + '_T'] = T; D[g + '_c'] = c
@@ -183,7 +201,7 @@ def main(cap, body, anims, out):
     e, a, b = find_loop(q[::3], root[::3], 170, 270); a *= 3; b *= 3
     k = min(60, a); Q, Rr, v = close(q, root, a, b, k)
     G = world_from(rt, Q, Rr); G, info = RT.plant(rt, G, Rr)
-    D['idle_q'] = finish(G); D['idle_r'] = Rr; D['idle_T'] = (b - a) / 60.
+    D['idle_q'] = finish(G, 'idle'); D['idle_r'] = Rr; D['idle_T'] = (b - a) / 60.
     print('idle   Neutral_ID loop %d..%d err %.3f  %.1f s  gaze %s soles %s %s' % (a, b, e, (b - a) / 60, log['gaze'], log['L sole'], log['R sole']))
     D['joints'] = st.b.joints; D['parent'] = st.b.parent; D['rest'] = rest; D['t0'] = st.b.t0
     np.savez(out, **D)

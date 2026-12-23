@@ -26,7 +26,7 @@ uniform float wave = 0.026;              // the finest wrinkles' length, metres
 uniform float wave_k = 0.20;             // their steepest slope
 uniform vec2 gate = vec2(0.17, 0.55);    // how hard it is squeezed when the first of them show, and when all do
 uniform float lift = 0.006;              // metres its own shadow is looked up off the surface: a shadow thrown along a cloth shows every facet of what threw it
-uniform vec3 stripe : source_color = vec3(0.70, 0.62, 0.49);      // undyed wool
+uniform vec3 stripe : source_color = vec3(0.60, 0.52, 0.40);      // undyed wool
 uniform vec3 dust : source_color = vec3(0.56, 0.48, 0.36);
 uniform float dusty = 0.5;
 uniform float debug_view = 0.0;
@@ -86,7 +86,7 @@ void fragment() {
 	dh += vec2(dot(sl, ux), dot(sl, uy));
 	// ---- colour: dyed in the wool, so no two yarns quite match; bleached where the sun lies on it
 	float mott = hl_fbm(UV * 7.0 + UV2.y * 5.0, 3), fine = hl_vnoise(UV * vec2(900.0, 260.0)) * 0.5 + hl_vnoise(UV * vec2(260.0, 900.0) + 31.0) * 0.5;
-	float up = smoothstep(1.05, 1.52, v_y); vec3 c = mix(dye, faded, clamp(0.10 + 0.55 * up * (0.5 + mott) + 0.45 * (mott - 0.5) + 0.10 * (a1.x - 0.35) * sq, 0.0, 1.0));
+	float up = smoothstep(1.05, 1.52, v_y); vec3 c = mix(dye, faded, clamp(0.08 + 0.42 * up * (0.5 + mott) + 0.45 * (mott - 0.5) + 0.10 * (a1.x - 0.35) * sq, 0.0, 1.0));
 	float near = smoothstep(0.0016, 0.0003, mpp); c *= mix(1.0, 0.72 + 0.56 * fine, 0.55 * near); c *= mix(0.94, clamp(thread, 0.3, 1.7), 0.75);
 	float r = 0.62 + 0.38 * w.w, fuzz = 1.0, orn = 0.0;
 	float edge = 9.0;
@@ -150,6 +150,6 @@ void light() {
 		float thru = thin * smoothstep(-0.05, 0.75, -g) * v_mat.y;
 		DIFFUSE_LIGHT += (vec3(d) + thin_col * thru * 3.0) * lc / PI;
 		float back = pow(clamp(0.5 - 0.5 * dot(LIGHT, VIEW), 0.0, 1.0), 3.0); float up = clamp(nl * 0.6 + 0.5, 0.0, 1.0);
-		SPECULAR_LIGHT += lc * (sheen * cl_sheen(nh, clamp(nl, 0.0, 1.0), nv, sheen_r) * clamp(nl + 0.1, 0.0, 1.0) + ALBEDO * v_mat.z * up * (0.05 + 0.55 * back) * 0.6);
+		SPECULAR_LIGHT += lc * (sheen * cl_sheen(nh, clamp(nl, 0.0, 1.0), nv, sheen_r) * clamp(nl + 0.1, 0.0, 1.0) + ALBEDO * v_mat.z * up * (0.05 + 0.55 * back) * 0.42);
 	}
 }

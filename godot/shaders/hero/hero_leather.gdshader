@@ -7,12 +7,12 @@ render_mode cull_back;
 
 uniform sampler2D hide : filter_linear_mipmap_anisotropic, repeat_enable;      // slope, light and dark, roughness
 uniform float hide_m = 0.16;
-uniform vec3 upper : source_color = vec3(0.47, 0.315, 0.205);
-uniform vec3 strap : source_color = vec3(0.41, 0.265, 0.170);
-uniform vec3 sole : source_color = vec3(0.25, 0.185, 0.135);
-uniform vec3 worn : source_color = vec3(0.64, 0.48, 0.34);
+uniform vec3 upper : source_color = vec3(0.385, 0.250, 0.160);
+uniform vec3 strap : source_color = vec3(0.330, 0.205, 0.130);
+uniform vec3 sole : source_color = vec3(0.225, 0.165, 0.120);
+uniform vec3 worn : source_color = vec3(0.545, 0.400, 0.280);
 uniform vec3 dust : source_color = vec3(0.56, 0.48, 0.36);
-uniform float dusty = 0.6;
+uniform float dusty = 0.42;
 uniform bool belt = false;
 uniform float debug_view = 0.0;
 
@@ -31,7 +31,7 @@ void fragment() {
 	float big = cl_noise3(p * 26.0) * 0.6 + cl_noise3(p * 70.0) * 0.4, scuff = smoothstep(0.58, 0.80, cl_noise3(p * vec3(120.0, 40.0, 120.0)) * 0.6 + cl_noise3(p * 330.0) * 0.4);
 	vec3 c = belt ? (part == 2 ? upper : strap) : (part == 1 ? strap : (part == 2 ? sole : upper)); float edge = clamp((cav - 0.5) * 2.2, 0.0, 1.0), pit = clamp((0.5 - cav) * 2.2, 0.0, 1.0);
 	c *= 0.70 + 0.60 * big; c *= mix(1.0, g.z * 2.0, 0.6) * mix(1.0, g2.z * 2.0, 0.35); c = mix(c, worn * (0.8 + 0.4 * big), clamp(edge * 0.55 + scuff * 0.28, 0.0, 0.8)); c *= 1.0 - 0.45 * pit;
-	float r = mix(0.52, 0.42, big) + 0.16 * scuff + 0.18 * pit;
+	float r = mix(0.62, 0.52, big) + 0.16 * scuff + 0.18 * pit;
 	float h = (g.z - 0.5) * 0.0011 + (g2.z - 0.5) * 0.0005;
 	if (!belt && part == 2) { float ly = fract(p.y / 0.0055); h += 0.0007 * smoothstep(0.0, 0.25, ly) * smoothstep(1.0, 0.75, ly); c *= 0.80 + 0.25 * smoothstep(0.0, 0.3, ly); r = 0.8; }
 	if (metal) { c = mix(vec3(0.58, 0.36, 0.16), vec3(0.10, 0.16, 0.12), clamp(pit * 1.2 + 0.25 * (big - 0.4), 0.0, 0.85)); r = mix(0.26, 0.60, clamp(pit + (1.0 - big) * 0.35, 0.0, 1.0)); h *= 0.25; }
@@ -51,7 +51,7 @@ void light() {
 	if (debug_view < 0.5) {
 		vec3 lc = LIGHT_COLOR * ATTENUATION, h = normalize(LIGHT + VIEW); float nl = clamp(dot(NORMAL, LIGHT), 0.0, 1.0), nv = max(dot(NORMAL, VIEW), 0.03), nh = clamp(dot(NORMAL, h), 0.0, 1.0), f = cl_f(clamp(dot(VIEW, h), 0.0, 1.0));
 		vec3 f0 = mix(vec3(0.042), ALBEDO, v_mat.z); DIFFUSE_LIGHT += vec3(nl * (1.0 - v_mat.z)) * lc / PI;
-		float r = v_mat.x; float s = cl_d(nh, r) * cl_g(nl, nv, r) + (1.0 - v_mat.w) * (1.0 - v_mat.z) * 0.08 * cl_d(nh, 0.28) * cl_g(nl, nv, 0.28);         // the wax on top
-		SPECULAR_LIGHT += lc * s * (f0 + (1.0 - f0) * f) * nl * mix(0.4, 1.0, v_mat.y);
+		float r = v_mat.x; float s = cl_d(nh, r) * cl_g(nl, nv, r) + (1.0 - v_mat.w) * (1.0 - v_mat.z) * 0.05 * cl_d(nh, 0.30) * cl_g(nl, nv, 0.30);         // the wax on top
+		SPECULAR_LIGHT += lc * s * (f0 + (1.0 - f0) * f * mix(0.35, 1.0, v_mat.z)) * nl * mix(0.4, 1.0, v_mat.y);
 	}
 }
