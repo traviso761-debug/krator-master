@@ -312,7 +312,8 @@ func _near_side() -> void:
 	var dk := place("near.dock", "dock", "the porters' stone in the south atrium", "gate", "gate.dock", {"side": "near"})
 	for j in 6:
 		spot(dk, at("gate", Vector3(5.6 + 0.9 * (j % 3), 0, -15.0 + 1.1 * int(j / 3.0))), PI, "gate.dock")
-	# the atrium: a way round the pool; people out of the files for the air, by twos at its kerb and by threes and fours on the stones
+	# the atrium: a way round the pool; people out of the files for the air, by twos at its kerb and by threes and fours on the stones,
+	# and none on the white ones
 	for j in 6:
 		var a := TAU * j / 6.0
 		node("gate.a%d" % j, at("gate", Vector3(cos(a) * 14.2, 0, sin(a) * 14.2)))
@@ -320,7 +321,58 @@ func _near_side() -> void:
 		link("gate.a%d" % j, "gate.a%d" % ((j + 1) % 6))
 	link("gate.a5", "gate.dock")
 	link("gate.a5", "gate.n")
-	link("gate.a4", "gate.n")
+	# the line at the door, along the white stone, and a lane outside it for those who are only passing
+	node("gate.nw", at("gate", Vector3(-5.8, 0, -24.9)))
+	node("gate.q0", at("gate", Vector3(-4.7, 0, -22.4)))
+	node("gate.q1", at("gate", Vector3(-4.7, 0, -18.4)))
+	node("gate.q2", at("gate", Vector3(-4.8, 0, -14.0)))
+	chain(["gate.n", "gate.nw", "gate.q0", "gate.q1", "gate.q2", "gate.a4"])
+	var Gate := preload("res://sanctum/sn_z_gate.gd")
+	var ln := place("near.line", "yard", "the line at the hall's door", "gate", "gate.q0", {"side": "near", "acts": ["ASK"], "door3": at("gate", Vector3(-3.35, 0, -25.2))})
+	for j in Gate.LINE:
+		var zz: float = -24.2 + Gate.LINE_D * j
+		spot(ln, at("gate", Vector3(-3.35 + 0.07 * sin(j * 2.3), 0, zz)), yaw_of("gate", PI + 0.10 * sin(j * 1.7)), "gate.q%d" % clampi(int((zz + 24.4) / 4.2), 0, 2))
+	# the forecourt: out through the gate either side of the white stone, down the steps; benches under the lamps, the kerbs of the
+	# nearest trees, a counter with an urn
+	for s: String in ["w", "e"]:
+		var m := -1.0 if s == "w" else 1.0
+		node("fore.%s.in" % s, at("gate", Vector3(m * 3.5, 0, 27.6)))
+		node("fore.%s.out" % s, at("gate", Vector3(m * 3.4, 0, 51.4)))
+		node("fore.%s.foot" % s, at("gate", Vector3(m * 4.6, -0.5, 55.8)))
+		chain(["gate.a2" if s == "w" else "gate.a1", "fore.%s.in" % s, "fore.%s.out" % s, "fore.%s.foot" % s])
+		# two lanes a side, within the masts and without them, their nodes between one mast and the next; a third along the trees
+		var prev := "fore.%s.foot" % s
+		var prn := prev
+		for i in 4:
+			var nn := "fore.%s.%d" % [s, i]
+			var zz: float = [57.6, 67.5, 82.5, 97.5][i]
+			node(nn, at("gate", Vector3(m * 12.9, -0.5, zz)))
+			node(nn + "n", at("gate", Vector3(m * 7.6, -0.5, zz)))
+			node(nn + "g", at("gate", Vector3(m * 19.2, -0.5, 60.0 + 15.0 * i)))
+			link(prev, nn)
+			link(prn, nn + "n")
+			prev = nn
+			prn = nn + "n"
+			if i > 0:
+				link(nn, nn + "n")
+				link("fore.%s.%dg" % [s, i - 1], nn + "g")
+		link("fore.%s.1" % s, "fore.%s.1g" % s)      # (between the benches)
+		link("fore.%s.2" % s, "fore.%s.2g" % s)
+		if s == "e":
+			link("fore.e.0", "fore.e.0g")
+	var fc := place("near.fore", "yard", "the forecourt", "gate", "fore.w.0", {"side": "near", "acts": ["READ", "SOCIALIZE", "SIT", "PAIL"]})
+	for s: String in ["w", "e"]:
+		var m := -1.0 if s == "w" else 1.0
+		for i in 4:
+			seat("sn_bench", at("gate", Vector3(m * 16.5, -0.5, 67.5 + 15.0 * i)), yaw_of("gate", -m * PI * 0.5), Vector3(3.0, 0.5, 0.52), "near.fore", 0.5, "fore.%s.%d" % [s, mini(i + 1, 3)])
+			seat("sn_kerb_bench", at("gate", Vector3(m * 21.71, -0.5, 63.5 + 7.5 * (i * 2 - (1 if i > 0 else 0)))), yaw_of("gate", -m * PI * 0.5), Vector3(2.6, 0.44, 0.42), "near.fore", 0.44, "fore.%s.%dg" % [s, mini(i, 3)])
+	# (beside the lanes, never on them)
+	for q: Array in [[-13.9, 58.5, -0.5, "w.0"], [-13.8, 59.9, -0.45, "w.0"], [15.2, 74.4, 0.9, "e.1"], [-6.0, 66.0, 1.0, "w.1n"], [6.0, 79.0, 1.05, "e.2n"]]:
+		spot(fc, at("gate", Vector3(q[0], -0.5, q[1])), yaw_of("gate", PI * float(q[2])), "fore." + str(q[3]))
+	for q: Array in [[-14.9, 64.1, 0.3, "w.1"], [20.5, 67.3, 0.6, "e.0g"], [-20.5, 79.5, 0.2, "w.1g"], [15.3, 88.6, 0.45, "e.2"], [-5.9, 73.4, 0.1, "w.1n"], [5.9, 62.4, 0.8, "e.1n"], [5.9, 94.0, 0.0, "e.3n"]]:
+		pair(fc, at("gate", Vector3(q[0], -0.5, q[1])), yaw_of("gate", PI * float(q[2])), "fore." + str(q[3]))
+	for q: Array in [[-20.6, 67.2, 3, "w.0g"], [15.6, 62.2, 4, "e.1"], [-15.4, 91.5, 3, "w.2"], [20.6, 93.6, 3, "e.2g"]]:
+		knot(fc, at("gate", Vector3(q[0], -0.5, q[1])), 0.85, q[2], 1.3 * float(q[2]), "fore." + str(q[3]))
 	var am := place("near.atrium", "yard", "the south atrium", "gate", "gate.a4", {"side": "near", "acts": ["READ", "SOCIALIZE"]})
 	for j in 6:
 		var a := TAU * (j + 0.5) / 6.0
@@ -328,9 +380,10 @@ func _near_side() -> void:
 		var along := Vector3(-out.z, 0, out.x)
 		var nn := "gate.a%d" % j
 		var face := yaw_of("gate", atan2(-out.x, -out.z))
-		if j != 4:                         # (the side toward the portal is a way through)
-			pair(am, at("gate", out * 10.5 + along * (1.9 - 0.7 * (j % 3))), face + PI * 0.5, nn)
-		spot(am, at("gate", out * 10.35 - along * (2.6 - 0.5 * (j % 2))), face, nn)
+		if not (j in [1, 4]):              # (the sides the white way comes to)
+			pair(am, at("gate", out * 10.5 + along * (2.9 - 0.6 * (j % 3))), face + PI * 0.5, nn)
+			pair(am, at("gate", out * 10.6 - along * (3.3 - 0.5 * (j % 2))), face + PI * 0.5, nn)
+			spot(am, at("gate", out * 10.35 - along * (0.4 - 0.5 * (j % 2))), face, nn)
 		if j in [0, 2, 3]:
 			knot(am, at("gate", out * 18.6 + along * (3.0 - 2.0 * j)), 0.85, 3 + j % 2, 0.7 * j, nn)
 	# the Register: an axis, a way between the desks, the stools; its wards over the near side, up two stairs in the entrance wall

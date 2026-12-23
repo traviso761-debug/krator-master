@@ -58,8 +58,12 @@ static func build(z: Node3D) -> void:
 	var k: Kit = z.get("k")
 	z.set_meta("start", [Vector3(-3.2, 0.1, -4.2), 150.0])
 	var sp: Dictionary = (z.get("spec") as Dictionary).duplicate()
-	sp.merge({"sky": true, "sun": true, "sun_out": true, "ambe": 0.05, "ambc": Color(0.60, 0.73, 1.0), "skyc": 0.0, "haze": 0.0}, true)
+	sp.merge({"sky": true, "sun": true, "sun_out": true, "ambe": 0.05, "ambc": Color(0.60, 0.73, 1.0), "skyc": 0.0, "haze": 0.0, "fog": 5.0, "gif": 0.08, "exp": 0.84}, true)
 	z.set("spec", sp)
+	# (the beam wants thick air; the rooms behind it want none, and an eye that has opened)
+	z.set_meta("airs", [{"box": AABB(Vector3(-7.4, -0.5, -27.6), Vector3(14.8, 16.0, 14.4)), "fog": 4.5, "gif": 0.10, "exp": 1.18},
+		{"box": AABB(Vector3(-6.6, -0.5, -42.4), Vector3(13.2, 10.0, 14.3)), "fog": 4.0, "gif": 0.08, "exp": 1.35},
+		{"box": AABB(Vector3(-4.2, -0.5, -52.0), Vector3(8.4, 6.0, 9.2)), "fog": 5.0, "gif": 0.12, "exp": 1.18}])
 	_drum(k, z)
 	_unrobing(k, z)
 	_carving(k, z)
@@ -76,8 +80,8 @@ static func _drum(k: Kit, z: Node3D) -> void:
 	k.sol_floor(Plan.ngon(12, DR + 1.6, 15.0), 0.0, 0.8)
 	k.band("blk", Plan.ngon(12, DR - 0.55, 15.0), Plan.ngon(12, DR - 1.35, 15.0), 0.004)
 	k.band("brass", Plan.ngon(12, DR - 1.35, 15.0), Plan.ngon(12, DR - 1.41, 15.0), 0.005)
-	k.band("blk", Plan.ngon(24, 1.60), Plan.ngon(24, 1.12), 0.005)
-	k.band("brass", Plan.ngon(24, 1.66), Plan.ngon(24, 1.60), 0.006)
+	k.band("blk", Plan.ngon(72, 1.60), Plan.ngon(72, 1.12), 0.005)
+	k.band("brass", Plan.ngon(72, 1.66), Plan.ngon(72, 1.60), 0.006)
 	k.flat("brass", Plan.ngon(24, 0.20), 0.006)
 	for q: Array in [[1.12, 9.62], [-9.62, -1.12]]:
 		k.bx("brass", -0.035, 0.0, q[0], 0.035, 0.007, q[1], 0.0, "bnsew")
@@ -516,7 +520,7 @@ static func chamber(k: Kit, at: Vector2, door: float) -> void:
 		k.quad("g.white", v + Vector3(-s, 0, s), v + Vector3(s, 0, s), v + Vector3(s, 0, -s), v + Vector3(-s, 0, -s), Vector3.DOWN)
 	# a couch for one, white and seamless, in the middle
 	k.push(Transform3D(Basis.IDENTITY, Vector3(at.x, 0, at.y)))
-	k.prism("blk", Plan.ngon(24, 1.5), 0.0, 0.08)
+	k.prism("blk", Plan.ngon(72, 1.5), 0.0, 0.08)
 	var c := Curve3D.new()
 	for q: Array in [[-1.06, 1.00], [-0.86, 0.86], [-0.52, 0.60], [-0.20, 0.49], [0.18, 0.50], [0.52, 0.57], [0.86, 0.47], [1.08, 0.36]]:
 		c.add_point(Vector3(0, q[1], q[0]))
@@ -536,7 +540,7 @@ static func chamber(k: Kit, at: Vector2, door: float) -> void:
 		rows2.append(row)
 	k.sheet("mask", rows2, true, -1.0)
 	k.taper("blk", Kit.cruci(0.20, 0.62, 2, 0.05), 0.08, Kit.cruci(0.13, 0.44, 2, 0.04), 0.46, {})
-	k.band("g.neph", Plan.ngon(24, 1.44), Plan.ngon(24, 1.40), 0.083)
+	k.band("g.neph", Plan.ngon(72, 1.44), Plan.ngon(72, 1.40), 0.083)
 	k.sol_box(-0.4, 0.0, -1.0, 0.4, 0.55, 1.0)
 	k.pop()
 
@@ -567,7 +571,7 @@ static func _light(k: Kit, z: Node3D) -> void:
 	box.call(-12.0, 12.0, 17.0, 17.4, -30.0, -12.3)
 	box.call(-8.0, 8.0, 9.0, 9.4, -44.0, -28.3)
 	var to := Vector3(0, 8.0, -12.0)
-	z.call("spot", to + S * 160.0, to, Color(1.0, 0.93, 0.80), 9.5, 240.0, 9.4, {"shadow": true, "fog": 1.5, "att": 0.0, "edge": 0.15, "size": 0.2, "gi": 0.9, "bias": 0.03, "nbias": 0.8, "blur": 0.8, "name": "Noon"})
+	z.call("spot", to + S * 160.0, to, Color(1.0, 0.93, 0.80), 9.5, 240.0, 9.4, {"shadow": true, "fog": 1.1, "att": 0.0, "edge": 0.15, "size": 0.2, "gi": 0.9, "bias": 0.03, "nbias": 0.8, "blur": 0.8, "name": "Noon"})
 	z.call("area", Vector3(0, 13.5, DAP + 0.2), Vector3(0, -0.15, -1), 4.2, 25.0, Color(0.74, 0.86, 1.0), 0.26, 21.0, {"fog": 0.4, "spec": 0.3, "nogi": true})      # (no farther than the far wall: it throws no shadow)
 	var am := Color(1.0, 0.78, 0.50)
 	# the Unrobing: a lamp in the head of each niche, on its robe, a glow at its foot, and what the shaft leaves in the air
@@ -579,15 +583,16 @@ static func _light(k: Kit, z: Node3D) -> void:
 		z.call("omni", Vector3(q.x, 0.5, q.y), am, 0.30, 3.2, {"att": 1.0, "fog": 0.2, "spec": 0.5})
 	z.call("omni", Vector3(0, 7.8, UC.y), Color(1.0, 0.94, 0.84), 0.42, 9.0, {"att": 0.8, "fog": 0.2, "spec": 0.1})
 	# the Carving Room: a work light on the stone, a glow back from the lit seat
-	z.call("spot", Vector3(1.0, 2.76, FACE.z - 1.6), Vector3(1.95, 1.2, FACE.z + 0.2), am, 2.6, 4.5, 38.0, {"shadow": true, "fog": 0.8, "size": 0.05, "spec": 0.6, "name": "Work"})
+	z.call("spot", Vector3(1.0, 2.76, FACE.z - 1.6), Vector3(1.95, 1.2, FACE.z + 0.2), Color(1.0, 0.86, 0.64), 5.5, 4.5, 40.0, {"shadow": true, "fog": 0.8, "size": 0.05, "spec": 0.6, "name": "Work"})
 	z.call("omni", Vector3(0, 2.0, FACE.z + 1.2), Color(1.0, 0.94, 0.84), 0.50, 6.0, {"att": 0.9, "fog": 0.3, "spec": 0.2})
 	for a: float in [30.0, 150.0, 210.0, 330.0]:
 		var d := Vector2(cos(deg_to_rad(a)), sin(deg_to_rad(a)))
 		var q := CC + d * 4.7
-		z.call("omni", Vector3(q.x, 4.1, q.y), am, 0.75, 3.6, {"att": 1.0, "fog": 0.4, "spec": 0.6})
+		z.call("omni", Vector3(q.x, 4.1, q.y), am, 0.55, 3.6, {"att": 1.0, "fog": 0.3, "spec": 0.6})
+		z.call("spot", Vector3(q.x - d.x * 1.1, 4.4, q.y - d.y * 1.1), Vector3(q.x + d.x * 0.6, 1.7, q.y + d.y * 0.6), Color(1.0, 0.85, 0.62), 4.2, 5.0, 40.0, {"fog": 0.3, "spec": 0.7, "att": 0.8, "edge": 0.7})
 	z.call("omni", Vector3(-1.75, 1.6, -45.35), am, 0.60, 5.0, {"att": 1.0, "fog": 0.6, "spec": 0.8, "name": "LastLamp"})
 	z.call("omni", Vector3(VC.x, 0.16, VC.y), Color(0.72, 0.88, 1.0), 0.55, 4.2, {"att": 0.9, "fog": 0.5, "spec": 1.0})
-	z.call("bounce", Vector3(0, 14.0, -20.4), Vector3(25.5, 32.0, 66.0), {"interior": true, "energy": 0.7, "prop": 0.6})
+	z.call("bounce", Vector3(0, 14.0, -20.4), Vector3(25.5, 32.0, 66.0), {"interior": true, "energy": 0.5, "prop": 0.55})
 	for q: Array in [[Vector3(0, 14.4, 0), Vector3(23.0, 30.0, 23.4), -10.0], [Vector3(0, 7.4, UC.y), Vector3(14.4, 16.0, 13.0), -5.4], [Vector3(0, 3.8, CC.y), Vector3(12.8, 8.6, 11.6), -1.8], [Vector3(0, 2.2, VC.y), Vector3(8.2, 5.2, 8.2), -0.4]]:
 		z.call("probe", q[0], q[1], {"off": Vector3(0, q[2], 0.8), "far": 60.0, "blend": 0.4})
 	z.call("dust", Vector3(0, 9.0, -1.0), Vector3(6.0, 17.0, 18.0), 380, Color(1.0, 0.97, 0.9), 0.015)

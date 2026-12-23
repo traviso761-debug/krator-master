@@ -5,6 +5,7 @@ extends RefCounted
 ## a stepped head, glass only as stone that light comes through.
 
 const Kit := preload("res://sanctum/sn_kit.gd")
+const Plan := preload("res://sanctum/sn_plan.gd")
 
 
 static func _hex(r: float, first := 0.0) -> PackedVector2Array:
@@ -243,19 +244,37 @@ static func bust(k: Kit, key := "brz", veil := false) -> String:
 		return nm
 	var p := k.part(nm, 70.0)
 	p.prism("blk", Kit.cruci(0.30, 0.26, 2, 0.05), 0.0, 0.10)
-	p.prism(key, Kit.cruci(0.20, 0.17, 2, 0.04), 0.10, 0.22)
-	p.lathe(key, PackedVector2Array([Vector2(0.17, 0.22), Vector2(0.115, 0.32), Vector2(0.10, 0.44)]), 14)
 	if not veil:
-		p.push(Transform3D(Basis.IDENTITY, Vector3(0, 0.66, 0.05)))
-		face(p, key, 0.21, 0.20, 18, 26, true)
+		# shoulders in two steps, a collar, a neck; behind them the crown's cloth, coming down wider to the shoulders. (A head on a foot
+		# with nothing between the two is an urn, and so is a face laid on a round pot.)
+		p.taper(key, Kit.cruci(0.36, 0.19, 2, 0.05), 0.10, Kit.cruci(0.33, 0.165, 2, 0.05), 0.20, {})
+		p.taper(key, Kit.cruci(0.30, 0.15, 2, 0.04), 0.20, Kit.cruci(0.20, 0.13, 2, 0.04), 0.275, {})
+		p.prism(key, Kit.cruci(0.135, 0.125, 2, 0.03), 0.275, 0.315, {})
+		p.lathe(key, PackedVector2Array([Vector2(0.098, 0.30), Vector2(0.090, 0.38), Vector2(0.104, 0.47)]), 14)
+		p.taper(key, Plan.rect(-0.285, -0.150, 0.285, -0.055), 0.24, Plan.rect(-0.205, -0.170, 0.205, -0.015), 0.90, {})
+		for q in 6:       # its pleats
+			for sx: float in [-1.0, 1.0]:
+				var x := 0.118 + 0.026 * q
+				p.taper(key, Plan.rect(minf(sx * x * 1.10, sx * (x * 1.10 + 0.012)), -0.058, maxf(sx * x * 1.10, sx * (x * 1.10 + 0.012)), -0.040), 0.25, Plan.rect(minf(sx * x * 0.80, sx * (x * 0.80 + 0.010)), -0.02, maxf(sx * x * 0.80, sx * (x * 0.80 + 0.010)), -0.002), 0.86, {})
+		p.push(Transform3D(Basis.IDENTITY, Vector3(0, 0.66, 0.02)))
+		face(p, key, 0.215, 0.30, 26, 36, true)
+		var rows: Array = []      # the back of the head: the face's own outline, carried round behind
+		for a in 13:
+			var row := PackedVector3Array()
+			var y := (-1.28 + 2.52 * a / 12.0)
+			var e := maxf(1.0 - pow(absf(y + 0.02) / 1.30, 2.6), 0.0)
+			for b in 13:
+				var t := PI * b / 12.0
+				row.append(Vector3(-cos(t) * 0.86 * pow(e, 1.0 / 2.3) * 0.215, y * 0.215, -sin(t) * 0.80 * pow(e, 0.5) * 0.215))
+			rows.append(row)
+		p.sheet(key, rows, false, -1.0)
 		p.pop()
-		# the head behind the face, and the crown: three steps
-		p.push(Transform3D(Basis.from_scale(Vector3(0.9, 1.0, 1.05)), Vector3(0, 0.0, 0)))
-		p.lathe(key, PackedVector2Array([Vector2(0.10, 0.42), Vector2(0.165, 0.50), Vector2(0.195, 0.66), Vector2(0.185, 0.84), Vector2(0.17, 0.90)]), 16, 0.0, TAU)
-		p.pop()
-		for s: Array in [[0.175, 0.88, 0.96], [0.135, 0.96, 1.04], [0.085, 1.04, 1.13]]:
-			p.prism(key, Kit.cruci(s[0], float(s[0]) * 1.08, 2, 0.03), s[1], s[2], {"bot": true})
+		# the crown: a band, three steps
+		p.prism(key, Kit.cruci(0.205, 0.195, 2, 0.03, Vector2(0, -0.02)), 0.855, 0.90, {"bot": true})
+		for q: Array in [[0.185, 0.90, 0.965], [0.142, 0.965, 1.045], [0.090, 1.045, 1.14]]:
+			p.prism(key, Kit.cruci(q[0], float(q[0]) * 0.96, 2, 0.03, Vector2(0, -0.02)), q[1], q[2], {"bot": true})
 	else:
+		p.prism(key, Kit.cruci(0.20, 0.17, 2, 0.04), 0.10, 0.22)
 		p.lathe("musl", PackedVector2Array([Vector2(0.27, 0.10), Vector2(0.25, 0.30), Vector2(0.20, 0.52), Vector2(0.215, 0.70), Vector2(0.19, 0.90), Vector2(0.12, 1.02), Vector2(0.0, 1.06)]), 20)
 	return nm
 

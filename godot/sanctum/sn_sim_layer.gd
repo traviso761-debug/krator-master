@@ -792,6 +792,8 @@ func _free_time(c: Dictionary, end_t: float) -> void:
 			_assign(c, "pet.hall", "SIT", until)
 		elif r < 0.42 and _hour_of(t) > 6.5:
 			_assign(c, "near.atrium", "SOCIALIZE" if r < 0.26 else "READ", until)
+		elif r < 0.55 and _hour_of(t) > 6.5 and _hour_of(t) < 17.5:
+			_assign(c, "near.fore", ["SOCIALIZE", "SIT", "READ"][int(c["i"]) % 3], until)
 		elif r < 0.75:
 			_assign(c, "reg.ways", "SOCIALIZE", until)
 		else:
@@ -971,7 +973,7 @@ func _pick_spot(c: Dictionary, p: Dictionary, act: String) -> Dictionary:
 		if str(taken.get(i, c["id"])) != str(c["id"]) or (first and (i == 0) != keeper):
 			continue
 		var d := 0.0
-		if act in HAND_ACTS or act == "TEA":
+		if act in HAND_ACTS or act == "TEA" or pid == "near.line":
 			d = (spots[i] as Vector3).distance_to(p["door3"]) + 0.4 * i
 		else:
 			d = 24.0 * _h(int(c["i"]) * 7 + i, int(clock_min / 3.0), 12)
@@ -1125,10 +1127,20 @@ func _ask(c: Dictionary, end_t: float) -> void:
 				c["file"] = [s, last + 1]
 				_go(c, "pet.hall", "ASK", end_t, _slot(s, last + 1))
 				return
-	# no room at the end of either file: he sits in the hall, or goes out to the pool for a while, for the air
-	if _h(int(c["i"]), int(clock_min / 100.0), 8) < 0.45 and end_t - clock_min > 40.0:
-		_assign(c, "near.atrium", "SOCIALIZE" if int(c["i"]) % 3 > 0 else "READ", minf(end_t, clock_min + 24.0 + 30.0 * _h(int(c["i"]), int(clock_min), 3)))
-		return
+	# no room at the end of either file: he sits in the hall, or stands in the line at the door for a number, or goes out for a while,
+	# for the air, as far as the pool or the trees
+	if end_t - clock_min > 40.0:
+		var m := _h(int(c["i"]), int(clock_min / 100.0), 8)
+		var a_while := minf(end_t, clock_min + 24.0 + 30.0 * _h(int(c["i"]), int(clock_min), 3))
+		if clock_min - float(c.get("number_at", -INF)) > 200.0 and (places["near.line"]["taken"] as Dictionary).size() < (places["near.line"]["spots"] as Array).size() and str(c["place"]) != "near.line":
+			_assign(c, "near.line", "ASK", end_t)
+			return
+		if m < 0.34:
+			_assign(c, "near.atrium", "SOCIALIZE" if int(c["i"]) % 3 > 0 else "READ", a_while)
+			return
+		if m < 0.72:
+			_assign(c, "near.fore", ["SOCIALIZE", "SIT", "SOCIALIZE", "READ"][int(c["i"]) % 4], a_while)
+			return
 	_assign(c, "pet.hall", "SIT", minf(end_t, clock_min + 12.0 + 16.0 * _h(int(c["i"]), int(clock_min), 3)))
 
 
@@ -1172,6 +1184,32 @@ func _tick_files() -> void:
 			var till := float(c["task_end"])
 			_go(c, "pet.hall", act, till, _slot(s, j - 1), 0.10 + 0.12 * _h(int(c["i"]), j))
 			c["task_end"] = maxf(till, float(c["t1"]) + 0.5)
+	_tick_line()
+
+
+## the line out of doors: its first is let in every few minutes, and the rest step up
+const LINE_MIN := 3.4
+var _line_at := 0.0
+func _tick_line() -> void:
+	var p: Dictionary = places["near.line"]
+	var taken: Dictionary = p["taken"]
+	var first := _cit(str(taken.get(0, "")))
+	if not first.is_empty() and clock_min >= float(first["t1"]) and clock_min >= _line_at:
+		_line_at = clock_min + LINE_MIN * (0.7 + 0.6 * _h(int(first["i"]), int(clock_min), 14))
+		first["number_at"] = clock_min
+		_choose_task(first)
+	for j in range(1, (p["spots"] as Array).size()):
+		if taken.has(j - 1) or not taken.has(j):
+			continue
+		var c := _cit(str(taken[j]))
+		if c.is_empty() or clock_min < float(c["t1"]):
+			continue
+		taken.erase(j)
+		taken[j - 1] = str(c["id"])
+		c["stand"] = ["near.line", j - 1]
+		var till := float(c["task_end"])
+		_go(c, "near.line", str(c["act"]), till, {"at": p["spots"][j - 1], "yaw": float(p["yaws"][j - 1]), "node": int(p["spot_node"][j - 1])}, 0.10 + 0.12 * _h(int(c["i"]), j))
+		c["task_end"] = maxf(till, float(c["t1"]) + 0.5)
 
 
 # ================================================================================================================ those who carry

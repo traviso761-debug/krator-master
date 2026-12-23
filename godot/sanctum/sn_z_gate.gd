@@ -5,6 +5,9 @@ extends RefCounted
 ## hexagon of lamplit onyx (the exterior's own: 28 m wide, 24 tall, a gold ring in a stone one), a court open to the sky with black
 ## water in it and somebody thirteen metres tall with both hands raised, and a small door.
 ##   the light: a grey sky, four lamps to a side in the onyx, the glass of the offices, where they have been at work since six.
+## The Heirs' way, white stone that nobody walks on, comes in from the city down the middle of all this, runs into the black water on one
+## side of the giant and out of it on the other, and narrows to the door; whoever else comes in goes round. The paving is wet: the court
+## has a second one hanging under it, with its lamps lit.
 ## Local axes: +z south, the way one came; -z in. The podium's face at z 46.41, the atrium round 0, the hall's door at -29.44.
 
 const Kit := preload("res://sanctum/sn_kit.gd")
@@ -19,10 +22,12 @@ const ZI := 29.4449              # the atrium's
 const TOP := 29.5                # the podium's roof
 const FORE := -0.5               # the forecourt
 const ZP := 53.0                 # the platform's edge
+const LINE := 11                 # those who may stand in the line at the hall's door, and how far apart
+const LINE_D := 1.16
 const RIB := 5                   # ribs in the passage
 const RW := 1.10
 
-const KEYS := ["ash", "ashd", "cream", "blk", "bas", "brz", "brzb", "brass", "gilt", "verd", "iron", "cel", "cal", "velv", "f.court", "f.flag", "f.nave", "f.black", "g.warm", "g.lamp", "g.dim", "g.off", "scale", "obs", "parch", "mask", "musl", "dam", "blkc", "wood"]
+const KEYS := ["f.wet", "f.fore", "f.way", "holm", "l.holm", "moss.w", "shade.tree", "bark", "wood", "cer", "ash", "ashd", "cream", "blk", "bas", "brz", "brzb", "brass", "gilt", "verd", "iron", "cel", "cal", "velv", "f.court", "f.flag", "f.nave", "f.black", "g.warm", "g.lamp", "g.dim", "g.off", "scale", "obs", "parch", "mask", "musl", "dam", "blkc"]
 
 
 static func materials(mats: Object) -> void:
@@ -31,9 +36,36 @@ static func materials(mats: Object) -> void:
 		"energy": 1.25, "dark": 0.09, "lit": 1.0, "gi": Color(0.5, 0.32, 0.14), "emit": Color(1.0, 0.60, 0.24), "e": 0.34})
 	mats.call("add", "onyx.crown", {"s": "sn_onyx", "lib": "stone.onyx", "size": Vector2(pw, 14.0), "slab": Vector2(pw * 0.5, 2.0), "tile": 4.4, "lamp": Vector4(0, 7.0, 8.0, 0.6),
 		"energy": 1.1, "dark": 0.08, "lit": 1.0, "gi": Color(0.5, 0.32, 0.14), "emit": Color(1.0, 0.60, 0.24), "e": 0.2})
-	for q: Array in [["alab.off", 0.30, 0.10, Vector3(1.0, 0.76, 0.46)], ["alab.cold", 0.05, 0.6, Vector3(0.62, 0.78, 1.0)]]:
+	for q: Array in [["alab.off", 0.95, 0.06, Vector3(1.0, 0.76, 0.46)], ["alab.cold", 0.20, 0.10, Vector3(1.0, 0.70, 0.40)]]:
 		mats.call("add", q[0], {"s": "sn_onyx", "lib": "stone.alabaster", "size": Vector2(5.0, 20.4), "slab": Vector2(1.25, 1.7), "tile": 2.4, "lamp": Vector4(0.4, 2.0, 7.0, 1.0), "glow": q[3],
 			"energy": q[1], "dark": q[2], "thick": 0.8, "lit": 1.0, "emit": Color(q[3].x, q[3].y, q[3].z), "e": float(q[1]) * 0.35})
+	# out of doors, under the cloud: basalt with water standing on it, and the Heirs' way
+	mats.call("add", "f.wet", {"s": "sn_floor", "lib": "stone.basalt.polished", "tile": 2.6, "slab": Vector2(2.4, 1.2), "rough_mul": 0.9, "rough_add": 0.10, "vary": 0.28, "joint": 0.022, "joint_metal": 0.0,
+		"joint_col": Vector3(0.012, 0.012, 0.013), "pools": 0.55, "gi": Color(0.05, 0.05, 0.055)})
+	mats.call("add", "f.fore", {"s": "sn_floor", "lib": "stone.basalt.polished", "tile": 2.6, "slab": Vector2(3.0, 1.5), "rough_mul": 1.0, "rough_add": 0.12, "vary": 0.30, "joint": 0.026, "joint_metal": 0.0,
+		"joint_col": Vector3(0.012, 0.012, 0.013), "tint": "ffffff", "gain": 1.35, "pools": 0.47, "gi": Color(0.075, 0.08, 0.085)})
+	mats.call("add", "f.way", {"s": "sn_floor", "lib": "stone.marble.calacatta", "tile": 2.6, "slab": Vector2(2.2, 1.65), "rough_mul": 0.7, "rough_add": 0.08, "vary": 0.06, "sat": 0.3, "calm": 0.5,
+		"joint": 0.012, "joint_metal": 0.0, "joint_col": Vector3(0.12, 0.12, 0.12), "tint": "ffffff", "gain": 1.5, "pools": 0.24, "gi": Color(0.62, 0.61, 0.58)})
+	mats.call("add", "holm", {"lib": "foliage.tea.clipped", "tile": 1.1, "macro_k": 0.5, "nscale": 1.2, "tint": "8d9a86", "sat": 0.62, "spec": 0.25, "cast": false})
+	mats.call("add", "l.holm", {"s": "sn_leaf", "lib": "card.crop.tea", "pin": 1.0, "back": 0.25, "tint": "93a38b", "cast": false})
+	# (under a whole sky of cloud a tree has no shadow with an edge, only less light beneath it: laid on the paving as a soft stain)
+	var sh := StandardMaterial3D.new()
+	sh.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	sh.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	sh.albedo_color = Color(0.012, 0.014, 0.018)
+	var gr := Gradient.new()
+	gr.offsets = PackedFloat32Array([0.0, 0.42, 0.72, 1.0])
+	gr.colors = PackedColorArray([Color(1, 1, 1, 0.66), Color(1, 1, 1, 0.52), Color(1, 1, 1, 0.16), Color(1, 1, 1, 0.0)])
+	var gt := GradientTexture2D.new()
+	gt.gradient = gr
+	gt.fill = GradientTexture2D.FILL_RADIAL
+	gt.fill_from = Vector2(0.5, 0.5)
+	gt.fill_to = Vector2(1.0, 0.5)
+	gt.width = 128
+	gt.height = 128
+	sh.albedo_texture = gt
+	mats.call("add", "shade.tree", {"mat": sh, "gi": Color(0.05, 0.05, 0.05), "cast": false})
+	mats.call("add", "moss.w", {"lib": "ground.moss001", "tile": 1.8, "macro_k": 0.4, "tint": "8c9a80", "spec": 0.2})
 	mats.call("add", "g.pane", {"s": "sn_glow", "lib": "stone.alabaster", "glow": Vector3(1.0, 0.74, 0.44), "energy": 0.55, "tile": 1.6, "lit": 1.0})
 	mats.call("add", "pale", {"lib": "stone.marble.ashlar", "tile": 3.4, "tint": "e6e2da", "macro_k": 0.6, "rough_mul": 0.95, "calm": 0.35, "sat": 0.6})
 	mats.call("add", "far", {"lib": "stone.marble.ashlar", "tile": 9.0, "tint": "8f959c", "macro_k": 0.6, "calm": 0.6, "sat": 0.3, "cast": false})
@@ -54,7 +86,7 @@ static func build(z: Node3D) -> void:
 	z.set_meta("start", [Vector3(0, -0.3, 92.0), 0.0])
 	var sp: Dictionary = (z.get("spec") as Dictionary).duplicate()
 	# under the cloud: a grey haze that thickens with distance and with height
-	sp.merge({"sky": true, "sun": false, "skyc": 0.0, "ambc": Color(0.62, 0.74, 0.92), "ambe": 0.27, "haze": 0.0050, "hazec": Color(0.30, 0.355, 0.42).linear_to_srgb(), "hazeh": 30.0, "hazek": -0.0105, "fog": 1.2, "exp": 1.12, "sea": false}, true)
+	sp.merge({"sky": true, "sun": false, "skyc": 0.0, "ambc": Color(0.62, 0.74, 0.92), "ambe": 0.17, "haze": 0.0046, "hazec": Color(0.30, 0.355, 0.42).linear_to_srgb(), "hazeh": 30.0, "hazek": -0.0105, "fog": 0.8, "exp": 1.0, "sea": false}, true)
 	z.set("spec", sp)
 	_front(k, z)
 	_passage(k, z)
@@ -62,6 +94,9 @@ static func build(z: Node3D) -> void:
 	_portal(k, z)
 	_pool(k, z)
 	_fore(k, z)
+	_groves(k, z)
+	_tea(k, z)
+	_way(k)
 	_beyond(k, z)
 	_dock(k, z)
 	_light(k, z)
@@ -246,7 +281,7 @@ static func _passage(k: Kit, z: Node3D) -> void:
 # ------------------------------------------------------------------ the atrium
 static func _atrium(k: Kit, z: Node3D) -> void:
 	var h := Plan.hexagon(34.0)
-	k.flat("f.court", Plan.hexagon(34.6), 0.0)
+	k.flat("f.wet", Plan.hexagon(34.6), 0.0)
 	k.sol_floor(Plan.hexagon(36.0), 0.0, 1.2)
 	# the gate's inner face
 	pierced(k, "pale", -17.0, 17.0, 0.0, TOP, R, ZI, -1.0)
@@ -349,7 +384,7 @@ static func _portal(k: Kit, z: Node3D) -> void:
 		Parts.banner(k, 2.4, 15.5)
 		k.bx("brz", -1.4, 0.0, -0.09, 1.4, 0.15, 0.09, 0.02)
 		k.pop()
-		z.call("figure", "res://data/statues/eternian/et_statue_tablet_titanium.glb", Vector3(s * 4.4, 1.0, zf + 0.25), 0.0, 5.2)
+		z.call("figure", "res://data/statues/eternian/et_statue_tablet_titanium.glb", Vector3(s * 4.4, 1.0, zf + 0.25), 0.0, 5.2, {"body": "brzb"})
 	# its head: three steps and a gilt eye that is shut
 	k.prism("pale", Kit.cruci(W + 0.5, 2.0, 2, 0.4, Vector2(0, zf - 1.6)), TOP + 3.6, TOP + 4.5, {"bot": true})
 	k.prism("pale", Kit.cruci(W - 1.4, 1.6, 2, 0.4, Vector2(0, zf - 1.6)), TOP + 4.5, TOP + 6.0)
@@ -396,7 +431,7 @@ static func _drum(r: float, h: float) -> PackedVector3Array:
 # ------------------------------------------------------------------ the forecourt, and what is behind one in the mist
 static func _fore(k: Kit, z: Node3D) -> void:
 	# the platform before the gate, three steps the width of it
-	k.flat("f.flag", Plan.rect(-34.0, ZF, 34.0, ZP), 0.0)
+	k.flat("f.fore", Plan.rect(-34.0, ZF, 34.0, ZP), 0.0)
 	for i in 3:
 		var y := -0.1667 * i
 		var d := 0.42 * i
@@ -409,10 +444,10 @@ static func _fore(k: Kit, z: Node3D) -> void:
 				k.flat("bas", Plan.rect(minf(s * (34.0 + d), s * (34.42 + d)), ZF, maxf(s * (34.0 + d), s * (34.42 + d)), ZP + d), y - 0.1667)
 	k.sol_box(-34.0, -1.2, ZF - 0.6, 34.0, 0.0, ZP)
 	k.sol_hull(PackedVector3Array([Vector3(-34, 0, ZP), Vector3(34, 0, ZP), Vector3(-34, FORE, ZP + 1.5), Vector3(34, FORE, ZP + 1.5), Vector3(-34, -1.2, ZP), Vector3(34, -1.2, ZP), Vector3(-34, -1.2, ZP + 1.5), Vector3(34, -1.2, ZP + 1.5)]))
-	k.flat("f.flag", Plan.rect(-150.0, ZF - 0.2, 150.0, 330.0), FORE)
+	k.flat("f.fore", Plan.rect(-150.0, ZF - 0.2, 150.0, 330.0), FORE)
 	k.sol_box(-62.0, FORE - 1.0, ZF - 1.0, 62.0, FORE, 123.0)
-	# the Heirs' way: white stone down the middle that nobody walks on; it has been worn by no one
-	k.flat("cal", Plan.rect(-2.2, ZP + 0.85, 2.2, 330.0), FORE + 0.006)
+	# the Heirs' way: white stone down the middle that nobody walks on; it has been worn by no one (its other half: _way)
+	k.flat("f.way", Plan.rect(-2.2, ZP + 0.84, 2.2, 330.0), FORE + 0.006)
 	for s: float in [-1.0, 1.0]:
 		k.bx("bas", s * 2.35 - 0.15, FORE, ZP + 0.85, s * 2.35 + 0.15, FORE + 0.10, 330.0, 0.0, "bns")
 		for i in 9:
@@ -423,6 +458,139 @@ static func _fore(k: Kit, z: Node3D) -> void:
 		for i in 5:
 			k.put(Parts.bench(k, 3.0, "bas", "blk"), k.at(Vector3(s * 16.5, FORE, 67.5 + 15.0 * i), s * PI * -0.5))
 	_parapet(k)
+
+
+## the Heirs' way from the forecourt's steps to the hall's door: up the steps, under the lamps, into the water before the giant, out of
+## it behind him, and at the door drawn in to a strip a hand's breadth wider than one pair of shoulders
+static func _way(k: Kit) -> void:
+	const E := 0.005
+	for i in 3:
+		var y := -0.1667 * i
+		var d := 0.42 * i
+		k.quad("f.way", Vector3(-2.2, y - 0.1667, ZP + d + E), Vector3(2.2, y - 0.1667, ZP + d + E), Vector3(2.2, y + E, ZP + d + E), Vector3(-2.2, y + E, ZP + d + E), Vector3.BACK)
+		if i < 2:
+			k.flat("f.way", Plan.rect(-2.2, ZP + d, 2.2, ZP + d + 0.42 + E), y - 0.1667 + E)
+	k.flat("f.way", Plan.rect(-2.2, ZI, 2.2, ZP + E), E)
+	const T := 0.8660254
+	var st := 10.5 * T               # the pool's step, its kerb, its water: the flats of the hexagons
+	var kb := 10.1 * T
+	var wa := 9.0 * T
+	k.flat("f.way", Plan.rect(-2.2, st, 2.2, ZI), E)
+	k.flat("f.way", Plan.rect(-2.2, -st, 2.2, -21.6), E)
+	for s: float in [-1.0, 1.0]:
+		var n := Vector3(0, 0, s)
+		k.quad("f.way", Vector3(-2.2, 0.0, s * (st + E)), Vector3(2.2, 0.0, s * (st + E)), Vector3(2.2, 0.14 + E, s * (st + E)), Vector3(-2.2, 0.14 + E, s * (st + E)), n)
+		k.flat("f.way", Plan.rect(-2.2, s * kb, 2.2, s * (st + E)), 0.14 + E)
+		k.quad("f.way", Vector3(-2.2, 0.14, s * (kb + E)), Vector3(2.2, 0.14, s * (kb + E)), Vector3(2.2, 0.42 + E, s * (kb + E)), Vector3(-2.2, 0.42 + E, s * (kb + E)), n)
+		k.flat("f.way", Plan.rect(-2.2, s * wa, 2.2, s * (kb + E)), 0.42 + E)
+	var z0 := -21.6
+	for q: Array in [[1.76, -23.0], [1.32, -24.4], [0.88, -29.6]]:
+		k.flat("f.way", Plan.rect(-float(q[0]), z0, q[0], q[1]), 0.004 + E)
+		z0 = q[1]
+	# its edge: a line of brass, laid flush
+	for s: float in [-1.0, 1.0]:
+		for q: Array in [[2.2, ZP, st], [2.2, -st, -21.6], [1.76, -21.6, -23.0], [1.32, -23.0, -24.4], [0.88, -24.4, -29.6]]:
+			k.flat("brass", Plan.rect(s * float(q[0]), q[1], s * (float(q[0]) + 0.05), q[2]), 0.004 + E * 0.6)
+
+
+## what a State does with a wood: two groves of five by seven, clipped to boxes, each tree in a bed of moss whose kerb is a bench. They
+## are in leaf at midwinter; they are not asked
+static func _groves(k: Kit, z: Node3D) -> void:
+	var bed := k.part("treebed", 0.0)
+	var o := Plan.rect(-1.5, -1.5, 1.5, 1.5)
+	var i0 := Plan.rect(-1.08, -1.08, 1.08, 1.08)
+	bed.prism("bas", Plan.rect(-1.38, -1.38, 1.38, 1.38), 0.0, 0.10, {"top": false})
+	bed.prism("bas", o, 0.10, 0.44, {"bot": true, "top": false})
+	bed.band("bas", o, i0, 0.44)
+	for j in 4:
+		var a := i0[j]
+		var b := i0[(j + 1) % 4]
+		var n := -(a + b) * 0.5
+		bed.quad("bas", Vector3(a.x, 0.3, a.y), Vector3(b.x, 0.3, b.y), Vector3(b.x, 0.44, b.y), Vector3(a.x, 0.44, a.y), Vector3(n.x, 0, n.y).normalized())
+	bed.flat("moss.w", Plan.rect(-1.1, -1.1, 1.1, 1.1), 0.37)
+	bed.panel("shade.tree", Vector3(-3.3, 0.014, 3.3), Vector3(3.3, 0.014, 3.3), Vector3(3.3, 0.014, -3.3), Vector3(-3.3, 0.014, -3.3), Vector3.UP)
+	bed.sol_box(-1.5, 0.0, -1.5, 1.5, 0.44, 1.5)
+	for v in 3:
+		_clipped(k, v)
+	for s: float in [-1.0, 1.0]:
+		for i in 5:
+			for j in 7:
+				var c := Vector3(s * (23.0 + 7.5 * i), FORE, 63.5 + 7.5 * j)
+				k.put("treebed", Transform3D(Basis.IDENTITY, c))
+				k.put("clipped_%d" % ((i * 2 + j * 3 + (1 if s > 0.0 else 0)) % 3), k.at(c + Vector3(0, 0.36, 0), PI * 0.5 * ((i * 3 + j) % 4)))
+		# a lamp in the moss under one tree in three, and what it does to the leaves over it
+		for q: Vector2i in [Vector2i(0, 1), Vector2i(0, 4), Vector2i(2, 0), Vector2i(1, 6), Vector2i(3, 3), Vector2i(4, 5)]:
+			var c := Vector3(s * (23.0 + 7.5 * q.x), FORE + 0.37, 63.5 + 7.5 * q.y)
+			k.prism("brz", Plan.hexagon(0.17, 0.0, Vector2(c.x + 0.7, c.z + 0.7)), c.y, c.y + 0.16, {})
+			k.prism("g.lamp", Plan.hexagon(0.12, 0.0, Vector2(c.x + 0.7, c.z + 0.7)), c.y + 0.16, c.y + 0.19, {})
+			z.call("omni", c + Vector3(0.7, 0.75, 0.7), Color(1.0, 0.78, 0.48), 0.85, 6.5, {"att": 1.1, "fog": 0.8, "spec": 0.3, "far": 110.0})
+
+
+## an evergreen on a clean stem, its head cut to a box
+static func _clipped(k: Kit, v: int) -> void:
+	var p := k.part("clipped_%d" % v, 0.0)
+	var g := RandomNumberGenerator.new()
+	g.seed = 4417 + v * 97
+	var lean := Vector3(g.randf_range(-0.10, 0.10), 0, g.randf_range(-0.10, 0.10))
+	p.tube("bark", Kit.bend(PackedVector3Array([Vector3(0, -0.05, 0), Vector3(0, 1.5, 0) + lean, Vector3(0, 3.4, 0) + lean * 0.4]), 0.5, 3), 0.125, 8)
+	for j in 5:
+		var a := TAU * j / 5.0 + g.randf_range(-0.3, 0.3)
+		var st := Vector3(0, 2.0 + 0.16 * j, 0) + lean * 0.8
+		p.tube("bark", PackedVector3Array([st, st + Vector3(cos(a) * 0.42, 0.34, sin(a) * 0.42), st + Vector3(cos(a) * 0.95, 0.86, sin(a) * 0.95)]), [0.062, 0.05, 0.03], 5)
+	const Y0 := 2.62
+	const Y1 := 5.05
+	const H := 1.42
+	p.bx("holm", -H, Y0, -H, H, Y1, H, 0.30)
+	for j in 260:
+		var f := g.randi() % 11
+		var u := g.randf_range(-H, H) * 0.97
+		var w := g.randf_range(-H, H) * 0.97
+		var n := Vector3.UP
+		var c := Vector3(u, Y1 - 0.07, w)
+		if f == 0:
+			n = Vector3.DOWN
+			c = Vector3(u, Y0 + 0.07, w)
+		elif f > 2:
+			var s := 1.0 if f % 2 == 0 else -1.0
+			n = Vector3(s, 0, 0) if f < 7 else Vector3(0, 0, s)
+			c = Vector3(0, g.randf_range(Y0 + 0.05, Y1 - 0.05), 0) + (Vector3(s * (H - 0.07), 0, w) if f < 7 else Vector3(u, 0, s * (H - 0.07)))
+		# (shorn: a leaf lies along the face it is on, and stands a finger's length off it at most)
+		var along := n.cross(Vector3(g.randf_range(-1, 1), g.randf_range(-1, 1), g.randf_range(-1, 1))).normalized()
+		var d := (along + n * g.randf_range(0.15, 0.55)).normalized()
+		Parts.card(p, "l.holm", c, d, n.cross(along), 0.30, 0.24, (n + Vector3.UP * 0.4).normalized())
+	p.sol_cyl(Vector3(0, 0, 0), 0.2, 2.6)
+
+
+## tea for whoever waits: a counter under a small stepped roof, an urn that is never let go out, nobody behind it
+static func _tea(k: Kit, z: Node3D) -> void:
+	var c := Vector3(-15.6, FORE, 59.2)
+	k.push(k.at(c, PI * 0.5))
+	k.sb("bas", -1.9, 0.0, -1.3, 1.9, 0.12, 1.3, 0.02, "b")
+	k.sb("wood", -1.35, 0.12, -0.45, 1.35, 0.98, 0.45, 0.02, "bt")
+	for x: float in [-0.9, 0.0, 0.9]:
+		k.bx("brz", x - 0.36, 0.24, 0.45, x + 0.36, 0.86, 0.462, 0.0, "n")
+	k.bx("blk", -1.5, 0.98, -0.6, 1.5, 1.04, 0.6, 0.015)
+	for x: float in [-1.6, 1.6]:
+		for d: float in [-1.0, 1.0]:
+			k.bx("brz", x - 0.05, 0.12, d - 0.05, x + 0.05, 2.62, d + 0.05, 0.0, "tb")
+			k.sol_box(x - 0.08, 0.0, d - 0.08, x + 0.08, 2.6, d + 0.08)
+	k.bx("brz", -1.72, 2.62, -1.12, 1.72, 2.74, 1.12, 0.02)
+	k.taper("verd", Plan.rect(-2.05, -1.45, 2.05, 1.45), 2.74, Plan.rect(-1.35, -0.75, 1.35, 0.75), 3.12, {"bot": true, "top": true})
+	k.bx("brz", -1.05, 3.12, -0.50, 1.05, 3.34, 0.50, 0.0, "b")
+	k.taper("verd", Plan.rect(-1.35, -0.78, 1.35, 0.78), 3.34, Plan.rect(-0.55, -0.12, 0.55, 0.12), 3.74, {"bot": true, "top": true})
+	k.put(Parts.pendant(k, 0.55, 0.17, "g.warm"), k.at(Vector3(-0.75, 2.62, 0.0)))
+	k.put(Parts.pendant(k, 0.55, 0.17, "g.warm"), k.at(Vector3(0.95, 2.62, 0.0)))
+	var cup := k.part("teacup", 40.0)
+	cup.lathe("cer", PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.026, 0.0), Vector2(0.030, 0.012), Vector2(0.046, 0.05), Vector2(0.049, 0.075), Vector2(0.045, 0.075), Vector2(0.036, 0.03), Vector2(0.0, 0.02)]), 10)
+	for j in 11:
+		k.put("teacup", k.at(Vector3(0.42 + 0.115 * (j % 5) + 0.02 * sin(j * 4.0), 1.04, 0.28 - 0.13 * int(j / 5.0) + 0.02 * cos(j * 3.0)), j * 1.3))
+	z.call("prop", "et_common_tea_brazier", k.xf * Vector3(-0.55, 1.04, 0.0), k.xf.basis.get_euler().y)
+	z.call("omni", k.xf * Vector3(0.1, 1.95, 0.0), Color(1.0, 0.76, 0.46), 1.5, 9.0, {"att": 1.1, "fog": 1.4, "spec": 0.5, "far": 130.0})
+	k.pop()
+	z.call("use", c + Vector3(0.8, 1.1, 0.0), "Take a cup of tea", func(_c: Dictionary) -> bool:
+		(z.get("host") as Node).call("sound", "water", c + Vector3(0, 1.2, 0), 0.25)
+		(z.get("host") as Node).call("toast", "Tea, for the line", "Hot, and smoked over larch. Whoever waits may have it. It is the one thing here that nobody has to ask for.", 7.0)
+		return true, {"sub": "The urn has not been let go out since the gate was hung", "reach": 2.6})
 
 
 ## the forecourt's own edge: a parapet of pale stone in steps, a pier every seven and a half metres, a lantern on every other one; behind
@@ -545,6 +713,9 @@ static func _dock(k: Kit, z: Node3D) -> void:
 	k.bx("blk", -1.4, 0.62, -2.5, 1.4, 0.72, 2.5, 0.02)
 	k.pop()
 	k.put(Parts.lamp(k, "g.warm", 3.2), k.at(Vector3(12.9, 0, -13.2)))
+	# the line: a stud of brass in the paving for each that may stand in it, along the white stone and not on it
+	for j in LINE:
+		k.prism("brass", Plan.ngon(12, 0.17, 0.0, Vector2(-3.35, -24.2 + LINE_D * j)), 0.0, 0.008, {})
 
 
 # ------------------------------------------------------------------ the light
@@ -552,7 +723,7 @@ static func _light(k: Kit, z: Node3D) -> void:
 	var day := Color(0.72, 0.84, 1.0)
 	var warm := Color(1.0, 0.76, 0.46)
 	# the sky over the court, and over the forecourt: two great soft panels
-	z.call("area", Vector3(0, TOP + 9.0, 0), Vector3(0, -1, 0.0), 54.0, 54.0, day, 0.0058, 60.0, {"shadow": true, "fog": 0.5, "spec": 0.4, "att": 0.6, "name": "Sky"})
+	z.call("area", Vector3(0, TOP + 9.0, 0), Vector3(0, -1, 0.0), 54.0, 54.0, day, 0.0050, 60.0, {"shadow": true, "fog": 0.4, "spec": 0.4, "att": 0.6, "name": "Sky"})
 	z.call("area", Vector3(0, 66.0, ZF + 62.0), Vector3(0, -0.80, -0.60), 130.0, 90.0, day, 0.0037, 150.0, {"shadow": true, "fog": 0.3, "spec": 0.4, "att": 0.4, "name": "SkyOut"})
 	var L := ZF - ZI
 	var pw := (L - RIB * RW) / (RIB - 1)
@@ -571,6 +742,13 @@ static func _light(k: Kit, z: Node3D) -> void:
 	for j in 6:
 		var a := j * PI / 3.0
 		z.call("omni", Vector3(cos(a) * 26.5, 4.3, sin(a) * 26.5), warm, 1.3, 11.0, {"att": 1.0, "fog": 1.4, "spec": 0.5, "far": 120.0})
+	# the offices' windows, a side at a time: what comes out of them over the wet stone
+	for j in 6:
+		if j == 1:
+			continue
+		var a := deg_to_rad(60.0 * j + 30.0)
+		var out := Vector3(cos(a), 0, sin(a))
+		z.call("area", out * 28.6 + Vector3(0, 13.0, 0), -out - Vector3(0, 0.35, 0), 26.0, 14.0, warm, 0.017, 26.0, {"fog": 0.5, "spec": 0.3, "att": 0.9, "nogi": true, "name": "Offices%d" % j})
 	# the statue's own: from the water's edge, up
 	for s: float in [-1.0, 1.0]:
 		z.call("spot", Vector3(s * 6.4, 0.7, 6.4), Vector3(0, 10.0, 0), Color(1.0, 0.84, 0.58), 5.5, 22.0, 30.0, {"att": 0.7, "fog": 0.5, "spec": 1.2, "shadow": true, "size": 0.2, "name": "OnTheDead%d" % int(s)})
@@ -580,7 +758,7 @@ static func _light(k: Kit, z: Node3D) -> void:
 	z.call("probe", Vector3(0, 12.0, (ZF + ZI) * 0.5), Vector3(30.0, 27.0, L), {"off": Vector3(0, -8.0, 0), "far": 120.0, "blend": 1.5})
 	z.call("probe", Vector3(0, 16.0, 88.0), Vector3(130.0, 40.0, 84.0), {"off": Vector3(0, -12.0, -6.0), "interior": false, "far": 260.0, "blend": 6.0})
 	# mist on the ground, outside and in the court
-	for q: Array in [[Vector3(0, 2.6, 92.0), Vector3(150.0, 7.0, 100.0), 0.085], [Vector3(0, 1.9, 0.0), Vector3(60.0, 4.2, 56.0), 0.060]]:
+	for q: Array in [[Vector3(0, 2.6, 92.0), Vector3(150.0, 7.0, 100.0), 0.085], [Vector3(0, 0.8, 0.0), Vector3(60.0, 2.0, 56.0), 0.050]]:
 		var f := FogVolume.new()
 		f.size = q[1]
 		f.position = q[0]
@@ -599,7 +777,7 @@ static func _uses(k: Kit, z: Node3D) -> void:
 	for s: float in [-1.0, 1.0]:      # the two at the gate: they have not turned their heads in anyone's lifetime
 		Servant.stand(z, Servant.steward(z, "Warden%d" % int(s), k.at(Vector3(s * 4.6, 0, ZF + 1.7), PI - s * 0.12), {"cloth": "blkc", "sash": "dam", "glow": "g.warm", "s": 1.12}))
 	z.call("use", Vector3(0, 1.0, ZP + 4.0), "Step off the white stone", func(_c: Dictionary) -> bool:
-		host.call("toast", "The Heirs' way", "It runs straight to the gate from the far side of the city, four metres wide, and it has no wear in it at all.", 8.0)
+		host.call("toast", "The Heirs' way", "It comes from the far side of the city, four metres wide, goes in at the gate and down into the water before the giant, and comes out of it behind him. It has no wear in it at all.", 10.0)
 		return true, {"sub": "Nobody has said anything. Nobody needs to", "reach": 3.0})
 	z.call("use", Vector3(0, 1.2, 10.6), "Bow", func(_c: Dictionary) -> bool:
 		host.call("bow")

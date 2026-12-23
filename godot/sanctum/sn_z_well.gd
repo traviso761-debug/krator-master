@@ -22,12 +22,14 @@ const FACES := [30.0, 90.0, 150.0, 210.0, 270.0, 330.0]    # 1: the Roll; 3: the
 const LIFT_A := -2.0943951    # the cage's corner: between the faces 3 and 4
 const LIFT_R := 25.9
 const STOPS := [[75.0, "the Hanging Farms", -1], [105.0, "the Refuge", 1], [135.0, "the Forum", -1], [255.0, "the Gold Houses", 1], [285.0, "the Ancestors' Gallery", 1], [315.0, "the Long Quiet", 1], [345.0, "the Lantern", 1]]
-const KEYS := ["cream", "ash", "ashd", "sand", "dark", "blk", "bas", "brz", "brzb", "brass", "gilt", "iron", "verd", "scale", "anc", "ancd", "cer", "cel", "neph", "dam", "velv", "musl", "wood", "carve", "alab", "obs", "cal",
+const KEYS := ["gr.brz", "gr.iron", "gr.ancd", "gr.gilt", "gr.anc", "cream", "ash", "ashd", "sand", "dark", "blk", "bas", "brz", "brzb", "brass", "gilt", "iron", "verd", "scale", "anc", "ancd", "cer", "cel", "neph", "dam", "velv", "musl", "wood", "carve", "alab", "obs", "cal",
 	"f.pale", "f.ring", "f.check", "f.flag", "f.black", "f.cer", "f.loz", "g.warm", "g.white", "g.cyan", "g.dim", "g.neph", "g.day", "soil", "moss", "bark", "parch", "rug",
 	"l.ginkgo", "l.willow", "l.fern", "l.frond", "l.palm", "l.greens", "l.tea", "l.grain", "l.vine0", "l.vine1", "l.vine4", "l.lotus"]
 
 
 static func materials(mats: Object) -> void:
+	for q: Array in [["brz", "metal.bronze.cast", "f4ecc8", 0.8, 0.85], ["iron", "metal.pewter", "6a7076", 0.7, 0.8], ["ancd", "metal.ancient", "ffffff", 0.3, 1.0], ["gilt", "metal.gilt.leaf", "ffffff", 0.6, 1.2], ["anc", "metal.ancient.white.macro", "ffffff", 0.1, 1.0]]:
+		mats.call("add", "gr." + q[0], {"s": "sn_grille", "lib": q[1], "tint": q[2], "metal": q[3], "gain": q[4], "rough_add": 0.08, "open": 1.0 if KFxSwitch.on("sn_grille") else 0.0, "gi": Color(0.10, 0.08, 0.05)})
 	var ward := func(key: String, lib: String, tint: String, o: Dictionary) -> void:
 		var m := ShaderMaterial.new()
 		m.shader = load("res://sanctum/shaders/sn_ward.gdshader")
@@ -90,7 +92,9 @@ static func _st(k: Kit, nm: String, stone: String, trim: String, ward: String, x
 	p.quad("ash", Vector3(x0, 0, 0), Vector3(x1, 0, 0), Vector3(b, 0, -3.0), Vector3(a, 0, -3.0), Vector3.UP)
 	p.quad("ashd", Vector3(x0, 4.55, 0), Vector3(x1, 4.55, 0), Vector3(b, 4.55, -3.0), Vector3(a, 4.55, -3.0), Vector3.DOWN)
 	p.bx(stone, x0, -0.45, -0.25, x1, 0.0, 0.24, 0.0, "nwe")
-	p.bx(trim, x0, 0.0, 0.03, x1, 0.94, 0.12, 0.0, "bwe")
+	for z: float in [0.050, 0.098]:      # (openwork: one leans on it to look down, and it must not be all that one sees)
+		p.quad("gr." + trim, Vector3(x0, 0.0, z), Vector3(x1, 0.0, z), Vector3(x1, 0.94, z), Vector3(x0, 0.94, z), Vector3.BACK)
+	p.bx(trim, x0, 0.0, 0.03, x1, 0.055, 0.12, 0.0, "bwe")
 	p.bx(trim, x0, 0.94, -0.04, x1, 1.05, 0.19, 0.0, "we")
 	p.bx(stone, x0, 4.12, -0.45, x1, 4.55, 0.10, 0.0, "twe")
 	var n := int(roundf((x1 - x0) / 4.0))

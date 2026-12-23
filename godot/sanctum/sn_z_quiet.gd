@@ -389,8 +389,8 @@ static func _way(k: Kit, z: Node3D) -> void:
 	for s: float in [-1.0, 1.0]:
 		k.bx("verd", s * 1.46 - 0.02, 0.0, -34.9 if s > 0 else -36.6, s * 1.46 + 0.02, 0.022, -0.2, 0.0, "b")
 	k.sol_box(-w - 1.2, -0.6, -38.2, w + 1.2, 0.0, 0.6)
-	k.wall("ashd", Vector2(-w, 0), Vector2(w, 0), 0.05, 0.0, WH, [{"s": w, "w": 1.6, "y": 0.0, "h": 2.9}], {"at": Vector2(0, -9), "revkey": "wood"})
-	k.wall("ashd", Vector2(-w, -37.275), Vector2(w, -34.85), 0.5, 0.0, WH, [{"s": 1.848, "w": 2.2, "y": 0.0, "h": 3.0}], {"at": Vector2(0, -20), "orders": 2, "od": 0.09, "os": 0.12, "revkey": "verd", "sillkey": "brass"})
+	k.wall("ashd", Vector2(-w, 0), Vector2(w, 0), 0.05, 0.0, WH + 0.95, [{"s": w, "w": 1.6, "y": 0.0, "h": 2.9}], {"at": Vector2(0, -9), "revkey": "wood"})
+	k.wall("ashd", Vector2(-w, -37.275), Vector2(w, -34.85), 0.5, 0.0, WH + 0.95, [{"s": 1.848, "w": 2.2, "y": 0.0, "h": 3.0}], {"at": Vector2(0, -20), "orders": 2, "od": 0.09, "os": 0.12, "revkey": "verd", "sillkey": "brass"})
 	for s: float in [-1.0, 1.0]:
 		var e: float = ends[s]
 		k.sol_box(minf(s * w, s * (w + 0.8)), 0.0, e - 1.0, maxf(s * w, s * (w + 0.8)), WH, 0.0)
@@ -404,6 +404,10 @@ static func _way(k: Kit, z: Node3D) -> void:
 		# from the last pier to the end wall: cloth
 		var z0 := -0.5 - BAY * NB - 0.35
 		var L := absf(e - z0) - 0.1
+		k.wall("ashd", Vector2(s * w, z0 + 0.36), Vector2(s * w, e - 0.05), 0.3, 0.0, WH, [], {"at": Vector2(0, -20)})
+		k.bx("blk", minf(s * w, s * (w - 0.07)), 0.0, e, maxf(s * w, s * (w - 0.07)), 0.45, z0 + 0.36, 0.012, "bns")
+		k.bx("ashd", minf(s * w, s * (w - 0.10)), 4.02, e, maxf(s * w, s * (w - 0.10)), 4.14, z0 + 0.36, 0.0, "ns")
+		k.bx("ashd", minf(s * w, s * (w - 0.16)), 4.14, e, maxf(s * w, s * (w - 0.16)), WH, z0 + 0.36, 0.0, "ns")
 		var n := maxi(1, int(roundf(L / 1.15)))
 		for j in n:
 			k.put(quilt(k, "quilt", 1.02, 3.3, 4, 14), Transform3D(Basis(Vector3.UP, -s * PI * 0.5), Vector3(s * (w - 0.01), 0.55, z0 - L * (j + 0.5) / n)))
@@ -459,6 +463,8 @@ static func _bay(k: Kit) -> String:
 	quilt(k, "quilt", 0.80, 3.3, 4, 14)
 	var p := k.part("qbay", 0.0)
 	p.wall("ashd", Vector2(-2.5, 0), Vector2(2.5, 0), 0.8, 0.0, WH, [{"s": 2.5, "w": 1.9, "y": 0.0, "h": 3.1, "shut": true, "nosill": true, "fill": "brzb", "fill_d": 0.58, "metres": true}], {"at": Vector2(0, 5), "orders": 3, "od": 0.10, "os": 0.10, "revkey": "ashd", "sillkey": "blk", "solid": false})
+	p.quad("blk", Vector3(-1.30, 0.0, 0.01), Vector3(1.30, 0.0, 0.01), Vector3(1.30, 0.0, -0.62), Vector3(-1.30, 0.0, -0.62), Vector3.UP)      # (the floor goes in under the door)
+	p.bx("brass", -0.95, 0.0, -0.56, 0.95, 0.012, -0.50, 0.0, "b")
 	for s: float in [-1.0, 1.0]:
 		var q := Kit.new()
 		quilt(q, "felt", 0.84, 2.86, 6, 20, 0.04)

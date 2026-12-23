@@ -22,12 +22,20 @@ uniform int pat = 0;
 uniform float p0 = 3.0;
 uniform float p1 = 0.6;
 uniform float spec = 0.5;
+uniform float grain = 0.0;              // boards: a piece may be turned end for end, never across
 uniform float wet = 0.0;
+uniform float pools = 0.0;              // out of doors under a low cloud: how much of the paving stands under a film of water
 uniform float sat = 1.0;
 uniform float calm = 0.0;               // a loud figure hushed
 uniform vec3 mean_c = vec3(0.5);
 
 float h1(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+float vn(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(h1(i), h1(i + vec2(1.0, 0.0)), f.x), mix(h1(i + vec2(0.0, 1.0)), h1(i + vec2(1.0, 1.0)), f.x), f.y);
+}
 float hexd(vec2 p) { p = abs(p); return max(p.y, p.x * 0.8660254 + p.y * 0.5); }
 
 void fragment() {
@@ -70,7 +78,7 @@ void fragment() {
 		id += sel * 3.0;
 	}
 	float h = h1(id + 3.7);
-	float a = floor(h * 4.0) * 1.5707963;
+	float a = grain > 0.5 ? floor(h * 2.0) * 3.1415926 : floor(h * 4.0) * 1.5707963;
 	mat2 R = mat2(vec2(cos(a), sin(a)), vec2(-sin(a), cos(a)));
 	vec2 off = vec2(h1(id + 11.0), h1(id + 23.0));
 	vec2 uv = R * (UV / tile) + off;
@@ -90,6 +98,15 @@ void fragment() {
 	ALBEDO = mix(c, joint_col, ln);
 	METALLIC = joint_metal * ln;
 	float wr = r * rough_mul + rough_add;
-	ROUGHNESS = clamp(mix(mix(wr, 0.32, ln), 0.05, wet), 0.03, 1.0);
+	float ro = clamp(mix(mix(wr, 0.32, ln), 0.05, wet), 0.03, 1.0);
+	if (pools > 0.0) {
+		// water lies where the slabs have settled, each a little its own way, and drains at the joints; the rest is damp, and darker for it
+		float q = vn(m * 0.17) * 0.52 + vn(m * 0.47 + 9.0) * 0.32 + vn(m * 1.9 + 4.0) * 0.16 + (h1(id + 57.0) - 0.5) * 0.14 - ln * 0.08;
+		float film = smoothstep(0.0, 0.07, q - mix(0.86, 0.26, pools));
+		ALBEDO *= mix(0.66, 0.46, film);
+		METALLIC *= 1.0 - film;
+		ro = mix(max(ro * 0.72, 0.10), 0.035, film);
+	}
+	ROUGHNESS = ro;
 	SPECULAR = spec;
 }

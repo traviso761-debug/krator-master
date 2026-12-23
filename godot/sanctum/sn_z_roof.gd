@@ -27,7 +27,7 @@ const TER := 2.4                 # the back row's terrace
 const CR := 13.0                 # the crown's ring
 const CY := 22.0                 # ... its height
 
-const KEYS := ["cream", "ash", "ashd", "bas", "blk", "cal", "sand", "brz", "brzb", "brass", "gilt", "verd", "iron", "moss", "tea", "soil", "bark", "obs", "velv", "dam", "f.flag", "f.court", "f.loz", "g.dim", "l.late", "l.fallen", "l.tea", "l.fern", "l.vine0", "l.vine1", "l.vine4", "water", "port.k", "parch"]
+const KEYS := ["cream", "ash", "ashd", "bas", "blk", "cal", "sand", "brz", "brzb", "brass", "gilt", "verd", "iron", "moss", "tea", "soil", "bark", "obs", "velv", "dam", "f.flag", "f.court", "f.loz", "g.dim", "l.late", "l.fallen", "l.tea", "l.fern", "l.vine0", "l.vine1", "l.vine4", "water", "port.k", "parch", "wood"]
 
 
 static func materials(mats: Object) -> void:
@@ -42,6 +42,7 @@ static func materials(mats: Object) -> void:
 		f.shader = load("res://sanctum/shaders/sn_facet.gdshader")
 		mats.call("add", q, {"mat": f, "gi": Color(0.6, 0.65, 0.7)})
 	mats.call("add", "l.late", {"s": "sn_leaf", "lib": "card.ginkgo", "tint": "ffdf86", "back": 0.8, "sway": 0.02, "sat": 1.15})
+	mats.call("add", "snow", {"lib": "ground.snow.drift", "tile": 1.7, "macro_k": 0.08, "rough_mul": 1.0, "rough_add": 0.05, "nscale": 0.55, "gi": Color(0.8, 0.84, 0.9)})
 	mats.call("add", "l.fallen", {"s": "sn_leaf", "lib": "card.ginkgo", "tint": "f3cf74", "back": 0.1, "sway": 0.0, "sat": 1.1})
 	for q: Array in [["beam", 0.060, 0.22], ["beam.down", 0.050, 0.10]]:
 		var b := ShaderMaterial.new()
@@ -70,6 +71,7 @@ static func build(z: Node3D) -> void:
 	_beds(c)
 	_belvedere(c)
 	_kiosks(c)
+	_snow(c)
 	_others(c)
 	_light(c)
 	_uses(c)
@@ -659,6 +661,59 @@ static func _belvedere(c: Dictionary) -> void:
 	k.prism("gilt", star, 0.955, 1.10)
 	k.prism("gilt", Plan.hexagon(0.13), 1.10, 1.30)
 	k.sol_cyl(Vector3.ZERO, 1.2, 1.0)
+	k.pop()
+
+
+# ------------------------------------------------------------------ what the sun has not found
+## snow against the foot of something, a to b, going out into its shade: w how far, h how deep where it leans
+static func _drift(k: Kit, a: Vector2, b: Vector2, out: Vector2, w: float, h: float, sd: float) -> void:
+	var L := a.distance_to(b)
+	var n := maxi(4, int(L / 0.33))
+	var rows: Array = []
+	for i in n + 1:
+		var s := L * i / n
+		var p := a.lerp(b, float(i) / n)
+		var e := smoothstep(0.0, 1.1, s) * smoothstep(0.0, 1.1, L - s)
+		var ww := w * (0.60 + 0.24 * sin(s * 0.83 + sd) + 0.11 * sin(s * 2.1 + sd * 1.7) + 0.05 * sin(s * 5.3 + sd)) * (0.12 + 0.88 * e)
+		var hh := h * (0.62 + 0.38 * sin(s * 0.61 + sd * 2.1)) * e
+		var row := PackedVector3Array()
+		for j in 7:
+			var v := j / 6.0
+			var q := p + out * ww * v
+			row.append(Vector3(q.x, hh * pow(1.0 - v, 1.7) + (0.022 * (1.0 - v * 0.4) if j < 6 else -0.02), q.y))
+		rows.append(row)
+	var up := (Vector3(out.x, 0, out.y)).cross(Vector3(b.x - a.x, 0, b.y - a.y)).y
+	k.sheet("snow", rows, false, 1.0 if up > 0.0 else -1.0)
+
+
+## it lies where nothing north of it lets the sun in: under the last parapet all winter, behind the wells' walls, behind the tea
+static func _snow(c: Dictionary) -> void:
+	var k: Kit = c["k"]
+	for q: Array in [[-47.6, -29.6, 1.35, 0.20, 0.3], [-25.6, -8.4, 1.15, 0.13, 2.0], [-3.6, 3.4, 0.5, 0.05, 4.4], [8.6, 24.8, 1.25, 0.15, 3.1], [29.0, 47.4, 1.4, 0.22, 5.2]]:
+		_drift(k, Vector2(q[0], NZ + 0.13), Vector2(q[1], NZ + 0.13), Vector2(0, 1), q[2], q[3], q[4])
+	for i in 6:
+		var lee := cos(deg_to_rad(FACES[i] - 60.0))       # (noon's shadows fall toward sixty degrees)
+		if lee > 0.5:
+			k.push(Kit.facing_in(deg_to_rad(FACES[i]), 0.0, AP))
+			for s: float in [-1.0, 1.0]:
+				_drift(k, Vector2(s * 2.2, -0.61), Vector2(s * 12.0, -0.61), Vector2(0, -1), 0.95, 0.11, i * 1.3 + s)
+			k.pop()
+		if absf(lee) < 0.5 or i == 4:
+			continue
+		k.push(fr(i))      # (-z is out)
+		var o := -1.0 if lee > 0.0 else 1.0
+		var keep: Array = c["keep"][i]
+		for x0: float in [-18.0, -6.0, 6.0]:
+			if _free(keep, x0 + 6.0, 44.9, 5.0):
+				_drift(k, Vector2(x0, -45.2 + o * 0.42), Vector2(x0 + 11.4, -45.2 + o * 0.42), Vector2(0, o), 0.85, 0.09, x0 + i)
+		k.pop()
+	# somebody has begun on it
+	k.push(Transform3D(Basis.IDENTITY, Vector3(26.9, 0, NZ + 1.05)))
+	k.lathe("snow", PackedVector2Array([Vector2(0.0, 0.42), Vector2(0.12, 0.40), Vector2(0.34, 0.25), Vector2(0.58, 0.07), Vector2(0.70, -0.02)]), 20)
+	k.pop()
+	k.tube("wood", PackedVector3Array([Vector3(25.9, 0.10, NZ + 0.75), Vector3(25.62, 1.42, NZ + 0.20)]), 0.016, 7, true)
+	k.push(Transform3D(Basis.looking_at(Vector3(-0.28, 1.32, -0.55).normalized(), Vector3.RIGHT) * Basis(Vector3.RIGHT, -PI * 0.5), Vector3(25.93, 0.0, NZ + 0.80)))
+	k.taper("parch", Plan.rect(-0.16, -0.035, 0.16, 0.035), 0.0, Plan.rect(-0.045, -0.03, 0.045, 0.03), 0.34, {})
 	k.pop()
 
 

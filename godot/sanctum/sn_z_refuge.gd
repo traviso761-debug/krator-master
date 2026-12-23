@@ -13,10 +13,13 @@ const R := 15.0
 const AP := 12.9904
 const H := 12.0
 const G := 5.4                # the gallery's floor
-const KEYS := ["cer", "wood", "anc", "ancd", "ash", "blk", "brz", "brass", "gilt", "iron", "obs", "cab", "mask", "alab", "cel", "musl", "velv", "blkc", "f.cer", "f.black", "g.white", "g.cyan", "g.day", "g.warm", "g.dim", "neph"]
+const KEYS := ["f.anc", "tube", "cer", "wood", "anc", "ancd", "ash", "blk", "brz", "brass", "gilt", "iron", "obs", "cab", "mask", "alab", "cel", "musl", "velv", "blkc", "f.cer", "f.black", "g.white", "g.cyan", "g.day", "g.warm", "g.dim", "neph"]
 
 
 static func materials(mats: Object) -> void:
+	# the ring about the pit: the ancestors' own deck, dark, so that what is lit is the pit
+	mats.call("add", "f.anc", {"s": "sn_floor", "lib": "metal.ancient", "tile": 2.4, "slab": Vector2(1.8, 1.8), "calm": 0.72, "rough_mul": 0.62, "rough_add": 0.02, "vary": 0.13, "joint": 0.014, "joint_metal": 0.0, "joint_col": Vector3(0.012, 0.014, 0.016),
+		"tint": "8f979c", "sat": 0.5, "gi": Color(0.10, 0.11, 0.115)})
 	mats.call("add", "tiles", {"lib": "tile.hex.ceramic", "tile": 1.6, "tint": "ffffff", "macro_k": 0.1, "rough_mul": 0.5, "sat": 0.2, "gi": Color(0.7, 0.72, 0.72)})
 
 
@@ -25,6 +28,9 @@ static func build(z: Node3D) -> void:
 	z.set_meta("start", [Vector3(0, 0.1, -2.0), 0.0])
 	z.set_meta("dress", {"wood": "cer", "metal": "ancd", "bronze": "brass", "ceramic": "mask", "stone": "cer", "glow": "g.white", "cloth": "blkc", "lacquer": "obs"})
 	var host: Node = z.get("host")
+	var sp: Dictionary = (z.get("spec") as Dictionary).duplicate()
+	sp.merge({"gif": 0.22, "exp": 0.98}, true)
+	z.set("spec", sp)
 	_lock(k, z)
 	# the theatre's floor: a ring at the door's level, two steps, the pit
 	var o := Plan.hexagon(R + 0.6, 0.0, Vector2(C.x, C.z))
@@ -32,7 +38,10 @@ static func build(z: Node3D) -> void:
 	var p2 := Plan.hexagon(7.75, 0.0, Vector2(C.x, C.z))
 	var p3 := Plan.hexagon(7.3, 0.0, Vector2(C.x, C.z))
 	k.push(Transform3D(Basis.IDENTITY, C))
-	k.band("f.cer", Plan.hexagon(R + 0.6), Plan.hexagon(8.2), 0.0)
+	k.band("f.anc", Plan.hexagon(R + 0.6), Plan.hexagon(8.55), 0.0)
+	k.band("cer", Plan.hexagon(8.55), Plan.hexagon(8.2), 0.0)
+	_feeds(k)
+	_brink(k)
 	k.pop()
 	for q: Array in [[p1, p2, 0.0, -0.17], [p2, p3, -0.17, -0.34]]:
 		for j in 6:
@@ -40,6 +49,8 @@ static func build(z: Node3D) -> void:
 			var b: Vector2 = q[0][(j + 1) % 6]
 			var m := (a + b) * 0.5 - Vector2(C.x, C.z)
 			k.quad("anc", Vector3(a.x, q[3], a.y), Vector3(b.x, q[3], b.y), Vector3(b.x, q[2], b.y), Vector3(a.x, q[2], a.y), Vector3(-m.x, 0, -m.y))
+			if not (j == 4 and q[2] == 0.0):       # (one run in twelve is still alive)
+				continue
 			k.quad("g.cyan", Vector3(a.x, float(q[2]) - 0.035, a.y) - Vector3(m.x, 0, m.y) * 0.0006, Vector3(b.x, float(q[2]) - 0.035, b.y) - Vector3(m.x, 0, m.y) * 0.0006, Vector3(b.x, float(q[2]) - 0.02, b.y) - Vector3(m.x, 0, m.y) * 0.0006, Vector3(a.x, float(q[2]) - 0.02, a.y) - Vector3(m.x, 0, m.y) * 0.0006, Vector3(-m.x, 0, -m.y))
 		k.band("cer", q[0], q[1], q[3])
 	k.flat("f.cer", p3, -0.34)
@@ -67,7 +78,7 @@ static func build(z: Node3D) -> void:
 			_bay(k, z, t, [2, 3, 4, 5, 0].find(j))
 		# the gallery: a deck over the bays, a bowed glass front, a dark room behind it with three rows of seats
 		k.bx("anc", -w, G - 0.5, -0.6, w, G, 0.55, 0.0, "nwe")
-		k.bx("g.cyan", -w + 0.6, G - 0.3, 0.55, w - 0.6, G - 0.26, 0.562, 0.0, "nwe")
+		k.bx("g.cyan" if j in [3, 5] else "ancd", -w + 0.6, G - 0.3, 0.55, w - 0.6 if j != 5 else 1.4, G - 0.26, 0.562, 0.0, "nwe")
 		k.quad("f.black", Vector3(-9.4, G, -3.2), Vector3(9.4, G, -3.2), Vector3(w, G, 0.55), Vector3(-w, G, 0.55), Vector3.UP)
 		k.quad("wood", Vector3(-9.4, G, -3.2), Vector3(9.4, G, -3.2), Vector3(9.4, G + 3.4, -3.2), Vector3(-9.4, G + 3.4, -3.2), Vector3.BACK)
 		k.quad("wood", Vector3(-9.4, G + 3.4, -3.2), Vector3(9.4, G + 3.4, -3.2), Vector3(w, G + 3.4, 0.2), Vector3(-w, G + 3.4, 0.2), Vector3.DOWN)
@@ -79,7 +90,9 @@ static func build(z: Node3D) -> void:
 		for x: float in [-5.0, -2.5, 0.0, 2.5, 5.0]:
 			k.bx("anc", x - 0.05, G, 0.2, x + 0.05, G + 3.4, 0.4, 0.0, "tb")
 		k.bx("cer", -w, G + 3.4, -0.6, w, H - 1.4, 0.55, 0.0, "nwe")
-		k.bx("g.cyan", -w + 0.6, G + 3.62, 0.55, w - 0.6, G + 3.66, 0.562, 0.0, "nwe")
+		k.bx("ancd", -w + 0.6, G + 3.62, 0.55, w - 0.6, G + 3.66, 0.562, 0.0, "nwe")
+		for x: float in [-3.6, 0.0, 3.6]:       # a lamp for every five seats: from the floor of the theatre the families are what is warm
+			k.bx("g.warm", x - 0.55, G + 3.34, -1.9, x + 0.55, G + 3.39, -1.6, 0.0, "t")
 		for q in 3:       # the ceiling comes in by steps to the lamp
 			var x := (AP - 0.9 * q) * 0.57735 + 0.2
 			k.bx("cer" if q % 2 == 0 else "anc", -x, H - 1.4 + 0.45 * q, -1.0, x, H - 0.95 + 0.45 * q, 0.55 + 0.9 * (q + 1), 0.0, "tnwe")
@@ -91,7 +104,7 @@ static func build(z: Node3D) -> void:
 		var c2 := Vector3(cos(deg_to_rad(60.0 * j)), 0, sin(deg_to_rad(60.0 * j))) * (R - 0.42) + C
 		k.push(Transform3D(Basis(Vector3.UP, -deg_to_rad(60.0 * j)), c2))
 		k.prism("anc", Kit.cruci(0.42, 0.62, 3, 0.09), 0.0, H, {"top": false})
-		k.bx("g.white", -0.445, 0.5, -0.045, -0.425, H - 1.6, 0.045, 0.0, "e")
+		k.bx("g.white" if j in [0, 2, 3] else "ancd", -0.445, 0.5, -0.045, -0.425, H - 1.6, 0.045, 0.0, "e")
 		k.pop()
 	k.push(Transform3D(Basis.IDENTITY, C))
 	k.flat("cer", Plan.hexagon(R), H + 0.0, false)
@@ -226,9 +239,52 @@ static func _hand(k: Kit, m: float) -> void:
 	k.pop()
 
 
+## what the bays send the table, and it sends them: five runs of cable under glass, let into the ring; at the brink they come out, go
+## down the steps in three hoses, and in under the couch
+static func _feeds(k: Kit) -> void:
+	for j in 6:
+		if j == 1:
+			continue
+		var a := deg_to_rad(30.0 + 60.0 * j)
+		k.push(Transform3D(Basis(Vector3.UP, atan2(-cos(a), -sin(a))), Vector3.ZERO))       # (-z is out, to the bay)
+		k.bx("cab", -0.24, 0.0, -AP - 0.1, 0.24, 0.003, -7.12, 0.0, "bnsew")
+		k.bx("glass", -0.27, 0.0, -AP - 0.1, 0.27, 0.006, -7.12, 0.0, "bnsew")
+		for s: float in [-1.0, 1.0]:
+			k.bx("anc", minf(s * 0.25, s * 0.33), 0.0, -AP - 0.1, maxf(s * 0.25, s * 0.33), 0.008, -7.10, 0.0, "bns")
+		for q in 5:
+			k.bx("anc", -0.33, 0.0, -AP + 0.9 + 1.0 * q, 0.33, 0.009, -AP + 0.98 + 1.0 * q, 0.0, "b")
+		k.bx("ancd", -0.40, 0.0, -7.32, 0.40, 0.16, -7.06, 0.03, "b")
+		for q in 3:
+			var x := -0.2 + 0.2 * q
+			k.tube("cab", Kit.bend(PackedVector3Array([Vector3(x, 0.09, -7.10), Vector3(x, 0.09, -6.90), Vector3(x, -0.30, -6.20), Vector3(x * 0.9, -0.305, -3.2), Vector3(x * 0.5, -0.305, -1.72), Vector3(x * 0.4, -0.10, -1.45)]), 0.16, 3), 0.032 if q != 1 else 0.045, 7)
+		for zz: float in [-5.4, -4.0, -2.6]:
+			k.bx("anc", -0.30, -0.34, zz - 0.04, 0.30, -0.255, zz + 0.04, 0.012, "b")
+		k.pop()
+
+
+## the brink of the pit: a low screen of glass in a white rail on every side but the one one comes in by, open at the corners
+static func _brink(k: Kit) -> void:
+	for j in 6:
+		if j == 1:
+			continue
+		var a := deg_to_rad(30.0 + 60.0 * j)
+		k.push(Transform3D(Basis(Vector3.UP, atan2(-cos(a), -sin(a))), Vector3(0, 0, 0)))
+		for s: float in [-1.0, 1.0]:
+			var x0 := minf(s * 0.62, s * 3.05)
+			var x1 := maxf(s * 0.62, s * 3.05)
+			k.bx("anc", x0, 0.93, -7.36, x1, 0.99, -7.24, 0.02)
+			k.bx("ancd", x0, 0.0, -7.33, x1, 0.05, -7.27, 0.0, "b")
+			k.quad("glass", Vector3(x0, 0.05, -7.30), Vector3(x1, 0.05, -7.30), Vector3(x1, 0.93, -7.30), Vector3(x0, 0.93, -7.30), Vector3.BACK)
+			for q in 3:
+				var x := lerpf(x0 + 0.05, x1 - 0.05, q / 2.0)
+				k.bx("anc", x - 0.022, 0.0, -7.34, x + 0.022, 0.93, -7.26, 0.006, "tb")
+			k.sol_box(x0, 0.0, -7.40, x1, 1.05, -7.20)
+		k.pop()
+
+
 ## what each of the five bays holds. t: the wall's frame, its floor behind z = 0 going back three metres
 static func _bay(k: Kit, z: Node3D, t: Transform3D, i: int) -> void:
-	k.quad("f.cer", Vector3(-3.6, 0.0, 0.1), Vector3(3.6, 0.0, 0.1), Vector3(3.6, 0.0, -3.0), Vector3(-3.6, 0.0, -3.0), Vector3.UP)
+	k.quad("f.cer", Vector3(-3.6, 0.002, 0.1), Vector3(3.6, 0.002, 0.1), Vector3(3.6, 0.002, -3.0), Vector3(-3.6, 0.002, -3.0), Vector3.UP)
 	k.sol_box(-3.7, -0.6, -3.1, 3.7, 0.0, 0.2)
 	k.quad("tiles", Vector3(-3.6, 0, -3.0), Vector3(3.6, 0, -3.0), Vector3(3.6, 4.1, -3.0), Vector3(-3.6, 4.1, -3.0), Vector3.BACK)
 	for s: float in [-1.0, 1.0]:
@@ -358,16 +414,16 @@ static func _table(k: Kit, z: Node3D) -> void:
 
 static func _light(z: Node3D) -> void:
 	var w := Color(0.93, 0.98, 1.0)
-	z.call("spot", C + Vector3(0, H - 5.1, 0), C, w, 5.5, 14.0, 56.0, {"shadow": true, "size": 0.6, "fog": 1.4, "att": 0.7, "name": "Theatre", "edge": 0.7})
+	z.call("spot", C + Vector3(0, H - 5.1, 0), C, w, 7.0, 14.0, 40.0, {"shadow": true, "size": 0.5, "fog": 2.2, "att": 0.7, "name": "Theatre", "edge": 0.55})
 	for j in 6:
 		var a := TAU * j / 6.0 + PI / 6.0
 		var o := Vector3(cos(a), 0, sin(a))
-		z.call("area", C + o * 2.2 + Vector3(0, H - 3.9, 0), Vector3(-0.35 * o.x, -1, -0.35 * o.z), 2.2, 0.9, w, 1.0, 13.0, {"fog": 0.3, "spec": 0.4})
+		z.call("area", C + o * 2.2 + Vector3(0, H - 3.9, 0), Vector3(-0.35 * o.x, -1, -0.35 * o.z), 2.2, 0.9, w, 0.42, 13.0, {"fog": 0.3, "spec": 0.5})
 		if j != 1:
-			z.call("omni", C + o * 14.2 + Vector3(0, 3.7, 0), w, 1.5, 7.5, {"att": 0.8, "fog": 0.2})
-		z.call("omni", C + o * 14.6 + Vector3(0, G + 2.9, 0), Color(1.0, 0.86, 0.66), 0.32, 6.0, {"att": 1.2, "fog": 0.0})
+			z.call("omni", C + o * 14.2 + Vector3(0, 3.7, 0), w, 0.95, 6.0, {"att": 0.9, "fog": 0.2})
+		z.call("omni", C + o * 14.6 + Vector3(0, G + 2.7, 0), Color(1.0, 0.80, 0.54), 1.15, 6.5, {"att": 1.0, "fog": 0.0})
 	for j in 3:
 		z.call("omni", Vector3(0, 3.1, -1.2 - 2.4 * j), w, 0.6, 5.0, {"att": 1.0, "fog": 0.5})
-	z.call("bounce", C + Vector3(0, H * 0.5, 2.0), Vector3(36.0, H + 3.0, 36.0), {"interior": true, "energy": 1.0, "prop": 0.7})
+	z.call("bounce", C + Vector3(0, H * 0.5, 2.0), Vector3(36.0, H + 3.0, 36.0), {"interior": true, "energy": 0.8, "prop": 0.6})
 	z.call("probe", C + Vector3(0, H * 0.5, 0), Vector3(31.0, H + 0.4, 27.0), {"off": Vector3(0, -3.4, 4.0)})
 	z.call("probe", Vector3(0, 2.0, -3.5), Vector3(5.2, 4.2, 7.4), {})

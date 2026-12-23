@@ -181,7 +181,7 @@ static func _light(k: Kit, z: Node3D) -> void:
 	for i in N:
 		for s: float in [-1.0, 1.0]:
 			if tenth(i, s, 0) and not (i in TALL):
-				z.call("omni", Vector3(s * (HW - 0.10), 1.42, bay_z(i)), am, 1.5, 5.6, {"att": 1.0, "fog": 0.7, "spec": 0.7, "far": 60.0})
+				z.call("omni", Vector3(s * (HW - 0.62), 1.50, bay_z(i)), am, 1.25, 5.8, {"att": 0.9, "fog": 0.7, "spec": 0.7, "far": 60.0})
 	# the white end: the drum's noon light down the first bays
 	# (a lamp for the shadows it throws, and a window, which throws none, for its long reflection in the floor)
 	z.call("spot", Vector3(0, 7.0, -L - 9.0), Vector3(0, 1.2, -L + 26.0), Color(1.0, 0.95, 0.86), 26.0, 62.0, 34.0, {"shadow": true, "fog": 1.0, "spec": 0.2, "att": 1.1, "size": 0.5, "name": "WhiteEnd"})

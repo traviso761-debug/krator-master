@@ -45,7 +45,7 @@ static func build(z: Node3D) -> void:
 		# its cornice, its roof
 		k.sweep("cream", o, PackedVector2Array([Vector2(0, -2.4), Vector2(0.7, -1.6), Vector2(0.7, -0.9), Vector2(1.5, -0.2), Vector2(1.5, 1.1), Vector2(-1.0, 1.1), Vector2(-1.0, 0.0)]), t[2], {"closed": true, "at": Vector2.ZERO, "flip": true})
 		if i < 2:
-			k.flat("ashd", o, float(t[2]) - 0.02)
+			k.band("ashd", o, Plan.outline(i + 1, -0.6), float(t[2]) - 0.02)      # (a ring, not a lid: the wells go down through all three)
 	k.flat("ash", Plan.outline(0), 75.0, false)
 	_roof(k)
 	_star_tower(k, Vector2.ZERO, [[50.0, 42.0, 56.0, 0.0], [30.0, 20.0, 54.0, PI / 6.0]], 345.0, 46.0, 0.75, "fac.spire", 0.0, 4)

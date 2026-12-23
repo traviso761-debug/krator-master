@@ -525,7 +525,7 @@ func _setup_environment() -> void:
 	env.volumetric_fog_gi_inject = 0.6
 	env.volumetric_fog_ambient_inject = 0.0
 	env.volumetric_fog_temporal_reprojection_enabled = true
-	env.volumetric_fog_temporal_reprojection_amount = 0.92
+	env.volumetric_fog_temporal_reprojection_amount = FOG_KEEP
 	env.adjustment_enabled = true
 	env.adjustment_contrast = 1.04
 	env.adjustment_saturation = 1.06
@@ -583,9 +583,22 @@ func _show_neighbours(y: float) -> void:
 		(zones[o] as Node3D).visible = on
 
 
+## the air of the room one stands in: a zone's own, and over it what meta `airs` says of the room ([{box: AABB in the zone's axes, fog,
+## exp, ambe, amb, gif}]). A great hall can carry a beam in thick air; a small dark room off it cannot, and the eye opens in there
+func _room_air(z: Node3D, eye: Vector3) -> Dictionary:
+	var sp: Dictionary = z.get("spec")
+	if not z.has_meta("airs") or not KFxSwitch.on("sn_airs"):
+		return sp
+	var p := z.transform.affine_inverse() * eye
+	for a: Dictionary in z.get_meta("airs"):
+		if (a["box"] as AABB).has_point(p):
+			return sp.merged(a, true)
+	return sp
+
+
 var _air0: Array = []            # the sky's own haze, for the zones that do not bring one
 func _set_air(sp: Dictionary, k: float) -> void:
-	var want := {"exp": float(sp.get("exp", 1.0)), "fog": float(sp.get("fog", 5.0)) * 0.001, "amb": float(sp.get("amb", 0.0)), "skyc": float(sp.get("skyc", 1.0 if sp.get("sky", false) else 0.0))}
+	var want := {"ambe": float(sp.get("ambe", 1.0)), "gif": float(sp.get("gif", 0.6)), "exp": float(sp.get("exp", 1.0)), "fog": float(sp.get("fog", 5.0)) * 0.001, "amb": float(sp.get("amb", 0.0)), "skyc": float(sp.get("skyc", 1.0 if sp.get("sky", false) else 0.0))}
 	for q: String in want:
 		_env[q] = lerpf(float(_env.get(q, want[q])), want[q], k)
 	var env: Environment = sky.env
@@ -594,11 +607,11 @@ func _set_air(sp: Dictionary, k: float) -> void:
 	env.volumetric_fog_density = _env["fog"]
 	env.volumetric_fog_albedo = sp.get("fogc", Color(0.92, 0.90, 0.86))
 	env.volumetric_fog_length = float(sp.get("foglen", 90.0))
-	env.volumetric_fog_gi_inject = float(sp.get("gif", 0.6))
+	env.volumetric_fog_gi_inject = _env["gif"]
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY if open else Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = sp.get("ambc", Color(0.75, 0.8, 0.9))
 	env.ambient_light_sky_contribution = _env["skyc"]
-	env.ambient_light_energy = float(sp.get("ambe", 1.0)) if open else _env["amb"]
+	env.ambient_light_energy = _env["ambe"] if open else _env["amb"]
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY if open else Environment.REFLECTION_SOURCE_DISABLED
 	env.fog_enabled = open
 	env.fog_density = float(sp.get("haze", 0.0004))
@@ -681,7 +694,7 @@ func _process(dt: float) -> void:
 		var z: Node3D = zones[active]
 		if active == "well":
 			_show_neighbours(eye.y)
-		_set_air(z.get("spec"), clampf(dt * 1.6, 0.0, 1.0))
+		_set_air(_room_air(z, eye), clampf(dt * 1.2, 0.0, 1.0))
 		for id: String in zones:
 			if (zones[id] as Node3D).visible:
 				for c: Callable in ((zones[id] as Node3D).get("ticks") as Array):
@@ -695,8 +708,25 @@ func _process(dt: float) -> void:
 		cam.global_transform = _cut["xf"]
 		sky.env.background_mode = Environment.BG_COLOR      # (what is cut through is black, and so is the sky)
 		sky.env.tonemap_exposure = float(_env.get("exp", 1.0)) * float(_cut["bright"])
+	_tick_fog()
 
 
+## the fog remembers: nine tenths of every frame is the one before. Walking, that is what keeps it still; after a jump (a lift, a
+## capsule, a camera put somewhere else) it hangs the last room's air in this one for a second. So a jump starts it afresh, as a
+## running mean of the frames since
+var _fog_n := 99
+var _fog_eye := Vector3.INF
+func _tick_fog() -> void:
+	var p := cam.global_position
+	if p.distance_to(_fog_eye) > 4.0:
+		_fog_n = 0
+	_fog_eye = p
+	if _fog_n < 14:
+		sky.env.volumetric_fog_temporal_reprojection_amount = minf(FOG_KEEP, float(_fog_n) / float(_fog_n + 1))
+		_fog_n += 1
+
+
+const FOG_KEEP := 0.92
 var _cut := {}                   # a drawing being made: where the camera stands, square on, and how bright
 
 
