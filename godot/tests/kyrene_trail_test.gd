@@ -58,9 +58,13 @@ func _init() -> void:
 	# the pieces themselves: each reaches the ground and under it, all of it hangs together, and far off it is light
 	var Scrap: GDScript = load("res://kyrene_fall/kf_scrap.gd")
 	for kind in Scrap.BIG + Scrap.SMALL:
-		var near: ArrayMesh = Scrap.make(kind, true)
-		var far: ArrayMesh = Scrap.make(kind, false)
+		var near: ArrayMesh = Scrap.make(kind, 0)
+		var far: ArrayMesh = Scrap.make(kind, 1)
+		var thin: ArrayMesh = Scrap.make(kind, 2)
 		var box := near.get_aabb()
+		var lean := thin.get_aabb()
+		ok("%s: the bare form is the same size at %d triangles" % [kind, thin.surface_get_array_len(0) / 3],
+			lean.size.distance_to(box.size) < 30.0 and thin.surface_get_array_len(0) < far.surface_get_array_len(0) * 0.6, lean.size.distance_to(box.size * 2.0) < 30.0)
 		var tris := [near.surface_get_array_len(0) / 3, far.surface_get_array_len(0) / 3]
 		ok("%s: on the ground, about its size, %d and %d triangles" % [kind, tris[0], tris[1]],
 			box.position.y < 0.0 and box.end.y > 5.0 and maxf(box.size.x, box.size.z) > 70.0 and maxf(box.size.x, box.size.z) < 130.0 and tris[0] < 6000 and tris[1] < 1600 and tris[1] < tris[0],

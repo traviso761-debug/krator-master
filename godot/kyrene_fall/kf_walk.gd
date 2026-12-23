@@ -1,5 +1,5 @@
 extends CharacterBody3D
-## A person on foot in Darling (kf_sites.gd, key F or --kf-walk): W A S D, Shift to run, Space to jump, the mouse to look, Esc to let it go.
+## A person on foot in Darling or anywhere in the debris (kf_sites.gd, key F or --kf-walk): W A S D, Shift to run, Space to jump, the mouse to look, Esc to let it go.
 ## The shared walker (krator/world_walk.gd) needs a streamed region under it; this scene is one place with no stream. The step-up is that file's.
 
 const STEP := 0.6
@@ -45,8 +45,11 @@ func _unhandled_input(e: InputEvent) -> void:
 func _physics_process(dt: float) -> void:
 	_t -= dt
 	if _t <= 0.0:
-		_t = 0.35
-		h._darling.collide.near(position)
+		_t = 0.35 if h._darling != null else 0.1
+		if h._darling != null:
+			h._darling.collide.near(position)
+		else:
+			h.field.stand(Vector2(position.x, position.z))
 	var d := Vector3.ZERO
 	var pace := 2.2
 	if not go.is_empty():

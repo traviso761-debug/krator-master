@@ -43,7 +43,7 @@ func density(kind: String, x: float, z: float) -> float:
 		var r: float = Vector2(px - q[0], py - q[1]).length() * 2.0 / q[2]
 		if r < 1.0:
 			d *= 0.15 + 0.85 * r
-	return d * clampf(1.0 + 3.4 * _clump.get_noise_2d(fposmod(x, 1.0e6), fposmod(z, 1.0e6)), 0.08, 3.2)
+	return d * clampf(1.15 + 2.6 * _clump.get_noise_2d(fposmod(x, 1.0e6), fposmod(z, 1.0e6)), 0.55, 3.2)
 
 
 ## the pieces of one cell: [x, z, size m, shape 0-1, yaw]

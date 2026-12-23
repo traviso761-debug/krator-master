@@ -80,7 +80,7 @@ to 2.5 km high over the ground with its keel buried, the open end sagging. **Nob
 haze): it fills the view at 5 km, is a clear landmark at 20, a pale arch at 40 and almost lost at 80, because the east wall stands behind it.
 
 **The trail** (`kf_trail.gd`): what lies in a cell is a hash of the class, the cell and the index, so any cell can be made alone and in any order.
-How thick it lies follows section 3's landing ranges along the track and a spread across it, with clumps. At its thickest (raised
+How thick it lies follows section 3's landing ranges along the track and a spread across it, with clumps, and never thinner than about half the usual between them. At its thickest (raised
 2026-12-23, judged by eye): 1,400 sheets, 260 car-sized and 30 house-sized pieces a km2, which is about 410,000 house-sized and 5.3 million
 car-sized pieces in all, before what each house-sized piece shed (`spill`: up to 150 bits thrown on along the track). Nothing within 4 km of a settlement or a built station; thinner within 16 km of a settlement, where people have been picking.
 Four stops along it are drawn (`trail-pits`, `-slabs`, `-rim`, `-chasms`).
@@ -103,7 +103,7 @@ service deck, gone to a single girder in places, is the road: 3.4 km and 776 m u
 - **The hanging town.** On the south-east wall a valley floor stands on edge with 446 houses still on it, sideways. Another 420 lie in the slope of
   rubble at its foot, half in the sand.
 
-`godot/tests/kyrene_inside_test.gd` walks the route on the drawn mesh, a foot every 2 m: a floor, headroom, no step over 1 m.
+`godot/tests/kyrene_inside_test.gd` walks the route on the drawn mesh, a foot every 2 m: a floor, headroom, no step over 1 m. On foot (key F) the whole climb is walked, with three jumps near the top.
 
 ## 5. How it would be built (Godot only)
 
@@ -114,12 +114,16 @@ service deck, gone to a single girder in places, is the road: 3.4 km and 776 m u
    **Second pass on the field** (2026-12-23): nineteen kinds of wreckage with real thickness, each the thing it was part of (`kf_scrap.gd`: hull,
    floors, ring frames, corridor, keel and ribs, tank, valley slab, girder, heap; panel, beam, pipes, bottle, truss, crumpled sheet, window
    bay, machine, cable, hatch), fine and coarse; tilted, sunk, with sand banked on them, rust washed into it and the scar behind; the library's
-   rust, flaked paint, gravelly sand and desert pavement close up (`tools/textures.py`). The field is drawn again every 80 m the eye moves.
-2. **Still to do on the pieces:** collision on the field's pieces (only Darling can be walked), thickness on the landmarks' own plate, the living
+   rust, flaked paint, gravelly sand and desert pavement close up (`tools/textures.py`). 
+   **On foot** (2026-12-23, `kf_field.gd`; key F at any stop, landmark or the wreck): the field follows the walker, worked out on a worker thread
+   every 60 m and put up a few milliseconds a frame, and is the same field however one comes to a place. Every piece of 0.9 m and up near the walker
+   is solid, as are its sand and its scar. Three forms by distance, eight sectors to leave out what is behind the eye, no shadow from the furthest.
+2. **Still to do on the pieces:** collision through the holes the shader rusts in plate (solid now), thickness on the landmarks' own plate, the living
    cables and other growth of a thousand years, loot and hazards inside the wreck, rooms off its galleries.
 3. **The chasms.** They are one 2 km cell wide in the model, so the smoothed ground turns them into strings of pits: the north cap sits in a
    round hole, not across a chasm. It needs the Loom-Chasms' own carved walls before it is judged.
-4. **K4 the scatter along the whole track: done as cells** (section 4), tested; streaming it round a walking player, with far versions, is still to do.
+4. **K4 the scatter along the whole track: done as cells** (section 4), tested, and streamed round a walker
+   with far versions (`godot/tests/kyrene_trail_walk_test.gd`).
 5. **K5 the ground:** the groove, drag marks and craters carved before the rivers, as `openworld/xanadu-sphere` does.
 6. **K6 the open world.** The basin is not yet on the continuous open-world map. Until it is, the site stands as its own scene.
 

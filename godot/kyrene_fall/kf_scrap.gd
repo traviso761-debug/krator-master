@@ -1,7 +1,7 @@
 extends "res://kyrene_fall/kf_shell.gd"
 ## What lies in the debris field: nineteen kinds of wreckage, each modelled as the thing it was part of. Every piece is 100 units across,
 ## stands on y = 0 and reaches a little under it; the field scales it to its size (kf_sites.gd _put). BIG are for 8 m and up, SMALL under 8 m.
-## Each has a fine and a coarse mesh. COLOR.r: 1 plate that may rust through, 0.4 plate too small to, 0 frame. COLOR.g: soil. COLOR.b: plaster.
+## Each has three meshes: 0 whole, 1 plain, 2 bare (plate without thickness, a bar as two crossed strips) for a dozen pixels. COLOR.r: 1 plate that may rust through, 0.4 plate too small to, 0 frame. COLOR.g: soil. COLOR.b: plaster.
 ## The seeded draws are KRand's, so a kind is the same on every machine.
 
 const Rand := preload("res://tests/rand/krand.gd")
@@ -12,13 +12,15 @@ const THIN := Color(0.4, 0, 0)
 const FRAME := Color(0, 0, 0)
 
 var fine := true
+var bare := false
 var _kind := 0
 var _k := 0
 
 
-static func make(kind: String, is_fine: bool) -> ArrayMesh:
+static func make(kind: String, level: int) -> ArrayMesh:
 	var s = new()
-	s.fine = is_fine
+	s.fine = level == 0
+	s.bare = level == 2
 	s._kind = (BIG + SMALL + ["drift", "scar", "stone"]).find(kind)
 	s.call("_" + kind)
 	return s.mesh()
@@ -45,6 +47,9 @@ func tri(a: Vector3, b: Vector3, d: Vector3, na: Vector3, nb: Vector3, nd: Vecto
 
 ## a plate with a thickness: pos(u, v), torn where gone(u, v) > 0.5, its torn edges ragged and curled; only what hangs together is kept
 func sheet(pos: Callable, nu: int, nv: int, gone: Callable, th: float, col: Color, curl := 1.0) -> void:
+	if bare:
+		nu = maxi(2, nu * 2 / 3)
+		nv = maxi(2, nv * 2 / 3)
 	var w := nv + 1
 	var keep := {}
 	for i in nu:
@@ -97,12 +102,14 @@ func sheet(pos: Callable, nu: int, nv: int, gone: Callable, th: float, col: Colo
 			if not on.call(i, j):
 				continue
 			var q := [i * w + j, (i + 1) * w + j, (i + 1) * w + j + 1, i * w + j + 1]
-			for side: float in [1.0, -1.0]:
+			for side: float in ([1.0] if bare else [1.0, -1.0]):
 				var t := []
 				for a in q:
 					t.append(p[a] + m[a] * th * 0.5 * side)
 				tri(t[0], t[1], t[2], m[q[0]] * side, m[q[1]] * side, m[q[2]] * side, col)
 				tri(t[0], t[2], t[3], m[q[0]] * side, m[q[2]] * side, m[q[3]] * side, col)
+			if bare:
+				continue
 			for e in [[i - 1, j, 3, 0], [i + 1, j, 1, 2], [i, j - 1, 0, 1], [i, j + 1, 2, 3]]:
 				if not on.call(e[0], e[1]):
 					var a: int = q[e[2]]
@@ -115,11 +122,22 @@ func bar(a: Vector3, b: Vector3, up: Vector3, wide: float, high: float, col := F
 	var f := (b - a).normalized()
 	var s := f.cross(up).normalized() * wide * 0.5
 	var t := s.cross(f).normalized() * high * 0.5
+	if bare:
+		quad(a + s, b + s, b - s, a - s, col)
+		quad(a + t, b + t, b - t, a - t, col)
+		return
 	var r := [s + t, t - s, -s - t, s - t]
 	for i in 4:
 		quad(a + r[i], b + r[i], b + r[(i + 1) % 4], a + r[(i + 1) % 4], col)
 	quad(a + r[0], a + r[1], a + r[2], a + r[3], col)
 	quad(b + r[3], b + r[2], b + r[1], b + r[0], col)
+
+
+func beam(a: Vector3, b: Vector3, w: float, col := FRAME, h := 0.0) -> void:
+	if bare:
+		bar(a, b, Vector3.UP if absf((b - a).normalized().y) < 0.95 else Vector3.RIGHT, w, h if h > 0.0 else w, col)
+	else:
+		super(a, b, w, col, h)
 
 
 ## an I section along a path
@@ -138,6 +156,10 @@ func ibeam(path: PackedVector3Array, up: Vector3, wide: float, high: float, th: 
 
 ## a pipe along a path: hollow when wall > 0, its ends capped when not
 func tube(path: PackedVector3Array, r: float, sides: int, wall := 0.0, col := FRAME) -> void:
+	if bare:
+		for i in path.size() - 1:
+			bar(path[i], path[i + 1], Vector3.UP if absf((path[i + 1] - path[i]).normalized().y) < 0.95 else Vector3.RIGHT, r * 2.0, r * 2.0, col)
+		return
 	var f := (path[1] - path[0]).normalized()
 	var x := (Vector3.UP if absf(f.y) < 0.9 else Vector3.RIGHT).cross(f).normalized()
 	var rings: Array[PackedVector3Array] = []
@@ -544,7 +566,7 @@ func _machine() -> void:                                                        
 func _cable() -> void:                                                          # cable as it fell, half under the sand
 	for k in 4 if fine else 2:
 		var p := PackedVector3Array()
-		var m := 34 if fine else 12
+		var m := 34 if fine else (7 if bare else 12)
 		var turns := 1.6 + 1.5 * _u()
 		var o := Vector2(_u() - 0.5, _u() - 0.5) * 24.0
 		var ph := TAU * _u()
