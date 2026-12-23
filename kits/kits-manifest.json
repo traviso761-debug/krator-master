@@ -2,7 +2,7 @@
   "format": "krator-kits-manifest",
   "version": 1,
   "kitCount": 104,
-  "totalPieces": 3743,
+  "totalPieces": 3760,
   "kits": {
     "islanders": {
       "id": "islanders",
@@ -44868,7 +44868,7 @@
       "pack": "locus",
       "defaultDoorH": 2.3,
       "access": "pile",
-      "pieceCount": 14,
+      "pieceCount": 31,
       "tradeCount": 0,
       "order": [
         "swamp_dome_hall",
@@ -44884,7 +44884,24 @@
         "swamp_canopy_platform",
         "swamp_vault_pod",
         "swamp_patchwork_outpost",
-        "swamp_corduroy_dock"
+        "swamp_corduroy_dock",
+        "ysc_egg_hut",
+        "ysc_egg_cluster",
+        "ysc_plate_house",
+        "ysc_drum_house",
+        "ysc_arcade_shop",
+        "ysc_vault_hall",
+        "ysc_breakers_shed",
+        "ysc_sorting_yard",
+        "ysc_waypost",
+        "ysc_granary",
+        "ysc_cistern",
+        "ysc_rangers_hall",
+        "ysc_barracks",
+        "ysc_watch_tower",
+        "ysc_bounty_board",
+        "ysc_wall",
+        "ysc_gate"
       ],
       "pieces": {
         "swamp_dome_hall": {
@@ -45058,6 +45075,214 @@
           "types": [
             "infrastructure",
             "market/shop"
+          ]
+        },
+        "ysc_egg_hut": {
+          "name": "Plate egg house",
+          "w": 8.0,
+          "d": 8.0,
+          "h": 7.2,
+          "variants": 3,
+          "family": "abyss",
+          "wealth": 0.15,
+          "types": [
+            "single-family dwelling"
+          ]
+        },
+        "ysc_egg_cluster": {
+          "name": "Three eggs round a yard",
+          "w": 12.0,
+          "d": 11.0,
+          "h": 7.4,
+          "variants": 3,
+          "family": "abyss",
+          "wealth": 0.175,
+          "types": [
+            "single-family dwelling"
+          ]
+        },
+        "ysc_plate_house": {
+          "name": "Plate and mud house",
+          "w": 11.0,
+          "d": 10.0,
+          "h": 9.0,
+          "variants": 3,
+          "family": "abyss",
+          "wealth": 0.45,
+          "types": [
+            "single-family dwelling"
+          ]
+        },
+        "ysc_drum_house": {
+          "name": "Hull drum town house",
+          "w": 15.0,
+          "d": 13.0,
+          "h": 17.0,
+          "variants": 2,
+          "family": "abyss",
+          "wealth": 0.8,
+          "types": [
+            "single-family dwelling"
+          ]
+        },
+        "ysc_arcade_shop": {
+          "name": "Arcade shop",
+          "w": 12.0,
+          "d": 10.0,
+          "h": 6.8,
+          "variants": 3,
+          "family": "abyss",
+          "wealth": 0.44999999999999996,
+          "types": [
+            "market/shop"
+          ]
+        },
+        "ysc_vault_hall": {
+          "name": "Rib vault hall",
+          "w": 20.4,
+          "d": 26.4,
+          "h": 13.7,
+          "variants": 2,
+          "family": "abyss",
+          "wealth": 0.6,
+          "types": [
+            "market/shop",
+            "tavern/inn"
+          ]
+        },
+        "ysc_breakers_shed": {
+          "name": "Breakers' shed",
+          "w": 18.0,
+          "d": 14.0,
+          "h": 10.5,
+          "variants": 2,
+          "family": "abyss",
+          "wealth": 0.3,
+          "types": [
+            "industry"
+          ]
+        },
+        "ysc_sorting_yard": {
+          "name": "Sorting yard",
+          "w": 18.0,
+          "d": 14.0,
+          "h": 4.5,
+          "variants": 2,
+          "family": "abyss",
+          "wealth": 0.25,
+          "types": [
+            "industry",
+            "market/shop"
+          ]
+        },
+        "ysc_waypost": {
+          "name": "The waypost and assay house",
+          "w": 20.4,
+          "d": 20.4,
+          "h": 21.0,
+          "variants": 1,
+          "family": "abyss",
+          "wealth": 0.75,
+          "types": [
+            "civic"
+          ]
+        },
+        "ysc_granary": {
+          "name": "Egg granaries on legs",
+          "w": 12.0,
+          "d": 12.0,
+          "h": 10.0,
+          "variants": 1,
+          "family": "abyss",
+          "wealth": 0.5,
+          "types": [
+            "farm",
+            "civic"
+          ]
+        },
+        "ysc_cistern": {
+          "name": "Roof-water cistern",
+          "w": 13.0,
+          "d": 13.0,
+          "h": 8.0,
+          "variants": 1,
+          "family": "abyss",
+          "wealth": 0.5,
+          "types": [
+            "infrastructure"
+          ]
+        },
+        "ysc_rangers_hall": {
+          "name": "The Rangers' hall",
+          "w": 24.0,
+          "d": 17.0,
+          "h": 17.0,
+          "variants": 1,
+          "family": "abyss",
+          "wealth": 0.7,
+          "types": [
+            "military",
+            "civic"
+          ]
+        },
+        "ysc_barracks": {
+          "name": "Rangers' barracks",
+          "w": 11.0,
+          "d": 25.0,
+          "h": 6.5,
+          "variants": 1,
+          "family": "abyss",
+          "wealth": 0.44999999999999996,
+          "types": [
+            "military"
+          ]
+        },
+        "ysc_watch_tower": {
+          "name": "Hyperboloid watch tower",
+          "w": 9.0,
+          "d": 9.0,
+          "h": 25.0,
+          "variants": 1,
+          "family": "abyss",
+          "wealth": 0.6,
+          "types": [
+            "military"
+          ]
+        },
+        "ysc_bounty_board": {
+          "name": "The Rangers' bounty board",
+          "w": 4.0,
+          "d": 2.0,
+          "h": 3.4,
+          "variants": 1,
+          "family": "abyss",
+          "wealth": 0.5,
+          "types": [
+            "military"
+          ]
+        },
+        "ysc_wall": {
+          "name": "Hull plate wall",
+          "w": 12.0,
+          "d": 3.0,
+          "h": 7.5,
+          "variants": 3,
+          "family": "abyss",
+          "wealth": 0.5,
+          "types": [
+            "military"
+          ]
+        },
+        "ysc_gate": {
+          "name": "Rib gate",
+          "w": 18.8,
+          "d": 7.0,
+          "h": 15.0,
+          "variants": 1,
+          "family": "abyss",
+          "wealth": 0.5,
+          "types": [
+            "military"
           ]
         }
       },
