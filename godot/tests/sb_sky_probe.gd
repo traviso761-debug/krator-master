@@ -35,6 +35,15 @@ func _process(_dt: float) -> bool:
 			n += 1
 			print("SKYPROBE %s %s up %+.0f size %.0fx%.0fx%.0f at %s" % [vi.get_class(), str(scene.get_path_to(vi)), up,
 				ab.size.x, ab.size.y, ab.size.z, str(cen.round())])
+			if str(vi.name).begins_with("se_lake") or str(vi.get_parent().name).begins_with("se_lake"):
+				var lid := str(vi.name) if str(vi.name).begins_with("se_lake") else str(vi.get_parent().name)
+				for L_v: Variant in region.get("region_lakes"):
+					if str((L_v as Dictionary).get("id", "")).replace(".", "_") == lid:
+						var bx: Array = (L_v as Dictionary)["box"]
+						var mx := 0.5 * (float(bx[0]) + float(bx[2]))
+						var mz := 0.5 * (float(bx[1]) + float(bx[3]))
+						print("SKYLAKE %s level %s box %s h(mid) %.1f scene-centre %s" % [lid, str((L_v as Dictionary)["level"]),
+							str(bx), float(region.call("height_at", mx, mz)), str(sc.round())])
 	print("SKYPROBE done %d" % n)
 	quit(0)
 	return true

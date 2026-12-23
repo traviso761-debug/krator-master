@@ -198,13 +198,16 @@ func _setup_sites() -> void:
 		int(metrics["sites_ms"]), str(metrics["sites"]["placed"]), str(metrics["sites"]["missing"])])
 
 
-## A LAKE WHOSE GROUND WAS DUG FROM UNDER IT (the grey diamond in the sky over Terraces and Siphon Breach, PLAN issues 12, 15
-## and 16): the bake's lakes lie at the levels of the model's ground, and the landforms and the relief cut deeper since, so a
-## lake's rows (72 m strips, stepped into a diamond) hung up to 190 m over the ground as an opaque sheet. A real lake's shore
-## stands at its level; a dug one's does not: a lake whose rows' ends and centres lie mostly (70%) more than 20 m under its
-## level has no basin. It is judged dry as the region judges a lake with no basin (krator/xa_region_ground.gd _dry_ids, read
-## in place: lake_at passes it by and the water stream draws a stub), its drawn rows freed. Judged a family at a time (its
-## rows share the id up to the row's number). The count
+## A LAKE STANDS NO HIGHER THAN ITS LOWEST OUTLET (the grey diamond in the sky over Terraces and Siphon Breach, PLAN issues 12,
+## 15 and 16): the bake's lakes lie at the levels of the model's ground, and the relief and the landforms cut deeper since:
+## se.lake.-13.-4's rows at 43.5 m stood up to 190 m over the ground, their 72 m strips stepped into a diamond seen from
+## the pits. The shared region judges a lake with no basin by its family, the id's first three parts, which for this bake's
+## ids (se.lake.<tile x>.<tile z>.<row>) lumps a whole tile column's lakes together, so one row on dry ground kept them all.
+## Here a lake is its tile's rows at one level; its shore is the ground just past each row's ends and past its first and
+## last rows; its spill is the shore's 10th percentile. A lake over its spill by more than 3 m is lowered to it (each row's
+## level, the old one kept as level0; the region's drawn rows freed and redrawn at the new level, the ground hiding what
+## stands over it), and one left with no row's middle under the new level is judged dry as the region judges a lake with no
+## basin (krator/xa_region_ground.gd _dry_ids, read in place). The count of rows changed
 func _dry_dug_lakes() -> int:
 	var lakes: Variant = region.get("region_lakes")
 	var dry: Variant = region.get("_dry_ids")
@@ -215,41 +218,65 @@ func _dry_dug_lakes() -> int:
 		var L: Dictionary = L_v
 		if L.has("clip") or not L.has("box"):
 			continue
-		var id := str(L["id"])
-		var cut := id.rfind("_")
-		var key := id.substr(0, cut) if cut > 0 else id
+		var parts := str(L["id"]).split(".")
+		var key := ".".join(parts.slice(0, parts.size() - 1)) + "@%.2f" % float(L["level"])
 		if not fam.has(key):
 			fam[key] = []
 		(fam[key] as Array).append(L)
 	var n := 0
+	var n_dry := 0
 	var nodes: Variant = region.get("_lake_nodes")
 	var listed: Variant = region.get("lakes_dry")
 	for key: String in fam.keys():
-		var low := 0
-		var all := 0
-		for L2: Dictionary in fam[key]:
-			var b: Array = L2["box"]
-			var lv := float(L2["level"]) - 20.0
+		var rows: Array = fam[key]
+		var lv := float((rows[0] as Dictionary)["level"])
+		var shore: Array = []
+		var zlo := INF
+		var zhi := -INF
+		for R: Dictionary in rows:
+			var b: Array = R["box"]
 			var zm := 0.5 * (float(b[1]) + float(b[3]))
-			for xq: float in [float(b[0]) + 4.0, 0.5 * (float(b[0]) + float(b[2])), float(b[2]) - 4.0]:
-				all += 1
-				if float(region.call("height_at", xq, zm)) < lv:
-					low += 1
-		if all == 0 or float(low) < 0.7 * float(all):
+			shore.append(float(region.call("height_at", float(b[0]) - 12.0, zm)))
+			shore.append(float(region.call("height_at", float(b[2]) + 12.0, zm)))
+			zlo = minf(zlo, float(b[1]))
+			zhi = maxf(zhi, float(b[3]))
+		for R2: Dictionary in rows:
+			var b2: Array = R2["box"]
+			for f: float in [0.1, 0.3, 0.5, 0.7, 0.9]:
+				var xq := lerpf(float(b2[0]), float(b2[2]), f)
+				if float(b2[1]) <= zlo + 1.0:
+					shore.append(float(region.call("height_at", xq, zlo - 12.0)))
+				if float(b2[3]) >= zhi - 1.0:
+					shore.append(float(region.call("height_at", xq, zhi + 12.0)))
+		shore.sort()
+		var spill: float = shore[int(floor(0.1 * float(shore.size() - 1)))]
+		if spill >= lv - 3.0:
 			continue
-		for L3: Dictionary in fam[key]:
-			var id3 := str(L3["id"])
-			(dry as Dictionary)[id3] = true
-			if listed is Array and not (listed as Array).has(id3):
-				(listed as Array).append(id3)
-			if nodes is Dictionary and (nodes as Dictionary).has(id3):
-				var nd := (nodes as Dictionary)[id3] as Node
+		var wet := false
+		for R3: Dictionary in rows:
+			var b3: Array = R3["box"]
+			if float(region.call("height_at", 0.5 * (float(b3[0]) + float(b3[2])), 0.5 * (float(b3[1]) + float(b3[3])))) < spill - 0.5:
+				wet = true
+				break
+		for R4: Dictionary in rows:
+			var id4 := str(R4["id"])
+			R4["level0"] = lv
+			R4["level"] = spill
+			if not wet:
+				(dry as Dictionary)[id4] = true
+				if listed is Array and not (listed as Array).has(id4):
+					(listed as Array).append(id4)
+			if nodes is Dictionary and (nodes as Dictionary).has(id4):
+				var nd := (nodes as Dictionary)[id4] as Node
 				if nd != null and is_instance_valid(nd):
 					nd.queue_free()
-				(nodes as Dictionary).erase(id3)
+				(nodes as Dictionary).erase(id4)
 			n += 1
+		if not wet:
+			n_dry += rows.size()
 	if n > 0:
-		print("se_basins_open: %d lake rows over dug ground judged dry (no basin)" % n)
+		region.set("_last_water", Vector2(INF, INF))
+		print("se_basins_open: %d lake rows over their outlets lowered to them (%d left dry)" % [n, n_dry])
 	return n
 
 
