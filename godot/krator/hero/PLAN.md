@@ -56,7 +56,7 @@ The nearest to done, and it touches every preset at once. The skating that this 
 player's figure, and the party's, takes its walk or its run by the speed it goes at and plays it at (that speed / the clip's own on its
 own legs), `krator/character/kchar_stride.gd`. The foot that bears it then drifts under 4 cm a step from 1.5 to 6.5 m/s on a man, a woman,
 a tall man, a short woman and a giant (`tests/character/walker_feet_test.gd`), where at the 6 m/s the worlds' walker goes without Shift it
-slid some 2 m a step in a walk. With Shift no clip keeps up: 1 to 44 cm a step at Skywatch's 11.8 m/s, some 2 m at a region's 30.
+slid some 2 m a step in a walk. (That speed stays, as a run: the owner, 2026-12-23.) With Shift no clip keeps up: 1 to 44 cm a step at Skywatch's 11.8 m/s, some 2 m at a region's 30.
 The run, now what a walker is mostly seen in, threw its heels up to its own seat, the shin 54 degrees over level, and out through the tail
 of any long coat: the shin now comes to level and no further, as the captured runner's does (`_low_heel` in `kchar_figure.gd`; for everyone
 who runs, and nothing of the leg that bears is changed).
