@@ -3,7 +3,8 @@ extends Node3D
 #   godot --path godot res://hero_studio.tscn         # W and S pace, A and D turn, mouse orbits, wheel nearer, G a gust, R reset
 #   ... -- --shot-batch=<json>    then quit. Each shot runs him on from the last at 1/60 s and takes one frame:
 #        {"speed": 1.4, "secs": 2, "turn": 0, "wind": [x,y,z], "look": [yaw,pitch], "eye": [x,y,z], "at": [x,y,z], "fov": 30, "out": "abs.png"}
-#        eye and at are his own: +z the way he faces, +x his left. "reel": n takes n frames 1/30 s apart, out_0000.png and on
+#        eye and at are his own: +z the way he faces, +x his left; with "fixed": true the camera goes along but does not turn with
+#        him. "turn" is radians a second, + to his left. "reel": n takes n frames 1/30 s apart, out_0000.png and on
 # Switches: --no-grade, --no-sway, --engine-light (the shaders' other half: the engine's ambient and fog), --debug=1|2|3,
 # --set=name:value,... (any setting of his shaders, for trials),
 # --hour=17.25, --cover=0.5, --clouds=layers, --sun-size=0.45 (degrees across: how soft shadows are), --no-shadow,
@@ -23,6 +24,7 @@ var _batch: Array = []
 var _read := 0
 var _gust := 0.0
 var _height := Callable()
+var _hold := NAN                           # the way he faced when a run of "fixed" shots began
 
 
 func _arg(n: String, d: Variant = null) -> Variant:
@@ -123,7 +125,7 @@ func _unhandled_input(e: InputEvent) -> void:
 
 
 func _place(s: Dictionary) -> void:
-	var b := Basis(Vector3.UP, facing)
+	var b := Basis(Vector3.UP, facing if is_nan(_hold) else _hold)
 	var e: Array = s.get("eye", [1.2, 1.5, 3.2])
 	var a: Array = s.get("at", [0, 1.0, 0])
 	cam.fov = float(s.get("fov", 32.0))
@@ -147,6 +149,10 @@ func _shoot() -> void:
 	for s: Dictionary in _batch:
 		var t := Time.get_ticks_msec()
 		pace = float(s.get("speed", pace))
+		if not bool(s.get("fixed", false)):
+			_hold = NAN
+		elif is_nan(_hold):
+			_hold = facing
 		var w: Array = s.get("wind", [0, 0, 0])
 		hero.wind = Vector3(w[0], w[1], w[2])
 		var l: Array = s.get("look", [0, 0])
