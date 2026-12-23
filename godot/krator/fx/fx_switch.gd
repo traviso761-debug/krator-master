@@ -25,6 +25,7 @@ const NAMES := {
 	"shield": "KShield: the shield arm's bubble, rippling where it is struck (krator/combat/kcombat_fx.gd shield)",
 	"steam": "KSteamPlume over the cauldron and steam-kiln hero stations (krator/hero_station_rig.gd)",
 	"sn_sound": "the Sanctum's own sound: its rooms' echoes, beds, doors, steps (sanctum/sn_audio.gd)",
+	"sn_grade": "the Sanctum's colour table: no red, some blue left in the darks (sanctum/sn_grade.gd)",
 }
 
 static var _off = null   # name -> true, read from the command line once

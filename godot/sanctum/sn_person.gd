@@ -116,9 +116,11 @@ func _build(kind: String, pose: String, v: int, lod: int) -> void:
 		k.pop()
 	_mantle(f, trim, hi, ph, p2)
 	_worn(f, trim, hi)
-	k.push(Transform3D(Basis(Vector3.RIGHT, TILT[pose]), Vector3(0, 1.53, 0.0)))
+	var head := Transform3D(Basis(Vector3.RIGHT, TILT[pose]), Vector3(0, 1.53, 0.0))
+	k.push(head)
 	_hood(f, trim, hi)
 	k.pop()
+	_fall(f, trim, hi, head, p2)
 	k.pop()
 	for key: String in k.bufs:
 		_lit(key, 1.0)
@@ -248,6 +250,63 @@ func _worn(f: Array, trim: String, hi: bool) -> void:
 						a.append(Vector3(q[0], float(q[1]) + 0.022, q[2]))
 						b.append(Vector3(float(q[0]) + 0.012, float(q[1]) - 0.018, float(q[2]) + 0.004))
 					k.sheet("robe.k", [a, b], false, -1.0)
+
+
+## the cloth that hangs from the crown to the shoulder blades: a hood alone is a helmet from behind, and most of a crowd is seen from
+## behind. It is held by the band where one is worn, and lies on the mantle
+func _fall(f: Array, trim: String, hi: bool, head: Transform3D, p2: float) -> void:
+	var band: bool = "fillet" in f[4] or "crown" in f[4]
+	var n := 11 if hi else 4
+	var m := 30 if hi else 8
+	var rows: Array = []
+	var lit := PackedFloat32Array()
+	for j in n + 1:
+		rows.append(PackedVector3Array())
+	var cols: Array = []
+	for i in m + 1:
+		var u := 2.0 * i / m - 1.0
+		var pts: Array = []
+		for q: Array in [[0.186 if band else 0.222, 82.0, 0.002], [0.120, 80.0, 0.010], [0.040, 72.0, 0.020]]:      # over the hood
+			var y := float(q[0])
+			var r := 0
+			while r < HOOD.size() - 2 and float((HOOD[r + 1] as Array)[0]) < y:
+				r += 1
+			var e := inverse_lerp(float((HOOD[r] as Array)[0]), float((HOOD[r + 1] as Array)[0]), y)
+			var hw := lerpf((HOOD[r] as Array)[1], (HOOD[r + 1] as Array)[1], e) + float(q[2])
+			var hd := lerpf((HOOD[r] as Array)[2], (HOOD[r + 1] as Array)[2], e) + float(q[2])
+			var a := PI * 0.5 - u * deg_to_rad(q[1])
+			pts.append(head * Vector3(cos(a) * hw, y, -sin(a) * hd))
+		for q: Array in [[6, 66.0, 0.030], [5, 63.0, 0.022], [4, 60.0, 0.018], [3, 56.0, 0.017]]:      # over the mantle
+			var r: Array = MANTLE[q[0]]
+			var a := PI * 0.5 - u * deg_to_rad(q[1])
+			var bk := pow(maxf(0.0, sin(a)), 1.4)
+			pts.append(Vector3(cos(a) * (float(r[3]) + float(q[2])), lerpf(float(r[0]), float(r[2]), bk) + (0.035 * u * u if int(q[0]) == 3 else 0.0), -sin(a) * (float(r[5]) + float(q[2]))))
+		cols.append(pts)
+	for j in n + 1:
+		var t := float(j) / n * 6.0
+		var s := mini(int(t), 5)
+		var w := t - s
+		var row: PackedVector3Array = rows[j]
+		for i in m + 1:
+			var c: Array = cols[i]
+			var p: Vector3 = (c[s] as Vector3).cubic_interpolate(c[s + 1], c[maxi(s - 1, 0)], c[mini(s + 2, 6)], w)
+			var u := 2.0 * i / m - 1.0
+			var g := 0.5 + 0.5 * cos(u * 11.0 + 1.1 * sin(u * 4.0 + p2) + p2)
+			var amp := (0.022 if hi else 0.012) * smoothstep(0.12, 0.75, float(j) / n) * (1.0 - 0.6 * u * u)
+			p += Vector3(p.x, 0.0, p.z).normalized() * (g - 0.42) * amp
+			row.append(p)
+			lit.append((1.0 - 0.45 * (1.0 - g) * smoothstep(0.15, 0.6, float(j) / n)) * (1.0 - 0.22 * exp(-pow((float(j) / n - 0.42) / 0.12, 2.0))) * (0.75 if absf(u) > 0.97 else 1.0))
+		rows[j] = row
+	_sheet(f[0], rows, lit, false, 1.0)
+	if trim != "" and hi:      # its hem
+		var lo: PackedVector3Array = rows[n]
+		var a := PackedVector3Array()
+		var b := PackedVector3Array()
+		for i in m + 1:
+			var o := Vector3(lo[i].x, 0.0, lo[i].z).normalized() * 0.003
+			a.append(lo[i] + o + Vector3(0, 0.014, 0))
+			b.append(lo[i] + o + Vector3(0, -0.002, 0))
+		k.sheet(trim, [a, b], false, 1.0)
 
 
 func _hood(f: Array, trim: String, hi: bool) -> void:

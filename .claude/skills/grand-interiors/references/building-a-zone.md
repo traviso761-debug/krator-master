@@ -1,0 +1,68 @@
+# Building a zone
+
+A zone is one GDScript file with three things: `KEYS` (the library materials it wants), `materials(mats)` (its own), `build(z)`.
+Start from `godot/sanctum/tools/zone_template.gd`, a complete room of 110 lines, and look at it in another zone's place:
+
+```
+godot --path godot res://sanctum.tscn -- --zones=refuge --try=refuge=res://sanctum/tools/zone_template.gd
+```
+
+(every Godot run goes through `python3 tools/harness.py lock`, see `CLAUDE.md`).
+
+## Axes and order
+
+- One comes in at the zone's origin and walks along **-z**; +x is to the right; y is up from the zone's own floor. The zone's frame
+  puts it in the building, so a room never knows its place in the world. Two rooms that mirror each other share one script and a sign.
+- Write a room in this order and look at it after steps 3 and 5: (1) floor and its collider, (2) walls with their openings,
+  (3) the ceiling and what carries it, (4) the light, (5) what stands there, (6) what one does there, (7) sound, dust, small life.
+
+## The mason's kit (`sn_kit.gd`)
+
+Everything is drawn by material key, in metres, with UVs in metres, so stone is one size on every wall.
+
+| Call | For |
+|---|---|
+| `push(xf)` / `pop()`, `at(p, yaw)` | another frame. `at` turns +z to (sin yaw, 0, cos yaw) |
+| `flat(key, poly, y, up)`, `band(key, outer, inner, y)` | floors, ceilings, borders |
+| `wall(key, a, b, thick, y0, y1, openings, o)` | a wall with any number of openings. The inner face lies on a to b; the thickness goes away from `o.at`; an opening is `{s, w, y, h, head, n, rise, fill, fill_d, shut, nosill}`, `s` measured from a; `o.orders`, `od`, `os` recess it. Colliders come with it |
+| `pier`, `cruci`, `prism`, `taper`, `rib` | piers with a stepped plan, solids by outline, arches that stand free |
+| `sweep(key, path, profile, y, {closed, at})` | skirtings, strings, cornices, coffers: `prof_skirt`, `prof_string`, `prof_steps`, `prof_coffer` |
+| `sheet(key, rows, closed, side)` | anything smooth: vaults, cloth, bells. Repeat the first point last when closed |
+| `lathe`, `tube`, `ball` | turned, bent and round things |
+| `stair`, `helix`, `helix_wall`, `helix_guard` | steps with a ramp under them for the feet |
+| `part(name)` + `put(name, xf)` | a thing drawn many times (one MultiMesh); its colliders go with it |
+| `sol_box`, `sol_floor`, `sol_hull`, `sol_cyl` | colliders. Never a one-sided trimesh |
+
+Traps: a wall is drawn only on the side of `at`, so put a `cast_only` box where the sun must not pass; recessed orders widen an
+opening outward, so its head plus `orders x os` must stay under the wall's top; a loop variable may not shadow a parameter.
+
+## The zone (`sn_zone.gd`), called as `z.call("...")`
+
+| Call | For |
+|---|---|
+| `omni`, `spot`, `area` | lamps; energies in light.md. They light this zone only |
+| `bounce(centre, size, o)` | the VoxelGI box, baked once and cached; `yaw` turns it, `more: true` adds a second for another axis |
+| `probe(centre, size, o)` | what a polished floor reflects |
+| `use(p, prompt, callable, o)` | something to do. The callable returns true when it did something |
+| `door(...)`, `bronze(...)` | leaves that open for the visitor and for residents |
+| `mover(name, kit, xf, solid)` | what moves. Carry people by the platform's own transform in `pticks` |
+| `tick(callable)`, `pticks` | each frame; each physics step before the walker's |
+| `prop(key, p, yaw)`, `figure(glb, p, yaw, height, o)` | catalogue pieces, statues, machines, dressed in this building's palette by `z.set_meta("dress", {...})` |
+| `stores()`, `portieres(...)` | what the residents' plan puts here: goods, curtained doors |
+| `dust(...)` | motes in the light |
+
+The host gives `toast(title, text)`, `sound(name, at, loudness)`, `set_flag` / `has` / `flag` (a story's memory), `bow()`, `ride(...)`.
+
+## People
+
+Give each zone its places in the residents' plan before it is dressed: nodes, links, spots with a yaw, seats. Then:
+
+- a square needs about 130 people in knots of three to five; a gallery wants two, a long way off;
+- put people where the hero frame needs them by giving them a reason to be there, never by hand;
+- no spot in a gap, on a landing or in front of a door: the flood test treats a standing resident as a wall;
+- the nearest ten are solid, and let one through when leaned on for a second.
+
+## Checks for a zone
+
+1. `--check-only` on its script. 2. The plan's `audit()`. 3. The reach half of the walk test (`-- --part=reach`, half a minute).
+4. Two to six views, one of them looking back. 5. The sheet: is the section as good as the view?

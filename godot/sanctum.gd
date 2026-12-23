@@ -50,7 +50,7 @@ var picker := KInteract.Picker.new()
 var ctx_now := {}
 var safe := Vector3.ZERO
 var flags := {}                  # what the walker has done: petition, mask, ...
-var _opt := {"zones": "", "gi": true, "rebake": false}
+var _opt := {"zones": "", "gi": true, "rebake": false, "try": {}}
 var _env := {}                   # the eye's setting now
 var _title: Label = null
 var _subt: Label = null
@@ -81,6 +81,8 @@ func _ready() -> void:
 			_opt["gi"] = false
 		elif a == "--rebake":
 			_opt["rebake"] = true
+		elif a.begins_with("--try="):      # (--try=<zone>=<script>: another builder in that zone's place, to try a room in)
+			_opt["try"][a.get_slice("=", 1)] = a.get_slice("=", 2)
 	process_priority = 10
 	_setup_sky_and_roots(Plan.SITE, 1.0, 8.6, 260.0)
 	sky.day = Plan.DAY if _cli_day < 0.0 else _cli_day
@@ -142,7 +144,7 @@ func _build_zones() -> void:
 	for id: String in ORDER:
 		if not BUILDERS.has(id) or not _want(id):
 			continue
-		var b: Script = load(BUILDERS[id])
+		var b: Script = load((_opt["try"] as Dictionary).get(id, BUILDERS[id]))
 		scripts[id] = b
 		var km: Dictionary = b.get_script_constant_map()
 		for key: String in km.get("KEYS", []):
@@ -485,6 +487,14 @@ static func _bounds(n: Node3D) -> AABB:
 	return out
 
 
+## a batch's picture, and what it took to draw: these numbers hold on any card, where a software renderer's seconds do not
+func _capture(out: String) -> void:
+	super(out)
+	print("  %s: %d draw calls, %d objects, %.2f M triangles; %d MB of textures, %d MB of buffers" % [active, Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
+		Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME) / 1e6,
+		Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0, Performance.get_monitor(Performance.RENDER_BUFFER_MEM_USED) / 1048576.0])
+
+
 # ------------------------------------------------------------------ the eye, the air and the hour
 func _setup_environment() -> void:
 	var env: Environment = sky.env
@@ -519,6 +529,8 @@ func _setup_environment() -> void:
 	env.adjustment_enabled = true
 	env.adjustment_contrast = 1.04
 	env.adjustment_saturation = 1.06
+	if KFxSwitch.on("sn_grade"):
+		env.adjustment_color_correction = (load("res://sanctum/sn_grade.gd") as Script).call("lut")
 	RenderingServer.environment_set_volumetric_fog_volume_size(112, 112)
 	RenderingServer.environment_set_volumetric_fog_filter_active(true)
 	RenderingServer.gi_set_use_half_resolution(true)
@@ -681,6 +693,7 @@ func _process(dt: float) -> void:
 	_tick_shots_and_cam(dt, "THE SANCTUM · Fulcrum", "%s\n%s" % [str(Plan.ZONES.get(active, {}).get("title", "")), str(Plan.ZONES.get(active, {}).get("sub", ""))])
 	if not _cut.is_empty():
 		cam.global_transform = _cut["xf"]
+		sky.env.background_mode = Environment.BG_COLOR      # (what is cut through is black, and so is the sky)
 		sky.env.tonemap_exposure = float(_env.get("exp", 1.0)) * float(_cut["bright"])
 
 
@@ -697,6 +710,8 @@ func _set_cut(j: Dictionary) -> void:
 			cam.near = _cam0[0]
 			cam.far = _cam0[1]
 			sky.env.volumetric_fog_enabled = true
+			sky.env.ssr_enabled = KFxSwitch.on("ssr")
+			sky.env.glow_enabled = KFxSwitch.on("glow")
 		return
 	if not was:
 		_cam0 = [cam.near, cam.far]
@@ -709,6 +724,8 @@ func _set_cut(j: Dictionary) -> void:
 	cam.near = 0.02
 	cam.far = float(j.get("deep", 60.0))
 	sky.env.volumetric_fog_enabled = false
+	sky.env.ssr_enabled = false      # (seen square on, a wet floor smears every lamp into a streak)
+	sky.env.glow_enabled = false
 
 
 var _cam0 := []

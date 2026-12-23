@@ -1,5 +1,9 @@
 # The Sanctum: a plan for its interiors
 
+> **Built in part, 2026-12-23, in Godot:** `godot/sanctum.tscn`, one continuous walk through one worked example of each grammar
+> below (15 zones, 46 rooms). `godot/sanctum/PLAN.md` holds the audit of this plan (17 findings), what was changed for each and why.
+> Where the two differ, the built one is the later proposal; this file is left as it was written.
+
 **A plan, nothing built.** The owner's brief (2026-12-08): "design a plan for the Sanctum itself. This will be one of the
 technological refuges of the True Heirs, occupied by their own individual suites and ceremonial chambers. Different areas
 of the structure should have clear functions defined by their room massing, furnishing, and residents, including suites

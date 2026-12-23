@@ -86,11 +86,11 @@ print(f"  the Descents (proposed): two cars a well through its open foot to the 
 head("walks (m, and minutes at 1.4 m/s; seconds at the game's 6.5 m/s)")
 ring = 6 * WC
 legs = [("the gate to the Trunk's foot", 346.4 - 20), ("the Trunk to a well's rim (C)", WC - WR * SIN60 - 12), ("the ring concourse, all six wells", ring),
-        ("a well to the next", WC), ("a well to its lancet wall, square on", star(*TIERS[1][::2])["d"] - (60 * m.cos(m.radians(41.64 - 90 + 90)) if False else 0) - 0)]
+        ("a well to the next", WC)]
 s1 = star(TIERS[1][0], TIERS[1][2])
 n = (m.sin(m.radians(s1["beta"])), m.cos(m.radians(s1["beta"])))   # the long face's normal in the point's frame
 u, v = WC * m.cos(m.pi / 6), WC * m.sin(m.pi / 6)
-legs[-1] = ("a well's centre to the nearest long face (G)", s1["d"] - (u * n[0] + v * n[1]))
+legs.append(("a well's centre to the nearest long face (G)", s1["d"] - (u * n[0] + v * n[1])))
 s2 = star(TIERS[2][0], TIERS[2][2])
 prow = TIERS[2][0] - TIERS[2][2] / (2 * m.tan(m.radians(s2["beta"])))
 legs.append(("a well's face to the prow, straight on (H)", WC - WR * SIN60 - (WC * m.sqrt(3) - prow) * 1.0))

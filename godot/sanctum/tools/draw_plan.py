@@ -8,6 +8,7 @@
     godot --path godot --resolution 1280x720 res://sanctum.tscn -- --shot-batch=/tmp/cuts/wide.json
     godot --path godot --resolution 720x1280 res://sanctum.tscn -- --shot-batch=/tmp/cuts/tall.json
     python3 godot/sanctum/tools/draw_plan.py sheets /tmp/plan.json /tmp/cuts /tmp/sheets
+    python3 godot/sanctum/tools/draw_plan.py rooms /tmp/plan.json godot/sanctum/PLAN.md      # the table of rooms between its two marks
 
 What a wall is made of is black because nothing is drawn there: the poche costs nothing. Needs Pillow."""
 import json
@@ -334,12 +335,34 @@ def sheets(plan, shots, out):
     print("sheets:", ", ".join(done), "; missing:", ", ".join(z for z in ORDER if z not in done) or "none")
 
 
+def rooms(plan, path):
+    rows = ["| Room | Zone | Floor | Area | Height | State |", "|---|---|---|---|---|---|"]
+    n = {z: NUM[i] for i, z in enumerate(ORDER)}
+    n["suite_held"] = n["suite_kept"]
+    at = {z: i for i, z in enumerate(ORDER)}
+    at["suite_held"] = at["suite_kept"] + 0.5
+    tot = 0.0
+    for r in sorted(plan["rooms"], key=lambda q: at[q["zone"]]):
+        inside = r["id"] not in ("gate.fore", "roof.garden", "well.shaft")
+        tot += r["area"] if inside else 0.0
+        rows.append(f"| {r['name']} | {n[r['zone']]} {plan['zones'][r['zone']]['title']} | {r['y']:.1f} m | {r['area']:,.0f} m2 | {r['h']:g} m | {r['state']} |")
+    rows += ["", f"{len(plan['rooms'])} rooms; {tot:,.0f} m2 of floor under a roof (the forecourt, the garden and the well's own shaft left out)."]
+    with open(path, encoding="utf-8", newline="") as f:
+        s = f.read()
+    a, b = s.index("<!-- rooms -->") + len("<!-- rooms -->"), s.index("<!-- /rooms -->")
+    with open(path, "w", encoding="utf-8", newline="") as f:
+        f.write(s[:a] + "\n" + "\n".join(rows) + "\n" + s[b:])
+    print(f"{len(plan['rooms'])} rooms written into {path}")
+
+
 if __name__ == "__main__":
-    if len(sys.argv) < 4 or sys.argv[1] not in ("cuts", "sheets"):
+    if len(sys.argv) < 4 or sys.argv[1] not in ("cuts", "sheets", "rooms"):
         sys.exit(__doc__)
     with open(sys.argv[2], encoding="utf-8") as fh:
         P = json.load(fh)
     if sys.argv[1] == "cuts":
         cuts(P, sys.argv[3])
+    elif sys.argv[1] == "rooms":
+        rooms(P, sys.argv[3])
     else:
         sheets(P, sys.argv[3], sys.argv[4])

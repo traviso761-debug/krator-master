@@ -1,0 +1,88 @@
+---
+name: grand-interiors
+description: Method, tools, light recipes and pitfall list for building a large walkable interior in Godot at the Sanctum's level (an arcology, a monastery, a palace, a temple, a station): the plan audited as data before a wall is drawn, one light idea a room, a mason's kit instead of boxes, residents from the sim, floors flooded by physics tests, the building drawing its own sections, and a critique by a fresh agent. Activate whenever designing, building, extending or reviewing a multi-room interior in godot/, turning an interior plan into rooms, or when an interior looks flat, black, leaky, empty or cannot be walked.
+---
+
+# Grand interiors
+
+How `godot/sanctum.tscn` (Fulcrum's arcology: 15 zones, 46 rooms, 374 residents, one walk from the gate to the roof) was made, so
+that the next arcology, monastery or palace starts where it ended. The Sanctum's own facts are in `godot/sanctum/NOTES.md` and its
+plan in `godot/sanctum/PLAN.md`; read those two for a worked example, and these when you need them:
+
+- [references/briefs.md](references/briefs.md): the brief to write first; what an arcology, a monastery and a palace each want
+- [references/building-a-zone.md](references/building-a-zone.md): the kit, the zone, the host; a small complete zone to copy
+- [references/light.md](references/light.md): the light recipes, with the numbers that worked
+- [references/pitfalls.md](references/pitfalls.md): symptom, cause, cure
+
+It stands beside `godot-worldbuilding` (settlements, kits, biomes) and `sim-integration` (a town's economy); their rules hold here.
+
+## The order of work
+
+Each step has a gate. Do not start the next one with the gate open: every fault costs about ten times more one step later.
+
+| | Step | Gate |
+|---|---|---|
+| 1 | **Read the plan and check it by arithmetic**: sky view down each shaft, front per dwelling, people per minute at each way out, structure per floor, walking times (`godot/sanctum/tools/audit_plan.py` is the pattern: no engine, under a second) | every number either holds or has a revision written beside it |
+| 2 | **Say the building in one sentence**, and each zone in one image and one light (briefs.md) | a stranger could tell two zones apart from the sentence alone |
+| 3 | **The plan as data** (`sn_plan.gd`): zones with frames, rooms as polygons with heights, links with widths; an `audit()` that finds a room in the outer wall, two rooms in one volume, a way too narrow, a room not reached or not left | 0 faults, in the engine, headless |
+| 4 | **Two zones end to end**, the darkest and the brightest, with final materials and light. All the technical risk is here | both looked at, both walked |
+| 5 | **The residents' plan as data** (`sn_sim_plan.gd`): walk graph, places, seats, stores, homes; people drawn by `KMover` from the first day | the shared town audit passes |
+| 6 | **The other zones**, two to six views of each while the next is written | each has its hero frame and nothing broken behind it |
+| 7 | **Flood the floors** (`krator/walk_audit.gd`) as soon as two zones join, then drive a visitor along the whole way with real keys and a real body | reach: 0 faults. Walk: unbroken, once, after every safety fix |
+| 8 | **The building draws itself**: plans and sections by an orthographic camera at a cut (`tools/draw_plan.py`) | an architect could read the sheets |
+| 9 | **A fresh agent's critique** of 50 to 70 views and the sheets. Give it the brief and the laws, not your own list of faults | a ranked list you did not write |
+| 10 | **Second draft**: fix by rank; layout before light, light before dressing; shoot the same views again | each finding fixed, or answered with a reason |
+
+Commit and push at the end of steps 4, 6, 7 and 10 at least. A cloud container can vanish.
+
+## What makes it read as architecture
+
+1. **One idea of movement for the whole building.** The Sanctum: one way up for people, six round for servants, six down for light.
+2. **Compress, then release.** A 2.2 m passage before a 90 m shaft. Write the heights and the lux of the way in a row; if two
+   neighbours are alike, change one (`draw_plan.py` draws that row: `00_route.jpg`).
+3. **One light idea a room**, and it is never "bright enough". A backlit screen; one shaft on black water; names as lamps; slits of
+   cold daylight on dust sheets. Say where the light comes from before you say what the room holds.
+4. **Every threshold does something**: narrows, drops, turns, asks for something, takes something.
+5. **Served and serving.** The second network (servants', machines', monks' night stair) is drawn and can be entered.
+6. **Walls have thickness.** Openings with reveals and orders, piers with base and head, a coffer or a vault, a skirting, a string.
+   A wall that is one plane with a texture is a wall not yet designed.
+7. **A long view ends on something**, and what one sees through a door is composed as carefully as the room.
+8. **Backstage.** Behind each spectacle, the room that makes it work: it is where a visitor learns what the building is for.
+9. **One object met three times.** A form filled in at the gate, on a wall, in the last room. It costs three small props and makes
+   fifteen rooms one place.
+10. **A blank wall is a place for something true**: 4,511 tags, one for each case not answered, beats a tapestry.
+
+## What makes it a place to play
+
+- Something to do every 20 to 40 m, each with a verb of its own (push, ring, pour, wear, bow, ride, turn). Reading is not a verb.
+- A closed door opens from both sides, or says why not. A one-way door is a story and needs a second way out.
+- What must not be entered is made interesting instead: people climbed the undercroft's kerb, so it got steps and a boat.
+- The first room teaches the building's manners (here: bow) and a late one rewards them.
+- A resident gives way when leaned on, turns when greeted, and is on the way to somewhere.
+
+## Reuse these; do not write them again
+
+| Need | Take |
+|---|---|
+| Walls, openings, mouldings, stairs, vaults, lathes, colliders, repeated parts | `sanctum/sn_kit.gd`, which knows nothing of the Sanctum |
+| Lamps, rails, benches, shelves, curtains, statues' niches, books, banners | `sanctum/sn_parts.gd` (Eternian in taste: recolour by material key) |
+| A zone: its layer, lamps, bakes, probes, doors, movers, prompts | `sanctum/sn_zone.gd`, `sanctum/sn_light.gd` (the bake and its cache) |
+| Materials by key, over the library | `sanctum/sn_mats.gd`, `sanctum/shaders/` |
+| The host: walking, zones shown and hidden, air, figures, prompts, batch shots, cuts | `sanctum.gd` on `xanadu/xa_scene_base.gd` |
+| People | `sn_sim_layer.gd` (the town modules, `KMover`), `sn_folk.gd` (the near crowd), `KratorSimCrowd` where the character pieces are installed |
+| Sound without recordings | `sanctum/sn_audio.gd` |
+| Tests | `krator/walk_audit.gd`, `tests/sanctum_walk_test.gd`, `tests/sanctum_sim_test.gd`, `tests/sim/town_audit.gd` |
+| Drawings | `sanctum/tools/dump_plan.gd`, `draw_plan.py` |
+
+These still live in the Sanctum's folder because it is their only user. **The second building to use them moves them** to
+`godot/krator/interior/` (a rename of the `preload` paths, then the three tests), so that there is never a fork.
+
+## Working rhythm
+
+- Render small and often: 960 x 540, two to six views a zone, about 20 s a view on a CPU renderer after a minute's start. Write the
+  next zone meanwhile. One render at a time; one headless job beside it.
+- Compute camera positions from the plan. A guessed camera stands in a wall one time in four.
+- Compile-check a shared script before a queued render reads it (`--check-only`).
+- Look at every picture, and say what is wrong with it before what is right.
+- When a room is wrong, change the light first, then the largest surface, then the dressing.
+- Say in every report how the pictures were made (GPU or software), what was measured and what was only heard or seen by a machine.
