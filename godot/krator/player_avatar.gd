@@ -10,6 +10,7 @@ extends RefCounted
 
 const KCharNativeKits := preload("res://krator/character/kchar_native_kits.gd")
 const StudioData := preload("res://krator/character_lab/studio_data.gd")
+const KCharStride := preload("res://krator/character/kchar_stride.gd")
 
 const CHAR_DIR := "res://data/characters"
 const RES_THUMB_DIR := "res://data/characters/preset_thumbs"
@@ -1914,6 +1915,7 @@ class WalkerAvatarRig extends Node3D:
 	var _yaw_initialized: bool = false
 	var hero: Node3D = null            # --hero-pc: krator/hero/hero_stand_in.gd stands where the figure would (the figure stays, hidden)
 	var _hero_asked: int = -1
+	var legs: KCharStride = null       # the clip and its pace by the speed gone at, so the feet hold the ground
 	var strides: Node3D = null         # --hero-gait: the same, moving this figure (krator/hero/hero_gait.gd): his strides, feet that hold
 	var _strides_for: KCharFigure = null
 
@@ -2018,7 +2020,7 @@ class WalkerAvatarRig extends Node3D:
 		is_first_person: bool,
 		world_horiz_vel: Vector3,
 		cam_yaw_rad: float,
-		is_sprinting: bool = false
+		_is_sprinting: bool = false        # (the legs go by the speed itself, whatever was asked for)
 	) -> void:
 		position = Vector3(0.0, foot_offset_y, 0.0)
 		var should_show := is_walk_mode and (not is_first_person)
@@ -2067,28 +2069,24 @@ class WalkerAvatarRig extends Node3D:
 		else:
 			rotation = Vector3(0.0, current_yaw, 0.0)
 
+		if legs == null or legs.fig != fig:
+			legs = KCharStride.new(fig)
 		var want_clip := idle_clip if idle_clip != "" else "idle"
-		var anim_speed_scale := 1.0
+		var clip_rate := 1.0
 		if h_spd >= 0.25:
-			var wants_run := is_sprinting or h_spd > 8.5
-			if wants_run and fig.player != null and fig.player.has_animation("run"):
-				want_clip = "run"
-				anim_speed_scale = clampf(h_spd / 8.8, 0.82, 1.50)
-			else:
-				want_clip = "walk"
-				anim_speed_scale = clampf(h_spd / 5.4, 0.72, 1.80)
+			var gait := legs.pace(h_spd)
+			want_clip = gait[0]
+			clip_rate = gait[1]
+		if not fig.player.has_animation(want_clip):
+			want_clip = "idle"
 
-		var resolved_clip := want_clip
-		if fig.player != null and not fig.player.has_animation(resolved_clip):
-			resolved_clip = "walk" if (want_clip == "run" and fig.player.has_animation("walk")) else "idle"
-
-		if fig._clip != resolved_clip:
+		if fig._clip != want_clip:
 			fig.seat_legs("")
-			fig.play(resolved_clip)
-			current_clip = resolved_clip
+			legs.change(want_clip)
+			current_clip = want_clip
 
 		fig.cloth = true
-		fig._process(clampf(dt, 0.0, 0.05) * anim_speed_scale)
+		legs.step(dt, clip_rate)
 
 	func sync_mounted(
 		dt: float,

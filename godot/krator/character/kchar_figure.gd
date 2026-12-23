@@ -181,7 +181,7 @@ func load_body(data_dir: String, body_id: String) -> void:
 			for lib_name in src.get_animation_library_list():
 				var from := src.get_animation_library(lib_name)
 				for nm in from.get_animation_list():
-					lib.add_animation(nm, _retarget(from.get_animation(nm)))
+					lib.add_animation(nm, _cut_hold(nm, _retarget(from.get_animation(nm))))
 		anims.free()
 		# the body's clip packs (tools/make_mpfb.py clip-pack): a few clips more in files of their own, the private ones in a
 		# folder git ignores (a source whose licence keeps its files out of a public repo); a build without them plays without
@@ -193,7 +193,7 @@ func load_body(data_dir: String, body_id: String) -> void:
 					var pfrom := psrc.get_animation_library(lib_name)
 					for nm in pfrom.get_animation_list():
 						if not lib.has_animation(nm):
-							lib.add_animation(nm, _retarget(pfrom.get_animation(nm)))
+							lib.add_animation(nm, _cut_hold(nm, _retarget(pfrom.get_animation(nm))))
 			pack.free()
 		_anim_lib_cache[anim_key] = lib
 	player.add_animation_library("", _anim_lib_cache[anim_key] as AnimationLibrary)
@@ -266,6 +266,27 @@ func _retarget(a: Animation) -> Animation:
 			continue
 		b.track_set_path(i, NodePath("Skeleton3D:" + bone))
 	return b
+
+
+# a loop whose last frame only repeats the one before (the run's) stands still that long in every stride, its feet sliding: it
+# ends there instead. Only for the clips that go somewhere
+func _cut_hold(nm: String, a: Animation) -> Animation:
+	var goes := false
+	for c: Dictionary in skel.get("clips", []):
+		if c["name"] == nm:
+			goes = c.get("loop", true) and c.has("root_speed") and absf(float(c["root_speed"][2])) > 0.5
+	if not goes:
+		return a
+	var ends := a.length
+	for i in a.get_track_count():
+		var n := a.track_get_key_count(i)
+		if a.track_get_type(i) != Animation.TYPE_ROTATION_3D or n < 4:
+			continue
+		if (a.track_get_key_value(i, n - 1) as Quaternion).angle_to(a.track_get_key_value(i, n - 2)) > 0.004:
+			return a
+		ends = minf(ends, a.track_get_key_time(i, n - 2))
+	a.length = ends
+	return a
 
 
 # ---- reading the pieces ----
