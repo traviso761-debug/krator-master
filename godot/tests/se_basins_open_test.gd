@@ -360,7 +360,7 @@ func _audit() -> void:
 			if hi_neg > 3:
 				sea_neg += 1
 		print("  the decks' seas over the ground: %d decks, %s; the builder's whole span would hang at %d" % [sea_n, str(sea_bad), sea_neg])
-		ok("no deck's cloud sea hangs in the air past its station (%d decks)" % sea_n, sea_n >= 5 and sea_bad.is_empty(), str(sea_bad))
+		ok("no deck's cloud sea hangs in the air past its station (%d decks)" % sea_n, sea_n >= 4 and sea_bad.is_empty(), str(sea_bad))
 		ok("negative: at the builder's whole span some sea hangs (%d)" % sea_neg, sea_neg >= 1)
 		var rs_n := int(((sites.call("report") as Dictionary)["placed"] as Dictionary).get("reseated", 0))
 		ok("the pieces at the pages' heights are re-seated on the drawn ground (%d moved), and 90%% now stand on it" % rs_n, rs_n > 0 and frac >= 0.9, "%.3f" % frac)

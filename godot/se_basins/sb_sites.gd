@@ -600,6 +600,7 @@ func _fit_deck(sid: String, look: Node3D, o: Vector2, bx: Vector4) -> void:
 		"sea": deck.find_child("SiphonInversionCloudSea", false, false), "lid": lid, "op": 0.0})
 	notes.append("%s: its inversion deck refitted to the landform (lid %.0f m, %.0f m over the floor; moved %+.0f m)" % [sid, lid,
 		lid - floor_y, shift])
+	_fit_sea(decks[decks.size() - 1])
 
 
 ## A STATION WITH A DECK AND NO LANDFORM (arete, ...): the builder's cloud sea spans 6.2 km at the page's lid, which lies in
@@ -628,6 +629,55 @@ func _clip_deck(sid: String, look: Node3D, bx: Vector4) -> void:
 		"op0": float(cm.get_shader_parameter("u_opacity")) if cm != null else 0.0,
 		"dens0": float(fm.get_shader_parameter("u_density")) if fm != null else 0.0})
 	notes.append("%s: its inversion deck clipped to the page's box (x%.2f of %.0f m)" % [sid, k, span])
+	_fit_sea(decks[decks.size() - 1])
+
+
+## A DECK'S SEA HELD INSIDE THE GROUND THAT POOLS IT: a cold-air pool fills its hollow up to the lid and no further, so the
+## sea's half-width is cut until the ground at 0.7 of it stands within 28 m of the lid all round (two of 16 bearings may
+## fall away, a gully or an outlet). The lid tested is the deck's highest (the landforms' lid_fit, a full pool; the clipped
+## decks' fixed lid), so every lower lid the day gives fits too. A deck with no hollow under it (a ridge's: arete's on the
+## open world's ground) pools nothing: it is hidden and leaves the day's list
+func _fit_sea(d: Dictionary) -> void:
+	var sea := d["sea"] as MeshInstance3D
+	if sea == null or sea.mesh == null:
+		return
+	var lid := float(d.get("lid_fit", d["lid"]))
+	var half_w := 0.5 * sea.mesh.get_aabb().size.x
+	var sc: Vector3 = region.call("local_to_scene", sea.global_position)
+	var k0 := sea.scale.x
+	var best_k := k0
+	var best_bad := 99
+	var k := k0
+	while k > 0.015:
+		var bad := 0
+		for i in 16:
+			var th := TAU * float(i) / 16.0
+			var q := Vector2(sc.x, sc.z) + Vector2(cos(th), sin(th)) * half_w * k * 0.7
+			var lk: Dictionary = region.call("lake_at", q.x, q.y)
+			var g := maxf(float(region.call("height_at", q.x, q.y)), float(lk.get("level", -1e9)))
+			if lid > g + 28.0:
+				bad += 1
+		if bad < best_bad:
+			best_bad = bad
+			best_k = k
+		if bad <= 2:
+			break
+		k *= 0.9
+	var deck := d["deck"] as Node3D
+	if best_bad > 2:
+		deck.visible = false
+		decks.erase(d)
+		notes.append("%s: its inversion deck pools nothing on the open world's ground (lid %.0f m over no hollow): hidden" % [
+			str(d["station"]), lid])
+		return
+	sea.scale = Vector3(best_k, 1.0, best_k)
+	var fv := deck.find_child("SiphonInversionFogVolume", false, false) as FogVolume
+	if fv != null:
+		var lim := 2.0 * half_w * best_k * 0.85
+		fv.size = Vector3(minf(fv.size.x, lim), fv.size.y, minf(fv.size.z, lim))
+	if best_k < k0:
+		notes.append("%s: its sea cut to the hollow that pools it (x%.2f, %.0f m across)" % [str(d["station"]), best_k,
+			2.0 * half_w * best_k])
 
 
 ## every element the builders put down a test seats: [station, node, the look] for each MeshInstance3D / MultiMeshInstance3D /
