@@ -84,6 +84,7 @@ func _ready() -> void:
 		elif a.begins_with("--try="):      # (--try=<zone>=<script>: another builder in that zone's place, to try a room in)
 			_opt["try"][a.get_slice("=", 1)] = a.get_slice("=", 2)
 	process_priority = 10
+	_deep(KFxSwitch.on("sn_depth32"), KFxSwitch.on("sn_calm"))
 	_setup_sky_and_roots(Plan.SITE, 1.0, 8.6, 260.0)
 	sky.day = Plan.DAY if _cli_day < 0.0 else _cli_day
 	_setup_environment()
@@ -213,6 +214,9 @@ func _build_sim() -> void:
 		folk = Folk.new()
 		folk.call("setup", sim, self, mats, 0xFFFFF & ~(1 << (1 + ORDER.find("shell"))))      # (never lit by the sun that shines on the star outside)
 		add_child(folk)
+		if KFxSwitch.on("sn_own"):
+			_own = Folk.lone("asker2", mats, 0xFFFFF & ~(1 << (1 + ORDER.find("shell"))))
+			add_child(_own)
 	print("SANCTUM %d residents in %d ms%s" % [(sim.get("citizens") as Array).size(), Time.get_ticks_msec() - t, "" if crowd != null else "; robed figures only"])
 
 
@@ -235,6 +239,34 @@ func _tick_sim(dt: float) -> void:
 	if folk != null:
 		folk.call("draw", dt, eye, _shown_at)
 		_tick_goods(dt)
+
+
+## one's own shadow: a robed body like the others, never drawn, but every lamp finds it. Two rooms are about it (the near side of the
+## screen, and the disc in the Hall of Last Light where one turns), and everywhere else it says that one is there
+var _own: MultiMeshInstance3D = null
+var _own_at := Vector3.INF
+var _own_how := Color(0, 0, 0, 0)
+var _own_put: Array = []
+func _tick_own(dt: float) -> void:
+	if _own == null:
+		return
+	var at := eye_feet()
+	var look := yaw + PI
+	if _own_put.size() > 0:      # (a picture's: a batch line's "me", in the axes of its zone)
+		at = _own_put[0]
+		look = _own_put[1]
+	_own.visible = walk_mode or _own_put.size() > 0
+	if not _own.visible:
+		return
+	var go := 0.0 if _own_at == Vector3.INF else Vector2(at.x - _own_at.x, at.z - _own_at.z).length()
+	_own_at = at
+	if go > 1.0:
+		go = 0.0
+	_own_how.r = move_toward(_own_how.r, 1.0 if go > 0.004 else 0.0, dt * 3.2)
+	_own_how.g = fposmod(_own_how.g + go * TAU / Folk.STRIDE_M, TAU)
+	_own_how.b = lerpf(_own_how.b, 0.92 if _bow_t > 0.7 else clampf((-pitch - 0.45) * 0.5, 0.0, 0.35), clampf(dt * 3.0, 0.0, 1.0))
+	_own.multimesh.set_instance_transform(0, Transform3D(Basis(Vector3.UP, look), at))
+	_own.multimesh.set_instance_custom_data(0, _own_how)
 
 
 ## is the zone a point is in drawn just now
@@ -725,6 +757,7 @@ func _process(dt: float) -> void:
 					c.call(dt)
 	_tick_sim(dt)
 	_tick_body(dt)
+	_tick_own(dt)
 	_tick_prompt()
 	_tick_title(dt)
 	_tick_shots_and_cam(dt, "THE SANCTUM · Fulcrum", "%s\n%s" % [str(Plan.ZONES.get(active, {}).get("title", "")), str(Plan.ZONES.get(active, {}).get("sub", ""))])
@@ -809,6 +842,10 @@ func _on_batch_hook(j: Dictionary) -> void:
 	if _title != null:
 		_title.visible = false
 		_subt.visible = false
+	_own_put = []
+	if j.has("me"):      # [zone, x, y, z, which way in degrees]: where the one who looks stands, for the shadow
+		var f: Transform3D = frames[j["me"][0]]
+		_own_put = [f * Vector3(j["me"][1], j["me"][2], j["me"][3]), f.basis.get_euler().y + deg_to_rad(float(j["me"][4]))]
 	if j.has("do"):
 		for d: String in (j["do"] as Array):
 			var q := d.split("=")      # ("boat=40": with a number)
@@ -825,6 +862,11 @@ func _on_batch_hook(j: Dictionary) -> void:
 		var e: Array = j["eye"]
 		active = ""
 		_enter(_zone_at(Vector3(e[0], e[1], e[2])), true)
+	if j.has("use") and zones.has(active):      # one of the room's own prompts, by its words, as if [E] had been pressed at it
+		for u: Dictionary in ((zones[active] as Node3D).get("uses") as Array):
+			if str(u["prompt"]) == str(j["use"]):
+				(u["act"] as Callable).call({})
+				break
 	if j.has("run") and zones.has(active):      # so many seconds go by in the room before the shot: doors, lamps, servitors
 		var e: Array = j.get("eye", [0, 0, 0])
 		cam.global_position = Vector3(e[0], e[1], e[2])
@@ -841,8 +883,21 @@ func do_ring() -> void:
 
 
 func _exit_tree() -> void:
+	_deep(false, false)
 	if mats != null:
 		mats.call("stop_cooking")
+
+
+## how finely the lamps' shadow maps measure depth. A lamp that stands for the sun stands 150 m off, and at that distance one step of the
+## engine's 16 bits is several metres: walls shadow themselves in blocks, and a window's light arrives with pieces cut out of it along
+## ruled lines. 32 bits end that (they cost the shadow atlas twice its memory: 64 MB at 4096)
+func _deep(on: bool, calm: bool) -> void:
+	var vp := get_viewport()
+	if vp != null:
+		vp.positional_shadow_atlas_16_bits = not on
+	# (and what of a stone's grain falls between two pixels goes into its roughness, four times as readily as the engine's default: a
+	# honed wall seen from thirty metres glittered like foil)
+	RenderingServer.screen_space_roughness_limiter_set_active(true, 1.0 if calm else 0.25, 0.40 if calm else 0.18)
 
 
 ## (a batch's "do") the roof: turn the wheel; let oneself be seen at the end of the white way (one has the mask by then)

@@ -655,7 +655,8 @@ func walls(key: String, poly: PackedVector2Array, t: float, y0: float, y1: float
 
 
 # ------------------------------------------------------------------ turned, bent and draped things
-## rows of points (each the same count), smooth; UV in metres along the first row and down the first column. sg flips its side
+## rows of points (each the same count), smooth; UV in metres along the first row and down the first column. sg flips its side; both: seen
+## from either side, as a cloth is
 func sheet(key: String, rows: Array, closed := false, sg := 1.0, both := false) -> void:
 	var b := buf(key)
 	var nr := rows.size()
@@ -695,6 +696,8 @@ func sheet(key: String, rows: Array, closed := false, sg := 1.0, both := false) 
 				b.i.append_array(PackedInt32Array([i0, i1, i2, i1, i3, i2]))
 			else:
 				b.i.append_array(PackedInt32Array([i0, i2, i1, i1, i2, i3]))
+	if both:
+		sheet(key, rows, closed, -sg)
 
 
 ## prof [(r, y)] turned about the upright axis; a repeated point is a hard edge. a0..a1 radians for a part turn

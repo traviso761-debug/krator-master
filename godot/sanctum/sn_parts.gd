@@ -6,6 +6,7 @@ extends RefCounted
 
 const Kit := preload("res://sanctum/sn_kit.gd")
 const Plan := preload("res://sanctum/sn_plan.gd")
+const Face := preload("res://sanctum/sn_face.gd")
 
 
 static func _hex(r: float, first := 0.0) -> PackedVector2Array:
@@ -177,61 +178,105 @@ static func bench(k: Kit, w := 2.2, top := "blk", foot := "ash") -> String:
 	return nm
 
 
-# ------------------------------------------------------------------ the face
-## the height of the closed-eyed face at (x, y), x -1..1 its width, y -1.3 (chin) .. 1.25 (brow line of the crown)
+## the face (sn_face.gd): its height at (x, y), and the thing itself
 static func face_z(x: float, y: float) -> float:
-	var ax := absf(x)
-	var r := 1.0 - pow(ax / 0.86, 2.3) - pow(absf(y + 0.02) / 1.30, 2.6)
-	if r < 0.0:
-		return -1.0
-	var z := pow(r, 0.42) * 0.58
-	var nose := clampf((0.42 - y) / 0.62, 0.0, 1.0) * smoothstep(-0.30, -0.18, y)
-	z += 0.30 * nose * exp(-pow(ax / (0.085 + 0.055 * nose), 2.0))
-	z += 0.05 * exp(-pow((ax - 0.11) / 0.06, 2.0) - pow((y + 0.17) / 0.07, 2.0))
-	z += 0.085 * exp(-pow((y - 0.47 + 0.10 * ax * ax) / 0.075, 2.0)) * smoothstep(0.78, 0.5, ax)
-	z -= 0.11 * exp(-pow((ax - 0.36) / 0.24, 2.0) - pow((y - 0.25) / 0.14, 2.0))
-	z += 0.105 * exp(-pow((ax - 0.36) / 0.20, 2.0) - pow((y - 0.215) / 0.085, 2.0))
-	var lid := 0.155 - 0.035 * (1.0 - pow((ax - 0.36) / 0.25, 2.0))
-	z -= 0.055 * exp(-pow((y - lid) / 0.017, 2.0)) * smoothstep(0.27, 0.2, absf(ax - 0.36))
-	z += 0.07 * exp(-pow((ax - 0.50) / 0.17, 2.0) - pow((y + 0.10) / 0.17, 2.0))
-	z += 0.075 * exp(-pow(ax / 0.20, 2.0) - pow((y + 0.50) / 0.05, 2.0))
-	z += 0.080 * exp(-pow(ax / 0.17, 2.0) - pow((y + 0.625) / 0.055, 2.0))
-	z -= 0.045 * exp(-pow((y + 0.562 - 0.02 * ax) / 0.014, 2.0)) * smoothstep(0.30, 0.2, ax)
-	z += 0.07 * exp(-pow(ax / 0.24, 2.0) - pow((y + 0.98) / 0.15, 2.0))
-	return maxf(z, 0.0)
+	return Face.z(x, y)
 
 
-## the face as a surface: hw its half width, depth its relief, facing +z, its middle at the origin; nx by ny cells;
-## flat: faceted, as cut in stone. x0..x1 (of -1..1): a half of it (a door's leaf)
 static func face(p: Kit, key: String, hw: float, depth: float, nx := 28, ny := 40, facets := false, x0 := -0.86, x1 := 0.86) -> void:
-	var rows: Array = []
-	for j in ny + 1:
-		var y := -1.30 + 2.56 * j / ny
-		var row := PackedVector3Array()
-		for i in nx + 1:
-			var x := x0 + (x1 - x0) * i / nx
-			var z := face_z(x, y)
-			if z < 0.0:   # outside: pulled in to the outline, so the edge is clean
-				var e := 1.0 - pow(absf(y + 0.02) / 1.30, 2.6)
-				x = signf(x) * 0.86 * pow(maxf(e, 0.0), 1.0 / 2.3)
-				x = clampf(x, x0, x1)
-				z = 0.0
-			row.append(Vector3(x * hw, y * hw, z * depth))
-		rows.append(row)
-	if not facets:
-		p.sheet(key, rows, false, 1.0)
-		return
-	for j in ny:
-		for i in nx:
-			var a: Vector3 = rows[j][i]
-			var b: Vector3 = rows[j][i + 1]
-			var c: Vector3 = rows[j + 1][i + 1]
-			var d: Vector3 = rows[j + 1][i]
-			for t: Array in [[a, b, c], [a, c, d]]:
-				var n: Vector3 = ((t[1] as Vector3) - t[0]).cross((t[2] as Vector3) - t[0])
-				if n.length_squared() < 1e-10:
-					continue
-				p.face(key, PackedVector3Array(t), n if n.z > 0.0 else -n)
+	Face.draw(p, key, hw, depth, nx, ny, facets, x0, x1)
+
+
+## THE GIANT, as what it is: a robe on a frame, a crown, a mask, sat between two square arms; h from its feet (at 0) to the crown's third
+## step, looking along +z. Its outline is the one shaders/sn_onyx.gdshader draws on the stone (`giant`, one unit tall), measure for
+## measure: d from a lamp the size of a pea and D from the stone, what the lamp throws there is what the public sees, D / d times as large.
+## o: cloth, trim, under, faced, relief (a doll made flat for the shadow's sake keeps a face: how many times deeper it is drawn)
+static func giant(p: Kit, h: float, o := {}) -> void:
+	var cloth: String = o.get("cloth", "dam")
+	var trim: String = o.get("trim", "gilt")
+	var under: String = o.get("under", "blkc")
+	# level rings [y, x, half width, half depth, z], from the foot up, with n pleats that open downward by amp
+	var loft := func(key: String, secs: Array, n: int, amp: float, seg: int) -> void:
+		var rows: Array = []
+		for j in secs.size():
+			var q: Array = secs[j]
+			var t := 1.0 - float(j) / (secs.size() - 1)
+			var row := PackedVector3Array()
+			for i in seg + 1:
+				var a := TAU * (i % seg) / seg
+				var w := cos(a * n)
+				var r := 1.0 + amp * t * signf(w) * pow(absf(w), 0.6) if n > 0 else 1.0
+				row.append(Vector3(float(q[1]) + cos(a) * float(q[2]) * r, q[0], float(q[4]) + sin(a) * float(q[3]) * r) * h)
+			rows.append(row)
+		p.sheet(key, rows, true, -1.0)
+	var b := func(key: String, x0: float, y0: float, z0: float, x1: float, y1: float, z1: float, ch := 0.0) -> void:
+		p.bx(key, x0 * h, y0 * h, z0 * h, x1 * h, y1 * h, z1 * h, ch * h)
+	# the throne: a block, two arms with a cap each, two struts up its back
+	b.call("brzb", -0.19, 0.0, -0.17, 0.19, 0.165, 0.10, 0.006)
+	for s: float in [-1.0, 1.0]:
+		b.call("brzb", minf(s * 0.222, s * 0.302), 0.0, -0.15, maxf(s * 0.222, s * 0.302), 0.222, 0.14, 0.004)
+		b.call("brz", minf(s * 0.210, s * 0.314), 0.220, -0.165, maxf(s * 0.210, s * 0.314), 0.252, 0.160, 0.004)
+		p.tube("brz", PackedVector3Array([Vector3(s * 0.085, 0.16, -0.125) * h, Vector3(s * 0.075, 0.47, -0.100) * h]), 0.008 * h, 6)
+	# the robe: its skirt over two knees that are not there, its body, the sleeves down to the throne's arms, the mantle over all
+	var sk: Array = []
+	for q: Array in [[0.258, 0.060], [0.254, 0.105], [0.240, 0.150], [0.210, 0.180], [0.120, 0.188], [0.030, 0.193], [0.0, 0.196]]:
+		var row := PackedVector3Array([Vector3(-0.187, q[0], 0.055) * h])
+		var deep := 0.010 * smoothstep(0.26, 0.05, float(q[0])) + 0.003
+		for i in 49:
+			var u := lerpf(-1.0, 1.0, i / 48.0)
+			var w := cos(u * PI * 9.0)
+			row.append(Vector3(u * 0.186, q[0], float(q[1]) - 0.020 * pow(absf(u), 6.0) + deep * signf(w) * pow(absf(w), 0.6)) * h)
+		row.append(Vector3(0.187, q[0], 0.055) * h)
+		sk.append(row)
+	p.sheet(cloth, sk, false, -1.0)
+	loft.call(under, [[0.150, 0.0, 0.150, 0.100, 0.0], [0.240, 0.0, 0.146, 0.092, 0.0], [0.330, 0.0, 0.142, 0.084, 0.0], [0.460, 0.0, 0.140, 0.080, 0.0]], 9, 0.05, 54)
+	# (between the mantle and the lap a sash, wound five times and tied, its two ends down between the falls of the stole)
+	var sash: String = o.get("sash", "musl")
+	for j in 5:
+		var y := 0.262 + 0.0252 * j
+		loft.call(sash, [[y, 0.0, 0.151, 0.101, 0.0], [y + 0.004, 0.0, 0.158, 0.108, 0.0], [y + 0.014, 0.0, 0.160, 0.110, 0.0], [y + 0.026, 0.0, 0.152, 0.102, 0.0]], 0, 0.0, 40)
+	b.call(sash, -0.020, 0.306, 0.100, 0.020, 0.352, 0.128, 0.008)
+	for s: float in [-1.0, 1.0]:
+		var tail: Array = []
+		for q: Array in [[0.322, 0.126], [0.290, 0.128], [0.262, 0.140], [0.246, 0.172], [0.206, 0.200], [0.120, 0.208], [0.082, 0.211]]:
+			tail.append(PackedVector3Array([Vector3(s * 0.013 - 0.012, q[0], q[1]) * h, Vector3(s * 0.013 + 0.012, float(q[0]) - (0.012 * s if float(q[0]) < 0.1 else 0.0), q[1]) * h]))
+		p.sheet(sash, tail, false, -1.0)
+	for s: float in [-1.0, 1.0]:
+		loft.call(cloth, [[0.250, s * 0.236, 0.044, 0.064, 0.090], [0.262, s * 0.236, 0.046, 0.066, 0.088], [0.300, s * 0.235, 0.043, 0.060, 0.062], [0.360, s * 0.231, 0.041, 0.054, 0.025], [0.440, s * 0.222, 0.042, 0.052, 0.0]], 5, 0.09, 30)
+		loft.call(trim, [[0.249, s * 0.236, 0.047, 0.067, 0.091], [0.268, s * 0.236, 0.048, 0.068, 0.087]], 0, 0.0, 30)
+		p.push(Transform3D(Basis.from_scale(Vector3(0.024, 0.013, 0.044) * h), Vector3(s * 0.246, 0.262, 0.158) * h))      # a porcelain glove
+		p.ball("mask", Vector3.ZERO, 1.0, 12)
+		p.pop()
+	loft.call(cloth, [[0.384, 0.0, 0.252, 0.126, 0.0], [0.420, 0.0, 0.261, 0.126, 0.0], [0.455, 0.0, 0.260, 0.120, 0.0], [0.488, 0.0, 0.238, 0.108, 0.0], [0.512, 0.0, 0.196, 0.092, 0.0], [0.528, 0.0, 0.142, 0.078, 0.0], [0.540, 0.0, 0.090, 0.066, 0.0]], 17, 0.03, 102)
+	loft.call(trim, [[0.382, 0.0, 0.258, 0.131, 0.0], [0.397, 0.0, 0.262, 0.131, 0.0]], 17, 0.03, 102)
+	for s: float in [-1.0, 1.0]:      # a stole of leaf, from the collar over the lap
+		var st: Array = []
+		for q: Array in [[0.540, 0.072], [0.514, 0.100], [0.480, 0.117], [0.440, 0.130], [0.390, 0.137], [0.350, 0.120], [0.300, 0.112], [0.270, 0.118], [0.250, 0.150], [0.215, 0.193], [0.120, 0.203], [0.055, 0.208]]:
+			st.append(PackedVector3Array([Vector3(s * 0.052 - 0.021, q[0], q[1]) * h, Vector3(s * 0.052, q[0], float(q[1]) + 0.004) * h, Vector3(s * 0.052 + 0.021, q[0], q[1]) * h]))
+		p.sheet(trim, st, false, -1.0)
+	# the collar, the neck, and on it a face or a ball of black cloth
+	var ring := func(rx: float, rz: float) -> PackedVector2Array:
+		var out := PackedVector2Array()
+		for i in 28:
+			out.append(Vector2(cos(TAU * i / 28.0) * rx, sin(TAU * i / 28.0) * rz) * h)
+		return out
+	p.taper(trim, ring.call(0.088, 0.070), 0.530 * h, ring.call(0.084, 0.066), 0.566 * h, {"top": true, "bot": true, "smooth": true})
+	loft.call(under, [[0.560, 0.0, 0.046, 0.044, 0.0], [0.630, 0.0, 0.046, 0.044, 0.0]], 0, 0.0, 16)
+	p.push(Transform3D(Basis.from_scale(Vector3(0.076, 0.110, 0.060) * h), Vector3(0, 0.702, -0.020) * h))      # (well behind the sockets of the face)
+	p.ball(under, Vector3.ZERO, 1.0, 16)
+	p.pop()
+	if bool(o.get("faced", true)):
+		p.push(Transform3D(Basis.IDENTITY, Vector3(0, 0.702, 0.014) * h))
+		Face.draw(p, "mask", 0.0935 * h, 0.092 * h * float(o.get("relief", 1.0)), 30, 44)
+		p.pop()
+	# the crown: three steps and a point, and what hangs from it on either side, clear of the face
+	for q: Array in [[0.092, 0.792, 0.852], [0.066, 0.852, 0.906], [0.036, 0.906, 0.982]]:
+		p.prism("brass", Kit.cruci(float(q[0]) * h, float(q[0]) * h, 2, 0.016 * h), float(q[1]) * h, float(q[2]) * h, {"bot": true})
+	p.tube("brass", PackedVector3Array([Vector3(0, 0.98, 0) * h, Vector3(0, 1.020, 0) * h]), [0.010 * h, 0.004 * h], 8, true)
+	for s: float in [-1.0, 1.0]:
+		b.call("brass", minf(s * 0.070, s * 0.124), 0.814, -0.012, maxf(s * 0.070, s * 0.124), 0.838, 0.012, 0.002)
+		b.call("brass", minf(s * 0.092, s * 0.124), 0.620, -0.010, maxf(s * 0.092, s * 0.124), 0.830, 0.010, 0.003)
+		b.call(trim, minf(s * 0.101, s * 0.115), 0.632, -0.0125, maxf(s * 0.101, s * 0.115), 0.806, 0.0125, 0.0)
 
 
 ## a mask on its peg, 0.34 m high, the wall at z = 0
@@ -247,46 +292,140 @@ static func mask(k: Kit, key := "mask") -> String:
 	return nm
 
 
-## a head on a stepped plinth, for the ancestor niches: h is the head's height, veil: the face under a cloth
-static func bust(k: Kit, key := "brz", veil := false) -> String:
-	var nm := "bust_%s_%s" % [key, "v" if veil else "o"]
+## a head and shoulders on a low plinth, 1.15 m, for the ancestors' niches; veil: the face is under a cloth. kind, what it wore: 0 the
+## stepped crown and its pleated cloth, 1 a scribe's close cap, 2 a mantle drawn over the hair, 3 the tall fluted cap; hi: seen from near
+static func bust(k: Kit, key := "brz", veil := false, kind := 0, hi := true) -> String:
+	var nm := "bust_%s_%s%d%s" % [key, "v" if veil else "o", kind, "" if hi else "l"]
 	if k.has_part(nm):
 		return nm
 	var p := k.part(nm, 70.0)
-	p.prism("blk", Kit.cruci(0.30, 0.26, 2, 0.05), 0.0, 0.10)
-	if not veil:
-		# shoulders in two steps, a collar, a neck; behind them the crown's cloth, coming down wider to the shoulders. (A head on a foot
-		# with nothing between the two is an urn, and so is a face laid on a round pot.)
-		p.taper(key, Kit.cruci(0.36, 0.19, 2, 0.05), 0.10, Kit.cruci(0.33, 0.165, 2, 0.05), 0.20, {})
-		p.taper(key, Kit.cruci(0.30, 0.15, 2, 0.04), 0.20, Kit.cruci(0.20, 0.13, 2, 0.04), 0.275, {})
-		p.prism(key, Kit.cruci(0.135, 0.125, 2, 0.03), 0.275, 0.315, {})
-		p.lathe(key, PackedVector2Array([Vector2(0.098, 0.30), Vector2(0.090, 0.38), Vector2(0.104, 0.47)]), 14)
-		p.taper(key, Plan.rect(-0.285, -0.150, 0.285, -0.055), 0.24, Plan.rect(-0.205, -0.170, 0.205, -0.015), 0.90, {})
-		for q in 6:       # its pleats
-			for sx: float in [-1.0, 1.0]:
-				var x := 0.118 + 0.026 * q
-				p.taper(key, Plan.rect(minf(sx * x * 1.10, sx * (x * 1.10 + 0.012)), -0.058, maxf(sx * x * 1.10, sx * (x * 1.10 + 0.012)), -0.040), 0.25, Plan.rect(minf(sx * x * 0.80, sx * (x * 0.80 + 0.010)), -0.02, maxf(sx * x * 0.80, sx * (x * 0.80 + 0.010)), -0.002), 0.86, {})
-		p.push(Transform3D(Basis.IDENTITY, Vector3(0, 0.66, 0.02)))
-		face(p, key, 0.215, 0.30, 26, 36, true)
-		var rows: Array = []      # the back of the head: the face's own outline, carried round behind
-		for a in 13:
+	p.prism("blk", Kit.cruci(0.33, 0.25, 2, 0.05), 0.0, 0.07)
+	p.prism(key, Kit.cruci(0.285, 0.205, 2, 0.04), 0.07, 0.115)
+	if veil:
+		p.lathe("musl", PackedVector2Array([Vector2(0.30, 0.10), Vector2(0.29, 0.28), Vector2(0.21, 0.44), Vector2(0.20, 0.62), Vector2(0.215, 0.76), Vector2(0.19, 0.92), Vector2(0.12, 1.03), Vector2(0.0, 1.06)]), 20)
+		return nm
+	var hw := 0.205 if kind != 1 else 0.212
+	var n := 20 if hi else 12
+	p.push(Transform3D(Basis.IDENTITY, Vector3(0, 0.695, 0.03)))
+	Face.head(p, key, hw, 32 if hi else 14, 56 if hi else 24, hi and kind != 2)
+	# the shoulders under their cloth, the collar in two bands, the stole's two ends
+	var body := [[-2.84, 1.50, 0.86, -0.42], [-2.55, 1.56, 0.92, -0.42], [-2.32, 1.50, 0.90, -0.44], [-2.14, 1.28, 0.80, -0.47], [-2.02, 1.00, 0.70, -0.50], [-1.92, 0.74, 0.62, -0.51], [-1.86, 0.62, 0.585, -0.51]]
+	var loft := func(rows: Array, grow: float, fold: float) -> Array:
+		var out: Array = []
+		for q: Array in rows:
 			var row := PackedVector3Array()
-			var y := (-1.28 + 2.52 * a / 12.0)
-			var e := maxf(1.0 - pow(absf(y + 0.02) / 1.30, 2.6), 0.0)
-			for b in 13:
-				var t := PI * b / 12.0
-				row.append(Vector3(-cos(t) * 0.86 * pow(e, 1.0 / 2.3) * 0.215, y * 0.215, -sin(t) * 0.80 * pow(e, 0.5) * 0.215))
-			rows.append(row)
-		p.sheet(key, rows, false, -1.0)
-		p.pop()
-		# the crown: a band, three steps
-		p.prism(key, Kit.cruci(0.205, 0.195, 2, 0.03, Vector2(0, -0.02)), 0.855, 0.90, {"bot": true})
-		for q: Array in [[0.185, 0.90, 0.965], [0.142, 0.965, 1.045], [0.090, 1.045, 1.14]]:
-			p.prism(key, Kit.cruci(q[0], float(q[0]) * 0.96, 2, 0.03, Vector2(0, -0.02)), q[1], q[2], {"bot": true})
-	else:
-		p.prism(key, Kit.cruci(0.20, 0.17, 2, 0.04), 0.10, 0.22)
-		p.lathe("musl", PackedVector2Array([Vector2(0.27, 0.10), Vector2(0.25, 0.30), Vector2(0.20, 0.52), Vector2(0.215, 0.70), Vector2(0.19, 0.90), Vector2(0.12, 1.02), Vector2(0.0, 1.06)]), 20)
+			for i in n * 2 + 1:
+				var a := TAU * i / (n * 2.0)
+				var f := 1.0 + fold * sin(a * 11.0 + 0.6 * float(q[0])) * smoothstep(-1.9, -2.5, float(q[0]))
+				var c := cos(a)
+				row.append(Vector3(signf(c) * pow(absf(c), 0.86) * (float(q[1]) + grow) * f, q[0], -sin(a) * (float(q[2]) + grow) * f + float(q[3])) * hw)
+			out.append(row)
+		return out
+	p.sheet(key, loft.call(body, 0.0, 0.022), true, 1.0)
+	p.sheet(key, loft.call([[-1.90, 0.66, 0.58, -0.51], [-1.86, 0.72, 0.64, -0.51], [-1.72, 0.66, 0.60, -0.49], [-1.70, 0.60, 0.56, -0.48]], 0.0, 0.0), true, 1.0)
+	p.sheet(key, loft.call([[-2.17, 1.28, 0.80, -0.47], [-2.13, 1.35, 0.87, -0.47], [-2.00, 1.03, 0.74, -0.50], [-1.99, 0.96, 0.69, -0.50]], 0.0, 0.0), true, 1.0)
+	for s: float in [-1.0, 1.0]:
+		var st: Array = []
+		for q: Array in [[-1.95, 0.19, 0.20], [-2.10, 0.22, 0.33], [-2.30, 0.24, 0.445], [-2.55, 0.25, 0.525], [-2.84, 0.255, 0.475]]:
+			st.append(PackedVector3Array([Vector3(s * (float(q[1]) - 0.115), q[0], float(q[2]) - 0.05) * hw, Vector3(s * (float(q[1]) - 0.105), q[0], float(q[2]) + 0.03) * hw, Vector3(s * (float(q[1]) + 0.105), q[0], float(q[2]) + 0.02) * hw,
+				Vector3(s * (float(q[1]) + 0.115), q[0], float(q[2]) - 0.07) * hw]))
+		p.sheet(key, st, false, s)
+	_wear(p, key, hw, kind, n)
+	p.pop()
 	return nm
+
+
+## what a head wears (its middle at the origin, hw its half width)
+static func _wear(p: Kit, key: String, hw: float, kind: int, n: int) -> void:
+	# the band over the brow: it follows the forehead, then the side of the head to behind the ears
+	var ring := func(y: float, out: float, flat: float) -> PackedVector3Array:
+		var row := PackedVector3Array()
+		var o := Face.outline(y)
+		for i in n * 2 + 1:
+			var a := TAU * i / (n * 2.0)
+			var x := cos(a) * (o + out)
+			var z := 0.0
+			if sin(a) < 0.0:      # the front: the forehead's own curve, drawn a little toward a plain ellipse
+				z = lerpf(maxf(Face.z(cos(a) * o * 0.995, y), 0.0) * 1.40, -sin(a) * 0.70, flat) + out
+			else:
+				z = -sin(a) * (1.36 + out)
+			row.append(Vector3(x, y, z) * hw)
+		return row
+	var band := func(rows: Array) -> void:      # [y, out, flat]
+		var r: Array = []
+		for q: Array in rows:
+			r.append(ring.call(q[0], q[1], q[2]))
+		p.sheet(key, r, true, 1.0)
+	match kind:
+		0:
+			band.call([[0.66, 0.0, 0.0], [0.67, 0.07, 0.0], [0.84, 0.085, 0.1], [0.85, 0.02, 0.1]])
+			band.call([[0.83, 0.02, 0.1], [0.86, 0.045, 0.2], [1.02, 0.10, 0.5], [1.03, 0.0, 0.6]])
+			for q: Array in [[0.90, 0.99, 1.32], [0.68, 1.32, 1.66], [0.44, 1.66, 2.10]]:
+				p.prism(key, Kit.cruci(float(q[0]) * hw, float(q[0]) * hw * 1.04, 3, 0.10 * hw, Vector2(0, -0.32 * hw)), float(q[1]) * hw, float(q[2]) * hw, {"bot": true})
+			# the cloth behind, in pleats, from the band out to the shoulders
+			for s: float in [-1.0, 1.0]:
+				var rows: Array = []
+				for q: Array in [[0.98, 0.72, -0.10], [0.60, 0.92, -0.16], [0.10, 1.09, -0.28], [-0.55, 1.24, -0.34], [-1.20, 1.33, -0.30], [-1.80, 1.36, -0.16], [-2.12, 1.33, 0.02]]:
+					var row := PackedVector3Array()
+					for i in 17:
+						var t := i / 16.0
+						var out := float(q[1]) * (1.0 - 0.10 * t) + 0.018 * (1.0 if i % 2 == 0 else -1.0)
+						row.append(Vector3(s * lerpf(out, 0.62 * out, t * t) - s * 0.0, q[0], float(q[2]) + lerpf(0.10, -1.30, t) + 0.02 * (1.0 if i % 2 == 0 else -1.0)) * hw)
+					rows.append(row)
+				p.sheet(key, rows, false, -s, true)
+				var hem := PackedVector3Array()
+				for r: PackedVector3Array in rows:
+					hem.append(r[0])
+				p.tube(key, hem, 0.045 * hw, 5)
+		1:
+			band.call([[0.70, 0.0, 0.0], [0.71, 0.045, 0.0], [0.80, 0.05, 0.0], [0.81, 0.015, 0.05]])
+			var top: PackedVector3Array = ring.call(0.80, 0.022, 0.05)      # the cap over the skull: that ring drawn up to one point
+			var dome: Array = []
+			for q in 8:
+				var t := q / 7.0 * PI * 0.5
+				var row := PackedVector3Array()
+				for v: Vector3 in top:
+					row.append(Vector3(v.x * cos(t), v.y + 0.60 * hw * sin(t), lerpf(-0.36 * hw, v.z, cos(t))))
+				dome.append(row)
+			p.sheet(key, dome, true, 1.0)
+			var r2: Array = []
+			for y: float in [-0.35, 0.10, 0.50, 0.80]:      # the back of the cap, down to the nape
+				var row := PackedVector3Array()
+				for i in 13:
+					var a := lerpf(0.30, PI - 0.30, i / 12.0)
+					row.append(Vector3(cos(a) * (Face.outline(y) + 0.045), y, -sin(a) * 1.44 - 0.02) * hw)
+				r2.append(row)
+			p.sheet(key, r2, false, 1.0, true)
+		2:
+			var rows: Array = []
+			for q: Array in [[1.36, 0.26, 0.10, -0.60], [1.30, 0.52, 0.34, -0.86], [1.14, 0.80, 0.52, -1.18], [0.82, 1.00, 0.58, -1.42], [0.40, 1.08, 0.44, -1.54], [-0.10, 1.11, 0.24, -1.56], [-0.70, 1.13, 0.10, -1.46], [-1.30, 1.20, 0.10, -1.36], [-1.80, 1.42, 0.24, -1.34],
+					[-2.15, 1.62, 0.36, -1.36], [-2.60, 1.70, 0.38, -1.40]]:
+				var row := PackedVector3Array()
+				for i in 25:      # an open horseshoe, its two edges beside the face
+					var a := lerpf(-0.60, PI + 0.60, i / 24.0) if float(q[0]) < 1.0 else lerpf(-0.60 - 0.97 * smoothstep(1.0, 1.36, float(q[0])), PI + 0.60 + 0.97 * smoothstep(1.0, 1.36, float(q[0])), i / 24.0)
+					var z := -sin(a)
+					var f := 1.0 + 0.014 * sin(a * 17.0) * smoothstep(0.6, -0.6, float(q[0]))
+					row.append(Vector3(cos(a) * float(q[1]) * f, q[0], (float(q[2]) * z / 0.57 if z > 0.0 else -float(q[3]) * z) * f) * hw)
+				rows.append(row)
+			p.sheet(key, rows, false, -1.0, true)
+			for e: int in [0, 24]:
+				var hem := PackedVector3Array()
+				for r: PackedVector3Array in rows:
+					hem.append(r[e])
+				p.tube(key, hem, 0.05 * hw, 5)
+			band.call([[0.72, 0.0, 0.0], [0.73, 0.04, 0.0], [0.82, 0.04, 0.0], [0.83, 0.0, 0.0]])
+		3:
+			band.call([[0.66, 0.0, 0.0], [0.67, 0.06, 0.0], [0.80, 0.07, 0.1], [0.81, 0.02, 0.1]])
+			var rows: Array = []
+			for q: Array in [[0.80, 0.80, 0.70], [1.10, 0.80, 0.72], [1.60, 0.86, 0.80], [2.02, 0.94, 0.88]]:
+				var row := PackedVector3Array()
+				for i in 49:
+					var a := TAU * i / 48.0
+					var f := 1.0 - (0.035 if i % 2 == 0 else 0.0)
+					row.append(Vector3(cos(a) * float(q[1]) * f, q[0], -sin(a) * float(q[2]) * f * 1.12 - 0.30) * hw)
+				rows.append(row)
+			p.sheet(key, rows, true, 1.0)
+			p.prism(key, Kit.cruci(0.90 * hw, 0.92 * hw, 3, 0.12 * hw, Vector2(0, -0.30 * hw)), 2.00 * hw, 2.14 * hw, {"bot": true})
 
 
 ## a resident's figure cut in stone or cast (sn_person.gd's, every cloth and the face in one key): 1.8 m, facing +z
@@ -486,7 +625,12 @@ static func cape(k: Kit, key := "blkc", v := 0) -> String:
 	var nm := "cape_%s_%d" % [key, v]
 	if k.has_part(nm):
 		return nm
-	var p := k.part(nm, 60.0)
+	cape_on(k.part(nm, 60.0), key, v)
+	return nm
+
+
+## the same, drawn into a kit at hand (a shop's window)
+static func cape_on(p: Kit, key: String, v := 0) -> void:
 	var L := 1.33 + 0.08 * v
 	var top := 1.90
 	var rows: Array = []
@@ -494,14 +638,13 @@ static func cape(k: Kit, key := "blkc", v := 0) -> String:
 		var row := PackedVector3Array()
 		for i in 41:
 			var a := TAU * (i % 40) / 40.0
-			var f := 0.024 * float(q[3]) * sin(a * 9.0 + v * 1.7 + 0.7 * sin(2.0 * a + v))
-			row.append(Vector3(sin(a) * (float(q[2]) + f), top + float(q[0]) - 0.012 * float(q[3]) * absf(sin(3.0 * a)), cos(a) * (float(q[1]) + 0.4 * f)))
+			var f := 0.020 * float(q[3]) * (0.62 * sin(a * 7.0 + v * 1.7 + 0.7 * sin(2.0 * a + v)) + 0.45 * sin(a * 13.0 + v * 2.9))      # (one deep fold in front reads as two legs)
+			row.append(Vector3(sin(a) * (float(q[2]) + f), top + float(q[0]) - 0.004 * float(q[3]) * absf(sin(3.0 * a)), cos(a) * (float(q[1]) + 0.4 * f)))
 		rows.append(row)
 	p.sheet(key, rows, true, 1.0)
 	for s: float in [-1.0, 1.0]:      # the sleeves, hanging
 		p.tube(key, Kit.bend(PackedVector3Array([Vector3(0, top - 0.115, s * 0.190), Vector3(0.0, top - 0.20, s * 0.262), Vector3(0.012 * s, top - 0.78 - 0.03 * v, s * 0.288)]), 0.07, 3), [0.045, 0.054, 0.060, 0.064, 0.074, 0.086], 10)
 	p.tube("brass", PackedVector3Array([Vector3(0, 1.925, 0), Vector3(0, 2.045, 0), Vector3(0.022, 2.075, 0), Vector3(0.030, 2.055, 0)]), 0.0055, 5)
-	return nm
 
 
 static func curtain(p: Kit, key: String, w: float, h: float, folds := 5, amp := 0.07, seed := 1.0, from_hem := false) -> void:

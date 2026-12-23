@@ -120,7 +120,7 @@ func _flood() -> void:
 				return true
 		return false)
 	var lift := Kit.radial(Well.LIFT_A, 0.0, Well.LIFT_R)
-	rides = [["the trunk car", w("throat", Vector3(cos(deg_to_rad(-495.0)) * 16.4, 75.1, sin(deg_to_rad(-495.0)) * 16.4)), w("roll", Vector3(0, 0.1, 1.6))],
+	rides = [["the trunk car", w("throat", Vector3(cos(Throat.car()) * 16.4, 75.1, sin(Throat.car()) * 16.4)), w("roll", Vector3(0, 0.1, 1.6))],
 		["the Withdrawal", w("lastlight", Vector3(0, 0.1, -45.3)), w("quiet", Vector3(0, 0.1, 12.0))]]
 	for i in Well.STOPS.size():
 		if i != 2:
@@ -201,7 +201,10 @@ func _reach() -> void:
 				continue
 			many += 1
 			var p: Vector3 = (zones[id] as Node3D).transform * (u["p"] as Vector3)
-			if int(a.call("near", p - Vector3(0, 1.1, 0), float(u["reach"]) * 0.92, 1.9)) < 0:
+			var met := false
+			for f: RefCounted in [a] + fine:      # (a room behind a hidden door is on the fine grid only)
+				met = met or int(f.call("near", p - Vector3(0, 1.1, 0), float(u["reach"]) * 0.92, 1.9)) >= 0
+			if not met:
 				bad.append("%s \"%s\" at %s" % [id, u["prompt"], l(p)])
 	ok("every prompt (%d) is within reach of somewhere one can stand" % many, bad.is_empty(), _list(bad))
 	# edges and holes
@@ -237,6 +240,8 @@ func _strays() -> void:
 		var lim: Array = REACH.get(id, [3.0, 2.0, 0.6])
 		var where: Dictionary = (zones[id] as Node).get_meta("where")
 		for nm: String in where:
+			if nm.begins_with("far"):      # (the city beyond the forecourt)
+				continue
 			var out := 0
 			var one := Vector3.ZERO
 			for p: Vector3 in where[nm]:
@@ -368,9 +373,8 @@ func _ride(i: int, j: int) -> Array:
 
 func _route() -> void:
 	var th := func(a0: float, y: float, zz: float) -> Vector3: return Kit.radial(a0, y, 0.0) * Vector3(16.7, 0.0, zz)
-	var cl: Array = Throat.climb()
-	var past := func(i: int, deg: float) -> Vector3:      # so many degrees up from the start of landing i
-		return th.call(float(cl[i]["a1"]) - deg_to_rad(deg), cl[i]["y1"], 0.0)
+	var past := func(i: int, deg: float) -> Vector3:      # so many degrees up from the start of the i-th landing with a name
+		return th.call(float(Throat.gate(i)["a1"]) - deg_to_rad(deg), Throat.gate(i)["y1"], 0.0)
 	var has := func(f: String) -> Callable: return func() -> bool: return host.call("has", f)
 	var act := func(z: String) -> Callable: return func() -> bool: return str(host.get("active")) == z
 	var door := func(z: String, k: String) -> Dictionary: return (host.get("zones") as Dictionary)[z].get_meta(k)
@@ -399,18 +403,19 @@ func _route() -> void:
 		["line", "undercroft", Vector3(-5.9, -0.8, -70.0)], ["line", "undercroft", Vector3(-3.4, 0, -70.0)],
 		["use", "undercroft", "Touch the line in the wall", 0],
 		["name", "throat"],
+		["use", "throat", "Drink", 0], ["use", "throat", "Look at what is left here", 0],
 		["go", "throat", past.call(0, 4.0)], ["do", func() -> void: host.set("pitch", 0.0)], ["wait", 1.6],
 		["ok", "the Closed Eye stays shut to a face that looks at it", func() -> bool: return float(door.call("throat", "eye_door")["open"]) < 0.02],
 		["use", "throat", "Lower your eyes", 0], ["until", "... and opens to a bowed one", func() -> bool: return float(door.call("throat", "eye_door")["open"]) > 0.6, 8.0],
 		["go", "throat", past.call(0, 20.0)],
 		["go", "throat", past.call(1, 6.0)], ["use", "throat", "Take a mask", 0], ["ok", "one has a mask on", has.call("mask")],
-		["go", "throat", past.call(1, 33.0)],
-		["go", "throat", past.call(2, 9.0)], ["until", "the Visor reads one", has.call("read"), 9.0], ["go", "throat", past.call(2, 23.0)],
+		["go", "throat", past.call(1, 47.0)],
+		["go", "throat", past.call(2, 9.0)], ["until", "the Visor reads one", has.call("read"), 9.0], ["go", "throat", past.call(2, 23.0)], ["use", "throat", "Look at the mask", 0],
 		["use", "throat", "Call the trunk car", 0], ["until", "the trunk car comes up in the Roll", func() -> bool: return str(host.get("active")) == "roll" and not (host.get("_ride") as Dictionary).has("t"), 8.0],
 		["name", "roll"],
 		["use", "roll", "Read the open page", 0],
 		["name", "forum"],
-		["use", "well", "Take a bowl of tea", 0]]
+		["use", "well", "Look at the masks", 0], ["use", "well", "Read the water", 0], ["use", "well", "Take a bowl of tea", 0]]
 	steps.append_array(_ride(2, 3))
 	steps.append_array([
 		["name", "house"],
@@ -419,20 +424,23 @@ func _route() -> void:
 		["use", "suite_kept", "Look for your own", 0], ["use", "suite_kept", "Address the Heir", 0], ["use", "suite_kept", "Push the screen", 0], ["wait", 2.0],
 		["line", "suite_kept", Vector3(-2.1, 0, -15.5)], ["line", "suite_kept", Vector3(-2.1, 0, -18.4)],
 		["use", "suite_kept", "Look at the giant", 0], ["use", "suite_kept", "Look through the visor", 0], ["use", "suite_kept", "Read the letter", 0],
+		["use", "suite_kept", "Look at the robe", 0], ["use", "suite_kept", "Lay a hand on it", 0], ["wait", 1.0],
 		["use", "suite_kept", "Push the screen", 0], ["wait", 2.0], ["line", "suite_kept", Vector3(-2.1, 0, -17.5)], ["line", "suite_kept", Vector3(-2.1, 0, -14.6)],
 		["name", "held"],
 		["use", "suite_held", "Ring for the steward", 0], ["wait", 4.0], ["use", "suite_held", "Address the Heir", 0],
 		["line", "suite_held", Vector3(2.1, 0, -15.4)], ["line", "suite_held", Vector3(2.1, 0, -18.4)],
-		["use", "suite_held", "Look through the visor", 0], ["use", "suite_held", "Find where you are", 0],
+		["use", "suite_held", "Look through the keyhole", 0], ["use", "suite_held", "Look at the stand", 0], ["use", "suite_held", "Read the letter", 0],
 		["until", "the woken suite draws its screen shut behind one", func() -> bool: return float((((host.get("zones") as Dictionary)["suite_held"] as Node).get_meta("wake") as Dictionary)["t"]) > 29.0, 34.0],
 		["use", "suite_held", "Push the screen", 0], ["wait", 2.0], ["line", "suite_held", Vector3(2.1, 0, -17.5)], ["line", "suite_held", Vector3(2.1, 0, -14.6)],
 		["go", "house", Vector3(3.1, 0, -5.2)]])
 	steps.append(["name", "gallery"])
 	steps.append_array(_ride(3, 4))
 	steps.append_array([
-		["use", "gallery", "Read the plate", 0], ["use", "gallery", "Bow", 0],
+		["use", "gallery", "Look up", 0], ["use", "gallery", "Bow", 0], ["use", "gallery", "Read the plate", 0],
 		["name", "lastlight"],
-		["use", "lastlight", "Turn round", 0], ["use", "lastlight", "Wash your hands", 0], ["use", "lastlight", "Look at the stone", 0], ["use", "lastlight", "Lie down and close your eyes", 0],
+		["use", "lastlight", "Turn round", 0], ["use", "lastlight", "Take off your shoes", 0], ["use", "lastlight", "Wash your hands", 0], ["use", "lastlight", "Look for yourself", 0],
+		["ok", "the living's door has shut behind one", func() -> bool: return _open("lastlight", "Unrobe") < 0.05],
+		["use", "lastlight", "Look into the slot", 0], ["use", "lastlight", "Look at the stone", 0], ["use", "lastlight", "Lie down and close your eyes", 0],
 		["until", "one wakes in the Quiet", func() -> bool: return str(host.get("active")) == "quiet" and not (host.get("_ride") as Dictionary).has("t"), 20.0],
 		["name", "quiet"],
 		["use", "quiet", "Listen", 0], ["use", "quiet", "Find your own", 0], ["ok", "... and one's petition is there, unopened", func() -> bool: return host.call("has", "found_petition") or not host.call("has", "tally")],
@@ -443,10 +451,10 @@ func _route() -> void:
 	steps.append_array(_ride(5, 6))
 	steps.append_array([
 		["name", "roof"],
-		["use", "roof", "Turn the wheel", 0], ["use", "roof", "Read the table", 0], ["use", "roof", "Take a leaf of the tea", 0], ["use", "roof", "Look down", 0],
+		["use", "roof", "Turn the wheel", 0], ["use", "roof", "Read the table", 0], ["use", "roof", "Take a leaf of the tea", 0], ["use", "roof", "Look down", 0], ["use", "roof", "Let yourself be seen", 0],
 		["name", "down"]])
 	steps.append_array(_ride(6, 1))
-	steps.append_array([["use", "refuge", "Touch one of the hands", 0], ["use", "refuge", "Look at the one in the chair", 0]])
+	steps.append_array([["use", "refuge", "Touch one of the hands", 0], ["use", "refuge", "Look at the one in the chair", 0], ["use", "refuge", "Look up", 0]])
 	steps.append_array(_ride(1, 0))
 	steps.append(["go", "well", _far(75.0)])
 	at = 0

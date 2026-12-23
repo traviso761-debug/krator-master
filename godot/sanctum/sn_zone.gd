@@ -105,6 +105,9 @@ func omni(p: Vector3, col: Color, e: float, r: float, o := {}) -> OmniLight3D:
 	return l
 
 
+## (`att` 0: a lamp far away that stands for the sun. Its shadow map keeps 16 bits, from 0.005 x range out to the range: at 160 m of a
+## range of 240 one step of depth is 0.33 m, and the light ends on the wall along a ruled line. So the range of such a lamp is made
+## fifteen times its distance (a step of 3 cm), and what the shorter range took off its strength is taken off by hand)
 func spot(p: Vector3, to: Vector3, col: Color, e: float, r: float, ang: float, o := {}) -> SpotLight3D:
 	var l := SpotLight3D.new()
 	l.spot_range = r
@@ -313,6 +316,44 @@ func bronze(p_name: String, xform: Transform3D, w: float, h: float, o := {}) -> 
 		q.pop(), o)
 
 
+## two leaves on hinges that nobody has quite shut: they stand at their `rest` angles [left, right] and swing away (to the frame's -z) for
+## whoever comes, the visitor or a resident. They stop nobody. o: key, near, rest, full, speed, sound
+func swing(p_name: String, xform: Transform3D, w: float, h: float, o := {}) -> Dictionary:
+	var P := preload("res://sanctum/sn_parts.gd")
+	var rest: Array = o.get("rest", [0.0, 0.0])
+	var hinge: Array = []
+	var leaf: Array = []
+	for s in 2:
+		var q := Kit.new()
+		P.leaf(q, w * 0.5 - 0.004, h, o.get("key", "brz"), s == 1)
+		hinge.append(xform * Transform3D(Basis.IDENTITY, Vector3((s - 0.5) * w, 0, 0)))
+		leaf.append(mover("%s%s" % [p_name, "LR"[s]], q, hinge[s]))
+	var d := {"name": p_name, "open": -1.0, "held": 0.0, "look": 0.0, "folk": false}
+	var set_at := func(e: float) -> void:
+		for s in 2:
+			(leaf[s] as Node3D).transform = (hinge[s] as Transform3D) * Transform3D(Basis(Vector3.UP, (1.0 - 2.0 * s) * lerpf(float(rest[s]), float(o.get("full", 1.5)), e)), Vector3.ZERO)
+	set_at.call(0.0)
+	tick(func(dt: float) -> void:
+		var lp: Vector3 = (transform * xform).affine_inverse() * (host.call("eye_feet") as Vector3)
+		var near: float = o.get("near", 2.4)
+		d["look"] = float(d["look"]) - dt
+		if float(d["look"]) <= 0.0:
+			d["look"] = 0.2
+			d["folk"] = host.call("someone_near", transform * xform, w * 0.5 + 0.5, near)
+		if d["folk"] or absf(lp.x) < w * 0.5 + 0.8 and absf(lp.z) < near and absf(lp.y) < 3.0:
+			d["held"] = 0.9
+		d["held"] = maxf(0.0, float(d["held"]) - dt)
+		var was: float = maxf(0.0, d["open"])
+		var now := move_toward(was, 1.0 if float(d["held"]) > 0.0 else 0.0, dt * float(o.get("speed", 1.1)))
+		if now == float(d["open"]):
+			return
+		if was == 0.0 and now > 0.0:
+			host.call("sound", "door", transform * xform.origin, o.get("sound", 0.6))
+		d["open"] = now
+		set_at.call(now * now * (3.0 - 2.0 * now)))
+	return d
+
+
 func dust(c: Vector3, s: Vector3, n: int, col := Color(1.0, 0.92, 0.8), size := 0.012) -> GPUParticles3D:
 	var g := GPUParticles3D.new()
 	g.name = "Dust"
@@ -343,14 +384,17 @@ func dust(c: Vector3, s: Vector3, n: int, col := Color(1.0, 0.92, 0.8), size := 
 	pm.color_ramp = cr
 	g.process_material = pm
 	var q := QuadMesh.new()
-	q.size = Vector2(size, size)
+	q.size = Vector2(size, size) * 1.35
 	var sm := StandardMaterial3D.new()
 	sm.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
 	sm.billboard_keep_scale = true
 	sm.shading_mode = BaseMaterial3D.SHADING_MODE_PER_VERTEX
 	sm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	sm.vertex_color_use_as_albedo = true
-	sm.albedo_color = Color(col.r, col.g, col.b, 0.55)
+	sm.albedo_color = Color(col.r * 0.8, col.g * 0.8, col.b * 0.8, 0.24)      # (a mote is a softness in the light, not a spark)
+	sm.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA
+	sm.distance_fade_min_distance = 0.7
+	sm.distance_fade_max_distance = 2.4
 	var rt := GradientTexture2D.new()
 	rt.fill = GradientTexture2D.FILL_RADIAL
 	rt.fill_from = Vector2(0.5, 0.5)
@@ -360,6 +404,7 @@ func dust(c: Vector3, s: Vector3, n: int, col := Color(1.0, 0.92, 0.8), size := 
 	var g2 := Gradient.new()
 	g2.set_color(0, Color(1, 1, 1, 1))
 	g2.set_color(1, Color(1, 1, 1, 0))
+	g2.add_point(0.45, Color(1, 1, 1, 0.34))
 	rt.gradient = g2
 	sm.albedo_texture = rt
 	q.material = sm

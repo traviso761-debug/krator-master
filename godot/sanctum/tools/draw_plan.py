@@ -37,8 +37,8 @@ TALL = {"well": {"y": (70, 352), "w": 42, "k": 1.2}, "throat": {"y": (-2, 92), "
 PLANS = {"throat": {"z": (21, -21), "w": 21, "cut": 31.0, "k": 1.8, "deep": 14}}
 
 ROUTE = ["gate.fore", "gate.passage", "gate.atrium", "pet.portal", "pet.hall", "pet.near", "reg.hall", "reg.gate", "und.hall", "und.cut", "thr.shaft", "roll.lobby", "roll.hall",
-         "well.arcade", "hou.solar", "suite_kept.ante", "suite_kept.aud", "suite_kept.heads", "suite_kept.visor", "suite_kept.lib", "gal.run", "fun.last", "fun.unrobe",
-         "fun.carve", "fun.withdraw", "qui.car", "qui.bed", "qui.mask", "qui.way", "roof.garden", "roof.way"]
+         "well.arcade", "hou.solar", "suite_kept.ante", "suite_kept.aud", "suite_kept.heads", "suite_kept.visor", "suite_kept.lib", "gal.run", "gal.round", "gal.far", "fun.last", "fun.t1", "fun.unrobe", "fun.t2",
+         "fun.carve", "fun.t3", "fun.withdraw", "qui.car", "qui.bed", "qui.mask", "qui.way", "roof.garden", "roof.way"]
 NUM = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV", "XV"]
 ORDER = ["gate", "petitions", "register", "undercroft", "throat", "roll", "well", "refuge", "house", "suite_kept", "gallery", "lastlight", "quiet", "roof"]
 CREAM, GOLD, DIM = (232, 222, 200), (212, 170, 96), (150, 142, 126)
@@ -260,7 +260,7 @@ def route(plan, out):
         pts.append((a + ln, y))
     for r, a, ln, lift in boxes:      # (the names over all the rooms: one drawn with its own room went under the next)
         y, h = r["y"], min(r["h"], 60)
-        if ln > 14 or r["id"] in ("fun.unrobe", "fun.carve"):
+        if ln > 14 or r["id"] in ("fun.unrobe", "fun.carve", "gal.round"):
             t = Image.new("L", (520 * S, 20 * S), 0)
             ImageDraw.Draw(t).text((0, 0), r["name"], font=font(13 * S), fill=255)
             t = t.crop(t.getbbox() or (0, 0, 1, 1)).rotate(52, expand=True)

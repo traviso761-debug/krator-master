@@ -16,6 +16,9 @@ uniform int figure = 0;                 // 1: the giant on the screen
 uniform float fig_h = 15.0;
 uniform float talk = 0.0;
 uniform float skin = 0.42;              // how much of its own colour the room's light picks out on it (little: the shadow stays dark)
+uniform float front = 0.0;              // 1: the side the lamp is on. The same shadow there, thrown on the stone's face and not seen through it
+uniform float nod = 0.0;                // how far the doll before the lamp bows toward the stone, in radians ...
+uniform float mag = 3.25;               // ... and its height over its distance from the lamp: a bow of a hand's breadth takes metres off the giant
 
 float box(vec2 p, vec2 b, float r) { vec2 d = abs(p) - b + r; return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0) - r; }
 float ell(vec2 p, vec2 r) { float k = length(p / r); return (k - 1.0) * min(r.x, r.y); }
@@ -63,18 +66,25 @@ void fragment() {
 	pool *= pool;
 	float br = 1.0 + 0.035 * sin(TIME * 1.7) + 0.02 * sin(TIME * 4.3 + 1.0);
 	float lit = dark + lamp.w * pool * br;
+	float shade = 1.0;
 	if (figure == 1) {
 		vec2 q = p / fig_h;
 		q.x -= (sin(TIME * 0.31) * 0.006 + sin(TIME * 0.83) * 0.002) * smoothstep(0.1, 0.9, q.y);
 		q.y -= (sin(TIME * 0.9) * 0.0016 + talk * sin(TIME * 7.0) * 0.004) * smoothstep(0.3, 0.8, q.y);
+		if (nod > 0.0) {      // (the shadow of a figure that leans away from the lamp, worked back to the figure)
+			float y = q.y / max(0.2, cos(nod) - q.y * mag * sin(nod));
+			q = vec2(q.x * (1.0 + y * mag * sin(nod)), y);
+		}
 		float s = giant(q);
 		float pen = mix(0.006, 0.02, clamp(q.y, 0.0, 1.0));
-		lit *= mix(0.03, 1.0, smoothstep(-pen, pen, s));
+		s = smoothstep(-pen, pen, s);
+		lit *= mix(0.03, 1.0, s);
+		shade = mix(1.0, mix(0.10, 1.0, s), front);
 	}
 	vec2 e = min(fract(g), 1.0 - fract(g)) * slab;
 	float w = fwidth(p.x) + fwidth(p.y) + 1e-5;
 	float seam = (1.0 - smoothstep(0.012, 0.012 + w, min(e.x, e.y))) * clamp(0.03 / w, 0.0, 1.0);
-	ALBEDO = t * skin * (1.0 - seam * 0.7);
+	ALBEDO = t * skin * shade * (1.0 - seam * 0.7);
 	EMISSION = through * glow * lit * energy * (1.0 - seam * 0.85);
 	ROUGHNESS = clamp(texture(rgh, uv).r * 0.5, 0.08, 0.6);
 	SPECULAR = 0.5;

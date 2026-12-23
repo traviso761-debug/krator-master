@@ -171,6 +171,7 @@ func _run() -> void:
 	# ------------------------------------------------------------------ a day and a night
 	var crossed := {}
 	var hungry0 := int(mt["hungry"])
+	var hungry_from := float(sim.get("clock_min"))
 	var bed_off := -1
 	for q in 30 * 4:
 		sim.call("step_minutes", 15.0)
@@ -183,7 +184,12 @@ func _run() -> void:
 				crossed[c["id"]] = p
 	ok("at two in the morning every sleeper is in his bed", bed_off == 0, str(bed_off))
 	ok("nobody of one people is ever on the other's side", crossed.is_empty(), str(crossed).left(200))
-	ok("nobody goes hungry", int(mt["hungry"]) == hungry0, str(int(mt["hungry"]) - hungry0))
+	var who := PackedStringArray()
+	for c: Dictionary in cits:
+		if float(c.get("went_hungry", -1.0)) > hungry_from and who.size() < 4:
+			var hh: Dictionary = (sim.get("households") as Array)[int(((sim.get("places") as Dictionary)[str(c["home"])] as Dictionary)["hh"])]
+			who.append("%s (%s) at %.2f h, his %s holds %s" % [c["id"], c["role"], fposmod(float(c["went_hungry"]) / 60.0, 24.0), c["home"], hh["pantry"]])
+	ok("nobody goes hungry", int(mt["hungry"]) == hungry0, "%d: %s" % [int(mt["hungry"]) - hungry0, "; ".join(who)])
 	var rep: Dictionary = sim.call("get_ledger_report")
 	ok("the books close: goods", float(rep["max_abs_residual"]) < 1e-4, str(rep["max_abs_residual"]))
 	ok("the books close: money", absf(float(rep["money_residual"])) < 1e-4, str(rep["money_residual"]))

@@ -12,18 +12,26 @@ const Kit := preload("res://sanctum/sn_kit.gd")
 const Parts := preload("res://sanctum/sn_parts.gd")
 const Plan := preload("res://sanctum/sn_plan.gd")
 const Servant := preload("res://sanctum/sn_servant.gd")
+const Face := preload("res://sanctum/sn_face.gd")
 
 const HX := 5.0
 const TW := 1.4                    # the outer wall
 const SCREEN := -16.5
+const GIANT_Z := -19.3           # the chair of state behind it, and the robe in that, from its feet to its crown
+const GIANT_H := 2.17
 const VC := Vector2(0, -41.6)      # the visor room's middle
 ## the lancets: [z, w, y, h, steps in the head, rise]
 const LANCETS := [[-3.75, 1.3, 1.0, 6.4, 3, 1.3], [-10.9, 1.3, 0.9, 10.8, 4, 2.0], [-13.9, 1.3, 0.9, 10.8, 4, 2.0], [-19.1, 1.3, 0.9, 10.8, 4, 2.0], [-22.1, 1.3, 0.9, 10.8, 4, 2.0],
 	[-49.55, 1.3, 1.0, 6.4, 3, 1.3], [-52.75, 1.3, 1.0, 6.4, 3, 1.3], [-55.95, 1.3, 1.0, 6.4, 3, 1.3]]
 const AUD_EAVE := 12.3
 const BED := [-8.7, -17.0, -13.0, -24.5]
+const JIB := -16.09                # the panel in the wall at the bed's head that is a door
+const CHAIR := -20.6               # the one chair of the held suite's bedchamber, and how high its seat is
+const SEAT := 0.56
+const AJAR := 0.20                 # how far the panel stands open (a turn, in radians), and the lamp in the room behind it
+const LAMP := Vector3(-15.42, 1.93, -10.42)
 
-const KEYS := ["pnl", "silk", "silk.w", "musl.day", "g.court", "night", "gold.star", "pile", "f.board", "l.tea", "bark", "cream", "ash", "blk", "ony", "alab", "neph", "obs", "carve", "plas", "brz", "brzb", "brass", "gilt", "iron", "anc", "ancd", "cal", "cel", "mask", "wood", "musl", "velv", "blkc", "dam", "rug", "parch",
+const KEYS := ["pnl", "silk", "silk.w", "musl.day", "g.court", "night", "gold.star", "pile", "f.board", "l.tea", "bark", "cream", "ash", "blk", "ony", "alab", "neph", "obs", "carve", "plas", "brz", "brzb", "brass", "gilt", "iron", "anc", "ancd", "cal", "cel", "mask", "wood", "musl", "velv", "velv.dust", "felt", "blkc", "dam", "rug", "parch", "f.kept", "rib.0", "rib.1", "rib.2", "rib.3",
 	"f.black", "f.blkloz", "f.pale", "g.warm", "g.lamp", "g.dim", "g.off", "g.day", "g.cyan", "g.gold", "g.neph", "tube", "glass", "frost", "banner"]
 
 ## the held suite's lamps: one glass a room, so that a room can wake by itself
@@ -34,9 +42,10 @@ static func materials(mats: Object) -> void:
 	for q: Array in [["onyx.kept", 1, 2.5, 0.12], ["onyx.held", 1, 2.5, 0.12]]:
 		mats.call("add", q[0], {"s": "sn_onyx", "lib": "stone.onyx", "size": Vector2(7.0, 8.4), "slab": Vector2(1.4, 1.4), "tile": 3.0, "figure": q[1], "fig_h": 7.4, "energy": q[2], "dark": q[3], "skin": 0.10,
 			"lamp": Vector4(0.0, 2.6, 4.6, 1.0), "thick": 1.4, "gi": Color(0.6, 0.36, 0.14), "emit": Color(1.0, 0.58, 0.24), "e": 0.5, "lit": 1.0})
-	for q: Array in [["onyx.kback", 2.4], ["onyx.hback", 2.4]]:
-		mats.call("add", q[0], {"s": "sn_onyx", "lib": "stone.onyx", "size": Vector2(7.0, 8.4), "slab": Vector2(1.4, 1.4), "tile": 3.0, "energy": q[1], "dark": 0.05,
-			"lamp": Vector4(0.0, 1.5, 2.6, 1.0), "thick": 1.2, "gi": Color(0.6, 0.36, 0.14), "emit": Color(1.0, 0.58, 0.24), "e": 0.4, "lit": 1.0})
+	# ... and from the lamp's side, where the light lies on the stone's face: the same shadow
+	for q: Array in [["onyx.kback", 0.7], ["onyx.hback", 0.7]]:
+		mats.call("add", q[0], {"s": "sn_onyx", "lib": "stone.onyx", "size": Vector2(7.0, 8.4), "slab": Vector2(1.4, 1.4), "tile": 3.0, "figure": 1, "fig_h": 7.4, "front": 1.0, "skin": 0.90, "energy": q[1], "dark": 0.12,
+			"lamp": Vector4(0.0, 2.6, 4.6, 1.0), "thick": 1.4, "gi": Color(0.6, 0.36, 0.14), "emit": Color(1.0, 0.58, 0.24), "e": 0.4, "lit": 1.0})
 	for q: Array in [["alab.kept", 1.25], ["alab.held", 1.25]]:
 		mats.call("add", q[0], {"s": "sn_onyx", "lib": "stone.alabaster", "size": Vector2(3.4, 5.0), "slab": Vector2(0.85, 1.0), "tile": 2.0, "energy": q[1], "dark": 0.45,
 			"lamp": Vector4(0.0, 1.6, 3.2, 0.9), "glow": Vector3(1.0, 0.74, 0.44), "thick": 1.0, "gi": Color(0.7, 0.6, 0.45), "emit": Color(1.0, 0.72, 0.42), "e": 0.5, "lit": 1.0})
@@ -51,8 +60,14 @@ static func materials(mats: Object) -> void:
 	mats.call("add", "night", {"lib": "plaster", "tile": 2.4, "tint": "1d3346", "gain": 1.3, "sat": 0.0, "calm": 0.9, "nscale": 0.04, "rough_mul": 0.55, "macro_k": 0.1})
 	mats.call("add", "gold.star", {"lib": "metal.gilt.leaf", "tile": 0.5, "metal": 0.5, "gain": 1.5, "nscale": 0.1, "emit": Color(1.0, 0.8, 0.46), "e": 0.0})
 	mats.call("add", "f.board", {"s": "sn_floor", "lib": "wood.softwood", "tile": 1.5, "slab": Vector2(0.22, 2.4), "grain": 1.0, "vary": 0.14, "sat": 0.62, "calm": 0.45, "tint": "b0ada4", "rough_mul": 0.9, "rough_add": 0.04, "spec": 0.4,
-		"joint": 0.004, "joint_metal": 0.0, "joint_col": Vector3(0.03, 0.02, 0.012), "gi": Color(0.20, 0.15, 0.10)})
-	mats.call("add", "g.court", {"s": "sn_glow", "lib": "stone.alabaster", "glow": Vector3(0.86, 0.93, 1.0), "energy": 1.05, "tile": 2.2, "rim": 0.9, "lit": 1.0, "gi": Color(0.6, 0.65, 0.7), "emit": Color(0.86, 0.93, 1.0), "e": 0.5})
+		"joint": 0.004, "joint_metal": 0.0, "joint_col": Vector3(0.03, 0.02, 0.012), "gi": Color(0.17, 0.145, 0.115)})
+	# (where a rug has lain for a while the boards have kept their colour; and velvet that nobody has brushed for eleven years)
+	mats.call("add", "f.kept", {"s": "sn_floor", "lib": "wood.softwood", "tile": 1.5, "slab": Vector2(0.22, 2.4), "grain": 1.0, "vary": 0.14, "sat": 0.85, "calm": 0.45, "tint": "7d7363", "rough_mul": 0.62, "rough_add": 0.02, "spec": 0.5,
+		"joint": 0.004, "joint_metal": 0.0, "joint_col": Vector3(0.02, 0.014, 0.008), "gi": Color(0.12, 0.09, 0.06)})
+	mats.call("add", "velv.dust", {"lib": "cloth.velvet", "tile": 1.4, "tint": "8d978c", "gain": 1.25, "sat": 0.2, "rough_add": 0.25, "spec": 0.08, "macro_k": 0.2})
+	for q: Array in [["rib.0", "b59a66"], ["rib.1", "cbb584"], ["rib.2", "ded0ac"], ["rib.3", "f6f1e6"]]:      # silk, from eleven years old to new
+		mats.call("add", q[0], {"lib": "cloth.silk", "tile": 0.6, "tint": q[1], "gain": 1.5, "sat": 0.4, "nscale": 0.25, "rough_mul": 0.9, "spec": 0.3, "macro_k": 0.05})
+	mats.call("add", "g.court", {"s": "sn_glow", "lib": "stone.marble.ashlar", "glow": Vector3(0.88, 0.94, 1.0), "energy": 1.15, "tile": 2.4, "rim": 0.95, "fall": Vector3(0.2, 4.6, 0.16), "lit": 1.0, "gi": Color(0.6, 0.65, 0.7), "emit": Color(0.86, 0.93, 1.0), "e": 0.5})
 	mats.call("add", "musl.day", {"s": "sn_glow", "lib": "cloth.cotton.muslin", "glow": Vector3(0.90, 0.95, 1.0), "energy": 0.52, "tile": 1.4, "rim": 0.22, "lit": 1.0, "gi": Color(0.7, 0.72, 0.74), "emit": Color(0.9, 0.95, 1.0), "e": 0.3})
 	for g: String in GL:
 		mats.call("add", g, {"s": "sn_glow", "lib": "stone.alabaster", "glow": Vector3(1.0, 0.62, 0.30), "energy": 2.6, "tile": 0.9, "lit": 1.0})
@@ -68,15 +83,19 @@ static func build(z: Node3D) -> void:
 	sp.merge({"sky": true, "sun": true, "sun_out": true, "skyc": 0.0, "ambc": Color(0.62, 0.75, 1.0), "ambe": 0.10 if held else 0.05, "haze": 0.0, "fog": 3.4}, true)
 	z.set("spec", sp)
 	# (in the room with the light court the eye opens; and in the antechamber, which is dark wood to twice a man's height)
-	z.set_meta("airs", [{"box": AABB(Vector3(-17.1 if m > 0.0 else 8.5, -0.5, -24.6), Vector3(8.6, 6.0, 11.8)), "exp": 1.30, "fog": 3.0, "gif": 0.12},
-		{"box": AABB(Vector3(-5.2, -0.5, -7.4), Vector3(10.4, 10.0, 7.6)), "exp": 1.42, "fog": 1.8, "gif": 0.08}])
-	k.sol_box(-17.8 if m > 0.0 else -6.5, -0.8, -59.2, 6.5 if m > 0.0 else 17.8, 0.0, 0.6)
+	z.set_meta("airs", ([] if held else [{"box": AABB(Vector3(-17.2, -0.5, -12.5), Vector3(2.7, 3.4, 3.4)), "exp": 1.0, "fog": 1.2, "gif": 0.04}]) + [{"box": AABB(Vector3(-17.1 if m > 0.0 else 8.5, -0.5, -24.6), Vector3(8.6, 6.0, 11.8)), "exp": 1.30, "fog": 3.0, "gif": 0.12},
+		{"box": AABB(Vector3(-5.2, -0.5, -7.4), Vector3(10.4, 10.0, 7.6)), "exp": 1.42, "fog": 1.8, "gif": 0.08},
+		{"box": AABB(Vector3(-5.2, -0.5, -24.8), Vector3(10.4, 16.0, 8.1)), "exp": 1.08, "fog": 1.2, "gif": 0.08}])      # (and behind the screen, where the lit stone is a hand's breadth from one's face, the air is thin: in the public half's it was one brown glow)
+	k.sol_box(-17.8 if m > 0.0 else -6.5, -0.8, -25.1 if held else -59.2, 6.5 if m > 0.0 else 17.8, 0.0, 0.6)
 	_ante(c)
 	_audience(c)
 	_screen(c)
-	_heads(c)
-	_visor(c)
-	_library(c)
+	if held:
+		_tied(c)
+	else:
+		_heads(c)
+		_visor(c)
+		_library(c)
 	_bed(c)
 	_passage(c)
 	_lancets(c)
@@ -187,12 +206,16 @@ static func _ante(c: Dictionary) -> void:
 	k.wall("wood", Vector2(-HX, 0), Vector2(HX, 0), 0.36, 0.0, 9.0, [door], o.merged({"at": Vector2(0, -4)}))
 	k.wall("wood", Vector2(-HX, -7.5), Vector2(HX, -7.5), 0.5, 0.0, 9.0, [door], o.merged({"at": Vector2(0, -4)}))
 	_wall(c, "wood", HX, 0.0, -7.5, TW, 0.0, 9.0, [_op(LANCETS[0], 0.0)], {"orders": 2, "od": 0.14, "os": 0.18, "revkey": "cream", "sillkey": "cal"})
-	_wall(c, "wood", -HX, 0.0, -7.5, 1.3, 0.0, 9.0, [{"s": 1.25, "w": 1.0, "y": 0.0, "h": 2.3, "nosill": true}, {"s": 3.95, "w": 3.5, "y": 1.15, "h": 2.75, "head": "step", "n": 2, "rise": 0.4, "fill": "velv", "fill_d": 0.30, "metres": true, "shut": true},
+	_wall(c, "wood", -HX, 0.0, -7.5, 1.3, 0.0, 9.0, [{"s": 1.25, "w": 1.0, "y": 0.0, "h": 2.3, "nosill": true}, {"s": 3.95, "w": 3.5, "y": 1.15, "h": 2.75, "head": "step", "n": 2, "rise": 0.4, "fill": "velv.dust" if c["held"] else "velv", "fill_d": 0.30, "metres": true, "shut": true},
 		{"s": 6.72, "w": 1.15, "y": 0.0, "h": 2.75, "head": "step", "n": 3, "rise": 0.45, "fill": "obs", "fill_d": 1.05, "metres": true, "nosill": true}], {"orders": 1, "od": 0.05, "os": 0.10, "revkey": "gilt", "sillkey": "brz"})
 	k.quad("f.black", Vector3(-m * 6.1, 0.004, -7.3), Vector3(-m * 5.0, 0.004, -7.3), Vector3(-m * 5.0, 0.004, -6.1), Vector3(-m * 6.1, 0.004, -6.1), Vector3.UP)
-	# twenty-four pegs, twenty-three of the same face
+	# twenty-four pegs, twenty-three of the same face. In the held suite there is not one: they have gone out to look for whoever it is
+	# the face of, and in the dust on the velvet each has left the shape of it
 	for r in 3:
 		for q in 8:
+			if c["held"]:
+				k.put(_peg(k), _at(c, -HX - 0.297, 1.62 + 0.80 * r, -2.36 - 0.455 * q, 1.0))
+				continue
 			if r == 1 and q == 5:
 				k.put(Parts.mask(k, "obs"), _at(c, -HX - 0.285, 1.62 + 0.80 * r, -2.36 - 0.455 * q, 1.0) * Transform3D(Basis.from_scale(Vector3(0.16, 0.12, 0.3)), Vector3.ZERO))
 				continue
@@ -255,6 +278,24 @@ static func _ante(c: Dictionary) -> void:
 	z.call("bronze", "AudienceDoor", k.at(Vector3(0, 0, -8.0)), 2.4, 4.4, _leaves(c, -8.0))
 
 
+static func _peg(k: Kit) -> String:
+	if k.has_part("peg_bare"):
+		return "peg_bare"
+	var p := k.part("peg_bare", 30.0)
+	var pts := PackedVector3Array()
+	for i in 21:
+		var y := lerpf(-1.295, 1.255, i / 20.0)
+		pts.append(Vector3(Face.outline(y) * 0.125, y * 0.125, 0.0))
+	for i in 21:
+		var y := lerpf(1.255, -1.295, i / 20.0)
+		pts.append(Vector3(-Face.outline(y) * 0.125, y * 0.125, 0.0))
+	p.face("velv", pts, Vector3.BACK)
+	p.lathe_z("brass", Vector3(0, 0.045, 0.001), 0.020, 0.008, 14)
+	p.tube("brass", PackedVector3Array([Vector3(0, 0.045, 0.004), Vector3(0, 0.050, 0.075)]), 0.0065, 8)
+	p.ball("brass", Vector3(0, 0.051, 0.080), 0.012, 10)
+	return "peg_bare"
+
+
 ## a door between two rooms: it opens to whoever comes, a little later in the suite that has forgotten how
 static func _leaves(c: Dictionary, _z: float) -> Dictionary:
 	if not c["held"]:
@@ -264,6 +305,7 @@ static func _leaves(c: Dictionary, _z: float) -> Dictionary:
 
 # ------------------------------------------------------------------ 2. the audience room
 static func _audience(c: Dictionary) -> void:
+	var held: bool = c["held"]
 	var k: Kit = c["k"]
 	var m: float = c["m"]
 	var z: Node3D = c["z"]
@@ -324,13 +366,21 @@ static func _audience(c: Dictionary) -> void:
 	k.bx("rug", -1.0, 0.0, -14.9, 1.0, 0.018, -9.0, 0.0, "b")
 	k.bx("dam", -0.48, 0.018, -13.55, 0.48, 0.14, -12.95, 0.05, "b")
 	_piece(c, "eternian_court_petition_stand", Vector3(0, 0, -15.0), 0.0, Vector3(0.9, 1.11, 0.88))
-	# the Heir's side
-	k.bx("rug", -1.75, 0.0, -21.6, 1.75, 0.018, -17.9, 0.0, "b")
-	_piece(c, "et_court_censorate_chair", Vector3(0, 0.018, -19.3), PI, Vector3(0.76, 1.34, 0.69), true, 1.12)
+	# the Heir's side: a chair of state on its step, and in it a robe. Nobody is in the robe. The lamp that makes a giant of it stands on
+	# the floor behind (three and four tenths times as far from the stone as it is from the chair)
+	k.bx("rug", -1.75, 0.0, -20.3, 1.75, 0.018, -17.5, 0.0, "b")
+	k.sb("blk", -0.92, 0.0, GIANT_Z - 0.52, 0.92, 0.065, GIANT_Z + 0.62, 0.012, "b")
+	k.sb("brz", -0.82, 0.065, GIANT_Z - 0.44, 0.82, 0.13, GIANT_Z + 0.50, 0.010, "b")
+	k.sol_box(-0.72, 0.13, GIANT_Z - 0.38, 0.72, 2.2, GIANT_Z + 0.40)
+	var g := Kit.new()
+	Parts.giant(g, GIANT_H, {"cloth": "velv" if held else "dam", "sash": "silk.w"})
+	z.call("mover", "Robe", g, k.at(Vector3(0, 0.13, GIANT_Z)))
+	if held:
+		_sheet(c, Vector3(0, 0.13, GIANT_Z), 0.0, Vector3(1.36, 2.22, 0.80))
 	_piece(c, "et_court_talking_head_niche", Vector3(3.0, 0, -24.02), 0.0, Vector3(1.22, 2.36, 0.54))
 	_piece(c, "et_court_anker_horologium", Vector3(-3.0, 0, -24.02), 0.0, Vector3(1.16, 2.28, 0.57))
 	# a small table at the chair's hand: the tea is for one
-	k.push(k.at(Vector3(m * 0.95, 0, -19.4)))
+	k.push(k.at(Vector3(m * 1.42, 0, -19.5)))
 	k.prism("blk", Plan.hexagon(0.27), 0.018, 0.06)
 	k.prism("brz", Kit.cruci(0.05, 0.05, 2, 0.014), 0.06, 0.56, {"top": false})
 	k.prism("wood", Plan.hexagon(0.33), 0.56, 0.60, {"bot": true})
@@ -340,8 +390,53 @@ static func _audience(c: Dictionary) -> void:
 	k.sol_cyl(Vector3.ZERO, 0.3, 0.6)
 	k.pop()
 	if c["held"]:
-		_sheet(c, Vector3(m * 0.95, 0, -19.4), 0.0, Vector3(0.66, 0.68, 0.66))
-	z.call("bronze", "HeadsDoor", k.at(Vector3(0, 0, -25.0)), 2.4, 4.4, _leaves(c, -25.0))
+		_sheet(c, Vector3(m * 1.42, 0, -19.5), 0.0, Vector3(0.66, 0.68, 0.66))
+	if not held:
+		z.call("bronze", "HeadsDoor", k.at(Vector3(0, 0, -25.0)), 2.4, 4.4, _leaves(c, -25.0))
+
+
+## THE WAY ON, IN THE HELD SUITE: tied shut. A ribbon of silk through the two handles for every year, the first of them gone the colour of
+## tea, the last one white; and under the door, and in the lock, light
+static func _tied(c: Dictionary) -> void:
+	var k: Kit = c["k"]
+	var zz := -25.0
+	for s: float in [-1.0, 1.0]:
+		k.push(k.at(Vector3(s * 1.2, 0.016, zz)))
+		Parts.leaf(k, 1.197, 4.38, "brz", s > 0.0)
+		k.pop()
+	k.sol_box(-1.25, 0.0, zz - 0.07, 1.25, 4.4, zz + 0.07)
+	k.bx("g.lamp", -1.19, 0.002, zz - 0.02, 1.19, 0.013, zz + 0.01, 0.0, "tb")
+	# the lock
+	k.bx("brass", 0.135, 0.98, zz + 0.06, 0.225, 1.20, zz + 0.066, 0.002, "n")
+	k.lathe_z("g.lamp", Vector3(0.18, 1.105, zz + 0.0665), 0.0085, 0.0006, 14)
+	k.bx("g.lamp", 0.1765, 1.066, zz + 0.0665, 0.1835, 1.10, zz + 0.0672, 0.0, "n")
+	var g := RandomNumberGenerator.new()
+	g.seed = 4015
+	for j in 11:
+		var key: String = ["rib.0", "rib.0", "rib.0", "rib.1", "rib.1", "rib.1", "rib.2", "rib.2", "rib.2", "rib.2", "rib.3"][j]
+		var y := 1.44 + 0.066 * j
+		var zf := zz + 0.137 + 0.003 * (j % 2)
+		k.bx(key, -0.098, y - 0.014, zf - 0.0015, 0.098, y + 0.014, zf + 0.0015, 0.0, "")
+		for s: float in [-1.0, 1.0]:
+			k.bx(key, minf(s * 0.095, s * 0.098), y - 0.014, zz + 0.055, maxf(s * 0.095, s * 0.098), y + 0.014, zf, 0.0, "tbn")
+		var kx := g.randf_range(-0.035, 0.035)
+		k.ball(key, Vector3(kx, y, zf + 0.008), 0.017, 10, 0.75)
+		for s: float in [-1.0, 1.0]:      # its two ends
+			var L := g.randf_range(0.50, 0.92)
+			var lean := s * g.randf_range(0.03, 0.10)
+			var ph := g.randf() * TAU
+			var rows: Array = []
+			for i in 13:
+				var t := i / 12.0
+				var tw := (0.35 + 0.65 * t) * sin(ph + t * 4.2)
+				var w := 0.0145
+				var at := Vector3(kx + lean * (1.0 - pow(1.0 - t, 2.0)) + 0.010 * sin(ph + t * 7.0), y - L * t + (0.012 if t == 0.0 else 0.0), zf + 0.014 + 0.018 * sin(PI * minf(t * 3.0, 1.0)) + 0.003 * j * 0.4 + 0.008 * sin(ph * 2.0 + t * 5.0))
+				var side := Vector3(cos(tw), 0.0, sin(tw)) * w
+				var cut := 0.016 if i == 12 else 0.0       # (cut on the slant)
+				rows.append(PackedVector3Array([at - side + Vector3(0, cut, 0), at + side]))
+			k.sheet(key, rows, false, -1.0, true)
+		# a disc of black glass over the knot, pressed with a face too small to see
+		k.lathe_z("obs", Vector3(kx, y, zf + 0.020), 0.0135, 0.004, 14)
 
 
 # ------------------------------------------------------------------ the screen: five leaves of onyx on pivots
@@ -411,23 +506,21 @@ static func _screen(c: Dictionary) -> void:
 			push["on"] = true
 			host.call("sound", "door", (z as Node3D).transform * Vector3(gx, 1.5, SCREEN), 0.8)
 		return true, {"sub": "It is on pivots. Nobody has been told that they may not", "reach": 2.3, "until": func() -> bool: return bool(push["on"]) or float(c["turn"][pair[0]]) > 0.8})
-	# what throws the giant: a lamp on a pole, and in front of it a mask on another
-	for q: Array in [[-17.15, 1.36], [-17.95, 1.42]]:
-		k.push(k.at(Vector3(0, 0, q[0])))
-		k.prism("blk", Plan.hexagon(0.17), 0.0, 0.05)
-		k.prism("brz", Kit.cruci(0.022, 0.022, 2, 0.006), 0.05, q[1], {"top": true})
-		k.pop()
-	k.push(k.at(Vector3(0, 1.52, -17.17)))
-	Parts.face(k, "mask", 0.125, 0.13, 18, 26)
-	for q: Array in [[0.115, 0.13, 0.17], [0.085, 0.17, 0.215], [0.05, 0.215, 0.27]]:
-		k.bx("gilt", -float(q[0]), q[1], -0.03, float(q[0]), q[2], 0.03, 0.004)
+	# what throws the giant: a flame in a dish of brass, on the floor, with a leaf of brass behind it
+	k.push(k.at(Vector3(0, 0, GIANT_Z - 1.15)))
+	k.prism("blk", Plan.hexagon(0.24), 0.0, 0.03)
+	k.lathe("brass", PackedVector2Array([Vector2(0.0, 0.03), Vector2(0.06, 0.03), Vector2(0.10, 0.045), Vector2(0.145, 0.078), Vector2(0.138, 0.080), Vector2(0.09, 0.052), Vector2(0.0, 0.045)]), 28)
+	k.lathe("g.h1" if held else "g.lamp", PackedVector2Array([Vector2(0.0, 0.066), Vector2(0.013, 0.080), Vector2(0.015, 0.098), Vector2(0.008, 0.122), Vector2(0.0, 0.140)]), 12)
+	var leaf: Array = []
+	for j in 7:
+		var row := PackedVector3Array()
+		for i in 15:
+			var a := lerpf(-1.15, 1.15, i / 14.0)
+			row.append(Vector3(sin(a) * 0.20, 0.03 + 0.30 * j / 6.0 * (1.0 - 0.28 * a * a), -cos(a) * 0.20))
+		leaf.append(row)
+	k.sheet("gilt", leaf, false, 1.0, true)
 	k.pop()
-	k.push(k.at(Vector3(0, 1.42, -17.95)))
-	k.prism("brz", Plan.hexagon(0.075), 0.0, 0.02, {"bot": true})
-	k.ball("g.h1" if held else "g.lamp", Vector3(0, 0.115, 0), 0.085, 16)
-	k.lathe("brass", PackedVector2Array([Vector2(0.05, 0.195), Vector2(0.045, 0.215), Vector2(0.0, 0.23)]), 10)
-	k.pop()
-	k.sol_cyl(Vector3(0, 0, -17.55), 0.5, 1.6)
+	k.sol_cyl(Vector3(0, 0, GIANT_Z - 1.20), 0.26, 0.4)
 
 
 # ------------------------------------------------------------------ 3. the gallery of heads
@@ -690,8 +783,20 @@ static func _fall(k: Kit, key: String, q: Array, across: Vector3, folds: int, sd
 
 
 ## One axis: the bed under its crown at one end, the window of its own light court at the other. One comes in across it, by a door
-## that has a niche facing it, and in the niche is the only thing in the suite that is small
+## that has a niche facing it. In the kept suite the niche holds the only thing in it that is small; and in the wall beside the great
+## bed one panel of silk stands a hand's breadth open. In the held suite all of it has been taken away but a mattress and a chair
 static func _bed(c: Dictionary) -> void:
+	_chamber(c)
+	if c["held"]:
+		_bare(c)
+	else:
+		_made(c)
+		_cell(c)
+	_lobby(c)
+
+
+## the shell of it: panelling painted white, silk between the pilasters, a cornice with the light lying in it, a night over that
+static func _chamber(c: Dictionary) -> void:
 	var k: Kit = c["k"]
 	var m: float = c["m"]
 	var z: Node3D = c["z"]
@@ -705,12 +810,13 @@ static func _bed(c: Dictionary) -> void:
 	var mid := Vector2(cx * m, -18.75)
 	var glow := "g.h5" if held else "g.warm"
 	k.flat("f.board", _rect(c, x1, zb, x0, za), 0.0)
-	# the shell: panelling painted white, silk between the pilasters
 	_wall(c, "pnl", x0, za, zb, 0.7, 0.0, 5.0, [{"s": za - dz, "w": 1.6, "y": 0.0, "h": 3.0}], {"in": -13.0, "orders": 1, "od": 0.10, "os": 0.14, "revkey": "wood", "sillkey": "brz"})
 	_wall(c, "pnl", x1, za, zb, 0.8, 0.0, 5.0, [{"s": za - dz, "w": 1.5, "y": 0.34, "h": 2.75, "head": "step", "n": 3, "rise": 0.5, "fill": "ony.nh" if held else "ony.nk", "fill_d": 0.62, "shut": true}], {"in": -13.0, "orders": 2, "od": 0.09, "os": 0.12, "revkey": "pnl", "sillkey": "gilt"})
 	for zz: float in [za, zb]:
 		var ops: Array = [] if zz == za else [{"s": 4.15, "w": 3.6, "y": 0.5, "h": 3.6, "head": "step", "n": 3, "rise": 0.6, "shut": true}]
-		k.wall("pnl", Vector2(x0 * m, zz), Vector2(x1 * m, zz), 0.8, 0.0, 5.0, ops, {"at": mid, "orders": 1, "od": 0.12, "os": 0.14, "revkey": "cream", "sillkey": "cal"})
+		if zz == za and not held:
+			ops.append({"s": x0 - JIB, "w": 0.94, "y": 0.0, "h": 2.42, "nosill": true})
+		k.wall("pnl", Vector2(x0 * m, zz), Vector2(x1 * m, zz), 0.8, 0.0, 5.0, ops, {"at": mid, "orders": 0 if zz == za else 1, "od": 0.12, "os": 0.14, "revkey": "pnl", "sillkey": "cal"})
 	var bays := [[-13.30, -16.30], [-16.30, -19.05], [-21.95, -24.20]]
 	for s: float in [-1.0, 1.0]:       # s 1: the wall with the door in it
 		var wx := x0 if s > 0.0 else x1
@@ -723,7 +829,8 @@ static func _bed(c: Dictionary) -> void:
 		for q: Array in bays:
 			var a := float(q[0]) - 0.24
 			var b := float(q[1]) + 0.24
-			_b(c, "silk", minf(wx, wx - s * 0.018), 1.10, b + 0.05, maxf(wx, wx - s * 0.018), 3.80, a - 0.05, 0.0, "tb")
+			if not held:
+				_b(c, "silk", minf(wx, wx - s * 0.018), 1.10, b + 0.05, maxf(wx, wx - s * 0.018), 3.80, a - 0.05, 0.0, "tb")
 			for y: Array in [[1.02, 1.07], [3.83, 3.88]]:
 				_b(c, "gilt", minf(wx, wx - s * 0.035), y[0], b, maxf(wx, wx - s * 0.035), y[1], a, 0.004)
 			for zz: float in [a - 0.02, b + 0.02]:
@@ -736,11 +843,18 @@ static func _bed(c: Dictionary) -> void:
 			for q: float in [-0.09, 0.0, 0.09]:
 				_b(c, "gilt", x + q - 0.008, 0.60, minf(zz + d * 0.10, zz + d * 0.106), x + q + 0.008, 3.76, maxf(zz + d * 0.10, zz + d * 0.106), 0.0, "tb")
 		for x: float in [x0 - 0.91, x1 + 0.91]:
-			_b(c, "silk", x - 0.46, 1.10, minf(zz, zz + d * 0.018), x + 0.46, 3.80, maxf(zz, zz + d * 0.018), 0.0, "tb")
-			for y: Array in [[1.02, 1.07], [3.83, 3.88]]:
+			# (the pair at the bed's end are cut across at the height of a door, both of them: only one is one)
+			var cut := zz == za
+			if not held:
+				if not cut or x > JIB + 0.1:
+					_b(c, "silk", x - 0.46, 1.10, minf(zz, zz + d * 0.018), x + 0.46, 2.38 if cut else 3.80, maxf(zz, zz + d * 0.018), 0.0, "tb")
+				if cut:
+					_b(c, "silk", x - 0.46, 2.50, minf(zz, zz + d * 0.018), x + 0.46, 3.80, maxf(zz, zz + d * 0.018), 0.0, "tb")
+			for y: Array in [[1.02, 1.07], [3.83, 3.88]] + ([[2.42, 2.47]] if cut else []):
+				if cut and x < JIB + 0.1 and not held and float(y[0]) < 1.1:
+					continue
 				_b(c, "gilt", x - 0.50, y[0], minf(zz, zz + d * 0.035), x + 0.50, y[1], maxf(zz, zz + d * 0.035), 0.004)
 	var r := _rect(c, x1, zb, x0, za)
-	# a cornice with the light lying in it, and over it a night
 	k.sweep("pnl", r, Kit.prof_steps(3, 0.12, 0.14, false), 4.16, {"closed": true})
 	k.sweep("gilt", r, PackedVector2Array([Vector2(0.10, 0.0), Vector2(0.135, 0.0), Vector2(0.135, 0.03), Vector2(0.10, 0.03)]), 4.27, {"closed": true})
 	k.sweep(glow, r, PackedVector2Array([Vector2(0.10, 0.0), Vector2(0.28, 0.0), Vector2(0.28, 0.02), Vector2(0.10, 0.02)]), 4.525, {"closed": true})
@@ -766,17 +880,89 @@ static func _bed(c: Dictionary) -> void:
 	for q: Array in [[0.63, 0.66], [0.70, 0.71]]:
 		k.lathe("gilt", PackedVector2Array([Vector2(q[0], 0.0), Vector2(q[0], -0.03), Vector2(q[1], -0.03), Vector2(q[1], 0.0)]), 40, 0.0, TAU)
 	k.pop()
-	# its own light court: a white shaft, a floor of pebbles, the one tree the suite has
+	# its own light court: a white shaft, a floor of pebbles, the one tree the suite has. In the kept suite somebody clips it
 	var ze := zb - 0.8
 	var zw := zb - 2.05
 	k.quad("g.court", Vector3((cx + 2.3) * m, -0.2, zw), Vector3((cx - 2.3) * m, -0.2, zw), Vector3((cx - 2.3) * m, 5.2, zw), Vector3((cx + 2.3) * m, 5.2, zw), Vector3.BACK)
 	for s: float in [-1.0, 1.0]:
 		k.quad("g.court", Vector3((cx + s * 2.3) * m, -0.2, ze), Vector3((cx + s * 2.3) * m, -0.2, zw), Vector3((cx + s * 2.3) * m, 5.2, zw), Vector3((cx + s * 2.3) * m, 5.2, ze), Vector3(-s * m, 0, 0))
 	k.flat("cal", _rect(c, cx - 2.3, zw, cx + 2.3, ze), 0.30)
-	k.put(Parts.tree(k, "l.tea", 3.3, 1.05, 2, 0.42, 0.12 if held else 0.8), Transform3D(Basis(Vector3.UP, 0.7), Vector3((cx - 0.55) * m, 0.30, zb - 1.42)))
+	if held:
+		k.put(Parts.tree(k, "l.tea", 3.9, 1.45, 5, 0.36, 0.95), Transform3D(Basis(Vector3.UP, 1.9).scaled(Vector3(1.0, 1.0, 0.66)), Vector3((cx - 0.35) * m, 0.30, zb - 1.42)))
+	else:
+		k.put(Parts.tree(k, "l.tea", 3.3, 1.05, 2, 0.42, 0.8), Transform3D(Basis(Vector3.UP, 0.7), Vector3((cx - 0.55) * m, 0.30, zb - 1.42)))
 	k.push(k.at(Vector3(cx * m, 0, zb - 0.5)))
 	Parts.tracery(k, "brz", {"s": 0.0, "w": 3.6, "y": 0.5, "h": 3.6, "head": "step", "n": 3, "rise": 0.6}, 4, 0.9, 0.030, 0.05)
 	k.pop()
+	_b(c, "pnl", cx - 2.66, 4.14, zb, cx + 2.66, 4.34, zb + 0.44, 0.012)
+	_b(c, "gilt", cx - 2.67, 4.17, zb + 0.43, cx + 2.67, 4.20, zb + 0.452, 0.0)
+	for q: Array in [[x0 - 0.10, -1.0], [x1 + 0.10, 1.0]]:
+		for zz: float in [-19.05, -21.95]:
+			k.put(Parts.sconce(k, glow), _at(c, q[0], 1.95, zz, q[1]))
+	# the dais, two steps of white marble with a gilt line in each
+	for q: Array in [[2.20, -16.55, 0.0, 0.12], [1.88, -16.20, 0.12, 0.24]]:
+		_b(c, "cal", cx - float(q[0]), q[2], q[1], cx + float(q[0]), q[3], za, 0.02, "bs")
+		_b(c, "gilt", cx - float(q[0]) - 0.006, float(q[2]) + 0.045, float(q[1]) - 0.006, cx + float(q[0]) + 0.006, float(q[2]) + 0.058, za, 0.0, "bts")
+		_s(c, cx - float(q[0]), float(q[2]) - 0.1, q[1], cx + float(q[0]), q[3], za)
+	# in the niche, a stand for a robe
+	k.push(_at(c, x1 - 0.30, 0.34, dz, 1.0))
+	k.prism("blk", Kit.cruci(0.42, 0.24, 2, 0.05), 0.0, 0.10)
+	k.prism("gilt", Kit.cruci(0.31, 0.17, 2, 0.04), 0.10, 0.12)
+	k.tube("brass", PackedVector3Array([Vector3(0, 0.12, 0), Vector3(0, 1.66, 0)]), 0.012, 8)
+	k.tube("brass", PackedVector3Array([Vector3(-0.17, 1.585, 0), Vector3(0.17, 1.585, 0)]), 0.010, 8, true)
+	k.pop()
+
+
+## a ring round a block with rounded corners, `wave` the folds in its hem
+static func _round(hw: float, hd: float, r: float, y: float, wave := 0.0, folds := 9.0) -> PackedVector3Array:
+	var out := PackedVector3Array()
+	var side := func(a: Vector2, b: Vector2, n: Vector2, m: int) -> void:
+		for i in m:
+			var t := float(i) / m
+			var p := a.lerp(b, t)
+			var f := wave * sin(t * TAU * roundf(folds * a.distance_to(b) / 2.4)) * sin(PI * t)
+			out.append(Vector3(p.x + n.x * f, y, p.y + n.y * f))
+	var turn := func(o: Vector2, a0: float) -> void:
+		for i in 6:
+			var a := a0 + PI * 0.5 * i / 6.0
+			out.append(Vector3(o.x + cos(a) * r, y, o.y + sin(a) * r))
+	side.call(Vector2(hw, -hd + r), Vector2(hw, hd - r), Vector2(1, 0), 48)
+	turn.call(Vector2(hw - r, hd - r), 0.0)
+	side.call(Vector2(hw - r, hd), Vector2(-hw + r, hd), Vector2(0, 1), 48)
+	turn.call(Vector2(-hw + r, hd - r), PI * 0.5)
+	side.call(Vector2(-hw, hd - r), Vector2(-hw, -hd + r), Vector2(-1, 0), 48)
+	turn.call(Vector2(-hw + r, -hd + r), PI)
+	side.call(Vector2(-hw + r, -hd), Vector2(hw - r, -hd), Vector2(0, -1), 48)
+	turn.call(Vector2(hw - r, -hd + r), PI * 1.5)
+	out.append(out[0])
+	return out
+
+
+## something soft with its cover drawn over it: rings [how far in, how high, the wave in it], closed on top
+static func _soft(k: Kit, key: String, hw: float, hd: float, r: float, rings: Array) -> void:
+	var rows: Array = []
+	for q: Array in rings:
+		var g := float(q[0])
+		rows.append(_round(maxf(hw - g, 0.01), maxf(hd - g, 0.01), maxf(r - g, 0.008), q[1], q[2]))
+	k.sheet(key, rows, true, -1.0)
+	var top := PackedVector2Array()
+	for v: Vector3 in rows[-1]:
+		top.append(Vector2(v.x, v.z))
+	top.remove_at(top.size() - 1)
+	k.flat(key, top, float(rings[-1][1]))
+
+
+## THE BED OF STATE, 2.4 m by 2.2, its foot to the window. It is made every morning
+static func _made(c: Dictionary) -> void:
+	var k: Kit = c["k"]
+	var m: float = c["m"]
+	var z: Node3D = c["z"]
+	var x0: float = BED[0]
+	var x1: float = BED[1]
+	var za: float = BED[2]
+	var zb: float = BED[3]
+	var dz := -20.5
+	var cx := (x0 + x1) * 0.5
 	for s: float in [-1.0, 1.0]:       # muslin, half drawn, with the day in it; and a fall of silk at each side to close the room with
 		k.push(k.at(Vector3((cx + s * 1.42) * m, 4.28, zb + 0.20)))
 		Parts.curtain(k, "musl.day", 1.15, 4.24, 7, 0.050, s * 2.0)
@@ -784,75 +970,256 @@ static func _bed(c: Dictionary) -> void:
 		k.push(k.at(Vector3((cx + s * 2.24) * m, 4.28, zb + 0.30)))
 		Parts.curtain(k, "silk", 0.62, 4.25, 5, 0.075, s * 5.0)
 		k.pop()
-	_b(c, "pnl", cx - 2.66, 4.14, zb, cx + 2.66, 4.34, zb + 0.44, 0.012)
-	_b(c, "gilt", cx - 2.67, 4.17, zb + 0.43, cx + 2.67, 4.20, zb + 0.452, 0.0)
 	# the rug: a pale field, a dark border between two threads
-	_b(c, "velv", cx - 2.45, 0.0, -22.6, cx + 2.45, 0.014, -16.75, 0.0, "b")
-	_b(c, "pile", cx - 2.05, 0.013, -22.2, cx + 2.05, 0.022, -17.15, 0.0, "b")
-	for q: Array in [[2.05, -22.2, -17.15], [2.36, -22.51, -16.84]]:
+	_b(c, "velv", cx - 2.45, 0.0, -22.6, cx + 2.45, 0.014, -16.95, 0.0, "b")
+	_b(c, "pile", cx - 2.05, 0.013, -22.2, cx + 2.05, 0.022, -17.35, 0.0, "b")
+	for q: Array in [[2.05, -22.2, -17.35], [2.36, -22.51, -17.04]]:
 		for s: float in [-1.0, 1.0]:
 			_b(c, "gilt", cx + s * float(q[0]) - 0.014, 0.012, q[1], cx + s * float(q[0]) + 0.014, 0.024, q[2], 0.0, "b")
 		for zz: float in [q[1], q[2]]:
 			_b(c, "gilt", cx - float(q[0]), 0.012, zz - 0.014, cx + float(q[0]), 0.024, zz + 0.014, 0.0, "b")
-	# the bed, made: a step up, a cloth of honour, a crown of three steps on a rod, four falls of silk from it, tied to the posts
-	var by := 0.12
-	_b(c, "cal", cx - 2.0, 0.0, -16.35, cx + 2.0, by, za, 0.02, "bs")
-	_b(c, "gilt", cx - 2.006, 0.045, -16.356, cx + 2.006, 0.060, za, 0.0, "bts")
-	_s(c, cx - 2.0, -0.1, -16.35, cx + 2.0, by, za)
-	_piece(c, "eternian_court_canopy_bed", Vector3(cx, by, -14.42), PI, Vector3(1.88, 2.6, 2.26))
-	k.push(k.at(Vector3(cx * m, 3.92, za - 0.10), PI))
-	Parts.curtain(k, "dam", 2.35, 3.78, 13, 0.040, 0.7)
+	# (from here the middle of the bed is the middle: x across it, z from its head, -z to the window)
+	const BY := 0.24
+	var bz := za - 0.32
+	k.push(Transform3D(Basis.IDENTITY, Vector3(cx * m, BY, bz)))
+	k.bx("obs", -1.12, 0.0, -2.12, 1.12, 0.09, -0.02, 0.0, "tb")
+	k.bx("wood", -1.27, 0.09, -2.30, 1.27, 0.30, 0.0, 0.018)
+	for y: float in [0.115, 0.265]:
+		k.bx("gilt", -1.274, y, -2.304, 1.274, y + 0.010, 0.0, 0.0, "tbs")
+	k.push(Transform3D(Basis.IDENTITY, Vector3(0, 0, -1.13)))
+	_soft(k, "silk.w", 1.17, 1.08, 0.10, [[0.02, 0.29, 0.0], [0.0, 0.36, 0.0], [0.0, 0.50, 0.0], [0.05, 0.545, 0.0], [0.12, 0.552, 0.0]])
+	# the cover hangs to a hand's breadth from the step at three sides, in folds that somebody has counted
+	k.push(Transform3D(Basis.IDENTITY, Vector3(0, 0, -0.22)))
+	_soft(k, "silk", 1.275, 0.95, 0.12, [[-0.022, 0.13, 0.014], [-0.014, 0.30, 0.011], [-0.004, 0.46, 0.005], [0.0, 0.545, 0.0], [0.018, 0.580, 0.0], [0.055, 0.600, 0.0], [0.14, 0.606, 0.0]])
 	k.pop()
-	k.push(Transform3D(Basis.IDENTITY, Vector3(cx * m, 0, -14.25)))
-	for q: Array in [["gilt", 0.98, 0.78, 3.62, 3.68], ["pnl", 0.94, 0.74, 3.68, 3.82], ["gilt", 0.76, 0.60, 3.82, 3.86], ["pnl", 0.72, 0.56, 3.86, 4.00], ["gilt", 0.52, 0.41, 4.00, 4.04], ["pnl", 0.48, 0.37, 4.04, 4.18]]:
+	# the sheet turned down over it, one line of gold in it; two bolsters and four square pillows, not one of them leaned on
+	_b_local(k, "silk.w", -1.262, 0.606, 0.44, 1.262, 0.616, 0.76, 0.004)
+	k.bx("gilt", -1.262, 0.616, 0.475, 1.262, 0.6175, 0.487, 0.0, "b")
+	k.pop()
+	for s: float in [-1.0, 1.0]:
+		k.push(Transform3D(Basis(Vector3.FORWARD, PI * 0.5), Vector3(s * 0.60 - 0.55, 0.64, -0.17)))
+		k.lathe("silk.w", PackedVector2Array([Vector2(0.0, -0.01), Vector2(0.05, -0.005), Vector2(0.088, 0.02), Vector2(0.096, 0.08), Vector2(0.098, 0.55), Vector2(0.096, 1.02), Vector2(0.088, 1.08), Vector2(0.05, 1.105), Vector2(0.0, 1.11)]), 20)
+		k.pop()
+		for q: Array in [["silk", 0.62, 0.30, 0.31, 0.28], ["silk.w", 0.60, 0.44, 0.25, 0.24]]:
+			k.push(Transform3D(Basis(Vector3.RIGHT, -PI * 0.5 + 0.42), Vector3(s * float(q[1]), 0.70 + 0.10 * (0.31 - float(q[3])), -float(q[2]))))
+			_soft(k, q[0], q[3], q[4], 0.06, [[0.13, -0.052, 0.0], [0.03, -0.028, 0.0], [0.0, 0.0, 0.0], [0.03, 0.040, 0.0], [0.09, 0.062, 0.0], [0.18, 0.074, 0.0]])
+			k.pop()
+	# the board at its head: three steps, a field of silk in each, the closed face in gold over the middle
+	for q: Array in [[1.34, 1.22, 0.10], [1.02, 1.42, 0.12], [0.62, 1.62, 0.14]]:
+		k.bx("wood", -float(q[0]), 0.30, 0.0, float(q[0]), q[1], q[2], 0.014, "b")
+		k.bx("gilt", -float(q[0]) - 0.004, float(q[1]) - 0.05, -0.004, float(q[0]) + 0.004, float(q[1]) - 0.038, q[2], 0.0, "tbs")
+	k.bx("silk", -1.18, 0.62, -0.03, 1.18, 1.10, 0.0, 0.016, "s")
+	k.push(k.at(Vector3(0, 1.38, 0.0), PI))
+	Parts.face(k, "gilt", 0.16, 0.17, 18, 26)
+	k.pop()
+	k.pop()
+	_s(c, cx - 1.27, BY, bz - 2.30, cx + 1.27, BY + 0.62, za)
+	# a cloth of honour on the wall, a crown of three steps on a rod, four falls of silk from it, tied to where posts would be
+	k.push(k.at(Vector3(cx * m, 3.98, za - 0.12), PI))
+	Parts.curtain(k, "dam", 2.9, 3.72, 15, 0.040, 0.7)
+	k.pop()
+	k.push(Transform3D(Basis.IDENTITY, Vector3(cx * m, 0, bz - 1.10)))
+	for q: Array in [["gilt", 1.28, 0.86, 3.62, 3.68], ["pnl", 1.24, 0.82, 3.68, 3.82], ["gilt", 1.00, 0.66, 3.82, 3.86], ["pnl", 0.96, 0.62, 3.86, 4.00], ["gilt", 0.70, 0.46, 4.00, 4.04], ["pnl", 0.66, 0.42, 4.04, 4.18]]:
 		k.bx(q[0], -float(q[1]), q[3], -float(q[2]), q[1], q[4], q[2], 0.010)
 	k.tube("brass", PackedVector3Array([Vector3(0, 4.18, 0), Vector3(0, 5.0, 0)]), 0.022, 8)
 	for sx: float in [-1.0, 1.0]:
 		for sz: float in [-1.0, 1.0]:
 			var d := Vector3(sx, 0, sz * 0.45).normalized()
 			var ac := Vector3.UP.cross(d).normalized()
-			_fall(k, "silk.w", [[Vector3(sx * 0.80, 3.64, sz * 0.60), 0.62, 0.030], [Vector3(sx * 0.90, 3.20, sz * 0.78), 0.56, 0.036], [Vector3(sx * 1.00, 2.62, sz * 1.02 - 0.12), 0.40, 0.040], [Vector3(sx * 1.05, 1.90, sz * 1.10 - 0.14), 0.30, 0.036],
-				[Vector3(sx * 1.06, 1.34, sz * 1.12 - 0.15), 0.15, 0.022], [Vector3(sx * 1.09, 0.95, sz * 1.14 - 0.15), 0.27, 0.036], [Vector3(sx * 1.13, by + 0.012, sz * 1.18 - 0.15), 0.42, 0.050]], ac, 5, sx + sz * 2.0)
-			k.tube("gilt", PackedVector3Array([Vector3(sx * 1.06, 1.30, sz * 1.12 - 0.15) + ac * 0.085, Vector3(sx * 1.06, 1.33, sz * 1.12 - 0.15) + d * 0.05, Vector3(sx * 1.06, 1.36, sz * 1.12 - 0.15) - ac * 0.085]), 0.014, 6, true)
+			_fall(k, "silk.w", [[Vector3(sx * 1.08, 3.64, sz * 0.66), 0.66, 0.030], [Vector3(sx * 1.19, 3.20, sz * 0.82), 0.60, 0.036], [Vector3(sx * 1.31, 2.62, sz * 1.02 - 0.06), 0.42, 0.040], [Vector3(sx * 1.38, 1.98, sz * 1.10 - 0.06), 0.31, 0.036],
+				[Vector3(sx * 1.40, 1.44, sz * 1.13 - 0.06), 0.15, 0.022], [Vector3(sx * 1.43, 1.02, sz * 1.15 - 0.06), 0.27, 0.036], [Vector3(sx * 1.47, BY + 0.012, sz * 1.18 - 0.06), 0.40, 0.050]], ac, 5, sx + sz * 2.0)
+			k.tube("gilt", PackedVector3Array([Vector3(sx * 1.40, 1.40, sz * 1.13 - 0.06) + ac * 0.085, Vector3(sx * 1.40, 1.43, sz * 1.13 - 0.06) + d * 0.05, Vector3(sx * 1.40, 1.46, sz * 1.13 - 0.06) - ac * 0.085]), 0.014, 6, true)
 	k.pop()
-	_piece(c, "eternian_common_chest", Vector3(cx, by, -15.98), PI, Vector3(1.0, 0.6, 0.59))
 	for s: float in [-1.0, 1.0]:
-		z.call("prop", "eternian_court_alabaster_lamp", Vector3((cx + s * 1.62) * m, by, -13.62), 0.0)
-	# and behind the screen, in the corner by the door, the one that is used
-	z.call("prop", "ancients_med_bed", Vector3(-9.62 * m, 0, -14.75), 0.0)
-	_piece(c, "et_court_withdrawn_screen", Vector3(-9.78, 0, -16.72), PI, Vector3(1.8, 2.04, 0.38))
-	# the other corner: a blanket chest of black glass, a stepped moon of porcelain let into its front, under a mirror that shows nothing
+		z.call("prop", "eternian_court_alabaster_lamp", Vector3((cx + s * 1.70) * m, BY, -13.42), 0.0)
+	# against the wall across from the door: a blanket chest of black glass, a stepped moon of porcelain let into its front, under a mirror
+	# that shows nothing; and by the window the visor's case
+	var oz := -17.68
 	for q: Array in [["gilt", 0.10, 0.66, 0.0, 0.05, 0.56], ["obs", 0.06, 0.70, 0.05, 0.545, 0.62], ["gilt", 0.075, 0.685, 0.545, 0.560, 0.605], ["obs", 0.04, 0.72, 0.560, 0.625, 0.64], ["velv", 0.16, 0.60, 0.625, 0.685, 0.40]]:
-		_b(c, q[0], x1 + float(q[1]), q[3], -14.80 - float(q[5]), x1 + float(q[2]), q[4], -14.80 + float(q[5]), 0.0 if q[0] == "gilt" else 0.014)
+		_b(c, q[0], x1 + float(q[1]), q[3], oz - float(q[5]), x1 + float(q[2]), q[4], oz + float(q[5]), 0.0 if q[0] == "gilt" else 0.014)
 	for q: Array in [[0.40, 0.040], [0.29, 0.085], [0.18, 0.130], [0.07, 0.165]]:
-		_b(c, "mask", x1 + 0.70, 0.31 - float(q[1]), -14.80 - float(q[0]), x1 + 0.703 + 0.004 * float(q[1]), 0.31 + float(q[1]), -14.80 + float(q[0]))
-	k.sol_box(minf(m * (x1 + 0.04), m * (x1 + 0.72)), 0.0, -15.44, maxf(m * (x1 + 0.04), m * (x1 + 0.72)), 0.66, -14.16)
+		_b(c, "mask", x1 + 0.70, 0.31 - float(q[1]), oz - float(q[0]), x1 + 0.703 + 0.004 * float(q[1]), 0.31 + float(q[1]), oz + float(q[0]))
+	k.sol_box(minf(m * (x1 + 0.04), m * (x1 + 0.72)), 0.0, oz - 0.64, maxf(m * (x1 + 0.04), m * (x1 + 0.72)), 0.66, oz + 0.64)
 	for q: Array in [["gilt", 0.62, 1.16, 2.86, 0.020, 0.052], ["obs", 0.54, 1.24, 2.78, 0.052, 0.060]]:
-		_b(c, q[0], x1 + float(q[4]), q[2], -14.80 - float(q[1]), x1 + float(q[5]), q[3], -14.80 + float(q[1]), 0.0, "w")
+		_b(c, q[0], x1 + float(q[4]), q[2], oz - float(q[1]), x1 + float(q[5]), q[3], oz + float(q[1]), 0.0, "w")
 	for j in 3:
-		_b(c, "gilt", x1 + 0.02, 2.86 + 0.10 * j, -14.80 - 0.46 + 0.14 * j, x1 + 0.052, 2.96 + 0.10 * j, -14.80 + 0.46 - 0.14 * j, 0.0, "wb")
-	_piece(c, "eternian_court_visor_case", Vector3(x1 + 0.38, 0, -17.68), PI * 0.5, Vector3(0.9, 1.8, 0.45))
+		_b(c, "gilt", x1 + 0.02, 2.86 + 0.10 * j, oz - 0.46 + 0.14 * j, x1 + 0.052, 2.96 + 0.10 * j, oz + 0.46 - 0.14 * j, 0.0, "wb")
+	_piece(c, "eternian_court_visor_case", Vector3(x1 + 0.38, 0, -23.08), PI * 0.5, Vector3(0.9, 1.8, 0.45))
 	_piece(c, "eternian_court_gallery_bench", Vector3(cx, 0.022, -21.55), PI, Vector3(1.8, 0.5, 0.5))
-	for q: Array in [[x0 - 0.10, -1.0], [x1 + 0.10, 1.0]]:
-		for zz: float in [-19.05, -21.95]:
-			k.put(Parts.sconce(k, glow), _at(c, q[0], 1.95, zz, q[1]))
 	# in the niche: a robe on its stand, cut for somebody nine years old
-	k.push(_at(c, x1 - 0.30, 0.34, dz, 1.0))
-	k.prism("blk", Kit.cruci(0.42, 0.24, 2, 0.05), 0.0, 0.10)
-	k.prism("gilt", Kit.cruci(0.31, 0.17, 2, 0.04), 0.10, 0.12)
-	k.tube("brass", PackedVector3Array([Vector3(0, 0.12, 0), Vector3(0, 1.66, 0)]), 0.012, 8)
-	k.tube("brass", PackedVector3Array([Vector3(-0.17, 1.585, 0), Vector3(0.17, 1.585, 0)]), 0.010, 8, true)
-	k.pop()
 	k.put(Parts.cape(k, "musl", 0), _at(c, x1 - 0.30, 0.34 + 0.42, dz, 1.0) * Transform3D(Basis(Vector3.UP, PI * 0.5).scaled(Vector3(0.62, 0.62, 0.62)), Vector3.ZERO))
-	# the way across the passage: a lobby of its own, a cloth at either side for those who cross it at right angles
-	var h := 3.0
-	k.flat("f.black", _rect(c, -8.05, dz - 0.8, -6.25, dz + 0.8), 0.004)
-	k.flat("wood", _rect(c, -8.05, dz - 0.8, -6.25, dz + 0.8), h, false)
-	for s: float in [-1.0, 1.0]:
-		k.wall("wood", Vector2(-6.25 * m, dz + s * 0.8), Vector2(-8.05 * m, dz + s * 0.8), 0.15, 0.0, h, [{"s": 0.75, "w": 1.0, "y": 0.0, "h": 2.2, "nosill": true}], {"at": Vector2(-7.0 * m, dz), "revkey": "wood", "back": true, "backkey": "ancd"})
-		k.push(k.at(Vector3(-7.0 * m, 2.2, dz + s * 0.86), 0.0))
-		Parts.curtain(k, "blkc", 1.02, 2.18, 4, 0.035, s)
+
+
+## a slab in whatever frame is pushed (`_b` is the mirror's)
+static func _b_local(k: Kit, key: String, x0: float, y0: float, z0: float, x1: float, y1: float, z1: float, ch: float) -> void:
+	k.bx(key, x0, y0, z0, x1, y1, z1, ch, "b")
+
+
+## THE ROOM THAT IS USED: behind one panel of the silk, which stands a hand's breadth open. An ancestors' ward bed that nobody has made
+## yet, a lamp on a cord somebody has shortened with a knot, a cup; and over the bed, on a hook, the twenty-fourth face, whose peg is
+## empty in the antechamber
+static func _cell(c: Dictionary) -> void:
+	var k: Kit = c["k"]
+	var z: Node3D = c["z"]
+	var x0 := -14.7
+	var x1 := -17.0
+	var za := -9.3          # its far wall
+	var zb := -12.2         # the back of the panelling
+	var h := 2.5
+	var mid := Vector2(-15.85, -10.75)
+	k.flat("f.board", Plan.rect(x1, zb, x0, za), 0.0)
+	k.flat("f.board", Plan.rect(JIB - 0.47, zb - 0.8, JIB + 0.47, zb), 0.0)
+	k.flat("pnl", Plan.rect(x1, zb, x0, za), h, false)
+	k.wall("pnl", Vector2(x1, za), Vector2(x0, za), 0.15, 0.0, h, [], {"at": mid})
+	k.wall("pnl", Vector2(x0, za), Vector2(x0, zb), 0.15, 0.0, h, [], {"at": mid})
+	k.wall("pnl", Vector2(x1, za), Vector2(x1, zb), 0.15, 0.0, h, [], {"at": mid})
+	k.wall("pnl", Vector2(x1, zb), Vector2(x0, zb), 0.10, 0.0, h, [{"s": JIB - x1, "w": 0.94, "y": 0.0, "h": 2.42, "nosill": true}], {"at": mid, "revkey": "pnl", "solid": false})
+	k.sweep("wood", Plan.rect(x1, zb, x0, za), PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.014, 0.0), Vector2(0.014, 0.09), Vector2(0.0, 0.10)]), 0.0, {"closed": true})
+	z.call("prop", "ancients_med_bed", Vector3(-15.86, 0, -9.88), -PI * 0.5)
+	# at its head a shelf within reach: a cup, two books that have been read
+	k.bx("wood", x0 - 0.24, 1.02, -11.22, x0, 1.045, -10.50, 0.004, "e")
+	for zz: float in [-11.10, -10.62]:
+		k.bx("brz", x0 - 0.19, 0.92, zz - 0.010, x0, 1.02, zz + 0.010, 0.0, "e")
+	k.push(Transform3D(Basis.IDENTITY, Vector3(x0 - 0.12, 1.045, -10.68)))
+	k.lathe("cel", PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.024, 0.0), Vector2(0.043, 0.058), Vector2(0.038, 0.058), Vector2(0.019, 0.010), Vector2(0.0, 0.010)]), 14)
+	k.pop()
+	for q: Array in [["velv", 0.0, 0.16, 0.030, 0.10], ["wood", 0.030, 0.15, 0.026, -0.14]]:
+		k.push(Transform3D(Basis(Vector3.UP, q[4]), Vector3(x0 - 0.12, 1.045 + float(q[1]), -10.98)))
+		k.bx(q[0], -0.11, 0.0, -float(q[2]) * 0.5, 0.11, q[3], float(q[2]) * 0.5, 0.004, "b")
+		k.bx("parch", -0.112, 0.003, -float(q[2]) * 0.5 + 0.004, 0.104, float(q[3]) - 0.003, float(q[2]) * 0.5 + 0.001, 0.0, "tb")
 		k.pop()
+	# the lamp: a porcelain dish on a cord with a knot in it, over whoever reads
+	k.push(Transform3D(Basis.IDENTITY, Vector3(LAMP.x, LAMP.y, LAMP.z)))
+	k.tube("blkc", PackedVector3Array([Vector3(0, 0.09, 0), Vector3(0, h - LAMP.y, 0)]), 0.004, 5)
+	for j in 3:
+		k.ball("blkc", Vector3(0.006 * (j - 1), 0.250 + 0.013 * j, 0.004 * (1 - j)), 0.013, 8, 0.8)
+	k.lathe("brass", PackedVector2Array([Vector2(0.0, 0.055), Vector2(0.018, 0.055), Vector2(0.018, 0.090), Vector2(0.0, 0.095)]), 12)
+	k.lathe("mask", PackedVector2Array([Vector2(0.135, 0.010), Vector2(0.100, 0.034), Vector2(0.040, 0.056), Vector2(0.0, 0.060)]), 28)
+	k.lathe("mask", PackedVector2Array([Vector2(0.0, 0.054), Vector2(0.040, 0.050), Vector2(0.098, 0.029), Vector2(0.135, 0.010)]), 28)
+	k.ball("g.day", Vector3(0, 0.022, 0), 0.026, 12)
+	k.pop()
+	# over the bed one hook, and on it the face
+	k.bx("brz", JIB - 0.022, 1.755, za - 0.012, JIB + 0.022, 1.835, za, 0.004, "s")
+	k.tube("brass", PackedVector3Array([Vector3(JIB, 1.80, za - 0.01), Vector3(JIB, 1.785, za - 0.062), Vector3(JIB, 1.812, za - 0.080)]), 0.006, 6, true)
+	k.push(k.at(Vector3(JIB, 1.565, za - 0.045), PI))
+	Parts.face(k, "mask", 0.125, 0.13, 26, 38)
+	k.pop()
+	for s: float in [-1.0, 1.0]:
+		k.tube("blkc", PackedVector3Array([Vector3(JIB + s * 0.092, 1.615, za - 0.05), Vector3(JIB + s * 0.050, 1.735, za - 0.062), Vector3(JIB, 1.796, za - 0.068)]), 0.0045, 5)
+	# by the door a rail with two hooks: a plain robe, a towel
+	k.bx("wood", x1, 1.62, -11.98, x1 + 0.022, 1.70, -10.92, 0.004, "w")
+	for zz: float in [-11.10, -11.72]:
+		k.tube("brass", PackedVector3Array([Vector3(x1 + 0.02, 1.655, zz), Vector3(x1 + 0.075, 1.640, zz), Vector3(x1 + 0.095, 1.665, zz)]), 0.006, 6, true)
+	k.put(Parts.cape(k, "felt", 1), k.at(Vector3(x1 + 0.10, -0.40, -11.10), 0.0))
+	k.push(k.at(Vector3(x1 + 0.075, 1.64, -11.72), PI * 0.5))
+	Parts.curtain(k, "musl", 0.17, 0.62, 2, 0.022, 1.3)
+	k.pop()
+	# a pair of felt shoes before the bed, side by side, their toes to the door
+	for s: float in [-1.0, 1.0]:
+		k.push(Transform3D(Basis(Vector3.UP, 0.06 * s), Vector3(-15.30 + 0.075 * s, 0.0, -10.72 - 0.02 * s)))
+		k.prism("felt", PackedVector2Array([Vector2(-0.038, 0.10), Vector2(-0.046, -0.04), Vector2(-0.040, -0.12), Vector2(-0.018, -0.155), Vector2(0.018, -0.155), Vector2(0.040, -0.12), Vector2(0.046, -0.04), Vector2(0.038, 0.10)]), 0.0, 0.045, {"smooth": true})
+		k.pop()
+	# the panel itself, on hinges at its far side: a hand's breadth open, and out of the way of whoever comes to it
+	var p := Kit.new()
+	const W := 0.93
+	p.bx("pnl", 0.0, 0.012, 0.0, W, 2.41, 0.035, 0.0)
+	p.bx("pnl", 0.06, 0.42, -0.030, W - 0.06, 0.92, 0.0, 0.012, "s")
+	p.bx("silk", 0.008, 1.10, -0.018, W - 0.008, 2.38, 0.0, 0.0, "tbs")
+	p.bx("gilt", 0.0, 1.02, -0.035, W, 1.07, 0.0, 0.004, "s")
+	var hinge := Transform3D(Basis.IDENTITY, Vector3(JIB - 0.465, 0.0, BED[2]))
+	var leaf: Node3D = z.call("mover", "JibDoor", p, hinge)
+	var st := {"k": 0.0}
+	var host: Node = z.get("host")
+	leaf.rotation.y = AJAR
+	z.call("tick", func(dt: float) -> void:
+		var v: Vector3 = (z as Node3D).transform.affine_inverse() * (host.call("eye_feet") as Vector3)
+		var near: bool = absf(v.y) < 3.0 and v.x < -14.6 and v.x > -17.2 and v.z > -15.4 and v.z < -9.2
+		var was: float = st["k"]
+		st["k"] = move_toward(was, 1.0 if near else 0.0, dt / 1.5)
+		if was != float(st["k"]):
+			if was == 0.0:
+				host.call("sound", "door", (z as Node3D).transform * Vector3(JIB, 1.2, BED[2]), 0.35)
+			leaf.rotation.y = lerpf(AJAR, 1.66, smoothstep(0.0, 1.0, float(st["k"]))))
+
+
+## THE SAME ROOM, HELD: what could be rolled up has been, and what could be carried has been carried off. A mattress, a chair, and on
+## the chair the letter. The tree in the court has had eleven years to itself
+static func _bare(c: Dictionary) -> void:
+	var k: Kit = c["k"]
+	var m: float = c["m"]
+	var z: Node3D = c["z"]
+	var za: float = BED[2]
+	var zb: float = BED[3]
+	var cx := (float(BED[0]) + float(BED[1])) * 0.5
+	# the rod over the window with its rings, and no curtain
+	k.tube("brass", PackedVector3Array([Vector3((cx - 2.5) * m, 4.06, zb + 0.22), Vector3((cx + 2.5) * m, 4.06, zb + 0.22)]), 0.014, 8, true)
+	for j in 14:
+		var x := cx + (-2.42 + 0.045 * j if j < 9 else 2.42 - 0.05 * (j - 9))
+		k.push(Transform3D(Basis(Vector3.UP, PI * 0.5 + 0.12 * sin(j * 2.3)), Vector3(x * m, 4.036, zb + 0.22)))
+		var ring := PackedVector3Array()
+		for i in 13:
+			ring.append(Vector3(cos(TAU * i / 12.0) * 0.032, sin(TAU * i / 12.0) * 0.032, 0))
+		k.tube("brass", ring, 0.0035, 5)
+		k.pop()
+	# where the rug lay the boards have kept their colour
+	k.quad("f.kept", Vector3((cx - 2.45) * m, 0.003, -22.6), Vector3((cx + 2.45) * m, 0.003, -22.6), Vector3((cx + 2.45) * m, 0.003, -16.95), Vector3((cx - 2.45) * m, 0.003, -16.95), Vector3.UP)
+	# on the dais the four sockets of the bed, and against the wall its mattress, rolled round itself and tied twice
+	for sx: float in [-1.0, 1.0]:
+		for zz: float in [-13.42, -15.50]:
+			_b(c, "brz", cx + sx * 1.18 - 0.055, 0.24, zz - 0.055, cx + sx * 1.18 + 0.055, 0.246, zz + 0.055, 0.0, "b")
+			_b(c, "obs", cx + sx * 1.18 - 0.035, 0.246, zz - 0.035, cx + sx * 1.18 + 0.035, 0.2465, zz + 0.035, 0.0, "b")
+	var spiral: Array = []
+	for e: float in [-0.80, 0.80]:
+		var row := PackedVector3Array()
+		for i in 97:
+			var t := i / 96.0
+			var a := -PI * 0.5 + TAU * 2.6 * (1.0 - t)
+			var r := lerpf(0.075, 0.285, 1.0 - t)
+			row.append(Vector3(e, cos(a + PI) * r, sin(a + PI) * r))
+		spiral.append(row)
+	k.push(Transform3D(Basis(Vector3.UP, 0.07), Vector3((cx + 0.15) * m, 0.24 + 0.285, -13.55)))
+	k.sheet("musl", spiral, false, 1.0, true)
+	for e: float in [-0.80, 0.80]:      # its ends: the ticking wound up, seen from the side
+		k.push(Transform3D(Basis(Vector3.UP, PI * 0.5 * signf(e)), Vector3(e * 0.985, 0, 0)))
+		for q: Array in [[0.10, 0.165], [0.19, 0.250]]:
+			k.lathe_z("felt", Vector3(0, 0, -0.004), float(q[1]), 0.006, 28)
+		k.pop()
+	for x: float in [-0.44, 0.46]:
+		var cord := PackedVector3Array()
+		for i in 29:
+			var a := TAU * i / 28.0
+			cord.append(Vector3(x + 0.02 * sin(a), cos(a) * 0.289, sin(a) * 0.289))
+		k.tube("blkc", cord, 0.007, 6)
+	k.sol_box(-0.8, -0.28, -0.28, 0.8, 0.28, 0.28)
+	k.pop()
+	# one chair, its back to the bed; a letter on the seat
+	z.call("prop", "et_court_censorate_chair", Vector3(cx * m, 0.004, CHAIR), PI)
+	k.push(Transform3D(Basis(Vector3.UP, 0.22), Vector3((cx + 0.04) * m, SEAT + 0.004, CHAIR - 0.06)))
+	k.bx("parch", -0.10, 0.0, -0.15, 0.10, 0.003, 0.15, 0.0, "b")
+	k.bx("obs", -0.018, 0.003, -0.018, 0.018, 0.007, 0.018, 0.0, "b")
+	k.pop()
+
+
+## the way across the passage: a lobby of its own between two doors, a cloth at either side for those who cross it at right angles
+static func _lobby(c: Dictionary) -> void:
+	var k: Kit = c["k"]
+	var m: float = c["m"]
+	var z: Node3D = c["z"]
+	var dz := -20.5
+	var h := 3.0
+	k.flat("f.black", _rect(c, -8.75, dz - 0.8, -4.95, dz + 0.8), 0.004)
+	k.flat("wood", _rect(c, -8.05, dz - 0.8, -6.25, dz + 0.8), h, false)
+	_b(c, _g(c, 5) if c["held"] else "g.warm", -7.42, h - 0.02, dz - 0.27, -6.88, h - 0.004, dz + 0.27, 0.0, "t")
+	for s: float in [-1.0, 1.0]:
+		var through: bool = s > 0.0 or not c["held"]
+		k.wall("wood", Vector2(-6.25 * m, dz + s * 0.8), Vector2(-8.05 * m, dz + s * 0.8), 0.15, 0.0, h, [{"s": 0.75, "w": 1.0, "y": 0.0, "h": 2.2, "nosill": true}] if through else [], {"at": Vector2(-7.0 * m, dz), "revkey": "wood", "back": true, "backkey": "ancd"})
+		if through:
+			k.push(k.at(Vector3(-7.0 * m, 2.2, dz + s * 0.86), 0.0))
+			Parts.curtain(k, "blkc", 1.02, 2.18, 4, 0.035, s)
+			k.pop()
+	_lit(c, z.call("spot", Vector3(-7.15 * m, h - 0.05, dz), Vector3(-7.15 * m, 0, dz), Color(1.0, 0.84, 0.62), 1.7, 4.6, 66.0, {"far": 40.0, "att": 0.8, "edge": 0.8, "fog": 0.2, "spec": 0.05, "nogi": true, "name": "LobbyLamp"}), dz)
+	for q: Array in [["LobbyDoor", -5.95], ["BedDoor", -8.36]]:
+		z.call("bronze", q[0], k.at(Vector3(float(q[1]) * m, 0.004, dz), PI * 0.5), 1.6, 3.0, {"key": "wood", "near": 2.2, "speed": 0.8})
 
 
 # ------------------------------------------------------------------ the servitors' passage
@@ -866,7 +1233,8 @@ static func _passage(c: Dictionary) -> void:
 	var za := -0.6
 	var zb := -58.5
 	var dz := -20.5
-	for seg: Array in [[za, dz + 0.95], [dz - 0.95, zb]]:
+	var held: bool = c["held"]
+	for seg: Array in ([[za, dz + 0.95]] if held else [[za, dz + 0.95], [dz - 0.95, zb]]):
 		k.flat("anc", _rect(c, x1, seg[1], x0, seg[0]), 0.002)
 		k.flat("ancd", _rect(c, x1, seg[1], x0, seg[0]), h, false)
 		var ops: Array = []
@@ -894,6 +1262,16 @@ static func _passage(c: Dictionary) -> void:
 			if ze == za or ze == zb:
 				k.quad("anc", Vector3(x1 * m, 0, ze), Vector3(x0 * m, 0, ze), Vector3(x0 * m, h, ze), Vector3(x1 * m, h, ze), Vector3(0, 0, -1 if ze == za else 1))
 	_b(c, "g.cyan", x0 - 0.012, 0.30, -14.6, x0, 0.345, -6.4, 0.0, "e")
+	for zz: float in ([-9.0] if held else [-9.0, -29.4, -52.0]):
+		z.call("omni", Vector3(-7.0 * m, 2.1, zz), Color(0.86, 0.94, 1.0), 0.34 if not held else 0.12, 5.5, {"att": 1.0, "fog": 0.2, "spec": 0.4})
+		_b(c, "g.day", -7.06, 2.43, zz - 0.3, -6.94, 2.445, zz + 0.3, 0.0, "t")
+	# (jib doors: a cloth on the passage's side, the panelling on the rooms')
+	for zz: float in ([-1.25] if held else [-1.25, -48.0]):
+		k.push(_at(c, x0 + 0.65, 2.3, zz, -1.0))
+		Parts.curtain(k, "blkc", 1.04, 2.28, 4, 0.03, zz)
+		k.pop()
+	if held:
+		return
 	_b(c, "g.cyan", x0 - 0.012, 0.30, -44.0, x0, 0.345, -36.4, 0.0, "e")
 	_b(c, "ancd", x1 + 0.45, 0.002, zb, x1 + 0.50, 0.010, dz - 0.95, 0.0, "b")
 	_b(c, "ancd", x1 + 0.90, 0.002, zb, x1 + 0.95, 0.010, dz - 0.95, 0.0, "b")
@@ -902,14 +1280,11 @@ static func _passage(c: Dictionary) -> void:
 		_b(c, "brzb", x1 - 0.90, 1.30, zz - 0.45, x1 - 0.70, 1.42, zz + 0.45, 0.01)
 		_b(c, "g.neph" if q != 1 else "g.off", x1 - 0.90, 1.80, zz - 0.05, x1 - 0.86, 1.86, zz + 0.05, 0.0)
 		k.tube("blkc", Kit.bend(PackedVector3Array([Vector3((x1 - 0.85) * m, 1.36, zz + 0.3), Vector3((x1 - 0.62) * m, 0.8, zz + 0.35), Vector3((x1 - 0.85) * m, 0.12, zz + 0.4)]), 0.2), 0.016, 6)
-	# (jib doors: a cloth on the passage's side, the panelling on the rooms')
-	for zz: float in [-1.25, -48.0]:
-		k.push(_at(c, x0 + 0.65, 2.3, zz, -1.0))
-		Parts.curtain(k, "blkc", 1.04, 2.28, 4, 0.03, zz)
-		k.pop()
-	for zz: float in [-9.0, -29.4, -52.0]:
-		z.call("omni", Vector3(-7.0 * m, 2.1, zz), Color(0.86, 0.94, 1.0), 0.34, 5.5, {"att": 1.0, "fog": 0.2, "spec": 0.4})
-		_b(c, "g.day", -7.06, 2.43, zz - 0.3, -6.94, 2.445, zz + 0.3, 0.0, "t")
+
+
+## the windows of the rooms one can come to
+static func _windows(c: Dictionary) -> Array:
+	return LANCETS.filter(func(l: Array) -> bool: return not c["held"] or float(l[0]) > -25.0)
 
 
 # ------------------------------------------------------------------ glass, grids and shutters in the lancets
@@ -919,7 +1294,7 @@ static func _lancets(c: Dictionary) -> void:
 	var z: Node3D = c["z"]
 	var held: bool = c["held"]
 	var sh: Array = []
-	for l: Array in LANCETS:
+	for l: Array in _windows(c):
 		var zz: float = l[0]
 		var w: float = l[1]
 		var y: float = l[2]
@@ -955,7 +1330,7 @@ static func _light(c: Dictionary) -> void:
 	var box := func(z0: float, z1: float, y0: float, y1: float) -> void:
 		co.append([Transform3D(Basis.IDENTITY, Vector3(m * (HX + TW * 0.5 + 0.06), (y0 + y1) * 0.5, (z0 + z1) * 0.5)), Vector3(TW - 0.10, y1 - y0, absf(z1 - z0))])
 	var prev := 14.0
-	for l: Array in LANCETS:
+	for l: Array in _windows(c):
 		var zz: float = l[0]
 		var hw: float = float(l[1]) * 0.5
 		box.call(prev, zz + hw, -1.0, 26.0)
@@ -968,8 +1343,11 @@ static func _light(c: Dictionary) -> void:
 		prev = zz - hw
 	box.call(prev, -74.0, -1.0, 26.0)
 	var S := Vector3(m * 0.8769, 0.3827, -0.2910)
-	var to := Vector3(0.0, 4.0, -29.0)
-	z.call("spot", to + S * 150.0, to, Color(1.0, 0.80, 0.50), 6.4, 230.0, 12.6, {"shadow": true, "fog": 1.5 if held else 1.0, "att": 0.0, "edge": 0.2, "size": 0.25, "gi": 0.6, "bias": 0.03, "nbias": 0.8, "blur": 0.8, "name": "Ten"})
+	# (one lamp over the whole suite laid its shadow map across 67 m, 65 mm a point, and every edge of the light was a staircase. So there
+	# are two, each as wide as the windows it is for, and as big as the sun is at that distance: an edge five metres off is 45 mm soft)
+	for q: Array in ([["Ten", -13.0, 6.3, 4.6]] if held else [["Ten", -13.0, 6.3, 4.6], ["TenOn", -52.75, 4.6, 2.75]]):
+		var to := Vector3(m * HX, q[2], q[1])
+		z.call("spot", to + S * 150.0, to, Color(1.0, 0.80, 0.50), 6.4, 230.0, q[3], {"shadow": true, "fog": 1.5 if held else 1.0, "att": 0.0, "edge": 0.12, "size": 1.3, "gi": 0.6, "bias": 0.03, "nbias": 0.8, "blur": 0.8, "name": q[0]})
 	var warm := Color(1.0, 0.76, 0.48)
 	# the antechamber
 	_lit(c, z.call("omni", Vector3(0, 5.6, -3.75), warm, 1.7, 10.5, {"att": 1.0, "fog": 0.5, "spec": 0.4, "shadow": true, "size": 0.1, "cube": true}), -3.0)
@@ -981,22 +1359,61 @@ static func _light(c: Dictionary) -> void:
 	# (on the leaves of the door one goes on by, from the beam before it: where to)
 	_lit(c, z.call("spot", Vector3(0, 7.9, -4.6), Vector3(0, 2.0, -7.5), Color(1.0, 0.82, 0.56), 5.0, 9.0, 21.0, {"shadow": true, "fog": 0.2, "spec": 0.8, "att": 0.7, "edge": 0.9, "size": 0.06, "name": "OnDoor"}), -3.5)
 	# the audience room: the lit stone in front, the bare lamp behind it
-	_lit(c, z.call("area", Vector3(0, 3.6, SCREEN + 0.10), Vector3(0, 0, 1), 6.0, 5.5, Color(1.0, 0.58, 0.26), 0.16, 14.0, {"fog": 1.0, "spec": 0.3}), -15.0)
-	_lit(c, z.call("omni", Vector3(0, 1.54, -17.95), Color(1.0, 0.72, 0.42), 1.15, 10.0, {"att": 1.0, "fog": 0.6, "spec": 0.5, "shadow": true, "size": 0.05, "cube": true, "name": "BareLamp"}), -17.0)
+	_lit(c, z.call("area", Vector3(0, 3.6, SCREEN + 0.10), Vector3(0, 0, 1), 6.0, 5.5, Color(1.0, 0.64, 0.33), 0.16, 14.0, {"fog": 0.7, "spec": 0.3}), -15.0)
+	_lit(c, z.call("spot", Vector3(0, 0.10, GIANT_Z - 1.15), Vector3(0, 0.10 + 0.574, GIANT_Z - 1.15 + 0.819), Color(1.0, 0.78, 0.50), 5.5, 15.0, 74.0, {"att": 0.5, "edge": 0.3, "fog": 1.2, "spec": 0.0, "shadow": true, "size": 0.015, "blur": 0.6, "name": "BareLamp"}), -17.0)
+	_lit(c, z.call("area", Vector3(0, 3.8, SCREEN - 0.12), Vector3(0, 0, -1), 6.0, 5.5, Color(1.0, 0.78, 0.54), 0.13, 12.0, {"fog": 0.2, "spec": 0.12}), -17.0)
 	for zz: float in [-12.4, -20.6]:
-		_lit(c, z.call("omni", Vector3(0, 8.4, zz), warm, 0.8, 9.6, {"att": 1.0, "fog": 0.4, "spec": 0.4}), zz)
+		_lit(c, z.call("omni", Vector3(0, 8.4, zz), warm, 0.8, 9.6, {"att": 1.0, "fog": 0.4, "spec": 0.0}), zz)      # (no lamp hangs there, so the lit stone has none to show)
+	# (on the robe, from the head of the screen: a white light, so that leaf is seen to be leaf and damask green)
+	_lit(c, z.call("spot", Vector3(m * 0.85, 4.5, SCREEN - 0.35), Vector3(0, 1.42, GIANT_Z), Color(1.0, 0.94, 0.86), 3.4, 7.5, 19.0, {"shadow": true, "fog": 0.2, "att": 0.6, "edge": 0.6, "size": 0.05, "spec": 0.6, "name": "OnTheRobe"}), -17.0)
 	for s: float in [-1.0, 1.0]:
 		_lit(c, z.call("omni", Vector3(s * 4.15, 2.45, -15.3), warm, 0.5, 4.2, {"att": 1.2, "fog": 0.4, "spec": 0.3}), -14.0)
+	if held:
+		# (what comes from under the door that is tied: it is there whether the suite is awake or not)
+		z.call("area", Vector3(0, 0.030, -24.93), Vector3(0, 0.10, 1), 2.3, 0.03, Color(1.0, 0.80, 0.50), 9.0, 2.6, {"fog": 0.6, "spec": 0.10, "nogi": true, "name": "Under"})
+		z.call("omni", Vector3(0.18, 1.10, -24.86), Color(1.0, 0.82, 0.54), 0.05, 0.7, {"att": 1.0, "fog": 0.0, "spec": 0.0, "nogi": true})
+	else:
+		_light_on(c)
+	# the bedchamber
+	# (the day in its own court does not wait for anybody to wake)
+	z.call("area", Vector3(-12.85 * m, 2.35, -24.28), Vector3(0, -0.12, 1), 3.3, 3.4, Color(0.80, 0.90, 1.0), 0.50, 13.0, {"fog": 0.7, "spec": 0.5, "shadow": true, "name": "Court"})
+	z.call("omni", Vector3(-12.85 * m, 4.4, -25.7), Color(0.88, 0.94, 1.0), 1.1, 4.0, {"att": 0.8, "fog": 0.0, "spec": 0.0})
+	for x: float in [-9.02, -16.68]:
+		_lit(c, z.call("area", Vector3(x * m, 4.56, -18.75), Vector3((-0.55 if x > -12.0 else 0.55) * m, 1, 0), 10.4, 0.12, warm, 5.0, 6.0, {"spec": 0.1, "fog": 0.2}), -19.0)
+	_lit(c, z.call("spot", Vector3(-17.05 * m, 3.02, -20.5), Vector3(-17.34 * m, 1.0, -20.5), Color(1.0, 0.86, 0.66), 5.0, 3.4, 34.0, {"fog": 0.4, "spec": 0.3, "name": "Robe"}), -20.0)
+	for x: float in [-9.15, -16.55]:
+		for zz: float in [-19.05, -21.95]:
+			_lit(c, z.call("omni", Vector3(x * m, 2.35, zz), warm, 0.30, 3.2, {"att": 1.1, "fog": 0.2, "spec": 0.3}), -20.0)
+	if not held:
+		for x: float in [-11.15, -14.55]:
+			z.call("omni", Vector3(x, 1.80, -13.72), warm, 0.55, 5.0, {"att": 1.1, "fog": 0.3, "spec": 0.3})
+		z.call("spot", Vector3(-12.85, 3.55, -14.42), Vector3(-12.85, 0.7, -14.75), Color(1.0, 0.84, 0.62), 2.6, 5.0, 44.0, {"fog": 0.6, "spec": 0.2, "edge": 0.8, "name": "Crown"})
+		# the room behind the panel: one lamp, whiter than any in the suite; and the line of it that falls out along the wall
+		z.call("spot", LAMP + Vector3(0, -0.01, 0), LAMP - Vector3(0, 1, 0), Color(1.0, 0.955, 0.89), 1.30, 4.6, 77.0, {"att": 0.8, "edge": 0.55, "fog": 0.1, "spec": 0.3, "shadow": true, "size": 0.02, "name": "Cell"})
+		z.call("omni", LAMP + Vector3(0, 0.16, 0), Color(1.0, 0.93, 0.85), 0.24, 3.4, {"att": 0.9, "fog": 0.0, "spec": 0.0})      # (what comes through the porcelain)
+		var gap := Vector3(JIB + 0.47, 1.22, float(BED[2]) - 0.10)
+		z.call("area", gap, Vector3(0.80, 0, -0.60), 0.13, 2.3, Color(1.0, 0.955, 0.89), 1.1, 3.4, {"fog": 0.5, "spec": 0.2, "shadow": true, "name": "Ajar"})
+	z.call("bounce", Vector3(-m * 6.0, 7.0, -12.4 if held else -29.2), Vector3(26.5, 17.0, 29.4 if held else 63.0), {"interior": true, "energy": 0.62, "prop": 0.55, "sub": VoxelGI.SUBDIV_128})
+	var rooms: Array = [[Vector3(0, 4.4, -3.75), Vector3(10.6, 9.4, 8.6), -2.6], [Vector3(0, 7.0, -16.5), Vector3(10.6, 15.0, 16.8), -5.2], [Vector3(-12.85 * m, 2.6, -18.75), Vector3(8.6, 5.4, 11.8), -0.9]]
+	if not held:
+		rooms.append_array([[Vector3(0, 3.0, -30.75), Vector3(5.4, 6.4, 11.4), -1.3], [Vector3(0, 4.0, -41.6), Vector3(9.4, 8.6, 9.2), -2.2], [Vector3(0, 4.4, -52.75), Vector3(10.6, 9.4, 12.4), -2.6], [Vector3(-15.85, 1.25, -10.75), Vector3(2.5, 2.7, 3.1), 0.2]])
+	for q: Array in rooms:
+		z.call("probe", q[0], q[1], {"off": Vector3(0, q[2], 1.2 if (q[1] as Vector3).z > 4.0 else 0.0), "far": 40.0, "blend": 0.5 if (q[1] as Vector3).z > 4.0 else 0.2})
+	z.call("dust", Vector3(0, 4.0, -16.0), Vector3(9.0, 9.0, 16.0), 300 if held else 160, Color(1.0, 0.92, 0.74), 0.014)
+	if not held:
+		z.call("dust", Vector3(0, 3.0, -52.7), Vector3(9.0, 7.0, 11.0), 140, Color(1.0, 0.92, 0.74), 0.012)
+
+
+## the lamps of the three rooms beyond the audience room, which only the kept suite can be walked into
+static func _light_on(c: Dictionary) -> void:
+	var z: Node3D = c["z"]
+	var m: float = c["m"]
+	var warm := Color(1.0, 0.76, 0.48)
 	# the heads
 	for j in 4:
 		var zz := -26.92 - 2.55 * j
 		for s: float in [-1.0, 1.0]:
-			var keep: bool = held and j == 3 and s * m > 0.0
-			var l: Light3D = z.call("omni", Vector3(s * 1.78, 2.42, zz + 0.42), Color(1.0, 0.80, 0.55), 1.35, 3.0, {"att": 1.1, "fog": 0.4, "spec": 0.7})
-			if not keep:
-				_lit(c, l, zz)
-			else:
-				l.light_energy = 0.6
+			z.call("omni", Vector3(s * 1.78, 2.42, zz + 0.42), Color(1.0, 0.80, 0.55), 1.35, 3.0, {"att": 1.1, "fog": 0.4, "spec": 0.7})
 			_lit(c, z.call("omni", Vector3(s * 1.80, 4.45, zz + 0.40), Color(1.0, 0.80, 0.55), 0.85, 2.6, {"att": 1.1, "fog": 0.3, "spec": 0.6}), zz)
 	# the visor's room
 	_lit(c, z.call("spot", Vector3(VC.x, 7.8, VC.y), Vector3(VC.x, 0.0, VC.y), Color(0.95, 0.97, 1.0), 4.0, 10.0, 24.0, {"shadow": true, "fog": 2.2, "att": 0.6, "edge": 0.6, "size": 0.2, "name": "Eye"}), -40.0)
@@ -1006,24 +1423,6 @@ static func _light(c: Dictionary) -> void:
 		_lit(c, z.call("omni", Vector3(0.55 * m, 5.6, zz), warm, 0.95, 9.0, {"att": 1.0, "fog": 0.4, "spec": 0.4}), zz)
 	_lit(c, z.call("spot", Vector3(-m * 2.4, 6.4, -54.6), Vector3(0, 2.4, -59.1), Color(1.0, 0.80, 0.52), 5.0, 9.0, 24.0, {"fog": 0.6, "spec": 0.8, "name": "Orans"}), -57.0)
 	_lit(c, z.call("omni", Vector3(0.55 * m, 1.35, -51.2), Color(0.8, 1.0, 0.85), 0.35, 2.6, {"att": 1.2, "fog": 0.2, "spec": 0.3}), -52.0)
-	# the bedchamber
-	# (the day in its own court does not wait for anybody to wake)
-	z.call("area", Vector3(-12.85 * m, 2.35, -24.28), Vector3(0, -0.12, 1), 3.3, 3.4, Color(0.80, 0.90, 1.0), 0.50, 13.0, {"fog": 0.7, "spec": 0.5, "shadow": true, "name": "Court"})
-	z.call("omni", Vector3(-12.85 * m, 4.4, -25.7), Color(0.88, 0.94, 1.0), 1.1, 4.0, {"att": 0.8, "fog": 0.0, "spec": 0.0})
-	for x: float in [-9.02, -16.68]:
-		_lit(c, z.call("area", Vector3(x * m, 4.56, -18.75), Vector3((-0.55 if x > -12.0 else 0.55) * m, 1, 0), 10.4, 0.12, warm, 5.0, 6.0, {"spec": 0.1, "fog": 0.2}), -19.0)
-	for x: float in [-11.23, -14.47]:
-		_lit(c, z.call("omni", Vector3(x * m, 1.80, -13.72), warm, 0.55, 5.0, {"att": 1.1, "fog": 0.3, "spec": 0.3}), -20.0)
-	_lit(c, z.call("spot", Vector3(-12.85 * m, 3.55, -14.3), Vector3(-12.85 * m, 0.7, -14.6), warm, 2.2, 5.0, 42.0, {"fog": 0.6, "spec": 0.3, "edge": 0.8}), -20.0)
-	_lit(c, z.call("spot", Vector3(-17.05 * m, 3.02, -20.5), Vector3(-17.34 * m, 1.0, -20.5), Color(1.0, 0.86, 0.66), 5.0, 3.4, 34.0, {"fog": 0.4, "spec": 0.3, "name": "Robe"}), -20.0)
-	for x: float in [-9.15, -16.55]:
-		for zz: float in [-19.05, -21.95]:
-			_lit(c, z.call("omni", Vector3(x * m, 2.35, zz), warm, 0.30, 3.2, {"att": 1.1, "fog": 0.2, "spec": 0.3}), -20.0)
-	z.call("bounce", Vector3(-m * 6.0, 7.0, -29.2), Vector3(26.5, 17.0, 63.0), {"interior": true, "energy": 0.62, "prop": 0.55, "sub": VoxelGI.SUBDIV_128})
-	for q: Array in [[Vector3(0, 4.4, -3.75), Vector3(10.6, 9.4, 8.6), -2.6], [Vector3(0, 7.0, -16.5), Vector3(10.6, 15.0, 16.8), -5.2], [Vector3(0, 3.0, -30.75), Vector3(5.4, 6.4, 11.4), -1.3], [Vector3(0, 4.0, -41.6), Vector3(9.4, 8.6, 9.2), -2.2], [Vector3(0, 4.4, -52.75), Vector3(10.6, 9.4, 12.4), -2.6], [Vector3(-12.85 * m, 2.6, -18.75), Vector3(8.6, 5.4, 11.8), -0.9]]:
-		z.call("probe", q[0], q[1], {"off": Vector3(0, q[2], 1.2), "far": 40.0, "blend": 0.5})
-	z.call("dust", Vector3(0, 4.0, -16.0), Vector3(9.0, 9.0, 16.0), 300 if held else 160, Color(1.0, 0.92, 0.74), 0.014)
-	z.call("dust", Vector3(0, 3.0, -52.7), Vector3(9.0, 7.0, 11.0), 140, Color(1.0, 0.92, 0.74), 0.012)
 
 
 # ------------------------------------------------------------------ who keeps it
@@ -1038,9 +1437,9 @@ static func _people(c: Dictionary) -> void:
 	else:
 		Servant.beat(z, Servant.steward(z, "Steward", k.at(Vector3(m * 3.2, 0, -10.5)), {"cloth": "dam", "holds": "tea"}), PackedVector3Array([Vector3(-m * 3.4, 0, -5.9), Vector3(-m * 1.9, 0, -4.6), Vector3(0, 0, -5.4), Vector3(0, 0, -9.6), Vector3(m * 4.25, 0, -13.4), Vector3(m * 4.30, 0, -18.0), Vector3(m * 1.9, 0, -19.6)]), 0.5, 14.0, 0.5)
 		Servant.stand(z, Servant.steward(z, "Librarian", k.at(Vector3(m * 3.1, 0, -57.0), -m * 0.5), {"cloth": "velv", "sash": "dam", "holds": "lamp", "s": 0.95}))
-	# in its cradle in the passage, one that is always asleep
-	var s := Servant.steward(z, "Cradled", _at(c, -8.2, 0.0, -27.95, 1.0), {"cloth": "blkc", "sash": "velv", "glow": "g.off", "s": 0.93})
-	(s["head"] as Node3D).rotation = Vector3(0.42, 0.0, 0.0)
+		# in its cradle in the passage, one that is always asleep
+		var s := Servant.steward(z, "Cradled", _at(c, -8.2, 0.0, -27.95, 1.0), {"cloth": "blkc", "sash": "velv", "glow": "g.off", "s": 0.93})
+		(s["head"] as Node3D).rotation = Vector3(0.42, 0.0, 0.0)
 
 
 static func _uses(c: Dictionary) -> void:
@@ -1049,29 +1448,43 @@ static func _uses(c: Dictionary) -> void:
 	var held: bool = c["held"]
 	var host: Node = z.get("host")
 	z.call("use", Vector3(-m * 4.8, 1.7, -3.95), "Look for your own", func(_c: Dictionary) -> bool:
-		host.call("toast", "Twenty-three are the same face", "The proxies of this suite all wear their Heir's. The one empty peg is at your height." if not held else "Dust on every brow. The one empty peg is at your height.", 8.0)
+		if held:
+			host.call("toast", "Twenty-four bare pegs", "Behind each of them the velvet is clean, in the shape of a face. They went out on one morning, all twenty-four, to look for somebody; and they were wearing what they were looking for.", 10.0)
+		else:
+			host.call("toast", "Twenty-three are the same face", "The proxies of this suite all wear their Heir's. The one empty peg is at your height.", 8.0)
 		return true, {"sub": "Twenty-four pegs", "reach": 3.0})
 	z.call("use", Vector3(0, 1.1, -14.7), "Address the Heir", func(_c: Dictionary) -> bool:
 		if held and not host.call("has", "held_awake"):
-			host.call("toast", "Nobody", "The screen stands open. Through it, thirty metres off, one lamp is burning in front of one covered head.", 7.0)
+			host.call("toast", "Nobody", "The screen stands open. Behind the chair there is a door that has been tied shut, and there is light under it.", 7.0)
 		else:
 			host.call("toast", "\"It is in hand.\"", "The voice is kind and comes from everywhere. The giant on the stone has not moved. It has been in hand for eleven years.", 9.0)
 		return true, {"sub": "One kneels, and looks at the lower edge of the screen", "reach": 2.8})
-	z.call("use", Vector3(0, 1.5, -17.6), "Look at the giant", func(_c: Dictionary) -> bool:
-		host.call("toast", "A mask on a pole", "And a lamp behind it. The chair faces the other way, and the cushion has no dent in it.", 8.0)
+	z.call("use", Vector3(0, 1.45, GIANT_Z + 0.5), "Look at the giant", func(_c: Dictionary) -> bool:
+		host.call("toast", "Nobody is in it", "A robe on a frame, two gloves, a face. On the floor behind it there is a lamp. You put a hand up one of the sleeves, and there is nothing in there as far as the elbow." if not held or host.call("has", "held_awake") else "Under the sheet there is a robe, and under the robe there is a frame.", 9.0)
 		return true, {"sub": "It is this high", "reach": 2.6})
+	if held:
+		z.call("use", Vector3(0.18, 1.2, -24.9), "Look through the keyhole", func(_c: Dictionary) -> bool:
+			host.call("toast", "One lamp", "It burns at the far end of a gallery, in front of one covered head. There is oil in a lamp like that for a single night. The oldest of the ribbons is eleven years old.", 11.0)
+			return true, {"sub": "Eleven ribbons through the handles: ten of them yellowed, one white", "reach": 2.4})
+		z.call("use", Vector3(-12.85 * m, 0.9, CHAIR), "Read the letter", func(_c: Dictionary) -> bool:
+			host.call("toast", "To whoever opens this", "\"The suite is ready.\" It is dated the day after the Heir left, and every day since; this is the last of four thousand. Whoever puts it here each morning sits down to look at the tree. The seat is worn.", 11.0)
+			return true, {"sub": "One chair, with its back to where the bed was", "reach": 2.4})
+		z.call("use", Vector3(-17.0 * m, 1.3, -20.5), "Look at the stand", func(_c: Dictionary) -> bool:
+			host.call("toast", "The only thing that was taken", "The rug has been rolled up and numbered, and the bed, and the curtains. What hung here was gone before anybody came to put it away. It would have fitted somebody nine years old.", 10.0)
+			return true, {"sub": "A stand for a small robe", "reach": 2.8})
+		return
 	z.call("use", Vector3(VC.x, 1.35, VC.y), "Look through the visor", func(_c: Dictionary) -> bool:
 		host.call("set_flag", "visor", not bool(host.call("has", "visor")))
 		host.call("toast", "Behind the glass" if host.call("has", "visor") else "You take it off", "Everybody in the building is a number and a colour of light. The ones without a number are not shown." if host.call("has", "visor") else "They are there again.", 8.0)
 		return true, {"sub": "It has been made for one head", "reach": 2.6})
-	z.call("use", Vector3(-17.0 * m, 1.3, -20.5), "Look at the robe", func(_c: Dictionary) -> bool:
-		host.call("toast", "Cut for somebody nine years old", "It was pressed this morning. It has been pressed every morning for eleven years." if not held else "The left sleeve is turned back twice, the way one does for a child who will grow into it.", 8.0)
+	z.call("use", Vector3(-17.0, 1.3, -20.5), "Look at the robe", func(_c: Dictionary) -> bool:
+		host.call("toast", "Cut for somebody nine years old", "It was pressed this morning. It has been pressed every morning for eleven years.", 8.0)
 		return true, {"sub": "It is the smallest thing in the suite", "reach": 2.8})
-	z.call("use", Vector3(-9.62 * m, 0.9, -14.75), "Lay a hand on it", func(_c: Dictionary) -> bool:
-		host.call("toast", "It is warm" if not held else "It is cold", "The great bed is made every morning. Nobody has had to unmake it." if not held else "A small hollow at the head of it, which the foam has kept.", 8.0)
-		return true, {"sub": "An ancestors' ward bed, behind a screen", "reach": 2.6})
+	z.call("use", Vector3(-15.86, 1.0, -10.2), "Lay a hand on it", func(_c: Dictionary) -> bool:
+		host.call("toast", "It is warm", "The great bed is made every morning, and nobody has had to unmake it. On the hook is the twenty-fourth face. Whoever slept here has gone out without it.", 10.0)
+		return true, {"sub": "An ancestors' ward bed, in a room that is on no plan", "reach": 2.6})
 	z.call("use", Vector3(m * 0.55, 1.0, -51.4), "Read the letter", func(_c: Dictionary) -> bool:
-		host.call("toast", "To the occupant", "\"Honoured Heir: the petition you sent us in your ninth year is in hand.\" It is signed by this suite's own proxy." if not held else "\"To whoever opens this: the suite is ready.\" It is dated the day after the Heir left, and every day since; this is the last of four thousand.", 10.0)
+		host.call("toast", "To the occupant", "\"Honoured Heir: the petition you sent us in your ninth year is in hand.\" It is signed by this suite's own proxy.", 10.0)
 		return true, {"sub": "The capsule beside it has not been opened", "reach": 2.6})
 	z.call("use", Vector3(m * 0.55, 1.1, -53.0), "Find where you are", func(_c: Dictionary) -> bool:
 		host.call("toast", "One to six hundred and forty", "One window is lit, the size of a grain, two thirds of the way up the north-east point. The rest is dark, which is not a mistake of the model's.", 8.0)
@@ -1092,17 +1505,14 @@ static func _held(c: Dictionary) -> void:
 	var glass: Array = []
 	for j in GL.size():
 		glass.append([mats.call("mat", GL[j]), [-3.5, -14.0, -30.0, -41.0, -52.0, -20.0][j], 2.6])
-	for q: Array in [["onyx.held", 2.5], ["onyx.hback", 2.4]]:
+	for q: Array in [["onyx.held", 2.5], ["onyx.hback", 0.7]]:
 		glass.append([mats.call("mat", q[0]), -60.0, q[1]])
-	glass.append([mats.call("mat", "alab.held"), -41.0, 1.25])
 	glass.append([mats.call("mat", "ony.nh"), -30.0, 0.55])
 	for g: Array in glass:
 		(g[0] as ShaderMaterial).set_shader_parameter("energy", 0.0)
 	# asleep, all there is comes round the edges of the shutters: the sky, cold, a blade of it at every window
 	var slits: Array = []
-	for l: Array in LANCETS:
-		if float(l[0]) < -24.0 and float(l[0]) > -45.0:
-			continue
+	for l: Array in _windows(c):
 		var a: Light3D = z.call("area", Vector3(m * (HX + 0.40), float(l[2]) + float(l[3]) * 0.5, l[0]), Vector3(-m, -0.12, 0.0), 0.16, float(l[3]), Color(0.52, 0.72, 1.0), 1.0, 13.0, {"fog": 2.4, "spec": 1.0, "live": true, "nogi": true})
 		slits.append(a)
 	# the bounce was baked with the lamps lit: asleep, there is none to speak of, in the rooms or in their dust

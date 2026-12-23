@@ -28,6 +28,12 @@ uniform float pools = 0.0;              // out of doors under a low cloud: how m
 uniform float sat = 1.0;
 uniform float calm = 0.0;               // a loud figure hushed
 uniform vec3 mean_c = vec3(0.5);
+// WHERE PEOPLE HAVE ALWAYS WALKED: a line from point to point (xy, in the zone's metres; w: half its width there; z 1: the line ends
+// here and the next point begins another). The stone along it is paler, its joints are full, and out of doors the wet stays in it
+uniform vec4 worn[24];
+uniform int worn_n = 0;
+uniform float worn_k = 0.7;
+uniform vec2 worn_to = vec2(1.45, 0.06);       // how much paler; how much duller
 
 float h1(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 float vn(vec2 p) {
@@ -35,6 +41,18 @@ float vn(vec2 p) {
 	vec2 f = fract(p);
 	f = f * f * (3.0 - 2.0 * f);
 	return mix(mix(h1(i), h1(i + vec2(1.0, 0.0)), f.x), mix(h1(i + vec2(0.0, 1.0)), h1(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+float wear_at(vec2 m) {
+	float k = 0.0;
+	for (int i = 0; i < worn_n - 1; i++) {
+		if (worn[i].z > 0.5) { continue; }
+		vec2 a = worn[i].xy;
+		vec2 d = worn[i + 1].xy - a;
+		float t = clamp(dot(m - a, d) / max(dot(d, d), 1e-4), 0.0, 1.0);
+		float w = mix(worn[i].w, worn[i + 1].w, t);
+		k = max(k, 1.0 - length(m - a - d * t) / w);
+	}
+	return k;
 }
 float hexd(vec2 p) { p = abs(p); return max(p.y, p.x * 0.8660254 + p.y * 0.5); }
 
@@ -95,13 +113,22 @@ void fragment() {
 	c = mix(vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), c, sat);
 	c *= 1.0 + (h1(id + 41.0) - 0.5) * 2.0 * vary;
 	float ln = (1.0 - smoothstep(joint * 0.5, joint * 0.5 + w, edge)) * clamp(joint / w, 0.0, 1.0);
+	float wk = 0.0;
+	if (worn_n > 1) {
+		wk = wear_at(m + org);
+		wk = smoothstep(0.0, 0.75, wk + (vn(m * 0.9) - 0.5) * 0.34 + (vn(m * 4.3 + 3.0) - 0.5) * 0.12) * worn_k;
+		float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
+		c = mix(c, mix(c, vec3(l), 0.35) * worn_to.x + 0.004, wk);
+		ln *= 1.0 - 0.6 * wk;
+	}
 	ALBEDO = mix(c, joint_col, ln);
 	METALLIC = joint_metal * ln;
-	float wr = r * rough_mul + rough_add;
+	float wr = r * rough_mul + rough_add + worn_to.y * wk;
 	float ro = clamp(mix(mix(wr, 0.32, ln), 0.05, wet), 0.03, 1.0);
 	if (pools > 0.0) {
 		// water lies where the slabs have settled, each a little its own way, and drains at the joints; the rest is damp, and darker for it
 		float q = vn(m * 0.17) * 0.52 + vn(m * 0.47 + 9.0) * 0.32 + vn(m * 1.9 + 4.0) * 0.16 + (h1(id + 57.0) - 0.5) * 0.14 - ln * 0.08;
+		q += 0.10 * wk;
 		float film = smoothstep(0.0, 0.07, q - mix(0.86, 0.26, pools));
 		ALBEDO *= mix(0.66, 0.46, film);
 		METALLIC *= 1.0 - film;

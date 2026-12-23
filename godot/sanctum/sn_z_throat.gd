@@ -18,23 +18,39 @@ const R1 := 18.75
 const RISE := 1.0 / 6.0
 const DTH := -0.017964        # a tread's angle: 0.30 m on the middle line
 const T0 := 1.22173           # 70 degrees: the first tread, to the right of the door
-const KEYS := ["dark", "ash", "ashd", "cream", "anc", "ancd", "blk", "bas", "brz", "brzb", "brass", "gilt", "carve", "mask", "musl", "blkc", "velv", "cer", "obs",
+const KEYS := ["dark", "ash", "ashd", "cream", "anc", "ancd", "blk", "bas", "brz", "brzb", "brass", "gilt", "carve", "mask", "musl", "blkc", "velv", "cer", "obs", "felt", "wood", "parch", "water", "g.lamp",
 	"f.flag", "f.black", "f.cer", "g.warm", "g.dim", "g.cyan", "g.white", "g.day"]
 
-## the climb: [first angle, first height, treads], then the landing after it: [name, its arc in degrees]
+## the climb: flights of thirty treads, and after each a landing. Four landings are thresholds and have a name; the eleven others are for
+## getting one's breath back, and each has a small thing on its wall (a stair of four hundred and fifty treads without a place to stop
+## is a ladder). [first angle, first height, treads, the landing's two ends and height, its name or ""]
+const FLIGHT := 30
+const REST := 9.37            # degrees: 2.7 m (so that the Robing's two walls fall on two sides of the shaft)
 static func climb() -> Array:
 	var out: Array = []
 	var a := T0
 	var y := 0.0
-	for f: Array in [[180, "eye", 24.0], [90, "robing", 34.0], [90, "visor", 24.0], [90, "top", 46.0]]:
-		var n: int = f[0]
-		var a1 := a + DTH * n
-		var y1 := y + RISE * n
-		var a2 := a1 - deg_to_rad(f[2])
-		out.append({"a0": a, "y0": y, "n": n, "a1": a1, "y1": y1, "a2": a2, "name": f[1]})
-		a = a2
-		y = y1
+	for f: Array in [[6, "eye", 24.0], [3, "robing", 48.0], [3, "visor", 24.0], [3, "top", 46.0]]:
+		for j in int(f[0]):
+			var last: bool = j == int(f[0]) - 1
+			var a1 := a + DTH * FLIGHT
+			var y1 := y + RISE * FLIGHT
+			var a2 := a1 - deg_to_rad(float(f[2]) if last else REST)
+			out.append({"a0": a, "y0": y, "n": FLIGHT, "a1": a1, "y1": y1, "a2": a2, "name": f[1] if last else ""})
+			a = a2
+			y = y1
 	return out
+
+
+## the i-th landing that has a name: 0 the Closed Eye, 1 the Robing, 2 the Visor, 3 the top
+static func gate(i: int) -> Dictionary:
+	return climb().filter(func(f: Dictionary) -> bool: return f["name"] != "")[i]
+
+
+## the side of the shaft the trunk's car is in, at the top landing (radians)
+static func car() -> float:
+	var f := gate(3)
+	return deg_to_rad(15.0 * roundf(rad_to_deg((float(f["a1"]) + float(f["a2"])) * 0.5) / 15.0))
 
 
 ## the tread's height at the angle a (between the flights: the landing's)
@@ -47,8 +63,8 @@ static func y_at(a: float) -> float:
 	return 75.0
 
 
-static func materials(_mats: Object) -> void:
-	pass
+static func materials(mats: Object) -> void:
+	mats.call("add", "g.wake", {"s": "sn_glow", "lib": "stone.alabaster", "glow": Vector3(0.10, 0.80, 1.0), "energy": 0.03, "tile": 0.8, "lit": 0.5, "gi": Color(0.05, 0.10, 0.12)})
 
 
 static func build(z: Node3D) -> void:
@@ -56,7 +72,7 @@ static func build(z: Node3D) -> void:
 	z.set_meta("start", [Vector3(0, 0.1, 17.6), 0.0])
 	_shaft(k)
 	_mains(k)
-	_stair(k)
+	_stair(k, z)
 	_eye(k, z)
 	_robing(k, z)
 	_visor(k, z)
@@ -164,7 +180,7 @@ static func _mains(k: Kit) -> void:
 	k.put("collar", k.at(Vector3(0, 10.6, 0)))
 
 
-static func _stair(k: Kit) -> void:
+static func _stair(k: Kit, z: Node3D) -> void:
 	for f: Dictionary in climb():
 		var y0: float = f["y0"]
 		var low := y0 < 29.0
@@ -178,10 +194,18 @@ static func _stair(k: Kit) -> void:
 		var a2: float = f["a2"]
 		var rail := func(a: float) -> float: return y0 + (a0 - a) / -DTH * RISE
 		k.helix_wall(key, Vector2.ZERO, R0 - 0.02, 0.30, 1.72, a0, a1, int(int(f["n"]) / 3.0), func(a: float) -> float: return float(rail.call(a)) - 0.62)
-		k.helix_wall("brass", Vector2.ZERO, R0 - 0.02, 0.36, 0.07, a0, a1, int(int(f["n"]) / 3.0), func(a: float) -> float: return float(rail.call(a)) + 1.10, {"solid": false})
+		# (the rail is let into the coping: a lip over it, under light from straight above, throws a saw's edge down the whole wall)
+		k.helix_wall("brass", Vector2.ZERO, R0 - 0.02, 0.20, 0.05, a0, a1, int(int(f["n"]) / 3.0), func(a: float) -> float: return float(rail.call(a)) + 1.10, {"solid": false})
 		var yl: float = f["y1"]
-		k.helix_wall(key, Vector2.ZERO, R0 - 0.02, 0.30, 1.72, a1, a2, mm, func(_a: float) -> float: return yl - 0.62)
-		k.helix_wall("brass", Vector2.ZERO, R0 - 0.02, 0.36, 0.07, a1, a2, mm, func(_a: float) -> float: return yl + 1.10, {"solid": false})
+		var open: bool = is_equal_approx(yl, 65.0)      # (one landing has bars instead of a wall: whoever sits there looks down)
+		k.helix_wall(key, Vector2.ZERO, R0 - 0.02, 0.30, 0.74 if open else 1.72, a1, a2, mm, func(_a: float) -> float: return yl - 0.62)
+		k.helix_wall("brass", Vector2.ZERO, R0 - 0.02, 0.20, 0.05, a1, a2, mm, func(_a: float) -> float: return yl + 1.10, {"solid": false})
+		if open:
+			for q in 17:
+				k.push(Kit.radial(lerpf(a1, a2, (q + 0.5) / 17.0), yl, R0 - 0.02))
+				k.bx("brzb", -0.018, 0.12, -0.018, 0.018, 1.10, 0.018, 0.0, "tb")
+				k.sol_box(-0.10, 0.0, -0.08, 0.10, 1.15, 0.08)
+				k.pop()
 		# the line of light under its inner edge: from the floor it draws the whole climb
 		var gl := "g.warm" if y0 < 44.0 else "g.white"
 		k.helix_wall(gl, Vector2.ZERO, R0 - 0.20, 0.06, 0.13, a0, a1, int(int(f["n"]) / 3.0), func(a: float) -> float: return float(rail.call(a)) - 0.52, {"solid": false})
@@ -192,10 +216,130 @@ static func _stair(k: Kit) -> void:
 			k.helix_wall(key, Vector2.ZERO, R1 - d * 0.5 + 0.1, d + 0.2, 0.42, a0, a1, int(int(f["n"]) / 4.0), func(a: float) -> float: return float(rail.call(a)) - 1.0 - 0.42 * q, {"solid": false})
 			k.helix_wall(key, Vector2.ZERO, R1 - d * 0.5 + 0.1, d + 0.2, 0.42, a1, a2, mm, func(_a: float) -> float: return yl - 1.0 - 0.42 * q, {"solid": false})
 	wall_lamps(k)
+	for i in climb().size():
+		if climb()[i]["name"] == "":
+			_rest(k, z, i)
 	k.push(Kit.radial(T0 + 0.004))
 	k.sb("cream", R0 - 0.3, 0.0, -0.05, R0 + 0.26, 1.5, 0.5, 0.03, "b")
 	k.bx("brass", R0 - 0.36, 1.5, -0.11, R0 + 0.32, 1.58, 0.56, 0.02)
 	k.pop()
+
+
+## a landing without a name: a stepped frame on the wall, a slab to sit on, a lamp in its head, and what somebody has left there. Below
+## the first threshold it is the Heirs' stone, above it the Ancients' white, with the Heirs' things in it all the same
+static func _rest(k: Kit, z: Node3D, i: int) -> void:
+	var host: Node = z.get("host")
+	var f: Dictionary = climb()[i]
+	var y: float = f["y1"]
+	var low := y < 29.0
+	var st := "ashd" if low else "anc"
+	var hd := "cream" if low else "ancd"
+	var gl := "g.warm" if y < 44.0 else "g.white"
+	var col := Color(1.0, 0.80, 0.54) if y < 44.0 else Color(0.90, 0.96, 1.0)
+	var fr := Kit.facing_in((float(f["a1"]) + float(f["a2"])) * 0.5, y, 18.40)
+	k.push(fr)
+	k.bx("dark" if low else "ancd", -0.87, 0.0, -0.30, 0.87, 2.66, -0.06, 0.0, "nwetb")
+	for s: float in [-1.0, 1.0]:
+		k.bx(st, minf(s * 0.86, s * 1.10), 0.0, -0.70, maxf(s * 0.86, s * 1.10), 2.86, 0.16, 0.015, "nb")
+		k.bx(hd, minf(s * 1.10, s * 1.22), 0.0, -0.70, maxf(s * 1.10, s * 1.22), 2.70, 0.08, 0.012, "nb")
+	k.bx(st, -0.86, 2.62, -0.70, 0.86, 2.86, 0.16, 0.0, "nwe")
+	k.bx(st, -0.98, 2.86, -0.70, 0.98, 3.02, 0.20, 0.015, "n")
+	k.bx(hd, -0.70, 3.02, -0.70, 0.70, 3.14, 0.12, 0.015, "n")
+	k.bx("brzb", -0.66, 2.585, 0.075, 0.66, 2.62, 0.095, 0.0, "t")
+	k.bx(gl, -0.62, 2.60, 0.0, 0.62, 2.62, 0.07, 0.0, "t")
+	k.bx("blk" if low else "anc", -0.86, 0.45, -0.10, 0.86, 0.54, 0.44, 0.014, "n")
+	for s: float in [-1.0, 1.0]:
+		k.bx(st, s * 0.56 - 0.11, 0.0, -0.10, s * 0.56 + 0.11, 0.45, 0.34, 0.012, "nb")
+	k.sol_box(-1.22, 0.0, -0.75, 1.22, 3.1, 0.16)
+	k.sol_box(-0.86, 0.0, 0.16, 0.86, 0.54, 0.44)
+	match i:
+		0:      # water, that comes down from the roof by its own weight, and a cup on a chain
+			k.push(Transform3D(Basis.IDENTITY, Vector3(0, 0.98, 0.16)))
+			k.lathe("brz", PackedVector2Array([Vector2(0.0, -0.44), Vector2(0.16, -0.44), Vector2(0.16, -0.40), Vector2(0.06, -0.34), Vector2(0.05, -0.18), Vector2(0.20, -0.08), Vector2(0.27, 0.05), Vector2(0.29, 0.07), Vector2(0.27, 0.07), Vector2(0.24, 0.03)]), 28)
+			k.flat("water", Plan.ngon(28, 0.262), 0.045)
+			k.pop()
+			k.bx("brz", -0.10, 1.36, -0.06, 0.10, 1.56, -0.04, 0.01, "n")
+			k.tube("brz", Kit.bend(PackedVector3Array([Vector3(0, 1.46, -0.05), Vector3(0, 1.46, 0.12), Vector3(0, 1.38, 0.13)]), 0.04, 4), 0.016, 8)
+			k.tube("brass", PackedVector3Array([Vector3(0.46, 1.50, -0.05), Vector3(0.455, 1.18, 0.02), Vector3(0.46, 0.90, 0.10)]), 0.004, 5)
+			k.push(Transform3D(Basis(Vector3.FORWARD, 0.10), Vector3(0.46, 0.80, 0.12)))
+			k.lathe("brass", PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.030, 0.0), Vector2(0.042, 0.05), Vector2(0.046, 0.09), Vector2(0.042, 0.09), Vector2(0.036, 0.05), Vector2(0.0, 0.012)]), 16)
+			k.pop()
+		2:      # a bundle, tied in a cloth, and the stick it was carried on
+			k.ball("musl", Vector3(-0.30, 0.74, 0.14), 0.235, 18, 0.86)
+			for e: float in [-1.0, 1.0]:
+				k.tube("musl", PackedVector3Array([Vector3(-0.30, 0.92, 0.14), Vector3(-0.30 + 0.09 * e, 0.985, 0.15), Vector3(-0.30 + 0.17 * e, 0.955 - 0.02 * e, 0.17)]), [0.034, 0.042, 0.010], 8, true)
+			k.tube("wood", PackedVector3Array([Vector3(0.42, 0.54, 0.30), Vector3(0.36, 1.86, -0.03)]), 0.017, 8, true)
+			k.bx("parch", 0.02, 0.541, 0.16, 0.20, 0.543, 0.28, 0.0, "b")
+		3:      # what is cut here in every script the State reads: up
+			k.bx("brz", -0.40, 1.18, -0.06, 0.40, 1.98, -0.035, 0.012, "n")
+		4:      # linen for the eyes, before the door that wants them shut: three rows of pegs, and some have been taken
+			for r in 3:
+				k.bx("brzb", -0.72, 1.235 + 0.42 * r, -0.06, 0.72, 1.285 + 0.42 * r, -0.04, 0.0, "n")
+				for q in 7:
+					var x := -0.60 + 0.20 * q
+					var yy := 1.26 + 0.42 * r
+					k.bx("brass", x - 0.008, yy - 0.008, -0.04, x + 0.008, yy + 0.008, 0.05, 0.0, "n")
+					if (q * 5 + r * 3) % 7 in [2, 5]:
+						continue
+					for e: float in [-1.0, 1.0]:
+						var l := 0.30 + 0.035 * sin(q * 2.1 + r * 1.3 + e)
+						k.quad("musl", Vector3(x + e * 0.004 - 0.026, yy + 0.01, 0.022 + 0.012 * e), Vector3(x + e * 0.004 + 0.026, yy + 0.01, 0.022 + 0.012 * e), Vector3(x + e * 0.010 + 0.024, yy - l, 0.030 + 0.014 * e), Vector3(x + e * 0.010 - 0.028, yy - l, 0.030 + 0.014 * e), Vector3(0, 0, e))
+		6:      # the first of the old white. Its strip has gone out; somebody sees to it that it is not dark
+			k.bx("ancd", -0.05, 0.62, -0.06, 0.05, 2.50, -0.045, 0.0, "n")
+			for q in 7:
+				var x := -0.66 + 0.22 * q
+				k.push(Transform3D(Basis.IDENTITY, Vector3(x, 0.54, 0.10 + 0.03 * sin(q * 2.4))))
+				k.lathe("cer", PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.028, 0.0), Vector2(0.046, 0.026), Vector2(0.040, 0.040), Vector2(0.0, 0.030)]), 14)
+				if q != 4:
+					k.ball("g.lamp", Vector3(0, 0.060, 0), 0.010, 8, 2.0)
+				k.pop()
+			z.call("omni", fr * Vector3(0, 0.80, 0.20), Color(1.0, 0.78, 0.50), 0.42, 3.4, {"att": 1.1, "fog": 0.3, "far": 40.0})
+		10:     # ... and one that has not: it comes up when somebody is near
+			for x: float in [-0.44, 0.0, 0.44]:
+				k.bx("g.wake", x - 0.022, 0.74, -0.06, x + 0.022, 2.44, -0.045, 0.0, "n")
+		12:     # the seat over the drop
+			k.bx("felt", -0.60, 0.54, -0.02, 0.60, 0.565, 0.40, 0.010, "b")
+		13:     # past the last threshold: a mask, taken off, with its face to the wall
+			k.put(Parts.mask(k), Transform3D(Basis(Vector3.UP, PI + 0.18) * Basis(Vector3.RIGHT, 0.30), Vector3(0.24, 0.665, 0.10)))
+	k.pop()
+	if i == 3:
+		var pm: Material = preload("res://krator/kscript_plaques.gd").eternian_plaque_mat(["up", "stop", "up"], "v", "heir" if low else "stone")
+		var mi := MeshInstance3D.new()
+		var qm := QuadMesh.new()
+		qm.size = Vector2(0.70, 0.70)
+		mi.mesh = qm
+		mi.material_override = pm
+		mi.transform = fr * Transform3D(Basis.IDENTITY, Vector3(0, 1.58, -0.030))
+		mi.layers = z.call("layers")
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.visibility_range_end = 60.0
+		z.add_child(mi)
+	z.call("spot", fr * Vector3(0, 2.52, 0.06), fr * Vector3(0, 0.4, 0.12), col, 2.4 if y < 44.0 else 1.9, 3.2, 54.0, {"spec": 0.3, "fog": 0.2, "att": 0.8, "edge": 0.8, "far": 60.0})
+	z.call("omni", fr * Vector3(0, 1.7, 1.0), col, 0.55, 6.0, {"att": 1.1, "fog": 0.4, "far": 70.0})
+	match i:
+		10:
+			var ml: ShaderMaterial = (z.get("mats") as Object).call("mat", "g.wake")
+			var cy: Light3D = z.call("omni", fr * Vector3(0, 1.6, 0.35), Color(0.20, 0.85, 1.0), 0.0, 5.0, {"nogi": true, "fog": 0.8, "spec": 0.3, "live": true, "name": "Wakes"})
+			var at := (z as Node3D).transform * (fr * Vector3(0, 0.6, 1.2))
+			var st2 := [0.0]
+			z.call("tick", func(dt: float) -> void:
+				var d := (host.call("eye_feet") as Vector3).distance_to(at)
+				st2[0] = move_toward(float(st2[0]), 1.0 - smoothstep(2.0, 6.5, d), dt * 0.8)
+				ml.set_shader_parameter("energy", 0.03 + 3.2 * float(st2[0]) * float(st2[0]))
+				cy.light_energy = 0.9 * float(st2[0]))
+		0:
+			z.call("use", fr * Vector3(0, 1.1, 0.5), "Drink", func(_c: Dictionary) -> bool:
+				host.call("sound", "water", (z as Node3D).transform * (fr * Vector3(0, 1.1, 0.2)), 0.5)
+				host.call("toast", "It tastes of iron", "It has come down ninety metres of pipe by its own weight, and it is very cold. The cup goes back on its hook.", 7.0)
+				return true, {"sub": "Thirty treads. There are four hundred and twenty more", "reach": 2.6})
+		2:
+			z.call("use", fr * Vector3(0, 0.9, 0.5), "Look at what is left here", func(_c: Dictionary) -> bool:
+				host.call("toast", "A bundle and a stick", "The slip beside it has a number on it and a day. The day was some time ago. Nobody has moved it: it may be called for.", 9.0)
+				return true, {"sub": "Tied in a cloth, by somebody who ties things well", "reach": 2.6})
+		13:
+			z.call("use", fr * Vector3(0, 0.9, 0.5), "Look at the mask", func(_c: Dictionary) -> bool:
+				host.call("toast", "It fits everyone", "The inside of it is a little worn at the chin. Whoever it was had been read, and had a number and an open door, and thirty treads left.", 10.0)
+				return true, {"sub": "Somebody has set it down with its face to the wall", "reach": 2.6})
 
 
 ## the wall across the stair a threshold is: its frame (x outward, z toward the climber), the way through at x = 16.7
@@ -204,10 +348,10 @@ static func _bar(k: Kit, key: String, trim: String, th: float, y: float, w: floa
 	k.push(t)
 	k.wall(key, Vector2(13.7, 0), Vector2(18.95, 0), 1.7, 0.0, 9.0, [{"s": 3.0, "w": w, "h": h, "head": o.get("head", "flat"), "n": 4, "rise": o.get("rise", 0.0)}], {"at": Vector2(16.7, 9), "orders": 3, "od": 0.16, "os": 0.17, "back": true, "revkey": trim, "sillkey": o.get("sill", "blk")})
 	# its inner end, a stepped pier that hangs below the landing, and its stepped head
-	k.prism(key, Kit.cruci(0.75, 1.15, 2, 0.16, Vector2(13.4, -0.85)), -1.6, 9.6)
+	k.prism(key, Kit.cruci(1.02, 1.15, 2, 0.16, Vector2(13.76, -0.85)), -1.6, 9.6)
 	for j in 4:
 		k.taper(key, Kit.cruci(0.75 - 0.16 * (j + 1), 1.15 - 0.2 * (j + 1), 2, 0.06, Vector2(13.4 + 0.12 * (j + 1), -0.85)), -1.6 - 0.8 * (j + 1), Kit.cruci(0.75 - 0.16 * j, 1.15 - 0.2 * j, 2, 0.08, Vector2(13.4 + 0.12 * j, -0.85)), -1.6 - 0.8 * j, {"bot": true, "top": false})
-	k.sol_box(12.65, -1.0, -2.0, 14.15, 9.6, 0.3)
+	k.sol_box(12.74, -1.0, -2.0, 14.78, 9.6, 0.3)
 	for j in 3:
 		var g := 0.30 - 0.10 * j
 		k.bx(trim if j == 1 else key, 13.0 - g, 9.0 + 0.42 * j, -1.7 - g, 18.95, 9.42 + 0.42 * j, g, 0.03, "be" if j > 0 else "e")
@@ -217,7 +361,7 @@ static func _bar(k: Kit, key: String, trim: String, th: float, y: float, w: floa
 
 
 static func _eye(k: Kit, z: Node3D) -> void:
-	var f: Dictionary = climb()[0]
+	var f: Dictionary = gate(0)
 	var th: float = float(f["a1"]) - deg_to_rad(17.5)
 	var y: float = f["y1"]
 	var t := _bar(k, "ash", "brzb", th, y, 2.7, 5.2)
@@ -241,7 +385,7 @@ static func _eye(k: Kit, z: Node3D) -> void:
 
 
 static func _robing(k: Kit, z: Node3D) -> void:
-	var f: Dictionary = climb()[1]
+	var f: Dictionary = gate(1)
 	var y: float = f["y1"]
 	var a1: float = f["a1"]
 	# the way in: an arch, a curtain tied to each side
@@ -259,7 +403,7 @@ static func _robing(k: Kit, z: Node3D) -> void:
 	var n := 0
 	var ai := int(ceilf(rad_to_deg(a1 - deg_to_rad(9.0)) / 15.0)) - 1
 	var mid := deg_to_rad(15.0 * (ai - 0.0))
-	for q in 2:
+	for q in 1:
 		var a := deg_to_rad(15.0 * (ai - q))
 		var fr := Kit.facing_in(a, y, AP)
 		k.push(fr)
@@ -285,7 +429,7 @@ static func _robing(k: Kit, z: Node3D) -> void:
 		z.call("area", fr * Vector3(0, 3.40, 0.62), fr.basis * Vector3(0, -1.0, -0.42), 3.9, 0.12, Color(1.0, 0.86, 0.66), 7.5, 4.6, {"fog": 0.3, "spec": 0.8, "att": 0.8, "shadow": true, "name": "MaskLight"})
 		k.put(Parts.bench(k, 2.2, "blk", "anc"), fr * Transform3D(Basis.IDENTITY, Vector3(0, 0, 1.5)))
 	# robes on a rail, the grey of those who serve
-	var fr2 := Kit.facing_in(deg_to_rad(15.0 * (ai - 2)), y, AP)
+	var fr2 := Kit.facing_in(deg_to_rad(15.0 * (ai - 1)), y, AP)
 	k.push(fr2)
 	k.tube("brass", PackedVector3Array([Vector3(-1.9, 2.05, 0.55), Vector3(1.9, 2.05, 0.55)]), 0.022, 6)
 	for x: float in [-1.85, 1.85]:
@@ -303,13 +447,13 @@ static func _robing(k: Kit, z: Node3D) -> void:
 		host.call("wear_mask", true)
 		return true, {"sub": "Porcelain, unmarked. It fits everyone.", "reach": 3.0, "until": func() -> bool: return bool(host.call("has", "mask"))})
 	# out by a door that wants no face
-	var t2 := _bar(k, "anc", "brzb", a1 - deg_to_rad(27.5), y, 2.7, 4.6, {"sill": "anc"})
+	var t2 := _bar(k, "anc", "brzb", a1 - deg_to_rad(41.0), y, 2.7, 4.6, {"sill": "anc"})
 	z.call("bronze", "Robing", t2 * Transform3D(Basis.IDENTITY, Vector3(16.7, 0, -0.95)), 2.7, 4.6, {"near": 4.6, "when": func() -> bool: return bool(host.call("has", "mask"))})
 	z.set_meta("robing", [t, t2, mp])
 
 
 static func _visor(k: Kit, z: Node3D) -> void:
-	var f: Dictionary = climb()[2]
+	var f: Dictionary = gate(2)
 	var y: float = f["y1"]
 	var th: float = float(f["a1"]) - deg_to_rad(16.5)
 	var t := _bar(k, "anc", "ancd", th, y, 2.6, 4.4, {"sill": "anc"})
@@ -317,11 +461,11 @@ static func _visor(k: Kit, z: Node3D) -> void:
 	# rings of the old white one walks through before the door, and the plane of light that reads
 	for j in 4:
 		k.push(t * Transform3D(Basis.IDENTITY, Vector3(16.7, 0, 1.0 + 1.05 * j)))
-		k.rib("anc", Vector2(-1.95, 0), Vector2(1.95, 0), 0.36, 0.0, 4.6, {"s": 1.95, "w": 2.9, "h": 4.0, "head": "step", "n": 4, "rise": 0.8}, {"orders": 1, "od": 0.05, "os": 0.14, "revkey": "ancd"})
+		k.rib("anc", Vector2(-1.95, 0), Vector2(1.95, 0), 0.36, 0.0, 4.6, {"s": 1.95, "w": 2.9, "h": 3.9}, {"orders": 1, "od": 0.05, "os": 0.14, "revkey": "ancd"})
 		k.bx("anc", -1.95, 4.6, -0.18, 1.95, 4.75, 0.18, 0.02)
 		for s: float in [-1.0, 1.0]:
 			k.bx("anc", minf(s * 1.95, s * 1.96), 0.0, -0.18, maxf(s * 1.95, s * 1.96), 4.6, 0.18, 0.0, "tb")
-			k.bx("g.cyan", minf(s * 1.435, s * 1.45), 0.4, -0.02, maxf(s * 1.435, s * 1.45), 3.0, 0.02, 0.0)
+			k.bx("g.cyan" if (j + int(s > 0.0)) % 4 in [0, 3] else "ancd", minf(s * 1.435, s * 1.45), 0.4, -0.02, maxf(s * 1.435, s * 1.45), 3.0, 0.02, 0.0)
 			k.sol_box(minf(s * 1.45, s * 1.95), 0.0, -0.18, maxf(s * 1.45, s * 1.95), 4.6, 0.18)
 		k.pop()
 	var sc := Kit.new()
@@ -364,12 +508,12 @@ static func _white_leaf(q: Kit, w: float, h: float, s: float) -> void:
 
 static func _top(k: Kit, z: Node3D) -> void:
 	# where the landing ends, and with it the climb: the parapet comes round
-	k.push(Kit.radial(float(climb()[3]["a2"]), 75.0))
+	k.push(Kit.radial(float(gate(3)["a2"]), 75.0))
 	k.sb("anc", R0 - 0.17, -0.62, 0.0, R1 + 0.25, 1.10, 0.30, 0.02, "b")
 	k.bx("brass", R0 - 0.20, 1.10, -0.03, R1 + 0.25, 1.17, 0.33, 0.012, "b")
 	k.pop()
 	# the landing under the lantern: the trunk's car, in the wall
-	var a := deg_to_rad(-495.0)
+	var a := car()
 	var fr := Kit.facing_in(a, 75.0, AP)
 	k.push(fr)
 	k.wall("anc", Vector2(-2.3, 0.28), Vector2(2.3, 0.28), 0.5, 0.0, 5.2, [{"s": 2.3, "w": 2.4, "h": 3.2}], {"at": Vector2(0, 5), "orders": 2, "od": 0.1, "os": 0.16, "sillkey": "ancd"})
@@ -407,6 +551,8 @@ static func _light(z: Node3D) -> void:
 		var a := TAU * i / 4.0 + 0.3
 		z.call("omni", Vector3(cos(a) * 9.0, 84.0, sin(a) * 9.0), wh, 2.2, 26.0, {"att": 0.8, "fog": 0.4})
 	for f: Dictionary in climb():
+		if f["name"] == "":
+			continue
 		var a: float = (float(f["a1"]) + float(f["a2"])) * 0.5
 		var c: Color = am if f["name"] in ["eye", "robing"] else wh
 		z.call("omni", Kit.radial(a, float(f["y1"]) + 4.4) * Vector3(16.4, 0, 0), c, 2.6, 12.0, {"att": 1.1, "fog": 0.8, "shadow": true, "far": 70.0})
@@ -418,7 +564,7 @@ static func _light(z: Node3D) -> void:
 	# a lamp at every tenth tread of the first climb, let into the wall
 	for q: Array in lamps_at():
 		z.call("omni", Kit.radial(q[0], float(q[1]) + 2.6) * Vector3(17.6, 0, 0), am if float(q[1]) < 46.0 else wh, 1.15, 8.5, {"att": 1.1, "fog": 0.7, "far": 90.0})
-	var face: Dictionary = climb()[0]
+	var face: Dictionary = gate(0)
 	var t := Kit.radial(float(face["a1"]) - deg_to_rad(17.5), face["y1"])
 	z.call("spot", t * Vector3(15.3, 0.5, 3.4), t * Vector3(16.7, 3.0, -0.8), am, 3.2, 9.0, 34.0, {"shadow": true, "fog": 0.4})
 	# four sparks that climb with the paper
@@ -442,9 +588,8 @@ static func _light(z: Node3D) -> void:
 static func lamps_at() -> Array:
 	var out: Array = []
 	for f: Dictionary in climb():
-		for i in int(int(f["n"]) / 22):
-			var a := float(f["a0"]) + DTH * (11.0 + 22.0 * i)
-			out.append([a, y_at(a)])
+		var a := float(f["a0"]) + DTH * FLIGHT * 0.5
+		out.append([a, y_at(a)])
 	return out
 
 

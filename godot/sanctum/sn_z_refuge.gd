@@ -1,26 +1,41 @@
 extends RefCounted
-## THE REFUGE (module B): the first bay of cybernetics, where a body is given back in porcelain. White, shadowless, exact; the one
-## warm thing in it is the skin of whoever lies in the chair. A six-sided theatre under a lamp like a flower, a pit two steps down,
-## five bays let into its walls, a gallery for the family behind glass. Through the lock first: one door is always shut.
+## THE REFUGE (module B): the first bay of cybernetics, where a body is given back in porcelain. One lamp, and what it is pointed at:
+## the one warm thing in the place is the skin of whoever lies in the chair. A six-sided theatre, dark green and wet as a dairy, under a
+## lamp like a flower of which only the heart still burns; a pit two steps down; five bays let into its walls; a gallery behind glass.
+## The families sit to the sides of it. Across from the door stand twelve who have all lain where he lies, and they have one face.
+## Through the lock first: one door is always shut.
 ## Local axes: z = 0 is the well's gallery, -z into the building (due east).
 
 const Kit := preload("res://sanctum/sn_kit.gd")
 const Parts := preload("res://sanctum/sn_parts.gd")
 const Plan := preload("res://sanctum/sn_plan.gd")
+const Face := preload("res://sanctum/sn_face.gd")
+const Person := preload("res://sanctum/sn_person.gd")
+const Servant := preload("res://sanctum/sn_servant.gd")
 
 const C := Vector3(0, 0, -20.0)
 const R := 15.0
 const AP := 12.9904
 const H := 12.0
 const G := 5.4                # the gallery's floor
-const KEYS := ["f.anc", "tube", "cer", "wood", "anc", "ancd", "ash", "blk", "brz", "brass", "gilt", "iron", "obs", "cab", "mask", "alab", "cel", "musl", "velv", "blkc", "f.cer", "f.black", "g.white", "g.cyan", "g.day", "g.warm", "g.dim", "neph"]
+const BUSY := {1: Vector3(0.452, 0.605, -0.02), 5: Vector3(0.222, 0.668, -0.548)}      # the arms at work, and what at: the wrist, the shoulder's seam
+const WATCH := 4              # the side across from the door, where they stand
+const STANDS := [-4.5, -3.75, -3.0, -2.0, -1.25, -0.5, 0.5, 1.25, 2.0, 3.0, 3.75, 4.5]      # (three to a pane)
+const KEYS := ["f.anc", "tube", "cer", "wood", "anc", "ancd", "ash", "blk", "brz", "brass", "gilt", "iron", "obs", "cab", "mask", "alab", "cel", "musl", "velv", "blkc", "f.cer", "f.black", "g.white", "g.cyan", "g.day", "g.warm", "g.dim", "g.off", "neph", "f.celad", "wall.c", "skin", "porc", "g.pale", "tiles"]
 
 
 static func materials(mats: Object) -> void:
 	# the ring about the pit: the ancestors' own deck, dark, so that what is lit is the pit
 	mats.call("add", "f.anc", {"s": "sn_floor", "lib": "metal.ancient", "tile": 2.4, "slab": Vector2(1.8, 1.8), "calm": 0.72, "rough_mul": 0.62, "rough_add": 0.02, "vary": 0.13, "joint": 0.014, "joint_metal": 0.0, "joint_col": Vector3(0.012, 0.014, 0.016),
 		"tint": "8f979c", "sat": 0.5, "gi": Color(0.10, 0.11, 0.115)})
-	mats.call("add", "tiles", {"lib": "tile.hex.ceramic", "tile": 1.6, "tint": "ffffff", "macro_k": 0.1, "rough_mul": 0.5, "sat": 0.2, "gi": Color(0.7, 0.72, 0.72)})
+	# the pit: celadon gone grey, a third as light as a sheet of paper, so that what lies on it can be white
+	mats.call("add", "f.celad", {"s": "sn_floor", "lib": "cyber.ceramic.surgical", "lib2": "metal.ancient.white.macro", "tile": 2.0, "slab": Vector2(1.2, 1.2), "pat": 2, "p0": 3.0, "p1": 0.15, "rough_mul": 0.55, "vary": 0.10, "joint": 0.010,
+		"joint_col": Vector3(0.05, 0.065, 0.06), "tint": "a3b5aa", "sat": 0.7, "gi": Color(0.33, 0.40, 0.36)})
+	mats.call("add", "tiles", {"lib": "tile.hex.ceramic", "tile": 1.6, "tint": "8fa89b", "macro_k": 0.15, "rough_mul": 0.5, "sat": 0.3, "gi": Color(0.24, 0.32, 0.28)})
+	mats.call("add", "wall.c", {"lib": "cyber.ceramic.surgical", "tile": 2.0, "tint": "6a8378", "rough_mul": 0.62, "macro_k": 0.22, "sat": 0.6, "gi": Color(0.12, 0.17, 0.145)})
+	mats.call("add", "porc", {"lib": "ceramic.mask.porcelain", "tile": 1.0, "rough_mul": 0.7, "tint": "b4b1ab", "nscale": 0.15})
+	mats.call("add", "skin", {"lib": "plaster", "tile": 0.7, "tint": "c4946f", "gain": 1.55, "sat": 0.0, "calm": 0.94, "nscale": 0.03, "rough_mul": 0.62, "spec": 0.35, "macro_k": 0.03, "gi": Color(0.5, 0.3, 0.17)})
+	mats.call("add", "g.pale", {"s": "sn_glow", "lib": "glass.frosted", "glow": Vector3(0.80, 0.92, 0.90), "energy": 0.16, "tile": 1.0, "rim": 0.9, "lit": 1.0})
 
 
 static func build(z: Node3D) -> void:
@@ -29,7 +44,7 @@ static func build(z: Node3D) -> void:
 	z.set_meta("dress", {"wood": "cer", "metal": "ancd", "bronze": "brass", "ceramic": "mask", "stone": "cer", "glow": "g.white", "cloth": "blkc", "lacquer": "obs"})
 	var host: Node = z.get("host")
 	var sp: Dictionary = (z.get("spec") as Dictionary).duplicate()
-	sp.merge({"gif": 0.22, "exp": 0.98}, true)
+	sp.merge({"gif": 0.20, "exp": 1.06, "fog": 3.0, "ambc": Color(0.62, 0.80, 0.78), "ambe": 0.05}, true)
 	z.set("spec", sp)
 	_lock(k, z)
 	# the theatre's floor: a ring at the door's level, two steps, the pit
@@ -49,11 +64,11 @@ static func build(z: Node3D) -> void:
 			var b: Vector2 = q[0][(j + 1) % 6]
 			var m := (a + b) * 0.5 - Vector2(C.x, C.z)
 			k.quad("anc", Vector3(a.x, q[3], a.y), Vector3(b.x, q[3], b.y), Vector3(b.x, q[2], b.y), Vector3(a.x, q[2], a.y), Vector3(-m.x, 0, -m.y))
-			if not (j == 4 and q[2] == 0.0):       # (one run in twelve is still alive)
+			if not (j == 5 and q[2] == 0.0):       # (one run in twelve is still alive)
 				continue
 			k.quad("g.cyan", Vector3(a.x, float(q[2]) - 0.035, a.y) - Vector3(m.x, 0, m.y) * 0.0006, Vector3(b.x, float(q[2]) - 0.035, b.y) - Vector3(m.x, 0, m.y) * 0.0006, Vector3(b.x, float(q[2]) - 0.02, b.y) - Vector3(m.x, 0, m.y) * 0.0006, Vector3(a.x, float(q[2]) - 0.02, a.y) - Vector3(m.x, 0, m.y) * 0.0006, Vector3(-m.x, 0, -m.y))
 		k.band("cer", q[0], q[1], q[3])
-	k.flat("f.cer", p3, -0.34)
+	k.flat("f.celad", p3, -0.34)
 	k.sol_floor(o, 0.0, 0.2) if false else null
 	for j in 6:
 		var oo := Plan.hexagon(R + 1.2, 0.0, Vector2(C.x, C.z))
@@ -72,30 +87,34 @@ static func build(z: Node3D) -> void:
 		var door := j == 1
 		var w := 7.5
 		if door:
-			k.wall("cer", Vector2(-w, 0), Vector2(w, 0), 0.8, 0.0, G - 0.5, [{"s": 7.5, "w": 3.0, "h": 3.4}], {"at": Vector2(0, 9), "orders": 2, "od": 0.14, "os": 0.2, "revkey": "anc", "sillkey": "ancd"})
+			k.wall("wall.c", Vector2(-w, 0), Vector2(w, 0), 0.8, 0.0, G - 0.5, [{"s": 7.5, "w": 3.0, "h": 3.4}], {"at": Vector2(0, 9), "orders": 2, "od": 0.14, "os": 0.2, "revkey": "anc", "sillkey": "ancd"})
 		else:
-			k.wall("cer", Vector2(-w, 0), Vector2(w, 0), 0.6, 0.0, G - 0.5, [{"s": 7.5, "w": 7.2, "h": 4.1, "nosill": true}], {"at": Vector2(0, 9), "orders": 1, "od": 0.2, "os": 0.3, "revkey": "anc"})
+			k.wall("wall.c", Vector2(-w, 0), Vector2(w, 0), 0.6, 0.0, G - 0.5, [{"s": 7.5, "w": 7.2, "h": 4.1, "nosill": true}], {"at": Vector2(0, 9), "orders": 1, "od": 0.2, "os": 0.3, "revkey": "anc"})
 			_bay(k, z, t, [2, 3, 4, 5, 0].find(j))
 		# the gallery: a deck over the bays, a bowed glass front, a dark room behind it with three rows of seats
-		k.bx("anc", -w, G - 0.5, -0.6, w, G, 0.55, 0.0, "nwe")
-		k.bx("g.cyan" if j in [3, 5] else "ancd", -w + 0.6, G - 0.3, 0.55, w - 0.6 if j != 5 else 1.4, G - 0.26, 0.562, 0.0, "nwe")
+		k.bx("ancd", -w, G - 0.5, -0.6, w, G, 0.55, 0.0, "nwe")
+		k.bx("anc", -w, G - 0.06, 0.55, w, G, 0.60, 0.0, "nwe")
+		for q: Array in ([[-w + 0.6, 1.7, "g.cyan"], [1.7, w - 0.6, "g.off"]] if j == 3 else [[-w + 0.6, w - 0.6, "g.off"]]):
+			k.bx(q[2], q[0], G - 0.3, 0.55, q[1], G - 0.26, 0.562, 0.0, "nwe")
 		k.quad("f.black", Vector3(-9.4, G, -3.2), Vector3(9.4, G, -3.2), Vector3(w, G, 0.55), Vector3(-w, G, 0.55), Vector3.UP)
 		k.quad("wood", Vector3(-9.4, G, -3.2), Vector3(9.4, G, -3.2), Vector3(9.4, G + 3.4, -3.2), Vector3(-9.4, G + 3.4, -3.2), Vector3.BACK)
 		k.quad("wood", Vector3(-9.4, G + 3.4, -3.2), Vector3(9.4, G + 3.4, -3.2), Vector3(w, G + 3.4, 0.2), Vector3(-w, G + 3.4, 0.2), Vector3.DOWN)
-		for q in 2:
+		for q in (2 if j != WATCH else 0):
 			k.bx("blk", -5.6 + 0.4 * q, G, -2.7 + 1.1 * q, 5.6 - 0.4 * q, G + 0.42, -2.3 + 1.1 * q, 0.02, "b")
 			k.bx("velv", -5.5 + 0.4 * q, G + 0.42, -2.66 + 1.1 * q, 5.5 - 0.4 * q, G + 0.48, -2.34 + 1.1 * q, 0.02, "b")
 		k.bx("brz", -w, G + 0.95, 0.24, w, G + 1.02, 0.34, 0.012, "we")
 		k.quad("glass", Vector3(-w, G, 0.30), Vector3(w, G, 0.30), Vector3(w, G + 3.4, 0.30), Vector3(-w, G + 3.4, 0.30), Vector3.BACK)
 		for x: float in [-5.0, -2.5, 0.0, 2.5, 5.0]:
 			k.bx("anc", x - 0.05, G, 0.2, x + 0.05, G + 3.4, 0.4, 0.0, "tb")
-		k.bx("cer", -w, G + 3.4, -0.6, w, H - 1.4, 0.55, 0.0, "nwe")
+		k.bx("wall.c", -w, G + 3.4, -0.6, w, H - 1.4, 0.55, 0.0, "nwe")
 		k.bx("ancd", -w + 0.6, G + 3.62, 0.55, w - 0.6, G + 3.66, 0.562, 0.0, "nwe")
-		for x: float in [-3.6, 0.0, 3.6]:       # a lamp for every five seats: from the floor of the theatre the families are what is warm
-			k.bx("g.warm", x - 0.55, G + 3.34, -1.9, x + 0.55, G + 3.39, -1.6, 0.0, "t")
+		if j in [0, 2, 5]:       # a lamp on the back wall, turned down: from the floor of the theatre the families are what is warm
+			for x: float in [-3.6, 3.6]:
+				k.bx("brz", x - 0.10, G + 1.86, -3.2, x + 0.10, G + 2.30, -3.12, 0.01, "n")
+				k.bx("g.dim", x - 0.07, G + 1.92, -3.12, x + 0.07, G + 2.24, -3.09, 0.0, "n")
 		for q in 3:       # the ceiling comes in by steps to the lamp
 			var x := (AP - 0.9 * q) * 0.57735 + 0.2
-			k.bx("cer" if q % 2 == 0 else "anc", -x, H - 1.4 + 0.45 * q, -1.0, x, H - 0.95 + 0.45 * q, 0.55 + 0.9 * (q + 1), 0.0, "tnwe")
+			k.bx("wall.c" if q % 2 == 0 else "ancd", -x, H - 1.4 + 0.45 * q, -1.0, x, H - 0.95 + 0.45 * q, 0.55 + 0.9 * (q + 1), 0.0, "tnwe")
 		k.sol_box(-w - 1.0, 0.0, -3.6, w + 1.0, H, -3.0) if not door else null
 		k.sol_box(-w - 0.4, 0.0, -0.8, -3.6 if not door else -1.5, G, 0.0)
 		k.sol_box(3.6 if not door else 1.5, 0.0, -0.8, w + 0.4, G, 0.0)
@@ -104,13 +123,14 @@ static func build(z: Node3D) -> void:
 		var c2 := Vector3(cos(deg_to_rad(60.0 * j)), 0, sin(deg_to_rad(60.0 * j))) * (R - 0.42) + C
 		k.push(Transform3D(Basis(Vector3.UP, -deg_to_rad(60.0 * j)), c2))
 		k.prism("anc", Kit.cruci(0.42, 0.62, 3, 0.09), 0.0, H, {"top": false})
-		k.bx("g.white" if j in [0, 2, 3] else "ancd", -0.445, 0.5, -0.045, -0.425, H - 1.6, 0.045, 0.0, "e")
+		k.bx("g.white" if j == 3 else "g.off", -0.445, 0.5, -0.045, -0.425, H - 1.6, 0.045, 0.0, "e")
 		k.pop()
 	k.push(Transform3D(Basis.IDENTITY, C))
-	k.flat("cer", Plan.hexagon(R), H + 0.0, false)
+	k.flat("ancd", Plan.hexagon(R), H + 0.0, false)
 	k.pop()
-	_lamp(k)
+	_lamp(k, z)
 	_table(k, z)
+	_watchers(k, z)
 	# the tray of hands
 	for s: float in [-1.0, 1.0]:
 		k.push(k.at(C + Vector3(s * 5.6, -0.34, 1.2), s * 0.5))
@@ -128,7 +148,11 @@ static func build(z: Node3D) -> void:
 		k.pop()
 	z.call("use", C + Vector3(-5.6, 1.0, 1.2), "Touch one of the hands", func(_c: Dictionary) -> bool:
 		host.call("toast", "A left hand", "Porcelain over bronze, and it is warm. It closes on yours very gently, exactly as hard as you do.", 7.0)
+		(z.get_meta("watch") as Dictionary)["look"] = 8.0        # (and up behind the glass twelve faces turn from the table to whoever that was)
 		return true, {"sub": "They are laid out in pairs", "reach": 2.6})
+	z.call("use", C + Vector3(0, 1.3, 6.4), "Look up", func(_c: Dictionary) -> bool:
+		host.call("toast", "Twelve of them have come", "They come whenever somebody lies in the chair, and stand where a family would. Every one of them has lain in it. They were twelve people once, and it is no longer possible to say which.", 11.0)
+		return true, {"sub": "Somebody is standing behind the glass", "reach": 2.6})
 	z.call("use", C + Vector3(0, 0.9, 0.0), "Look at the one in the chair", func(_c: Dictionary) -> bool:
 		host.call("toast", "He is awake", "He asks what the weather is, outside. You tell him: snow, and sun on it. He thinks about it. Then he asks them to go on.", 8.0)
 		return true, {"sub": "The left arm is already done", "reach": 3.0})
@@ -225,17 +249,17 @@ static func _lock(k: Kit, z: Node3D) -> void:
 
 
 ## one hand, palm up, the fingers a little closed; m: left or right
-static func _hand(k: Kit, m: float) -> void:
+static func _hand(k: Kit, m: float, key := "mask", joint := "brass") -> void:
 	k.push(Transform3D(Basis.IDENTITY.scaled(Vector3(1, 1, 1)), Vector3(0, 0.022, 0)))
-	k.bx("mask", -0.042, -0.014, -0.02, 0.042, 0.014, 0.085, 0.012)
-	k.tube("brass", PackedVector3Array([Vector3(0, 0, 0.08), Vector3(0, 0, 0.13)]), 0.026, 10, true)
-	k.tube("mask", PackedVector3Array([Vector3(0, 0, 0.13), Vector3(0, 0.004, 0.23)]), [0.030, 0.038], 12, true)
+	k.bx(key, -0.042, -0.014, -0.02, 0.042, 0.014, 0.085, 0.012)
+	k.tube(joint, PackedVector3Array([Vector3(0, 0, 0.08), Vector3(0, 0, 0.13)]), 0.026, 10, true)
+	k.tube(key, PackedVector3Array([Vector3(0, 0, 0.13), Vector3(0, 0.004, 0.23)]), [0.030, 0.038], 12, true)
 	for q in 4:
 		var x := -0.032 + 0.0213 * q
 		var l: float = [0.072, 0.082, 0.078, 0.060][q if m > 0.0 else 3 - q]
-		k.tube("mask", PackedVector3Array([Vector3(x, 0.0, -0.018), Vector3(x * 1.08, 0.006, -0.018 - l * 0.5), Vector3(x * 1.1, 0.024, -0.018 - l)]), [0.0095, 0.0090, 0.0068], 7, true)
-		k.ball("brass", Vector3(x * 1.08, 0.006, -0.018 - l * 0.5), 0.0098, 7)
-	k.tube("mask", PackedVector3Array([Vector3(m * 0.040, 0.0, 0.05), Vector3(m * 0.066, 0.010, 0.012), Vector3(m * 0.062, 0.026, -0.022)]), [0.012, 0.0105, 0.008], 7, true)
+		k.tube(key, PackedVector3Array([Vector3(x, 0.0, -0.018), Vector3(x * 1.08, 0.006, -0.018 - l * 0.5), Vector3(x * 1.1, 0.024, -0.018 - l)]), [0.0095, 0.0090, 0.0068], 7, true)
+		k.ball(joint, Vector3(x * 1.08, 0.006, -0.018 - l * 0.5), 0.0098, 7)
+	k.tube(key, PackedVector3Array([Vector3(m * 0.040, 0.0, 0.05), Vector3(m * 0.066, 0.010, 0.012), Vector3(m * 0.062, 0.026, -0.022)]), [0.012, 0.0105, 0.008], 7, true)
 	k.pop()
 
 
@@ -253,10 +277,11 @@ static func _feeds(k: Kit) -> void:
 			k.bx("anc", minf(s * 0.25, s * 0.33), 0.0, -AP - 0.1, maxf(s * 0.25, s * 0.33), 0.008, -7.10, 0.0, "bns")
 		for q in 5:
 			k.bx("anc", -0.33, 0.0, -AP + 0.9 + 1.0 * q, 0.33, 0.009, -AP + 0.98 + 1.0 * q, 0.0, "b")
-		k.bx("ancd", -0.40, 0.0, -7.32, 0.40, 0.16, -7.06, 0.03, "b")
+		k.bx("anc", -0.40, 0.0, -7.32, 0.40, 0.17, -7.03, 0.03, "b")
 		for q in 3:
 			var x := -0.2 + 0.2 * q
-			k.tube("cab", Kit.bend(PackedVector3Array([Vector3(x, 0.09, -7.10), Vector3(x, 0.09, -6.90), Vector3(x, -0.30, -6.20), Vector3(x * 0.9, -0.305, -3.2), Vector3(x * 0.5, -0.305, -1.72), Vector3(x * 0.4, -0.10, -1.45)]), 0.16, 3), 0.032 if q != 1 else 0.045, 7)
+			k.tube("cab", Kit.bend(PackedVector3Array([Vector3(x, 0.09, -7.10), Vector3(x, 0.09, -6.90), Vector3(x, -0.30, -6.20), Vector3(x * 0.9, -0.297, -3.2), Vector3(x * 0.6, -0.294, -1.60)]), 0.16, 3), 0.032 if q != 1 else 0.045, 7)
+		k.bx("ancd", -0.21, -0.338, -1.80, 0.21, -0.232, -1.70, 0.012, "")      # (the socket in the step's side)
 		for zz: float in [-5.4, -4.0, -2.6]:
 			k.bx("anc", -0.30, -0.34, zz - 0.04, 0.30, -0.255, zz + 0.04, 0.012, "b")
 		k.pop()
@@ -284,7 +309,7 @@ static func _brink(k: Kit) -> void:
 
 ## what each of the five bays holds. t: the wall's frame, its floor behind z = 0 going back three metres
 static func _bay(k: Kit, z: Node3D, t: Transform3D, i: int) -> void:
-	k.quad("f.cer", Vector3(-3.6, 0.002, 0.1), Vector3(3.6, 0.002, 0.1), Vector3(3.6, 0.002, -3.0), Vector3(-3.6, 0.002, -3.0), Vector3.UP)
+	k.quad("f.celad", Vector3(-3.6, 0.002, 0.1), Vector3(3.6, 0.002, 0.1), Vector3(3.6, 0.002, -3.0), Vector3(-3.6, 0.002, -3.0), Vector3.UP)
 	k.sol_box(-3.7, -0.6, -3.1, 3.7, 0.0, 0.2)
 	k.quad("tiles", Vector3(-3.6, 0, -3.0), Vector3(3.6, 0, -3.0), Vector3(3.6, 4.1, -3.0), Vector3(-3.6, 4.1, -3.0), Vector3.BACK)
 	for s: float in [-1.0, 1.0]:
@@ -292,7 +317,7 @@ static func _bay(k: Kit, z: Node3D, t: Transform3D, i: int) -> void:
 		k.sol_box(minf(s * 3.6, s * 3.9), 0.0, -3.0, maxf(s * 3.6, s * 3.9), 4.1, 0.0)
 	k.quad("anc", Vector3(-3.6, 4.1, 0.1), Vector3(3.6, 4.1, 0.1), Vector3(3.6, 4.1, -3.0), Vector3(-3.6, 4.1, -3.0), Vector3.DOWN)
 	k.bx("ancd", -3.6, 0.0, -3.0, 3.6, 0.12, -2.9, 0.0, "nb")
-	k.bx("g.white", -3.0, 4.02, -1.7, 3.0, 4.09, -1.45, 0.0, "t")
+	k.bx("g.pale" if i in [2, 3] else "g.off", -3.0, 4.02, -1.7, 3.0, 4.09, -1.45, 0.0, "t")
 	var at := func(x: float, y: float, zz: float) -> Vector3: return t * Vector3(x, y, zz)
 	var ry := t.basis.get_euler().y
 	match i:
@@ -322,13 +347,15 @@ static func _bay(k: Kit, z: Node3D, t: Transform3D, i: int) -> void:
 				k.pop()
 
 
-## the lamp: a hexagon of light, six petals under it, six arms folded round it
-static func _lamp(k: Kit) -> void:
+## the lamp: six long petals gone out, and in the middle a hexagon of light no wider than a man is tall; six arms folded round it, two of
+## them at work
+static func _lamp(k: Kit, z: Node3D) -> void:
 	k.push(Transform3D(Basis.IDENTITY, C + Vector3(0, 0, 0)))
-	k.prism("cer", Plan.hexagon(4.6), H - 1.0, H, {"bot": true, "top": false})
-	k.prism("cer", Plan.hexagon(3.9, 30.0), H - 1.35, H - 1.0, {"bot": true, "top": false})
+	k.prism("ancd", Plan.hexagon(4.6), H - 1.0, H, {"bot": true, "top": false})
+	k.prism("wall.c", Plan.hexagon(3.9, 30.0), H - 1.35, H - 1.0, {"bot": true, "top": false})
 	k.prism("anc", Plan.hexagon(0.9), H - 5.0, H - 1.3, {"bot": true, "top": false})
 	k.prism("g.white", Plan.hexagon(0.72), H - 5.06, H - 5.0, {"bot": true, "top": false})
+	k.prism("ancd", Plan.hexagon(0.80), H - 5.16, H - 5.0, {"bot": false, "top": false})
 	for j in 6:
 		var a := TAU * j / 6.0 + PI / 6.0
 		var f := Transform3D(Basis(Vector3.UP, -a), Vector3.ZERO)       # x outward
@@ -336,92 +363,235 @@ static func _lamp(k: Kit) -> void:
 		# a petal: a long panel of light in a white tray, tipped toward the middle
 		k.push(Transform3D(Basis(Vector3.BACK, 0.42), Vector3(1.0, H - 4.55, 0)))
 		k.bx("anc", 0.0, 0.0, -0.62, 2.6, 0.14, 0.62, 0.05)
-		k.bx("g.white", 0.14, -0.012, -0.48, 2.46, 0.0, 0.48, 0.0, "t")
+		k.bx("g.pale", 0.14, -0.012, -0.48, 2.46, 0.0, 0.48, 0.0, "t")
 		for q in 3:
 			k.bx("ancd", 0.7 + 0.6 * q, -0.03, -0.5, 0.74 + 0.6 * q, 0.0, 0.5, 0.0, "t")
 		k.pop()
 		k.tube("ancd", PackedVector3Array([Vector3(2.2, H - 3.4, 0), Vector3(2.6, H - 1.2, 0)]), 0.05, 8)
 		k.pop()
-		# an arm: shoulder at the ceiling, two joints, a fine tool; two of them are at work
+		# an arm: shoulder at the ceiling, two joints, a fine tool
 		var b := TAU * j / 6.0
 		var out := Vector3(cos(b), 0, sin(b))
-		var busy := j in [2, 4]
+		var busy := j in BUSY
 		var s0 := out * 3.5 + Vector3(0, H - 1.35, 0)
 		var s1 := out * (3.9 if not busy else 3.3) + Vector3(0, H - 4.2, 0)
-		var s2 := out * (3.0 if not busy else 1.8) + Vector3(0, H - 6.3 if not busy else 2.7, 0)
-		var s3 := out * (2.7 if not busy else 0.62) + Vector3(0, H - 7.4 if not busy else 1.25, 0)
+		var s2 := out * (3.0 if not busy else 1.55) + Vector3(0, H - 6.3 if not busy else 2.35, 0)
+		var s3 := out * 2.7 + Vector3(0, H - 7.4, 0)
 		k.tube("anc", PackedVector3Array([s0, s1]), [0.20, 0.13], 12, true)
 		k.tube("anc", PackedVector3Array([s1, s2]), [0.13, 0.085], 12, true)
-		k.tube("anc", PackedVector3Array([s2, s3]), [0.075, 0.03], 10, true)
-		k.tube("gilt", PackedVector3Array([s3, s3 + (s3 - s2).normalized() * 0.16]), [0.014, 0.004], 6, true)
 		k.tube("cab", PackedVector3Array([s0 + out * 0.25, s1 + out * 0.24, s2 + out * 0.15]), 0.026, 6)
 		k.ball("ancd", s1, 0.19, 14)
 		k.ball("ancd", s2, 0.125, 12)
-		k.ball("g.cyan", s2 + Vector3(0, -0.11, 0), 0.03, 6)
+		if not busy:
+			k.tube("anc", PackedVector3Array([s2, s3]), [0.075, 0.03], 10, true)
+			k.tube("gilt", PackedVector3Array([s3, s3 + (s3 - s2).normalized() * 0.16]), [0.014, 0.004], 6, true)
+			continue
+		# the ones that work: from the elbow down they move, by as much as a hand does that is sewing
+		k.ball("g.cyan", s2 + Vector3(0, -0.11, 0), 0.026, 6)
+		var tip: Vector3 = BUSY[j]
+		var d := (tip - s2).normalized()
+		var q := Kit.new()
+		var L := s2.distance_to(tip)
+		q.tube("anc", PackedVector3Array([Vector3.ZERO, d * (L - 0.46)]), [0.075, 0.034], 22, true)
+		q.tube("iron", PackedVector3Array([d * (L - 0.468), d * (L - 0.452)]), 0.0385, 22, true)
+		q.ball("cer", d * (L - 0.42), 0.040, 20)
+		q.tube("iron", PackedVector3Array([d * (L - 0.39), d * (L - 0.376)]), 0.026, 18, true)
+		q.tube("brass", PackedVector3Array([d * (L - 0.40), d * (L - 0.16)]), [0.019, 0.010], 16, true)
+		q.tube("gilt", PackedVector3Array([d * (L - 0.16), d * L]), [0.007, 0.0016], 6, true)
+		q.ball("g.day", d * (L - 0.004), 0.0035, 6)
+		var arm: Node3D = z.call("mover", "Arm%d" % j, q, Transform3D(Basis.IDENTITY, C + s2))
+		var ph := 1.9 * j
+		var t := {"t": 0.0}
+		z.call("tick", func(dt: float) -> void:
+			t["t"] = float(t["t"]) + dt
+			var u: float = t["t"]
+			var rest := smoothstep(0.55, 0.75, sin(u * 0.37 + ph))       # (a stitch, a stitch, and it lifts to look)
+			arm.rotation = Vector3(0.006 * sin(u * 5.1 + ph) * (1.0 - rest) - 0.050 * rest, 0.0, 0.008 * sin(u * 2.3 + ph) * (1.0 - rest) + 0.045 * rest))
 	k.pop()
 
 
-## the chair, on a low white dais, and the man in it under a sheet, one arm bare and porcelain
+## the chair, on two dark steps, and the man in it: his own skin as far as the sheet, his own right arm, and the left one new
 static func _table(k: Kit, z: Node3D) -> void:
 	k.push(Transform3D(Basis.IDENTITY, C + Vector3(0, -0.34, 0)))
-	k.prism("anc", Plan.hexagon(2.0), 0.0, 0.10, {})
-	k.prism("cer", Plan.hexagon(1.6), 0.10, 0.20, {})
+	k.prism("ancd", Plan.hexagon(2.0), 0.0, 0.10, {})
+	k.prism("obs", Plan.hexagon(1.6), 0.10, 0.20, {})
 	k.sol_cyl(Vector3.ZERO, 1.9, 0.1)
 	k.sol_cyl(Vector3.ZERO, 1.52, 0.2)
 	# the couch itself
 	k.prism("ancd", Plan.hexagon(0.42), 0.20, 0.62, {"top": false})
-	k.bx("anc", -0.38, 0.62, -1.05, 0.38, 0.78, 1.05, 0.06)
-	k.bx("blkc", -0.33, 0.78, -1.0, 0.33, 0.84, 1.0, 0.03, "b")
-	k.sol_box(-0.4, 0.0, -1.1, 0.4, 1.0, 1.1)
-	# the sheet, over a body: a heightfield
+	k.bx("obs", -0.40, 0.62, -1.08, 0.40, 0.78, 1.08, 0.06)
+	k.bx("brass", -0.405, 0.69, -1.02, 0.405, 0.70, 1.02, 0.0, "tb")
+	k.bx("blkc", -0.35, 0.78, -1.03, 0.35, 0.84, 1.03, 0.03, "b")
+	for s: float in [-1.0, 1.0]:      # a rest for each arm
+		k.bx("obs", minf(s * 0.38, s * 0.54), 0.80, -0.40, maxf(s * 0.38, s * 0.54), 0.855, 0.24, 0.02)
+	k.sol_box(-0.5, 0.0, -1.1, 0.5, 1.0, 1.1)
+	# the sheet, over a body, from the lowest rib to past the feet: a heightfield. As far as his belly it is a piece by itself, with the
+	# breast it lies on: that much of him goes up and down, thirteen times a minute
+	var bk := Kit.new()
+	bk.push(Transform3D(Basis.IDENTITY, Vector3(0, -0.84, 0)))
 	var rows: Array = []
-	for j in 26:
-		var v := -0.62 + 1.62 * j / 25.0           # from the breast to past the feet
+	for j in 24:
+		var v := -0.27 + 1.27 * j / 23.0
 		var row := PackedVector3Array()
-		for i in 21:
-			var u := -0.52 + 1.04 * i / 20.0
+		for i in 25:
+			var u := -0.46 + 0.92 * i / 24.0
 			var body := 0.0
 			var tz := (v + 0.62) / 1.62
-			var trunk := 0.20 * exp(-pow(u / 0.19, 4.0)) * smoothstep(1.02, 0.5, tz)
+			var trunk := 0.215 * exp(-pow(u / 0.19, 4.0)) * smoothstep(1.02, 0.5, tz)
 			var legs := 0.135 * (exp(-pow((u - 0.095) / 0.075, 2.0)) + exp(-pow((u + 0.095) / 0.075, 2.0))) * smoothstep(0.38, 0.55, tz) * smoothstep(1.0, 0.93, tz)
 			var feet := 0.20 * (exp(-pow((u - 0.10) / 0.055, 2.0)) + exp(-pow((u + 0.10) / 0.055, 2.0))) * exp(-pow((tz - 0.90) / 0.035, 2.0))
 			body = maxf(trunk, maxf(legs, feet))
-			var edge := maxf(0.0, absf(u) - 0.36)
+			var edge := maxf(0.0, absf(u) - 0.33)
 			var y := 0.85 + body - edge * 3.0 + 0.008 * sin(u * 31.0 + v * 17.0) * (1.0 if body < 0.05 else 0.3)
+			if j == 0:        # (the hem, turned under)
+				y -= 0.022
 			if tz > 0.985:
 				y -= 0.2
-			row.append(Vector3(clampf(u, -0.42, 0.42) + signf(u) * edge * 0.12, y, v))
+			row.append(Vector3(clampf(u, -0.37, 0.37) + signf(u) * edge * 0.12, y, v + (0.012 if j == 0 else 0.0)))
 		rows.append(row)
-	k.sheet("musl", rows, false, -1.0)
-	# head and shoulders, on a small white roll; the mask is off, lying beside him: his own face is under a cloth
-	k.push(Transform3D(Basis(Vector3.RIGHT, -PI * 0.5 + 0.12), Vector3(0, 0.955, -0.80)))
-	Parts.face(k, "mask", 0.088, 0.10, 14, 20)
+	k.sheet("musl", rows.slice(9), false, -1.0)
+	var over: Array = []
+	for j in 11:
+		var row := PackedVector3Array()
+		for v: Vector3 in (rows[j] as PackedVector3Array):
+			row.append(v + Vector3(0, 0.002, 0))
+		over.append(row)
+	bk.sheet("musl", over, false, -1.0)
+	# neck, shoulders and breast: rings along him, [where, half as wide, half as thick, how high]
+	var skin: Array = []
+	for q: Array in [[-0.730, 0.050, 0.054, 0.945], [-0.690, 0.056, 0.058, 0.945], [-0.655, 0.090, 0.066, 0.942], [-0.622, 0.150, 0.080, 0.938], [-0.585, 0.192, 0.092, 0.935], [-0.530, 0.206, 0.102, 0.937], [-0.450, 0.194, 0.112, 0.943], [-0.370, 0.180, 0.114, 0.945], [-0.300, 0.172, 0.108, 0.944], [-0.230, 0.166, 0.100, 0.940]]:
+		var ring := PackedVector3Array()
+		for i in 33:
+			var a := TAU * (i % 32) / 32.0
+			var x := signf(cos(a)) * pow(absf(cos(a)), 0.80) * float(q[1])
+			var y := signf(sin(a)) * pow(absf(sin(a)), 0.88) * float(q[2])
+			# the two flat muscles of the breast, the dip between them, the collar bones
+			if y > 0.0 and float(q[0]) > -0.60:
+				y += 0.011 * exp(-pow((absf(x) - 0.085) / 0.055, 2.0)) * smoothstep(-0.60, -0.46, float(q[0])) * smoothstep(-0.27, -0.40, float(q[0])) - 0.006 * exp(-pow(x / 0.022, 2.0))
+			ring.append(Vector3(x, float(q[3]) + y, q[0]))
+		skin.append(ring)
+	bk.sheet("skin", skin, true, 1.0)
+	for s: float in [-1.0, 1.0]:
+		bk.tube("skin", PackedVector3Array([Vector3(s * 0.020, 0.996, -0.638), Vector3(s * 0.085, 1.0135, -0.606), Vector3(s * 0.150, 1.002, -0.590)]), [0.009, 0.010, 0.006], 12, true)
+	bk.pop()
+	var breast: Node3D = z.call("mover", "Breath", bk, Transform3D(Basis.IDENTITY, C + Vector3(0, -0.34 + 0.84, 0)))
+	var air := {"t": 0.0}
+	z.call("tick", func(dt: float) -> void:
+		air["t"] = fmod(float(air["t"]) + dt, 4.6)
+		var u: float = air["t"]
+		var full := smoothstep(0.0, 1.7, u) * (1.0 - smoothstep(1.9, 4.1, u))      # (in, a little stay, out, and nothing for a moment)
+		breast.scale = Vector3(1.0 + 0.006 * full, 1.0 + 0.034 * full, 1.0))
+	# his face, and his eyes are shut like everybody's; a cloth over the hair; a roll under the neck
+	k.push(Transform3D(Basis(Vector3.RIGHT, -PI * 0.5 + 0.10), Vector3(0, 1.012, -0.845)))
+	Face.head(k, "skin", 0.088, 30, 46, true)
 	k.pop()
-	k.push(Transform3D(Basis.IDENTITY.scaled(Vector3(0.098, 0.105, 0.125)), Vector3(0, 0.935, -0.80)))
-	k.ball("musl", Vector3.ZERO, 1.0, 14)
+	k.push(Transform3D(Basis.IDENTITY.scaled(Vector3(0.094, 0.098, 0.080)), Vector3(0, 0.950, -0.925)))
+	k.ball("musl", Vector3.ZERO, 1.0, 18)
 	k.pop()
-	k.tube("musl", PackedVector3Array([Vector3(-0.22, 0.88, -0.86), Vector3(0.22, 0.88, -0.86)]), 0.055, 10, true)
-	# the arm that is finished: porcelain, gold at the joints
-	k.tube("mask", PackedVector3Array([Vector3(-0.225, 0.985, -0.52), Vector3(-0.34, 0.90, -0.28)]), [0.060, 0.044], 12, true)
-	k.ball("gilt", Vector3(-0.34, 0.90, -0.28), 0.045, 12)
-	k.tube("mask", PackedVector3Array([Vector3(-0.34, 0.90, -0.28), Vector3(-0.40, 0.905, -0.02)]), [0.042, 0.030], 12, true)
-	k.ball("gilt", Vector3(-0.40, 0.905, -0.01), 0.030, 10)
-	k.push(Transform3D(Basis(Vector3.UP, PI + 0.22), Vector3(-0.415, 0.888, 0.06)))
-	_hand(k, 1.0)
+	k.tube("musl", PackedVector3Array([Vector3(-0.24, 0.880, -0.80), Vector3(0.24, 0.880, -0.80)]), 0.050, 12, true)
+	# the arm he came with
+	k.tube("skin", PackedVector3Array([Vector3(-0.190, 0.955, -0.575), Vector3(-0.260, 0.945, -0.50), Vector3(-0.360, 0.912, -0.30), Vector3(-0.392, 0.904, -0.24), Vector3(-0.428, 0.902, -0.12), Vector3(-0.462, 0.894, 0.06)]), [0.058, 0.054, 0.041, 0.040, 0.041, 0.026], 14, true)
+	k.push(Transform3D(Basis(Vector3.UP, PI + 0.20), Vector3(-0.486, 0.870, 0.215)))
+	_hand(k, -1.0, "skin", "skin")
+	k.pop()
+	# and the one that is finished: porcelain, gold at the joints
+	k.tube("gilt", PackedVector3Array([Vector3(0.196, 0.956, -0.566), Vector3(0.214, 0.951, -0.548)]), 0.0625, 18, true)
+	k.tube("porc", PackedVector3Array([Vector3(0.214, 0.951, -0.548), Vector3(0.262, 0.942, -0.49), Vector3(0.352, 0.916, -0.31)]), [0.060, 0.056, 0.043], 16, true)
+	k.ball("gilt", Vector3(0.362, 0.912, -0.29), 0.041, 14)
+	k.tube("porc", PackedVector3Array([Vector3(0.370, 0.908, -0.272), Vector3(0.428, 0.904, -0.12), Vector3(0.462, 0.896, 0.05)]), [0.040, 0.041, 0.028], 16, true)
+	k.ball("gilt", Vector3(0.466, 0.892, 0.068), 0.027, 12)
+	k.push(Transform3D(Basis(Vector3.UP, PI - 0.20), Vector3(0.486, 0.870, 0.215)))
+	_hand(k, 1.0, "porc")
+	k.pop()
+	# at his head, on a dish of its own, as high as his and looking up as his does: the face, which is ready
+	k.push(Transform3D(Basis.IDENTITY, Vector3(-0.63, 0.20, -0.850)))
+	k.prism("obs", Plan.hexagon(0.17, 30.0), 0.0, 0.03)
+	k.tube("brass", PackedVector3Array([Vector3(0, 0.03, 0), Vector3(0, 0.68, 0)]), 0.013, 14)
+	k.prism("brass", Plan.hexagon(0.212, 30.0), 0.680, 0.700, {"bot": true})
+	k.prism("blkc", Plan.hexagon(0.196, 30.0), 0.700, 0.722)
+	k.push(Transform3D(Basis(Vector3.RIGHT, -PI * 0.5 + 0.10), Vector3(0, 0.728, 0.01)))
+	Face.draw(k, "porc", 0.098, 0.112, 34, 52)
+	k.pop()
 	k.pop()
 	k.pop()
 
 
+## THE TWELVE: at the glass across from the door, three to a pane, their hands on the sill, their faces bent to the table and lit by it.
+## Now and again they nod, all at the same time
+static func _watchers(k: Kit, z: Node3D) -> void:
+	var a := deg_to_rad(30.0 + 60.0 * WATCH)
+	var t := Transform3D(Basis(Vector3.UP, atan2(-cos(a), -sin(a))), C) * Transform3D(Basis.IDENTITY, Vector3(0, 0, -AP))
+	var b := k.part("watcher", 70.0)
+	Servant.pleats(b, "blkc", PackedVector2Array([Vector2(0.30, 0.01), Vector2(0.285, 0.12), Vector2(0.245, 0.50), Vector2(0.205, 0.90), Vector2(0.190, 1.08)]), 13, Vector2(0.12, 0.03))
+	b.push(Transform3D(Basis.from_scale(Vector3(1.0, 1.0, 0.66)), Vector3.ZERO))
+	b.lathe("blkc", PackedVector2Array([Vector2(0.192, 1.06), Vector2(0.214, 1.24), Vector2(0.222, 1.34), Vector2(0.196, 1.42), Vector2(0.120, 1.47), Vector2(0.080, 1.52)]), 26)
+	b.pop()
+	for s: float in [-1.0, 1.0]:
+		b.tube("blkc", Kit.bend(PackedVector3Array([Vector3(s * 0.190, 1.36, 0.0), Vector3(s * 0.235, 1.08, -0.02), Vector3(s * 0.105, 1.010, 0.13)]), 0.09, 4), 0.058, 10, true)
+		b.push(Transform3D(Basis(Vector3.RIGHT, 0.70) * Basis(Vector3.UP, PI + s * 0.16) * Basis(Vector3.BACK, PI), Vector3(s * 0.085, 1.020, 0.262)))      # (the fingers hang over the edge: from below that is all one sees of a hand on a sill)
+		_hand(b, -s)
+		b.pop()
+	k.push(t)
+	k.bx("wood", -7.4, G + 0.955, 0.06, 7.4, G + 0.99, 0.24, 0.006, "we")
+	k.pop()
+	var heads: Array = []
+	for x: float in STANDS:
+		k.put("watcher", t * Transform3D(Basis(Vector3.UP, atan2(-x, 14.0) * 0.4), Vector3(x, G, -0.04)))
+		var hk := Kit.new()
+		hk.push(Transform3D(Basis.IDENTITY, Vector3(0, 0.150, 0.046)))
+		Face.head(hk, "mask", 0.098, 24, 36, false)
+		hk.pop()
+		var rows: Array = []
+		for q: Array in Person.HOOD:       # (the residents' own hood, cut wider)
+			var row := PackedVector3Array()
+			for i in 25:
+				var f := deg_to_rad(lerpf(-138.0, 138.0, i / 24.0))       # from one cheek round the back of the head to the other
+				var zz := -cos(f) * (float(q[2]) if cos(f) > 0.0 else float(q[3]) * 1.15)
+				row.append(Vector3(sin(f) * float(q[1]) * 1.16, float(q[0]) * 1.08 + 0.02, zz * 1.10))
+			rows.append(row)
+		hk.sheet("blkc", rows, false, -1.0, true)
+		var xf := t * Transform3D(Basis.IDENTITY, Vector3(x, G + 1.475, -0.02))
+		heads.append([z.call("mover", "Watcher%d" % heads.size(), hk, xf), xf, atan2(-x, 13.0)])
+	var host: Node = z.get("host")
+	var st := {"t": 20.0, "look": 0.0, "k": 0.0}
+	z.set_meta("watch", st)
+	z.call("tick", func(dt: float) -> void:
+		st["t"] = float(st["t"]) + dt
+		var was: float = st["look"]
+		if was >= 8.0:
+			host.call("sound", "cloth", (z as Node3D).transform * (t * Vector3(0, G + 1.4, 0)), 0.7)
+		st["look"] = maxf(0.0, was - dt)
+		st["k"] = move_toward(float(st["k"]), 1.0 if float(st["look"]) > 0.0 else 0.0, dt * 1.7)
+		var turn := smoothstep(0.0, 1.0, float(st["k"]))
+		var nod := sin(PI * clampf((fposmod(float(st["t"]), 41.0) - 37.0) / 3.4, 0.0, 1.0))
+		var eye: Vector3 = (z as Node3D).transform.affine_inverse() * ((host.call("eye_feet") as Vector3) + Vector3(0, 1.6, 0))
+		for q: Array in heads:
+			var v := (q[1] as Transform3D).affine_inverse() * eye
+			var yaw := clampf(atan2(v.x, v.z), -1.2, 1.2)
+			var pit := clampf(atan2(-v.y, Vector2(v.x, v.z).length()), -0.1, 1.0)
+			(q[0] as Node3D).transform = (q[1] as Transform3D) * Transform3D(Basis.from_euler(Vector3(lerpf(0.46 + 0.32 * nod, pit, turn), lerpf(q[2], yaw, turn), 0.0)), Vector3.ZERO))
+
+
+## one lamp. What is not the table has a fifth of it at best, off the floor; the twelve have a lath of light under the sill, as if the
+## table reached them; the machines and the shelf of faces have their own, and it is little
 static func _light(z: Node3D) -> void:
 	var w := Color(0.93, 0.98, 1.0)
-	z.call("spot", C + Vector3(0, H - 5.1, 0), C, w, 7.0, 14.0, 40.0, {"shadow": true, "size": 0.5, "fog": 2.2, "att": 0.7, "name": "Theatre", "edge": 0.55})
+	z.call("spot", C + Vector3(0, H - 5.1, 0), C, w, 13.0, 14.0, 21.5, {"shadow": true, "size": 0.35, "fog": 3.2, "att": 0.55, "name": "Theatre", "edge": 0.30})
+	z.call("spot", C + Vector3(0, H - 5.1, 0), C, w, 1.9, 19.0, 74.0, {"shadow": true, "size": 0.8, "fog": 0.35, "att": 0.6, "spec": 0.1, "name": "Spill", "edge": 0.8})      # (what passes the lamp's rim: it finds the ring's walls, with the arms' shadows on them)
+	z.call("area", C + Vector3(0, -0.12, 0), Vector3.UP, 3.4, 3.4, w, 0.10, 3.2, {"spec": 0.0, "fog": 0.0, "name": "FromTheSteps"})
+	z.call("spot", Vector3(0, 3.55, -4.3), Vector3(0, 0.0, -10.6), w, 2.4, 11.0, 24.0, {"shadow": true, "size": 0.25, "fog": 0.5, "att": 0.7, "spec": 0.05, "edge": 0.6, "name": "FromTheLock"})
 	for j in 6:
-		var a := TAU * j / 6.0 + PI / 6.0
-		var o := Vector3(cos(a), 0, sin(a))
-		z.call("area", C + o * 2.2 + Vector3(0, H - 3.9, 0), Vector3(-0.35 * o.x, -1, -0.35 * o.z), 2.2, 0.9, w, 0.42, 13.0, {"fog": 0.3, "spec": 0.5})
-		if j != 1:
-			z.call("omni", C + o * 14.2 + Vector3(0, 3.7, 0), w, 0.95, 6.0, {"att": 0.9, "fog": 0.2})
-		z.call("omni", C + o * 14.6 + Vector3(0, G + 2.7, 0), Color(1.0, 0.80, 0.54), 1.15, 6.5, {"att": 1.0, "fog": 0.0})
+		var a := deg_to_rad(30.0 + 60.0 * j)
+		var t := Transform3D(Basis(Vector3.UP, atan2(-cos(a), -sin(a))), C) * Transform3D(Basis.IDENTITY, Vector3(0, 0, -AP))
+		if j == WATCH:
+			z.call("area", t * Vector3(0, G + 0.86, 0.72), t.basis * Vector3(0, 0.50, -0.87), 10.4, 0.10, Color(0.90, 0.98, 0.96), 4.2, 2.1, {"fog": 0.0, "spec": 0.25, "name": "Twelve"})
+			z.call("area", t * Vector3(0, G + 0.10, -1.45), t.basis * Vector3(0, 0.72, -0.69), 10.8, 0.12, Color(0.62, 0.96, 0.88), 1.5, 4.0, {"fog": 0.0, "spec": 0.0, "name": "Behind"})
+		elif j in [0, 2, 5]:
+			for x: float in [-3.6, 3.6]:
+				z.call("omni", t * Vector3(x, G + 2.05, -2.85), Color(1.0, 0.78, 0.50), 0.42, 5.0, {"att": 1.0, "fog": 0.2, "spec": 0.3})
+		var e: float = [0.10, 0.0, 0.10, 0.22, 0.30, 0.42][j]
+		if e > 0.0:
+			z.call("omni", t * Vector3(0, 3.5, -1.5), w, e, 5.0, {"att": 1.0, "fog": 0.2, "spec": 0.4})
 	for j in 3:
 		z.call("omni", Vector3(0, 3.1, -1.2 - 2.4 * j), w, 0.6, 5.0, {"att": 1.0, "fog": 0.5})
 	z.call("bounce", C + Vector3(0, H * 0.5, 2.0), Vector3(36.0, H + 3.0, 36.0), {"interior": true, "energy": 0.8, "prop": 0.6})

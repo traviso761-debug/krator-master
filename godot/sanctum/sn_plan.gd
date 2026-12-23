@@ -131,7 +131,7 @@ static func frames() -> Dictionary:
 		"gate": frame(Vector3(0, FLOOR, 300), 0),
 		"petitions": frame(Vector3(0, FLOOR, 270.56), 0),
 		"register": frame(Vector3(0, FLOOR, 202.0), 0),
-		"undercroft": frame(Vector3(0, FLOOR, 150.0), 0),
+		"undercroft": frame(Vector3(0, FLOOR - 3.0, 150.0), 0),      # (one goes down to the water, and comes up again by the Cut)
 		"throat": frame(Vector3(0, FLOOR, 0), 0),
 		"roll": frame(Vector3(0, 135, 0) + o * 26.0, -30),
 		"well": frame(w, -30),
@@ -191,7 +191,7 @@ static func rooms() -> Array:
 	add.call("reg.hall", "register", "The Register", 0.0, 14.0, rect(-15, -36, 15, 0), {"density": 7.0})
 	add.call("reg.gate", "register", "The Paper Gate", 0.0, 5.0, rect(-2.5, -52, 2.5, -36))
 	add.call("und.hall", "undercroft", "The Undercroft", 0.0, 26.0, rect(-45.5, -92, 45.5, 0), {"state": "machine", "density": 40.0, "low": 1.6})      # (low: the floor under its water)
-	add.call("und.cut", "undercroft", "The Cut", 0.0, 7.0, rect(-2.2, -131, 2.2, -92))
+	add.call("und.cut", "undercroft", "The Cut", 0.0, 10.0, rect(-2.2, -131, 2.2, -92))      # (its floor climbs three metres)
 	# the stalk
 	add.call("thr.shaft", "throat", "The Throat", 0.0, 90.0, ngon(24, 19.0, 7.5), {"density": 40.0})
 	# C: the Roll and the Forum
@@ -211,17 +211,24 @@ static func rooms() -> Array:
 		var z: String = s[0]
 		add.call(z + ".ante", z, "The Proxies' Antechamber", 0.0, 9.0, rect(-5, -7.5, 5, 0), {"state": s[1], "density": 22.0})
 		add.call(z + ".aud", z, "The Audience Room", 0.0, 14.0, rect(-5, -24.5, 5, -8.5), {"state": s[1], "density": 22.0})
-		add.call(z + ".heads", z, "The Gallery of Heads", 0.0, 6.0, rect(-2.2, -36.0, 2.2, -25.5), {"state": s[1], "density": 30.0})
-		add.call(z + ".visor", z, "The Visor Room", 0.0, 8.0, hexagon(4.6, 0.0, Vector2(0, -41.6)), {"state": s[1], "density": 16.0})
-		add.call(z + ".lib", z, "The Library", 0.0, 9.0, rect(-5, -58.5, 5, -47.0), {"state": s[1], "density": 10.0})
-		add.call(z + ".pass", z, "The Servitors' Passage", 0.0, 2.5, rect(-7.7 * m, -58.5, -6.3 * m, -0.6), {"state": "machine", "density": 60.0})
+		if s[1] == "kept":      # (in the held one the door to these three has been tied shut for eleven years: `sealed`)
+			add.call(z + ".heads", z, "The Gallery of Heads", 0.0, 6.0, rect(-2.2, -36.0, 2.2, -25.5), {"state": s[1], "density": 30.0})
+			add.call(z + ".visor", z, "The Visor Room", 0.0, 8.0, hexagon(4.6, 0.0, Vector2(0, -41.6)), {"state": s[1], "density": 16.0})
+			add.call(z + ".lib", z, "The Library", 0.0, 9.0, rect(-5, -58.5, 5, -47.0), {"state": s[1], "density": 10.0})
+			add.call(z + ".cell", z, "The Room That Is Used", 0.0, 2.5, rect(-17.0, -12.2, -14.7, -9.3), {"state": s[1], "density": 7.0, "deep": 0.2})
+		add.call(z + ".pass", z, "The Servitors' Passage", 0.0, 2.5, rect(-7.7 * m, -58.5 if s[1] == "kept" else -21.3, -6.3 * m, -0.6), {"state": "machine", "density": 60.0})
 		add.call(z + ".bed", z, "The Bedchamber", 0.0, 5.0, rect(-8.7 * m, -24.5, -17.0 * m, -13.0), {"state": s[1], "density": 14.0})
 	# H: the dead, and those about to be
-	add.call("gal.run", "gallery", "The Ancestors' Gallery", 0.0, 10.0, rect(-4, -78.8, 4, 0), {"density": 6.0})
-	add.call("fun.last", "lastlight", "The Hall of Last Light", 0.0, 28.0, ngon(12, 11.0, 15.0), {"density": 40.0, "wall": 1.45})     # (let into the prow: a metre and a half of wall round its window, and it is an arch on plan)
-	add.call("fun.unrobe", "lastlight", "The Unrobing", 0.0, 15.0, hexagon(7.0, 0.0, Vector2(0, -20.2)), {"density": 30.0})
-	add.call("fun.carve", "lastlight", "The Carving Room", 0.0, 8.0, hexagon(6.2, 0.0, Vector2(0, -35.5)), {"density": 26.0})
-	add.call("fun.withdraw", "lastlight", "The Chamber of Withdrawal", 0.0, 4.6, ngon(16, 3.8, 11.25, Vector2(0, -47.8)), {"density": 40.0})
+	add.call("gal.run", "gallery", "The Ancestors' Gallery", 0.0, 10.0, rect(-4, -33.4, 4, 0), {"density": 6.0, "deep": [0.0, 1.3, 0.4, 1.3]})
+	add.call("gal.round", "gallery", "The One in the Way", 0.0, 14.0, PackedVector2Array([Vector2(-4, -33.4), Vector2(4, -33.4), Vector2(6, -35.4), Vector2(6, -43.4), Vector2(4, -45.4), Vector2(-4, -45.4), Vector2(-6, -43.4), Vector2(-6, -35.4)]),
+		{"density": 8.0, "deep": [0.0, 0.6, 0.8, 0.6, 0.0, 0.6, 0.8, 0.6]})
+	add.call("gal.far", "gallery", "The Gallery, Not Yet Filled", 0.0, 10.0, PackedVector2Array([Vector2(-4, -78.8), Vector2(4, -78.8), Vector2(4, -45.4), Vector2(-4, -45.4), Vector2(-4, -66.4)]), {"density": 6.0, "deep": [0.0, 1.3, 0.0, 1.3, 0.4]})
+	add.call("fun.last", "lastlight", "The Hall of Last Light", 0.0, 28.0, ngon(12, 11.0, 15.0), {"density": 40.0, "wall": 1.45, "deep": [0.9, 0.9, 1.45, 0.9, 0.9, 0.9, 0.9, 1.8, 0.3, 1.0, 0.9, 0.9]})     # (let into the prow: a metre and a half of wall round its window, and it is an arch on plan)
+	add.call("fun.unrobe", "lastlight", "The Unrobing", 0.0, 15.0, hexagon(6.4, 0.0, Vector2(0, -21.4)), {"density": 30.0, "deep": [0.9, 1.8, 0.5, 0.9, 1.4, 1.8]})
+	add.call("fun.carve", "lastlight", "The Carving Room", 0.0, 8.0, hexagon(6.2, 0.0, Vector2(0, -35.5)), {"density": 26.0, "deep": [0.9, 0.3, 0.9, 0.9, 0.9, 0.9]})
+	for i in 3:
+		add.call("fun.t%d" % (i + 1), "lastlight", ["The First Turn", "The Second Turn", "The Third Turn"][i], 0.0, [4.6, 4.2, 3.8][i], PackedVector2Array(TURNS[i]), {"density": 20.0, "deep": 0.55})
+	add.call("fun.withdraw", "lastlight", "The Chamber of Withdrawal", 0.0, 4.6, ngon(16, 3.8, 11.25, Vector2(0, -47.8)), {"density": 40.0, "deep": 0.6})
 	# I and the roof
 	add.call("qui.car", "quiet", "The Chamber of Withdrawal, Arrived", 0.0, 4.6, ngon(16, 3.8, 11.25, Vector2(0, 14.046)), {"density": 40.0})
 	add.call("qui.bed", "quiet", "The Withdrawn's Room", 0.0, 4.8, rect(-6, 2.1, 6, 9.6), {"density": 20.0})
@@ -246,6 +253,15 @@ static func quiet_way() -> PackedVector2Array:
 		var q := quiet_frame() * p
 		out.append(Vector2(q.x, q.z))
 	return out
+
+
+## the three turns by which the living go round what the light goes straight through (module H; lastlight's axes): dark lobbies, one
+## on the right, one on the left, one on the right again
+const TURNS := [
+	[Vector2(4.51, -10.82), Vector2(7.11, -9.32), Vector2(9.0, -12.6), Vector2(9.0, -17.8), Vector2(6.28, -19.39), Vector2(4.88, -16.97)],
+	[Vector2(-6.13, -23.67), Vector2(-7.5, -24.46), Vector2(-7.5, -32.44), Vector2(-5.98, -33.32), Vector2(-4.88, -31.41), Vector2(-5.03, -25.57)],
+	[Vector2(5.98, -37.68), Vector2(7.6, -38.615), Vector2(7.6, -49.0), Vector2(4.33, -49.0), Vector2(4.33, -46.6), Vector2(4.88, -39.59)],
+]
 
 
 ## what joins them. kind: open | door | gate | stair | lift | bridge | screen (no way) ; who: person, servitor, paper, light
@@ -287,16 +303,18 @@ const LINKS := [
 	{"a": "suite_kept.ante", "b": "suite_kept.pass", "kind": "door", "w": 1.0, "h": 2.3, "who": "servitor"},
 	{"a": "suite_kept.lib", "b": "suite_kept.pass", "kind": "door", "w": 1.0, "h": 2.3, "who": "servitor"},
 	{"a": "suite_held.ante", "b": "suite_held.aud", "kind": "door", "w": 2.4, "h": 4.4},
-	{"a": "suite_held.aud", "b": "suite_held.heads", "kind": "door", "w": 2.4, "h": 4.4},
-	{"a": "suite_held.heads", "b": "suite_held.visor", "kind": "door", "w": 2.4, "h": 4.4},
-	{"a": "suite_held.visor", "b": "suite_held.lib", "kind": "door", "w": 2.4, "h": 4.4},
+	{"a": "suite_kept.bed", "b": "suite_kept.cell", "kind": "door", "w": 0.92, "h": 2.4},
 	{"a": "suite_held.aud", "b": "suite_held.bed", "kind": "door", "w": 1.6, "h": 3.0},
 	{"a": "suite_held.ante", "b": "suite_held.pass", "kind": "door", "w": 1.0, "h": 2.3, "who": "servitor"},
-	{"a": "suite_held.lib", "b": "suite_held.pass", "kind": "door", "w": 1.0, "h": 2.3, "who": "servitor"},
-	{"a": "gal.run", "b": "fun.last", "kind": "open", "w": 5.0, "h": 8.0},
-	{"a": "fun.last", "b": "fun.unrobe", "kind": "door", "w": 2.0, "h": 3.6, "one": true},
-	{"a": "fun.unrobe", "b": "fun.carve", "kind": "door", "w": 1.8, "h": 3.2, "one": true},
-	{"a": "fun.carve", "b": "fun.withdraw", "kind": "door", "w": 1.6, "h": 2.8, "one": true},
+	{"a": "gal.run", "b": "gal.round", "kind": "open", "w": 8.0, "h": 10.0},
+	{"a": "gal.round", "b": "gal.far", "kind": "open", "w": 8.0, "h": 10.0},
+	{"a": "gal.far", "b": "fun.last", "kind": "open", "w": 4.6, "h": 8.0},
+	{"a": "fun.last", "b": "fun.t1", "kind": "door", "w": 2.0, "h": 3.6, "one": true},
+	{"a": "fun.t1", "b": "fun.unrobe", "kind": "open", "w": 1.8, "h": 3.2},
+	{"a": "fun.unrobe", "b": "fun.t2", "kind": "door", "w": 1.8, "h": 3.2, "one": true},
+	{"a": "fun.t2", "b": "fun.carve", "kind": "open", "w": 1.6, "h": 2.9},
+	{"a": "fun.carve", "b": "fun.t3", "kind": "door", "w": 1.6, "h": 2.9, "one": true},
+	{"a": "fun.t3", "b": "fun.withdraw", "kind": "door", "w": 1.4, "h": 2.6, "one": true},
 	{"a": "fun.withdraw", "b": "qui.car", "kind": "lift", "w": 1.6, "h": 2.6, "one": true},
 	{"a": "qui.car", "b": "qui.bed", "kind": "door", "w": 1.5, "h": 2.8},
 	{"a": "qui.bed", "b": "qui.mask", "kind": "door", "w": 1.4, "h": 2.8},
@@ -322,6 +340,26 @@ static func world_poly(r: Dictionary, fr: Dictionary) -> PackedVector2Array:
 	for p: Vector2 in (r["poly"] as PackedVector2Array):
 		var w := f * Vector3(p.x, 0, p.y)
 		out.append(Vector2(w.x, w.z))
+	return out
+
+
+## what a room's walls and their niches take behind the edge of its floor, as quads: "deep" one depth, or one for each edge
+static func behind(r: Dictionary) -> Array:
+	var p: PackedVector2Array = r["_wp"]
+	var s := 0.0
+	for i in p.size():
+		s += p[i].cross(p[(i + 1) % p.size()])
+	var d: Variant = r.get("deep", 0.3)
+	var out: Array = []
+	for i in p.size():
+		var a := p[i]
+		var b := p[(i + 1) % p.size()]
+		var w: float = float((d as Array)[i]) if d is Array else float(d)
+		if w < 0.05 or a.distance_to(b) < 0.2:
+			continue
+		var t := (b - a).normalized()
+		var n := Vector2(t.y, -t.x) * signf(s)
+		out.append([PackedVector2Array([a + t * 0.06, b - t * 0.06, b - t * 0.06 + n * w, a + t * 0.06 + n * w]), w])
 	return out
 
 
@@ -357,6 +395,31 @@ static func audit() -> Dictionary:
 				ar += area(q)
 			if ar > 0.6:
 				faults.append("%s and %s share %.1f m2 of plan" % [a["id"], b["id"], ar])
+	# ... nor does the wall of one stand in the other: a floor has no thickness, and a niche is a metre and more (the first draft's gallery
+	# put its niches through the room beside it, and this audit, which looked at floors only, let it)
+	var joined := {}
+	for l: Dictionary in LINKS:
+		joined[l["a"] + ">" + l["b"]] = true
+		joined[l["b"] + ">" + l["a"]] = true
+	for a: Dictionary in rs:
+		if a.has("ring") or bool(a.get("open", false)):
+			continue
+		for b: Dictionary in rs:
+			if a == b or b.has("ring") or bool(b.get("open", false)) or joined.has(a["id"] + ">" + b["id"]) or minf(a["_y1"], b["_y1"]) - maxf(a["_y0"], b["_y0"]) < 0.3:
+				continue
+			for w: Array in behind(a):
+				var ar := 0.0
+				for q: PackedVector2Array in Geometry2D.intersect_polygons(w[0], b["_wp"]):
+					ar += area(q)
+				if ar > 0.05:
+					faults.append("a wall of %s, %.1f m deep, stands in %s (%.2f m2)" % [a["id"], w[1], b["id"], ar])
+				if str(a["id"]) < str(b["id"]) and a.has("deep") and b.has("deep"):
+					for v: Array in behind(b):
+						ar = 0.0
+						for q: PackedVector2Array in Geometry2D.intersect_polygons(w[0], v[0]):
+							ar += area(q)
+						if ar > 0.10:
+							faults.append("the walls of %s and %s, %.1f and %.1f m deep, go through each other (%.2f m2)" % [a["id"], b["id"], w[1], v[1], ar])
 	# every room is reached from the forecourt, and every person can leave again; the one-way doors are the only trap
 	var go := {}
 	for l: Dictionary in LINKS:

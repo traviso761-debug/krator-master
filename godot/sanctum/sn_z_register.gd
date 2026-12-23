@@ -34,7 +34,8 @@ static func build(z: Node3D) -> void:
 	k.flat("f.loz", Plan.rect(-2.3, HZ, 2.3, 0), 0.0)
 	for s: float in [-1.0, 1.0]:
 		k.flat("f.pale", Plan.rect(s * 2.3, HZ, s * HX, 0), 0.0)
-	k.sol_box(-HX - 1, -1, -53, HX + 1, 0, 0.5)
+	k.sol_box(-HX - 1, -1, -37.5, HX + 1, 0, 0.5)
+	k.sol_box(-3.6, -1, -52, 3.6, 0, -37)      # (no farther than the wall it ends in: on the other side of that a stair goes down)
 	# the walls: cream stone, frosted windows high up, the door out under the clock
 	var win := func(n: int, L: float) -> Array:
 		var a: Array = []

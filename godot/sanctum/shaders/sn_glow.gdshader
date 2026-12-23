@@ -7,6 +7,7 @@ uniform float energy = 2.0;
 uniform float tile = 0.8;
 uniform float rim = 0.55;
 uniform float flick = 0.0;
+uniform vec3 fall = vec3(0.0, 0.0, 1.0);        // a wall lit from above, standing for daylight: from this height up to this one, and its share of the light at the foot
 instance uniform float dim = 1.0;
 
 void fragment() {
@@ -14,7 +15,8 @@ void fragment() {
 	float l = dot(t, vec3(0.333));
 	float fr = pow(clamp(dot(NORMAL, VIEW), 0.0, 1.0), 0.8);
 	float fl = 1.0 + flick * (0.06 * sin(TIME * 9.1 + NODE_POSITION_WORLD.x * 3.0) + 0.05 * sin(TIME * 5.3 + NODE_POSITION_WORLD.z * 2.0));
+	float down = fall.y > fall.x ? mix(fall.z, 1.0, smoothstep(fall.x, fall.y, -UV.y)) : 1.0;       // (on a wall UV.y is minus the height, in metres)
 	ALBEDO = t * 0.5;
-	EMISSION = glow * energy * dim * fl * mix(rim, 1.0, fr) * mix(0.6, 1.25, l);
+	EMISSION = glow * energy * dim * fl * down * mix(rim, 1.0, fr) * mix(0.6, 1.25, l);
 	ROUGHNESS = 0.35;
 }

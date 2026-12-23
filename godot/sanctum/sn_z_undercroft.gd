@@ -2,6 +2,9 @@ extends RefCounted
 ## THE UNDERCROFT (the podium, sector S) and THE CUT: what the star stands on. A forest of piers five metres through, their heads
 ## stepping out till they meet, in a sheet of black water; one causeway; the paper mains running over it; and where the only shaft
 ## of day comes down, the thing the State keeps under itself: a face ten metres long, lying in the water, asleep. The path goes round it.
+## One comes in three metres up, on a landing with a prow: all of it lies in front of one, on the axis. Then a flight goes down along
+## the wall to one side, with the forest going by across it, and one has to walk back to the axis at the level of the water. Past the
+## stalk's wall the Cut climbs those three metres again, without a step in it: whoever made it had no need of steps.
 ##   the light: one shaft (cold), a low lamp every seven metres (warm), the sparks in the mains, the gauges of the plant.
 ##   and one that moves: how the plant in the side aisles is kept. A flight goes down through each kerb to a stage at the water; at the
 ##   wardens' lies a punt, at the servitors' a boat puts in that has gone its round, with a lamp and one who holds it, since before the
@@ -20,6 +23,10 @@ const GRID := 14.0
 const PLZ := -42.0        # the middle of the island
 const STEPS := [[1.0, -28.0], [-1.0, -70.0]]      # the water steps: on which side of the causeway, and where
 const STAGE := -0.80      # their stage over the water, and the deck of the boat
+const UP := 3.0           # the level of the hall before it, which is the landing's
+const CUT0 := -93.6       # the Cut climbs from here ...
+const CUT1 := -131.2      # ... to here, one in twelve and a half
+const GRADE := UP / (CUT0 - CUT1)
 const KEYS := ["cream", "gilt", "dark", "ash", "ashd", "bas", "blk", "brz", "brzb", "brass", "verd", "iron", "f.flag", "f.court", "g.warm", "g.neph", "g.cyan", "g.day", "anc", "ancd", "conc", "moss", "cab", "woods", "cel", "dam", "velv", "mask", "obs", "blkc", "g.lamp", "parch"]
 
 
@@ -31,11 +38,12 @@ static func materials(mats: Object) -> void:
 
 static func build(z: Node3D) -> void:
 	var k: Kit = z.get("k")
-	z.set_meta("start", [Vector3(0, 0.1, -2.0), 0.0])
+	z.set_meta("start", [Vector3(0, UP + 0.1, -1.4), 0.0])
 	var sp: Dictionary = (z.get("spec") as Dictionary).duplicate()
 	sp.merge({"amb": 0.055, "ambc": Color(0.46, 0.70, 0.86)}, true)      # (what the shaft leaves in the dark: cold, and enough to see the next pier by)
 	z.set("spec", sp)
 	_forest(k)
+	_landing(k, z)
 	_way(k, z)
 	_water_steps(k, z)
 	_plant(k, z)
@@ -48,9 +56,62 @@ static func build(z: Node3D) -> void:
 	z.call("use", Vector3(0, 0.9, PLZ + 6.4), "Look at the Sleeper", func(_c: Dictionary) -> bool:
 		host.call("toast", "It was carved asleep", "The first of them to come down here, with lamps, found the water already lit from above. They cut a face to lie in the light, and shut its eyes, so that nobody should be the one who woke it.", 12.0)
 		return true, {"sub": "Seven metres from chin to crown, and it is lying in the State's drinking water", "reach": 3.4})
-	z.call("use", Vector3(-1.96, 1.5, HZ - 10.6), "Touch the line in the wall", func(_c: Dictionary) -> bool:
+	z.call("use", Vector3(-1.96, 1.5 + rise(HZ - 10.6), HZ - 10.6), "Touch the line in the wall", func(_c: Dictionary) -> bool:
 		host.call("toast", "It is not warm", "One in five of them is still lit. The Heirs have measured it: whatever it carries, it has carried the same amount of it, to eleven places, since they began to measure.", 11.0)
 		return true, {"sub": "The wall is older than everybody", "reach": 1.9})
+
+
+## how high the Cut's floor is at z
+static func rise(z: float) -> float:
+	return clampf((CUT0 - z) * GRADE, 0.0, UP)
+
+
+## where one comes in: a landing on the wall, its middle carried forward on two short piers so that one can lean out over the axis; a
+## flight down along the wall on either hand; and a quay at its foot by which one comes back. Under the landing, out of the drip, a seat
+static func _landing(k: Kit, z: Node3D) -> void:
+	var am := Color(1.0, 0.77, 0.48)
+	var p := PackedVector2Array([Vector2(-4.5, 0), Vector2(4.5, 0), Vector2(4.5, -2.55), Vector2(2.4, -2.55), Vector2(2.4, -4.4), Vector2(-2.4, -4.4), Vector2(-2.4, -2.55), Vector2(-4.5, -2.55)])
+	var q := PackedVector2Array([Vector2(-4.5, 0), Vector2(4.5, 0), Vector2(4.5, -2.35), Vector2(2.2, -2.35), Vector2(2.2, -4.2), Vector2(-2.2, -4.2), Vector2(-2.2, -2.35), Vector2(-4.5, -2.35)])
+	k.flat("f.flag", p, UP)
+	k.prism("bas", p, UP - 0.32, UP, {"top": false, "bot": true})
+	k.prism("dark", q, UP - 0.62, UP - 0.32, {"top": false, "bot": true})
+	k.bx("g.warm", -2.1, UP - 0.38, -4.27, 2.1, UP - 0.34, -4.22, 0.0, "t")      # (the same line of light as under the Throat's stair)
+	k.sol_box(-4.5, UP - 0.62, -2.55, 4.5, UP, 0.0)
+	k.sol_box(-2.4, UP - 0.62, -4.4, 2.4, UP, -2.55)
+	Parts.rails(k, Vector2(-2.32, -4.32), Vector2(2.32, -4.32), UP, 2.32)
+	for s: float in [-1.0, 1.0]:
+		k.pier("bas", Vector2(s * 1.95, -3.95), 0.0, UP - 0.62, 0.26, 0.26, 2, 0.07, {"base": 2, "bs": 0.06, "bh": 0.10, "head": 3, "hs": 0.09, "hh": 0.12})
+		k.sol_box(s * 1.95 - 0.30, 0.0, -4.25, s * 1.95 + 0.30, UP, -3.65)
+		Parts.rails(k, Vector2(s * 4.42, -2.47), Vector2(s * 2.32, -2.47), UP, 2.1)
+		Parts.rails(k, Vector2(s * 2.32, -2.47), Vector2(s * 2.32, -4.32), UP, 1.85)
+		# the flight, eighteen risers, and its cheek, that comes down in six
+		k.push(k.at(Vector3(s * 9.9, 0, -1.15), s * PI * 0.5))
+		k.stair("ashd", 0.0, 0.0, 0.0, 2.3, UP / 18.0, 0.30, 18, {"nose": "brz"})
+		k.pop()
+		for j in 6:
+			var x0 := 9.9 - 0.9 * j
+			k.sb("bas", minf(s * x0, s * (x0 - 0.9)), 0.0, -2.60, maxf(s * x0, s * (x0 - 0.9)), 0.5 * (j + 1) + 0.92, -2.30, 0.02, "b" if j == 0 else "b")
+			k.bx("brz", minf(s * x0, s * (x0 - 0.9)) + 0.03, 0.5 * (j + 1) + 0.92, -2.58, maxf(s * x0, s * (x0 - 0.9)) - 0.03, 0.5 * (j + 1) + 0.935, -2.32, 0.0, "b")
+		k.quad("bas", Vector3(s * 4.5, 0, 0), Vector3(s * 4.5, 0, -2.6), Vector3(s * 4.5, UP - 0.3, -2.6), Vector3(s * 4.5, UP - 0.3, 0), Vector3(-s, 0, 0))
+		k.sol_box(minf(s * 4.5, s * 4.9), 0.0, -2.6, maxf(s * 4.5, s * 4.9), UP, 0.0)
+		# the quay, a kerb to the water, a lamp on it at each corner
+		k.flat("f.flag", Plan.rect(minf(s * 4.5, s * 13.4), -4.2, maxf(s * 4.5, s * 13.4), 0.0), 0.0)
+		k.sol_box(minf(s * 4.5, s * 13.4), -2.0, -4.2, maxf(s * 4.5, s * 13.4), 0.0, 0.0)
+		k.quad("bas", Vector3(s * 4.5, -1.8, -4.2), Vector3(s * 13.4, -1.8, -4.2), Vector3(s * 13.4, 0, -4.2), Vector3(s * 4.5, 0, -4.2), Vector3(0, 0, -1))
+		k.quad("bas", Vector3(s * 13.4, -1.8, 0), Vector3(s * 13.4, -1.8, -4.2), Vector3(s * 13.4, 0, -4.2), Vector3(s * 13.4, 0, 0), Vector3(s, 0, 0))
+		k.sb("bas", minf(s * 4.1, s * 13.4), 0.0, -4.2, maxf(s * 4.1, s * 13.4), 0.34, -3.85, 0.03, "b")
+		k.sb("bas", minf(s * 13.05, s * 13.4), 0.0, -3.85, maxf(s * 13.05, s * 13.4), 0.34, 0.0, 0.03, "b")
+		for x: float in [4.3, 13.2]:
+			k.put("bollard", k.at(Vector3(s * x, 0.34, -4.02)))
+		z.call("omni", Vector3(s * 4.3, 1.5, -4.0), am, 1.0, 10.0, {"att": 1.2, "fog": 0.9, "far": 80.0})
+		z.call("omni", Vector3(s * 13.0, 1.5, -3.7), am, 0.7, 8.0, {"att": 1.2, "fog": 0.9, "far": 80.0})
+		# lamps on the wall: over the head of the flight, over its foot
+		for v: Array in [[5.4, UP + 1.95], [10.9, 2.1]]:
+			k.put(Parts.sconce(k), k.at(Vector3(s * float(v[0]), v[1], 0.0), PI))
+			z.call("omni", Vector3(s * float(v[0]), float(v[1]) + 0.25, -0.55), am, 0.75, 7.0, {"att": 1.2, "fog": 0.5, "far": 60.0})
+	k.put(Parts.bench(k, 2.2, "blk", "bas"), k.at(Vector3(0, 0, 0.45), PI))
+	k.bx("g.warm", -0.8, 1.66, 0.55, 0.8, 1.69, 0.62, 0.0, "t")
+	z.call("omni", Vector3(0, 1.5, -0.1), am, 0.42, 5.0, {"att": 1.1, "fog": 0.4, "far": 40.0})
 
 
 static func _forest(k: Kit) -> void:
@@ -79,7 +140,8 @@ static func _forest(k: Kit) -> void:
 		k.wall("ash", q[0], q[1], 0.6, TOP - 1.8, 58.0, [], {"at": Vector2(0, PLZ), "solid": false, "back": true})
 	k.flat("g.day", Plan.rect(-3.5, b, 3.5, a), 57.9, false)
 	# its walls: south, where one comes in, and the two sides
-	k.wall("dark", Vector2(-HX, 0), Vector2(HX, 0), 1.0, -2.0, TOP, [{"s": HX, "w": 5.0, "y": 0.0, "h": 5.0}], {"at": Vector2(0, -40), "orders": 2, "od": 0.3, "os": 0.3, "back": false, "sillkey": "bas"})
+	k.wall("dark", Vector2(-HX, 0), Vector2(HX, 0), 1.0, -2.0, TOP, [{"s": HX, "w": 5.0, "y": UP, "h": 5.0}, {"s": HX, "w": 3.2, "y": 0.0, "h": 1.7, "shut": true, "nosill": true, "fill": "bas", "fill_d": 0.95, "metres": true}],
+		{"at": Vector2(0, -40), "orders": 2, "od": 0.3, "os": 0.3, "back": false, "sillkey": "bas"})
 	for s: float in [-1.0, 1.0]:
 		k.wall("dark", Vector2(s * HX, 0), Vector2(s * HX, HZ), 1.0, -2.0, TOP, [], {"at": Vector2(0, -40)})
 
@@ -99,7 +161,7 @@ static func _way(k: Kit, z: Node3D) -> void:
 		k.sol_box(-4.5, -2.0, z1, 4.5, 0.0, z0)
 		for s: float in [-1.0, 1.0]:
 			k.quad("bas", Vector3(s * 4.5, -1.8, z0), Vector3(s * 4.5, -1.8, z1), Vector3(s * 4.5, 0.0, z1), Vector3(s * 4.5, 0.0, z0), Vector3(s, 0, 0))
-			var zz := z0
+			var zz := z0 if z0 < -1.0 else -4.2      # (the quays come in at the head of it)
 			for q: Array in STEPS:
 				if float(q[0]) == s and float(q[1]) < z0 and float(q[1]) > z1:
 					k.sb("bas", minf(s * 4.5, s * 4.1), 0.0, float(q[1]) + 1.2, maxf(s * 4.5, s * 4.1), 0.34, zz, 0.03, "b")
@@ -147,7 +209,7 @@ static func _way(k: Kit, z: Node3D) -> void:
 	bl.prism("g.warm", Kit.cruci(0.15, 0.15, 2, 0.03), 0.66, 0.86, {"top": false})
 	bl.prism("brz", Kit.cruci(0.23, 0.23, 2, 0.04), 0.86, 0.93, {"bot": true})
 	bl.prism("brz", Kit.cruci(0.14, 0.14, 2, 0.03), 0.93, 0.98)
-	for i in 13:
+	for i in range(1, 13):
 		var zz := -3.5 - GRID * 0.5 * i
 		if absf(zz - PLZ) < 9.0:
 			continue
@@ -443,24 +505,31 @@ static func _stalk(k: Kit) -> void:
 		k.bx("anc", x - 0.7, -1.8, HZ + 0.7, x + 0.7, 17.0 + 3.0 * (i % 3), HZ + 1.2, 0.12, "nb")
 		var live := i in [3, 9, 10]
 		k.bx("g.cyan" if live else "ancd", x - 0.05, 1.0, HZ + 1.2, x + 0.05, 15.0 + 3.0 * (i % 3), HZ + 1.23, 0.0, "n")
-	# the Cut
-	k.flat("f.flag", Plan.rect(-2.2, -131.2, 2.2, HZ - 1.6), 0.0)
-	k.flat("anc", Plan.rect(-2.2, -131.2, 2.2, HZ - 1.6), 7.0, false)
-	k.sol_box(-2.4, -1.0, -131.2, 2.4, 0.0, HZ + 1.0)
+	# the Cut: everything in it leans with its floor
+	k.sol_box(-2.4, -1.0, CUT0, 2.4, 0.0, HZ + 1.0)
+	k.sol_hull(PackedVector3Array([Vector3(-2.4, 0, CUT0), Vector3(2.4, 0, CUT0), Vector3(-2.4, UP, CUT1), Vector3(2.4, UP, CUT1), Vector3(-2.4, -1, CUT0), Vector3(2.4, -1, CUT0), Vector3(-2.4, -1, CUT1), Vector3(2.4, -1, CUT1)]))
 	for s: float in [-1.0, 1.0]:
-		k.wall("anc", Vector2(s * 2.2, HZ - 1.6), Vector2(s * 2.2, -131.2), 0.6, 0.0, 7.0, [], {"at": Vector2(0, -110)})
+		k.sol_box(minf(s * 2.2, s * 2.8), -1.0, CUT1, maxf(s * 2.2, s * 2.8), 10.0, CUT0)
+	k.push(Transform3D(Basis(Vector3(1, 0, 0), Vector3(0, 1, 0), Vector3(0, -GRADE, 1)), Vector3(0, GRADE * CUT0, 0)))
+	k.flat("f.flag", Plan.rect(-2.2, CUT1, 2.2, CUT0), 0.0)
+	k.flat("anc", Plan.rect(-2.2, CUT1, 2.2, CUT0), 7.0, false)
+	for i in 6:      # a band of basalt from rib to rib, for the foot
+		k.bx("bas", -2.08, 0.0, HZ - 4.6 - 6.0 * i - 0.22, 2.08, 0.008, HZ - 4.6 - 6.0 * i + 0.22, 0.0, "bew")
+	for s: float in [-1.0, 1.0]:
+		k.wall("anc", Vector2(s * 2.2, HZ - 1.6), Vector2(s * 2.2, -131.2), 0.6, 0.0, 7.0, [], {"at": Vector2(0, -110), "solid": false})
 		k.bx("ancd", minf(s * 2.2, s * 2.08), 0.0, -131.2, maxf(s * 2.2, s * 2.08), 0.30, HZ - 1.6, 0.02, "b")
 		for i in 6:
 			var zz := HZ - 4.6 - 6.0 * i
 			k.bx("anc", minf(s * 2.2, s * 1.98), 0.0, zz - 0.6, maxf(s * 2.2, s * 1.98), 7.0, zz + 0.6, 0.05, "tb")
 			k.bx("g.cyan" if (i == 1 and s < 0) or (i == 4 and s > 0) else "ancd", minf(s * 1.98, s * 1.96), 1.0, zz - 0.03, maxf(s * 1.98, s * 1.96), 6.2, zz + 0.03, 0.0)
 		k.bx("g.warm", minf(s * 2.2, s * 2.12), 6.75, -131.0, maxf(s * 2.2, s * 2.12), 6.85, HZ - 2.0, 0.0)
+	k.pop()
 
 
 static func _light(z: Node3D) -> void:
 	var am := Color(1.0, 0.77, 0.48)
 	z.call("spot", Vector3(0, 56.0, PLZ), Vector3(0, 0, PLZ), Color(0.80, 0.90, 1.0), 24.0, 74.0, 8.0, {"shadow": true, "fog": 5.0, "size": 0.4, "att": 0.35, "edge": 0.5, "gi": 1.6, "name": "Shaft"})
-	for i in 13:
+	for i in range(1, 13):
 		var zz := -3.5 - GRID * 0.5 * i
 		if absf(zz - PLZ) < 9.0:
 			continue
@@ -479,7 +548,7 @@ static func _light(z: Node3D) -> void:
 	for x: float in [-21.0, 21.0, 28.0]:
 		z.call("omni", Vector3(x, 8.0, HZ + 2.4), Color(0.15, 0.82, 0.95), 0.9, 13.0, {"att": 1.1, "fog": 1.0})
 	for i in 3:
-		z.call("omni", Vector3(0, 5.6, -100.0 - 11.0 * i), am, 0.5, 9.0, {"fog": 0.6})
+		z.call("omni", Vector3(0, 5.6 + rise(-100.0 - 11.0 * i), -100.0 - 11.0 * i), am, 0.5, 9.0, {"fog": 0.6})
 	# the sparks in the mains: four lamps that run with them
 	var run: Array = []
 	for i in 4:

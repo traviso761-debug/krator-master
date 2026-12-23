@@ -13,17 +13,37 @@ uniform float sat = 1.0;
 uniform float rough_mul = 1.0;
 uniform float rough_add = 0.0;
 uniform float metal = 0.0;
-uniform float nscale = 0.7;
+uniform float nscale = 0.4;             // (a scan's whole normal on a stone that is honed makes it glitter like foil)
+uniform float rough_min = 0.2;
 uniform float spec = 0.5;
 uniform float calm = 0.0;               // a loud stone hushed: how far it is drawn to its own mean
 uniform vec3 mean_c = vec3(0.5);
 uniform float turn_k = 0.0;             // stones without courses: a second sample, turned and larger, mixed in by patches
+uniform bool blocks = false;            // the marble ashlar, its blocks shuffled and turned (sn_laid.gdshaderinc)
+#include "sn_laid.gdshaderinc"
 
 void fragment() {
 	vec2 uv = UV / tile;
-	vec3 a = texture(alb, uv).rgb;
-	vec3 n = texture(nrm, uv).rgb;
-	float r = texture(rgh, uv).r;
+	vec3 a;
+	vec3 n;
+	float r;
+	if (blocks) {
+		vec2 gx = dFdx(uv);
+		vec2 gy = dFdy(uv);
+		vec2 at;
+		vec2 turned;
+		float own;
+		float joint;
+		laid(uv, gx, gy, at, turned, own, joint);
+		a = textureGrad(alb, at, gx, gy).rgb * mix(0.95, 1.04, own) * mix(1.0, 0.30, joint);
+		n = textureGrad(nrm, at, gx, gy).rgb;
+		n.xy = 0.5 + (n.xy - 0.5) * turned;
+		r = mix(textureGrad(rgh, at, gx, gy).r, 0.9, joint);
+	} else {
+		a = texture(alb, uv).rgb;
+		n = texture(nrm, uv).rgb;
+		r = texture(rgh, uv).r;
+	}
 	if (turn_k > 0.0) {
 		vec2 uv2 = vec2(uv.y, -uv.x) * 0.61 + vec2(0.37, 0.19);
 		float m = smoothstep(0.42, 0.58, textureLod(rgh, uv * 0.13, 5.0).r + 0.5 - 0.5 * r) * turn_k;
@@ -37,7 +57,7 @@ void fragment() {
 	ALBEDO = mix(vec3(l), a, sat) * tint;
 	NORMAL_MAP = n;
 	NORMAL_MAP_DEPTH = nscale;
-	ROUGHNESS = clamp(r * rough_mul + rough_add, 0.04, 1.0);
+	ROUGHNESS = clamp(r * rough_mul + rough_add, rough_min, 1.0);
 	METALLIC = metal;
 	SPECULAR = spec;
 }

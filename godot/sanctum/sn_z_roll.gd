@@ -6,6 +6,7 @@ extends RefCounted
 const Kit := preload("res://sanctum/sn_kit.gd")
 const Parts := preload("res://sanctum/sn_parts.gd")
 const Plan := preload("res://sanctum/sn_plan.gd")
+const Throat := preload("res://sanctum/sn_z_throat.gd")
 
 const HX := 6.0
 const L := -58.4              # its end: the Forum's arcade
@@ -82,7 +83,7 @@ static func build(z: Node3D) -> void:
 	k.sol_box(-1.5, 0.0, 3.45, 1.5, 3.4, 3.8)      # (behind the car's door, which is never seen open)
 	var host: Node = z.get("host")
 	z.call("use", Vector3(0, 1.4, 2.6), "Call the trunk car", func(_c: Dictionary) -> bool:
-		host.call("ride", "throat", Vector3(-13.0, 75.1, 9.5) if false else Vector3(cos(deg_to_rad(-495.0)) * 16.4, 75.1, sin(deg_to_rad(-495.0)) * 16.4), 0.0, "Back to the third threshold")
+		host.call("ride", "throat", Vector3(cos(Throat.car()) * 16.4, 75.1, sin(Throat.car()) * 16.4), 0.0, "Back to the third threshold")
 		return true, {"sub": "Down to the Visor", "reach": 3.0})
 	# the way out to the light
 	k.wall("dark", Vector2(-HX, L), Vector2(HX, L), 0.5, 0.0, 10.3, [{"s": HX, "w": 7.6, "h": 8.4, "head": "step", "n": 5, "rise": 2.6}], {"at": Vector2(0, -20), "orders": 2, "od": 0.14, "os": 0.2, "sillkey": "brass", "revkey": "bas"})

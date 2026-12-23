@@ -365,9 +365,9 @@ func _hood(f: Array, trim: String, hi: bool) -> void:
 		_lit("robe.mask", 1.0)
 		if hi:                    # the eyes, shut, and the line of the mouth
 			for s: float in [-1.0, 1.0]:
-				_line(hw, func(t: float) -> Vector2: return Vector2(s * lerpf(0.13, 0.60, t), 0.155 - 0.035 * (1.0 - pow((lerpf(0.13, 0.60, t) - 0.36) / 0.25, 2.0))), 0.028)
-				_line(hw, func(t: float) -> Vector2: return Vector2(s * lerpf(0.10, 0.62, t), 0.47 - 0.16 * pow(lerpf(0.10, 0.62, t), 2.0)), 0.016)
-			_line(hw, func(t: float) -> Vector2: return Vector2(lerpf(-0.22, 0.22, t), -0.562 + 0.02 * absf(lerpf(-0.22, 0.22, t))), 0.016)
+				_line(hw, func(t: float) -> Vector2: return Vector2(s * lerpf(0.14, 0.62, t), Parts.Face.lash(lerpf(0.14, 0.62, t))), 0.028)
+				_line(hw, func(t: float) -> Vector2: return Vector2(s * lerpf(0.10, 0.70, t), Parts.Face.brow(lerpf(0.10, 0.70, t)) + 0.012), 0.018)
+			_line(hw, func(t: float) -> Vector2: return Vector2(lerpf(-0.27, 0.27, t), Parts.Face.lip(absf(lerpf(-0.27, 0.27, t)))), 0.016)
 	else:                         # a cloth over it, to the breast: there is somebody there
 		var hw := 0.080
 		var veil: Array = []

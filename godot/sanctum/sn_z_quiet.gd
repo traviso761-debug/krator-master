@@ -42,7 +42,7 @@ static func build(z: Node3D) -> void:
 	var sp: Dictionary = (z.get("spec") as Dictionary).duplicate()
 	sp.merge({"amb": 0.07, "ambc": Color(0.62, 0.75, 1.0), "fog": 3.5, "exp": 1.1}, true)
 	z.set("spec", sp)
-	Last.chamber(k, CAR, -1.0)
+	Last.chamber(k, CAR, Vector2(0, -1))
 	_bedroom(k, z)
 	_proxy(k, z)
 	_way(k, z)
@@ -353,7 +353,7 @@ static func _proxy(k: Kit, z: Node3D) -> void:
 	k.push(F.call(4, -0.52, 0.0))
 	k.bx("blk", -1.3, 0.0, -0.42, 1.3, 0.14, 0.40, 0.012, "bn")
 	k.push(Transform3D(Basis.IDENTITY, Vector3(-0.0, -0.02, 0.92)))
-	Last._robe(k, z, 0)
+	Last._robe(k, z, "dam", 0.0)
 	k.pop()
 	for s: float in [-1.0, 1.0]:
 		k.bx("g.dim", s * 1.18 - 0.02, 0.5, -0.36, s * 1.18 + 0.02, 3.0, -0.33, 0.0, "n")

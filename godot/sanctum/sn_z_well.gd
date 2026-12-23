@@ -9,6 +9,7 @@ extends RefCounted
 const Kit := preload("res://sanctum/sn_kit.gd")
 const Parts := preload("res://sanctum/sn_parts.gd")
 const Plan := preload("res://sanctum/sn_plan.gd")
+const Forum := preload("res://sanctum/sn_forum.gd")
 
 const FY := 135.0
 const AP := 24.2487           # the well's face
@@ -24,7 +25,8 @@ const LIFT_R := 25.9
 const STOPS := [[75.0, "the Hanging Farms", -1], [105.0, "the Refuge", 1], [135.0, "the Forum", -1], [255.0, "the Gold Houses", 1], [285.0, "the Ancestors' Gallery", 1], [315.0, "the Long Quiet", 1], [345.0, "the Lantern", 1]]
 const KEYS := ["gr.brz", "gr.iron", "gr.ancd", "gr.gilt", "gr.anc", "cream", "ash", "ashd", "sand", "dark", "blk", "bas", "brz", "brzb", "brass", "gilt", "iron", "verd", "scale", "anc", "ancd", "cer", "cel", "neph", "dam", "velv", "musl", "wood", "carve", "alab", "obs", "cal",
 	"f.pale", "f.ring", "f.check", "f.flag", "f.black", "f.cer", "f.loz", "g.warm", "g.white", "g.farm", "g.baf", "g.cyan", "g.dim", "g.neph", "g.day", "soil", "moss", "bark", "parch", "rug",
-	"l.ginkgo", "l.willow", "l.fern", "l.frond", "l.palm", "l.greens", "l.tea", "l.grain", "l.vine0", "l.vine1", "l.vine4", "l.lotus"]
+	"l.ginkgo", "l.willow", "l.fern", "l.frond", "l.palm", "l.greens", "l.tea", "l.grain", "l.vine0", "l.vine1", "l.vine4", "l.lotus",
+	"cal", "alab", "obs", "wood", "mask", "blkc", "felt", "pack.a", "pack.b", "glass", "g.lamp"]      # (the last line: what the Forum's shops sell, sn_forum.gd)
 
 
 static func materials(mats: Object) -> void:
@@ -58,10 +60,10 @@ static func materials(mats: Object) -> void:
 	mats.call("add", "lens", {"mat": w, "gi": Color(0.05, 0.16, 0.13), "cast": false})
 	mats.call("add", "day.big", {"s": "sn_onyx", "lib": "stone.alabaster", "size": Vector2(7.6, 8.4), "slab": Vector2(1.26, 1.4), "tile": 2.6, "lamp": Vector4(0, 6.0, 9.0, 0.7), "glow": Vector3(0.95, 0.96, 0.92),
 		"energy": 2.1, "dark": 0.5, "thick": 0.7, "lit": 1.0, "emit": Color(0.95, 0.96, 0.92), "e": 0.9})
-	const KS := preload("res://krator/kscript_plaques.gd")
-	var says := [["office:letter", "bird" if false else "paper"], ["house:cup", "water"], ["house:book", "brush"], ["house:medicine", "heart"], ["house:clock", "sun"], ["house:bowl", "eat"]]
-	for j in says.size():
-		mats.call("add", "sign%d" % j, {"mat": KS.eternian_plaque_mat(says[j], "h", "heir" if j % 2 == 0 else "stone"), "gi": Color(0.2, 0.18, 0.12)})
+	Forum.materials(mats)
+	# the storeys over the square empty by degrees, not at a line: four shares of lit panes between the public floors' and the houses'
+	for q: Array in [["w.house1", 0.50], ["w.house2", 0.32], ["w.house3", 0.18]]:
+		ward.call(q[0], "stone.marble.ashlar", "efe6d4", {"lit": q[1], "kind": 0, "energy": 1.6})
 
 
 static func build(z: Node3D) -> void:
@@ -73,6 +75,8 @@ static func build(z: Node3D) -> void:
 	_walls(k)
 	_arcade(k, z)
 	_deck(k, z)
+	Forum.clock(k, z, FY)
+	Forum.way(k, FY, LIFT_A, LIFT_R)
 	_farm(k)
 	_walkways(k)
 	_sunfall(k)
@@ -80,6 +84,7 @@ static func build(z: Node3D) -> void:
 		"core.g": ["port.k", "brass", 0.16, Vector2(3.44, 4.05), "cream", 0.02], "core.f": ["port.k", "brz", 0.10, Vector2(2.9, 4.4), "ashd", 0.32], "core": ["port.k", "brass", 0.20, Vector2(5.56, 6.9), "cream", 0.02]})
 	z.call("stores")
 	_lift(z)
+	Forum.lantern(k, z, Kit.radial(LIFT_A, FY, LIFT_R), STOPS)
 	_light(z)
 
 
@@ -108,23 +113,62 @@ static func _st(k: Kit, nm: String, stone: String, trim: String, ward: String, x
 		p.bx(stone, x - 0.20, 0.0, -0.45, x + 0.20, 4.12, 0.02, 0.0, "tb")
 		p.bx(stone, x - 0.36, 3.55, -0.45, x + 0.36, 3.85, 0.05, 0.0, "")
 		p.bx(stone, x - 0.56, 3.85, -0.45, x + 0.56, 4.12, 0.08, 0.0, "t")
-		if o.get("lamps", false):
-			p.bx("g.warm", x + 1.92, 2.9, -1.6, x + 2.08, 3.2, -1.44, 0.0, "")
-			p.bx("brz", x + 1.98, 3.2, -1.54, x + 2.02, 4.55, -1.50, 0.0, "tb")
 	if x1 < 13.9 or x0 > -13.9:      # an end that stands open
 		var e := x1 if x1 < 13.9 else x0
 		p.bx(stone, e - 0.6, -0.45, -3.0, e + 0.6, 5.0, 0.3, 0.0, "tb")
-	if o.get("awn", false):
-		for j in n:
-			var xa := x0 + (x1 - x0) * j / n + 0.35
-			var xb := x0 + (x1 - x0) * (j + 1) / n - 0.35
-			p.quad("dam", Vector3(xa, 3.9, 0.05), Vector3(xb, 3.9, 0.05), Vector3(xb, 3.0, 1.15), Vector3(xa, 3.0, 1.15), Vector3(0, 0.77, 0.63))
-			p.quad("dam", Vector3(xa, 3.89, 0.05), Vector3(xb, 3.89, 0.05), Vector3(xb, 2.99, 1.15), Vector3(xa, 2.99, 1.15), Vector3(0, -0.77, -0.63))
-			p.quad("dam", Vector3(xa, 2.99, 1.15), Vector3(xb, 2.99, 1.15), Vector3(xb, 2.74, 1.15), Vector3(xa, 2.74, 1.15), Vector3.BACK)
+
+
+## what people have hung out over the square: an awning, a lamp, a cloth to air. Every bay of the four public floors has something, and
+## from there up it thins, storey by storey, to nothing at the tenth
+static func _bays(k: Kit) -> void:
+	for v in 4:      # down, or half rolled up; in two cloths
+		var p := k.part("awn%d" % v, 0.0)
+		var key: String = ["dam", "musl", "dam", "velv"][v]
+		var out := 1.12 if v < 2 else 0.62
+		var drop := 0.90 if v < 2 else 0.42
+		var n := Vector3(0, out, drop).normalized()
+		for s: float in [1.0, -1.0]:
+			p.quad(key, Vector3(-1.62, 3.9 - 0.005 * (1.0 - s), 0.05), Vector3(1.62, 3.9 - 0.005 * (1.0 - s), 0.05), Vector3(1.62, 3.9 - drop, 0.05 + out), Vector3(-1.62, 3.9 - drop, 0.05 + out), n * s)
+			p.quad(key, Vector3(-1.62, 3.9 - drop, 0.05 + out), Vector3(1.62, 3.9 - drop, 0.05 + out), Vector3(1.62, 3.65 - drop, 0.05 + out), Vector3(-1.62, 3.65 - drop, 0.05 + out), Vector3(0, 0, s))
+		p.tube("brz", PackedVector3Array([Vector3(-1.66, 3.9 - drop, 0.05 + out), Vector3(1.66, 3.9 - drop, 0.05 + out)]), 0.022, 5)
+		for x: float in [-1.6, 1.6]:
+			p.tube("brz", PackedVector3Array([Vector3(x, 3.2, 0.03), Vector3(x, 3.9 - drop, 0.05 + out)]), 0.014, 5)
+	var q := k.part("hung", 0.0)      # a lamp under the balcony above
+	q.bx("g.warm", -0.08, 2.9, -1.6, 0.08, 3.2, -1.44, 0.0, "")
+	q.bx("brz", -0.11, 3.2, -1.63, 0.11, 3.25, -1.41, 0.0, "")
+	q.bx("brz", -0.018, 3.25, -1.538, 0.018, 4.55, -1.502, 0.0, "tb")
+	for v in 3:      # a cloth over the parapet
+		var p := k.part("airing%d" % v, 0.0)
+		var key: String = ["rug", "musl", "felt"][v]
+		var w: float = [0.62, 0.46, 0.8][v]
+		var L: float = [0.95, 1.20, 0.72][v]
+		for s: float in [1.0, -1.0]:
+			p.quad(key, Vector3(-w, 1.065, -0.05), Vector3(w, 1.065, -0.05), Vector3(w, 1.065, 0.205), Vector3(-w, 1.065, 0.205), Vector3(0, s, 0))
+		p.quad(key, Vector3(-w, 1.065, 0.205), Vector3(w, 1.065, 0.205), Vector3(w * 0.985, 1.065 - L, 0.225), Vector3(-w * 0.985, 1.065 - L, 0.225), Vector3.BACK)
+		p.quad(key, Vector3(-w, 1.065, -0.05), Vector3(w, 1.065, -0.05), Vector3(w, 1.065 - L * 0.6, -0.055), Vector3(-w, 1.065 - L * 0.6, -0.055), Vector3.FORWARD)
+	var g := RandomNumberGenerator.new()
+	g.seed = 419
+	for i in 6:
+		for n in 14:
+			var y := 145.0 + 5.0 * n
+			var share := 0.92 if n < 4 else 0.92 * (1.0 - (n - 3) / 11.0)
+			for j in 7:
+				var f := Kit.facing_in(deg_to_rad(FACES[i]), y, AP) * Transform3D(Basis.IDENTITY, Vector3(-12.0 + 4.0 * j, 0, 0))
+				var a := g.randf()
+				var b := g.randf()
+				var c := g.randf()
+				if a < share:
+					k.put("awn%d" % ([0, 0, 0, 2, 2, 1, 3][int(a / share * 6.99)]), f)
+				if b < share * 0.95:
+					k.put("hung", f)
+				if c < 0.10 + 0.10 * share:
+					k.put("airing%d" % int(b * 2.999), f * Transform3D(Basis.IDENTITY, Vector3(g.randf_range(-0.9, 0.9), 0, 0)))
 
 
 static func _walls(k: Kit) -> void:
-	_st(k, "st_pub", "cream", "brz", "w.public", -14, 14, {"lamps": true, "awn": true})
+	_st(k, "st_pub", "cream", "brz", "w.public", -14, 14)
+	for q: Array in [["st_gun1", "iron", "w.house1"], ["st_gun2", "iron", "w.house2"], ["st_brz2", "brz", "w.house2"], ["st_brz3", "brz", "w.house3"]]:
+		_st(k, q[0], "cream", q[1], q[2])
 	for q: Array in [["st_gun", "cream", "iron", "w.house"], ["st_brz", "cream", "brz", "w.house"], ["st_sil", "cream", "ancd", "w.house"], ["st_gld", "cream", "gilt", "w.gold"], ["st_wht", "cer", "anc", "w.white"]]:
 		_st(k, q[0], q[1], q[2], q[3])
 	_st(k, "st_gldL", "cream", "gilt", "w.gold", -14.0, -7.0)
@@ -181,9 +225,9 @@ static func _walls(k: Kit) -> void:
 			elif y < 165.0:
 				nm = "st_pub"
 			elif y < 195.0:
-				nm = "st_gun"
+				nm = "st_gun1" if y < 176.0 else "st_gun2"
 			elif y < 225.0:
-				nm = "st_brz"
+				nm = "st_brz2" if y < 201.0 else ("st_brz3" if y < 216.0 else "st_brz")
 			elif y < 255.0:
 				nm = "st_sil"
 			elif y < 285.0:
@@ -198,6 +242,7 @@ static func _walls(k: Kit) -> void:
 				nm = "st_shut" if y > 316.0 else ""
 			if nm != "":
 				k.put(nm, Kit.facing_in(a, y, AP))
+	_bays(k)
 	# the corners: five stepped piers the whole height, a band of metal where the rank changes
 	for i in 6:
 		var th := TAU * i / 6.0
@@ -259,17 +304,31 @@ static func _arcade(k: Kit, z: Node3D) -> void:
 			bw = [{"s": ho, "w": 7.6, "y": FY, "h": 8.4, "head": "step", "n": 5, "rise": 2.6}]
 			if i == 4:
 				bw[0].merge({"fill": "day.big", "fill_d": 1.1, "shut": true})
-		k.wall("cream", Vector2(-ho, -AR), Vector2(ho, -AR), 0.2 if i == 1 else 1.4, FY, FY + 9.0, bw, {"at": Vector2(0, 0), "orders": 1 if i == 1 else 3, "od": 0.10 if i == 1 else 0.28, "os": 0.22, "sillkey": "brass"})
+		var sold: Array = []      # [its place, where along the wall]
+		for j in 7:
+			var x := -16.8 + 5.6 * j
+			if not (axis and absf(x) < 6.0 or (j == 1 and i in CORES)):      # (the axis' great doors; the cores')
+				sold.append([j, x])
+		var runs: Array = [[-ho, ho]]
+		if axis:
+			bw[0]["s"] = 6.2
+			k.wall("cream", Vector2(-6.2, -AR), Vector2(6.2, -AR), 0.2 if i == 1 else 1.4, FY, FY + 9.0, bw, {"at": Vector2(0, 0), "orders": 1 if i == 1 else 3, "od": 0.10 if i == 1 else 0.28, "os": 0.22, "sillkey": "brass"})
+			runs = [[-ho, -6.2], [6.2, ho]]
+		for r: Array in runs:
+			var panes: Array = []
+			for q: Array in sold:
+				if float(q[1]) > float(r[0]) and float(q[1]) < float(r[1]):
+					for s: float in [-1.0, 1.0]:
+						panes.append({"s": float(q[1]) + s * 1.53 - float(r[0]), "w": 1.35, "y": FY + 1.0, "h": 2.7, "shut": true})
+			k.wall("cream", Vector2(r[0], -AR), Vector2(r[1], -AR), 0.2 if i == 1 else 1.0, FY, FY + 9.0, panes, {"at": Vector2(0, 0), "revkey": "wood"})
 		k.sweep("blk", PackedVector2Array([Vector2(-ho, -AR), Vector2(-4.4 if axis else ho, -AR)]), Kit.prof_skirt(0.4, 0.08), FY, {"at": Vector2(0, 0)})
 		if axis:
 			k.sweep("blk", PackedVector2Array([Vector2(4.4, -AR), Vector2(ho, -AR)]), Kit.prof_skirt(0.4, 0.08), FY, {"at": Vector2(0, 0)})
 		k.sweep("cream", PackedVector2Array([Vector2(-ho, -AR), Vector2(ho, -AR)]), Kit.prof_steps(3, 0.2, 0.18, false), FY + 8.46, {"at": Vector2(0, 0)})
 		k.pop()
-		for j in 7:
-			var x := -16.8 + 5.6 * j
-			if axis and absf(x) < 6.0 or (j == 1 and i in CORES):      # (the axis' great doors; the cores')
-				continue
-			k.put(_shop(k, (i * 2 + j) % 6, not (i == 2 and j == 2)), Kit.facing_in(a, FY, AR) * Transform3D(Basis.IDENTITY, Vector3(x, 0, 0)))
+		for q: Array in sold:
+			k.put(_shop(k, Forum.trade(i, q[0]), not (i == 2 and int(q[0]) == 2)), Kit.facing_in(a, FY, AR) * Transform3D(Basis.IDENTITY, Vector3(q[1], 0, 0)))
+			z.call("omni", Kit.facing_in(a, FY, AR) * Vector3(q[1], 3.35, -0.34), Color(1.0, 0.84, 0.62), 0.85, 3.2, {"att": 0.9, "fog": 0.0, "spec": 0.12, "far": 50.0, "nogi": true, "name": "Shop"})      # (one lamp a shop, behind the door's head: it finds both windows)
 		for j in 5:
 			k.put(Parts.pendant(k, 2.0, 0.26), Kit.facing_in(a, FY + 9.0, 31.1) * Transform3D(Basis.IDENTITY, Vector3(-11.2 + 5.6 * j, 0, 0)))
 		if i == 4:      # the window's armature
@@ -279,6 +338,10 @@ static func _arcade(k: Kit, z: Node3D) -> void:
 			k.push(Kit.facing_in(a, 0.0, AR - 0.6))
 			k.sb("blk", -3.6, FY, -0.3, 3.6, FY + 0.46, 0.3, 0.02, "b")
 			k.pop()
+	z.call("figure", "res://data/stations/eternian_state/eternian_anker_clock_parade_rig.glb", Kit.facing_in(deg_to_rad(FACES[5]), FY, AR) * Vector3(8.4, 0, 0.62), atan2(-cos(deg_to_rad(FACES[5])), -sin(deg_to_rad(FACES[5]))), 2.5, {"solid": true})
+	z.call("use", Kit.facing_in(deg_to_rad(FACES[1]), FY + 1.5, AR) * Vector3(9.67, 0, 0.35), "Look at the masks", func(_c: Dictionary) -> bool:
+		(z.get("host") as Node).call("toast", "The mask maker's window", "He makes four a week. Three are for people who are still alive, and come in to try them.", 8.0)
+		return true, {"sub": "One peg is empty", "reach": 2.6})
 	z.set_meta("sun_window", Kit.facing_in(deg_to_rad(FACES[4]), FY + 4.5, AR - 0.1))
 
 
@@ -295,9 +358,11 @@ static func _shop(k: Kit, v: int, bench := true) -> String:
 		var xb := maxf(s * 2.2, s * 0.86)
 		p.bx("wood" if v % 2 == 0 else "brzb", xa, 0.0, 0.0, xb, 0.92, 0.14, 0.02, "nb")
 		p.bx("brz", xa, 0.92, 0.0, xb, 1.0, 0.20, 0.01, "n")
-		p.panel("frost", Vector3(xa + 0.05, 1.0, 0.06), Vector3(xb - 0.05, 1.0, 0.06), Vector3(xb - 0.05, 3.7, 0.06), Vector3(xa + 0.05, 3.7, 0.06), Vector3.BACK)
-		for x: float in [xa, xb - 0.07]:
-			p.bx("brz", x, 1.0, 0.0, x + 0.07, 3.7, 0.13, 0.008, "n")
+		for x: float in [xa, xb - 0.05]:
+			p.bx("brz", x, 1.0, 0.0, x + 0.05, 3.7, 0.13, 0.008, "n")
+		p.push(Transform3D(Basis.IDENTITY, Vector3((xa + xb) * 0.5, 1.0, 0.0)))
+		Forum.window(p, v, s)
+		p.pop()
 	p.bx("brz", -2.25, 3.7, 0.0, 2.25, 3.84, 0.2, 0.01, "n")
 	p.push(Transform3D(Basis.IDENTITY, Vector3(-0.78, 0, 0.07)))
 	Parts.leaf(p, 0.775, 3.4, "brz" if v % 3 != 1 else "verd")
@@ -332,7 +397,7 @@ static func _deck(k: Kit, z: Node3D) -> void:
 	for j in 6:
 		var q := PackedVector2Array([o[j], o[(j + 1) % 6], e[(j + 1) % 6], e[j]])
 		for r: PackedVector2Array in Geometry2D.clip_polygons(q, hole):
-			k.flat("f.ring", r, FY)
+			k.flat("f.pale", r, FY)      # (one floor, and in it one green line: sn_forum.gd, way)
 			k.flat("ash", r, FY - 1.2, false)
 			k.sol_floor(r, FY, 1.2)
 		# the eye's edge: a stepped fascia, a kerb, bronze rail
@@ -403,11 +468,6 @@ static func _deck(k: Kit, z: Node3D) -> void:
 		k.sb("cal", -2.42, 0.0, -4.19, 2.42, 0.46, -3.62, 0.03, "b")
 		k.pop()
 	k.flat("lens", Plan.hexagon(4.2), FY + 0.30)
-	k.sol_cyl(Vector3(0, FY, 0), 1.5, 5.0)
-	k.sol_cyl(Vector3(0, FY - 0.4, 0), 4.0, 0.6)
-	for j in 3:
-		k.prism("cal" if j != 1 else "brz", Plan.hexagon(1.7 - 0.26 * j, 30.0), FY - 0.2 + 0.34 * j, FY + 0.14 + 0.34 * j)
-	z.call("figure", "res://data/stations/eternian_state/eternian_anker_clock_parade_rig.glb", Vector3(0, FY + 0.82, 0), 0.0, 4.6)
 	var g := RandomNumberGenerator.new()
 	g.seed = 31
 	for j in 16:      # lotus on the pool
