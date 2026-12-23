@@ -1368,6 +1368,15 @@ def _seal_yuni_family(spec):
         bfiles = [yunikit.path('56-mid.js')] + [locuskit.path(f) for f in locuskit.FILES]
         target_name = 'locus'
         match_js = 'function _ykMatch(A) { return Array.isArray(A.kit) ? A.kit.indexOf("locus") >= 0 : A.kit === "locus"; }'
+    elif mode == 'yuni-sites':
+        # the planned Yuni sites' own pieces (kits/yuni extra 59t, and 59v's buildings round 59u's rooms; openworld/PLAN-YUNI-SITES.md
+        # step S7, 2026-12-23): walls, towers, gates, yards and the sites' buildings, for the Godot pass that draws YSITES' records.
+        # 59s (YSITES, plain data) for the footprints 59t and 59v read; core/rand before it
+        bfiles = [yunikit.path(f) for f in ('56-mid.js', '57-poor.js', '58-rich.js', '59-civic.js')] + [
+            os.path.join(ROOT, 'core', 'rand', '08-core-rand.js')] + [os.path.join(ROOT, 'kits', 'yuni', 'extra', f) for f in (
+            '59s-yu-sites-record.js', '59u-yu-sites-rooms.js', '59t-yu-sites-parts.js', '59v-yu-sites-blocks.js')]
+        target_name = 'yuni'
+        match_js = 'function _ykMatch(A) { return /^site_/.test(A.key); }'
     elif mode == 'abyss-salvage':
         import abysssalvage
         bfiles = [locuskit.path(f) for f in locuskit.FILES] + [abysskit.path(f) for f in abysskit.FILES] + [abysssalvage.path(f) for f in abysssalvage.FILES + ['65y-yuni-scrap.js']]   # Yuni's shapes in scrap, for Darling: no page loads them
@@ -1391,6 +1400,10 @@ def _seal_yuni_family(spec):
         s = rd(f) + ''.join(rd(os.path.join(os.path.dirname(f), ep)) for ep in extra_parts)
         if f.endswith('10-core.js'):
             s = s.replace('window.YUNI_TARGET', json.dumps(target_name))
+        # plain-data fragments publish on the (proxied) root; the builders read them by bare name
+        bind = {'08-core-rand.js': 'KRAND', '59s-yu-sites-record.js': 'YSITES', '59u-yu-sites-rooms.js': 'YSROOMS'}.get(os.path.basename(f))
+        if bind and mode == 'yuni-sites':
+            s += '%svar %s = window.%s;%s' % (NL, bind, bind, NL)
         parts.append('/* ---- %s ---- */%s%s%s;%s' % (rel(f), NL, s, NL, NL))
 
     trades = load_trades_map(spec)
@@ -1731,6 +1744,8 @@ KITS = [
      'yuni_mode': 'locus', 'pack': 'locus', 'trades_dir': 'settlements/locus', 'defaultDoorH': 2.5, 'access': 'ground'},
     {'id': 'eastern-abyssal', 'name': 'Eastern Abyssal Basin & Salt-Flat', 'culture': 'eastabyss', 'lineage': 'yuni',
      'yuni_mode': 'abyss', 'pack': 'locus', 'trades_dir': 'settlements/locus', 'defaultDoorH': 2.3, 'access': 'ground'},
+    {'id': 'yuni-sites', 'name': 'Yuni Sites (the planned sites\' own pieces)', 'culture': 'yuni', 'lineage': 'yuni',
+     'yuni_mode': 'yuni-sites', 'pack': 'yuni', 'defaultDoorH': 2.4, 'access': 'ground'},
     {'id': 'abyss-salvage', 'name': 'Abyssal Salvage & Swamp Pile-Docks', 'culture': 'eastabyss', 'lineage': 'yuni',
      'yuni_mode': 'abyss-salvage', 'pack': 'locus', 'no_void_synth': True, 'archway_only_doors': True, 'defaultDoorH': 2.3, 'access': 'pile'},
     {'id': 'post-apoc', 'name': 'Post-Apoc Salvage & Frontier Shanties', 'culture': 'post-apoc', 'lineage': 'yuni',
@@ -4084,7 +4099,7 @@ async function run() {
     };
 
     const matCache = new Map();
-    const order = (kitMeta ? kitMeta.order : Object.keys(api.dims() || {}));
+    const order = (kitMeta && kitMeta.order) || Object.keys(api.dims() || {});   // a kit not yet in kits-manifest.json (yuni-sites) has no order
     const keys00 = cfg.onlyKeys && cfg.onlyKeys.length ? order.filter(k => cfg.onlyKeys.indexOf(k) >= 0) : order;
     // a modular def's option entries (kits/xanadu/mod-menu.json: <key>~<tag>, built as api.proto(key, v, opts)) follow their def
     const modOpt = item.modOptions || {};

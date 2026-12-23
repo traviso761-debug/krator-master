@@ -7,6 +7,13 @@ extends Node3D
 ##
 ## Where: its drawn point, moved clear of a station's page (the station's own builder draws its edge of the settlement: the polynya's quay,
 ## the scarp's tollhouse, the spindle fan's homestead) and of Kyrene's pieces and the other towns, the least way (CLEAR_PAD).
+## Where a settlement has a planned site (kits/yuni YSITES, openworld/PLAN-YUNI-SITES.md 5.1, 5.3, 5.4: Spindle Fan, Ostrukh-on-Water,
+## Pit-Head 04; exported by openworld/se-basins/tools/ysites_export.js into ysites.json) its record is drawn as it stands: every building,
+## fixture, wall and field where the plan put it, its site pieces from the yuni-sites pack (tools/kit_pack.py --export-glb yuni-sites), each
+## seated on the drawn ground. The plan's ground pieces (bench, riser and terrace fills, ramps, the quay's fill, the water) are not drawn: the
+## drawn ground is the ground here. Pit-Head's rim part (2 km above its floor) stands at the rim's own point. Darling's YSITES record is
+## replaced by Kyrene's Darling (openworld/kyrene-fall/PLAN-DARLING.md). The planner (sb_town_plan.gd) lays out the settlements no one has
+## planned yet.
 ## --no-se-towns: none. --se-towns-only=<id,...>: those (tests, shots).
 
 const Plan := preload("res://se_basins/sb_town_plan.gd")
@@ -14,6 +21,8 @@ const Specs := preload("res://se_basins/sb_town_specs.gd")
 const Collide := preload("res://kyrene_fall/kf_collide.gd")
 const ROAD := preload("res://shaders/road.gdshader")
 const PLACES := "res://se_basins/places.json"
+const YSITES := "res://se_basins/ysites.json"
+const YS_SKIP_KINDS := ["ground"]
 const KITS := "res://data/kits"
 const CLEAR_PAD := 40.0
 const STONE := Color(0.42, 0.39, 0.35)
@@ -21,6 +30,7 @@ const COLLIDE_NEAR := 400.0
 
 var region: RefCounted = null
 var places: Dictionary = {}
+var ysites: Dictionary = {}
 var city: KratorMultikitCity = null
 var towns := {}                             # id -> {node, origin (scene), plan, collide, rect}
 var report := {}                            # [G data] id -> {at, moved, stats, missing}
@@ -40,6 +50,8 @@ class TownNode extends Node3D:
 func setup(p_region: RefCounted, avoid: Array, only: Array = []) -> void:
 	region = p_region
 	places = JSON.parse_string(FileAccess.get_file_as_string(PLACES))
+	if FileAccess.file_exists(YSITES):
+		ysites = JSON.parse_string(FileAccess.get_file_as_string(YSITES))
 	_plinth_mat.albedo_color = STONE
 	_plinth_mat.roughness = 0.95
 	_road_mat.shader = ROAD
@@ -56,6 +68,9 @@ func setup(p_region: RefCounted, avoid: Array, only: Array = []) -> void:
 		if rec.is_empty():
 			notes.append("%s: no place in places.json" % sid)
 			continue
+		if (ysites.get("sites", {}) as Dictionary).has(sid):
+			_ysite(sid, rec, taken)
+			continue
 		var spec: Dictionary = (Specs.SPECS[sid] as Dictionary).duplicate(true)
 		spec["id"] = sid
 		_town(sid, spec, rec.drawn, taken)
@@ -68,7 +83,7 @@ func setup(p_region: RefCounted, avoid: Array, only: Array = []) -> void:
 
 
 func _dims() -> void:
-	for kit in ["yuni", "tents", "post-apoc", "abyss-salvage"]:
+	for kit: String in ["yuni", "yuni-sites", "tents", "post-apoc", "abyss-salvage"]:
 		var p := "%s/%s.glb.json" % [KITS, kit]
 		if not FileAccess.file_exists(p):
 			notes.append("no %s pack: python tools/kit_pack.py --export-glb %s" % [kit, kit])
@@ -76,16 +91,111 @@ func _dims() -> void:
 		var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(p))
 		for pid: String in d.prototypes:
 			var q: Dictionary = d.prototypes[pid]
+			if kit == "yuni" and str(q.key).begins_with("site_"):
+				continue
 			var k := "%s:%s" % [kit, q.key]
 			if not dims.has(k):
 				dims[k] = Vector3(float(q.w), float(q.h), float(q.d))
 
 
-## lay out and draw one settlement (or one part of one) near its drawn point
+## lay out and draw one settlement (or one part of one) near its drawn point by the planner
 func _town(id: String, spec: Dictionary, drawn: Array, taken: Array) -> void:
 	var start: Vector2 = region.call("sphere_to_scene", float(drawn[0]), float(drawn[1]))
-	var o := start
 	var reach := clampf(sqrt(float(spec.people) / Plan.HOUSEHOLD) * 26.0 + 60.0, 70.0, 520.0)
+	var o := _clear_spot(start, reach, taken)
+	var gr := _ground_at(o)
+	var wt := func(x: float, z: float) -> bool:
+		var L: Dictionary = region.call("lake_at", o.x + x, o.y + z)
+		return not L.is_empty() and float(region.call("height_at", o.x + x, o.y + z)) < float(L.get("level", -INF)) + 0.3
+	var pl := Plan.new(spec, gr, wt, dims)
+	pl.plan()
+	var st: Dictionary = pl.stats.duplicate()
+	st["source"] = "planner"
+	_draw(id, o, start, reach, pl.lots, pl.streets, st, int(spec.people), taken)
+
+
+## a planned site's record (YSITES), drawn as it stands; Pit-Head's rim part at its own point
+func _ysite(sid: String, rec: Dictionary, taken: Array) -> void:
+	var S: Dictionary = ysites.sites[sid]
+	var parts := {"": []}
+	for p: Dictionary in S.pieces:
+		if str(p.get("group", "")) == "rim":
+			if not parts.has("rim"):
+				parts["rim"] = []
+			parts["rim"].append(p)
+		else:
+			parts[""].append(p)
+	for part: String in parts:
+		var pcs: Array = parts[part]
+		var at: Variant = rec.drawn if part == "" else (rec.get("also", {}) as Dictionary).get(part)
+		if at == null or pcs.is_empty():
+			notes.append("%s: no point for its %s part" % [sid, part])
+			continue
+		# the part's own frame: the plan's origin, or the rim's pieces' middle
+		var mid := Vector2.ZERO
+		if part != "":
+			for p: Dictionary in pcs:
+				mid += Vector2(float(p.x), float(p.z))
+			mid /= pcs.size()
+		var reach := 40.0
+		for p: Dictionary in pcs:
+			reach = maxf(reach, Vector2(float(p.x) - mid.x, float(p.z) - mid.y).length() + 0.5 * maxf(float(p.w), float(p.d)) + 30.0)
+		var start: Vector2 = region.call("sphere_to_scene", float(at[0]), float(at[1]))
+		var o := _clear_spot(start, reach, taken)
+		var gr := _ground_at(o)
+		var lots: Array = []
+		var skipped := 0
+		var housed := 0
+		for p: Dictionary in pcs:
+			if YS_SKIP_KINDS.has(str(p.get("kind", ""))):
+				skipped += 1
+				continue
+			var key := str(p.key)
+			var kit := "yuni-sites" if key.begins_with("site_") else "yuni"
+			var L := {"id": str(p.id), "kit": kit, "key": key, "v": int(p.get("v", 0)), "x": float(p.x) - mid.x, "z": float(p.z) - mid.y,
+				"ry": float(p.ry), "w": float(p.w), "d": float(p.d), "h": float(p.h), "role": str(p.get("role", "")), "kind": str(p.get("kind", ""))}
+			var hl := _hi_lo(L, gr)
+			L["y"] = hl.x
+			L["plinth"] = hl.x - hl.y
+			lots.append(L)
+			if str(p.get("kind", "")) == "building" and (ysites.get("rooms", {}) as Dictionary).has(key):
+				housed += 1
+		var streets: Array = []
+		for w: Dictionary in S.get("ways", []):
+			var pts: Array = w.pts
+			for i in pts.size() - 1:
+				var a := Vector2(float(pts[i][0]) - mid.x, float(pts[i][1]) - mid.y)
+				var b := Vector2(float(pts[i + 1][0]) - mid.x, float(pts[i + 1][1]) - mid.y)
+				if part == "" or (a.length() < reach and b.length() < reach):
+					streets.append({"pts": PackedVector2Array([a, b]), "w": float(w.w)})
+		var id := sid if part == "" else sid + "/" + part
+		var st := {"source": "ysites", "lots": lots.size(), "ground_pieces_left_out": skipped, "buildings_with_rooms": housed,
+			"households": lots.size(), "households_wanted": lots.size()}
+		_draw(id, o, start, reach, lots, streets, st, int(S.get("people", 0)), taken)
+
+
+## the highest and lowest drawn ground under a lot's footprint (its corners and middle)
+func _hi_lo(L: Dictionary, gr: Callable) -> Vector2:
+	var face := Vector2(sin(float(L.ry)), cos(float(L.ry)))
+	var along := Vector2(-face.y, face.x)
+	var c := Vector2(float(L.x), float(L.z))
+	var hi := -INF
+	var lo := INF
+	for k: Vector2 in [Vector2(-0.5, -0.5), Vector2(0.5, -0.5), Vector2(-0.5, 0.5), Vector2(0.5, 0.5), Vector2.ZERO]:
+		var q := c + along * (k.x * float(L.w)) + face * (k.y * float(L.d))
+		var h := float(gr.call(q.x, q.y))
+		hi = maxf(hi, h)
+		lo = minf(lo, h)
+	return Vector2(hi, lo)
+
+
+func _ground_at(o: Vector2) -> Callable:
+	return func(x: float, z: float) -> float: return float(region.call("height_at", o.x + x, o.y + z))
+
+
+## the least move that takes a square of half-size `reach` at `start` off every rect in `taken`
+func _clear_spot(start: Vector2, reach: float, taken: Array) -> Vector2:
+	var o := start
 	for round_i in 8:
 		var hit := false
 		for rc: Rect2 in taken:
@@ -104,30 +214,29 @@ func _town(id: String, spec: Dictionary, drawn: Array, taken: Array) -> void:
 				o.y += outs[best]
 		if not hit:
 			break
-	var gr := func(x: float, z: float) -> float: return float(region.call("height_at", o.x + x, o.y + z))
-	var wt := func(x: float, z: float) -> bool:
-		var L: Dictionary = region.call("lake_at", o.x + x, o.y + z)
-		return not L.is_empty() and float(region.call("height_at", o.x + x, o.y + z)) < float(L.get("level", -INF)) + 0.3
-	var pl := Plan.new(spec, gr, wt, dims)
-	pl.plan()
+	return o
+
+
+func _draw(id: String, o: Vector2, start: Vector2, reach: float, lots: Array, streets: Array, st: Dictionary, people: int, taken: Array) -> void:
 	var node := TownNode.new()
 	node.name = id.replace("/", "_")
 	node.position = Vector3(o.x, 0.0, o.y)
 	add_child(node)
 	var missing := {}
-	for L: Dictionary in pl.lots:
+	for L: Dictionary in lots:
 		if not dims.has(L.kit + ":" + L.key):
 			missing[L.kit + ":" + L.key] = true
-	if not pl.lots.is_empty():
-		node.add_child(city.build_plan({"lots": pl.lots}, {}))
-	node.add_child(_plinths(pl.lots))
-	node.add_child(_streets(pl.streets, gr))
+	if not lots.is_empty():
+		node.add_child(city.build_plan({"lots": lots}, {}))
+	node.add_child(_plinths(lots))
+	node.add_child(_streets(streets, _ground_at(o)))
 	var col := Collide.new()
-	col.setup(node, city, pl.lots)
+	col.setup(node, city, lots)
 	var rect := Rect2(o.x - reach, o.y - reach, 2.0 * reach, 2.0 * reach)
 	taken.append(rect)
-	towns[id] = {"node": node, "origin": o, "plan": pl, "collide": col, "rect": rect}
-	report[id] = {"at": [snappedf(o.x, 0.1), snappedf(o.y, 0.1)], "moved": snappedf(o.distance_to(start), 0.1), "stats": pl.stats, "people": spec.people}
+	towns[id] = {"node": node, "origin": o, "lots": lots, "streets": streets, "stats": st, "collide": col, "rect": rect}
+	report[id] = {"at": [snappedf(o.x, 0.1), snappedf(o.y, 0.1)], "moved": snappedf(o.distance_to(start), 0.1), "stats": st, "people": people,
+		"missing": missing.keys()}
 	if o.distance_to(start) > 1.0:
 		notes.append("%s moved %.0f m clear of a station, a piece of Kyrene or a town" % [id, o.distance_to(start)])
 
