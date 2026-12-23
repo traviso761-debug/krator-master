@@ -455,6 +455,20 @@ function smModDraw(H){
  return{furnCount};
 }
 
+/* The house dress of a modular house (40-sm-kit.js smDressPick; owner 2026-12-22): the Sword caste keeps the ablaq;
+   a cadet or Hearth house takes one body stone and one trim, read from its masonry slot where the slot already says
+   one stone (rubble; black basalt with pale quoins), else a middle dress by the house seed. A placement's
+   tags.dress still wins. */
+function smModDress(H,seedNum){
+ const tg=(CURREC&&CURREC.tags)||{};
+ if(tg.dress!=null)return smDressOf(tg.dress);
+ if(H.caste==='sword')return null;
+ const mas=H.slots.masonry,h=KRAND.hash(0x5d7f,seedNum|0,H.seed|0)>>>0;
+ if(mas==='basalt_rubble')return smDressOf(['rubble/lime','rubble/tuff'][h%2]);
+ if(mas==='kars_quoins')return smDressOf(['basalt/lime','basalt/tuff'][h%2]);
+ return smDressPick(null,{wealth:H.caste==='cadet'?'poor':'middle',role:'dwelling',seed:h|0});
+}
+
 function smModMakeDef(key,name,seedNum,defaultCaste,defaultPlace,w,d,h,wealthTag,styleTag){
  defBuilding({
   key,
@@ -491,6 +505,7 @@ function smModMakeDef(key,name,seedNum,defaultCaste,defaultPlace,w,d,h,wealthTag
     detailMix:dm
    });
    smBindRec({giant:H.frame.giant,solidMarker:false,caste:H.caste,vaultH:H.frame.vaultH});
+   if(typeof CURREC!=='undefined'&&CURREC)CURREC.smDress=smModDress(H,seedNum);
    if(typeof CURREC!=='undefined'&&CURREC){
     CURREC.ix=H.interior;
     CURREC.smmod=H;

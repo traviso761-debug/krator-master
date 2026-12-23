@@ -40,6 +40,51 @@ function smBindRec(d){
  CURREC.walkTargets=[];
  CURREC.domes=[];
  CURREC.sockets=[];
+ CURREC.smDress=smDressPick(d);
+}
+
+/* House dress (owner, 2026-12-22): "poor and middle class houses take one colour with maybe a little trim of a second
+   colour; the current look is reserved for rich and civic buildings". A poor or middle dwelling takes a dress, one body
+   stone for every wall course, parapet and merlon, and one trim stone for its door and window surrounds, arches, cornice,
+   top course and quoins. Everything else (rich, civic, sacred, defence, works) keeps the black, white and red ablaq.
+   The dress hangs on the record (CURREC.smDress), so a child placed inside a compound takes its own and the parent's
+   comes back with CURREC. Chosen by a hash of the def's seed, the variant and the place, drawing nothing from the stream.
+   A placement can name one: tags:{dress:'lime/basalt'} (body/trim), or tags:{dress:'ablaq'} for the old stripes. */
+const SM_DRESS_STONE={
+ basalt:{mk:'basalt',pal:'basalt'},rubble:{mk:'rubble',pal:'rubble'},tuff:{mk:'tuff',pal:'tuff'},
+ travertine:{mk:'travertine',pal:'travertine'},lime:{mk:'travertine',pal:'lime'},ochre:{mk:'tuff',pal:'ochre'},
+ rose:{mk:'tuff',pal:'rose'},ironstone:{mk:'ironstone',pal:'ironstone'}
+};
+const SM_DRESS_SETS={
+ /* cheap local stone: dark rubble and basalt, grey tuff, the odd ochre wash; pale lime or dark basalt trim */
+ poor:['rubble/lime','basalt/lime','tuff/basalt','rubble/tuff','ochre/basalt','basalt/tuff'],
+ /* limewashed and dressed fronts in one wash each, trimmed in one contrasting stone */
+ middle:['lime/basalt','tuff/lime','ochre/lime','travertine/basalt','basalt/lime','rose/lime','lime/ironstone','tuff/ironstone','ochre/basalt']
+};
+function smDressOf(name){
+ if(!name||name==='ablaq')return null;
+ const p=String(name).split('/'),b=SM_DRESS_STONE[p[0]],t=SM_DRESS_STONE[p[1]];
+ return b&&t?{name:p[0]+'/'+p[1],body:b,trim:t}:null;
+}
+function smDressPick(d,o){
+ const opt=o||{};
+ const tg=(CURREC&&CURREC.tags)||{},dt=(d&&d.tags)||{};
+ if(tg.dress!=null)return smDressOf(tg.dress);
+ if(opt.dress!=null)return smDressOf(opt.dress);
+ const wealth=opt.wealth||tg.wealth||dt.wealth,role=opt.role||tg.role||dt.role;
+ if(role!=='dwelling'||(wealth!=='poor'&&wealth!=='middle'))return null;
+ const set=SM_DRESS_SETS[wealth];
+ const r=CURREC||{};
+ const h=KRAND.hash(0x5d7e,opt.seed!=null?opt.seed|0:(d&&d.seed)|0,r.v|0,Math.round((r.x||0)*4),Math.round((r.z||0)*4))>>>0;
+ return smDressOf(set[h%set.length]);
+}
+function smDress(){return (typeof CURREC!=='undefined'&&CURREC&&CURREC.smDress)||null;}
+/* One stone for a job: role 'body' or 'trim' under a dress, else the ablaq stone the caller names */
+function smStone(role,mk,pal){
+ const D=smDress();
+ if(!D)return {mk,col:P(pal)};
+ const s=D[role];
+ return {mk:s.mk,col:P(s.pal)};
 }
 
 function smWalkTarget(name,x,y,z,o){
@@ -80,6 +125,8 @@ function smSocket(kind,x,y,z,ry,o){
 
 /* Course material selector for horizontal ablaq ashlar and highland coursed volcanic basalt */
 function smAblaqCourse(idx,mode){
+ const D=smDress();
+ if(D)return {mk:D.body.mk,col:P(D.body.pal),dz:0};
  const k=((idx%6)+6)%6;
  if(mode==='basalt'){
   if(!SM_SM6)return {mk:'basalt',col:P('basalt'),dz:0};
@@ -135,7 +182,8 @@ function smPlinth(w,d,h,o){
    const qw=i%2===0?.46:.34,qd=i%2===0?.34:.46;
    for(const sx of [-1,1])for(const sz of [-1,1]){
     const useTrav=opt.ablaqQuoins&&i%3===1;
-    box(useTrav?'travertine':'basalt',sx*cx,i*qh,sz*cz,qw,qh-.01,qd,useTrav?P('travertine'):P('basaltDark'));
+    const D=useTrav?smDress():null;
+    box(D?D.trim.mk:(useTrav?'travertine':'basalt'),sx*cx,i*qh,sz*cz,qw,qh-.01,qd,D?P(D.trim.pal):(useTrav?P('travertine'):P('basaltDark')));
    }
   }
   /* Moulded basalt kerb collar */
@@ -244,8 +292,9 @@ function smAblaqArch(w,h,t,o){
    const b0=[clamp(a0[0]+nx0/nL0*vDepth,-w*.5,w*.5),Math.min(h,a0[1]+ny0/nL0*vDepth*1.18)];
    const b1=[clamp(a1[0]+nx1/nL1*vDepth,-w*.5,w*.5),Math.min(h,a1[1]+ny1/nL1*vDepth*1.18)];
    const cIdx=Math.abs(i-((nv-1)/2|0));
-   const mk=cIdx===0?'ironstone':(i%2===0?'basalt':'travertine');
-   const col=cIdx===0?P('ironstone'):(i%2===0?P('basalt'):P('travertine'));
+   const D=smDress();
+   const mk=D?D.trim.mk:(cIdx===0?'ironstone':(i%2===0?'basalt':'travertine'));
+   const col=D?P(D.trim.pal):(cIdx===0?P('ironstone'):(i%2===0?P('basalt'):P('travertine')));
    const pts2=[a0,a1,b1,b0];
    /* Extrude voussoir wedge along Z [-t/2, t/2] using prism in -PI/2 X-rotated frame so local Z maps to +Y */
    WX(0,0,0,0,-PI*.5,0,()=>{
@@ -256,12 +305,14 @@ function smAblaqArch(w,h,t,o){
   /* Spandrel corner fills up to top frame h */
   const topBand=Math.max(.10,h-(springY+rise+vDepth*1.05));
   if(topBand>.06){
-   box('travertine',0,h-topBand,0,w,topBand,t,P('travertine'));
+   const S=smStone('body','travertine','travertine');
+   box(S.mk,0,h-topBand,0,w,topBand,t,S.col);
   }
   const sideW=Math.max(.08,(w-span)*.5-vDepth*.85);
   if(sideW>.06){
    for(const sx of [-1,1]){
-    box('basalt',sx*(w*.5-sideW*.5),0,0,sideW,Math.max(.1,h-topBand),t,P('basalt'));
+    const S=smStone('body','basalt','basalt');
+    box(S.mk,sx*(w*.5-sideW*.5),0,0,sideW,Math.max(.1,h-topBand),t,S.col);
    }
   }
   /* Carved circular ablaq spandrel bosses (buqja medallions, refs/03) on monumental arches */
@@ -285,11 +336,13 @@ function smShurafatMerlon(x,y,z,ry,sc){
  const s=sc==null?1:sc;
  W(x,y,z,ry==null?0:ry,()=>{
   svNoWalk(()=>{
-   box('chiselled',0,0,0,.42*s,.14*s,.24*s,P('travShade'));
-   box('travertine',0,.14*s,0,.48*s,.22*s,.22*s,P('travertine'));
-   box('travertine',0,.36*s,0,.34*s,.22*s,.20*s,P('travertine'));
-   box('travertine',0,.58*s,0,.18*s,.18*s,.18*s,P('ashlar'));
-   cone('travertine',0,.76*s,0,.10*s,.16*s,P('ashlar'),4);
+   /* under a house dress the merlons are the body stone: a parapet, not a second band of colour */
+   const D=smDress(),bm=D?D.body.mk:'travertine',bc=D?P(D.body.pal):0;
+   box(D?bm:'chiselled',0,0,0,.42*s,.14*s,.24*s,D?bc:P('travShade'));
+   box(bm,0,.14*s,0,.48*s,.22*s,.22*s,D?bc:P('travertine'));
+   box(bm,0,.36*s,0,.34*s,.22*s,.20*s,D?bc:P('travertine'));
+   box(bm,0,.58*s,0,.18*s,.18*s,.18*s,D?bc:P('ashlar'));
+   cone(bm,0,.76*s,0,.10*s,.16*s,D?bc:P('ashlar'),4);
   });
  });
 }
@@ -300,14 +353,16 @@ function smDressWindow(op,t){
  const frameT=.09;
  W(op.x,op.y,0,0,()=>{
   svNoWalk(()=>{
-   box('travertine',0,0,0,w+.14,.11,t+.10,P('travShade'));
-   box('travertine',-w*.5+.04,.08,0,frameT,h-.16,t+.05,P('travertine'));
-   box('travertine',w*.5-.04,.08,0,frameT,h-.16,t+.05,P('travertine'));
+   /* under a house dress the sill, jambs and lintel are all the trim stone */
+   const D=smDress(),Tm=D?D.trim.mk:'travertine';
+   box(Tm,0,0,0,w+.14,.11,t+.10,D?P(D.trim.pal):P('travShade'));
+   box(Tm,-w*.5+.04,.08,0,frameT,h-.16,t+.05,D?P(D.trim.pal):P('travertine'));
+   box(Tm,w*.5-.04,.08,0,frameT,h-.16,t+.05,D?P(D.trim.pal):P('travertine'));
    /* Joggled ablaq lintel */
    const nL=5,lw=(w+.16)/nL;
    for(let i=0;i<nL;i++){
-    const mk=i===2?'ironstone':(i%2===0?'basalt':'travertine');
-    const col=i===2?P('ironstone'):(i%2===0?P('basalt'):P('travertine'));
+    const mk=D?Tm:(i===2?'ironstone':(i%2===0?'basalt':'travertine'));
+    const col=D?P(D.trim.pal):(i===2?P('ironstone'):(i%2===0?P('basalt'):P('travertine')));
     box(mk,-(w+.16)*.5+(i+.5)*lw,h-.10,0,lw,.19,t+.08,col);
    }
    if(op.jali!==false){
@@ -343,7 +398,8 @@ function smAblaqWall(L,y0,h,opens,o){
  /* Emit coursed ablaq segments, cleanly split around every doorway and window opening */
  for(let c=0;c<nc;c++){
   const cy0=y0+c*ch,cy1=cy0+ch;
-  const mat=smAblaqCourse(c+(opt.courseOff==null?0:opt.courseOff),opt.mode);
+  /* under a house dress the walls are one body stone, the top course a band of the trim stone */
+  const mat=smDress()&&c===nc-1&&opt.trimTop!==false?Object.assign({dz:.012},smStone('trim')):smAblaqCourse(c+(opt.courseOff==null?0:opt.courseOff),opt.mode);
   const segT=t+(mat.dz==null?0:mat.dz);
   const segH=SM_SM6&&opt.mode==='basalt'?Math.max(.08,ch-.012):ch;
   let curX=xMin;
@@ -417,9 +473,10 @@ function smHollowAblaq(w,d,y0,h,o){
  /* Corner chamfered basalt-and-travertine pilasters */
  svNoWalk(()=>{
   const pw=t+.08;
+  const D=smDress();
   for(const sx of [-1,1])for(const sz of [-1,1]){
-   box('basalt',sx*(hw-pw*.46),y0,sz*(hd-pw*.46),pw,h,pw,P('basaltDark'));
-   cyl('travertine',sx*(hw-.04),y0+.35,sz*(hd-.04),.11,Math.max(.4,h-.75),P('travertine'),10,null,false);
+   box(D?D.body.mk:'basalt',sx*(hw-pw*.46),y0,sz*(hd-pw*.46),pw,h,pw,D?P(D.body.pal):P('basaltDark'));
+   cyl(D?D.trim.mk:'travertine',sx*(hw-.04),y0+.35,sz*(hd-.04),.11,Math.max(.4,h-.75),D?P(D.trim.pal):P('travertine'),10,null,false);
    box('bronzeCast',sx*(hw-.04),y0+.26,sz*(hd-.04),.26,.10,.26,P('bronze'));
    box('bronzeCast',sx*(hw-.04),y0+h-.42,sz*(hd-.04),.28,.12,.28,P('bronze'));
   }
@@ -439,35 +496,36 @@ function smParapet(w,d,y,o){
  const hw=w*.5,hd=d*.5;
  const skipFront=opt.skipFrontW==null?0:opt.skipFrontW;
  svNoWalk(()=>{
-  /* Projecting cornice + frieze belt */
+  /* Projecting cornice + frieze belt (the trim stone under a house dress; the kerb and merlons the body) */
   const cOut=.18;
+  const cS=()=>smStone('trim','chiselled','travShade'),kS=()=>smStone('body','basalt','basalt');
   if(skipFront>0){
    const seg=(w+cOut*2-skipFront)*.5;
    if(seg>.2){
-    box('chiselled',-(skipFront*.5+seg*.5),y,hd+.02,seg,.22,.28,P('travShade'));
-    box('chiselled',(skipFront*.5+seg*.5),y,hd+.02,seg,.22,.28,P('travShade'));
+    {const c=cS();box(c.mk,-(skipFront*.5+seg*.5),y,hd+.02,seg,.22,.28,c.col);}
+    {const c=cS();box(c.mk,(skipFront*.5+seg*.5),y,hd+.02,seg,.22,.28,c.col);}
    }
   }else{
-   box('chiselled',0,y,hd+.02,w+cOut*2,.22,.28,P('travShade'));
+   {const c=cS();box(c.mk,0,y,hd+.02,w+cOut*2,.22,.28,c.col);}
   }
-  box('chiselled',0,y,-hd-.02,w+cOut*2,.22,.28,P('travShade'));
-  box('chiselled',hw+.02,y,0,.28,.22,d+cOut*2,P('travShade'));
-  box('chiselled',-hw-.02,y,0,.28,.22,d+cOut*2,P('travShade'));
+  {const c=cS();box(c.mk,0,y,-hd-.02,w+cOut*2,.22,.28,c.col);}
+  {const c=cS();box(c.mk,hw+.02,y,0,.28,.22,d+cOut*2,c.col);}
+  {const c=cS();box(c.mk,-hw-.02,y,0,.28,.22,d+cOut*2,c.col);}
 
   /* Low parapet kerb wall */
   const kerbY=y+.22,kerbH=.32;
   if(skipFront>0){
    const seg=(w-skipFront)*.5;
    if(seg>.2){
-    box('basalt',-(skipFront*.5+seg*.5),kerbY,hd-.12,seg,kerbH,.24,P('basalt'));
-    box('basalt',(skipFront*.5+seg*.5),kerbY,hd-.12,seg,kerbH,.24,P('basalt'));
+    {const c=kS();box(c.mk,-(skipFront*.5+seg*.5),kerbY,hd-.12,seg,kerbH,.24,c.col);}
+    {const c=kS();box(c.mk,(skipFront*.5+seg*.5),kerbY,hd-.12,seg,kerbH,.24,c.col);}
    }
   }else{
-   box('basalt',0,kerbY,hd-.12,w,kerbH,.24,P('basalt'));
+   {const c=kS();box(c.mk,0,kerbY,hd-.12,w,kerbH,.24,c.col);}
   }
-  box('basalt',0,kerbY,-hd+.12,w,kerbH,.24,P('basalt'));
-  box('basalt',hw-.12,kerbY,0,.24,kerbH,d,P('basalt'));
-  box('basalt',-hw+.12,kerbY,0,.24,kerbH,d,P('basalt'));
+  {const c=kS();box(c.mk,0,kerbY,-hd+.12,w,kerbH,.24,c.col);}
+  {const c=kS();box(c.mk,hw-.12,kerbY,0,.24,kerbH,d,c.col);}
+  {const c=kS();box(c.mk,-hw+.12,kerbY,0,.24,kerbH,d,c.col);}
 
   /* Perimeter stepped Mamluk blade-shurafat merlons */
   const my=kerbY+kerbH;
@@ -713,33 +771,35 @@ function smPishtaq(x,y0,z,o){
 /* Projecting crimson-lacquered mashrabiya winter gallery bay (Hearth-Commons & upper winter rooms) */
 function smLacquerBay(x,y0,z,w,h,d,o){
  const opt=o||{};
+ /* under a house dress the bay is oiled cedar with a cedar rail: crimson lacquer and gilt stay with the rich */
+ const LQ=smDress()?'cedar':'lacquer',lq=()=>LQ==='cedar'?P('timber'):P('lacquer'),GD=LQ==='cedar'?'cedar':'gold',gd=()=>LQ==='cedar'?P('cedar'):P('gold');
  W(x,y0,z,opt.ry==null?0:opt.ry,()=>{
   svNoWalk(()=>{
    /* Carved timber & bronze corbel brackets supporting the cantilevered bay */
    const nb=Math.max(3,Math.round(w/.85)+1);
    for(let i=0;i<nb;i++){
     const bx=-w*.5+.18+i*((w-.36)/(nb-1));
-    beam('lacquer',[bx,-.52,.04],[bx,0,d-.08],.11,P('lacquer'),false,0,.14);
+    beam(LQ,[bx,-.52,.04],[bx,0,d-.08],.11,lq(),false,0,.14);
     box('bronzeCast',bx,-.08,d-.12,.14,.10,.16,P('bronze'));
    }
    /* Floor & soffit tray */
-   box('lacquer',0,-.06,d*.5,w+.12,.12,d+.08,P('lacquer'));
+   box(LQ,0,-.06,d*.5,w+.12,.12,d+.08,lq());
    box('cedar',0,.06,d*.5,w-.08,.06,d-.08,P('cedar'));
 
    /* Lower panelled crimson-lacquer dado */
    const dadoH=Math.min(.78,h*.34);
-   box('lacquer',0,.06,d-.05,w,.08,.10,P('lacquer'));
-   box('lacquer',0,.06,d-.05,w,dadoH,.08,P('lacquer'));
-   box('lacquer',-w*.5+.04,.06,d*.5,.08,dadoH,d,P('lacquer'));
-   box('lacquer',w*.5-.04,.06,d*.5,.08,dadoH,d,P('lacquer'));
-   box('gold',0,dadoH,d-.02,w+.04,.05,.10,P('gold'));
+   box(LQ,0,.06,d-.05,w,.08,.10,lq());
+   box(LQ,0,.06,d-.05,w,dadoH,.08,lq());
+   box(LQ,-w*.5+.04,.06,d*.5,.08,dadoH,d,lq());
+   box(LQ,w*.5-.04,.06,d*.5,.08,dadoH,d,lq());
+   box(GD,0,dadoH,d-.02,w+.04,.05,.10,gd());
 
    /* Corner & mullion posts + pierced jali screens + warm-lit winter panes */
    const scrY=dadoH+.05,scrH=h-scrY-.28;
    const nBay=Math.max(3,Math.round(w/.72));
    const bw=w/nBay;
    for(let i=0;i<=nBay;i++){
-    box('lacquer',-w*.5+i*bw,scrY,d-.04,.07,scrH,.09,P('lacquer'));
+    box(LQ,-w*.5+i*bw,scrY,d-.04,.07,scrH,.09,lq());
    }
    for(let i=0;i<nBay;i++){
     const cx=-w*.5+(i+.5)*bw;
@@ -747,13 +807,13 @@ function smLacquerBay(x,y0,z,w,h,d,o){
     svPane(cx,scrY,d-.05,0,bw-.08,scrH,{kind:opt.glassKind||'lit',solid:!!opt.solid});
    }
    for(const sx of [-1,1]){
-    box('lacquer',sx*(w*.5-.04),scrY,.04,.08,scrH,.08,P('lacquer'));
+    box(LQ,sx*(w*.5-.04),scrY,.04,.08,scrH,.08,lq());
     box('jali',sx*(w*.5-.01),scrY,d*.5,.025,scrH,d-.12,P('travertine'),PI*.5);
     svPane(sx*(w*.5-.05),scrY,d*.5,sx>0?PI*.5:-PI*.5,d-.14,scrH,{kind:opt.glassKind||'lit',solid:!!opt.solid});
    }
 
    /* Carved muqarnas eaves fascia + pitched slate snow-hood */
-   box('lacquer',0,h-.24,d*.5,w+.18,.16,d+.16,P('lacquer'));
+   box(LQ,0,h-.24,d*.5,w+.18,.16,d+.16,lq());
    box('bronzeCast',0,h-.08,d*.5,w+.24,.06,d+.22,P('bronze'));
    psurf('slate',(u,v)=>{
     const px=lerp(-(w*.5+.22),w*.5+.22,u);
@@ -775,7 +835,8 @@ function smChimney(x,y0,z,h,o){
   svNoWalk(()=>{
    box('basalt',0,0,0,r*2.3,.32,r*2.3,P('basaltDark'));
    cyl('basalt',0,.30,0,r,H-.56,P('basalt'),8,r*.88,false);
-   cyl('travertine',0,H-.30,0,r*1.08,.12,P('travertine'),8,r*1.12,false);
+   const cS=smStone('trim','travertine','travertine');
+   cyl(cS.mk,0,H-.30,0,r*1.08,.12,cS.col,8,r*1.12,false);
    for(let k=0;k<4;k++){
     const a=k*PI*.5;
     smShurafatMerlon(Math.cos(a)*(r*.84),H-.18,Math.sin(a)*(r*.84),PI*.5-a,.48);
@@ -794,13 +855,14 @@ function smHumanDoor(x,y0,z,ry,w,h,o){
  const hollow=opt.hollow==null?true:!!opt.hollow;
  W(x,y0,z,ry==null?0:ry,()=>{
   svNoWalk(()=>{
+   const D=smDress();
    for(const sx of [-1,1]){
-    box('travertine',sx*(Wd*.5+.11),0,.04,.22,Hd+.28,.34,P('travertine'));
+    box(D?D.trim.mk:'travertine',sx*(Wd*.5+.11),0,.04,.22,Hd+.28,.34,D?P(D.trim.pal):P('travertine'));
    }
    const nj=5,jw=(Wd+.46)/nj;
    for(let i=0;i<nj;i++){
-    const mk=i===2?'ironstone':(i%2===0?'basalt':'travertine');
-    const col=i===2?P('ironstone'):(i%2===0?P('basalt'):P('travertine'));
+    const mk=D?D.trim.mk:(i===2?'ironstone':(i%2===0?'basalt':'travertine'));
+    const col=D?P(D.trim.pal):(i===2?P('ironstone'):(i%2===0?P('basalt'):P('travertine')));
     box(mk,-(Wd+.46)*.5+(i+.5)*jw,Hd,.05,jw,.28,.36,col);
    }
    if(opt.arch!==false){

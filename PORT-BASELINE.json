@@ -2041,12 +2041,12 @@
    "sha256": "128ea3b97a1bee9d99a2620390ad06aa25f337616dd9b6c500b73c7d163d8a19"
   },
   "kits/shumari/dist/shumari-modular.html": {
-   "bytes": 23306114,
-   "sha256": "f929932ea45cb84b1ec803f954160a2276e6692615c8c83e2574a43fee02880d"
+   "bytes": 23313763,
+   "sha256": "014b8c42c645fa6ead6dbbe91d00fafe8f5b43497b5b299bfd71e9400229c3e5"
   },
   "kits/shumari/dist/shumari.html": {
-   "bytes": 2218538,
-   "sha256": "f06c26370414a93a5c82249ad11b87c031c8f7f4eafce2e6352e351c686e1764"
+   "bytes": 2224483,
+   "sha256": "ca670e5489f23f2b2088fcf41d2c3953d2fc91cfced831e847afa335844e116b"
   },
   "kits/spider-lake/dist/spider-lake.html": {
    "bytes": 1339111,
@@ -2489,8 +2489,8 @@
    "sha256": "356edb0805f05ff9d8d21201f326bd3add307b3276dd772ea5ecb181b96c9f2a"
   },
   "settlements/shumar/dist/shumar.html": {
-   "bytes": 3603943,
-   "sha256": "99e2981bbfca9fed4616068cebeb5fdb5b2a3032d5b20684ff544fef23f641f9"
+   "bytes": 3611041,
+   "sha256": "4586a37990137abda9bd4259374ea5d7dd681c35b4141cc84e2c3146e46b6bb3"
   },
   "settlements/skink/dist/skink.html": {
    "bytes": 8327702,
@@ -2537,8 +2537,8 @@
    "sha256": "a665e80d4bd460067fb7d8272d2e70710089c69268a66c1d9f35483b7db3280b"
   },
   "settlements/urundashi/dist/urundashi.html": {
-   "bytes": 3562303,
-   "sha256": "36769915d5ebbf301fb3fd610a4fee0cca78d397c9d4a86b44abb6ac81a9eefc"
+   "bytes": 3569401,
+   "sha256": "6f53003c1f2b179687f436d683ce1063cdc999df6d9215979168d5df6dcb4148"
   },
   "settlements/verge/dist/verge-chapter.html": {
    "bytes": 1150809,
