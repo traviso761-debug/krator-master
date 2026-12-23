@@ -18,6 +18,24 @@ The numbers and tables further down are as the audit found them, before these fi
   which marks each material (`genTexV: "down"`), so a second run changes nothing.
 - 43 pieces were looked at afterwards (signs, mosaics, hangings, banners, sails, mechs, a carrier): all upright. The rest are corrected by the same rule, not looked at.
 
+**Fix 2, sparkling textures** (`7e6478c35`). Props loaded at run time now get mipmaps.
+
+| Group | Pieces | Textured surfaces without mipmaps, before | After |
+|---|---|---|---|
+| stations | 273 | 3,411 of 3,411 | 0 |
+| setpieces | 290 | 1,731 of 1,731 | 0 |
+| ruins | 69 | 508 of 508 | 0 |
+| vehicles | 170 | 461 of 461 | 0 |
+| trade goods | 198 | 387 of 387 | 0 |
+| boats | 35 | 357 of 357 | 0 |
+| trailers | 12 | 123 of 123 | 0 |
+| furniture | 10 | 117 of 117 | 0 |
+
+- One helper, `godot/krator/glb_mips.gd`, is asked for on the line before a load. It is in 40 loads across 33 files; `godot/tests/glb_mips_test.gd` checks the main loaders.
+- Four pieces drawn at 9 to 30 m while the camera drifts: their pixels change 26% to 45% less from step to step. What is left includes the pieces' own edges.
+- Cost: 12 stations load in 2.4 s instead of 2.0 s (about 34 ms a station), and these textures take a third more memory. They are not compressed.
+- Not covered: fauna, characters and building kits have loaders of their own, which this fix left alone.
+
 **The Red Cistern gate and the yak whim** (`7a826c13c`, `e6bdd4410`, `35b7a54ce`).
 
 - `twins_red_cistern_portcullis_rig`: the counterweight hangs in an open shaft of its own and no longer cuts the frame. The lintel stops at the shaft.
@@ -48,7 +66,7 @@ which fails `vehicles_test` and `legacy_furniture_godot_test`. `xanadu_gold_stat
 - **Their motion comes from one script that knows only the part's name.** It gives drums a one-way spin while their load bobs, and jumps the part
   when work starts or stops: 113 machines and boats jump by 10 cm or more.
 - **Drawn pictures are upside down** (since fixed). Signs, banners, tapestries and timetables on 581 catalogue pieces, and Ring Sea sails. One mistake in the exporter.
-- **No runtime-loaded prop texture has mipmaps**, so stations, setpieces, trade goods and boats sparkle at a distance. One helper fixes all.
+- **No runtime-loaded prop texture has mipmaps** (since fixed), so stations, setpieces, trade goods and boats sparkle at a distance. One helper fixes all.
 - **The worst furniture is about 18 templates repeated in every culture**, so a few functions in one file account for 129 of the catalogue's 219 worst pieces.
 - **Ancient cars hide their wheels** inside the bodywork, the trebuchet has no arm, and about 30 setpieces have parts hanging in the air.
 
@@ -57,7 +75,7 @@ which fails `vehicles_test` and `legacy_furniture_godot_test`. `xanadu_gold_stat
 | # | Fix | Where | What it repairs |
 |---|---|---|---|
 | 1 (done) | Flip V when a drawn picture is copied to a GLB (`v = 1 - v`), then export again | `tools/vehicles_pack.py:2577`; the same unflipped copy feeds Ring Sea vessels (about line 1180), port ships (:1497) and mech banners | upside-down pictures on 581 catalogue pieces and on the sails of 36 Ring Sea vessels. 13 mechs and 2 port ships take the same path and need a look after the fix |
-| 2 | Make mipmaps for textures of GLBs loaded at run time | `hero_station_rig.gd:4388`, `trailside_setpieces.gd:1783`, `ruin_props.gd:51`, `ride_cars.gd:1025,1115`, `caravan_spawner.gd:1456,1646`: one shared loader | the sparkle on every station, setpiece, ruin, boat, trailer and trade good |
+| 2 (done) | Make mipmaps for textures of GLBs loaded at run time | `hero_station_rig.gd:4388`, `trailside_setpieces.gd:1783`, `ruin_props.gd:51`, `ride_cars.gd:1025,1115`, `caravan_spawner.gd:1456,1646`: one shared loader | the sparkle on every station, setpiece, ruin, boat, trailer and trade good |
 | 3 (done) | Drive a drum from its load: turn = travel / radius, both ways; move the counterweight against the load; ramp the amplitude over about a second | `hero_station_rig.gd:4865-4930` (`hoist_y`, `spin_*`, `activity_amp`); the same jump for boats at `ride_cars.gd:1446` | 25 drums that turn for ever while the load bobs, 4 counterweights that rise with it, the jump on 216 machines and boats |
 | 4 | Join up the 29 stations that both the tool and the eye put at severity 3 (first rows of the table below) | their GLBs' builders | cranes, winches and presses hanging in the air |
 | 5 | Pumpjack: the crank rods fly round and go 43 cm below the ground, the polished rod cuts 18 cm into the frame | `locus/locus_pumpjack_walking_beam_rig.glb` | the most visibly broken machine |
