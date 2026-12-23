@@ -1149,40 +1149,6 @@ static func _get_body_template(body_id: String) -> Dictionary:
 
 	var skel: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("%s/%s/skeleton.json" % [CHAR_DIR, body_id]))
 	var kit: Dictionary = KCharNativeKits.merge_kit(CHAR_DIR, body_id, JSON.parse_string(FileAccess.get_file_as_string("%s/%s/kit.json" % [CHAR_DIR, body_id])))
-	var bone_set := {}
-	for j in skel["joints"]:
-		bone_set[String(j["name"])] = true
-	var loop_map := {}
-	for c in skel.get("clips", []):
-		loop_map[String(c.get("name", ""))] = bool(c.get("loop", true))
-
-	var lib := AnimationLibrary.new()
-	var anim_body := String(kit.get("anims", body_id))
-	var anims_path := "%s/pieces/%s/anims.glb" % [CHAR_DIR, anim_body]
-	# anims.glb, then the body's clip packs (KCharFigure.clip_pack_paths: a few clips more in files of their own)
-	var clip_files := PackedStringArray([anims_path] if FileAccess.file_exists(anims_path) else [])
-	clip_files.append_array(KCharFigure.clip_pack_paths(CHAR_DIR, anim_body))
-	for clip_file: String in clip_files:
-		var anims_scene := KCharFigure._scene(clip_file)
-		var src: AnimationPlayer = anims_scene.find_child("AnimationPlayer", true, false)
-		if src != null:
-			for lib_name in src.get_animation_library_list():
-				var from := src.get_animation_library(lib_name)
-				for nm in from.get_animation_list():
-					var b := from.get_animation(nm).duplicate(true) as Animation
-					for ti in range(b.get_track_count() - 1, -1, -1):
-						var tp := String(b.track_get_path(ti))
-						var bone := tp.get_slice(":", 1) if tp.contains(":") else tp.get_file()
-						bone = bone.trim_prefix("mixamorig_").trim_prefix("mixamorig:")
-						if bone == "" or not bone_set.has(bone):
-							b.remove_track(ti)
-							continue
-						b.track_set_path(ti, NodePath("Skeleton3D:" + bone))
-					var is_once: bool = loop_map.has(nm) and (not bool(loop_map[nm]))
-					b.loop_mode = Animation.LOOP_NONE if is_once else Animation.LOOP_LINEAR
-					if not lib.has_animation(nm):
-						lib.add_animation(nm, b)
-		anims_scene.free()
 
 	var props_map := {}
 	if FileAccess.file_exists(CHAR_DIR + "/props.json"):
@@ -1228,7 +1194,6 @@ static func _get_body_template(body_id: String) -> Dictionary:
 	var tpl := {
 		"skel": skel,
 		"kit": kit,
-		"anim_lib": lib,
 		"props": props_map,
 		"clip_data": clip_data_map,
 		"faces": faces_map,
@@ -1273,7 +1238,7 @@ static func create_cached_figure(body_id: String) -> KCharFigure:
 	fig.size = float(fig.kit.get("scale", 1.0))
 	fig.cadence = 1.0 / sqrt(fig.size)
 	fig.skeleton.scale = Vector3.ONE * fig.size
-	fig.player.add_animation_library("", tpl["anim_lib"])
+	fig.player.add_animation_library("", fig.clip_library(tpl["clip_data"]))
 	fig.morph = (tpl["morph0"] as Dictionary).duplicate(true)
 	fig._low_setup()
 	fig.props = tpl["props"]

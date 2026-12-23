@@ -24,6 +24,7 @@ extends Node3D
 const EYE_SHADER := preload("res://krator/character/kchar_eye.gdshader")
 const KCharNativeKits := preload("res://krator/character/kchar_native_kits.gd")
 const KCharExtraplanar := preload("res://krator/character/kchar_extraplanar.gd")
+const KCharTread := preload("res://krator/character/kchar_tread.gd")
 const SKIN_SHADER := preload("res://krator/character/kchar_skin.gdshader")
 const PATTERN_SHADER := preload("res://krator/character/kchar_pattern.gdshader")
 # a frog's pattern kinds (kit item pattern, record pattern; KP_KIND in 50-figure.js)
@@ -73,6 +74,7 @@ var looping := "idle"                    # the clip a play-once clip returns to
 var size := 1.0                          # kit.scale: a giant's whole figure (times rec.scale and a child's stature)
 var cadence := 1.0                       # how fast clips play: 1 / sqrt(size x hips_k)
 var hips_k := 1.0                        # a child's hip height over the adult's (KChar.youth): its clips' hips motion is scaled by it
+var legs_k := 1.0                        # its legs' length, hip to ankle, over the body's own: the same for the clips KCharTread has mended (hips_scale)
 var head_k := 1.0                        # a child's head over the adult's: the face's points and the mouth are sized by it
 var stride := 1.0                        # size x hips_k: a game moving a figure by a clip's root speed scales that by it
 var body_fix_off := false                # tools: the clip without _body_fix
@@ -172,31 +174,7 @@ func load_body(data_dir: String, body_id: String) -> void:
 	size = float(kit.get("scale", 1.0))
 	cadence = 1.0 / sqrt(size)
 	skeleton.scale = Vector3.ONE * size
-	var anim_key := "%s|%s|%d" % [dir, String(kit.get("anims", body)), J.size()]
-	if not _anim_lib_cache.has(anim_key):
-		var lib := AnimationLibrary.new()
-		var anims := _scene("%s/pieces/%s/anims.glb" % [dir, kit.get("anims", body)])
-		var src: AnimationPlayer = anims.find_child("AnimationPlayer", true, false)
-		if src:
-			for lib_name in src.get_animation_library_list():
-				var from := src.get_animation_library(lib_name)
-				for nm in from.get_animation_list():
-					lib.add_animation(nm, _low_heel(nm, _cut_hold(nm, _retarget(from.get_animation(nm)))))
-		anims.free()
-		# the body's clip packs (tools/make_mpfb.py clip-pack): a few clips more in files of their own, the private ones in a
-		# folder git ignores (a source whose licence keeps its files out of a public repo); a build without them plays without
-		for pp: String in clip_pack_paths(dir, String(kit.get("anims", body))):
-			var pack := _scene(pp)
-			var psrc: AnimationPlayer = pack.find_child("AnimationPlayer", true, false)
-			if psrc:
-				for lib_name in psrc.get_animation_library_list():
-					var pfrom := psrc.get_animation_library(lib_name)
-					for nm in pfrom.get_animation_list():
-						if not lib.has_animation(nm):
-							lib.add_animation(nm, _cut_hold(nm, _retarget(pfrom.get_animation(nm))))
-			pack.free()
-		_anim_lib_cache[anim_key] = lib
-	player.add_animation_library("", _anim_lib_cache[anim_key] as AnimationLibrary)
+	player.add_animation_library("", clip_library(bm["clip_data"]))
 	morph = bm["morph0"]
 	_low_setup()
 	props = bm["props"]
@@ -209,6 +187,39 @@ func load_body(data_dir: String, body_id: String) -> void:
 	posture_frame = bm["posture_frame"]
 	posture_clip_frames = bm["posture_clip_frames"]
 	posture_clips = bm["posture_clips"]
+
+
+## the clips of this figure's body, anims.glb's and its clip packs', each put right once as it is loaded: one library for every figure
+## on that body, a town's crowd (KratorSimCrowd) with them. Wants dir, body, kit, skel and skeleton; `data` is clips.json's clips by key
+func clip_library(data: Dictionary) -> AnimationLibrary:
+	var clips_of := String(kit.get("anims", body))
+	var anim_key := "%s|%s|%d" % [dir, clips_of, (skel["joints"] as Array).size()]
+	if _anim_lib_cache.has(anim_key):
+		return _anim_lib_cache[anim_key]
+	var lib := AnimationLibrary.new()
+	var once := {}
+	for c: Dictionary in skel.get("clips", []):
+		once[c["name"]] = c.get("loop", true) == false
+	# the body's clip packs (tools/make_mpfb.py clip-pack): a few clips more in files of their own, the private ones in a
+	# folder git ignores (a source whose licence keeps its files out of a public repo); a build without them plays without
+	var own := "%s/pieces/%s/anims.glb" % [dir, clips_of]
+	var files := PackedStringArray([own] if FileAccess.file_exists(own) else [])
+	files.append_array(clip_pack_paths(dir, clips_of))
+	for path: String in files:
+		var scene := _scene(path)
+		var src: AnimationPlayer = scene.find_child("AnimationPlayer", true, false)
+		if src:
+			for lib_name in src.get_animation_library_list():
+				var from := src.get_animation_library(lib_name)
+				for nm in from.get_animation_list():
+					if lib.has_animation(nm):
+						continue
+					var a := KCharTread.mend(nm, _low_heel(nm, _cut_hold(nm, _retarget(from.get_animation(nm)))), skeleton, data)
+					a.loop_mode = Animation.LOOP_NONE if once.get(nm, false) else Animation.LOOP_LINEAR
+					lib.add_animation(nm, a)
+		scene.free()
+	_anim_lib_cache[anim_key] = lib
+	return lib
 
 
 ## the clip packs' own records (<dir>/clip-packs/*.json clips: fist, hold, contact and the rest, as clips.json's) added to
@@ -856,6 +867,10 @@ func apply(rec: Dictionary) -> void:
 	_morph_w = w
 	morph = KChar.morph_joints(skel, kit, w)
 	var d: Array = morph["d"]
+	var shank := skeleton.find_bone("LeftLeg")
+	var ankle := skeleton.find_bone("LeftFoot")
+	if shank >= 0 and ankle >= 0:
+		legs_k = ((morph["t"][shank] as Vector3).length() + (morph["t"][ankle] as Vector3).length()) / (KChar._v(skel["joints"][shank]["t"]).length() + KChar._v(skel["joints"][ankle]["t"]).length())
 	for i in skel["joints"].size():
 		if i != _hips:
 			skeleton.set_bone_pose_position(i, morph["t"][i])
@@ -1612,6 +1627,7 @@ var posture_joint := false
 var posture_clips := {}                 # clip -> degrees added while it plays
 var _pose_from := {}                    # the clip change when the last play() began
 var _pose_fade := POSTURE_FADE          # clip seconds since then
+var _hips_from := 1.0                   # and the hips_scale it went by then
 var _shifted := []                      # [bone, position before, position set] of the joints shifted last frame
 
 
@@ -1796,7 +1812,10 @@ func _hold_seat() -> void:
 
 
 func _after_clip(dt: float) -> void:
+	var feet := _feet() if gait == null and _treads(_clip) else []
 	_posture()
+	if not feet.is_empty():
+		_feet_back(feet)
 	if gait != null and dt >= 0.0:
 		gait.call("pose")
 	_look(dt)
@@ -2460,10 +2479,40 @@ func _slide() -> void:
 ## less than half as far as a man's); a grown figure's as the clip wrote them
 func _hips_clip() -> Vector3:
 	var p := skeleton.get_bone_pose_position(_hips)
-	if hips_k == 1.0:
+	var k := lerpf(_hips_from, hips_scale(_clip), clampf(_pose_fade / POSTURE_FADE, 0.0, 1.0))
+	if k == 1.0:
 		return p
 	var r: Vector3 = KChar._v(skel["joints"][_hips]["t"])
-	return r + (p - r) * hips_k
+	return r + (p - r) * k
+
+
+## how much of `clip`'s hips motion this figure takes. A clip whose soles lie on the floor (KCharTread) keeps them there on legs of
+## any length only if its hips go up and down in the legs' own measure; the others go by hips_k
+func hips_scale(clip: String) -> float:
+	return legs_k if _treads(clip) else hips_k
+
+
+func _treads(clip: String) -> bool:
+	return player.has_animation(clip) and player.get_animation(clip).has_meta(KCharTread.MENDED)
+
+
+# the ankles, and how the feet are turned, as the clip has them
+func _feet() -> Array:
+	var out := []
+	for side: String in ["Left", "Right"]:
+		var g := _gp(skeleton.find_bone(side + "Foot"))
+		out.append([g.origin, g.basis.get_rotation_quaternion()])
+	return out
+
+
+# and the legs brought back to them: the posture tips the pelvis about the figure's own side axis, so where a clip has the hips turned
+# to one side (crouch_walk, idle_5) one foot sank by 2 or 3 cm and the other hung as high
+func _feet_back(was: Array) -> void:
+	for i in 2:
+		var side: String = ["Left", "Right"][i]
+		var foot := skeleton.find_bone(side + "Foot")
+		if _gp(foot).origin.distance_squared_to(was[i][0]) > 1e-7:
+			_reach_arm(skeleton.find_bone(side + "UpLeg"), skeleton.find_bone(side + "Leg"), foot, was[i][0], was[i][1])
 
 
 func _face_point(nm: String) -> Array:
@@ -6393,6 +6442,7 @@ func _jaw() -> void:
 
 func play(clip: String) -> void:
 	_pose_from = _pose_change() if _clip != "" else posture_clips.get(clip, {})
+	_hips_from = lerpf(_hips_from, hips_scale(_clip), clampf(_pose_fade / POSTURE_FADE, 0.0, 1.0)) if _clip != "" else hips_scale(clip)
 	_pose_fade = 0.0
 	_clip = clip
 	if clip == "" or not player.has_animation(clip):

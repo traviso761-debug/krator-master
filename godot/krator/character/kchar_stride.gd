@@ -116,7 +116,7 @@ func _measure(clip: String) -> Array:
 				var q: Quaternion = a.rotation_track_interpolate(turns[b], when) if turns[b] >= 0 else KChar._q(fig.skel["joints"][b]["r"])
 				var o: Vector3 = t[b]
 				if k == 0 and hips_go >= 0:
-					o = (a.position_track_interpolate(hips_go, when) - hips_at) * fig.hips_k
+					o = (a.position_track_interpolate(hips_go, when) - hips_at) * fig.hips_scale(clip)
 				g = g * Transform3D(Basis(q), o)
 				if k == 1:
 					row.append(g.origin)
@@ -139,9 +139,10 @@ func _measure(clip: String) -> Array:
 				if (at[s][i] as Vector3).y < (at[s][on] as Vector3).y:
 					on = i
 			var p: Vector3 = at[s][on]
-			if p.y > low + BEARS:
+			var gone := p.z - (at[(s + 1) % SAMPLES][on] as Vector3).z
+			if p.y > low + BEARS or gone < 0.0:  # (going forward, it only swings low)
 				continue
-			back += p.z - (at[(s + 1) % SAMPLES][on] as Vector3).z
+			back += gone
 			n += 1
 			if i0 == 0 and absf(p.z - (at[s][0] as Vector3).z) < under:
 				under = absf(p.z - (at[s][0] as Vector3).z)
