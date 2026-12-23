@@ -73,8 +73,8 @@ run straight to the left and to the right, and a run backwards. One walked by ha
 Found on the way and left alone, being the owner's to decide: in a running game every brain in a fight is ticked twice a frame, by
 `combat.step` and by its director's own `_process`. `kparty_combat.gd` `setup` switches that off before the director is in the tree, and
 Godot switches a script's `_process` on again when its node gets ready. So a blow lands in about half the time that its clip and the headless
-tests say, and its fighter's stamina, bleeding and statuses run twice as fast. Switched off after `add_child` it would go as the tests do,
-and every blow would take twice as long as it does in the game today.
+tests say, and its fighter's stamina, bleeding and statuses run twice as fast. Switched off once the director is ready, a fight would go as
+the tests do, and every blow would take twice as long as it does in the game today.
 
 What the captured motion still adds: feet that hold to under half a centimetre and lie on the ground as it slopes, gaits blended with the
 speed and not switched, a lean into turns and stops, and heels that come down. (The walk clip carries each bearing heel 8 to 9 cm up, on
