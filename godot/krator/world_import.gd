@@ -20,7 +20,9 @@ const CHUNK := 1200.0   # BIO.LOD.chunk
 const KFruit := preload("res://krator/fruit/kfruit.gd")
 
 
-static func build(path: String) -> Node3D:
+# to_scene false: a page read for its parts (xanadu/xa_opal.gd's library read, on a worker): its atmos presets stay off the
+# Atmos autoload, which is the running scene's
+static func build(path: String, to_scene := true) -> Node3D:
 	var t0 := Time.get_ticks_msec()
 	var root := Node3D.new()
 	root.name = "World"
@@ -317,7 +319,7 @@ static func build(path: String) -> Node3D:
 
 	if d.get("atmos") is Dictionary and d["atmos"].get("format") == "krator-atmos":
 		# loaded by path, not by class name: atmos_import.gd reads the Atmos autoload, which a --script run compiles late
-		var a: Node3D = load("res://krator/atmos_import.gd").build_from(d["atmos"], path + "#atmos")
+		var a: Node3D = load("res://krator/atmos_import.gd").build_from(d["atmos"], path + "#atmos", to_scene)
 		root.add_child(a)
 		report["atmos"] = a.get_meta("report")
 	if d.get("hazards") is Dictionary and d["hazards"].get("format") == "krator-hazard":
