@@ -410,7 +410,12 @@ func _trim_ground(S: Dictionary, R: Dictionary) -> void:
 	if meta.has("lake"):
 		if R.has("lake"):
 			(meta["lake"] as Dictionary)["rect"] = R["lake"]
-		elif not bool(R.get("own_lake", false)):        # (Ruinsgate's fills its own pit, wall to wall)
+		elif bool(R.get("own_lake", false)):            # (Ruinsgate's fills its own pit, wall to wall: a half and a level)
+			var lk: Dictionary = meta["lake"]
+			var lh := float(lk["half"])
+			lk["rect"] = [-lh, -lh, lh, lh]
+			lk["level_m"] = float(lk["y"])
+		else:
 			meta.erase("lake")
 	meta["springs"] = (meta.get("springs", []) as Array).filter(func(s: Variant) -> bool: return _kept(S, float((s as Dictionary)["x"]), float((s as Dictionary)["z"])))
 	if (meta["springs"] as Array).is_empty():

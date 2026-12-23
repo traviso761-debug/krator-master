@@ -200,6 +200,19 @@ func _run() -> void:
 		bare += int(rb.has(Vector2i(floori(q.x / 4.0), floori(q.y / 4.0))))
 		beside_t += int(rb.has(Vector2i(floori((q.x + 40.0) / 4.0), floori(q.y / 4.0))))
 	ok("no grass on Esper's north track", nt.size() > 5 and bare == nt.size() and beside_t < nt.size() / 2, "%d of %d points, %d beside it" % [bare, nt.size(), beside_t])
+	# the plants are kept off every place's middle and every camp: a record one place's clearing could not read ended the lot
+	var kb: Dictionary = M.get("keep_bins")
+	var open_c: Array = camps.filter(func(C: Variant) -> bool:
+		var q: Vector2 = (C as Dictionary)["at"]
+		return not kb.has(Vector2i(floori(q.x / 4.0), floori(q.y / 4.0))))
+	ok("the plants keep off every camp", not kb.is_empty() and open_c.is_empty(), "%d squares; not off %s" % [kb.size(), open_c.map(func(C: Variant) -> String: return str((C as Dictionary)["key"]))])
+	var open_s: Array = []
+	for S_v: Variant in sites:
+		var lots_k: Array = _feet(S_v)
+		var clear := lots_k.filter(func(f: Rect2) -> bool: return kb.has(Vector2i(floori(f.get_center().x / 4.0), floori(f.get_center().y / 4.0)))).size()
+		if clear < lots_k.size() * 0.95:
+			open_s.append("%s %d of %d" % [(S_v as Dictionary)["key"], clear, lots_k.size()])
+	ok("the plants keep off every place's buildings", open_s.is_empty(), str(open_s))
 	ok("no road goes near the ruin", near_ruin > 5000.0, "%.0f m" % near_ruin)
 	var spurs := {}
 	for R_v: Variant in (M.get("roads") as Array):
