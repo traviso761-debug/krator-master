@@ -6,6 +6,8 @@ extends RefCounted
 
 const Collide := preload("res://kyrene_fall/kf_collide.gd")
 const Dress := preload("res://kyrene_fall/kf_dress.gd")
+const Rooms := preload("res://kyrene_fall/kf_rooms.gd")
+const People := preload("res://kyrene_fall/kf_people.gd")
 const PACKS := "res://data/kits"
 const KIT := "abyss-salvage"
 const TREAD := 27.0
@@ -19,6 +21,8 @@ var heaps := []                             # [shape, Transform3D]
 var _yard_heaps := 0                        # the first of them, the big ones, are solid
 var collide := Collide.new()
 var dress := Dress.new()
+var rooms := Rooms.new()
+var people: Node3D                          # kf_people.gd
 
 
 static func plan() -> Dictionary:
@@ -321,6 +325,12 @@ func _scraps() -> void:
 			heaps.append([[13, 8, 12, 7][i % 4], Transform3D(Basis(Vector3.UP, TAU * h._r(i, 4, "scrap")).scaled(Vector3.ONE * d / 100.0), Vector3(w.x, h.height(w.x, w.y), w.y))])
 
 
+## draw what is only drawn near the eye. True while there is more to come
+func near(eye: Vector3) -> bool:
+	var was := rooms.live()
+	return rooms.near(eye) != was
+
+
 ## get the town ready to be walked: call each frame until it says true (the kit's boxes are worked out on worker threads)
 var _solid := false
 func solid() -> bool:
@@ -372,8 +382,10 @@ func _pieces() -> void:
 	if not FileAccess.file_exists(PACKS + "/" + KIT + ".glb"):
 		push_warning("Darling: no %s pack, so its buildings are not drawn; run python3 tools/kit_pack.py --export-glb %s --variants 3" % [KIT, KIT])
 		return
+	rooms.open(city, KIT, plan().pieces)
 	var lots := []
 	var live := 0
+	var lifted := 0.0
 	for p: Dictionary in plan().pieces:
 		var s := float(p.s)
 		var c := float(p.c)
@@ -383,7 +395,18 @@ func _pieces() -> void:
 		if p.has("step"):
 			y = h._base + 1.5 + float(p.step) * RISE - 0.1
 		live += int(p.live)
+		var r := Rooms.room_of(p)
+		if not r.is_empty():
+			var up := rooms.lift(h, r, w.x, y, w.y, atan2(f.x, f.y))
+			lifted = maxf(lifted, up)
+			y += up
+			rooms.add(h, p, w.x, y, w.y, atan2(f.x, f.y))
 		lots.append({"id": p.id, "key": p.key, "v": int(p.v), "kit": KIT, "x": w.x, "y": y, "z": w.y, "ry": atan2(f.x, f.y)})
 	h._piece.add_child(city.build_plan({"lots": lots}, {}))
 	collide.setup(h, city, lots)
-	print("Darling: %d pieces, %d people" % [lots.size(), live])
+	people = People.new()
+	h._piece.add_child(people)
+	people.setup(h, rooms)
+	if not KratorHamletRooms.prepare():
+		push_warning("Darling: no catalog-props pack, so its rooms are empty: git lfs pull --include=\"godot/data/vehicles/catalog-props*.glb\"")
+	print("Darling: %d pieces, %d rooms, %d people; a piece raised %.2f m at most" % [lots.size(), rooms.lots.size(), live, lifted])

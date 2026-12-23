@@ -82,14 +82,21 @@ func _step_up(m: Vector3) -> void:
 	if m.length_squared() < 1e-6 or not is_on_floor():
 		return
 	m = m.normalized() * maxf(m.length(), 0.06)
+	var on := m.normalized() * 0.2                                              # the tread itself, past the rounded foot's touch on its edge
 	var hit := KinematicCollision3D.new()
 	if not test_move(global_transform, m, hit) or hit.get_normal().y > cos(floor_max_angle):
 		return
-	var up := Vector3(0, STEP, 0)
-	if test_move(global_transform, up) or test_move(global_transform.translated(up), m):
-		return
-	var down := KinematicCollision3D.new()                                      # only as high as the step is
-	var t := global_transform.translated(up + m)
-	global_position += up
-	if test_move(t, -up, down):
-		global_position.y = t.origin.y + down.get_travel().y + 0.01
+	for aside: float in [0.0, 0.1, -0.1]:                                       # a step in a narrow doorway: a shoulder on the jamb shifts over
+		var by := m.normalized().cross(Vector3.UP) * aside
+		if test_move(global_transform, by):
+			continue
+		for k in 4:                                                             # the whole step, or as much of it as a lintel leaves
+			var up := Vector3(0, STEP * (1.0 - 0.25 * k), 0)
+			var t := global_transform.translated(by + up + on)
+			if test_move(global_transform.translated(by), up) or test_move(global_transform.translated(by + up), on):
+				continue
+			var down := KinematicCollision3D.new()                              # only as high as the step is
+			var y := t.origin.y + (down.get_travel().y if test_move(t, -up, down) else -up.y) + 0.01
+			if y > global_position.y + 0.012:
+				global_position = Vector3(global_position.x + by.x, y, global_position.z + by.z)
+				return

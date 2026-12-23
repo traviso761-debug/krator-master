@@ -70,6 +70,9 @@ var _litter := Node3D.new()
 var _base := 0.0
 var _darling: RefCounted                     # Darling, when it is drawn (kf_darling.gd)
 var _foot: CharacterBody3D                  # and whoever walks it (kf_walk.gd)
+var clock: KGameClock                       # in Darling, whose people keep hours
+var _sky := ShaderMaterial.new()
+var _env := Environment.new()
 var _dents := {}                            # 1 km cell -> [Vector4(x, z, radius, depth)]: the bigger wreckage's hollows
 
 
@@ -89,21 +92,21 @@ func _ready() -> void:
 	_noise.fractal_octaves = 4
 	_steel.shader = STEEL
 	_earth.shader = EARTH
-	_sun.rotation_degrees = Vector3(-30, -78, 0)      # late afternoon, from the west
-	_sun.light_energy = 1.45
-	_sun.light_color = Color(1.0, 0.90, 0.76)
 	_sun.shadow_enabled = true
 	add_child(_sun)
-	var sky := ShaderMaterial.new()
-	sky.shader = Shader.new()
-	sky.shader.code = """shader_type sky;
+	_sky.shader = Shader.new()
+	_sky.shader.code = """shader_type sky;
+uniform float day = 1.0;
+uniform float dusk = 0.0;
 void sky() {
 	float y = max(EYEDIR.y, 0.0);
 	COLOR = mix(vec3(0.60, 0.67, 0.72), vec3(0.20, 0.34, 0.52), 1.0 - exp(-y * 3.2));
+	COLOR = mix(COLOR, vec3(0.72, 0.36, 0.17), dusk * exp(-y * 5.0));
+	COLOR *= mix(vec3(0.012, 0.018, 0.034), vec3(1.0), day);
 }"""
-	var env := Environment.new()
+	var env := _env
 	env.sky = Sky.new()
-	env.sky.sky_material = sky
+	env.sky.sky_material = _sky
 	env.background_mode = Environment.BG_SKY
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color(0.62, 0.70, 0.80)
@@ -121,6 +124,7 @@ void sky() {
 		add_child(x)
 	var out := ""
 	var only := ""
+	var shot_hour := 16.5
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--kf-out="):
 			out = a.get_slice("=", 1)
@@ -128,8 +132,12 @@ void sky() {
 			site = a.get_slice("=", 1)
 		elif a.begins_with("--kf-only="):
 			only = a.get_slice("=", 1)
+		elif a.begins_with("--kf-hour="):                                       # the hour of day Darling is shot at, 0 to 24
+			shot_hour = float(a.get_slice("=", 1))
 	if out == "":
 		show_site(site)
+		if _darling != null:
+			clock = KGameClock.attach(self)
 		_shot(1)
 		if OS.get_cmdline_user_args().has("--kf-walk"):
 			walk(-500.0, 9.0, -400.0, 0.0)
@@ -140,11 +148,89 @@ void sky() {
 			if only != "" and not Array(only.split(",")).any(func(q: String) -> bool: return String(SHOTS[id][i][0]).contains(q)):
 				continue
 			_shot(i)
+			_at_hour(shot_hour)
 			for k in 3:
 				await get_tree().process_frame
+			await _settle()
 			await RenderingServer.frame_post_draw
 			get_viewport().get_texture().get_image().save_png(out.path_join("%s_%s.png" % [id, SHOTS[id][i][0]]))
+		for a in OS.get_cmdline_user_args():
+			if a.begins_with("--kf-room=") and _darling != null:                # --kf-room=<piece id>,...: from inside the door
+				for q: String in a.get_slice("=", 1).split(","):
+					_look_in(q)
+					await _settle()
+					await RenderingServer.frame_post_draw
+					get_viewport().get_texture().get_image().save_png(out.path_join("room_%s.png" % q))
 	get_tree().quit()
+
+
+## whatever Darling draws only near the eye, all of it there
+func _settle() -> void:
+	while _darling != null and _darling.near(_cam.global_position):
+		await get_tree().process_frame
+	if _darling != null:
+		_darling.people.settle(_cam.global_position)
+	for k in 2:
+		await get_tree().process_frame
+
+
+## stand in a room's back corner, looking across it at the door
+func _look_in(id: String) -> void:
+	var l: Dictionary = _darling.rooms.at[id]
+	var r: Dictionary = _darling.rooms.doc().rooms[l.key]
+	var b: Array = r.box
+	var f := 0.42 if r.poly.size() == 4 else 0.30
+	_cam.near = 0.1
+	_cam.fov = 84.0
+	_cam.global_position = _darling.rooms.world(l, (b[0] + b[2]) * 0.5 + (b[2] - b[0]) * f, r.floor + 1.55, (b[1] + b[3]) * 0.5 - (b[3] - b[1]) * f)
+	_cam.look_at(_darling.rooms.world(l, r.door.x - (b[2] - b[0]) * 0.12, r.floor + 0.75, r.door.z))
+
+
+var _near_t := 0.0
+func _process(dt: float) -> void:
+	_near_t -= dt
+	if _darling != null and _near_t <= 0.0:
+		_near_t = 0.2
+		_darling.near(_cam.global_position)
+	if clock != null and _darling != null:
+		clock.advance(dt, func(d: float) -> void: _darling.people.step(d, _cam.global_position))
+		_light(_darling.people.hour)
+
+
+## the light every site but Darling keeps: late afternoon, from the west
+func _afternoon() -> void:
+	_sun.rotation_degrees = Vector3(-30, -78, 0)
+	_sun.light_energy = 1.45
+	_sun.light_color = Color(1.0, 0.90, 0.76)
+	_env.ambient_light_energy = 0.42
+	_sky.set_shader_parameter("day", 1.0)
+	_sky.set_shader_parameter("dusk", 0.0)
+	for m in [_earth, _steel]:
+		m.set_shader_parameter("haze_col", Vector3(HAZE_COL.r, HAZE_COL.g, HAZE_COL.b))
+
+
+func _at_hour(t: float) -> void:
+	if _darling != null:
+		_darling.people.hour = t
+		_light(t)
+
+
+## the sun over Darling at hour t: up in the east at half past five, down at half past six
+func _light(t: float) -> void:
+	var a := (t - 5.5) / 13.0 * PI
+	var up := sin(a)
+	var d := Vector3(cos(a), 0.0, 0.0).rotated(Vector3.UP, deg_to_rad(-12.0)) + Vector3(0.0, up, 0.0)      # toward the sun
+	var day := smoothstep(-0.16, 0.14, up)
+	var low := smoothstep(0.42, 0.04, absf(up))
+	_sun.basis = Basis.looking_at(-Vector3(d.x, maxf(d.y, 0.02), d.z).normalized())
+	_sun.light_energy = lerpf(1.6, 0.95, maxf(up, 0.0)) * smoothstep(-0.02, 0.10, up)
+	_sun.light_color = Color(1.0, 0.97, 0.92).lerp(Color(1.0, 0.66, 0.38), low)
+	_sky.set_shader_parameter("day", day)
+	_sky.set_shader_parameter("dusk", low * day)
+	_env.ambient_light_energy = lerpf(0.10, 0.42, day)                          # starlight, not nothing
+	_darling.dress.dark(1.0 - smoothstep(0.1, 0.7, day))
+	for m in [_earth, _steel]:
+		m.set_shader_parameter("haze_col", Vector3(HAZE_COL.r, HAZE_COL.g, HAZE_COL.b) * lerpf(0.02, 1.0, day))
 
 
 ## go on foot in Darling, from (s, c) looking toward (s1, c1)
@@ -276,6 +362,8 @@ func _lay_ground(e: Vector2) -> void:
 func show_site(id: String) -> void:
 	site = id
 	var d: Dictionary = _all[id]
+	_darling = null
+	_afternoon()
 	_px = Vector2(d.px[0], d.px[1])
 	_dents.clear()
 	for n in _piece.get_children():
@@ -357,6 +445,8 @@ func _shot(i: int) -> void:
 	if float(q[3]) > 10.0 or float(q[3]) < 0.0 or q.size() > 8:
 		return
 	_near_litter(e, i)
+	if _darling != null and KratorSimCrowd.has_character_pieces():              # its own people give the scale
+		return
 	var f := (t - e).normalized()
 	var w := e + f * 26.0 + Vector2(-f.y, f.x) * 3.0                            # one person, 1.8 m, 26 m off
 	var y := height(w.x, w.y)

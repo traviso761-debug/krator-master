@@ -29,7 +29,7 @@ Their footings go 0.4 to 0.6 m into the ground on purpose.
 - `swamp_shack_b` (`13 x 10`): double-bay elevated stilt dwelling with interlocking flush shed wings (zero roof-wall gaps).
 - `swamp_workshop` (`14 x 11`): elevated iron workshop/smokehouse with conical flue hood, triple exhaust vents, and deck hoist beam.
 - `swamp_storehouse` (`11 x 11`): tall windowless ribbed-iron stronghouse with exterior steel buttresses and pitched armored ridge roof.
-- `swamp_gatehouse` (`12 x 10`): timber-and-corrugate marsh watch-gate with braced blast shields and tin-canopied crow's-nest.
+- `swamp_gatehouse` (`12 x 10`): timber-and-corrugate marsh watch-gate with braced blast shields and tin-canopied crow's-nest; a road runs through it, 5.8 m wide and 2.6 m high, with the stair at one side.
 - `swamp_paddy_ring` (`18 x 18`): bolted sheet-pile & plank sump-pit cofferdam with 4-face perimeter walkway, radial service bridge, 6-blade wind-rotor dredge derrick, and discharge pipework.
 - `swamp_ribbed_rotunda` (`20 x 20`): Kenshi-style wide armored swamp dome on a sheet-piled mud caisson with 12 curved external arch-ribs, recessed slit-window collar, exhaust cupola, and boarding ramp.
 - `swamp_canopy_platform` (`19 x 22`): elevated circular caisson platform with splayed-pole ochre tarp canopy, ring bar counter, sloped bridge gangway, and lower dockside stage.

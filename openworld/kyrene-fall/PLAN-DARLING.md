@@ -78,16 +78,37 @@ furthest home on the third step, and is stopped by the tube's side at sixteen pl
 After moving the end cap, dump its whole plates again and rerun the planner: `kf_sites.tscn -- --kf-site=kf-darling --kf-dump-steps`, then
 `node openworld/kyrene-fall/tools/darling.js`.
 
-## 5. Not done
+## 5. The rooms and the people
 
-- No interiors (the doors are drawn shut and collide), no people, and the lamps glow but cast no light.
-- The stalls, goods and carts are set dressing: each pile is a real amount of a real good, but no sim owns it yet. The yard's big heaps are
-  still wreck shapes with no mass behind them.
+**Rooms** (`tools/darling-rooms.js` writes `godot/kyrene_fall/darling-rooms.json`; `kf_rooms.gd` draws them). The kit's own meshes are the rooms: each
+kind of piece has its room's shape, floor, height and door, and the furniture is `kits/interiors`' sets laid inside it, four layouts a kind, 22
+kinds, 384 rooms. A door is cut through the drawn wall and stands open; one that belongs to no room stays shut. Rooms within 40 m or so of the eye are
+furnished, the rest are not drawn. Every layout carries its routes: the way from the door to each bed, seat and thing to use.
+
+**People** (`tools/darling-people.js` writes `darling-people.json`; `kf_people.gd` walks and draws them). Each of the 1,995 has a record: name
+(`core/names`, Yuni), age, home, job, and a day as (hour, stay, path). The stays are a place in a room, a spot in a yard, a beat between two
+places, behind a shut door, or away in the wreck country (the salvors). Where a person is at an hour is a function of the record and the hour, so
+nobody needs to be simulated to be found. The nearest 64 are drawn, as `KratorSimCrowd` figures.
+
+- Paths run on the planner's metre grid, off its records and off what the scene itself found solid (`darling-ground.json`). After a change to the
+  plan or to what stands in the town, in this order: `darling.js`, `darling-rooms.js`, `godot/tests/kyrene_people_test.gd -- --dump`, `darling-people.js`.
+- The clock is `KGamePace`: 72 real minutes a day, so a person walks 257 m in a game hour and the far haulers knock off early to be home.
+- `--kf-hour=19.5` and `--kf-room=<piece id>,...` set the hour and look inside. The lamps throw light once it is dark.
+- Tests: `tests/test-darling-people.js` (the records), `godot/tests/kyrene_people_test.gd` (nobody in a wall, on nothing or in another's place at twelve
+  hours of the day), `kyrene_rooms_test.gd` (the walker goes from the street into every kind of room, and a shut door stops it).
+
+## 6. Not done
+
+- **The Yuni's clothes are not in the repo as built files.** Their generator is (`core/charactermodels/tools/garments/cultures/yuni.py`), but the
+  character pieces it makes are git-ignored, like every people's: a checkout without them draws nobody, though the records still run.
+  The figures have not yet been seen in their own clothes.
+- No sim: people keep their hours, but no good moves with them, nobody is paid or fed, and the piles, carts and stalls do not change.
+  The yard's big heaps are still wreck shapes with no mass behind them.
+- The dogs, beasts and caravans are not there. The market square is lit only from its edges.
 - The basin's own goods (plate, frame, wire, sorted artifacts) do not exist yet; the piles use the catalogue's nearest ones.
 - The walker is this scene's own (`kf_walk.gd`): the shared one needs a streamed region. When Darling goes on the open-world map it takes
   `KratorWorldWalk` and this file goes.
 - The frame rate has not been measured on a real graphics card.
 - The plan is its own generator on `core/rand` and `core/space`, not on `core/city`: two grids that collide between two wrecks is not a shape
   `core/city` lays out today.
-- Next: interiors; signs in the Krator script; cranes worked; crops from `kits/crops`; then the sim on Skywatch's
-  rules with the scrap chain.
+- Next: a look at the crowd in Yuni clothes; then the sim on Skywatch's rules with the scrap chain; signs in the Krator script; cranes worked; crops from `kits/crops`.

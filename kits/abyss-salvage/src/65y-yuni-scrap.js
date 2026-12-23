@@ -37,7 +37,7 @@ reseed(659221);
 
   /* a parabolic hood round a door in a curved wall */
   function hood(F, x,y,z, w,h, dep, col){
-    F.archwall('rust', x,y,z-dep/2, 0, w+1.0,h+0.9,dep, w,h, col, { noBack:true });
+    F.archwall('rust', x,y,z-dep/2, 0, w+1.0,h+0.9,dep, w+0.35,h+0.5, col, { noBack:true });
     F.door(x, z-dep*0.45, 0,1, w*0.72, h*0.86, PLANKC[3], y); }
 
   /* the hyperboloid: two families of straight pipe between two rings, the lattice Yuni's sign is drawn from */
@@ -92,12 +92,12 @@ reseed(659221);
   A('ysc_egg_hut','Plate egg house',HOME,[0,0.3], 8,8,7.2,3, function(F){ var R=3.1, H=[6.2,5.4,6.8][F.variant];
     F.cyl(0,-0.4,0, R+0.22,0.95, 0, mud(F), 'adobe'); shell(F, 0,0.1,0, egg(R), H, 7,14,{rib:2});
     [0.28,0.46,0.63].forEach(function(t,i){ pipesRound(F, 0,0.1+H*t,0, egg(R)(t), 10-i*2, 0.45, i*0.3); });
-    hood(F, 0,0,R+0.35, 1.5,2.3, 1.0, RUSTC[1]); F.cyl(0,H-0.1,0, 0.42,0.5, 0, STEELDC[0], 'rust'); F.cyl(1.0,H*0.55,-0.9, 0.13,H*0.52, 0, RUSTC[2], 'rust');
+    hood(F, 0,0.55,R+0.35, 1.5,2.4, 1.0, RUSTC[1]); F.box(0,-0.3,R+0.72, 1.7,0.58,1.1, 0, mud(F,1), 'adobe'); F.cyl(0,H-0.1,0, 0.42,0.5, 0, STEELDC[0], 'rust'); F.cyl(1.0,H*0.55,-0.9, 0.13,H*0.52, 0, RUSTC[2], 'rust');
     F.lamp(1.2,2.4,R+0.6, 0.6,8); });
   A('ysc_egg_cluster','Three eggs round a yard',HOME,[0,0.35], 12,11,7.4,3, function(F){ var s=F.variant===1?-1:1;
     [[-2.6*s,-1.7,2.9,6.4],[2.7*s,-2.3,2.4,5.2],[3.4*s,2.0,1.8,3.9]].forEach(function(e,i){ F.cyl(e[0],-0.4,e[1], e[2]+0.2,0.85, 0, mud(F,i), 'adobe'); shell(F, e[0],0.1,e[1], egg(e[2]), e[3], 6,12,{rib:3});
       pipesRound(F, e[0],0.1+e[3]*0.42,e[1], egg(e[2])(0.42), 8, 0.42, 0.2*i); F.cyl(e[0],e[3]-0.1,e[1], 0.34,0.4, 0, STEELDC[0], 'rust'); });
-    F.door(-2.6*s,1.12, 0,1, 1.05,2.0, PLANKC[2], 0);
+    F.door(-2.6*s,1.28, 0,1, 1.05,2.05, PLANKC[2], 0.45); F.box(-2.6*s,-0.3,1.75, 1.6,0.52,0.8, 0, mud(F,1), 'adobe');
     for(var i=0;i<6;i++) F.box(-5.4*s+i*1.2*s,-0.3,4.9, 1.16,1.7+0.6*F.rnd(),0.1, 0, plate(F,i,1), i%2?'corrugate':'rust');
     shade4(F, Math.min(-4.6*s,-1.2*s),Math.max(-4.6*s,-1.2*s), 2.0,4.4, 2.8,2.4); F.lamp(-2.6*s,2.3,1.9, 0.6,8); });
   A('ysc_plate_house','Plate and mud house',HOME,[0.25,0.65], 11,10,9,3, function(F){ var H=[6.2,5.2,6.6][F.variant], W=8.4, D=7.4;
@@ -147,9 +147,9 @@ reseed(659221);
     F.cyl(0,-0.4,0, 8.6,1.6, 0, mud(F), 'adobe'); shell(F, 0,1.0,0, egg(6.9), 13.4, 11,22,{rib:2,ribR:0.12});
     [0.2,0.36,0.52,0.68].forEach(function(t,i){ pipesRound(F, 0,1.0+13.4*t,0, egg(6.9)(t), 18-i*3, 0.8, 0.15*i); });
     [[-1,-1],[1,-1],[1,1],[-1,1]].forEach(function(s,i){ var x=s[0]*6.6,z=s[1]*6.6; F.cyl(x,-0.4,z, 2.3,1.6, 0, mud(F,i), 'adobe'); shell(F, x,1.0,z, egg(2.1), 6.4, 6,12,{rib:3}); pipesRound(F, x,4.0,z, egg(2.1)(0.47), 8,0.5,0.3); F.cyl(x,7.2,z, 0.3,0.7, 0, BRASSC[0], 'rust'); });
-    F.archwall('rust', 0,0,7.6, 0, 5.2,6.0,2.2, 3.2,4.4, BRASSC[0], {}); F.door(0,7.2, 0,1, 2.6,3.7, PLANKC[0], 0, {style:'double'});
-    for(var k=0;k<3;k++) F.box(0,-0.1+0.0*k,9.0+0.45*k, 4.6,0.36-0.12*k,0.5, 0, STONEC[1], 'adobe');
-    lantern(F, 0,14.3,0, 2.3); [-3.1,3.1].forEach(function(x){ F.lamp(x,3.4,8.6, 1.0,14); }); });
+    F.archwall('rust', 0,1.2,7.2, 0, 5.2,6.0,2.2, 3.2,4.4, BRASSC[0], {}); F.door(0,6.9, 0,1, 2.6,3.7, PLANKC[0], 1.2, {style:'double'});
+    LOCUS.stair(F, 0, 8.55+1.2*1.15, 0,-1, 1.2, 4.2, PLANKC[1]);
+    lantern(F, 0,14.3,0, 2.3); [-3.1,3.1].forEach(function(x){ F.lamp(x,4.6,8.35, 1.0,14); }); });
   A('ysc_granary','Egg granaries on legs',['farm','civic'],[0,1], 12,12,10,1, function(F){
     [[-2.8,-2.8],[2.8,-2.8],[2.8,2.8],[-2.8,2.8]].forEach(function(p,i){ for(var k=0;k<6;k++){ var a=T2*k/6; F.cyl(p[0]+2.0*Math.cos(a),-0.4,p[1]+2.0*Math.sin(a), 0.2,1.8, 0, k%2?mud(F):RUSTC[0], k%2?'adobe':'rust'); }
       F.cyl(p[0],1.35,p[1], 2.5,0.25, 0, STEELDC[0], 'rust'); shell(F, p[0],1.55,p[1], egg(2.3), 6.6, 7,12,{rib:3}); F.cyl(p[0],8.0,p[1], 0.5,0.35, 0, BRASSC[0], 'rust'); LOCUS.ladder(F, p[0],0,p[1]+(p[1]>0?2.6:-2.6), 0,p[1]>0?1:-1, 3.4, TIMBERC[1]); }); });

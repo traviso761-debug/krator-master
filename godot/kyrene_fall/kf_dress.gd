@@ -7,6 +7,7 @@ const CLOTH := [Color(0.30, 0.17, 0.06), Color(0.22, 0.055, 0.035), Color(0.075,
 const CELL := 60.0                          # goods and carts are batched by this square, and drawn within SEEN of its middle
 const SEEN := 170.0
 
+var lamps: Array[OmniLight3D] = []
 var h: Node3D                               # kf_sites
 var town: RefCounted                        # kf_darling
 var sh: RefCounted
@@ -174,6 +175,29 @@ func _flush() -> void:
 		h._piece.add_child(o)
 
 
+## the light a lamp throws, off by day; no shadows, and gone past the reach at which its drum is a spark
+func _lamp(c: Vector3) -> void:
+	var o := OmniLight3D.new()
+	o.position = c - Vector3(0, 0.2, 0)
+	o.light_color = Color(1.0, 0.72, 0.38)
+	o.omni_range = 17.0
+	o.omni_attenuation = 1.2
+	o.light_specular = 0.1
+	o.distance_fade_enabled = true
+	o.distance_fade_begin = 170.0
+	o.distance_fade_length = 60.0
+	o.visible = false
+	lamps.append(o)
+	h._piece.add_child(o)
+
+
+## how dark it is, 0 to 1: the lamps are lit as it falls
+func dark(k: float) -> void:
+	for o in lamps:
+		o.visible = k > 0.02
+		o.light_energy = 3.2 * k
+
+
 ## a lamp post of cut pipe with an arm over the street
 func _post(p: Dictionary, glow: SurfaceTool) -> void:
 	var o := _at(p).origin
@@ -192,6 +216,7 @@ func _post(p: Dictionary, glow: SurfaceTool) -> void:
 					arm = Vector3(w.x, 0, w.y)
 	sh.beam(top - Vector3(0, 0.5, 0), top - Vector3(0, 0.35, 0) + arm * 1.3, 0.09)
 	var c := top - Vector3(0, 0.85, 0) + arm * 1.2
+	_lamp(c)
 	sh.beam(c + Vector3(0, 0.22, 0), c + Vector3(0, 0.5, 0), 0.05)
 	sh.beam(c + Vector3(0, 0.17, 0), c + Vector3(0, 0.23, 0), 0.42)
 	for i in 6:                                                                 # the lamp: a six-sided drum

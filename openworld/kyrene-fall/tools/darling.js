@@ -161,15 +161,18 @@ function plan() {
 const HOME = p => p.use === 'home' || p.use === 'shop';
 function clashes(P) { const out = [], ix = KSPACE.create({ cell: 24 }); for (const p of P.pieces) { ix.some(p.s, p.c, Math.hypot(p.w, p.d) / 2, q => { if (p.use !== 'wall' || q.use !== 'wall') { if (!(['wall', 'gate'].includes(p.use) && ['wall', 'gate'].includes(q.use)) && overlap(p, q, 0)) out.push([p.id, q.id]); } return false; }); ix.insert(p, p.s, p.c, Math.hypot(p.w, p.d) / 2); } return out; }
 function inWreck(P) { return P.pieces.filter(p => !['wall', 'gate'].includes(p.use) && p.step == null && rim(p).some(q => { const t = tubeOf(q[0], q[1]), e = capOf(q[0], q[1]); const sh = Math.abs(t[1]); return (t[0] > TUBE.from && t[0] < TUBE.to && Math.abs(t[0]) > TUBE.gate && sh > 28.5 && sh < TUBE.r + 1) || (e[1] > -0.5 && Math.abs(e[0]) < 350); })).map(p => p.id); }
-/* on foot from the road outside the gate, a metre at a time: the doors nobody can reach */
-function unreached(P, start) { const x0 = -640, z0 = -460, nx = 760, nz = 1160, B = new Uint8Array(nx * nz); start = start || tubeAt(0, -90);
+/* the town's ground a metre at a time: B is 1 where something stands within `m` metres */
+function grid(P, m0) { const x0 = -640, z0 = -460, nx = 760, nz = 1160, B = new Uint8Array(nx * nz);
   for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) { const q = [x0 + i, z0 + j], t = tubeOf(q[0], q[1]), e = capOf(q[0], q[1]), sh = Math.abs(t[1]);
     if ((t[0] > TUBE.from && t[0] < TUBE.to && Math.abs(t[0]) > TUBE.gate - 4 && sh > 27.5 && sh < 34.5) || (e[1] > 0 && Math.abs(e[0]) < 360)) B[i * nz + j] = 1; }
   const box = (p, m) => { const C = corners(p, m), a = C.map(q => q[0]), b = C.map(q => q[1]); for (let i = Math.max(0, Math.floor(Math.min(...a) - x0)); i <= Math.min(nx - 1, Math.max(...a) - x0); i++) for (let j = Math.max(0, Math.floor(Math.min(...b) - z0)); j <= Math.min(nz - 1, Math.max(...b) - z0); j++) {
     const s = x0 + i - p.s, c = z0 + j - p.c; if (Math.abs(s * p.fc - c * p.fs) <= p.w / 2 + m && Math.abs(s * p.fs + c * p.fc) <= p.d / 2 + m && !(p.use === 'gate' && Math.abs(s * p.fc - c * p.fs) < 2)) B[i * nz + j] = 1; } };
-  P.pieces.concat(P.sheds).forEach(p => { if (p.step == null) box(p, 0.2); });
-  for (const k of ['stalls', 'goods', 'carts', 'posts']) (P[k] || []).forEach(p => { if (p.step == null) box(p, 0.2); });
+  P.pieces.concat(P.sheds).forEach(p => { if (p.step == null) box(p, m0); });
+  for (const k of ['stalls', 'goods', 'carts', 'posts']) (P[k] || []).forEach(p => { if (p.step == null) box(p, m0); });
   P.fences.forEach(e => { const l = Math.hypot(e.b[0] - e.a[0], e.b[1] - e.a[1]); box({ s: (e.a[0] + e.b[0]) / 2, c: (e.a[1] + e.b[1]) / 2, w: l, d: 0.4, fc: (e.b[0] - e.a[0]) / l, fs: -(e.b[1] - e.a[1]) / l }, 0.3); }); P.heaps.forEach(p => box({ s: p.s, c: p.c, w: 2 * p.r, d: 2 * p.r, fs: 1, fc: 0 }, 0));
+  return { x0, z0, nx, nz, B }; }
+/* on foot from the road outside the gate: the doors nobody can reach */
+function unreached(P, start) { const { x0, z0, nx, nz, B } = grid(P, 0.2); start = start || tubeAt(0, -90);
   const S = new Uint8Array(nx * nz), Q = [Math.round(start[0] - x0) * nz + Math.round(start[1] - z0)]; S[Q[0]] = 1; for (let n = 0; n < Q.length; n++) { const a = Q[n], i = Math.floor(a / nz), j = a % nz; for (const [x, y] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const m = i + x, k = j + y; if (m < 0 || k < 0 || m >= nx || k >= nz) continue; const b = m * nz + k; if (!S[b] && !B[b]) { S[b] = 1; Q.push(b); } } }
   return P.pieces.filter(p => !['wall', 'gate'].includes(p.use) && p.step == null).filter(p => { const d = door(p), i = Math.round(d[0] - x0), j = Math.round(d[1] - z0); for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) if (S[(i + a) * nz + j + b]) return false; return true; }).map(p => p.id); }
 const offPlate = (P, cells) => { const W = new Set(cells.map(q => q.join())); return P.pieces.filter(p => p.step != null).filter(p => { const m = p.id.match(/step-(\d+)-(\d+)/); return ![-1, 0, 1].every(d => W.has([+m[1], +m[2] + d].join())); }).map(p => p.id); };
@@ -187,7 +190,7 @@ function build() {
   return { P, dropped: dead.size };
 }
 
-module.exports = { build, offPlate, STEPS, plan, clashes, inWreck, unreached, people, HOME, tubeAt, capAt, OUT };
+module.exports = { build, offPlate, STEPS, plan, clashes, inWreck, unreached, grid, door, people, HOME, tubeAt, capAt, OUT, load, SEED };
 if (require.main === module) {
   const { P, dropped } = build(), by = {}; P.pieces.forEach(p => { by[p.use] = (by[p.use] || 0) + 1; });
   fs.writeFileSync(OUT, JSON.stringify(P) + '\n');
