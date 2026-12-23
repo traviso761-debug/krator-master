@@ -39,7 +39,7 @@ vec3 cl_lids(vec3 p, vec3 c, float r, float shut, float gaze, bool lash) {
 // a slope in the surface (metres of height a metre, along the screen's x and y pixel steps) as a bent normal: Mikkelsen 2010
 vec3 cl_bend(vec3 n, vec3 px, vec3 py, vec2 dh) {
 	vec3 r1 = cross(py, n), r2 = cross(n, px); float d = dot(px, r1);
-	return normalize(abs(d) * n - sign(d) * (dh.x * r1 + dh.y * r2));
+	vec3 b = abs(d) * n - sign(d) * (dh.x * r1 + dh.y * r2); return dot(b, b) > 1e-24 ? normalize(b) : n;
 }
 // metres to the outline of a rounded shape, from how fast the surface turns away
 float cl_outline(float nv, float metres_a_pixel) { return nv / max(length(vec2(dFdx(nv), dFdy(nv))), 1e-4) * metres_a_pixel; }

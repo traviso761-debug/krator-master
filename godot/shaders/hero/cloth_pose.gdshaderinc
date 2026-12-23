@@ -38,7 +38,7 @@ void between(uint i) {
 	uvec2 e = edge_[i]; vec4 pa = imageLoad(posed, at(e.x)), pb = imageLoad(posed, at(e.y)), qa = imageLoad(posed, at(e.x) + ivec2(0, 1)), qb = imageLoad(posed, at(e.y) + ivec2(0, 1));
 	vec3 na = unpack(qa.xy), nb = unpack(qb.xy), d = pb.xyz - pa.xyz; float l = length(d) + 1e-9;
 	vec3 lift = (dot(d, nb) * nb - dot(d, na) * na) * 0.125; lift *= min(1.0, 0.16 * l / (length(lift) + 1e-9));
-	vec3 s = na + nb; vec3 n = normalize(normalize(s - 2.0 * dot(d, s) / (l * l) * d) * 0.5 + s * 0.25);
+	vec3 n = normalize(na + nb);                    // not the curve's own normal: that turns the ends' small errors round, and a low sun shows them as a grid the size of the mesh
 	uint o = points + i; imageStore(posed, at(o), vec4((pa.xyz + pb.xyz) * 0.5 + lift, (pa.w + pb.w) * 0.5)); imageStore(posed, at(o) + ivec2(0, 1), vec4(pack(n), (qa.zw + qb.zw) * 0.5));
 }
 

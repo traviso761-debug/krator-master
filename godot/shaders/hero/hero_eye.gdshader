@@ -30,7 +30,7 @@ void fragment() {
 	ir *= 0.75 + 0.5 * smoothstep(0.2, 0.8, fib); ir *= 1.0 - 0.80 * smoothstep(0.76, 0.98, ri); ir *= smoothstep(pup - 0.02, pup + 0.05, ri);
 	// the white: never white. Yellower and redder toward the corners, a few veins
 	float side = smoothstep(0.35, 1.1, ang) * abs(d.x); float ve = smoothstep(0.60, 0.72, 1.0 - abs(hl_fbm(vec2(atan(d.y, abs(d.x)) * 7.0, ang * 3.0) + seed * 9.0, 4) - 0.5) * 6.0) * smoothstep(0.55, 1.1, ang);
-	vec3 wh = mix(vec3(0.37, 0.335, 0.305), vec3(0.34, 0.21, 0.18), side * 0.8); wh = mix(wh, vec3(0.38, 0.13, 0.10), ve * 0.45);
+	vec3 wh = mix(vec3(0.305, 0.275, 0.250), vec3(0.28, 0.17, 0.145), side * 0.8); wh = mix(wh, vec3(0.32, 0.11, 0.085), ve * 0.45);
 	float in_ = smoothstep(R + 0.035, R - 0.02, ang); vec3 c = mix(wh, ir, in_);
 	float open = clamp(v_open * 1.15, 0.0, 1.0); open = open * open * (3.0 - 2.0 * open); c *= mix(vec3(0.42, 0.26, 0.22), vec3(1.0), smoothstep(0.05, 0.55, open));
 	vec3 wn = normalize((INV_VIEW_MATRIX * vec4(n0, 0.0)).xyz); vec3 rf = reflect(normalize(v_w - CAMERA_POSITION_WORLD), wn);

@@ -21,7 +21,7 @@ const LEATHER := preload("res://shaders/hero/hero_leather.gdshader")
 
 # what each garment is made of (colours sRGB)
 const STUFF := {
-	"braccae": {"kind": 1, "weave": "wool", "weave_m": 0.15, "weave_k": 0.45, "dye": Color("4f5964"), "faded": Color("7b858f"), "sheen": Vector3(0.010, 0.011, 0.013), "sheen_r": 0.40, "wrap": 0.09, "thin": 0.0, "wave": 0.042, "wave_k": 0.20, "gate": Vector2(0.07, 0.36), "dusty": 0.75},
+	"braccae": {"kind": 1, "weave": "wool", "weave_m": 0.15, "weave_k": 0.45, "dye": Color("5c6670"), "faded": Color("87909a"), "sheen": Vector3(0.010, 0.011, 0.013), "sheen_r": 0.40, "wrap": 0.09, "thin": 0.0, "wave": 0.042, "wave_k": 0.20, "gate": Vector2(0.07, 0.36), "dusty": 0.75},
 	"tunica": {"kind": 0, "weave": "wool", "weave_m": 0.14, "weave_k": 0.42, "dye": Color("4a685f"), "faded": Color("7a958a"), "sheen": Vector3(0.015, 0.018, 0.016), "sheen_r": 0.42, "wrap": 0.12, "thin": 0.045, "thin_col": Vector3(0.75, 1.0, 0.55), "wave": 0.040, "wave_k": 0.13, "gate": Vector2(0.20, 0.60), "dusty": 0.45},
 	"focale": {"kind": 2, "weave": "felt", "weave_m": 0.16, "weave_k": 0.45, "dye": Color("b5541c"), "faded": Color("cd8447"), "sheen": Vector3(0.026, 0.017, 0.010), "sheen_r": 0.45, "wrap": 0.16, "thin": 0.07, "thin_col": Vector3(1.0, 0.36, 0.08), "wave": 0.028, "wave_k": 0.13, "dusty": 0.0},
 	"lacinia": {"kind": 3, "weave": "felt", "weave_m": 0.16, "weave_k": 0.45, "dye": Color("b5541c"), "faded": Color("cd8447"), "sheen": Vector3(0.026, 0.017, 0.010), "sheen_r": 0.45, "wrap": 0.16, "thin": 0.08, "thin_col": Vector3(1.0, 0.36, 0.08), "wave": 0.028, "wave_k": 0.12, "dusty": 0.0},

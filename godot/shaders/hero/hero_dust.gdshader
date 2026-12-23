@@ -4,7 +4,7 @@ shader_type spatial;
 render_mode world_vertex_coords, blend_mix, depth_draw_never, cull_disabled, specular_disabled, fog_disabled;
 #include "res://shaders/hero/char_light.gdshaderinc"
 
-uniform vec3 earth : source_color = vec3(0.70, 0.57, 0.42);
+uniform vec3 earth : source_color = vec3(0.67, 0.60, 0.51);
 
 varying flat vec4 v_i; varying vec2 v_q; varying float v_h; varying flat float v_size;
 
@@ -17,8 +17,8 @@ void vertex() {
 
 void fragment() {
 	float d = dot(v_q, v_q), age = v_i.x; vec3 p = vec3(v_q * 1.1 + v_i.y * 31.0, age * 1.2 + v_i.y * 13.0);
-	float n = cl_noise3(p * 1.9) * 0.62 + cl_noise3(p * 4.7) * 0.38, body = max(1.0 - d, 0.0);
-	float thick = body * body * smoothstep(0.20, 0.75, n + 0.25 * body);
+	float n = cl_noise3(p * 2.1) * 0.55 + cl_noise3(p * 5.3) * 0.30 + cl_noise3(p * 11.0) * 0.15, body = max(1.0 - d, 0.0);
+	float thick = body * smoothstep(0.34, 0.80, n + 0.22 * body);
 	ALBEDO = earth; ROUGHNESS = 1.0;
 	ALPHA = clamp(v_i.z * thick * smoothstep(0.0, 0.06, age) * pow(1.0 - age, 1.4) * smoothstep(0.0, 0.55 * v_size + 0.02, v_h) * 1.8, 0.0, 0.8);
 	IRRADIANCE = vec4(hl_shade(vec3(0.0, 1.0, 0.0), 0.75, 0.35), 1.0);

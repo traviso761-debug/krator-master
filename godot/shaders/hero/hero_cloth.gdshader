@@ -119,8 +119,8 @@ void fragment() {
 		}
 	}
 	// the edge itself is a fold two layers thick, not the end of a sheet
-	h -= 0.0016 * exp(-edge / 0.0018);
-	dh += vec2(dFdx(h), dFdy(h)) * smoothstep(0.0045, 0.0012, mpp);
+	h -= 0.0016 * exp(-max(edge, 0.0) / 0.0018);             // at an outline the point shaded can lie just off the cloth: never let it run away
+	dh += clamp(vec2(dFdx(h), dFdy(h)), -mpp, mpp) * smoothstep(0.0045, 0.0012, mpp);
 	vec3 n = cl_bend(n0, px, py, dh);
 	// ---- dust, from the ground up
 	float low = smoothstep(0.95, 0.30, v_y) * dusty; float du = clamp(low * (0.35 + 1.1 * hl_fbm(UV * 16.0 + 3.0, 3)) * (0.7 + 0.6 * thread * 0.5), 0.0, 0.8); c = mix(c, dust * (0.7 + 0.3 * thread * 0.5), du * 0.55);
