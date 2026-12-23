@@ -245,8 +245,13 @@ ground" is metres in the drawn frame. Stations are built by this session; every 
 - `rim_for_station` falls back for ice, icecut, fowlers and ledge in `rr_station_look.gd` (the page's own behaviour).
 - `biomes/firebliss/PLAN.md` names patera stations its built set does not have: the built set is what runs.
 - The licensed rock packs and the kit packs are not in a fresh worktree; the rocks in the shots are the west's own scatter.
-- **Seen once, cause not found**: `atmos.gd:196` `wind_now` "Invalid access to property or key 'base'", called from
-  `weather_volumes.gd:327`, in one of the west test's runs. Neither file is changed on this branch.
+- **Opal Valley's serac mesh is read with its page's presets on** (`xa_opal_sites.gd` `_station_item`): on the main thread, and the
+  wind and clock it sets are the defaults, so nothing shows. `KratorWorld.build(wj, false)` would be right.
+- **`SCRIPT ERROR: Cannot call method 'get_width' on a null value`** in every run of a checkout whose textures are LFS pointers.
+- **The west's stations are all built at load**: they do not use the deferred build (`xa_site_gate.gd` `register_deferred`) that
+  came to `claude/merge-1205` after this branch was cut.
+- The `wind_now` error on a missing `base`, seen once, fits the cause of the crash in section 6 (the wind replaced
+  while it was read) and has not been seen since the fix.
 
 ### Kept for the record
 
@@ -284,3 +289,24 @@ the Atmos autoload's weather, wind and clock while the main thread read them (si
 headless on the old code). `KratorWorld.build(path, false)` now keeps a page read for its parts off the autoload, and presets
 loaded on any worker are applied on the main thread (`krator/atmos.gd`, as on `claude/merge-1205`). Four loads with the build
 cache off ran clean; `tests/atmos/atmos_library_read_test.gd` repeats the race.
+
+## 7. Merging this branch
+
+A trial merge with `claude/merge-1205` (2026-12-23, `git merge-tree`; nothing written, nothing run) conflicts in three files. Keep both sides in each:
+
+| File | What meets |
+|---|---|
+| `godot/xanadu/xa_flora.gd` | two `preload` constants on one line's place: `XaWest` and `RockAO` |
+| `godot/xanadu_open.gd` | the west sites' `place` block and the deferred stations' block: both, the west's first |
+| `godot/esper/es_ground.gdshader` | the west's ground block (`west_glow` ...) and the lakes' beds (`bed_silt`): two separate blocks. The conflict ends inside both, and they share the closing braces after it: give each its own |
+
+Then, in the merged checkout:
+
+1. `python openworld/xanadu-sphere/tools/bake_se_expansion.py --index-only` (writes the lake ids by water and merges), then
+   `bake_west_expansion.py` with no arguments (bakes the 16 tiles not on disk and merges), then `--check` on it. `--merge`
+   alone is enough only where `godot/data/xanadu-drawn-west/` (347 MB with its work files, git-ignored) has been copied in. The exe folder needs the
+   merged `xanadu-drawn` too.
+2. `godot --headless --path godot --import`, then the tests of section 6 with `xanadu_open_test`, `xanadu_rivers_test`, `xanadu_flora_test` and `xanadu_opal_test`: the river grading there runs on the west's rivers too (`gxw.river.`), and has not been run on them.
+3. One windowed load, since the shader does not compile headless, and the shots of section 6.
+
+The crash fix (d61fd01fee) and the air test (f07de8f9f7) are already on `claude/merge-1205` as f48b5a6e91 and f782ff9d90.
