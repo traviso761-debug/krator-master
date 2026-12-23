@@ -25,6 +25,7 @@ enum Stance {
 	EVASIVE,
 }
 
+const KCharStride := preload("res://krator/character/kchar_stride.gd")
 const INPUT_BUFFER_SEC := 0.15
 const PARRY_WINDOW_MIN_SEC := 0.08
 const PARRY_WINDOW_MAX_SEC := 0.22
@@ -48,6 +49,9 @@ var target_brain: KCombatBrain = null
 var figure: KCharFigure = null
 var yaw_from_blast := 0.0                     # the way it faces while a blast throws it (KCombatDirector.explode)
 var drive_figure := true                      # it advances the figure's clip each tick; off, whoever else poses the figure does
+var legs: KCharStride = null                  # the figure's walk or run by the speed its body goes at, so that its feet hold the ground
+var legs_rate := 0.0                          # how fast that clip goes, while the body is on its legs (its host says, each frame: kparty_combat.gd _pose); 0, it stands
+var legs_dt := 0.0                            # ... and how long the body has gone since its legs were last moved on, seconds
 var anim_player: AnimationPlayer = null
 var actor_3d: Node3D = null
 var hitboxes: Array[KCombatHitbox] = []
@@ -105,6 +109,7 @@ func bind_figure(p_figure: KCharFigure, create_boxes: bool = false) -> void:
 	if figure != null:
 		actor_3d = figure
 		anim_player = figure.player
+		legs = KCharStride.new(figure)
 		# Disable automatic KCharFigure._process so KCombatBrain controls local hitstop & RTWP pause cleanly
 		figure.set_process(false)
 		figure.looping = resolve_clip(idle_clip)
@@ -622,8 +627,16 @@ func tick(dt: float) -> void:
 					_return_to_idle_or_buffer()
 
 	if figure != null and drive_figure:
-		var anim_scale := stance_cadence_mult() if state in [State.WINDUP, State.ACTIVE, State.RECOVERY] else 1.0
-		figure._process(eff_dt * anim_scale)
+		if legs_rate > 0.0 and (state == State.IDLE or state == State.APPROACH):
+			# (on its legs its clip goes on for as long as its body has gone, and once for that, whatever its own clock does and
+			# however often it is ticked: in a running game that is twice a frame, by combat.step and the director's own _process)
+			if legs_dt > 0.0:
+				legs.step(legs_dt, legs_rate)
+				legs_dt = 0.0
+		else:
+			# (a blow, a guard, a fall: on its own clock, the one the blow is timed by)
+			var anim_scale := stance_cadence_mult() if state in [State.WINDUP, State.ACTIVE, State.RECOVERY] else 1.0
+			figure._process(eff_dt * anim_scale)
 
 
 func _return_to_idle_or_buffer() -> void:

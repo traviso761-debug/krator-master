@@ -2877,21 +2877,29 @@ func _pose(m: Node3D, vel: Vector3, _dt: float) -> bool:
 		if fa != null:
 			fa._process(clampf(_dt, 0.0, 0.05))
 		return true
-	if f.is_empty() or not _in_fight(f):
+	if f.is_empty():
+		return false
+	var br := f["brain"] as KCombatBrain
+	br.legs_rate = 0.0                            # (its legs are given a pace below, if it is on them, and for this frame only)
+	if not _in_fight(f):
 		return false
 	var ai := f["ai"] as KCombatAI
 	if ai.out:
 		return true
-	var br := f["brain"] as KCombatBrain
 	var fig := m.get("fig") as KCharFigure
 	if br.state == KCombatBrain.State.IDLE or br.state == KCombatBrain.State.APPROACH:
 		var want := br.resolve_clip(br.idle_clip)
 		if m.get("mount") != null and fig.player.has_animation("sit"):
 			want = "sit"                              # (in the saddle: the beast goes; her strikes play from the waist up)
 		elif bool(m.get("moving")):
-			want = "run" if vel.length() > 3.2 and fig.player.has_animation("run") else "walk"
+			# (the clip by the speed it goes at, and how fast it plays, so that the foot on the ground stays put. The brain has
+			# the figure's clock: it takes this pace while it stands or closes in, never for a blow)
+			var gait := br.legs.pace(vel.length())
+			want = gait[0]
+			br.legs_rate = gait[1]
+			br.legs_dt = _dt
 		if fig.player.has_animation(want) and fig._clip != want:
-			fig.play(want)
+			br.legs.change(want)
 	return true
 
 

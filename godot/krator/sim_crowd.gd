@@ -1297,7 +1297,14 @@ static func create_cached_figure(body_id: String) -> KCharFigure:
 	fig.size = float(fig.kit.get("scale", 1.0))
 	fig.cadence = 1.0 / sqrt(fig.size)
 	fig.skeleton.scale = Vector3.ONE * fig.size
-	fig.player.add_animation_library("", tpl["anim_lib"])
+	var clips := tpl["anim_lib"] as AnimationLibrary
+	if not tpl.has("mended"):
+		# (once for the body: what KCharFigure mends in a full figure's run. As it was, a guard's or a raider's stood still a 30th
+		# of a second in every stride, and the foot slid that long)
+		tpl["mended"] = true
+		for nm: String in clips.get_animation_list():
+			fig._low_heel(nm, fig._cut_hold(nm, clips.get_animation(nm)))
+	fig.player.add_animation_library("", clips)
 	fig.morph = (tpl["morph0"] as Dictionary).duplicate(true)
 	fig._low_setup()
 	fig.props = tpl["props"]

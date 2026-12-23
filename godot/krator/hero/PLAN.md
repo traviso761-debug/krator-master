@@ -61,6 +61,21 @@ The run, now what a walker is mostly seen in, threw its heels up to its own seat
 of any long coat: the shin now comes to level and no further, as the captured runner's does (`_low_heel` in `kchar_figure.gd`; for everyone
 who runs, and nothing of the leg that bears is changed).
 
+A fighter's feet hold too, on a `KFightBody` with no fight on and in one (2026-12-23; the same test): 0.4 to 1.7 cm a step, where in a
+running game a run slid 50 to 68, a walk 25 to 44 and a guarded advance 10 to 24. In a fight the brain has the figure's clock, so
+`kparty_combat.gd` `_pose` gives it the pace (`legs_rate`) and how long the body has gone (`legs_dt`), and it takes them only while it
+stands or closes in: every blow lands on the frame it did. Two things still slide, for the player and the party as well: the quarter second
+in which a gait fades in or a run drops to a walk, the foot going with the body, which in a fight is about half the time on the legs; and a
+step to the side or back, 3 % of it, nearly all while the body turns about. No clip is right for those: `walk_back` (some 1.5 m/s by the
+man's foot) is there and not used, and `fight_step_l` and `fight_step_r` go as far ahead as they go aside. Missing are loops that walk and
+run straight to the left and to the right, and a run backwards. One walked by hand in first person faces where it looks and needs them most.
+
+Found on the way and left alone, being the owner's to decide: in a running game every brain in a fight is ticked twice a frame, by
+`combat.step` and by its director's own `_process`. `kparty_combat.gd` `setup` switches that off before the director is in the tree, and
+Godot switches a script's `_process` on again when its node gets ready. So a blow lands in about half the time that its clip and the headless
+tests say, and its fighter's stamina, bleeding and statuses run twice as fast. Switched off after `add_child` it would go as the tests do,
+and every blow would take twice as long as it does in the game today.
+
 What the captured motion still adds: feet that hold to under half a centimetre and lie on the ground as it slopes, gaits blended with the
 speed and not switched, a lean into turns and stops, and heels that come down. (The walk clip carries each bearing heel 8 to 9 cm up, on
 the man and the woman alike: a tiptoe. Worth a repair of its own, whatever becomes of this step.)

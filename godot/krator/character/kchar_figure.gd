@@ -270,7 +270,8 @@ func _retarget(a: Animation) -> Animation:
 
 
 # a loop whose last frame only repeats the one before (the run's) stands still that long in every stride, its feet sliding: it
-# ends there instead. Only for the clips that go somewhere
+# ends there instead. Only for the clips that go somewhere. (The crowd's light figures load their clips by themselves, and owe
+# them this and _low_heel too: sim_crowd.gd create_cached_figure)
 func _cut_hold(nm: String, a: Animation) -> Animation:
 	var goes := false
 	for c: Dictionary in skel.get("clips", []):

@@ -10,6 +10,7 @@ extends RefCounted
 ##   var p := legs.pace(metres_a_second)           # [clip, rate]
 ##   if fig._clip != p[0]: legs.change(p[0])       # in place of fig.play: the same foot goes on being the one that bears
 ##   legs.step(dt, p[1])                           # in place of fig._process
+## Where something else has the figure's clock, that takes the rate and the time gone (a fighter's brain: kcombat_brain.gd legs_rate, legs_dt).
 
 const WALK_TO := 2.9            # m/s on legs a metre long, and with the root of their length on others: a walk up to here, then a run
 const KEEP := 0.9               # and a walk again under this much of it, so a speed near the line does not flicker between the two
@@ -31,6 +32,8 @@ func _init(figure: KCharFigure) -> void:
 
 ## the clip for legs that go at `speed` over the ground, metres a second, and how fast it plays: [clip, rate]
 func pace(speed: float) -> Array:
+	if speed <= 0.0 and fig._clip in ["walk", "run"]:
+		return [fig._clip, SLOWEST]            # (at a corner of its way a body ends a leg on a part of a step, and says no speed: its gait goes on)
 	_fit()
 	var line := WALK_TO * sqrt(_leg) * (KEEP if fig._clip == "run" else 1.0)
 	var clip := "run" if speed > line and fig.player.has_animation("run") else "walk"
