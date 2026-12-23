@@ -56,12 +56,13 @@ static func quilt(k: Kit, key: String, w: float, h: float, nx: int, ny: int, d :
 	if k.has_part(nm):
 		return nm
 	var p := k.part(nm, 0.0)
+	k.shadeless(nm)
 	var rows: Array = []
-	for j in ny * 5 + 1:
+	for j in ny * 4 + 1:
 		var row := PackedVector3Array()
-		var v := j / 5.0
-		for i in nx * 5 + 1:
-			var u := i / 5.0
+		var v := j / 4.0
+		for i in nx * 4 + 1:
+			var u := i / 4.0
 			var a := absf(sin(PI * 0.5 * (u + v))) * absf(sin(PI * 0.5 * (u - v)))
 			var edge := minf(minf(u, nx - u), minf(v, ny - v))
 			row.append(Vector3(-w * 0.5 + w * u / nx, h * v / ny, d * pow(maxf(a, 0.0), 0.45) * clampf(edge * 2.0, 0.0, 1.0)))
@@ -70,7 +71,11 @@ static func quilt(k: Kit, key: String, w: float, h: float, nx: int, ny: int, d :
 	for j in range(1, ny):
 		for i in range(1, nx):
 			if (i + j) % 2 == 0:
-				p.ball("brass", Vector3(-w * 0.5 + w * i / nx, h * j / ny, 0.006), 0.010, 6)
+				var o := Vector3(-w * 0.5 + w * i / nx, h * j / ny, 0.004)
+				for q in 6:      # (a stud of six faces: there are two thousand of them)
+					var a := TAU * q / 6.0
+					var b := TAU * (q + 1) / 6.0
+					p.face("brass", PackedVector3Array([o + Vector3(cos(a), sin(a), 0) * 0.010, o + Vector3(cos(b), sin(b), 0) * 0.010, o + Vector3(0, 0, 0.009)]), Vector3(cos((a + b) * 0.5), sin((a + b) * 0.5), 1.0).normalized())
 	for s: float in [-1.0, 1.0]:
 		p.bx("brzb", s * w * 0.5 - 0.014, 0.0, 0.0, s * w * 0.5 + 0.014, h, 0.035, 0.004, "n")
 	p.bx("brzb", -w * 0.5, h - 0.014, 0.0, w * 0.5, h + 0.014, 0.035, 0.004, "n")
@@ -83,6 +88,7 @@ static func capsule(k: Kit) -> String:
 	if k.has_part("capsule"):
 		return "capsule"
 	var p := k.part("capsule", 30.0)
+	k.shadeless("capsule")
 	p.push(Transform3D(Basis(Vector3(0, 0, 1), PI * 0.5), Vector3.ZERO))
 	p.lathe("brass", PackedVector2Array([Vector2(0.029, -0.105), Vector2(0.029, -0.03)]), 8)
 	p.lathe("parch", PackedVector2Array([Vector2(0.0295, -0.03), Vector2(0.0295, 0.03)]), 8)
@@ -98,6 +104,7 @@ static func leaf(k: Kit) -> String:
 	if k.has_part("letter"):
 		return "letter"
 	var p := k.part("letter", 30.0)
+	k.shadeless("letter")
 	var rows: Array = []
 	for j in 5:
 		var row := PackedVector3Array()

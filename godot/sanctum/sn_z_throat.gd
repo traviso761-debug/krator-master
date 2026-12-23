@@ -253,7 +253,8 @@ static func _robing(k: Kit, z: Node3D) -> void:
 	k.push(t)
 	k.tube("brass", PackedVector3Array([Vector3(15.2, 4.02, -1.0), Vector3(18.2, 4.02, -1.0)]), 0.025, 6)
 	k.pop()
-	# the wall of masks: three sides of the shaft, a bronze grid, a mask in every square but the ones that are out
+	# the wall of masks, on two sides of the shaft: green velvet in a bronze frame, thin brass rods, the same white face a hundred times over,
+	# and here and there the peg of one that is out. (The Heirs' antechamber has the same wall, with a different face on every peg.)
 	var host: Node = z.get("host")
 	var n := 0
 	var ai := int(ceilf(rad_to_deg(a1 - deg_to_rad(9.0)) / 15.0)) - 1
@@ -262,20 +263,26 @@ static func _robing(k: Kit, z: Node3D) -> void:
 		var a := deg_to_rad(15.0 * (ai - q))
 		var fr := Kit.facing_in(a, y, AP)
 		k.push(fr)
-		k.bx("brzb", -2.05, 0.75, 0.05, 2.05, 3.35, 0.12, 0.02, "n")
-		for x in 7:
-			k.bx("brz", -2.07 + 0.68 * x, 0.72, 0.05, -2.01 + 0.68 * x, 3.38, 0.22, 0.01, "n")
+		k.bx("brz", -2.16, 0.70, 0.0, 2.16, 3.42, 0.07, 0.02, "n")
+		k.bx("velv", -2.08, 0.78, 0.07, 2.08, 3.36, 0.085, 0.0, "n")
+		for x in 10:
+			k.bx("brass", -2.07 + 0.46 * x - 0.009, 0.78, 0.085, -2.07 + 0.46 * x + 0.009, 3.36, 0.115, 0.0, "ntb")
+		for r in 7:
+			k.bx("brass", -2.08, 0.78 + 0.43 * r - 0.009, 0.085, 2.08, 0.78 + 0.43 * r + 0.009, 0.125, 0.0, "nwe")
+		k.prism("brz", PackedVector2Array([Vector2(-2.24, 0.0), Vector2(2.24, 0.0), Vector2(2.24, 0.46), Vector2(-2.24, 0.46)]), 3.42, 3.52, {"bot": true})
+		k.bx("brz", -2.30, 3.52, 0.0, 2.30, 3.60, 0.54, 0.02, "n")
+		k.bx("g.warm", -2.0, 3.408, 0.30, 2.0, 3.42, 0.40, 0.0, "t")
+		k.bx("brz", -2.24, 0.58, 0.0, 2.24, 0.70, 0.30, 0.02, "n")
 		for r in 6:
-			k.bx("brz", -2.07, 0.72 + 0.52 * r, 0.05, 2.07, 0.77 + 0.52 * r, 0.24, 0.01, "n")
-		k.bx("brz", -2.14, 3.36, 0.0, 2.14, 3.52, 0.42, 0.02, "n")
-		k.bx("g.warm", -2.0, 3.345, 0.30, 2.0, 3.36, 0.38, 0.0, "t")
-		for r in 5:
-			for x in 6:
+			for x in 9:
 				n += 1
-				if (n * 7) % 11 == 0:
+				var c := Vector3(-1.84 + 0.46 * x, 0.995 + 0.43 * r, 0.085)
+				if (n * 7) % 17 == 0:
+					k.bx("brass", c.x - 0.012, c.y - 0.012, c.z, c.x + 0.012, c.y + 0.012, c.z + 0.07)
 					continue
-				k.put(Parts.mask(k), fr * Transform3D(Basis.IDENTITY, Vector3(-1.70 + 0.68 * x, 1.02 + 0.52 * r, 0.12)))
+				k.put(Parts.mask(k), Transform3D(Basis.IDENTITY, c))      # (`put` stands in the pushed frame already)
 		k.pop()
+		z.call("area", fr * Vector3(0, 3.40, 0.62), fr.basis * Vector3(0, -1.0, -0.42), 3.9, 0.12, Color(1.0, 0.86, 0.66), 7.5, 4.6, {"fog": 0.3, "spec": 0.8, "att": 0.8, "shadow": true, "name": "MaskLight"})
 		k.put(Parts.bench(k, 2.2, "blk", "anc"), fr * Transform3D(Basis.IDENTITY, Vector3(0, 0, 1.5)))
 	# robes on a rail, the grey of those who serve
 	var fr2 := Kit.facing_in(deg_to_rad(15.0 * (ai - 2)), y, AP)

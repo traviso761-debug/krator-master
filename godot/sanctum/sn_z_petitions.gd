@@ -49,7 +49,7 @@ static func materials(mats: Object) -> void:
 		"energy": 0.8, "dark": 0.4, "thick": 0.6, "lit": 1.0, "emit": Color(0.62, 0.78, 1.0), "e": 0.3})
 
 
-const KEYS := ["f.nave", "ash", "ashd", "cream", "blk", "bas", "brz", "brzb", "brass", "g.warm", "g.lamp", "g.dim", "ony", "f.black", "dam", "blkc", "mask", "carve", "gilt", "velv", "alab", "onyx.big", "onyx.lan", "day.oc", "dark", "wood", "felt", "musl"]
+const KEYS := ["f.nave", "f.way", "cel", "cream", "ash", "ashd", "cream", "blk", "bas", "brz", "brzb", "brass", "g.warm", "g.lamp", "g.dim", "ony", "f.black", "dam", "blkc", "mask", "carve", "gilt", "velv", "alab", "onyx.big", "onyx.lan", "day.oc", "dark", "wood", "felt", "musl"]
 
 
 static func build(z: Node3D) -> void:
@@ -130,12 +130,16 @@ static func _shell(k: Kit) -> void:
 			var zc := pier_z(i) - 5.0
 			for dz: float in [-2.6, 2.6]:
 				k.put(Parts.bench(k), k.at(Vector3(s * 21.4, 0, zc + dz), PI * 0.5))
-	# where to stand: brass discs let into the floor, five files, a pace and a half apart
+	# the Heirs' white way comes in from the atrium as its two edges only, and stops at the dais: the files stand either side of it, and
+	# nobody between
+	for s: float in [-1.0, 1.0]:
+		k.flat("f.way", Plan.rect(minf(s * 0.74, s * 0.86), -51.66, maxf(s * 0.74, s * 0.86), 0.3), 0.004)
+	# where to stand: brass discs let into the floor, two files a side, a pace and a half apart (sn_sim_plan.gd stands them there)
 	var d := k.part("disc", 60.0)
 	d.lathe("brass", PackedVector2Array([Vector2(0.17, 0.0), Vector2(0.165, 0.006), Vector2(0.10, 0.006), Vector2(0.10, 0.004), Vector2(0.0, 0.004)]), 20)
-	for j in 27:
-		for i in 5:
-			k.put("disc", k.at(Vector3((i - 2) * 2.0, 0, -9.0 - 1.5 * j)))
+	for j in 26:
+		for x: float in [-3.35, -1.35, 1.35, 3.35]:
+			k.put("disc", k.at(Vector3(x, 0, -47.0 + 1.55 * j)))
 
 
 static func _screen(k: Kit) -> void:
@@ -200,8 +204,8 @@ static func _near(k: Kit, z: Node3D) -> void:
 		k.wall("cream", Vector2(s * 14.6, Z1 - 1.0), Vector2(s * 14.6, ZB), 2.6, 0.0, 5.0, [{"s": 5.2, "w": 1.5, "y": DAIS, "h": 2.7}], {"at": Vector2(s * 18, -62), "orders": 1, "od": 0.2, "os": 0.16, "sillkey": "blk"})
 		k.flat("cream", Plan.rect(s * 14.6, ZB, s * AX, Z1 - 1.0), 5.0, false)
 		k.push(Transform3D(Basis(Vector3.UP, s * PI * 0.5), Vector3(s * 17.2, 0, -64.6)))
-		k.stair("blk", 0.0, 0.0, 0.0, 2.0, 0.32, 0.42, 5)
-		k.sb("blk", -1.0, 0.0, -2.6, 1.0, DAIS, -2.13, 0.0, "b")
+		k.stair("ash", 0.0, 0.0, 0.0, 2.0, 0.32, 0.42, 5, {"nose": "brz"})
+		k.sb("ash", -1.0, 0.0, -2.6, 1.0, DAIS, -2.13, 0.0, "b")
 		k.pop()
 	# the near side: a slot of a room, as high as the screen
 	k.flat("f.black", Plan.rect(-12, ZB, 12, Z1 - 1.0), DAIS)
@@ -311,11 +315,15 @@ static func _lobbies(k: Kit) -> void:
 		k.put(Parts.sconce(k), k.at(Vector3(s * 20.3, 1.9, ZB), 0.0))
 		k.sweep("blk", PackedVector2Array([Vector2(s * AX, Z1 - 1.0), Vector2(s * AX, ZB), Vector2(s * 17.4, ZB)]), Kit.prof_skirt(0.34, 0.08), 0.0, {"at": Vector2(s * 18, -62)})
 		k.sweep("cream", PackedVector2Array([Vector2(s * AX, Z1 - 1.0), Vector2(s * AX, ZB), Vector2(s * 14.6, ZB)]), Kit.prof_steps(3, 0.14, 0.13, false), 4.6, {"at": Vector2(s * 18, -62)})
-		# the stair's cheeks, a step of stone to each step
+		# the stair's cheeks, a step of the room's own white stone to each step, under a bronze cap (in black they were a pile of boxes)
 		k.push(Transform3D(Basis(Vector3.UP, s * PI * 0.5), Vector3(s * 17.2, 0, -64.6)))
 		for e: float in [-1.0, 1.0]:
 			for i in 6:
-				k.sb("bas", minf(e * 1.0, e * 1.16), 0.0, -0.42 * (i + 1) if i < 5 else -2.6, maxf(e * 1.0, e * 1.16), 0.32 * mini(i + 1, 5) + 0.92, -0.42 * i, 0.012, "b")
+				var top := 0.32 * mini(i + 1, 5) + 0.88
+				var z1 := -0.42 * i
+				var z0 := -0.42 * (i + 1) if i < 5 else -2.6
+				k.sb("cream", minf(e * 1.0, e * 1.16), 0.0, z0, maxf(e * 1.0, e * 1.16), top, z1, 0.008, "b")
+				k.bx("brz", minf(e * 0.985, e * 1.175), top, z0 - 0.012, maxf(e * 0.985, e * 1.175), top + 0.035, z1 + 0.012, 0.006, "b")
 		k.pop()
 		k.put(Parts.pendant(k, 1.5, 0.30, "g.lamp"), k.at(Vector3(s * 20.2, 5.2, -62.2), 0.0))
 	# the store: its books, on the wall that sees no lamp from the hall
@@ -449,10 +457,12 @@ static func _stands(k: Kit, z: Node3D) -> void:
 			k.pop()
 			k.put(Parts.desk_lamp(k).replace("desk_lamp", "desk_lamp"), k.at(Vector3(s * 10.62, 1.22, zp - 0.32), -s * PI * 0.5))
 			k.sol_cyl(Vector3(s * 10.3, 0, zp), 0.5, 1.3)
-	var who := ["et_statue_pray_bronze", "et_statue_orans_gold", "et_statue_tablet_titanium", "et_statue_cross_stone", "et_statue_orans_gold"]
+	# (in the house's own stones and metals: the models' sparkle like foil from across the nave)
+	var who := [["pray_bronze", "brz"], ["orans_gold", "gilt"], ["tablet_titanium", "cel"], ["cross_stone", "cream"], ["orans_gold", "brzb"]]
 	for s: float in [-1.0, 1.0]:
 		for i in 5:
-			z.call("figure", "res://data/statues/eternian/%s.glb" % who[(i + (2 if s > 0 else 0)) % 5], Vector3(s * (AX + 0.75), 1.0, pier_z(i) - 5.0), -s * PI * 0.5, 4.3)
+			var st: Array = who[(i + (2 if s > 0 else 0)) % 5]
+			z.call("figure", "res://data/statues/eternian/et_statue_%s.glb" % st[0], Vector3(s * (AX + 0.75), 1.0, pier_z(i) - 5.0), -s * PI * 0.5, 4.3, {"body": st[1], "foot": "blk"})
 
 
 static func _light(z: Node3D) -> void:
@@ -471,7 +481,7 @@ static func _light(z: Node3D) -> void:
 	# the lobbies: a wall lamp and a table lamp each, small and warm after the hall
 	for s: float in [-1.0, 1.0]:
 		z.call("omni", Vector3(s * 20.3, 2.7, -65.3), lamp, 0.55, 6.5, {"far": 40.0, "fog": 0.5, "shadow": true})
-		z.call("omni", Vector3(s * 20.2, 2.95, -62.2), Color(1.0, 0.84, 0.60), 0.95, 7.5, {"far": 40.0, "fog": 0.4, "shadow": true, "att": 0.9})
+		z.call("omni", Vector3(s * 20.2, 2.95, -62.2), Color(1.0, 0.84, 0.60), 1.35, 8.5, {"far": 40.0, "fog": 0.4, "shadow": true, "att": 0.9})
 	z.call("omni", Vector3(20.66, 1.35, -62.95), Color(0.80, 1.0, 0.80), 0.30, 2.6, {"far": 40.0, "fog": 0.2})      # (the porters' table lamp)
 	# what the one who dresses it sees by: a lamp drawn down low over the next one
 	(z.get("k") as Kit).put(Parts.pendant(z.get("k"), 3.4, 0.26, "g.lamp"), Transform3D(Basis.IDENTITY, Vector3(-9.5, DAIS + 6.6, -61.3)))

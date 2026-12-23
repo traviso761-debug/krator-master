@@ -50,6 +50,32 @@ one's window. People are on every layer. It allows about 18 zones; show only the
 - **One day a year.** Write the sun's ray as a function of depth, `y(z)`, and cut every opening along the axis from it.
 - **Mirrors**: normal = the bisector of the ways to the sun and to the target. Compute it; it will look designed because it is.
 
+## Air, room by room
+
+The first draft gave a zone one air, and every small room in it turned to brown or white milk. What did it was not the fog's density but
+the **share of the bounce that the fog takes** (`volumetric_fog_gi_inject`, 0.6 by default): a lit small room fills its own air with light.
+
+- A room's own values lie over its zone's: `z.set_meta("airs", [{"box": AABB, "fog", "gif", "exp", "ambe"}])`. The host eases between them.
+- `gif` 0.6 in a hall with one great shaft, 0.2 in a lit room, 0.08 to 0.12 in a small one. Density 3 to 6 indoors in every case.
+- A shaft is seen by its lamp's own `fog` energy, not by the room's density. Raise the one, never the other.
+- The fog keeps 92% of itself from frame to frame. After a lift, a capsule or a camera put elsewhere, start it afresh as a running mean
+  (`sanctum.gd`, `_tick_fog`), or the new room is seen through the last one's air. This also spoils pictures taken in a batch.
+
+## The last guard of a palette
+
+A law such as "no red anywhere" cannot be kept by choosing lamps: warm light falls off through red, and AgX leaves warm darks without
+any blue. Put a colour table last (`Environment.adjustment_color_correction`, an `ImageTexture3D` made at start: `sn_grade.gd`) that turns
+the forbidden hue to the nearest allowed one and caps the saturation of darks. Choose its numbers on pictures already taken
+(`sanctum/tools/grade_preview.py`): seconds a try and no render.
+
+## Cheap and right
+
+- **An overcast sky throws no tree shadows.** One big soft panel does, badly. Let the trees cast nothing and lay a radial stain under each.
+- **A lamp that stands for an opening follows the opening**: slits of light go to 0 as the shutters open, or they read as neon.
+- **Glass is not a constant glow.** A dark inside, a bright rim, one highlight.
+- **Wet paving** gives an open court its contrast and shows every lamp twice.
+- **Snow lies where the winter sun cannot reach**: against the foot of whatever stands on the sunward side. It dates the day by itself.
+
 ## Exposure
 
 Keep it still and tune the lamps: the Sanctum is at 1.0 nearly everywhere, 0.86 on the roof and 1.1 in the darkest rooms, though its

@@ -44,8 +44,6 @@ static func materials(mats: Object) -> void:
 		"joint_col": Vector3(0.012, 0.012, 0.013), "pools": 0.55, "gi": Color(0.05, 0.05, 0.055)})
 	mats.call("add", "f.fore", {"s": "sn_floor", "lib": "stone.basalt.polished", "tile": 2.6, "slab": Vector2(3.0, 1.5), "rough_mul": 1.0, "rough_add": 0.12, "vary": 0.30, "joint": 0.026, "joint_metal": 0.0,
 		"joint_col": Vector3(0.012, 0.012, 0.013), "tint": "ffffff", "gain": 1.35, "pools": 0.47, "gi": Color(0.075, 0.08, 0.085)})
-	mats.call("add", "f.way", {"s": "sn_floor", "lib": "stone.marble.calacatta", "tile": 2.6, "slab": Vector2(2.2, 1.65), "rough_mul": 0.7, "rough_add": 0.08, "vary": 0.06, "sat": 0.3, "calm": 0.5,
-		"joint": 0.012, "joint_metal": 0.0, "joint_col": Vector3(0.12, 0.12, 0.12), "tint": "ffffff", "gain": 1.5, "pools": 0.24, "gi": Color(0.62, 0.61, 0.58)})
 	mats.call("add", "holm", {"lib": "foliage.tea.clipped", "tile": 1.1, "macro_k": 0.5, "nscale": 1.2, "tint": "8d9a86", "sat": 0.62, "spec": 0.25, "cast": false})
 	mats.call("add", "l.holm", {"s": "sn_leaf", "lib": "card.crop.tea", "pin": 1.0, "back": 0.25, "tint": "93a38b", "cast": false})
 	# (under a whole sky of cloud a tree has no shadow with an edge, only less light beneath it: laid on the paving as a soft stain)

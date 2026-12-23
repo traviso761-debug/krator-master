@@ -596,7 +596,7 @@ static func _light(k: Kit, z: Node3D) -> void:
 	for q: Array in [[Vector3(0, 14.4, 0), Vector3(23.0, 30.0, 23.4), -10.0], [Vector3(0, 7.4, UC.y), Vector3(14.4, 16.0, 13.0), -5.4], [Vector3(0, 3.8, CC.y), Vector3(12.8, 8.6, 11.6), -1.8], [Vector3(0, 2.2, VC.y), Vector3(8.2, 5.2, 8.2), -0.4]]:
 		z.call("probe", q[0], q[1], {"off": Vector3(0, q[2], 0.8), "far": 60.0, "blend": 0.4})
 	z.call("dust", Vector3(0, 9.0, -1.0), Vector3(6.0, 17.0, 18.0), 380, Color(1.0, 0.97, 0.9), 0.015)
-	z.call("dust", Vector3(0, 7.0, UC.y), Vector3(3.0, 8.0, 11.0), 160, Color(1.0, 0.97, 0.9), 0.012)
+	z.call("dust", Vector3(0, 5.0, UC.y), Vector3(3.0, 6.0, 9.0), 60, Color(0.30, 0.26, 0.20), 0.009)
 
 
 # ------------------------------------------------------------------ who is here, and what one can do

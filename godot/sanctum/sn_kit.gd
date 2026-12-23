@@ -35,6 +35,7 @@ var cols: Array = []          # {k, xf, size | pts | r, h}
 var parts := {}               # name -> kit
 var puts := {}                # name -> [Transform3D]
 var part_far := {}            # name -> metres past which it is not drawn
+var part_calm := {}           # name -> true: it throws no shadow (small, many, or flat against what does)
 var pid := 0                  # the next panel's number: it stands in the whole part of a panel's u
 var _st: Array = []
 
@@ -983,6 +984,11 @@ func has_part(name: String) -> bool:
 	return parts.has(name)
 
 
+## a part that throws no shadow: a thousand letters, a quilt that hangs flat against a wall
+func shadeless(name: String) -> void:
+	part_calm[name] = true
+
+
 func put(name: String, t: Transform3D) -> void:
 	if not puts.has(name):
 		puts[name] = []
@@ -1045,13 +1051,15 @@ func build(parent: Node3D, mats: Object, body: CollisionObject3D, layers := 1) -
 		parent.add_child(mi)
 		st["tris"] += (bufs[key] as Buf).i.size() / 3
 		st["meshes"] += 1
+	var where := {}      # (where every part stands: the reach test looks for the ones that have gone astray)
 	for name: String in puts:
 		var pk: Self = parts[name]
 		var xs: Array = puts[name]
+		where[name] = PackedVector3Array(xs.map(func(x: Transform3D) -> Vector3: return x.origin))
 		# the glowing and the clear faces apart from the stone: they cast no shadow
 		var split := {true: [], false: []}
 		for key: String in pk.bufs:
-			(split[bool(mats.call("casts", key))] as Array).append(key)
+			(split[bool(mats.call("casts", key)) and not part_calm.has(name)] as Array).append(key)
 		for casts: bool in split:
 			var am := _mesh(pk, mats, split[casts])
 			if am.get_surface_count() == 0:
@@ -1080,6 +1088,7 @@ func build(parent: Node3D, mats: Object, body: CollisionObject3D, layers := 1) -
 				c2["xf"] = x * (c["xf"] as Transform3D)
 				_collide(c2, body)
 				st["cols"] += 1
+	parent.set_meta("where", where)
 	for c: Dictionary in cols:
 		_collide(c, body)
 		st["cols"] += 1

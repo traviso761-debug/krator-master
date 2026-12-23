@@ -742,9 +742,11 @@ func _set_cut(j: Dictionary) -> void:
 			sky.env.volumetric_fog_enabled = true
 			sky.env.ssr_enabled = KFxSwitch.on("ssr")
 			sky.env.glow_enabled = KFxSwitch.on("glow")
+			_dry(false)
 		return
 	if not was:
 		_cam0 = [cam.near, cam.far]
+		_dry(true)
 	var c: Array = j["c"]
 	var b: Basis = {"plan": Basis(Vector3(0, 0, -1), Vector3(-1, 0, 0), Vector3(0, 1, 0)), "long": Basis(Vector3(0, 0, -1), Vector3(0, 1, 0), Vector3(1, 0, 0)),
 		"cross": Basis(Vector3(1, 0, 0), Vector3(0, 1, 0), Vector3(0, 0, 1))}[j["cut"]]
@@ -756,6 +758,20 @@ func _set_cut(j: Dictionary) -> void:
 	sky.env.volumetric_fog_enabled = false
 	sky.env.ssr_enabled = false      # (seen square on, a wet floor smears every lamp into a streak)
 	sky.env.glow_enabled = false
+
+
+## every polished stone made matt for a drawing: seen square on, a floor mirrors the walls in streaks that fan out from the sheet's middle
+func _dry(on: bool) -> void:
+	for key: String in (mats.get("_m") as Dictionary):
+		var m := (mats.get("_m") as Dictionary)[key] as ShaderMaterial
+		if m == null:
+			continue
+		if on and not m.has_meta("rough_was"):
+			m.set_meta("rough_was", [m.get_shader_parameter("rough_add")])
+			m.set_shader_parameter("rough_add", 0.6)
+		elif not on and m.has_meta("rough_was"):
+			m.set_shader_parameter("rough_add", (m.get_meta("rough_was") as Array)[0])
+			m.remove_meta("rough_was")
 
 
 var _cam0 := []
@@ -797,6 +813,19 @@ func _on_batch_hook(j: Dictionary) -> void:
 func do_ring() -> void:
 	if zones.has("suite_held"):
 		((zones["suite_held"] as Node3D).get_meta("ring") as Callable).call({})
+
+
+## (a batch's "do") the roof: turn the wheel; let oneself be seen at the end of the white way (one has the mask by then)
+func do_wheel() -> void:
+	if zones.has("roof"):
+		((zones["roof"] as Node3D).get_meta("ring") as Callable).call({})
+
+
+func do_show() -> void:
+	set_flag("mask", true)
+	_mask_k = 0.12
+	if zones.has("roof"):
+		((zones["roof"] as Node3D).get_meta("show") as Callable).call({})
 
 
 ## (a batch's "do") one has given up a petition and carries its number

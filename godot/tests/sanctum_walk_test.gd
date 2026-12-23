@@ -213,7 +213,55 @@ func _reach() -> void:
 			print("       drop %s fall %.1f: %s" % [l(q["p"]), q["fall"], " ".join((q["last"] as Array).map(func(v: Vector3) -> String: return "%.1f,%.1f" % [_in(q["p"], v).x, _in(q["p"], v).z]))])
 	var lk: Array = Audit.gathered(a.get("leaks"), 2.0)
 	ok("no floor that runs out of the plan", lk.is_empty(), _list(lk.map(func(q: Dictionary) -> String: return "(%.1f, %.1f, %.1f), %d cells" % [q["p"].x, q["p"].y, q["p"].z, q["n"]])))
+	_strays()
 	_people()
+
+
+## how far from the rooms of its own zone a part may stand, [out, down, up]: what is drawn beyond them is scenery, and named
+const REACH := {"gate": [64.0, 3.0, 12.0], "well": [17.0, 62.0, 192.0], "roof": [270.0, 14.0, 70.0], "shell": [400.0, 400.0, 400.0]}
+
+## every part stands in or beside its own zone's rooms. (A part put with a frame that was pushed already lands at twice the distance, in the
+## dark outside the walls, and no picture shows that it is missing: the Throat's sixty masks were lost so, and the arcade's lamps.)
+func _strays() -> void:
+	var by := {}
+	for r: Dictionary in Plan.rooms():
+		if not by.has(r["zone"]):
+			by[r["zone"]] = []
+		(by[r["zone"]] as Array).append(r)
+	var bad: Array = []
+	var n := 0
+	var zones: Dictionary = host.get("zones")
+	for id: String in zones:
+		if not (zones[id] as Node).has_meta("where"):
+			continue
+		var lim: Array = REACH.get(id, [3.0, 2.0, 0.6])
+		var where: Dictionary = (zones[id] as Node).get_meta("where")
+		for nm: String in where:
+			var out := 0
+			var one := Vector3.ZERO
+			for p: Vector3 in where[nm]:
+				n += 1
+				var near := false
+				for r: Dictionary in by.get(id, []):
+					if p.y < float(r["y"]) - float(lim[1]) or p.y > float(r["y"]) + float(r["h"]) + float(lim[2]):
+						continue
+					var q := Vector2(p.x, p.z)
+					var poly: PackedVector2Array = r["poly"]
+					if Geometry2D.is_point_in_polygon(q, poly):
+						near = true
+						break
+					for i in poly.size():
+						if q.distance_to(Geometry2D.get_closest_point_to_segment(q, poly[i], poly[(i + 1) % poly.size()])) <= float(lim[0]):
+							near = true
+							break
+					if near:
+						break
+				if not near:
+					out += 1
+					one = p
+			if out > 0:
+				bad.append("%s: %d of %d \"%s\", one at (%.1f, %.1f, %.1f)" % [id, out, (where[nm] as PackedVector3Array).size(), nm, one.x, one.y, one.z])
+	ok("every part (%d) stands beside its own zone's rooms" % n, bad.is_empty(), _list(bad))
 
 
 ## the residents' spots and the ways between them, against what is built

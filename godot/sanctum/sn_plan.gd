@@ -229,6 +229,7 @@ static func rooms() -> Array:
 	add.call("qui.way", "quiet", "The Long Quiet", 0.0, 5.4, quiet_way(), {"density": 60.0})
 	# (its north side is cut off where the valley opens under it, at the belvedere's parapet)
 	add.call("roof.garden", "roof", "The Lantern", 0.0, 60.0, PackedVector2Array([Vector2(78, 0), Vector2(39, 67.55), Vector2(-39, 67.55), Vector2(-78, 0), Vector2(-48.7, -50.8), Vector2(48.7, -50.8)]), {"open": true, "ring": hexagon(WR + 2.0, 0.0)})
+	add.call("roof.way", "roof", "The End of the White Way", 0.0, 40.0, rect(-1.1, -66.7, 1.1, -50.8), {"open": true})
 	return R
 
 
@@ -274,6 +275,7 @@ const LINKS := [
 	{"a": "well.forum", "b": "hou.solar", "kind": "lift", "w": 2.2, "h": 2.8},
 	{"a": "well.forum", "b": "gal.run", "kind": "lift", "w": 2.2, "h": 2.8},
 	{"a": "well.forum", "b": "roof.garden", "kind": "lift", "w": 2.2, "h": 2.8},
+	{"a": "roof.garden", "b": "roof.way", "kind": "open", "w": 1.76, "h": 3.0},
 	{"a": "ref.lock", "b": "ref.theatre", "kind": "door", "w": 3.0, "h": 3.4},
 	{"a": "hou.solar", "b": "suite_kept.ante", "kind": "door", "w": 2.4, "h": 4.4},
 	{"a": "hou.solar", "b": "suite_held.ante", "kind": "door", "w": 2.4, "h": 4.4},

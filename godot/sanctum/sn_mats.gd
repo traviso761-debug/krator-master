@@ -14,7 +14,7 @@ const S := "res://sanctum/shaders/"
 const SPEC := {
 	# masonry
 	"ash": {"lib": "stone.travertine", "tile": 2.4, "tint": "f2ead8", "macro_k": 0.5, "nscale": 0.9},
-	"ashd": {"lib": "stone.travertine", "tile": 2.4, "tint": "b3a792", "macro_k": 0.6, "nscale": 0.9},
+	"ashd": {"lib": "stone.travertine", "tile": 2.4, "tint": "b3a792", "macro_k": 0.6, "nscale": 0.55},
 	"cream": {"lib": "stone.marble.ashlar", "tile": 2.4, "tint": "f4eee0", "macro_k": 0.4, "rough_mul": 1.0, "rough_add": 0.06, "calm": 0.55, "nscale": 0.18},
 	"sand": {"lib": "stone.sandstone.ashlar", "tile": 2.4, "tint": "d8cfbc", "macro_k": 0.6, "sat": 0.7},
 	"dark": {"lib": "stone.ashlar.tuff", "tile": 2.4, "tint": "6e6a64", "macro_k": 0.7, "sat": 0.4},
@@ -29,11 +29,11 @@ const SPEC := {
 	"conc": {"lib": "concrete.ancient", "tile": 4.0, "macro_k": 0.5, "tint": "c8c6c0"},
 	"plas": {"lib": "plaster.white_stucco_02", "tile": 2.4, "tint": "ece4d4", "macro_k": 0.25, "nscale": 0.28, "calm": 0.3},
 	# metal
-	"brz": {"lib": "metal.bronze.cast", "tile": 1.6, "metal": 1.0, "rough_mul": 0.8, "rough_add": 0.08, "nscale": 0.26, "macro_k": 0.4, "tint": "f4ecc8"},
+	"brz": {"lib": "metal.bronze.cast", "tile": 1.6, "metal": 1.0, "rough_mul": 0.8, "rough_add": 0.10, "nscale": 0.13, "macro_k": 0.4, "calm": 0.45, "tint": "f4ecc8"},
 	"brzb": {"lib": "metal.bronze.black.inlaid", "tile": 1.2, "metal": 0.9, "rough_mul": 0.8, "rough_add": 0.06, "nscale": 0.38, "macro_k": 0.2},
-	"verd": {"lib": "metal.bronze.verdigris", "tile": 2.0, "metal": 0.35, "macro_k": 0.4},
+	"verd": {"lib": "metal.bronze.verdigris", "tile": 2.0, "metal": 0.35, "macro_k": 0.4, "nscale": 0.20, "calm": 0.35},
 	"scale": {"lib": "metal.bronze.leafscale", "tile": 1.6, "metal": 0.9, "macro_k": 0.4},
-	"brass": {"lib": "metal.brass.burnished", "tile": 1.4, "metal": 1.0, "rough_mul": 0.75, "rough_add": 0.04, "nscale": 0.24, "macro_k": 0.25},
+	"brass": {"lib": "metal.brass.burnished", "tile": 1.4, "metal": 1.0, "rough_mul": 0.75, "rough_add": 0.07, "nscale": 0.10, "macro_k": 0.25, "calm": 0.55},
 	"gilt": {"lib": "metal.gilt.leaf", "tile": 1.4, "metal": 1.0, "rough_mul": 0.8, "rough_add": 0.04, "nscale": 0.35, "macro_k": 0.2},
 	"iron": {"lib": "metal.pewter", "tile": 1.6, "metal": 0.9, "tint": "6a7076", "macro_k": 0.4},
 	"anc": {"lib": "metal.ancient.white.macro", "tile": 3.2, "metal": 0.1, "rough_mul": 0.8, "macro_k": 0.2},
@@ -43,7 +43,7 @@ const SPEC := {
 	"cel": {"lib": "ceramic.celadon.glazed", "tile": 1.6, "rough_mul": 0.7, "macro_k": 0.1, "nscale": 0.22, "calm": 0.62},
 	"mask": {"lib": "ceramic.mask.porcelain", "tile": 1.0, "rough_mul": 0.7},
 	# soft and made
-	"wood": {"lib": "wood.mahogany", "tile": 1.6, "tint": "8a866a", "gain": 1.9, "sat": 0.20, "rough_mul": 1.0, "rough_add": 0.17, "nscale": 0.4, "macro_k": 0.2},
+	"wood": {"lib": "wood.mahogany", "tile": 1.6, "tint": "8a866a", "gain": 4.2, "sat": 0.14, "rough_mul": 1.0, "rough_add": 0.17, "nscale": 0.4, "macro_k": 0.2},
 	"woods": {"lib": "wood.silver", "tile": 1.8, "macro_k": 0.2},
 	"musl": {"lib": "cloth.cotton.muslin", "tile": 1.6, "tint": "f0ece2", "rough_add": 0.2, "macro_k": 0.1, "spec": 0.14},
 	"velv": {"lib": "cloth.velvet", "tile": 1.4, "tint": "3c5a4a", "sat": 0.2, "rough_add": 0.15, "spec": 0.14},
@@ -58,6 +58,8 @@ const SPEC := {
 	"soil": {"lib": "rock.wet.dark", "tile": 1.6, "tint": "8a7a68"},
 	# floors
 	"f.black": {"s": "sn_floor", "lib": "stone.marble.black", "lib2": "stone.basalt.polished", "tile": 2.6, "slab": Vector2(2.0, 2.0), "rough_mul": 0.34, "vary": 0.35},
+	"f.way": {"s": "sn_floor", "lib": "stone.marble.calacatta", "tile": 2.6, "slab": Vector2(2.2, 1.65), "rough_mul": 0.7, "rough_add": 0.08, "vary": 0.06, "sat": 0.3, "calm": 0.5,      # (the white stone only the Heirs may walk on)
+		"joint": 0.012, "joint_metal": 0.0, "joint_col": Vector3(0.12, 0.12, 0.12), "tint": "ffffff", "gain": 1.5, "pools": 0.24, "gi": Color(0.62, 0.61, 0.58)},
 	"f.nave": {"s": "sn_floor", "lib": "stone.marble.black", "lib2": "stone.onyx", "tile": 2.6, "slab": Vector2(2.0, 2.0), "pat": 3, "p0": 9.0, "p1": 0.5, "rough_mul": 0.3, "vary": 0.3},
 	"f.pale": {"s": "sn_floor", "lib": "stone.marble.calacatta", "lib2": "stone.marble.black", "tile": 2.6, "slab": Vector2(1.5, 1.5), "rough_mul": 0.5, "vary": 0.1, "sat": 0.45, "calm": 0.45},
 	"f.check": {"s": "sn_floor", "lib": "stone.marble.calacatta", "lib2": "stone.marble.black", "tile": 2.6, "pat": 1, "p0": 1.6, "rough_mul": 0.45, "vary": 0.12, "calm": 0.45, "sat": 0.75},

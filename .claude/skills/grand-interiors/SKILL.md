@@ -50,7 +50,12 @@ Commit and push at the end of steps 4, 6, 7 and 10 at least. A cloud container c
 8. **Backstage.** Behind each spectacle, the room that makes it work: it is where a visitor learns what the building is for.
 9. **One object met three times.** A form filled in at the gate, on a wall, in the last room. It costs three small props and makes
    fifteen rooms one place.
-10. **A blank wall is a place for something true**: 4,511 tags, one for each case not answered, beats a tapestry.
+10. **When a room fails, look at its composition before its lamps.** The Sanctum's worst room was cured by one axis across the way in
+    (a bed under a crown at one end, a court with one tree at the other), an order of pilasters and panels, a lit cove, a pale shell
+    with dark furniture, and, facing the door, a niche with the smallest thing that tells the story. The lamps came last.
+11. **One thing runs through all of it.** A strip of white stone from the road to the hall's door ties four spaces into one sequence;
+    before it, they were four pictures.
+12. **A blank wall is a place for something true**: 4,511 tags, one for each case not answered, beats a tapestry.
 
 ## What makes it a place to play
 

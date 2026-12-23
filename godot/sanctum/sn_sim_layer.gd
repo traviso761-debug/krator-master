@@ -67,7 +67,7 @@ const ROLES := [
 	{"role": "warden", "n": 4, "side": "near", "work": "und.round", "day": "turn", "look": "steward", "labour": 0.4, "tier": "canal_citizen", "cls": "works", "says": "a warden of the undercroft"},
 	{"role": "mainsman", "n": 1, "side": "near", "work": "und.mains", "day": "clerk", "look": "steward", "labour": 0.4, "tier": "canal_citizen", "cls": "works", "says": "the man at the great main"},
 	{"role": "porter", "n": 4, "side": "near", "work": "near.store", "day": "porter", "look": "steward", "labour": 0.8, "tier": "canal_citizen", "cls": "works", "says": "a porter of the near store"},
-	{"role": "asker", "n": 66, "side": "near", "work": "pet.hall", "day": "asker", "look": "asker", "labour": 0.1, "tier": "canal_citizen", "cls": "asker", "says": "one who has come to ask"},
+	{"role": "asker", "n": 88, "side": "near", "work": "pet.hall", "day": "asker", "look": "asker", "labour": 0.1, "tier": "canal_citizen", "cls": "asker", "says": "one who has come to ask"},
 	{"role": "proxy", "n": 156, "side": "far", "work": "forum.exchange", "day": "proxy", "look": "proxy", "labour": 0.2, "tier": "withdrawn_proxy", "cls": "proxy", "says": "a proxy, speaking for someone upstairs"},
 	{"role": "shopkeeper", "n": 12, "side": "far", "work": "shop", "day": "turn", "look": "clerk", "labour": 0.3, "tier": "canal_citizen", "cls": "trade", "says": "a keeper of a shop in the arcade"},
 	{"role": "teaman", "n": 2, "side": "far", "work": "forum.tea", "day": "turn", "look": "steward", "labour": 0.3, "tier": "canal_citizen", "cls": "trade", "says": "the tea seller"},
@@ -737,6 +737,10 @@ func _work(c: Dictionary, end_t: float) -> void:
 			if _h(i, int(clock_min / 720.0), 2) < 0.34 and places.has(rail):
 				_assign(c, rail, "WORK", minf(end_t, clock_min + stay))
 				return
+			# (and a few on the roof, by daylight: nobody's own dead can hear them there)
+			var q := _h(i, int(clock_min / 720.0), 2)
+			if q >= 0.34 and q < 0.44 and _hour_of(clock_min) > 7.2 and _hour_of(clock_min) < 15.6 and _out(c, "roof.prow", "WORK", stay, end_t):
+				return
 		"farm", "garden":
 			stay = 14.0 + 16.0 * _h(i, bucket, 1)
 		"house", "clinic":
@@ -752,6 +756,10 @@ func _pail(c: Dictionary, end_t: float) -> void:
 	if c.has("file"):
 		c["act"] = "PAIL"
 		c["task_end"] = maxf(clock_min + 14.0, float(c["t1"]) + 14.0)
+		return
+	# (a long way above the Forum, or below it, he eats it where he is: he would be called back up before he had come down)
+	if str(c["side"]) == "far" and str(c["place"]) != str(c["home"]) and places.has(c["place"]) and route_m(int(c["at_node"]), _node_of("forum")) / walk_m_min > 12.0:
+		_assign(c, str(c["place"]), "PAIL", minf(end_t, clock_min + 24.0))
 		return
 	if str(c["side"]) == "far" and str(c["work"]) in ["forum.exchange", "roll.book", "forum.tea"] or str(c["work"]).begins_with("shop."):
 		_assign(c, "forum", "PAIL", minf(end_t, clock_min + 30.0))
@@ -790,10 +798,10 @@ func _free_time(c: Dictionary, end_t: float) -> void:
 		# (by evening the hall is empty of those who ask, and belongs to those who work it)
 		if r < 0.5 and _hour_of(t) > 17.2:
 			_assign(c, "pet.hall", "SIT", until)
-		elif r < 0.42 and _hour_of(t) > 6.5:
-			_assign(c, "near.atrium", "SOCIALIZE" if r < 0.26 else "READ", until)
-		elif r < 0.55 and _hour_of(t) > 6.5 and _hour_of(t) < 17.5:
-			_assign(c, "near.fore", ["SOCIALIZE", "SIT", "READ"][int(c["i"]) % 3], until)
+		elif r < 0.42 and _hour_of(t) > 6.5 and _out(c, "near.atrium", "SOCIALIZE" if r < 0.26 else "READ", dur, end_t):
+			return
+		elif r < 0.55 and _hour_of(t) > 6.5 and _hour_of(t) < 17.5 and _out(c, "near.fore", ["SOCIALIZE", "SIT", "READ"][int(c["i"]) % 3], dur, end_t):
+			return
 		elif r < 0.75:
 			_assign(c, "reg.ways", "SOCIALIZE", until)
 		else:
@@ -806,13 +814,25 @@ func _free_time(c: Dictionary, end_t: float) -> void:
 		return
 	if r < 0.36:
 		_assign(c, "forum", "SIT", until)
-	elif r < 0.58:
+	elif r < 0.52:
 		_assign(c, "forum.exchange", "SOCIALIZE", until)
+	elif r < 0.62 and _hour_of(t) > 7.0 and _hour_of(t) < 16.4 and _out(c, "roof.prow", ["SOCIALIZE", "SIT", "READ"][int(c["i"]) % 3], dur, end_t):      # (and up into the sun, while there is any)
+		return
 	elif r < 0.72:
 		_assign(c, "roll.names", "READ", until)
 	else:
 		var hy := int((places[home]["door3"] as Vector3).y)
 		_assign(c, ("rail.%d" % hy) if places.has("rail.%d" % hy) else "rail.145", "LEAN", until)
+
+
+## out for a while to a place that is a way off. The stay is counted from when he gets there (the roof is fifty minutes by lift and
+## stair from the Forum: an hour's leave was all spent on the way), and nobody sets out who could not stay ten minutes
+func _out(c: Dictionary, dest: String, act: String, stay: float, end_t: float) -> bool:
+	var way := route_m(int(c["at_node"]), _node_of(dest)) / walk_m_min
+	if clock_min + way + 10.0 > end_t:
+		return false
+	_assign(c, dest, act, minf(end_t, clock_min + way + stay))
+	return true
 
 
 ## at his post now, with the pail still to come before he goes home
@@ -956,6 +976,8 @@ func _pick_spot(c: Dictionary, p: Dictionary, act: String) -> Dictionary:
 			return {"at": seats.call("stand_spot", str(d["seat"])), "yaw": float(seats.call("facing", str(d["seat"]))), "node": d["node"]}
 	if SEAT_FOR.has(act) or (act == "READ" and pid == "roll.names" and _h(int(c["i"]), int(clock_min), 8) < 0.3):
 		var near: Vector3 = c["mv_at"] if c.get("mv_at") is Vector3 and absf((c["mv_at"] as Vector3).y - float(p["deck_y"])) < 3.0 else p["door3"]
+		if p.has("spread"):      # a great room: each has a corner of it of his own today
+			near = (p["spread"] as Array)[mini(int(_h(int(c["i"]), int(clock_min / 100.0), 9) * (p["spread"] as Array).size()), (p["spread"] as Array).size() - 1)]
 		var sid := str(seats.call("find", str(SEAT_FOR.get(act, "relax")), near + Vector3(9.0 * (_h(int(c["i"]), int(clock_min), 6) - 0.5), 0, 9.0 * (_h(int(c["i"]), int(clock_min), 7) - 0.5)), pid, 70.0))
 		if sid != "" and bool(seats.call("claim", sid, str(c["id"]))):
 			_unstand(c)
@@ -1135,13 +1157,13 @@ func _ask(c: Dictionary, end_t: float) -> void:
 		if clock_min - float(c.get("number_at", -INF)) > 200.0 and (places["near.line"]["taken"] as Dictionary).size() < (places["near.line"]["spots"] as Array).size() and str(c["place"]) != "near.line":
 			_assign(c, "near.line", "ASK", end_t)
 			return
-		if m < 0.34:
+		if m < 0.19:
 			_assign(c, "near.atrium", "SOCIALIZE" if int(c["i"]) % 3 > 0 else "READ", a_while)
 			return
-		if m < 0.72:
+		if m < 0.48:
 			_assign(c, "near.fore", ["SOCIALIZE", "SIT", "SOCIALIZE", "READ"][int(c["i"]) % 4], a_while)
 			return
-	_assign(c, "pet.hall", "SIT", minf(end_t, clock_min + 12.0 + 16.0 * _h(int(c["i"]), int(clock_min), 3)))
+	_assign(c, "pet.hall", "READ" if _h(int(c["i"]), int(clock_min), 11) < 0.24 else "SIT", minf(end_t, clock_min + 12.0 + 16.0 * _h(int(c["i"]), int(clock_min), 3)))
 
 
 func _slot(s: String, j: int) -> Dictionary:
@@ -1574,6 +1596,15 @@ func _stillness(dtm: float) -> void:
 			still_until = clock_min + STILL_MIN
 			events.append({"t": clock_min, "kind": "stillness"})
 			_stand_clear()
+
+
+## the same note, struck by hand (the host's: someone stands at the end of the white way)
+func hush(minutes: float) -> void:
+	if clock_min < still_until:
+		return
+	still_until = clock_min + minutes
+	events.append({"t": clock_min, "kind": "stillness"})
+	_stand_clear()
 
 
 ## the note has fallen: whoever would stop on another's heels takes some steps more first, along his own way

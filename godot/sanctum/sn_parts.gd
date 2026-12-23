@@ -123,16 +123,26 @@ static func rail(k: Kit, w := 2.0, key := "brz") -> String:
 	p.bx("brass", -w * 0.5 - 0.005, 1.0, -0.075, w * 0.5 + 0.005, 1.055, 0.075, 0.012, "ew")
 	p.bx(key, -w * 0.5, 0.06, -0.02, w * 0.5, 0.10, 0.02, 0.0, "ew")
 	p.bx(key, -w * 0.5, 0.93, -0.02, w * 0.5, 0.96, 0.02, 0.0, "ew")
-	var n := int(roundf(w / 0.24))
-	for j in range(1, n):
-		var x := -w * 0.5 + w * j / n
-		p.bx(key, x - 0.007, 0.1, -0.007, x + 0.007, 0.93, 0.007, 0.0, "tb")
-	for s in 4:   # the figure: a stepped lozenge of flat bars, a closed eye in its middle
-		var hw := w * 0.5 * (0.24 + 0.2 * s)
+	# the figure is where the bars change direction: uprights, and inside a stepped lozenge the slats of a closed eye. Every slat ends on
+	# an upright, so it reads as one drawing from across the well and would hold if it were made
+	var m := maxi(2, int(roundf(w / 0.50)))      # uprights to either side of the middle
+	var g := w * 0.5 / m
+	var up := func(j: int) -> float: return 0.36 * (1.0 - (absi(j) - 1.0) / (m - 1.0)) if j != 0 else 0.36      # half the figure's height from the (j-1)th upright to the jth
+	for j in range(1 - m, m):
+		if j == 0:
+			continue
+		var cut: float = up.call(absi(j) + 1) if absi(j) + 1 < m else 0.0
+		for seg: Array in ([[0.10, 0.93]] if cut <= 0.01 else [[0.10, 0.515 - cut], [0.515 + cut, 0.93]]):
+			p.bx(key, j * g - 0.009, seg[0], -0.009, j * g + 0.009, seg[1], 0.009, 0.0, "tb")
+	for q in range(1, 7):
+		var dy := 0.06 * q
+		var hw := g
+		for j in range(1, m):
+			if float(up.call(j)) >= dy - 0.001:
+				hw = j * g
 		for sy: float in [-1.0, 1.0]:
-			var y := 0.515 + sy * (0.36 - 0.09 * s)
-			p.bx(key, -hw, y - 0.012, -0.013, hw, y + 0.012, 0.013)
-	p.bx("brass", -w * 0.13, 0.500, -0.018, w * 0.13, 0.530, 0.018)
+			p.bx(key, -hw - 0.009, 0.515 + sy * dy - 0.007, -0.012, hw + 0.009, 0.515 + sy * dy + 0.007, 0.012)
+	p.bx("brass", -(m - 1) * g, 0.499, -0.020, (m - 1) * g, 0.531, 0.020)
 	p.sol_box(-w * 0.5, 0.0, -0.08, w * 0.5, 1.1, 0.08)
 	return nm
 

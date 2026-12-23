@@ -266,13 +266,13 @@ func _near_side() -> void:
 			node("host.%s.%d" % [s, j], P.call(m * v.x, v.z, v.y), "in")
 			link(last, "host.%s.%d" % [s, j])
 			last = "host.%s.%d" % [s, j]
-		for h in 3:
+		for h in 4:
 			var b: Array = []
 			for j in 11:
 				b.append(P.call(m * (21.6 - 2.6 * int(h / 2.0)), -9.6 - 2.1 * (j + (h % 2) * 11.4), 11.6))
-			home("home.hostel.%s%d" % [s, h + 1], "the hostel over the %s aisle, %s row" % ["west" if s == "w" else "east", ["first", "second", "third"][h]], "near", last, P.call(m * (17.0 - 0.9 * int(h / 2.0)), -20.0 - 23.0 * (h % 2), 11.6), b, "petitions")
+			home("home.hostel.%s%d" % [s, h + 1], "the hostel over the %s aisle, %s row" % ["west" if s == "w" else "east", ["first", "second", "third", "fourth"][h]], "near", last, P.call(m * (17.0 - 0.9 * int(h / 2.0)), -20.0 - 23.0 * (h % 2), 11.6), b, "petitions")
 	# the hall as a place: its two files (kept by the sim), its benches, its censors and ushers
-	var hall := place("pet.hall", "hall", "the Hall of Petitions", "petitions", "nave.w.2", {"side": "near", "acts": ["ASK", "SIT", "PAIL"]})
+	var hall := place("pet.hall", "hall", "the Hall of Petitions", "petitions", "nave.w.2", {"side": "near", "acts": ["ASK", "SIT", "READ", "PAIL"]})
 	for s: String in ["w", "e"]:
 		var m := -1.0 if s == "w" else 1.0
 		for j in 15:
@@ -288,6 +288,11 @@ func _near_side() -> void:
 				seat("sn_bench", P.call(m * 21.4, bay[i] + dz), yaw_of("petitions", -m * PI * 0.5), Vector3(2.2, 0.5, 0.52), "pet.hall", 0.5, "aisle.%s.%d" % [s, i + 1])
 			spot(hall, P.call(m * 16.2, bay[i] + 2.4), yaw_of("petitions", PI), "aisle.%s.%d" % [s, i + 1])
 			spot(hall, P.call(m * 16.2, bay[i] - 2.4), yaw_of("petitions", PI), "aisle.%s.%d" % [s, i + 1])
+			spot(hall, P.call(m * 19.7, bay[i] + 0.55), yaw_of("petitions", m * PI * 0.5), "aisle.%s.%d" % [s, i + 1])      # (before the dead of the State)
+	hall["spread"] = []      # (everybody taking the seat next to the way in filled one aisle and left the other empty)
+	for m: float in [-1.0, 1.0]:
+		for i in 5:
+			(hall["spread"] as Array).append(P.call(m * 21.4, bay[i]))
 	var cen := place("pet.screen", "post", "the censors before the screen", "petitions", "nave.w.5", {"side": "near", "posts": 2})
 	spot(cen, P.call(-6.6, -50.4), yaw_of("petitions", 0.35), "nave.w.5")
 	spot(cen, P.call(6.6, -50.4), yaw_of("petitions", -0.35), "nave.e.5")
@@ -791,6 +796,24 @@ func _top() -> void:
 	for i in 6:
 		spot(r, w(i, 6.0, 36.4 if i != 4 else 39.9, 345.0), wyaw(i), "rf.%d" % i)      # (on the prow's side the water is there)
 		spot(r, w(i, -4.2, 44.1, 345.0), wyaw(i, PI), "rf.%d" % i)      # before a bed of the tea
+	# the last parapet: whoever has an hour comes up to look out, or to sit in the sun, or to hold his hands over the brazier
+	var pr := place("roof.prow", "yard", "the last parapet", "roof", "rf.4", {"acts": ["SOCIALIZE", "READ", "SIT", "WORK"], "posts": 0})
+	for s: String in ["w", "e"]:
+		var m := -1.0 if s == "w" else 1.0
+		var last2 := "rf.4"
+		for j in 3:
+			node("rp.%s%d" % [s, j], at("roof", Vector3(m * [5.6, 12.4, 18.8][j], 0, -45.1)))
+			link(last2, "rp.%s%d" % [s, j])
+			last2 = "rp.%s%d" % [s, j]
+		for j in 2:
+			seat("sn_bench", at("roof", Vector3(m * [9.0, 21.0][j], 0, -46.8)), yaw_of("roof", PI), Vector3(3.0, 0.5, 0.52), "roof.prow", 0.5, "rp.%s%d" % [s, j * 2])
+		for x: float in [4.1, 7.3]:
+			spot(pr, at("roof", Vector3(m * x, 0, -49.72)), yaw_of("roof", PI + m * 0.10), "rp.%s0" % s)
+	for by: Array in [[-1.10, -0.10, 1], [1.10, -0.10, 2], [-0.70, 0.85, 1], [0.70, 0.85, 2]]:      # round the brazier, each from the side he comes from
+		spot(pr, at("roof", Vector3(15.0 + float(by[0]), 0, -47.2 + float(by[1]))), yaw_of("roof", atan2(-float(by[0]), -float(by[1]))), "rp.e%d" % by[2])
+	pair(pr, at("roof", Vector3(-12.6, 0, -44.0)), yaw_of("roof", 1.2), "rp.w1")
+	pair(pr, at("roof", Vector3(9.4, 0, -44.0)), yaw_of("roof", 1.9), "rp.e0")
+	spot(pr, at("roof", Vector3(-15.4, 0, -45.7)), yaw_of("roof", PI - 0.1), "rp.w1")      # (at the table)
 
 
 ## the wards behind the public floors (eight beds each, in two rows), and the houses of those who live where they serve

@@ -17,6 +17,13 @@ What was seen, why, and what cured it. Most cost an hour the first time.
 | Pale cloth is grey | library scans of cloth are mid-grey | a gain of 1.3 to 2 on that material |
 | A room "asleep" is still lit | the bake was made with its lamps on | fade `VoxelGI.data.energy` and the fog's share with the lamps |
 | Four renderer errors a frame | moving pieces set to `GI_MODE_DYNAMIC` beside a turned VoxelGI box | `GI_MODE_DISABLED` on whatever moves |
+| Small rooms full of brown or white milk | the fog takes too much of the bounce | `gif` 0.08 to 0.12 there (light.md, air) |
+| A dark room looks misty only in some pictures | the picture before it was of a bright one, and the fog remembers | start the fog afresh after a jump |
+| Rugs and velvet shine like a wet mirror | cloth left at the default specular | specular about 0.14 on every cloth |
+| Boards black with a wine-dark gleam | mahogany's albedo is nearly black and red: no tint can save it | choose a texture by its linear mean, then tint |
+| A blue line on the edges of a black plinth | a window's area light in the next room, without a shadow | give it one, or cut its range at the wall |
+| Metal statues sparkle like tinfoil | a faceted scan under many lamps | black bronze, or roughness over 0.45 |
+| Gilt close up is crumpled foil | the metal's normal map at full strength | normal scale at most 0.3 on what one stands beside |
 | Speckles on robes | figures shadowing themselves | draw their shadow with one simple shape, slightly smaller |
 
 ## Geometry
@@ -28,6 +35,11 @@ What was seen, why, and what cured it. Most cost an hour the first time.
 | Two rooms do not meet by 30 cm | each was measured from its own plan | compute the joint from both plans, in one function |
 | A bridge or lift lands in a railing | two scripts each knew where the landing was | one function, used by both ends |
 | Six windows of the roof hang over nothing | the roof's edge was guessed | print an outline in the room's own axes before placing anything on it |
+| A long view down a shaft ends on a floor that should not be there | each tier of the shell had its roof drawn as a lid, and the shaft goes through all of them | rings, not lids; look down every shaft once |
+| Daylight and other people's feet under a door | an opening asked for without a sill has no floor in its reveal | give the recess its own floor; look along the skirting |
+| A parapet hides what the gallery is for | it was a solid plate | openwork: a cut-out pattern on a plate, closing to a solid band when a bar is under a pixel (`sn_grille.gdshader`) |
+| A ring reads as a polygon | 24 sides, seen from two metres | 72 for anything one stands beside |
+| A head on a plinth reads as an urn | a face on a foot with nothing between | shoulders, collar, neck, and the head-cloth's fall behind; turn it toward whoever comes in |
 | A statue scaled up looks like plastic | its grain grew with it | seams and grain in world metres, plates for its size |
 
 ## Feet
@@ -49,6 +61,8 @@ What was seen, why, and what cured it. Most cost an hour the first time.
 | Robed figures look like chess pawns | a flared cone, a round hood, even pleats | shoulders, a cowl that closes under the chin, folds of uneven width, elbows. Look from behind |
 | A square of 70 looks deserted | too few, and spaced evenly | 130 near, in knots of three to five, facing each other |
 | A resident walks through a curtain and stays visible | a room beyond it that is not drawn | mark that node of the walk graph as inside: the person is hidden there |
+| Residents walk through the masts one has just added | their lanes were drawn before the masts | the flood test after every new thing that stands on a floor; nodes in the gaps, not beside the objects |
+| A crowd at a new place empties an old one | the same people, more places | count heads by place through a day before and after |
 | People on the wrong storey | paths searched on a flat graph | nodes with heights; stacked levels joined only by stairs and lifts |
 
 ## Working
@@ -57,6 +71,8 @@ What was seen, why, and what cured it. Most cost an hour the first time.
 |---|---|---|
 | A software render that never starts | two renders at once, or a race in the driver | one at a time, a watchdog, and a script that asks only for the pictures still missing |
 | A long view of nothing | the camera was guessed | compute it from the plan |
+| Two renders at once and neither finishes | four cores, and each wants them all | the smaller one waits; compile checks and tests fit beside a render, a second render does not |
+| Half a batch shows one draft and half another | a file was edited while the engine was still loading | render the reviewed draft from a frozen copy; edit the other |
 | The parts of a walk pass and the whole does not | after ten minutes the residents are elsewhere | run it whole once, last |
 | A shot shows a moving thing in the wrong place | staged by elapsed time | give each moving thing a function that sets its state, and call that |
 | A whole furniture collection fails to load | one Git LFS pointer among its shards | check each file's size before naming a key from it |

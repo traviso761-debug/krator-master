@@ -23,13 +23,16 @@ const LIFT_A := -2.0943951    # the cage's corner: between the faces 3 and 4
 const LIFT_R := 25.9
 const STOPS := [[75.0, "the Hanging Farms", -1], [105.0, "the Refuge", 1], [135.0, "the Forum", -1], [255.0, "the Gold Houses", 1], [285.0, "the Ancestors' Gallery", 1], [315.0, "the Long Quiet", 1], [345.0, "the Lantern", 1]]
 const KEYS := ["gr.brz", "gr.iron", "gr.ancd", "gr.gilt", "gr.anc", "cream", "ash", "ashd", "sand", "dark", "blk", "bas", "brz", "brzb", "brass", "gilt", "iron", "verd", "scale", "anc", "ancd", "cer", "cel", "neph", "dam", "velv", "musl", "wood", "carve", "alab", "obs", "cal",
-	"f.pale", "f.ring", "f.check", "f.flag", "f.black", "f.cer", "f.loz", "g.warm", "g.white", "g.cyan", "g.dim", "g.neph", "g.day", "soil", "moss", "bark", "parch", "rug",
+	"f.pale", "f.ring", "f.check", "f.flag", "f.black", "f.cer", "f.loz", "g.warm", "g.white", "g.farm", "g.baf", "g.cyan", "g.dim", "g.neph", "g.day", "soil", "moss", "bark", "parch", "rug",
 	"l.ginkgo", "l.willow", "l.fern", "l.frond", "l.palm", "l.greens", "l.tea", "l.grain", "l.vine0", "l.vine1", "l.vine4", "l.lotus"]
 
 
 static func materials(mats: Object) -> void:
 	for q: Array in [["brz", "metal.bronze.cast", "f4ecc8", 0.8, 0.85], ["iron", "metal.pewter", "6a7076", 0.7, 0.8], ["ancd", "metal.ancient", "ffffff", 0.3, 1.0], ["gilt", "metal.gilt.leaf", "ffffff", 0.6, 1.2], ["anc", "metal.ancient.white.macro", "ffffff", 0.1, 1.0]]:
 		mats.call("add", "gr." + q[0], {"s": "sn_grille", "lib": q[1], "tint": q[2], "metal": q[3], "gain": q[4], "rough_add": 0.08, "open": 1.0 if KFxSwitch.on("sn_grille") else 0.0, "gi": Color(0.10, 0.08, 0.05)})
+	# the farms' lamps: the light itself, and the blades across it
+	mats.call("add", "g.farm", {"s": "sn_glow", "lib": "glass.frosted", "glow": Vector3(0.94, 1.0, 0.88), "energy": 3.4, "tile": 1.0, "rim": 0.9, "lit": 1.0})
+	mats.call("add", "g.baf", {"s": "sn_glow", "lib": "glass.frosted", "glow": Vector3(0.94, 1.0, 0.88), "energy": 0.62, "tile": 1.0, "rim": 1.0, "lit": 1.0})
 	var ward := func(key: String, lib: String, tint: String, o: Dictionary) -> void:
 		var m := ShaderMaterial.new()
 		m.shader = load("res://sanctum/shaders/sn_ward.gdshader")
@@ -236,7 +239,7 @@ static func _arcade(k: Kit, z: Node3D) -> void:
 		for x: float in [-8.6, -3.45, 3.45, 8.6]:       # pilasters between the arches, a lamp on each
 			k.bx("cream", x - 0.42 if absf(x) > 5.0 else x - 0.36, FY, 0.0, x + 0.42 if absf(x) > 5.0 else x + 0.36, 144.4, 0.24, 0.02, "nb")
 			k.bx("brz", x - 0.44, FY + 0.6, 0.0, x + 0.44, FY + 0.72, 0.28, 0.01, "n")
-			k.put(Parts.sconce(k), Kit.facing_in(a, FY + 2.4, AP - 0.24) * Transform3D(Basis.IDENTITY, Vector3(x, 0, 0)))
+			k.put(Parts.sconce(k), Transform3D(Basis.IDENTITY, Vector3(x, FY + 2.4, 0.24)))
 		k.pop()
 		# the walk behind it
 		k.push(Kit.facing_in(a, 0.0, 0.0))
@@ -545,12 +548,20 @@ static func _farm(k: Kit) -> void:
 			k.sb("ash", -hw, 0.0, -0.75, hw, 0.62, 0.75, 0.03, "b")
 			k.bx("brz", -hw - 0.012, 0.40, -0.762, hw + 0.012, 0.46, 0.762, 0.0, "tb")
 			k.quad("soil", Vector3(-hw + 0.12, 0.625, -0.63), Vector3(hw - 0.12, 0.625, -0.63), Vector3(hw - 0.12, 0.625, 0.63), Vector3(-hw + 0.12, 0.625, 0.63), Vector3.UP)
-			# the lamp over the bed: a long bronze trough on two hangers
-			k.bx("brz", -hw, 3.5, -0.18, hw, 3.62, 0.18, 0.0, "b")
-			k.quad("g.white", Vector3(-hw + 0.05, 3.5, -0.14), Vector3(hw - 0.05, 3.5, -0.14), Vector3(hw - 0.05, 3.5, 0.14), Vector3(-hw + 0.05, 3.5, 0.14), Vector3.DOWN)
+			# the lamp over the bed: a long bronze trough on two hangers, its light well up inside, blades across it: one sees the beds lit and
+			# not the lamps
+			k.bx("brz", -hw, 3.62, -0.20, hw, 3.72, 0.20, 0.0, "b")
 			for s: float in [-1.0, 1.0]:
-				k.bx("brz", s * hw * 0.8 - 0.02, 0.6, -0.72, s * hw * 0.8 + 0.02, 3.5, -0.68, 0.0, "tb")
-				k.bx("brz", s * hw * 0.8 - 0.02, 3.52, -0.72, s * hw * 0.8 + 0.02, 3.56, -0.18, 0.0, "")
+				k.bx("brz", -hw, 3.40, minf(s * 0.185, s * 0.20), hw, 3.62, maxf(s * 0.185, s * 0.20), 0.0, "t")
+				k.quad("g.baf", Vector3(-hw + 0.02, 3.405, s * 0.184), Vector3(hw - 0.02, 3.405, s * 0.184), Vector3(hw - 0.02, 3.62, s * 0.184), Vector3(-hw + 0.02, 3.62, s * 0.184), Vector3(0, 0, -s))
+				k.bx("brz", minf(s * (hw - 0.015), s * hw), 3.40, -0.185, maxf(s * (hw - 0.015), s * hw), 3.62, 0.185, 0.0, "t")
+			k.quad("g.farm", Vector3(-hw + 0.05, 3.615, -0.15), Vector3(hw - 0.05, 3.615, -0.15), Vector3(hw - 0.05, 3.615, 0.15), Vector3(-hw + 0.05, 3.615, 0.15), Vector3.DOWN)
+			var nb := int(hw * 2.0 / 0.30)
+			for j in range(1, nb):
+				k.bx("g.baf", -hw + hw * 2.0 * j / nb - 0.004, 3.43, -0.184, -hw + hw * 2.0 * j / nb + 0.004, 3.60, 0.184, 0.0, "tns")
+			for s: float in [-1.0, 1.0]:
+				k.bx("brz", s * hw * 0.8 - 0.02, 0.6, -0.72, s * hw * 0.8 + 0.02, 3.70, -0.68, 0.0, "b")
+				k.bx("brz", s * hw * 0.8 - 0.02, 3.62, -0.68, s * hw * 0.8 + 0.02, 3.66, -0.20, 0.0, "")
 			k.pop()
 			var c: String = crop[(i + q * 2) % 5]
 			var n := int(hw * 2.0 / 0.62)

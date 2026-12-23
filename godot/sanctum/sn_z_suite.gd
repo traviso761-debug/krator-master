@@ -215,6 +215,22 @@ static func _ante(c: Dictionary) -> void:
 		k.sweep("wood", PackedVector2Array([Vector2(-m * HX, 0.0), Vector2(-m * HX, -7.5)]), Kit.prof_string(0.30, 0.14), y, {"at": Vector2(0, -4)})
 		k.sweep("wood", PackedVector2Array([Vector2(-HX, 0.0), Vector2(HX, 0.0)]), Kit.prof_string(0.30, 0.14), y, {"at": Vector2(0, -4)})
 		k.sweep("wood", PackedVector2Array([Vector2(-HX, -7.5), Vector2(HX, -7.5)]), Kit.prof_string(0.30, 0.14), y, {"at": Vector2(0, -4)})
+	# a dark room to the height of a man's reach twice over, and a pale lit one above it: fields in the wainscot, and over the rail white
+	# lacquer washed by lamps that lie along the rail's top
+	for zz: float in [0.0, -7.5]:
+		var d := -1.0 if zz == 0.0 else 1.0
+		for s: float in [-1.0, 1.0]:
+			for q: Array in [[0.32, 0.98, 0.028], [1.16, 4.60, 0.028]]:
+				k.bx("wood", minf(s * 2.20, s * 4.35), q[0], minf(zz, zz + d * float(q[2])), maxf(s * 2.20, s * 4.35), q[1], maxf(zz, zz + d * float(q[2])), 0.014, "s" if d < 0.0 else "n")
+			k.bx("pnl", minf(s * 2.09, s * 4.46), 5.12, minf(zz, zz + d * 0.03), maxf(s * 2.09, s * 4.46), 8.06, maxf(zz, zz + d * 0.03), 0.01, "b")
+		k.bx("pnl", -1.81, 5.12, minf(zz, zz + d * 0.03), 1.81, 8.06, maxf(zz, zz + d * 0.03), 0.01, "b")
+	for s: float in [-1.0, 1.0]:
+		var win := s * m > 0.0
+		for q: Array in ([[-0.45, -1.95], [-2.25, -2.62], [-4.88, -5.25], [-5.55, -7.05]] if win else [[-0.45, -1.83], [-2.13, -5.80], [-6.10, -7.05]]):
+			k.bx("pnl", minf(s * HX, s * (HX - 0.03)), 5.12, q[1], maxf(s * HX, s * (HX - 0.03)), 8.06, q[0], 0.01, "b")
+	for q: Array in [[Vector3(0, 0, -0.045), 9.6, 0.0], [Vector3(0, 0, -7.455), 9.6, 0.0], [Vector3(-m * 4.955, 0, -3.75), 0.0, 7.2]]:
+		var p: Vector3 = q[0]
+		k.bx(_g(c, 0), p.x - float(q[1]) * 0.5 - 0.02, 5.085, p.z - float(q[2]) * 0.5 - 0.02, p.x + float(q[1]) * 0.5 + 0.02, 5.10, p.z + float(q[2]) * 0.5 + 0.02, 0.0, "b")
 	k.flat("wood", r, 9.0, false)
 	for j in 4:
 		var zz := -1.5 - 1.5 * j
@@ -629,7 +645,7 @@ static func _library(c: Dictionary) -> void:
 	k.prism("blk", Kit.cruci(1.15, 0.62, 3, 0.10, Vector2(0, zb - 0.55)), 0.0, 0.42)
 	k.prism("gilt", Kit.cruci(1.17, 0.64, 3, 0.10, Vector2(0, zb - 0.55)), 0.30, 0.34, {"bot": true})
 	k.sol_box(-1.2, 0.0, zb - 1.3, 1.2, 4.0, zb + 0.05)
-	z.call("figure", "res://data/statues/eternian/et_statue_orans_gold.glb", Vector3(0, 0.42, zb - 0.62), 0.0, 4.2, {"solid": true})
+	z.call("figure", "res://data/statues/eternian/et_statue_orans_gold.glb", Vector3(0, 0.42, zb - 0.62), 0.0, 4.2, {"solid": true, "body": "gilt", "foot": "blk"})
 
 
 ## the building, on a table: s its scale; the light in it is where one stands
@@ -804,8 +820,12 @@ static func _bed(c: Dictionary) -> void:
 	# and behind the screen, in the corner by the door, the one that is used
 	z.call("prop", "ancients_med_bed", Vector3(-9.62 * m, 0, -14.75), 0.0)
 	_piece(c, "et_court_withdrawn_screen", Vector3(-9.78, 0, -16.72), PI, Vector3(1.8, 2.04, 0.38))
-	# the other corner: a chest of nacre under a glass that shows nothing
-	_piece(c, "et_farport_nacre_chest", Vector3(x1 + 0.46, 0, -14.80), PI * 0.5, Vector3(1.24, 0.76, 0.62))
+	# the other corner: a blanket chest of black glass, a stepped moon of porcelain let into its front, under a mirror that shows nothing
+	for q: Array in [["gilt", 0.10, 0.66, 0.0, 0.05, 0.56], ["obs", 0.06, 0.70, 0.05, 0.545, 0.62], ["gilt", 0.075, 0.685, 0.545, 0.560, 0.605], ["obs", 0.04, 0.72, 0.560, 0.625, 0.64], ["velv", 0.16, 0.60, 0.625, 0.685, 0.40]]:
+		_b(c, q[0], x1 + float(q[1]), q[3], -14.80 - float(q[5]), x1 + float(q[2]), q[4], -14.80 + float(q[5]), 0.0 if q[0] == "gilt" else 0.014)
+	for q: Array in [[0.40, 0.040], [0.29, 0.085], [0.18, 0.130], [0.07, 0.165]]:
+		_b(c, "mask", x1 + 0.70, 0.31 - float(q[1]), -14.80 - float(q[0]), x1 + 0.703 + 0.004 * float(q[1]), 0.31 + float(q[1]), -14.80 + float(q[0]))
+	k.sol_box(minf(m * (x1 + 0.04), m * (x1 + 0.72)), 0.0, -15.44, maxf(m * (x1 + 0.04), m * (x1 + 0.72)), 0.66, -14.16)
 	for q: Array in [["gilt", 0.62, 1.16, 2.86, 0.020, 0.052], ["obs", 0.54, 1.24, 2.78, 0.052, 0.060]]:
 		_b(c, q[0], x1 + float(q[4]), q[2], -14.80 - float(q[1]), x1 + float(q[5]), q[3], -14.80 + float(q[1]), 0.0, "w")
 	for j in 3:
@@ -951,7 +971,9 @@ static func _light(c: Dictionary) -> void:
 	z.call("spot", to + S * 150.0, to, Color(1.0, 0.80, 0.50), 6.4, 230.0, 12.6, {"shadow": true, "fog": 1.5 if held else 1.0, "att": 0.0, "edge": 0.2, "size": 0.25, "gi": 0.6, "bias": 0.03, "nbias": 0.8, "blur": 0.8, "name": "Ten"})
 	var warm := Color(1.0, 0.76, 0.48)
 	# the antechamber
-	_lit(c, z.call("omni", Vector3(0, 5.6, -3.75), warm, 2.1, 10.5, {"att": 1.0, "fog": 0.5, "spec": 0.4, "shadow": true, "size": 0.1, "cube": true}), -3.0)
+	_lit(c, z.call("omni", Vector3(0, 5.6, -3.75), warm, 1.7, 10.5, {"att": 1.0, "fog": 0.5, "spec": 0.4, "shadow": true, "size": 0.1, "cube": true}), -3.0)
+	for q: Array in [[Vector3(0, 5.14, -0.13), Vector3(0, 1, 0.32), 9.4], [Vector3(0, 5.14, -7.37), Vector3(0, 1, -0.32), 9.4], [Vector3(-m * 4.87, 5.14, -3.75), Vector3(-m * 0.32, 1, 0), 7.0], [Vector3(m * 4.87, 5.14, -3.75), Vector3(m * 0.32, 1, 0), 7.0]]:
+		_lit(c, z.call("area", q[0], q[1], q[2], 0.10, Color(1.0, 0.83, 0.58), 5.2, 5.0, {"spec": 0.1, "fog": 0.2, "far": 30.0}), -3.6)
 	_lit(c, z.call("area", Vector3(-m * 4.72, 4.0, -3.95), Vector3(-m * 0.22, -1, 0), 3.2, 0.10, warm, 9.0, 4.2, {"spec": 0.4, "fog": 0.3}), -4.0)
 	for x: float in [-4.35, 4.35]:
 		_lit(c, z.call("omni", Vector3(x, 2.05, -7.0 if x * m > 0.0 else -0.62), warm, 0.55, 4.0, {"att": 1.2, "fog": 0.4, "spec": 0.3}), -3.5)
