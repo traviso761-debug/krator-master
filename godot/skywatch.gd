@@ -2997,7 +2997,7 @@ func _law_hold_tick() -> bool:
 func _physics_process(dt: float) -> void:
 	if _law_hold_tick():
 		if avatar_rig != null:
-			avatar_rig.sync_walker(dt, false, first_person, Vector3.ZERO, yaw, false)
+			avatar_rig.sync_walker(dt, walk_mode and eyepiece_idx < 0, first_person, Vector3.ZERO, yaw, false)      # (it stands in the cell)
 		return
 	if not walk_mode or walker == null or eyepiece_idx >= 0:
 		if avatar_rig != null:
@@ -3104,8 +3104,11 @@ func _process(dt: float) -> void:
 	if snow_particles != null and cam != null:
 		snow_particles.global_position = cam.global_position + Vector3(0.0, 8.0, 0.0)
 	if avatar_rig != null and walker != null:
+		# (only to put it away: on foot it is stepped with the body, in _physics_process, and a second step here played its
+		# clips at double speed)
 		var av_active: bool = walk_mode and eyepiece_idx < 0 and (_npc_talk == null or not _npc_talk.is_open())
-		avatar_rig.sync_walker(dt, av_active, first_person, Vector3(walker.velocity.x, 0.0, walker.velocity.z), yaw, Input.is_key_pressed(KEY_SHIFT))
+		if not av_active:
+			avatar_rig.sync_walker(dt, false, first_person, Vector3.ZERO, yaw, false)
 
 	_pmark("weather+avatar")
 	if _mouse_captured_for_drag and not (Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) or Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) or Input.is_mouse_button_pressed(MOUSE_BUTTON_MIDDLE)):

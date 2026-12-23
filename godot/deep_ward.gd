@@ -273,9 +273,7 @@ func _setup_walker_and_camera() -> void:
 	add_child(walker)
 
 	if DwLife._has_character_pieces():
-		avatar_rig = PlayerAvatar.WalkerAvatarRig.new()
-		walker.add_child(avatar_rig)
-		avatar_rig.visible = false # Strictly 3rd-person-only per pitfalls.md §19!
+		avatar_rig = PlayerAvatar.attach_to_walker(walker, 0.0, null) # Hidden until walked in 3rd person (pitfalls.md §19)
 
 	cam = Camera3D.new()
 	cam.name = "MainCamera"
@@ -829,7 +827,7 @@ func _physics_process(dt: float) -> void:
 		var back_dir: Vector3 = Vector3(sin(yaw) * cos(pitch), -sin(pitch), cos(yaw) * cos(pitch))
 		cam.global_position = walker.global_position + Vector3(0.0, 1.55, 0.0) + back_dir * 4.6
 		if avatar_rig != null:
-			avatar_rig.sync_walker(dt, true, false, walker.velocity, yaw, walker.is_on_floor())
+			avatar_rig.sync_walker(dt, true, false, walker.velocity, yaw, run_k > 1.5)
 
 
 func _sync_tide_and_fleets(dt: float) -> void:
