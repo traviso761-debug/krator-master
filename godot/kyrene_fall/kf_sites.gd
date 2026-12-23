@@ -472,6 +472,7 @@ func _show(m: ArrayMesh) -> void:
 func _shot(i: int) -> void:
 	if _foot != null:
 		_foot.set_physics_process(false)
+		_foot.scavenge.rest()
 	field.unstand()
 	_cam.near = 0.5
 	var q: Array = SHOTS[site][i]

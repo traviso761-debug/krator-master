@@ -323,7 +323,7 @@ func stand(p: Vector2, all := false) -> void:
 		if off < 30.0 and not _live.has(k) and more.call():
 			if not _faces.has(q[0]):
 				_faces[q[0]] = form(q[0], 0).get_faces()
-			_body(k, q[1] * (_faces[q[0]] as PackedVector3Array))
+			_body(k, q[1] * (_faces[q[0]] as PackedVector3Array)).set_meta("piece", q)
 	for k: Variant in _live.keys():
 		if not want.has(k):
 			_live[k].queue_free()
@@ -334,7 +334,7 @@ func standing() -> int:
 	return _live.size()
 
 
-func _body(k: Variant, faces: PackedVector3Array) -> void:
+func _body(k: Variant, faces: PackedVector3Array) -> StaticBody3D:
 	var m := ConcavePolygonShape3D.new()
 	m.backface_collision = true                                                 # plate is solid from either side
 	m.set_faces(faces)
@@ -344,6 +344,7 @@ func _body(k: Variant, faces: PackedVector3Array) -> void:
 	b.add_child(c)
 	solid.add_child(b)
 	_live[k] = b
+	return b
 
 
 func _tile(c: Vector2i) -> PackedVector3Array:

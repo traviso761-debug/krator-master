@@ -1,11 +1,14 @@
 extends CharacterBody3D
-## A person on foot in Darling or anywhere in the debris (kf_sites.gd, key F or --kf-walk): W A S D, Shift to run, Space to jump, the mouse to look, Esc to let it go.
+## A person on foot in Darling or anywhere in the debris (kf_sites.gd, key F or --kf-walk): W A S D, Shift to run, Space to jump, E to search the wreckage, I for what is carried, the mouse to look, Esc to let it go.
 ## The shared walker (krator/world_walk.gd) needs a streamed region under it; this scene is one place with no stream. The step-up is that file's.
 
 const STEP := 0.6
 const EYE := 1.65
 
+const Scavenge := preload("res://kyrene_fall/kf_scavenge.gd")
+
 var h: Node3D
+var scavenge: CanvasLayer                   # what E does with the wreckage in reach
 var yaw := 0.0
 var pitch := 0.0
 var go := PackedVector2Array()              # a test's route (world x, z): walked a point at a time instead of the keys
@@ -27,6 +30,13 @@ func _init() -> void:
 
 func start(host: Node3D, at: Vector2, look: Vector2) -> void:
 	h = host
+	if scavenge == null:
+		scavenge = Scavenge.new()
+		scavenge.h = h
+		scavenge.foot = self
+		add_child(scavenge)
+	scavenge.visible = true
+	scavenge.hud.visible = true
 	position = Vector3(at.x, h.height(at.x, at.y) + 0.1, at.y)
 	yaw = atan2(-look.x, -look.y)
 	velocity = Vector3.ZERO
@@ -63,6 +73,7 @@ func _physics_process(dt: float) -> void:
 		d = Basis(Vector3.UP, yaw) * Vector3(k.x, 0, k.y).normalized()
 		if Input.is_physical_key_pressed(KEY_SHIFT):
 			pace = 6.0
+	pace *= scavenge.salvage.inv.speed()                                        # what is carried past one's strength slows
 	var was := position
 	velocity.x = d.x * pace
 	velocity.z = d.z * pace
@@ -77,6 +88,7 @@ func _physics_process(dt: float) -> void:
 		velocity.y = 0.0
 	if not go.is_empty():
 		stuck = stuck + 1 if Vector2(position.x - was.x, position.z - was.z).length() < pace * dt * 0.2 else 0
+	scavenge.step(dt)
 	h._cam.transform = Transform3D(Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, pitch), position + Vector3(0, EYE, 0))
 
 

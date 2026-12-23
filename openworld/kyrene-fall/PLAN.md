@@ -91,6 +91,13 @@ Four stops along it are drawn (`trail-pits`, `-slabs`, `-rim`, `-chasms`).
 One walks out of it into the field (2026-12-23): by the great gate, over what the town has not yet cut up, and from 4 km out onto the long trail
 itself, whose towers stand on the horizon. `godot/tests/kyrene_darling_field_test.gd` walks from the stair to 1 km out and home.
 
+**The wreckage can be searched** (2026-12-23; `kf_salvage.gd` the data, `kf_scavenge.gd` the player's side; `godot/tests/kyrene_salvage_test.gd`).
+E searches the piece one faces, I shows what is carried. What a piece holds follows from what it was (a machine: motors and relays; fallen decks:
+circuits and relics; a beam: scrap) and is rolled from its place, so it is the same on every visit and never refills. A piece over 10 m has two to eight sides, each
+searched from where one stands. Within 16 km of a town (the trail's own `picked` places) sides are stripped already, three in four at the gate. The goods are
+the trade goods' ids and unit masses; E takes what can be carried at a full pace, a double click takes the rest and slows the walker. Not yet: a buyer
+in Darling (the economy is on another branch), a save file (`to_dict` and `from_dict` are there for the game's), the salvage inside the great wrecks themselves.
+
 **Why the wreck can stay lonely:** its shelf is hot desert (173 mm, all of it evaporating), the nearest fresh water is the snowmelt wash 9 km off,
 seasonal, and no village is within 390 km. People could live there on the hull's rain (`tools/water.py`: 2% of the roof waters 4,200), so
 the reason nobody does is the distance, not thirst. Its best artifacts are still in it for the same reason.
