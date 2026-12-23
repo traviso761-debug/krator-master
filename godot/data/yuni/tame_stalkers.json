@@ -1,0 +1,395 @@
+{
+ "format": "krator-yuni-tame-stalkers",
+ "plan": "openworld/PLAN-YUNI-CITY.md section 7",
+ "note": "Positions are in each frame's local metres: a Vault piece's own frame, or the campus plan (placeholder until tools/lay_yuni.js lays the city; Y9 of the plan). Only the Vault pair is armed.",
+ "units": [
+  {
+   "id": "ts_vault_gate_w",
+   "rig": "st_harpooner",
+   "armed": true,
+   "post": "vault_gate",
+   "frame": "yuni-vault:yv_gatehouse",
+   "cradle": [
+    -6.0,
+    0,
+    4.0
+   ],
+   "route": [
+    [
+     -4.0,
+     0,
+     8.0
+    ],
+    [
+     -4.0,
+     0,
+     14.0
+    ]
+   ]
+  },
+  {
+   "id": "ts_vault_gate_e",
+   "rig": "st_harpooner",
+   "armed": true,
+   "post": "vault_gate",
+   "frame": "yuni-vault:yv_gatehouse",
+   "cradle": [
+    6.0,
+    0,
+    4.0
+   ],
+   "route": [
+    [
+     4.0,
+     0,
+     8.0
+    ],
+    [
+     4.0,
+     0,
+     14.0
+    ]
+   ]
+  },
+  {
+   "id": "ts_antechamber_n",
+   "rig": "st_blade",
+   "armed": false,
+   "post": "antechamber",
+   "frame": "yuni-vault:yv_antechamber",
+   "cradle": [
+    -9.0,
+    0,
+    -3.0
+   ],
+   "route": [
+    [
+     -8.0,
+     0,
+     4.0
+    ],
+    [
+     0.0,
+     0,
+     9.0
+    ],
+    [
+     8.0,
+     0,
+     4.0
+    ],
+    [
+     0.0,
+     0,
+     -8.0
+    ]
+   ]
+  },
+  {
+   "id": "ts_antechamber_s",
+   "rig": "st_blade",
+   "armed": false,
+   "post": "antechamber",
+   "frame": "yuni-vault:yv_antechamber",
+   "cradle": [
+    9.0,
+    0,
+    -3.0
+   ],
+   "route": [
+    [
+     8.0,
+     0,
+     4.0
+    ],
+    [
+     0.0,
+     0,
+     -8.0
+    ],
+    [
+     -8.0,
+     0,
+     4.0
+    ],
+    [
+     0.0,
+     0,
+     9.0
+    ]
+   ]
+  },
+  {
+   "id": "ts_engineering_quad_a",
+   "rig": "st_blade",
+   "armed": false,
+   "post": "engineering_quad",
+   "frame": "campus-plan",
+   "cradle": [
+    -46,
+    0,
+    -36
+   ],
+   "route": [
+    [
+     -40,
+     0,
+     -30
+    ],
+    [
+     0,
+     0,
+     -30
+    ],
+    [
+     0,
+     0,
+     10
+    ],
+    [
+     -40,
+     0,
+     10
+    ]
+   ]
+  },
+  {
+   "id": "ts_engineering_quad_b",
+   "rig": "st_blade",
+   "armed": false,
+   "post": "engineering_quad",
+   "frame": "campus-plan",
+   "cradle": [
+    -34,
+    0,
+    -36
+   ],
+   "route": [
+    [
+     0,
+     0,
+     10
+    ],
+    [
+     -40,
+     0,
+     10
+    ],
+    [
+     -40,
+     0,
+     -30
+    ],
+    [
+     0,
+     0,
+     -30
+    ]
+   ]
+  },
+  {
+   "id": "ts_admo_a",
+   "rig": "st_blade",
+   "armed": false,
+   "post": "admo",
+   "frame": "campus-plan",
+   "cradle": [
+    24,
+    0,
+    -26
+   ],
+   "route": [
+    [
+     30,
+     0,
+     -20
+    ],
+    [
+     70,
+     0,
+     -20
+    ],
+    [
+     70,
+     0,
+     20
+    ],
+    [
+     30,
+     0,
+     20
+    ]
+   ]
+  },
+  {
+   "id": "ts_admo_b",
+   "rig": "st_blade",
+   "armed": false,
+   "post": "admo",
+   "frame": "campus-plan",
+   "cradle": [
+    36,
+    0,
+    -26
+   ],
+   "route": [
+    [
+     70,
+     0,
+     20
+    ],
+    [
+     30,
+     0,
+     20
+    ],
+    [
+     30,
+     0,
+     -20
+    ],
+    [
+     70,
+     0,
+     -20
+    ]
+   ]
+  },
+  {
+   "id": "ts_libbo_a",
+   "rig": "st_blade",
+   "armed": false,
+   "post": "libbo",
+   "frame": "campus-plan",
+   "cradle": [
+    -26,
+    0,
+    34
+   ],
+   "route": [
+    [
+     -20,
+     0,
+     40
+    ],
+    [
+     20,
+     0,
+     40
+    ],
+    [
+     20,
+     0,
+     80
+    ],
+    [
+     -20,
+     0,
+     80
+    ]
+   ]
+  },
+  {
+   "id": "ts_libbo_b",
+   "rig": "st_blade",
+   "armed": false,
+   "post": "libbo",
+   "frame": "campus-plan",
+   "cradle": [
+    -14,
+    0,
+    34
+   ],
+   "route": [
+    [
+     20,
+     0,
+     80
+    ],
+    [
+     -20,
+     0,
+     80
+    ],
+    [
+     -20,
+     0,
+     40
+    ],
+    [
+     20,
+     0,
+     40
+    ]
+   ]
+  },
+  {
+   "id": "ts_campus_wall_a",
+   "rig": "st_blade",
+   "armed": false,
+   "post": "campus_wall",
+   "frame": "campus-plan",
+   "cradle": [
+    -96,
+    0,
+    -96
+   ],
+   "route": [
+    [
+     -90,
+     0,
+     -90
+    ],
+    [
+     90,
+     0,
+     -90
+    ],
+    [
+     90,
+     0,
+     90
+    ],
+    [
+     -90,
+     0,
+     90
+    ]
+   ]
+  },
+  {
+   "id": "ts_campus_wall_b",
+   "rig": "st_blade",
+   "armed": false,
+   "post": "campus_wall",
+   "frame": "campus-plan",
+   "cradle": [
+    -84,
+    0,
+    -96
+   ],
+   "route": [
+    [
+     90,
+     0,
+     90
+    ],
+    [
+     -90,
+     0,
+     90
+    ],
+    [
+     -90,
+     0,
+     -90
+    ],
+    [
+     90,
+     0,
+     -90
+    ]
+   ]
+  }
+ ]
+}

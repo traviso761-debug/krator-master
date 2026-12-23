@@ -5046,8 +5046,268 @@
      "venue": "office"
     }
    }
+  },
+  "yuni-flamboyant": {
+   "id": "yuni-flamboyant",
+   "name": "Yuni city: the Flamboyant set",
+   "culture": "yuni",
+   "lineage": "native",
+   "pack": "yuni-flamboyant",
+   "native": true,
+   "defaultDoorH": 2.3,
+   "access": "ground",
+   "pieceCount": 11,
+   "tradeCount": 0,
+   "order": [
+    "fl_bone_cottage",
+    "fl_wave_cottage",
+    "fl_bone_house",
+    "fl_wave_house",
+    "fl_dragon_house",
+    "fl_bone_tower_house",
+    "fl_wave_corner_shop",
+    "fl_mushroom_villa",
+    "fl_kiosk",
+    "fl_gate_pavilion",
+    "fl_serpent_court"
+   ],
+   "trades": {},
+   "pieces": {
+    "fl_bone_cottage": {
+     "name": "Flamboyant cottage (bone frame, sea)",
+     "w": 10.3,
+     "d": 10.55,
+     "h": 5.502,
+     "variants": 1,
+     "family": "flamboyant",
+     "wealth": 0.75,
+     "types": [
+      "house",
+      "flamboyant"
+     ],
+     "doorH": 2.5,
+     "culture": "yuni",
+     "venue": "house"
+    },
+    "fl_wave_cottage": {
+     "name": "Flamboyant cottage (wave frame, fire)",
+     "w": 10.4,
+     "d": 9.4,
+     "h": 6.0,
+     "variants": 1,
+     "family": "flamboyant",
+     "wealth": 0.75,
+     "types": [
+      "house",
+      "flamboyant"
+     ],
+     "doorH": 2.5,
+     "culture": "yuni",
+     "venue": "house"
+    },
+    "fl_bone_house": {
+     "name": "Flamboyant house (bone frame, orchard)",
+     "w": 13.04,
+     "d": 12.95,
+     "h": 9.66,
+     "variants": 1,
+     "family": "flamboyant",
+     "wealth": 0.75,
+     "types": [
+      "house",
+      "flamboyant"
+     ],
+     "doorH": 2.5,
+     "culture": "yuni",
+     "venue": "house"
+    },
+    "fl_wave_house": {
+     "name": "Flamboyant house (wave frame, night)",
+     "w": 12.4,
+     "d": 11.6,
+     "h": 9.3,
+     "variants": 1,
+     "family": "flamboyant",
+     "wealth": 0.75,
+     "types": [
+      "house",
+      "flamboyant"
+     ],
+     "doorH": 2.5,
+     "culture": "yuni",
+     "venue": "house"
+    },
+    "fl_dragon_house": {
+     "name": "Flamboyant house with the dragon roof (sugar)",
+     "w": 12.3,
+     "d": 12.55,
+     "h": 9.21,
+     "variants": 1,
+     "family": "flamboyant",
+     "wealth": 0.85,
+     "types": [
+      "house",
+      "flamboyant"
+     ],
+     "doorH": 2.5,
+     "culture": "yuni",
+     "venue": "house"
+    },
+    "fl_bone_tower_house": {
+     "name": "Flamboyant tower house (bone frame, fire)",
+     "w": 10.04,
+     "d": 10.04,
+     "h": 13.6,
+     "variants": 1,
+     "family": "flamboyant",
+     "wealth": 0.85,
+     "types": [
+      "house",
+      "flamboyant",
+      "tower"
+     ],
+     "doorH": 2.5,
+     "culture": "yuni",
+     "venue": "house"
+    },
+    "fl_wave_corner_shop": {
+     "name": "Flamboyant corner shop (wave frame, sea)",
+     "w": 12.4,
+     "d": 12.0,
+     "h": 7.919,
+     "variants": 1,
+     "family": "flamboyant",
+     "wealth": 0.75,
+     "types": [
+      "shop",
+      "house",
+      "flamboyant"
+     ],
+     "doorH": 2.5,
+     "culture": "yuni",
+     "venue": "shop"
+    },
+    "fl_mushroom_villa": {
+     "name": "Flamboyant villa of the mushroom chimneys (bone frame, orchard)",
+     "w": 18.4,
+     "d": 15.4,
+     "h": 9.1,
+     "variants": 1,
+     "family": "flamboyant",
+     "wealth": 0.92,
+     "types": [
+      "house",
+      "flamboyant",
+      "villa"
+     ],
+     "doorH": 2.5,
+     "culture": "yuni",
+     "venue": "house"
+    },
+    "fl_kiosk": {
+     "name": "Flamboyant kiosk (wave frame, sugar)",
+     "w": 6.02,
+     "d": 6.02,
+     "h": 6.21,
+     "variants": 1,
+     "family": "flamboyant",
+     "wealth": 0.75,
+     "types": [
+      "stall",
+      "flamboyant"
+     ],
+     "doorH": 2.3,
+     "culture": "yuni",
+     "venue": "stall"
+    },
+    "fl_gate_pavilion": {
+     "name": "Flamboyant gate pavilion (bone frame, night)",
+     "w": 12.08,
+     "d": 5.08,
+     "h": 7.51,
+     "variants": 1,
+     "family": "flamboyant",
+     "wealth": 0.75,
+     "types": [
+      "gatehouse",
+      "flamboyant"
+     ],
+     "doorH": 2.3,
+     "culture": "yuni",
+     "venue": "gatehouse"
+    },
+    "fl_serpent_court": {
+     "name": "Flamboyant court of the serpent bench (fire)",
+     "w": 18.42,
+     "d": 18.42,
+     "h": 5.65,
+     "variants": 1,
+     "family": "flamboyant",
+     "wealth": 0.75,
+     "types": [
+      "garden",
+      "court",
+      "flamboyant"
+     ],
+     "doorH": 2.5,
+     "culture": "yuni",
+     "venue": "garden"
+    }
+   }
+  },
+  "yuni-archies": {
+   "id": "yuni-archies",
+   "name": "Yuni city: Archie's",
+   "culture": "yuni",
+   "lineage": "native",
+   "pack": "yuni-archies",
+   "native": true,
+   "defaultDoorH": 2.3,
+   "access": "ground",
+   "pieceCount": 2,
+   "tradeCount": 0,
+   "order": [
+    "ar_archies",
+    "ar_archies_yard"
+   ],
+   "trades": {},
+   "pieces": {
+    "ar_archies": {
+     "name": "Archie's (the hero tavern)",
+     "w": 20.3,
+     "d": 15.96,
+     "h": 7.35,
+     "variants": 1,
+     "family": "archies",
+     "wealth": 0.75,
+     "types": [
+      "tavern",
+      "hero",
+      "inn"
+     ],
+     "doorH": 2.4,
+     "culture": "yuni",
+     "venue": "tavern"
+    },
+    "ar_archies_yard": {
+     "name": "Archie's beer yard",
+     "w": 14.436,
+     "d": 10.436,
+     "h": 3.52,
+     "variants": 1,
+     "family": "archies",
+     "wealth": 0.6,
+     "types": [
+      "tavern",
+      "yard"
+     ],
+     "doorH": 2.3,
+     "culture": "yuni",
+     "venue": "tavern"
+    }
+   }
   }
  },
- "kitCount": 20,
- "totalPieces": 275
+ "kitCount": 22,
+ "totalPieces": 288
 }

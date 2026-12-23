@@ -1,0 +1,328 @@
+{
+ "frames": {
+  "bone": [
+   "loggia.bone",
+   "pier.knuckle",
+   "crown.scallop",
+   "pinnacle.bulb"
+  ],
+  "wave": [
+   "crown.wave",
+   "canopy.wave",
+   "chimney.twist",
+   "panel.trencadis"
+  ]
+ },
+ "slots": {
+  "crown": [
+   "crown.wave",
+   "crown.scallop"
+  ],
+  "roof": [
+   "roof.dragon",
+   "flat"
+  ],
+  "chimney": [
+   "chimney.mushroom",
+   "chimney.twist"
+  ],
+  "corner": [
+   "pinnacle.bulb",
+   "pier.knuckle"
+  ],
+  "front": [
+   "loggia.bone",
+   "canopy.wave"
+  ],
+  "window": [
+   "surround.oval"
+  ],
+  "panel": [
+   "panel.trencadis"
+  ],
+  "court": [
+   "bench.serpent",
+   "gate.parabola"
+  ]
+ },
+ "colourSets": {
+  "sea": {
+   "tile": [
+    0.36,
+    0.62,
+    0.86
+   ],
+   "tile2": [
+    0.3,
+    0.74,
+    0.62
+   ],
+   "glass": [
+    0.4,
+    0.66,
+    0.92
+   ],
+   "iron": [
+    0.16,
+    0.3,
+    0.36
+   ],
+   "accent": [
+    0.96,
+    0.96,
+    0.94
+   ],
+   "wall": [
+    0.92,
+    0.94,
+    0.92
+   ]
+  },
+  "fire": {
+   "tile": [
+    0.94,
+    0.48,
+    0.18
+   ],
+   "tile2": [
+    0.92,
+    0.8,
+    0.22
+   ],
+   "glass": [
+    0.96,
+    0.62,
+    0.2
+   ],
+   "iron": [
+    0.36,
+    0.1,
+    0.08
+   ],
+   "accent": [
+    0.86,
+    0.2,
+    0.14
+   ],
+   "wall": [
+    0.96,
+    0.86,
+    0.66
+   ]
+  },
+  "orchard": {
+   "tile": [
+    0.44,
+    0.66,
+    0.28
+   ],
+   "tile2": [
+    0.62,
+    0.36,
+    0.52
+   ],
+   "glass": [
+    0.72,
+    0.62,
+    0.3
+   ],
+   "iron": [
+    0.2,
+    0.26,
+    0.14
+   ],
+   "accent": [
+    0.84,
+    0.62,
+    0.24
+   ],
+   "wall": [
+    0.9,
+    0.82,
+    0.62
+   ]
+  },
+  "night": {
+   "tile": [
+    0.18,
+    0.24,
+    0.62
+   ],
+   "tile2": [
+    0.42,
+    0.22,
+    0.58
+   ],
+   "glass": [
+    0.3,
+    0.3,
+    0.8
+   ],
+   "iron": [
+    0.1,
+    0.1,
+    0.16
+   ],
+   "accent": [
+    0.92,
+    0.74,
+    0.3
+   ],
+   "wall": [
+    0.72,
+    0.74,
+    0.86
+   ]
+  },
+  "sugar": {
+   "tile": [
+    0.94,
+    0.58,
+    0.7
+   ],
+   "tile2": [
+    0.56,
+    0.88,
+    0.74
+   ],
+   "glass": [
+    0.96,
+    0.7,
+    0.8
+   ],
+   "iron": [
+    0.4,
+    0.56,
+    0.52
+   ],
+   "accent": [
+    0.98,
+    0.92,
+    0.78
+   ],
+   "wall": [
+    0.98,
+    0.9,
+    0.86
+   ]
+  }
+ },
+ "format": "krator-yuni-flamboyant-parts",
+ "pack": "yuni-flamboyant",
+ "houses": {
+  "fl_bone_cottage": {
+   "frame": "bone",
+   "colour": "sea",
+   "parts": [
+    "canopy.wave",
+    "chimney.mushroom",
+    "crown.scallop",
+    "loggia.bone",
+    "pier.knuckle",
+    "surround.oval"
+   ]
+  },
+  "fl_wave_cottage": {
+   "frame": "wave",
+   "colour": "fire",
+   "parts": [
+    "canopy.wave",
+    "chimney.twist",
+    "crown.wave",
+    "pier.knuckle",
+    "surround.oval"
+   ]
+  },
+  "fl_bone_house": {
+   "frame": "bone",
+   "colour": "orchard",
+   "parts": [
+    "canopy.wave",
+    "chimney.mushroom",
+    "crown.scallop",
+    "loggia.bone",
+    "pier.knuckle",
+    "pinnacle.bulb",
+    "surround.oval"
+   ]
+  },
+  "fl_wave_house": {
+   "frame": "wave",
+   "colour": "night",
+   "parts": [
+    "canopy.wave",
+    "chimney.twist",
+    "crown.wave",
+    "panel.trencadis",
+    "pier.knuckle",
+    "surround.oval"
+   ]
+  },
+  "fl_dragon_house": {
+   "frame": "wave",
+   "colour": "sugar",
+   "parts": [
+    "canopy.wave",
+    "chimney.mushroom",
+    "pier.knuckle",
+    "roof.dragon",
+    "surround.oval"
+   ]
+  },
+  "fl_bone_tower_house": {
+   "frame": "bone",
+   "colour": "fire",
+   "parts": [
+    "crown.wave",
+    "pier.knuckle",
+    "pinnacle.bulb",
+    "surround.oval"
+   ]
+  },
+  "fl_wave_corner_shop": {
+   "frame": "wave",
+   "colour": "sea",
+   "parts": [
+    "crown.wave",
+    "pier.knuckle",
+    "surround.oval"
+   ]
+  },
+  "fl_mushroom_villa": {
+   "frame": "bone",
+   "colour": "orchard",
+   "parts": [
+    "canopy.wave",
+    "chimney.mushroom",
+    "chimney.twist",
+    "crown.wave",
+    "loggia.bone",
+    "pier.knuckle",
+    "surround.oval"
+   ]
+  },
+  "fl_kiosk": {
+   "frame": "wave",
+   "colour": "sugar",
+   "parts": [
+    "kiosk.round",
+    "pinnacle.bulb"
+   ]
+  },
+  "fl_gate_pavilion": {
+   "frame": "bone",
+   "colour": "night",
+   "parts": [
+    "gate.parabola",
+    "pinnacle.bulb"
+   ]
+  },
+  "fl_serpent_court": {
+   "frame": "wave",
+   "colour": "fire",
+   "parts": [
+    "bench.serpent"
+   ]
+  }
+ }
+}
