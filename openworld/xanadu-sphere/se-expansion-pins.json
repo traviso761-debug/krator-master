@@ -470,6 +470,30 @@
    ],
    "session": "place-existing",
    "note": "core/region/data/stalker-tune.js waystations (yunicrown posts, 8-10 people)"
+  },
+  "settlement:wadi-winda": {
+   "kind": "settlement",
+   "id": "wadi-winda",
+   "name": "Wadi Winda",
+   "type": "village",
+   "px": [
+    1176.06,
+    1039.69
+   ],
+   "session": "gx-new-settlements",
+   "note": "W5, the Winda Riba oasis (450): its well-head on the river's terrace (settlements/wadi-winda/PLAN.md); godot/wadi_winda.tscn"
+  },
+  "settlement:upsprings": {
+   "kind": "settlement",
+   "id": "upsprings",
+   "name": "Upsprings",
+   "type": "village",
+   "px": [
+    1280.0,
+    1106.0
+   ],
+   "session": "gx-new-settlements",
+   "note": "the Yuni Emirate's muster ground on its fan (380); godot/upsprings.tscn"
   }
  }
 }

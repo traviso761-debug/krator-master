@@ -5,6 +5,7 @@ range, the Stalker Gate and the Stalker Peaks, baked as drawn tiles of Greater X
     python openworld/xanadu-sphere/tools/bake_se_expansion.py            real grid (cached), every new tile, stitch, merge
     python openworld/xanadu-sphere/tools/bake_se_expansion.py --tiles=a:b  a slice of the tile list (a tile on disk is kept)
     python openworld/xanadu-sphere/tools/bake_se_expansion.py --merge    only the merge into godot/data/xanadu-drawn/
+    python openworld/xanadu-sphere/tools/bake_se_expansion.py --pins-only    only the pins, into the merged index (seconds)
     python openworld/xanadu-sphere/tools/bake_se_expansion.py --check    the checks on the merged bake, each with its negative
 
 Writes godot/data/xanadu-drawn-se/ (git-ignored): the new tiles (tiles/t_I_J_{h,c,w}.z), their water records and the real and
@@ -687,6 +688,26 @@ def merge():
     return 0
 
 
+def merge_pins(W):
+    """the pins alone, drawn afresh from se-expansion-pins.json into the merged index (and the expansion's own, if it is here):
+    a new pin needs no tile"""
+    out = pins(W)
+    for p in (os.path.join(GX, 'index.json'), os.path.join(OUT, 'index.json')):
+        if not os.path.exists(p):
+            continue
+        d = json.load(open(p, encoding='utf-8'))
+        rec = d.get('se_expansion') if p.startswith(GX + os.sep) and not p.startswith(OUT + os.sep) else d
+        if rec is None:
+            print('pins: %s has no se_expansion (--merge first)' % p)
+            return 1
+        moved = [k for k in out if k in rec['pins'] and rec['pins'][k]['drawn'] != out[k]['drawn']]
+        new = [k for k in out if k not in rec['pins']]
+        rec['pins'] = out
+        _write(p, json.dumps(d, ensure_ascii=False).encode('utf-8'))
+        print('%s: %d pins, new %s, moved %s' % (os.path.relpath(p, ROOT), len(out), new, moved), flush=True)
+    return 0
+
+
 # ---------------------------------------------------------------------------------------------------------- the checks
 def check():
     W = BC.world(K)
@@ -770,6 +791,8 @@ def main(argv):
         return check()
     if '--merge' in argv:
         return merge()
+    if '--pins-only' in argv:
+        return merge_pins(BC.world(K))
     W = BC.world(K)
     P = polygons()
     missing = [n for k, n in REGIONS.items() if k not in P]
