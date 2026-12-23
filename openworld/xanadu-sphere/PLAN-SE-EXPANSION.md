@@ -239,8 +239,9 @@ The places that were built before the expansion was drawn, at their pins in the 
 - **Not placed:** Parabola (Ruinsgate replaces it), Jabal, Eidolon, Ruinsgate (gx-new-settlements); Solta's salt lake, quarry
   and loading yard (they lie past its cut).
 - **Look issues (RTX shots, 2026-12-23).**
-  - Solta was built as a desert town and here stands in lush grass and woodland (flora zoning; session 1's later steppe fix is
-    not in this branch: look again after the merge).
+  - Solta stands in savanna, with grass and trees to its streets. The map gives it 656 mm at 24 C, as its own plan does
+    (BSh, 659 mm), so the steppe rule (`STEPPE_MM`, under 540 mm) leaves it alone: drawn with session 1's steppe on, it looks the
+    same but for wildflowers. Its own scene draws desert scrub. A drier Solta is a choice for the owner, not a fault.
   - Leaves near a lit camp show square magenta patches by day: `shaders/realistic_tree.gdshader`'s leaf light assigns where it
     should add, so a lamp replaces the sun. Shared by every world; proposed as its own task.
   - Mantis's wall has a sharp corner on the lake side, and its spring rills run dead straight (the town's own plan).
