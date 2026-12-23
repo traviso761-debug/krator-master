@@ -190,11 +190,11 @@ habitat Kyrene: `openworld/kyrene-fall/PLAN-DARLING.md`. The rest of this sectio
 |---|---|---|
 | S0 | groundwork (section 2): hamlet foci, pin fixes, site records | small |
 | S1 | Ranger HQ (fixed by its region plan already) | medium |
-| S2 | Upsprings and Downback (the valley road) | medium |
-| S3 | Spindle Fan and the Cradle (switch the stand-ins) | small |
-| S4 | Darling and Ostrukh-on-Water | medium |
-| S5 | Sista Riba and Bissa | medium |
-| S6 | Pit-Head 04 and Lasso | small |
+| S2 | Upsprings and Downback (the valley road) | medium: **built 2026-12-21** on the sites page (`kits/yuni --sites`, `YSITES.upsprings`, `downback`) |
+| S3 | Spindle Fan and the Cradle (switch the stand-ins) | small: **built 2026-12-21** (`YSITES.spindleFan`; the Cradle's farms on ext/23) |
+| S4 | Darling and Ostrukh-on-Water | medium: **built 2026-12-21** (`YSITES.darling`, `ostrukh`) |
+| S5 | Sista Riba and Bissa | medium: **built 2026-12-21** (`YSITES.sistaRiba`, `bissa`; Bissa in the Geomancers' manner on the Yuni engine, not `kits/locus` yet) |
+| S6 | Pit-Head 04 and Lasso | small: **built 2026-12-21** (`YSITES.pitHead`, the floor camp and the rim drawn side by side; Lasso was built in 4.2) |
 | S7 | the Godot pass: each site's records exported and drawn natively; captured packs for YMOD and YFMOD exist | medium |
 
 Each step: `node` tests for its hamlet or city records (each check with a negative), verify on the page that draws it,

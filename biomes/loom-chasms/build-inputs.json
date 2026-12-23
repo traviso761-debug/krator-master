@@ -369,9 +369,9 @@
     "biomes/loom-chasms/src/99-host-take.js": "8090f41c4fd6184e965ae30904d5882f277e2ccb3c15a191e082426dda7d3fe2",
     "biomes/loom-chasms/src/99-tail.html": "b11e55532b18362b049a8b3609e4e2c385ebb3e50282ee6af8ba83ce33b0fa2e",
     "biomes/loom-chasms/stations/cradle/44f-host-far-data.js": "3d9cda8aa18d6c564703d10f1c2fb846f31ed9887c766f16f237a0fc89e0cc02",
-    "biomes/loom-chasms/stations/cradle/44w-host-land.js": "b54c0a82f1abe54d485e379b5e065a4b89f3a8b9494b6c344b311bae1606c457",
-    "biomes/loom-chasms/stations/cradle/86-host-farms.js": "60bbbfebe6a4ae48301c7983486e860c47bf369ee1e9bded158e9b1286d2c5e0",
-    "biomes/loom-chasms/stations/cradle/station.json": "b1037ff700e836c3001bbf23db0d6c22c28ec1c1424989314d090839b18c77ad",
+    "biomes/loom-chasms/stations/cradle/44w-host-land.js": "b4bce9c66e31f55e6a51fad59b3807cc8e5b2ef739f134f0415b5eccc7eddf60",
+    "biomes/loom-chasms/stations/cradle/86-host-farms.js": "766d1093beda699e3f081f103612cd0022a13ad24069cd086b8d7e030417a6e9",
+    "biomes/loom-chasms/stations/cradle/station.json": "1f02fb429c1593e1d7564dea7901138c6b407e5a12b8ca6e83644a6e38fc7646",
     "biomes/loom-chasms/tex/cropBean.albedo.webp": "4e845944779f14cb4edfa34a71de888c0243139e67286738920eb248d43672e0",
     "biomes/loom-chasms/tex/cropFlax.albedo.webp": "d3fa8a61931c130c650ef07ab878dabbe854a06ef5722573e382bcea1633793e",
     "biomes/loom-chasms/tex/cropGrain.albedo.webp": "176df088eef81ee94c33bb20f4bf4696cce780a4c13445ba1fe026c8a3022f36",
@@ -436,7 +436,7 @@
     "core/hamlet/12-hamlet-gather.js": "2b4b6f5b24bdd478f9dd9e66955a034ad20402cdffc2927dd5a5493580542554",
     "core/hamlet/20-hamlet-cultures.js": "cea6b571776aa197cebe7e4dc1a373a64bc59a5fe7bbc5d909e6cfbba4ebd2da",
     "core/hamlet/30-hamlet-village.js": "e3c870bf0262903fdfd702bbf6be45dc9ac7993b4922c65a035428e09dee39c7",
-    "core/hamlet/ext/21-hamlet-yuni.js": "1e2f930e09e7c549e60e8fb61d80ada5c17a170a0404d6c42ae0909b9d4e6043",
+    "core/hamlet/ext/23-hamlet-yuni-frontier.js": "18ba2ad0c300e19a09763e6b429abcce71a7bda3b87a6745a183a0a4e04ad926",
     "core/hazard/20-core-hazard.js": "5a623c9210f70a01f4e8647443de24283bcbc51eb6a12c649cf080f69cf3d7d2",
     "core/hazard/21-core-hazard-flow.js": "7fcd020514737f68c2152f463ac93a2ac51d9fe364f493a249e04df0216251b2",
     "core/host/90-host-camera.js": "ecd2dd8ded83f5d4280e6938cc772c3833fe9221bc49dfbac874dedc609ad966",
@@ -451,7 +451,6 @@
     "core/host/97-host-minimap.js": "24758908dc1f6be4fed09e0aa3a23270187ccd93ff41ada5974bf49b194fc162",
     "core/host/98-host-edit.js": "89038217cde180a076b33d41644bd95285837a9d63f09199bd944e507596997e",
     "core/host/99-host-cutaway.js": "c67cea97b1b18a2a8b3bbc329d5bb5df7fd007a4aee033b21d91fe75cd0ad300",
-    "core/host/host.py": "18f80becdd343f7375785bc5aabdda290761d34376d890ebff8fab0d91fb5288",
     "core/materials/record/23-mat-record.js": "a426d4aa31d48338fad5acce9d2d52f21b2aac582ea824f5e6597423b4b916ab",
     "core/materials/record/25-matlib-host.js": "53681f675b0327f89adc8562fd0ba4ef4d9abeaeca02dedb76f76b3aa1e31cf0",
     "core/minimap/88-core-minimap.js": "34298e883feac23b71ea2c77593d7359c93f1f46a6bbb231f09f6028e59ff50c",
@@ -463,7 +462,7 @@
     "core/shadow/host/12-core-shadow-host.js": "dbcd74523c159e1702abb5fad1cb5ccc8a7a67a71bb8c45e2f363778fd856dc1",
     "core/space/20-core-space.js": "68068f0da30b9115d098604315be2364735b86833a6743ef4444e5e6adbe5780",
     "core/tags/50-core-tags.js": "5d506746c4b5142f76e932cbd798d4ba6926e3865919d7ecd6d39a16e4e5b882",
-    "core/tags/52-core-tags-vocab.js": "dd69f12912dc63e7d31257260a0cd95eeb3390380d7d0abcaee0fec3c8d5ec8b",
+    "core/tags/52-core-tags-vocab.js": "d9368b8bae70e24e9666a1518615e2e99f74afb9809c3fdb3b2addca7eae070c",
     "core/tags/53-core-tags-host.js": "537daf189ec03498b134a049b1555a6d0795823a70e0d0b89e6c68b3b3106c25",
     "core/terrain/35-core-strata.js": "fc431c67de20d8d247752dba9e864e2a9fe0e64889be1fdfa15325c975a58f11",
     "core/terrain/37-core-stacks.js": "ae9a9ea3eac5ad594cd8f8edef2f644f82da3c611c1d9f6b0425f5ae0899e227",
@@ -490,8 +489,6 @@
     "kits/crops/src/20-crop-records.js": "4c4c0d61a32d8bedc4c1df0e4a80add76ba9febe097db1bbf31fdcbef683e8ea",
     "kits/crops/src/22-crop-material.js": "b3ef96818701d181c12f26da7c50bd51f0f1dd94216ad7f5a5ea5faa2c92dfc0",
     "kits/crops/src/40-crop-query.js": "59d6a2c682080c0d37a61ded16e48aa87dc6f68cc0b65de7ae5f49ceec397002",
-    "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
-    "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
@@ -500,10 +497,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/loom-chasms/dist/loom-chasms-cradle.html": "f9a01c3c677c6233cbc49e8939fd81586014f000a0b4963508843625e8e7f57c"
+    "biomes/loom-chasms/dist/loom-chasms-cradle.html": "407bbc6f713988ede28502e78675eee88429e2a18876b540611c51c7bfebe9bc"
    },
    "outputs_raw": {
-    "biomes/loom-chasms/dist/loom-chasms-cradle.html": "f9a01c3c677c6233cbc49e8939fd81586014f000a0b4963508843625e8e7f57c"
+    "biomes/loom-chasms/dist/loom-chasms-cradle.html": "407bbc6f713988ede28502e78675eee88429e2a18876b540611c51c7bfebe9bc"
    }
   },
   "build.py --station loom": {
