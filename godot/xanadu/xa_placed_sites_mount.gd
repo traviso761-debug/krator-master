@@ -898,6 +898,22 @@ func _bin_keeps() -> void:
 		_stamp_line(Vector2.ZERO, (r_v as Dictionary)["pts"], float((r_v as Dictionary)["half"]) + 1.2)
 
 
+## the treads the grass keeps off, in the flora's 4 m squares: the roads, and the towns' own tracks from their gates to them
+func road_bins() -> Dictionary:
+	var was := keep_bins
+	keep_bins = {}
+	for r_v: Variant in roads:
+		_stamp_line(Vector2.ZERO, (r_v as Dictionary)["pts"], float((r_v as Dictionary)["half"]))
+	for S_v: Variant in sites:
+		var S: Dictionary = S_v
+		if S["ground"] != null:
+			for t_v: Variant in (((S["ground"] as RefCounted).get("meta") as Dictionary)["tracks"] as Dictionary).values():
+				_stamp_line(S["origin"], t_v as Array, 3.0)
+	var out := keep_bins
+	keep_bins = was
+	return out
+
+
 ## what the sward keeps off: [{xf, lots, ways, pin}] (xanadu/xa_sampler.gd register_settlement_paving)
 func paving_sets() -> Array:
 	var out: Array = []

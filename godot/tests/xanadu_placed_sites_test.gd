@@ -183,6 +183,16 @@ func _run() -> void:
 			if boxes.any(func(b: Variant) -> bool: return (b as Rect2).has_point(p)):
 				road_bad += 1
 	ok("no road enters a station", road_bad == 0, str(road_bad))
+	# the grass is kept off the treads: Esper's north track, bin by bin, and not off the ground beside it
+	var rb: Dictionary = M.call("road_bins")
+	var nt: Array = (((E["ground"] as RefCounted).get("meta") as Dictionary)["tracks"] as Dictionary)["north"]
+	var bare := 0
+	var beside_t := 0
+	for q_v: Variant in nt:
+		var q := (E["origin"] as Vector2) + Vector2(float((q_v as Array)[0]), float((q_v as Array)[1]))
+		bare += int(rb.has(Vector2i(floori(q.x / 4.0), floori(q.y / 4.0))))
+		beside_t += int(rb.has(Vector2i(floori((q.x + 40.0) / 4.0), floori(q.y / 4.0))))
+	ok("no grass on Esper's north track", nt.size() > 5 and bare == nt.size() and beside_t < nt.size() / 2, "%d of %d points, %d beside it" % [bare, nt.size(), beside_t])
 	ok("no road goes near the ruin", near_ruin > 5000.0, "%.0f m" % near_ruin)
 	var spurs := {}
 	for R_v: Variant in (M.get("roads") as Array):

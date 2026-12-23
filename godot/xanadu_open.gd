@@ -271,6 +271,7 @@ func _setup_life() -> void:
 			twins_tubes_mount.call("keep_plants", flora)
 		if placed_sites_mount != null:
 			placed_sites_mount.call("keep_plants", flora)
+			overland_trails.merge(placed_sites_mount.call("road_bins"))
 		var th_m := _theodiga_town_mount()
 		if th_m != null:
 			th_m.call("keep_plants", flora)
