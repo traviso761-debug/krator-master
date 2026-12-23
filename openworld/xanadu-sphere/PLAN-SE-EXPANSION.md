@@ -192,7 +192,21 @@ key form `<kind>:<id>` and the `session` field. The pins from `openworld/north-b
   (purple, orange) remain round the Gatehouse (a town's or a station's own planting, at most 2 % of its trees); the far
   field of the wildflowers (`wildflower_far.gdshader`) draws a dense drift as a solid sheet at range by the owner's
   12-17 ask, which on the open Bowl reads as hard-edged coloured rectangles at 300-600 m (the reshoot with the climate weight
-  smoothed is the same, so it is the far shader's square stipple cells, a change for the wildflowers' owner, not this pass). The licensed packs other than `rocks/` are LFS pointers in
+  smoothed is the same, so it is the far shader's square stipple cells, a change for the wildflowers' owner, not this pass).
+  **The open issues' round (2026-12-22/23).** The north col's green patch is Gate Tarn (`gxse.lake.-11.-7.*`, `-12.-7.*`),
+  shallow clear water over a bed the ground drew as meadow: `es_ground.gdshader`'s `bed_silt` now draws silt and gravel
+  where the bake's wet field is full (GX on, `--no-bed-silt` off); shot 10 reads a stony bed, and Lake Erehwon's shore (14)
+  is unchanged. The far wildflower field: patches jittered in their cells (`krator/wildflowers/wildflowers.gd`), the far
+  shader's thinning on smooth value noise, not square hash cells, and a dense drift's rim lobed at range
+  (`shaders/wildflower_far.gdshader`); far drifts now read ragged, still flat streaks by foreshortening. The Gatehouse's
+  crowns were the Oriental pass's ornamentals (the amber chrysanthemum tree, the blue peacock fan, the pink silk parasol,
+  the prism gum, chroma oak and amethyst giant), traded in for the country's trees on dry ground below the Gatehouse
+  (warm steppe, 16-17 C, so not `cold_steppe`): that pass now returns the country's tree wherever the steppe weight is over
+  0.3, and its dry-country step gives only the saline chalice there. `VALE_ORNAMENT` (the kit's wisteria, haze blossom,
+  anemone stalk, breaker crown and those) keeps off any steppe, HOT_DRY off the cool one, and a cool-steppe town's ring
+  plants `COOL_GARDEN` (ginkgo, frost willow, flame cypress, cloud pine, agate pine). Found with the lattice dump
+  (`KRATOR_XA_LIB_DUMP`); the 08 reshoot shows the steppe's own trees only. The bowl-se test counts them at the Gatehouse
+  and at the warm steppe below it (0 there, with a negative). The licensed packs other than `rocks/` are LFS pointers in
   this worktree (a `Canyon_Arch.glb` load error in the shots' log comes from another pass, not this one).
 
 ## 6. The SE basins' tiles
