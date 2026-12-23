@@ -1,9 +1,11 @@
 extends SceneTree
-# The player's feet hold the ground (krator/character/kchar_stride.gd, WalkerAvatarRig.sync_walker): the figure is walked over a
-# plane, and how far the foot that bears it moves over that plane is measured, step by step, on the skeleton as posed.
+# The player's feet hold the ground (krator/character/kchar_stride.gd; WalkerAvatarRig.sync_walker, and KPartyMember.step for the
+# party): the figure is walked over a plane, and how far the foot that bears it moves over that plane is measured, step by step,
+# on the skeleton as posed.
 #   python tools/harness.py lock --lane auto --stall 60 --desc feet -- godot --headless --path godot --script res://tests/character/walker_feet_test.gd
 # Needs a body's pieces (data/characters/pieces/mpfb_male, mpfb_female, mpfb_giant); a body that is not there is skipped, and none at all fails.
 const PlayerAvatar := preload("res://krator/player_avatar.gd")
+const KPartyMember := preload("res://krator/party/kparty_member.gd")
 const DIR := "res://data/characters"
 const DT := 1.0 / 60.0
 const ON_FLOOR := 0.02                     # metres over the lowest the feet go
@@ -14,6 +16,9 @@ const PACES := [[1.5, false, "a walk", HELD], [2.1, false, "with Ctrl", HELD], [
 # [who, body, its sliders, whether every pace is walked or only a walk's, the worlds' and Skywatch's]
 const WHO := [["a man", "male", {}, true], ["a woman", "female", {}, true], ["a tall man", "male", {"height": 1.0}, false], ["a short woman", "female", {"height": -1.0}, false],
 	["a giant", "giant", {}, false]]
+# the party, by hand: [metres a second asked for, sneaking (six tenths of it), what it is, the most cm a step (the crouched walk's
+# toes drag over the floor as they lift, some 10 cm in the clip itself)]
+var party := [[KGamePace.WALK_MPS, false, "walks", HELD], [float(KGamePace.RUN["base"]), false, "runs", HELD], [KGamePace.WALK_MPS, true, "sneaks", 14.0]]
 var bad := 0
 var walked := 0
 
@@ -42,20 +47,24 @@ func _soles(fig: KCharFigure) -> Array:
 	return out
 
 
-# walked at `v` along z for `secs` after it has settled into it: each step's drift, the clip, its pace, the steps a minute
-func _walk(body: Node3D, rig: Node3D, v: float, sprint: bool, secs: float) -> Dictionary:
-	var fig: KCharFigure = rig.fig
+# `step`ped for `secs` after half a second to settle into it: each step's drift, the clips, the speed it went at
+func _walk(fig: KCharFigure, step: Callable, secs: float) -> Dictionary:
 	var sk := fig.skeleton
 	var soles := _soles(fig)
 	var at := []
 	var turned := INF
 	var was: Array[Quaternion] = []
 	var clips := {}
+	var from := NAN
+	var secs_on := 0.0
 	for i in int((0.5 + secs) / DT):
-		body.position += Vector3(0, 0, v * DT)
-		rig.sync_walker(DT, true, false, Vector3(0, 0, v), PI, sprint)
+		step.call()
 		if i * DT < 0.5:
 			continue
+		if is_nan(from):
+			from = fig.global_position.z
+		else:
+			secs_on += DT
 		clips[fig._clip] = true
 		var row := []
 		for side in 2:
@@ -103,7 +112,12 @@ func _walk(body: Node3D, rig: Node3D, v: float, sprint: bool, secs: float) -> Di
 	var mean := 0.0
 	for d: float in drift:
 		mean += d / drift.size()
-	return {"drift": mean, "path": path / maxf(1.0, drift.size()), "steps": drift.size(), "clips": clips.keys(), "still": turned, "low": low}
+	return {"drift": mean, "path": path / maxf(1.0, drift.size()), "steps": drift.size(), "clips": clips.keys(), "still": turned,
+		"speed": (fig.global_position.z - from) / secs_on}
+
+
+func _said(r: Dictionary) -> String:
+	return "%.1f cm a step end to end, %.1f in all, over %d steps; %s" % [r["drift"], r["path"], r["steps"], ", ".join(PackedStringArray(r["clips"]))]
 
 
 func _giant() -> KCharFigure:
@@ -138,8 +152,12 @@ func _run() -> void:
 		for p: Array in PACES:
 			if not who[3] and not p[0] in [1.5, 6.0, 11.8]:
 				continue
-			var r := _walk(body, rig, p[0], p[1], (2.6 if p[0] < 3.0 else 1.2) * rig.fig.size)
-			var said := "%.1f cm a step end to end, %.1f in all, over %d steps; %s" % [r["drift"], r["path"], r["steps"], ", ".join(PackedStringArray(r["clips"]))]
+			var v: float = p[0]
+			var step := func() -> void:
+				body.position.z += v * DT
+				rig.sync_walker(DT, true, false, Vector3(0, 0, v), PI, p[1])
+			var r := _walk(rig.fig, step, (2.6 if v < 3.0 else 1.2) * rig.fig.size)
+			var said := _said(r)
 			if float(p[3]) <= 0.0:
 				print("     %s at %.1f m/s, %s: %s" % [who[0], p[0], p[2], said])
 			else:
@@ -147,6 +165,20 @@ func _run() -> void:
 			if p[0] == 6.0:
 				ok("... and nothing stands still in the stride", r["still"] > 0.5, "the least a limb turns from frame to frame: %.2f degrees" % r["still"])
 		body.queue_free()
+	for g: String in ["male", "female"]:
+		if not FileAccess.file_exists("%s/pieces/mpfb_%s/base.glb" % [DIR, g]):
+			continue
+		var m := KPartyMember.new()
+		root.add_child(m)
+		m.setup({"id": "feet", "culture": "iziz", "gender": g}, Callable())
+		m.manual = true
+		for p: Array in party:
+			m.sneaking = p[1]
+			var v: float = p[0]
+			var r := _walk(m.fig, func() -> void: m.step(DT, Vector3(0, 0, v)), 2.6 if v < 3.0 else 1.2)
+			ok("a %s of the party %s at %.1f m/s: the foot that bears holds" % ["man" if g == "male" else "woman", p[2], r["speed"]],
+				r["steps"] >= 2 and r["drift"] <= float(p[3]) and r["speed"] > 0.5, _said(r))
+		m.queue_free()
 	ok("a body was there to walk", walked > 0)
 	print("walker_feet_test: %s" % ("PASS" if bad == 0 else "FAIL %d" % bad))
 	quit(0 if bad == 0 else 1)

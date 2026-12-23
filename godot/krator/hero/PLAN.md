@@ -52,15 +52,19 @@ shadow map he is in.
 
 ### 1. The motion on every player character
 
-The nearest to done, and it touches every preset at once. What it changes, measured on one figure over the same flat ground: at 1.45 m/s
-a foot that is down slides about 13 cm in a step with today's walk clip, and under half a centimetre with the captured stride. At the 6 m/s
-the worlds' walker goes without Shift (`world_walk.gd`), today's figure still plays its walk and the foot skates at some 4 m/s; the
-captured one runs. Whatever else is done, that speed wants to come down to a person's walk, or the walk clip off it.
+The nearest to done, and it touches every preset at once. The skating that this step was first for is gone without it (2026-12-23): a
+player's figure, and the party's, takes its walk or its run by the speed it goes at and plays it at (that speed / the clip's own on its
+own legs), `krator/character/kchar_stride.gd`. The foot that bears it then drifts under 4 cm a step from 1.5 to 6.5 m/s on a man, a woman,
+a tall man, a short woman and a giant (`tests/character/walker_feet_test.gd`), where at the 6 m/s the worlds' walker goes without Shift it
+slid some 2 m a step in a walk. With Shift no clip keeps up: 1 to 44 cm a step at Skywatch's 11.8 m/s, some 2 m at a region's 30.
 
-`--hero-gait` works on the man at three heights (about 1.45, 1.65 and 2 m;
-`tests/hero/hero_gait_test.gd`). Left: the women's body (no women's pieces were in the container this was made in), a look at each preset
-standing and walking, then on by default for walkers. It costs 2 to 3 ms a figure in script (here), so it is for the player and a few
-people near by. A crowd would need the solver moved out of script.
+What the captured motion still adds: feet that hold to under half a centimetre and lie on the ground as it slopes, gaits blended with the
+speed and not switched, a lean into turns and stops, and heels that come down. (The walk clip carries each bearing heel 8 to 9 cm up, on
+the man and the woman alike: a tiptoe. Worth a repair of its own, whatever becomes of this step.)
+
+`--hero-gait` holds on the man at three heights (about 1.45, 1.65 and 2 m) and on the woman (`tests/hero/hero_gait_test.gd`). Left: a look
+at each preset standing and walking, then on by default for walkers. It costs 2 to 3 ms a figure in script (here), so it is for the player
+and a few people near by. A crowd would need the solver moved out of script.
 
 ### 2. The shade and the grade in every world
 
