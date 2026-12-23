@@ -239,6 +239,11 @@ The places that were built before the expansion was drawn, at their pins in the 
 | Mantis | its own builders, with its lake, springs and boats | 250 m south of its pin, so the Bowl's `mantis` station lies outside its wall |
 | Resinmonger Estates | Mantis's far village and hamlet | a place of their own 2.0 km SE of Mantis (5.5 km out at 1:1) |
 | Solta | its own builders, with its pans | its pin |
+| Jabal | its own builders and works (`godot/jabal/`) | 1.5 km west of its pin |
+| Eidolon | its own builders, the Citadel in its pit, the garrison (`godot/eidolon/`) | 340 m NW of its pin, which is inside its walls |
+| Ruinsgate | its own builders, the severed arcology, its rain lake and cisterns (`godot/ruinsgate/`) | 1.2 km north of its pin ("Parabola") |
+| Wadi Winda | its own builders (`godot/wadi_winda/`) | its pin |
+| Upsprings | its own builders, the spring and the gate gun (`godot/upsprings/`) | 1.9 km SE of its pin |
 | Ranger HQ | an export of `kits/yuni`'s sites page | its pin |
 | Hub 01 | an export of `kits/ancients`' page | its pin; hidden: no name, no label, no road, nothing to enter |
 | Bani Qaht | the camp Esper's sim draws | its pin |
@@ -281,7 +286,19 @@ The places that were built before the expansion was drawn, at their pins in the 
 - **Esper's older test failures are fixed**: its day runs at the game's pace, a midday rest is taken at the works and not
   walked home for, and the funeral waits for the walk. `esper` 56, `esper_dead` 10, `esper_sim_audit` 24 (13.8% of the day
   walking), `esper_kamal` 11, `esper_fight` 17, `esper_rigo` 7 and `esper_carry` 13 all pass.
-- **Not placed:** Parabola (Ruinsgate replaces it), Jabal, Eidolon, Ruinsgate (gx-new-settlements); Solta's salt lake, quarry
+- **The five new settlements** (2026-12-23, mounted on merge-1205):
+  - Their own ground is far flatter than the drawn world's, which packs kilometres of slope into a few hundred metres. At the
+    pins, the drawn ground differs from their plans by up to 275 m (Ruinsgate), 261 m (Jabal) and 75 m (Upsprings). Where they
+    stand it differs by 34, 30 and 16 m. `off_pin` in the site's record is the most it may be off.
+  - Jabal's move also clears two drawn rivers (Rvr Hmm and Brk Jbl) that met inside its walls.
+  - The Winda Riba runs in the bed Wadi Winda's plan gives it, round the west and south of the gardens (`WINDA_RIBA`,
+    `own_river`). The drawn line went through the gardens.
+  - Not here: Jabal's bridge over the Hmm and Ruinsgate's overlook, both kilometres outside their cuts. Eidolon keeps its page's
+    axes, not the map's 24 degrees. None of the five has a sim.
+  - Wadi Winda and Upsprings had no pin: `se-expansion-pins.json` has them now. `bake_se_expansion.py --pins-only` writes new
+    pins into the merged index without the tiles.
+  - Their kit packs (`godot/data/<site>/kits/`) are gitignored; without them a town does not mount.
+- **Not placed:** Parabola (Ruinsgate replaces it); Solta's salt lake, quarry
   and loading yard (they lie past its cut).
 - **Look issues (RTX shots, 2026-12-23).**
   - Solta was built as a desert town and here stands in lush grass and woodland (flora zoning; session 1's later steppe fix is

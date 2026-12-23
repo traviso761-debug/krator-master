@@ -35,3 +35,8 @@ on that ground.
 
 **No sim layer.** None of the five has one (the wave's brief). Their roads are in each ground.json `tracks`, as
 least-cost tracks on the mid grid out to ±9 km. When the region's own roads arrive, those tracks give the join points.
+
+## Placed (2026-12-23)
+
+All five are mounted in the open world by `godot/xanadu/xa_placed_sites_mount.gd`. Where each stands, what was left out and why:
+`PLAN-SE-EXPANSION.md` section 8, "The five new settlements".
