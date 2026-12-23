@@ -5138,10 +5138,10 @@
      "venue": "house"
     },
     "fl_dragon_house": {
-     "name": "Flamboyant house with the dragon roof (sugar)",
+     "name": "Flamboyant house with the dragon roof (sea)",
      "w": 12.3,
      "d": 12.55,
-     "h": 9.21,
+     "h": 9.86,
      "variants": 1,
      "family": "flamboyant",
      "wealth": 0.85,

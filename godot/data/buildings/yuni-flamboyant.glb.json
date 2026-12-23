@@ -10,9 +10,9 @@
  ],
  "texDir": "godot/data/buildings/tex",
  "glbFile": "yuni-flamboyant.glb",
- "bytes": 5470200,
+ "bytes": 6134552,
  "protoCount": 11,
- "totalTris": 76728,
+ "totalTris": 93736,
  "generator": "godot/tools/_native_building_kit.py",
  "prototypes": {
   "fl_bone_cottage#0": {
@@ -8443,10 +8443,10 @@
    "node": "fl_dragon_house__v0",
    "key": "fl_dragon_house",
    "v": 0,
-   "name": "Flamboyant house with the dragon roof (sugar)",
+   "name": "Flamboyant house with the dragon roof (sea)",
    "w": 12.3,
    "d": 12.55,
-   "h": 9.21,
+   "h": 9.86,
    "native": true,
    "culture": "yuni",
    "venue": "house",
@@ -8467,7 +8467,7 @@
      0.0,
      -5.65,
      6.15,
-     9.21,
+     9.86,
      6.9
     ],
     "interiorBox": [
@@ -10404,28 +10404,29 @@
    "planKey": "fl_dragon_house",
    "flamboyant": {
     "frame": "wave",
-    "colour": "sugar",
+    "colour": "sea",
     "parts": [
      "surround.oval",
      "surround.oval",
      "roof.dragon",
+     "pinnacle.bulb",
      "canopy.wave",
      "pier.knuckle",
      "pier.knuckle",
      "chimney.mushroom"
     ]
    },
-   "tris": 13312,
+   "tris": 30320,
    "surfaces": [
     {
      "surface": 0,
-     "tris": 1848,
+     "tris": 7468,
      "phases": [
       468,
-      144,
-      1236
+      627,
+      6373
      ],
-     "fam": "accent_sugar.yuni",
+     "fam": "accent_sea.yuni",
      "lib": "ceramic.glaze",
      "glass": false,
      "emissive": false,
@@ -10437,21 +10438,21 @@
       300,
       328,
       356,
-      384,
+      412,
       468,
       468,
-      468,
       612,
       612,
       612,
       612,
-      612,
-      612,
-      700,
-      860,
-      1308,
-      1608,
-      1848
+      685,
+      1095,
+      1936,
+      2669,
+      4138,
+      5711,
+      7368,
+      7468
      ]
     },
     {
@@ -10513,7 +10514,7 @@
       0,
       0,
       0,
-      0,
+      12,
       12,
       12,
       12,
@@ -10569,8 +10570,8 @@
      "surface": 4,
      "tris": 24,
      "phases": [
-      12,
-      12,
+      24,
+      0,
       0
      ],
      "fam": "fabric.yuni",
@@ -10586,7 +10587,7 @@
       12,
       12,
       12,
-      12,
+      24,
       24,
       24,
       24,
@@ -10624,7 +10625,7 @@
       0,
       0,
       0,
-      0,
+      44,
       44,
       44,
       44,
@@ -10643,8 +10644,8 @@
      "surface": 6,
      "tris": 60,
      "phases": [
-      12,
-      48,
+      60,
+      0,
       0
      ],
      "fam": "floor.yuni",
@@ -10660,7 +10661,7 @@
       12,
       12,
       12,
-      12,
+      60,
       60,
       60,
       60,
@@ -10678,6 +10679,43 @@
     },
     {
      "surface": 7,
+     "tris": 5356,
+     "phases": [
+      0,
+      711,
+      4645
+     ],
+     "fam": "glazed_sea.yuni",
+     "lib": "ceramic.glaze",
+     "glass": false,
+     "emissive": false,
+     "nonStructural": false,
+     "quantiles": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      72,
+      711,
+      1517,
+      2536,
+      3793,
+      4741,
+      5284,
+      5356
+     ]
+    },
+    {
+     "surface": 8,
      "tris": 944,
      "phases": [
       504,
@@ -10696,8 +10734,7 @@
       0,
       0,
       0,
-      108,
-      504,
+      300,
       504,
       504,
       504,
@@ -10710,15 +10747,16 @@
       944,
       944,
       944,
+      944,
       944
      ]
     },
     {
-     "surface": 8,
+     "surface": 9,
      "tris": 60,
      "phases": [
-      24,
-      36,
+      30,
+      30,
       0
      ],
      "fam": "metal.yuni",
@@ -10734,8 +10772,8 @@
       24,
       24,
       24,
-      24,
-      42,
+      30,
+      54,
       60,
       60,
       60,
@@ -10751,11 +10789,11 @@
      ]
     },
     {
-     "surface": 9,
+     "surface": 10,
      "tris": 404,
      "phases": [
-      314,
-      90,
+      344,
+      60,
       0
      ],
      "fam": "plank.yuni",
@@ -10766,13 +10804,13 @@
      "quantiles": [
       0,
       80,
-      186,
-      262,
-      282,
-      300,
-      308,
-      314,
-      368,
+      226,
+      266,
+      288,
+      306,
+      310,
+      344,
+      390,
       404,
       404,
       404,
@@ -10788,14 +10826,14 @@
      ]
     },
     {
-     "surface": 10,
+     "surface": 11,
      "tris": 1120,
      "phases": [
-      424,
-      564,
-      132
+      536,
+      520,
+      64
      ],
-     "fam": "render_sugar.yuni",
+     "fam": "render_sea.yuni",
      "lib": "stone.rendered",
      "glass": false,
      "emissive": false,
@@ -10807,17 +10845,17 @@
       240,
       240,
       304,
-      328,
-      424,
+      376,
       536,
-      632,
+      584,
       720,
       720,
       784,
-      856,
+      808,
       988,
       1056,
       1078,
+      1120,
       1120,
       1120,
       1120,
@@ -10825,12 +10863,12 @@
      ]
     },
     {
-     "surface": 11,
+     "surface": 12,
      "tris": 12,
      "phases": [
       0,
-      6,
-      6
+      12,
+      0
      ],
      "fam": "roof.yuni",
      "lib": "earth.banco",
@@ -10851,8 +10889,8 @@
       0,
       0,
       0,
-      0,
       6,
+      12,
       12,
       12,
       12,
@@ -10862,11 +10900,11 @@
      ]
     },
     {
-     "surface": 12,
+     "surface": 13,
      "tris": 12,
      "phases": [
-      6,
-      6,
+      12,
+      0,
       0
      ],
      "fam": "slab.yuni",
@@ -10882,7 +10920,7 @@
       0,
       0,
       0,
-      6,
+      12,
       12,
       12,
       12,
@@ -10899,7 +10937,7 @@
      ]
     },
     {
-     "surface": 13,
+     "surface": 14,
      "tris": 12,
      "phases": [
       12,
@@ -10936,11 +10974,11 @@
      ]
     },
     {
-     "surface": 14,
+     "surface": 15,
      "tris": 1392,
      "phases": [
-      492,
-      900,
+      572,
+      820,
       0
      ],
      "fam": "timber.yuni",
@@ -10950,18 +10988,18 @@
      "nonStructural": false,
      "quantiles": [
       0,
-      30,
+      34,
       64,
       116,
-      204,
+      212,
       300,
-      486,
       492,
-      578,
-      874,
+      572,
+      726,
       1008,
       1104,
       1200,
+      1392,
       1392,
       1392,
       1392,
@@ -10973,14 +11011,14 @@
      ]
     },
     {
-     "surface": 15,
-     "tris": 3260,
+     "surface": 16,
+     "tris": 5996,
      "phases": [
-      12,
-      38,
-      3210
+      34,
+      1958,
+      4004
      ],
-     "fam": "tren2_sugar.yuni",
+     "fam": "tren2_sea.yuni",
      "lib": "mosaic.trencadis",
      "glass": false,
      "emissive": false,
@@ -10993,31 +11031,31 @@
       12,
       12,
       12,
-      12,
-      46,
+      34,
       48,
       48,
       48,
       48,
       48,
-      50,
-      374,
-      1500,
-      2100,
-      2860,
-      3260,
-      3260
+      244,
+      1992,
+      3502,
+      4522,
+      5316,
+      5892,
+      5996,
+      5996
      ]
     },
     {
-     "surface": 16,
-     "tris": 3896,
+     "surface": 17,
+     "tris": 7192,
      "phases": [
-      576,
-      24,
-      3296
+      588,
+      920,
+      5684
      ],
-     "fam": "tren_sugar.yuni",
+     "fam": "tren_sea.yuni",
      "lib": "mosaic.trencadis",
      "glass": false,
      "emissive": false,
@@ -11025,33 +11063,33 @@
      "quantiles": [
       0,
       0,
-      32,
-      192,
-      288,
-      384,
-      536,
+      68,
+      208,
+      312,
+      424,
       576,
-      598,
+      588,
       600,
       600,
       600,
       600,
       600,
-      600,
-      920,
-      1800,
-      2684,
-      3476,
-      3866,
-      3896
+      749,
+      1508,
+      2405,
+      3634,
+      4841,
+      6247,
+      7160,
+      7192
      ]
     },
     {
-     "surface": 17,
+     "surface": 18,
      "tris": 72,
      "phases": [
-      20,
-      52,
+      60,
+      12,
       0
      ],
      "fam": "wall_in.yuni",
@@ -11067,13 +11105,13 @@
       0,
       6,
       12,
-      20,
       60,
       60,
       60,
       60,
       60,
       60,
+      72,
       72,
       72,
       72,

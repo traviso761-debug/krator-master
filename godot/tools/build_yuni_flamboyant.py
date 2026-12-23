@@ -92,24 +92,79 @@ def crown_scallop(p, sh, r=0.45):
                           rot=rot_x(PI / 2))
 
 
-def roof_dragon(p, sh, scales=9):
-    """The dragon's back: a humped ridge across the flat roof clad in glazed scales, a spine of orbs on top."""
+def roof_dragon(p, sh, zc=None, depth=None, x0=None, x1=None, step=0.42):
+    """The dragon's back (Casa Batllo's roof): one long arched body running across the roof along x, rising to a hump
+    and dipping to tail and head, its whole skin laid in overlapping glazed scales that shade from tile2 at the tail
+    through tile to the glaze at the head, a ridge of round accent tiles along the spine and a bulb tower at the tail."""
     used(p, "roof.dragon")
     y = sh.top
-    cx = (sh.ox0 + sh.ox1) / 2
-    z0, z1 = sh.oz0 + 0.8, sh.oz1 - 0.8
-    w = (sh.ox1 - sh.ox0) * 0.42
-    for i in range(scales):
-        t = i / (scales - 1)
-        z = z0 + (z1 - z0) * t
-        hump = 0.9 + 1.4 * math.sin(PI * t)
-        for j, u in enumerate(np.linspace(-1, 1, 7)):
-            yy = y + hump * (1 - 0.55 * u * u)
-            p.sphere("tile" if (i + j) % 2 else "tile2", (cx + u * w / 2, yy, z), 0.55, scale=(1.0, 0.45, 1.1), n=10)
-        p.sphere("accent", (cx, y + hump + 0.35, z), 0.26, n=10)
-    # the long body under the scales (a solid hump so the scales sit on mass, not air)
-    prof = [(0.0, 0.0)]
-    p.box("tile2", (cx, y + 0.5, (z0 + z1) / 2), (w * 0.95, 1.0, z1 - z0), collide=False)
+    x0 = sh.ox0 + 0.7 if x0 is None else x0
+    x1 = sh.ox1 - 0.7 if x1 is None else x1
+    zc = (sh.oz0 + sh.oz1) / 2 + (sh.oz1 - sh.oz0) * 0.22 if zc is None else zc
+    d0 = (sh.oz1 - sh.oz0) * 0.21 if depth is None else depth / 2
+    L = x1 - x0
+
+    def hump(t):  # height of the back: low tail, hump past the middle, a lifted head
+        return 0.45 + 2.3 * math.sin(PI * min(1.0, t / 0.62) * 0.5) ** 1.4 * (1.0 if t <= 0.62 else 1.0 - 0.55 * ((t - 0.62) / 0.38) ** 1.6)
+
+    def half(t):  # half depth of the body across z
+        return d0 * (0.62 + 0.38 * math.sin(PI * t))
+
+    def S(t, a):
+        return np.array([x0 + L * t, y + hump(t) * math.sin(a), zc + half(t) * math.cos(a)], np.float64)
+
+    # the body: a closed arched skin (no collision: a roof ornament)
+    nt, na = 28, 14
+    for i in range(nt):
+        t0, t1 = i / nt, (i + 1) / nt
+        for j in range(na):
+            a0, a1 = PI * j / na, PI * (j + 1) / na
+            p.quad("tile2", [tuple(S(t0, a0)), tuple(S(t1, a0)), tuple(S(t1, a1)), tuple(S(t0, a1))])
+    for t in (0.0, 1.0):
+        c = (x0 + L * t, y, zc)
+        for j in range(na):
+            a0, a1 = PI * j / na, PI * (j + 1) / na
+            p.quad("tile2", [c, tuple(S(t, a0)), tuple(S(t, a1)), c])
+
+    # the scales: rows along the body, each row round the arch, staggered, each tipped so its lower edge stands proud
+    rows = int(L / step)
+    for i in range(rows + 1):
+        t = i / rows
+        arc = PI * 0.5 * (hump(t) + half(t))  # rough half-ellipse arc length
+        n_a = max(4, int(arc / step))
+        off = 0.5 if i % 2 else 0.0
+        for j in range(n_a):
+            a = PI * (j + 0.5 + off * 0.5) / (n_a + 0.5)
+            if a >= PI:
+                continue
+            P = S(t, a)
+            dt, da = 1e-3, 1e-3
+            Tt = S(min(1, t + dt), a) - S(max(0, t - dt), a)
+            Ta = S(t, a + da) - S(t, a - da)
+            Tt /= np.linalg.norm(Tt)
+            Ta /= np.linalg.norm(Ta)
+            N = np.cross(Ta, Tt)
+            if N[1] < 0:
+                N = -N
+            N /= np.linalg.norm(N)
+            Ta = np.cross(Tt, N)
+            tip = 0.22  # shingle tilt about the row axis
+            Nb = N * math.cos(tip) + Ta * math.sin(tip)
+            Tb = np.cross(Tt, Nb)
+            R = np.stack([Tt, Nb, Tb], axis=1).astype(np.float32)
+            h = (i * 73856093 ^ j * 19349663) % 97
+            role = "accent" if h < 8 else ("tile2" if t + (h % 13 - 6) * 0.03 < 0.38 else ("tile" if t + (h % 11 - 5) * 0.03 < 0.74 else "glassy"))
+            p.box(role, tuple(P + N * 0.05), (step * 1.08, 0.05, step * 1.12), rot=R, collide=False, chamfer=True)
+
+    # the spine: round ridge tiles along the top of the back, a knob at every third
+    for i in range(rows * 2 + 1):
+        t = i / (rows * 2)
+        c = S(t, PI / 2) + np.array([0, 0.12, 0])
+        p.sphere("accent", tuple(c), 0.2, scale=(1.3, 0.9, 0.9), n=10)
+        if i % 3 == 0:
+            p.sphere("glassy", tuple(c + np.array([0, 0.2, 0])), 0.13, n=8)
+    # the tower at the tail, with its bulb
+    pinnacle_bulb(p, x0 - 0.1, y, zc - half(0) - 0.5, h=3.2)
 
 
 def chimney_mushroom(p, x, y, z, h=1.8):
@@ -305,7 +360,7 @@ def fl_wave_house():
 
 
 def fl_dragon_house():
-    p = fl_piece("fl_dragon_house", "Flamboyant house with the dragon roof (sugar)", "house", "sugar", "wave",
+    p = fl_piece("fl_dragon_house", "Flamboyant house with the dragon roof (sea)", "house", "sea", "wave",
                  types=["house", "flamboyant"], wealth=0.85)
     sh = house_shell(p, 12.0, 11.0, 2, door_u=0.0, win_us=(-3.6, 3.6), stair={"x": 4.0, "z": -4.4, "dir": "+z", "w": 1.0})
     roof_dragon(p, sh)

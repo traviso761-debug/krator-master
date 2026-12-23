@@ -102,16 +102,22 @@ CITY_MATS: Dict[str, Tuple[str, Tuple[float, float, float], float, float, float]
 # The Flamboyant set's colour sets (PLAN-YUNI-CITY.md section 10): role -> tint for tile, glass (here a glazed tile
 # standing in for coloured glass: the native kernel draws no glass), iron paint, accent.
 COLOUR_SETS: Dict[str, Dict[str, Tuple[float, float, float]]] = {
-    "sea": {"tile": (0.16, 0.48, 0.86), "tile2": (0.12, 0.70, 0.56), "glass": (0.24, 0.58, 0.94), "iron": (0.10, 0.26, 0.34),
-            "accent": (0.98, 0.94, 0.84), "wall": (0.66, 0.84, 0.90)},
-    "fire": {"tile": (0.96, 0.38, 0.08), "tile2": (0.96, 0.78, 0.10), "glass": (0.98, 0.56, 0.12), "iron": (0.34, 0.08, 0.06),
-             "accent": (0.86, 0.14, 0.10), "wall": (0.96, 0.74, 0.46)},
-    "orchard": {"tile": (0.36, 0.66, 0.16), "tile2": (0.62, 0.24, 0.50), "glass": (0.80, 0.62, 0.18), "iron": (0.18, 0.24, 0.10),
-                "accent": (0.90, 0.58, 0.14), "wall": (0.84, 0.86, 0.56)},
-    "night": {"tile": (0.10, 0.16, 0.66), "tile2": (0.44, 0.14, 0.62), "glass": (0.24, 0.24, 0.86), "iron": (0.08, 0.08, 0.14),
-              "accent": (0.96, 0.74, 0.22), "wall": (0.54, 0.60, 0.84)},
-    "sugar": {"tile": (0.96, 0.44, 0.62), "tile2": (0.40, 0.88, 0.70), "glass": (0.98, 0.62, 0.76), "iron": (0.38, 0.56, 0.50),
-              "accent": (0.99, 0.90, 0.66), "wall": (0.98, 0.78, 0.80)},
+    # each set follows one of Gaudi's own houses: a quiet wall, one strong glaze, a pale partner and a small accent
+    # sea: Casa Batllo (sand-grey render, cobalt and teal scales, ochre)
+    "sea": {"tile": (0.14, 0.34, 0.68), "tile2": (0.16, 0.50, 0.48), "glass": (0.10, 0.46, 0.56), "iron": (0.10, 0.14, 0.14),
+            "accent": (0.84, 0.62, 0.30), "wall": (0.84, 0.81, 0.74)},
+    # fire: Park Guell (ochre stone, terracotta and cream broken tile, a little cobalt)
+    "fire": {"tile": (0.80, 0.40, 0.18), "tile2": (0.94, 0.90, 0.80), "glass": (0.86, 0.56, 0.18), "iron": (0.14, 0.10, 0.08),
+             "accent": (0.16, 0.30, 0.64), "wall": (0.90, 0.78, 0.56)},
+    # orchard: Casa Vicens (terracotta brick, emerald and cream tile, marigold)
+    "orchard": {"tile": (0.12, 0.44, 0.28), "tile2": (0.94, 0.90, 0.78), "glass": (0.16, 0.42, 0.30), "iron": (0.10, 0.16, 0.12),
+                "accent": (0.86, 0.64, 0.20), "wall": (0.72, 0.42, 0.28)},
+    # night: Palau Guell (blue-grey stone, cobalt and white, gold)
+    "night": {"tile": (0.12, 0.20, 0.56), "tile2": (0.92, 0.92, 0.90), "glass": (0.20, 0.22, 0.60), "iron": (0.08, 0.08, 0.10),
+              "accent": (0.82, 0.64, 0.26), "wall": (0.68, 0.70, 0.74)},
+    # sugar: El Capricho (rose brick, sunflower yellow and leaf green tile, cream)
+    "sugar": {"tile": (0.92, 0.72, 0.18), "tile2": (0.24, 0.50, 0.30), "glass": (0.86, 0.66, 0.20), "iron": (0.12, 0.16, 0.12),
+              "accent": (0.96, 0.92, 0.82), "wall": (0.86, 0.62, 0.50)},
 }
 # how much of the library albedo each colour role keeps (the rest is the set's tint): low, so the sets read as colour
 COLOUR_KEEP = {"tile": 0.3, "glassy": 0.25, "iron": 0.45, "accent": 0.3, "wall": 0.35}
