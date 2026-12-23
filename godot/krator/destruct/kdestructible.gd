@@ -233,14 +233,48 @@ func damage(at: Vector3, radius: float, force: float) -> void:
 	blast(at, radius, force)
 
 
-## a blast at world `at`: every standing chunk within `radius` of it takes p = force (1 - d/r)^2 kPa against its rupture.
-## Returns the ids it broke
+## what a masonry wall that holds lets through to what stands behind it, of a blast's pressure
+const LEE := 0.1
+
+
+## is the way from the blast (local l) to chunk i closed by masonry that holds: to its nearest point and to its middle, on
+## the walls' own triangles (a window or a door lets the blast in)
+func _in_lee(l: Vector3, i: int, holds: Array) -> bool:
+	var ab: AABB = chunks[i]["aabb"]
+	for to: Vector3 in [l.clamp(ab.position, ab.end), ab.get_center()]:
+		var shut := false
+		for h: int in holds:
+			if h == i or (chunks[h]["aabb"] as AABB).grow(0.05).intersects_segment(l, to) == null:
+				continue
+			var T := KDestructCut.tris(chunks[h])
+			for k in range(0, T.size() - 2, 3):
+				if Geometry3D.segment_intersects_triangle(l, to, T[k], T[k + 1], T[k + 2]) != null:
+					shut = true
+					break
+			if shut:
+				break
+		if not shut:
+			return false
+	return true
+
+
+## a blast at world `at`: every standing chunk within `radius` of it takes p = force (1 - d/r)^2 kPa against its rupture;
+## one behind a masonry wall that holds takes LEE of it (2026-12-22: a frag outside a stone house that stood broke the
+## partitions inside it, and the floor over them came down). Returns the ids it broke
 func blast(at: Vector3, radius: float, force: float) -> Array:
 	var out: Array = []
 	if not KDestructParams.on or radius <= 0.0:
 		return out
 	var xi := _world_xf().affine_inverse()
 	var l := xi * at
+	# the masonry in reach that this blast does not break
+	var holds: Array = []
+	for j in chunks.size():
+		if String(st[j]["state"]) != "standing" or not String(chunks[j]["cls"]) in KDestructCut.MASONRY:
+			continue
+		var dj := _dist_to_box(l, chunks[j]["aabb"])
+		if dj < radius and float(st[j]["hp"]) > force * pow(1.0 - dj / radius, 2.0) / float(KDestructParams.mat(String(chunks[j]["cls"]))["rupture"]):
+			holds.append(j)
 	for i in chunks.size():
 		if String(st[i]["state"]) != "standing" or String(chunks[i]["phase"]) == "foot":
 			continue
@@ -250,6 +284,9 @@ func blast(at: Vector3, radius: float, force: float) -> Array:
 			continue
 		var p := force * pow(1.0 - dist / radius, 2.0)
 		var m := KDestructParams.mat(String(chunks[i]["cls"]))
+		# (looked at only where it matters: what this blast would break)
+		if not holds.is_empty() and float(st[i]["hp"]) <= p / float(m["rupture"]) and _in_lee(l, i, holds):
+			p *= LEE
 		st[i]["hp"] = float(st[i]["hp"]) - p / float(m["rupture"])
 		if float(st[i]["hp"]) <= 0.0:
 			# flung from the blast: the impulse of p over its face for a few milliseconds, on its mass

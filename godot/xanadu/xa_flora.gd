@@ -2905,8 +2905,10 @@ func _dress_lib() -> void:
 					elif is_fan3d or sp_idx in [16, 20, 21]:
 						sm.set_shader_parameter("alpha_test", 0.34)
 						sm.set_shader_parameter("edge_fade_k", 0.0)
-				# 1. Linear vertex colours on non-ug foliage and bark (ug| ground clusters keep sRGB byte decode)
-				if not skip.has("vcol") and not is_ug and (sm.shader == KratorBiome.FOLIAGE or sm.shader == KratorBiome.BARK) and bool(sm.get_shader_parameter("srgb_vcol")):
+				# 1. Linear vertex colours on foliage and bark, the ground clusters (ug|) too: their stored bytes are the kit's
+				# colours made linear like the trees' (the moss 0x5a6e2c reads (0.11, 0.26, 0.06)); decoded again the moss and
+				# ferns drew near black, the black sheets on every slope before 2026-12-22
+				if not skip.has("vcol") and (sm.shader == KratorBiome.FOLIAGE or sm.shader == KratorBiome.BARK) and bool(sm.get_shader_parameter("srgb_vcol")):
 					sm.set_shader_parameter("srgb_vcol", false)
 					if not lin_seen.has(orig_sm):
 						lin_seen[orig_sm] = true
@@ -4138,9 +4140,35 @@ func _compute_staged_lattice(centre: Vector2) -> Dictionary:
 				gh_tally[sp] = int(gh_tally.get(sp, 0)) + 1
 			elif XaOH.OhFlora.UNDERSTORY_SPECIES.has(sp):
 				oh_tally[sp] = int(oh_tally.get(sp, 0)) + 1
-			_xform(out[pkey], x, _cluster_y(sp, x, z, y), z, TAU * KRand.unit(KRand.mix32(h + 7)), sc_c)
+			var yaw_c := TAU * KRand.unit(KRand.mix32(h + 7))
+			_xform(out[pkey], x, _cluster_y(sp, x, z, y), z, yaw_c, sc_c)
+			if not sp in FLAT_UG and sp != XaOH.LOTUS:
+				_lay_on_slope(out[pkey], _grade(x, z), yaw_c, sc_c)
 			n["clusters"] += 1
 	return {"centre": centre, "pools": out, "n": n, "stages": stg_n, "opal": opal_tally, "gh": gh_tally, "oh": oh_tally, "excl_bins": excl_bins}
+
+
+## THE GROUND CLUSTERS FOLLOW THE SLOPE (2026-12-22): a moss bed or a fern's mat is up to 7 m across and was laid level, a
+## sheet standing out of the hillside. Each cluster is sheared by the ground's grade under it: what lies flat lies on the
+## slope, stems still stand upright. The pads on the water stay level; a boulder is not bent
+const FLAT_UG := ["xa_boulder", "xa_lotus", "oppad"]
+const GRADE_E := 1.5             # the grade is read over this many metres either side
+const GRADE_MAX := 1.2           # past this (50 degrees) a cluster leans no further
+
+
+func _grade(x: float, z: float) -> Vector2:
+	var gx := float(ground.call("height_at", x + GRADE_E, z)) - float(ground.call("height_at", x - GRADE_E, z))
+	var gz := float(ground.call("height_at", x, z + GRADE_E)) - float(ground.call("height_at", x, z - GRADE_E))
+	return (Vector2(gx, gz) / (2.0 * GRADE_E)).limit_length(GRADE_MAX)
+
+
+## the last transform _xform appended (yaw, scale s), its height row given the grade g (rise per metre along x and z)
+static func _lay_on_slope(arr: PackedFloat32Array, g: Vector2, yaw: float, s: float) -> void:
+	var k := arr.size() - 12
+	var c := cos(yaw) * s
+	var sn := sin(yaw) * s
+	arr[k + 4] = g.x * c - g.y * sn
+	arr[k + 6] = g.x * sn + g.y * c
 
 
 ## OUT OF THE RIVERS (2026-12-15): the lattices keep out of lakes and the baked wet field's wettest cells, but the drawn rivers
@@ -4199,6 +4227,7 @@ func _compute(centre: Vector2) -> Dictionary:
 			var sy_inst := absf(buf[k * 12 + 5])
 			var sxz_inst := sqrt(buf[k * 12 + 0] * buf[k * 12 + 0] + buf[k * 12 + 2] * buf[k * 12 + 2])
 			var reach := H * maxf(0.15, maxf(sy_inst, sxz_inst)) * 1.65 + 2.5
+			var low := 2.0 + (absf(buf[k * 12 + 4]) + absf(buf[k * 12 + 6])) * 5.0   # a cluster on a slope reaches down it
 			var tkey := pkey
 			var draw := pkey
 			var quad := (1 if x >= centre.x else 0) + (2 if z >= centre.y else 0)
@@ -4219,7 +4248,7 @@ func _compute(centre: Vector2) -> Dictionary:
 				T[tkey] = [draw, [], AABB(Vector3(x, y, z), Vector3.ZERO)]
 			var e: Array = T[tkey]
 			(e[1] as Array).append([buf, k])
-			e[2] = (e[2] as AABB).merge(AABB(Vector3(x - reach, y - 2.0, z - reach), Vector3(2.0 * reach, reach + 2.0, 2.0 * reach)))
+			e[2] = (e[2] as AABB).merge(AABB(Vector3(x - reach, y - low, z - reach), Vector3(2.0 * reach, reach + 2.0 * low, 2.0 * reach)))
 	# each tile's buffer filled once from its [src_buf, index] pairs
 	for tkey: String in T.keys():
 		var e: Array = T[tkey]

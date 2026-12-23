@@ -218,6 +218,18 @@ func cuts() -> void:
 		for ch2: Dictionary in c["chunks"]:
 			cls[ch2["cls"]] = int(cls.get(ch2["cls"], 0)) + 1
 		print("      classes %s" % str(cls))
+	# what a render hides: the wynd house's walls are masonry though its floors and stairs hold more wood (by area)
+	var hs := KDestructCut.cut(STONE, city.protos[STONE])
+	var skins := (hs["chunks"] as Array).filter(func(c: Dictionary) -> bool: return c.has("skin"))
+	ok("the stone house's rendered walls stand on stone, not on its floors' wood", skins.size() > 0 and skins.all(func(c: Dictionary) -> bool: return c["cls"] == "stone"),
+		"%d rendered chunks: %s" % [skins.size(), str(skins.map(func(c: Dictionary) -> String: return c["cls"]))])
+	# negatives: masonry that is less than the wood beside the render, or only a trace of it, leaves the wall wood
+	var fake := func() -> Array:
+		return [{"phase": "wall", "cls": "plaster", "area": 10.0, "mix": {"plaster": 10.0, "wood": 30.0, "stone": 12.0}}]
+	ok("a timber wall under render stays wood (negative)",
+		KDestructCut._backing(fake.call(), func() -> Dictionary: return {"~skin": 40.0, "wood": 10.0, "stone": 8.0}) == "wood"
+		and KDestructCut._backing(fake.call(), func() -> Dictionary: return {"~skin": 400.0, "wood": 1.0, "stone": 8.0}) == "wood"
+		and KDestructCut._backing(fake.call(), func() -> Dictionary: return {"~skin": 40.0, "wood": 5.0, "stone": 8.0}) == "stone")
 	# a cut is shared: the second take of the same prototype is the cached one
 	ok("a prototype is cut once", KDestructCut.cut(SHELTER, city.protos[SHELTER]) == KDestructCut.cut(SHELTER, city.protos[SHELTER]))
 
@@ -315,6 +327,15 @@ func blasts() -> void:
 	ok("a frag 2 m off a timber wall breaks it", b_sh.size() > 0, "%d chunks" % b_sh.size())
 	ok("the same frag 2 m off a stone wall breaks nothing (negative)", b_stone.is_empty())
 	print("      mud: %d chunks" % b_mud.size())
+	# the wall that holds shields the wood inside; with that wall gone the same frag reaches it (negative)
+	var bare := _make(w, STONE, Vector3(120.0, 0.0, 0.0), "bare")
+	var fz := _front_z(bare)
+	ok("a frag with a mine's reach (15 m) breaks nothing behind a stone front that holds", bare.blast(Vector3(120.0, 1.0, fz - 2.0), 15.0, 70.0).is_empty())
+	for i in bare.chunks.size():
+		if String(bare.chunks[i]["cls"]) == "stone" and (bare.chunks[i]["aabb"] as AABB).position.z < fz + 1.5:
+			bare.st[i]["state"] = "gone"
+	var b_bare := bare.blast(Vector3(120.0, 1.0, fz - 2.0), 15.0, 70.0)
+	ok("  with the stone front gone the same frag breaks the wood behind it (negative)", b_bare.any(func(id: String) -> bool: return String(bare.chunks[bare.index_of(id)]["cls"]) == "wood"), "%d chunks" % b_bare.size())
 	# a heavy charge (an Ancient weapon's 400 kPa) takes the stone wall out and the floor above it falls
 	var heavy := stone.blast(Vector3(40.0, 0.5, _front_z(stone) - 1.0), 3.5, 400.0)
 	var by_support := stone.history.filter(func(h): return h["cause"] == "support").size()

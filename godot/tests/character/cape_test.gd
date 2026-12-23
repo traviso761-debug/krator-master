@@ -4,19 +4,15 @@ extends SceneTree
 ## A Yonni reef champion (a Godot-native cape: a grid in UV, no cloth joints) stepped in full. Standing, the sheet hangs
 ## on its animated place; run at 4.6 m/s it trails (the hem leaves its animated place) and never goes in behind it past
 ## the backstop; stopped, it settles back; with `cloth` off, or `cape_sim` off, the shader is not handed it.
+const KResult := preload("res://tests/kresult.gd")
 var crowd: Node3D = null
 var cam: Camera3D = null
 var f := 0
-var fails := 0
-var passes := 0
+var R := KResult.new("cape_test")
 
 
 func ok(name: String, good: bool, detail: String = "") -> void:
-	if good:
-		passes += 1
-	else:
-		fails += 1
-	print(("PASS  " if good else "FAIL  "), name, ("  (" + detail + ")") if detail != "" else "")
+	R.ok(name, good, detail)
 
 
 func _initialize() -> void:
@@ -53,7 +49,8 @@ func _process(_dt: float) -> bool:
 	if f < 3:
 		return false
 	if not KratorSimCrowd.has_character_pieces():
-		print("SKIP  no character pieces")
+		R.couldnt("no character pieces in this checkout (python3 godot/tools/link_pieces.py --from <another checkout>)")
+		R.finish(self)
 		return true
 	crowd.call("flush_spawns")
 	var en: Dictionary = (crowd.get("npcs") as Array)[0]
@@ -62,8 +59,7 @@ func _process(_dt: float) -> bool:
 	var capes: Array = fig.get("_capes")
 	ok("the reef champion's cape is made a sheet (a grid in UV, no cloth joints)", capes.size() == 1, "%d" % capes.size())
 	if capes.is_empty():
-		print("cape_test: %d passed, %d failed" % [passes, fails])
-		quit(1)
+		R.finish(self)
 		return true
 	var cape: RefCounted = capes[0]
 	var r0: Dictionary = cape.call("report")
@@ -112,6 +108,5 @@ func _process(_dt: float) -> bool:
 	fig.set("cape_sim", false)
 	pos = _run_for(3, 0.0, pos, "idle")
 	ok("with cape_sim off the cape is as it is skinned", (mat.get_shader_parameter("kcape_wh") as Vector3).z < 0.5)
-	print("cape_test: %d passed, %d failed" % [passes, fails])
-	quit(1 if fails > 0 else 0)
+	R.finish(self)
 	return true

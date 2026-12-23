@@ -115,7 +115,7 @@ Its pace is the owner's ruling (ledger `growth-pace`): real use takes a skill to
 training is 0.2-0.4x real use, capped at half the max (50) with diminishing returns before it; a dummy takes a weak
 character to semi-competent, never elite, and stat items are to be coveted.
 
-- `growth.use.per_s` (0.000592 skill points a world second of real use, before the stronger rule): 10 to 100 in 90
+- `growth.use.per_s` (0.000395 skill points a world second of real use, before the stronger rule): 10 to 100 in 90
   game days always against one 10 stronger, 169 against equals, 68 always against one 20 stronger. A fight exchange of
   e seconds grants per_s x e x its weight (06's director grants about 1,100x that today). The road is real use:
   running takes athletics 10 to 50 in 52 game days, 654 km.

@@ -2,19 +2,19 @@ extends SceneTree
 ## The timber port (krator/docks/kdocks.gd) on a stand-in shore, then on Erehwon City's own waterfront (its laid lots and
 ## baked ground, xanadu/xa_erehwon_city_town.gd port_plan). Each check has its negative.
 ##   godot --headless --path godot -s res://tests/docks/kdocks_test.gd
-## Prints KDOCKS PASS / FAIL n; SKIP without the docks set (then the plan must be empty).
+## Ends in the shared result (tests/kresult.gd): couldn't check without the docks set (then the plan must be empty) or without
+## Erehwon City's data.
 
+const KResult := preload("res://tests/kresult.gd")
 const KDocks := preload("res://krator/docks/kdocks.gd")
 const XaErehwonCityTown := preload("res://xanadu/xa_erehwon_city_town.gd")
 const LAKE := -520.0
-var fails := 0
+var KR := KResult.new("kdocks_test")
 var deep := false
 
 
 func check(ok: bool, what: String) -> void:
-	if not ok:
-		fails += 1
-		print("FAIL ", what)
+	KR.ok(what, ok)
 
 
 ## a beach rising inland (+z), the bed falling to 3 m by 20 m out (-z) and on down; deep: a cliff into 30 m of water
@@ -52,8 +52,8 @@ func _initialize() -> void:
 	var recs := stand_in(route, [shed])
 	if not KDocks.available():
 		check(recs.is_empty(), "without the docks set nothing is planned")
-		print("KDOCKS SKIP (no docks set)" if fails == 0 else "KDOCKS FAIL %d" % fails)
-		quit(0 if fails == 0 else 1)
+		KR.couldnt("no docks set in this checkout (godot/assets/third-party/loafbrr-docks)")
+		KR.finish(self)
 		return
 	for w: String in KDocks.why:
 		print("  ", w)
@@ -110,6 +110,5 @@ func _initialize() -> void:
 		keep.append_array(T._boat_keepouts())
 		checks("erehwon", er, ehf, [], keep)
 	else:
-		print("erehwon city data not present: its port not checked")
-	print("KDOCKS PASS" if fails == 0 else "KDOCKS FAIL %d" % fails)
-	quit(0 if fails == 0 else 1)
+		KR.couldnt("Erehwon City's data is not here, so its own port is not checked")
+	KR.finish(self)

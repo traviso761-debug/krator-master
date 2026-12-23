@@ -231,6 +231,8 @@ func _checks() -> void:
 		var t0: Vector3 = trees[0]
 		ok("  negative: a tree lifted 4 m is caught", int((foot_bad.call([t0 + Vector3(0, 4, 0)]) as Array)[0]) == 1)
 
+	_ground_cluster_checks(flora, region, R["pools"])
+
 	# the lattice is centred where it was asked (the scene frame), and the eye is the camera carried into that frame
 	var centre: Vector2 = R["centre"]
 	ok("the lattice is centred on the asked point", centre.distance_to(P) < 1.0, "centre %s" % str(centre))
@@ -242,6 +244,48 @@ func _checks() -> void:
 	_stage_and_extreme_checks(flora, region, P)
 	_grass_checks(scene.get("grass"), scene.get("sampler"), region, P, lake_mid)
 	_crown_palm_and_cypress_checks(flora)
+
+
+## THE GROUND CLUSTERS (2026-12-22: black sheets standing out of the slopes): 2 m out from its foot a cluster's flat parts
+## lie near the ground (the middle one of all of them, on slopes past 0.15), and its cards read their colours as linear
+func _ground_cluster_checks(flora: Node3D, region: RefCounted, pools: Dictionary) -> void:
+	var laid := func(level: bool) -> Array:
+		var d: Array = []
+		for pkey: String in pools.keys():
+			if not pkey.begins_with("ug|xa_") or pkey.contains("lotus") or pkey.contains("boulder"):
+				continue
+			var buf: PackedFloat32Array = pools[pkey]
+			for k in range(0, buf.size(), 12):
+				var foot := Vector3(buf[k + 3], buf[k + 7], buf[k + 11])
+				for u: Vector2 in [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)]:
+					var at := Vector2(foot.x + buf[k] * u.x + buf[k + 2] * u.y, foot.z + buf[k + 8] * u.x + buf[k + 10] * u.y)
+					var flat := at - Vector2(foot.x, foot.z)
+					var out := flat.normalized() * 2.0
+					var rise := 0.0 if level else (buf[k + 4] * u.x + buf[k + 6] * u.y) * 2.0 / flat.length()
+					var up := float(region.call("height_at", foot.x + out.x, foot.z + out.y)) - float(region.call("height_at", foot.x, foot.z))
+					if absf(up) > 0.3:
+						d.append(absf(rise - up))
+		d.sort()
+		return d
+	var on: Array = laid.call(false)
+	var off: Array = laid.call(true)
+	var mid := float(on[on.size() / 2]) if not on.is_empty() else INF
+	var mid0 := float(off[off.size() / 2]) if not off.is_empty() else 0.0
+	ok("ground clusters lie along the slope (the middle one within 0.1 m of it 2 m out)", on.size() > 20 and mid < 0.1, "%.3f m over %d edges" % [mid, on.size()])
+	ok("  negative: laid level they stand off it", mid0 > 0.3, "%.3f m" % mid0)
+	var protos: Dictionary = flora.get("protos")
+	var dark: Array = []
+	var seen := 0
+	for pkey2: String in protos.keys():
+		if not pkey2.begins_with("ug|xa_"):
+			continue
+		for pt: Dictionary in protos[pkey2]["parts"]:
+			var sm := pt.get("material") as ShaderMaterial
+			if sm != null and sm.shader in [KratorBiome.FOLIAGE, KratorBiome.BARK]:
+				seen += 1
+				if sm.get_shader_parameter("srgb_vcol") == true:
+					dark.append(pkey2)
+	ok("ground clusters read their colours as linear, like the trees (decoded twice they drew black)", seen > 20 and dark.is_empty(), "%d parts, %d decoded again %s" % [seen, dark.size(), str(dark.slice(0, 4))])
 
 
 func _crown_palm_and_cypress_checks(flora: Node3D) -> void:
