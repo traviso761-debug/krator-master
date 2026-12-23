@@ -48,7 +48,12 @@ game's character pieces where `data/characters/pieces/` is installed, and plain 
 | `tools/audit_plan.py` | the plan's arithmetic |
 | `tools/dump_plan.gd`, `tools/draw_plan.py` | the drawings in `docs/` |
 | `tools/dump_tris.gd`, `tools/coplanar.py` | finds faces that lie in one plane and would flicker (the skill's pitfalls.md says how to read it) |
-| `tools/find_holes.gd`, `tools/holes.py` | looks round from the middle of every room for places one sees out of the building through (same file) |
+| `tools/find_holes.gd`, `tools/holes.py` | looks round from the middle of every room for places one sees out of the building through; with `--backs`, for faces one sees from behind (same file) |
+| `tools/who.py` | names the part, the stuff and the place behind each point those pictures mark |
+| `tools/stretched.py` | finds faces on which a scan is drawn out or laid at the wrong size |
+| `tools/plane.py` | names every face lying in one plane near one point: which two flicker, and which edge to move |
+| `tools/pixel.py` | what stands behind a pixel of a picture (part, stuff, place, facing), or along a line of pixels: ask this first |
+| `tools/culprit.gd` | stripes or a stain that no geometry explains: switches off effects and lamps one at a time and measures the mark |
 | `tools/grade_preview.py` | tries the colour table on pictures already taken |
 | `tools/zone_template.gd` | a room to start from |
 
@@ -73,7 +78,7 @@ python3 godot/sanctum/tools/audit_plan.py
 ## Switches
 
 Each look that costs something can be left out: `--fx-off=<name>[,<name>]`. `sn_calm` the glitter's damping, `sn_depth32` the lamps' 32 bits of
-shadow depth, `sn_soft` 24 samples in a soft shadow, `sn_own` the visitor's shadow, `sn_round` the statues' rounding, `sn_grade` the colour table,
+shadow depth, `sn_soft` 24 samples in a soft shadow, `sn_full` reflections and bounced light at the screen's full size, `sn_own` the visitor's shadow, `sn_round` the statues' rounding, `sn_grade` the colour table,
 `sn_airs` a room's own air, `sn_grille` the openwork rails, `sn_sound` the sound. A picture batch (`--shot-batch=<file>.json`) takes a list of
 `{zone, eye, at, fov, out}` in world metres and may also `use` prompts, `run` for some seconds, stage a state (`do`) or wait `until` somebody
 comes by.

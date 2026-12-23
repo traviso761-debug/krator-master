@@ -29,6 +29,7 @@ const NAMES := {
 	"sn_calm": "the Sanctum: a polished stone grows rougher where its grain is finer than a pixel (sanctum.gd _deep)",
 	"sn_round": "the Sanctum's statues finished round, not left in the 1,900 flat planes they were roughed out in (sanctum/sn_smooth.gd)",
 	"sn_soft": "the Sanctum's soft shadows asked for at twenty-four points, not eight (sanctum.gd _deep)",
+	"sn_full": "the Sanctum's reflections and bounced light at the screen's full size, not half (sanctum.gd _deep)",
 	"sn_depth32": "the Sanctum's lamps: 32 bits of depth in their shadows, not 16 (sanctum.gd _deep)",
 	"sn_own": "the Sanctum: the visitor throws a shadow like anybody else (sanctum.gd _tick_own)",
 	"sn_grille": "the Sanctum's well: its parapets openwork near by, not plates of bronze (sanctum/shaders/sn_grille.gdshader)",

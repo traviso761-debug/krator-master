@@ -47,6 +47,7 @@ What was seen, why, and what cured it. Most cost an hour the first time.
 | Eighteen metres of glowing stone do not light the room before them | a shader's glow is no light, and the bounce is coarse | an area light of the wall's own size, facing the room |
 | A room meant to be white is yellow | lamp, bounce, tone curve and grade each add a little | lamps slightly cool (0.95, 0.975, 1.0); gilt then wants a white lamp of its own |
 | A saw's edge of light down a wall | a lip of 2 cm over it, lit from straight above | no overhang: let the rail into the coping |
+| A pale wall across the room is ruled with fine grey lines, like a barcode | not light: its own recesses, three steps of 14 cm, 4 pixels each at 14 m | two broad steps (0.24). `tools/pixel.py` names what lies behind a pixel: ask it before switching lamps off |
 | White marble floors drown the square | it lies where the whole well's light falls | a darker honed stone there |
 
 ## Geometry
@@ -79,6 +80,10 @@ What was seen, why, and what cured it. Most cost an hour the first time.
 | A lattice floats in its window | it was drawn inside the opening, not into the jambs | bars against the jambs |
 | A pattern of coloured stripes hides the one line one should follow | they compete | one inlaid band with brass edges on an otherwise plain floor |
 | Ninety treads between two rooms are a corridor | nothing happens on them | a landing every 30, each with one thing to look at or do |
+| A thing brought in from elsewhere glitters like sand at one metre | its scans have the full normal map of a model made to be seen at four metres in daylight | dress it by the names of its materials in the house's own stone and metal; give each surface its own size first (UV x the root of world area over UV area: `Smooth.metres`) |
+| Pipes end in the air between two piers | they were drawn as decoration | ask of each what it feeds. Here half of them now come down on the mains and half go into the wall |
+| A cloth over a head is an egg | a lathe has no folds | tight on the crown, straight across from ear to shoulder, then folds that begin where it stops touching: round outside, tight inside, unevenly spaced (`Parts._shroud`) |
+| Three small steps on a corner flicker lit and dark | each step has one face to the lamp and one away | one deep step |
 | A crown or hood has a black dot on top | the last row has shrunk to a point and has no normal of its own | set that normal by hand; and wind a lofted sheet one way round for all of it, never quad by quad from its normals |
 
 ## Holes one sees through
@@ -105,7 +110,42 @@ with a see-through point. Small pieces are faults, large ones are windows. It is
   `process_mode` is disabled leaves the physics, and the ray falls through.
 - The kit now warns of a filling that stands in front of an opening's last order.
 - Where two floors meet at different heights, even a finger apart, the lower one runs on under the upper, or the step wants a riser.
-- An eye placed by formula can stand inside a solid; a speck in the corner of one picture that no other picture shows is that.
+- An eye placed by formula can stand inside a solid, and then the room passes unseen (four of the Sanctum's had). The tool wants 35 cm of free
+  air round the eye, steps aside up to 4 m and prints that it did; "NO ROOM for an eye" is a line to act on, not to scroll past.
+
+## Backs: the fault no picture shows
+
+A face seen from behind is not drawn. So a solid wound inside out does not vanish: one looks through its near side at the inside of its far
+side, and it reads as a slightly odd version of itself, with the right outline, the wrong shading and an edge with teeth. The Throat's
+parapets were inside out from the first draft. The critic saw a saw-tooth along them, the maker treated the saw-tooth, and nobody asked
+what it was a symptom of. The hole finder does not see it either: something is there.
+
+The same tool with one switch paints every surface twice, and the back of a face that is seen first comes out magenta:
+
+```
+... --script res://sanctum/tools/find_holes.gd -- --zones=<build> --in=<look from> --holes=<dir> --backs
+python3 godot/sanctum/tools/holes.py <dir> <sheet.png> --backs
+```
+
+- What it found in rooms that had passed every look: parapets, handrails and cloaks wound the wrong way round, one end of a vault open to the
+  dark, pipes and lampshades without ends, a drum shade with no inside to its hem, a bench without its outer edge, a wall drawn for one of
+  the two rooms that see it, the hollow in a statue's hood.
+- **Name the face, do not guess it.** `tools/who.py` shoots a ray through each magenta piece at the dumped triangles and prints the first three
+  things it meets: part, material, front or back, and the place in the zone's own axes. A second a picture.
+- A back is drawn a hand farther off than it is, so that two walls standing back to back do not count. A line one point wide is the edge two
+  faces share: the tool leaves it out.
+- Rules that prevent it: a lofted sheet's visible side is (along a row) x (row to row), so give it a sign and look at it once from both
+  sides; a wall between two rooms is drawn once, with a back; **every tube, shade and vault has ends**; a pipe ends in something.
+- A figure whose cloth is drawn from both sides becomes one-sided when it is cast in stone: `"both": true` in the material's spec, or
+  `mats.call("both", key)`, draws the same stuff from either side.
+- **A side may be left off when it is inside something, not when "nobody sees it".** Half of all the finds were the underside of a cap, a crown or
+  a corbel that was left off at a desk and is looked up at from a floor thirteen metres below.
+- The usual slit at a deck's edge: the fascia stands 4 cm proud of the floor's edge and is drawn without its top, 4 mm low "because the floor covers
+  it". It does not. The fascia keeps its top, level with the floor.
+- The ends of a lathe's profile are flat rings: they take their facing from their own segment. From normals smoothed at the corners a flat
+  underside can come out facing up.
+- **An opening's orders widen it.** Openings 0.80 wide with two orders of 0.16, at 1.42 from one to the next, leave a mullion of minus 2 cm: inside
+  out, and in no picture. The kit now warns when less than 2 cm of stone is left between two openings.
 
 ## Faces in one plane
 

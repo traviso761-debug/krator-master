@@ -23,7 +23,7 @@ const FACES := [30.0, 90.0, 150.0, 210.0, 270.0, 330.0]    # 1: the Roll; 3: the
 const LIFT_A := -2.0943951    # the cage's corner: between the faces 3 and 4
 const LIFT_R := 25.9
 const STOPS := [[75.0, "the Hanging Farms", -1], [105.0, "the Refuge", 1], [135.0, "the Forum", -1], [255.0, "the Gold Houses", 1], [285.0, "the Ancestors' Gallery", 1], [315.0, "the Long Quiet", 1], [345.0, "the Lantern", 1]]
-const KEYS := ["gr.brz", "gr.iron", "gr.ancd", "gr.gilt", "gr.anc", "cream", "ash", "ashd", "sand", "dark", "blk", "bas", "brz", "brzb", "brass", "gilt", "iron", "verd", "scale", "anc", "ancd", "cer", "cel", "neph", "dam", "velv", "musl", "wood", "carve", "alab", "obs", "cal",
+const KEYS := ["gr.brz", "brass.l", "gr.iron", "gr.ancd", "gr.gilt", "gr.anc", "cream", "ash", "ashd", "sand", "dark", "blk", "bas", "brz", "brzb", "brass", "gilt", "iron", "verd", "scale", "anc", "ancd", "cer", "cel", "neph", "dam", "velv", "musl", "wood", "carve", "alab", "obs", "cal",
 	"f.pale", "f.ring", "f.check", "f.flag", "f.black", "f.cer", "f.loz", "g.warm", "g.white", "g.farm", "g.baf", "g.cyan", "g.dim", "g.neph", "g.day", "soil", "moss", "bark", "parch", "rug",
 	"l.ginkgo", "l.willow", "l.fern", "l.frond", "l.palm", "l.greens", "l.tea", "l.grain", "l.vine0", "l.vine1", "l.vine4", "l.lotus",
 	"cal", "alab", "obs", "wood", "mask", "blkc", "felt", "pack.a", "pack.b", "glass", "g.lamp"]      # (the last line: what the Forum's shops sell, sn_forum.gd)
@@ -145,8 +145,8 @@ static func _bays(k: Kit) -> void:
 		var L: float = [0.95, 1.20, 0.72][v]
 		for s: float in [1.0, -1.0]:
 			p.quad(key, Vector3(-w, 1.065, -0.05), Vector3(w, 1.065, -0.05), Vector3(w, 1.065, 0.205), Vector3(-w, 1.065, 0.205), Vector3(0, s, 0))
-		p.quad(key, Vector3(-w, 1.065, 0.205), Vector3(w, 1.065, 0.205), Vector3(w * 0.985, 1.065 - L, 0.225), Vector3(-w * 0.985, 1.065 - L, 0.225), Vector3.BACK)
-		p.quad(key, Vector3(-w, 1.065, -0.05), Vector3(w, 1.065, -0.05), Vector3(w, 1.065 - L * 0.6, -0.055), Vector3(-w, 1.065 - L * 0.6, -0.055), Vector3.FORWARD)
+			p.quad(key, Vector3(-w, 1.065, 0.205), Vector3(w, 1.065, 0.205), Vector3(w * 0.985, 1.065 - L, 0.225), Vector3(-w * 0.985, 1.065 - L, 0.225), Vector3(0, 0, s))
+			p.quad(key, Vector3(-w, 1.065, -0.05), Vector3(w, 1.065, -0.05), Vector3(w, 1.065 - L * 0.6, -0.055), Vector3(-w, 1.065 - L * 0.6, -0.055), Vector3(0, 0, -s))      # (cloth: one sees its other side from the gallery below)
 	var g := RandomNumberGenerator.new()
 	g.seed = 419
 	for i in 6:
@@ -170,14 +170,14 @@ static func _bays(k: Kit) -> void:
 ## no light; the loft where it dries; and the seed of everything that was ever grown here, with a ladder on a rail and one drawer open
 const WORKS := ["st_tank", "st_caps", "st_loft", "st_seed"]
 const WORK_AT := [0, 1, 2, 0, 3, 1]      # (from the floor up; every face starts two further on)
-const DRAWER := Vector3(7.6, 1.49, -1.35)      # the open one, on a storey's own axes
+const DRAWER := Vector3(7.6, 1.11, -1.35)      # the open one, on a storey's own axes: low enough to look into
 
 
 static func _works(k: Kit, kind: int) -> void:
 	var w := k.part(WORKS[kind], 0.0)
 	var g := RandomNumberGenerator.new()
 	g.seed = 2207 + kind
-	w.quad("dark", Vector3(-15.73, 0, -3), Vector3(15.73, 0, -3), Vector3(15.73, 5, -3), Vector3(-15.73, 5, -3), Vector3.BACK)
+	w.quad("dark", Vector3(-15.73, 0, -3.006), Vector3(15.73, 0, -3.006), Vector3(15.73, 5, -3.006), Vector3(-15.73, 5, -3.006), Vector3.BACK)
 	w.bx("ashd", -14, -0.4, -3.0, 14, -0.01, 0.2, 0.0, "nwe")
 	for j in 8:
 		var x := -14.0 + 4.0 * j
@@ -229,14 +229,15 @@ static func _works(k: Kit, kind: int) -> void:
 			var zf := DRAWER.z
 			w.bx("wood", -14.0, 0.0, zf - 0.3, 14.0, 0.30, zf + 0.06, 0.0, "bnew")
 			w.bx("wood", -14.0, 4.18, zf - 0.3, 14.0, 4.34, zf + 0.10, 0.0, "new")
-			w.quad("blk", Vector3(-14, 0.3, zf), Vector3(14, 0.3, zf), Vector3(14, 4.18, zf), Vector3(-14, 4.18, zf), Vector3.BACK)      # (the shadow between the drawers)
+			w.quad("dark", Vector3(-14, 0.3, zf), Vector3(14, 0.3, zf), Vector3(14, 4.18, zf), Vector3(-14, 4.18, zf), Vector3.BACK)      # (the shadow between the drawers)
 			for c in 34:
 				for r in 10:
 					var x := -13.6 + 0.80 * c + 0.40
 					var y := 0.35 + 0.38 * r
 					var out := 0.022
-					if c == 26 and r == 3:
+					if c == 26 and r == 2:
 						out = 0.46      # the open one: a box one can look into
+						w.quad("wood", Vector3(x - 0.36, y + 0.004, zf + out - 0.01), Vector3(x + 0.36, y + 0.004, zf + out - 0.01), Vector3(x + 0.36, y + 0.004, zf), Vector3(x - 0.36, y + 0.004, zf), Vector3.DOWN)
 						w.quad("soil", Vector3(x - 0.36, y + 0.05, zf + out), Vector3(x + 0.36, y + 0.05, zf + out), Vector3(x + 0.36, y + 0.05, zf), Vector3(x - 0.36, y + 0.05, zf), Vector3.UP)
 						for s: float in [-1.0, 1.0]:
 							w.bx("wood", x + s * 0.35 - 0.012, y, zf, x + s * 0.35 + 0.012, y + 0.30, zf + out - 0.02, 0.0, "nsb")
@@ -244,7 +245,7 @@ static func _works(k: Kit, kind: int) -> void:
 					else:
 						w.bx("wood", x - 0.375, y, zf, x + 0.375, y + 0.345, zf + out, 0.0, "n")
 					w.bx("brass", x - 0.09, y + 0.10, zf + out, x + 0.09, y + 0.125, zf + out + 0.03, 0.0, "n")
-					if c == 26 and r == 3:
+					if c == 26 and r == 2:
 						continue      # (... which is the one without a label)
 					w.quad("parch", Vector3(x - 0.10, y + 0.17, zf + out + 0.002), Vector3(x + 0.10, y + 0.17, zf + out + 0.002), Vector3(x + 0.10, y + 0.26, zf + out + 0.002), Vector3(x - 0.10, y + 0.26, zf + out + 0.002), Vector3.BACK)
 			w.tube("brass", PackedVector3Array([Vector3(-13.8, 3.96, zf + 0.16), Vector3(13.8, 3.96, zf + 0.16)]), 0.022, 6)
@@ -371,7 +372,7 @@ static func _arcade(k: Kit, z: Node3D) -> void:
 		k.wall("cream", Vector2(-14, 0), Vector2(14, 0), 3.0, FY, 145.0, ops, {"at": Vector2(0, 9), "orders": 2, "od": 0.24, "os": 0.2, "back": true, "sillkey": "blk"})
 		k.sweep("cream", PackedVector2Array([Vector2(-14, 0), Vector2(14, 0)]), Kit.prof_string(0.6, 0.4), 144.4, {"at": Vector2(0, 9)})
 		for x: float in [-8.6, -3.45, 3.45, 8.6]:       # pilasters between the arches, a lamp on each
-			k.bx("cream", x - 0.42 if absf(x) > 5.0 else x - 0.36, FY, 0.0, x + 0.42 if absf(x) > 5.0 else x + 0.36, 144.4, 0.24, 0.02, "nb")
+			k.bx("cream", x - 0.42 if absf(x) > 5.0 else x - 0.36, FY, 0.0, x + 0.42 if absf(x) > 5.0 else x + 0.36, 144.4, 0.24, 0.02, "b")      # (its back too: it overhangs the opening by a hand)
 			k.bx("brz", x - 0.44, FY + 0.6, 0.0, x + 0.44, FY + 0.72, 0.28, 0.01, "n")
 			k.put(Parts.sconce(k), Transform3D(Basis.IDENTITY, Vector3(x, FY + 2.4, 0.24)))
 		k.pop()
@@ -465,6 +466,8 @@ static func _shop(k: Kit, v: int, bench := true) -> String:
 		p.bx("brz", xa, 0.92, 0.0, xb, 1.0, 0.20, 0.01, "n")
 		for x: float in [xa, xb - 0.05]:
 			p.bx("brz", x, 1.0, 0.0, x + 0.05, 3.7, 0.13, 0.008, "n")
+		p.bx("brz", minf(s * 2.19, s * 2.36), 0.0, -0.12, maxf(s * 2.19, s * 2.36), 3.72, 0.09, 0.0, "tb")      # (between the front and the stone there is no slit to look into)
+		p.bx("brz", minf(s * 0.776, s * 0.87), 0.0, -0.12, maxf(s * 0.776, s * 0.87), 3.72, 0.11, 0.0, "tb")
 		p.push(Transform3D(Basis.IDENTITY, Vector3((xa + xb) * 0.5, 1.0, 0.0)))
 		Forum.window(p, v, s)
 		p.pop()
@@ -529,7 +532,7 @@ static func _deck(k: Kit, z: Node3D) -> void:
 				Parts.rails(k, Vector2(s * 7.3, -ae - 0.12), Vector2(s * 1.7, -ae - 0.12), 0.10, 1.9)
 				Parts.rails(k, Vector2(s * 1.62, -ae - 0.1), Vector2(s * 1.62, -ap + 0.1), 0.0, 1.75)
 			k.quad("f.trav", Vector3(-1.75, 0.0, -ae), Vector3(1.75, 0.0, -ae), Vector3(1.75, 0.0, -ap), Vector3(-1.75, 0.0, -ap), Vector3.UP)
-			k.bx("ash", -1.75, -0.5, -ae, 1.75, -0.004, -ap, 0.0, "tns")
+			k.bx("ash", -1.75, -0.5, -ae, 1.75, 0.0, -ap, 0.0, "tns")
 			k.bx("brz", -1.78, -0.32, -ae, 1.78, -0.16, -ap, 0.0, "tbns")
 			for q in 4:      # the arch that carries it
 				k.bx("ash", -1.2, -0.5 - 0.32 * (4 - q), -ae + 0.0, 1.2, -0.5 - 0.32 * (3 - q), -ae + 0.9 * (q + 1), 0.0, "tn")
@@ -541,7 +544,7 @@ static func _deck(k: Kit, z: Node3D) -> void:
 	# the platform: a kerb to sit on round a pool, the hours turning in the middle of it
 	var pl := Plan.hexagon(PLT)
 	k.flat("f.trav", pl, FY)
-	k.prism("ash", pl, FY - 1.0, FY - 0.004, {"top": false, "bot": true})
+	k.prism("ash", pl, FY - 1.0, FY, {"top": false, "bot": true})
 	k.prism("brz", Plan.hexagon(PLT + 0.06), FY - 0.42, FY - 0.24, {"bot": true})
 	for j in 4:
 		k.taper("ash", Plan.hexagon(PLT - 0.9 * (j + 1)), FY - 1.0 - 0.55 * (j + 1), Plan.hexagon(PLT - 0.9 * j), FY - 1.0 - 0.55 * j, {"bot": true, "top": false})
@@ -711,11 +714,11 @@ static func _farm(k: Kit) -> void:
 				hw -= 2.4
 			k.push(Kit.facing_in(a, 75.0, ap))
 			k.sb("ash", -hw, 0.0, -0.75, hw, 0.62, 0.75, 0.03, "b")
-			k.bx("brz", -hw - 0.012, 0.40, -0.762, hw + 0.012, 0.46, 0.762, 0.0, "tb")
+			k.bx("brz", -hw - 0.012, 0.40, -0.762, hw + 0.012, 0.46, 0.762, 0.0, "b")
 			k.quad("soil", Vector3(-hw + 0.12, 0.625, -0.63), Vector3(hw - 0.12, 0.625, -0.63), Vector3(hw - 0.12, 0.625, 0.63), Vector3(-hw + 0.12, 0.625, 0.63), Vector3.UP)
 			# the lamp over the bed: a long bronze trough on two hangers, its light well up inside, blades across it: one sees the beds lit and
 			# not the lamps
-			k.bx("brz", -hw, 3.62, -0.20, hw, 3.72, 0.20, 0.0, "b")
+			k.bx("brz", -hw, 3.62, -0.20, hw, 3.72, 0.20)
 			for s: float in [-1.0, 1.0]:
 				k.bx("brz", -hw, 3.40, minf(s * 0.185, s * 0.20), hw, 3.62, maxf(s * 0.185, s * 0.20), 0.0, "tn" if s > 0.0 else "ts")
 				k.quad("g.baf", Vector3(-hw + 0.02, 3.405, s * 0.184), Vector3(hw - 0.02, 3.405, s * 0.184), Vector3(hw - 0.02, 3.62, s * 0.184), Vector3(-hw + 0.02, 3.62, s * 0.184), Vector3(0, 0, -s))
@@ -736,6 +739,7 @@ static func _farm(k: Kit) -> void:
 	# the pool the light falls to at last
 	k.prism("bas", Plan.hexagon(5.6), 75.0, 75.45, {"top": false})
 	k.band("bas", Plan.hexagon(5.6), Plan.hexagon(5.0), 75.45)
+	k.prism("bas", Plan.hexagon(5.0), 75.0, 75.45, {"top": false, "in": true})
 	k.flat("lens", Plan.hexagon(5.0), 75.3)
 	k.sol_cyl(Vector3(0, 75, 0), 5.2, 1.1)
 
@@ -763,7 +767,12 @@ static func _walkways(k: Kit) -> void:
 			var big := y == 255.0 and i == 4
 			k.push(Kit.facing_in(a, 0.0, AP))
 			k.face(q[3], PackedVector3Array([Vector3(-14, y, 0.2), Vector3(14, y, 0.2), Vector3(15.73, y, -3), Vector3(-15.73, y, -3)]), Vector3.UP)
-			k.bx(q[2], -14, y - 0.45, -0.3, 14, y - 0.004, 0.24, 0.0, "nwet")
+			var own := y < 110.0 or y > 300.0      # (the storeys under the other two bring a ceiling of their own, from 45 cm behind the edge)
+			k.bx(q[2], -14, y - 0.45, -0.3 if own else -0.45, 14, y - 0.004, 0.24, 0.0, "nwe")      # (with its top: the floor ends four centimetres short of its face)
+			if own:
+				k.face(q[2], PackedVector3Array([Vector3(-14.17, y - 0.45, -0.3), Vector3(14.17, y - 0.45, -0.3), Vector3(15.73, y - 0.45, -3), Vector3(-15.73, y - 0.45, -3)]), Vector3.DOWN)
+			elif y == 285.0 and i == 4:            # (but not over the House's wide window)
+				k.face(q[2], PackedVector3Array([Vector3(-7, y - 0.45, -0.45), Vector3(7, y - 0.45, -0.45), Vector3(7, y - 0.45, -3), Vector3(-7, y - 0.45, -3)]), Vector3.DOWN)
 			k.sol_hull(PackedVector3Array([Vector3(-14, y - 0.5, 0.24), Vector3(14, y - 0.5, 0.24), Vector3(16.3, y - 0.5, -4), Vector3(-16.3, y - 0.5, -4), Vector3(-14, y, 0.24), Vector3(14, y, 0.24), Vector3(16.3, y, -4), Vector3(-16.3, y, -4)]))
 			if not big:
 				k.face(q[2], PackedVector3Array([Vector3(-14.26, y + 4.55, -0.45), Vector3(14.26, y + 4.55, -0.45), Vector3(15.73, y + 4.55, -3), Vector3(-15.73, y + 4.55, -3)]), Vector3.DOWN)

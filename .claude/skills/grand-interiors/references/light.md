@@ -85,6 +85,15 @@ A figure a metre high thrown eighteen metres tall on a screen (the Sanctum's gia
 
 ## Glass, water, mirrors
 
+- **A lit window is not a white card.** One colour to a room; the glass 0.4 m back in its reveal; half the strength one first gives it (.55, not
+  1.2), so that the bars and whoever stands behind it can be seen; and one long soft light behind the whole row, down across the room onto the
+  opposite wall. What makes it a window is what it does to the far side.
+- **A polished wall mirrors only as sharply as its shader allows.** The house's stone is never smoother than .2 (against glitter): a mirror built
+  from it was a grey slab until it was given `rough_min .03`, a metal's reflectance and nothing in its normal map.
+- **Reflections and bounced light are worked out at half the screen's size by default** (`environment_set_ssr_half_size`,
+  `gi_set_use_half_resolution`). In a house of polished floors and narrow reeds ask for both at full size, behind a switch.
+- **A black way needs a lamp at foot height.** A ramp lit from its vault stays black: the floor sees the lamp at a glancing angle and throws it on.
+  A lamp at the foot of every rib shows the slope and gives the walk a beat.
 - **Coloured glass is what it does**: multiply what is behind it (`blend_mul`, unshaded, deeper at a glancing angle), never a tinted surface.
 - **A tall glass of water is a lens**: bend the ray twice and read the screen where it then points (`sn_column.gdshader`).
 - **A mirror computes its own reflection** when one must be able to trust it: the sky, the sun, the ground, as formulas (`sn_mirror.gdshader`). A probe

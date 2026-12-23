@@ -19,6 +19,12 @@ var todo: Array = []               # [zone, room, n, eye, face]
 var at := -1
 var found := 0
 var zone := ""
+var backs := false
+# --backs: the other question. Nobody inside a building should ever see the back of a face before the front of one: where he does, a solid is wound
+# inside out (one looks through its near side at the inside of its far one), or a wall was drawn for the room next door only. Backs are magenta,
+# what is meant to be seen from both sides (cloth, leaves) is grey or left out. (A back counts only if no front follows within a hand behind it:
+# two rooms' walls stand back to back, the one a finger through the other, and nobody sees it. So a back is drawn a hand farther off than it is)
+const LOOK := "shader_type spatial;\nrender_mode unshaded, cull_disabled;\nuniform float two = 0.0;\nuniform float hand = 0.12;\nvoid fragment() {\n\tvec3 w = abs((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);\n\tif (two > 1.5) { discard; }\n\tALBEDO = FRONT_FACING || two > 0.5 ? vec3(0.10 + 0.22 * w.y + 0.12 * w.x + 0.05 * w.z) : vec3(1.0, 0.0, 1.0);\n\tvec4 c = PROJECTION_MATRIX * vec4(VERTEX + (FRONT_FACING || two > 0.5 ? vec3(0.0) : normalize(VERTEX) * hand), 1.0);\n\tDEPTH = c.z / c.w;\n}\n"
 
 
 func _initialize() -> void:
@@ -29,6 +35,8 @@ func _initialize() -> void:
 			only = a.substr(5).split(",", false)
 		elif a.begins_with("--px="):
 			px = int(a.substr(5))
+		elif a == "--backs":
+			backs = true
 	host = (load("res://sanctum.tscn") as PackedScene).instantiate()
 	root.add_child(host)
 
@@ -43,6 +51,8 @@ func _begin() -> void:
 			(g as Node3D).visible = false
 	for g: Node in host.get_children():
 		g.process_mode = Node.PROCESS_MODE_DISABLED
+	if backs:
+		_repaint()
 	vp = SubViewport.new()
 	vp.size = Vector2i(px, px)
 	vp.transparent_bg = true
@@ -65,22 +75,95 @@ func _begin() -> void:
 	print("HOLES %d eyes, %d pictures" % [todo.size() / 6, todo.size()])
 
 
+## every surface in one of three plain paints: seen from the front only, from both sides, not at all (glass, leaves cut out of a card)
+func _repaint() -> void:
+	var sh := Shader.new()
+	sh.code = LOOK
+	var paint: Array = []
+	for i in 3:
+		var m := ShaderMaterial.new()
+		m.shader = sh
+		m.set_shader_parameter("two", float(i))
+		paint.append(m)
+	var done := {}
+	for g: Node in host.find_children("*", "GeometryInstance3D", true, false):
+		var gi := g as GeometryInstance3D
+		var mesh: Mesh = null
+		if g is MultiMeshInstance3D and (g as MultiMeshInstance3D).multimesh != null:
+			mesh = (g as MultiMeshInstance3D).multimesh.mesh
+		elif g is MeshInstance3D:
+			mesh = (g as MeshInstance3D).mesh
+		if mesh == null:
+			continue
+		var over := gi.material_override
+		gi.material_override = null
+		gi.material_overlay = null
+		if done.has(mesh):
+			continue
+		done[mesh] = true
+		for s in mesh.get_surface_count():
+			var m: Material = over if over != null else (g as MeshInstance3D).get_active_material(s) if g is MeshInstance3D else mesh.surface_get_material(s)
+			var how := _sides(m)
+			if g is MeshInstance3D and (g as MeshInstance3D).get_surface_override_material(s) != null:
+				(g as MeshInstance3D).set_surface_override_material(s, null)
+			if mesh is PrimitiveMesh:
+				(mesh as PrimitiveMesh).material = paint[how]
+			else:
+				mesh.surface_set_material(s, paint[how])
+
+
+func _sides(m: Material) -> int:
+	if m is ShaderMaterial and (m as ShaderMaterial).shader != null:
+		var c := (m as ShaderMaterial).shader.code
+		var cut := c.contains("ALPHA") or c.contains("discard") or c.contains("blend_")
+		return 2 if cut else (1 if c.contains("cull_disabled") else 0)
+	if m is BaseMaterial3D:
+		var b := m as BaseMaterial3D
+		return 2 if b.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED else (1 if b.cull_mode == BaseMaterial3D.CULL_DISABLED else 0)
+	return 0
+
+
 ## where the eyes are. Before anything is switched off: a body whose process mode is disabled leaves the physics, and a ray falls through its floor
 func _stand() -> void:
 	var frames: Dictionary = host.get("frames")
 	for r: Dictionary in host.get("rooms"):
-		if not (host.get("zones") as Dictionary).has(r["zone"]) or r.get("open", false) or r.has("built") or (not only.is_empty() and not only.has(r["zone"])):
+		if not (host.get("zones") as Dictionary).has(r["zone"]) or (r.get("open", false) and not backs) or r.has("built") or (not only.is_empty() and not only.has(r["zone"])):
 			continue
 		var j := 0
 		for e: Vector3 in _eyes(r):
-			# (one stands on what is there: a floor may climb, or be a landing)
-			var g: Vector3 = (frames[r["zone"]] as Transform3D) * e
-			var hit: Dictionary = host.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(g + Vector3(0, 2.6, 0), g + Vector3(0, -3.2, 0)))
-			if not hit.is_empty():
-				g.y = (hit["position"] as Vector3).y + EYE
+			var g := _aside(r, e, frames[r["zone"]])
 			for f: String in FACES:
 				todo.append([r["zone"], r["id"], j, g, f])
 			j += 1
+
+
+## one stands on what is there (a floor may climb, or be a landing), and with air round one's head: an eye inside a screen or a bookcase sees that
+## and nothing of the room, and the room passes for sound. So a step aside, then two, then more, till there is room; and it is said
+func _aside(r: Dictionary, e: Vector3, frame: Transform3D) -> Vector3:
+	var space: PhysicsDirectSpaceState3D = host.get_world_3d().direct_space_state
+	var head := SphereShape3D.new()
+	head.radius = 0.35
+	var ask := PhysicsShapeQueryParameters3D.new()
+	ask.shape = head
+	var first := Vector3.INF
+	for step: float in [0.0, 0.8, 1.6, 2.6, 4.0]:
+		for i in (8 if step > 0.0 else 1):
+			var c := e + Vector3(cos(TAU * i / 8.0), 0, sin(TAU * i / 8.0)) * step
+			if not Geometry2D.is_point_in_polygon(Vector2(c.x, c.z), r["poly"]):
+				continue
+			var g: Vector3 = frame * c
+			var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(g + Vector3(0, 2.6, 0), g + Vector3(0, -3.2, 0)))
+			if not hit.is_empty():
+				g.y = (hit["position"] as Vector3).y + EYE
+			if first == Vector3.INF:
+				first = g
+			ask.transform = Transform3D(Basis.IDENTITY, g)
+			if space.intersect_shape(ask, 1).is_empty():
+				if step > 0.0:
+					print("  %s: something stands where the eye was to be; %.1f m aside" % [r["id"], step])
+				return g
+	print("  %s: NO ROOM for an eye at (%.1f, %.1f)" % [r["id"], e.x, e.z])
+	return first if first != Vector3.INF else frame * e
 
 
 ## where one stands to look: along the room's longer side, a little off its axis
@@ -115,16 +198,17 @@ func _process(_d: float) -> bool:
 			return false
 		var t: Array = todo[at]
 		var im := vp.get_texture().get_image()
-		if im.detect_alpha() != Image.ALPHA_NONE:
+		if backs or im.detect_alpha() != Image.ALPHA_NONE:
 			im.convert(Image.FORMAT_RGBA8)
 			var used := 0
 			var d := im.get_data()
 			for q in range(3, d.size(), 4 * 7):
-				used += 1 if d[q] < 8 else 0
+				if (d[q - 3] > 240 and d[q - 2] < 12 and d[q - 1] > 240) if backs else d[q] < 8:
+					used += 1
 			if used > 0:
 				found += 1
 				im.save_png(out.path_join("%s.%d.%s.png" % [t[1], t[2], t[4]]))
-				print("HOLE %s %s %d %s: about %d points of %d" % [t[0], t[1], t[2], t[4], used * 7, px * px])
+				print("HOLE %s %s %d %s eye %.3f %.3f %.3f: about %d points of %d" % [t[0], t[1], t[2], t[4], (t[3] as Vector3).x, (t[3] as Vector3).y, (t[3] as Vector3).z, used * 7, px * px])
 	elif at < 0 and n % 2 == 0:
 		return false
 	at += 1

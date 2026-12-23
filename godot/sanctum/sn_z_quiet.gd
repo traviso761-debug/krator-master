@@ -24,7 +24,7 @@ const NB := 6
 const WH := 4.5                  # the corridor's walls, and its crown
 const DN := Vector2(-0.5, -0.8660254)      # through the last door, toward the well
 
-const KEYS := ["g.cloth", "ash", "ashd", "blk", "bas", "brz", "brzb", "brass", "gilt", "verd", "obs", "mask", "musl", "dam", "velv", "blkc", "plas", "wood", "cel", "cal", "parch", "rug", "neph", "quilt", "felt", "carpet", "silk", "silk.wet", "parch.o", "parch.d", "w.sleep", "hd.w",
+const KEYS := ["g.cloth", "brass.l", "ash", "ashd", "blk", "bas", "brz", "brzb", "brass", "gilt", "verd", "obs", "mask", "musl", "dam", "velv", "blkc", "plas", "wood", "cel", "cal", "parch", "rug", "neph", "quilt", "felt", "carpet", "silk", "silk.wet", "parch.o", "parch.d", "w.sleep", "hd.w",
 	"f.black", "g.warm", "g.lamp", "g.dim", "g.neph", "g.white", "g.off", "glass"]
 
 
@@ -41,6 +41,7 @@ static func materials(mats: Object) -> void:
 	for q: Array in [["rough", 0.03], ["ripple", 0.0035], ["scale", 3.2], ["flow", 0.03], ["drop", Vector4(3.35 - 0.20, -146.0 - 5.75 - 0.36, 1.3, 0.085)], ["ring", Vector3(1.0 / 6.0, 6.0, 0.24)], ["ringk", Vector2(90.0, 14.0)]]:
 		w.set_shader_parameter(q[0], q[1])
 	mats.call("add", "w.sleep", {"mat": w, "gi": Color(0.01, 0.012, 0.013), "cast": false})
+	mats.call("add", "g.slot", {"s": "sn_glow", "lib": "stone.alabaster", "glow": Vector3(0.72, 0.85, 1.0), "energy": 0.30, "tile": 1.1, "rim": 0.0, "lit": 1.0})
 	mats.call("add", "g.dawn", {"s": "sn_glow", "lib": "stone.alabaster", "glow": Vector3(0.72, 0.85, 1.0), "energy": 0.56, "tile": 2.4, "rim": 0.75, "lit": 1.0})
 	mats.call("add", "g.alive", {"s": "sn_glow", "lib": "stone.alabaster", "glow": Vector3(0.62, 0.90, 1.0), "energy": 2.6, "tile": 0.9, "lit": 1.0})
 	mats.call("add", "g.gone", {"s": "sn_glow", "lib": "stone.alabaster", "glow": Vector3(0.5, 0.6, 0.7), "energy": 0.02, "tile": 0.9})
@@ -174,6 +175,7 @@ static func mouth(k: Kit, drop: float, stuffed := 0) -> String:
 	p.tube("brass", Kit.bend(PackedVector3Array([Vector3(0, drop, 0.085), Vector3(0, 0.12, 0.085), Vector3(0, -0.02, 0.20)]), 0.10, 4), 0.062, 14)
 	p.push(Transform3D(Basis(Vector3(1, 0, 0), PI - 0.88), Vector3(0, -0.005, 0.185)))
 	p.lathe("brass", PackedVector2Array([Vector2(0.064, -0.04), Vector2(0.066, 0.02), Vector2(0.082, 0.07), Vector2(0.115, 0.115), Vector2(0.122, 0.118), Vector2(0.120, 0.110), Vector2(0.088, 0.062), Vector2(0.058, 0.0)]), 20)
+	p.lathe("obs", PackedVector2Array([Vector2(0.060, 0.002), Vector2(0.0, 0.002)]), 14)      # (where it goes dark)
 	p.pop()
 	p.bx("brz", -0.09, drop * 0.55 - 0.02, 0.0, 0.09, drop * 0.55 + 0.02, 0.10, 0.006, "n")
 	var g := RandomNumberGenerator.new()
@@ -194,6 +196,8 @@ static func _bedroom(k: Kit, z: Node3D) -> void:
 	k.sol_box(-6.6, -0.6, 1.2, 6.6, 0.0, 10.4)
 	k.quad("blk", Vector3(-0.75, -0.004, 10.35), Vector3(0.75, -0.004, 10.35), Vector3(0.75, -0.004, 9.55), Vector3(-0.75, -0.004, 9.55), Vector3.UP)      # (under the car's brass threshold, not in its plane)
 	k.wall("ashd", Vector2(-6, 9.6), Vector2(6, 9.6), 0.13, 0.0, BH, [{"s": 6.0, "w": 1.5, "y": 0.0, "h": 2.8}], {"at": Vector2(0, 6), "orders": 0, "revkey": "obs", "sillkey": "blk"})
+	for s: float in [-1.0, 1.0]:      # (between that jamb and the car's own there is a finger's width)
+		k.quad("obs", Vector3(s * 0.738, 0.0, 10.316), Vector3(s * 0.80, 0.0, 10.316), Vector3(s * 0.80, 2.8, 10.316), Vector3(s * 0.738, 2.8, 10.316), Vector3(0, 0, -1))
 	k.wall("ashd", Vector2(-6, 2.1), Vector2(6, 2.1), 0.40, 0.0, BH, [{"s": 6.0, "w": 1.4, "y": 0.0, "h": 2.8}], {"at": Vector2(0, 6), "orders": 1, "od": 0.08, "os": 0.10, "revkey": "ashd", "sillkey": "brass"})
 	for s: float in [-1.0, 1.0]:
 		k.wall("ashd", Vector2(s * 6, 2.1), Vector2(s * 6, 9.6), 0.4, 0.0, BH, [], {"at": Vector2(0, 6)})
@@ -261,7 +265,7 @@ static func _sleeper(k: Kit, z: Node3D, at: Vector3) -> void:
 	k.taper("blk", Kit.cruci(0.50, 1.14, 2, 0.08), 0.12, out, 0.56, {})
 	k.prism("blk", out, 0.56, LEVEL + 0.04, {"top": false})
 	k.band("blk", out, inn, LEVEL + 0.04, true)
-	k.band("gilt", Kit.cruci(0.662, 1.342, 2, 0.08), Kit.cruci(0.648, 1.328, 2, 0.08), LEVEL + 0.0412, true)
+	k.band("gilt", Kit.cruci(0.662, 1.342, 2, 0.08), Kit.cruci(0.648, 1.328, 2, 0.08), LEVEL + 0.044, true)
 	for i in inn.size():      # inside, down to the water and a little under it
 		var a := inn[i]
 		var b := inn[(i + 1) % inn.size()]
@@ -421,9 +425,9 @@ static func _proxy(k: Kit, z: Node3D) -> void:
 		var n := (M - mid).normalized()
 		var o := {"at": M, "orders": 1, "od": 0.08, "os": 0.10, "revkey": "wood", "sillkey": "brass"}
 		match j:
-			1: k.wall("plas", a, b, 0.42, 0.0, MH, [{"s": 2.5, "w": 1.4, "y": 0.0, "h": 2.8}], o)
+			1: k.wall("plas", a, b, 0.396, 0.0, MH, [{"s": 2.5, "w": 1.4, "y": 0.0, "h": 2.8}], o)
 			3: k.wall("plas", a, b, 0.62, 0.0, MH, [{"s": 2.5, "w": 1.6, "y": 0.0, "h": 2.9}], o)
-			4: k.wall("plas", a, b, 1.0, 0.0, MH, [{"s": 2.5, "w": 2.7, "y": 0.0, "h": 3.7, "head": "step", "n": 3, "rise": 0.8, "nosill": true, "shut": true, "fill": "velv", "fill_d": 0.95, "metres": true}], o.merged({"orders": 2, "revkey": "gilt"}, true))
+			4: k.wall("plas", a, b, 1.0, 0.0, MH, [{"s": 2.5, "w": 2.7, "y": 0.0, "h": 3.7, "head": "step", "n": 3, "rise": 0.8, "nosill": true, "shut": true, "fill": "velv", "fill_d": 0.95, "metres": true}], o.merged({"orders": 1, "od": 0.16, "os": 0.14, "revkey": "gilt"}, true))
 			_: k.wall("plas", a, b, 0.3, 0.0, MH, [], o)
 		var t: Transform3D = Transform3D(Basis(Vector3.UP, atan2(n.x, n.y)), Vector3(mid.x, 0, mid.y))
 		if j == 4:               # (the floor goes on into the niche)
@@ -581,7 +585,11 @@ static func _way(k: Kit, z: Node3D) -> void:
 		k.sweep("verd", PackedVector2Array([Vector2(s * (w - 0.42), 0), Vector2(s * (w - 0.42), e)]), PackedVector2Array([Vector2(-0.01, 0), Vector2(0.040, 0), Vector2(0.040, 0.035), Vector2(-0.01, 0.035)]), WH + 0.262, {"at": Vector2(0, -18)})
 	# the crown: a slot of the same morning, crossed by the ribs
 	k.flat("felt", PackedVector2Array([Vector2(-0.9, 0), Vector2(0.9, 0), Vector2(0.9, -35.7), Vector2(-0.9, -36.7)]), WH + 0.90, false)
-	k.flat("g.dawn", PackedVector2Array([Vector2(-0.20, 0), Vector2(0.20, 0), Vector2(0.20, -35.7), Vector2(-0.20, -36.2)]), WH + 0.88, false)
+	k.flat("g.slot", PackedVector2Array([Vector2(-0.20, 0), Vector2(0.20, 0), Vector2(0.20, -35.7), Vector2(-0.20, -36.2)]), WH + 0.88, false)
+	for s: float in [-1.0, 1.0]:                  # (the panes lie in a frame, a bar to every ell of them)
+		k.bx("verd", minf(s * 0.18, s * 0.25), WH + 0.80, -35.6, maxf(s * 0.18, s * 0.25), WH + 0.90, -0.1, 0.0, "tns")
+	for i in 38:
+		k.bx("verd", -0.20, WH + 0.835, -0.95 * i - 0.52, 0.20, WH + 0.88, -0.95 * i - 0.48, 0.0, "tew")
 	for i in NB + 1:
 		var zz := -0.5 - BAY * i
 		for q in 3:
@@ -595,7 +603,7 @@ static func _way(k: Kit, z: Node3D) -> void:
 	# ... and on it, in white, the face a proxy wears: it parts down the middle to let one by
 	var half := func(q: Kit, s: float) -> void:
 		q.push(Transform3D(Basis.IDENTITY, Vector3(s * 1.1, 0, 0)))
-		Parts.leaf(q, 1.096, 3.0, "verd", s > 0.0)
+		Parts.leaf(q, 1.096, 3.0, "verd", s > 0.0, 2)      # (no handle on this side)
 		q.pop()
 		q.push(Transform3D(Basis.IDENTITY, Vector3(0, 1.66, 0.030)))
 		q.bx("verd", minf(s * 0.40, s * 0.004), -0.62, 0.0, maxf(s * 0.40, s * 0.004), 0.58, 0.042, 0.010, "n")
@@ -717,7 +725,7 @@ static func _light(k: Kit, z: Node3D) -> void:
 	var cool := Color(0.72, 0.85, 1.0)
 	var warm := Color(1.0, 0.76, 0.48)
 	# the car: as it was
-	z.call("omni", Vector3(CAR.x, 0.16, CAR.y), cool, 0.55, 4.2, {"att": 0.9, "fog": 0.5, "spec": 1.0})
+	z.call("omni", Vector3(CAR.x, 0.16, CAR.y), cool, 0.55, 4.2, {"att": 0.9, "fog": 0.5, "spec": 0.35})
 	# the morning
 	z.call("area", Vector3(0, 4.72, 5.85), Vector3.DOWN, 8.2, 3.7, cool, 0.17, 9.0, {"fog": 0.8, "spec": 0.5, "shadow": true})
 	z.call("spot", Vector3(-3.11, 1.94, 4.73), Vector3(-3.35, 0.64, 5.06), Color(1.0, 0.94, 0.84), 2.6, 3.2, 40.0, {"att": 0.8, "fog": 0.5, "spec": 0.5, "shadow": true, "size": 0.03, "edge": 1.4, "name": "OnTheWater"})

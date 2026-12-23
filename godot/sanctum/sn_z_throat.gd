@@ -193,7 +193,7 @@ static func _stair(k: Kit, z: Node3D) -> void:
 		var key := "cream" if low else "anc"
 		k.helix(key, Vector2.ZERO, R0, R1, y0, f["a0"], DTH, RISE, f["n"], {"thick": 0.62, "nose": "brass" if low else "ancd", "per": 5})
 		var mm: int = maxi(3, int(rad_to_deg(float(f["a1"]) - float(f["a2"])) / 4.0))
-		k.arc("f.flag" if low else "f.cer", Vector2.ZERO, R0, R1 + 0.2, f["a1"], f["a2"], f["y1"], 0.62, mm, {"under": key})
+		k.arc("f.flag" if low else "f.cer", Vector2.ZERO, R0, R1 + 0.2, f["a1"], f["a2"], f["y1"], 0.635, mm, {"under": key})      # (a finger deeper than the stair's own soffit, which runs on under it)
 		# the parapet, following tread and landing, a bronze rail on it
 		var a0: float = f["a0"]
 		var a1: float = f["a1"]
@@ -354,13 +354,13 @@ static func _bar(k: Kit, key: String, trim: String, th: float, y: float, w: floa
 	k.push(t)
 	k.wall(key, Vector2(13.7, 0), Vector2(18.95, 0), 1.7, 0.0, 9.0, [{"s": 3.0, "w": w, "h": h, "head": o.get("head", "flat"), "n": 4, "rise": o.get("rise", 0.0)}], {"at": Vector2(16.7, 9), "orders": 3, "od": 0.16, "os": 0.17, "back": true, "revkey": trim, "sillkey": o.get("sill", "blk")})
 	# its inner end, a stepped pier that hangs below the landing, and its stepped head
-	k.prism(key, Kit.cruci(1.02, 1.15, 2, 0.16, Vector2(13.76, -0.85)), -1.6, 9.6)
+	k.prism(key, Kit.cruci(1.02, 1.15, 2, 0.16, Vector2(13.76, -0.85)), -1.6, 9.6, {"bot": true})
 	for j in 4:
-		k.taper(key, Kit.cruci(0.75 - 0.16 * (j + 1), 1.15 - 0.2 * (j + 1), 2, 0.06, Vector2(13.4 + 0.12 * (j + 1), -0.85)), -1.6 - 0.8 * (j + 1), Kit.cruci(0.75 - 0.16 * j, 1.15 - 0.2 * j, 2, 0.08, Vector2(13.4 + 0.12 * j, -0.85)), -1.6 - 0.8 * j, {"bot": true, "top": false})
+		k.taper(key, Kit.cruci(0.75 - 0.16 * (j + 1), 1.15 - 0.2 * (j + 1), 2, 0.06 if j < 3 else 0.03, Vector2(13.4 + 0.12 * (j + 1), -0.85)), -1.6 - 0.8 * (j + 1), Kit.cruci(0.75 - 0.16 * j, 1.15 - 0.2 * j, 2, 0.08, Vector2(13.4 + 0.12 * j, -0.85)), -1.6 - 0.8 * j, {"bot": true, "top": false})
 	k.sol_box(12.74, -1.0, -2.0, 14.78, 9.6, 0.3)
 	# where the stair's parapet meets it, a newel on either side: a curved coping cut by a straight wall ends in a needle
 	for q: Vector2 in [Vector2(14.565, 0.44), Vector2(14.41, -2.16)]:
-		k.prism(key, Kit.cruci(0.28, 0.28, 2, 0.05, q), -0.62, 1.24)
+		k.prism(key, Kit.cruci(0.28, 0.28, 2, 0.05, q), -0.64, 1.24, {"bot": true})
 		k.prism(trim, Kit.cruci(0.31, 0.31, 2, 0.05, q), 1.24, 1.30, {"bot": true})
 		k.prism(key, Kit.cruci(0.21, 0.21, 2, 0.05, q), 1.30, 1.40)
 		k.sol_box(q.x - 0.28, -0.6, q.y - 0.28, q.x + 0.28, 1.4, q.y + 0.28)

@@ -1,7 +1,8 @@
 extends SceneTree
 ## What is drawn, as triangles, for coplanar.py: `godot --headless --path godot --script res://sanctum/tools/dump_tris.gd -- --out=<dir>
 ## [--zones=a,b]`. A zone writes <id>.bin (a surface's vertices, its UVs, its indices, the transforms it is drawn with in the zone's own
-## axes) and <id>.json (a row a surface: its name and its stuff, and where its numbers lie). coplanar.py says what is left out.
+## axes) and <id>.json (a row a surface: its name and its stuff, and where its numbers lie); frames.json says where each zone stands.
+## coplanar.py says what is left out of the check; who.py names the faces behind a point of find_holes.gd's pictures.
 var host: Node = null
 var n := 0
 var out := ""
@@ -19,8 +20,18 @@ func _process(_d: float) -> bool:
 	n += 1
 	if n < 4:
 		return false
+	var frames := {}      # (where every zone stands in the world: twelve numbers, the three axes and the origin; for who.py)
 	for id: String in (host.get("zones") as Dictionary):
-		_zone(id, (host.get("zones") as Dictionary)[id])
+		var z: Node3D = (host.get("zones") as Dictionary)[id]
+		var g := z.global_transform
+		var f: Array = []
+		for c: Vector3 in [g.basis.x, g.basis.y, g.basis.z, g.origin]:
+			f.append_array([c.x, c.y, c.z])
+		frames[id] = f
+		_zone(id, z)
+	var j := FileAccess.open(out.path_join("frames.json"), FileAccess.WRITE)
+	j.store_string(JSON.stringify(frames))
+	j.close()
 	quit()
 	return true
 

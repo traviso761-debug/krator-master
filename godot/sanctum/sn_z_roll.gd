@@ -83,7 +83,8 @@ static func build(z: Node3D) -> void:
 		for j in 3:
 			k.bx("anc", minf(s * (3.0 + j), s * (3.7 + j)), 0.3, 2.86, maxf(s * (3.0 + j), s * (3.7 + j)), 9.0 - 0.8 * j, 3.0, 0.04, "s")
 	k.flat("anc", Plan.rect(-HX, 0, HX, 3.0), 10.3, false)
-	k.wall("dark", Vector2(-HX, 0.0), Vector2(HX, 0.0), 0.3, 8.0, 10.3, [], {"at": Vector2(0, 5), "solid": false})
+	k.wall("dark", Vector2(-HX, 0.0), Vector2(HX, 0.0), 0.3, 8.0, 10.3, [], {"at": Vector2(0, 5), "solid": false, "back": true, "backkey": "dark"})      # (its back is what closes the vault over one's head)
+	k.flat("dark", Plan.rect(-HX, -0.3, HX, 0.0), 8.0, false)
 	var fl := func(q: Kit, s: float) -> void:
 		q.bx("anc", minf(s * 0.004, s * 1.196), 0.0, -0.07, maxf(s * 0.004, s * 1.196), 3.2, 0.07, 0.03)
 		q.bx("ancd", minf(s * 0.004, s * 0.05), 0.0, -0.08, maxf(s * 0.004, s * 0.05), 3.2, 0.08, 0.0)
@@ -136,9 +137,9 @@ static func _light(z: Node3D, bay: float) -> void:
 		for i in 2:
 			z.call("area", Vector3(s * (HX - 0.1), 4.4, -2.6 - len * (0.25 + 0.5 * i)), Vector3(-s, 0, 0), len * 0.5, 6.4, am, 0.030, 14.0, {"fog": 1.2, "spec": 0.0, "nogi": true})
 		for i in BAYS:
-			z.call("spot", Vector3(s * (HX - 0.55), 0.60, -2.6 - bay * (i + 1.0)), Vector3(s * (HX - 1.1), 0.0, -2.6 - bay * (i + 1.0)), am, 1.1, 3.0, 62.0, {"far": 45.0, "nogi": true, "fog": 0.0})
-	z.call("omni", Vector3(0, 1.9, -20.1), Color(0.75, 1.0, 0.8), 0.45, 4.0, {"att": 1.2, "fog": 0.5})
-	z.call("omni", Vector3(0, 6.5, 1.2), Color(0.82, 0.95, 1.0), 1.0, 9.0, {"att": 1.0, "fog": 0.4})
+			z.call("spot", Vector3(s * (HX - 0.55), 0.60, -2.6 - bay * (i + 1.0)), Vector3(s * (HX - 1.1), 0.0, -2.6 - bay * (i + 1.0)), am, 1.1, 3.0, 62.0, {"far": 45.0, "nogi": true, "fog": 0.0, "spec": 0.0})
+	z.call("omni", Vector3(0, 1.9, -20.1), Color(0.75, 1.0, 0.8), 0.45, 4.0, {"att": 1.2, "fog": 0.5, "spec": 0.10})
+	z.call("omni", Vector3(0, 6.5, 1.2), Color(0.82, 0.95, 1.0), 1.0, 9.0, {"att": 1.0, "fog": 0.4, "spec": 0.10})
 	# the Forum's day, down the hall
 	z.call("area", Vector3(0, 4.4, L + 0.3), Vector3(0, -0.10, 1), 7.4, 8.0, Color(0.92, 0.98, 1.0), 1.1, 44.0, {"shadow": true, "fog": 1.3, "spec": 0.0, "name": "ForumDay"})
 	z.call("bounce", Vector3(0, 5.1, L * 0.5 + 1.0), Vector3(13.5, 11.5, absf(L) + 6.0), {"interior": true, "energy": 0.9, "prop": 0.5})

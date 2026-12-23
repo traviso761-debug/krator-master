@@ -317,6 +317,9 @@ static func _atrium(k: Kit, z: Node3D) -> void:
 	var h := Plan.hexagon(34.0)
 	k.flat("f.wet", Plan.hexagon(34.6), 0.0)
 	k.sol_floor(Plan.hexagon(36.0), 0.0, 1.2)
+	var ring := Plan.hexagon(30.2)      # where its water goes: round the court, three metres from the walls
+	for j in 6:
+		Parts.drains(k, ring[j], ring[(j + 1) % 6], 0.0, 2.6)
 	# the gate's inner face
 	pierced(k, "pale", -17.0, 17.0, 0.0, TOP, R, ZI, -1.0)
 	hoop(k, "gilt", R, R + 1.2, ZI - 0.9, ZI + 0.1, false, true)
@@ -492,6 +495,10 @@ static func _fore(k: Kit, z: Node3D) -> void:
 		for i in 5:
 			k.put(Parts.bench(k, 3.0, "bas", "blk"), k.at(Vector3(s * 16.5, FORE, 67.5 + 15.0 * i), s * PI * -0.5))
 	_parapet(k)
+	# where the water goes: along both sides of the white way, and along the foot of the steps
+	for s: float in [-1.0, 1.0]:
+		Parts.drains(k, Vector2(s * 3.05, ZP + 2.0), Vector2(s * 3.05, 120.0), FORE)
+		Parts.drains(k, Vector2(s * 3.05, ZP + 1.72), Vector2(s * 35.0, ZP + 1.72), FORE)
 	# and between the benches, for those who have been here before and brought a mat: four round a brazier
 	var mt := k.part("matt", 90.0)
 	mt.bx("reed.mat", -0.46, 0.0, -0.40, 0.46, 0.014, 0.40, 0.0, "b")

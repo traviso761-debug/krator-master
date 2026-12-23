@@ -24,7 +24,7 @@ const SPEC := {
 	"ony": {"lib": "stone.onyx", "tile": 2.2, "rough_mul": 0.6, "macro_k": 0.2, "nscale": 0.18},
 	"alab": {"lib": "stone.alabaster", "tile": 1.8, "rough_mul": 0.8, "macro_k": 0.2, "nscale": 0.25},
 	"neph": {"lib": "stone.nephrite", "tile": 1.6, "rough_mul": 0.6, "macro_k": 0.2, "tint": "c8e6d0", "nscale": 0.30},
-	"obs": {"lib": "stone.obsidian", "tile": 2.0, "rough_mul": 0.6, "calm": 0.55, "nscale": 0.18, "rough_min": 0.12},
+	"obs": {"lib": "stone.obsidian", "tile": 2.0, "rough_mul": 0.6, "calm": 0.55, "nscale": 0.04, "rough_min": 0.12},
 	"carve": {"lib": "stone.carved.spiral.circuit", "tile": 1.6, "tint": "e6dcc6", "nscale": 1.5, "macro_k": 0.3},
 	"conc": {"lib": "concrete.ancient", "tile": 4.0, "macro_k": 0.5, "tint": "c8c6c0"},
 	"plas": {"lib": "plaster.white_stucco_02", "tile": 2.4, "tint": "ece4d4", "macro_k": 0.25, "nscale": 0.28, "calm": 0.3},
@@ -33,17 +33,19 @@ const SPEC := {
 	"brz": {"lib": "metal.brass.burnished", "tile": 1.6, "metal": 1.0, "tint": "aec5ff", "gain": 1.55, "sat": 0.86, "calm": 0.72, "nscale": 0.06, "macro_k": 0.15, "rough_mul": 0.4, "rough_add": 0.25, "gi": Color(0.24, 0.20, 0.11)},
 	"brzd": {"lib": "metal.brass.burnished", "tile": 1.6, "metal": 1.0, "tint": "a4bbff", "gain": 1.25, "sat": 0.86, "calm": 0.72, "nscale": 0.06, "macro_k": 0.15, "rough_mul": 0.4, "rough_add": 0.27, "gi": Color(0.17, 0.14, 0.08)},
 	# ... and what a head is made of: bronze, honed stone, celadon, basalt, each without its veins
-	"hd.b": {"lib": "metal.brass.burnished", "tile": 1.6, "metal": 1.0, "tint": "b5caff", "gain": 2.49, "sat": 0.86, "calm": 0.72, "nscale": 0.05, "macro_k": 0.12, "rough_mul": 0.4, "rough_add": 0.24, "gi": Color(0.40, 0.32, 0.17)},
-	"hd.w": {"lib": "stone.alabaster", "tile": 2.2, "tint": "e9e8e6", "calm": 0.70, "nscale": 0.06, "macro_k": 0.05, "rough_mul": 0.5, "rough_add": 0.30},
-	"hd.c": {"lib": "ceramic.celadon.glazed", "tile": 1.6, "tint": "eadfe2", "calm": 0.93, "nscale": 0.05, "macro_k": 0.0, "rough_mul": 0.5, "rough_add": 0.10},
-	"hd.k": {"lib": "stone.basalt.polished", "tile": 1.8, "tint": "e4e6ed", "gain": 1.3, "sat": 0.5, "calm": 0.70, "nscale": 0.05, "macro_k": 0.0, "rough_mul": 0.6, "rough_add": 0.20},
+	"hd.b": {"both": true, "lib": "metal.brass.burnished", "tile": 1.6, "metal": 1.0, "tint": "b5caff", "gain": 2.49, "sat": 0.86, "calm": 0.72, "nscale": 0.05, "macro_k": 0.12, "rough_mul": 0.4, "rough_add": 0.24, "gi": Color(0.40, 0.32, 0.17)},
+	"hd.w": {"both": true, "lib": "stone.alabaster", "tile": 2.2, "tint": "e9e8e6", "calm": 0.70, "nscale": 0.06, "macro_k": 0.05, "rough_mul": 0.5, "rough_add": 0.30},
+	"hd.c": {"both": true, "lib": "ceramic.celadon.glazed", "tile": 1.6, "tint": "eadfe2", "calm": 0.93, "nscale": 0.05, "macro_k": 0.0, "rough_mul": 0.5, "rough_add": 0.10},
+	"hd.k": {"both": true, "lib": "stone.basalt.polished", "tile": 1.8, "tint": "e4e6ed", "gain": 1.3, "sat": 0.5, "calm": 0.70, "nscale": 0.05, "macro_k": 0.0, "rough_mul": 0.6, "rough_add": 0.20},
 	"brzb": {"lib": "metal.bronze.black.inlaid", "tile": 1.2, "metal": 0.9, "rough_mul": 0.8, "rough_add": 0.06, "nscale": 0.38, "macro_k": 0.2},
 	"verd": {"lib": "metal.bronze.verdigris", "tile": 2.0, "metal": 0.35, "macro_k": 0.25, "nscale": 0.12, "calm": 0.72},
 	"scale": {"lib": "metal.bronze.leafscale", "tile": 1.6, "metal": 0.9, "macro_k": 0.4},
 	"brass.r": {"lib": "metal.brass.burnished", "tile": 1.4, "metal": 1.0, "rough_mul": 0.75, "rough_add": 0.07, "rough_min": 0.40, "nscale": 0.10, "macro_k": 0.25, "calm": 0.55},      # (a rail: under the light of the whole well a smoother one was a white line round every gallery)
 	"brass": {"lib": "metal.brass.burnished", "tile": 1.4, "metal": 1.0, "rough_mul": 0.75, "rough_add": 0.07, "nscale": 0.10, "macro_k": 0.25, "calm": 0.55},
+	"brass.l": {"lib": "metal.brass.burnished", "tile": 1.4, "metal": 1.0, "rough_mul": 0.75, "rough_add": 0.07, "nscale": 0.10, "macro_k": 0.25, "calm": 0.55, "cast": false},      # (the frame of a shade: its lamp glows all over, so a ring a hand from the light throws no bar across the room)
 	"gilt": {"lib": "metal.gilt.leaf", "tile": 1.4, "metal": 1.0, "rough_mul": 0.8, "rough_add": 0.04, "nscale": 0.35, "macro_k": 0.2},
 	"iron": {"lib": "metal.pewter", "tile": 1.6, "metal": 0.9, "tint": "6a7076", "macro_k": 0.4},
+	"silv": {"lib": "metal.pewter", "tile": 1.2, "metal": 0.9, "tint": "d3d6d6", "gain": 1.5, "macro_k": 0.15, "nscale": 0.12, "rough_mul": 0.8},
 	# (what the Ancients left. Old it may be, rusty it may not: here somebody has washed it every day for three hundred years)
 	"anc": {"lib": "metal.ancient.white.macro", "tile": 3.2, "metal": 0.1, "rough_mul": 0.8, "macro_k": 0.2, "sat": 0.35},
 	"ancd": {"lib": "metal.ancient", "tile": 2.4, "metal": 0.4, "macro_k": 0.3, "sat": 0.22},
@@ -103,7 +105,7 @@ const SPEC := {
 	"g.dim": {"s": "sn_glow", "lib": "stone.alabaster", "glow": Vector3(1.0, 0.60, 0.30), "energy": 0.55, "tile": 0.9, "lit": 1.0},
 	"g.neph": {"s": "sn_glow", "lib": "stone.nephrite", "glow": Vector3(0.42, 1.0, 0.60), "energy": 2.4, "tile": 0.6, "lit": 1.0},
 	"g.bowl": {"s": "sn_glow", "lib": "stone.alabaster", "glow": Vector3(1.0, 0.74, 0.46), "energy": 1.05, "tile": 0.8, "rim": 0.55, "lit": 1.0},      # a bowl of alabaster with a lamp in it: stone first, light second
-	"g.cloth": {"s": "sn_glow", "lib": "cloth.cotton.muslin", "glow": Vector3(1.0, 0.76, 0.48), "energy": 0.95, "tile": 0.6, "rim": 0.45, "lit": 1.0},      # and a shade of cloth
+	"g.cloth": {"s": "sn_glow", "lib": "cloth.cotton.muslin", "glow": Vector3(1.0, 0.74, 0.44), "energy": 1.05, "tile": 0.6, "rim": 0.45, "near": Vector2(0.12, 0.34), "lit": 1.0},      # and a shade of cloth
 	"g.shade": {"s": "sn_glow", "lib": "stone.nephrite", "glow": Vector3(0.34, 0.86, 0.50), "energy": 0.32, "tile": 0.4, "lit": 1.0},      # a desk lamp's shade: seen from above it is stone with a light in it
 	"g.cyan": {"s": "sn_glow", "lib": "glass.frosted", "glow": Vector3(0.10, 0.80, 0.95), "energy": 3.6, "tile": 1.0, "rim": 0.9, "lit": 1.0},
 	"g.day": {"s": "sn_glow", "lib": "glass.frosted", "glow": Vector3(0.80, 0.90, 1.0), "energy": 4.0, "tile": 2.0, "rim": 0.85, "lit": 1.0},
@@ -426,11 +428,41 @@ func mat(key: String) -> Material:
 		m.set_shader_parameter("alb2", tex(s["lib2"], "albedo"))
 		m.set_shader_parameter("rgh2", tex(s["lib2"], "roughness"))
 	for k: String in s:
-		if k in ["lib", "lib2", "s", "lit", "cast", "gi", "emit", "e", "gain"]:
+		if k in ["lib", "lib2", "s", "lit", "cast", "gi", "emit", "e", "gain", "both"]:
 			continue
 		m.set_shader_parameter(k, lin(s[k]) * float(s.get("gain", 1.0)) if k in ["tint", "tint2"] else s[k])       # (gain: a cloth paler than its scan)
+	if s.get("both", false):
+		m.shader = _open(m.shader)
 	_m[key] = m
 	return m
+
+
+## a figure cast in one skin has openings (a neck under its crown, a sleeve, a hood seen from below), and a skin with one side is not there
+## from behind: one saw the sky through the shoulder of the giant in the atrium. The same stuff, drawn on both sides: `both(key)`, or "both" in a spec
+var _two := {}
+func both(key: String) -> Material:
+	if not _two.has(key):
+		var m := mat(key) as ShaderMaterial
+		if m == null or m.shader == null:
+			return mat(key)
+		var q := m.duplicate() as ShaderMaterial
+		q.shader = _open(m.shader)
+		for u: Dictionary in m.shader.get_shader_uniform_list():
+			q.set_shader_parameter(u["name"], m.get_shader_parameter(u["name"]))
+		_two[key] = q
+	return _two[key]
+
+
+var _opened := {}
+func _open(sh: Shader) -> Shader:
+	if not sh.code.contains("cull_back"):
+		return sh
+	var p := sh.resource_path
+	if not _opened.has(p):
+		var o := Shader.new()
+		o.code = sh.code.replace("cull_back", "cull_disabled").replace("#include \"sn_", "#include \"" + S + "sn_")      # (a shader without a file has no folder to look in)
+		_opened[p] = o
+	return _opened[p]
 
 
 static func _greyed(c: Color, sat: float) -> Color:

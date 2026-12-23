@@ -47,7 +47,6 @@ The arithmetic is `python3 godot/sanctum/tools/audit_plan.py` (under a second, r
 | 15 | Paper goes up in tubes | From nowhere, in the first draft: the main began in a pier | It has a foot in the Undercroft, with a breech and a rack of capsules; and its other end is in the Long Quiet, where nobody has emptied it |
 | 16 | The Undercroft is machines only, reached by seam cores | True of the Heirs; the way in from the Paper Floor crosses it | A causeway over the cistern; the plant stands in the water on both sides. Water steps, the wardens' punt, and a servitors' boat that goes round with a lamp |
 | 17 | The roof garden | Five neighbouring wells and a notch in the star's edge take much of it | A belvedere deck bridges the notch; the mirrors stand only opposite the sun, in two tiers |
-
 | 18 | A line of white stone from the road to the Hall's door | It stopped at a door | It is the State's own way, never stepped on, and goes on: across the Hall as a runner nobody uses beside a worn track everybody does, through the Register, and out over the roof's north parapet, where it ends above the clouds |
 
 Checked in the running scene as well: `Plan.audit()` (no room in the star's wall, no two in one volume, every way at least 0.9 by
@@ -132,7 +131,7 @@ From the same data the scene is built on (`sn_plan.gd`; `tools/draw_plan.py room
 | The Forum's Arcade | VII The Forum | 135.0 m | 4,262 m2 | 9 m | kept |
 | The Hanging Farms | VII The Forum | 75.0 m | 2,037 m2 | 30 m | machine |
 | The Well | VII The Forum | 75.0 m | 2,571 m2 | 270 m | kept |
-| The Clean Lock | VIII The Refuge | 105.0 m | 35 m2 | 4 m | kept |
+| The Clean Lock | VIII The Refuge | 105.0 m | 31 m2 | 4 m | kept |
 | The First Bay | VIII The Refuge | 105.0 m | 585 m2 | 12 m | kept |
 | The Solar | IX A Gold House | 255.0 m | 522 m2 | 28 m | kept |
 | The Proxies' Antechamber | X A Gold Suite, Kept | 255.0 m | 75 m2 | 9 m | kept |
@@ -164,7 +163,7 @@ From the same data the scene is built on (`sn_plan.gd`; `tools/draw_plan.py room
 | The Lantern | XIV The Lantern | 345.0 m | 14,340 m2 | 60 m | kept |
 | The End of the White Way | XIV The Lantern | 345.0 m | 35 m2 | 40 m | kept |
 
-50 rooms; 30,051 m2 of floor under a roof (the forecourt, the garden and the well's own shaft left out).
+50 rooms; 30,047 m2 of floor under a roof (the forecourt, the garden and the well's own shaft left out).
 <!-- /rooms -->
 
 ## 5. The drawings

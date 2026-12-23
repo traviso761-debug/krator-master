@@ -72,6 +72,16 @@ What the second draft taught, beyond the single cures:
 - **Faces in one plane** were everywhere (3,000 m2 in the well alone) and in no still. A tool finds them (`tools/dump_tris.gd`, `tools/coplanar.py`).
 - **Holes** were in every zone but two, mostly floors missing in the thickness of a wall, and the two pale strips over the nave that
   everybody took for rooflights. Another tool finds those (`tools/find_holes.gd`, `tools/holes.py`).
+- **Backs** were the third kind and the best hidden. A solid wound inside out is not missing: one looks through its near side at the inside of its far one.
+  The Throat's parapets had been like that from the first hour. The critic had seen their edge ("teeth"), the maker had treated the teeth. The same tool
+  with `--backs` shows every face one sees from behind, and `tools/who.py` says whose it is: some forty things in fourteen zones, all of them "a little odd"
+  in pictures that had been looked at and passed.
+- **A mark is not always light.** Fine stripes on the walls of the drum looked like shadows, and an hour went into lamps: a probe that switches off one
+  thing at a time and measures the same patch acquitted them one by one. Then a ray through the pixel (`tools/pixel.py`) said in a second what it was:
+  the wall's own recesses, three steps of 14 cm, four pixels each from across the room. Two broad ones read as a moulding. **Ask what is there before
+  asking what lights it.**
+- **A check has to be checked.** The hole finder had passed four rooms whose eye stood inside a solid and saw nothing but its inside. It now wants a
+  free sphere round the eye, steps aside, and says that it did.
 - **People were the least looked at.** Three rounds in the rooms did not show what one test room at one metre showed: a hole in every crown, a veil with
   ears, a sleeve that turned over in the elbow.
 - **The best new rooms answered no finding**: the workshop for the giant's hands, the servant's cell, the gardeners' tea room, the seed drawers. They came of

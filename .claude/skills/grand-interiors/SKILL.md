@@ -32,7 +32,7 @@ Each step has a gate. Do not start the next one with the gate open: every fault 
 | 5 | **The residents' plan as data** (`sn_sim_plan.gd`): walk graph, places, seats, stores, homes; people drawn by `KMover` from the first day | the shared town audit passes |
 | 6 | **The other zones**, two to six views of each while the next is written | each has its hero frame and nothing broken behind it |
 | 7 | **Flood the floors** (`krator/walk_audit.gd`) as soon as two zones join, then drive a visitor along the whole way with real keys and a real body | reach: 0 faults, every prompt within reach, every part beside its own rooms. Walk: unbroken, once, after every safety fix |
-| 7b | **Look for faces in one plane** with the tool, after every round of building (pitfalls.md): no eye finds them all and a still hides them | nothing over 0.5 m2 where people walk |
+| 7b | **Four checks no eye can make**, after every round of building, a minute or two each (`sanctum/tools/`; pitfalls.md says how to read them): faces in **one plane** (`coplanar.py`, then `plane.py`), **holes** one sees out through (`find_holes.gd`, `holes.py`), **backs** (the same with `--backs`, then `who.py`), scans **drawn out** (`stretched.py`). Two of the four look at the mesh, two look round from the middle of every room | nothing of two stuffs over 0.1 m2 in one plane; no hole and no back from anywhere one can stand; a cure is checked by the same tool that found the fault: every round of cures here made a new one |
 | 8 | **The building draws itself**: plans and sections by an orthographic camera at a cut (`tools/draw_plan.py`) | an architect could read the sheets |
 | 9 | **A fresh agent's critique** of 50 to 70 views and the sheets, with the brief of critique.md. Give it the idea and the laws, not your own list of faults | a ranked list you did not write |
 | 10 | **Second draft**: fix by rank; layout before light, light before dressing; shoot the same views again. It cost as much as the first draft and is worth more | each finding fixed, or answered with a reason |
@@ -90,6 +90,7 @@ Commit and push at the end of steps 4, 6, 7 and 10 at least. A cloud container c
 | Sound without recordings | `sanctum/sn_audio.gd` |
 | Tests | `krator/walk_audit.gd`, `tests/sanctum_walk_test.gd`, `tests/sanctum_sim_test.gd`, `tests/sim/town_audit.gd` |
 | Drawings | `sanctum/tools/dump_plan.gd`, `draw_plan.py` |
+| Finding what is wrong with a picture | `sanctum/tools/`: `dump_tris.gd` with `coplanar.py`, `plane.py`, `stretched.py`; `find_holes.gd` with `holes.py`, `who.py`; `pixel.py` (what is behind this pixel: ask first), then `culprit.gd` (which lamp or effect makes the mark) |
 
 These still live in the Sanctum's folder because it is their only user. **The second building to use them moves them** to
 `godot/krator/interior/` (a rename of the `preload` paths, then the three tests), so that there is never a fork.

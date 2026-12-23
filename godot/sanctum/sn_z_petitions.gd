@@ -72,7 +72,7 @@ static func materials(mats: Object) -> void:
 		"energy": 0.8, "dark": 0.4, "thick": 0.6, "lit": 1.0, "emit": Color(0.62, 0.78, 1.0), "e": 0.3})
 
 
-const KEYS := ["f.nave", "f.hall", "hd.b", "hd.w", "verd", "sign.no", "obs", "parch", "f.way", "cel", "cream", "ash", "ashd", "cream", "blk", "bas", "brz", "brzb", "brass", "g.warm", "g.lamp", "g.dim", "g.cloth", "ony", "f.black", "dam", "blkc", "mask", "carve", "gilt", "velv", "alab", "onyx.big", "onyx.in", "g.arc", "f.stage", "iron", "onyx.lan", "day.oc", "stage", "wood", "felt", "musl"]
+const KEYS := ["f.nave", "brass.l", "f.hall", "hd.b", "hd.w", "verd", "sign.no", "obs", "parch", "f.way", "cel", "cream", "ash", "ashd", "cream", "blk", "bas", "brz", "brzb", "brass", "g.warm", "g.lamp", "g.dim", "g.cloth", "ony", "f.black", "dam", "blkc", "mask", "carve", "gilt", "velv", "alab", "onyx.big", "onyx.in", "g.arc", "f.stage", "iron", "onyx.lan", "day.oc", "stage", "wood", "felt", "musl"]
 
 
 static func build(z: Node3D) -> void:
@@ -103,14 +103,15 @@ static func _shell(k: Kit) -> void:
 	k.pop()
 	for s: float in [-1.0, 1.0]:
 		k.wall("ash", Vector2(s * NX, Z0), Vector2(s * AX, Z0), 1.5, 0.0, 10.4, [], {"at": Vector2(s * 18, -30)})
-	# the nave's walls: an arcade below, the brass run, and five lancets a bay of lamp-lit onyx, stepped to the middle one
+	# the nave's walls: an arcade below, the brass run, and five lancets a bay of lamp-lit onyx, stepped to the middle one (0.70 and its two
+	# orders each side make 1.34 of the 1.42 from one to the next: at 0.80 the mullions between them were two centimetres less than nothing)
 	for s: float in [-1.0, 1.0]:
 		var ops: Array = []
 		for i in 5:
 			var c := 10.0 * i + 5.0 + (Z0 - pier_z(0))
 			ops.append({"s": c, "w": 6.4, "h": 9.2, "head": "arc", "n": 5, "rise": 2.2})
 			for j in 5:
-				ops.append({"s": c + (j - 2) * 1.42, "w": 0.8, "y": 13.0, "h": 7.4 - 0.9 * absf(j - 2), "head": "lancet", "n": 6, "rise": 1.5, "fill": "onyx.lan", "fill_d": 0.95, "shut": true})
+				ops.append({"s": c + (j - 2) * 1.42, "w": 0.70, "y": 13.0, "h": 7.4 - 0.9 * absf(j - 2), "head": "lancet", "n": 6, "rise": 1.5, "fill": "onyx.lan", "fill_d": 0.95, "shut": true})
 		k.wall("ash", Vector2(s * NX, Z0), Vector2(s * NX, Z1), 1.8, 0.0, TOP, ops, {"at": Vector2(0, -30), "orders": 2, "od": 0.24, "os": 0.16, "back": true, "sillkey": "blk"})
 		k.sweep("ash", PackedVector2Array([Vector2(s * NX, Z0), Vector2(s * NX, Z1)]), Kit.prof_string(0.46, 0.26), 9.85, {"at": Vector2.ZERO})
 		k.sweep("ash", PackedVector2Array([Vector2(s * NX, Z0), Vector2(s * NX, Z1)]), Kit.prof_string(0.5, 0.3), 12.2, {"at": Vector2.ZERO})
@@ -346,7 +347,7 @@ static func _near(k: Kit, z: Node3D) -> void:
 		k.lathe("brass", PackedVector2Array([Vector2(0.026, 0.0), Vector2(0.040, 0.10), Vector2(0.075, 0.20), Vector2(0.155, 0.27)]), 22, 0.0, TAU, inn)
 	k.pop()
 	k.pop()
-	k.tube("tube", Kit.bend(PackedVector3Array([Vector3(-1.5, 20.6, -64.9), Vector3(-1.5, 3.2, -64.9), Vector3(-1.5, 2.9, -64.2)]), 0.25), 0.072, 10)
+	k.tube("tube", Kit.bend(PackedVector3Array([Vector3(-1.5, 20.6, -64.9), Vector3(-1.5, 3.2, -64.9), Vector3(-1.5, 2.9, -64.2)]), 0.25), 0.072, 10, true)
 
 
 ## the giant itself (Parts.giant), a metre and thirty from its feet to its crown; its face where it is wanted
@@ -371,7 +372,7 @@ static func _lobbies(k: Kit) -> void:
 				var z1 := -0.42 * i
 				var z0 := -0.42 * (i + 1) if i < 5 else -2.6
 				k.sb("cream", minf(e * 1.0, e * 1.16), 0.0, z0, maxf(e * 1.0, e * 1.16), top, z1, 0.008, "b")
-				k.bx("brz", minf(e * 0.985, e * 1.175), top, z0 - 0.012, maxf(e * 0.985, e * 1.175), top + 0.035, z1 + 0.012, 0.006, "b")
+				k.bx("brz", minf(e * 0.985, e * 1.175), top, z0 - 0.012, maxf(e * 0.985, e * 1.175), top + 0.035, z1 + 0.012, 0.006)
 		k.pop()
 	# (whose rooms they are is said by the lamps: a tin shade where somebody works, a cloth one where they take their shoes off)
 	k.put(Parts.tin(k, 1.55, 0.27, "g.lamp"), k.at(Vector3(-20.2, 5.0, -62.2), 0.0))
@@ -661,6 +662,8 @@ static func _stands(k: Kit, z: Node3D) -> void:
 			k.pop()
 			k.put(Parts.desk_lamp(k).replace("desk_lamp", "desk_lamp"), k.at(Vector3(s * 10.62, 1.22, zp - 0.32), -s * PI * 0.5))
 			k.sol_cyl(Vector3(s * 10.3, 0, zp), 0.5, 1.3)
+			# what was begun and thought better of
+			Parts.slips(k, Vector3(s * 10.0, 0.0, zp), [7, 4, 9, 5, 6][(i * 2 + int(s > 0.0)) % 5], 1.35, i * 2 + int(s > 0.0), func(v: Vector3) -> bool: return absf(v.x) < 10.05 or absf(v.z - zp) > 0.62)
 	# (in the house's own stones and metals, clean ones: a leafed or a patined scan on a figure sparkles like foil from across the nave)
 	var who := [["pray_bronze", "brzb"], ["orans_gold", "hd.b"], ["tablet_titanium", "cel"], ["cross_stone", "hd.w"], ["orans_gold", "verd"]]
 	for s: float in [-1.0, 1.0]:
@@ -690,7 +693,8 @@ static func _light(z: Node3D) -> void:
 	# the lobbies: a wall lamp and a table lamp each, small and warm after the hall
 	for s: float in [-1.0, 1.0]:
 		z.call("omni", Vector3(s * 20.3, 2.7, -65.3), lamp, 0.55, 6.5, {"far": 40.0, "fog": 0.5, "shadow": true, "cube": true})
-		z.call("omni", Vector3(s * 20.2, 3.78, -62.2), Color(1.0, 0.84, 0.60), 1.5, 8.5, {"far": 70.0, "fog": 0.4, "shadow": true, "cube": true, "att": 0.9})
+		# (a cloth shade lets its lamp out all round; a tin one only from under its rim, or it is the shade's own shadow that fills the floor)
+		z.call("omni", Vector3(s * 20.2, 3.78 if s > 0.0 else 3.40, -62.2), Color(1.0, 0.84, 0.60), 1.5 if s > 0.0 else 2.3, 8.5, {"far": 70.0, "fog": 0.4, "shadow": true, "cube": true, "att": 0.9, "spec": 0.12})
 		z.call("spot", Vector3(s * 20.2, 4.32, -62.2), Vector3(s * 17.55, 0.0, -56.6), Color(1.0, 0.80, 0.52), 27.0, 17.0, 24.0, {"far": 110.0, "fog": 1.2, "shadow": true, "size": 0.05, "att": 0.9, "edge": 0.4, "spec": 0.35, "nogi": true, "name": "WayOn"})
 	z.call("omni", Vector3(20.66, 1.35, -62.95), Color(0.80, 1.0, 0.80), 0.30, 2.6, {"far": 40.0, "fog": 0.2})      # (the porters' table lamp)
 	# what the one who dresses it sees by: a lamp drawn down low over the next one

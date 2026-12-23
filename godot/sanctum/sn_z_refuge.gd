@@ -34,7 +34,7 @@ static func materials(mats: Object) -> void:
 	mats.call("add", "tiles", {"lib": "tile.hex.ceramic", "tile": 1.6, "tint": "8fa89b", "macro_k": 0.15, "rough_mul": 0.5, "sat": 0.3, "gi": Color(0.24, 0.32, 0.28)})
 	mats.call("add", "wall.c", {"lib": "cyber.ceramic.surgical", "tile": 2.0, "tint": "6a8378", "rough_mul": 0.62, "macro_k": 0.22, "sat": 0.6, "gi": Color(0.12, 0.17, 0.145)})
 	# the sheet hangs along the lamp's rays: a cloth that shadowed itself there would be drawn all over with the contour lines of its own depth
-	mats.call("add", "musl.s", (mats.call("spec", "musl") as Dictionary).merged({"cast": false}, true))
+	mats.call("add", "musl.s", (mats.call("spec", "musl") as Dictionary).merged({"cast": false, "both": true}, true))
 	mats.call("add", "porc", {"lib": "ceramic.mask.porcelain", "tile": 1.0, "rough_mul": 0.7, "tint": "b4b1ab", "nscale": 0.15})
 	mats.call("add", "skin", {"lib": "plaster", "tile": 0.7, "tint": "c4946f", "gain": 1.55, "sat": 0.0, "calm": 0.94, "nscale": 0.03, "rough_mul": 0.62, "spec": 0.35, "macro_k": 0.03, "gi": Color(0.5, 0.3, 0.17)})
 	mats.call("add", "g.pale", {"s": "sn_glow", "lib": "glass.frosted", "glow": Vector3(0.80, 0.92, 0.90), "energy": 0.16, "tile": 1.0, "rim": 0.9, "lit": 1.0})
@@ -89,7 +89,7 @@ static func build(z: Node3D) -> void:
 		var door := j == 1
 		var w := 7.5
 		if door:
-			k.wall("wall.c", Vector2(-w, 0), Vector2(w, 0), 0.8, 0.0, G - 0.5, [{"s": 7.5, "w": 3.0, "h": 3.4}], {"at": Vector2(0, 9), "orders": 2, "od": 0.14, "os": 0.2, "revkey": "anc", "sillkey": "ancd"})
+			k.wall("wall.c", Vector2(-w, 0), Vector2(w, 0), 0.8, 0.0, G - 0.5, [{"s": 7.5, "w": 3.0, "h": 3.4}], {"at": Vector2(0, 9), "orders": 2, "od": 0.14, "os": 0.2, "revkey": "anc", "sillkey": "ancd", "back": true, "backkey": "cer"})      # (its back is the lock's own end)
 		else:
 			k.wall("wall.c", Vector2(-w, 0), Vector2(w, 0), 0.6, 0.0, G - 0.5, [{"s": 7.5, "w": 7.2, "h": 4.1, "nosill": true}], {"at": Vector2(0, 9), "orders": 1, "od": 0.2, "os": 0.3, "revkey": "anc"})
 			_bay(k, z, t, [2, 3, 4, 5, 0].find(j))
@@ -98,7 +98,7 @@ static func build(z: Node3D) -> void:
 		k.bx("anc", -w, G - 0.06, 0.55, w, G, 0.60, 0.0, "nwe")
 		for q: Array in ([[-w + 0.6, 1.7, "g.cyan"], [1.7, w - 0.6, "g.off"]] if j == 3 else [[-w + 0.6, w - 0.6, "g.off"]]):
 			k.bx(q[2], q[0], G - 0.3, 0.55, q[1], G - 0.26, 0.562, 0.0, "nwe")
-		k.quad("f.black", Vector3(-9.4, G, -3.2), Vector3(9.4, G, -3.2), Vector3(w, G, 0.55), Vector3(-w, G, 0.55), Vector3.UP)
+		k.quad("f.black", Vector3(-9.4, G + 0.004, -3.2), Vector3(9.4, G + 0.004, -3.2), Vector3(w, G + 0.004, 0.55), Vector3(-w, G + 0.004, 0.55), Vector3.UP)
 		# (the families' boxes are boarded and warm. The Twelve have no box: the wall behind them is the Ancients' own white, bare, so that against it one sees who stands there)
 		k.quad("cer" if j == WATCH else "wood", Vector3(-9.4, G, -3.2), Vector3(9.4, G, -3.2), Vector3(9.4, G + 3.4, -3.2), Vector3(-9.4, G + 3.4, -3.2), Vector3.BACK)
 		var we := lerpf(9.4, w, 2.6 / 3.4)      # (the boards end where the wall over the glass begins: one over the other they tore like paper)
@@ -164,24 +164,24 @@ static func build(z: Node3D) -> void:
 
 
 static func _lock(k: Kit, z: Node3D) -> void:
+	var end := C.z + AP + 0.8      # the back of the theatre's wall: one wall between the two rooms, and the second door runs in its thickness
 	k.flat("f.cer", Plan.rect(-2.5, C.z + (R + 0.6) * 0.8660254, 2.5, 0.5), 0.0)      # (to the edge of the theatre's own)
 	k.sol_box(-3, -0.5, -7.6, 3, 0.0, 0.6)
 	for s: float in [-1.0, 1.0]:
-		k.wall("cer", Vector2(s * 2.5, -7.05), Vector2(s * 2.5, 0.0), 0.5, 0.0, 4.0, [], {"at": Vector2(0, -3), "solid": true})
+		k.wall("cer", Vector2(s * 2.5, end), Vector2(s * 2.5, 0.0), 0.5, 0.0, 4.0, [], {"at": Vector2(0, -3), "solid": true})
 		for j in 5:          # ribs, each with nozzles and a line of light
-			var zz := -0.8 - 1.32 * j
+			var zz := -0.8 - 1.18 * j
 			k.bx("anc", minf(s * 2.5, s * 2.18), 0.0, zz - 0.16, maxf(s * 2.5, s * 2.18), 3.7, zz + 0.16, 0.05, "b")
 			k.bx("g.white", minf(s * 2.18, s * 2.165), 0.25, zz - 0.03, maxf(s * 2.18, s * 2.165), 3.5, zz + 0.03, 0.0, "e" if s > 0 else "w")
 			for q in 4:
-				k.push(k.at(Vector3(s * 2.17, 0.7 + 0.7 * q, zz + 0.10), -s * PI * 0.5))
+				k.push(k.at(Vector3(s * 2.182, 0.7 + 0.7 * q, zz + 0.10), s * PI * 0.5))      # (they look into the room, not into the rib)
 				k.lathe_z("ancd", Vector3(0, 0, 0), 0.028, 0.03)
 				k.pop()
 	for j in 5:
-		var zz := -0.8 - 1.32 * j
+		var zz := -0.8 - 1.18 * j
 		k.bx("anc", -2.3, 3.62, zz - 0.16, 2.3, 4.0, zz + 0.16, 0.05, "t")
-	k.flat("cer", Plan.rect(-2.5, -7.05, 2.5, 0.0), 4.0, false)
+	k.flat("cer", Plan.rect(-2.5, end, 2.5, 0.0), 4.0, false)
 	k.wall("cer", Vector2(-2.5, 0.0), Vector2(2.5, 0.0), 0.5, 0.0, 4.0, [{"s": 2.5, "w": 3.0, "h": 3.4}], {"at": Vector2(0, -3), "sillkey": "ancd", "revkey": "anc"})
-	k.wall("cer", Vector2(-2.5, -7.05), Vector2(2.5, -7.05), 0.3, 0.0, 4.0, [{"s": 2.5, "w": 3.0, "h": 3.4}], {"at": Vector2(0, -3), "sillkey": "ancd", "revkey": "anc"})
 	# two doors, never both open: the first shuts behind you before the second gives
 	var st := {"t": 0.0, "inn": 0.0}
 	var leafs := func(q: Kit, s: float) -> void:
@@ -191,7 +191,7 @@ static func _lock(k: Kit, z: Node3D) -> void:
 	var d1: Dictionary = {}
 	var d2: Dictionary = {}
 	d1 = z.call("door", "LockOut", k.at(Vector3(0, 0, 0.25)), 3.0, 3.4, func(q: Kit) -> void: leafs.call(q, -1.0), func(q: Kit) -> void: leafs.call(q, 1.0), {"near": 3.4, "speed": 1.4, "when": func() -> bool: return float(d2.get("open", 0.0)) <= 0.0})
-	d2 = z.call("door", "LockIn", k.at(Vector3(0, 0, -7.2)), 3.0, 3.4, func(q: Kit) -> void: leafs.call(q, -1.0), func(q: Kit) -> void: leafs.call(q, 1.0), {"near": 7.0, "speed": 1.2, "when": func() -> bool: return float(d1.get("open", 0.0)) <= 0.0 and float(st["inn"]) > 1.6})
+	d2 = z.call("door", "LockIn", k.at(Vector3(0, 0, end - 0.42)), 3.0, 3.4, func(q: Kit) -> void: leafs.call(q, -1.0), func(q: Kit) -> void: leafs.call(q, 1.0), {"near": 7.0, "speed": 1.2, "when": func() -> bool: return float(d1.get("open", 0.0)) <= 0.0 and float(st["inn"]) > 1.6})
 	var mist := GPUParticles3D.new()
 	mist.name = "Mist"
 	mist.amount = 90
@@ -240,8 +240,8 @@ static func _lock(k: Kit, z: Node3D) -> void:
 	var host: Node = z.get("host")
 	z.call("tick", func(dt: float) -> void:
 		var lp: Vector3 = (z as Node3D).transform.affine_inverse() * (host.call("eye_feet") as Vector3)
-		var inside: bool = absf(lp.x) < 2.5 and lp.z < -0.6 and lp.z > -7.0 and absf(lp.y) < 3.0
-		var beyond: bool = lp.z <= -7.0 and lp.z > -34.0 and absf(lp.y) < 6.0
+		var inside: bool = absf(lp.x) < 2.5 and lp.z < -0.6 and lp.z > end - 0.2 and absf(lp.y) < 3.0
+		var beyond: bool = lp.z <= end - 0.2 and lp.z > -34.0 and absf(lp.y) < 6.0
 		var was: float = st["inn"]
 		st["inn"] = 9.0 if beyond else (float(st["inn"]) + dt if inside else 0.0)
 		if inside and was < 0.4 and float(st["inn"]) >= 0.4:
@@ -361,6 +361,8 @@ static func _lamp(k: Kit, z: Node3D) -> void:
 	k.prism("anc", Plan.hexagon(0.9), H - 5.0, H - 1.3, {"bot": true, "top": false})
 	k.prism("g.white", Plan.hexagon(0.72), H - 5.06, H - 5.0, {"bot": true, "top": false})
 	k.prism("ancd", Plan.hexagon(0.80), H - 5.16, H - 5.0, {"bot": false, "top": false})
+	k.prism("ancd", Plan.hexagon(0.76), H - 5.16, H - 5.06, {"in": true, "bot": false, "top": false})      # (the lip round it has an inside: one lies under it)
+	k.band("ancd", Plan.hexagon(0.80), Plan.hexagon(0.76), H - 5.16, false)
 	for j in 6:
 		var a := TAU * j / 6.0 + PI / 6.0
 		var f := Transform3D(Basis(Vector3.UP, -a), Vector3.ZERO)       # x outward

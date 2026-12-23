@@ -175,3 +175,32 @@ static func surface(a: Array, lv: int, crease: float) -> Array:
 	o[Mesh.ARRAY_TEX_UV] = oU
 	o[Mesh.ARRAY_INDEX] = oI
 	return o
+
+
+## the same mesh with its UVs in metres, for the house's materials: each surface keeps its own unwrapping and is given its own size
+## (the square root of what it covers in the world over what it covers in the picture). s: the scale it stands at
+static var _metres := {}
+static func metres(src: Mesh, s := 1.0) -> Mesh:
+	var id := "%d|%.4f" % [src.get_instance_id(), s]
+	if _metres.has(id):
+		return _metres[id][1]
+	var out := ArrayMesh.new()
+	for si in src.get_surface_count():
+		var a := src.surface_get_arrays(si)
+		var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+		var u: PackedVector2Array = a[Mesh.ARRAY_TEX_UV] if a[Mesh.ARRAY_TEX_UV] != null else PackedVector2Array()
+		var ix: PackedInt32Array = a[Mesh.ARRAY_INDEX] if a[Mesh.ARRAY_INDEX] != null else PackedInt32Array(range(v.size()))
+		if u.size() == v.size():
+			var aw := 0.0
+			var au := 0.0
+			for t in range(0, ix.size() - 2, 3):
+				aw += (v[ix[t + 1]] - v[ix[t]]).cross(v[ix[t + 2]] - v[ix[t]]).length()
+				au += absf((u[ix[t + 1]] - u[ix[t]]).cross(u[ix[t + 2]] - u[ix[t]]))
+			var k := sqrt(aw / maxf(au, 1e-9)) * s
+			for i in u.size():
+				u[i] = u[i] * k
+			a[Mesh.ARRAY_TEX_UV] = u
+		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+		out.surface_set_material(si, src.surface_get_material(si))
+	_metres[id] = [src, out]      # (the source kept with it: an id may be given out again)
+	return out

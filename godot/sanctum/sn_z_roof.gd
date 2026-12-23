@@ -153,7 +153,7 @@ static func _deck(c: Dictionary) -> void:
 		k.pop()
 	# the sill of the lift, and a bronze hoop that ties its guides
 	k.push(Kit.radial(LIFT_A))
-	k.sb("brzb", LIFT_R + 1.30, -0.16, -0.95, 28.6, 0.004, 0.95, 0.0, "")
+	k.sb("brzb", LIFT_R + 1.30, -0.16, -0.95, 28.6, 0.007, 0.95, 0.0, "")
 	k.pop()
 	k.push(Kit.radial(LIFT_A, 0.0, LIFT_R))
 	for q: Array in [[1.95, 5.62, 0.16, 0.30, "brz"], [2.0, 5.92, 0.20, 0.08, "gilt"]]:
@@ -334,29 +334,32 @@ static func _crown(k: Kit, nm: String, hot: String) -> void:
 		p.prism("gilt", hx.call(float(q[0]) - 1.42), y + float(q[1]) - 0.10, y + float(q[1]) + 0.06, {"bot": true})
 		y += float(q[1])
 	p.lathe("gilt", PackedVector2Array([Vector2(1.9, y), Vector2(1.5, y + 0.9), Vector2(0.75, y + 1.5), Vector2(0.55, y + 2.6), Vector2(0.95, y + 3.3), Vector2(0.55, y + 4.0), Vector2(0.16, y + 5.6), Vector2(0.0, y + 9.0)]), 12)
-	# the cone under it: three rings of twenty-four, bronze between
+	# the cone under it: three rings of forty-eight three-sided panes, bronze between, a knot where six bars meet. (Each ring stands half a pane
+	# further round than the one above, so that no bar runs down to the point: straight ones made a sun with rays of it, and that is
+	# another people's sign.)
 	var N := 24
 	var ring := [Vector2(CR - 1.5, CY - 0.05), Vector2(6.6, CY - 3.7), Vector2(2.9, CY - 5.9), Vector2(0.5, CY - 7.2)]
+	var at := func(j: int, i: int, d := 0.0) -> Vector3:
+		var t := TAU * (i + 0.5 * j) / N
+		var q: Vector2 = ring[j]
+		return Vector3(cos(t) * (q.x + d), q.y - d * 1.5, sin(t) * (q.x + d))
 	for j in 3:
-		var a: Vector2 = ring[j]
-		var b: Vector2 = ring[j + 1]
 		for i in N:
-			var t0 := TAU * i / N
-			var t1 := TAU * (i + 1) / N
-			var tm := (t0 + t1) * 0.5
-			var P := func(q: Vector2, t: float) -> Vector3: return Vector3(cos(t) * q.x, q.y, sin(t) * q.x)
-			var n := Vector3(cos(tm) * (a.y - b.y), -(a.x - b.x), sin(tm) * (a.y - b.y)).normalized()
-			p.quad(hot if j < 2 else "mir", P.call(a, t0), P.call(a, t1), P.call(b, t1), P.call(b, t0), n)
-	for i in N:
-		var t := TAU * i / N
-		var pts := PackedVector3Array()
-		for q: Vector2 in ring:
-			pts.append(Vector3(cos(t) * (q.x + 0.02), q.y - 0.03, sin(t) * (q.x + 0.02)))
-		p.tube("brz", pts, 0.055, 5)
+			var a: Vector3 = at.call(j, i)
+			var b: Vector3 = at.call(j, i + 1)
+			var c: Vector3 = at.call(j + 1, i)
+			var d: Vector3 = at.call(j + 1, i + 1)
+			for q: PackedVector3Array in [PackedVector3Array([a, b, c]), PackedVector3Array([b, d, c])]:
+				var n := (q[1] - q[0]).cross(q[2] - q[0]).normalized()
+				p.face(hot if j < 2 else "mir", q, n if n.y < 0.0 else -n)
+			for e: Vector3 in [a, b]:
+				p.tube("brz", PackedVector3Array([e * 1.0 + Vector3(0, -0.03, 0), c + Vector3(0, -0.03, 0)]), [0.055, 0.05, 0.04][j], 5)
+			if j > 0:
+				p.ball("gilt", a + Vector3(0, -0.03, 0), [0.0, 0.13, 0.09][j], 6)
 	for j in 3:
 		var pts := PackedVector3Array()
 		for i in N + 1:
-			pts.append(Vector3(cos(TAU * i / N) * (ring[j] as Vector2).x, (ring[j] as Vector2).y - 0.04, sin(TAU * i / N) * (ring[j] as Vector2).x))
+			pts.append(at.call(j, i, 0.02))
 		p.tube("gilt", pts, 0.09, 5)
 	p.ball("gilt", Vector3(0, CY - 7.5, 0), 0.62, 14)
 
@@ -373,8 +376,9 @@ static func _dish(k: Kit) -> String:
 		var c := Vector2.ZERO if j == 0 else Vector2(cos(PI / 6.0 + j * PI / 3.0), sin(PI / 6.0 + j * PI / 3.0)) * a * sqrt(3.0)
 		var B := Basis.IDENTITY if j == 0 else Basis(Vector3(c.y, -c.x, 0).normalized(), 0.030)
 		p.push(Transform3D(B, Vector3(c.x, c.y, 0.0 if j == 0 else 0.07)) * lay)
-		p.prism("verd", Plan.hexagon(a * 0.985), -0.11, 0.0, {"bot": true, "top": false})
-		p.prism("brz", Plan.hexagon(a * 0.55), -0.17, -0.11, {"bot": true, "top": false})
+		p.prism("cel", Plan.hexagon(a * 0.985), -0.11, 0.004, {"bot": true, "top": false})      # (one sees more backs than faces up here: porcelain, not old bronze)
+		p.prism("gilt", Plan.hexagon(a * 0.60), -0.135, -0.11, {"bot": true, "top": false})
+		p.prism("brz", Plan.hexagon(a * 0.55), -0.17, -0.135, {"bot": true, "top": false})
 		p.flat("mir.d", Plan.hexagon(a * 0.935), 0.002)
 		p.band("gilt", Plan.hexagon(a * 0.985), Plan.hexagon(a * 0.935), 0.004)
 		p.pop()
@@ -949,7 +953,7 @@ static func _pool(k: Kit) -> void:
 static func _belvedere(c: Dictionary) -> void:
 	var k: Kit = c["k"]
 	var z: Node3D = c["z"]
-	k.prism("cream", PackedVector2Array([Vector2(-37.0, NZ - 0.4), Vector2(37.0, NZ - 0.4), Vector2(4.0, -39.6), Vector2(-4.0, -39.6)]), -1.5, -0.02, {"bot": true, "top": false})
+	k.prism("cream", PackedVector2Array([Vector2(-37.0, NZ - 0.4), Vector2(37.0, NZ - 0.4), Vector2(4.0, -39.6), Vector2(-4.0, -39.6)]), -1.5, 0.0, {"bot": true, "top": false})
 	for i in 7:      # what carries it
 		var x := -21.0 + 7.0 * i
 		for q: Array in [[NZ + 0.2, -2.4], [NZ + 2.6, -3.5], [NZ + 5.2, -4.8]]:
@@ -961,7 +965,7 @@ static func _belvedere(c: Dictionary) -> void:
 		var b := maxf(s * 1.8, s * 48.4)
 		k.bx("cream", a, 0.0, NZ - 0.4, b, 0.86, NZ + 0.14, 0.03, "b")
 		k.bx("cream", a, 0.86, NZ - 0.52, b, 0.98, NZ + 0.24, 0.02, "")
-		k.bx("gilt", a, 0.78, NZ - 0.43, b, 0.82, NZ + 0.17, 0.0, "tb")
+		k.bx("gilt", a - 0.006, 0.78, NZ - 0.434, b + 0.006, 0.82, NZ + 0.174, 0.0, "tb")
 		k.tube("brz", PackedVector3Array([Vector3(s * 1.8, 1.14, NZ - 0.13), Vector3(s * 48.0, 1.14, NZ - 0.13)]), 0.045, 8)
 		k.sol_box(minf(s * 1.4, s * 48.7), 0.0, NZ - 0.5, maxf(s * 1.4, s * 48.7), 1.4, NZ + 0.2)
 	k.bx("cream", -48.4, -0.7, NZ - 0.62, 48.4, 0.0, NZ - 0.3, 0.03, "")
@@ -992,7 +996,7 @@ static func _belvedere(c: Dictionary) -> void:
 		k.prism("bas", Kit.cruci(0.30, 0.30, 3, 0.06), 0.0, 0.25)
 		k.taper("brz", Plan.hexagon(0.11), 0.25, Plan.hexagon(0.07), 1.38, {})
 		for t: float in [0.0, PI]:      # (two faces, back to back)
-			k.put(Parts.mask(k, "brz"), Transform3D(Basis(Vector3.UP, t), Vector3(0, 1.56, 0.0)) * Transform3D(Basis.from_scale(Vector3.ONE * 1.35), Vector3.ZERO))
+			k.put(Parts.mask(k, "brz"), Transform3D(Basis(Vector3.UP, t), Vector3(0, 1.56, 0.0)) * Transform3D(Basis.from_scale(Vector3.ONE * 1.35), Vector3(0, 0, -0.073)))
 		k.sol_cyl(Vector3.ZERO, 0.28, 1.6)
 		k.pop()
 	# the table of what can be seen; and on the other side of the way something to hold one's hands over
@@ -1168,7 +1172,7 @@ static func _kiosks(c: Dictionary) -> void:
 	var k: Kit = c["k"]
 	if not k.has_part("kiosk"):
 		var p := k.part("kiosk", 0.0)
-		p.prism("bas", Plan.rect(-2.5, -2.25, 2.5, 2.25), 0.0, 0.18, {"top": false})
+		p.prism("bas", Plan.rect(-2.5, -2.25, 2.5, 2.25), 0.0, 0.18)
 		p.bx("cream", -2.35, 0.0, -2.1, 2.35, 3.7, 1.55, 0.03, "b")
 		for s: float in [-1.0, 1.0]:
 			p.bx("cream", minf(s * 1.9, s * 2.35), 0.0, 1.5, maxf(s * 1.9, s * 2.35), 3.7, 2.13, 0.02, "bn")
@@ -1221,7 +1225,7 @@ static func _others(c: Dictionary) -> void:
 		for i in 6:
 			k.put("rib", F * Kit.radial(deg_to_rad(FACES[i])))
 		var away := atan2(-s.z, -s.x)
-		k.put("terrace", F * Transform3D(Basis(Vector3.UP, -away), Vector3(0, -0.02 * (1 + j % 2), 0)))
+		k.put("terrace", F * Transform3D(Basis(Vector3.UP, -away).scaled(Vector3(1.0 + 0.0008 * (j % 2), 1.0, 1.0 + 0.0008 * (j % 2))), Vector3(0, -0.02 * (1 + j % 2), 0)))
 		for q: Dictionary in choir(s):
 			var ft := F * (q["j"] as Vector3)
 			if feet.any(func(e: Vector2) -> bool: return e.distance_to(Vector2(ft.x, ft.z)) < 6.8):

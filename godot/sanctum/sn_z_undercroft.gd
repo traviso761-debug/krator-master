@@ -150,7 +150,7 @@ static func _forest(k: Kit) -> void:
 static func _way(k: Kit, z: Node3D) -> void:
 	# the causeway, a kerb, and the island round the head
 	var isl := Plan.ngon(6, 9.6, 0.0, Vector2(0, PLZ))
-	k.prism("bas", isl, -1.8, -0.04, {"top": false})
+	k.prism("bas", isl, -1.8, 0.0, {"top": false})      # (up to the paving: four centimetres short of it, and from across the water one saw into the island)
 	k.flat("f.flag", isl, 0.0)
 	k.sol_floor(isl, 0.0, 2.0)
 	var za := PLZ + 9.6 * 0.866
@@ -198,6 +198,7 @@ static func _way(k: Kit, z: Node3D) -> void:
 	for s: float in [-1.0, 1.0]:   # the cap that frames it, in three steps each side
 		k.bx("verd", minf(s * 2.75, s * 3.5), -2.6, -3.2, maxf(s * 2.75, s * 3.5), 4.3, 0.35, 0.05, "")
 		k.bx("verd", minf(s * 3.5, s * 4.0), -1.7, -3.2, maxf(s * 3.5, s * 4.0), 3.6, -0.35, 0.05, "")
+	k.bx("verd", -2.76, -2.6, -3.15, 2.76, 3.8, -2.9, 0.0, "")      # (and its back, which the way home looks at)
 	for q: Array in [[2.9, 3.75, 4.9, 0.95], [2.3, 4.9, 5.9, 0.55], [1.6, 5.9, 6.8, 0.15], [0.8, 6.8, 7.6, -0.25]]:
 		k.bx("verd", -float(q[0]), q[1], -2.8, q[0], q[2], q[3], 0.06, "")
 		k.bx("gilt", -float(q[0]) - 0.02, float(q[1]) + 0.12, -2.0, float(q[0]) + 0.02, float(q[1]) + 0.24, float(q[3]) + 0.03, 0.0, "")
@@ -459,27 +460,38 @@ static func _foot(k: Kit, z: Node3D) -> void:
 
 static func _plant(k: Kit, z: Node3D) -> void:
 	# the plant in the side aisles: cisterns of verdigrised bronze, a pump with its wheel, the pipes that join them
-	var t := k.part("tank", 0.0)
-	t.prism("bas", Plan.ngon(8, 3.3, 22.5), -1.6, 0.5)
-	t.lathe("verd", PackedVector2Array([Vector2(2.7, 0.5), Vector2(2.7, 7.2), Vector2(2.7, 7.2), Vector2(2.5, 7.9), Vector2(1.9, 8.5), Vector2(1.0, 8.8), Vector2(0.0, 8.9)]), 32)
-	for y: float in [0.6, 2.2, 3.8, 5.4, 7.0]:
-		t.lathe("brz", PackedVector2Array([Vector2(2.7, y), Vector2(2.86, y), Vector2(2.86, y), Vector2(2.86, y + 0.2), Vector2(2.86, y + 0.2), Vector2(2.7, y + 0.2)]), 32)
-	for j in 12:
-		var a := TAU * j / 12.0
-		t.push(Transform3D(Basis(Vector3.UP, -a), Vector3.ZERO))
-		t.bx("brz", 2.7, 0.8, -0.05, 2.79, 7.0, 0.05, 0.0, "tbw")
+	# (each joined to something: the two rows by the causeway come over and down into the mains, the outer ones out of the side walls)
+	for q: Array in [["tank", PackedVector3Array([Vector3(0, 8.8, 0), Vector3(0, 11.2, 0), Vector3(10.1, 11.2, 0), Vector3(10.1, 9.0, 0)])],
+		["tank_w", PackedVector3Array([Vector3(0, 8.8, 0), Vector3(0, 11.2, 0), Vector3(14.1, 11.2, 0)])]]:
+		var t := k.part(q[0], 0.0)
+		t.prism("bas", Plan.ngon(8, 3.3, 22.5), -1.6, 0.5)
+		t.lathe("verd", PackedVector2Array([Vector2(2.7, 0.5), Vector2(2.7, 7.2), Vector2(2.7, 7.2), Vector2(2.5, 7.9), Vector2(1.9, 8.5), Vector2(1.0, 8.8), Vector2(0.0, 8.9)]), 32)
+		for y: float in [0.6, 2.2, 3.8, 5.4, 7.0]:
+			t.lathe("brz", PackedVector2Array([Vector2(2.7, y), Vector2(2.86, y), Vector2(2.86, y), Vector2(2.86, y + 0.2), Vector2(2.86, y + 0.2), Vector2(2.7, y + 0.2)]), 32)
+		for j in 12:
+			var a := TAU * j / 12.0
+			t.push(Transform3D(Basis(Vector3.UP, -a), Vector3.ZERO))
+			t.bx("brz", 2.64, 0.8, -0.05, 2.79, 7.0, 0.05, 0.0, "tbw")
+			t.pop()
+		t.tube("verd", Kit.bend(q[1], 0.9, 6), 0.34, 12)
+		var e: Vector3 = (q[1] as PackedVector3Array)[-1]
+		if q[0] == "tank":      # a saddle where it comes down on the main
+			t.lathe_at("brz", Vector2(e.x, e.z), PackedVector2Array([Vector2(0.34, 8.86), Vector2(0.46, 9.0), Vector2(0.46, 9.0), Vector2(0.46, 9.50), Vector2(0.46, 9.50), Vector2(0.34, 9.50)]), 16)
+		else:                   # a collar where it goes into the wall
+			t.push(Transform3D(Basis(Vector3.BACK, PI * 0.5), Vector3(13.84, e.y, 0)))
+			t.lathe("brz", PackedVector2Array([Vector2(0.34, 0.0), Vector2(0.54, 0.0), Vector2(0.54, 0.0), Vector2(0.54, 0.18), Vector2(0.54, 0.18), Vector2(0.34, 0.26)]), 16, 0.0, TAU, true)
+			t.pop()
+		t.push(Transform3D(Basis.IDENTITY, Vector3(0, 1.9, 2.8)))
+		t.bx("brzb", -0.45, 0.0, -0.1, 0.45, 1.0, 0.12, 0.02)
+		for x: float in [-0.24, 0.0, 0.24]:
+			t.push(Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3(x, 0.66, 0.12)))
+			t.lathe("brass", PackedVector2Array([Vector2(0.10, 0.0), Vector2(0.10, 0.03), Vector2(0.085, 0.03)]), 14)
+			t.lathe("g.neph", PackedVector2Array([Vector2(0.085, 0.025), Vector2(0.0, 0.026)]), 14)
+			t.pop()
 		t.pop()
-	t.tube("verd", Kit.bend(PackedVector3Array([Vector3(0, 8.8, 0), Vector3(0, 11.2, 0), Vector3(7.0, 11.2, 0)]), 0.9, 6), 0.34, 12)
-	t.push(Transform3D(Basis.IDENTITY, Vector3(0, 1.9, 2.8)))
-	t.bx("brzb", -0.45, 0.0, -0.1, 0.45, 1.0, 0.12, 0.02)
-	for x: float in [-0.24, 0.0, 0.24]:
-		t.push(Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3(x, 0.66, 0.12)))
-		t.lathe("brass", PackedVector2Array([Vector2(0.10, 0.0), Vector2(0.10, 0.03), Vector2(0.085, 0.03)]), 14)
-		t.lathe("g.neph", PackedVector2Array([Vector2(0.085, 0.025), Vector2(0.0, 0.026)]), 14)
-		t.pop()
-	t.pop()
-	for i: Array in [[-17.5, -14.0, 0.0], [17.5, -28.0, PI], [-31.5, -56.0, 0.0], [17.5, -70.0, PI], [31.5, -14.0, PI], [-31.5, -42.0, 0.0], [31.5, -56.0, 2.4], [-31.5, -84.0 + 14.0, 0.0]]:
-		k.put("tank", k.at(Vector3(i[0], 0, i[1]), i[2]))
+	for i: Array in [[-17.5, -14.0], [17.5, -28.0], [17.5, -70.0], [-31.5, -56.0], [31.5, -14.0], [-31.5, -42.0], [31.5, -56.0], [-31.5, -70.0]]:
+		var inner := absf(float(i[0])) < 20.0
+		k.put("tank" if inner else "tank_w", k.at(Vector3(i[0], 0, i[1]), 0.0 if inner == (float(i[0]) < 0.0) else PI))
 	for w: Array in [[17.5, -42.0], [-17.5, -28.0]]:
 		var s := signf(w[0])
 		k.sb("bas", float(w[0]) - 2.6, -1.8, float(w[1]) - 3.0, float(w[0]) + 2.6, 0.6, float(w[1]) + 3.0, 0.05, "b")
@@ -487,7 +499,7 @@ static func _plant(k: Kit, z: Node3D) -> void:
 			k.bx("iron", float(w[0]) - 0.5, 0.6, float(w[1]) + dz - 0.25, float(w[0]) + 0.5, 3.4, float(w[1]) + dz + 0.25, 0.04, "b")
 		k.push(Transform3D(Basis(Vector3.BACK, PI * 0.5), Vector3(float(w[0]) + 1.6 * s, 1.5, float(w[1]) - 0.0)))
 		k.pop()
-		k.tube("verd", Kit.bend(PackedVector3Array([Vector3(float(w[0]) + 1.4 * s, -1.0, float(w[1])), Vector3(float(w[0]) + 1.4 * s, 4.4, float(w[1])), Vector3(float(w[0]) + 1.4 * s, 4.4, float(w[1]) - 9.0)]), 0.9, 6), 0.42, 12)
+		k.tube("verd", Kit.bend(PackedVector3Array([Vector3(float(w[0]) + 1.4 * s, -1.0, float(w[1])), Vector3(float(w[0]) + 1.4 * s, 4.4, float(w[1])), Vector3(float(w[0]) + 1.4 * s, 4.4, float(w[1]) + 12.0)]), 0.9, 6), 0.42, 12)      # (into the cistern next to it)
 		var g := Kit.new()
 		g.push(Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3.ZERO))
 		g.lathe("iron", PackedVector2Array([Vector2(2.3, -0.16), Vector2(2.7, -0.16), Vector2(2.7, -0.16), Vector2(2.7, 0.16), Vector2(2.7, 0.16), Vector2(2.3, 0.16), Vector2(2.3, 0.16), Vector2(2.3, -0.16)]), 40)
@@ -532,6 +544,9 @@ static func _stalk(k: Kit) -> void:
 			var zz := HZ - 4.6 - 6.0 * i
 			k.bx("anc", minf(s * 2.2, s * 1.98), 0.0, zz - 0.6, maxf(s * 2.2, s * 1.98), 7.0, zz + 0.6, 0.05, "tb" + bk)
 			k.bx("g.cyan" if (i == 1 and s < 0) or (i == 4 and s > 0) else "ancd", minf(s * 1.98, s * 1.96), 1.0, zz - 0.03, maxf(s * 1.98, s * 1.96), 6.2, zz + 0.03, 0.0)
+			# a lamp at its foot: this is a slope in the dark, and one looks where one treads
+			k.bx("ancd", minf(s * 1.98, s * 1.89), 0.40, zz - 0.42, maxf(s * 1.98, s * 1.89), 0.46, zz + 0.42, 0.01, bk)
+			k.bx("g.warm", minf(s * 1.98, s * 1.965), 0.33, zz - 0.36, maxf(s * 1.98, s * 1.965), 0.395, zz + 0.36, 0.0, "tns" + bk)
 		k.bx("g.warm", minf(s * 2.2, s * 2.12), 6.75, -131.0, maxf(s * 2.2, s * 2.12), 6.85, HZ - 2.0, 0.0, bk)
 	k.pop()
 
@@ -559,6 +574,10 @@ static func _light(z: Node3D) -> void:
 		z.call("omni", Vector3(x, 8.0, HZ + 2.4), Color(0.15, 0.82, 0.95), 0.9, 13.0, {"att": 1.1, "fog": 1.0})
 	for i in 3:
 		z.call("omni", Vector3(0, 5.6 + rise(-100.0 - 11.0 * i), -100.0 - 11.0 * i), am, 0.5, 9.0, {"fog": 0.6})
+	for i in 6:
+		var zz := HZ - 4.6 - 6.0 * i
+		for s: float in [-1.0, 1.0]:
+			z.call("omni", Vector3(s * 1.66, 0.34 + rise(zz), zz), am, 0.55, 3.8, {"att": 1.1, "spec": 0.25, "fog": 0.3, "far": 60.0, "nogi": true, "name": "RibFoot"})
 	# the sparks in the mains: four lamps that run with them
 	var run: Array = []
 	for i in 4:

@@ -126,13 +126,16 @@ static func drum(k: Kit, drop := 1.0, r := 0.30, glow := "g.cloth") -> String:
 	var y := -drop
 	p.tube("blk", PackedVector3Array([Vector3(0, 0, 0), Vector3(0, y + r * 0.9, 0)]), 0.006, 5)
 	p.lathe("brass", PackedVector2Array([Vector2(0.0, -0.03), Vector2(0.045, -0.03), Vector2(0.055, 0.0)]), 14)
-	p.lathe(glow, PackedVector2Array([Vector2(r, y - r * 0.42), Vector2(r * 0.92, y + r * 0.62)]), 36)
-	p.lathe("brass", PackedVector2Array([Vector2(r * 0.99, y - r * 0.45), Vector2(r * 1.02, y - r * 0.45), Vector2(r * 1.02, y - r * 0.40), Vector2(r * 0.99, y - r * 0.40)]), 36)
-	p.lathe("brass", PackedVector2Array([Vector2(r * 0.91, y + r * 0.60), Vector2(r * 0.94, y + r * 0.60), Vector2(r * 0.94, y + r * 0.65), Vector2(r * 0.91, y + r * 0.65)]), 36)
+	# (the shade in two halves from the height of its lamp, so that it is brightest there: `near` in sn_glow)
+	p.lathe(glow, PackedVector2Array([Vector2(r * 0.96, y + r * 0.10), Vector2(r * 0.92, y + r * 0.62)]), 36)
+	p.lathe(glow, PackedVector2Array([Vector2(r * 0.96, y + r * 0.10), Vector2(r, y - r * 0.42)]), 36, 0.0, TAU, true)
+	p.lathe(glow, PackedVector2Array([Vector2(r * 0.972, y - r * 0.30), Vector2(r * 0.988, y - r * 0.43)]), 36)      # (the hem's inner side, under the pane)
+	p.lathe("brass.l", PackedVector2Array([Vector2(r * 0.99, y - r * 0.45), Vector2(r * 1.02, y - r * 0.45), Vector2(r * 1.02, y - r * 0.40), Vector2(r * 0.99, y - r * 0.40), Vector2(r * 0.99, y - r * 0.45)]), 36)
+	p.lathe("brass.l", PackedVector2Array([Vector2(r * 0.91, y + r * 0.60), Vector2(r * 0.94, y + r * 0.60), Vector2(r * 0.94, y + r * 0.65), Vector2(r * 0.91, y + r * 0.65), Vector2(r * 0.91, y + r * 0.60)]), 36)
 	p.lathe(glow, PackedVector2Array([Vector2(0.0, y - r * 0.30), Vector2(r * 0.97, y - r * 0.32)]), 28)
 	for j in 3:
 		var a := TAU * j / 3.0
-		p.tube("brass", PackedVector3Array([Vector3(0, y + r * 0.85, 0), Vector3(cos(a) * r * 0.92, y + r * 0.62, sin(a) * r * 0.92)]), 0.004, 4)
+		p.tube("brass.l", PackedVector3Array([Vector3(0, y + r * 0.85, 0), Vector3(cos(a) * r * 0.92, y + r * 0.62, sin(a) * r * 0.92)]), 0.004, 4)
 	return nm
 
 
@@ -144,7 +147,7 @@ static func tin(k: Kit, drop := 3.0, r := 0.24, glow := "g.lamp") -> String:
 	var p := k.part(nm, 0.0)
 	var y := -drop
 	p.tube("iron", PackedVector3Array([Vector3(0, 0, 0), Vector3(0, y + r * 0.8, 0)]), 0.005, 5)
-	p.lathe("iron", PackedVector2Array([Vector2(r, y), Vector2(r * 0.98, y + 0.012), Vector2(r * 0.30, y + r * 0.50), Vector2(r * 0.20, y + r * 0.62), Vector2(r * 0.18, y + r * 0.84), Vector2(0.0, y + r * 0.88)]), 28)
+	p.lathe("iron", PackedVector2Array([Vector2(r * 0.984, y + 0.0035), Vector2(r, y), Vector2(r * 0.98, y + 0.012), Vector2(r * 0.30, y + r * 0.50), Vector2(r * 0.20, y + r * 0.62), Vector2(r * 0.18, y + r * 0.84), Vector2(0.0, y + r * 0.88)]), 28)
 	p.lathe("cream", PackedVector2Array([Vector2(r * 0.985, y + 0.004), Vector2(r * 0.27, y + r * 0.48), Vector2(0.0, y + r * 0.50)]), 28, 0.0, TAU, true)
 	p.ball(glow, Vector3(0, y + r * 0.20, 0), r * 0.20, 12, 1.25)
 	return nm
@@ -160,7 +163,7 @@ static func bar(k: Kit, drop := 3.0, l := 1.6, glow := "g.warm") -> String:
 	for s: float in [-1.0, 1.0]:
 		p.tube("brass", PackedVector3Array([Vector3(0, 0, s * l * 0.32), Vector3(0, y + 0.13, s * l * 0.32)]), 0.008, 6)
 		p.ball("brass", Vector3(0, y + 0.14, s * l * 0.32), 0.022, 8)
-	var o := PackedVector2Array([Vector2(0.17, 0.0), Vector2(0.165, 0.035), Vector2(0.12, 0.085), Vector2(0.06, 0.115), Vector2(0.0, 0.125)])
+	var o := PackedVector2Array([Vector2(0.17, 0.004), Vector2(0.165, 0.035), Vector2(0.12, 0.085), Vector2(0.06, 0.115), Vector2(0.0, 0.125)])
 	for s: float in [-1.0, 1.0]:
 		for j in o.size() - 1:
 			var a := o[j]
@@ -168,8 +171,32 @@ static func bar(k: Kit, drop := 3.0, l := 1.6, glow := "g.warm") -> String:
 			p.quad("g.shade", Vector3(s * a.x, y + a.y, -l * 0.5), Vector3(s * a.x, y + a.y, l * 0.5), Vector3(s * b.x, y + b.y, l * 0.5), Vector3(s * b.x, y + b.y, -l * 0.5), Vector3(s * (b.y - a.y), a.x - b.x, 0).normalized())
 		p.bx("brass", s * 0.17 - 0.006, y - 0.006, -l * 0.5, s * 0.17 + 0.006, y + 0.006, l * 0.5)
 		p.bx("brass", -0.17, y - 0.004, s * l * 0.5 - 0.008, 0.17, y + 0.05, s * l * 0.5 + 0.008, 0.004)
+	for s: float in [-1.0, 1.0]:      # its two ends, or one looks in under the glass
+		var e := PackedVector3Array()
+		for q: Vector2 in o:
+			e.append(Vector3(q.x, y + q.y, s * (l * 0.5 - 0.002)))
+		for j in range(o.size() - 2, -1, -1):
+			e.append(Vector3(-o[j].x, y + o[j].y, s * (l * 0.5 - 0.002)))
+		p.face("brass", e, Vector3(0, 0, s))
 	p.quad(glow, Vector3(-0.150, y + 0.012, -l * 0.49), Vector3(0.150, y + 0.012, -l * 0.49), Vector3(0.150, y + 0.012, l * 0.49), Vector3(-0.150, y + 0.012, l * 0.49), Vector3.DOWN)
 	return nm
+
+
+## the green shade of a clerk's lamp, 0.38 long along x, closed at its two ends (they were open: from the end one looked in under the glass);
+## y: the height of its lower edge
+static func shade(p: Kit, y: float) -> void:
+	var o := PackedVector2Array([Vector2(0.10, 0.0), Vector2(0.10, 0.03), Vector2(0.07, 0.06), Vector2(0.07, 0.09), Vector2(0.03, 0.11)])
+	for s: float in [1.0, -1.0]:
+		for j in o.size() - 1:
+			p.quad("g.shade", Vector3(-0.19, y + o[j].y, o[j].x * s), Vector3(0.19, y + o[j].y, o[j].x * s), Vector3(0.19, y + o[j + 1].y, o[j + 1].x * s), Vector3(-0.19, y + o[j + 1].y, o[j + 1].x * s), Vector3(0, 0.4, s))
+		var e := PackedVector3Array()
+		for q: Vector2 in o:
+			e.append(Vector3(s * 0.189, y + q.y, q.x))
+		for j in range(o.size() - 1, -1, -1):
+			e.append(Vector3(s * 0.189, y + o[j].y, -o[j].x))
+		p.face("brass", e, Vector3(s, 0, 0))
+	p.bx("brass", -0.19, y + 0.108, -0.032, 0.19, y + 0.118, 0.032)
+	p.quad("g.warm", Vector3(-0.18, y - 0.002, -0.09), Vector3(0.18, y - 0.002, -0.09), Vector3(0.18, y - 0.002, 0.09), Vector3(-0.18, y - 0.002, 0.09), Vector3.DOWN)
 
 
 static func desk_lamp(k: Kit) -> String:
@@ -179,12 +206,7 @@ static func desk_lamp(k: Kit) -> String:
 	p.prism("brass", _hex(0.09), 0.0, 0.025)
 	p.tube("brass", PackedVector3Array([Vector3(0, 0.02, 0), Vector3(0, 0.33, 0)]), 0.011, 6)
 	p.bx("brass", -0.17, 0.325, -0.012, 0.17, 0.345, 0.012)
-	var o := PackedVector2Array([Vector2(0.10, 0.34), Vector2(0.10, 0.37), Vector2(0.07, 0.40), Vector2(0.07, 0.43), Vector2(0.03, 0.45)])
-	for s in [1.0, -1.0]:
-		for j in o.size() - 1:
-			p.quad("g.shade", Vector3(-0.19, o[j].y, o[j].x * s), Vector3(0.19, o[j].y, o[j].x * s), Vector3(0.19, o[j + 1].y, o[j + 1].x * s), Vector3(-0.19, o[j + 1].y, o[j + 1].x * s), Vector3(0, 0.4, s))
-	p.bx("brass", -0.19, 0.448, -0.032, 0.19, 0.458, 0.032)
-	p.quad("g.warm", Vector3(-0.18, 0.338, -0.09), Vector3(0.18, 0.338, -0.09), Vector3(0.18, 0.338, 0.09), Vector3(-0.18, 0.338, 0.09), Vector3.DOWN)
+	shade(p, 0.34)
 	return "desk_lamp"
 
 
@@ -234,7 +256,92 @@ static func rails(k: Kit, a: Vector2, b: Vector2, y: float, w := 2.0, key := "br
 		k.put(nm, Transform3D(Basis(Vector3.UP, yaw), Vector3(c.x, y, c.y)))
 	k.push(Transform3D(Basis(Vector3.UP, yaw), Vector3(b.x, y, b.y)))
 	k.bx(key, -0.08, 0.0, -0.05, 0.0, 1.02, 0.05, 0.008, "b")
+	k.bx("brass.r", -0.012, 0.995, -0.080, 0.022, 1.060, 0.080, 0.008, "")      # (the hand rail is open at both ends, for the next length: a cap)
 	k.pop()
+	k.push(Transform3D(Basis(Vector3.UP, yaw), Vector3(a.x, y, a.y)))
+	k.bx("brass.r", -0.022, 0.995, -0.080, 0.012, 1.060, 0.080, 0.008, "")
+	k.pop()
+
+
+## a paved court's drain, a length of 1.2 m along x, laid flush: two slots in a bronze frame. (Long slots and no grid: a grid of short bars
+## crawls from ten metres on.)
+static func drain(k: Kit) -> String:
+	if k.has_part("drain"):
+		return "drain"
+	var p := k.part("drain", 110.0)
+	p.flat("obs", Plan.rect(-0.6, -0.085, 0.6, 0.085), 0.003)
+	for z: float in [-0.085, -0.009, 0.067]:
+		p.bx("brzb", -0.6, 0.0, z, 0.6, 0.011, z + 0.018, 0.0, "bew")
+	for x: float in [-0.6, -0.2, 0.2]:
+		p.bx("brzb", x, 0.0, -0.067, x + 0.022, 0.0105, 0.067, 0.0, "bns")
+	return "drain"
+
+
+## drains from a to b at height y, as many lengths as fit; gap: nothing within so far of x = 0
+static func drains(k: Kit, a: Vector2, b: Vector2, y: float, gap := 0.0) -> void:
+	var d := b - a
+	var n := maxi(1, int(roundf(d.length() / 1.2)))
+	var s := d.length() / (n * 1.2)
+	for j in n:
+		var c := a + d * ((j + 0.5) / n)
+		if absf(c.x) < gap + 0.6 * absf(d.normalized().x):
+			continue
+		k.put(drain(k), Transform3D(Basis(Vector3.UP, atan2(-d.y, d.x)) * Basis.from_scale(Vector3(s, 1, 1)), Vector3(c.x, y, c.y)))
+
+
+## a form somebody has dropped, 11 by 17 cm, the way paper lies: 0 one corner up, 1 curled, 2 folded once and half open, 3 in a ball
+static func slip(k: Kit, j: int) -> String:
+	var nm := "slip_%d" % j
+	if k.has_part(nm):
+		return nm
+	var p := k.part(nm, 26.0)
+	var g := RandomNumberGenerator.new()
+	g.seed = 71 + j
+	if j == 3:
+		var rows: Array = []
+		for i in 6:
+			var a := PI * i / 5.0
+			var row := PackedVector3Array()
+			var first := Vector3.ZERO
+			for q in 9:
+				var r := 0.030 * g.randf_range(0.72, 1.12)
+				var v := Vector3(cos(TAU * q / 8.0) * sin(a), -cos(a), sin(TAU * q / 8.0) * sin(a)) * r + Vector3(0, 0.026, 0)
+				if q == 0:
+					first = v
+				row.append(first if q == 8 or i in [0, 5] else v)
+			rows.append(row)
+		p.sheet("parch", rows, false, -1.0)
+		return nm
+	var up: Array = []
+	for r in 6:
+		var row := PackedVector3Array()
+		for c in 4:
+			var u := c / 3.0 - 0.5
+			var v := r / 5.0 - 0.5
+			var h := 0.003
+			match j:
+				0: h += 0.030 * pow(maxf(0.0, u + v - 0.35) / 0.65, 1.5) + 0.004 * v * v
+				1: h += 0.115 * v * v + 0.006 * u
+				_: h += 0.075 * absf(v)
+			row.append(Vector3(u * 0.11, h, v * (0.17 if j < 2 else 0.155)))
+		up.append(row)
+	p.sheet("parch", up, false, -1.0, true)
+	return nm
+
+
+## n of them round c, thickest near by, none where clear says no
+static func slips(k: Kit, c: Vector3, n: int, r: float, sd: int, clear := Callable()) -> void:
+	var g := RandomNumberGenerator.new()
+	g.seed = 9100 + sd
+	for i in n:
+		var a := g.randf() * TAU
+		var d := r * (0.32 + 0.68 * g.randf())
+		var v := c + Vector3(cos(a) * d, 0, sin(a) * d)
+		var j: int = [0, 0, 1, 0, 2, 1, 3][g.randi() % 7]
+		var yaw := g.randf() * TAU
+		if clear.is_valid() and not bool(clear.call(v)):
+			continue
+		k.put(slip(k, j), Transform3D(Basis(Vector3.UP, yaw), v + Vector3(0, 0.0004 * i, 0)))
 
 
 ## a stone bench w long, two stepped feet
@@ -373,10 +480,10 @@ static func bust(k: Kit, key := "brz", veil := false, kind := 0, hi := true) -> 
 	if k.has_part(nm):
 		return nm
 	var p := k.part(nm, 70.0)
-	p.prism("blk", Kit.cruci(0.33, 0.25, 2, 0.05), 0.0, 0.07)
+	p.prism("blk", Kit.cruci(0.33, 0.25, 2, 0.05), 0.0, 0.07, {"bot": true})
 	p.prism(key, Kit.cruci(0.285, 0.205, 2, 0.04), 0.07, 0.115)
 	if veil:
-		p.lathe("musl", PackedVector2Array([Vector2(0.30, 0.10), Vector2(0.29, 0.28), Vector2(0.21, 0.44), Vector2(0.20, 0.62), Vector2(0.215, 0.76), Vector2(0.19, 0.92), Vector2(0.12, 1.03), Vector2(0.0, 1.06)]), 20)
+		_shroud(p, "musl", 88 if hi else 44)
 		return nm
 	var hw := 0.205 if kind != 1 else 0.212
 	var n := 20 if hi else 12
@@ -409,6 +516,28 @@ static func bust(k: Kit, key := "brz", veil := false, kind := 0, hi := true) -> 
 	return nm
 
 
+## a cloth thrown over a head on its plinth: tight on the crown, across from the ears to the shoulders (it does not know there is a neck),
+## then down over the edge in folds that start where it stops touching anything. Its folds are round outside and tight inside, unevenly spaced
+static func _shroud(p: Kit, key: String, n: int) -> void:
+	var rows: Array = []
+	for q: Array in [[1.076, 0.004, 0.005, 1.0, 0.0], [1.070, 0.055, 0.065, 1.0, 0.0], [1.048, 0.110, 0.130, 1.0, 0.0], [1.005, 0.156, 0.184, 1.0, 0.0], [0.940, 0.190, 0.222, 1.0, 0.0], [0.850, 0.210, 0.242, 1.0, 0.002],
+			[0.750, 0.217, 0.244, 0.98, 0.006], [0.650, 0.224, 0.242, 0.96, 0.013], [0.550, 0.240, 0.240, 0.92, 0.021], [0.450, 0.266, 0.242, 0.86, 0.027], [0.350, 0.300, 0.250, 0.80, 0.030], [0.260, 0.332, 0.262, 0.74, 0.031],
+			[0.180, 0.350, 0.274, 0.70, 0.033], [0.110, 0.358, 0.281, 0.68, 0.035], [0.050, 0.362, 0.285, 0.68, 0.037]]:
+		var y: float = q[0]
+		var row := PackedVector3Array()
+		for i in n + 1:
+			var a := TAU * i / n
+			var w := a + 0.22 * sin(2.0 * a + 0.8) + 0.10 * sin(5.0 * a + 2.1) + 0.10 * (y - 0.4) * sin(3.0 * a + 0.4)
+			var f := pow(absf(sin(5.5 * w)), 0.62) - 0.62
+			f *= float(q[4]) * (0.72 + 0.28 * sin(3.0 * a + 1.9))
+			var c := cos(a)
+			var s := -sin(a)
+			var e: float = q[3]
+			row.append(Vector3(signf(c) * pow(absf(c), e) * (float(q[1]) + f), y + (0.016 * sin(2.0 * a + 0.5) + 0.010 * sin(5.5 * w + 1.0) * sin(5.5 * w)) * smoothstep(0.30, 0.05, y), 0.01 + signf(s) * pow(absf(s), e) * (float(q[2]) + f)))
+		rows.append(row)
+	p.sheet(key, rows, true, -1.0, true)
+
+
 ## what a head wears (its middle at the origin, hw its half width)
 static func _wear(p: Kit, key: String, hw: float, kind: int, n: int) -> void:
 	# the band over the brow: it follows the forehead, then the side of the head to behind the ears
@@ -435,7 +564,7 @@ static func _wear(p: Kit, key: String, hw: float, kind: int, n: int) -> void:
 			band.call([[0.66, 0.0, 0.0], [0.67, 0.07, 0.0], [0.84, 0.085, 0.1], [0.85, 0.02, 0.1]])
 			band.call([[0.83, 0.02, 0.1], [0.86, 0.045, 0.2], [1.02, 0.10, 0.5], [1.03, 0.0, 0.6]])
 			for q: Array in [[0.90, 0.99, 1.32], [0.68, 1.32, 1.66], [0.44, 1.66, 2.10]]:
-				p.prism(key, Kit.cruci(float(q[0]) * hw, float(q[0]) * hw * 1.04, 3, 0.10 * hw, Vector2(0, -0.32 * hw)), float(q[1]) * hw, float(q[2]) * hw, {"bot": true})
+				p.prism(key, Kit.cruci(float(q[0]) * hw, float(q[0]) * hw * 1.04, 1, 0.24 * hw, Vector2(0, -0.32 * hw)), float(q[1]) * hw, float(q[2]) * hw, {"bot": true})      # (one deep step at a corner: three fine ones flicker, lit and dark by turns)
 			# the cloth behind, in pleats, from the band out to the shoulders
 			for s: float in [-1.0, 1.0]:
 				var rows: Array = []
@@ -520,12 +649,36 @@ static func statue(k: Kit, kind: String, pose: String, key: String, v := 0, lod 
 		to.u.append_array(b.u)
 		for i: int in b.i:
 			to.i.append(base + i)
+	# the hollow under the hood has an inner side: the living have it from their cloth's own shader (both sides drawn), stone has not, and one
+	# saw the wall behind through the side of the head. Black, as an undercut is
+	var top := -INF
+	for u: Vector3 in to.v:
+		top = maxf(top, u.y)
+	var dk: Variant = p.buf("blk")
+	for j in range(0, to.i.size(), 3):
+		var a: Vector3 = to.v[to.i[j]]
+		var b: Vector3 = to.v[to.i[j + 1]]
+		var c: Vector3 = to.v[to.i[j + 2]]
+		if minf(a.y, minf(b.y, c.y)) < top - 0.50:
+			continue
+		var n := (b - a).cross(c - a)
+		if n.length_squared() < 1e-14:
+			continue
+		n = n.normalized()      # (a face wound clockwise looks the other way from its cross product: this is the way in)
+		var i0: int = dk.v.size()
+		for u: Vector3 in [a, c, b]:
+			dk.v.append(u)
+			dk.n.append(n)
+			dk.t.append_array(PackedFloat32Array([1.0, 0.0, 0.0, 1.0]))
+			dk.u.append(Vector2(u.x + u.z, -u.y))
+			dk.i.append(i0 + dk.v.size() - 1 - i0)
 	return nm
 
 
 # ------------------------------------------------------------------ doors and grids
 ## one bronze leaf w by h, 0.09 thick, its foot at 0, hinged at x = 0 and running to +x: stepped panels, a grid of studs, a bar to pull
-static func leaf(k: Kit, w: float, h: float, key := "brz", mirror := false) -> void:
+## (pulls: 1 on the side that looks along +z, 2 on the other, 3 on both, 0 on neither)
+static func leaf(k: Kit, w: float, h: float, key := "brz", mirror := false, pulls := 3) -> void:
 	var s := -1.0 if mirror else 1.0
 	var X := func(x: float) -> float: return x * s
 	var b := func(ky: String, xa: float, y0: float, z0: float, xb: float, y1: float, z1: float, ch: float, skip: String) -> void:
@@ -549,7 +702,8 @@ static func leaf(k: Kit, w: float, h: float, key := "brz", mirror := false) -> v
 				var g := 0.09 + 0.09 * q
 				var z2 := (0.035 + 0.012 * (q + 1)) * f
 				b.call("brzb" if q == 0 else key, 0.12 + g, y0 + g + 0.02, minf(z0, z2), w - 0.12 - g, y1 - g - 0.02, maxf(z0, z2), 0.006, bk)
-		b.call("brass", w - 0.09, h * 0.30, minf(0.06 * f, 0.13 * f), w - 0.05, h * 0.30 + 0.9, maxf(0.06 * f, 0.13 * f), 0.01, bk)
+		if pulls & (1 if f > 0.0 else 2):
+			b.call("brass", w - 0.09, h * 0.30, minf(0.06 * f, 0.13 * f), w - 0.05, h * 0.30 + 0.9, maxf(0.06 * f, 0.13 * f), 0.01, bk)
 
 
 ## a grid of flat bars filling an opening (its outline from the kit's own steps), in a wall's frame: x along, y up, z = 0
@@ -745,8 +899,8 @@ static func piclamp(k: Kit, out := 0.42, l := 0.30, glow := "g.lamp") -> String:
 	p.bx("brass", -0.040, -0.040, 0.0, 0.040, 0.040, 0.012, 0.004, "n")
 	p.tube("brass", Kit.bend(PackedVector3Array([Vector3(0, 0, 0.01), Vector3(0, 0.0, 0.07), Vector3(0, 0.085, out * 0.45), Vector3(0, 0.075, out)]), 0.05, 4), 0.0065, 6)
 	p.push(Transform3D(Basis(Vector3(1, 0, 0), 0.75), Vector3(0, 0.060, out)))
-	p.bx("brass", -l * 0.5, -0.012, -0.026, l * 0.5, 0.020, 0.026, 0.006, "b")
-	p.quad(glow, Vector3(-l * 0.47, -0.010, 0.020), Vector3(l * 0.47, -0.010, 0.020), Vector3(l * 0.47, -0.010, -0.020), Vector3(-l * 0.47, -0.010, -0.020), Vector3.DOWN)
+	p.bx("brass", -l * 0.5, -0.012, -0.026, l * 0.5, 0.020, 0.026, 0.006)
+	p.quad(glow, Vector3(-l * 0.47, -0.0135, 0.018), Vector3(l * 0.47, -0.0135, 0.018), Vector3(l * 0.47, -0.0135, -0.018), Vector3(-l * 0.47, -0.0135, -0.018), Vector3.DOWN)
 	p.pop()
 	return nm
 
@@ -846,12 +1000,7 @@ static func desk(k: Kit, v := 0) -> String:
 	p.push(Transform3D(Basis.IDENTITY, Vector3(0.0, 0.774, 0.22)))
 	p.tube("brass", PackedVector3Array([Vector3(0, 0.02, 0), Vector3(0, 0.40, 0)]), 0.011, 6)
 	p.prism("brass", _hex(0.08), 0.0, 0.025)
-	var o := PackedVector2Array([Vector2(0.10, 0.36), Vector2(0.10, 0.39), Vector2(0.07, 0.42), Vector2(0.07, 0.45), Vector2(0.03, 0.47)])
-	for s in [1.0, -1.0]:
-		for j in o.size() - 1:
-			p.quad("g.shade", Vector3(-0.19, o[j].y, o[j].x * s), Vector3(0.19, o[j].y, o[j].x * s), Vector3(0.19, o[j + 1].y, o[j + 1].x * s), Vector3(-0.19, o[j + 1].y, o[j + 1].x * s), Vector3(0, 0.4, s))
-	p.bx("brass", -0.19, 0.468, -0.032, 0.19, 0.478, 0.032)
-	p.quad("g.warm", Vector3(-0.18, 0.358, -0.09), Vector3(0.18, 0.358, -0.09), Vector3(0.18, 0.358, 0.09), Vector3(-0.18, 0.358, 0.09), Vector3.DOWN)
+	shade(p, 0.36)
 	p.pop()
 	# the stool
 	p.push(Transform3D(Basis(Vector3.UP, rng.randf_range(-0.4, 0.4)), Vector3(0, 0, -0.78)))
@@ -887,9 +1036,9 @@ static func cape_on(p: Kit, key: String, v := 0) -> void:
 			var f := 0.020 * float(q[3]) * (0.62 * sin(a * 7.0 + v * 1.7 + 0.7 * sin(2.0 * a + v)) + 0.45 * sin(a * 13.0 + v * 2.9))      # (one deep fold in front reads as two legs)
 			row.append(Vector3(sin(a) * (float(q[2]) + f), top + float(q[0]) - 0.004 * float(q[3]) * absf(sin(3.0 * a)), cos(a) * (float(q[1]) + 0.4 * f)))
 		rows.append(row)
-	p.sheet(key, rows, true, 1.0)
+	p.sheet(key, rows, true, -1.0)
 	for s: float in [-1.0, 1.0]:      # the sleeves, hanging
-		p.tube(key, Kit.bend(PackedVector3Array([Vector3(0, top - 0.115, s * 0.190), Vector3(0.0, top - 0.20, s * 0.262), Vector3(0.012 * s, top - 0.78 - 0.03 * v, s * 0.288)]), 0.07, 3), [0.045, 0.054, 0.060, 0.064, 0.074, 0.086], 10)
+		p.tube(key, Kit.bend(PackedVector3Array([Vector3(0, top - 0.115, s * 0.190), Vector3(0.0, top - 0.20, s * 0.262), Vector3(0.012 * s, top - 0.78 - 0.03 * v, s * 0.288)]), 0.07, 3), [0.045, 0.054, 0.060, 0.064, 0.074, 0.086], 10, true)
 	p.tube("brass", PackedVector3Array([Vector3(0, 1.925, 0), Vector3(0, 2.045, 0), Vector3(0.022, 2.075, 0), Vector3(0.030, 2.055, 0)]), 0.0055, 5)
 
 

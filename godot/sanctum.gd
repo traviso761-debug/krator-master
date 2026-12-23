@@ -85,7 +85,7 @@ func _ready() -> void:
 		elif a.begins_with("--try="):      # (--try=<zone>=<script>: another builder in that zone's place, to try a room in)
 			_opt["try"][a.get_slice("=", 1)] = a.get_slice("=", 2)
 	process_priority = 10
-	_deep(KFxSwitch.on("sn_depth32"), KFxSwitch.on("sn_calm"), KFxSwitch.on("sn_soft"))
+	_deep(KFxSwitch.on("sn_depth32"), KFxSwitch.on("sn_calm"), KFxSwitch.on("sn_soft"), KFxSwitch.on("sn_full"))
 	_setup_sky_and_roots(Plan.SITE, 1.0, 8.6, 260.0)
 	sky.day = Plan.DAY if _cli_day < 0.0 else _cli_day
 	_setup_environment()
@@ -303,9 +303,11 @@ func _place_figures(z: Node3D) -> void:
 					mi.mesh = Smooth.mesh(mi.mesh, int(f.get("round", 3)))
 				for si in mi.mesh.get_surface_count():
 					var mn := str(mi.get_active_material(si).resource_name) if mi.get_active_material(si) != null else ""
-					mi.set_surface_override_material(si, mats.call("mat", f.get("foot", "blk") if mn.ends_with("_plinth") else ("gilt" if mn.ends_with("_trim") else f["body"])))
+					mi.set_surface_override_material(si, mats.call("mat", f.get("foot", "blk")) if mn.ends_with("_plinth") else mats.call("both", "gilt" if mn.ends_with("_trim") else f["body"]))
 		var box := _bounds(n)
 		var s := float(f["h"]) / maxf(box.size.y, 0.01) if float(f["h"]) > 0.0 else 1.0        # (h 0: as it was made)
+		if path.contains("/stations/"):
+			_house(n, s)
 		n.transform = Transform3D(Basis(Vector3.UP, float(f["ry"])).scaled(Vector3.ONE * s), (f["p"] as Vector3) - Vector3(0, box.position.y * s, 0))
 		for g: Node in n.find_children("*", "GeometryInstance3D", true, false):
 			(g as GeometryInstance3D).layers = z.call("layers")
@@ -338,6 +340,22 @@ func _tick_goods(dt: float) -> void:
 				(q as MultiMesh).visible_instance_count = mini(n, (q as MultiMesh).instance_count)
 			else:
 				(q[0] as Node3D).visible = int(q[1]) < n
+
+
+## A STATION in the house's own stone and metal: its scans were made to be seen at four metres in daylight, and at one metre under a
+## lamp their normal maps glitter like sand. Its plate and its light stay its own
+const HOUSE := {"alabaster": "alab", "bronze": "brz", "iron": "iron", "onyx": "blk", "gold": "gilt", "silver": "silv", "celadon": "cel", "porcelain": "hd.w", "urushi_black": "obs", "basalt": "bas", "timber": "wood"}
+func _house(n: Node3D, s: float) -> void:
+	for g: Node in n.find_children("*", "MeshInstance3D", true, false):
+		var mi := g as MeshInstance3D
+		var own: Array = []
+		for si in mi.mesh.get_surface_count():
+			var m: Material = mi.get_active_material(si)
+			own.append(m)
+		mi.mesh = Smooth.metres(mi.mesh, s)
+		for si in own.size():
+			var nm := str((own[si] as Material).resource_name).trim_prefix("mat_et_") if own[si] != null else ""
+			mi.set_surface_override_material(si, mats.call("mat", HOUSE[nm]) if HOUSE.has(nm) else own[si])
 
 
 ## THE STATE'S COLOURS are gold, black, celadon, ash: no red on anything. A model that came with a red stone or a red seal has
@@ -574,7 +592,6 @@ func _setup_environment() -> void:
 		env.adjustment_color_correction = (load("res://sanctum/sn_grade.gd") as Script).call("lut")
 	RenderingServer.environment_set_volumetric_fog_volume_size(112, 112)
 	RenderingServer.environment_set_volumetric_fog_filter_active(true)
-	RenderingServer.gi_set_use_half_resolution(true)
 	RenderingServer.environment_set_ssao_quality(RenderingServer.ENV_SSAO_QUALITY_MEDIUM, true, 0.5, 2, 50.0, 300.0)
 
 
@@ -903,7 +920,9 @@ func do_ring() -> void:
 
 
 func _exit_tree() -> void:
-	_deep(false, false, false)
+	_deep(false, false, false, false)
+	RenderingServer.environment_set_ssr_half_size(bool(ProjectSettings.get_setting("rendering/environment/screen_space_reflection/half_size", true)))
+	RenderingServer.gi_set_use_half_resolution(bool(ProjectSettings.get_setting("rendering/global_illumination/gi/use_half_resolution", false)))
 	if mats != null:
 		mats.call("stop_cooking")
 
@@ -911,7 +930,7 @@ func _exit_tree() -> void:
 ## how finely the lamps' shadow maps measure depth. A lamp that stands for the sun stands 150 m off, and at that distance one step of the
 ## engine's 16 bits is several metres: walls shadow themselves in blocks, and a window's light arrives with pieces cut out of it along
 ## ruled lines. 32 bits end that (they cost the shadow atlas twice its memory: 64 MB at 4096)
-func _deep(on: bool, calm: bool, soft: bool) -> void:
+func _deep(on: bool, calm: bool, soft: bool, full: bool) -> void:
 	var vp := get_viewport()
 	if vp != null:
 		vp.positional_shadow_atlas_16_bits = not on
@@ -921,6 +940,10 @@ func _deep(on: bool, calm: bool, soft: bool) -> void:
 	# (a lamp here has a size, and so its shadow an edge that widens: asked for at eight points that edge is a halftone, at twenty-four a blur)
 	RenderingServer.positional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_HIGH if soft else RenderingServer.SHADOW_QUALITY_SOFT_LOW)
 	RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_HIGH if soft else RenderingServer.SHADOW_QUALITY_SOFT_LOW)
+	# (what a floor mirrors and what the walls give each other are worked out at half the screen's size unless told otherwise. This is a house of
+	# polished floors and of reeds a hand wide: at half size the edge of every reflection has teeth, and a narrow face is striped)
+	RenderingServer.environment_set_ssr_half_size(not full)
+	RenderingServer.gi_set_use_half_resolution(not full)
 
 
 ## (a batch's "do") the roof: turn the wheel; let oneself be seen at the end of the white way (one has the mask by then)

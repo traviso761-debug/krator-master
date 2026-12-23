@@ -253,6 +253,8 @@ static func _round(k: Kit, z: Node3D) -> void:
 				var zz: float = e[0]
 				var yt := minf(8.80 + 0.40 * q, H - 0.05)      # (where the wall over the opening begins)
 				k.quad("ash", Vector3(x0, 8.40 + 0.40 * q, zz), Vector3(s * HW, 8.40 + 0.40 * q, zz), Vector3(s * HW, yt, zz), Vector3(x0, yt, zz), Vector3(0, 0, e[1]))
+	for e: Array in [[RZ0, 1.0], [RZ1, -1.0]]:      # (that wall hangs five centimetres below the gallery's ceiling: the strip of it one sees from under there)
+		k.quad("ash", Vector3(-1.46, H - 0.05, e[0]), Vector3(1.46, H - 0.05, e[0]), Vector3(1.46, H, e[0]), Vector3(-1.46, H, e[0]), Vector3(0, 0, e[1]))
 	for j in 8:
 		k.prism("ash", Plan.ngon(8, 0.34, 22.5, p[j]), 0.0, top, {"top": false})
 		k.prism("blk", Plan.ngon(8, 0.44, 22.5, p[j]), 0.0, 0.432)
@@ -282,7 +284,7 @@ static func _round(k: Kit, z: Node3D) -> void:
 	k.sol_cyl(Vector3(c.x, 0, c.y), 1.45, 5.0)
 	for q in 4:
 		var a0 := TAU * q / 4.0 + 0.10
-		k.arc("blk", c, 2.05, 2.55, a0, a0 + TAU / 4.0 - 0.20, 0.46, 0.09, 10, {"solid": true})
+		k.arc("blk", c, 2.05, 2.55, a0, a0 + TAU / 4.0 - 0.20, 0.46, 0.09, 10, {"solid": true, "outer": true})
 		for t: float in [0.18, 0.5, 0.82]:
 			k.push(Kit.radial(a0 + (TAU / 4.0 - 0.20) * t, 0.0, 2.30, c))
 			k.bx("brzb", -0.18, 0.0, -0.05, 0.18, 0.375, 0.05, 0.01, "b")

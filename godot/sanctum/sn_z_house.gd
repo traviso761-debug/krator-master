@@ -80,7 +80,8 @@ static func _floor(k: Kit, z: Node3D) -> void:
 	k.band("cal", a, b, 0.12)
 	k.taper("cal", b, 0.12, b, 0.40, {"top": false})
 	k.band("blk", Plan.hexagon(2.66, 30.0), c, 0.46)
-	k.taper("blk", Plan.hexagon(2.66, 30.0), 0.40, Plan.hexagon(2.66, 30.0), 0.46, {"top": false, "bot": true})
+	k.taper("blk", Plan.hexagon(2.66, 30.0), 0.40, Plan.hexagon(2.66, 30.0), 0.46, {"top": false})
+	k.band("blk", Plan.hexagon(2.66, 30.0), b, 0.40, false)
 	for j in 6:
 		var p := c[j]
 		var q := c[(j + 1) % 6]
@@ -257,7 +258,8 @@ static func _alcove(k: Kit, z: Node3D, t: Transform3D, v: int) -> void:
 	k.quad("wood", Vector3(-x, 0, d), Vector3(x, 0, d), Vector3(x, 3.95, d), Vector3(-x, 3.95, d), Vector3.BACK)
 	k.quad("wood", Vector3(-x, 3.93, d), Vector3(x, 3.93, d), Vector3(x, 3.93, -0.1), Vector3(-x, 3.93, -0.1), Vector3.DOWN)
 	for s: float in [-1.0, 1.0]:
-		k.quad("wood", Vector3(s * x, 0, d), Vector3(s * x, 0, -0.2), Vector3(s * x, 3.95, -0.2), Vector3(s * x, 3.95, d), Vector3(-s, 0, 0))
+		var xs := s * (x - 0.004)      # (a hair before the stone's own reveal)
+		k.quad("wood", Vector3(xs, 0, d), Vector3(xs, 0, -0.2), Vector3(xs, 3.95, -0.2), Vector3(xs, 3.95, d), Vector3(-s, 0, 0))
 		for yy: float in [1.35, 2.95]:       # rails and stiles of the panelling
 			k.bx("wood", minf(s * x, s * (x - 0.03)), yy, d, maxf(s * x, s * (x - 0.03)), yy + 0.09, -0.3, 0.0, "nwe" if false else "n")
 	for xx: float in [-2.3, -1.35, 1.35, 2.3]:
@@ -271,7 +273,7 @@ static func _alcove(k: Kit, z: Node3D, t: Transform3D, v: int) -> void:
 			for s: float in [-1.0, 1.0]:
 				k.bx("gilt", s * 0.90 - 0.05, 1.0, d, s * 0.90 + 0.05, 3.4, d + 0.075, 0.0, "n")
 			for yy: float in [1.0, 3.35]:
-				k.bx("gilt", -0.95, yy - 0.05, d, 0.95, yy + 0.05, d + 0.08, 0.0, "n")
+				k.bx("gilt", -0.95, yy - 0.056, d, 0.95, yy + 0.05, d + 0.08, 0.0, "n")
 		1:
 			for q in 3:
 				k.bx("gilt", -1.0 + 0.13 * q, 1.05, d, -0.9 + 0.13 * q, 2.7 + 0.22 * q, d + 0.09 - 0.02 * q, 0.0, "nb")
@@ -400,7 +402,7 @@ static func _face(k: Kit) -> void:
 	Parts.face(k, "gilt", h, 1.25, 52, 76)
 	var y := 1.22 * h
 	for q: Array in [[2.42, 0.62, 0.62], [1.90, 0.60, 0.70], [1.30, 0.62, 0.62], [0.62, 0.95, 0.46]]:
-		k.bx("gilt", -q[0], y - 0.12, -0.3, q[0], y + float(q[1]) - 0.10, q[2], 0.05, "nb")
+		k.bx("gilt", -q[0], y - 0.12, -0.3, q[0], y + float(q[1]) - 0.10, q[2], 0.05, "n")      # (with its underside: it is seen from the floor, thirteen metres down)
 		k.bx("obs", -float(q[0]) + 0.16, y + 0.10, float(q[2]) - 0.01, float(q[0]) - 0.16, y + 0.17, float(q[2]) + 0.012, 0.0, "nb")
 		y += float(q[1])
 	for s: float in [-1.0, 1.0]:
@@ -485,7 +487,7 @@ static func _treefern(k: Kit, at: Vector3, h: float, lean: float) -> void:
 			l.append(p - side * w * 0.5)
 			r.append(p + side * w * 0.5)
 		k.strip("l.frond", l, r)
-	k.lathe_at("bark", Vector2(top.x, top.z), PackedVector2Array([Vector2(0.13, top.y - 0.35), Vector2(0.17, top.y - 0.12), Vector2(0.11, top.y + 0.06), Vector2(0.0, top.y + 0.16)]), 9)
+	k.lathe_at("bark", Vector2(top.x, top.z), PackedVector2Array([Vector2(0.05, top.y - 0.38), Vector2(0.14, top.y - 0.33), Vector2(0.17, top.y - 0.12), Vector2(0.11, top.y + 0.06), Vector2(0.0, top.y + 0.16)]), 9)
 
 
 # ------------------------------------------------------------------ the way into the suites

@@ -16,7 +16,7 @@ const GY := 4.8          # the gallery's floor
 const GD := 3.2          # its depth
 const TOP := 13.2
 
-const KEYS := ["cream", "ash", "blk", "brz", "brzb", "brass", "wood", "parch", "velv", "blkc", "musl", "obs", "g.neph", "g.warm", "g.dim", "f.pale", "f.reg", "f.loz", "f.black", "carve", "gilt", "rug", "dark", "g.shade", "woods", "tag0", "tag1", "tag2", "tag3", "tag4"]
+const KEYS := ["frost.r", "cream", "ash", "blk", "brz", "brzb", "brass", "wood", "parch", "velv", "blkc", "musl", "obs", "g.neph", "g.warm", "g.dim", "f.pale", "f.reg", "f.loz", "f.black", "carve", "gilt", "rug", "dark", "g.shade", "woods", "tag0", "tag1", "tag2", "tag3", "tag4"]
 const TAGS := 4511
 const COLS := 56
 const ROWS := 41
@@ -26,6 +26,11 @@ static func materials(mats: Object) -> void:
 	for q: Array in [["tag0", "metal.bronze.verdigris", "c4e0d2", 0.10, 1.0, 1.5], ["tag1", "metal.bronze.verdigris", "c9bd9c", 0.20, 0.9, 1.3], ["tag2", "metal.bronze.cast", "cdb384", 0.40, 0.9, 1.7],
 		["tag3", "metal.brass.burnished", "e8cf98", 0.50, 0.8, 1.3], ["tag4", "metal.brass.burnished", "fff0cc", 0.55, 0.7, 1.6]]:
 		mats.call("add", q[0], {"lib": q[1], "tint": q[2], "metal": q[3], "rough_mul": q[4], "gain": q[5], "tile": 0.6, "macro_k": 0.5})
+	# the high windows: one colour to a room, and no brighter than glass with a lamp some way behind it (at full strength they were white cards)
+	var fr := (mats.call("mat", "frost") as ShaderMaterial).duplicate() as ShaderMaterial
+	for q: Array in [["glow", Vector3(1.0, 0.80, 0.55)], ["mixk", 0.0], ["energy", 0.55], ["lit_share", 0.86], ["size", Vector2(2.4, 2.7)]]:
+		fr.set_shader_parameter(q[0], q[1])
+	mats.call("add", "frost.r", {"mat": fr, "lit": 1.0, "gi": Color(0.3, 0.3, 0.3), "emit": Color(1.0, 0.80, 0.55), "e": 0.5})
 
 
 static func build(z: Node3D) -> void:
@@ -41,7 +46,7 @@ static func build(z: Node3D) -> void:
 	var win := func(n: int, L: float) -> Array:
 		var a: Array = []
 		for j in n:
-			a.append({"s": L * (j + 0.5) / n, "w": 2.4, "y": 9.75, "h": 2.7, "head": "step", "n": 3, "rise": 0.6, "fill": "frost", "fill_d": 0.45, "shut": true})
+			a.append({"s": L * (j + 0.5) / n, "w": 2.4, "y": 9.75, "h": 2.7, "head": "step", "n": 3, "rise": 0.6, "fill": "frost.r", "fill_d": 0.45, "shut": true})
 		return a
 	for s: float in [-1.0, 1.0]:
 		k.wall("cream", Vector2(s * HX, 0), Vector2(s * HX, HZ), 0.6, 0.0, TOP, win.call(8, 36.0), {"at": Vector2(0, -18), "orders": 2, "od": 0.14, "os": 0.12, "sillkey": "brass"})
@@ -86,7 +91,7 @@ static func build(z: Node3D) -> void:
 		k.lathe_at("brz", c, PackedVector2Array([Vector2(0.10, 0.0), Vector2(0.10, 6.0), Vector2(0.14, 6.0), Vector2(0.0, 6.2)]), 12)
 		# a turn and a half: up from the entrance's side, off on the gallery's
 		var dth := -s * TAU * 1.5 / 26.0
-		k.helix("brz", c, 0.10, 1.25, 0.0, PI * 0.5, dth, GY / 26.0, 26, {"thick": 0.05, "nose": "brass", "per": 1})
+		k.helix("brz", c, 0.10, 1.25, -0.004, PI * 0.5, dth, GY / 26.0, 26, {"thick": 0.05, "nose": "brass", "per": 1})
 		k.helix_wall("brass", c, 1.22, 0.035, 0.05, PI * 0.5, PI * 0.5 + dth * 24.0, 48, func(a: float) -> float: return absf(a - PI * 0.5) / (TAU * 1.5) * GY + 1.02, {"solid": false})
 		k.helix_wall("brz", c, 1.22, 0.02, 0.03, PI * 0.5, PI * 0.5 + dth * 24.0, 48, func(a: float) -> float: return absf(a - PI * 0.5) / (TAU * 1.5) * GY + 0.32, {"solid": false})
 		for j in 24:
@@ -230,7 +235,7 @@ static func _tallies(k: Kit, z: Node3D) -> void:
 		if i >= TAGS - 1 or gone.has(i):
 			k.put("taghook", k.at(p))
 			if gone.has(i):      # (the wood is paler where it hung)
-				k.quad("woods", p + Vector3(-0.040, -0.130, 0.024), p + Vector3(0.040, -0.130, 0.024), p + Vector3(0.040, 0.004, 0.024), p + Vector3(-0.040, 0.004, 0.024), Vector3.FORWARD)
+				k.quad("woods", p + Vector3(-0.040, -0.130, 0.020), p + Vector3(0.040, -0.130, 0.020), p + Vector3(0.040, 0.004, 0.020), p + Vector3(-0.040, 0.004, 0.020), Vector3.FORWARD)
 			continue
 		var age := 1.0 - float(i) / TAGS + rng.randf_range(-0.09, 0.09)
 		var b := Basis(Vector3.BACK, rng.randf_range(-0.055, 0.055)) * Basis(Vector3.UP, rng.randf_range(-0.10, 0.10))
@@ -253,12 +258,7 @@ static func _tallies(k: Kit, z: Node3D) -> void:
 	for q: Vector3 in [Vector3(-0.62, 0.85, -0.10), Vector3(-0.50, 0.62, -0.42)]:
 		k.ball("brass", mine + q, 0.020, 10)
 	k.push(k.at(mine + Vector3(-0.02, 0.24, -0.46), 0.0))
-	for e: float in [1.0, -1.0]:
-		var o := PackedVector2Array([Vector2(0.10, 0.28), Vector2(0.10, 0.31), Vector2(0.07, 0.34), Vector2(0.07, 0.37), Vector2(0.03, 0.39)])
-		for j in o.size() - 1:
-			k.quad("g.shade", Vector3(-0.19, o[j].y, o[j].x * e), Vector3(0.19, o[j].y, o[j].x * e), Vector3(0.19, o[j + 1].y, o[j + 1].x * e), Vector3(-0.19, o[j + 1].y, o[j + 1].x * e), Vector3(0, 0.4, e))
-	k.quad("g.warm", Vector3(-0.18, 0.279, -0.09), Vector3(0.18, 0.279, -0.09), Vector3(0.18, 0.279, 0.09), Vector3(-0.18, 0.279, 0.09), Vector3.DOWN)
-	k.bx("brass", -0.19, 0.388, -0.032, 0.19, 0.398, 0.032)
+	Parts.shade(k, 0.28)
 	k.pop()
 	z.call("omni", mine + Vector3(0.0, 0.34, -0.50), Color(1.0, 0.90, 0.66), 0.30, 2.4, {"att": 1.0, "fog": 0.2, "far": 30.0})
 	z.call("use", mine + Vector3(0, 0.1, -0.05), "Find the last one", func(_c: Dictionary) -> bool:
@@ -275,8 +275,16 @@ static func _light(z: Node3D) -> void:
 	for s: float in [-1.0, 1.0]:
 		for c in 3:
 			for j in 5:
-				z.call("omni", Vector3(s * (4.0 + 2.55 * c), 1.15, -7.0 - 5.4 * j), am.lerp(gr, 0.55), 0.42, 3.8, {"att": 1.0, "fog": 0.5, "far": 45.0, "spec": 0.3})
+				z.call("omni", Vector3(s * (4.0 + 2.55 * c), 1.15, -7.0 - 5.4 * j), am.lerp(gr, 0.55), 0.42, 3.8, {"att": 1.0, "fog": 0.5, "far": 45.0, "spec": 0.05})
 	z.call("area", Vector3(0, TOP + 1.1, -18.0), Vector3(0, -1, 0), 3.6, 31.0, am, 0.045, 22.0, {"shadow": true, "fog": 0.8, "spec": 0.0})
+	# what the high windows give: a long soft light behind each row of them, down across the hall onto the shelves on the other side
+	var wn := Color(1.0, 0.83, 0.61)
+	for s: float in [-1.0, 1.0]:
+		z.call("area", Vector3(s * (HX - 0.35), 11.3, -18.0), Vector3(-s, -0.28, 0), 33.0, 2.0, wn, 0.075, 30.0, {"fog": 0.5, "spec": 0.0, "name": "Windows"})
+	z.call("area", Vector3(0, 11.3, HZ + 0.35), Vector3(0, -0.28, 1), 27.0, 2.0, wn, 0.06, 34.0, {"fog": 0.5, "spec": 0.0, "name": "Windows"})
+	# the way on: two lamps under the gallery, close against the leaves of the Paper Gate, so that its panels stand out of the dark
+	for s: float in [-1.0, 1.0]:
+		z.call("spot", Vector3(s * 1.15, 4.38, HZ + 1.15), Vector3(s * 0.75, 0.2, HZ - 0.35), am, 3.0, 6.5, 40.0, {"fog": 0.6, "spec": 0.35, "name": "OnTheGate"})
 	for s: float in [-1.0, 1.0]:
 		for i in 3:
 			z.call("omni", Vector3(s * (HX - 1.6), 3.6, -7.5 - 10.5 * i), am, 0.26, 7.0, {"att": 1.2, "fog": 0.4, "far": 50.0})

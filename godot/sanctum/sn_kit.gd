@@ -274,6 +274,8 @@ func prism(key: String, poly: PackedVector2Array, y0: float, y1: float, o := {})
 func taper(key: String, p0: PackedVector2Array, y0: float, p1: PackedVector2Array, y1: float, o := {}) -> void:
 	var m := p0.size()
 	var sg := 1.0 if area2(p0) > 0.0 else -1.0
+	if o.get("in", false):      # (the inside of a basin: its sides look at one another)
+		sg = -sg
 	var smooth: bool = o.get("smooth", false)
 	if smooth:
 		var r0 := PackedVector3Array()   # (a packed array taken out of an Array by a cast is a copy: build them by name)
@@ -539,6 +541,9 @@ func wall(key: String, a: Vector2, b: Vector2, t: float, y0: float, y1: float, o
 	var rev: String = o.get("revkey", key)
 	var P := func(s: float, y: float, dp: float) -> Vector3:
 		return A3 + D3 * s - N3 * dp + Vector3(0, y, 0)
+	var near := _too_near(ops, os * orders)
+	if near != "":
+		push_warning("Kit.wall: " + near)
 	var prev_rows: Array = []
 	for j in orders + 1:
 		var g := os * (orders - j)
@@ -649,6 +654,23 @@ func rib(key: String, a: Vector2, b: Vector2, t: float, y0: float, y1: float, op
 
 
 ## walls round a convex room: poly its corners, ops {edge index: [openings]}
+## every opening is widened by its orders, and two that stand close may leave less than nothing between them: a mullion inside out, which
+## no picture shows (the Hall's lancets had one of minus two centimetres). "" when all is well
+static func _too_near(ops: Array, g: float) -> String:
+	var rows: Array = []
+	for op: Dictionary in ops:
+		rows.append(_op_rows(op, g))
+	for i in ops.size():
+		for q in i:
+			var ds := absf(float(ops[i].get("s", 0.0)) - float(ops[q].get("s", 0.0)))
+			for r: Array in rows[i]:
+				for p: Array in rows[q]:
+					var gap: float = ds - float(r[2]) - float(p[2])
+					if gap < 0.02 and gap > -0.25 and minf(r[1], p[1]) - maxf(r[0], p[0]) > 0.02:
+						return "%.3f m of stone between the openings at %.2f and %.2f" % [gap, ops[q].get("s", 0.0), ops[i].get("s", 0.0)]
+	return ""
+
+
 func walls(key: String, poly: PackedVector2Array, t: float, y0: float, y1: float, ops := {}, o := {}) -> void:
 	var c := Vector2.ZERO
 	for p: Vector2 in poly:
@@ -737,9 +759,13 @@ func lathe(key: String, prof: PackedVector2Array, seg := 24, a0 := 0.0, a1 := TA
 			b.t.append_array(PackedFloat32Array([T.x, T.y, T.z, -1.0 if not inward else 1.0]))
 			b.u.append(Vector2(a * rref, -acc[j]))
 	for s in seg:
+		var am := a0 + (a1 - a0) * (s + 0.5) / seg
 		for j in m - 1:
 			if prof[j].is_equal_approx(prof[j + 1]):
 				continue
+			# (which way a ring faces is its own business: asked of its corners' smoothed normals, the flat underside of a pointed cap faced up)
+			var dr := (prof[j + 1] - prof[j]) * (-1.0 if inward else 1.0)
+			var out := xf.basis * Vector3(dr.y * cos(am), -dr.x, dr.y * sin(am))
 			var i0 := base + s * m + j
 			var i1 := i0 + 1
 			var i2 := i0 + m
@@ -747,7 +773,7 @@ func lathe(key: String, prof: PackedVector2Array, seg := 24, a0 := 0.0, a1 := TA
 			var fn := (b.v[i1] - b.v[i0]).cross(b.v[i2] - b.v[i0])
 			if fn.length_squared() < 1e-14:
 				fn = (b.v[i3] - b.v[i1]).cross(b.v[i2] - b.v[i1])
-			if fn.dot(b.n[i0] + b.n[i3]) < 0.0:
+			if fn.dot(out) < 0.0:
 				b.i.append_array(PackedInt32Array([i0, i1, i2, i1, i3, i2]))
 			else:
 				b.i.append_array(PackedInt32Array([i0, i2, i1, i1, i2, i3]))
@@ -923,7 +949,7 @@ func helix_wall(key: String, c: Vector2, r: float, t: float, h: float, th0: floa
 			var yy: float = y.call(a)
 			r0.append(Vector3(c.x + cos(a) * rr, yy, c.y + sin(a) * rr))
 			r1.append(Vector3(c.x + cos(a) * rr, yy + h, c.y + sin(a) * rr))
-		sheet(key, [r0, r1], false, side * signf(th1 - th0))
+		sheet(key, [r0, r1], false, -side * signf(th1 - th0))
 	for f: Array in [[h, 1.0], [0.0, -1.0]]:
 		var r0 := PackedVector3Array()
 		var r1 := PackedVector3Array()
@@ -932,7 +958,7 @@ func helix_wall(key: String, c: Vector2, r: float, t: float, h: float, th0: floa
 			var yy: float = float(y.call(a)) + float(f[0])
 			r0.append(Vector3(c.x + cos(a) * (r - t * 0.5), yy, c.y + sin(a) * (r - t * 0.5)))
 			r1.append(Vector3(c.x + cos(a) * (r + t * 0.5), yy, c.y + sin(a) * (r + t * 0.5)))
-		sheet(key, [r0, r1], false, -float(f[1]) * signf(th1 - th0))
+		sheet(key, [r0, r1], false, float(f[1]) * signf(th1 - th0))
 	if o.get("solid", true):
 		var st := 3
 		for j in range(0, m, st):

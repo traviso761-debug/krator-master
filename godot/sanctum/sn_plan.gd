@@ -208,7 +208,7 @@ static func rooms() -> Array:
 	add.call("well.works", "well", "The Hanging Farms", 75.0, 30.0, hexagon(WR, 0.0), {"state": "machine", "density": 40.0})
 	add.call("well.shaft", "well", "The Well", 75.0, 270.0, hexagon(31.46, 0.0), {"open": true, "ring": hexagon(1.0, 0.0), "density": 400.0})
 	# B
-	add.call("ref.lock", "refuge", "The Clean Lock", 0.0, 4.0, rect(-2.5, -7.0, 2.5, 0))
+	add.call("ref.lock", "refuge", "The Clean Lock", 0.0, 4.0, rect(-2.5, -6.2, 2.5, 0))
 	add.call("ref.theatre", "refuge", "The First Bay", 0.0, 12.0, hexagon(15.0, 0.0, Vector2(0, -20.0)), {"density": 6.0})
 	# G: a gold house
 	add.call("hou.solar", "house", "The Solar", 0.0, 28.0, rect(-11, -23.75, 11, 0), {"density": 22.0})

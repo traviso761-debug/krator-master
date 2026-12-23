@@ -1358,11 +1358,11 @@ static func _lobby(c: Dictionary) -> void:
 	var h := 3.0
 	k.flat("f.black", _rect(c, -8.75, dz - 0.8, -4.95, dz + 0.8), 0.009)      # (over the two sills)
 	k.flat("f.black", _rect(c, -5.36, dz - 1.2, -5.0, dz + 1.2), 0.0)
-	k.flat("wood", _rect(c, -8.05, dz - 0.8, -6.25, dz + 0.8), h, false)
+	k.flat("wood", _rect(c, -8.05, dz - 0.8, -6.30, dz + 0.8), h, false)
 	_b(c, _g(c, 5) if c["held"] else "g.warm", -7.42, h - 0.02, dz - 0.27, -6.88, h - 0.004, dz + 0.27, 0.0, "t")
 	for s: float in [-1.0, 1.0]:
 		var through: bool = s > 0.0 or not c["held"]
-		k.wall("wood", Vector2(-6.25 * m, dz + s * 0.8), Vector2(-8.05 * m, dz + s * 0.8), 0.15, 0.0, h, [{"s": 0.75, "w": 1.0, "y": 0.0, "h": 2.2, "nosill": true}] if through else [], {"at": Vector2(-7.0 * m, dz), "revkey": "wood", "back": true, "backkey": "ancd"})
+		k.wall("wood", Vector2(-6.30 * m, dz + s * 0.8), Vector2(-8.05 * m, dz + s * 0.8), 0.15, 0.0, h, [{"s": 0.70, "w": 1.0, "y": 0.0, "h": 2.2, "nosill": true}] if through else [], {"at": Vector2(-7.0 * m, dz), "revkey": "wood", "back": true, "backkey": "ancd"})
 		if through:
 			k.flat("ancd", _rect(c, -7.55, dz + s * 0.60, -6.45, dz + s * 0.96), 0.0)      # (it runs on under the lobby's own floor, which lies a finger higher)
 			k.push(k.at(Vector3(-7.0 * m, 2.2, dz + s * 0.86), 0.0))
@@ -1393,7 +1393,7 @@ static func _passage(c: Dictionary) -> void:
 			ops.append({"s": 0.65, "w": 1.0, "y": 0.0, "h": 2.3, "nosill": true})
 		else:
 			ops.append({"s": float(seg[0]) + 48.0, "w": 1.0, "y": 0.0, "h": 2.3, "nosill": true})
-		_wall(c, "ancd", x0, seg[0], seg[1], 0.02, 0.0, h, ops, {"in": -7.0})
+		_wall(c, "ancd", x0, seg[0], seg[1], 0.003, 0.0, h, ops, {"in": -7.0})      # (a skin on the rooms' own wall: thicker, and its reveals lie in theirs)
 		var ops2: Array = []
 		if seg[0] != za:
 			for q in 3:

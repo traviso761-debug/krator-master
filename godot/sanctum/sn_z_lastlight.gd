@@ -50,7 +50,7 @@ static func materials(mats: Object) -> void:
 	mats.call("add", "alab.l", {"s": "sn_glow", "lib": "stone.alabaster", "glow": Vector3(0.86, 0.92, 1.0), "energy": 0.16, "tile": 2.2, "lit": 0.6})
 	mats.call("add", "alab.b", {"s": "sn_glow", "lib": "stone.alabaster", "glow": Vector3(0.88, 0.94, 1.0), "energy": 0.85, "tile": 0.7, "lit": 0.4})
 	mats.call("add", "g.ring", {"s": "sn_glow", "lib": "stone.alabaster", "glow": Vector3(0.60, 0.86, 1.0), "energy": 0.9, "tile": 0.9, "lit": 0.4})
-	mats.call("add", "mir.k", {"lib": "stone.marble.black", "tile": 4.0, "calm": 0.96, "macro_k": 0.0, "rough_mul": 0.0, "rough_add": 0.045, "nscale": 0.0, "spec": 0.9})
+	mats.call("add", "mir.k", {"lib": "stone.alabaster", "tile": 4.0, "tint": "9aa0a6", "calm": 1.0, "macro_k": 0.0, "metal": 1.0, "rough_mul": 0.0, "rough_add": 0.03, "rough_min": 0.03, "nscale": 0.0})      # (rough_min: without it the house's stone stops at .2, and a mirror is a grey slab)
 	var r := ShaderMaterial.new()
 	r.shader = load("res://sanctum/shaders/sn_beam.gdshader")
 	for q: Array in [["col", Vector3(1.0, 0.95, 0.86)], ["dens", 0.050], ["scale", 0.8], ["k", 1.0]]:
@@ -76,6 +76,8 @@ static func _shaft(k: Kit, z0: float, z1: float) -> void:
 	var up := Vector3(0, 1, -SLOPE).normalized()
 	k.quad("gilt", Vector3(-w, a - w, z0), Vector3(w, a - w, z0), Vector3(w, b - w, z1), Vector3(-w, b - w, z1), up)
 	k.quad("gilt", Vector3(-w, a + w, z0), Vector3(w, a + w, z0), Vector3(w, b + w, z1), Vector3(-w, b + w, z1), -up)
+	# (its upper end lies a finger under the wall's own sill: the lip between the two, which one sees from below)
+	k.quad("gilt", Vector3(-w, a - w - 0.03, z0 - 0.0205), Vector3(w, a - w - 0.03, z0 - 0.0205), Vector3(w, a - BORE + 0.03 * SLOPE, z0 - 0.0205), Vector3(-w, a - BORE + 0.03 * SLOPE, z0 - 0.0205), Vector3(0, 0, -1))
 	for s: float in [-1.0, 1.0]:
 		k.quad("gilt", Vector3(s * w, a - w, z0), Vector3(s * w, b - w, z1), Vector3(s * w, b + w, z1), Vector3(s * w, a + w, z0), Vector3(-s, 0, 0))
 
@@ -197,7 +199,8 @@ static func _drum(k: Kit, z: Node3D) -> void:
 				k.bx("brz", -2.3, y - 0.02, 0.0, 2.3, y + 0.02, 0.03, 0.0, "n")
 			k.pop()
 		else:
-			k.wall("white", a, b, 0.8, 0.0, DH, [{"s": w, "w": 3.7, "y": 1.1, "h": 24.6, "head": "step", "n": 4, "rise": 2.6, "shut": true, "fill": "white", "fill_d": 0.72, "metres": true}], o)
+			k.wall("white", a, b, 0.8, 0.0, DH, [{"s": w, "w": 3.7, "y": 1.1, "h": 24.6, "head": "step", "n": 4, "rise": 2.6, "shut": true, "fill": "white", "fill_d": 0.72, "metres": true}],
+				o.merged({"orders": 2, "od": 0.21, "os": 0.24}, true))      # (two broad steps: three of 14 cm were four pixels each from the floor, a barcode up the wall)
 			var n := -mid.normalized()
 			k.push(Transform3D(Basis(Vector3.UP, atan2(n.x, n.y)), Vector3(mid.x, 0, mid.y)))
 			for q in 7:
@@ -291,7 +294,7 @@ static func _turn(k: Kit, z: Node3D, i: int) -> void:
 		var b := p[(j + 1) % 6]
 		var l := a.distance_to(b)
 		if gates.has(j):
-			k.wall(w, a, b, 0.04, 0.0, h, [{"s": l * 0.5, "w": gates[j][0], "y": 0.0, "h": gates[j][1]}], o.merged({"solid": false}, true))
+			k.wall(w, a, b, 0.003, 0.0, h, [{"s": l * 0.5, "w": gates[j][0], "y": 0.0, "h": gates[j][1], "nosill": true}], o.merged({"solid": false}, true))
 			for e: float in [-1.0, 1.0]:      # (the wall it stands in belongs to the room beyond; what is left of this one is a collider either side)
 				var m := (a + b) * 0.5
 				var t := (b - a) / l
@@ -420,7 +423,7 @@ static func _unrobing(k: Kit, z: Node3D) -> void:
 			k.wall("w.3", a, b, 0.42, 0.0, UH, [{"s": w, "w": 3.4, "y": 0.0, "h": 8.2, "head": "step", "n": 5, "rise": 2.6, "nosill": true, "shut": true, "fill": "mir.k", "fill_d": 0.34, "metres": true}], o.merged({"od": 0.10, "os": 0.14}, true))
 			k.push(t)
 			k.bx("blk", -1.7, 0.0, -0.34, 1.7, 0.16, 0.02, 0.012, "bnew")
-			k.bx("brass", -1.62, 0.16, -0.335, 1.62, 0.185, -0.31, 0.0, "bn")
+			k.bx("brass", -1.66, 0.16, -0.335, 1.66, 0.225, -0.27, 0.008, "bn")
 			k.sol_box(-1.8, 0.0, -0.45, 1.8, 6.0, -0.06)
 			k.pop()
 			continue
@@ -810,7 +813,7 @@ static func _light(k: Kit, z: Node3D) -> void:
 		var d := Vector2(cos(a), sin(a))
 		var u := UC + d * (UAP - 0.10)
 		var r := UC + d * (UAP + float(q[2]) * 0.56)
-		z.call("spot", Vector3(u.x, q[1], u.y), Vector3(r.x, 1.1, r.y), wh, q[3], float(q[1]) + 1.6, q[4], {"shadow": true, "fog": 0.6, "spec": 0.6, "att": 0.7, "size": 0.05, "name": "OnRobe%d" % int(q[0])})
+		z.call("spot", Vector3(u.x, q[1], u.y), Vector3(r.x, 1.1, r.y), wh, q[3], float(q[1]) + 1.6, q[4], {"shadow": true, "fog": 0.6, "spec": 0.12, "att": 0.7, "size": 0.05, "name": "OnRobe%d" % int(q[0])})
 		z.call("omni", Vector3(u.x, 0.45, u.y), wh, 0.22, 2.8, {"att": 1.0, "fog": 0.05, "spec": 0.05})
 	z.call("omni", Vector3(0, 7.8, UC.y), Color(0.93, 0.965, 1.0), 0.50, 10.0, {"att": 0.8, "fog": 0.05, "spec": 0.1})
 	# the Carving Room: a work light on the stone, a glow back from the lit seat, a lamp before each shelf, above it and in front
