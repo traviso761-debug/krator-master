@@ -13,7 +13,11 @@ func _initialize() -> void:
 
 func _process(_dt: float) -> bool:
 	frame += 1
-	if frame < 4:
+	if frame == 2:
+		var sk: Variant = scene.get("sky")
+		if sk is Object:
+			(sk as Object).set("hour", 10.5)
+	if frame < 8:
 		return false
 	var region: RefCounted = scene.get("region")
 	var stack: Array = [scene]
@@ -21,6 +25,14 @@ func _process(_dt: float) -> bool:
 	while not stack.is_empty():
 		var nd: Node = stack.pop_back()
 		stack.append_array(nd.get_children())
+		var fvp := nd as FogVolume
+		if fvp != null and fvp.is_visible_in_tree():
+			var fsc: Vector3 = (scene.get("region") as RefCounted).call("local_to_scene", fvp.global_position)
+			var fgh := float((scene.get("region") as RefCounted).call("height_at", fsc.x, fsc.z))
+			var fmat := fvp.material as ShaderMaterial
+			print("SKYFOG %s y %.0f size %s ground %.0f lid %s floor %s dens %s" % [str(scene.get_path_to(fvp)), fvp.global_position.y,
+				str(fvp.size.round()), fgh, str(fmat.get_shader_parameter("u_lid_y")) if fmat else "-",
+				str(fmat.get_shader_parameter("u_floor_y")) if fmat else "-", str(fmat.get_shader_parameter("u_density")) if fmat else "-"])
 		var vi := nd as VisualInstance3D
 		if vi == null or not vi.is_visible_in_tree():
 			continue
