@@ -127,7 +127,8 @@ func _process(_dt: float) -> bool:
 
 
 ## 8: rays down onto the rocks within 100 m of col_c stop in each rock's upper half (on: a walker stands on them; off, the
-## negative: they fall through to the bed)
+## negative: none is stopped by a rock's shape). The walker's ground is coarser than the drawn bed and lies over the middle of
+## 4-17% of the rocks wherever it is looked at (2026-12-23), so a ray stopped high up is counted by the shape it hit
 func _col_checks(on: bool, what := "") -> void:
 	var rk: PackedFloat32Array = region.get("rocks")
 	var st := XaRegion.ROCK_STRIDE
@@ -141,6 +142,7 @@ func _col_checks(on: bool, what := "") -> void:
 	var space := scene.get_world_3d().direct_space_state
 	var tried := 0
 	var held := 0
+	var on_rock := 0
 	for i in rk.size() / st:
 		var o := i * st
 		if Vector2(rk[o] - col_c.x, rk[o + 1] - col_c.z).length() > 100.0:
@@ -153,6 +155,8 @@ func _col_checks(on: bool, what := "") -> void:
 		var q := PhysicsRayQueryParameters3D.create(a, b)
 		var hit := space.intersect_ray(q)
 		if not hit.is_empty():
+			if hit["collider"] == body and PhysicsServer3D.shape_get_type(PhysicsServer3D.body_get_shape(body.get_rid(), int(hit["shape"]))) == PhysicsServer3D.SHAPE_CONVEX_POLYGON:
+				on_rock += 1
 			var y := (body.global_transform.affine_inverse() * (hit["position"] as Vector3)).y
 			if y > base + 0.5 * (top - base):
 				held += 1
@@ -160,10 +164,10 @@ func _col_checks(on: bool, what := "") -> void:
 	var cols := int((region.get("stats") as Dictionary).get("rock_colliders", 0))
 	if on:
 		ok("the walker stands on the rocks, %s: rays down stop in their upper half (%d near the walker)" % [what, tried],
-			tried >= 20 and share > 0.9, "%d of %d, %d shapes, all in %.0f ms" % [held, tried, cols,
+			tried >= 20 and share > 0.9 and on_rock > tried * 0.8, "%d of %d (%d by a rock), %d shapes, all in %.0f ms" % [held, tried, on_rock, cols,
 			float((region.get("stats") as Dictionary).get("rock_collide_ms", 0.0))])
 	else:
-		ok("  negative: without their shapes the rays fall through to the bed", share < 0.1, "%d of %d" % [held, tried])
+		ok("  negative: without their shapes no ray is stopped by a rock", on_rock == 0 and share < 0.5, "%d of %d; %d stopped by the walker's coarser ground" % [on_rock, tried, held])
 
 
 func _finish() -> void:

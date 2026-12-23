@@ -935,6 +935,7 @@ const RIV_FADE := 60.0                 # the banks fade back to the ground over 
 const RIV_RAMP := 0.05
 const RIV_RAMP_CUT := 2.0
 const RIV_RAMP_RUN := 40.0             # the reach's own fall is taken over this either side
+const RIV_RAMP_SUB := 3                # the pieces a graded knot's segment is laid in
 const RIV_FADE_K := 1.7                # (a flat 60 stood 3 m/m steps on the dam canyon's walls, over the 58 m slot below it)
 ## A RIVER'S OWN WIDTH AND CURRENT (the owner, 2026-12-14: "the alph ought to be wider with a stronger flow, including through the
 ## breach at theodiga"). The drawn bake gives every river w 6 m; a river named here takes its own water width `w` (its ribbon, and
@@ -1358,12 +1359,37 @@ func _riv_grade_run(run: PackedFloat32Array, st: Dictionary) -> void:
 			st["lips"] += 1
 		if w[i] - w[i + 1] > maxf(0.3, 1.6 * g[i] * ds):
 			st["left"] += 1
-		var dug := maxf(h[i] - w[i], h[i + 1] - w[i + 1])
+		# a segment's end is round, as wide as the river (river_h), so on a slope it digs its own height half a width back
+		# upstream: laid at the bed's own height it cut 2 m into smooth steep reaches (xd.river.17, .18) and left new stairs there.
+		# So each is laid at the height the bed has half a width upstream, in RIV_RAMP_SUB pieces a knot, out to half a width
+		# past the last knot dug
+		var half := maxf(run[i * 4 + 3], run[i * 4 + 7])
+		var dug := 0.0
+		var j := i + 1
+		while j >= 0 and s[j] >= s[i] - half - RIV_STEP:
+			dug = maxf(dug, h[j] - w[j])
+			j -= 1
 		if dug > 0.03:
 			var depth := maxf(dug, 1.0)
-			var half := maxf(run[i * 4 + 3], run[i * 4 + 7])
-			_riv_add(run[i * 4], run[i * 4 + 1], run[i * 4 + 4], run[i * 4 + 5], w[i], w[i + 1],
-				depth / RIV_GRADE + half + 40.0 + RIV_FADE + RIV_FADE_K * depth, half)
+			var a := Vector2(run[i * 4], run[i * 4 + 1])
+			var b := Vector2(run[i * 4 + 4], run[i * 4 + 5])
+			for k in RIV_RAMP_SUB:
+				var t0 := float(k) / RIV_RAMP_SUB
+				var t1 := float(k + 1) / RIV_RAMP_SUB
+				var p0 := a.lerp(b, t0)
+				var p1 := a.lerp(b, t1)
+				_riv_add(p0.x, p0.y, p1.x, p1.y, _bed_at(s, w, i, lerpf(s[i], s[i + 1], t0) - half), _bed_at(s, w, i, lerpf(s[i], s[i + 1], t1) - half),
+					depth / RIV_GRADE + half + 40.0 + RIV_FADE + RIV_FADE_K * depth, half)
+
+
+## the bed `w` at `x` m along (the knots' own distances `s`), looked for upstream from knot i + 1; held at the stretch's head
+static func _bed_at(s: PackedFloat32Array, w: PackedFloat32Array, i: int, x: float) -> float:
+	var j := i + 1
+	while j > 0 and s[j - 1] > x:
+		j -= 1
+	if j == 0:
+		return w[0]
+	return lerpf(w[j - 1], w[j], clampf((x - s[j - 1]) / maxf(s[j] - s[j - 1], 0.01), 0.0, 1.0))
 
 
 ## the steepest a bed may fall at each knot: RIV_RAMP, or 1.5 times what the reach round it falls

@@ -14,7 +14,9 @@ extends SceneTree
 ## The scene carves the beds at load (xanadu_open.gd); --no-river-carve shows the bake's own (the audit's first run: water
 ## climbing ~1 m over the rubble on most rivers and 48 m out of the gorge below Theodiga's dam, channels at 14-95%)
 ##   - no stairs: a bed that has run level for 40 m does not drop over 0.6 m in the next 8 m, a straight edge across the channel
-##     (xa_region_ground.gd THE LIPS LET DOWN) (negative: a level run with a 1.5 m drop is caught, and graded it passes)
+##     (xa_region_ground.gd THE LIPS LET DOWN) (negatives: a level run with a 1.5 m drop is caught, and graded it passes). Where
+##     the 40 m below fall on at over half that rate it is the head of a cascade, not a stair: counted apart and printed
+##     (negative: a level run into a long steep reach is a head, not a stair)
 ## Where a settlement's own bake or a subclass's water takes the river (the stream draw's cut), it is not walked.
 ## Every river's figures are printed: the audit's table.
 
@@ -126,15 +128,23 @@ func mouth_rise(region: RefCounted, rivers: Array) -> Array:
 const LIP_RUN := 5
 const LIP_LEVEL := 0.15
 const LIP_DROP := 0.6
-func lips(H: PackedFloat32Array, C: Array) -> PackedInt32Array:
+func lips(H: PackedFloat32Array, C: Array, heads := false) -> PackedInt32Array:
 	var out := PackedInt32Array()
 	for q in range(LIP_RUN, H.size() - 1):
 		var own := true
 		for k in range(q - LIP_RUN, q + 2):
 			own = own and not bool(C[k])
-		if own and H[q - LIP_RUN] - H[q] < LIP_LEVEL and H[q] - H[q + 1] > LIP_DROP:
+		if own and H[q - LIP_RUN] - H[q] < LIP_LEVEL and H[q] - H[q + 1] > LIP_DROP and falls_on(H, C, q) == heads:
 			out.append(q)
 	return out
+
+
+## the bed below the drop at q goes on falling: over the next LIP_RUN steps at more than half the drop's own rate
+func falls_on(H: PackedFloat32Array, C: Array, q: int) -> bool:
+	var e := q + 1
+	while e < mini(q + 1 + LIP_RUN, H.size() - 1) and not bool(C[e + 1]):
+		e += 1
+	return e > q + 1 and (H[q + 1] - H[e]) / float(e - q - 1) > 0.5 * (H[q] - H[q + 1])
 
 
 ## the most the water climbs over the lowest it already reached (a run restarts after a cut)
@@ -174,6 +184,7 @@ func _process(_dt: float) -> bool:
 	var inc_side_all := 0.0
 	var n_side := 0
 	var lip_at: Array = []
+	var head_at: Array = []
 	print("river          km   fall m   climb m (at m)  channel(12m) banks(30m) valley(60m)  deepest cut m")
 	for S_v: Variant in rivers:
 		var S: Dictionary = S_v
@@ -236,6 +247,8 @@ func _process(_dt: float) -> bool:
 			off_bed.append(bool(C[q]) or not is_nan(LK[q]))
 		for q in lips(H, off_bed):
 			lip_at.append("%s %.2f m at (%.0f, %.0f)" % [S["id"], H[q] - H[q + 1], float(W[q][0]), float(W[q][1])])
+		for q in lips(H, off_bed, true):
+			head_at.append("%s %.2f m at (%.0f, %.0f)" % [S["id"], H[q] - H[q + 1], float(W[q][0]), float(W[q][1])])
 		# THE BACKWATER: a channel whose bed lies under the level of the lake it runs into is flooded to that level (its water is
 		# the lake's, not the bed): walked up from each lake, the points under its level, until the bed rises over it. The
 		# reach is bounded (BACKWATER_MAX), so a river sunk under a lake's level all along still fails
@@ -278,6 +291,7 @@ func _process(_dt: float) -> bool:
 	var graded: Array = (region.get("stats") as Dictionary).get("river_graded", [])
 	print("the beds graded: %s in %s ms" % [str(graded), str((region.get("stats") as Dictionary).get("river_grade_ms", 0))])
 	print("lips left (%d): %s" % [lip_at.size(), ", ".join(lip_at.slice(0, 40))])
+	print("heads of cascades (%d): %s" % [head_at.size(), ", ".join(head_at.slice(0, 40))])
 	ok("no stairs: no bed level for 40 m drops over %.1f m at once" % LIP_DROP, lip_at.size() <= LIPS_MAX, "%d lips" % lip_at.size())
 	var ps := PackedFloat32Array()
 	var ph := PackedFloat32Array()
@@ -289,6 +303,11 @@ func _process(_dt: float) -> bool:
 	var pg: PackedFloat32Array = XaRegion.river_graded(ps, ph, XaRegion.river_ramps(ps, ph))
 	ok("  negative: a level run with a 1.5 m drop is caught, and graded it is not", lips(ph, pc).size() == 1 and lips(pg, pc).is_empty()
 		and pg[39] == ph[39] and pg[0] == ph[0], "%d, %d" % [lips(ph, pc).size(), lips(pg, pc).size()])
+	var pk := ph.duplicate()
+	for k in range(20, 40):
+		pk[k] = 10.0 - 1.5 * float(k - 19)
+	ok("  negative: a level run into a long steep reach is a cascade's head, not a stair", lips(pk, pc).is_empty() and lips(pk, pc, true).size() == 1,
+		"%d, %d" % [lips(pk, pc).size(), lips(pk, pc, true).size()])
 	# THE TOWNS' CUTS KEEP THE BEDS (krator/xa_region_ground.gd _carve_h): a lake town's or a site's page ground, cut into the
 	# world's last, lay over the rivers' beds (xd.river.0 climbing 1.97 m by Lake Erehwon, xd.river.9 out of a 2 m pit): on every
 	# river's bed under a cut the ground is the world's own (within 5 cm); negative: with the beds not kept, the cuts move them
