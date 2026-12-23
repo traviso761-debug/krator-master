@@ -55,6 +55,7 @@ from _eternian_script_svg import (
     draw_closed_eye_medallion_pil,
     draw_eternian_board_pil,
 )
+from _station_joint_audit import audit_station_16_phases_connected
 
 OUT_DIR = REPO_ROOT / "godot" / "data" / "stations" / "eternian_state"
 
@@ -343,8 +344,15 @@ def build_all_10_stations(mats: Dict[str, PBRMatSpec]) -> List[Tuple[str, SceneN
     for st in range(3):
         b1.add_box("et_bronze", (2.06 - st * 0.42, 0.09, 1.02 - st * 0.18), center=(0.0, 2.775 + st * 0.09, -0.18))
 
+    b1.add_cylinder("et_bronze", 0.062, 0.054, 0.24, n_seg=14, center=(0.0, 1.18, -0.06))
+    b1.add_cylinder("et_bronze", 0.036, 0.036, 0.16, n_seg=10, axis="z", center=(0.0, 2.28, 0.37))
+
     # Revolving carousel of 6 closed-eyed parading rank figures (`Pivot_WheelShaft` -> `spin_y` at (0, 1.28, -0.06))
     pv1_parade = MultiMatMeshBuilder("part", mats)
+    pv1_parade.add_cylinder("et_bronze", 0.054, 0.054, 0.08, n_seg=12, center=(0.0, 0.0, 0.0))
+    for k_sp in range(4):
+        a_sp = k_sp * TAU / 4.0
+        pv1_parade.add_tube_between("et_bronze", (0.0, 0.0, 0.0), (math.cos(a_sp) * 0.36, 0.0, math.sin(a_sp) * 0.36), 0.016, 0.016, n_seg=6)
     pv1_parade.add_annulus("et_bronze", 0.34, 0.48, -0.025, 0.025, n_seg=20, axis="y")
     rank_mats = ["et_gold", "et_celadon", "et_porcelain", "et_bronze", "et_celadon", "et_porcelain"]
     for k in range(6):
@@ -390,10 +398,12 @@ def build_all_10_stations(mats: Dict[str, PBRMatSpec]) -> List[Tuple[str, SceneN
             (sx, 1.08, -0.42), (sx, 2.12, -0.42), (sx * 0.75, 2.46, -0.24), (sx * 0.65, 2.58, 0.06)
         ], radius=0.068, n_seg=12)
         b2.add_torus("et_gold", 0.082, 0.018, n_maj=14, n_min=6, offset=(sx, 1.58, -0.42))
-    # Right-hand breech receiver pedestal (x = +0.52, z = +0.02, front face at z = +0.18)
+    # Accumulator piston guide stem + right-hand breech receiver pedestal
+    b2.add_cylinder("et_bronze", 0.055, 0.055, 0.22, n_seg=12, center=(-0.48, 1.18, 0.04))
     b2.add_box("et_iron", (0.42, 0.52, 0.34), center=(0.52, 1.34, 0.00))
+    b2.add_cylinder("et_bronze", 0.036, 0.036, 0.20, n_seg=10, axis="z", center=(0.52, 1.36, 0.25))
 
-    # Rising/falling brass accumulator bell & celadon capsule (`Pivot_PressureBell` -> `hoist_up_y` at (-0.48, 1.32, 0.04))
+    # Rising/falling brass accumulator bell & celadon capsule (`Pivot_PressureBell` -> `bob_y_press` at (-0.48, 1.26, 0.04))
     pv2_bell = MultiMatMeshBuilder("part", mats)
     pv2_bell.add_cylinder("et_bronze", 0.15, 0.15, 0.36, n_seg=16, center=(0.0, 0.18, 0.0))
     pv2_bell.add_cylinder("et_celadon", 0.075, 0.075, 0.24, n_seg=14, center=(0.0, 0.50, 0.0))
@@ -426,9 +436,11 @@ def build_all_10_stations(mats: Dict[str, PBRMatSpec]) -> List[Tuple[str, SceneN
     for st in range(3):
         b3.add_box("et_bronze", (1.86 - st * 0.36, 0.09, 0.86 - st * 0.14), center=(0.0, 2.445 + st * 0.09, -0.24))
     b3.add_polyline_tube("et_iron", [(0.0, 1.06, -0.34), (0.0, 1.68, -0.36), (0.0, 2.28, -0.32)], radius=0.058, n_seg=10)
-    # Upper cranium & closed horizontal eyes of the Talking Head at (0, 1.84, -0.06), front face at z = +0.16
+    # Upper cranium & closed horizontal eyes of the Talking Head at (0, 1.84, -0.06), front face at z = +0.15
     b3.add_cylinder("et_bronze", 0.22, 0.16, 0.22, n_seg=12, center=(0.0, 1.16, -0.08))
     _add_closed_eye_head(b3, "et_alabaster", "et_onyx", "et_bronze", 0.0, 1.84, -0.06, scale=1.75, cyan_strip=True)
+    b3.add_box("et_bronze", (0.14, 0.06, 0.10), center=(0.0, 1.38, 0.18))
+    b3.add_cylinder("et_bronze", 0.036, 0.036, 0.18, n_seg=10, axis="z", center=(0.74, 1.44, 0.20))
 
     # Articulated faceted bronze jaw-shutter (`Pivot_DraftShutter` -> `door_flap_out_x` at (0.0, 1.38, 0.22))
     pv3_jaw = MultiMatMeshBuilder("part", mats)
@@ -453,11 +465,13 @@ def build_all_10_stations(mats: Dict[str, PBRMatSpec]) -> List[Tuple[str, SceneN
     # --------------------------------------------------------------------------
     b4 = MultiMatMeshBuilder("part", mats)
     b4.add_box("et_basalt", (2.48, 0.20, 1.84), center=(0.0, 0.10, 0.0))
-    # Twin cast-bronze & ashlar lock-gate gear standards at x = ±0.74, z = -0.10
+    # Twin cast-bronze & ashlar lock-gate gear standards at x = ±0.74, z = -0.10 + front crank pedestal
     for sx in (-0.74, 0.74):
         b4.add_box("et_basalt", (0.34, 0.56, 0.62), center=(sx, 0.48, -0.10))
         b4.add_box("et_iron", (0.18, 1.32, 0.26), center=(sx, 1.42, -0.10))
     b4.add_box("et_bronze", (1.76, 0.16, 0.34), center=(0.0, 2.16, -0.10))
+    b4.add_box("et_iron", (0.16, 1.18, 0.12), center=(0.0, 0.79, 0.20))
+    b4.add_cylinder("et_bronze", 0.038, 0.038, 0.20, n_seg=10, axis="z", center=(0.0, 1.32, 0.29))
     b4.add_box("plaque_canal_lock", (0.68, 0.34, 0.045), center=(-0.74, 0.48, 0.24))
 
     # Spoked bronze miter-gate crank wheel in front (`Pivot_WindlassCrank` -> `spin_z` at (0.0, 1.32, 0.38))
@@ -467,7 +481,7 @@ def build_all_10_stations(mats: Dict[str, PBRMatSpec]) -> List[Tuple[str, SceneN
 
     # Rising/falling toothed bronze sluice rack & counterweight (`Pivot_CounterweightBlock` -> `hoist_y` at (0.0, 1.22, -0.10))
     pv4_rack = MultiMatMeshBuilder("part", mats)
-    pv4_rack.add_box("et_bronze", (0.14, 0.96, 0.12), center=(0.0, 0.12, 0.0))
+    pv4_rack.add_box("et_bronze", (0.09, 1.32, 0.08), center=(0.0, 0.38, 0.0))
     pv4_rack.add_box("et_iron", (0.52, 0.28, 0.24), center=(0.0, -0.34, 0.0))
 
     stations.append(("eternian_canal_miter_lock_winch_rig", SceneNodeSpec("eternian_canal_miter_lock_winch_rig", visual=b4, children=[
@@ -487,7 +501,10 @@ def build_all_10_stations(mats: Dict[str, PBRMatSpec]) -> List[Tuple[str, SceneN
     # Vaulted terracotta & celadon-glazed dragon-kiln chamber breast (`z = -0.24`, front face at `z = +0.26`)
     b5.add_box("et_terracotta", (1.68, 1.56, 1.00), center=(-0.18, 0.96, -0.24))
     b5.add_box("et_celadon", (1.74, 0.28, 1.06), center=(-0.18, 1.88, -0.24))
-    b5.add_cylinder("et_terracotta", 0.34, 0.28, 0.56, n_seg=16, center=(-0.18, 2.30, -0.34))
+    b5.add_cylinder("et_terracotta", 0.34, 0.28, 0.38, n_seg=16, center=(-0.18, 2.21, -0.34))
+    for sz_f in (-0.52, -0.16):
+        b5.add_box("et_bronze", (0.10, 0.82, 0.08), center=(-0.18, 2.42, sz_f))
+    b5.add_box("et_bronze", (0.16, 0.07, 0.10), center=(-0.18, 0.64, 0.29))
     b5.add_sphere("et_ember_glow", 0.28, center=(-0.18, 0.48, 0.18), scale_xyz=(1.1, 0.7, 0.5))
     # Stacked fireclay saggers on -x + cobalt `house:bowl` shop banner on +x mast!
     for sy in (0.30, 0.56, 0.82):
@@ -499,18 +516,19 @@ def build_all_10_stations(mats: Dict[str, PBRMatSpec]) -> List[Tuple[str, SceneN
 
     # Overhead counterweighted damper rocker beam (`Pivot_BalanceBeam` -> `lever_osc_z` at (-0.18, 2.78, -0.34))
     pv5_beam = MultiMatMeshBuilder("part", mats)
+    pv5_beam.add_cylinder("et_bronze", 0.036, 0.036, 0.40, n_seg=10, axis="z", center=(0.0, 0.0, 0.0))
     pv5_beam.add_box("et_timber", (1.36, 0.09, 0.10), center=(0.0, 0.0, 0.0))
     pv5_beam.add_cylinder("et_iron", 0.12, 0.12, 0.18, n_seg=12, center=(0.58, -0.14, 0.0))
     pv5_beam.add_box("et_celadon", (0.38, 0.06, 0.38), center=(-0.48, -0.10, 0.0))
 
-    # Hinged kiln spyhole & primary-air draft door (`Pivot_DraftShutter` -> `door_flap_out_x` at (-0.18, 1.02, 0.34))
+    # Hinged kiln spyhole & primary-air draft door (`Pivot_DraftShutter` -> `door_flap_out_x` at (-0.18, 0.64, 0.32))
     pv5_door = MultiMatMeshBuilder("part", mats)
-    pv5_door.add_box("et_iron", (0.48, 0.42, 0.05), center=(0.0, -0.16, 0.04))
-    pv5_door.add_torus("et_bronze", 0.08, 0.016, n_maj=12, n_min=6, axis="z", offset=(0.0, -0.16, 0.08))
+    pv5_door.add_box("et_iron", (0.48, 0.42, 0.05), center=(0.0, 0.20, 0.04))
+    pv5_door.add_torus("et_bronze", 0.08, 0.016, n_maj=12, n_min=6, axis="z", offset=(0.0, 0.20, 0.08))
 
     stations.append(("lux_celadon_dragon_kiln_damper_rig", SceneNodeSpec("lux_celadon_dragon_kiln_damper_rig", visual=b5, children=[
         SceneNodeSpec("Pivot_BalanceBeam", visual=pv5_beam, translation=(-0.18, 2.78, -0.34)),
-        SceneNodeSpec("Pivot_DraftShutter", visual=pv5_door, translation=(-0.18, 1.02, 0.34)),
+        SceneNodeSpec("Pivot_DraftShutter", visual=pv5_door, translation=(-0.18, 0.64, 0.32)),
         SceneNodeSpec("Socket_EmberGlow", translation=(-0.18, 0.54, 0.32)),
         SceneNodeSpec("Anchor_Operator_0", translation=(-0.18, 0.0, 1.34)),
         SceneNodeSpec("Anchor_Player", translation=(0.56, 0.0, 1.32)),
@@ -526,6 +544,7 @@ def build_all_10_stations(mats: Dict[str, PBRMatSpec]) -> List[Tuple[str, SceneN
     for sx in (-1.02, 1.02):
         b6.add_box("et_lime", (0.36, 1.32, 0.78), center=(sx, 0.84, -0.06))
         b6.add_box("et_iron", (0.24, 0.18, 0.28), center=(sx, 1.56, -0.06))
+    b6.add_cylinder("et_bronze", 0.038, 0.038, 0.18, n_seg=10, axis="z", center=(-1.02, 1.16, 0.40))
     b6.add_box("et_basalt", (1.56, 0.34, 0.82), center=(0.0, 0.35, -0.06))
     b6.add_box("et_ember_glow", (1.28, 0.08, 0.52), center=(0.0, 0.54, -0.06))
     b6.add_box("plaque_farside_salt", (0.58, 0.34, 0.045), center=(1.02, 0.82, 0.36))
@@ -533,6 +552,7 @@ def build_all_10_stations(mats: Dict[str, PBRMatSpec]) -> List[Tuple[str, SceneN
 
     # Horizontal rotary kelp-ash calcining drum (`Pivot_Flywheel` -> `spin_x` at (0.0, 1.34, -0.06))
     pv6_drum = MultiMatMeshBuilder("part", mats)
+    pv6_drum.add_cylinder("et_bronze", 0.055, 0.055, 1.80, n_seg=12, axis="x", center=(0.0, 0.0, 0.0))
     pv6_drum.add_cylinder("et_iron", 0.38, 0.38, 1.36, n_seg=18, axis="x", center=(0.0, 0.0, 0.0))
     for rx in (-0.46, 0.0, 0.46):
         pv6_drum.add_torus("et_bronze", 0.40, 0.026, n_maj=18, n_min=6, axis="x", offset=(rx, 0.0, 0.0))
@@ -559,6 +579,7 @@ def build_all_10_stations(mats: Dict[str, PBRMatSpec]) -> List[Tuple[str, SceneN
     # Left (-x = -0.48): Octagonal basalt plinth + 2-head Sutar-Pira closed-eye cyber-totem shaft
     b7.add_cylinder("et_basalt", 0.48, 0.40, 0.32, n_seg=8, smooth=False, center=(-0.48, 0.34, -0.08))
     b7.add_cylinder("et_urushi_black", 0.20, 0.18, 1.72, n_seg=12, center=(-0.48, 1.36, -0.08))
+    b7.add_cylinder("et_bronze", 0.055, 0.048, 0.30, n_seg=12, center=(-0.48, 2.35, -0.08))
     _add_closed_eye_head(b7, "et_bronze", "et_urushi_black", "et_celadon", -0.48, 0.92, 0.08, scale=1.18, cyan_strip=True)
     _add_closed_eye_head(b7, "hy_nephrite", "et_urushi_black", "et_bronze", -0.48, 1.66, 0.08, scale=1.12, cyan_strip=True)
     for sy in (0.92, 1.66):
@@ -569,11 +590,12 @@ def build_all_10_stations(mats: Dict[str, PBRMatSpec]) -> List[Tuple[str, SceneN
     for sx in (0.16, 1.00):
         b7.add_box("hy_larch", (0.12, 1.86, 0.14), center=(sx, 1.11, -0.06))
     b7.add_box("et_bronze", (1.04, 0.12, 0.18), center=(0.58, 2.08, -0.06))
+    b7.add_cylinder("et_bronze", 0.042, 0.042, 0.24, n_seg=10, center=(0.58, 1.93, -0.06))
 
     # Crown revolving Faraday crossarm w/ 4 HV celadon & porcelain petticoat insulators (`Pivot_WheelShaft` -> `spin_y` at (-0.48, 2.48, -0.08))
     pv7_ins = MultiMatMeshBuilder("part", mats)
-    pv7_ins.add_cylinder("et_bronze", 0.14, 0.14, 0.10, n_seg=12, center=(0.0, 0.0, 0.0))
-    pv7_ins.add_sphere("et_cyan_glow", 0.11, center=(0.0, 0.14, 0.0))
+    pv7_ins.add_cylinder("et_bronze", 0.075, 0.075, 0.10, n_seg=12, center=(0.0, 0.0, 0.0))
+    pv7_ins.add_sphere("et_cyan_glow", 0.085, center=(0.0, 0.14, 0.0))
     for k in range(4):
         a = k * TAU / 4.0
         ix, iz = math.cos(a) * 0.34, math.sin(a) * 0.34
@@ -612,6 +634,7 @@ def build_all_10_stations(mats: Dict[str, PBRMatSpec]) -> List[Tuple[str, SceneN
     b8.add_box("hy_larch", (2.48, 0.10, 0.68), center=(0.0, 0.85, -0.18))
     for sz in (-0.48, 0.12):
         b8.add_box("hy_larch", (2.48, 0.36, 0.08), center=(0.0, 1.08, sz))
+    b8.add_cylinder("et_bronze", 0.042, 0.042, 0.32, n_seg=10, axis="z", center=(-0.56, 1.18, 0.29))
     # Sluice gate gallows on +x = +0.62 (posts at x = +0.20 and +1.04, clear of gate leaf)
     for sx in (0.20, 1.04):
         b8.add_box("hy_larch", (0.11, 1.18, 0.12), center=(sx, 1.85, -0.18))
@@ -625,7 +648,7 @@ def build_all_10_stations(mats: Dict[str, PBRMatSpec]) -> List[Tuple[str, SceneN
     # Rising/falling iron-bound larch sluice gate (`Pivot_BucketRope` -> `hoist_y` at (0.62, 1.54, -0.18))
     pv8_gate = MultiMatMeshBuilder("part", mats)
     pv8_gate.add_box("hy_larch", (0.54, 0.44, 0.06), center=(0.0, -0.12, 0.0))
-    pv8_gate.add_box("et_iron", (0.09, 0.68, 0.08), center=(0.0, 0.24, 0.0))
+    pv8_gate.add_box("et_iron", (0.08, 1.04, 0.07), center=(0.0, 0.48, 0.0))
 
     stations.append(("hayrant_sheritu_larch_flume_gate_rig", SceneNodeSpec("hayrant_sheritu_larch_flume_gate_rig", visual=b8, children=[
         SceneNodeSpec("Pivot_WaterWheel", visual=pv8_wheel, translation=(-0.56, 1.18, 0.44)),
@@ -646,15 +669,20 @@ def build_all_10_stations(mats: Dict[str, PBRMatSpec]) -> List[Tuple[str, SceneN
         b9.add_box("et_basalt", (0.36, 0.48, 0.84), center=(sx, 0.42, -0.16))
         b9.add_box("et_timber", (0.18, 1.82, 0.24), center=(sx, 1.57, -0.16))
     b9.add_box("et_basalt", (1.62, 0.24, 0.34), center=(-0.40, 2.58, -0.16))
+    b9.add_box("et_timber", (0.16, 0.16, 0.72), center=(-0.40, 2.58, 0.18))
+    b9.add_box("et_iron", (0.12, 0.46, 0.12), center=(-0.40, 2.28, -0.10))
+    b9.add_cylinder("bp_cupronickel", 0.040, 0.040, 0.24, n_seg=10, axis="z", center=(-0.40, 2.12, 0.03))
     # Open-eyed Nine-Hull wooden ship figurehead bust on west post (WIDE-OPEN white-porcelain & obsidian-pupil eyes!)
     b9.add_box("bp_ochre_wood", (0.30, 0.42, 0.28), center=(-1.06, 1.62, 0.14))
     for ex in (-1.13, -0.99):
         b9.add_sphere("et_porcelain", 0.036, center=(ex, 1.70, 0.28), scale_xyz=(1.1, 0.85, 0.6))
         b9.add_sphere("et_onyx", 0.018, center=(ex, 1.70, 0.30))
     b9.add_box("plaque_battered_hoist", (0.64, 0.40, 0.045), center=(0.26, 0.92, 0.16))
-    # Seamount-Watch nickel-bronze tsunami warning gong suspended on +x = +0.72, z = -0.16
+    # Seamount-Watch nickel-bronze tsunami warning gong suspended on +x = +0.66, z = -0.16
     b9.add_box("et_timber", (0.14, 1.86, 0.16), center=(1.14, 1.11, -0.16))
     b9.add_box("et_timber", (0.94, 0.12, 0.18), center=(0.72, 2.08, -0.16))
+    b9.add_box("et_timber", (0.10, 0.10, 0.38), center=(0.66, 2.02, 0.01))
+    b9.add_box("bp_cupronickel", (0.08, 0.08, 0.08), center=(0.66, 1.95, 0.14))
     b9.add_cylinder("et_bronze", 0.32, 0.32, 0.055, n_seg=22, axis="z", center=(0.66, 1.48, -0.16))
     b9.add_sphere("bp_cupronickel", 0.085, center=(0.66, 1.48, -0.12), scale_xyz=(1.0, 1.0, 0.5))
 
@@ -662,22 +690,24 @@ def build_all_10_stations(mats: Dict[str, PBRMatSpec]) -> List[Tuple[str, SceneN
     pv9_sheave = MultiMatMeshBuilder("part", mats)
     _build_spoked_wheel(pv9_sheave, "bp_cupronickel", "et_iron", "bp_cupronickel", 0.34, 0.048, 0.09, n_spokes=6, axis="z")
 
-    # Twin-chain lugger cradle hook (`Pivot_BucketRope` -> `hoist_y` at (-0.40, 1.06, 0.14))
+    # Twin-chain lugger cradle hook (`Pivot_BucketRope` -> `hoist_y` at (-0.40, 1.06, 0.44))
     pv9_cradle = MultiMatMeshBuilder("part", mats)
+    pv9_cradle.add_cylinder("bp_cupronickel", 0.018, 0.018, 1.24, n_seg=8, center=(0.0, 1.02, 0.0))
     for cx_c in (-0.18, 0.18):
-        pv9_cradle.add_tube_between("bp_cupronickel", (cx_c, 0.42, 0.0), (cx_c, 0.0, 0.0), 0.018, 0.018, n_seg=8)
+        pv9_cradle.add_tube_between("bp_cupronickel", (0.0, 0.42, 0.0), (cx_c, 0.0, 0.0), 0.016, 0.016, n_seg=8)
     pv9_cradle.add_box("et_timber", (0.58, 0.10, 0.32), center=(0.0, -0.05, 0.0))
     pv9_cradle.add_torus("bp_cupronickel", 0.08, 0.020, n_maj=12, n_min=6, axis="z", offset=(0.0, -0.16, 0.0))
 
-    # Tsunami gong striker arm (`Pivot_ChimeStriker` -> `striker_z` at (1.10, 1.84, 0.12), clear in front of gong!)
+    # Tsunami gong striker arm (`Pivot_GongStriker` -> `striker_x` at (0.66, 1.94, 0.14), facing -Z gong!)
     pv9_mallet = MultiMatMeshBuilder("part", mats)
-    pv9_mallet.add_tube_between("et_timber", (0.0, 0.0, 0.0), (-0.22, -0.32, 0.0), 0.022, 0.020, n_seg=8)
-    pv9_mallet.add_sphere("bp_ochre_wood", 0.058, center=(-0.24, -0.35, 0.0))
+    pv9_mallet.add_cylinder("bp_cupronickel", 0.022, 0.022, 0.09, n_seg=8, axis="x", center=(0.0, 0.0, 0.0))
+    pv9_mallet.add_tube_between("et_timber", (0.0, 0.0, 0.0), (0.0, -0.44, 0.0), 0.022, 0.020, n_seg=8)
+    pv9_mallet.add_sphere("bp_ochre_wood", 0.055, center=(0.0, -0.46, -0.02))
 
     stations.append(("battered_port_tsunami_cliff_hoist_rig", SceneNodeSpec("battered_port_tsunami_cliff_hoist_rig", visual=b9, children=[
         SceneNodeSpec("Pivot_SheavePulley", visual=pv9_sheave, translation=(-0.40, 2.12, 0.14)),
-        SceneNodeSpec("Pivot_BucketRope", visual=pv9_cradle, translation=(-0.40, 1.06, 0.14)),
-        SceneNodeSpec("Pivot_ChimeStriker", visual=pv9_mallet, translation=(1.10, 1.84, 0.12)),
+        SceneNodeSpec("Pivot_BucketRope", visual=pv9_cradle, translation=(-0.40, 1.06, 0.44)),
+        SceneNodeSpec("Pivot_GongStriker", visual=pv9_mallet, translation=(0.66, 1.94, 0.14)),
         SceneNodeSpec("Anchor_Operator_0", translation=(-0.36, 0.0, 1.34)),
         SceneNodeSpec("Anchor_Player", translation=(0.64, 0.0, 1.30)),
         SceneNodeSpec("battered_tsunami_hoist-convcolonly", collider=build_convex_box_collider((2.68, 2.66, 1.88), y0=0.0)),
@@ -690,6 +720,7 @@ def build_all_10_stations(mats: Dict[str, PBRMatSpec]) -> List[Tuple[str, SceneN
     b10 = MultiMatMeshBuilder("part", mats)
     b10.add_cylinder("yw_titanium", 1.34, 1.26, 0.20, n_seg=8, smooth=False, center=(0.0, 0.10, 0.0))
     b10.add_cylinder("et_iron", 0.86, 0.78, 0.34, n_seg=8, smooth=False, center=(0.16, 0.37, -0.08))
+    b10.add_cylinder("yw_titanium", 0.065, 0.065, 0.16, n_seg=12, center=(0.16, 0.60, -0.08))
     # Rear 4-arm laminated copper-brass neural-busbar arch rising behind the rotary cradle (z = -0.78)
     b10.add_box("yw_titanium", (1.28, 2.24, 0.24), center=(0.16, 1.32, -0.82))
     for arm_i, (ax, ay) in enumerate([(-0.48, 1.92), (0.80, 1.92), (-0.56, 1.42), (0.88, 1.42)]):
@@ -701,13 +732,15 @@ def build_all_10_stations(mats: Dict[str, PBRMatSpec]) -> List[Tuple[str, SceneN
         b10.add_sphere("et_cyan_glow", 0.048, center=(ax, ay, -0.15))
     # Front-left communion telemetry console (`x = -0.78, z = +0.44`) + Yusar `CROOKSAY LONGLIVE` plaque
     b10.add_box("et_iron", (0.64, 0.86, 0.48), center=(-0.78, 0.63, 0.44))
+    b10.add_box("yw_titanium", (0.14, 0.28, 0.14), center=(-0.78, 1.18, 0.50))
+    b10.add_cylinder("yw_copper", 0.034, 0.034, 0.20, n_seg=10, axis="z", center=(-0.78, 1.26, 0.65))
     b10.add_box("plaque_wheel_phylactery", (0.54, 0.36, 0.042), center=(-0.78, 0.64, 0.70))
 
     # Rotary 3-bay cryo-biogel phylactery & porcelain-chassis carousel (`Pivot_WheelShaft` -> `spin_y` at (0.16, 1.28, -0.08))
     pv10_carousel = MultiMatMeshBuilder("part", mats)
-    pv10_carousel.add_cylinder("yw_titanium", 0.12, 0.12, 1.24, n_seg=14, center=(0.0, 0.0, 0.0))
+    pv10_carousel.add_cylinder("yw_titanium", 0.075, 0.075, 1.28, n_seg=14, center=(0.0, 0.0, 0.0))
     for sy in (-0.54, 0.54):
-        pv10_carousel.add_annulus("yw_copper", 0.12, 0.42, sy - 0.03, sy + 0.03, n_seg=18, axis="y")
+        pv10_carousel.add_annulus("yw_copper", 0.075, 0.42, sy - 0.03, sy + 0.03, n_seg=18, axis="y")
     for k in range(3):
         a = k * TAU / 3.0
         px, pz = math.cos(a) * 0.30, math.sin(a) * 0.30
@@ -721,13 +754,13 @@ def build_all_10_stations(mats: Dict[str, PBRMatSpec]) -> List[Tuple[str, SceneN
                 (0.0, -0.36), (0.09, -0.36), (0.13, -0.08), (0.14, 0.22), (0.07, 0.38), (0.0, 0.38)
             ], n_seg=14, offset=(px, 0.0, pz))
 
-    # Front phase-sync vernier wheel on communion console (`Pivot_Vernier` -> `spin_z` at (-0.78, 1.26, 0.62))
+    # Front phase-sync vernier wheel on communion console (`Pivot_Vernier` -> `spin_z` at (-0.78, 1.26, 0.74))
     pv10_sync = MultiMatMeshBuilder("part", mats)
     _build_spoked_wheel(pv10_sync, "yw_copper", "yw_titanium", "et_cyan_glow", 0.22, 0.032, 0.045, n_spokes=8, axis="z")
 
     stations.append(("wheel_cyberlich_phylactery_cradle_rig", SceneNodeSpec("wheel_cyberlich_phylactery_cradle_rig", visual=b10, children=[
         SceneNodeSpec("Pivot_WheelShaft", visual=pv10_carousel, translation=(0.16, 1.28, -0.08)),
-        SceneNodeSpec("Pivot_Vernier", visual=pv10_sync, translation=(-0.78, 1.26, 0.62)),
+        SceneNodeSpec("Pivot_Vernier", visual=pv10_sync, translation=(-0.78, 1.26, 0.74)),
         SceneNodeSpec("Socket_CyanGlow", translation=(0.16, 1.48, 0.28)),
         SceneNodeSpec("Anchor_Operator_0", translation=(-0.72, 0.0, 1.32)),
         SceneNodeSpec("Anchor_Player", translation=(0.24, 0.0, 1.38)),
@@ -735,134 +768,6 @@ def build_all_10_stations(mats: Dict[str, PBRMatSpec]) -> List[Tuple[str, SceneN
     ])))
 
     return stations
-
-
-# ==============================================================================
-# 4. AUTOMATED 16-PHASE KINEMATIC SELF-CLIPPING AUDITOR (MATCHES hero_station_rig.gd)
-# ==============================================================================
-
-def _classify_mode_py(nm: str) -> str:
-    low = nm.lower()
-    if low.startswith("pivot_stamp_"):
-        return "cam_stamp"
-    if low == "pivot_platenblock":
-        return "platen_drop_y"
-    if "pullbar" in low or "capstanbar" in low:
-        return "press_bar_y"
-    if "wheelshaft" in low or "drawbarsweep" in low or "crowngear" in low:
-        return "spin_y"
-    if ("vernier" in low or "escapementwheel" in low or "waterwheel" in low or "maindrum" in low
-            or "sheavepulley" in low or "windlasscrank" in low or "bleedvalve" in low):
-        return "spin_z"
-    if "spindle" in low:
-        return "screw_press_y"
-    if "camshaft" in low or "flywheel" in low:
-        return "spin_x"
-    if "chimestriker" in low:
-        return "striker_z"
-    if "bellyoke" in low:
-        return "bell_yoke_x"
-    if "beamtilt" in low or "balancebeam" in low:
-        return "lever_osc_z"
-    if "pressurebell" in low:
-        return "hoist_up_y"
-    if "basaltslab" in low:
-        return "hoist_down_y"
-    if "bosunchair" in low or "bucketrope" in low or "counterweightblock" in low:
-        return "hoist_y"
-    if "draftshutter" in low:
-        return "door_flap_out_x"
-    if "counterweightslide" in low:
-        return "slide_x"
-    return "lever_osc_x"
-
-
-def _gather_builder_pts(mb: MultiMatMeshBuilder) -> np.ndarray:
-    return np.vstack([np.vstack(v) for v in mb._pos.values()])
-
-
-def audit_station_16_phases(sid: str, root: SceneNodeSpec) -> float:
-    assert root.visual is not None
-    static_pts = _gather_builder_pts(root.visual)
-    assert abs(float(static_pts[:, 1].min())) <= 1e-4, f"{sid}: static min_y={static_pts[:, 1].min():.5f} != 0"
-
-    pivots = []
-    for ch in root.children:
-        if ch.name.startswith("Pivot_") and ch.visual is not None:
-            idx = int(ch.name.split("_")[-1]) if ch.name.startswith("Pivot_Stamp_") else len(pivots)
-            pivots.append((ch.name, _classify_mode_py(ch.name), idx, np.asarray(ch.translation, np.float32), _gather_builder_pts(ch.visual)))
-
-    assert len(pivots) >= 2, f"{sid}: expected >= 2 animated Pivot_* nodes, got {len(pivots)}"
-
-    def _sub(pts: np.ndarray, cap: int = 450) -> np.ndarray:
-        if len(pts) <= cap:
-            return pts
-        step = max(1, len(pts) // cap)
-        return pts[::step]
-
-    st_sub = _sub(static_pts, 650)
-    worst_clr = 999.0
-
-    for step_i in range(16):
-        clock_sec = (step_i / 16.0) * TAU
-        world_sets = []
-        for nm, mode, idx, bpos, lpts in pivots:
-            ph = clock_sec * 2.2 + float(idx) * 0.65
-            rmat = np.eye(3, dtype=np.float32)
-            pos = bpos.copy()
-            if mode == "spin_y":
-                rmat = rot_y(clock_sec * 1.35)
-            elif mode == "spin_z":
-                rmat = rot_z(clock_sec * 1.65)
-            elif mode == "spin_x":
-                rmat = rot_x(clock_sec * 1.85)
-            elif mode == "cam_stamp":
-                pos[1] += max(0.0, math.sin(clock_sec * 2.8 + idx * math.pi * 0.5)) * 0.16
-            elif mode == "platen_drop_y":
-                pos[1] -= (0.5 - 0.5 * math.cos(clock_sec * 2.4)) * 0.08
-            elif mode == "press_bar_y":
-                rmat = rot_y(math.sin(clock_sec * 2.4) * 0.48)
-            elif mode == "screw_press_y":
-                cyc = math.sin(clock_sec * 2.4)
-                rmat = rot_y(cyc * 1.6)
-                pos[1] -= max(0.0, cyc) * 0.07
-            elif mode == "striker_z":
-                rmat = rot_z(-(max(0.0, math.sin(clock_sec * 1.35)) ** 8) * 0.18)
-            elif mode == "bell_yoke_x":
-                rmat = rot_x(math.sin(clock_sec * 2.6) * 0.14)
-            elif mode == "hoist_up_y":
-                pos[1] += (0.5 - 0.5 * math.cos(clock_sec * 1.4)) * 0.04
-            elif mode == "hoist_down_y":
-                pos[1] -= (0.5 - 0.5 * math.cos(clock_sec * 1.4)) * 0.16
-            elif mode == "hoist_y":
-                pos[1] += math.sin(clock_sec * 1.4 + idx * 0.5) * 0.14
-            elif mode == "door_flap_out_x":
-                rmat = rot_x(-(0.5 - 0.5 * math.cos(ph)) * 0.06)
-            elif mode == "slide_x":
-                pos[0] += math.sin(ph * 1.1) * 0.10
-            elif mode == "lever_osc_z":
-                rmat = rot_z(math.sin(ph) * 0.14)
-            else:
-                rmat = rot_x(math.sin(ph) * 0.20)
-
-            wpts = (lpts @ rmat.T) + pos
-            assert float(wpts[:, 1].min()) >= 0.02, f"{sid}/{nm}: dips near/below ground ({wpts[:, 1].min():.3f} m)"
-            wsub = _sub(wpts, 350)
-            dists_st = np.linalg.norm(wsub[:, None, :] - st_sub[None, :, :], axis=-1)
-            clr_st = float(dists_st.min())
-            if clr_st < 0.030:
-                raise AssertionError(f"{sid}: {nm} clips static frame at phase {step_i} (min_dist={clr_st:.4f} m < 0.030 m)")
-            worst_clr = min(worst_clr, clr_st)
-            world_sets.append((nm, wsub))
-
-        for i in range(len(world_sets)):
-            for j in range(i + 1, len(world_sets)):
-                d_ij = float(np.linalg.norm(world_sets[i][1][:, None, :] - world_sets[j][1][None, :, :], axis=-1).min())
-                if d_ij < 0.030:
-                    raise AssertionError(f"{sid}: {world_sets[i][0]} clips {world_sets[j][0]} at phase {step_i} ({d_ij:.4f} m)")
-                worst_clr = min(worst_clr, d_ij)
-
-    return worst_clr
 
 
 def main() -> None:
@@ -873,7 +778,7 @@ def main() -> None:
     assert len(stations) == 10
 
     for idx, (sid, root_spec) in enumerate(stations, 1):
-        min_clr = audit_station_16_phases(sid, root_spec)
+        joint_gap, min_clr = audit_station_16_phases_connected(sid, root_spec)
         out_p = OUT_DIR / f"{sid}.glb"
         tris, nbytes, stats = export_pbr_setpieces_glb(
             out_p, sid, [root_spec], mats, "build_eternian_stations.py"
@@ -884,10 +789,10 @@ def main() -> None:
         assert_glb_100pct_pbr(out_p)
         print(
             f"  [{idx:2d}/10] {sid + '.glb':<46} | {tris:5d} tris | "
-            f"{span[0]:.2f}x{span[2]:.2f}x{span[1]:.2f} m | min_y={bmin[1]:+.4f} | "
+            f"{span[0]:.2f}x{span[2]:.2f}x{span[1]:.2f} m | gap={joint_gap*100:4.1f}cm | "
             f"min_clr={min_clr * 100.0:5.1f} cm | {nbytes / 1024.0:6.1f} KB"
         )
-    print("[OK] All 10 Family B 1K-PBR Hero Stations exported & 16-phase clearance-verified cleanly!")
+    print("[OK] All 10 Family B 1K-PBR Hero Stations exported & 16-phase connected-verified cleanly!")
 
 
 if __name__ == "__main__":

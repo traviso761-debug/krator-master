@@ -217,19 +217,19 @@ const OF_HOUSE_SPEC=(function(){
  S.push(['qb_monastery',50,20,'+v','the great monastery: the Hall of the Bow under the gilt crown, the Gallery of the Bow in moonglass facing the spray (sheets M1, M2, MR)',4]);
  S.push(['qb_wheel_house',36,80,'+u','the forecourt\'s wheel house',0],['qb_wheel_house',64,80,'-u','the forecourt\'s wheel house',0],['qb_chorten',50,86,'-v','the eighth chorten, before the Gate of the White Light',0]);
  S.push(['qb_guild_lodge',107,43,'-u','the Prismarch\'s Lodge: kept for the Prismarch of the Turquoise spoke on his way to Qiblai',0]);
- TR.forEach((vt,k)=>{S.push(['of_cell_range',119.4,vt-5,'-v','terrace '+(k+1)+': twelve cells, a window on the spray in each (src/89q8)',4],
+ TR.forEach((vt,k)=>{S.push(['qb_cell_range',119.4,vt-5,'-v','terrace '+(k+1)+': twelve cells, a window on the spray in each (kits/qiblai 89q3)',4],
   ['qb_chorten',157,vt-5,'-v','terrace '+(k+1)+'\'s shrine, in '+['red','orange and yellow','green and turquoise','blue and violet'][k],0]);});
  /* the house of studies (sheets H1, H2): four ranges round the debate court, the gate in the south-west one */
  S.push(['qb_gate_temple',-110,147,'-v','the Gate of the Novices (the house of studies, sheet H1)',0],
-  ['of_college_range_s',-134.5,147.25,'+v','the south-west range: the Novice-master, the reading room; the novices\' dormitory over them',4],
-  ['of_college_range_s',-85.5,147.25,'+v','the south-west range: the reading room',4],
-  ['of_college_range',-110,214.25,'-v','the north-east range: the lecture halls of the divided light and the Decree, the dormitory over them',4],
-  ['of_college_range_m',-142.5,180,'+u','the north-west range: the novices\' refectory and kitchen, the dormitory over them',4],
-  ['of_college_range_m',-77.5,180,'-u','the south-east range: the college\'s colour library and scriptorium, the masters\' cells over them',4],
+  ['qb_college_range_s',-134.5,147.25,'+v','the south-west range: the Novice-master, the reading room; the novices\' dormitory over them',4],
+  ['qb_college_range_s',-85.5,147.25,'+v','the south-west range: the reading room',4],
+  ['qb_college_range',-110,214.25,'-v','the north-east range: the lecture halls of the divided light and the Decree, the dormitory over them',4],
+  ['qb_college_range_m',-142.5,180,'+u','the north-west range: the novices\' refectory and kitchen, the dormitory over them',4],
+  ['qb_college_range_m',-77.5,180,'-u','the south-east range: the college\'s colour library and scriptorium, the masters\' cells over them',4],
   ['qb_chorten',-110,180,'-v','the prism pillar of the debate court',0]);
  S.push(['qb_gate_temple',-273,111,'-u','the Gate of the Road, on the river road from the town',0],['qb_caravanserai',-229,168,'-v','the guest house: the pilgrims and the opal road\'s travellers, its stable court',0],
   ['qb_guild_lodge',-173,170,'-u','the infirmary',0],['qb_guild_lodge',-173,196,'-u','the apothecary',0],
-  ['of_college_range_s',-46,142,'-v','the monks\' refectory (the Song read at meals)',0],['qb_bakery',-16,142,'-v','the great kitchen',0],
+  ['qb_college_range_s',-46,142,'-v','the monks\' refectory (the Song read at meals)',0],['qb_bakery',-16,142,'-v','the great kitchen',0],
   ['xa_granary',-50,184,'-v','the granary (the town\'s rice tithe)',0],['xa_granary',-28,184,'-v','the stores',0],['qb_workshop',-6,184,'-v','the laundry and dye house',0],
   ['qb_workshop',-50,216,'-v','the Prism Workshop: the Glaziers\' lodge',0],['qb_workshop',-34,216,'-v','the glass store',0]);
  [['xa_poor_c',-140],['xa_poor_a',-121],['xa_poor_b',-100],['xa_poor_c',-81]].forEach(([k,u])=>S.push([k,u,242,'-v','a lay servant\'s house',0]));

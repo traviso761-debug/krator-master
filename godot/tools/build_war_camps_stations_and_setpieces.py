@@ -318,10 +318,10 @@ def build_all_6_stations(mats: Dict[str, PBRMatSpec]) -> List[Tuple[str, SceneNo
     st.add_cylinder("brass_trim", 0.18, 0.14, 0.08, n_seg=14, center=(-1.02, 0.18, -0.58))
     st.add_cylinder("brass_trim", 0.052, 0.044, 2.16, n_seg=12, center=(-1.02, 1.24, -0.58))
     st.add_cylinder("brass_trim", 0.068, 0.068, 0.09, n_seg=14, center=(-1.02, 2.29, -0.58))
-    st.add_cylinder("copper_kazan", 0.28, 0.26, 0.78, n_seg=16, center=(1.06, 0.53, -0.32))
-    st.add_annulus("brass_trim", 0.25, 0.30, 0.89, 0.93, n_seg=18, axis="y", offset=(1.06, 0.0, -0.32))
-    st.add_box("brass_trim", (0.10, 0.08, 0.08), (1.06, 0.93, -0.59))
-    st.add_sphere("ember_glow", 0.18, center=(1.06, 0.90, -0.32), scale_xyz=(1.0, 0.35, 1.0))
+    st.add_cylinder("copper_kazan", 0.28, 0.26, 0.78, n_seg=16, center=(1.16, 0.53, -0.32))
+    st.add_annulus("brass_trim", 0.25, 0.30, 0.89, 0.93, n_seg=18, axis="y", offset=(1.16, 0.0, -0.32))
+    st.add_box("brass_trim", (0.07, 0.22, 0.06), (1.16, 1.01, -0.03))
+    st.add_sphere("ember_glow", 0.18, center=(1.16, 0.90, -0.32), scale_xyz=(1.0, 0.35, 1.0))
 
     pv_boom = MultiMatMeshBuilder("Mesh_LampBoom", mats)
     pv_boom.add_cylinder("brass_trim", 0.064, 0.064, 0.12, n_seg=14, center=(0.0, 0.02, 0.0))
@@ -333,13 +333,14 @@ def build_all_6_stations(mats: Dict[str, PBRMatSpec]) -> List[Tuple[str, SceneNo
 
     pv_hood = MultiMatMeshBuilder("Mesh_SterilizerHood", mats)
     pv_hood.add_cylinder("iron_forged", 0.022, 0.022, 0.12, n_seg=8, axis="x", center=(0.0, 0.0, 0.0))
-    pv_hood.add_cylinder("brass_trim", 0.28, 0.12, 0.16, n_seg=18, center=(0.0, 0.08, 0.27))
-    pv_hood.add_torus("brass_trim", 0.05, 0.014, n_maj=12, n_min=6, axis="x", offset=(0.0, 0.18, 0.27))
+    pv_hood.add_tube_between("brass_trim", (0.0, 0.0, 0.0), (0.0, 0.035, -0.07), 0.018, 0.018, n_seg=6)
+    pv_hood.add_cylinder("brass_trim", 0.27, 0.12, 0.16, n_seg=18, center=(0.0, 0.095, -0.29))
+    pv_hood.add_torus("brass_trim", 0.05, 0.014, n_maj=12, n_min=6, axis="x", offset=(0.0, 0.195, -0.29))
 
     out.append((sid, SceneNodeSpec(
         name=sid, visual=st, children=[
             SceneNodeSpec(name="Pivot_TurretYaw", translation=(-1.02, 2.32, -0.58), visual=pv_boom),
-            SceneNodeSpec(name="Pivot_DraftShutter", translation=(1.06, 0.93, -0.59), visual=pv_hood),
+            SceneNodeSpec(name="Pivot_DraftShutter", translation=(1.16, 1.11, -0.04), visual=pv_hood),
             SceneNodeSpec(name="Socket_Uplight", translation=(-0.16, 2.02, -0.16)),
         ] + _op_children(sid, (0.0, 0.0, 1.38), (2.80, 2.52, 1.96))
     )))
@@ -404,7 +405,7 @@ def build_all_6_stations(mats: Dict[str, PBRMatSpec]) -> List[Tuple[str, SceneNo
     out.append((sid, SceneNodeSpec(
         name=sid, visual=st, children=[
             SceneNodeSpec(name="Pivot_BellYoke", translation=(0.0, 2.58, 0.0), visual=pv_bell),
-            SceneNodeSpec(name="Pivot_ChimeStriker", translation=(0.56, 2.46, 0.28), visual=pv_striker),
+            SceneNodeSpec(name="Pivot_GongStriker", translation=(0.56, 2.46, 0.28), visual=pv_striker),
         ] + _op_children(sid, (0.0, 0.0, 1.48), (2.72, 3.02, 2.72))
     )))
 

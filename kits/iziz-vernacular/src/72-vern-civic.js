@@ -434,6 +434,26 @@ function buildVernFactorHouse(G,o){reseed(7571+(o.v|0));
   vnLamp(px2-1.6,Y0+3.05,FZ,0);vnLamp(px2+1.6,Y0+3.05,FZ,0);
   vnBannerPole(BX+W/2-.3,Y0,FZ+1.4,0,6.2,or);}}
 
+// ---------------------------------------------------------------- hamlet village shrine (folded from extra/75-vern-hamlet-extra.js)
+function buildVernHamletShrine(G,o){reseed(8211+(o.v|0));const st=vC(vPick(VPAL.stone)),stD=vC(vPick(VPAL.stoneDark)),wood=vC(vPick(VPAL.woodMid)),trim=vC(vPick(VPAL.trim)),
+  pl=vC(0xf1ece0),cu=vC(0xffffff),or=vC(vPick(VPAL.orange)),iron=vC(0x2e2a26),gold=vC(0xc9a24a);
+ const W=5.4,D=6.6,P0=.35,P1=.35,PY=P0+P1,H=3.1,FZ=D/2;
+ vnReg('Village shrine',0,0,5.2,8,{type:['religious','civic']});
+ vB('vStone',0,0,0,W+2.2,P0,D+2.4,0,stD);vB('vStone',0,P0,0,W+1.1,P1,D+1.2,0,st);
+ vnStairs(0,0,FZ+1.25,0,2.2,PY,3,'vStone',stD);
+ vB('vPlaster',0,PY,0,W,H,D,0,pl);const top=vnCornice('vStone',0,PY+H,0,W,D,0,or,2);
+ vnPyrRoof('vPyrCu',0,top,0,W,D,2.4,0,cu,.35);vPst('vFinial',0,top+2.3,0,.12,1.3,gold);vBall('vFinial',0,top+3.7,0,.26,gold);
+ for(const s of[-1,1])vB('vStone',s*(W/2+.08),PY,0,.32,H,D+.1,0,st);
+ vnDoor(-.9,PY,FZ,0,1.2,2.3,'vWood',wood,trim,false);
+ vB('vStone',1.35,PY+.9,FZ+.12,1.1,1.3,.3,0,stD);vB('vPlaster',1.35,PY+1.0,FZ+.2,.8,.95,.12,0,IZ_ROOMC);vBall('vFinial',1.35,PY+1.12,FZ+.24,.12,gold);
+ vnLamp(1.35,PY+2.35,FZ+.14,0);vB('vStone',-.2,PY+2.6,FZ+.06,3.2,.28,.12,0,or);
+ for(const s of[-1,1])vnWin(s*(W/2),PY+1.6,-.4,s*Math.PI/2,.7,1.0,'lit','vStone',st,false);
+ for(const s of[-1,1])vnLampPost(s*2.1,0,FZ+2.4,2.6);
+ {const bx=-W/2-1.7,bz=1.2;for(const s of[-1,1])vPst('vPost',bx+s*.7,0,bz,.08,2.6,wood);vB('vWood',bx,2.6,bz,1.7,.16,.22,0,wood);
+  vBall('vFinial',bx,2.15,bz,.32,vC(0x8a6a2a),1.3);vB('vIron',bx,2.4,bz,.05,.25,.05,0,iron);}
+ vB('vStone',W/2+1.4,0,1.2,.45,.42,1.8,0,stD);vB('vWood',W/2+1.4,.42,1.2,.55,.07,1.9,0,wood);
+ vnPlanter(-1.9,PY,-FZ-.7,1.2,.6,0,stD);vnPlanter(1.9,PY,-FZ-.7,1.2,.6,0,stD);}
+
 VERN.def({key:'vern_school',name:'School',family:'civic',tags:VTAG_CIV,w:34,d:30,h:15,build:buildVernSchool});
 VERN.def({key:'vern_hospital',name:'Hospital',family:'civic',tags:VTAG_CIV,w:38,d:28,h:16,build:buildVernHospital});
 VERN.def({key:'vern_barracks',name:'Barracks and drill yard',family:'civic',tags:{type:['civic','military'],wealth:'civic',lit:true},w:48,d:38,h:14,build:buildVernBarracks});
@@ -441,4 +461,5 @@ VERN.def({key:'vern_alchemist',name:'Alchemist\'s compound',family:'civic',tags:
 VERN.def({key:'vern_merchant_tower',name:'Merchant wind-catcher tower',family:'civic',tags:{type:['civic','single-family dwelling'],wealth:'rich',lit:true,role:'merchant-tower',job:'trading'},w:12,d:12,h:27,build:buildVernMerchantTower});
 VERN.def({key:'vern_shrine',name:'Domed shrine',family:'civic',tags:{type:['religious','civic'],wealth:'civic',lit:true,role:'shrine',job:'worship'},w:16,d:20,h:18,build:buildVernTownShrine});
 VERN.def({key:'vern_shrine_small',name:'Village domed shrine',family:'civic',tags:{type:['religious','civic'],wealth:'civic',lit:true,role:'shrine',job:'worship'},w:9,d:12,h:10,build:buildVernShrineSmall});
+if(!VERN.defs.vern_shrine)VERN.def({key:'vern_shrine',name:'Village shrine',family:'civic',tags:{type:['religious','civic'],wealth:'civic',lit:true},w:9,d:12,h:8,build:buildVernHamletShrine});
 VERN.def({key:'vern_factor_house',name:'Factor\'s house and weigh porch',family:'civic',tags:{type:['civic','single-family dwelling','market/shop'],wealth:'rich',lit:true,role:'factor',job:'trading'},w:20,d:16,h:13,build:buildVernFactorHouse});

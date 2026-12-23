@@ -1,167 +1,812 @@
 {
  "what": "Each kit piece's ceiling of triangles and materials, by class, and every piece allowed past its class (tools/check_piece_budgets.py, ASSET-PACK-QUALITY-PLAN.md idea 10). An entry needs a why and a raised date; a raise needs a new why.",
  "classes": {
-  "prop": {"tris": 8000, "materials": 8, "why": "a prop is set by the dozen in a street: a cart, a node, a crate stack"},
-  "furniture": {"tris": 6000, "materials": 8, "why": "furniture fills rooms by the score"},
-  "module": {"tris": 25000, "materials": 24, "why": "a modular house's slot entry, repeated along every street"},
-  "works": {"tris": 60000, "materials": 32, "why": "walls, bridges, roads and other works, placed as often as houses"},
-  "building": {"tris": 60000, "materials": 32, "why": "an ordinary building, instanced through a town"},
-  "landmark": {"tris": 250000, "materials": 64, "why": "one or two to a town, seen from far off"}
+  "prop": {
+   "tris": 8000,
+   "materials": 8,
+   "why": "a prop is set by the dozen in a street: a cart, a node, a crate stack"
+  },
+  "furniture": {
+   "tris": 6000,
+   "materials": 8,
+   "why": "furniture fills rooms by the score"
+  },
+  "module": {
+   "tris": 25000,
+   "materials": 24,
+   "why": "a modular house's slot entry, repeated along every street"
+  },
+  "works": {
+   "tris": 60000,
+   "materials": 32,
+   "why": "walls, bridges, roads and other works, placed as often as houses"
+  },
+  "building": {
+   "tris": 60000,
+   "materials": 32,
+   "why": "an ordinary building, instanced through a town"
+  },
+  "landmark": {
+   "tris": 250000,
+   "materials": 64,
+   "why": "one or two to a town, seen from far off"
+  }
  },
  "pieces": {
-  "cascade/cascade_intact": {"tris": 72968, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "cascade/cascade_republican": {"tris": 91595, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "cascade/cascade_ruined": {"tris": 67707, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "dalab/dalab_halls": {"tris": 66933, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "dalab/dalab_high_mound": {"tris": 96062, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "dasri/ds_jabal_caravanserai": {"tris": 103315, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "dasri/ds_jabal_house_rich": {"tris": 70968, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "dasri/ds_jabal_mansion_stepped": {"tris": 76283, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "dasri/ds_jabal_rock_palace": {"tris": 106087, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "dasri/ds_mod_caravan_mix": {"tris": 72774, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "dasri/ds_mod_jabal_rich": {"tris": 83476, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "desert-nomads/tent-roll-sheikh": {"tris": 9106, "why": "over its class (prop) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "dilihan-frontier/dil_fr_boatmurder": {"tris": 199051, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "dilihan-landmarks/dl_gov_palace": {"tris": 86027, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "dust-devils/ddv-hq-summer": {"tris": 99243, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "dust-devils/ddv-hq-winter": {"tris": 90471, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "eternian/et_ancestor_gallery": {"tris": 89289, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "eternian/et_canal_street": {"tris": 76156, "why": "over its class (works) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "eternian/et_fort": {"tris": 87231, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "eternian/et_sample_heads": {"tris": 69128, "why": "over its class (works) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "flashing-eye/qb_fe_lip_range": {"tris": 106866, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "flashing-eye/qb_fe_temple": {"tris": 112786, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "hayrant/hy_ancestor_barrow": {"materials": 39, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "hayrant/hy_censorate_warden": {"materials": 41, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "hayrant/hy_clan_lord_compound": {"materials": 44, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "hayrant/hy_grand_cyber_totem": {"tris": 60416, "materials": 33, "why": "over its class (works) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "hayrant/hy_head_totem_court": {"tris": 62898, "materials": 38, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "hayrant/hy_kuran_legation": {"materials": 44, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "hayrant/hy_prefect_seat": {"tris": 62433, "materials": 45, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "hayrant/hy_tube_relay": {"materials": 36, "why": "over its class (works) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "hayrant/hy_veilpass_picket": {"materials": 35, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "highlands-republican/hl_rep_fortress": {"tris": 204533, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "highlands-republican/hl_rep_inn": {"tris": 72685, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "highlands-republican/hl_rep_inn_reclaimed": {"tris": 72999, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "hueru-kuran/hk_kanopi_shrine": {"materials": 34, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "hullfall/hlf-wall": {"tris": 73220, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "hykkousoi/hyk_barracks": {"tris": 60471, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "hykkousoi/hyk_caravanserai": {"tris": 112773, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "hykkousoi/hyk_library": {"tris": 79760, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "hykkousoi/hyk_wet_cells": {"tris": 121779, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "islanders/ip-hall": {"tris": 94020, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "islanders/ip-palace": {"tris": 459646, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "islanders/iw-hall": {"tris": 81401, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "islanders/kr-cove": {"tris": 124955, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "islanders/node-copper-high": {"tris": 12576, "why": "over its class (prop) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "islanders/node-gold-high": {"tris": 8096, "why": "over its class (prop) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "islanders/node-turquoise-high": {"tris": 9136, "why": "over its class (prop) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "islanders/node-zinc-high": {"tris": 8816, "why": "over its class (prop) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "iziz-capital/anc_salvagers_guild": {"tris": 94772, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "iziz-capital/iz_alt_bole": {"tris": 66316, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "iziz-capital/iz_alt_flat": {"tris": 176978, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "iziz-capital/iz_apts_c2": {"tris": 95688, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "iziz-capital/iz_campus": {"tris": 71108, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "iziz-capital/iz_hotel": {"tris": 109554, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "iziz-capital/iz_sky_b": {"tris": 240868, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "iziz-capital/iz_sky_c": {"tris": 185766, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "iziz-capital/iz_sky_d": {"tris": 64740, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "iziz-capital/iz_sky_e": {"tris": 65676, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "iziz-capital/iz_sky_f": {"tris": 73600, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "jimjam/jj_amphitheater": {"tris": 152668, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "jimjam/jj_caravanserai": {"tris": 203460, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "jimjam/jj_fortress": {"tris": 85846, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "jimjam/jj_house_rich_a": {"tris": 69774, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "jimjam/jj_house_rich_c": {"tris": 74318, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "jimjam/jj_inn": {"tris": 142984, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "jimjam/jj_library": {"tris": 65996, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "jimjam/jj_palace": {"tris": 371328, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "jimjam/jj_palace_plaza": {"tris": 100212, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "jimjam/jj_temple_sun": {"tris": 237400, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "kimr/km-mod-bench": {"tris": 67236, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "kimr/km-mod-greidhaws": {"tris": 114772, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "kimr/km-mod-haws": {"tris": 101382, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "lizardmen/lz-barge": {"materials": 11, "why": "over its class (prop) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "longsong/longsong_monastery": {"tris": 581034, "why": "over its class (landmark) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "longsong/ls_ward_rows": {"tris": 98732, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "longsong/ls_white_palace": {"tris": 91282, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "marr/mar_aduana": {"tris": 65832, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "marr/mar_governor_palace": {"tris": 151299, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "marr/mar_navigators_guild": {"tris": 92696, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "marr/mar_palacio_baroque": {"tris": 63952, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "mavs-refuge/br_port_mavs_council": {"tris": 64960, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "noahs-regret/nr-arcology": {"tris": 841408, "why": "over its class (works) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "port/ddDock": {"tris": 63440, "why": "over its class (works) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "port/hbFish": {"tris": 77728, "why": "over its class (works) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "port/hbMarina": {"tris": 99762, "why": "over its class (works) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "port/slBerth": {"tris": 65931, "why": "over its class (works) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "post-apoc/arena": {"tris": 64732, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "post-apoc/compound": {"tris": 93648, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "post-apoc/farm": {"tris": 68248, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "pylon-ancients/anc_monolith": {"tris": 359012, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "qiblai/qb_hall_decree": {"tris": 70829, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "qiblai/qb_monastery": {"tris": 141082, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "qiblai/qb_monastery_half": {"tris": 89618, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "qiblai/qb_temple": {"tris": 148706, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "qiblai/qb_temple_mountain": {"tris": 285422, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "reedlake/rl_village": {"tris": 178863, "materials": 37, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "screamers/anc_dalab_domes": {"tris": 582251, "why": "over its class (landmark) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "screamers/anc_hexahedron": {"tris": 684507, "why": "over its class (landmark) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "screamers/anc_sky_g": {"tris": 80140, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "screamers/anc_sky_h": {"tris": 97752, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "scyvoi/cart-ger": {"tris": 10993, "why": "over its class (prop) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "shumari/sm_hall_of_blades": {"tris": 68496, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "talia/tal_bath": {"tris": 79898, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "talia/tal_bourse": {"tris": 100894, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "talia/tal_caravanserai": {"tris": 108838, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "talia/tal_customs_house": {"tris": 74303, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "talia/tal_governor_palace": {"tris": 275401, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "talia/tal_jharokha_house": {"tris": 85478, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "talia/tal_mod_rich": {"tris": 107007, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "talia/tal_palazzo": {"tris": 83368, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "talia/tal_peristyle_villa": {"tris": 64435, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "talia/tal_temple": {"tris": 114566, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "talia/tal_theatre": {"tris": 64034, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "talia/tal_uni_cloister": {"tris": 229568, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "talia/tal_uni_college": {"tris": 85921, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "talia/tal_uni_hall": {"tris": 97274, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "talia/tal_uni_hospital": {"tris": 77685, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "talia/tal_uni_senate": {"tris": 92306, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "tempest/xa_tempest_inner": {"tris": 67100, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "tempest/xa_tempest_outer": {"tris": 276318, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "tents/tn-camp-band": {"tris": 100330, "why": "over its class (works) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "tungang/fg-bc-greathouse": {"tris": 303796, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "tungang/fg-wc-greathouse": {"tris": 359755, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "viridian/qb_vt_physic": {"tris": 586560, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "voth/voth_city_canton_ancestry": {"tris": 89744, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "voth/voth_city_canton_palace": {"tris": 285440, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "voth/voth_city_palace_architecture": {"tris": 274156, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "xanadu-bandits/xa_xb_hq": {"tris": 66914, "materials": 33, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "xanadu-citadel/xa_cit_chancellor": {"tris": 87884, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "xanadu-citadel/xa_cit_envoys": {"tris": 83273, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "xanadu-citadel/xa_cit_mines": {"tris": 92183, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "xanadu-citadel/xa_cit_palace": {"tris": 285923, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "xanadu-citadel/xa_cit_temple": {"tris": 108988, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "xanadu-citadel/xa_cit_treasurer": {"tris": 95489, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "xanadu-citadel/xa_cit_vizier": {"tris": 103031, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "xanadu-citadel/xa_fort_march": {"tris": 165290, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "xanadu-temples/xa_temple_grand_hall": {"tris": 92468, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "xanadu/xa_grand_temple": {"tris": 79516, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "xanadu/xa_grand_temple_gold": {"tris": 77668, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "xanadu/xa_guild_spicer": {"tris": 69767, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "xanadu/xa_pleasure_dome": {"tris": 175957, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "yeti/yt_winter_street": {"tris": 174552, "why": "over its class (works) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "ys-landmarks/hyk_amphitriton": {"tris": 172741, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "ys-landmarks/hyk_arena": {"tris": 77413, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "ys-landmarks/hyk_citadel": {"tris": 107562, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "ys-landmarks/hyk_temple_tides": {"tris": 102965, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "ys-landmarks/hyk_temple_winds": {"tris": 134793, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "ys-ruins/altAttraction_cut_low": {"tris": 148522, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "ys-ruins/ruinHotel": {"tris": 86746, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "ys-ruins/skyA_ruin_full": {"tris": 86130, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "ys-ruins/skyB_cut_low": {"tris": 64138, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "ys-ruins/skyB_cut_mid": {"tris": 107366, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "ys-ruins/skyH_pharos": {"tris": 101657, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"},
-  "ys-ruins/skyK_cut_mid": {"tris": 101036, "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here", "raised": "2026-12-16"}
+  "cascade/cascade_intact": {
+   "tris": 72968,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "cascade/cascade_republican": {
+   "tris": 91595,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "cascade/cascade_ruined": {
+   "tris": 67707,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "dalab/dalab_halls": {
+   "tris": 66933,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "dalab/dalab_high_mound": {
+   "tris": 96062,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "dasri/ds_jabal_caravanserai": {
+   "tris": 103315,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "dasri/ds_jabal_house_rich": {
+   "tris": 70968,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "dasri/ds_jabal_mansion_stepped": {
+   "tris": 76283,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "dasri/ds_jabal_rock_palace": {
+   "tris": 106087,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "dasri/ds_mod_caravan_mix": {
+   "tris": 72774,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "dasri/ds_mod_jabal_rich": {
+   "tris": 83476,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "desert-nomads/tent-roll-sheikh": {
+   "tris": 9106,
+   "why": "over its class (prop) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "dilihan-frontier/dil_fr_boatmurder": {
+   "tris": 199051,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "dilihan-landmarks/dl_gov_palace": {
+   "tris": 86027,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "dust-devils/ddv-hq-summer": {
+   "tris": 99243,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "dust-devils/ddv-hq-winter": {
+   "tris": 90471,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "eternian/et_ancestor_gallery": {
+   "tris": 89289,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "eternian/et_canal_street": {
+   "tris": 76156,
+   "why": "over its class (works) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "eternian/et_fort": {
+   "tris": 87231,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "eternian/et_sample_heads": {
+   "tris": 69128,
+   "why": "over its class (works) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "flashing-eye/qb_fe_lip_range": {
+   "tris": 106866,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "flashing-eye/qb_fe_temple": {
+   "tris": 112786,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "hayrant/hy_ancestor_barrow": {
+   "materials": 39,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "hayrant/hy_censorate_warden": {
+   "materials": 41,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "hayrant/hy_clan_lord_compound": {
+   "materials": 44,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "hayrant/hy_grand_cyber_totem": {
+   "tris": 60416,
+   "materials": 33,
+   "why": "over its class (works) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "hayrant/hy_head_totem_court": {
+   "tris": 62898,
+   "materials": 38,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "hayrant/hy_kuran_legation": {
+   "materials": 44,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "hayrant/hy_prefect_seat": {
+   "tris": 62433,
+   "materials": 45,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "hayrant/hy_tube_relay": {
+   "materials": 36,
+   "why": "over its class (works) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "hayrant/hy_veilpass_picket": {
+   "materials": 35,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "highlands-republican/hl_rep_fortress": {
+   "tris": 204533,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "highlands-republican/hl_rep_inn": {
+   "tris": 72685,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "highlands-republican/hl_rep_inn_reclaimed": {
+   "tris": 72999,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "hueru-kuran/hk_kanopi_shrine": {
+   "materials": 34,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "hullfall/hlf-wall": {
+   "tris": 73220,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "hykkousoi/hyk_barracks": {
+   "tris": 60471,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "hykkousoi/hyk_caravanserai": {
+   "tris": 112773,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "hykkousoi/hyk_library": {
+   "tris": 79760,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "hykkousoi/hyk_wet_cells": {
+   "tris": 121779,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "islanders/ip-hall": {
+   "tris": 94020,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "islanders/ip-palace": {
+   "tris": 459646,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "islanders/iw-hall": {
+   "tris": 81401,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "islanders/kr-cove": {
+   "tris": 124955,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "islanders/node-copper-high": {
+   "tris": 12576,
+   "why": "over its class (prop) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "islanders/node-gold-high": {
+   "tris": 8096,
+   "why": "over its class (prop) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "islanders/node-turquoise-high": {
+   "tris": 9136,
+   "why": "over its class (prop) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "islanders/node-zinc-high": {
+   "tris": 8816,
+   "why": "over its class (prop) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "iziz-capital/anc_salvagers_guild": {
+   "tris": 94772,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "iziz-capital/iz_alt_bole": {
+   "tris": 66316,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "iziz-capital/iz_alt_flat": {
+   "tris": 176978,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "iziz-capital/iz_apts_c2": {
+   "tris": 95688,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "iziz-capital/iz_campus": {
+   "tris": 71108,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "iziz-capital/iz_hotel": {
+   "tris": 109554,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "iziz-capital/iz_sky_b": {
+   "tris": 240868,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "iziz-capital/iz_sky_c": {
+   "tris": 185766,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "iziz-capital/iz_sky_d": {
+   "tris": 64740,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "iziz-capital/iz_sky_e": {
+   "tris": 65676,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "iziz-capital/iz_sky_f": {
+   "tris": 73600,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "jimjam/jj_amphitheater": {
+   "tris": 152668,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "jimjam/jj_caravanserai": {
+   "tris": 203460,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "jimjam/jj_fortress": {
+   "tris": 85846,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "jimjam/jj_house_rich_a": {
+   "tris": 69774,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "jimjam/jj_house_rich_c": {
+   "tris": 74318,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "jimjam/jj_inn": {
+   "tris": 142984,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "jimjam/jj_library": {
+   "tris": 65996,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "jimjam/jj_palace": {
+   "tris": 371328,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "jimjam/jj_palace_plaza": {
+   "tris": 100212,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "jimjam/jj_temple_sun": {
+   "tris": 237400,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "kimr/km-mod-bench": {
+   "tris": 67236,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "kimr/km-mod-greidhaws": {
+   "tris": 114772,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "kimr/km-mod-haws": {
+   "tris": 101382,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "lizardmen/lz-barge": {
+   "materials": 11,
+   "why": "over its class (prop) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "longsong/longsong_monastery": {
+   "tris": 581034,
+   "why": "over its class (landmark) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "longsong/ls_ward_rows": {
+   "tris": 98732,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "longsong/ls_white_palace": {
+   "tris": 91282,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "marr/mar_aduana": {
+   "tris": 65832,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "marr/mar_governor_palace": {
+   "tris": 151299,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "marr/mar_navigators_guild": {
+   "tris": 92696,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "marr/mar_palacio_baroque": {
+   "tris": 63952,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "mavs-refuge/br_port_mavs_council": {
+   "tris": 64960,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "noahs-regret/nr-arcology": {
+   "tris": 841408,
+   "why": "over its class (works) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "port/ddDock": {
+   "tris": 63440,
+   "why": "over its class (works) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "port/hbFish": {
+   "tris": 77728,
+   "why": "over its class (works) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "port/hbMarina": {
+   "tris": 99762,
+   "why": "over its class (works) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "port/slBerth": {
+   "tris": 65931,
+   "why": "over its class (works) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "post-apoc/arena": {
+   "tris": 64732,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "post-apoc/compound": {
+   "tris": 93648,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "post-apoc/farm": {
+   "tris": 68248,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "pylon-ancients/anc_monolith": {
+   "tris": 359012,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "qiblai/qb_hall_decree": {
+   "tris": 72776,
+   "why": "three-storey Prismarchy Hall of the Decree with battered hollow qStack shells, interior floors, stairs, and cut doors",
+   "raised": "2026-12-22"
+  },
+  "qiblai/qb_monastery": {
+   "tris": 143064,
+   "why": "great Qiblai monastery compound (dukhang plus three two-storey cell ranges) with hollow qStack shells, stairs, and cut doors",
+   "raised": "2026-12-22"
+  },
+  "qiblai/qb_monastery_half": {
+   "tris": 92794,
+   "why": "half-block Qiblai avenue monastery compound with hollow qStack dukhang and cell ranges, stairs, and cut doors",
+   "raised": "2026-12-22"
+  },
+  "qiblai/qb_temple": {
+   "tris": 148894,
+   "why": "stepped Rainbow Temple sanctum on three 6 m platforms with two-storey hollow qStack halls and cut doors",
+   "raised": "2026-12-22"
+  },
+  "qiblai/qb_temple_mountain": {
+   "tris": 289972,
+   "why": "stepped mountain-terrace Qiblai temple landmark with hollow qStack sanctum halls and cut doors",
+   "raised": "2026-12-22"
+  },
+  "reedlake/rl_village": {
+   "tris": 178863,
+   "materials": 37,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "screamers/anc_dalab_domes": {
+   "tris": 582251,
+   "why": "over its class (landmark) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "screamers/anc_hexahedron": {
+   "tris": 684507,
+   "why": "over its class (landmark) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "screamers/anc_sky_g": {
+   "tris": 80140,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "screamers/anc_sky_h": {
+   "tris": 97752,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "scyvoi/cart-ger": {
+   "tris": 10993,
+   "why": "over its class (prop) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "shumari/sm_hall_of_blades": {
+   "tris": 68496,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "talia/tal_bath": {
+   "tris": 79898,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "talia/tal_bourse": {
+   "tris": 100894,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "talia/tal_caravanserai": {
+   "tris": 108838,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "talia/tal_customs_house": {
+   "tris": 74303,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "talia/tal_governor_palace": {
+   "tris": 275401,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "talia/tal_jharokha_house": {
+   "tris": 85478,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "talia/tal_mod_rich": {
+   "tris": 107007,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "talia/tal_palazzo": {
+   "tris": 83368,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "talia/tal_peristyle_villa": {
+   "tris": 64435,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "talia/tal_temple": {
+   "tris": 114566,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "talia/tal_theatre": {
+   "tris": 64034,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "talia/tal_uni_cloister": {
+   "tris": 229568,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "talia/tal_uni_college": {
+   "tris": 85921,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "talia/tal_uni_hall": {
+   "tris": 97274,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "talia/tal_uni_hospital": {
+   "tris": 77685,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "talia/tal_uni_senate": {
+   "tris": 92306,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "tempest/xa_tempest_inner": {
+   "tris": 67100,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "tempest/xa_tempest_outer": {
+   "tris": 276318,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "tents/tn-camp-band": {
+   "tris": 100330,
+   "why": "over its class (works) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "tungang/fg-bc-greathouse": {
+   "tris": 303796,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "tungang/fg-wc-greathouse": {
+   "tris": 359755,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "viridian/qb_vt_physic": {
+   "tris": 586560,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "voth/voth_city_canton_ancestry": {
+   "tris": 89744,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "voth/voth_city_canton_palace": {
+   "tris": 285440,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "voth/voth_city_palace_architecture": {
+   "tris": 274156,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "xanadu-bandits/xa_xb_hq": {
+   "tris": 66914,
+   "materials": 33,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "xanadu-citadel/xa_cit_chancellor": {
+   "tris": 87884,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "xanadu-citadel/xa_cit_envoys": {
+   "tris": 83273,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "xanadu-citadel/xa_cit_mines": {
+   "tris": 92183,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "xanadu-citadel/xa_cit_palace": {
+   "tris": 285923,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "xanadu-citadel/xa_cit_temple": {
+   "tris": 108988,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "xanadu-citadel/xa_cit_treasurer": {
+   "tris": 95489,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "xanadu-citadel/xa_cit_vizier": {
+   "tris": 103031,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "xanadu-citadel/xa_fort_march": {
+   "tris": 165290,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "xanadu-temples/xa_temple_grand_hall": {
+   "tris": 92468,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "xanadu/xa_grand_temple": {
+   "tris": 79608,
+   "why": "monumental multi-tier Xanadu grand temple with hollow VAUTO sanctum shells and unlocked planned door leaves",
+   "raised": "2026-12-22"
+  },
+  "xanadu/xa_grand_temple_gold": {
+   "tris": 77810,
+   "why": "gilded monumental Xanadu grand temple variant with hollow VAUTO sanctum shells and unlocked planned door leaves",
+   "raised": "2026-12-22"
+  },
+  "xanadu/xa_guild_spicer": {
+   "tris": 69767,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "xanadu/xa_pleasure_dome": {
+   "tris": 175969,
+   "why": "imperial Xanadu Pleasure Dome palace complex with hollow VAUTO halls and unlocked planned door leaves",
+   "raised": "2026-12-22"
+  },
+  "yeti/yt_winter_street": {
+   "tris": 174552,
+   "why": "over its class (works) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "ys-landmarks/hyk_amphitriton": {
+   "tris": 172741,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "ys-landmarks/hyk_arena": {
+   "tris": 77413,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "ys-landmarks/hyk_citadel": {
+   "tris": 107562,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "ys-landmarks/hyk_temple_tides": {
+   "tris": 102965,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "ys-landmarks/hyk_temple_winds": {
+   "tris": 134793,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "ys-ruins/altAttraction_cut_low": {
+   "tris": 148522,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "ys-ruins/ruinHotel": {
+   "tris": 86746,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "ys-ruins/skyA_ruin_full": {
+   "tris": 86130,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "ys-ruins/skyB_cut_low": {
+   "tris": 64138,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "ys-ruins/skyB_cut_mid": {
+   "tris": 107366,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "ys-ruins/skyH_pharos": {
+   "tris": 101657,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  },
+  "ys-ruins/skyK_cut_mid": {
+   "tris": 101036,
+   "why": "over its class (building) at the first budget check, before budgets existed: to be cut, or a reason written here",
+   "raised": "2026-12-16"
+  }
  }
 }

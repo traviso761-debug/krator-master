@@ -118,7 +118,9 @@ static func _make_card_mat(folder: String, tf: Callable, tint: Color) -> Standar
 		at = tf.call(folder + "/albedo.jpg", "albedo")
 	if at != null:
 		m.albedo_texture = at
-	var nt: Texture2D = tf.call(folder + "/normal.png", "normal")
+	var nt: Texture2D = tf.call(folder + "/normal.jpg", "normal")
+	if nt == null:
+		nt = tf.call(folder + "/normal.png", "normal")
 	if nt != null:
 		m.normal_enabled = true
 		m.normal_texture = nt

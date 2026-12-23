@@ -284,14 +284,14 @@
       'is its own body' });
   add({ key: 'vern_guard_tower', name: 'Guard tower and barracks', wealth: CIVIC, types: ['military', 'civic'], lot: [26, 20],
     bodies: [{ id: 'tower', poly: rect(9, 9, -6.5, -1), y: 0.6, levels: [{ h: 3.55 }, { h: 3.55 }, { h: 3.55 }], wall: 0.6, roof: 'flat',
-      doors: [{ at: [-6.5, 3.5], w: 1.6 }], program: [['antechamber', 'iz_vassal_lockup'], ['barracks'], ['iz_vassal_signals']] },
+      doors: [{ at: [-6.5, 3.5], w: 1.6 }], program: [['guard', 'iz_vassal_lockup'], ['barracks'], ['iz_vassal_signals']] },
       { id: 'barracks', poly: rect(13, 7, 4.5, -1.5), y: 0.5, levels: [{ h: 3.47 }, { h: 3.0 }], wall: 0.35, roof: 'hip', pitch: pt(2.3 / 3.5),
-        doors: [{ at: [1.2, 2], w: 1.2 }, { at: [7.8, 2], w: 1.2 }], program: [['barracks', 'hall', 'kitchen'], ['barracks', 'barracks']] }],
+        doors: [{ at: [1.2, 2], w: 1.2 }, { at: [7.8, 2], w: 1.2 }], program: [['barracks', 'hall', 'kitchen'], ['barracks', 'armoury']] }],
     note: 'the three-storey tower (the guard room and armoury, a barrack floor, the officers\' room; the roof platform is open and its ' +
       'stair kiosk stands over the plan\'s stair) and the two-storey barrack block beside it' });
   add({ key: 'vern_watch_house', name: 'Watch house', wealth: CIVIC, types: ['civic', 'military'], lot: [10, 9],
     bodies: [{ id: 'post', poly: rect(6.4, 5.6, 0, -0.8), y: 0.4, levels: [{ h: 3.27 }, { h: 2.8 }], wall: 0.4, roof: 'hip', pitch: pt(2.6 / 2.8),
-      doors: [{ at: [-1.4, 2], w: 1.1 }], program: [['antechamber', 'iz_vassal_lockup'], ['barracks']] }],
+      doors: [{ at: [-1.4, 2], w: 1.1 }], program: [['guard', 'iz_vassal_lockup'], ['barracks']] }],
     note: 'the watch room and a lock-up below, the watchmen\'s bunks above' });
   add({ key: 'vern_toll_house', name: 'Toll house', wealth: CIVIC, types: ['civic', 'infrastructure'], lot: [14, 10],
     bodies: [{ id: 'house', poly: rect(7.5, 6.5, -0.3, 0), y: 0.4, levels: [{ h: 3.27 }, { h: 2.8 }], wall: 0.4, roof: 'hip', pitch: pt(2.2 / 3.25),
@@ -412,6 +412,8 @@
       doors: [{ at: [-6.5, -1.5], w: 1.0 }], program: ['store', 'store', 'store'], windows: false }],
     note: 'the dark growing house, windowless, banked with earth to the eaves; entered down the cutting on its -x end. Drawn at grade ' +
       '(the bank makes it read half-sunk) so the floor stays above the ground plane' });
+  add({ key: 'vern_sawpit', name: 'Saw pit and timber yard', types: ['industry'],
+    skip: 'an open six-post saw shed over its pit with a plank lean-to: no enclosed room' });
 
   /* ================================================================ the trades round: farm, stock and water (73c-vern-land.js) */
   add({ key: 'vern_farmhouse', name: 'Farmhouse', wealth: MID, types: ['farm', 'single-family dwelling'], lot: [24, 20],

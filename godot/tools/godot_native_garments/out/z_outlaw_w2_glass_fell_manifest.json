@@ -2,7 +2,7 @@
  "compiler_version": 2,
  "culture": "bandits",
  "module": "z_outlaw_w2_glass_fell",
- "compile_seconds": 118.21,
+ "compile_seconds": 43.16,
  "male_count": 27,
  "female_count": 27,
  "prop_count": 0,
@@ -28,14 +28,14 @@
    "mip_var_lo": [
     0.0,
     0.00153,
-    0.00301,
-    0.00353
+    0.00302,
+    0.00354
    ],
    "mip_var_hi": [
-    0.00374,
-    0.00381,
-    0.00384,
-    0.00385
+    0.00375,
+    0.00382,
+    0.00385,
+    0.00386
    ],
    "detail_layer": 1,
    "detail_scale": [
@@ -102,15 +102,15 @@
    "mesh_tangents": true,
    "mip_var_lo": [
     0.0,
-    0.00273,
-    0.00383,
-    0.00444
+    0.00274,
+    0.00385,
+    0.00445
    ],
    "mip_var_hi": [
-    0.00466,
-    0.00473,
-    0.00476,
-    0.00477
+    0.00468,
+    0.00475,
+    0.00477,
+    0.00479
    ],
    "detail_layer": 1,
    "detail_scale": [
@@ -1755,13 +1755,13 @@
    "mip_var_lo": [
     0.0,
     0.0008,
-    0.00117,
+    0.00118,
     0.0014
    ],
    "mip_var_hi": [
     0.00153,
     0.00158,
-    0.0016,
+    0.00161,
     0.00161
    ],
    "detail_layer": 1,
@@ -3032,8 +3032,8 @@
     0.00113
    ],
    "mip_var_hi": [
-    0.00123,
-    0.00128,
+    0.00124,
+    0.00129,
     0.00131,
     0.00132
    ],
@@ -3984,9 +3984,9 @@
     0.00279
    ],
    "mip_var_hi": [
-    0.00321,
-    0.00339,
-    0.00343,
+    0.00322,
+    0.0034,
+    0.00344,
     0.00344
    ],
    "detail_layer": 1,
@@ -11400,15 +11400,15 @@
    "mesh_tangents": true,
    "mip_var_lo": [
     0.0,
-    0.00171,
-    0.00296,
+    0.00172,
+    0.00297,
     0.00372
    ],
    "mip_var_hi": [
-    0.00395,
-    0.00401,
-    0.00403,
-    0.00404
+    0.00396,
+    0.00402,
+    0.00404,
+    0.00405
    ],
    "detail_layer": 1,
    "detail_scale": [
@@ -11475,15 +11475,15 @@
    "mesh_tangents": true,
    "mip_var_lo": [
     0.0,
-    0.00282,
-    0.00388,
-    0.00446
+    0.00284,
+    0.0039,
+    0.00448
    ],
    "mip_var_hi": [
-    0.00472,
-    0.00478,
+    0.00473,
     0.0048,
-    0.00481
+    0.00482,
+    0.00483
    ],
    "detail_layer": 1,
    "detail_scale": [
@@ -13074,7 +13074,7 @@
    "mesh_tangents": true,
    "mip_var_lo": [
     0.0,
-    0.0008,
+    0.00081,
     0.00112,
     0.0013
    ],
@@ -13115,7 +13115,7 @@
    "mip_var_hi": [
     0.00153,
     0.00158,
-    0.0016,
+    0.00161,
     0.00161
    ],
    "detail_layer": 1,
@@ -14232,7 +14232,7 @@
    "mip_var_lo": [
     0.0,
     0.00292,
-    0.00494,
+    0.00495,
     0.00583
    ],
    "mip_var_hi": [
@@ -15362,15 +15362,15 @@
    "mesh_tangents": true,
    "mip_var_lo": [
     0.0,
-    0.00118,
+    0.00119,
     0.002,
-    0.00281
+    0.00282
    ],
    "mip_var_hi": [
-    0.00323,
+    0.00324,
     0.0034,
-    0.00344,
-    0.00345
+    0.00345,
+    0.00346
    ],
    "detail_layer": 1,
    "detail_scale": [
@@ -15406,7 +15406,7 @@
     0.00194
    ],
    "mip_var_hi": [
-    0.00214,
+    0.00215,
     0.00221,
     0.00224,
     0.00225
@@ -21164,8 +21164,8 @@
    "mip_var_lo": [
     0.0,
     0.00128,
-    0.00198,
-    0.00244
+    0.00199,
+    0.00245
    ],
    "mip_var_hi": [
     0.00257,
@@ -23302,7 +23302,8 @@
     "feet": "bdt_m_bf06_kiln_boots",
     "back": "bdt_m_bf06_field_still",
     "hold": {
-     "R": "bdt_naphtha_fire_pot"
+     "R": "bdt_naphtha_fire_pot",
+     "L": "bdt_ge_cracked_lens"
     },
     "body_from": "yuni"
    },
@@ -23316,7 +23317,8 @@
     "feet": "bdt_f_bf06_kiln_boots",
     "back": "bdt_f_bf06_field_still",
     "hold": {
-     "R": "bdt_naphtha_fire_pot"
+     "R": "bdt_naphtha_fire_pot",
+     "L": "bdt_ge_cracked_lens"
     },
     "body_from": "yuni"
    }
@@ -23439,7 +23441,7 @@
     "back": "bdt_m_bf08_lt_mantle",
     "hold": {
      "R": "msh_fell_icecutter_war_pick",
-     "L": "msh_fell_slate_targe"
+     "L": "bdt_fg_wildcat_feather"
     },
     "body_from": "fellgangs"
    },
@@ -23454,7 +23456,7 @@
     "back": "bdt_f_bf08_lt_mantle",
     "hold": {
      "R": "msh_fell_icecutter_war_pick",
-     "L": "msh_fell_slate_targe"
+     "L": "bdt_fg_wildcat_feather"
     },
     "body_from": "fellgangs"
    }
@@ -23475,7 +23477,7 @@
     "back": "bdt_m_bf08_lt_mantle",
     "hold": {
      "R": "msh_fell_icecutter_war_pick",
-     "L": "msh_fell_slate_targe"
+     "L": "bdt_fg_hornbairn_ivory_ring"
     },
     "body_from": "fellgangs"
    },
@@ -23490,7 +23492,7 @@
     "back": "bdt_f_bf08_lt_mantle",
     "hold": {
      "R": "msh_fell_icecutter_war_pick",
-     "L": "msh_fell_slate_targe"
+     "L": "bdt_fg_hornbairn_ivory_ring"
     },
     "body_from": "fellgangs"
    }
@@ -23511,7 +23513,7 @@
     "back": "bdt_m_bf08_lt_mantle",
     "hold": {
      "R": "msh_fell_icecutter_war_pick",
-     "L": "msh_fell_slate_targe"
+     "L": "bdt_fg_crag_drove_horn_tip"
     },
     "body_from": "fellgangs"
    },
@@ -23526,7 +23528,7 @@
     "back": "bdt_f_bf08_lt_mantle",
     "hold": {
      "R": "msh_fell_icecutter_war_pick",
-     "L": "msh_fell_slate_targe"
+     "L": "bdt_fg_crag_drove_horn_tip"
     },
     "body_from": "fellgangs"
    }

@@ -207,9 +207,8 @@ func _mat_for(name: String) -> Material:
 			m = lib_mat("metal.iron.pitted", 1.0)
 		"bronze":
 			m = lib_mat("metal.bronze.verdigris", 1.2)
-			# this set's normal map is a png (lib_mat asks for normal.jpg)
 			if m.get_shader_parameter("normal_tex") == null:
-				m.set_shader_parameter("normal_tex", _lib_tex("metal.bronze.verdigris", "normal.png", true))
+				m.set_shader_parameter("normal_tex", _lib_tex("metal.bronze.verdigris", "normal.jpg", true))
 		"cave":
 			m = lib_mat("rock.palagonite", 3.2, Vector3(0.62, 0.62, 0.66), 0.5)
 		"rope":

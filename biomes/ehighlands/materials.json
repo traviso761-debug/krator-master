@@ -441,7 +441,7 @@
    "mapOnly": true
   },
   "beech": {
-   "lib": "card.broadleaf",
+   "lib": "card.beech.southern",
    "scale": [
     1,
     1

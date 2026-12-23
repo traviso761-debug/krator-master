@@ -395,6 +395,36 @@
     "sourceMean": 0.4468
    }
   },
+  "earth.rawclay": {
+   "breakup": null,
+   "card": false,
+   "files": {
+    "map": "earth.rawclay.albedo.webp",
+    "normalMap": "earth.rawclay.normal.webp",
+    "roughnessMap": "earth.rawclay.rough.webp"
+   },
+   "lib": "earth.clay.raw",
+   "metal": 0,
+   "normalScale": 1.0,
+   "roughLift": 0.0,
+   "scale": [
+    1,
+    1
+   ],
+   "size": 512,
+   "source": {
+    "albedo": "540ba754f8e3f3d560cfcc66b97eb0c783e3445e",
+    "normal": "896e2e683b0ad531da0472c97d204ce94f440de0",
+    "roughness": "4fee14919a83562959d23d2a12c17ef2f6a0edde"
+   },
+   "specular": 0.5,
+   "tint": {
+    "contrast": 1.0,
+    "keep": 0.35,
+    "mean": 0.78,
+    "sourceMean": 0.6065
+   }
+  },
   "endgrain": {
    "breakup": null,
    "card": false,
@@ -773,16 +803,16 @@
    ],
    "size": 256,
    "source": {
-    "albedo": "e55416ff9852ae4c3c088089d197033931f7f07c",
-    "normal": "e27410e36e38f4f45f1b17079790e46bae525777",
-    "roughness": "85b768ea6e701be3677f4efb51f5d1aefc290fc9"
+    "albedo": "96f9f0e16fc2b9b01b6e9dab7458d63f5e779f50",
+    "normal": "a477afe73727194696bf7d2de9a892a485188567",
+    "roughness": "e7ed143973ad4ab511f41e25d2bc740bb48f2271"
    },
    "specular": 0.3,
    "tint": {
     "contrast": 1.0,
     "keep": 0.2,
     "mean": 0.55,
-    "sourceMean": 0.5179
+    "sourceMean": 0.4761
    }
   },
   "f_wood": {
@@ -958,7 +988,7 @@
    "size": 512,
    "source": {
     "albedo": "0e598f3ab8c151271cbb3e22f09a395d829e5c0c",
-    "normal": "5e975869b2b39cfaae6ad95915d4d8cd6745188c",
+    "normal": "68737de61fd1f2433d39825a5b162fb81878bc98",
     "roughness": "85c7a7bd491d600017d729e872fd043ce90f2d79"
    },
    "specular": 0.2,
@@ -2024,7 +2054,7 @@
    "size": 512,
    "source": {
     "albedo": "5d9ea285fa20ada179de84ce04beddcf456cedca",
-    "normal": "89f653a5dec2605bab88323515484af2d7a62b21",
+    "normal": "903462b1f32003f3ef73c65a040e249e8deae91f",
     "roughness": "d90ec8a9e3b4ff0e903c0cf149f0cc76a63d39ea"
    },
    "specular": 0.25,

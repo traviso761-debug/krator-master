@@ -2221,6 +2221,8 @@ def write_culture_manifest(
     elapsed_sec: float,
     manifest_stem: Optional[str] = None,
     tier_patches: Optional[List[Dict[str, Any]]] = None,
+    giant_items: Optional[List[Dict[str, Any]]] = None,
+    delete_outfits: Optional[List[Dict[str, Any]]] = None,
 ) -> Path:
     """Save isolated per-culture/module Godot-native v2 manifest to `godot/tools/godot_native_garments/out/<stem>_manifest.json`."""
     OUT_MANIFEST_DIR.mkdir(parents=True, exist_ok=True)
@@ -2232,12 +2234,14 @@ def write_culture_manifest(
 
     clean_m = [{k: v for k, v in it.items() if k != "_body"} for it in male_items]
     clean_f = [{k: v for k, v in it.items() if k != "_body"} for it in female_items]
+    clean_g = [{k: v for k, v in it.items() if k != "_body"} for it in (giant_items or [])]
 
     m_glb_bytes = sum((GODOT_CHAR_DIR / it["glb"]).stat().st_size for it in clean_m if (GODOT_CHAR_DIR / it["glb"]).exists())
     f_glb_bytes = sum((GODOT_CHAR_DIR / it["glb"]).stat().st_size for it in clean_f if (GODOT_CHAR_DIR / it["glb"]).exists())
+    g_glb_bytes = sum((GODOT_CHAR_DIR / it["glb"]).stat().st_size for it in clean_g if (GODOT_CHAR_DIR / it["glb"]).exists())
     p_glb_bytes = sum((GODOT_CHAR_DIR / p["glb"]).stat().st_size for p in props_list if (GODOT_CHAR_DIR / p["glb"]).exists())
-    tot_garments = max(1, len(clean_m) + len(clean_f))
-    avg_kb = (m_glb_bytes + f_glb_bytes) / 1024.0 / tot_garments
+    tot_garments = max(1, len(clean_m) + len(clean_f) + len(clean_g))
+    avg_kb = (m_glb_bytes + f_glb_bytes + g_glb_bytes) / 1024.0 / tot_garments
 
     payload: Dict[str, Any] = {
         "compiler_version": 2,
@@ -2248,17 +2252,23 @@ def write_culture_manifest(
         "female_count": len(clean_f),
         "prop_count": len(props_list),
         "avg_garment_kb": round(avg_kb, 1),
-        "total_glb_mb": round((m_glb_bytes + f_glb_bytes + p_glb_bytes) / (1024.0 * 1024.0), 2),
+        "total_glb_mb": round((m_glb_bytes + f_glb_bytes + g_glb_bytes + p_glb_bytes) / (1024.0 * 1024.0), 2),
         "people": people_entry,
         "male_items": clean_m,
         "female_items": clean_f,
         "props": props_list,
     }
+    if clean_g:
+        payload["giant_count"] = len(clean_g)
+        payload["giant_items"] = clean_g
     if tier_patches:
         payload["tier_patches"] = tier_patches
+    if delete_outfits:
+        payload["delete_outfits"] = delete_outfits
     out_path.write_text(json.dumps(payload, indent=1), encoding="utf-8", newline="\n")
+    g_tag = f" + {len(clean_g)}G" if clean_g else ""
     print(
-        f"[GODOT-NATIVE v2 OK] {stem} ({culture_id}): {len(clean_m)}M + {len(clean_f)}F garments (avg {avg_kb:.1f} KB) + {len(props_list)} props "
+        f"[GODOT-NATIVE v2 OK] {stem} ({culture_id}): {len(clean_m)}M + {len(clean_f)}F{g_tag} garments (avg {avg_kb:.1f} KB) + {len(props_list)} props "
         f"({payload['total_glb_mb']} MiB) compiled in {elapsed_sec:.2f}s -> {out_path}"
     )
     if CHECK_FLAGS:

@@ -2,6 +2,7 @@
  "build": "ancients",
  "families": {
   "brick": {
+   "alphaMode": "height",
    "breakup": {
     "cell": 6,
     "macro": 0.1,
@@ -9,15 +10,34 @@
    },
    "card": false,
    "files": {
-    "cwMap": "brick.cw.webp",
     "map": "brick.albedo.webp",
-    "normalMap": "brick.normal.webp",
-    "roughnessMap": "brick.rough.webp"
+    "nrcMap": "brick.nrc.webp"
    },
+   "height": true,
+   "heightSource": "normalPoisson",
    "lib": "brick.red",
    "metal": 0,
+   "mipVariance": [
+    0.0,
+    0.02376,
+    0.04352,
+    0.05349,
+    0.05529,
+    0.05538,
+    0.0554,
+    0.0554,
+    0.05541,
+    0.05541
+   ],
+   "normalEncoding": "oct8",
+   "normalError": {
+    "maxDeg": 0.5358,
+    "meanDeg": 0.1778,
+    "p95Deg": 0.3176,
+    "p99Deg": 0.3914
+   },
    "normalScale": 1.0,
-   "pomDepth": 0.015,
+   "packVersion": 2,
    "roughLift": 0.2,
    "scale": [
     1.2,
@@ -38,6 +58,7 @@
    }
   },
   "concrete": {
+   "alphaMode": "height",
    "breakup": {
     "cell": 6,
     "macro": 0.1,
@@ -45,14 +66,34 @@
    },
    "card": false,
    "files": {
-    "cwMap": "concrete.cw.webp",
     "map": "concrete.albedo.webp",
-    "normalMap": "concrete.normal.webp",
-    "roughnessMap": "concrete.rough.webp"
+    "nrcMap": "concrete.nrc.webp"
    },
+   "height": true,
+   "heightSource": "normalPoisson",
    "lib": "concrete.ancient",
    "metal": 0,
+   "mipVariance": [
+    0.0,
+    0.01659,
+    0.02624,
+    0.02907,
+    0.02903,
+    0.02897,
+    0.02879,
+    0.02872,
+    0.02871,
+    0.02871
+   ],
+   "normalEncoding": "oct8",
+   "normalError": {
+    "maxDeg": 0.5381,
+    "meanDeg": 0.1666,
+    "p95Deg": 0.2781,
+    "p99Deg": 0.3539
+   },
    "normalScale": 1.0,
+   "packVersion": 2,
    "roughLift": 0.3,
    "scale": [
     1.95,
@@ -73,6 +114,7 @@
    }
   },
   "concreteR": {
+   "alphaMode": "height",
    "breakup": {
     "cell": 6,
     "macro": 0.1,
@@ -80,14 +122,34 @@
    },
    "card": false,
    "files": {
-    "cwMap": "concreteR.cw.webp",
     "map": "concreteR.albedo.webp",
-    "normalMap": "concreteR.normal.webp",
-    "roughnessMap": "concreteR.rough.webp"
+    "nrcMap": "concreteR.nrc.webp"
    },
+   "height": true,
+   "heightSource": "normalPoisson",
    "lib": "concrete.ancient",
    "metal": 0,
+   "mipVariance": [
+    0.0,
+    0.01659,
+    0.02624,
+    0.02907,
+    0.02903,
+    0.02897,
+    0.02879,
+    0.02872,
+    0.02871,
+    0.02871
+   ],
+   "normalEncoding": "oct8",
+   "normalError": {
+    "maxDeg": 0.5381,
+    "meanDeg": 0.1666,
+    "p95Deg": 0.2781,
+    "p99Deg": 0.3539
+   },
    "normalScale": 1.0,
+   "packVersion": 2,
    "roughLift": 0.3,
    "scale": [
     1.95,
@@ -108,6 +170,7 @@
    }
   },
   "corrugate": {
+   "alphaMode": "height",
    "breakup": {
     "cell": 6,
     "macro": 0.1,
@@ -116,12 +179,33 @@
    "card": false,
    "files": {
     "map": "corrugate.albedo.webp",
-    "normalMap": "corrugate.normal.webp",
-    "roughnessMap": "corrugate.rough.webp"
+    "nrcMap": "corrugate.nrc.webp"
    },
+   "height": true,
+   "heightSource": "normalPoisson",
    "lib": "metal.corrugated_iron_02",
    "metal": 0.3,
+   "mipVariance": [
+    0.0,
+    0.00619,
+    0.01802,
+    0.03336,
+    0.04142,
+    0.0415,
+    0.04206,
+    0.04203,
+    0.04203,
+    0.04203
+   ],
+   "normalEncoding": "oct8",
+   "normalError": {
+    "maxDeg": 0.4621,
+    "meanDeg": 0.1949,
+    "p95Deg": 0.2772,
+    "p99Deg": 0.3347
+   },
    "normalScale": 1.0,
+   "packVersion": 2,
    "roughLift": 0.2,
    "scale": [
     1.2,
@@ -142,6 +226,7 @@
    }
   },
   "rubbleK": {
+   "alphaMode": "height",
    "breakup": {
     "cell": 6,
     "macro": 0.1,
@@ -150,12 +235,33 @@
    "card": false,
    "files": {
     "map": "rubbleK.albedo.webp",
-    "normalMap": "rubbleK.normal.webp",
-    "roughnessMap": "rubbleK.rough.webp"
+    "nrcMap": "rubbleK.nrc.webp"
    },
+   "height": true,
+   "heightSource": "normalPoisson",
    "lib": "rock.rocks013",
    "metal": 0,
+   "mipVariance": [
+    0.0,
+    0.05054,
+    0.128,
+    0.22825,
+    0.32783,
+    0.38607,
+    0.40747,
+    0.41385,
+    0.4152,
+    0.41605
+   ],
+   "normalEncoding": "oct8",
+   "normalError": {
+    "maxDeg": 3.052,
+    "meanDeg": 0.2426,
+    "p95Deg": 0.4267,
+    "p99Deg": 0.4775
+   },
    "normalScale": 1.0,
+   "packVersion": 2,
    "roughLift": 0.4,
    "scale": [
     2,
@@ -176,6 +282,7 @@
    }
   },
   "tarp": {
+   "alphaMode": "height",
    "breakup": {
     "cell": 6,
     "macro": 0.1,
@@ -184,12 +291,33 @@
    "card": false,
    "files": {
     "map": "tarp.albedo.webp",
-    "normalMap": "tarp.normal.webp",
-    "roughnessMap": "tarp.rough.webp"
+    "nrcMap": "tarp.nrc.webp"
    },
+   "height": true,
+   "heightSource": "normalPoisson",
    "lib": "cloth.tarp",
    "metal": 0,
+   "mipVariance": [
+    0.0,
+    0.02415,
+    0.03881,
+    0.04243,
+    0.04306,
+    0.04296,
+    0.04267,
+    0.04248,
+    0.04239,
+    0.04239
+   ],
+   "normalEncoding": "oct8",
+   "normalError": {
+    "maxDeg": 0.5504,
+    "meanDeg": 0.1765,
+    "p95Deg": 0.3086,
+    "p99Deg": 0.3827
+   },
    "normalScale": 1.0,
+   "packVersion": 2,
    "roughLift": 0.2,
    "scale": [
     2,
@@ -210,6 +338,7 @@
    }
   },
   "timber": {
+   "alphaMode": "height",
    "breakup": {
     "cell": 6,
     "macro": 0.1,
@@ -218,12 +347,33 @@
    "card": false,
    "files": {
     "map": "timber.albedo.webp",
-    "normalMap": "timber.normal.webp",
-    "roughnessMap": "timber.rough.webp"
+    "nrcMap": "timber.nrc.webp"
    },
+   "height": true,
+   "heightSource": "normalPoisson",
    "lib": "wood.weathered_brown_planks",
    "metal": 0,
+   "mipVariance": [
+    0.0,
+    0.01045,
+    0.01935,
+    0.02006,
+    0.01968,
+    0.01943,
+    0.01947,
+    0.0195,
+    0.0195,
+    0.01951
+   ],
+   "normalEncoding": "oct8",
+   "normalError": {
+    "maxDeg": 0.4679,
+    "meanDeg": 0.1668,
+    "p95Deg": 0.2342,
+    "p99Deg": 0.3241
+   },
    "normalScale": 1.0,
+   "packVersion": 2,
    "roughLift": 0.3,
    "scale": [
     2,
@@ -244,6 +394,7 @@
    }
   },
   "verdigris": {
+   "alphaMode": "height",
    "breakup": {
     "cell": 6,
     "macro": 0.1,
@@ -252,12 +403,33 @@
    "card": false,
    "files": {
     "map": "verdigris.albedo.webp",
-    "normalMap": "verdigris.normal.webp",
-    "roughnessMap": "verdigris.rough.webp"
+    "nrcMap": "verdigris.nrc.webp"
    },
+   "height": true,
+   "heightSource": "normalPoisson",
    "lib": "metal.bronze.verdigris",
    "metal": 0.25,
+   "mipVariance": [
+    0.0,
+    0.01938,
+    0.02967,
+    0.03236,
+    0.03287,
+    0.03275,
+    0.03255,
+    0.0324,
+    0.03229,
+    0.03228
+   ],
+   "normalEncoding": "oct8",
+   "normalError": {
+    "maxDeg": 0.5381,
+    "meanDeg": 0.1693,
+    "p95Deg": 0.2902,
+    "p99Deg": 0.365
+   },
    "normalScale": 1.0,
+   "packVersion": 2,
    "roughLift": 0.1,
    "scale": [
     2,
@@ -266,7 +438,7 @@
    "size": 512,
    "source": {
     "albedo": "8446696263b562c8939064f3a8d2412e8d49ee92",
-    "normal": "9a15033bcb904d8533087e7dc6e62621ab8a8af4",
+    "normal": "9ed2a0a12a59205b7271bf651a9655acd64e8b24",
     "roughness": "662527a09943ce1e99e7a6ccc13be61618dd734c"
    },
    "specular": 0.4,
@@ -278,6 +450,7 @@
    }
   },
   "white": {
+   "alphaMode": "height",
    "breakup": {
     "cell": 6,
     "macro": 0.1,
@@ -286,12 +459,33 @@
    "card": false,
    "files": {
     "map": "white.albedo.webp",
-    "normalMap": "white.normal.webp",
-    "roughnessMap": "white.rough.webp"
+    "nrcMap": "white.nrc.webp"
    },
+   "height": true,
+   "heightSource": "normalPoisson",
    "lib": "metal.ancient.white",
    "metal": 0.35,
+   "mipVariance": [
+    0.0,
+    0.00676,
+    0.01304,
+    0.01437,
+    0.01577,
+    0.0159,
+    0.01571,
+    0.0156,
+    0.01557,
+    0.01555
+   ],
+   "normalEncoding": "oct8",
+   "normalError": {
+    "maxDeg": 0.5354,
+    "meanDeg": 0.1589,
+    "p95Deg": 0.2421,
+    "p99Deg": 0.316
+   },
    "normalScale": 1.0,
+   "packVersion": 2,
    "roughLift": 0.1,
    "scale": [
     4.0,
@@ -300,7 +494,7 @@
    "size": 512,
    "source": {
     "albedo": "c65fb71a390d53f33eed4ee01b6e06e3f7f05fc8",
-    "normal": "12eed2b419581527c9aa0d60ce43c94c1d2760be",
+    "normal": "eece22775f3fa97213af9c57dd49eb0eb156856f",
     "roughness": "82c9030d3e336f7c5ae0d1f93380275fff621693"
    },
    "specular": 0.4,
@@ -312,6 +506,8 @@
    }
   }
  },
+ "normalEncoding": "oct8",
+ "packVersion": 2,
  "size": 512,
- "what": "generated by tools/textures/pack.py from materials.json; do not edit"
+ "what": "generated by tools/textures/pack.py from materials.json (packFormat 2 oct8); do not edit"
 }

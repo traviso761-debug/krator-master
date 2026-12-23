@@ -14,7 +14,7 @@
        in the material that had the most face there;
    which a door a room of the same building is within 0.8 m of (an inner door) is left, as the as-built tool reads it.
    Nothing here draws a random number. Counts: TH_TOWN_DOORS.stats {kinds, doors, cut, lined, tris}. */
-var TH_TOWN_DOORS=(function(){
+var TH_TOWN_DOORS=(typeof XAK!=='undefined'&&XAK&&XAK.doors)||((typeof XS_DOORS!=='undefined'&&XS_DOORS))||(function(){
  const IN=.7,OUT=1.4,HEAD=2.2,SILL=.02,SIDE=.05;
  const stats={kinds:0,doors:0,cut:0,lined:0,tris:0};
  const inPoly=(P,x,z)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])c=!c;}return c;};

@@ -141,8 +141,8 @@ const GEMOD=(function(){
  /* interior: the frontier's, keyed and set for the band */
  const IXW={poor:.1,middle:.3,rich:.55};
  function interior(H){const I=Y.interior(H),F=H.frame;
-  I.key='yu_ge_'+H.wealth+'_'+F.role+'_'+F.kind+'@'+H.seed;I.set='glass-eaters';I.band='glass-eaters';I.wealth=IXW[H.wealth];
-  /* the furniture chain stays the frontier's (yuni-poor, yuni-common): runaways from Locus and Yuni keep what they had */
+  I.key='yu_ge_'+H.wealth+'_'+F.role+'_'+F.kind+'@'+H.seed;I.set='glass-eaters';I.band='glass-eaters';I.culture='outlaw-bf06';I.wealth=IXW[H.wealth];
+  /* outlaw-bf06 chains outlaw (shared HQ + BF-06 ge_* rows), then yuni-poor, yuni-common, scrap, generic */
   I.name='Glass-Eater '+F.role+' ('+F.kind+', '+H.wealth+')';I.note='made from record (GEMOD.interior): '+F.kind+', '+F.cells.length+' cells, '+F.role;
   return I;}
 

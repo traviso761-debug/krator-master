@@ -60,17 +60,17 @@
    "mapOnly": true
   },
   "ground.travertine": {
-   "lib": "ground.travertine.acid",
+   "lib": "ground.travertine.jadeiron",
    "scale": [
     2.4,
     2.4
    ],
    "tint": {
-    "keep": 0.85,
+    "keep": 1.0,
     "mean": null
    },
-   "roughLift": 0.22,
-   "specular": 0.32,
+   "roughLift": 0.3,
+   "specular": 0.25,
    "mapOnly": true
   },
   "ground.lichen": {
@@ -214,15 +214,15 @@
    "mapOnly": true
   },
   "bark.rust": {
-   "lib": "bark.armored",
+   "lib": "bark.cedar.rustscale",
    "size": 256,
    "scale": [
     1.6,
     2.4
    ],
    "tint": {
-    "keep": 0.25,
-    "mean": 0.66
+    "keep": 1.0,
+    "mean": null
    },
    "roughLift": 0.15,
    "specular": 0.45
@@ -270,7 +270,7 @@
    "mapOnly": true
   },
   "sponge.chimney": {
-   "lib": "organic.cap.porous",
+   "lib": "organic.sponge.chimney",
    "size": 256,
    "scale": [
     1.2,
@@ -284,7 +284,7 @@
    "specular": 0.3
   },
   "sponge.cushion": {
-   "lib": "organic.sponge",
+   "lib": "organic.sponge.basalt",
    "size": 256,
    "scale": [
     1.2,
@@ -931,7 +931,7 @@
    "base": "bottom"
   },
   "skarnfern": {
-   "lib": "card.fern",
+   "lib": "card.fern.porcelain",
    "scale": [
     1.0,
     1.0
@@ -1360,14 +1360,14 @@
    ]
   },
   "rosette": {
-   "lib": "card.crop.rosette",
+   "lib": "card.rosette.hearthring",
    "scale": [
     1.0,
     1.0
    ],
    "tint": {
-    "keep": 0.0,
-    "mean": 0.68
+    "keep": 1.0,
+    "mean": null
    },
    "roughLift": 0,
    "specular": 0.2,
@@ -1446,6 +1446,17 @@
    },
    "roughLift": 0,
    "specular": 0.2
+  },
+  "sponge.canopycup": {
+   "lib": "card.sponge.canopycup",
+   "scale": [
+    1,
+    1
+   ],
+   "tint": {
+    "keep": 0.15,
+    "mean": null
+   }
   }
  }
 }

@@ -1471,6 +1471,13 @@ def _seal_catalog(spec):
             os.path.join(vmod, 'voth-scrap-mod-record.js'),
             os.path.join(vreg, 'voth-scrap-modular.js'),
         ] if os.path.isfile(p)]
+    elif kit_id == 'voth-colony':
+        vreg = os.path.join(ROOT, 'settlements', 'voth', 'catalog', 'registry')
+        vmod = os.path.join(ROOT, 'settlements', 'voth', 'catalog', 'mod')
+        bfiles = [p for p in [
+            os.path.join(vmod, 'voth-colony-mod-record.js'),
+            os.path.join(vreg, 'voth-colony-modular.js'),
+        ] if os.path.isfile(p)]
     elif kit_id == 'korona':
         kor_src = os.path.join(ROOT, 'kits', 'korona', 'src')
         bfiles = [os.path.join(kor_src, f) for f in sorted(os.listdir(kor_src))
@@ -1533,7 +1540,7 @@ def _seal_catalog(spec):
         '      _catLinSeen.add(m);' + NL +
         '      if (m.color && typeof m.color.convertSRGBToLinear === "function") m.color.convertSRGBToLinear();' + NL +
         '      m.userData = m.userData || {};' + NL +
-        '      if (' + json.dumps(kit_id in ('voth', 'voth-scrap')) + ') m.userData.fam = _inferVothFam(m);' + NL +
+        '      if (' + json.dumps(kit_id in ('voth', 'voth-scrap', 'voth-colony')) + ') m.userData.fam = _inferVothFam(m);' + NL +
         '      else if (!m.userData.fam) m.userData.fam = m.userData.texFamily || m.userData.family || "stone";' + NL +
         '    }' + NL +
         '    var ca = o.geometry && o.geometry.attributes && o.geometry.attributes.color;' + NL +
@@ -1611,7 +1618,7 @@ KITS = [
      'dir': 'kits/hayrant', 'pack': 'hayrant', 'trades_dir': 'kits/hayrant', 'kit_bundle': True, 'defaultDoorH': 2.5, 'access': 'ground'},
     {'id': 'kimr', 'mod_record': 'kits/kimr/mod-record.json', 'mod_variants': 24, 'name': 'Kimr Labyrinth Cliff-Pueblo', 'culture': 'kimr', 'lineage': 'core_engine',
      'dir': 'kits/kimr', 'pack': 'coyote', 'variant_counts': {'km-house': 3}, 'no_void_synth': True, 'archway_only_doors': True, 'needs_pueblo': True, 'skip_39': True, 'buildings_only': True, 'defaultDoorH': 2.2, 'access': 'ground'},
-    {'id': 'warden-cliff', 'mod_record': 'kits/warden-cliff/mod-record.json', 'mod_variants': 24, 'name': 'Warden Tribe South-Rim Cliff-Town & Chaitya', 'culture': 'kimr', 'lineage': 'core_engine',
+    {'id': 'warden-cliff', 'mod_record': 'kits/warden-cliff/mod-record.json', 'mod_variants': 24, 'name': 'Warden Tribe South-Rim Cliff-Town & Chaitya', 'culture': 'warden', 'lineage': 'core_engine',
      'dir': 'kits/warden-cliff', 'pack': 'warden-cliff', 'extra_src': ('kits/kimr/src/45-km-kiva.js',),
      'variant_counts': {'wd-octagon': 4}, 'no_void_synth': True, 'needs_pueblo': True, 'skip_39': True, 'buildings_only': True, 'defaultDoorH': 2.1, 'access': 'ground'},
     {'id': 'kulanewa', 'name': 'Kulanewa Coral-Lime & Outrigger', 'culture': 'kulanewa', 'lineage': 'core_engine',
@@ -1742,6 +1749,8 @@ KITS = [
     {'id': 'voth', 'mod_record': 'settlements/voth/catalog/mod/voth-mod-record.json', 'mod_variants': 24, 'name': 'Voth Free City Catalog', 'culture': 'voth', 'lineage': 'catalog',
      'pack': 'voth', 'archway_only_doors': True, 'defaultDoorH': 2.5, 'access': 'ground'},
     {'id': 'voth-scrap', 'mod_record': 'settlements/voth/catalog/mod/voth-scrap-mod-record.json', 'mod_variants': 24, 'name': 'Scrap Voth Salvage Compounds', 'culture': 'voth', 'lineage': 'catalog',
+     'pack': 'voth', 'archway_only_doors': True, 'defaultDoorH': 2.4, 'access': 'ground'},
+    {'id': 'voth-colony', 'name': 'Voth Throne Colonies (Stone-and-Timber, Planters & Blockhouses)', 'culture': 'voth', 'lineage': 'catalog',
      'pack': 'voth', 'archway_only_doors': True, 'defaultDoorH': 2.4, 'access': 'ground'},
     {'id': 'beast-riders', 'name': 'Beast Riders (Mounts, Rock-Cut & Camps)', 'culture': 'beast-rider', 'lineage': 'catalog',
      'pack': 'beast-riders', 'trades_dir': 'kits/beast-riders', 'defaultDoorH': 3.4, 'access': 'mount'},
@@ -2337,6 +2346,15 @@ function cleanMaterial(THREE, mat, packKey, matCache, packFamilies, forceDoubleS
   if (fam) extras.fam = String(fam);
   if (lib) extras.lib = String(lib);
   m.userData = extras;
+  const sig = 'sig|' + m.name + '|' + c.r.toFixed(6) + ',' + c.g.toFixed(6) + ',' + c.b.toFixed(6) + '|' +
+    roughness.toFixed(4) + '|' + metalness.toFixed(4) + '|' + side + '|' + (isTransparent ? opacity.toFixed(4) : '1') + '|' +
+    ((hasEmissive || isWarmLit) ? (m.emissive.getHexString() + ':' + m.emissiveIntensity.toFixed(4)) : '') + '|' + JSON.stringify(extras);
+  if (matCache.has(sig)) {
+    const shared = matCache.get(sig);
+    matCache.set(uid, shared);
+    return shared;
+  }
+  matCache.set(sig, m);
   matCache.set(uid, m);
   return m;
 }
@@ -3850,8 +3868,12 @@ function punchUpGodotSurface(THREE, geo, sortedIndex, cmat) {
       }
       geo.setAttribute('uv', new THREE.BufferAttribute(synUV, 2));
       if (!mud.uvMetres) {
-        cmat = cmat.clone();
-        cmat.userData = Object.assign({}, mud, { uvMetres: true });
+        if (!cmat._uvMetresClone) {
+          const cl = cmat.clone();
+          cl.userData = Object.assign({}, mud, { uvMetres: true });
+          cmat._uvMetresClone = cl;
+        }
+        cmat = cmat._uvMetresClone;
       }
     }
   }

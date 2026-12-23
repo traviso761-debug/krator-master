@@ -121,9 +121,10 @@ def main(argv=None) -> int:
         assert all(k in o["morph"] for k in ("age", "muscle", "weight", "proportions")), f"{tid}: morph keys"
         items += per[tid]
         patches.append({"people_id": "bandits", "tier_id": tid, "share": 0.0, "label": label, "male": o})
+    del_f = [{"people_id": "bandits", "sex": "female", "tier_id": tid} for tid in HEROES]
     gnat.write_culture_manifest(culture_id="bandits", people_entry=None, male_items=items, female_items=[],
                                 props_list=[], elapsed_sec=time.perf_counter() - t0,
-                                manifest_stem="z_outlaw_w3d_heroes", tier_patches=patches)
+                                manifest_stem="z_outlaw_w3d_heroes", tier_patches=patches, delete_outfits=del_f)
     return 0
 
 

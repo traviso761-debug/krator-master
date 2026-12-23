@@ -1,50 +1,50 @@
 {
- "maps": {
-  "map": "albedo.jpg",
-  "normalMap": "normal.jpg",
-  "roughnessMap": "roughness.png"
- },
- "processing": {
-  "log": {
-   "colour_format": "jpg",
-   "extras_available": [],
-   "normal_format": "jpg",
-   "roughness_format": "jpg",
-   "source_res": 4096,
-   "source_size": 4096
+  "maps": {
+    "map": "albedo.jpg",
+    "normalMap": "normal.jpg",
+    "roughnessMap": "roughness.png"
   },
-  "options": {
-   "normal": "nor_gl",
-   "roughness_from": "rough",
-   "size": 1024
+  "processing": {
+    "log": {
+      "colour_format": "jpg",
+      "extras_available": [],
+      "normal_format": "jpg",
+      "roughness_format": "jpg",
+      "source_res": 4096,
+      "source_size": 4096
+    },
+    "options": {
+      "normal": "nor_gl",
+      "roughness_from": "rough",
+      "size": 1024
+    },
+    "script": "tools/textures/ingest_polyhaven.py",
+    "stats": {
+      "mean_luminance": 0.352,
+      "mean_saturation": 0.278,
+      "tint_guess": "name and saturation; metals and rust false"
+    },
+    "version": 1
   },
-  "script": "tools/textures/ingest_polyhaven.py",
-  "stats": {
-   "mean_luminance": 0.352,
-   "mean_saturation": 0.278,
-   "tint_guess": "name and saturation; metals and rust false"
+  "record": {
+    "colour": "#ffffff",
+    "family": "metal",
+    "id": "metal.stylized.plate.rusted",
+    "metal": 0.0,
+    "roughness": 0.616,
+    "scale": [
+      2.4,
+      2.4
+    ],
+    "tint": false
   },
-  "version": 1
- },
- "record": {
-  "colour": "#ffffff",
-  "family": "metal",
-  "id": "metal.stylized.plate.rusted",
-  "metal": 0.35,
-  "roughness": 0.616,
-  "scale": [
-   2.4,
-   2.4
-  ],
-  "tint": false
- },
- "source": {
-  "author": "JulioVII",
-  "file": "Stylized_MetalPanels_01 (JPEG, 4K)",
-  "licence": "CC BY 4.0: credit \"Stylized Metal Panels by JulioVII (juliovii.itch.io)\" in the game's credits",
-  "note": "reduced to 1024 px by tools/textures/ingest_polyhaven.py from the pack's basecolor, normalogl and roughness",
-  "pack": "FTP - Stylized Metal Panels",
-  "reuse": "grey plates on a riveted grid, rust breaking through: scrap walls, tanks, decks",
-  "url": "https://juliovii.itch.io/ftp-stylized-metal-panels"
- }
+  "source": {
+    "author": "JulioVII",
+    "file": "Stylized_MetalPanels_01 (JPEG, 4K)",
+    "licence": "CC BY 4.0: credit \"Stylized Metal Panels by JulioVII (juliovii.itch.io)\" in the game's credits",
+    "note": "reduced to 1024 px by tools/textures/ingest_polyhaven.py from the pack's basecolor, normalogl and roughness",
+    "pack": "FTP - Stylized Metal Panels",
+    "reuse": "grey plates on a riveted grid, rust breaking through: scrap walls, tanks, decks",
+    "url": "https://juliovii.itch.io/ftp-stylized-metal-panels"
+  }
 }

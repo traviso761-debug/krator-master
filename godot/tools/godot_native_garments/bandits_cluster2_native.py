@@ -378,7 +378,7 @@ def pbr_scorched_alchemist_retort(
     copper_hex: str = "#c4643a",
     acid_glow: bool = True,
 ) -> Callable[[int, int], Dict[str, Any]]:
-    """BF-06 Glass-Eaters & 'The Cracked Retort' PBR:
+    """BF-06 Glass-Eaters & Cracked Davo PBR:
     Scorched Locus mineral-asbestos weave (`rough=0.88`) stitched to charred pigskin (`rough=0.58`), copper rivets
     (`metal=0.92, rough=0.26`), and glowing vitriolic naphtha/acid splash burns."""
     def _fn(sh_h: int, W: int) -> Dict[str, Any]:
@@ -1191,31 +1191,34 @@ def sculpted_chest_plate_over_trunk(
 
 
 def thigh_scrap_tassets(gid: str, host_legs: Sequence[Part], paint: Any, custom_fn: Any = None) -> List[Part]:
-    """UpLeg-weighted 2-sided thigh armor plates seated `+11 mm` outside breeches."""
+    """UpLeg-weighted 2-sided thigh armor plates seated cleanly below the `UpLeg` hip crease (`+4..5.6 mm` outside breeches)."""
     out: List[Part] = []
     for side_nm, sgn_x, leg_idx in ((L, 1.0, 1), (R, -1.0, 2)):
-        hip_j, knee_j = J(side_nm + "UpLeg"), J(side_nm + "Leg")
+        hip_j, knee_j = np.asarray(J(side_nm + "UpLeg"), dtype=np.float64), np.asarray(J(side_nm + "Leg"), dtype=np.float64)
         leg_v = host_legs[min(leg_idx, len(host_legs) - 1)].P.reshape(-1, 3)
         R_t, C_t = 7, 10
         Q_t = np.zeros((R_t, C_t, 3), dtype=np.float64)
-        z_hi, z_lo = core.WAIST - 0.036, core.CROTCH - 0.105
+        z_hi = min(float(hip_j[2]) - 0.058, core.CROTCH + 0.018)
+        z_lo = max(float(knee_j[2]) + 0.145, core.CROTCH - 0.215)
         for ri in range(R_t):
             vr = ri / float(R_t - 1)
             pz = z_hi * (1.0 - vr) + z_lo * vr
-            c_th = hip_j + (knee_j - hip_j) * (0.28 * vr)
-            zm = np.abs(leg_v[:, 2] - pz) <= 0.028
+            t_seg = (float(hip_j[2]) - pz) / max(1e-6, float(hip_j[2] - knee_j[2]))
+            c_th = hip_j + (knee_j - hip_j) * min(max(t_seg, 0.0), 1.0)
+            zm = np.abs(leg_v[:, 2] - pz) <= 0.026
             sl = leg_v[zm] if zm.any() else leg_v
-            for cj, ang_deg in enumerate(np.linspace(18.0, 106.0, C_t)):
+            edge_taper = 0.0042 if ri in (0, R_t - 1) else 0.0056
+            for cj, ang_deg in enumerate(np.linspace(22.0, 84.0, C_t)):
                 ar = math.radians(ang_deg)
                 u_xy = np.array([sgn_x * math.sin(ar), -math.cos(ar)])
                 dv = sl[:, :2] - c_th[:2][None, :]
                 dr = np.hypot(dv[:, 0], dv[:, 1])
-                sec = (dv @ u_xy) / np.maximum(dr, 1e-6) >= math.cos(0.34)
-                r_hit = float(dr[sec].max()) if sec.any() else 0.105
-                Q_t[ri, cj] = [c_th[0] + u_xy[0] * (r_hit + 0.011), c_th[1] + u_xy[1] * (r_hit + 0.011), pz]
+                sec = (dv @ u_xy) / np.maximum(dr, 1e-6) >= math.cos(0.32)
+                r_hit = float(dr[sec].max()) if sec.any() else 0.096
+                Q_t[ri, cj] = [c_th[0] + u_xy[0] * (r_hit + edge_taper), c_th[1] + u_xy[1] * (r_hit + edge_taper), pz]
         t_sol = pf.solidify_plate_grid(
             f"{gid}_tasset_{side_nm[0]}", Q_t, paint, ref_origin=hip_j,
-            thick=0.0042, rim_lip=0.0016, rigid_joint=side_nm + "UpLeg", role="band", side=side_nm[0], no_conform=True,
+            thick=0.0036, rim_lip=0.0014, rigid_joint=side_nm + "UpLeg", role="band", side=side_nm[0], no_conform=True,
         )
         if custom_fn is not None:
             t_sol.custom_pbr_fn = custom_fn
@@ -1344,7 +1347,7 @@ def build_4_new_basin_raider_tiers_for_sex(s: str) -> Tuple[List[Dict[str, Any]]
         "legs": f"{px}_bf05_alkali_shalwar",
         "feet": f"{px}_bf05_sabkha_boots",
         "back": f"{px}_bf05_qirba_twin_pack",
-        "hold": {"R": "bdt_dust_cloak_culvert_cleaver", "L": "qirba_waterskin"},
+        "hold": {"R": "bdt_dust_cloak_culvert_cleaver", "L": "bdt_sth_cracked_waterskin"},
     }
     if s == "m":
         outfits["bf05_salt_thirster_raider"]["beard"] = None
@@ -1632,7 +1635,7 @@ def build_2_lieutenant_tiers_for_sex(s: str) -> Tuple[List[Dict[str, Any]], Dict
         "legs": f"{px}_bf05lt_salt_tasset_breeches",
         "feet": f"{px}_bf05lt_brass_cuff_boots",
         "back": f"{px}_bf05lt_toll_cask_pack",
-        "hold": {"R": "bdt_dust_cloak_culvert_cleaver", "L": "qirba_waterskin"},
+        "hold": {"R": "bdt_dust_cloak_culvert_cleaver", "L": "bdt_sth_cracked_waterskin"},
     }
     if s == "m":
         outfits["bf05_salt_thirster_lieutenant"]["beard"] = None
@@ -1703,7 +1706,7 @@ def build_2_lieutenant_tiers_for_sex(s: str) -> Tuple[List[Dict[str, Any]], Dict
         "legs": f"{px}_bf07lt_rag_breeches",
         "feet": f"{px}_bf07lt_tread_boots",
         "back": f"{px}_bf07lt_fin_pack",
-        "hold": {"R": "msh_stalker_salvaged_hook_blade", "L": "bdt_tin_skull_wax_pot"},
+        "hold": {"R": "msh_stalker_salvaged_hook_blade", "L": "bdt_ts_dead_cell_badge"},
     }
     if s == "m":
         outfits["bf07_tin_skull_lieutenant"]["beard"] = None
@@ -1844,7 +1847,16 @@ def build_3_bandit_bosses_for_sex(s: str) -> Tuple[List[Dict[str, Any]], Dict[st
                                    [cr_hood, cr_mask, filter_can, face_crack] + lens_parts, covers_hair=True, covers_face=True, role="important_npc"))
 
     # Torso: Charred foundry coat + sculpted 2-sided SCORCHED LOCUS ASBESTOS/LEATHER ALCHEMIST APRON + COPPER CONDENSER-COIL SHOULDER RIG!
-    tr_cr = torso_tube(f"{px}_davo_coat", core.TOP - 0.008, core.KNEE + 0.04, 0.024, p_char_lth, n=44, rows=20, hang_from=core.WAIST - 0.02, flare=0.11)
+    tr_cr = torso_tube(f"{px}_davo_coat", core.TOP - 0.008, core.KNEE + 0.04, 0.030, p_char_lth, n=44, rows=20, hang_from=core.WAIST + 0.015, flare=0.165)
+    for ri_c in range(tr_cr.P.shape[0]):
+        z_rc = float(tr_cr.P[ri_c, :, 2].mean())
+        if z_rc < core.WAIST + 0.02:
+            t_hc = min(1.0, max(0.0, (core.WAIST + 0.02 - z_rc) / max(1e-4, core.WAIST + 0.02 - (core.CROTCH - 0.04))))
+            s_hc = t_hc * t_hc * (3.0 - 2.0 * t_hc)
+            c_spc = spine_at(min(max(z_rc, core.CROTCH), core.TOP))[:2]
+            dvc = tr_cr.P[ri_c, :, :2] - c_spc[None, :]
+            drc = np.maximum(np.hypot(dvc[:, 0], dvc[:, 1]), 1e-6)[:, None]
+            tr_cr.P[ri_c, :, :2] += (dvc / drc) * (0.026 * s_hc)
     slv_cr = lib.tapered_sleeves(f"{px}_davo", p_char_lth, end="wrist")
     lib.pre_expand_trunk_for_sleeves(tr_cr, slv_cr)
     apron_cr = sculpted_chest_plate_over_trunk(f"{px}_davo_asbestos_apron", tr_cr, p_asbestos, core.TOP - 0.030, core.KNEE + 0.06, ang_span=(0.66 * math.pi, 1.34 * math.pi), clearance=0.0115, rows=13, cols=20)
@@ -1870,16 +1882,16 @@ def build_3_bandit_bosses_for_sex(s: str) -> Tuple[List[Dict[str, Any]], Dict[st
     gauge_r.no_conform = True
     belt_cr = lib.proud_waist_belt(f"{px}_davo_belt", core.WAIST - 0.036, core.WAIST + 0.032, p_char_lth, [tr_cr, apron_cr])
 
-    torso_cr_ent = compile_bdt_piece(f"{px}_boss_davo_coil_apron", "Scorched Locus Asbestos Alchemist Apron & Copper Condenser-Coil Rig", "torso",
+    torso_cr_ent = compile_bdt_piece(f"{px}_boss_davo_coil_apron", "Cracked Davo's Scorched Locus Asbestos Alchemist Apron & Copper Condenser-Coil Rig", "torso",
                                      [tr_cr, slv_cr, apron_cr, copper_coil, pld_cr_R, gauge_r, belt_cr], role="important_npc")
     items.append(torso_cr_ent)
 
-    items.append(compile_bdt_piece(f"{px}_boss_davo_asbestos_gauntlets", "Scorched Mineral-Asbestos & Copper-Riveted Acid Gauntlets", "gloves",
+    items.append(compile_bdt_piece(f"{px}_boss_davo_asbestos_gauntlets", "Cracked Davo's Scorched Mineral-Asbestos & Copper-Riveted Acid Gauntlets", "gloves",
                                    pf.full_gloves(f"{px}_cr_glv", p_asbestos, p_char_lth, f0=0.44, ease=0.015, knuckle_paint=p_copper), role="important_npc"))
     legs_cr, boots_cr = lib.tucked_trousers_and_boots(f"{px}_cr_legs", f"{px}_cr_boots", p_char_lth, p_char_lth, p_asbestos, paint_cuff=p_copper, boot_top=0.44)
     tas_cr = thigh_scrap_tassets(f"{px}_cr", legs_cr, p_asbestos, custom_fn=pbr_scorched_alchemist_retort("#362318", "#aba493", "#c4643a", acid_glow=True))
-    items.append(compile_bdt_piece(f"{px}_boss_davo_scorched_breeches", "Acid-Scorched Foundry Breeches & Asbestos Thigh-Guards", "legs", legs_cr + tas_cr, legged=True, role="important_npc"))
-    items.append(compile_bdt_piece(f"{px}_boss_davo_foundry_boots", "Copper-Buckled Acid-Proof Locus Foundry Boots", "feet", boots_cr, role="important_npc"))
+    items.append(compile_bdt_piece(f"{px}_boss_davo_scorched_breeches", "Cracked Davo's Acid-Scorched Foundry Breeches & Asbestos Thigh-Guards", "legs", legs_cr + tas_cr, legged=True, role="important_npc"))
+    items.append(compile_bdt_piece(f"{px}_boss_davo_foundry_boots", "Cracked Davo's Copper-Buckled Acid-Proof Locus Foundry Boots", "feet", boots_cr, role="important_npc"))
 
     # Back: Twin fractional distillation retorts (intact glowing green + wire-bound glowing amber cracked retort) + gooseneck coil
     pad_cr, oc_cr = lib.dorsal_pack_pad(f"{px}_cr_pack", torso_cr_ent, p_char_lth, w_pad=0.18, h_pad=0.20)
@@ -1891,7 +1903,7 @@ def build_3_bandit_bosses_for_sex(s: str) -> Tuple[List[Dict[str, Any]], Dict[st
     p_sw_l, _ = lib.anchor_on_part([ret_l], oc_cr + np.array([0.052, 0.022, 0.10]), sink=0.005)
     p_sw_r, _ = lib.anchor_on_part([ret_r], oc_cr + np.array([-0.052, 0.022, 0.10]), sink=0.005)
     swan_arc = lib.capped_tube(f"{px}_cr_swan_neck", [p_sw_l, 0.5 * (p_sw_l + p_sw_r) + np.array([0.0, 0.014, 0.048]), p_sw_r], 0.012, 0.012, p_copper, n=10, rigid_joint="Spine2")
-    items.append(compile_bdt_piece(f"{px}_boss_davo_alembic_rig", "Twin Fractional Naphtha Carboys & Copper Gooseneck Alembic", "back",
+    items.append(compile_bdt_piece(f"{px}_boss_davo_alembic_rig", "Cracked Davo's Twin Fractional Naphtha Carboys & Copper Gooseneck Alembic", "back",
                                    lock_dorsal_parts([pad_cr, mat_cr, ret_l, ret_r, swan_arc]), role="important_npc"))
 
     cr_rec: Dict[str, Any] = {
@@ -2055,9 +2067,14 @@ BODY_FROM: Dict[str, Any] = {
 }
 
 BOSS_ZERO_TIERS: List[Tuple[str, str]] = [
-    ("boss_dry_tongue_bf05",     "\"Dry-Tongue\" · Chieftain of the BF-05 Salt-Thirsters"),
-    ("boss_cracked_davo_bf06", "Cracked Davo · Boss of the BF-06 Glass-Eaters"),
-    ("boss_unit_zero_nine_bf07", "\"Unit Zero-Nine\" · High Mimic-Lord of the BF-07 Tin-Skulls"),
+    ("boss_dry_tongue_bf05",     "Dry-Tongue · Chieftain of the BF-05 Salt-Thirsters"),
+    ("boss_cracked_davo_bf06",   "Cracked Davo · Boss of the BF-06 Glass-Eaters"),
+    ("boss_unit_zero_nine_bf07", "Unit Zero-Nine · High Mimic-Lord of the BF-07 Tin-Skulls"),
+]
+
+STALE_FEMALE_W8_BOSSES: List[Dict[str, str]] = [
+    {"people_id": "bandits", "sex": "female", "tier_id": tid}
+    for tid, _ in BOSS_ZERO_TIERS
 ]
 
 FACE_COVERED_LEGACY_BANDITS = {
@@ -2075,10 +2092,9 @@ def assemble_complete_bandits_people(
     new4_m: Dict[str, Dict[str, Any]],
     new4_f: Dict[str, Dict[str, Any]],
     boss_m: Dict[str, Dict[str, Any]],
-    boss_f: Dict[str, Dict[str, Any]],
 ) -> Dict[str, Any]:
     """Read `peoples.json["bandits"]` (read-only!), preserve all 16 existing tiers, append the 4 new `BF-05`/`BF-07`
-    tiers (`sum(positive shares) == 1.000000`), and place all 3 `0.0`-share Bosses strictly LAST!"""
+    tiers (`sum(positive shares) == 1.000000`), and place all 3 male-only `0.0`-share Bosses strictly LAST!"""
     base_doc = json.loads((GODOT_CHAR_DIR / "peoples.json").read_text(encoding="utf-8"))
     ppl = next(copy.deepcopy(p) for p in base_doc["peoples"] if p.get("id") == "bandits")
 
@@ -2120,8 +2136,9 @@ def assemble_complete_bandits_people(
                 ppl["outfits"][sx][tid]["body_from"] = bf
     for tid, lbl in BOSS_ZERO_TIERS:
         t_labels[tid] = lbl
+        boss_m[tid]["label"] = lbl
         ppl["outfits"]["male"][tid] = boss_m[tid]
-        ppl["outfits"]["female"][tid] = boss_f[tid]
+        ppl["outfits"]["female"].pop(tid, None)
 
     assert len(ppl.get("hair", [])) > 0, "hair array must never be empty!"
     ppl["godot_native"] = True
@@ -2153,7 +2170,7 @@ def run_strict_bandits_audit(
     span_y = float(P_v[:, 1].max() - P_v[:, 1].min())
     assert 0.72 <= span_y <= 0.84, f"Unexpected cleaver span_y={span_y:.3f} m"
 
-    # 2. Verify all 23 tiers (20 positive + 3 zero-share bosses strictly last) & M/F outfit parity
+    # 2. Verify all crowd tiers + 3 male-only zero-share bosses strictly last
     pos_s = [Decimal(str(w)) for _, w in people_entry["tiers"] if float(w) > 0.0]
     assert len(pos_s) == 16 + len(NEW_4_TIER_SHARES) and sum(pos_s) == Decimal("1.000000"), f"Bad positive tiers: len={len(pos_s)}, sum={sum(pos_s)}"
     seen_z = False
@@ -2162,6 +2179,7 @@ def run_strict_bandits_audit(
             seen_z = True
         elif seen_z:
             raise AssertionError(f"Positive tier '{tid}' placed after 0.0 boss tier!")
+    boss_set = {tid for tid, _ in BOSS_ZERO_TIERS}
     assert [t for t, w in people_entry["tiers"] if float(w) == 0.0][-3:] == [
         "boss_dry_tongue_bf05",
         "boss_cracked_davo_bf06",
@@ -2179,10 +2197,12 @@ def run_strict_bandits_audit(
     m_by_id = {it["id"]: it for it in male_items}
     f_by_id = {it["id"]: it for it in female_items}
     assert len(m_by_id) == len(male_items) and len(f_by_id) == len(female_items), "Duplicate item IDs!"
-    assert len(m_by_id) == len(f_by_id), f"M/F item count mismatch: {len(m_by_id)} vs {len(f_by_id)}"
 
     for sex_k, imap in (("male", m_by_id), ("female", f_by_id)):
         for tid, _ in people_entry["tiers"]:
+            if sex_k == "female" and tid in boss_set:
+                assert tid not in people_entry["outfits"]["female"], f"Stale female boss {tid} not pruned!"
+                continue
             assert tid in people_entry["outfits"][sex_k], f"Missing {sex_k}.{tid}"
             o = people_entry["outfits"][sex_k][tid]
             for sl in ("head", "torso", "gloves", "legs", "feet", "back"):
@@ -2219,7 +2239,7 @@ def run_strict_bandits_audit(
     assert avg_kb < 350.0, f"Average garment `.glb` {avg_kb:.1f} KB exceeds 350 KB cap!"
     print(
         f"[AUDIT PASS] {len(male_items)}M + {len(female_items)}F = {len(all_garments)} `bdt_*` 1K PBR garments "
-        f"(avg {avg_kb:.1f} KB < 350 KB), {16 + len(NEW_4_TIER_SHARES)} crowd tiers + 3 bosses, & `bdt_dust_cloak_culvert_cleaver.glb` verified!"
+        f"(avg {avg_kb:.1f} KB < 350 KB), {16 + len(NEW_4_TIER_SHARES)} crowd tiers + 3 male bosses, & `bdt_dust_cloak_culvert_cleaver.glb` verified!"
     )
 
 
@@ -2240,29 +2260,33 @@ def _worker_compile_bandit_batch(job_kind: str, sex: str) -> Any:
 
 def main() -> None:
     t0 = time.perf_counter()
-    with _protect_core_writes(), lib.cultural_motif_scope(BDT_HEX, BDT_PATTERNS), bdt_pbr_hook():
-        print(">>> [1/3] Sculpting 1K PBR `bdt_dust_cloak_culvert_cleaver.glb` weapon prop...")
-        props_list = [build_culvert_cleaver_prop()]
+    np_doc = json.loads((GODOT_CHAR_DIR / "godot_native_props.json").read_text(encoding="utf-8"))
+    existing_cleaver = next((p for p in np_doc.get("props", []) if p.get("id") == "bdt_dust_cloak_culvert_cleaver"), None)
+    if existing_cleaver and (GODOT_CHAR_DIR / existing_cleaver["glb"]).exists():
+        props_list = [existing_cleaver]
+    else:
+        with _protect_core_writes(), lib.cultural_motif_scope(BDT_HEX, BDT_PATTERNS), bdt_pbr_hook():
+            print(">>> [1/3] Sculpting 1K PBR `bdt_dust_cloak_culvert_cleaver.glb` weapon prop...")
+            props_list = [build_culvert_cleaver_prop()]
 
-    print(">>> [2/3] Compiling 240 M+F `bdt_*` 1K PBR garments across ProcessPoolExecutor(max_workers=6)...")
+    print(">>> [2/3] Compiling M+F `bdt_*` 1K PBR garments across ProcessPoolExecutor(max_workers=5)...")
     jobs = [
         ("legacy16", "m"), ("new4", "m"), ("bosses3", "m"),
-        ("legacy16", "f"), ("new4", "f"), ("bosses3", "f"),
+        ("legacy16", "f"), ("new4", "f"),
     ]
-    with ProcessPoolExecutor(max_workers=6) as ex:
+    with ProcessPoolExecutor(max_workers=5) as ex:
         futs = [ex.submit(_worker_compile_bandit_batch, jk, sx) for jk, sx in jobs]
         leg_m = futs[0].result()
         new_m_items, new_m_outfits = futs[1].result()
         boss_m_items, boss_m_outfits = futs[2].result()
         leg_f = futs[3].result()
         new_f_items, new_f_outfits = futs[4].result()
-        boss_f_items, boss_f_outfits = futs[5].result()
 
     male_items = leg_m + new_m_items + boss_m_items
-    female_items = leg_f + new_f_items + boss_f_items
+    female_items = leg_f + new_f_items
 
     print(">>> [3/3] Building isolated `z_bandits_cluster2_manifest.json` & running strict 1K PBR audit...")
-    people_entry = assemble_complete_bandits_people(new_m_outfits, new_f_outfits, boss_m_outfits, boss_f_outfits)
+    people_entry = assemble_complete_bandits_people(new_m_outfits, new_f_outfits, boss_m_outfits)
     run_strict_bandits_audit(people_entry, male_items, female_items, props_list)
 
     gnat.write_culture_manifest(
@@ -2273,6 +2297,7 @@ def main() -> None:
         props_list=props_list,
         elapsed_sec=time.perf_counter() - t0,
         manifest_stem="z_bandits_cluster2",
+        delete_outfits=STALE_FEMALE_W8_BOSSES,
     )
 
 

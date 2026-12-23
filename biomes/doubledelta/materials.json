@@ -1,6 +1,6 @@
 {
  "build": "doubledelta",
- "note": "The Great Double Delta kit's adapter onto the Krator material library (core/materials/PLAN.md; biomes/doubledelta/PLAN.md \u00a79). Covers 100% of ground, mud, shell-lag, peat, blue amber-clay, bitumen tar-seep, limestone/loess bluff, colonial sponge, sea-pen, reed, driftwood, ria-amber, and bluff-forest surfaces (0 untextured meshes). Run python3 tools/textures/pack.py biomes/doubledelta after any change.",
+ "note": "The Great Double Delta kit's adapter onto the Krator material library (core/materials/PLAN.md; biomes/doubledelta/PLAN.md §9). Covers 100% of ground, mud, shell-lag, peat, blue amber-clay, bitumen tar-seep, limestone/loess bluff, colonial sponge, sea-pen, reed, driftwood, ria-amber, and bluff-forest surfaces (0 untextured meshes). Run python3 tools/textures/pack.py biomes/doubledelta after any change.",
  "size": 256,
  "families": {
   "ground.brown_mud_02": {
@@ -64,7 +64,7 @@
    "mapOnly": true
   },
   "rock.marl.blue": {
-   "lib": "rock.marl.blue",
+   "lib": "rock.amber.blueearth",
    "size": 512,
    "scale": [
     2.8,
@@ -139,7 +139,7 @@
    "mapOnly": true
   },
   "sponge": {
-   "lib": "organic.sponge",
+   "lib": "organic.sponge.chimney",
    "scale": [
     1.2,
     1.2
@@ -308,7 +308,7 @@
    "specular": 0.24
   },
   "seapen": {
-   "lib": "card.flora.coral",
+   "lib": "card.seapen.feather",
    "size": 512,
    "scale": [
     1.0,
@@ -1234,6 +1234,17 @@
      ]
     }
    ]
+  },
+  "penshell.byssus": {
+   "lib": "card.byssus.penshell",
+   "scale": [
+    1,
+    1
+   ],
+   "tint": {
+    "keep": 0.25,
+    "mean": null
+   }
   }
  }
 }

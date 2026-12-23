@@ -270,7 +270,7 @@ def _network_and_sim(E, whas, box, step):
     outlaws = [
         dict(id='BF-05', name='The Salt-Thirsters (Dust-Cloaks)', boss='Dry-Tongue', zone='the bowl',
              hq_px=[1138, 1158], subs_px=[[1152, 1152], [1095, 1168]], wants=['water', 'grain', 'salt'], bounty_talents=650),
-        dict(id='BF-06', name='The Glass-Eaters (Naphtha-Breathers)', boss='The Cracked Retort', zone='Stalker Gate',
+        dict(id='BF-06', name='The Glass-Eaters (Naphtha-Breathers)', boss='Cracked Davo', culture='outlaw', room_culture='outlaw-bf06', zone='Stalker Gate',
              hq_px=[1385, 1110], subs_px=[[1330, 1095], [1295, 1125]], wants=['oil', 'sulfur', 'water', 'grain'], bounty_talents=900),
         dict(id='BF-07', name='The Tin-Skulls (Stalker-Mimics)', boss='Unit Zero-Nine', zone='the catch',
              hq_px=[1112, 1434], subs_px=[[1034, 1266], [1076, 1466]], wants=['alloy', 'cells', 'tools', 'water'], bounty_talents=850),

@@ -58,12 +58,16 @@ static func make_pbr_mat(
 	m.uv1_triplanar = true
 	m.uv1_world_triplanar = false
 	m.uv1_scale = Vector3(uv_sc, uv_sc, uv_sc)
-	var alb := KitPbrHydrator.load_tex_cached(root + "/albedo.webp", tex_cache)
+	var alb := KitPbrHydrator.load_tex_cached(root + "/albedo.jpg", tex_cache)
+	if alb == null:
+		alb = KitPbrHydrator.load_tex_cached(root + "/albedo.webp", tex_cache)
 	if alb == null:
 		alb = KitPbrHydrator.load_tex_cached(root + "/albedo.png", tex_cache)
 	if alb != null:
 		m.albedo_texture = alb
-	var nrm := KitPbrHydrator.load_tex_cached(root + "/normal.webp", tex_cache)
+	var nrm := KitPbrHydrator.load_tex_cached(root + "/normal.jpg", tex_cache)
+	if nrm == null:
+		nrm = KitPbrHydrator.load_tex_cached(root + "/normal.webp", tex_cache)
 	if nrm == null:
 		nrm = KitPbrHydrator.load_tex_cached(root + "/normal.png", tex_cache)
 	if nrm != null:

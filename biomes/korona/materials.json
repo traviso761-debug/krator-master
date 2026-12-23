@@ -500,6 +500,17 @@
    },
    "roughLift": 0.1,
    "specular": 0.5
+  },
+  "rock.rhyolite": {
+   "lib": "rock.rhyolite.flowbanded",
+   "scale": [
+    1,
+    1
+   ],
+   "tint": {
+    "keep": 0.5,
+    "mean": 0.78
+   }
   }
  }
 }

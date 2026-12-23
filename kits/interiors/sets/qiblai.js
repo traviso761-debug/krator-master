@@ -12,41 +12,58 @@
   const R3 = function (v) { return Math.round(v * 1000) / 1000; };
   const STEEP = { w: 0.88, riser: 0.2, tread: 0.22 };
 
+  function qBatK(w, h, d) { return 1 - 2 * h * 0.025 / Math.min(w, d) > 0.97 ? 0.98 : 0.96; }
+  function qStack(cx, cz, w, d, hs, o) {
+    let ww = w, dd = d; hs.forEach(function (h) { const k = qBatK(ww, h, dd); ww *= k; dd *= k; });
+    const P = [cx - ww / 2, cx + ww / 2, cz - dd / 2, cz + dd / 2];
+    const doors = (o.doors || []).map(function (D) {
+      const x = D.at[0], z = D.at[1], ex = Math.min(Math.abs(x - P[0]), Math.abs(x - P[1])), ez = Math.min(Math.abs(z - P[2]), Math.abs(z - P[3]));
+      const outX = x < P[0] || x > P[1], outZ = z < P[2] || z > P[3];
+      const onX = outX && !outZ ? true : outZ && !outX ? false : ex < ez;
+      const at = onX ? [x < cx ? P[0] : P[1], Math.max(P[2] + 0.6, Math.min(P[3] - 0.6, z))] : [Math.max(P[0] + 0.6, Math.min(P[1] - 0.6, x)), z < cz ? P[2] : P[3]];
+      return Object.assign({}, D, { at: [R3(at[0]), R3(at[1])] });
+    });
+    return Object.assign({ id: o.id || 'house', poly: rect(R3(ww), R3(dd), cx, cz), y: o.y == null ? 0 : o.y,
+      levels: o.levels || hs.map(function (h) { return { h: h }; }), wall: o.wall == null ? 0.4 : o.wall,
+      roof: o.roof || 'flat', doors: doors, program: o.program, inset: true },
+      o.stair ? { stair: o.stair } : {}, o.windows === false ? { windows: false } : {});
+  }
+
   function gateMarketRanges(W, D) {
-    const Dr = 6, P = 0.5, hs = [{ h: 3.8 }, { h: 2.9 }], halfW = R3((W - 4.4) / 2), cx = R3(2.2 + halfW / 2), sideL = D - 2 * Dr;
+    const Dr = 6, P = 0.5, hs = [4.2, 3.2], lv = [{ h: 3.8 }, { h: 2.9 }], halfW = R3((W - 4.4) / 2), cx = R3(2.2 + halfW / 2), sideL = D - 2 * Dr;
     return [
-      { id: 'front-w', poly: rect(halfW, Dr, -cx, R3(D / 2 - Dr / 2)), y: P, levels: hs, wall: 0.35, roof: 'flat', stair: STEEP,
-        doors: [{ at: [-cx, R3(D / 2 - Dr)], w: 1.2 }], program: [['shop', 'store'], ['bedroom', 'store']] },
-      { id: 'front-e', poly: rect(halfW, Dr, cx, R3(D / 2 - Dr / 2)), y: P, levels: hs, wall: 0.35, roof: 'flat', stair: STEEP,
-        doors: [{ at: [cx, R3(D / 2 - Dr)], w: 1.2 }], program: [['shop', 'store'], ['bedroom', 'store']] },
-      { id: 'back-w', poly: rect(halfW, Dr, -cx, R3(-D / 2 + Dr / 2)), y: P, levels: hs, wall: 0.35, roof: 'flat', stair: STEEP,
-        doors: [{ at: [-cx, R3(-D / 2 + Dr)], w: 1.2 }], program: [['shop', 'store'], ['bedroom', 'store']] },
-      { id: 'back-e', poly: rect(halfW, Dr, cx, R3(-D / 2 + Dr / 2)), y: P, levels: hs, wall: 0.35, roof: 'flat', stair: STEEP,
-        doors: [{ at: [cx, R3(-D / 2 + Dr)], w: 1.2 }], program: [['shop', 'store'], ['bedroom', 'store']] },
-      { id: 'west-range', poly: rect(Dr, sideL, R3(-W / 2 + Dr / 2), 0), y: P, levels: hs, wall: 0.35, roof: 'flat', stair: STEEP,
-        doors: [{ at: [R3(-W / 2 + Dr), 0], w: 1.2 }], program: [['shop', 'shop', 'store'], ['bedroom', 'store']] },
-      { id: 'east-range', poly: rect(Dr, sideL, R3(W / 2 - Dr / 2), 0), y: P, levels: hs, wall: 0.35, roof: 'flat', stair: STEEP,
-        doors: [{ at: [R3(W / 2 - Dr), 0], w: 1.2 }], program: [['shop', 'shop', 'store'], ['bedroom', 'store']] }
+      qStack(-cx, R3(D / 2 - Dr / 2), halfW, Dr, hs, { id: 'front-w', y: P, levels: lv, wall: 0.35, stair: STEEP,
+        doors: [{ at: [-cx, R3(D / 2 - Dr)], w: 1.2 }], program: [['shop', 'store'], ['bedroom', 'store']] }),
+      qStack(cx, R3(D / 2 - Dr / 2), halfW, Dr, hs, { id: 'front-e', y: P, levels: lv, wall: 0.35, stair: STEEP,
+        doors: [{ at: [cx, R3(D / 2 - Dr)], w: 1.2 }], program: [['shop', 'store'], ['bedroom', 'store']] }),
+      qStack(-cx, R3(-D / 2 + Dr / 2), halfW, Dr, hs, { id: 'back-w', y: P, levels: lv, wall: 0.35, stair: STEEP,
+        doors: [{ at: [-cx, R3(-D / 2 + Dr)], w: 1.2 }], program: [['shop', 'store'], ['bedroom', 'store']] }),
+      qStack(cx, R3(-D / 2 + Dr / 2), halfW, Dr, hs, { id: 'back-e', y: P, levels: lv, wall: 0.35, stair: STEEP,
+        doors: [{ at: [cx, R3(-D / 2 + Dr)], w: 1.2 }], program: [['shop', 'store'], ['bedroom', 'store']] }),
+      qStack(R3(-W / 2 + Dr / 2), 0, Dr, sideL, hs, { id: 'west-range', y: P, levels: lv, wall: 0.35, stair: STEEP,
+        doors: [{ at: [R3(-W / 2 + Dr), 0], w: 1.2 }], program: [['shop', 'shop', 'store'], ['bedroom', 'store']] }),
+      qStack(R3(W / 2 - Dr / 2), 0, Dr, sideL, hs, { id: 'east-range', y: P, levels: lv, wall: 0.35, stair: STEEP,
+        doors: [{ at: [R3(W / 2 - Dr), 0], w: 1.2 }], program: [['shop', 'shop', 'store'], ['bedroom', 'store']] })
     ];
   }
 
   function monasteryBodies(hospital) {
-    const W = 52, D = 52, P = 1.2, Dr = 7, sideL = D - 2 * Dr;
+    const W = 52, D = 52, P = 1.2, Dr = 7, sideL = D - 2 * Dr, rHs = [3.4, 3.0], rLv = [{ h: 3.1 }, { h: 2.8 }];
     const rangeProg = hospital
       ? [['qb_hospital', 'kitchen', 'store'], ['qb_hospital', 'study']]
       : [['shrine', 'kitchen', 'dormitory', 'store'], ['dormitory', 'study', 'dormitory']];
     return [
-      { id: 'dukhang', poly: rect(24, 17, 0, -8.3), y: 1.8, levels: [{ h: 4.7 }, { h: 3.7 }, { h: 3.3 }], wall: 0.45, roof: 'flat',
+      qStack(0, -8.3, 24, 17, [5.0, 4.0, 3.6], { id: 'dukhang', y: 1.8, levels: [{ h: 4.7 }, { h: 3.7 }, { h: 3.3 }], wall: 0.45,
         doors: [{ at: [0, 0.2], w: 2.6 }],
         program: hospital
           ? [['qb_dukhang', 'qb_hospital'], ['qb_hospital', 'workshop'], ['study', 'library']]
-          : [['qb_dukhang', 'shrine'], ['library', 'study'], ['study', 'shrine']] },
-      { id: 'back-cells', poly: rect(W, Dr, 0, R3(-D / 2 + Dr / 2)), y: P, levels: [{ h: 3.1 }, { h: 2.8 }], wall: 0.4, roof: 'flat', stair: STEEP,
-        doors: [{ at: [-17.0, R3(-D / 2 + Dr)], w: 1.1 }], program: rangeProg },
-      { id: 'west-cells', poly: rect(Dr, sideL, R3(-W / 2 + Dr / 2), 0), y: P, levels: [{ h: 3.1 }, { h: 2.8 }], wall: 0.4, roof: 'flat', stair: STEEP,
-        doors: [{ at: [R3(-W / 2 + Dr), 0], w: 1.1 }], program: rangeProg },
-      { id: 'east-cells', poly: rect(Dr, sideL, R3(W / 2 - Dr / 2), 0), y: P, levels: [{ h: 3.1 }, { h: 2.8 }], wall: 0.4, roof: 'flat', stair: STEEP,
-        doors: [{ at: [R3(W / 2 - Dr), 0], w: 1.1 }], program: rangeProg }
+          : [['qb_dukhang', 'shrine'], ['library', 'study'], ['study', 'shrine']] }),
+      qStack(0, R3(-D / 2 + Dr / 2), W, Dr, rHs, { id: 'back-cells', y: P, levels: rLv, wall: 0.4, stair: STEEP,
+        doors: [{ at: [-17.0, R3(-D / 2 + Dr)], w: 1.1 }], program: rangeProg }),
+      qStack(R3(-W / 2 + Dr / 2), 0, Dr, sideL, rHs, { id: 'west-cells', y: P, levels: rLv, wall: 0.4, stair: STEEP,
+        doors: [{ at: [R3(-W / 2 + Dr), 0], w: 1.1 }], program: rangeProg }),
+      qStack(R3(W / 2 - Dr / 2), 0, Dr, sideL, rHs, { id: 'east-cells', y: P, levels: rLv, wall: 0.4, stair: STEEP,
+        doors: [{ at: [R3(W / 2 - Dr), 0], w: 1.1 }], program: rangeProg })
     ];
   }
 
@@ -199,25 +216,49 @@
 
     { key: 'qb_monastery_half', name: 'Great monastery (astride its avenue)', wealth: 0.76, types: ['religious', 'multi-family dwelling'], units: 2, lot: [56, 35],
       bodies: [
-        { id: 'dukhang', poly: rect(22.0, 12.0, 0, -3.4), y: 1.7, levels: [{ h: 4.4 }, { h: 3.6 }], wall: 0.45, roof: 'flat',
-          doors: [{ at: [0, 2.6], w: 2.4 }], program: [['qb_dukhang', 'shrine'], ['library', 'study']] },
-        { id: 'back-cells', poly: rect(56.0, 6.0, 0, -13.0), y: 1.2, levels: [{ h: 3.1 }, { h: 2.8 }], wall: 0.4, roof: 'flat', stair: STEEP,
-          doors: [{ at: [-16.0, -10.0], w: 1.1 }], program: [['shrine', 'kitchen', 'dormitory', 'store'], ['dormitory', 'study']] },
-        { id: 'west-cells', poly: rect(6.0, 20.0, -25.0, 3.0), y: 1.2, levels: [{ h: 3.1 }, { h: 2.8 }], wall: 0.4, roof: 'flat', stair: STEEP,
-          doors: [{ at: [-22.0, 3.0], w: 1.1 }], program: [['dormitory', 'store'], ['dormitory', 'study']] },
-        { id: 'east-cells', poly: rect(6.0, 20.0, 25.0, 3.0), y: 1.2, levels: [{ h: 3.1 }, { h: 2.8 }], wall: 0.4, roof: 'flat', stair: STEEP,
-          doors: [{ at: [22.0, 3.0], w: 1.1 }], program: [['kitchen', 'dormitory'], ['dormitory', 'store']] }],
+        qStack(0, -3.4, 22.0, 12.0, [4.6, 3.8], { id: 'dukhang', y: 1.7, levels: [{ h: 4.4 }, { h: 3.6 }], wall: 0.45,
+          doors: [{ at: [0, 2.6], w: 2.4 }], program: [['qb_dukhang', 'shrine'], ['library', 'study']] }),
+        qStack(0, -13.0, 56.0, 6.0, [3.3, 3.0], { id: 'back-cells', y: 1.2, levels: [{ h: 3.1 }, { h: 2.8 }], wall: 0.4, stair: STEEP,
+          doors: [{ at: [-16.0, -10.0], w: 1.1 }], program: [['shrine', 'kitchen', 'dormitory', 'store'], ['dormitory', 'study']] }),
+        qStack(-25.0, 3.0, 6.0, 20.0, [3.3, 3.0], { id: 'west-cells', y: 1.2, levels: [{ h: 3.1 }, { h: 2.8 }], wall: 0.4, stair: STEEP,
+          doors: [{ at: [-22.0, 3.0], w: 1.1 }], program: [['dormitory', 'store'], ['dormitory', 'study']] }),
+        qStack(25.0, 3.0, 6.0, 20.0, [3.3, 3.0], { id: 'east-cells', y: 1.2, levels: [{ h: 3.1 }, { h: 2.8 }], wall: 0.4, stair: STEEP,
+          doors: [{ at: [22.0, 3.0], w: 1.1 }], program: [['kitchen', 'dormitory'], ['dormitory', 'store']] })],
       note: 'half of an axial spoke monastery (56 x 32 on 1.2 m plinth) fronting the processional avenue' },
 
     { key: 'qb_college', name: "Grammarians' college", wealth: 0.78, types: ['religious', 'civic'], lot: [34, 36],
       bodies: [
-        { id: 'library-hall', poly: rect(30.0, 11.0, 0, -10.5), y: 1.0, levels: [{ h: 4.4 }, { h: 3.6 }], wall: 0.42, roof: 'flat',
-          doors: [{ at: [0, -5.0], w: 2.0 }], program: [['school', 'library'], ['library', 'study']] },
-        { id: 'west-wing', poly: rect(6.0, 22.0, -14.0, 2.0), y: 1.0, levels: [{ h: 3.2 }, { h: 2.8 }], wall: 0.38, roof: 'flat', stair: STEEP,
-          doors: [{ at: [-11.0, 2.0], w: 1.1 }], program: [['school', 'study'], ['study', 'store']] },
-        { id: 'east-wing', poly: rect(6.0, 22.0, 14.0, 2.0), y: 1.0, levels: [{ h: 3.2 }, { h: 2.8 }], wall: 0.38, roof: 'flat', stair: STEEP,
-          doors: [{ at: [11.0, 2.0], w: 1.1 }], program: [['school', 'shrine'], ['study', 'library']] }],
+        qStack(0, -10.5, 30.0, 11.0, [4.6, 3.8], { id: 'library-hall', y: 1.0, levels: [{ h: 4.4 }, { h: 3.6 }], wall: 0.42,
+          doors: [{ at: [0, -5.0], w: 2.0 }], program: [['school', 'library'], ['library', 'study']] }),
+        qStack(-14.0, 2.0, 6.0, 22.0, [3.4, 3.0], { id: 'west-wing', y: 1.0, levels: [{ h: 3.2 }, { h: 2.8 }], wall: 0.38, stair: STEEP,
+          doors: [{ at: [-11.0, 2.0], w: 1.1 }], program: [['school', 'study'], ['study', 'store']] }),
+        qStack(14.0, 2.0, 6.0, 22.0, [3.4, 3.0], { id: 'east-wing', y: 1.0, levels: [{ h: 3.2 }, { h: 2.8 }], wall: 0.38, stair: STEEP,
+          doors: [{ at: [11.0, 2.0], w: 1.1 }], program: [['school', 'shrine'], ['study', 'library']] })],
       note: 'the Grammarians\' College (34 x 32 on 1.0 m plinth) bearing the Sound-Grid Syllabary frieze along its library hall' },
+
+    { key: 'qb_cell_range', name: 'Range of cells', wealth: 0.45, types: ['religious', 'multi-family dwelling'], units: 2, lot: [48, 10],
+      bodies: [qStack(0, -1.5, 48.0, 6.6, [3.2], { id: 'cells', y: 0.5, levels: [{ h: 3.0 }], wall: 0.35,
+        doors: Array.from({ length: 12 }, function (_, i) { return { at: [R3(-24 + 48 * (i + 0.5) / 12 + 0.85), 1.8], w: 0.9 }; }),
+        program: [['dormitory', 'dormitory', 'bedroom', 'bedroom', 'bedroom', 'bedroom']] })],
+      note: 'single-storey 48 m terrace range of twelve monks\' cells behind a prayer-drum cloister walk' },
+
+    { key: 'qb_college_range', name: 'College range (house of studies)', wealth: 0.65, types: ['religious', 'civic'], lot: [80, 15],
+      bodies: [qStack(0, -1.3, 80.0, 11.6, [3.4, 3.0], { id: 'college', y: 0.7, levels: [{ h: 3.2 }, { h: 2.8 }], wall: 0.4, stair: STEEP,
+        doors: Array.from({ length: 6 }, function (_, i) { return { at: [R3(-40 + 80 * (i + 0.5) / 6), 4.5], w: 1.6 }; }),
+        program: [['school', 'library', 'school', 'kitchen', 'store'], ['dormitory', 'dormitory', 'dormitory', 'study']] })],
+      note: 'two-storey 80 m house-of-studies lecture and dormitory range with court cloister' },
+
+    { key: 'qb_college_range_m', name: 'College range (house of studies, side)', wealth: 0.65, types: ['religious', 'multi-family dwelling'], units: 2, lot: [50, 15],
+      bodies: [qStack(0, -1.3, 50.0, 11.6, [3.4, 3.0], { id: 'college-m', y: 0.7, levels: [{ h: 3.2 }, { h: 2.8 }], wall: 0.4, stair: STEEP,
+        doors: Array.from({ length: 4 }, function (_, i) { return { at: [R3(-25 + 50 * (i + 0.5) / 4), 4.5], w: 1.6 }; }),
+        program: [['school', 'library', 'kitchen', 'store'], ['dormitory', 'dormitory', 'study']] })],
+      note: 'two-storey 50 m side college range' },
+
+    { key: 'qb_college_range_s', name: 'College range (house of studies, gate side)', wealth: 0.65, types: ['religious', 'multi-family dwelling'], units: 2, lot: [31, 15],
+      bodies: [qStack(0, -1.3, 31.0, 11.6, [3.4, 3.0], { id: 'college-s', y: 0.7, levels: [{ h: 3.2 }, { h: 2.8 }], wall: 0.4, stair: STEEP,
+        doors: Array.from({ length: 2 }, function (_, i) { return { at: [R3(-15.5 + 31 * (i + 0.5) / 2), 4.5], w: 1.6 }; }),
+        program: [['school', 'study', 'store'], ['dormitory', 'study']] })],
+      note: 'two-storey 31 m gate-flanking college/refectory range' },
 
     { key: 'qb_gate_temple', name: 'Gate temple', wealth: 0.78, types: ['religious'], lot: [17, 20],
       bodies: [{ id: 'temple', poly: rect(16.0, 13.0, 0, -1.5), y: 1.4, levels: [{ h: 4.4 }, { h: 3.4 }], wall: 0.42, roof: 'flat',
@@ -231,12 +272,12 @@
 
     { key: 'qb_caravanserai', name: 'Caravanserai', wealth: 0.52, types: ['tavern/inn', 'infrastructure'], lot: [44, 48],
       bodies: [
-        { id: 'back-range', poly: rect(44.0, 6.5, 0, -18.75), y: 0.6, levels: [{ h: 3.4 }, { h: 2.8 }], wall: 0.4, roof: 'flat', stair: STEEP,
-          doors: [{ at: [-1.7, -15.5], w: 1.2 }], program: [['tavern', 'kitchen', 'store'], ['bedroom', 'bedroom', 'dormitory']] },
-        { id: 'west-range', poly: rect(6.5, 31.0, -18.75, 0), y: 0.6, levels: [{ h: 3.4 }, { h: 2.8 }], wall: 0.4, roof: 'flat', stair: STEEP,
-          doors: [{ at: [-15.5, -1.7], w: 1.2 }], program: [['stable', 'store'], ['dormitory', 'bedroom']] },
-        { id: 'east-range', poly: rect(6.5, 31.0, 18.75, 0), y: 0.6, levels: [{ h: 3.4 }, { h: 2.8 }], wall: 0.4, roof: 'flat', stair: STEEP,
-          doors: [{ at: [15.5, 1.7], w: 1.2 }], program: [['shop', 'store'], ['bedroom', 'bedroom']] }],
+        qStack(0, -18.75, 44.0, 6.5, [3.6, 3.0], { id: 'back-range', y: 0.6, levels: [{ h: 3.4 }, { h: 2.8 }], wall: 0.4, stair: STEEP,
+          doors: [{ at: [-1.7, -15.5], w: 1.2 }], program: [['tavern', 'kitchen', 'store'], ['bedroom', 'bedroom', 'dormitory']] }),
+        qStack(-18.75, 0, 6.5, 31.0, [3.6, 3.0], { id: 'west-range', y: 0.6, levels: [{ h: 3.4 }, { h: 2.8 }], wall: 0.4, stair: STEEP,
+          doors: [{ at: [-15.5, -1.7], w: 1.2 }], program: [['stable', 'store'], ['dormitory', 'bedroom']] }),
+        qStack(18.75, 0, 6.5, 31.0, [3.6, 3.0], { id: 'east-range', y: 0.6, levels: [{ h: 3.4 }, { h: 2.8 }], wall: 0.4, stair: STEEP,
+          doors: [{ at: [15.5, 1.7], w: 1.2 }], program: [['shop', 'store'], ['bedroom', 'bedroom']] })],
       note: 'road caravanserai (44 x 44 on 0.6 m plinth) with yak-stable lean-tos along the court and merchant rooms above' },
 
     { key: 'qb_ghats', name: 'Ghats', wealth: 0.72, types: ['religious', 'infrastructure'], lot: [48, 30],
@@ -271,14 +312,14 @@
       note: 'the two-storey Rainbow Temple sanctum (28 x 28 dukhang/audience ground hall at y 18.9 plus the centered 19.6 x 19.6 red upper lantern shrine and scripture library at y 24.2) atop the three 6 m stepped platforms under the city\'s sole golden dome' },
 
     { key: 'qb_hall_decree', name: 'Hall of the Decree (the Prismarchy)', wealth: 0.94, types: ['civic', 'religious'], lot: [42, 42],
-      bodies: [{ id: 'decree-hall', poly: rect(40.0, 28.0, 0, -3.0), y: 2.2, levels: [{ h: 5.8 }, { h: 4.4 }, { h: 4.0 }], wall: 0.55, roof: 'flat',
+      bodies: [qStack(0, -3.0, 40.0, 28.0, [6.0, 4.6, 4.2], { id: 'decree-hall', y: 2.2, levels: [{ h: 5.8 }, { h: 4.4 }, { h: 4.0 }], wall: 0.55,
         doors: [{ at: [0, 11.0], w: 3.2 }, { at: [-9.0, 11.0], w: 1.8 }, { at: [9.0, 11.0], w: 1.8 }],
-        program: [['audience', 'qb_dukhang', 'committee'], ['committee', 'library', 'study'], ['study', 'shrine', 'store']] }],
+        program: [['audience', 'qb_dukhang', 'committee'], ['committee', 'library', 'study'], ['study', 'shrine', 'store']] })],
       note: 'seat of the Council of Eight Prismarchs (40 x 28 at z -3 on 2.2 m plinth, ten-column portico and eight spoke banners)' },
 
     { key: 'qb_treasury', name: 'Treasury', wealth: 0.88, types: ['civic'], lot: [24, 26],
-      bodies: [{ id: 'treasury', poly: rect(24.0, 20.0, 0, -1.0), y: 1.6, levels: [{ h: 4.8 }, { h: 4.0 }, { h: 3.6 }], wall: 0.55, roof: 'flat', windows: false,
-        doors: [{ at: [0, 9.0], w: 2.2 }], program: [['guard', 'magazine'], ['magazine', 'store'], ['study', 'store']] }],
+      bodies: [qStack(0, -1.0, 24.0, 20.0, [5.0, 4.2, 3.8], { id: 'treasury', y: 1.6, levels: [{ h: 4.8 }, { h: 4.0 }, { h: 3.6 }], wall: 0.55, windows: false,
+        doors: [{ at: [0, 9.0], w: 2.2 }], program: [['guard', 'magazine'], ['magazine', 'store'], ['study', 'store']] })],
       note: 'the iron-barred three-storey Treasury of the Faith (24 x 20 at z -1 on 1.6 m plinth, slit vents below top floor)' },
 
     { key: 'qb_great_wheel', name: 'Great wheel house', types: ['religious'], lot: [34, 28],

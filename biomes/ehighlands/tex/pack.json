@@ -18,8 +18,8 @@
    "size": 512,
    "source": {
     "albedo": "21a39f46cc68f0695f00163d9ac852dbc1f49fc6",
-    "normal": "b60374ca3ea947f442164fe251a317965358a0ed",
-    "roughness": "941d7278c18bd0191977f07a5ad08b1f6ab552ae"
+    "normal": "d22878e9f853accb0831467b004d53f74f46a93b",
+    "roughness": "62c678dcec3afe28ff44d9af10042204e7921f45"
    },
    "specular": 0.25,
    "tint": {
@@ -46,8 +46,8 @@
    "size": 512,
    "source": {
     "albedo": "06c3961d168fa0d3ab7ee01811ebca3e715585e2",
-    "normal": "1b3ffd078a48c5ae5b77d0ab2c5f1aca215635a0",
-    "roughness": "a556f6d974e26dd60da44062e0a9f86465ff5db6"
+    "normal": "3b6e0af61a9047d71dea89cb9b331530641b43ab",
+    "roughness": "5492f93dc84f22384954a5bae728c02c6cc8167d"
    },
    "specular": 0.15,
    "tint": {
@@ -74,7 +74,7 @@
    "size": 512,
    "source": {
     "albedo": "1fd8ccdb7fef24ccf7d31029f9c2c6b4b6e5b203",
-    "normal": "441efe015ced1ba19c8a01468210a80eef8759ce",
+    "normal": "3a55590ad26dc7070d3e2714c5c98130bf9b693f",
     "roughness": "42c327eabe3c61a36d11fccdbc1ad0f68bf54fb0"
    },
    "specular": 0.25,
@@ -102,8 +102,8 @@
    "size": 512,
    "source": {
     "albedo": "5f2dea1a0e19d17f4c68111a032823d62c1dc7d3",
-    "normal": "ebcfc80a8853cc06f567a08e5c851aababaabaac",
-    "roughness": "24325a1702ed9de1b4ac7a92b7b659c480e35fae"
+    "normal": "01ccd68aa4a736bcbcf3d3ada687570682706994",
+    "roughness": "6263b92b7191bc18f4d51a19a9763c3a932a1d65"
    },
    "specular": 0.2,
    "tint": {
@@ -149,16 +149,16 @@
    }
   },
   "beech": {
-   "anchor": "center",
+   "anchor": "none",
    "breakup": null,
    "card": true,
    "files": {
     "map": "beech.albedo.webp"
    },
-   "lib": "card.broadleaf",
+   "lib": "card.beech.southern",
    "metal": 0,
    "normalScale": 1.0,
-   "plants": 1,
+   "plants": 9,
    "roughLift": 0,
    "scale": [
     1,
@@ -166,14 +166,14 @@
    ],
    "size": 512,
    "source": {
-    "albedo": "d6a0f2964cc29192be13e6bfb3f2fe530d178e12"
+    "albedo": "0f9d4b322857f1ac388b15bbe36e371a43ee2ce0"
    },
    "specular": 0.2,
    "tint": {
     "contrast": 1.0,
     "keep": 0.0,
     "mean": 0.62,
-    "sourceMean": 0.3268
+    "sourceMean": 0.4515
    }
   },
   "bigfrond": {
@@ -348,8 +348,8 @@
    "size": 512,
    "source": {
     "albedo": "bd5eb8562f22b452bbd690265f5371664494bd06",
-    "normal": "38fc931d6fd4e81d5663bde68285c1b3638cf22d",
-    "roughness": "8726ed8ad1d55935a660504a22801c5b9059d9d2"
+    "normal": "e880b757c42c2687d736fa2691d8d9724089975e",
+    "roughness": "9fc470a468a7be14aa8082d62e4c9ca3971938bb"
    },
    "specular": 0.2,
    "tint": {
@@ -376,8 +376,8 @@
    "size": 512,
    "source": {
     "albedo": "410639659188ac4fab5aa79bb5bfe12ddc443712",
-    "normal": "c5133bb47d5c969ab2ef2f16167cf8b36770999a",
-    "roughness": "7bcc13f13283b214baffae4d0f4d235a694da73b"
+    "normal": "0a9abf69f9dbb84684efdfa285a52908c57a6c65",
+    "roughness": "69d3061c0e523e7f6bf8971acd282fdef4d5b1d7"
    },
    "specular": 0.25,
    "tint": {
@@ -404,8 +404,8 @@
    "size": 512,
    "source": {
     "albedo": "f8a5403776946d62de443923d4021b5898455185",
-    "normal": "10c8e6b7384c3c7a688607c14c24a910dce2a4c9",
-    "roughness": "51e3bceb9d2ec067fbf5b9e1bb5ce6ea72f86a9d"
+    "normal": "7104f7c4ef566bedd1d5fcd98688b38926aba672",
+    "roughness": "9cccf00bb6d738979431de4c684fc65cc6ac69c5"
    },
    "specular": 0.25,
    "tint": {
@@ -432,8 +432,8 @@
    "size": 512,
    "source": {
     "albedo": "3b29778b9d033baf91923890b45b43029a079316",
-    "normal": "1fa2269bbb3487946f8a8ccf42b77a50d72bce1b",
-    "roughness": "b146ad975ae28be4d25aca97a759093721569584"
+    "normal": "7b2529dcedbe0e4d15e7ff70af078cff0b16fafc",
+    "roughness": "4ce9a15aaf40fa6244bb21aee5046cba76d4b4fa"
    },
    "specular": 0.25,
    "tint": {
@@ -460,8 +460,8 @@
    "size": 512,
    "source": {
     "albedo": "7c9f181f15a81b052a868fd92534c102fefb2497",
-    "normal": "9cdc1c7dc243367f299773c3c61cd03fc449ca42",
-    "roughness": "390928f132512042a05c0299a78483918c297416"
+    "normal": "0b41c8f03c3bd9550e92f8819ed2bf0e8501d873",
+    "roughness": "56ce986b601b4dc22e5ce0f3ddcaf8d6b058ddc9"
    },
    "specular": 0.25,
    "tint": {
@@ -488,8 +488,8 @@
    "size": 512,
    "source": {
     "albedo": "fc2bc708d4b25ad6f29994ad783b86f951fa094f",
-    "normal": "2a7fe569c1fbabaf1eed4b17cd39de5d8e085419",
-    "roughness": "c32cfe4f0af9db81a0f32584768b638c3bfcb262"
+    "normal": "47a63a567b06f1e1d66ecc5396282fc967f6705d",
+    "roughness": "8914aad395cc2f16cd9d247322a1dddff4da49d3"
    },
    "specular": 0.25,
    "tint": {
@@ -516,8 +516,8 @@
    "size": 512,
    "source": {
     "albedo": "b4ab82fad03b33da957330ca9e680ef54007611f",
-    "normal": "91222e371e92cfc69ffe80c0019c4657ebf6ef23",
-    "roughness": "545078745c0f86555721ae7d45619c3cb467b2ba"
+    "normal": "71681aadb6f95541ec793e6d76ad729e17b7e5a8",
+    "roughness": "fb9b5786ab9be37647915829ad27be63c9d8b036"
    },
    "specular": 0.25,
    "tint": {
@@ -837,8 +837,8 @@
    "size": 512,
    "source": {
     "albedo": "aaf88a902c7884b33bae10514f73435615373e38",
-    "normal": "50f08e6cd00a745b9899a040a68c132719f1be13",
-    "roughness": "bbd1a4d1dd4dc8275176114996aa286c0c150c7f"
+    "normal": "c9685aba518ad1bbf4650de9c4fdf914b66b3d52",
+    "roughness": "56dc01bf30937e968a46d0428008a6872ac5bee0"
    },
    "specular": 0.2,
    "tint": {

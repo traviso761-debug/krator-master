@@ -18,7 +18,7 @@
    'voth', 'iziz', 'beast-rider', 'generic', 'scrap', 'lizardmen', 'eastabyss', 'xanadu', 'screamer', 'islander', 'republican',
    'rustic', 'painted', 'reedlake', 'post-apoc', 'hykkousoi', 'scyvoi', 'zeijani', 'ashnomad', 'eternian',
    'khaayken', 'tungang', 'fellgang', 'talovolci', 'jimjam', 'dalab', 'pylon', 'talia', 'shumari', 'guari', 'hill-talei', 'geomancer', 'qiblai',
-   'dasri', 'coyote', 'tabisti', 'timpar-kuran', 'korona', 'silkhead', 'dzagh-vardzi', 'kulanewa', 'fleet-born', 'shore-kin', 'vrivolci', 'oidong'];
+   'dasri', 'coyote', 'tabisti', 'timpar-kuran', 'korona', 'silkhead', 'dzagh-vardzi', 'kulanewa', 'fleet-born', 'shore-kin', 'vrivolci', 'oidong', 'delvers', 'outlaw'];
  // BUILDING_TYPES
  var CATALOG_TYPES = ['civic', 'market', 'shop', 'tavern', 'inn', 'industry', 'farm', 'dwelling-single', 'dwelling-multi',
    'infrastructure', 'religious', 'funerary'];
@@ -62,7 +62,9 @@
    'oidong': 'Oidong (the Order of Historians at Longsong)', 'archmen': 'Archmen (Ba-Aatzi)', 'warden': 'Warden Tribe',
    // the bandit kits' cultures (their kits added them at load until 2026-12-14)
    'dustdevil': 'Dust-Devils (Free Dasri raiders, BF-12)', 'hullfall': 'Hullfall (the Dasri scrap village in the Station crater, W9)',
-   'saltthirster': 'Salt-Thirsters (Dust-Cloaks)', 'tinskull': 'Tin-Skulls (Stalker-mimics, BF-07)'
+   'saltthirster': 'Salt-Thirsters (Dust-Cloaks)', 'tinskull': 'Tin-Skulls (Stalker-mimics, BF-07)',
+   // promoted staged catalog cultures (2026-12-22): guarded ruins delvers & shared outlaw HQ furniture
+   'delvers': 'Delvers', 'outlaw': 'Outlaws (bandit HQ)'
  };
  // cultures of a settlement with no catalog furniture set (yet): not in FURN_CULTURES, so test-tags.js does not look for them there
  // (Jimjam and Dalab have their culture files since 2026-11-03; a kit's own FURN pieces without a kits/catalog culture file count as none)

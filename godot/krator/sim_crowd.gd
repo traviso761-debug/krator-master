@@ -897,8 +897,32 @@ static func signature_clip(e: Dictionary) -> String:
 	var outs: Variant = (_peoples_by_id.get(String(e.get("people", "")), {}) as Dictionary).get("outfits")
 	if not outs is Dictionary:
 		return ""
-	var o: Variant = ((outs as Dictionary).get(String(e.get("body", "mpfb_male")).trim_prefix("mpfb_"), {}) as Dictionary).get(String(e.get("tier", "")))
+	var od := outs as Dictionary
+	var sx := String(e.get("body", "mpfb_male")).trim_prefix("mpfb_")
+	var tid := String(e.get("tier", ""))
+	var o: Variant = (od.get(sx, {}) as Dictionary).get(tid) if od.get(sx) is Dictionary else null
+	if not (o is Dictionary) and sx == "giant" and od.get("male") is Dictionary:
+		o = (od["male"] as Dictionary).get(tid)
 	return String((o as Dictionary).get("signature_clip", "")) if o is Dictionary else ""
+
+
+static func resolve_tier_body(people_id: String, tier_id: String, fallback_body: String = "mpfb_male") -> String:
+	if tier_id == "":
+		return fallback_body
+	_ensure_peoples()
+	var outs: Variant = (_peoples_by_id.get(people_id, {}) as Dictionary).get("outfits")
+	if not (outs is Dictionary):
+		return fallback_body
+	var od := outs as Dictionary
+	var fb_sx := fallback_body.trim_prefix("mpfb_")
+	if od.get(fb_sx) is Dictionary and (od[fb_sx] as Dictionary).get(tier_id) is Dictionary:
+		var o_fb: Dictionary = (od[fb_sx] as Dictionary)[tier_id]
+		return String(o_fb.get("body", fallback_body))
+	for sx in ["giant", "male", "female"]:
+		if od.get(sx) is Dictionary and (od[sx] as Dictionary).get(tier_id) is Dictionary:
+			var o_sx: Dictionary = (od[sx] as Dictionary)[tier_id]
+			return String(o_sx.get("body", "mpfb_" + sx))
+	return fallback_body
 
 
 func _pick_idle_clip(e: Dictionary, wp: Dictionary) -> String:
@@ -1305,47 +1329,129 @@ static func build_cultural_record(seed_val: int, kit: Dictionary, people_id: Str
 		reg_arg = region_override
 	elif region_override is String and String(region_override) != "":
 		reg_arg = String(region_override)
-	var sex := String(kit.get("body", "mpfb_male")).trim_prefix("mpfb_")
-	# an outlaw band's tier bodied from its home people (`body_from`, KChar.home_people): drawn as that tier alone, so the
-	# body comes from the home people too and not from whichever tier the draw would have picked
+	var body_id := String(kit.get("body", "mpfb_male"))
+	var sex := body_id.trim_prefix("mpfb_")
+	var outfits_all: Dictionary = people.get("outfits", {}) if people.get("outfits") is Dictionary else {}
+	var outfits_sex: Dictionary = outfits_all.get(sex, {}) if outfits_all.get(sex) is Dictionary else {}
+	if sex == "giant" and tier_override != "" and not outfits_sex.has(tier_override) and outfits_all.get("male") is Dictionary:
+		if (outfits_all["male"] as Dictionary).has(tier_override):
+			outfits_sex = outfits_all["male"]
+	var outfit: Dictionary = outfits_sex.get(tier_override, {}) if (tier_override != "" and outfits_sex.get(tier_override) is Dictionary) else {}
+	var has_incarnations: bool = outfit.get("incarnation_seeds") is Array and not (outfit["incarnation_seeds"] as Array).is_empty()
+	var is_fixed_leader: bool = (not outfit.is_empty()) and (not has_incarnations) and (
+		bool(outfit.get("fixed_face", false))
+		or outfit.has("face_seed")
+		or outfit.has("hero_face")
+		or tier_override.begins_with("hero_")
+		or tier_override.begins_with("boss_")
+		or tier_override.begins_with("hl_")
+		or tier_override.begins_with("herolite_")
+		or (outfit.get("ancestry") is Dictionary and outfit.get("morph") is Dictionary)
+	)
+	var draw_seed := seed_val
+	if is_fixed_leader:
+		draw_seed = int(outfit["face_seed"]) if outfit.has("face_seed") else KChar.act_salt("%s:%s:%s" % [people_id, tier_override, sex])
+	# an outlaw band's tier bodied from its home people (`body_from`, KChar.home_people) or a fixed leader: drawn as that tier
+	# alone, so the body comes from the home people too and not from whichever tier the draw would have picked
 	var draw_people: Dictionary = people
-	if tier_override != "" and not people.is_empty():
-		var o_bf: Variant = (people.get("outfits", {}) as Dictionary).get(sex, {}).get(tier_override)
-		if o_bf is Dictionary and (o_bf as Dictionary).get("body_from") != null:
-			draw_people = people.duplicate(false)
-			draw_people["tiers"] = [[tier_override, 1.0]]
-	var rec := KChar.stranger(seed_val, kit, draw_people if not draw_people.is_empty() else null, 0.48, reg_arg)
+	if not outfit.is_empty() and (outfit.get("body_from") != null or is_fixed_leader):
+		draw_people = people.duplicate(false)
+		draw_people["tiers"] = [[tier_override, 1.0]]
+	var rec := KChar.stranger(draw_seed, kit, draw_people if not draw_people.is_empty() else null, 0.48, reg_arg)
 
-	# Apply explicit cultural tier outfit while keeping randomized facial/body morphs, age/height/build, and skin/hair!
-	if tier_override != "" and not people.is_empty():
-		var outfits_sex: Dictionary = people.get("outfits", {}).get(sex, {})
-		if outfits_sex.has(tier_override):
-			var outfit: Dictionary = outfits_sex[tier_override]
-			rec["tier"] = tier_override
-			for slot in ["head", "torso", "gloves", "legs", "feet", "back", "implant"]:
-				var want = outfit.get(slot)
-				var valid := false
-				if want != null:
-					for it in kit["items"]:
-						if it["id"] == want and it["slot"] == slot and KChar.fits(it, rec, kit):
-							valid = true
-							break
-				rec["armour"][slot] = want if valid else null
-			if outfit.has("beard"):
-				rec["beard"] = outfit.get("beard")
-			if outfit.has("hair"):
-				rec["hair"] = outfit.get("hair")
-			if outfit.get("hold") is Dictionary:
-				rec["hold"] = (outfit["hold"] as Dictionary).duplicate(true)
+	if not outfit.is_empty():
+		rec["tier"] = tier_override
+		for slot in ["head", "torso", "gloves", "legs", "feet", "back", "implant"]:
+			var want = outfit.get(slot)
+			var valid := false
+			if want != null:
+				for it in kit["items"]:
+					if it["id"] == want and it["slot"] == slot and KChar.fits(it, rec, kit):
+						valid = true
+						break
+			rec["armour"][slot] = want if valid else null
+		if is_fixed_leader:
+			if not outfit.has("hair") and not KChar.replaces_head(rec, kit):
+				var style_src: Dictionary = people
+				if outfit.get("body_from") != null:
+					var hp_st := KChar.home_people(outfit["body_from"], KChar.KRand.Stream.new(draw_seed))
+					if not hp_st.is_empty():
+						style_src = hp_st
+				var st_map: Dictionary = style_src.get("styles", {}) if style_src.get("styles") is Dictionary else {}
+				var st_list: Variant = st_map.get(sex)
+				if not (st_list is Array) and sex == "giant":
+					st_list = st_map.get("male")
+				if st_list is Array and not (st_list as Array).is_empty():
+					var valid_hairs: Array = []
+					for st_id_v: Variant in (st_list as Array):
+						var st_id := String(st_id_v)
+						for it_h in kit["items"]:
+							if it_h["id"] == st_id and it_h["slot"] == "hair" and KChar.fits(it_h, rec, kit):
+								valid_hairs.append(st_id)
+								break
+					if not valid_hairs.is_empty():
+						rec["hair"] = valid_hairs[posmod(draw_seed, valid_hairs.size())]
+			if outfit.get("skin") is Array and not (outfit["skin"] as Array).is_empty():
+				rec["skin"] = String((outfit["skin"] as Array)[0])
+			elif outfit.get("skin") is String and String(outfit["skin"]) != "":
+				rec["skin"] = String(outfit["skin"])
+			if outfit.get("hair_colors") is Array and not (outfit["hair_colors"] as Array).is_empty():
+				rec["hair_color"] = String((outfit["hair_colors"] as Array)[0])
+			elif outfit.get("hair_color") is String and String(outfit["hair_color"]) != "":
+				rec["hair_color"] = String(outfit["hair_color"])
+			if outfit.get("eye_colors") is Array and not (outfit["eye_colors"] as Array).is_empty():
+				rec["eye_color"] = String((outfit["eye_colors"] as Array)[0])
+			elif outfit.get("eyes") is Array and not (outfit["eyes"] as Array).is_empty():
+				rec["eye_color"] = String((outfit["eyes"] as Array)[0])
+			elif outfit.get("eye_color") is String and String(outfit["eye_color"]) != "":
+				rec["eye_color"] = String(outfit["eye_color"])
+			if outfit.get("ancestry") is Dictionary:
+				var anc := {}
+				var o_anc: Dictionary = outfit["ancestry"]
+				for ak_v: Variant in o_anc.keys():
+					var av: Variant = o_anc[ak_v]
+					if av is Array and (av as Array).size() >= 2:
+						anc[String(ak_v)] = 0.5 * (float((av as Array)[0]) + float((av as Array)[1]))
+					elif av is float or av is int:
+						anc[String(ak_v)] = float(av)
+				rec["ancestry"] = anc
+			if outfit.has("skin_metallic"):
+				rec["skin_metallic"] = float(outfit["skin_metallic"])
+			if outfit.get("morph") is Dictionary:
+				var m_fixed := {
+					"age": 0.0,
+					"muscle": 0.0,
+					"weight": 0.0,
+					"height": 0.0,
+					"proportions": 0.0,
+					"cupsize": 0.0,
+					"firmness": 0.0,
+				}
+				var o_morph: Dictionary = outfit["morph"]
+				for mk_v: Variant in o_morph.keys():
+					var mk := "proportions" if String(mk_v) == "proportion" else String(mk_v)
+					var mv_raw: Variant = o_morph[mk_v]
+					if mv_raw is Array and (mv_raw as Array).size() >= 2:
+						m_fixed[mk] = 0.5 * (float((mv_raw as Array)[0]) + float((mv_raw as Array)[1]))
+					elif mv_raw is float or mv_raw is int:
+						m_fixed[mk] = float(mv_raw)
+				rec["morph"] = m_fixed
+		if outfit.has("beard"):
+			rec["beard"] = outfit.get("beard")
+		if outfit.has("hair"):
+			rec["hair"] = outfit.get("hair")
+		if outfit.get("hold") is Dictionary:
+			rec["hold"] = (outfit["hold"] as Dictionary).duplicate(true)
 
-	# Ensure natural variety in height, build, and age across the crowd
+	# Ensure natural variety in height, build, and age across the crowd (never overriding a fixed leader's face/body)
 	if not (rec.get("morph") is Dictionary):
 		rec["morph"] = {}
 	var mv: Dictionary = rec["morph"]
-	if not mv.has("height"):
-		mv["height"] = snappedf(-0.32 + 0.68 * fmod(absf(sin(float(seed_val) * 12.9898)) * 43758.5453, 1.0), 0.01)
-	if not mv.has("weight"):
-		mv["weight"] = snappedf(-0.26 + 0.54 * fmod(absf(sin(float(seed_val + 17) * 78.233)) * 24634.6345, 1.0), 0.01)
+	if not is_fixed_leader:
+		if not mv.has("height"):
+			mv["height"] = snappedf(-0.32 + 0.68 * fmod(absf(sin(float(seed_val) * 12.9898)) * 43758.5453, 1.0), 0.01)
+		if not mv.has("weight"):
+			mv["weight"] = snappedf(-0.26 + 0.54 * fmod(absf(sin(float(seed_val + 17) * 78.233)) * 24634.6345, 1.0), 0.01)
 	if tier_override == "lu_tze_melon_monk":
 		mv["age"] = 0.68
 		mv["height"] = -0.18
@@ -1366,9 +1472,9 @@ static func build_cultural_record(seed_val: int, kit: Dictionary, people_id: Str
 		if float(mv.get("age", 0.0)) < 0.45:
 			rec["beard"] = null
 	# Avoid rare legacy beard pieces lacking morph targets; keep clean verified beards
-	if sex == "male" and rec.get("beard") != null:
+	if (sex == "male" or sex == "giant") and rec.get("beard") != null:
 		var bid := String(rec["beard"])
-		if not FileAccess.file_exists("%s/pieces/mpfb_male/%s.gshapes.bin" % [CHAR_DIR, bid]) or bid.begins_with("beard_s"):
+		if bid.begins_with("beard_s") or (not (is_fixed_leader and outfit.has("beard")) and not FileAccess.file_exists("%s/pieces/%s/%s.gshapes.bin" % [CHAR_DIR, body_id, bid])):
 			rec["beard"] = null
 
 	return rec
@@ -1513,11 +1619,38 @@ func _spawn_next_batch(max_count: int) -> void:
 		spawned += 1
 
 
+static func _prune_unbaked_pieces(kfig: KCharFigure, rec: Dictionary) -> void:
+	var kit: Dictionary = kfig.kit
+	var base_dir: String = kfig.dir
+	for sl: String in KChar.SLOTS:
+		var it: Variant = KChar.item(rec, kit, sl)
+		if it is Dictionary:
+			var glb_rel: String = String((it as Dictionary).get("glb", ""))
+			if glb_rel != "" and not FileAccess.file_exists("%s/%s" % [base_dir, glb_rel]):
+				if sl == "hair" or sl == "beard":
+					rec[sl] = null
+				elif rec.get("armour") is Dictionary:
+					(rec["armour"] as Dictionary)[sl] = null
+	if rec.get("mods") is Array and not (rec["mods"] as Array).is_empty():
+		var bad_mods := {}
+		for m_v: Variant in KChar.mods(rec, kit):
+			if m_v is Dictionary:
+				var m_glb: String = String((m_v as Dictionary).get("glb", ""))
+				if m_glb != "" and not FileAccess.file_exists("%s/%s" % [base_dir, m_glb]):
+					bad_mods[String((m_v as Dictionary).get("id", ""))] = true
+		if not bad_mods.is_empty():
+			var kept: Array = []
+			for mid: Variant in (rec["mods"] as Array):
+				if not bad_mods.has(String(mid)):
+					kept.append(mid)
+			rec["mods"] = kept
+
+
 func _instantiate_npc(spec: Dictionary) -> Dictionary:
 	var sd := int(spec.get("seed", 100 + npcs.size() * 37))
-	var body_id := String(spec.get("body", BODIES[npcs.size() % 2]))
 	var people_id := String(spec.get("people", "jimjam"))
 	var tier_id := String(spec.get("tier", ""))
+	var body_id := resolve_tier_body(people_id, tier_id, String(spec.get("body", BODIES[npcs.size() % 2])))
 
 	var holder := Node3D.new()
 	holder.name = String(spec.get("id", "NPC_%02d" % npcs.size())).validate_node_name()
@@ -1542,6 +1675,7 @@ func _instantiate_npc(spec: Dictionary) -> Dictionary:
 			rec = build_child_record(sd, kfig.kit, people_id, float(spec["age"]))
 		else:
 			rec = build_cultural_record(sd, kfig.kit, people_id, tier_id, spec.get("region", null))
+		_prune_unbaked_pieces(kfig, rec)
 		kfig.apply(rec)
 		kfig.set_process(false)
 		fig = kfig

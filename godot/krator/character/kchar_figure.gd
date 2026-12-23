@@ -83,6 +83,7 @@ var crowd_lite := false                  # skip 85-target blendshapes on crowd N
 var eye_window := false                  # a worn head piece leaves the eyes clear (_clear_eyes); off unless a host asks for it
 var _shadow_casting := true
 var _kx := {}                            # Extraplanar VFX runtime state (KCharExtraplanar)
+var seat_clearance: Dictionary = {}      # Optional bench/hull support clamp (seat_y, floor_y, max_lat, outboard_dir, outboard_max)
 
 
 static func _ensure_char_globals() -> void:
@@ -4391,6 +4392,7 @@ func _cloth_step(dt: float) -> void:
 	var hm_up: float = ((_binds[_hips] as Transform3D).affine_inverse().origin.y if _binds.has(_hips) else skeleton.get_bone_global_rest(_hips).origin.y)
 	var hip_r_up := (_gp(_hips).origin.y + skeleton.position.y / size) / maxf(hm_up, 0.3)
 	var up_body := hu_y_up > 0.55 and hip_r_up > 0.60
+	var seated := {} if tilted else _seated_shelf()
 	var max_step := 0.07 / size
 	# cloth off: no swing; each frame starts from the rigid rest and only the collisions move the chains
 	_cacc = minf(_cacc + dt, 4 * C_STEP) if cloth else C_STEP
@@ -4437,10 +4439,10 @@ func _cloth_step(dt: float) -> void:
 						xa[k] += mv
 						xb[k] -= mv
 				for ch in c["chains"]:
-					_collide(ch, W, ground, up_body)
+					_collide(ch, W, ground, up_body, seated)
 			for ch in c["chains"]:
 				_keep_len(ch)
-				_collide(ch, W, ground, up_body)
+				_collide(ch, W, ground, up_body, seated)
 				var x: Array = ch["x"]
 				var tw_arr: Array = ch["tw"]
 				var p_arr: Array = ch["p"]
@@ -4450,7 +4452,7 @@ func _cloth_step(dt: float) -> void:
 							var p: Vector3 = x[k]
 							p.y = minf((x[k - 1] as Vector3).y - 0.01, (x[k + 1] as Vector3).y + 0.015)
 							x[k] = p
-				_collide(ch, W, ground, up_body)
+				_collide(ch, W, ground, up_body, seated)
 			for r in c["ring"]:
 				var xa: Array = r[0]["x"]
 				var xb: Array = r[1]["x"]
@@ -4466,7 +4468,7 @@ func _cloth_step(dt: float) -> void:
 			# the capsules once more after the ring: a neighbour round the skirt pulled a point back into the thigh the
 			# last collide had cleared (clothStep in 50-figure.js; Stage 8 round 6)
 			for ch in c["chains"]:
-				_collide(ch, W, ground, up_body)
+				_collide(ch, W, ground, up_body, seated)
 			if up_body:
 				_layered(c, items)
 	for c in items:
@@ -4494,9 +4496,137 @@ func _cloth_step(dt: float) -> void:
 				prev = wq
 
 
-func _collide(ch: Dictionary, W: Array, ground: float, up_body := true) -> void:
+func _seated_shelf() -> Dictionary:
+	if skeleton == null or _hips < 0:
+		return {}
+	var ul_l := skeleton.find_bone("LeftUpLeg")
+	var ul_r := skeleton.find_bone("RightUpLeg")
+	var kn_l := skeleton.find_bone("LeftLeg")
+	var kn_r := skeleton.find_bone("RightLeg")
+	if ul_l < 0 or ul_r < 0 or kn_l < 0 or kn_r < 0:
+		return {}
+	var sz := maxf(size, 0.01)
+	var p_ul_l := _gp(ul_l).origin
+	var p_ul_r := _gp(ul_r).origin
+	var p_kn_l := _gp(kn_l).origin
+	var p_kn_r := _gp(kn_r).origin
+	var v_l := p_kn_l - p_ul_l
+	var v_r := p_kn_r - p_ul_r
+	if v_l.length_squared() < 1e-8 or v_r.length_squared() < 1e-8:
+		return {}
+	var d_l := v_l.normalized()
+	var d_r := v_r.normalized()
+	var sc: Dictionary = seat_clearance
+	if sc.is_empty() and has_meta("seat_clearance") and get_meta("seat_clearance") is Dictionary:
+		sc = get_meta("seat_clearance")
+	var thighs_seated := d_l.y > -0.65 and d_r.y > -0.65 and d_l.dot(d_r) > 0.25
+	if not thighs_seated:
+		return {}
+	var hip_p := _gp(_hips).origin
+	var hm_up: float = ((_binds[_hips] as Transform3D).affine_inverse().origin.y if _binds.has(_hips) else skeleton.get_bone_global_rest(_hips).origin.y)
+	var hip_r_up := (hip_p.y + skeleton.position.y / sz) / maxf(hm_up, 0.3)
+	var clip_lc := _clip.to_lower()
+	var is_sit_clip := clip_lc.contains("sit") or clip_lc.contains("row") or clip_lc.contains("bench") or clip_lc.contains("seat")
+	if hip_r_up >= 0.85 and sc.is_empty() and not is_sit_clip:
+		return {}
+	var lat := p_ul_l - p_ul_r
+	lat.y = 0.0
+	lat = lat.normalized() if lat.length_squared() > 1e-6 else Vector3.RIGHT
+	var ul_mid := (p_ul_l + p_ul_r) * 0.5
+	var kn_mid := (p_kn_l + p_kn_r) * 0.5
+	var fwd := kn_mid - ul_mid
+	fwd.y = 0.0
+	fwd = fwd.normalized() if fwd.length_squared() > 1e-6 else Vector3.UP.cross(lat).normalized()
+	var knee_fwd := maxf(0.18 / sz, (kn_mid - hip_p).dot(fwd))
+	var thigh_half := maxf(0.09 / sz, absf((p_kn_l - p_kn_r).dot(lat)) * 0.5)
+	var bench_y := minf(p_ul_l.y, p_ul_r.y) - 0.055 / sz
+	if sc.has("seat_y"):
+		bench_y = maxf(bench_y, (float(sc["seat_y"]) - skeleton.position.y) / sz)
+	var fa_l := skeleton.find_bone("LeftFoot")
+	var fa_r := skeleton.find_bone("RightFoot")
+	var floor_y := (0.015 - skeleton.position.y) / sz
+	if fa_l >= 0 and fa_r >= 0:
+		floor_y = maxf(floor_y, minf(_gp(fa_l).origin.y, _gp(fa_r).origin.y) - 0.045 / sz)
+	if sc.has("floor_y"):
+		floor_y = maxf(floor_y, (float(sc["floor_y"]) - skeleton.position.y) / sz)
+	floor_y = minf(floor_y, bench_y - 0.02 / sz)
+	var max_lat := (float(sc["max_lat"]) if sc.has("max_lat") else 0.25) / sz
+	var out := {
+		"on": true,
+		"hip": hip_p,
+		"lat": lat,
+		"fwd": fwd,
+		"knee_fwd": knee_fwd,
+		"thigh_half": thigh_half,
+		"bench_y": bench_y,
+		"floor_y": floor_y,
+		"lap_y0": minf(p_ul_l.y, p_ul_r.y) + 0.012 / sz,
+		"lap_y1": minf(p_kn_l.y, p_kn_r.y) + 0.018 / sz,
+		"max_lat": max_lat,
+		"sz": sz,
+	}
+	if sc.has("outboard_dir") and sc.has("outboard_max"):
+		var od := sc["outboard_dir"] as Vector3
+		od.y = 0.0
+		if od.length_squared() > 1e-6:
+			out["outboard_dir"] = od.normalized()
+			out["outboard_max"] = float(sc["outboard_max"]) / sz
+	return out
+
+
+func _clamp_seated_point(p: Vector3, sh: Dictionary) -> Vector3:
+	if not bool(sh.get("on", false)):
+		return p
+	var hip_p: Vector3 = sh["hip"]
+	var sz: float = float(sh["sz"])
+	if p.y > hip_p.y + 0.06 / sz:
+		return p
+	var lat: Vector3 = sh["lat"]
+	var fwd: Vector3 = sh["fwd"]
+	var knee_fwd: float = float(sh["knee_fwd"])
+	var bench_y: float = float(sh["bench_y"])
+	var floor_y: float = float(sh["floor_y"])
+	var rel := p - hip_p
+	var s_fwd := rel.dot(fwd)
+	var s_lat := rel.dot(lat)
+	# Smooth shelf from bench_y (over bench/thighs) down to floor_y (draped forward past knees)
+	var drop_t := smoothstep(knee_fwd - 0.035 / sz, knee_fwd + 0.055 / sz, s_fwd)
+	var min_y := lerpf(bench_y, floor_y, drop_t)
+	# Bridge across the lap between the two thighs so front cloth rests over the lap instead of sagging onto the bench
+	if s_fwd > 0.01 / sz and s_fwd < knee_fwd + 0.02 / sz:
+		var thigh_half: float = float(sh["thigh_half"])
+		var lap_w := 1.0 - smoothstep(thigh_half * 0.75, thigh_half * 1.30, absf(s_lat))
+		if lap_w > 0.0:
+			var t_lap := clampf(s_fwd / maxf(knee_fwd, 1e-4), 0.0, 1.0)
+			var lap_y := lerpf(float(sh["lap_y0"]), float(sh["lap_y1"]), t_lap)
+			min_y = maxf(min_y, lerpf(bench_y, lap_y, lap_w))
+	if p.y < min_y:
+		var dy := min_y - p.y
+		p.y = min_y
+		if s_fwd > -0.03 / sz and s_fwd < knee_fwd + 0.02 / sz:
+			var push_fwd := minf(dy * 0.40, 0.075 / sz)
+			p += fwd * push_fwd
+			rel = p - hip_p
+			s_lat = rel.dot(lat)
+	# Prevent wide sideways splay over bench / hull planks
+	var max_lat: float = float(sh["max_lat"])
+	if absf(s_lat) > max_lat:
+		p -= lat * (s_lat - signf(s_lat) * max_lat)
+	if sh.has("outboard_dir") and sh.has("outboard_max"):
+		var od: Vector3 = sh["outboard_dir"]
+		var omax: float = float(sh["outboard_max"])
+		var so := (p - hip_p).dot(od)
+		if so > omax:
+			p -= od * (so - omax)
+	if p.y < floor_y:
+		p.y = floor_y
+	return p
+
+
+func _collide(ch: Dictionary, W: Array, ground: float, up_body := true, seated: Dictionary = {}) -> void:
 	var x: Array = ch["x"]
 	var hip := _gp(_hips).origin
+	var seat_on := bool(seated.get("on", false))
 	# across the hips, level: the side a leg's capsule lies on
 	var lat := _gp(skeleton.find_bone("LeftUpLeg")).origin - _gp(skeleton.find_bone("RightUpLeg")).origin
 	lat.y = 0.0
@@ -4544,6 +4674,8 @@ func _collide(ch: Dictionary, W: Array, ground: float, up_body := true) -> void:
 					if mid > 0.0:
 						d += lat * (((rw - q).dot(lat) - d.dot(lat)) * mid * 0.7)
 				p = q + d.normalized() * r
+		if seat_on:
+			p = _clamp_seated_point(p, seated)
 		if p.y < ground:
 			p.y = ground
 		x[k] = p
@@ -5634,7 +5766,21 @@ func _body_fix() -> void:
 		# the skull: the upper arm from 0.4 of its length keeps out of it (the forearm and hand may come to it)
 		if not skull.is_empty():
 			obs.append(skull)
-		if arm[4] != "":                      # a giant's lower arm: its side's upper arm too
+		var bf_group := ""
+		for c_bf in skel.get("clips", []):
+			if c_bf["name"] == _clip:
+				bf_group = c_bf.get("group", "")
+				break
+		var climb_copy: bool = bf_group == "climb" or _clip.contains("climb") or _clip.contains("ladder")
+		if not climb_copy and arm[4] != "":
+			var b_ua := skeleton.find_bone(arm[4] + "Arm")
+			var b_uh := skeleton.find_bone(arm[4] + "Hand")
+			if b_ua >= 0 and b_uh >= 0 and b2 >= 0:
+				var u_reach := (_gp(b_uh).origin - _gp(b_ua).origin).normalized()
+				var l_reach := (_gp(b2).origin - _gp(b0).origin).normalized()
+				if u_reach.y > 0.35 and l_reach.y > 0.35 and u_reach.dot(l_reach) > 0.70:
+					climb_copy = true
+		if arm[4] != "" and not climb_copy:   # a giant's lower arm: its side's upper arm too (except vertical ladder reach)
 			for cp in _caps:
 				if cp.get("pa") == null and (int(cp["a"]) == skeleton.find_bone(arm[4] + "Arm") or int(cp["a"]) == skeleton.find_bone(arm[4] + "ForeArm")):
 					obs.append(_ends({"a": int(cp["a"]), "b": int(cp["b"]), "ra": float(cp["r"]), "rb": float(cp["r"]), "r": float(cp["r"]), "n": ""}))
@@ -6704,6 +6850,7 @@ static func _mp_box(st: SurfaceTool, c: Vector3, yaw: float, sz: Vector3, col: C
 	var h := sz * 0.5
 	var F := [[Vector3.RIGHT, Vector3.UP, Vector3.BACK], [Vector3.LEFT, Vector3.UP, Vector3.FORWARD], [Vector3.UP, Vector3.BACK, Vector3.RIGHT],
 		[Vector3.DOWN, Vector3.FORWARD, Vector3.RIGHT], [Vector3.BACK, Vector3.UP, Vector3.LEFT], [Vector3.FORWARD, Vector3.UP, Vector3.RIGHT]]
+	var uvs := [Vector2(0.0, 0.0), Vector2(1.0, 0.0), Vector2(1.0, 1.0), Vector2(0.0, 1.0)]
 	for f: Array in F:
 		var n: Vector3 = f[0]
 		var u: Vector3 = f[1]
@@ -6715,6 +6862,7 @@ static func _mp_box(st: SurfaceTool, c: Vector3, yaw: float, sz: Vector3, col: C
 		st.set_normal(b * n)
 		# clockwise seen from outside (Godot's front faces)
 		for i in [0, 2, 1, 0, 3, 2]:
+			st.set_uv(uvs[i])
 			st.add_vertex(q[i])
 
 
@@ -6725,16 +6873,19 @@ static func _mp_ball(st: SurfaceTool, c: Vector3, r: Vector3, col: Color) -> voi
 		for j in S:
 			var p := []
 			var nn := []
+			var uv := []
 			for k: Vector2i in [Vector2i(i, j), Vector2i(i + 1, j), Vector2i(i + 1, j + 1), Vector2i(i, j + 1)]:
 				var th := PI * float(k.x) / float(R)
 				var ph := TAU * float(k.y) / float(S)
 				var d := Vector3(sin(th) * cos(ph), cos(th), sin(th) * sin(ph))
 				p.append(c + d * r)
 				nn.append(Vector3(d.x / r.x, d.y / r.y, d.z / r.z).normalized())
+				uv.append(Vector2(float(k.y) / float(S), float(k.x) / float(R)))
 			for m in [0, 1, 2, 0, 2, 3]:
 				var back := smoothstep(-0.01, 0.02, -(p[m] as Vector3).z + c.z)
 				st.set_color(col * (1.0 - 0.5 * back))
 				st.set_normal(nn[m])
+				st.set_uv(uv[m])
 				st.add_vertex(p[m])
 
 
@@ -6744,8 +6895,17 @@ static func _mp_lin(c: Color) -> Color:
 
 
 static func _mouth_parts() -> Array:
-	if not _mouth_cache.is_empty():
+	if _mouth_cache.has("parts"):
 		return _mouth_cache["parts"]
+	var enamel_tex: ImageTexture = _mouth_cache.get("tex") as ImageTexture
+	if enamel_tex == null:
+		var img := Image.create(4, 4, false, Image.FORMAT_RGBA8)
+		for py in 4:
+			for px in 4:
+				var v := 0.985 + 0.015 * float((px + py) % 2)
+				img.set_pixel(px, py, Color(v, v, v * 0.995, 1.0))
+		enamel_tex = ImageTexture.create_from_image(img)
+		_mouth_cache["tex"] = enamel_tex
 	var tooth := _mp_lin(Color(0.70, 0.66, 0.56))
 	var gum := _mp_lin(Color(0.62, 0.30, 0.31))
 	var out := []
@@ -6773,6 +6933,7 @@ static func _mouth_parts() -> Array:
 		if k == 1:
 			_mp_ball(st, Vector3(0.0, -0.013, -0.033), Vector3(0.017, 0.006, 0.019), _mp_lin(Color(0.58, 0.25, 0.26)))
 		var m := StandardMaterial3D.new()
+		m.albedo_texture = enamel_tex
 		m.vertex_color_use_as_albedo = true
 		m.roughness = 0.55 if k == 0 else 0.6
 		var mesh := st.commit()

@@ -149,23 +149,26 @@ function buildQbGateMarket(G,o){reseed(33441+(o.v|0));qnGateMarket(o,44,44);}
 // the half market (Q7a): ring 2's axial blocks are halved by their 24 m avenue into ~36 m strips, a market on each, its
 // front on the avenue; the same body on a 44 x 32 plan
 function buildQbGateMarketHalf(G,o){reseed(33445+(o.v|0));qnGateMarket(o,44,32);}
-function qnGateMarket(o,W,D){const V=xV(o),Dr=6,P=.5,hs=[4.2,3.2];
+function qnGateMarket(o,W,D){const V=xV(o),Dr=6,P=.5,hs=[4.2,3.2],gw=4.4,hw=(W-gw)/2,gx=gw/2+hw/2;
  const R=qnRingC('kora'),wall=R.wall,stone=xC(xPick(QSTONE)),tim=xC(xPick(XPAL.timber));
  vnReg('Gate market',0,0,Math.max(W,D)*.6,P+7.4+3);
  qnPlinth(0,0,W,D,P,0,stone);
- const ranges=[[0,D/2-Dr/2,W,Dr,0],[0,-D/2+Dr/2,W,Dr,Math.PI],[W/2-Dr/2,0,D-2*Dr,Dr,Math.PI/2],[-W/2+Dr/2,0,D-2*Dr,Dr,-Math.PI/2]];
- for(const [x,z,L,dd,ry] of ranges){const S=qnStack(x,P,z,L,dd,ry,hs,wall,'wash');
+ const ranges=[[-gx,D/2-Dr/2,hw,Dr,0,-1],[gx,D/2-Dr/2,hw,Dr,0,1],[gx,-D/2+Dr/2,hw,Dr,Math.PI,-1],[-gx,-D/2+Dr/2,hw,Dr,Math.PI,1],[W/2-Dr/2,0,D-2*Dr,Dr,Math.PI/2,0],[-W/2+Dr/2,0,D-2*Dr,Dr,-Math.PI/2,0]];
+ for(const [x,z,L,dd,ry,side] of ranges){const S=qnStack(x,P,z,L,dd,ry,hs,wall,'wash');
   qnWins(x,P,z,L,dd,ry,hs,S.k,{pitch:3,ww:.9,wh:1.1,trim:R.trim,from:1,left:false,right:false,val:'all'});
   qnRoof(x,S.y,z,S.w,S.d,ry,wall,{band:R.band,frieze:true,parapet:.7});
-  // the arcade on the court side: square piers, a timber lintel, the shops' dark bays behind
-  const n=Math.max(3,Math.round((L-2*Dr)/3.6)),inner=ry+Math.PI;
-  for(let i=0;i<=n;i++){const u=-(L-2*Dr)/2+(L-2*Dr)*i/n,p=loc(x,z,u,-dd/2-1.2,ry);vB('xWashB',p[0],P,p[1],.7,3.4,.7,ry,wall);}
-  const lp=loc(x,z,0,-dd/2-1.2,ry);vB('vWood',lp[0],P+3.4,lp[1],L-2*Dr+.7,.35,.8,ry,tim);const rp=loc(x,z,0,-dd/2-.6,ry);vB('xWashB',rp[0],P+3.75,rp[1],L-2*Dr+.7,.3,2.2,ry,wall);
-  for(let i=0;i<n;i++){const u=-(L-2*Dr)/2+(L-2*Dr)*(i+.5)/n;if(ry===0&&Math.abs(u)<2.5)continue;const p=loc(x,z,u,-dd/2+.02,ry);
-   if(i===n-1||(i===0&&(ry===0||ry===Math.PI))){const q=loc(x,z,u,-dd/2,ry);qnDoor(q[0],P,q[1],inner,1.2,2.4,{c:R.trim,step:false,val:false});continue;}   /* the range's door from the arcade: its shops and stores (settlements/qiblai 90u) */
-   qnShopFront(p[0],P,p[1],inner,2.6,R.trim);}}
- // the gate through the front range, and the far one
- for(const [z,ry] of[[D/2,0],[-D/2,Math.PI]]){vB('vDarkB',0,P,z-Math.sign(z)*Dr/2,3.6,3.6,Dr+.1,0);   /* the back passage through the back range (it stood 3 m behind it, 2026-11-16) */xnPortico(0,P,z,ry,6,1.4,4.0,wall,{band:true,valC:xC(XPAL.saffron)});}
+  // the arcade on the court side: square piers, a timber lintel, the shops' bays and court door behind
+  const aL=side?L-Dr:L-2*Dr,au=side?-side*Dr/2:0,n=Math.max(2,Math.round(aL/3.6)),inner=ry+Math.PI;
+  for(let i=0;i<=n;i++){const u=au-aL/2+aL*i/n,p=loc(x,z,u,-dd/2-1.2,ry);vB('xWashB',p[0],P,p[1],.7,3.4,.7,ry,wall);}
+  const lp=loc(x,z,au,-dd/2-1.2,ry);vB('vWood',lp[0],P+3.4,lp[1],aL+.7,.35,.8,ry,tim);const rp=loc(x,z,au,-dd/2-.6,ry);vB('xWashB',rp[0],P+3.75,rp[1],aL+.7,.3,2.2,ry,wall);
+  const dq=loc(x,z,0,-dd/2,ry);qnDoor(dq[0],P,dq[1],inner,1.2,2.4,{c:R.trim,step:false,val:false});
+  for(let i=0;i<n;i++){const u=au-aL/2+aL*(i+.5)/n;if(Math.abs(u)<1.9)continue;const p=loc(x,z,u,-dd/2+.02,ry);
+   qnShopFront(p[0],P,p[1],inner,2.4,R.trim);}}
+ // the open gate passages through the front and back ranges, bridged above y = P + 3.6
+ for(const [z,ry] of[[D/2,0],[-D/2,Math.PI]]){const zc=z-Math.sign(z)*Dr/2;
+  qnCube(0,P+3.6,zc,gw+.4,hs[0]+hs[1]-3.6,Dr*.97,ry,wall,'wash');
+  qnRoof(0,P+hs[0]+hs[1],zc,gw+.4,Dr*.95,ry,wall,{band:R.band,frieze:true,parapet:.7});
+  xnPortico(0,P,z,ry,6,1.4,4.0,wall,{band:true,valC:xC(XPAL.saffron)});}
  xnFlight(0,0,D/2+1.4+Math.max(2,Math.round(P/.17))*.34,0,5,P,'vStone',stone);
  // the square: paving, the stalls, the chorten on the axis
  qnPave(0,0,W-2*Dr-3,D-2*Dr-3,0,P);qnChorten(0,P,0,.8);

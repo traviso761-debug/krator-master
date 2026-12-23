@@ -251,6 +251,78 @@ const CURATED := {
 		"data_dir": "res://data/xanadu-marches",
 		"blurb": "Lower Xanadu Lake (-1,685 m) garrison fortress & irregular-square city with the walled inner Forbidden City, Golden Tears Head House, Bullion Scale & Qud Coin Press Mint Hall, and lake harbour.",
 	},
+	"native:dalab-camp": {
+		"name": "Grōv-Kāmp — The Dalab Genepriests' Hearth-Grove Camp",
+		"section": "world",
+		"source": "settlements/dalab-camp",
+		"tag": "Godot Native · Seasonal Camp",
+		"scene": "res://dalab_camp.tscn",
+		"data_dir": "res://data/dalab_camp",
+		"blurb": "The Dalab genepriests' summer botanical camp (+3,688 m, px 835,1390) on the cool south edge of Godshearth's Hearths grove: permanent rammed-earth seed store, shaded drying & pressing frames, carved God's post, cooled spring seep, 6 tn-dress-dalab priest pavilions & hired-hand tent ring (40 summer / 0 winter [M]).",
+	},
+	"native:devisers-camp": {
+		"name": "Kāmp — The Rare Devisers' Expedition Camp on Godshearth",
+		"section": "world",
+		"source": "settlements/devisers-camp",
+		"tag": "Godot Native · Expedition Camp",
+		"scene": "res://devisers_camp.tscn",
+		"data_dir": "res://data/devisers_camp",
+		"blurb": "The Rare Devisers' chartered base (+3,625 m, px 839,1398) at Godshearth's hot caldera lake outlet (Āirã Siṭrīm) and pyroduct mouth tube_god_ssw_14: beveled Xanadu Counting House & strongroom, sulfur/wax sheds, mule corrals & caravan, warm-outlet Bāṭh, watch tower, Imperial Decree stele, and seasonal silk/canvas tent field (150 summer / 7 winter keepers [M]).",
+	},
+	"native:star-arcology": {
+		"name": "Star Arcology — 12-Point Star Fort & Grand Star",
+		"section": "world",
+		"source": "kits/star-arcology",
+		"tag": "Godot Native · Arcology",
+		"scene": "res://star_arcology.tscn",
+		"data_dir": "res://data/arcologies/star_arcology",
+		"blurb": "12-point star fort arcology encircled by a Star Moat and walkable South Star Gate causeway: 3 processional reflecting pools, 38 folded-facet star halls, 200 m Grand Star spire, and beveled Grand Star Central Atrium Rotunda.",
+	},
+	"native:forbidden-city": {
+		"name": "Forbidden City — Imperial Hexagram & Sanctum",
+		"section": "world",
+		"source": "kits/forbidden-city",
+		"tag": "Godot Native · Arcology",
+		"scene": "res://forbidden_city.tscn",
+		"data_dir": "res://data/arcologies/forbidden_city",
+		"blurb": "Imperial hexagram arcology round the 501 m Sanctum: hexagonal Mirror Moat & 6 ritual islands, 6 Great Hexagonal Courts, Outer Moat, 18 walkable tiered gatehouses, 51 star halls, and clock-coupled palace Spirit-Way lanterns.",
+	},
+	"native:arcoforte": {
+		"name": "Arcoforte — 300 m Sea-Cliff Soleri Arcology",
+		"section": "world",
+		"source": "kits/arcoforte",
+		"tag": "Godot Native · Arcology",
+		"scene": "res://arcoforte.tscn",
+		"data_dir": "res://data/arcologies/arcoforte",
+		"blurb": "300 m coastal Soleri arcology seated into a basalt sea cliff over a live ocean & boat-lift harbour with moored vessels, Central Park sluice waterfall, Sky-Crown heliport, and all 12 furnished interior zones via [X] cutaway.",
+	},
+	"native:cascade-arcology": {
+		"name": "Cascade — Hydropowered Gorge Arcology",
+		"section": "world",
+		"source": "kits/cascade",
+		"tag": "Godot Native · Arcology",
+		"scene": "res://cascade_arcology.tscn",
+		"data_dir": "res://data/arcologies/cascade",
+		"blurb": "Iron Republic hydropowered gorge arcology: upper headrace reservoir & elevated aqueduct, roaring 32.6 m multi-drop waterfall cataracts, live spinning overshot waterwheels driving reciprocating foundry trip-hammers & line-shafts, moored barges, and [V] 3-state switcher.",
+	},
+	"native:metropolis": {
+		"name": "Metropolis — 24-Tower Ancient District",
+		"section": "world",
+		"source": "kits/metropolis",
+		"tag": "Godot Native · Arcology",
+		"scene": "res://metropolis.tscn",
+		"data_dir": "res://data/arcologies/metropolis",
+		"blurb": "Walkable 24-tower Ancient metropolis district uniting all 16 tower archetypes, wild ruins, KSHELL skyline tiers, audited open furnished Spindle & Ledger storeys, 4 elevated skybridges, canyon street plazas, and night-lit tower bands.",
+	},
+	"native:arcology-menagerie": {
+		"name": "Ancient Arcologies Menagerie — 53 Walkable Megastructures",
+		"section": "world",
+		"source": "kits/ancients",
+		"tag": "53 Arcologies · Walkable",
+		"scene": "res://arcology_menagerie.tscn",
+		"data_dir": "res://data/arcologies",
+		"blurb": "All 46 Ancient kit arcology targets and 7 inhabited arcology settlements seated in biome-matched canyons, escarpments, pelagic seas, craters, and forested basins with 9.5 cm UV2 beveling, packFormat 2 oct8 PBR textures, volumetric colliders, and dusk/night interior window bands.",
+	},
 	"native:ehighlands": {
 		"name": "Eastern Highlands — Plateau Open World",
 		"section": "openworld",
@@ -735,8 +807,11 @@ const CURATED := {
 }
 
 const SKIP_DIRS := {
+	"arcologies": true,
 	"biome-testbed": true,
 	"characters": true,
+	"dalab_camp": true,
+	"devisers_camp": true,
 	"ehighlands-ground": true,  # the Highlands' git-ignored ground bake (biomes/ehighlands/tools): read by ehighlands.tscn, not walk.tscn's
 	"ground_layers": true,
 	"isle": true,
@@ -1106,6 +1181,46 @@ static func discover_entries() -> Array:
 					"records": b_sts.size(),
 					"blurb": str(b_rec.get("region_note", "Walkable Krator biome ecosystem with 5-stage tree cohorts, 3D grass, understory, landforms, and micro-fauna.")),
 				}))
+
+	# 3c. Auto-discover every individual walkable Arcology in `res://data/arcologies/menagerie_manifest.json` (`arcology:<id>`)
+	if res_exists("res://arcology_menagerie.tscn") and FileAccess.file_exists("res://data/arcologies/menagerie_manifest.json") and not is_lfs_pointer("res://data/arcologies/menagerie_manifest.json"):
+		var am_doc = KData.read_json("res://data/arcologies/menagerie_manifest.json")
+		if am_doc is Dictionary and (am_doc as Dictionary).get("arcologies") is Array:
+			for a_v in (am_doc as Dictionary)["arcologies"]:
+				if not (a_v is Dictionary):
+					continue
+				var a_rec: Dictionary = a_v
+				var aid := str(a_rec.get("id", ""))
+				if aid == "":
+					continue
+				var aglb := "res://data/arcologies/" + str(a_rec.get("glb", "targets/%s.glb" % aid))
+				var aglb_ok := res_exists(aglb) and not is_lfs_pointer(aglb)
+				var amb := float(a_rec.get("bytes", 0)) / (1024.0 * 1024.0)
+				var aseat := str(a_rec.get("seating_mode", "mesa_plain")).replace("_", " ")
+				var aspan := float(a_rec.get("span_m", 0.0))
+				var ahgt := float(a_rec.get("height_m", 0.0))
+				var akind := str(a_rec.get("kind", "targets"))
+				entries.append({
+					"id": "arcology:" + aid,
+					"arcology_id": aid,
+					"name": str(a_rec.get("title", aid)),
+					"section": "world",
+					"source": str(a_rec.get("source", "kits/ancients/targets/" + aid)),
+					"tag": "%s · %.0f×%.0f m" % [("Settlement Arcology" if akind == "settlements" else "Ancient Arcology"), aspan, ahgt],
+					"scene": "res://arcology_menagerie.tscn",
+					"data_dir": "",
+					"records": int(a_rec.get("collider_count", 0)),
+					"tris": int(a_rec.get("triangles", 0)),
+					"exists": true,
+					"ready": aglb_ok,
+					"mb": amb,
+					"pointers": PackedStringArray(),
+					"lfs_hint": "python3 godot/tools/export_all_arcologies_godot.py",
+					"blurb": "Walkable %s megastructure (%s seating, %.0f m span × %.0f m height, %.1fK tris) with 9.5 cm UV2 ferrocrete beveling, oct8 specular AA, and volumetric colliders." % [
+						("inhabited settlement arcology" if akind == "settlements" else "Ancient arcology"),
+						aseat, aspan, ahgt, float(a_rec.get("triangles", 0)) / 1000.0
+					],
+				})
 
 	# 4. Auto-discover all ported cultural & architectural building kits in `res://data/kits/kits-manifest.json`
 	if res_exists("res://kits_inspector.tscn") and FileAccess.file_exists("res://data/kits/kits-manifest.json"):
