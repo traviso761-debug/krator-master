@@ -99,7 +99,7 @@ the trade goods' ids and unit masses; E takes what can be carried at a full pace
 in Darling (the economy is on another branch), salvage inside the other great wrecks (the main one has it: section 4d).
 
 **It is kept between sessions** (2026-12-23; `kf_save.gd`, `godot/tests/kyrene_save_test.gd`): what is carried, each side searched and what was left there, the
-doors opened, where one stands and Darling's hour. Opened by itself, the scene writes its own file (`user://kyrene_fall.json`) as things happen; opened as a
+doors opened, what is broken, where one stands and Darling's hour. Opened by itself, the scene writes its own file (`user://kyrene_fall.json`) as things happen; opened as a
 game's place it writes the game's record (`godot/krator/kgame.gd`), on F5 only. `--kf-new` begins again and keeps the old file as `.old`.
 
 **Why the wreck can stay lonely:** its shelf is hot desert (173 mm, all of it evaporating), the nearest fresh water is the snowmelt wash 9 km off,
@@ -129,6 +129,9 @@ down half way; the way round is the pump hall, whose floor has dropped out over 
   memory's racks; the column itself always has some. **The key** is in the safe in lamp control.
 - **Checked** by `godot/tests/kyrene_core_test.gd`: every fitting on its floor, clear of doors, walls and each other; the fall in the passage passed only by the pump
   hall; the door shut without the key; the memory reached and searched.
+- **A fall hurts**, here and anywhere else on foot (2026-12-23; `kf_hurt.gd` on the game's own body, `godot/krator/combat`; `godot/tests/kyrene_fall_hurt_test.gd`):
+  4 m is a jump down, 10 m breaks a leg and puts one out for an hour, 30 m kills. The pump hall's hole is 665 m. A broken leg goes at under half pace until H splints
+  it (a medkit, or a piece of scrap metal), then at three quarters until it has knit, about two days of the game's time. The dead go back to the last save.
 - **The memory still has power** (the owner, 2026-12-23): the one living thing in a dead ship. *Open:* what it remembers.
 
 ## 5. How it would be built (Godot only)
@@ -145,7 +148,7 @@ down half way; the way round is the pump hall, whose floor has dropped out over 
    every 60 m and put up a few milliseconds a frame, and is the same field however one comes to a place. Every piece of 0.9 m and up near the walker
    is solid, as are its sand and its scar. Three forms by distance, eight sectors to leave out what is behind the eye, no shadow from the furthest.
 2. **Still to do on the pieces:** collision through the holes the shader rusts in plate (solid now), thickness on the landmarks' own plate, the living
-   cables and other growth of a thousand years, hazards inside the wreck (a fall costs nothing yet), rooms off its galleries.
+   cables and other growth of a thousand years, other hazards inside the wreck, rooms off its galleries.
 3. **The chasms.** They are one 2 km cell wide in the model, so the smoothed ground turns them into strings of pits: the north cap sits in a
    round hole, not across a chasm. It needs the Loom-Chasms' own carved walls before it is judged.
 4. **K4 the scatter along the whole track: done as cells** (section 4), tested, and streamed round a walker

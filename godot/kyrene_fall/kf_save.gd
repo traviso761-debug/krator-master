@@ -1,5 +1,5 @@
 extends RefCounted
-## What is kept of Kyrene's fall between sessions: what is carried, every side searched and what was left there, the doors opened, where one stands, the hour.
+## What is kept of Kyrene's fall between sessions: what is carried, every side searched and what was left there, the doors opened, what is broken, where one stands, the hour.
 ## Opened by itself the scene keeps its own file (PATH), written as things happen: on taking or leaving something, on a door, each minute on foot, on the way out.
 ## Opened as a game's place (krator/kgame.gd) all this goes in the game's record, under "kyrene", with the inventory and the place where every game keeps them;
 ## a game is written only on F5, as everywhere else. A script run (a test, a shot) touches no file unless it names its own in `path`.
@@ -18,7 +18,7 @@ var on := false                             # is anything kept at all
 var game := {}                              # the game this is a place of, or {}
 var rec := {}                               # as it was read, and as it was last written
 var why := ""                               # why nothing is kept, to tell the player
-var _t := EVERY
+var _t := 1.0                               # the first soon, so that there is somewhere to go back to
 
 
 func _init(host: Node3D) -> void:
@@ -70,25 +70,30 @@ func site() -> String:
 
 
 ## what the searcher had, and what they had done, given back
-func restore(salvage: RefCounted) -> void:
+func restore(salvage: RefCounted, hurt: CanvasLayer) -> void:
+	hurt.from_dict(rec.get("body", {}))
 	var inv: Variant = game.get("inventory", {}) if not game.is_empty() else rec.get("inv", {})
 	if inv is Dictionary and not inv.is_empty():
 		salvage.from_dict({"inv": inv, "sides": rec.get("sides", {})})
 	else:
-		salvage.from_dict({"inv": salvage.inv.to_dict(), "sides": rec.get("sides", {})})
+		salvage.from_dict({"inv": salvage.get_script().new().inv.to_dict(), "sides": rec.get("sides", {})})
 		if not game.is_empty():
 			KOrigins.fill_inventory(salvage.inv, str(game.get("origin", "")))
 
 
-## the doors opened before stand open
+## the doors opened before stand open, and any opened since are shut again
 func doors() -> void:
-	if h._core != null and rec.get("open", []).has(h._core.lock.id):
+	if h._core == null:
+		return
+	if rec.get("open", []).has(h._core.lock.id):
 		h._core.open()
+	elif not h._core.lock.locked:
+		h._core.shut()
 
 
-## what there is to keep now; {} if nobody has been on foot
+## what there is to keep now; {} if nobody has been on foot, or lived
 func state() -> Dictionary:
-	if h._foot == null:
+	if h._foot == null or h._foot.hurt.dead:
 		return {}
 	var s: Dictionary = h._foot.scavenge.salvage.to_dict()
 	var p: Vector3 = h._foot.stood
@@ -96,7 +101,7 @@ func state() -> Dictionary:
 	if h._core != null and not h._core.lock.locked and not gone.has(h._core.lock.id):
 		gone.append(h._core.lock.id)
 	return {"kind": "kyrene_fall", "version": VERSION, "site": h.site, "pos": [snappedf(p.x, 0.01), snappedf(p.y, 0.01), snappedf(p.z, 0.01)],
-		"yaw": snappedf(h._foot.yaw, 0.001), "pitch": snappedf(h._foot.pitch, 0.001), "open": gone, "inv": s.inv, "sides": s.sides,
+		"yaw": snappedf(h._foot.yaw, 0.001), "pitch": snappedf(h._foot.pitch, 0.001), "open": gone, "inv": s.inv, "sides": s.sides, "body": h._foot.hurt.to_dict(),
 		"hour": h._darling.people.hour if h._darling != null else rec.get("hour", null)}
 
 

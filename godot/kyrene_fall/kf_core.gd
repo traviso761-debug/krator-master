@@ -55,6 +55,7 @@ const ROWS := [
 	["memory", "memory", true, 11.0, -1.0, 1631.0, 2.6, 4], ["memory", "memory", true, 11.0, -1.0, 1653.0, 2.6, 4], ["memory", "memory", true, -11.0, 1.0, 1631.0, 2.6, 4], ["memory", "memory", true, -11.0, 1.0, 1653.0, 2.6, 4],
 ]
 
+var _handle: Node3D                         # what E finds at the door
 var h: Node3D                               # kf_sites
 var fitted := []                            # [kind, room, Transform3D]: every one stands, and can be searched
 var door: Node3D                            # the way to the memory
@@ -293,6 +294,14 @@ func _door() -> void:
 		open()
 		h.save.keep())
 	h._piece.add_child(it)
+	_handle = it
+
+
+func shut() -> void:
+	_handle.free()
+	if is_instance_valid(door):
+		door.free()
+	_door()
 
 
 func open() -> void:

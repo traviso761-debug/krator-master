@@ -308,6 +308,20 @@ func walk(s: float, c: float, s1: float, c1: float) -> void:
 	_foot.set_physics_process(true)
 
 
+## after a death: all as it was last kept
+func back() -> void:
+	var from: Vector3 = _foot.began
+	_foot.scavenge.close()
+	save.restore(_foot.scavenge.salvage, _foot.hurt)
+	save.doors()
+	if save.site() == site:
+		await resume()
+		return
+	var o := Vector2(from.x, from.z)                                            # never saved here: where this walk set out
+	await walk(o.dot(_ax), o.dot(_side), o.dot(_ax) + 1.0, o.dot(_side))
+	_foot.position = from + Vector3(0, 0.05, 0)
+
+
 ## on foot again where one was
 func resume() -> void:
 	var r: Dictionary = save.rec
@@ -332,6 +346,9 @@ func _exit_tree() -> void:
 
 ## on foot where the eye is, looking the way it looks
 func walk_here() -> void:
+	if _foot != null and _foot.hurt.dead:
+		back()
+		return
 	if _darling != null:
 		walk(-500.0, 9.0, -400.0, 0.0)
 		return

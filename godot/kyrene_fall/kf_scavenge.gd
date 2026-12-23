@@ -171,6 +171,7 @@ func rest() -> void:
 	close()
 	visible = false
 	hud.visible = false
+	foot.hurt.visible = false
 
 
 ## what the key does where the walker stands
@@ -231,6 +232,11 @@ func _input(e: InputEvent) -> void:
 	if not h.on_foot():
 		return
 	KInput.note(e)
+	if not foot.hurt.up():                                                      # out cold, or dead: then the key goes back to the last save
+		if foot.hurt.dead and e.is_action_pressed("k_interact"):
+			h.back()
+			get_viewport().set_input_as_handled()
+		return
 	if e.is_action_pressed("k_interact"):
 		use()
 	elif e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_I:
@@ -243,6 +249,13 @@ func _input(e: InputEvent) -> void:
 			hud.show_toast("Saved", "Kept: what you carry, what you searched, where you stand.", 2.5)
 		else:
 			hud.show_toast("Not saved", h.save.why if h.save.why != "" else "The file could not be written.", 5.0)
+	elif e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_H:
+		var no: String = foot.hurt.mend(salvage.inv)
+		if no == "":
+			hud.show_toast("Splinted", "It bears weight, and will knit. Slower until it has.", 3.5)
+			h.save.keep()
+		else:
+			hud.show_toast("Not possible", no, 3.5)
 	elif e.is_action_pressed("k_cancel") and mine.visible:
 		close()
 	else:
