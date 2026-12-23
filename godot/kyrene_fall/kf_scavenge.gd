@@ -94,7 +94,15 @@ func _offers(c: Dictionary) -> Array:
 	return out
 
 
+func _sees(q: Array, c: Dictionary) -> bool:
+	var a: Vector3 = c.viewer + Vector3(0, 1.0, 0)
+	var hit := foot.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(a, Vector3(q[3].x, a.y, q[3].y), 0xffffffff, [foot.get_rid()]))
+	return hit.is_empty() or hit.collider.has_meta("piece") and hit.collider.get_meta("piece")[3] == q[3]
+
+
 func _offer(q: Array, c: Dictionary, looked_at: bool) -> Dictionary:
+	if Salvage.fitted(q[0]) and not looked_at and not _sees(q, c):                # not through a wall
+		return {}
 	var i := Salvage.side(q, Vector2(c.viewer.x, c.viewer.z))
 	var k := Salvage.key(h.site, q, i)
 	var what: String = Salvage.HOLDS[q[0]][0]

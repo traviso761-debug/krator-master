@@ -1,7 +1,7 @@
 shader_type spatial;
 render_mode cull_disabled, diffuse_burley;
 // Kyrene's steel at every range: rust in patches from 400 m down to 1 m, rain streaks, rust-through holes in thin plate.
-// COLOR.b: a house wall. COLOR.r: 1 thin plate (may hold holes), 0.4 plate too small to, 0 a frame. Close up: the library's surfaces (tools/textures.py). COLOR.g: soil lying on it. Krator's curve and haze as kf_ground.
+// COLOR.b: a house wall. COLOR.r: 1 thin plate (may hold holes), 0.4 plate too small to, 0 a frame. Close up: the library's surfaces (tools/textures.py). COLOR.g: soil lying on it. COLOR.a 0: a floor indoors. Krator's curve and haze as kf_ground.
 // The palette is shaders/rusted_hulk_pbr.gdshader's, whose patches (4.5 m and down) go flat at these ranges.
 uniform float haze = 75000.0;
 uniform vec3 haze_col = vec3(0.60, 0.67, 0.72);
@@ -92,6 +92,7 @@ void fragment() {
 	}
 	c *= mix(vec3(0.50, 0.52, 0.58), vec3(1.12, 1.06, 1.02), own);
 	float dust = smoothstep(0.55, 0.95, n.y) * smoothstep(0.30, 0.60, mid * 0.5 + big * 0.5);
+	if (COLOR.a < 0.5) dust = smoothstep(0.55, 0.95, n.y) * (0.12 + 0.85 * smoothstep(0.52, 0.74, n3(wp / 3.7 + 17.0) * 0.6 + n3(wp / 1.1) * 0.25 + grit * 0.15));      // indoors: in patches a stride or two across
 	c = mix(c, vec3(0.37, 0.33, 0.27) * (0.65 + 0.6 * n3(wp / 5.0)), COLOR.b);     // COLOR.b: plaster and concrete, not steel
 	c = mix(c, vec3(0.44, 0.30, 0.205), clamp(dust * mix(0.35, 0.8, step(0.5, COLOR.r)) + COLOR.g * step(-0.3, n.y), 0.0, 1.0));
 	float t = exp(-dist / haze);

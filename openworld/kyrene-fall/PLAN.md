@@ -96,7 +96,7 @@ E searches the piece one faces, I shows what is carried. What a piece holds foll
 circuits and relics; a beam: scrap) and is rolled from its place, so it is the same on every visit and never refills. A piece over 10 m has two to eight sides, each
 searched from where one stands. Within 16 km of a town (the trail's own `picked` places) sides are stripped already, three in four at the gate. The goods are
 the trade goods' ids and unit masses; E takes what can be carried at a full pace, a double click takes the rest and slows the walker. Not yet: a buyer
-in Darling (the economy is on another branch), a save file (`to_dict` and `from_dict` are there for the game's), the salvage inside the great wrecks themselves.
+in Darling (the economy is on another branch), a save file (`to_dict` and `from_dict` are there for the game's), salvage inside the other great wrecks (the main one has it: section 4d).
 
 **Why the wreck can stay lonely:** its shelf is hot desert (173 mm, all of it evaporating), the nearest fresh water is the snowmelt wash 9 km off,
 seasonal, and no village is within 390 km. People could live there on the hull's rain (`tools/water.py`: 2% of the roof waters 4,200), so
@@ -114,6 +114,19 @@ service deck, gone to a single girder in places, is the road: 3.4 km and 776 m u
 
 `godot/tests/kyrene_inside_test.gd` walks the route on the drawn mesh, a foot every 2 m: a floor, headroom, no step over 1 m. On foot (key F) the whole climb is walked, with three jumps near the top.
 
+## 4d. The core
+
+**Behind the hub's bulkhead, through its one doorway** (2026-12-23; `kf_core.gd` the rooms as records, `kf_fit.gd` the fittings): a closed block 235 m
+long hung in the hub, dark, with a hand lamp that lights itself. A passage with the suit store, lamp control, stores, relay hall and cabins off it. Its roof has come
+down half way; the way round is the pump hall, whose floor has dropped out over the desert 670 m below. At the end a locked door, a ramp and
+**the memory**: a column of plates still partly lit, in aisles of racks.
+
+- **What is in it:** 185 fittings to search (`kf_salvage.gd`), never searched before. The rarest goods, processor cores and archaeotech, are in the
+  memory's racks; the column itself always has some. **The key** is in the safe in lamp control.
+- **Checked** by `godot/tests/kyrene_core_test.gd`: every fitting on its floor, clear of doors, walls and each other; the fall in the passage passed only by the pump
+  hall; the door shut without the key; the memory reached and searched.
+- *Proposed, for the owner:* that anything aboard still has power after a thousand years, and what the memory remembers.
+
 ## 5. How it would be built (Godot only)
 
 1. **K0-K3, first pass: done** (2026-12-22): `kf_sites.gd` builds the wreck and the nine landmarks, one site at a time, on their own 5.1 ground
@@ -128,7 +141,7 @@ service deck, gone to a single girder in places, is the road: 3.4 km and 776 m u
    every 60 m and put up a few milliseconds a frame, and is the same field however one comes to a place. Every piece of 0.9 m and up near the walker
    is solid, as are its sand and its scar. Three forms by distance, eight sectors to leave out what is behind the eye, no shadow from the furthest.
 2. **Still to do on the pieces:** collision through the holes the shader rusts in plate (solid now), thickness on the landmarks' own plate, the living
-   cables and other growth of a thousand years, loot and hazards inside the wreck, rooms off its galleries.
+   cables and other growth of a thousand years, hazards inside the wreck (a fall costs nothing yet), rooms off its galleries.
 3. **The chasms.** They are one 2 km cell wide in the model, so the smoothed ground turns them into strings of pits: the north cap sits in a
    round hole, not across a chasm. It needs the Loom-Chasms' own carved walls before it is judged.
 4. **K4 the scatter along the whole track: done as cells** (section 4), tested, and streamed round a walker

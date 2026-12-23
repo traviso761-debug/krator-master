@@ -10,6 +10,7 @@ const Walk := preload("res://kyrene_fall/kf_walk.gd")
 const Trail := preload("res://kyrene_fall/kf_trail.gd")
 const Darling := preload("res://kyrene_fall/kf_darling.gd")
 const Inside := preload("res://kyrene_fall/kf_inside.gd")
+const Core := preload("res://kyrene_fall/kf_core.gd")
 const STEEL := preload("res://kyrene_fall/kf_steel.gdshader")
 const EARTH := preload("res://kyrene_fall/kf_ground.gdshader")
 const TRACK := Vector2(0.5980, -0.8015)     # the way everything slid: 37 degrees east of north
@@ -32,7 +33,8 @@ const SHOTS := {
 		["3_at_20km", -23000.0, 900.0, 1.7, -1000.0, 0.0, 700.0, 34.0], ["4_inside", 300.0, -900.0, 1.7, -2600.0, 500.0, 900.0, 80.0],
 		["5_from_the_air", -10500.0, 7600.0, 3600.0, -700.0, 0.0, 300.0, 50.0], ["6_side", -1000.0, 9000.0, 1.7, -700.0, 0.0, 700.0, 55.0],
 		["7_tube_mouth", -1420.0, 352.0, 1.7, -1180.0, 304.0, 62.0, 78.0], ["8_in_the_tube", -300.0, 182.0, 0.0, -100.0, 154.0, 372.0, 80.0, 302.0], ["9_the_hub", 1032.0, 6.0, 0.0, 1240.0, -10.0, 735.0, 84.0, 675.7],
-		["10_from_the_hub", 1003.0, -60.0, 0.0, -2600.0, 900.0, 120.0, 82.0, 676.5], ["11_high_gallery", 1330.0, 222.0, 0.0, 1150.0, -40.0, 720.0, 82.0, 765.0], ["12_hanging_town", -500.0, 2200.0, 1.7, 150.0, 3150.0, 430.0, 78.0], ["13_the_town_close", -420.0, 2250.0, 90.0, 0.0, 2950.0, 260.0, 74.0]],
+		["10_from_the_hub", 1003.0, -60.0, 0.0, -2600.0, 900.0, 120.0, 82.0, 676.5], ["11_high_gallery", 1330.0, 222.0, 0.0, 1150.0, -40.0, 720.0, 82.0, 765.0], ["14_the_core", 1380.0, 8.0, 0.0, 1440.0, 0.0, 677.0, 76.0, 675.0], ["15_the_passage", 1440.0, -1.5, 0.0, 1500.0, 1.0, 674.0, 78.0, 674.7], ["16_lamp_control", 1457.0, -7.0, 0.0, 1446.0, -20.0, 673.6, 80.0, 674.7],
+		["17_the_pump_hall", 1499.0, 8.5, 0.0, 1522.0, 27.0, 668.0, 82.0, 675.0], ["18_the_cabins", 1579.0, 6.0, 0.0, 1586.0, 20.0, 673.6, 80.0, 674.7], ["19_the_memory", 1625.5, 2.5, 0.0, 1646.0, 0.0, 671.5, 84.0, 668.8], ["12_hanging_town", -500.0, 2200.0, 1.7, 150.0, 3150.0, 430.0, 78.0], ["13_the_town_close", -420.0, 2250.0, 90.0, 0.0, 2950.0, 260.0, 74.0]],
 	"kf-north-cap": [["1_foot", -1900.0, 500.0, 1.7, 0.0, 0.0, 750.0, 75.0], ["2_in_the_chasm", -5200.0, -300.0, 1.7, 0.0, 0.0, 600.0, 55.0], ["3_from_the_air", -5200.0, 2600.0, 1900.0, 0.0, 0.0, 400.0, 45.0]],
 	"kf-suntube-2": [["1_foot", -420.0, 260.0, 1.7, 250.0, 0.0, 520.0, 78.0], ["2_at_3km", -2600.0, 1500.0, 1.7, 250.0, 0.0, 420.0, 42.0], ["3_at_12km", -9000.0, 8000.0, 1.7, 0.0, 0.0, 350.0, 20.0]],
 	"kf-dock": [["1_foot", -640.0, 420.0, 1.7, 0.0, 0.0, 260.0, 75.0], ["2_at_2km", -1800.0, -1100.0, 1.7, 80.0, 60.0, 230.0, 40.0]],
@@ -55,6 +57,8 @@ var _all: Dictionary
 var _fall: Dictionary
 var _trail: RefCounted
 var _inside: RefCounted
+var _core: RefCounted                       # the rooms behind the hub
+var _lamp := SpotLight3D.new()              # carried: lit where it is dark
 var _h := PackedInt32Array()
 var _g0 := Vector2.ZERO
 var _px := Vector2.ZERO
@@ -126,6 +130,21 @@ void sky() {
 	_cam.near = 0.5
 	_cam.far = 200000.0
 	add_child(_cam)
+	_lamp.spot_range = 46.0
+	_lamp.spot_angle = 58.0
+	_lamp.spot_angle_attenuation = 0.45
+	_lamp.spot_attenuation = 0.8
+	_lamp.light_color = Color(1.0, 0.90, 0.74)
+	_lamp.light_energy = 9.0
+	_lamp.shadow_enabled = true
+	_lamp.position = Vector3(0.25, -0.35, 0.0)                                   # in the hand, not between the eyes: things have shadows
+	_lamp.visible = false
+	_cam.add_child(_lamp)
+	var spill := OmniLight3D.new()                                              # and what it throws round about
+	spill.omni_range = 12.0
+	spill.light_color = _lamp.light_color
+	spill.light_energy = 0.5
+	_lamp.add_child(spill)
 	_ground.material_override = _earth
 	field.h = self
 	for x in [_ground, _piece, _litter, field.node, field.litter, field.solid]:
@@ -200,6 +219,12 @@ func _process(dt: float) -> void:
 	_near_t -= dt
 	var here := Vector2(_cam.global_position.x, _cam.global_position.z)
 	field.follow(here, on_foot(), on_foot() or _darling == null)
+	if _core != null:
+		var d: float = _core.dark(_cam.global_position)
+		_env.ambient_light_energy = lerpf(0.42, 0.05, d)
+		_lamp.visible = d > 0.25
+	else:
+		_lamp.visible = false
 	if _darling != null and _near_t <= 0.0:
 		_near_t = 0.2
 		_darling.near(_cam.global_position)
@@ -282,7 +307,11 @@ func walk_here() -> void:
 	var p := Vector2(_cam.global_position.x, _cam.global_position.z)
 	var f := -_cam.global_basis.z
 	var t := p + Vector2(f.x, f.z).normalized() * 10.0
+	var eye := _cam.global_position
+	var under := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(eye, eye - Vector3(0, 6, 0)))
 	walk(p.dot(_ax), p.dot(_side), t.dot(_ax), t.dot(_side))
+	if not under.is_empty() and under.position.y > height(eye.x, eye.z) + 3.0:   # up in a wreck: on the floor one looks from
+		_foot.position = under.position + Vector3(0, 0.1, 0)
 
 
 func _unhandled_key_input(e: InputEvent) -> void:
@@ -403,6 +432,7 @@ func show_site(id: String) -> void:
 	site = id
 	var d: Dictionary = _all[id]
 	_darling = null
+	_core = null
 	_afternoon()
 	_px = Vector2(d.px[0], d.px[1])
 	field.clear()
@@ -427,6 +457,9 @@ func show_site(id: String) -> void:
 		"kf-lattice-1", "kf-lattice-2", "kf-lattice-3": _lattice(sh, int(id.right(1)))
 	if not sh.v.is_empty():
 		_show(sh.mesh())
+	if id == "kf-wreck":
+		_core = Core.new()
+		_core.build(self)
 	if on_trail():
 		var o := _px * 2000.0
 		var towers: Array = _trail.towers(o.x, o.y, 26000.0)

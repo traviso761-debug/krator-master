@@ -66,7 +66,7 @@ func _data() -> void:
 				cut[m] += 1 if Salvage.stripped(k, [0.0, 0.5, 1.0][m]) else 0
 	ok("the same side always holds the same, and another side something else", same, moved < n / 3)
 	ok("no side gives more than the piece could hold", over == 0, 2.0 * 12.0 <= Salvage.most(0.9))
-	ok("a search in %.1f finds nothing; every good turns up somewhere" % (float(n) / none), none > n / 20 and none < n / 2 and Salvage.GOODS.keys().all(func(id: String) -> bool: return got.has(id)), got.has("mounts"))
+	ok("a search in %.1f finds nothing; every good turns up somewhere, but processor cores only inside the wreck" % (float(n) / none), none > n / 20 and none < n / 2 and Salvage.GOODS.keys().all(func(id: String) -> bool: return got.has(id) == (id != "processor-cores")), got.has("mounts"))
 	print("     %d sides: %s" % [n, got])
 	ok("the nearer a town the more was stripped before (%d, %d, %d of %d)" % [cut[0], cut[1], cut[2], n], cut[0] == 0 and cut[1] > n * 0.3 and cut[2] > n * 0.65 and cut[2] < n, cut[2] <= cut[1])
 	# --- taking: nothing made, nothing lost, and no more than can be carried

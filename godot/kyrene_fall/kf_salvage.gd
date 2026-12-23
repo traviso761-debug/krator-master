@@ -14,7 +14,7 @@ const GOODS := {
 	"scrapgoods": ["Scrap metal", "steel", 10], "servomotors": ["Servomotor", "steel", 4], "power-relays": ["Power relay", "steel", 4],
 	"circuits": ["Circuit board", "steel", 20], "microchips": ["Microchip", "steel", 50], "ancient-alloys": ["Bar of Ancient alloy", "ancient_alloy", 10, 3.7],
 	"ancient-sensors": ["Ancient sensor", "steel", 5], "superconductors": ["Superconductor", "steel", 4], "relics": ["Relic", "steel", 4],
-	"archaeotech": ["Archaeotech", "ancient_alloy", 4],
+	"archaeotech": ["Archaeotech", "ancient_alloy", 4], "processor-cores": ["Processor core", "steel", 10],
 }
 ## kind of piece -> [what it is called, what to expect of it, what is in it: good, weight, how many]
 const HOLDS := {
@@ -36,6 +36,16 @@ const HOLDS := {
 	"window": ["window frame", "mostly scrap", [["scrapgoods", 4, 1], ["ancient-sensors", 0.4, 1]]],
 	"machine": ["machine", "motors and relays", [["servomotors", 4, [1, 2]], ["power-relays", 3, [1, 2]], ["circuits", 2, [1, 3]], ["superconductors", 0.4, 1]]],
 	"cable": ["cable run", "relays", [["scrapgoods", 3, [1, 2]], ["power-relays", 2, 1]]],
+	# what is fitted inside the wreck (kf_core.gd); nobody has been there before. The last two: how many draws, and what is always there
+	"locker": ["locker", "what the crew left", [["scrapgoods", 3, 1], ["circuits", 2, [1, 3]], ["relics", 2, 1], ["ancient-sensors", 0.7, 1]], [1, 2]],
+	"console": ["control desk", "boards and chips", [["circuits", 4, [2, 5]], ["microchips", 3, [4, 16]], ["ancient-sensors", 1.5, 1]], [2, 3]],
+	"cabinet": ["relay cabinet", "relays, if they were left", [["power-relays", 5, [1, 2]], ["circuits", 2, [1, 3]], ["superconductors", 0.8, 1]], [1, 3]],
+	"crate": ["crate", "whatever was packed in it", [["scrapgoods", 3, [1, 3]], ["ancient-alloys", 3, [1, 4]], ["servomotors", 2, 1]], [1, 2]],
+	"bunk": ["bunk", "somebody's things", [["relics", 3, 1], ["scrapgoods", 1, 1]], [0, 1]],
+	"pump": ["pump", "its motor, its valves", [["servomotors", 4, [1, 2]], ["power-relays", 2, 1], ["scrapgoods", 3, [1, 3]]], [1, 3]],
+	"safe": ["safe", "its door is not quite shut", [["relics", 1, 1]], 1, [["key:kyrene-memory", 1]]],
+	"memory": ["memory rack", "slabs of the store itself", [["microchips", 4, [6, 24]], ["superconductors", 2, 1], ["archaeotech", 1.5, 1], ["processor-cores", 1.5, [1, 2]]], [2, 3]],
+	"heart": ["memory", "still lit", [["archaeotech", 3, [1, 2]], ["superconductors", 2, 1], ["processor-cores", 2, [1, 4]]], [2, 3], [["archaeotech", 1], ["processor-cores", 2]]],
 	"hatch": ["hatch", "its motor, if it is there", [["scrapgoods", 3, 1], ["servomotors", 2, 1]]],
 }
 
@@ -55,8 +65,15 @@ static func holds(q: Array) -> bool:
 	return q.size() == 4 and HOLDS.has(q[0]) and q[2] >= LEAST
 
 
+## is it part of a room, not of the field
+static func fitted(kind: String) -> bool:
+	return HOLDS[kind].size() > 3
+
+
 ## how many sides there are to search, and which of them faces the place p
 static func count(q: Array) -> int:
+	if fitted(q[0]):
+		return 1
 	return clampi(int(q[2] / 10.0) + 1, 1, 8)
 
 
@@ -65,7 +82,8 @@ static func side(q: Array, p: Vector2) -> int:
 
 
 static func key(site: String, q: Array, i: int) -> String:
-	return "%s/%s/%d/%d/%d" % [site, q[0], roundi(q[3].x * 10.0), roundi(q[3].y * 10.0), i]
+	var k := "%s/%s/%d/%d/%d" % [site, q[0], roundi(q[3].x * 10.0), roundi(q[3].y * 10.0), i]
+	return k + "/%d" % roundi(q[1].origin.y * 10.0) if fitted(q[0]) else k      # rooms lie over one another
 
 
 ## seconds it takes to go over a side
@@ -81,13 +99,15 @@ static func most(d: float) -> float:
 ## what a side held before anyone came: [{id, n}]
 static func find(k: String, q: Array) -> Array:
 	var e := []
-	for g: Array in HOLDS[q[0]][2]:
+	var hold: Array = HOLDS[q[0]]
+	var sure: Array = hold[4].map(func(g: Array) -> Dictionary: return {"id": g[0], "n": g[1]}) if hold.size() > 4 else []
+	for g: Array in hold[2]:
 		if KItems.kg(g[0]) <= most(q[2]):
 			e.append({"id": g[0], "w": g[1], "n": g[2]})
-	e.append({"none": true, "w": 5.0 if q[2] < 3.0 else 2.5})
+	e.append({"none": true, "w": 1.5 if fitted(q[0]) else (5.0 if q[2] < 3.0 else 2.5)})
 	var out := []
 	var room := most(q[2])
-	for g: Dictionary in KLoot.roll({"rolls": 1 if q[2] < 3.0 else ([1, 2] if q[2] < 8.0 else [2, 3]), "entries": e}, KLoot.seed_of("kyrene", k)):
+	for g: Dictionary in KLoot.roll({"always": sure, "rolls": hold[3] if fitted(q[0]) else (1 if q[2] < 3.0 else ([1, 2] if q[2] < 8.0 else [2, 3])), "entries": e}, KLoot.seed_of("kyrene", k)):
 		var n := mini(g.n, int(room / KItems.kg(g.id)))
 		if n > 0:
 			out.append({"id": g.id, "n": n})
