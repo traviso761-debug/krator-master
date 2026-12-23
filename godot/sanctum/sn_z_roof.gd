@@ -21,6 +21,7 @@ const CORE_X := -11.2
 const LIFT_A := -2.0943951
 const LIFT_R := 25.9
 const T30 := 0.57735027
+const TAU_8: Array[Vector3] = [Vector3(1, 0, 0), Vector3(0.7071, 0, 0.7071), Vector3(0, 0, 1), Vector3(-0.7071, 0, 0.7071), Vector3(-1, 0, 0), Vector3(-0.7071, 0, -0.7071), Vector3(0, 0, -1), Vector3(0.7071, 0, -0.7071)]
 const NZ := -50.8                # the belvedere's parapet
 const RING := [47.35 - 2.45, 47.35 + 2.45]      # the ring walk (corner radii; its middle 41 m from the axis on a face)
 const SUN := Vector3(0.0, 0.4802, -0.8771)      # noon of the shortest day, toward the sun, in the world
@@ -437,16 +438,20 @@ static func aim(C: Vector3, n: Vector3) -> Transform3D:
 	return Transform3D(Basis.looking_at(-n, Vector3.UP if absf(n.y) < 0.98 else Vector3.FORWARD), C)
 
 
-static func _terrace(k: Kit) -> String:
-	if k.has_part("terrace"):
-		return "terrace"
-	var p := k.part("terrace", 0.0)
-	var a0 := deg_to_rad(-87.0)
-	var a1 := deg_to_rad(95.0)
-	p.arc("f.flag", Vector2.ZERO, 57.6, 66.6, a0, a1, TER, TER, 40, {"edge": "ash", "under": "", "outer": true, "solid": false})
-	for q: Array in [[0.0, 0.5, 0.16, "bas"], [TER - 0.22, TER + 0.05, 0.16, "ash"], [TER - 0.42, TER - 0.36, 0.07, "gilt"]]:
-		p.arc(q[3], Vector2.ZERO, 57.6 - float(q[2]), 57.8, a0, a1, q[1], float(q[1]) - float(q[0]), 40, {"edge": q[3], "under": q[3] if float(q[0]) > 0.0 else "", "solid": false})
-	return "terrace"
+## the terrace of the back row: forty lengths of an arc, or those of them in `runs` [from, to]
+const TER_A := [-87.0, 95.0]
+static func _terrace(k: Kit, nm := "terrace", runs := [[0, 40]]) -> String:
+	if k.has_part(nm):
+		return nm
+	var p := k.part(nm, 0.0)
+	for r: Array in runs:
+		var a0 := deg_to_rad(lerpf(TER_A[0], TER_A[1], r[0] / 40.0))
+		var a1 := deg_to_rad(lerpf(TER_A[0], TER_A[1], r[1] / 40.0))
+		var m: int = int(r[1]) - int(r[0])
+		p.arc("f.flag", Vector2.ZERO, 57.6, 66.6, a0, a1, TER, TER, m, {"edge": "ash", "under": "", "outer": true, "solid": false})
+		for q: Array in [[0.0, 0.5, 0.16, "bas"], [TER - 0.22, TER + 0.05, 0.16, "ash"], [TER - 0.42, TER - 0.36, 0.07, "gilt"]]:
+			p.arc(q[3], Vector2.ZERO, 57.6 - float(q[2]), 57.8, a0, a1, q[1], float(q[1]) - float(q[0]), m, {"edge": q[3], "under": q[3] if float(q[0]) > 0.0 else "", "solid": false})
+	return nm
 
 
 static func _choir(c: Dictionary) -> void:
@@ -944,11 +949,15 @@ static func _pool(k: Kit) -> void:
 		var a: Vector2 = q[0]
 		var b: Vector2 = q[1]
 		k.quad("blk", Vector3(a.x, -0.25, a.y), Vector3(b.x, -0.25, b.y), Vector3(b.x, 0.34, b.y), Vector3(a.x, 0.34, a.y), q[2])
-	k.flat("blk", p, 0.02)
+	# (three fingers of water over black stone: whoever steps down off the slab wades, and does not walk on it)
+	k.flat("blk", p, 0.25)
 	k.flat("water", p, 0.28)
-	k.sol_box(-13.6, 0.0, -38.2, 13.6, 0.34, -30.4)
+	k.sol_box(-13.6, 0.0, -38.2, 13.6, 0.25, -30.4)
+	for q: Array in [[-13.6, -38.2, 13.6, -37.6], [-13.6, -31.0, 13.6, -30.4], [-13.6, -37.6, -13.0, -31.0], [13.0, -37.6, 13.6, -31.0]]:
+		k.sol_box(q[0], 0.25, q[1], q[2], 0.34, q[3])
 	for x: float in [-9.0, -3.0, 3.0, 9.0]:      # four stones in it, a small face looking up out of each
 		k.prism("bas", Kit.cruci(0.42, 0.42, 3, 0.08, Vector2(x, -34.3)), 0.0, 0.52)
+		k.sol_box(x - 0.38, 0.0, -34.68, x + 0.38, 0.95, -33.92)
 		k.put(Parts.mask(k, "brz"), Transform3D(Basis(Vector3.RIGHT, -PI * 0.5 + 0.25), Vector3(x, 0.60, -34.3)) * Transform3D(Basis.from_scale(Vector3.ONE * 1.7), Vector3.ZERO))
 
 
@@ -1221,6 +1230,10 @@ static func _others(c: Dictionary) -> void:
 	w.band("f.court", Plan.hexagon(RING[1]), Plan.hexagon(RING[0]), 0.01)
 	w.flat("blk", Plan.hexagon(28.0), -41.2)
 	_dish(k)
+	# this garden is broader than its sixth of the star by a strip along the arm to either side: what is drawn for the neighbours, and the arms' own
+	# paved ways, end at our hedge. (The next garden's terrace lay across it, two and a half metres high, with nothing solid in it)
+	var mine: PackedVector2Array = Geometry2D.offset_polygon(outline(), 1.6, Geometry2D.JOIN_MITER)[0]
+	var ours := func(v: Vector3) -> bool: return Geometry2D.is_point_in_polygon(Vector2(v.x, v.z), mine)
 	var feet: Array = []      # (on the line between two wells their choirs meet: one mirror stands there, not two in each other)
 	for q: Dictionary in c["choir"]:
 		feet.append(Vector2((q["j"] as Vector3).x, (q["j"] as Vector3).z))
@@ -1236,10 +1249,24 @@ static func _others(c: Dictionary) -> void:
 		for i in 6:
 			k.put("rib", F * Kit.radial(deg_to_rad(FACES[i])))
 		var away := atan2(-s.z, -s.x)
-		k.put("terrace", F * Transform3D(Basis(Vector3.UP, -away).scaled(Vector3(1.0 + 0.0008 * (j % 2), 1.0, 1.0 + 0.0008 * (j % 2))), Vector3(0, -0.02 * (1 + j % 2), 0)))
+		var T := F * Transform3D(Basis(Vector3.UP, -away).scaled(Vector3(1.0 + 0.0008 * (j % 2), 1.0, 1.0 + 0.0008 * (j % 2))), Vector3(0, -0.02 * (1 + j % 2), 0))
+		var runs: Array = []
+		for q in 40:
+			var meets := false
+			for e in 9:
+				var an := deg_to_rad(lerpf(TER_A[0], TER_A[1], (q + 0.5 * (e % 3)) / 40.0))
+				meets = meets or ours.call(T * (Vector3(cos(an), 0, sin(an)) * [57.4, 62.0, 66.7][e / 3]))
+			if meets:
+				continue
+			if not runs.is_empty() and runs[-1][1] == q:
+				runs[-1][1] = q + 1
+			else:
+				runs.append([q, q + 1])
+		if not runs.is_empty():
+			k.put(_terrace(k, "terrace" if runs == [[0, 40]] else "terrace_%d" % j, runs), T)
 		for q: Dictionary in choir(s):
 			var ft := F * (q["j"] as Vector3)
-			if feet.any(func(e: Vector2) -> bool: return e.distance_to(Vector2(ft.x, ft.z)) < 6.8):
+			if feet.any(func(e: Vector2) -> bool: return e.distance_to(Vector2(ft.x, ft.z)) < 6.8) or ours.call(ft) or TAU_8.any(func(d: Vector3) -> bool: return ours.call(ft + d * 3.4)):
 				continue
 			feet.append(Vector2(ft.x, ft.z))
 			k.put("dish", F * aim(q["c"], q["n"]))
@@ -1248,16 +1275,33 @@ static func _others(c: Dictionary) -> void:
 	var cone := k.part("cone", 0.0)
 	cone.prism("bas", Plan.hexagon(1.05), 0.0, 0.5)
 	cone.taper("tea", Plan.ngon(10, 1.15), 0.5, Plan.ngon(10, 0.16), 4.4, {"top": true})
+	cone.sol_cyl(Vector3.ZERO, 0.95, 3.0)
+	var walk: PackedVector2Array = Geometry2D.offset_polygon(outline(), -6.0, Geometry2D.JOIN_MITER)[0]
 	for j in 6:
 		var a := PI / 6.0 + j * PI / 3.0
-		k.push(inv * Transform3D(Basis(Vector3.UP, -a), Vector3(0, 345.0, 0)))
-		k.flat("f.flag", Plan.rect(64.0, -5.0, 178.0, 5.0), -0.26)
+		var A := inv * Transform3D(Basis(Vector3.UP, -a), Vector3(0, 345.0, 0))
+		var there := func(key: String, r: PackedVector2Array, y: float) -> void:
+			var l := PackedVector2Array(Array(r).map(func(v: Vector2) -> Vector2:
+				var w3 := A * Vector3(v.x, 0, v.y)
+				return Vector2(w3.x, w3.z)))
+			for g: PackedVector2Array in Geometry2D.clip_polygons(l, mine):
+				k.flat(key, g, y)
+		there.call("f.flag", Plan.rect(64.0, -5.0, 178.0, 5.0), -0.26)
 		for s: float in [-1.0, 1.0]:
-			k.flat("moss", Plan.rect(66.0, minf(s * 6.0, s * 12.0), 170.0, maxf(s * 6.0, s * 12.0)), -0.255)
-			k.bx("cream", 66.0, -0.3, minf(s * 5.4, s * 6.0), 170.0, 0.1, maxf(s * 5.4, s * 6.0), 0.0, "b")
-			for q in 12:
-				k.put("cone", Transform3D(Basis.IDENTITY, Vector3(70.0 + 9.0 * q, -0.28, s * 9.0)))
-		k.pop()
+			there.call("moss", Plan.rect(66.0, minf(s * 6.0, s * 12.0), 170.0, maxf(s * 6.0, s * 12.0)), -0.255)
+			var from := 66.0
+			for q in 200:
+				if ours.call(A * Vector3(66.0 + 0.5 * q, 0, s * 5.7)):
+					from = 66.5 + 0.5 * q
+			k.push(A)
+			k.bx("cream", from, -0.3, minf(s * 5.4, s * 6.0), 170.0, 0.1, maxf(s * 5.4, s * 6.0), 0.0, "b")
+			k.pop()
+			for q in 12:      # (in this garden the row on its own side of the way stands: it makes a walk of the strip along the hedge)
+				var p := Vector3(70.0 + 9.0 * q, -0.28, s * 9.0)
+				var g := A * p
+				var kept := absf(Vector2(g.x, g.z).length() - 50.6) < 2.0 and g.z > 18.0      # (along there walk those who keep the choir's glass)
+				if not ours.call(g) or Geometry2D.is_point_in_polygon(Vector2(g.x, g.z), walk) and not kept:
+					k.put("cone", A * Transform3D(Basis.IDENTITY, p))
 
 
 # ------------------------------------------------------------------ the light

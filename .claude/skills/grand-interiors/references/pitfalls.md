@@ -58,6 +58,11 @@ What was seen, why, and what cured it. Most cost an hour the first time.
 |---|---|---|
 | Sun through a solid wall | walls are drawn on one side only | `cast_only` boxes behind them |
 | An arch cut off at the top | recessed orders widen outward past the wall's top | check head + orders x os < top |
+| A slit of light beside a doorframe | the opening in the neighbour's skin was cut in the middle of its wall, the door stands four centimetres off it; or the opening is as wide as the wall and has no jamb left | centre every skin's opening on the door itself; leave a jamb of 5 cm at the least |
+| A palm, a tub or a statue on a walk is in everybody's way | it stands off the wall where the way is, or across from the pier at the corner | in the corner itself, on its bisector: one, not two along the walls |
+| Pilasters stand across a niche | they were set out by a pitch from one end of the wall | set out by the openings first, the pitch fills what is left |
+| The upper of two books, cushions or steps has no underside | "nobody sees it": it lies a hand out over the lower one | leave a face off only where it lies on something all over |
+| A small light court is open to the void at its top | one draws what is level with the window | stand at the sill and look up |
 | Two rooms do not meet by 30 cm | each was measured from its own plan | compute the joint from both plans, in one function |
 | A door stands a hand's breadth in front of its wall, or its jamb is as thin as paper | the wall between two rooms was built twice, half a metre thick each, each into the other's room | it is one wall with two faces, its own thickness apart; each side's doorway brings its reveal to the middle (`"deep"` on the opening in `Kit.wall`) |
 | A book, a letter or a form that is blank when one bends over it | paper is a colour to its maker | a page is a shader (`sn_page.gdshader`): margins, lines, a hand, days; every copy its own by where it lies. It costs no texture and nobody can walk up to an empty one |
@@ -89,6 +94,39 @@ What was seen, why, and what cured it. Most cost an hour the first time.
 | A cloth over a head is an egg | a lathe has no folds | tight on the crown, straight across from ear to shoulder, then folds that begin where it stops touching: round outside, tight inside, unevenly spaced (`Parts._shroud`) |
 | Three small steps on a corner flicker lit and dark | each step has one face to the lamp and one away | one deep step |
 | A crown or hood has a black dot on top | the last row has shrunk to a point and has no normal of its own | set that normal by hand; and wind a lofted sheet one way round for all of it, never quad by quad from its normals |
+
+## Ask from everywhere one can stand
+
+The next three sections are about what a picture hides: holes, backs, two faces in one plane. For a long time every check for them looked from somewhere (the
+middle of a room, its corners, a list of places), and round after round the last finds were made where no eye had been put: a covered walk, the head of a
+stair, two sills, the finger's breadth behind a pier. What ended it asks from the floors themselves:
+
+```
+python3 tools/harness.py lock --desc "look round from everywhere" --lane auto --stall 10 -- godot --headless --audio-driver Dummy --path godot --script res://tests/sanctum_walk_test.gd -- --part=look --rays=0.3 [--in=<zones>] [--verbose]
+```
+
+`krator/walk_audit.gd` floods every floor (153,000 cells here). `krator/look_audit.gd` puts an eye over each cell and sends rays at the very triangles that
+are drawn: 7.6 million in two and a half minutes on four cores, without a renderer (`--rays=0.05`: one minute, good enough between two mends). What does
+each ray meet first: the back of a face, nothing at all, or a face nearer than a hand? Then ten feelers go out from each cell at knee and breast
+height: is something drawn where one stands? Every find has its part, its stuff, its place, and where it was seen from. The sections below still say what the
+finds mean and how to mend them; the picture finders are for looking at one.
+
+- **What looks solid has to be solid.** Dozens of drawn things could be walked through: the great piers at the corners of a court, cisterns, clipped trees, a
+  wardrobe, a desk's stool, a servant's machine. Nobody had noticed, because nobody walks into a pier. They have bodies now; what may be walked through
+  (water, snow, a sheet of paper, a curtain in a door) is on a short list in the test.
+- **Put the body into the part.** `p.sol_box(...)` called on a repeated part stands at every place of it (`Kit.build`). Set out by hand beside the places, one
+  in ten is forgotten, and all of them the day the part is moved. Goods are the exception: their bodies come and go with the stock that is drawn.
+- **A new body can close a way.** With its corner pier solid, a whole wing was cut off: the only way round had led through the pier, 63 cm between it and a
+  palm tub. The reach test after every new body. `sanctum/tools/flood_map.gd` draws such a place, a letter a cell, and lists what stands in the way.
+- **The flood tells who walks out of the building.** Three niches had a filling that was drawn and not solid, and a servant's passage led through their backs into
+  the open; a quarter of the cells the fine flood had walked in that suite lay outside it. It had said so from its first run on, in a line one saw only
+  with `--verbose`. A check whose numbers nobody reads is no check: a leak fails the test now.
+- **Say in the plan how thick a wall is, rather than loosen the check.** A margin of a wall's depth round every room had hidden a strip along the outside of
+  each. A room may name what its walls and niches take (`"deep"`, one number or one a side), a link the metres between its two rooms (`"span"`).
+- **Mend the check when it is wrong, never wave its finds through.** It reported curtains, sacks beyond the day's stock, doors standing open, cloths drawn as two
+  skins cut along different diagonals. Each took ten minutes to teach it, and the list stayed short enough to be read to the end.
+- **A camera in a solid sees floating slabs.** Before believing a picture that shows the impossible, ask what stands where the camera does
+  (`sanctum/tools/near.py`, nearest face first).
 
 ## Holes one sees through
 

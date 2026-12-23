@@ -285,19 +285,24 @@ static func _turn(k: Kit, z: Node3D, i: int) -> void:
 		bb = bb.expand(v)
 	k.sol_box(bb.position.x - 1.0, -0.8, bb.position.y - 1.0, bb.end.x + 1.0, 0.0, bb.end.y + 1.0)
 	# edge -> its gate [w, h], and the edge with the recess
-	var gates: Dictionary = [{0: [2.0, 3.6], 4: [1.8, 3.2]}, {5: [1.8, 3.2], 3: [1.6, 2.9]}, {5: [1.6, 2.9], 3: [1.4, 2.6]}][i]
+	var gates: Dictionary = [{0: [2.0, 3.6], 4: [1.8, 3.2]}, {5: [1.8, 3.2], 3: [1.6, 2.9]}, {5: [1.6, 2.9], 3: [1.4, 2.8]}][i]
 	var bay: int = [2, 1, 1][i]
 	var at: float = [2.6, 4.0, 9.185][i]      # along it
 	var o := {"at": c, "revkey": "dark", "sillkey": "blk"}
+	# the living's line, bending: from the middle of the one door to the middle of the other
+	var way: Array = [[Vector2(5.8126, -10.068), Vector2(7.3, -12.65), Vector2(7.3, -17.19), Vector2(5.579, -18.179)], [Vector2(-5.579, -24.621), Vector2(-6.3, -25.04), Vector2(-6.3, -31.86), Vector2(-5.429, -32.365)],
+		[Vector2(5.429, -38.635), Vector2(6.1, -39.02), Vector2(6.1, -47.8), Vector2(4.33, -47.8)]][i]
 	for j in 6:
 		var a := p[j]
 		var b := p[(j + 1) % 6]
 		var l := a.distance_to(b)
 		if gates.has(j):
-			k.wall(w, a, b, 0.003, 0.0, h, [{"s": l * 0.5, "w": gates[j][0], "y": 0.0, "h": gates[j][1], "nosill": true}], o.merged({"solid": false}, true))
+			# (its opening is where the door is. In the middle of the edge it stood four centimetres beside the frame, and showed a slit of nothing)
+			var t := (b - a) / l
+			var sm := ((way[0 if gates.keys().find(j) == 0 else -1] as Vector2) - a).dot(t)
+			k.wall(w, a, b, 0.005, 0.0, h, [{"s": sm, "w": gates[j][0], "y": 0.0, "h": gates[j][1], "nosill": true}], o.merged({"solid": false}, true))
 			for e: float in [-1.0, 1.0]:      # (the wall it stands in belongs to the room beyond; what is left of this one is a collider either side)
-				var m := (a + b) * 0.5
-				var t := (b - a) / l
+				var m := a + t * sm
 				var hw: float = float(gates[j][0]) * 0.5
 				var q := m + t * e * (hw + 0.4)
 				k.push(Transform3D(Basis(Vector3.UP, atan2(-t.y, t.x)), Vector3(q.x, 0, q.y)))
@@ -342,9 +347,6 @@ static func _turn(k: Kit, z: Node3D, i: int) -> void:
 		k.lathe("alab.b", PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.075, 0.0), Vector2(0.085, 0.012), Vector2(0.150, 0.080), Vector2(0.158, 0.128), Vector2(0.148, 0.128), Vector2(0.136, 0.085), Vector2(0.0, 0.050)]), 28)
 		k.pop()
 		z.call("omni", Vector3(7.02, 0.42, -39.7), tone, 0.42, 5.5, {"shadow": true, "cube": true, "att": 1.0, "fog": 0.1, "spec": 0.0, "size": 0.12, "name": "Bowl"})
-	# the living's line, bending
-	var way: Array = [[Vector2(5.8126, -10.068), Vector2(7.3, -12.65), Vector2(7.3, -17.19), Vector2(5.579, -18.179)], [Vector2(-5.579, -24.621), Vector2(-6.3, -25.04), Vector2(-6.3, -31.86), Vector2(-5.429, -32.365)],
-		[Vector2(5.429, -38.635), Vector2(6.1, -39.02), Vector2(6.1, -47.8), Vector2(4.33, -47.8)]][i]
 	_line(k, "line.l", PackedVector2Array(way), 0.12, 0.0068)
 	if i == 1:      # a slot as long as two arms, rising through the wall to the shaft: at its end the light goes by
 		var y0 := 1.44
@@ -438,6 +440,8 @@ static func _unrobing(k: Kit, z: Node3D) -> void:
 		var c := UC + (p[j] - UC) * 0.975
 		k.prism("w.3", Plan.hexagon(0.46, 0.0, c), 0.0, UH, {"top": false})
 		k.prism("blk", Plan.hexagon(0.56, 0.0, c), 0.0, 0.5)
+		k.sol_cyl(Vector3(c.x, 0, c.y), 0.53, 0.5)
+		k.sol_cyl(Vector3(c.x, 0, c.y), 0.44, 5.0)
 	# the ceiling steps in twice
 	var y := UH
 	for q in 3:
@@ -536,6 +540,8 @@ static func _carving(k: Kit, z: Node3D) -> void:
 		var c := CC + (p[j] - CC) * 0.975
 		k.prism("w.5", Plan.hexagon(0.40, 0.0, c), 0.0, CH, {"top": false})
 		k.prism("blk", Plan.hexagon(0.50, 0.0, c), 0.0, 0.45)
+		k.sol_cyl(Vector3(c.x, 0, c.y), 0.48, 0.45)
+		k.sol_cyl(Vector3(c.x, 0, c.y), 0.38, CH)
 	var y := CH
 	for q in 2:
 		var r0 := CR + 0.1 - 1.4 * q
@@ -699,8 +705,8 @@ static func chamber(k: Kit, at: Vector2, door: Vector2) -> void:
 			k.wall("obs", a, b, 0.6, 0.0, VH, [{"s": w, "w": minf(1.42, w * 2.0 - 0.04), "y": 0.0, "h": 2.8}], {"at": at, "revkey": "obs", "sillkey": "brass"})
 			k.push(Transform3D(Basis(Vector3.UP, atan2(-door.x, -door.y)), Vector3(mid.x, 0, mid.y)))      # the frame, and the rail the leaves run in
 			for x: float in [-1.0, 1.0]:
-				k.bx("brass", x * 0.70 - 0.012, 0.0, -0.012, x * 0.70 + 0.012, 2.8, 0.014, 0.0, "nb")
-			k.bx("brass", -0.712, 2.788, -0.012, 0.712, 2.812, 0.014, 0.0, "n")
+				k.bx("brass", x * 0.70 - 0.012, 0.0, -0.012, x * 0.70 + 0.012, 2.8, 0.014, 0.0, "b")
+			k.bx("brass", -0.712, 2.788, -0.012, 0.712, 2.812, 0.014, 0.0, "")
 			for y: float in [0.004, 2.74]:
 				k.bx("brz", -0.70, y, -0.30, 0.70, y + 0.05 * float(y > 1.0) + 0.004, -0.10, 0.0, "ew")
 			k.pop()

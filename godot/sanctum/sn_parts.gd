@@ -178,7 +178,7 @@ static func bar(k: Kit, drop := 3.0, l := 1.6, glow := "g.warm") -> String:
 		for j in range(o.size() - 2, -1, -1):
 			e.append(Vector3(-o[j].x, y + o[j].y, s * (l * 0.5 - 0.002)))
 		p.face("brass", e, Vector3(0, 0, s))
-	p.quad(glow, Vector3(-0.150, y + 0.012, -l * 0.49), Vector3(0.150, y + 0.012, -l * 0.49), Vector3(0.150, y + 0.012, l * 0.49), Vector3(-0.150, y + 0.012, l * 0.49), Vector3.DOWN)
+	p.quad(glow, Vector3(-0.166, y + 0.004, -l * 0.5), Vector3(0.166, y + 0.004, -l * 0.5), Vector3(0.166, y + 0.004, l * 0.5), Vector3(-0.166, y + 0.004, l * 0.5), Vector3.DOWN)      # (from rail to rail: beside a narrower one the shade was seen from within)
 	return nm
 
 
@@ -845,7 +845,7 @@ static func _had_out(p: Kit, g: RandomNumberGenerator, x0: float, x1: float, y: 
 					break
 				var o := g.randf_range(0.0, 0.02)
 				var zf := 0.372 + g.randf_range(-0.03, 0.015)
-				p.bx(tone.call(), x + o, yy, zf - 0.19, x + o + l, yy + t, zf, 0.003, "bn")
+				p.bx(tone.call(), x + o, yy, zf - 0.19, x + o + l, yy + t, zf, 0.003, "n" if i > 0 else "bn")      # (it lies out over the one below, and one looks up at it)
 				p.quad("parch", Vector3(x + o + 0.004, yy + 0.004, zf + 0.0005), Vector3(x + o + l - 0.004, yy + 0.004, zf + 0.0005), Vector3(x + o + l - 0.004, yy + t - 0.004, zf + 0.0005), Vector3(x + o + 0.004, yy + t - 0.004, zf + 0.0005), Vector3.BACK)
 				yy += t
 			x += 0.325
@@ -872,12 +872,17 @@ static func _book(p: Kit, key: String, x: float, t: float, y: float, bh: float, 
 	var az := [zf - 0.008, zf, zf, zf - 0.008]
 	for i in 3:
 		p.quad(key, Vector3(ax[i], y, az[i]), Vector3(ax[i + 1], y, az[i + 1]), Vector3(ax[i + 1], y + bh, az[i + 1]), Vector3(ax[i], y + bh, az[i]), Vector3(0.62 * (i - 1), 0, 1).normalized())
+	# the block of its pages, four millimetres under its boards; a board one can see has an inside there. (The sides stood 0.6 mm beside the
+	# back's own edges, and one ray in a hundred thousand found its way in)
 	var zb := zf - deep
-	p.quad("parch", Vector3(x + 0.002, y + bh - 0.004, zf - 0.010), Vector3(x + t - 0.002, y + bh - 0.004, zf - 0.010), Vector3(x + t - 0.002, y + bh - 0.004, zb), Vector3(x + 0.002, y + bh - 0.004, zb), Vector3.UP)
+	var zp := zf - 0.008
+	p.quad("parch", Vector3(ax[0], y + bh - 0.004, zp), Vector3(ax[3], y + bh - 0.004, zp), Vector3(ax[3], y + bh - 0.004, zb), Vector3(ax[0], y + bh - 0.004, zb), Vector3.UP)
 	if ends & 1:
-		p.quad(key, Vector3(x, y, zb), Vector3(x, y, zf - 0.008), Vector3(x, y + bh, zf - 0.008), Vector3(x, y + bh, zb), Vector3.LEFT)
+		p.quad(key, Vector3(ax[0], y, zb), Vector3(ax[0], y, zp), Vector3(ax[0], y + bh, zp), Vector3(ax[0], y + bh, zb), Vector3.LEFT)
+		p.quad(key, Vector3(ax[0], y + bh - 0.004, zp), Vector3(ax[0], y + bh - 0.004, zb), Vector3(ax[0], y + bh, zb), Vector3(ax[0], y + bh, zp), Vector3.RIGHT)
 	if ends & 2:
-		p.quad(key, Vector3(x + t, y, zf - 0.008), Vector3(x + t, y, zb), Vector3(x + t, y + bh, zb), Vector3(x + t, y + bh, zf - 0.008), Vector3.RIGHT)
+		p.quad(key, Vector3(ax[3], y, zp), Vector3(ax[3], y, zb), Vector3(ax[3], y + bh, zb), Vector3(ax[3], y + bh, zp), Vector3.RIGHT)
+		p.quad(key, Vector3(ax[3], y + bh - 0.004, zb), Vector3(ax[3], y + bh - 0.004, zp), Vector3(ax[3], y + bh, zp), Vector3(ax[3], y + bh, zb), Vector3.LEFT)
 	if lab == 3 or t < 0.02:
 		return
 	var zg := zf + 0.0007
@@ -1013,6 +1018,7 @@ static func desk(k: Kit, v := 0) -> String:
 	p.bx("velv", -0.19, 0.46, -0.17, 0.19, 0.50, 0.17, 0.015, "b")
 	for s: float in [-1.0, 1.0]:
 		p.bx("wood", s * 0.17 - 0.02, 0.0, -0.16, s * 0.17 + 0.02, 0.42, 0.16, 0.006, "b")
+	p.sol_box(-0.21, 0.0, -0.19, 0.21, 0.42, 0.19)
 	p.pop()
 	p.sol_box(-0.85, 0.0, -0.40, 0.85, 0.9, 0.40)
 	return nm

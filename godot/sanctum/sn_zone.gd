@@ -204,6 +204,7 @@ func mover(p_name: String, kit: Kit, xform := Transform3D.IDENTITY, solid := fal
 	var n: Node3D = AnimatableBody3D.new() if solid else Node3D.new()
 	n.name = p_name
 	n.transform = xform
+	n.set_meta("moves", true)      # (the audits do not hold it to where it stands now)
 	if solid:
 		(n as AnimatableBody3D).sync_to_physics = false
 	add_child(n)

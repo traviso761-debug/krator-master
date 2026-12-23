@@ -164,6 +164,8 @@ static func _sides(k: Kit, z: Node3D) -> void:
 		for y: float in TIERS + [EAVE - 0.5]:
 			k.sweep("cream", PackedVector2Array([Vector2(s * W, 0.0), Vector2(s * W, -D)]), PackedVector2Array([Vector2(0, -0.62), Vector2(0.12, -0.5), Vector2(0.12, -0.36), Vector2(0.26, -0.24), Vector2(0.26, -0.02), Vector2(0, -0.02)]), y, {"at": Vector2(0, -12)})
 			k.sweep("gilt", PackedVector2Array([Vector2(s * W, 0.0), Vector2(s * W, -D)]), PackedVector2Array([Vector2(0.258, -0.16), Vector2(0.275, -0.16), Vector2(0.275, -0.09), Vector2(0.258, -0.09)]), y, {"at": Vector2(0, -12)})
+		# (the first string crosses the head of the suite's door, and from the porch one looked up into it from behind)
+		k.quad("cream", Vector3(s * (W - 0.004), TIERS[0] - 0.62, SUITE_Z - 1.7), Vector3(s * (W - 0.004), TIERS[0] - 0.62, SUITE_Z + 1.7), Vector3(s * (W - 0.004), TIERS[0] - 0.36, SUITE_Z + 1.7), Vector3(s * (W - 0.004), TIERS[0] - 0.36, SUITE_Z - 1.7), Vector3(s, 0, 0))
 		for i in BAYS.size():
 			var at: Transform3D = k.at(Vector3(s * W, 0, BAYS[i]), -s * PI * 0.5)
 			_alcove(k, z, at, i + (3 if s > 0.0 else 0))

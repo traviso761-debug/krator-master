@@ -378,9 +378,13 @@ static func _walls(k: Kit) -> void:
 			continue
 		k.push(Kit.radial(th, 0.0, 28.0))
 		k.prism("cream", Kit.cruci(0.95, 0.95, 3, 0.22), 75.0, TOP, {"top": false})
+		for j in 4:      # (it stands before the end of the wall, and there was nothing to it: one could walk into the pier up to the chin)
+			k.sol_box(-0.95 + 0.22 * j, 75.0, -0.29 - 0.22 * j, 0.95 - 0.22 * j, TOP, 0.29 + 0.22 * j)
 		for y: float in [105.0, 135.0, 145.0, 165.0, 195.0, 225.0, 255.0, 285.0, 315.0]:
 			var mk: String = {105.0: "ancd", 135.0: "brz", 145.0: "brz", 165.0: "iron", 195.0: "brz", 225.0: "ancd", 255.0: "gilt", 285.0: "brzb", 315.0: "verd"}[y]
 			k.prism(mk, Kit.cruci(1.08, 1.08, 3, 0.22), y - 0.55, y + 0.25, {"bot": true})
+			for j in 4:
+				k.sol_box(-1.08 + 0.22 * j, y - 0.55, -0.42 - 0.22 * j, 1.08 - 0.22 * j, y + 0.25, 0.42 + 0.22 * j)
 			k.prism("cream", Kit.cruci(1.25, 1.25, 3, 0.24), y - 0.95, y - 0.55, {"bot": true})
 		k.pop()
 	# greenery that has found its way down from the parapets
@@ -404,7 +408,7 @@ static func _arcade(k: Kit, z: Node3D) -> void:
 		k.wall("cream", Vector2(-14, 0), Vector2(14, 0), 3.0, FY, 145.0, ops, {"at": Vector2(0, 9), "orders": 2, "od": 0.24, "os": 0.2, "back": true, "long": 1.734, "sillkey": "blk"})
 		k.sweep("cream", PackedVector2Array([Vector2(-14, 0), Vector2(14, 0)]), Kit.prof_string(0.6, 0.4), 144.4, {"at": Vector2(0, 9)})
 		for x: float in [-8.6, -3.45, 3.45, 8.6]:       # pilasters between the arches, a lamp on each
-			k.bx("cream", x - 0.42 if absf(x) > 5.0 else x - 0.36, FY, 0.0, x + 0.42 if absf(x) > 5.0 else x + 0.36, 144.4, 0.24, 0.02, "b")      # (its back too: it overhangs the opening by a hand)
+			k.sb("cream", x - 0.42 if absf(x) > 5.0 else x - 0.36, FY, 0.0, x + 0.42 if absf(x) > 5.0 else x + 0.36, 144.4, 0.24, 0.02, "b")      # (its back too: it overhangs the opening by a hand)
 			k.bx("brz", x - 0.44, FY + 0.6, 0.0, x + 0.44, FY + 0.72, 0.28, 0.01, "n")
 			k.put(Parts.sconce(k), Transform3D(Basis.IDENTITY, Vector3(x, FY + 2.4, 0.24)))
 		for s: Vector2 in [Vector2(-9.35, -7.85), Vector2(-4.35, -2.8), Vector2(2.8, 4.35), Vector2(7.85, 9.35)]:      # (their feet on the walk's side: the shops' own base)
@@ -502,6 +506,8 @@ static func _shop(k: Kit, v: int, bench := true) -> String:
 	for s: float in [-1.0, 1.0]:
 		p.bx("cream", minf(s * 2.8, s * 2.35), 0.4, 0.0, maxf(s * 2.8, s * 2.35), 7.4, 0.22, 0.02, "nb")
 		p.bx("blk", minf(s * 2.8, s * 2.3), 0.0, 0.0, maxf(s * 2.8, s * 2.3), 0.44, 0.28, 0.015, "nb")
+		p.sol_box(minf(s * 2.8, s * 2.3), 0.0, 0.0, maxf(s * 2.8, s * 2.3), 0.44, 0.28)
+		p.sol_box(minf(s * 2.8, s * 2.35), 0.44, 0.0, maxf(s * 2.8, s * 2.35), 7.4, 0.22)
 		var xa := minf(s * 2.2, s * 0.86)
 		var xb := maxf(s * 2.2, s * 0.86)
 		p.bx("wood" if v % 2 == 0 else "brzb", xa, 0.0, 0.0, xb, 0.92, 0.14, 0.02, "nb")
@@ -784,7 +790,7 @@ static func _farm(k: Kit) -> void:
 	k.band("bas", Plan.hexagon(5.6), Plan.hexagon(5.0), 75.45)
 	k.prism("bas", Plan.hexagon(5.0), 75.0, 75.45, {"top": false, "in": true})
 	k.flat("lens", Plan.hexagon(5.0), 75.3)
-	k.sol_cyl(Vector3(0, 75, 0), 5.2, 1.1)
+	k.sol_hull(PackedVector3Array(Array(Plan.hexagon(5.6)).map(func(v: Vector2) -> Vector3: return Vector3(v.x, 75.0, v.y)) + Array(Plan.hexagon(5.6)).map(func(v: Vector2) -> Vector3: return Vector3(v.x, 76.1, v.y))))
 
 
 # ------------------------------------------------------------------ the galleries one walks
@@ -882,7 +888,7 @@ static func _walkways(k: Kit, lived: Array) -> void:
 				var hw: float = float(ops[0]["w"]) * 0.5 + 0.2
 				foot = [Vector2(-xb, m - hw), Vector2(m + hw, xb)]
 			for g: Vector2 in foot:
-				k.sweep(q[4], PackedVector2Array([Vector2(g.x, zb), Vector2(g.y, zb)]), Kit.prof_skirt(0.3, 0.06), y, {"at": Vector2(0, 9)})
+				k.sweep(q[4], PackedVector2Array([Vector2(g.x, zb), Vector2(g.y, zb)]), Kit.prof_skirt(0.3, 0.06), y, {"at": Vector2(0, 9), "caps": true})
 			# columns and the rail; at the lift's corner the rail stops short
 			var x0 := -14.0
 			var x1 := 14.0
@@ -901,12 +907,14 @@ static func _walkways(k: Kit, lived: Array) -> void:
 				if big and x == 0.0:
 					continue
 				k.put(Parts.drum(k, 1.1, 0.17, q[5]), Kit.facing_in(a, y + 4.55, AP + 1.6) * Transform3D(Basis.IDENTITY, Vector3(x, 0, 0)))
-			if y in [105.0, 255.0] and jut == 0.0:      # (where the wall steps forward the walk is two metres wide, and a tub stood in the residents' way)
-				for x: float in [-13.4, 13.4]:
-					if (i == 4 and x < 0.0) or (i == 3 and x > 0.0):
-						continue
-					k.put(Parts.tub(k, 0.6, 0.55, "cal" if y > 200.0 else "cer"), Kit.facing_in(a, y, AP + 2.34) * Transform3D(Basis.IDENTITY, Vector3(x, 0, 0)))
-					k.put(Parts.clump(k, "l.palm", 1.1, 1.5, 7, i % 3), Kit.facing_in(a, y + 0.45, AP + 2.34) * Transform3D(Basis.IDENTITY, Vector3(x, 0, 0)))
+			if y in [105.0, 255.0]:
+				# a palm in the corner between this side and the next, as far in as it goes. (Two to a corner, along the walls, stood across from
+				# the corner's pier: the way round that was two hands wide, and nobody had noticed as long as one could walk through the pier)
+				var b := (i + 1) % 6
+				var th2 := deg_to_rad(FACES[i] + 30.0)
+				if jut == 0.0 and Plan.jut(y, b) == 0.0 and absf(angle_difference(th2, LIFT_A)) > 0.1:      # (where a wall steps forward the walk is two metres wide)
+					k.put(Parts.tub(k, 0.5, 0.55, "cal" if y > 200.0 else "cer"), Kit.radial(th2, y, 30.88))
+					k.put(Parts.clump(k, "l.palm", 1.1, 1.5, 7, i % 3), Kit.radial(th2, y + 0.45, 30.88))
 		# the step from the gallery's corner to the cage
 		k.push(Kit.radial(LIFT_A, y))
 		k.sb(q[4], LIFT_R + 1.30, -0.16, -0.95, 28.3, 0.004, 0.95, 0.0, "")
@@ -924,7 +932,7 @@ const FRONT_Y := 6.2                    # its sill, over the walk
 static func _front(k: Kit, y: float, q: Array) -> void:
 	const Z := -2.0
 	var ops: Array = [{"s": 7.0, "w": 12.0, "y": y, "h": 4.9, "nosill": true, "deep": 0.62},
-		{"s": 7.0, "w": FRONT.x, "y": y + FRONT_Y, "h": FRONT.y, "head": "step", "n": 4, "rise": 4.0, "fill": "ony.well", "fill_d": 0.36, "shut": true}]
+		{"s": 7.0, "w": FRONT.x, "y": y + FRONT_Y, "h": FRONT.y, "head": "step", "n": 4, "rise": 4.0, "fill": "ony.well", "fill_d": 0.36, "shut": true, "deep": 0.38}]
 	for x: float in [-3.9, 0.0, 3.9]:
 		ops.append({"s": 7.0 + x, "w": 2.6, "y": y + 25.9, "h": 2.4, "head": "step", "n": 3, "rise": 0.9, "fill": "gilt", "fill_d": 0.30, "metres": true, "shut": true})
 	k.wall(q[1], Vector2(-7.0, Z), Vector2(7.0, Z), 0.7, y, y + 29.56, ops, {"at": Vector2(0, 9), "orders": 2, "od": 0.12, "os": 0.16, "sillkey": "gilt"})
@@ -935,6 +943,7 @@ static func _front(k: Kit, y: float, q: Array) -> void:
 	k.bx("gilt", -6.42, y + 24.55, Z - 0.02, 6.42, y + 24.65, Z + 0.016, 0.0, "nwe")
 	# the piers of the storeys to both sides come down here: a stout one under each, and what one sees of it from below
 	for s: float in [-1.0, 1.0]:
+		k.quad(q[1], Vector3(s * 7.002, y, Z - 0.36), Vector3(s * 7.002, y, Z), Vector3(s * 7.002, y + 29.56, Z), Vector3(s * 7.002, y + 29.56, Z - 0.36), Vector3(s, 0, 0))      # (it stands a foot forward of its wings)
 		k.bx(q[2], s * 7.0 - 0.36, y, -0.45, s * 7.0 + 0.36, y + 3.55, 0.06, 0.0, "tb")
 		k.bx(q[2], s * 7.0 - 0.46, y + 3.55, -0.50, s * 7.0 + 0.46, y + 3.85, 0.12, 0.0, "")
 		k.bx(q[2], s * 7.0 - 0.60, y + 3.85, -0.50, s * 7.0 + 0.60, y + 4.56, 0.20, 0.0, "t")

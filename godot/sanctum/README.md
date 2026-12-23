@@ -50,6 +50,10 @@ game's character pieces where `data/characters/pieces/` is installed, and plain 
 | `tools/dump_plan.gd`, `tools/draw_plan.py` | the drawings in `docs/` |
 | `tools/dump_tris.gd`, `tools/coplanar.py` | finds faces that lie in one plane and would flicker (the skill's pitfalls.md says how to read it) |
 | `shaders/sn_page.gdshader` | everything written: the book of those withdrawn, forms, answers, letters, desk papers (`page.*` in `sn_mats.gd`) |
+| `../krator/walk_audit.gd`, `../krator/look_audit.gd` | know nothing of the Sanctum: every place where one can stand; what one sees and walks into from there (backs of faces, holes, things that are drawn and hollow) |
+| `views.json`, `tools/views.py` | the standard set of 65 views, as batches for the scene's own camera |
+| `tools/near.py` | what stands at a place: every drawn face within reach of a point, nearest first |
+| `tools/flood_map.gd` | one place drawn by its floor, a letter a cell, and what is in the way there |
 | `tools/find_holes.gd`, `tools/holes.py` | looks round from the middle of every room (with `--corners` from its corners; and from the places a zone names in its `look` meta) for places one sees out of the building through; with `--backs`, for faces one sees from behind (same file); `--rooms=<start of a name>` asks only those |
 | `tools/who.py` | names the part, the stuff and the place behind each point those pictures mark |
 | `tools/inside_out.py` | lists the small things whose faces enclose less than nothing: drawn inside out, or a lining (read it once, then compare) |
@@ -72,6 +76,7 @@ timetable, eats from drawn stores, and stops twice a day for five minutes. The v
 ```
 L="python3 tools/harness.py lock --lane auto --stall 10 -- godot --headless --audio-driver Dummy --path godot"
 $L --script res://tests/sanctum_walk_test.gd -- --part=reach      # floods every floor: half a minute
+$L --script res://tests/sanctum_walk_test.gd -- --part=look --rays=0.3      # looks round from all of it: two and a half (0.05: one; a full million a zone: longer)
 $L --script res://tests/sanctum_walk_test.gd -- --part=walk       # a visitor walks the whole way with real keys: two and a half
 $L --script res://tests/sanctum_walk_test.gd -- --part=walk --from=roll --to=forum
 $L --script res://tests/walker_corner_test.gd                     # is a visitor ever held at a corner? ten seconds

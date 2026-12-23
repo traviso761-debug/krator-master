@@ -124,6 +124,12 @@ static func build(z: Node3D) -> void:
 		for j in 11:
 			var t := (j + 0.7) / 11.6
 			k.bx("wood", s * (HX - 1.25 + 0.70 * t) - 0.03, float(q[2]) + 4.0 * t - 0.012, float(q[1]) - 0.24, s * (HX - 1.25 + 0.70 * t) + 0.03, float(q[2]) + 4.0 * t + 0.012, float(q[1]) + 0.24)
+		var leans := PackedVector3Array()
+		for e: float in [-0.27, 0.27]:
+			for d: float in [-0.03, 0.03]:
+				leans.append(Vector3(s * (HX - 1.25) + d, q[2], float(q[1]) + e))
+				leans.append(Vector3(s * (HX - 0.55) + d, float(q[2]) + 4.0, float(q[1]) + e))
+		k.sol_hull(leans)
 	# the desks, and over every one its tube
 	var dt := k.part("drop", 90.0)
 	dt.tube("tube", PackedVector3Array([Vector3(0, 11.0, 0), Vector3(0, 1.18, 0)]), 0.042, 8)

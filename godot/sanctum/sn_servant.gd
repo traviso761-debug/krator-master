@@ -104,7 +104,36 @@ static func steward(z: Node3D, nm: String, xf: Transform3D, o := {}) -> Dictiona
 	arms.position = Vector3(0, 1.555, 0.0)
 	var s: float = o.get("s", 1.0)
 	root.transform = xf * Transform3D(Basis.from_scale(Vector3.ONE * s), Vector3.ZERO)
+	_solid(z, nm, root, s)
 	return {"root": root, "head": head, "arms": arms, "s": s, "yaw": xf.basis.get_euler().y, "hy": 0.0, "hp": 0.0, "bow": 0.0, "t": 0.0}
+
+
+## two metres of bronze and cloth stop whoever comes against them, and let by whoever goes on leaning for a second (as the residents do: sn_folk.gd).
+## A body of its own beside the figure: the figure is scaled, and a scaled body is no body
+const GIVES_S := 0.9
+static func _solid(z: Node3D, nm: String, root: Node3D, s: float) -> void:
+	var host: Node = z.get("host")
+	var b := AnimatableBody3D.new()
+	b.name = nm + "Body"
+	b.sync_to_physics = false
+	var cs := CollisionShape3D.new()
+	var cy := CylinderShape3D.new()
+	cy.radius = 0.31 * s
+	cy.height = 2.0 * s
+	cs.shape = cy
+	cs.position = Vector3(0, 1.0 * s, 0)
+	b.add_child(cs)
+	z.add_child(b)
+	b.position = root.position
+	var lean := [0.0]
+	(z.get("pticks") as Array).append(func(dt: float) -> void:
+		var at := z.transform * root.position
+		var v: Vector3 = host.call("eye_feet")
+		var q := Vector2(at.x - v.x, at.z - v.z).length() if absf(at.y - v.y) < 2.0 else 9.0
+		var t: float = lean[0]
+		t = minf(t + dt, 9.0) if q < 0.78 else (t if t >= GIVES_S and q < 1.2 else 0.0)
+		lean[0] = t
+		b.position = root.position if q > 0.66 and t < GIVES_S else Vector3(root.position.x, root.position.y - 60.0, root.position.z))
 
 
 ## its face to whoever is within `reach` and in front of it, and a small nod in its walk

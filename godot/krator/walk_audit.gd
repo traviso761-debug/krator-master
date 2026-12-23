@@ -3,7 +3,7 @@ extends RefCounted
 ## walker (CharacterBody3D) through it. It answers what a drawing cannot, for any interior one can walk:
 ##   can every room, every prompt, every resident's spot be walked to?                  flood(), near()
 ##   is there an edge that nobody guards, and how far does one fall from it?            drops
-##   does the floor run out of the building, through a wall that was never closed?      leaks (give `inside`)
+##   does the floor run out of the building, through a wall that was never closed?      leaks (give `inside`: in_plan())
 ##   does anybody's way go through a wall, a desk or a statue?                          sweep(), stands()
 ##   what is the way from here to there, for a test that walks it with a real body?     path()
 ## Things that move (AnimatableBody3D: doors, gates, a lift's cage) go in `skip`: a door is taken as open, and the far end of a lift or a
@@ -61,6 +61,56 @@ func skip_moving(n: Node, keep := Callable()) -> void:
 		skip.append((q as CollisionObject3D).get_rid())
 	_ray.exclude = skip
 	_body.exclude = skip
+
+
+## an `inside` for a building whose rooms are known as outlines: in a room, or a sill's breadth beside it (grow), or on the way between two rooms
+## that are joined: then a line of at most `wall` metres goes from the one through this place to the other. rooms: [{id, wp: its outline in the
+## world as (x, z), y0, y1, more: the outlines of its niches and bays}], links: [{a, b, span: metres, where the two are more than a wall apart}]. (A margin of a wall's thickness round every room will not do: the strip along the outside of the
+## wall lies in it as well, and a body that had found its way out of the house walked sixty metres there with nobody the wiser.)
+static func in_plan(rooms: Array, links: Array, grow := 0.5, wall := 3.4) -> Callable:
+	var by := {}
+	for q: Dictionary in rooms:
+		var g := Geometry2D.offset_polygon(q["wp"], grow, Geometry2D.JOIN_MITER)
+		var poly: PackedVector2Array = q["wp"] if g.is_empty() else g[0]
+		var box := Rect2(poly[0], Vector2.ZERO)
+		for v: Vector2 in poly:
+			box = box.expand(v)
+		for e: PackedVector2Array in q.get("more", []):
+			for v: Vector2 in e:
+				box = box.expand(v)
+		by[q["id"]] = {"r": q, "poly": poly, "box": box}
+	var pairs: Array = []
+	for k: Dictionary in links:
+		if by.has(k["a"]) and by.has(k["b"]):
+			var a: Dictionary = by[k["a"]]
+			var b: Dictionary = by[k["b"]]
+			var far := maxf(wall, float(k.get("span", 0.0)))
+			pairs.append([a["r"], b["r"], (a["box"] as Rect2).grow(far), (b["box"] as Rect2).grow(far), far])
+	var beside := func(r: Dictionary, p: Vector2) -> Vector2:      # the nearest place on its outline
+		var poly: PackedVector2Array = r["wp"]
+		var best := Vector2.INF
+		for j in poly.size():
+			var c := Geometry2D.get_closest_point_to_segment(p, poly[j], poly[(j + 1) % poly.size()])
+			if c.distance_squared_to(p) < best.distance_squared_to(p):
+				best = c
+		return best
+	return func(w: Vector3) -> bool:
+		var p := Vector2(w.x, w.z)
+		for q: Dictionary in by.values():
+			if not (q["box"] as Rect2).has_point(p) or w.y < float(q["r"]["y0"]) - 2.2 or w.y > float(q["r"]["y1"]):
+				continue
+			if Geometry2D.is_point_in_polygon(p, q["poly"]) or (q["r"].get("more", []) as Array).any(func(e: PackedVector2Array) -> bool: return Geometry2D.is_point_in_polygon(p, e)):
+				return true
+		for k: Array in pairs:
+			if not (k[2] as Rect2).has_point(p) or not (k[3] as Rect2).has_point(p):
+				continue
+			if w.y < minf(k[0]["y0"], k[1]["y0"]) - 2.2 or w.y > maxf(k[0]["y1"], k[1]["y1"]):
+				continue
+			var a: Vector2 = (beside.call(k[0], p) as Vector2) - p
+			var b: Vector2 = (beside.call(k[1], p) as Vector2) - p
+			if a.length() + b.length() <= float(k[4]) and a.dot(b) < -0.5 * a.length() * b.length():
+				return true
+		return false
 
 
 ## the floor under (x, z) between y + up and y - down: {} or {y, n}. A ray down the very seam of two floors goes through between them,

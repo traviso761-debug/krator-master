@@ -292,7 +292,7 @@ static func _round(k: Kit, z: Node3D) -> void:
 	k.flat("ash", r, y, false)
 	k.band("g.day", Plan.ngon(72, 1.95, 0.0, c), Plan.ngon(72, 1.45, 0.0, c), y - 0.02, false)      # the eye: a ring of white glass round a white disc
 	for q: float in [1.97, 1.43]:
-		k.lathe_at("brz", c, PackedVector2Array([Vector2(q - 0.03, y - 0.10), Vector2(q + 0.03, y - 0.10), Vector2(q + 0.03, y), Vector2(q - 0.03, y)]), 72)
+		k.lathe_at("brz", c, PackedVector2Array([Vector2(q - 0.03, y), Vector2(q - 0.03, y - 0.10), Vector2(q - 0.03, y - 0.10), Vector2(q + 0.03, y - 0.10), Vector2(q + 0.03, y - 0.10), Vector2(q + 0.03, y)]), 72)
 	# the plinth, a bench round it with four gaps to pass one's hand through, and her
 	k.prism("blk", Plan.ngon(8, 1.55, 22.5, c), 0.0, 0.30)
 	k.prism("blk", Plan.ngon(8, 1.30, 22.5, c), 0.30, 1.15)

@@ -326,10 +326,18 @@ func _place_figures(z: Node3D) -> void:
 			(z.get("body") as Node).add_child(c)
 		f["node"] = n
 		if f.has("tag"):
-			(_counted.get_or_add(f["tag"], []) as Array).append([n, int(f["n"])])
+			var cs: CollisionShape3D = null
+			if not f.get("solid", false):      # (a bale stands in one's way as long as it stands there)
+				cs = CollisionShape3D.new()
+				var bs := BoxShape3D.new()
+				bs.size = box.size * s
+				cs.shape = bs
+				cs.transform = Transform3D(Basis(Vector3.UP, float(f["ry"])), n.transform * box.get_center())
+				(z.get("body") as Node).add_child(cs)
+			(_counted.get_or_add(f["tag"], []) as Array).append([n, int(f["n"]), cs])
 
 
-## what is drawn as often as the sim has it: "place|piece" -> the MultiMeshes of its pieces, or [node, its number] one by one
+## what is drawn as often as the sim has it: "place|piece" -> the MultiMeshes of its pieces, or [node, its number, its solid] one by one
 var _counted := {}
 var _count_t := 0.0
 func _tick_goods(dt: float) -> void:
@@ -343,7 +351,11 @@ func _tick_goods(dt: float) -> void:
 			if q is MultiMesh:
 				(q as MultiMesh).visible_instance_count = mini(n, (q as MultiMesh).instance_count)
 			else:
-				(q[0] as Node3D).visible = int(q[1]) < n
+				var there := int(q[1]) < n
+				if q[0] != null:
+					(q[0] as Node3D).visible = there
+				if q[2] != null and (q[2] as CollisionShape3D).disabled == there:
+					(q[2] as CollisionShape3D).disabled = not there
 
 
 ## A STATION in the house's own stone and metal: its scans were made to be seen at four metres in daylight, and at one metre under a
@@ -526,13 +538,16 @@ func _place_props(z: Node3D) -> void:
 		var b: Array = (P["meta"] as Dictionary).get("bounds", [-0.4, 0, -0.4, 0.4, 1, 0.4])
 		var lo := Vector3(b[0], b[1], b[2])
 		var hi := Vector3(b[3], b[4], b[5])
-		for xf: Transform3D in xfs:
+		for i in xfs.size():
+			var xf: Transform3D = xfs[i]
 			var cs := CollisionShape3D.new()
 			var sh := BoxShape3D.new()
 			sh.size = (hi - lo) * xf.basis.get_scale()
 			cs.shape = sh
 			cs.transform = Transform3D(xf.basis.orthonormalized(), xf * ((lo + hi) * 0.5))
 			(z.get("body") as Node).add_child(cs)
+			if str(kt[1]) != "":
+				(_counted.get_or_add(kt[1], []) as Array).append([null, i, cs])
 
 
 static func _bounds(n: Node3D) -> AABB:

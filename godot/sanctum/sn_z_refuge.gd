@@ -127,6 +127,8 @@ static func build(z: Node3D) -> void:
 		var c2 := Vector3(cos(deg_to_rad(60.0 * j)), 0, sin(deg_to_rad(60.0 * j))) * (R - 0.42) + C
 		k.push(Transform3D(Basis(Vector3.UP, -deg_to_rad(60.0 * j)), c2))
 		k.prism("anc", Kit.cruci(0.42, 0.62, 3, 0.09), 0.0, H, {"top": false})
+		for q in 4:
+			k.sol_box(-0.42 + 0.09 * q, 0.0, -0.35 - 0.09 * q, 0.42 - 0.09 * q, 6.0, 0.35 + 0.09 * q)
 		k.bx("g.cyan" if j == 3 else "g.off", -0.445, 0.5, -0.045, -0.425, H - 1.6, 0.045, 0.0, "e")
 		k.pop()
 	k.push(Transform3D(Basis.IDENTITY, C))

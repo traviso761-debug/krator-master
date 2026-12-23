@@ -191,7 +191,7 @@ static func stand_of(e: Dictionary) -> Array:
 		var c := i % cols
 		var h := int(i / float(cols)) % int(L[1])
 		var r := int(i / float(cols * int(L[1])))
-		var j := fposmod(sin(float(i) * 12.9898 + float(cols)) * 43758.5453, 1.0) - 0.5
+		var j := float(posmod(hash(Vector2i(i, cols)), 1000)) / 999.0 - 0.5
 		out.append(t * Transform3D(Basis(Vector3.UP, 0.22 * j), Vector3((c - (cols - 1) * 0.5) * float(L[2]) + 0.03 * j, h * float(L[4]), r * float(L[3]))))
 	return out
 

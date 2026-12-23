@@ -75,6 +75,6 @@ Give each zone its places in the residents' plan before it is dressed: nodes, li
 ## Checks for a zone
 
 1. `--check-only` on its script. 2. The plan's `audit()`. 3. The reach half of the walk test (`-- --part=reach`, half a minute).
-4. Two to six views, one of them looking back. 5. The sheet: is the section as good as the view? 6. Holes one sees through and backs one
-sees first (`tools/find_holes.gd`, then once more with `--backs`; `holes.py`, `who.py`) and faces in one plane (`tools/dump_tris.gd`,
-`coplanar.py`): all in pitfalls.md. They take five minutes and find what no picture shows.
+4. Two to six views, one of them looking back. 5. The sheet: is the section as good as the view? 6. The look half (`-- --part=look --in=<zone>`): holes,
+backs, and drawn things one can walk through, asked from everywhere one can stand. 7. Faces in one plane (`tools/dump_tris.gd`, `coplanar.py`). 8. The reach half
+again, because 6 gave something a body. All in pitfalls.md; together they take five minutes and find what no picture shows.

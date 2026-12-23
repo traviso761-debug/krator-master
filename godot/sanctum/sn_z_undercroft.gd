@@ -211,6 +211,7 @@ static func _way(k: Kit, z: Node3D) -> void:
 	bl.prism("g.warm", Kit.cruci(0.15, 0.15, 2, 0.03), 0.66, 0.86, {"top": false})
 	bl.prism("brz", Kit.cruci(0.23, 0.23, 2, 0.04), 0.86, 0.93, {"bot": true})
 	bl.prism("brz", Kit.cruci(0.14, 0.14, 2, 0.03), 0.93, 0.98)
+	bl.sol_cyl(Vector3.ZERO, 0.18, 1.0)
 	for i in range(1, 13):
 		var zz := -3.5 - GRID * 0.5 * i
 		if absf(zz - PLZ) < 9.0:
@@ -492,6 +493,7 @@ static func _plant(k: Kit, z: Node3D) -> void:
 	for i: Array in [[-17.5, -14.0], [17.5, -28.0], [17.5, -70.0], [-31.5, -56.0], [31.5, -14.0], [-31.5, -42.0], [31.5, -56.0], [-31.5, -70.0]]:
 		var inner := absf(float(i[0])) < 20.0
 		k.put("tank" if inner else "tank_w", k.at(Vector3(i[0], 0, i[1]), 0.0 if inner == (float(i[0]) < 0.0) else PI))
+		k.sol_cyl(Vector3(i[0], -1.8, i[1]), 3.2, 9.0)
 	for w: Array in [[17.5, -42.0], [-17.5, -28.0]]:
 		var s := signf(w[0])
 		k.sb("bas", float(w[0]) - 2.6, -1.8, float(w[1]) - 3.0, float(w[0]) + 2.6, 0.6, float(w[1]) + 3.0, 0.05, "b")
@@ -524,6 +526,8 @@ static func _stalk(k: Kit) -> void:
 			continue
 		k.bx("anc", x - 1.1, -1.8, HZ, x + 1.1, TOP, HZ + 0.7, 0.12, "nb")
 		k.bx("anc", x - 0.7, -1.8, HZ + 0.7, x + 0.7, 17.0 + 3.0 * (i % 3), HZ + 1.2, 0.12, "nb")
+		k.sol_box(x - 1.1, -1.8, HZ, x + 1.1, 8.0, HZ + 0.7)
+		k.sol_box(x - 0.7, -1.8, HZ + 0.6, x + 0.7, 8.0, HZ + 1.2)
 		var live := i in [3, 9, 10]
 		k.bx("g.cyan" if live else "ancd", x - 0.05, 1.0, HZ + 1.2, x + 0.05, 15.0 + 3.0 * (i % 3), HZ + 1.23, 0.0, "n")
 	# the Cut: everything in it leans with its floor

@@ -64,6 +64,7 @@ static func y_at(a: float) -> float:
 
 
 static func materials(mats: Object) -> void:
+	mats.call("add", "musl.t", (mats.call("spec", "musl") as Dictionary).merged({"both": true}, true))
 	mats.call("add", "g.wake", {"s": "sn_glow", "lib": "stone.alabaster", "glow": Vector3(0.10, 0.80, 1.0), "energy": 0.03, "tile": 0.8, "lit": 0.5, "gi": Color(0.05, 0.10, 0.12)})
 
 
@@ -87,8 +88,11 @@ static func _shaft(k: Kit) -> void:
 	lo.quad("dark", Vector3(-W, 0, 0), Vector3(W, 0, 0), Vector3(W, 5, 0), Vector3(-W, 5, 0), Vector3.BACK)
 	for s: float in [-1.0, 1.0]:
 		lo.bx("ashd", minf(s * W, s * 2.12), 0.0, 0.0, maxf(s * W, s * 2.12), 5.0, 0.26, 0.03, "ntb")
+		lo.sol_box(minf(s * W, s * 2.12), 0.0, -0.1, maxf(s * W, s * 2.12), 5.0, 0.26)
 	lo.bx("ashd", -2.12, 4.62, 0.0, 2.12, 5.0, 0.20, 0.03, "nwet")
 	lo.bx("ashd", -2.12, 0.0, 0.0, 2.12, 0.22, 0.14, 0.03, "nwe")
+	lo.sol_box(-2.12, 4.62, -0.1, 2.12, 5.0, 0.20)
+	lo.sol_box(-2.12, 0.0, -0.1, 2.12, 0.22, 0.14)
 	for j in 2:
 		var g := 0.30 + 0.34 * j
 		var d := 0.10 - 0.05 * j
@@ -100,6 +104,7 @@ static func _shaft(k: Kit) -> void:
 		hi.quad("anc", Vector3(-W, 0, 0), Vector3(W, 0, 0), Vector3(W, 5, 0), Vector3(-W, 5, 0), Vector3.BACK)
 		for s: float in [-1.0, 1.0]:
 			hi.bx("anc", minf(s * W, s * 2.25), 0.0, 0.0, maxf(s * W, s * 2.25), 5.0, 0.24, 0.05, "ntb")
+			hi.sol_box(minf(s * W, s * 2.25), 0.0, -0.1, maxf(s * W, s * 2.25), 5.0, 0.24)
 			hi.bx("anc", minf(s * 1.9, s * 0.42), 0.18, 0.0, maxf(s * 1.9, s * 0.42), 4.82, 0.07, 0.05, "n")
 		hi.bx("ancd", -0.30, 0.0, 0.0, 0.30, 5.0, 0.03, 0.0, "ntb")
 		hi.bx("g.cyan" if v == 1 else "ancd", -0.035, 0.0, 0.03, 0.035, 5.0, 0.05, 0.0, "ntb")
@@ -129,6 +134,10 @@ static func _shaft(k: Kit) -> void:
 		var y0 := 29.59 + 0.4 * j      # (a finger under the landing's floor, which reaches in over the first)
 		k.taper("ashd", Plan.ngon(24, R - 0.02, 7.5), y0, o, y0, {"top": false})
 		k.band("ashd", Plan.ngon(24, R - 0.02, 7.5), o, y0 + 0.4)
+		for i in 24:
+			k.push(Kit.facing_in(deg_to_rad(15.0 * i), y0, AP))
+			k.sol_box(-2.6, 0.0, -0.1, 2.6, 0.4, 0.42 - 0.14 * j)
+			k.pop()
 		for i in 24:
 			var a := o[i]
 			var b := o[(i + 1) % 24]
@@ -207,6 +216,13 @@ static func _stair(k: Kit, z: Node3D) -> void:
 		k.helix_wall(key, Vector2.ZERO, R0 - 0.02, 0.30, 0.74 if open else 1.72, a1, a2, mm, func(_a: float) -> float: return yl - 0.62)
 		k.helix_wall("brass", Vector2.ZERO, R0 - 0.02, 0.20, 0.05, a1, a2, mm, func(_a: float) -> float: return yl + 1.10, {"solid": false})
 		if open:
+			for a: float in [a1, a2]:      # (between two newels: a parapet that simply stopped had no end, and one looked into it)
+				k.push(Kit.radial(a, yl, R0 - 0.02))
+				k.prism(key, Kit.cruci(0.20, 0.20, 2, 0.04), -0.66, 1.18, {"bot": true})
+				k.prism("brass", Kit.cruci(0.215, 0.215, 2, 0.04), 1.18, 1.205, {"bot": true})
+				k.prism(key, Kit.cruci(0.15, 0.15, 2, 0.03), 1.205, 1.27)
+				k.sol_box(-0.19, -0.6, -0.19, 0.19, 1.27, 0.19)
+				k.pop()
 			for q in 17:
 				k.push(Kit.radial(lerpf(a1, a2, (q + 0.5) / 17.0), yl, R0 - 0.02))
 				k.bx("brzb", -0.018, 0.12, -0.018, 0.018, 1.10, 0.018, 0.0, "tb")
@@ -219,7 +235,7 @@ static func _stair(k: Kit, z: Node3D) -> void:
 		# a stepped string of brackets where the stair meets the wall
 		for q in 2:
 			var d := 0.5 - 0.22 * q
-			k.helix_wall(key, Vector2.ZERO, R1 - d * 0.5 + 0.1, d + 0.2, 0.42, a0, a1, int(int(f["n"]) / 4.0), func(a: float) -> float: return float(rail.call(a)) - 1.0 - 0.42 * q, {"solid": false})
+			k.helix_wall(key, Vector2.ZERO, R1 - d * 0.5 + 0.1, d + 0.2, 0.42, a0, a1, int(int(f["n"]) / 4.0), func(a: float) -> float: return float(rail.call(a)) - 1.0 - 0.42 * q, {"solid": y0 < 1.0})      # (under the first flight one can stand)
 			k.helix_wall(key, Vector2.ZERO, R1 - d * 0.5 + 0.1, d + 0.2, 0.42, a1, a2, mm, func(_a: float) -> float: return yl - 1.0 - 0.42 * q, {"solid": false})
 	wall_lamps(k)
 	for i in climb().size():
@@ -289,7 +305,7 @@ static func _rest(k: Kit, z: Node3D, i: int) -> void:
 						continue
 					for e: float in [-1.0, 1.0]:
 						var l := 0.30 + 0.035 * sin(q * 2.1 + r * 1.3 + e)
-						k.quad("musl", Vector3(x + e * 0.004 - 0.026, yy + 0.01, 0.022 + 0.012 * e), Vector3(x + e * 0.004 + 0.026, yy + 0.01, 0.022 + 0.012 * e), Vector3(x + e * 0.010 + 0.024, yy - l, 0.030 + 0.014 * e), Vector3(x + e * 0.010 - 0.028, yy - l, 0.030 + 0.014 * e), Vector3(0, 0, e))
+						k.quad("musl.t", Vector3(x + e * 0.004 - 0.026, yy + 0.01, 0.022 + 0.012 * e), Vector3(x + e * 0.004 + 0.026, yy + 0.01, 0.022 + 0.012 * e), Vector3(x + e * 0.010 + 0.024, yy - l, 0.030 + 0.014 * e), Vector3(x + e * 0.010 - 0.028, yy - l, 0.030 + 0.014 * e), Vector3(0, 0, e))
 		6:      # the first of the old white. Its strip has gone out; somebody sees to it that it is not dark
 			k.bx("ancd", -0.05, 0.62, -0.06, 0.05, 2.50, -0.045, 0.0, "n")
 			for q in 7:
@@ -421,6 +437,7 @@ static func _robing(k: Kit, z: Node3D) -> void:
 		k.push(fr)
 		k.bx("brz", -2.16, 0.70, 0.0, 2.16, 3.42, 0.07, 0.02, "n")
 		k.bx("velv", -2.08, 0.78, 0.07, 2.08, 3.36, 0.085, 0.0, "n")
+		k.sol_box(-2.24, 0.0, 0.0, 2.24, 3.6, 0.30)
 		for x in 10:
 			k.bx("brass", -2.07 + 0.46 * x - 0.009, 0.78, 0.085, -2.07 + 0.46 * x + 0.009, 3.36, 0.115, 0.0, "ntb")
 		for r in 7:
@@ -446,6 +463,7 @@ static func _robing(k: Kit, z: Node3D) -> void:
 	k.tube("brass", PackedVector3Array([Vector3(-1.9, 2.05, 0.55), Vector3(1.9, 2.05, 0.55)]), 0.022, 6)
 	for x: float in [-1.85, 1.85]:
 		k.tube("brass", PackedVector3Array([Vector3(x, 2.05, 0.0), Vector3(x, 2.05, 0.55)]), 0.022, 6)
+	k.sol_box(-1.9, 0.0, 0.0, 1.9, 2.1, 0.72)
 	k.pop()
 	var rb := k.part("robe", 60.0)
 	rb.push(Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(0, 1.88, 0)))

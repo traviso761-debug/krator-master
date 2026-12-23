@@ -185,7 +185,7 @@ static func rooms() -> Array:
 		r.merge(o, true)
 		R.append(r)
 	# the podium: the subjects' way
-	add.call("gate.fore", "gate", "The Forecourt", -0.5, 60.0, rect(-60, 47, 60, 120), {"open": true})
+	add.call("gate.fore", "gate", "The Forecourt", -0.5, 60.0, rect(-60, 47, 60, 121), {"open": true})
 	add.call("gate.passage", "gate", "The Gate of the Heirs", 0.0, 24.0, rect(-14, 29.5, 14, 46.4))
 	add.call("gate.atrium", "gate", "The South Atrium", 0.0, 29.5, hexagon(34.0, 0.0), {"open": true})
 	add.call("pet.portal", "petitions", "The Petitioners' Door", 0.0, 13.0, rect(-3.5, -4.56, 3.5, 0))
@@ -209,7 +209,7 @@ static func rooms() -> Array:
 	add.call("well.shaft", "well", "The Well", 75.0, 270.0, hexagon(31.46, 0.0), {"open": true, "ring": hexagon(1.0, 0.0), "density": 400.0})
 	# B
 	add.call("ref.lock", "refuge", "The Clean Lock", 0.0, 4.0, rect(-2.5, -6.2, 2.5, 0))
-	add.call("ref.theatre", "refuge", "The First Bay", 0.0, 12.0, hexagon(15.0, 0.0, Vector2(0, -20.0)), {"density": 6.0})
+	add.call("ref.theatre", "refuge", "The First Bay", 0.0, 12.0, hexagon(15.0, 0.0, Vector2(0, -20.0)), {"density": 6.0, "deep": [3.3, 0.0, 3.3, 3.3, 3.3, 3.3]})
 	# G: a gold house
 	add.call("hou.solar", "house", "The Solar", 0.0, 28.0, rect(-11, -23.75, 11, 0), {"density": 22.0})
 	for s: Array in [["suite_kept", "kept"], ["suite_held", "held"]]:
@@ -222,7 +222,7 @@ static func rooms() -> Array:
 			add.call(z + ".visor", z, "The Visor Room", 0.0, 8.0, hexagon(4.6, 0.0, Vector2(0, -41.6)), {"state": s[1], "density": 16.0})
 			add.call(z + ".lib", z, "The Library", 0.0, 9.0, rect(-5, -58.5, 5, -47.0), {"state": s[1], "density": 10.0})
 			add.call(z + ".cell", z, "The Room That Is Used", 0.0, 2.5, rect(-17.0, -12.2, -14.7, -9.3), {"state": s[1], "density": 7.0, "deep": 0.2})
-		add.call(z + ".pass", z, "The Servitors' Passage", 0.0, 2.5, rect(-7.7 * m, -58.5 if s[1] == "kept" else -21.3, -6.3 * m, -0.6), {"state": "machine", "density": 60.0})
+		add.call(z + ".pass", z, "The Servitors' Passage", 0.0, 2.5, rect(-7.7 * m, -58.5 if s[1] == "kept" else -21.3, -6.3 * m, -0.6), {"state": "machine", "density": 60.0, "deep": [0.3, 0.1, 0.3, 0.96] if s[1] == "kept" else 0.3})
 		add.call(z + ".bed", z, "The Bedchamber", 0.0, 5.0, rect(-8.7 * m, -24.5, -17.0 * m, -13.0), {"state": s[1], "density": 14.0})
 	# H: the dead, and those about to be
 	add.call("gal.run", "gallery", "The Ancestors' Gallery", 0.0, 10.0, rect(-4, -33.4, 4, 0), {"density": 6.0, "deep": [0.0, 1.3, 0.4, 1.3]})
@@ -271,7 +271,7 @@ const TURNS := [
 
 
 ## what joins them. kind: open | door | gate | stair | lift | bridge | screen (no way) ; who: person, servitor, paper, light
-## one: true, a one-way door (it opens from a to b only)
+## one: true, a one-way door (it opens from a to b only); span: metres from the one to the other where it is more than a wall (a porch, a lobby)
 const LINKS := [
 	{"a": "gate.fore", "b": "gate.passage", "kind": "gate", "w": 28.0, "h": 24.0},
 	{"a": "gate.passage", "b": "gate.atrium", "kind": "gate", "w": 28.0, "h": 24.0},
@@ -299,18 +299,18 @@ const LINKS := [
 	{"a": "well.forum", "b": "roof.garden", "kind": "lift", "w": 2.2, "h": 2.8},
 	{"a": "roof.garden", "b": "roof.way", "kind": "open", "w": 1.76, "h": 3.0},
 	{"a": "ref.lock", "b": "ref.theatre", "kind": "door", "w": 3.0, "h": 3.4},
-	{"a": "hou.solar", "b": "suite_kept.ante", "kind": "door", "w": 2.4, "h": 4.4},
-	{"a": "hou.solar", "b": "suite_held.ante", "kind": "door", "w": 2.4, "h": 4.4},
+	{"a": "hou.solar", "b": "suite_kept.ante", "kind": "door", "w": 2.4, "h": 4.4, "span": 5.0},
+	{"a": "hou.solar", "b": "suite_held.ante", "kind": "door", "w": 2.4, "h": 4.4, "span": 5.0},
 	{"a": "suite_kept.ante", "b": "suite_kept.aud", "kind": "door", "w": 2.4, "h": 4.4},
 	{"a": "suite_kept.aud", "b": "suite_kept.heads", "kind": "door", "w": 2.4, "h": 4.4},
 	{"a": "suite_kept.heads", "b": "suite_kept.visor", "kind": "door", "w": 2.4, "h": 4.4},
 	{"a": "suite_kept.visor", "b": "suite_kept.lib", "kind": "door", "w": 2.4, "h": 4.4},
-	{"a": "suite_kept.aud", "b": "suite_kept.bed", "kind": "door", "w": 1.6, "h": 3.0},
+	{"a": "suite_kept.aud", "b": "suite_kept.bed", "kind": "door", "w": 1.6, "h": 3.0, "span": 4.2},
 	{"a": "suite_kept.ante", "b": "suite_kept.pass", "kind": "door", "w": 1.0, "h": 2.3, "who": "servitor"},
 	{"a": "suite_kept.lib", "b": "suite_kept.pass", "kind": "door", "w": 1.0, "h": 2.3, "who": "servitor"},
 	{"a": "suite_held.ante", "b": "suite_held.aud", "kind": "door", "w": 2.4, "h": 4.4},
 	{"a": "suite_kept.bed", "b": "suite_kept.cell", "kind": "door", "w": 0.92, "h": 2.4},
-	{"a": "suite_held.aud", "b": "suite_held.bed", "kind": "door", "w": 1.6, "h": 3.0},
+	{"a": "suite_held.aud", "b": "suite_held.bed", "kind": "door", "w": 1.6, "h": 3.0, "span": 4.2},
 	{"a": "suite_held.ante", "b": "suite_held.pass", "kind": "door", "w": 1.0, "h": 2.3, "who": "servitor"},
 	{"a": "gal.run", "b": "gal.round", "kind": "open", "w": 8.0, "h": 10.0},
 	{"a": "gal.round", "b": "gal.far", "kind": "open", "w": 8.0, "h": 10.0},

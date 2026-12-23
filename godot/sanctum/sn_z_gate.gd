@@ -161,6 +161,16 @@ static func hoop(k: Kit, key: String, r0: float, r1: float, z0: float, z1: float
 			k.quad(key, V.call(d, z0), V.call(c, z0), V.call(c, z1), V.call(d, z1), Vector3(n.x, n.y, 0))
 
 
+## what of such a hoop one can walk into: its two legs, from the ground to its widest corners
+static func _legs(k: Kit, r0: float, r1: float, z0: float, z1: float) -> void:
+	var foot := C / tan(PI / 3.0)
+	for s: float in [-1.0, 1.0]:
+		var p := PackedVector3Array()
+		for zz: float in [z0, z1]:
+			p.append_array([Vector3(s * (r0 - foot), 0, zz), Vector3(s * r0, C, zz), Vector3(s * r1, C, zz), Vector3(s * (r1 - foot), 0, zz)])
+		k.sol_hull(p)
+
+
 ## an upright wall at z, x0..x1 by y0..y1, looking along `out` (1: +z), with the gate cut out of it
 static func pierced(k: Kit, key: String, x0: float, x1: float, y0: float, y1: float, r: float, zz: float, out: float) -> void:
 	var hole := PackedVector2Array()
@@ -176,10 +186,9 @@ static func pierced(k: Kit, key: String, x0: float, x1: float, y0: float, y1: fl
 # ------------------------------------------------------------------ the podium's face
 static func _front(k: Kit, z: Node3D) -> void:
 	pierced(k, "pale", -20.6, 20.6, FORE, TOP, R, ZF, 1.0)
-	hoop(k, "gilt", R, R + 1.4, ZF - 0.2, ZF + 1.0, true, false)
-	hoop(k, "pale", R + 1.4, R + 3.2, ZF - 0.1, ZF + 0.7, true, false)
-	hoop(k, "pale", R + 3.2, R + 4.0, ZF - 0.1, ZF + 0.42, true, false)
-	hoop(k, "pale", R + 4.0, R + 4.7, ZF - 0.1, ZF + 0.18, true, false)
+	for q: Array in [["gilt", 0.0, 1.4, 0.2, 1.0], ["pale", 1.4, 3.2, 0.1, 0.7], ["pale", 3.2, 4.0, 0.1, 0.42], ["pale", 4.0, 4.7, 0.1, 0.18]]:
+		hoop(k, q[0], R + float(q[1]), R + float(q[2]), ZF - float(q[3]), ZF + float(q[4]), true, false)
+		_legs(k, R + float(q[1]), R + float(q[2]), ZF - float(q[3]), ZF + float(q[4]))
 	for s: float in [-1.0, 1.0]:
 		k.sol_box(minf(s * 14.0, s * 21.0), FORE, ZI, maxf(s * 14.0, s * 21.0), TOP, ZF + 0.6)
 		k.sol_box(minf(s * 20.0, s * 156.0), FORE, ZF - 2.0, maxf(s * 20.0, s * 156.0), TOP, ZF + 0.1)
@@ -252,6 +261,8 @@ static func _bay(k: Kit, v: int) -> String:
 	p.wall("pale", Vector2(-7.5, 0), Vector2(7.5, 0), 3.0, 0.0, 30.0, [{"s": 7.5, "w": 7.2, "y": 3.6, "h": 21.6, "head": "step", "n": 4, "rise": 3.2, "shut": true, "fill": "obs", "fill_d": 2.5, "metres": true}], {"at": Vector2(0, 90), "orders": 3, "od": 0.36, "os": 0.42, "sillkey": "bas", "solid": false})
 	p.bx("bas", -7.5, 0.0, 0.0, 7.5, 1.4, 0.42, 0.04, "bnew")
 	p.bx("pale", -7.5, 1.4, 0.0, 7.5, 2.5, 0.22, 0.03, "bnew")
+	p.sol_box(-7.5, 0.0, -0.1, 7.5, 1.4, 0.42)
+	p.sol_box(-7.5, 1.4, -0.1, 7.5, 2.5, 0.22)
 	for j in 5:
 		var y := 3.6 + 4.2 * j
 		p.bx("brzb", -3.6, y - 0.55, -2.5, 3.6, y + 0.35, -2.20, 0.0, "new")
@@ -282,7 +293,7 @@ static func _passage(k: Kit, z: Node3D) -> void:
 		hoop(k, "gilt", R - 1.02, R - 0.95, z0 + RW * 0.5 - 0.10, z0 + RW * 0.5 + 0.10, true, true, false)
 		for s: float in [-1.0, 1.0]:      # its foot
 			var x := s * absf(hx(R - 0.95, 5).x)
-			k.bx("blk", minf(x - s * 0.18, x + s * 1.5), 0.0, z0 - 0.06, maxf(x - s * 0.18, x + s * 1.5), 1.0, z0 + RW + 0.06, 0.03, "b")
+			k.sb("blk", minf(x - s * 0.18, x + s * 1.5), 0.0, z0 - 0.06, maxf(x - s * 0.18, x + s * 1.5), 1.0, z0 + RW + 0.06, 0.03, "b")
 	for i in RIB - 1:
 		var z0 := ZI + (pw + RW) * i + RW
 		var z1 := z0 + pw
@@ -324,6 +335,8 @@ static func _atrium(k: Kit, z: Node3D) -> void:
 	pierced(k, "pale", -17.0, 17.0, 0.0, TOP, R, ZI, -1.0)
 	hoop(k, "gilt", R, R + 1.2, ZI - 0.9, ZI + 0.1, false, true)
 	hoop(k, "pale", R + 1.2, R + 2.4, ZI - 0.6, ZI + 0.1, false, true)
+	_legs(k, R, R + 1.2, ZI - 0.9, ZI + 0.1)
+	_legs(k, R + 1.2, R + 2.4, ZI - 0.6, ZI + 0.1)
 	for j in 6:
 		var a := h[j]
 		var b := h[(j + 1) % 6]
@@ -345,7 +358,6 @@ static func _atrium(k: Kit, z: Node3D) -> void:
 				k.put(Parts.bench(k, 3.0, "bas", "blk"), Transform3D(Basis.IDENTITY, Vector3(5.67, 0, 1.9)))
 			for x: float in [-5.6667, 5.6667]:
 				k.put(_shaft(k), Transform3D(Basis.IDENTITY, Vector3(x, 0, 0)))
-				k.sol_box(x - 0.9, 0.0, 0.0, x + 0.9, 8.0, 1.3)
 			k.pop()
 		# the corner: a cluster of shafts to the parapet, a mast's lamp at its foot
 		var c := a.normalized() * 33.0
@@ -379,8 +391,10 @@ static func _lancet(k: Kit, v: int, door: bool) -> String:
 	Parts.tracery(p, "brz", o2, 8, 1.4, 0.035, 0.07)
 	p.pop()
 	p.bx("bas", -W, 0.0, 0.0, -1.45 if door else W, 1.0, 0.30, 0.03, "bnew")
+	p.sol_box(-W, 0.0, -0.1, -1.45 if door else W, 1.0, 0.30)
 	if door:
 		p.bx("bas", 1.45, 0.0, 0.0, W, 1.0, 0.30, 0.03, "bnew")
+		p.sol_box(1.45, 0.0, -0.1, W, 1.0, 0.30)
 		for s: float in [-1.0, 1.0]:
 			p.push(Transform3D(Basis.IDENTITY, Vector3(s * 1.1, 0, -1.32)))      # (inside the last order: a leaf hung before it leaves a gap all round)
 			Parts.leaf(p, 1.09, 2.7, "brzb", s > 0.0)
@@ -399,6 +413,8 @@ static func _shaft(k: Kit) -> String:
 	for j in 3:
 		p.prism("pale", Kit.cruci(0.78 + 0.16 * (j + 1), 1.02 + 0.16 * (j + 1), 3, 0.18), 24.0 + 0.6 * j, 24.6 + 0.6 * j, {"bot": true})
 	p.prism("gilt", Kit.cruci(0.80, 1.04, 3, 0.18), 2.2, 2.3, {"bot": true})
+	for j in 4:      # (as stepped as it is drawn: a box round it stopped one a hand before the stone, and beside it one stood in it)
+		p.sol_box(-0.95 + 0.20 * j, 0.0, -0.65 - 0.20 * j, 0.95 - 0.20 * j, 8.0, 0.65 + 0.20 * j)
 	return "shaft"
 
 
@@ -480,6 +496,9 @@ static func _fore(k: Kit, z: Node3D) -> void:
 			if i < 2:
 				k.flat("bas", Plan.rect(minf(s * (34.0 + d), s * (34.42 + d)), ZF, maxf(s * (34.0 + d), s * (34.42 + d)), ZP + d), y - 0.1667)
 	k.sol_box(-34.0, -1.2, ZF - 0.6, 34.0, 0.0, ZP)
+	for s: float in [-1.0, 1.0]:      # (the steps go round to both sides, and so does the slope one walks up them on)
+		k.sol_hull(PackedVector3Array([Vector3(s * 34.0, 0, ZF - 0.6), Vector3(s * 34.0, 0, ZP), Vector3(s * 35.5, FORE, ZF - 0.6), Vector3(s * 35.5, FORE, ZP), Vector3(s * 34.0, FORE, ZP + 1.5),
+			Vector3(s * 34.0, -1.2, ZF - 0.6), Vector3(s * 34.0, -1.2, ZP + 1.5), Vector3(s * 35.5, -1.2, ZF - 0.6), Vector3(s * 35.5, -1.2, ZP)]))
 	k.sol_hull(PackedVector3Array([Vector3(-34, 0, ZP), Vector3(34, 0, ZP), Vector3(-34, FORE, ZP + 1.5), Vector3(34, FORE, ZP + 1.5), Vector3(-34, -1.2, ZP), Vector3(34, -1.2, ZP), Vector3(-34, -1.2, ZP + 1.5), Vector3(34, -1.2, ZP + 1.5)]))
 	k.flat("f.fore", Plan.rect(-150.0, ZF - 0.2, 150.0, 330.0), FORE)
 	k.sol_box(-62.0, FORE - 1.0, ZF - 1.0, 62.0, FORE, 123.0)

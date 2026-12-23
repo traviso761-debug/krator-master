@@ -106,6 +106,14 @@ What the second draft taught, beyond the single cures:
   every draft, and is so in every world that uses the same walker; a way had simply never led along an edge that exactly. The visitor has a round foot
   and a straight side now (`sn_walker.gd`), and `tests/walker_corner_test.gd` keeps the capsule as the case that must fail. **Walk it whole whenever a
   wall has moved.**
+- **Asked from everywhere, the building had another hundred faults.** All the finders had looked from the middle and the corners of rooms. The last one takes the floor
+  the flood has walked, 153,000 cells of it, and looks round from each with rays at the drawn triangles (`--part=look`): backs, slits, and things one stands
+  inside. Its worst finds were not to be seen at all. The great piers in the Well's corners, the Undercroft's cisterns, the clipped trees on the roof were
+  air; and in the servants' passage of both suites one could step out of the building through the back of a niche. The flood had walked out there from its
+  first run on and printed it where nobody looked.
+- **A thing made solid changes the way round it.** The first pier that got a body cut the Refuge off: a palm tub stood across from it, and what everybody had
+  taken for the way round had led through the stone. Eight residents' ways went through the tub's next place. It took three tries to put six palms where a
+  palace has them, in the corners.
 - **People were the least looked at.** Three rounds in the rooms did not show what one test room at one metre showed: a hole in every crown, a veil with
   ears, a sleeve that turned over in the elbow.
 - **The best new rooms answered no finding**: the workshop for the giant's hands, the servant's cell, the gardeners' tea room, the seed drawers. They came of

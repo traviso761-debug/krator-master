@@ -5,6 +5,7 @@ extends RefCounted
 
 const Kit := preload("res://sanctum/sn_kit.gd")
 const Plan := preload("res://sanctum/sn_plan.gd")
+const Roof := preload("res://sanctum/sn_z_roof.gd")
 const KEYS := ["ash", "ashd", "cream", "brzb", "verd", "gilt", "scale", "brz"]
 const SEA := 58.0
 
@@ -43,7 +44,9 @@ static func build(z: Node3D) -> void:
 		var o := Plan.outline(i)
 		_walls(k, "fac.star", "fac.prow", o, t[1], t[2], 20.0)
 		# its cornice, its roof
-		k.sweep("cream", o, PackedVector2Array([Vector2(0, -2.4), Vector2(0.7, -1.6), Vector2(0.7, -0.9), Vector2(1.5, -0.2), Vector2(1.5, 1.1), Vector2(-1.0, 1.1), Vector2(-1.0, 0.0)]), t[2], {"closed": true, "at": (o[0] + o[1]) * 0.75})      # (`at` lies outside: it stood inward, and from the road the terraces had no edge)
+		var rim := o if i < 2 else _round_the_garden(o)
+		var before: Vector3 = (Plan.frames()["roof"] as Transform3D) * Vector3(0, 0, -150.0)      # (in the valley the belvedere looks down)
+		k.sweep("cream", rim, PackedVector2Array([Vector2(0, -2.4), Vector2(0.7, -1.6), Vector2(0.7, -0.9), Vector2(1.5, -0.2), Vector2(1.5, 1.1), Vector2(-1.0, 1.1), Vector2(-1.0, 0.0)]), t[2], {"closed": i < 2, "caps": true, "at": (o[0] + o[1]) * 0.75 if i < 2 else Vector2(before.x, before.z)})      # (`at` lies outside: it stood inward, and from the road the terraces had no edge)
 		if i < 2:
 			k.band("ashd", o, Plan.outline(i + 1, -0.6), float(t[2]) - 0.02)      # (a ring, not a lid: the wells go down through all three)
 	k.flat("ash", Plan.outline(0), 75.0, false)
@@ -67,6 +70,33 @@ static func build(z: Node3D) -> void:
 		_star_tower(k, Vector2(cos(b), sin(b)) * 340.0, [[52.0, 45.0, 70.0, 0.0], [40.0, 26.0, 90.0, 0.0]], 30.0, 34.0, 0.75, "fac.min", b)
 	_sea(z)
 	_ridges(z)
+
+
+## the rim of the upper roof, broken where the Lantern's belvedere lies across the head of its valley: from behind the one end of that deck's
+## parapet all the way round to the other. (Whole, it stood a metre high across the garden's floor, and people stood in it to the chest; every
+## picture of the garden had been made without the tower, to save memory)
+static func _round_the_garden(o: PackedVector2Array) -> PackedVector2Array:
+	var f: Transform3D = Plan.frames()["roof"]
+	var l: Array = Array(o).map(func(p: Vector2) -> Vector2:
+		var q := f.affine_inverse() * Vector3(p.x, f.origin.y, p.y)
+		return Vector2(q.x, q.z))
+	var n := l.size()
+	var out := PackedVector2Array()
+	var cut := Roof.NZ - 1.4
+	for j in n:      # the edge on which one comes out from under the deck
+		var a: Vector2 = l[j]
+		var b: Vector2 = l[(j + 1) % n]
+		if a.y > cut and b.y < cut and absf(a.x) < 48.0:
+			out.append(o[j].lerp(o[(j + 1) % n], (a.y - cut) / (a.y - b.y)))
+			for q in range(1, n + 1):
+				var c: Vector2 = l[(j + q) % n]
+				var d: Vector2 = l[(j + q + 1) % n]
+				out.append(o[(j + q) % n])
+				if c.y < cut and d.y > cut and absf(d.x) < 48.0:
+					out.append(o[(j + q) % n].lerp(o[(j + q + 1) % n], (c.y - cut) / (c.y - d.y)))
+					return out
+	push_error("the upper rim does not cross the belvedere")
+	return o
 
 
 ## a tier's walls, an edge a quad (its u from its own left end), the short faces of the prows plain

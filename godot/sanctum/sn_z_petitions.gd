@@ -215,6 +215,8 @@ static func _screen(k: Kit) -> void:
 			var yt := 14.4 + 0.92 * i - (1.6 if i > 7 else 0.0) * 0.0
 			var path := PackedVector3Array([Vector3(s * 10.35, 1.05, zp), Vector3(s * 11.0, 1.05, zp), Vector3(s * x, 1.6, zp), Vector3(s * x, y, zp), Vector3(s * x, y, Z1 + 0.42), Vector3(s * xc, y, Z1 + 0.42), Vector3(s * xc, yt, Z1 + 0.42), Vector3(s * xc, yt, Z1 - 0.2)])
 			k.tube("tube", Kit.bend(path, 0.34, 5), 0.072, 9)
+			k.sol_box(minf(s * 10.35, s * 11.62), 0.95, zp - 0.07, maxf(s * 10.35, s * 11.62), 1.2, zp + 0.07)
+			k.sol_box(minf(s * 11.48, s * 11.62), 0.95, zp - 0.07, maxf(s * 11.48, s * 11.62), 3.0, zp + 0.07)
 		for i in 5:   # the brackets that carry the run
 			for dz: float in [-3.4, 0.0, 3.4]:
 				k.bx("brz", minf(s * 11.44, s * NX), 10.24, pier_z(i) - 5.0 + dz - 0.05, maxf(s * 11.44, s * NX), 12.14, pier_z(i) - 5.0 + dz + 0.05, 0.0)
@@ -277,7 +279,10 @@ static func _near(k: Kit, z: Node3D) -> void:
 	k.push(Transform3D(Basis(Vector3.UP, -PI * 0.5 - 0.25), Vector3(1.42, DAIS, -65.0)))
 	k.prism("brz", Plan.ngon(6, 0.16), 0.0, 0.04)
 	k.tube("brz", PackedVector3Array([Vector3(0, 0.04, 0), Vector3(0, 1.12, 0)]), 0.018, 8)
-	k.face("brz", PackedVector3Array([Vector3(-0.2, 1.04, -0.14), Vector3(0.2, 1.04, -0.14), Vector3(0.2, 1.26, 0.14), Vector3(-0.2, 1.26, 0.14)]), Vector3(0, 0.8, -0.6))
+	k.push(Transform3D(Basis(Vector3.RIGHT, -0.6659), Vector3(0, 1.15, 0)))
+	k.bx("brz", -0.2, -0.014, -0.178, 0.2, 0.0, 0.178, 0.0)
+	k.pop()
+	k.sol_cyl(Vector3.ZERO, 0.20, 1.3)
 	k.panel("page.a", Vector3(0.15, 1.066, -0.11), Vector3(-0.15, 1.066, -0.11), Vector3(-0.15, 1.255, 0.13), Vector3(0.15, 1.255, 0.13), Vector3(0, 0.8, -0.6))
 	k.tube("brass", Kit.bend(PackedVector3Array([Vector3(0.18, 1.2, 0.12), Vector3(0.18, 1.52, 0.12), Vector3(0.0, 1.56, 0.0)]), 0.06), 0.008, 5)
 	k.pop()
@@ -350,6 +355,7 @@ static func _near(k: Kit, z: Node3D) -> void:
 	k.pop()
 	k.pop()
 	k.tube("tube", Kit.bend(PackedVector3Array([Vector3(-1.5, 20.6, -64.9), Vector3(-1.5, 3.2, -64.9), Vector3(-1.5, 2.9, -64.2)]), 0.25), 0.072, 10, true)
+	k.sol_box(-1.57, 2.83, -64.97, -1.43, 4.6, -64.2)
 
 
 ## the giant itself (Parts.giant), a metre and thirty from its feet to its crown; its face where it is wanted

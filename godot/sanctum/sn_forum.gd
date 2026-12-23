@@ -277,7 +277,7 @@ static func clock(k: Kit, z: Node3D, fy: float) -> void:
 	for h in 13:
 		var y := FOOT + 0.05 + FULL * h / 12.0
 		var broad := h % 3 == 0
-		k.lathe("gilt" if broad else "brass", PackedVector2Array([Vector2(GLASS_R + 0.004, y - (0.022 if broad else 0.007)), Vector2(GLASS_R + 0.016, y - (0.022 if broad else 0.007)), Vector2(GLASS_R + 0.016, y + (0.022 if broad else 0.007)), Vector2(GLASS_R + 0.004, y + (0.022 if broad else 0.007))]), 48)
+		k.lathe("gilt" if broad else "brass", PackedVector2Array([Vector2(GLASS_R + 0.004, y - (0.022 if broad else 0.007)), Vector2(GLASS_R + 0.016, y - (0.022 if broad else 0.007)), Vector2(GLASS_R + 0.016, y + (0.022 if broad else 0.007)), Vector2(GLASS_R + 0.004, y + (0.022 if broad else 0.007)), Vector2(GLASS_R + 0.004, y - (0.022 if broad else 0.007))]), 48)      # (closed: one looks at the far side of it through the glass)
 		if broad:
 			for j in 6:
 				var a := TAU * j / 6.0 + PI / 6.0

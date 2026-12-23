@@ -4,6 +4,8 @@ extends SceneTree
 ## the Forum, a gold house, the last rites, the Quiet, the roof.
 ##   godot --headless --fixed-fps 60 --audio-driver Dummy --path godot --script res://tests/sanctum_walk_test.gd [-- --part=reach|walk]
 ## `--part=reach`: every room, prompt and resident's spot can be walked to; no unguarded drop, no leak, nobody's way through a wall.
+## `--part=look`: from wherever one can stand, nobody sees the back of a face or out of the house through a crack (krator/look_audit.gd, a
+##   million rays a zone). `--in=a,b`: only from these zones; `--rays=0.3`: fewer; `--verbose`: the small finds as well.
 ## `--part=walk`: the way itself, its doors and what they ask. `--from=<name>`, `--to=<name>`: only from one named step to another (gate,
 ##   petitions, register, undercroft, throat, roll, forum, house, kept, held, gallery, lastlight, quiet, ring, roof, down).
 const Plan := preload("res://sanctum/sn_plan.gd")
@@ -12,6 +14,7 @@ const Kit := preload("res://sanctum/sn_kit.gd")
 const Well := preload("res://sanctum/sn_z_well.gd")
 const Throat := preload("res://sanctum/sn_z_throat.gd")
 const Audit := preload("res://krator/walk_audit.gd")
+const Look := preload("res://krator/look_audit.gd")
 
 var host: Node3D = null
 var a: RefCounted = null
@@ -26,6 +29,8 @@ var done := false
 var verbose := false
 var trace := false
 var sweeps: Array = []
+var look_in: PackedStringArray = []
+var look_rays := 1.0
 
 
 func ok(name: String, cond: bool, why: String = "") -> void:
@@ -45,6 +50,10 @@ func _initialize() -> void:
 			from = q.get_slice("=", 1)
 		elif q.begins_with("--to="):
 			to = q.get_slice("=", 1)
+		elif q.begins_with("--in="):
+			look_in = q.get_slice("=", 1).split(",", false)
+		elif q.begins_with("--rays="):
+			look_rays = float(q.get_slice("=", 1))
 		elif q == "--trace":         # (every tenth of a second of being held up: where, looking where, touching what)
 			trace = true
 		elif q == "--verbose":
@@ -66,9 +75,11 @@ func _physics_process(_dt: float) -> bool:
 		return false
 	if frame == 4:
 		_flood()
-		if part != "walk":
+		if part != "walk" and part != "look":
 			_reach()
-		if part == "reach":
+		if part == "look" or part == "":
+			_look(1.0 if part == "look" else 0.15)      # (on the way through everything a short look, on its own a long one)
+		if part == "reach" or part == "look":
 			_end()
 		else:
 			_route()
@@ -113,15 +124,11 @@ func _flood() -> void:
 	a.call("setup", root.get_world_3d().direct_space_state)
 	a.call("skip_moving", root, func(n: Node) -> bool: return "Landing" in str(n.get_path()) or "Cage" in str(n.get_path()))
 	var rooms: Array = host.get("rooms")
-	var grown := {}
 	for q: Dictionary in rooms:
-		var g := Geometry2D.offset_polygon(q["wp"], 3.6, Geometry2D.JOIN_MITER)
-		grown[q["id"]] = g[0] if not g.is_empty() else q["wp"]
-	a.set("inside", func(p: Vector3) -> bool:
-		for q: Dictionary in rooms:
-			if p.y > float(q["y0"]) - 2.2 and p.y < float(q["y1"]) and Geometry2D.is_point_in_polygon(Vector2(p.x, p.z), grown[q["id"]]):
-				return true
-		return false)
+		q["_wp"] = q["wp"]
+		q["more"] = Plan.behind(q).map(func(e: Array) -> PackedVector2Array: return e[0])
+	var inside: Callable = Audit.in_plan(rooms, Plan.LINKS)
+	a.set("inside", inside)
 	var lift := Kit.radial(Well.LIFT_A, 0.0, Well.LIFT_R)
 	rides = [["the trunk car", w("throat", Vector3(cos(Throat.car()) * 16.4, 75.1, sin(Throat.car()) * 16.4)), w("roll", Vector3(0, 0.1, 1.6))],
 		["the Withdrawal", w("lastlight", Vector3(0, 0.1, -45.3)), w("quiet", Vector3(0, 0.1, 12.0))]]
@@ -147,12 +154,10 @@ func _flood() -> void:
 		var f: RefCounted = Audit.new()
 		f.call("setup", root.get_world_3d().direct_space_state, {"step": 0.125})
 		f.call("skip_moving", root)
-		f.set("inside", func(p: Vector3) -> bool:
-			for q: Dictionary in rooms:
-				if str(q["zone"]) == id and p.y > float(q["y0"]) - 0.6 and p.y < float(q["y1"]) and Geometry2D.is_point_in_polygon(Vector2(p.x, p.z), grown[q["id"]]):
-					return true
-			return false)
+		var own := Audit.in_plan(rooms.filter(func(q: Dictionary) -> bool: return str(q["zone"]) == id), Plan.LINKS)
+		f.set("inside", own)
 		f.call("flood", [w(id, Vector3(0, 0.1, -3.0))])
+		f.set("leaks", (f.get("leaks") as Array).filter(func(q: Dictionary) -> bool: return not inside.call(q["p"])))      # (out at its front door is not out of the house)
 		if verbose:
 			var s := 1.0 if id == "suite_kept" else -1.0
 			print("       %s on the fine grid: %d cells" % [id, (f.get("pos") as PackedVector3Array).size()], [-4.0, -4.6, -5.0, -5.4, -5.8, -6.2, -6.6, -7.0].map(func(x: float) -> int: return int(f.call("near", w(id, Vector3(x * s, 0, -1.25)), 0.2, 0.5))), (f.get("leaks") as Array).size())
@@ -217,8 +222,9 @@ func _reach() -> void:
 	if verbose:
 		for q: Dictionary in dr:
 			print("       drop %s fall %.1f: %s" % [l(q["p"]), q["fall"], " ".join((q["last"] as Array).map(func(v: Vector3) -> String: return "%.1f,%.1f" % [_in(q["p"], v).x, _in(q["p"], v).z]))])
-	var lk: Array = Audit.gathered(a.get("leaks"), 2.0)
-	ok("no floor that runs out of the plan", lk.is_empty(), _list(lk.map(func(q: Dictionary) -> String: return "(%.1f, %.1f, %.1f), %d cells" % [q["p"].x, q["p"].y, q["p"].z, q["n"]])))
+	# (the fine grid's too: a body goes where cells half a metre apart do not, and it had walked out of both suites)
+	var lk: Array = Audit.gathered([a].reduce(func(l2: Array, f: RefCounted) -> Array: return l2 + (f.get("leaks") as Array), []) + fine.reduce(func(l2: Array, f: RefCounted) -> Array: return l2 + (f.get("leaks") as Array), []), 2.0)
+	ok("no floor that runs out of the plan", lk.is_empty(), _list(lk.map(func(q: Dictionary) -> String: return "%s, %d cells, on %s" % [l(q["p"]), q["n"], _thing(a.call("under", q["p"]))])))
 	_strays()
 	_drawn()
 	_people()
@@ -299,7 +305,139 @@ func _drawn() -> void:
 	ok("every repeated part with a viewing distance (%d) is drawn for whoever stands beside it" % n, bad.is_empty(), _list(bad))
 
 
-## the residents' spots and the ways between them, against what is built
+## the tower's own skin hangs before the great windows of the House, the suites and the Last Light, turned outward: from inside it is not there
+const SKIN := ["M_fac_prow", "M_fac_star"]
+const OUT := ["gate", "petitions", "roof", "shell"]      # (from these one sees it from outside)
+
+func _look(share: float) -> void:
+	var t := Time.get_ticks_msec()
+	var L := Look.new()
+	var zones: Dictionary = host.get("zones")
+	var names := {}
+	for d: String in ["_m", "_two"]:
+		var made: Dictionary = (host.get("mats") as Object).get(d)
+		for k: String in made:
+			if made[k] is Material:
+				names[(made[k] as Material).get_instance_id()] = k
+	var stuff := func(m: Material) -> String: return "" if m == null else str(names.get(m.get_instance_id(), m.resource_name))
+	for id: String in zones:
+		L.add(id, zones[id], func(n: Node) -> bool: return not str((zones[id] as Node).get_path_to(n)).contains("Blind_") and not String(n.name) in SKIN, stuff)
+	L.add("skin", zones["shell"], func(n: Node) -> bool: return String(n.name) in SKIN, stuff)
+	print("  %d triangles in %.1f s" % [L.tris, (Time.get_ticks_msec() - t) / 1000.0])
+	# whoever stands somewhere stands in a room, or between two (a walkway, a sill)
+	var rooms: Array = host.get("rooms")
+	var by := {}      # room -> [zone, where one stands in it, how many square metres that is]
+	for f: RefCounted in [a] + fine:
+		var one: float = pow(float(f.get("step")), 2.0)
+		for p: Vector3 in (f.get("pos") as PackedVector3Array):
+			var at := ""
+			var zn := ""
+			for r: Dictionary in rooms:
+				if p.y > float(r["y0"]) - 0.6 and p.y < float(r["y1"]) and Geometry2D.is_point_in_polygon(Vector2(p.x, p.z), r["wp"]):
+					at = r["id"]
+					zn = str(r.get("built", r["zone"]))
+					break
+			if at == "":
+				var near := INF
+				for r: Dictionary in rooms:
+					if p.y > float(r["y0"]) - 2.2 and p.y < float(r["y1"]):
+						for j in (r["wp"] as PackedVector2Array).size():
+							var c := Geometry2D.get_closest_point_to_segment(Vector2(p.x, p.z), r["wp"][j], r["wp"][(j + 1) % (r["wp"] as PackedVector2Array).size()])
+							var ds := c.distance_to(Vector2(p.x, p.z))
+							if ds < near:
+								near = ds
+								zn = str(r.get("built", r["zone"]))
+				at = zn + ", between"
+			if not by.has(at):
+				by[at] = [zn, PackedVector3Array(), 0.0]
+			by[at][1].append(p)      # (not `as PackedVector3Array`: that is a copy, and the cell is lost)
+			by[at][2] += one
+	var open := {}
+	for r: Dictionary in rooms:
+		if r.get("open", false):
+			open[r["id"]] = r
+	var bad: Array = []
+	var thin: Array = []
+	var n := 0
+	for at: String in by:
+		var zn: String = by[at][0]
+		if not zones.has(zn) or not look_in.is_empty() and not look_in.has(zn):
+			continue
+		var cells: PackedVector3Array = by[at][1]
+		var want := clampf(80000.0 + 3000.0 * float(by[at][2]), 80000.0, 600000.0) * look_rays * share
+		var again := maxi(1, ceili(want / (cells.size() * 64.0)))
+		var eyes := PackedVector3Array()
+		var rng := RandomNumberGenerator.new()
+		rng.seed = hash([at, 7])
+		for i in again:
+			for p: Vector3 in cells:
+				eyes.append(p + Vector3(rng.randf_range(-0.1, 0.1), rng.randf_range(1.5, 1.72), rng.randf_range(-0.1, 0.1)))
+		var ids: Array = [zn] + ((zones[zn].get("spec") as Dictionary).get("sees", []) as Array)
+		if zn in OUT:
+			ids.append("skin")
+		var got: Array = L.look(ids, eyes, clampi(ceili(want / eyes.size()), 3, 64), hash(at), not open.has(at) and zn not in ["shell"])
+		got = got.filter(func(q: Dictionary) -> bool: return q["what"] != "nothing" or not _to_the_sky(zn, q["eye"], q["d"], open))
+		var solid: Array = got.filter(func(q: Dictionary) -> bool: return q["what"] == "inside" and not _soft(L.names[q["who"]]))
+		solid.append_array(L.stands(ids, cells).filter(func(q: Dictionary) -> bool: return not _soft(L.names[q["who"]]) and not _is_solid(q["p"])))
+		var g: Array = L.gathered(got.filter(func(q: Dictionary) -> bool: return q["what"] != "inside"))
+		var inv: Transform3D = ((host.get("frames") as Dictionary)[zn] as Transform3D).affine_inverse()      # (places are said in the axes of the zone one looks from)
+		n += eyes.size()
+		for q: Dictionary in g:
+			var nm: Array = L.names[q["who"]]
+			var part_of := float(q["n"]) / (eyes.size() * clampi(ceili(want / eyes.size()), 3, 64)) * 1e6
+			var p3: Vector3 = inv * (q["p"] as Vector3)
+			var e3: Vector3 = inv * (q["eye"] as Vector3)
+			var line := "%s %s/%s at (%.2f, %.2f, %.2f): %d rays (%.0f in a million) from %d places, the nearest %.1f m off at (%.2f, %.2f, %.2f)" % ["the back of" if q["what"] == "back" else "NOTHING beside",
+				nm[0], nm[1], p3.x, p3.y, p3.z, q["n"], part_of, q["eyes"], q["near"], e3.x, e3.y, e3.z]
+			if part_of >= 12.0 and int(q["n"]) >= 3:
+				bad.append("%s: %s" % [at, line])
+			elif verbose and int(q["n"]) >= 2:
+				print("       small, %s: %s" % [at, line])
+		for q: Dictionary in L.things(solid):
+			var where: Array = (q["at"] as Array).map(func(e: Array) -> String:
+				var p4: Vector3 = inv * (e[0] as Vector3)
+				return "(%.2f, %.2f, %.2f)" % [p4.x, p4.y, p4.z])
+			thin.append("%s: one %s %s/%s, %d times: %s" % [at, "stands inside" if q["what"] == "inside" else "walks through", L.names[q["who"]][0], L.names[q["who"]][1], q["n"], " ".join(where)])
+	print("  %.1f million rays from %d places in %.1f s" % [L.rays / 1e6, n, (Time.get_ticks_msec() - t) / 1000.0])
+	ok("what looks solid is solid", thin.is_empty(), _list(thin, 200))
+	ok("nobody sees the back of a face, or out of the house through a crack", bad.is_empty(), _list(bad, 200))
+
+
+## what one may walk through: water (one wades), snow, a sheet of paper, a cloth hung in a door
+func _soft(nm: Array) -> bool:
+	for s: String in ["water", "snow", "parch", "packet", "musl", "curtain"]:
+		if str(nm[1]).begins_with(s) or str(nm[0]).contains(s):
+			return true
+	return false
+
+
+## is there a body where a drawn top is? (The flood tries a body from a step's height up, so it stands with its middle over the edge of a kerb or
+## a bench that is solid all the same: the visitor's own foot does not)
+func _is_solid(p: Vector3) -> bool:
+	var q := PhysicsShapeQueryParameters3D.new()
+	var b := BoxShape3D.new()
+	b.size = Vector3(0.1, 0.3, 0.1)      # (not a ray: that one goes down between two boxes that meet)
+	q.shape = b
+	q.transform = Transform3D(Basis.IDENTITY, p)
+	return not root.get_world_3d().direct_space_state.intersect_shape(q, 1).is_empty()
+
+
+## out through what is open to the sky: the well's mouth, and the portal
+func _to_the_sky(zn: String, p: Vector3, d: Vector3, open: Dictionary) -> bool:
+	var well: Vector3 = (host.get("frames") as Dictionary)["well"].origin
+	if d.y > 0.0 and p.y < 344.5:
+		var q := p + d * ((344.5 - p.y) / d.y)
+		if Vector2(q.x - well.x, q.z - well.z).length() < 28.5:
+			return true
+	if zn in ["gate", "petitions"]:
+		for s in range(1, 120):
+			var q := p + d * float(s)
+			for id: String in open:
+				if str(open[id]["zone"]) == "gate" and q.y > float(open[id]["y0"]) - 0.5 and Geometry2D.is_point_in_polygon(Vector2(q.x, q.z), open[id]["wp"]):
+					return true
+	return false
+
+
 func _people() -> void:
 	var sp: RefCounted = SimPlan.make()
 	var walk: RefCounted = sp.get("walk")

@@ -178,6 +178,8 @@ static func mouth(k: Kit, drop: float, stuffed := 0) -> String:
 	p.lathe("obs", PackedVector2Array([Vector2(0.060, 0.002), Vector2(0.0, 0.002)]), 14)      # (where it goes dark)
 	p.pop()
 	p.bx("brz", -0.09, drop * 0.55 - 0.02, 0.0, 0.09, drop * 0.55 + 0.02, 0.10, 0.006, "n")
+	p.sol_box(-0.12, -0.14, 0.0, 0.12, 0.14, 0.30)
+	p.sol_box(-0.065, 0.14, 0.0, 0.065, drop, 0.15)
 	var g := RandomNumberGenerator.new()
 	g.seed = 90 + stuffed
 	for i in stuffed:      # (each a plain sheet on edge: the part cannot hold parts)
@@ -198,6 +200,7 @@ static func _bedroom(k: Kit, z: Node3D) -> void:
 	k.wall("ashd", Vector2(-6, 9.6), Vector2(6, 9.6), 0.13, 0.0, BH, [{"s": 6.0, "w": 1.5, "y": 0.0, "h": 2.8}], {"at": Vector2(0, 6), "orders": 0, "revkey": "obs", "sillkey": "blk"})
 	for s: float in [-1.0, 1.0]:      # (between that jamb and the car's own there is a finger's width)
 		k.quad("obs", Vector3(s * 0.738, 0.0, 10.316), Vector3(s * 0.80, 0.0, 10.316), Vector3(s * 0.80, 2.8, 10.316), Vector3(s * 0.738, 2.8, 10.316), Vector3(0, 0, -1))
+		k.quad("obs", Vector3(s * 0.706, 0.0, 9.716), Vector3(s * 0.76, 0.0, 9.716), Vector3(s * 0.76, 2.8, 9.716), Vector3(s * 0.706, 2.8, 9.716), Vector3(0, 0, -1))      # (... and at the wall's own jamb, two)
 	k.wall("ashd", Vector2(-6, 2.1), Vector2(6, 2.1), 0.40, 0.0, BH, [{"s": 6.0, "w": 1.4, "y": 0.0, "h": 2.8}], {"at": Vector2(0, 6), "orders": 1, "od": 0.08, "os": 0.10, "revkey": "ashd", "sillkey": "brass"})
 	for s: float in [-1.0, 1.0]:
 		k.wall("ashd", Vector2(s * 6, 2.1), Vector2(s * 6, 9.6), 0.4, 0.0, BH, [], {"at": Vector2(0, 6)})
@@ -425,7 +428,7 @@ static func _proxy(k: Kit, z: Node3D) -> void:
 		var n := (M - mid).normalized()
 		var o := {"at": M, "orders": 1, "od": 0.08, "os": 0.10, "revkey": "wood", "sillkey": "brass"}
 		match j:
-			1: k.wall("plas", a, b, 0.396, 0.0, MH, [{"s": 2.5, "w": 1.4, "y": 0.0, "h": 2.8}], o)
+			1: k.wall("plas", a, b, 0.4059, 0.0, MH, [{"s": 2.5, "w": 1.4, "y": 0.0, "h": 2.8}], o)
 			3: k.wall("plas", a, b, 0.62, 0.0, MH, [{"s": 2.5, "w": 1.6, "y": 0.0, "h": 2.9}], o)
 			4: k.wall("plas", a, b, 1.0, 0.0, MH, [{"s": 2.5, "w": 2.7, "y": 0.0, "h": 3.7, "head": "step", "n": 3, "rise": 0.8, "nosill": true, "shut": true, "fill": "velv", "fill_d": 0.95, "metres": true}], o.merged({"orders": 1, "od": 0.16, "os": 0.14, "revkey": "gilt"}, true))
 			_: k.wall("plas", a, b, 0.3, 0.0, MH, [], o)
@@ -696,6 +699,9 @@ static func _pier_at(p: Kit, x: float) -> void:
 	p.bx("ashd", x - 0.20, 0.0, 0.20, x + 0.20, WH - 0.10, 0.27, 0.015, "bnt")
 	p.bx("verd", x - 0.012, 0.7, 0.27, x + 0.012, WH - 0.8, 0.277, 0.0, "tbn")
 	p.bx("blk", x - 0.38, 0.0, 0.0, x + 0.38, 0.45, 0.33, 0.012, "bn")
+	p.sol_box(x - 0.38, 0.0, -0.1, x + 0.38, 0.45, 0.33)
+	p.sol_box(x - 0.32, 0.45, -0.1, x + 0.32, WH - 0.1, 0.20)
+	p.sol_box(x - 0.20, 0.45, 0.20, x + 0.20, WH - 0.1, 0.27)
 
 
 static func _post_pier(k: Kit) -> String:
