@@ -80,6 +80,15 @@ func _init() -> void:
 		s.walk_here()
 		stood.append(absf(f.position.y - _at(0, 0, 0).y) < 0.5)
 	ok("on foot from a view inside, one stands inside", stood[0], stood[1])
+	# --- the bracket keys reach every view, those past the ninth too
+	var seen := {}
+	var k := InputEventKey.new()
+	k.keycode = KEY_BRACKETRIGHT
+	k.pressed = true
+	for i in s.SHOTS[s.site].size():
+		s._unhandled_key_input(k)
+		seen[s._view] = true
+	ok("the bracket keys step through all %d views" % seen.size(), seen.size() == s.SHOTS[s.site].size(), seen.size() <= 9)
 	# --- dark within, light without; a floor to stand on at every step
 	ok("it is dark inside and not outside", core.dark(_at(1580.0, 0, 1.7)) == 1.0 and core.dark(_at(1640.0, 5, -4.0)) == 1.0, core.dark(_at(1300.0, 0, 1.7)) > 0.0 or core.dark(_at(1580.0, 0, 30.0)) > 0.0)
 	print("KYRENE CORE: %s" % ("PASS" if bad == 0 else "%d FAILED" % bad))

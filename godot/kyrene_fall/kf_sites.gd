@@ -2,7 +2,7 @@ extends Node3D
 ## Kyrene's fall, the ten big pieces at true scale (openworld/kyrene-fall/PLAN.md): the wreck and nine landmarks, each on its own ground
 ## (ground.bin, scale model 5.1), Darling, and stops along the trail (kf_trail.gd), rusted through, with wreckage strewn round it. Metres; +x east, +z south; the origin is the piece's px.
 ##   godot --path godot res://kyrene_fall/kf_sites.tscn -- --kf-site=kf-wreck [--kf-out=<folder>] [--kf-only=<parts of shot names, commas between>]
-## With --kf-out it takes the site's shots and quits (site "all" does every one). Without it, keys 1-9 pick a shot, and in Darling F (or --kf-walk) goes on foot.
+## With --kf-out it takes the site's shots and quits (site "all" does every one). Without it, keys 1-9 pick a shot, [ and ] step through them all, and F (or --kf-walk) goes on foot.
 
 const KRand := preload("res://tests/rand/krand.gd")
 const KFShell := preload("res://kyrene_fall/kf_shell.gd")
@@ -314,11 +314,16 @@ func walk_here() -> void:
 		_foot.position = under.position + Vector3(0, 0.1, 0)
 
 
+var _view := 0                    # the shot last taken
+
+
 func _unhandled_key_input(e: InputEvent) -> void:
 	if e is InputEventKey and e.pressed and e.keycode == KEY_F:
 		walk_here()
-	if e is InputEventKey and e.pressed and e.keycode >= KEY_1 and e.keycode < KEY_1 + SHOTS[site].size():
+	if e is InputEventKey and e.pressed and e.keycode >= KEY_1 and e.keycode < KEY_1 + mini(9, SHOTS[site].size()):
 		_shot(e.keycode - KEY_1)
+	if e is InputEventKey and e.pressed and e.keycode in [KEY_BRACKETLEFT, KEY_BRACKETRIGHT]:
+		_shot(posmod(_view + (1 if e.keycode == KEY_BRACKETRIGHT else -1), SHOTS[site].size()))
 
 
 # ---- the ground ----
@@ -503,6 +508,7 @@ func _show(m: ArrayMesh) -> void:
 
 
 func _shot(i: int) -> void:
+	_view = i
 	if _foot != null:
 		_foot.set_physics_process(false)
 		_foot.scavenge.rest()
