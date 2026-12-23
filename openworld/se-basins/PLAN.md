@@ -222,6 +222,12 @@ water and Ricochet alone grows boreal trees.
       (goldwire, rusttip, tealfan) in clumps of four tussocks; a sprinkle of single tussocks on the open basins (not
       Ricochet); a third of the boulders red scoria, more of them on the flats; a clast field of 0.15-0.95 m stones.
     - Checked in the test (pit plants on their floors with a negative; the open grass and clasts) and in shots 17-19.
+    - The raised plate in Polynya's floor (the owner, 2026-12-22, "what is this blocky thing"): a region lake off the maar's
+      centre kept its drawn ground while the floor round it was dug, so its outline stood as a chamfered block.
+      `sb_landforms.gd` now sets a maar's floor to the highest lake level on 33 points of it, and cuts a node under a lake
+      down to that lake's level (+0.6 m) instead of keeping it. Test: no raised block in a maar's floor (at most 2% of a
+      9x9 grid per maar over the floor by 10 m; Pit Floor's cone skipped), with the plain round the maars as its negative.
+      The lake now lies just under a dry floor: a crater lake that follows the floor would need a shaped water sheet.
     - Open: the Siphon Pits' cloud decks still hide most floors from the air (Polynya, Pit Floor); the grey diamond sheet
       in the sky over Terraces and Siphon Breach (issue 12) is still there.
 11. Load time on this machine (15 GB, mostly paged out): the stations build in 20 s, but the first view's ground and plants
