@@ -12,9 +12,8 @@ Shumari architecture fuses **Cairene Mamluk funerary and civic stonework** with 
 
 ## House dress: one colour for poor and middle houses (owner, 2026-12-22)
 
-The black, white and red *ablaq* stripes are kept for **rich and civic** buildings (Sword caste, state halls, sacred, defence,
-works). A **poor or middle dwelling** (`tags.role === 'dwelling'`, wealth `poor` or `middle`; the modular cadet and Hearth houses)
-takes a *dress*: one body stone for every wall course, corner pier, parapet kerb and merlon, and one trim stone for its door and
+The black, white and red *ablaq* stripes are kept for **rich and civic** buildings (Sword caste, state halls, sacred, defence). A **poor or middle dwelling, shop, workshop or farm building** (`tags.role` `dwelling`, `trade`, `works` or `farm`, wealth `poor` or
+`middle`, `SM_DRESS_ROLES`; the modular cadet and Hearth houses; shops, workshops and farms added 2026-12-23) takes a *dress*: one body stone for every wall course, corner pier, parapet kerb and merlon, and one trim stone for its door and
 window surrounds, arch voussoirs, cornice, top course, plinth quoins and chimney cap (`src/40-sm-kit.js`, `smDressPick`, `smDress`,
 `smStone`). Its mashrabiya bay is oiled cedar, not crimson lacquer and gilt. Body/trim pairs are `SM_DRESS_SETS` (poor: rubble,
 basalt, tuff, ochre wash; middle: lime wash, tuff, ochre, rose, travertine, basalt; trim lime, basalt, tuff or ironstone), picked by a

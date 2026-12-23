@@ -44,9 +44,10 @@ function smBindRec(d){
 }
 
 /* House dress (owner, 2026-12-22): "poor and middle class houses take one colour with maybe a little trim of a second
-   colour; the current look is reserved for rich and civic buildings". A poor or middle dwelling takes a dress, one body
+   colour; the current look is reserved for rich and civic buildings"; on 2026-12-23 shops, workshops and farm buildings
+   too. A poor or middle dwelling, trade, works or farm building (SM_DRESS_ROLES) takes a dress, one body
    stone for every wall course, parapet and merlon, and one trim stone for its door and window surrounds, arches, cornice,
-   top course and quoins. Everything else (rich, civic, sacred, defence, works) keeps the black, white and red ablaq.
+   top course and quoins. Everything else (rich, civic, sacred, defence) keeps the black, white and red ablaq.
    The dress hangs on the record (CURREC.smDress), so a child placed inside a compound takes its own and the parent's
    comes back with CURREC. Chosen by a hash of the def's seed, the variant and the place, drawing nothing from the stream.
    A placement can name one: tags:{dress:'lime/basalt'} (body/trim), or tags:{dress:'ablaq'} for the old stripes. */
@@ -55,6 +56,9 @@ const SM_DRESS_STONE={
  travertine:{mk:'travertine',pal:'travertine'},lime:{mk:'travertine',pal:'lime'},ochre:{mk:'tuff',pal:'ochre'},
  rose:{mk:'tuff',pal:'rose'},ironstone:{mk:'ironstone',pal:'ironstone'}
 };
+/* the roles that take a dress (owner, 2026-12-23: shops, workshops and farm buildings too); civic, sacred, defence,
+   street and sample pieces keep the ablaq at every wealth */
+const SM_DRESS_ROLES={dwelling:1,trade:1,works:1,farm:1};
 const SM_DRESS_SETS={
  /* cheap local stone: dark rubble and basalt, grey tuff, the odd ochre wash; pale lime or dark basalt trim */
  poor:['rubble/lime','basalt/lime','tuff/basalt','rubble/tuff','ochre/basalt','basalt/tuff'],
@@ -72,7 +76,7 @@ function smDressPick(d,o){
  if(tg.dress!=null)return smDressOf(tg.dress);
  if(opt.dress!=null)return smDressOf(opt.dress);
  const wealth=opt.wealth||tg.wealth||dt.wealth,role=opt.role||tg.role||dt.role;
- if(role!=='dwelling'||(wealth!=='poor'&&wealth!=='middle'))return null;
+ if(!SM_DRESS_ROLES[role]||(wealth!=='poor'&&wealth!=='middle'))return null;
  const set=SM_DRESS_SETS[wealth];
  const r=CURREC||{};
  const h=KRAND.hash(0x5d7e,opt.seed!=null?opt.seed|0:(d&&d.seed)|0,r.v|0,Math.round((r.x||0)*4),Math.round((r.z||0)*4))>>>0;
