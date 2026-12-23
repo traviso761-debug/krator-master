@@ -285,7 +285,6 @@ func _live(dt: float, yaw_rate: float, lv: Vector3) -> void:
 		_shift_to = _rng.randf_range(-1.0, 1.0)
 	var sh := _shift.to(_shift_to, 0.45, 1.0, dt) * still * 0.5
 	hips.x += sh * 0.022
-	hips -= Vector3(bank * 0.0, 0.0, 0.0)
 	var X := Vector3.RIGHT
 	var Y := Vector3.UP
 	var Z := Vector3.BACK

@@ -25,16 +25,16 @@ void fragment() {
 	// in through the dome, bent, and on to the iris: a shallow dish across the ball
 	vec3 q = refract(-e, normalize(mix(d, vec3(0.0, 0.0, 1.0), -0.25 * clear_)), 1.0 / 1.336); float z0 = 0.872; float t = (z0 - d.z * (1.0 + 0.055 * clear_)) / min(q.z, -0.15); vec2 i = d.xy * (1.0 + 0.055 * clear_) + q.xy * t;
 	float ri = length(i) / sin(R), th = atan(i.y, i.x);
-	float f1 = hl_vnoise(vec2(th * 26.0 / TAU * 4.0 + seed * 17.0, ri * 2.2)), f2 = hl_vnoise(vec2(th * 60.0 / TAU * 4.0 + seed, ri * 4.0 + 7.0)); float fib = f1 * 0.6 + f2 * 0.4;
+	float f1 = hl_vnoise(vec2(th * 26.0 / TAU * 4.0 + seed * 17.0, ri * 2.2)), f2 = hl_vnoise(vec2(th * 60.0 / TAU * 4.0 + seed, ri * 4.0 + 7.0)); float fib = mix(0.5, f1 * 0.6 + f2 * 0.4, smoothstep(0.00045, 0.00012, length(fwidth(v_w))));
 	float pup = pupil + 0.012 * (fib - 0.5); vec3 ir = mix(iris_a, iris_b, clamp(fib * 1.3 - 0.25, 0.0, 1.0)); ir = mix(ir * 1.25, ir, smoothstep(pup + 0.05, pup + 0.30, ri));
-	ir *= 0.55 + 0.9 * smoothstep(0.2, 0.8, fib); ir *= 1.0 - 0.80 * smoothstep(0.76, 0.98, ri); ir *= smoothstep(pup - 0.02, pup + 0.05, ri);
+	ir *= 0.75 + 0.5 * smoothstep(0.2, 0.8, fib); ir *= 1.0 - 0.80 * smoothstep(0.76, 0.98, ri); ir *= smoothstep(pup - 0.02, pup + 0.05, ri);
 	// the white: never white. Yellower and redder toward the corners, a few veins
 	float side = smoothstep(0.35, 1.1, ang) * abs(d.x); float ve = smoothstep(0.60, 0.72, 1.0 - abs(hl_fbm(vec2(atan(d.y, abs(d.x)) * 7.0, ang * 3.0) + seed * 9.0, 4) - 0.5) * 6.0) * smoothstep(0.55, 1.1, ang);
-	vec3 wh = mix(vec3(0.60, 0.56, 0.52), vec3(0.58, 0.38, 0.32), side * 0.7); wh = mix(wh, vec3(0.50, 0.17, 0.13), ve * 0.45);
+	vec3 wh = mix(vec3(0.37, 0.335, 0.305), vec3(0.34, 0.21, 0.18), side * 0.8); wh = mix(wh, vec3(0.38, 0.13, 0.10), ve * 0.45);
 	float in_ = smoothstep(R + 0.035, R - 0.02, ang); vec3 c = mix(wh, ir, in_);
 	float open = clamp(v_open * 1.15, 0.0, 1.0); open = open * open * (3.0 - 2.0 * open); c *= mix(vec3(0.42, 0.26, 0.22), vec3(1.0), smoothstep(0.05, 0.55, open));
 	vec3 wn = normalize((INV_VIEW_MATRIX * vec4(n0, 0.0)).xyz); vec3 rf = reflect(normalize(v_w - CAMERA_POSITION_WORLD), wn);
-	ALBEDO = c; ROUGHNESS = 0.05; SPECULAR = 0.0; NORMAL = n0; v_mat = vec4(in_, open, clear_, fib); v_w = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	ALBEDO = c; ROUGHNESS = 0.05; SPECULAR = 0.0; NORMAL = n0; v_mat = vec4(in_, open, clear_, fib);
 	float fr = 0.025 + 0.975 * cl_f(clamp(dot(n0, VIEW), 0.0, 1.0));
 #if CL_LAND
 	IRRADIANCE = vec4(cl_shade(normalize(mix(wn, vec3(0.0, 1.0, 0.0), 0.15)), open * 0.85, c), 1.0);

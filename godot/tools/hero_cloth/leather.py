@@ -3,7 +3,7 @@
 A field is easy to work like leather: grow it off the foot, close it over the toes, press creases into the ankle, wrap a strap
 round it, set it on a sole. Marching cubes makes the mesh; the bones and weights come from the skin beneath.
 
-python leather.py <body.glb> <anims.glb> <out.npz> [<rest.npz with the tunica's points in the rest pose>]
+python leather.py <body.glb> <anims.glb> <out.npz> [<sim_idle.npz (dress.py): the tunica the belt goes over>]
 """
 import sys
 import numpy as np
@@ -11,6 +11,7 @@ from scipy.spatial import cKDTree
 from scipy.ndimage import gaussian_filter, map_coordinates, distance_transform_edt
 from skimage.measure import marching_cubes
 import herolib as H
+import pattern as Pt
 import stage as St
 
 
@@ -63,7 +64,7 @@ def boot(st, side, h=.0019):
     Y = X.reshape(*n, 3); x, y, z = Y[..., 0] - an[0], Y[..., 1], Y[..., 2]
     # the foot in the boot is fuller at the toe than the toes are
     # the shaft: follows the calf, a little looser at the top
-    a -= .0088 * ss(.262, .362, y)
+    a -= .0098 * ss(.200, .264, y)                                                             # and room in it for the trouser
     # creases where the ankle works: soft rings that break up, deepest across the instep
     front = ss(-.03, .05, z - an[2])
     w = np.exp(-((y - .118 - .30 * (z - an[2]).clip(0, .08)) / .036) ** 2)
@@ -195,10 +196,17 @@ def belt(st, tunic, h=.0014):
     return out
 
 
+def at_rest(st, sim):
+    """The tunica as it hangs on him standing, carried back to the rest pose by the trunk's bones."""
+    Z = np.load(sim, allow_pickle=True); f = int(Z['keep'][0][1]); m = st.mats(Z['q'][f], Z['t'][f]); X = Z['tunica'][f - int(Z['start'])].astype('f8')
+    g = Pt.tunica(h=.0118); u = np.zeros(g.n); u[g.of] = np.abs(g.UV[:, 0]); X = X[u < .33]      # not the sleeves: at rest they hang beside the belt
+    J, W = st.weights(X, np.isin(st.dom, [st.b.ix[k] for k in ('Hips', 'Spine', 'Spine1', 'Spine2')]), 8, st.verts(m)); return st.unskin(st.blend(m, J, W), X)
+
+
 def main(body, anims, out, tunic=None):
     st = St.Stage(body, anims); O = {}
     if tunic:
-        V = np.load(tunic)['tunica']; parts = belt(st, V); n = 0; B = [[], [], [], []]
+        V = at_rest(st, tunic); parts = belt(st, V); n = 0; B = [[], [], [], []]
         for v, f, p, uv in parts:
             for l, x in zip(B, (v, f + n, p, uv)):
                 l.append(x)

@@ -12,6 +12,7 @@ uniform vec3 tip_c : source_color = vec3(0.24, 0.17, 0.115);
 uniform float vary = 0.35;
 uniform float gleam = 1.0;
 uniform float shadowed = 1.0;            // how dark the mass of it is inside
+uniform vec3 under : source_color = vec3(0.11, 0.08, 0.06);     // what is behind a strand: one drawn wider than it is lets that much of it through
 uniform float debug_view = 0.0;
 
 varying vec3 v_t; varying vec4 v_a; varying vec3 v_nn; varying vec3 v_w; varying float v_lock; varying float v_cover;
@@ -24,13 +25,13 @@ void vertex() {
 	if (IN_SHADOW_PASS) { w = max(w, 0.00035); }
 	else { float z = length((MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz); float px = z * least * 2.0 / (PROJECTION_MATRIX[1][1] * VIEWPORT_SIZE.y); v_cover = min(1.0, w / px); w = max(w, px * mix(1.0, 0.6, a.x)); }
 	VERTEX += side * (a.y * 2.0 - 1.0) * w;
-	v_t = (MODELVIEW_MATRIX * vec4(t, 0.0)).xyz; v_nn = (MODELVIEW_MATRIX * vec4(n, 0.0)).xyz; NORMAL = n; v_a = a; v_lock = CUSTOM1.x; v_w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	v_t = (MODELVIEW_MATRIX * vec4(t, 0.0)).xyz; v_nn = (MODELVIEW_MATRIX * vec4(n, 0.0)).xyz; NORMAL = n; v_a = vec4(a.xyz, mix(1.0, mix(0.22, 1.0, smoothstep(0.0, 0.8, a.x)) * mix(0.45, 1.0, clamp(a.w, 0.0, 1.0)), shadowed)); v_lock = CUSTOM1.x; v_w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
 
 void fragment() {
-	vec3 n = normalize(v_nn); float rnd = v_a.z; vec3 c = mix(root_c, tip_c, clamp(v_a.x * 0.75 + (v_lock - 0.5) * vary + (rnd - 0.5) * vary * 1.3, 0.0, 1.0)); c *= 0.75 + 0.5 * rnd;
-	float deep = clamp(v_a.w, 0.0, 1.0); float open = mix(1.0, mix(0.22, 1.0, smoothstep(0.0, 0.8, v_a.x)) * mix(0.45, 1.0, deep), shadowed);
-	vec3 wn = normalize((INV_VIEW_MATRIX * vec4(n, 0.0)).xyz); ALBEDO = c; ROUGHNESS = 0.55; SPECULAR = 0.0; NORMAL = n; v_a.w = open; v_w = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	float own = clamp(v_cover * 2.0, 0.30, 1.0); vec3 n = normalize(v_nn); float rnd = mix(0.5, v_a.z, own); vec3 c = mix(root_c, tip_c, clamp(v_a.x * 0.75 + (v_lock - 0.5) * vary + (rnd - 0.5) * vary * 1.3, 0.0, 1.0)); c = mix(under, c * (0.75 + 0.5 * rnd), own);
+	float open = v_a.w;                                  // less light toward the root and in under the other hair
+	vec3 wn = normalize((INV_VIEW_MATRIX * vec4(n, 0.0)).xyz); ALBEDO = c; ROUGHNESS = 0.55; SPECULAR = 0.0; NORMAL = n;
 #if CL_LAND
 	IRRADIANCE = vec4(cl_shade(wn, open, c), 1.0); FOG = hl_haze(v_w, CAMERA_POSITION_WORLD);
 	vec3 t = normalize((INV_VIEW_MATRIX * vec4(v_t, 0.0)).xyz), v = normalize(v_w - CAMERA_POSITION_WORLD); vec3 rf = normalize(reflect(v, normalize(wn - t * dot(wn, t)))); EMISSION = hl_shade(rf, 1.0, 0.0) * 0.030 * open * gleam;
@@ -48,7 +49,8 @@ void light() {
 		float jit = (v_a.z - 0.5) * 0.16; float a = asin(clamp(tl, -1.0, 1.0)) + asin(clamp(tv, -1.0, 1.0));          // zero where the light mirrors along the strand
 		float g1 = exp(-pow((a + 0.10 + jit) / 0.15, 2.0)), g2 = exp(-pow((a - 0.17 + jit) / 0.30, 2.0));
 		float cosphi = dot(normalize(LIGHT - t * tl + 1e-5), normalize(VIEW - t * tv + 1e-5)); float half_ = sqrt(clamp(0.5 + 0.5 * cosphi, 0.0, 1.0)); float back = pow(clamp(0.5 - 0.5 * cosphi, 0.0, 1.0), 4.0);
-		SPECULAR_LIGHT += lc * gleam * open * face_ * (vec3(0.060) * g1 * half_ + sqrt(ALBEDO) * 0.075 * g2 * half_);
-		SPECULAR_LIGHT += lc * open * sqrt(ALBEDO) * exp(-pow(a / 0.42, 2.0)) * back * 0.42 * clamp(nl * 0.6 + 0.75, 0.0, 1.0);
+		float own = clamp(v_cover * 2.0, 0.30, 1.0);          // a gleam is as wide as its strand, not as the pixels it is drawn on
+		SPECULAR_LIGHT += lc * own * gleam * open * face_ * (vec3(0.060) * g1 * half_ + sqrt(ALBEDO) * 0.075 * g2 * half_);
+		SPECULAR_LIGHT += lc * own * open * sqrt(ALBEDO) * exp(-pow(a / 0.42, 2.0)) * back * 0.55 * clamp(nl * 0.6 + 0.75, 0.0, 1.0);
 	}
 }

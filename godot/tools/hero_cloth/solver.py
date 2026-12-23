@@ -375,7 +375,7 @@ class Cloth:
         self.E = E[o]; self.L = L[o]
         # compliance a metre of cloth: an edge of length l carries a strip about l wide, so its stiffness does not depend on l
         self.at = (warp + (bias - warp) * (1 - al))[o]; self.ac = np.full(len(E), compress)
-        self.rest = self.L.copy()
+        self.rest = self.L.copy(); self.cloth_edge = np.ones(len(E), np.bool_)
         # hinges
         ek = np.sort(np.concatenate([T[:, [0, 1]], T[:, [1, 2]], T[:, [2, 0]]]), 1)
         ti = np.tile(np.arange(len(T)), 3); op = np.concatenate([T[:, 2], T[:, 0], T[:, 1]])
@@ -413,6 +413,11 @@ class Cloth:
         self.near = None; self.far = np.zeros(n, np.bool_); self.allow = np.full(n, 7, np.int64)      # which body parts may push it
         self.F = np.zeros_like(self.x); self.vb = np.zeros_like(self.x)
 
+    def tack(self, a, b, long, give=2e-3):
+        """Threads from points a to points b: slack when shorter than `long`, and they hold when longer (a tailor's tacking stitch)."""
+        E = np.vstack([self.E, np.stack([a, b], 1)]); L = np.r_[self.L, np.full(len(a), long)]; at = np.r_[self.at, np.full(len(a), give)]; ac = np.r_[self.ac, np.full(len(a), 1e6)]
+        o, self.eptr = colour(E, len(self.x)); self.E, self.L, self.at, self.ac = E[o], L[o], at[o], ac[o]; self.cloth_edge = (o < len(E) - len(a))
+
     def attach(self, col, B):
         self.col = col; self._look(B)
 
@@ -427,7 +432,7 @@ class Cloth:
         """One frame: the body goes from B0 to B1 (vertex positions) and the cloth with it. pin: (points, places before, places after)."""
         c = self.col
         if retree or self.near is None:
-            self._look(B1)
+            self._look(B0)                                     # where the body IS: a running thigh is 16 cm on by the end of the frame, and the cloth before it would be matched to its back
         if self_on:
             sp_ = np.percentile(np.linalg.norm(self.v, axis=1), 98) * dt
             pr = cKDTree(self.x).query_pairs(self.sth + min(.006, .002 + .3 * sp_), output_type='ndarray').astype(np.int64)
@@ -474,5 +479,5 @@ class Cloth:
         return len(pr)
 
     def stretch_stats(self):
-        d = np.linalg.norm(self.x[self.E[:, 0]] - self.x[self.E[:, 1]], axis=1) / self.L
+        d = (np.linalg.norm(self.x[self.E[:, 0]] - self.x[self.E[:, 1]], axis=1) / self.L)[self.cloth_edge]
         return np.percentile(d, [1, 50, 99]).round(3)

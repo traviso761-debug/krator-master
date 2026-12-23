@@ -153,17 +153,18 @@ def mirror(c):
     return q
 
 
-def tunica(h=.0115, chest=.312, waist=.30, hem=.42, hem_y=.55, cuff=.068, slit=.76, neck_f=.075, neck_b=.022, blouse=.055, arm=.825, wrist=.736):
-    """The T-cut tunica (dalmatic cut): one front, one back, seams along the shoulder and arm, the under-arm and the side. The sleeve is
-    cut longer than the arm to the `wrist`: an elbow bent for running takes 9 cm more cloth than a straight one."""
+def tunica(h=.0115, chest=.286, waist=.296, hem=.42, hem_y=.55, cuff=.068, slit=.76, neck_f=.075, neck_b=.022, blouse=.055, arm=.825, wrist=.736):
+    """The T-cut tunica (dalmatic cut): one front, one back, seams along the shoulder and arm, the under-arm and the side. The under-arm
+    is cut close below the armpit: any lower, and with his arms down the spare cloth hangs there as a flap. The sleeve is cut longer
+    than the arm to the `wrist`: an elbow bent for running takes 9 cm more cloth than a straight one."""
     ns = (.092, 1.522)
     out = {}
     for side, dn in (('F', neck_f), ('B', neck_b)):
         yc = 1.415
         top = curve([ns, (.205, 1.489), (.40, 1.485), (arm, yc + cuff)])
         cf = curve([(arm, yc + cuff), (arm, yc - cuff)])
-        under = curve([(arm, yc - cuff), (.58, 1.328), (.42, 1.284), (.345, 1.236), (chest, 1.150)])
-        up = curve([(chest, 1.165), (waist + .004, 1.06), (waist + .02, .93), (waist + .052, slit)])
+        under = curve([(arm, yc - cuff), (.58, 1.331), (.43, 1.317), (.345, 1.296), (chest, 1.232)])
+        up = curve([(chest, 1.232), (waist + .002, 1.06), (waist + .02, .93), (waist + .052, slit)])
         lo = curve([(waist + .052, slit), (waist + .10, .70), (hem, hem_y)])
         hm = curve([(hem, hem_y), (hem * .55, hem_y - .016), (0, hem_y - .02)])
         nk = curve([(0, ns[1] - dn), (.050, ns[1] - dn * .80), ns])
@@ -176,7 +177,6 @@ def tunica(h=.0115, chest=.312, waist=.30, hem=.42, hem_y=.55, cuff=.068, slit=.
     seams = [(('F', e + s), ('B', e + s), False) for e in ('top', 'under', 'side') for s in 'RL']
 
     def place(name, V):
-        o = np.vstack([c for n, c in out[name] if n[:-1] in ('top', 'under', 'side', 'slit')])
         o = np.vstack([resample(c, max(2, int(length(c) / .004))) for n, c in out[name] if n[:-1] in ('top', 'under', 'side', 'slit')])
         d = cKDTree(o).query(V)[0]
         ax = np.abs(V[:, 0])
@@ -233,30 +233,33 @@ def braccae(h=.0125, legx=None, waist_y=1.056, crotch=.815, bottom=.17, ease=1.0
     return g
 
 
-def focale(h=.011, turn=.80, high=.30, y=1.462):
-    """The soldier's scarf: a loop wound round the neck in three rolls, one over the other, under the chin."""
+FOLDS = np.array([[.074, .046], [.086, .000], [.098, .058], [.106, -.004], [.122, .046], [.130, -.012], [.146, .026], [.152, -.022], [.166, .004]])    # radius, height
+
+
+def rolls(u, v, turn=.90, high=.46):
+    """Which fold of the scarf a point of its pattern lies in: even at the crests, odd in the valleys between, 0 at the neck, 8 outside."""
+    a = u / turn * 2 * np.pi; k = len(FOLDS) - 1
+    return a, np.clip(v / high * k + .42 * np.sin(a + .8) + .30 * np.sin(2 * a + 2.1) + .22 * np.sin(3 * a), 0, k)
+
+
+def focale(h=.011, turn=.90, high=.46, y=1.470):
+    """The soldier's scarf: a wide strip gathered lengthwise into narrow folds and wound round the neck, the folds running into each other."""
     out = {'S': [('lo', curve([(0, 0), (turn, 0)])), ('b', curve([(turn, 0), (turn, high)])), ('hi', curve([(turn, high), (0, high)])),
                  ('a', curve([(0, high), (0, 0)]))]}
 
     def place(name, V):
-        a = V[:, 0] / turn * 2 * np.pi + np.pi * .75
-        k = V[:, 1] / high * 3 + .16 * np.sin(2 * a + 1.) + .10 * np.sin(3 * a)
-        k = np.clip(k, 0, 3)
-        z = np.abs(((k + 1) % 2) - 1)                               # 0 1 0 1: up, down and up again
-        r = np.interp(k, [0, 1, 2, 3], [.082, .098, .122, .128])
-        up = np.interp(k, [0, 1, 2, 3], [0, .070, .006, .082])
+        a, k = rolls(V[:, 0], V[:, 1], turn, high); i = np.arange(len(FOLDS)); r = np.interp(k, i, FOLDS[:, 0]); up = np.interp(k, i, FOLDS[:, 1])
         # the neck leans forward out of the shoulders, and the shoulders rise to it at the sides
-        return np.stack([r * 1.08 * np.cos(a), y + up + .030 * np.cos(a) ** 2 - .020 * np.sin(a), r * np.sin(a) * 1.05 + .012 + up * .25], 1)
+        return np.stack([r * 1.06 * np.cos(a), y + up + .030 * np.cos(a) ** 2 - .026 * np.sin(a), r * np.sin(a) * 1.02 + .010 + up * .2], 1)
     return Garment(out, [(('S', 'a'), ('S', 'b'), True)], h, place)
 
 
-def lacinia(h=.0112, wide=.15, long=.62, top=(.040, 1.522, -.066), pleat=.74):
-    """The scarf's loose end, down the back: a strip gathered where it comes out from under the rolls."""
-    out = {'E': [('top', curve([(wide / 2, 0), (-wide / 2, 0)])), ('l', curve([(-wide / 2, 0), (-wide / 2 - .008, -long)])),
-                 ('hem', curve([(-wide / 2 - .008, -long), (wide / 2 + .008, -long)])), ('r', curve([(wide / 2 + .008, -long), (wide / 2, 0)]))]}
+def lacinia(h=.0112, wide=.26, long=.62, top=(.040, 1.522, -.066), folds=6):
+    """The scarf's loose end, down the back: a strip in `folds` narrow folds where it comes out from under the rolls, opening toward the hem."""
+    out = {'E': [('top', curve([(wide / 2, 0), (-wide / 2, 0)])), ('l', curve([(-wide / 2, 0), (-wide / 2 - .004, -long)])),
+                 ('hem', curve([(-wide / 2 - .004, -long), (wide / 2 + .004, -long)])), ('r', curve([(wide / 2 + .004, -long), (wide / 2, 0)]))]}
 
     def place(name, V):
-        k = pleat + (1 - pleat) * ss(0, .16, -V[:, 1])
-        z = .0155 * np.cos(V[:, 0] / wide * 4 * np.pi) * (1 - ss(0, .2, -V[:, 1]))      # two pleats, as long over as the cloth is wide
-        return np.stack([top[0] + V[:, 0] * k, top[1] + V[:, 1], top[2] - .085 * ss(0, .12, -V[:, 1]) + z], 1)
+        k = V[:, 0] / wide * folds; zig = np.abs(((k + folds) % 2) - 1); o = ss(.05, long, -V[:, 1])
+        return np.stack([top[0] + V[:, 0] * (.40 + .16 * o), top[1] + V[:, 1], top[2] - .085 * ss(0, .12, -V[:, 1]) - (zig - .5) * (.036 - .006 * o)], 1)
     return Garment(out, [], h, place, flip=('E',))

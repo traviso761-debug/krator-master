@@ -7,10 +7,10 @@ render_mode cull_back;
 
 uniform sampler2D hide : filter_linear_mipmap_anisotropic, repeat_enable;      // slope, light and dark, roughness
 uniform float hide_m = 0.16;
-uniform vec3 upper : source_color = vec3(0.36, 0.215, 0.125);
-uniform vec3 strap : source_color = vec3(0.25, 0.145, 0.085);
-uniform vec3 sole : source_color = vec3(0.17, 0.115, 0.08);
-uniform vec3 worn : source_color = vec3(0.60, 0.43, 0.29);
+uniform vec3 upper : source_color = vec3(0.47, 0.315, 0.205);
+uniform vec3 strap : source_color = vec3(0.41, 0.265, 0.170);
+uniform vec3 sole : source_color = vec3(0.25, 0.185, 0.135);
+uniform vec3 worn : source_color = vec3(0.64, 0.48, 0.34);
 uniform vec3 dust : source_color = vec3(0.56, 0.48, 0.36);
 uniform float dusty = 0.6;
 uniform bool belt = false;
@@ -26,7 +26,7 @@ vec4 tri(sampler2D t, vec3 p, vec3 n, float m) {
 
 void fragment() {
 	vec3 n0 = normalize(NORMAL), rn = normalize(v_rn), px = dFdx(VERTEX), py = dFdy(VERTEX), p = v_rest; float mpp = length(VERTEX) * 2.0 / (PROJECTION_MATRIX[1][1] * VIEWPORT_SIZE.y);
-	int part = int(v_a.x + 0.5); bool metal = belt && part == 1; float open = clamp(v_a.w, 0.05, 1.0), cav = v_a.y;
+	int part = int(v_a.x + 0.5); bool metal = belt && part == 1; float open = clamp(v_a.w, 0.16, 1.0), cav = v_a.y;
 	vec4 g = tri(hide, p, rn, hide_m), g2 = tri(hide, p + 0.37, rn, hide_m * 0.37);
 	float big = cl_noise3(p * 26.0) * 0.6 + cl_noise3(p * 70.0) * 0.4, scuff = smoothstep(0.58, 0.80, cl_noise3(p * vec3(120.0, 40.0, 120.0)) * 0.6 + cl_noise3(p * 330.0) * 0.4);
 	vec3 c = belt ? (part == 2 ? upper : strap) : (part == 1 ? strap : (part == 2 ? sole : upper)); float edge = clamp((cav - 0.5) * 2.2, 0.0, 1.0), pit = clamp((0.5 - cav) * 2.2, 0.0, 1.0);
@@ -38,7 +38,7 @@ void fragment() {
 	vec3 n = cl_bend(n0, px, py, clamp(vec2(dFdx(h), dFdy(h)) * smoothstep(0.0030, 0.0006, mpp), -mpp, mpp));
 	vec3 wn = normalize((INV_VIEW_MATRIX * vec4(n, 0.0)).xyz);
 	float low = smoothstep(0.42, 0.02, p.y) * dusty * (belt ? 0.0 : 1.0); float du = clamp(low * (0.30 + 1.0 * big) + 0.5 * low * pit + 0.35 * dusty * smoothstep(0.5, 1.0, rn.y) * low * 2.0, 0.0, 0.85); c = mix(c, dust * (0.75 + 0.35 * big), du * 0.8); r = mix(r, 0.92, du);
-	ALBEDO = c; ROUGHNESS = r; METALLIC = metal ? 0.9 : 0.0; SPECULAR = 0.42 * open * (1.0 - 0.7 * du); NORMAL = n; v_mat = vec4(r, open, metal ? 1.0 : 0.0, du); v_w = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	ALBEDO = c; ROUGHNESS = r; METALLIC = metal ? 0.9 : 0.0; SPECULAR = 0.24 * open * (1.0 - 0.7 * du); NORMAL = n; v_mat = vec4(r, open, metal ? 1.0 : 0.0, du);
 #if CL_LAND
 	IRRADIANCE = vec4(cl_shade(wn, open, c), 1.0); FOG = hl_haze(v_w, CAMERA_POSITION_WORLD);
 #else

@@ -172,7 +172,7 @@ def run(st, worn, F, log=240, sub=14, cinch=None):
             p0 = pins(M)
         X1, N1, p1 = body(f + 1); early = f < GROW + 8; pre = f < GROW + DOWN + SETTLE; c.let = 0. if pre else 1.42; c.deep = .03 if early else .10
         k = c.frame(X0, X1, N0, N1, dt=F[f + 1][3], sub=12 if early else sub, g=(0, -9.81 * float(Pt.ss(GROW + 3, GROW + 16, f)), 0), damp=40. if early else 3. if pre else .7,
-                    wind=F[f + 1][4], retree=f % 6 == 0 or early, vsmooth=.05 if pre else .03, pin=None if p0 is None else (c.pin, p0, p1))
+                    wind=F[f + 1][4], retree=True, vsmooth=.05 if pre else .03, pin=None if p0 is None else (c.pin, p0, p1))
         if cinch and f == GROW + 2:
             worn.waist = cinch(c)
         X0, N0, p0 = X1, N1, p1
@@ -210,11 +210,26 @@ def izani(st, h=1.):
     trunk = on('Hips', 'Spine', 'Spine1', 'Spine2', 'LeftShoulder', 'RightShoulder', 'LeftArm', 'RightArm', 'LeftForeArm', 'RightForeArm') & (y < 1.47)
     w = wear('focale', Pt.focale(h=.0112 * h), trunk, density=.17, bend=9e-6, thick=.005, self_thick=.0085 * h, friction=.45)
 
+    u, k = w.c.uvn[:, 0], Pt.rolls(w.c.uvn[:, 0], w.c.uvn[:, 1])[1]; r_ = np.random.RandomState(3); n_ = len(Pt.FOLDS)
+
+    def thread(A, B, at, skew, long):
+        near = lambda S_, x_: S_[np.argmin(np.abs(u[S_] - x_))]
+        w.c.tack(np.array([near(A, x_) for x_ in at]), np.array([near(B, x_ + s_) for x_, s_ in zip(at, skew)]), long)
+    crest = [np.flatnonzero(np.abs(k - i) < .16) for i in range(n_)]                                     # tacked fold to fold, a little askew, so it stays in rolls and they twist
+    for i in range(n_ - 2):
+        d = np.linalg.norm(Pt.FOLDS[i + 2] - Pt.FOLDS[i]); at = np.arange(.03, .87, .062) + r_.uniform(-.012, .012, 14)[:len(np.arange(.03, .87, .062))]
+        thread(crest[i], crest[i + 2], at, r_.uniform(-.03, .05, len(at)), d * 1.15 + .004)
+
     def nape(x, B, lay):                                                     # pinned to the tunic behind the neck, or every stride works it up his jaw
         from scipy.spatial import cKDTree
         return (cKDTree(B).query(x)[0] < .012) & (x[:, 2] < x[:, 2].min() + .115)
     w.anchor = nape
     w = wear('lacinia', Pt.lacinia(h=.0112 * h), trunk, under=1, density=.17, bend=9e-6, thick=.005, self_thick=.0085 * h, friction=.3)
+    k = w.c.uvn[:, 0] / .26 * 6; y_ = -w.c.uvn[:, 1]
+    for i in range(-3, 2):                                                   # its folds tacked too, closer at the top than at the hem
+        A, B = np.flatnonzero(np.abs(k - i) < .16), np.flatnonzero(np.abs(k - i - 2) < .16); at = np.arange(.05, .56, .075); near = lambda S_, x_: S_[np.argmin(np.abs(y_[S_] - x_))]
+        for x_ in at:
+            w.c.tack(near(A, x_)[None], near(B, x_ + .02 * (i % 2))[None], .022 + .040 * float(Pt.ss(.05, .55, x_)))
     w.c.pin = w.g.verts(('E', 'top')); X0 = w.g.X[w.c.pin].copy(); i = b.ix['Spine2']
     w.bridge = (24, .004)
     w.pins = lambda M: X0 @ M[i, :3, :3].T + M[i, :3, 3]                      # sewn to the scarf, which rides the upper chest

@@ -1,15 +1,15 @@
 // The hero's clothes. A garment's shape is an average and a few dozen simulated shapes (tools/hero_cloth/bake.py), mixed here
-// by hero_char.gd's amounts and carried by its own six bones a point; so are its normals, the light its folds let in and how
-// the weave is squeezed, which draws the wrinkles finer than the mesh.
+// by hero_char.gd's amounts and carried by its own six bones a point; so are its two tangents (the normal is taken across them),
+// the light its folds let in and how the weave is squeezed, which draws the wrinkles finer than the mesh.
 shader_type spatial;
 render_mode cull_disabled;
 
 #include "res://shaders/hero/char_light.gdshaderinc"
 
-uniform highp sampler2DArray shapes : filter_nearest, repeat_disable;   // a layer a shape (0: the average); three blocks: place and openness, normal, squeeze
+uniform highp sampler2DArray shapes : filter_nearest, repeat_disable;   // a layer a shape (0: the average); three blocks: place and openness, one tangent and the other, each with half the squeeze
 uniform highp sampler2D skins : filter_nearest, repeat_disable;         // bones and weights
 uniform vec4 rows[66];                                                  // three rows a bone, rest to posed
-uniform float amt[48];
+uniform float amt[96];
 uniform int count = 0;
 uniform int wide = 128;
 uniform int high = 1;
@@ -35,7 +35,7 @@ uniform float debug_view = 0.0;
 
 varying vec4 v_trim;                     // metres to the garment's own edges: hem, cuff, neck (for the trousers outer seam, hem, waist)
 varying vec3 v_along;                    // metres along them
-varying vec3 v_sq;
+varying vec2 v_sq;                       // how hard the weave is squeezed, along twice the angle it is squeezed at
 varying float v_open;
 varying float v_y;                       // height at rest
 varying vec3 v_w;
@@ -44,17 +44,17 @@ varying vec4 v_mat;                      // for light(): roughness, thickness le
 
 void vertex() {
 	int id = int(UV2.x + 0.5); ivec2 at = ivec2(id % wide, id / wide);
-	vec3 p = VERTEX; vec3 n = vec3(0.0, 1.0, 0.0); vec3 q = vec3(0.0); float open = 1.0;
+	vec3 p = VERTEX; vec4 t1 = vec4(1.0, 0.0, 0.0, 0.0), t2 = vec4(0.0, 0.0, -1.0, 0.0); float open = 1.0;
 	v_y = VERTEX.y;
 	if (IN_SHADOW_PASS) {
 		for (int k = 0; k < count; k++) { p += texelFetch(shapes, ivec3(at, k + 1), 0).xyz * amt[k]; }
 	} else {
-		n = texelFetch(shapes, ivec3(at + ivec2(0, high), 0), 0).xyz; q = texelFetch(shapes, ivec3(at + ivec2(0, 2 * high), 0), 0).xyz; open = texelFetch(shapes, ivec3(at, 0), 0).w;
+		t1 = texelFetch(shapes, ivec3(at + ivec2(0, high), 0), 0); t2 = texelFetch(shapes, ivec3(at + ivec2(0, 2 * high), 0), 0); open = texelFetch(shapes, ivec3(at, 0), 0).w;
 		for (int k = 0; k < count; k++) {
 			float a = amt[k]; vec4 b = texelFetch(shapes, ivec3(at, k + 1), 0);
 			p += b.xyz * a; open += b.w * a;
-			n += texelFetch(shapes, ivec3(at + ivec2(0, high), k + 1), 0).xyz * a;
-			q += texelFetch(shapes, ivec3(at + ivec2(0, 2 * high), k + 1), 0).xyz * a;
+			t1 += texelFetch(shapes, ivec3(at + ivec2(0, high), k + 1), 0) * a;
+			t2 += texelFetch(shapes, ivec3(at + ivec2(0, 2 * high), k + 1), 0) * a;
 		}
 	}
 	vec4 j = texelFetch(skins, at, 0), a = texelFetch(skins, at + ivec2(0, high), 0), b = texelFetch(skins, at + ivec2(0, 2 * high), 0);
@@ -62,8 +62,8 @@ void vertex() {
 	vec4 r0 = vec4(0.0), r1 = vec4(0.0), r2 = vec4(0.0);
 	for (int k = 0; k < 6; k++) { int i = J[k] * 3; r0 += rows[i] * W[k]; r1 += rows[i + 1] * W[k]; r2 += rows[i + 2] * W[k]; }
 	VERTEX = vec3(dot(r0, vec4(p, 1.0)), dot(r1, vec4(p, 1.0)), dot(r2, vec4(p, 1.0)));
-	NORMAL = normalize(vec3(dot(r0.xyz, n), dot(r1.xyz, n), dot(r2.xyz, n)));
-	v_sq = q; v_open = open; v_trim = vec4(CUSTOM0.x, CUSTOM0.z, CUSTOM1.x, UV2.y); v_along = vec3(CUSTOM0.y, CUSTOM0.w, CUSTOM1.y);
+	NORMAL = normalize(cross(vec3(dot(r0.xyz, t1.xyz), dot(r1.xyz, t1.xyz), dot(r2.xyz, t1.xyz)), vec3(dot(r0.xyz, t2.xyz), dot(r1.xyz, t2.xyz), dot(r2.xyz, t2.xyz))) + vec3(0.0, 1e-9, 0.0));
+	v_sq = vec2(t1.w, t2.w); v_open = open; v_trim = vec4(CUSTOM0.x, CUSTOM0.z, CUSTOM1.x, UV2.y); v_along = vec3(CUSTOM0.y, CUSTOM0.w, CUSTOM1.y);
 	v_w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
 
@@ -93,9 +93,8 @@ void fragment() {
 	float mpv = length(VERTEX) * 2.0 / (PROJECTION_MATRIX[1][1] * VIEWPORT_SIZE.y);
 	vec2 dh = vec2(0.0); float h = 0.0;                      // slope along the screen's steps; height of the small sewn things
 	// ---- wrinkles
-	float mid = 0.5 * (v_sq.x + v_sq.z), dif = sqrt(0.25 * (v_sq.x - v_sq.z) * (v_sq.x - v_sq.z) + v_sq.y * v_sq.y + 1e-8);
-	float ang = 0.5 * atan(2.0 * v_sq.y, v_sq.x - v_sq.z + 1e-6); vec2 dir = vec2(-sin(ang), cos(ang));
-	float sq = smoothstep(0.015, 0.20, dif - mid);
+	float ang = 0.5 * atan(v_sq.y, v_sq.x + 1e-6); vec2 dir = vec2(-sin(ang), cos(ang));
+	float sq = smoothstep(0.17, 0.55, length(v_sq));
 	vec3 a1 = wrinkles(UV, dir, wave, 0.0), a2 = wrinkles(UV, dir, wave * 0.47, 1.0);
 	float k1 = wave_k * wave / TAU * 1.6 * sq * smoothstep(0.7, 0.2, mpp / wave), k2 = wave_k * 0.6 * wave * 0.47 / TAU * 1.6 * sq * smoothstep(0.7, 0.2, mpp / (wave * 0.47));
 	vec2 sl = a1.yz * k1 + a2.yz * k2; float hollow = 1.0 - sq * (0.20 * (1.0 - a1.x) + 0.12 * (1.0 - a2.x));
@@ -105,7 +104,7 @@ void fragment() {
 	dh += vec2(dot(sl, ux), dot(sl, uy));
 	// ---- colour: dyed in the wool, so no two yarns quite match; bleached where the sun lies on it
 	float mott = hl_fbm(UV * 7.0 + UV2.y * 5.0, 3), fine = hl_vnoise(UV * vec2(900.0, 260.0)) * 0.5 + hl_vnoise(UV * vec2(260.0, 900.0) + 31.0) * 0.5;
-	float up = smoothstep(1.05, 1.52, v_y); vec3 c = mix(dye, faded, clamp(0.10 + 0.55 * up * (0.5 + mott) + 0.45 * (mott - 0.5) + 0.9 * (a1.x - 0.35) * sq * 0.35, 0.0, 1.0));
+	float up = smoothstep(1.05, 1.52, v_y); vec3 c = mix(dye, faded, clamp(0.10 + 0.55 * up * (0.5 + mott) + 0.45 * (mott - 0.5) + 0.10 * (a1.x - 0.35) * sq, 0.0, 1.0));
 	float near = smoothstep(0.0016, 0.0003, mpp); c *= mix(1.0, 0.72 + 0.56 * fine, 0.55 * near); c *= mix(0.94, clamp(thread, 0.3, 1.7), 0.75);
 	float r = 0.62 + 0.38 * w.w, fuzz = 1.0, orn = 0.0;
 	float edge = 9.0;
@@ -117,8 +116,7 @@ void fragment() {
 		float hb = (hem - 0.040) / 0.0165; if (abs(hb) < 1.0) { b = vec2(hb * 0.5 + 0.5, v_along.x / 0.0528); in_ = 1.0; }
 		float cb = (cuff - 0.032) / 0.0150; if (abs(cb) < 1.0) { b = vec2(cb * 0.5 + 0.5, v_along.y / 0.048); in_ = 1.0; }
 		float nb = (neck - 0.0125) / 0.0085; if (abs(nb) < 1.0) { b = vec2(nb * 0.5 + 0.5, v_along.z / 0.0272); in_ = 1.0; }
-		vec4 t = textureGrad(band, b, vec2(0.0), vec2(0.0));
-		vec2 e = fwidth(UV); float lod = log2(max(max(e.x, e.y) / 0.000069, 1.0)); t = textureLod(band, b, min(lod, 6.0));
+		vec2 e = fwidth(UV); vec4 t = textureLod(band, b, min(log2(max(max(e.x, e.y) / 0.000069, 1.0)), 6.0));
 		vec2 ro = (vec2(au, UV.y) - vec2(0.262, 0.690)) / 0.062; float ri = step(length(ro), 1.0) * (1.0 - in_);
 		vec4 rt = textureLod(round_, vec2(ro.x, -ro.y) * 0.5 + 0.5, min(log2(max(max(e.x, e.y) / 0.000242, 1.0)), 6.0));
 		orn = max(in_, ri * rt.a); vec3 oc = mix(rt.rgb, t.rgb, in_);
@@ -146,10 +144,10 @@ void fragment() {
 	float low = smoothstep(0.95, 0.30, v_y) * dusty; float du = clamp(low * (0.35 + 1.1 * hl_fbm(UV * 16.0 + 3.0, 3)) * (0.7 + 0.6 * thread * 0.5), 0.0, 0.8); c = mix(c, dust * (0.7 + 0.3 * thread * 0.5), du * 0.55);
 	vec3 wn = normalize((INV_VIEW_MATRIX * vec4(n, 0.0)).xyz);
 	float open = clamp(v_open, 0.03, 1.0) * hollow; if (!FRONT_FACING) { open *= 0.45; }
+	LIGHT_VERTEX = VERTEX + n0 * 0.004;
 	ALBEDO = c; ROUGHNESS = r; SPECULAR = 0.18 * open; NORMAL = n; v_n = n0;
 	float nv0 = clamp(dot(n0, VIEW), 0.0, 1.0); float line = cl_outline(nv0, mpv);
 	v_mat = vec4(r, open, exp(-pow(line / 0.0034, 2.0)) * (1.0 - 0.5 * orn), du);
-	v_w = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
 #if CL_LAND
 	IRRADIANCE = vec4(cl_shade(wn, open, c), 1.0);
 	FOG = hl_haze(v_w, CAMERA_POSITION_WORLD);

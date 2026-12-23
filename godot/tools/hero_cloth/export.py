@@ -78,6 +78,13 @@ def main(body, anims, gaits, kit, hair, bake, out, tex):
         while to[j] < 0 and b.parent[j] >= 0:
             j = b.parent[j]
         to[i] = max(0, to[j])
+    to22 = to.copy()                                                        # cloth knows the main bones only: a finger's share goes to its hand
+    for i in range(len(b.joints)):
+        j = i
+        while b.joints[j] not in MAIN and b.parent[j] >= 0:
+            j = b.parent[j]
+        to22[i] = max(0, to[j])
+    assert to22.max() < len(MAIN)
     par = [int(to[b.parent[i]]) if b.parent[i] >= 0 and a else -1 for a, i in enumerate(keep)]
     head['bones'] = [b.joints[i] for i in keep]; head['parent'] = par; WM = b.world()
     O.put('rest', np.array([WM[i][:3, :4] for i in keep], 'f4')); O.put('rest_q', b.q0[keep].astype('f4')); O.put('rest_t', b.t0[keep].astype('f4'))
@@ -93,7 +100,7 @@ def main(body, anims, gaits, kit, hair, bake, out, tex):
         O.put('gait.%s.q' % g, q); O.put('gait.%s.r' % g, r); head['gaits'][g] = {'T': T, 'len': L, 'n': len(q)}
         if g != 'idle':
             O.put('gait.%s.c' % g, np.asarray(G[g + '_c'], 'f4'))
-    # ---- skin: what shows between the clothes
+    # ---- skin: what shows between the clothes (the map's mean is taken on the forehead and cheeks: its eyelids, nose and mouth are drawn red)
     N_all = H.tri_normals(st.P, st.T)[st.inv]; P = b.P.astype('f8'); nb = len(st.inv); dom = np.array(b.joints)[st.dom[st.inv]]; y = P[:nb, 1]; red, pale = blood(P[:nb], N_all); ao = Z['body_ao'][st.inv]
     elbow, wrist = WM[b.ix['LeftForeArm']][:3, 3], WM[b.ix['LeftHand']][:3, 3]; q = P[:nb].copy(); q[:, 0] = np.abs(q[:, 0]); along = ((q - elbow) @ (wrist - elbow)) / ((wrist - elbow) @ (wrist - elbow))
     vis = np.isin(dom, ['Head', 'Neck']) | (np.isin(dom, ['Spine2', 'LeftShoulder', 'RightShoulder']) & (y > 1.40) & (np.abs(P[:nb, 0]) < .115)) | np.array(['Hand' in d for d in dom]) | (np.isin(dom, ['LeftForeArm', 'RightForeArm']) & (along > .66))
@@ -107,7 +114,7 @@ def main(body, anims, gaits, kit, hair, bake, out, tex):
     F, A = compact(F, P[:nb], N_all, uv, np.stack([ao, sc, bd, np.clip(lobe + .8 * nose, 0, 1)], 1), np.stack([red, pale, kind, np.zeros(nb)], 1), b.J[:nb], b.W[:nb]); V, N, uv, C, C1, J, W = A
     fine = np.isin(np.array(b.joints)[J[np.arange(len(V)), W.argmax(1)]], ['Head', 'Neck']) | (V[:, 1] < 1.2); J, W = bones(J, W)
     V, N, F, (uv, C, C1), J, W = finer(V.astype('f8'), N, F, [uv, C, C1], J, W); O.mesh('skin', V, F, N, J, W, uv=uv, c0=C, c1=C1); print('skin', len(V), len(F))
-    im = Hr_lin(np.asarray(Image.open(os.path.join(tex, 'face.webp')).convert('RGB'), 'f8') / 255); o = (V[:, 1] > 1.6) & (V[:, 2] > .08) & (C[:, 1] < .1) & (C[:, 2] < .1) & (C1[:, 2] < .1); q = (np.clip(uv[o], 0, .9999) * [im.shape[1], im.shape[0]]).astype(int); head['face_ref'] = np.median(im[q[:, 1], q[:, 0]], 0).round(4).tolist(); print('open face on the map', head['face_ref'])
+    im = Hr_lin(np.asarray(Image.open(os.path.join(tex, 'face.webp')).convert('RGB'), 'f8') / 255); o = (((V[:, 1] > 1.695) & (V[:, 2] > .085) & (C[:, 1] < .1)) | ((np.abs(np.abs(V[:, 0]) - .045) < .012) & (np.abs(V[:, 1] - 1.625) < .012) & (V[:, 2] > .06) & (C[:, 2] < .1))) & (uv[:, 0] > .70) & (uv[:, 0] < .90) & (uv[:, 1] > .40) & (uv[:, 1] < .64); q = (np.clip(uv[o], 0, .9999) * [im.shape[1], im.shape[0]]).astype(int); head['face_ref'] = np.median(im[q[:, 1], q[:, 0]], 0).round(4).tolist(); print('open face on the map', head['face_ref'])
     # ---- eyes: a globe with a cornea standing out of it, in place of the pack's flat ones
     lp = [p for p in b.prims if p[0] == 'Human.low-poly'][0]; E = b.P[lp[1]:lp[1] + lp[2]].astype('f8'); eyes = []; head['eyes'] = []
     for s in (1, -1):
@@ -142,18 +149,18 @@ def main(body, anims, gaits, kit, hair, bake, out, tex):
     import dress as D
     head['cloth'] = {}; wide = 128; cut = {w.name: w.g for w in D.izani(st)}
     for name in ('braccae', 'tunica', 'focale', 'lacinia'):
-        mean = Z[name + '_mean']; nv = len(mean); B, Nk, C, L = Z[name + '_B'], Z[name + '_N'], Z[name + '_C'], Z[name + '_L']; k = len(B); rows = -(-nv // wide); tex = np.zeros((k + 1, rows * 3, wide, 4), 'f4')
+        mean = Z[name + '_mean']; nv = len(mean); B, G_, C, L = Z[name + '_B'], Z[name + '_G'], Z[name + '_C'], Z[name + '_L']; k = len(B); rows = -(-nv // wide); tex = np.zeros((k + 1, rows * 3, wide, 4), 'f4')
 
         def lay(l, block, a):
             t = np.zeros((rows * wide, 4), 'f4'); t[:nv, :a.shape[1]] = a; tex[l, block * rows:(block + 1) * rows] = t.reshape(rows, wide, 4)
         for l in range(k + 1):
-            lay(l, 0, np.c_[mean if l == 0 else B[l - 1], L[l]]); lay(l, 1, Nk[l]); lay(l, 2, C[l])
-        O.put(name + '.shapes', tex.astype('f2')); sk = np.zeros((rows * 3, wide, 4), 'f4'); JJ, WW = to[Z[name + '_J']], Z[name + '_W']; assert JJ.max() < len(MAIN), 'cloth on a finger'
+            lay(l, 0, np.c_[mean if l == 0 else B[l - 1], L[l]]); lay(l, 1, np.c_[G_[l, :, :3], C[l, :, 0]]); lay(l, 2, np.c_[G_[l, :, 3:], C[l, :, 1]])
+        O.put(name + '.shapes', tex.astype('f2')); sk = np.zeros((rows * 3, wide, 4), 'f4'); JJ, WW = to22[Z[name + '_J']], Z[name + '_W']
         for q, a in enumerate((JJ[:, :4], np.c_[JJ[:, 4:6], WW[:, :2]], WW[:, 2:6])):
             t = np.zeros((rows * wide, 4), 'f4'); t[:nv] = a; sk[q * rows:(q + 1) * rows] = t.reshape(rows, wide, 4)
         O.put(name + '.skin', sk); F = Z[name + '_F']; v = Z[name + '_v']
         if name == 'braccae':                                              # inside the boot, and well up under the tunic, there is nothing to see
-            F = F[(v[F][:, :, 1] > .272).any(1) & (v[F][:, :, 1] < .90).any(1)]
+            F = F[(v[F][:, :, 1] > .298).all(1) & (v[F][:, :, 1] < .90).any(1)]
         O.put(name + '.i', F[:, [0, 2, 1]].astype('i4')); O.put(name + '.v', mean.astype('f4')); O.put(name + '.uv', Z[name + '_uv'].astype('f4')); O.put(name + '.pid', Z[name + '_pid'].astype('i4')); O.put(name + '.trim', trims(cut[name], name).astype('f4'))
         for a in ('wind', 'lo', 'hi'):
             O.put('%s.%s' % (name, a), Z['%s_%s' % (name, a)])

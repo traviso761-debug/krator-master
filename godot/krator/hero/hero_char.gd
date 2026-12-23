@@ -20,13 +20,16 @@ const LEATHER := preload("res://shaders/hero/hero_leather.gdshader")
 
 # what each garment is made of (colours sRGB)
 const STUFF := {
-	"braccae": {"kind": 1, "weave": "wool", "weave_m": 0.22, "weave_k": 0.55, "dye": Color("4b5560"), "faded": Color("76808a"), "sheen": Vector3(0.010, 0.011, 0.013), "sheen_r": 0.40, "wrap": 0.09, "thin": 0.0, "wave": 0.030, "wave_k": 0.22, "dusty": 0.75},
-	"tunica": {"kind": 0, "weave": "wool", "weave_m": 0.20, "weave_k": 0.50, "dye": Color("35665a"), "faded": Color("6b9a8a"), "sheen": Vector3(0.015, 0.018, 0.016), "sheen_r": 0.42, "wrap": 0.12, "thin": 0.045, "thin_col": Vector3(0.75, 1.0, 0.55), "wave": 0.027, "wave_k": 0.20, "dusty": 0.45},
-	"focale": {"kind": 2, "weave": "felt", "weave_m": 0.16, "weave_k": 0.45, "dye": Color("c65f1f"), "faded": Color("e59a58"), "sheen": Vector3(0.026, 0.017, 0.010), "sheen_r": 0.45, "wrap": 0.16, "thin": 0.11, "thin_col": Vector3(1.0, 0.36, 0.08), "wave": 0.021, "wave_k": 0.24, "dusty": 0.0},
-	"lacinia": {"kind": 3, "weave": "felt", "weave_m": 0.16, "weave_k": 0.45, "dye": Color("c65f1f"), "faded": Color("e59a58"), "sheen": Vector3(0.026, 0.017, 0.010), "sheen_r": 0.45, "wrap": 0.16, "thin": 0.13, "thin_col": Vector3(1.0, 0.36, 0.08), "wave": 0.021, "wave_k": 0.20, "dusty": 0.0},
+	"braccae": {"kind": 1, "weave": "wool", "weave_m": 0.15, "weave_k": 0.45, "dye": Color("4f5964"), "faded": Color("7b858f"), "sheen": Vector3(0.010, 0.011, 0.013), "sheen_r": 0.40, "wrap": 0.09, "thin": 0.0, "wave": 0.042, "wave_k": 0.13, "dusty": 0.75},
+	"tunica": {"kind": 0, "weave": "wool", "weave_m": 0.14, "weave_k": 0.42, "dye": Color("44695f"), "faded": Color("7f9c90"), "sheen": Vector3(0.015, 0.018, 0.016), "sheen_r": 0.42, "wrap": 0.12, "thin": 0.045, "thin_col": Vector3(0.75, 1.0, 0.55), "wave": 0.040, "wave_k": 0.12, "dusty": 0.45},
+	"focale": {"kind": 2, "weave": "felt", "weave_m": 0.16, "weave_k": 0.45, "dye": Color("c65f1f"), "faded": Color("e59a58"), "sheen": Vector3(0.026, 0.017, 0.010), "sheen_r": 0.45, "wrap": 0.16, "thin": 0.11, "thin_col": Vector3(1.0, 0.36, 0.08), "wave": 0.028, "wave_k": 0.13, "dusty": 0.0},
+	"lacinia": {"kind": 3, "weave": "felt", "weave_m": 0.16, "weave_k": 0.45, "dye": Color("c65f1f"), "faded": Color("e59a58"), "sheen": Vector3(0.026, 0.017, 0.010), "sheen_r": 0.45, "wrap": 0.16, "thin": 0.13, "thin_col": Vector3(1.0, 0.36, 0.08), "wave": 0.028, "wave_k": 0.12, "dusty": 0.0},
 }
 # how readily each swings when wind or a change of pace pushes it: Hz, damping, how much
 const SWING := {"braccae": [3.4, 0.5, 0.7], "tunica": [2.3, 0.30, 1.0], "focale": [3.0, 0.5, 0.8], "lacinia": [1.7, 0.24, 1.0]}
+
+
+const SWAYED := 28                         # shapes the live swing reaches, largest first; the finer ones only follow the stride
 
 
 # one garment's amounts of its shapes: what the stride calls for, and on top of it a sway of its own
@@ -108,14 +111,11 @@ func _slope_at(x: float, z: float) -> Vector3:
 
 
 # ------------------------------------------------------------------------------------------------------------- building
-func _texture(n: String, srgb: bool) -> Texture2D:
+func _texture(n: String) -> Texture2D:
 	if not _tex.has(n):
 		var im := Image.new()
 		im.load_webp_from_buffer(FileAccess.get_file_as_bytes(DIR + "tex/%s.webp" % n))
-		if srgb:
-			im.generate_mipmaps()
-		else:
-			im.generate_mipmaps()
+		im.generate_mipmaps()
 		_tex[n] = ImageTexture.create_from_image(im)
 	return _tex[n]
 
@@ -201,8 +201,8 @@ func _put(n: String, m: ArrayMesh, mat: ShaderMaterial, skin: Skin) -> MeshInsta
 
 func _make_skin(p: RefCounted, skin: Skin, land: bool) -> void:
 	_skin = _material(SKIN, land)
-	_skin.set_shader_parameter("face", _texture("face", true))
-	_skin.set_shader_parameter("pores", _texture("pores", false))
+	_skin.set_shader_parameter("face", _texture("face"))
+	_skin.set_shader_parameter("pores", _texture("pores"))
 	var r: Array = p.head.get("face_ref", [0.8, 0.72, 0.68])
 	_skin.set_shader_parameter("face_ref", Vector3(r[0], r[1], r[2]))
 	_skin.set_shader_parameter("tint", Color("bf9068"))
@@ -239,9 +239,12 @@ func _make_hair(p: RefCounted, skin: Skin, land: bool) -> void:
 			m.set_shader_parameter("shadowed", 0.5)
 			m.set_shader_parameter("gleam", 0.6)
 			m.set_shader_parameter("least", 0.42)
+			m.set_shader_parameter("under", Color("7d5a40") if n != "lash" else Color("3a281c"))
 		else:
-			m.set_shader_parameter("root_c", Color("1d1510"))
-			m.set_shader_parameter("tip_c", Color("4a3322"))
+			m.set_shader_parameter("root_c", Color("2b2018"))
+			m.set_shader_parameter("tip_c", Color("5d4330"))
+			m.set_shader_parameter("under", Color("34271c"))
+			m.set_shader_parameter("least", 0.75)
 		# farther off, fewer strands: they are shuffled, so the first part of them is an even thinning
 		var idx: PackedInt32Array = p.ints(n + ".i")
 		var lods := {}
@@ -256,7 +259,7 @@ func _make_hair(p: RefCounted, skin: Skin, land: bool) -> void:
 func _make_leather(p: RefCounted, skin: Skin, land: bool) -> void:
 	for n in ["bootLeft", "bootRight", "belt"]:
 		var m := _material(LEATHER, land)
-		m.set_shader_parameter("hide", _texture("hide", false))
+		m.set_shader_parameter("hide", _texture("hide"))
 		m.set_shader_parameter("belt", n == "belt")
 		_put(n, _mesh(p, n, true), m, skin)
 
@@ -280,10 +283,10 @@ func _make_cloth(p: RefCounted, n: String, land: bool) -> void:
 	m.set_shader_parameter("wide", wide)
 	m.set_shader_parameter("high", rows)
 	for s: String in STUFF[n]:
-		m.set_shader_parameter(s, _texture(STUFF[n][s], false) if s == "weave" else STUFF[n][s])
+		m.set_shader_parameter(s, _texture(STUFF[n][s]) if s == "weave" else STUFF[n][s])
 	if n == "tunica":
-		m.set_shader_parameter("band", _texture("band", true))
-		m.set_shader_parameter("round_", _texture("round", true))
+		m.set_shader_parameter("band", _texture("band"))
+		m.set_shader_parameter("round_", _texture("round"))
 	var a := []
 	a.resize(Mesh.ARRAY_MAX)
 	var v: PackedVector3Array = p.vec3s(n + ".v")
@@ -320,8 +323,6 @@ func _make_cloth(p: RefCounted, n: String, land: bool) -> void:
 	g.wind = p.floats(n + ".wind")
 	g.lo = p.floats(n + ".lo")
 	g.hi = p.floats(n + ".hi")
-	for x in [g.amt, g.off, g.vel]:
-		x.resize(k)
 	g.off.resize(k)
 	g.vel.resize(k)
 	g.amt.resize(k)
@@ -387,7 +388,7 @@ func _cloth(dt: float, velocity: Vector3) -> void:
 				var i := int(x) % nf
 				var u := x - floorf(x)
 				a += float(m[1]) * (t[i * g.k + k] * (1.0 - u) + t[((i + 1) % nf) * g.k + k] * u)
-			if sway:
+			if sway and k < SWAYED:
 				var goal := 0.0
 				for c in 4:
 					goal += g.wind[c * g.k + k] * f[c]

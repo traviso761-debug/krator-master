@@ -42,16 +42,16 @@ vec4 tri(sampler2D t, vec3 p, vec3 n, float m) {
 void fragment() {
 	vec3 n0 = normalize(NORMAL), px = dFdx(VERTEX), py = dFdy(VERTEX), rn = normalize(v_rn); vec3 p = v_rest;
 	float mpp = length(VERTEX) * 2.0 / (PROJECTION_MATRIX[1][1] * VIEWPORT_SIZE.y);
-	float lips = smoothstep(0.35, 0.65, v_b.z) * step(v_b.z, 1.5), nail = step(1.5, v_b.z), scalp = v_a.y, jaw = v_a.z, lobe = v_a.w;
+	float lips = smoothstep(0.10, 0.95, v_b.z) * step(v_b.z, 1.5), nail = step(1.5, v_b.z), scalp = v_a.y, jaw = v_a.z, lobe = v_a.w;
 	vec3 map = texture(face, UV).rgb / face_ref; vec3 c = tint * mix(vec3(1.0), clamp(map, 0.25, 1.7), mix(0.75, 0.45, lips));
 	// blood near the surface, thin pale skin over bone, a sunburnt nose, a little unevenness everywhere
 	float blot = cl_noise3(p * 34.0) * 0.6 + cl_noise3(p * 90.0) * 0.4;
 	c *= mix(vec3(1.0), vec3(1.10, 0.74, 0.66), clamp(v_b.x * 0.75 + (blot - 0.5) * 0.35, 0.0, 1.0)); c = mix(c, c * vec3(1.05, 1.07, 1.02), v_b.y * 0.5);
-	c *= 0.90 + 0.20 * blot; float spots = smoothstep(0.80, 0.90, cl_noise3(p * 520.0)) * smoothstep(0.45, 0.75, cl_noise3(p * 60.0 + 9.0)); c *= 1.0 - 0.18 * spots * smoothstep(0.001, 0.0003, mpp);
-	c = mix(c, tint * vec3(0.92, 0.55, 0.50), lips * 0.75); c = mix(c, tint * vec3(1.12, 0.92, 0.88), nail * 0.8);
+	c *= 0.90 + 0.20 * blot; float spots = smoothstep(0.80, 0.90, cl_noise3(p * 520.0)) * smoothstep(0.45, 0.75, cl_noise3(p * 60.0 + 9.0)); c *= 1.0 - 0.07 * spots * smoothstep(0.001, 0.0003, mpp);
+	c = mix(c, tint * vec3(0.80, 0.62, 0.64), lips * 0.6); c = mix(c, tint * vec3(1.12, 0.92, 0.88), nail * 0.8);
 	// what grows out of it: the scalp's roots, a jaw shaved some days ago
 	float root = smoothstep(0.55, 0.30, cl_noise3(p * vec3(1500.0, 1100.0, 1500.0))); root = mix(0.40, root, smoothstep(0.0008, 0.0002, mpp));
-	c = mix(c, hair * 1.4, clamp(scalp * 0.62 + scalp * root * 0.3, 0.0, 0.9)); c = mix(c, mix(c, hair * 1.8, 0.60), clamp(jaw * (0.42 + 0.45 * root), 0.0, 1.0));
+	c = mix(c, hair, clamp(scalp * 0.80 + scalp * root * 0.2, 0.0, 0.96)); c = mix(c, mix(c, hair * 1.8, 0.60), clamp(jaw * (0.42 + 0.45 * root), 0.0, 1.0));
 	// pores and the lines between them, stretched into creases on the lips
 	vec4 g = tri(pores, p, rn, 0.034), g2 = tri(pores, p + 0.31, rn, 0.0135); float k = pore_k * smoothstep(0.0009, 0.0002, mpp) * (1.0 - 0.7 * nail) * (1.0 - 0.6 * scalp);
 	float h = (g.z - 0.72) * 0.00042 + (g2.z - 0.72) * 0.00016; h += lips * 0.00022 * sin(p.x * 3800.0 + 2.0 * cl_noise3(p * 300.0));
@@ -60,9 +60,9 @@ void fragment() {
 	float oil = clamp(wet + 0.35 * v_b.x * (1.0 - jaw) + 0.2 * smoothstep(0.02, 0.0, abs(p.x)) * smoothstep(1.60, 1.70, p.y), 0.0, 1.0);
 	float r = mix(0.60, 0.44, oil) + 0.10 * (0.72 - g.z); r = mix(r, 0.40, lips); r = mix(r, 0.30, nail); r = mix(r, 0.75, scalp);
 	vec3 wn = normalize((INV_VIEW_MATRIX * vec4(n, 0.0)).xyz), ws = normalize((INV_VIEW_MATRIX * vec4(n0, 0.0)).xyz);
-	float open = clamp(v_a.x, 0.04, 1.0) * (1.0 - 0.45 * scalp);
+	float open = clamp(v_a.x, 0.04, 1.0) * (1.0 - 0.65 * scalp);
+	LIGHT_VERTEX = VERTEX + n0 * 0.005;                 // lifted a little, or his own shadow cuts the light off where it should bleed round
 	ALBEDO = c; ROUGHNESS = r; SPECULAR = 0.32 * open; NORMAL = n; v_n = n0; v_mat = vec4(r, open, lobe, scalp);
-	v_w = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
 #if CL_LAND
 	vec3 warm = cl_shade(ws, open, c), cool = cl_shade(wn, open, c); IRRADIANCE = vec4(vec3(warm.r * 1.05, mix(warm.g, cool.g, 0.6), cool.b * 0.97), 1.0);      // red light in the shade is a mean over more of the sky
 	FOG = hl_haze(v_w, CAMERA_POSITION_WORLD);
@@ -79,7 +79,7 @@ void light() {
 	if (debug_view < 0.5) {
 		vec3 lc = LIGHT_COLOR * ATTENUATION, h = normalize(LIGHT + VIEW); float nv = max(dot(NORMAL, VIEW), 0.03), nl = dot(NORMAL, LIGHT), sl = dot(v_n, LIGHT), nh = clamp(dot(NORMAL, h), 0.0, 1.0), vh = clamp(dot(VIEW, h), 0.0, 1.0);
 		// how far round the edge of the light each colour bleeds, and which slope it sees: red the smooth one, blue every pore
-		vec3 w = vec3(0.20, 0.070, 0.035) * (1.0 + 1.2 * v_mat.z); vec3 s = vec3(sl, mix(sl, nl, 0.55), nl); vec3 x = clamp((s + w) / (1.0 + w), 0.0, 1.0);
+		vec3 w = vec3(0.15, 0.065, 0.035) * (1.0 + 1.2 * v_mat.z); vec3 s = vec3(sl, mix(sl, nl, 0.55), nl); vec3 x = clamp((s + w) / (1.0 + w), 0.0, 1.0);
 		vec3 d = x * x * (1.0 + 0.6 * w) / (0.35 + 0.65 * x); float through = pow(clamp(0.5 - 0.5 * dot(LIGHT, VIEW), 0.0, 1.0), 2.0) * v_mat.z * (0.5 + 0.5 * clamp(-sl + 0.4, 0.0, 1.0));
 		DIFFUSE_LIGHT += (d + vec3(1.5, 0.28, 0.10) * through) * lc / PI;
 		float r = v_mat.x, f = 0.028 + 0.972 * cl_f(vh); float q = clamp(nl, 0.0, 1.0);
