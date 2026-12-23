@@ -2972,6 +2972,35 @@ with a logarithmic depth buffer; the unit is a kilometre and the planet is drawn
   the spar, the night side, the moons) find what they follow when chosen, and put the sun over it. The camera stands
   south of what it looks at, so world up and the local up share a plane and the horizon is level.
 
+### `/petri`: Cultures, islands in petri dishes
+
+A wooden desk in a study with twelve petri dishes on it, and in each, where a bacterial culture would be, a tropical
+island at its own true scale: 1 mm of desk is 13.3 m, so a 90 mm dish is 1,200 m across inside and the palms are twenty
+metres tall. `src/petri/`, its own small renderer and turntable camera like Kyrene's; nothing from Krator's kits or
+textures (every texture is drawn on a canvas at load).
+
+- **The cultures** (`islands.js`): a polar heightfield per dish, coloured per vertex, with fine detail and the water's
+  caustics added in the ground's shader. The dishes: the high isle (wet east, dry lee, a village and canoes), the atoll
+  (reef ring, four motu, a pass), the mangrove isle round its bay, a sand cay, four dry islets, a jungle under a fogged
+  lid, an erupting volcano (ash cone, lava in the crater, a plume, a fresh flow steaming where it meets the sea, an
+  orange glow in the evening), limestone towers in a shallow lagoon, a granite isle of pink boulders, twin isles on a
+  tombolo, an island three days old (black, steaming, no reef, nothing growing), and the control (sea only, and a boat
+  going round). The water is one shader over a byte texture of the depth under it. Nine plant shapes drawn instanced
+  (coconut palm, pandanus, rainforest tree, emergent, thorn tree, shrub, mangrove, rock, boulder), darker underneath,
+  the palms and trees swaying.
+- **The desk and the light** (`desk.js`): varnished hardwood (grain, pores, wear and scratches on a canvas, which is also
+  its bump map), a drawer, each dish's glass with a torn tape label in wax pencil, the lids, the window with a garden
+  outside it, curtains and a radiator. The window's sun casts the scene's shadows (a 4096 map drawn once: nothing that
+  casts one moves); one prefiltered capture of the room gives the glass and the varnish their reflections.
+- **The study** (`room.js`): a bookcase with jars of specimens, a framed chart drawn from the islands themselves, a clock
+  that keeps the real time, a kilim, skirting, a potted palm on the sill. **The desk's clutter** (`props.js`): a
+  microscope, the open lab notebook (day 41, with a sketch of the eruption), a mug of coffee and its ring, a magnifying
+  glass, a rack of test tubes, a dropper, a spray bottle, a sticky note, the wax pencil, a stack of clean dishes.
+- **Views and controls** (`main.js`): drag orbits, right or Shift-drag pans, the wheel zooms from the whole study to a
+  beach; WASD pans, Q and E zoom. Click a dish or anything on or round the desk for a card. Evening turns the window
+  down and the lamp on. `#view=<name>` opens at a viewpoint, `#evening`, `#seed=<n>`, `#low` (pixel ratio 1, no
+  antialiasing, no shadows, simpler plants: about half the triangles, for a weak graphics card).
+
 ### `/paradise`: Paradise, the town under the mountain
 
 Fan work after the television series *Paradise* (2025): a town of 25,000 in a cavern under a Colorado mountain, whose
@@ -3743,6 +3772,7 @@ src/
   novacula/ main.js ship.js cage.js weapon.js targets.js escorts.js    the Novacula (fan work): the hull, ring and claws; the black hole bomb (the traced hole, the mirror cage, the physics integrated from one photon, the Penrose parcels); the shot and its diffraction; five targets and their vaporising; the escorts, shuttles and sun
   silo/     main.js kit.js levels.js plant.js digger.js outside.js life.js crowd.js silo.js   Silo 18 (fan work after Wool): the merging kit; the level kits, the stair, level 1 and the generator hall; the turbine plant; the mines and the digger; the plain, the city and the field of fifty; the diners and the stair's walkers; the crowd; the cut, the modes, the clock, the screen and the happenings
   hab/      main.js world.js               Kyrene: its own renderer, and a world in cylinder coordinates
+  petri/    main.js islands.js desk.js room.js props.js   Cultures: islands in petri dishes on a desk, its own renderer
   beachcity/ main.js landmarks.js details.js life.js events.js   Beach City: the temple, the beach house, the lighthouse, the park's cliff, the shops, Funland, the car wash, the old docks; the surf, the boardwalk and the gulls
   oldesthouse/ main.js mats.js kit.js executive.js research.js maintenance.js containment.js further.js   the Oldest House: the kit and its light bake, the surfaces, the sectors
   hyrule/   main.js paint.js flora.js alive.js kit.js biomes.js details.js landmarks.js castle.js villages.js peoples.js wayside.js wonders.js guardian.js divine.js dragons.js beasts.js life.js events.js   Hyrule: the ground's colours and the water; the castle, towers, shrines, stables, plateau, villages; the Divine Beasts, Ganon and Death Mountain's fire; Guardians, horses, hawks, the glider; what happens
