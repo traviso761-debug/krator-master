@@ -1322,6 +1322,8 @@ func _unhandled_input(ev: InputEvent) -> void:
 func _physics_process(dt: float) -> void:
 	if dev_notes != null and bool(dev_notes.get("is_open")):
 		return
+	if strongbow != null and walker != null:
+		strongbow.call("let_through", walker)     # in a house in the hillside: the hill is not there
 	super._physics_process(dt)
 
 
@@ -2393,6 +2395,8 @@ func _under_ground_ok(p: Vector3) -> bool:
 		if float(caves_of_ice_mount.call("distance_to", p)) < 450.0 and p.y > height_at(p.x, p.z) - 28.0:
 			return true
 	if twins_tubes_mount != null and bool(twins_tubes_mount.call("contains_point", p)):
+		return true
+	if strongbow != null and bool(strongbow.call("room_at", p)):
 		return true
 	if walk_mode and walker != null and walker.is_on_floor() and p.y > height_at(p.x, p.z) - 8.5:
 		return true

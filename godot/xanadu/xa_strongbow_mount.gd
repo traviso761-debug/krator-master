@@ -9,6 +9,9 @@ extends Node3D
 ##   - THE DESIGN under it: its own metres about its lip, scaled by design_k (the drawn face over the design's 900 m) at design_z.
 ##   - ITS PEOPLE'S SIZES (strongbow/sb_human.gd): fewer, full-height storeys; the houses at full size on their plots, those
 ##     that no longer fit left out; the doors on the way up opened to 2.6 m.
+##     The houses themselves are the page's own kit's, whole (strongbow/sb_homes.gd): the export holds the far copies only.
+##   - THE HOUSES IN THE HILL: each stands level with the slope running into its back; inside its plot the hill is not drawn, not
+##     grown on and not solid (the owner, 2026-12-23: as Kenshi does). region.set_house_mask, let_through, room_at.
 ##   - THE WORKING PIECES (strongbow/sb_refit.gd): the three lifts, the two halls, the caravan, the derelict line.
 ##   - THE GROUND: opened for the bay and cleared before the face, filled only under the podium (_lay_bay); the table, the apron
 ##     and the scarp to either side stay as they are drawn, and the design is fitted to them.
@@ -18,6 +21,7 @@ extends Node3D
 const SbSeat := preload("res://strongbow/sb_seat.gd")
 const SbHuman := preload("res://strongbow/sb_human.gd")
 const SbRefit := preload("res://strongbow/sb_refit.gd")
+const SbHomes := preload("res://strongbow/sb_homes.gd")
 const CASE := "res://data/world-oidong-highrift/places/sfgtxw10kr-arcology/world.json"
 const FACE_OUT := 26.0                # the design's foot line this far out: its face stands just before the drawn one
 const ROCK_TINT := Color(0.80, 0.80, 0.84)   # its basalt toward the drawn scarp's, over the ends' taper
@@ -29,6 +33,7 @@ var region: RefCounted = null
 var sb_lip_y: Variant = null          # the lip's height in this frame
 var arcology: Node3D = null            # the design (KratorWorld.build's root), seated
 var refit: Node3D = null               # the lifts, halls, caravan and line on it (sb_refit.gd)
+var homes: Node3D = null               # the houses, whole (sb_homes.gd); null without the kit's pack
 var houses: Array = []                 # the houses standing: plot, floor level (sb_human.gd, design metres)
 var design_k := 0.69
 var design_z := 0.0
@@ -46,6 +51,7 @@ var report := {"mounted": 0, "dropped": 0, "build_ms": 0}
 
 ## set the frame: the foot (scene frame), the way into the face, the foot's and the lip's drawn heights
 func place(rg: RefCounted, foot_xz: Vector2, into_dir: Vector2, foot_y: float, lip_y: float) -> void:
+	KratorMultikitCity._ensure_keep_ext()   # on the main thread, before a worker reads the houses' pack
 	region = rg
 	foot = foot_xz
 	into = into_dir.normalized()
@@ -250,8 +256,18 @@ func _lay_bay(rg: RefCounted) -> void:
 		"H": H, "W": W2, "x0": -FACE_FROM.x, "x1": FACE_FROM.y, "z0": -300.0, "z1": 300.0, "margin": 0.0, "id": "strongbow.bay"})
 
 
-## the open world's ground in the builder's frame
+## the open world's ground in the builder's frame: under the town the laid ground itself (its own 5 m grid, on any thread), past it
+## the ground read for the worker, or the region's
 func height_at(x: float, z: float) -> float:
+	if not bay.is_empty():
+		var bx := (x - BAY_GRID.x) / BAY_CELL
+		var bz := (z - BAY_Z.x) / BAY_CELL
+		var bn := int(bay["nx"])
+		if bx >= 1.0 and bz >= 1.0 and bx < float(bn - 2) and bz < float(int(bay["nz"]) - 2):
+			var H: PackedFloat32Array = bay["H"]
+			var b := int(bz) * bn + int(bx)
+			var u := bx - floorf(bx)
+			return lerpf(lerpf(H[b], H[b + 1], u), lerpf(H[b + bn], H[b + bn + 1], u), bz - floorf(bz)) - transform.origin.y
 	if not _hg.is_empty():
 		var fx := (x - HG_X0) / HG_CELL
 		var fz := (z - HG_Z0) / HG_CELL
@@ -318,6 +334,8 @@ func build_now() -> void:
 	var ground := func(x: float, z: float) -> float:
 		return (height_at(x * k, z * k + design_z) - float(sb_lip_y)) / k
 	var t1 := Time.get_ticks_msec()
+	var whole := SbHomes.has_kit()
+	report["standins"] = SbHomes.strip(d) if whole else 0
 	report["rows"] = SbHuman.rows(d, k)
 	var fits := func(p: Dictionary, q: Dictionary) -> bool:
 		var h := SbHuman.plot_ground(p, ground)
@@ -337,6 +355,13 @@ func build_now() -> void:
 	add_child(d)
 	report["colliders"] = _collide(d)
 	var t3 := Time.get_ticks_msec()
+	if whole:
+		homes = SbHomes.new()
+		homes.name = "Homes"
+		add_child(homes)
+		homes.call("build", houses, design_xf(), k, false, height_at)
+		report["homes"] = homes.get("metrics")
+	var t4 := Time.get_ticks_msec()
 	refit = SbRefit.new()
 	refit.name = "Refit"
 	add_child(refit)
@@ -344,9 +369,11 @@ func build_now() -> void:
 	built = true
 	report["mounted"] = int(report["mounted"]) + 1
 	report["build_ms"] = Time.get_ticks_msec() - t0
-	report["phase_ms"] = {"load": t1 - t0, "people": t1b - t1, "fit": t2 - t1b, "collide": t3 - t2, "refit": Time.get_ticks_msec() - t3}
+	report["phase_ms"] = {"load": t1 - t0, "people": t1b - t1, "fit": t2 - t1b, "collide": t3 - t2, "homes": t4 - t3, "refit": Time.get_ticks_msec() - t4}
 	report["metrics"] = {"items": d.get_node("Items").get_child_count(), "buckets": d.get_node("Buckets").get_child_count(), "scale": snappedf(k, 0.001)}
 	(report["metrics"] as Dictionary).merge(refit.get("metrics") as Dictionary, true)
+	if is_inside_tree():
+		_open_hill()
 	print("xa_strongbow_mount: Strongbow built at %.0f, %.0f (foot %.0f m, lip %.0f m: %.0f m of face) in %d ms: %s" % [
 		foot.x, foot.y, foot_h, lip_h, lip_h - foot_h, int(report["build_ms"]), str(report["metrics"])])
 
@@ -408,6 +435,50 @@ static func _label(mi: MeshInstance3D) -> String:
 	return str((mi.get_meta("krator", {}) as Dictionary).get("label", ""))
 
 
+## the houses' plots handed to the region: no hill drawn or grown on in them (main thread, once built and in the tree)
+func _open_hill() -> void:
+	var m: Dictionary = homes.get("mask") if homes != null else {}
+	if m.is_empty():
+		region.call("set_house_mask", {})
+		return
+	var o := Vector2(roundf(transform.origin.x), roundf(transform.origin.z))
+	var ax := Vector2(transform.basis.x.x, transform.basis.x.z)
+	var az := Vector2(transform.basis.z.x, transform.basis.z.z)
+	var off := Vector2(transform.origin.x, transform.origin.z) - o
+	m = m.duplicate()
+	m.merge({"o": o, "ax": ax, "az": az, "x0": float(m["x0"]) + off.dot(ax), "z0": float(m["z0"]) + off.dot(az)}, true)
+	region.call("set_house_mask", m)
+
+
+## a point (world) in the plot of a house in the hillside: its rooms, and the yard before its door
+func room_at(p: Vector3) -> bool:
+	if not built or homes == null or not is_inside_tree():
+		return false
+	var q := get_parent_node_3d().to_local(p)
+	return float(region.call("house_sd", q.x, q.z)) < 0.0
+
+
+## the walker let through the ground's collider while in such a plot (the house's own floor, walls and yard hold it), the hill solid
+## again as it leaves. Each physics step, before the walker's own: the ground's body is remade as the walker goes
+var _through: Array = []
+
+
+func let_through(w: PhysicsBody3D) -> void:
+	if _through.is_empty() and not built:
+		return
+	var want := []
+	if room_at(w.global_position):
+		for n: String in ["_col_body", "_col_next"]:
+			if region.get(n) != null:
+				want.append(region.get(n))
+	for b: Variant in _through:
+		if is_instance_valid(b) and not want.has(b):
+			w.remove_collision_exception_with(b)
+	for b: Node in want:
+		w.add_collision_exception_with(b)
+	_through = want
+
+
 ## the caravan, for a host that steps it itself (tests/xa_theodiga_phys_probe.gd)
 func step_caravan_trains(dt: float) -> void:
 	if refit != null:
@@ -421,7 +492,9 @@ func drop() -> void:
 		c.queue_free()
 	arcology = null
 	refit = null
+	homes = null
 	built = false
+	region.call("set_house_mask", {})
 	report["dropped"] = int(report["dropped"]) + 1
 
 
@@ -440,6 +513,7 @@ func update(cam_global: Vector3) -> void:
 		WorkerThreadPool.wait_for_task_completion(_task)
 		_task = -1
 		_holder.add_child(self)
+		_open_hill()
 		print("xa_strongbow_mount: Strongbow mounted (built on a worker in %d ms)" % int(report.get("build_ms", 0)))
 		return
 	if not is_inside_tree():

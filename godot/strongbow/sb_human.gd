@@ -196,6 +196,14 @@ static func choose(D: Dictionary, g: float, fits := Callable()) -> Dictionary:
 	return kept
 
 
+## every house and the plaza's three on their own plots, at the page's size (a host that stands the design at full scale)
+static func all_plots() -> Array:
+	var out := []
+	for q: Dictionary in lots(data()):
+		out.append({"id": q["id"], "key": q["key"], "y": q["y"], "plot": plot(q, 1.0), "w": q["w"], "d": q["d"], "extra": q["extra"]})
+	return out
+
+
 const CELL := 24.0
 
 ## the design's town: each house's faces and pieces grown g times about its own ground, the rest of them gone

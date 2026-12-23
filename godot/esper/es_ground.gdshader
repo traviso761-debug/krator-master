@@ -148,6 +148,13 @@ uniform vec3 skylight_hole = vec3(0.0, 0.0, 0.0);
 // optional list of circular skylight holes in scene frame (v_w.xz + noise_off; count 0 = disabled, zero change elsewhere)
 uniform int skylight_hole_count = 0;
 uniform vec3 skylight_holes[32];
+// ROOMS IN A HILLSIDE (krator/xa_region_ground.gd set_house_mask): where houses stand level in a slope the ground is not drawn
+// inside their walls. One picture over a town: the distance to the nearest plot's edge, under half inside. box: its corner and
+// size in its own axes (size 0: none, no cost elsewhere); o: its origin in the scene frame, whole metres
+uniform sampler2D house_mask : filter_linear, repeat_disable, hint_default_white;
+uniform vec4 house_mask_box = vec4(0.0);
+uniform vec4 house_mask_ax = vec4(1.0, 0.0, 0.0, 1.0);
+uniform vec2 house_mask_o = vec2(0.0);
 // THE SALT CRUST (Solta's sabkha; settlements/solta/PLAN.md): 1 - COLOR.a. Esper writes alpha 1, so none of this shows there.
 // The crust is the salt_crust layer, whitened and broken into the polygonal ridges a drying sabkha makes (an integer-hash
 // Voronoi edge), with damp dark patches where the brine is near the surface
@@ -314,6 +321,14 @@ void fragment() {
 			if (length(sh_xz - skylight_holes[sh_i].xy) < skylight_holes[sh_i].z) {
 				discard;
 			}
+		}
+	}
+	if (house_mask_box.z > 0.0) {
+		vec2 hm_d = v_w.xz + (noise_off - house_mask_o);
+		vec2 hm_p = vec2(dot(hm_d, house_mask_ax.xy), dot(hm_d, house_mask_ax.zw)) - house_mask_box.xy;
+		if (hm_p.x > 0.0 && hm_p.y > 0.0 && hm_p.x < house_mask_box.z && hm_p.y < house_mask_box.w
+				&& textureLod(house_mask, hm_p / house_mask_box.zw, 0.0).r < 0.5) {
+			discard;
 		}
 	}
 	// camera-tiled coordinates keep the texture lookups precise far from the origin (pitfalls 14)

@@ -15,6 +15,7 @@ extends "res://xanadu/xa_scene_base.gd"
 const CliffLiftScript := preload("res://krator/cliff_lift.gd")
 const LineTrainScript := preload("res://krator/line_train_spline.gd")
 const SbSeat := preload("res://strongbow/sb_seat.gd")
+const SbHomes := preload("res://strongbow/sb_homes.gd")
 const LIFTS := "res://data/strongbow/lifts.json"
 const PAGE := Vector3(0.0, -900.0, 31.876)
 const CLEAR_UNDER := 4.4              # the lowest ceiling over a car at its top stop, page metres (L1 under the first drum, 109.6 to 114)
@@ -299,7 +300,7 @@ func _footings() -> void:
 	for h: Dictionary in host.get("houses"):
 		var top := float(h["level"]) + 0.05
 		var bot := float(h["low"]) - 1.0
-		if top - float(h["low"]) < 0.4:
+		if top - float(h["low"]) < 0.4 and (float(h["high"]) - float(h["level"])) * k <= SbHomes.IN_HILL:
 			continue
 		var p: Dictionary = h["plot"]
 		var t: Vector2 = p["t"]

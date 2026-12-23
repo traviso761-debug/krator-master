@@ -504,12 +504,35 @@ func _arcology(S: KratorWorldStream) -> void:
 			worst = maxf(worst, absf(fl - under.call(0.0, u, v)))
 	ok(worst > FLOOR_TOL, "negative: the page unturned (facing south) puts its floor up to %.0f m off the ground under it" % worst)
 	_seat(w, a)
+	_bare(S, a, at, ry)
 	# Strongbow seepage decals use BLEND_MODE_MUL rather than opaque white alpha sheets
 	var mul_audit := KratorWorldAudit.audit_materials(w)
 	ok(bool(mul_audit["ok"]) and int(mul_audit["mul_decals"]) > 0,
 		"Strongbow's seepage stain decals use BLEND_MODE_MUL (%d decal mesh(es), 0 opaque-white mix sheets)" % int(mul_audit["mul_decals"]))
 	ok(BaseMaterial3D.BLEND_MODE_MIX != BaseMaterial3D.BLEND_MODE_MUL,
 		"negative: BLEND_MODE_MIX (%d) != BLEND_MODE_MUL (%d) on opaque-alpha stain maps" % [int(BaseMaterial3D.BLEND_MODE_MIX), int(BaseMaterial3D.BLEND_MODE_MUL)])
+
+
+# 2d'. Nothing grows on Strongbow's streets or in its houses, out to the town's edge. Negative: the bare disc round the tower alone
+#      (520 m) leaves some of both to the grass
+func _bare(S: KratorWorldStream, a: Node3D, at: Array, ry: float) -> void:
+	var pts := []
+	var SbH := SbSeat.SbHuman
+	for r: Array in SbH.data()["ways"]:
+		for i in range(1, r.size() - 3, 2):
+			pts.append(Vector2((float(r[i]) + float(r[i + 2])) * 0.5 + SbH.PAGE.x, (float(r[i + 1]) + float(r[i + 3])) * 0.5 + SbH.PAGE.z))
+	var homes := a.get_node_or_null("Homes")
+	if homes != null:
+		for L: Dictionary in homes.get("lots"):
+			pts.append(Vector2(float(L["x"]), float(L["z"])))
+	var grown := 0
+	var past := 0
+	for q: Vector2 in pts:
+		var d := Basis(Vector3.UP, ry) * Vector3(q.x, 0.0, q.y)
+		grown += 1 if S._is_clear_for_undergrowth(float(at[0]) + d.x, float(at[2]) + d.z) else 0
+		past += 1 if q.length() > 520.0 else 0
+	ok(grown == 0, "nothing grows on Strongbow's streets or in its houses (%d of %d places)" % [grown, pts.size()])
+	ok(past > 20, "negative: %d of them lie past the bare disc round the tower" % past)
 
 
 # 2e. Strongbow's page is seated on the region's ground (strongbow/sb_seat.gd; the owner, 2026-12-22, on it standing "super
