@@ -88,6 +88,8 @@ Four stops along it are drawn (`trail-pits`, `-slabs`, `-rim`, `-chasms`).
 ## 4b. The scrap town, and the lonely wreck
 
 **The scrap town is Darling**, built between the sun tube and the terrace: `PLAN-DARLING.md`.
+One walks out of it into the field (2026-12-23): by the great gate, over what the town has not yet cut up, and from 4 km out onto the long trail
+itself, whose towers stand on the horizon. `godot/tests/kyrene_darling_field_test.gd` walks from the stair to 1 km out and home.
 
 **Why the wreck can stay lonely:** its shelf is hot desert (173 mm, all of it evaporating), the nearest fresh water is the snowmelt wash 9 km off,
 seasonal, and no village is within 390 km. People could live there on the hull's rain (`tools/water.py`: 2% of the roof waters 4,200), so

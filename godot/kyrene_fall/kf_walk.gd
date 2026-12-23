@@ -45,11 +45,10 @@ func _unhandled_input(e: InputEvent) -> void:
 func _physics_process(dt: float) -> void:
 	_t -= dt
 	if _t <= 0.0:
-		_t = 0.35 if h._darling != null else 0.1
+		_t = 0.1
 		if h._darling != null:
 			h._darling.collide.near(position)
-		else:
-			h.field.stand(Vector2(position.x, position.z))
+		h.field.stand(Vector2(position.x, position.z))
 	var d := Vector3.ZERO
 	var pace := 2.2
 	if not go.is_empty():

@@ -31,6 +31,9 @@ static func plan() -> Dictionary:
 	return _plan
 
 
+const PATCH := [-680.0, 160.0, -480.0, 760.0]                                   # the town's own solid ground, along and across; kf_field.gd's tiles carry on past it
+
+
 ## u metres along the sun tube from the gate, `off` metres off its axis toward the town
 static func tube_at(u: float, off: float) -> Vector2:
 	var t: Dictionary = plan().tube
@@ -343,7 +346,7 @@ func solid() -> bool:
 				by[q[0]] = h._shapes[q[0]].get_faces()
 			for v: Vector3 in by[q[0]]:
 				f.append(q[1] * v)
-		collide.ground(-680.0, 160.0, -480.0, 760.0, dress.solids, f)
+		collide.ground(PATCH[0], PATCH[1], PATCH[2], PATCH[3], dress.solids, f)
 	return collide.ready()
 
 

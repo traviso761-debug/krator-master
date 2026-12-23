@@ -106,7 +106,7 @@ func gather(e: Vector2) -> Array:
 	var out := base.duplicate()
 	var o: Vector2 = h._px * 2000.0
 	var keep := {}
-	if h.site.begins_with("trail"):
+	if h.on_trail():
 		for kind: String in REACH:
 			var s: float = Trail.CELL[kind]
 			var r: float = REACH[kind]
@@ -177,7 +177,7 @@ func _work(e: Vector2, bits: bool, ground: bool) -> void:
 	var small := _bits(e) if bits else {}
 	for k: String in small:
 		for q: Array in small[k]:
-			if k != "stone" and q[2] > 0.9 and q[3].distance_to(e) < 120.0:
+			if k != "stone" and q[2] > 0.9 and q[3].distance_to(e) < 120.0 and not h._cleared(q[3]):   # the town keeps its lanes clear
 				close.append(q)
 	_next = {"at": e, "sets": sets, "close": close, "pieces": n, "bits": small, "ground": h.ground_arrays(e) if ground else []}
 
@@ -312,7 +312,7 @@ func stand(p: Vector2, all := false) -> void:
 		for b in range(-1, 2):
 			var c := tile + Vector2i(a, b)
 			want[c] = true
-			if not _live.has(c) and (c == tile or more.call()):
+			if not _live.has(c) and not h.paved(Rect2(Vector2(c) * TILE, Vector2(TILE, TILE))) and (c == tile or more.call()):
 				_body(c, _tile(c))
 	for q: Array in _close:
 		var off: float = q[3].distance_to(p) - q[2] * (3.6 if q[0] == "scar" else (1.4 if q[0] == "drift" else 0.8))

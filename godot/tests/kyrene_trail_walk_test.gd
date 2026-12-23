@@ -38,9 +38,9 @@ func _stop(id: String) -> void:
 	await _go(Vector2.ZERO)
 	var from := Vector2(s._foot.position.x, s._foot.position.z)
 	var to := from + Vector2(400, 0)
-	var way := _way(from, to)
-	ok("%s: there is an open way 400 m on" % id, way.size() > 40, _way(from, to, 60.0).size() > 40)
-	s._foot.go = way.duplicate()
+	var path := way(s, from, to)
+	ok("%s: there is an open way 400 m on" % id, path.size() > 40, way(s, from, to, 60.0).size() > 40)
+	s._foot.go = path.duplicate()
 	var fell := 0
 	var worst := 0
 	var most := 0
@@ -54,7 +54,7 @@ func _stop(id: String) -> void:
 		worst = maxi(worst, s._foot.stuck)
 		most = maxi(most, s.field.standing())
 	var p := Vector2(s._foot.position.x, s._foot.position.z)
-	print("     walked %d m of way in %d s; at most %d frames held up; %d solids at once" % [way.size() * 2, frames / 60, worst, most])
+	print("     walked %d m of way in %d s; at most %d frames held up; %d solids at once" % [path.size() * 2, frames / 60, worst, most])
 	ok("%s: it is walked to the end on the sand's own surface" % id, s._foot.go.is_empty() and fell == 0, p.distance_to(from) < 380.0)
 	ok("%s: no more is solid than is near" % id, most < 260, most < 9)
 	# --- the field came along, and it is the same field one finds by going straight there
@@ -90,17 +90,21 @@ func _through(q: Array) -> bool:
 	return true
 
 
-## a way from a to b, a point every 2 m or so, `wide` metres clear of everything that stands
-func _way(a: Vector2, b: Vector2, wide := 1.2) -> PackedVector2Array:
+## a way from a to b by open sand, a point every 2 m or so, `wide` metres clear of everything that stands; empty if there is none
+static func way(on: Node3D, a: Vector2, b: Vector2, wide := 1.2) -> PackedVector2Array:
 	var g := AStarGrid2D.new()
-	g.region = Rect2i(-20, -60, 240, 120)
+	var end := Vector2i(((b - a) / 2.0).round())
+	g.region = Rect2i(Vector2i.ZERO, Vector2i.ONE).expand(end).grow(60)
 	g.cell_size = Vector2(2, 2)
 	g.offset = a
 	g.update()
-	for e: Vector2 in [a, a + (b - a) * 0.5, b]:
-		for q: Array in s.field.gather(e):
-			if q[2] < 0.9 or q[0] in ["drift", "scar"] or q[3].distance_to(e) > 300.0:
+	var seen := {}
+	for m in ceili(a.distance_to(b) / 200.0) + 1:
+		var e := a.move_toward(b, m * 200.0)
+		for q: Array in on.field.gather(e):
+			if q[2] < 0.9 or q[0] in ["drift", "scar"] or q[3].distance_to(e) > 300.0 or seen.has(q[3]):
 				continue
+			seen[q[3]] = true
 			var r: float = q[2] * 0.75 + wide
 			var c := Vector2i(((q[3] - a) / 2.0).round())
 			var n := ceili(r / 2.0)
@@ -110,7 +114,7 @@ func _way(a: Vector2, b: Vector2, wide := 1.2) -> PackedVector2Array:
 					if g.is_in_boundsv(k) and (a + Vector2(k) * 2.0).distance_to(q[3]) < r:
 						g.set_point_solid(k)
 	g.set_point_solid(Vector2i.ZERO, false)
-	return g.get_point_path(Vector2i.ZERO, Vector2i(200, 0), false)
+	return g.get_point_path(Vector2i.ZERO, end, false)
 
 
 func _names(all: Array, p: Vector2, r: float) -> Array:

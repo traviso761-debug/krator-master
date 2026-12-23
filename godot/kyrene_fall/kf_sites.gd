@@ -39,7 +39,8 @@ const SHOTS := {
 	"kf-valley": [["1_under_the_lip", -1050.0, 160.0, 1.7, -200.0, 0.0, 190.0, 72.0], ["2_the_streets", -640.0, -420.0, 420.0, 60.0, 0.0, 70.0, 58.0], ["3_at_3km", -2700.0, 1300.0, 1.7, 0.0, 0.0, 170.0, 34.0]],
 	"kf-darling": [["1_the_gate", -520.0, 16.0, 1.7, -400.0, -4.0, 13.0, 72.0], ["2_gate_street", -385.0, -3.0, 1.7, -200.0, 3.0, 9.0, 66.0], ["3_from_the_fields", 6.5, 101.5, -999.0, -260.0, 10.0, 0.0, 68.0],
 		["4_from_above", -780.0, -330.0, 330.0, -200.0, -10.0, 0.0, 48.0], ["5_market_hall", -458.0, -226.0, 1.7, -436.0, -40.0, 9.0, 75.0], ["6_breakers_yard", -309.0, 398.0, 1.7, -215.0, 485.0, 9.0, 74.0],
-		["7_ranger_post", -204.0, -222.0, 1.7, -150.0, -206.0, 6.0, 80.0], ["12_among_the_stalls", -224.0, 9.0, 1.7, -190.0, 12.0, 1.0, 74.0], ["14_the_caravans", -345.0, -219.0, 1.7, -380.0, -238.0, 1.5, 74.0], ["15_the_plating", -366.0, -10.0, 1.7, -410.0, 60.0, 6.0, 74.0], ["13_a_stall", -189.6, 20.6, 1.7, -184.5, 17.5, 0.7, 62.0], ["8_scrap_market", -238.0, 3.0, 1.7, -180.0, -14.0, 6.0, 74.0], ["9_plan_view", -420.0, 40.0, 470.0, -215.0, 20.0, 0.0, 62.0], ["10_at_3km", -3000.0, 900.0, 1.7, -200.0, 50.0, 60.0, 26.0], ["11_over_the_roofs", -455.0, -165.0, 62.0, -190.0, 0.0, 0.0, 62.0]],
+		["7_ranger_post", -204.0, -222.0, 1.7, -150.0, -206.0, 6.0, 80.0], ["12_among_the_stalls", -224.0, 9.0, 1.7, -190.0, 12.0, 1.0, 74.0], ["14_the_caravans", -345.0, -219.0, 1.7, -380.0, -238.0, 1.5, 74.0], ["15_the_plating", -366.0, -10.0, 1.7, -410.0, 60.0, 6.0, 74.0], ["13_a_stall", -189.6, 20.6, 1.7, -184.5, 17.5, 0.7, 62.0], ["8_scrap_market", -238.0, 3.0, 1.7, -180.0, -14.0, 6.0, 74.0], ["9_plan_view", -420.0, 40.0, 470.0, -215.0, 20.0, 0.0, 62.0], ["10_at_3km", -3000.0, 900.0, 1.7, -200.0, 50.0, 60.0, 26.0], ["11_over_the_roofs", -455.0, -165.0, 62.0, -190.0, 0.0, 0.0, 62.0],
+		["16_the_road_out", -640.0, 20.0, 1.7, -1600.0, 60.0, 30.0, 68.0], ["17_from_the_field", -1300.0, 90.0, 1.7, -300.0, 0.0, 60.0, 52.0]],
 	"trail-pits": [["1", 0.0, 0.0, 1.7, 1000.0, 60.0, 20.0, 65.0], ["2_air", -1500.0, 0.0, 420.0, 600.0, 0.0, 0.0, 55.0], ["3_beside", 9.0, 40.0]],
 	"trail-slabs": [["1", 0.0, 0.0, 1.7, 1000.0, 60.0, 60.0, 65.0], ["2_air", -1500.0, 0.0, 700.0, 1400.0, 0.0, 0.0, 55.0], ["3_beside", 9.0, 40.0], ["4_tower", 60.0, 400.0]],
 	"trail-rim": [["1", 0.0, 0.0, 1.7, 1000.0, 60.0, 60.0, 65.0], ["2_air", -1500.0, 0.0, 700.0, 1400.0, 0.0, 0.0, 55.0], ["3_beside", 9.0, 40.0], ["4_tower", 60.0, 400.0]],
@@ -198,7 +199,7 @@ var _near_t := 0.0
 func _process(dt: float) -> void:
 	_near_t -= dt
 	var here := Vector2(_cam.global_position.x, _cam.global_position.z)
-	field.follow(here, on_foot() and _darling == null, _darling == null)
+	field.follow(here, on_foot(), on_foot() or _darling == null)
 	if _darling != null and _near_t <= 0.0:
 		_near_t = 0.2
 		_darling.near(_cam.global_position)
@@ -255,11 +256,11 @@ func walk(s: float, c: float, s1: float, c1: float) -> void:
 	if _darling != null:
 		while not _darling.solid():
 			await get_tree().process_frame
-		field.now(_xz(-200.0, 5.0), false)
+		field.now(from, true)
 	else:
 		field.now(from, true)
 		from = field.open(from)
-		field.stand(from, true)
+	field.stand(from, true)
 	if _foot == null:
 		_foot = Walk.new()
 		add_child(_foot)
@@ -426,14 +427,14 @@ func show_site(id: String) -> void:
 		"kf-lattice-1", "kf-lattice-2", "kf-lattice-3": _lattice(sh, int(id.right(1)))
 	if not sh.v.is_empty():
 		_show(sh.mesh())
-	if id.begins_with("trail"):
+	if on_trail():
 		var o := _px * 2000.0
 		var towers: Array = _trail.towers(o.x, o.y, 26000.0)
 		for t in towers:
 			_dent(Vector2(t[0], t[1]) - o, t[2])
 		for t in towers:
 			field.lay(field.base, Vector2(t[0], t[1]) - o, t[2], t[3], t[4])
-	else:
+	if not id.begins_with("trail"):
 		_strew(float(d.size_m))
 	print("%s: %d plates and ribs kept, %d left out as floating, %d points snapped off, longest one-footed overhang %d m, ground %d m" % [id, sh.kept, sh.dropped, sh.snapped, sh.worst, _base])
 
@@ -910,6 +911,23 @@ func _strew(size: float) -> void:
 ## the town has long since cut up what lay here
 func _cleared(w: Vector2) -> bool:
 	return site == "kf-darling" and w.dot(_ax) > -700.0 and w.dot(_ax) < 300.0 and absf(w.dot(_side)) < 720.0
+
+
+## the sites the long trail runs through: its stops, and Darling, whose field it takes up again 4 km out
+func on_trail() -> bool:
+	return site.begins_with("trail") or site == "kf-darling"
+
+
+## is this square wholly on the town's own solid ground
+func paved(r: Rect2) -> bool:
+	if _darling == null:
+		return false
+	for p: Vector2 in [r.position, r.end, Vector2(r.position.x, r.end.y), Vector2(r.end.x, r.position.y)]:
+		var s := p.dot(_ax)
+		var c := p.dot(_side)
+		if s < Darling.PATCH[0] or s > Darling.PATCH[1] or c < Darling.PATCH[2] or c > Darling.PATCH[3]:
+			return false
+	return true
 
 
 func _tier(tier: String, many: int, lo: float, hi: float, size: float) -> void:
