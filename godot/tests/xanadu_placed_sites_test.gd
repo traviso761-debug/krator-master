@@ -3,7 +3,8 @@ extends SceneTree
 ## clear of the stations; streamed; Mount Esper's sim running. Headless:
 ##   & <godot> --headless --path godot --script res://tests/xanadu_placed_sites_test.gd '--' --drawn --no-grass --start=28465,-38607
 ## --only=<key,...> builds only those sites. Checks, each with a negative:
-##   - every place is here (6 sites, 59 camps, 5 roads and the spurs) and each stands at its pin
+##   - every place is here (11 sites, 59 camps, 5 roads and the spurs) and each stands at its pin, or as near as its record says
+##   - Jabal, Eidolon, Ruinsgate and Upsprings have their own works; the Winda Riba runs in Wadi Winda's own bed, off its plots
 ##   - the drawn ground is the town's own under it (negative: 2 m off is caught)
 ##   - no lot, piece, pond, camp or road lies in a station's box or another place (negative: Mantis centred on its pin does)
 ##   - every building stands on the ground, none floating (negative: lifted 2 m), and none is a massing box
@@ -15,7 +16,9 @@ extends SceneTree
 
 const FORD_DEEP := 2.5        # a river may cross a place's ground no deeper than this (m), its bank this near (Solta's brook)
 const FORD_NEAR := 25.0
-const SITES := ["esper", "mantis", "estates", "solta", "ranger_hq", "hub01"]
+const SITES := ["esper", "mantis", "estates", "solta", "jabal", "eidolon", "ruinsgate", "wadi_winda", "upsprings", "ranger_hq", "hub01"]
+## what each of the new settlements' works must have drawn (its script's own counts)
+const WORKS := {"jabal": ["mosque", "birkas"], "eidolon": ["citadel", "garrison"], "ruinsgate": ["ruin", "lake", "cisterns"], "upsprings": ["spring", "gun"]}
 var scene: Node3D = null
 var frame := 0
 var fails := 0
@@ -92,7 +95,11 @@ func _run() -> void:
 	var over: Array = []
 	for S_v: Variant in sites:
 		var S: Dictionary = S_v
-		if not (S["rec"] as Dictionary).has("at") and float(M.call("weight_at", S, (S["pin"] as Vector2).x - (S["origin"] as Vector2).x, (S["pin"] as Vector2).y - (S["origin"] as Vector2).y)) < 0.97:
+		var rc_s: Dictionary = S["rec"]
+		if rc_s.has("off_pin"):
+			if ((S["pin"] as Vector2) - (S["origin"] as Vector2)).length() > float(rc_s["off_pin"]):
+				off.append(S["key"])
+		elif not rc_s.has("at") and float(M.call("weight_at", S, (S["pin"] as Vector2).x - (S["origin"] as Vector2).x, (S["pin"] as Vector2).y - (S["origin"] as Vector2).y)) < 0.97:
 			off.append(S["key"])
 		for f: Rect2 in _feet(S):
 			if _hits(f, boxes):
@@ -233,12 +240,43 @@ func _run() -> void:
 					continue
 				n += 1
 				var e := absf(_hs(o + p) - float(S["lift"]) - float(M.call("_own_h", S, p)))
+				if bool((S["rec"] as Dictionary).get("own_river", false)) and float(M.call("stream_d", o + p)) < FORD_NEAR:
+					n -= 1                     # its plan's own river, cut into its own ground
+					continue
 				if e > 0.3 and e < FORD_DEEP and float(M.call("stream_d", o + p)) < FORD_NEAR:      # a river's shallow bed: a ford
 					fords += 1
 					continue
 				worst = maxf(worst, e)
 				far += int(e > 0.3)
 		ok("%s: the drawn ground is its own" % S["key"], n > 20 and far <= n / 200 and fords <= n / 50, "%d points, worst %.2f m, %d off, %d at a ford" % [n, worst, far, fords])
+	# the Winda Riba round Wadi Winda's gardens: whole, falling, near the level its plan gives it, and off the plots
+	var ww: Dictionary = M.call("site_of", "wadi_winda")
+	if not ww.is_empty():
+		var wo: Vector2 = ww["origin"]
+		var on := 0
+		var ww_low := INF
+		var ww_climb := 0.0
+		var ww_off := 0.0
+		for W_v: Variant in (region.get("region_streams") as Array):
+			var W: Dictionary = W_v
+			if str(W["id"]) != str((ww["rec"] as Dictionary)["river"]):
+				continue
+			for p_v: Variant in (W["pts"] as Array):
+				var p := Vector2(float((p_v as Array)[0]), float((p_v as Array)[1]))
+				if p.distance_to(wo) > 900.0:
+					continue
+				var h := _hs(p)
+				ww_low = minf(ww_low, h)
+				ww_climb = maxf(ww_climb, h - ww_low)
+				if float(M.call("weight_at", ww, p.x - wo.x, p.y - wo.y)) > 0.999:
+					on += 1
+					ww_off = maxf(ww_off, absf(h - float(ww["lift"]) - float(M.call("_own_h", ww, p - wo))))
+		ok("the Winda Riba runs downhill through Wadi Winda's own ground", on > 40 and ww_climb < 2.0 and ww_off < 16.0, "%d points on it, worst climb %.2f m, bed %.1f m under the plan's at the most" % [on, ww_climb, ww_off])
+		var ww_wet := 0
+		for F_v: Variant in ((ww["laid"] as Dictionary).get("fields", []) as Array):
+			var fc: Rect2 = _foot(wo, F_v as Dictionary)
+			ww_wet += int(float(M.call("stream_d", fc.get_center())) < minf(fc.size.x, fc.size.y) * 0.5)
+		ok("no plot of Wadi Winda's lies in it", ww_wet == 0, str(ww_wet))
 	# no river reaches the ruin's floor (its wadis end at the ring of hills), and they still run outside it
 	var hb: Dictionary = M.call("site_of", "hub01")
 	var dry: float = (hb["rec"] as Dictionary)["dry_r"]
@@ -318,6 +356,10 @@ func _built(S: Dictionary, ms: int) -> void:
 		ok("negative: %s lifted 2 m floats" % key, fl[1] > lots.size() / 2)
 		var ts: Dictionary = (S["town"] as RefCounted).get("stats")
 		ok("%s: every building is its kit's" % key, int(ts["massing_lots"]) == 0 and int(ts["lots_placed"]) == lots.size(), "%d of %d, %d massing" % [int(ts["lots_placed"]), lots.size(), int(ts["massing_lots"])])
+		if WORKS.has(key):
+			var wk: Dictionary = ((M.get("stats") as Dictionary)["built"] as Dictionary)[key]["works"]
+			var none: Array = (WORKS[key] as Array).filter(func(w: String) -> bool: return int(wk.get(w, 0)) <= 0)
+			ok("%s: its own works stand" % key, none.is_empty(), "%s; missing %s" % [wk, none])
 	else:
 		var bad := 0
 		var pcs: Array = (S["site"] as Dictionary).get("pieces", [])

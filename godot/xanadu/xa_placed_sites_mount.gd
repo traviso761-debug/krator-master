@@ -3,6 +3,8 @@ extends RefCounted
 ## towns, the fort, the ruin, the wayhouses and the camps that existed before the SE expansion was drawn, each at its pin.
 ##   towns    Mount Esper, Mantis, the Resinmonger Estates, Solta: their own builders (esper/es_town.gd and its kin, with
 ##            Mantis's and Solta's works) on the drawn ground, the town's page ground stamped into it as a town cut
+##            and the five of the new-settlements pass: Jabal, Eidolon, Ruinsgate, Wadi Winda, Upsprings, each its own town module
+##            and works (jabal/, eidolon/, ruinsgate/, wadi_winda/, upsprings/)
 ##   exports  Ranger HQ (kits/yuni's sites page) and the ruin south of the range (kits/ancients), as glbs with their pads
 ##            (tools/export_gx_sites_godot.py)
 ##   camps    the Stalker Gate's ten kept wayhouses and thirty-nine bothies, the Rangers' last cairn, the outlaws' camps: the
@@ -23,6 +25,19 @@ const EsperInteriors := preload("res://esper/es_interiors.gd")
 const MantisTown := preload("res://mantis/mn_town.gd")
 const MantisWorks := preload("res://mantis/mn_works.gd")
 const SoltaWorks := preload("res://solta/so_works.gd")
+const JabalTown := preload("res://jabal/jb_town.gd")
+const JabalWorks := preload("res://jabal/jb_works.gd")
+const EidolonTown := preload("res://eidolon/eid_town.gd")
+const EidolonCitadel := preload("res://eidolon/eid_citadel.gd")
+const RuinsgateTown := preload("res://ruinsgate/rg_town.gd")
+const RuinsgateSever := preload("res://ruinsgate/rg_sever.gd")
+const RuinsgateWorks := preload("res://ruinsgate/rg_works.gd")
+const WadiWindaTown := preload("res://wadi_winda/ww_town.gd")
+const UpspringsTown := preload("res://upsprings/us_town.gd")
+const UpspringsWorks := preload("res://upsprings/us_works.gd")
+## a data folder's own town module (Esper's, where it has none)
+const TOWNS := {"mantis": MantisTown, "jabal": JabalTown, "eidolon": EidolonTown, "ruinsgate": RuinsgateTown,
+	"wadi-winda": WadiWindaTown, "upsprings": UpspringsTown}
 const EsperSimLayer := preload("res://esper/es_sim_layer.gd")
 const KRand := preload("res://tests/rand/krand.gd")
 const XsLakeMount := preload("res://xsphere/xs_lake_mount.gd")
@@ -41,6 +56,15 @@ const FULL := 0.97               # a cut's weight at which the ground is the tow
 ## the river stood on a wall 25 m high, and nearer still its banks (RIV_GRADE) cut the town's ground away
 const ESPER_RIVER := [[-521, -719], [-580, -600], [-610, -400], [-620, -150], [-620, 150], [-610, 360], [-540, 490], [-330, 620],
 	[-290, 690], [-56, 880], [300, 912], [960, 904]]
+## The five of the new-settlements pass were laid on their own pages' ground. The drawn world stands a slope of kilometres in a few
+## hundred metres, so three stand off their pins (`off_pin`: how far, at the most), on the nearest ground their plans fit: at the
+## pins their edges were 275 (Ruinsgate), 261 (Jabal) and 75 m (Upsprings) off the drawn ground; here 34, 30 and 16.
+##   Jabal 1.5 km west, clear of the Hmm and the Brk Jbl, which met inside its walls; Ruinsgate 1.2 km north; Upsprings 1.9 km
+##   SE; Eidolon 340 m NW, its pin still inside its walls, its plan not turned (24 deg on its page's map)
+## Wadi Winda stands at its pin, on the floor of the Winda Riba's valley, and the river takes the bed its plan gives it, round
+## the west and south of the gardens (`own_river`: it runs over the site's own ground)
+const WINDA_RIBA := [[-852, -232], [-760, -262], [-660, -258], [-560, -160], [-460, -32], [-299, 201], [-215, 325], [-120, 375],
+	[0, 385], [140, 370], [260, 320], [340, 250], [372, 190]]
 const SITES := [
 	{"key": "esper", "name": "Mount Esper", "pin": "settlement:sq11desertw7", "kind": "town", "data": "esper", "laid": "esper-laid.json",
 		"rects": [[-400, -340, 420, 320]], "ease": 160.0, "half": 640.0, "mask_cell": 10.0, "track_m": 1500.0,
@@ -55,6 +79,21 @@ const SITES := [
 	{"key": "solta", "name": "Solta", "pin": "settlement:s0zgu7u6yb", "kind": "town", "data": "solta", "laid": "solta-laid.json",
 		"rects": [[-170, -130, 190, 160], [-1560, 1130, -330, 1630], [-430, 100, 40, 1140]], "ease": 160.0, "half": 1840.0,
 		"mask_cell": 20.0, "track_m": 1500.0, "bias": 12.0},
+	{"key": "jabal", "name": "Jabal", "pin": "settlement:sa5o6dvjdv", "kind": "town", "data": "jabal", "laid": "jabal-laid.json",
+		"pin_at": [1480.0, -129.0], "off_pin": 1600.0, "rects": [[-640, -600, 640, 690], [40, 180, 900, 1000]], "ease": 150.0,
+		"half": 1200.0, "mask_cell": 10.0, "track_m": 1300.0},
+	{"key": "eidolon", "name": "Eidolon", "pin": "settlement:skz25tuq0w", "kind": "town", "data": "eidolon", "laid": "eidolon-laid.json",
+		"pin_at": [300.0, 150.0], "rects": [[-640, -575, 640, 575], [-180, 560, 500, 1010]], "ease": 150.0, "half": 1200.0,
+		"mask_cell": 10.0, "track_m": 1300.0},
+	{"key": "ruinsgate", "name": "Ruinsgate", "pin": "settlement:scyeauyek7", "kind": "town", "data": "ruinsgate", "laid": "ruinsgate-laid.json",
+		"pin_at": [100.0, 1200.0], "off_pin": 1300.0, "rects": [[-290, -270, 430, 270], [-230, 260, 60, 400]], "ease": 200.0,
+		"half": 680.0, "mask_cell": 10.0, "track_m": 1300.0, "own_lake": true},
+	{"key": "wadi_winda", "name": "Wadi Winda", "pin": "settlement:wadi-winda", "kind": "town", "data": "wadi-winda", "laid": "wadi-winda-laid.json",
+		"rects": [[-215, -185, 215, 230], [-645, -390, -170, 300]], "ease": 110.0, "half": 800.0, "mask_cell": 10.0,
+		"track_m": 900.0, "bias": -8.0, "river": "gxse.river.-13.-8.5", "river_pts": WINDA_RIBA, "own_river": true},
+	{"key": "upsprings", "name": "Upsprings", "pin": "settlement:upsprings", "kind": "town", "data": "upsprings", "laid": "upsprings-laid.json",
+		"pin_at": [-1300.0, -1400.0], "off_pin": 2000.0, "rects": [[-240, -420, 240, 290]], "ease": 130.0, "half": 600.0,
+		"mask_cell": 10.0, "track_m": 1300.0},
 	{"key": "ranger_hq", "name": "Ranger HQ", "pin": "settlement:sz85a8i5js", "kind": "glb", "rects": [[-134, -70, 88, 70]], "ease": 90.0,
 		"half": 240.0, "mask_cell": 8.0},
 	{"key": "hub01", "name": "", "pin": "settlement:sodpa02bfv", "kind": "glb", "disc": 1850.0, "ease": 800.0, "half": 2704.0, "dry_r": 2650.0,
@@ -371,7 +410,7 @@ func _trim_ground(S: Dictionary, R: Dictionary) -> void:
 	if meta.has("lake"):
 		if R.has("lake"):
 			(meta["lake"] as Dictionary)["rect"] = R["lake"]
-		else:
+		elif not bool(R.get("own_lake", false)):        # (Ruinsgate's fills its own pit, wall to wall)
 			meta.erase("lake")
 	meta["springs"] = (meta.get("springs", []) as Array).filter(func(s: Variant) -> bool: return _kept(S, float((s as Dictionary)["x"]), float((s as Dictionary)["z"])))
 	if (meta["springs"] as Array).is_empty():
@@ -381,7 +420,7 @@ func _trim_ground(S: Dictionary, R: Dictionary) -> void:
 ## the town's laid plan, held to what stands on its own ground here; what is left out is counted
 func _load_laid(S: Dictionary) -> Dictionary:
 	var R: Dictionary = S["rec"]
-	var T: RefCounted = MantisTown.new() if str(R["data"]) == "mantis" else EsperTown.new()
+	var T: RefCounted = (TOWNS.get(str(R["data"]), EsperTown) as GDScript).new()
 	T.set("repo_root", ProjectSettings.globalize_path("res://..").simplify_path().trim_suffix("/"))
 	T.set("data_dir", "res://data/%s/" % str(R["data"]))
 	T.set("laid_file", str(R["laid"]))
@@ -391,7 +430,7 @@ func _load_laid(S: Dictionary) -> Dictionary:
 		return {}
 	var laid: Dictionary = T.get("laid")
 	var left := {}
-	for k: String in ["lots", "extras", "fields", "gates", "towers"]:
+	for k: String in ["lots", "extras", "fields", "gates", "towers", "garrison", "cisterns"]:
 		var a: Array = laid.get(k, [])
 		var b: Array = a.filter(func(e: Variant) -> bool: return _kept(S, float((e as Dictionary)["x"]), float((e as Dictionary)["z"])))
 		if b.size() < a.size():
@@ -406,6 +445,9 @@ func _load_laid(S: Dictionary) -> Dictionary:
 		var wl: Array = laid["wall"]
 		if not wl.all(func(r: Variant) -> bool: return _kept(S, float(((r as Dictionary)["a"] as Array)[0]), float(((r as Dictionary)["a"] as Array)[1]))):
 			laid["wall"] = []           # (the Estates: Mantis's wall is not theirs)
+	var mg: Dictionary = laid.get("megalith", {})
+	if not mg.is_empty() and not _kept(S, float(mg.get("x", INF)), float(mg.get("z", INF))):
+		laid.erase("megalith")              # (Ruinsgate's overlook is 5.7 km from it)
 	if laid.has("village"):
 		(laid["village"] as Dictionary)["parts"] = []       # its own height map: the region's ground is the ground here
 	S["left_out"] = left
@@ -1121,7 +1163,7 @@ func _build_town(S: Dictionary, J: Dictionary) -> bool:
 	var g: RefCounted = S["ground"]
 	var T: RefCounted = S.get("town_new")
 	if T == null:
-		T = MantisTown.new() if str((S["rec"] as Dictionary)["data"]) == "mantis" else EsperTown.new()
+		T = (TOWNS.get(str((S["rec"] as Dictionary)["data"]), EsperTown) as GDScript).new()
 		T.set("repo_root", ProjectSettings.globalize_path("res://..").simplify_path().trim_suffix("/"))
 		T.set("ground", g)
 		T.set("own_look", false)
@@ -1143,6 +1185,14 @@ func _build_town(S: Dictionary, J: Dictionary) -> bool:
 			var W2: RefCounted = SoltaWorks.new()
 			W2.call("build", T, g, parts["Works"], parts["Water"])
 			J["works"] = W2.get("stats")
+		"jabal":
+			J["works"] = _works([[JabalWorks, true]], T, g, parts)
+		"eidolon":
+			J["works"] = _works([[EidolonCitadel, false]], T, g, parts)
+		"ruinsgate":
+			J["works"] = _works([[RuinsgateSever, false], [RuinsgateWorks, true]], T, g, parts)
+		"upsprings":
+			J["works"] = _works([[UpspringsWorks, true]], T, g, parts)
 		"esper":
 			# the leat's last run, on the town's own ground, into the tanks
 			var run: Array = (g.get("leat") as Array).filter(func(p: Variant) -> bool: return _kept(S, float((p as Array)[0]), float((p as Array)[1])))
@@ -1150,6 +1200,19 @@ func _build_town(S: Dictionary, J: Dictionary) -> bool:
 				g.call("_ribbon", parts["Water"], "Leat", run, 2.6, -0.12, Color(0.16, 0.30, 0.26), Color(0.03, 0.08, 0.07))
 	J["town"] = T
 	return true
+
+
+## a town's own works, each [its script, whether it draws water], built in order; their counts
+static func _works(list: Array, T: RefCounted, g: RefCounted, parts: Dictionary) -> Dictionary:
+	var out := {}
+	for w: Array in list:
+		var W: RefCounted = (w[0] as GDScript).new()
+		if bool(w[1]):
+			W.call("build", T, g, parts["Works"], parts["Water"])
+		else:
+			W.call("build", T, g, parts["Works"])
+		out.merge(W.get("stats") as Dictionary)
+	return out
 
 
 ## an exported site: the glb, its materials given their library textures, its bodies
