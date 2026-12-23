@@ -334,9 +334,8 @@ def marr_files():
     return [os.path.join(MARR_SRC, f) for f in sorted(os.listdir(MARR_SRC)) if f[0].isdigit() and f.endswith('.js')]
 
 
-# the Iziz Vernacular's opt-in pieces the settlers' hamlets want (S5, 77m: the village shrine, the saw pit), from the kit's
-# extra/ folder, which its own FILES do not list: only this page takes them until they fold into the kit's src/
-IZV_EXTRA = [os.path.join(ROOT, 'kits', 'iziz-vernacular', 'extra', '75-vern-hamlet-extra.js')]
+# folded into kits/iziz-vernacular/src/72-vern-civic.js and 73b-vern-works.js
+IZV_EXTRA = []
 
 
 def izv_marr_bundle(bundles):

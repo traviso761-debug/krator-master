@@ -59,6 +59,7 @@ from _trailside_pbr import (
     rot_y,
     rot_z,
 )
+from _station_joint_audit import audit_station_16_phases_connected
 
 STATION_OUT_DIR = REPO_ROOT / "godot" / "data" / "stations" / "seers_amber"
 SETPIECE_OUT_GLB = REPO_ROOT / "godot" / "data" / "props" / "world" / "seers_amber_trailside_kit.glb"
@@ -203,12 +204,19 @@ def build_all_6_stations(mats: Dict[str, PBRMatSpec]) -> List[Tuple[str, str, Sc
     st.add_box("nephrite_jade", (0.72, 0.64, 0.64), (0.76, 0.54, -0.08))
     st.add_box("bronze_cast", (0.64, 0.06, 0.56), (0.76, 0.87, -0.08))
     st.add_quad_panel("plaque_seer", 0.44, 0.36, (0.0, 0.68, 0.58))
+    # Non-ferrous bronze bellows stanchions at (-1.05, 1.38, 0.15) & crucible crane mast at (-0.42, 1.92, -0.10)
+    for sx_b in (-1.33, -0.77):
+        st.add_box("bronze_cast", (0.08, 1.18, 0.12), (sx_b, 0.81, 0.15))
+    st.add_cylinder("bronze_cast", 0.055, 0.048, 1.76, n_seg=12, center=(-0.42, 1.10, -0.76))
+    st.add_box("bronze_cast", (0.10, 0.09, 0.76), (-0.42, 1.94, -0.42))
     # Twin copper bellows pivot on left
     pv_bellows = MultiMatMeshBuilder("Mesh_BellowsBeam", mats)
-    pv_bellows.add_box("copper_coil", (0.48, 0.12, 0.34), (0.0, 0.0, 0.0))
-    pv_bellows.add_box("bronze_cast", (0.10, 0.06, 0.46), (0.0, 0.09, 0.16))
-    # Suspended bismuth flux crucible hoisted above hearth
+    pv_bellows.add_cylinder("bronze_cast", 0.032, 0.032, 0.60, n_seg=10, axis="x", center=(0.0, 0.0, 0.0))
+    pv_bellows.add_box("copper_coil", (0.40, 0.10, 0.34), (0.0, 0.10, 0.16))
+    pv_bellows.add_box("bronze_cast", (0.10, 0.06, 0.46), (0.0, 0.18, 0.24))
+    # Suspended bismuth flux crucible hoisted above hearth (braided silk cord engages crane jib through +-14 cm hoist)
     pv_cruc = MultiMatMeshBuilder("Mesh_Crucible", mats)
+    pv_cruc.add_tube_between("silk_indigo", (0.0, 0.50, 0.0), (0.0, 0.12, 0.0), 0.012, 0.012, n_seg=6)
     pv_cruc.add_cylinder("bismuth_irid", 0.18, 0.14, 0.26, n_seg=12, center=(0.0, 0.0, 0.0))
     pv_cruc.add_annulus("copper_coil", 0.19, 0.23, -0.03, 0.03, n_seg=16, axis="y", offset=(0.0, 0.06, 0.0))
     out.append(("seers", sid, SceneNodeSpec(
@@ -224,18 +232,21 @@ def build_all_6_stations(mats: Dict[str, PBRMatSpec]) -> List[Tuple[str, str, Sc
     st = MultiMatMeshBuilder(f"{sid}_Base", mats)
     st.add_cylinder("basalt_dark", 1.35, 1.24, 0.24, n_seg=8, smooth=False, center=(0.0, 0.12, 0.0))
     st.add_cylinder("nephrite_jade", 0.92, 0.84, 0.22, n_seg=8, smooth=False, center=(0.0, 0.35, 0.0))
-    st.add_cylinder("bronze_cast", 0.34, 0.28, 0.82, n_seg=16, center=(0.0, 0.87, -0.10))
+    st.add_cylinder("bronze_cast", 0.34, 0.28, 0.88, n_seg=16, center=(0.0, 0.90, -0.10))
+    # Central stationary non-ferrous bronze trunnion spindle rising to dish pivot at (0.0, 2.28, -0.10)
+    st.add_cylinder("bronze_cast", 0.052, 0.045, 1.00, n_seg=14, center=(0.0, 1.80, -0.10))
     st.add_quad_panel("plaque_seer", 0.46, 0.38, (0.0, 0.82, 0.28))
     pv_yaw = MultiMatMeshBuilder("Mesh_TurretYaw", mats)
-    pv_yaw.add_cylinder("bronze_cast", 0.26, 0.22, 0.14, n_seg=16, center=(0.0, 0.0, 0.0))
+    pv_yaw.add_annulus("bronze_cast", 0.085, 0.24, -0.04, 0.04, n_seg=18, axis="y", offset=(0.0, 0.0, 0.0))
     for sx in (-1.0, 1.0):
-        pv_yaw.add_polyline_tube("copper_coil", [(sx * 0.16, 0.04, 0.0), (sx * 0.56, 0.36, 0.0), (sx * 0.60, 0.72, 0.0)], 0.036, n_seg=10)
+        pv_yaw.add_polyline_tube("copper_coil", [(sx * 0.22, 0.04, 0.0), (sx * 0.62, 0.36, 0.0), (sx * 0.72, 0.72, 0.0)], 0.034, n_seg=10)
     pv_dish = MultiMatMeshBuilder("Mesh_ReceiverDish", mats)
-    pv_dish.add_lathe("copper_coil", [(0.02, 0.0), (0.34, 0.08), (0.58, 0.24), (0.64, 0.30)], n_seg=24, offset=(0.0, 0.0, 0.0), rot=rot_x(math.pi * 0.35))
-    pv_dish.add_crystal_prism("flux_cyan_glow", (0.0, 0.12, 0.22), (0.0, 0.4, 0.9), 0.09, 0.28, n_sides=6)
+    pv_dish.add_cylinder("bronze_cast", 0.036, 0.036, 0.16, n_seg=12, axis="x", center=(0.0, 0.0, 0.0))
+    pv_dish.add_lathe("copper_coil", [(0.02, 0.0), (0.34, 0.08), (0.58, 0.24), (0.64, 0.30)], n_seg=24, offset=(0.0, 0.06, 0.08), rot=rot_x(math.pi * 0.35))
+    pv_dish.add_crystal_prism("flux_cyan_glow", (0.0, 0.18, 0.30), (0.0, 0.4, 0.9), 0.09, 0.28, n_sides=6)
     out.append(("seers", sid, SceneNodeSpec(
         name=sid, visual=st, children=[
-            SceneNodeSpec(name="Pivot_TurretYaw", translation=(0.0, 1.38, -0.10), visual=pv_yaw),
+            SceneNodeSpec(name="Pivot_TurretYaw", translation=(0.0, 1.40, -0.10), visual=pv_yaw),
             SceneNodeSpec(name="Pivot_ElevationTrunnion", translation=(0.0, 2.28, -0.10), visual=pv_dish),
             SceneNodeSpec(name="Socket_FluxCoreGlow", translation=(0.0, 2.38, 0.18)),
         ] + _op_children(sid, (0.0, 0.0, 1.52), (2.70, 2.95, 2.70))
@@ -252,6 +263,8 @@ def build_all_6_stations(mats: Dict[str, PBRMatSpec]) -> List[Tuple[str, str, Sc
         st.add_annulus("copper_coil", 0.10, 0.15, -0.04, 0.04, n_seg=14, axis="y", offset=(sx, 2.55, 0.0))
     st.add_box("bronze_cast", (1.92, 0.16, 0.24), (0.0, 2.78, 0.0))
     st.add_box("nephrite_jade", (1.42, 0.12, 0.30), (0.0, 2.92, 0.0))
+    st.add_cylinder("bronze_cast", 0.06, 0.06, 0.08, n_seg=12, center=(0.0, 2.68, 0.0))
+    st.add_cylinder("bronze_cast", 0.08, 0.08, 0.06, n_seg=14, center=(0.0, 0.40, 0.0))
     # Swinging stepped bismuth pendulum suspended from arch crown
     pv_pend = MultiMatMeshBuilder("Mesh_Pendulum", mats)
     pv_pend.add_tube_between("silk_indigo", (0.0, 0.0, 0.0), (0.0, -1.52, 0.0), 0.014, 0.014, n_seg=8)
@@ -259,8 +272,8 @@ def build_all_6_stations(mats: Dict[str, PBRMatSpec]) -> List[Tuple[str, str, Sc
         pv_pend.add_box("bismuth_irid", (rr * 2.0, 0.10, rr * 2.0), (0.0, dy, 0.0))
     # Rotating vernier compass dial on shrine plinth
     pv_dial = MultiMatMeshBuilder("Mesh_VernierDial", mats)
-    pv_dial.add_cylinder("bronze_cast", 0.56, 0.56, 0.05, n_seg=24, center=(0.0, 0.0, 0.0))
-    pv_dial.add_annulus("gold_trim", 0.42, 0.52, -0.03, 0.03, n_seg=24, axis="y", offset=(0.0, 0.03, 0.0))
+    pv_dial.add_cylinder("bronze_cast", 0.56, 0.56, 0.05, n_seg=24, center=(0.0, 0.02, 0.0))
+    pv_dial.add_annulus("gold_trim", 0.42, 0.52, -0.03, 0.03, n_seg=24, axis="y", offset=(0.0, 0.05, 0.0))
     out.append(("seers", sid, SceneNodeSpec(
         name=sid, visual=st, children=[
             SceneNodeSpec(name="Pivot_BalanceBeam", translation=(0.0, 2.66, 0.0), visual=pv_pend),
@@ -273,18 +286,28 @@ def build_all_6_stations(mats: Dict[str, PBRMatSpec]) -> List[Tuple[str, str, Sc
     sid = "seer_harbour_flux_calibration_pillar_rig"
     st = MultiMatMeshBuilder(f"{sid}_Base", mats)
     st.add_cylinder("basalt_dark", 1.15, 1.02, 0.28, n_seg=8, smooth=False, center=(0.0, 0.14, 0.0))
-    st.add_cylinder("nephrite_jade", 0.46, 0.34, 2.18, n_seg=8, smooth=False, center=(0.0, 1.37, 0.0))
-    st.add_annulus("bronze_cast", 0.44, 0.54, -0.06, 0.06, n_seg=20, axis="y", offset=(0.0, 0.46, 0.0))
+    st.add_cylinder("nephrite_jade", 0.44, 0.30, 1.66, n_seg=8, smooth=False, center=(0.0, 1.11, 0.0))
+    # Central slender bronze spindle above y=1.94 so both diamagnetic rings engage Base via bronze hubs & radial spokes!
+    st.add_cylinder("bronze_cast", 0.055, 0.048, 0.80, n_seg=14, center=(0.0, 2.30, 0.0))
+    st.add_annulus("bronze_cast", 0.42, 0.52, -0.06, 0.06, n_seg=20, axis="y", offset=(0.0, 0.46, 0.0))
     st.add_quad_panel("plaque_seer", 0.44, 0.44, (0.0, 1.12, 0.44))
-    # Counter-rotating diamagnetic alignment rings around upper column
+    # Counter-rotating diamagnetic alignment rings around upper spindle
     pv_ring1 = MultiMatMeshBuilder("Mesh_RingOuter", mats)
+    pv_ring1.add_cylinder("bronze_cast", 0.08, 0.08, 0.08, n_seg=14, center=(0.0, 0.0, 0.0))
+    for k in range(4):
+        ang = k * TAU / 4.0
+        pv_ring1.add_tube_between("copper_coil", (math.cos(ang) * 0.08, 0.0, math.sin(ang) * 0.08), (math.cos(ang) * 0.58, 0.0, math.sin(ang) * 0.58), 0.020, 0.018, n_seg=8)
     pv_ring1.add_annulus("bronze_cast", 0.58, 0.68, -0.05, 0.05, n_seg=28, axis="y", offset=(0.0, 0.0, 0.0))
     pv_ring2 = MultiMatMeshBuilder("Mesh_RingInner", mats)
+    pv_ring2.add_cylinder("bismuth_irid", 0.075, 0.075, 0.08, n_seg=14, center=(0.0, 0.0, 0.0))
+    for k in range(4):
+        ang = k * TAU / 4.0 + math.pi * 0.25
+        pv_ring2.add_tube_between("bismuth_irid", (math.cos(ang) * 0.075, 0.0, math.sin(ang) * 0.075), (math.cos(ang) * 0.46, 0.0, math.sin(ang) * 0.46), 0.018, 0.016, n_seg=8)
     pv_ring2.add_annulus("bismuth_irid", 0.46, 0.54, -0.04, 0.04, n_seg=24, axis="y", offset=(0.0, 0.0, 0.0))
-    pv_ring2.add_crystal_prism("flux_cyan_glow", (0.0, 0.28, 0.0), (0.0, 1.0, 0.0), 0.14, 0.46, n_sides=6)
+    pv_ring2.add_crystal_prism("flux_cyan_glow", (0.0, 0.08, 0.0), (0.0, 1.0, 0.0), 0.12, 0.44, n_sides=6)
     out.append(("seers", sid, SceneNodeSpec(
         name=sid, visual=st, children=[
-            SceneNodeSpec(name="Pivot_CrownGear", translation=(0.0, 2.02, 0.0), visual=pv_ring1),
+            SceneNodeSpec(name="Pivot_CrownGear", translation=(0.0, 2.06, 0.0), visual=pv_ring1),
             SceneNodeSpec(name="Pivot_GlobeRing", translation=(0.0, 2.66, 0.0), visual=pv_ring2),
             SceneNodeSpec(name="Socket_BeaconGlow", translation=(0.0, 3.12, 0.0)),
         ] + _op_children(sid, (0.0, 0.0, 1.46), (2.30, 3.40, 2.30))
@@ -298,8 +321,11 @@ def build_all_6_stations(mats: Dict[str, PBRMatSpec]) -> List[Tuple[str, str, Sc
     # Main non-ferrous bronze-and-nephrite console cabinet
     st.add_box("nephrite_jade", (1.76, 1.02, 0.76), (0.0, 0.67, -0.08))
     st.add_box("bronze_cast", (1.84, 0.08, 0.84), (0.0, 1.22, -0.08))
-    # Raised angled p(doom) instrument hood on top-center
+    # Raised angled p(doom) instrument hood on top-center + dial spindle boss + right reel stanchion
     st.add_box("bronze_cast", (0.78, 0.62, 0.42), (0.0, 1.56, -0.20))
+    st.add_cylinder("bronze_cast", 0.045, 0.045, 0.08, n_seg=12, axis="z", center=(0.0, 1.50, 0.04))
+    st.add_box("bronze_cast", (0.10, 0.34, 0.10), (0.66, 1.39, -0.02))
+    st.add_cylinder("bronze_cast", 0.042, 0.042, 0.10, n_seg=12, axis="z", center=(0.66, 1.52, 0.04))
     st.add_quad_panel("plaque_pdoom", 0.66, 0.52, (0.0, 1.56, 0.03))
     # Twin heavy copper superconductor busbars arcing across top & sides
     for sx in (-0.64, 0.64):
@@ -309,16 +335,17 @@ def build_all_6_stations(mats: Dict[str, PBRMatSpec]) -> List[Tuple[str, str, Sc
     st.add_box("punch_tape", (0.86, 0.015, 0.16), (0.0, 1.27, 0.14))
     # Hovering 80-99% p(doom) dial needle (driven by `pdoom_needle_z` mode!)
     pv_needle = MultiMatMeshBuilder("Mesh_PdoomNeedle", mats)
-    pv_needle.add_cylinder("gold_trim", 0.035, 0.035, 0.04, n_seg=14, axis="z", center=(0.0, 0.0, 0.0))
-    pv_needle.add_box("hearth_ember", (0.022, 0.22, 0.016), (0.0, 0.11, 0.025))
+    pv_needle.add_cylinder("gold_trim", 0.035, 0.035, 0.06, n_seg=14, axis="z", center=(0.0, 0.0, -0.01))
+    pv_needle.add_box("hearth_ember", (0.022, 0.22, 0.016), (0.0, 0.11, 0.03))
     # Slow punch-tape feed spool drum on right side of console
     pv_drum = MultiMatMeshBuilder("Mesh_TapeFeedDrum", mats)
-    pv_drum.add_cylinder("copper_coil", 0.18, 0.18, 0.14, n_seg=20, axis="z", center=(0.0, 0.0, 0.0))
-    pv_drum.add_annulus("bronze_cast", 0.17, 0.22, -0.08, 0.08, n_seg=20, axis="z", offset=(0.0, 0.0, 0.0))
+    pv_drum.add_cylinder("bronze_cast", 0.032, 0.032, 0.14, n_seg=12, axis="z", center=(0.0, 0.0, -0.06))
+    pv_drum.add_cylinder("copper_coil", 0.18, 0.18, 0.12, n_seg=20, axis="z", center=(0.0, 0.0, 0.04))
+    pv_drum.add_annulus("bronze_cast", 0.17, 0.22, -0.02, 0.10, n_seg=20, axis="z", offset=(0.0, 0.0, 0.0))
     out.append(("seers", sid, SceneNodeSpec(
         name=sid, visual=st, children=[
             SceneNodeSpec(name="Pivot_PdoomNeedle", translation=(0.0, 1.50, 0.09), visual=pv_needle),
-            SceneNodeSpec(name="Pivot_MainDrum", translation=(0.66, 1.52, 0.14), visual=pv_drum),
+            SceneNodeSpec(name="Pivot_MainDrum", translation=(0.66, 1.52, 0.16), visual=pv_drum),
             SceneNodeSpec(name="Socket_ConsoleGlow", translation=(0.0, 1.88, 0.06)),
         ] + _op_children(sid, (0.0, 0.0, 1.28), (2.30, 2.08, 1.42))
     )))
@@ -327,32 +354,41 @@ def build_all_6_stations(mats: Dict[str, PBRMatSpec]) -> List[Tuple[str, str, Sc
     sid = "as_amber_seal_tally_vault_rig"
     st = MultiMatMeshBuilder(f"{sid}_Base", mats)
     st.add_box("basalt_dark", (2.80, 0.20, 1.80), (0.0, 0.10, 0.0))
-    # Left side: Brushed paktong escrow vault cabinet
-    st.add_box("paktong_brushed", (1.16, 1.72, 1.02), (-0.64, 1.06, -0.14))
+    # Left side: Recessed brushed paktong escrow vault chamber (open front mouth so door_osc_y swings freely!)
+    st.add_box("paktong_brushed", (1.16, 1.72, 0.56), (-0.64, 1.06, -0.37))
+    st.add_box("paktong_brushed", (0.12, 1.72, 0.48), (-1.16, 1.06, 0.15))
+    st.add_box("paktong_brushed", (0.12, 1.72, 0.48), (-0.12, 1.06, 0.15))
+    st.add_box("paktong_brushed", (0.92, 0.08, 0.48), (-0.64, 0.24, 0.15))
+    st.add_box("paktong_brushed", (0.92, 0.36, 0.48), (-0.64, 1.74, 0.15))
+    st.add_cylinder("paktong_brushed", 0.036, 0.036, 1.32, n_seg=12, center=(-1.12, 0.90, 0.42))
     st.add_box("nephrite_jade", (1.24, 0.12, 1.10), (-0.64, 1.98, -0.14))
-    st.add_quad_panel("plaque_amber", 0.48, 0.48, (-0.64, 1.46, 0.40))
+    st.add_quad_panel("plaque_amber", 0.42, 0.32, (-0.64, 1.74, 0.41))
     # Right side: Multi-party bond press twin uprights & crosshead (decoupled platen & lever!)
-    for sx in (0.34, 1.12):
+    for sx in (0.28, 1.18):
         st.add_box("paktong_brushed", (0.14, 1.66, 0.22), (sx, 1.03, -0.06))
-    st.add_box("paktong_brushed", (0.98, 0.18, 0.28), (0.73, 1.88, -0.06))
+    st.add_box("paktong_brushed", (1.06, 0.18, 0.28), (0.73, 1.88, -0.06))
+    st.add_cylinder("paktong_brushed", 0.10, 0.10, 0.08, n_seg=14, center=(0.73, 2.00, -0.06))
     st.add_box("nephrite_jade", (0.64, 0.58, 0.56), (0.73, 0.49, -0.06))
-    # Decoupled vertical bond-press platen block (`Pivot_PlatenBlock` -> `platen_drop_y`)
+    # Decoupled vertical bond-press platen block (`Pivot_PlatenBlock` -> `platen_drop_y`, central screw engages crosshead!)
     pv_platen = MultiMatMeshBuilder("Mesh_PlatenBlock", mats)
+    pv_platen.add_cylinder("paktong_brushed", 0.038, 0.038, 0.72, n_seg=12, center=(0.0, 0.34, 0.0))
     pv_platen.add_box("gold_trim", (0.48, 0.16, 0.40), (0.0, 0.0, 0.0))
     pv_platen.add_cylinder("amber_seal_glow", 0.12, 0.12, 0.06, n_seg=18, center=(0.0, -0.11, 0.0))
-    # Decoupled front-arc press lever bar (`Pivot_PullBar` -> `press_bar_y`)
+    # Decoupled front-arc press lever bar (`Pivot_PullBar` -> `press_bar_y`) seated on crosshead boss
     pv_bar = MultiMatMeshBuilder("Mesh_PullBar", mats)
-    pv_bar.add_tube_between("paktong_brushed", (0.0, 0.0, 0.0), (0.0, 0.0, 0.52), 0.026, 0.026, n_seg=10)
-    pv_bar.add_sphere("amber_seal_glow", 0.055, center=(0.0, 0.0, 0.54))
-    # Hinged paktong vault door on left cabinet (`Pivot_VaultDoor` -> `door_osc_y`)
+    pv_bar.add_cylinder("paktong_brushed", 0.075, 0.075, 0.08, n_seg=14, center=(0.0, 0.0, 0.0))
+    pv_bar.add_tube_between("paktong_brushed", (0.0, 0.0, 0.0), (0.0, 0.0, 0.56), 0.026, 0.026, n_seg=10)
+    pv_bar.add_sphere("amber_seal_glow", 0.055, center=(0.0, 0.0, 0.58))
+    # Hinged paktong vault door on left cabinet (`Pivot_FireboxDoor` -> `door_osc_y`)
     pv_door = MultiMatMeshBuilder("Mesh_VaultDoor", mats)
-    pv_door.add_box("paktong_brushed", (0.82, 1.24, 0.08), (0.41, 0.0, 0.0))
-    pv_door.add_cylinder("amber_seal_glow", 0.16, 0.16, 0.05, n_seg=20, axis="z", center=(0.41, 0.0, 0.06))
+    pv_door.add_cylinder("paktong_brushed", 0.026, 0.026, 1.18, n_seg=10, center=(0.0, 0.0, 0.0))
+    pv_door.add_box("paktong_brushed", (0.76, 1.14, 0.05), (0.44, 0.0, 0.02))
+    pv_door.add_cylinder("amber_seal_glow", 0.15, 0.15, 0.04, n_seg=20, axis="z", center=(0.44, 0.0, 0.055))
     out.append(("amber_seal", sid, SceneNodeSpec(
         name=sid, visual=st, children=[
-            SceneNodeSpec(name="Pivot_PlatenBlock", translation=(0.73, 1.38, -0.06), visual=pv_platen),
-            SceneNodeSpec(name="Pivot_PullBar", translation=(0.73, 2.04, 0.16), visual=pv_bar),
-            SceneNodeSpec(name="Pivot_FireboxDoor", translation=(-1.06, 0.88, 0.44), visual=pv_door),
+            SceneNodeSpec(name="Pivot_PlatenBlock", translation=(0.73, 1.24, -0.06), visual=pv_platen),
+            SceneNodeSpec(name="Pivot_PullBar", translation=(0.73, 2.07, -0.06), visual=pv_bar),
+            SceneNodeSpec(name="Pivot_FireboxDoor", translation=(-1.10, 0.90, 0.43), visual=pv_door),
             SceneNodeSpec(name="Socket_SealGlow", translation=(-0.64, 1.56, 0.52)),
         ] + _op_children(sid, (0.28, 0.0, 1.46), (2.80, 2.15, 1.80))
     )))
@@ -421,6 +457,7 @@ def main() -> None:
     stations = build_all_6_stations(mats)
     assert len(stations) == 6
     for idx, (cult, sid, root_spec) in enumerate(stations, 1):
+        audit_station_16_phases_connected(sid, root_spec)
         out_p = STATION_OUT_DIR / f"{sid}.glb"
         tris, nbytes, stats = export_pbr_setpieces_glb(
             out_p, sid, [root_spec], mats, "build_seers_amber_stations_and_setpieces.py"

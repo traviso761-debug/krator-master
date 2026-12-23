@@ -6,6 +6,7 @@ pieces). Every one is a 0.0-share tier in `bandits` with the band's region and b
 
   hl_old_jud_inkfinger_bf08   Old Jud Inkfinger (m), Bookman of Wildcat's Deeds       the Deeds-book pack and ink-horn
   hl_hwyl_bonesinger_bf08     Hwyl Bonesinger, bigun of the Hornbairns (sex unset)    the bone helm of pipes, the ivory ring
+  hl_ninefingers_hob_bf08     Ninefingers Hob (g), Dalab giant bigun of Crag Drove    the notched drove-horn rack & barricade boss
   hl_millstone_bf13           Millstone, the Goldclaws' Bulwark (sex unset)           the great round shield, the millstone
   hl_tally_bone_bf13          the Tally-Bone, a Tender (sex unset)                    the rack of face-down oracle bones
   hl_sixth_bf14               Sixth (m), the one rider of a Geomancer six             the scorched helm, six studs, five black
@@ -13,9 +14,9 @@ pieces). Every one is a 0.0-share tier in `bandits` with the band's region and b
   hl_marta_ninefinger_pf08    Marta Ninefinger (f), PF-08                             the speaker's oar across the hung net
 
 Where the lore gives no sex (Hwyl, and the two Goldclaws, as their Interdictor) the tier is built in both, as the band's
-ranks are. Ninefingers Hob (BF-08, a Dalab giant) is not built: Godot-native pieces fit only mpfb_male and mpfb_female
-(mpfb_giant has no native kit). Writes only `bdt_*_hl_*` pieces and `out/z_outlaw_w3e_herolite_manifest.json` (apply
-with patch_native_overlay.py).
+ranks are. Ninefingers Hob (BF-08c, a Dalab giant) compiles his Crag Drove lieutenant base slots and signature piece onto
+`mpfb_giant` (`bdt_g_*`). Writes `bdt_*` pieces and `out/z_outlaw_w3e_herolite_manifest.json` (apply with
+patch_native_overlay.py).
 
   python godot/tools/godot_native_garments/outlaw_herolite_w3e_native.py
 """
@@ -45,12 +46,17 @@ import outlaw_bands_lib as ob  # noqa: E402
 import outlaw_bands_w2_native as w2  # noqa: E402
 import arms_wardrobe_lib as lib  # noqa: E402
 import compiler as gnat  # noqa: E402
-from garments.core import set_body  # noqa: E402
+from garments import core  # noqa: E402
+from garments.core import chest_front, set_body  # noqa: E402
 from garments.paint import P, B, PN  # noqa: E402
+from garments.types.footwear import boots  # noqa: E402
 from garments.types.headgear import horn, turban  # noqa: E402
+from garments.types.limbs import full_gloves  # noqa: E402
 
 GCD = w3a.GCD
 PIECE = ob.compile_piece
+SEX_TO_KEY = {"m": "male", "f": "female", "g": "giant"}
+SEX_TO_BODY = {"m": "mpfb_male", "f": "mpfb_female", "g": "mpfb_giant"}
 
 ob.OUT_HEX.update({
     "hl_ink": "#1c1a22",          # Jud's ink
@@ -58,19 +64,22 @@ ob.OUT_HEX.update({
     "hl_ivory": "#e8dcc0",        # the Hornbairns' ivory ring
     "hl_scorch": "#3a3330",       # Sixth's heat-blacked bronze
     "hl_scorch_hi": "#8a6a3e",
+    "hl_obsidian": "#181a20",     # the Notch's obsidian & carapace barricade
 })
 
 # tier -> (band code, sexes, label, base lieutenant tier, slot of the signature piece)
 HL: Dict[str, Tuple[str, str, str, str, str]] = {
     "hl_old_jud_inkfinger_bf08": ("BF-08", "m", "Old Jud Inkfinger · Bookman of Wildcat's Deeds (BF-08)", "bf08_wildcat_lieutenant", "back"),
     "hl_hwyl_bonesinger_bf08": ("BF-08", "mf", "Hwyl Bonesinger · Bigun of the Hornbairns (BF-08b)", "bf08b_hornbairn_lieutenant", "head"),
+    "hl_ninefingers_hob_bf08": ("BF-08", "g", "Ninefingers Hob · Bigun of the Crag Drove (BF-08c)", "bf08c_crag_drove_lieutenant", "back"),
     "hl_millstone_bf13": ("BF-13", "mf", "Millstone · the Goldclaws' Bulwark (BF-13)", "bf13_line_warrior", "back"),
     "hl_tally_bone_bf13": ("BF-13", "mf", "the Tally-Bone · Tender of the Goldclaws (BF-13)", "bf13_tender", "back"),
     "hl_sixth_bf14": ("BF-14", "m", "Sixth · Holder of the Clutch (BF-14 Ifrilen)", "bf14_lieutenant", "head"),
     "hl_lacquer_nails_bf14": ("BF-14", "f", "Lacquer-Nails · the Ifrilen's Fence in Mungo (BF-14)", "bf14_lieutenant", "head"),
     "hl_marta_ninefinger_pf08": ("PF-08", "f", "Marta Ninefinger · PF-08 Bargewreckers", "pf08_speaker", "back"),
 }
-NAMES = {"hl_old_jud_inkfinger_bf08": "Old Jud Inkfinger", "hl_hwyl_bonesinger_bf08": "Hwyl Bonesinger", "hl_millstone_bf13": "Millstone (Bulwark)",
+NAMES = {"hl_old_jud_inkfinger_bf08": "Old Jud Inkfinger", "hl_hwyl_bonesinger_bf08": "Hwyl Bonesinger",
+         "hl_ninefingers_hob_bf08": "Ninefingers Hob", "hl_millstone_bf13": "Millstone (Bulwark)",
          "hl_tally_bone_bf13": "the Tally-Bone (Tender)", "hl_sixth_bf14": "Sixth", "hl_lacquer_nails_bf14": "Lacquer-Nails",
          "hl_marta_ninefinger_pf08": "Marta Ninefinger"}
 
@@ -82,6 +91,9 @@ FACES: Dict[Tuple[str, str], Dict[str, Any]] = {
                                        "eye_colors": ["#3a4a3a"], "beard": "Goatee", "morph": {"age": 0.50, "muscle": 0.62, "weight": 0.24, "proportions": 0.55}},
     ("hl_hwyl_bonesinger_bf08", "f"): {"ancestry": {"caucasian": 0.82, "asian": 0.12, "african": 0.06}, "skin": ["#cfa283"], "hair_colors": ["#3a2a1c"],
                                        "eye_colors": ["#3a4a3a"], "morph": {"age": 0.50, "muscle": 0.62, "weight": 0.24, "proportions": 0.55}},
+    ("hl_ninefingers_hob_bf08", "g"): {"ancestry": {"african": 0.35, "asian": 0.35, "caucasian": 0.30}, "skin": ["#6a8a4c"], "hair": "short02",
+                                       "hair_colors": ["#24301c"], "eye_colors": ["#6b5a2e"], "beard": "wdg_scruffy_beard",
+                                       "morph": {"age": 0.56, "muscle": 0.88, "weight": 0.42, "proportions": 0.56}},
     ("hl_sixth_bf14", "m"): {"ancestry": {"asian": 0.72, "caucasian": 0.16, "african": 0.12}, "skin": ["#8a603e"], "hair_colors": ["#110e0c"],
                              "eye_colors": ["#24180f"], "beard": None, "morph": {"age": 0.36, "muscle": 0.66, "weight": 0.12, "proportions": 0.58}},
     ("hl_lacquer_nails_bf14", "f"): {"ancestry": {"asian": 0.66, "caucasian": 0.24, "african": 0.10}, "skin": ["#c69870"], "hair_colors": ["#1b1612"],
@@ -101,7 +113,7 @@ def _lock(parts: List[Any]) -> List[Any]:
 
 def _kit_item(s: str, gid: str) -> Dict[str, Any]:
     """A W2 piece's kit entry (its GLB is what a back piece seats on)."""
-    sex = "male" if s == "m" else "female"
+    sex = SEX_TO_KEY[s]
     for it in json.loads((GCD / f"mpfb_{sex}" / "kit_godot_native.json").read_text(encoding="utf-8"))["items"]:
         if it["id"] == gid:
             return it
@@ -109,7 +121,7 @@ def _kit_item(s: str, gid: str) -> Dict[str, Any]:
 
 
 def _base(s: str, tid: str) -> Dict[str, Any]:
-    sex = "male" if s == "m" else "female"
+    sex = SEX_TO_KEY[s]
     peoples = json.loads((GCD / "godot_native_peoples.json").read_text(encoding="utf-8"))
     B_ = next(p for p in peoples["peoples"] if p["id"] == "bandits")
     return B_["outfits"][sex][HL[tid][3]]
@@ -223,19 +235,92 @@ def sig_marta(s: str, px: str, base: Dict[str, Any]) -> Dict[str, Any]:
                  role="important_npc")
 
 
+def build_hob_giant(px: str, label: str) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
+    """Ninefingers Hob (`mpfb_giant`): compiles the Crag Drove lieutenant base slots (`head`, `torso`, `gloves`, `legs`,
+    `feet`) onto `mpfb_giant` (`bdt_g_bf08_*`) plus Hob's signature dorsal trophy rack of notched Crag Drove beast-horns
+    and obsidian barricade carapace boss (`bdt_g_hl_ninefingers_hob_drove_horns`)."""
+    base_px = "bdt_g_bf08"
+    p_hide = P("fg_hide", 0.05, [B("bottom", 0.0, 0.06, "ob_daub", "fg_daub", "fg_hide", 0.12), B("top", 0.10, 0.13, "solid", "fg_soot")], fabric="leather.buckskin")
+    p_hide_plain = P("fg_hide", 0.05, [B("bottom", 0.0, 0.03, "solid", "fg_soot")], fabric="leather.buckskin")
+    p_fur = P("fg_fur", 0.07, fabric="fur.wolf")
+    p_wool = P("fg_wool", 0.06, [B("bottom", 0.0, 0.04, "solid", "fg_soot")], fabric="cloth.wool.fulled")
+    p_leather = P("fg_soot", 0.04, fabric="leather.polished")
+    p_white = P("fg_white_plate", 0.04, [B("bottom", 0.0, 0.03, "ob_daub", "fg_daub", "fg_white_plate", 0.10)], fabric="armor.lamellar.rawhide")
+    p_bone = P("fg_bone", 0.03, [B("top", 0.0, 0.05, "solid", "fg_soot")], fabric="armor.lamellar.horn")
+    p_obs = P("hl_obsidian", 0.02, [B("bottom", 0.0, 0.05, "solid", "rv_bronze")], fabric="leather.chitin.carapace")
+
+    g_items: List[Dict[str, Any]] = []
+    g_items.append(PIECE(f"{base_px}_bone_helm", "Fellband Giant Lieutenant's Bone-Combed Hide Helm", "head",
+                         [ob.helm(f"{base_px}_helm", P("fg_white_plate", 0.03, [B("bottom", 0.0, 0.03, "solid", "fg_soot")], fabric="armor.lamellar.rawhide"), comb=0.004),
+                          ob.head_band(f"{base_px}_helm_band", p_fur, f0=0.68, f1=0.74, ease=0.032)], covers_hair=True))
+
+    tr3, slv3 = ob.tunic(f"{base_px}_crag_drove_lt", p_hide, hem="thigh")
+    plate = ob.chest_plate(f"{base_px}_crag_drove_lt_plate", tr3, p_white, core.TOP - 0.028, core.WAIST + 0.016,
+                           ang_span=(0.25 * math.pi, 1.75 * math.pi), clearance=0.0105)
+    fur = lib.proud_collar_shawl(f"{base_px}_crag_drove_lt_fur", 0.122, p_fur, [tr3, plate], drop=0.098)
+    bl3 = ob.belt(f"{base_px}_crag_drove_lt_belt", p_leather, [tr3, plate])
+    torso_ent = PIECE(f"{base_px}_crag_drove_lt_plates", "Crag Drove Giant Lieutenant's Whitened Hide Plates & Fur Mantle (Horn Token)", "torso",
+                      [tr3, slv3, plate, fur, bl3] + w2.fell_token(f"{base_px}_crag_drove_lt_tok", "horn", [plate], chest_front(core.CHEST - 0.01, 0.03, x=0.0)))
+    g_items.append(torso_ent)
+
+    g_items.append(PIECE(f"{base_px}_hide_mitts", "Fellband Giant Fur-Cuffed Hide Mitts", "gloves",
+                         full_gloves(f"{base_px}_glv", p_fur, p_hide_plain, f0=0.60, ease=0.014)))
+    legs, feet = w2.legs_boots(base_px, p_wool, p_hide_plain, p_hide_plain, p_fur, top=0.40)
+    g_items.append(PIECE(f"{base_px}_wool_trews", "Fellband Giant Sooted Wool Trews", "legs", legs, legged=True))
+    g_items.append(PIECE(f"{base_px}_fur_brogues", "Fellband Giant Fur-Topped Hide Brogues", "feet", feet))
+
+    # Signature piece (`back`): Wolf-fur & hide pack + obsidian-and-carapace Notch barricade boss + twin notched drove-horns
+    pk, oc = ob.pack(f"{px}_pack", torso_ent, p_hide_plain, p_wool, w=0.19, h=0.21)
+    boss = ob.on_pack(f"{px}_barricade_boss", oc, 0.0, 0.0, (0.130, 0.048, 0.145), p_obs)
+    horns = []
+    for sx, tag in ((-1.0, "R"), (1.0, "L")):
+        b0 = oc + np.array([sx * 0.065, 0.024, 0.03])
+        horns.append(horn(f"{px}_horn_{tag}",
+                          [b0, b0 + np.array([sx * 0.095, 0.030, 0.085]), b0 + np.array([sx * 0.070, 0.040, 0.195])],
+                          0.022, 0.005, p_bone, n=10, rows=8, rigid_joint="Spine2"))
+    roll = ob.bedroll(f"{px}_roll", oc, p_fur, dz=-0.12, r=0.048)
+    sig_ent = PIECE(f"{px}_drove_horns", "Ninefingers Hob's Notched Drove-Horn Tally Rack & Obsidian Barricade Boss", "back",
+                    ob.lock_back(pk + _lock([boss, roll] + horns)), role="important_npc")
+    sig_ent["signature_lite"] = True
+    g_items.append(sig_ent)
+
+    band = w3a._band("BF-08")
+    o: Dict[str, Any] = {
+        "type": "important_npc",
+        "char_type": "important_npc",
+        "role": "important_npc",
+        "region": band["id"],
+        "body_from": "giants",
+        "label": label,
+        "head": f"{base_px}_bone_helm",
+        "torso": f"{base_px}_crag_drove_lt_plates",
+        "gloves": f"{base_px}_hide_mitts",
+        "legs": f"{base_px}_wool_trews",
+        "feet": f"{base_px}_fur_brogues",
+        "back": sig_ent["id"],
+        "hold": {"R": "msh_fell_icecutter_war_pick", "L": "bdt_fg_crag_drove_horn_tip"},
+    }
+    o.update(FACES[("hl_ninefingers_hob_bf08", "g")])
+    return g_items, o
+
+
 SIG: Dict[str, Callable[[str, str, Dict[str, Any]], Dict[str, Any]]] = {
     "hl_old_jud_inkfinger_bf08": sig_jud, "hl_hwyl_bonesinger_bf08": sig_hwyl, "hl_millstone_bf13": sig_millstone, "hl_tally_bone_bf13": sig_tally,
     "hl_sixth_bf14": sig_sixth, "hl_lacquer_nails_bf14": sig_lacquer, "hl_marta_ninefinger_pf08": sig_marta,
 }
 
 
-def _worker(job: Tuple[str, str]) -> Tuple[Dict[str, Any], Dict[str, Any]]:
+def _worker(job: Tuple[str, str]) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
     tid, s = job
     code, _sx, label, _base_tid, slot = HL[tid]
-    base = _base(s, tid)
     px = f"bdt_{s}_hl_{tid[3:].rsplit('_', 1)[0]}"
+    if s == "g":
+        with ob.scope():
+            set_body("mpfb_giant")
+            return build_hob_giant(px, label)
+    base = _base(s, tid)
     with ob.scope():
-        set_body("mpfb_male" if s == "m" else "mpfb_female")
+        set_body(SEX_TO_BODY[s])
         if code == "BF-13":
             with w2._lzm().lizardmen_motif_scope():
                 ent = SIG[tid](s, px, base)
@@ -246,7 +331,7 @@ def _worker(job: Tuple[str, str]) -> Tuple[Dict[str, Any], Dict[str, Any]]:
     o = {k: v for k, v in base.items() if k not in ("label",)}
     o.update({"type": "important_npc", "char_type": "important_npc", "role": "important_npc", "label": label, slot: ent["id"]})
     o.update(FACES.get((tid, s), {}))
-    return ent, o
+    return [ent], o
 
 
 def main(argv=None) -> int:
@@ -261,26 +346,31 @@ def main(argv=None) -> int:
         for fu, j in futs.items():
             res[j] = fu.result()
     props = w3a._props()
-    items = {"m": [], "f": []}
+    items: Dict[str, List[Dict[str, Any]]] = {"m": [], "f": [], "g": []}
     patches = []
     for tid, (code, sexes, label, base_tid, slot) in HL.items():
         band = w3a._band(code)
         assert base_tid in sum((band["ranks"][r] for r in band["ranks"]), []), f"{tid}: {base_tid} is not a {code} rank"
-        pt = {"people_id": "bandits", "tier_id": tid, "share": 0.0, "label": label}
+        pt: Dict[str, Any] = {"people_id": "bandits", "tier_id": tid, "share": 0.0, "label": label}
         for s in sexes:
-            ent, o = res[(tid, s)]
-            assert o["region"] == band["id"] and o.get("body_from") == band.get("body_from"), tid
+            ents, o = res[(tid, s)]
+            bf_ok = (o.get("body_from") in (band.get("body_from"), None)) or (s == "g" and o.get("body_from") == "giants")
+            assert o["region"] == band["id"] and bf_ok, tid
             for hk, pid in (o.get("hold") or {}).items():
                 assert pid in props and ob.hand_fits(props[pid], hk), f"hold {tid}.{hk}={pid}"
-            gp = GCD / ent["glb"]
-            assert gp.exists() and gp.with_suffix(".gshapes.bin").exists(), gp
-            items[s].append(ent)
-            pt["male" if s == "m" else "female"] = o
-            print(f"[audit] {tid} ({s}): {slot} {ent['id']} over {base_tid}")
+            sig_ents = [e for e in ents if e.get("signature_lite")]
+            assert len(sig_ents) == 1 and sig_ents[0]["slot"] == slot, f"{tid}: signature_lite"
+            for ent in ents:
+                gp = GCD / ent["glb"]
+                assert gp.exists() and gp.with_suffix(".gshapes.bin").exists(), gp
+                items[s].append(ent)
+            pt[SEX_TO_KEY[s]] = o
+            print(f"[audit] {tid} ({s}): {slot} {sig_ents[0]['id']} over {base_tid} ({len(ents)} pieces)")
         patches.append(pt)
     gnat.write_culture_manifest(culture_id="bandits", people_entry=None, male_items=items["m"], female_items=items["f"],
                                 props_list=[], elapsed_sec=time.perf_counter() - t0,
-                                manifest_stem="z_outlaw_w3e_herolite", tier_patches=patches)
+                                manifest_stem="z_outlaw_w3e_herolite", tier_patches=patches,
+                                giant_items=items["g"])
     write_registry()
     return 0
 
@@ -293,10 +383,13 @@ def write_registry() -> None:
     text = reg_p.read_text(encoding="utf-8")
     rows_by: Dict[str, List[Dict[str, Any]]] = {}
     for tid, (code, sexes, _label, base_tid, slot) in HL.items():
-        rows_by.setdefault(code, []).append({"name": NAMES[tid], "tier": tid, "sex": {"m": "male", "f": "female"}.get(sexes), "base": base_tid,
-                                             "signature": slot})
-    rows_by["BF-08"].append({"name": "Ninefingers Hob", "tier": None, "sex": "male", "base": "bf08c_crag_drove_lieutenant", "signature": None,
-                             "blocked": "a Dalab giant: mpfb_giant has no Godot-native kit"})
+        rows_by.setdefault(code, []).append({
+            "name": NAMES[tid],
+            "tier": tid,
+            "sex": SEX_TO_KEY.get(sexes),
+            "base": base_tid,
+            "signature": slot,
+        })
     for code, rows in rows_by.items():
         pat = re.compile(r'("code": "%s",.*?"hero_lite": \[[^\]]*\])(,\n   "hero_lite_tiers": \[.*?\}\])?' % re.escape(code), re.S)
         text, n = pat.subn(lambda m: m.group(1) + ',\n   "hero_lite_tiers": ' + json.dumps(rows, ensure_ascii=False), text, count=1)
@@ -306,7 +399,7 @@ def write_registry() -> None:
     if "`hero_lite_tiers`" not in text:
         text = text.replace("`status`: built", note + "`status`: built", 1)
     reg = json.loads(text)
-    assert sum(len(b.get("hero_lite_tiers") or []) for b in reg["bands"]) == len(HL) + 1
+    assert sum(len(b.get("hero_lite_tiers") or []) for b in reg["bands"]) == len(HL)
     reg_p.write_text(text, encoding="utf-8", newline="\n")
 
 

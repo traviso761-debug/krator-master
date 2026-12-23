@@ -209,7 +209,7 @@ def sig_shadow_abbot(c, clip, cycle=8.0):
 
     def frame(t, loc):
         a = 2 * math.pi * t / cycle
-        look = _w(t, cycle, 0.46, 0.58, 0.72, 0.86)
+        look = _w(t, cycle, 0.34, 0.46, 0.62, 0.76)
         p.turn(loc, 'Spine1', mp._Rx(0.03 + 0.02 * math.sin(2 * a)))
         p.turn(loc, 'Head', mp._Ry(0.38 * look) @ mp._Rx(0.36 * (1 - look) + 0.02))
         return {}

@@ -18,8 +18,8 @@
    "size": 512,
    "source": {
     "albedo": "fb7b9b602d1f1280cef80ab0f340d605e38df158",
-    "normal": "30d20839c901cad7ef2dae42d553bb87ebff561c",
-    "roughness": "8962765d040dc4d238d54ac747d31d0994870cff"
+    "normal": "e63101e285ae917582e1677fcba896c3641feb65",
+    "roughness": "d3e93d76f39fbc3f7386341182fc76e28d187b6d"
    },
    "specular": 0.5,
    "tint": {
@@ -46,8 +46,8 @@
    "size": 512,
    "source": {
     "albedo": "917079f3e661735475c17cc10fd67d6a7b634add",
-    "normal": "bbef2bcf566c03b74b87c4512fda9db7d12411f1",
-    "roughness": "77dfdaed6f601f8949e71807ef699f7f089be5cb"
+    "normal": "aaa22d124833b4ee95ed4c0fa348a13d054f995c",
+    "roughness": "64bd5e59b3293eaee6f9f741cff9e78c7c990123"
    },
    "specular": 0.5,
    "tint": {
@@ -74,8 +74,8 @@
    "size": 512,
    "source": {
     "albedo": "af7adc9455992f26794f7e9b936ebe3a37adf382",
-    "normal": "d48d7f01169b9c84b0ae16c535c9e3f478802b3c",
-    "roughness": "d6d8ba3cb182e58a441c082cb12fee1cecd07bc0"
+    "normal": "105d73a9afac3a663cb84de7fbc2abd37e0eef3a",
+    "roughness": "b7504947b92c5738f912286ee0425873ed69738e"
    },
    "specular": 0.5,
    "tint": {
@@ -102,8 +102,8 @@
    "size": 512,
    "source": {
     "albedo": "fa4134e9f6547341fa882c410b94afaa96d67cb5",
-    "normal": "927369a3bf178d74124c604c1804d50dfb922b93",
-    "roughness": "7889320c1fdb7f6cc28482aa0409ac4090c19e05"
+    "normal": "1c28443a308bbc3e0271da53307c314afe4a1b20",
+    "roughness": "79aaf0bdfcb0981c01df48eedce29d22bb1cadf6"
    },
    "specular": 0.5,
    "tint": {
@@ -254,8 +254,8 @@
    "size": 512,
    "source": {
     "albedo": "fa4134e9f6547341fa882c410b94afaa96d67cb5",
-    "normal": "927369a3bf178d74124c604c1804d50dfb922b93",
-    "roughness": "7889320c1fdb7f6cc28482aa0409ac4090c19e05"
+    "normal": "1c28443a308bbc3e0271da53307c314afe4a1b20",
+    "roughness": "79aaf0bdfcb0981c01df48eedce29d22bb1cadf6"
    },
    "specular": 0.5,
    "tint": {
@@ -510,8 +510,8 @@
    "size": 512,
    "source": {
     "albedo": "e18871dc88a8ec8471049d0afa2bf81966e39d5e",
-    "normal": "4ad8ba9c258f470e36337e1eec5d589bd8073b78",
-    "roughness": "f15689afe9df56d6bd709d910b8ff8a9e9b94134"
+    "normal": "9f2a7e44d1b17a1330b754c350efa5fbc9668ef8",
+    "roughness": "ecda5417d4791895846a1a388bd354fe56e94c71"
    },
    "specular": 0.25,
    "tint": {
@@ -547,6 +547,36 @@
     "keep": 1.0,
     "mean": 0.45303479194192325,
     "sourceMean": 0.453
+   }
+  },
+  "ground.loam": {
+   "breakup": null,
+   "card": false,
+   "files": {
+    "map": "ground.loam.albedo.webp",
+    "normalMap": "ground.loam.normal.webp",
+    "roughnessMap": "ground.loam.rough.webp"
+   },
+   "lib": "ground.loam.savanna",
+   "metal": 0,
+   "normalScale": 1.0,
+   "roughLift": 0.0,
+   "scale": [
+    2.6,
+    2.6
+   ],
+   "size": 512,
+   "source": {
+    "albedo": "5073883b202b06c1d5d926de9fc30eee6b2962cd",
+    "normal": "5e57fc251ed8c48a923953b629c416578bb165aa",
+    "roughness": "7cd1ea64cb5516b28ad03e5d0eb650ecd2f4d914"
+   },
+   "specular": 0.5,
+   "tint": {
+    "contrast": 1.0,
+    "keep": 1.0,
+    "mean": 0.40866866403317914,
+    "sourceMean": 0.4087
    }
   },
   "ground.salt": {
@@ -594,8 +624,8 @@
    "size": 512,
    "source": {
     "albedo": "ce4539c8c3115ff1173a953474733f868bd1e67b",
-    "normal": "711aa0d549b4acd1571ab003600887bbfbb20fe5",
-    "roughness": "863a720b0727d366b01de3e39f399dba32a62352"
+    "normal": "dd4019beb099829dafc20cc9e80c636ba426777c",
+    "roughness": "868d08b003f50d01e043d9690158de81fcfa8bce"
    },
    "specular": 0.25,
    "tint": {
@@ -622,8 +652,8 @@
    "size": 256,
    "source": {
     "albedo": "094587e4913979dbf2ca4f94109dee709cb05c20",
-    "normal": "05c679bd515f4382f425dff65dae65c02a5b655f",
-    "roughness": "348de4c7e582d1b71d48275bc4fa787104ce42fe"
+    "normal": "33feb0c69c8cd22c0a37602490f9508300a7e815",
+    "roughness": "5bd0dcc60035d4058a282a092d0334b76fc8d3ce"
    },
    "specular": 0.5,
    "tint": {
@@ -678,8 +708,8 @@
    "size": 512,
    "source": {
     "albedo": "70547b9d231d9b9a4e0dd1bde4af27f83d12a025",
-    "normal": "c045d71f6724115c4b065e3193950d21dd6bf20f",
-    "roughness": "67d9ff1809ad5e67f4f5acc8d73fdcaddcab5ccb"
+    "normal": "15f9fa4ff32f0f2a9a2809a1f3a9947f91a69188",
+    "roughness": "1774ba463f19e42d68e86ed07fee4e1a296c688a"
    },
    "specular": 0.25,
    "tint": {
@@ -779,6 +809,34 @@
     "sourceMean": 0.4059
    }
   },
+  "leaflet.miombo": {
+   "anchor": "center",
+   "breakup": null,
+   "card": true,
+   "files": {
+    "map": "leaflet.miombo.albedo.webp"
+   },
+   "lib": "card.leaf.miombo",
+   "metal": 0,
+   "normalScale": 1.0,
+   "plants": 1,
+   "roughLift": 0.0,
+   "scale": [
+    1,
+    1
+   ],
+   "size": 512,
+   "source": {
+    "albedo": "4b013e667e699b1783e362ba1cf7bf9c6aeb6427"
+   },
+   "specular": 0.5,
+   "tint": {
+    "contrast": 1.0,
+    "keep": 0.15,
+    "mean": 0.35704631530758435,
+    "sourceMean": 0.357
+   }
+  },
   "lily": {
    "anchor": "center",
    "breakup": null,
@@ -830,8 +888,8 @@
    "size": 512,
    "source": {
     "albedo": "21de94321840ed07219c60fcc35348ae8c8b2d17",
-    "normal": "a43847363bd922d9c758b540c8071af3fd558af7",
-    "roughness": "0230754a6869f4fd373ba311f65e5eaa21dbe450"
+    "normal": "5de17a4481f33386ae69afb5ada9439a5e4bb062",
+    "roughness": "070c3b026453329bc67b9d9a5dd36d57b13c8036"
    },
    "specular": 0.5,
    "tint": {
@@ -1038,8 +1096,8 @@
    "size": 512,
    "source": {
     "albedo": "af7adc9455992f26794f7e9b936ebe3a37adf382",
-    "normal": "d48d7f01169b9c84b0ae16c535c9e3f478802b3c",
-    "roughness": "d6d8ba3cb182e58a441c082cb12fee1cecd07bc0"
+    "normal": "105d73a9afac3a663cb84de7fbc2abd37e0eef3a",
+    "roughness": "b7504947b92c5738f912286ee0425873ed69738e"
    },
    "specular": 0.5,
    "tint": {
@@ -1100,8 +1158,8 @@
    "size": 512,
    "source": {
     "albedo": "90feb0f9696a382c09184bb9c7c36acc8ee8d7b6",
-    "normal": "9eee2e1512c03c67e7cab02042440df342f8bed6",
-    "roughness": "b782aae805e5e68b6fde13b04169dddf26866121"
+    "normal": "19cd5f0bc6c32b55757b5211905ec8ba04c8c53f",
+    "roughness": "0208aeda3f84b5801d6bc661b083744dee3da574"
    },
    "specular": 0.5,
    "tint": {

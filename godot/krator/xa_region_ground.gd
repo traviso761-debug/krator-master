@@ -2009,7 +2009,7 @@ static func rock_meshes() -> Array:
 	var m := StandardMaterial3D.new()
 	m.albedo_texture = _rock_tex(repo + "/biomes/xanadu/tex/rock.albedo.webp", "albedo")
 	m.albedo_color = Color(0.78, 0.76, 0.72)
-	var nt: Texture2D = _rock_tex(repo + "/core/materials/library/rock.limestone.karst/normal.png", "normal")
+	var nt: Texture2D = _rock_tex(repo + "/core/materials/library/rock.limestone.karst/normal.jpg", "normal")
 	if nt != null:
 		m.normal_enabled = true
 		m.normal_texture = nt

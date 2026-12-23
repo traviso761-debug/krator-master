@@ -4,13 +4,13 @@
  "size": 512,
  "families": {
   "maCantera": {
-   "lib": "stone.sandstone.ashlar",
+   "lib": "stone.coral.colonial",
    "scale": [
     2.4,
     2.4
    ],
    "tint": {
-    "keep": 0,
+    "keep": 0.2,
     "mean": 0.68
    },
    "metal": 0,
@@ -42,14 +42,14 @@
    }
   },
   "maAzulejo": {
-   "lib": "mosaic.trencadis",
+   "lib": "patterns/marr/azulejo-maritime",
    "scale": [
     1.2,
     1.2
    ],
    "tint": {
-    "keep": 0,
-    "mean": 0.65
+    "keep": 1.0,
+    "mean": null
    },
    "metal": 0.05,
    "roughLift": 0.05,
@@ -84,6 +84,28 @@
    "normalScale": 0.85,
    "roughLift": 0.2,
    "specular": 0.35
+  },
+  "maAzulejo.trim": {
+   "lib": "patterns/marr/compass-wave-trim",
+   "scale": [
+    0.3,
+    0.3
+   ],
+   "tint": {
+    "keep": 1.0,
+    "mean": null
+   }
+  },
+  "maCantera.scroll": {
+   "lib": "patterns/marr/iron-scrollwork",
+   "scale": [
+    1,
+    1
+   ],
+   "tint": {
+    "keep": 1.0,
+    "mean": null
+   }
   }
  }
 }

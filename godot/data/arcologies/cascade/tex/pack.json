@@ -1,0 +1,685 @@
+{
+ "build": "cascade",
+ "families": {
+  "bronze": {
+   "alphaMode": "height",
+   "breakup": null,
+   "card": false,
+   "files": {
+    "map": "bronze.albedo.webp",
+    "nrcMap": "bronze.nrc.webp"
+   },
+   "height": true,
+   "heightSource": "normalPoisson",
+   "lib": "metal.bronze",
+   "metal": 0.8,
+   "mipVariance": [
+    0.0,
+    0.03675,
+    0.05397,
+    0.05709,
+    0.0575,
+    0.05745,
+    0.05729,
+    0.05719,
+    0.05714,
+    0.05713
+   ],
+   "normalEncoding": "oct8",
+   "normalError": {
+    "maxDeg": 0.5391,
+    "meanDeg": 0.1866,
+    "p95Deg": 0.3278,
+    "p99Deg": 0.3986
+   },
+   "normalScale": 1.0,
+   "packVersion": 2,
+   "roughLift": 0.0,
+   "scale": [
+    3.0,
+    3.0
+   ],
+   "size": 512,
+   "source": {
+    "albedo": "482fb4dddc6e29d347aa85dcee9926805497d37c",
+    "normal": "1f62f1572b3bfca3aa2db138f839685530cdef2d",
+    "roughness": "88d09d118c255aa8fea494113e59d15593d3d730"
+   },
+   "specular": 0.5,
+   "tint": {
+    "contrast": 1.0,
+    "keep": 0.8,
+    "mean": 0.42,
+    "sourceMean": 0.4164
+   }
+  },
+  "celadon": {
+   "alphaMode": "height",
+   "breakup": null,
+   "card": false,
+   "files": {
+    "map": "celadon.albedo.webp",
+    "nrcMap": "celadon.nrc.webp"
+   },
+   "height": true,
+   "heightSource": "normalPoisson",
+   "lib": "roof.tile.celadon",
+   "metal": 0.05,
+   "mipVariance": [
+    0.0,
+    0.01164,
+    0.02276,
+    0.02955,
+    0.03217,
+    0.0337,
+    0.03414,
+    0.03415,
+    0.03416,
+    0.03415
+   ],
+   "normalEncoding": "oct8",
+   "normalError": {
+    "maxDeg": 0.5354,
+    "meanDeg": 0.1684,
+    "p95Deg": 0.2863,
+    "p99Deg": 0.366
+   },
+   "normalScale": 1.0,
+   "packVersion": 2,
+   "roughLift": 0.0,
+   "scale": [
+    2.5,
+    2.5
+   ],
+   "size": 512,
+   "source": {
+    "albedo": "aa4addf8b81dfd458ba820e234bfdab82f803f4f",
+    "normal": "e165bb2704f320a18db2f453365b0a60aab24f22",
+    "roughness": "de1c1d4bd1e01d81e87a617b312990e18e37b02f"
+   },
+   "specular": 0.5,
+   "tint": {
+    "contrast": 1.0,
+    "keep": 0.85,
+    "mean": 0.52,
+    "sourceMean": 0.5382
+   }
+  },
+  "concrete": {
+   "alphaMode": "height",
+   "breakup": null,
+   "card": false,
+   "files": {
+    "map": "concrete.albedo.webp",
+    "nrcMap": "concrete.nrc.webp"
+   },
+   "height": true,
+   "heightSource": "normalPoisson",
+   "lib": "concrete.board",
+   "metal": 0,
+   "mipVariance": [
+    0.0,
+    0.03091,
+    0.04699,
+    0.05009,
+    0.05089,
+    0.0509,
+    0.05087,
+    0.05082,
+    0.05081,
+    0.0508
+   ],
+   "normalEncoding": "oct8",
+   "normalError": {
+    "maxDeg": 0.5358,
+    "meanDeg": 0.1805,
+    "p95Deg": 0.3143,
+    "p99Deg": 0.384
+   },
+   "normalScale": 1.0,
+   "packVersion": 2,
+   "roughLift": 0.1,
+   "scale": [
+    4.0,
+    4.0
+   ],
+   "size": 512,
+   "source": {
+    "albedo": "4848624db62969f7bb8acd8c2050c08fba019e36",
+    "normal": "44d3cc7ca7715c0709844ec0e67148d8ca71a500",
+    "roughness": "7dc768bd34259dec74b100aacc72be819fe8b8da"
+   },
+   "specular": 0.4,
+   "tint": {
+    "contrast": 1.0,
+    "keep": 0.3,
+    "mean": 0.7,
+    "sourceMean": 0.4741
+   }
+  },
+  "corrugate": {
+   "alphaMode": "height",
+   "breakup": null,
+   "card": false,
+   "files": {
+    "map": "corrugate.albedo.webp",
+    "nrcMap": "corrugate.nrc.webp"
+   },
+   "height": true,
+   "heightSource": "normalPoisson",
+   "lib": "metal.corrugated_iron_02",
+   "metal": 0.65,
+   "mipVariance": [
+    0.0,
+    0.00619,
+    0.01802,
+    0.03336,
+    0.04142,
+    0.0415,
+    0.04206,
+    0.04203,
+    0.04203,
+    0.04203
+   ],
+   "normalEncoding": "oct8",
+   "normalError": {
+    "maxDeg": 0.4621,
+    "meanDeg": 0.1949,
+    "p95Deg": 0.2772,
+    "p99Deg": 0.3347
+   },
+   "normalScale": 1.0,
+   "packVersion": 2,
+   "roughLift": 0.1,
+   "scale": [
+    3.0,
+    3.0
+   ],
+   "size": 512,
+   "source": {
+    "albedo": "21b566587a7a2c283dca976f7ecefdb40e1dd9f0",
+    "normal": "aa004cc1eb9e7d56875a4c385d6f5a479e2cad30",
+    "roughness": "d1dccf06e761b141148f68b2eb25ebd70383b7b3"
+   },
+   "specular": 0.4,
+   "tint": {
+    "contrast": 1.0,
+    "keep": 0.5,
+    "mean": 0.52,
+    "sourceMean": 0.3428
+   }
+  },
+  "iron": {
+   "alphaMode": "height",
+   "breakup": null,
+   "card": false,
+   "files": {
+    "map": "iron.albedo.webp",
+    "nrcMap": "iron.nrc.webp"
+   },
+   "height": true,
+   "heightSource": "normalPoisson",
+   "lib": "metal.iron",
+   "metal": 0.78,
+   "mipVariance": [
+    0.0,
+    0.02328,
+    0.04044,
+    0.04769,
+    0.04866,
+    0.04863,
+    0.04865,
+    0.04864,
+    0.04864,
+    0.04864
+   ],
+   "normalEncoding": "oct8",
+   "normalError": {
+    "maxDeg": 0.5264,
+    "meanDeg": 0.1778,
+    "p95Deg": 0.3129,
+    "p99Deg": 0.3884
+   },
+   "normalScale": 1.0,
+   "packVersion": 2,
+   "roughLift": 0.05,
+   "scale": [
+    3.0,
+    3.0
+   ],
+   "size": 512,
+   "source": {
+    "albedo": "e83e41a4552536f0b29046b621257013437d2ddf",
+    "normal": "ccaafbd1ed95cdd16ea0b216fab91b7971f2f4a6",
+    "roughness": "f0eeead10d14fecb2924bab279d0c570697ba172"
+   },
+   "specular": 0.45,
+   "tint": {
+    "contrast": 1.0,
+    "keep": 0.5,
+    "mean": 0.3,
+    "sourceMean": 0.3717
+   }
+  },
+  "pave": {
+   "alphaMode": "height",
+   "breakup": null,
+   "card": false,
+   "files": {
+    "map": "pave.albedo.webp",
+    "nrcMap": "pave.nrc.webp"
+   },
+   "height": true,
+   "heightSource": "normalPoisson",
+   "lib": "concrete.slab",
+   "metal": 0,
+   "mipVariance": [
+    0.0,
+    0.01688,
+    0.02749,
+    0.02913,
+    0.02905,
+    0.02886,
+    0.02875,
+    0.02868,
+    0.02865,
+    0.02863
+   ],
+   "normalEncoding": "oct8",
+   "normalError": {
+    "maxDeg": 0.5209,
+    "meanDeg": 0.1671,
+    "p95Deg": 0.2801,
+    "p99Deg": 0.3515
+   },
+   "normalScale": 1.0,
+   "packVersion": 2,
+   "roughLift": 0.15,
+   "scale": [
+    10.0,
+    10.0
+   ],
+   "size": 512,
+   "source": {
+    "albedo": "a773046abd2a2faa82e95aba78d5faa78c96a7c9",
+    "normal": "971292eef83587d6d7fc2748153c214ab667586d",
+    "roughness": "9f16f6c1ea8f962bc931e09a535690d24aedfabf"
+   },
+   "specular": 0.3,
+   "tint": {
+    "contrast": 1.0,
+    "keep": 0.3,
+    "mean": 0.62,
+    "sourceMean": 0.6407
+   }
+  },
+  "relief": {
+   "alphaMode": "height",
+   "breakup": null,
+   "card": false,
+   "files": {
+    "map": "relief.albedo.webp",
+    "nrcMap": "relief.nrc.webp"
+   },
+   "height": true,
+   "heightSource": "normalPoisson",
+   "lib": "concrete.block.relief",
+   "metal": 0,
+   "mipVariance": [
+    0.0,
+    0.03519,
+    0.06611,
+    0.07365,
+    0.07532,
+    0.07533,
+    0.07532,
+    0.07531,
+    0.07529,
+    0.07529
+   ],
+   "normalEncoding": "oct8",
+   "normalError": {
+    "maxDeg": 0.5234,
+    "meanDeg": 0.183,
+    "p95Deg": 0.3273,
+    "p99Deg": 0.3926
+   },
+   "normalScale": 1.0,
+   "packVersion": 2,
+   "roughLift": 0.1,
+   "scale": [
+    6.0,
+    6.0
+   ],
+   "size": 512,
+   "source": {
+    "albedo": "05fc3e2bd4a2fb04912a9095b497ce4573ffa460",
+    "normal": "03b9ee47422343d9272486047ef71e2178d4fb05",
+    "roughness": "ef3c4f9f64684a58a324234885bc9b03600f9962"
+   },
+   "specular": 0.4,
+   "tint": {
+    "contrast": 1.0,
+    "keep": 0.3,
+    "mean": 0.72,
+    "sourceMean": 0.5701
+   }
+  },
+  "rubble": {
+   "alphaMode": "height",
+   "breakup": null,
+   "card": false,
+   "files": {
+    "map": "rubble.albedo.webp",
+    "nrcMap": "rubble.nrc.webp"
+   },
+   "height": true,
+   "heightSource": "normalPoisson",
+   "lib": "ground.rubble.demolition",
+   "metal": 0,
+   "mipVariance": [
+    0.0,
+    0.04448,
+    0.0801,
+    0.09437,
+    0.09837,
+    0.0991,
+    0.09907,
+    0.09894,
+    0.09889,
+    0.09884
+   ],
+   "normalEncoding": "oct8",
+   "normalError": {
+    "maxDeg": 0.5504,
+    "meanDeg": 0.2023,
+    "p95Deg": 0.3672,
+    "p99Deg": 0.4348
+   },
+   "normalScale": 1.0,
+   "packVersion": 2,
+   "roughLift": 0.05,
+   "scale": [
+    3.0,
+    3.0
+   ],
+   "size": 512,
+   "source": {
+    "albedo": "52acea4904e7aa66d27e8c405e89e1dcf399e1ce",
+    "normal": "60a7bfd9b255dfec68822d0dedbb841f5fccd25c",
+    "roughness": "f2ed7e835502489015eb73dbd56aae03f954ffad"
+   },
+   "specular": 0.3,
+   "tint": {
+    "contrast": 1.0,
+    "keep": 0.75,
+    "mean": 0.52,
+    "sourceMean": 0.4644
+   }
+  },
+  "stone": {
+   "alphaMode": "height",
+   "breakup": null,
+   "card": false,
+   "files": {
+    "map": "stone.albedo.webp",
+    "nrcMap": "stone.nrc.webp"
+   },
+   "height": true,
+   "heightSource": "normalPoisson",
+   "lib": "stone.cut",
+   "metal": 0,
+   "mipVariance": [
+    0.0,
+    0.02434,
+    0.03845,
+    0.04268,
+    0.04348,
+    0.04328,
+    0.04328,
+    0.04326,
+    0.04327,
+    0.04327
+   ],
+   "normalEncoding": "oct8",
+   "normalError": {
+    "maxDeg": 0.5341,
+    "meanDeg": 0.1746,
+    "p95Deg": 0.3018,
+    "p99Deg": 0.3751
+   },
+   "normalScale": 1.0,
+   "packVersion": 2,
+   "roughLift": 0.25,
+   "scale": [
+    3.0,
+    2.8
+   ],
+   "size": 512,
+   "source": {
+    "albedo": "0c8afeac54c23a04bc6aba749f67bbfa88059ebe",
+    "normal": "e099e97cde1e81337b8de512c86bc3995d6af6b4",
+    "roughness": "639f8fc891da638cff9062226bdee03f52e5d3f5"
+   },
+   "specular": 0.3,
+   "tint": {
+    "contrast": 1.0,
+    "keep": 0.35,
+    "mean": 0.64,
+    "sourceMean": 0.6318
+   }
+  },
+  "tilled": {
+   "alphaMode": "height",
+   "breakup": null,
+   "card": false,
+   "files": {
+    "map": "tilled.albedo.webp",
+    "nrcMap": "tilled.nrc.webp"
+   },
+   "height": true,
+   "heightSource": "normalPoisson",
+   "lib": "ground.tilled",
+   "metal": 0,
+   "mipVariance": [
+    0.0,
+    0.04661,
+    0.07573,
+    0.08215,
+    0.08304,
+    0.08308,
+    0.08304,
+    0.08301,
+    0.08298,
+    0.08298
+   ],
+   "normalEncoding": "oct8",
+   "normalError": {
+    "maxDeg": 0.5382,
+    "meanDeg": 0.1983,
+    "p95Deg": 0.3552,
+    "p99Deg": 0.4212
+   },
+   "normalScale": 1.0,
+   "packVersion": 2,
+   "roughLift": 0.2,
+   "scale": [
+    4.0,
+    4.0
+   ],
+   "size": 512,
+   "source": {
+    "albedo": "17c44c1f5a60acf9cb0da855f583226fd9fadf7b",
+    "normal": "35fd0ac1135dfbbc6c2ad55bfdb45637508c98b2",
+    "roughness": "82d3aedd87563937bce309146a36b46a4bd77925"
+   },
+   "specular": 0.2,
+   "tint": {
+    "contrast": 1.0,
+    "keep": 0.75,
+    "mean": 0.42,
+    "sourceMean": 0.3691
+   }
+  },
+  "timber": {
+   "alphaMode": "height",
+   "breakup": null,
+   "card": false,
+   "files": {
+    "map": "timber.albedo.webp",
+    "nrcMap": "timber.nrc.webp"
+   },
+   "height": true,
+   "heightSource": "normalPoisson",
+   "lib": "wood.siding",
+   "metal": 0,
+   "mipVariance": [
+    0.0,
+    0.02141,
+    0.04362,
+    0.05875,
+    0.05892,
+    0.05841,
+    0.05838,
+    0.05832,
+    0.05831,
+    0.05831
+   ],
+   "normalEncoding": "oct8",
+   "normalError": {
+    "maxDeg": 0.5504,
+    "meanDeg": 0.1732,
+    "p95Deg": 0.3021,
+    "p99Deg": 0.3746
+   },
+   "normalScale": 1.0,
+   "packVersion": 2,
+   "roughLift": 0.2,
+   "scale": [
+    2.4,
+    2.0
+   ],
+   "size": 512,
+   "source": {
+    "albedo": "41aaee5427dae8b4842d5fcd09c411f33f134a18",
+    "normal": "2fe7d73132694eb635bfac3be2de9a24a4a42c74",
+    "roughness": "f4970eb4f4008f3680b8ece18f9a6dc8093ef229"
+   },
+   "specular": 0.3,
+   "tint": {
+    "contrast": 1.0,
+    "keep": 0.65,
+    "mean": 0.58,
+    "sourceMean": 0.6296
+   }
+  },
+  "turf": {
+   "alphaMode": "height",
+   "breakup": null,
+   "card": false,
+   "files": {
+    "map": "turf.albedo.webp",
+    "nrcMap": "turf.nrc.webp"
+   },
+   "height": true,
+   "heightSource": "normalPoisson",
+   "lib": "ground.grass.lush",
+   "metal": 0,
+   "mipVariance": [
+    0.0,
+    0.09647,
+    0.17365,
+    0.19118,
+    0.19374,
+    0.19371,
+    0.19348,
+    0.19334,
+    0.19331,
+    0.19329
+   ],
+   "normalEncoding": "oct8",
+   "normalError": {
+    "maxDeg": 0.5504,
+    "meanDeg": 0.223,
+    "p95Deg": 0.4056,
+    "p99Deg": 0.4645
+   },
+   "normalScale": 1.0,
+   "packVersion": 2,
+   "roughLift": 0.25,
+   "scale": [
+    8.0,
+    8.0
+   ],
+   "size": 512,
+   "source": {
+    "albedo": "db48c3445edac77d4d8ebac2e70e6af001d4c532",
+    "normal": "2d9fbd2864e3cfca499cfd5dcd1734ef0a058749",
+    "roughness": "ecb96eb5a4c1efdda9e9c1cca66345625c242ba0"
+   },
+   "specular": 0.2,
+   "tint": {
+    "contrast": 1.0,
+    "keep": 0.8,
+    "mean": 0.46,
+    "sourceMean": 0.44
+   }
+  },
+  "white": {
+   "alphaMode": "height",
+   "breakup": null,
+   "card": false,
+   "files": {
+    "map": "white.albedo.webp",
+    "nrcMap": "white.nrc.webp"
+   },
+   "height": true,
+   "heightSource": "normalPoisson",
+   "lib": "metal.ancient.white.macro",
+   "metal": 0.12,
+   "mipVariance": [
+    0.0,
+    0.00572,
+    0.01078,
+    0.01078,
+    0.01054,
+    0.01043,
+    0.01038,
+    0.01038,
+    0.01039,
+    0.0104
+   ],
+   "normalEncoding": "oct8",
+   "normalError": {
+    "maxDeg": 0.487,
+    "meanDeg": 0.2199,
+    "p95Deg": 0.2283,
+    "p99Deg": 0.2863
+   },
+   "normalScale": 1.0,
+   "packVersion": 2,
+   "roughLift": 0.1,
+   "scale": [
+    16.0,
+    16.0
+   ],
+   "size": 512,
+   "source": {
+    "albedo": "b7749e3767dc5b4b4d2d44a6d38d0a2dbe0ceae1",
+    "normal": "a2e9ad5e8ef44124de29f5f05b1940197807b1a9",
+    "roughness": "f6d6b7de43e08c8d5c11edcdd7401f20cf26026b"
+   },
+   "specular": 0.4,
+   "tint": {
+    "contrast": 1.0,
+    "keep": 0.0,
+    "mean": 0.875,
+    "sourceMean": 0.8871
+   }
+  }
+ },
+ "normalEncoding": "oct8",
+ "packVersion": 2,
+ "size": 512,
+ "what": "generated by godot/tools/export_hero_arcologies_godot.py (packFormat 2 oct8 + mipVariance); do not edit"
+}

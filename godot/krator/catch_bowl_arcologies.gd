@@ -117,7 +117,7 @@ func _load_all() -> void:
 			var plinth := _build_bench_plinth(bench_r, drop, wx, wz, key)
 			holder.add_child(plinth)
 
-		var built := KratorGltf.build(glb_path)
+		var built := KratorGltf.build(glb_path, 0.095)
 		built.name = "Model"
 		holder.add_child(built)
 		var geoms: Array = []

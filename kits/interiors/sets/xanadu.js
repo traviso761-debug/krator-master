@@ -38,8 +38,8 @@
     extra: 6
   }, ['sanctum', 'wheel house', 'offering hall', 'inner court', 'protectors', 'ancestors hall', 'founders', 'shrine', 'audience'], 1.8);
   xaKind('xa_prism_work', {
-    require: [{ need: 'optical bench', types: ['workstation'], n: 1 }, { need: 'colour shelves', types: ['shelf'], n: 1 }],
-    optional: [{ types: ['workstation'], max: 2 }, { types: ['monument', 'shrine'], max: 2 }, { types: ['desk', 'table'], max: 2 }, { types: ['rack', 'storage'], max: 2 }, { types: ['lamp'], max: 2 }, SURFACE],
+    require: [{ need: 'optical bench', types: ['workstation'], n: 1 }, { need: 'colour shelves', types: ['shelf', 'rack'], n: 1 }],
+    optional: [{ types: ['workstation'], max: 2 }, { types: ['statue', 'monument', 'shrine'], max: 2 }, { types: ['screen', 'banner'], max: 2 }, { types: ['desk', 'table'], max: 2 }, { types: ['rack', 'storage'], max: 2 }, { types: ['lamp'], max: 2 }, SURFACE],
     extra: 5
   }, ['prism workshop', 'prism gallery', 'shrine bow', 'colour library', 'workshop', 'library', 'study'], 1.5);
   xaKind('xa_assay', {
@@ -455,6 +455,24 @@
   add({ key: 'xa_beast_stable', name: 'Caravan stable', wealth: MID, types: ['farm', 'industry'], lot: [20, 23],
     rooms: [{ id: 'stable', kind: 'stable', poly: rect(14, 16.2), y: 0.07, h: 4.6,
       doors: [{ at: [0, 8.1], w: 3.4, swing: 'none' }, { at: [0, -8.1], w: 3.4, swing: 'none' }] }] });
+
+  /* ================================================================ homes, shrines & garden tiles (88m-xa-homes-shrines.js, 88n-xa-garden-pieces.js) */
+  add({ key: 'xa_poor_d', name: 'One-room house', wealth: POOR, types: SF, lot: [10, 10],
+    bodies: [stack(0, -1.2, 5, 4.4, [2.6], { y: 0.35, wall: 0.3, doors: [{ at: [-1.1, 1.0], w: 0.9 }], program: ['cottage'] })],
+    note: 'one battered earth room behind its low rubble yard wall; variant 1\'s open lean-to byre stays outside' });
+  add({ key: 'xa_mid_d', name: 'Roof-court house', wealth: MID, types: SF, lot: [18, 16],
+    bodies: [stack(0, -1.2, 10, 9, [3.1], { id: 'ground', y: 0.4, doors: [{ at: [-1.5, 3.3], w: 1.1 }], program: ['living', 'kitchen', 'store'] }),
+      stack(0, -2.89, 8.4, 4.4, [2.9], { id: 'upper', y: 3.85, wall: 0.35, doors: [{ at: [-3.0, -0.69], w: 0.95 }], program: ['bedroom', 'bedroom'] })],
+    note: 'the ground storey and the set-back upper storey reached by the exterior stone stair onto the front roof terrace' });
+  skip('xa_rich_d', 'Haveli', SF, 'four two-storey curtain-wedge ranges (xWallW / xWallE) round a closed chowk: not drawn through xnWall / vB');
+  add({ key: 'xa_lhakhang', name: 'Village temple', wealth: CIVIC, types: ['religious'], lot: [20, 22],
+    bodies: [stack(0, -2.6, 10, 8, [4.0], { y: 0.8, doors: [{ at: [0, 1.4], w: 1.6 }], program: ['xa_theodiga', 'shrine'] })],
+    note: 'the whitewashed village prayer hall behind its painted-column portico; the red crowning turret on the roof stays solid' });
+  skip('xa_stupa', 'Great chorten', ['religious'], 'a solid stepped reliquary chorten on its kora terrace');
+  skip('xa_wheel_house', 'Prayer-wheel house', ['religious'], 'a 2.1 m spinning prayer wheel in an open pavilion, a small drum chapel or a ten-drum shed gallery');
+  ['xa_garden_walk', 'xa_garden_beds', 'xa_planters', 'xa_garden_gate', 'xa_screen_wall', 'xa_baradari', 'xa_stepped_tank'].forEach(function (k) {
+    skip(k, k, ['infrastructure'], 'an open garden walk, bed, planter, gate, screen, pavilion or kund');
+  });
 
   /* ================================================================ the Palopó repaints (88-xa-dress.js): the base's rooms */
   ['xa_poor_a', 'xa_poor_b', 'xa_poor_c', 'xa_mid_a', 'xa_mid_b', 'xa_mid_c', 'xa_rich_a', 'xa_rich_b', 'xa_rich_c', 'xa_shops', 'xa_bath', 'xa_temple',

@@ -1309,6 +1309,17 @@
    "roughLift": 0,
    "specular": 0.2,
    "size": 1024
+  },
+  "ground.rubble": {
+   "lib": "ground.coral.rubble",
+   "scale": [
+    1.5,
+    1.5
+   ],
+   "tint": {
+    "keep": 1.0,
+    "mean": null
+   }
   }
  }
 }

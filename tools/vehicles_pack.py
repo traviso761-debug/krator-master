@@ -2704,12 +2704,14 @@ function loadCatalogPropsCollection(genTexDir) {
   const tier4Cultures = new Set([
     'kimr', 'lizardmen', 'dalab', 'fellgang', 'jimjam', 'dasri', 'pylon', 'coyote',
     'tabisti', 'painted', 'korona', 'silkhead', 'fleet-born', 'shore-kin',
-    'islander', 'hookfleet', 'pirates'
+    'islander', 'hookfleet', 'pirates', 'delvers', 'outlaw'
   ]);
   const MUST_SHARD0 = new Set([
     'br_h_winged_totem', 'br_h_reviewing_dais', 'br_h_viewing_stand', 'br_h_guard_shelter', 'br_h_nest',
     'xanadu_court_peacock_throne', 'xanadu_court_bath_pool', 'xanadu_court_council_table',
     'xanadu_court_state_bed', 'xanadu_court_great_wheel', 'reedlake_common_bar',
+    'xanadu_court_prism_stand', 'xanadu_court_moonglass_screen', 'xanadu_common_colour_chart_rack',
+    'xanadu_common_lens_grinding_wheel', 'xanadu_court_bow_banner', 'eternian_common_arms_rack',
     'yuni_order_reading_table', 'generic_trade_bunk', 'generic_trade_trough', 'generic_trade_hayrack',
     'generic_trade_barrel', 'generic_trade_bin', 'generic_trade_weapon_rack', 'generic_trade_armour_stand',
     'generic_poor_hearth', 'generic_trade_larder', 'generic_trade_display', 'generic_trade_forge', 'generic_trade_anvil'
@@ -2721,7 +2723,8 @@ function loadCatalogPropsCollection(genTexDir) {
     const cu = A.culture || 'generic';
     const isPriority = MUST_SHARD0.has(A.key) || (
       ((tier4Cultures.has(cu) && !/_(trade|works|training)_/.test(A.key)) ||
-       /^(war_|dil_|iziz_vassal_|ard_|hl_rus_|solta_|esper_|guari_|htalei_|mantis_|dasri_|geo_|qiblai_|yuni_(court|common|sahelian|poor)_|coyote_|tabisti_|xanadu_caravan_|xanadu_expat_|twohorns_|br_court_|br_common_|painted_|korona_|silkhead_)/.test(A.key))
+       /^(anr_|dv_|ol_|ge_|arms_|war_|dil_|iziz_vassal_|ard_|hl_rus_|solta_|esper_|guari_|htalei_|mantis_|dasri_|geo_|qiblai_|yuni_(court|common|sahelian|poor)_|coyote_|tabisti_|xanadu_caravan_|xanadu_expat_|twohorns_|br_court_|br_common_|painted_|korona_|silkhead_)/.test(A.key) ||
+       /_(common|court|poor)_(weapon_rack|armour_stand)$/.test(A.key))
       && !/_training_/.test(A.key)
     );
     if (isPriority) {

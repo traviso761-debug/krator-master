@@ -24,10 +24,6 @@ function svLibMat(key,o){o=o||{};const fam=SV_LIB[key],L=fam&&KMAT.mode==='lib'?
   if(m.normalMap){const ns=(L.normalScale||1)*(o.normal===undefined?1:o.normal);m.normalScale.set(ns,ns);}
   m.userData.lib=L;matHook(m,'lib'+KMAT.libKey(L),sh=>KMAT.libHooks(sh,L));}
  MAT[key]=m;return m;}
-for(const k in SV_LIB)svLibMat(k,{rough:1,metal:k==='iron'?.35:0});
-/* a family whose set is not packed yet draws as another (KIT_FALLBACK, 26k-kit.js: [key, stand-in])
-   until the owner's sheet is processed */
-for(const [k,f] of KIT_FALLBACK)if(KMAT.mode==='lib'&&!KMAT.packed(KIT.pack,k)&&KMAT.packed(KIT.pack,f)){MAT[k]=MAT[f];TILE[k]=TILE[f];}
 /* untextured keys: painted and small things (cords, tassels, brass, bone), flags and ribbons (flutter), lamp glass, glow */
 MAT.plain=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.85});TILE.plain=1;
 MAT.brass=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.38,metalness:.75});TILE.brass=1;
@@ -36,6 +32,10 @@ MAT.flag=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.92,side:TH
 MAT.glass=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.15,metalness:0,transparent:true,opacity:.82,depthWrite:false,emissive:0x000000});TILE.glass=1;
 {const m=new THREE.MeshBasicMaterial({vertexColors:true});m.toneMapped=false;MAT.glow=m;TILE.glow=1;}   // embers, lamp flames, lit glass
 MAT.water=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.08,metalness:.1,transparent:true,opacity:.86,depthWrite:false});TILE.water=1;
+for(const k in SV_LIB)svLibMat(k,{rough:1,metal:k==='iron'?.35:0});
+/* a family whose set is not packed yet draws as another (KIT_FALLBACK, 26k-kit.js: [key, stand-in])
+   until the owner's sheet is processed */
+for(const [k,f] of KIT_FALLBACK)if(KMAT.mode==='lib'&&!KMAT.packed(KIT.pack,k)&&KMAT.packed(KIT.pack,f)){MAT[k]=MAT[f];TILE[k]=TILE[f];}
 /* ---------------------------------------------------------------- shared uniforms and the two geometry-side hooks
    ANIMU: uTime (93-anim.js, seconds; pinned by ?t=), uAnimWind (the flutter's scale; never uWind, the sky's vec2 cloud wind,
    S2-C23), uCut (0/1: the cut-away), uCam (the camera, for the cut).

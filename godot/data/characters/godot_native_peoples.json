@@ -34069,91 +34069,91 @@
    "tiers": [
     [
      "db_hulk_cutter",
-     0.039399
+     0.038597
     ],
     [
      "db_aral_salt_stalker",
-     0.039392
+     0.03859
     ],
     [
      "db_matok_wrecker_boss",
-     0.033339
+     0.03266
     ],
     [
      "ac_dune_ambusher",
-     0.039404
+     0.03861
     ],
     [
      "ac_camel_jezailchi",
-     0.039401
+     0.038599
     ],
     [
      "ac_oasis_emir_renegade",
-     0.033339
+     0.03266
     ],
     [
      "ih_broken_stair_footpad",
-     0.039401
+     0.038599
     ],
     [
      "ih_legion_deserter",
-     0.039401
+     0.038599
     ],
     [
      "ih_boiling_bay_wrecker",
-     0.033339
+     0.03266
     ],
     [
      "hp_fellgang_reiver",
-     0.039401
+     0.038599
     ],
     [
      "hp_godsgate_toll_taker",
-     0.039401
+     0.038599
     ],
     [
      "hp_crag_warlord",
-     0.033339
+     0.03266
     ],
     [
      "bf_nazar_chainbreaker",
-     0.039401
+     0.038599
     ],
     [
      "bf_fume_gang",
-     0.039401
+     0.038599
     ],
     [
      "bf_unsacrificed",
-     0.039401
+     0.038599
     ],
     [
      "bf07_tin_skull_mimic",
-     0.038857
+     0.038066
     ],
     [
      "bf07_tin_skull_lieutenant",
-     0.007771
+     0.007613
     ],
     [
      "bf08_wildcat_lieutenant",
-     0.000892
+     0.000997
     ],
     [
      "bf08b_hornbairn_lieutenant",
-     0.000892
+     0.000997
     ],
     [
      "bf08c_crag_drove_lieutenant",
-     0.000892
+     0.000997
     ],
     [
      "bf17_dyad_sister_moon",
-     0.001469
+     0.001499
     ],
     [
      "bf17_dyad_sister_sun",
-     0.001469
+     0.001499
     ],
     [
      "bf13_line_warrior",
@@ -34165,179 +34165,195 @@
     ],
     [
      "bf04_reiver",
-     0.010761
+     0.011838
     ],
     [
      "bf04_sergeant",
-     0.00269
+     0.00296
     ],
     [
      "bf04_tollman",
-     0.005381
+     0.005918
     ],
     [
      "bf05_salt_thirster_raider",
-     0.038857
+     0.038066
     ],
     [
      "bf05_solta_pan_deserter",
-     0.038857
+     0.038066
     ],
     [
      "bf05_salt_thirster_lieutenant",
-     0.007771
+     0.007613
     ],
     [
      "bf06_apprentice",
-     0.005355
+     0.005977
     ],
     [
      "bf06_lieutenant",
-     0.002678
+     0.002989
     ],
     [
      "bf_retort_raider",
-     0.039401
+     0.038599
     ],
     [
      "bf07_godsgate_scrap_sniper",
-     0.038857
+     0.038066
     ],
     [
      "bf08_wildcat_hand",
-     0.00357
+     0.003984
     ],
     [
      "bf08b_hornbairn_hand",
-     0.00357
+     0.003984
     ],
     [
      "bf08c_crag_drove_hand",
-     0.00357
+     0.003984
     ],
     [
      "bf08_wildcat_deeds_holder",
-     0.001786
+     0.001992
     ],
     [
      "bf08b_hornbairn_deeds_holder",
-     0.001786
+     0.001992
     ],
     [
      "bf08c_crag_drove_deeds_holder",
-     0.001786
+     0.001992
     ],
     [
      "bf11_shadow",
-     0.006925
+     0.007941
     ],
     [
      "bf11_shadow_pilgrim",
-     0.003464
+     0.003969
     ],
     [
      "bf11_ronin_warden",
-     0.005194
+     0.005955
     ],
     [
      "bf11_sworn",
-     0.002597
+     0.002978
     ],
     [
      "bf12_raider",
-     0.010389
+     0.01191
     ],
     [
      "bf12_scout",
-     0.005194
+     0.005955
     ],
     [
      "bf12_war_party_leader",
-     0.002597
+     0.002978
     ],
     [
      "bf14_breaker",
-     0.005874
+     0.005997
     ],
     [
      "bf14_rider",
-     0.011748
+     0.011995
     ],
     [
      "bf14_lieutenant",
-     0.002937
+     0.002999
     ],
     [
      "bf16_failed_candidate",
-     0.005874
+     0.005997
     ],
     [
      "bf16_struck_preceptor",
-     0.011748
+     0.011995
     ],
     [
      "bf16_court_officer",
-     0.002937
+     0.002999
     ],
     [
      "bf17_halved_spear",
-     0.011748
+     0.011995
     ],
     [
      "bf17_powder_cook",
-     0.005874
+     0.005997
     ],
     [
      "pf02_rover",
-     0.011748
+     0.011995
     ],
     [
      "pf02_pilot",
-     0.005874
+     0.005997
     ],
     [
      "pf02_lieutenant",
-     0.002937
+     0.002999
     ],
     [
      "pf07_oarsman",
-     0.010761
+     0.011838
     ],
     [
      "pf07_steersman",
-     0.005381
+     0.005918
     ],
     [
      "pf07_oar_thane",
-     0.00269
+     0.00296
     ],
     [
      "pf08_fisher",
-     0.005381
+     0.005918
     ],
     [
      "pf08_hookman",
-     0.00269
+     0.00296
     ],
     [
      "pf08_hookman_night",
-     0.00269
+     0.00296
     ],
     [
      "pf08_speaker_night",
-     0.001345
+     0.00148
     ],
     [
      "pf08_wrecker",
-     0.005381
+     0.005918
     ],
     [
      "pf08_speaker",
-     0.001345
+     0.00148
     ],
     [
      "bf13_drover",
      0.006
+    ],
+    [
+     "boss_shadow_abbot_bf11",
+     0.0
+    ],
+    [
+     "boss_old_woman_crow_bf12",
+     0.0
+    ],
+    [
+     "boss_laughs_at_walls_bf12",
+     0.0
+    ],
+    [
+     "boss_brann_pf08",
+     0.0
     ],
     [
      "boss_skein_cutter_bf04",
@@ -34384,6 +34400,10 @@
      0.0
     ],
     [
+     "hl_ninefingers_hob_bf08",
+     0.0
+    ],
+    [
      "hl_millstone_bf13",
      0.0
     ],
@@ -34401,22 +34421,6 @@
     ],
     [
      "hl_marta_ninefinger_pf08",
-     0.0
-    ],
-    [
-     "boss_shadow_abbot_bf11",
-     0.0
-    ],
-    [
-     "boss_old_woman_crow_bf12",
-     0.0
-    ],
-    [
-     "boss_laughs_at_walls_bf12",
-     0.0
-    ],
-    [
-     "boss_brann_pf08",
      0.0
     ],
     [
@@ -34523,7 +34527,8 @@
     "hl_tally_bone_bf13": "the Tally-Bone \u00b7 Tender of the Goldclaws (BF-13)",
     "hl_sixth_bf14": "Sixth \u00b7 Holder of the Clutch (BF-14 Ifrilen)",
     "hl_lacquer_nails_bf14": "Lacquer-Nails \u00b7 the Ifrilen's Fence in Mungo (BF-14)",
-    "hl_marta_ninefinger_pf08": "Marta Ninefinger \u00b7 PF-08 Bargewreckers"
+    "hl_marta_ninefinger_pf08": "Marta Ninefinger \u00b7 PF-08 Bargewreckers",
+    "hl_ninefingers_hob_bf08": "Ninefingers Hob \u00b7 Bigun of the Crag Drove (BF-08c)"
    },
    "outfits": {
     "male": {
@@ -34745,7 +34750,7 @@
       "back": "bdt_m_bf05_qirba_twin_pack",
       "hold": {
        "R": "bdt_dust_cloak_culvert_cleaver",
-       "L": "qirba_waterskin"
+       "L": "bdt_sth_cracked_waterskin"
       },
       "beard": null,
       "body_from": [
@@ -34941,7 +34946,7 @@
       "back": "bdt_m_bf05lt_toll_cask_pack",
       "hold": {
        "R": "bdt_dust_cloak_culvert_cleaver",
-       "L": "qirba_waterskin"
+       "L": "bdt_sth_cracked_waterskin"
       },
       "beard": null,
       "body_from": [
@@ -34966,7 +34971,7 @@
       "back": "bdt_m_bf07lt_fin_pack",
       "hold": {
        "R": "msh_stalker_salvaged_hook_blade",
-       "L": "bdt_tin_skull_wax_pot"
+       "L": "bdt_ts_dead_cell_badge"
       },
       "beard": null,
       "body_from": "catch_twins_caravaneers"
@@ -34981,8 +34986,8 @@
       "feet": "bdt_m_bf04_brogue_boots",
       "back": "bdt_m_bf04_raid_roll",
       "hold": {
-       "R": "msh_clan_jarl_broadsword",
-       "L": "msh_clan_bronze_buckler"
+       "R": "bdt_rv_free_clan_broadsword",
+       "L": "clan_turned_bronze_disc"
       },
       "body_from": "rustic_clansmen"
      },
@@ -34996,7 +35001,7 @@
       "feet": "bdt_m_pf07_oilskin_boots",
       "back": "bdt_m_pf07_oilskin_roll",
       "hold": {
-       "R": "oar"
+       "R": "bdt_lr_lye_hook"
       },
       "body_from": "rustic_clansmen"
      },
@@ -35010,7 +35015,8 @@
       "feet": "bdt_m_bf04_brogue_boots",
       "back": "bdt_m_bf04_toll_box",
       "hold": {
-       "R": "sk_paktong_steelyard_scale"
+       "R": "sk_paktong_steelyard_scale",
+       "L": "bdt_rv_tolled_bale"
       },
       "body_from": "rustic_clansmen"
      },
@@ -35024,7 +35030,8 @@
       "feet": "bdt_m_pf07_oilskin_boots",
       "back": "bdt_m_pf07_lamp_pack",
       "hold": {
-       "R": "oar"
+       "R": "bdt_lr_lye_hook",
+       "L": "bdt_lr_oar_badge"
       },
       "body_from": "rustic_clansmen"
      },
@@ -35038,7 +35045,7 @@
       "feet": "bdt_m_pf08_wading_boots",
       "back": "bdt_m_pf08_oar_net_pack",
       "hold": {
-       "R": "net"
+       "L": "bdt_bw_weighted_net"
       },
       "body_from": [
        [
@@ -35061,7 +35068,8 @@
       "feet": "bdt_m_pf08_wading_boots",
       "back": "bdt_m_pf08_oar_net_pack",
       "hold": {
-       "R": "scr_weighted_capture_net"
+       "R": "bdt_bw_barge_hook",
+       "L": "bdt_bw_weighted_net"
       },
       "body_from": [
        [
@@ -35085,8 +35093,8 @@
       "feet": "bdt_m_bf04_brogue_boots",
       "back": "bdt_m_bf04_sergeant_roll",
       "hold": {
-       "R": "msh_clan_jarl_broadsword",
-       "L": "msh_clan_bronze_buckler"
+       "R": "bdt_rv_free_clan_broadsword",
+       "L": "bdt_rv_red_chalk_skein"
       },
       "body_from": "rustic_clansmen"
      },
@@ -35100,8 +35108,8 @@
       "feet": "bdt_m_pf07_oilskin_boots",
       "back": "bdt_m_pf07_thane_cape",
       "hold": {
-       "R": "msh_clan_jarl_broadsword",
-       "L": "msh_clan_bronze_buckler"
+       "R": "bdt_lr_lye_hook",
+       "L": "bdt_lr_oar_badge"
       },
       "body_from": "rustic_clansmen"
      },
@@ -35115,7 +35123,8 @@
       "feet": "bdt_m_pf08_wading_boots",
       "back": "bdt_m_pf08_net_hook_pack",
       "hold": {
-       "R": "rep_nauen_barge_boathook"
+       "R": "bdt_bw_barge_hook",
+       "L": "bdt_bw_weighted_net"
       },
       "body_from": [
        [
@@ -35138,7 +35147,8 @@
       "feet": "bdt_m_pf08_wading_boots",
       "back": "bdt_m_pf08_net_hook_pack",
       "hold": {
-       "R": "rep_nauen_barge_boathook"
+       "R": "bdt_bw_barge_hook",
+       "L": "bdt_bw_weighted_net"
       },
       "body_from": [
        [
@@ -35162,7 +35172,7 @@
       "feet": "bdt_m_pf08_wading_boots",
       "back": "bdt_m_pf08_speaker_cloak",
       "hold": {
-       "R": "rep_nauen_barge_boathook"
+       "R": "bdt_bw_barge_hook"
       },
       "body_from": [
        [
@@ -35185,7 +35195,7 @@
       "feet": "bdt_m_pf08_wading_boots",
       "back": "bdt_m_pf08_speaker_cloak",
       "hold": {
-       "R": "rep_nauen_barge_boathook"
+       "R": "bdt_bw_barge_hook"
       },
       "body_from": [
        [
@@ -35209,7 +35219,8 @@
       "feet": "bdt_m_bf12_hide_boots",
       "back": "bdt_m_bf12_raid_pack",
       "hold": {
-       "R": "msh_dasri_camel_lance"
+       "R": "msh_dasri_silver_jambiya",
+       "L": "bdt_ddv_painted_hand"
       },
       "body_from": "dasri"
      },
@@ -35223,8 +35234,8 @@
       "feet": "bdt_m_bf11_felt_boots",
       "back": "bdt_m_bf11_rope_pack",
       "hold": {
-       "R": "msh_xanadu_straight_sword",
-       "L": "xw_caltrop_bag"
+       "R": "ord_violet_dao",
+       "L": "bdt_xb_caltrop_pouch"
       },
       "body_from": "xanadu",
       "beard": null
@@ -35239,7 +35250,8 @@
       "feet": "bdt_m_bf11_felt_boots",
       "back": "bdt_m_bf11_musket_case",
       "hold": {
-       "R": "msh_xanadu_concession_toradar"
+       "R": "bdt_xb_dung_smoke_pot",
+       "L": "bdt_xb_blacked_wheel"
       },
       "body_from": "xanadu"
      },
@@ -35253,7 +35265,7 @@
       "feet": "bdt_m_bf12_hide_boots",
       "back": "bdt_m_bf12_gun_case",
       "hold": {
-       "R": "msh_dasri_jezail_musket"
+       "R": "bdt_ddv_trade_musket"
       },
       "body_from": "dasri",
       "beard": null
@@ -35268,7 +35280,8 @@
       "feet": "bdt_m_bf11_felt_boots",
       "back": "bdt_m_bf11_pilgrim_bundle",
       "hold": {
-       "R": "xan_hand_mani_wheel"
+       "R": "pil_lacquered_pilgrim_gourd",
+       "L": "bdt_xb_tea_brick"
       },
       "body_from": "xanadu"
      },
@@ -35282,8 +35295,8 @@
       "feet": "bdt_m_bf11_felt_boots",
       "back": "bdt_m_bf11_yak_cloak",
       "hold": {
-       "R": "msh_xanadu_straight_sword",
-       "L": "msh_xanadu_composite_bow"
+       "R": "ord_violet_dao",
+       "L": "ord_violet_recurve_bow"
       },
       "body_from": "xanadu",
       "beard": null
@@ -35298,7 +35311,8 @@
       "feet": "bdt_m_bf12_hide_boots",
       "back": "bdt_m_bf12_goathair_cloak",
       "hold": {
-       "R": "msh_dasri_camel_lance"
+       "R": "msh_dasri_silver_jambiya",
+       "L": "bdt_ddv_painted_hand"
       },
       "body_from": "dasri"
      },
@@ -35372,7 +35386,8 @@
       "feet": "bdt_m_bf06_kiln_boots",
       "back": "bdt_m_bf06_field_still",
       "hold": {
-       "R": "bdt_naphtha_fire_pot"
+       "R": "bdt_naphtha_fire_pot",
+       "L": "bdt_ge_cracked_lens"
       },
       "body_from": "yuni"
      },
@@ -35429,7 +35444,7 @@
       "back": "bdt_m_bf08_lt_mantle",
       "hold": {
        "R": "msh_fell_icecutter_war_pick",
-       "L": "msh_fell_slate_targe"
+       "L": "bdt_fg_wildcat_feather"
       },
       "body_from": "fellgangs"
      },
@@ -35444,7 +35459,7 @@
       "back": "bdt_m_bf08_lt_mantle",
       "hold": {
        "R": "msh_fell_icecutter_war_pick",
-       "L": "msh_fell_slate_targe"
+       "L": "bdt_fg_hornbairn_ivory_ring"
       },
       "body_from": "fellgangs"
      },
@@ -35459,7 +35474,7 @@
       "back": "bdt_m_bf08_lt_mantle",
       "hold": {
        "R": "msh_fell_icecutter_war_pick",
-       "L": "msh_fell_slate_targe"
+       "L": "bdt_fg_crag_drove_horn_tip"
       },
       "body_from": "fellgangs"
      },
@@ -35473,8 +35488,8 @@
       "feet": "bdt_m_bf14_riding_boots",
       "back": "bdt_m_bf14_saddle_roll",
       "hold": {
-       "R": "msh_tabisti_takouba_sword",
-       "L": "msh_tabisti_round_hide_shield"
+       "R": "bdt_ifr_lizard_lance",
+       "L": "tbm_gilded_forearm_buckler"
       },
       "body_from": "tabisti",
       "beard": null
@@ -35489,7 +35504,8 @@
       "feet": "bdt_m_bf16_court_boots",
       "back": "bdt_m_bf16_memorial_case",
       "hold": {
-       "R": "etn_farport_seal_pike"
+       "R": "etn_farport_seal_pike",
+       "L": "bdt_fdy_forged_pass"
       },
       "body_from": "eternian"
      },
@@ -35503,7 +35519,8 @@
       "feet": "bdt_m_bf17_soot_boots",
       "back": "bdt_m_bf17_kilim_roll",
       "hold": {
-       "R": "msh_yonni_crescent_spear"
+       "R": "msh_yonni_crescent_spear",
+       "L": "bdt_khv_halved_finial_charm"
       },
       "body_from": "yonni"
      },
@@ -35517,7 +35534,8 @@
       "feet": "bdt_m_pf02_reef_sandals",
       "back": "bdt_m_pf02_sail_roll",
       "hold": {
-       "R": "msh_isl_tebutebu_sword"
+       "R": "msh_isl_tebutebu_sword",
+       "L": "bdt_kr_white_moon_shell"
       },
       "body_from": "islanders"
      },
@@ -35531,7 +35549,8 @@
       "feet": "bdt_m_bf14_riding_boots",
       "back": "bdt_m_bf14_rope_pack",
       "hold": {
-       "R": "goad"
+       "R": "bdt_ifr_riding_goad",
+       "L": "bdt_ifr_red_lacquer_scale"
       },
       "body_from": "tabisti"
      },
@@ -35545,7 +35564,8 @@
       "feet": "bdt_m_bf16_court_boots",
       "back": "bdt_m_bf16_book_box",
       "hold": {
-       "R": "xg_toll_seal"
+       "R": "bdt_warrant_signet",
+       "L": "bdt_fdy_forged_pass"
       },
       "body_from": "eternian"
      },
@@ -35559,7 +35579,8 @@
       "feet": "bdt_m_bf17_soot_boots",
       "back": "bdt_m_bf17_powder_gourds",
       "hold": {
-       "R": "msh_yonni_dagger"
+       "R": "msh_yonni_dagger",
+       "L": "bdt_khv_nitre_twist"
       },
       "body_from": "yonni",
       "beard": null
@@ -35574,7 +35595,8 @@
       "feet": "bdt_m_pf02_reef_sandals",
       "back": "bdt_m_pf02_stick_chart",
       "hold": {
-       "R": "msh_isl_tebutebu_sword"
+       "R": "bdt_kr_boarding_axe",
+       "L": "isl_hikau_wave_stick_chart"
       },
       "body_from": "islanders"
      },
@@ -35588,7 +35610,8 @@
       "feet": "bdt_m_bf14_riding_boots",
       "back": "bdt_m_bf14_indigo_cloak",
       "hold": {
-       "R": "msh_tabisti_verge_arquebus"
+       "R": "bdt_ifr_lizard_lance",
+       "L": "bdt_ifr_red_lacquer_scale"
       },
       "body_from": "tabisti",
       "beard": null
@@ -35603,7 +35626,8 @@
       "feet": "bdt_m_bf16_court_boots",
       "back": "bdt_m_bf16_officer_cape",
       "hold": {
-       "R": "etn_farport_seal_pike"
+       "R": "etn_farport_seal_pike",
+       "L": "bdt_fdy_forged_pass"
       },
       "body_from": "eternian"
      },
@@ -35617,7 +35641,8 @@
       "feet": "bdt_m_pf02_reef_sandals",
       "back": "bdt_m_pf02_tapa_cloak",
       "hold": {
-       "R": "msh_bandit_hullcutter_boarding_axe"
+       "R": "bdt_kr_boarding_axe",
+       "L": "bdt_kr_white_moon_shell"
       },
       "body_from": "islanders"
      },
@@ -35631,7 +35656,8 @@
       "feet": "bdt_m_bf17_soot_boots",
       "back": "bdt_m_bf17_moon_cloak",
       "hold": {
-       "R": "msh_yonni_crescent_spear"
+       "R": "msh_yonni_crescent_spear",
+       "L": "bdt_khv_halved_finial_charm"
       },
       "body_from": "yonni"
      },
@@ -35645,7 +35671,8 @@
       "feet": "bdt_m_bf17_soot_boots",
       "back": "bdt_m_bf17_sun_cloak",
       "hold": {
-       "R": "msh_yonni_crescent_spear"
+       "R": "msh_yonni_crescent_spear",
+       "L": "bdt_khv_halved_finial_charm"
       },
       "body_from": "yonni"
      },
@@ -35659,7 +35686,8 @@
       "feet": "bdt_m_bf13_bone_sandals",
       "back": "bdt_m_bf13_slung_shield",
       "hold": {
-       "R": "msh_lizardman_ge_dagger_axe"
+       "R": "lzw_bronze_ji",
+       "L": "bdt_lf_oracle_bone"
       },
       "body_from": "lizardmen"
      },
@@ -35673,7 +35701,7 @@
       "feet": "bdt_m_bf13_bone_sandals",
       "back": "bdt_m_bf13_fodder_creel",
       "hold": {
-       "R": "liz_gila_sledge_venom_goad"
+       "R": "lzw_catch_pole"
       },
       "body_from": "lizardmen"
      },
@@ -35687,7 +35715,8 @@
       "feet": "bdt_m_bf13_bone_sandals",
       "back": "bdt_m_bf13_egg_urn",
       "hold": {
-       "R": "msh_lizardman_spear"
+       "R": "bdt_lf_bone_spear",
+       "L": "bdt_lf_oracle_bone"
       },
       "body_from": "lizardmen"
      },
@@ -36045,7 +36074,7 @@
       "back": "bdt_m_hl_old_jud_inkfinger_deeds_book",
       "hold": {
        "R": "msh_fell_icecutter_war_pick",
-       "L": "msh_fell_slate_targe"
+       "L": "bdt_fg_wildcat_feather"
       },
       "body_from": "fellgangs",
       "type": "important_npc",
@@ -36084,7 +36113,7 @@
       "back": "bdt_m_bf08_lt_mantle",
       "hold": {
        "R": "msh_fell_icecutter_war_pick",
-       "L": "msh_fell_slate_targe"
+       "L": "bdt_fg_hornbairn_ivory_ring"
       },
       "body_from": "fellgangs",
       "type": "important_npc",
@@ -36122,7 +36151,8 @@
       "feet": "bdt_m_bf13_bone_sandals",
       "back": "bdt_m_hl_millstone_millstone",
       "hold": {
-       "R": "msh_lizardman_ge_dagger_axe"
+       "R": "lzw_bronze_ji",
+       "L": "bdt_lf_oracle_bone"
       },
       "body_from": "lizardmen",
       "type": "important_npc",
@@ -36139,7 +36169,8 @@
       "feet": "bdt_m_bf13_bone_sandals",
       "back": "bdt_m_hl_tally_bone_tally_rack",
       "hold": {
-       "R": "msh_lizardman_spear"
+       "R": "bdt_lf_bone_spear",
+       "L": "bdt_lf_oracle_bone"
       },
       "body_from": "lizardmen",
       "type": "important_npc",
@@ -36156,7 +36187,8 @@
       "feet": "bdt_m_bf14_riding_boots",
       "back": "bdt_m_bf14_indigo_cloak",
       "hold": {
-       "R": "msh_tabisti_verge_arquebus"
+       "R": "bdt_ifr_lizard_lance",
+       "L": "bdt_ifr_red_lacquer_scale"
       },
       "body_from": "tabisti",
       "beard": null,
@@ -36398,7 +36430,7 @@
       "back": "bdt_f_bf05_qirba_twin_pack",
       "hold": {
        "R": "bdt_dust_cloak_culvert_cleaver",
-       "L": "qirba_waterskin"
+       "L": "bdt_sth_cracked_waterskin"
       },
       "body_from": [
        [
@@ -36464,122 +36496,6 @@
       },
       "body_from": "catch_twins_caravaneers"
      },
-     "boss_dry_tongue_bf05": {
-      "type": "important_npc",
-      "char_type": "important_npc",
-      "role": "important_npc",
-      "primary_sex": "male",
-      "region": "bf05_salt_thirsters",
-      "label": "\"Dry-Tongue\" \u00b7 Chieftain of the BF-05 Salt-Thirsters",
-      "head": "bdt_f_hg_bf05_drytongue_kulah",
-      "torso": "bdt_f_boss_drytongue_pelisse",
-      "gloves": "bdt_f_boss_drytongue_vambraces",
-      "legs": "bdt_f_boss_drytongue_shalwar",
-      "feet": "bdt_f_boss_drytongue_boots",
-      "back": "bdt_f_boss_drytongue_trophy_pack",
-      "hold": {
-       "R": "bdt_dust_cloak_culvert_cleaver",
-       "L": "qirba_waterskin"
-      },
-      "ancestry": {
-       "african": 0.35,
-       "asian": 0.3,
-       "caucasian": 0.35
-      },
-      "skin": [
-       "#9e6c46"
-      ],
-      "hair_colors": [
-       "#2b2018"
-      ],
-      "eye_colors": [
-       "#6e5a2e"
-      ],
-      "morph": {
-       "age": 0.54,
-       "muscle": 0.68,
-       "weight": 0.22,
-       "proportion": 0.54
-      },
-      "signature_clip": "sig_dry_tongue"
-     },
-     "boss_unit_zero_nine_bf07": {
-      "type": "important_npc",
-      "char_type": "important_npc",
-      "role": "important_npc",
-      "primary_sex": "male",
-      "region": "bf07_tinskulls",
-      "label": "\"Unit Zero-Nine\" \u00b7 High Mimic-Lord of the BF-07 Tin-Skulls",
-      "head": "bdt_f_boss_unit09_mask",
-      "torso": "bdt_f_boss_unit09_cuirass",
-      "gloves": "bdt_f_boss_unit09_gauntlets",
-      "legs": "bdt_f_boss_unit09_greave_breeches",
-      "feet": "bdt_f_boss_unit09_sabatons",
-      "back": "bdt_f_boss_unit09_pylon_pack",
-      "hold": {
-       "R": "msh_stalker_salvaged_hook_blade",
-       "L": "bdt_tin_skull_wax_pot"
-      },
-      "ancestry": {
-       "caucasian": 0.4,
-       "asian": 0.4,
-       "african": 0.2
-      },
-      "skin": [
-       "#e0be9e"
-      ],
-      "hair_colors": [
-       "#181412"
-      ],
-      "eye_colors": [
-       "#4e6a80"
-      ],
-      "morph": {
-       "age": 0.48,
-       "muscle": 0.72,
-       "weight": 0.26,
-       "proportion": 0.56
-      },
-      "signature_clip": "sig_zero_nine"
-     },
-     "boss_cracked_davo_bf06": {
-      "type": "important_npc",
-      "char_type": "important_npc",
-      "role": "important_npc",
-      "primary_sex": "male",
-      "region": "bf06_glasseaters",
-      "label": "Cracked Davo \u00b7 Boss of the BF-06 Glass-Eaters",
-      "head": "bdt_f_boss_davo_gashood",
-      "torso": "bdt_f_boss_davo_coil_apron",
-      "gloves": "bdt_f_boss_davo_asbestos_gauntlets",
-      "legs": "bdt_f_boss_davo_scorched_breeches",
-      "feet": "bdt_f_boss_davo_foundry_boots",
-      "back": "bdt_f_boss_davo_alembic_rig",
-      "hold": {
-       "R": "bdt_naphtha_fire_pot"
-      },
-      "ancestry": {
-       "asian": 0.45,
-       "caucasian": 0.35,
-       "african": 0.2
-      },
-      "skin": [
-       "#c7966c"
-      ],
-      "hair_colors": [
-       "#181412"
-      ],
-      "eye_colors": [
-       "#4a5a3a"
-      ],
-      "morph": {
-       "age": 0.42,
-       "muscle": 0.56,
-       "weight": 0.15,
-       "proportion": 0.52
-      },
-      "signature_clip": "sig_davo"
-     },
      "bf05_salt_thirster_lieutenant": {
       "region": "bf05_salt_thirsters",
       "label": "BF-05 Salt-Thirster Lieutenant (Dry-Tongue's Crimson)",
@@ -36591,7 +36507,7 @@
       "back": "bdt_f_bf05lt_toll_cask_pack",
       "hold": {
        "R": "bdt_dust_cloak_culvert_cleaver",
-       "L": "qirba_waterskin"
+       "L": "bdt_sth_cracked_waterskin"
       },
       "body_from": [
        [
@@ -36615,7 +36531,7 @@
       "back": "bdt_f_bf07lt_fin_pack",
       "hold": {
        "R": "msh_stalker_salvaged_hook_blade",
-       "L": "bdt_tin_skull_wax_pot"
+       "L": "bdt_ts_dead_cell_badge"
       },
       "body_from": "catch_twins_caravaneers"
      },
@@ -36629,8 +36545,8 @@
       "feet": "bdt_f_bf04_brogue_boots",
       "back": "bdt_f_bf04_raid_roll",
       "hold": {
-       "R": "msh_clan_jarl_broadsword",
-       "L": "msh_clan_bronze_buckler"
+       "R": "bdt_rv_free_clan_broadsword",
+       "L": "clan_turned_bronze_disc"
       },
       "body_from": "rustic_clansmen"
      },
@@ -36644,7 +36560,7 @@
       "feet": "bdt_f_pf07_oilskin_boots",
       "back": "bdt_f_pf07_oilskin_roll",
       "hold": {
-       "R": "oar"
+       "R": "bdt_lr_lye_hook"
       },
       "body_from": "rustic_clansmen"
      },
@@ -36658,7 +36574,8 @@
       "feet": "bdt_f_bf04_brogue_boots",
       "back": "bdt_f_bf04_toll_box",
       "hold": {
-       "R": "sk_paktong_steelyard_scale"
+       "R": "sk_paktong_steelyard_scale",
+       "L": "bdt_rv_tolled_bale"
       },
       "body_from": "rustic_clansmen"
      },
@@ -36672,7 +36589,8 @@
       "feet": "bdt_f_pf07_oilskin_boots",
       "back": "bdt_f_pf07_lamp_pack",
       "hold": {
-       "R": "oar"
+       "R": "bdt_lr_lye_hook",
+       "L": "bdt_lr_oar_badge"
       },
       "body_from": "rustic_clansmen"
      },
@@ -36686,7 +36604,7 @@
       "feet": "bdt_f_pf08_wading_boots",
       "back": "bdt_f_pf08_oar_net_pack",
       "hold": {
-       "R": "net"
+       "L": "bdt_bw_weighted_net"
       },
       "body_from": [
        [
@@ -36709,7 +36627,8 @@
       "feet": "bdt_f_pf08_wading_boots",
       "back": "bdt_f_pf08_oar_net_pack",
       "hold": {
-       "R": "scr_weighted_capture_net"
+       "R": "bdt_bw_barge_hook",
+       "L": "bdt_bw_weighted_net"
       },
       "body_from": [
        [
@@ -36732,8 +36651,8 @@
       "feet": "bdt_f_bf04_brogue_boots",
       "back": "bdt_f_bf04_sergeant_roll",
       "hold": {
-       "R": "msh_clan_jarl_broadsword",
-       "L": "msh_clan_bronze_buckler"
+       "R": "bdt_rv_free_clan_broadsword",
+       "L": "bdt_rv_red_chalk_skein"
       },
       "body_from": "rustic_clansmen"
      },
@@ -36747,8 +36666,8 @@
       "feet": "bdt_f_pf07_oilskin_boots",
       "back": "bdt_f_pf07_thane_cape",
       "hold": {
-       "R": "msh_clan_jarl_broadsword",
-       "L": "msh_clan_bronze_buckler"
+       "R": "bdt_lr_lye_hook",
+       "L": "bdt_lr_oar_badge"
       },
       "body_from": "rustic_clansmen"
      },
@@ -36762,7 +36681,8 @@
       "feet": "bdt_f_pf08_wading_boots",
       "back": "bdt_f_pf08_net_hook_pack",
       "hold": {
-       "R": "rep_nauen_barge_boathook"
+       "R": "bdt_bw_barge_hook",
+       "L": "bdt_bw_weighted_net"
       },
       "body_from": [
        [
@@ -36785,7 +36705,8 @@
       "feet": "bdt_f_pf08_wading_boots",
       "back": "bdt_f_pf08_net_hook_pack",
       "hold": {
-       "R": "rep_nauen_barge_boathook"
+       "R": "bdt_bw_barge_hook",
+       "L": "bdt_bw_weighted_net"
       },
       "body_from": [
        [
@@ -36808,7 +36729,7 @@
       "feet": "bdt_f_pf08_wading_boots",
       "back": "bdt_f_pf08_speaker_cloak",
       "hold": {
-       "R": "rep_nauen_barge_boathook"
+       "R": "bdt_bw_barge_hook"
       },
       "body_from": [
        [
@@ -36831,7 +36752,7 @@
       "feet": "bdt_f_pf08_wading_boots",
       "back": "bdt_f_pf08_speaker_cloak",
       "hold": {
-       "R": "rep_nauen_barge_boathook"
+       "R": "bdt_bw_barge_hook"
       },
       "body_from": [
        [
@@ -36854,7 +36775,8 @@
       "feet": "bdt_f_bf12_hide_boots",
       "back": "bdt_f_bf12_raid_pack",
       "hold": {
-       "R": "msh_dasri_camel_lance"
+       "R": "msh_dasri_silver_jambiya",
+       "L": "bdt_ddv_painted_hand"
       },
       "body_from": "dasri"
      },
@@ -36868,8 +36790,8 @@
       "feet": "bdt_f_bf11_felt_boots",
       "back": "bdt_f_bf11_rope_pack",
       "hold": {
-       "R": "msh_xanadu_straight_sword",
-       "L": "xw_caltrop_bag"
+       "R": "ord_violet_dao",
+       "L": "bdt_xb_caltrop_pouch"
       },
       "body_from": "xanadu"
      },
@@ -36883,7 +36805,8 @@
       "feet": "bdt_f_bf11_felt_boots",
       "back": "bdt_f_bf11_musket_case",
       "hold": {
-       "R": "msh_xanadu_concession_toradar"
+       "R": "bdt_xb_dung_smoke_pot",
+       "L": "bdt_xb_blacked_wheel"
       },
       "body_from": "xanadu"
      },
@@ -36897,7 +36820,7 @@
       "feet": "bdt_f_bf12_hide_boots",
       "back": "bdt_f_bf12_gun_case",
       "hold": {
-       "R": "msh_dasri_jezail_musket"
+       "R": "bdt_ddv_trade_musket"
       },
       "body_from": "dasri"
      },
@@ -36911,7 +36834,8 @@
       "feet": "bdt_f_bf11_felt_boots",
       "back": "bdt_f_bf11_pilgrim_bundle",
       "hold": {
-       "R": "xan_hand_mani_wheel"
+       "R": "pil_lacquered_pilgrim_gourd",
+       "L": "bdt_xb_tea_brick"
       },
       "body_from": "xanadu"
      },
@@ -36925,8 +36849,8 @@
       "feet": "bdt_f_bf11_felt_boots",
       "back": "bdt_f_bf11_yak_cloak",
       "hold": {
-       "R": "msh_xanadu_straight_sword",
-       "L": "msh_xanadu_composite_bow"
+       "R": "ord_violet_dao",
+       "L": "ord_violet_recurve_bow"
       },
       "body_from": "xanadu"
      },
@@ -36940,7 +36864,8 @@
       "feet": "bdt_f_bf12_hide_boots",
       "back": "bdt_f_bf12_goathair_cloak",
       "hold": {
-       "R": "msh_dasri_camel_lance"
+       "R": "msh_dasri_silver_jambiya",
+       "L": "bdt_ddv_painted_hand"
       },
       "body_from": "dasri"
      },
@@ -37013,7 +36938,8 @@
       "feet": "bdt_f_bf06_kiln_boots",
       "back": "bdt_f_bf06_field_still",
       "hold": {
-       "R": "bdt_naphtha_fire_pot"
+       "R": "bdt_naphtha_fire_pot",
+       "L": "bdt_ge_cracked_lens"
       },
       "body_from": "yuni"
      },
@@ -37070,7 +36996,7 @@
       "back": "bdt_f_bf08_lt_mantle",
       "hold": {
        "R": "msh_fell_icecutter_war_pick",
-       "L": "msh_fell_slate_targe"
+       "L": "bdt_fg_wildcat_feather"
       },
       "body_from": "fellgangs"
      },
@@ -37085,7 +37011,7 @@
       "back": "bdt_f_bf08_lt_mantle",
       "hold": {
        "R": "msh_fell_icecutter_war_pick",
-       "L": "msh_fell_slate_targe"
+       "L": "bdt_fg_hornbairn_ivory_ring"
       },
       "body_from": "fellgangs"
      },
@@ -37100,7 +37026,7 @@
       "back": "bdt_f_bf08_lt_mantle",
       "hold": {
        "R": "msh_fell_icecutter_war_pick",
-       "L": "msh_fell_slate_targe"
+       "L": "bdt_fg_crag_drove_horn_tip"
       },
       "body_from": "fellgangs"
      },
@@ -37114,8 +37040,8 @@
       "feet": "bdt_f_bf14_riding_boots",
       "back": "bdt_f_bf14_saddle_roll",
       "hold": {
-       "R": "msh_tabisti_takouba_sword",
-       "L": "msh_tabisti_round_hide_shield"
+       "R": "bdt_ifr_lizard_lance",
+       "L": "tbm_gilded_forearm_buckler"
       },
       "body_from": "tabisti"
      },
@@ -37129,7 +37055,8 @@
       "feet": "bdt_f_bf16_court_boots",
       "back": "bdt_f_bf16_memorial_case",
       "hold": {
-       "R": "etn_farport_seal_pike"
+       "R": "etn_farport_seal_pike",
+       "L": "bdt_fdy_forged_pass"
       },
       "body_from": "eternian"
      },
@@ -37143,7 +37070,8 @@
       "feet": "bdt_f_bf17_soot_boots",
       "back": "bdt_f_bf17_kilim_roll",
       "hold": {
-       "R": "msh_yonni_crescent_spear"
+       "R": "msh_yonni_crescent_spear",
+       "L": "bdt_khv_halved_finial_charm"
       },
       "body_from": "yonni"
      },
@@ -37157,7 +37085,8 @@
       "feet": "bdt_f_pf02_reef_sandals",
       "back": "bdt_f_pf02_sail_roll",
       "hold": {
-       "R": "msh_isl_tebutebu_sword"
+       "R": "msh_isl_tebutebu_sword",
+       "L": "bdt_kr_white_moon_shell"
       },
       "body_from": "islanders"
      },
@@ -37171,7 +37100,8 @@
       "feet": "bdt_f_bf14_riding_boots",
       "back": "bdt_f_bf14_rope_pack",
       "hold": {
-       "R": "goad"
+       "R": "bdt_ifr_riding_goad",
+       "L": "bdt_ifr_red_lacquer_scale"
       },
       "body_from": "tabisti"
      },
@@ -37185,7 +37115,8 @@
       "feet": "bdt_f_bf16_court_boots",
       "back": "bdt_f_bf16_book_box",
       "hold": {
-       "R": "xg_toll_seal"
+       "R": "bdt_warrant_signet",
+       "L": "bdt_fdy_forged_pass"
       },
       "body_from": "eternian"
      },
@@ -37199,7 +37130,8 @@
       "feet": "bdt_f_bf17_soot_boots",
       "back": "bdt_f_bf17_powder_gourds",
       "hold": {
-       "R": "msh_yonni_dagger"
+       "R": "msh_yonni_dagger",
+       "L": "bdt_khv_nitre_twist"
       },
       "body_from": "yonni"
      },
@@ -37213,7 +37145,8 @@
       "feet": "bdt_f_pf02_reef_sandals",
       "back": "bdt_f_pf02_stick_chart",
       "hold": {
-       "R": "msh_isl_tebutebu_sword"
+       "R": "bdt_kr_boarding_axe",
+       "L": "isl_hikau_wave_stick_chart"
       },
       "body_from": "islanders"
      },
@@ -37227,7 +37160,8 @@
       "feet": "bdt_f_bf14_riding_boots",
       "back": "bdt_f_bf14_indigo_cloak",
       "hold": {
-       "R": "msh_tabisti_verge_arquebus"
+       "R": "bdt_ifr_lizard_lance",
+       "L": "bdt_ifr_red_lacquer_scale"
       },
       "body_from": "tabisti"
      },
@@ -37241,7 +37175,8 @@
       "feet": "bdt_f_bf16_court_boots",
       "back": "bdt_f_bf16_officer_cape",
       "hold": {
-       "R": "etn_farport_seal_pike"
+       "R": "etn_farport_seal_pike",
+       "L": "bdt_fdy_forged_pass"
       },
       "body_from": "eternian"
      },
@@ -37255,7 +37190,8 @@
       "feet": "bdt_f_pf02_reef_sandals",
       "back": "bdt_f_pf02_tapa_cloak",
       "hold": {
-       "R": "msh_bandit_hullcutter_boarding_axe"
+       "R": "bdt_kr_boarding_axe",
+       "L": "bdt_kr_white_moon_shell"
       },
       "body_from": "islanders"
      },
@@ -37269,7 +37205,8 @@
       "feet": "bdt_f_bf17_soot_boots",
       "back": "bdt_f_bf17_moon_cloak",
       "hold": {
-       "R": "msh_yonni_crescent_spear"
+       "R": "msh_yonni_crescent_spear",
+       "L": "bdt_khv_halved_finial_charm"
       },
       "body_from": "yonni"
      },
@@ -37283,7 +37220,8 @@
       "feet": "bdt_f_bf17_soot_boots",
       "back": "bdt_f_bf17_sun_cloak",
       "hold": {
-       "R": "msh_yonni_crescent_spear"
+       "R": "msh_yonni_crescent_spear",
+       "L": "bdt_khv_halved_finial_charm"
       },
       "body_from": "yonni"
      },
@@ -37297,7 +37235,8 @@
       "feet": "bdt_f_bf13_bone_sandals",
       "back": "bdt_f_bf13_slung_shield",
       "hold": {
-       "R": "msh_lizardman_ge_dagger_axe"
+       "R": "lzw_bronze_ji",
+       "L": "bdt_lf_oracle_bone"
       },
       "body_from": "lizardmen"
      },
@@ -37311,7 +37250,7 @@
       "feet": "bdt_f_bf13_bone_sandals",
       "back": "bdt_f_bf13_fodder_creel",
       "hold": {
-       "R": "liz_gila_sledge_venom_goad"
+       "R": "lzw_catch_pole"
       },
       "body_from": "lizardmen"
      },
@@ -37325,7 +37264,8 @@
       "feet": "bdt_f_bf13_bone_sandals",
       "back": "bdt_f_bf13_egg_urn",
       "hold": {
-       "R": "msh_lizardman_spear"
+       "R": "bdt_lf_bone_spear",
+       "L": "bdt_lf_oracle_bone"
       },
       "body_from": "lizardmen"
      },
@@ -37518,7 +37458,7 @@
       "back": "bdt_f_bf08_lt_mantle",
       "hold": {
        "R": "msh_fell_icecutter_war_pick",
-       "L": "msh_fell_slate_targe"
+       "L": "bdt_fg_hornbairn_ivory_ring"
       },
       "body_from": "fellgangs",
       "type": "important_npc",
@@ -37555,7 +37495,8 @@
       "feet": "bdt_f_bf13_bone_sandals",
       "back": "bdt_f_hl_millstone_millstone",
       "hold": {
-       "R": "msh_lizardman_ge_dagger_axe"
+       "R": "lzw_bronze_ji",
+       "L": "bdt_lf_oracle_bone"
       },
       "body_from": "lizardmen",
       "type": "important_npc",
@@ -37572,7 +37513,8 @@
       "feet": "bdt_f_bf13_bone_sandals",
       "back": "bdt_f_hl_tally_bone_tally_rack",
       "hold": {
-       "R": "msh_lizardman_spear"
+       "R": "bdt_lf_bone_spear",
+       "L": "bdt_lf_oracle_bone"
       },
       "body_from": "lizardmen",
       "type": "important_npc",
@@ -37589,7 +37531,8 @@
       "feet": "bdt_f_bf14_riding_boots",
       "back": "bdt_f_bf14_indigo_cloak",
       "hold": {
-       "R": "msh_tabisti_verge_arquebus"
+       "R": "bdt_ifr_lizard_lance",
+       "L": "bdt_ifr_red_lacquer_scale"
       },
       "body_from": "tabisti",
       "type": "important_npc",
@@ -37626,7 +37569,7 @@
       "feet": "bdt_f_pf08_wading_boots",
       "back": "bdt_f_hl_marta_ninefinger_speaking_oar",
       "hold": {
-       "R": "rep_nauen_barge_boathook"
+       "R": "bdt_bw_barge_hook"
       },
       "body_from": [
        [
@@ -37661,6 +37604,48 @@
        "muscle": 0.56,
        "weight": 0.34,
        "proportions": 0.5
+      }
+     }
+    },
+    "giant": {
+     "hl_ninefingers_hob_bf08": {
+      "type": "important_npc",
+      "char_type": "important_npc",
+      "role": "important_npc",
+      "region": "bf08_fellbands",
+      "body_from": "giants",
+      "label": "Ninefingers Hob \u00b7 Bigun of the Crag Drove (BF-08c)",
+      "head": "bdt_g_bf08_bone_helm",
+      "torso": "bdt_g_bf08_crag_drove_lt_plates",
+      "gloves": "bdt_g_bf08_hide_mitts",
+      "legs": "bdt_g_bf08_wool_trews",
+      "feet": "bdt_g_bf08_fur_brogues",
+      "back": "bdt_g_hl_ninefingers_hob_drove_horns",
+      "hold": {
+       "R": "msh_fell_icecutter_war_pick",
+       "L": "bdt_fg_crag_drove_horn_tip"
+      },
+      "ancestry": {
+       "african": 0.35,
+       "asian": 0.35,
+       "caucasian": 0.3
+      },
+      "skin": [
+       "#6a8a4c"
+      ],
+      "hair": "short02",
+      "hair_colors": [
+       "#24301c"
+      ],
+      "eye_colors": [
+       "#6b5a2e"
+      ],
+      "beard": "wdg_scruffy_beard",
+      "morph": {
+       "age": 0.56,
+       "muscle": 0.88,
+       "weight": 0.42,
+       "proportions": 0.56
       }
      }
     }
@@ -46123,6 +46108,497 @@
      }
     }
    }
+  },
+  {
+   "id": "hush_kin",
+   "name": "The Hush-kin (Handspeak Sanctuary tribes)",
+   "note": "The Sanctuary tribes of the Silent Vales (core/region/CROOK-RIA-SCOPE.md 3.1, kits/hush-kin/PLAN.md; Stage 8 B9, T4): a refuge people gathered from many on a standard human frame, every one fluent in Handspeak, a two-handed sign language, under the Vales' acoustic damping field (clapperless bianzhong bells, sawn-nephrite lithophones, snow-white truce quartz; aggression 0). Dressed in sound-damping boiled/fulled wool and quilted felt with silk-lined wraps, soft felt-soled shoes, fingerless open-palm wrist cuffs leaving hands uncovered for two-handed Handspeak signing, and zero noisy chain or clanking plate (9 v2 1K PBR + UV2-beveled M+F tiers; godot/tools/godot_native_garments/hush_kin_native.py).",
+   "ancestry": {
+    "african": [
+     0.1,
+     0.5
+    ],
+    "asian": [
+     0.2,
+     0.6
+    ],
+    "caucasian": [
+     0.15,
+     0.55
+    ]
+   },
+   "skin": [
+    "#ecc7a8",
+    "#d7ae88",
+    "#a87650",
+    "#6a4630"
+   ],
+   "hair": [
+    "#110e0c",
+    "#2a1d15",
+    "#3b2a1e",
+    "#5a3a22",
+    "#8a6a44"
+   ],
+   "eyes": [
+    "#2a1a10",
+    "#3b2414",
+    "#5a3a22",
+    "#4e6a80"
+   ],
+   "grey": 0.45,
+   "beard": 0.35,
+   "morph": {
+    "muscle": [
+     -0.05,
+     0.35
+    ],
+    "weight": [
+     -0.15,
+     0.25
+    ]
+   },
+   "styles": {
+    "male": [
+     "short02",
+     "short01",
+     "long01"
+    ],
+    "female": [
+     "bob02",
+     "long01",
+     "braid01"
+    ]
+   },
+   "children": {
+    "by": "tools/children_peoples.py",
+    "share": 0.25,
+    "ages": [
+     3,
+     12
+    ],
+    "outfits": {
+     "male": [
+      {
+       "torso": "beast_m_peasant_shirt",
+       "legs": "beast_m_peasant_trousers",
+       "feet": null
+      },
+      {
+       "torso": "beast_m_peasant_shirt",
+       "legs": "beast_m_peasant_trousers",
+       "feet": "beast_m_peasant_moccasins"
+      },
+      {
+       "torso": "beast_m_peasant_shirt",
+       "legs": "beast_m_peasant_trousers",
+       "feet": "toigo_mj_cloth_shoes"
+      },
+      {
+       "torso": "beast_m_peasant_shirt",
+       "legs": "toigo_harem_pants",
+       "feet": null
+      },
+      {
+       "torso": "beast_m_peasant_shirt",
+       "legs": "toigo_harem_pants",
+       "feet": "beast_m_peasant_moccasins"
+      },
+      {
+       "torso": "beast_m_peasant_shirt",
+       "legs": "toigo_harem_pants",
+       "feet": "toigo_mj_cloth_shoes"
+      },
+      {
+       "torso": "toigo_fisherman_sweater",
+       "legs": "beast_m_peasant_trousers",
+       "feet": null
+      },
+      {
+       "torso": "toigo_fisherman_sweater",
+       "legs": "beast_m_peasant_trousers",
+       "feet": "beast_m_peasant_moccasins"
+      },
+      {
+       "torso": "toigo_fisherman_sweater",
+       "legs": "beast_m_peasant_trousers",
+       "feet": "toigo_mj_cloth_shoes"
+      },
+      {
+       "torso": "toigo_fisherman_sweater",
+       "legs": "toigo_harem_pants",
+       "feet": null
+      },
+      {
+       "torso": "toigo_fisherman_sweater",
+       "legs": "toigo_harem_pants",
+       "feet": "beast_m_peasant_moccasins"
+      },
+      {
+       "torso": "toigo_fisherman_sweater",
+       "legs": "toigo_harem_pants",
+       "feet": "toigo_mj_cloth_shoes"
+      }
+     ],
+     "female": [
+      {
+       "torso": "beast_f_peasant_shirt",
+       "legs": "beast_f_peasant_trousers",
+       "feet": null
+      },
+      {
+       "torso": "beast_f_peasant_shirt",
+       "legs": "beast_f_peasant_trousers",
+       "feet": "beast_f_peasant_moccasins"
+      },
+      {
+       "torso": "beast_f_peasant_shirt",
+       "legs": "beast_f_peasant_trousers",
+       "feet": "toigo_flats"
+      },
+      {
+       "torso": "beast_f_peasant_shirt",
+       "legs": "toigo_harem_pants",
+       "feet": null
+      },
+      {
+       "torso": "beast_f_peasant_shirt",
+       "legs": "toigo_harem_pants",
+       "feet": "beast_f_peasant_moccasins"
+      },
+      {
+       "torso": "beast_f_peasant_shirt",
+       "legs": "toigo_harem_pants",
+       "feet": "toigo_flats"
+      },
+      {
+       "torso": "beast_f_peasant_shirt",
+       "legs": "toigo_long_full_skirt",
+       "feet": null
+      },
+      {
+       "torso": "beast_f_peasant_shirt",
+       "legs": "toigo_long_full_skirt",
+       "feet": "beast_f_peasant_moccasins"
+      },
+      {
+       "torso": "beast_f_peasant_shirt",
+       "legs": "toigo_long_full_skirt",
+       "feet": "toigo_flats"
+      },
+      {
+       "torso": "toigo_fisherman_sweater",
+       "legs": "beast_f_peasant_trousers",
+       "feet": null
+      },
+      {
+       "torso": "toigo_fisherman_sweater",
+       "legs": "beast_f_peasant_trousers",
+       "feet": "beast_f_peasant_moccasins"
+      },
+      {
+       "torso": "toigo_fisherman_sweater",
+       "legs": "beast_f_peasant_trousers",
+       "feet": "toigo_flats"
+      },
+      {
+       "torso": "toigo_fisherman_sweater",
+       "legs": "toigo_harem_pants",
+       "feet": null
+      },
+      {
+       "torso": "toigo_fisherman_sweater",
+       "legs": "toigo_harem_pants",
+       "feet": "beast_f_peasant_moccasins"
+      },
+      {
+       "torso": "toigo_fisherman_sweater",
+       "legs": "toigo_harem_pants",
+       "feet": "toigo_flats"
+      },
+      {
+       "torso": "toigo_fisherman_sweater",
+       "legs": "toigo_long_full_skirt",
+       "feet": null
+      },
+      {
+       "torso": "toigo_fisherman_sweater",
+       "legs": "toigo_long_full_skirt",
+       "feet": "beast_f_peasant_moccasins"
+      },
+      {
+       "torso": "toigo_fisherman_sweater",
+       "legs": "toigo_long_full_skirt",
+       "feet": "toigo_flats"
+      }
+     ]
+    },
+    "styles": {
+     "male": [
+      "short02",
+      "short01"
+     ],
+     "female": [
+      "bob02",
+      "long01",
+      "braid01"
+     ]
+    }
+   },
+   "tiers": [
+    [
+     "hsk_handspeak_hearth_weaver",
+     0.185
+    ],
+    [
+     "hsk_nephrite_lithophone_tuner",
+     0.145
+    ],
+    [
+     "hsk_bianzhong_chime_ringer",
+     0.13
+    ],
+    [
+     "hsk_truce_quartz_waywarden",
+     0.135
+    ],
+    [
+     "hsk_vale_felt_fuller",
+     0.125
+    ],
+    [
+     "hsk_heliograph_ridge_watcher",
+     0.105
+    ],
+    [
+     "hsk_refuge_herb_steward",
+     0.1
+    ],
+    [
+     "hsk_handspeak_chorus_interpreter",
+     0.075
+    ],
+    [
+     "npc_hushkin_bell_keeper",
+     0.0
+    ]
+   ],
+   "tier_labels": {
+    "hsk_handspeak_hearth_weaver": "Handspeak Sanctuary Quilted-Wool Hearth Weaver",
+    "hsk_nephrite_lithophone_tuner": "Silent-Vale Sawn-Nephrite Lithophone Carver & Tuner",
+    "hsk_bianzhong_chime_ringer": "Sanctuary Clapperless Bianzhong Bell-Frame Keeper",
+    "hsk_truce_quartz_waywarden": "Snow-White Truce-Cairn & Sanctuary Boundary Waywarden",
+    "hsk_vale_felt_fuller": "Silent-Vale Sound-Damping Boiled-Felt Fuller",
+    "hsk_heliograph_ridge_watcher": "Silent-Vale Shutter-Mirror & Sign-Relay Watcher",
+    "hsk_refuge_herb_steward": "Handspeak Refuge Apothecary & Sanctuary Host",
+    "hsk_handspeak_chorus_interpreter": "Handspeak Two-Handed Sanctuary Diplomatic Interpreter",
+    "npc_hushkin_bell_keeper": "Elder S\u016bn-M\u00ec \u00b7 Keeper of the Clapperless Sanctuary Bells"
+   },
+   "outfits": {
+    "male": {
+     "hsk_handspeak_hearth_weaver": {
+      "label": "Handspeak Sanctuary Quilted-Wool Hearth Weaver",
+      "head": "hsk_m_weaver_headband",
+      "torso": "hsk_m_weaver_quilted_wrap",
+      "gloves": "hsk_m_weaver_signing_cuffs",
+      "legs": "hsk_m_weaver_trousers",
+      "feet": "hsk_m_weaver_felt_shoes",
+      "back": "hsk_m_weaver_yarn_pack"
+     },
+     "hsk_nephrite_lithophone_tuner": {
+      "label": "Silent-Vale Sawn-Nephrite Lithophone Carver & Tuner",
+      "head": "hsk_m_tuner_cap",
+      "torso": "hsk_m_tuner_coat",
+      "gloves": "hsk_m_tuner_signing_cuffs",
+      "legs": "hsk_m_tuner_trousers",
+      "feet": "hsk_m_tuner_boots",
+      "back": "hsk_m_tuner_lithophone_rack",
+      "hold": {
+       "R": "fb_phonolite_lithophone_mallet"
+      }
+     },
+     "hsk_bianzhong_chime_ringer": {
+      "label": "Sanctuary Clapperless Bianzhong Bell-Frame Keeper",
+      "head": "hsk_m_chime_hood",
+      "torso": "hsk_m_chime_tunic",
+      "gloves": "hsk_m_chime_signing_cuffs",
+      "legs": "hsk_m_chime_hakama",
+      "feet": "hsk_m_chime_slippers",
+      "back": "hsk_m_chime_bell_frame"
+     },
+     "hsk_truce_quartz_waywarden": {
+      "label": "Snow-White Truce-Cairn & Sanctuary Boundary Waywarden",
+      "head": "hsk_m_warden_hat",
+      "torso": "hsk_m_warden_quilted_coat",
+      "gloves": "hsk_m_warden_signing_cuffs",
+      "legs": "hsk_m_warden_trews",
+      "feet": "hsk_m_warden_boots",
+      "back": "hsk_m_warden_truce_cloak",
+      "hold": {
+       "R": "etn_calling_tuning_stave"
+      }
+     },
+     "hsk_vale_felt_fuller": {
+      "label": "Silent-Vale Sound-Damping Boiled-Felt Fuller",
+      "head": "hsk_m_fuller_wrap",
+      "torso": "hsk_m_fuller_vest",
+      "gloves": "hsk_m_fuller_signing_cuffs",
+      "legs": "hsk_m_fuller_breeches",
+      "feet": "hsk_m_fuller_clogs",
+      "back": "hsk_m_fuller_felt_bales",
+      "hold": {
+       "R": "scv_felt_fulling_beater"
+      }
+     },
+     "hsk_heliograph_ridge_watcher": {
+      "label": "Silent-Vale Shutter-Mirror & Sign-Relay Watcher",
+      "head": "hsk_m_watcher_hood",
+      "torso": "hsk_m_watcher_parka",
+      "gloves": "hsk_m_watcher_signing_cuffs",
+      "legs": "hsk_m_watcher_trews",
+      "feet": "hsk_m_watcher_boots",
+      "back": "hsk_m_watcher_mirror_case",
+      "hold": {
+       "R": "dlv_tungang_code_shutter_lamp"
+      }
+     },
+     "hsk_refuge_herb_steward": {
+      "label": "Handspeak Refuge Apothecary & Sanctuary Host",
+      "head": "hsk_m_steward_kerchief",
+      "torso": "hsk_m_steward_robe",
+      "gloves": "hsk_m_steward_signing_cuffs",
+      "legs": "hsk_m_steward_skirt",
+      "feet": "hsk_m_steward_shoes",
+      "back": "hsk_m_steward_pannier"
+     },
+     "hsk_handspeak_chorus_interpreter": {
+      "label": "Handspeak Two-Handed Sanctuary Diplomatic Interpreter",
+      "head": "hsk_m_chorus_circlet",
+      "torso": "hsk_m_chorus_signing_coat",
+      "gloves": "hsk_m_chorus_signing_cuffs",
+      "legs": "hsk_m_chorus_divided_skirt",
+      "feet": "hsk_m_chorus_shoes",
+      "back": "hsk_m_chorus_mantle"
+     },
+     "npc_hushkin_bell_keeper": {
+      "type": "important_npc",
+      "char_type": "important_npc",
+      "role": "important_npc",
+      "label": "Elder S\u016bn-M\u00ec \u00b7 Keeper of the Clapperless Sanctuary Bells",
+      "head": "hsk_m_elder_turban",
+      "torso": "hsk_m_elder_bell_robe",
+      "gloves": "hsk_m_elder_signing_cuffs",
+      "legs": "hsk_m_elder_hakama",
+      "feet": "hsk_m_elder_shoes",
+      "back": "hsk_m_elder_bianzhong_rack",
+      "hold": {
+       "R": "kl_ikki_uncrowned_bell"
+      }
+     }
+    },
+    "female": {
+     "hsk_handspeak_hearth_weaver": {
+      "label": "Handspeak Sanctuary Quilted-Wool Hearth Weaver",
+      "head": "hsk_f_weaver_headband",
+      "torso": "hsk_f_weaver_quilted_wrap",
+      "gloves": "hsk_f_weaver_signing_cuffs",
+      "legs": "hsk_f_weaver_trousers",
+      "feet": "hsk_f_weaver_felt_shoes",
+      "back": "hsk_f_weaver_yarn_pack"
+     },
+     "hsk_nephrite_lithophone_tuner": {
+      "label": "Silent-Vale Sawn-Nephrite Lithophone Carver & Tuner",
+      "head": "hsk_f_tuner_cap",
+      "torso": "hsk_f_tuner_coat",
+      "gloves": "hsk_f_tuner_signing_cuffs",
+      "legs": "hsk_f_tuner_trousers",
+      "feet": "hsk_f_tuner_boots",
+      "back": "hsk_f_tuner_lithophone_rack",
+      "hold": {
+       "R": "fb_phonolite_lithophone_mallet"
+      }
+     },
+     "hsk_bianzhong_chime_ringer": {
+      "label": "Sanctuary Clapperless Bianzhong Bell-Frame Keeper",
+      "head": "hsk_f_chime_hood",
+      "torso": "hsk_f_chime_tunic",
+      "gloves": "hsk_f_chime_signing_cuffs",
+      "legs": "hsk_f_chime_hakama",
+      "feet": "hsk_f_chime_slippers",
+      "back": "hsk_f_chime_bell_frame"
+     },
+     "hsk_truce_quartz_waywarden": {
+      "label": "Snow-White Truce-Cairn & Sanctuary Boundary Waywarden",
+      "head": "hsk_f_warden_hat",
+      "torso": "hsk_f_warden_quilted_coat",
+      "gloves": "hsk_f_warden_signing_cuffs",
+      "legs": "hsk_f_warden_trews",
+      "feet": "hsk_f_warden_boots",
+      "back": "hsk_f_warden_truce_cloak",
+      "hold": {
+       "R": "etn_calling_tuning_stave"
+      }
+     },
+     "hsk_vale_felt_fuller": {
+      "label": "Silent-Vale Sound-Damping Boiled-Felt Fuller",
+      "head": "hsk_f_fuller_wrap",
+      "torso": "hsk_f_fuller_vest",
+      "gloves": "hsk_f_fuller_signing_cuffs",
+      "legs": "hsk_f_fuller_breeches",
+      "feet": "hsk_f_fuller_clogs",
+      "back": "hsk_f_fuller_felt_bales",
+      "hold": {
+       "R": "scv_felt_fulling_beater"
+      }
+     },
+     "hsk_heliograph_ridge_watcher": {
+      "label": "Silent-Vale Shutter-Mirror & Sign-Relay Watcher",
+      "head": "hsk_f_watcher_hood",
+      "torso": "hsk_f_watcher_parka",
+      "gloves": "hsk_f_watcher_signing_cuffs",
+      "legs": "hsk_f_watcher_trews",
+      "feet": "hsk_f_watcher_boots",
+      "back": "hsk_f_watcher_mirror_case",
+      "hold": {
+       "R": "dlv_tungang_code_shutter_lamp"
+      }
+     },
+     "hsk_refuge_herb_steward": {
+      "label": "Handspeak Refuge Apothecary & Sanctuary Host",
+      "head": "hsk_f_steward_kerchief",
+      "torso": "hsk_f_steward_robe",
+      "gloves": "hsk_f_steward_signing_cuffs",
+      "legs": "hsk_f_steward_skirt",
+      "feet": "hsk_f_steward_shoes",
+      "back": "hsk_f_steward_pannier"
+     },
+     "hsk_handspeak_chorus_interpreter": {
+      "label": "Handspeak Two-Handed Sanctuary Diplomatic Interpreter",
+      "head": "hsk_f_chorus_circlet",
+      "torso": "hsk_f_chorus_signing_coat",
+      "gloves": "hsk_f_chorus_signing_cuffs",
+      "legs": "hsk_f_chorus_divided_skirt",
+      "feet": "hsk_f_chorus_shoes",
+      "back": "hsk_f_chorus_mantle"
+     },
+     "npc_hushkin_bell_keeper": {
+      "type": "important_npc",
+      "char_type": "important_npc",
+      "role": "important_npc",
+      "label": "Elder S\u016bn-M\u00ec \u00b7 Keeper of the Clapperless Sanctuary Bells",
+      "head": "hsk_f_elder_turban",
+      "torso": "hsk_f_elder_bell_robe",
+      "gloves": "hsk_f_elder_signing_cuffs",
+      "legs": "hsk_f_elder_hakama",
+      "feet": "hsk_f_elder_shoes",
+      "back": "hsk_f_elder_bianzhong_rack",
+      "hold": {
+       "R": "kl_ikki_uncrowned_bell"
+      }
+     }
+    }
+   },
+   "godot_native": true
   }
  ]
 }

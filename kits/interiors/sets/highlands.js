@@ -212,9 +212,9 @@
     note: 'the ward wings round the garden (wards as dormitories) and the chapel pavilion; the back range draws no door: one is assumed on the court' });
   add({ key: 'hl_rep_watch', name: 'City watch', culture: 'republican', wealth: CIVIC, types: ['civic', 'military'], lot: [24, 18],
     bodies: [{ id: 'watchhouse', poly: rect(13, 9, 2.5, 0), y: 0.25, levels: [{ h: 3.5 }, { h: 3.2 }], wall: 0.4, roof: 'gable', pitch: pt(1.2),
-      doors: [{ at: [2.5, 4.5], w: 1.8 }], program: [['antechamber', 'study', 'store'], ['barracks', 'barracks']] },
+      doors: [{ at: [2.5, 4.5], w: 1.8 }], program: [['guard', 'study', 'store'], ['barracks', 'barracks']] },
       { id: 'tower', poly: rect(4, 4, -7, -1), y: 1.2, levels: [{ h: 3 }], wall: 0.3, roof: 'flat',
-        doors: [{ at: [-7, 1], w: 1 }], program: ['store'] }],
+        doors: [{ at: [-7, 1], w: 1 }], program: ['armoury'] }],
     note: 'the stone ground floor (cells and the duty room) and the log watch room above; the lookout tower\'s ground room only (the shaft above is climbed by ladder)' });
   add({ key: 'hl_rep_theater', name: 'Theatre', culture: 'republican', wealth: CIVIC, types: ['civic'], lot: [32, 34],
     bodies: [{ id: 'stagehouse', poly: rect(11, 8, 0, -11.5), y: 1.4, levels: [{ h: 3.6 }, { h: 3.4 }], wall: 0.4, roof: 'hip', pitch: pt(1.3),
@@ -237,13 +237,13 @@
     skip: 'open drill field inside a low wall; the tribune is an open stand on posts' });
   add({ key: 'hl_rep_arsenal', name: 'Arsenal of the Republic', culture: 'republican', wealth: CIVIC, types: ['military', 'industry'], lot: [48, 44],
     bodies: [{ id: 'front_w', poly: rect(18.5, 8, -13.75, 13), y: 0.5, levels: [{ h: 4.2 }, { h: 3.2 }], wall: 0.45, roof: 'gable', pitch: pt(1.2),
-      doors: [{ at: [-4.5, 11], w: 1.2 }], program: [['barracks', 'barracks', 'store'], ['barracks', 'barracks']] },
+      doors: [{ at: [-4.5, 11], w: 1.2 }], program: [['armoury', 'barracks', 'store'], ['barracks', 'barracks']] },
       { id: 'front_e', poly: rect(18.5, 8, 13.75, 13), y: 0.5, levels: [{ h: 4.2 }, { h: 3.2 }], wall: 0.45, roof: 'gable', pitch: pt(1.2),
-        doors: [{ at: [4.5, 11], w: 1.2 }], program: [['antechamber', 'study', 'store'], ['barracks', 'library']] },
+        doors: [{ at: [4.5, 11], w: 1.2 }], program: [['guard', 'study', 'store'], ['barracks', 'library']] },
       { id: 'side_w', poly: rect(8, 22, -19, -2), y: 0.5, levels: [{ h: 4.2 }, { h: 3 }], wall: 0.45, roof: 'gable', pitch: pt(1.2),
-        doors: [{ at: [-15, -2], w: 1.6 }], program: [['workshop', 'store', 'store'], ['barracks', 'barracks']] },
+        doors: [{ at: [-15, -2], w: 1.6 }], program: [['workshop', 'armoury', 'store'], ['barracks', 'barracks']] },
       { id: 'side_e', poly: rect(8, 22, 19, -2), y: 0.5, levels: [{ h: 4.2 }, { h: 3 }], wall: 0.45, roof: 'gable', pitch: pt(1.2),
-        doors: [{ at: [15, -2], w: 1.6 }], program: [['workshop', 'store', 'store'], ['barracks', 'barracks']] }],
+        doors: [{ at: [15, -2], w: 1.6 }], program: [['workshop', 'armoury', 'store'], ['barracks', 'barracks']] }],
     note: 'the front range either side of the gate tower and the two side ranges; the builder draws no doors on them: doors are assumed off the gate passage and on the court. The turf-vaulted magazine is left out' });
   add({ key: 'hl_rep_mint', name: 'Mint and Treasury', culture: 'republican', wealth: CIVIC, types: ['civic'], lot: [34, 20],
     bodies: [{ id: 'mint', poly: rect(24, 16), y: 1, levels: [{ h: 4.6 }, { h: 3.6 }], wall: 0.45, roof: 'gable', pitch: pt(1.1),

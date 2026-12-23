@@ -660,6 +660,28 @@
    "roughLift": 0.3,
    "specular": 0.25,
    "mapOnly": true
+  },
+  "leaflet.miombo": {
+   "lib": "card.leaf.miombo",
+   "scale": [
+    1,
+    1
+   ],
+   "tint": {
+    "keep": 0.15,
+    "mean": null
+   }
+  },
+  "ground.loam": {
+   "lib": "ground.loam.savanna",
+   "scale": [
+    2.6,
+    2.6
+   ],
+   "tint": {
+    "keep": 1.0,
+    "mean": null
+   }
   }
  }
 }

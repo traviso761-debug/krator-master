@@ -7,7 +7,7 @@ class_name KratorGltf
 extends RefCounted
 
 
-static func build(path: String) -> Node3D:
+static func build(path: String, bevel_m := 0.045) -> Node3D:
 	var t0 := Time.get_ticks_msec()
 	var report := {"route": "glTF (three GLTFExporter r128)", "file": path, "gaps": {}, "counts": {}}
 	_register_instancing()
@@ -117,7 +117,7 @@ static func build(path: String) -> Node3D:
 	# library materials rebuilt from the build's pack (godot/data/<case>/tex: tools/textures/pack.py's output)
 	var tex_dir := path.get_base_dir() + "/tex"
 	if FileAccess.file_exists(tex_dir + "/pack.json"):
-		var k := KratorKmat.apply(scene, state, tex_dir)
+		var k := KratorKmat.apply(scene, state, tex_dir, bevel_m)
 		report["materials_library"] = k
 		if k.get("replaced", 0) > 0:
 			report["gaps"]["library materials"] = "%d library surfaces rebuilt from the pack (%s) with the break-up; three's other hooks (wind, glow, the night light volume) stay lost" % [k["replaced"], ", ".join(PackedStringArray(k["families"].keys()))]

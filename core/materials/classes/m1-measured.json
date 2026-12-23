@@ -1,16 +1,22 @@
 {
  "builds": {
-  "biomes/oidong": {},
+  "biomes/oidong": {
+   "bark.carved.b": {
+    "roughLift": 0.0,
+    "roughMean": 0.8336,
+    "source": "fb0314e9b58e425700de340f922d5b2c69b6fddc"
+   }
+  },
   "kits/ancient-transit": {
    "asphalt": {
     "roughLift": 0.1,
-    "roughMean": 0.9265,
-    "source": "538ac44d8ccae7c58e45b4268138e8fd4f56a1a8"
+    "roughMean": 0.9369,
+    "source": "9c3f27ba0390321b3f6937779651e4762728ab30"
    },
    "ballast": {
     "roughLift": 0.1,
-    "roughMean": 0.9152,
-    "source": "61e6857381ccfe61df9ee2f3134e391e109d7b0b"
+    "roughMean": 0.8981,
+    "source": "f309f7efa575c22c33459b49403480791c07036a"
    },
    "concrete": {
     "roughLift": 0.1,
@@ -47,13 +53,59 @@
     "roughMean": 0.395,
     "source": "8103e0fdb3d502ae2f613cd76369b34cbd9ec037"
    },
+   "steel.rail": {
+    "roughLift": 0.0,
+    "roughMean": 0.7149,
+    "source": "7b65aeb38ee96d3bfe493d3c9d4b7231265ff33e"
+   },
    "white": {
     "roughLift": 0.1,
     "roughMean": 0.4583,
     "source": "82c9030d3e336f7c5ae0d1f93380275fff621693"
    }
   },
-  "kits/catalog": {},
+  "kits/catalog": {
+   "fruitHusk.papery": {
+    "roughLift": 0.0,
+    "roughMean": 0.84,
+    "source": "aaabbd4f54d9f17dc8c3d6323455a0bcf17a4888"
+   },
+   "metal.clockwork": {
+    "roughLift": 0.0,
+    "roughMean": 0.2937,
+    "source": "8fab820017bc96d2a3d6da71ed7ed4a2d1890025"
+   },
+   "metal.damascus": {
+    "roughLift": 0.0,
+    "roughMean": 0.2997,
+    "source": "881bb2ed027aef9e3f44fe2dcd7ca226aa6f8df8"
+   },
+   "reed.plaited": {
+    "roughLift": 0.0,
+    "roughMean": 0.8012,
+    "source": "3dff32110fd12017c49df182c6c3bce58c133d44"
+   },
+   "tile.celadon": {
+    "roughLift": 0.0,
+    "roughMean": 0.2098,
+    "source": "ea4e24ab0bbd36b5d60e393e48e8a2c327851888"
+   },
+   "wood.coopered": {
+    "roughLift": 0.0,
+    "roughMean": 0.6637,
+    "source": "34b6a6e2cf7a73e4bc5bbb09f85f7f89a8abed65"
+   },
+   "wood.wear": {
+    "roughLift": 0.0,
+    "roughMean": 0.8373,
+    "source": "0bb57ba972fdf5336a3c869917b3f3c1e032673b"
+   },
+   "wool.soft": {
+    "roughLift": 0.0,
+    "roughMean": 0.9189,
+    "source": "4c27d7cce08e79fc45e7eba0f50c25d8ce4bc4e8"
+   }
+  },
   "kits/qiblai": {
    "qAshlar": {
     "roughLift": 0.15,
@@ -132,6 +184,11 @@
     "roughMean": 0.4574,
     "source": "c624ace8a8d3eaf71f336ae96bf86a24320f1293"
    },
+   "enamel.signs": {
+    "roughLift": 0.0,
+    "roughMean": 0.8551,
+    "source": "dd6558d3fe32433de8f4ff7f5d90faa15f2ffd47"
+   },
    "f_bone": {
     "roughLift": 0.2,
     "roughMean": 0.4045,
@@ -169,8 +226,8 @@
    },
    "f_wicker": {
     "roughLift": 0.4,
-    "roughMean": 0.8473,
-    "source": "85b768ea6e701be3677f4efb51f5d1aefc290fc9"
+    "roughMean": 0.8487,
+    "source": "e7ed143973ad4ab511f41e25d2bc740bb48f2271"
    },
    "f_wood": {
     "roughLift": 0.3,
@@ -194,8 +251,8 @@
    },
    "hewn": {
     "roughLift": 0.2,
-    "roughMean": 0.9358,
-    "source": "163b7729aee5c2e46451790293d443b306013faa"
+    "roughMean": 0.8685,
+    "source": "b62ff76e69d67017c9ac93715583dfc244ec2abe"
    },
    "hide": {
     "roughLift": 0.3,
@@ -226,6 +283,11 @@
     "roughLift": 0.15,
     "roughMean": 0.4885,
     "source": "82c9030d3e336f7c5ae0d1f93380275fff621693"
+   },
+   "plate.mosaic": {
+    "roughLift": 0.0,
+    "roughMean": 0.8153,
+    "source": "5954dd26bb57d6d3f402534507faac98ae020d27"
    },
    "pole": {
     "roughLift": 0.3,
@@ -262,6 +324,21 @@
     "roughMean": 0.5768,
     "source": "3ea9f40edd1ec64f28cf14439d35d032b213463f"
    },
+   "silk.banner": {
+    "roughLift": 0.0,
+    "roughMean": 0.8552,
+    "source": "604dbbeacfca8794057ff65e026b5fa68cac2109"
+   },
+   "silk.bannerB": {
+    "roughLift": 0.0,
+    "roughMean": 0.8565,
+    "source": "e5c292c14ffde56770fdc2f2b3faf41de6c9bbde"
+   },
+   "silk.bannerC": {
+    "roughLift": 0.0,
+    "roughMean": 0.8156,
+    "source": "aa4e46556b11c89175c4ea0e5840d2f64766098d"
+   },
    "skull": {
     "roughLift": 0.2,
     "roughMean": 0.6331,
@@ -271,6 +348,16 @@
     "roughLift": 0.3,
     "roughMean": 0.9922,
     "source": "98b98e3bbaa5c16f290304b35c3e9984161abe1c"
+   },
+   "stone.bolted": {
+    "roughLift": 0.0,
+    "roughMean": 0.833,
+    "source": "d196ebd11acfd30fb029905a2eaf824b8f7fc8bf"
+   },
+   "stone.daub": {
+    "roughLift": 0.0,
+    "roughMean": 0.8056,
+    "source": "478050eebb1f672c7e0d270277b0e164eb1e044f"
    },
    "straw": {
     "roughLift": 0.4,
@@ -297,6 +384,11 @@
     "roughMean": 0.9843,
     "source": "dccfc0d0f0f9e17a45054744cb193821c83bac0c"
    },
+   "wash.cholet": {
+    "roughLift": 0.0,
+    "roughMean": 0.7967,
+    "source": "6cd9ee402aba1a42b3524849b97d8818be2618bf"
+   },
    "wood": {
     "roughLift": 0.3,
     "roughMean": 0.9526,
@@ -313,6 +405,36 @@
     "roughLift": 0.2,
     "roughMean": 0.9042,
     "source": "9691c352308cbbf49d7c1fddf6a1f9a58b3035e5"
+   },
+   "cloth.dreamBlanket": {
+    "roughLift": 0.0,
+    "roughMean": 0.9315,
+    "source": "43a6faf3924ca4e6a3989df06c3874f313fceefa"
+   },
+   "cloth.dreamMural": {
+    "roughLift": 0.0,
+    "roughMean": 0.8581,
+    "source": "9f2fb460acf4cb2f5fe60913dd73aafd36d2c89f"
+   },
+   "cloth.dreamNight": {
+    "roughLift": 0.0,
+    "roughMean": 0.8614,
+    "source": "656871a2dfe5c80c1f7238ff67cd8dc95aede213"
+   },
+   "cloth.marigold": {
+    "roughLift": 0.0,
+    "roughMean": 0.7959,
+    "source": "8f26192e99215dc1d400d56b8e8a8e8b76ccadc3"
+   },
+   "cloth.pleasureB": {
+    "roughLift": 0.0,
+    "roughMean": 0.8514,
+    "source": "601e50d67d9dc5845cbafcb86ad8a7de3a352242"
+   },
+   "cloth.templeMural": {
+    "roughLift": 0.0,
+    "roughMean": 0.8677,
+    "source": "0df3e68dec6d19bef84135bed2f44e670d68ebd4"
    },
    "clothR": {
     "roughLift": 0.2,
@@ -404,6 +526,16 @@
     "roughMean": 0.8404,
     "source": "f4970eb4f4008f3680b8ece18f9a6dc8093ef229"
    },
+   "wood.cofferMandala": {
+    "roughLift": 0.0,
+    "roughMean": 0.8279,
+    "source": "c1f0da9178f9195c0b141f2c4851cf65ffa70e42"
+   },
+   "wood.gate": {
+    "roughLift": 0.0,
+    "roughMean": 0.7749,
+    "source": "84052343eddb0c6b8de9872d88a2f0fdba706880"
+   },
    "woodV": {
     "roughLift": 0.3,
     "roughMean": 0.9147,
@@ -431,16 +563,56 @@
     "roughMean": 0.9229,
     "source": "1027bebff6000ad62b31b34c57acff9747ef44c1"
    },
+   "xEarth.dyeworks": {
+    "roughLift": 0.0,
+    "roughMean": 0.9076,
+    "source": "1d3d686a37bace5514d180caf885ed15280710d2"
+   },
+   "xEarth.paddy": {
+    "roughLift": 0.0,
+    "roughMean": 0.8611,
+    "source": "3d64ec86d97129d475ae2cb320e22a027215608c"
+   },
+   "xEarth.sherds": {
+    "roughLift": 0.0,
+    "roughMean": 0.8579,
+    "source": "8f0bdfee6bedb2462f2a5bc0c01a5b17e76a69d8"
+   },
+   "xEarth.tailings": {
+    "roughLift": 0.0,
+    "roughMean": 0.8432,
+    "source": "50791cdaf603816ff23ffd951eb398d814ce7b14"
+   },
    "xGiltC": {
     "roughLift": 0.0,
     "roughMean": 0.301,
     "roughScale": 0.54,
     "source": "35bf39747c6d9be343cb3340de5b8577ec7a99b4"
    },
+   "xGlass": {
+    "roughLift": 0.0,
+    "roughMean": 0.0691,
+    "source": "5cf80a6021d3d1f6f066ead14150b1e24e89a127"
+   },
+   "xGlass.leaded": {
+    "roughLift": 0.0,
+    "roughMean": 0.1552,
+    "source": "3879604da2e603c94e5f2ed081c52aec5e01b55a"
+   },
+   "xGold": {
+    "roughLift": 0.0,
+    "roughMean": 0.2982,
+    "source": "265eae6cdef63190e5f7796bd48402f6b18514f3"
+   },
    "xHaft": {
     "roughLift": 0.0,
     "roughMean": 0.308,
     "source": "05f09dcbc7b39d169c1a1b4fdd52f8604495ed34"
+   },
+   "xHedge": {
+    "roughLift": 0.0,
+    "roughMean": 0.6121,
+    "source": "c94b7b0bd0889e092c89b87e199d64e1f7d4561c"
    },
    "xMarK": {
     "roughLift": 0.0,
@@ -469,6 +641,11 @@
     "roughMean": 0.3028,
     "source": "49efb34561fba423bae62da315feaade299910f4"
    },
+   "xOpal": {
+    "roughLift": 0.0,
+    "roughMean": 0.1756,
+    "source": "4479af52a63bf1f6b9fd2e6626168f098663a7d9"
+   },
    "xPenbey": {
     "roughLift": 0.0,
     "roughMean": 0.8676,
@@ -483,6 +660,11 @@
     "roughLift": 0.0,
     "roughMean": 0.968,
     "source": "6a79e0bad6f9ef8efa542edfce608e5701576391"
+   },
+   "xRock.ghat": {
+    "roughLift": 0.0,
+    "roughMean": 0.3839,
+    "source": "2ed8a6568a3681ba062a3e7a9d62307b3570e296"
    },
    "xRubble": {
     "roughLift": 0.0,
@@ -504,6 +686,11 @@
     "roughMean": 0.876,
     "source": "ccc0b365f878cf20fe73cb1117884a91eac6397b"
    },
+   "xTiles.bannai": {
+    "roughLift": 0.0,
+    "roughMean": 0.4678,
+    "source": "1a5cb1bf6f315a61fb2261969b1b6d48106d6ebe"
+   },
    "xValance": {
     "roughLift": 0.0,
     "roughMean": 0.8541,
@@ -514,6 +701,11 @@
     "roughMean": 0.9776,
     "source": "dccfc0d0f0f9e17a45054744cb193821c83bac0c"
    },
+   "xWash.scorched": {
+    "roughLift": 0.0,
+    "roughMean": 0.8294,
+    "source": "9d3cd2084b40bb9ac4ffbd814f713fabf20ddbc8"
+   },
    "xYes": {
     "roughLift": 0.0,
     "roughMean": 0.8207,
@@ -523,6 +715,396 @@
     "roughLift": 0.0,
     "roughMean": 0.3006,
     "source": "7200112152e8625bc212cc4bccae7147135d66fa"
+   },
+   "xatBlock": {
+    "roughLift": 0.0,
+    "roughMean": 0.9919,
+    "source": "98b98e3bbaa5c16f290304b35c3e9984161abe1c"
+   },
+   "xatIron": {
+    "roughLift": 0.0,
+    "roughMean": 0.6926,
+    "source": "73e265369ebfcc33f9b550c266d65992be24f56e"
+   },
+   "xatM_ancestral_ruins": {
+    "roughLift": 0.0,
+    "roughMean": 0.8672,
+    "source": "fe8eb2588532e1a7844a43195060294709353508"
+   },
+   "xatM_ashlar_quarry": {
+    "roughLift": 0.0,
+    "roughMean": 0.8538,
+    "source": "53e4d1b614daebc5516f66c7fc1c137ac42eeac5"
+   },
+   "xatM_beads_raquira": {
+    "roughLift": 0.0,
+    "roughMean": 0.882,
+    "source": "5da3de680bfaba0fa1e9eeee89c13c2380a943ee"
+   },
+   "xatM_bird": {
+    "roughLift": 0.0,
+    "roughMean": 0.6598,
+    "source": "7bf16d53412e2cc41c76024a7f8b40232699145d"
+   },
+   "xatM_birds_sanjuan": {
+    "roughLift": 0.0,
+    "roughMean": 0.8647,
+    "source": "8ebd645b7bb7b3479ad3c86eafbb4d27d20c2c06"
+   },
+   "xatM_birds_xanadu": {
+    "roughLift": 0.0,
+    "roughMean": 0.8513,
+    "source": "e7518cda08542f1fe3b8d81835d39b0be25c4f57"
+   },
+   "xatM_cacao_drying": {
+    "roughLift": 0.0,
+    "roughMean": 0.8523,
+    "source": "2e1d68763e8f23c3251762064e95006bccf41aa2"
+   },
+   "xatM_cacao_harvest": {
+    "roughLift": 0.0,
+    "roughMean": 0.8646,
+    "source": "641f7dca9f8e557ed8d55827968e7f408e577dab"
+   },
+   "xatM_chev_lake": {
+    "roughLift": 0.0,
+    "roughMean": 0.844,
+    "source": "d279637f729d3ab406644cccda1800435507d5ea"
+   },
+   "xatM_chev_palopo": {
+    "roughLift": 0.0,
+    "roughMean": 0.8493,
+    "source": "e2976a95f111be74f5186eaa51e5b9b3f2b269b2"
+   },
+   "xatM_citron_rill": {
+    "roughLift": 0.0,
+    "roughMean": 0.8537,
+    "source": "0a44179454ee3313636ac2139dbabdb6c024e1a5"
+   },
+   "xatM_crag_gulls": {
+    "roughLift": 0.0,
+    "roughMean": 0.8462,
+    "source": "2a631bbb94dbb60d83fa82155b854f0edfcf06d2"
+   },
+   "xatM_crescent_nets": {
+    "roughLift": 0.0,
+    "roughMean": 0.8577,
+    "source": "d0556cb4a98c2d31d1f46f52fd9b249b77886c6e"
+   },
+   "xatM_deer": {
+    "roughLift": 0.0,
+    "roughMean": 0.7161,
+    "source": "66709d36edca598f28ceb949bbccd9183eb8220c"
+   },
+   "xatM_flora_vine": {
+    "roughLift": 0.0,
+    "roughMean": 0.8415,
+    "source": "0eb73da1e6bceeb90d46128b57ef98176634cf33"
+   },
+   "xatM_geometric_weave": {
+    "roughLift": 0.0,
+    "roughMean": 0.8503,
+    "source": "0530e68c98a6d6d4391ab107d108a0472ab1324d"
+   },
+   "xatM_grain_sun": {
+    "roughLift": 0.0,
+    "roughMean": 0.8697,
+    "source": "4d4218d112f2a236a611675e20336a87edd165b0"
+   },
+   "xatM_greca_sanjuan": {
+    "roughLift": 0.0,
+    "roughMean": 0.8534,
+    "source": "70893ef7b77213c8f784d980be8ce82232c9f782"
+   },
+   "xatM_harbour_sails": {
+    "roughLift": 0.0,
+    "roughMean": 0.8467,
+    "source": "610e2a23864a6cf3759585d67b49445d4d00fce4"
+   },
+   "xatM_harl_palopo": {
+    "roughLift": 0.0,
+    "roughMean": 0.8556,
+    "source": "8fafd55bdf7647ccab874e4a601e8ca61f80164c"
+   },
+   "xatM_herons_lotus": {
+    "roughLift": 0.0,
+    "roughMean": 0.8752,
+    "source": "d6da986a89292b40342cfad7602ec19abdd4cfed"
+   },
+   "xatM_hex_palopo": {
+    "roughLift": 0.0,
+    "roughMean": 0.8421,
+    "source": "1de35b67feffee553469494890ac361c7de98baa"
+   },
+   "xatM_honeycomb_bees": {
+    "roughLift": 0.0,
+    "roughMean": 0.8624,
+    "source": "64335664af6956eab23bc7a11d5dd385c036ca26"
+   },
+   "xatM_indigo_cloths": {
+    "roughLift": 0.0,
+    "roughMean": 0.8468,
+    "source": "e32e9fbf327e0a7567ae36f154bb8a154c668d88"
+   },
+   "xatM_kaleido_star": {
+    "roughLift": 0.0,
+    "roughMean": 0.8542,
+    "source": "f7bef2b371546702ace4e78236268b824c62e8fb"
+   },
+   "xatM_kiln_amphorae": {
+    "roughLift": 0.0,
+    "roughMean": 0.8495,
+    "source": "939da7d1f7d0eb9728a4bd2bdfc6f1258b2f7419"
+   },
+   "xatM_lattice_lake": {
+    "roughLift": 0.0,
+    "roughMean": 0.8478,
+    "source": "125d0922bc969a9f33dac5ec4dee94badc43e529"
+   },
+   "xatM_lotus_xanadu": {
+    "roughLift": 0.0,
+    "roughMean": 0.8614,
+    "source": "608fdd7eeeaf9c40192fffb62b899161cde464cd"
+   },
+   "xatM_lozenge": {
+    "roughLift": 0.0,
+    "roughMean": 0.7081,
+    "source": "e49f3dcdb56debe43dec243763c87944161f13e0"
+   },
+   "xatM_mulberry_silk": {
+    "roughLift": 0.0,
+    "roughMean": 0.839,
+    "source": "9d97467f6975886eb8986ebb236bdd170a00660f"
+   },
+   "xatM_pleasure_dome": {
+    "roughLift": 0.0,
+    "roughMean": 0.8544,
+    "source": "aba4b381f4028a82b94f7d2574b3eeeb6353f63a"
+   },
+   "xatM_pomegranate_boughs": {
+    "roughLift": 0.0,
+    "roughMean": 0.8471,
+    "source": "5ad8c814e4fb3c2b1ed19d5aa640b52a59e79773"
+   },
+   "xatM_rays_green": {
+    "roughLift": 0.0,
+    "roughMean": 0.8551,
+    "source": "4fa11b5f3500e976d71ba2a44e17a7205a170f65"
+   },
+   "xatM_rays_santamarta": {
+    "roughLift": 0.0,
+    "roughMean": 0.8558,
+    "source": "3bfca93ec1f5b41112823137d60ed20704052fd6"
+   },
+   "xatM_reed_lotus": {
+    "roughLift": 0.0,
+    "roughMean": 0.8655,
+    "source": "e3ec152ebf6103129301517ddc74be20f6592b89"
+   },
+   "xatM_river_estuary": {
+    "roughLift": 0.0,
+    "roughMean": 0.8561,
+    "source": "362a4dc34934d97b1ebbea558b0c9d42e4374890"
+   },
+   "xatM_rombos_catarina": {
+    "roughLift": 0.0,
+    "roughMean": 0.8439,
+    "source": "3af10a6034c33edf2d95fb32798af023b185b028"
+   },
+   "xatM_sacred_alph": {
+    "roughLift": 0.0,
+    "roughMean": 0.8651,
+    "source": "5b0bc479a379f4a513c1acd79959a28b0965b0cb"
+   },
+   "xatM_saffron_crocus": {
+    "roughLift": 0.0,
+    "roughMean": 0.8534,
+    "source": "f35743780e0b4930a6e3e77a20ce06b1198e5004"
+   },
+   "xatM_shipwright_stocks": {
+    "roughLift": 0.0,
+    "roughMean": 0.8477,
+    "source": "684123f9f6b738748f4d42050bbdc741973fdb11"
+   },
+   "xatM_silver_catch": {
+    "roughLift": 0.0,
+    "roughMean": 0.8683,
+    "source": "2fd3bc6a76e9c10a83f2c8604561547c18ce9ebc"
+   },
+   "xatM_spring_terraces": {
+    "roughLift": 0.0,
+    "roughMean": 0.8479,
+    "source": "c5a6f2e223ca9c7db49711ae3c129eefac826d1a"
+   },
+   "xatM_sprites_band": {
+    "roughLift": 0.0,
+    "roughMean": 0.8707,
+    "source": "e52213a54f2aae0023f57f90d1ee8560ea98432d"
+   },
+   "xatM_sprites_sanjuan": {
+    "roughLift": 0.0,
+    "roughMean": 0.8637,
+    "source": "4ba0c7109e0afae3234df1f340fcce466c556f80"
+   },
+   "xatM_star": {
+    "roughLift": 0.0,
+    "roughMean": 0.7217,
+    "source": "fc63e697837b9c5cf44fc915d0f2d4c049418f6d"
+   },
+   "xatM_stars_catarina": {
+    "roughLift": 0.0,
+    "roughMean": 0.8384,
+    "source": "06c0da207e4e5f38bd25dd6733ccfd5f65cd52ce"
+   },
+   "xatM_stepped_fret": {
+    "roughLift": 0.0,
+    "roughMean": 0.8593,
+    "source": "a1c783e02581478b118ff920f6d4fb87d8454193"
+   },
+   "xatM_stripes_palopo": {
+    "roughLift": 0.0,
+    "roughMean": 0.8397,
+    "source": "18e2e01e008b4ab0149aad73ebeb0da4048060a8"
+   },
+   "xatM_sulfur_expedition": {
+    "roughLift": 0.0,
+    "roughMean": 0.8644,
+    "source": "e075ebd0f6d4c8c50b62af11b17f760eb0a00ab3"
+   },
+   "xatM_tea_steps": {
+    "roughLift": 0.0,
+    "roughMean": 0.8488,
+    "source": "3ac7f01340faf684a8a9e6a42c622619c5aa71b2"
+   },
+   "xatM_thermal_fountain": {
+    "roughLift": 0.0,
+    "roughMean": 0.8537,
+    "source": "4e212a630361f82514ba043234ed40652f40551e"
+   },
+   "xatM_tri_frieze": {
+    "roughLift": 0.0,
+    "roughMean": 0.8593,
+    "source": "5785542173795eb64200fd2ddfcc175631c6d5a4"
+   },
+   "xatM_tri_sunset": {
+    "roughLift": 0.0,
+    "roughMean": 0.8498,
+    "source": "ead907d739c6950e6110b34c7eb18c0c90a70898"
+   },
+   "xatM_volcano_lake": {
+    "roughLift": 0.0,
+    "roughMean": 0.8524,
+    "source": "587ffcd9dc2b89eec1fac5d8daed72cffb300a86"
+   },
+   "xatM_waves_catarina": {
+    "roughLift": 0.0,
+    "roughMean": 0.8757,
+    "source": "1b480457f7e026dcf278080f4b072a360991180d"
+   },
+   "xatM_wheel_xanadu": {
+    "roughLift": 0.0,
+    "roughMean": 0.8606,
+    "source": "e1d48c1bf5ec9f0d98a8199e91cb42773980d104"
+   },
+   "xatM_windmills_grain": {
+    "roughLift": 0.0,
+    "roughMean": 0.8482,
+    "source": "cee95bf7fb0ff52724d66db156eddef92fb47d7d"
+   },
+   "xatM_zigzag": {
+    "roughLift": 0.0,
+    "roughMean": 0.7099,
+    "source": "77c562f94158cf1ba1c73289afb1369e57a636c9"
+   },
+   "xatM_zocalo_guatape": {
+    "roughLift": 0.0,
+    "roughMean": 0.8641,
+    "source": "0d421204bb17b182dd5cca7c1917ada173cda937"
+   },
+   "xatPangden": {
+    "roughLift": 0.0,
+    "roughMean": 0.8175,
+    "source": "f42a13223931b0bb6e9988b99b0537190c91aa51"
+   },
+   "xatRender": {
+    "roughLift": 0.0,
+    "roughMean": 0.9776,
+    "source": "dccfc0d0f0f9e17a45054744cb193821c83bac0c"
+   },
+   "xatSheet": {
+    "roughLift": 0.0,
+    "roughMean": 0.5217,
+    "source": "d1dccf06e761b141148f68b2eb25ebd70383b7b3"
+   },
+   "xatSheetR": {
+    "roughLift": 0.0,
+    "roughMean": 0.8428,
+    "source": "7a6788700c423ad94bfbf78ed3e04e275f615941"
+   },
+   "xatSlab": {
+    "roughLift": 0.0,
+    "roughMean": 0.8205,
+    "source": "639f8fc891da638cff9062226bdee03f52e5d3f5"
+   },
+   "xatTank": {
+    "roughLift": 0.0,
+    "roughMean": 0.7809,
+    "source": "ddfa05789349d112010c3d7b90028dffe266015d"
+   },
+   "xbBasalt": {
+    "roughLift": 0.0,
+    "roughMean": 0.8775,
+    "source": "008890a8222a092e94b44674c9396a43a8aff370"
+   },
+   "xbDung": {
+    "roughLift": 0.0,
+    "roughMean": 0.9368,
+    "source": "ffe204950e9531df206034464c60f1afd78d4534"
+   },
+   "xbFelt": {
+    "roughLift": 0.0,
+    "roughMean": 0.9336,
+    "source": "35553ac728d07ce5f16ca05841c7ce68374a2f41"
+   },
+   "xbFlag": {
+    "roughLift": 0.0,
+    "roughMean": 0.8611,
+    "source": "511332d6fcf2d3ccc285312da04610df7a05e5b4"
+   },
+   "xbGut": {
+    "roughLift": 0.0,
+    "roughMean": 0.564,
+    "source": "0be503be1f67d8da427141d0f47a07c5e8518ca3"
+   },
+   "xbJuniper": {
+    "roughLift": 0.0,
+    "roughMean": 0.8977,
+    "source": "e920bfafa8d3a38e133a4dbef5825ea91a7efd34"
+   },
+   "xbLacq": {
+    "roughLift": 0.0,
+    "roughMean": 0.3019,
+    "source": "44e287c0c3169d367d4ac867aded9421c959e6fa"
+   },
+   "xbRug": {
+    "roughLift": 0.0,
+    "roughMean": 0.9419,
+    "source": "9b680d8253af3d250b11a88fd57fad3195db4a8f"
+   },
+   "xbTent": {
+    "roughLift": 0.0,
+    "roughMean": 0.9698,
+    "source": "febeec4c40273eef183363ec6d5bca5d4f0ed2f9"
+   },
+   "xbTurf": {
+    "roughLift": 0.0,
+    "roughMean": 0.9898,
+    "source": "018fe1a6ca71a2c15adf9665d7d8e9443a34bc50"
+   },
+   "xbYak": {
+    "roughLift": 0.0,
+    "roughMean": 0.8701,
+    "source": "3fd62d9ebae395d31e464a33d735116beaae193e"
    }
   },
   "settlements/blakhed": {
@@ -588,6 +1170,11 @@
     "roughMean": 0.9042,
     "source": "9691c352308cbbf49d7c1fddf6a1f9a58b3035e5"
    },
+   "cloth.awayo": {
+    "roughLift": 0.0,
+    "roughMean": 0.9307,
+    "source": "42aafab9dd8c756c3fec160c392eb435f6a3f912"
+   },
    "concrete": {
     "roughLift": 0.3,
     "roughMean": 0.9106,
@@ -620,12 +1207,12 @@
    },
    "dDecoPanel": {
     "roughLift": 0.0,
-    "roughMean": 0.6077,
+    "roughMean": 0.6076,
     "source": "dc2745052ad382e84f8e7938c92d6cb5d2ad092a"
    },
    "dDecoPanelB": {
     "roughLift": 0.0,
-    "roughMean": 0.6061,
+    "roughMean": 0.606,
     "source": "4bed390952e0501b740c0553b10d80b92c3e5470"
    },
    "dMosaic": {
@@ -717,6 +1304,11 @@
     "roughLift": 0.0,
     "roughMean": 0.8239,
     "source": "8e4295721ac2f91d08908857379bccf729186965"
+   },
+   "logs.barricade": {
+    "roughLift": 0.0,
+    "roughMean": 0.9281,
+    "source": "c37f0a501554543c71e8f36d39d46efd51b4ef6e"
    },
    "paving": {
     "roughLift": 0.3,
@@ -919,13 +1511,13 @@
    },
    "xSlate": {
     "roughLift": 0.12,
-    "roughMean": 0.947,
-    "source": "1f66e339939204aa68ed56094bfbcf511a021207"
+    "roughMean": 0.8855,
+    "source": "46e24e4e385f23b11686be37e7e53ec2e751397c"
    },
    "xSlateD": {
     "roughLift": 0.12,
-    "roughMean": 0.947,
-    "source": "1f66e339939204aa68ed56094bfbcf511a021207"
+    "roughMean": 0.8855,
+    "source": "46e24e4e385f23b11686be37e7e53ec2e751397c"
    }
   },
   "settlements/nulab": {
@@ -992,6 +1584,36 @@
     "roughLift": 0.2,
     "roughMean": 0.9042,
     "source": "9691c352308cbbf49d7c1fddf6a1f9a58b3035e5"
+   },
+   "cloth.dreamBlanket": {
+    "roughLift": 0.0,
+    "roughMean": 0.9315,
+    "source": "43a6faf3924ca4e6a3989df06c3874f313fceefa"
+   },
+   "cloth.dreamMural": {
+    "roughLift": 0.0,
+    "roughMean": 0.8581,
+    "source": "9f2fb460acf4cb2f5fe60913dd73aafd36d2c89f"
+   },
+   "cloth.dreamNight": {
+    "roughLift": 0.0,
+    "roughMean": 0.8614,
+    "source": "656871a2dfe5c80c1f7238ff67cd8dc95aede213"
+   },
+   "cloth.marigold": {
+    "roughLift": 0.0,
+    "roughMean": 0.7959,
+    "source": "8f26192e99215dc1d400d56b8e8a8e8b76ccadc3"
+   },
+   "cloth.pleasureB": {
+    "roughLift": 0.0,
+    "roughMean": 0.8514,
+    "source": "601e50d67d9dc5845cbafcb86ad8a7de3a352242"
+   },
+   "cloth.templeMural": {
+    "roughLift": 0.0,
+    "roughMean": 0.8677,
+    "source": "0df3e68dec6d19bef84135bed2f44e670d68ebd4"
    },
    "clothR": {
     "roughLift": 0.2,
@@ -1083,6 +1705,16 @@
     "roughMean": 0.8404,
     "source": "f4970eb4f4008f3680b8ece18f9a6dc8093ef229"
    },
+   "wood.cofferMandala": {
+    "roughLift": 0.0,
+    "roughMean": 0.8279,
+    "source": "c1f0da9178f9195c0b141f2c4851cf65ffa70e42"
+   },
+   "wood.gate": {
+    "roughLift": 0.0,
+    "roughMean": 0.7749,
+    "source": "84052343eddb0c6b8de9872d88a2f0fdba706880"
+   },
    "woodV": {
     "roughLift": 0.3,
     "roughMean": 0.9147,
@@ -1110,16 +1742,56 @@
     "roughMean": 0.9229,
     "source": "1027bebff6000ad62b31b34c57acff9747ef44c1"
    },
+   "xEarth.dyeworks": {
+    "roughLift": 0.0,
+    "roughMean": 0.9076,
+    "source": "1d3d686a37bace5514d180caf885ed15280710d2"
+   },
+   "xEarth.paddy": {
+    "roughLift": 0.0,
+    "roughMean": 0.8611,
+    "source": "3d64ec86d97129d475ae2cb320e22a027215608c"
+   },
+   "xEarth.sherds": {
+    "roughLift": 0.0,
+    "roughMean": 0.8579,
+    "source": "8f0bdfee6bedb2462f2a5bc0c01a5b17e76a69d8"
+   },
+   "xEarth.tailings": {
+    "roughLift": 0.0,
+    "roughMean": 0.8432,
+    "source": "50791cdaf603816ff23ffd951eb398d814ce7b14"
+   },
    "xGiltC": {
     "roughLift": 0.0,
     "roughMean": 0.301,
     "roughScale": 0.54,
     "source": "35bf39747c6d9be343cb3340de5b8577ec7a99b4"
    },
+   "xGlass": {
+    "roughLift": 0.0,
+    "roughMean": 0.0691,
+    "source": "5cf80a6021d3d1f6f066ead14150b1e24e89a127"
+   },
+   "xGlass.leaded": {
+    "roughLift": 0.0,
+    "roughMean": 0.1552,
+    "source": "3879604da2e603c94e5f2ed081c52aec5e01b55a"
+   },
+   "xGold": {
+    "roughLift": 0.0,
+    "roughMean": 0.2982,
+    "source": "265eae6cdef63190e5f7796bd48402f6b18514f3"
+   },
    "xHaft": {
     "roughLift": 0.0,
     "roughMean": 0.308,
     "source": "05f09dcbc7b39d169c1a1b4fdd52f8604495ed34"
+   },
+   "xHedge": {
+    "roughLift": 0.0,
+    "roughMean": 0.6121,
+    "source": "c94b7b0bd0889e092c89b87e199d64e1f7d4561c"
    },
    "xMarK": {
     "roughLift": 0.0,
@@ -1148,6 +1820,11 @@
     "roughMean": 0.3028,
     "source": "49efb34561fba423bae62da315feaade299910f4"
    },
+   "xOpal": {
+    "roughLift": 0.0,
+    "roughMean": 0.1756,
+    "source": "4479af52a63bf1f6b9fd2e6626168f098663a7d9"
+   },
    "xPenbey": {
     "roughLift": 0.0,
     "roughMean": 0.8676,
@@ -1162,6 +1839,11 @@
     "roughLift": 0.0,
     "roughMean": 0.968,
     "source": "6a79e0bad6f9ef8efa542edfce608e5701576391"
+   },
+   "xRock.ghat": {
+    "roughLift": 0.0,
+    "roughMean": 0.3839,
+    "source": "2ed8a6568a3681ba062a3e7a9d62307b3570e296"
    },
    "xRubble": {
     "roughLift": 0.0,
@@ -1183,6 +1865,11 @@
     "roughMean": 0.876,
     "source": "ccc0b365f878cf20fe73cb1117884a91eac6397b"
    },
+   "xTiles.bannai": {
+    "roughLift": 0.0,
+    "roughMean": 0.4678,
+    "source": "1a5cb1bf6f315a61fb2261969b1b6d48106d6ebe"
+   },
    "xValance": {
     "roughLift": 0.0,
     "roughMean": 0.8541,
@@ -1192,6 +1879,11 @@
     "roughLift": 0.0,
     "roughMean": 0.9776,
     "source": "dccfc0d0f0f9e17a45054744cb193821c83bac0c"
+   },
+   "xWash.scorched": {
+    "roughLift": 0.0,
+    "roughMean": 0.8294,
+    "source": "9d3cd2084b40bb9ac4ffbd814f713fabf20ddbc8"
    },
    "xYes": {
     "roughLift": 0.0,

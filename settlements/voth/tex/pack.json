@@ -639,7 +639,7 @@
     "normalMap": "int_ashlar.normal.webp",
     "roughnessMap": "int_ashlar.rough.webp"
    },
-   "lib": "stone.sandstone.ashlar",
+   "lib": "stone.ashlar.tuff",
    "metal": 0,
    "normalScale": 1.0,
    "roughLift": 0.4,
@@ -649,16 +649,16 @@
    ],
    "size": 512,
    "source": {
-    "albedo": "9c192810811cb4ac10b3c7d799440d7e192ad7b5",
-    "normal": "106fd034cf4db67cfdcf5d1363b302403714c70f",
-    "roughness": "dfcecf9cccabda1f833b2af2ffda9e99eed25ef8"
+    "albedo": "e1175b253495bbdf8ce518440ea35c2c32fc2ecf",
+    "normal": "6159946884199e88a52181f86a1e3e14b063a33d",
+    "roughness": "ba814abb7b915aac016e902e5dc00baf8ed2fa10"
    },
    "specular": 0.25,
    "tint": {
     "contrast": 1.2,
-    "keep": 1.0,
+    "keep": 0.0,
     "mean": 0.5,
-    "sourceMean": 0.741
+    "sourceMean": 0.4988
    }
   },
   "int_banco": {
@@ -699,7 +699,7 @@
     "normalMap": "int_basalt.normal.webp",
     "roughnessMap": "int_basalt.rough.webp"
    },
-   "lib": "stone.basalt.polished",
+   "lib": "stone.fortress.block",
    "metal": 0,
    "normalScale": 1.0,
    "roughLift": 0.4,
@@ -709,16 +709,16 @@
    ],
    "size": 512,
    "source": {
-    "albedo": "880adbf1235b860cf06eeb2e290a5b6c992c8ae4",
-    "normal": "d960c552b888ffa3b2a9326fde4ba79c9941640e",
-    "roughness": "3585574eb3a8734bd91adb5ecd05a576e6f7ab1a"
+    "albedo": "17762de7d3c3906d7724f86aa4dfa1f935c6e926",
+    "normal": "42cf57ddbbd9ffb3277b33c37befa64616deec15",
+    "roughness": "4966ad94f1333a7662a54cc4a2fa92661f340922"
    },
    "specular": 0.25,
    "tint": {
     "contrast": 1.15,
-    "keep": 1.0,
+    "keep": 0.0,
     "mean": 0.5,
-    "sourceMean": 0.2599
+    "sourceMean": 0.2813
    }
   },
   "int_beam": {
@@ -740,7 +740,7 @@
    "size": 512,
    "source": {
     "albedo": "5d9ea285fa20ada179de84ce04beddcf456cedca",
-    "normal": "89f653a5dec2605bab88323515484af2d7a62b21",
+    "normal": "903462b1f32003f3ef73c65a040e249e8deae91f",
     "roughness": "d90ec8a9e3b4ff0e903c0cf149f0cc76a63d39ea"
    },
    "specular": 0.25,
@@ -759,7 +759,7 @@
     "normalMap": "int_blocks.normal.webp",
     "roughnessMap": "int_blocks.rough.webp"
    },
-   "lib": "rock.large_sandstone_blocks",
+   "lib": "stone.fortress.block",
    "metal": 0,
    "normalScale": 1.0,
    "roughLift": 0.4,
@@ -769,16 +769,16 @@
    ],
    "size": 512,
    "source": {
-    "albedo": "ee58e29f416ba01332d63f9534e3c2a69e9ce3a0",
-    "normal": "f51ff71f883ed1b2a8c55f852909598416ef5530",
-    "roughness": "dd1f4e510369150257455ed14bb7832df963a047"
+    "albedo": "17762de7d3c3906d7724f86aa4dfa1f935c6e926",
+    "normal": "42cf57ddbbd9ffb3277b33c37befa64616deec15",
+    "roughness": "4966ad94f1333a7662a54cc4a2fa92661f340922"
    },
    "specular": 0.25,
    "tint": {
     "contrast": 1.3,
     "keep": 0.0,
     "mean": 0.5,
-    "sourceMean": 0.3249
+    "sourceMean": 0.2813
    }
   },
   "int_canopy": {
@@ -879,7 +879,7 @@
     "normalMap": "int_flag.normal.webp",
     "roughnessMap": "int_flag.rough.webp"
    },
-   "lib": "paving.flagstone",
+   "lib": "stone.flag.basalt",
    "metal": 0,
    "normalScale": 1.0,
    "roughLift": 0.4,
@@ -889,16 +889,16 @@
    ],
    "size": 512,
    "source": {
-    "albedo": "e7cf62fc87b97f172f5065ab9807c318320a3e3b",
-    "normal": "f16d717d82106edd8fb7f143223d0c4c24e8567e",
-    "roughness": "62707d6a3dbc7c091b16729f9e44235c17ef9294"
+    "albedo": "f7824ff1ceffbae6b053a114606f666c9dbf674c",
+    "normal": "03137af340500a285c66dc6ed073a7a1d03b21a2",
+    "roughness": "511332d6fcf2d3ccc285312da04610df7a05e5b4"
    },
    "specular": 0.25,
    "tint": {
     "contrast": 1.1,
-    "keep": 1.0,
+    "keep": 0.0,
     "mean": 0.5,
-    "sourceMean": 0.4292
+    "sourceMean": 0.3512
    }
   },
   "int_floor": {
@@ -969,7 +969,7 @@
     "normalMap": "int_mosaic.normal.webp",
     "roughnessMap": "int_mosaic.rough.webp"
    },
-   "lib": "paving.marble_mosaic_tiles",
+   "lib": "patterns/voth/tile-ash-terracotta",
    "metal": 0,
    "normalScale": 1.0,
    "roughLift": 0.4,
@@ -979,16 +979,16 @@
    ],
    "size": 512,
    "source": {
-    "albedo": "3b58aad7d3ca03b1fa0f9f73bf32d840a7fd7b7d",
-    "normal": "ace60af1fea8400ae72dbf0fbbf7159e6750fb7e",
-    "roughness": "f3c3f8f8c67d7f8423ec49df5f0402a33c6e110a"
+    "albedo": "6c6893bee0309ceec90f3c30007b70917fc18d7c",
+    "normal": "746dbff99b0f106ebb14c1d9a9c8e5d471dd9e13",
+    "roughness": "17cb9c08bd2cbeb701f994f12c666e7bd4d95f34"
    },
    "specular": 0.25,
    "tint": {
     "contrast": 1.1,
     "keep": 1.0,
-    "mean": 0.5,
-    "sourceMean": 0.439
+    "mean": 0.44825940276800413,
+    "sourceMean": 0.4483
    }
   },
   "int_oldwall": {
@@ -999,7 +999,7 @@
     "normalMap": "int_oldwall.normal.webp",
     "roughnessMap": "int_oldwall.rough.webp"
    },
-   "lib": "rock.old_stone_wall",
+   "lib": "stone.ancestor.niches",
    "metal": 0,
    "normalScale": 1.0,
    "roughLift": 0.4,
@@ -1009,16 +1009,16 @@
    ],
    "size": 512,
    "source": {
-    "albedo": "fb2283250fad3e354e88e55db255a6c54a1c5e94",
-    "normal": "be7d44f98deed4ed4bb9c6b6287d64729dc8e706",
-    "roughness": "98b98e3bbaa5c16f290304b35c3e9984161abe1c"
+    "albedo": "8bb3eaa26cfdd93ff4f8086036c458cf5842f9dd",
+    "normal": "36f57f752ed7906c300d1072e1100e9bef205c20",
+    "roughness": "fbd637c984167453e87ceeadf0c9ffd72c7d2015"
    },
    "specular": 0.25,
    "tint": {
     "contrast": 1.15,
-    "keep": 1.0,
+    "keep": 0.0,
     "mean": 0.5,
-    "sourceMean": 0.4729
+    "sourceMean": 0.4363
    }
   },
   "int_paving": {
@@ -1029,7 +1029,7 @@
     "normalMap": "int_paving.normal.webp",
     "roughnessMap": "int_paving.rough.webp"
    },
-   "lib": "paving.pavement_01",
+   "lib": "stone.flag.basalt",
    "metal": 0,
    "normalScale": 1.0,
    "roughLift": 0.4,
@@ -1039,16 +1039,16 @@
    ],
    "size": 512,
    "source": {
-    "albedo": "7cbfbae189d06c7c02f3c0c20e8f9bb8003f3de0",
-    "normal": "efa25c694dea09d18466c43b4cd41e5e1e544597",
-    "roughness": "231e665c9e8b65589c9e5485cb8934f04bf78a70"
+    "albedo": "f7824ff1ceffbae6b053a114606f666c9dbf674c",
+    "normal": "03137af340500a285c66dc6ed073a7a1d03b21a2",
+    "roughness": "511332d6fcf2d3ccc285312da04610df7a05e5b4"
    },
    "specular": 0.25,
    "tint": {
     "contrast": 1.3,
     "keep": 0.0,
     "mean": 0.5,
-    "sourceMean": 0.4892
+    "sourceMean": 0.3512
    }
   },
   "int_relief": {
@@ -1100,7 +1100,7 @@
    "size": 512,
    "source": {
     "albedo": "60993588ba6b36c7a15786a083d7cf0ccffeedf6",
-    "normal": "6ce10ff947887aeacc88cfadff1c136cc7495dca",
+    "normal": "c7fc02deb6711f48338afb7731fcdbb59e6c9d40",
     "roughness": "bcffccaad29b20b5a57cd7b95a8b4149a3ec2dc5"
    },
    "specular": 0.25,
@@ -1190,7 +1190,7 @@
    "size": 512,
    "source": {
     "albedo": "40d82a8a1b529e3481209b55ecfb67835d224bdf",
-    "normal": "3e56e361ec22255cb2895db3f0d1dc08b62bac0e",
+    "normal": "b2851722904e127637d51f9b0dd749b7da9b376c",
     "roughness": "a677d5c59826ff23cdfb5b697df086c3f1d72b66"
    },
    "specular": 0.25,
@@ -1209,7 +1209,7 @@
     "normalMap": "int_stucco.normal.webp",
     "roughnessMap": "int_stucco.rough.webp"
    },
-   "lib": "plaster.white_stucco_02",
+   "lib": "stucco.voth.fret",
    "metal": 0,
    "normalScale": 1.0,
    "roughLift": 0.4,
@@ -1219,16 +1219,16 @@
    ],
    "size": 512,
    "source": {
-    "albedo": "758dff5bc038e1e8b9118a100d6e84cbecc0e6c7",
-    "normal": "43de59b1e33dbf8e7744b449a4c1a9034058c393",
-    "roughness": "dccfc0d0f0f9e17a45054744cb193821c83bac0c"
+    "albedo": "deb75c55f9cd6982eae223f1d375bc418bff1ae1",
+    "normal": "7d24f8d31011ef2ff1b90de303634fdee0d4bece",
+    "roughness": "e94a46611c2de503309bc10338dace73d1abe2bc"
    },
    "specular": 0.25,
    "tint": {
     "contrast": 1.4,
     "keep": 0.0,
     "mean": 0.5,
-    "sourceMean": 0.6795
+    "sourceMean": 0.6377
    }
   },
   "int_tuff": {
@@ -1239,7 +1239,7 @@
     "normalMap": "int_tuff.normal.webp",
     "roughnessMap": "int_tuff.rough.webp"
    },
-   "lib": "stone.tuff.polished",
+   "lib": "patterns/voth/tile-ash-terracotta",
    "metal": 0,
    "normalScale": 1.0,
    "roughLift": 0.4,
@@ -1249,16 +1249,16 @@
    ],
    "size": 512,
    "source": {
-    "albedo": "8eb770a58754a5da6ef27be5e1b98f6e9b55e20b",
-    "normal": "a4ec96a006aab5f65d9be4e2362fd18bde83627b",
-    "roughness": "b4e9af850177672a051017a3ccbc3b9aee860d36"
+    "albedo": "6c6893bee0309ceec90f3c30007b70917fc18d7c",
+    "normal": "746dbff99b0f106ebb14c1d9a9c8e5d471dd9e13",
+    "roughness": "17cb9c08bd2cbeb701f994f12c666e7bd4d95f34"
    },
    "specular": 0.25,
    "tint": {
     "contrast": 1.1,
     "keep": 1.0,
-    "mean": 0.5,
-    "sourceMean": 0.6942
+    "mean": 0.44825940276800413,
+    "sourceMean": 0.4483
    }
   },
   "int_wall": {
@@ -1269,7 +1269,7 @@
     "normalMap": "int_wall.normal.webp",
     "roughnessMap": "int_wall.rough.webp"
    },
-   "lib": "earth.banco.eroded",
+   "lib": "plaster.voth.ochre",
    "metal": 0,
    "normalScale": 1.0,
    "roughLift": 0.4,
@@ -1279,16 +1279,16 @@
    ],
    "size": 512,
    "source": {
-    "albedo": "5d62ff050918e59eb31f3813eb70f58f71854a06",
-    "normal": "a720533c817964be2e95d4ef5c5bbb549bfc9eb0",
-    "roughness": "9bec52c80a01a5587c1441935a364e88a5edf71c"
+    "albedo": "f9544c46750ced9c1f74f35f9d030ca09e20b1c8",
+    "normal": "f0331b99d4fa6a112932dd752f1d9e63f75a4942",
+    "roughness": "908d0cbdc3b26cc02716e5365b90988cfb4a1cba"
    },
    "specular": 0.25,
    "tint": {
     "contrast": 1.45,
-    "keep": 0.3,
+    "keep": 0.0,
     "mean": 0.5,
-    "sourceMean": 0.5284
+    "sourceMean": 0.7398
    }
   },
   "int_wood": {
@@ -1299,7 +1299,7 @@
     "normalMap": "int_wood.normal.webp",
     "roughnessMap": "int_wood.rough.webp"
    },
-   "lib": "wood.old_wooden_floor_02",
+   "lib": "wood.plank.smoked",
    "metal": 0,
    "normalScale": 1.0,
    "roughLift": 0.4,
@@ -1309,16 +1309,16 @@
    ],
    "size": 512,
    "source": {
-    "albedo": "fb504d5a2b871fca7f1d0fe60cf37a91bfc199d7",
-    "normal": "b97828a832750c29bfc7850dfe93fd27f4395d83",
-    "roughness": "8c60e94b15a4ee9348e69efee44e17291e2f3bad"
+    "albedo": "97d0164fd13a88df7029231e9d37bf8960c79a3a",
+    "normal": "55b2f953360e24e05b5089c309d9f48138db8b41",
+    "roughness": "7f19c15e719b6892853985ca33ed5a6a3b35a0f6"
    },
    "specular": 0.25,
    "tint": {
     "contrast": 1.1,
-    "keep": 1.0,
+    "keep": 0.0,
     "mean": 0.5,
-    "sourceMean": 0.207
+    "sourceMean": 0.3516
    }
   },
   "jali": {

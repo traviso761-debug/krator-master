@@ -422,6 +422,17 @@
     "keep": 1.0,
     "mean": null
    }
+  },
+  "thorn": {
+   "lib": "foliage.thorn.cut",
+   "scale": [
+    1.5,
+    1.5
+   ],
+   "tint": {
+    "keep": 0.25,
+    "mean": 0.78
+   }
   }
  }
 }

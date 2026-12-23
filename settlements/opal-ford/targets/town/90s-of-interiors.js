@@ -15,7 +15,7 @@ reseed(OF.SEED+5);
 const OF_IX_NEAR=40,OF_IX_FAR=90;
 const OF_IX_CELLS={name:'cells',wealth:.35,program:(l,a)=>Array(Math.max(4,Math.round(a/26))).fill('bedroom')};
 const OF_IX_COLLEGE={name:'college',wealth:.5,program:(l,a)=>l?(a>=300?['dormitory','dormitory','dormitory','study']:['dormitory','study']):(a>=300?['hall','study','hall','kitchen','store']:['hall','study','store'])};
-const OF_IX_PROG={of_cell_range:OF_IX_CELLS,of_college_range:OF_IX_COLLEGE,of_college_range_m:OF_IX_COLLEGE,of_college_range_s:OF_IX_COLLEGE};
+const OF_IX_PROG={qb_cell_range:OF_IX_CELLS,qb_college_range:OF_IX_COLLEGE,qb_college_range_m:OF_IX_COLLEGE,qb_college_range_s:OF_IX_COLLEGE,of_cell_range:OF_IX_CELLS,of_college_range:OF_IX_COLLEGE,of_college_range_m:OF_IX_COLLEGE,of_college_range_s:OF_IX_COLLEGE};
 /* the great monastery's hall (its 24 x 17 m stack of three storeys, kits/qiblai 89q3): the Hall of the Bow on the ground storey,
    the Masters' Gallery over it, the Gallery of the Bow at the top behind the moonglass (iridescent/BLUEPRINT.md, sheets M1-MR) */
 const OF_IX_BOW={name:'bow',wealth:.85,program:(l,a)=>l===1?['study','study']:['shrine']};

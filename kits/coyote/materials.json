@@ -4,7 +4,7 @@
  "size": 512,
  "families": {
   "brick": {
-   "lib": "plaster.clay_block_wall",
+   "lib": "brick.mud.coursed",
    "scale": [
     2.0,
     2.0
@@ -555,6 +555,72 @@
    "specular": 0.3,
    "mapOnly": true,
    "size": 256
+  },
+  "turq.mosaic": {
+   "lib": "patterns/coyote/turquoise-mosaic",
+   "scale": [
+    1,
+    1
+   ],
+   "tint": {
+    "keep": 1.0,
+    "mean": null
+   }
+  },
+  "lime.frieze": {
+   "lib": "patterns/coyote/frieze",
+   "scale": [
+    1,
+    1
+   ],
+   "tint": {
+    "keep": 1.0,
+    "mean": null
+   }
+  },
+  "hide.kilim": {
+   "lib": "patterns/coyote/kilim",
+   "scale": [
+    1,
+    1
+   ],
+   "tint": {
+    "keep": 1.0,
+    "mean": null
+   }
+  },
+  "reed.feather": {
+   "lib": "card.feather.ostrich",
+   "scale": [
+    1,
+    1
+   ],
+   "tint": {
+    "keep": 0.15,
+    "mean": null
+   }
+  },
+  "render.grain": {
+   "lib": "detail.plaster.grain",
+   "scale": [
+    0.25,
+    0.25
+   ],
+   "tint": {
+    "keep": 0.0,
+    "mean": 0.78
+   }
+  },
+  "stone.grain": {
+   "lib": "detail.stone.grain",
+   "scale": [
+    0.25,
+    0.25
+   ],
+   "tint": {
+    "keep": 0.0,
+    "mean": 0.78
+   }
   }
  }
 }

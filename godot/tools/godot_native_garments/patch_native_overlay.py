@@ -48,6 +48,20 @@ def _three_way(cur: Any, base: Any, new: Any, has_base: bool, where: str, confli
     return cur
 
 
+def _three_way_dict(cur: Optional[Dict[str, Any]], base: Optional[Dict[str, Any]], new: Dict[str, Any], has_base: bool, prefix: str, conflicts: List[str]) -> Dict[str, Any]:
+    if not has_base or not isinstance(cur, dict):
+        return copy.deepcopy(new)
+    out = copy.deepcopy(cur)
+    b = base if isinstance(base, dict) else {}
+    for fk in set(new) | set(b):
+        if fk not in new:
+            if fk in b and out.get(fk) == b.get(fk):
+                out.pop(fk, None)
+            continue
+        out[fk] = _three_way(cur.get(fk), b.get(fk), new[fk], fk in b, f"{prefix}.{fk}", conflicts)
+    return out
+
+
 def patch_people(cur: Optional[Dict[str, Any]], base: Optional[Dict[str, Any]], new: Dict[str, Any], conflicts: List[str]) -> Dict[str, Any]:
     if cur is None:
         return copy.deepcopy(new)
@@ -61,18 +75,26 @@ def patch_people(cur: Optional[Dict[str, Any]], base: Optional[Dict[str, Any]], 
             if hb and k in base and out.get(k) == base.get(k):
                 out.pop(k, None)
             continue
-        out[k] = _three_way(cur.get(k), base.get(k), new[k], hb and k in base, f"{new['id']}.{k}", conflicts)
+        if k == "tier_labels" and isinstance(new.get(k), dict):
+            out[k] = _three_way_dict(cur.get(k), base.get(k), new[k], hb and k in base, f"{new['id']}.tier_labels", conflicts)
+        else:
+            out[k] = _three_way(cur.get(k), base.get(k), new[k], hb and k in base, f"{new['id']}.{k}", conflicts)
     outs = out.setdefault("outfits", {})
-    for sex in ("male", "female"):
-        o_cur = outs.setdefault(sex, {})
+    for sex in mno.ALL_SEXES:
         o_base = (base.get("outfits") or {}).get(sex, {})
         o_new = (new.get("outfits") or {}).get(sex, {})
+        if sex not in ("male", "female") and sex not in outs and not o_base and not o_new:
+            continue
+        o_cur = outs.setdefault(sex, {})
         for tid in set(o_new) | set(o_base):
             if tid not in o_new:
                 if o_cur.get(tid) == o_base.get(tid):
                     o_cur.pop(tid, None)
                 continue
-            o_cur[tid] = _three_way(o_cur.get(tid), o_base.get(tid), o_new[tid], hb and tid in o_base, f"{new['id']}.outfits.{sex}.{tid}", conflicts)
+            if isinstance(o_new.get(tid), dict):
+                o_cur[tid] = _three_way_dict(o_cur.get(tid), o_base.get(tid), o_new[tid], hb and tid in o_base, f"{new['id']}.outfits.{sex}.{tid}", conflicts)
+            else:
+                o_cur[tid] = _three_way(o_cur.get(tid), o_base.get(tid), o_new[tid], hb and tid in o_base, f"{new['id']}.outfits.{sex}.{tid}", conflicts)
     return out
 
 
@@ -104,7 +126,7 @@ def apply_tier_patches(ppl: Dict[str, Any], patches: List[Dict[str, Any]]) -> No
         tid = str(pt["tier_id"])
         if pt.get("label"):
             labels[tid] = str(pt["label"])
-        for sex in ("male", "female"):
+        for sex in mno.ALL_SEXES:
             if sex in pt:
                 outs.setdefault(sex, {})[tid] = pt[sex]
 
@@ -128,6 +150,13 @@ def upsert(lst: List[Dict[str, Any]], new: List[Dict[str, Any]], drop: set) -> L
     return [it for it in out if it["id"] not in drop or it["id"] in keep_ids]
 
 
+def _load_nat_kit(body: str) -> Dict[str, Any]:
+    p = GCD / body / "kit_godot_native.json"
+    if p.exists():
+        return json.loads(p.read_text(encoding="utf-8"))
+    return {"body": body, "items": [], "roles": {}}
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("manifests", nargs="+")
@@ -136,8 +165,9 @@ def main(argv=None) -> int:
     opt = ap.parse_args(argv)
     peoples_doc = json.loads((GCD / "godot_native_peoples.json").read_text(encoding="utf-8"))
     peoples = peoples_doc["peoples"]
-    props = json.loads((GCD / "godot_native_props.json").read_text(encoding="utf-8"))["props"]
-    kits = {b: json.loads((GCD / b / "kit_godot_native.json").read_text(encoding="utf-8")) for b in ("mpfb_male", "mpfb_female")}
+    orig_props = json.loads((GCD / "godot_native_props.json").read_text(encoding="utf-8"))["props"]
+    props = copy.deepcopy(orig_props)
+    kits = {b: _load_nat_kit(b) for _, b in mno.BODY_SPECS}
     base_peoples = {p["id"]: p for p in json.loads((GCD / "peoples.json").read_text(encoding="utf-8"))["peoples"] if isinstance(p, dict)}
     conflicts: List[str] = []
     for mp_s in opt.manifests:
@@ -173,21 +203,38 @@ def main(argv=None) -> int:
             stale = gone_tiers.get(pid, set()) - {str(pt["tier_id"]) for pt in pts}
             if stale:
                 p["tiers"] = [tw for tw in p["tiers"] if str(tw[0]) not in stale]
-                for sex in ("male", "female"):
+                for sex in mno.ALL_SEXES:
                     for t in stale:
                         p.get("outfits", {}).get(sex, {}).pop(t, None)
             apply_tier_patches(p, pts)
-        for sex, body in (("male", "mpfb_male"), ("female", "mpfb_female")):
+        dels_by_pid: Dict[str, List[Dict[str, Any]]] = {}
+        for d_spec in mno.normalize_delete_outfits(new.get("delete_outfits"), str(new.get("culture") or "")):
+            dels_by_pid.setdefault(str(d_spec["people_id"]), []).append(d_spec)
+        n_deleted = 0
+        for pid_del, d_list in dels_by_pid.items():
+            if pid_del in by_id:
+                n_deleted += mno.apply_delete_outfits(peoples[by_id[pid_del]], d_list)
+        for sex, body in mno.BODY_SPECS:
             new_items = [{k: v for k, v in it.items() if k != "_body"} for it in new.get(f"{sex}_items", [])]
             drop = {it["id"] for it in old.get(f"{sex}_items", [])}
             kits[body]["items"] = upsert(kits[body]["items"], new_items, drop)
         props = upsert(props, new.get("props", []), {p["id"] for p in old.get("props", [])})
-        print(f"applied {mp.name}: people={bool(ppl)}, tier_patches={sum(len(v) for v in tps.values())}, "
-              f"items {len(new.get('male_items', []))}M + {len(new.get('female_items', []))}F, props {len(new.get('props', []))}")
+        g_cnt = len(new.get("giant_items", []))
+        g_msg = f" + {g_cnt}G" if g_cnt else ""
+        d_msg = f", deleted_outfits={n_deleted}" if n_deleted else ""
+        print(f"applied {mp.name}: people={bool(ppl)}, tier_patches={sum(len(v) for v in tps.values())}{d_msg}, "
+              f"items {len(new.get('male_items', []))}M + {len(new.get('female_items', []))}F{g_msg}, props {len(new.get('props', []))}")
     _write(GCD / "godot_native_peoples.json", json.dumps({"peoples": peoples}, indent=1))
-    _write(GCD / "godot_native_props.json", json.dumps({"props": props}, indent=1))
-    for body, kit in kits.items():
-        _write(GCD / body / "kit_godot_native.json", json.dumps(kit, separators=(",", ":")))
+    if props != orig_props:
+        _write(GCD / "godot_native_props.json", json.dumps({"props": props}, indent=1))
+    for _, body in mno.BODY_SPECS:
+        kit = kits[body]
+        if body == "mpfb_giant" and not kit["items"] and not (GCD / body / "kit_godot_native.json").exists():
+            continue
+        if not (GCD / body / "kit_godot_native.json").exists():
+            (GCD / body / "kit_godot_native.json").write_text(json.dumps(kit, separators=(",", ":")) + "\n", encoding="utf-8", newline="\n")
+        else:
+            _write(GCD / body / "kit_godot_native.json", json.dumps(kit, separators=(",", ":")))
         if not opt.no_gshapes:
             core_kit = json.loads((GCD / body / "kit.json").read_text(encoding="utf-8"))
             merged_items = list(core_kit["items"])

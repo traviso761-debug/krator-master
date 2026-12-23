@@ -1763,7 +1763,7 @@ static func dress_materials(protos: Dictionary, repo: String, tex_cache: Diction
 		2.55, 1, Vector3(0.92, 1.08, 1.14), Vector3(1.18, 0.92, 1.08), 0.84, 0.035, 0.75, 0.06)
 	mats["bark_frost_cushion"] = make_bark.call(lib_dir + "foliage.tea.clipped/albedo.jpg", lib_dir + "foliage.tea.clipped/normal.jpg", lib_dir + "foliage.tea.clipped/roughness.png",
 		2.40, 0, Vector3.ONE, Vector3.ONE, 0.20, 0.015, 1.15, 0.12)
-	mats["bark_royal_plum"] = make_bark.call(xa_tex + "bark3.albedo.webp", lib_dir + "bark.juniper/normal.png", lib_dir + "bark.juniper/roughness.png",
+	mats["bark_royal_plum"] = make_bark.call(xa_tex + "bark3.albedo.webp", lib_dir + "bark.juniper/normal.jpg", lib_dir + "bark.juniper/roughness.png",
 		0.0, 0, Vector3.ONE, Vector3.ONE, 0.22, 0.040, 1.1, 0.14)
 	mats["silk_chalice"] = make_bark.call(xa_tex + "bark4_rib.albedo.webp" if FileAccess.file_exists(xa_tex + "bark4_rib.albedo.webp") else (lib_dir + "bark.frill.ribbed/albedo.jpg"),
 		lib_dir + "bark.frill.ribbed/normal.jpg", lib_dir + "bark.frill.ribbed/roughness.png",
@@ -1783,7 +1783,7 @@ static func dress_materials(protos: Dictionary, repo: String, tex_cache: Diction
 	# and spruce sprays (the library's own conifer cards; the agate bark and the juniper card read as bare red spikes)
 	mats["bark_station_pale"] = make_bark.call(lib_dir + "bark.ghostwood/albedo.jpg", lib_dir + "bark.ghostwood/normal.jpg", lib_dir + "bark.ghostwood/roughness.png",
 		0.0, 0, Vector3.ONE, Vector3.ONE, 0.0, 0.030, 1.0, 0.12)
-	mats["bark_station_spruce"] = make_bark.call(lib_dir + "bark.spruce/albedo.jpg", lib_dir + "bark.spruce/normal.png", lib_dir + "bark.spruce/roughness.png",
+	mats["bark_station_spruce"] = make_bark.call(lib_dir + "bark.spruce/albedo.jpg", lib_dir + "bark.spruce/normal.jpg", lib_dir + "bark.spruce/roughness.png",
 		0.0, 0, Vector3.ONE, Vector3.ONE, 0.0, 0.030, 1.0, 0.12)
 	mats["card_station_pine"] = make_fol.call(lib_dir + "card.pine/albedo.png", 0.0, 0.32, 0.40, Vector4(0.0, 0.0, 0.0, 0.0), 0.030)
 	mats["card_station_spruce"] = make_fol.call(lib_dir + "card.spruce/albedo.png", 0.0, 0.32, 0.40, Vector4(0.0, 0.0, 0.0, 0.0), 0.030)

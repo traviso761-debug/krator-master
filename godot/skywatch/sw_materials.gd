@@ -276,11 +276,14 @@ uniform float specular_k = 0.45;
 uniform float roughness_lift = 0.08;
 uniform float normal_scale = 0.90;
 uniform float macro_var = 0.08;
+uniform bool crease_uv2 = false;
+uniform float edge_bevel : hint_range(0.0, 0.25) = 0.0;
 
 varying vec3 v_pm;
 varying vec3 v_ln;
 varying vec3 v_wp;
 varying vec2 v_ioff;
+varying vec2 v_crease;
 
 float hash21(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
@@ -300,9 +303,49 @@ void vertex() {
 	v_ln = normalize(NORMAL);
 	v_wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	v_ioff = vec2(dot(MODEL_MATRIX[3].xz, vec2(0.618, 0.382)), dot(MODEL_MATRIX[3].xz, vec2(0.382, 0.854)));
+	v_crease = crease_uv2 ? UV2 : vec2(0.0);
 }
 
 void fragment() {
+	vec3 q0 = dFdx(VERTEX), q1 = dFdy(VERTEX);
+	vec3 N_geom = length(NORMAL) > 1e-5 ? normalize(NORMAL) : vec3(0.0, 0.0, 1.0);
+	float edge_wear = 0.0;
+	if (crease_uv2 && edge_bevel > 0.0005) {
+		vec3 q1perp = cross(q1, N_geom), q0perp = cross(N_geom, q0);
+		float area2 = dot(cross(q0, q1), N_geom);
+		if (abs(area2) > 1e-10) {
+			float inv_a = 1.0 / area2;
+			vec2 dc_dx = dFdx(v_crease);
+			vec2 dc_dy = dFdy(v_crease);
+			vec3 gu = q1perp * (dc_dx.x * inv_a) + q0perp * (dc_dy.x * inv_a);
+			vec3 gv = q1perp * (dc_dx.y * inv_a) + q0perp * (dc_dy.y * inv_a);
+			float lu = length(gu);
+			float lv = length(gv);
+			float px_m = sqrt(max(dot(q0, q0), dot(q1, q1)));
+			float aa_fade = 1.0 - smoothstep(edge_bevel * 0.70, edge_bevel * 2.40, px_m);
+			if (aa_fade > 0.001 && (lu + lv) > 1e-4) {
+				vec3 tilt = vec3(0.0);
+				if (lu > 1e-4) {
+					float r_u = min(edge_bevel, 0.34 / lu);
+					float d_u = max(0.0, 1.0 - abs(v_crease.x)) / lu;
+					float w_u = smoothstep(r_u, 0.0, d_u);
+					tilt += (gu / lu) * (sign(v_crease.x) * w_u * 0.72);
+					edge_wear = max(edge_wear, w_u);
+				}
+				if (lv > 1e-4) {
+					float r_v = min(edge_bevel, 0.34 / lv);
+					float d_v = max(0.0, 1.0 - abs(v_crease.y)) / lv;
+					float w_v = smoothstep(r_v, 0.0, d_v);
+					tilt += (gv / lv) * (sign(v_crease.y) * w_v * 0.72);
+					edge_wear = max(edge_wear, w_v);
+				}
+				edge_wear *= aa_fade;
+				N_geom = normalize(N_geom + tilt * aa_fade);
+				NORMAL = N_geom;
+			}
+		}
+	}
+
 	vec3 ln = normalize(v_ln);
 	vec3 bw = pow(abs(ln), vec3(6.0));
 	bw /= max(bw.x + bw.y + bw.z, 1e-5);
@@ -327,7 +370,7 @@ void fragment() {
 	}
 
 	float mac = 1.0 + (vnoise(v_wp.xz * 0.22 + vec2(v_wp.y * 0.19)) - 0.5) * (macro_var * 2.0);
-	ALBEDO = alb * mac;
+	ALBEDO = alb * mac * (1.0 + 0.06 * edge_wear);
 	METALLIC = metal;
 	SPECULAR = specular_k;
 
@@ -338,7 +381,7 @@ void fragment() {
 		    + texture(rough_tex, uv_z).r * bw.z;
 		rgh = clamp(rgh + roughness_lift, 0.06, 0.98);
 	}
-	ROUGHNESS = rgh;
+	ROUGHNESS = clamp(rgh - 0.045 * edge_wear, 0.05, 0.98);
 
 	if (has_normal) {
 		vec2 nx = (texture(normal_tex, uv_x).rg * 2.0 - 1.0) * normal_scale;
@@ -349,7 +392,7 @@ void fragment() {
 		            + vec3(nz.x * sign(ln.z), -nz.y, 0.0) * bw.z;
 		mat3 m_rot = mat3(normalize(MODEL_MATRIX[0].xyz), normalize(MODEL_MATRIX[1].xyz), normalize(MODEL_MATRIX[2].xyz));
 		vec3 dp_view = mat3(VIEW_MATRIX) * m_rot * dp_loc;
-		NORMAL = normalize(NORMAL + dp_view * 0.55);
+		NORMAL = normalize(N_geom + dp_view * 0.55);
 	}
 }
 """

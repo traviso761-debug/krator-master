@@ -233,13 +233,13 @@
    "mapOnly": true
   },
   "ground.black": {
-   "lib": "ground.sand.black",
+   "lib": "ground.komatiite.pavement",
    "scale": [
     2,
     2
    ],
    "tint": {
-    "keep": 0.7,
+    "keep": 1.0,
     "mean": null
    },
    "roughLift": 0.15,
