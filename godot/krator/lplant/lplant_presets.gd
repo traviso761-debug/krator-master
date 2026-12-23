@@ -29,14 +29,15 @@ static func bush() -> Dictionary:
 		"bark": "bark.smooth",
 		"bark_tile": 0.8,
 		"bark_tint": Color(0.58, 0.52, 0.46),
-		"leaf": "card.orchard.small",
+		"leaf": "card.sprig.boxleaf",
 		"leaf_cells": 9,
 		"leaf_aspect": 0.75,
 		"leaf_lift": 0.45,
 		"leaf_out": 0.45,
 		"leaf_fold": 0.14,
 		"leaf_sphere_n": 0.55,
-		"tint": Color(0.36, 0.52, 0.24),
+		"tint": Color(0.84, 1.03, 0.62),   # the leaf green (0.24, 0.30, 0.11 linear) over the card's mean
+		"scatter": Color(0.97, 0.94, 1.0),
 		"rules": {
 			"A(l,o)": [
 				{"if": "o < 3", "p": 0.5, "then": "F(l) [ &(rr(32,58,1)) /(rr(-30,30,2)) A(l*0.8, o+1) ] /(rr(125,150,3)) F(l*0.85) [ &(rr(32,58,4)) A(l*0.76, o+1) ] /(rr(125,150,5)) A(l*0.9, o)"},
@@ -71,14 +72,15 @@ static func twigs() -> Dictionary:
 		"bark": "bark.smooth",
 		"bark_tile": 0.8,
 		"bark_tint": Color(0.58, 0.52, 0.46),
-		"leaf": "card.orchard.small",
+		"leaf": "card.sprig.boxleaf",
 		"leaf_cells": 9,
 		"leaf_aspect": 0.75,
 		"leaf_lift": 0.3,
 		"leaf_out": 0.2,
 		"leaf_fold": 0.14,
 		"leaf_sphere_n": 0.35,
-		"tint": Color(0.36, 0.52, 0.24),
+		"tint": Color(0.84, 1.03, 0.62),   # the leaf green (0.24, 0.30, 0.11 linear) over the card's mean
+		"scatter": Color(0.97, 0.94, 1.0),
 		"rules": {
 			"A(l,o)": [
 				{"if": "o < 6", "p": 0.55, "then": "F(l) [ +(rr(25,45,12)) &(rr(10,30,13)) A(l*0.8, o+1) ] [ -(rr(20,40,14)) L(%s) ] /(137.5) A(l*0.85, o+1)" % lf},

@@ -32,7 +32,7 @@ static func _species_table() -> Dictionary:
 			"horizontal_tufts": {"spokes": 8, "reach": 0.50, "scale": 1.22},
 			"H": [7.8, 10.0], "R": [4.2, 6.2], "rb": [0.34, 0.52], "boughs": 6,
 			"leaf": [0x2a5a26, 0x3a7234, 0x20461e], "bark": [0x685240, 0x78604c, 0x564435], "btile": 1.7,
-			"card": "card.shelfoak", "bset": "bark.cord.braided",
+			"card": "card.shelfoak", "bset": "bark.tiered",
 			"lean": [56, 72], "bole": 2.6, "forks": 3, "twigs": 2, "droop": 0.0, "lk": 1.46, "flat": true, "lum": 1.20,
 			"leaf_roughness": 0.86, "shader_over": {"leaf_specular": 0.20},
 		},

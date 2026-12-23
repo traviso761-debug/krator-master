@@ -1,0 +1,65 @@
+{
+ "maps": {
+  "map": "albedo.jpg",
+  "normalMap": "normal.jpg",
+  "roughnessMap": "roughness.png"
+ },
+ "processing": {
+  "log": {
+   "pattern_crop": [
+    968,
+    888
+   ],
+   "seam_after": [
+    1.392,
+    1.042
+   ],
+   "seam_before": [
+    3.485,
+    13.493
+   ],
+   "source_size": [
+    1024,
+    1024
+   ]
+  },
+  "options": {
+   "band": 0.06,
+   "dark_gloss": 0.0,
+   "delight": 0.6,
+   "height_soften": 0.8,
+   "invert_height": false,
+   "keep_aspect": false,
+   "lift": 0.12,
+   "mute": 0.0,
+   "normal_strength": 1.0,
+   "pattern": true,
+   "rough": 0.6,
+   "rough_var": 0.2,
+   "seam_axes": "xy",
+   "size": 1024
+  },
+  "script": "tools/textures/process.py",
+  "version": 1
+ },
+ "record": {
+  "colour": "#ffffff",
+  "family": "xanadu",
+  "id": "xanadu/wave-mosaic",
+  "metal": 0,
+  "roughness": 0.6,
+  "scale": [
+   0.9,
+   0.9
+  ],
+  "tint": false
+ },
+ "source": {
+  "file": "wave-mosaic.png",
+  "generator": "Meshy text-to-image (gpt-image-2, task 01a2a211-b896-7582-aa6f-f87d833d7d59), 2026-12-23, by tools/textures/gen_meshy.py",
+  "licence": "generated for this project by its owner",
+  "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: stone and glass mosaic of small square tesserae about 1.5 cm across, laid in flowing parallel wave bands: broad undulating stripes alternating deep cobalt blue (#1f3f8a) and warm white (#f0ebe0), each band four to five tesserae wide, the waves running horizontally with a wavelength of about 60 cm. Thin pale grey grout between tesserae, slight variation in tone from tessera to tessera, a few chipped corners. Full colour.",
+  "prompt_sent": "Seamless tileable texture, square. Top-down, flat, filling the frame. Flat shadowless scan light. No perspective, objects, text or border. Edges wrap. Material: stone and glass mosaic of small square tesserae about 1.5 cm across, laid in flowing parallel wave bands: broad undulating stripes alternating deep cobalt blue (#1f3f8a) and warm white (#f0ebe0), each band four to five tesserae wide, the waves running horizontally with a wavelength of about 60 cm. Thin pale grey grout between tesserae, slight variation in tone from tessera to tessera, a few chipped corners. Full colour.",
+  "sha1": "67339cab785ae7fd960e250ee1acf1bbde02662c"
+ }
+}

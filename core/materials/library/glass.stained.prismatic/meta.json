@@ -1,0 +1,65 @@
+{
+ "maps": {
+  "map": "albedo.jpg",
+  "normalMap": "normal.jpg",
+  "roughnessMap": "roughness.png"
+ },
+ "processing": {
+  "log": {
+   "pattern_crop": [
+    1015,
+    961
+   ],
+   "seam_after": [
+    0.673,
+    1.296
+   ],
+   "seam_before": [
+    2.417,
+    6.878
+   ],
+   "source_size": [
+    1024,
+    1024
+   ]
+  },
+  "options": {
+   "band": 0.06,
+   "dark_gloss": 0.0,
+   "delight": 0.6,
+   "height_soften": 0.8,
+   "invert_height": false,
+   "keep_aspect": false,
+   "lift": 0,
+   "mute": 0.0,
+   "normal_strength": 1.0,
+   "pattern": true,
+   "rough": 0.12,
+   "rough_var": 0.1,
+   "seam_axes": "xy",
+   "size": 1024
+  },
+  "script": "tools/textures/process.py",
+  "version": 1
+ },
+ "record": {
+  "colour": "#ffffff",
+  "family": "glass",
+  "id": "glass.stained.prismatic",
+  "metal": 0,
+  "roughness": 0.12,
+  "scale": [
+   0.7,
+   0.7
+  ],
+  "tint": false
+ },
+ "source": {
+  "file": "glass.stained.prismatic.png",
+  "generator": "Meshy text-to-image (gpt-image-2, task 01a2a211-bdcd-74b9-8320-56c16c7cc02f), 2026-12-23, by tools/textures/gen_meshy.py",
+  "licence": "generated for this project by its owner",
+  "prompt": "Flat, front-on stained glass panel, square, 2048x2048, filling the frame edge to edge with no perspective, lit evenly from behind; no text, no border, no watermark. The left edge must continue into the right edge. A geometric Persian window lattice (orsi) of small glass pieces held in thin dark lead cames: interlocking eight-pointed stars and hexagons about 12 cm across, the pieces in saturated crimson, saffron, gold, emerald green, turquoise, cobalt blue, violet and clear white in an even scatter, each piece slightly uneven in tone with small bubbles and streaks in the glass.",
+  "prompt_sent": "Flat, front-on stained glass panel, square, filling the frame edge to edge with no perspective, lit evenly from behind; no text, no border, no watermark. The left edge must continue into the right edge. A geometric Persian window lattice (orsi) of small glass pieces held in thin dark lead cames: interlocking eight-pointed stars and hexagons about 12 cm across, the pieces in saturated crimson, saffron, gold, emerald green, turquoise, cobalt blue, violet and clear white in an even scatter, each piece slightly uneven in tone with small bubbles and streaks in the glass.",
+  "sha1": "64db55fe0f08cd378ab3b11a8b53fb3d6afb83c7"
+ }
+}

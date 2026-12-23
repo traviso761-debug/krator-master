@@ -1,0 +1,65 @@
+{
+ "maps": {
+  "map": "albedo.jpg",
+  "normalMap": "normal.jpg",
+  "roughnessMap": "roughness.png"
+ },
+ "processing": {
+  "log": {
+   "pattern_crop": [
+    973,
+    1017
+   ],
+   "seam_after": [
+    0.702,
+    0.862
+   ],
+   "seam_before": [
+    1.712,
+    1.681
+   ],
+   "source_size": [
+    1024,
+    1024
+   ]
+  },
+  "options": {
+   "band": 0.06,
+   "dark_gloss": 0.0,
+   "delight": 0.6,
+   "height_soften": 0.8,
+   "invert_height": false,
+   "keep_aspect": false,
+   "lift": 0.12,
+   "mute": 0.0,
+   "normal_strength": 1.0,
+   "pattern": true,
+   "rough": 0.95,
+   "rough_var": 0.05,
+   "seam_axes": "xy",
+   "size": 1024
+  },
+  "script": "tools/textures/process.py",
+  "version": 1
+ },
+ "record": {
+  "colour": "#ffffff",
+  "family": "cloth",
+  "id": "cloth.rug.saf",
+  "metal": 0,
+  "roughness": 0.95,
+  "scale": [
+   1.4,
+   1.4
+  ],
+  "tint": true
+ },
+ "source": {
+  "file": "cloth.rug.saf.png",
+  "generator": "Meshy text-to-image (gpt-image-2, task 01a2a211-bb07-7376-9a44-5f2f5e4fa50b), 2026-12-23, by tools/textures/gen_meshy.py",
+  "licence": "generated for this project by its owner",
+  "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: hand-knotted wool carpet with a repeating row of prayer niches seen from above: a field of pointed-arch niches side by side, each niche 70 cm wide and 110 cm long, outlined by a narrow border band of small rosettes, the niche's field plain with a single small lamp motif under the arch point. Dense short wool pile with visible knot rows and slight abrash banding. Colours muted and light: pale stone-beige field (#cfc6b4), borders in soft grey-blue (#8f9aa6) and ivory, so the carpet can be tinted.",
+  "prompt_sent": "Seamless tileable texture, square. Top-down, flat, filling the frame. Flat shadowless scan light. No perspective, objects, text or border. Edges wrap. Material: hand-knotted wool carpet with a repeating row of prayer niches: exactly 2 pointed-arch niches side by side, each taller than wide, outlined by a narrow border band of small rosettes, the field plain with one small lamp motif under the arch point. Dense short pile, visible knot rows. Muted light colours: pale stone-beige field (#cfc6b4), borders soft grey-blue (#8f9aa6) and ivory. Muted, even colour so it can be tinted.",
+  "sha1": "e51b646b322700de7071a25f40d01c25f9350730"
+ }
+}

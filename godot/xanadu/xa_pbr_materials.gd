@@ -34,6 +34,13 @@ const SPECS := {
 	"terrace_stone": {"fam": "wall.rubble.limewash", "tile": 2.4, "tint": Vector3(0.35, 0.31, 0.26), "grey": false, "ns": 1.15, "macro": 0.10, "metal": 0.0},
 	"slate_wall": {"fam": "wall.slate.coursed", "tile": 2.4, "tint": Vector3(0.38, 0.40, 0.44), "grey": false, "ns": 1.10, "macro": 0.09, "metal": 0.0},
 	"flagstone": {"fam": "paving.flagstone", "tile": 2.2, "tint": Vector3(0.56, 0.54, 0.50), "grey": false, "ns": 1.05, "macro": 0.08, "metal": 0.0},
+	# the temple halls' sets (2026-12-23, core/materials/patterns/xanadu)
+	"temple_coffer": {"fam": "patterns/xanadu/coffer-ceiling", "tile": 1.3, "tint": Vector3(0.95, 0.95, 0.95), "grey": false, "ns": 0.90, "macro": 0.04, "metal": 0.0},
+	"mandala_ceiling": {"fam": "ceiling.coffer.mandala", "tile": 1.6, "tint": Vector3(0.95, 0.95, 0.95), "grey": false, "ns": 0.90, "macro": 0.04, "metal": 0.0},
+	"star_ceiling": {"fam": "ceiling.night.stars", "tile": 2.4, "tint": Vector3(0.95, 0.95, 0.95), "grey": false, "ns": 0.80, "macro": 0.04, "metal": 0.0},
+	"wave_mosaic": {"fam": "patterns/xanadu/wave-mosaic", "tile": 0.9, "tint": Vector3(0.95, 0.95, 0.95), "grey": false, "ns": 0.80, "macro": 0.04, "metal": 0.0},
+	"temple_tile_turquoise": {"fam": "patterns/xanadu/temple-tile-prismatic", "tile": 0.8, "tint": Vector3(0.06, 0.40, 0.42), "grey": false, "ns": 0.80, "macro": 0.04, "metal": 0.0},
+	"temple_tile_crimson": {"fam": "patterns/xanadu/temple-tile-prismatic", "tile": 0.8, "tint": Vector3(0.40, 0.035, 0.03), "grey": false, "ns": 0.80, "macro": 0.04, "metal": 0.0},
 	"alabaster": {"fam": "stone.alabaster", "tile": 2.0, "tint": Vector3(0.90, 0.86, 0.78), "grey": false, "ns": 0.90, "macro": 0.05, "metal": 0.0},
 }
 
@@ -78,7 +85,7 @@ func _load_family_textures(fam: String) -> Dictionary:
 		_repo_root = resolve_repo_root()
 	if _repo_root == "" or fam == "":
 		return res
-	var fdir := _repo_root + "/core/materials/library/" + fam
+	var fdir := _repo_root + ("/core/materials/" if fam.begins_with("patterns/") else "/core/materials/library/") + fam
 	var meta_p := fdir + "/meta.json"
 	if not FileAccess.file_exists(meta_p):
 		return res
@@ -92,9 +99,9 @@ func _load_family_textures(fam: String) -> Dictionary:
 	if map_s != "" and FileAccess.file_exists(fdir + "/" + map_s):
 		res["albedo"] = KratorKmat._tex(fdir + "/" + map_s, _tex_cache)
 	if nrm_s != "" and FileAccess.file_exists(fdir + "/" + nrm_s):
-		res["normal"] = KratorKmat._tex(fdir + "/" + nrm_s, _tex_cache)
+		res["normal"] = KratorKmat._tex(fdir + "/" + nrm_s, _tex_cache, "normal")
 	if rgh_s != "" and FileAccess.file_exists(fdir + "/" + rgh_s):
-		res["rough"] = KratorKmat._tex(fdir + "/" + rgh_s, _tex_cache)
+		res["rough"] = KratorKmat._tex(fdir + "/" + rgh_s, _tex_cache, "data")
 	return res
 
 
@@ -126,6 +133,23 @@ func _make_library_world_pbr(spec: Dictionary) -> ShaderMaterial:
 		sm.set_shader_parameter("rough_tex", texs["rough"])
 		sm.set_shader_parameter("has_rough", true)
 	return sm
+
+
+## a set drawn by the mesh's own UVs, for a surface the world-metre shader cannot lay: a column's wrap, one whole painted
+## panel, a rug (`uv`: how many times the sheet repeats over the mesh's 0 to 1)
+func make_uv_material(fam: String, uv: Vector2, tint := Color.WHITE) -> StandardMaterial3D:
+	var texs := _load_family_textures(fam)
+	var m := StandardMaterial3D.new()
+	m.resource_name = fam
+	m.albedo_color = tint
+	m.albedo_texture = texs["albedo"]
+	m.normal_enabled = texs["normal"] != null
+	m.normal_texture = texs["normal"]
+	m.normal_scale = 0.8
+	m.roughness_texture = texs["rough"]
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	m.uv1_scale = Vector3(uv.x, uv.y, 1.0)
+	return m
 
 
 func make_tinted_marble(tint_lin: Vector3, tile := 2.4) -> ShaderMaterial:

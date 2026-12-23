@@ -1,0 +1,41 @@
+{
+ "maps": {
+  "map": "albedo.png"
+ },
+ "processing": {
+  "options": {
+   "anchor": "bottom",
+   "key": "#ff00ff",
+   "pad": 0.03,
+   "size": 1024,
+   "spill": "unmix"
+  },
+  "script": "tools/textures/cards.py",
+  "source_size": [
+   1024,
+   1024
+  ],
+  "version": 1
+ },
+ "record": {
+  "colour": "#ffffff",
+  "family": "card",
+  "id": "card.tree.lacquer",
+  "kind": "card",
+  "metal": 0,
+  "roughness": 0.85,
+  "scale": [
+   6,
+   6
+  ],
+  "tint": false
+ },
+ "source": {
+  "file": "card.tree.lacquer.png",
+  "generator": "Meshy text-to-image (gpt-image-2, task 01a2a211-b4f6-77a9-8681-fdcb61f0c5a3), 2026-12-23, by tools/textures/gen_meshy.py",
+  "licence": "generated for this project by its owner",
+  "prompt": "Botanical specimen illustration on a pure flat white background, square, 1024x1024. Front-on orthographic view of a single mature lacquer sumac tree (Toxicodendron vernicifluum) in full leaf, centered with clear white margin on all sides: slender grey-brown trunk with shallow horizontal tapping scores near the lower bark and dark amber-brown sap beads, spreading crown of pinnate compound leaves with glossy deep-green ovate leaflets and small hanging clusters of pale greenish-white drupes. Flat, even, shadowless lighting, no ground, no cast shadow, no perspective distortion, no text, no border, no watermark. Full colour.",
+  "prompt_sent": "One mature lacquer sumac tree (Toxicodendron vernicifluum) in full leaf, front-on, whole, centred with a clear margin, on solid flat bright magenta (#ff00ff), crisp edges, no halo, no shadows, no text; no magenta or pink in the subject. Square, flat even light, botanical realism: slender grey-brown trunk with shallow horizontal tapping scores near the base and dark amber sap beads, spreading airy crown of pinnate compound leaves with glossy deep-green ovate leaflets, gaps of background showing through, small hanging clusters of pale greenish-white drupes. No ground. Full colour.",
+  "sha1": "f75ec66dc0421ed37e5857af24f0f1707f3aa5c4"
+ }
+}

@@ -107,6 +107,7 @@ func _build_materials(repo_root: String) -> void:
 	_mats["hull_rust"] = _pbr_mat(repo_root, "metal.rust.heavy", Vector3(0.46, 0.32, 0.24), 1.8, false, 0.30, 1.1)
 	_mats["bronze_hoop"] = _pbr_mat(repo_root, "metal.bronze", Vector3(0.68, 0.50, 0.28), 1.4, false, 0.78, 0.85)
 	_mats["deck_floor"] = _pbr_mat(repo_root, "metal.deck.hangar", Vector3(0.36, 0.38, 0.40), 1.6, false, 0.50, 1.0)
+	_mats["track_bed"] = _pbr_mat(repo_root, "concrete.slab", Vector3(0.62, 0.61, 0.58), 3.0, false, 0.0, 1.0)
 	_mats["rail_steel"] = _pbr_mat(repo_root, "metal.steel.brushed", Vector3(0.48, 0.50, 0.54), 1.6, false, 0.82, 0.8)
 
 	var glass := StandardMaterial3D.new()
@@ -310,7 +311,7 @@ func _build_4track_bed() -> void:
 		var up := right.cross(fwd).normalized()
 		var xf := Transform3D(Basis(right, up, -fwd), (p0 + p1) * 0.5)
 		B.push(xf)
-		B.box("deck_floor", Vector3(0.0, -0.18, 0.0), Vector3(24.0, 0.36, slen + 0.15), 0.0, true)
+		B.box("track_bed", Vector3(0.0, -0.18, 0.0), Vector3(24.0, 0.36, slen + 0.15), 0.0, true)
 		for tx: float in track_offsets:
 			B.box("rail_steel", Vector3(tx - 0.72, 0.08, 0.0), Vector3(0.14, 0.18, slen + 0.12), 0.0, false)
 			B.box("rail_steel", Vector3(tx + 0.72, 0.08, 0.0), Vector3(0.14, 0.18, slen + 0.12), 0.0, false)

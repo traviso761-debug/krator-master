@@ -1,0 +1,20 @@
+{
+ "build": "godot/data/kit_tex/highlands-frontier",
+ "note": "Godot only: sets that arrived after the HTML pages were retired. Read before the kit's own pack (krator/multikit_city.gd tex_dirs_of), so the page packs and their hashes stay as they are.",
+ "size": 1024,
+ "families": {
+  "hfDiatomite": {
+   "lib": "rock.diatomite",
+   "scale": [
+    1.5,
+    1.5
+   ],
+   "tint": {
+    "keep": 0.85,
+    "mean": null
+   },
+   "roughLift": 0.15,
+   "specular": 0.25
+  }
+ }
+}
