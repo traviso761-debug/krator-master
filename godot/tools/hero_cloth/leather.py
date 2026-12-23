@@ -165,16 +165,21 @@ def belt(st, tunic, h=.0014):
         if np.dot(np.cross(t_, [0, 1, 0]), n_) < 0:
             f = f[:, ::-1]
         out.append((w, f, np.full(len(w), float(part)), v[:, :2]))
-    # the buckle: a cast ring, slightly horseshoe, with its tongue
+    # the buckle: a cast loop on a riveted plate, its tongue lying across it
     o, t_, n_ = frame(.10)
 
     def buckle(x, y, z):
-        q = np.sqrt((np.sqrt((x / 1.02) ** 2 + (y / 1.18) ** 2) - .0215) ** 2 + (z - .0062) ** 2) - (.0036 + .0009 * np.cos(np.arctan2(y, x) * 2))
-        bar = np.maximum(np.sqrt((x + .0) ** 2 + (z - .0045) ** 2) - .0022, np.abs(y) - .024)
-        ton = np.maximum(np.sqrt((y / 1.25) ** 2 + (z - .0085 - x * .10) ** 2) - .0025, np.maximum(-x - .001, x - .0275))
-        kn = np.sqrt((np.abs(x) - 0) ** 2 + (np.abs(y) - .0262) ** 2 + (z - .0062) ** 2) - .0050
-        return smin(np.minimum(np.minimum(q, bar), ton), kn, .002)
-    sculpt(buckle, o, t_, n_, ((-.034, -.036, -.003), (.036, .036, .017)), 1, .0011)
+        box = lambda px, py, w_, h_, r: np.sqrt(np.maximum(np.abs(px) - w_ + r, 0) ** 2 + np.maximum(np.abs(py) - h_ + r, 0) ** 2) + np.minimum(np.maximum(np.abs(px) - w_ + r, np.abs(py) - h_ + r), 0) - r
+        wide = .0035 + .0010 * ss(.004, .020, x)                                              # heavier where the tongue rests
+        loop = np.sqrt(box(x - .004, y, .0185, .0265, .0125) ** 2 + (z - .0062) ** 2) - wide
+        u = np.clip((x + .016) / .046, 0, 1); lie = .0062 + .0052 * np.sin(u * 2.2)            # up over the loop's far side
+        ton = np.maximum(np.sqrt((y / 1.3) ** 2 + (z - lie) ** 2) - (.0030 - .0011 * u), np.maximum(-.0165 - x, x - .0290))
+        eye = np.maximum(np.sqrt((x + .0145) ** 2 + (z - .0062) ** 2) - .0046, np.abs(y) - .0055)      # the tongue's own loop round the bar
+        face = box(x + .0375, y, .0185, .0175, .0045); plate = smax(face, np.abs(z - .0024) - .0016, .0009); rim = np.sqrt((face + .0014) ** 2 + (z - .0040) ** 2) - .0010
+        riv = np.minimum.reduce([np.sqrt((x - q_) ** 2 + (y - r_) ** 2 + ((z - .0036) * 1.5) ** 2) - .0024 for q_, r_ in ((-.050, -.0110), (-.050, .0110), (-.0265, -.0110), (-.0265, .0110))])
+        boss = np.sqrt((x + .0385) ** 2 + y ** 2 + ((z - .0030) * 1.9) ** 2) - .0056
+        return smin(np.minimum(np.minimum(loop, ton), eye), np.minimum(np.minimum(smin(plate, rim, .0008), riv), boss), .0006)
+    sculpt(buckle, o, t_, n_, ((-.060, -.034, -.003), (.034, .034, .018)), 1, .0009)
 
     # the loose end: through the ring and down over the belt
     def tail(x, y, z):
@@ -199,7 +204,7 @@ def belt(st, tunic, h=.0014):
 def at_rest(st, sim):
     """The tunica as it hangs on him standing, carried back to the rest pose by the trunk's bones."""
     Z = np.load(sim, allow_pickle=True); f = int(Z['keep'][0][1]); m = st.mats(Z['q'][f], Z['t'][f]); X = Z['tunica'][f - int(Z['start'])].astype('f8')
-    g = Pt.tunica(h=.0118); u = np.zeros(g.n); u[g.of] = np.abs(g.UV[:, 0]); X = X[u < .33]      # not the sleeves: at rest they hang beside the belt
+    g = Pt.tunica(h=.0118); u = np.zeros(g.n); u[g.of] = np.abs(g.UV[:, 0]); X = X[u < .372]     # not the sleeves: at rest they hang beside the belt
     J, W = st.weights(X, np.isin(st.dom, [st.b.ix[k] for k in ('Hips', 'Spine', 'Spine1', 'Spine2')]), 8, st.verts(m)); return st.unskin(st.blend(m, J, W), X)
 
 

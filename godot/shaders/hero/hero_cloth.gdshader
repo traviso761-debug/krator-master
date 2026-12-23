@@ -1,18 +1,13 @@
-// The hero's clothes. A garment's shape is an average and a few dozen simulated shapes (tools/hero_cloth/bake.py), mixed here
-// by hero_char.gd's amounts and carried by its own six bones a point; so are its two tangents (the normal is taken across them),
-// the light its folds let in and how the weave is squeezed, which draws the wrinkles finer than the mesh.
+// The hero's clothes. A garment's shape is an average and a few dozen simulated shapes (tools/hero_cloth/bake.py), mixed and
+// carried by its bones on the graphics card once a frame (cloth_pose.gdshaderinc), with the light its folds let in and how the
+// weave is squeezed, which draws the wrinkles finer than the mesh.
 shader_type spatial;
 render_mode cull_disabled;
 
 #include "res://shaders/hero/char_light.gdshaderinc"
 
-uniform highp sampler2DArray shapes : filter_nearest, repeat_disable;   // a layer a shape (0: the average); three blocks: place and openness, one tangent and the other, each with half the squeeze
-uniform highp sampler2D skins : filter_nearest, repeat_disable;         // bones and weights
-uniform vec4 rows[66];                                                  // three rows a bone, rest to posed
-uniform float amt[96];
-uniform int count = 0;
-uniform int wide = 128;
-uniform int high = 1;
+uniform highp sampler2D posed : filter_nearest, repeat_disable;         // two texels a point: place and openness; normal (octahedral) and squeeze
+uniform int wide = 512;
 
 uniform int kind = 0;                    // 0 tunica, 1 braccae, 2 focale, 3 its loose end
 uniform sampler2D weave : filter_linear_mipmap_anisotropic, repeat_enable;     // slope, light and dark, roughness
@@ -43,27 +38,11 @@ varying vec3 v_n;                        // the shape's own normal, facing the e
 varying vec4 v_mat;                      // for light(): roughness, thickness left, fuzz, dust
 
 void vertex() {
-	int id = int(UV2.x + 0.5); ivec2 at = ivec2(id % wide, id / wide);
-	vec3 p = VERTEX; vec4 t1 = vec4(1.0, 0.0, 0.0, 0.0), t2 = vec4(0.0, 0.0, -1.0, 0.0); float open = 1.0;
-	v_y = VERTEX.y;
-	if (IN_SHADOW_PASS) {
-		for (int k = 0; k < count; k++) { p += texelFetch(shapes, ivec3(at, k + 1), 0).xyz * amt[k]; }
-	} else {
-		t1 = texelFetch(shapes, ivec3(at + ivec2(0, high), 0), 0); t2 = texelFetch(shapes, ivec3(at + ivec2(0, 2 * high), 0), 0); open = texelFetch(shapes, ivec3(at, 0), 0).w;
-		for (int k = 0; k < count; k++) {
-			float a = amt[k]; vec4 b = texelFetch(shapes, ivec3(at, k + 1), 0);
-			p += b.xyz * a; open += b.w * a;
-			t1 += texelFetch(shapes, ivec3(at + ivec2(0, high), k + 1), 0) * a;
-			t2 += texelFetch(shapes, ivec3(at + ivec2(0, 2 * high), k + 1), 0) * a;
-		}
-	}
-	vec4 j = texelFetch(skins, at, 0), a = texelFetch(skins, at + ivec2(0, high), 0), b = texelFetch(skins, at + ivec2(0, 2 * high), 0);
-	int J[6] = int[](int(j.x), int(j.y), int(j.z), int(j.w), int(a.x), int(a.y)); float W[6] = float[](a.z, a.w, b.x, b.y, b.z, b.w);
-	vec4 r0 = vec4(0.0), r1 = vec4(0.0), r2 = vec4(0.0);
-	for (int k = 0; k < 6; k++) { int i = J[k] * 3; r0 += rows[i] * W[k]; r1 += rows[i + 1] * W[k]; r2 += rows[i + 2] * W[k]; }
-	VERTEX = vec3(dot(r0, vec4(p, 1.0)), dot(r1, vec4(p, 1.0)), dot(r2, vec4(p, 1.0)));
-	NORMAL = normalize(cross(vec3(dot(r0.xyz, t1.xyz), dot(r1.xyz, t1.xyz), dot(r2.xyz, t1.xyz)), vec3(dot(r0.xyz, t2.xyz), dot(r1.xyz, t2.xyz), dot(r2.xyz, t2.xyz))) + vec3(0.0, 1e-9, 0.0));
-	v_sq = vec2(t1.w, t2.w); v_open = open; v_trim = vec4(CUSTOM0.x, CUSTOM0.z, CUSTOM1.x, UV2.y); v_along = vec3(CUSTOM0.y, CUSTOM0.w, CUSTOM1.y);
+	ivec2 at = ivec2(VERTEX_ID % wide, (VERTEX_ID / wide) * 2); vec4 p = texelFetch(posed, at, 0), q = texelFetch(posed, at + ivec2(0, 1), 0);
+	v_y = VERTEX.y; VERTEX = p.xyz; vec3 n = vec3(q.xy, 1.0 - abs(q.x) - abs(q.y));
+	if (n.z < 0.0) { n.xy = (1.0 - abs(n.yx)) * vec2(n.x >= 0.0 ? 1.0 : -1.0, n.y >= 0.0 ? 1.0 : -1.0); }
+	NORMAL = normalize(n);
+	v_sq = q.zw; v_open = p.w; v_trim = vec4(CUSTOM0.x, CUSTOM0.z, CUSTOM1.x, UV2.y); v_along = vec3(CUSTOM0.y, CUSTOM0.w, CUSTOM1.y);
 	v_w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
 
@@ -112,12 +91,12 @@ void fragment() {
 		float hem = v_trim.x, cuff = v_trim.y, neck = v_trim.z, au = abs(UV.x); edge = min(hem, min(cuff, neck));
 		vec2 b = vec2(0.0); float in_ = 0.0;
 		// the two stripes a man of standing wears down his tunica, the bands at hem and wrist, the facing at the neck, two roundels
-		float cv = (au - 0.142) / 0.0125; if (abs(cv) < 1.0 && hem > 0.058 && v_trim.w < 1.5) { b = vec2(cv * 0.5 + 0.5, -UV.y / 0.040); in_ = 1.0; }
-		float hb = (hem - 0.040) / 0.0165; if (abs(hb) < 1.0) { b = vec2(hb * 0.5 + 0.5, v_along.x / 0.0528); in_ = 1.0; }
-		float cb = (cuff - 0.032) / 0.0150; if (abs(cb) < 1.0) { b = vec2(cb * 0.5 + 0.5, v_along.y / 0.048); in_ = 1.0; }
-		float nb = (neck - 0.0125) / 0.0085; if (abs(nb) < 1.0) { b = vec2(nb * 0.5 + 0.5, v_along.z / 0.0272); in_ = 1.0; }
-		vec2 e = fwidth(UV); vec4 t = textureLod(band, b, min(log2(max(max(e.x, e.y) / 0.000069, 1.0)), 6.0));
-		vec2 ro = (vec2(au, UV.y) - vec2(0.262, 0.690)) / 0.062; float ri = step(length(ro), 1.0) * (1.0 - in_);
+		float cv = (au - 0.142) / 0.0125, k_ = clamp((1.0 - abs(cv)) * 0.0125 / mpp + 0.5, 0.0, 1.0); if (k_ > 0.0 && hem > 0.058 && v_trim.w < 1.5) { b = vec2(cv * 0.5 + 0.5, -UV.y / 0.040); in_ = k_; }
+		float hb = (hem - 0.040) / 0.0165; k_ = clamp((1.0 - abs(hb)) * 0.0165 / mpp + 0.5, 0.0, 1.0); if (k_ > 0.0) { b = vec2(hb * 0.5 + 0.5, v_along.x / 0.0528); in_ = max(in_, k_); }
+		float cb = (cuff - 0.032) / 0.0150; k_ = clamp((1.0 - abs(cb)) * 0.0150 / mpp + 0.5, 0.0, 1.0); if (k_ > 0.0) { b = vec2(cb * 0.5 + 0.5, v_along.y / 0.048); in_ = max(in_, k_); }
+		float nb = (neck - 0.0125) / 0.0085; k_ = clamp((1.0 - abs(nb)) * 0.0085 / mpp + 0.5, 0.0, 1.0); if (k_ > 0.0) { b = vec2(nb * 0.5 + 0.5, v_along.z / 0.0272); in_ = max(in_, k_); }
+		vec2 e = fwidth(UV); vec4 t = textureLod(band, vec2(clamp(b.x, 0.01, 0.99), b.y), min(log2(max(max(e.x, e.y) / 0.000069, 1.0)), 6.0));
+		vec2 ro = (vec2(au, UV.y) - vec2(0.262, 0.690)) / 0.062; float ri = clamp((1.0 - length(ro)) * 0.062 / mpp + 0.5, 0.0, 1.0) * (1.0 - in_);
 		vec4 rt = textureLod(round_, vec2(ro.x, -ro.y) * 0.5 + 0.5, min(log2(max(max(e.x, e.y) / 0.000242, 1.0)), 6.0));
 		orn = max(in_, ri * rt.a); vec3 oc = mix(rt.rgb, t.rgb, in_);
 		// sewn on: a sunk stitch line either side
@@ -143,7 +122,7 @@ void fragment() {
 	// ---- dust, from the ground up
 	float low = smoothstep(0.95, 0.30, v_y) * dusty; float du = clamp(low * (0.35 + 1.1 * hl_fbm(UV * 16.0 + 3.0, 3)) * (0.7 + 0.6 * thread * 0.5), 0.0, 0.8); c = mix(c, dust * (0.7 + 0.3 * thread * 0.5), du * 0.55);
 	vec3 wn = normalize((INV_VIEW_MATRIX * vec4(n, 0.0)).xyz);
-	float open = clamp(v_open, 0.03, 1.0) * hollow; if (!FRONT_FACING) { open *= 0.45; }
+	float open = clamp(v_open, 0.10, 1.0) * hollow; if (!FRONT_FACING) { open = 0.10 + 0.40 * open; }
 	LIGHT_VERTEX = VERTEX + n0 * 0.004;
 	ALBEDO = c; ROUGHNESS = r; SPECULAR = 0.18 * open; NORMAL = n; v_n = n0;
 	float nv0 = clamp(dot(n0, VIEW), 0.0, 1.0); float line = cl_outline(nv0, mpv);

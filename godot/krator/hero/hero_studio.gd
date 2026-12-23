@@ -5,7 +5,8 @@ extends Node3D
 #        {"speed": 1.4, "secs": 2, "turn": 0, "wind": [x,y,z], "look": [yaw,pitch], "eye": [x,y,z], "at": [x,y,z], "fov": 30, "out": "abs.png"}
 #        eye and at are his own: +z the way he faces, +x his left. "reel": n takes n frames 1/30 s apart, out_0000.png and on
 # Switches: --no-grade, --no-sway, --engine-light (the shaders' other half: the engine's ambient and fog), --debug=1|2|3,
-# --hour=17.25, --cover=0.5, --clouds=layers, --sun-size=0.45 (degrees across: how soft shadows are), --no-shadow
+# --hour=17.25, --cover=0.5, --clouds=layers, --sun-size=0.45 (degrees across: how soft shadows are), --no-shadow,
+# --shadow-near=5 (metres the sharpest shadow map covers; 0: the look tier's own), --shadow-q=4, --smaa
 
 const HeroChar := preload("res://krator/hero/hero_char.gd")
 const HeroLight := preload("res://krator/hero/hero_light.gd")
@@ -38,7 +39,17 @@ func _ready() -> void:
 	add_child(cam)
 	cam.make_current()
 	light = HeroLight.setup(self, {"hour": float(_arg("hour", 17.25)), "cover": float(_arg("cover", 0.5)), "clouds": str(_arg("clouds", "layers")), "base_y": 0.0, "grade": _arg("no-grade") == null, "sun_size": float(_arg("sun-size", 0.45))})
-	(light["sun"] as DirectionalLight3D).shadow_enabled = _arg("no-shadow") == null
+	var sun: DirectionalLight3D = light["sun"]
+	sun.shadow_enabled = _arg("no-shadow") == null
+	var near := float(_arg("shadow-near", 5.0))
+	if near > 0.0:                         # the sharpest of the four shadow maps on the first metres only: he is always in them
+		sun.directional_shadow_max_distance = float(_arg("shadow-max", 140.0))
+		sun.directional_shadow_split_1 = near / sun.directional_shadow_max_distance
+		sun.directional_shadow_split_2 = 3.0 * near / sun.directional_shadow_max_distance
+		sun.directional_shadow_split_3 = 9.0 * near / sun.directional_shadow_max_distance
+	RenderingServer.directional_soft_shadow_filter_set_quality(int(_arg("shadow-q", RenderingServer.SHADOW_QUALITY_SOFT_HIGH)))      # medium leaves white dots where the caster is close
+	if _arg("smaa") != null:
+		get_viewport().screen_space_aa = Viewport.SCREEN_SPACE_AA_SMAA
 	var s := Shader.new()
 	s.code = FLOOR
 	var m := ShaderMaterial.new()

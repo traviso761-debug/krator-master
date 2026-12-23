@@ -11,6 +11,7 @@ extends Node3D
 
 const Pack := preload("res://krator/hero/hero_pack.gd")
 const Motion := preload("res://krator/hero/hero_motion.gd")
+const Weave := preload("res://krator/hero/hero_weave.gd")
 const DIR := "res://data/hero/char/"
 const CLOTH := preload("res://shaders/hero/hero_cloth.gdshader")
 const SKIN := preload("res://shaders/hero/hero_skin.gdshader")
@@ -36,7 +37,6 @@ const SWAYED := 28                         # shapes the live swing reaches, larg
 class Garment:
 	var name := ""
 	var k := 0
-	var mat: ShaderMaterial
 	var tables := {}                       # clip: PackedFloat32Array (frames x k)
 	var frames := {}
 	var wind := PackedFloat32Array()       # 4 x k: x, z, |x|, |z| of the wind's push in his frame
@@ -64,6 +64,8 @@ var _normal := Callable()
 var _t := 0.0
 var _yaw := 0.0
 var _tex := {}
+var _weave: RefCounted
+var _rows := PackedVector4Array()
 
 
 func build(opts := {}) -> bool:
@@ -84,6 +86,7 @@ func build(opts := {}) -> bool:
 	_make_eyes(p, land)
 	_make_hair(p, skin, land)
 	_make_leather(p, skin, land)
+	_weave = Weave.new()
 	for n: String in p.head["cloth"]:
 		_make_cloth(p, n, land)
 	drive(0.0, Vector3.ZERO, rotation.y)
@@ -91,9 +94,15 @@ func build(opts := {}) -> bool:
 	return true
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE and _weave != null:
+		_weave.clear()
+
+
 func stand(height: Callable, normal: Callable) -> void:
 	_height = height
 	_normal = normal
+	motion.settle()
 
 
 func _ground_at(x: float, z: float) -> float:
@@ -266,22 +275,9 @@ func _make_leather(p: RefCounted, skin: Skin, land: bool) -> void:
 
 func _make_cloth(p: RefCounted, n: String, land: bool) -> void:
 	var h: Dictionary = p.head["cloth"][n]
-	var wide := int(h["wide"])
-	var rows := int(h["rows"])
-	var k := int(h["k"])
-	var raw: PackedByteArray = p.raw(n + ".shapes")
-	var size := wide * rows * 3 * 8
-	var ims: Array[Image] = []
-	for l in k + 1:
-		ims.append(Image.create_from_data(wide, rows * 3, false, Image.FORMAT_RGBAH, raw.slice(l * size, (l + 1) * size)))
-	var ta := Texture2DArray.new()
-	ta.create_from_images(ims)
 	var m := _material(CLOTH, land)
-	m.set_shader_parameter("shapes", ta)
-	m.set_shader_parameter("skins", ImageTexture.create_from_image(Image.create_from_data(wide, rows * 3, false, Image.FORMAT_RGBAF, p.raw(n + ".skin"))))
-	m.set_shader_parameter("count", k)
-	m.set_shader_parameter("wide", wide)
-	m.set_shader_parameter("high", rows)
+	m.set_shader_parameter("posed", _weave.add(p, n, h, STUFF[n]["kind"]))
+	m.set_shader_parameter("wide", Weave.WIDE)
 	for s: String in STUFF[n]:
 		m.set_shader_parameter(s, _texture(STUFF[n][s]) if s == "weave" else STUFF[n][s])
 	if n == "tunica":
@@ -289,43 +285,31 @@ func _make_cloth(p: RefCounted, n: String, land: bool) -> void:
 		m.set_shader_parameter("round_", _texture("round"))
 	var a := []
 	a.resize(Mesh.ARRAY_MAX)
-	var v: PackedVector3Array = p.vec3s(n + ".v")
-	a[Mesh.ARRAY_VERTEX] = v
+	a[Mesh.ARRAY_VERTEX] = p.vec3s(n + ".v")
 	var nn := PackedVector3Array()
-	nn.resize(v.size())
+	nn.resize(a[Mesh.ARRAY_VERTEX].size())
 	nn.fill(Vector3.UP)
 	a[Mesh.ARRAY_NORMAL] = nn
 	a[Mesh.ARRAY_TEX_UV] = p.vec2s(n + ".uv")
-	var pid: PackedInt32Array = p.ints(n + ".pid")
-	var id := PackedVector2Array()
-	for i in v.size():
-		id.append(Vector2(i, pid[i]))
-	a[Mesh.ARRAY_TEX_UV2] = id
-	var tr_: PackedFloat32Array = p.floats(n + ".trim")
-	var c0 := PackedFloat32Array()
-	var c1 := PackedFloat32Array()
-	for i in v.size():
-		c0.append_array([tr_[i * 6], tr_[i * 6 + 1], tr_[i * 6 + 2], tr_[i * 6 + 3]])
-		c1.append_array([tr_[i * 6 + 4], tr_[i * 6 + 5]])
-	a[Mesh.ARRAY_CUSTOM0] = c0
-	a[Mesh.ARRAY_CUSTOM1] = c1
+	a[Mesh.ARRAY_TEX_UV2] = p.vec2s(n + ".uv2")
+	a[Mesh.ARRAY_CUSTOM0] = p.floats(n + ".c0")
+	a[Mesh.ARRAY_CUSTOM1] = p.floats(n + ".c1")
 	a[Mesh.ARRAY_INDEX] = p.ints(n + ".i")
-	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], {}, (Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT) | (Mesh.ARRAY_CUSTOM_RG_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT))
+	var mesh := ArrayMesh.new()            # farther off, the woven points alone
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], {0.004: p.ints(n + ".i0")}, (Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT) | (Mesh.ARRAY_CUSTOM_RG_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT))
 	_put(n, mesh, m, null)
 	var g := Garment.new()
 	g.name = n
-	g.k = k
-	g.mat = m
+	g.k = int(h["k"])
 	for c: String in motion.clips:
 		g.tables[c] = p.floats("%s.a.%s" % [n, c])
 		g.frames[c] = int(p.shape("%s.a.%s" % [n, c])[0])
 	g.wind = p.floats(n + ".wind")
 	g.lo = p.floats(n + ".lo")
 	g.hi = p.floats(n + ".hi")
-	g.off.resize(k)
-	g.vel.resize(k)
-	g.amt.resize(k)
+	g.off.resize(g.k)
+	g.vel.resize(g.k)
+	g.amt.resize(g.k)
 	g.swing = SWING[n]
 	garments.append(g)
 
@@ -353,8 +337,7 @@ func _apply() -> void:
 		rows[i * 3] = Vector4(m.basis.x.x, m.basis.y.x, m.basis.z.x, m.origin.x)
 		rows[i * 3 + 1] = Vector4(m.basis.x.y, m.basis.y.y, m.basis.z.y, m.origin.y)
 		rows[i * 3 + 2] = Vector4(m.basis.x.z, m.basis.y.z, m.basis.z.z, m.origin.z)
-	for g in garments:
-		g.mat.set_shader_parameter("rows", rows)
+	_rows = rows
 	var hm: Transform3D = motion.g[Motion.HEAD] * motion.rest_i[Motion.HEAD]
 	_skin.set_shader_parameter("head_rows", rows.slice(Motion.HEAD * 3, Motion.HEAD * 3 + 3))
 	_skin.set_shader_parameter("lid", Vector4(motion.blink, motion.blink, motion.gaze.y, 0.0))
@@ -373,6 +356,7 @@ func _cloth(dt: float, velocity: Vector3) -> void:
 	push -= Vector3(motion.accel.x, 0.0, motion.accel.z) * 0.55
 	push = push.limit_length(70.0)
 	var f := [push.x, push.z, absf(push.x), absf(push.z)]
+	var amounts: Array[PackedFloat32Array] = []
 	for g in garments:
 		var hz: float = g.swing[0]
 		var z: float = g.swing[1]
@@ -403,4 +387,5 @@ func _cloth(dt: float, velocity: Vector3) -> void:
 				var room := (g.hi[k] - g.lo[k]) * 0.2
 				a = clampf(a + o, g.lo[k] - room, g.hi[k] + room)
 			g.amt[k] = a
-		g.mat.set_shader_parameter("amt", g.amt)
+		amounts.append(g.amt)
+	_weave.run(_rows, amounts)

@@ -66,6 +66,16 @@ def blood(P, N):
     return np.clip(red, 0, 1), np.clip(pale, 0, 1)
 
 
+def bend(P, T):
+    """one over the radius a surface is rounded at, 1/m, over a few millimetres: what decides how far round its edge the light bleeds"""
+    import scipy.sparse as sp
+    N = H.tri_normals(P, T); e = np.unique(np.sort(np.concatenate([T[:, [0, 1]], T[:, [1, 2]], T[:, [2, 0]]]), 1), axis=0); a, b = e.T; d = P[b] - P[a]; k = ((N[b] - N[a]) * d).sum(1) / np.maximum((d * d).sum(1), 1e-10)
+    n = len(P); A = sp.coo_matrix((np.ones(2 * len(e)), (np.r_[a, b], np.r_[b, a])), shape=(n, n)).tocsr(); deg = np.maximum(1, np.asarray(A.sum(1)).ravel()); c = np.bincount(np.r_[a, b], np.r_[k, k], n) / deg
+    for _ in range(3):
+        c = .5 * c + .5 * (A @ c) / deg
+    return np.clip(c, 0, 200)
+
+
 def main(body, anims, gaits, kit, hair, bake, out, tex):
     st = St.Stage(body, anims); b = st.b; O = Pack(); G = np.load(gaits); K = np.load(kit); R = np.load(hair); Z = np.load(bake); head = O.head
     # ---- the bones that matter: the twenty-two that move him, and his fingers
@@ -111,7 +121,7 @@ def main(body, anims, gaits, kit, hair, bake, out, tex):
             prim[s:s + n] = i; kind[s:s + n] = {'Human.lips': 1., 'Human.fingernails': 2.}.get(p[0], 0.)
     F = b.T[(b.T < nb).all(1)]; F = F[vis[F].any(1) & ~np.isin(prim[F[:, 0]], [1, 4])]
     sc = Hr.scalp(P[:nb], np.zeros(nb)); bd = Hr.beard(P[:nb], np.zeros(nb)); uv = b.UV[:nb]; lobe = np.exp(-(((q - [.086, 1.654, .045]) / [.012, .034, .024]) ** 2).sum(1)); nose = np.exp(-(((q - [.011, 1.630, .160]) / [.008, .012, .014]) ** 2).sum(1))
-    F, A = compact(F, P[:nb], N_all, uv, np.stack([ao, sc, bd, np.clip(lobe + .8 * nose, 0, 1)], 1), np.stack([red, pale, kind, np.zeros(nb)], 1), b.J[:nb], b.W[:nb]); V, N, uv, C, C1, J, W = A
+    F, A = compact(F, P[:nb], N_all, uv, np.stack([ao, sc, bd, np.clip(lobe + .8 * nose, 0, 1)], 1), np.stack([red, pale, kind, bend(st.P, st.T)[st.inv]], 1), b.J[:nb], b.W[:nb]); V, N, uv, C, C1, J, W = A
     fine = np.isin(np.array(b.joints)[J[np.arange(len(V)), W.argmax(1)]], ['Head', 'Neck']) | (V[:, 1] < 1.2); J, W = bones(J, W)
     V, N, F, (uv, C, C1), J, W = finer(V.astype('f8'), N, F, [uv, C, C1], J, W); O.mesh('skin', V, F, N, J, W, uv=uv, c0=C, c1=C1); print('skin', len(V), len(F))
     im = Hr_lin(np.asarray(Image.open(os.path.join(tex, 'face.webp')).convert('RGB'), 'f8') / 255); o = (((V[:, 1] > 1.695) & (V[:, 2] > .085) & (C[:, 1] < .1)) | ((np.abs(np.abs(V[:, 0]) - .045) < .012) & (np.abs(V[:, 1] - 1.625) < .012) & (V[:, 2] > .06) & (C[:, 2] < .1))) & (uv[:, 0] > .70) & (uv[:, 0] < .90) & (uv[:, 1] > .40) & (uv[:, 1] < .64); q = (np.clip(uv[o], 0, .9999) * [im.shape[1], im.shape[0]]).astype(int); head['face_ref'] = np.median(im[q[:, 1], q[:, 0]], 0).round(4).tolist(); print('open face on the map', head['face_ref'])
@@ -147,26 +157,25 @@ def main(body, anims, gaits, kit, hair, bake, out, tex):
     V, F, a, J, W = [np.concatenate([q[i] for q in parts]) for i in range(5)]; J, W = bones(J, W); O.mesh('belt', V, F, H.tri_normals(V, F), J, W, c0=np.c_[a[:, 0], np.full(len(V), .5), np.zeros(len(V)), np.full(len(V), .9)]); print('belt', len(V), len(F))
     # ---- clothes
     import dress as D
-    head['cloth'] = {}; wide = 128; cut = {w.name: w.g for w in D.izani(st)}
+    head['cloth'] = {}; cut = {w.name: w.g for w in D.izani(st)}
     for name in ('braccae', 'tunica', 'focale', 'lacinia'):
-        mean = Z[name + '_mean']; nv = len(mean); B, G_, C, L = Z[name + '_B'], Z[name + '_G'], Z[name + '_C'], Z[name + '_L']; k = len(B); rows = -(-nv // wide); tex = np.zeros((k + 1, rows * 3, wide, 4), 'f4')
-
-        def lay(l, block, a):
-            t = np.zeros((rows * wide, 4), 'f4'); t[:nv, :a.shape[1]] = a; tex[l, block * rows:(block + 1) * rows] = t.reshape(rows, wide, 4)
-        for l in range(k + 1):
-            lay(l, 0, np.c_[mean if l == 0 else B[l - 1], L[l]]); lay(l, 1, np.c_[G_[l, :, :3], C[l, :, 0]]); lay(l, 2, np.c_[G_[l, :, 3:], C[l, :, 1]])
-        O.put(name + '.shapes', tex.astype('f2')); sk = np.zeros((rows * 3, wide, 4), 'f4'); JJ, WW = to22[Z[name + '_J']], Z[name + '_W']
-        for q, a in enumerate((JJ[:, :4], np.c_[JJ[:, 4:6], WW[:, :2]], WW[:, 2:6])):
-            t = np.zeros((rows * wide, 4), 'f4'); t[:nv] = a; sk[q * rows:(q + 1) * rows] = t.reshape(rows, wide, 4)
-        O.put(name + '.skin', sk); F = Z[name + '_F']; v = Z[name + '_v']
+        mean = Z[name + '_mean']; nv = len(mean); B, G_, C, L = Z[name + '_B'], Z[name + '_G'], Z[name + '_C'], Z[name + '_L']; k = len(B)
+        lay = lambda l: np.stack([np.c_[mean if l == 0 else B[l - 1], L[l]], np.c_[G_[l, :, :3], C[l, :, 0]], np.c_[G_[l, :, 3:], C[l, :, 1]]], 1)      # a point's place and openness; its tangents, each with half the squeeze
+        O.put(name + '.mean', lay(0).astype('f4')); O.put(name + '.shapes', np.stack([lay(l + 1) for l in range(k)], 1).astype('f2'))
+        JJ, WW = to22[Z[name + '_J']], Z[name + '_W']; O.put(name + '.skin', np.c_[JJ, WW].reshape(nv, 3, 4).astype('f4'))
+        F = Z[name + '_F']; v = Z[name + '_v']
         if name == 'braccae':                                              # inside the boot, and well up under the tunic, there is nothing to see
             F = F[(v[F][:, :, 1] > .298).all(1) & (v[F][:, :, 1] < .90).any(1)]
-        O.put(name + '.i', F[:, [0, 2, 1]].astype('i4')); O.put(name + '.v', mean.astype('f4')); O.put(name + '.uv', Z[name + '_uv'].astype('f4')); O.put(name + '.pid', Z[name + '_pid'].astype('i4')); O.put(name + '.trim', trims(cut[name], name).astype('f4'))
+        # a point in the middle of every edge (cloth_pose.gdshaderinc places it), and the triangles split by them
+        e = np.sort(np.concatenate([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]]), 1); e, q = np.unique(e, axis=0, return_inverse=True); q = q.reshape(3, -1) + nv; half = lambda a: np.concatenate([a, (a[e[:, 0]] + a[e[:, 1]]) / 2]).astype('f4')
+        F2 = np.vstack([np.stack([F[:, 0], q[0], q[2]], 1), np.stack([q[0], F[:, 1], q[1]], 1), np.stack([q[2], q[1], F[:, 2]], 1), q.T]); tr = trims(cut[name], name); pid = Z[name + '_pid'].astype('f4'); zero = np.zeros(nv, 'f4')
+        O.put(name + '.edges', e.astype('i4')); O.put(name + '.i', F2[:, [0, 2, 1]].astype('i4')); O.put(name + '.i0', F[:, [0, 2, 1]].astype('i4'))
+        O.put(name + '.v', half(mean)); O.put(name + '.uv', half(Z[name + '_uv'])); O.put(name + '.uv2', half(np.c_[zero, pid])); O.put(name + '.c0', half(tr[:, :4])); O.put(name + '.c1', half(tr[:, 4:6]))
         for a in ('wind', 'lo', 'hi'):
             O.put('%s.%s' % (name, a), Z['%s_%s' % (name, a)])
         for g in ('idle', 'stroll', 'walk', 'brisk', 'jog', 'run'):
             O.put('%s.a.%s' % (name, g), Z['%s_a_%s' % (name, g)])
-        head['cloth'][name] = {'n': nv, 'f': len(F), 'k': k, 'rows': rows, 'wide': wide}; print(name, nv, len(F), k)
+        head['cloth'][name] = {'n': nv, 'm': len(e), 'f': len(F2), 'k': k}; print(name, nv, '+', len(e), 'points', len(F2), 'triangles', k, 'shapes')
     print('%.1f MB' % (O.write(out) / 1e6))
 
 

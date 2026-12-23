@@ -133,7 +133,8 @@ def main(body, anims, gaits, sims, kit, out):
     for li, (p, f) in enumerate(look):
         m = skin(p, f); V = [st.verts(m)]; F = [Tb]; n = len(V[0]); pos = {}
         for w in W:
-            x = worn(p, w.name, f); V.append(x); F.append(w.g.T + n); pos[w.name] = (x, H.tri_normals(x, w.g.T)); n += len(x)
+            x = worn(p, w.name, f); V.append(x); F.append((w.g.T if w.name != 'braccae' else w.g.T[(w.c.uvn[w.g.T][:, :, 1] > .298).all(1)]) + n);      # what is tucked in the boot shades nothing: the game does not draw it
+            pos[w.name] = (x, H.tri_normals(x, w.g.T)); n += len(x)
         ks = []
         for v, t, j, ww in solids:
             a = St.Stage.blend(m, j, ww); x = np.einsum('ikl,il->ik', a[:, :, :3], v) + a[:, :, 3]; V.append(x); F.append(t + n); ks.append((x, H.tri_normals(x, t))); n += len(x)

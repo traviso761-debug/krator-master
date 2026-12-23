@@ -193,20 +193,21 @@ def izani(st, h=1.):
         c = S.Cloth(g.X, g.T, g.UVc, **k); w = Worn(name, g, c, W[under] if W else None, hide)
         c.uvn = np.zeros((g.n, 2)); c.uvn[g.of] = g.UV; w.cls = np.full(g.n, TRUNK, 'i8'); c.allow[:] = TRUNK | LEGS; W.append(w)
         return w
-    w = wear('braccae', Pt.braccae(h=.0130 * h), None, density=.26, bend=1.8e-5, thick=.004, self_thick=.0085 * h, friction=.2)
+    w = wear('braccae', Pt.braccae(h=.0130 * h), None, density=.26, bend=5e-6, thick=.004, self_thick=.0085 * h, friction=.2)
     w.c.mid = .6
     side = np.zeros(w.g.n, 'i8')                                             # each leg of them on its own leg; the seam between on both
     np.bitwise_or.at(side, w.g.of, np.where(w.g.pid < 2, LEG_L, LEG_R))
     v = w.c.uvn[:, 1]; w.c.allow[:] = TRUNK | side; w.c.allow[v > .62] &= ~(CALF_L | CALF_R); w.c.allow[v < .43] &= ~(THIGH_L | THIGH_R | TRUNK); low = v < .80; w.cls[low] = np.where(side[low] & LEG_L, LEG_L, LEG_R)
-    g = Pt.tunica(h=.0118 * h); uv = g.UVc.mean(1)
-    dens = np.full(len(g.T), .23); bend = np.full(len(g.T), 1.1e-5)
-    band = (uv[:, 1] < .580) | (np.abs(uv[:, 0]) > .795)                    # hem and cuffs are turned twice: heavier, stiffer
-    dens[band] = .46; bend[band] = 8e-5
+    g = Pt.tunica(h=.0118 * h); uv = g.UVc.mean(1); end = np.abs(g.UV[:, 0]).max()
+    dens = np.full(len(g.T), .23); bend = np.full(len(g.T), 3.9e-6)
+    band = (uv[:, 1] < .580) | (np.abs(uv[:, 0]) > end - .030)                    # hem and cuffs are turned twice: heavier, stiffer
+    dens[band] = .46; bend[band] = 4e-5; bend[np.abs(uv[:, 0]) > end - .030] = 9e-5
     w = wear('tunica', g, on('Hips', 'LeftUpLeg', 'RightUpLeg', 'LeftLeg', 'RightLeg') & (y < 1.03) & (y > .30),
              density=dens, bend=bend, thick=.0045, self_thick=.0078 * h, friction=.42)
     u, v = np.abs(w.c.uvn[:, 0]), w.c.uvn[:, 1]
-    w.c.allow[(u > .09) & (v > 1.15)] = TRUNK | UARM; w.c.allow[u > .36] = UARM; w.c.allow[u > .405] = ARM; w.c.allow[u > .545] = FARM; w.c.allow[u > .75] = FARM | HAND
-    w.cls[u > .36] = ARM; w.c.may[:] = (u > .42) | (v < 1.05)                # a pinched sleeve or skirt may let go of the skin; never the shoulders, which carry it
+    w.c.allow[(u > .09) & (v > 1.15)] = TRUNK | UARM; out = np.where(v > 1.2, u, 0.)          # along the sleeve; the skirt is as wide, but hangs on the legs
+    w.c.allow[out > .36] = UARM; w.c.allow[out > .405] = ARM; w.c.allow[out > .545] = FARM; w.c.allow[out > .75] = FARM | HAND
+    w.cls[out > .36] = ARM; w.c.may[:] = (out > .42) | (v < 1.05)                # a pinched sleeve or skirt may let go of the skin; never the shoulders, which carry it
     trunk = on('Hips', 'Spine', 'Spine1', 'Spine2', 'LeftShoulder', 'RightShoulder', 'LeftArm', 'RightArm', 'LeftForeArm', 'RightForeArm') & (y < 1.47)
     w = wear('focale', Pt.focale(h=.0112 * h), trunk, density=.17, bend=9e-6, thick=.005, self_thick=.0085 * h, friction=.45)
 
@@ -242,13 +243,13 @@ def cinch_trousers(c):
     v = c.uvn[:, 1]
     m = v < .300                                                            # tucked into the boot and tied there
     c.hold[m] = .3; c.gap[m] = np.where(v[m] > .245, .010, .007)
-    c.thick[:] = np.maximum(c.thick, .021 * Pt.ss(.302, .318, v) * (1 - Pt.ss(.44, .53, v)))    # and hung over its rim, which is not simulated
+    c.thick[:] = np.maximum(c.thick, .016 * Pt.ss(.302, .318, v) * (1 - Pt.ss(.44, .53, v)))    # and hung over its rim, which is not simulated
     return w
 
 
 def cinch_tunica(c):
     belt(c, 1.075, .017, .008, .35); w = np.flatnonzero(c.hold > 0)
-    m = np.abs(c.uvn[:, 0]) > .802                                          # tied at the wrist
+    m = np.abs(c.uvn[:, 0]) > np.abs(c.uvn[:, 0]).max() - .023              # tied at the wrist
     c.hold[m] = .22; c.gap[m] = .010
     return w
 

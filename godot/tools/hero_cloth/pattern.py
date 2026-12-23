@@ -153,17 +153,18 @@ def mirror(c):
     return q
 
 
-def tunica(h=.0115, chest=.286, waist=.296, hem=.42, hem_y=.55, cuff=.068, slit=.76, neck_f=.075, neck_b=.022, blouse=.055, arm=.825, wrist=.736):
+def tunica(h=.0115, chest=.330, waist=.345, hem=.455, hem_y=.55, cuff=.068, slit=.76, neck_f=.075, neck_b=.022, blouse=.070, arm=.825, wrist=.736, loose=.014):
     """The T-cut tunica (dalmatic cut): one front, one back, seams along the shoulder and arm, the under-arm and the side. The under-arm
     is cut close below the armpit: any lower, and with his arms down the spare cloth hangs there as a flap. The sleeve is cut longer
-    than the arm to the `wrist`: an elbow bent for running takes 9 cm more cloth than a straight one."""
+    than the arm to the `wrist`: an elbow bent for running takes 9 cm more cloth than a straight one. A hand and a half of spare width
+    at the waist (1.38 m round, on a belt of .95) is what the belt gathers into folds: cut closer, it hangs like a tube of felt."""
     ns = (.092, 1.522)
     out = {}
     for side, dn in (('F', neck_f), ('B', neck_b)):
         yc = 1.415
-        top = curve([ns, (.205, 1.489), (.40, 1.485), (arm, yc + cuff)])
+        top = curve([ns, (.205, 1.489), (.40, 1.485), (.70, yc + max(cuff, .066)), (arm - .055, yc + cuff + .001), (arm, yc + cuff)])
         cf = curve([(arm, yc + cuff), (arm, yc - cuff)])
-        under = curve([(arm, yc - cuff), (.58, 1.331), (.43, 1.317), (.345, 1.296), (chest, 1.232)])
+        under = curve([(arm, yc - cuff), (arm - .055, yc - cuff - .001), (.70, yc - max(cuff, .070)), (.58, 1.331 - loose), (.43, 1.317 - loose), (chest + .059, 1.296 - loose * .5), (chest, 1.232)])
         up = curve([(chest, 1.232), (waist + .002, 1.06), (waist + .02, .93), (waist + .052, slit)])
         lo = curve([(waist + .052, slit), (waist + .10, .70), (hem, hem_y)])
         hm = curve([(hem, hem_y), (hem * .55, hem_y - .016), (0, hem_y - .02)])
@@ -190,7 +191,7 @@ def tunica(h=.0115, chest=.286, waist=.296, hem=.42, hem_y=.55, cuff=.068, slit=
     return Garment(out, seams, h, place, flip=('B',))
 
 
-def braccae(h=.0125, legx=None, waist_y=1.056, crotch=.815, bottom=.17, ease=1.0, blouse=.060):
+def braccae(h=.0125, legx=None, waist_y=1.056, crotch=.815, bottom=.17, ease=.95, blouse=.085):
     """Trousers in four panels with a deep curved rise, cut full in the thigh and `blouse` longer than the leg: the slack hangs
     over the boot and is what a bent knee takes up."""
     out = {}
