@@ -34,7 +34,7 @@ static func materials(mats: Object) -> void:
 	mats.call("add", "tiles", {"lib": "tile.hex.ceramic", "tile": 1.6, "tint": "8fa89b", "macro_k": 0.15, "rough_mul": 0.5, "sat": 0.3, "gi": Color(0.24, 0.32, 0.28)})
 	mats.call("add", "wall.c", {"lib": "cyber.ceramic.surgical", "tile": 2.0, "tint": "6a8378", "rough_mul": 0.62, "macro_k": 0.22, "sat": 0.6, "gi": Color(0.12, 0.17, 0.145)})
 	# the sheet hangs along the lamp's rays: a cloth that shadowed itself there would be drawn all over with the contour lines of its own depth
-	mats.call("add", "musl.s", (mats.call("spec", "musl") as Dictionary).merged({"cast": false, "both": true}, true))
+	mats.call("add", "musl.s", (mats.call("spec", "musl") as Dictionary).merged({"cast": false, "both": true, "nscale": 0.07}, true))      # (nor may its threads stand up: along the rays each is either lit or not)
 	mats.call("add", "porc", {"lib": "ceramic.mask.porcelain", "tile": 1.0, "rough_mul": 0.7, "tint": "b4b1ab", "nscale": 0.15})
 	mats.call("add", "skin", {"lib": "plaster", "tile": 0.7, "tint": "c4946f", "gain": 1.55, "sat": 0.0, "calm": 0.94, "nscale": 0.03, "rough_mul": 0.62, "spec": 0.35, "macro_k": 0.03, "gi": Color(0.5, 0.3, 0.17)})
 	mats.call("add", "g.pale", {"s": "sn_glow", "lib": "glass.frosted", "glow": Vector3(0.80, 0.92, 0.90), "energy": 0.16, "tile": 1.0, "rim": 0.9, "lit": 1.0})
@@ -163,9 +163,24 @@ static func build(z: Node3D) -> void:
 	_light(z)
 
 
+## half of the lock's door
+static func _leaf(q: Kit, s: float) -> void:
+	q.bx("anc", minf(s * 0.004, s * 1.496), 0.0, -0.08, maxf(s * 0.004, s * 1.496), 3.4, 0.08, 0.04)
+	q.bx("obs", minf(s * 0.5, s * 1.1), 1.3, -0.085, maxf(s * 0.5, s * 1.1), 2.2, 0.085, 0.03)
+	q.bx("g.cyan", minf(s * 0.05, s * 0.09), 0.3, -0.084, maxf(s * 0.05, s * 0.09), 3.1, 0.084, 0.0)
+
+
+## what stands in this room's doorway on the Well while the room itself is not drawn (sanctum.gd, _show_neighbours): its door, shut
+static func blind(k: Kit) -> void:
+	k.push(Transform3D(Basis.IDENTITY, Vector3(0, 0, 0.25)))
+	for s: float in [-1.0, 1.0]:
+		_leaf(k, s)
+	k.pop()
+
+
 static func _lock(k: Kit, z: Node3D) -> void:
 	var end := C.z + AP + 0.8      # the back of the theatre's wall: one wall between the two rooms, and the second door runs in its thickness
-	k.flat("f.cer", Plan.rect(-2.5, C.z + (R + 0.6) * 0.8660254, 2.5, 0.5), 0.0)      # (to the edge of the theatre's own)
+	k.flat("f.cer", Plan.rect(-2.5, C.z + (R + 0.6) * 0.8660254, 2.5, 0.0), 0.0)      # (from the edge of the theatre's own to the edge of the walkway's)
 	k.sol_box(-3, -0.5, -7.6, 3, 0.0, 0.6)
 	for s: float in [-1.0, 1.0]:
 		k.wall("cer", Vector2(s * 2.5, end), Vector2(s * 2.5, 0.0), 0.5, 0.0, 4.0, [], {"at": Vector2(0, -3), "solid": true})
@@ -181,17 +196,13 @@ static func _lock(k: Kit, z: Node3D) -> void:
 		var zz := -0.8 - 1.18 * j
 		k.bx("anc", -2.3, 3.62, zz - 0.16, 2.3, 4.0, zz + 0.16, 0.05, "t")
 	k.flat("cer", Plan.rect(-2.5, end, 2.5, 0.0), 4.0, false)
-	k.wall("cer", Vector2(-2.5, 0.0), Vector2(2.5, 0.0), 0.5, 0.0, 4.0, [{"s": 2.5, "w": 3.0, "h": 3.4}], {"at": Vector2(0, -3), "sillkey": "ancd", "revkey": "anc"})
+	k.wall("cer", Vector2(-2.5, 0.0), Vector2(2.5, 0.0), 0.5, 0.0, 4.0, [{"s": 2.5, "w": 3.0, "h": 3.4, "deep": 0.25}], {"at": Vector2(0, -3), "sillkey": "ancd", "revkey": "anc"})      # (the other half of its thickness is the Well's)
 	# two doors, never both open: the first shuts behind you before the second gives
 	var st := {"t": 0.0, "inn": 0.0}
-	var leafs := func(q: Kit, s: float) -> void:
-		q.bx("anc", minf(s * 0.004, s * 1.496), 0.0, -0.08, maxf(s * 0.004, s * 1.496), 3.4, 0.08, 0.04)
-		q.bx("obs", minf(s * 0.5, s * 1.1), 1.3, -0.085, maxf(s * 0.5, s * 1.1), 2.2, 0.085, 0.03)
-		q.bx("g.cyan", minf(s * 0.05, s * 0.09), 0.3, -0.084, maxf(s * 0.05, s * 0.09), 3.1, 0.084, 0.0)
 	var d1: Dictionary = {}
 	var d2: Dictionary = {}
-	d1 = z.call("door", "LockOut", k.at(Vector3(0, 0, 0.25)), 3.0, 3.4, func(q: Kit) -> void: leafs.call(q, -1.0), func(q: Kit) -> void: leafs.call(q, 1.0), {"near": 3.4, "speed": 1.4, "when": func() -> bool: return float(d2.get("open", 0.0)) <= 0.0})
-	d2 = z.call("door", "LockIn", k.at(Vector3(0, 0, end - 0.42)), 3.0, 3.4, func(q: Kit) -> void: leafs.call(q, -1.0), func(q: Kit) -> void: leafs.call(q, 1.0), {"near": 7.0, "speed": 1.2, "when": func() -> bool: return float(d1.get("open", 0.0)) <= 0.0 and float(st["inn"]) > 1.6})
+	d1 = z.call("door", "LockOut", k.at(Vector3(0, 0, 0.25)), 3.0, 3.4, func(q: Kit) -> void: _leaf(q, -1.0), func(q: Kit) -> void: _leaf(q, 1.0), {"near": 3.4, "speed": 1.4, "when": func() -> bool: return float(d2.get("open", 0.0)) <= 0.0})
+	d2 = z.call("door", "LockIn", k.at(Vector3(0, 0, end - 0.42)), 3.0, 3.4, func(q: Kit) -> void: _leaf(q, -1.0), func(q: Kit) -> void: _leaf(q, 1.0), {"near": 7.0, "speed": 1.2, "when": func() -> bool: return float(d1.get("open", 0.0)) <= 0.0 and float(st["inn"]) > 1.6})
 	var mist := GPUParticles3D.new()
 	mist.name = "Mist"
 	mist.amount = 90
@@ -432,39 +443,48 @@ static func _table(k: Kit, z: Node3D) -> void:
 	for s: float in [-1.0, 1.0]:      # a rest for each arm
 		k.bx("obs", minf(s * 0.38, s * 0.54), 0.80, -0.40, maxf(s * 0.38, s * 0.54), 0.855, 0.24, 0.02)
 	k.sol_box(-0.5, 0.0, -1.1, 0.5, 1.0, 1.1)
-	# the sheet, over a body, from the lowest rib to past the feet: a heightfield. As far as his belly it is a piece by itself, with the
-	# breast it lies on: that much of him goes up and down, thirteen times a minute
+	# the sheet, over a body, from the lowest rib to past the feet. Beside his arms it is tucked in between the pad and their rests; from the hip on
+	# it goes over the slab's edges, on both sides and at the foot, and hangs in folds that stand away from the stone. `skirt`: how far out and how
+	# far down the cloth is, e along it past the pad's edge. As far as his belly it is a piece by itself, with the breast it lies on: that much
+	# of him goes up and down, thirteen times a minute
+	var skirt := func(e: float) -> Vector2:
+		var a := clampf(e / 0.10, 0.0, 1.0)
+		var h := maxf(e - 0.10, 0.0)
+		return Vector2(0.073 * a + 0.16 * h, 0.072 * a + 0.985 * h)
 	var bk := Kit.new()
 	bk.push(Transform3D(Basis.IDENTITY, Vector3(0, -0.84, 0)))
 	var rows: Array = []
-	for j in 24:
-		var v := -0.27 + 1.27 * j / 23.0
+	for j in 36:
+		var v := -0.27 + 1.29 * minf(j, 29.0) / 29.0
+		var ev: float = [0.0, 0.05, 0.10, 0.17, 0.24, 0.30, 0.36][maxi(j - 29, 0)]
+		var most := 0.345 + lerpf(0.045, 0.36, smoothstep(0.25, 0.40, v))
 		var row := PackedVector3Array()
-		for i in 25:
-			var u := -0.46 + 0.92 * i / 24.0
+		for i in 37:
+			var u := most * (i / 18.0 - 1.0)
 			var body := 0.0
 			var tz := (v + 0.62) / 1.62
 			var trunk := 0.215 * exp(-pow(u / 0.19, 4.0)) * smoothstep(1.02, 0.5, tz)
 			var legs := 0.135 * (exp(-pow((u - 0.095) / 0.075, 2.0)) + exp(-pow((u + 0.095) / 0.075, 2.0))) * smoothstep(0.38, 0.55, tz) * smoothstep(1.0, 0.93, tz)
 			var feet := 0.20 * (exp(-pow((u - 0.10) / 0.055, 2.0)) + exp(-pow((u + 0.10) / 0.055, 2.0))) * exp(-pow((tz - 0.90) / 0.035, 2.0))
 			body = maxf(trunk, maxf(legs, feet))
-			var edge := maxf(0.0, absf(u) - 0.33)
-			var y := 0.85 + body - edge * 3.0 + 0.008 * sin(u * 31.0 + v * 17.0) * (1.0 if body < 0.05 else 0.3)
+			var eu := maxf(0.0, absf(u) - 0.345)
+			var su: Vector2 = skirt.call(eu)
+			var sv: Vector2 = skirt.call(ev)
+			var y := 0.852 + body - maxf(su.y, sv.y) + 0.006 * sin(u * 31.0 + v * 17.0) * (1.0 if body < 0.05 else 0.3) * smoothstep(0.05, 0.0, maxf(eu, ev))
 			if j == 0:        # (the hem, turned under)
 				y -= 0.022
-			if tz > 0.985:
-				y -= 0.2
-			var fold := edge / 0.13 * (0.016 * sin(v * 21.0 + 1.3 * signf(u)) + 0.009 * sin(v * 37.0 + 2.0))      # (where it hangs, it hangs in folds)
-			row.append(Vector3(clampf(u, -0.37, 0.37) + signf(u) * (edge * 0.12 + maxf(fold, -0.010)), y, v + (0.012 if j == 0 else 0.0)))
+			var fu := smoothstep(0.08, 0.32, eu) * (0.013 + 0.013 * sin(v * 21.0 + 1.3 * signf(u)) + 0.007 * sin(v * 37.0 + 2.0))
+			var fv := smoothstep(0.08, 0.32, ev) * (0.013 + 0.013 * sin(u * 19.0 + 0.7) + 0.007 * sin(u * 34.0 + 1.0))
+			row.append(Vector3(clampf(u, -0.345, 0.345) + signf(u) * (su.x + fu), y, v + sv.x + fv + (0.012 if j == 0 else 0.0)))
 		rows.append(row)
-	k.sheet("musl.s", rows.slice(9), false, -1.0)
+	k.sheet("musl.s", rows.slice(11), false, -1.0, false, true)
 	var over: Array = []
-	for j in 11:
+	for j in 13:
 		var row := PackedVector3Array()
 		for v: Vector3 in (rows[j] as PackedVector3Array):
 			row.append(v + Vector3(0, 0.002, 0))
 		over.append(row)
-	bk.sheet("musl.s", over, false, -1.0)
+	bk.sheet("musl.s", over, false, -1.0, false, true)
 	# neck, shoulders and breast: rings along him, [where, half as wide, half as thick, how high]
 	var skin: Array = []
 	for q: Array in [[-0.730, 0.050, 0.054, 0.945], [-0.690, 0.056, 0.058, 0.945], [-0.655, 0.090, 0.066, 0.942], [-0.622, 0.150, 0.080, 0.938], [-0.585, 0.192, 0.092, 0.935], [-0.530, 0.206, 0.102, 0.937], [-0.450, 0.194, 0.112, 0.943], [-0.370, 0.180, 0.114, 0.945], [-0.300, 0.172, 0.108, 0.944], [-0.230, 0.166, 0.100, 0.940]]:
@@ -600,6 +620,6 @@ static func _light(z: Node3D) -> void:
 			z.call("omni", t * Vector3(0, 3.5, -1.5), w, e, 5.0, {"att": 1.0, "fog": 0.2, "spec": 0.4})
 	for j in 3:
 		z.call("omni", Vector3(0, 3.1, -1.2 - 2.4 * j), w, 0.6, 5.0, {"att": 1.0, "fog": 0.5})
-	z.call("bounce", C + Vector3(0, H * 0.5, 2.0), Vector3(36.0, H + 3.0, 36.0), {"interior": true, "energy": 0.8, "prop": 0.6})
+	z.call("bounce", C + Vector3(0, H * 0.5, 2.15), Vector3(36.0, H + 3.0, 36.3), {"interior": true, "energy": 0.8, "prop": 0.6})
 	z.call("probe", C + Vector3(0, H * 0.5, 0), Vector3(31.0, H + 0.4, 27.0), {"off": Vector3(0, -3.4, 4.0)})
-	z.call("probe", Vector3(0, 2.0, -3.5), Vector3(5.2, 4.2, 7.4), {})
+	z.call("probe", Vector3(0, 2.0, -3.3), Vector3(5.2, 4.2, 7.8), {"off": Vector3(0, 0, -0.2)})      # (with the door's own depth: outside it a leaf and a threshold mirror the sky)

@@ -72,6 +72,13 @@ What the second draft taught, beyond the single cures:
 - **Faces in one plane** were everywhere (3,000 m2 in the well alone) and in no still. A tool finds them (`tools/dump_tris.gd`, `tools/coplanar.py`).
 - **Holes** were in every zone but two, mostly floors missing in the thickness of a wall, and the two pale strips over the nave that
   everybody took for rooflights. Another tool finds those (`tools/find_holes.gd`, `tools/holes.py`).
+- **A check sees only where it has eyes, and only what is built.** Every room of the plan passed; the Well's four covered walks are no rooms, so nobody had
+  asked them. They held two walls in one place at three doors, a walk without a ceiling at its ends and a front that stopped in the open sky.
+- **A wall between two rooms has two faces, and someone has to draw the other one.** The kit draws the face towards the room. For the Gold House's
+  front that left a hole of 14 by 20 m in the side of the Well, seen from everywhere but the Forum, and no picture had been taken from there. What
+  was put into it (a front, and in it the House's window lit from inside) is now the one thing in the Well that shows a visitor the way up.
+- **What is switched off is still seen.** Only the rooms near one's own floor are drawn, or the Well would cost nine rooms. Each took its door with it,
+  and across the Well stood five pale doorways with the sky in them. Every such room now has a stand-in for exactly that (`blind` in its script).
 - **Backs** were the third kind and the best hidden. A solid wound inside out is not missing: one looks through its near side at the inside of its far one.
   The Throat's parapets had been like that from the first hour. The critic had seen their edge ("teeth"), the maker had treated the teeth. The same tool
   with `--backs` shows every face one sees from behind, and `tools/who.py` says whose it is: some forty things in fourteen zones, all of them "a little odd"
@@ -80,8 +87,16 @@ What the second draft taught, beyond the single cures:
   thing at a time and measures the same patch acquitted them one by one. Then a ray through the pixel (`tools/pixel.py`) said in a second what it was:
   the wall's own recesses, three steps of 14 cm, four pixels each from across the room. Two broad ones read as a moulding. **Ask what is there before
   asking what lights it.**
-- **A check has to be checked.** The hole finder had passed four rooms whose eye stood inside a solid and saw nothing but its inside. It now wants a
-  free sphere round the eye, steps aside, and says that it did.
+- **A check has to be checked.** The hole finder had passed three rooms whose eye stood inside a solid and saw nothing but its inside. It now wants a
+  free sphere round the eye, steps aside, and says that it did. The check for drawn-out scans had been called twice without the zones' names, looked
+  at none of them, printed nothing, and nothing was taken for "nothing found". It now takes them all, and says how many stuffs it looked at.
+  **A check that finds nothing must say how much it looked at.**
+- **The walk found what no flood could.** Every floor had been flooded with questions after each change, and was green. The whole way had not been walked
+  since the second draft began. Walked again, the visitor stood still at the Gate's portal for a minute and a half with nothing in the way: a capsule's
+  straight side is parallel to every jamb, and within a millimetre of one the engine calls the two stuck, whichever way one pushes. It had been so in
+  every draft, and is so in every world that uses the same walker; a way had simply never led along an edge that exactly. The visitor has a round foot
+  and a straight side now (`sn_walker.gd`), and `tests/walker_corner_test.gd` keeps the capsule as the case that must fail. **Walk it whole whenever a
+  wall has moved.**
 - **People were the least looked at.** Three rounds in the rooms did not show what one test room at one metre showed: a hole in every crown, a veil with
   ears, a sleeve that turned over in the elbow.
 - **The best new rooms answered no finding**: the workshop for the giant's hands, the servant's cell, the gardeners' tea room, the seed drawers. They came of

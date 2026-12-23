@@ -49,6 +49,8 @@ What was seen, why, and what cured it. Most cost an hour the first time.
 | A saw's edge of light down a wall | a lip of 2 cm over it, lit from straight above | no overhang: let the rail into the coping |
 | A pale wall across the room is ruled with fine grey lines, like a barcode | not light: its own recesses, three steps of 14 cm, 4 pixels each at 14 m | two broad steps (0.24). `tools/pixel.py` names what lies behind a pixel: ask it before switching lamps off |
 | White marble floors drown the square | it lies where the whole well's light falls | a darker honed stone there |
+| A hard line across floor and ceiling, a stride before a door | the bounced light (VoxelGI) of the room behind it: its box lights whatever stands inside, and knows no render layers | the box ends inside the wall |
+| A black polished floor under a roof is as blue as a lake; bronze posts look painted blue | in a zone that is open to the sky every surface outside a probe mirrors the sky, through any ceiling, whichever way it faces | probes for the whole of an open court or shaft, stacked, `interior` off (they show the walls across, and the sky only straight up); a smaller one for each covered walk, with an ambient of its own (`ambc`, `ambe` in `sn_zone.gd`) |
 
 ## Geometry
 
@@ -57,6 +59,8 @@ What was seen, why, and what cured it. Most cost an hour the first time.
 | Sun through a solid wall | walls are drawn on one side only | `cast_only` boxes behind them |
 | An arch cut off at the top | recessed orders widen outward past the wall's top | check head + orders x os < top |
 | Two rooms do not meet by 30 cm | each was measured from its own plan | compute the joint from both plans, in one function |
+| A door stands a hand's breadth in front of its wall, or its jamb is as thin as paper | the wall between two rooms was built twice, half a metre thick each, each into the other's room | it is one wall with two faces, its own thickness apart; each side's doorway brings its reveal to the middle (`"deep"` on the opening in `Kit.wall`) |
+| A book, a letter or a form that is blank when one bends over it | paper is a colour to its maker | a page is a shader (`sn_page.gdshader`): margins, lines, a hand, days; every copy its own by where it lies. It costs no texture and nobody can walk up to an empty one |
 | A bridge or lift lands in a railing | two scripts each knew where the landing was | one function, used by both ends |
 | Six windows of the roof hang over nothing | the roof's edge was guessed | print an outline in the room's own axes before placing anything on it |
 | A long view down a shaft ends on a floor that should not be there | each tier of the shell had its roof drawn as a lid, and the shaft goes through all of them | rings, not lids; look down every shaft once |
@@ -110,8 +114,11 @@ with a see-through point. Small pieces are faults, large ones are windows. It is
   `process_mode` is disabled leaves the physics, and the ray falls through.
 - The kit now warns of a filling that stands in front of an opening's last order.
 - Where two floors meet at different heights, even a finger apart, the lower one runs on under the upper, or the step wants a riser.
-- An eye placed by formula can stand inside a solid, and then the room passes unseen (four of the Sanctum's had). The tool wants 35 cm of free
+- An eye placed by formula can stand inside a solid, and then the room passes unseen (three of the Sanctum's had). The tool wants 35 cm of free
   air round the eye, steps aside up to 4 m and prints that it did; "NO ROOM for an eye" is a line to act on, not to scroll past.
+- **It looks only where it has eyes.** The Well's four covered walks are ways between rooms, not rooms, so no eye ever stood in them, and they had
+  most of what was still wrong in the building: a walk without a ceiling at both its ends, a front that ended in the open sky, a hair of daylight in
+  every corner. A zone names such places itself: `z.set_meta("look", [[name, eye], ...])`; `--rooms=<start of the name>` asks only those.
 
 ## Backs: the fault no picture shows
 
@@ -132,6 +139,7 @@ python3 godot/sanctum/tools/holes.py <dir> <sheet.png> --backs
   the two rooms that see it, the hollow in a statue's hood.
 - **Name the face, do not guess it.** `tools/who.py` shoots a ray through each magenta piece at the dumped triangles and prints the first three
   things it meets: part, material, front or back, and the place in the zone's own axes. A second a picture.
+- **Ask it with the neighbours built, too.** Alone, a room's wall is a wall; with the room behind it, it was one of two in the same place.
 - A back is drawn a hand farther off than it is, so that two walls standing back to back do not count. A line one point wide is the edge two
   faces share: the tool leaves it out.
 - Rules that prevent it: a lofted sheet's visible side is (along a row) x (row to row), so give it a sign and look at it once from both
@@ -177,6 +185,7 @@ zones must be dumped too; meshes that only cast shadows do not count; the hidden
 | Seen | Cause | Cure |
 |---|---|---|
 | The visitor stops at a sill | a capsule of 0.36 m climbs about 0.13 m, whatever `floor_snap` says | a ramp hull at every step higher than that |
+| The visitor stands still at a door jamb whichever way one pushes, and only a jump frees them | a capsule's straight side runs parallel to every upright edge; within a millimetre or two of one the engine's distance test gives up and calls the two stuck. No margin, snap or number of slides cures it | a round foot and a cylinder on it, the same outline and the same kerb climbed (`sn_walker.gd`): held in none of 3,150 tries at corners where the capsule was held in 245 (`tests/walker_corner_test.gd`) |
 | Falls through a floor that is there | a ray went down the seam between two hulls | ask three rays; let neighbouring hulls overlap |
 | Slides off a turning platform | it is an `AnimatableBody3D` with its own velocity | move the visitor by the platform's transform and set `platform_floor_layers = 0` while aboard |
 | Held between two people for ever | residents' bodies closed round the visitor | nobody whose body would overlap the visitor is solid, and one who is leaned on gives way |
@@ -204,6 +213,7 @@ zones must be dumped too; meshes that only cast shadows do not count; the hidden
 | Everything in the line works and the tea runs out elsewhere | a new priority starved another load | after a new priority, compare what every store held before and after |
 | At one metre a robe tears at the elbow, a veil has ears, a crown a hole | nobody had stood that near | a test room with every dress in every pose, looked at from one metre: `--try=<zone>=<script>` puts them on a real floor in real light |
 | Hands in someone's sleeves stick out behind the elbow | the sleeve's rings were each turned by themselves | carry one frame along the arm, wrist to shoulder |
+| A resident goes home through a blank wall | the wall had been moved and the curtained door had not: the wall is drawn by the room, the door by the residents' plan | whatever two layers both need (a wall's line, a floor's height) is one function in the plan, and both ask it. The coplanar check found this one: the curtain's frame lay in the plane of the wall's back |
 
 ## Cost
 
@@ -212,6 +222,7 @@ zones must be dumped too; meshes that only cast shadows do not count; the hidden
 | One small room draws six million triangles | a quilted door of half a million, drawn again for the shadow of every lamp | count triangles x copies x shadows before looking at anything else. Fewer sides on what is small, no shadow from what hangs flat on a wall |
 | Two gigabytes of stone | textures read from their files and kept as plain pixels | the game's cook (`krator/cook.gd`): BC7 for the card, made once, read back after. Do not cook at the door: a first visit takes the pixels and cooks behind the visitor's back |
 | The first cook takes minutes | the compressor is slow and uses every core | one thread, one map at a time, a rest after each, stopped on leaving |
+| A doorway across the court is a pale empty rectangle | the room behind it is not drawn from that far off, and it took its door leaves with it | each such room says what its doorway looks like from afar (`blind(k)` in its script: the door, shut), and that stands there exactly while the room is away. A finder that shows every room never sees this: shoot across the court from every level |
 
 ## Working
 
@@ -222,7 +233,9 @@ zones must be dumped too; meshes that only cast shadows do not count; the hidden
 | A batch fails at a script that had just been edited | the render was started before the edit was compiled | compile every changed script, the plan's too, before every render |
 | A long view of nothing | the camera was guessed | compute it from the plan |
 | Two renders at once and neither finishes | four cores, and each wants them all | the smaller one waits; compile checks and tests fit beside a render, a second render does not |
+| A render dies without a word (`Killed`) | memory: 1.5 GB for the engine and up to 1.7 GB for each large zone built (three of them: 6.5 GB); two such jobs and a small third one ran 16 GB out | two large zones a job when two jobs run, three when it runs alone; the batch by the zones its views see |
 | Half a batch shows one draft and half another | a file was edited while the engine was still loading | render the reviewed draft from a frozen copy; edit the other |
+| Every floor's flood is green and the walk is not | a flood asks questions with a shape; it does not move a body | both, and the walk whole whenever a wall has moved. A step that is held up says what it touches; if that is nothing, where it wants to go and what it stands in |
 | The parts of a walk pass and the whole does not | after ten minutes the residents are elsewhere | run it whole once, last |
 | A shot shows a moving thing in the wrong place | staged by elapsed time | give each moving thing a function that sets its state, and call that |
 | A whole furniture collection fails to load | one Git LFS pointer among its shards | check each file's size before naming a key from it |

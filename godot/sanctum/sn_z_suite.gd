@@ -782,7 +782,8 @@ static func _library(c: Dictionary) -> void:
 	_model(c, Vector3(0, 0.79, -0.35), 1.0 / 640.0)
 	k.put(Parts.desk_lamp(k), k.at(Vector3(0.0, 0.79, 1.45)))
 	k.push(Transform3D(Basis(Vector3.UP, 0.18), Vector3(0.15, 0.792, 1.05)))
-	k.bx("parch", -0.15, 0.0, -0.21, 0.15, 0.004, 0.21, 0.0, "b")
+	k.bx("parch", -0.15, 0.0, -0.21, 0.15, 0.004, 0.21, 0.0, "bt")
+	k.panel("page.l", Vector3(-0.15, 0.004, 0.21), Vector3(0.15, 0.004, 0.21), Vector3(0.15, 0.004, -0.21), Vector3(-0.15, 0.004, -0.21), Vector3.UP)
 	k.pop()
 	k.push(Transform3D(Basis(Vector3.UP, 1.2), Vector3(-0.42, 0.82, 1.15)))      # the capsule it came in, unopened
 	k.tube("brass", PackedVector3Array([Vector3(-0.13, 0, 0), Vector3(0.13, 0, 0)]), 0.030, 12, true)
@@ -841,11 +842,13 @@ static func _nest(c: Dictionary) -> void:
 	k.bx("bk.2", -0.150, 0.0, -0.105, 0.150, 0.005, 0.105, 0.0)
 	for s: float in [-1.0, 1.0]:
 		var leaf: Array = []
-		for i in 7:
-			var u := i / 6.0
-			var y := 0.006 + 0.016 * sin(PI * minf(u * 1.15, 1.0)) * (1.0 - 0.55 * u) + 0.004
-			leaf.append(PackedVector3Array([Vector3(s * u * 0.143, y, -0.099), Vector3(s * u * 0.143, y, 0.099)]))
-		k.sheet("parch", leaf, false, s)
+		for r in 2:
+			var row := PackedVector3Array()
+			for i in 7:
+				var u := (6 - i if s < 0.0 else i) / 6.0      # (from the page's own left to its right)
+				row.append(Vector3(s * u * 0.143, 0.010 + 0.016 * sin(PI * minf(u * 1.15, 1.0)) * (1.0 - 0.55 * u), -0.099 + 0.198 * r))
+			leaf.append(row)
+		k.sheet("page.n", leaf, false, -1.0)
 	k.pop()
 	var yy := 0.0
 	for q: Array in [["bk.3", 0.27, 0.20, 0.034, 0.2], ["bk.w", 0.24, 0.18, 0.028, -0.15], ["bk.1", 0.22, 0.165, 0.022, 0.4], ["bk.2", 0.19, 0.13, 0.030, 0.1]]:

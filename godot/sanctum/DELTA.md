@@ -25,7 +25,8 @@ Ranked by what each took from the picture, or from the walk.
    plan as data, and the audit counts them.
 4. ~~**A skull, and urns**~~ *(fixed: geometry)*: every face is one modelled face now (`sn_face.gd`): lids shut on a level ledge, a philtrum, a lamp from above. White ones on black, dark ones on pale.
 5. ~~**Red, rust and glitter**~~ *(fixed: materials)*: one clean bronze, no patina scans on anything larger than a hand, relief at a quarter, highlights filtered (`sn_calm`), no lamp deeper than 2,700 K, and a
-   last colour table that lets no red through (`sn_grade`), measured on every view.
+   last colour table that lets no red through (`sn_grade`). Measured (`tools/red.py`): twelve of the first draft's 65 pictures had red in them, one of
+   them 4.6% of itself; the second draft's have none.
 6. ~~**Brown air, and openings that were white cards**~~ *(fixed: light)*: fog cut to a half or less and lit only by lamps; each opening has a light of its own size; glazing has bars and glows with a slope, not a value.
 7. ~~**420 m in one line on one level, and nobody on the first 150**~~ *(fixed: layout, sim)*: the queue begins at the road, the Undercroft lies 3 m under what is above it, the way on is shown by a door
    ajar and by whoever goes through it.
@@ -36,6 +37,7 @@ Ranked by what each took from the picture, or from the walk.
 
 Found since by the tools the critique led to, in no picture anyone had complained of: 3,000 m2 of faces in one plane (`tools/coplanar.py`), holes in all
 zones but two (`tools/holes.py`), and the parapets of a staircase built inside out since the first hour (`tools/holes.py --backs`, `tools/who.py`).
+And by walking the whole of it again: a visitor who could be wedged at any upright edge in the building until they jumped (`tests/walker_corner_test.gd`).
 
 ## 3. Rubric (`VISUAL-BAR.md` section 7)
 
@@ -68,7 +70,7 @@ The first column is the critic's. The second is the maker's own and should be re
 | VI The Roll | 7.5 | plates grouped by house; one goes out as one passes | yes |
 | VII The Forum and the well | 6.5 | open to its foot; something in its middle | yes: a water clock, a lantern, a green line one can read |
 | VIII The Refuge | 4 | a grey floor, one pool of light, masks watching | yes |
-| IX A Gold House | 7.5 | no fog on the window, no ruled cut in the sun | yes |
+| IX A Gold House | 7.5 | no fog on the window, no ruled cut in the sun | yes; and a front on the Well |
 | X The suite, kept | 7 | the robe in the chair, the lamp beyond it | yes |
 | X The suite, held | 6.5 | pegs without masks, a stripped bed, locked doors | yes |
 | XI The Ancestors' Gallery | 5 | closed eyes one can see, lit from above | yes |

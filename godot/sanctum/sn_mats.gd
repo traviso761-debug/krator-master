@@ -14,6 +14,7 @@ const S := "res://sanctum/shaders/"
 const SPEC := {
 	# masonry
 	"ash": {"lib": "stone.travertine", "tile": 2.4, "tint": "f2ead8", "macro_k": 0.5, "nscale": 0.6},
+	"ash.u": {"lib": "stone.travertine", "tile": 2.4, "tint": "f2e8d2", "macro_k": 0.5, "nscale": 0.6, "under": 0.38, "rough_add": 0.16, "spec": 0.3},      # (a floor with a ceiling over it, beside an open court)
 	"ashd": {"lib": "stone.travertine", "tile": 2.4, "tint": "b3a792", "macro_k": 0.6, "nscale": 0.55},
 	"cream": {"lib": "stone.marble.ashlar", "blocks": true, "tile": 2.4, "tint": "f4eee0", "macro_k": 0.4, "rough_mul": 1.0, "rough_add": 0.06, "calm": 0.55, "nscale": 0.18},
 	"sand": {"lib": "stone.sandstone.ashlar", "tile": 2.4, "tint": "d8cfbc", "macro_k": 0.6, "sat": 0.7},
@@ -42,6 +43,7 @@ const SPEC := {
 	"scale": {"lib": "metal.bronze.leafscale", "tile": 1.6, "metal": 0.9, "macro_k": 0.4},
 	"brass.r": {"lib": "metal.brass.burnished", "tile": 1.4, "metal": 1.0, "rough_mul": 0.75, "rough_add": 0.07, "rough_min": 0.40, "nscale": 0.10, "macro_k": 0.25, "calm": 0.55},      # (a rail: under the light of the whole well a smoother one was a white line round every gallery)
 	"brass": {"lib": "metal.brass.burnished", "tile": 1.4, "metal": 1.0, "rough_mul": 0.75, "rough_add": 0.07, "nscale": 0.10, "macro_k": 0.25, "calm": 0.55},
+	"brass.s": {"lib": "metal.brass.burnished", "tile": 1.4, "metal": 0.45, "gain": 1.5, "rough_mul": 0.75, "rough_add": 0.12, "nscale": 0.10, "macro_k": 0.2, "calm": 0.55},      # (a stem: thin, under its own shade; all metal, it shows the dark behind it, and the shade floats)
 	"brass.l": {"lib": "metal.brass.burnished", "tile": 1.4, "metal": 1.0, "rough_mul": 0.75, "rough_add": 0.07, "nscale": 0.10, "macro_k": 0.25, "calm": 0.55, "cast": false},      # (the frame of a shade: its lamp glows all over, so a ring a hand from the light throws no bar across the room)
 	"gilt": {"lib": "metal.gilt.leaf", "tile": 1.4, "metal": 1.0, "rough_mul": 0.8, "rough_add": 0.04, "nscale": 0.35, "macro_k": 0.2},
 	"iron": {"lib": "metal.pewter", "tile": 1.6, "metal": 0.9, "tint": "6a7076", "macro_k": 0.4},
@@ -66,6 +68,16 @@ const SPEC := {
 	"dam": {"lib": "cloth.brocade.damask", "tile": 1.8, "tint": "a8bcae", "sat": 0.35, "rough_add": 0.1, "nscale": 0.22, "spec": 0.14},
 	"rug": {"lib": "cloth.damask.maze", "tile": 2.4, "tint": "7e9486", "sat": 0.4, "rough_add": 0.2, "nscale": 0.35, "spec": 0.14},
 	"parch": {"lib": "paper.parchment", "tile": 0.9, "tint": "efe6d2"},
+	# ... and written on: a sheet on a desk, a form on a stand, a letter, a slip somebody dropped (sn_page.gdshader; laid with `panel`)
+	"page.b": {"s": "sn_page", "lib": "paper.parchment", "tint": "efe6d2", "kind": 1, "size": Vector2(0.48, 0.629), "edge": Vector4(0.050, 0.046, 0.040, 0.052), "pitch": 0.0212, "high": 0.0150, "ruled": 1.0, "cast": false},
+	"page.c": {"s": "sn_page", "lib": "paper.parchment", "tint": "efe6d2", "kind": 1, "size": Vector2(0.48, 0.629), "edge": Vector4(0.040, 0.046, 0.050, 0.052), "pitch": 0.0212, "high": 0.0150, "ruled": 1.0, "written": 0.68, "fresh": 11.0, "cast": false},
+	"page.n": {"s": "sn_page", "lib": "paper.parchment", "tint": "efe6d2", "metres": true, "size": Vector2(0.143, 0.198), "edge": Vector4(0.014, 0.016, 0.012, 0.018), "pitch": 0.0092, "high": 0.0064},
+	"page.h": {"s": "sn_page", "lib": "paper.parchment", "tint": "efe6d2", "cast": false},
+	"page.d": {"s": "sn_page", "lib": "paper.parchment", "tint": "f3ecda", "kind": 2, "written": 0.7, "cast": false},
+	"page.f": {"s": "sn_page", "lib": "paper.parchment", "tint": "f3ecda", "kind": 2, "size": Vector2(0.36, 0.495), "edge": Vector4(0.034, 0.036, 0.030, 0.030), "pitch": 0.0235, "high": 0.0155, "written": 0.45, "cast": false},
+	"page.l": {"s": "sn_page", "lib": "paper.parchment", "tint": "f3ecda", "size": Vector2(0.30, 0.42), "edge": Vector4(0.040, 0.050, 0.036, 0.10), "pitch": 0.0215, "high": 0.0130, "written": 0.8, "cast": false},
+	"page.a": {"s": "sn_page", "lib": "paper.parchment", "tint": "efe6d2", "size": Vector2(0.30, 0.305), "edge": Vector4(0.030, 0.034, 0.026, 0.040), "pitch": 0.0200, "high": 0.0130, "written": 0.35, "cast": false},
+	"page.s": {"s": "sn_page", "lib": "paper.parchment", "tint": "efe6d2", "metres": true, "size": Vector2(0.11, 0.17), "edge": Vector4(0.010, 0.012, 0.008, 0.030), "pitch": 0.0098, "high": 0.0070, "written": 0.55},
 	"moss": {"lib": "ground.moss001", "tile": 1.8, "macro_k": 0.4},
 	"turf": {"lib": "ground.turf.native", "tile": 2.2, "macro_k": 0.4, "sat": 0.8},
 	"tea": {"lib": "foliage.tea.clipped", "tile": 1.4, "macro_k": 0.3, "nscale": 1.2},
@@ -102,6 +114,7 @@ const SPEC := {
 	# lamp glass, and light through stone
 	"g.warm": {"s": "sn_glow", "lib": "stone.alabaster", "glow": Vector3(1.0, 0.62, 0.30), "energy": 2.6, "tile": 0.9, "lit": 1.0},
 	"g.lamp": {"s": "sn_glow", "lib": "stone.alabaster", "glow": Vector3(1.0, 0.58, 0.26), "energy": 5.0, "tile": 0.7, "flick": 1.0, "lit": 1.0},
+	"g.hall": {"s": "sn_glow", "lib": "stone.alabaster", "glow": Vector3(0.50, 0.39, 0.25), "energy": 0.62, "tile": 3.0, "lit": 1.0},      # (a lit hall, seen from sixty metres off: sanctum.gd, _make_blinds)
 	"g.dim": {"s": "sn_glow", "lib": "stone.alabaster", "glow": Vector3(1.0, 0.60, 0.30), "energy": 0.55, "tile": 0.9, "lit": 1.0},
 	"g.neph": {"s": "sn_glow", "lib": "stone.nephrite", "glow": Vector3(0.42, 1.0, 0.60), "energy": 2.4, "tile": 0.6, "lit": 1.0},
 	"g.bowl": {"s": "sn_glow", "lib": "stone.alabaster", "glow": Vector3(1.0, 0.74, 0.46), "energy": 1.05, "tile": 0.8, "rim": 0.55, "lit": 1.0},      # a bowl of alabaster with a lamp in it: stone first, light second
@@ -284,6 +297,24 @@ func load_all(keys: Array) -> void:
 			missing.append(want[i])
 
 
+## the ten numerals, the same way: five to a row
+func digits() -> Texture2D:
+	if _tex.has("digits"):
+		return _tex["digits"]
+	const KS := preload("res://krator/kscript_plaques.gd")
+	var db: Dictionary = KS._ensure_eternian_json().get("signs", {})
+	var im := Image.create(320, 128, false, Image.FORMAT_RGBA8)
+	im.fill(Color.BLACK)
+	var hgt := PackedFloat32Array()
+	hgt.resize(320 * 128)
+	for j in 10:
+		KS._fill_et_polys(im, hgt, (db["n%d" % j] as Dictionary)["polys"], Vector2(j % 5, j / 5) * 64.0 + Vector2(6, 6), 1.3, Color.WHITE, 1.0)
+	im.convert(Image.FORMAT_L8)
+	im.generate_mipmaps()
+	_tex["digits"] = ImageTexture.create_from_image(im)
+	return _tex["digits"]
+
+
 func tex(lib: String, kind: String) -> Texture2D:
 	var id := lib + "/" + kind
 	if _tex.has(id):
@@ -424,6 +455,9 @@ func mat(key: String) -> Material:
 		elif str(s["s"]) == "sn_floor":
 			var a := avg(lib)
 			m.set_shader_parameter("mean_c", Vector3(a.r, a.g, a.b))
+	if str(s.get("s", "")) == "sn_page":
+		m.set_shader_parameter("signs", signs())
+		m.set_shader_parameter("digits", digits())
 	if s.has("lib2"):
 		m.set_shader_parameter("alb2", tex(s["lib2"], "albedo"))
 		m.set_shader_parameter("rgh2", tex(s["lib2"], "roughness"))

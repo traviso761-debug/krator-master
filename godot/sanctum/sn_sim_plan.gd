@@ -578,11 +578,11 @@ func _porch(y: float, i: int, x: float, kind := "ward") -> String:
 	var k := _porch_key(y, i, x)
 	if id(k) >= 0:
 		return k
-	node(k, w(i, x, 26.45, y))
+	node(k, w(i, x, 26.45 - 0.7 * Plan.jut(y, i), y))
 	var a := clampi(int(floor(x / 4.0)) * 4, -12, 8)
 	link(k, "g%d.%d.%d" % [int(y), i, a])
 	link(k, "g%d.%d.%d" % [int(y), i, a + 4])
-	door("well", w(i, x, 27.249, y), wyaw(i), 1.25 if kind == "ward" else (1.6 if kind == "core.g" else 1.7), 2.6 if kind == "ward" else 3.2, kind)
+	door("well", w(i, x, 27.249 - Plan.jut(y, i), y), wyaw(i), 1.25 if kind == "ward" else (1.6 if kind == "core.g" else 1.7), 2.6 if kind == "ward" else 3.2, kind)
 	return k
 
 

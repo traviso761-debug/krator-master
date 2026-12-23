@@ -165,10 +165,10 @@ const ZONES := {
 	"register": {"title": "The Register", "sub": "The near side of the screen", "grammar": "government", "hour": 8.8, "exp": 1.0, "fog": 6.0, "sees": ["petitions", "undercroft"], "lux": 150, "rev": [0.5, 0.18]},
 	"undercroft": {"title": "The Undercroft", "sub": "What the star stands on", "grammar": "infrastructure", "hour": 9.0, "exp": 1.0, "fog": 11.0, "sees": ["register", "throat"], "lux": 15, "rev": [1.0, 0.5]},
 	"throat": {"title": "The Throat", "sub": "Three thresholds. No lift passes them.", "grammar": "threshold", "hour": 9.2, "exp": 1.0, "fog": 4.0, "sees": ["undercroft"], "lux": 60, "rev": [0.95, 0.42]},
-	"roll": {"title": "The Roll", "sub": "Five thousand names. The lit ones are at home.", "grammar": "government", "hour": 9.6, "exp": 1.0, "fog": 6.0, "sees": ["well"], "lux": 20, "rev": [0.7, 0.3]},
+	"roll": {"far": 45.0, "title": "The Roll", "sub": "Five thousand names. The lit ones are at home.", "grammar": "government", "hour": 9.6, "exp": 1.0, "fog": 6.0, "sees": ["well"], "lux": 20, "rev": [0.7, 0.3]},
 	"well": {"title": "The Forum", "sub": "A square with a hole in it", "grammar": "public", "hour": 9.8, "exp": 1.0, "fog": 3.6, "sees": ["roll", "refuge", "house", "gallery", "quiet", "roof"], "lux": 2500, "rev": [1.0, 0.38]},
 	"refuge": {"title": "The Refuge", "sub": "Cybernetics, the first bay", "grammar": "bays", "hour": 9.8, "exp": 1.0, "fog": 4.0, "sees": ["well"], "lux": 900, "rev": [0.45, 0.16]},
-	"house": {"title": "A Gold House", "sub": "One solar, forty-two suites, nine lit", "grammar": "suites", "hour": 10.0, "exp": 1.0, "fog": 6.0, "sees": ["well", "shell", "suite_kept", "suite_held"], "lux": 1200, "rev": [0.6, 0.2]},
+	"house": {"far": 62.0, "title": "A Gold House", "sub": "One solar, forty-two suites, nine lit", "grammar": "suites", "hour": 10.0, "exp": 1.0, "fog": 6.0, "sees": ["well", "shell", "suite_kept", "suite_held"], "lux": 1200, "rev": [0.6, 0.2]},
 	"suite_kept": {"title": "A Gold Suite, Kept", "sub": "Someone is at home. No one is here.", "grammar": "suites", "hour": 10.0, "exp": 1.0, "fog": 5.0, "sees": ["house", "shell"], "lux": 120, "rev": [0.45, 0.1]},
 	"suite_held": {"title": "A Gold Suite, Held", "sub": "Everything is ready", "grammar": "suites", "hour": 10.0, "exp": 1.0, "fog": 5.0, "sees": ["house", "shell"], "lux": 20, "rev": [0.45, 0.08]},
 	"gallery": {"title": "The Ancestors' Gallery", "sub": "One lamp in ten", "grammar": "galleries", "hour": 11.6, "exp": 1.0, "fog": 8.0, "sees": ["well", "lastlight"], "lux": 8, "rev": [0.85, 0.42]},
@@ -347,6 +347,14 @@ static func world_poly(r: Dictionary, fr: Dictionary) -> PackedVector2Array:
 		var w := f * Vector3(p.x, 0, p.y)
 		out.append(Vector2(w.x, w.z))
 	return out
+
+
+## where a room lies behind a walk of the well, its wall and the well's are the two faces of ONE wall, and the well's stands forward of the rest of
+## the walk's by so much. (Whatever hangs on that wall asks here: two curtained doors hung on the old line, half a metre inside the stone)
+static func jut(y: float, side: int) -> float:
+	if (absf(y - 105.0) < 1.0 and side == 5) or (absf(y - 285.0) < 1.0 and side == 3):
+		return 0.5
+	return 0.7 if absf(y - 255.0) < 1.0 and side == 4 else 0.0
 
 
 ## what a room's walls and their niches take behind the edge of its floor, as quads: "deep" one depth, or one for each edge

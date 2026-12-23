@@ -960,6 +960,7 @@ static func _belvedere(c: Dictionary) -> void:
 			if float(q[0]) < -40.0 - (absf(x) - 4.0) * 0.33:
 				k.bx("cream", x - 0.5, q[1], q[0], x + 0.5, -1.5, -38.5, 0.0, "t")
 	k.flat("f.court", PackedVector2Array([Vector2(-26.0, NZ + 0.6), Vector2(26.0, NZ + 0.6), Vector2(25.0, -44.0), Vector2(-25.0, -44.0)]), 0.004)
+	k.flat("cream", Plan.rect(-1.86, NZ - 0.4, 1.86, NZ + 0.62), -0.006)      # (in the gap of the parapet, a hand to either side of the bridge)
 	for s: float in [-1.0, 1.0]:      # (with one gap in it, as wide as a door)
 		var a := minf(s * 1.8, s * 48.4)
 		var b := maxf(s * 1.8, s * 48.4)

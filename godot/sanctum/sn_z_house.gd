@@ -43,6 +43,11 @@ static func materials(mats: Object) -> void:
 		mats.call("add", q[0], {"mat": m, "gi": Color(0.62, 0.40, 0.18), "emit": Color(1.0, 0.6, 0.25), "e": 0.35, "lit": 1.0})
 
 
+## what stands in this room's doorway on the Well while the room itself is not drawn, and that is only from very far: the light in it
+static func blind(k: Kit) -> void:
+	k.quad("g.hall", Vector3(-6.2, 0, 0.37), Vector3(6.2, 0, 0.37), Vector3(6.2, 5.0, 0.37), Vector3(-6.2, 5.0, 0.37), Vector3.BACK)
+
+
 static func build(z: Node3D) -> void:
 	var k: Kit = z.get("k")
 	z.set_meta("start", [Vector3(0, 0.1, -1.6), 0.0])
@@ -367,7 +372,7 @@ static func _window(k: Kit, z: Node3D) -> void:
 # ------------------------------------------------------------------ the wall with the face
 static func _screen(k: Kit, z: Node3D) -> void:
 	var op := {"s": 11.0, "w": 13.0, "y": 5.8, "h": 17.3, "head": "step", "n": 4, "rise": 4.0, "fill": "ony.sun", "fill_d": 0.62, "shut": true}
-	k.wall("cream", Vector2(-W, 0.0), Vector2(W, 0.0), 0.7, 0.0, EAVE, [{"s": 11.0, "w": 12.0, "y": 0.0, "h": 4.9, "nosill": true}, op], {"at": Vector2(0, -10), "orders": 2, "od": 0.18, "os": 0.26, "revkey": "cream", "sillkey": "gilt"})
+	k.wall("cream", Vector2(-W, 0.0), Vector2(W, 0.0), 0.7, 0.0, EAVE, [{"s": 11.0, "w": 12.0, "y": 0.0, "h": 4.9, "nosill": true, "deep": 0.38}, op], {"at": Vector2(0, -10), "orders": 2, "od": 0.18, "os": 0.26, "revkey": "cream", "sillkey": "gilt"})
 	k.push(k.at(Vector3(0, 0, 0.40), PI))
 	var o2 := op.duplicate()
 	o2["s"] = 0.0
@@ -539,8 +544,13 @@ static func _light(z: Node3D) -> void:
 		for zz: float in [-4.07, -16.33]:
 			z.call("omni", Vector3(s * 6.6, 18.2, zz), Color(1.0, 0.70, 0.40), 0.7, 15.0, {"att": 1.0, "fog": 0.3, "spec": 0.4})
 	z.call("omni", Vector3(0, 1.2, POOL.y), Color(1.0, 0.86, 0.6), 0.18, 9.0, {"att": 0.9, "fog": 0.1, "spec": 0.0, "nogi": true})
-	z.call("bounce", Vector3(0, 13.6, -12.0), Vector3(31.0, 30.0, 31.0), {"interior": true, "energy": 0.56, "prop": 0.6})
-	z.call("probe", Vector3(0, 13.9, -11.9), Vector3(26.0, 28.2, 24.6), {"off": Vector3(0, -8.6, 6.5), "far": 60.0})
+	# (it ends in the thickness of the front, thirteen of its cells short of the walk outside, which it used to light too: the storeys to both sides
+	# of the front had this room's brown for their daylight)
+	z.call("bounce", Vector3(0, 13.6, -13.574), Vector3(31.0, 30.0, 27.852), {"interior": true, "energy": 0.56, "prop": 0.6})
+	z.call("probe", Vector3(0, 13.9, -11.3), Vector3(26.0, 28.2, 25.8), {"off": Vector3(0, -8.6, 5.9), "far": 60.0})      # (out over the threshold: it fades over its last metre, and that metre showed the sky)
+	# the lamps of the walk outside, in at the open door: each zone's lamps light that zone only, and the light changed colour along the sill
+	for s: float in [-1.0, 1.0]:
+		z.call("omni", Vector3(s * 4.6, 3.1, 1.5), Color(1.0, 0.82, 0.58), 0.9, 9.0, {"att": 1.0, "fog": 0.1, "spec": 0.06, "far": 45.0, "nogi": true})
 
 
 static func _uses(k: Kit, z: Node3D) -> void:

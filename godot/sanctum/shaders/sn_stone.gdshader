@@ -19,6 +19,7 @@ uniform float spec = 0.5;
 uniform float calm = 0.0;               // a loud stone hushed: how far it is drawn to its own mean
 uniform vec3 mean_c = vec3(0.5);
 uniform float turn_k = 0.0;             // stones without courses: a second sample, turned and larger, mixed in by patches
+uniform float under = 1.0;              // how much of the open sky's light comes here: a gallery's floor has a ceiling over it, and was blue
 uniform bool blocks = false;            // the marble ashlar, its blocks shuffled and turned (sn_laid.gdshaderinc)
 #include "sn_laid.gdshaderinc"
 
@@ -60,4 +61,5 @@ void fragment() {
 	ROUGHNESS = clamp(r * rough_mul + rough_add, rough_min, 1.0);
 	METALLIC = metal;
 	SPECULAR = spec;
+	AO = under;
 }

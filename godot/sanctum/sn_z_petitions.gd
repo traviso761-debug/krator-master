@@ -276,7 +276,7 @@ static func _near(k: Kit, z: Node3D) -> void:
 	k.prism("brz", Plan.ngon(6, 0.16), 0.0, 0.04)
 	k.tube("brz", PackedVector3Array([Vector3(0, 0.04, 0), Vector3(0, 1.12, 0)]), 0.018, 8)
 	k.face("brz", PackedVector3Array([Vector3(-0.2, 1.04, -0.14), Vector3(0.2, 1.04, -0.14), Vector3(0.2, 1.26, 0.14), Vector3(-0.2, 1.26, 0.14)]), Vector3(0, 0.8, -0.6))
-	k.face("parch", PackedVector3Array([Vector3(-0.15, 1.066, -0.11), Vector3(0.15, 1.066, -0.11), Vector3(0.15, 1.255, 0.13), Vector3(-0.15, 1.255, 0.13)]), Vector3(0, 0.8, -0.6))
+	k.panel("page.a", Vector3(0.15, 1.066, -0.11), Vector3(-0.15, 1.066, -0.11), Vector3(-0.15, 1.255, 0.13), Vector3(0.15, 1.255, 0.13), Vector3(0, 0.8, -0.6))
 	k.tube("brass", Kit.bend(PackedVector3Array([Vector3(0.18, 1.2, 0.12), Vector3(0.18, 1.52, 0.12), Vector3(0.0, 1.56, 0.0)]), 0.06), 0.008, 5)
 	k.pop()
 	# the stair down to the Register, inside the wall
@@ -658,7 +658,7 @@ static func _stands(k: Kit, z: Node3D) -> void:
 			k.taper("brz", Kit.cruci(0.34, 0.2, 2, 0.05), 0.92, Kit.cruci(0.60, 0.34, 2, 0.05), 1.02, {"bot": true})
 			k.face("brz", PackedVector3Array([Vector3(-0.56, 1.02, 0.32), Vector3(0.56, 1.02, 0.32), Vector3(0.56, 1.22, -0.30), Vector3(-0.56, 1.22, -0.30)]), Vector3(0, 0.95, 0.3))
 			k.bx("brz", -0.56, 1.0, -0.32, 0.56, 1.22, -0.28, 0.01, "b")
-			k.face("parch", PackedVector3Array([Vector3(-0.2, 1.045, 0.27), Vector3(0.16, 1.045, 0.27), Vector3(0.16, 1.20, -0.2), Vector3(-0.2, 1.20, -0.2)]), Vector3(0, 0.95, 0.3))
+			k.panel("page.f", Vector3(-0.2, 1.045, 0.27), Vector3(0.16, 1.045, 0.27), Vector3(0.16, 1.20, -0.2), Vector3(-0.2, 1.20, -0.2), Vector3(0, 0.95, 0.3))      # (a form, begun)
 			k.pop()
 			k.put(Parts.desk_lamp(k).replace("desk_lamp", "desk_lamp"), k.at(Vector3(s * 10.62, 1.22, zp - 0.32), -s * PI * 0.5))
 			k.sol_cyl(Vector3(s * 10.3, 0, zp), 0.5, 1.3)

@@ -58,6 +58,14 @@ static func there(i: int) -> bool:
 	return i < RND[0] or i > RND[1]
 
 
+## what stands in this room's doorway on the Well while the room itself is not drawn: its door, shut
+static func blind(k: Kit) -> void:
+	for s: float in [-1.0, 1.0]:
+		k.push(Transform3D(Basis.IDENTITY, Vector3(s * 2.5, 0, 0.16)))
+		Parts.leaf(k, 2.496, 4.3, "brzb", s > 0.0)
+		k.pop()
+
+
 static func build(z: Node3D) -> void:
 	var k: Kit = z.get("k")
 	z.set_meta("start", [Vector3(0, 0.1, -1.2), 0.0])
@@ -73,7 +81,7 @@ static func build(z: Node3D) -> void:
 	for i in N + 1:
 		if i <= RND[0] or i > RND[1]:
 			k.bx("brass", -HW + 0.4, 0.0, -0.4 - BAY * i - 0.008, HW - 0.4, 0.003, -0.4 - BAY * i + 0.008, 0.0, "bnsew")
-	k.wall("ash", Vector2(-HW, 0), Vector2(HW, 0), 0.4, 0.0, H, [{"s": HW, "w": 5.0, "y": 0.0, "h": 4.3}], {"at": Vector2(0, -9), "orders": 1, "od": 0.12, "os": 0.16, "sillkey": "brzb"})
+	k.wall("ash", Vector2(-HW, 0), Vector2(HW, 0), 0.4, 0.0, H, [{"s": HW, "w": 5.0, "y": 0.0, "h": 4.3, "deep": 0.25}], {"at": Vector2(0, -9), "orders": 1, "od": 0.12, "os": 0.16, "sillkey": "brzb"})
 	k.wall("ash", Vector2(-HW, -L), Vector2(HW, -L), 0.4, 0.0, H, [{"s": HW, "w": 4.6, "y": 0.0, "h": 8.0, "head": "step", "n": 3, "rise": 1.2}], {"at": Vector2(0, -9), "orders": 2, "od": 0.10, "os": 0.16, "sillkey": "brzb"})
 	for s: float in [-1.0, 1.0]:
 		for q: Array in [[-L - 0.4, RZ1], [RZ0, 0.0]]:
@@ -116,8 +124,8 @@ static func build(z: Node3D) -> void:
 	_round(k, z)
 	_fresh(k, z)
 	_light(k, z)
-	z.call("bounce", Vector3(0, 7.0, -L * 0.5), Vector3(14.6, 15.6, L + 3.0), {"interior": true, "energy": 1.1, "prop": 0.5})
-	for q: Array in [[-8.4, 17.2], [-25.2, 17.4], [-53.8, 17.6], [-70.4, 18.0]]:
+	z.call("bounce", Vector3(0, 7.0, -(L + 1.2) * 0.5), Vector3(14.6, 15.6, L + 1.8), {"interior": true, "energy": 1.1, "prop": 0.5})
+	for q: Array in [[-7.7, 18.6], [-25.2, 17.4], [-53.8, 17.6], [-70.4, 18.0]]:
 		z.call("probe", Vector3(0, 5.0, q[0]), Vector3(9.4, 10.4, q[1]), {"off": Vector3(0, -3.3, 0), "far": 60.0, "blend": 1.5})
 	z.call("probe", Vector3(0, 7.0, RC), Vector3(12.6, 14.4, 12.6), {"off": Vector3(3.6, -4.8, 3.6), "far": 60.0, "blend": 1.0})
 	z.call("dust", Vector3(0, 3.0, -L + 12.0), Vector3(7.0, 5.0, 26.0), 160, Color(1.0, 0.95, 0.86), 0.011)
@@ -357,6 +365,10 @@ static func _light(_k: Kit, z: Node3D) -> void:
 	z.call("spot", Vector3(0, 9.6, RC - 5.2), Vector3(0, 3.6, RC), Color(0.98, 0.98, 1.0), 9.0, 13.0, 17.0, {"shadow": true, "fog": 0.5, "spec": 0.3, "att": 0.8, "edge": 0.6, "size": 0.05, "name": "OnHer"})
 	# ... and the well's, much less, at the near one
 	z.call("area", Vector3(0, 2.2, 0.35), Vector3(0, -0.1, -1), 4.6, 4.0, Color(0.72, 0.84, 1.0), 0.10, 12.0, {"fog": 0.8, "spec": 0.05})
+	# ... and what is left of both between two lamps, lying along the vault: a dark wall is still a wall, not a hole in the picture (it
+	# throws no shadow and shows in no floor)
+	for q: Array in [[-17.2, 29.0], [-62.2, 31.0]]:
+		z.call("area", Vector3(0, H - 0.5, q[0]), Vector3.DOWN, 2.4, q[1], Color(0.60, 0.74, 1.0), 0.012, 12.0, {"fog": 0.0, "spec": 0.0, "nogi": true, "name": "Between"})
 	var low: Array = []
 	var high: Array = []
 	for j in 8:

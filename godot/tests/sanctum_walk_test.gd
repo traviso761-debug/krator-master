@@ -24,6 +24,7 @@ var frame := 0
 var t0 := 0
 var done := false
 var verbose := false
+var trace := false
 var sweeps: Array = []
 
 
@@ -44,6 +45,8 @@ func _initialize() -> void:
 			from = q.get_slice("=", 1)
 		elif q.begins_with("--to="):
 			to = q.get_slice("=", 1)
+		elif q == "--trace":         # (every tenth of a second of being held up: where, looking where, touching what)
+			trace = true
 		elif q == "--verbose":
 			verbose = true
 		elif q.begins_with("--sweep="):      # zone,x,y,z,x,y,z: what stands on that straight way (to find out why a place is not reached)
@@ -439,7 +442,7 @@ func _route() -> void:
 		["use", "gallery", "Look up", 0], ["use", "gallery", "Bow", 0], ["use", "gallery", "Read the plate", 0],
 		["name", "lastlight"],
 		["use", "lastlight", "Turn round", 0], ["use", "lastlight", "Take off your shoes", 0], ["use", "lastlight", "Wash your hands", 0], ["use", "lastlight", "Look for yourself", 0],
-		["ok", "the living's door has shut behind one", func() -> bool: return _open("lastlight", "Unrobe") < 0.05],
+		["until", "the living's door has shut behind one", func() -> bool: return _open("lastlight", "Unrobe") < 0.05, 6.0],
 		["use", "lastlight", "Look into the slot", 0], ["use", "lastlight", "Look at the stone", 0], ["use", "lastlight", "Lie down and close your eyes", 0],
 		["until", "one wakes in the Quiet", func() -> bool: return str(host.get("active")) == "quiet" and not (host.get("_ride") as Dictionary).has("t"), 20.0],
 		["name", "quiet"],
@@ -451,7 +454,8 @@ func _route() -> void:
 	steps.append_array(_ride(5, 6))
 	steps.append_array([
 		["name", "roof"],
-		["use", "roof", "Turn the wheel", 0], ["use", "roof", "Read the table", 0], ["use", "roof", "Take a leaf of the tea", 0], ["use", "roof", "Look down", 0], ["use", "roof", "Let yourself be seen", 0],
+		["use", "roof", "Turn the wheel", 0], ["use", "roof", "Read the table", 0], ["use", "roof", "Take a leaf of the tea", 0], ["use", "roof", "Look down", 0],
+		["until", "the mirrors come to rest, and one may be seen", func() -> bool: return _offered("roof", "Let yourself be seen"), 30.0], ["use", "roof", "Let yourself be seen", 0],
 		["name", "down"]])
 	steps.append_array(_ride(6, 1))
 	steps.append_array([["use", "refuge", "Touch one of the hands", 0], ["use", "refuge", "Look at the one in the chair", 0], ["use", "refuge", "Look up", 0]])
@@ -488,6 +492,15 @@ func _open(zone: String, name: String) -> float:
 		if str(d.get("name", "")) == name:
 			return float(d["open"])
 	return -1.0
+
+
+## whether a prompt is there to be had just now (some wait for what they set going to be over)
+func _offered(zone: String, prompt: String) -> bool:
+	for u: Dictionary in ((host.get("zones") as Dictionary)[zone].get("uses") as Array):
+		if str(u["prompt"]) == prompt:
+			var gone: Callable = u.get("until", Callable())
+			return not gone.is_valid() or not bool(gone.call())
+	return false
 
 
 func _key(code: Key, down: bool) -> void:
@@ -605,6 +618,11 @@ func _toward(way: PackedVector3Array, dt: float, what: String) -> bool:
 		run["still"] = 0.0
 	else:
 		run["still"] = float(run["still"]) + dt
+	if trace and float(run["still"]) > 0.0 and float(run["still"]) < 4.0 and frame % 6 == 0:
+		var hits := ""
+		for j in b.get_slide_collision_count():
+			hits += " %s %s" % [str((b.get_slide_collision(j).get_collider() as Node).name), b.get_slide_collision(j).get_normal().snapped(Vector3.ONE * 0.01)]
+		print("       still %.2f at %s, looks %.0f, moved %s, touches%s" % [float(run["still"]), l(p), rad_to_deg(float(host.get("yaw"))), b.get_last_motion().snapped(Vector3.ONE * 0.001), hits])
 	# held up: somebody stands there (the residents near one are solid), so one goes round them, now by the left, now by the right
 	if float(run["still"]) > 1.2:
 		host.set("yaw", float(host.get("yaw")) + (0.95 if int(float(run["still"]) / 0.8) % 2 == 0 else -0.95))
@@ -615,6 +633,19 @@ func _toward(way: PackedVector3Array, dt: float, what: String) -> bool:
 			var c := b.get_slide_collision(j)
 			if c.get_normal().y < 0.6:
 				by += " %s at %s;" % [str((c.get_collider() as Node).name), l(c.get_position())]
+		if by == "":      # (nothing in the way: then it is the walker, the keys or the point it was sent to)
+			by = " nothing it touches: it wants to go to %s, looks %.0f degrees, W is %s, its speed is %s, %s the floor, active %s" % [l(way[i]), rad_to_deg(float(host.get("yaw"))),
+				"down" if Input.is_key_pressed(KEY_W) else "UP", b.velocity, "on" if b.is_on_floor() else "off", str(host.get("active"))]
+			var q := PhysicsShapeQueryParameters3D.new()
+			var cap := CapsuleShape3D.new()
+			cap.radius = 0.40
+			cap.height = 1.74
+			q.shape = cap
+			q.transform = Transform3D(Basis.IDENTITY, p + Vector3(0, 0.90, 0))
+			q.exclude = [b.get_rid()]
+			for h: Dictionary in b.get_world_3d().direct_space_state.intersect_shape(q, 8):
+				var o: Node3D = h["collider"]
+				by += "; it is in %s/%s (its place %s, shape %d)" % [str(o.get_parent().name), str(o.name), l(o.global_position), int(h["shape"])]
 		ok("the way %s" % what, false, "held up at %s, %.1f m short, by%s" % [l(p), left, by])
 		return true
 	return false
@@ -639,9 +670,12 @@ func _press(s: Array, dt: float) -> bool:
 	var d := Vector2(p.x - b.global_position.x, p.z - b.global_position.z).length()
 	if not run.has("there") and str(s[2]) not in ["Up", "Down"]:
 		if (run["way"] as PackedVector3Array).is_empty():
-			var i: int = a.call("near", p - Vector3(0, 1.1, 0), float(u["reach"]) * 0.9, 1.9, 0.45)
-			if i >= 0:
-				run["way"] = a.call("path", b.global_position, (a.get("pos") as PackedVector3Array)[i])
+			for f: RefCounted in [a] + fine:      # (a room behind a hidden door is on the fine grid only)
+				var i: int = f.call("near", p - Vector3(0, 1.1, 0), float(u["reach"]) * 0.9, 1.9, 0.45 if f == a else 0.30)
+				if i >= 0:
+					run["way"] = f.call("path", b.global_position, (f.get("pos") as PackedVector3Array)[i])
+				if not (run["way"] as PackedVector3Array).is_empty():
+					break
 			if (run["way"] as PackedVector3Array).is_empty():
 				ok("%s: a way to \"%s\"" % [zone, s[2]], false, "from %s to %s" % [l(b.global_position), l(p)])
 				_next()

@@ -43,16 +43,19 @@ game's character pieces where `data/characters/pieces/` is installed, and plain 
 | `sn_zone.gd`, `sn_light.gd`, `sn_grade.gd` | a zone's lamps, bake, probes, doors, movers; the bake and its cache; the last colour table (no red) |
 | `sn_z_<zone>.gd`, `sn_forum.gd` | the rooms themselves; the Forum's shops, water clock, lantern and green line |
 | `sn_sim_plan.gd`, `sn_sim_layer.gd` | the residents' plan, and their sim on the shared town modules |
+| `sn_walker.gd` | the visitor's body: a round foot and a straight side, because a capsule can be wedged at any upright edge |
 | `sn_folk.gd`, `sn_person.gd`, `sn_servant.gd` | who one sees: the crowd near by, the robed figure, the steward |
 | `sn_audio.gd` | thirty sounds made at start-up; no recordings. `--fx-off=sn_sound` turns them off |
 | `tools/audit_plan.py` | the plan's arithmetic |
 | `tools/dump_plan.gd`, `tools/draw_plan.py` | the drawings in `docs/` |
 | `tools/dump_tris.gd`, `tools/coplanar.py` | finds faces that lie in one plane and would flicker (the skill's pitfalls.md says how to read it) |
-| `tools/find_holes.gd`, `tools/holes.py` | looks round from the middle of every room for places one sees out of the building through; with `--backs`, for faces one sees from behind (same file) |
+| `shaders/sn_page.gdshader` | everything written: the book of those withdrawn, forms, answers, letters, desk papers (`page.*` in `sn_mats.gd`) |
+| `tools/find_holes.gd`, `tools/holes.py` | looks round from the middle of every room (and from the places a zone names in its `look` meta) for places one sees out of the building through; with `--backs`, for faces one sees from behind (same file); `--rooms=<start of a name>` asks only those |
 | `tools/who.py` | names the part, the stuff and the place behind each point those pictures mark |
-| `tools/stretched.py` | finds faces on which a scan is drawn out or laid at the wrong size |
+| `tools/stretched.py` | finds faces on which a scan is drawn out or laid at the wrong size, in every zone or in those named |
 | `tools/plane.py` | names every face lying in one plane near one point: which two flicker, and which edge to move |
-| `tools/pixel.py` | what stands behind a pixel of a picture (part, stuff, place, facing), or along a line of pixels: ask this first |
+| `tools/pixel.py` | what stands behind a pixel of a picture (part, stuff, place, facing), or along a line of pixels: ask this first. `--also=<zone>` looks on through a door |
+| `tools/red.py` | the law that nothing is red, measured on pictures: the share of red in each, and where |
 | `tools/culprit.gd` | stripes or a stain that no geometry explains: switches off effects and lamps one at a time and measures the mark |
 | `tools/grade_preview.py` | tries the colour table on pictures already taken |
 | `tools/zone_template.gd` | a room to start from |
@@ -70,6 +73,7 @@ L="python3 tools/harness.py lock --lane auto --stall 10 -- godot --headless --au
 $L --script res://tests/sanctum_walk_test.gd -- --part=reach      # floods every floor: half a minute
 $L --script res://tests/sanctum_walk_test.gd -- --part=walk       # a visitor walks the whole way with real keys: two and a half
 $L --script res://tests/sanctum_walk_test.gd -- --part=walk --from=roll --to=forum
+$L --script res://tests/walker_corner_test.gd                     # is a visitor ever held at a corner? ten seconds
 $L --script res://tests/sanctum_sim_test.gd                       # the residents: half a minute
 $L --script res://tests/sim/town_audit.gd -- --town=sanctum --days=2 --no-crowd --zones=none
 python3 godot/sanctum/tools/audit_plan.py

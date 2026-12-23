@@ -143,7 +143,11 @@ func probe(c: Vector3, s: Vector3, o := {}) -> ReflectionProbe:
 	p.enable_shadows = o.get("shadow", false)
 	p.update_mode = ReflectionProbe.UPDATE_ONCE
 	p.intensity = o.get("k", 1.0)
-	p.ambient_mode = ReflectionProbe.AMBIENT_DISABLED
+	p.ambient_mode = ReflectionProbe.AMBIENT_DISABLED      # (which leaves the surroundings' own; ambc, ambe: this light instead, and instead of any VoxelGI there)
+	if o.has("ambc"):
+		p.ambient_mode = ReflectionProbe.AMBIENT_COLOR
+		p.ambient_color = o["ambc"]
+		p.ambient_color_energy = o.get("ambe", 0.2)
 	p.cull_mask = int(o.get("mask", layers()))
 	p.reflection_mask = layers() | (1 << 19)
 	p.max_distance = o.get("far", 120.0)

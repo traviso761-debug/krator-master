@@ -32,6 +32,14 @@ const KEYS := ["gr.brz", "brass.l", "gr.iron", "gr.ancd", "gr.gilt", "gr.anc", "
 static func materials(mats: Object) -> void:
 	for q: Array in [["brz", "metal.bronze.cast", "f4ecc8", 0.8, 0.85], ["iron", "metal.pewter", "6a7076", 0.7, 0.8], ["ancd", "metal.ancient", "ffffff", 0.3, 1.0], ["gilt", "metal.gilt.leaf", "ffffff", 0.6, 1.2], ["anc", "metal.ancient.white.macro", "ffffff", 0.1, 1.0]]:
 		mats.call("add", "gr." + q[0], {"s": "sn_grille", "lib": q[1], "tint": q[2], "metal": q[3], "gain": q[4], "rough_add": 0.08, "open": 1.0 if KFxSwitch.on("sn_grille") else 0.0, "gi": Color(0.10, 0.08, 0.05)})
+	# the House's great window, from this side: the light of its room comes through the stone, and the sleeper that hangs before it does not
+	var oy := ShaderMaterial.new()
+	oy.shader = load("res://sanctum/shaders/sn_onyx.gdshader")
+	oy.set_shader_parameter("alb", mats.call("tex", "stone.onyx", "albedo"))
+	oy.set_shader_parameter("rgh", mats.call("tex", "stone.onyx", "roughness"))
+	for q: Array in [["size", FRONT], ["slab", Vector2(2.6, 2.7)], ["tile", 3.0], ["glow", Vector3(1.0, 0.70, 0.36)], ["energy", 1.0], ["dark", 0.26], ["lamp", Vector4(0.0, 7.4, 10.5, 1.0)], ["skin", 0.34], ["figure", 2], ["fig_h", 9.4 - FRONT_Y]]:
+		oy.set_shader_parameter(q[0], q[1])
+	mats.call("add", "ony.well", {"mat": oy, "gi": Color(0.62, 0.40, 0.18), "emit": Color(1.0, 0.6, 0.25), "e": 0.35, "lit": 1.0})
 	# the farms' lamps: the light itself, and the blades across it
 	mats.call("add", "g.farm", {"s": "sn_glow", "lib": "glass.frosted", "glow": Vector3(0.94, 1.0, 0.88), "energy": 3.4, "tile": 1.0, "rim": 0.9, "lit": 1.0})
 	mats.call("add", "g.baf", {"s": "sn_glow", "lib": "glass.frosted", "glow": Vector3(0.94, 1.0, 0.88), "energy": 0.62, "tile": 1.0, "rim": 1.0, "lit": 1.0})
@@ -72,13 +80,23 @@ static func build(z: Node3D) -> void:
 	sp.merge({"sky": true, "sun": false, "ambe": 0.22, "skyc": 0.6, "haze": 0.0, "foglen": 160.0}, true)
 	z.set("spec", sp)
 	z.set_meta("start", [Vector3(0, FY + 0.1, 21.0), 0.0])
+	# (the four walkways are no rooms of the plan's; the tools that look for faults have eyes there all the same)
+	var look: Array = []
+	for y: float in [105.0, 255.0, 285.0, 315.0]:
+		for i in 6:
+			look.append(["well.at%d" % int(y), Kit.facing_in(deg_to_rad(FACES[i]), y + 1.62, AP) * Vector3(-4.0, 0, -1.2)])
+	z.set_meta("look", look)
 	_walls(k)
 	_arcade(k, z)
 	_deck(k, z)
 	Forum.clock(k, z, FY)
 	Forum.way(k, FY, LIFT_A, LIFT_R)
 	_farm(k)
-	_walkways(k)
+	var lived: Array = []      # (the doors of these walks that somebody uses have a curtain)
+	for d: Dictionary in ((z.call("sim_plan") as RefCounted).get("doors") as Array):
+		if str(d["zone"]) == "well" and d["kind"] == "leaf":
+			lived.append(z.transform.affine_inverse() * (d["xf"] as Transform3D).origin)
+	_walkways(k, lived)
 	_sunfall(k)
 	z.call("portieres", k, {"ward": ["port", "brz", 0.12, Vector2.ZERO, "cream", 0.02], "leaf": ["port", "brz", 0.12, Vector2.ZERO, "cream", 0.02],
 		"core.g": ["port.k", "brass", 0.16, Vector2(3.44, 4.05), "cream", 0.02], "core.f": ["port.k", "brz", 0.10, Vector2(2.9, 4.4), "ashd", 0.32], "core": ["port.k", "brass", 0.20, Vector2(5.56, 6.9), "cream", 0.02]})
@@ -94,11 +112,14 @@ static func _st(k: Kit, nm: String, stone: String, trim: String, ward: String, x
 	if k.has_part(nm):
 		return
 	var p := k.part(nm, 0.0)
-	var a := x0 if x0 > -13.9 else -15.73
-	var b := x1 if x1 < 13.9 else 15.73
+	var a := x0 if x0 > -13.9 else -15.74      # (the corner is at 15.732: at 15.73 a hair of daylight stood in it)
+	var b := x1 if x1 < 13.9 else 15.74
 	p.quad(ward, Vector3(a, 0, -3.0), Vector3(b, 0, -3.0), Vector3(b, 4.6, -3.0), Vector3(a, 4.6, -3.0), Vector3.BACK)
-	# (the walk's stone begins where the brink's ends, and the ceiling behind the beam: laid under each other they tear)
-	p.quad("ash", Vector3(lerpf(x0, a, 0.25 / 3.0), 0, -0.25), Vector3(lerpf(x1, b, 0.25 / 3.0), 0, -0.25), Vector3(b, 0, -3.0), Vector3(a, 0, -3.0), Vector3.UP)
+	# (the walk's stone begins where the brink's ends, and the ceiling behind the beam: laid under each other they tear. And only the wall goes a
+	# hair into its neighbour: floors that did lay over each other in every corner)
+	a = maxf(a, -15.732)
+	b = minf(b, 15.732)
+	p.quad("ash.u", Vector3(lerpf(x0, a, 0.25 / 3.0), 0, -0.25), Vector3(lerpf(x1, b, 0.25 / 3.0), 0, -0.25), Vector3(b, 0, -3.0), Vector3(a, 0, -3.0), Vector3.UP)
 	p.quad("ashd", Vector3(lerpf(x0, a, 0.45 / 3.0), 4.55, -0.45), Vector3(lerpf(x1, b, 0.45 / 3.0), 4.55, -0.45), Vector3(b, 4.55, -3.0), Vector3(a, 4.55, -3.0), Vector3.DOWN)
 	p.bx(stone, x0, -0.45, -0.25, x1, 0.0, 0.24, 0.0, "nwe")
 	for z: float in [0.050, 0.098]:      # (openwork: one leans on it to look down, and it must not be all that one sees)
@@ -177,7 +198,7 @@ static func _works(k: Kit, kind: int) -> void:
 	var w := k.part(WORKS[kind], 0.0)
 	var g := RandomNumberGenerator.new()
 	g.seed = 2207 + kind
-	w.quad("dark", Vector3(-15.73, 0, -3.006), Vector3(15.73, 0, -3.006), Vector3(15.73, 5, -3.006), Vector3(-15.73, 5, -3.006), Vector3.BACK)
+	w.quad("dark", Vector3(-15.73, -0.03, -3.006), Vector3(15.73, -0.03, -3.006), Vector3(15.73, 5, -3.006), Vector3(-15.73, 5, -3.006), Vector3.BACK)
 	w.bx("ashd", -14, -0.4, -3.0, 14, -0.01, 0.2, 0.0, "nwe")
 	for j in 8:
 		var x := -14.0 + 4.0 * j
@@ -343,6 +364,9 @@ static func _walls(k: Kit) -> void:
 				for q in 27:
 					k.bx("iron", 0.0, 80.0 + 10.0 * q, minf(s2 * 1.7, s2 * 2.3), 1.0, 80.2 + 10.0 * q, maxf(s2 * 1.7, s2 * 2.3), 0.0, "")
 				k.pop()
+			k.push(Kit.radial(th, 0.0, 28.0))      # (no pier here, so the floors of two sides leave a gap between them: the floor of its shaft)
+			k.flat("ashd", PackedVector2Array([Vector2(-0.1, 0.0), Vector2(2.60, -1.56), Vector2(3.52, 0.0), Vector2(2.60, 1.56)]), 74.985)
+			k.pop()
 			continue
 		k.push(Kit.radial(th, 0.0, 28.0))
 		k.prism("cream", Kit.cruci(0.95, 0.95, 3, 0.22), 75.0, TOP, {"top": false})
@@ -502,6 +526,7 @@ static func _deck(k: Kit, z: Node3D) -> void:
 	var o := Plan.hexagon(28.0)
 	var e := Plan.hexagon(EYE)
 	var hole := _hole()
+	k.prism("ash", hole, FY - 1.2, FY - 0.004, {"in": true, "top": false})      # (the floor's own thickness round the lift: from the walk below one looks up into it)
 	for j in 6:
 		var q := PackedVector2Array([o[j], o[(j + 1) % 6], e[(j + 1) % 6], e[j]])
 		for r: PackedVector2Array in Geometry2D.clip_polygons(q, hole):
@@ -721,7 +746,7 @@ static func _farm(k: Kit) -> void:
 			k.bx("brz", -hw, 3.62, -0.20, hw, 3.72, 0.20)
 			for s: float in [-1.0, 1.0]:
 				k.bx("brz", -hw, 3.40, minf(s * 0.185, s * 0.20), hw, 3.62, maxf(s * 0.185, s * 0.20), 0.0, "tn" if s > 0.0 else "ts")
-				k.quad("g.baf", Vector3(-hw + 0.02, 3.405, s * 0.184), Vector3(hw - 0.02, 3.405, s * 0.184), Vector3(hw - 0.02, 3.62, s * 0.184), Vector3(-hw + 0.02, 3.62, s * 0.184), Vector3(0, 0, -s))
+				k.quad("g.baf", Vector3(-hw + 0.012, 3.402, s * 0.184), Vector3(hw - 0.012, 3.402, s * 0.184), Vector3(hw - 0.012, 3.62, s * 0.184), Vector3(-hw + 0.012, 3.62, s * 0.184), Vector3(0, 0, -s))
 				k.bx("brz", minf(s * (hw - 0.015), s * hw), 3.40, -0.185, maxf(s * (hw - 0.015), s * hw), 3.62, 0.185, 0.0, "t")
 			k.quad("g.farm", Vector3(-hw + 0.05, 3.615, -0.15), Vector3(hw - 0.05, 3.615, -0.15), Vector3(hw - 0.05, 3.615, 0.15), Vector3(-hw + 0.05, 3.615, 0.15), Vector3.DOWN)
 			var nb := int(hw * 2.0 / 0.30)
@@ -758,7 +783,20 @@ static func doors_at(y: float, i: int) -> Array:
 	return []
 
 
-static func _walkways(k: Kit) -> void:
+## a door on a walk that is shut and stays so: two leaves, worked on the one side anybody sees
+static func _shut(k: Kit, key: String) -> String:
+	var nm := "shut_" + key
+	if not k.has_part(nm):
+		var p := k.part(nm, 0.0)
+		for s: float in [-1.0, 1.0]:
+			p.push(Transform3D(Basis.IDENTITY, Vector3(s * 0.948, 0, 0)))
+			Parts.leaf(p, 0.945, 3.385, key, s > 0.0, 1, 1)
+			p.pop()
+		k.shadeless(nm)
+	return nm
+
+
+static func _walkways(k: Kit, lived: Array) -> void:
 	for q: Array in [[105.0, "cer", "anc", "f.cer", "ancd", "g.white"], [255.0, "cream", "cream", "f.pale", "gilt", "g.warm"], [285.0, "ashd", "ash", "f.black", "brzb", "g.dim"], [315.0, "dark", "ashd", "f.flag", "verd", "g.dim"]]:
 		var y: float = q[0]
 		for i in 6:
@@ -774,25 +812,57 @@ static func _walkways(k: Kit) -> void:
 			elif y == 285.0 and i == 4:            # (but not over the House's wide window)
 				k.face(q[2], PackedVector3Array([Vector3(-7, y - 0.45, -0.45), Vector3(7, y - 0.45, -0.45), Vector3(7, y - 0.45, -3), Vector3(-7, y - 0.45, -3)]), Vector3.DOWN)
 			k.sol_hull(PackedVector3Array([Vector3(-14, y - 0.5, 0.24), Vector3(14, y - 0.5, 0.24), Vector3(16.3, y - 0.5, -4), Vector3(-16.3, y - 0.5, -4), Vector3(-14, y, 0.24), Vector3(14, y, 0.24), Vector3(16.3, y, -4), Vector3(-16.3, y, -4)]))
+			for w: Array in ([[-14.0, 14.0]] if not big else [[-14.0, -7.0], [7.0, 14.0]]):      # (before the House the ceiling is only under the two wings: between them is its window)
+				var w0: float = w[0]
+				var w1: float = w[1]
+				k.face(q[2], PackedVector3Array([Vector3(w0 - (0.26 if w0 < -13.9 else 0.0), y + 4.55, -0.45), Vector3(w1 + (0.26 if w1 > 13.9 else 0.0), y + 4.55, -0.45),
+					Vector3(w1 + (1.74 if w1 > 13.9 else 0.0), y + 4.55, -3), Vector3(w0 - (1.74 if w0 < -13.9 else 0.0), y + 4.55, -3)]), Vector3.DOWN)
+				k.bx(q[2], w0, y + 4.12, -0.45, w1, y + 4.55, 0.10, 0.0, ("t" if big else "twe"))
 			if not big:
-				k.face(q[2], PackedVector3Array([Vector3(-14.26, y + 4.55, -0.45), Vector3(14.26, y + 4.55, -0.45), Vector3(15.73, y + 4.55, -3), Vector3(-15.73, y + 4.55, -3)]), Vector3.DOWN)
-				k.bx(q[2], -14, y + 4.12, -0.45, 14, y + 4.55, 0.10, 0.0, "twe")
 				if y > 254.0 and y < 256.0 or y == 105.0:
 					pass
 				else:
 					k.bx(q[2], -14, y + 4.55, -0.3, 14, y + 5.0, 0.0, 0.0, "twe")
-			# the back wall: shut doors along it, and the ones that lead somewhere
-			var wd: Array = ops.duplicate()
+			# the back wall: shut doors along it, and the ones that lead somewhere. A room behind has a wall of its own there, and the two are the two
+			# faces of ONE: this face stands forward of that one by the wall's whole thickness, and each brings its reveal to the middle
+			var jut := Plan.jut(y, i)
+			var zb := -3.0 + jut
+			var xb := 15.74 + jut * 0.57735      # (to the next side's wall, and a hair into it)
+			var wd: Array = ops.duplicate(true)
+			if jut > 0.0:
+				wd[0]["s"] = xb
+				wd[0]["deep"] = 0.32 if big else 0.25
+				ops = wd.duplicate()
 			for x: float in [-10.5, -5.4, 5.4, 10.5]:
-				var s := 15.73 + x
+				var s := xb + x
 				var clash := false
 				for op: Dictionary in ops:
 					clash = clash or absf(float(op["s"]) - s) < float(op["w"]) * 0.5 + 1.4
 				if clash:
 					continue
 				wd.append({"s": s, "w": 1.9, "y": y, "h": 3.4, "fill": "brzb" if y > 256.0 or y < 254.0 else "brz", "metres": true, "fill_d": 0.34, "shut": true})
-			k.wall(q[1], Vector2(-15.73, -3.0), Vector2(15.73, -3.0), 0.5, y, y + 4.55, wd, {"at": Vector2(0, 9), "orders": 1, "od": 0.12, "os": 0.14, "sillkey": q[4]})
-			k.sweep(q[4], PackedVector2Array([Vector2(-15.73, -3.0), Vector2(-6.2 if big else 15.73, -3.0)]) if ops.is_empty() or big else PackedVector2Array([Vector2(-15.73, -3.0), Vector2(-15.73 + float(ops[0]["s"]) - float(ops[0]["w"]) * 0.5 - 0.2, -3.0)]), Kit.prof_skirt(0.3, 0.06), y, {"at": Vector2(0, 9)})
+			# in each of them its two leaves: white glaze over the clinic, bronze by the House, black bronze where the dead stand, green at the top
+			var leaves: String = {105.0: "cel", 255.0: "brz", 285.0: "brzb", 315.0: "verd"}[y]
+			for op: Dictionary in ([{"s": xb - 10.5, "shut": true}, {"s": xb + 10.5, "shut": true}] if big else wd):
+				var foot3 := Vector3(float(op["s"]) - xb, y + 0.008, zb - 0.24)
+				if op.get("shut", false) and not lived.any(func(p: Vector3) -> bool: return p.distance_to(k.xf * foot3) < 1.0):
+					k.put(_shut(k, leaves), Transform3D(Basis.IDENTITY, foot3))
+			var foot: Array = [Vector2(-xb, xb)]
+			if big:
+				var l := xb - 6.9
+				for s: float in [-1.0, 1.0]:      # (a wing to each side, a door in each, and the House's front between them)
+					k.wall(q[1], Vector2(-xb if s < 0.0 else 6.9, zb), Vector2(-6.9 if s < 0.0 else xb, zb), 0.5, y, y + 4.55, [{"s": l - 3.6 if s < 0.0 else 3.6, "w": 1.9, "y": y, "h": 3.4, "fill": "brz", "metres": true, "fill_d": 0.34, "shut": true}],
+						{"at": Vector2(0, 9), "orders": 1, "od": 0.12, "os": 0.14, "sillkey": q[4]})
+				_front(k, y, q)
+				foot = [Vector2(-xb, -7.3), Vector2(7.3, xb)]
+			else:
+				k.wall(q[1], Vector2(-xb, zb), Vector2(xb, zb), 0.5, y, y + 4.55, wd, {"at": Vector2(0, 9), "orders": 1, "od": 0.12, "os": 0.14, "sillkey": q[4]})
+			if not big and not ops.is_empty():
+				var m: float = float(ops[0]["s"]) - xb
+				var hw: float = float(ops[0]["w"]) * 0.5 + 0.2
+				foot = [Vector2(-xb, m - hw), Vector2(m + hw, xb)]
+			for g: Vector2 in foot:
+				k.sweep(q[4], PackedVector2Array([Vector2(g.x, zb), Vector2(g.y, zb)]), Kit.prof_skirt(0.3, 0.06), y, {"at": Vector2(0, 9)})
 			# columns and the rail; at the lift's corner the rail stops short
 			var x0 := -14.0
 			var x1 := 14.0
@@ -801,9 +871,7 @@ static func _walkways(k: Kit) -> void:
 			elif i == 3:
 				x1 = 12.9
 			Parts.rails(k, Vector2(x0, 0.1), Vector2(x1, 0.1), y, 2.0, q[4])
-			for x: float in [-10.0, -6.0, -2.0, 2.0, 6.0, 10.0]:
-				if big and absf(x) < 5.0:
-					continue
+			for x: float in ([-10.0, -6.0, -2.0, 2.0, 6.0, 10.0] if not big else [-10.0, 10.0]):
 				k.bx(q[2], x - 0.20, y, -0.45, x + 0.20, y + 4.12, 0.0, 0.0, "tb")
 				k.bx(q[2], x - 0.40, y + 3.55, -0.45, x + 0.40, y + 3.85, 0.04, 0.0, "")
 				k.bx(q[2], x - 0.60, y + 3.85, -0.45, x + 0.60, y + 4.12, 0.08, 0.0, "t")
@@ -817,8 +885,8 @@ static func _walkways(k: Kit) -> void:
 				for x: float in [-13.4, 13.4]:
 					if (i == 4 and x < 0.0) or (i == 3 and x > 0.0):
 						continue
-					k.put(Parts.tub(k, 0.6, 0.55, "cal" if y > 200.0 else "cer"), Kit.facing_in(a, y, AP + 2.34) * Transform3D(Basis.IDENTITY, Vector3(x, 0, 0)))
-					k.put(Parts.clump(k, "l.palm", 1.1, 1.5, 7, i % 3), Kit.facing_in(a, y + 0.45, AP + 2.34) * Transform3D(Basis.IDENTITY, Vector3(x, 0, 0)))
+					k.put(Parts.tub(k, 0.6, 0.55, "cal" if y > 200.0 else "cer"), Kit.facing_in(a, y, AP + 2.34 - jut) * Transform3D(Basis.IDENTITY, Vector3(x, 0, 0)))
+					k.put(Parts.clump(k, "l.palm", 1.1, 1.5, 7, i % 3), Kit.facing_in(a, y + 0.45, AP + 2.34 - jut) * Transform3D(Basis.IDENTITY, Vector3(x, 0, 0)))
 		# the step from the gallery's corner to the cage
 		k.push(Kit.radial(LIFT_A, y))
 		k.sb(q[4], LIFT_R + 1.30, -0.16, -0.95, 28.3, 0.004, 0.95, 0.0, "")
@@ -826,6 +894,32 @@ static func _walkways(k: Kit) -> void:
 			k.bx(q[4], 28.0, 0.0, minf(s * 0.9, s * 1.0), 28.14, 1.1, maxf(s * 0.9, s * 1.0), 0.0, "b")
 			k.sol_box(27.2, 0.0, minf(s * 0.92, s * 1.3), 28.4, 1.1, maxf(s * 0.92, s * 1.3))
 		k.pop()
+
+
+## THE HOUSE'S FRONT on the Well, from the walk at its door up to the walk above: the door, the great window over it, three gilt niches. Inside, the
+## window glows behind a gilded sleeper six metres high; from out here one sees it glow, and the sleeper's shadow in it. Every gallery opposite has
+## it before its eyes, and so has the lift for thirty metres
+const FRONT := Vector2(10.4, 16.4)      # the window, wide and high
+const FRONT_Y := 6.2                    # its sill, over the walk
+static func _front(k: Kit, y: float, q: Array) -> void:
+	const Z := -2.0
+	var ops: Array = [{"s": 7.0, "w": 12.0, "y": y, "h": 4.9, "nosill": true, "deep": 0.62},
+		{"s": 7.0, "w": FRONT.x, "y": y + FRONT_Y, "h": FRONT.y, "head": "step", "n": 4, "rise": 4.0, "fill": "ony.well", "fill_d": 0.36, "shut": true}]
+	for x: float in [-3.9, 0.0, 3.9]:
+		ops.append({"s": 7.0 + x, "w": 2.6, "y": y + 25.9, "h": 2.4, "head": "step", "n": 3, "rise": 0.9, "fill": "gilt", "fill_d": 0.30, "metres": true, "shut": true})
+	k.wall(q[1], Vector2(-7.0, Z), Vector2(7.0, Z), 0.7, y, y + 29.56, ops, {"at": Vector2(0, 9), "orders": 2, "od": 0.12, "os": 0.16, "sillkey": "gilt"})
+	k.push(Transform3D(Basis.IDENTITY, Vector3(0, 0, Z - 0.22)))
+	Parts.tracery(k, "brz", {"s": 0.0, "w": FRONT.x, "y": y + FRONT_Y, "h": FRONT.y, "head": "step", "n": 4, "rise": 4.0}, 4, 2.7, 0.12, 0.16)
+	k.pop()
+	k.bx("gilt", -6.42, y + 5.50, Z - 0.02, 6.42, y + 5.60, Z + 0.016, 0.0, "nwe")
+	k.bx("gilt", -6.42, y + 24.55, Z - 0.02, 6.42, y + 24.65, Z + 0.016, 0.0, "nwe")
+	# the piers of the storeys to both sides come down here: a stout one under each, and what one sees of it from below
+	for s: float in [-1.0, 1.0]:
+		k.bx(q[2], s * 7.0 - 0.36, y, -0.45, s * 7.0 + 0.36, y + 3.55, 0.06, 0.0, "tb")
+		k.bx(q[2], s * 7.0 - 0.46, y + 3.55, -0.50, s * 7.0 + 0.46, y + 3.85, 0.12, 0.0, "")
+		k.bx(q[2], s * 7.0 - 0.60, y + 3.85, -0.50, s * 7.0 + 0.60, y + 4.56, 0.20, 0.0, "t")
+		k.sol_box(s * 7.0 - 0.36, y, -0.45, s * 7.0 + 0.36, y + 4.0, 0.06)
+		k.face(q[2], PackedVector3Array([Vector3(s * 6.4, y + 4.55, Z), Vector3(s * 7.0, y + 4.55, Z), Vector3(s * 7.0, y + 4.55, 0.3), Vector3(s * 6.4, y + 4.55, 0.3)]), Vector3.DOWN)
 
 
 # ------------------------------------------------------------------ the Sunfall
@@ -1046,10 +1140,21 @@ static func _light(z: Node3D) -> void:
 			var e: float = {105.0: 1.0, 255.0: 1.0, 285.0: 0.42, 315.0: 0.30}[y]
 			for x: float in [-8.0, 8.0]:
 				z.call("omni", Kit.facing_in(a, y + 3.1, AP + 1.6) * Vector3(x, 0, 0), c, e, 8.5, {"att": 1.0, "fog": 0.2, "far": 45.0, "nogi": true})
+	# the House's day, out through its open door on to the walk (and the walk's lamps go in: sn_z_house.gd, _light)
+	var hd := Kit.facing_in(deg_to_rad(FACES[4]), 257.4, BK - 0.1)
+	z.call("area", hd.origin, hd.basis.z, 11.6, 4.4, Color(0.90, 0.95, 1.0), 0.085, 10.0, {"fog": 0.2, "spec": 0.06, "nogi": true, "far": 60.0})
 	# the farms' lamps, white over green
 	for i in 6:
 		z.call("omni", Kit.facing_in(deg_to_rad(FACES[i]), 78.2, 14.0) * Vector3.ZERO, Color(0.88, 1.0, 0.86), 2.2, 15.0, {"att": 0.9, "fog": 0.6, "far": 130.0, "nogi": true})
 		z.call("omni", Kit.facing_in(deg_to_rad(FACES[i]), 118.0, 15.0) * Vector3.ZERO, day, 1.6, 24.0, {"att": 0.7, "fog": 0.2, "nogi": true})
 	z.call("bounce", Vector3(0, 150.0, 0), Vector3(82.0, 44.0, 82.0), {"interior": false, "energy": 1.0, "prop": 0.55})
 	z.call("probe", Vector3(0, FY + 14.0, 0), Vector3(82.0, 31.0, 82.0), {"off": Vector3(6.0, -10.0, 8.0), "interior": false, "box": false, "far": 240.0})
+	# ... and the shaft over it and under it: what a bronze post or a storey's floor shows there is the wall across from it, and the sky only straight
+	# up. Without these every one of them showed the sky, whichever way it faced: blue posts, and floors like water
+	for y: float in [103.5, 195.0, 256.0, 317.0]:
+		z.call("probe", Vector3(0, y, 0), Vector3(82.0, 62.0, 82.0), {"off": Vector3(3.4, -4.0, 2.2), "interior": false, "box": false, "far": 200.0, "blend": 4.0})
+	# a walkway has a ceiling: what its polished floor shows is the well, not the sky (the black one was as blue as a lake); and the bounced
+	# light of the room behind a door ends in the door (it ended in the middle of the walk, in a line)
+	for q: Array in [[105.0, Color(0.84, 0.92, 1.0), 0.24], [255.0, Color(1.0, 0.94, 0.84), 0.24], [285.0, Color(0.86, 0.90, 1.0), 0.15], [315.0, Color(0.78, 0.87, 1.0), 0.10]]:
+		z.call("probe", Vector3(0, float(q[0]) + 2.05, 0), Vector3(65.0, 5.3, 57.0), {"off": Vector3(3.0, -0.3, 2.0), "box": false, "far": 70.0, "blend": 0.25, "ambc": q[1], "ambe": q[2]})
 	z.call("dust", Vector3(0, FY + 16.0, 0), Vector3(20, 32, 20), 700, Color(1.0, 0.97, 0.9), 0.03)

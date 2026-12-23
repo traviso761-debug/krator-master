@@ -522,8 +522,17 @@ static func _sub(A: Array, B: Array) -> Array:
 	return out
 
 
+## how deep the reveal round s goes: the wall's depth, or its own ("deep")
+static func _to(ops: Array, s: Vector2, d: float) -> float:
+	for op: Dictionary in ops:
+		if op.has("deep") and absf((s.x + s.y) * 0.5 - float(op["s"])) < float(op["w"]) * 0.5 + 0.8:
+			return minf(d, float(op["deep"]))
+	return d
+
+
 ## ops: {s: its middle along the wall, w, h, y: its sill, head: flat | step | lancet, n, rise, fill: a key behind it, fill_d, shut: nobody
-## passes}. o: at (a point in the room), orders / od / os (recessed orders: how many, how deep, how wide), back, backkey, revkey, solid, sillkey
+## passes, deep: how far in the reveal goes (a door between two rooms, each with its own face of ONE wall: the faces stand the wall's
+## thickness apart, and each side's reveal goes to the middle; else each wall's thickness stands in the other's room, a fin without a back)}. o: at (a point in the room), orders / od / os (recessed orders: how many, how deep, how wide), back, backkey, revkey, solid, sillkey
 func wall(key: String, a: Vector2, b: Vector2, t: float, y0: float, y1: float, ops := [], o := {}) -> void:
 	var to: Vector2 = o.get("at", Vector2.ZERO)
 	var d := b - a
@@ -588,15 +597,18 @@ func wall(key: String, a: Vector2, b: Vector2, t: float, y0: float, y1: float, o
 				for s: Vector2 in solid:
 					quad(str(o.get("backkey", key)), P.call(s.x, by.x, t), P.call(s.y, by.x, t), P.call(s.y, by.y, t), P.call(s.x, by.y, t), -N3)
 			for s: Vector2 in iv:   # the jambs
+				var to1 := _to(ops, s, dep1)
 				if s.x > 1e-4:
-					quad(rev, P.call(s.x, by.x, dep), P.call(s.x, by.y, dep), P.call(s.x, by.y, dep1), P.call(s.x, by.x, dep1), D3)
+					quad(rev, P.call(s.x, by.x, dep), P.call(s.x, by.y, dep), P.call(s.x, by.y, to1), P.call(s.x, by.x, to1), D3)
 				if s.y < L - 1e-4:
-					quad(rev, P.call(s.y, by.x, dep), P.call(s.y, by.y, dep), P.call(s.y, by.y, dep1), P.call(s.y, by.x, dep1), -D3)
+					quad(rev, P.call(s.y, by.x, dep), P.call(s.y, by.y, dep), P.call(s.y, by.y, to1), P.call(s.y, by.x, to1), -D3)
 			for s: Vector2 in _sub(last, iv):   # what the row below opens and this one shuts: a soffit
-				quad(rev, P.call(s.x, by.x, dep), P.call(s.y, by.x, dep), P.call(s.y, by.x, dep1), P.call(s.x, by.x, dep1), Vector3.DOWN)
+				var to1 := _to(ops, s, dep1)
+				quad(rev, P.call(s.x, by.x, dep), P.call(s.y, by.x, dep), P.call(s.y, by.x, to1), P.call(s.x, by.x, to1), Vector3.DOWN)
 			if q > 0:
 				for s: Vector2 in _sub(iv, last):   # ... and the other way round: a sill
-					quad(str(o.get("sillkey", rev)), P.call(s.x, by.x, dep), P.call(s.y, by.x, dep), P.call(s.y, by.x, dep1), P.call(s.x, by.x, dep1), Vector3.UP)
+					var to1 := _to(ops, s, dep1)
+					quad(str(o.get("sillkey", rev)), P.call(s.x, by.x, dep), P.call(s.y, by.x, dep), P.call(s.y, by.x, to1), P.call(s.x, by.x, to1), Vector3.UP)
 			last = iv
 		prev_rows = rows_by
 	for op: Dictionary in ops:
@@ -618,9 +630,10 @@ func wall(key: String, a: Vector2, b: Vector2, t: float, y0: float, y1: float, o
 			var h0: float = float(op["s"]) - float(op["w"]) * 0.5 - g2
 			var h1: float = float(op["s"]) + float(op["w"]) * 0.5 + g2
 			var sk := str(o.get("sillkey", rev))
-			quad(sk, P.call(h0, y0 + 0.004, 0.0), P.call(h1, y0 + 0.004, 0.0), P.call(h1, y0 + 0.004, t), P.call(h0, y0 + 0.004, t), Vector3.UP)
+			var t1 := minf(t, float(op.get("deep", t)))
+			quad(sk, P.call(h0, y0 + 0.004, 0.0), P.call(h1, y0 + 0.004, 0.0), P.call(h1, y0 + 0.004, t1), P.call(h0, y0 + 0.004, t1), Vector3.UP)
 			for e in 2:      # (its two edges, or the sky shines through four millimetres under every door in the house)
-				quad(sk, P.call(h0, y0 - 0.03, t * e), P.call(h1, y0 - 0.03, t * e), P.call(h1, y0 + 0.004, t * e), P.call(h0, y0 + 0.004, t * e), N3 * (1.0 - 2.0 * e))
+				quad(sk, P.call(h0, y0 - 0.03, t1 * e), P.call(h1, y0 - 0.03, t1 * e), P.call(h1, y0 + 0.004, t1 * e), P.call(h0, y0 + 0.004, t1 * e), N3 * (1.0 - 2.0 * e))
 	if o.get("solid", true):
 		var ev: Array = [y0, y1]
 		for op: Dictionary in ops:
@@ -684,7 +697,7 @@ func walls(key: String, poly: PackedVector2Array, t: float, y0: float, y1: float
 # ------------------------------------------------------------------ turned, bent and draped things
 ## rows of points (each the same count), smooth; UV in metres along the first row and down the first column. sg flips its side; both: seen
 ## from either side, as a cloth is
-func sheet(key: String, rows: Array, closed := false, sg := 1.0, both := false) -> void:
+func sheet(key: String, rows: Array, closed := false, sg := 1.0, both := false, mid := false) -> void:
 	var b := buf(key)
 	var nr := rows.size()
 	var m := (rows[0] as PackedVector3Array).size()
@@ -710,6 +723,10 @@ func sheet(key: String, rows: Array, closed := false, sg := 1.0, both := false) 
 			b.n.append(n)
 			b.t.append_array(PackedFloat32Array([T.x, T.y, T.z, 1.0 if n.cross(T).dot(xf.basis * dv) > 0.0 else -1.0]))
 			b.u.append(Vector2(uacc, -vacc))
+		if mid:      # (a cloth whose rows are not of one length: its threads are counted from the middle, or they slant wherever its edge does)
+			var u0 := b.u[b.u.size() - 1 - (m >> 1)].x
+			for c in m:
+				b.u[b.u.size() - 1 - c].x -= u0
 	var turned := sg * xf.basis.determinant() < 0.0      # (one way round for the whole sheet: judged quad by quad from the normals, those where a row shrinks to a line came out back to front)
 	for r in nr - 1:
 		for c in m - 1:
@@ -722,7 +739,7 @@ func sheet(key: String, rows: Array, closed := false, sg := 1.0, both := false) 
 			else:
 				b.i.append_array(PackedInt32Array([i0, i2, i1, i1, i2, i3]))
 	if both:
-		sheet(key, rows, closed, -sg)
+		sheet(key, rows, closed, -sg, false, mid)
 
 
 ## prof [(r, y)] turned about the upright axis; a repeated point is a hard edge. a0..a1 radians for a part turn

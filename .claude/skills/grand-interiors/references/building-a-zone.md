@@ -24,10 +24,11 @@ Everything is drawn by material key, in metres, with UVs in metres, so stone is 
 |---|---|
 | `push(xf)` / `pop()`, `at(p, yaw)` | another frame. `at` turns +z to (sin yaw, 0, cos yaw) |
 | `flat(key, poly, y, up)`, `band(key, outer, inner, y)` | floors, ceilings, borders |
-| `wall(key, a, b, thick, y0, y1, openings, o)` | a wall with any number of openings. The inner face lies on a to b; the thickness goes away from `o.at`; an opening is `{s, w, y, h, head, n, rise, fill, fill_d, shut, nosill}`, `s` measured from a; `o.orders`, `od`, `os` recess it. Colliders come with it |
+| `wall(key, a, b, thick, y0, y1, openings, o)` | a wall with any number of openings. The inner face lies on a to b; the thickness goes away from `o.at`; an opening is `{s, w, y, h, head, n, rise, fill, fill_d, shut, nosill, deep}`, `s` measured from a; `o.orders`, `od`, `os` recess it. Colliders come with it. Two rooms that share a wall each draw their own face of it, and each brings its reveal to the middle: `deep` says how far in this side goes |
 | `pier`, `cruci`, `prism`, `taper`, `rib` | piers with a stepped plan, solids by outline, arches that stand free |
 | `sweep(key, path, profile, y, {closed, at})` | skirtings, strings, cornices, coffers: `prof_skirt`, `prof_string`, `prof_steps`, `prof_coffer` |
 | `sheet(key, rows, closed, side)` | anything smooth: vaults, cloth, bells. Repeat the first point last when closed |
+| `panel(key, a, b, c, d, n)` | a leaf one reads or looks at whole: UV 0 to 1 over it (a written page, a banner) |
 | `lathe`, `tube`, `ball` | turned, bent and round things |
 | `stair`, `helix`, `helix_wall`, `helix_guard` | steps with a ramp under them for the feet |
 | `part(name)` + `put(name, xf)` | a thing drawn many times (one MultiMesh); its colliders go with it |
@@ -47,7 +48,7 @@ every other thing on that strip out of the 3 to 5 mm where a threshold lies.
 |---|---|
 | `omni`, `spot`, `area` | lamps; energies in light.md. They light this zone only |
 | `bounce(centre, size, o)` | the VoxelGI box, baked once and cached; `yaw` turns it, `more: true` adds a second for another axis |
-| `probe(centre, size, o)` | what a polished floor reflects. Taken once: after a room has changed for good (woken, lit), call `look_again()` |
+| `probe(centre, size, o)` | what a polished floor reflects. Taken once: after a room has changed for good (woken, lit), call `look_again()`. `ambc`, `ambe`: inside this box that ambient light and no other (a covered walk round an open court). In a zone under the sky every place needs one, or it mirrors the sky |
 | `use(p, prompt, callable, o)` | something to do. The callable returns true when it did something |
 | `door(...)`, `bronze(...)`, `swing(...)` | leaves that open for the visitor and for residents: into the wall, into the wall heavily, on hinges (`rest`: how far ajar they stand) |
 | `mover(name, kit, xf, solid)` | what moves. Carry people by the platform's own transform in `pticks` |
@@ -56,6 +57,8 @@ every other thing on that strip out of the 3 to 5 mm where a threshold lies.
 | `stores()`, `portieres(...)` | what the residents' plan puts here: goods, curtained doors |
 | `dust(...)` | motes in the light |
 | `set_meta("airs", [{"box", "fog", "exp", "gif", ...}])` | a room's own air and exposure: a small room in a tall zone wants a third of its fog |
+| `set_meta("look", [[name, eye], ...])` | where the hole finder is to stand besides the plan's rooms: every walk, bridge and gallery that is no room |
+| `static func blind(k)` beside `build` | a room that opens on a great court and is not always drawn: what its doorway looks like from far off (its door, shut). The host shows it exactly while the room is away |
 | lamp options | `shadow`, `cube` (straight edges stay straight), `size` (softness), `blur`, `bias`, `nbias`, `spec`, `fog`, `gi`, `far`, `att` (0: a sun), `live` (moves or fades), `nogi` |
 
 The host gives `toast(title, text)`, `sound(name, at, loudness)`, `set_flag` / `has` / `flag` (a story's memory), `bow()`, `ride(...)`.

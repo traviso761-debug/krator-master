@@ -13,12 +13,14 @@ extends "res://xanadu/xa_scene_base.gd"
 const Plan := preload("res://sanctum/sn_plan.gd")
 const Mats := preload("res://sanctum/sn_mats.gd")
 const Zone := preload("res://sanctum/sn_zone.gd")
+const Kit := preload("res://sanctum/sn_kit.gd")
 const Light := preload("res://sanctum/sn_light.gd")
 const Audio := preload("res://sanctum/sn_audio.gd")
 const SimPlan := preload("res://sanctum/sn_sim_plan.gd")
 const SimLayer := preload("res://sanctum/sn_sim_layer.gd")
 const Folk := preload("res://sanctum/sn_folk.gd")
 const Smooth := preload("res://sanctum/sn_smooth.gd")
+const SnWalker := preload("res://sanctum/sn_walker.gd")
 const PROMPT := preload("res://krator/interact_prompt.gd")
 
 const BUILDERS := {
@@ -100,9 +102,11 @@ func _ready() -> void:
 		r["y1"] = f.origin.y + float(r["y"]) + float(r["h"])
 	mats = Mats.new()
 	_build_zones()
+	_make_blinds()
 	_build_sim()
 	print("SANCTUM built in %d ms" % (Time.get_ticks_msec() - t0))
 	_setup_player_and_camera()
+	SnWalker.round_foot(walker)
 	cam.near = 0.08
 	cam.cull_mask = 0xFFFFF
 	cam.fov = 70.0
@@ -631,18 +635,34 @@ func _enter(id: String, now := false) -> void:
 		_show_title(str(sp.get("title", id)), str(sp.get("sub", "")))
 
 
-## what is drawn: the zone one is in, and of those it sees the ones whose floor is near one's own (the well sees seven floors)
+## the rooms that open on the well are drawn only from near by (_show_neighbours), and a room takes its door with it: from the other walks one saw
+## the sky through five doorways. What such a room looks like from far off (its door, shut; `blind` in its script) stands there instead, just
+## as long as the room itself is away
+var _blinds := {}
+func _make_blinds() -> void:
+	if not zones.has("well"):
+		return
+	for o: String in ["roll", "refuge", "house", "gallery", "quiet"]:
+		var k := Kit.new()
+		(load(BUILDERS[o]) as Script).call("blind", k)
+		_blinds[o] = (zones["well"] as Node3D).call("mover", "Blind_" + o, k, (frames["well"] as Transform3D).affine_inverse() * (frames[o] as Transform3D))
+
+
+## what is drawn: the zone one is in, and of those it sees the ones whose floor is near one's own (the well sees seven floors); a room whose
+## doorway has no door is drawn from farther off (`far` in sn_plan.gd)
 func _show_neighbours(y: float) -> void:
 	var sees: Array = ((zones[active] as Node3D).get("spec") as Dictionary).get("sees", [])
 	for o: String in zones:
 		var on := o == active
 		if not on and o in sees:
-			on = active != "well" or absf(y - 1.6 - (frames[o] as Transform3D).origin.y) < 16.0
+			on = active != "well" or absf(y - 1.6 - (frames[o] as Transform3D).origin.y) < float(((zones[o] as Node3D).get("spec") as Dictionary).get("far", 16.0))
 		var zn: Node3D = zones[o]
 		var was := zn.visible
 		zn.visible = on
 		if on and not was:
 			_asleep[zn] = WAKE_AFTER
+	for o: String in _blinds:
+		(_blinds[o] as Node3D).visible = not (zones.has(o) and (zones[o] as Node3D).visible)
 
 
 ## the engine's bounce volumes come back dark after they have been hidden (4.7.2: the hall one enters second has no bounced light at

@@ -12,8 +12,8 @@ uniform float energy = 2.2;
 uniform float dark = 0.12;              // the glow far from a lamp
 uniform vec4 lamp = vec4(0.0, 5.0, 7.0, 1.0);   // where the lamp stands behind (x, up from the foot), its reach, its share
 uniform float thick = 1.5;              // how strongly the figure of the stone shows
-uniform int figure = 0;                 // 1: the giant on the screen
-uniform float fig_h = 15.0;
+uniform int figure = 0;                 // 1: the giant on the screen. 2: the gilded sleeper that hangs before the stone in the House, seen from the Well
+uniform float fig_h = 15.0;             // the giant's height; or how far above the panel's foot the middle of the sleeper's face is
 uniform float talk = 0.0;
 uniform float skin = 0.42;              // how much of its own colour the room's light picks out on it (little: the shadow stays dark)
 uniform float front = 0.0;              // 1: the side the lamp is on. The same shadow there, thrown on the stone's face and not seen through it
@@ -44,6 +44,21 @@ float giant(vec2 p) {
 	d = min(d, box(q - vec2(0.262, 0.105), vec2(0.040, 0.118), 0.003));                       // the throne's two arms
 	d = min(d, box(q - vec2(0.262, 0.236), vec2(0.052, 0.016), 0.003));
 	d = min(d, box(q - vec2(0.0, 0.085), vec2(0.190, 0.13), 0.02));                           // the knees and the skirt
+	return d;
+}
+
+// the sleeper as its shadow falls through the stone, in metres about the middle of the face, measure for measure what `_face` in
+// sn_z_house.gd builds: the face, the crown's four steps, the lappets, the collar
+float sleeper(vec2 p) {
+	vec2 q = vec2(abs(p.x), p.y);
+	float k = pow(q.x / 2.236, 2.3) + pow(abs(q.y + 0.05) / 3.38, 2.6);      // (`outline` in sn_face.gd)
+	float d = (pow(k, 0.41) - 1.0) * 2.2;
+	d = min(d, box(q - vec2(0.0, 3.37), vec2(2.42, 0.32), 0.02));
+	d = min(d, box(q - vec2(0.0, 3.98), vec2(1.90, 0.31), 0.02));
+	d = min(d, box(q - vec2(0.0, 4.59), vec2(1.30, 0.32), 0.02));
+	d = min(d, box(q - vec2(0.0, 5.37), vec2(0.62, 0.49), 0.02));
+	d = min(d, box(q - vec2(2.62, -0.32), vec2(0.28, 3.22), 0.02));
+	d = min(d, box(q - vec2(0.0, -3.46), vec2(2.50, 0.16), 0.02));
 	return d;
 }
 
@@ -80,6 +95,9 @@ void fragment() {
 		s = smoothstep(-pen, pen, s);
 		lit *= mix(0.03, 1.0, s);
 		shade = mix(1.0, mix(0.10, 1.0, s), front);
+	}
+	if (figure == 2) {
+		lit *= mix(0.05, 1.0, smoothstep(-0.05, 0.13, sleeper(p - vec2(0.0, fig_h))));
 	}
 	vec2 e = min(fract(g), 1.0 - fract(g)) * slab;
 	float w = fwidth(p.x) + fwidth(p.y) + 1e-5;

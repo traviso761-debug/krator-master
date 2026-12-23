@@ -79,6 +79,11 @@ Added by the second draft, asked for by nobody: the workshop on the near side, w
 tea room on the roof, with a petition under its teapot that was answered on a window seat ninety metres below; a servant's cupboard with
 its lamp lit at the end of the passage; the seed drawers of the Hanging Farms, one of them open.
 
+And one that came of a fault. The wall over the Gold House's door had been drawn for the room and not for the Well: from the walks across,
+fourteen by twenty metres of it were missing. Its other side is a front now, six storeys high between the galleries: three niches, two gilt
+lines and the window, lit from inside, with the shadow of the sleeper's face in it. From the Forum, the lift and every walk one can see where
+one is going, 120 m up, before one knows what it is.
+
 ## 3. The way through
 
 The drawing `docs/00_route.jpg` is this table to scale.
@@ -200,3 +205,6 @@ The source plan's ten forks stand. This build adds:
    panelling of an empty suite; the gardeners who answered a petition because they were the only ones who read it.
 8. **The Twelve** watch from behind glass at the Refuge as they do everywhere, unnamed. That they were once twelve patients is said by the
    building's own text and by nothing in the lore.
+9. **The Sunfall's beams.** The law is "no sun-rays". It is kept in every ornament here, but the noon light thrown down by the mirrors shows in
+   the air as beams that spread, on the roof above all. That is light in mist and not a sign. If it reads as the sign, the roof's mist can go down
+   to nothing and nothing else changes.

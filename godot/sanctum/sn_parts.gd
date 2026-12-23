@@ -27,7 +27,7 @@ static func lamp(k: Kit, glow := "g.warm", h := 2.5) -> String:
 	for y: float in [0.62, top * 0.55, top - 0.12]:
 		p.prism("brass", _hex(0.075), y, y + 0.035, {"bot": true})
 	p.prism("brz", _hex(0.13), top, top + 0.05, {"bot": true})
-	p.prism(glow, _hex(0.155), top + 0.05, top + 0.27, {"top": false})
+	p.prism(glow, _hex(0.155), top + 0.05, top + 0.27, {"top": false, "bot": true})
 	p.prism("brz", _hex(0.185), top + 0.27, top + 0.295, {"bot": true})
 	p.prism(glow, _hex(0.115), top + 0.295, top + 0.43, {"top": false})
 	p.prism("brz", _hex(0.14), top + 0.43, top + 0.45, {"bot": true})
@@ -204,8 +204,9 @@ static func desk_lamp(k: Kit) -> String:
 		return "desk_lamp"
 	var p := k.part("desk_lamp", 45.0)
 	p.prism("brass", _hex(0.09), 0.0, 0.025)
-	p.tube("brass", PackedVector3Array([Vector3(0, 0.02, 0), Vector3(0, 0.33, 0)]), 0.011, 6)
-	p.bx("brass", -0.17, 0.325, -0.012, 0.17, 0.345, 0.012)
+	p.prism("brass.s", _hex(0.030), 0.025, 0.055, {"top": true})
+	p.tube("brass.s", PackedVector3Array([Vector3(0, 0.02, 0), Vector3(0, 0.33, 0)]), 0.012, 8)
+	p.bx("brass.s", -0.17, 0.325, -0.012, 0.17, 0.345, 0.012)
 	shade(p, 0.34)
 	return "desk_lamp"
 
@@ -325,7 +326,8 @@ static func slip(k: Kit, j: int) -> String:
 				_: h += 0.075 * absf(v)
 			row.append(Vector3(u * 0.11, h, v * (0.17 if j < 2 else 0.155)))
 		up.append(row)
-	p.sheet("parch", up, false, -1.0, true)
+	p.sheet("page.s", up, false, -1.0)
+	p.sheet("parch", up, false, 1.0)
 	return nm
 
 
@@ -677,14 +679,16 @@ static func statue(k: Kit, kind: String, pose: String, key: String, v := 0, lod 
 
 # ------------------------------------------------------------------ doors and grids
 ## one bronze leaf w by h, 0.09 thick, its foot at 0, hinged at x = 0 and running to +x: stepped panels, a grid of studs, a bar to pull
-## (pulls: 1 on the side that looks along +z, 2 on the other, 3 on both, 0 on neither)
-static func leaf(k: Kit, w: float, h: float, key := "brz", mirror := false, pulls := 3) -> void:
+## (pulls: 1 on the side that looks along +z, 2 on the other, 3 on both, 0 on neither; sides, the same way: which of them is worked at all)
+static func leaf(k: Kit, w: float, h: float, key := "brz", mirror := false, pulls := 3, sides := 3) -> void:
 	var s := -1.0 if mirror else 1.0
 	var X := func(x: float) -> float: return x * s
 	var b := func(ky: String, xa: float, y0: float, z0: float, xb: float, y1: float, z1: float, ch: float, skip: String) -> void:
 		k.bx(ky, minf(X.call(xa), X.call(xb)), y0, z0, maxf(X.call(xa), X.call(xb)), y1, z1, ch, skip)
 	b.call(key, 0.0, 0.0, -0.035, w, h, 0.035, 0.0, "")
 	for f: float in [-1.0, 1.0]:
+		if not (sides & (1 if f > 0.0 else 2)):
+			continue
 		var z0 := 0.035 * f
 		var z1 := 0.06 * f
 		var bk := "n" if f > 0.0 else "s"      # (what lies on the leaf has no back)
@@ -990,7 +994,8 @@ static func desk(k: Kit, v := 0) -> String:
 			p.bx("brass", s * 0.61 - 0.05, 0.16 + 0.2 * j, -0.36, s * 0.61 + 0.05, 0.185 + 0.2 * j, -0.34)
 	for j in rng.randi_range(3, 6):   # papers, each laid a little askew
 		p.push(Transform3D(Basis(Vector3.UP, rng.randf_range(-0.25, 0.25)), Vector3(rng.randf_range(-0.45, 0.35), 0.774 + 0.004 * j, rng.randf_range(-0.2, 0.05))))
-		p.bx("parch", -0.105, 0.0, -0.148, 0.105, 0.003, 0.148, 0.0, "b")
+		p.bx("parch", -0.105, 0.0, -0.148, 0.105, 0.003, 0.148, 0.0, "bt")
+		p.panel("page.d" if j % 3 else "page.h", Vector3(0.105, 0.003, -0.148), Vector3(-0.105, 0.003, -0.148), Vector3(-0.105, 0.003, 0.148), Vector3(0.105, 0.003, 0.148), Vector3.UP)      # (the clerk sits on this side)
 		p.pop()
 	var sx := 0.55 if rng.randf() < 0.5 else -0.62
 	p.bx("parch", sx - 0.11, 0.774, -0.2, sx + 0.11, 0.774 + rng.randf_range(0.05, 0.24), 0.1, 0.0, "b")

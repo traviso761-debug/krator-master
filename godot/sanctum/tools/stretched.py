@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """Faces on which a scan is drawn out: its picture runs much faster one way than the other, and stone turns into a bar code.
 
-  python3 godot/sanctum/tools/stretched.py <dump_tris dir> [zone ...] [--ratio=3] [--min=0.05] [--scale=2.5]
+  python3 godot/sanctum/tools/stretched.py <dump_tris dir> [zone ...] [--ratio=3] [--min=0.05] [--scale=2.5]      (no zone: all of them)
 
 For every triangle dump_tris.gd wrote: how many metres of UV go by for a metre of stone, along the direction in which that is most and the
-one in which it is least. Every material here lays its scan by UV in metres, so both should be 1. A row a part and stuff: the area drawn out
+one in which it is least ("DRAWN OUT": the two differ; "in scale": alike, and both far from 1). Every material here lays its scan by UV in metres, so both should be 1. A row a part and stuff: the area drawn out
 by more than `ratio`, or laid `scale` times too large or too small, the two numbers of its largest face, and where that face is in the
 zone's own axes. Glows, glass, leaves and what has a picture of its own are left out.
 """
+import os
 import sys
 
 import numpy as np
@@ -15,14 +16,18 @@ import numpy as np
 sys.dont_write_bytecode = True
 import coplanar as C  # noqa: E402
 
-SKIP = ("g.", "l.", "glass", "water", "tube", "line.", "clk", "sheet", "plaque", "sign", "robe", "leaf", "w.", "beam", "mir", "dam", "rug", "gr.", "port.")
+SKIP = ("g.", "l.", "glass", "water", "tube", "line.", "clk", "sheet", "plaque", "sign", "robe", "leaf", "w.", "beam", "mir", "dam", "rug", "gr.", "port.",
+        "onyx", "ony.", "alab.", "day.", "shade.", "mat_")       # (backlit stones with a relief of their own; models from elsewhere)
 
 
 def main(a):
     opt = dict(q[2:].split("=", 1) for q in a if q.startswith("--"))
     a = [q for q in a if not q.startswith("--")]
     ratio, least, scale = float(opt.get("ratio", 3)), float(opt.get("min", 0.05)), float(opt.get("scale", 2.5))
-    for z in a[1:]:
+    zones = a[1:] or sorted(f[:-5] for f in os.listdir(a[0]) if f.endswith(".json") and f != "frames.json")
+    if not zones:
+        sys.exit("no zone of a dump in " + a[0])       # (a check that looks at nothing must not pass)
+    for z in zones:
         t, uv, who, names = C.load(a[0], z)
         e = np.stack([t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]], 1)
         f = np.stack([uv[:, 1] - uv[:, 0], uv[:, 2] - uv[:, 0]], 1)
@@ -53,9 +58,9 @@ def main(a):
                 b = max(q, key=lambda i: area[i])
                 out.append((tot, nm, s[b], t[b].mean(0)))
         out.sort(key=lambda r: -r[0])
-        print("%s: %d" % (z, len(out)))
+        print("%s: %d of %d faces' stuffs" % (z, len(out), len(set(who.tolist()))))
         for tot, nm, sv, c in out:
-            print("  %8.2f m2  %-34s runs %.2f by %.2f at (%.2f, %.2f, %.2f)" % (tot, "%s [%s]" % nm, sv[0], sv[1], *c))
+            print("  %8.2f m2  %-34s %s %.2f by %.2f at (%.2f, %.2f, %.2f)" % (tot, "%s [%s]" % nm, "DRAWN OUT" if sv[0] > ratio * max(sv[1], 1e-6) else "in scale ", sv[0], sv[1], *c))
 
 
 if __name__ == "__main__":

@@ -12,6 +12,7 @@ var host: Node = null
 var out := ""
 var px := 560
 var only: PackedStringArray = []
+var some := ""                     # --rooms=well.at: only the rooms whose name begins so
 var n := 0
 var vp: SubViewport = null
 var cam: Camera3D = null
@@ -35,6 +36,8 @@ func _initialize() -> void:
 			only = a.substr(5).split(",", false)
 		elif a.begins_with("--px="):
 			px = int(a.substr(5))
+		elif a.begins_with("--rooms="):
+			some = a.substr(8)
 		elif a == "--backs":
 			backs = true
 	host = (load("res://sanctum.tscn") as PackedScene).instantiate()
@@ -72,6 +75,8 @@ func _begin() -> void:
 	cam.environment = env
 	vp.add_child(cam)
 	cam.current = true
+	if some != "":
+		todo = todo.filter(func(q: Array) -> bool: return str(q[1]).begins_with(some))
 	print("HOLES %d eyes, %d pictures" % [todo.size() / 6, todo.size()])
 
 
@@ -135,6 +140,16 @@ func _stand() -> void:
 			for f: String in FACES:
 				todo.append([r["zone"], r["id"], j, g, f])
 			j += 1
+	# ... and where one walks that is no room of the plan's: the walkways round the well were looked at by nobody for two drafts, and three of
+	# their doors had two walls in one place. A zone says where: set_meta("look", [[name, eye in its own axes], ...])
+	for zn: String in host.get("zones"):
+		if not only.is_empty() and not only.has(zn):
+			continue
+		var seen := {}
+		for q: Array in (host.get("zones")[zn] as Node).get_meta("look", []):
+			seen[q[0]] = int(seen.get(q[0], -1)) + 1
+			for f: String in FACES:
+				todo.append([zn, q[0], seen[q[0]], (frames[zn] as Transform3D) * (q[1] as Vector3), f])
 
 
 ## one stands on what is there (a floor may climb, or be a landing), and with air round one's head: an eye inside a screen or a bookcase sees that
@@ -224,6 +239,9 @@ func _process(_d: float) -> bool:
 		var zs: Dictionary = host.get("zones")
 		for o: String in zs:      # (and what one sees from it)
 			(zs[o] as Node3D).visible = o == zone or o in ((zs[zone] as Node3D).get("spec") as Dictionary).get("sees", [])
+		var bl: Dictionary = host.get("_blinds")      # (a room that is drawn has its own door: not the one that stands in for it)
+		for o: String in bl:
+			(bl[o] as Node3D).visible = not (zs.has(o) and (zs[o] as Node3D).visible)
 	var f: Vector3 = FACES[w[4]]
 	var b: Basis = ((host.get("frames") as Dictionary)[zone] as Transform3D).basis
 	cam.global_transform = Transform3D(b * Basis.looking_at(f, Vector3.UP if absf(f.y) < 0.5 else Vector3.FORWARD), w[3])

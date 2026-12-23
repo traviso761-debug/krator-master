@@ -26,6 +26,12 @@ static func materials(mats: Object) -> void:
 		mats.call("add", "names%d" % s, {"mat": m, "gi": Color(0.2, 0.18, 0.15), "emit": Color(1.0, 0.70, 0.38), "e": 0.22, "lit": 1.0})
 
 
+## what stands in this room's doorway on the Forum while the room itself is not drawn: the dark of it
+static func blind(k: Kit) -> void:
+	# (right behind the Forum's own wall, and a little under its floor: farther in, one saw the sky where this room's threshold is)
+	k.quad("obs", Vector3(-4.4, -0.05, L - 0.48), Vector3(4.4, -0.05, L - 0.48), Vector3(4.4, 9.0, L - 0.48), Vector3(-4.4, 9.0, L - 0.48), Vector3.FORWARD)
+
+
 static func build(z: Node3D) -> void:
 	var k: Kit = z.get("k")
 	z.set_meta("start", [Vector3(0, 0.1, 1.6), 0.0])
@@ -103,11 +109,15 @@ static func build(z: Node3D) -> void:
 	k.prism("bas", Kit.cruci(0.40, 0.24, 3, 0.06), 0.14, 0.96, {"top": false})
 	k.taper("brz", Kit.cruci(0.42, 0.26, 2, 0.05), 0.96, Kit.cruci(0.66, 0.42, 2, 0.05), 1.06, {"bot": true})
 	k.face("brz", PackedVector3Array([Vector3(-0.62, 1.06, 0.40), Vector3(0.62, 1.06, 0.40), Vector3(0.62, 1.30, -0.36), Vector3(-0.62, 1.30, -0.36)]), Vector3(0, 0.95, 0.3))
+	for s: float in [-1.0, 1.0]:      # (its two cheeks: a sloped desk has sides)
+		k.face("brz", PackedVector3Array([Vector3(s * 0.62, 1.04, 0.40), Vector3(s * 0.62, 1.06, 0.40), Vector3(s * 0.62, 1.30, -0.36), Vector3(s * 0.62, 1.04, -0.36)]), Vector3(s, 0, 0))
 	k.bx("brz", -0.62, 1.04, -0.40, 0.62, 1.30, -0.35, 0.01, "b")
+	# open at the last page written: a name to a line and the day of it, one hand; eleven lines of this winter; and one ruled for the next
 	for s: float in [-1.0, 1.0]:
-		var a := Vector3(s * 0.02, 1.13, 0.30)
-		var b := Vector3(s * 0.50, 1.10, 0.30)
-		k.face("parch", PackedVector3Array([a, b, b + Vector3(0, 0.19, -0.60), a + Vector3(0, 0.19, -0.60)]), Vector3(0, 0.95, 0.3))
+		var a := Vector3(-0.50 if s < 0.0 else 0.02, 1.10 if s < 0.0 else 1.13, 0.30)      # (the foot of the page, left to right as the reader has it)
+		var b := Vector3(-0.02 if s < 0.0 else 0.50, 1.13 if s < 0.0 else 1.10, 0.30)
+		var up := Vector3(0, 0.19, -0.60)
+		k.panel("page.b" if s < 0.0 else "page.c", a, b, b + up, a + up, Vector3(-0.06 * s, 0.95, 0.3))
 		k.bx("obs", minf(s * 0.02, s * 0.53), 1.055, 0.27, maxf(s * 0.02, s * 0.53), 1.085, 0.33, 0.0, "b")
 	k.sol_box(-0.62, 0.0, -0.42, 0.62, 1.4, 0.42)
 	k.pop()
@@ -138,7 +148,9 @@ static func _light(z: Node3D, bay: float) -> void:
 			z.call("area", Vector3(s * (HX - 0.1), 4.4, -2.6 - len * (0.25 + 0.5 * i)), Vector3(-s, 0, 0), len * 0.5, 6.4, am, 0.030, 14.0, {"fog": 1.2, "spec": 0.0, "nogi": true})
 		for i in BAYS:
 			z.call("spot", Vector3(s * (HX - 0.55), 0.60, -2.6 - bay * (i + 1.0)), Vector3(s * (HX - 1.1), 0.0, -2.6 - bay * (i + 1.0)), am, 1.1, 3.0, 62.0, {"far": 45.0, "nogi": true, "fog": 0.0, "spec": 0.0})
-	z.call("omni", Vector3(0, 1.9, -20.1), Color(0.75, 1.0, 0.8), 0.45, 4.0, {"att": 1.2, "fog": 0.5, "spec": 0.10})
+	# the keeper's lamp: warm on the page, green through the shade
+	z.call("spot", Vector3(0, 1.60, -20.38), Vector3(0, 1.14, -19.90), Color(1.0, 0.90, 0.70), 0.62, 2.4, 66.0, {"att": 0.9, "fog": 0.0, "spec": 0.05, "edge": 0.6, "nogi": true, "name": "Page"})
+	z.call("omni", Vector3(0, 1.95, -20.3), Color(0.70, 1.0, 0.78), 0.16, 3.0, {"att": 1.2, "fog": 0.5, "spec": 0.0})
 	z.call("omni", Vector3(0, 6.5, 1.2), Color(0.82, 0.95, 1.0), 1.0, 9.0, {"att": 1.0, "fog": 0.4, "spec": 0.10})
 	# the Forum's day, down the hall
 	z.call("area", Vector3(0, 4.4, L + 0.3), Vector3(0, -0.10, 1), 7.4, 8.0, Color(0.92, 0.98, 1.0), 1.1, 44.0, {"shadow": true, "fog": 1.3, "spec": 0.0, "name": "ForumDay"})

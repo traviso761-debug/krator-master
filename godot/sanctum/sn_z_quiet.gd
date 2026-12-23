@@ -542,6 +542,27 @@ static func _answers(k: Kit) -> void:
 			k.pop()
 
 
+## half of the last door, and on it, in white, half of the face a proxy wears: it parts down the middle to let one by
+static func _half(q: Kit, s: float) -> void:
+	q.push(Transform3D(Basis.IDENTITY, Vector3(s * 1.1, 0, 0)))
+	Parts.leaf(q, 1.096, 3.0, "verd", s > 0.0, 2)      # (no handle on this side)
+	q.pop()
+	q.push(Transform3D(Basis.IDENTITY, Vector3(0, 1.66, 0.030)))
+	q.bx("verd", minf(s * 0.40, s * 0.004), -0.62, 0.0, maxf(s * 0.40, s * 0.004), 0.58, 0.042, 0.010, "n")
+	q.push(Transform3D(Basis.IDENTITY, Vector3(0, 0, 0.040)))
+	Face.draw(q, "hd.w", 0.36, 0.20, 52, 84, false, -0.86 if s < 0.0 else 0.0, 0.0 if s < 0.0 else 0.86)
+	q.pop()
+	q.pop()
+
+
+## what stands in this room's doorway on the Well while the room itself is not drawn: its door, shut
+static func blind(k: Kit) -> void:
+	k.push(Transform3D(Basis(Vector3.UP, PI / 6.0), Vector3(Plan.QD.x - DN.x * 0.5, 0, Plan.QD.y - DN.y * 0.5)))
+	for s: float in [-1.0, 1.0]:
+		_half(k, s)
+	k.pop()
+
+
 # ------------------------------------------------------------------ forty metres of shut doors
 static func _way(k: Kit, z: Node3D) -> void:
 	var host: Node = z.get("host")
@@ -600,18 +621,7 @@ static func _way(k: Kit, z: Node3D) -> void:
 	var past := func() -> bool:
 		var e: Vector3 = (z as Node3D).transform.affine_inverse() * (host.call("eye_feet") as Vector3)
 		return Vector2(e.x - D.x, e.z - D.z).dot(DN) > 0.0
-	# ... and on it, in white, the face a proxy wears: it parts down the middle to let one by
-	var half := func(q: Kit, s: float) -> void:
-		q.push(Transform3D(Basis.IDENTITY, Vector3(s * 1.1, 0, 0)))
-		Parts.leaf(q, 1.096, 3.0, "verd", s > 0.0, 2)      # (no handle on this side)
-		q.pop()
-		q.push(Transform3D(Basis.IDENTITY, Vector3(0, 1.66, 0.030)))
-		q.bx("verd", minf(s * 0.40, s * 0.004), -0.62, 0.0, maxf(s * 0.40, s * 0.004), 0.58, 0.042, 0.010, "n")
-		q.push(Transform3D(Basis.IDENTITY, Vector3(0, 0, 0.040)))
-		Face.draw(q, "hd.w", 0.36, 0.20, 52, 84, false, -0.86 if s < 0.0 else 0.0, 0.0 if s < 0.0 else 0.86)
-		q.pop()
-		q.pop()
-	z.call("door", "Inward", k.at(D, PI / 6.0), 2.2, 3.0, func(q: Kit) -> void: half.call(q, -1.0), func(q: Kit) -> void: half.call(q, 1.0),
+	z.call("door", "Inward", k.at(D, PI / 6.0), 2.2, 3.0, func(q: Kit) -> void: _half(q, -1.0), func(q: Kit) -> void: _half(q, 1.0),
 		{"near": 2.6, "when": func() -> bool: return bool(host.call("has", "proxy")) or bool(past.call())})
 	k.quad("blk", Vector3(D.x, 0.001, D.z) + Vector3(-1.1 * 0.866 + 0.25, 0, 1.1 * 0.5 + 0.433), Vector3(D.x, 0.001, D.z) + Vector3(1.1 * 0.866 + 0.25, 0, -1.1 * 0.5 + 0.433), Vector3(D.x, 0.001, D.z) + Vector3(1.1 * 0.866 - 0.25, 0, -1.1 * 0.5 - 0.433), Vector3(D.x, 0.001, D.z) + Vector3(-1.1 * 0.866 - 0.25, 0, 1.1 * 0.5 - 0.433), Vector3.UP)
 	var din := D - Vector3(DN.x, 0, DN.y) * 0.9
@@ -725,7 +735,7 @@ static func _light(k: Kit, z: Node3D) -> void:
 	var cool := Color(0.72, 0.85, 1.0)
 	var warm := Color(1.0, 0.76, 0.48)
 	# the car: as it was
-	z.call("omni", Vector3(CAR.x, 0.16, CAR.y), cool, 0.55, 4.2, {"att": 0.9, "fog": 0.5, "spec": 0.35})
+	z.call("omni", Vector3(CAR.x, 0.16, CAR.y), cool, 0.55, 4.2, {"att": 0.9, "fog": 0.5, "spec": 0.06})      # (black glass round it: a glossy lamp stands in it twice, as an egg)
 	# the morning
 	z.call("area", Vector3(0, 4.72, 5.85), Vector3.DOWN, 8.2, 3.7, cool, 0.17, 9.0, {"fog": 0.8, "spec": 0.5, "shadow": true})
 	z.call("spot", Vector3(-3.11, 1.94, 4.73), Vector3(-3.35, 0.64, 5.06), Color(1.0, 0.94, 0.84), 2.6, 3.2, 40.0, {"att": 0.8, "fog": 0.5, "spec": 0.5, "shadow": true, "size": 0.03, "edge": 1.4, "name": "OnTheWater"})
