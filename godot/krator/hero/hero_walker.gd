@@ -10,7 +10,9 @@ const HeroChar := preload("res://krator/hero/hero_char.gd")
 const Motion := preload("res://krator/hero/hero_motion.gd")
 const WALK := 1.45
 const RUN := 4.3
-const STEEP := 0.72                        # the ground's normal's height below which he will not climb
+const STEEP := 1.05                        # metres up in a metre, over the breadth of a pace: on ground steeper than this he does not set foot,
+                                           # up, down or along it, so he is never where he cannot come back from, and never over the edge
+const STEP_UP := 0.44                      # metres: the highest stone or ledge he steps up on, or down from
 
 var hero: Node3D
 var camera: Camera3D
@@ -30,6 +32,7 @@ var _aim := Motion.Spring3.new()
 var _far := Motion.Spring.new()
 var _fov := Motion.Spring.new()
 var _t := 0.0
+var _round := 1.0                          # which side he last went round something steep
 var _seen := false
 var _at := 0.0                             # metres along the path
 var _along := PackedFloat32Array()
@@ -60,6 +63,24 @@ func _on_path(d: float) -> Array:
 	return [path[i - 1].lerp(path[i], u), (path[i] - path[i - 1]) * Vector3(1, 0, 1)]
 
 
+# how far along the path he is: at the part of it nearest to him, looked for about where he last was, or all along it if he strayed
+func _find() -> void:
+	var here := clampi(_along.bsearch(_at), 1, path.size() - 1)
+	for span: Array in [[maxi(1, here - 4), mini(path.size(), here + 5)], [1, path.size()]]:
+		var best := INF
+		for i in range(span[0], span[1]):
+			var a := Vector2(path[i - 1].x, path[i - 1].z)
+			var b := Vector2(path[i].x, path[i].z) - a
+			var p := Vector2(hero.position.x, hero.position.z) - a
+			var u := clampf(p.dot(b) / maxf(b.length_squared(), 1e-6), 0.0, 1.0)
+			var d := p.distance_squared_to(b * u)
+			if d < best:
+				best = d
+				_at = lerpf(_along[i - 1], _along[i], u)
+		if best < 4.0:
+			return
+
+
 # at one of the path's points; walking already, if a pace is given (his stride is run in for a few seconds)
 func place(i: int, pace := 0.0, turn_round := false) -> void:
 	_at = _along[clampi(i, 1, path.size() - 2)]
@@ -83,6 +104,42 @@ func stand_at(p: Vector3, yaw: float, pace := 0.0) -> void:
 	_seen = false
 
 
+func _h(x: float, z: float) -> float:
+	return _height.call(x, z)
+
+
+# how steep the ground is there: the land under him, not the side of a stone
+func _slope(x: float, z: float) -> float:
+	return Vector2(_h(x + 0.55, z) - _h(x - 0.55, z), _h(x, z + 0.55) - _h(x, z - 0.55)).length() / 1.1
+
+
+# whether he can go that way: the next step or, running, the next few
+func _open(yaw: float) -> bool:
+	var d := Vector2(sin(yaw), cos(yaw))
+	var far := 0.35 + velocity.length() * 0.16
+	var s := 0.0
+	var was := _h(hero.position.x, hero.position.z)
+	while s < far:
+		s += 0.35
+		var h := _h(hero.position.x + d.x * s, hero.position.z + d.y * s)
+		if absf(h - was) > STEP_UP or _slope(hero.position.x + d.x * s, hero.position.z + d.y * s) >= STEEP:
+			return false
+		was = h
+	return true
+
+
+# the way nearest to the one wanted that he can take: along a bank or an edge, not into it. INF: there is none
+func _way(to: float) -> float:
+	if _open(to):
+		return to
+	for a: float in [0.4, 0.8, 1.2, 1.5]:
+		for s: float in [_round, -_round]:
+			if _open(to + s * a):
+				_round = s
+				return to + s * a
+	return INF
+
+
 # one step of dt seconds toward the pace and direction wanted (a world vector, metres a second)
 func go(dt: float, want: Vector3) -> void:
 	if dt <= 0.0:
@@ -90,9 +147,17 @@ func go(dt: float, want: Vector3) -> void:
 	_t += dt
 	var pace := velocity.length()
 	var goal := want.length()
+	var lost := _slope(hero.position.x, hero.position.z) >= STEEP     # put down somewhere too steep: he may scramble out any way
 	# legs push off gently and brake harder; a turn on the spot comes before a step to the side
 	if goal > 0.05:
 		var to := atan2(want.x, want.z)
+		var way := to if lost else _way(to)
+		if way == INF:
+			goal = 0.0
+		else:
+			to = way
+			var up := _h(hero.position.x + sin(to), hero.position.z + cos(to)) - _h(hero.position.x, hero.position.z)
+			goal *= (1.0 / (1.0 + 0.8 * up)) if up > 0.0 else clampf(1.12 + 0.55 * up, 0.5, 1.0)      # slower up a slope, and down a steep one
 		var off := wrapf(to - facing, -PI, PI)
 		facing += off
 		goal *= clampf(1.15 - absf(wrapf(to - _turn.x, -PI, PI)) * 0.75, 0.15, 1.0)
@@ -103,11 +168,9 @@ func go(dt: float, want: Vector3) -> void:
 	var yaw := _turn.x
 	velocity = Vector3(sin(yaw), 0, cos(yaw)) * pace
 	var p := hero.position + velocity * dt
-	var n: Vector3 = _normal.call(p.x, p.z)
-	if n.y < STEEP and velocity.dot(Vector3(n.x, 0, n.z)) < 0.0:      # too steep to climb: along it instead
-		var out := Vector3(n.x, 0, n.z).normalized()
-		velocity -= out * velocity.dot(out)
-		p = hero.position + velocity * dt
+	if not lost and _slope(p.x, p.z) >= STEEP:                       # still turning away from it: he waits for his feet
+		velocity = Vector3.ZERO
+		p = hero.position
 	hero.position.x = p.x
 	hero.position.z = p.z
 	hero.position.y = _y.to(_height.call(p.x, p.z), 5.0, 1.0, dt)      # his middle rides over stones; his feet find them
@@ -119,7 +182,7 @@ func go(dt: float, want: Vector3) -> void:
 
 
 func stroll(dt: float, pace: float) -> void:
-	_at += velocity.length() * dt
+	_find()
 	var ahead: Array = _on_path(_at + 1.0 + pace * 0.6)
 	var d: Vector3 = ((ahead[0] as Vector3) - hero.position) * Vector3(1, 0, 1)
 	go(dt, d.normalized() * pace if d.length() > 0.05 else Vector3.ZERO)

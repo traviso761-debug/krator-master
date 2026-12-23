@@ -76,6 +76,7 @@ var hips_k := 1.0                        # a child's hip height over the adult's
 var head_k := 1.0                        # a child's head over the adult's: the face's points and the mouth are sized by it
 var stride := 1.0                        # size x hips_k: a game moving a figure by a clip's root speed scales that by it
 var body_fix_off := false                # tools: the clip without _body_fix
+var gait: Node3D = null                  # krator/hero/hero_gait.gd, if it moves this figure: captured strides and feet that hold, over the clip's pose
 var four_arms := false                   # a mod gives it a second pair of arms (KChar.arms)
 var debug_mode := 0                      # 0=PBR, 1=RGB Layer Audit, 2=Normals, 3=ORM, 4=Edge Bevel/Crease
 var _debug_mats: Array = []
@@ -1735,12 +1736,17 @@ func _hold_seat() -> void:
 
 func _after_clip(dt: float) -> void:
 	_posture()
+	if gait != null and dt >= 0.0:
+		gait.call("pose")
 	_look(dt)
 	_nictitating_step(dt)
 	_arms2(dt)
 	_body_fix()
+	if gait != null and dt >= 0.0:
+		gait.call("hold")
 	_hold_seat()
-	_toes_flat()
+	if gait == null:
+		_toes_flat()                         # it lays them along the ground itself
 	_grip()
 	_blade_clear(dt)
 	_stock_arm(dt)

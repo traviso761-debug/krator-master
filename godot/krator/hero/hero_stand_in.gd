@@ -1,12 +1,15 @@
 extends Node3D
-# The hero in the place of the walker's own figure, in any of Krator's worlds. Asked for with --hero-pc on the command line
-# (or KRATOR_HERO_PC=1); without it nothing here is loaded. WalkerAvatarRig (player_avatar.gd) makes one and calls it with
-# what it would have shown the figure. The land is whatever the walker's colliders say: his feet are put down by rays.
+# The hero in the place of the walker's own figure, in any of Krator's worlds; or that figure itself, moving as he does.
+# Asked for on the command line: --hero-pc (or KRATOR_HERO_PC=1) for him, --hero-gait (or KRATOR_HERO_GAIT=1) for the preset's own
+# figure with his strides and his feet; without either nothing here is loaded. WalkerAvatarRig (player_avatar.gd) makes one and calls
+# it with what it would have shown the figure. The land is whatever the walker's colliders say: feet are put down by rays.
 #   var h := HeroStandIn.new(); rig.add_child(h); h.setup(walker) -> false if he cannot be built
+#   h.setup(walker, figure)              # that figure, by hero_gait.gd; false if it is not built like a man
 #   h.sync(dt, foot, velocity, yaw)      # foot: the walker's own foot point, in the world; yaw 0 is +z
-# He has one body and one set of clothes: a preset's face, build and wardrobe are not his. Riding, the old figure takes over.
+# The hero has one body and one set of clothes: a preset's face, build and wardrobe are not his. Riding, the old figure takes over.
 
-const HeroChar := preload("res://krator/hero/hero_char.gd")
+const HERO := "res://krator/hero/hero_char.gd"
+const GAIT := "res://krator/hero/hero_gait.gd"
 const Motion := preload("res://krator/hero/hero_motion.gd")
 const FASTEST := 7.0                       # metres a second legs can account for: beyond it he slides, as a figure must
 const OVER := 0.55                         # a ray starts so far above his feet and ends so far below
@@ -25,15 +28,15 @@ var _hit_y := 0.0
 var _hit_n := Vector3.UP
 
 
-func setup(walker: Node) -> bool:
+func setup(walker: Node, figure: Node3D = null) -> bool:
 	name = "Hero"
 	top_level = true                         # he keeps his own place and facing: springs, not the walker's
 	_body = walker as CollisionObject3D
 	if _body != null:
 		_ask.exclude = [_body.get_rid()]
-	hero = HeroChar.new()
+	hero = (load(HERO if figure == null else GAIT) as GDScript).new()
 	add_child(hero)
-	if not hero.build({"land": false}):
+	if not (hero.call("build", {"land": false}) if figure == null else hero.call("wear", figure)):
 		hero.queue_free()
 		hero = null
 		return false

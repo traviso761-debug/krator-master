@@ -1914,12 +1914,17 @@ class WalkerAvatarRig extends Node3D:
 	var _yaw_initialized: bool = false
 	var hero: Node3D = null            # --hero-pc: krator/hero/hero_stand_in.gd stands where the figure would (the figure stays, hidden)
 	var _hero_asked: int = -1
+	var strides: Node3D = null         # --hero-gait: the same, moving this figure (krator/hero/hero_gait.gd): his strides, feet that hold
+	var _strides_for: KCharFigure = null
+
+	func _asked(flag: String, env: String, data: String) -> bool:
+		return (flag in OS.get_cmdline_user_args() or flag in OS.get_cmdline_args() or OS.get_environment(env) == "1") and FileAccess.file_exists(data)
 
 	# the hero, made on first use; null when nobody asked for him or he cannot be built (then the figure is shown as ever)
 	func _hero_here() -> Node3D:
 		if _hero_asked < 0:
 			_hero_asked = 0
-			if ("--hero-pc" in OS.get_cmdline_user_args() or "--hero-pc" in OS.get_cmdline_args() or OS.get_environment("KRATOR_HERO_PC") == "1") and FileAccess.file_exists("res://data/hero/char/hero.bin"):
+			if _asked("--hero-pc", "KRATOR_HERO_PC", "res://data/hero/char/hero.bin"):
 				var h: Node3D = (load("res://krator/hero/hero_stand_in.gd") as GDScript).new()
 				add_child(h)
 				if bool(h.call("setup", get_parent())):
@@ -1928,6 +1933,22 @@ class WalkerAvatarRig extends Node3D:
 				else:
 					h.queue_free()
 		return hero
+
+	# this figure's captured strides, made anew for each figure; null when nobody asked or it is not built like a man
+	func _strides_here() -> Node3D:
+		if fig != _strides_for:
+			_strides_for = fig
+			if strides != null:
+				strides.queue_free()
+				strides = null
+			if _asked("--hero-gait", "KRATOR_HERO_GAIT", "res://data/hero/char/gaits.bin"):
+				var s: Node3D = (load("res://krator/hero/hero_stand_in.gd") as GDScript).new()
+				add_child(s)
+				if bool(s.call("setup", get_parent(), fig)):
+					strides = s
+				else:
+					s.queue_free()
+		return strides
 
 	func _show_hero(on: bool) -> void:
 		if hero != null:
@@ -2026,6 +2047,17 @@ class WalkerAvatarRig extends Node3D:
 		if not _yaw_initialized:
 			current_yaw = wrapf(cam_yaw_rad + PI, -PI, PI)
 			_yaw_initialized = true
+		if _strides_here() != null:
+			if h_spd >= 0.25:
+				current_yaw = atan2(world_horiz_vel.x, world_horiz_vel.z)
+			var stands := idle_clip if idle_clip != "" and fig.player != null and fig.player.has_animation(idle_clip) else "idle"
+			if fig._clip != stands:
+				fig.seat_legs("")
+				fig.play(stands)
+				current_clip = stands
+			fig.cloth = true
+			strides.call("sync", dt, global_position, world_horiz_vel, current_yaw)
+			return
 		if h_spd >= 0.25:
 			var want_yaw := atan2(world_horiz_vel.x, world_horiz_vel.z)
 			current_yaw = lerp_angle(current_yaw, want_yaw, clampf(dt * 12.0, 0.0, 1.0))
@@ -2067,6 +2099,12 @@ class WalkerAvatarRig extends Node3D:
 		beast_bank_rad: float = 0.0
 	) -> void:
 		_show_hero(false)                  # he has no seat of his own yet: the figure rides
+		if strides != null:                # nor have his strides: the figure sits by its own clip, and is given them again on the ground
+			strides.hero.call("take_off")
+			strides.queue_free()
+			strides = null
+			_strides_for = null
+			fig.transform = Transform3D.IDENTITY
 		if fig == null or not is_instance_valid(fig):
 			visible = false
 			return

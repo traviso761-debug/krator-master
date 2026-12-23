@@ -81,6 +81,11 @@ var grip := true                               # off: the feet follow the ground
 var alive := true
 var look_at := Vector2.ZERO                    # where he wants to look: yaw, pitch from straight ahead (radians)
 
+var sole := SOLE                               # what his shoes are thick
+var lift := 0.0                                # how much higher his hips stand than the hips the strides were fitted to
+var stand_q := PackedVector4Array()            # another way of standing than his own, if a figure has one (hero_gait.gd): local turns, all bones
+var stand_r := Vector3.ZERO                    # and where the hips are in it
+
 var _running := false
 var _vel := Vector3.ZERO
 var _yaw_rate := Spring.new()
@@ -104,6 +109,7 @@ var _from := [Vector3.ZERO, Vector3.ZERO]
 var _sink := Spring.new()
 var _on_heel := [false, false]
 var _raised := [0.0, 0.0]                      # how far each heel is lifted beyond the pose (radians)
+var _spent := [false, false]                   # its leg was left behind to its full length: it is off the ground until its next step
 var _down := [1.0, 1.0]                        # how firmly each foot stands: contact, a little eased
 var _under := []                               # each foot's two sole points, in the foot's own frame
 var _long := [0.0, 0.0]                        # its leg, straight
@@ -113,6 +119,7 @@ var stride := 1.0                              # his steps against the captured 
 var _tilt := [Vector3.UP, Vector3.UP]
 var _over := [Vector3.ZERO, Vector3.ZERO]      # the ground under each foot last frame, in the world
 var _ledge := [0.0, 0.0]                       # how far a foot in the air still is from it, after an edge
+var _near := PackedVector4Array()              # a turn a bone, to tell which side of the sphere the clips are on
 var _t := 0.0
 var _breath := 0.0
 var _blink_in := 2.0
@@ -123,13 +130,19 @@ var _rng := RandomNumberGenerator.new()
 var _started := false
 
 
-func setup(p: RefCounted) -> void:
+# build: another body's joints in the metres of the man the strides were fitted to ("rest_t"), and its shoes ("sole")
+func setup(p: RefCounted, build := {}) -> void:
 	names = p.head["bones"]
 	bones = names.size()
 	for x in p.head["parent"]:
 		parent.append(int(x))
 	var rq: PackedVector4Array = p.vec4s("rest_q")
 	rest_t = p.vec3s("rest_t")
+	sole = build.get("sole", SOLE)
+	if build.has("rest_t"):
+		var t: PackedVector3Array = build["rest_t"]
+		lift = t[HIPS].y - rest_t[HIPS].y
+		rest_t = t
 	for i in bones:
 		rest_q.append(Quaternion(rq[i].x, rq[i].y, rq[i].z, rq[i].w).normalized())
 		var l := Transform3D(Basis(rest_q[i]), rest_t[i])
@@ -137,6 +150,7 @@ func setup(p: RefCounted) -> void:
 		rest_i.append(rest_g[i].affine_inverse())
 	# every clip's turns on one side of the sphere, so a mix is a plain weighted sum
 	var idle: PackedVector4Array = p.vec4s("gait.idle.q")
+	_near = idle.slice(0, bones)
 	for c: String in p.head["gaits"]:
 		var h: Dictionary = p.head["gaits"][c]
 		var a: PackedVector4Array = p.vec4s("gait.%s.q" % c)
@@ -153,7 +167,7 @@ func setup(p: RefCounted) -> void:
 	for s in 2:
 		var f := rest_g[FOOT[s]].origin
 		var b := rest_g[TOE[s]].origin
-		_under.append([rest_i[FOOT[s]] * Vector3(f.x, -SOLE, f.z - 0.045), rest_i[FOOT[s]] * Vector3(b.x, -SOLE, b.z)])
+		_under.append([rest_i[FOOT[s]] * Vector3(f.x, -sole, f.z - 0.045), rest_i[FOOT[s]] * Vector3(b.x, -sole, b.z)])
 		_long[s] = rest_g[UPLEG[s]].origin.distance_to(rest_g[LEG[s]].origin) + rest_g[LEG[s]].origin.distance_to(f)
 	q.resize(bones)
 	g.resize(bones)
@@ -240,6 +254,13 @@ func _pose() -> void:
 		var f := x - floorf(x)
 		var wa := w * (1.0 - f)
 		var wb := w * f
+		if m[0] == "idle" and not stand_q.is_empty():
+			for b in bones:
+				sum[b] += stand_q[b] * (w if stand_q[b].dot(_near[b]) >= 0.0 else -w)
+			hips += (stand_r - Vector3(0, lift, 0)) * w
+			contact[0] += w
+			contact[1] += w
+			continue
 		var a: PackedVector4Array = c["q"]
 		var ia := i * bones
 		var ib := j * bones
@@ -255,7 +276,7 @@ func _pose() -> void:
 		else:
 			contact[0] += w
 			contact[1] += w
-	hips.y += SOLE                             # the clips stand on bare feet
+	hips.y += sole + lift                      # the clips stand on bare feet
 	for b in bones:
 		var v := sum[b].normalized()
 		q[b] = Quaternion(v.x, v.y, v.z, v.w)
@@ -376,11 +397,17 @@ func _feet(dt: float, node: Transform3D) -> void:
 	var at := [Vector3.ZERO, Vector3.ZERO]                       # where the ball's sole goes
 	var up_to := [Vector3.ZERO, Vector3.ZERO]                    # from there to the ankle
 	var lay := [Quaternion.IDENTITY, Quaternion.IDENTITY]
+	var side := [Vector3.RIGHT, Vector3.RIGHT]                   # the axis its heel lifts about: the foot's own, left of the way it points
 	var rise := [0.0, 0.0]
 	var due := [0.0, 0.0]                                        # how much each foot has to reach the ground: it bears him, or is about to
 	for s in 2:
 		var a := g[FOOT[s]].origin
 		var sh := Vector3(0, 0, (g[TOE[s]].origin.z - hips.z) * (stride - 1.0) * ss(0.02, 0.85, speed))      # a shorter or longer step about his middle
+		if _spent[s]:
+			if standing or contact[s] < 0.5:
+				_spent[s] = false
+			else:
+				contact[s] = 0.0
 		var hs: Vector3 = g[FOOT[s]] * (_under[s][0] as Vector3) + sh
 		var bs: Vector3 = g[FOOT[s]] * (_under[s][1] as Vector3) + sh
 		a += sh
@@ -455,6 +482,8 @@ func _feet(dt: float, node: Transform3D) -> void:
 		p += (Vector3.UP * 0.35 + (_tilt[s] as Vector3) * 0.65) * (maxf(pin.y, -0.004) - maxf(pin.y, 0.0) * firm + up)
 		at[s] = p + lay[s] * (bs - pin)
 		up_to[s] = lay[s] * (a - bs)
+		var ax_: Vector3 = lay[s] * (g[FOOT[s]].basis * (rest_i[FOOT[s]].basis * Vector3.RIGHT))
+		side[s] = (ax_ - Vector3.UP * ax_.y).normalized()
 		p = at[s]
 		var h: Vector3 = p + lay[s] * (hs - bs)                  # a stone under the heel lifts it
 		rise[s] = clampf((float(ground.call(h.x, h.z)) + clampf(hs.y, 0.0, 0.02) - h.y) / 0.17, 0.0, 0.35)
@@ -468,7 +497,7 @@ func _feet(dt: float, node: Transform3D) -> void:
 		var hp := g[UPLEG[s]].origin + Vector3(0, drop, 0)
 		var full: float = _long[s] * (0.996 if standing else 0.991)
 		var most: float = maxf(rise[s], 0.75 * ss(0.02, 0.25, hips.z - at[s].z) * ss(0.2, 0.9, speed))
-		var t: Vector3 = at[s] + _heel_up(up_to[s], _heel_for(s, hp, at[s], up_to[s], rise[s], most, full))
+		var t: Vector3 = at[s] + Quaternion(side[s], _heel_for(side[s], hp, at[s], up_to[s], rise[s], most, full)) * (up_to[s] as Vector3)
 		var flat := Vector2(hp.x - t.x, hp.z - t.z).length()
 		if hp.distance_to(t) > full and flat < full:
 			more = maxf(more, ((hp.y - t.y) - sqrt(full * full - flat * flat)) * float(due[s]))
@@ -477,11 +506,15 @@ func _feet(dt: float, node: Transform3D) -> void:
 	for s in 2:
 		var foot := g[FOOT[s]].basis.get_rotation_quaternion()
 		var toe := g[TOE[s]].basis.get_rotation_quaternion()
-		var th := _heel_for(s, g[UPLEG[s]].origin, at[s], up_to[s], rise[s], 0.95 if contact[s] > 0.3 and hips.z > at[s].z else float(rise[s]), _long[s] * 0.998)
-		th = maxf(th, float(_raised[s]) * exp(-dt / 0.05))            # once up it comes down over a few frames, planted or not
+		var th := _heel_for(side[s], g[UPLEG[s]].origin, at[s], up_to[s], rise[s], 0.95 if contact[s] > 0.3 and hips.z > at[s].z else float(rise[s]), _long[s] * 0.998)
+		var held_up: float = _raised[s]                               # once up it comes down over a few frames, planted or not
+		th = maxf(th, held_up - minf(held_up * (1.0 - exp(-dt / 0.05)), 7.5 * dt))
+		if _started and _held[s] and not standing and th > held_up + 9.0 * dt:
+			th = held_up + 9.0 * dt
+			_spent[s] = true
 		_raised[s] = th
-		_reach(s, at[s] + _heel_up(up_to[s], th), clampf(float(_down[s]), 0.0, 1.0))
-		_aim_bone(FOOT[s], Quaternion(_across(up_to[s]), th) * lay[s] * foot)
+		_reach(s, at[s] + Quaternion(side[s], th) * (up_to[s] as Vector3), clampf(float(_down[s]), 0.0, 1.0))
+		_aim_bone(FOOT[s], Quaternion(side[s], th) * lay[s] * foot)
 		_aim_bone(TOE[s], lay[s] * toe)
 
 
@@ -495,6 +528,7 @@ func settle() -> void:
 	_off = [Vector3.ZERO, Vector3.ZERO]
 	_spin = [0.0, 0.0]
 	_raised = [0.0, 0.0]
+	_spent = [false, false]
 	_ledge = [0.0, 0.0]
 	for s in 2:
 		_let_go(s)
@@ -514,24 +548,15 @@ func _let_go(s: int) -> void:                  # from here the foot comes back t
 	(_back[s] as Spring3).v = Vector3.ZERO
 
 
-static func _across(up_to: Vector3) -> Vector3:                     # the axis a heel lifts about, left of the way the foot points
-	var f := Vector3(-up_to.x, 0.0, -up_to.z)
-	return Vector3.UP.cross(f).normalized() if f.length() > 1e-4 else Vector3.RIGHT
-
-
-static func _heel_up(up_to: Vector3, th: float) -> Vector3:
-	return Quaternion(_across(up_to), th) * up_to
-
-
 # how far (radians) the heel lifts for the ankle to come within `full` of the hip: at least a, at most b
-func _heel_for(_s: int, hp: Vector3, at: Vector3, up_to: Vector3, a: float, b: float, full: float) -> float:
-	if b <= a or hp.distance_to(at + _heel_up(up_to, a)) <= full:
+func _heel_for(axis: Vector3, hp: Vector3, at: Vector3, up_to: Vector3, a: float, b: float, full: float) -> float:
+	if b <= a or hp.distance_to(at + Quaternion(axis, a) * up_to) <= full:
 		return a
-	if hp.distance_to(at + _heel_up(up_to, b)) > full:
+	if hp.distance_to(at + Quaternion(axis, b) * up_to) > full:
 		return b
 	for i in 9:
 		var m := (a + b) * 0.5
-		if hp.distance_to(at + _heel_up(up_to, m)) > full:
+		if hp.distance_to(at + Quaternion(axis, m) * up_to) > full:
 			a = m
 		else:
 			b = m

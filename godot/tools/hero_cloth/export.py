@@ -3,6 +3,7 @@
 The file is "KHG1", the header's length, a JSON header, then deflated arrays (the format of tools/hero_ground/pack.py).
 
 python export.py <body.glb> <anims.glb> <gaits.npz> <kit.npz> <hair.npz> <bake.npz> <out.bin> <texture folder (tex.py)>
+python export.py --gaits <hero.bin> <gaits.bin>          his strides alone, for the other figures (krator/hero/hero_gait.gd); the export writes them too
 """
 import json
 import os
@@ -42,6 +43,16 @@ class Pack:
             for b in self.body:
                 f.write(b)
         return 8 + len(h) + self.at
+
+
+def strides(src, out):
+    """the bones and the gaits out of a finished file, in a small one of their own"""
+    b = open(src, 'rb').read(); assert b[:4] == b'KHG1'; n = struct.unpack('<I', b[4:8])[0]; h = json.loads(b[8:8 + n]); body = b[8 + n:]
+    P = Pack(); P.head = {'arrays': {}, 'bones': h['bones'], 'parent': h['parent'], 'gaits': h['gaits']}
+    for name, a in h['arrays'].items():
+        if name in ('rest', 'rest_q', 'rest_t') or name.startswith('gait.'):
+            z = body[a['at']:a['at'] + a['z']]; P.head['arrays'][name] = dict(a, at=P.at); P.body.append(z); P.at += len(z)
+    return P.write(out)
 
 
 def finer(V, N, F, extra, J, W):
@@ -207,4 +218,7 @@ def _islands(F, n):
 
 
 if __name__ == '__main__':
-    main(*sys.argv[1:9])
+    if sys.argv[1] == '--gaits':
+        print('gaits', strides(sys.argv[2], sys.argv[3]), 'bytes')
+    else:
+        main(*sys.argv[1:9]); strides(sys.argv[7], os.path.join(os.path.dirname(sys.argv[7]), 'gaits.bin'))
