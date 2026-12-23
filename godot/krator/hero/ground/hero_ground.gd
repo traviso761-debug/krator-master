@@ -13,11 +13,11 @@ extends Node3D
 
 const DIR := "res://data/hero/ground/"
 const ORIGIN := Vector3(-609984.0, 1500.0, -53200.0)
-const CELLS := 256                       # a ring is this many cells across, its hole half as many
+const CELLS := 192                       # a ring is this many cells across, its hole half as many
 const FINEST := 0.03125
 const RINGS := 10
-const SHADE_CELLS := 128                 # the coarser grid that throws the land's shadows in its place, its finest cell, its rings
-const SHADE_FINEST := 0.125
+const SHADE_CELLS := 96                  # the coarser grid that throws the land's shadows in its place, its finest cell, its rings
+const SHADE_FINEST := 0.25
 const SHADE_RINGS := 6
 const SHADOWS_ONLY := GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 const CRAG := 4.6                        # metres a repeat of the slab picture covers (ground_rim.gdshader)
@@ -27,29 +27,35 @@ const ROCK := ["blocks", "gneiss", "crag"]
 const GROUND_SHADER := preload("res://shaders/hero/ground_rim.gdshader")
 const WALL_SHADER := preload("res://shaders/hero/rock_wall.gdshader")
 const SCAN_SHADER := preload("res://shaders/hero/rock_scan.gdshader")
+const DARK_SHADER := preload("res://shaders/hero/rock_shade.gdshader")
 const GRASS_SHADER := preload("res://shaders/hero/grass_blades.gdshader")
-const GRASS_CELL := 0.36                 # metres a tussock has to itself, and the short growth between (ground_scatter.gdshaderinc)
-const FILL_CELL := 0.14
-# the grass's levels: tussocks along a tile's side, blades in one, joints up a blade, seed stalks, how far (m), shapes, how
-# much wider its blades are
-const GRASS := [[9, 168, 4, 5, 8.0, 2, 1.0], [14, 52, 3, 3, 15.0, 1, 1.5], [20, 24, 2, 2, 28.0, 1, 2.2], [35, 10, 2, 1, 50.0, 1, 3.4], [70, 4, 1, 0, 118.0, 1, 5.5]]
-# the short growth between: patches along a tile's side, blades in one, joints, from and to how far, how much wider
-const FILL := [[24, 24, 2, -1.0, 8.5, 1.0], [48, 9, 1, 8.5, 21.0, 2.2]]
-const GRASS_SHADE := [9, 18, 3, 2, 9.0, 1, 3.0]     # the tussocks that throw the shadows: few blades, broad ones
-# the loose stones: a cell (m, PB_CELL there), cells along a tile's side, how far they are drawn; the ground draws their shade
-const PEBBLES := [[0.30, 10, 14.0], [0.125, 24, 7.0], [0.055, 40, 3.8]]
-const PEBBLE_SHAPES := 5
+const GRASS_CELL := 0.36                 # metres a tussock has to itself, and a square of the short growth between
+const FILL_CELL := 0.28                  # (GR_CELL and GR_FILL in ground_scatter.gdshaderinc)
+# the tussocks' levels: cells along a tile's side, blades in one, joints up a blade, seed stalks, how far (m), shapes, how much
+# wider its blades are. Each level has about two in five of the blades of the one before it (grass_blades.gdshader `many`)
+const GRASS := [[6, 96, 4, 3, 4.6, 2, 1.0], [9, 44, 2, 2, 10.5, 2, 1.5], [15, 17, 2, 1, 22.0, 1, 2.2], [26, 8, 1, 0, 44.0, 1, 4.0], [48, 4, 1, 0, 74.0, 1, 6.5]]
+# the short growth's: squares along a tile's side, blades in one, joints, how far, how much wider
+const FILL := [[7, 58, 3, 4.6, 1.0], [12, 24, 2, 10.5, 1.6], [21, 13, 1, 24.0, 2.6], [40, 4, 1, 52.0, 5.0]]
+const GRASS_SHADE := [6, 26, 2, 1, 6.0, 1, 2.2]     # the tussocks that throw the shadows: fewer blades, broader ones
+# the loose stones: which of the three sizes, cells along a tile's side, level of the scan, from and to how far (m), shapes of
+# the five; the ground draws their shade
+const PEBBLE_CELL := [0.30, 0.125, 0.055]    # metres of a cell for each size (PB_CELL there)
+const PEBBLES := [[0, 5, 0, -1.0, 2.4, 3], [0, 10, 1, 2.4, 6.0, 3], [0, 14, 2, 6.0, 14.0, 3], [1, 12, 1, -1.0, 1.7, 3], [1, 18, 2, 1.7, 6.0, 3], [2, 26, 3, -1.0, 3.0, 3]]
 const SCANS := {"a": 3, "b": 4}         # scan sets (tools/hero_ground/bake_rocks.py SETS) and how many layers each holds
+const ROCK_FAR := Vector2(2.5, 420.0)      # a rock narrower than this (m) is drawn to so many times its width
 const PLANT_SHADER := preload("res://shaders/hero/grass_plant.gdshader")
 const WOOD_SHADER := preload("res://shaders/hero/grass_wood.gdshader")
 const PEBBLE_SHADER := preload("res://shaders/hero/rock_pebble.gdshader")
 # a tree's levels: share of its tufts, how much larger they are drawn, metres it is seen from and to
-const TREE_LODS := [[1.0, 1.0, 0.0, 26.0], [0.42, 1.38, 26.0, 75.0], [0.15, 2.05, 75.0, 230.0], [0.045, 3.5, 230.0, 2600.0]]
+const TREE_LODS := [[1.0, 1.0, 0.0, 18.0], [0.42, 1.38, 18.0, 45.0], [0.15, 2.05, 45.0, 150.0], [0.045, 3.5, 150.0, 2600.0]]
 const TREE_SHADE := 2                    # the level that throws a tree's shadow from near
-# metres each level of a small plant is seen from and to; scrub stands past the path's own plants
-const SMALL_LODS := {"cushion": [0.0, 30.0, 62.0, 150.0], "heath": [0.0, 30.0, 70.0, 220.0], "poppy": [0.0, 26.0, 48.0, 95.0], "scrub": [0.0, 190.0, 1500.0]}
+# metres each level of a small plant is seen from and to; scrub stands past the path's own plants, clusters of leaves only: what
+# stands within 150 m of the path is a "bush", a node each, that takes its own level by its size and distance
+const SMALL_LODS := {"cushion": [0.0, 8.0, 24.0, 90.0], "heath": [0.0, 10.0, 32.0, 160.0], "poppy": [0.0, 9.0, 24.0, 70.0], "scrub": [0.0, 230.0, 1500.0]}
 const SMALL_SHADE := ["cushion", "heath"]    # those whose second level throws the shadow of the first
 const FAR_SHADER := preload("res://shaders/hero/ground_far.gdshader")
+# how eagerly these take their coarser levels (GeometryInstance3D.lod_bias); a rock's shadow is thrown by a coarser one still
+const COARSE := {"Wall": 0.40, "Far": 0.4, "Rocks": 0.42, "Rock shade": 0.14}
 
 var ground_mat: ShaderMaterial
 var wall_mat: ShaderMaterial
@@ -71,6 +77,7 @@ var _grass: Array[Dictionary] = []
 var _seers: Array[ShaderMaterial] = []         # materials that keep a leaf a pixel wide: they are told where the eye is
 var _rings: Array[Dictionary] = []             # a clipmap each: {rings, meshes, finest}
 var _stones := {}                              # tiles of loose stones that hold any
+var _spans := {}                               # tiles: their lowest and highest ground
 
 
 # ---------------------------------------------------------------------------------------------------- the baked files
@@ -96,8 +103,8 @@ static func part(b: Dictionary, name: String) -> PackedByteArray:
 	return z.decompress(int(a["raw"]), FileAccess.COMPRESSION_DEFLATE)
 
 
-# the surfaces of a baked mesh file as meshes, made on the worker pool
-static func meshes(b: Dictionary, prefix := "") -> Array[ArrayMesh]:
+# the surfaces of a baked mesh file as meshes, made on the worker pool; `skip` leaves out that many of the finest levels
+static func meshes(b: Dictionary, prefix := "", skip := 0) -> Array[ArrayMesh]:
 	var S: Array = b["head"]["surfaces"]
 	var raw := []
 	raw.resize(S.size())
@@ -109,8 +116,13 @@ static func meshes(b: Dictionary, prefix := "") -> Array[ArrayMesh]:
 			"aabb": AABB(Vector3(bb[0], bb[1], bb[2]), Vector3(bb[3], bb[4], bb[5])), "uv_scale": Vector4()}
 		if s.has("lods"):                      # coarser index lists over the same vertices: [error in metres, indices, ...]
 			var flat := []
-			for j in (s["lods"] as Array).size():
-				flat.append(float(s["lods"][j]["edge"]))
+			var L: Array = s["lods"]
+			var from := mini(skip, L.size())
+			if from > 0:
+				raw[i]["index_count"] = int(L[from - 1]["n"])
+				raw[i]["index_data"] = part(b, "%s%dl%d" % [prefix, i, from - 1])
+			for j in range(from, L.size()):
+				flat.append(float(L[j]["edge"]))
 				flat.append(part(b, "%s%dl%d" % [prefix, i, j]))
 			raw[i]["lods"] = flat, S.size())
 	WorkerThreadPool.wait_for_group_task_completion(task)
@@ -217,6 +229,17 @@ func build(opts := {}) -> void:
 	print("hero_ground: built in %d ms" % (Time.get_ticks_msec() - t0))
 
 
+## show or hide a kind of thing, to compare: grass, rocks (loose stones too), plants, wall, far. The ground stops drawing its
+## shade with it
+func show_part(kind: String, on: bool) -> void:
+	for n: String in {"grass": ["Grass"], "rocks": ["Rocks", "Rock shade", "Pebbles"], "plants": ["Plants"], "wall": ["Wall"], "far": ["Far"]}.get(kind, []):
+		var r := get_node_or_null(n) as Node3D
+		if r != null:
+			r.visible = on
+	if kind == "grass" or kind == "rocks":
+		ground_mat.set_shader_parameter("blades" if kind == "grass" else "stones", 1.0 if on else 0.0)
+
+
 func _mat(s: Shader) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = s
@@ -235,56 +258,86 @@ func _mount(n: String, ms: Array[ArrayMesh], mat: ShaderMaterial, shadow: bool) 
 		i.material_override = mat
 		i.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadow else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		i.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+		i.lod_bias = COARSE.get(n, 1.0)
 		root.add_child(i)
 		tris += m.surface_get_array_index_len(0) / 3
 	counts[n] = {"chunks": ms.size(), "triangles": tris}
 	return root
 
 
-# the scans, each placed many times: a MultiMesh for every model in every 64 m square
+# the scans, each placed many times, and every one a node of its own: it takes the level that its own size and distance ask for,
+# and the engine draws those alike together (in a MultiMesh the whole square would take the nearest one's level)
 func _make_rocks(soil_c: Texture2DArray, soil_n: Texture2DArray) -> void:
 	var b := blob(DIR + "rocks.bin")
 	if b.is_empty():
 		return
 	var ms := meshes(b)
-	var mats := {}
+	var dark := meshes(b, "", 1)
 	for k: String in SCANS:
-		var m := _mat(SCAN_SHADER)
-		bind_maps(m)
 		var names := range(SCANS[k]).map(func(i: int) -> String: return "scan_%s%d" % [k, i])
 		_scans[k] = [texture_array(names, "c"), texture_array(names, "n")]
-		m.set_shader_parameter("scan_c", _scans[k][0])
-		m.set_shader_parameter("scan_n", _scans[k][1])
-		m.set_shader_parameter("soil_c", soil_c)
-		m.set_shader_parameter("soil_n", soil_n)
-		m.set_shader_parameter("rock_c", _rock_c)
-		m.set_shader_parameter("rock_n", _rock_n)
-		mats[k] = m
 	_make_pebbles(soil_c, soil_n, ms, b["head"]["surfaces"])
 	var root := Node3D.new()
 	root.name = "Rocks"
 	add_child(root)
-	var at := part(b, "at")
-	var n := 0; var tris := 0
+	var shades := Node3D.new()
+	shades.name = "Rock shade"
+	add_child(shades)
+	var at := part(b, "at").to_float32_array()
+	var mats := {}
+	var darks := {}
+	var near := {}                                        # squares a small stone's shadow is seen in from the path
+	for p in _path:
+		for a in 9:
+			near[Vector2i(floori(p.x / 6.0) + a % 3 - 1, floori(p.z / 6.0) + a / 3 - 1)] = true
+	var tris := 0
 	for g: Array in b["head"]["groups"]:
-		var s: Dictionary = b["head"]["surfaces"][int(g[0])]
-		var mm := MultiMesh.new()
-		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.use_custom_data = true
-		mm.mesh = ms[int(g[0])]
-		mm.instance_count = int(g[2])
-		mm.buffer = at.slice(int(g[1]) * 64, (int(g[1]) + int(g[2])) * 64).to_float32_array()
-		var i := MultiMeshInstance3D.new()
-		i.multimesh = mm
-		i.material_override = mats[s["set"]]
-		i.set_instance_shader_parameter("layer", float(s["layer"]))
-		i.position = Vector3(g[3], g[4], g[5])
-		i.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
-		i.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
-		root.add_child(i)
-		n += int(g[2])
+		var q := int(g[0])
+		var s: Dictionary = b["head"]["surfaces"][q]
+		var box: Array = s["aabb"]
+		var wide := maxf(maxf(box[3], box[4]), box[5])
+		if not mats.has(q):
+			var m := _mat(SCAN_SHADER)
+			bind_maps(m)
+			for t: Array in [["scan_c", _scans[s["set"]][0]], ["scan_n", _scans[s["set"]][1]], ["soil_c", soil_c], ["soil_n", soil_n], ["rock_c", _rock_c], ["rock_n", _rock_n],
+					["layer", float(s["layer"])], ["extent", Vector3(box[3], box[4], box[5])]]:
+				m.set_shader_parameter(t[0], t[1])
+			mats[q] = m
+			if int(s["i"]) > 6000:                       # the small stones are cheap enough to throw their own
+				darks[q] = ShaderMaterial.new()
+				darks[q].shader = DARK_SHADER
+				darks[q].set_shader_parameter("coarse", COARSE["Rock shade"])
+				darks[q].set_shader_parameter("most", 0.035 * wide)
+				_seers.append(darks[q])
+		for i in range(int(g[1]) * 16, (int(g[1]) + int(g[2])) * 16, 16):
+			var n := _one(ms[q], mats[q], at, i, Vector3(g[3], g[4], g[5]))
+			var size := wide * n.transform.basis.x.length()
+			if size < ROCK_FAR.x:
+				n.visibility_range_end = maxf(size * ROCK_FAR.y, 60.0)
+			var small: bool = size < 0.35 and not near.has(Vector2i(floori(n.position.x / 6.0), floori(n.position.z / 6.0)))
+			n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if small else GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
+			n.lod_bias = COARSE["Rocks"]
+			root.add_child(n)
+			if darks.has(q) and not small:
+				n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				var d := _one(dark[q], darks[q], at, i, Vector3(g[3], g[4], g[5]))
+				d.cast_shadow = SHADOWS_ONLY
+				d.lod_bias = COARSE["Rock shade"]
+				d.visibility_range_end = n.visibility_range_end
+				shades.add_child(d)
 		tris += int(g[2]) * int(s["i"]) / 3
-	counts["Rocks"] = {"chunks": root.get_child_count(), "instances": n, "triangles at full detail": tris}
+	counts["Rocks"] = {"pieces": root.get_child_count(), "shadows of their own": shades.get_child_count(), "models": mats.size(), "triangles at full detail": tris}
+
+
+# one thing as a node of its own, placed by a row of a baked list (three rows of a transform, from the group's middle)
+func _one(mesh: Mesh, mat: Material, at: PackedFloat32Array, i: int, middle: Vector3) -> MeshInstance3D:
+	var n := MeshInstance3D.new()
+	n.mesh = mesh
+	n.material_override = mat
+	n.transform = Transform3D(Vector3(at[i], at[i + 4], at[i + 8]), Vector3(at[i + 1], at[i + 5], at[i + 9]), Vector3(at[i + 2], at[i + 6], at[i + 10]),
+		middle + Vector3(at[i + 3], at[i + 7], at[i + 11]))
+	n.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	return n
 
 
 # the pines and shrubs (wood and a list of tufts each), and the small plants in 32 m squares
@@ -354,11 +407,20 @@ func _make_plants() -> void:
 	counts["Trees"] = {"count": b["head"]["trees"].size(), "triangles at full detail": tris}
 	var at := part(b, "at")
 	var many := 0
+	var lone := _mat(PLANT_SHADER)
+	lone.set_shader_parameter("lone", 1.0)
+	_seers.append(lone)
 	for g: Array in b["head"]["groups"]:
-		var r: Array = SMALL_LODS[str(g[0]).left(-1)]
 		var buf := at.slice(int(g[1]) * 64, (int(g[1]) + int(g[2])) * 64).to_float32_array()
 		many += int(g[2])
 		var kind := str(g[0]).left(-1)
+		if kind == "bush":
+			for j in range(0, buf.size(), 16):
+				var n := _one(by[g[0]], lone, buf, j, Vector3(g[3], g[4], g[5]))
+				n.name = "Bush%d" % root.get_child_count()
+				root.add_child(n)
+			continue
+		var r: Array = SMALL_LODS[kind]
 		for l in r.size() - 1:
 			var mm := MultiMesh.new()
 			mm.transform_format = MultiMesh.TRANSFORM_3D
@@ -401,13 +463,13 @@ func _make_pebbles(soil_c: Texture2DArray, soil_n: Texture2DArray, ms: Array[Arr
 	var root := Node3D.new()
 	root.name = "Pebbles"
 	add_child(root)
-	for o in PEBBLES.size():
-		var q: Array = PEBBLES[o]
-		for v in PEBBLE_SHAPES:
-			_field(root, _cells(by["pebble%d.%d" % [v, o]], float(q[0]), int(q[1]), PEBBLE_SHAPES, v), m, float(q[0]) * int(q[1]), float(q[2]), 0.0, 0, "Pebbles%d.%d" % [o, v],
+	for q: Array in PEBBLES:
+		var cell: float = PEBBLE_CELL[q[0]]
+		for v in int(q[5]):
+			_field(root, _cells(by["pebble%d.%d" % [v, q[2]]], cell, q[1], q[5], v), m, cell * int(q[1]), q[4], maxf(q[3], 0.0), 0, "Pebbles%d.%d.%d" % [q[0], q[2], v],
 				func(t: GeometryInstance3D) -> void:
-					t.set_instance_shader_parameter("octave", float(o))
-					t.set_instance_shader_parameter("reach", float(q[2])), _stony)
+					t.set_instance_shader_parameter("octave", float(q[0]))
+					t.set_instance_shader_parameter("reach", Vector3(q[3], q[4], 1.0 if q[2] == [2, 2, 3][q[0]] else 0.0)), _stony)
 
 
 # an instance at the middle of every cell of a tile that this shape draws: `shapes` of them share the cells out between them
@@ -434,7 +496,6 @@ func _field(root: Node3D, mm: MultiMesh, mat: ShaderMaterial, size: float, far: 
 		var t := MultiMeshInstance3D.new()
 		t.multimesh = mm
 		t.material_override = mat
-		t.custom_aabb = AABB(Vector3(-0.5, -12, -0.5), Vector3(size + 1.0, 26, size + 1.0))
 		t.cast_shadow = shadow as GeometryInstance3D.ShadowCastingSetting
 		t.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 		if set_up.is_valid():
@@ -487,56 +548,75 @@ func _make_rings() -> void:
 	follow(_path[0] if not _path.is_empty() else Vector3.ZERO)
 
 
-# one full grid, then rings with their hole at each of the four places the finer grid can snap to
+# one full grid, then rings with their hole at each of the four places the finer grid can snap to; every one in blocks, so that
+# what lies behind the eye is not drawn
 func _clipmap(name_: String, cells: int, finest: float, rings: int, shadow: int, sink: float) -> void:
-	var ms: Array[ArrayMesh] = [_grid(cells, -1, -1), _grid(cells, 0, 0), _grid(cells, 1, 0), _grid(cells, 0, 1), _grid(cells, 1, 1)]
+	var ms := [_grid(cells, -1, -1), _grid(cells, 0, 0), _grid(cells, 1, 0), _grid(cells, 0, 1), _grid(cells, 1, 1)]
 	var root := Node3D.new()
 	root.name = name_
 	add_child(root)
-	var L: Array[MeshInstance3D] = []
+	var L: Array[Node3D] = []
+	var tris := 0
 	for i in rings:
 		var c := finest * pow(2.0, i)
-		var n := MeshInstance3D.new()
-		n.name = "Ring%d" % i
-		n.mesh = ms[0 if i == 0 else 1]
-		n.material_override = ground_mat
-		n.scale = Vector3(c, 1.0, c)
-		n.custom_aabb = AABB(Vector3(-cells / 2 - 2, -60, -cells / 2 - 2), Vector3(cells + 4, 220, cells + 4))
-		n.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
-		n.set_instance_shader_parameter("cell", c)
-		n.set_instance_shader_parameter("half_", cells * 0.5)
-		n.set_instance_shader_parameter("sink", sink)
-		n.cast_shadow = shadow as GeometryInstance3D.ShadowCastingSetting
-		root.add_child(n)
-		L.append(n)
-	_rings.append({"rings": L, "meshes": ms, "finest": finest})
-	counts[name_] = {"chunks": rings, "triangles": cells * cells * 2 + (rings - 1) * cells * cells * 3 / 2}
+		var r := Node3D.new()
+		r.name = "Ring%d" % i
+		r.scale = Vector3(c, 1.0, c)
+		root.add_child(r)
+		for m: ArrayMesh in ms[mini(i, 1)]:
+			var n := MeshInstance3D.new()
+			n.mesh = m
+			n.material_override = ground_mat
+			n.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+			n.set_instance_shader_parameter("cell", c)
+			n.set_instance_shader_parameter("half_", cells * 0.5)
+			n.set_instance_shader_parameter("sink", sink)
+			n.cast_shadow = shadow as GeometryInstance3D.ShadowCastingSetting
+			r.add_child(n)
+			tris += m.surface_get_array_index_len(0) / 3
+		L.append(r)
+	_rings.append({"rings": L, "meshes": ms, "finest": finest, "cells": cells, "holes": PackedInt32Array(range(rings).map(func(i: int) -> int: return mini(i, 1)))})
+	counts[name_] = {"rings": rings, "triangles": tris}
 
 
-static func _grid(cells: int, ox: int, oz: int) -> ArrayMesh:
-	var h := cells / 2
-	var v := PackedVector3Array()
-	v.resize((cells + 1) * (cells + 1))
-	for j in cells + 1:
-		for i in cells + 1:
-			v[j * (cells + 1) + i] = Vector3(i - h, 0, j - h)
-	var idx := PackedInt32Array()
-	var hole := ox >= 0
-	var q := cells / 4
-	for j in cells:
-		for i in cells:
-			var a := i - h; var b := j - h
-			if hole and a >= ox - q and a < ox + q and b >= oz - q and b < oz + q:
+# a grid of cells round the origin, less a hole half as wide that lies ox, oz off the middle (-1: none), in blocks a quarter
+# as wide as the whole
+static func _grid(cells: int, ox: int, oz: int) -> Array[ArrayMesh]:
+	var h := cells / 2; var q := cells / 4
+	var out: Array[ArrayMesh] = []
+	for bz in 4:
+		for bx in 4:
+			if ox >= 0 and bx in [1, 2] and bz in [1, 2]:
 				continue
-			var k := j * (cells + 1) + i
-			idx.append_array([k, k + 1, k + cells + 2, k, k + cells + 2, k + cells + 1])
-	var arr := []
-	arr.resize(Mesh.ARRAY_MAX)
-	arr[Mesh.ARRAY_VERTEX] = v
-	arr[Mesh.ARRAY_INDEX] = idx
-	var m := ArrayMesh.new()
-	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
-	return m
+			# a hole that has moved a cell leaves a strip behind it: the blocks before it take that, its corner once
+			var x0 := bx * q - h; var z0 := bz * q - h; var x1 := x0 + q; var z1 := z0 + q
+			if ox == 1 and bx == 0 and bz in [1, 2]:
+				x1 += 1
+			if oz == 1 and bz == 0 and bx in [1, 2]:
+				z1 += 1
+			var w := x1 - x0 + 1
+			var v := PackedVector3Array()
+			for b in range(z0, z1 + 1):
+				for a in range(x0, x1 + 1):
+					v.append(Vector3(a, 0, b))
+			var idx := PackedInt32Array()
+			for b in range(z0, z1):
+				for a in range(x0, x1):
+					if ox >= 0 and a >= ox - q and a < ox + q and b >= oz - q and b < oz + q:
+						continue
+					if ox == 1 and oz == 1 and bz == 0 and a == -q and b == -q:
+						continue
+					var k := (b - z0) * w + a - x0
+					idx.append_array([k, k + 1, k + w + 1, k, k + w + 1, k + w])
+			var arr := []
+			arr.resize(Mesh.ARRAY_MAX)
+			arr[Mesh.ARRAY_VERTEX] = v
+			arr[Mesh.ARRAY_INDEX] = idx
+			var m := ArrayMesh.new()
+			m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+			m.custom_aabb = AABB(Vector3(x0 - 2, -60, z0 - 2), Vector3(x1 - x0 + 4, 220, z1 - z0 + 4))
+			out.append(m)
+	return out
 
 
 # ---------------------------------------------------------------------------------------------------------- the grass
@@ -552,28 +632,23 @@ func _make_grass() -> void:
 	var from := -1.0
 	for l in GRASS.size():
 		var q: Array = GRASS[l]
-		var far: float = q[4]
-		var set_up := func(t: GeometryInstance3D) -> void:
-			t.set_instance_shader_parameter("reach", Vector2(from, far))
-			t.set_instance_shader_parameter("level", float(l))
 		for v in int(q[5]):
-			var rng := RandomNumberGenerator.new()
-			rng.seed = 7100 + l * 10 + v
-			_field(root, _cells(_tussock(l, q[1], q[2], q[3], rng, q[6]), GRASS_CELL, q[0], q[5], v), grass_mat, GRASS_CELL * int(q[0]), far, maxf(from, 0.0), 0, "Grass%d.%d" % [l, v], set_up)
-		from = far
-	var rng3 := RandomNumberGenerator.new()
-	rng3.seed = 7300
-	_field(root, _cells(_tussock(0, GRASS_SHADE[1], GRASS_SHADE[2], GRASS_SHADE[3], rng3, GRASS_SHADE[6]), GRASS_CELL, GRASS_SHADE[0], 1, 0), grass_mat, GRASS_CELL * int(GRASS_SHADE[0]), GRASS_SHADE[4], 0.0, SHADOWS_ONLY, "Grass shade",
-		func(t: GeometryInstance3D) -> void:
-			t.set_instance_shader_parameter("reach", Vector2(-1.0, GRASS_SHADE[4]))
-			t.set_instance_shader_parameter("level", 0.0))
+			_field(root, _cells(_tussock(q, 7100 + l * 10 + v), GRASS_CELL, q[0], q[5], v), grass_mat, GRASS_CELL * int(q[0]), q[4], maxf(from, 0.0), 0, "Grass%d.%d" % [l, v],
+				_level.bind(from, float(q[4]), float(l), l == GRASS.size() - 1))
+		from = float(q[4])
+	_field(root, _cells(_tussock(GRASS_SHADE, 7300), GRASS_CELL, GRASS_SHADE[0], 1, 0), grass_mat, GRASS_CELL * int(GRASS_SHADE[0]), GRASS_SHADE[4], 0.0, SHADOWS_ONLY, "Grass shade",
+		_level.bind(-1.0, float(GRASS_SHADE[4]), 0.0, false))
+	from = -1.0
 	for l in FILL.size():
 		var q: Array = FILL[l]
-		var rng2 := RandomNumberGenerator.new()
-		rng2.seed = 7177 + l
-		_field(root, _cells(_tussock(-1, q[1], q[2], 0, rng2, q[5]), FILL_CELL, q[0], 1, 0), grass_mat, FILL_CELL * int(q[0]), q[4], maxf(q[3], 0.0), 0, "Grass fill%d" % l, func(t: GeometryInstance3D) -> void:
-			t.set_instance_shader_parameter("reach", Vector2(q[3], q[4]))
-			t.set_instance_shader_parameter("level", -1.0 - l))
+		_field(root, _cells(_sward(q, 7177 + l), FILL_CELL, q[0], 1, 0), grass_mat, FILL_CELL * int(q[0]), q[3], maxf(from, 0.0), 0, "Grass fill%d" % l, _level.bind(from, float(q[3]), -1.0 - l, l == FILL.size() - 1))
+		from = float(q[3])
+
+
+static func _level(t: GeometryInstance3D, from: float, to: float, level: float, last: bool) -> void:
+	t.set_instance_shader_parameter("reach", Vector2(from, to))
+	t.set_instance_shader_parameter("level", level)
+	t.set_instance_shader_parameter("last", 1.0 if last else 0.0)
 
 
 ## whoever walks through the grass: blades part round these feet (local metres), `wide` metres out
@@ -582,79 +657,98 @@ func set_walker(feet: Vector3, wide := 0.42) -> void:
 		grass_mat.set_shader_parameter("walker", Vector4(feet.x, feet.y, feet.z, wide))
 
 
-# one tussock, a metre tall: blades from a tight foot, upright in the middle and arching over outside, tips hanging; seed
-# stalks standing clear of them. Level -1: a few short blades and a fallen straw or two
-static func _tussock(level: int, blades: int, joints: int, stalks: int, rng: RandomNumberGenerator, wide := 1.0) -> ArrayMesh:
-	var V := PackedVector3Array(); var N := PackedVector3Array(); var U := PackedVector2Array(); var C := PackedColorArray(); var R := PackedVector2Array(); var I := PackedInt32Array()
-	for b in blades + stalks:
-		var stalk := b >= blades
-		var u := pow(rng.randf(), 0.62)                    # 0 in the middle, 1 outside
-		var lying := level < 0 and b % 3 == 0
-		var az := rng.randf() * TAU
+# blades gathered into one mesh, each its own shape about its foot (what the arrays hold: grass_blades.gdshader)
+class Sheaf:
+	var V := PackedVector3Array(); var N := PackedVector3Array(); var U := PackedVector2Array(); var R := PackedVector2Array()
+	var C := PackedColorArray(); var I := PackedInt32Array()
+
+	func point(p: Vector3, side: Vector3, w: float, up: float, foot: Vector2, col: Color) -> void:
+		V.append(p); N.append(side); U.append(Vector2(w, up)); R.append(foot); C.append(col)
+
+	# a blade leaves its foot `th` off the upright toward `az` and has bent by `bend` more at its tip; `whole`: as wide at the end
+	func blade(foot: Vector2, az: float, th: float, bend: float, length: float, hw: float, twist: float, joints: int, col: Color, whole := false) -> PackedVector3Array:
 		var out := Vector2.from_angle(az)
-		var foot := out * 0.17 * u * (0.75 if not stalk else 0.4)
-		var th := deg_to_rad(lerpf(3.0, 44.0, u) + rng.randfn(0.0, 6.0))
-		var bend := deg_to_rad(lerpf(18.0, 100.0, pow(rng.randf(), 0.8)) * (0.45 + 0.70 * u))
-		var length := lerpf(1.08, 0.86, u) * rng.randf_range(0.58, 1.14)
-		if stalk:
-			th = deg_to_rad(rng.randf_range(3.0, 17.0)); bend = deg_to_rad(rng.randf_range(6.0, 26.0)); length = rng.randf_range(1.45, 1.95)
-		elif level < 0:
-			length = rng.randf_range(0.7, 1.25)
-			foot = Vector2.from_angle(rng.randf() * TAU) * rng.randf() * 0.9
-		var hw := (0.0008 if stalk else 0.0009 + 0.0015 * rng.randf()) * wide
-		var side := Vector3(-out.y, 0, out.x).rotated(Vector3.UP, rng.randf_range(-0.75, 0.75))
-		var id := rng.randf(); var stiff := rng.randf()
-		var k0 := V.size()
-		var P := PackedVector3Array()
-		var p := Vector3(foot.x, 0.0, foot.y)
-		if lying:                                            # a straw lies where it fell
-			length = rng.randf_range(1.3, 3.2)
-			p.y = 0.10
-			th = deg_to_rad(86.0); bend = deg_to_rad(4.0)
-			side = Vector3(-out.y, 0, out.x)
+		var side := Vector3(-out.y, 0, out.x).rotated(Vector3.UP, twist)
+		var P := PackedVector3Array(); var p := Vector3.ZERO
+		var k := V.size()
 		for j in joints + 1:
 			P.append(p)
 			var a := th + bend * pow((j + 0.5) / joints, 1.35)
 			p += Vector3(out.x * sin(a), cos(a), out.y * sin(a)) * (length / joints)
-		for j in joints + 1:
 			var t := float(j) / joints
-			var w := hw * (1.0 if stalk or lying else (1.0 - pow(t, 2.4)) * (0.70 + 0.60 * t))
-			var col := Color(id, 0.5 if stalk else 0.0, stiff, u)
-			var at := t if not lying else 0.6
-			if j == joints and not stalk:
-				V.append(P[j]); R.append(foot); N.append(side); U.append(Vector2(0, at)); C.append(col)
+			var w := maxf(hw * (1.0 if whole else (1.0 - pow(t, 2.4)) * (0.70 + 0.60 * t)), 0.0002)
+			if j == joints and not whole:
+				point(P[j], side, 0.0, t, foot, col)
 			else:
-				for s: float in [-1.0, 1.0]:
-					V.append(P[j]); R.append(foot); N.append(side); U.append(Vector2(s * maxf(w, 0.0002), at)); C.append(col)
+				point(P[j], side, -w, t, foot, col)
+				point(P[j], side, w, t, foot, col)
 		for j in joints:
-			var q := k0 + j * 2
-			if j == joints - 1 and not stalk:
-				I.append_array([q, q + 1, q + 2])
-			else:
-				I.append_array([q, q + 1, q + 3, q, q + 3, q + 2])
-		if stalk:
-			# the head: a loose plume of short glumes round the last quarter of the stalk
-			var many := maxi(9 >> level, 1)
-			for g in many:
-				var f := (g + 0.5) / many
-				var x := lerpf(joints * 0.74, float(joints), f)
-				var c := P[mini(int(x), joints - 1)].lerp(P[mini(int(x) + 1, joints)], x - minf(floorf(x), joints - 1.0))
-				var turn := g * 2.4 + az
-				var tip := c + Vector3(cos(turn) * 0.62, 1.1, sin(turn) * 0.62).normalized() * (0.085 + 0.10 * (1.0 - f))
-				var sd := Vector3(-sin(turn), 0, cos(turn))
-				var k := V.size()
-				var col := Color(id, 1.0, stiff, u)
-				for s: float in [-1.0, 1.0]:
-					V.append(c.lerp(tip, 0.45)); R.append(foot); N.append(sd); U.append(Vector2(s * 0.0024 * wide, 1.0)); C.append(col)
-				V.append(c); R.append(foot); N.append(sd); U.append(Vector2(0, 1.0)); C.append(col)
-				V.append(tip); R.append(foot); N.append(sd); U.append(Vector2(0, 1.0)); C.append(col)
-				I.append_array([k + 2, k, k + 1, k, k + 3, k + 1])
-	var arr := []
-	arr.resize(Mesh.ARRAY_MAX)
-	arr[Mesh.ARRAY_VERTEX] = V; arr[Mesh.ARRAY_NORMAL] = N; arr[Mesh.ARRAY_TEX_UV] = U; arr[Mesh.ARRAY_TEX_UV2] = R; arr[Mesh.ARRAY_COLOR] = C; arr[Mesh.ARRAY_INDEX] = I
-	var m := ArrayMesh.new()
-	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
-	return m
+			var q := k + j * 2
+			I.append_array([q, q + 1, q + 2] if j == joints - 1 and not whole else [q, q + 1, q + 3, q, q + 3, q + 2])
+		return P
+
+	# the seed head over the last quarter of a stalk: short glumes close against it, longest at the foot
+	func head(P: PackedVector3Array, many: int, foot: Vector2, hw: float, col: Color) -> void:
+		var n := P.size() - 1
+		for g in many:
+			var f := (g + 0.5) / many
+			var x := lerpf(n * 0.72, float(n), f)
+			var i := mini(int(x), n - 1)
+			var c := P[i].lerp(P[i + 1], x - i); var up := (P[i + 1] - P[i]).normalized()
+			var out := up.cross(Vector3(cos(g * 2.4), 0.0, sin(g * 2.4))).normalized()
+			var tip := c + (up * 0.90 + out * 0.36).normalized() * lerpf(0.13, 0.07, f) * (1.0 if many > 4 else 1.7)
+			var side := out.cross(up)
+			var k := V.size()
+			point(c.lerp(tip, 0.4), side, -hw, x / n, foot, col); point(c.lerp(tip, 0.4), side, hw, x / n, foot, col)
+			point(c, side, 0.0, x / n, foot, col); point(tip, side, 0.0, x / n, foot, col)
+			I.append_array([k + 2, k, k + 1, k, k + 3, k + 1])
+
+	func mesh() -> ArrayMesh:
+		var arr := []
+		arr.resize(Mesh.ARRAY_MAX)
+		arr[Mesh.ARRAY_VERTEX] = V; arr[Mesh.ARRAY_NORMAL] = N; arr[Mesh.ARRAY_TEX_UV] = U; arr[Mesh.ARRAY_TEX_UV2] = R; arr[Mesh.ARRAY_COLOR] = C; arr[Mesh.ARRAY_INDEX] = I
+		var m := ArrayMesh.new()
+		m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+		return m
+
+
+# one tussock, a metre tall: blades from a tight foot, upright in the middle and arching over outside, more of them to the
+# lee (+x); seed stalks standing clear. q: a row of GRASS
+static func _tussock(q: Array, seed_: int) -> ArrayMesh:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_
+	var S := Sheaf.new()
+	for b in int(q[1]):
+		var u := pow(rng.randf(), 0.62)                    # 0 in the middle, 1 outside
+		var az := rng.randf() * TAU if rng.randf() < 0.55 else rng.randfn(0.0, 0.75)
+		var th := deg_to_rad(lerpf(2.0, 40.0, u) + rng.randfn(0.0, 7.0))
+		var bend := deg_to_rad(lerpf(14.0, 105.0, pow(rng.randf(), 0.9)) * (0.45 + 0.75 * u))
+		S.blade(Vector2.from_angle(az) * 0.15 * u + Vector2(rng.randfn(0.0, 0.02), rng.randfn(0.0, 0.02)), az, th, bend, lerpf(1.12, 0.84, u) * rng.randf_range(0.62, 1.20),
+			(0.0007 + 0.0012 * rng.randf()) * float(q[6]), rng.randf_range(-0.8, 0.8), int(q[2]), Color(rng.randf(), 0.0, rng.randf(), u))
+	for b in int(q[3]):
+		var foot := Vector2.from_angle(rng.randf() * TAU) * 0.05
+		var id := rng.randf(); var limp := rng.randf()
+		var P := S.blade(foot, rng.randfn(0.0, 0.9), deg_to_rad(rng.randf_range(2.0, 15.0)), deg_to_rad(rng.randf_range(14.0, 42.0)), rng.randf_range(1.35, 1.80), 0.0006 * float(q[6]), 0.0,
+			maxi(int(q[2]), 2), Color(id, 0.5, limp, 0.5), true)
+		S.head(P, clampi(int(q[1]) / 11, 1, 11), foot, 0.0013 * float(q[6]), Color(id, 1.0, limp, 0.5))
+	return S.mesh()
+
+
+# a square of the short growth: blades all over it, most laid the way the wind blows, one in six a fallen straw. q: a row of
+# FILL; the feet are in squares, the blades at height 1
+static func _sward(q: Array, seed_: int) -> ArrayMesh:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_
+	var S := Sheaf.new()
+	for b in int(q[1]):
+		var foot := Vector2(fmod(0.5 + b * 0.7548776662, 1.0) - 0.5 + rng.randfn(0.0, 0.05), fmod(0.5 + b * 0.5698402910, 1.0) - 0.5 + rng.randfn(0.0, 0.05))
+		var hw := (0.0007 + 0.0011 * rng.randf()) * float(q[4])
+		if b % 6 == 5:
+			S.blade(foot, rng.randf() * TAU, deg_to_rad(80.0), deg_to_rad(8.0), rng.randf_range(1.4, 3.0), hw, 0.0, int(q[2]), Color(rng.randf(), 0.0, rng.randf(), 1.0))
+		else:
+			S.blade(foot, rng.randfn(0.0, 0.95), deg_to_rad(rng.randf_range(3.0, 38.0)), deg_to_rad(rng.randf_range(20.0, 100.0)), rng.randf_range(0.60, 1.35), hw, rng.randf_range(-0.8, 0.8), int(q[2]),
+				Color(rng.randf(), 0.0, rng.randf(), rng.randf_range(0.2, 0.75)))
+	return S.mesh()
 
 
 func _follow_fields(eye: Vector3) -> void:
@@ -681,7 +775,23 @@ func _follow_fields(eye: Vector3) -> void:
 			if t.visible and (q["wanted"] as Callable).is_valid():
 				t.visible = q["wanted"].call(a, size)
 			if t.visible:
-				t.position = Vector3(a.x, base_at(a.x + size * 0.5, a.y + size * 0.5), a.y)
+				var y := _span(a, size)
+				t.position = Vector3(a.x, y.x, a.y)
+				t.custom_aabb = AABB(Vector3(-0.5, -0.3, -0.5), Vector3(size + 1.0, y.y - y.x + 1.6, size + 1.0))
+
+
+# the lowest and the highest ground on a tile, so that its box is no taller than what grows there and one that lies under the
+# frame is not drawn: asked once for each
+func _span(a: Vector2, size: float) -> Vector2:
+	var k := Vector3(a.x, a.y, size)
+	if not _spans.has(k):
+		var n := 3 if size < 6.0 else 5
+		var y := Vector2(INF, -INF)
+		for i in n * n:
+			var h := base_at(a.x + size * (i % n) / (n - 1.0), a.y + size * (i / n) / (n - 1.0))
+			y = Vector2(minf(y.x, h), maxf(y.y, h))
+		_spans[k] = y + Vector2(-0.06, 0.06) * size
+	return _spans[k]
 
 
 # is there any land under a tile (past the lip there is none)
@@ -717,14 +827,20 @@ func follow(eye: Vector3) -> void:
 	for q in _rings:
 		var finer := Vector2.ZERO
 		for i in (q["rings"] as Array).size():
-			var n: MeshInstance3D = q["rings"][i]
+			var n: Node3D = q["rings"][i]
 			var c: float = float(q["finest"]) * pow(2.0, i)
 			var s := 2.0 * c
 			var o := Vector2(floorf(eye.x / s) * s, floorf(eye.z / s) * s)
 			if i > 0:
 				var k := (finer - o) / c
-				n.mesh = q["meshes"][1 + int(roundf(k.x)) + 2 * int(roundf(k.y))]
-			n.position = Vector3(o.x, 0.0, o.y)
+				var v := 1 + int(roundf(k.x)) + 2 * int(roundf(k.y))
+				if v != q["holes"][i]:
+					q["holes"][i] = v
+					for j in n.get_child_count():
+						(n.get_child(j) as MeshInstance3D).mesh = q["meshes"][v][j]
+			var to := Vector3(o.x, 0.0, o.y)
+			if n.position != to:
+				n.position = to
 			finer = o
 
 

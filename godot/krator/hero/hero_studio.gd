@@ -49,6 +49,7 @@ func _ready() -> void:
 		sun.directional_shadow_split_1 = near / sun.directional_shadow_max_distance
 		sun.directional_shadow_split_2 = 3.0 * near / sun.directional_shadow_max_distance
 		sun.directional_shadow_split_3 = 9.0 * near / sun.directional_shadow_max_distance
+	sun.directional_shadow_pancake_size = float(_arg("pancake", sun.directional_shadow_pancake_size))
 	RenderingServer.directional_soft_shadow_filter_set_quality(int(_arg("shadow-q", RenderingServer.SHADOW_QUALITY_SOFT_HIGH)))      # medium leaves white dots where the caster is close
 	if _arg("smaa") != null:
 		get_viewport().screen_space_aa = Viewport.SCREEN_SPACE_AA_SMAA
@@ -167,6 +168,8 @@ func _shoot() -> void:
 				_run(1.0 / 60.0)
 			_place(s)
 			await _take(str(s["out"]).replace(".png", "_%04d.png" % k), 1)
+			if light.has("grade"):             # metered at once for the first, then as slowly as in play
+				light["grade"].rate = 0.0 if k + 1 < n else 1.0
 		var vp := get_viewport().get_viewport_rid()
 		print("shot %s: %d ms (%d ms of it running him), %d draws, %d triangles, %d MB video" % [str(s["out"]).get_file(), Time.get_ticks_msec() - t, ms,
 			RenderingServer.viewport_get_render_info(vp, 0, 2), RenderingServer.viewport_get_render_info(vp, 0, 1), int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) / 1048576.0)])

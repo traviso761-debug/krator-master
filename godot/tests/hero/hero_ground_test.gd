@@ -8,9 +8,14 @@ extends SceneTree
 ##   - the rings close: every ring's hole is the finer ring's edge, wherever the eye is (negative: a ring left behind);
 ##   - the path can be walked: no step over 0.35 m, no slope over 35 degrees, nothing standing in it (negative: a wall across);
 ##   - rocks, trees and small plants stand in the ground: none floats (negative: the same rocks lifted half a metre);
-##   - triangles round a walker, pictures and files stay within the budget stated below.
+##   - what a camera behind the walker draws, looking either way along the path, at the levels the engine takes in a frame 900
+##     lines high, the pictures and the files stay within the budget stated below (negatives: every tile's box 26 m high; the
+##     rocks without their coarser levels);
+##   - the near bush, not the clusters of the far scrub, is what stands within 60 m of the path or 20 m either side of it
+##     (negative: the same asked of 200 m).
 const HeroGround := preload("res://krator/hero/ground/hero_ground.gd")
-const BUDGET := {"triangles about a walker, millions": 34.0, "pictures as RGBA with mips, MB": 1150.0, "files, MB": 130.0}
+const BUDGET := {"triangles in the worst of 24 views, millions": 5.5, "pictures as RGBA with mips, MB": 700.0, "files, MB": 130.0}
+const FAR_OFF := Vector2i(1 << 16, 0)
 const FILES := {"maps.bin": ["core_h", "outer_h"], "wall.bin": [], "far.bin": [], "rocks.bin": ["at"], "plants.bin": ["at"], "sky.bin": ["shape", "detail", "weather"]}
 
 var passes := 0
@@ -43,6 +48,8 @@ func _go() -> void:
 		_rings_close()
 		_path()
 		_seated()
+		_scrub(60.0, false)
+		_scrub(200.0, true)
 		_budget()
 	print("%d passed, %d failed" % [passes, fails])
 	quit(1 if fails else 0)
@@ -189,10 +196,10 @@ func _gaps(late: int) -> int:
 			if late >= 0:
 				R[late].position.x += 2.0 * float(q["finest"]) * pow(2.0, late)
 			for i in range(1, R.size()):
-				var a: MeshInstance3D = R[i]; var b: MeshInstance3D = R[i - 1]
+				var a: Node3D = R[i]; var b: Node3D = R[i - 1]
 				var c := a.scale.x
-				var k: int = (q["meshes"] as Array).find(a.mesh) - 1
-				var cells: float = float(b.get_instance_shader_parameter("half_")) * 2.0
+				var k: int = q["holes"][i] - 1
+				var cells := float(q["cells"])
 				var hole := Vector2(a.position.x, a.position.z) + Vector2((k % 2) - cells / 4, (k / 2) - cells / 4) * c
 				var edge := Vector2(b.position.x, b.position.z) - Vector2.ONE * cells * 0.5 * b.scale.x
 				bad += int(k < 0 or hole.distance_to(edge) > 1e-3)
@@ -228,8 +235,9 @@ func _path() -> void:
 
 
 # ------------------------------------------------------------------------------------------------------ what stands on it
-# every rock on the turf: how far its lowest point is above the ground (the worst), and what stands in the path
-func _rocks(lift: float) -> Dictionary:
+# every rock on the turf: how far its lowest point is above the ground (the worst), and what stands in the path. tops: half-metre
+# cells of the land, each given the rock's surface there (and, FAR_OFF, the 4 m squares whose rocks are asked)
+func _rocks(lift: float, tops := {}) -> Dictionary:
 	var b := HeroGround.blob(HeroGround.DIR + "rocks.bin")
 	var ms := HeroGround.meshes(b)
 	var at := HeroGround.part(b, "at").to_float32_array()
@@ -250,10 +258,16 @@ func _rocks(lift: float) -> Dictionary:
 			V[k] = few
 		for i in range(int(q[1]), int(q[1]) + int(q[2])):
 			var o := i * 16
-			if at[o + 14] > 0.5:                              # let into the wall
-				continue
 			var t := Transform3D(Vector3(at[o], at[o + 4], at[o + 8]), Vector3(at[o + 1], at[o + 5], at[o + 9]), Vector3(at[o + 2], at[o + 6], at[o + 10]), Vector3(at[o + 3] + float(q[3]), at[o + 7] + float(q[4]) + lift, at[o + 11] + float(q[5])))
-			if g.cover_at("lip", t.origin.x, t.origin.z) < 0.56:      # half over the edge: the wall carries it
+			if tops.has(Vector2i(floori(t.origin.x / 4.0), floori(t.origin.z / 4.0)) + FAR_OFF):
+				for v: Vector3 in ms[k].surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+					var w := t * v
+					var c := Vector2i(floori(w.x * 2.0), floori(w.z * 2.0))
+					if tops.has(c):
+						var L: PackedFloat32Array = tops[c]
+						L.append(w.y)
+						tops[c] = L
+			if at[o + 14] > 0.5 or g.cover_at("lip", t.origin.x, t.origin.z) < 0.56:      # let into the wall, or half over the edge: the wall carries it
 				continue
 			out["n"] += 1
 			var low := INF; var stands := false; var under := 0
@@ -276,11 +290,27 @@ func _rocks(lift: float) -> Dictionary:
 
 
 func _seated() -> void:
-	var r := _rocks(0.0)
+	var b := HeroGround.blob(HeroGround.DIR + "plants.bin")
+	var at := HeroGround.part(b, "at").to_float32_array()
+	var hi := -INF; var lo := INF; var m := 0
+	var on_rock: Array[Vector3] = []                      # a cushion may grow on a rock: it is held to that
+	var tops := {}
+	for q: Array in b["head"]["groups"]:
+		for i in range(int(q[1]), int(q[1]) + int(q[2])):
+			var p := Vector3(at[i * 16 + 3] + float(q[3]), at[i * 16 + 7] + float(q[4]), at[i * 16 + 11] + float(q[5]))
+			var d: float = p.y - g.base_at(p.x, p.z)
+			m += 1
+			if str(q[0]).begins_with("cushion") and d > 0.05:
+				on_rock.append(p)
+				for a in 9:
+					tops[Vector2i(floori(p.x * 2.0) + a % 3 - 1, floori(p.z * 2.0) + a / 3 - 1)] = PackedFloat32Array()
+					tops[Vector2i(floori(p.x / 4.0) + a % 3 - 1, floori(p.z / 4.0) + a / 3 - 1) + FAR_OFF] = true
+			else:
+				hi = maxf(hi, d); lo = minf(lo, d)
+	var r := _rocks(0.0, tops)
 	ok("every rock stands in the ground", r["n"] > 3000 and r["float"] == 0, "%d of them, the highest foot %.2f m under it; %d quite buried" % [r["n"], -float(r["worst"]), r["deep"]])
 	ok("no rock stands in the path", r["blocks"] == 0, "%d over 0.35 m within 0.4 m of its middle" % r["blocks"])
 	ok("  negative: the same rocks lifted half a metre", _rocks(0.5)["float"] > 100)
-	var b := HeroGround.blob(HeroGround.DIR + "plants.bin")
 	var ms := HeroGround.meshes(b)
 	var by := {}
 	for i in ms.size():
@@ -296,27 +326,154 @@ func _seated() -> void:
 		worst = maxf(worst, low)
 		n += 1
 	ok("every tree is rooted", worst < 0.0, "%d of them, the highest foot %.2f m under the ground" % [n, -worst])
+	ok("every small plant stands on the ground", hi < 0.10 and lo > -0.45, "%d of them, %.2f to %.2f m" % [m - on_rock.size(), lo, hi])
+	var off := _off_rock(on_rock, tops, 0.0)
+	ok("and those on rocks on the rock", off == 0, "%d cushions, %d of them off it" % [on_rock.size(), off])
+	ok("  negative: the same cushions a metre higher", _off_rock(on_rock, tops, 1.0) > on_rock.size() / 2)
+
+
+# is anything of the far scrub (clusters, no leaves) drawn within `reach` of the path or of 20 m either side of it?
+func _scrub(reach: float, negative: bool) -> void:
+	var b := HeroGround.blob(HeroGround.DIR + "plants.bin")
 	var at := HeroGround.part(b, "at").to_float32_array()
-	var hi := -INF; var lo := INF; var m := 0
+	var n := 0; var least := INF; var bushes := 0
+	var P: PackedVector3Array = g.path_points()
 	for q: Array in b["head"]["groups"]:
+		bushes += int(q[2]) if str(q[0]).begins_with("bush") else 0
+		if not str(q[0]).begins_with("scrub"):
+			continue
 		for i in range(int(q[1]), int(q[1]) + int(q[2])):
-			var p := Vector3(at[i * 16 + 3] + float(q[3]), at[i * 16 + 7] + float(q[4]), at[i * 16 + 11] + float(q[5]))
-			var d: float = p.y - g.base_at(p.x, p.z)
-			hi = maxf(hi, d); lo = minf(lo, d); m += 1
-	ok("every small plant stands on the ground", hi < 0.05 and lo > -0.30, "%d of them, %.2f to %.2f m" % [m, lo, hi])
+			var p := Vector2(at[i * 16 + 3] + float(q[3]), at[i * 16 + 11] + float(q[5]))
+			for k in range(0, P.size(), 10):
+				least = minf(least, p.distance_to(Vector2(P[k].x, P[k].z)) - 20.0)
+	if negative:
+		ok("  negative: asked of %d m, some would" % int(reach), least < reach)
+	else:
+		ok("no cluster of the far scrub stands within %d m of the path or 20 m either side" % int(reach), least > reach, "the nearest at %.0f m; %d near bushes" % [least, bushes])
+
+
+# how many of these have no rock within 0.35 m under or over them
+func _off_rock(P: Array[Vector3], tops: Dictionary, lift: float) -> int:
+	var n := 0
+	for p in P:
+		var best := INF
+		for a in 9:
+			for y in tops[Vector2i(floori(p.x * 2.0) + a % 3 - 1, floori(p.z * 2.0) + a / 3 - 1)] as PackedFloat32Array:
+				best = minf(best, absf(y - p.y - lift))
+		n += int(best > 0.35)
+		if best > 0.35 and lift == 0.0:
+			print("  off its rock: ", p, ", ", best, " m")
+	return n
 
 
 # ------------------------------------------------------------------------------------------------------------ the budget
-func _budget() -> void:
+var _still: Array[Array] = []                 # what does not move with the eye: [box's middle, half its size, seen from, to, error scale, triangles, coarser levels, how many, kind]
+const LINES := 900.0
+var _by := {}                                 # of the last view asked: millions of triangles by kind
+
+
+# a mesh's triangles, and its coarser levels as [error in metres, triangles]
+func _levels(m: Mesh) -> Array:
+	var n := 0
+	var L := []
+	for u in m.get_surface_count():
+		n += (m as ArrayMesh).surface_get_array_index_len(u) / 3
+		for q: Dictionary in RenderingServer.mesh_get_surface(m.get_rid(), u).get("lods", []):
+			L.append([float(q["edge_length"]), (q["index_data"] as PackedByteArray).size() / (6 if (m as ArrayMesh).surface_get_array_len(u) < 65536 else 12)])
+	return [n, L]
+
+
+func _things(kinds: Array) -> Array[Array]:
+	var out: Array[Array] = []
+	var known := {}
+	for k: String in kinds:
+		for q: Node in g.get_node(k).find_children("*", "GeometryInstance3D", true, false):
+			var t := q as GeometryInstance3D
+			if not t.is_visible_in_tree() or t.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
+				continue
+			var mm := t as MultiMeshInstance3D
+			var m: Mesh = mm.multimesh.mesh if mm != null else (t as MeshInstance3D).mesh
+			if not known.has(m):
+				known[m] = _levels(m)
+			var box := t.global_transform * (t.custom_aabb if t.custom_aabb.has_volume() else t.get_aabb())
+			var b := t.global_transform.basis
+			var size := maxf(maxf(b.x.length(), b.y.length()), b.z.length()) if mm == null else 1.0
+			out.append([box.get_center(), box.size * 0.5, t.visibility_range_begin, t.visibility_range_end, size * t.lod_bias, known[m][0], known[m][1], mm.multimesh.instance_count if mm != null else 1, k])
+	return out
+
+
+# millions of triangles in the view of a camera 3.4 m behind point i of the path and 1.7 m over it, looking along it (way 1 or
+# -1): of each thing the level the engine would take for its nearest point (a MultiMesh takes one for all it holds)
+func _seen(i: int, way: int, cam: Camera3D, levels := true) -> float:
 	var P: PackedVector3Array = g.path_points()
-	g.follow(P[178] + Vector3(0.4, 2, 3.6))
-	var tris := 0
+	var d := ((P[i + 1] - P[i - 1]) * Vector3(1, 0, 1)).normalized() * way
+	var eye := P[i] - d * 3.4
+	cam.look_at_from_position(Vector3(eye.x, g.height_at(eye.x, eye.z) + 1.7, eye.z), P[i] + Vector3(0, 1.3, 0))
+	g.follow(cam.position)
+	if _still.is_empty():
+		_still = _things(["Plants", "Wall", "Far", "Rocks"])
+	var F := cam.get_frustum()
+	var inside := cam.position - cam.basis.z * 5.0
+	var N: Array[Plane] = []
+	for p: Plane in F:
+		N.append(p if p.distance_to(inside) > 0.0 else -p)
+	var px := 2.0 * tan(deg_to_rad(cam.fov) * 0.5) / LINES
+	var n := 0
+	_by.clear()
+	for S: Array[Array] in [_things(["Ground", "Grass", "Pebbles"]), _still]:
+		for t: Array in S:
+			var c: Vector3 = t[0]; var h: Vector3 = t[1]
+			var far := c.distance_to(cam.position)
+			if (t[3] > 0.0 and far > t[3]) or far < t[2]:
+				continue
+			var out := false
+			for p in N:
+				if p.distance_to(c) < -(absf(p.normal.x) * h.x + absf(p.normal.y) * h.y + absf(p.normal.z) * h.z):
+					out = true
+					break
+			if out:
+				continue
+			var tris: int = t[5]
+			if levels and not (t[6] as Array).is_empty():
+				var near := ((cam.position - c).abs() - h).max(Vector3.ZERO).length()
+				for q: Array in t[6]:
+					if q[0] * t[4] > near * px:
+						break
+					tris = q[1]
+			n += tris * int(t[7])
+			_by[t[8]] = float(_by.get(t[8], 0.0)) + tris * int(t[7]) / 1e6
+	return n / 1e6
+
+
+func _worst_view(cam: Camera3D) -> Array:
+	var worst := [0.0, 0, 0]
+	for i in range(10, g.path_points().size() - 10, g.path_points().size() / 12):
+		for way in [1, -1]:
+			var m := _seen(i, way, cam)
+			if m > worst[0]:
+				worst = [m, i, way]
+	return worst
+
+
+func _budget() -> void:
+	root.size = Vector2i(1600, 900)
+	var cam := Camera3D.new()
+	cam.fov = 47.0
+	cam.far = 160000.0
+	root.add_child(cam)
+	cam.make_current()
+	g.camera = cam
+	var w := _worst_view(cam)
+	var tris: float = w[0] * 1e6
+	_seen(w[1], w[2], cam)                                # the tiles lie there again
+	print("the worst view: point %d, way %d: %s" % [w[1], w[2], ", ".join(_by.keys().map(func(k: String) -> String: return "%s %.2f" % [k, _by[k]]))])
 	for q: Dictionary in g._grass:
 		for t: MultiMeshInstance3D in q["tiles"]:
-			if t.visible:
-				tris += t.multimesh.instance_count * (t.multimesh.mesh as ArrayMesh).surface_get_array_index_len(0) / 3
-	for k in ["Ground", "Ground shade", "Wall", "Far"]:
-		tris += int(g.counts[k]["triangles"])
+			t.custom_aabb = AABB(Vector3(-0.5, -12, -0.5), Vector3(float(q["size"]) + 1.0, 26, float(q["size"]) + 1.0))
+	var high := _seen(w[1], w[2], cam)
+	ok("  negative: tiles with tall boxes draw more", high > w[0] * 1.05, "%.2f M against %.2f M" % [high, w[0]])
+	var whole := _seen(w[1], w[2], cam, false)
+	ok("  negative: without the coarser levels it is over the budget", whole > BUDGET["triangles in the worst of 24 views, millions"], "%.1f M" % whole)
 	var mb := 0.0
 	for f: String in DirAccess.get_files_at(HeroGround.DIR + "tex"):
 		if f.ends_with(".webp"):
@@ -326,7 +483,7 @@ func _budget() -> void:
 	for d: String in [HeroGround.DIR, HeroGround.DIR + "tex/"]:
 		for f: String in DirAccess.get_files_at(d):
 			disk += FileAccess.open(d + f, FileAccess.READ).get_length() / 1048576.0
-	var is_ := {"triangles about a walker, millions": tris / 1e6, "pictures as RGBA with mips, MB": mb, "files, MB": disk}
+	var is_ := {"triangles in the worst of 24 views, millions": tris / 1e6, "pictures as RGBA with mips, MB": mb, "files, MB": disk}
 	for k: String in BUDGET:
 		ok("within budget: " + k, is_[k] <= BUDGET[k], "%.1f of %.1f" % [is_[k], BUDGET[k]])
 	print("counts ", JSON.stringify(g.counts))

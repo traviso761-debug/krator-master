@@ -13,7 +13,7 @@ uniform sampler2DArray scan_c : source_color, filter_linear_mipmap_anisotropic, 
 uniform sampler2DArray scan_n : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform vec3 eye_pos;
 instance uniform float octave = 0.0;
-instance uniform float reach = 9.0;
+instance uniform vec3 reach = vec3(-1.0, 9.0, 1.0);     // metres from the eye this level is drawn from and to; 1: none after it
 varying vec3 v_w;
 varying vec3 v_n;
 varying flat vec4 v_h;          // its number, path, slab, how far it stands out of the soil in metres
@@ -27,7 +27,7 @@ void vertex() {
 	float path = hg_cover(r, k, 0.0), slab = hg_cover(r, k, 9.0);
 	vec4 t = pb_stone(c, o, pb_many(r, path, hg_cover(r, k, 1.0), hg_cover(r, k, 4.0), slab, hg_cover(r, k, 10.0)));
 	float d = distance(t.xy, eye_pos.xz) * (0.85 + 0.3 * t.w);
-	float size = t.z * step(0.52, hg_cover(r, k, 7.0)) * (1.0 - smoothstep(reach * 0.7, reach, d));
+	float size = t.z * step(0.52, hg_cover(r, k, 7.0)) * step(reach.x, d) * step(d, reach.y) * (1.0 - reach.z * smoothstep(reach.y * 0.7, reach.y, d));
 	if (size < 0.001) {
 		VERTEX = vec3(0.0); NORMAL = vec3(0.0, 1.0, 0.0);
 		v_w = vec3(0.0); v_n = vec3(0.0, 1.0, 0.0); v_h = vec4(0.0); v_y = 0.0;

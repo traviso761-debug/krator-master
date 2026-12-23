@@ -77,3 +77,99 @@ played, by its keys.
 - His face does not move beyond the eyes, the lids and the breath.
 - The skin's fine relief is drawn by a script: the library has no human skin close up (`core/materials/PROMPTS-NEEDED.md`, section 109).
 - The idle comes from the 100STYLE captures (CC BY 4.0). Its credit line must ship with the game: `tools/hero_motion/SOURCES.md`.
+
+## The rim's land and light (`krator/hero/ground`, `hero_light.gd`, `hero_grade.gd`, `tools/hero_ground`)
+
+A cliff-top path on Krator's own map (the Oidong high rift's rim, map x -609984, z -53200), late in the afternoon, 850 m above
+the rift floor. `res://hero_rim.tscn` shows it alone; `res://hero_walk.tscn` puts the hero on it. One unit is a metre, x is
+east, z is south, and the local origin stands at 1,500 m.
+
+### In the engine
+
+| File | What it does |
+|---|---|
+| `krator/hero/hero_rim.gd` | The scene: a flying camera, `--shot-batch=<json>` for pictures, the switches below |
+| `krator/hero/hero_light.gd` | Sun, sky, shade and haze. `setup()`, `refresh()`, `read_sky()`, `bind(material, L)` for any shader that includes `ground_light.gdshaderinc` |
+| `krator/hero/hero_grade.gd` (`shaders/hero/grade_*.gdshaderinc`) | Compute passes before the tone curve: exposure read from the frame, held down where the brightest hundredth of it would clip (`guard`, 0 = off; `guard_at`), local tone, white balance by light and shade, contrast, vignette, grain. `reading()` gives what the meter last saw |
+| `krator/hero/ground/hero_ground.gd` | Builds and moves the land. `build(opts)`, `height_at(x, z)`, `normal_at(x, z)`, `cover_at(layer, x, z)`, `path_points()`, `set_walker(feet, width)`, `show_part(kind, on)`, `counts` |
+| `shaders/hero/ground_light.gdshaderinc` | The light every hero shader shares: `hl_shade`, `hl_haze`, `hl_multi`, noise and hashes |
+| `shaders/hero/ground_maps.gdshaderinc` | Height, normal and cover read from the baked maps |
+| `shaders/hero/ground_sward.gdshaderinc`, `ground_scatter.gdshaderinc` | What grows and lies where, by cells of the land. The same functions place a tussock or a stone and darken the ground at its foot |
+| `shaders/hero/ground_rim.gdshader` | The ground: six soils and the slabs, laid over one another by their own relief, from the side where a bank is steep; past the last drawn blade, tussocks that stand across the look, worked out in the pixel (`gr_stand`: no mesh) |
+| `shaders/hero/ground_far.gdshader` | The rift, its river, its trees and scrub (crowns and their long shadows worked out in the pixel: no mesh), the plateau beyond the path's own ground, the far capes and their cliffs |
+| `shaders/hero/rock_strata.gdshaderinc`, `rock_wall.gdshader`, `rock_scan.gdshader`, `rock_shade.gdshader`, `rock_pebble.gdshader` | The banded gneiss; the cliff; the scanned boulders; what throws their shadows; the loose stones |
+| `shaders/hero/grass_blades.gdshader`, `grass_plant.gdshader`, `grass_wood.gdshader` | Grass; leaves, needles and flowers; bark |
+| `shaders/hero/sky_rim.gdshader` | The hero sky's own clouds over Krator's shared sky (the Giant, its ring and the hour stay the shared sky's). `cl_lone` and `cl_lid` keep stray balls of cloud out: heaps with little cloud round them, and billows cut off by the top of the slab |
+
+**How the ground is drawn.** Rings of grid follow the camera, each twice as coarse as the one inside it, and take their height
+from the maps. Grass and loose stones are squares of instances that follow it too: an instance is a cell of the land, and the
+vertex stage decides from the maps what stands there, so walking costs nothing but moving a few tiles.
+
+**Rocks and near bushes are a node each**, not instances of a MultiMesh: the engine then picks each one's level by its own size
+and distance and still draws those alike together (9,762 rocks come to some 40 draws). A MultiMesh takes one level for all it
+holds, that of its nearest corner, and ignores its instances' scale: the same rocks cost ten times as many triangles that way.
+Beware of the count too: for a MultiMesh whose mesh has coarser levels, `RENDER_TOTAL_PRIMITIVES_IN_FRAME` and
+`viewport_get_render_info` leave the number of instances out. A rock's shadow comes from a second node with a coarser level,
+drawn in a little so that it does not darken the lit side.
+
+**Whoever walks there.** Call `ground.set_walker(feet)` each step (local metres): the blades part round the feet. Stand him on
+`height_at`, which includes the relief of the path's stones as the finest ring draws it.
+
+**Switches** (after `--`): `--no-grade --no-hero-ground --no-grass --no-rocks --no-plants --no-far --no-wall`,
+`--hour= --day= --cover= --tier= --haze= --clouds=heaps|layers|volumes|off --debug=1|2|3` (colour, normal, masks), and trial
+values `--light=name:value,... --grade=... --set=...` (`--set` is the sky shader's own; with `--no-hero-ground` a sky alone
+takes some 5 seconds a frame even without a graphics card).
+`hero_light.gd` options worth knowing: `shadow_near` (5: metres the sharpest shadow map covers), `shadow_steps`, `shadow_max`
+(400), `sun` (strength), `ambient`, `air_sun`, `air_away`, `sun_size`.
+
+A shot in a batch is `{"eye": [x, y, z], "at": [x, y, z], "fov": 50, "out": "/abs/path.png"}`; a height written as a text
+(`"+1.7"`) is that much over the ground. It may carry `"light"`, `"grade"`, `"sky"` and `"env"` values, which stay for the shots
+after it, and `"off": ["grade", "grass", "rocks", "plants", "wall", "far"]` for that picture alone. Each prints its draws and
+triangles and what the grade's meter read.
+
+**Texture memory.** The pictures are compressed (BC7) when they are first loaded, and kept in the cook folder (`KRATOR_COOK_DIR`);
+that first load took 70 s on two slow cores here, the next one 4 s for the whole scene, from the kept files (163 MB). It takes
+468 MB of pictures in video memory instead of 1,012. `KRATOR_VRAM=none` leaves them as they are,
+for comparing.
+
+### Baking (`godot/tools/hero_ground`, Python 3 with numpy, scipy, numba, Pillow, meshoptimizer, embreex)
+
+`HERO_CACHE` names a scratch folder, `HERO_SCANS` the folder of downloaded scans, `HERO_THREADS` how many threads. Everything
+lands in `godot/data/hero/ground`.
+
+| Step | Writes | Needs |
+|---|---|---|
+| `bake_tex.py` | `tex/`: soils, rock, bark | the scans, `core/materials/library` |
+| `bake_wall.py` | `wall.bin` | the scale model's heights. `bake_wall.py levels [wall|far]` makes only the coarser levels again |
+| `bake_rocks.py maps scans place` | `rocks.bin`, `tex/scan_*` | the wall. `place` alone keeps the cut scans |
+| `bake_maps.py` | `maps.bin`: height and eleven covers at 0.25 m and 1 m | wall, rocks |
+| `bake_plants.py` | `plants.bin`: pines, shrubs, small plants, the plateau's scrub | maps |
+| `bake_rift.py`, then `bake_far.py` | `tex/rift_*`, `far.bin` | the scale model's heights. Its scarp runs dead straight for 40 km each way, and its 64 m posts end 5 km to the south: the heads and bays past the wall's own patches (`HEADS` in `bake_far.py`) and the escarpment across the rift to the south are ours |
+| `bake_sky.py` | `sky.bin`: the clouds' noise | nothing |
+
+Run them in that order after a change of the land; a change of one kind of thing needs only its own step and the ones that name
+it. `land.py` is the land itself (path, rim, relief, noise), `trace.py` the light traced into the meshes, `meshpack.py` and
+`pack.py` the file format ("KHG1": a JSON header and deflated arrays, meshes already in Godot's own layout).
+
+`godot --headless --path godot --script res://tests/hero/hero_ground_test.gd` checks the files, that `height_at` is the ground as
+drawn, that the rings close, that the path can be walked, that rocks and plants stand on the ground, that no far scrub shows near the
+path, and the budgets (triangles at the levels the engine would take, pictures, files).
+
+### Where the pictures come from
+
+Poly Haven (CC0): grass_ground, withered_grass, rocky_trail, rocks_ground_01, grass_path_3, marble_cliff_03, aerial_rocks_02,
+namaqualand_cliff_02, rock_face_01, rock_face_02, namaqualand_boulder_03, namaqualand_boulder_05, namaqualand_boulder_06,
+rock_moss_set_02, island_tree_01, island_tree_02, island_tree_03, searsia_burchellii.
+Krator's material library, generated for the project by its owner: `ground.turf.native`, `rock.gneiss.banded`.
+Heights: Krator's own scale model. Everything else (land, strata, grass, needles, clouds, light) is computed.
+
+### What the land is not yet
+
+- **670 m of cliff in close detail**, along one path, at one hour (a quarter past five) and in one weather. Other hours and other skies
+  run, but nobody has looked at them.
+- Seen from a distance it has soft spots: the lip north of the path's end is bare of blocks and looks brushed; the wall's top 20 m shows pale
+  vertical smears from 100 to 300 m; the plateau past a kilometre is soft; the beds of the southern escarpment are too even.
+- **Not timed.** The follow camera draws 3.8 million triangles and 1.3 million more for shadows, the worst of 24 views along the path 5.2
+  million. The land is some 17,000 nodes, which is the first thing to look at on a real machine; the second is what the pixel does for the
+  far tussocks, the rift's trees and the river.
+- Only stills and one short clip have been judged: how levels of detail change under a walker, and the wind, want an eye on a real screen.

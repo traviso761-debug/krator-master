@@ -2,7 +2,7 @@
 // ground that stands for them past their reach (ground_rim), so the join does not show.
 uniform vec3 gr_sage : source_color = vec3(0.49, 0.53, 0.41);     // the native turf
 uniform vec3 gr_straw : source_color = vec3(0.79, 0.73, 0.55);    // bent grass, cured
-uniform vec3 gr_green : source_color = vec3(0.42, 0.475, 0.30);    // in the damp hollows
+uniform vec3 gr_green : source_color = vec3(0.445, 0.475, 0.335);    // in the damp hollows
 uniform vec3 gr_seed : source_color = vec3(0.86, 0.82, 0.71);     // seed heads
 uniform vec3 gr_rust : source_color = vec3(0.62, 0.45, 0.34);     // stems turned by the cold
 
@@ -16,7 +16,7 @@ vec4 gr_drift(vec2 p, float dry) {
 }
 vec3 gr_colour(vec4 d) {
 	vec3 c = mix(gr_sage, gr_straw, d.x);
-	c = mix(c, gr_green, d.y * 0.85);
+	c = mix(c, gr_green, d.y * 0.70);
 	c = mix(c, gr_rust, d.z * 0.35);
 	return c * (0.74 + 0.52 * d.w);
 }

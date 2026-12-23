@@ -3,7 +3,7 @@ visibility, its ledge soil, its cracks, and how high the horizon stands to the s
 sets behind the right head at any hour).
 
     python bake_wall.py            # writes wall.bin; wall_raw.npz stays in the cache for bake_rocks.py
-    python bake_wall.py levels     # only the coarser levels of the wall.bin that is there
+    python bake_wall.py levels [wall|far]      # only the coarser levels of the file that is there
 """
 import json
 import os
@@ -115,11 +115,11 @@ def reopen(path):
 
 if __name__ == '__main__':
     t = time.time()
-    if sys.argv[1:] == ['levels']:                    # only the coarser levels of the file that is there
-        p = os.path.join(land.OUT, 'wall.bin')
+    if sys.argv[1:2] == ['levels']:                   # only the coarser levels of a file that is there
+        p = os.path.join(land.OUT, (sys.argv[2:] or ['wall'])[0] + '.bin')
         h, arr = reopen(p)
         levels(h['surfaces'], arr)
-        print('wall.bin', pack.write(p, h, arr), 'in', round(time.time() - t, 1), 's')
+        print(p, pack.write(p, h, arr), 'in', round(time.time() - t, 1), 's')
         sys.exit()
     P = patches(sys.argv[1].split(',') if len(sys.argv) > 1 else None)
     n = sum(q['V'].shape[0] * q['V'].shape[1] for q in P)

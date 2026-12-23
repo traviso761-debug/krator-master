@@ -31,7 +31,7 @@ varying float v_sun;                   // the low sun past the soil's own clods,
 const float CRAG = 4.6;                 // metres a repeat of the slab picture covers
 
 // each picture's tile in metres; a kind's lookup is moved by its number times 3.1, so no two repeat together
-const float TILE[6] = { 2.5, 2.0, 2.15, 1.7, 1.15, 1.6 };
+const float TILE[6] = { 2.5, 2.7, 2.15, 1.7, 1.15, 1.6 };
 const float SHARP = 0.62;              // the pictures are read this much finer than the pixel asks: there is no blur to hide in
 
 float relief(vec2 p, float k) {
@@ -122,13 +122,13 @@ vec2 stone_shade(vec2 p, int o, float many, vec2 dir, float rise, float px) {
 }
 
 // the same for the tussocks: their darkness at the foot, and past the shadow maps the shade they lay toward the east
-vec2 tuft_shade(vec2 p, float g, vec2 dir, float rise, float cast) {
+vec2 tuft_shade(vec2 p, float g, float th, vec2 dir, float rise, float cast) {
 	ivec2 c = ivec2(floor(p / GR_CELL));
 	vec2 a = vec2(1.0);
 	for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) {
-		vec4 t = gr_tuft(c + ivec2(i, j), g);
+		vec4 t = gr_tuft(c + ivec2(i, j), g, th);
 		if (t.z <= 0.0) continue;
-		float w = 0.30 * t.z + 0.02, e = length(p - t.xy) / w;
+		float w = 0.27 * t.z + 0.015, e = length(p - t.xy) / w;
 		a.y *= 1.0 - 0.74 * exp(-0.55 * e * e);
 	}
 	if (cast > 0.01) {
@@ -137,7 +137,7 @@ vec2 tuft_shade(vec2 p, float g, vec2 dir, float rise, float cast) {
 		float lean = ew ? dir.y / dir.x : dir.x / dir.y;
 		for (int i = 0; i < 5; i++) for (int j = -1; j <= 1; j++) {
 			int m = i * step_, q = int(round(lean * float(m))) + j;
-			vec4 t = gr_tuft(c + (ew ? ivec2(m, q) : ivec2(q, m)), g);
+			vec4 t = gr_tuft(c + (ew ? ivec2(m, q) : ivec2(q, m)), g, th);
 			if (t.z <= 0.0) continue;
 			vec2 e = t.xy - p;
 			float along = dot(e, dir), side = dot(e, vec2(-dir.y, dir.x)) / (0.50 * t.z);
@@ -145,6 +145,70 @@ vec2 tuft_shade(vec2 p, float g, vec2 dir, float rise, float cast) {
 		}
 	}
 	return a;
+}
+
+// the field past the last drawn blade. Seen as flat as one sees it from the path, a picture on the ground runs into streaks;
+// grass stands. Rows of it stand here across the look, on upright planes of the land half a metre or more apart: low growth
+// with tussocks over it. A look is stopped by the nearest row that reaches higher than it passes
+const float CLUMP = 1.1;               // metres of a row one tussock has to itself
+// a tussock: x its middle along the row, y half its width, z its height (0: none)
+vec3 gr_clump(float i, float m, float dens, float high) {
+	vec2 a = hl_hash2(ivec2(int(i), int(m))), b = hl_hash2(ivec2(int(i) + 977, int(m) + 311));
+	float r = mix(0.13, 0.33, a.x);
+	return vec3((i + 0.5) * CLUMP + (a.y - 0.5) * (CLUMP - 2.0 * r), r, step(b.x, dens) * high * mix(1.0, 2.4, b.y * b.y));
+}
+// what the look meets of rows a gap apart, on planes of z (zx) or of x. climb: metres it rises over the ground for each metre
+// back toward the eye, counted across the planes; g: how tall and how thick with tussocks the grass is there, how dry, and
+// whether low growth stands between them (0 on bare rock); pw: a pixel, metres. rgb times a, the share of the pixel it covers
+vec4 gr_rows(vec2 p, vec3 look, bool zx, float gap, float climb, vec4 g, float pw) {
+	float high = g.x, dens = g.y * 0.62 * gap;
+	float run = zx ? look.z : look.x, a0 = zx ? p.y : p.x, u0 = zx ? p.x : p.y, du = (zx ? look.x : look.z) / abs(run);
+	float way = run > 0.0 ? -1.0 : 1.0, m0 = way > 0.0 ? ceil(a0 / gap) : floor(a0 / gap);
+	float tone = 0.0, most = 0.0, fine = 1.0 - smoothstep(0.03, 0.10, pw);
+	float sunx = zx ? hl_sun.x : hl_sun.z, fall = hl_sun.y / max(abs(sunx), 0.05);       // how fast a shade sinks along the row
+	float cover = 0.0, tuss = 0.0; vec2 at = p;                    // how much of the pixel is met, how much of that is tussock, and where
+	for (int k = 9; k >= 0; k--) {
+		float m = m0 + way * float(k), t = abs(m * gap - a0), y = t * climb;
+		if (y > high * 2.8) continue;
+		float u = u0 - du * t;
+		float many = clamp(dens * smoothstep(0.30, 0.74, hl_vnoise(vec2(u, m * gap) * 0.27 + 61.0)), 0.0, 0.74);        // they gather
+		u += 31.0 * hl_hash2(ivec2(int(m), 7703)).x;                    // each row its own way along, or they stand in file
+		float i = floor(u / CLUMP);
+		float b = mix(0.5, hl_vnoise(vec2(u * 13.0, m + 0.5)), fine);
+		float low = high * (0.20 + 0.36 * hl_vnoise(vec2(u * 1.7, m))) * (0.70 + 0.60 * b) * g.w;
+		vec3 q = gr_clump(i, m, many, high);
+		float e = (u - q.x) / q.y, tus = q.z * sqrt(max(1.0 - e * e, 0.0)) * (0.62 + 0.76 * b), h = max(low, tus);
+		float s = clamp((h - y) / pw + 0.5, 0.0, 1.0) * (1.0 - cover);
+		if (s <= 0.0 || h < 0.01) continue;
+		float f = clamp(y / max(h, 0.02), 0.0, 1.0);
+		float l = tus > low ? (0.30 + 1.06 * f) * (1.0 - 0.34 * e * sign(-sunx)) : 0.48 + 0.42 * f;       // its far side from the sun is the darker
+		if (fall < 1.5) for (float o = 1.0; o < 2.5; o++) {
+			vec3 r = gr_clump(i + o * sign(sunx), m, many, high);
+			l *= 1.0 - 0.52 * smoothstep(-0.04, 0.05, r.z * 0.8 - abs(r.x - u) * fall - y) * step(0.01, r.z);
+		}
+		tone += s * l * (0.84 + 0.36 * hl_vnoise(vec2(u * 0.9, m + 40.0))) * mix(1.0, 0.74 + 0.52 * b, fine);
+		if (s > most) { most = s; at = p - look.xz / abs(run) * t; }
+		cover += s; tuss += s * step(low, tus);
+		if (cover > 0.97) break;
+	}
+	vec3 c = gr_colour(gr_drift(at, g.z));
+	vec3 met = mix(mix(c, gr_sage * 0.98, 0.22), mix(c, gr_straw, 0.42), tuss / max(cover, 1e-3));          // the tussocks are the older growth
+	return vec4(met * tone, cover);
+}
+// rows for this look: the farther apart the lower it passes. From one spacing to the next, and where x takes over from z, the
+// two are laid over one another, so that nothing changes in a line as one walks
+vec4 gr_stand(vec2 p, vec3 n, vec3 look, vec4 g, float pw) {
+	vec4 c = vec4(0.0);
+	float z = smoothstep(-0.05, 0.05, abs(look.z) - abs(look.x)), drop = max(dot(n.xz, -look.xz) / max(n.y, 0.2) - look.y, 1e-4);
+	for (int k = 0; k < 2; k++) {
+		float w = k == 0 ? z : 1.0 - z;
+		if (w <= 0.0) continue;
+		float climb = max(drop / max(abs(k == 0 ? look.z : look.x), 1e-3), 0.003);
+		float l = log2(max(0.055 / climb, 0.5)), up = ceil(l), f = up < -0.5 ? 1.0 : smoothstep(0.0, 0.30, l - up + 1.0);
+		if (f > 0.0) c += w * f * gr_rows(p, look, k == 0, exp2(up), climb, g, pw);
+		if (f < 1.0) c += w * (1.0 - f) * gr_rows(p, look, k == 0, exp2(up - 1.0), climb, g, pw);
+	}
+	return c;
 }
 
 void fragment() {
@@ -172,7 +236,10 @@ void fragment() {
 	float w_stone = smoothstep(0.35, 0.75, stone + brk * 0.3 + smoothstep(0.18, 0.35, slope) * 0.8 + 0.75 * slab * smoothstep(-0.16, 0.10, brk));
 	float w_moss = smoothstep(0.42, 0.66, moss + brk * 0.4) * (1.0 - w_path);
 	vec4 dr = gr_drift(p, dry);
-	float w_thatch = smoothstep(0.22, 0.60, dr.x * 0.7 + 0.55 * tall + brk * 0.5);
+	// under the grass lies what fell of it
+	float th = gr_thick(p);
+	vec2 sw = gr_sward(tall, th, path, bare, slab, stone, lip);
+	float w_thatch = smoothstep(0.22, 0.60, dr.x * 0.7 + 0.55 * tall + brk * 0.5 + 0.58 * sw.y);
 	float far = smoothstep(6.0, 40.0, dist);
 	// seen from above a picture smears down a bank: past thirty degrees it is laid on from the side instead
 	vec3 lay = vec3(0.0, 1.0, 0.0);
@@ -214,9 +281,9 @@ void fragment() {
 	// one palette: the scan keeps its own light and dark and how its colours differ, the place gives the colour they have
 	// on the whole
 	float veg = clamp((w[0] + w[1] + w[4]) / max(w[0] + w[1] + w[2] + w[3] + w[4] + w[5], 1e-3), 0.0, 1.0);
-	vec3 field = gr_colour(dr);
+	vec3 field = gr_colour(dr), fallen = gr_colour(vec4(max(dr.x, 0.72 * w_thatch), dr.y * (1.0 - 0.7 * w_thatch), dr.zw));
 	vec3 whole = textureLod(soil_c, vec3(0.5, 0.5, float(top)), 11.0).rgb;
-	c = mix(c, field * pow(max(c / max(whole, vec3(0.02)), vec3(0.0)), vec3(1.12)), veg * 0.70);
+	c = mix(c, fallen * pow(max(c / max(whole, vec3(0.02)), vec3(0.0)), vec3(1.12)), veg * 0.70);
 	c *= 0.80 + 0.40 * hl_fbm(p * 0.035 + 5.0, 3);
 
 	// the rock coming through: slabs seen from above, banded along the strike, turf and moss in the hollows between them
@@ -228,6 +295,17 @@ void fragment() {
 		mat2 q = mat2(vec2(0.42, 0.907), vec2(-0.907, 0.42));      // the gneiss picture's bands laid along the strike
 		vec2 gu = q * p / 2.3, gx = q * dx / 2.3, gy = q * dy / 2.3;
 		vec4 gn = textureGrad(rock_c, vec3(gu, 1.0), gx * SHARP, gy * SHARP), gm = textureGrad(rock_n, vec3(gu, 1.0), gx * SHARP, gy * SHARP);
+		vec3 rl = vec3(cn.xy * 2.0 - 1.0, 0.0) * 1.3 + vec3(bn.xy * 2.0 - 1.0, 0.0) * 0.9;      // how its relief leans it, in the world
+		rl = vec3(rl.x, 0.0, -rl.y);
+		if (lay.y < 0.98) {
+			// the same three from the side where the bank is steep, or they run down it in streaks
+			Rk s2 = rk_tri(2.0, v_w, v_w.y, n, CRAG, dxw, dyw, dxw.y, dyw.y), s0 = rk_tri(0.0, v_w, v_w.y, n, 7.7, dxw, dyw, dxw.y, dyw.y), s1 = rk_tri(1.0, v_w, v_w.y, n, 2.3, dxw, dyw, dxw.y, dyw.y);
+			float e = 1.0 - lay.y;
+			cr = mix(cr, vec4(s2.c, s2.h), e); cn.a = mix(cn.a, s2.ao, e);
+			bl = mix(bl, vec4(s0.c, s0.h), e); bn.a = mix(bn.a, s0.ao, e);
+			gn = mix(gn, vec4(s1.c, s1.h), e); gm.xy = mix(gm.xy, vec2(0.5), e);
+			rl = mix(rl, s2.n * 1.3 + s0.n * 0.9 + s1.n * 0.8, e);
+		}
 		float fold = 2.6 * (hl_vnoise(p * 0.12) - 0.5) + 0.7 * (hl_vnoise(p * 0.45 + 5.0) - 0.5);
 		vec4 band = rk_bands(v_w, p.x * 0.86 + p.y * 0.25 + v_w.y * 0.5 + fold, px);
 		float la = dot(cr.rgb, vec3(0.333)), lb = dot(bl.rgb, vec3(0.333)), lg = dot(gn.rgb, vec3(0.333));
@@ -240,14 +318,35 @@ void fragment() {
 		float gro = clamp(mk * (0.35 + 0.65 * moss) + smoothstep(0.30, 0.75, crack + 0.4 * (0.5 - cr.a)) * 0.9, 0.0, 1.0) * (1.0 - 0.8 * path);
 		vec3 gc = mix(gr_green, gr_sage, hl_vnoise(p * 1.3 + 8.0)) * (0.35 + 0.75 * la / 0.2) * 0.62;
 		gc = mix(gc, field * 0.55, smoothstep(0.4, 0.7, hl_vnoise(p * 0.7)) * 0.6);
+		// close by, the stone shows its grain and crusts of lichen, and the moss its own clumps, thick in the hollows
+		float by = 1.0 - smoothstep(7.0, 15.0, dist);
+		vec3 fine = vec3(0.0); float mao = 1.0;
+		if (by > 0.01) {
+			mat2 q2 = q * (1.0 / 0.58);
+			vec4 fc = textureGrad(rock_c, vec3(q2 * p, 1.0), q2 * dx * SHARP, q2 * dy * SHARP), fn = textureGrad(rock_n, vec3(q2 * p, 1.0), q2 * dx * SHARP, q2 * dy * SHARP);
+			float up = by * smoothstep(0.35, 0.8, lay.y);
+			rc *= mix(1.0, clamp(dot(fc.rgb, vec3(0.333)) / 0.28, 0.45, 1.8), 0.60 * up);
+			vec2 f2 = (vec2(fn.x, 1.0 - fn.y) * 2.0 - 1.0) * q;
+			fine = vec3(f2.x, 0.0, f2.y) * 1.1 * up;
+			vec2 cru = rk_crust(p + 17.0, 0.55 * smoothstep(0.42, 0.66, lm + 0.10 * (cr.a - 0.5)), px) * up * (1.0 - 0.8 * path);
+			rc = mix(rc, mix(rk_lichen * 0.92, mix(vec3(0.50, 0.50, 0.44), rk_gold, step(0.72, hl_vnoise(p * 5.3))), step(0.55, hl_vnoise(p * 3.1 + 40.0))) * (0.55 + 1.3 * lb), cru.x * 0.70);
+			rc *= 1.0 - 0.28 * cru.y;
+			if (gro > 0.02) {
+				Lay m = soil(4.0, v_w + 5.7, dxw, dyw, 0.92, 0.0, lay);
+				float mean = dot(textureLod(soil_c, vec3(0.5, 0.5, 4.0), 11.0).rgb, vec3(0.333));
+				gro = mix(gro, smoothstep(0.24, 0.62, gro + 0.70 * (m.h - 0.5)), by);
+				gc *= mix(1.0, clamp(dot(m.c, vec3(0.333)) / max(mean, 0.02), 0.25, 2.4), 0.9 * by);
+				fine = mix(fine, m.d * 1.3 * by, gro);
+				mao = mix(1.0, m.ao, by * gro);
+			}
+		}
 		rc = mix(rc, gc, gro);
 		rc = mix(rc, c, 0.45 * path);
 		c = mix(c, rc, w_rock);
-		vec2 rn = (cn.xy * 2.0 - 1.0) * 1.3 + (bn.xy * 2.0 - 1.0) * 0.9 * (1.0 - gro);
 		vec2 rg = vec2(gm.x, 1.0 - gm.y) * 2.0 - 1.0;
 		rg = (rg * q) * 1.3 * (1.0 - gro) * (1.0 - far);
-		tn = mix(tn, vec3(rn.x + rg.x, 0.0, -rn.y + rg.y), w_rock);
-		ao = mix(ao, cn.a * mix(1.0, bn.a, 0.6) * (1.0 - 0.5 * crack), w_rock);
+		tn = mix(tn, rl * (1.0 - 0.4 * gro) + vec3(rg.x, 0.0, rg.y) + fine, w_rock);
+		ao = mix(ao, cn.a * mix(1.0, bn.a, 0.6) * (1.0 - 0.5 * crack) * mao, w_rock);
 	}
 
 	// the way to the sun along the ground, and how fast its ray climbs off it
@@ -283,11 +382,15 @@ void fragment() {
 	// field's look
 	float stand = blade_reach * (0.75 + 0.5 * hl_vnoise(p * 0.23));
 	float gone = mix(1.0, smoothstep(stand * 0.55, stand, dist), blades) * tall;
+	if (blades > 0.5) {
+		sw.y *= (1.0 - smoothstep(20.0, 60.0, dist)) * smoothstep(0.02, 0.11, sw.x);
+		foot *= 1.0 - 0.50 * sw.y; v_sun *= 1.0 - 0.60 * sw.y;
+	}
 	if (blades > 0.5 && tall > 0.05) {
 		float seen = 1.0 - smoothstep(0.10, 0.42, px);
 		float cast = mix(0.55, 1.0, smoothstep(tuft_shadow * 0.75, tuft_shadow, dist));     // near, the shadow maps draw half of it
 		vec2 a = vec2(1.0);
-		if (seen > 0.01) a = tuft_shade(p, tall, sd, max(rise, 0.10), cast);
+		if (seen > 0.01) a = tuft_shade(p, tall, th, sd, max(rise, 0.10), cast);
 		a = mix(vec2(1.0 - 0.62 * cast * smoothstep(0.1, 0.6, tall), 1.0 - 0.42 * smoothstep(0.05, 0.6, tall)), a, seen);
 		a = mix(a, vec2(1.0), gone);
 		foot *= a.y; v_sun *= a.x;
@@ -295,8 +398,19 @@ void fragment() {
 	float tf = gr_tufts(p);
 	float tk = 1.0 - smoothstep(0.35, 1.6, px * 2.3);
 	vec3 crop = field * mix(0.80, 0.30 + 1.06 * tf, tk);
+	float past = blades > 0.5 ? smoothstep(stand * 0.55, stand, dist) * (1.0 - smoothstep(0.12, 0.45, path)) : 0.0;
+	vec4 up = vec4(0.0);
+	if (past > 0.01) {
+		vec3 look = (v_w - eye) / max(dist, 1e-3);
+		float pw = max(min(length(dxw), length(dyw)), 1e-3), sod = smoothstep(0.02, 0.14, tall);
+		past *= (1.0 - smoothstep(0.16, 0.42, pw)) * (1.0 - smoothstep(0.16, 0.34, dot(n, -look)));
+		if (past > 0.01) up = past * gr_stand(p, n, look, vec4((0.17 + 0.17 * th) * (0.55 + 0.60 * max(tall, 0.35)), (0.45 + 0.75 * th) * mix(0.75, 1.0, sod), dry, sod), pw);
+		crop = mix(crop, field * 0.52, past * sod);           // the dark between them
+	}
 	c = mix(c, crop, clamp(gone * 1.35, 0.0, 0.92));
-	v_grass = clamp(gone * 1.2, 0.0, 1.0);
+	c = c * (1.0 - up.a) + up.rgb;
+	v_bare *= 1.0 - up.a;
+	v_grass = max(clamp(gone * 1.2, 0.0, 1.0), up.a);
 	c *= mix(0.62, 1.0, foot);
 	ao *= foot;
 
@@ -309,7 +423,6 @@ void fragment() {
 		vec3 fn = normalize(vec3(-gt.x * 0.55 * tk, 1.0, -gt.y * 0.55 * tk) + (n - vec3(0.0, 1.0, 0.0)) * 0.8);
 		wn = normalize(mix(wn, fn, v_grass));
 	}
-	float occ = ao * (1.0 - touch) * sky;
 	NORMAL = normalize((VIEW_MATRIX * vec4(wn, 0.0)).xyz);
 	ALBEDO = c * (1.0 - 0.35 * touch);
 	ROUGHNESS = 0.96;

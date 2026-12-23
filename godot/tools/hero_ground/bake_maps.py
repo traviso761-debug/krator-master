@@ -81,10 +81,10 @@ def _cover(xs, zs, e, dp, H, ny, rock, near, conc, slab, crack):
             # islands: the edge of each is crisp, their size and spacing from two scales of noise
             isl = fbm(x / 15.0, 0.7, z / 15.0, 303, 3) + 0.55 * fbm(x / 52.0, 0.2, z / 52.0, 307, 2) + 0.16 * hollow - 0.14 * crest + 0.34 * near[j, i] - 0.10 * lipb
             isle = smooth(0.02, 0.13, isl + 0.10 * noise(x / 1.6, 0.3, z / 1.6, 308))
-            lawn = 0.27 + 0.20 * noise(x / 4.0, 0.8, z / 4.0, 309) + 0.12 * noise(x / 1.4, 0.8, z / 1.4, 312) + 0.42 * near[j, i]
+            lawn = 0.33 + 0.20 * noise(x / 4.0, 0.8, z / 4.0, 309) + 0.12 * noise(x / 1.4, 0.8, z / 1.4, 312) + 0.42 * near[j, i]
             tall = lawn * (1 - isle) + isle * (0.62 + 0.75 * fbm(x / 21.0, 0.9, z / 21.0, 310, 3) + 0.15 * near[j, i])
             tall *= 1 - 0.45 * lipb
-            tall *= smooth(0.8, 2.6, d) * 0.62 + 0.38 * smooth(0.45, 1.0, d)
+            tall *= smooth(0.8, 2.1, d) * 0.52 + 0.48 * smooth(0.45, 1.0, d)
             tall = min(max(tall, 0.05), 1.0)
             grass = tall * (1 - path) * (1 - 0.85 * bare) * (1 - rock[j, i])
             # on the rock only the joints hold any

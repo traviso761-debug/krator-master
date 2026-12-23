@@ -15,6 +15,7 @@ import numpy as np
 from meshoptimizer._loader import lib as _lib
 from PIL import Image
 from scipy import ndimage
+from scipy.spatial import cKDTree
 
 import land
 import meshpack
@@ -92,6 +93,26 @@ def cut(V, N, UV, F, tris, levels=(0.32, 0.10, 0.03)):
         f, e = simplify(V, A, [0.1, 0.1, 0.1, 0.05, 0.05], F0, max(60, len(F0) * k), 0.05)
         L.append((e, cached(f, len(V))))
     return V, N, UV, cached(F0, len(V)), L
+
+
+def tail(m, least=36):
+    """the levels of a model with coarser ones after them, each a third of the last, down to a few dozen triangles: by edges or
+    rebuilt from its cells, whichever strays less (a picture torn at the seams does not show on a stone a few pixels wide)"""
+    V, A = np.ascontiguousarray(m['V'], np.float32), np.concatenate([m['N'], m['UV'] * 0.5], 1)
+    L = [q for q in m['L'][:2]]
+    while len(L) < 6 and len(L[-1][1]) > least * 1.7:
+        last = L[-1][1]
+        want = max(least, int(len(last) * 0.34))
+        f, e = simplify(V, A, [0.02] * 5, last, want, 1.0)
+        o, r = np.zeros(last.size, np.uint32), np.zeros(1, np.float32)
+        n = mo.simplify_sloppy(o, np.ascontiguousarray(last.reshape(-1), np.uint32), V, target_index_count=want * 3, target_error=1.0, result_error=r)
+        q = float(r[0]) * _scale(V.ctypes.data, len(V), 12)
+        if n >= 24 and (len(f) > want * 1.3 or q < e):
+            f, e = o[:n].reshape(-1, 3), q
+        if len(f) < 8 or len(f) > len(last) * 0.72:
+            break
+        L.append((max(e, L[-1][0] * 1.3), cached(f, len(V))))
+    return L
 
 
 def scan_maps():
@@ -209,7 +230,7 @@ def models():
 
 # the loose stones (rock_pebble.gdshader lays them): five of the scanned ones, their widest half made 1, at three sizes
 PEBBLES = ('stone0', 'stone1', 'stone3', 'stone4', 'stone6')
-PEB_TRIS = (150, 44, 16)
+PEB_TRIS = (150, 44, 16, 10)
 
 
 def pebbles(M):
@@ -482,7 +503,45 @@ def scatter(M):
             X, Z = x + np.cos(a) * d, q + np.sin(a) * d
             if oh(O['e'], X, Z) > 6:
                 P.put(k, (X, oh(O['H'], X, Z) + hgt(k, dim(k, D)) * rng.uniform(-0.05, 0.20), Z), turn(0.2), dim(k, D), 0.6)
-    return P.at
+    # along the lip, crags stand in groups; between them the rock lies low and the eye goes out over the edge
+    n_ = 0
+    for i, (name, pos, R, moss, foot) in enumerate(P.at):
+        if name not in ('face1', 'face2', 'long', 'block', 'tall') or pos[1] < 12 or not -5.0 < pos[0] - li(pos[2]) < 4.5:
+            continue
+        V = M[name]['V'][np.unique(M[name]['L'][min(1, len(M[name]['L']) - 1)][1])] @ R.T + pos
+        up = max(v[1] - hs(max(v[0], li(v[2]) + 0.6), v[2]) for v in V)
+        low = crag(pos[2])
+        if up > low:
+            P.at[i] = (name, pos - [0, min(up - low, 2.4), 0], R, moss, foot)
+            n_ += 1
+    print('laid low along the lip', n_)
+    # last, nothing that reaches over the shin leans into the tread
+    p = land.path()
+    fine = np.stack([np.interp(np.arange(0, len(p) - 1, 0.125), np.arange(len(p)), p[:, i]) for i in (0, 1)], -1)
+    t, keep = cKDTree(fine), []
+    for q in P.at:
+        name, pos, R = q[:3]
+        if pos[1] > 12 and not P.clear(pos[0], pos[2], 6.0):
+            V = M[name]['V'][np.unique(M[name]['L'][0][1])] @ R.T + pos
+            V = V[t.query(V[:, [0, 2]])[0] < 0.60]
+            if any(v[1] - hs(v[0], v[2]) > 0.28 for v in V):
+                continue
+        keep.append(q)
+    print('dropped from the tread', len(P.at) - len(keep))
+    return keep
+
+
+# how high the lip's rocks may stand (m) by z: groups of crags, and the open edge between them; by hand round the hero's mark
+CRAGS = [(-17.0, 2.0, 1.0), (4.0, 13.0, 0.0), (15.0, 21.0, 0.8), (23.5, 42.0, 0.0)]
+
+
+def crag(z):
+    k = float(np.clip((land.fbm(z / 24.0, 0.37, 0.71, 977, 3) - 0.02) / 0.10, 0, 1))
+    for a, b, v in CRAGS:
+        w = float(np.clip(1.0 - max(a - z, z - b, 0) / 2.0, 0, 1))
+        k = k * (1 - w) + v * w
+    k = k * k * (3 - 2 * k)
+    return 0.16 + 0.34 * (0.5 + 0.5 * land.noise(z / 2.3, 0.1, 0.9, 978)) + 2.6 * k
 
 
 CELL = 64.0            # the drawn groups' squares
@@ -519,6 +578,9 @@ if __name__ == '__main__':
     if 'scans' in what or not os.path.exists(c):
         np.save(c, models(), allow_pickle=True)
     M = np.load(c, allow_pickle=True).item()
+    for k in M:
+        M[k]['L'] = tail(M[k])
+        print(k, len(M[k]['F']), [(round(e, 3), len(f)) for e, f in M[k]['L']])
     at = scatter(M)
     V, F = top_mesh(M, at)
     np.savez(os.path.join(land.CACHE, 'rocks_top.npz'), V=V, F=F)

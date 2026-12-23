@@ -7,6 +7,7 @@ extends "res://krator/hero/hero_rim.gd"
 #        {"point": 178, "round": false, "pace": 1.4, "secs": 3, "wind": [x,y,z], "gaze": [yaw,pitch], "fov": 40, "out": "abs.png"}
 #        and the camera: "eye" and "at" as in hero_rim; with "own": true they are his (+z the way he faces, +x his left, y from his
 #        feet); with "behind": [yaw, pitch, metres, aside] the player's camera. "reel": n takes n frames 1/30 s apart, out_0000.png on
+#        (run the engine with --fixed-fps 30 then, or the wind in the grass runs on the machine's own clock)
 # Switches: hero_rim's, and --no-hero, --at=178 (where on the path he begins), --auto (he sets off by himself), --no-dust
 
 const HeroWalker := preload("res://krator/hero/hero_walker.gd")
@@ -14,6 +15,7 @@ const HeroDust := preload("res://krator/hero/hero_dust.gd")
 
 var walker: Node3D
 var auto := false
+var _rig := Vector2.INF                    # the height and the way he faces, as a camera that travels beside him takes them in a reel: eased
 
 
 func _ready() -> void:
@@ -94,10 +96,17 @@ func _place(s: Dictionary) -> void:
 		if s.has("fov"):
 			cam.fov = float(s["fov"])
 	elif s.get("own", false):
-		var b := Basis(Vector3.UP, walker.hero.rotation.y)
+		var p: Vector3 = walker.hero.position
+		var yaw: float = walker.hero.rotation.y
+		if s.has("reel") and _rig != Vector2.INF:                # a sixtieth of a second on
+			_rig = Vector2(lerpf(_rig.x, p.y, 0.05), lerp_angle(_rig.y, yaw, 0.035))
+		else:
+			_rig = Vector2(p.y, yaw)
+		p.y = _rig.x
+		var b := Basis(Vector3.UP, _rig.y)
 		var e: Array = s["eye"]
 		var a: Array = s["at"]
-		_view(walker.hero.position + b * Vector3(e[0], e[1], e[2]), walker.hero.position + b * Vector3(a[0], a[1], a[2]))
+		_view(p + b * Vector3(e[0], e[1], e[2]), p + b * Vector3(a[0], a[1], a[2]))
 	else:
 		_view(_point(s["eye"]), _point(s["at"]))
 
@@ -105,7 +114,7 @@ func _place(s: Dictionary) -> void:
 func _walk(steps: int, s: Dictionary) -> void:
 	for i in steps:
 		walker.stroll(1.0 / 60.0, float(s.get("pace", 0.0)))
-		if s.has("behind") and s.has("reel"):                # the player's camera keeps up with him, on its springs
+		if s.has("reel"):                  # the camera keeps up with him: the player's on its springs, one beside him on `_rig`
 			_place(s)
 
 
@@ -122,6 +131,7 @@ func _shoot() -> void:
 		await get_tree().process_frame
 	for s: Dictionary in _batch:
 		var t := Time.get_ticks_msec()
+		_rig = Vector2.INF
 		_try(s)
 		if s.has("point"):
 			walker.place(int(s["point"]), float(s.get("pace", 0.0)), bool(s.get("round", false)))
@@ -142,14 +152,14 @@ func _shoot() -> void:
 		for k in maxi(n, 1):
 			if n > 0:
 				_walk(2, s)
-				if not s.has("behind"):
-					_place(s)
 			for f in (2 if k == 0 else 1):
 				await get_tree().process_frame
 			await RenderingServer.frame_post_draw
 			var out := str(s["out"]) if n == 0 else str(s["out"]).replace(".png", "_%04d.png" % k)
 			DirAccess.make_dir_recursive_absolute(out.get_base_dir())
 			get_viewport().get_texture().get_image().save_png(out)
+			if light.has("grade"):             # metered at once for the first, then as slowly as in play
+				light["grade"].rate = 0.0 if k + 1 < n else 1.0
 		var vp := get_viewport().get_viewport_rid()
 		print("shot %s: %d ms (%d ms of it running him), %d draws, %d triangles, shadows %d draws %d triangles, %d MB video; he is at %s" % [str(s["out"]).get_file(), Time.get_ticks_msec() - t, ms,
 			RenderingServer.viewport_get_render_info(vp, 0, 2), RenderingServer.viewport_get_render_info(vp, 0, 1), RenderingServer.viewport_get_render_info(vp, 1, 2), RenderingServer.viewport_get_render_info(vp, 1, 1),

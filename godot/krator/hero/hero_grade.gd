@@ -10,11 +10,16 @@ extends CompositorEffect
 
 const DIR := "res://shaders/hero/grade_%s.gdshaderinc"
 const PASSES := ["measure", "meter", "blur", "apply"]
+const METER := 288                          # bytes: 8 numbers, then 64 bins (the `Meter` buffer in the shaders)
 
 @export_range(0.0, 1.0) var amount := 1.0
 @export var exposure := 0.92                # on top of the meter's
 @export_range(0.0, 1.0) var adapt := 0.55   # how far the meter is followed
 @export var key := 0.20                     # the light the meter brings the middle of the frame to
+## how firmly exposure is held down so that the brightest hundredth of the frame (the sky left out) stays under `guard_at`:
+## a face square to a low sun in a dull frame. 0 lets the meter alone decide
+@export_range(0.0, 1.0) var guard := 1.0
+@export var guard_at := 1.15                # light after exposure: it leaves the tone curve at sRGB 224 of 255
 @export_range(0.0, 0.6) var local := 0.05   # local tone mapping
 @export var vignette := 0.20
 @export var contrast := 1.28               # about middle grey
@@ -68,8 +73,8 @@ func _setup() -> void:
 		_shader[n] = _rd.shader_create_from_spirv(sp)
 		_pipe[n] = _rd.compute_pipeline_create(_shader[n])
 	var b := PackedByteArray()
-	b.resize(16)
-	_meter = _rd.storage_buffer_create(16, b)
+	b.resize(METER)
+	_meter = _rd.storage_buffer_create(METER, b)
 	var s := RDSamplerState.new()
 	s.min_filter = RenderingDevice.SAMPLER_FILTER_LINEAR
 	s.mag_filter = RenderingDevice.SAMPLER_FILTER_LINEAR
@@ -83,6 +88,18 @@ func _notification(what: int) -> void:
 		for r in [_meter, _linear]:
 			if r.is_valid():
 				_rd.free_rid(r)
+
+
+## what the meter read in the last frame drawn, for tuning: exposure, held (what the guard left of it), mean and bright (the
+## frame's middle light and its brightest hundredth, before exposure), seen (the share of the frame that is not sky)
+func reading() -> Dictionary:
+	var out := {}
+	RenderingServer.call_on_render_thread(func() -> void:
+		if _rd != null and _meter.is_valid():
+			var f := _rd.buffer_get_data(_meter, 0, 32).to_float32_array()
+			out.merge({"exposure": f[2], "held": f[3], "mean": f[4], "bright": f[5], "seen": f[6]}))
+	RenderingServer.force_sync()
+	return out
 
 
 func _u(type: int, binding: int, ids: Array) -> RDUniform:
@@ -128,8 +145,9 @@ func _render_callback(_type: int, data: RenderData) -> void:
 		var depth := rb.get_depth_layer(v)
 		var g := Vector2i(ceili(small.x / 8.0), ceili(small.y / 8.0))
 		var list := _rd.compute_list_begin()
-		_run(list, "measure", [_u(TEX, 0, [_linear, color]), _u(IMG, 1, [a]), _u(BUF, 2, [_meter])], PackedFloat32Array([size.x, size.y, small.x, small.y]).to_byte_array(), g)
-		_run(list, "meter", [_u(BUF, 0, [_meter])], PackedFloat32Array([rate if rate > 0.0 else (0.5 if _frame < 4 else 0.06), key, 0.6, 2.6]).to_byte_array(), Vector2i.ONE)
+		_run(list, "measure", [_u(TEX, 0, [_linear, color]), _u(IMG, 1, [a]), _u(BUF, 2, [_meter]), _u(TEX, 3, [_linear, depth])], PackedFloat32Array([size.x, size.y, small.x, small.y]).to_byte_array(), g)
+		_run(list, "meter", [_u(BUF, 0, [_meter])], PackedFloat32Array([rate if rate > 0.0 else (0.5 if _frame < 4 else 0.06), key, 0.6, 2.6,
+			adapt, exposure, guard, guard_at, small.x * small.y, 0.01, 0.0, 0.0]).to_byte_array(), Vector2i.ONE)
 		_run(list, "blur", [_u(IMG, 0, [a]), _u(IMG, 1, [b])], PackedInt32Array([small.x, small.y, 1, 0]).to_byte_array(), g)
 		_run(list, "blur", [_u(IMG, 0, [b]), _u(IMG, 1, [a])], PackedInt32Array([small.x, small.y, 0, 1]).to_byte_array(), g)
 		_run(list, "apply", [_u(IMG, 0, [color]), _u(TEX, 1, [_linear, depth]), _u(TEX, 2, [_linear, a]), _u(BUF, 3, [_meter])],

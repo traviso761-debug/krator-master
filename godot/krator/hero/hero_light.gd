@@ -10,7 +10,9 @@ extends RefCounted
 # setup() options: hour (17.25), day (22), cover (0.5), clouds ("heaps": the hero sky's own; "layers", "volumes", "off": the
 # shared sky's), tier ("high": a KratorLook tier),
 # base_y (metres of the ground, 40), haze (1.0), grade (true); and for trials sun (its strength), warm (0 the shared sky's own
-# sun colour, 1 what the air leaves of sunlight at that height), ambient, shade_warm (0 the sky's own blue), bounce, sun_size.
+# sun colour, 1 what the air leaves of sunlight at that height), ambient, shade_warm (0 the sky's own blue), bounce, sun_size;
+# shadow_near (5.0: metres the first, sharpest shadow map covers), shadow_steps (the next two maps' reach in those metres),
+# shadow_max (400: metres the last one reaches), shadow_pancake (1).
 
 const SKY := preload("res://krator/sky.gd")
 const PACK := preload("res://krator/hero/hero_pack.gd")
@@ -116,7 +118,8 @@ static func refresh(L: Dictionary, dt := 0.0) -> void:
 	sun.shadow_bias = 0.03
 	sun.shadow_normal_bias = 1.2
 	sun.shadow_blur = 1.0
-	sun.light_angular_distance = float(o.get("sun_size", 0.45))
+	sun.light_angular_distance = float(o.get("sun_size", 0.9))
+	_shadow_maps(sun, o)
 	var K: Dictionary = L["look"]
 	K["hl_sun"] = d
 	K["hl_sun_alt"] = alt
@@ -127,6 +130,23 @@ static func refresh(L: Dictionary, dt := 0.0) -> void:
 	else:
 		_shade(L, _lin(s._c(N["zen"])), _lin(s._c(N["sunHor"])), _lin(s._c(N["hor"])))
 	_push(L)
+
+
+# the four shadow maps: the first on the walker's own metres only (he is always in them), the last out to the far wall
+static func _shadow_maps(sun: DirectionalLight3D, o: Dictionary) -> void:
+	var far := float(o.get("shadow_max", 400.0))
+	var near := float(o.get("shadow_near", 5.0))
+	var step: Vector2 = o.get("shadow_steps", Vector2(3.0, 9.0))
+	sun.directional_shadow_max_distance = far
+	if near > 0.0:
+		sun.directional_shadow_split_1 = near / far
+		sun.directional_shadow_split_2 = near * step.x / far
+		sun.directional_shadow_split_3 = near * step.y / far
+	# how far toward the sun a map keeps true depths: what stands further off is laid flat on its near side and still casts. The filter
+	# looks for what stands before the sun over a disc that grows with that depth, with a few taps, so at the engine's 20 m a finger
+	# or a boot falls between them and the shade is full of lit specks
+	sun.directional_shadow_pancake_size = float(o.get("shadow_pancake", 1.0))
+	RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_HIGH)
 
 
 # a colour as light: the engine turns a lamp's colour to linear itself, a shader's own parameters must come so

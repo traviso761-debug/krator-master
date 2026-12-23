@@ -76,7 +76,11 @@ void fragment() {
 	float crack = col.a * (1.0 - 0.6 * grow);
 	c *= 1.0 - 0.62 * crack;
 	ao *= 1.0 - 0.55 * crack;
-	vec3 wn = normalize(n + tn * mix(1.0, 0.7, smoothstep(200.0, 1500.0, dist)));
+	// kilometres off a pixel holds whole ledges and the shade under them: their mean, not a sample of them
+	float calm = smoothstep(1.2, 4.5, px);
+	c = mix(c, vec3(0.225, 0.200, 0.172) * (0.75 + 0.5 * dot(band.rgb, vec3(0.333)) / 0.30 * 0.5), calm * 0.85);
+	vec3 wn = normalize(n + tn * mix(1.0, 0.7, smoothstep(200.0, 1500.0, dist)) * (1.0 - 0.85 * calm));
+	wn = normalize(mix(wn, vec3(-0.90, 0.40, 0.0), 0.70 * calm));
 	NORMAL = normalize((VIEW_MATRIX * vec4(wn, 0.0)).xyz);
 	ALBEDO = clamp(c, vec3(0.012), vec3(0.85));
 	ROUGHNESS = 0.92;

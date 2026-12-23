@@ -47,6 +47,27 @@ vec2 rk_streaks(vec3 w, vec3 n) {
 	return vec2(d, o * (1.0 - d));
 }
 
+// crusts of lichen on a face, u in metres: pale rosettes crowding where `many` (0..1) lets them. x how much of it is there,
+// y its rim
+vec2 rk_crust(vec2 u, float many, float px) {
+	vec2 r = vec2(0.0);
+	float wob = 0.34 * (hl_vnoise(u * 74.0) - 0.5) + 0.40 * (hl_vnoise(u * 27.0 + 9.0) - 0.5);
+	for (int o = 0; o < 2; o++) {
+		float s = o == 0 ? 0.150 : 0.062;
+		ivec2 c = ivec2(floor(u / s));
+		for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) {
+			ivec2 e = c + ivec2(i, j);
+			vec2 a = hl_hash2(e + 77 * o), b = hl_hash2(e + ivec2(613, 1501 + o));
+			if (b.x > many) continue;
+			float R = s * mix(0.16, 0.52, b.y * b.y);
+			float d = length(u - (vec2(e) + 0.15 + 0.7 * a) * s) / R + wob;
+			float m = 1.0 - smoothstep(0.90, 1.02 + px / R, d);
+			r = max(r, vec2(m, m * smoothstep(0.62, 0.92, d)));
+		}
+	}
+	return r;
+}
+
 struct Rk { vec3 c; float h; vec3 n; float ao; float rough; };
 
 // the rock maps from three sides, the picture's upright along the foliation

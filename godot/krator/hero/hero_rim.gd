@@ -3,7 +3,8 @@ extends Node3D
 #   godot --path godot res://hero_rim.tscn                       # walk it: W A S D, mouse, Shift fast, E and Q up and down
 #   ... -- --shot-batch=<json>     [{"eye":[x,y,z],"at":[x,y,z],"fov":50,"out":"abs.png","frames":n}] then quit; eye and at may
 #                                  give y as "+1.6": metres above the ground there. A shot may carry "light", "grade", "sky"
-#                                  and "env": {name: value}, for that picture and the ones after it
+#                                  and "env": {name: value}, for that picture and the ones after it; and "off": what this one
+#                                  picture goes without, of grade, grass, rocks, plants, wall, far
 # Switches for A/B: --no-grade, --no-hero-ground, --no-grass, --no-rocks, --no-plants, --hour=17.25, --day=22, --cover=0.5, --tier=high,
 # --haze=1, --clouds=heaps|layers|volumes|off, --debug=1|2|3 (ground and rock: albedo, normal, cover). For trials, name:value,...
 # with a vector as 1/2/3: --set= (the sky's shader), --light= (hero_light.gd's options), --grade= (hero_grade.gd's).
@@ -39,7 +40,14 @@ func _trial(n: String) -> Dictionary:
 static func _value(v: Variant) -> Variant:
 	if not v is Array:
 		return v
-	return v[0] if v.size() == 1 else (Vector3(v[0], v[1], v[2]) if v.size() == 3 else Vector4(v[0], v[1], v[2], v[3]))
+	match v.size():
+		1:
+			return v[0]
+		2:
+			return Vector2(v[0], v[1])
+		3:
+			return Vector3(v[0], v[1], v[2])
+	return Vector4(v[0], v[1], v[2], v[3])
 
 
 func _ready() -> void:
@@ -133,6 +141,15 @@ func _unhandled_input(e: InputEvent) -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED else Input.MOUSE_MODE_CAPTURED
 
 
+func _without(kinds: Array, on: bool) -> void:
+	for k: String in kinds:
+		if k == "grade":
+			if light.has("grade"):
+				light["grade"].enabled = on
+		elif ground != null:
+			ground.show_part(k, on)
+
+
 func _shoot() -> void:
 	# the sky's light map and the followed grids settle in small frames without the land; the last two are drawn whole
 	var full := get_viewport().scaling_3d_scale
@@ -151,6 +168,8 @@ func _shoot() -> void:
 		get_viewport().scaling_3d_scale = 0.25
 		if ground != null:
 			ground.visible = false
+		var off: Array = s.get("off", [])
+		_without(off, false)
 		for f in int(s.get("frames", 3)):
 			await get_tree().process_frame
 		if ground != null:
@@ -170,6 +189,11 @@ func _shoot() -> void:
 			int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED) / 1048576.0),
 			int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_BUFFER_MEM_USED) / 1048576.0),
 			int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) / 1048576.0)])
+		if light.has("grade") and light["grade"].enabled:
+			var m: Dictionary = light["grade"].reading()
+			if not m.is_empty():
+				print("meter %s: exposure %.3f, held %.3f, mean %.3f, brightest hundredth %.3f, not sky %.2f" % [str(s["out"]).get_file(), m["exposure"], m["held"], m["mean"], m["bright"], m["seen"]])
+		_without(off, true)
 	if ground != null:
 		print("counts ", JSON.stringify(ground.counts))
 	if light.has("read"):

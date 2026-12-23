@@ -72,5 +72,7 @@ vec4 hl_haze(vec3 w, vec3 e) {
 	float k = 0.5 + 0.5 * mu;
 	vec3 c = mix(hl_air_away, hl_air_sun, k * k * k);
 	c += hl_air_sun * 0.55 * pow(max(mu, 0.0), 14.0);
+	// the furthest land runs into the sky over it, which is the warmer the nearer the sun
+	c *= mix(vec3(1.0), vec3(1.0, 0.955, 0.80), k * k * k * k * smoothstep(20000.0, 90000.0, l));
 	return vec4(c, 1.0 - exp(-t));
 }

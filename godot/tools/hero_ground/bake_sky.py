@@ -9,6 +9,7 @@ import time
 
 import numpy as np
 from numba import njit, prange
+from scipy import ndimage
 
 import land
 import pack
@@ -115,7 +116,11 @@ if __name__ == '__main__':
     k = k * k * (3 - 2 * k)
     v = v * (1 - k)[None, :] + np.roll(v, n // 2, 1) * k[None, :]
     W[..., 2] = v * (1 - k)[:, None] + np.roll(v, n // 2, 0) * k[:, None]
-    W8 = np.dstack([u8(W[..., q], 0.2, 99.8) for q in range(3)] + [np.full((n, n), 255, np.uint8)])
+    W8 = [u8(W[..., q], 0.2, 99.8) for q in range(3)]
+    # alpha: how much cloud stands within a couple of kilometres (at half cover), so that a lone puff can be told from a bank
+    c = np.clip((W8[0] / 255 - 0.5) * 2.5, 0, 1)
+    c = c * np.clip((c - 0.16) / 0.32, 0, 1)
+    W8 = np.dstack(W8 + [np.round(255 * ndimage.gaussian_filter(c, n * 0.0235, mode='wrap')).astype(np.uint8)])
     b = pack.write(os.path.join(land.OUT, 'sky.bin'), dict(format='krator-hero-sky', shape=128, detail=64, weather=512), dict(shape=S, detail=D, weather=W8))
     print('sky.bin', b, 'means', S.mean().round(1), D.mean().round(1), W8.mean((0, 1)).round(1), round(time.time() - t, 1), 's')
     if len(sys.argv) > 1:

@@ -6,7 +6,7 @@ layout(local_size_x = 8, local_size_y = 8, local_size_z = 1) in;
 layout(rgba16f, set = 0, binding = 0) uniform restrict image2D col;
 layout(set = 0, binding = 1) uniform sampler2D depth_tex;
 layout(set = 0, binding = 2) uniform sampler2D local_tex;
-layout(set = 0, binding = 3, std430) restrict buffer Meter { int sum; int weight; float exposure; float pad; } meter;
+layout(set = 0, binding = 3, std430) restrict buffer Meter { int sum; int weight; float exposure; float held; float mean; float bright; float seen; float pad; int bins[64]; } meter;
 layout(push_constant, std430) uniform Params {
 	vec2 full; float near; float far;
 	float amount; float expose; float local; float grain;
@@ -28,7 +28,7 @@ void main() {
 	float dist = sky ? p.far : p.near * p.far / (d * (p.far - p.near) + p.near);
 	const vec3 L = vec3(0.2126, 0.7152, 0.0722);
 
-	float e = mix(1.0, meter.exposure, p.adapt) * p.expose;
+	float e = mix(1.0, meter.exposure, p.adapt) * p.expose * meter.held;
 	x *= e;
 	// local tone: a dark part of the frame comes up, a bright one down, and the detail within each keeps its contrast
 	float la = exp2(textureLod(local_tex, uv, 0.0).r) * e;
