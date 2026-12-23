@@ -929,6 +929,12 @@ const RIV_HALF := 4.0
 const RIV_GRADE := 0.45
 const RIV_CELL := 128.0
 const RIV_FADE := 60.0                 # the banks fade back to the ground over this, and RIV_FADE_K a metre of the bed's depth more
+# THE LIPS LET DOWN (2026-12-23): a bed kept to its lowest so far runs level under rising ground and then drops all at once at
+# the next dip, a straight edge across the channel. Each lip is cut back upstream at RIV_RAMP, or 1.5 times the reach's own fall
+# where that is steeper (a steep reach keeps its slope, only its stairs go), never more than RIV_RAMP_CUT a walk
+const RIV_RAMP := 0.05
+const RIV_RAMP_CUT := 2.0
+const RIV_RAMP_RUN := 40.0             # the reach's own fall is taken over this either side
 const RIV_FADE_K := 1.7                # (a flat 60 stood 3 m/m steps on the dam canyon's walls, over the 58 m slot below it)
 ## A RIVER'S OWN WIDTH AND CURRENT (the owner, 2026-12-14: "the alph ought to be wider with a stronger flow, including through the
 ## breach at theodiga"). The drawn bake gives every river w 6 m; a river named here takes its own water width `w` (its ribbon, and
@@ -1227,7 +1233,14 @@ func _carve_rivers_now() -> void:
 	# it). Walked again on the carved ground, every knot over the lowest ground upstream of it, or less than RIV_SINK under its
 	# banks, is cut down; twice, as one river's cut can dig a pit in another's
 	# and a last walk keeping only the fall, as the banks' cuts can dig a pit in a river already walked
-	stats["river_relaid"] = [_riv_monotone(true), _riv_monotone(true), _riv_monotone(false)]
+	# the lips are let down before that last walk, twice: the second for a tributary whose river was graded after it
+	var relaid := [_riv_monotone(true), _riv_monotone(true)]
+	if not OS.get_cmdline_user_args().has("--no-river-grade"):
+		var tg := Time.get_ticks_msec()
+		stats["river_graded"] = [_riv_grade(), _riv_grade()]
+		stats["river_grade_ms"] = Time.get_ticks_msec() - tg
+	relaid.append(_riv_monotone(false))
+	stats["river_relaid"] = relaid
 	stats["river_segments"] = riv_seg.size() / RIV_STRIDE
 	_invalidate_box_all(riv_box.position.x, riv_box.position.y, riv_box.end.x, riv_box.end.y)
 	# the rapids' rocks, on the beds as they now lie (RAPIDS AND ROCKS)
@@ -1288,6 +1301,92 @@ func _riv_monotone(banks: bool) -> int:
 					added += 1
 				prev = Vector3(p.x, p.y, bed if not is_nan(bed) else (hc if lo == hc else NAN))
 	return added
+
+
+## THE LIPS LET DOWN (RIV_RAMP): every river walked on the carved ground, each stretch between sites, cuts and lakes graded from
+## its foot up. It only cuts, and a knot never goes under the one below it, so the water still only falls.
+## Returns {knots cut, lips before, lips after, deepest cut}
+func _riv_grade() -> Dictionary:
+	var st := {"knots": 0, "lips": 0, "left": 0, "cut": 0.0}
+	for S_v: Variant in region_streams:
+		var S: Dictionary = S_v
+		if not str(S["id"]).begins_with("xd.river."):
+			continue
+		var pts: Array = S["pts"]
+		var run := PackedFloat32Array()             # x, z, the bed, the half-width of each knot
+		for q in range(pts.size() - 1):
+			var a := Vector2(float(pts[q][0]), float(pts[q][1]))
+			var b := Vector2(float(pts[q + 1][0]), float(pts[q + 1][1]))
+			var L := a.distance_to(b)
+			if L < 0.01:
+				continue
+			var n := maxi(int(ceil(L / RIV_STEP)), 1)
+			for k in range(n + (1 if q == pts.size() - 2 else 0)):
+				var p := a.lerp(b, float(k) / float(n))
+				if not _site_at(p.x, p.y).is_empty() or _stream_cut(p.x, p.y) or (not dam.is_empty() and _in_dam_block(p.x, p.y)) \
+						or not lake_at(p.x, p.y).is_empty():
+					_riv_grade_run(run, st)
+					run = PackedFloat32Array()
+				else:
+					run.append_array([p.x, p.y, height_at(p.x, p.y), riv_half_at(S, q, float(k) / float(n))])
+		_riv_grade_run(run, st)
+	st["cut"] = snappedf(st["cut"], 0.01)
+	return st
+
+
+func _riv_grade_run(run: PackedFloat32Array, st: Dictionary) -> void:
+	var n := run.size() / 4
+	if n < 3:
+		return
+	var s := PackedFloat32Array()
+	var h := PackedFloat32Array()
+	s.resize(n)
+	h.resize(n)
+	for i in n:
+		h[i] = run[i * 4 + 2]
+		if i > 0:
+			s[i] = s[i - 1] + Vector2(run[i * 4] - run[i * 4 - 4], run[i * 4 + 1] - run[i * 4 - 3]).length()
+	var g := river_ramps(s, h)
+	var w := river_graded(s, h, g)
+	for i in n:
+		st["cut"] = maxf(st["cut"], h[i] - w[i])
+		if h[i] - w[i] > 0.03:
+			st["knots"] += 1
+	for i in n - 1:
+		var ds := maxf(s[i + 1] - s[i], 0.01)
+		if h[i] - h[i + 1] > maxf(0.3, 1.6 * g[i] * ds):
+			st["lips"] += 1
+		if w[i] - w[i + 1] > maxf(0.3, 1.6 * g[i] * ds):
+			st["left"] += 1
+		var dug := maxf(h[i] - w[i], h[i + 1] - w[i + 1])
+		if dug > 0.03:
+			var depth := maxf(dug, 1.0)
+			var half := maxf(run[i * 4 + 3], run[i * 4 + 7])
+			_riv_add(run[i * 4], run[i * 4 + 1], run[i * 4 + 4], run[i * 4 + 5], w[i], w[i + 1],
+				depth / RIV_GRADE + half + 40.0 + RIV_FADE + RIV_FADE_K * depth, half)
+
+
+## the steepest a bed may fall at each knot: RIV_RAMP, or 1.5 times what the reach round it falls
+static func river_ramps(s: PackedFloat32Array, h: PackedFloat32Array) -> PackedFloat32Array:
+	var g := PackedFloat32Array()
+	g.resize(s.size())
+	var a := 0
+	var b := 0
+	for i in s.size():
+		while s[i] - s[a] > RIV_RAMP_RUN:
+			a += 1
+		while b < s.size() - 1 and s[b] - s[i] < RIV_RAMP_RUN:
+			b += 1
+		g[i] = maxf(RIV_RAMP, 1.5 * (h[a] - h[b]) / maxf(s[b] - s[a], 1.0))
+	return g
+
+
+## the beds `h` with their lips let down, from the foot up
+static func river_graded(s: PackedFloat32Array, h: PackedFloat32Array, g: PackedFloat32Array) -> PackedFloat32Array:
+	var w := h.duplicate()
+	for i in range(h.size() - 2, -1, -1):
+		w[i] = maxf(minf(h[i], w[i + 1] + g[i] * (s[i + 1] - s[i])), h[i] - RIV_RAMP_CUT)
+	return w
 
 
 func _riv_add(ax: float, az: float, bx: float, bz: float, ha: float, hb: float, reach: float, half := RIV_HALF) -> void:
