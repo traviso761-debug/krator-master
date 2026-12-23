@@ -299,7 +299,7 @@ func _audit() -> void:
 		# forming again late in the evening; an overcast night (less long-wave loss) makes less of it (the negative)
 		var sky_o: Object = scene.get("sky")
 		if sky_o != null:
-			var h0 := float(sky_o.get("hour"))
+			var hr0 := float(sky_o.get("hour"))
 			var c0 := float(sky_o.get("cover"))
 			var fogs := {}
 			var vis := {}
@@ -310,8 +310,8 @@ func _audit() -> void:
 				fogs[hh] = float(fn.get("fog", -1.0))
 				var on := 0
 				for dd: Dictionary in sites.get("decks"):
-					var sea_n := dd["sea"] as Node3D
-					if sea_n != null and sea_n.visible and float(dd["op"]) > 0.4 * float(dd["op0"]):
+					var sea_o := dd["sea"] as Node3D
+					if sea_o != null and sea_o.visible and float(dd["op"]) > 0.4 * float(dd["op0"]):
 						on += 1
 				vis[hh] = on
 			sky_o.set("hour", 6.5)
@@ -319,7 +319,7 @@ func _audit() -> void:
 			sites.call("tick_fog", true)
 			var f_over := float((sites.get("fog_now") as Dictionary).get("fog", -1.0))
 			sky_o.set("cover", c0)
-			sky_o.set("hour", h0)
+			sky_o.set("hour", hr0)
 			sites.call("tick_fog", true)
 			var nd_k := (sites.get("decks") as Array).size()
 			print("  the maars' fog by the hour: %s, decks showing %s of %d; overcast dawn %.2f" % [str(fogs), str(vis), nd_k, f_over])
@@ -347,10 +347,10 @@ func _audit() -> void:
 			for k3 in 16:
 				var th3 := TAU * float(k3) / 16.0
 				var dir3 := Vector2(cos(th3), sin(th3))
-				var q3 := Vector2(sc_c.x, sc_c.z) + dir3 * half_w * sea_m.scale.x * 0.7
+				var qe := Vector2(sc_c.x, sc_c.z) + dir3 * half_w * sea_m.scale.x * 0.7
 				var q3n := Vector2(sc_c.x, sc_c.z) + dir3 * half_w * 0.7
-				var lk3: Dictionary = region.call("lake_at", q3.x, q3.y)
-				var g3 := maxf(float(region.call("height_at", q3.x, q3.y)), float(lk3.get("level", -1e9)))
+				var lk3: Dictionary = region.call("lake_at", qe.x, qe.y)
+				var g3 := maxf(float(region.call("height_at", qe.x, qe.y)), float(lk3.get("level", -1e9)))
 				if lid_s > g3 + 30.0:
 					hi_n += 1
 				if lid_s > float(region.call("height_at", q3n.x, q3n.y)) + 30.0:
