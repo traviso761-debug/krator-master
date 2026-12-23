@@ -13,6 +13,8 @@ extends SceneTree
 ##   - places are freed out of range and built again; Esper sleeps and wakes with the same sim
 ##   - Esper's sim runs a day in the region, its people on the drawn ground, its goods and money books closed
 
+const FORD_DEEP := 2.5        # a river may cross a place's ground no deeper than this (m), its bank this near (Solta's brook)
+const FORD_NEAR := 25.0
 const SITES := ["esper", "mantis", "estates", "solta", "ranger_hq", "hub01"]
 var scene: Node3D = null
 var frame := 0
@@ -149,11 +151,16 @@ func _run() -> void:
 			if prev != Vector2.INF:
 				gap = maxf(gap, p.distance_to(prev))
 			prev = p
-			if p.distance_to(E["origin"]) < 750.0:
+			if p.distance_to(E["origin"]) < 1050.0:
 				round_n += 1
 				low = minf(low, _hs(p))
 				climb = maxf(climb, _hs(p) - low)
 		ok("Esper's river runs whole and downhill round it", round_n > 100 and gap < 16.0 and climb < 2.0, "%d points near, widest gap %.1f m, worst climb %.2f m" % [round_n, gap, climb])
+	# the expansion's rivers lie in beds (xa_region_ground.gd EXPANSION_RIVERS): the ground at the line under both banks'
+	var bed := _bedded(0.0)
+	ok("the expansion's rivers lie in beds", bed.y > 150 and bed.x > bed.y * 0.85, "%d of %d sections" % [bed.x, bed.y])
+	var beside := _bedded(60.0)
+	ok("negative: a line 60 m beside them does not", beside.x < beside.y * 0.6, "%d of %d" % [beside.x, beside.y])
 	var wet_f := 0
 	for F_v: Variant in ((E["laid"] as Dictionary).get("fields", []) as Array):
 		var fc: Rect2 = _foot(E["origin"], F_v as Dictionary)
@@ -203,6 +210,7 @@ func _run() -> void:
 		var n := 0
 		var worst := 0.0
 		var far := 0
+		var fords := 0
 		var h: float = (S["cut"] as Dictionary)["ghalf"]
 		for i in range(60):
 			for j in range(60):
@@ -211,9 +219,23 @@ func _run() -> void:
 					continue
 				n += 1
 				var e := absf(_hs(o + p) - float(S["lift"]) - float(M.call("_own_h", S, p)))
+				if e > 0.3 and e < FORD_DEEP and float(M.call("stream_d", o + p)) < FORD_NEAR:      # a river's shallow bed: a ford
+					fords += 1
+					continue
 				worst = maxf(worst, e)
 				far += int(e > 0.3)
-		ok("%s: the drawn ground is its own" % S["key"], n > 20 and far <= n / 200, "%d points, worst %.2f m, %d off" % [n, worst, far])
+		ok("%s: the drawn ground is its own" % S["key"], n > 20 and far <= n / 200 and fords <= n / 50, "%d points, worst %.2f m, %d off, %d at a ford" % [n, worst, far, fords])
+	# no river reaches the ruin's floor (its wadis end at the ring of hills), and they still run outside it
+	var hb: Dictionary = M.call("site_of", "hub01")
+	var dry: float = (hb["rec"] as Dictionary)["dry_r"]
+	var inside := 0
+	var around := 0
+	for W_v: Variant in (region.get("region_streams") as Array):
+		for p_v: Variant in ((W_v as Dictionary)["pts"] as Array):
+			var wd := Vector2(float((p_v as Array)[0]), float((p_v as Array)[1])).distance_to(hb["origin"])
+			inside += int(wd < dry - 1.0)
+			around += int(wd >= dry - 1.0 and wd < dry + 1500.0)
+	ok("the ruin's floor is dry and the wadis reach its hills", inside == 0 and around > 20, "%d points inside, %d round it" % [inside, around])
 	var es: Dictionary = M.call("site_of", "esper")
 	ok("negative: ground 2 m off is caught", absf(_hs(es["origin"]) + 2.0 - float(es["lift"]) - float(M.call("_own_h", es, Vector2.ZERO))) > 0.3)
 
@@ -221,6 +243,18 @@ func _run() -> void:
 	var spill := _lake_spills(mn, 0.0)
 	ok("Mantis's lake is held by its ground", spill == 0, "%d edge cells under water" % spill)
 	ok("negative: 40 m more water spills", _lake_spills(mn, 40.0) > 0)
+	# ... and its far bank is no ruled line: where the bank stands along the sheet's west side, from its own edge
+	var lr: Array = (((mn["ground"] as RefCounted).get("meta") as Dictionary)["lake"] as Dictionary)["rect"]
+	var lo := INF
+	var hi := 0.0
+	for k in range(60):
+		var bz := lerpf(float(lr[1]) + 130.0, float(lr[3]) - 130.0, k / 59.0)
+		var bx := 0.0
+		while float(M.call("lake_in", float(lr[0]) + bx, bz, lr)) < 0.0 and bx < 120.0:
+			bx += 1.0
+		lo = minf(lo, bx)
+		hi = maxf(hi, bx)
+	ok("its west bank runs in bays and points", hi - lo > 25.0 and hi < 100.0, "%.0f to %.0f m in from the sheet's edge" % [lo, hi])
 
 	# build them, and look at what stands
 	for key: String in only:
@@ -292,7 +326,58 @@ func _built(S: Dictionary, ms: int) -> void:
 		ok("the ruin is not named", str(S["name"]) == "" and named == 0, "%d nodes" % named)
 
 
+## sections across the expansion's rivers near the start, the line moved `aside` metres: (those with both banks over it, all)
+func _bedded(aside: float) -> Vector2i:
+	var o: Vector2 = (M.call("site_of", "esper") as Dictionary)["origin"]
+	var out := Vector2i.ZERO
+	for W_v: Variant in (region.get("region_streams") as Array):
+		var W: Dictionary = W_v
+		if not str(W["id"]).begins_with("gxse.river."):
+			continue
+		var P: Array = W["pts"]
+		for k in range(4, P.size() - 4, 6):
+			var p := Vector2(float((P[k] as Array)[0]), float((P[k] as Array)[1]))
+			if p.distance_to(o) > 9000.0:
+				continue
+			var q := Vector2(float((P[k + 1] as Array)[0]), float((P[k + 1] as Array)[1]))
+			var nx := (q - p).normalized().orthogonal()
+			var half := float(region.call("riv_half_at", W, k, 0.0))
+			var h := _hs(p + nx * aside)
+			out.y += 1
+			out.x += int(minf(_hs(p + nx * (aside + half + 8.0)), _hs(p + nx * (aside - half - 8.0))) > h + 0.25)
+	return out
+
+
+## a camp's pieces by their reach: each clear of the others, and the layouts not one drawn many times
+func _layouts(camps: Array) -> void:
+	var clash: Array = []
+	var laid := {}
+	var wide := 0.0
+	for C_v: Variant in camps:
+		var C: Dictionary = C_v
+		var L: Dictionary = M.call("layout_of", str(C["kind"]), str(C["key"]))
+		var its: Array = (L["setpieces"] as Array) + (L["kits"] as Array)
+		for st_v: Variant in (L["stations"] as Array):
+			its.append(["@" + str((st_v as Array)[0]), (st_v as Array)[1]])
+		if L["beasts"] != Vector2.INF:
+			its.append(["#beasts", L["beasts"]])
+		var names: Array = its.map(func(it: Variant) -> String: return str((it as Array)[0]))
+		if str(C["kind"]) != "bothy":
+			laid[",".join(names)] = true
+		for i in range(its.size()):
+			var ri := float(M.call("_reach", str(names[i]).trim_suffix("__v0")))
+			wide = maxf(wide, ((its[i] as Array)[1] as Vector2).length() + ri)
+			for k in range(i):
+				var gap := ((its[i] as Array)[1] as Vector2).distance_to((its[k] as Array)[1]) - ri - float(M.call("_reach", str(names[k]).trim_suffix("__v0")))
+				if gap < 0.3:
+					clash.append("%s %s/%s %.1f" % [C["key"], names[i], names[k], gap])
+	ok("no two pieces of a camp touch", clash.is_empty(), "%s; the widest reaches %.1f m" % [clash.slice(0, 8), wide])
+	ok("the 20 camps, wayhouses and the cairn are each their own", laid.size() == 20, str(laid.size()))
+	ok("negative: the long shelter and the wagon tent as they stood do touch", Vector2(-9.0, 5.0).distance_to(Vector2(9.0, -6.0)) - float(M.call("_reach", "tn-black-l")) < 28.0)
+
+
 func _camps(camps: Array) -> void:
+	_layouts(camps)
 	var short: Array = []
 	var fl: Array = []
 	var fl_neg := 0

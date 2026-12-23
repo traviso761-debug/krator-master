@@ -484,6 +484,8 @@ func _setup_world() -> void:
 	# THE RIVERS' BEDS (krator/xa_region_ground.gd carve_rivers): after the dam, the sites and the pools are in, before the first look
 	if drawn:
 		var t_rv := Time.get_ticks_msec()
+		if not OS.get_cmdline_user_args().has("--no-placed-sites"):    # a river that would run through a placed town, taken round it first
+			metrics["rivers_bent"] = XaPlacedSitesMount.bend_rivers(region)
 		region.call("carve_rivers")
 		_wlap("carve_rivers")
 		metrics["river_beds"] = {"ms": Time.get_ticks_msec() - t_rv, "segments": (region.get("riv_seg") as PackedFloat32Array).size() / XaRegion.RIV_STRIDE, "cut": region.get("riv_stats"), "ends": region.get("riv_ends"), "flow": region.get("riv_flow")}
@@ -590,8 +592,6 @@ func _setup_world() -> void:
 		if bool(placed_sites_mount.call("setup", region, anchor, _se_station_boxes())):
 			metrics["placed_sites"] = placed_sites_mount.get("stats")
 			extra_cuts.append_array(placed_sites_mount.get("cut_records"))
-			if sampler != null and sampler.has_method("_bin_streams"):    # a river is bent round Esper: the sward's keep-out re-read
-				sampler.call("_bin_streams")
 			if bowl_se_sites != null:
 				bowl_se_sites.set("town_built", {"mantis": not (placed_sites_mount.call("site_of", "mantis") as Dictionary).is_empty()})
 		else:

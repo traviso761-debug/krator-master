@@ -23,7 +23,8 @@ const EsperInteriors := preload("res://esper/es_interiors.gd")
 const MantisTown := preload("res://mantis/mn_town.gd")
 const MantisWorks := preload("res://mantis/mn_works.gd")
 const SoltaWorks := preload("res://solta/so_works.gd")
-const Network := preload("res://krator/catch_bowl_network.gd")
+const EsperSimLayer := preload("res://esper/es_sim_layer.gd")
+const KRand := preload("res://tests/rand/krand.gd")
 const XsLakeMount := preload("res://xsphere/xs_lake_mount.gd")
 
 const DATA := "res://data/gx-placed/"
@@ -36,8 +37,10 @@ const FULL := 0.97               # a cut's weight at which the ground is the tow
 ## `at` a place of its own (the Estates, 5.5 km out at 1:1, inside Mantis's wall on the 1:20 ground)
 ## the drawn river ran through Esper's streets, corner to corner. The town's own plan has the Bruk cedra pass south-west of it, so
 ## its line is taken round the west and south, outside the plots: the least-climb line over the drawn ground (town's frame, metres)
-const ESPER_RIVER := [[-400, -600], [-400, -424], [-448, -376], [-448, -152], [-432, -136], [-432, -88], [-408, -64], [-408, 104],
-	[-392, 120], [-392, 160], [-136, 416], [328, 416], [560, 648]]
+## It follows the slope down past the south-west corner, not along the south wall: held there its bed ran 40 m under the town and
+## its banks (RIV_GRADE) cut the town's ground away
+const ESPER_RIVER := [[-400, -600], [-430, -440], [-450, -344], [-456, 8], [-500, 216], [-520, 340], [-490, 470], [-320, 610],
+	[-290, 690], [-56, 880], [300, 912], [960, 904]]
 const SITES := [
 	{"key": "esper", "name": "Mount Esper", "pin": "settlement:sq11desertw7", "kind": "town", "data": "esper", "laid": "esper-laid.json",
 		"rects": [[-400, -340, 420, 320]], "ease": 160.0, "half": 640.0, "mask_cell": 10.0, "track_m": 1500.0,
@@ -54,13 +57,15 @@ const SITES := [
 		"mask_cell": 20.0, "track_m": 1500.0, "bias": 12.0},
 	{"key": "ranger_hq", "name": "Ranger HQ", "pin": "settlement:sz85a8i5js", "kind": "glb", "rects": [[-134, -70, 88, 70]], "ease": 90.0,
 		"half": 240.0, "mask_cell": 8.0},
-	{"key": "hub01", "name": "", "pin": "settlement:sodpa02bfv", "kind": "glb", "disc": 1850.0, "ease": 800.0, "half": 2704.0,
+	{"key": "hub01", "name": "", "pin": "settlement:sodpa02bfv", "kind": "glb", "disc": 1850.0, "ease": 800.0, "half": 2704.0, "dry_r": 2000.0,
 		"mask_cell": 32.0, "bias": 40.0, "hidden": true, "mount_r": 9000.0, "drop_r": 13000.0},
 ]
 const FURNITURE_FAR := 320.0          # an exported site's furniture is drawn this near its middle (m)
 const QAHT_PIN := "camp:BF-05.qaht"
 const CAMP_R := 26.0             # a camp's level pad, eased out by CAMP_EASE
 const CAMP_EASE := 46.0
+const CAMP_CLEAR := 8.0          # ... and the plants kept back past its edge (a crown is wider than its trunk)
+const GATE_CLEAR := [60.0, 9.0]  # the ground before a gate: how far out it is kept clear of trees, and how far each side
 const BOTHY_R := 6.5             # a bothy's footing: its nearest level spot is looked for, and a pad cut only where there is none
 const LAKE_RIM := 2.0            # metres the ground stands over a lake sheet's edge, and
 const LAKE_SLOPE := 0.2          # the bed's fall from there
@@ -96,6 +101,8 @@ var interiors: RefCounted = null
 
 var _task := -1
 var _job: Dictionary = {}
+var _sim_steps: Array = []       # Esper's sim coming up: [name, call] left to run, a few a frame
+const SIM_STEP_MS := 6.0         # ... as many as fit in this a frame (one at the least)
 var _road_mat: StandardMaterial3D = null
 var _tents: RefCounted = null    # the camps' tents (KratorMultikitCity, four pieces of the tents kit), read once on a worker
 var _tents_task := -1
@@ -124,8 +131,6 @@ func setup(p_region: RefCounted, p_holder: Node3D, p_boxes: Array = []) -> bool:
 			continue
 		sites.append(S)
 		cut_records.append(S["cut"])
-	for S_v: Variant in sites:
-		_bend_river(S_v)
 	if qaht != Vector2.INF:
 		cut_records.append(_pad_cut("qaht", qaht))
 	var doc: Variant = JSON.parse_string(FileAccess.get_file_as_string(DATA + "places.json")) if FileAccess.file_exists(DATA + "places.json") else null
@@ -159,11 +164,7 @@ func _site(R: Dictionary, pin: Vector2) -> Dictionary:
 		"mount_r": float(R.get("mount_r", 5500.0)), "drop_r": float(R.get("drop_r", 9500.0))}
 	var ca: Array = R.get("centre", [0.0, 0.0])
 	var centre := Vector2(float(ca[0]), float(ca[1]))
-	var pa: Array = R.get("pin_at", [0.0, 0.0])
-	var o := pin - Vector2(float(pa[0]), float(pa[1]))
-	if R.has("at"):
-		o = Vector2(float((R["at"] as Array)[0]), float((R["at"] as Array)[1])) - centre
-	o = o.round()
+	var o := _origin(R, pin)
 	S["centre"] = centre
 	S["origin"] = o
 	var G := {}
@@ -214,7 +215,8 @@ func _site(R: Dictionary, pin: Vector2) -> Dictionary:
 
 
 ## the lake's sheet ends at its rect here (its page's lake runs on for kilometres): along the rect's three water sides the bed
-## is raised to a bank over the level. The town's side is its own shore
+## is raised to a bank over the level, its line in bays and points inside the sheet and its corners rounded. The town's side
+## is its own shore
 static func _lake_rim(G: Dictionary, c: Vector2, r: Array, level: float) -> void:
 	var a: PackedFloat32Array = G["grid"]
 	var n: int = G["gn"]
@@ -227,8 +229,21 @@ static func _lake_rim(G: Dictionary, c: Vector2, r: Array, level: float) -> void
 			if x > float(r[2]):
 				break
 			var d := minf(x - float(r[0]), minf(z - float(r[1]), float(r[3]) - z))    # inside the sheet > 0
-			a[j * n + i] = maxf(a[j * n + i], level + LAKE_RIM - maxf(0.0, d - cell * 1.5) * LAKE_SLOPE - maxf(0.0, -d - 24.0) * 0.12)
+			a[j * n + i] = maxf(a[j * n + i], level + LAKE_RIM - maxf(0.0, lake_in(x, z, r) - cell * 1.5) * LAKE_SLOPE - maxf(0.0, -d - 24.0) * 0.12)
 	G["grid"] = a
+
+
+## how far inside the lake's drawn bank a point of the town's frame is (under the sheet's own edge by 0 to LAKE_BAY metres)
+const LAKE_BAY := 80.0
+const LAKE_ROUND := 110.0        # the corners' radius
+static func lake_in(x: float, z: float, r: Array) -> float:
+	var dx := x - float(r[0])
+	var dz := minf(z - float(r[1]), float(r[3]) - z)
+	var d := minf(dx, dz)
+	if dx < LAKE_ROUND and dz < LAKE_ROUND:
+		d = LAKE_ROUND - Vector2(LAKE_ROUND - dx, LAKE_ROUND - dz).length()
+	var bay := 0.42 + 0.75 * KRand.gnoise(x / 170.0, z / 170.0, 20261222) + 0.28 * KRand.gnoise(x / 58.0, z / 58.0, 20261223)
+	return d - clampf(bay, 0.0, 1.0) * LAKE_BAY
 
 
 ## a square of a height grid about `c`, its edge heights carried past the grid's own edge
@@ -443,17 +458,93 @@ func _relief(p: Vector2, r: float) -> float:
 	return w
 
 
-## a region's river that would run through a town, its line between the record's first and last points replaced by the record's.
-## Only its line: these rivers have no carved bed (carve_rivers cuts the xd.river ones), the ribbon lies on the drawn ground
-func _bend_river(S: Dictionary) -> void:
-	var R: Dictionary = S["rec"]
-	if not R.has("river"):
-		return
-	for W_v: Variant in (region.get("region_streams") as Array):
+## a place's own origin in the scene: its pin less where the pin stands in the page's frame (or the record's own spot)
+static func _origin(R: Dictionary, pin: Vector2) -> Vector2:
+	var ca: Array = R.get("centre", [0.0, 0.0])
+	var pa: Array = R.get("pin_at", [0.0, 0.0])
+	var o := pin - Vector2(float(pa[0]), float(pa[1]))
+	if R.has("at"):
+		o = Vector2(float((R["at"] as Array)[0]), float((R["at"] as Array)[1])) - Vector2(float(ca[0]), float(ca[1]))
+	return o.round()
+
+
+## the wadis that ran over a closed floor to a pit at its middle (hub01's, inside its ring of hills) end at its foot: a bed carved
+## down to the drawn world's own hollow there trenched the floor 121 m deep. The lines are cut at `r` from `c`; how many were
+static func _dry_disc(p_region: RefCounted, c: Vector2, r: float) -> int:
+	var L: Array = p_region.get("region_streams")
+	var out: Array = []
+	var n := 0
+	for W_v: Variant in L:
+		var W: Dictionary = W_v
+		var b: Array = W["box"]
+		if _box_d(c, Rect2(float(b[0]), float(b[1]), float(b[2]) - float(b[0]), float(b[3]) - float(b[1]))) >= r:
+			out.append(W)
+			continue
+		var runs: Array = [[]]
+		var hit := false
+		var prev := Vector2.INF
+		for p_v: Variant in (W["pts"] as Array):
+			var p := Vector2(float((p_v as Array)[0]), float((p_v as Array)[1]))
+			var dry := p.distance_to(c) < r
+			if prev != Vector2.INF and dry != (prev.distance_to(c) < r):        # the line meets the rim: end, or begin, on it
+				var a := prev if dry else p
+				var k := Geometry2D.segment_intersects_circle(a, p if dry else prev, c, r)
+				var m := a.lerp(p if dry else prev, maxf(k, 0.0))
+				(runs[-1] as Array).append([m.x, m.y])
+			if dry:
+				hit = true
+				if not (runs[-1] as Array).is_empty():
+					runs.append([])
+			else:
+				(runs[-1] as Array).append([p.x, p.y])
+			prev = p
+		if not hit:
+			out.append(W)
+			continue
+		n += 1
+		var part := 0
+		for run_v: Variant in runs:
+			var run: Array = run_v
+			if run.size() < 4:
+				continue
+			var V := W.duplicate()
+			V["id"] = str(W["id"]) + ("" if part == 0 else ".%d" % part)
+			V["pts"] = run
+			V.erase("wq")
+			var bx := Rect2(float(run[0][0]), float(run[0][1]), 0, 0)
+			for p_v: Variant in run:
+				bx = bx.expand(Vector2(float((p_v as Array)[0]), float((p_v as Array)[1])))
+			V["box"] = [bx.position.x, bx.position.y, bx.end.x, bx.end.y]
+			out.append(V)
+			part += 1
+	if n > 0:
+		p_region.set("region_streams", out)
+	return n
+
+
+## the rivers that would run through a town, taken round it. Called before carve_rivers, so the bed is cut along the new line and
+## the old one is left alone (xanadu_open.gd). How many were bent
+static func bend_rivers(p_region: RefCounted) -> int:
+	var idx: Dictionary = p_region.get("idx") if p_region.get("idx") is Dictionary else {}
+	var pins: Dictionary = (idx.get("se_expansion", {}) as Dictionary).get("pins", {})
+	var n := 0
+	for R_v: Variant in SITES:
+		var R: Dictionary = R_v
+		if R.has("dry_r") and pins.has(str(R["pin"])):
+			var e: Array = (pins[str(R["pin"])] as Dictionary)["drawn"]
+			n += _dry_disc(p_region, _origin(R, p_region.call("sphere_to_scene", float(e[0]), float(e[1]))), float(R["dry_r"]))
+		if R.has("river") and pins.has(str(R["pin"])):
+			var d: Array = (pins[str(R["pin"])] as Dictionary)["drawn"]
+			n += 1 if _bend_river(p_region, R, _origin(R, p_region.call("sphere_to_scene", float(d[0]), float(d[1])))) else 0
+	return n
+
+
+## a region's river, its line between the record's first and last points replaced by the record's
+static func _bend_river(p_region: RefCounted, R: Dictionary, o: Vector2) -> bool:
+	for W_v: Variant in (p_region.get("region_streams") as Array):
 		var W: Dictionary = W_v
 		if str(W["id"]) != str(R["river"]):
 			continue
-		var o: Vector2 = S["origin"]
 		var line: Array = (R["river_pts"] as Array).map(func(p: Variant) -> Vector2: return o + Vector2(float((p as Array)[0]), float((p as Array)[1])))
 		var pts: Array = W["pts"]
 		var ends := [0, 0]
@@ -467,7 +558,7 @@ func _bend_river(S: Dictionary) -> void:
 					ends[e] = i
 		if ends[0] >= ends[1]:
 			push_warning("xa_placed_sites_mount: %s runs the other way; not bent" % str(R["river"]))
-			return
+			return false
 		for _k in range(3):
 			line = _chaikin(line)
 		var out: Array = pts.slice(0, ends[0])
@@ -485,9 +576,9 @@ func _bend_river(S: Dictionary) -> void:
 		for p_v: Variant in out:
 			bx = bx.expand(Vector2(float((p_v as Array)[0]), float((p_v as Array)[1])))
 		W["box"] = [bx.position.x, bx.position.y, bx.end.x, bx.end.y]
-		stats["rivers_bent"] = int(stats.get("rivers_bent", 0)) + 1
-		return
+		return true
 	push_warning("xa_placed_sites_mount: no river %s to bend" % str(R["river"]))
+	return false
 
 
 ## how far a point is from the nearest stream's bank (under 0 in its water; 400 where none is that near)
@@ -757,6 +848,9 @@ func _bin_keeps() -> void:
 			for p_v: Variant in ((S["site"] as Dictionary).get("pieces", []) as Array):
 				var p: Dictionary = p_v
 				_stamp_box(o, float(p["x"]), float(p["z"]), float(p["ry"]), float(p["w"]) + 3.0, float(p["d"]) + 3.0)
+				if str(p["role"]) == "gate":
+					var gf := Vector2(sin(float(p["ry"])), cos(float(p["ry"])))
+					_stamp_line(o + Vector2(float(p["x"]), float(p["z"])), [Vector2.ZERO, gf * float(GATE_CLEAR[0])], float(GATE_CLEAR[1]))
 			for y_v: Variant in ((S["site"] as Dictionary).get("yards", []) as Array):
 				var y: Dictionary = y_v
 				_stamp_box(o, (float(y["x0"]) + float(y["x1"])) * 0.5, (float(y["z0"]) + float(y["z1"])) * 0.5, 0.0, float(y["x1"]) - float(y["x0"]), float(y["z1"]) - float(y["z0"]))
@@ -771,6 +865,10 @@ func _bin_keeps() -> void:
 		for e_v: Variant in ((laid.get("extras", []) as Array) + (laid.get("gates", []) as Array) + (laid.get("towers", []) as Array)):
 			var e: Dictionary = e_v
 			_stamp_disc(o + Vector2(float(e["x"]), float(e["z"])), float(e.get("r", 8.0)) + 3.0)
+		var cen := Vector2(float((laid.get("centre", [0, 0]) as Array)[0]), float((laid.get("centre", [0, 0]) as Array)[1]))
+		for g_v: Variant in (laid.get("gates", []) as Array):
+			var gp := Vector2(float((g_v as Dictionary)["x"]), float((g_v as Dictionary)["z"]))
+			_stamp_line(o, [gp, gp + (gp - cen).normalized() * float(GATE_CLEAR[0])], float(GATE_CLEAR[1]))
 		for w_v: Variant in (laid.get("ways", []) as Array):
 			_stamp_line(o, (w_v as Dictionary)["pts"], float((w_v as Dictionary).get("w", 5.0)) * 0.5 + 1.2)
 		for r_v: Variant in (laid.get("wall", []) as Array):
@@ -793,7 +891,7 @@ func _bin_keeps() -> void:
 					z += KEEP_BIN
 				x += KEEP_BIN
 	for C_v: Variant in camps:
-		_stamp_disc((C_v as Dictionary)["at"], CAMP_R if (C_v as Dictionary)["kind"] != "bothy" else 8.0)
+		_stamp_disc((C_v as Dictionary)["at"], (CAMP_R + CAMP_CLEAR) if (C_v as Dictionary)["kind"] != "bothy" else 13.0)
 	if qaht != Vector2.INF:
 		_stamp_disc(qaht, CAMP_R)
 	for r_v: Variant in roads:
@@ -864,11 +962,14 @@ func distance_to_nearest(cam: Vector3) -> float:
 
 
 func is_busy() -> bool:
-	return _task >= 0
+	return _task >= 0 or not _sim_steps.is_empty()
 
 
 func update(cam: Vector3) -> void:
 	if holder == null or not holder.is_inside_tree():
+		return
+	if not _sim_steps.is_empty():
+		_run_sim_steps(SIM_STEP_MS)
 		return
 	_stream_small(cam, 1)
 	if _task >= 0:
@@ -905,7 +1006,7 @@ func _stream_small(cam: Vector3, n: int) -> void:
 			if d > CAMP_DROP:
 				(C["node"] as Node).queue_free()
 				C["node"] = null
-		elif left > 0 and d < CAMP_MOUNT and (n > 1 or str(C["kind"]) == "bothy" or _tents_ready(false)):
+		elif left > 0 and d < CAMP_MOUNT and (n > 1 or not _needs_tents(C) or _tents_ready(false)):
 			_build_camp(C)
 			left -= 1
 	left = n
@@ -929,6 +1030,7 @@ func mount_now(only := "", near: Vector3 = Vector3.INF) -> void:
 		KWorkers.join(_task)
 		_task = -1
 		_finish()
+	_run_sim_steps(INF)
 	if near != Vector3.INF:    # a shot batch runs no update(): what the last eye left behind is freed here, or the towns pile up
 		for F_v: Variant in sites:
 			var F: Dictionary = F_v
@@ -942,6 +1044,7 @@ func mount_now(only := "", near: Vector3 = Vector3.INF) -> void:
 			_job = _new_job(S)
 			_work(_job)
 			_finish()
+			_run_sim_steps(INF)
 	var C := camp_of(only)
 	if not C.is_empty() and C["node"] == null:
 		_build_camp(C)
@@ -1149,18 +1252,19 @@ func _finish() -> void:
 		_start_sim(S)
 
 
-## Esper's sim, as its own scene starts it (esper.gd _setup_sim): the crowd, the sim, the interiors and their seats
+## Esper's sim, as its own scene starts it (esper.gd _setup_sim): the crowd, the sim, the interiors and their seats, in
+## steps (es_sim_layer.gd setup_steps), so the frames go on while the town comes up. `sim` is set when it is all there
 func _start_sim(S: Dictionary) -> void:
-	var t0 := Time.get_ticks_msec()
 	var people := Node3D.new()
 	people.name = "People"
 	(S["node"] as Node3D).add_child(people)
+	var cr: Node3D = null
 	if with_crowd and KratorSimCrowd.has_character_pieces():
-		crowd = KratorSimCrowd.new()
-		crowd.name = "EsperSimCrowd"
-		crowd.mode = "esper"
-		crowd.ground_fn = Callable(S["ground"], "height_at")
-		crowd.set("cloth_hero_dist", 0.0)
+		cr = KratorSimCrowd.new()
+		cr.name = "EsperSimCrowd"
+		cr.set("mode", "esper")
+		cr.set("ground_fn", Callable(S["ground"], "height_at"))
+		cr.set("cloth_hero_dist", 0.0)
 	var sm: Node3D = PlacedEsperSim.new()
 	sm.name = "EsperSim"
 	if qaht != Vector2.INF:
@@ -1174,31 +1278,143 @@ func _start_sim(S: Dictionary) -> void:
 	if host != null:
 		day = float((host.get("sky") as Object).get("day"))
 		hour = float((host.get("sky") as Object).get("hour"))
-	sm.call("setup_simulation", S["town"], S["ground"], day, hour, crowd)
-	if crowd != null:
-		people.add_child(crowd)
-	interiors = EsperInteriors.new()
-	interiors.call("build", S["node"], S["town"], sm)
-	EsperScene.seats_for(interiors, sm)
-	sm.call("seat_present")
-	sim = sm
-	stats["sim_ms"] = Time.get_ticks_msec() - t0
+	stats["sim_ms"] = 0.0
+	stats["sim_step_ms"] = {}
+	for st: Array in sm.call("setup_steps", S["town"], S["ground"], day, hour, cr):
+		_sim_steps.append([st[0], sm.call.bind("run_step", st)])
+	_sim_steps.append(["crowd", func() -> void:
+		if cr != null:
+			people.add_child(cr)])
+	_sim_steps.append(["interiors", func() -> void:
+		interiors = EsperInteriors.new()
+		interiors.call("build", S["node"], S["town"], sm)])
+	_sim_steps.append(["seats", func() -> void:
+		EsperScene.seats_for(interiors, sm)
+		sm.call("seat_present")
+		crowd = cr
+		sim = sm])
+
+
+func _run_sim_steps(budget_ms: float) -> void:
+	var t0 := Time.get_ticks_usec()
+	while not _sim_steps.is_empty():
+		var st: Array = _sim_steps.pop_front()
+		var t := Time.get_ticks_usec()
+		(st[1] as Callable).call()
+		var ms := (Time.get_ticks_usec() - t) / 1000.0
+		stats["sim_ms"] = float(stats["sim_ms"]) + ms
+		var by: Dictionary = stats["sim_step_ms"]
+		by[st[0]] = maxf(float(by.get(st[0], 0.0)), ms)
+		if (Time.get_ticks_usec() - t0) / 1000.0 >= budget_ms:
+			return
 
 
 # ------------------------------------------------------------------------------------------------------------ the camps
+## each camp is its own: what stands round its fire, in order from the left of its mouth to the right, the mouth's bearing by
+## the place's hash. A band's camps carry its own marks, leavings and breastwork (data/props/outlaws) and its headquarters its
+## court's station; a wayhouse is the kept house with what its stretch of the trunk needs. `ring` is laid out by _ring, clear
+## of one another by RADII; `mouth` stands either side of the way in. (tents.glb's tn-camp-halt is a whole caravan's laager of
+## 40 m by 55, not a tent: it is not for these)
+const RINGS := {
+	"BF-05": {"ring": ["tn-black-m", "BdtSth_SlitSaltSackLeavings", "tn-fly-m", "tn-black-l", "@bdt_sth_sluice_wheel_court_rig", "tn-black-m",
+			"@bdt_outlaw_hq_cage_winch_and_cache_rig", "tn-wedge-s"], "mouth": ["BdtSth_WagonWreckBarricade", "BdtSth_CrackedWaterskinPole"]},
+	"BF-05.sub0": {"ring": ["tn-wedge-s", "tn-black-m", "BdtSth_SlitSaltSackLeavings", "tn-fly-m"], "mouth": ["BdtSth_WaterRansomDropCairn"]},
+	"BF-05.sub1": {"ring": ["tn-black-m", "tn-struck-camel-bale", "tn-black-m", "tn-wedge-m", "tn-struck-camel-bale"], "mouth": ["BdtSth_CrackedWaterskinPole", "BdtSth_WagonWreckBarricade"]},
+	"BF-06": {"ring": ["tn-ridge-s", "tn-ridge-m", "@bdt_ge_cullet_quern_court_rig", "tn-ridge-l", "@bdt_glass_eater_naphtha_retort_rig", "tn-awning-m",
+			"tn-ridge-m", "BdtGe_BurntKeroseneTrain"], "mouth": ["BdtGe_FirePotBreastwork", "BdtGe_CrackedRetortDaubStele"]},
+	"BF-06.sub0": {"ring": ["tn-awning-m", "tn-ridge-s", "tn-ridge-m", "BdtGe_BurntKeroseneTrain"], "mouth": ["BdtGe_RetortTributeCairn"]},
+	"BF-06.sub1": {"ring": ["tn-ridge-m", "tn-wedge-m", "tn-struck-pony-load", "tn-ridge-s"], "mouth": ["BdtGe_CrackedRetortDaubStele", "BdtGe_FirePotBreastwork"]},
+	"BF-07": {"ring": ["tn-bell-s", "BdtTs_StrippedCartLeavings", "tn-bell-s", "@bdt_ts_dead_cell_court_rig", "tn-bell-m", "@bdt_lookout_mirror_tripwire_rig",
+			"tn-wagon-m", "tn-bell-s"], "mouth": ["BdtTs_TinSkullTotem", "BdtTs_DeclarationPost"]},
+	"BF-07.sub0": {"ring": ["tn-wagon-m", "tn-bell-s", "BdtTs_StrippedCartLeavings", "tn-wedge-m"], "mouth": ["BdtTs_TinSkullTotem"]},
+	"BF-07.sub1": {"ring": ["tn-bell-s", "tn-fly-l", "tn-bell-s"], "mouth": ["BdtTs_SandBedAmbushPit", "BdtTs_TinSkullTotem"]},
+	"gate.w1": {"ring": ["tn-ridge-m", "SEWall_GateBellFoghornCache", "StalkerGate_KeptWayhouseAndTank", "#beasts", "tn-struck-pony-load"], "mouth": ["@stalker_pneumatic_gategun_turret"]},
+	"gate.w2": {"ring": ["#beasts", "StalkerGate_KeptWayhouseAndTank", "Catch_DomedSabilAndBirka", "tn-awning-m"], "mouth": ["Catch_FourTongueWaterRationBoard"]},
+	"gate.w3": {"ring": ["tn-wagon-m", "tn-wagon-m", "StalkerGate_KeptWayhouseAndTank", "#beasts", "tn-fly-l"], "mouth": ["SEWall_GateBellFoghornCache"]},
+	"gate.w4": {"ring": ["tn-yurt-m", "#beasts", "tn-yurt-s", "StalkerGate_KeptWayhouseAndTank"], "mouth": ["Catch_FourTongueWaterRationBoard"]},
+	"gate.w5": {"ring": ["Catch_LassoFreightTransferYard", "#beasts", "StalkerGate_KeptWayhouseAndTank"], "mouth": ["SEWall_GateBellFoghornCache"]},
+	"gate.e1": {"ring": ["StalkerGate_KeptWayhouseAndTank", "SEWall_GateBellFoghornCache", "tn-bell-m", "#beasts"], "mouth": []},
+	"gate.ne1": {"ring": ["tn-fly-m", "StalkerGate_KeptWayhouseAndTank", "tn-struck-yak-load", "#beasts", "tn-struck-yak-load"], "mouth": ["@stalker_pneumatic_gategun_turret", "SEWall_GateBellFoghornCache"]},
+	"gate.ne2": {"ring": ["#beasts", "Catch_DomedSabilAndBirka", "StalkerGate_KeptWayhouseAndTank", "tn-ridge-l"], "mouth": ["SEWall_GateBellFoghornCache"]},
+	"gate.se1": {"ring": ["tn-marquee-m", "StalkerGate_KeptWayhouseAndTank", "#beasts", "tn-awning-m"], "mouth": ["Catch_FourTongueWaterRationBoard"]},
+	"gate.se2": {"ring": ["StalkerGate_KeptWayhouseAndTank", "tn-cone-s", "#beasts", "tn-cone-m"], "mouth": ["SEWall_GateBellFoghornCache"]},
+	"rangers.last_cairn": {"ring": ["tn-wedge-m", "StalkerGate_KeptWayhouseAndTank", "tn-wedge-s"], "mouth": ["Frontier_RangersLastCairnAndSillStones"]},
+}
+## what a passer-by has left by an unkept bothy, by the place's hash
+const BOTHY_LEFT := ["", "tn-struck-yak-load", "", "tn-wedge-s", "tn-struck-pony-load", ""]
+## how far a piece reaches from its middle (its files' bounds; a rig's with the one who works it)
+const RADII := {"tn-black-m": 5.9, "tn-black-l": 7.7, "tn-fly-m": 3.6, "tn-fly-l": 4.6, "tn-wedge-s": 4.2, "tn-wedge-m": 4.5, "tn-ridge-s": 4.6,
+	"tn-ridge-m": 5.5, "tn-ridge-l": 6.8, "tn-awning-m": 3.6, "tn-bell-s": 6.2, "tn-bell-m": 6.9, "tn-wagon-m": 4.0, "tn-yurt-s": 4.7, "tn-yurt-m": 5.6,
+	"tn-marquee-m": 6.4, "tn-cone-s": 4.6, "tn-cone-m": 5.2, "tn-struck-camel-bale": 1.4, "tn-struck-pony-load": 1.4, "tn-struck-yak-load": 1.4,
+	"StalkerGate_KeptWayhouseAndTank": 6.7, "SEWall_GateBellFoghornCache": 2.8, "Catch_DomedSabilAndBirka": 5.0, "Catch_FourTongueWaterRationBoard": 2.4,
+	"Catch_LassoFreightTransferYard": 10.8, "Frontier_RangersLastCairnAndSillStones": 2.1, "Twins_ThreeBreathsWindbreakBothy": 7.7, "#beasts": 4.6}
+const BDT_R := 2.8
+const RIG_R := 3.0
+const RING_GAP := 1.6            # between two neighbours' reaches
+const MOUTH_HALF := 5.0          # the way in, each side of its middle
+const RING_MIN := 11.0
+
+
+static func _reach(piece: String) -> float:
+	return float(RADII.get(piece, RIG_R if piece.begins_with("@") else BDT_R))
+
+
+## a camp's pieces as [name, offset from its middle, yaw]: round the fire, each turned to it, the ring as wide as they need
+static func _ring(R: Dictionary, mouth: float) -> Array:
+	var ring: Array = R["ring"]
+	var need := func(rad: float) -> float:
+		var sum := 0.0
+		for i in range(ring.size() - 1):
+			sum += 2.0 * asin(clampf((_reach(ring[i]) + _reach(ring[i + 1]) + RING_GAP) * 0.5 / rad, 0.0, 1.0))
+		var ends := 0.0
+		for k: String in [ring[0], ring[-1]]:
+			ends += 2.0 * asin(clampf((_reach(k) + MOUTH_HALF) * 0.5 / rad, 0.0, 1.0))
+		return sum + ends
+	var rad := RING_MIN
+	while float(need.call(rad)) > TAU and rad < 40.0:
+		rad += 0.25
+	var spare: float = (TAU - float(need.call(rad))) / float(ring.size() + 1)
+	var a := mouth + 2.0 * asin(clampf((_reach(ring[0]) + MOUTH_HALF) * 0.5 / rad, 0.0, 1.0)) + spare
+	var out: Array = []
+	for i in range(ring.size()):
+		if i > 0:
+			a += 2.0 * asin(clampf((_reach(ring[i - 1]) + _reach(ring[i]) + RING_GAP) * 0.5 / rad, 0.0, 1.0)) + spare
+		var p := Vector2.from_angle(a) * rad
+		out.append([ring[i], p, atan2(-p.x, -p.y)])
+	# at the mouth, facing who comes: beyond the ring, one each side of the way in
+	var M: Array = R["mouth"]
+	for i in range(M.size()):
+		var side := 1.0 if i == 0 else -1.0
+		var out_r := rad + _reach(ring[0] if i == 0 else ring[-1]) + _reach(M[i]) + RING_GAP
+		var q := Vector2.from_angle(mouth) * out_r + Vector2.from_angle(mouth + PI * 0.5) * side * (MOUTH_HALF * 0.6 + _reach(M[i]))
+		var f := Vector2.from_angle(mouth)
+		out.append([M[i], q, atan2(f.x, f.y)])
+	return out
+
+
 static func layout_of(kind: String, key: String) -> Dictionary:
-	match kind:
-		"wayhouse", "cairn":
-			var L: Dictionary = Network._stop_compound_layout(key, kind).duplicate(true)
-			if key in ["gate.w1", "gate.ne1"]:
-				L["stations"] = [["stalker_pneumatic_gategun_turret", Vector2(0.0, 18.0), 0.0]]
-			return L
-		"bothy":
-			return {"setpieces": [["Twins_ThreeBreathsWindbreakBothy", Vector2.ZERO, 0.0]], "kits": [], "stations": []}
-		"outlaw_hq":
-			return {"setpieces": [["Outlaws_BrokenCountAndSaltThirsters" if key == "BF-05" else "Outlaws_GlassEatersAndTinSkulls", Vector2.ZERO, 0.0]],
-				"kits": [["tn-black-l__v0", Vector2(-16.0, 10.0), 0.4], ["tn-camp-halt__v0", Vector2(14.0, -10.0), -0.3]], "stations": []}
-	return {"setpieces": [], "kits": [["tn-black-l__v0", Vector2(-9.0, 5.0), 0.4], ["tn-camp-halt__v0", Vector2(9.0, -6.0), -0.3]], "stations": []}
+	var out := {"setpieces": [], "kits": [], "stations": [], "beasts": Vector2.INF, "fire": kind != "bothy"}
+	var u := KRand.unit(KRand.hash_ints(20261222, [key.hash()]))
+	var items: Array = []
+	if kind == "bothy":
+		items.append(["Twins_ThreeBreathsWindbreakBothy", Vector2.ZERO, u * TAU])
+		var left := str(BOTHY_LEFT[KRand.hash_ints(20261223, [key.hash()]) % BOTHY_LEFT.size()])
+		if left != "":
+			# (by the door's side of the lee wall)
+			items.append([left, Vector2.from_angle(-u * TAU + PI * 0.25) * (_reach("Twins_ThreeBreathsWindbreakBothy") + _reach(left) + 0.6), u * TAU + 0.5])
+	else:
+		items = _ring(RINGS[key], u * TAU)
+	for it: Array in items:
+		var nm := str(it[0])
+		if nm == "#beasts":
+			out["beasts"] = it[1]
+		elif nm.begins_with("@"):
+			(out["stations"] as Array).append([nm.substr(1), it[1], it[2]])
+		elif nm.begins_with("tn-"):
+			(out["kits"] as Array).append([nm + "__v0", it[1], it[2]])
+		else:
+			(out["setpieces"] as Array).append([nm, it[1], it[2]])
+	return out
 
 
 func _corner_dh(p: Vector2, y: float, half: float) -> float:
@@ -1255,8 +1471,12 @@ func _tent(piece: String) -> Node3D:
 	return nd
 
 
+static func _needs_tents(C: Dictionary) -> bool:
+	return not (layout_of(str(C["kind"]), str(C["key"]))["kits"] as Array).is_empty()
+
+
 func _build_camp(C: Dictionary) -> void:
-	if str(C["kind"]) != "bothy":
+	if _needs_tents(C):
 		_tents_ready(true)
 	var o: Vector2 = C["at"]
 	var y0 := _h(o)
@@ -1273,7 +1493,7 @@ func _build_camp(C: Dictionary) -> void:
 		var nrm := Vector3(_h(p - Vector2(2, 0)) - _h(p + Vector2(2, 0)), 4.0, _h(p - Vector2(0, 2)) - _h(p + Vector2(0, 2))).normalized()
 		var inst := KratorTrailsideSetpieces.instantiate_setpiece(str(it[0]))
 		if inst != null:
-			inst.transform = KratorTrailsideSetpieces.compute_aligned_transform(str(it[0]), Vector3(p.x - o.x, y - y0, p.y - o.y), float(it[2]), nrm, _corner_dh(p, y, 4.5))
+			inst.transform = KratorTrailsideSetpieces.compute_aligned_transform(str(it[0]), Vector3(p.x - o.x, y - y0, p.y - o.y), float(it[2]), nrm, _corner_dh(p, y, minf(4.5, _reach(str(it[0])) * 0.7)))
 			root.add_child(inst)
 			placed += 1
 	for it: Array in (L["kits"] as Array):
@@ -1281,7 +1501,7 @@ func _build_camp(C: Dictionary) -> void:
 		var y := _h(p)
 		var k := _tent(str(it[0]))
 		if k != null:
-			k.transform = Transform3D(Basis(Vector3.UP, float(it[2])), Vector3(p.x - o.x, y - y0 + _corner_dh(p, y, 5.0) - 0.18, p.y - o.y))
+			k.transform = Transform3D(Basis(Vector3.UP, float(it[2])), Vector3(p.x - o.x, y - y0 + _corner_dh(p, y, minf(5.0, _reach(str(it[0]).trim_suffix("__v0")) * 0.7)) - (0.18 if _reach(str(it[0]).trim_suffix("__v0")) > 2.0 else 0.03), p.y - o.y))
 			root.add_child(k)
 			placed += 1
 	for it: Array in (L["stations"] as Array):
@@ -1290,7 +1510,9 @@ func _build_camp(C: Dictionary) -> void:
 		if rig != null:
 			root.add_child(rig)
 			placed += 1
-	if str(C["kind"]) == "wayhouse":
+	if bool(L["fire"]):
+		root.add_child(EsperSimLayer.camp_fire(Vector3.ZERO))
+	if L["beasts"] != Vector2.INF:
 		var sp: Node3D = KratorCaravanSpawner.make()
 		root.add_child(sp)
 		var beasts := [["bactrian-camel", "Slot_Tack_XanaduCaravan"], ["strongbow_basalt_mule", "Slot_Tack_LavaTubePack"]]
@@ -1298,9 +1520,9 @@ func _build_camp(C: Dictionary) -> void:
 			var rec: Dictionary = sp.call("spawn_fauna", beasts[b][0], [beasts[b][1]])
 			if rec.is_empty():
 				continue
-			var p := o + Vector2(15.0 + b * 5.2, -13.0 + b * 3.4)
+			var p := o + (L["beasts"] as Vector2) + (L["beasts"] as Vector2).normalized().orthogonal() * (2.1 if b == 0 else -2.1)
 			var br := rec["root"] as Node3D
-			br.transform = Transform3D(Basis(Vector3.UP, -0.55 + b * 0.65), Vector3(p.x - o.x, _h(p) - y0, p.y - o.y))
+			br.transform = Transform3D(Basis(Vector3.UP, atan2(o.x - p.x, o.y - p.y) + (0.35 if b == 0 else -0.25)), Vector3(p.x - o.x, _h(p) - y0, p.y - o.y))
 			root.add_child(br)
 	C["placed"] = placed
 	C["want"] = (L["setpieces"] as Array).size() + (L["kits"] as Array).size() + (L["stations"] as Array).size()
