@@ -1104,6 +1104,10 @@ func _next_batch_job() -> void:
 	if host != null:
 		host.set_chrome(not bool(j.get("hide_ui", true)))
 		host.set("selected_ci", -1)
+		# a shot with the UI hidden hides the "UI (H)" restore pill too (the chrome's own hide leaves it showing)
+		var hui: Variant = host.get("ui")
+		if hui is KratorHostUI and (hui as KratorHostUI).show_pill != null:
+			(hui as KratorHostUI).show_pill.visible = not bool(j.get("hide_ui", true))
 	# a job's weather (the region's ids: deadheat, dust, gale, ...) for the heat shots
 	if sim != null and sim.get("climate") != null:
 		(sim.get("climate") as RefCounted).set("weather", str(j.get("weather", "clear")))
