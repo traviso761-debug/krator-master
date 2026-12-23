@@ -32,9 +32,19 @@ differs. Nothing here is pushed or merged.
 
 ## 2. The look
 
-- **Ground shader**: no change to `es_ground.gdshader`. The west's lithology classes are set per region in the bake
-  (`WestLand`, version `gxw v1`): the look is the shared shader's with those classes. To change it, bump `LITHO_V` and run
-  `bake_west_expansion.py --clim-only --merge`.
+- **The surface** (second pass, 2026-12-22): the bake writes two more blocks to the index's `west_expansion`. `surface_mask`
+  is three bytes a 128 m cell: bare-rock country, ice, copper. `lava` is two bytes an 8 m cell round the vent: the melt's
+  cover and how far it has crusted. `godot/xanadu/xa_west.gd` reads both (`surface_at`, `lava_at`, `barren`) and binds them
+  to `godot/esper/es_ground.gdshader`, whose `west_*` blocks draw rock at gentler slopes, the ice, the lava's bed and the
+  Rift's far woods. They are gated by `west_on`, so a world without the west draws as before. Nothing grows where
+  `barren` is true. The lithology classes are still set per region in the bake (`WestLand`, version `gxw v1`): to change
+  them bump `LITHO_V` and run `bake_west_expansion.py --clim-only --merge`.
+- **The open vent** (`godot/xanadu/xa_west_lava.gd`): the Copper-Fissure Vent is the only one that flows (the canon). Its
+  crater holds a round lake in a spatter rampart, and a flow runs 1.5 km down its own drainage, both in
+  `krator_lava.gdshader`. The cone is bare cinder to 470 m and holds no ice to 1000 m. Past 5.2 km the ground's own glow
+  stands in for the meshes. No flow is drawn within 330 m of the vent: the lake's blended edge cells once made a ring there.
+- **Far land**: `extend_wide` carries the wide layer 36 km further west (to drawn x -345.9 km), so the west's tiles no
+  longer end on nothing.
 - **Rocks** (`godot/xanadu/xa_west_rocks.gd`): the licensed rock packs (`godot/assets/third-party/licensed`) are absent in
   this worktree, so `KRockStream` draws nothing here. The west has its own boulder scatter: 96 m cells round the eye, three
   procedural boulder meshes, the library's rock sets by region (`rock.basalt.vesicular` the Rift, `rock.granite.tor` the
@@ -45,12 +55,12 @@ differs. Nothing here is pushed or merged.
 - **Wildflowers** (the owner's brief): two new table palettes in `godot/krator/wildflowers/wildflowers.gd`, `fire` (reds,
   oranges, yellows) and `alien` (teal, violet, magenta-black, pale cyan, ultraviolet white), beside the existing `meadow`.
   `xa_flora.gd`'s wildflower layer asks `xa_west.gd` for a palette per point: the Rift `alien`, the Labyrinth `meadow`,
-  Firebliss `fire`, the rim a mix (drifts of each kind, by a 36 m hash), the Copper Glacier none. The edges waver by a
-  hashed 200 m so no palette ends on a straight line. `KRATOR_WEST_WILDFLOWERS=0` turns the west's flowers off. This is
+  Firebliss `fire`, the rim a mix (drifts of each kind, on smooth noise), the Copper Glacier none. The edges waver by
+  200 m on smooth noise so no palette ends on a straight line. `KRATOR_WEST_WILDFLOWERS=0` turns the west's flowers off. This is
   additive: outside the west's box the layer is as it was.
-- **Flora zones**: `xa_flora.gd`'s zoning is unchanged (it has no cold-desert zone and no zone for these biomes, and a
-  change there moves every region). The west's own plants come from the stations' builders at the stations; between
-  stations the ground carries what `xa_flora.gd`'s existing zones give it by climate. See the known issues.
+- **Flora zones**: the Rift's open country grows the Rift's own trees and undergrowth, lent by its stations
+  (`xa_west_sites.gd` `rift_library`, `xa_flora.gd` `lend_rift`, called after the flora layer's `setup`): 143 prototypes of
+  13 species. The border wavers by 200 m by design. The other four regions still take `xa_flora.gd`'s zones by climate.
 
 ## 3. What of the biome pages runs here (godot/CLAUDE.md rule 8)
 
@@ -72,8 +82,8 @@ Firebliss is on this branch (`biomes/firebliss`, the `mvg` look): nothing was re
 - the pages' own exported ground and far land: the region's drawn ground replaces them;
 - the Rift's `maze` station: it is a fixed-site frame cut into its page's ground, which the drawn ground does not have;
 - the overlay passes (`vl_lava_pass`, `rh_volcanic_pass`, `hg_thermosynth`): each rebuilds its page's ground mesh or
-  reads its page's fields, so none can run on the region's tiles. Firebliss's lava and the Hearths' vents are therefore
-  the builders' props only, with no flowing lava surface;
+  reads its page's fields, so none can run on the region's tiles. Firebliss's flowing lava is `xa_west_lava.gd`'s instead;
+  the Hearths' vents are still the builders' props only;
 - Firebliss's trees: `mvg` plants them only under `KRATOR_LPLANT_FIREBLISS`, off by default, here as on its page;
 - the Pit Tarn (Labyrinth, `pits`) is dug with `add_basin` at the page's place and level; the other page lakes are the
   drawn data's own.
@@ -206,54 +216,42 @@ ground" is metres in the drawn frame. Stations are built by this session; every 
 
 ## 5. Known issues
 
-- **The Rift's east wall is a ramp at the seam** ((-17,-5) east: 473.5 m over 8 km). The honest fix is to re-bake
-  Greater Xanadu's two west edge tiles from the scale model too, which changes a tile other sessions build on: not done.
-- **No far-land layer west of drawn x -310 km**: the wide layer's box stops there, so the far west 26 km (the Copper
-  Glacier's snout, Firebliss's west) has no distant land beyond the tiles.
-- **Between stations the plants are `xa_flora.gd`'s by climate**, not the biomes' own: the Rift's alien flora, the
-  Labyrinth's and Firebliss's stand only at their stations. Adding west zones to `xa_flora.gd` touches every region's
-  zoning and was left for a ruling.
-- **No lava surface in Firebliss, no vent field on the rim's Hearths** beyond the builders' props (the overlay passes
-  cannot run here).
-- **`rim_for_station` falls back for ice, icecut, fowlers and ledge** in `rr_station_look.gd` (found in the survey, not
-  changed: it is the page's own behaviour).
-- **`biomes/firebliss/PLAN.md` names patera stations its built set does not have**: the built set (vale, glen, east,
-  mons, glass) is what runs.
-- **The licensed rock packs and the kit packs are not in a fresh worktree.** This worktree hard-links session 1's kit
-  packs and copies its drawn data; the rocks seen in the shots are the west's own scatter.
+### Closed in the second pass (2026-12-22)
 
-- **Lake rows are keyed by water, not by tile column** (`bake_west_expansion.py` `water_ids`: `gxw.lake.<water>.<row>`,
-  1495 rows in 69 waters). `xa_region_ground.gd` draws a lake family (an id's first three parts) as one fine sheet over
-  the family's whole box; a tile column as one family asked for a sheet of hundreds of millions of cells and the first
-  shot run died in `_lake_sheet`. The ground now also skips the sheet when it would cost more than `SHEET_MAX_TESTS`
-  (8 M cell-row tests) and draws that family by rows. **The SE bake's ids are still column families**
-  (`gxse.lake.-12`, `-11`: 1579 M and 625 M tests): they now draw by rows through the guard, and `_basinless` still
-  judges them per column. The SE session should re-key them the same way.
-- **Station fauna stepped in page coordinates** (`rf_fauna.gd`, `rr_fauna.gd`, `lb_megafauna.gd` wrote
-  `global_position`): off the origin every animal jumped to its page's place on the first step (median 355 m off the
-  ground here). They now write `position`, the same on the testbed where the look stands at zero.
+- Ice shows on the ground of the Copper Glacier, with a sharp ragged edge, not only at its stations.
+- Firebliss's open vent has its lake and its flow, by day and by night.
+- The Rift grows its own plants between stations, and its far woods run down to the floor in their own colours. The hard
+  line kilometres long, put down here first as a cloud shadow, was the far forest stopping at `forest_low` (-512 to
+  -470 m, Erehwon's lake-flats rule) while the Rift's floor lies at about -719 m.
+- Lakes to 24 km2 are drawn as sheets that follow the shore. `SHEET_MAX_TESTS` is gone: `_sheet_index` now limits the height
+  reads (`SHEET_MAX_REACH`) and the grid (`SHEET_MAX_GRID`).
+- **The SE bake's lake ids are by water too** (`water_ids(rows, prefix)` in `bake_se_expansion.py`, which the west calls).
+- Flower drifts and station scatters thin out at their edges; no square patches.
+- The far land goes on past the west's tiles.
 
-### Seen in the shots (2026-12-22, RTX, 20 frames, each inspected)
+### Open
 
-- **Flowers read right in every region**: the Rift blue, violet and cyan; the Labyrinth poppies, daisies, lupins and
-  buttercups; Firebliss red, orange and yellow; the rim both kinds, in separate drifts and mixed at their edges.
-- **The Rift has some terrestrial bloom**: white daisies and red forbs stand among the alien carpets. They are not the
-  wildflower layer's (its audit reads 0 of another hue): they are `xa_flora.gd`'s meadow forbs and the station's own
-  plants, which follow climate, not region.
-- **The Rift's and the rim's walls are smooth green slopes** from the air: no cliff or scree reads on them at the far
-  level, and the far ground's normals look melted. The Labyrinth's and Firebliss's banded walls read well.
-- **The Copper Glacier shows ice only at its stations**: the snout station's blue ice cliff and cave stand by the lake
-  and read as the kit's, but from the air the glacier is a pale banded wall and the ground is grass. A glacier surface
-  over the model's ice (the kit's ice shader on the drawn ground) is not drawn.
-- **Firebliss has no lava in view** (as above); its cliffs read like the Labyrinth's.
-- **A station's own plants end at a square edge** and the ground between stations is thin by comparison.
-- **Far wildflower carpets show as small flat rectangles** on the slopes in the overviews, and near at hand a dense
-  carpet can end on a straight edge (the rim's cyan drift in `riftrim_4_meadow`).
-- **Lake shores are stepped** where a water is drawn by rows (16 m cells), most visibly on the Rift floor's lakes.
-- **Cloud shadows have hard edges kilometres long** (the shared sky, not the west).
-- Few rocks are in frame: the scatter is sparse on the gentle ground the views stand on.
-- **Four frames of the first batch were re-shot**: three station ground views stood on a lake's bed (a fixed offset from
-  the pin; `west_shot_jobs.py` now picks dry ground 120 to 420 m off) and one rim meadow view stood inside a fir.
+- **The Rift's east wall is a ramp at the seam** ((-17,-5) east: 473.5 m over 8 km). The honest fix is to re-bake Greater
+  Xanadu's two west edge tiles from the scale model too, which changes tiles other sessions build on: not done.
+- **A straight pink wall about 5 km long stands in the far west** (tile (-21,-7), drawn z about -97408, x -324 to -319 km):
+  it is in the scale model itself (px x 0 to 45, py about 1209). Fix it there, then re-bake.
+- **From more than about 900 m up, the ground under the camera shows square patches** of another green (`rift_1`, `lake_1`).
+  `xa_region_ground.gd` `_near_step` picks the near material by flat distance and ignores the eye's height. Not
+  changed: it would alter the look of every region.
+- **The Rift's and the rim's walls** show more rock than before but are still partly smooth and green from the air.
+- **Between stations the plants of the rim, the Labyrinth, the glacier's margin and Firebliss are by climate**, not their own.
+- **No vent field on the rim's Hearths** beyond the builders' props (the overlay pass cannot run here).
+- A few lake shores are still slightly angular. Few rocks are in frame on gentle ground.
+- `rim_for_station` falls back for ice, icecut, fowlers and ledge in `rr_station_look.gd` (the page's own behaviour).
+- `biomes/firebliss/PLAN.md` names patera stations its built set does not have: the built set is what runs.
+- The licensed rock packs and the kit packs are not in a fresh worktree; the rocks in the shots are the west's own scatter.
+- **Seen once, cause not found**: `atmos.gd:196` `wind_now` "Invalid access to property or key 'base'", called from
+  `weather_volumes.gd:327`, in one of the west test's runs. Neither file is changed on this branch.
+
+### Kept for the record
+
+- Station fauna stepped in page coordinates (`rf_fauna.gd`, `rr_fauna.gd`, `lb_megafauna.gd` wrote `global_position`): off
+  the origin every animal jumped to its page's place. They write `position` now, the same on the testbed.
 
 ## 6. Tests and shots
 
@@ -262,14 +260,16 @@ ground" is metres in the drawn frame. Stations are built by this session; every 
     python openworld/xanadu-sphere/tools/west_shot_jobs.py <out dir>
     python tools/harness.py lock --priority --desc "<who>: west shots" --lane rtx -- <godot> --path godot res://xanadu_open.tscn -- --drawn --start=-22243,-6921 --shot-batch=<out dir>/jobs.json
 
-Results, 2026-12-22, on the committed code with the lake rows re-keyed:
+Results. The Bowl/SE and Twins tests ran on 20f925b01; after it only the west's files, the shader's `west_on` blocks and one
+moved call in `xanadu_open.gd` (`lend_rift`) changed.
 
 | Test | Result |
 |---|---|
-| `bake_west_expansion.py --check` | all PASS (seams to Greater Xanadu 0.00 m, new to new 0.00 m) |
-| `xanadu_west_test.gd` | 35 passed, 0 failed (792 station nodes by the ground; 4179 rocks, none floating, steep, wet or in a station's box; flowers 0 of the wrong kind) |
+| `bake_west_expansion.py --check` | 94 PASS, 0 FAIL |
+| `xanadu_west_test.gd` | 54 passed, 0 failed |
 | `xanadu_bowl_se_test.gd` | 22 passed, 0 failed |
 | `xanadu_twins_test.gd` | 18 passed, 0 failed |
+| Shots (RTX, each inspected) | 28, then 12 reshot after the fixes, then 4 of the vent; no shader errors |
 
 The west test's process peaks at 6.2 GB of committed memory (sampled every 45 s).
 
@@ -277,4 +277,8 @@ The west test's process peaks at 6.2 GB of committed memory (sampled every 45 s)
 `godot/data/catch_bowl/*.glb`, `godot/data/frontier/*.glb` and `godot/data/props/trade/*.glb` as pointers the Red
 Cistern's court is never built and its cargo reads 1.9 m off. `git lfs pull --include` those three first.
 **The open world with the west loaded is heavy**: on the 16 GB machine with other sessions' jobs in the second lane,
-four runs died in an allocation (`Parameter "mem" is null`, then signal 11) at different places. Rerun.
+runs die in an allocation (`Parameter "mem" is null`, then signal 11). Rerun.
+**The first frame after loading sometimes crashes, cause not found**: signal 11 inside ntdll, script line `_update_air`
+(`xanadu_open.gd`, the `floor_round` call), in 3 windowed runs on 2026-12-22. One had failed allocations before it, one had
+none and the machine had memory to spare afterwards. The same code also runs through. The heap is probably damaged earlier,
+during loading. It was there before the second pass; a session saw a like crash in the weather scripts on 2026-12-15.
