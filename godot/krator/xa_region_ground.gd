@@ -1315,6 +1315,7 @@ func _riv_grade() -> Dictionary:
 			continue
 		var pts: Array = S["pts"]
 		var run := PackedFloat32Array()             # x, z, the bed, the half-width of each knot
+		var tail := 0.0                             # metres the stretch has been carried on into a lake
 		for q in range(pts.size() - 1):
 			var a := Vector2(float(pts[q][0]), float(pts[q][1]))
 			var b := Vector2(float(pts[q + 1][0]), float(pts[q + 1][1]))
@@ -1324,11 +1325,18 @@ func _riv_grade() -> Dictionary:
 			var n := maxi(int(ceil(L / RIV_STEP)), 1)
 			for k in range(n + (1 if q == pts.size() - 2 else 0)):
 				var p := a.lerp(b, float(k) / float(n))
-				if not _site_at(p.x, p.y).is_empty() or _stream_cut(p.x, p.y) or (not dam.is_empty() and _in_dam_block(p.x, p.y)) \
-						or not lake_at(p.x, p.y).is_empty():
+				var shut := not _site_at(p.x, p.y).is_empty() or _stream_cut(p.x, p.y) or (not dam.is_empty() and _in_dam_block(p.x, p.y))
+				# at a lake the stretch is carried on level half a width under its water: the cuts are laid half a width downstream
+				# of what they dig, and stopped at the shore they left the mouth's own lip (the Ālph into xd.lake.794: 0.9 m)
+				if not shut and not lake_at(p.x, p.y).is_empty() and not run.is_empty() and tail < run[run.size() - 1]:
+					run.append_array([p.x, p.y, run[run.size() - 2], run[run.size() - 1]])
+					tail += L / float(n)
+					continue
+				if shut or tail > 0.0 or not lake_at(p.x, p.y).is_empty():
 					_riv_grade_run(run, st)
 					run = PackedFloat32Array()
-				else:
+					tail = 0.0
+				if not shut and lake_at(p.x, p.y).is_empty():
 					run.append_array([p.x, p.y, height_at(p.x, p.y), riv_half_at(S, q, float(k) / float(n))])
 		_riv_grade_run(run, st)
 	st["cut"] = snappedf(st["cut"], 0.01)
