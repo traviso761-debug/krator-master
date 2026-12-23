@@ -61,7 +61,7 @@ static func build(z: Node3D) -> void:
 	sp.merge({"sky": true, "sun": true, "sun_out": true, "ambe": 0.05, "ambc": Color(0.60, 0.73, 1.0), "skyc": 0.0, "haze": 0.0, "fog": 5.0, "gif": 0.08, "exp": 0.84}, true)
 	z.set("spec", sp)
 	# (the beam wants thick air; the rooms behind it want none, and an eye that has opened)
-	z.set_meta("airs", [{"box": AABB(Vector3(-7.4, -0.5, -27.6), Vector3(14.8, 16.0, 14.4)), "fog": 4.5, "gif": 0.10, "exp": 1.18},
+	z.set_meta("airs", [{"box": AABB(Vector3(-7.4, -0.5, -27.6), Vector3(14.8, 16.0, 14.4)), "fog": 1.7, "gif": 0.05, "exp": 1.26},
 		{"box": AABB(Vector3(-6.6, -0.5, -42.4), Vector3(13.2, 10.0, 14.3)), "fog": 4.0, "gif": 0.08, "exp": 1.35},
 		{"box": AABB(Vector3(-4.2, -0.5, -52.0), Vector3(8.4, 6.0, 9.2)), "fog": 5.0, "gif": 0.12, "exp": 1.18}])
 	_drum(k, z)
@@ -222,7 +222,7 @@ static func _unrobing(k: Kit, z: Node3D) -> void:
 		elif j == 4:
 			k.wall("ash", a, b, 1.935, 0.0, UH, [{"s": 3.5, "w": 1.8, "y": 0.0, "h": 3.2}, over(-26.26, -28.2, 3.5)], o.merged({"orders": 1}, true))
 		else:
-			k.wall("ash", a, b, 1.7, 0.0, UH, [{"s": 3.5, "w": 3.4, "y": 0.0, "h": 8.2, "head": "step", "n": 5, "rise": 2.6, "nosill": true, "shut": true, "fill": "obs", "fill_d": 1.6, "metres": true}], o)
+			k.wall("ash", a, b, 1.7, 0.0, UH, [{"s": 3.5, "w": 3.4, "y": 0.0, "h": 8.2, "head": "step", "n": 5, "rise": 2.6, "nosill": true, "shut": true, "fill": "velv", "fill_d": 1.6, "metres": true}], o)      # (lined like an instrument's case: black glass behind the robes gave nothing back)
 			k.push(Transform3D(Basis(Vector3.UP, atan2(n.x, n.y)), Vector3(mid.x, 0, mid.y)))
 			k.bx("blk", -1.7, 0.0, -1.6, 1.7, 0.16, -0.1, 0.012, "bnew")
 			k.sol_box(-1.7, 0.0, -1.7, 1.7, 3.0, -0.5)
@@ -579,9 +579,9 @@ static func _light(k: Kit, z: Node3D) -> void:
 		var d := Vector2(cos(deg_to_rad(a)), sin(deg_to_rad(a)))
 		var q := UC + d * 6.0
 		var r := UC + d * 7.05
-		z.call("spot", Vector3(q.x, 6.6, q.y), Vector3(r.x, 1.2, r.y), Color(1.0, 0.84, 0.60), 5.2, 8.0, 24.0, {"shadow": true, "fog": 0.5, "spec": 0.7, "att": 0.7, "size": 0.05, "name": "OnRobe%d" % int(a)})
-		z.call("omni", Vector3(q.x, 0.5, q.y), am, 0.30, 3.2, {"att": 1.0, "fog": 0.2, "spec": 0.5})
-	z.call("omni", Vector3(0, 7.8, UC.y), Color(1.0, 0.94, 0.84), 0.42, 9.0, {"att": 0.8, "fog": 0.2, "spec": 0.1})
+		z.call("spot", Vector3(q.x, 6.6, q.y), Vector3(r.x, 1.2, r.y), Color(1.0, 0.84, 0.60), 7.4, 8.0, 24.0, {"shadow": true, "fog": 0.8, "spec": 0.7, "att": 0.7, "size": 0.05, "name": "OnRobe%d" % int(a)})
+		z.call("omni", Vector3(q.x, 0.5, q.y), am, 0.42, 3.2, {"att": 1.0, "fog": 0.05, "spec": 0.5})
+	z.call("omni", Vector3(0, 7.8, UC.y), Color(1.0, 0.94, 0.84), 0.20, 9.0, {"att": 0.8, "fog": 0.05, "spec": 0.1})
 	# the Carving Room: a work light on the stone, a glow back from the lit seat
 	z.call("spot", Vector3(1.0, 2.76, FACE.z - 1.6), Vector3(1.95, 1.2, FACE.z + 0.2), Color(1.0, 0.86, 0.64), 5.5, 4.5, 40.0, {"shadow": true, "fog": 0.8, "size": 0.05, "spec": 0.6, "name": "Work"})
 	z.call("omni", Vector3(0, 2.0, FACE.z + 1.2), Color(1.0, 0.94, 0.84), 0.50, 6.0, {"att": 0.9, "fog": 0.3, "spec": 0.2})

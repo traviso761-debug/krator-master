@@ -48,7 +48,7 @@ static func build(z: Node3D) -> void:
 	z.set_meta("start", [Vector3(0, 0.1, -1.6), 0.0])
 	var sp: Dictionary = (z.get("spec") as Dictionary).duplicate()
 	# (the sky and the sunlit cloud are seen through the window; what lights the room is its own lamp in the sun's place)
-	sp.merge({"sky": true, "sun": true, "sun_out": true, "ambe": 0.0, "haze": 0.0}, true)
+	sp.merge({"sky": true, "sun": true, "sun_out": true, "ambe": 0.0, "haze": 0.0, "exp": 0.90, "fog": 5.0, "gif": 0.34}, true)      # (white walls bounce a great deal: less of it in the air)
 	z.set("spec", sp)
 	_floor(k, z)
 	_sides(k, z)
@@ -163,7 +163,7 @@ static func _sides(k: Kit, z: Node3D) -> void:
 					k.put(Parts.rail(k, 2.4, "brz"), t * Transform3D(Basis.IDENTITY, Vector3(x, 0, 0.72)))
 				if lit:
 					k.put(Parts.pendant(k, 0.7, 0.15, "g.warm"), t * Transform3D(Basis.IDENTITY, Vector3(0.9, 3.55, -1.2)))
-					z.call("omni", t * Vector3(0.6, 2.4, -0.9), Color(1.0, 0.68, 0.38), 1.5, 6.5, {"att": 1.0, "fog": 0.3, "spec": 0.3})
+					z.call("omni", t * Vector3(0.6, 2.4, -0.9), Color(1.0, 0.77, 0.50), 1.5, 6.5, {"att": 1.0, "fog": 0.3, "spec": 0.3})
 				if (n * 5) % 3 != 1:
 					k.put(Parts.vine(k, 1.7, 2.4 + 0.5 * (n % 3), n % 3), t * Transform3D(Basis.IDENTITY, Vector3(-1.0 + 0.9 * (n % 3), 0.95, 0.80)))
 				if n % 2 == 0:
@@ -274,7 +274,7 @@ static func _alcove(k: Kit, z: Node3D, t: Transform3D, v: int) -> void:
 	k.pop()
 	for s: float in [-1.0, 1.0]:
 		k.put(Parts.sconce(k), t * Transform3D(Basis(Vector3.UP, -s * PI * 0.5), Vector3(s * (x - 0.02), 1.85, -0.95)))
-	z.call("omni", t * Vector3(0, 2.7, -0.55), Color(1.0, 0.66, 0.36), 1.35, 6.0, {"att": 1.0, "fog": 0.3, "spec": 0.4, "name": "Alcove%d" % v})
+	z.call("omni", t * Vector3(0, 2.7, -0.55), Color(1.0, 0.76, 0.48), 1.35, 6.0, {"att": 1.0, "fog": 0.3, "spec": 0.4, "name": "Alcove%d" % v})
 
 
 # ------------------------------------------------------------------ the seam window
@@ -499,7 +499,7 @@ static func _light(z: Node3D) -> void:
 		for zz: float in [-4.07, -16.33]:
 			z.call("omni", Vector3(s * 6.6, 18.2, zz), Color(1.0, 0.70, 0.40), 0.7, 15.0, {"att": 1.0, "fog": 0.3, "spec": 0.4})
 	z.call("omni", Vector3(0, 1.2, POOL.y), Color(1.0, 0.86, 0.6), 0.18, 9.0, {"att": 0.9, "fog": 0.1, "spec": 0.0, "nogi": true})
-	z.call("bounce", Vector3(0, 13.6, -12.0), Vector3(31.0, 30.0, 31.0), {"interior": true, "energy": 0.62, "prop": 0.6})
+	z.call("bounce", Vector3(0, 13.6, -12.0), Vector3(31.0, 30.0, 31.0), {"interior": true, "energy": 0.56, "prop": 0.6})
 	z.call("probe", Vector3(0, 13.9, -11.9), Vector3(26.0, 28.2, 24.6), {"off": Vector3(0, -8.6, 6.5), "far": 60.0})
 
 

@@ -67,8 +67,9 @@ static func build(z: Node3D) -> void:
 	var sp: Dictionary = (z.get("spec") as Dictionary).duplicate()
 	sp.merge({"sky": true, "sun": true, "sun_out": true, "skyc": 0.0, "ambc": Color(0.62, 0.75, 1.0), "ambe": 0.10 if held else 0.05, "haze": 0.0, "fog": 3.4}, true)
 	z.set("spec", sp)
-	# (in the room with the light court the eye opens)
-	z.set_meta("airs", [{"box": AABB(Vector3(-17.1 if m > 0.0 else 8.5, -0.5, -24.6), Vector3(8.6, 6.0, 11.8)), "exp": 1.30, "fog": 3.0, "gif": 0.12}])
+	# (in the room with the light court the eye opens; and in the antechamber, which is dark wood to twice a man's height)
+	z.set_meta("airs", [{"box": AABB(Vector3(-17.1 if m > 0.0 else 8.5, -0.5, -24.6), Vector3(8.6, 6.0, 11.8)), "exp": 1.30, "fog": 3.0, "gif": 0.12},
+		{"box": AABB(Vector3(-5.2, -0.5, -7.4), Vector3(10.4, 10.0, 7.6)), "exp": 1.42, "fog": 1.8, "gif": 0.08}])
 	k.sol_box(-17.8 if m > 0.0 else -6.5, -0.8, -59.2, 6.5 if m > 0.0 else 17.8, 0.0, 0.6)
 	_ante(c)
 	_audience(c)
@@ -976,7 +977,9 @@ static func _light(c: Dictionary) -> void:
 		_lit(c, z.call("area", q[0], q[1], q[2], 0.10, Color(1.0, 0.83, 0.58), 5.2, 5.0, {"spec": 0.1, "fog": 0.2, "far": 30.0}), -3.6)
 	_lit(c, z.call("area", Vector3(-m * 4.72, 4.0, -3.95), Vector3(-m * 0.22, -1, 0), 3.2, 0.10, warm, 9.0, 4.2, {"spec": 0.4, "fog": 0.3}), -4.0)
 	for x: float in [-4.35, 4.35]:
-		_lit(c, z.call("omni", Vector3(x, 2.05, -7.0 if x * m > 0.0 else -0.62), warm, 0.55, 4.0, {"att": 1.2, "fog": 0.4, "spec": 0.3}), -3.5)
+		_lit(c, z.call("omni", Vector3(x, 2.05, -7.0 if x * m > 0.0 else -0.62), warm, 1.0, 5.6, {"att": 1.1, "fog": 0.2, "spec": 0.3}), -3.5)
+	# (on the leaves of the door one goes on by, from the beam before it: where to)
+	_lit(c, z.call("spot", Vector3(0, 7.9, -4.6), Vector3(0, 2.0, -7.5), Color(1.0, 0.82, 0.56), 5.0, 9.0, 21.0, {"shadow": true, "fog": 0.2, "spec": 0.8, "att": 0.7, "edge": 0.9, "size": 0.06, "name": "OnDoor"}), -3.5)
 	# the audience room: the lit stone in front, the bare lamp behind it
 	_lit(c, z.call("area", Vector3(0, 3.6, SCREEN + 0.10), Vector3(0, 0, 1), 6.0, 5.5, Color(1.0, 0.58, 0.26), 0.16, 14.0, {"fog": 1.0, "spec": 0.3}), -15.0)
 	_lit(c, z.call("omni", Vector3(0, 1.54, -17.95), Color(1.0, 0.72, 0.42), 1.15, 10.0, {"att": 1.0, "fog": 0.6, "spec": 0.5, "shadow": true, "size": 0.05, "cube": true, "name": "BareLamp"}), -17.0)

@@ -30,6 +30,10 @@ for a room of the same size, and scale by area.
 | Sun through a window (spot, attenuation 0) | | 4 to 9.5 |
 | Lamp on a table or under a lantern (omni) | range 7 to 9 m | 0.9 to 2.0 |
 
+**The bake sees plain colours, not shaders.** Each material needs a stand-in of its mean colour as drawn: the scan's linear mean, then
+whatever greying, tint and gain its shader applies, in that order. Print the list once and read it: a wood that is brown on the wall and
+orange in the list will turn the room orange, and it will look like a lamp's fault.
+
 ## Keep light in its room
 
 Give every zone its own render layer. Its lamps' `light_cull_mask` **and** `shadow_caster_mask` hold that layer and the people's

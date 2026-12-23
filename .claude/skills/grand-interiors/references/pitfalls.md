@@ -25,6 +25,11 @@ What was seen, why, and what cured it. Most cost an hour the first time.
 | Metal statues sparkle like tinfoil | a faceted scan under many lamps | black bronze, or roughness over 0.45 |
 | Gilt close up is crumpled foil | the metal's normal map at full strength | normal scale at most 0.3 on what one stands beside |
 | Speckles on robes | figures shadowing themselves | draw their shadow with one simple shape, slightly smaller |
+| A white court has turned orange | the bake used the raw colour of a red wood that its shader draws grey | give the stand-in its colour by the shader's own steps: grey first, then tint, then gain. One wrong stand-in tints every room it stands in |
+| A hall is right when shot alone and has no bounced light when it is the second one entered | the engine's VoxelGI comes back dark after it has been hidden (4.7.2), and it stays dark | three frames after a zone is shown again, give each volume its own data again (`gi.data = gi.data`); in the same frame is too early |
+| Hatched white bands of sun on an inner floor, or a skylight that is black | the picture was made without the neighbour that shades the sun, or that is seen through the glass | a batch loads every zone the room `sees`, not only the one it stands in |
+| A thin rail's shadow is a dotted line | the rod is finer than a texel of the sun's shadow map | it casts none (`shadeless`); its posts and handrail do |
+| Black glass sparkles in blocks beside a bright window | screen-space reflections breaking up on many small glossy steps | less gloss on small stepped things, gloss on large flat ones |
 
 ## Geometry
 
@@ -41,6 +46,9 @@ What was seen, why, and what cured it. Most cost an hour the first time.
 | A ring reads as a polygon | 24 sides, seen from two metres | 72 for anything one stands beside |
 | A head on a plinth reads as an urn | a face on a foot with nothing between | shoulders, collar, neck, and the head-cloth's fall behind; turn it toward whoever comes in |
 | A statue scaled up looks like plastic | its grain grew with it | seams and grain in world metres, plates for its size |
+| Something one placed is nowhere, and nothing complains | its transform was applied twice: once by hand, once by the frame already pushed | a test that every part stands beside the rooms of its own zone (`_strays` in the walk test); it found three at once |
+| A railing's ornament is clutter | the figure was laid over the bars | make the figure where the bars change direction, and end every slat on an upright. Draw it flat, in numpy, before building it |
+| A line that ties the building together stops at a door | nobody asked where it goes | follow it to its end and make the end a place: here it runs out over the clouds |
 
 ## Feet
 
@@ -64,12 +72,24 @@ What was seen, why, and what cured it. Most cost an hour the first time.
 | Residents walk through the masts one has just added | their lanes were drawn before the masts | the flood test after every new thing that stands on a floor; nodes in the gaps, not beside the objects |
 | A crowd at a new place empties an old one | the same people, more places | count heads by place through a day before and after |
 | People on the wrong storey | paths searched on a flat graph | nodes with heights; stacked levels joined only by stairs and lifts |
+| One side of a great hall is full and the other empty | everyone takes the seat nearest the way in | each gets a bay by a hash of who they are (`place["spread"]`) |
+| Residents spend their free hour in the lift | the hour was counted from leaving | count a stay from arrival, and go only where there is time to arrive (`_out`); eat where one is when the table is too far |
+
+## Cost
+
+| Seen | Cause | Cure |
+|---|---|---|
+| One small room draws six million triangles | a quilted door of half a million, drawn again for the shadow of every lamp | count triangles x copies x shadows before looking at anything else. Fewer sides on what is small, no shadow from what hangs flat on a wall |
+| Two gigabytes of stone | textures read from their files and kept as plain pixels | the game's cook (`krator/cook.gd`): BC7 for the card, made once, read back after. Do not cook at the door: a first visit takes the pixels and cooks behind the visitor's back |
+| The first cook takes minutes | the compressor is slow and uses every core | one thread, one map at a time, a rest after each, stopped on leaving |
 
 ## Working
 
 | Seen | Cause | Cure |
 |---|---|---|
 | A software render that never starts | two renders at once, or a race in the driver | one at a time, a watchdog, and a script that asks only for the pictures still missing |
+| The engine stops for good just after the scene is ready | the main thread holds a shader's lock and waits for a compile job, and every worker waits for that lock (few cores, many shaders at once). `gdb -p PID -batch -ex "thread apply all bt 14"` shows it | more workers than shaders in flight: `[threading] worker_pool/max_threads=20` in a local `override.cfg` that is never committed |
+| A batch fails at a script that had just been edited | the render was started before the edit was compiled | compile every changed script, the plan's too, before every render |
 | A long view of nothing | the camera was guessed | compute it from the plan |
 | Two renders at once and neither finishes | four cores, and each wants them all | the smaller one waits; compile checks and tests fit beside a render, a second render does not |
 | Half a batch shows one draft and half another | a file was edited while the engine was still loading | render the reviewed draft from a frozen copy; edit the other |

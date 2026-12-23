@@ -752,11 +752,20 @@ static func _white_way(c: Dictionary) -> void:
 		var p := k.part("wpost", 0.0)
 		p.taper("brass", Plan.rect(-0.020, -0.030, 0.020, 0.030), 0.0, Plan.rect(-0.012, -0.018, 0.012, 0.018), 1.0, {})
 		p.bx("brass", -0.030, 0.0, -0.045, 0.030, 0.03, 0.045, 0.004, "b")
+	var mid := Vector3(0, 0, (z0 + WZ) * 0.5)
 	for q: Array in [[1.02, 0.024, "brass"], [0.68, 0.009, "brz"], [0.36, 0.009, "brz"]]:
+		var thin: bool = float(q[1]) < 0.02
 		var r := PackedVector3Array()
 		for e: Array in [[-1.0, 0.03], [-1.0, 1.0], [1.0, 1.0], [1.0, 0.03]]:
-			r.append(Vector3(float(e[0]) * (float(hw.call(e[1])) - 0.045), q[0], float(at_z.call(e[1])) + (0.045 if float(e[1]) > 0.5 else 0.0)))
-		k.tube(q[2], Kit.bend(r, 0.10, 4), q[1], 8)
+			r.append(Vector3(float(e[0]) * (float(hw.call(e[1])) - 0.045), q[0], float(at_z.call(e[1])) + (0.045 if float(e[1]) > 0.5 else 0.0)) - (mid if thin else Vector3.ZERO))
+		if not thin:
+			k.tube(q[2], Kit.bend(r, 0.10, 4), q[1], 8)
+			continue
+		var nm := "wrod%d" % int(float(q[0]) * 100.0)      # (thinner than a texel of the sun's shadow map: their shadows were a dotted line on the white)
+		if not k.has_part(nm):
+			k.part(nm, 0.0).tube(q[2], Kit.bend(r, 0.10, 4), q[1], 8)
+			k.shadeless(nm)
+		k.put(nm, Transform3D(Basis.IDENTITY, mid))
 	for i in 11:
 		var t := 0.03 + 0.97 * i / 10.0
 		for s: float in [-1.0, 1.0]:

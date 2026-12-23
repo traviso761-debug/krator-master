@@ -126,6 +126,8 @@ func _ready() -> void:
 		_place_walker((first[0] as Vector3).x, (first[0] as Vector3).z, (first[0] as Vector3).y)
 	_enter(_zone_at(cam.global_position if not walk_mode else walker.global_position + Vector3(0, 1.0, 0)), true)
 	print("SANCTUM ready in %d ms: %s" % [Time.get_ticks_msec() - t0, str(stats.get("sanctum", {}))])
+	if _batch_jobs.is_empty() and _shot_path == "" and DisplayServer.get_name() != "headless":
+		mats.call("cook_rest")
 
 
 func height_at(_x: float, _z: float) -> float:
@@ -580,7 +582,29 @@ func _show_neighbours(y: float) -> void:
 		var on := o == active
 		if not on and o in sees:
 			on = active != "well" or absf(y - 1.6 - (frames[o] as Transform3D).origin.y) < 16.0
-		(zones[o] as Node3D).visible = on
+		var zn: Node3D = zones[o]
+		var was := zn.visible
+		zn.visible = on
+		if on and not was:
+			_asleep[zn] = WAKE_AFTER
+
+
+## the engine's bounce volumes come back dark after they have been hidden (4.7.2: the hall one enters second has no bounced light at
+## all, however long one waits). Giving a volume its own data again makes the renderer set it up anew, but only once it has been drawn:
+## so a zone just shown is woken some frames later
+const WAKE_AFTER := 3
+var _asleep := {}
+func _wake() -> void:
+	for z: Node3D in _asleep.keys():
+		_asleep[z] = int(_asleep[z]) - 1
+		if int(_asleep[z]) > 0:
+			continue
+		_asleep.erase(z)
+		if not z.visible:
+			continue
+		for c: Node in z.get_children():
+			if c is VoxelGI and (c as VoxelGI).data != null:
+				(c as VoxelGI).data = (c as VoxelGI).data
 
 
 ## the air of the room one stands in: a zone's own, and over it what meta `airs` says of the room ([{box: AABB in the zone's axes, fog,
@@ -709,6 +733,7 @@ func _process(dt: float) -> void:
 		sky.env.background_mode = Environment.BG_COLOR      # (what is cut through is black, and so is the sky)
 		sky.env.tonemap_exposure = float(_env.get("exp", 1.0)) * float(_cut["bright"])
 	_tick_fog()
+	_wake()
 
 
 ## the fog remembers: nine tenths of every frame is the one before. Walking, that is what keeps it still; after a jump (a lift, a
@@ -813,6 +838,11 @@ func _on_batch_hook(j: Dictionary) -> void:
 func do_ring() -> void:
 	if zones.has("suite_held"):
 		((zones["suite_held"] as Node3D).get_meta("ring") as Callable).call({})
+
+
+func _exit_tree() -> void:
+	if mats != null:
+		mats.call("stop_cooking")
 
 
 ## (a batch's "do") the roof: turn the wheel; let oneself be seen at the end of the white way (one has the mask by then)

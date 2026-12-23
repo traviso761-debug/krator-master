@@ -24,7 +24,7 @@ const SPEC := {
 	"ony": {"lib": "stone.onyx", "tile": 2.2, "rough_mul": 0.6, "macro_k": 0.2},
 	"alab": {"lib": "stone.alabaster", "tile": 1.8, "rough_mul": 0.8, "macro_k": 0.2},
 	"neph": {"lib": "stone.nephrite", "tile": 1.6, "rough_mul": 0.6, "macro_k": 0.2, "tint": "c8e6d0"},
-	"obs": {"lib": "stone.obsidian", "tile": 2.0, "rough_mul": 0.6},
+	"obs": {"lib": "stone.obsidian", "tile": 2.0, "rough_mul": 0.6, "calm": 0.55},
 	"carve": {"lib": "stone.carved.spiral.circuit", "tile": 1.6, "tint": "e6dcc6", "nscale": 1.5, "macro_k": 0.3},
 	"conc": {"lib": "concrete.ancient", "tile": 4.0, "macro_k": 0.5, "tint": "c8c6c0"},
 	"plas": {"lib": "plaster.white_stucco_02", "tile": 2.4, "tint": "ece4d4", "macro_k": 0.25, "nscale": 0.28, "calm": 0.3},
@@ -103,6 +103,10 @@ var _tex := {}
 var _avg := {}         # lib -> mean linear Color
 var _gi := {}
 var missing: Array = []
+var _owed: Array = []         # the maps the game's cook has not met yet, read as plain pixels this time: [path, role]
+var _mx := Mutex.new()
+var _cook: Thread = null
+var _cook_stop := false
 
 
 ## the shader surfaces every zone shares
@@ -218,7 +222,10 @@ static func _path(lib: String, kind: String) -> String:
 	return ""
 
 
-## every image the keys need, read and mipmapped on worker threads
+## every image the keys need, on worker threads and out of the game's own cook (krator/cook.gd), where each is compressed for the card
+## once and read back after that. (As plain pixels the building's stones were 2.2 GB of an 8 GB card.) The first goes alone, as
+## krator/kmat.gd's prefetch has it: the engine's first image work, started on every core at once, has crashed
+const ROLE := {"albedo": "albedo", "normal": "normal", "roughness": "data"}
 func load_all(keys: Array) -> void:
 	var want: Array = []
 	for key: String in keys:
@@ -228,27 +235,33 @@ func load_all(keys: Array) -> void:
 				continue
 			for kind: String in ["albedo", "normal", "roughness"]:
 				var id := str(s[lk]) + "/" + kind
-				if not _imgs.has(id) and not want.has(id):
+				if not _imgs.has(id) and not _tex.has(id) and not want.has(id):
 					want.append(id)
 	if want.is_empty():
 		return
 	var got: Array = []
 	got.resize(want.size())
+	var means: Array = []
+	means.resize(want.size())
 	var job := func(i: int) -> void:
 		var id: String = want[i]
 		var p := _path(id.get_slice("/", 0), id.get_slice("/", 1))
 		if p == "":
 			return
-		var im := Image.load_from_file(p)
-		if im == null or im.is_empty():
+		var im := _read(p, id.get_slice("/", 1))
+		if im == null:
 			return
-		im.convert(Image.FORMAT_L8 if id.ends_with("roughness") else (Image.FORMAT_RGBA8 if im.detect_alpha() != Image.ALPHA_NONE else Image.FORMAT_RGB8))
-		im.generate_mipmaps(id.ends_with("normal"))
+		if id.ends_with("albedo"):
+			means[i] = _mean(im)
 		got[i] = im
-	var g := WorkerThreadPool.add_group_task(job, want.size(), -1, true, "the Sanctum's stones")
-	WorkerThreadPool.wait_for_group_task_completion(g)
+	job.call(0)
+	if want.size() > 1:
+		var g := WorkerThreadPool.add_group_task(func(i: int) -> void: job.call(i + 1), want.size() - 1, -1, true, "the Sanctum's stones")
+		WorkerThreadPool.wait_for_group_task_completion(g)
 	for i in want.size():
 		_imgs[want[i]] = got[i]
+		if means[i] != null:
+			_avg[(want[i] as String).get_slice("/", 0)] = means[i]
 		if got[i] == null and not str(want[i]).ends_with("normal") and not str(want[i]).ends_with("roughness"):
 			missing.append(want[i])
 
@@ -259,41 +272,102 @@ func tex(lib: String, kind: String) -> Texture2D:
 		return _tex[id]
 	if not _imgs.has(id):
 		var p := _path(lib, kind)
-		var im: Image = Image.load_from_file(p) if p != "" else null
-		if im != null:
-			im.generate_mipmaps(kind == "normal")
-		_imgs[id] = im
+		_imgs[id] = _read(p, kind) if p != "" else null
+		if kind == "albedo" and _imgs[id] != null:
+			_avg[lib] = _mean(_imgs[id])
 	var t: Texture2D = null
 	if _imgs[id] != null:
 		t = ImageTexture.create_from_image(_imgs[id])
 	_tex[id] = t
+	_imgs.erase(id)      # (it is on the card now)
 	return t
+
+
+func _read(p: String, kind: String) -> Image:
+	var role: String = ROLE[kind]
+	var mode := KratorKmat.vram_mode()
+	if mode != "none" and KratorCook.enabled() and _cooked(p, role, mode):
+		return KratorCook.image_file(p, role)
+	# (never met: three hundred of them would hold the first visitor at the door for minutes. The plain pixels now, the cook behind his back)
+	var im := Image.load_from_file(p)
+	if im == null or im.is_empty():
+		return null
+	im.convert(Image.FORMAT_L8 if kind == "roughness" else (Image.FORMAT_RGBA8 if im.detect_alpha() != Image.ALPHA_NONE else Image.FORMAT_RGB8))
+	im.generate_mipmaps(kind == "normal")
+	if mode != "none" and KratorCook.enabled():
+		_mx.lock()
+		_owed.append([p, role])
+		_mx.unlock()
+	return im
+
+
+static func _cooked(p: String, role: String, mode: String) -> bool:      # (where krator/cook.gd's image_file would look for it)
+	var h := KratorCook.file_md5(p)
+	return h != "" and FileAccess.file_exists("%s/tex/%s.kimg" % [KratorCook.root(), KratorCook.key([h, role, mode, "src"])])
+
+
+## the maps the cook has not met, for the next visit: one thread, one map at a time and a rest after each, because the compressor takes
+## every core while it is at it
+func cook_rest() -> void:
+	if _owed.is_empty() or _cook != null:
+		return
+	_cook = Thread.new()
+	_cook.start(func() -> void:
+		for j in 100:      # (not while the first rooms' shaders are being made)
+			if _cook_stop:
+				return
+			OS.delay_msec(200)
+		for q: Array in _owed:
+			if _cook_stop:
+				break
+			KratorCook.image_file(q[0], q[1])
+			OS.delay_msec(600)
+		KratorCook.flush(), Thread.PRIORITY_LOW)
+
+
+func stop_cooking() -> void:
+	_cook_stop = true
+	if _cook != null:
+		_cook.wait_to_finish()
+		_cook = null
+
+
+## an image's mean colour, linear, from the first of its mipmaps that is no more than 32 pixels wide
+static func _mean(im: Image) -> Color:
+	var m := 0
+	while (im.get_width() >> m) > 32 and m < im.get_mipmap_count():
+		m += 1
+	var s := im
+	if m > 0:
+		var a := im.get_mipmap_offset(m)
+		var b := im.get_mipmap_offset(m + 1) if m < im.get_mipmap_count() else im.get_data_size()
+		s = Image.create_from_data(maxi(1, im.get_width() >> m), maxi(1, im.get_height() >> m), false, im.get_format(), im.get_data().slice(a, b))
+	else:
+		s = im.duplicate()
+		s.clear_mipmaps()
+	if s.is_compressed():
+		s.decompress()
+	s.convert(Image.FORMAT_RGBA8)
+	var acc := Vector3.ZERO
+	var w := 0.0
+	for y in s.get_height():
+		for x in s.get_width():
+			var q := s.get_pixel(x, y)
+			var l := q.srgb_to_linear()
+			acc += Vector3(l.r, l.g, l.b) * q.a
+			w += q.a
+	acc /= maxf(w, 0.001)
+	return Color(acc.x, acc.y, acc.z)
 
 
 ## a set's mean colour, linear
 func avg(lib: String) -> Color:
 	if _avg.has(lib):
 		return _avg[lib]
-	var c := Color(0.4, 0.4, 0.4)
-	tex(lib, "albedo")
-	var im: Image = _imgs.get(lib + "/albedo")
-	if im != null:
-		var s := im.duplicate() as Image
-		s.clear_mipmaps()
-		s.resize(16, 16, Image.INTERPOLATE_BILINEAR)
-		s.convert(Image.FORMAT_RGBA8)
-		var acc := Vector3.ZERO
-		var w := 0.0
-		for y in 16:
-			for x in 16:
-				var q := s.get_pixel(x, y)
-				var l := q.srgb_to_linear()
-				acc += Vector3(l.r, l.g, l.b) * q.a
-				w += q.a
-		acc /= maxf(w, 0.001)
-		c = Color(acc.x, acc.y, acc.z)
-	_avg[lib] = c
-	return c
+	tex(lib, "albedo")      # (which measures it)
+	if not _avg.has(lib):
+		_avg[lib] = Color(0.4, 0.4, 0.4)
+	return _avg[lib]
 
 
 static func lin(hex: String) -> Vector3:
@@ -343,6 +417,11 @@ func mat(key: String) -> Material:
 	return m
 
 
+static func _greyed(c: Color, sat: float) -> Color:
+	var l := c.r * 0.2126 + c.g * 0.7152 + c.b * 0.0722
+	return Color(lerpf(l, c.r, sat), lerpf(l, c.g, sat), lerpf(l, c.b, sat))
+
+
 ## what a voxel takes for this surface: a plain material of its mean colour, and its glow (e: the glow's strength in the bake)
 func gi(key: String) -> StandardMaterial3D:
 	if _gi.has(key):
@@ -353,9 +432,15 @@ func gi(key: String) -> StandardMaterial3D:
 	if s.has("gi"):
 		c = s["gi"]
 	elif s.has("lib"):
+		# (as its shader makes it: the wood's scan is a red one drawn to grey, and baked by its own colour it turned a white court orange)
 		c = avg(s["lib"])
+		var sat := float(s.get("sat", 1.0))
+		if str(s.get("s", "")) != "sn_floor":
+			c = _greyed(c, sat)
 		var t: Vector3 = lin(s.get("tint", "ffffff")) * float(s.get("gain", 1.0))
 		c = Color(minf(c.r * t.x, 0.9), minf(c.g * t.y, 0.9), minf(c.b * t.z, 0.9))
+		if str(s.get("s", "")) == "sn_floor":
+			c = _greyed(c, sat)
 		if float(s.get("metal", 0.0)) > 0.5:
 			c = c * 0.6
 	c.a = 1.0
