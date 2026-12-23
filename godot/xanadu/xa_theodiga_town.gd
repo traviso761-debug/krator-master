@@ -381,6 +381,51 @@ static func flight_plan(B: Dictionary, ways: Array) -> Array:
 	return out
 
 
+## the walk along a top, paved (lay_town.js TOP_WALK): over the flights' window (the points held to the crossing's top) from the
+## coping back WALK_PAVE m, on the town's 1 m ground a walker stands on. The open world draws its ground on coarser cells, which
+## slope from a wall's foot to its top and lie under the walk there: unpaved, a ditch ran between the coping and the next
+## street with the walker in the air over it (the owner's shots, 2026-12-23). Returns the quads laid
+const WALK_PAVE := 4.2
+const WALK_LIFT := 0.06
+
+static func _top_walk(st: SurfaceTool, P: Array, SA: Array, i0: int, hw0: float, ap0: float, bat: float, wt: float, G: RefCounted) -> int:
+	var top := float((P[i0] as Array)[5])
+	var lo := i0
+	var hi := i0
+	while lo > 0 and absf(float((P[lo - 1] as Array)[5]) - top) < 1e-6:
+		lo -= 1
+	while hi < P.size() - 1 and absf(float((P[hi + 1] as Array)[5]) - top) < 1e-6:
+		hi += 1
+	var L := float(SA[hi]) - float(SA[lo])
+	var ns := maxi(1, ceili(L))
+	var nd := ceili(WALK_PAVE)
+	var prev: Array = []
+	var n := 0
+	for i in range(ns + 1):
+		var s := float(SA[lo]) + L * i / ns
+		var F := _bench_at(P, SA, s, 1.0)
+		var cop := _cop_at(P, SA, s, hw0, ap0, bat, wt) - 0.1
+		var row: Array = []
+		for j in range(nd + 1):
+			var v: Vector2 = (F[0] as Vector2) - (F[1] as Vector2) * (cop + WALK_PAVE * j / nd)
+			var y := float(G.call("col_body_at", v.x, v.y))
+			row.append(Vector3(v.x, (top if is_nan(y) else maxf(y, top)) + WALK_LIFT, v.y))
+		if not prev.is_empty():
+			for j in range(nd):
+				for t: Array in [[prev[j], row[j], row[j + 1]], [prev[j], row[j + 1], prev[j + 1]]]:
+					var c: Vector3 = ((t[1] as Vector3) - (t[0] as Vector3)).cross((t[2] as Vector3) - (t[0] as Vector3))
+					if c.y > 0.0:   # (front faces wind clockwise)
+						t = [t[0], t[2], t[1]]
+						c = -c
+					for v3: Vector3 in t:
+						st.set_normal(-c.normalized())
+						st.set_uv(Vector2(v3.x, v3.z))
+						st.add_vertex(v3)
+				n += 1
+		prev = row
+	return n
+
+
 ## a point's courses: [foot (m from the street's line), base, top] for each, lower first (one where the wall is not stepped)
 ## the top coping's back from the bench's line s m along it (lerped between its points)
 static func _cop_at(P: Array, SA: Array, s: float, hw0: float, ap0: float, bat: float, wt: float) -> float:
@@ -416,6 +461,9 @@ func build_walls(parent: Node3D) -> void:
 	st_cap.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var st_pier := SurfaceTool.new()
 	st_pier.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var st_walk := SurfaceTool.new()
+	st_walk.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var walk_quads := 0
 	var body := StaticBody3D.new()
 	body.name = "BenchWallsBody"
 	var n_seg := 0
@@ -643,11 +691,13 @@ func build_walls(parent: Node3D) -> void:
 					route.append(at.call(u_back, _cop_at(P, SA, s0 + u_back * dirf, hw0, ap0, bat, wt) + TOP_WALK * 0.5, top_y))
 					u_back -= 3.0
 				route.append(at.call(0.0, _cop_at(P, SA, s0, hw0, ap0, bat, wt) + TOP_WALK * 0.5, top_y))
+				walk_quads += _top_walk(st_walk, P, SA, best, hw0, ap0, bat, wt, ground)
 			flight_routes.append({"route": route, "foot": foot_i, "way": fp["way"], "bench": str(B.get("row", ""))})
 	if n_seg == 0:
 		body.free()
 		return
-	for m_v: Variant in [[st, "terrace_stone", "BenchWalls"], [st_cap, "flagstone", "BenchWallCopings"], [st_pier, "rubble_limewash", "BenchWallPiers"]]:
+	for m_v: Variant in [[st, "terrace_stone", "BenchWalls"], [st_cap, "flagstone", "BenchWallCopings"], [st_pier, "rubble_limewash", "BenchWallPiers"],
+			[st_walk, "flagstone", "BenchTopWalks"]]:
 		var m: Array = m_v
 		var mi := MeshInstance3D.new()
 		mi.name = str(m[2])
@@ -665,6 +715,7 @@ func build_walls(parent: Node3D) -> void:
 	stats["bench_flights"] = flights
 	stats["bench_flight_pieces"] = ramp_pieces
 	stats["bench_landings"] = landings
+	stats["bench_walk_quads"] = walk_quads
 
 
 ## a counterfort against a course's face at p (the bench's line), its foot `foot` m back along -nd: BUTTRESS_W along the wall,

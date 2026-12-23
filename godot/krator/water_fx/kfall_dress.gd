@@ -21,8 +21,11 @@ const PRESETS := {"mountain_torrent": ROOT + "presets/mountain_torrent.tres", "t
 	"mystic_lagoon": ROOT + "presets/mystic_lagoon.tres"}
 
 ## the pack's own limits (its height and crest_reach ranges): a fall past either is TALL, and is dressed over the lowest
-## stretch of its curtain that is within both, so the boil, foam and mist stand where the water lands. (Hung from the lip,
-## Theodiga's 271 m cascade, landing 79 m out, had its foam inside the dam: 2026-12-23)
+## stretch of its curtain that is within both, so the boil, foam and mist stand where the water lands, and the whole pack is
+## scaled up to the fall first, MAX_SCALE at most (its layers are all in its own space: a 1 m boil and 6 m mist cards were
+## lost at a 190 m fall's foot), its particles slowed by the root of that. (Hung from the lip, Theodiga's 271 m cascade,
+## landing 79 m out, had its foam inside the dam: 2026-12-23)
+const MAX_SCALE := 5.0
 const MAX_HEIGHT := 60.0
 const MAX_REACH := 16.0
 const MAX_WIDTH := 40.0
@@ -31,6 +34,7 @@ static var _present := -1
 
 var dress: Node3D = null     # the pack's StylizedWaterfall
 var cull := 160.0
+var slow := 1.0              # the particles' speed (a scaled-up fall's)
 var _t := 0.0
 
 
@@ -44,7 +48,8 @@ static func present() -> bool:
 
 ## the pack's numbers for a fall: its lip (world, x y z), width, height over the pool, crest reach (how far out the foot
 ## lands), and its frame (basis: +z the way the water goes, +x along the lip). k: a fall's KWater. A tall fall (MAX_HEIGHT,
-## MAX_REACH) gives "tall" true and the curtain's point at the top of its dressed stretch as the lip
+## MAX_REACH) gives "tall" true, "scale" (1 on the rest: width, height and reach are before it) and the curtain's point at
+## the top of its dressed stretch as the lip
 static func fit(k: KWater) -> Dictionary:
 	var a := k.curtain_at(0.5, 0.0)
 	var b := k.curtain_at(0.5, 1.0)
@@ -59,7 +64,9 @@ static func fit(k: KWater) -> Dictionary:
 	var reach := Vector2(foot.x - lip.x, foot.z - lip.z).dot(Vector2(fwd.x, fwd.z))
 	var width := maxf(0.6, k.lip_w)
 	var tall := lip.y - float(P[1]) > MAX_HEIGHT or reach > MAX_REACH
+	var sc := 1.0
 	if tall:
+		sc = clampf(maxf((lip.y - float(P[1])) / MAX_HEIGHT, reach / MAX_REACH), 1.0, MAX_SCALE)
 		# down the curtain (it only falls, and only goes out) to the first point within both limits of the foot
 		var f0 := 0.0
 		var f1 := 1.0
@@ -67,16 +74,16 @@ static func fit(k: KWater) -> Dictionary:
 			var fm := (f0 + f1) * 0.5
 			var c := k.curtain_at(0.5, fm)
 			var out := Vector2(foot.x - c[0], foot.z - c[2]).dot(Vector2(fwd.x, fwd.z))
-			if c[1] - float(P[1]) > MAX_HEIGHT or out > MAX_REACH:
+			if c[1] - float(P[1]) > MAX_HEIGHT * sc or out > MAX_REACH * sc:
 				f0 = fm
 			else:
 				f1 = fm
 		var t := k.curtain_at(0.5, f1)
 		lip = Vector3(t[0], t[1], t[2])
 		reach = Vector2(foot.x - lip.x, foot.z - lip.z).dot(Vector2(fwd.x, fwd.z))
-		width = minf(width + k.spread * 2.0, MAX_WIDTH)
-	return {"lip": lip, "pool_y": float(P[1]), "width": width, "height": maxf(1.0, lip.y - float(P[1])), "tall": tall,
-		"reach": clampf(reach, 0.4, 16.0), "basis": Basis(x, Vector3.UP, fwd), "plunge_r": float(P[3])}
+		width = minf((width + k.spread * 2.0) / sc, MAX_WIDTH)
+	return {"lip": lip, "pool_y": float(P[1]), "width": width, "height": maxf(1.0, (lip.y - float(P[1])) / sc), "tall": tall, "scale": sc,
+		"reach": clampf(reach / sc, 0.4, MAX_REACH), "basis": Basis(x, Vector3.UP, fwd), "plunge_r": float(P[3])}
 
 
 ## the dressing on fall k under parent, or null. opts: preset (PRESETS' key, default "mountain_torrent"), cull (m)
@@ -99,15 +106,18 @@ static func on(parent: Node, k: KWater, opts := {}) -> KFallDress:
 	w.set("crest_reach", float(f["reach"]))
 	w.set("crest_back", clampf(float(f["width"]) * 0.3, 0.2, 3.4))
 	w.set("enable_outer_veil", bool(opts.get("veil", not bool(f["tall"]))))
+	if bool(f["tall"]):   # (its plumes fall on the pack's own curve, off a tall fall's face)
+		w.set("enable_falling_plumes", false)
 	w.set("enable_rainbow", bool(opts.get("rainbow", true)))
 	# the boil, apron and ripples to the plunge disc Krator draws
-	w.set("boil_radius", clampf(float(f["plunge_r"]) * 0.6, 0.5, 8.0))
+	w.set("boil_radius", clampf(float(f["plunge_r"]) / float(f["scale"]) * 0.6, 0.5, 8.0))
 	# (the apron's foam to the disc's edge: at 1.6x the disc it ran onto dry ground, shot 2026-12-21)
-	w.set("ripple_radius", clampf(float(f["plunge_r"]) * float(opts.get("apron", 0.9)), 1.2, 24.0))
+	w.set("ripple_radius", clampf(float(f["plunge_r"]) / float(f["scale"]) * float(opts.get("apron", 0.9)), 1.2, 24.0))
 	d.dress = w
+	d.slow = 1.0 / sqrt(float(f["scale"]))
 	d.add_child(w)
 	var lip: Vector3 = f["lip"]
-	d.transform = Transform3D(f["basis"], Vector3(lip.x, float(f["pool_y"]), lip.z) - o)
+	d.transform = Transform3D((f["basis"] as Basis).scaled(Vector3.ONE * float(f["scale"])), Vector3(lip.x, float(f["pool_y"]), lip.z) - o)
 	d.set_meta("krator", {"id": k.id, "kind": "fall_dress", "fit": f})
 	parent.add_child(d)
 	d._hide_core()
@@ -146,6 +156,10 @@ func _hide_core() -> void:
 				core = c
 	if core != null:
 		core.visible = false
+	if slow < 1.0:
+		for c in dress.get_children(true):
+			if c is GPUParticles3D:
+				(c as GPUParticles3D).speed_scale = slow
 
 
 func _process(dt: float) -> void:

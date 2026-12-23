@@ -101,9 +101,10 @@ func _run() -> void:
 		var tb: Basis = tf["basis"]
 		var fp := tk.curtain_at(0.5, 1.0)
 		var foot2 := Vector2(fp[0], fp[2])
-		var land := Vector2(tl.x, tl.z) + Vector2(tb.z.x, tb.z.z) * float(tf["reach"])
+		var land := Vector2(tl.x, tl.z) + Vector2(tb.z.x, tb.z.z) * float(tf["reach"]) * float(tf["scale"])
 		ok("tall fit: within the pack's height and reach", bool(tf["tall"]) and float(tf["height"]) <= KFallDress.MAX_HEIGHT + 0.01 and float(tf["height"]) > 20.0
-			and float(tf["reach"]) <= KFallDress.MAX_REACH, "height %.1f, reach %.1f" % [float(tf["height"]), float(tf["reach"])])
+			and float(tf["reach"]) <= KFallDress.MAX_REACH, "height %.1f, reach %.1f, scale %.2f" % [float(tf["height"]), float(tf["reach"]), float(tf["scale"])])
+		ok("tall fit: scaled up to the fall, a low one left as it is", float(tf["scale"]) > 3.0 and float(tf["scale"]) <= KFallDress.MAX_SCALE and (k == null or float(KFallDress.fit(k)["scale"]) == 1.0))
 		ok("tall fit: the dressing lands where the water does", land.distance_to(foot2) < 0.5, "%.2f m" % land.distance_to(foot2))
 		var t0 := tk.curtain_at(0.5, 0.0)
 		var old := Vector2(t0[0], t0[2]) + Vector2(tb.z.x, tb.z.z) * KFallDress.MAX_REACH

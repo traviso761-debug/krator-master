@@ -87,9 +87,18 @@ func _initialize() -> void:
 	# (es_town draws a way cut at its junctions in several strips, one patch filling each junction: street_ways counts the
 	# ways drawn, street_strips the strips)
 	# (a stair lane is drawn in pieces, cut at each bench's wall where the flights climb it: stair_pieces)
-	var n_drawn := T.stair_pieces(T.laid["ways"] as Array).size()
-	ok("every building has a volumetric collider; the streets are drawn", int(S.get("colliders", 0)) >= lots.size() and int(S["street_ways"]) == n_drawn,
-		"%d colliders, %d ways drawn of %d" % [S.get("colliders", 0), S["street_ways"], n_drawn])
+	# (a piece under 6 m whose two ends meet one street is a stub in that junction, under its patch: krator/kways.gd graph)
+	var drawn_p := T.stair_pieces(T.laid["ways"] as Array)
+	var n_drawn := drawn_p.size()
+	var n_long := 0
+	for dp_v: Variant in drawn_p:
+		var dl := 0.0
+		var dq: Array = (dp_v as Dictionary)["pts"]
+		for di in range(1, dq.size()):
+			dl += Vector2(float(dq[di][0]), float(dq[di][-1])).distance_to(Vector2(float(dq[di - 1][0]), float(dq[di - 1][-1])))
+		n_long += int(dl >= 6.0)
+	ok("every building has a volumetric collider; the streets are drawn", int(S.get("colliders", 0)) >= lots.size() and n_long > 40 and int(S["street_ways"]) >= n_long,
+		"%d colliders, %d ways drawn of %d, %d of them 6 m or more" % [S.get("colliders", 0), S["street_ways"], n_drawn, n_long])
 	ok("  the stair lanes' strips stop at each wall (none runs up a face)", n_drawn >= (T.laid["ways"] as Array).size() + 40,
 		"%d pieces from %d ways" % [n_drawn, (T.laid["ways"] as Array).size()])
 	ok("  negative: the strips are the pieces between junctions, more than the ways (%d strips of %d ways, %d junction patches)" % [S["street_strips"], S["street_ways"], int(S.get("junction_patches", 0))],
@@ -144,6 +153,42 @@ func _initialize() -> void:
 			tilt_raw += int(bad_raw)
 	ok("every terrace street is level across on the town's ground", nq > 100 and tilt == 0, "%d of %d points tilted" % [tilt, nq])
 	ok("  negative: on the uncut ground most of them tilt", tilt_raw * 2 > nq, "%d of %d" % [tilt_raw, nq])
+	# the terrace streets paved end to end (2026-12-23: every stair lane's crossing had left a gap): a point each 1 m along each,
+	# off its ends, under a triangle of the Streets mesh; the negative: 5 m off the line few are
+	var smi := root.find_child("Streets", true, false) as MeshInstance3D
+	var tris := smi.mesh.get_faces() if smi != null else PackedVector3Array()
+	var tg_ := {}
+	for ti in range(0, tris.size(), 3):
+		var ta := Vector2(tris[ti].x, tris[ti].z)
+		var bb2 := Rect2(ta, Vector2.ZERO).expand(Vector2(tris[ti + 1].x, tris[ti + 1].z)).expand(Vector2(tris[ti + 2].x, tris[ti + 2].z))
+		for cx in range(floori(bb2.position.x / 4.0), floori(bb2.end.x / 4.0) + 1):
+			for cz in range(floori(bb2.position.y / 4.0), floori(bb2.end.y / 4.0) + 1):
+				if not tg_.has(Vector2i(cx, cz)):
+					tg_[Vector2i(cx, cz)] = []
+				(tg_[Vector2i(cx, cz)] as Array).append(ti)
+	var paved := func(v: Vector2) -> bool:
+		for ti_v: Variant in (tg_.get(Vector2i(floori(v.x / 4.0), floori(v.y / 4.0)), []) as Array):
+			var k3 := int(ti_v)
+			if Geometry2D.point_is_inside_triangle(v, Vector2(tris[k3].x, tris[k3].z), Vector2(tris[k3 + 1].x, tris[k3 + 1].z), Vector2(tris[k3 + 2].x, tris[k3 + 2].z)):
+				return true
+		return false
+	var pv := [0, 0, 0]
+	for w_v: Variant in (T.laid["ways"] as Array):
+		if not str((w_v as Dictionary).get("name", "")).begins_with("terrace street"):
+			continue
+		var wp: Array = (w_v as Dictionary)["pts"]
+		for pi2 in range(1, wp.size() - 2):
+			var wa := Vector2(float(wp[pi2][0]), float(wp[pi2][-1]))
+			var wb := Vector2(float(wp[pi2 + 1][0]), float(wp[pi2 + 1][-1]))
+			var side5 := (wb - wa).normalized().orthogonal() * 5.0
+			for si in range(4):
+				var wm := wa.lerp(wb, si / 4.0) + Vector2(0.013, 0.007)
+				pv[0] += 1
+				pv[1] += int(paved.call(wm))
+				pv[2] += int(paved.call(wm + side5))
+	ok("the terrace streets are paved end to end, the stair lanes' crossings too", pv[0] > 3000 and pv[1] == pv[0], "%d of %d points" % [pv[1], pv[0]])
+	ok("  negative: 5 m off the line most are not", pv[2] * 4 < pv[0], "%d of %d" % [pv[2], pv[0]])
+	ok("the walks along the walls' tops are paved", int(S.get("bench_walk_quads", 0)) > 5000 and root.find_child("BenchTopWalks", true, false) != null, "%d quads" % int(S.get("bench_walk_quads", 0)))
 	var bw: Node = root.find_child("BenchWalls", true, false)
 	var bb: Node = root.find_child("BenchWallsBody", true, false)
 	ok("the benches' retaining walls and flights are drawn, each with a body", bw != null and int(S.get("bench_walls", 0)) > 200 and int(S.get("bench_flights", 0)) > 5
