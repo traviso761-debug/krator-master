@@ -390,6 +390,50 @@ func _audit() -> void:
 		ok("no lake stands over its shore (%d of %d rows)" % [lk_hang, lk_rows], lk_rows > 50 and lk_hang <= int(0.03 * lk_rows), str(lk_hang))
 		# the negative: the bake holds lakes over their outlets, which the scene lowered (level0 kept)
 		ok("negative: lakes over their outlets were lowered to them (%d rows)" % lk_low, lk_low >= 5)
+		# each lake sheet is one lake (the grey diamond's cause: se.lake.-11.-8.0 drew the rows of a whole column of tiles as one
+		# 15 x 74 km sheet at its level, 1 km over Terraces): every sheet's rows share one level and span at most 4 km, and no
+		# drawn water node is wider than 9 km. The negative: the shared three-part key mixes levels over tens of km
+		var sh_rows: Dictionary = region.get("_sheet_rows")
+		var sh_bad: Array = []
+		for k_sh: String in sh_rows.keys():
+			var lv_set := {}
+			var bb_sh := Rect2()
+			var f_sh := true
+			for R_sh: Dictionary in sh_rows[k_sh]:
+				lv_set["%.2f" % float(R_sh["level"])] = true
+				var b_sh: Array = R_sh["box"]
+				var r_sh := Rect2(float(b_sh[0]), float(b_sh[1]), float(b_sh[2]) - float(b_sh[0]), float(b_sh[3]) - float(b_sh[1]))
+				bb_sh = r_sh if f_sh else bb_sh.merge(r_sh)
+				f_sh = false
+			if lv_set.size() > 1 or maxf(bb_sh.size.x, bb_sh.size.y) > 4000.0:
+				sh_bad.append(k_sh)
+		var wide_w: Array = []
+		var st_w: Array = [scene.get("water_root")]
+		while not st_w.is_empty():
+			var nw: Node = st_w.pop_back()
+			st_w.append_array(nw.get_children())
+			var mw := nw as MeshInstance3D
+			if mw != null and mw.mesh != null:
+				var aw: AABB = mw.global_transform * mw.get_aabb()
+				if maxf(aw.size.x, aw.size.z) > 9000.0:
+					wide_w.append("%s %.0fx%.0f" % [str(mw.name), aw.size.x, aw.size.z])
+		var fam3 := {}
+		for L3_v: Variant in region.get("region_lakes"):
+			var p3 := str((L3_v as Dictionary)["id"]).split(".")
+			if p3.size() >= 5 and bool((L3_v as Dictionary).get("model_lake", false)):
+				var k3 := "%s.%s.%s" % [p3[0], p3[1], p3[2]]
+				if not fam3.has(k3):
+					fam3[k3] = {}
+				(fam3[k3] as Dictionary)["%.2f" % float((L3_v as Dictionary)["level"])] = true
+		var fam3_mixed := 0
+		for k3b: String in fam3.keys():
+			if (fam3[k3b] as Dictionary).size() > 1:
+				fam3_mixed += 1
+		print("  lake sheets: %d, %d mixed or too wide %s; drawn water wider than 9 km: %s; three-part families of mixed levels: %d" % [
+			sh_rows.size(), sh_bad.size(), str(sh_bad.slice(0, 4)), str(wide_w), fam3_mixed])
+		ok("each lake sheet is one lake: one level, at most 4 km, and no water drawn 9 km wide (%d sheets)" % sh_rows.size(),
+			sh_rows.size() > 0 and sh_bad.is_empty() and wide_w.is_empty(), str(sh_bad.slice(0, 4)) + str(wide_w))
+		ok("negative: the shared three-part key mixes lake levels (%d families)" % fam3_mixed, fam3_mixed >= 1)
 		var rs_n := int(((sites.call("report") as Dictionary)["placed"] as Dictionary).get("reseated", 0))
 		ok("the pieces at the pages' heights are re-seated on the drawn ground (%d moved), and 90%% now stand on it" % rs_n, rs_n > 0 and frac >= 0.9, "%.3f" % frac)
 

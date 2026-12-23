@@ -767,6 +767,12 @@ vec2 forest_tilt = vec2(0.0);
 				float fm = smoothstep(1.0 - dens - 0.17, 1.0 - dens + 0.13, gv);
 				fm *= below * (1.0 - rocky) * (1.0 - steep * 0.55) * (1.0 - smoothstep(0.25, 0.6, clamp(v_c.r, 0.0, 1.0)));
 				fm *= smoothstep(forest_fade.x, forest_fade.y, eye_d0) * forest_far;
+				if (sbv_on > 0.5) {
+					// (the SE basins only, 2026-12-23: the far woods drew a canopy of crowns over the arid Siphon basin, "nubby") woods need
+					// water: Koppen's dry line is P = 20 T + 140 mm; none under 1.3 times it, full woods past twice it (boreal craters keep theirs)
+					float dry_p = 20.0 * max(temp, 0.0) + 140.0;
+					fm *= smoothstep(1.3 * dry_p, 2.0 * dry_p, rain);
+				}
 				forest_dbg = vec3(fm, below, smoothstep(forest_fade.x, forest_fade.y, eye_d0) * (1.0 - rocky));
 				if (fm > 0.001) {
 					// the crowns: a 9 m and a 3 m field, lit tops and dark gaps, faded to their mean where a pixel spans a crown

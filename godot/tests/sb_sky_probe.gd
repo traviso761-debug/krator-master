@@ -37,7 +37,9 @@ func _process(_dt: float) -> bool:
 		if vi == null or not vi.is_visible_in_tree():
 			continue
 		var ab: AABB = vi.global_transform * vi.get_aabb()
-		if ab.size.x < 60.0 and ab.size.z < 60.0:
+		if "Cloud" in str(vi.name) or "Cloud" in str(vi.get_parent().name):
+			print("SKYCLOUD %s vis %s aabb %s" % [str(scene.get_path_to(vi)), str(vi.is_visible_in_tree()), str(ab)])
+		if ab.size.x < 20.0 and ab.size.z < 20.0:
 			continue
 		var cen := ab.get_center()
 		var sc: Vector3 = region.call("local_to_scene", Vector3(cen.x, 0.0, cen.z))

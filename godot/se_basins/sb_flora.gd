@@ -47,12 +47,10 @@ const TABLE := {
 		["cable_anchor_rosette", "tb", 2.0, [600.0, 4600.0], false],
 		["cable_epiphyte_cluster", "tb", 1.2, [600.0, 4200.0], false],
 		["slot_shade_drape", "tb", 1.0, [200.0, 3600.0], false],
-		["woolly_siphon", "tb", 0.8, [200.0, 2800.0], false],
 		["frost_wax_wirebush", "tb", 1.2, [3200.0, 5400.0], false],
 		["yuni_homestead_tree", "tb", 0.25, [1200.0, 2600.0], true],
 	],
-	"siphon-pits": [
-		["woolly_siphon", "tb", 2.4, [-400.0, 3600.0], false],
+	"siphon-pits": [                    # (the woolly siphon only in the pits, PIT_UNDER: the owner, 2026-12-23)
 		["fumarole_broodcone", "tb", 1.0, [-400.0, 4200.0], false],
 		["wax_cistern_bellows", "tb", 1.4, [400.0, 4600.0], false],
 		["brine_stromatolite", "tb", 0.8, [-800.0, 1600.0], false],

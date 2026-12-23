@@ -19,6 +19,50 @@ func _init() -> void:
 			idx_dir = a.split("=", true, 1)[1].trim_suffix("/") + "/"
 
 
+## THE LAKES' SHEETS (2026-12-23: the grey diamond in the sky over Terraces). The shared index keys a lake by its id's first
+## three parts ("xd.lake.<k>", its rows "xd.lake.<k>.<row>"); this bake names rows "se.lake.<tile i>.<tile j>.<n>"
+## (bake_se_drawn.py), so that key lumped a whole column of tiles, every lake in it at whatever level, into one sheet drawn
+## at its first row's level: se.lake.-11.-8.0 drew a 15 x 74 km sheet 1 km over Terraces. Here a lake is the tile's rows
+## that share a level; a group wider than SB_SHEET_SPAN is drawn row by row (two lakes at one level far apart in a tile).
+## _lake_family is keyed the same, so the shared three-part judgement (_basinless) passes these rows by; the SE's own pass
+## (se_basins_open.gd _dry_dug_lakes) judges them
+const SB_SHEET_SPAN := 4000.0
+
+
+func _sheet_index() -> void:
+	if not _sheet_rows.is_empty() or OS.get_cmdline_user_args().has("--lake-rows"):
+		return
+	var groups := {}
+	for L_v: Variant in region_lakes:
+		var L: Dictionary = L_v
+		if not bool(L.get("model_lake", false)):
+			continue
+		var id := str(L["id"])
+		var cut := id.rfind(".")
+		if cut <= 0:
+			continue
+		var key := "%s@%.2f" % [id.substr(0, cut), float(L["level"])]
+		if not groups.has(key):
+			groups[key] = []
+		(groups[key] as Array).append(L)
+	_lake_family = groups
+	for key: String in groups.keys():
+		var area := 0.0
+		var bb := Rect2()
+		var first := true
+		for L2: Dictionary in groups[key]:
+			var b: Array = L2["box"]
+			area += (float(b[2]) - float(b[0])) * (float(b[3]) - float(b[1]))
+			var r := Rect2(float(b[0]), float(b[1]), float(b[2]) - float(b[0]), float(b[3]) - float(b[1]))
+			bb = r if first else bb.merge(r)
+			first = false
+		if area > SHEET_MAX_M2 or maxf(bb.size.x, bb.size.y) > SB_SHEET_SPAN:
+			continue
+		_sheet_rows[key] = groups[key]
+		for L3: Dictionary in groups[key]:
+			_sheet_of[str(L3["id"])] = key
+
+
 ## the SE block of the bake's index (stations, regions, the lapse): {} before load_data
 func se() -> Dictionary:
 	return idx.get("se", {}) if idx is Dictionary else {}
