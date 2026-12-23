@@ -59,6 +59,7 @@ func _init(strength := 15.0) -> void:
 		var g: Array = GOODS[id]
 		var m: Dictionary = Catalog.CANONICAL_TRADE_GOOD_MAP[id]
 		KItems.register(id, {"n": g[0], "kg": m.get("unit_kg", g[3] if g.size() > 3 else 1.0), "mat": g[1], "cat": "goods", "stack": g[2], "goods": true, "glb": "res://data/props/trade/%s.glb" % m.prop})
+	KItems.register("key:kyrene-memory", {"n": "Key from lamp control", "kg": 0.035, "mat": "iron", "cat": "tool", "stack": 1})
 
 
 static func holds(q: Array) -> bool:

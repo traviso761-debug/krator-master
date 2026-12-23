@@ -1,5 +1,5 @@
 extends CharacterBody3D
-## A person on foot in Darling or anywhere in the debris (kf_sites.gd, key F or --kf-walk): W A S D, Shift to run, Space to jump, E to search the wreckage, I for what is carried, the mouse to look, Esc to let it go.
+## A person on foot in Darling or anywhere in the debris (kf_sites.gd, key F or --kf-walk): W A S D, Shift to run, Space to jump, E to search the wreckage, I for what is carried, the mouse to look, Esc to let it go, F5 to save.
 ## The shared walker (krator/world_walk.gd) needs a streamed region under it; this scene is one place with no stream. The step-up is that file's.
 
 const STEP := 0.6
@@ -12,6 +12,7 @@ var scavenge: CanvasLayer                   # what E does with the wreckage in r
 var yaw := 0.0
 var pitch := 0.0
 var go := PackedVector2Array()              # a test's route (world x, z): walked a point at a time instead of the keys
+var stood := Vector3.ZERO                   # where the feet last had a floor under them
 var stuck := 0                              # physics frames the route has made no way
 var _t := 0.0
 
@@ -34,12 +35,14 @@ func start(host: Node3D, at: Vector2, look: Vector2) -> void:
 		scavenge = Scavenge.new()
 		scavenge.h = h
 		scavenge.foot = self
+		h.save.restore(scavenge.salvage)
 		add_child(scavenge)
 	scavenge.visible = true
 	scavenge.hud.visible = true
 	position = Vector3(at.x, h.height(at.x, at.y) + 0.1, at.y)
 	yaw = atan2(-look.x, -look.y)
 	velocity = Vector3.ZERO
+	stood = position
 
 
 func _unhandled_input(e: InputEvent) -> void:
@@ -86,9 +89,12 @@ func _physics_process(dt: float) -> void:
 	if position.y < low - 1.0:                                                  # through the ground: put back on it
 		position.y = low + 0.1
 		velocity.y = 0.0
+	if is_on_floor():
+		stood = position
 	if not go.is_empty():
 		stuck = stuck + 1 if Vector2(position.x - was.x, position.z - was.z).length() < pace * dt * 0.2 else 0
 	scavenge.step(dt)
+	h.save.step(dt)
 	h._cam.transform = Transform3D(Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, pitch), position + Vector3(0, EYE, 0))
 
 

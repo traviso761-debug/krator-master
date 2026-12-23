@@ -289,7 +289,9 @@ func _door() -> void:
 	it.reach = 3.4
 	it.lock = lock
 	it.position = at(1599.6, 0.0, 1.2)
-	it.interacted.connect(func(_c: Dictionary) -> void: open())
+	it.interacted.connect(func(_c: Dictionary) -> void:
+		open()
+		h.save.keep())
 	h._piece.add_child(it)
 
 

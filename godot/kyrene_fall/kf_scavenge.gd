@@ -143,7 +143,9 @@ func step(dt: float) -> void:
 			var q: Array = at.q
 			var k: String = at.k
 			at = {}
-			if Salvage.empty(salvage.search(k, q)):
+			var none: bool = Salvage.empty(salvage.search(k, q))
+			h.save.keep()
+			if none:
 				hud.show_toast("Nothing", "Nothing here worth carrying.", 2.5)
 			else:
 				open(k)
@@ -215,6 +217,8 @@ func _place() -> void:
 
 
 func close() -> void:
+	if there.visible or mine.visible:                                           # things may have changed hands
+		h.save.keep()
 	there.visible = false
 	mine.visible = false
 	if _held:
@@ -234,6 +238,11 @@ func _input(e: InputEvent) -> void:
 			close()
 		else:
 			_show()
+	elif e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_F5:
+		if h.save.save():
+			hud.show_toast("Saved", "Kept: what you carry, what you searched, where you stand.", 2.5)
+		else:
+			hud.show_toast("Not saved", h.save.why if h.save.why != "" else "The file could not be written.", 5.0)
 	elif e.is_action_pressed("k_cancel") and mine.visible:
 		close()
 	else:

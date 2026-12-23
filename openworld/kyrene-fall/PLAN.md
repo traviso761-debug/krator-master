@@ -96,7 +96,11 @@ E searches the piece one faces, I shows what is carried. What a piece holds foll
 circuits and relics; a beam: scrap) and is rolled from its place, so it is the same on every visit and never refills. A piece over 10 m has two to eight sides, each
 searched from where one stands. Within 16 km of a town (the trail's own `picked` places) sides are stripped already, three in four at the gate. The goods are
 the trade goods' ids and unit masses; E takes what can be carried at a full pace, a double click takes the rest and slows the walker. Not yet: a buyer
-in Darling (the economy is on another branch), a save file (`to_dict` and `from_dict` are there for the game's), salvage inside the other great wrecks (the main one has it: section 4d).
+in Darling (the economy is on another branch), salvage inside the other great wrecks (the main one has it: section 4d).
+
+**It is kept between sessions** (2026-12-23; `kf_save.gd`, `godot/tests/kyrene_save_test.gd`): what is carried, each side searched and what was left there, the
+doors opened, where one stands and Darling's hour. Opened by itself, the scene writes its own file (`user://kyrene_fall.json`) as things happen; opened as a
+game's place it writes the game's record (`godot/krator/kgame.gd`), on F5 only. `--kf-new` begins again and keeps the old file as `.old`.
 
 **Why the wreck can stay lonely:** its shelf is hot desert (173 mm, all of it evaporating), the nearest fresh water is the snowmelt wash 9 km off,
 seasonal, and no village is within 390 km. People could live there on the hull's rain (`tools/water.py`: 2% of the roof waters 4,200), so
@@ -125,7 +129,7 @@ down half way; the way round is the pump hall, whose floor has dropped out over 
   memory's racks; the column itself always has some. **The key** is in the safe in lamp control.
 - **Checked** by `godot/tests/kyrene_core_test.gd`: every fitting on its floor, clear of doors, walls and each other; the fall in the passage passed only by the pump
   hall; the door shut without the key; the memory reached and searched.
-- *Proposed, for the owner:* that anything aboard still has power after a thousand years, and what the memory remembers.
+- **The memory still has power** (the owner, 2026-12-23): the one living thing in a dead ship. *Open:* what it remembers.
 
 ## 5. How it would be built (Godot only)
 

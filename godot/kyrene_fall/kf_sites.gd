@@ -3,6 +3,7 @@ extends Node3D
 ## (ground.bin, scale model 5.1), Darling, and stops along the trail (kf_trail.gd), rusted through, with wreckage strewn round it. Metres; +x east, +z south; the origin is the piece's px.
 ##   godot --path godot res://kyrene_fall/kf_sites.tscn -- --kf-site=kf-wreck [--kf-out=<folder>] [--kf-only=<parts of shot names, commas between>]
 ## With --kf-out it takes the site's shots and quits (site "all" does every one). Without it, keys 1-9 pick a shot, [ and ] step through them all, and F (or --kf-walk) goes on foot.
+## It opens where one left off on foot (kf_save.gd); --kf-new begins again, and puts the old save by.
 
 const KRand := preload("res://tests/rand/krand.gd")
 const KFShell := preload("res://kyrene_fall/kf_shell.gd")
@@ -11,6 +12,7 @@ const Trail := preload("res://kyrene_fall/kf_trail.gd")
 const Darling := preload("res://kyrene_fall/kf_darling.gd")
 const Inside := preload("res://kyrene_fall/kf_inside.gd")
 const Core := preload("res://kyrene_fall/kf_core.gd")
+const Save := preload("res://kyrene_fall/kf_save.gd")
 const STEEL := preload("res://kyrene_fall/kf_steel.gdshader")
 const EARTH := preload("res://kyrene_fall/kf_ground.gdshader")
 const TRACK := Vector2(0.5980, -0.8015)     # the way everything slid: 37 degrees east of north
@@ -79,6 +81,7 @@ var _base := 0.0
 var _darling: RefCounted                     # Darling, when it is drawn (kf_darling.gd)
 var _foot: CharacterBody3D                  # and whoever walks it (kf_walk.gd)
 var clock: KGameClock                       # in Darling, whose people keep hours
+var save := Save.new(self)                   # what lasts from one session to the next
 var _sky := ShaderMaterial.new()
 var _env := Environment.new()
 var _dents := {}                            # 1 km cell -> [Vector4(x, z, radius, depth)]: the bigger wreckage's hollows
@@ -152,21 +155,31 @@ void sky() {
 	var out := ""
 	var only := ""
 	var shot_hour := 16.5
+	var asked := false
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--kf-out="):
 			out = a.get_slice("=", 1)
 		elif a.begins_with("--kf-site="):
 			site = a.get_slice("=", 1)
+			asked = true
 		elif a.begins_with("--kf-only="):
 			only = a.get_slice("=", 1)
 		elif a.begins_with("--kf-hour="):                                       # the hour of day Darling is shot at, 0 to 24
 			shot_hour = float(a.get_slice("=", 1))
 	if out == "":
+		if OS.get_cmdline_user_args().has("--kf-new"):
+			Save.put_by()
+		save.open()
+		if not asked and _all.has(save.site()):
+			site = save.site()
 		show_site(site)
+		save.doors()
 		if _darling != null:
 			clock = KGameClock.attach(self)
 		_shot(1)
-		if OS.get_cmdline_user_args().has("--kf-walk"):
+		if save.site() == site:
+			await resume()
+		elif OS.get_cmdline_user_args().has("--kf-walk"):
 			walk_here()
 		return
 	for id in (IDS if site == "all" else site.split(",")):
@@ -295,7 +308,25 @@ func walk(s: float, c: float, s1: float, c1: float) -> void:
 	_foot.set_physics_process(true)
 
 
+## on foot again where one was
+func resume() -> void:
+	var r: Dictionary = save.rec
+	var p := Vector3(r.pos[0], r.pos[1], r.pos[2])
+	if _darling != null and r.get("hour") != null:
+		_darling.people.hour = r.hour
+	var o := Vector2(p.x, p.z)
+	await walk(o.dot(_ax), o.dot(_side), o.dot(_ax) + 1.0, o.dot(_side))
+	if _darling != null:
+		_darling.collide.near(p)
+	field.stand(o, true)
+	_foot.position = p + Vector3(0, 0.05, 0)
+	_foot.stood = p
+	_foot.yaw = r.yaw
+	_foot.pitch = r.pitch
+
+
 func _exit_tree() -> void:
+	save.keep()
 	field.wait()
 
 
