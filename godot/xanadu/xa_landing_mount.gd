@@ -4,6 +4,7 @@ extends RefCounted
 ## Strictly respects >= 50 m clearance from Qiblai's outer wall (`qb_poly`): `cut_record` mask is explicitly `0.0`
 ## inside `dist_to_poly(lx, lz, qb_poly) < 52.0`, inside Lake Qiblai (`lx > 175.0`), and inside `xd.river.16`.
 
+const KWorkers := preload("res://krator/kworkers.gd")
 const XaLandingTown := preload("res://xanadu/xa_landing_town.gd")
 const RideCarsScript := preload("res://krator/ride_cars.gd")
 const XsLakeMount := preload("res://xsphere/xs_lake_mount.gd")
@@ -445,7 +446,7 @@ func update(cam_global: Vector3) -> void:
 		stats["dropped"] += 1
 		return
 	if _task >= 0:
-		if not WorkerThreadPool.is_task_completed(_task):
+		if not KWorkers.pump(_task):
 			return
 		WorkerThreadPool.wait_for_task_completion(_task)
 		_task = -1

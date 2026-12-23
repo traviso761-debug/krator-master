@@ -18,6 +18,7 @@ extends Node3D
 ## Mounted when the camera comes within the table's mount_r (the ground read over some frames, the build on a worker), dropped
 ## past drop_r. The town's people are the open world's sim layer's to bring (02-SETTLEMENTS.md).
 
+const KWorkers := preload("res://krator/kworkers.gd")
 const SbSeat := preload("res://strongbow/sb_seat.gd")
 const SbHuman := preload("res://strongbow/sb_human.gd")
 const SbRefit := preload("res://strongbow/sb_refit.gd")
@@ -521,7 +522,7 @@ func update(cam_global: Vector3) -> void:
 	if region == null:
 		return
 	if _task >= 0:
-		if not WorkerThreadPool.is_task_completed(_task):
+		if not KWorkers.pump(_task):
 			return
 		WorkerThreadPool.wait_for_task_completion(_task)
 		_task = -1

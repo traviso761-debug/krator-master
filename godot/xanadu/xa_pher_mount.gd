@@ -9,6 +9,7 @@ extends RefCounted
 ##   - Warms kit GLBs ahead (`WARM_K * mount_r`), builds `PherTown` on a `WorkerThreadPool` task within
 ##     `mount_r` (`6,000 m`), and drops cleanly past `drop_r` (`10,667 m`).
 
+const KWorkers := preload("res://krator/kworkers.gd")
 const XaPherTown := preload("res://xanadu/xa_pher_town.gd")
 const XaRooms := preload("res://xanadu/xa_rooms.gd")
 
@@ -293,7 +294,7 @@ func update(cam_global: Vector3) -> void:
 	if holder == null or not holder.is_inside_tree() or laid.is_empty():
 		return
 	if _task >= 0:
-		if not WorkerThreadPool.is_task_completed(_task):
+		if not KWorkers.pump(_task):
 			return
 		WorkerThreadPool.wait_for_task_completion(_task)
 		_task = -1

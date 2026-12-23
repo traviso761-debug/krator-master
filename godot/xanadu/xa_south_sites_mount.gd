@@ -13,6 +13,7 @@ extends RefCounted
 ## before terrain chunks build, keeps `XaFlora` / `MeadowSward` off all footprints & ways, and builds/drops
 ## each site on a serialized `WorkerThreadPool` task as the camera moves across the south basin & rim.
 
+const KWorkers := preload("res://krator/kworkers.gd")
 const XaSouthSitesTown := preload("res://xanadu/xa_south_sites_town.gd")
 const XsLakeTownBuild := preload("res://xsphere/xs_lake_town_build.gd")
 
@@ -322,7 +323,7 @@ func update(cam_global: Vector3) -> void:
 			S["town"] = null
 			stats["dropped"] += 1
 	if _task >= 0:
-		if not WorkerThreadPool.is_task_completed(_task):
+		if not KWorkers.pump(_task):
 			return
 		WorkerThreadPool.wait_for_task_completion(_task)
 		_task = -1

@@ -13,6 +13,7 @@ extends RefCounted
 ##   - mount_now(leg_id, near_global): synchronous mount for tests, shots, and perf stops.
 ##   - views(): underground & skylight view records (abs_y: true) for xanadu_open's view dropdown.
 
+const KWorkers := preload("res://krator/kworkers.gd")
 const KCavernScript := preload("res://krator/kcavern.gd")
 const KRayFireScript := preload("res://krator/fx/spatial_fire.gd")
 const KThirdParty := preload("res://krator/kthirdparty.gd")
@@ -254,7 +255,7 @@ func update(cam_global: Vector3) -> void:
 
 	# Finish active worker task if completed
 	if _task >= 0:
-		if not WorkerThreadPool.is_task_completed(_task):
+		if not KWorkers.pump(_task):
 			return
 		WorkerThreadPool.wait_for_task_completion(_task)
 		_task = -1

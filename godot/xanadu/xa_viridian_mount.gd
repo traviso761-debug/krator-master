@@ -7,6 +7,7 @@ extends RefCounted
 ##     xsphere/xs_lake_mount.gd cut_h), weighted in within CUT_NEAR of a pad, so the open world's ground and the estate's agree;
 ##   - the wild plants kept off its lots, pads, courts and ways (keep_plants: flora.trail_bins);
 ##   - built on a worker within mount_r of its centre, dropped past drop_r.
+const KWorkers := preload("res://krator/kworkers.gd")
 const XaEstate := preload("res://xanadu/xa_viridian_estate.gd")
 const XsLakeMount := preload("res://xsphere/xs_lake_mount.gd")
 
@@ -326,7 +327,7 @@ func update(cam_global: Vector3) -> void:
 	if holder == null:
 		return
 	if _task >= 0:
-		if not WorkerThreadPool.is_task_completed(_task):
+		if not KWorkers.pump(_task):
 			return
 		WorkerThreadPool.wait_for_task_completion(_task)
 		_task = -1

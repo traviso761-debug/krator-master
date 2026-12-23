@@ -13,6 +13,7 @@ extends RefCounted
 ##     (6 Sultan's Mint + wharf crane) and floating-origin-safe `LocalBoatFleet` (4 Lake Qiblai routes) on the main
 ##     thread in `_finish()`, and manages horizon LOD shell `gihon_lod.glb`.
 
+const KWorkers := preload("res://krator/kworkers.gd")
 const XaGihonTown := preload("res://xanadu/xa_gihon_town.gd")
 const RideCarsScript := preload("res://krator/ride_cars.gd")
 
@@ -414,7 +415,7 @@ func update(cam_global: Vector3) -> void:
 		stats["dropped"] += 1
 		return
 	if _task >= 0:
-		if not WorkerThreadPool.is_task_completed(_task):
+		if not KWorkers.pump(_task):
 			return
 		WorkerThreadPool.wait_for_task_completion(_task)
 		_task = -1

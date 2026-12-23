@@ -1036,7 +1036,7 @@ func update(cam: Vector3) -> void:
 		return
 	_stream_small(cam, 1)
 	if _task >= 0:
-		if not WorkerThreadPool.is_task_completed(_task):
+		if not KWorkers.pump(_task):
 			return
 		KWorkers.join(_task)
 		_task = -1

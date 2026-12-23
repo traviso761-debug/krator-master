@@ -47,6 +47,34 @@ static func join(id: int, label := "", max_ms := -1) -> bool:
 	return true
 
 
+## once a frame while a build runs on a worker: true when it is done (join it then). Until then the main thread answers the
+## worker's render server calls for PUMP_MS of the frame: each call that returns a value otherwise waits for the frame's end,
+## and a town makes over a thousand (Wadi Winda in a window at 60 frames a second, 2026-12-23: 20.6 s, 2.4 s with this, 1.5 s on
+## the main thread). The time is one allowance a frame for every caller together: any caller's sync answers every worker
+const PUMP_MS := 2.0
+static var _pump_frame := -1
+static var _pump_us := 0
+
+
+static func pump(id: int) -> bool:
+	if WorkerThreadPool.is_task_completed(id):
+		return true
+	if OS.get_thread_caller_id() != OS.get_main_thread_id():
+		return false
+	var f := Engine.get_process_frames()
+	if f != _pump_frame:
+		_pump_frame = f
+		_pump_us = 0
+	var t0 := Time.get_ticks_usec()
+	var left := int(PUMP_MS * 1000.0) - _pump_us
+	while Time.get_ticks_usec() - t0 < left:
+		RenderingServer.force_sync()
+		if WorkerThreadPool.is_task_completed(id):
+			break
+	_pump_us += Time.get_ticks_usec() - t0
+	return WorkerThreadPool.is_task_completed(id)
+
+
 ## file a task for drain(); returns the id. A task joined later must be joined with join(), not a plain wait
 static func track(id: int, label := "") -> int:
 	if id >= 0:

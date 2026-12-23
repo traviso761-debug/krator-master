@@ -5,6 +5,7 @@ extends RefCounted
 ## pattern is ehighlands_open.gd's (_update_towns, _build_town_job, _finish_town): one task at a time, the node built out of the
 ## tree. The town stands in the dam frame (the levels' holder: the dam's foot and turn, scale 1), on the bench where
 ## settlements/theodiga/world/lay_town.js laid it; its seat is the bake's ground (town-ground.bin), not a table height.
+const KWorkers := preload("res://krator/kworkers.gd")
 const XaTown := preload("res://xanadu/xa_theodiga_town.gd")
 const XaFields := preload("res://xanadu/xa_fields.gd")
 const XaBridges := preload("res://xanadu/xa_bridges.gd")
@@ -315,7 +316,7 @@ func update(cam_global: Vector3) -> void:
 	if holder == null:
 		return
 	if _task >= 0:
-		if not WorkerThreadPool.is_task_completed(_task):
+		if not KWorkers.pump(_task):
 			return
 		WorkerThreadPool.wait_for_task_completion(_task)
 		_task = -1

@@ -11,6 +11,7 @@ extends RefCounted
 ##   - Attaches floating-origin-safe `LocalBoatFleet` fishing skiffs out in Lake Qiblai clear of quays
 ##   - Manages a single horizon LOD shell per village (`lower_villages_lod.glb`) without touching donor `xanadu-lods/`.
 
+const KWorkers := preload("res://krator/kworkers.gd")
 const XsLakeTownBuild := preload("res://xsphere/xs_lake_town_build.gd")
 const XaPbrMaterials := preload("res://xanadu/xa_pbr_materials.gd")
 
@@ -366,7 +367,7 @@ func update(cam_global: Vector3) -> void:
 				V["node"] = null
 				stats["dropped"] += 1
 	if _task >= 0:
-		if not WorkerThreadPool.is_task_completed(_task):
+		if not KWorkers.pump(_task):
 			return
 		WorkerThreadPool.wait_for_task_completion(_task)
 		_task = -1

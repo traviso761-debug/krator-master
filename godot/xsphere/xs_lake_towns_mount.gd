@@ -16,6 +16,7 @@ extends RefCounted
 ## Not here yet: the scene's water craft, its crowd and its gardens' own placer (xs_lake_flora.gd); the world's plants plant
 ## the ring round a town (xa_flora.gd's garden trees outside the core).
 
+const KWorkers := preload("res://krator/kworkers.gd")
 const XsLakeMount := preload("res://xsphere/xs_lake_mount.gd")
 const XsLakeTownBuild := preload("res://xsphere/xs_lake_town_build.gd")
 const XaLakeHarbour := preload("res://xanadu/xa_lake_harbour.gd")
@@ -185,7 +186,7 @@ func update(cam_global: Vector3) -> void:
 			if not _stage.is_empty():
 				return
 	if _task >= 0:
-		if not WorkerThreadPool.is_task_completed(_task):
+		if not KWorkers.pump(_task):
 			return
 		WorkerThreadPool.wait_for_task_completion(_task)
 		_task = -1

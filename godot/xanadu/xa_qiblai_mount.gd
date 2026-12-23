@@ -11,6 +11,7 @@ extends RefCounted
 ##   - Builds `QiblaiCity` on a serialized `WorkerThreadPool` task, attaches 5 `KratorHeroStationRig` stations on the main
 ##     thread in `_finish()`, and manages horizon LOD shell `qiblai_lod.glb`.
 
+const KWorkers := preload("res://krator/kworkers.gd")
 const XaQiblaiTown := preload("res://xanadu/xa_qiblai_town.gd")
 const XsLakeMount := preload("res://xsphere/xs_lake_mount.gd")
 
@@ -450,7 +451,7 @@ func update(cam_global: Vector3) -> void:
 		stats["dropped"] += 1
 		return
 	if _task >= 0:
-		if not WorkerThreadPool.is_task_completed(_task):
+		if not KWorkers.pump(_task):
 			return
 		WorkerThreadPool.wait_for_task_completion(_task)
 		_task = -1

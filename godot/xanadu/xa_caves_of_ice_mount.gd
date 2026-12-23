@@ -9,6 +9,7 @@ extends RefCounted
 ##   - Generates a localized `XsLakeMount`-compatible `town_cut` record (`±160 m`, eased to 0 at its rim)
 ##     so moving the Caves of Ice kilometres away later requires changing ONLY `pin_sphere`!
 
+const KWorkers := preload("res://krator/kworkers.gd")
 const XaCavesOfIceTown := preload("res://xanadu/xa_caves_of_ice_town.gd")
 const XsLakeMount := preload("res://xsphere/xs_lake_mount.gd")
 
@@ -261,7 +262,7 @@ func update(cam_global: Vector3) -> void:
 		stats["dropped"] += 1
 		return
 	if _task >= 0:
-		if not WorkerThreadPool.is_task_completed(_task):
+		if not KWorkers.pump(_task):
 			return
 		WorkerThreadPool.wait_for_task_completion(_task)
 		_task = -1
