@@ -24,6 +24,8 @@ shader_type spatial;
 render_mode cull_disabled;
 
 global uniform float atm_time;
+// KRATOR 14: the share of the sky's lights a leaf takes (krator/sky.gd leaf_sun by day, 1 at night and with no KratorSky)
+global uniform float atm_leaf_sun;
 // KRATOR 9: the weather's wind (krator/atmos.gd), as foliage.gdshader and bark.gdshader take it: the crowns lean down
 // the wind and sway harder as it rises (the owner, 2026-12-17). 0 (no weather in the scene) leaves the page's sway
 global uniform vec2 atm_wind;
@@ -297,8 +299,12 @@ float SchlickFresnel(float u)
 	return m2 * m2 * m;
 }
 
+// KRATOR 14: light() runs once for each light, and every light ADDS its share (the page's `DIFFUSE_LIGHT =` let the last
+// one replace the sun: square patches, a lamp's cluster tiles, on leaves by day). The floors under ATTENUATION are the
+// soft shadow of a light from the sky; a lamp or a fire keeps its real falloff, so it lights nothing past its range.
 void light() {
 	float light_dot = dot(NORMAL, LIGHT);
+	float sky_light = LIGHT_IS_DIRECTIONAL ? 1.0 : 0.0;
 	float camera_light_dot = dot(VIEW, LIGHT);
 
 	if (is_wood(vertex_color)) {
@@ -311,11 +317,12 @@ void light() {
 		float FdV = 1.0 + fd90_m1 * SchlickFresnel(cNdotV);
 		float FdL = 1.0 + fd90_m1 * SchlickFresnel(cNdotL);
 		float crown_sh = mix(0.80, 1.0, clamp(distance_factor * 0.55 + 0.45, 0.0, 1.0));
-		DIFFUSE_LIGHT += LIGHT_COLOR * ((1.0 / PI) * FdV * FdL * cNdotL) * clamp(ATTENUATION, 0.08, 1.0) * crown_sh;
+		vec3 wood_d = LIGHT_COLOR * ((1.0 / PI) * FdV * FdL * cNdotL) * clamp(ATTENUATION, 0.08 * sky_light, 1.0) * crown_sh;
 		if (v_fk > 0.0) {
-			vec3 frost_d = vec3(clamp(light_dot, 0.0, 1.0) * 0.85 + 0.15) * LIGHT_COLOR * clamp(ATTENUATION, 0.35, 1.0);
-			DIFFUSE_LIGHT = mix(DIFFUSE_LIGHT, frost_d, v_fk);
+			vec3 frost_d = vec3(clamp(light_dot, 0.0, 1.0) * 0.85 + 0.15) * LIGHT_COLOR * clamp(ATTENUATION, 0.35 * sky_light, 1.0);
+			wood_d = mix(wood_d, frost_d, v_fk);
 		}
+		DIFFUSE_LIGHT += wood_d;
 		float NdotH_w = max(dot(NORMAL, half_w), 0.0);
 		float ggxAlpha_w = ROUGHNESS * ROUGHNESS;
 		float D_w = DistributionGGX(NdotH_w, ggxAlpha_w);
@@ -325,22 +332,24 @@ void light() {
 		vec3 F_w = f0_w + (f90_w - f0_w) * SchlickFresnel(cLdotH);
 		SPECULAR_LIGHT += max(cNdotL * D_w * G_w * F_w, 0.0) * LIGHT_COLOR * ATTENUATION;
 	} else {
+		vec3 lc = LIGHT_COLOR * mix(1.0, atm_leaf_sun, sky_light);
 		//BASE LIGHT DIRECTIONALITY
-		DIFFUSE_LIGHT = vec3(clamp(-abs(light_dot * 0.4 - 0.2) + 0.3, edge_scattering_minimum_power, 1.0)) * LIGHT_COLOR * edge_scattering_power;
+		vec3 leaf_d = vec3(clamp(-abs(light_dot * 0.4 - 0.2) + 0.3, edge_scattering_minimum_power, 1.0)) * lc * edge_scattering_power;
 
 		//DISTANCE FACTOR, OFFSET BY LIGHT DIRECTION
 		float factor = distance_factor - dot(LIGHT, normalize(screen_vertex)) * 0.3;
 		vec3 light_color = texture(light_gradient, vec2(factor)).rgb;
 
-		DIFFUSE_LIGHT *= clamp(ATTENUATION, directional_shadows_power, 1.0) * light_color * distance_from_center_power;
+		leaf_d *= clamp(ATTENUATION, directional_shadows_power * sky_light, 1.0) * light_color * distance_from_center_power;
 
 		float subsurface_scattering_factor = clamp(-light_dot * 2.0 - 1.0, 0.0, 1.0);
-		vec3 subsurface_scattering_color = LIGHT_COLOR * texture(leaf_scattering_texture, atlas_uv).rgb * scatter_tint * light_color;
-		DIFFUSE_LIGHT += vertex_color.g * (subsurface_scattering_factor * subsurface_scattering_color) * clamp(-camera_light_dot * (1.0 + back_scattering_curve) - back_scattering_curve, back_scattering_minimum_power, 1.0) * back_scattering_power;
+		vec3 subsurface_scattering_color = lc * texture(leaf_scattering_texture, atlas_uv).rgb * scatter_tint * light_color;
+		leaf_d += vertex_color.g * (subsurface_scattering_factor * subsurface_scattering_color) * clamp(-camera_light_dot * (1.0 + back_scattering_curve) - back_scattering_curve, back_scattering_minimum_power, 1.0) * back_scattering_power * mix(ATTENUATION, 1.0, sky_light);
 
-		DIFFUSE_LIGHT *= scattering_exposure;
+		leaf_d *= scattering_exposure;
 		// KRATOR 10: snow is lit as an opaque surface in the sun, not as a leaf's edge-lit glow (that left it a grey-blue)
-		DIFFUSE_LIGHT = mix(DIFFUSE_LIGHT, vec3(clamp(light_dot, 0.0, 1.0) * 0.85 + 0.15) * LIGHT_COLOR * clamp(ATTENUATION, 0.35, 1.0), v_fk);
+		leaf_d = mix(leaf_d, vec3(clamp(light_dot, 0.0, 1.0) * 0.85 + 0.15) * lc * clamp(ATTENUATION, 0.35 * sky_light, 1.0), v_fk);
+		DIFFUSE_LIGHT += leaf_d;
 
 		// STANDARD SCHLICK SPECULAR
 		vec3 half_v = normalize(VIEW + LIGHT);
@@ -360,6 +369,6 @@ void light() {
 		vec3 F = f0 + (f90 - f0) * LdotH5;
 
 		vec3 specularBRDF = max(NdotL * D * G * F, 0.0);
-		SPECULAR_LIGHT = specularBRDF * LIGHT_COLOR * ATTENUATION;
+		SPECULAR_LIGHT += specularBRDF * lc * ATTENUATION;
 	}
 }

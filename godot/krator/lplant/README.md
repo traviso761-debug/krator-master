@@ -409,3 +409,12 @@ Godot-only KLPLANT ports across the 11 surveyed biomes (31 woody species × 5 ru
 - `lplant_test.gd`: **67/67 PASS** (including all 31 surveyed species, 9 surveyed 5-stage `uniq_norm=5/5` progressions, `browse_y`, `no_leaves`, `trunk_lower_band`, default-OFF switches, and `swap_stage_meshes` + `nebkha_sand` retention).
 - Regression gates (`--drawn --no-grass`): `xanadu_twins_test.gd` **18/18**, `xanadu_opal_test.gd` **18/18**, `xanadu_oh_flora_test.gd` **17/17**.
 - RTX Vulkan Forward+ side-by-side studio lineups (`lplant_shots.gd --mode=lineup --ns=lb,ctb,ae,rf,rr,tb,fb`) and 16 `biome_testbed.tscn` station hero shots with `KRATOR_LPLANT_SURVEY=*` visually inspected.
+
+## Several lights on a leaf (2026-12-23)
+
+`realistic_tree.gdshader`'s `light()` runs once for each light. The page's code assigned `DIFFUSE_LIGHT`, so the last light
+replaced the others: beside a lamp or a fire the leaves showed square patches (the light's cluster tiles, lit past its
+range), and by day `KratorSky`'s idle `shine` light (energy 0) wiped the sun off every leaf. Each light now adds its share;
+only a directional light has a floor under its shadow. The species' tints were judged without the sun, so the sky gives a
+leaf a share of it: `KratorSky.leaf_sun` (0.12; 0 is the look before, 1 the full sun), through the global `atm_leaf_sun`,
+which is 1 at night and in a scene with no `KratorSky`. Check: `tests/lplant/tree_light_shots.gd` (GPU, not headless).
