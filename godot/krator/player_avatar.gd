@@ -1922,14 +1922,14 @@ class WalkerAvatarRig extends Node3D:
 	func _asked(flag: String, env: String, data: String) -> bool:
 		return (flag in OS.get_cmdline_user_args() or flag in OS.get_cmdline_args() or OS.get_environment(env) == "1") and FileAccess.file_exists(data)
 
-	# the hero, made on first use; null when nobody asked for him or he cannot be built (then the figure is shown as ever)
+	# the hero on this preset's build, made on first use; null when nobody asked for him or he cannot be built (then the figure is shown as ever)
 	func _hero_here() -> Node3D:
 		if _hero_asked < 0:
 			_hero_asked = 0
 			if _asked("--hero-pc", "KRATOR_HERO_PC", "res://data/hero/char/hero.bin"):
 				var h: Node3D = (load("res://krator/hero/hero_stand_in.gd") as GDScript).new()
 				add_child(h)
-				if bool(h.call("setup", get_parent())):
+				if bool(h.call("setup", get_parent(), null, fig.record if fig != null and is_instance_valid(fig) else {})):
 					hero = h
 					_hero_asked = 1
 				else:
@@ -1988,6 +1988,10 @@ class WalkerAvatarRig extends Node3D:
 				remove_child(fig)
 			fig.queue_free()
 			fig = null
+		if hero != null:                       # another build: he is fitted to it when next shown
+			hero.queue_free()
+			hero = null
+			_hero_asked = -1
 		var api: Script = _api if _api != null else load("res://krator/player_avatar.gd")
 		var clean: Dictionary = api.call("sanitize_preset", preset) as Dictionary
 		active_preset_id = String(clean.get("id", ""))

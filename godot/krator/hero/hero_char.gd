@@ -6,12 +6,16 @@ extends Node3D
 #   h.stand(ground_height, ground_normal)                 # Callables (x, z) in the world; without them he walks on y = 0
 #   h.drive(dt, velocity, yaw)                            # every frame: the world velocity, and the way he faces (0 is +z)
 # His place in the world is this node's: the caller moves it. `wind` is the weather, metres a second.
+#   h.build({"body": {"body": "mpfb_female", "morph": {"height": -0.5, "weight": 1.0}}})      # on another build, clothes and all: a
+#       character record (krator/character/kchar.gd), of which its body, sliders and ancestry count; hero_fit.gd refits him. A
+#       woman has no beard, unless "beard": true is asked for
 # Baked by tools/hero_cloth (clothes, hair, leather, export.py) and tools/hero_motion (gaits). His look follows the owner's brief
 # for the Izani: a verdigris wool tunica with woven bands, slate braccae, oiled boots, a sun-orange focale.
 
 const Pack := preload("res://krator/hero/hero_pack.gd")
 const Motion := preload("res://krator/hero/hero_motion.gd")
 const Weave := preload("res://krator/hero/hero_weave.gd")
+const Fit := preload("res://krator/hero/hero_fit.gd")
 const DIR := "res://data/hero/char/"
 const CLOTH := preload("res://shaders/hero/hero_cloth.gdshader")
 const SKIN := preload("res://shaders/hero/hero_skin.gdshader")
@@ -54,6 +58,8 @@ var garments: Array[Garment] = []
 var wind := Vector3.ZERO
 var gusty := 0.35
 var sway := true                           # the clothes' own swing; off, they only follow the stride
+var metre := 1.0                           # one of his metres on the body he has: its legs to the ones the strides were fitted to
+var fit: RefCounted                        # hero_fit.gd, when that body is not his own
 var skeleton: Skeleton3D
 var parts := {}                            # name: MeshInstance3D
 var _eyes: Array[MeshInstance3D] = []
@@ -65,6 +71,7 @@ var _normal := Callable()
 var _t := 0.0
 var _yaw := 0.0
 var _tex := {}
+var _bearded := true
 var _weave: RefCounted
 var _rows := PackedVector4Array()
 var _tail := {}                            # the scarf's loose end: its top and hem, how each shape moves them
@@ -78,27 +85,38 @@ func build(opts := {}) -> bool:
 	if p == null:
 		return false
 	motion = Motion.new()
-	motion.setup(p)
+	fit = Fit.of(opts["body"], p) if not (opts.get("body", {}) as Dictionary).is_empty() else null
+	if fit == null:
+		motion.setup(p)
+	else:                                  # he moves in his own metres; what he feels and what is drawn are turned into them and back
+		metre = fit.metre
+		var t := PackedVector3Array()
+		for x: Vector3 in fit.rest_t:
+			t.append(x / metre)
+		motion.setup(p, {"rest_t": t, "sole": Motion.SOLE * fit.size / metre, "wide": fit.wide})
 	motion.ground = _ground_at
 	motion.slope = _slope_at
 	_make_skeleton()
+	_bearded = opts.get("beard", fit == null or not fit.woman)
 	var land: bool = opts.get("land", true)
 	var skin := Skin.new()
 	for i in motion.bones:
-		skin.add_bind(i, motion.rest_i[i])
+		skin.add_bind(i, _in_metres(motion.rest_i[i]))
 	_make_skin(p, skin, land)
 	_make_eyes(p, land)
 	_make_hair(p, skin, land)
-	for m in _lids:
-		m.set_shader_parameter("eye0", _eye_at[0])
-		m.set_shader_parameter("eye1", _eye_at[1])
-		m.set_shader_parameter("eye_r", float(p.head["eyes"][0]["r"]))
+	for m in _lids:                        # the skin tells its lids by where its points were on him, the lashes by where they are
+		var own: bool = m == _skin and fit != null
+		for i in 2:
+			var e: Array = p.head["eyes"][i]["at"]
+			m.set_shader_parameter("eye%d" % i, Vector3(e[0], e[1], e[2]) if own else _eye_at[i])
+		m.set_shader_parameter("eye_r", float(p.head["eyes"][0]["r"]) * (1.0 if own or fit == null else fit.eye_k))
 	_make_leather(p, skin, land)
 	_weave = Weave.new()
 	for n: String in p.head["cloth"]:
 		_make_cloth(p, n, land)
 	drive(0.0, Vector3.ZERO, rotation.y)
-	print("hero: ready in %d ms" % (Time.get_ticks_msec() - t0))
+	print("hero: ready in %d ms%s" % [Time.get_ticks_msec() - t0, "" if fit == null else ", refitted: %.2f of his height, %.2f of his leg" % [fit.tall, metre]])
 	return true
 
 
@@ -116,15 +134,19 @@ func stand(height: Callable, normal: Callable) -> void:
 func _ground_at(x: float, z: float) -> float:
 	if not _height.is_valid():
 		return 0.0
-	var w := global_transform * Vector3(x, 0.0, z)
-	return float(_height.call(w.x, w.z)) - global_position.y
+	var w := global_transform * Vector3(x * metre, 0.0, z * metre)
+	return (float(_height.call(w.x, w.z)) - global_position.y) / metre
 
 
 func _slope_at(x: float, z: float) -> Vector3:
 	if not _normal.is_valid():
 		return Vector3.UP
-	var w := global_transform * Vector3(x, 0.0, z)
+	var w := global_transform * Vector3(x * metre, 0.0, z * metre)
 	return (global_basis.inverse() * (_normal.call(w.x, w.z) as Vector3)).normalized()
+
+
+func _in_metres(t: Transform3D) -> Transform3D:
+	return Transform3D(t.basis, t.origin * metre)
 
 
 # ------------------------------------------------------------------------------------------------------------- building
@@ -159,12 +181,13 @@ func _make_skeleton() -> void:
 		skeleton.add_bone(motion.names[i])
 		if motion.parent[i] >= 0:
 			skeleton.set_bone_parent(i, motion.parent[i])
-		skeleton.set_bone_rest(i, Transform3D(Basis(motion.rest_q[i]), motion.rest_t[i]))
-		skeleton.set_bone_pose_position(i, motion.rest_t[i])
+		skeleton.set_bone_rest(i, Transform3D(Basis(motion.rest_q[i]), motion.rest_t[i] * metre))
+		skeleton.set_bone_pose_position(i, motion.rest_t[i] * metre)
 	add_child(skeleton)
 
 
-# a baked mesh with its custom columns; `at_rest` adds where each point is on the rest body and its normal there
+# a baked mesh with its custom columns; `at_rest` adds where each point is on the rest body and its normal there (on his own, whatever
+# body he has: what is painted by it stays where it was)
 func _mesh(p: RefCounted, n: String, at_rest := false, lods := {}) -> ArrayMesh:
 	var a := []
 	a.resize(Mesh.ARRAY_MAX)
@@ -194,6 +217,11 @@ func _mesh(p: RefCounted, n: String, at_rest := false, lods := {}) -> ArrayMesh:
 				f.append_array([v.x, v.y, v.z])
 			a[Mesh.ARRAY_CUSTOM2 + c] = f
 			flags |= Mesh.ARRAY_CUSTOM_RGB_FLOAT << (Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT + (2 + c) * Mesh.ARRAY_FORMAT_CUSTOM_BITS)
+	if fit != null and not n.begins_with("eye"):
+		var to: Array = fit.places(n)
+		a[Mesh.ARRAY_VERTEX] = to[0]
+		if to.size() > 1:
+			a[Mesh.ARRAY_NORMAL] = to[1]
 	var m := ArrayMesh.new()
 	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], lods, flags)
 	return m
@@ -205,7 +233,8 @@ func _put(n: String, m: ArrayMesh, mat: ShaderMaterial, skin: Skin) -> MeshInsta
 	mi.mesh = m
 	mi.material_override = mat
 	mi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
-	mi.custom_aabb = AABB(Vector3(-1.2, -0.4, -1.2), Vector3(2.4, 2.6, 2.4))
+	var big := 1.0 if fit == null else maxf(1.0, fit.tall)
+	mi.custom_aabb = AABB(Vector3(-1.2, -0.4, -1.2) * big, Vector3(2.4, 2.6, 2.4) * big)
 	if skin != null:
 		mi.skin = skin
 		skeleton.add_child(mi)
@@ -224,6 +253,7 @@ func _make_skin(p: RefCounted, skin: Skin, land: bool) -> void:
 	_skin.set_shader_parameter("face_ref", Vector3(r[0], r[1], r[2]))
 	_skin.set_shader_parameter("tint", Color("bf9068"))
 	_skin.set_shader_parameter("hair", Color("2a1f17"))
+	_skin.set_shader_parameter("stubble", 1.0 if _bearded else 0.0)
 	_lids.append(_skin)
 	_put("skin", _mesh(p, "skin", true), _skin, skin)
 
@@ -231,7 +261,7 @@ func _make_skin(p: RefCounted, skin: Skin, land: bool) -> void:
 func _make_eyes(p: RefCounted, land: bool) -> void:
 	for i in 2:
 		var e: Dictionary = p.head["eyes"][i]
-		_eye_at.append(Vector3(e["at"][0], e["at"][1], e["at"][2]))
+		_eye_at.append(Vector3(e["at"][0], e["at"][1], e["at"][2]) if fit == null else fit.eye_at[i])
 		var m := _material(EYE, land)
 		m.set_shader_parameter("seed", float(i) * 0.37)
 		m.set_shader_parameter("iris_a", Color("3b2414"))
@@ -243,7 +273,7 @@ func _make_eyes(p: RefCounted, land: bool) -> void:
 
 func _make_hair(p: RefCounted, skin: Skin, land: bool) -> void:
 	for n in ["crop", "beard", "brow", "lash"]:
-		if not p.head["meshes"].has(n):
+		if not p.head["meshes"].has(n) or (n == "beard" and not _bearded):
 			continue
 		var h: Dictionary = p.head["meshes"][n]
 		var m := _material(HAIR, land)
@@ -287,10 +317,12 @@ func _make_leather(p: RefCounted, skin: Skin, land: bool) -> void:
 func _make_cloth(p: RefCounted, n: String, land: bool) -> void:
 	var h: Dictionary = p.head["cloth"][n]
 	var m := _material(CLOTH, land)
-	m.set_shader_parameter("posed", _weave.add(p, n, h, STUFF[n]["kind"]))
+	m.set_shader_parameter("posed", _weave.add(p, n, h, STUFF[n]["kind"]) if fit == null else _weave.add(p, n, h, STUFF[n]["kind"], fit.cloth(n), fit.size))
 	m.set_shader_parameter("wide", Weave.WIDE)
 	for s: String in STUFF[n]:
 		m.set_shader_parameter(s, _texture(STUFF[n][s]) if s == "weave" else STUFF[n][s])
+	if fit != null:                        # a larger body's cloth is cut larger, not woven thicker
+		m.set_shader_parameter("weave_m", float(STUFF[n]["weave_m"]) / fit.size)
 	if n == "tunica":
 		m.set_shader_parameter("band", _texture("band"))
 		m.set_shader_parameter("round_", _texture("round"))
@@ -350,29 +382,35 @@ func drive(dt: float, velocity: Vector3, yaw: float) -> void:
 	_yaw = yaw
 	rotation.y = yaw
 	_t += dt
-	motion.step(dt, velocity, clampf(rate, -9.0, 9.0), global_transform if is_inside_tree() else transform)
+	var at := global_transform if is_inside_tree() else transform
+	at.origin /= metre
+	motion.step(dt, velocity / metre, clampf(rate, -9.0, 9.0), at)
 	_apply()
 	_cloth(dt, velocity)
 
 
 func _apply() -> void:
-	skeleton.set_bone_pose_position(0, motion.hips)
+	skeleton.set_bone_pose_position(0, motion.hips * metre)
 	for i in motion.bones:
 		skeleton.set_bone_pose_rotation(i, motion.q[i])
 	var rows := PackedVector4Array()
 	rows.resize(Motion.MAIN * 3)
 	for i in Motion.MAIN:
-		var m: Transform3D = motion.g[i] * motion.rest_i[i]
+		var m := _in_metres(motion.g[i] * motion.rest_i[i])
 		rows[i * 3] = Vector4(m.basis.x.x, m.basis.y.x, m.basis.z.x, m.origin.x)
 		rows[i * 3 + 1] = Vector4(m.basis.x.y, m.basis.y.y, m.basis.z.y, m.origin.y)
 		rows[i * 3 + 2] = Vector4(m.basis.x.z, m.basis.y.z, m.basis.z.z, m.origin.z)
 	_rows = rows
-	var hm: Transform3D = motion.g[Motion.HEAD] * motion.rest_i[Motion.HEAD]
+	var hm := _in_metres(motion.g[Motion.HEAD] * motion.rest_i[Motion.HEAD])
 	for m in _lids:
-		m.set_shader_parameter("head_rows", rows.slice(Motion.HEAD * 3, Motion.HEAD * 3 + 3))
+		var hr := rows.slice(Motion.HEAD * 3, Motion.HEAD * 3 + 3)
+		if m == _skin and fit != null:     # its lids are worked out at his own size
+			for i in 3:
+				hr[i] *= fit.size
+		m.set_shader_parameter("head_rows", hr)
 		m.set_shader_parameter("lid", Vector4(motion.blink, motion.blink, motion.gaze.y, 0.0))
 	for i in 2:
-		_eyes[i].transform = hm * Transform3D(Basis(Vector3.UP, motion.gaze.x) * Basis(Vector3.RIGHT, -motion.gaze.y), _eye_at[i])
+		_eyes[i].transform = hm * Transform3D((Basis(Vector3.UP, motion.gaze.x) * Basis(Vector3.RIGHT, -motion.gaze.y)).scaled(Vector3.ONE * (1.0 if fit == null else fit.eye_k)), _eye_at[i])
 
 
 func _cloth(dt: float, velocity: Vector3) -> void:
@@ -383,7 +421,7 @@ func _cloth(dt: float, velocity: Vector3) -> void:
 	var own: Vector3 = inv * velocity
 	var rel := w - own
 	var push := rel * rel.length() + own * own.length()
-	push -= Vector3(motion.accel.x, 0.0, motion.accel.z) * 0.55
+	push -= Vector3(motion.accel.x, 0.0, motion.accel.z) * 0.55 * metre
 	push = push.limit_length(70.0)
 	var f := [push.x, push.z, absf(push.x), absf(push.z)]
 	var amounts: Array[PackedFloat32Array] = []

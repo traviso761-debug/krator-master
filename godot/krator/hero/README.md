@@ -23,6 +23,7 @@ A checkout needs `git lfs pull --include="godot/data/hero/**"`. Every scene take
 | `hero_char.gd` | Builds him from `data/hero/char/hero.bin` and drives him: `build()`, `stand(height, normal)`, `drive(dt, velocity, yaw)`, `wind` |
 | `hero_motion.gd` | His motion: which captures and how much of each, springs, breath, gaze, blinks, and feet that stay where they came down |
 | `hero_weave.gd`, `shaders/hero/cloth_pose.gdshaderinc` | The clothes' points, worked out once a frame by a compute pass; depth, shadow and colour all read the result |
+| `hero_fit.gd` | Him and his clothes on another build: the creator's sliders, the woman's body, the giant's; see below |
 | `hero_walker.gd` | Him under a player's hand, and the camera behind him |
 | `hero_stand_in.gd` | Him in the place of the walker's figure in Krator's worlds (`--hero-pc`); rays from the walker's own colliders put his feet down |
 | `hero_gait.gd` | His strides and his feet on any of Krator's human figures (`--hero-gait`), whatever its height and build; see below |
@@ -45,6 +46,14 @@ rises before a kerb, and lets the hips sink on a slope.
 through the ears. **The hair** is strands, 25,000 of crop and 8,200 of beard, each a ribbon turned to the eye and never thinner than the
 picture can hold. **The cloth** has a weave, fibres that stand off it and catch a low sun, wrinkles where the simulation says it is squeezed.
 
+**On other builds** (`hero_fit.gd`) he and everything he wears follow the character creator's record: man, woman or giant, with their age,
+weight, muscle, height, proportions, face and ancestry. `build({"body": record})` on `hero_char.gd`; `--hero-pc` passes the preset the
+player has chosen, and refits him when it changes; in the studio `--body=woman --build=height:-0.6,weight:1`, and
+`--beside="man|height:1;giant|"` for a row of them. Each point he wears goes the way of the skin under it, so the clothes are let out,
+taken in, lengthened and shortened with no simulation and no new file per body (`tools/hero_cloth/README.md`, "Other bodies"). His strides
+go by the length of the legs and his arms hang clear of the hips he has; a woman has no beard and no stubble. The folds stay the ones the
+cloth fell in on the first man.
+
 **On Krator's own figures** (`hero_gait.gd`) the same strides run at the scale of the figure's legs, from the way its own idle clip
 stands, and are written into its skeleton where its clip would be. Everything after that is the figure's: posture, cloth, hands, gaze,
 blinks. Thighs that would run into each other are parted as before, and the feet put back where they stand. It moves a figure on foot;
@@ -57,8 +66,8 @@ character. Tried on the man at three builds, about 1.45 m, 1.65 m and 2 m tall; 
 |---|---|
 | Triangles | 460,000 at four metres, 613,000 in a close-up |
 | Draws | 15, and as many again for each shadow split he is in |
-| Files | `hero.bin` 52 MB, 3.8 MB of textures |
-| Built in | about 1.3 s |
+| Files | `hero.bin` 52 MB, 3.8 MB of textures; `fit.bin` 9.3 MB, every build there is |
+| Built in | about 1.3 s; 0.02 to 0.2 s more on another build |
 | Script time | about 1.2 ms a frame on a slow server core; the motion on a preset's figure adds 2 to 3 ms there. Not measured on a player's machine |
 | Graphics time | **not measured**: everything so far was drawn in software. The first run on a real card should be timed before this goes further |
 
@@ -66,14 +75,16 @@ character. Tried on the man at three builds, about 1.45 m, 1.65 m and 2 m tall; 
 
 `godot --headless --path godot --script res://tests/hero/hero_char_test.gd` : feet that hold, on the flat, on slopes and on rough ground;
 joints that never jump; starts, stops and turns. `.../hero_stand_in_test.gd` : the same in a physics world, with a ramp, a kerb, a moved
-origin and a saddle. `.../hero_gait_test.gd` : Krator's own figure moving so, at three builds. `.../hero_walk_test.gd` : the scene as it is
+origin and a saddle. `.../hero_fit_test.gd` : other builds, against points the tool worked out itself, and five of them walking, running and
+stopping. `.../hero_gait_test.gd` : Krator's own figure moving so, at three builds. `.../hero_walk_test.gd` : the scene as it is
 played, by its keys. `tests/hero/hero_perf.gd`, run with a window on a real card, times the whole and what each part of it saves.
 
 ### What he is not yet
 
-- **One man, one build, one outfit.** The shapes hold for the body they were simulated on. The character creator's sliders do not reach him.
-  A second outfit is a cutting table and a bake; a second body is the whole bake again. Many bodies want either a bake for each of a few
-  builds and a blend between them, or a small net that predicts the shapes from the build.
+- **One outfit, one crop of hair, one skin.** A second outfit is a cutting table and a bake. The creator's tones, hair and clothes do not
+  reach him yet; its body and face do.
+- **Other builds wear the first man's folds**, let out or taken in: a heavy man's skirt does not fall in more of them, as it would if it were cut for
+  him. What it would take to settle or simulate the cloth on each body is in `PLAN.md`, step 3.
 - He walks, runs, turns, stands and stops. He does not jump, climb, sit, swim, ride, fight or hold anything.
 - His face does not move beyond the eyes, the lids and the breath.
 - The skin's fine relief is drawn by a script: the library has no human skin close up (`core/materials/PROMPTS-NEEDED.md`, section 109).

@@ -43,7 +43,7 @@ func walk(h: Node3D, f: Callable, paces: Array) -> Dictionary:
 	var first := true
 	for p: Array in paces:
 		for i in int(p[0] / DT):
-			v = move_toward(v, p[1], DT * 3.5)
+			v = move_toward(v, p[1], DT * 3.5 * h.metre)
 			yaw += p[2] * DT
 			var vel := Vector3(sin(yaw), 0, cos(yaw)) * v
 			h.position += vel * DT
@@ -53,13 +53,13 @@ func walk(h: Node3D, f: Callable, paces: Array) -> Dictionary:
 			for s in 2:
 				var so: Array[Vector3] = m.soles(s)
 				var e := 0 if m._on_heel[s] else 1
-				var w: Vector3 = h.transform * so[e]
+				var w: Vector3 = h.transform * (so[e] * h.metre)
 				if m._held[s] and m.contact[s] > 0.8:
 					if at[s] != Vector3.INF and end[s] == e:
 						out["slide"] = maxf(out["slide"], ((w - at[s]) * Vector3(1, 0, 1)).length() / DT)
 					var lo := INF
 					for x in so:
-						var g: Vector3 = h.transform * x
+						var g: Vector3 = h.transform * (x * h.metre)
 						lo = minf(lo, g.y - float(f.call(g.x, g.z)))
 					out["sink"] = maxf(out["sink"], -lo)
 					out["float"] = maxf(out["float"], lo)

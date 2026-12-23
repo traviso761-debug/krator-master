@@ -10,7 +10,8 @@ layout(set = 0, binding = 2, std430) restrict readonly buffer Skins { vec4 skin_
 layout(set = 0, binding = 3, std430) restrict readonly buffer Edges { uvec2 edge_[]; };
 layout(set = 0, binding = 4, std430) restrict readonly buffer Frame { vec4 rows[66]; vec4 amt[24]; vec4 tail[8]; };
 layout(set = 0, binding = 5, rgba32f) uniform restrict image2D posed;                     // two texels a point: place and openness; normal (octahedral) and squeeze
-layout(push_constant, std430) uniform Params { uint points; uint edges; uint shapes; uint wide; uint stage; uint kind; float slack; float spare; };
+layout(push_constant, std430) uniform Params { uint points; uint edges; uint shapes; uint wide; uint stage; uint kind; float size; uint fitted; };
+layout(set = 0, binding = 6, std430) restrict readonly buffer Fit { vec4 fit_[]; };       // three a point: the map that lays the rest shape on another body (krator/hero/hero_fit.gd)
 
 ivec2 at(uint i) { return ivec2(int(i % wide), int(i / wide) * 2); }
 vec2 pack(vec3 n) { n /= abs(n.x) + abs(n.y) + abs(n.z) + 1e-12; return n.z >= 0.0 ? n.xy : (1.0 - abs(n.yx)) * vec2(n.x >= 0.0 ? 1.0 : -1.0, n.y >= 0.0 ? 1.0 : -1.0); }
@@ -25,12 +26,16 @@ void woven(uint i) {
 		vec3 across = vec3(tail[0].x, 0.0, 0.0), flap = tail[2].xyz * tail[0].y; p.xyz += (across * sin(u) + flap * sin(w)) * s * q;
 		vec3 d = (across * (1.5 * q * sin(u) + s * q * tail[0].z * cos(u)) + flap * (1.5 * q * sin(w) + s * q * tail[1].z * cos(w))) * -tail[1].y; a.xyz += d * fall.x; b.xyz += d * fall.y;
 	}
+	if (fitted != 0u) {                             // the shape and its folds, cut and hung on him, on the body that wears them now
+		vec4 fx = fit_[i * 3u], fy = fit_[i * 3u + 1u], fz = fit_[i * 3u + 2u], h = vec4(p.xyz, 1.0); p.xyz = vec3(dot(fx, h), dot(fy, h), dot(fz, h));
+		a.xyz = vec3(dot(fx.xyz, a.xyz), dot(fy.xyz, a.xyz), dot(fz.xyz, a.xyz)); b.xyz = vec3(dot(fx.xyz, b.xyz), dot(fy.xyz, b.xyz), dot(fz.xyz, b.xyz));
+	}
 	vec4 j = skin_[i * 3u], u = skin_[i * 3u + 1u], v = skin_[i * 3u + 2u]; vec4 r0 = vec4(0.0), r1 = vec4(0.0), r2 = vec4(0.0);
 	int J[6] = int[](int(j.x), int(j.y), int(j.z), int(j.w), int(u.x), int(u.y)); float W[6] = float[](u.z, u.w, v.x, v.y, v.z, v.w);
 	for (int k = 0; k < 6; k++) { int c = J[k] * 3; r0 += rows[c] * W[k]; r1 += rows[c + 1] * W[k]; r2 += rows[c + 2] * W[k]; }
 	vec4 h = vec4(p.xyz, 1.0); vec3 x = vec3(dot(r0, h), dot(r1, h), dot(r2, h));
 	vec3 n = normalize(cross(vec3(dot(r0.xyz, a.xyz), dot(r1.xyz, a.xyz), dot(r2.xyz, a.xyz)), vec3(dot(r0.xyz, b.xyz), dot(r1.xyz, b.xyz), dot(r2.xyz, b.xyz))) + vec3(0.0, 1e-9, 0.0));
-	if (kind == 1u) { x -= n * 0.013 * smoothstep(0.52, 0.68, rest); }      // trousers, drawn in where the tunica hides them
+	if (kind == 1u) { x -= n * 0.013 * size * smoothstep(0.52, 0.68, rest); }      // trousers, drawn in where the tunica hides them
 	imageStore(posed, at(i), vec4(x, p.w)); imageStore(posed, at(i) + ivec2(0, 1), vec4(pack(n), a.w, b.w));
 }
 

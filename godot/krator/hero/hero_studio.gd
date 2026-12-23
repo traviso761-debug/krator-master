@@ -7,6 +7,8 @@ extends Node3D
 #        him. "turn" is radians a second, + to his left. "reel": n takes n frames 1/30 s apart, out_0000.png and on
 # Switches: --no-grade, --no-sway, --engine-light (the shaders' other half: the engine's ambient and fog), --debug=1|2|3,
 # --set=name:value,... (any setting of his shaders, for trials),
+# --body=man|woman|giant and --build=height:-1,weight:1,... (the character creator's sliders, -1 to 1): him on another build,
+# --beside="woman|height:-1;giant|" more of him in a row to his left, --apart=1.0 metres from one to the next,
 # --hour=17.25, --cover=0.5, --clouds=layers, --sun-size=0.45 (degrees across: how soft shadows are), --no-shadow,
 # --slope=0.3 (the floor climbs so much a metre along +z), --shadow-near=5 (metres the sharpest shadow map covers; 0: the look tier's own), --shadow-q=4, --aa=smaa|fxaa|none
 
@@ -15,6 +17,7 @@ const HeroLight := preload("res://krator/hero/hero_light.gd")
 const FLOOR := "shader_type spatial;\n#include \"res://shaders/hero/ground_light.gdshaderinc\"\nvarying vec3 w;\nvoid vertex() { w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }\nvoid fragment() {\n\tfloat a = hl_fbm(w.xz * 0.7, 4), b = hl_fbm(w.xz * 23.0, 3);\n\tvec3 c = mix(vec3(0.20, 0.135, 0.085), vec3(0.33, 0.25, 0.165), clamp(a * 0.7 + b * 0.5, 0.0, 1.0));\n\tALBEDO = c; ROUGHNESS = 0.95; SPECULAR = 0.2;\n\tIRRADIANCE = vec4(hl_shade(vec3(0.0, 1.0, 0.0), 1.0, 0.03), 1.0); FOG = hl_haze(w, CAMERA_POSITION_WORLD);\n}\n"
 
 var hero: Node3D
+var others: Array[Node3D] = []             # --beside: whatever he does, they do
 var light: Dictionary
 var cam: Camera3D
 var pace := 0.0
@@ -67,17 +70,27 @@ func _ready() -> void:
 	hero = HeroChar.new()
 	hero.name = "Hero"
 	add_child(hero)
-	if not hero.build({"land": _arg("engine-light") == null}):
+	if not hero.build({"land": _arg("engine-light") == null, "body": body_of(str(_arg("body", "man")), str(_arg("build", "")))}):
 		get_tree().quit(1)
 		return
-	hero.sway = _arg("no-sway") == null
+	for b: String in str(_arg("beside", "")).split(";", false):
+		var h: Node3D = HeroChar.new()
+		add_child(h)
+		if h.build({"land": _arg("engine-light") == null, "body": body_of(b.get_slice("|", 0), b.get_slice("|", 1))}):
+			others.append(h)
+	for h in [hero] + others:
+		h.sway = _arg("no-sway") == null
 	var climb := float(_arg("slope", 0.0))
 	if climb != 0.0:
 		f.rotation.x = -atan(climb)
 		var up := Vector3(0, 1, -climb).normalized()
 		_height = func(_x: float, z: float) -> float: return z * climb
-		hero.stand(_height, func(_x: float, _z: float) -> Vector3: return up)
-	for x: ShaderMaterial in hero.materials:
+		for h in [hero] + others:
+			h.stand(_height, func(_x: float, _z: float) -> Vector3: return up)
+	var all: Array[ShaderMaterial] = hero.materials.duplicate()
+	for h in others:
+		all.append_array(h.materials)
+	for x in all:
 		HeroLight.bind(x, light)
 		x.set_shader_parameter("debug_view", float(_arg("debug", 0.0)))
 		for q: String in str(_arg("set", "")).split(",", false):
@@ -88,12 +101,26 @@ func _ready() -> void:
 		_shoot.call_deferred()
 
 
+# "woman" and "height:-1,weight:1" as the record of a character
+static func body_of(who: String, build: String) -> Dictionary:
+	var m := {}
+	for x: String in build.split(",", false):
+		m[x.get_slice(":", 0)] = float(x.get_slice(":", 1))
+	return {"body": {"woman": "mpfb_female", "giant": "mpfb_giant"}.get(who, "mpfb_male"), "morph": m}
+
+
 func _run(dt: float) -> void:
 	var v := Vector3(sin(facing), 0.0, cos(facing)) * pace
 	hero.position += v * dt
 	if _height.is_valid():
 		hero.position.y = _height.call(hero.position.x, hero.position.z)
 	hero.drive(dt, v, facing)
+	for i in others.size():
+		var h := others[i]
+		h.position = hero.position + Vector3(cos(facing), 0.0, -sin(facing)) * float(_arg("apart", 1.0)) * (i + 1)
+		h.wind = hero.wind
+		h.motion.look_at = hero.motion.look_at
+		h.drive(dt, v, facing)
 
 
 func _process(dt: float) -> void:

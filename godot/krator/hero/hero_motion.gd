@@ -82,6 +82,7 @@ var alive := true
 var look_at := Vector2.ZERO                    # where he wants to look: yaw, pitch from straight ahead (radians)
 
 var sole := SOLE                               # what his shoes are thick
+var wide := 0.0                                # how much farther from his sides his arms hang than the captured ones (radians); half of it as he goes
 var lift := 0.0                                # how much higher his hips stand than the hips the strides were fitted to
 var stand_q := PackedVector4Array()            # another way of standing than his own, if a figure has one (hero_gait.gd): local turns, all bones
 var stand_r := Vector3.ZERO                    # and where the hips are in it
@@ -130,7 +131,7 @@ var _rng := RandomNumberGenerator.new()
 var _started := false
 
 
-# build: another body's joints in the metres of the man the strides were fitted to ("rest_t"), and its shoes ("sole")
+# build: another body's joints in the metres of the man the strides were fitted to ("rest_t"), its shoes ("sole"), how far out it holds its arms ("wide")
 func setup(p: RefCounted, build := {}) -> void:
 	names = p.head["bones"]
 	bones = names.size()
@@ -139,6 +140,7 @@ func setup(p: RefCounted, build := {}) -> void:
 	var rq: PackedVector4Array = p.vec4s("rest_q")
 	rest_t = p.vec3s("rest_t")
 	sole = build.get("sole", SOLE)
+	wide = build.get("wide", 0.0)
 	if build.has("rest_t"):
 		var t: PackedVector3Array = build["rest_t"]
 		lift = t[HIPS].y - rest_t[HIPS].y
@@ -360,7 +362,7 @@ func _live(dt: float, yaw_rate: float, lv: Vector3) -> void:
 		_chain_to(SHOULDER[s])
 		_turn(SHOULDER[s], Quaternion(Z, o * (sin(_breath - 0.5) * lerpf(0.010, 0.030, effort) + _wave(d, 7.0 + s) * 0.006)))
 		_chain_to(ARM[s])                     # arms hang a little late behind a turn and swing out of a bank
-		_turn(ARM[s], Quaternion(Y, twist * 0.35) * Quaternion(Z, -bank * 0.35 + o * _wave(d * 0.7, 9.0 + s) * 0.012) * Quaternion(X, -tilt * 0.5 + _wave(d * 0.6, 11.0 + s) * 0.012))
+		_turn(ARM[s], Quaternion(Y, twist * 0.35) * Quaternion(Z, -bank * 0.35 + o * (_wave(d * 0.7, 9.0 + s) * 0.012 + wide * lerpf(1.0, 0.5, mv))) * Quaternion(X, -tilt * 0.5 + _wave(d * 0.6, 11.0 + s) * 0.012))
 	# the head steadies itself: it gives back most of what the hips and spine did, and turns to look
 	_chain_to(NECK)
 	var fwd := g[SPINE2].basis * rest_i[SPINE2].basis * Z

@@ -4,14 +4,15 @@ extends Node3D
 # figure with his strides and his feet; without either nothing here is loaded. WalkerAvatarRig (player_avatar.gd) makes one and calls
 # it with what it would have shown the figure. The land is whatever the walker's colliders say: feet are put down by rays.
 #   var h := HeroStandIn.new(); rig.add_child(h); h.setup(walker) -> false if he cannot be built
+#   h.setup(walker, null, record)        # him on that character's build, his clothes refitted to it (hero_fit.gd)
 #   h.setup(walker, figure)              # that figure, by hero_gait.gd; false if it is not built like a man
 #   h.sync(dt, foot, velocity, yaw)      # foot: the walker's own foot point, in the world; yaw 0 is +z
-# The hero has one body and one set of clothes: a preset's face, build and wardrobe are not his. Riding, the old figure takes over.
+# The hero has one set of clothes and his own hair: a preset's wardrobe is not his. Riding, the old figure takes over.
 
 const HERO := "res://krator/hero/hero_char.gd"
 const GAIT := "res://krator/hero/hero_gait.gd"
 const Motion := preload("res://krator/hero/hero_motion.gd")
-const FASTEST := 7.0                       # metres a second legs can account for: beyond it he slides, as a figure must
+const FASTEST := 7.0                       # metres a second his legs can account for (longer ones more): beyond it he slides, as a figure must
 const OVER := 0.55                         # a ray starts so far above his feet and ends so far below
 const UNDER := 0.80
 
@@ -28,7 +29,7 @@ var _hit_y := 0.0
 var _hit_n := Vector3.UP
 
 
-func setup(walker: Node, figure: Node3D = null) -> bool:
+func setup(walker: Node, figure: Node3D = null, record := {}) -> bool:
 	name = "Hero"
 	top_level = true                         # he keeps his own place and facing: springs, not the walker's
 	_body = walker as CollisionObject3D
@@ -36,7 +37,7 @@ func setup(walker: Node, figure: Node3D = null) -> bool:
 		_ask.exclude = [_body.get_rid()]
 	hero = (load(HERO if figure == null else GAIT) as GDScript).new()
 	add_child(hero)
-	if not (hero.call("build", {"land": false}) if figure == null else hero.call("wear", figure)):
+	if not (hero.call("build", {"land": false, "body": record}) if figure == null else hero.call("wear", figure)):
 		hero.queue_free()
 		hero = null
 		return false
@@ -89,7 +90,7 @@ func sync(dt: float, foot: Vector3, velocity: Vector3, yaw: float) -> void:
 		_y.x = _height(foot.x, foot.z)
 		hero.motion.settle()
 	elif jump.length() > 2.5:                # the world was moved under him (floating origin), or he was put elsewhere: his feet come along
-		hero.motion.shift(jump)
+		hero.motion.shift(jump / hero.metre)
 		_y.x += jump.y
 	if dt > 0.0:
 		var pace := velocity.length()
@@ -98,6 +99,7 @@ func sync(dt: float, foot: Vector3, velocity: Vector3, yaw: float) -> void:
 		_turn.v = clampf(_turn.v, -9.0, 9.0)
 		_y.to(_height(foot.x, foot.z), 5.0, 1.0, dt)
 		_y.x = clampf(_y.x, foot.y - UNDER, foot.y + OVER)
-	hero.motion.grip = velocity.length() <= FASTEST + 0.5
+	var fastest: float = FASTEST * maxf(1.0, hero.metre)
+	hero.motion.grip = velocity.length() <= fastest + 0.5
 	global_transform = Transform3D(Basis.IDENTITY, Vector3(foot.x, _y.x, foot.z))
-	hero.drive(minf(dt, 0.05), velocity.limit_length(FASTEST), _turn.x)
+	hero.drive(minf(dt, 0.05), velocity.limit_length(fastest), _turn.x)

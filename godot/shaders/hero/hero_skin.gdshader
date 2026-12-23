@@ -12,6 +12,7 @@ uniform vec3 tint : source_color = vec3(0.68, 0.48, 0.35);
 uniform vec3 hair : source_color = vec3(0.12, 0.09, 0.07);
 uniform float wet = 0.25;                             // a day's walking
 uniform float pore_k = 0.60;
+uniform float stubble = 1.0;                          // none on a woman's jaw
 uniform vec4 lid = vec4(0.0);                         // blink, left and right, 0 open 1 shut; gaze up and down (radians) the lids follow
 uniform vec3 eye0 = vec3(0.0); uniform vec3 eye1 = vec3(0.0); uniform float eye_r = 0.0125;
 uniform vec4 head_rows[3];                            // the head's rest-to-posed rows
@@ -38,7 +39,7 @@ vec4 tri(sampler2D t, vec3 p, vec3 n, float m) {
 void fragment() {
 	vec3 n0 = normalize(NORMAL), px = dFdx(VERTEX), py = dFdy(VERTEX), rn = normalize(v_rn); vec3 p = v_rest;
 	float mpp = cl_pixel(VERTEX, PROJECTION_MATRIX, VIEWPORT_SIZE.y);
-	float lips = smoothstep(0.10, 0.95, v_b.z) * step(v_b.z, 1.5), nail = step(1.5, v_b.z), scalp = v_a.y, jaw = v_a.z;
+	float lips = smoothstep(0.10, 0.95, v_b.z) * step(v_b.z, 1.5), nail = step(1.5, v_b.z), scalp = v_a.y, jaw = v_a.z * stubble;
 	float lobe = v_a.w * mix(0.10, 1.0, smoothstep(0.03, 0.06, abs(p.x)));      // an ear is thin; behind a nostril the light has the whole nose to come through
 	vec3 map = texture(face, UV).rgb / face_ref; vec3 c = tint * mix(vec3(1.0), clamp(map, 0.25, 1.7), mix(0.75, 0.45, lips));
 	// blood near the surface, thin pale skin over bone, a sunburnt nose, a little unevenness everywhere

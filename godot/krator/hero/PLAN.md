@@ -28,6 +28,7 @@ Read from the source of the game that set the bar (a small downhill longboard ga
 | The rim: land, light, sky, grade | `hero_rim.tscn` | its own scene |
 | The man: body, clothes, hair, motion | `hero_walk.tscn`, `hero_studio.tscn` | their own scenes |
 | Him in any world | `hero_stand_in.gd` | `--hero-pc` |
+| Him on the preset's body, his clothes refitted | `hero_fit.gd` | the same, with a preset of another build |
 | His motion on a preset's own figure | `hero_gait.gd` | `--hero-gait` |
 
 Nothing changes in any world unless one of these is asked for.
@@ -89,9 +90,23 @@ went through five full rounds of simulation after a string of trial runs, to get
 in every picture until someone looked closely: a cuff that hung beside its wrist, and a back stretched to twice its length at a run. Allow
 for that look, close and from all sides, with the stretch drawn on the pattern, before an outfit is called done.
 
-- The recruitable characters have fixed bodies, so each can be simulated on its own body: no blending, no compromise.
-- For characters the player makes with sliders: simulate each outfit on a few bodies a sex and mix the shapes by build. Not tried. The
-  shapes are linear, which is why it should work; a belt is where I would expect it to fail first.
+**Clothes that fit any body**, in four stages, each better than the last and each more work. The first is done.
+
+1. **Refit (done, 2026-12-23: `hero_fit.gd`, `tools/hero_cloth/fit.py`).** Everything worn goes the way of the skin under it, on every body and
+   every end of every slider, when he is built. Skin, joints, eyes, hair, boots and belt too. It costs 9.3 MB once, not a file per body, and
+   0.02 to 0.2 s at the start. The room between cloth and skin shrinks by 3.3 mm at the worst of 18 builds; the clothes unfitted stood 30 to
+   107 mm inside the heaviest. What it does not do is drape again: the folds are the first man's.
+2. **Settle.** After the refit, let the cloth hang for a second or two on the new body in one standing pose, with its own weight, and keep the
+   difference as a correction of the average place of each point. The strides' shapes stay as they are. The solver is there (`solver.py`);
+   it would run once when a preset is saved, or beforehand for fixed characters. It would give a heavy man's belly its own hang.
+3. **Grade and bake.** The cut itself let out: the flat pieces' lengths multiplied by how much the refit stretched them there, then the whole
+   bake on the new body, unattended. Seventeen minutes a body (here), 41 MB each. For the characters with a fixed body who are often seen near.
+4. **Blend.** The bake of a few bodies a sex, their shapes mixed by the sliders, for characters the player makes. The shapes are linear, which is
+   why it should work; a belt is where I would expect it to fail first. Not tried.
+
+Beside those, the older clothes: the 6,600 pieces of the wardrobe already follow the sliders (they were made on a body that does), so nothing above is
+for them. Their trouble is that they have no folds of their own; that is this step's cutting and simulating, an outfit at a time.
+
 - 28 characters at 41 MB are over a gigabyte. Half the points (the run time puts one in the middle of every edge anyway) and 40 shapes
   on the coat in place of 72 come to about 15 MB each by arithmetic. Not tried either: it needs looking at.
 - Hair as strands goes with it: 25,000 for the crop, grown from the scalp by a script, not modelled.

@@ -33,13 +33,16 @@ func _setup() -> void:
 	_pipe = _rd.compute_pipeline_create(_shader)
 
 
-# one garment: the baked arrays as they lie in the file, and what its material reads
-func add(p: RefCounted, n: String, h: Dictionary, kind: int) -> Texture2DRD:
+# one garment: the baked arrays as they lie in the file, and what its material reads. fit: on another body than the one it was made on,
+# the map of each point (hero_fit.gd); size: how much larger that body is
+func add(p: RefCounted, n: String, h: Dictionary, kind: int, fit := PackedVector4Array(), size := 1.0) -> Texture2DRD:
 	var t := Texture2DRD.new()
-	var g := {"tex": t, "points": int(h["n"]), "edges": int(h["m"]), "shapes": int(h["k"]), "kind": kind, "id": [], "set": RID(), "out": RID(), "frame": RID()}
+	var g := {"tex": t, "points": int(h["n"]), "edges": int(h["m"]), "shapes": int(h["k"]), "kind": kind, "size": size, "fitted": not fit.is_empty(), "id": [], "set": RID(), "out": RID(), "frame": RID()}
 	_parts.append(g)
 	if works:
-		RenderingServer.call_on_render_thread(_add.bind(g, [p.raw(n + ".mean"), p.raw(n + ".shapes"), p.raw(n + ".skin"), p.raw(n + ".edges")]))
+		if fit.is_empty():
+			fit.resize(3)                  # a buffer has to be there
+		RenderingServer.call_on_render_thread(_add.bind(g, [p.raw(n + ".mean"), p.raw(n + ".shapes"), p.raw(n + ".skin"), p.raw(n + ".edges"), fit.to_byte_array()]))
 	return t
 
 
@@ -59,6 +62,8 @@ func _add(g: Dictionary, data: Array) -> void:
 	f.usage_bits = RenderingDevice.TEXTURE_USAGE_STORAGE_BIT | RenderingDevice.TEXTURE_USAGE_SAMPLING_BIT | RenderingDevice.TEXTURE_USAGE_CAN_UPDATE_BIT
 	g["out"] = _rd.texture_create(f, RDTextureView.new())
 	us.append(_uniform(RenderingDevice.UNIFORM_TYPE_IMAGE, 5, g["out"]))
+	g["id"].append(_rd.storage_buffer_create(data[4].size(), data[4]))
+	us.append(_uniform(RenderingDevice.UNIFORM_TYPE_STORAGE_BUFFER, 6, g["id"][5]))
 	g["set"] = _rd.uniform_set_create(us, _shader, 0)
 
 
@@ -97,7 +102,8 @@ func _run(frames: Array[PackedByteArray]) -> void:
 		for g in _parts:
 			if not g["set"].is_valid():
 				continue
-			var c := PackedInt32Array([g["points"], g["edges"], g["shapes"], WIDE, stage, g["kind"], 0, 0]).to_byte_array()
+			var c := PackedInt32Array([g["points"], g["edges"], g["shapes"], WIDE, stage, g["kind"], 0, int(g["fitted"])]).to_byte_array()
+			c.encode_float(24, g["size"])
 			_rd.compute_list_bind_uniform_set(l, g["set"], 0)
 			_rd.compute_list_set_push_constant(l, c, c.size())
 			_rd.compute_list_dispatch(l, ceili((g["points"] if stage == 0 else g["edges"]) / 64.0), 1, 1)

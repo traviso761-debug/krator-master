@@ -1,6 +1,7 @@
 extends Node3D
 # The hero under a player's hand, third person, on any land that can tell its height and slope.
 #   var w := HeroWalker.new(); add_child(w); w.setup({"height": f, "normal": f, "camera": cam, "path": points, "land": true})
+#                                              # "body": another build than his own (hero_char.gd)
 #   w.place(178, 1.4)          # on the path, already walking
 #   w.play(dt)                 # every frame, for a player: W A S D, Shift runs, mouse turns the camera, wheel nearer
 #   w.stroll(dt, 1.4)          # or by himself, along the path
@@ -50,7 +51,7 @@ func setup(o: Dictionary) -> bool:
 	hero = HeroChar.new()
 	hero.name = "Hero"
 	add_child(hero)
-	if not hero.build({"land": o.get("land", true)}):
+	if not hero.build({"land": o.get("land", true), "body": o.get("body", {})}):
 		return false
 	hero.stand(_height, _normal)
 	return true

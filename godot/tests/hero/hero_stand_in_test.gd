@@ -128,5 +128,12 @@ func _run() -> void:
 	ok("in a saddle the old figure takes over", not rig.hero.visible and (rig.fig == null or rig.fig.visible))
 	rig.sync_walker(DT, true, true, Vector3.ZERO, 0.0, false)
 	ok("and in first person neither is seen", not rig.visible)
+	if FileAccess.file_exists("res://data/characters/pieces/mpfb_female/base.glb"):        # (the figure tells him which body the preset has)
+		var was: float = rig.hero.hero.metre
+		rig.reload_from_preset({"id": "other", "culture": "iziz", "gender": "female", "morph": {"height": -1.0}})
+		rig.sync_walker(DT, true, false, Vector3.ZERO, 0.0, false)
+		ok("another preset: he is fitted to its build", rig.hero != null and rig.hero.hero.fit != null and rig.hero.hero.fit.woman and rig.hero.hero.metre < 0.85, "legs %.2f of his, %.2f before" % [rig.hero.hero.metre if rig.hero != null else 0.0, was])
+	else:
+		print("     another preset: the woman's pieces are not in this checkout")
 	print("hero_stand_in_test: %s" % ("PASS" if bad == 0 else "FAIL %d" % bad))
 	quit(0 if bad == 0 else 1)

@@ -14,6 +14,7 @@ shader plays back. Nothing here runs in the game.
 | `hair.py` | the crop, the beard, the brows and the lashes, grown strand by strand from his own skin |
 | `tex.py` | weave and hide from the material library, the woven bands and roundels drawn thread by thread, the face map, skin's relief |
 | `export.py` | everything into one file, `godot/data/hero/char/hero.bin`, and the textures beside it |
+| `fit.py` | what lets all of it follow another build: `godot/data/hero/char/fit.bin`, read by `krator/hero/hero_fit.gd` |
 
 ## A whole bake
 
@@ -27,14 +28,37 @@ python leather.py <body> <anims> kit.npz sim/sim_idle.npz
 python hair.py <body> <anims> hair.npz
 python bake.py <body> <anims> gaits.npz sim/ kit.npz bake.npz                               # 3 min
 python export.py <body> <anims> gaits.npz kit.npz hair.npz bake.npz <godot/data/hero/char/hero.bin> <godot/data/hero/char/tex>
+python fit.py <man.glb> <man.morph.bin> <woman.glb> <woman.morph.bin> <godot/data/characters> <hero.bin> <godot/data/hero/char/fit.bin>    # 35 s
 ```
 
 What the shapes lose against the simulation (2026-12-23, over 1,307 frames; how far off the points are, half of them and 95 in 100):
 braccae 0.6 and 4.7 mm, tunica 2.5 and 11 mm, focale 0.7 and 4.8 mm, lacinia 2.3 and 10.2 mm.
 
 A new outfit is a new cutting table in `pattern.py` and a row a garment in `hero_char.gd`'s `STUFF`. The tunic's side vents
-have their facing drawn by the shader: move the cut (`slitR`) and move `vent()` in `hero_cloth.gdshader` with it. A new body needs the whole bake again: the
-shapes hold for one figure, one build.
+have their facing drawn by the shader: move the cut (`slitR`) and move `vent()` in `hero_cloth.gdshader` with it.
+
+## Other bodies
+
+The clothes are simulated on one man. `fit.py` lets them follow any other build: Krator's man, woman and giant are one mesh of 13,380 points
+in one order, so a build is a way those points went, and each point worn goes the way of the skin round it. It listens to 14 of 2,200 points
+spread over the skin (a local fit, linear in where they went) and takes the slope of that fit too, which turns and stretches the cloth's own
+directions. The game sums it once, when he is built or the preset changes: one matrix a point, laid on the rest shape before the bones
+carry it. A new outfit on the same man needs this run again after `export.py`, no new simulation (boots, belt and the coat whose skirt the hands
+hang beside are named in `fit.py`). The bodies are `base.glb` and `base.morph.bin` as `core/charactermodels` makes them; the second holds
+where the sliders take each point, and neither is in git.
+
+What it keeps from the bake: how many folds there are, where they fall and how they move. What it cannot do: a wide man's skirt is not cut
+with more cloth, so it does not fall in more folds; a sleeve on a thick arm is as loose as it was, not looser.
+
+`python fit.py --check ... fit.bin` lays everything on 18 builds at the ends of the sliders and measures (2026-12-23): the room between cloth
+and skin shrinks by 3.3 mm at the worst (a heavy, strong, tall man) and by under 2.5 on nearly all; no thread's edge grows past 1.48 of its
+length, and that where the skin under it grows as much. The clothes as they were, on that same man, stand 30 to 107 mm inside him; the
+check sees that too.
+
+- **Which limb a point listens to matters more than how many points.** Let free, the scarf took its way from the upper arms and stretched to
+  twice its length on the tallest man; a skirt's hem beside a wrist took a share of the forearm and flickered. `limbs` in `fit.py`.
+- **The arms have to be told too.** On narrow shoulders and wide hips the hands hang in the skirt. `fit.py` measures how far each build's hand
+  is from its own skirt (`room`), and `hero_motion.gd` holds the arms out by that much, whole when standing and half when walking.
 
 Things learned, each of which cost a broken bake:
 
