@@ -6,7 +6,7 @@
 # Relative file and dir paths are resolved from host/.
 
 [sync]
-menagerie = "WorldMenagerie"   # the World Menagerie: the git subtree embedded here, its only copy
+menagerie = "../../WorldMenagerie"   # the World Menagerie: its own repo (JAT117/WorldMenagerie), checked out beside this one; absent, Krator is served alone
 menagerie_index = "/menagerie"       # the Menagerie's front page moves here: / is Krator's
 drop_routes = ["/voth"]              # the Menagerie's Voth is not served: Krator's is (route below)
 drop_paths = ["voth.html", "src/voth", "css/voth.css"]   # and its files are not copied
