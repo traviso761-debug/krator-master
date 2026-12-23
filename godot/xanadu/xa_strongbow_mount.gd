@@ -282,6 +282,12 @@ func height_at(x: float, z: float) -> float:
 	return float(region.call("height_at", w.x, w.z)) - transform.origin.y
 
 
+## what the town stands on: the ground, or the design's own scree where it lies over it (once built; its houses open in it)
+var _land := Callable()
+func land_at(x: float, z: float) -> float:
+	return float(_land.call(x, z)) if _land.is_valid() else height_at(x, z)
+
+
 ## THE GROUND FOR A WORKER: the design's fit reads the ground some 200,000 times (every vertex of its town, its cliff's ends); on
 ## a worker it must not touch the region (its level caches are the main thread's), so the ground under the whole design is read
 ## here first, on the main thread, into a grid it then reads (HG_*: 8 m), HG_BUDGET_MS of it a frame on the camera's approach
@@ -337,18 +343,25 @@ func build_now() -> void:
 	var whole := SbHomes.has_kit()
 	report["standins"] = SbHomes.strip(d) if whole else 0
 	report["rows"] = SbHuman.rows(d, k)
+	# the cliff first: its scree is what the houses nearest it stand on. Where the cliff's end comes down it is deep: no house there
+	report["rock"] = SbSeat.fit_rock(d, ground, FACE_FROM / k, FACE_TO / k, ROCK_TINT, SbSeat.HILL_FOOT)
+	var land := SbSeat.on_scree(d, ground)
+	_land = func(x: float, z: float) -> float:
+		return float(sb_lip_y) + float(land.call(x / k, (z - design_z) / k)) * k
 	var fits := func(p: Dictionary, q: Dictionary) -> bool:
-		var h := SbHuman.plot_ground(p, ground)
-		return (h.z - h.x) * k < minf(BURY, float(SbHuman.TALL.get(q["key"], 11.0)) * 0.5)
+		var h := SbHuman.plot_ground(p, land)
+		return (h.z - h.x) * k < minf(BURY, float(SbHuman.TALL.get(q["key"], 11.0)) * 0.5) and (h.x - SbHuman.plot_ground(p, ground).x) * k < BURY
 	report["town"] = SbHuman.town(d, k, fits)
 	houses = (report["town"] as Dictionary)["plots"]
-	SbHuman.level(houses, ground, BURY / k)
+	SbHuman.level(houses, land, BURY / k)
 	report["stalls"] = SbHuman.stalls(d, k, SbRefit.lobby_rect(k))
 	report["doors"] = SbHuman.carve(d, SbRefit.cuts(k))
 	report["cleared"] = SbRefit.clear(d)
 	var t1b := Time.get_ticks_msec()
 	report["drape"] = SbSeat.drape(d, ground, SbSeat.HILL_FOOT, houses)
-	report["rock"] = SbSeat.fit_rock(d, ground, FACE_FROM / k, FACE_TO / k, ROCK_TINT, SbSeat.HILL_FOOT)
+	report["blocks"] = SbSeat.seat_blocks(d, land, houses)
+	if whole:
+		report["scree_cut"] = SbSeat.cut_scree(d, SbHomes.holes(houses, k))
 	var t2 := Time.get_ticks_msec()
 	d.transform = design_xf()
 	arcology = d
@@ -359,7 +372,7 @@ func build_now() -> void:
 		homes = SbHomes.new()
 		homes.name = "Homes"
 		add_child(homes)
-		homes.call("build", houses, design_xf(), k, false, height_at)
+		homes.call("build", houses, design_xf(), k, false, land_at)
 		report["homes"] = homes.get("metrics")
 	var t4 := Time.get_ticks_msec()
 	refit = SbRefit.new()

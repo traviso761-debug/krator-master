@@ -11,6 +11,8 @@ extends Node3D
 ##     the ground stands over its floor, a stone wall holds the hill: up the outside of the house's own walls (a window under the
 ##     ground looks on stone), and as low walls beside the yard. All stand open, with their own rooms' walls.
 ##   - the kit draws no ground floors: boards are laid in the rooms.
+##   - a house stands level with the street at the middle of its front, so along a steep street the doors at a row's downhill end
+##     stand over it: stone steps go up to those (_steps), beside the terrace's edge, uphill.
 
 const SbHuman := preload("res://strongbow/sb_human.gd")
 const XaRooms := preload("res://xanadu/xa_rooms.gd")
@@ -38,6 +40,19 @@ const WALLS := {
 	"xa_scrap_bath": [-5.99, -13.0, 5.99, 6.9, 0.08, 0.0, 5.0, 0], "xa_scrap_tank_house": [-2.44, -2.44, 2.44, 0.0, 0.0, 0.0, 0.0, 1]}
 const MASK_CELL := 0.5
 const HOLD_STEP := 2.0                         # the stone holding the hill, in pieces this long at most
+## the steps up to a door that stands over the street: from this drop on, before a yard no deeper than this (a farm's door is far back
+## in its yard, which is entered at the middle); a riser, a tread, the landing's length, the flight's width, the terrace's top under
+## the floor; a flight straight out no longer than this (the verge between a plot and its street is about a metre)
+const STEP_FROM := 0.3
+const STEP_YARD := 6.0
+const RISE := 0.17
+const TREAD := 0.3
+const LANDING := 1.3
+const STEPS_W := 1.0
+const TERRACE := 0.03
+const STEPS_OUT := 0.95
+## where the steps meet the terrace, for a door with the kit's own crates or posts before it: door x -> x
+const STEPS_AT := {"xa_scrap_bazaar": {-13.7: -12.0, -7.7: -7.2, -1.7: -1.4, 4.3: 4.9, 10.3: 10.5}, "xa_scrap_shacks": {-2.52: -1.8, 4.28: 2.3}}
 
 var metrics := {}
 var lots: Array = []                           # KratorMultikitCity's, in this node's frame
@@ -67,7 +82,7 @@ static func strip(design: Node3D) -> int:
 
 ## `plots`: SbHuman's, levelled; X: the design's place in this node's frame, k its scale. On any thread, out of the tree
 ## `feet`: a course of stone under each to the lowest ground on its plot (a host without footings of its own)
-## `ground`: (x, z) -> the ground's height, this node's frame: a host whose hillside runs into the houses
+## `ground`: (x, z) -> the height of what the town stands on (the ground, or the design's scree over it), this node's frame
 func build(plots: Array, X: Transform3D, k: float, feet := false, ground := Callable()) -> void:
 	var t0 := Time.get_ticks_msec()
 	var meta: Dictionary = (JSON.parse_string(FileAccess.get_file_as_string("%s/%s.glb.json" % [DIR, KIT])) as Dictionary)["prototypes"]
@@ -94,12 +109,13 @@ func build(plots: Array, X: Transform3D, k: float, feet := false, ground := Call
 		var M: Dictionary = meta[key + "#0"]
 		var L := {"id": h["id"], "key": key, "kit": KIT, "v": 0, "x": at.x, "y": at.y + OVER, "z": at.z, "ry": float(ex[1]) if not ex.is_empty() else atan2(n.x, n.y),
 			"w": float(M["w"]), "d": float(M["d"]), "h": float(M["h"]), "bounds": M["lighting"]["bounds"]}
+		if not bool(h["extra"]):
+			L["edge"] = float((L["bounds"] as Array)[5]) if feet else float(p["b"]) * k + 0.08     # its terrace's, out in front
 		L["low"] = at.y + (float(h["low"]) - float(h["level"])) * k
 		if ground.is_valid() and not bool(h["extra"]) and (float(h["high"]) - float(h["level"])) * k > IN_HILL:
 			in_hill += 1
 			if WALLS.has(key):
-				var W := _walls(key)
-				L["mask"] = Rect2(W.position - Vector2.ONE * EDGE, Vector2(W.size.x + 2.0 * EDGE, maxf(W.end.y, float(p["b"]) * k) - W.position.y + EDGE))
+				L["mask"] = _hill_rect(key, p, k)
 		lots.append(L)
 		city.only_protos["%s:%s#0" % [KIT, key]] = true
 	city.only_protos["%s:xa_scrap_serai#0" % KIT] = true
@@ -121,9 +137,39 @@ func build(plots: Array, X: Transform3D, k: float, feet := false, ground := Call
 		mask = _mask()
 		_hold(ground, body)
 	_collide(body, serai, meta["xa_scrap_serai#0"], k)
+	if ground.is_valid():
+		_steps(ground)
 	var rep: Dictionary = city_root.get_meta("report")
 	metrics.merge({"houses": lots.size(), "massing": int(rep["massing_lots"]) + int((serai.get_meta("report") as Dictionary)["massing_lots"]), "in_hill": in_hill,
 		"multimeshes": int(rep["multimesh_nodes"]), "ms": Time.get_ticks_msec() - t0})
+
+
+## what of a house's plot the hill is taken out of (its frame, metres): its walls, and its yard out to the street
+static func _hill_rect(key: String, p: Dictionary, k: float) -> Rect2:
+	var W := _walls(key)
+	return Rect2(W.position - Vector2.ONE * EDGE, Vector2(W.size.x + 2.0 * EDGE, maxf(W.end.y, float(p["b"]) * k) - W.position.y + EDGE))
+
+
+## the same as outlines in the design's plan, for the design's own scree (sb_seat.gd cut_scree): of each house the land runs into
+static func holes(plots: Array, k: float) -> Array:
+	var out := []
+	for h: Dictionary in plots:
+		var key := str(h["key"])
+		if bool(h["extra"]) or not WALLS.has(key) or (float(h["high"]) - float(h["level"])) * k <= IN_HILL:
+			continue
+		var p: Dictionary = h["plot"]
+		var r := _hill_rect(key, p, k)
+		var P := PackedVector2Array([r.end, Vector2(r.position.x, r.end.y)])
+		if int(WALLS[key][7]) == 1:
+			for i in 9:
+				P.append(Vector2(r.get_center().x, r.position.y + r.size.x * 0.5) + Vector2.from_angle(PI + PI * i / 8.0) * r.size.x * 0.5)
+		else:
+			P.append_array([r.position, Vector2(r.end.x, r.position.y)])
+		var n: Vector2 = p["n"]
+		for i in P.size():
+			P[i] = (p["o"] as Vector2) + Vector2(SbHuman.PAGE.x, SbHuman.PAGE.z) + (Vector2(n.y, -n.x) * P[i].x + n * P[i].y) / k
+		out.append(P)
+	return out
 
 
 static func _walls(key: String) -> Rect2:
@@ -259,6 +305,139 @@ static func _prism(st: SurfaceTool, body: Node, T: Transform3D, a: Vector2, b: V
 	var sh := ConvexPolygonShape3D.new()
 	sh.points = P
 	body.call("queue_shape", sh, T)
+
+
+## a house's own doors on its street: [x in its frame, how far its wall stands out, the opening's width]
+static func street_doors(key: String) -> Array:
+	var out := []
+	var front := -INF
+	for r: Dictionary in XaRooms.item(key, 0).get("rooms", []):
+		for d: Dictionary in r.get("doors", []):
+			if str(d.get("to", "")) == "street" and float(d["n"][1]) < -0.7 and float(r["y"]) < 0.6:
+				out.append([float(d["at"][0]), float(d["at"][1]), float(d["w"])])
+				front = maxf(front, float(d["at"][1]))
+	return out.filter(func(d: Array) -> bool: return float(d[1]) > front - 1.5)
+
+
+## the doors of a lot whose terrace stands over the ground before it: [the door, where the way down starts (x), how far up it is]
+static func high_doors(L: Dictionary, ground: Callable) -> Array:
+	var out := []
+	if not L.has("edge"):
+		return out
+	var E := float(L["edge"])
+	for d: Array in street_doors(str(L["key"])):
+		if E - float(d[1]) > STEP_YARD:
+			continue
+		var x := float(d[0])
+		for at: float in STEPS_AT.get(L["key"], {}):
+			if absf(at - x) < 0.05:
+				x = float(STEPS_AT[L["key"]][at])
+				break
+		var drop := -TERRACE - _over(L, ground, x, E + STEPS_W * 0.5)
+		if drop >= STEP_FROM:
+			out.append([d, x, drop])
+	return out
+
+
+## the ground over a lot's floor at a point of its frame
+static func _over(L: Dictionary, ground: Callable, x: float, z: float) -> float:
+	var w := XaRooms._xf(L) * Vector3(x, 0.0, z)
+	return float(ground.call(w.x, w.z)) - w.y
+
+
+## steps from the street up to each door that stands over it: a few straight out, or a landing by the terrace's edge and a flight
+## along it, the way the ground comes up to meet it soonest. L["steps"]: [x, drop, the flight's start and way (its frame's x, z), treads]
+func _steps(ground: Callable) -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var body: StaticBody3D = XaShapeBody.new()
+	body.name = "StepColliders"
+	var n := 0
+	var longest := 0
+	for L: Dictionary in lots:
+		var T := XaRooms._xf(L)
+		for h: Array in high_doors(L, ground):
+			var x := float(h[1])
+			var E := float(L["edge"])
+			var from := Vector2(x, E)
+			var way := Vector2(0.0, 1.0)
+			var m := _treads(L, ground, from, way)
+			if float(m) * TREAD > STEPS_OUT:
+				m = 1 << 20
+				for s: float in [-1.0, 1.0]:
+					var f := Vector2(x + s * LANDING * 0.5, E + STEPS_W * 0.5)
+					var c := _treads(L, ground, f, Vector2(s, 0.0))
+					if c < m:
+						m = c
+						from = f
+						way = Vector2(s, 0.0)
+				var c0 := Vector2(x - LANDING * 0.5, E)
+				_block(st, T, Rect2(c0, Vector2(LANDING, STEPS_W)), -TERRACE, minf(_over(L, ground, x - LANDING * 0.5, E + STEPS_W), _over(L, ground, x + LANDING * 0.5, E + STEPS_W)) - 0.5, body)
+			var side := Vector2(way.y, way.x).abs() * (STEPS_W if way.x != 0.0 else LANDING) * 0.5
+			for i in m:
+				var a := from + way * TREAD * float(i) - side
+				var b := from + way * TREAD * float(i + 1) + side
+				var c := (a + b) * 0.5
+				_block(st, T, Rect2(a, Vector2.ZERO).expand(b), -TERRACE - RISE * float(i + 1), _over(L, ground, c.x, c.y) - 0.5)
+			# the walker's: one slope over the treads' edges, from the top one's back to the ground
+			var P := PackedVector3Array()
+			for e: Array in [[from, -TERRACE], [from + way * TREAD * float(m + 1), -TERRACE - RISE * float(m + 1)]]:
+				for s: float in [-1.0, 1.0]:
+					var q: Vector2 = (e[0] as Vector2) + side * s
+					P.append(Vector3(q.x, float(e[1]), q.y))
+					P.append(Vector3(q.x, float(e[1]) - 0.4, q.y))
+			var sh := ConvexPolygonShape3D.new()
+			sh.points = P
+			body.call("queue_shape", sh, T)
+			(L.get_or_add("steps", []) as Array).append([x, float(h[2]), from, way, m])
+			longest = maxi(longest, m)
+			n += 1
+	metrics["steps"] = n
+	metrics["steps_longest"] = longest
+	if n == 0:
+		body.free()
+		return
+	var mi := MeshInstance3D.new()
+	mi.name = "Steps"
+	mi.mesh = st.commit()
+	mi.material_override = XaPbrMaterials.get_palette().get("slate_wall") as Material
+	add_child(mi)
+	add_child(body)     # (last: it takes its queued shapes as it enters the tree)
+
+
+## how many treads from `from` along `way` until the ground is up to the next one
+static func _treads(L: Dictionary, ground: Callable, from: Vector2, way: Vector2) -> int:
+	for i in 60:
+		var q := from + way * TREAD * (float(i) + 0.5)
+		if _over(L, ground, q.x, q.y) > -TERRACE - RISE * float(i + 1) - 0.02:
+			return i
+	return 60
+
+
+## a block of stone in a lot's frame, drawn but for its underside; solid with a body
+static func _block(st: SurfaceTool, T: Transform3D, r: Rect2, top: float, bottom: float, body: Node = null) -> void:
+	var box := AABB(Vector3(r.position.x, bottom, r.position.y), Vector3(r.size.x, top - bottom, r.size.y))
+	var c := box.get_center()
+	var h := box.size * 0.5
+	for f: Array in [[Vector3.UP, Vector3.RIGHT], [Vector3.RIGHT, Vector3.BACK], [Vector3.LEFT, Vector3.FORWARD], [Vector3.BACK, Vector3.LEFT], [Vector3.FORWARD, Vector3.RIGHT]]:
+		var nr: Vector3 = f[0]
+		var u: Vector3 = f[1]
+		var v := nr.cross(u)
+		var o := c + nr * absf(h.dot(nr))
+		var U := u * absf(h.dot(u))
+		var V := v * absf(h.dot(v))
+		var q := [o - U - V, o - U + V, o + U + V, o + U - V]
+		if (q[2] - q[0]).cross(q[1] - q[0]).dot(nr) < 0.0:      # (the winding _prism draws)
+			q.reverse()
+		for i: int in [0, 1, 2, 0, 2, 3]:
+			var p: Vector3 = q[i]
+			st.set_normal(T.basis * nr)
+			st.set_uv(Vector2(p.dot(u), p.dot(v)))
+			st.add_vertex(T * p)
+	if body != null:
+		var b := BoxShape3D.new()
+		b.size = box.size
+		body.call("queue_shape", b, T * Transform3D(Basis.IDENTITY, c))
 
 
 ## boards in the ground-floor rooms: the kit draws the upper storeys' floors, but leaves the lowest to the ground it stands on

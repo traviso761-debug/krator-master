@@ -353,6 +353,181 @@ static func _fit(v: Vector3, kind: int, tp: float, ground: Callable, cols: Dicti
 	return Vector3(v.x, y1, z)
 
 
+## the rock's scree as ground: (x, z) -> the higher of `ground` and the fitted scree there (the design's frame). The page stands the
+## houses nearest the cliff on its scree, up to 5.7 m over the floor: set on the ground alone they are sunk in it
+const SCREE_TOP := FLOOR + 190.0      # nothing of it stands higher, the hillside's 25 m under it counted
+const SCREE_CELL := 16.0
+static func on_scree(design: Node3D, ground: Callable) -> Callable:
+	var mi := rock_of(design)
+	if mi == null:
+		return ground
+	var F := mi.mesh.get_faces()
+	var H := {}
+	for i in range(0, F.size(), 3):
+		var a := F[i]
+		var b := F[i + 1]
+		var c := F[i + 2]
+		if maxf(a.y, maxf(b.y, c.y)) > SCREE_TOP or absf((b - a).cross(c - a).normalized().y) < 0.35:
+			continue
+		var r := Rect2(a.x, a.z, 0.0, 0.0).expand(Vector2(b.x, b.z)).expand(Vector2(c.x, c.z))
+		for u in range(int(floorf(r.position.x / SCREE_CELL)), int(floorf(r.end.x / SCREE_CELL)) + 1):
+			for v in range(int(floorf(r.position.y / SCREE_CELL)), int(floorf(r.end.y / SCREE_CELL)) + 1):
+				(H.get_or_add(Vector2i(u, v), []) as Array).append([a, b, c])
+	return func(x: float, z: float) -> float:
+		var h := float(ground.call(x, z))
+		for t: Array in H.get(Vector2i(int(floorf(x / SCREE_CELL)), int(floorf(z / SCREE_CELL))), []):
+			var a: Vector3 = t[0]
+			var b: Vector3 = t[1]
+			var c: Vector3 = t[2]
+			var d := (b.z - c.z) * (a.x - c.x) + (c.x - b.x) * (a.z - c.z)
+			if absf(d) < 0.0001:
+				continue
+			var u := ((b.z - c.z) * (x - c.x) + (c.x - b.x) * (z - c.z)) / d
+			var v := ((c.z - a.z) * (x - c.x) + (a.x - c.x) * (z - c.z)) / d
+			if u >= 0.0 and v >= 0.0 and u + v <= 1.0:
+				h = maxf(h, a.y * u + b.y * v + c.y * (1.0 - u - v))
+		return h
+
+
+## the blocks fallen from the cliff: the one row of pieces lying along its whole foot and nowhere else (two rows out over the farms run as far)
+static func blocks_of(design: Node3D) -> MultiMeshInstance3D:
+	for mm: MultiMeshInstance3D in SbHuman.multis(design):
+		var M := mm.multimesh
+		var st := SbHuman.stride(M)
+		var B := M.buffer
+		var x := Vector2(INF, -INF)
+		var low := M.instance_count > 0
+		for k in M.instance_count:
+			var o := SbHuman.get_xf(B, k * st).origin
+			x = Vector2(minf(x.x, o.x), maxf(x.y, o.x))
+			low = low and o.y < FLOOR + 400.0 and o.z > 0.0 and o.z < 170.0
+		if low and x.y - x.x > 1800.0:
+			return mm
+	return null
+
+
+## each of them on the scree or the ground there (`land`, on_scree's), as deep in it as the page lays them: moved with the ground alone
+## they hung in the air where the fit takes the scree down. One that lies in a house (the page has two in one) is left out
+const BLOCK_UP := 0.46                # a block's middle over what it lies on, metres of the design
+static func seat_blocks(design: Node3D, land: Callable, houses: Array) -> Dictionary:
+	var rep := {"seated": 0, "left_out": 0, "hung": 0}
+	var mm := blocks_of(design)
+	if mm == null:
+		return rep
+	var M := mm.multimesh
+	var st := SbHuman.stride(M)
+	var B := M.buffer
+	var F := M.mesh.get_faces()
+	var hash := SbHuman.plot_hash(houses)
+	for k in M.instance_count:
+		var T := SbHuman.get_xf(B, k * st)
+		var h := float(land.call(T.origin.x, T.origin.z))
+		var low := INF
+		var wide := 0.0
+		for p: Vector3 in F:
+			var q := T.basis * p
+			low = minf(low, q.y)
+			wide = maxf(wide, Vector2(q.x, q.z).length())
+		rep["hung"] = int(rep["hung"]) + (1 if T.origin.y + low > h else 0)
+		if SbHuman.house_at(T.origin, houses, hash, wide * 0.7) >= 0:
+			SbHuman.put_xf(B, k * st, SbHuman.hide_xf(T))
+			rep["left_out"] = int(rep["left_out"]) + 1
+			continue
+		T.origin.y = h + BLOCK_UP
+		SbHuman.put_xf(B, k * st, T)
+		rep["seated"] = int(rep["seated"]) + 1
+	M.buffer = B
+	return rep
+
+
+## the scree taken out of the houses it runs into, as their host takes its hill out of them (sb_homes.gd): `holes`, convex outlines
+## (PackedVector2Array: the design's x, z). Returns the faces cut
+static func cut_scree(design: Node3D, holes: Array) -> int:
+	var mi := rock_of(design)
+	if mi == null or holes.is_empty():
+		return 0
+	var E := []                           # [bounds, its sides: [outward, how far out]]
+	for h: PackedVector2Array in holes:
+		var r := Rect2(h[0], Vector2.ZERO)
+		var mid := Vector2.ZERO
+		for q: Vector2 in h:
+			r = r.expand(q)
+			mid += q / float(h.size())
+		var sides := []
+		for i in h.size():
+			var d := h[(i + 1) % h.size()] - h[i]
+			var o := Vector2(d.y, -d.x).normalized()
+			if o.dot(mid - h[i]) > 0.0:
+				o = -o
+			sides.append([o, o.dot(h[i])])
+		E.append([r, sides])
+	var arr := mi.mesh.surface_get_arrays(0)
+	var V: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var I := SbHuman.index_of(arr)
+	var keep := PackedInt32Array()
+	var add := []                         # [i0, i1, i2, weights], as SbHuman._append takes them
+	var cut := 0
+	for t in range(0, I.size(), 3):
+		var tri := [V[I[t]], V[I[t + 1]], V[I[t + 2]]]
+		var polys := [[Vector3(1, 0, 0), Vector3(0, 1, 0), Vector3(0, 0, 1)]]
+		var hit := false
+		if maxf(tri[0].y, maxf(tri[1].y, tri[2].y)) < SCREE_TOP:
+			var A := Rect2(tri[0].x, tri[0].z, 0.0, 0.0).expand(Vector2(tri[1].x, tri[1].z)).expand(Vector2(tri[2].x, tri[2].z)).grow(0.001)
+			for e: Array in E:
+				if not A.intersects(e[0]):
+					continue
+				var next := []
+				for p: Array in polys:
+					var o := _beside(p, tri, e[1])
+					hit = hit or bool(o[1])
+					next.append_array(o[0] if o[1] else [p])
+				polys = next
+		if not hit:
+			keep.append_array(I.slice(t, t + 3))
+			continue
+		cut += 1
+		for p: Array in polys:
+			for j in range(1, p.size() - 1):
+				for w: Vector3 in [p[0], p[j], p[j + 1]]:
+					keep.append(V.size() + add.size())
+					add.append([I[t], I[t + 1], I[t + 2], w])
+	if cut == 0:
+		return 0
+	SbHuman._append(arr, add)
+	arr[Mesh.ARRAY_INDEX] = keep
+	var m := ArrayMesh.new()
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	mi.mesh = KratorCook.cook_mesh(m)
+	return cut
+
+
+## a face's piece p (corners as weights of the face's own) less what stands within all of `sides`: [the pieces left, any taken]
+static func _beside(p: Array, tri: Array, sides: Array) -> Array:
+	var left := []
+	var inside := p
+	for s: Array in sides:
+		var o: Vector2 = s[0]
+		var D := PackedFloat32Array()
+		for w: Vector3 in inside:
+			var q: Vector3 = tri[0] * w.x + tri[1] * w.y + tri[2] * w.z
+			D.append(o.x * q.x + o.y * q.z - float(s[1]))
+		var out := []
+		var within := []
+		for i in inside.size():
+			var j := (i + 1) % inside.size()
+			(out if D[i] > 0.0 else within).append(inside[i])
+			if (D[i] > 0.0) != (D[j] > 0.0):
+				var m := (inside[i] as Vector3).lerp(inside[j], D[i] / (D[i] - D[j]))
+				out.append(m)
+				within.append(m)
+		if out.size() >= 3:
+			left.append(out)
+		inside = within
+		if inside.size() < 3:
+			return [left, false]
+	return [left, true]
+
+
 ## The rock as a walker meets it, its points taken by X. The design draws it from both sides and winds its plateau face down: solid
 ## from below only, that is a ceiling where it comes up out of the ground, and a walker stops at it. Its floors are turned up here
 ## (not in the drawn mesh: that would change its light) and its faces solid from both sides
@@ -414,6 +589,40 @@ static func notch(mi: MeshInstance3D, to_design: Transform3D) -> int:
 		m.surface_set_material(0, mi.mesh.surface_get_material(0))
 		mi.mesh = m
 	return dropped
+
+
+## a world's ground brought up under the foot's level boxes and out over their ease, to FILL_UNDER below what stands there: the
+## apron lay up to 3 m under the design's floor there, and the houses and streets round the plaza hung over it. Its height grid
+## (KData.height_at's) and its mesh `mi` alike. Returns the grid's points raised
+const FILL_UNDER := 0.15
+static func fill(g: Node3D, mi: MeshInstance3D, grid_to_design: Transform3D, mesh_to_design: Transform3D, foot := WORLD_FOOT) -> int:
+	if g == null or mi == null or mi.mesh == null or not g.has_meta("grid") or g.has_meta("field"):
+		return 0
+	var up := func(p: Vector3) -> float:      # how far a point of the ground goes up
+		return maxf(lerpf(FLOOR - FILL_UNDER, p.y, drape_w(p.x, p.z, foot)) - p.y, 0.0) if p.y < FLOOR and p.y > FLOOR - 12.0 else 0.0
+	var grid: Dictionary = (g.get_meta("grid") as Dictionary).duplicate()
+	var h: PackedFloat32Array = grid["h"]
+	var nx := int(grid["nx"])
+	var n := 0
+	for i in h.size():
+		var d: float = up.call(grid_to_design * Vector3(float(grid["x0"]) + float(i % nx) * float(grid["step"]), h[i], float(grid["z0"]) + float(i / nx) * float(grid["step"])))
+		if d > 0.0:
+			h[i] += d
+			n += 1
+	if n == 0:
+		return 0
+	grid["h"] = h
+	g.set_meta("grid", grid)
+	var arr := mi.mesh.surface_get_arrays(0)
+	var V: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	for i in V.size():
+		V[i].y += float(up.call(mesh_to_design * V[i]))
+	arr[Mesh.ARRAY_VERTEX] = V
+	var m := ArrayMesh.new()
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	m.surface_set_material(0, mi.mesh.surface_get_material(0))
+	mi.mesh = m
+	return n
 
 
 ## a point of the design's frame standing in the open bay, over its floor

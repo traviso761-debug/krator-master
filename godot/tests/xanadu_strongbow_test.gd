@@ -78,6 +78,8 @@ func _process(_d: float) -> bool:
 	_ground()
 	_lifts()
 	_doors()
+	_steps()
+	_scree()
 	_rooms()
 	_caravan()
 	_line()
@@ -654,6 +656,174 @@ func _doors() -> void:
 		for t: float in [-1.6, -0.8, 0.0, 0.8, 1.6]:
 			wall = wall or not _stands(c + side + axis * t + Vector3(0.0, 0.06, 0.0)) or not _stands(c - side + axis * t + Vector3(0.0, 0.06, 0.0))
 		ok("  negative: beside it stands a wall", wall)
+
+
+## THE STEPS (the owner, 2026-12-23): along a steep street a house's downhill doors stand over it; a person walks up to each. Down from
+## the yard before the door, over the landing and the flight, to the ground: no rise over a step's, and room to stand all the way
+func _steps() -> void:
+	var homes: Node3D = sb.get("homes")
+	if homes == null:
+		return
+	var body := homes.get_node_or_null("StepColliders") as StaticBody3D
+	ok("steps go up to doors that stand over the street", body != null and homes.has_node("Steps"))
+	if body == null:
+		return
+	var skip: Array[RID] = []
+	for n: String in ["_col_body", "_col_next"]:        # (the ground is read where it is, not where its collider's window is)
+		var g: Variant = rg.get(n)
+		if g is StaticBody3D:
+			skip.append((g as StaticBody3D).get_rid())
+	var bare: Array[RID] = skip.duplicate()
+	bare.append(body.get_rid())
+	var n := 0
+	var missed := 0
+	var worst := 0.0
+	var shut := []
+	var foot := 0.0
+	var most := 0.0
+	var least := INF
+	var over := func(L: Dictionary, x: float, z: float) -> float:
+		var q := XaRooms._xf(L) * Vector3(x, 0.0, z)
+		return float(sb.call("land_at", q.x, q.z)) - q.y
+	for L: Dictionary in homes.get("lots"):
+		if not L.has("edge"):
+			continue
+		var E := float(L["edge"])
+		var S: Array = L.get("steps", [])
+		# every one of its doors on the street, by its own count: over the ground a metre out from its terrace by more than a step
+		for d: Array in SbHomes.street_doors(str(L["key"])):
+			if E - float(d[1]) < SbHomes.STEP_YARD and -float(over.call(L, float(d[0]), E + 0.5)) > SbHomes.STEP_FROM + 0.25 \
+					and not S.any(func(s: Array) -> bool: return absf(float(s[0]) - float(d[0])) < 2.1):
+				missed += 1
+		var Q := XaRooms._xf(L)
+		for s: Array in S:
+			n += 1
+			var from: Vector2 = s[2]
+			var way: Vector2 = s[3]
+			var pts := [Vector2(float(s[0]), E - 0.45), Vector2(float(s[0]), E - 0.1)]
+			var turn := Vector2(float(s[0]), from.y)
+			for i in range(1, 4):
+				pts.append(pts[1].lerp(turn, i / 3.0) if way.x != 0.0 else pts[1].lerp(from, i / 3.0))
+			var start: Vector2 = pts[pts.size() - 1]
+			var end := from + way * SbHomes.TREAD * float(int(s[4]))
+			var m := int(ceilf(start.distance_to(end) / 0.1))
+			for i in range(1, m + 1):
+				pts.append(start.lerp(end, float(i) / float(m)))
+			var was := INF
+			for p: Vector2 in pts:
+				var y := _under(Q * Vector3(p.x, 1.0, p.y), 6.0, skip) - Q.origin.y
+				if was < INF:
+					worst = maxf(worst, absf(was - y))
+				was = y
+				if not _stands(Q * Vector3(p.x, y + 0.05, p.y), skip) and not _stands(Q * Vector3(p.x, y + 0.15, p.y), skip):     # (or up a kerb: the street's edge)
+					var c := CapsuleShape3D.new()
+					c.radius = 0.35
+					c.height = 1.8
+					var by := []
+					for h: Dictionary in _meets(c, Q * Vector3(p.x, y + 1.03, p.y), 0.0, skip):
+						by.append(str((h["collider"] as Node).name))
+					shut.append("%s %s, door %.1f, way %s, at %.2f, %.2f, %.2f (edge %.2f): %s" % [L.get("id", ""), L["key"], s[0], way, p.x, y, p.y, E, by])
+			foot = maxf(foot, absf(was - float(over.call(L, end.x, end.y))))
+			# and as it would be without them
+			var y0 := _under(Q * Vector3(float(s[0]), 1.0, E - 0.45), 6.0, bare) - Q.origin.y
+			var gap := y0 - float(over.call(L, float(s[0]), E + 0.5))
+			most = maxf(most, gap)
+			least = minf(least, gap)
+	ok("  every door over the street has them (%d flights, the longest %d treads; %d doors without)" % [n, int((homes.get("metrics") as Dictionary)["steps_longest"]), missed], n > 40 and missed == 0)
+	ok("  a person walks down each: no rise over %.2f m, %.2f m from its foot to the ground, %d places too tight" % [worst, foot, shut.size()], worst < 0.2 and foot < 0.25 and shut.is_empty(), str(shut))
+	ok("  negative: without them it is a drop of %.1f to %.1f m" % [least, most], least > 0.25 and most > 1.5)
+	# they keep to the verge: the street before them stays open
+	var into := 0.0
+	var streets := SbHuman.streets(SbHuman.data())
+	var X: Transform3D = sb.call("design_xf")
+	var I := X.affine_inverse()
+	for L: Dictionary in homes.get("lots"):
+		for s: Array in L.get("steps", []):
+			var end: Vector2 = (s[2] as Vector2) + (s[3] as Vector2) * SbHomes.TREAD * float(int(s[4]))
+			for p: Vector2 in [Vector2(float(s[0]), float(L["edge"]) + SbHomes.STEPS_W), Vector2(end.x, maxf(end.y, float(L["edge"]) + (SbHomes.STEPS_W if (s[3] as Vector2).x != 0.0 else 0.0)))]:
+				var q := I * (XaRooms._xf(L) * Vector3(p.x, 0.0, p.y)) - SbHuman.PAGE
+				for w: Dictionary in streets:
+					var d := Vector2(q.x, q.z) - (w["o"] as Vector2)
+					if absf(d.dot(w["t"])) < float(w["a"]):
+						into = maxf(into, (float(w["b"]) - absf(d.dot(w["n"]))) * X.basis.get_scale().x)
+	ok("  they leave the streets open (%.2f m into the worst)" % into, into < 0.9)
+
+
+## THE SCREE: the design stands the houses nearest the cliff on its scree; set on the ground under it they were sunk in it, to the
+## eaves. Each stands on it, and none of it is left in their rooms (the walker meets the same mesh)
+func _scree() -> void:
+	var homes: Node3D = sb.get("homes")
+	if homes == null:
+		return
+	var X: Transform3D = sb.call("design_xf")
+	var I := X.affine_inverse()
+	var scree := SbSeat.on_scree(sb.get("arcology"), func(_x: float, _z: float) -> float: return -INF)
+	var up := func(T: Transform3D, x: float, z: float) -> float:      # the scree over a house's floor there
+		var q := I * (T * Vector3(x, 0.0, z))
+		return (float(scree.call(q.x, q.z)) - q.y) * X.basis.get_scale().y
+	var on := 0
+	var most := 0.0
+	var sunk := []
+	var inside := []
+	var behind := 0
+	for L: Dictionary in homes.get("lots"):
+		if not L.has("edge") or not SbHomes.WALLS.has(L["key"]):
+			continue
+		var T := XaRooms._xf(L)
+		var E := float(L["edge"])
+		var s := float(up.call(T, 0.0, E))
+		var f := T * Vector3(0.0, 0.0, E)
+		var lift := s + f.y - float(sb.call("height_at", f.x, f.z))
+		if lift > 0.3:
+			on += 1
+			most = maxf(most, lift)
+			if s > 0.1:
+				sunk.append("%s %.2f m" % [L["id"], s])
+		var W := SbHomes._walls(L["key"])
+		var wet := 0.0
+		for i in 9:
+			for j in 9:
+				var p := W.position + W.size * Vector2(i / 8.0, j / 8.0)
+				if (SbHomes._round_sd(W, p) if int(SbHomes.WALLS[L["key"]][7]) == 1 else SbHomes._rect_sd(W, p)) < -0.1:
+					wet = maxf(wet, float(up.call(T, p.x, p.y)))
+		if wet > 0.05:
+			inside.append("%s %.2f m" % [L["id"], wet])
+		if float(up.call(T, 0.0, W.position.y - 1.0)) > 0.3:
+			behind += 1
+	ok("the houses by the cliff stand on its scree (%d of them, up to %.1f m over the ground)" % [on, most], on >= 4 and sunk.is_empty(), str(sunk))
+	ok("  negative: on the ground under it one would be sunk %.1f m" % most, most > 1.5)
+	ok("  none of it stands in a house's rooms", inside.is_empty(), str(inside))
+	ok("  negative: a metre behind their back walls it stands over the floors of %d" % behind, behind >= 3)
+	# the blocks fallen from the cliff
+	var d: Node3D = sb.get("arcology")
+	var bad := loose_blocks(d, SbSeat.on_scree(d, func(x: float, z: float) -> float:
+		var q := X * Vector3(x, 0.0, z)
+		return (I * Vector3(q.x, float(sb.call("height_at", q.x, q.z)), q.z)).y), sb.get("houses"))
+	var N: Dictionary = (sb.get("report") as Dictionary)["blocks"]
+	ok("the %d blocks fallen from the cliff lie on the scree or the ground, none in a house (%d left out)" % [N["seated"], N["left_out"]], int(N["seated"]) > 90 and bad.is_empty(), str(bad))
+	ok("  negative: moved with the ground alone %d of them hung over it" % N["hung"], int(N["hung"]) > 0)
+
+
+## the cliff's fallen blocks that hang over `land` or lie in a house (both worlds' tests; the design's frame)
+static func loose_blocks(design: Node3D, land: Callable, houses: Array) -> Array:
+	var out := []
+	var mm := SbSeat.blocks_of(design)
+	if mm == null or mm.multimesh.instance_count < 100:
+		return ["no blocks"]
+	var B := mm.multimesh.buffer
+	var hash := SbHuman.plot_hash(houses)
+	for k in mm.multimesh.instance_count:
+		var T := SbHuman.get_xf(B, k * SbHuman.stride(mm.multimesh))
+		if T.basis.get_scale().length() < 0.01:
+			continue
+		var low := INF
+		for p: Vector3 in mm.multimesh.mesh.get_faces():
+			low = minf(low, (T * p).y)
+		if low > float(land.call(T.origin.x, T.origin.z)):
+			out.append("%d hangs %.1f m" % [k, low - float(land.call(T.origin.x, T.origin.z))])
+		if SbHuman.house_at(T.origin, houses, hash, 1.0) >= 0:
+			out.append("%d in a house" % k)
+	return out
 
 
 func _rooms() -> void:

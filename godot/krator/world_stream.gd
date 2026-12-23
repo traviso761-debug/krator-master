@@ -1322,23 +1322,29 @@ static func _seat_arcology(a: Node3D, w: Node3D) -> void:
 	var ground := func(x: float, z: float) -> float:
 		var q := X * Vector3(x, 0.0, z)
 		return KData.height_at(g, q.x, q.z) + g.position.y - X.origin.y
+	var mi: MeshInstance3D = g as MeshInstance3D if g is MeshInstance3D else g.get_node_or_null("Terrain") as MeshInstance3D
+	var rep := {}
+	rep["rock"] = SbSeat.fit_rock(a, ground, Vector2(840, 840), Vector2(1095, 1095), ARC_TINT)
 	# the town's houses whole, from the page's own kit (the export holds only their far copies: sb_homes.gd), each level on the highest
-	# ground under it
+	# ground under it, or on the page's scree by the cliff
 	var whole := SbHomes.has_kit()
 	var plots := []
+	var under := SbSeat.on_scree(a, func(x: float, z: float) -> float: return lerpf(SbSeat.FLOOR, float(ground.call(x, z)), SbSeat.drape_w(x, z)))
 	if whole:
 		SbHomes.strip(a)
 		plots = SbSeat.SbHuman.all_plots()
-		SbSeat.SbHuman.level(plots, func(x: float, z: float) -> float: return lerpf(SbSeat.FLOOR, float(ground.call(x, z)), SbSeat.drape_w(x, z)), 0.0, 0.05)
-	var rep := {"drape": SbSeat.drape(a, ground), "rock": SbSeat.fit_rock(a, ground, Vector2(840, 840), Vector2(1095, 1095), ARC_TINT)}
-	var mi: MeshInstance3D = g as MeshInstance3D if g is MeshInstance3D else g.get_node_or_null("Terrain") as MeshInstance3D
+		SbSeat.SbHuman.level(plots, under, 0.0, 0.05)
+	rep["drape"] = SbSeat.drape(a, ground)
+	rep["blocks"] = SbSeat.seat_blocks(a, under, plots)
 	rep["notch"] = SbSeat.notch(mi, X.affine_inverse() * (g.transform if mi == g else g.transform * mi.transform)) if mi != null else 0
 	if whole:
 		var homes: Node3D = SbHomes.new()
 		homes.name = "Homes"
 		a.add_child(homes)
-		homes.call("build", plots, Transform3D.IDENTITY, 1.0, true)
+		homes.call("build", plots, Transform3D.IDENTITY, 1.0, true, under)
 		rep["homes"] = homes.get("metrics")
+	# last: all of it was set down by the ground as it was, eased to the page's floor round the plaza; now the ground follows
+	rep["fill"] = SbSeat.fill(g, mi, X.affine_inverse() * Transform3D(Basis.IDENTITY, g.position), X.affine_inverse() * (g.transform if mi == g else g.transform * mi.transform)) if mi != null else 0
 	a.set_meta("seat", rep)
 
 
