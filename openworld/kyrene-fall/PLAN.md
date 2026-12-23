@@ -62,9 +62,9 @@ Drag-only point masses at a 1 degree entry, breaking up from 70 to 28 km. The ba
 | Tier | Size | Where | Drawn as |
 |---|---|---|---|
 | T0 litter | under 3 m | the whole track | a scatter density |
-| T1 car | 3-8 m | the whole track | streamed instances from about 12 shapes |
-| T2 house | 8-40 m | the whole track, almost none in the last 170 km | streamed instances from about 10 shapes, some to walk into |
-| T3 tower | 60-300 m | the Slabfields and the Loom-Chasms; 1,485 placed one by one | about 8 shapes, far impostors, craters and drag marks |
+| T1 car | 3-8 m | the whole track | ten kinds of wreckage (`kf_scrap.gd` SMALL) |
+| T2 house | 8-40 m | the whole track, almost none in the last 170 km | nine kinds (`kf_scrap.gd` BIG), each with its scar, its sand and what it shed |
+| T3 tower | 60-300 m | the Slabfields and the Loom-Chasms; 1,485 placed one by one | the same nine at their size, with craters and drag marks |
 | T4 landmark | 0.7-3.2 km | nine, below | built one by one |
 | T5 the wreck | 6.4 km across | the Loom's north-east shelf | its own site |
 
@@ -80,9 +80,9 @@ to 2.5 km high over the ground with its keel buried, the open end sagging. **Nob
 haze): it fills the view at 5 km, is a clear landmark at 20, a pale arch at 40 and almost lost at 80, because the east wall stands behind it.
 
 **The trail** (`kf_trail.gd`): what lies in a cell is a hash of the class, the cell and the index, so any cell can be made alone and in any order.
-How thick it lies follows section 3's landing ranges along the track and a spread across it, with clumps. At its thickest, a first
-proposal judged by eye: 140 sheets, 50 car-sized and 10 house-sized pieces a km2, which is about 137,000 house-sized and a million car-sized
-pieces in all. Nothing within 4 km of a settlement or a built station; thinner within 16 km of a settlement, where people have been picking.
+How thick it lies follows section 3's landing ranges along the track and a spread across it, with clumps. At its thickest (raised
+2026-12-23, judged by eye): 1,400 sheets, 260 car-sized and 30 house-sized pieces a km2, which is about 410,000 house-sized and 5.3 million
+car-sized pieces in all, before what each house-sized piece shed (`spill`: up to 150 bits thrown on along the track). Nothing within 4 km of a settlement or a built station; thinner within 16 km of a settlement, where people have been picking.
 Four stops along it are drawn (`trail-pits`, `-slabs`, `-rim`, `-chasms`).
 
 ## 4b. The scrap town, and the lonely wreck
@@ -110,8 +110,12 @@ service deck, gone to a single girder in places, is the road: 3.4 km and 776 m u
 1. **K0-K3, first pass: done** (2026-12-22): `kf_sites.gd` builds the wreck and the nine landmarks, one site at a time, on their own 5.1 ground
    with Krator's curve; `kf_shell.gd` is the one torn-shell builder they share: plate and ribs on a grid, broken by seeded noise, and a flood
    from the buried points that leaves out every piece holding on to nothing. `kf_steel.gdshader` rusts it at every range. Round each piece:
-   towers, houses, cars and litter from seven shapes, seated on the lowest ground under them; the wreck has up to 240, 4,500 and 7,000.
-2. **Still to do on the pieces:** the library's rust textures close up (the shader is procedural), thickness on the plate, the living
+   towers, houses, cars and litter, seated on the lowest ground under them; the wreck has up to 240, 4,500 and 7,000.
+   **Second pass on the field** (2026-12-23): nineteen kinds of wreckage with real thickness, each the thing it was part of (`kf_scrap.gd`: hull,
+   floors, ring frames, corridor, keel and ribs, tank, valley slab, girder, heap; panel, beam, pipes, bottle, truss, crumpled sheet, window
+   bay, machine, cable, hatch), fine and coarse; tilted, sunk, with sand banked on them, rust washed into it and the scar behind; the library's
+   rust, flaked paint, gravelly sand and desert pavement close up (`tools/textures.py`). The field is drawn again every 80 m the eye moves.
+2. **Still to do on the pieces:** collision on the field's pieces (only Darling can be walked), thickness on the landmarks' own plate, the living
    cables and other growth of a thousand years, loot and hazards inside the wreck, rooms off its galleries.
 3. **The chasms.** They are one 2 km cell wide in the model, so the smoothed ground turns them into strings of pits: the north cap sits in a
    round hole, not across a chasm. It needs the Loom-Chasms' own carved walls before it is judged.

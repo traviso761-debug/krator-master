@@ -15,7 +15,7 @@ from smodel import page
 ROOT = os.path.join(water.HERE, '..', '..', '..')
 BOX = (1400, 1010, 1821, 1560)                    # x0, y0, x1, y1, px
 #        pieces a km2 on the centre line at the class's densest, sigma across km (strewn.py): a first proposal, judged by eye
-TRAIL = {'sheet': (150, 140.0), 'car': (600, 50.0), 'house': (2000, 10.0)}
+TRAIL = {'sheet': (150, 1400.0), 'car': (600, 260.0), 'house': (2000, 30.0)}
 STOPS = [('trail-pits', 820), ('trail-slabs', 520), ('trail-rim', 330), ('trail-chasms', 215)]    # km short of the wreck
 DARLING = (1582, 1341)
 SEAT = {'kf-valley': (0, 900), 'kf-dock': (1200, 9999), 'kf-north-cap': (0, 700)}    # landed on a chasm wall: the ground heights it may rest at

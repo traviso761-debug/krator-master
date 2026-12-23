@@ -72,6 +72,21 @@ func near(kind: String, x: float, z: float, r: float) -> Array:
 	return out
 
 
+## what a big piece shed as it struck: pieces thrown on along the track and a little to either side, [x, z, size m, shape 0-1, yaw]
+static func spill(x: float, z: float, d: float) -> Array:
+	var at := [roundi(x * 4.0), roundi(z * 4.0)]
+	var u := func(i: int, k: int) -> float: return KRand.unit(KRand.hash_ints(75, at + [i, k]))
+	var out := []
+	for i in mini(150, int((14.0 + 2.6 * pow(d, 0.75)) * (0.5 + u.call(-1, 0)))):
+		var on := d * (-0.7 + 3.6 * pow(u.call(i, 0), 1.5))
+		var off := d * (0.40 + 0.16 * maxf(0.0, on / d)) * sqrt(-2.0 * log(maxf(1e-6, u.call(i, 1)))) * cos(TAU * u.call(i, 2))
+		if Vector2(on, off).length() < d * 0.42:
+			continue
+		var w := TRACK * on + Vector2(-TRACK.y, TRACK.x) * off
+		out.append([x + w.x, z + w.y, 0.5 * pow(clampf(d * 0.33, 2.0, 14.0) / 0.5, pow(u.call(i, 3), 1.3)), u.call(i, 4), TAU * u.call(i, 5)])
+	return out
+
+
 func towers(x: float, z: float, r: float) -> Array:
 	var out := []
 	for i in _t.towers.size():

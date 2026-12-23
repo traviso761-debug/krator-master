@@ -45,8 +45,59 @@ func _init() -> void:
 		clear = clear and bare.call(q)
 	ok("nothing within 1.5 km of a settlement or a built station", clear, bare.call(s))
 	ok("nothing 150 km off the line", bare.call([s[0] + 60.0, s[1] + 45.0]), bare.call(s))
+	# what a big piece sheds: the same each time, on along the track, smaller than what shed it, and clear of its middle
+	var shed: Array = Trail.spill(x, z, 30.0)
+	ok("a piece sheds the same bits each time", str(shed) == str(Trail.spill(x, z, 30.0)), str(shed) == str(Trail.spill(x + 1.0, z, 30.0)))
+	var fits := func(l: Array, d: float) -> bool:
+		return l.all(func(p: Array) -> bool: return p[2] < d * 0.5 and Vector2(p[0] - x, p[1] - z).length() >= d * 0.41)
+	ok("they are smaller than it and lie clear of it", shed.size() > 10 and fits.call(shed, 30.0), fits.call(shed, 60.0) or fits.call(shed, 10.0))
+	var on := 0.0
+	for p in shed:
+		on += Vector2(p[0] - x, p[1] - z).dot(Trail.TRACK) / shed.size()
+	ok("and were thrown on along the track", on > 0.0, on < 0.0)
+	# the pieces themselves: each reaches the ground and under it, all of it hangs together, and far off it is light
+	var Scrap: GDScript = load("res://kyrene_fall/kf_scrap.gd")
+	for kind in Scrap.BIG + Scrap.SMALL:
+		var near: ArrayMesh = Scrap.make(kind, true)
+		var far: ArrayMesh = Scrap.make(kind, false)
+		var box := near.get_aabb()
+		var tris := [near.surface_get_array_len(0) / 3, far.surface_get_array_len(0) / 3]
+		ok("%s: on the ground, about its size, %d and %d triangles" % [kind, tris[0], tris[1]],
+			box.position.y < 0.0 and box.end.y > 5.0 and maxf(box.size.x, box.size.z) > 70.0 and maxf(box.size.x, box.size.z) < 130.0 and tris[0] < 6000 and tris[1] < 1600 and tris[1] < tris[0],
+			box.position.y + box.size.y < 0.0 or tris[0] < tris[1])
+		var f := near.get_faces()
+		ok("%s: nothing of it hangs in the air" % kind, _loose(f) == 0, _loose(f + PackedVector3Array([Vector3(0, 300, 0), Vector3(4, 300, 0), Vector3(0, 300, 4)])) == 0)
 	var n_house: int = a.near("house", x, z, 8000.0).size()
 	print("     at trail-slabs: %d house-sized within 8 km, %d car-sized within 3 km, %d sheets within 1 km, %d towers within 10 km" % [
 		n_house, a.near("car", x, z, 3000.0).size(), a.near("sheet", x, z, 1000.0).size(), a.towers(x, z, 10000.0).size()])
 	print("KYRENE TRAIL: %s" % ("PASS" if bad == 0 else "%d FAILED" % bad))
 	quit(bad)
+
+
+## how many parts of a piece reach neither the ground nor another part, by a grid of 3 units (the piece is 100 across)
+static func _loose(f: PackedVector3Array) -> int:
+	var cells := {}
+	for i in range(0, f.size(), 3):
+		var a := f[i]
+		var u := f[i + 1] - a
+		var w := f[i + 2] - a
+		var n := maxi(1, ceili(maxf(maxf(u.length(), w.length()), (u - w).length()) / 2.0))
+		for p in n + 1:
+			for q in n + 1 - p:
+				cells[Vector3i(((a + u * p / n + w * q / n) / 3.0).floor())] = true
+	var parts := 0
+	while not cells.is_empty():
+		var q: Array = [cells.keys()[0]]
+		cells.erase(q[0])
+		var ground := false
+		while not q.is_empty():
+			var c: Vector3i = q.pop_back()
+			ground = ground or c.y <= 0
+			for x in range(-1, 2):
+				for y in range(-1, 2):
+					for z in range(-1, 2):
+						if cells.erase(c + Vector3i(x, y, z)):
+							q.append(c + Vector3i(x, y, z))
+		if not ground:
+			parts += 1
+	return parts

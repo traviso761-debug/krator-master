@@ -25,6 +25,8 @@ const NOSE := 1500.0
 const CAP := 1344.0
 
 ## name, eye along and across the slide from the origin, eye height, target along, across, height, fov[, the eye's height over the base instead]
+const Scrap := preload("res://kyrene_fall/kf_scrap.gd")
+const TEX := "res://data/kyrene-fall/tex/%s.%s.webp"
 const SHOTS := {
 	"kf-wreck": [["1_open_end", -4100.0, 300.0, 1.7, -1500.0, 0.0, 900.0, 75.0], ["2_at_4km", -7600.0, -900.0, 1.7, -1000.0, 0.0, 800.0, 58.0],
 		["3_at_20km", -23000.0, 900.0, 1.7, -1000.0, 0.0, 700.0, 34.0], ["4_inside", 300.0, -900.0, 1.7, -2600.0, 500.0, 900.0, 80.0],
@@ -38,10 +40,10 @@ const SHOTS := {
 	"kf-darling": [["1_the_gate", -520.0, 16.0, 1.7, -400.0, -4.0, 13.0, 72.0], ["2_gate_street", -385.0, -3.0, 1.7, -200.0, 3.0, 9.0, 66.0], ["3_from_the_fields", 6.5, 101.5, -999.0, -260.0, 10.0, 0.0, 68.0],
 		["4_from_above", -780.0, -330.0, 330.0, -200.0, -10.0, 0.0, 48.0], ["5_market_hall", -458.0, -226.0, 1.7, -436.0, -40.0, 9.0, 75.0], ["6_breakers_yard", -309.0, 398.0, 1.7, -215.0, 485.0, 9.0, 74.0],
 		["7_ranger_post", -204.0, -222.0, 1.7, -150.0, -206.0, 6.0, 80.0], ["12_among_the_stalls", -224.0, 9.0, 1.7, -190.0, 12.0, 1.0, 74.0], ["14_the_caravans", -345.0, -219.0, 1.7, -380.0, -238.0, 1.5, 74.0], ["15_the_plating", -366.0, -10.0, 1.7, -410.0, 60.0, 6.0, 74.0], ["13_a_stall", -189.6, 20.6, 1.7, -184.5, 17.5, 0.7, 62.0], ["8_scrap_market", -238.0, 3.0, 1.7, -180.0, -14.0, 6.0, 74.0], ["9_plan_view", -420.0, 40.0, 470.0, -215.0, 20.0, 0.0, 62.0], ["10_at_3km", -3000.0, 900.0, 1.7, -200.0, 50.0, 60.0, 26.0], ["11_over_the_roofs", -455.0, -165.0, 62.0, -190.0, 0.0, 0.0, 62.0]],
-	"trail-pits": [["1", 0.0, 0.0, 1.7, 1000.0, 60.0, 20.0, 65.0], ["2_air", -1500.0, 0.0, 420.0, 600.0, 0.0, 0.0, 55.0]],
-	"trail-slabs": [["1", 0.0, 0.0, 1.7, 1000.0, 60.0, 60.0, 65.0], ["2_air", -1500.0, 0.0, 700.0, 1400.0, 0.0, 0.0, 55.0]],
-	"trail-rim": [["1", 0.0, 0.0, 1.7, 1000.0, 60.0, 60.0, 65.0], ["2_air", -1500.0, 0.0, 700.0, 1400.0, 0.0, 0.0, 55.0]],
-	"trail-chasms": [["1", 0.0, 0.0, 1.7, 1000.0, 60.0, 60.0, 65.0], ["2_air", -1500.0, 0.0, 700.0, 1400.0, 0.0, 0.0, 55.0]],
+	"trail-pits": [["1", 0.0, 0.0, 1.7, 1000.0, 60.0, 20.0, 65.0], ["2_air", -1500.0, 0.0, 420.0, 600.0, 0.0, 0.0, 55.0], ["3_beside", 9.0, 40.0]],
+	"trail-slabs": [["1", 0.0, 0.0, 1.7, 1000.0, 60.0, 60.0, 65.0], ["2_air", -1500.0, 0.0, 700.0, 1400.0, 0.0, 0.0, 55.0], ["3_beside", 9.0, 40.0], ["4_tower", 60.0, 400.0]],
+	"trail-rim": [["1", 0.0, 0.0, 1.7, 1000.0, 60.0, 60.0, 65.0], ["2_air", -1500.0, 0.0, 700.0, 1400.0, 0.0, 0.0, 55.0], ["3_beside", 9.0, 40.0], ["4_tower", 60.0, 400.0]],
+	"trail-chasms": [["1", 0.0, 0.0, 1.7, 1000.0, 60.0, 60.0, 65.0], ["2_air", -1500.0, 0.0, 700.0, 1400.0, 0.0, 0.0, 55.0], ["3_beside", 9.0, 40.0], ["4_tower", 60.0, 400.0]],
 	"kf-lattice-1": [["1_foot", -1150.0, 300.0, 1.7, 0.0, 0.0, 420.0, 75.0], ["2_at_5km", -4400.0, 2300.0, 1.7, 0.0, 0.0, 330.0, 36.0]],
 	"kf-lattice-2": [["1_foot", -900.0, -420.0, 1.7, 0.0, 0.0, 130.0, 75.0], ["2_from_above", -1500.0, 1300.0, 700.0, 0.0, 0.0, 0.0, 45.0]],
 	"kf-lattice-3": [["1_foot", -1650.0, 200.0, 1.7, 0.0, 0.0, 560.0, 75.0], ["2_at_6km", -5200.0, -2900.0, 1.7, 0.0, 0.0, 420.0, 36.0]],
@@ -92,6 +94,9 @@ func _ready() -> void:
 	_noise.fractal_octaves = 4
 	_steel.shader = STEEL
 	_earth.shader = EARTH
+	for q in [[_steel, "plate", "plate"], [_steel, "paint", "paint"], [_steel, "rust", "rust"], [_earth, "sand", "sand"], [_earth, "pave", "pavement"]]:
+		q[0].set_shader_parameter(q[1] + "_a", _tex(q[2], "albedo"))
+		q[0].set_shader_parameter(q[1] + "_n", _tex(q[2], "nr"))
 	_sun.shadow_enabled = true
 	add_child(_sun)
 	_sky.shader = Shader.new()
@@ -120,7 +125,7 @@ void sky() {
 	_cam.far = 200000.0
 	add_child(_cam)
 	_ground.material_override = _earth
-	for x in [_ground, _piece, _litter]:
+	for x in [_ground, _piece, _litter, _drawn]:
 		add_child(x)
 	var out := ""
 	var only := ""
@@ -189,6 +194,9 @@ func _look_in(id: String) -> void:
 var _near_t := 0.0
 func _process(dt: float) -> void:
 	_near_t -= dt
+	var here := Vector2(_cam.global_position.x, _cam.global_position.z)
+	if _drawn_at != Vector2.INF and here.distance_to(_drawn_at) > 80.0:
+		_draw_field(here)
 	if _darling != null and _near_t <= 0.0:
 		_near_t = 0.2
 		_darling.near(_cam.global_position)
@@ -366,6 +374,8 @@ func show_site(id: String) -> void:
 	_afternoon()
 	_px = Vector2(d.px[0], d.px[1])
 	_dents.clear()
+	_field.clear()
+	_drawn_at = Vector2.INF
 	for n in _piece.get_children():
 		n.free()
 	_earth.set_shader_parameter("salt", 0.85 if id == "kf-suntube-2" else 0.0)
@@ -428,6 +438,18 @@ func _shot(i: int) -> void:
 		_foot.set_physics_process(false)
 	_cam.near = 0.5
 	var q: Array = SHOTS[site][i]
+	if q.size() == 3:                                                           # beside the nearest piece from q[1] to q[2] metres across, the sun behind the eye
+		var best := Vector2(INF, 0)
+		var by := INF
+		var d := 0.0
+		for kind in Scrap.BIG:
+			for p: Array in _field.get(kind, []):
+				if p[1] >= q[1] and p[1] <= q[2] and p[2].length() < by:
+					by = p[2].length()
+					best = p[2]
+					d = p[1]
+		var o := best + Vector2(sin(deg_to_rad(-78.0 + 35.0)), cos(deg_to_rad(-78.0 + 35.0))) * (d * 1.45 + 5.0)
+		q = [q[0], o.dot(_ax), o.dot(_side), 1.7, best.dot(_ax), best.dot(_side), height(best.x, best.y) - _base + d * (0.22 if d < 60.0 else 0.36), 66.0 if d < 60.0 else 74.0]
 	var e := _xz(q[1], q[2])
 	_cam.position = Vector3(e.x, height(e.x, e.y) + float(q[3]), e.y)
 	if q.size() > 8:
@@ -440,6 +462,7 @@ func _shot(i: int) -> void:
 	_cam.look_at(Vector3(t.x, _base + float(q[6]) - d2 / 9600000.0, t.y))
 	_sun.directional_shadow_max_distance = clampf(sqrt(d2) * 2.6, 900.0, 26000.0)
 	_lay_ground(e)
+	_draw_field(e)
 	for n in _litter.get_children():
 		n.free()
 	if float(q[3]) > 10.0 or float(q[3]) < 0.0 or q.size() > 8:
@@ -820,24 +843,109 @@ func _chunk(k: int, fine: int) -> ArrayMesh:
 
 ## a stop on the trail: everything kf_trail puts round it, by class to its own range, and the towers with their furrows
 func _strew_trail() -> void:
-	_shape_up()
 	var x := _px.x * 2000.0
 	var z := _px.y * 2000.0
-	var by: Array = []
-	for k in 14:
-		by.append([])
-	for t in _trail.towers(x, z, 26000.0):
-		var w := Vector2(t[0] - x, t[1] - z)
-		_dent(w, t[2])
-	for t in _trail.towers(x, z, 26000.0):
-		by[int(t[3] * 6.0) % 6].append(_seat(Vector2(t[0] - x, t[1] - z), t[2], t[4]))
-	for q in [["house", 9000.0, 0], ["car", 3500.0, 7], ["sheet", 1000.0, 7]]:
+	var towers: Array = _trail.towers(x, z, 26000.0)
+	for t in towers:
+		_dent(Vector2(t[0] - x, t[1] - z), t[2])
+	for t in towers:
+		_lay(Vector2(t[0] - x, t[1] - z), t[2], t[3], t[4])
+	for q in [["house", 9000.0], ["car", 3000.0], ["sheet", 600.0]]:
 		for t in _trail.near(q[0], x, z, q[1]):
 			var w := Vector2(t[0] - x, t[1] - z)
 			if w.length() > 12.0 + t[2] * 1.5:
-				by[int(t[3] * 7.0) % 7 + int(q[2])].append(_seat(w, t[2], t[4]))
-	for k in 14:
-		_many(_shapes[k], by[k], _piece)
+				_lay(w, t[2], t[3], t[4])
+
+
+const FRAMES := ["girder", "window", "hoop", "carcass", "pile", "truss"]        # what lies round a window lattice: no hull, no floors
+const WIND := 0.5                                                               # the way the sand moves
+
+var _field := {}                                                                # kind -> [[Transform3D, metres across, w], ...]
+var _drawn := Node3D.new()
+var _drawn_at := Vector2.INF
+static var _forms := {}                                                         # kind + "/fine" -> ArrayMesh
+
+
+func _form(kind: String, fine: bool) -> ArrayMesh:
+	var k := kind + ("/fine" if fine else "")
+	if not _forms.has(k):
+		_forms[k] = Scrap.make(kind, fine)
+	return _forms[k]
+
+
+## a surface with its smaller sizes made here: the project imports pictures without them
+static func _tex(name: String, what: String) -> ImageTexture:
+	var im := (load(TEX % [name, what]) as Texture2D).get_image()
+	if im.is_compressed():
+		im.decompress()
+	im.generate_mipmaps()
+	return ImageTexture.create_from_image(im)
+
+
+## the way up of the ground over r metres round w
+func _up(w: Vector2, r: float) -> Vector3:
+	return Vector3(height(w.x - r, w.y) - height(w.x + r, w.y), 2.0 * r, height(w.x, w.y - r) - height(w.x, w.y + r)).normalized()
+
+
+func _put(kind: String, w: Vector2, d: float, b: Basis, y: float) -> void:
+	if not _field.has(kind):
+		_field[kind] = []
+	_field[kind].append([Transform3D(b.scaled(Vector3.ONE * d / 100.0), Vector3(w.x, y, w.y)), d, w])
+
+
+## a piece of wreckage d metres across, with the sand it has gathered, the scar it made and what it shed
+func _lay(w: Vector2, d: float, u: float, yaw: float, sheds := true) -> void:
+	var r := func(k: int) -> float: return KRand.unit(KRand.hash_ints(4400, [roundi(w.x * 10.0), roundi(w.y * 10.0), k]))
+	var kinds: Array = FRAMES if site.begins_with("kf-lattice") and d >= 8.0 else (Scrap.BIG if d >= 8.0 else Scrap.SMALL)
+	var kind: String = kinds[int(u * 997.0) % kinds.size()]
+	if d >= 60.0 and kind == "tank":                                            # no vessel was a hundred metres through
+		kind = "hoop"
+	var up := _up(w, d * 0.4)
+	var tilt: float = (0.40 if d < 8.0 else 0.12) * (r.call(0) - 0.5)
+	var b := Basis(Quaternion(Vector3.UP, up)) if d < 8.0 else Basis.IDENTITY     # small things lie with the slope; big ones went into it
+	b = b * Basis(Vector3.RIGHT.rotated(Vector3.UP, TAU * r.call(1)), tilt) * Basis(Vector3.UP, yaw)
+	var low := _seat(w, d, 0.0).origin.y if d >= 8.0 else height(w.x, w.y)
+	_put(kind, w, d, b, low - d * (0.02 + 0.5 * absf(tilt) * 0.5 + 0.05 * r.call(2)))
+	if d < 2.5:
+		return
+	var lie := Basis(Quaternion(Vector3.UP, up))
+	var flat := 1.0 if d < 60.0 else 0.55
+	_put("drift", w, d * (0.85 + 0.4 * r.call(3)), lie * Basis(Vector3.UP, WIND + 0.7 * (r.call(4) - 0.5)) * Basis.from_scale(Vector3(1, flat * (0.6 + 0.7 * r.call(5)), 1)), height(w.x, w.y))
+	if d >= 8.0 and d < 60.0 and r.call(6) < 0.7:
+		_put("scar", w, d * 0.95, lie * Basis(Vector3.UP, atan2(-TRACK.y, TRACK.x) + 0.3 * (r.call(7) - 0.5)), height(w.x, w.y))
+	if sheds and d >= 8.0 and _seen_close(w, d):
+		for t in Trail.spill(w.x + _px.x * 2000.0, w.y + _px.y * 2000.0, d):
+			var o := Vector2(t[0] - _px.x * 2000.0, t[1] - _px.y * 2000.0)
+			if not _cleared(o):
+				_lay(o, t[2], t[3], t[4], false)
+
+
+## is it near enough to one of the site's eyes for what lies at its foot to show
+func _seen_close(w: Vector2, d: float) -> bool:
+	if site.begins_with("trail"):
+		return w.length() < 2600.0 + d * 12.0
+	return SHOTS[site].any(func(q: Array) -> bool: return float(q[3]) < 100.0 and (w - _xz(q[1], q[2])).length() < 700.0 + d * 6.0)
+
+
+## the field as it is seen from e: whole near by, coarse further off, and nothing that would be smaller than a speck
+func _draw_field(e: Vector2) -> void:
+	_drawn_at = e
+	for n in _drawn.get_children():
+		n.free()
+	var tris := 0
+	for kind: String in _field:
+		var sand: bool = kind in ["drift", "scar"]
+		var at := [[], []]
+		for q: Array in _field[kind]:
+			var far: float = (q[2] - e).length() / q[1]
+			if far < (150.0 if sand else 600.0):
+				at[0 if far < (40.0 if q[1] >= 8.0 else 22.0) else 1].append(q[0])
+		for k in 2:
+			if not at[k].is_empty():
+				var m := _form(kind, k == 0)
+				tris += m.surface_get_array_len(0) / 3 * at[k].size()
+				_many(m, at[k], _drawn, _earth if sand else _steel)
+	print("field: %d pieces, %d thousand triangles from here" % [_field.keys().filter(func(k: String) -> bool: return k not in ["drift", "scar"]).reduce(func(a: int, k: String) -> int: return a + _field[k].size(), 0), tris / 1000])
 
 
 ## a piece d metres across standing at w: on the lowest ground under it
@@ -856,7 +964,7 @@ func _dent(w: Vector2, d: float) -> void:
 			_dents.get_or_add(Vector2i(a, e), []).append(Vector4(w.x, w.y, d * 0.85, d * 0.07))
 
 
-static var _shapes: Array[ArrayMesh] = []       # 0-6 for towers and houses, 7-13 the same, light, for cars and litter
+static var _shapes: Array[ArrayMesh] = []       # Darling's breaking-yard heaps (kf_darling.gd): its paths were walked out round these; the field's own pieces are kf_scrap.gd's
 
 
 func _shape_up() -> void:
@@ -867,7 +975,6 @@ func _shape_up() -> void:
 
 
 func _strew(size: float) -> void:
-	_shape_up()
 	var heavy := site in ["kf-wreck", "kf-north-cap", "kf-dock", "kf-valley"]
 	var big := site == "kf-wreck"
 	# tier, how many, size from and to, how far along (short of the piece, past it) and across
@@ -876,10 +983,13 @@ func _strew(size: float) -> void:
 	_tier("car", 7000 if big else 2200, 3.0, 8.0, size)
 
 
+## the town has long since cut up what lay here
+func _cleared(w: Vector2) -> bool:
+	return site == "kf-darling" and w.dot(_ax) > -700.0 and w.dot(_ax) < 300.0 and absf(w.dot(_side)) < 720.0
+
+
 func _tier(tier: String, many: int, lo: float, hi: float, size: float) -> void:
-	var by: Array = []
-	for k in 7:
-		by.append([])
+	var lie := []
 	var reach := 5600.0 if site == "kf-wreck" else size * 1.6 + 900.0
 	for m in many:
 		var u := _r(m, 1, tier)
@@ -897,37 +1007,36 @@ func _tier(tier: String, many: int, lo: float, hi: float, size: float) -> void:
 				clear = false
 		if tier == "tower" and site != "kf-wreck" and w.length() < size * 0.5 + d:
 			clear = false                                                       # not up through the piece itself
-		if site == "kf-darling" and s > -700.0 and s < 300.0 and absf(c) < 720.0:
-			clear = false                                                       # the town has long since cut up what lay here
+		if _cleared(w):
+			clear = false
 		if not clear:
 			continue
-		var k := int(_r(m, 6, tier) * 7.0) % 7
-		if site.begins_with("kf-lattice") and k in [0, 5]:
-			k = 2
 		if tier == "tower":
 			_dent(w, d)
-		by[k].append(_seat(w, d, TAU * _r(m, 7, tier)))
-	for k in 7:
-		_many(_shapes[k + (7 if tier == "car" else 0)], by[k], _piece)
+		lie.append([w, d, _r(m, 6, tier), TAU * _r(m, 7, tier)])
+	for q in lie:                                                               # once every furrow is cut
+		_lay(q[0], q[1], q[2], q[3])
 
 
 func _near_litter(e: Vector2, shot: int) -> void:
-	var by: Array = [[], [], []]
-	for m in 700:
+	var by := {}
+	for m in 4500:
 		var a := TAU * _r(m, shot, "la")
-		var d := 7.0 + 210.0 * pow(_r(m, shot, "ld"), 0.8)
+		var d := 5.0 + 150.0 * pow(_r(m, shot, "ld"), 0.75)
 		var w := e + Vector2.from_angle(a) * d
-		if _noise.get_noise_2d(w.x * 14.0, w.y * 14.0) < -0.02:
+		var stone := m % 9 < 5
+		if _noise.get_noise_2d(w.x * 14.0, w.y * 14.0) < (-0.10 if stone else 0.0):
 			continue                                                            # it lies in drifts, not evenly
 		if site == "kf-darling" and Darling.taken(w.dot(_ax), w.dot(_side), 1.5):
 			continue
-		var z := 0.35 + 2.2 * pow(_r(m, shot, "ls"), 4.0)
-		by[m % 3].append(Transform3D(Basis(Vector3.UP, a * 7.0).scaled(Vector3.ONE * z / 100.0), Vector3(w.x, height(w.x, w.y), w.y)))
-	for k in 3:
-		_many(_shapes[[13, 8, 11][k]], by[k], _litter)
+		var kind: String = "stone" if stone else Scrap.SMALL[int(_r(m, shot, "lk") * 97.0) % Scrap.SMALL.size()]
+		var z := (0.10 + 0.5 * pow(_r(m, shot, "ls"), 4.0)) if stone else (0.35 + 1.6 * pow(_r(m, shot, "ls"), 4.0))
+		by.get_or_add(kind, []).append(Transform3D((Basis(Quaternion(Vector3.UP, _up(w, 1.0))) * Basis(Vector3.UP, a * 7.0)).scaled(Vector3.ONE * z / 100.0), Vector3(w.x, height(w.x, w.y) - 0.04 * z, w.y)))
+	for kind: String in by:
+		_many(_form(kind, true), by[kind], _litter, _earth if kind == "stone" else _steel)
 
 
-func _many(m: ArrayMesh, at: Array, to: Node3D) -> void:
+func _many(m: ArrayMesh, at: Array, to: Node3D, mat: Material = _steel) -> void:
 	if at.is_empty():
 		return
 	var mm := MultiMesh.new()
@@ -938,6 +1047,6 @@ func _many(m: ArrayMesh, at: Array, to: Node3D) -> void:
 		mm.set_instance_transform(i, at[i])
 	var n := MultiMeshInstance3D.new()
 	n.multimesh = mm
-	n.material_override = _steel
+	n.material_override = mat
 	n.extra_cull_margin = 16000.0
 	to.add_child(n)
