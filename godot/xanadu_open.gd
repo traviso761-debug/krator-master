@@ -97,6 +97,7 @@ var _sun_w := Vector3.ZERO
 const SUN_W_EPS := 0.9999995            # cos of the sun's move (0.06 deg, about 15 s of the day) before sun_w is set again
 var gate_stats := {}                    # the last gate: site root's name -> [shown, hidden, changed]
 var twins_sites: Node3D = null          # the Twins' and the Catch's stations, each its own builder (xanadu/xa_twins_sites.gd)
+var bowl_se_sites: Node3D = null        # the Bowl's, the SE outer wall's and the Stalker Gate's stations (xanadu/xa_bowl_se_sites.gd)
 var twins_relief: RefCounted = null     # the Twins' mountain relief on the ground (xanadu/xa_twins.gd)
 var twins_tubes_mount: RefCounted = null # the Twins' KCAVERN lava tubes streamer (xanadu/xa_twins_tubes_mount.gd)
 var oh_sites: Node3D = null            # Oidong's and the High Rift's stations, their own builder (xanadu/xa_oh_sites.gd)
@@ -493,6 +494,15 @@ func _setup_world() -> void:
 			if twins_relief != null and mg != null:
 				_bind_twins_ice_shader(mg)
 			_wlap("twins lay_grounds")
+		# THE SE EXPANSION'S STATIONS (openworld/xanadu-sphere/PLAN-SE-EXPANSION.md; xanadu/xa_bowl_se_sites.gd: the Bowl's, the SE
+		# outer wall's and the Stalker Gate's stations, catch_twins_bowl/bc_region_look.gd run in place at the expansion's pins,
+		# the drawn index's se_expansion): framed here, before the rivers; built after the Twins'. --no-bowl-se-sites
+		if not OS.get_cmdline_user_args().has("--no-bowl-se-sites") and (region.get("idx") as Dictionary).has("se_expansion"):
+			bowl_se_sites = (load("res://xanadu/xa_bowl_se_sites.gd") as GDScript).new()
+			bowl_se_sites.name = "BowlSESites"
+			anchor.add_child(bowl_se_sites)
+			bowl_se_sites.call("lay_grounds", region)
+			_wlap("bowl-se lay_grounds")
 		metrics["tree_line_m"] = snappedf(tree_line_m(region.get("meta")), 1.0)
 		if OS.get_cmdline_user_args().has("--no-far-forest"):
 			mg.set_shader_parameter("forest_far", 0.0)
@@ -737,6 +747,17 @@ func _setup_world() -> void:
 			"notes": twins_sites.get("notes"), "ms": Time.get_ticks_msec() - t_tws}
 		print("xanadu_open: Twins and Catch stations ", metrics["twins_sites"])
 		_wlap("twins sites")
+	if bowl_se_sites != null:
+		var t_bse := Time.get_ticks_msec()
+		var bse_only: Array = []
+		for a: String in OS.get_cmdline_user_args():
+			if a.begins_with("--bowl-se-only="):
+				bse_only = Array(a.trim_prefix("--bowl-se-only=").split(",", false))
+		bowl_se_sites.call("place", region, bse_only)
+		metrics["bowl_se_sites"] = {"placed": bowl_se_sites.get("placed"), "missing": bowl_se_sites.get("missing"),
+			"notes": bowl_se_sites.get("notes"), "ms": Time.get_ticks_msec() - t_bse}
+		print("xanadu_open: Bowl, SE wall and Stalker Gate stations ", metrics["bowl_se_sites"])
+		_wlap("bowl-se sites")
 	# THE DEFERRED STATIONS (xanadu/xa_site_gate.gd BUILD): the gate run at the start builds the stations within BUILD of it now;
 	# the rest are built when the eye first comes near (gate_sites)
 	if defer_stations():
@@ -1143,6 +1164,16 @@ func _station_views() -> Array:
 			var span := maxf(absf(bx.z - bx.x), absf(bx.w - bx.y))
 			var back := clampf(span * 0.9, 320.0, 900.0)
 			out.append(_view_rec("%s · %s" % [grp[0], str(st_v).replace("-", " ").capitalize()], o, back, back * 0.47, 4.0))
+	# the SE expansion's stations (xanadu/xa_bowl_se_sites.gd frames), the same way
+	if bowl_se_sites != null:
+		var bfr: Dictionary = bowl_se_sites.get("frames")
+		var bnames := {"bowl-sedesert": "The Bowl", "seouterwall": "SE outer wall", "stalker-gate": "Stalker Gate"}
+		for sid: String in bfr.keys():
+			var bf: Dictionary = bfr[sid]
+			var bbx: Vector4 = bf.get("box", Vector4.ZERO)
+			var bspan := maxf(absf(bbx.z - bbx.x), absf(bbx.w - bbx.y))
+			var bback := clampf(bspan * 0.9, 320.0, 900.0)
+			out.append(_view_rec("%s · %s" % [bnames.get(str(bf["kit"]), "SE"), sid.replace("-", " ").capitalize()], bf["drawn_point"], bback, bback * 0.47, 4.0))
 	return out
 
 
@@ -1440,6 +1471,12 @@ static func ground_look(mat: ShaderMaterial, meta: Dictionary) -> void:
 	mat.set_shader_parameter("green_rain", Vector2(500.0, 1300.0))
 	mat.set_shader_parameter("green_k", 0.6)
 	mat.set_shader_parameter("desert_variety", 0.2)
+	# the desert where the climate is one (es_ground.gdshader desert_arid: the Bowl's, the Catch's and the SE wall's dry floors,
+	# under 420 mm of rain, take the pavement, drifts and rust by 160 mm; the Vale keeps its 0.2). --no-desert-arid: off
+	mat.set_shader_parameter("desert_arid", 0.0 if OS.get_cmdline_user_args().has("--no-desert-arid") else 1.0)
+	# the lakes' beds silt and gravel under the clear water, not the meadow (es_ground.gdshader THE LAKES' BEDS: Gate Tarn's
+	# shallow bed read as a green lawn). --no-bed-silt: off
+	mat.set_shader_parameter("bed_silt", 0.0 if OS.get_cmdline_user_args().has("--no-bed-silt") else 1.0)
 	# THE FAR FOREST and THE TREE LINE (the owner, 2026-12-07: "distant mountains look forested up to the tree-line instead of
 	# bare"). The line is where the trees' growing season averages TREE_LINE_C (Koerner's global isotherm, 6.4 C); the sphere's
 	# lowland climate has little season, so the season's mean is the year's: the site's mean (tm at the datum) carried up by the
@@ -1501,7 +1538,7 @@ func gate_sites() -> void:
 	if cam == null or anchor == null:
 		return
 	var p := anchor.to_local(cam.global_position)
-	for root: Node3D in [gh_sites, oh_sites, twins_sites]:
+	for root: Node3D in [gh_sites, oh_sites, twins_sites, bowl_se_sites]:
 		if root != null and is_instance_valid(root):
 			gate_stats[str(root.name)] = SiteGate.update(root, p)
 	gate_stats["Theodiga"] = XaDam.gate(anchor, cam.global_position)   # the levels and the town (the ruin stays)

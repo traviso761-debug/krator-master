@@ -26,6 +26,10 @@ uniform vec3 wet_tint = vec3(0.55, 0.60, 0.42);   // linear: damp silt with a gr
 uniform vec3 ground_tint = vec3(1.0, 1.0, 1.0);
 uniform vec3 wet_color = vec3(0.10, 0.20, 0.06);   // linear
 uniform float wet_mix = 0.0;
+// the lakes' beds under the water (see THE LAKES' BEDS below; Greater Xanadu sets 1)
+uniform float bed_silt = 0.0;
+uniform vec3 bed_silt_color = vec3(0.105, 0.088, 0.062);   // linear: grey-brown silt
+uniform vec3 bed_gravel_color = vec3(0.16, 0.15, 0.13);    // linear: pale gravel
 // how much the wet ground shines (Esper's damp silt: 0.25); a meadow's wet ground is grass, not a sheet (the valley: 0.05)
 uniform float wet_gloss = 0.25;
 // THE CLIMATE PASS (Guari's megabreccia, godot/guari.gd; off by default, so Esper, Solta and Mantis are unchanged). The bake's
@@ -112,6 +116,17 @@ uniform vec4 twins_ice_b = vec4(0.0);   // (scene_x, scene_z, inner_r, outer_r):
 uniform float opal_scale = 3.0;   // the bedding's scale against the station's (the drawn world's walls are ~3x its)
 // the desert's variety (Esper's pavement, drifts and rust patches: 1); a site whose ground is not a desert turns it down
 uniform float desert_variety = 1.0;
+// ... and by the climate (the Greater Xanadu SE expansion, 2026-12-21): where the baked rain (v_clim.x, rain / 4080 mm) is under
+// desert_arid_mm.x, the variety rises toward desert_arid by desert_arid_mm.y, so the Bowl's and the Catch's floors read as
+// desert pavement, drifts and rust while the wet Vale keeps the site's own (0: off, every scene but Greater Xanadu)
+uniform float desert_arid = 0.0;
+uniform vec2 desert_arid_mm = vec2(420.0, 160.0);
+// DESERT VARNISH (2026-12-21, the SE wall's and the Gate's faces drew as smooth pale strata): a dry land's rock faces darken
+// under the manganese and iron skin they grow, in streaks down the face. On the faces only, by desert_arid's own dryness
+// (never desert_variety's), so a wet region's faces are as they were. The bake's lithology is on a 1 km grid whose slopes never
+// reach its dark-face class
+uniform vec3 desert_varnish = vec3(0.07, 0.05, 0.04);
+uniform float desert_varnish_k = 0.72;
 // the puna (the climate pass): its tussock gold and straw, the dark soil and rubble between the clumps, linear
 uniform vec3 puna_gold = vec3(0.46, 0.27, 0.035);
 uniform vec3 puna_straw = vec3(0.60, 0.46, 0.11);
@@ -359,11 +374,17 @@ void fragment() {
 	float pave = 0.0;
 	float drift = 0.0;
 	float ruddy = 0.0;
-	if (desert_variety != 0.0) {
+	float dvar = desert_variety;
+	float arid_k = 0.0;
+	if (desert_arid > 0.0 && v_clim.x > 0.0005) {   // a cell with no climate (rain byte 0, or -1 past the rings) is not a desert
+		arid_k = desert_arid * smoothstep(desert_arid_mm.x / 4080.0, desert_arid_mm.y / 4080.0, v_clim.x);
+		dvar = max(dvar, arid_k);
+	}
+	if (dvar != 0.0) {
 		float m2 = vn(v_w.xz * 0.0011 + vec2(17.0, 5.0)) * 0.6 + vn(v_w.xz * 0.0062 + vec2(3.0, 41.0)) * 0.4;
-		pave = smoothstep(0.56, 0.80, m2) * (1.0 - steep) * desert_variety;
-		drift = smoothstep(0.34, 0.12, m2) * (1.0 - steep) * desert_variety;
-		ruddy = smoothstep(0.62, 0.86, vn(v_w.xz * 0.0021 + vec2(31.0, 9.0))) * desert_variety;
+		pave = smoothstep(0.56, 0.80, m2) * (1.0 - steep) * dvar;
+		drift = smoothstep(0.34, 0.12, m2) * (1.0 - steep) * dvar;
+		ruddy = smoothstep(0.62, 0.86, vn(v_w.xz * 0.0021 + vec2(31.0, 9.0))) * dvar;
 	}
 	sand = clamp(sand + drift * 0.55 - pave * 0.6, 0.0, 1.0);
 	// THE TAPS BY WEIGHT (GPU, 2026-12-15, godot/krator/GROUND-SHADER-PERF.md): a set is read only where its weight in the mix
@@ -494,6 +515,18 @@ vec2 forest_tilt = vec2(0.0);
 			vec2 fq = vec2(dot(v_w.xz, ht), v_w.y);
 			float fm = 0.6 * vn(fq * vec2(0.017, 0.026) + vec2(3.1, 8.3)) + 0.4 * vn(fq * vec2(0.07, 0.11) + vec2(9.7, 1.9));
 			rockc *= mix(1.0, 0.76 + 0.48 * fm, smoothstep(0.3, 0.8, face_w));
+		}
+		if (arid_k > 0.0 && desert_varnish_k > 0.0) {
+			// the varnish's streaks: narrow across the face, long down it, broken into runs. Laid on the fixed world axes
+			// (blended by the normal), never on a tangent from the pixel's own normal: v_w is kilometres from the origin, so
+			// a tangent that wobbles with the normal swings dot(v_w, t) by hundreds of metres and drew wood-grain swirls
+			vec2 aw = pow(abs(v_n.xz) + vec2(1.0e-4), vec2(6.0));
+			aw /= (aw.x + aw.y);
+			float sx = 0.7 * vn(vec2(v_w.z * 0.21, v_w.y * 0.012) + vec2(7.0, 13.0)) + 0.3 * vn(vec2(v_w.z * 0.05, v_w.y * 0.02) + vec2(2.0, 5.0));
+			float sz = 0.7 * vn(vec2(v_w.x * 0.21, v_w.y * 0.012) + vec2(11.0, 3.0)) + 0.3 * vn(vec2(v_w.x * 0.05, v_w.y * 0.02) + vec2(4.0, 9.0));
+			float st = aw.x * sx + aw.y * sz;
+			float vk = arid_k * desert_varnish_k * smoothstep(0.2, 0.7, face_w) * smoothstep(0.48, 0.72, st);
+			rockc = mix(rockc, desert_varnish * rgrain, vk);
 		}
 		if (strata_k > 0.001 && strata_k * smoothstep(0.15, 0.6, face_w) > 0.0) {
 			// THE STRATA: the bed's place along its block's bedding (y + g . xz), wavering a little; each bed its own shade, a
@@ -975,6 +1008,18 @@ vec2 forest_tilt = vec2(0.0);
 				alb = mix(alb, s_col, s_k);
 				nr.b = mix(nr.b, 0.34, s_k * 0.75);
 			}
+		}
+	}
+	// THE LAKES' BEDS (2026-12-22, the SE quality pass: Gate Tarn, 3.5 m deep at its median under the clear water, showed its
+	// bed as a bright green lawn): where the bake marks the ground under water (wet near 1) the bed is silt and gravel, toned by
+	// a 14 m field, the damp shore (wet below 0.6) as it was. 0: off (every scene but Greater Xanadu)
+	if (bed_silt > 0.001) {
+		float bed_k = smoothstep(0.6, 0.95, wet) * bed_silt;
+		if (bed_k > 0.001) {
+			float bl = dot(alb, vec3(0.3, 0.5, 0.2));
+			float bn = vn(v_w.xz * 0.07 + vec2(31.0, 5.0));
+			vec3 silt = mix(bed_silt_color, bed_gravel_color, smoothstep(0.45, 0.75, bn)) * (0.75 + 0.9 * clamp(bl, 0.0, 0.5));
+			alb = mix(alb, silt, bed_k);
 		}
 	}
 	if (snow > 0.001) {

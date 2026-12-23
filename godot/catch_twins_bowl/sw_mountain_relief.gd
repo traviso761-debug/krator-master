@@ -201,6 +201,7 @@ void fragment() {
 }
 """
 
+var near_only := false                 # the open world: the near felsenmeer only (build_station_relief)
 var _mats: Dictionary = {}
 var _mtn_mats: Dictionary = {}
 var _mtn_shader: Shader = null
@@ -1001,6 +1002,10 @@ func _scatter_near_felsenmeer(
 			th = maxf(th, shelf_y)
 		if not is_finite(th) or wh > th - 0.05:
 			continue
+		# talus rests below its angle of repose: no block on a face steeper than 42 deg (the open world's drawn faces reach 55,
+		# where the seat's 2.6 m corner cap would leave a block's downhill side standing off the ground)
+		if sampler.has_method("slope_deg") and float(sampler.call("slope_deg", px, pz)) > 42.0:
+			continue
 		var sx := 0.75 + pow(rng.next(), 1.7) * 2.8
 		var sy := sx * (0.55 + rng.next() * 0.55)
 		var sz := sx * (0.75 + rng.next() * 0.45)
@@ -1028,6 +1033,8 @@ func _scatter_near_felsenmeer(
 		var mmi := MultiMeshInstance3D.new()
 		mmi.name = "FelsenmeerMM_%d" % bi
 		mmi.multimesh = mm
+		# the instances as data too: a headless run's dummy renderer keeps no MultiMesh transforms (the open world's seat test)
+		mmi.set_meta("xforms", xfs)
 		mmi.material_override = b_mat
 		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 		grp.add_child(mmi)
@@ -1129,17 +1136,49 @@ func build_station_relief(
 					var sx := lerpf(276.0, 148.0, u)
 					var sz := lerpf(-334.0, -304.0, u)
 					var tr_r := 13.0 + float(ti) * 1.6
+					# seated on the mean of its rim, not its lowest corner, and battered (2026-12-21, the SE expansion's shots: on
+					# the open world's steeper ground a terrace seated on its low corner stood as a 4 m sheer-sided disc)
 					var sy := maxf(0.05, CtbLiving._min_corner_y(sampler, sx, sz, tr_r * 0.75))
+					if sampler.has_method("slope_deg"):
+						var ms := 0.0
+						for k in 8:
+							var ang := TAU * float(k) / 8.0
+							ms += float(sampler.call("terrain_h", sx + cos(ang) * tr_r, sz + sin(ang) * tr_r))
+						sy = maxf(0.05, ms / 8.0 - 0.6)
 					var step_disc := MeshInstance3D.new()
 					var cm := CylinderMesh.new()
 					cm.top_radius = tr_r
-					cm.bottom_radius = cm.top_radius + 3.2
+					cm.bottom_radius = cm.top_radius + (6.5 if sampler.has_method("slope_deg") else 3.2)
 					cm.height = 4.2
 					cm.radial_segments = 24
 					step_disc.mesh = cm
 					step_disc.material_override = _mats["sinter_amber" if (ti % 2 == 0) else "sinter_white"]
 					step_disc.position = Vector3(sx, sy - 1.65 + (1.0 - u) * 0.85, sz)
 					root.add_child(step_disc)
+					# a rimstone dam holds a pool (2026-12-22, the quality pass: each tier read as a plain pale disc): the tier's
+					# top is a shallow pool of the tarn's water inside a raised sinter lip, the lip in the tier's own sinter
+					var top_y := step_disc.position.y + cm.height * 0.5
+					var lip := MeshInstance3D.new()
+					var lm := TorusMesh.new()
+					lm.inner_radius = tr_r - 0.75
+					lm.outer_radius = tr_r + 0.05
+					lm.rings = 48
+					lm.ring_segments = 8
+					lip.mesh = lm
+					lip.material_override = step_disc.material_override
+					lip.scale = Vector3(1.0, 0.7, 1.0)
+					lip.position = Vector3(sx, top_y + 0.05, sz)
+					root.add_child(lip)
+					var pool := MeshInstance3D.new()
+					var pm := CylinderMesh.new()
+					pm.top_radius = tr_r - 0.45
+					pm.bottom_radius = pm.top_radius
+					pm.height = 0.1
+					pm.radial_segments = 32
+					pool.mesh = pm
+					pool.material_override = _mats["tarn_water"]
+					pool.position = Vector3(sx, top_y + 0.12, sz)
+					root.add_child(pool)
 				_place_eroded_range(root, sampler, 225.0, -455.0, 760.0, 280.0, 172.0, "megabreccia", 341, -0.14, 3.6, 56.0, -1.0, 0.1, 0.14, true)
 				mid_massifs += 4
 				near_rocks += _scatter_near_felsenmeer(root, sampler, Vector2(228.0, -256.0), cam_2d, tgt_2d, "megabreccia", 54, 125.0, 348)
@@ -1254,6 +1293,16 @@ func build_station_relief(
 				near_rocks += _scatter_near_felsenmeer(root, sampler, Vector2(-118.0, 74.0), cam_2d, tgt_2d, "tibasalt", 52, 115.0, 588)
 				far_peaks += _build_far_cordilleran_ring(root, sampler, Vector2.ZERO, "granite_gneiss", 1140.0, 350.0, 10, 589)
 
+	# THE OPEN WORLD (xanadu/xa_bowl_se_sites.gd): the drawn ground is the mountains there, so the page's mid massifs and far
+	# ring (its skyline, stood up round a page with no land past its edge) are taken out and only the near felsenmeer is kept
+	if near_only:
+		for ch: Node in root.get_children():
+			var nm := str(ch.name)
+			if nm.begins_with("CordilleranRange_") or nm.begins_with("MountainMassif_") or nm == "FarCordilleranPeakRing":
+				root.remove_child(ch)
+				ch.free()
+		mid_massifs = 0
+		far_peaks = 0
 	stats["mountain_near_boulders"] = near_rocks
 	stats["mountain_mid_massifs"] = mid_massifs
 	stats["mountain_far_peaks"] = far_peaks

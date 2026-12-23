@@ -252,6 +252,9 @@ func grass_fields(x0: float, z0: float, m: int, g: float) -> PackedFloat32Array:
 			var green := Color(0.13, 0.23, 0.06)
 			if c.x >= 0.0:
 				green = green.lerp(Color(0.26, 0.26, 0.14), (1.0 - smoothstep(-1.0, 6.0, c.y)) * 0.7)
+				# the steppe's straw (grass_cell_dens): dry grass cures to straw where the rain is short
+				if c.x > 5.0:
+					green = green.lerp(Color(0.33, 0.27, 0.12), (1.0 - smoothstep(STEPPE_GRASS_MM.y, STEPPE_GRASS_MM.x, c.x)) * 0.75)
 			green = green.lerp(Color(0.07, 0.16, 0.04), smoothstep(0.3, 0.8, wet))
 			var k := (j * m + i) * 4
 			F[k] = wet
@@ -259,6 +262,25 @@ func grass_fields(x0: float, z0: float, m: int, g: float) -> PackedFloat32Array:
 			F[k + 2] = green.g
 			F[k + 3] = green.b
 	return F
+
+
+## THE STEPPE'S SWARD (2026-12-21, the SE expansion's RTX shots: closed turf at 80-400 mm): the sward's base density for a
+## cell by its rain (the lowest of its centre and corners), full over STEPPE_GRASS_MM.x and STEPPE_GRASS_DENS of it under .y;
+## under 0.42 krator/biome_testbed_grass.gd draws the cell as tussocks round the moisture. No climate (a cell past the bake):
+## the density as it was
+const STEPPE_GRASS_MM := Vector2(560.0, 280.0)
+const STEPPE_GRASS_DENS := 0.22
+
+
+func grass_cell_dens(x0: float, z0: float, x1: float, z1: float, dens: float) -> float:
+	var r := INF
+	for q: Vector2 in [Vector2(0.5 * (x0 + x1), 0.5 * (z0 + z1)), Vector2(x0, z0), Vector2(x1, z0), Vector2(x0, z1), Vector2(x1, z1)]:
+		var c: Vector3 = _clim(q.x, q.y)
+		if c.x > 5.0:
+			r = minf(r, c.x)
+	if r == INF:
+		return dens
+	return dens * lerpf(STEPPE_GRASS_DENS, 1.0, smoothstep(STEPPE_GRASS_MM.y, STEPPE_GRASS_MM.x, r))
 
 
 ## true where nothing water_h reads can reach the square [x0, x1] x [z0, z1]: no site's box, no lake's box, no paving,

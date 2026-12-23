@@ -1435,6 +1435,10 @@ static func _build_cell_fast(base: RefCounted, ring: RefCounted, ctx: Dictionary
 	var F: PackedFloat32Array = base.call(&"grass_fields", fx0, fz0, m, g)
 	var clear := bool(base.call(&"grass_cell", x0, z0, x1, z1))
 	var base_dens: float = ctx["base_dens"]
+	# a sampler may thin its sward cell by cell (xanadu/xa_sampler.gd grass_cell_dens: by the cell's rain); under 0.42 the
+	# cell takes the arid mode below (tussocks round the moisture)
+	if base.has_method(&"grass_cell_dens"):
+		base_dens = float(base.call(&"grass_cell_dens", x0, z0, x1, z1, base_dens))
 	var smax: float = ctx["smax"]
 	var gtint: Vector3 = ctx["gtint"]
 	var S: Array = F_SALT[li]
