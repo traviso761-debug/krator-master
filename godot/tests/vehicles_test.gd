@@ -168,8 +168,8 @@ func _check_gallery_integration() -> void:
 			if not bool(e.get("ready", false)):
 				all_ready = false
 
-	ok("KratorGalleryNav exposes 'Krator Objects' section, vehicle:inspector, and all 10 collection cards ready",
-		sec_title == "Krator Objects" and veh_ids.has("vehicle:inspector") and veh_ids.size() == 11 and all_ready,
+	ok("KratorGalleryNav exposes 'Krator Objects' section, vehicle:inspector, the settlement builder, and all 10 collection cards ready",
+		sec_title == "Krator Objects" and veh_ids.has("vehicle:inspector") and veh_ids.has("vehicle:settlement-builder") and veh_ids.size() == 12 and all_ready,
 		"title='%s', count=%d, all_ready=%s" % [sec_title, veh_ids.size(), str(all_ready)])
 
 	var g_packed := load("res://gallery.tscn") as PackedScene
