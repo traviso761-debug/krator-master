@@ -362,6 +362,29 @@ func _audit() -> void:
 		print("  the decks' seas over the ground: %d decks, %s; the builder's whole span would hang at %d" % [sea_n, str(sea_bad), sea_neg])
 		ok("no deck's cloud sea hangs in the air past its station (%d decks)" % sea_n, sea_n >= 4 and sea_bad.is_empty(), str(sea_bad))
 		ok("negative: at the builder's whole span some sea hangs (%d)" % sea_neg, sea_neg >= 1)
+		# no lake hangs over ground dug from under it (the grey diamond over Terraces: a bake lake's rows 190 m in the air):
+		# a row whose two ends and centre all lie more than 20 m under its level hangs; the drawn (not dry) rows, and every
+		# row as the negative (the dug ones still in region_lakes)
+		var dry_ids: Dictionary = region.get("_dry_ids")
+		var lk_hang := 0
+		var lk_neg := 0
+		for Lh_v: Variant in region.get("region_lakes"):
+			var Lh: Dictionary = Lh_v
+			if Lh.has("clip") or not Lh.has("box"):
+				continue
+			var bh: Array = Lh["box"]
+			var zh := 0.5 * (float(bh[1]) + float(bh[3]))
+			var under := 0
+			for xh: float in [float(bh[0]) + 4.0, 0.5 * (float(bh[0]) + float(bh[2])), float(bh[2]) - 4.0]:
+				if float(region.call("height_at", xh, zh)) < float(Lh["level"]) - 20.0:
+					under += 1
+			if under == 3:
+				lk_neg += 1
+				if not dry_ids.has(str(Lh["id"])):
+					lk_hang += 1
+		print("  lakes over dug ground: %d rows hang of %d dug (judged dry: %d)" % [lk_hang, lk_neg, dry_ids.size()])
+		ok("no lake row hangs over ground dug from under it (%d of %d dug rows drawn)" % [lk_hang, lk_neg], lk_hang <= 2, str(lk_hang))
+		ok("negative: the bake's lakes include rows the digging left hanging (%d)" % lk_neg, lk_neg >= 5)
 		var rs_n := int(((sites.call("report") as Dictionary)["placed"] as Dictionary).get("reseated", 0))
 		ok("the pieces at the pages' heights are re-seated on the drawn ground (%d moved), and 90%% now stand on it" % rs_n, rs_n > 0 and frac >= 0.9, "%.3f" % frac)
 

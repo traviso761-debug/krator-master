@@ -190,11 +190,67 @@ func _setup_sites() -> void:
 		hazard_world.queue_free()
 	hazard_world = SbHazardWorld.attach_framed(self, anchor)
 	sites.call("place", region, _cli_only, cam, hazard_world)
+	metrics["lakes_dug_dry"] = _dry_dug_lakes()
 	metrics["hazards"] = hazard_world.count()
 	metrics["sites"] = (sites.call("report") as Dictionary).duplicate(true)
 	metrics["sites_ms"] = Time.get_ticks_msec() - t0
 	print("se_basins_open: %d stations in %d ms, placed %s, missing %s" % [int((metrics["sites"]["placed"] as Dictionary).get("stations", 0)),
 		int(metrics["sites_ms"]), str(metrics["sites"]["placed"]), str(metrics["sites"]["missing"])])
+
+
+## A LAKE WHOSE GROUND WAS DUG FROM UNDER IT (the grey diamond in the sky over Terraces and Siphon Breach, PLAN issues 12, 15
+## and 16): the bake's lakes lie at the levels of the model's ground, and the landforms and the relief cut deeper since, so a
+## lake's rows (72 m strips, stepped into a diamond) hung up to 190 m over the ground as an opaque sheet. A real lake's shore
+## stands at its level; a dug one's does not: a lake whose rows' ends and centres lie mostly (70%) more than 20 m under its
+## level has no basin. It is judged dry as the region judges a lake with no basin (krator/xa_region_ground.gd _dry_ids, read
+## in place: lake_at passes it by and the water stream draws a stub), its drawn rows freed. Judged a family at a time (its
+## rows share the id up to the row's number). The count
+func _dry_dug_lakes() -> int:
+	var lakes: Variant = region.get("region_lakes")
+	var dry: Variant = region.get("_dry_ids")
+	if not (lakes is Array) or not (dry is Dictionary):
+		return 0
+	var fam := {}
+	for L_v: Variant in lakes:
+		var L: Dictionary = L_v
+		if L.has("clip") or not L.has("box"):
+			continue
+		var id := str(L["id"])
+		var cut := id.rfind("_")
+		var key := id.substr(0, cut) if cut > 0 else id
+		if not fam.has(key):
+			fam[key] = []
+		(fam[key] as Array).append(L)
+	var n := 0
+	var nodes: Variant = region.get("_lake_nodes")
+	var listed: Variant = region.get("lakes_dry")
+	for key: String in fam.keys():
+		var low := 0
+		var all := 0
+		for L2: Dictionary in fam[key]:
+			var b: Array = L2["box"]
+			var lv := float(L2["level"]) - 20.0
+			var zm := 0.5 * (float(b[1]) + float(b[3]))
+			for xq: float in [float(b[0]) + 4.0, 0.5 * (float(b[0]) + float(b[2])), float(b[2]) - 4.0]:
+				all += 1
+				if float(region.call("height_at", xq, zm)) < lv:
+					low += 1
+		if all == 0 or float(low) < 0.7 * float(all):
+			continue
+		for L3: Dictionary in fam[key]:
+			var id3 := str(L3["id"])
+			(dry as Dictionary)[id3] = true
+			if listed is Array and not (listed as Array).has(id3):
+				(listed as Array).append(id3)
+			if nodes is Dictionary and (nodes as Dictionary).has(id3):
+				var nd := (nodes as Dictionary)[id3] as Node
+				if nd != null and is_instance_valid(nd):
+					nd.queue_free()
+				(nodes as Dictionary).erase(id3)
+			n += 1
+	if n > 0:
+		print("se_basins_open: %d lake rows over dug ground judged dry (no basin)" % n)
+	return n
 
 
 ## the kits' plants and boulders between the stations (se_basins/sb_flora.gd), and the licensed rock sets where they are
