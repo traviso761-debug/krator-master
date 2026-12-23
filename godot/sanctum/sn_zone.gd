@@ -1,0 +1,352 @@
+extends Node3D
+## ONE ZONE OF THE WALK (2026-12-23): its kit (sn_kit.gd) in its own frame, its lights, its light bake, its reflections, what stands
+## in it and what moves in it. A builder script (sn_z_<id>.gd, `static func build(z)`) composes it; the host (sanctum.gd) shows it.
+## Every zone draws on its OWN RENDER LAYER and its lamps light that layer only, so no unshadowed lamp ever shines through a wall
+## into the next room (the leak every multi-room interior in this repo has met); the sun and the people are on every layer.
+
+const Kit := preload("res://sanctum/sn_kit.gd")
+const Plan := preload("res://sanctum/sn_plan.gd")
+const SimPlan := preload("res://sanctum/sn_sim_plan.gd")
+const PARTS := preload("res://sanctum/sn_parts.gd")
+
+var id := ""
+var spec := {}
+var k: Kit = null
+var mats: Object = null
+var host: Node = null
+var body: StaticBody3D = null
+var bit := 0                     # the zone's render layer, 1..18
+var lamps: Array = []            # its Light3Ds
+var probes: Array = []
+var gi: VoxelGI = null
+var gi_spec := {}                # {c, s, sub, interior, energy, bias, nbias}
+var ticks: Array = []            # Callable(dt), called while the zone is seen
+var pticks: Array = []           # ... and on the physics clock, before the walker's step (what carries people)
+var props: Array = []            # {key, x, y, z, ry, s}: catalogue pieces, placed by the host
+var figures: Array = []          # {glb, pos, ry, h, solid}: statues, stations, servitors
+var uses: Array = []             # what a person can do here: {pos, r, prompt, sub, act, title, body}
+var doors: Array = []
+var stats := {}
+var cast_only: Array = []        # [Transform3D, Vector3 size]: walls the sun must not pass, drawn as shadow only
+var bake_only: Array = []        # [Transform3D, Vector3 size, key]: solids the bake must know (parts are drawn by MultiMesh)
+
+
+func setup(p_id: String, xform: Transform3D, p_mats: Object, p_host: Node, p_bit: int) -> void:
+	id = p_id
+	name = "Z_" + id
+	transform = xform
+	mats = p_mats
+	host = p_host
+	bit = p_bit
+	spec = Plan.ZONES.get(id, {})
+	k = Kit.new()
+
+
+func layers() -> int:
+	return 1 << bit
+
+
+func finish(static_root: Node3D) -> void:
+	body = StaticBody3D.new()
+	body.name = "Body_" + id
+	body.transform = transform
+	static_root.add_child(body)
+	stats = k.build(self, mats, body, layers())
+	for c: Array in cast_only:
+		var mi := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = c[1]
+		mi.mesh = bm
+		mi.transform = c[0]
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+		mi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+		mi.layers = layers()
+		add_child(mi)
+	k = null
+
+
+# ------------------------------------------------------------------ light
+func _lamp(l: Light3D, col: Color, e: float, o: Dictionary) -> void:
+	l.light_color = col
+	l.light_energy = e
+	l.shadow_enabled = o.get("shadow", false)
+	l.light_cull_mask = layers() | (1 << 19)
+	l.light_specular = o.get("spec", 0.5)
+	l.light_size = o.get("size", 0.0)
+	l.light_volumetric_fog_energy = o.get("fog", 1.0)
+	l.light_indirect_energy = o.get("gi", 1.0)
+	l.light_bake_mode = Light3D.BAKE_STATIC if not o.get("live", false) else Light3D.BAKE_DYNAMIC
+	if o.get("nogi", false):
+		l.light_bake_mode = Light3D.BAKE_DISABLED
+	l.shadow_bias = o.get("bias", 0.04)
+	l.shadow_normal_bias = o.get("nbias", 1.2)
+	l.shadow_blur = o.get("blur", 1.0)
+	if o.has("far"):
+		l.distance_fade_enabled = true
+		l.distance_fade_begin = o["far"]
+		l.distance_fade_length = float(o["far"]) * 0.3
+		l.distance_fade_shadow = float(o["far"]) * 0.8
+	l.set_meta("e", e)
+	if o.has("name"):
+		l.name = o["name"]
+	add_child(l)
+	lamps.append(l)
+
+
+func omni(p: Vector3, col: Color, e: float, r: float, o := {}) -> OmniLight3D:
+	var l := OmniLight3D.new()
+	l.position = p
+	l.omni_range = r
+	l.omni_attenuation = o.get("att", 1.4)
+	l.omni_shadow_mode = OmniLight3D.SHADOW_CUBE if o.get("cube", false) else OmniLight3D.SHADOW_DUAL_PARABOLOID
+	_lamp(l, col, e, o)
+	return l
+
+
+func spot(p: Vector3, to: Vector3, col: Color, e: float, r: float, ang: float, o := {}) -> SpotLight3D:
+	var l := SpotLight3D.new()
+	l.spot_range = r
+	l.spot_angle = ang
+	l.spot_attenuation = o.get("att", 1.0)
+	l.spot_angle_attenuation = o.get("edge", 1.0)
+	var d := (to - p).normalized()
+	l.transform = Transform3D(Basis.looking_at(d, Vector3.UP if absf(d.y) < 0.99 else Vector3.FORWARD), p)
+	_lamp(l, col, e, o)
+	return l
+
+
+## a panel of light w by h at p, shining along d: a window, a lit screen, a light slot
+func area(p: Vector3, d: Vector3, w: float, h: float, col: Color, e: float, r: float, o := {}) -> Light3D:
+	var l := AreaLight3D.new()
+	l.area_size = Vector2(w, h)
+	l.area_range = r
+	l.area_attenuation = o.get("att", 1.2)
+	l.area_normalize_energy = false
+	d = d.normalized()
+	l.transform = Transform3D(Basis.looking_at(d, Vector3.UP if absf(d.y) < 0.99 else Vector3.FORWARD), p)
+	_lamp(l, col, e, o)
+	return l
+
+
+func probe(c: Vector3, s: Vector3, o := {}) -> ReflectionProbe:
+	var p := ReflectionProbe.new()
+	p.position = c
+	p.size = s
+	p.box_projection = o.get("box", true)
+	p.interior = o.get("interior", true)
+	p.origin_offset = o.get("off", Vector3.ZERO)
+	p.enable_shadows = o.get("shadow", false)
+	p.update_mode = ReflectionProbe.UPDATE_ONCE
+	p.intensity = o.get("k", 1.0)
+	p.ambient_mode = ReflectionProbe.AMBIENT_DISABLED
+	p.cull_mask = int(o.get("mask", layers()))
+	p.reflection_mask = layers() | (1 << 19)
+	p.max_distance = o.get("far", 120.0)
+	p.blend_distance = o.get("blend", 1.0)
+	add_child(p)
+	probes.append(p)
+	return p
+
+
+## the zone's bounce: a VoxelGI box, baked from plain-coloured stand-ins (sn_light.gd)
+func bounce(c: Vector3, s: Vector3, o := {}) -> void:
+	gi_spec = {"c": c, "s": s, "sub": o.get("sub", VoxelGI.SUBDIV_128), "interior": o.get("interior", true), "energy": o.get("energy", 1.0),
+		"prop": o.get("prop", 0.7), "bias": o.get("bias", 1.5), "nbias": o.get("nbias", 1.0), "range": o.get("range", 2.0)}
+
+
+# ------------------------------------------------------------------ what stands here
+func prop(key: String, p: Vector3, yaw := 0.0, s := 1.0) -> void:
+	props.append({"key": key, "p": p, "ry": yaw, "s": s})
+
+
+func figure(glb: String, p: Vector3, yaw: float, h: float, o := {}) -> void:
+	var f := {"glb": glb, "p": p, "ry": yaw, "h": h}
+	f.merge(o)
+	figures.append(f)
+
+
+func use(p: Vector3, prompt: String, act: Callable, o := {}) -> Dictionary:
+	var u := {"p": p, "prompt": prompt, "act": act, "reach": 3.2, "sub": ""}
+	u.merge(o, true)
+	uses.append(u)
+	return u
+
+
+func tick(c: Callable) -> void:
+	ticks.append(c)
+
+
+## a mesh of its own (something that moves): a kit's build under a node of its own
+func mover(p_name: String, kit: Kit, xform := Transform3D.IDENTITY, solid := false) -> Node3D:
+	var n: Node3D = AnimatableBody3D.new() if solid else Node3D.new()
+	n.name = p_name
+	n.transform = xform
+	if solid:
+		(n as AnimatableBody3D).sync_to_physics = false
+	add_child(n)
+	kit.build(n, mats, n as CollisionObject3D if solid else null, layers())
+	for c: Node in n.get_children():
+		if c is GeometryInstance3D:
+			(c as GeometryInstance3D).gi_mode = GeometryInstance3D.GI_MODE_DYNAMIC
+	return n
+
+
+## what a place of the residents' plan keeps, drawn where the plan stands it: as many sacks and bales as the sim has filled, the
+## crates and the jars always (their goods come and go inside them)
+func stores() -> void:
+	for pid: String in (sim_plan().get("order") as Array):
+		var pl: Dictionary = (sim_plan().get("places") as Dictionary)[pid]
+		if str(pl["zone"]) != id:
+			continue
+		for e: Dictionary in (pl["containers"] as Array):
+			if not bool(e["drawn"]):
+				continue
+			var tag := "%s|%s" % [pid, e["prop"]]
+			var inv := transform.affine_inverse()
+			var at_: Array = SimPlan.stand_of(e)
+			for i in at_.size():
+				var t: Transform3D = inv * (at_[i] as Transform3D)
+				var y := t.basis.get_euler().y
+				match str(e["prop"]):
+					"generic_sack", "generic_storage_jar":
+						props.append({"key": e["prop"], "p": t.origin, "ry": y, "s": 1.0, "tag": tag if str(e["prop"]) == "generic_sack" else ""})
+					"container_slatted_crate":
+						figure("res://data/props/trade/container_slatted_crate.glb", t.origin, y, 0.0, {"solid": true})
+					_:
+						figure("res://data/props/trade/%s.glb" % e["prop"], t.origin, y, 0.0, {"tag": tag, "n": i})
+
+
+## the curtained doors the residents' plan puts in this zone. o: by kind, [cloth, frame, deep, panel (w, h), stone, back]
+func portieres(kit: Kit, o: Dictionary) -> void:
+	var inv := transform.affine_inverse()
+	for d: Dictionary in (sim_plan().get("doors") as Array):
+		if str(d["zone"]) != id or not o.has(d["kind"]):
+			continue
+		var q: Array = o[d["kind"]]
+		kit.put(PARTS.portiere(kit, float(d["w"]), float(d["h"]), q[0], q[1], q[2], q[3], q[4], q[5]), inv * (d["xf"] as Transform3D))
+
+
+static var _plan: RefCounted = null
+static func sim_plan() -> RefCounted:
+	if _plan == null:
+		_plan = SimPlan.make()
+	return _plan
+
+
+
+## a door of two leaves that slide into the walls beside them: ml, mr build the leaves (each in its own frame, the way through
+## its middle, x = 0 where they meet). o: near (metres at which it opens), when (Callable -> bool: may it open), y (its foot)
+func door(p_name: String, xform: Transform3D, w: float, h: float, ml: Callable, mr: Callable, o := {}) -> Dictionary:
+	var kl := Kit.new()
+	var kr := Kit.new()
+	ml.call(kl)
+	mr.call(kr)
+	kl.sol_box(-w * 0.5, 0.0, -0.12, 0.0, h, 0.12)
+	kr.sol_box(0.0, 0.0, -0.12, w * 0.5, h, 0.12)
+	var root := Node3D.new()
+	root.name = p_name
+	root.transform = xform
+	add_child(root)
+	var d := {"name": p_name, "l": mover(p_name + "L", kl, Transform3D.IDENTITY, true), "r": mover(p_name + "R", kr, Transform3D.IDENTITY, true), "w": w, "open": 0.0, "want": 0.0, "held": 0.0,
+		"near": o.get("near", 4.2), "when": o.get("when", Callable()), "speed": o.get("speed", 0.9), "xf": xform, "travel": o.get("travel", 0.96), "up": o.get("up", false)}
+	for q: String in ["l", "r"]:
+		remove_child(d[q])
+		root.add_child(d[q])
+	var step := func(dt: float) -> void:
+		var v: Vector3 = host.call("eye_feet")
+		var lp: Vector3 = (transform * xform).affine_inverse() * v
+		var near: bool = absf(lp.x) < w * 0.5 + 2.0 and absf(lp.z) < float(d["near"]) and absf(lp.y) < 3.0
+		var may: bool = near and (not (d["when"] as Callable).is_valid() or bool((d["when"] as Callable).call()))
+		if d.has("force"):
+			may = d["force"]
+		if may:
+			d["held"] = 1.6
+		d["held"] = maxf(0.0, float(d["held"]) - dt)
+		var was: float = d["open"]
+		d["want"] = 1.0 if float(d["held"]) > 0.0 else 0.0
+		d["open"] = move_toward(was, d["want"], dt * float(d["speed"]))
+		if was == d["open"]:
+			return
+		if was == 0.0 or was == 1.0:
+			host.call("sound", "door", transform * xform.origin, 1.0)
+		var e: float = float(d["open"])
+		e = e * e * (3.0 - 2.0 * e)
+		if d["up"]:
+			(d["l"] as Node3D).position = Vector3(0, h * float(d["travel"]) * e, 0)
+			(d["r"] as Node3D).position = Vector3(0, h * float(d["travel"]) * e, 0)
+		else:
+			(d["l"] as Node3D).position = Vector3(-w * 0.5 * float(d["travel"]) * e, 0, 0)
+			(d["r"] as Node3D).position = Vector3(w * 0.5 * float(d["travel"]) * e, 0, 0)
+	tick(step)
+	doors.append(d)
+	return d
+
+
+## the usual pair of bronze leaves
+func bronze(p_name: String, xform: Transform3D, w: float, h: float, o := {}) -> Dictionary:
+	var P := preload("res://sanctum/sn_parts.gd")
+	var key: String = o.get("key", "brz")
+	return door(p_name, xform, w, h, func(q: Kit) -> void:
+		q.push(Transform3D(Basis.IDENTITY, Vector3(-w * 0.5, 0, 0)))
+		P.leaf(q, w * 0.5 - 0.004, h, key)
+		q.pop(), func(q: Kit) -> void:
+		q.push(Transform3D(Basis.IDENTITY, Vector3(w * 0.5, 0, 0)))
+		P.leaf(q, w * 0.5 - 0.004, h, key, true)
+		q.pop(), o)
+
+
+func dust(c: Vector3, s: Vector3, n: int, col := Color(1.0, 0.92, 0.8), size := 0.012) -> GPUParticles3D:
+	var g := GPUParticles3D.new()
+	g.name = "Dust"
+	g.amount = n
+	g.lifetime = 14.0
+	g.preprocess = 12.0
+	g.position = c
+	g.visibility_aabb = AABB(-s * 0.6, s * 1.2)
+	var pm := ParticleProcessMaterial.new()
+	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	pm.emission_box_extents = s * 0.5
+	pm.gravity = Vector3(0, -0.006, 0)
+	pm.initial_velocity_min = 0.01
+	pm.initial_velocity_max = 0.05
+	pm.spread = 180.0
+	pm.turbulence_enabled = true
+	pm.turbulence_noise_strength = 0.08
+	pm.turbulence_noise_scale = 3.0
+	pm.scale_min = 0.5
+	pm.scale_max = 1.6
+	var cr := GradientTexture1D.new()
+	var gr := Gradient.new()
+	gr.set_color(0, Color(1, 1, 1, 0))
+	gr.set_color(1, Color(1, 1, 1, 0))
+	gr.add_point(0.25, Color(1, 1, 1, 1))
+	gr.add_point(0.75, Color(1, 1, 1, 1))
+	cr.gradient = gr
+	pm.color_ramp = cr
+	g.process_material = pm
+	var q := QuadMesh.new()
+	q.size = Vector2(size, size)
+	var sm := StandardMaterial3D.new()
+	sm.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	sm.billboard_keep_scale = true
+	sm.shading_mode = BaseMaterial3D.SHADING_MODE_PER_VERTEX
+	sm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	sm.vertex_color_use_as_albedo = true
+	sm.albedo_color = Color(col.r, col.g, col.b, 0.55)
+	var rt := GradientTexture2D.new()
+	rt.fill = GradientTexture2D.FILL_RADIAL
+	rt.fill_from = Vector2(0.5, 0.5)
+	rt.fill_to = Vector2(0.5, 0.0)
+	rt.width = 32
+	rt.height = 32
+	var g2 := Gradient.new()
+	g2.set_color(0, Color(1, 1, 1, 1))
+	g2.set_color(1, Color(1, 1, 1, 0))
+	rt.gradient = g2
+	sm.albedo_texture = rt
+	q.material = sm
+	g.draw_pass_1 = q
+	g.layers = layers()
+	g.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	add_child(g)
+	return g

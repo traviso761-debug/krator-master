@@ -1,0 +1,373 @@
+extends RefCounted
+## THE SANCTUM'S MATERIALS (2026-12-23): one table of short keys, each a set of the shared library (core/materials/library) at its
+## true size in metres, or one of the shaders in godot/sanctum/shaders. The kit asks mat(key) for a surface, casts(key) for whether
+## it throws a shadow, and the light bake asks gi(key) for the plain colour and glow a voxel takes (a shader's own are invisible to
+## VoxelGI). Images are read off the disk on worker threads: load_all(keys) first, then mat() on the main thread.
+##   the palette: warm pale stone and black glass-smooth floors for the Heirs' masonry, dark bronze and brass for what is made,
+##   green stone for paper and office light, onyx and alabaster where light comes through, ANCIENT WHITE only where the plan says
+##   the old fabric shows. No red anywhere, no rays round a face (the Eternian laws).
+
+const LIB := "res://../core/materials/library/"
+const S := "res://sanctum/shaders/"
+
+## s: shader; lib: the set; tile: metres; tint: srgb hex; the rest are the shader's own uniforms
+const SPEC := {
+	# masonry
+	"ash": {"lib": "stone.travertine", "tile": 2.4, "tint": "f2ead8", "macro_k": 0.5, "nscale": 0.9},
+	"ashd": {"lib": "stone.travertine", "tile": 2.4, "tint": "b3a792", "macro_k": 0.6, "nscale": 0.9},
+	"cream": {"lib": "stone.marble.ashlar", "tile": 2.4, "tint": "f4eee0", "macro_k": 0.4, "rough_mul": 0.8, "calm": 0.55},
+	"sand": {"lib": "stone.sandstone.ashlar", "tile": 2.4, "tint": "d8cfbc", "macro_k": 0.6, "sat": 0.7},
+	"dark": {"lib": "stone.ashlar.tuff", "tile": 2.4, "tint": "6e6a64", "macro_k": 0.7, "sat": 0.4},
+	"cal": {"lib": "stone.marble.calacatta", "tile": 2.6, "turn_k": 0.8, "rough_mul": 0.6, "macro_k": 0.1},
+	"blk": {"lib": "stone.marble.black", "tile": 2.6, "turn_k": 0.8, "rough_mul": 0.55, "macro_k": 0.2},
+	"bas": {"lib": "stone.basalt.polished", "tile": 2.2, "turn_k": 0.7, "rough_mul": 0.9, "macro_k": 0.3},
+	"ony": {"lib": "stone.onyx", "tile": 2.2, "rough_mul": 0.6, "macro_k": 0.2},
+	"alab": {"lib": "stone.alabaster", "tile": 1.8, "rough_mul": 0.8, "macro_k": 0.2},
+	"neph": {"lib": "stone.nephrite", "tile": 1.6, "rough_mul": 0.6, "macro_k": 0.2, "tint": "c8e6d0"},
+	"obs": {"lib": "stone.obsidian", "tile": 2.0, "rough_mul": 0.6},
+	"carve": {"lib": "stone.carved.spiral.circuit", "tile": 1.6, "tint": "e6dcc6", "nscale": 1.5, "macro_k": 0.3},
+	"conc": {"lib": "concrete.ancient", "tile": 4.0, "macro_k": 0.5, "tint": "c8c6c0"},
+	"plas": {"lib": "plaster.white_stucco_02", "tile": 2.4, "tint": "ece4d4", "macro_k": 0.4},
+	# metal
+	"brz": {"lib": "metal.bronze.cast", "tile": 1.6, "metal": 1.0, "rough_mul": 0.75, "macro_k": 0.4, "tint": "ffe8c8"},
+	"brzb": {"lib": "metal.bronze.black.inlaid", "tile": 1.2, "metal": 0.9, "rough_mul": 0.8, "macro_k": 0.2},
+	"verd": {"lib": "metal.bronze.verdigris", "tile": 2.0, "metal": 0.35, "macro_k": 0.4},
+	"scale": {"lib": "metal.bronze.leafscale", "tile": 1.6, "metal": 0.9, "macro_k": 0.4},
+	"brass": {"lib": "metal.brass.burnished", "tile": 1.4, "metal": 1.0, "rough_mul": 0.7, "macro_k": 0.25},
+	"gilt": {"lib": "metal.gilt.leaf", "tile": 1.4, "metal": 1.0, "rough_mul": 0.8, "macro_k": 0.2},
+	"iron": {"lib": "metal.pewter", "tile": 1.6, "metal": 0.9, "tint": "6a7076", "macro_k": 0.4},
+	"anc": {"lib": "metal.ancient.white.macro", "tile": 3.2, "metal": 0.1, "rough_mul": 0.8, "macro_k": 0.2},
+	"ancd": {"lib": "metal.ancient", "tile": 2.4, "metal": 0.4, "macro_k": 0.3},
+	"cer": {"lib": "cyber.ceramic.surgical", "tile": 2.0, "rough_mul": 0.7, "macro_k": 0.1},
+	"cab": {"lib": "cyber.cable.bundle", "tile": 0.8, "metal": 0.2},
+	"cel": {"lib": "ceramic.celadon.glazed", "tile": 1.6, "rough_mul": 0.7, "macro_k": 0.1},
+	"mask": {"lib": "ceramic.mask.porcelain", "tile": 1.0, "rough_mul": 0.7},
+	# soft and made
+	"wood": {"lib": "wood.mahogany", "tile": 1.6, "tint": "8d7c68", "sat": 0.45, "rough_mul": 0.7, "macro_k": 0.2},
+	"woods": {"lib": "wood.silver", "tile": 1.8, "macro_k": 0.2},
+	"musl": {"lib": "cloth.cotton.muslin", "tile": 1.6, "tint": "f0ece2", "rough_add": 0.2, "macro_k": 0.1},
+	"velv": {"lib": "cloth.velvet", "tile": 1.4, "tint": "3c5a4a", "sat": 0.2, "rough_add": 0.15},
+	"blkc": {"lib": "cloth.velvet", "tile": 1.4, "tint": "2a2a2e", "sat": 0.0, "rough_add": 0.15},
+	"dam": {"lib": "cloth.brocade.damask", "tile": 1.8, "tint": "a8bcae", "sat": 0.35, "rough_add": 0.1},
+	"rug": {"lib": "cloth.damask.maze", "tile": 2.4, "tint": "7e9486", "sat": 0.4, "rough_add": 0.2, "nscale": 0.9},
+	"parch": {"lib": "paper.parchment", "tile": 0.9, "tint": "efe6d2"},
+	"moss": {"lib": "ground.moss001", "tile": 1.8, "macro_k": 0.4},
+	"turf": {"lib": "ground.turf.native", "tile": 2.2, "macro_k": 0.4, "sat": 0.8},
+	"tea": {"lib": "foliage.tea.clipped", "tile": 1.4, "macro_k": 0.3, "nscale": 1.2},
+	"soil": {"lib": "rock.wet.dark", "tile": 1.6, "tint": "8a7a68"},
+	# floors
+	"f.black": {"s": "sn_floor", "lib": "stone.marble.black", "lib2": "stone.basalt.polished", "tile": 2.6, "slab": Vector2(2.0, 2.0), "rough_mul": 0.34, "vary": 0.35},
+	"f.nave": {"s": "sn_floor", "lib": "stone.marble.black", "lib2": "stone.onyx", "tile": 2.6, "slab": Vector2(2.0, 2.0), "pat": 3, "p0": 9.0, "p1": 0.5, "rough_mul": 0.3, "vary": 0.3},
+	"f.pale": {"s": "sn_floor", "lib": "stone.marble.calacatta", "lib2": "stone.marble.black", "tile": 2.6, "slab": Vector2(1.5, 1.5), "rough_mul": 0.5, "vary": 0.1, "sat": 0.45, "calm": 0.45},
+	"f.check": {"s": "sn_floor", "lib": "stone.marble.calacatta", "lib2": "stone.marble.black", "tile": 2.6, "pat": 1, "p0": 1.6, "rough_mul": 0.45, "vary": 0.12, "calm": 0.45, "sat": 0.75},
+	"f.ring": {"s": "sn_floor", "lib": "stone.marble.calacatta", "lib2": "stone.nephrite", "tile": 2.6, "slab": Vector2(1.6, 1.6), "pat": 2, "p0": 3.0, "p1": 0.7, "rough_mul": 0.5, "vary": 0.12, "calm": 0.45, "sat": 0.75},
+	"f.court": {"s": "sn_floor", "lib": "stone.travertine", "lib2": "stone.flag.basalt", "tile": 2.4, "slab": Vector2(1.8, 1.2), "pat": 2, "p0": 7.0, "p1": 1.2, "rough_mul": 1.0, "rough_add": 0.1, "vary": 0.16, "joint": 0.02, "joint_metal": 0.0, "joint_col": Vector3(0.05, 0.05, 0.045)},
+	"f.flag": {"s": "sn_floor", "lib": "stone.flag.basalt", "lib2": "stone.travertine", "tile": 2.4, "slab": Vector2(1.5, 1.0), "rough_mul": 0.8, "vary": 0.25, "joint": 0.018, "joint_metal": 0.0, "joint_col": Vector3(0.02, 0.02, 0.02)},
+	"f.loz": {"s": "sn_floor", "lib": "stone.marble.calacatta", "lib2": "stone.nephrite", "tile": 2.6, "slab": Vector2(1.2, 1.2), "pat": 5, "p0": 4.0, "p1": 0.25, "rough_mul": 0.45, "vary": 0.1, "sat": 0.45, "calm": 0.45},
+	"f.blkloz": {"s": "sn_floor", "lib": "stone.marble.black", "lib2": "stone.alabaster", "tile": 2.6, "slab": Vector2(1.5, 1.5), "pat": 5, "p0": 6.0, "p1": 0.3, "rough_mul": 0.36, "vary": 0.25},
+	"f.cer": {"s": "sn_floor", "lib": "cyber.ceramic.surgical", "lib2": "metal.ancient.white.macro", "tile": 2.0, "slab": Vector2(1.2, 1.2), "pat": 2, "p0": 3.0, "p1": 0.15, "rough_mul": 0.5, "vary": 0.05, "joint": 0.008, "joint_col": Vector3(0.3, 0.32, 0.33)},
+	# what grows (cards), and what it grows on
+	"bark": {"lib": "bark.bark015", "tile": 0.9, "tint": "b8a894", "macro_k": 0.3},
+	"l.ginkgo": {"s": "sn_leaf", "lib": "card.ginkgo", "tint": "e9f0c0", "back": 0.7, "sway": 0.02},
+	"l.willow": {"s": "sn_leaf", "lib": "card.willow.woolly", "pin": 1.0, "back": 0.4},
+	"l.fern": {"s": "sn_leaf", "lib": "card.fern.porcelain", "pin": 1.0, "back": 0.6, "tint": "d8f0c8"},
+	"l.frond": {"s": "sn_leaf", "lib": "card.treefern", "grid": Vector2(1, 1), "pin": 1.0, "back": 0.7, "sway": 0.05},
+	"l.palm": {"s": "sn_leaf", "lib": "card.palm.fan", "pin": 1.0, "back": 0.5},
+	"l.greens": {"s": "sn_leaf", "lib": "card.crop.greens", "pin": 1.0, "back": 0.6},
+	"l.tea": {"s": "sn_leaf", "lib": "card.crop.tea", "pin": 1.0, "back": 0.5},
+	"l.grain": {"s": "sn_leaf", "lib": "card.crop.grainhead", "pin": 1.0, "back": 0.6, "tint": "f0e2b0"},
+	"l.vine0": {"s": "sn_leaf", "lib": "card.vine.hanging.0", "grid": Vector2(1, 1), "pin": 2.0, "back": 0.6, "sway": 0.06},
+	"l.vine1": {"s": "sn_leaf", "lib": "card.vine.hanging.1", "grid": Vector2(1, 1), "pin": 2.0, "back": 0.6, "sway": 0.06},
+	"l.vine4": {"s": "sn_leaf", "lib": "card.vine.hanging.4", "grid": Vector2(1, 1), "pin": 2.0, "back": 0.6, "sway": 0.06},
+	"l.lotus": {"s": "sn_leaf", "lib": "card.lotus", "back": 0.2, "sway": 0.006},
+	# lamp glass, and light through stone
+	"g.warm": {"s": "sn_glow", "lib": "stone.alabaster", "glow": Vector3(1.0, 0.62, 0.30), "energy": 2.6, "tile": 0.9, "lit": 1.0},
+	"g.lamp": {"s": "sn_glow", "lib": "stone.alabaster", "glow": Vector3(1.0, 0.58, 0.26), "energy": 5.0, "tile": 0.7, "flick": 1.0, "lit": 1.0},
+	"g.dim": {"s": "sn_glow", "lib": "stone.alabaster", "glow": Vector3(1.0, 0.60, 0.30), "energy": 0.55, "tile": 0.9, "lit": 1.0},
+	"g.neph": {"s": "sn_glow", "lib": "stone.nephrite", "glow": Vector3(0.42, 1.0, 0.60), "energy": 2.4, "tile": 0.6, "lit": 1.0},
+	"g.cyan": {"s": "sn_glow", "lib": "glass.frosted", "glow": Vector3(0.10, 0.80, 0.95), "energy": 3.6, "tile": 1.0, "rim": 0.9, "lit": 1.0},
+	"g.day": {"s": "sn_glow", "lib": "glass.frosted", "glow": Vector3(0.80, 0.90, 1.0), "energy": 4.0, "tile": 2.0, "rim": 0.85, "lit": 1.0},
+	"g.white": {"s": "sn_glow", "lib": "glass.frosted", "glow": Vector3(1.0, 0.97, 0.92), "energy": 5.0, "tile": 1.0, "rim": 0.9, "lit": 1.0},
+	"g.gold": {"s": "sn_glow", "lib": "stone.onyx", "glow": Vector3(1.0, 0.55, 0.18), "energy": 2.0, "tile": 1.6, "rim": 0.8, "lit": 1.0},
+	"g.off": {"lib": "stone.alabaster", "tile": 0.9, "tint": "8a8478", "rough_mul": 0.6},
+}
+
+var added := {}        # keys a zone makes for itself (add())
+var _m := {}
+var _imgs := {}        # "lib/kind" -> Image
+var _tex := {}
+var _avg := {}         # lib -> mean linear Color
+var _gi := {}
+var missing: Array = []
+
+
+## the shader surfaces every zone shares
+func common() -> void:
+	var tb := ShaderMaterial.new()
+	tb.shader = load(S + "sn_tube.gdshader")
+	tb.set_shader_parameter("alb", tex("metal.brass.burnished", "albedo"))
+	tb.set_shader_parameter("rgh", tex("metal.brass.burnished", "roughness"))
+	add("tube", {"mat": tb, "gi": Color(0.35, 0.25, 0.1)})
+	var wide := tb.duplicate() as ShaderMaterial
+	wide.set_shader_parameter("every", 9.0)
+	wide.set_shader_parameter("glass", 2.2)
+	wide.set_shader_parameter("speed", 14.0)
+	wide.set_shader_parameter("gap", 31.0)
+	wide.set_shader_parameter("ring", 0.2)
+	add("main", {"mat": wide, "gi": Color(0.35, 0.25, 0.1)})
+	var fr := ShaderMaterial.new()
+	fr.shader = load(S + "sn_frost.gdshader")
+	add("frost", {"mat": fr, "lit": 1.0, "gi": Color(0.3, 0.3, 0.3), "emit": Color(1.0, 0.8, 0.5), "e": 0.35})
+	var wt := ShaderMaterial.new()
+	wt.shader = load(S + "sn_water.gdshader")
+	add("water", {"mat": wt, "gi": Color(0.02, 0.03, 0.03), "cast": false})
+	var sc := ShaderMaterial.new()
+	sc.shader = load(S + "sn_scan.gdshader")
+	add("scan", {"mat": sc, "gi": Color(0, 0, 0), "cast": false})
+	var gl := StandardMaterial3D.new()
+	gl.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	gl.albedo_color = Color(0.72, 0.86, 0.86, 0.10)
+	gl.roughness = 0.04
+	gl.metallic_specular = 0.7
+	gl.cull_mode = BaseMaterial3D.CULL_DISABLED
+	add("glass", {"mat": gl, "gi": Color(0.6, 0.7, 0.7), "cast": false, "lit": 1.0})
+	# the robes: black for the censors, green for the proxies, ash for the clerks, cream for a gold house, straw for who asks
+	for q: Array in [["robe.k", "2c2c30", 0.0], ["robe.g", "4f7a63", 0.2], ["robe.a", "8d8c86", 0.1], ["robe.w", "e9e2d2", 0.3], ["robe.s", "a5957a", 0.5]]:
+		var rb := ShaderMaterial.new()
+		rb.shader = load(S + "sn_robe.gdshader")
+		rb.set_shader_parameter("alb", tex("cloth.wool.fulled", "albedo"))
+		rb.set_shader_parameter("nrm", tex("cloth.wool.fulled", "normal"))
+		rb.set_shader_parameter("tint", lin(q[1]) * 1.5)
+		rb.set_shader_parameter("sat", q[2])
+		var g := lin(q[1])
+		add(q[0], {"mat": rb, "gi": Color(g.x, g.y, g.z)})
+	# what a figure wears that is not cloth moves with it: the same shader, as metal and as porcelain
+	for q: Array in [["robe.gilt", "metal.gilt.leaf", "ffffff", 1.0, 0.34, 0.7], ["robe.brass", "metal.brass.burnished", "ffffff", 1.0, 0.36, 1.4], ["robe.mask", "ceramic.mask.porcelain", "ffffff", 0.0, 0.32, 1.0]]:
+		var rm := ShaderMaterial.new()
+		rm.shader = load(S + "sn_robe.gdshader")
+		rm.set_shader_parameter("alb", tex(q[1], "albedo"))
+		rm.set_shader_parameter("nrm", tex(q[1], "normal"))
+		rm.set_shader_parameter("tint", lin(q[2]))
+		rm.set_shader_parameter("sat", 1.0)
+		rm.set_shader_parameter("fuzz", 0.0)
+		rm.set_shader_parameter("metal", q[3])
+		rm.set_shader_parameter("rough", q[4])
+		rm.set_shader_parameter("tile", q[5])
+		rm.set_shader_parameter("depth", 0.12)
+		add(q[0], {"mat": rm, "gi": avg(q[1])})
+	var bn := ShaderMaterial.new()
+	bn.shader = load(S + "sn_cloth.gdshader")
+	bn.set_shader_parameter("alb", tex("cloth.velvet", "albedo"))
+	bn.set_shader_parameter("nrm", tex("cloth.velvet", "normal"))
+	add("banner", {"mat": bn, "gi": Color(0.03, 0.03, 0.03)})
+	for q: Array in [["port", "5f8069"], ["port.k", "3a3c42"], ["port.s", "b5a886"]]:       # the cloth of a curtained door: green, black, straw
+		var pt := ShaderMaterial.new()
+		pt.shader = load(S + "sn_drape.gdshader")
+		pt.set_shader_parameter("alb", tex("cloth.velvet", "albedo"))
+		pt.set_shader_parameter("nrm", tex("cloth.velvet", "normal"))
+		var g := lin(q[1])
+		pt.set_shader_parameter("tint", g)
+		add(q[0], {"mat": pt, "gi": Color(g.x, g.y, g.z) * 0.6})
+
+
+## an atlas of 8 x 8 Eternian signs, white on black, for the shaders that write (the Roll's plates)
+func signs() -> Texture2D:
+	if _tex.has("signs"):
+		return _tex["signs"]
+	const KS := preload("res://krator/kscript_plaques.gd")
+	var db: Dictionary = KS._ensure_eternian_json().get("signs", {})
+	var im := Image.create(512, 512, false, Image.FORMAT_RGBA8)
+	im.fill(Color.BLACK)
+	var hgt := PackedFloat32Array()
+	hgt.resize(512 * 512)
+	var names: Array = db.keys().filter(func(q: String) -> bool: return not q.begins_with("n") or q in ["no", "needle", "north"])
+	for j in mini(64, names.size()):
+		KS._fill_et_polys(im, hgt, (db[names[j]] as Dictionary)["polys"], Vector2(j % 8, j / 8) * 64.0 + Vector2(6, 6), 1.3, Color.WHITE, 1.0)
+	im.convert(Image.FORMAT_L8)
+	im.generate_mipmaps()
+	_tex["signs"] = ImageTexture.create_from_image(im)
+	return _tex["signs"]
+
+
+func spec(key: String) -> Dictionary:
+	return added.get(key, SPEC.get(key, {}))
+
+
+## a zone's own material: a spec as above, or {"mat": Material, "gi": Color, "emit": Color, "e": float, "cast": bool}
+func add(key: String, sp: Dictionary) -> void:
+	added[key] = sp
+
+
+func casts(key: String) -> bool:
+	var s := spec(key)
+	return bool(s.get("cast", not s.has("lit")))
+
+
+static func _path(lib: String, kind: String) -> String:
+	var dir := ProjectSettings.globalize_path("res://").path_join("../core/materials/library/" + lib)
+	for ext: String in [".jpg", ".png"]:
+		var p := dir.path_join(kind + ext)
+		if FileAccess.file_exists(p):
+			var f := FileAccess.open(p, FileAccess.READ)
+			if f != null and f.get_length() > 2048:
+				return p
+	return ""
+
+
+## every image the keys need, read and mipmapped on worker threads
+func load_all(keys: Array) -> void:
+	var want: Array = []
+	for key: String in keys:
+		var s := spec(key)
+		for lk: String in ["lib", "lib2"]:
+			if not s.has(lk):
+				continue
+			for kind: String in ["albedo", "normal", "roughness"]:
+				var id := str(s[lk]) + "/" + kind
+				if not _imgs.has(id) and not want.has(id):
+					want.append(id)
+	if want.is_empty():
+		return
+	var got: Array = []
+	got.resize(want.size())
+	var job := func(i: int) -> void:
+		var id: String = want[i]
+		var p := _path(id.get_slice("/", 0), id.get_slice("/", 1))
+		if p == "":
+			return
+		var im := Image.load_from_file(p)
+		if im == null or im.is_empty():
+			return
+		im.convert(Image.FORMAT_L8 if id.ends_with("roughness") else (Image.FORMAT_RGBA8 if im.detect_alpha() != Image.ALPHA_NONE else Image.FORMAT_RGB8))
+		im.generate_mipmaps(id.ends_with("normal"))
+		got[i] = im
+	var g := WorkerThreadPool.add_group_task(job, want.size(), -1, true, "the Sanctum's stones")
+	WorkerThreadPool.wait_for_group_task_completion(g)
+	for i in want.size():
+		_imgs[want[i]] = got[i]
+		if got[i] == null and not str(want[i]).ends_with("normal") and not str(want[i]).ends_with("roughness"):
+			missing.append(want[i])
+
+
+func tex(lib: String, kind: String) -> Texture2D:
+	var id := lib + "/" + kind
+	if _tex.has(id):
+		return _tex[id]
+	if not _imgs.has(id):
+		var p := _path(lib, kind)
+		var im: Image = Image.load_from_file(p) if p != "" else null
+		if im != null:
+			im.generate_mipmaps(kind == "normal")
+		_imgs[id] = im
+	var t: Texture2D = null
+	if _imgs[id] != null:
+		t = ImageTexture.create_from_image(_imgs[id])
+	_tex[id] = t
+	return t
+
+
+## a set's mean colour, linear
+func avg(lib: String) -> Color:
+	if _avg.has(lib):
+		return _avg[lib]
+	var c := Color(0.4, 0.4, 0.4)
+	tex(lib, "albedo")
+	var im: Image = _imgs.get(lib + "/albedo")
+	if im != null:
+		var s := im.duplicate() as Image
+		s.clear_mipmaps()
+		s.resize(16, 16, Image.INTERPOLATE_BILINEAR)
+		s.convert(Image.FORMAT_RGBA8)
+		var acc := Vector3.ZERO
+		var w := 0.0
+		for y in 16:
+			for x in 16:
+				var q := s.get_pixel(x, y)
+				var l := q.srgb_to_linear()
+				acc += Vector3(l.r, l.g, l.b) * q.a
+				w += q.a
+		acc /= maxf(w, 0.001)
+		c = Color(acc.x, acc.y, acc.z)
+	_avg[lib] = c
+	return c
+
+
+static func lin(hex: String) -> Vector3:
+	var c := Color.html(hex).srgb_to_linear()
+	return Vector3(c.r, c.g, c.b)
+
+
+func mat(key: String) -> Material:
+	if _m.has(key):
+		return _m[key]
+	var s := spec(key)
+	if s.is_empty():
+		push_error("sn_mats: no material " + key)
+		var e := StandardMaterial3D.new()
+		e.albedo_color = Color(1, 0, 1)
+		_m[key] = e
+		return e
+	if s.has("mat"):
+		(s["mat"] as Material).resource_name = key
+		_m[key] = s["mat"]
+		return s["mat"]
+	var m := ShaderMaterial.new()
+	m.resource_name = key
+	m.shader = load(S + str(s.get("s", "sn_stone")) + ".gdshader")
+	var lib: String = s.get("lib", "")
+	if lib != "":
+		m.set_shader_parameter("alb", tex(lib, "albedo"))
+		var r := tex(lib, "roughness")
+		if r != null:
+			m.set_shader_parameter("rgh", r)
+		if not s.has("s"):
+			m.set_shader_parameter("nrm", tex(lib, "normal"))
+			var a := avg(lib)
+			m.set_shader_parameter("mean_l", (a.r + a.g + a.b) / 3.0)
+			m.set_shader_parameter("mean_c", Vector3(a.r, a.g, a.b))
+		elif str(s["s"]) == "sn_floor":
+			var a := avg(lib)
+			m.set_shader_parameter("mean_c", Vector3(a.r, a.g, a.b))
+	if s.has("lib2"):
+		m.set_shader_parameter("alb2", tex(s["lib2"], "albedo"))
+		m.set_shader_parameter("rgh2", tex(s["lib2"], "roughness"))
+	for k: String in s:
+		if k in ["lib", "lib2", "s", "lit", "cast", "gi", "emit", "e"]:
+			continue
+		m.set_shader_parameter(k, lin(s[k]) if k in ["tint", "tint2"] else s[k])
+	_m[key] = m
+	return m
+
+
+## what a voxel takes for this surface: a plain material of its mean colour, and its glow (e: the glow's strength in the bake)
+func gi(key: String) -> StandardMaterial3D:
+	if _gi.has(key):
+		return _gi[key]
+	var s := spec(key)
+	var m := StandardMaterial3D.new()
+	var c := Color(0.5, 0.5, 0.5)
+	if s.has("gi"):
+		c = s["gi"]
+	elif s.has("lib"):
+		c = avg(s["lib"])
+		var t: Vector3 = lin(s.get("tint", "ffffff"))
+		c = Color(minf(c.r * t.x, 0.9), minf(c.g * t.y, 0.9), minf(c.b * t.z, 0.9))
+		if float(s.get("metal", 0.0)) > 0.5:
+			c = c * 0.6
+	c.a = 1.0
+	m.albedo_color = c.linear_to_srgb()
+	var em := Color.BLACK
+	var e := 0.0
+	if s.has("emit"):
+		em = s["emit"]
+		e = float(s.get("e", 1.0))
+	elif s.has("glow"):
+		var g: Vector3 = s["glow"]
+		em = Color(g.x, g.y, g.z)
+		e = float(s.get("energy", 1.0)) * 0.6
+	if e > 0.0:
+		m.emission_enabled = true
+		m.emission = em.linear_to_srgb()
+		m.emission_energy_multiplier = e
+	_gi[key] = m
+	return m

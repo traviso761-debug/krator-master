@@ -1,0 +1,270 @@
+extends Node3D
+## THE RESIDENTS DRAWN (2026-12-23): every citizen of the sim who can be seen from here, as a robed figure in his office's dress. One
+## MultiMesh a dress, a cut and a distance; a figure's pose is in its instance's data and the shader does the rest (shaders/sn_robe):
+## he walks with the ground he covers, goes down onto a bench, kneels at the head of the file, bows when the note sounds or when
+## one speaks to him. WHERE he is comes from the sim's `citizen_pos`, which is KMover's word: nothing here moves anybody, it only
+## turns him, seats him on the seat he holds, and eases one pose into the next.
+##
+## Residents the shared pool of dressed bodies has taken (KratorSimCrowd, where the character pieces are on disk) are left out.
+## The nearest standing few are solid: `BODIES` cylinders are moved to them.
+
+const Person := preload("res://sanctum/sn_person.gd")
+const KINDS := ["clerk", "censor", "steward", "asker", "asker2", "proxy", "quiet"]
+const CUTS := 3
+const NEAR_M := 17.0
+const SHADE_M := 45.0                  # whose shadow is drawn: one slimmer, simple shape for near and far alike (a fine figure in every
+                                       # lamp's shadow map is dear, and its own pleats would speckle it)
+const FAR_M := 170.0
+const BODIES := 10
+const STRIDE_M := 1.36                 # two steps
+
+static var _shapes := {}               # "kind_cut_lod" -> ArrayMesh, shared by every scene that draws them
+
+var sim: Node3D = null
+var host: Node3D = null
+var mats: Object = null
+var drawn := 0
+var _mm := {}                          # key -> MultiMesh
+var _n := {}                           # key -> how many this frame
+var _st := {}                          # citizen id -> its pose as drawn
+var _solid: Array = []
+var _frame := 0
+
+
+func setup(p_sim: Node3D, p_host: Node3D, p_mats: Object, layers: int) -> void:
+	sim = p_sim
+	host = p_host
+	mats = p_mats
+	name = "Residents"
+	var most := {}
+	for c: Dictionary in sim.get("citizens"):
+		var k := "%s_%d" % [c["look"], int(c["i"]) % CUTS]
+		most[k] = int(most.get(k, 0)) + 1
+	for k: String in most:
+		for lod in [1, 0, 2]:
+			var mm := MultiMesh.new()
+			mm.transform_format = MultiMesh.TRANSFORM_3D
+			mm.use_colors = true
+			mm.use_custom_data = true
+			mm.mesh = shape(k.get_slice("_", 0), int(k.get_slice("_", 1)), mini(lod, 1) if lod < 2 else 0, mats)
+			mm.instance_count = int(most[k])
+			mm.visible_instance_count = 0
+			mm.custom_aabb = AABB(Vector3(-700, -100, -700), Vector3(1400, 700, 1400))
+			var mi := MultiMeshInstance3D.new()
+			mi.name = "%s_%s" % [k, ["far", "near", "shade"][lod]]
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if lod == 2 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			mi.multimesh = mm
+			mi.layers = layers
+			mi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED     # (they take the light of the room and give none back)
+			add_child(mi)
+			_mm["%s_%d" % [k, lod]] = mm
+	for j in BODIES:
+		var b := StaticBody3D.new()
+		var cs := CollisionShape3D.new()
+		var cy := CylinderShape3D.new()
+		cy.radius = 0.27
+		cy.height = 1.7
+		cs.shape = cy
+		cs.position.y = 0.85
+		b.add_child(cs)
+		b.position = Vector3(0, -900.0 - 4.0 * j, 0)
+		add_child(b)
+		_solid.append(b)
+
+
+## a dress and a cut as one mesh with three poses in it: stood (the mesh itself), sat (CUSTOM0, its normals CUSTOM2), knelt (1, 3)
+static func shape(kind: String, cut: int, lod: int, p_mats: Object) -> ArrayMesh:
+	var key := "%s_%d_%d" % [kind, cut, lod]
+	if _shapes.has(key) and is_instance_valid(_shapes[key]):
+		return _shapes[key]
+	var ks: Array = []
+	var lit: Dictionary = {}
+	for pose: String in ["stand", "sit", "kneel"]:
+		var q: RefCounted = Person.build(kind, pose, cut, lod)
+		ks.append((q.get("k") as RefCounted).get("bufs"))
+		if pose == "stand":
+			lit = q.get("ao")
+	var am := ArrayMesh.new()
+	for mk: String in ks[0]:
+		var b: Variant = ks[0][mk]
+		var s: Variant = ks[1][mk]
+		var k: Variant = ks[2][mk]
+		if b.i.is_empty():
+			continue
+		var arr := []
+		arr.resize(Mesh.ARRAY_MAX)
+		arr[Mesh.ARRAY_VERTEX] = b.v
+		arr[Mesh.ARRAY_NORMAL] = b.n
+		arr[Mesh.ARRAY_TANGENT] = b.t
+		arr[Mesh.ARRAY_TEX_UV] = b.u
+		arr[Mesh.ARRAY_INDEX] = b.i
+		var col := PackedColorArray()
+		for a: float in (lit[mk] as PackedFloat32Array):
+			col.append(Color(1, 1, 1, a))
+		arr[Mesh.ARRAY_COLOR] = col
+		assert(s.v.size() == b.v.size() and k.v.size() == b.v.size(), "a pose of %s has other vertices in %s" % [key, mk])
+		arr[Mesh.ARRAY_CUSTOM0] = _floats(s.v)
+		arr[Mesh.ARRAY_CUSTOM1] = _floats(k.v)
+		arr[Mesh.ARRAY_CUSTOM2] = _floats(s.n)
+		arr[Mesh.ARRAY_CUSTOM3] = _floats(k.n)
+		var fl := 0
+		for sh: int in [Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT, Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT, Mesh.ARRAY_FORMAT_CUSTOM2_SHIFT, Mesh.ARRAY_FORMAT_CUSTOM3_SHIFT]:
+			fl |= Mesh.ARRAY_CUSTOM_RGB_FLOAT << sh
+		am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], {}, fl)
+		am.surface_set_material(am.get_surface_count() - 1, p_mats.call("mat", mk))
+	_shapes[key] = am
+	return am
+
+
+static func _floats(v: PackedVector3Array) -> PackedFloat32Array:
+	return v.to_byte_array().to_float32_array()
+
+
+func _state(c: Dictionary, cp: Dictionary) -> Dictionary:
+	var i := int(c["i"])
+	var h: float = sim.call("_h", i, 501)
+	var g: float = 0.93 + 0.13 * h if str(c["age"]) == "adult" else 0.92 + 0.06 * h
+	var v := 0.90 + 0.18 * float(sim.call("_h", i, 502))
+	var wm := 0.025 * (float(sim.call("_h", i, 503)) - 0.5)
+	return {"yaw": float(cp["yaw"]), "walk": 0.0, "stride": TAU * h, "bow": 0.0, "pose": 1.0 if cp.has("seat") else 0.0, "at": cp["pos3"], "tall": g, "tone": Color(v * (1.0 + wm), v, v * (1.0 - wm)), "f": -9, "ph": 60.0 * h}
+
+
+## every frame, after the sim's: `eye` where one looks from, `shows` whether a point's zone is drawn at all
+func draw(dt: float, eye: Vector3, shows: Callable) -> void:
+	_frame += 1
+	for k: String in _mm:
+		_n[k] = 0
+	var pool: Dictionary = sim.call("in_pool")
+	var side: String = sim.get("side_seen")
+	var still: bool = sim.call("is_still")
+	var clock: float = sim.get("clock_min")
+	var seats: RefCounted = sim.get("seats")
+	var near: Array = []
+	drawn = 0
+	for c: Dictionary in sim.get("citizens"):
+		if str(c["side"]) != side or bool(c.get("hid", true)):
+			_st.erase(c["id"])
+			continue
+		var at0: Vector3 = c["mv_at"]
+		var d := at0.distance_to(eye)
+		if d > FAR_M or pool.has(c["id"]):
+			_st.erase(c["id"])
+			continue
+		var s: Dictionary = _st.get(c["id"], {})
+		if s.is_empty() or (d < 45.0 or (_frame + int(c["i"])) % 3 == 0):
+			var cp: Dictionary = sim.call("citizen_pos", c)
+			if s.is_empty():
+				s = _state(c, cp)
+				_st[c["id"]] = s
+				s["t"] = _frame
+			_pose(c, cp, s, dt * float(maxi(1, _frame - int(s["t"]))), still, clock, seats)
+			s["t"] = _frame
+			s["on"] = bool(shows.call(s["at"]))
+		if not bool(s["on"]):
+			continue
+		var key := "%s_%d_%d" % [c["look"], int(c["i"]) % CUTS, 1 if d < NEAR_M else 0]
+		var j: int = _n[key]
+		var mm: MultiMesh = _mm[key]
+		_n[key] = j + 1
+		drawn += 1
+		var b := Basis(Vector3.UP, float(s["yaw"])) * float(s["tall"])
+		var how := Color(s["walk"], fposmod(float(s["stride"]), TAU), s["bow"], s["pose"])
+		mm.set_instance_transform(j, Transform3D(b, s["at"]))
+		mm.set_instance_custom_data(j, how)
+		mm.set_instance_color(j, s["tone"])
+		if d < SHADE_M:
+			key = key.left(-1) + "2"
+			j = _n[key]
+			mm = _mm[key]
+			_n[key] = j + 1
+			mm.set_instance_transform(j, Transform3D(b * Basis.from_scale(Vector3(0.90, 0.985, 0.90)), s["at"]))
+			mm.set_instance_custom_data(j, how)
+		if d < 6.0:
+			near.append([d, s["at"], float(s["pose"])])
+	for k: String in _mm:
+		(_mm[k] as MultiMesh).visible_instance_count = _n[k]
+	_solids(near, eye)
+
+
+func _pose(c: Dictionary, cp: Dictionary, s: Dictionary, dt: float, still: bool, clock: float, seats: RefCounted) -> void:
+	var to: Vector3 = cp["pos3"]
+	var moving: bool = cp["moving"] and not still
+	var want := 0.0
+	if cp.has("seat"):
+		want = 1.0
+	elif not moving and c.has("file") and int((c["file"] as Array)[1]) < 3 and clock >= float(c["t1"]):
+		want = -1.0
+	s["pose"] = move_toward(float(s["pose"]), want, dt / (1.15 if want >= 0.0 else 1.6))
+	var p: float = s["pose"]
+	if p > 0.0 and cp.has("seat"):
+		# hips on the seat: from where he stood to sit down, back over it
+		var q: Dictionary = (seats.get("by_id") as Dictionary)[str(cp["seat"])]
+		var on := Vector3((q["at"] as Vector3).x, float(q["floor_y"]) + float(q["h"]) - 0.45, (q["at"] as Vector3).z)
+		to = to.lerp(on, smoothstep(0.0, 1.0, p))
+	var was: Vector3 = s["at"]
+	s["at"] = to
+	var go := Vector2(to.x - was.x, to.z - was.z).length()
+	s["stride"] = float(s["stride"]) + minf(go, 1.0) * TAU / STRIDE_M
+	s["walk"] = move_toward(float(s["walk"]), 1.0 if moving and p < 0.3 else 0.0, dt * 3.2)
+	var yaw: float = cp["yaw"]
+	var bow := 0.0
+	var act := str(c["act"])
+	if still:
+		bow = 0.92
+	elif c.has("greet") and clock < float(c["greet"]):
+		var eye: Vector3 = host.call("eye_feet")
+		if not cp.has("seat"):
+			yaw = atan2(eye.x - to.x, eye.z - to.z)
+		bow = 0.55
+	elif moving:
+		bow = 0.10 if act in ["FETCH", "DELIVER"] else 0.0
+	else:
+		var ph := float(s["ph"]) + clock * 3.0
+		match act:
+			"LEAN":
+				bow = 0.34 + 0.05 * sin(ph * 0.31)
+			"ASK":
+				bow = 0.16 + 0.05 * sin(ph * 0.23) if p > -0.5 else 0.30 + 0.24 * smoothstep(0.2, 0.9, sin(ph * 0.5))
+			"WORK", "SOCIALIZE":
+				# (one talks, the other takes it in; then the other way about)
+				bow = 0.05 + 0.13 * smoothstep(0.35, 0.95, sin(ph * 0.42)) if p < 0.5 else 0.10 + 0.05 * sin(ph * 0.7)
+			"PAIL", "TEA", "EAT":
+				bow = 0.22 + 0.08 * sin(ph * 0.6)
+			"SIT":
+				bow = 0.10 + 0.05 * sin(ph * 0.2)
+	if str(c["age"]) == "elder":
+		bow = maxf(bow, 0.17)
+	s["bow"] = lerpf(float(s["bow"]), bow, clampf(dt * 2.6, 0.0, 1.0))
+	s["yaw"] = lerp_angle(float(s["yaw"]), yaw, clampf(dt * (4.5 if moving else 3.0), 0.0, 1.0))
+
+
+## the nearest are solid; one who has already walked into the walker is let through until they are apart
+func _solids(near: Array, eye: Vector3) -> void:
+	near.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
+	for j in BODIES:
+		var b: StaticBody3D = _solid[j]
+		if j < near.size():
+			var at: Vector3 = near[j][1]
+			if Vector2(at.x - eye.x, at.z - eye.z).length() > 0.62:
+				b.position = at
+				continue
+		b.position = Vector3(0, -900.0 - 4.0 * j, 0)
+
+
+## whom one is looking at, within reach: a citizen drawn here, or {}
+func facing(eye: Vector3, fwd: Vector3, reach := 2.6) -> Dictionary:
+	var best := {}
+	var bs := 0.0
+	for id: String in _st:
+		var s: Dictionary = _st[id]
+		if not bool(s.get("on", false)):
+			continue
+		var to: Vector3 = (s["at"] as Vector3) + Vector3(0, 1.35 if float(s["pose"]) == 0.0 else 1.0, 0) - eye
+		var d := to.length()
+		if d > reach or d < 0.05:
+			continue
+		var k := to.normalized().dot(fwd) - 0.12 * d
+		if to.normalized().dot(fwd) > 0.80 and k > bs:
+			bs = k
+			best = sim.call("_cit", id)
+	return best

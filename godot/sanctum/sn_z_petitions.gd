@@ -1,0 +1,314 @@
+extends RefCounted
+## THE HALL OF PETITIONS and THE NEAR SIDE (the podium, sector S): where a subject of the State is heard. A nave of black glass-smooth
+## stone, dark but for one thing: a screen of onyx eighteen metres high, lit from behind, and on it the shadow of a giant. Every
+## petition goes up a brass tube at a pier; the tubes gather along both walls and stand up beside the screen as an organ. Behind
+## the screen, through a small door in the aisle's end, is a lamp, a chair, and a mask of the ordinary size.
+##   the light: the screen (amber), five lanterns an aisle, the portal's cold day behind one's back. Nothing else.
+
+const Kit := preload("res://sanctum/sn_kit.gd")
+const Parts := preload("res://sanctum/sn_parts.gd")
+const Plan := preload("res://sanctum/sn_plan.gd")
+
+const NX := 12.8         # the nave's wall
+const PX := 11.8         # its piers' faces
+const AX := 23.0         # the aisles' outer wall
+const Z0 := -4.56        # the entrance wall's inner face
+const Z1 := -58.4        # the screen wall
+const ZB := -66.0        # the near side's back wall
+const ZN := -68.56       # the Register's door
+const TOP := 25.0
+const SCREEN_W := 18.0
+const SCREEN_H := 18.4
+const DAIS := 1.6
+
+
+static func pier_z(i: int) -> float:
+	return -7.4 - 10.0 * i
+
+
+static func materials(mats: Object) -> void:
+	mats.call("add", "onyx.big", {"s": "sn_onyx", "lib": "stone.onyx", "size": Vector2(SCREEN_W + 0.04, SCREEN_H), "slab": Vector2(3.0, 3.0), "tile": 4.4, "figure": 1, "fig_h": 17.2,
+		"lamp": Vector4(0, 9.0, 9.5, 1.0), "energy": 3.4, "dark": 0.04, "lit": 1.0, "gi": Color(0.5, 0.3, 0.12), "emit": Color(1.0, 0.52, 0.17), "e": 0.8})
+	mats.call("add", "onyx.lan", {"s": "sn_onyx", "lib": "stone.onyx", "size": Vector2(0.8, 7.0), "slab": Vector2(0.8, 1.4), "tile": 3.0, "lamp": Vector4(0, 0.4, 3.4, 1.0),
+		"energy": 0.35, "dark": 0.02, "lit": 1.0, "emit": Color(1.0, 0.55, 0.2), "e": 0.03})
+	mats.call("add", "day.oc", {"s": "sn_onyx", "lib": "stone.alabaster", "size": Vector2(6.0, 6.0), "slab": Vector2(1.0, 1.0), "tile": 2.0, "lamp": Vector4(0, 4.0, 6.0, 0.6), "glow": Vector3(0.62, 0.78, 1.0),
+		"energy": 0.8, "dark": 0.4, "thick": 0.6, "lit": 1.0, "emit": Color(0.62, 0.78, 1.0), "e": 0.3})
+
+
+const KEYS := ["f.nave", "ash", "ashd", "cream", "blk", "bas", "brz", "brzb", "brass", "g.warm", "g.lamp", "g.dim", "ony", "f.black", "dam", "blkc", "mask", "carve", "gilt", "velv", "alab", "onyx.big", "onyx.lan", "day.oc", "dark"]
+
+
+static func build(z: Node3D) -> void:
+	var k: Kit = z.get("k")
+	z.set_meta("start", [Vector3(0, 0.1, -6.0), 0.0])
+	_shell(k)
+	_screen(k)
+	_near(k, z)
+	_stands(k, z)
+	z.call("portieres", k, {"hostel": ["port", "brz", 0.16, Vector2.ZERO, "ash", 0.02]})
+	z.call("stores")
+	_light(z)
+
+
+static func _shell(k: Kit) -> void:
+	k.flat("f.nave", Plan.rect(-AX, Z1, AX, Z0), 0.0)
+	k.sol_box(-AX - 1.5, -1.0, ZN, AX + 1.5, 0.0, 0.0)
+	# the entrance wall: the portal, and the ring window over it
+	k.wall("ash", Vector2(-NX, Z0), Vector2(NX, Z0), 4.56, 0.0, TOP, [
+		{"s": NX, "w": 5.0, "h": 10.5, "head": "arc", "n": 6, "rise": 2.6},
+		{"s": NX, "w": 6.0, "y": 14.6, "h": 6.0, "head": "round", "n": 16, "shut": true, "fill": "day.oc", "fill_d": 1.5}],
+		{"at": Vector2(0, -30), "orders": 3, "od": 0.36, "os": 0.3, "sillkey": "blk"})
+	k.push(Transform3D(Basis.IDENTITY, Vector3(0, 0, Z0 + 1.35)))
+	Parts.tracery(k, "brz", {"s": 0.0, "w": 6.0, "y": 14.6, "h": 6.0, "head": "round", "n": 16}, 7, 0.86, 0.09, 0.14)
+	k.pop()
+	for s: float in [-1.0, 1.0]:
+		k.wall("ash", Vector2(s * NX, Z0), Vector2(s * AX, Z0), 1.5, 0.0, 10.4, [], {"at": Vector2(s * 18, -30)})
+	# the nave's walls: an arcade below, the brass run, and five lancets a bay of lamp-lit onyx, stepped to the middle one
+	for s: float in [-1.0, 1.0]:
+		var ops: Array = []
+		for i in 5:
+			var c := 10.0 * i + 5.0 + (Z0 - pier_z(0))
+			ops.append({"s": c, "w": 6.4, "h": 9.2, "head": "arc", "n": 5, "rise": 2.2})
+			for j in 5:
+				ops.append({"s": c + (j - 2) * 1.42, "w": 0.8, "y": 13.0, "h": 7.4 - 0.9 * absf(j - 2), "head": "lancet", "n": 6, "rise": 1.5, "fill": "onyx.lan", "fill_d": 0.95, "shut": true})
+		k.wall("ash", Vector2(s * NX, Z0), Vector2(s * NX, Z1), 1.8, 0.0, TOP, ops, {"at": Vector2(0, -30), "orders": 2, "od": 0.24, "os": 0.16, "back": true, "sillkey": "blk"})
+		k.sweep("ash", PackedVector2Array([Vector2(s * NX, Z0), Vector2(s * NX, Z1)]), Kit.prof_string(0.46, 0.26), 9.85, {"at": Vector2.ZERO})
+		k.sweep("ash", PackedVector2Array([Vector2(s * NX, Z0), Vector2(s * NX, Z1)]), Kit.prof_string(0.5, 0.3), 12.2, {"at": Vector2.ZERO})
+		for i in 6:
+			var zp := pier_z(i)
+			k.pier("ash", Vector2(s * NX, zp), 0.0, 15.4, 1.0, 1.5, 3, 0.2, {"base": 3, "bs": 0.13, "bh": 0.34, "head": 2, "hs": 0.14, "hh": 0.36, "basekey": "blk"})
+	# the stepped arches across the nave, one a pier, marching to the screen
+	for i in 6:
+		var zp := pier_z(i)
+		k.rib("ash", Vector2(-NX, zp), Vector2(NX, zp), 2.2, 14.6, TOP, {"s": NX, "w": 23.7, "y": 0.0, "h": 23.6, "head": "arc", "n": 9, "rise": 8.2, "nosill": true}, {"orders": 2, "od": 0.28, "os": 0.34})
+	# the vault between them: a coffer of four steps a bay, black bronze at its head with a gilt ring
+	for i in 5:
+		var zc := pier_z(i) - 5.0
+		var r := Plan.rect(-NX, zc - 3.9, NX, zc + 3.9)
+		k.sweep("ash", r, Kit.prof_coffer(4, 0.62, 0.42), 22.6, {"closed": true})
+		k.flat("brzb", Kit.inset(r, 2.48), 24.28, false)
+		k.sweep("gilt", Kit.inset(r, 2.48), PackedVector2Array([Vector2(0, 0.0), Vector2(0.10, 0.0), Vector2(0.10, 0.05)]), 24.2, {"closed": true})
+		for j in 7:
+			var x := -9.0 + 3.0 * j
+			k.bx("brz", x - 0.06, 24.16, zc - 1.42, x + 0.06, 24.28, zc + 1.42, 0.0, "t")
+	# the aisles: a niche a bay with one of the State's dead standing in it, beams, a lantern
+	for s: float in [-1.0, 1.0]:
+		var ops: Array = []
+		for i in 5:
+			ops.append({"s": 10.0 * i + 5.0 + (Z0 - pier_z(0)), "w": 3.0, "y": 1.0, "h": 6.6, "head": "arc", "n": 5, "rise": 1.5, "fill": "ashd", "metres": true, "fill_d": 1.7, "shut": true})
+		k.wall("ash", Vector2(s * AX, Z0), Vector2(s * AX, Z1), 1.9, 0.0, 10.4, ops, {"at": Vector2.ZERO, "orders": 2, "od": 0.22, "os": 0.2, "sillkey": "blk"})
+		k.flat("ashd", Plan.rect(s * 14.6, Z1, s * AX, Z0), 10.4, false)
+		k.sweep("ash", PackedVector2Array([Vector2(s * AX, Z0), Vector2(s * AX, Z1)]), Kit.prof_steps(3, 0.22, 0.2, false), 9.8, {"at": Vector2.ZERO})
+		k.sweep("blk", PackedVector2Array([Vector2(s * AX, Z0), Vector2(s * AX, Z1)]), Kit.prof_skirt(0.5, 0.12), 0.0, {"at": Vector2.ZERO})
+		for i in 6:
+			var zp := pier_z(i)
+			var x0 := minf(s * 14.6, s * AX)
+			var x1 := maxf(s * 14.6, s * AX)
+			k.bx("ash", x0, 9.0, zp - 0.75, x1, 10.4, zp + 0.75, 0.0, "tew")
+			k.bx("ash", x0, 8.7, zp - 0.45, x1, 9.0, zp + 0.45, 0.0, "tew")
+			k.pier("ash", Vector2(s * (AX - 0.2), zp), 0.0, 9.0, 0.62, 0.8, 2, 0.16, {"base": 2, "bs": 0.1, "bh": 0.3, "head": 2, "hs": 0.14, "hh": 0.3, "basekey": "blk"})
+			k.pier("ash", Vector2(s * 14.6, zp), 0.0, 9.0, 0.42, 1.0, 2, 0.16, {"base": 2, "bs": 0.1, "bh": 0.3, "head": 2, "hs": 0.14, "hh": 0.3, "basekey": "blk"})
+		# benches for those who wait; the wait is long
+		for i in 5:
+			var zc := pier_z(i) - 5.0
+			for dz: float in [-2.6, 2.6]:
+				k.put(Parts.bench(k), k.at(Vector3(s * 21.4, 0, zc + dz), PI * 0.5))
+	# where to stand: brass discs let into the floor, five files, a pace and a half apart
+	var d := k.part("disc", 60.0)
+	d.lathe("brass", PackedVector2Array([Vector2(0.17, 0.0), Vector2(0.165, 0.006), Vector2(0.10, 0.006), Vector2(0.10, 0.004), Vector2(0.0, 0.004)]), 20)
+	for j in 27:
+		for i in 5:
+			k.put("disc", k.at(Vector3((i - 2) * 2.0, 0, -9.0 - 1.5 * j)))
+
+
+static func _screen(k: Kit) -> void:
+	# the wall that carries it, four orders deep, and the wainscot of black bronze with the speaking grilles
+	k.wall("ash", Vector2(-NX, Z1), Vector2(NX, Z1), 1.0, 0.0, TOP, [{"s": NX, "w": SCREEN_W, "y": DAIS + 1.3, "h": SCREEN_H, "head": "arc", "n": 9, "rise": 5.6, "fill": "onyx.big", "fill_d": 0.92, "shut": true}],
+		{"at": Vector2.ZERO, "orders": 3, "od": 0.22, "os": 0.26, "sillkey": "brass"})
+	# the bronze armature over the onyx: a grid first
+	k.push(Transform3D(Basis.IDENTITY, Vector3(0, 0, Z1 - 0.86)))
+	Parts.tracery(k, "brz", {"s": 0.0, "w": SCREEN_W, "y": DAIS + 1.3, "h": SCREEN_H, "head": "arc", "n": 9, "rise": 5.6}, 6, 3.0, 0.07, 0.10)
+	k.pop()
+	for i in 9:
+		var x := -8.0 + 2.0 * i
+		k.bx("brzb", x - 0.94, DAIS + 0.06, Z1 + 0.0, x + 0.94, DAIS + 1.2, Z1 + 0.07, 0.012, "n")
+		k.bx("brz", x - 0.62, DAIS + 0.26, Z1 + 0.07, x + 0.62, DAIS + 1.0, Z1 + 0.10, 0.012, "n")
+		for j in 7:
+			k.bx("brass", x - 0.52 + j * 0.16, DAIS + 0.34, Z1 + 0.10, x - 0.52 + j * 0.16 + 0.07, DAIS + 0.92, Z1 + 0.13, 0.006, "n")
+	k.bx("brass", -9.0, DAIS + 1.2, Z1, 9.0, DAIS + 1.3, Z1 + 0.16, 0.02, "n")
+	# the dais, five steps the width of the nave
+	for i in 5:
+		var z := -52.0 - 0.45 * i
+		k.bx("blk", -PX + 0.3, 0.0, Z1, PX - 0.3, 0.32 * (i + 1), z, 0.02, "bnew")
+		k.bx("brass", -PX + 0.35, 0.32 * (i + 1) - 0.004, z - 0.12, PX - 0.35, 0.32 * (i + 1) + 0.004, z - 0.07, 0.0, "b")
+	k.sol_hull(PackedVector3Array([Vector3(-PX, 0, -51.7), Vector3(PX, 0, -51.7), Vector3(-PX, 0, Z1), Vector3(PX, 0, Z1), Vector3(-PX, DAIS, -53.8), Vector3(PX, DAIS, -53.8), Vector3(-PX, DAIS, Z1), Vector3(PX, DAIS, Z1)]))
+	Parts.rails(k, Vector2(-PX + 0.6, -54.6), Vector2(-1.6, -54.6), DAIS, 2.0)
+	Parts.rails(k, Vector2(1.6, -54.6), Vector2(PX - 0.6, -54.6), DAIS, 2.0)
+	# the desk where the paper is given up
+	k.sb("blk", -1.5, DAIS, -55.0, 1.5, DAIS + 0.9, -54.2, 0.02, "b")
+	k.bx("brz", -1.6, DAIS + 0.9, -55.1, 1.6, DAIS + 1.0, -54.1, 0.02)
+	for x: float in [-1.0, 0.0, 1.0]:
+		k.bx("brass", x - 0.3, DAIS + 1.0, -54.7, x + 0.3, DAIS + 1.03, -54.5, 0.006, "b")
+	# the organ: every pier's tubes come along the wall and stand up beside the screen, the inner ones highest
+	for s: float in [-1.0, 1.0]:
+		for i in 10:
+			var pi := i / 2
+			var zp := pier_z(pi) + (0.45 if i % 2 == 0 else -0.45)
+			var y := 10.42 + 0.175 * i
+			var x := 11.55
+			var xc := 12.05 - 0.27 * i
+			var yt := 14.4 + 0.92 * i - (1.6 if i > 7 else 0.0) * 0.0
+			var path := PackedVector3Array([Vector3(s * 10.35, 1.05, zp), Vector3(s * 11.0, 1.05, zp), Vector3(s * x, 1.6, zp), Vector3(s * x, y, zp), Vector3(s * x, y, Z1 + 0.42), Vector3(s * xc, y, Z1 + 0.42), Vector3(s * xc, yt, Z1 + 0.42), Vector3(s * xc, yt, Z1 - 0.2)])
+			k.tube("tube", Kit.bend(path, 0.34, 5), 0.072, 9)
+		for i in 5:   # the brackets that carry the run
+			for dz: float in [-3.4, 0.0, 3.4]:
+				k.bx("brz", minf(s * 11.44, s * NX), 10.24, pier_z(i) - 5.0 + dz - 0.05, maxf(s * 11.44, s * NX), 12.14, pier_z(i) - 5.0 + dz + 0.05, 0.0)
+
+
+static func _near(k: Kit, z: Node3D) -> void:
+	# the aisles' end walls, a door to a person's measure in each, and the lobbies behind them
+	for s: float in [-1.0, 1.0]:
+		k.wall("ash", Vector2(s * 14.6, Z1), Vector2(s * AX, Z1), 1.0, 0.0, 10.4, [{"s": 4.1, "w": 1.8, "h": 3.2}], {"at": Vector2(s * 18, 0), "orders": 1, "od": 0.2, "os": 0.22, "back": true, "backkey": "cream", "sillkey": "blk"})
+		k.flat("f.black", Plan.rect(s * 14.6, ZB, s * AX, Z1 - 1.0), 0.0)
+		k.wall("cream", Vector2(s * AX, Z1 - 1.0), Vector2(s * AX, ZB), 0.5, 0.0, 5.0, [], {"at": Vector2(s * 18, -62)})
+		k.wall("cream", Vector2(s * 14.6, ZB), Vector2(s * AX, ZB), 0.5, 0.0, 5.0, [], {"at": Vector2(s * 18, -62)})
+		k.wall("cream", Vector2(s * 14.6, Z1 - 1.0), Vector2(s * 14.6, ZB), 2.6, 0.0, 5.0, [{"s": 5.2, "w": 1.5, "y": DAIS, "h": 2.7}], {"at": Vector2(s * 18, -62), "orders": 1, "od": 0.2, "os": 0.16, "sillkey": "blk"})
+		k.flat("cream", Plan.rect(s * 14.6, ZB, s * AX, Z1 - 1.0), 5.0, false)
+		k.push(Transform3D(Basis(Vector3.UP, s * PI * 0.5), Vector3(s * 17.2, 0, -64.6)))
+		k.stair("blk", 0.0, 0.0, 0.0, 2.0, 0.32, 0.42, 5)
+		k.sb("blk", -1.0, 0.0, -2.6, 1.0, DAIS, -2.13, 0.0, "b")
+		k.pop()
+		k.put(Parts.sconce(k), k.at(Vector3(s * AX, 1.9, -62.5), -s * PI * 0.5))
+	# the near side: a slot of a room, as high as the screen
+	k.flat("f.black", Plan.rect(-12, ZB, 12, Z1 - 1.0), DAIS)
+	k.sol_box(-14.7, 0.0, ZB, 14.7, DAIS, Z1 - 1.0)
+	for s: float in [-1.0, 1.0]:
+		k.wall("dark", Vector2(s * 12, Z1 - 1.0), Vector2(s * 12, ZB), 0.4, DAIS, 20.6, [{"s": 5.2, "w": 1.5, "y": DAIS, "h": 2.7, "nosill": true}], {"at": Vector2(0, -62)})
+	k.wall("dark", Vector2(-12, ZB), Vector2(12, ZB), 2.56, 0.0, 20.6, [{"s": 12.0, "w": 2.2, "y": 0.0, "h": 5.0, "nosill": true}], {"at": Vector2(0, -62), "sillkey": "blk"})
+	# ... and the back of the screen: the same stone, seen with the lamp on it
+	k.wall("dark", Vector2(-12, Z1 - 1.0), Vector2(12, Z1 - 1.0), 0.06, DAIS, 20.6, [{"s": 12.0, "w": SCREEN_W, "y": DAIS + 1.3, "h": SCREEN_H - 1.0, "head": "arc", "n": 9, "rise": 5.6, "fill": "ony", "metres": true, "fill_d": 0.05, "shut": true}], {"at": Vector2(0, -62)})
+	k.flat("dark", Plan.rect(-12, ZB, 12, Z1 - 1.0), 20.6, false)
+	# the back of the wainscot: bronze, the backs of the speaking grilles, the wires of the horn; a rail of cast-off capes
+	for i in 9:
+		var x := -8.0 + 2.0 * i
+		k.bx("brz", x - 0.96, DAIS + 0.05, Z1 - 1.12, x + 0.96, DAIS + 1.24, Z1 - 1.0, 0.012, "s")
+		k.bx("brzb", x - 0.66, DAIS + 0.22, Z1 - 1.16, x + 0.66, DAIS + 1.04, Z1 - 1.12, 0.012, "s")
+		k.lathe_z("brass", Vector3(x, DAIS + 0.63, Z1 - 1.16), 0.24, 0.10)
+	k.tube("brass", PackedVector3Array([Vector3(-8.0, DAIS + 1.34, Z1 - 1.14), Vector3(8.0, DAIS + 1.34, Z1 - 1.14)]), 0.045, 8)
+	k.bx("brz", -9.05, DAIS + 1.24, Z1 - 1.2, 9.05, DAIS + 1.29, Z1 - 1.0, 0.01, "s")
+	# the wall behind: the State's grey ashlar in three courses, a lamp at each end
+	for y: float in [DAIS + 5.6, DAIS + 11.2]:
+		k.sweep("ash", PackedVector2Array([Vector2(-12, Z1 - 1.0), Vector2(-12, ZB), Vector2(12, ZB), Vector2(12, Z1 - 1.0)]), Kit.prof_string(0.4, 0.2), y, {"at": Vector2(0, Z1 - 1.0)})
+	k.sweep("blk", PackedVector2Array([Vector2(-12, ZB), Vector2(-1.2, ZB)]), Kit.prof_skirt(0.4, 0.1), DAIS, {"at": Vector2(0, -62)})
+	k.sweep("blk", PackedVector2Array([Vector2(1.2, ZB), Vector2(12, ZB)]), Kit.prof_skirt(0.4, 0.1), DAIS, {"at": Vector2(0, -62)})
+	for s: float in [-1.0, 1.0]:
+		k.put(Parts.sconce(k), k.at(Vector3(s * 9.6, DAIS + 1.9, ZB), 0.0))
+	# a reading stand for the answers, which are few
+	k.push(Transform3D(Basis(Vector3.UP, 0.35), Vector3(0.62, DAIS, -61.5)))
+	k.prism("brz", Plan.ngon(6, 0.16), 0.0, 0.04)
+	k.tube("brz", PackedVector3Array([Vector3(0, 0.04, 0), Vector3(0, 1.12, 0)]), 0.018, 8)
+	k.face("brz", PackedVector3Array([Vector3(-0.2, 1.04, -0.14), Vector3(0.2, 1.04, -0.14), Vector3(0.2, 1.26, 0.14), Vector3(-0.2, 1.26, 0.14)]), Vector3(0, 0.8, -0.6))
+	k.face("parch", PackedVector3Array([Vector3(-0.15, 1.066, -0.11), Vector3(0.15, 1.066, -0.11), Vector3(0.15, 1.255, 0.13), Vector3(-0.15, 1.255, 0.13)]), Vector3(0, 0.8, -0.6))
+	k.tube("brass", Kit.bend(PackedVector3Array([Vector3(0.18, 1.2, 0.12), Vector3(0.18, 1.52, 0.12), Vector3(0.0, 1.56, 0.0)]), 0.06), 0.008, 5)
+	k.pop()
+	# the stair down to the Register, inside the wall
+	k.push(k.at(Vector3(0, 0, ZN), PI))
+	k.stair("blk", 0.0, 0.0, 0.0, 2.2, 0.32, 0.42, 5)
+	k.pop()
+	# the lamp: a lens on a stand
+	k.push(Transform3D(Basis.IDENTITY, Vector3(0, DAIS, -65.0)))
+	k.prism("brz", Plan.ngon(6, 0.42), 0.0, 0.08)
+	k.prism("brz", Plan.ngon(6, 0.10), 0.08, 1.25)
+	for j in 3:
+		var a := TAU * j / 3.0 + PI / 6.0
+		k.tube("brz", PackedVector3Array([Vector3(cos(a) * 0.55, 0, sin(a) * 0.55), Vector3(cos(a) * 0.08, 0.95, sin(a) * 0.08)]), 0.025, 6)
+	k.push(Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3(0, 1.55, 0)))
+	k.lathe("brzb", PackedVector2Array([Vector2(0.0, -0.42), Vector2(0.20, -0.42), Vector2(0.24, -0.34), Vector2(0.24, 0.10), Vector2(0.31, 0.14), Vector2(0.31, 0.24), Vector2(0.27, 0.24)]), 24)
+	k.lathe("g.white", PackedVector2Array([Vector2(0.27, 0.22), Vector2(0.21, 0.27), Vector2(0.21, 0.23), Vector2(0.14, 0.29), Vector2(0.14, 0.25), Vector2(0.0, 0.31)]), 24)
+	k.pop()
+	k.pop()
+	# the chair, and who sits in it: a robe on a frame, a crown of brass steps, a mask 25 cm wide. It nods
+	k.push(Transform3D(Basis.IDENTITY, Vector3(0, DAIS, -62.6)))
+	k.bx("brz", -0.55, 0.0, -0.6, 0.55, 0.12, 0.55, 0.015, "b")
+	k.bx("brzb", -0.42, 0.12, -0.5, 0.42, 0.46, 0.35, 0.015, "b")
+	k.bx("brzb", -0.46, 0.12, -0.56, 0.46, 1.36, -0.44, 0.015, "b")
+	for s: float in [-1.0, 1.0]:
+		k.bx("brz", s * 0.44 - 0.07, 0.12, -0.5, s * 0.44 + 0.07, 0.68, 0.36, 0.012, "b")
+	k.sol_box(-0.6, 0.0, -0.6, 0.6, 1.8, 0.6)
+	k.pop()
+	var g := Kit.new()
+	g.lathe("dam", PackedVector2Array([Vector2(0.40, 0.0), Vector2(0.36, 0.22), Vector2(0.27, 0.48), Vector2(0.24, 0.66), Vector2(0.27, 0.78), Vector2(0.20, 0.88), Vector2(0.09, 0.92), Vector2(0.08, 1.0)]), 24)
+	for s: float in [-1.0, 1.0]:
+		g.tube("dam", Kit.bend(PackedVector3Array([Vector3(s * 0.22, 0.80, 0.0), Vector3(s * 0.40, 0.55, 0.05), Vector3(s * 0.42, 0.34, 0.34)]), 0.12, 4), [0.10, 0.10, 0.10, 0.095, 0.095, 0.09, 0.09, 0.085], 10, true)
+	g.push(Transform3D(Basis.IDENTITY, Vector3(0, 1.10, 0.05)))
+	Parts.face(g, "mask", 0.125, 0.13, 22, 30)
+	g.pop()
+	g.push(Transform3D(Basis.from_scale(Vector3(0.9, 1.15, 1.0)), Vector3(0, 1.10, 0.0)))
+	g.ball("blkc", Vector3.ZERO, 0.13, 14)
+	g.pop()
+	for s: Array in [[0.15, 1.24, 1.30], [0.105, 1.30, 1.36], [0.06, 1.36, 1.46]]:
+		g.prism("brass", Kit.cruci(s[0], s[0], 2, 0.03), s[1], s[2], {"bot": true})
+	var sitter: Node3D = z.call("mover", "Sitter", g, Transform3D(Basis.IDENTITY, Vector3(0, DAIS + 0.46, -62.6)))
+	var t := [0.0]
+	z.call("tick", func(dt: float) -> void:
+		t[0] = float(t[0]) + dt
+		sitter.rotation = Vector3(0.018 * sin(t[0] * 0.9), 0.05 * sin(t[0] * 0.31), 0.008 * sin(t[0] * 0.53)))
+	# the horn it speaks by, and the tube that feeds it
+	k.push(Transform3D(Basis.IDENTITY, Vector3(1.5, DAIS, -61.4)))
+	k.prism("brz", Plan.ngon(6, 0.22), 0.0, 0.06)
+	k.tube("brass", Kit.bend(PackedVector3Array([Vector3(0, 0.06, 0), Vector3(0, 1.3, 0), Vector3(-0.35, 1.5, 0.5)]), 0.2), 0.03, 8)
+	k.push(Transform3D(Basis.looking_at(Vector3(0.35, -0.2, -0.5), Vector3.UP) * Basis(Vector3.RIGHT, -PI * 0.5), Vector3(-0.35, 1.5, 0.5)))
+	k.lathe("brass", PackedVector2Array([Vector2(0.03, 0.0), Vector2(0.05, 0.12), Vector2(0.10, 0.24), Vector2(0.21, 0.33)]), 20)
+	k.lathe("brass", PackedVector2Array([Vector2(0.03, 0.0), Vector2(0.05, 0.12), Vector2(0.10, 0.24), Vector2(0.21, 0.33)]), 20, 0.0, TAU, true)
+	k.pop()
+	k.pop()
+	k.tube("tube", Kit.bend(PackedVector3Array([Vector3(-1.5, 20.6, -64.9), Vector3(-1.5, 3.2, -64.9), Vector3(-1.5, 2.9, -64.2)]), 0.25), 0.072, 10)
+
+
+static func _stands(k: Kit, z: Node3D) -> void:
+	for s: float in [-1.0, 1.0]:
+		for i in 5:
+			var zp := pier_z(i)
+			# a petition stand at each pier: a sloped desk of black stone and brass, a lamp, the mouth of the tube
+			k.push(k.at(Vector3(s * 10.3, 0, zp), -s * PI * 0.5))
+			k.prism("blk", Kit.cruci(0.42, 0.26, 2, 0.05), 0.0, 0.12)
+			k.prism("ash", Kit.cruci(0.30, 0.17, 2, 0.05), 0.12, 0.92, {"top": false})
+			k.taper("brz", Kit.cruci(0.34, 0.2, 2, 0.05), 0.92, Kit.cruci(0.60, 0.34, 2, 0.05), 1.02, {"bot": true})
+			k.face("brz", PackedVector3Array([Vector3(-0.56, 1.02, 0.32), Vector3(0.56, 1.02, 0.32), Vector3(0.56, 1.22, -0.30), Vector3(-0.56, 1.22, -0.30)]), Vector3(0, 0.95, 0.3))
+			k.bx("brz", -0.56, 1.0, -0.32, 0.56, 1.22, -0.28, 0.01, "b")
+			k.face("parch", PackedVector3Array([Vector3(-0.2, 1.045, 0.27), Vector3(0.16, 1.045, 0.27), Vector3(0.16, 1.20, -0.2), Vector3(-0.2, 1.20, -0.2)]), Vector3(0, 0.95, 0.3))
+			k.pop()
+			k.put(Parts.desk_lamp(k).replace("desk_lamp", "desk_lamp"), k.at(Vector3(s * 10.62, 1.22, zp - 0.32), -s * PI * 0.5))
+			k.sol_cyl(Vector3(s * 10.3, 0, zp), 0.5, 1.3)
+	var who := ["et_statue_pray_bronze", "et_statue_orans_gold", "et_statue_tablet_titanium", "et_statue_cross_stone", "et_statue_orans_gold"]
+	for s: float in [-1.0, 1.0]:
+		for i in 5:
+			z.call("figure", "res://data/statues/eternian/%s.glb" % who[(i + (2 if s > 0 else 0)) % 5], Vector3(s * (AX + 0.75), 1.0, pier_z(i) - 5.0), -s * PI * 0.5, 4.3)
+
+
+static func _light(z: Node3D) -> void:
+	var amber := Color(1.0, 0.72, 0.44)
+	var lamp := Color(1.0, 0.82, 0.60)
+	# the screen: a panel of light as large as itself
+	z.call("area", Vector3(0, DAIS + 1.3 + 8.0, Z1 + 0.6), Vector3(0, 0, 1), 16.0, 15.0, amber, 0.34, 62.0, {"shadow": true, "size": 1.0, "fog": 2.0, "nogi": true, "spec": 0.0})
+	# the day at one's back, through the portal
+	z.call("area", Vector3(0, 5.0, Z0 + 0.2), Vector3(0, -0.12, -1), 4.6, 9.5, Color(0.62, 0.78, 1.0), 0.8, 26.0, {"shadow": true, "fog": 1.0, "spec": 0.3})
+	for s: float in [-1.0, 1.0]:
+		for i in 5:
+			var zc := pier_z(i) - 5.0
+			(z.get("k") as Kit).put(Parts.pendant(z.get("k"), 2.6, 0.34), Transform3D(Basis.IDENTITY, Vector3(s * 18.4, 10.4, zc)))
+			z.call("omni", Vector3(s * 18.4, 7.5, zc), lamp, 0.30, 9.0, {"att": 1.5, "fog": 0.8, "far": 60.0})
+			z.call("spot", Vector3(s * 19.6, 8.4, zc), Vector3(s * 23.6, 3.4, zc), lamp, 1.5, 9.0, 30.0, {"far": 60.0, "fog": 0.0, "nogi": true})
+	for s: float in [-1.0, 1.0]:
+		z.call("omni", Vector3(s * 22.4, 2.6, -62.5), lamp, 1.6, 7.0, {"far": 40.0})
+		z.call("omni", Vector3(s * 10.0, 13.0, -9.0), Color(0.62, 0.78, 1.0), 0.4, 14.0, {"nogi": true, "fog": 0.0})
+	# behind the screen: one lamp, and the shadow it throws
+	z.call("spot", Vector3(0, DAIS + 1.55, -64.7), Vector3(0, DAIS + 5.0, Z1), Color(1.0, 0.80, 0.52), 26.0, 16.0, 62.0, {"shadow": true, "fog": 2.0, "size": 0.05, "name": "ArcLamp", "att": 0.8})
+	# ... and what the sitter reads by: the one lamp that shows the mask
+	z.call("omni", Vector3(0.62, DAIS + 1.62, -61.55), Color(1.0, 0.86, 0.66), 0.55, 4.2, {"att": 1.3, "fog": 0.4, "shadow": true, "name": "ReadingLamp"})
+	z.call("omni", Vector3(0, DAIS + 13.0, -62.6), Color(1.0, 0.72, 0.42), 0.8, 14.0, {"att": 1.0, "fog": 0.3})
+	for s: float in [-1.0, 1.0]:
+		z.call("omni", Vector3(s * 9.6, DAIS + 2.4, -63.4), lamp, 0.55, 6.0, {"att": 1.3, "fog": 0.4})
+	z.call("bounce", Vector3(0, 12.4, -31.5), Vector3(48.5, 27.0, 56.0), {"interior": true, "energy": 0.7, "prop": 0.45})
+	z.call("probe", Vector3(0, 9.0, -31.4), Vector3(25.6, 25.0, 54.0), {"off": Vector3(0, -6.0, 6.0)})
+	z.call("dust", Vector3(0, 6.0, -32.0), Vector3(22, 12, 50), 420, Color(1.0, 0.75, 0.45), 0.02)

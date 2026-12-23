@@ -1,0 +1,861 @@
+extends "res://xanadu/xa_scene_base.gd"
+## THE SANCTUM (2026-12-23): the inside of the Eternian State's central arcology at Fulcrum, walked from the gate where a subject may
+## enter to the roof where the light is caught. Godot-native; the plan is data (sanctum/sn_plan.gd, audited), each zone of the
+## walk a builder (sanctum/sn_z_*.gd) on a shared mason's kit (sanctum/sn_kit.gd), its light baked on the first visit
+## (sanctum/sn_light.gd). Read sanctum/PLAN.md for why it is as it is, sanctum/README.md to run and shoot it.
+##   godot --path godot res://sanctum.tscn
+##   ... -- --zones=petitions,register     build only these          --no-gi  no baked bounce     --rebake  bake again
+##   ... -- --shot-batch=<abs>.json        [{"zone", "eye", "at", "fov", "wait", "out"}]
+##   ... -- --fx-off=fog,dust,ssr,glow     an effect left out, for the A/B shot
+
+const Plan := preload("res://sanctum/sn_plan.gd")
+const Mats := preload("res://sanctum/sn_mats.gd")
+const Zone := preload("res://sanctum/sn_zone.gd")
+const Light := preload("res://sanctum/sn_light.gd")
+const SimPlan := preload("res://sanctum/sn_sim_plan.gd")
+const SimLayer := preload("res://sanctum/sn_sim_layer.gd")
+const Folk := preload("res://sanctum/sn_folk.gd")
+const PROMPT := preload("res://krator/interact_prompt.gd")
+
+const BUILDERS := {
+	"petitions": "res://sanctum/sn_z_petitions.gd",
+	"register": "res://sanctum/sn_z_register.gd",
+	"undercroft": "res://sanctum/sn_z_undercroft.gd",
+	"throat": "res://sanctum/sn_z_throat.gd",
+	"roll": "res://sanctum/sn_z_roll.gd",
+	"well": "res://sanctum/sn_z_well.gd",
+	"refuge": "res://sanctum/sn_z_refuge.gd",
+	"shell": "res://sanctum/sn_z_shell.gd",
+}
+const ORDER := ["gate", "petitions", "register", "undercroft", "throat", "roll", "well", "refuge", "house", "gallery", "lastlight", "quiet", "roof", "shell"]
+
+var mats: RefCounted = null
+var zones := {}                  # id -> sn_zone node
+var active := ""
+var rooms: Array = []            # the plan's rooms with their world outlines
+var frames := {}
+var hud: CanvasLayer = null
+var picker := KInteract.Picker.new()
+var ctx_now := {}
+var safe := Vector3.ZERO
+var flags := {}                  # what the walker has done: petition, mask, ...
+var _opt := {"zones": "", "gi": true, "rebake": false}
+var _env := {}                   # the eye's setting now
+var _title: Label = null
+var _subt: Label = null
+var _title_t := 0.0
+var _seen := {}
+var _fixed_zone := ""
+var _bow_t := 0.0                # the bow the key makes: seconds left of it
+var _bow_held := 0.0             # how long the head has been down
+var _mask_t := 0.0
+var _mask_k := 0.0
+var _ride := {}
+var sim: Node3D = null           # the residents (sanctum/sn_sim_layer.gd), and who draws them
+var folk: Node3D = null
+var sim_day := float(Plan.DAY)   # the residents' clock: it runs at the game's pace (KGamePace) from ten in the morning. The LIGHT of
+var sim_hour := 10.0             # a zone is the hour the zone was drawn for (Plan.ZONES) and does not move
+var _view: ShaderMaterial = null
+var _view_rect: ColorRect = null
+
+
+func _ready() -> void:
+	var t0 := Time.get_ticks_msec()
+	_parse_base_cli()
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("--zones="):
+			_opt["zones"] = a.get_slice("=", 1)
+		elif a == "--no-gi":
+			_opt["gi"] = false
+		elif a == "--rebake":
+			_opt["rebake"] = true
+	process_priority = 10
+	_setup_sky_and_roots(Plan.SITE, 1.0, 8.6, 260.0)
+	sky.day = Plan.DAY if _cli_day < 0.0 else _cli_day
+	_setup_environment()
+	frames = Plan.frames()
+	rooms = Plan.rooms()
+	for r: Dictionary in rooms:
+		var f: Transform3D = frames[r["zone"]]
+		if str(r["zone"]).begins_with("suite_"):
+			r["built"] = "house"
+		r["wp"] = Plan.world_poly(r, frames)
+		r["y0"] = f.origin.y + float(r["y"])
+		r["y1"] = f.origin.y + float(r["y"]) + float(r["h"])
+	mats = Mats.new()
+	_build_zones()
+	_build_sim()
+	print("SANCTUM built in %d ms" % (Time.get_ticks_msec() - t0))
+	_setup_player_and_camera()
+	cam.near = 0.08
+	cam.cull_mask = 0xFFFFF
+	cam.fov = 70.0
+	var pois := _pois()
+	_setup_standard_hud(pois)
+	hud = PROMPT.new()
+	add_child(hud)
+	_setup_title()
+	_setup_view()
+	picker.add("sanctum", _uses_provider)
+	var first: Array = _start()
+	_place_walker((first[0] as Vector3).x, (first[0] as Vector3).z, (first[0] as Vector3).y)
+	safe = first[0]
+	if _cli_walk.x == INF:
+		_cli_walk = Vector2((first[0] as Vector3).x, (first[0] as Vector3).z)
+	_apply_cli_view_or_batch(_cli_walk, float(first[1]))
+	if not _batch_jobs.is_empty() or _cli_has_eye:
+		pass
+	else:
+		_place_walker((first[0] as Vector3).x, (first[0] as Vector3).z, (first[0] as Vector3).y)
+	_enter(_zone_at(cam.global_position if not walk_mode else walker.global_position + Vector3(0, 1.0, 0)), true)
+	print("SANCTUM ready in %d ms: %s" % [Time.get_ticks_msec() - t0, str(stats.get("sanctum", {}))])
+
+
+func height_at(_x: float, _z: float) -> float:
+	return -400.0
+
+
+# ------------------------------------------------------------------ the zones
+func _want(id: String) -> bool:
+	var s: String = _opt["zones"]
+	return s == "" or (id in s.split(","))
+
+
+func _build_zones() -> void:
+	var scripts := {}
+	var keys: Array = []
+	for id: String in ORDER:
+		if not BUILDERS.has(id) or not _want(id):
+			continue
+		var b: Script = load(BUILDERS[id])
+		scripts[id] = b
+		var km: Dictionary = b.get_script_constant_map()
+		for key: String in km.get("KEYS", []):
+			if not keys.has(key):
+				keys.append(key)
+	var t0 := Time.get_ticks_msec()
+	mats.call("load_all", keys)
+	mats.call("common")
+	for id: String in scripts:
+		scripts[id].call("materials", mats)
+	mats.call("load_all", keys)
+	var built := {}
+	print("SANCTUM %d stones read in %d ms; missing %s" % [keys.size(), Time.get_ticks_msec() - t0, str(mats.get("missing"))])
+	var tot := {"tris": 0, "meshes": 0, "parts": 0, "cols": 0}
+	var want_props := {}
+	for id: String in scripts:
+		var t1 := Time.get_ticks_msec()
+		var z: Node3D = Zone.new()
+		z.call("setup", id, frames[id], mats, self, 1 + ORDER.find(id))
+		interiors_root.add_child(z)
+		scripts[id].call("build", z)
+		built[id] = [z, Time.get_ticks_msec() - t1]
+		for q: Dictionary in (z.get("props") as Array):
+			want_props[q["key"]] = true
+	_load_props(want_props.keys())
+	for id: String in scripts:
+		var z: Node3D = built[id][0]
+		var t1 := Time.get_ticks_msec() - int(built[id][1])
+		var t2 := Time.get_ticks_msec()
+		z.call("finish", town_root)
+		_place_figures(z)
+		_place_props(z)
+		var how := ""
+		if _opt["gi"]:
+			how = Light.bake(z, _opt["rebake"])
+		zones[id] = z
+		var st: Dictionary = z.get("stats")
+		for q: String in tot:
+			tot[q] += int(st.get(q, 0))
+		print("  %s: %d ms drawn, %d ms made; %d tris, %d meshes, %d parts, %d colliders, %d lamps; light %s" % [id, t2 - t1, Time.get_ticks_msec() - t2, st["tris"], st["meshes"], st["parts"], st["cols"], (z.get("lamps") as Array).size(), how])
+	stats["sanctum"] = tot
+	for q: String in ["props", "missing_props", "missing_models"]:
+		if stats.has(q):
+			print("SANCTUM %s: %s" % [q, str(stats[q])])
+
+
+## the residents: the sim on its plan, the State's robed figures for all of them, and the shared pool of dressed bodies for the nearest
+## where the character pieces are on disk (KratorSimCrowd; `--no-crowd` leaves it out)
+func _build_sim() -> void:
+	var t := Time.get_ticks_msec()
+	if _cli_day >= 0.0:
+		sim_day = floorf(_cli_day)
+	if _cli_hour >= 0.0:
+		sim_hour = _cli_hour
+	if enable_crowd and KratorSimCrowd.has_character_pieces():
+		crowd = KratorSimCrowd.new()
+	sim = SimLayer.new()
+	sim.name = "Sim"
+	sim.call("setup_simulation", SimPlan.make(), sim_day, sim_hour, crowd)
+	if crowd != null:
+		town_root.add_child(crowd)
+	add_child(sim)
+	if not zones.is_empty():
+		folk = Folk.new()
+		folk.call("setup", sim, self, mats, 0xFFFFF)
+		add_child(folk)
+	print("SANCTUM %d residents in %d ms%s" % [(sim.get("citizens") as Array).size(), Time.get_ticks_msec() - t, "" if crowd != null else "; robed figures only"])
+
+
+## the side of the Throat a point is on: the people of the other are not seen from it, and are moved only now and then
+func _side_of(p: Vector3) -> String:
+	return "near" if p.z > 40.0 else "far"
+
+
+func _tick_sim(dt: float) -> void:
+	if sim == null:
+		return
+	var eye := cam.global_position
+	sim.set("side_seen", _side_of(eye))
+	sim.call("set_viewer", eye_feet() if walk_mode else Vector3.INF)
+	sim_hour += dt * KGamePace.game_min_per_s() / 60.0
+	while sim_hour >= 24.0:
+		sim_hour -= 24.0
+		sim_day += 1.0
+	sim.tick_frame(dt, sim_day, sim_hour, eye)
+	if folk != null:
+		folk.call("draw", dt, eye, _shown_at)
+		_tick_goods(dt)
+
+
+## is the zone a point is in drawn just now
+func _shown_at(p: Vector3) -> bool:
+	var id := zone_of(p + Vector3(0, 0.8, 0))
+	return id == "" or (zones.has(id) and (zones[id] as Node3D).visible)
+
+
+## the zone a point is in by the plan, whether or not one is there
+func zone_of(p: Vector3) -> String:
+	for r: Dictionary in rooms:
+		if p.y > float(r["y0"]) - 0.6 and p.y < float(r["y1"]) and Geometry2D.is_point_in_polygon(Vector2(p.x, p.z), r["wp"]):
+			return str(r.get("built", r["zone"]))
+	return ""
+
+
+## statues, stations and servitors: their models at the height the plan gives, on their zone's layer
+func _place_figures(z: Node3D) -> void:
+	for f: Dictionary in (z.get("figures") as Array):
+		var path: String = f["glb"]
+		if not FileAccess.file_exists(path) or FileAccess.open(path, FileAccess.READ).get_length() < 2048:
+			if not (stats.get_or_add("missing_models", []) as Array).has(path):
+				(stats["missing_models"] as Array).append(path)
+			continue
+		var n := place_runtime_glb(z, path, "F_" + path.get_file().get_basename(), Vector3.ZERO, 0.0, 1.0, Vector3.ZERO)
+		if n == null:
+			continue
+		_lawful(n)
+		var box := _bounds(n)
+		var s := float(f["h"]) / maxf(box.size.y, 0.01) if float(f["h"]) > 0.0 else 1.0        # (h 0: as it was made)
+		n.transform = Transform3D(Basis(Vector3.UP, float(f["ry"])).scaled(Vector3.ONE * s), (f["p"] as Vector3) - Vector3(0, box.position.y * s, 0))
+		for g: Node in n.find_children("*", "GeometryInstance3D", true, false):
+			(g as GeometryInstance3D).layers = z.call("layers")
+			(g as GeometryInstance3D).gi_mode = GeometryInstance3D.GI_MODE_STATIC if not f.get("live", false) else GeometryInstance3D.GI_MODE_DYNAMIC
+		if f.get("solid", false):
+			var c := CollisionShape3D.new()
+			var cy := CylinderShape3D.new()
+			cy.radius = maxf(box.size.x, box.size.z) * s * 0.42
+			cy.height = box.size.y * s
+			c.shape = cy
+			c.position = (f["p"] as Vector3) + Vector3(0, box.size.y * s * 0.5, 0)
+			(z.get("body") as Node).add_child(c)
+		f["node"] = n
+		if f.has("tag"):
+			(_counted.get_or_add(f["tag"], []) as Array).append([n, int(f["n"])])
+
+
+## what is drawn as often as the sim has it: "place|piece" -> the MultiMeshes of its pieces, or [node, its number] one by one
+var _counted := {}
+var _count_t := 0.0
+func _tick_goods(dt: float) -> void:
+	_count_t -= dt
+	if _count_t > 0.0:
+		return
+	_count_t = 0.5
+	for tag: String in _counted:
+		var n: int = sim.call("pieces_at", tag.get_slice("|", 0), tag.get_slice("|", 1))
+		for q: Variant in (_counted[tag] as Array):
+			if q is MultiMesh:
+				(q as MultiMesh).visible_instance_count = mini(n, (q as MultiMesh).instance_count)
+			else:
+				(q[0] as Node3D).visible = int(q[1]) < n
+
+
+## THE STATE'S COLOURS are gold, black, celadon, ash: no red on anything. A model that came with a red stone or a red seal has
+## that texture greyed as it is stood here
+var _grey := {}
+func _lawful(n: Node3D) -> void:
+	for g: Node in n.find_children("*", "MeshInstance3D", true, false):
+		var mi := g as MeshInstance3D
+		for si in mi.mesh.get_surface_count():
+			var m: Material = mi.get_active_material(si)
+			if not (m is BaseMaterial3D):
+				continue
+			var b := m as BaseMaterial3D
+			if not _grey.has(b):
+				_grey[b] = _unred(b)
+			if _grey[b] != b:
+				mi.set_surface_override_material(si, _grey[b])
+
+
+func _unred(b: BaseMaterial3D) -> BaseMaterial3D:
+	var c := b.albedo_color
+	var im: Image = null
+	if b.albedo_texture != null:
+		im = b.albedo_texture.get_image()
+		if im != null and not im.is_empty():
+			im = im.duplicate() as Image
+			im.clear_mipmaps()
+			if im.is_compressed():
+				im.decompress()
+			var s := im.duplicate() as Image
+			s.resize(32, 32, Image.INTERPOLATE_TRILINEAR)
+			var t := Vector3.ZERO
+			var reds := 0
+			for y in 32:
+				for x in 32:
+					var q := s.get_pixel(x, y)
+					t += Vector3(q.r, q.g, q.b) / 1024.0
+					reds += 1 if _is_red(q.r, q.g, q.b) else 0
+			c = Color(c.r * t.x, c.g * t.y, c.b * t.z)
+			if not _is_red(c.r, c.g, c.b) and reds > 12:      # a red panel in a picture of something else
+				return _unred_spots(b, im)
+	if not (c.r > c.g * 1.75 and c.r > c.b * 1.6 and c.g < 0.42):
+		return b
+	var o := b.duplicate() as BaseMaterial3D
+	if im != null:
+		im.adjust_bcs(0.9, 1.0, 0.06)
+		im.generate_mipmaps()
+		o.albedo_texture = ImageTexture.create_from_image(im)
+		o.albedo_color = Color(0.72, 0.84, 0.78)
+	else:
+		var l := c.get_luminance()
+		o.albedo_color = Color(l * 0.8, l * 0.95, l * 0.87)
+	return o
+
+
+static func _is_red(r: float, g: float, b: float) -> bool:
+	return r > 0.16 and r > g * 1.7 and r > b * 1.5
+
+
+## the red of a picture turned to the green of old bronze, pixel by pixel, the rest left as it is
+func _unred_spots(b: BaseMaterial3D, im: Image) -> BaseMaterial3D:
+	if im.get_width() > 512:
+		im.resize(512, 512 * im.get_height() / im.get_width(), Image.INTERPOLATE_LANCZOS)
+	im.convert(Image.FORMAT_RGB8)
+	var d := im.get_data()
+	for i in range(0, d.size(), 3):
+		var r := d[i]
+		if r > 40 and r * 10 > d[i + 1] * 15 and r * 10 > d[i + 2] * 14:
+			var l := (r * 3 + d[i + 1] * 6 + d[i + 2]) / 10
+			d[i] = l * 7 / 10
+			d[i + 1] = mini(255, l * 9 / 10 + 6)
+			d[i + 2] = l * 8 / 10
+	var o := b.duplicate() as BaseMaterial3D
+	var im2 := Image.create_from_data(im.get_width(), im.get_height(), false, Image.FORMAT_RGB8, d)
+	im2.generate_mipmaps()
+	o.albedo_texture = ImageTexture.create_from_image(im2)
+	return o
+
+
+# ------------------------------------------------------------------ the catalogue's furniture
+var _props: KratorVehiclesLoader = null
+
+
+func _load_props(keys: Array) -> void:
+	if keys.is_empty():
+		return
+	_props = KratorVehiclesLoader.new("res://data/vehicles")
+	for k: String in keys:
+		_props.only_protos["catalog-props:%s#0" % k] = true
+	if not _props.ensure_collection("catalog-props"):
+		_props = null
+		stats["props"] = "the catalogue's models are not here (git lfs pull --include=godot/data/vehicles/catalog-props.glb)"
+
+
+## the building's own stuff for a piece's families: a chair from the catalogue is this house's bronze, this house's silk. A zone may
+## have its own ("dress" in its meta); a surface with a picture of its own keeps it
+const DRESS := {"wood": "wood", "lacquer": "obs", "bronze": "brass", "gold": "gilt", "metal": "iron", "iron": "iron", "stone": "ash", "marble": "cal", "jade": "neph", "ceramic": "cel",
+	"cloth": "velv", "linen": "musl", "silk": "dam", "glow": "g.warm", "paper": "parch", "leather": "wood", "plaster": "cal", "glass": "glass"}
+const DRESS_OF := {"generic_sack": {"cloth": "sand", "linen": "sand", "leather": "brz"}, "generic_storage_jar": {"ceramic": "cel", "stone": "cel", "plaster": "cel"}}
+var _dressed := {}
+
+
+func _dress_mesh(key: String, si: int, s: Dictionary, own: Dictionary) -> ArrayMesh:
+	var fam := str(s["fam"])
+	if s["glass"]:
+		fam = "glass"
+	elif s["emissive"]:
+		fam = "glow"
+	var mk: String = (DRESS_OF.get(key, {}) as Dictionary).get(fam, own.get(fam, DRESS.get(fam, "")))
+	var id := "%s#%d#%s" % [key, si, mk]
+	if _dressed.has(id):
+		return _dressed[id]
+	var am: ArrayMesh = s["array_mesh"]
+	if s["gen_tex"] == null and mk != "" and not (mats.call("spec", mk) as Dictionary).is_empty():
+		var st := SurfaceTool.new()
+		st.create_from_arrays(s["arrays"])
+		st.generate_tangents()
+		am = st.commit()
+		am.surface_set_material(0, mats.call("mat", mk))
+	_dressed[id] = am
+	return am
+
+
+## the catalogue pieces a zone asked for: a MultiMesh a surface, on the zone's layer, a box of the piece's own size to walk round
+func _place_props(z: Node3D) -> void:
+	if _props == null:
+		return
+	var own: Dictionary = z.get_meta("dress", {})
+	var by := {}
+	for q: Dictionary in (z.get("props") as Array):
+		(by.get_or_add([q["key"], q.get("tag", "")], []) as Array).append(Transform3D(Basis(Vector3.UP, float(q["ry"])).scaled(Vector3.ONE * float(q["s"])), q["p"]))
+	for kt: Array in by:
+		var key: String = kt[0]
+		var P: Dictionary = _props.get_proto("catalog-props", key, 0)
+		if P.is_empty():
+			(stats.get_or_add("missing_props", []) as Array).append(key)
+			continue
+		var xfs: Array = by[kt]
+		var surf: Array = P["surfaces"]
+		for si in surf.size():
+			var s: Dictionary = surf[si]
+			var mm := MultiMesh.new()
+			mm.transform_format = MultiMesh.TRANSFORM_3D
+			mm.mesh = _dress_mesh(key, si, s, own)
+			mm.instance_count = xfs.size()
+			for i in xfs.size():
+				mm.set_instance_transform(i, xfs[i])
+			var mi := MultiMeshInstance3D.new()
+			mi.name = "C_" + key
+			mi.multimesh = mm
+			mi.layers = z.call("layers")
+			mi.gi_mode = GeometryInstance3D.GI_MODE_STATIC
+			if s["glass"] or s["emissive"]:
+				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			mi.visibility_range_end = 120.0
+			mi.set_meta("key", "brz")
+			z.add_child(mi)
+			if str(kt[1]) != "":
+				(_counted.get_or_add(kt[1], []) as Array).append(mm)
+		var b: Array = (P["meta"] as Dictionary).get("bounds", [-0.4, 0, -0.4, 0.4, 1, 0.4])
+		var lo := Vector3(b[0], b[1], b[2])
+		var hi := Vector3(b[3], b[4], b[5])
+		for xf: Transform3D in xfs:
+			var cs := CollisionShape3D.new()
+			var sh := BoxShape3D.new()
+			sh.size = (hi - lo) * xf.basis.get_scale()
+			cs.shape = sh
+			cs.transform = Transform3D(xf.basis.orthonormalized(), xf * ((lo + hi) * 0.5))
+			(z.get("body") as Node).add_child(cs)
+
+
+static func _bounds(n: Node3D) -> AABB:
+	var out := AABB()
+	var first := true
+	for g: Node in n.find_children("*", "MeshInstance3D", true, false):
+		var t := Transform3D.IDENTITY
+		var p: Node = g
+		while p != null and p != n:
+			t = (p as Node3D).transform * t if p is Node3D else t
+			p = p.get_parent()
+		var b := t * (g as MeshInstance3D).get_aabb()
+		out = b if first else out.merge(b)
+		first = false
+	return out
+
+
+# ------------------------------------------------------------------ the eye, the air and the hour
+func _setup_environment() -> void:
+	var env: Environment = sky.env
+	env.tonemap_mode = Environment.TONE_MAPPER_AGX
+	env.tonemap_white = 8.0
+	env.ssao_enabled = true
+	env.ssao_radius = 1.1
+	env.ssao_intensity = 1.8
+	env.ssao_power = 1.4
+	env.ssao_light_affect = 0.1
+	env.ssil_enabled = false
+	env.ssr_enabled = KFxSwitch.on("ssr")
+	env.ssr_max_steps = 96
+	env.ssr_fade_in = 0.1
+	env.ssr_fade_out = 2.0
+	env.ssr_depth_tolerance = 0.4
+	env.glow_enabled = KFxSwitch.on("glow")
+	env.glow_intensity = 0.55
+	env.glow_bloom = 0.03
+	env.glow_hdr_threshold = 1.15
+	env.glow_hdr_scale = 1.6
+	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SOFTLIGHT if false else Environment.GLOW_BLEND_MODE_SCREEN
+	env.volumetric_fog_enabled = KFxSwitch.on("fog")
+	env.volumetric_fog_length = 90.0
+	env.volumetric_fog_detail_spread = 1.6
+	env.volumetric_fog_anisotropy = 0.35
+	env.volumetric_fog_emission_energy = 0.0
+	env.volumetric_fog_gi_inject = 0.6
+	env.volumetric_fog_ambient_inject = 0.0
+	env.volumetric_fog_temporal_reprojection_enabled = true
+	env.volumetric_fog_temporal_reprojection_amount = 0.92
+	env.adjustment_enabled = true
+	env.adjustment_contrast = 1.04
+	env.adjustment_saturation = 1.06
+	RenderingServer.environment_set_volumetric_fog_volume_size(112, 112)
+	RenderingServer.environment_set_volumetric_fog_filter_active(true)
+	RenderingServer.gi_set_use_half_resolution(true)
+	RenderingServer.environment_set_ssao_quality(RenderingServer.ENV_SSAO_QUALITY_MEDIUM, true, 0.5, 2, 50.0, 300.0)
+
+
+## the settings a zone asks for: the plan's, and what its builder adds in z.spec
+func _enter(id: String, now := false) -> void:
+	if id == "" or not zones.has(id) or id == active:
+		return
+	active = id
+	var z: Node3D = zones[id]
+	var sp: Dictionary = z.get("spec")
+	_show_neighbours(cam.global_position.y)
+	var env: Environment = sky.env
+	var open: bool = sp.get("sky", false)
+	sky.hour = float(sp.get("hour", 10.0)) if _cli_hour < 0.0 else _cli_hour
+	sky.set_process(open)
+	sky._update()
+	env.background_mode = Environment.BG_SKY if open else Environment.BG_COLOR
+	env.background_color = Color.BLACK
+	sky.sun.visible = bool(sp.get("sun", open))
+	sky.shine.visible = false
+	_set_air(sp, 1.0 if now else 0.0)
+	if not _seen.has(id):
+		_seen[id] = true
+		_show_title(str(sp.get("title", id)), str(sp.get("sub", "")))
+
+
+## what is drawn: the zone one is in, and of those it sees the ones whose floor is near one's own (the well sees seven floors)
+func _show_neighbours(y: float) -> void:
+	var sees: Array = ((zones[active] as Node3D).get("spec") as Dictionary).get("sees", [])
+	for o: String in zones:
+		var on := o == active
+		if not on and o in sees:
+			on = active != "well" or absf(y - 1.6 - (frames[o] as Transform3D).origin.y) < 16.0
+		(zones[o] as Node3D).visible = on
+
+
+func _set_air(sp: Dictionary, k: float) -> void:
+	var want := {"exp": float(sp.get("exp", 1.0)), "fog": float(sp.get("fog", 5.0)) * 0.001, "amb": float(sp.get("amb", 0.0)), "skyc": float(sp.get("skyc", 1.0 if sp.get("sky", false) else 0.0))}
+	for q: String in want:
+		_env[q] = lerpf(float(_env.get(q, want[q])), want[q], k)
+	var env: Environment = sky.env
+	var open: bool = sp.get("sky", false)
+	env.tonemap_exposure = _env["exp"]
+	env.volumetric_fog_density = _env["fog"]
+	env.volumetric_fog_albedo = sp.get("fogc", Color(0.92, 0.90, 0.86))
+	env.volumetric_fog_length = float(sp.get("foglen", 90.0))
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY if open else Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = sp.get("ambc", Color(0.75, 0.8, 0.9))
+	env.ambient_light_sky_contribution = _env["skyc"]
+	env.ambient_light_energy = float(sp.get("ambe", 1.0)) if open else _env["amb"]
+	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY if open else Environment.REFLECTION_SOURCE_DISABLED
+	env.fog_enabled = open
+	env.fog_density = float(sp.get("haze", 0.0004))
+
+
+## which zone a point is in: its room by the plan, the present zone kept while it still holds the point
+func _zone_at(p: Vector3) -> String:
+	if _fixed_zone != "":
+		return _fixed_zone
+	var best := ""
+	var bv := INF
+	for r: Dictionary in rooms:
+		var id: String = r.get("built", r["zone"])
+		if not zones.has(id):
+			continue
+		if p.y < float(r["y0"]) - 1.2 or p.y > float(r["y1"]) + 1.0:
+			continue
+		if not Geometry2D.is_point_in_polygon(Vector2(p.x, p.z), r["wp"]):
+			continue
+		var v := Plan.area(r["poly"]) * float(r["h"])
+		if id == active:
+			return active
+		if v < bv:
+			bv = v
+			best = id
+	if best == "" and active == "" and not zones.is_empty():
+		best = zones.keys()[0]
+	return best
+
+
+# ------------------------------------------------------------------ the walk
+func _start() -> Array:
+	for id: String in ORDER:
+		if zones.has(id):
+			var z: Node3D = zones[id]
+			var s: Array = z.get_meta("start", [Vector3(0, 0.2, -2), 0.0])
+			var g := z.transform * (s[0] as Vector3)
+			return [g, float(s[1]) + rad_to_deg(z.transform.basis.get_euler().y)]
+	return [Vector3.ZERO, 0.0]
+
+
+func _pois() -> Array:
+	var out: Array = []
+	for id: String in ORDER:
+		if not zones.has(id) or not Plan.ZONES.has(id):
+			continue
+		var z: Node3D = zones[id]
+		var s: Array = z.get_meta("start", [Vector3(0, 0.2, -2), 0.0])
+		out.append({"label": Plan.ZONES[id]["title"], "walk": true, "walk_pos": z.transform * (s[0] as Vector3), "yaw_deg": float(s[1]) + rad_to_deg(z.transform.basis.get_euler().y), "pitch_deg": 2.0})
+	return out
+
+
+func _physics_process(dt: float) -> void:
+	for id: String in zones:
+		var z: Node3D = zones[id]
+		if z.visible:
+			for c: Callable in (z.get("pticks") as Array):
+				c.call(dt)
+	if not _ride.has("t"):
+		_physics_step_walker(dt)
+	if walk_mode:
+		if walker.is_on_floor():
+			safe = walker.global_position
+		elif walker.global_position.y < safe.y - 60.0:
+			walker.global_position = safe + Vector3(0, 0.3, 0)
+			walker.velocity = Vector3.ZERO
+
+
+func _process(dt: float) -> void:
+	var eye := cam.global_position
+	_enter(_zone_at(eye))
+	if active != "":
+		var z: Node3D = zones[active]
+		if active == "well":
+			_show_neighbours(eye.y)
+		_set_air(z.get("spec"), clampf(dt * 1.6, 0.0, 1.0))
+		for id: String in zones:
+			if (zones[id] as Node3D).visible:
+				for c: Callable in ((zones[id] as Node3D).get("ticks") as Array):
+					c.call(dt)
+	_tick_sim(dt)
+	_tick_body(dt)
+	_tick_prompt()
+	_tick_title(dt)
+	_tick_shots_and_cam(dt, "THE SANCTUM · Fulcrum", "%s\n%s" % [str(Plan.ZONES.get(active, {}).get("title", "")), str(Plan.ZONES.get(active, {}).get("sub", ""))])
+
+
+func _on_batch_hook(j: Dictionary) -> void:
+	_fixed_zone = str(j.get("zone", ""))
+	cam.fov = float(j.get("fov", 70.0))
+	if ui != null:
+		ui.visible = not bool(j.get("hide_ui", true))
+	if _title != null:
+		_title.visible = false
+		_subt.visible = false
+	if j.has("do"):
+		for d: String in (j["do"] as Array):
+			if has_method("do_" + d):
+				call("do_" + d)
+	var hold := _fixed_zone
+	if hold != "" and zones.has(hold):
+		active = ""
+		_enter(hold, true)
+	elif j.has("eye"):
+		var e: Array = j["eye"]
+		active = ""
+		_enter(_zone_at(Vector3(e[0], e[1], e[2])), true)
+
+
+## where the walker's feet are (the eye less a person's height, when one flies)
+func eye_feet() -> Vector3:
+	return walker.global_position if walk_mode else cam.global_position - Vector3(0, 1.62, 0)
+
+
+func sound(_name: String, _at: Vector3, _k: float) -> void:
+	pass
+
+
+# ------------------------------------------------------------------ what the walker is, has and wears
+func has(flag: String) -> bool:
+	return bool(flags.get(flag, false))
+
+
+func set_flag(flag: String, v: Variant = true) -> void:
+	flags[flag] = v
+
+
+## is the head bowed: for half a second, by looking down or by the key. One who flies is not asked
+func bowed() -> bool:
+	return not walk_mode or _bow_held > 0.45
+
+
+func bow() -> void:
+	_bow_t = 2.6
+
+
+func wear_mask(on: bool) -> void:
+	flags["mask"] = on
+	_mask_t = 2.6 if on else 0.0
+	sound("mask", eye_feet() + Vector3(0, 1.6, 0), 1.0)
+	toast("The mask", "It is warm already. From here on nobody will look at you, and you will find that you do not mind.", 7.0)
+
+
+## a closed car: the dark, the hum, another floor
+func ride(zone: String, lp: Vector3, lyaw: float, text: String) -> void:
+	if _ride.has("t"):
+		return
+	_ride = {"t": 0.0, "zone": zone, "p": lp, "yaw": lyaw, "text": text, "done": false}
+	sound("lift", eye_feet(), 1.0)
+
+
+func _tick_body(dt: float) -> void:
+	if _bow_t > 0.0:
+		_bow_t -= dt
+		pitch = lerpf(pitch, -0.62 if _bow_t > 0.7 else -0.02, clampf(dt * 4.5, 0.0, 1.0))
+	_bow_held = minf(1.0, _bow_held + dt) if walk_mode and pitch < -0.30 else maxf(0.0, _bow_held - dt * 0.35)
+	_mask_t = maxf(0.0, _mask_t - dt)
+	var want := (0.12 + 0.88 * smoothstep(0.0, 1.8, _mask_t)) if has("mask") else 0.0
+	_mask_k = move_toward(_mask_k, want, dt * 1.6)
+	var fade := 0.0
+	if _ride.has("t"):
+		_ride["t"] = float(_ride["t"]) + dt
+		var t: float = _ride["t"]
+		fade = smoothstep(0.0, 0.7, t) * smoothstep(3.4, 2.5, t)
+		if t > 1.0 and not bool(_ride["done"]):
+			_ride["done"] = true
+			if _ride["text"] != "":
+				toast("Going up" if _to_world(_ride["zone"], _ride["p"]).y > eye_feet().y else "Going down", _ride["text"], 3.0)
+			stand(_ride["zone"], _ride["p"], _ride["yaw"])
+		if t > 3.4:
+			_ride = {}
+	if _view != null:
+		_view.set_shader_parameter("k", _mask_k)
+		_view.set_shader_parameter("fade", fade)
+		var vs := get_viewport().get_visible_rect().size
+		_view.set_shader_parameter("aspect", vs.x / maxf(vs.y, 1.0))
+		_view_rect.visible = _mask_k > 0.004 or fade > 0.004
+
+
+func lift_arrived(_y: float, nm: String) -> void:
+	_show_title(nm, "")
+
+
+func _to_world(zone: String, p: Vector3) -> Vector3:
+	return (frames.get(zone, Transform3D.IDENTITY) as Transform3D) * p
+
+
+## set the walker down in a zone, at a place and a heading of its own frame
+func stand(zone: String, lp: Vector3, lyaw := 0.0) -> void:
+	var g := _to_world(zone, lp)
+	_place_walker(g.x, g.z, g.y)
+	safe = g
+	yaw = (frames.get(zone, Transform3D.IDENTITY) as Transform3D).basis.get_euler().y + deg_to_rad(lyaw)
+	pitch = 0.0
+	cam.global_position = g + Vector3(0, 1.62, 0)
+	_enter(_zone_at(g + Vector3(0, 1.0, 0)), true)
+
+
+func toast(a: String, b: String, secs := 6.0) -> void:
+	if hud != null:
+		hud.call("show_toast", a, b, secs)
+
+
+# ------------------------------------------------------------------ what a hand can do
+func _uses_provider(c: Dictionary) -> Array:
+	var out: Array = []
+	var v: Vector3 = c["viewer"]
+	for id: String in zones:
+		var z: Node3D = zones[id]
+		if not z.visible:
+			continue
+		for u: Dictionary in (z.get("uses") as Array):
+			if u.get("off", false) or (u.has("until") and bool((u["until"] as Callable).call())):
+				continue
+			var p := z.transform * (u["p"] as Vector3)
+			if absf(p.y - v.y) > 3.0:
+				continue
+			var f := KInteract.facing(c, p)
+			if f.x > float(u["reach"]) or (f.y < 0.1 and f.x > 1.2):
+				continue
+			out.append(KInteract.cand("use", KInteract.score(f.x, f.y, 1.15), str(u["prompt"]), str(u["sub"]), u["act"]))
+	if folk != null and out.is_empty():
+		var who: Dictionary = folk.call("facing", cam.global_position, -cam.global_transform.basis.z)
+		if not who.is_empty():
+			out.append(KInteract.cand("talk", 0.6, "Speak", str(who["says"]), func(_c: Variant = null) -> void: _speak(who)))
+	return out
+
+
+## a word with a resident: they turn, they bow, and they say what one says
+func _speak(who: Dictionary) -> void:
+	who["greet"] = float(sim.get("clock_min")) + 5.0 * KGamePace.game_min_per_s()
+	var d: Array = sim.call("describe", who)
+	toast(str(d[0]), str(d[1]), 6.0)
+
+
+func _tick_prompt() -> void:
+	if hud == null:
+		return
+	hud.set("suppressed", not _batch_jobs.is_empty() or _shot_path != "")
+	var fwd := -cam.global_transform.basis.z
+	ctx_now = KInteract.ctx(cam.global_position - Vector3(0, 1.62, 0), fwd, {}, {"hud": hud, "host": self})
+	var b := picker.pick(ctx_now) if walk_mode else {}
+	if b.is_empty():
+		hud.call("set_prompt", "")
+	else:
+		hud.call("set_prompt", str(b["prompt"]), str(b["sub"]), KInput.glyph("k_interact"))
+
+
+func _unhandled_input(ev: InputEvent) -> void:
+	super._unhandled_input(ev)
+	if ev is InputEventKey and (ev as InputEventKey).pressed and not (ev as InputEventKey).echo and walk_mode:
+		if (ev as InputEventKey).keycode == KEY_E:
+			picker.interact(ctx_now)
+
+
+func _setup_view() -> void:
+	var cl := CanvasLayer.new()
+	cl.layer = 15
+	add_child(cl)
+	_view_rect = ColorRect.new()
+	_view_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_view_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_view = ShaderMaterial.new()
+	_view.shader = load("res://sanctum/shaders/sn_view.gdshader")
+	_view_rect.material = _view
+	_view_rect.visible = false
+	cl.add_child(_view_rect)
+
+
+func _setup_title() -> void:
+	var cl := CanvasLayer.new()
+	cl.layer = 17
+	add_child(cl)
+	var vb := VBoxContainer.new()
+	vb.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	vb.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	vb.position.y -= 190.0
+	vb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cl.add_child(vb)
+	_title = Label.new()
+	_subt = Label.new()
+	for l: Label in [_title, _subt]:
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		l.add_theme_color_override("font_color", Color(0.96, 0.92, 0.84))
+		l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.8))
+		l.add_theme_constant_override("shadow_offset_y", 2)
+		l.modulate.a = 0.0
+		vb.add_child(l)
+	_title.add_theme_font_size_override("font_size", 30)
+	_subt.add_theme_font_size_override("font_size", 16)
+
+
+func _show_title(a: String, b: String) -> void:
+	if _title == null:
+		return
+	_title.text = a.to_upper()
+	_subt.text = b
+	_title_t = 6.0
+
+
+func _tick_title(dt: float) -> void:
+	if _title == null or _title_t <= 0.0:
+		return
+	_title_t -= dt
+	var a := clampf(minf(6.0 - _title_t, _title_t) / 1.2, 0.0, 1.0)
+	_title.modulate.a = a
+	_subt.modulate.a = a * 0.8

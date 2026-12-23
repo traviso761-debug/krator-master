@@ -1,0 +1,307 @@
+extends RefCounted
+## ONE RESIDENT'S FIGURE (2026-12-23): a pleated robe, a mantle on the shoulders, sleeves that hang and hide the hands, a deep hood and
+## a face that shows nothing: porcelain with its eyes shut, or a veil. Built as three poses (stood, sat, knelt) with the same vertices
+## in the same order, so sn_folk.gd can lay one over another as shapes the shader goes between (shaders/sn_robe.gdshader). Facing +z,
+## feet at the origin, 1.80 m to the top of the hood. `ao` is what the folds, the mantle and the sleeves keep from the light, a value a
+## vertex, beside the kit's own arrays.
+
+const Kit := preload("res://sanctum/sn_kit.gd")
+const Parts := preload("res://sanctum/sn_parts.gd")
+
+const FOLK := {      # kind: robe, stole, trim, face ("mask": porcelain, "veil": cloth over it), what else is worn
+	"clerk": ["robe.a", "robe.k", "brass", "mask", ["satchel"]], "proxy": ["robe.g", "robe.k", "gilt", "mask", ["tablet"]], "censor": ["robe.k", "robe.g", "gilt", "mask", ["crown"]],
+	"steward": ["robe.w", "robe.g", "gilt", "mask", ["fillet"]], "asker": ["robe.s", "robe.a", "", "veil", []], "asker2": ["robe.a", "robe.s", "", "veil", []], "quiet": ["robe.w", "robe.w", "brass", "veil", ["fillet"]]}
+
+# height, half width, half depth, how far forward, how deep the pleats: the skirt of each pose, then the trunk they share (it sinks)
+const SKIRT := {
+	"stand": [[0.012, 0.315, 0.285, -0.025, 0.052], [0.06, 0.306, 0.276, -0.022, 0.052], [0.16, 0.290, 0.258, -0.016, 0.050], [0.30, 0.268, 0.234, -0.010, 0.047], [0.46, 0.246, 0.212, -0.004, 0.042],
+		[0.62, 0.226, 0.190, 0.0, 0.036], [0.78, 0.206, 0.170, 0.0, 0.028], [0.90, 0.190, 0.152, 0.0, 0.019]],
+	"sit": [[0.012, 0.285, 0.300, 0.215, 0.045], [0.08, 0.276, 0.300, 0.210, 0.045], [0.20, 0.262, 0.300, 0.200, 0.040], [0.32, 0.250, 0.302, 0.185, 0.030], [0.41, 0.240, 0.300, 0.165, 0.016],
+		[0.465, 0.228, 0.272, 0.135, 0.008], [0.505, 0.208, 0.215, 0.075, 0.008], [0.535, 0.186, 0.160, 0.020, 0.008]],
+	"kneel": [[0.012, 0.290, 0.385, -0.105, 0.050], [0.03, 0.286, 0.380, -0.100, 0.050], [0.06, 0.278, 0.366, -0.095, 0.045], [0.10, 0.266, 0.342, -0.085, 0.038], [0.135, 0.252, 0.305, -0.065, 0.030],
+		[0.165, 0.236, 0.262, -0.045, 0.020], [0.19, 0.214, 0.210, -0.022, 0.012], [0.215, 0.192, 0.165, -0.005, 0.008]]}
+const TRUNK := [[1.00, 0.172, 0.136, 0.0, 0.008], [1.06, 0.178, 0.142, 0.002, 0.010], [1.14, 0.190, 0.148, 0.004, 0.009], [1.24, 0.204, 0.148, 0.002, 0.007], [1.33, 0.214, 0.138, -0.002, 0.004],
+	[1.40, 0.206, 0.116, -0.008, 0.002], [1.45, 0.166, 0.096, -0.010, 0.001], [1.50, 0.108, 0.084, -0.006, 0.0]]
+const MANTLE := [[1.285, 0.244, 0.160, 0.0], [1.238, 0.272, 0.188, 0.0], [1.248, 0.281, 0.196, 0.0], [1.31, 0.271, 0.184, -0.002], [1.38, 0.240, 0.154, -0.006], [1.43, 0.196, 0.126, -0.008], [1.47, 0.156, 0.110, -0.006],
+	[1.505, 0.128, 0.104, -0.002], [1.545, 0.112, 0.102, 0.002]]
+const DROP := {"stand": 0.0, "sit": 0.43, "kneel": 0.76}
+const HANDS := {"stand": Vector3(0.0, 1.050, 0.222), "sit": Vector3(0.0, 1.005, 0.285), "kneel": Vector3(0.0, 1.150, 0.240)}
+const LAP := {"stand": [[0.82, 0.076, 0.206], [0.56, 0.084, 0.252]], "sit": [[0.962, 0.076, 0.250], [0.890, 0.084, 0.455]], "kneel": [[0.968, 0.076, 0.226], [0.862, 0.084, 0.306]]}
+const TILT := {"stand": 0.05, "sit": 0.24, "kneel": 0.55}
+
+var k: Kit = Kit.new()
+var ao := {}                 # key -> PackedFloat32Array
+
+
+static func build(kind: String, pose: String, v: int, lod: int) -> RefCounted:
+	var s: RefCounted = (load("res://sanctum/sn_person.gd") as Script).new()
+	s.call("_build", kind, pose, v, lod)
+	return s
+
+
+## everything drawn in `key` since the last call is this much in the light
+func _lit(key: String, a: float) -> void:
+	var q: PackedFloat32Array = ao.get(key, PackedFloat32Array())
+	var n: int = k.buf(key).v.size()
+	while q.size() < n:
+		q.append(a)
+	ao[key] = q
+
+
+## rows of points and, point for point, their light
+func _sheet(key: String, rows: Array, lit: PackedFloat32Array, closed: bool, sg: float) -> void:
+	_lit(key, 1.0)
+	k.sheet(key, rows, closed, sg)
+	var q: PackedFloat32Array = ao[key]
+	q.append_array(lit)
+	ao[key] = q
+
+
+func _build(kind: String, pose: String, v: int, lod: int) -> void:
+	var f: Array = FOLK[kind]
+	var hi := lod > 0
+	var trim := "robe." + str(f[2]) if f[2] != "" else ""
+	var g := RandomNumberGenerator.new()
+	g.seed = 71 + v * 37 + hash(kind) % 1000
+	var ph := g.randf() * TAU
+	var p2 := g.randf() * TAU
+	var drop: float = DROP[pose]
+	# the robe
+	var n := 78 if hi else 20
+	var pl := 13.0 if hi else 5.0
+	var rows: Array = []
+	var lit := PackedFloat32Array()
+	var up: Array = (SKIRT[pose] as Array) + (TRUNK as Array).map(func(r: Array) -> Array: return [float(r[0]) - drop, r[1], r[2], r[3], r[4]])
+	for j in up.size():
+		var r: Array = up[j]
+		var row := PackedVector3Array()
+		for i in n + 1:
+			var a := TAU * (i % n) / n
+			var s := pow(0.5 + 0.5 * cos(pl * a + ph + 0.35 * sin(3.0 * a + p2)), 0.8)
+			var amp := float(r[4]) * (0.80 + 0.35 * sin(5.0 * a + p2 * 1.7)) * (1.0 if hi else 0.6)
+			var fold := (s - 0.5) * amp
+			row.append(Vector3(cos(a) * (float(r[1]) + fold), r[0], float(r[3]) + sin(a) * (float(r[2]) + fold)))
+			var L := 1.0 - 0.70 * (1.0 - s) * minf(1.0, amp / 0.032)
+			var y0 := float((TRUNK[j - 8] as Array)[0]) if j >= 8 else 0.0
+			if j >= 8 and y0 < 1.27:
+				L *= 1.0 - 0.45 * smoothstep(0.1, 0.8, sin(a))                 # (behind the sleeves)
+			elif j >= 8:
+				L *= 0.45                                                       # (under the mantle)
+			lit.append(L * (0.80 if j == 0 else 1.0))
+		rows.append(row)
+	_sheet(f[0], rows, lit, true, -1.0)
+	k.push(Transform3D(Basis.IDENTITY, Vector3(0, -drop, 0)))
+	_sleeves(f, trim, HANDS[pose], hi)
+	_stole(f, trim, LAP[pose], hi)
+	if trim != "":
+		k.push(Transform3D(Basis.IDENTITY.scaled(Vector3(1.0, 1.0, 0.80)), Vector3(0, 1.0, 0)))
+		k.lathe(trim, PackedVector2Array([Vector2(0.171, -0.014), Vector2(0.183, -0.010), Vector2(0.183, 0.014), Vector2(0.171, 0.018)]), 24 if hi else 10)
+		k.pop()
+	_mantle(f, trim, hi)
+	_worn(f, trim, hi)
+	k.push(Transform3D(Basis(Vector3.RIGHT, TILT[pose]), Vector3(0, 1.53, 0.0)))
+	_hood(f, trim, hi)
+	k.pop()
+	k.pop()
+	for key: String in k.bufs:
+		_lit(key, 1.0)
+
+
+## the arms, bent before the breast, each hand in the other's sleeve: the left cuff goes over the right, and hangs
+func _sleeves(f: Array, trim: String, hands: Vector3, hi: bool) -> void:
+	for s: float in [-1.0, 1.0]:
+		var over := s > 0.0
+		var end := hands + (Vector3(-0.050, 0.004, 0.012) if over else Vector3(0.030, -0.004, -0.022))
+		var arm := Kit.bend(PackedVector3Array([Vector3(s * 0.160, 1.330, -0.010), Vector3(s * 0.264, 1.095, 0.030), end]), 0.09, 3 if hi else 1)
+		var m := arm.size()
+		var seg := 14 if hi else 6
+		var rows: Array = []
+		var lit := PackedFloat32Array()
+		var last := []
+		for j in m + 2:
+			var q := mini(j, m - 1)
+			var t := float(q) / (m - 1)
+			var T := ((arm[mini(q + 1, m - 1)] - arm[maxi(q - 1, 0)]) as Vector3).normalized()
+			var sd := T.cross(Vector3.UP).normalized()
+			var u := sd.cross(T).normalized()
+			var r := lerpf(0.054, 0.074, smoothstep(0.0, 0.6, t)) * (1.0 if over or t < 0.6 else 0.90)
+			var hang := (0.150 if over else 0.118) * smoothstep(0.52, 1.0, t)
+			var c := arm[q]
+			var shut := 1.0
+			if j == m:          # turned in at the cuff, and away into the dark
+				shut = 0.84
+				c -= T * 0.012
+			elif j == m + 1:
+				shut = 0.02
+				c -= T * 0.080 + u * hang * 0.35
+			var row := PackedVector3Array()
+			for i in seg + 1:
+				var a := TAU * (i % seg) / seg
+				var y := sin(a) * r if sin(a) > 0.0 else sin(a) * (r + hang)
+				row.append(c + (sd * cos(a) * r * (1.0 - 0.30 * smoothstep(0.0, 1.0, -sin(a)) * smoothstep(0.5, 1.0, t)) + u * y) * shut)
+				lit.append((1.0 - 0.50 * smoothstep(0.0, -1.0, sin(a))) * (1.0 if j < m else (0.45 if j == m else 0.05)))
+			rows.append(row)
+			if j < m:
+				last = [row, T]
+		_sheet(f[0], rows, lit, true, -1.0)
+		if trim != "" and hi:      # an edge of it in metal thread
+			var a0: PackedVector3Array = last[0]
+			var T0: Vector3 = last[1]
+			var o := PackedVector3Array()
+			var o2 := PackedVector3Array()
+			var mid := Vector3.ZERO
+			for i in seg:
+				mid += a0[i] / seg
+			for i in seg + 1:
+				o.append(mid + (a0[i] - mid) * 1.035 - T0 * 0.016)
+				o2.append(mid + (a0[i] - mid) * 1.035 + T0 * 0.002)
+			k.sheet(trim, [o, o2], true, -1.0)
+
+
+## two bands down the front, over the lap of one who sits
+func _stole(f: Array, trim: String, lap: Array, hi: bool) -> void:
+	for s: float in [-1.0, 1.0]:
+		var pts: Array = []
+		for q: Array in [[1.462, 0.070, 0.112], [1.42, 0.074, 0.138], [1.37, 0.080, 0.164], [1.31, 0.083, 0.190], [1.245, 0.082, 0.205], [1.18, 0.078, 0.180], [1.09, 0.073, 0.166], [1.0, 0.070, 0.160]] + lap:
+			pts.append(PackedVector3Array([Vector3(s * (float(q[1]) + 0.038), q[0], float(q[2]) - 0.012), Vector3(s * float(q[1]), q[0], q[2]), Vector3(s * (float(q[1]) - 0.038), q[0], float(q[2]) + 0.004)]))
+		var lit := PackedFloat32Array()
+		for j in pts.size():
+			for i in 3:
+				lit.append([0.7, 1.0, 1.0, 1.0, 1.0, 0.75, 0.5, 0.55, 0.9, 1.0][j])
+		_sheet(f[1], pts, lit, false, s)
+		if trim != "" and hi:
+			var ly := float(lap[1][0])
+			var lz := float(lap[1][2])
+			k.bx(trim, minf(s * 0.044, s * 0.124), ly - 0.020, lz - 0.010, maxf(s * 0.044, s * 0.124), ly + 0.004, lz + 0.016, 0.0)
+
+
+func _mantle(f: Array, trim: String, hi: bool) -> void:
+	var n := 40 if hi else 12
+	var ring := func(r: Array, grow: float, dy: float) -> PackedVector3Array:
+		var row := PackedVector3Array()
+		for i in n + 1:
+			var a := TAU * (i % n) / n
+			var s := 0.006 * cos(9.0 * a + 0.6) * smoothstep(1.45, 1.27, float(r[0]))
+			row.append(Vector3(cos(a) * (float(r[1]) + s + grow), float(r[0]) + dy - 0.012 * absf(sin(a)) * smoothstep(1.40, 1.26, float(r[0])), float(r[3]) + sin(a) * (float(r[2]) + s + grow)))
+		return row
+	var rows: Array = []
+	var lit := PackedFloat32Array()
+	for j in MANTLE.size():
+		rows.append(ring.call(MANTLE[j], 0.0, 0.0))
+		for i in n + 1:
+			lit.append([0.25, 0.7, 0.95, 1.0, 1.0, 0.95, 0.80, 0.60, 0.45][j])
+	_sheet(f[0], rows, lit, true, -1.0)
+	if trim != "" and hi:
+		k.sheet(trim, [ring.call(MANTLE[2], 0.0025, -0.006), ring.call(MANTLE[2], 0.0028, 0.012)], true, -1.0)
+
+
+## what tells one office from another at ten metres
+func _worn(f: Array, trim: String, hi: bool) -> void:
+	for w: String in f[4]:
+		match w:
+			"tablet":        # the number of the one a proxy speaks for, in porcelain on the breast
+				k.push(Transform3D(Basis(Vector3.RIGHT, -0.10), Vector3(0, 1.205, 0.212)))
+				k.bx(trim, -0.062, -0.082, -0.008, 0.062, 0.082, 0.006, 0.004 if hi else 0.0)
+				k.bx("robe.mask", -0.052, -0.072, 0.0, 0.052, 0.072, 0.012, 0.003 if hi else 0.0, "n")
+				if hi:
+					for j in 5:
+						k.bx("robe.k", -0.034, 0.044 - 0.024 * j, 0.011, [0.030, 0.034, 0.012, 0.034, 0.022][j], 0.052 - 0.024 * j, 0.0135, 0.0, "n")
+				k.pop()
+			"satchel":       # a flat case at the hip, its strap over the other shoulder
+				k.push(Transform3D(Basis(Vector3.UP, -1.15), Vector3(-0.232, 0.93, 0.075)))
+				k.bx("robe.k", -0.13, -0.10, -0.022, 0.13, 0.08, 0.030, 0.008 if hi else 0.0)
+				k.bx(trim, -0.018, -0.035, 0.028, 0.018, 0.0, 0.036, 0.0)
+				k.pop()
+				if hi:
+					var a := PackedVector3Array()
+					var b := PackedVector3Array()
+					for q: Array in [[-0.236, 1.00, 0.090], [-0.150, 1.10, 0.162], [-0.045, 1.21, 0.218], [0.060, 1.32, 0.205], [0.125, 1.405, 0.140], [0.140, 1.44, 0.098]]:
+						a.append(Vector3(q[0], float(q[1]) + 0.022, q[2]))
+						b.append(Vector3(float(q[0]) + 0.012, float(q[1]) - 0.018, float(q[2]) + 0.004))
+					k.sheet("robe.k", [a, b], false, -1.0)
+
+
+func _hood(f: Array, trim: String, hi: bool) -> void:
+	var hn := 12 if hi else 6
+	var hm := 23 if hi else 10
+	var rows: Array = []
+	var lit := PackedFloat32Array()
+	for j in hn:
+		var t := float(j) / (hn - 1)
+		var y := -0.030 + 0.312 * (1.0 - pow(1.0 - t, 1.6))
+		var rr := (lerpf(0.112, 0.124, sin(minf(t * 1.3, 1.0) * PI * 0.5)) + 0.030 * exp(-t * 14.0)) * pow(maxf(0.0, 1.0 - pow(t, 2.5)), 0.52)
+		var gap := lerpf(27.0, 40.0, smoothstep(0.0, 0.25, t)) * (1.0 - smoothstep(0.50, 0.90, t)) + 1.0
+		var row := PackedVector3Array()
+		for i in hm:          # from one cheek round the back to the other
+			var e := float(i) / (hm - 1)
+			var a := deg_to_rad(-90.0 + gap + (360.0 - 2.0 * gap) * e)
+			var back := pow(maxf(0.0, sin(a)), 2.0)
+			var edge := smoothstep(0.16, 0.0, minf(e, 1.0 - e))
+			var fold := 0.0045 * sin(e * 41.0) * (1.0 - t)
+			row.append(Vector3(cos(a) * (rr * 0.90 + fold), y + 0.010 * edge * t, -sin(a) * (rr * 1.10 + fold) - 0.008 + 0.024 * edge * (1.0 - 0.4 * t) - back * 0.034 * exp(-pow((t - 0.66) / 0.24, 2.0))))
+			lit.append((0.55 + 0.45 * smoothstep(0.0, 0.22, t)) * (1.0 - 0.25 * edge))
+		rows.append(row)
+	_sheet(f[0], rows, lit, false, 1.0)
+	if hi:
+		var rim := PackedVector3Array()
+		for j in hn - 1:
+			rim.append((rows[j] as PackedVector3Array)[0])
+		for j in hn - 1:
+			rim.append((rows[hn - 2 - j] as PackedVector3Array)[hm - 1])
+		k.tube(f[0], rim, 0.0115, 7)
+		_lit(f[0], 0.9)
+	for w: String in f[4]:
+		if w == "fillet" or w == "crown":
+			for q: Array in ([[0.186, 0.012]] if w == "fillet" else [[0.172, 0.016], [0.206, 0.010]]):
+				var o: Array = []
+				for dy: float in [0.0, q[1]]:
+					var row := PackedVector3Array()
+					for i in (28 if hi else 10) + 1:
+						var a := TAU * i / (28.0 if hi else 10.0)
+						row.append(Vector3(cos(a) * 0.1155, float(q[0]) + dy, -sin(a) * 0.1400 + 0.004))
+					o.append(row)
+				k.sheet(trim, o, true, 1.0)
+			if w == "crown":      # three steps at the brow
+				for q: Array in [[0.036, 0.168, 0.226], [0.024, 0.226, 0.250], [0.012, 0.250, 0.272]]:
+					k.bx(trim, -float(q[0]), q[1], 0.134, q[0], q[2], 0.148, 0.002 if hi else 0.0)
+	k.push(Transform3D(Basis.IDENTITY, Vector3(0, 0.122, 0.030)))
+	if f[3] == "mask":
+		var hw := 0.078
+		Parts.face(k, "robe.mask", hw, 0.070, 18 if hi else 5, 26 if hi else 7)
+		_lit("robe.mask", 1.0)
+		if hi:                    # the eyes, shut, and the line of the mouth
+			for s: float in [-1.0, 1.0]:
+				_line(hw, func(t: float) -> Vector2: return Vector2(s * lerpf(0.13, 0.60, t), 0.155 - 0.035 * (1.0 - pow((lerpf(0.13, 0.60, t) - 0.36) / 0.25, 2.0))), 0.028)
+				_line(hw, func(t: float) -> Vector2: return Vector2(s * lerpf(0.10, 0.62, t), 0.47 - 0.16 * pow(lerpf(0.10, 0.62, t), 2.0)), 0.016)
+			_line(hw, func(t: float) -> Vector2: return Vector2(lerpf(-0.22, 0.22, t), -0.562 + 0.02 * absf(lerpf(-0.22, 0.22, t))), 0.016)
+	else:                         # a cloth over it, to the breast: there is somebody there
+		var hw := 0.080
+		var veil: Array = []
+		var vl := PackedFloat32Array()
+		var ny := 15 if hi else 5
+		var nx := 12 if hi else 5
+		for j in ny + 1:
+			var y := lerpf(-2.05, 1.10, float(j) / ny)
+			var row := PackedVector3Array()
+			for i in nx + 1:
+				var x := lerpf(-1.0, 1.0, float(i) / nx)
+				var fz := maxf(Parts.face_z(x * 0.80, maxf(y, -0.95)), 0.0)
+				var hang := smoothstep(-0.7, -1.6, y)
+				row.append(Vector3(x * hw * (1.0 + 0.12 * hang), y * hw, 0.010 + 0.052 * fz + 0.020 * (1.0 - x * x) + 0.012 * hang + 0.007 * hang * sin(x * 9.0 + 0.7)))
+				vl.append(0.80 + 0.20 * smoothstep(0.0, 0.5, fz) - 0.20 * hang * maxf(0.0, -sin(x * 9.0 + 0.7)))
+			veil.append(row)
+		_sheet(f[1], veil, vl, false, 1.0)
+	k.pop()
+
+
+## a dark line drawn on the mask, along fn(0..1) in the face's own units
+func _line(hw: float, fn: Callable, w: float) -> void:
+	var a := PackedVector3Array()
+	var b := PackedVector3Array()
+	for i in 8:
+		var t := i / 7.0
+		var q: Vector2 = fn.call(t)
+		var h := w * sin(clampf(t, 0.06, 0.94) * PI) * 0.5
+		a.append(Vector3(q.x * hw, (q.y - h) * hw, Parts.face_z(q.x, q.y - h) * 0.070 + 0.0018))
+		b.append(Vector3(q.x * hw, (q.y + h) * hw, Parts.face_z(q.x, q.y + h) * 0.070 + 0.0018))
+	k.sheet("robe.k", [a, b], false, 1.0)

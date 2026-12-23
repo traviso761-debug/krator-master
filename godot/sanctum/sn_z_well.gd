@@ -1,0 +1,847 @@
+extends RefCounted
+## THE WELL and THE FORUM in it: one of the building's six shafts of light, two hundred and seventy metres from the farms to the
+## sky, and the public square that hangs across it at a hundred and thirty-five, a ring with a hole in it. One reads the State up
+## its walls: machines, the white Refuge, the crowd, gunmetal, bronze, silver, gold, the dead, the sealed.
+##   THE SUNFALL: the roof's mirrors throw the sun straight down; six hoops of alabaster leaves catch it on the way.
+##   the way up is a cage on a wire at one corner: it stops at the seven floors a visitor may see.
+## Local axes: the well's middle is the origin, y is the world's; +z lies toward the building's axis (the Roll), -z toward the valley.
+
+const Kit := preload("res://sanctum/sn_kit.gd")
+const Parts := preload("res://sanctum/sn_parts.gd")
+const Plan := preload("res://sanctum/sn_plan.gd")
+
+const FY := 135.0
+const AP := 24.2487           # the well's face
+const BK := 27.2487           # the galleries' back wall
+const AR := 35.0429           # the arcade's back wall
+const EYE := 15.0             # the hole's corner radius
+const PLT := 7.0              # the platform's
+const TOP := 345.0
+const CORES := [0, 2, 5]      # the faces with a core of cars behind them (sn_sim_plan.gd)
+const FACES := [30.0, 90.0, 150.0, 210.0, 270.0, 330.0]    # 1: the Roll; 3: the N prow's way; 4: the valley; 5: the Refuge
+const LIFT_A := -2.0943951    # the cage's corner: between the faces 3 and 4
+const LIFT_R := 25.9
+const STOPS := [[75.0, "the Hanging Farms", -1], [105.0, "the Refuge", 1], [135.0, "the Forum", -1], [255.0, "the Gold Houses", 1], [285.0, "the Ancestors' Gallery", 1], [315.0, "the Long Quiet", 1], [345.0, "the Lantern", -1]]
+const KEYS := ["cream", "ash", "ashd", "sand", "dark", "blk", "bas", "brz", "brzb", "brass", "gilt", "iron", "verd", "scale", "anc", "ancd", "cer", "cel", "neph", "dam", "velv", "musl", "wood", "carve", "alab", "obs", "cal",
+	"f.pale", "f.ring", "f.check", "f.flag", "f.black", "f.cer", "f.loz", "g.warm", "g.white", "g.cyan", "g.dim", "g.neph", "g.day", "soil", "moss", "bark", "parch", "rug",
+	"l.ginkgo", "l.willow", "l.fern", "l.frond", "l.palm", "l.greens", "l.tea", "l.grain", "l.vine0", "l.vine1", "l.vine4", "l.lotus"]
+
+
+static func materials(mats: Object) -> void:
+	var ward := func(key: String, lib: String, tint: String, o: Dictionary) -> void:
+		var m := ShaderMaterial.new()
+		m.shader = load("res://sanctum/shaders/sn_ward.gdshader")
+		m.set_shader_parameter("alb", mats.call("tex", lib, "albedo"))
+		m.set_shader_parameter("rgh", mats.call("tex", lib, "roughness"))
+		m.set_shader_parameter("tint", mats.call("lin", tint))
+		for q: String in o:
+			m.set_shader_parameter(q, o[q])
+		mats.call("add", key, {"mat": m, "gi": Color(0.55, 0.52, 0.46), "emit": o.get("glow", Color(1.0, 0.74, 0.44)) if o.get("glow") is Color else Color(1.0, 0.74, 0.44), "e": 0.25 * float(o.get("lit", 0.1))})
+	ward.call("w.house", "stone.marble.ashlar", "efe6d4", {"lit": 0.085, "kind": 0, "energy": 1.6})
+	ward.call("w.gold", "stone.marble.ashlar", "f4ead6", {"lit": 0.05, "kind": 0, "energy": 1.6, "trim": Vector3(0.50, 0.33, 0.10)})
+	ward.call("w.public", "stone.marble.ashlar", "efe6d4", {"lit": 0.72, "kind": 1, "energy": 1.5})
+	ward.call("w.white", "cyber.ceramic.surgical", "ffffff", {"lit": 0.42, "kind": 2, "energy": 1.7, "glow": Vector3(0.82, 0.95, 1.0), "trim": Vector3(0.30, 0.32, 0.33), "tile": 2.0})
+	ward.call("w.shut", "stone.ashlar.tuff", "8a857c", {"lit": 0.0, "kind": 3, "trim": Vector3(0.10, 0.12, 0.09)})
+	var sl := ShaderMaterial.new()
+	sl.shader = load("res://sanctum/shaders/sn_sunleaf.gdshader")
+	sl.set_shader_parameter("alb", mats.call("tex", "stone.alabaster", "albedo"))
+	mats.call("add", "leaf.sun", {"mat": sl, "gi": Color(0.7, 0.66, 0.58), "emit": Color(1.0, 0.92, 0.78), "e": 1.0})
+	var w := (((mats.call("spec", "water") as Dictionary)["mat"]) as ShaderMaterial).duplicate() as ShaderMaterial
+	w.set_shader_parameter("deep", Vector3(0.012, 0.055, 0.046))
+	w.set_shader_parameter("ripple", 0.06)
+	w.set_shader_parameter("scale", 1.6)
+	mats.call("add", "lens", {"mat": w, "gi": Color(0.05, 0.16, 0.13), "cast": false})
+	mats.call("add", "day.big", {"s": "sn_onyx", "lib": "stone.alabaster", "size": Vector2(7.6, 8.4), "slab": Vector2(1.26, 1.4), "tile": 2.6, "lamp": Vector4(0, 6.0, 9.0, 0.7), "glow": Vector3(0.95, 0.96, 0.92),
+		"energy": 2.1, "dark": 0.5, "thick": 0.7, "lit": 1.0, "emit": Color(0.95, 0.96, 0.92), "e": 0.9})
+	const KS := preload("res://krator/kscript_plaques.gd")
+	var says := [["office:letter", "bird" if false else "paper"], ["house:cup", "water"], ["house:book", "brush"], ["house:medicine", "heart"], ["house:clock", "sun"], ["house:bowl", "eat"]]
+	for j in says.size():
+		mats.call("add", "sign%d" % j, {"mat": KS.eternian_plaque_mat(says[j], "h", "heir" if j % 2 == 0 else "stone"), "gi": Color(0.2, 0.18, 0.12)})
+
+
+static func build(z: Node3D) -> void:
+	var k: Kit = z.get("k")
+	var sp: Dictionary = (z.get("spec") as Dictionary).duplicate()
+	sp.merge({"sky": true, "sun": false, "ambe": 0.22, "skyc": 0.6, "haze": 0.0, "foglen": 160.0}, true)
+	z.set("spec", sp)
+	z.set_meta("start", [Vector3(0, FY + 0.1, 21.0), 0.0])
+	_walls(k)
+	_arcade(k, z)
+	_deck(k, z)
+	_farm(k)
+	_walkways(k)
+	_sunfall(k)
+	z.call("portieres", k, {"ward": ["port", "brz", 0.12, Vector2.ZERO, "cream", 0.02], "leaf": ["port", "brz", 0.12, Vector2.ZERO, "cream", 0.02],
+		"core.g": ["port.k", "brass", 0.16, Vector2(3.44, 4.05), "cream", 0.02], "core.f": ["port.k", "brz", 0.10, Vector2(2.9, 4.4), "ashd", 0.32], "core": ["port.k", "brass", 0.20, Vector2(5.56, 6.9), "cream", 0.02]})
+	z.call("stores")
+	_lift(z)
+	_light(z)
+
+
+# ------------------------------------------------------------------ the walls: one part a storey, by module
+## one storey of gallery, twenty-eight metres long, its face at z = 0, the well at +z: x0..x1 what of it
+static func _st(k: Kit, nm: String, stone: String, trim: String, ward: String, x0 := -14.0, x1 := 14.0, o := {}) -> void:
+	if k.has_part(nm):
+		return
+	var p := k.part(nm, 0.0)
+	var a := x0 if x0 > -13.9 else -15.73
+	var b := x1 if x1 < 13.9 else 15.73
+	p.quad(ward, Vector3(a, 0, -3.0), Vector3(b, 0, -3.0), Vector3(b, 4.6, -3.0), Vector3(a, 4.6, -3.0), Vector3.BACK)
+	p.quad("ash", Vector3(x0, 0, 0), Vector3(x1, 0, 0), Vector3(b, 0, -3.0), Vector3(a, 0, -3.0), Vector3.UP)
+	p.quad("ashd", Vector3(x0, 4.55, 0), Vector3(x1, 4.55, 0), Vector3(b, 4.55, -3.0), Vector3(a, 4.55, -3.0), Vector3.DOWN)
+	p.bx(stone, x0, -0.45, -0.25, x1, 0.0, 0.24, 0.0, "nwe")
+	p.bx(trim, x0, 0.0, 0.03, x1, 0.94, 0.12, 0.0, "bwe")
+	p.bx(trim, x0, 0.94, -0.04, x1, 1.05, 0.19, 0.0, "we")
+	p.bx(stone, x0, 4.12, -0.45, x1, 4.55, 0.10, 0.0, "twe")
+	var n := int(roundf((x1 - x0) / 4.0))
+	for j in n + 1:
+		var x := x0 + (x1 - x0) * j / n
+		if absf(x) > 13.9:
+			continue
+		p.bx(stone, x - 0.20, 0.0, -0.45, x + 0.20, 4.12, 0.02, 0.0, "tb")
+		p.bx(stone, x - 0.36, 3.55, -0.45, x + 0.36, 3.85, 0.05, 0.0, "")
+		p.bx(stone, x - 0.56, 3.85, -0.45, x + 0.56, 4.12, 0.08, 0.0, "t")
+		if o.get("lamps", false):
+			p.bx("g.warm", x + 1.92, 2.9, -1.6, x + 2.08, 3.2, -1.44, 0.0, "")
+			p.bx("brz", x + 1.98, 3.2, -1.54, x + 2.02, 4.55, -1.50, 0.0, "tb")
+	if x1 < 13.9 or x0 > -13.9:      # an end that stands open
+		var e := x1 if x1 < 13.9 else x0
+		p.bx(stone, e - 0.6, -0.45, -3.0, e + 0.6, 5.0, 0.3, 0.0, "tb")
+	if o.get("awn", false):
+		for j in n:
+			var xa := x0 + (x1 - x0) * j / n + 0.35
+			var xb := x0 + (x1 - x0) * (j + 1) / n - 0.35
+			p.quad("dam", Vector3(xa, 3.9, 0.05), Vector3(xb, 3.9, 0.05), Vector3(xb, 3.0, 1.15), Vector3(xa, 3.0, 1.15), Vector3(0, 0.77, 0.63))
+			p.quad("dam", Vector3(xa, 3.89, 0.05), Vector3(xb, 3.89, 0.05), Vector3(xb, 2.99, 1.15), Vector3(xa, 2.99, 1.15), Vector3(0, -0.77, -0.63))
+			p.quad("dam", Vector3(xa, 2.99, 1.15), Vector3(xb, 2.99, 1.15), Vector3(xb, 2.74, 1.15), Vector3(xa, 2.74, 1.15), Vector3.BACK)
+
+
+static func _walls(k: Kit) -> void:
+	_st(k, "st_pub", "cream", "brz", "w.public", -14, 14, {"lamps": true, "awn": true})
+	for q: Array in [["st_gun", "cream", "iron", "w.house"], ["st_brz", "cream", "brz", "w.house"], ["st_sil", "cream", "ancd", "w.house"], ["st_gld", "cream", "gilt", "w.gold"], ["st_wht", "cer", "anc", "w.white"]]:
+		_st(k, q[0], q[1], q[2], q[3])
+	_st(k, "st_gldL", "cream", "gilt", "w.gold", -14.0, -7.0)
+	_st(k, "st_gldR", "cream", "gilt", "w.gold", 7.0, 14.0)
+	# the dead: blind, a niche every four metres, something veiled in each
+	var d := k.part("st_ded", 0.0)
+	var ops: Array = []
+	for j in 7:
+		ops.append({"s": 2.0 + 4.0 * j, "w": 1.9, "y": 0.6, "h": 3.7, "head": "step", "n": 3, "rise": 0.9, "shut": true, "fill": "dark", "metres": true, "fill_d": 0.95})
+	d.wall("ashd", Vector2(-14, 0), Vector2(14, 0), 1.0, 0.0, 5.0, ops, {"at": Vector2(0, 9), "orders": 1, "od": 0.14, "os": 0.2, "solid": false})
+	d.bx("ash", -14, 4.6, 0.0, 14, 5.0, 0.26, 0.0, "nwe")
+	for j in 7:
+		d.push(Transform3D(Basis.IDENTITY, Vector3(-12.0 + 4.0 * j, 0.6, -0.5)))
+		d.lathe("musl" if j % 3 != 1 else "brzb", PackedVector2Array([Vector2(0.46, 0.0), Vector2(0.44, 0.5), Vector2(0.38, 1.1), Vector2(0.44, 1.5), Vector2(0.22, 1.95), Vector2(0.24, 2.25), Vector2(0.14, 2.55), Vector2(0.0, 2.62)]), 10)
+		d.pop()
+	# the sealed: tall doors with a bar across, no light
+	var s := k.part("st_shut", 0.0)
+	s.quad("w.shut", Vector3(-14, 0, -0.5), Vector3(14, 0, -0.5), Vector3(14, 5, -0.5), Vector3(-14, 5, -0.5), Vector3.BACK)
+	for j in 8:
+		var x := -14.0 + 4.0 * j
+		s.bx("dark", maxf(x - 0.62, -14.0), 0.0, -0.5, minf(x + 0.62, 14.0), 5.0, 0.0, 0.0, "ntb")
+	s.bx("dark", -14, 4.35, -0.5, 14, 5.0, 0.12, 0.0, "nwe")
+	s.bx("dark", -14, 0.0, -0.5, 14, 0.3, 0.08, 0.0, "nwe")
+	for j in 7:
+		s.bx("verd", -12.0 + 4.0 * j - 1.2, 1.9, -0.5, -12.0 + 4.0 * j + 1.2, 2.12, -0.32, 0.0, "n")
+	# the works: an iron frame, tanks behind it, green gauges
+	var w := k.part("st_wrk", 0.0)
+	w.quad("dark", Vector3(-15.73, 0, -3), Vector3(15.73, 0, -3), Vector3(15.73, 5, -3), Vector3(-15.73, 5, -3), Vector3.BACK)
+	w.bx("conc" if false else "ashd", -14, -0.4, -3.0, 14, 0.0, 0.2, 0.0, "nwe")
+	for j in 8:
+		var x := -14.0 + 4.0 * j
+		w.bx("iron", maxf(x - 0.18, -14.0), 0.0, -0.4, minf(x + 0.18, 14.0), 4.6, 0.0, 0.0, "tb")
+	for j in 7:
+		w.push(Transform3D(Basis.IDENTITY, Vector3(-12.0 + 4.0 * j, 0, -1.7)))
+		if j % 2 == 0:
+			w.lathe("verd", PackedVector2Array([Vector2(1.0, 0.0), Vector2(1.0, 3.2), Vector2(0.8, 3.7), Vector2(0.0, 3.9)]), 14)
+		else:
+			w.bx("brzb", -1.2, 0.0, -0.8, 1.2, 2.6, 0.6, 0.05, "b")
+			w.bx("g.neph", -0.7, 1.7, 0.6, 0.7, 2.1, 0.62, 0.0, "n")
+		w.pop()
+	w.tube("verd", PackedVector3Array([Vector3(-14, 4.2, -0.8), Vector3(14, 4.2, -0.8)]), 0.16, 8)
+	w.tube("brz", PackedVector3Array([Vector3(-14, 3.8, -0.8), Vector3(14, 3.8, -0.8)]), 0.10, 8)
+	for i in 6:
+		var a := deg_to_rad(FACES[i])
+		for q in 54:
+			var y := 75.0 + 5.0 * q
+			var nm := ""
+			if y < 105.0:
+				nm = "st_wrk"
+			elif y < 135.0:
+				nm = "st_wht" if y > 106.0 else ""
+			elif y < 145.0:
+				nm = ""
+			elif y < 165.0:
+				nm = "st_pub"
+			elif y < 195.0:
+				nm = "st_gun"
+			elif y < 225.0:
+				nm = "st_brz"
+			elif y < 255.0:
+				nm = "st_sil"
+			elif y < 285.0:
+				nm = "st_gld" if y > 256.0 else ""
+				if nm != "" and i == 4:
+					k.put("st_gldL", Kit.facing_in(a, y, AP))
+					k.put("st_gldR", Kit.facing_in(a, y, AP))
+					nm = ""
+			elif y < 315.0:
+				nm = "st_ded" if y > 286.0 else ""
+			else:
+				nm = "st_shut" if y > 316.0 else ""
+			if nm != "":
+				k.put(nm, Kit.facing_in(a, y, AP))
+	# the corners: five stepped piers the whole height, a band of metal where the rank changes
+	for i in 6:
+		var th := TAU * i / 6.0
+		if absf(angle_difference(th, LIFT_A)) < 0.1:
+			for s2: float in [-1.0, 1.0]:      # the cage's guides
+				k.push(Kit.radial(th, 0.0, LIFT_R))
+				k.bx("iron", -0.10, 75.0, minf(s2 * 1.62, s2 * 1.78), 0.10, TOP + 6.0, maxf(s2 * 1.62, s2 * 1.78), 0.0, "tb")
+				for q in 27:
+					k.bx("iron", 0.0, 80.0 + 10.0 * q, minf(s2 * 1.7, s2 * 2.3), 1.0, 80.2 + 10.0 * q, maxf(s2 * 1.7, s2 * 2.3), 0.0, "")
+				k.pop()
+			continue
+		k.push(Kit.radial(th, 0.0, 28.0))
+		k.prism("cream", Kit.cruci(0.95, 0.95, 3, 0.22), 75.0, TOP, {"top": false})
+		for y: float in [105.0, 135.0, 145.0, 165.0, 195.0, 225.0, 255.0, 285.0, 315.0]:
+			var mk: String = {105.0: "ancd", 135.0: "brz", 145.0: "brz", 165.0: "iron", 195.0: "brz", 225.0: "ancd", 255.0: "gilt", 285.0: "brzb", 315.0: "verd"}[y]
+			k.prism(mk, Kit.cruci(1.08, 1.08, 3, 0.22), y - 0.55, y + 0.25, {"bot": true})
+			k.prism("cream", Kit.cruci(1.25, 1.25, 3, 0.24), y - 0.95, y - 0.55, {"bot": true})
+		k.pop()
+	# greenery that has found its way down from the parapets
+	var g := RandomNumberGenerator.new()
+	g.seed = 77
+	for q in 90:
+		var i := g.randi() % 6
+		var y := 146.0 + 5.0 * (g.randi() % 24)
+		if i == 4 and y > 254.0:
+			continue
+		k.put(Parts.vine(k, 1.8, 2.8 + g.randi() % 2, q % 3), Kit.facing_in(deg_to_rad(FACES[i]), y + 0.05, AP) * Transform3D(Basis.IDENTITY, Vector3(g.randf_range(-12.5, 12.5), 0, 0.32)))
+
+
+# ------------------------------------------------------------------ the arcade
+static func _arcade(k: Kit, z: Node3D) -> void:
+	var ops := [{"s": 2.9, "w": 3.5, "y": FY, "h": 7.8, "head": "arc", "n": 5, "rise": 1.9}, {"s": 7.9, "w": 3.5, "y": FY, "h": 7.8, "head": "arc", "n": 5, "rise": 1.9},
+		{"s": 14.0, "w": 5.6, "y": FY, "h": 8.8, "head": "arc", "n": 6, "rise": 2.8}, {"s": 20.1, "w": 3.5, "y": FY, "h": 7.8, "head": "arc", "n": 5, "rise": 1.9}, {"s": 25.1, "w": 3.5, "y": FY, "h": 7.8, "head": "arc", "n": 5, "rise": 1.9}]
+	for i in 6:
+		var a := deg_to_rad(FACES[i])
+		k.push(Kit.facing_in(a, 0.0, AP))
+		k.wall("cream", Vector2(-14, 0), Vector2(14, 0), 3.0, FY, 145.0, ops, {"at": Vector2(0, 9), "orders": 2, "od": 0.24, "os": 0.2, "back": true, "sillkey": "blk"})
+		k.sweep("cream", PackedVector2Array([Vector2(-14, 0), Vector2(14, 0)]), Kit.prof_string(0.6, 0.4), 144.4, {"at": Vector2(0, 9)})
+		for x: float in [-8.6, -3.45, 3.45, 8.6]:       # pilasters between the arches, a lamp on each
+			k.bx("cream", x - 0.42 if absf(x) > 5.0 else x - 0.36, FY, 0.0, x + 0.42 if absf(x) > 5.0 else x + 0.36, 144.4, 0.24, 0.02, "nb")
+			k.bx("brz", x - 0.44, FY + 0.6, 0.0, x + 0.44, FY + 0.72, 0.28, 0.01, "n")
+			k.put(Parts.sconce(k), Kit.facing_in(a, FY + 2.4, AP - 0.24) * Transform3D(Basis.IDENTITY, Vector3(x, 0, 0)))
+		k.pop()
+		# the walk behind it
+		k.push(Kit.facing_in(a, 0.0, 0.0))
+		var hi := 15.73
+		var ho := 20.232
+		k.face("f.check", PackedVector3Array([Vector3(-hi, FY, -BK), Vector3(hi, FY, -BK), Vector3(ho, FY, -AR), Vector3(-ho, FY, -AR)]), Vector3.UP)
+		k.face("ash", PackedVector3Array([Vector3(-hi, FY + 9.0, -BK), Vector3(hi, FY + 9.0, -BK), Vector3(ho, FY + 9.0, -AR), Vector3(-ho, FY + 9.0, -AR)]), Vector3.DOWN)
+		k.sol_hull(PackedVector3Array([Vector3(-14, FY - 1.0, -AP + 0.4), Vector3(14, FY - 1.0, -AP + 0.4), Vector3(ho, FY - 1.0, -AR - 1), Vector3(-ho, FY - 1.0, -AR - 1), Vector3(-14, FY, -AP + 0.4), Vector3(14, FY, -AP + 0.4), Vector3(ho, FY, -AR - 1), Vector3(-ho, FY, -AR - 1)]))
+		for j in 7:
+			var x := -16.8 + 5.6 * j + 2.8
+			if j < 6:
+				k.bx("ash", x - 0.3, FY + 8.3, -AR, x + 0.3, FY + 9.0, -BK - 0.02, 0.0, "tns")
+		var axis := i in [1, 4]
+		var bw: Array = []
+		if axis:
+			bw = [{"s": ho, "w": 7.6, "y": FY, "h": 8.4, "head": "step", "n": 5, "rise": 2.6}]
+			if i == 4:
+				bw[0].merge({"fill": "day.big", "fill_d": 1.1, "shut": true})
+		k.wall("cream", Vector2(-ho, -AR), Vector2(ho, -AR), 0.2 if i == 1 else 1.4, FY, FY + 9.0, bw, {"at": Vector2(0, 0), "orders": 1 if i == 1 else 3, "od": 0.10 if i == 1 else 0.28, "os": 0.22, "sillkey": "brass"})
+		k.sweep("blk", PackedVector2Array([Vector2(-ho, -AR), Vector2(-4.4 if axis else ho, -AR)]), Kit.prof_skirt(0.4, 0.08), FY, {"at": Vector2(0, 0)})
+		if axis:
+			k.sweep("blk", PackedVector2Array([Vector2(4.4, -AR), Vector2(ho, -AR)]), Kit.prof_skirt(0.4, 0.08), FY, {"at": Vector2(0, 0)})
+		k.sweep("cream", PackedVector2Array([Vector2(-ho, -AR), Vector2(ho, -AR)]), Kit.prof_steps(3, 0.2, 0.18, false), FY + 8.46, {"at": Vector2(0, 0)})
+		k.pop()
+		for j in 7:
+			var x := -16.8 + 5.6 * j
+			if axis and absf(x) < 6.0 or (j == 1 and i in CORES):      # (the axis' great doors; the cores')
+				continue
+			k.put(_shop(k, (i * 2 + j) % 6, not (i == 2 and j == 2)), Kit.facing_in(a, FY, AR) * Transform3D(Basis.IDENTITY, Vector3(x, 0, 0)))
+		for j in 5:
+			k.put(Parts.pendant(k, 2.0, 0.26), Kit.facing_in(a, FY + 9.0, 31.1) * Transform3D(Basis.IDENTITY, Vector3(-11.2 + 5.6 * j, 0, 0)))
+		if i == 4:      # the window's armature
+			k.push(Kit.facing_in(a, 0.0, AR + 0.95))
+			Parts.tracery(k, "brz", {"s": 0.0, "w": 7.6, "y": FY, "h": 8.4, "head": "step", "n": 5, "rise": 2.6}, 6, 1.4, 0.07, 0.10)
+			k.pop()
+			k.push(Kit.facing_in(a, 0.0, AR - 0.6))
+			k.sb("blk", -3.6, FY, -0.3, 3.6, FY + 0.46, 0.3, 0.02, "b")
+			k.pop()
+	z.set_meta("sun_window", Kit.facing_in(deg_to_rad(FACES[4]), FY + 4.5, AR - 0.1))
+
+
+## one shop of the arcade, 5.6 m: a door, two lit windows, its sign, a lamp, a bench outside. Its wall is z = 0
+static func _shop(k: Kit, v: int, bench := true) -> String:
+	var nm := "shop_%d%s" % [v, "" if bench else "n"]
+	if k.has_part(nm):
+		return nm
+	var p := k.part(nm, 90.0)
+	for s: float in [-1.0, 1.0]:
+		p.bx("cream", minf(s * 2.8, s * 2.35), 0.4, 0.0, maxf(s * 2.8, s * 2.35), 7.4, 0.22, 0.02, "nb")
+		p.bx("blk", minf(s * 2.8, s * 2.3), 0.0, 0.0, maxf(s * 2.8, s * 2.3), 0.44, 0.28, 0.015, "nb")
+		var xa := minf(s * 2.2, s * 0.86)
+		var xb := maxf(s * 2.2, s * 0.86)
+		p.bx("wood" if v % 2 == 0 else "brzb", xa, 0.0, 0.0, xb, 0.92, 0.14, 0.02, "nb")
+		p.bx("brz", xa, 0.92, 0.0, xb, 1.0, 0.20, 0.01, "n")
+		p.panel("frost", Vector3(xa + 0.05, 1.0, 0.06), Vector3(xb - 0.05, 1.0, 0.06), Vector3(xb - 0.05, 3.7, 0.06), Vector3(xa + 0.05, 3.7, 0.06), Vector3.BACK)
+		for x: float in [xa, xb - 0.07]:
+			p.bx("brz", x, 1.0, 0.0, x + 0.07, 3.7, 0.13, 0.008, "n")
+	p.bx("brz", -2.25, 3.7, 0.0, 2.25, 3.84, 0.2, 0.01, "n")
+	p.push(Transform3D(Basis.IDENTITY, Vector3(-0.78, 0, 0.07)))
+	Parts.leaf(p, 0.775, 3.4, "brz" if v % 3 != 1 else "verd")
+	p.pop()
+	p.push(Transform3D(Basis.IDENTITY, Vector3(0.78, 0, 0.07)))
+	Parts.leaf(p, 0.775, 3.4, "brz" if v % 3 != 1 else "verd", true)
+	p.pop()
+	p.bx("brz", -0.82, 3.4, 0.0, 0.82, 3.7, 0.16, 0.01, "n")
+	# the sign, and a stepped hood over all of it
+	p.bx("brzb", -1.5, 4.05, 0.0, 1.5, 5.15, 0.10, 0.015, "n")
+	p.panel("sign%d" % v, Vector3(-1.38, 4.15, 0.106), Vector3(1.38, 4.15, 0.106), Vector3(1.38, 5.05, 0.106), Vector3(-1.38, 5.05, 0.106), Vector3.BACK)
+	for j in 3:
+		p.bx("cream", -2.35 + 0.3 * j, 5.5 + 0.34 * j, 0.0, 2.35 - 0.3 * j, 5.84 + 0.34 * j, 0.16 + 0.1 * j, 0.02, "n")
+	p.sol_box(-2.4, 0.0, 0.0, 2.4, 3.8, 0.2)
+	if v % 2 == 0 and bench:       # (the provisioner has his sacks there)
+		p.bx("blk", 1.0, 0.40, 0.55, 2.3, 0.48, 0.95, 0.015)
+		for x: float in [1.2, 2.1]:
+			p.bx("ash", x - 0.08, 0.0, 0.6, x + 0.08, 0.40, 0.9, 0.01, "tb")
+		p.sol_box(1.0, 0.0, 0.55, 2.3, 0.48, 0.95)
+	return nm
+
+
+# ------------------------------------------------------------------ the square
+static func _hole() -> PackedVector2Array:
+	return Plan.ngon(6, 1.84, rad_to_deg(LIFT_A) + 30.0, Vector2(cos(LIFT_A), sin(LIFT_A)) * LIFT_R)
+
+
+static func _deck(k: Kit, z: Node3D) -> void:
+	var o := Plan.hexagon(28.0)
+	var e := Plan.hexagon(EYE)
+	var hole := _hole()
+	for j in 6:
+		var q := PackedVector2Array([o[j], o[(j + 1) % 6], e[(j + 1) % 6], e[j]])
+		for r: PackedVector2Array in Geometry2D.clip_polygons(q, hole):
+			k.flat("f.ring", r, FY)
+			k.flat("ash", r, FY - 1.2, false)
+			k.sol_floor(r, FY, 1.2)
+		# the eye's edge: a stepped fascia, a kerb, bronze rail
+		var c2 := Vector2.ZERO
+		k.sweep("ash", PackedVector2Array([e[j], e[(j + 1) % 6]]), PackedVector2Array([Vector2(-0.8, -1.2), Vector2(0, -1.2), Vector2(0, -1.2), Vector2(0, -0.7), Vector2(0.14, -0.7), Vector2(0.14, -0.1), Vector2(0.22, -0.1), Vector2(0.22, 0.10), Vector2(-0.3, 0.10), Vector2(-0.3, 0.0)]), FY, {"at": c2})
+	for j in 6:      # beams under it, from the wall to the eye
+		var a := deg_to_rad(FACES[j])
+		k.push(Kit.facing_in(a, FY, 0.0))
+		for x: float in [-9.0, -3.0, 3.0, 9.0]:
+			var zi := -maxf(13.2, EYE * 0.866 + 0.3)
+			if absf(x) > 7.6:
+				zi = -(absf(x) * 1.7320508 + 0.4)
+			k.bx("ash", x - 0.35, -2.1, -AP, x + 0.35, -1.2, zi, 0.0, "t")
+		k.pop()
+	# three bridges to a platform in the light; where there is none the rail runs on
+	var gaps := [1, 3, 5]
+	for j in 6:
+		var a := deg_to_rad(FACES[j])
+		k.push(Kit.facing_in(a, FY, 0.0))
+		var ae := EYE * 0.8660254
+		var ap := PLT * 0.8660254
+		if j in gaps:
+			for s: float in [-1.0, 1.0]:
+				Parts.rails(k, Vector2(s * 7.3, -ae - 0.12), Vector2(s * 1.7, -ae - 0.12), 0.10, 1.9)
+				Parts.rails(k, Vector2(s * 1.62, -ae - 0.1), Vector2(s * 1.62, -ap + 0.1), 0.0, 1.75)
+			k.quad("f.pale", Vector3(-1.75, 0.0, -ae), Vector3(1.75, 0.0, -ae), Vector3(1.75, 0.0, -ap), Vector3(-1.75, 0.0, -ap), Vector3.UP)
+			k.bx("ash", -1.75, -0.5, -ae, 1.75, -0.004, -ap, 0.0, "tns")
+			k.bx("brz", -1.78, -0.32, -ae, 1.78, -0.16, -ap, 0.0, "tbns")
+			for q in 4:      # the arch that carries it
+				k.bx("ash", -1.2, -0.5 - 0.32 * (4 - q), -ae + 0.0, 1.2, -0.5 - 0.32 * (3 - q), -ae + 0.9 * (q + 1), 0.0, "tn")
+				k.bx("ash", -1.2, -0.5 - 0.32 * (4 - q), -ap - 0.9 * (q + 1), 1.2, -0.5 - 0.32 * (3 - q), -ap, 0.0, "ts")
+			k.sol_box(-1.75, -0.6, -ae - 0.4, 1.75, 0.0, -ap + 0.4)
+		else:
+			Parts.rails(k, Vector2(-7.3, -ae - 0.12), Vector2(7.3, -ae - 0.12), 0.10, 1.9)
+		k.pop()
+	# the platform: a kerb to sit on round a pool, the hours turning in the middle of it
+	var pl := Plan.hexagon(PLT)
+	k.flat("f.pale", pl, FY)
+	k.prism("ash", pl, FY - 1.0, FY - 0.004, {"top": false, "bot": true})
+	k.prism("brz", Plan.hexagon(PLT + 0.06), FY - 0.42, FY - 0.24, {"bot": true})
+	for j in 4:
+		k.taper("ash", Plan.hexagon(PLT - 0.9 * (j + 1)), FY - 1.0 - 0.55 * (j + 1), Plan.hexagon(PLT - 0.9 * j), FY - 1.0 - 0.55 * j, {"bot": true, "top": false})
+	k.sol_floor(pl, FY, 1.0)
+	for j in [0, 2, 4]:
+		var a := deg_to_rad(FACES[j])
+		k.push(Kit.facing_in(a, FY, 0.0))
+		Parts.rails(k, Vector2(-3.3, -PLT * 0.866 + 0.12), Vector2(3.3, -PLT * 0.866 + 0.12), 0.0, 1.65)
+		k.pop()
+	for j in 6:
+		var a := deg_to_rad(FACES[j])
+		k.push(Kit.facing_in(a, FY, 0.0))
+		k.sb("cal", -2.42, 0.0, -4.19, 2.42, 0.46, -3.62, 0.03, "b")
+		k.pop()
+	k.flat("lens", Plan.hexagon(4.2), FY + 0.30)
+	k.sol_cyl(Vector3(0, FY, 0), 1.5, 5.0)
+	k.sol_cyl(Vector3(0, FY - 0.4, 0), 4.0, 0.6)
+	for j in 3:
+		k.prism("cal" if j != 1 else "brz", Plan.hexagon(1.7 - 0.26 * j, 30.0), FY - 0.2 + 0.34 * j, FY + 0.14 + 0.34 * j)
+	z.call("figure", "res://data/stations/eternian_state/eternian_anker_clock_parade_rig.glb", Vector3(0, FY + 0.82, 0), 0.0, 4.6)
+	var g := RandomNumberGenerator.new()
+	g.seed = 31
+	for j in 16:      # lotus on the pool
+		var a := TAU * j / 16.0 + g.randf_range(-0.15, 0.15)
+		var r := g.randf_range(2.3, 3.4)
+		var c := Vector3(cos(a) * r, FY + 0.315 + 0.002 * j, sin(a) * r)
+		var s := g.randf_range(0.26, 0.40)
+		var th := g.randf() * TAU
+		var u := Vector3(cos(th), 0, sin(th)) * s
+		var v := Vector3(-sin(th), 0, cos(th)) * s
+		k.panel("l.lotus", c - u - v, c + u - v, c + u + v, c - u + v, Vector3.UP)
+	# trees at the corners, but not the lift's; low tubs at the middles; benches, tables for the stones game
+	for j in 6:
+		var th := TAU * j / 6.0
+		if absf(angle_difference(th, LIFT_A)) < 0.1:
+			continue
+		var c := Vector3(cos(th) * 22.2, FY, sin(th) * 22.2)
+		k.put(Parts.tub(k, 1.7, 0.64, "cal", true), k.at(c, 0.0))
+		k.put(Parts.tree(k, "l.ginkgo", 8.4, 3.0, j, 0.62), k.at(c + Vector3(0, 0.5, 0), 1.1 * j))
+		for q in 5:
+			var a := TAU * q / 5.0 + j
+			k.put(Parts.clump(k, "l.fern", 0.9, 0.7, 9, q % 3), k.at(c + Vector3(cos(a) * 0.95, 0.52, sin(a) * 0.95), a))
+	for j in 6:
+		var a := deg_to_rad(FACES[j])
+		var f := Kit.facing_in(a, FY, 16.2)
+		if j in gaps:
+			for s: float in [-1.0, 1.0]:
+				k.put(Parts.lamp(k, "g.warm", 3.1), f * Transform3D(Basis.IDENTITY, Vector3(s * 2.5, 0, 1.6)))
+				k.put(Parts.tub(k, 0.85, 0.6, "cal"), f * Transform3D(Basis.IDENTITY, Vector3(s * 5.4, 0, 1.2)))
+				for q in 3:
+					k.put(Parts.clump(k, "l.willow", 0.8, 0.95, 8, q), f * Transform3D(Basis(Vector3.UP, q * 2.0), Vector3(s * 5.4 + 0.25 * cos(q * 2.1), 0.5, 1.2 + 0.25 * sin(q * 2.1))))
+			continue
+		for s: float in [-1.0, 1.0]:
+			k.put(Parts.bench(k, 2.4, "blk", "cal"), f * Transform3D(Basis.IDENTITY, Vector3(s * 4.0, 0, 1.6)))
+		if j == 4:
+			_kiosk(k, z, f * Transform3D(Basis.IDENTITY, Vector3(0.0, 0, -4.2)))
+			continue
+		for q in 3:
+			_game(k, Kit.facing_in(a, FY, 19.4 + 0.5 * (q % 2)) * Transform3D(Basis(Vector3.UP, 0.3 * (q - 1)), Vector3(-5.0 + 5.0 * q, 0, 0)))
+	# vines down the hole
+	for j in 6:
+		var a := deg_to_rad(FACES[j])
+		for q in 10:
+			var x := -6.6 + 1.46 * q
+			if j in gaps and absf(x) < 2.4:
+				continue
+			k.put(Parts.vine(k, 1.7, 3 + (q * 5 + j) % 3, q % 3), Kit.facing_in(a, FY - 0.05, EYE * 0.866 - 0.24) * Transform3D(Basis.IDENTITY, Vector3(x, 0, 0)))
+	# banners on the five piers, over the crowd's heads
+	for i in 6:
+		var th := TAU * i / 6.0
+		if absf(angle_difference(th, LIFT_A)) < 0.1:
+			continue
+		k.push(Kit.facing_in(th, 163.0, 26.78))
+		k.tube("brass", PackedVector3Array([Vector3(-1.5, 0.05, 0.0), Vector3(1.5, 0.05, 0.0)]), 0.045, 8, true)
+		Parts.banner(k, 2.4, 9.0)
+		k.pop()
+
+
+## a table for the stones game: a board of pale and black, four stools
+static func _game(k: Kit, t: Transform3D) -> void:
+	if not k.has_part("game"):
+		var p := k.part("game", 60.0)
+		p.prism("blk", Kit.cruci(0.42, 0.42, 2, 0.08), 0.0, 0.10)
+		p.prism("cal", Kit.cruci(0.20, 0.20, 2, 0.05), 0.10, 0.64, {"top": false})
+		p.bx("blk", -0.50, 0.64, -0.50, 0.50, 0.71, 0.50, 0.012)
+		for i in 8:
+			for j in 8:
+				if (i + j) % 2 == 0:
+					p.quad("cal", Vector3(-0.4 + 0.1 * i, 0.7125, -0.4 + 0.1 * j), Vector3(-0.3 + 0.1 * i, 0.7125, -0.4 + 0.1 * j), Vector3(-0.3 + 0.1 * i, 0.7125, -0.3 + 0.1 * j), Vector3(-0.4 + 0.1 * i, 0.7125, -0.3 + 0.1 * j), Vector3.UP)
+		for q: Array in [[0, 1, "brass"], [2, 1, "brass"], [3, 3, "brass"], [5, 2, "neph"], [4, 5, "neph"], [6, 6, "neph"], [1, 4, "brass"], [5, 6, "neph"]]:
+			p.push(Transform3D(Basis.IDENTITY, Vector3(-0.35 + 0.1 * int(q[0]), 0.7125, -0.35 + 0.1 * int(q[1]))))
+			p.prism(q[2], Parts._hex(0.034), 0.0, 0.03)
+			p.prism(q[2], Parts._hex(0.018), 0.03, 0.075)
+			p.pop()
+		for j in 4:
+			p.push(Transform3D(Basis(Vector3.UP, PI * 0.5 * j), Vector3.ZERO))
+			p.prism("cal", Kit.cruci(0.20, 0.20, 2, 0.04, Vector2(0, 0.98)), 0.0, 0.40)
+			p.prism("velv", Kit.cruci(0.19, 0.19, 2, 0.04, Vector2(0, 0.98)), 0.40, 0.46)
+			p.sol_box(-0.2, 0.0, 0.78, 0.2, 0.46, 1.18)
+			p.pop()
+		p.sol_box(-0.5, 0.0, -0.5, 0.5, 0.72, 0.5)
+	k.put("game", t)
+
+
+## the tea kiosk: four bronze posts, a stepped roof, a counter round three sides, the brazier, jars
+static func _kiosk(k: Kit, z: Node3D, t: Transform3D) -> void:
+	k.push(t)
+	for sx: float in [-1.0, 1.0]:
+		for sz: float in [-1.0, 1.0]:
+			k.pier("brz", Vector2(sx * 1.7, sz * 1.3), 0.0, 2.75, 0.09, 0.09, 2, 0.025, {"base": 2, "bs": 0.04, "bh": 0.1, "head": 2, "hs": 0.05, "hh": 0.08})
+	for j in 5:
+		var gx := 2.35 - 0.42 * j
+		var gz := 1.95 - 0.36 * j
+		k.bx("verd" if j % 2 == 0 else "brz", -gx, 2.75 + 0.20 * j, -gz, gx, 2.95 + 0.20 * j, gz, 0.02, "")
+	k.bx("gilt", -0.12, 3.75, -0.12, 0.12, 4.15, 0.12, 0.02, "b")
+	k.sb("wood", -1.7, 0.0, 0.95, 1.7, 0.98, 1.30, 0.015, "b")
+	k.sb("wood", -1.7, 0.0, -1.3, -1.35, 0.98, 0.95, 0.015, "b")
+	k.sb("wood", 1.35, 0.0, -1.3, 1.7, 0.98, 0.95, 0.015, "b")
+	k.bx("blk", -1.78, 0.98, 0.88, 1.78, 1.04, 1.40, 0.012)
+	k.bx("blk", -1.78, 0.98, -1.3, -1.28, 1.04, 0.88, 0.012)
+	k.bx("blk", 1.28, 0.98, -1.3, 1.78, 1.04, 0.88, 0.012)
+	var g := RandomNumberGenerator.new()
+	g.seed = 8
+	for j in 11:
+		k.push(Transform3D(Basis.IDENTITY, Vector3(-1.5 + 0.3 * j, 1.04, 1.16 + g.randf_range(-0.1, 0.1))))
+		if j % 3 == 0:
+			k.lathe("cel", PackedVector2Array([Vector2(0.05, 0.0), Vector2(0.11, 0.06), Vector2(0.12, 0.16), Vector2(0.07, 0.24), Vector2(0.05, 0.27), Vector2(0.08, 0.28), Vector2(0.0, 0.33)]), 14)
+		else:
+			k.lathe("cel" if j % 2 == 0 else "cal", PackedVector2Array([Vector2(0.025, 0.0), Vector2(0.03, 0.02), Vector2(0.055, 0.07), Vector2(0.05, 0.07), Vector2(0.0, 0.02)]), 12)
+		k.pop()
+	k.pop()
+	z.call("prop", "et_common_tea_brazier", t * Vector3(0, 0, -0.35), 0.0)
+	z.call("use", t * Vector3(0, 1.2, 1.5), "Take a bowl of tea", func(_c: Dictionary) -> bool:
+		(z.get("host") as Node).call("toast", "Tea", "Grown sixty metres under your feet, smoked over larch. Nobody asks for money. Nobody is there to ask.", 6.0)
+		return true, {"sub": "The kettle is hot", "reach": 2.6})
+	z.call("omni", t * Vector3(0, 2.4, 0.2), Color(1.0, 0.78, 0.5), 0.9, 5.0, {"att": 1.2, "fog": 0.3, "far": 60.0})
+
+
+# ------------------------------------------------------------------ the farms, sixty metres under it
+static func _farm(k: Kit) -> void:
+	var o := Plan.hexagon(28.0)
+	k.flat("f.flag", o, 75.0)
+	k.sol_floor(o, 75.0, 1.0)
+	for i in 6:
+		k.push(Kit.facing_in(deg_to_rad(FACES[i]), 75.0, AP))
+		k.sol_box(-14.5, 0.0, -1.0, 14.5, 5.0, 0.05)
+		k.sb("ashd", -13.9, 0.0, 0.0, 13.9, 1.0, 0.25, 0.0, "nb")
+		k.pop()
+	var crop := ["l.greens", "l.tea", "l.grain", "l.greens", "l.fern"]
+	for i in 6:
+		var a := deg_to_rad(FACES[i])
+		for q in 4:
+			var ap := 8.6 + 3.7 * q
+			var hw := ap * 0.57735 - 1.1
+			k.push(Kit.facing_in(a, 75.0, ap))
+			k.sb("ash", -hw, 0.0, -0.75, hw, 0.62, 0.75, 0.03, "b")
+			k.bx("brz", -hw - 0.012, 0.40, -0.762, hw + 0.012, 0.46, 0.762, 0.0, "tb")
+			k.quad("soil", Vector3(-hw + 0.12, 0.625, -0.63), Vector3(hw - 0.12, 0.625, -0.63), Vector3(hw - 0.12, 0.625, 0.63), Vector3(-hw + 0.12, 0.625, 0.63), Vector3.UP)
+			# the lamp over the bed: a long bronze trough on two hangers
+			k.bx("brz", -hw, 3.5, -0.18, hw, 3.62, 0.18, 0.0, "b")
+			k.quad("g.white", Vector3(-hw + 0.05, 3.5, -0.14), Vector3(hw - 0.05, 3.5, -0.14), Vector3(hw - 0.05, 3.5, 0.14), Vector3(-hw + 0.05, 3.5, 0.14), Vector3.DOWN)
+			for s: float in [-1.0, 1.0]:
+				k.bx("brz", s * hw * 0.8 - 0.02, 0.6, -0.72, s * hw * 0.8 + 0.02, 3.5, -0.68, 0.0, "tb")
+				k.bx("brz", s * hw * 0.8 - 0.02, 3.52, -0.72, s * hw * 0.8 + 0.02, 3.56, -0.18, 0.0, "")
+			k.pop()
+			var c: String = crop[(i + q * 2) % 5]
+			var n := int(hw * 2.0 / 0.62)
+			for j in n:
+				for zz: float in [-0.3, 0.3]:
+					k.put(Parts.clump(k, c, 0.72, 0.85 if c == "l.grain" else 0.6, 7, (j + q) % 3), Kit.facing_in(a, 75.60, ap) * Transform3D(Basis(Vector3.UP, j * 2.3 + zz), Vector3(-hw + 0.45 + 0.62 * j, 0, zz)))
+	# the pool the light falls to at last
+	k.prism("bas", Plan.hexagon(5.6), 75.0, 75.45, {"top": false})
+	k.band("bas", Plan.hexagon(5.6), Plan.hexagon(5.0), 75.45)
+	k.flat("lens", Plan.hexagon(5.0), 75.3)
+	k.sol_cyl(Vector3(0, 75, 0), 5.2, 1.1)
+
+
+# ------------------------------------------------------------------ the galleries one walks
+## which openings the back wall has: stop height -> face -> [{s (from the wall's left end), w, h}]
+static func doors_at(y: float, i: int) -> Array:
+	if y == 105.0 and i == 5:
+		return [{"s": 15.73, "w": 3.0, "y": y, "h": 3.4}]
+	if y == 255.0 and i == 4:
+		return [{"s": 15.73, "w": 12.0, "y": y, "h": 4.9, "nosill": true}]
+	if y == 285.0 and i == 3:
+		return [{"s": 15.73, "w": 5.0, "y": y, "h": 4.3}]
+	if y == 315.0 and i == 3:
+		return [{"s": 4.4, "w": 2.2, "y": y, "h": 3.0}]
+	return []
+
+
+static func _walkways(k: Kit) -> void:
+	for q: Array in [[105.0, "cer", "anc", "f.cer", "ancd", "g.white"], [255.0, "cream", "cream", "f.pale", "gilt", "g.warm"], [285.0, "ashd", "ash", "f.black", "brzb", "g.dim"], [315.0, "dark", "ashd", "f.flag", "verd", "g.dim"]]:
+		var y: float = q[0]
+		for i in 6:
+			var a := deg_to_rad(FACES[i])
+			var ops: Array = doors_at(y, i)
+			var big := y == 255.0 and i == 4
+			k.push(Kit.facing_in(a, 0.0, AP))
+			k.face(q[3], PackedVector3Array([Vector3(-14, y, 0.2), Vector3(14, y, 0.2), Vector3(15.73, y, -3), Vector3(-15.73, y, -3)]), Vector3.UP)
+			k.bx(q[2], -14, y - 0.45, -0.3, 14, y - 0.004, 0.24, 0.0, "nwet")
+			k.sol_hull(PackedVector3Array([Vector3(-14, y - 0.5, 0.24), Vector3(14, y - 0.5, 0.24), Vector3(16.3, y - 0.5, -4), Vector3(-16.3, y - 0.5, -4), Vector3(-14, y, 0.24), Vector3(14, y, 0.24), Vector3(16.3, y, -4), Vector3(-16.3, y, -4)]))
+			if not big:
+				k.face(q[2], PackedVector3Array([Vector3(-14, y + 4.55, 0), Vector3(14, y + 4.55, 0), Vector3(15.73, y + 4.55, -3), Vector3(-15.73, y + 4.55, -3)]), Vector3.DOWN)
+				k.bx(q[2], -14, y + 4.12, -0.45, 14, y + 4.55, 0.10, 0.0, "twe")
+				if y > 254.0 and y < 256.0 or y == 105.0:
+					pass
+				else:
+					k.bx(q[2], -14, y + 4.55, -0.3, 14, y + 5.0, 0.0, 0.0, "twe")
+			# the back wall: shut doors along it, and the ones that lead somewhere
+			var wd: Array = ops.duplicate()
+			for x: float in [-10.5, -5.4, 5.4, 10.5]:
+				var s := 15.73 + x
+				var clash := false
+				for op: Dictionary in ops:
+					clash = clash or absf(float(op["s"]) - s) < float(op["w"]) * 0.5 + 1.4
+				if clash:
+					continue
+				wd.append({"s": s, "w": 1.9, "y": y, "h": 3.4, "fill": "brzb" if y > 256.0 or y < 254.0 else "brz", "metres": true, "fill_d": 0.34, "shut": true})
+			k.wall(q[1], Vector2(-15.73, -3.0), Vector2(15.73, -3.0), 0.5, y, y + 4.55, wd, {"at": Vector2(0, 9), "orders": 1, "od": 0.12, "os": 0.14, "sillkey": q[4]})
+			k.sweep(q[4], PackedVector2Array([Vector2(-15.73, -3.0), Vector2(-6.2 if big else 15.73, -3.0)]) if ops.is_empty() or big else PackedVector2Array([Vector2(-15.73, -3.0), Vector2(-15.73 + float(ops[0]["s"]) - float(ops[0]["w"]) * 0.5 - 0.2, -3.0)]), Kit.prof_skirt(0.3, 0.06), y, {"at": Vector2(0, 9)})
+			# columns and the rail; at the lift's corner the rail stops short
+			var x0 := -14.0
+			var x1 := 14.0
+			if i == 4:
+				x0 = -12.9
+			elif i == 3:
+				x1 = 12.9
+			Parts.rails(k, Vector2(x0, 0.1), Vector2(x1, 0.1), y, 2.0, q[4])
+			for x: float in [-10.0, -6.0, -2.0, 2.0, 6.0, 10.0]:
+				if big and absf(x) < 5.0:
+					continue
+				k.bx(q[2], x - 0.20, y, -0.45, x + 0.20, y + 4.12, 0.0, 0.0, "tb")
+				k.bx(q[2], x - 0.40, y + 3.55, -0.45, x + 0.40, y + 3.85, 0.04, 0.0, "")
+				k.bx(q[2], x - 0.60, y + 3.85, -0.45, x + 0.60, y + 4.12, 0.08, 0.0, "t")
+				k.sol_box(x - 0.2, y, -0.45, x + 0.2, y + 4.0, 0.0)
+			k.pop()
+			for x: float in [-8.0, 0.0, 8.0]:
+				if big and x == 0.0:
+					continue
+				k.put(Parts.pendant(k, 1.1, 0.16, q[5]), Kit.facing_in(a, y + 4.55, AP + 1.6) * Transform3D(Basis.IDENTITY, Vector3(x, 0, 0)))
+			if y in [105.0, 255.0]:
+				for x: float in [-13.0, 13.0]:
+					if (i == 4 and x < 0.0) or (i == 3 and x > 0.0):
+						continue
+					k.put(Parts.tub(k, 0.6, 0.55, "cal" if y > 200.0 else "cer"), Kit.facing_in(a, y, AP + 0.95) * Transform3D(Basis.IDENTITY, Vector3(x, 0, 0)))
+					k.put(Parts.clump(k, "l.palm", 1.1, 1.5, 7, i % 3), Kit.facing_in(a, y + 0.45, AP + 0.95) * Transform3D(Basis.IDENTITY, Vector3(x, 0, 0)))
+		# the step from the gallery's corner to the cage
+		k.push(Kit.radial(LIFT_A, y))
+		k.sb(q[4], LIFT_R + 1.30, -0.16, -0.95, 28.3, 0.004, 0.95, 0.0, "")
+		for s: float in [-1.0, 1.0]:
+			k.bx(q[4], 28.0, 0.0, minf(s * 0.9, s * 1.0), 28.14, 1.1, maxf(s * 0.9, s * 1.0), 0.0, "b")
+			k.sol_box(27.2, 0.0, minf(s * 0.92, s * 1.3), 28.4, 1.1, maxf(s * 0.92, s * 1.3))
+		k.pop()
+
+
+# ------------------------------------------------------------------ the Sunfall
+static func rings() -> Array:
+	return [[332.0, 14.0, 44], [304.0, 13.0, 42], [276.0, 12.0, 38], [248.0, 11.0, 36], [220.0, 10.0, 32], [192.0, 9.0, 30]]
+
+
+static func _sunfall(k: Kit) -> void:
+	var lf := k.part("sunleaf", 0.0)
+	lf.quad("leaf.sun", Vector3(-0.42, -3.0, 0), Vector3(0.42, -3.0, 0), Vector3(0.52, -0.2, 0), Vector3(-0.52, -0.2, 0), Vector3.BACK)
+	lf.face("leaf.sun", PackedVector3Array([Vector3(-0.42, -3.0, 0), Vector3(0.42, -3.0, 0), Vector3(0.0, -3.7, 0)]), Vector3.BACK)
+	lf.bx("brass", -0.56, -0.2, -0.03, 0.56, -0.12, 0.03, 0.0)
+	lf.bx("brass", -0.008, -0.12, -0.008, 0.008, 0.6, 0.008, 0.0, "tb")
+	var g := RandomNumberGenerator.new()
+	g.seed = 4242
+	for q: Array in rings():
+		var y: float = q[0]
+		var r: float = q[1]
+		var n: int = q[2]
+		for m in 2:
+			var rr := r - 2.6 * m
+			var pts := PackedVector3Array()
+			for v: Vector2 in Plan.hexagon(rr, 30.0 * m):
+				pts.append(Vector3(v.x, y + 0.9 * m, v.y))
+			for j in 6:
+				k.tube("brz", PackedVector3Array([pts[j], pts[(j + 1) % 6]]), 0.09, 8)
+			var nn := n if m == 0 else int(n * 0.6)
+			for j in nn:
+				var t := 6.0 * (j + 0.5) / nn
+				var a := pts[int(t)]
+				var b := pts[(int(t) + 1) % 6]
+				var c := a.lerp(b, fposmod(t, 1.0)) + Vector3(0, -0.55 - g.randf_range(0.0, 1.4), 0)
+				k.put("sunleaf", Transform3D(Basis(Vector3.UP, atan2(-c.x, -c.z) + g.randf_range(-0.8, 0.8)) * Basis(Vector3.RIGHT, g.randf_range(-0.12, 0.35)), c))
+	for j in 6:      # the wires
+		var a := TAU * j / 6.0 + PI / 6.0
+		var pts := PackedVector3Array([Vector3(cos(a) * 12.6, TOP + 4.0, sin(a) * 12.6)])
+		for q: Array in rings():
+			pts.append(Vector3(cos(a), 0, sin(a)) * float(q[1]) * 0.866 + Vector3(0, q[0], 0))
+		k.tube("brz", pts, 0.028, 5)
+
+
+# ------------------------------------------------------------------ the cage
+static func _lift(z: Node3D) -> void:
+	var host: Node = z.get("host")
+	var base := Kit.radial(LIFT_A, 0.0, LIFT_R)
+	var c := Kit.new()
+	var hx := Plan.ngon(6, 1.5, 30.0)
+	c.prism("brz", Plan.ngon(6, 1.56, 30.0), -0.22, -0.02, {"bot": true})
+	c.flat("f.loz", hx, 0.0)
+	c.prism("brass", Plan.ngon(6, 1.53, 30.0), -0.04, 0.0, {"top": false})
+	for j in 6:
+		var v := hx[j]
+		c.prism("brz", Kit.cruci(0.055, 0.055, 2, 0.015, v), 0.0, 2.75, {"top": false})
+		if j in [0, 2, 3, 5] or true:
+			var w := hx[(j + 1) % 6]
+			var d := (w - v).normalized()
+			var am := rad_to_deg(atan2(v.y + w.y, v.x + w.x))
+			var door := absf(am) < 5.0 or absf(absf(am) - 180.0) < 5.0
+			c.push(Transform3D(Basis(Vector3.UP, atan2(-d.y, d.x)), Vector3((v.x + w.x) * 0.5, 0, (v.y + w.y) * 0.5)))
+			c.bx("brz", -0.75, 2.5, -0.05, 0.75, 2.75, 0.05, 0.01, "")
+			if not door:
+				c.bx("brzb", -0.72, 0.0, -0.03, 0.72, 0.92, 0.03, 0.01, "b")
+				c.bx("brass", -0.74, 0.92, -0.06, 0.74, 0.98, 0.06, 0.01, "")
+				for m in 9:
+					c.bx("brz", -0.64 + 0.16 * m - 0.008, 0.98, -0.008, -0.64 + 0.16 * m + 0.008, 2.5, 0.008, 0.0, "tb")
+				for y: float in [1.5, 2.0]:
+					c.bx("brz", -0.72, y - 0.01, -0.012, 0.72, y + 0.01, 0.012, 0.0, "")
+				c.sol_box(-0.75, 0.0, -0.05, 0.75, 2.5, 0.05)
+			c.pop()
+	for j in 4:
+		c.prism("verd" if j % 2 == 0 else "brz", Plan.ngon(6, 1.62 - 0.36 * j, 30.0), 2.75 + 0.18 * j, 2.93 + 0.18 * j, {"bot": true})
+	c.prism("g.warm", Plan.ngon(6, 0.30, 30.0), 2.60, 2.75, {"bot": true, "top": false})
+	c.tube("iron", PackedVector3Array([Vector3(0, 3.4, 0), Vector3(0, 5.0, 0)]), 0.05, 8)
+	c.sol_box(-1.35, -0.3, -1.35, 1.35, 0.0, 1.35)
+	c.sol_box(-1.35, 2.75, -1.35, 1.35, 3.0, 1.35)
+	for s: float in [-1.0, 1.0]:      # two levers: up and down
+		c.push(Transform3D(Basis.IDENTITY, Vector3(0.0, 0, s * 1.08)))
+		c.bx("brz", -0.10, 0.0, -0.06, 0.10, 0.95, 0.06, 0.01, "b")
+		c.prism("brass", Parts._hex(0.12), 0.95, 1.0)
+		c.tube("brass", PackedVector3Array([Vector3(0, 1.0, 0), Vector3(-0.1, 1.28, 0)]), 0.014, 6)
+		c.ball("obs", Vector3(-0.1, 1.3, 0), 0.035, 10)
+		c.pop()
+	var cage: Node3D = z.call("mover", "Cage", c, base * Transform3D(Basis.IDENTITY, Vector3(0, FY, 0)), true)
+	var gate_kit := func() -> Kit:
+		var g := Kit.new()
+		for m in 7:
+			g.bx("brz", -0.66 + 0.22 * m - 0.012, 0.03, -0.012, -0.66 + 0.22 * m + 0.012, 1.25, 0.012, 0.0, "tb")
+		for y: float in [0.06, 0.66, 1.22]:
+			g.bx("brass", -0.70, y - 0.02, -0.018, 0.70, y + 0.02, 0.018, 0.0, "")
+		g.sol_box(-0.72, 0.0, -0.05, 0.72, 2.3, 0.05)
+		return g
+	var gates: Array = []
+	for s: float in [-1.0, 1.0]:      # the cage's own two gates: outward (+x) and inward (-x)
+		var gt := Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(s * 1.30, 0, 0))
+		var n: Node3D = z.call("mover", "CageGate%d" % int(s), gate_kit.call(), gt, true)
+		n.get_parent().remove_child(n)
+		cage.add_child(n)
+		n.transform = gt
+		gates.append({"n": n, "side": s, "xf": gt, "open": 0.0})
+	# the landings' gates, one a stop
+	var land: Array = []
+	for i in STOPS.size():
+		var y: float = STOPS[i][0]
+		var side: float = float(STOPS[i][2])
+		var t := base * Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(side * (1.50 if side > 0.0 else 1.66), y, 0))
+		var n: Node3D = z.call("mover", "Landing%d" % i, gate_kit.call(), t, true)
+		land.append({"n": n, "xf": t, "open": 0.0})
+	# the lift's brain
+	var st := {"y": FY, "v": 0.0, "to": 2, "at": 2, "wait": 0.0}
+	z.set_meta("lift", st)
+	var lamp: Light3D = z.call("omni", base * Vector3(0, FY + 2.3, 0), Color(1.0, 0.8, 0.55), 0.55, 4.5, {"nogi": true, "fog": 0.2, "name": "CageLamp"})
+	var up: Dictionary = {}
+	var dn: Dictionary = {}
+	var go := func(i: int) -> void:
+		if i >= 0 and i < STOPS.size() and i != int(st["to"]):
+			st["to"] = i
+			st["at"] = -1
+			st["wait"] = 0.9
+			host.call("sound", "lift_go", (z as Node3D).transform * (base * Vector3(0, st["y"], 0)), 1.0)
+	st["go"] = go
+	up = z.call("use", base * Vector3(0, FY + 1.2, 1.0), "Up", func(_c: Dictionary) -> bool:
+		go.call(int(st["at"]) + 1)
+		return true, {"reach": 1.9, "until": func() -> bool: return int(st["at"]) < 0 or int(st["at"]) >= STOPS.size() - 1 or not bool(st.get("aboard", false))})
+	dn = z.call("use", base * Vector3(0, FY + 1.2, -1.0), "Down", func(_c: Dictionary) -> bool:
+		go.call(int(st["at"]) - 1)
+		return true, {"reach": 1.9, "until": func() -> bool: return int(st["at"]) <= 0 or not bool(st.get("aboard", false))})
+	for i in STOPS.size():
+		var side: float = float(STOPS[i][2])
+		z.call("use", base * Vector3(side * 2.2, float(STOPS[i][0]) + 1.2, 1.15), "Call the lift", func(_c: Dictionary) -> bool:
+			go.call(i)
+			return true, {"reach": 2.8, "sub": str(STOPS[i][1]).capitalize(), "until": func() -> bool: return int(st["to"]) == i or bool(st.get("aboard", false))})
+	(z.get("pticks") as Array).append(func(dt: float) -> void:
+		var w: CharacterBody3D = host.get("walker")
+		var inv := ((z as Node3D).transform * base).affine_inverse()
+		var lp: Vector3 = inv * w.global_position
+		var aboard: bool = Vector2(lp.x, lp.z).length() < 1.42 and lp.y > float(st["y"]) - 0.6 and lp.y < float(st["y"]) + 2.4
+		st["aboard"] = aboard
+		st["wait"] = maxf(0.0, float(st["wait"]) - dt)
+		var ty: float = STOPS[int(st["to"])][0]
+		var dy := 0.0
+		if int(st["at"]) < 0 and float(st["wait"]) <= 0.0:
+			var left := ty - float(st["y"])
+			var vmax := minf(8.5, sqrt(2.0 * 2.2 * absf(left)) + 0.05)
+			st["v"] = move_toward(float(st["v"]), signf(left) * vmax, 2.6 * dt if absf(float(st["v"])) < vmax else 9.0 * dt)
+			dy = float(st["v"]) * dt
+			if absf(left) <= absf(dy) + 0.004:
+				dy = left
+				st["v"] = 0.0
+				st["at"] = int(st["to"])
+				host.call("sound", "lift_stop", (z as Node3D).transform * (base * Vector3(0, ty, 0)), 1.0)
+				if aboard:
+					host.call("lift_arrived", STOPS[int(st["to"])][0], str(STOPS[int(st["to"])][1]))
+			st["y"] = float(st["y"]) + dy
+		if dy != 0.0:
+			cage.position = base * Vector3(0, st["y"], 0)
+			lamp.position = base * Vector3(0, float(st["y"]) + 2.3, 0)
+			if aboard:
+				w.global_position += Vector3(0, dy, 0)
+		up["p"] = base * Vector3(0, float(st["y"]) + 1.2, 1.0)
+		dn["p"] = base * Vector3(0, float(st["y"]) + 1.2, -1.0)
+		var at: int = st["at"]
+		up["sub"] = "" if at < 0 or at >= STOPS.size() - 1 else str(STOPS[at + 1][1]).capitalize()
+		dn["sub"] = "" if at <= 0 else str(STOPS[at - 1][1]).capitalize()
+		for g: Dictionary in gates:
+			var want := 1.0 if at >= 0 and float(STOPS[at][2]) == float(g["side"]) else 0.0
+			g["open"] = move_toward(g["open"], want, dt * 1.5)
+			(g["n"] as Node3D).transform = (g["xf"] as Transform3D).translated_local(Vector3(0, 2.32 * float(g["open"]), 0))
+		for i in land.size():
+			var g: Dictionary = land[i]
+			g["open"] = move_toward(g["open"], 1.0 if at == i else 0.0, dt * 1.5)
+			(g["n"] as Node3D).transform = (g["xf"] as Transform3D).translated_local(Vector3(0, -1.3 * float(g["open"]), 0)))
+
+
+# ------------------------------------------------------------------ light
+static func caustic() -> ImageTexture:
+	var n := 256
+	var im := Image.create(n, n, false, Image.FORMAT_RGBA8)
+	var fn := FastNoiseLite.new()
+	fn.seed = 12
+	fn.noise_type = FastNoiseLite.TYPE_CELLULAR
+	fn.frequency = 0.045
+	fn.cellular_return_type = FastNoiseLite.RETURN_DISTANCE2_SUB
+	fn.domain_warp_enabled = true
+	fn.domain_warp_amplitude = 12.0
+	fn.domain_warp_frequency = 0.02
+	for y in n:
+		for x in n:
+			var v := clampf(1.0 - absf(fn.get_noise_2d(x, y) + 1.0) * 2.6, 0.0, 1.0)
+			var r := Vector2(x - n * 0.5, y - n * 0.5).length() / (n * 0.5)
+			v = pow(v, 1.6) * smoothstep(1.0, 0.7, r)
+			im.set_pixel(x, y, Color(v, v, v, 1.0))
+	im.generate_mipmaps()
+	return ImageTexture.create_from_image(im)
+
+
+static func _light(z: Node3D) -> void:
+	var sun := Color(1.0, 0.95, 0.86)
+	var day := Color(0.86, 0.94, 1.0)
+	var am := Color(1.0, 0.82, 0.58)
+	z.call("spot", Vector3(0, 366.0, 0.01), Vector3(0, FY, 0), sun, 4.4, 420.0, 3.3, {"shadow": true, "fog": 2.4, "att": 0.0, "edge": 0.5, "size": 0.5, "gi": 1.6, "name": "Sunfall", "bias": 0.08, "nbias": 2.0})
+	for q: Array in rings():      # what each hoop of leaves gives off
+		z.call("omni", Vector3(0, float(q[0]) - 3.0, 0), sun, 2.0, 44.0, {"att": 0.6, "fog": 0.05, "spec": 0.1, "nogi": true, "name": "Hoop%d" % int(q[0])})
+	z.call("omni", Vector3(0, 170.0, 0), sun, 1.9, 58.0, {"att": 0.6, "fog": 0.05, "spec": 0.1, "gi": 0.5})
+	# back off the square: what the lit pool and floor throw up
+	z.call("omni", Vector3(0, FY + 7.0, 0), sun, 1.1, 32.0, {"att": 0.8, "fog": 0.05, "spec": 0.0, "nogi": true})
+	var ca: Light3D = z.call("spot", Vector3(0, FY + 0.4, 0), Vector3(0, FY + 30.0, 0.01), Color(0.86, 1.0, 0.95), 3.6, 48.0, 74.0, {"att": 0.5, "fog": 0.0, "spec": 0.0, "nogi": true, "name": "Caustic"})
+	ca.light_projector = caustic()
+	z.call("tick", func(dt: float) -> void:
+		ca.rotate_object_local(Vector3.BACK, dt * 0.035))
+	var sw: Transform3D = z.get_meta("sun_window")
+	z.call("area", sw.origin, sw.basis.z, 7.2, 8.0, day, 1.5, 26.0, {"shadow": true, "fog": 0.8, "spec": 0.4})
+	for i in 6:
+		var a := deg_to_rad(FACES[i])
+		for x: float in [-11.2, 0.0, 11.2]:
+			z.call("omni", Kit.facing_in(a, FY + 6.4, 31.1) * Vector3(x, 0, 0), am, 1.25, 11.0, {"att": 1.0, "fog": 0.2, "far": 80.0, "gi": 0.7})
+		for y: float in [105.0, 255.0, 285.0, 315.0]:
+			var c: Color = {105.0: day, 255.0: am, 285.0: am, 315.0: Color(0.7, 0.82, 0.95)}[y]
+			var e: float = {105.0: 1.0, 255.0: 1.0, 285.0: 0.42, 315.0: 0.30}[y]
+			for x: float in [-8.0, 8.0]:
+				z.call("omni", Kit.facing_in(a, y + 3.1, AP + 1.6) * Vector3(x, 0, 0), c, e, 8.5, {"att": 1.0, "fog": 0.2, "far": 45.0, "nogi": true})
+	# the farms' lamps, white over green
+	for i in 6:
+		z.call("omni", Kit.facing_in(deg_to_rad(FACES[i]), 78.2, 14.0) * Vector3.ZERO, Color(0.88, 1.0, 0.86), 2.2, 15.0, {"att": 0.9, "fog": 0.6, "far": 130.0, "nogi": true})
+		z.call("omni", Kit.facing_in(deg_to_rad(FACES[i]), 118.0, 15.0) * Vector3.ZERO, day, 1.6, 24.0, {"att": 0.7, "fog": 0.2, "nogi": true})
+	z.call("bounce", Vector3(0, 150.0, 0), Vector3(82.0, 44.0, 82.0), {"interior": false, "energy": 1.0, "prop": 0.55})
+	z.call("probe", Vector3(0, FY + 14.0, 0), Vector3(82.0, 31.0, 82.0), {"off": Vector3(6.0, -10.0, 8.0), "interior": false, "box": false, "far": 240.0})
+	z.call("dust", Vector3(0, FY + 16.0, 0), Vector3(20, 32, 20), 700, Color(1.0, 0.97, 0.9), 0.03)

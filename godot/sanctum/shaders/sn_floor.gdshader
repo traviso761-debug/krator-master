@@ -1,0 +1,95 @@
+shader_type spatial;
+render_mode cull_back, diffuse_burley, specular_schlick_ggx;
+// A LAID FLOOR: slabs of one stone, each turned and shifted so no two show the same figure, a thin metal joint, and a second
+// stone laid in by pattern: 0 none, 1 squares set cornerwise, 2 rings round the origin (hexagons), 3 a runner along z,
+// 4 a border by the room's own edge (hex_r), 5 stepped lozenges down the middle. UV is metres in the zone's axes.
+uniform sampler2D alb : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D rgh : hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D alb2 : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D rgh2 : hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform float tile = 2.4;
+uniform vec2 slab = vec2(2.0, 2.0);
+uniform vec2 org = vec2(0.0);
+uniform float joint = 0.014;
+uniform vec3 joint_col = vec3(0.42, 0.28, 0.10);
+uniform float joint_metal = 1.0;
+uniform vec3 tint = vec3(1.0);
+uniform vec3 tint2 = vec3(1.0);
+uniform float rough_mul = 0.6;
+uniform float rough_add = 0.02;
+uniform float vary = 0.22;
+uniform int pat = 0;
+uniform float p0 = 3.0;
+uniform float p1 = 0.6;
+uniform float spec = 0.5;
+uniform float wet = 0.0;
+uniform float sat = 1.0;
+uniform float calm = 0.0;               // a loud figure hushed
+uniform vec3 mean_c = vec3(0.5);
+
+float h1(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+float hexd(vec2 p) { p = abs(p); return max(p.y, p.x * 0.8660254 + p.y * 0.5); }
+
+void fragment() {
+	vec2 m = UV - org;
+	vec2 dx = dFdx(UV) / tile;
+	vec2 dy = dFdy(UV) / tile;
+	float w = max(fwidth(UV.x), fwidth(UV.y)) + 1e-5;
+	float sel = 0.0;
+	float edge = 1e3;
+	vec2 g = m / slab;
+	if (pat == 1) {
+		vec2 q = vec2(m.x + m.y, m.y - m.x) / p0;
+		g = q;
+		sel = mod(floor(q.x) + floor(q.y), 2.0);
+	}
+	vec2 id = floor(g);
+	vec2 f = fract(g);
+	vec2 cell = pat == 1 ? vec2(p0 * 0.70711) : slab;
+	vec2 e = min(f, 1.0 - f) * cell;
+	edge = min(e.x, e.y);
+	if (pat == 2) {
+		float d = hexd(m);
+		float k = d / p0;
+		float b = fract(k) * p0;
+		sel = step(b, p1);
+		edge = min(edge, min(abs(b), abs(b - p1)));
+		id += floor(k) * 7.0 + sel * 3.0;
+	} else if (pat == 3) {
+		float d = abs(m.x);
+		sel = step(p0, d) * step(d, p0 + p1);
+		edge = min(edge, min(abs(d - p0), abs(d - p0 - p1)));
+		id += sel * 3.0;
+	} else if (pat == 5) {
+		vec2 q = vec2(abs(m.x), abs(mod(m.y + p0 * 0.5, p0) - p0 * 0.5));
+		float d = floor(q.x / p1) + floor(q.y / p1);
+		float lim = floor(p0 * 0.5 / p1) - 1.0;
+		sel = step(d, lim - 0.5) * step(mod(d, 3.0), 1.5);
+		vec2 ee = abs(fract(q / p1 + 0.5) - 0.5) * p1;
+		edge = min(edge, mix(1e3, min(ee.x, ee.y), step(d, lim + 0.5) * step(q.x, p1 * lim)));
+		id += sel * 3.0;
+	}
+	float h = h1(id + 3.7);
+	float a = floor(h * 4.0) * 1.5707963;
+	mat2 R = mat2(vec2(cos(a), sin(a)), vec2(-sin(a), cos(a)));
+	vec2 off = vec2(h1(id + 11.0), h1(id + 23.0));
+	vec2 uv = R * (UV / tile) + off;
+	vec2 gx = R * dx;
+	vec2 gy = R * dy;
+	vec3 c1 = mix(textureGrad(alb, uv, gx, gy).rgb, mean_c, calm) * tint;
+	float r1 = textureGrad(rgh, uv, gx, gy).r;
+	vec3 c = c1;
+	float r = r1;
+	if (pat > 0) {
+		c = mix(c1, textureGrad(alb2, uv, gx, gy).rgb * tint2, sel);
+		r = mix(r1, textureGrad(rgh2, uv, gx, gy).r, sel);
+	}
+	c = mix(vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), c, sat);
+	c *= 1.0 + (h1(id + 41.0) - 0.5) * 2.0 * vary;
+	float ln = (1.0 - smoothstep(joint * 0.5, joint * 0.5 + w, edge)) * clamp(joint / w, 0.0, 1.0);
+	ALBEDO = mix(c, joint_col, ln);
+	METALLIC = joint_metal * ln;
+	float wr = r * rough_mul + rough_add;
+	ROUGHNESS = clamp(mix(mix(wr, 0.32, ln), 0.05, wet), 0.03, 1.0);
+	SPECULAR = spec;
+}

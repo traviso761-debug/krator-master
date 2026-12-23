@@ -11,7 +11,8 @@ extends SceneTree
 ##
 ## The adapter (RefCounted) answers:
 ##   scene_path(), bind(scene) -> bool (ready), label(), walk_m_min(), step(min), now() -> float, host_checks(off)
-##   people() -> Array, person(rec) -> {id, role, pos: Vector2, act, skip, walking, work_place, meals, drinks}
+##   people() -> Array, person(rec) -> {id, role, pos: Vector2, act, skip, walking, work_place, meals, drinks; optional m_min:
+##   the pace it moves at now when faster than a walk (a run, a ride), dead, away_day}
 ##   stuck_bound(), route_failures(), off_bed(), homeless(), walk_share()     (-1 where it cannot say)
 ##   holders() -> {key: [pos, {good: kg}]} or null, ledger_cols() -> {good: {made, imported, consumed, ...}} or null,
 ##   ledger_report() -> {max_abs_residual, money_residual} or null, holdings() -> {good: kg} or null, spoiled() -> float or -1
@@ -21,12 +22,16 @@ extends SceneTree
 ##   trade_once() -> {ok, why} or null, extra_report()
 const KGamePaceRef := preload("res://krator/game_pace.gd")
 const ADAPTERS := {
+	"sanctum": "res://tests/sim/adapters/sanctum.gd",
 	"esper": "res://tests/sim/adapters/esper.gd",
 	"longsong": "res://tests/sim/adapters/longsong.gd",
 	"skywatch": "res://tests/sim/adapters/skywatch.gd",
 	"battered_port": "res://tests/sim/adapters/battered_port.gd",
 	"erewhon": "res://tests/sim/adapters/erewhon.gd",
 	"girder": "res://tests/sim/adapters/girder.gd",
+	"mavs_refuge": "res://tests/sim/adapters/mavs_refuge.gd",
+	"pinnacle_rock": "res://tests/sim/adapters/pinnacle_rock.gd",
+	"loj_twenny": "res://tests/sim/adapters/loj_twenny.gd",
 }
 const RULES := ["P1 pace", "H1 day fixed", "H2 two clocks", "C1 teleport", "C6a stuck walking", "C6b walking share", "C7 work",
 	"C8 off bed", "C8 housed past beds", "C9 meals", "C10 seats", "C11 stacked", "I1 lost", "I2 teleport", "I3 used remote",
@@ -35,6 +40,8 @@ const RULES := ["P1 pace", "H1 day fixed", "H2 two clocks", "C1 teleport", "C6a 
 const STUCK_MIN := 90
 const WALK_SHARE_MAX := 0.15
 const MEALS_DAY := 2
+## C9 judges the run's first day only if the run began before this hour
+const FIRST_DAY_BY_H := 7.0
 const DRINKS_DAY := 1
 const HAND_M := 12.0
 const RESIDUAL := 1e-3
@@ -43,6 +50,7 @@ const NEAR_USE_M := 40.0
 
 var town := "esper"
 var days := 2
+var max_lines := 6                 # --lines=N: example lines kept per rule
 var ad: RefCounted = null
 var scene: Node = null
 var frame := 0
@@ -54,7 +62,7 @@ func _off(rule: String, line: String, n: int = 1) -> void:
 	if not found.has(rule):
 		found[rule] = {"n": 0, "lines": []}
 	found[rule]["n"] = int(found[rule]["n"]) + n
-	if (found[rule]["lines"] as Array).size() < 6 and line != "":
+	if (found[rule]["lines"] as Array).size() < max_lines and line != "":
 		(found[rule]["lines"] as Array).append(line)
 
 
@@ -67,6 +75,8 @@ func _initialize() -> void:
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("--days="):
 			days = int(a.substr(7))
+		elif a.begins_with("--lines="):
+			max_lines = int(a.substr(8))
 		elif a.begins_with("--town="):
 			town = a.substr(7)
 	if not ADAPTERS.has(town):
@@ -137,6 +147,8 @@ func _run() -> void:
 	var routes0 := int(ad.call("route_failures"))
 	var t_start: float = float(ad.call("now"))
 	var day0 := int(floor(t_start / 1440.0))
+	var c9_tally := {}
+	var c9_roles := {}
 	for k: int in range(days * 1440):
 		ad.call("step", 1.0)
 		var t: float = float(ad.call("now"))
@@ -150,7 +162,7 @@ func _run() -> void:
 				far_since[i] = -1
 				continue
 			var d: float = (pv["pos"] as Vector2).distance_to(prev_pos[i] as Vector2)
-			if d > teleport_m:
+			if d > maxf(teleport_m, float(pv.get("m_min", 0.0)) * 1.25 + 3.0):
 				teleports += 1
 				tele_people[i] = true
 				if teleports <= 4:
@@ -189,19 +201,40 @@ func _run() -> void:
 					meals0[i2] = int(pv2["meals"])
 					drinks0[i2] = int(pv2["drinks"])
 					continue
-				if int(pv2["meals"]) >= 0:
+				# a day is judged for meals only if the run saw it from before breakfast: the first day of a run begun at
+				# 11:00 has half its meals behind it (every town's day 30 failed on it)
+				var whole_day: bool = day - 1 > day0 or fposmod(t_start / 60.0, 24.0) < FIRST_DAY_BY_H
+				if int(pv2["meals"]) >= 0 and whole_day:
 					var e: int = int(pv2["meals"]) - int(meals0[i2])
 					if e < MEALS_DAY:
 						_off("C9 meals", "%s (%s) ate %d times on day %d" % [pv2["id"], pv2["role"], e, day - 1])
-				if int(pv2["drinks"]) >= 0:
+						c9_tally["ate|%d" % (day - 1)] = int(c9_tally.get("ate|%d" % (day - 1), 0)) + 1
+						c9_roles[str(pv2["role"])] = int(c9_roles.get(str(pv2["role"]), 0)) + 1
+				if int(pv2["drinks"]) >= 0 and whole_day:
 					var dr: int = int(pv2["drinks"]) - int(drinks0[i2])
 					if dr < DRINKS_DAY:
 						_off("C9 meals", "%s (%s) drank %d times on day %d" % [pv2["id"], pv2["role"], dr, day - 1])
+						c9_tally["drank|%d" % (day - 1)] = int(c9_tally.get("drank|%d" % (day - 1), 0)) + 1
 				meals0[i2] = int(pv2["meals"])
 				drinks0[i2] = int(pv2["drinks"])
 			for pid: Variant in (ad.call("worked_places") as Array):
 				if not worked_day.has("%d|%s" % [day - 1, str(pid)]):
 					_off("C7 work", "nobody worked at %s on day %d" % [str(pid), day - 1])
+	if not c9_tally.is_empty():
+		var keys_t: Array = c9_tally.keys()
+		keys_t.sort()
+		var parts_t := PackedStringArray()
+		for k_t: Variant in keys_t:
+			var kp: PackedStringArray = str(k_t).split("|")
+			parts_t.append("%d %s too little on day %s" % [int(c9_tally[k_t]), kp[0], kp[1]])
+		var roles_t: Array = c9_roles.keys()
+		roles_t.sort_custom(func(x: Variant, y: Variant) -> bool: return int(c9_roles[x]) > int(c9_roles[y]))
+		var by_role := PackedStringArray()
+		for r_t: Variant in roles_t.slice(0, 6):
+			by_role.append("%s %d" % [str(r_t), int(c9_roles[r_t])])
+		(found["C9 meals"]["lines"] as Array).push_front(", ".join(parts_t) + (" (day %d began at the run's start)" % day0) + ("; by role: " + ", ".join(by_role) if not by_role.is_empty() else ""))
+	if fposmod(t_start / 60.0, 24.0) >= FIRST_DAY_BY_H:
+		print("      (C9: day %d not judged for meals: the run began at %02d:%02d, after breakfast)" % [day0, int(fposmod(t_start / 60.0, 24.0)), int(t_start) % 60])
 	if n > 0 and int(ad.call("person", recs[0])["meals"]) < 0:
 		_miss("C9 meals", "the town keeps no count of meals")
 	if teleports > 0:
@@ -321,11 +354,11 @@ func _goods_minute(h0: Dictionary, h1: Dictionary, led0: Dictionary, led1: Dicti
 			if dq > EPS:
 				if not rises.has(g):
 					rises[g] = []
-				(rises[g] as Array).append([k, dq, b[0]])
+				(rises[g] as Array).append([k, dq, _hold_pts(b)])
 			elif dq < -EPS:
 				if not falls.has(g):
 					falls[g] = []
-				(falls[g] as Array).append([k, -dq, a[0]])
+				(falls[g] as Array).append([k, -dq, _hold_pts(a)])
 	for g: String in rises:
 		var made: float = _col_delta(led0, led1, g, "made") + _col_delta(led0, led1, g, "imported")
 		for r: Array in rises[g]:
@@ -337,17 +370,20 @@ func _goods_minute(h0: Dictionary, h1: Dictionary, led0: Dictionary, led1: Dicti
 			var best := INF
 			var from := ""
 			for f: Array in fl:
-				var dd: float = (f[2] as Vector2).distance_to(r[2] as Vector2)
+				var dd: float = _pts_gap(f[2], r[2])
 				if dd < best:
 					best = dd
 					from = str(f[0])
+			if best > HAND_M and made <= EPS and _through_store(h0, h1, g, from, str(r[0]), fl, r):
+				continue
 			if best > HAND_M and made <= EPS:
 				_off("I2 teleport", "%.2f kg %s from %s to %s, %.0f m apart, %s" % [float(r[1]), g, from, r[0], best, stamp])
 	var users: Array = []
 	var users_read := false
 	for g2: String in falls:
 		var used: float = _col_delta(led0, led1, g2, "consumed") + _col_delta(led0, led1, g2, "used")
-		if used <= EPS or rises.has(g2):
+		# (a minute the good rotted in the stores, KTownSpoil's nightly sweep: its falls are the rot, booked as spoiled)
+		if used <= EPS or rises.has(g2) or _col_delta(led0, led1, g2, "spoiled") > EPS:
 			continue
 		if not users_read:
 			users = ad.call("users")
@@ -357,11 +393,49 @@ func _goods_minute(h0: Dictionary, h1: Dictionary, led0: Dictionary, led1: Dicti
 				continue
 			var near := false
 			for u: Vector2 in users:
-				if u.distance_to(f2[2] as Vector2) < NEAR_USE_M:
+				if _pts_gap([u], f2[2]) < NEAR_USE_M:
 					near = true
 					break
 			if not near:
 				_off("I3 used remote", "%.2f kg %s used from %s with nobody eating or working there, %s" % [float(f2[1]), g2, f2[0], stamp])
+
+
+## a holder's points: [pos, goods] is at one point; [pos, goods, [more points]] is a place with several where it hands
+## goods over (a depot's bays: the town's own audit takes any of them)
+func _hold_pts(h: Array) -> Array:
+	var out: Array = [h[0]]
+	if h.size() > 2:
+		out.append_array(h[2] as Array)
+	return out
+
+
+## two carriers' hand-over through a store in one minute (one sets the goods down at its door, the other takes them
+## up): the store's count does not move (it may hold none of it before or after), so the runner sees one carrier's fall
+## and the other's rise. Passed when a place (a store the adapter reports, empty or not) stands within reach of both
+func _through_store(h0: Dictionary, h1: Dictionary, g: String, from: String, to: String, fl: Array, r: Array) -> bool:
+	if not from.begins_with("cit:") or not to.begins_with("cit:"):
+		return false
+	var pf: Array = []
+	for f: Array in fl:
+		if str(f[0]) == from:
+			pf = f[2]
+	for k: String in h1:
+		if k.begins_with("cit:"):
+			continue
+		var b: Array = h1[k]
+		var pk := _hold_pts(b)
+		if _pts_gap(pk, pf) <= HAND_M and _pts_gap(pk, r[2]) <= HAND_M:
+			return true
+	return false
+
+
+## the least distance between two holders' points
+func _pts_gap(pa: Array, pb: Array) -> float:
+	var best := INF
+	for p: Variant in pa:
+		for q: Variant in pb:
+			best = minf(best, (p as Vector2).distance_to(q as Vector2))
+	return best
 
 
 func _col_delta(l0: Dictionary, l1: Dictionary, g: String, col: String) -> float:
@@ -377,6 +451,10 @@ func _money_and_trade() -> void:
 		var bad: Array = (km as RefCounted).call("check")
 		if not bad.is_empty():
 			_off("M1 money books", "the accounts' books do not close: %s" % str(bad.slice(0, 3)), bad.size())
+		# a town that keeps its old money fields as mirrors of the accounts: a field written past the accounts
+		if ad.has_method("money_mirror_off"):
+			for ln: Variant in (ad.call("money_mirror_off") as Array):
+				_off("M1 money books", "a field off its account: %s" % str(ln))
 	var tr: Variant = ad.call("trade_once")
 	if tr == null:
 		_off("T1 trade", "no trade screen: the player cannot buy at a market through KTrade")
