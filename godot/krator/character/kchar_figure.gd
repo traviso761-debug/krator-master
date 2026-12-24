@@ -355,6 +355,7 @@ static func _build(glb: String, lite: bool = false) -> Array:
 			next_extra += 1
 		var regions := []                 # per surface: whether it is the joined skin (hidden by region)
 		var joined := {}
+		var region_tris := []             # per region of the skin, its triangles in the base mesh (_hidden_by)
 		var verts0 = null                 # the first surface's positions and shapes (the cloth chains' rest)
 		var y_lo := INF
 		var y_hi := -INF
@@ -381,10 +382,12 @@ static func _build(glb: String, lite: bool = false) -> Array:
 				mine.append({"n": arrays[Mesh.ARRAY_VERTEX].size(), "region": null, "pos": []})
 			for sf in mine:
 				var arr := arrays
+				var region_tri := PackedInt32Array()
 				if sf.has("keep"):
 					var keep := B.slice(o0 + int(sf["keep"]), o0 + int(sf["keep"]) + 4 * int(sf["n"])).to_int32_array()
 					var tris := B.slice(o0 + int(sf["tris"][0]), o0 + int(sf["tris"][0]) + 4 * int(sf["tris"][1])).to_int32_array()
 					arr = _subset(arrays, keep, tris)
+					region_tri = tris
 				var is_outfit_glb: bool = (not lite) and (not bool(sf.has("keep"))) and (not is_base_glb) and (arr[Mesh.ARRAY_TEX_UV2] == null)
 				if is_outfit_glb and mat is BaseMaterial3D:
 					var bmat := mat as BaseMaterial3D
@@ -419,6 +422,9 @@ static func _build(glb: String, lite: bool = false) -> Array:
 				if sf.has("keep"):
 					# a region of the skin: joined to the others below, each vertex carrying its region (CUSTOM0)
 					_join(joined, arr, bs, int(sf["region"]))
+					if region_tris.size() <= int(sf["region"]):
+						region_tris.resize(int(sf["region"]) + 1)
+					region_tris[int(sf["region"])] = region_tri
 					joined["mat"] = mat
 					joined["name"] = nm
 					continue
@@ -545,7 +551,7 @@ static func _build(glb: String, lite: bool = false) -> Array:
 			if sf.get("region") != null:
 				ground = H.get("ground")
 		built.append({"mesh": mesh, "skin": skin, "shapes": shapes, "regions": regions, "ground": ground, "verts0": verts0, "offs0": offs0,
-			"whole": whole, "cover": H.get("cover", []), "cover_items": H.get("cover_items", {}), "y_lo": y_lo, "y_hi": y_hi, "joined": joined.get("arr"),
+			"whole": whole, "cover": H.get("cover", []), "region_tris": region_tris, "hidden_by": {}, "y_lo": y_lo, "y_hi": y_hi, "joined": joined.get("arr"),
 			"blink": blink_idx, "talk_open": talk_extra_idx, "brow_up": brow_extra_idx})
 	scene.free()
 	if lite:
@@ -563,6 +569,32 @@ static func _build(glb: String, lite: bool = false) -> Array:
 			break
 	_cache[glb] = built
 	return built
+
+
+# The skin's regions an item hides: those it hides every triangle of, by its own bits in the kit (`hide`, one a triangle of the
+# base mesh). Kept with the mesh, which every figure shares. The bin of the base's shapes lists them too (`cover`), but as the kit
+# was when it was built, and it is git-ignored while the kit is not: in a checkout whose bin was older than an outfit nothing hid
+# the skin under it, and the Beast Riders' knees came through their trousers when they sat
+static func _hidden_by(b: Dictionary, it: Dictionary) -> PackedInt32Array:
+	var kept: Dictionary = b["hidden_by"]
+	var id := str(it.get("id", ""))
+	if kept.has(id):
+		return kept[id]
+	var out := PackedInt32Array()
+	var bits := Marshalls.base64_to_raw(str(it["hide"])) if it.get("hide") else PackedByteArray()
+	var n := bits.size() * 8
+	var by_region: Array = b["region_tris"] if n > 0 else []
+	for r in by_region.size():
+		var tris: PackedInt32Array = by_region[r] if by_region[r] != null else PackedInt32Array()
+		var whole := not tris.is_empty()
+		for t in tris:
+			if t >= n or (bits[t >> 3] >> (t & 7)) & 1 == 0:
+				whole = false
+				break
+		if whole:
+			out.append(r)
+	kept[id] = out
+	return out
 
 
 # the skin's regions as one surface: each region's arrays and shapes appended, its indices moved past the vertices
@@ -937,38 +969,11 @@ func apply(rec: Dictionary) -> void:
 				nm.normal_texture = det_tex[1]
 				nm.uv1_scale = Vector3(float(det["repeat"]), float(det["repeat"]), 1.0)
 			if b["regions"][s]:
-				var nreg: int = maxi(1, b["cover"].size())
+				var nreg: int = maxi(1, maxi(b["cover"].size(), b["region_tris"].size()))
 				var hide := Image.create(nreg, 1, false, Image.FORMAT_R8)
-				# the regions each item covers, turned round once for the mesh (it is shared by every figure): a figure
-				# then asks only for the few items it wears, not every region's list of the thousands that could cover it
-				# cover's indices are kit.items' when the bin was built (merge_native_overlay.py); a bin that names their
-				# ids (cover_items: refresh_base_cover.py) is read by id, so a kit that moved since cannot hide the wrong skin
-				if not b.has("cover_by_item"):
-					var remap := {}
-					var c_ids: Dictionary = b.get("cover_items", {})
-					if not c_ids.is_empty():
-						var at := {}
-						for k in items.size():
-							at[str(items[k].get("id", ""))] = k
-						for ck_s in c_ids:
-							remap[int(ck_s)] = int(at.get(str(c_ids[ck_s]), -1))
-					elif not b["cover"].is_empty():
-						# by index only: right only while the kit has not moved since the bin was built (the Bus Wizard's hands)
-						push_warning("KCharFigure: the skin cover names items by index, not id; if skin shows through or vanishes, run godot/tools/godot_native_garments/refresh_base_cover.py")
-					var by_item := {}
-					for r in b["cover"].size():
-						for i in b["cover"][r]:
-							var ck := int(remap.get(int(i), int(i)))
-							if ck < 0:
-								continue
-							if not by_item.has(ck):
-								by_item[ck] = []
-							(by_item[ck] as Array).append(r)
-					b["cover_by_item"] = by_item
-				var cover_by: Dictionary = b["cover_by_item"]
 				for wi in worn:
-					for r in (cover_by.get(int(wi), []) as Array):
-						hide.set_pixel(int(r), 0, Color(1, 0, 0))
+					for r in _hidden_by(b, items[int(wi)]):
+						hide.set_pixel(r, 0, Color(1, 0, 0))
 				m = _skin_mat(m as BaseMaterial3D, hide)
 				if not det_tex.is_empty():
 					var dsm := m as ShaderMaterial
@@ -993,8 +998,8 @@ func apply(rec: Dictionary) -> void:
 					edge = Image.create(nreg, 1, false, Image.FORMAT_R8)
 					for wi in worn:
 						if not furred.has(int(wi)):
-							for r in (cover_by.get(int(wi), []) as Array):
-								edge.set_pixel(int(r), 0, Color(1, 0, 0))
+							for r in _hidden_by(b, items[int(wi)]):
+								edge.set_pixel(r, 0, Color(1, 0, 0))
 				_coat(m, b, mi, rec, gain, hide, edge)
 			if part["role"] == "armour" or part["role"] == "mod":
 				var legs: bool = part["slot"] == "legs"

@@ -8,9 +8,13 @@ merge or a culture's module that moves the native kit leaves the bin's indices p
 trousers hid none.
 
 This tool recomputes each region's cover from the current kit's hide bitsets over that region's triangles, and writes
-it back with `cover_items` (per index the cover uses, that item's id: kchar_figure.gd maps them to the kit's indices at
-run time, so a later shift cannot hide the wrong skin again). The blob (the shapes) is kept byte for byte. If a current item hides only part of a
-region, the regions themselves are stale: the tool says so and writes nothing; rebuild with merge_native_overlay.py.
+it back with `cover_items` (per index the cover uses, that item's id). The blob (the shapes) is kept byte for byte. If a
+current item hides only part of a region, the regions themselves are stale: the tool says so and writes nothing; rebuild
+with merge_native_overlay.py.
+
+The figure does not read this table any more (2026-12-24): kchar_figure.gd `_hidden_by` works out the same from each worn
+item's own hide bits. A bin older than an outfit knew nothing of it, by id or by index, and hid no skin under it: the Beast
+Riders' knees came through their trousers when they sat. It still takes the regions from the bin, so stale regions matter.
 
     python godot/tools/godot_native_garments/refresh_base_cover.py [--check] [--body mpfb_male] [--data <godot/data>]
 --check reports and exits 1 when a bin is stale, writing nothing.
