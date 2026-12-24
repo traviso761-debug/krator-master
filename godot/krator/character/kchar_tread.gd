@@ -21,6 +21,7 @@ extends RefCounted
 ## floor or sinks into it: its feet are laid flat key by key wherever they are near the floor, and the hips go up or down with the one that
 ## bears. Where the recording has a foot, or a whole leg, back to front for a while, it is turned round first. A strike cut from one goes into
 ## the guard as that stands now.
+## And a clip that sits lower than the worlds have their seats, as all but two of the woman's did, is lifted onto the seat (_onto_seat).
 ##
 ## tests/character/walker_feet_test.gd holds them to it, on every body.
 const KSeats := preload("res://krator/kseats.gd")
@@ -29,6 +30,7 @@ const KSeats := preload("res://krator/kseats.gd")
 const WALKS := ["walk", "walk_formal", "walk_carry", "crouch_walk", "walk_limp", "walk_injured", "walk_bucket", "bow_walk", "spear_walk",
 	"walk_shoot_high", "push", "ual_crouch_walk", "ual_carry", "ual_push"]
 const SEATS := ["ual_drive", "dozing", "sit_floor"]                    # sat down, beside those with their seat in clips.json's scene
+const GROUND := ["sit_floor"]                                          # as high as on a chair, but the worlds have it on the bare ground
 const HANDS_ON := ["door", "handles", "bench", "hammer"]              # what clips.json's derive says of hands that hold on to something
 const SADDLES := ["camel_ride", "camel_ride_walk", "andaru_beetle_lance_couch"]
 const MOUNTS := ["camel_mount", "camel_dismount"]                      # from the floor up into one, and down: up there the feet hang
@@ -94,6 +96,11 @@ const FOLDS := [40.0, 25.0]      # and how near the shin a foot is folded up
 const SPUN := 100.0              # degrees: a thigh and a shin that both turn by more from one key to the next were turned about themselves
 const MENDED := "treads"         # the mark on a clip that has been put right
 const SEAT := "seat"             # and on one that sits on a chair, a stool or a bench: how far that has the hips under where they are at rest
+const SUNK := 0.02               # metres: a clip with the hips this much too low for the worlds' seats sits in them
+const LIES_ON := [0.18, 0.28]    # metres from the middle of a thigh or a shin: a palm lies on that leg, and has no more to do with it;
+const RESTS_ON := [0.12, 0.2]    # and so with an elbow
+const STRETCHED := [0.94, 0.99]  # of an arm's length: rather than reach further than this a hand slides up the thigh, and no arm is ever longer
+const ELBOW := 0.02              # metres: an elbow this far off the line from shoulder to wrist shows which way it bends
 
 ## clip `nm`, its feet put right. `clip_data` is clips.json's clips by key; `lib` has the clips put right before this one
 static func mend(nm: String, a: Animation, sk: Skeleton3D, clip_data: Dictionary, lib: AnimationLibrary) -> Animation:
@@ -134,10 +141,179 @@ static func mend(nm: String, a: Animation, sk: Skeleton3D, clip_data: Dictionary
 	if _level(a, sk, rig, stays, aloft, nm in MOUNTS) and not stays:
 		a.set_meta(MENDED, true)
 	if sits:
+		if not nm in GROUND:
+			_onto_seat(a, sk, of, ((clip_data.get(nm, {}) as Dictionary).get("derive", {}) as Dictionary).has("trade"))
 		_sit(a, sk)
 	if nm == GUARD:
 		a.set_meta(GUARD, [was, _first_key(a)])
 	return a
+
+
+# Each body's clips were made to its own legs, and the chair with them: the woman's sit 9 to 11 cm lower than the man's, by whose the worlds have
+# their seats (KSeats.HIPS; a clip for a seat of another height says so there). A clip that sits lower than that is lifted onto the seat, at each
+# key by as much of it as the hips have gone down by then, and the legs bent again to feet that stay where they are. All above goes up with the
+# hips, the hands of one who `works` too; what else lies on a leg stays on it (_rest)
+static func _onto_seat(a: Animation, sk: Skeleton3D, of: PackedStringArray, works: bool) -> void:
+	var seat: Vector2 = KSeats.HIPS["ual_sit"]
+	for w in of:
+		if KSeats.HIPS.has(w):
+			seat = KSeats.HIPS[w]
+			break
+	var legs := _legs(a, sk, 1, true)
+	if legs.is_empty():
+		return
+	var place := a.find_track(NodePath("Skeleton3D:Hips"), Animation.TYPE_POSITION_3D)
+	var hips := a.find_track(NodePath("Skeleton3D:Hips"), Animation.TYPE_ROTATION_3D)
+	var n := a.track_get_key_count(place)
+	var stood := sk.get_bone_rest(sk.find_bone("Hips")).origin.y
+	var under := 0.0
+	for k in n:
+		under = maxf(under, stood - (a.track_get_key_value(place, k) as Vector3).y)
+	var lift := seat.x - (stood - under)
+	if lift < SUNK:
+		return
+	var ups := PackedFloat32Array()
+	for k in n:
+		ups.append(lift * clampf((stood - (a.track_get_key_value(place, k) as Vector3).y) / under, 0.0, 1.0))
+	var bent := []
+	for g in legs:
+		_knees(g)
+		bent.append(range(n).map(func(k: int) -> Array: return _bent(g, k, -ups[k], g.ankle[k])))
+	if not works:
+		_rest(a, sk, ups, legs, bent)
+	for i in legs.size():
+		var g := legs[i]
+		for k in n:
+			var thigh: Quaternion = bent[i][k][0]
+			var shin: Quaternion = bent[i][k][1]
+			a.track_set_key_value(g.tracks[0], k, ((a.track_get_key_value(hips, k) as Quaternion).inverse() * thigh).normalized())
+			a.track_set_key_value(g.tracks[1], k, (thigh.inverse() * shin).normalized())
+			a.track_set_key_value(g.tracks[2], k, (shin.inverse() * g.foot[k] * g.foot_rest).normalized())
+	for k in n:
+		a.track_set_key_value(place, k, (a.track_get_key_value(place, k) as Vector3) + Vector3(0.0, ups[k], 0.0))
+
+
+# the body gone up by `ups` from the legs, now `bent`: where an elbow rests on one the clip leans further forward, all the way by the same part of
+# what it does, until it rests there again; and a hand that lay on one stays on it, turning with it, further up the thigh where the arm would
+# have to stretch
+static func _rest(a: Animation, sk: Skeleton3D, ups: PackedFloat32Array, legs: Array[Leg], bent: Array) -> void:
+	var place := a.find_track(NodePath("Skeleton3D:Hips"), Animation.TYPE_POSITION_3D)
+	var arms := []                                               # of each its bones, from the hips to the hand, and their tracks
+	for side: String in ["Left", "Right"]:
+		var bones := [sk.find_bone(side + "Hand")]
+		while sk.get_bone_parent(bones[0]) >= 0:
+			bones.push_front(sk.get_bone_parent(bones[0]))
+		var tracks := bones.map(func(b: int) -> int: return a.find_track(NodePath("Skeleton3D:" + sk.get_bone_name(b)), Animation.TYPE_ROTATION_3D))
+		if tracks.any(func(t: int) -> bool: return t < 0 or a.track_get_key_count(t) != ups.size()):
+			return
+		arms.append([bones, tracks, sk.get_bone_rest(sk.find_bone(side + "HandMiddle1")).origin * 0.7])
+	var trunk := 0                                               # so many bones of the back both have, after the hips
+	while arms[0][0][trunk + 1] == arms[1][0][trunk + 1]:
+		trunk += 1
+	var as_is := []                                              # at each key where the bones are and how they are turned, for each arm,
+	var side_on: Array[Vector3] = []                             # the way to the left, which one leans forward about,
+	var leans := PackedFloat32Array()                            # how far one does,
+	var further := 0.0                                           # and by how much of that it is too little while an elbow rests
+	var leant_so := 0.0
+	var rests := 0.0
+	for k in ups.size():
+		var up := Vector3(0.0, ups[k], 0.0)
+		side_on.append((legs[0].hip[k] - legs[1].hip[k]).slide(Vector3.UP).normalized())
+		var ahead := side_on[k].cross(Vector3.UP)
+		as_is.append([])
+		for arm: Array in arms:
+			var at: Array[Vector3] = [a.track_get_key_value(place, k)]
+			var turn: Array[Quaternion] = [a.track_get_key_value(arm[1][0], k)]
+			for i in range(1, arm[0].size()):
+				at.append(at[-1] + turn[-1] * sk.get_bone_rest(arm[0][i]).origin)
+				turn.append(turn[-1] * (a.track_get_key_value(arm[1][i], k) as Quaternion))
+			as_is[k].append([at, turn])
+			var back := at[trunk + 1] - at[1]
+			if leans.size() == k:
+				leans.append(maxf(0.0, Vector2(back.dot(ahead), back.y).angle_to(Vector2(0.0, 1.0))))
+			var on := _on_leg(at[-2], k, up, legs, bent, RESTS_ON)
+			if on[0] > 0.0 and leans[k] > 0.0:
+				var to: Vector3 = on[1] - up - at[1]
+				var lean := 0.0
+				for i in 5:
+					var by := _leant(at, trunk, side_on[k], lean)[-2] - at[1]
+					lean += Vector2(to.dot(ahead), to.y).angle_to(Vector2(by.dot(ahead), by.y))
+				further += on[0] * maxf(0.0, lean)
+				leant_so += on[0] * leans[k]
+				rests = maxf(rests, on[0])
+	for k in ups.size():
+		var up := Vector3(0.0, ups[k], 0.0)
+		var lean := leans[k] * rests * further / maxf(leant_so, 0.001)
+		if lean > 0.0:
+			for i in range(1, trunk + 1):
+				var turn: Array[Quaternion] = as_is[k][0][1]
+				a.track_set_key_value(arms[0][1][i], k, (turn[i - 1].inverse() * Quaternion(side_on[k], lean / trunk) * turn[i]).normalized())
+		var leant := Quaternion(side_on[k], lean)
+		for i in arms.size():
+			var tracks: Array = arms[i][1]
+			var turn: Array[Quaternion] = as_is[k][i][1]
+			var was: Array[Vector3] = as_is[k][i][0]
+			var palm := turn[-1] * (arms[i][2] as Vector3)
+			var on := _on_leg(was[-1] + palm, k, up, legs, bent, LIES_ON)
+			if on[0] == 0.0:
+				continue
+			var at := _leant(was, trunk, side_on[k], lean)
+			var shoulder := at[-3] + up
+			var hand := leant.slerp(on[2], on[0])
+			var long := was[-3].distance_to(was[-2]) + was[-2].distance_to(was[-1])
+			var wrist: Vector3 = on[1] - (on[2] as Quaternion) * palm - shoulder
+			var easy := maxf(long * STRETCHED[0], was[-3].distance_to(was[-1]))
+			if wrist.length() > easy:
+				var down: Vector3 = on[3]
+				var by := wrist.dot(down)
+				wrist -= down * maxf(0.0, by - sqrt(maxf(0.0, by * by - wrist.length_squared() + easy * easy)))
+			wrist = (at[-1] + up - shoulder).lerp(wrist, on[0])
+			var far := wrist.length() / long
+			if far > STRETCHED[0]:
+				var over: float = STRETCHED[1] - STRETCHED[0]
+				wrist *= (STRETCHED[0] + over * tanh((far - STRETCHED[0]) / over)) / far
+			var bends := (at[-2] - at[-3]).slide((at[-1] - at[-3]).normalized())
+			var out := Vector3(0.9 * (1 - 2 * i), -1.0, -0.3).normalized().lerp(bends.normalized(), smoothstep(0.0, ELBOW, bends.length()))
+			var turns := bend(shoulder, at[-2] + up, at[-1] + up, shoulder + wrist, out)
+			var upper: Quaternion = turns[0] * leant * turn[-3]
+			var fore: Quaternion = turns[1] * turns[0] * leant * turn[-2]
+			a.track_set_key_value(tracks[-3], k, ((leant * turn[-4]).inverse() * upper).normalized())
+			a.track_set_key_value(tracks[-2], k, (upper.inverse() * fore).normalized())
+			a.track_set_key_value(tracks[-1], k, (fore.inverse() * hand * turn[-1]).normalized())
+
+
+# where the bones at `at`, from the hips up, come to as the `trunk` ones after the hips lean by `lean` about `side_on` between them
+static func _leant(at: Array[Vector3], trunk: int, side_on: Vector3, lean: float) -> Array[Vector3]:
+	var out: Array[Vector3] = [at[0], at[1]]
+	for i in range(2, at.size()):
+		out.append(out[-1] + Quaternion(side_on, lean * minf(i - 1, trunk) / trunk) * (at[i] - at[i - 1]))
+	return out
+
+
+# how far `p` lies on the legs at key `k`, 1 to 0 as it is `within` so far from the middle of a thigh or a shin; and with the hips gone up by `up` and the
+# legs `bent`, where it lies then, how far that turns it, and which way is down the thigh
+static func _on_leg(p: Vector3, k: int, up: Vector3, legs: Array[Leg], bent: Array, within: Array) -> Array:
+	var near := INF
+	var to := p
+	var turn := Quaternion()
+	var down := Vector3.ZERO
+	var sum := 0.0
+	for i in legs.size():
+		var g := legs[i]
+		var thigh: Quaternion = bent[i][k][0] * g.thigh[k].inverse()
+		var shin: Quaternion = bent[i][k][1] * g.shin[k].inverse()
+		var hip := g.hip[k] + up
+		var knee := hip + thigh * (g.knee[k] - g.hip[k])
+		for part: Array in [[g.hip[k], g.knee[k], thigh, hip], [g.knee[k], g.ankle[k], shin, knee]]:
+			var by := p.distance_to(Geometry3D.get_closest_point_to_segment(p, part[0], part[1]))
+			near = minf(near, by)
+			var w := pow(maxf(0.0, within[1] - by), 2.0)
+			if w > 0.0:                                          # (by the knee it goes by both)
+				sum += w
+				to = to.lerp(part[3] + part[2] * (p - part[0]), w / sum)
+				turn = turn.slerp(part[2], w / sum)
+				down = down.lerp((knee - hip).normalized(), w / sum)
+	return [1.0 - smoothstep(within[0], within[1], near), to, turn, down.normalized()]
 
 
 # how low a seat has the hips, at their lowest, said on the clip: KCharFigure keeps them there and brings the feet to the floor, whatever its legs

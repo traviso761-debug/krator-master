@@ -43,7 +43,8 @@ const UP_S := 1.0
 const SWAP_S := 0.45                # the origin's shift between two seated clips whose hips lie differently
 ## what each purpose is sat for with
 const CLIPS := {"eat": "sit_drink", "drink": "sit_drink", "relax": "ual_sit", "social": "ual_sit_talk", "sit": "ual_sit"}
-## each seated clip's hips over its own origin: (height, how far in front: - behind)
+## each seated clip's hips over its own origin: (height, how far in front: - behind). The neutral man's; a body whose clip sits lower, as the
+## woman's do, is lifted up to them as it is loaded (character/kchar_tread.gd), so a new seated clip for another height of seat goes in here
 const HIPS := {"ual_sit": Vector2(0.62, -0.27), "ual_sit_talk": Vector2(0.62, -0.27), "ual_sit_down": Vector2(0.62, -0.27),
 	"ual_sit_up": Vector2(0.62, -0.27), "sit_drink": Vector2(0.57, 0.01), "clap_sit": Vector2(0.62, -0.05),
 	"sit_crosslegged": Vector2(0.19, -0.02)}

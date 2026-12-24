@@ -10,6 +10,7 @@ const PlayerAvatar := preload("res://krator/player_avatar.gd")
 const KPartyMember := preload("res://krator/party/kparty_member.gd")
 const KCharStride := preload("res://krator/character/kchar_stride.gd")
 const KCharTread := preload("res://krator/character/kchar_tread.gd")
+const KSeats := preload("res://krator/kseats.gd")
 const DIR := "res://data/characters"
 const DT := 1.0 / 60.0
 const ON_FLOOR := 0.02                     # metres over the lowest the feet go
@@ -302,7 +303,8 @@ func _clips(who: String, body: String) -> void:
 
 
 # the measures have teeth: each of these clips as it came, before KCharFigure.clip_library puts it right, is found at fault. And a seat
-# finds the hips where they were, and a foot that is crossed over the other leg, or lies on a bed, is not pulled down to the floor
+# finds the hips where they were, but for a clip made for a lower chair than the worlds have (the woman's), which finds them that much higher, on
+# theirs; and a foot that is crossed over the other leg, or lies on a bed, is not pulled down to the floor
 func _came(who: String, town: KCharFigure) -> void:
 	var step := func(dt := DT) -> void: town.step_crowd_lod(dt)
 	var clips := CLIPS.map(func(c: Array) -> String: return c[0])
@@ -324,10 +326,12 @@ func _came(who: String, town: KCharFigure) -> void:
 				fair.append("%s: %.1f under, %.1f over, %.1f from flat" % [clip, r["under"], r["over"], r["tilt"]])
 			if PLACES[how][4]:
 				var now: PackedFloat32Array = _on_floor(town, clip, step)["hips"]
+				var up: float = (KSeats.HIPS.get(clip, KSeats.HIPS["ual_sit"]) as Vector2).x * 100.0 - Array(r["hips"]).min()
+				up = up if up > 2.0 else 0.0
 				var most := 0.0
 				for i in now.size():
-					most = maxf(most, absf(now[i] - r["hips"][i]))
-				if most > 0.3 or now.size() < 10:
+					most = maxf(most, absf(now[i] - r["hips"][i] - up))
+				if most > (0.3 if up == 0.0 else 0.5) or now.size() < 10:
 					moved.append("%s %.1f cm" % [clip, most])
 	for clip: String in SEVERAL_WAYS:
 		var r := _on_floor(town, "came/" + clip, step)
@@ -347,7 +351,7 @@ func _came(who: String, town: KCharFigure) -> void:
 		for side in 2:
 			if now[side] < then[side] - 1.0:
 				moved.append("%s's %s foot %.1f cm up and not %.1f" % [clip, ["left", "right"][side], now[side], then[side]])
-	ok("%s sits as high as before, and lies with the feet up" % who, moved.is_empty(), ", ".join(PackedStringArray(moved)))
+	ok("%s sits as high as before, or up on the worlds' seats, and lies with the feet up" % who, moved.is_empty(), ", ".join(PackedStringArray(moved)))
 
 
 # and every clip, in short: none that is put right goes far into the floor; a capture stands on its soles, and in any other clip but in water, on

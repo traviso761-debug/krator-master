@@ -3,9 +3,12 @@ extends "res://tests/character/walker_feet_test.gd"
 # over the figure's origin, whoever sits down on it. So the underside of the body, its own skin as posed, is to be where the neutral body has
 # it in the same clip, and the soles where that one has them, which is on the floor. So too while one sits down or gets up, starting and
 # ending at one's own height, in the quarter second in which one clip gives way to the next, and in the frame in which one is over.
+# And that neutral body is to sit on that seat itself, a woman's too, whose clips were made for a chair 10 cm lower (KCharTread._onto_seat): her
+# soles on the floor all the same, a hand or an elbow that lay on her leg still on it, and both of a rower's still on the oars.
 #   python tools/harness.py lock --lane auto --stall 60 --desc feet -- godot --headless --path godot --script res://tests/character/sitter_feet_test.gd
 # Needs a body's pieces (data/characters/pieces/mpfb_male, mpfb_female); a body that is not there is skipped, and none at all fails. A body's name
 # after "--" (male, female) has that one alone.
+const Ferry := preload("res://krator/xa_longtail_ferry.gd")
 const FRAME := 1.0 / 60.0
 const HEIGHTS := [-1.0, -0.4, 0.5, 1.0]
 # every clip that sits on a chair, a stool or a bench (gourd_pyrography, dozing, ual_drive and sit_floor say nothing of theirs in clips.json;
@@ -13,6 +16,7 @@ const HEIGHTS := [-1.0, -0.4, 0.5, 1.0]
 const CHAIRS := ["sit", "sit_f", "sit_drink", "sit_answer", "write", "read", "ual_sit", "ual_sit_talk", "clap_sit", "weave", "milk", "row", "paddle",
 	"gourd_pyrography", "dozing", "ual_drive", "sit_floor"]
 const MOMENTS := [0.1, 0.35, 0.6, 0.85]    # of a clip
+const GROUND := ["sit_floor"]              # these the worlds have on the bare ground, not on a seat
 const DOWN_UP := {"sit_down": true, "ual_sit_down": true, "stand_up": false, "ual_sit_up": false}      # whether it is down
 # clip after clip: down from a stand and up again, down by the clip for it, from one seat to another, and back up before down is over;
 # and clips that play once, to their end ("") and on to what was playing before
@@ -20,6 +24,14 @@ const CHANGES := [["idle_4", "sit"], ["sit", "idle_4"], ["idle_4", "ual_sit_down
 	["idle_4", "ual_sit", "idle_4"], ["sit", "sit_down", ""], ["idle_4", "stand_up", ""], ["idle_4", "ual_sit_up", ""], ["idle_4", "attack", ""]]
 const SEAT := 2.0                          # cm: so far the body's underside may be from the neutral body's,
 const SOLE := 0.7                          # and so far a sole
+const IN_IT := 2.5                         # cm: the neutral body is no deeper in the seat than this, nor a woman's further over it (a man's is: in sit_f and
+                                           # sit_answer by 9 and 11)
+const ON_IT := 2.2                         # and its soles are no higher over the floor
+# what lies on a leg: the left hand, the right, the left elbow, the right: most of the time the palm, or the elbow's joint, is no further than this
+# from the middle of a thigh or a shin (cm); and the arm of a hand that does is no nearer straight than this, of its length
+const LIES_ON := {"sit": [14.0, INF, INF, 13.5], "sit_drink": [19.0, INF, INF, INF], "ual_sit": [19.0, 19.0, INF, INF], "dozing": [17.0, 20.0, INF, INF]}
+const STRAIGHT := 0.95
+const HOLDS := 5.0                         # cm: and in `row` no further than this from the grips of the ferry's oars, which go by both bodies
 const DEEP_IN := 1.0                       # and no sole is deeper in the floor than this
 const CROSSED := 8.0                       # cm: a foot so high over the floor is crossed over the other leg, and as much higher as the legs are longer
 const STANDS_BY := 2.5                     # cm: on their feet the hips are this near to how high the figure's own legs hold them
@@ -221,6 +233,35 @@ func _changing(fig: KCharFigure, h: float) -> Array:
 	return out
 
 
+# the seat's top as the worlds have it under `clip`, over the figure's origin (cm)
+func _seat_of(clip: String) -> float:
+	return ((KSeats.HIPS.get(clip, KSeats.HIPS["ual_sit"]) as Vector2).x - KSeats.HIP_OVER) * 100.0
+
+
+# the palms as `clip` itself has them, nothing of the figure's own done to it: per moment [the left, the right; how far each is from the middle
+# of the nearest thigh or shin, and each elbow (cm); how near straight each arm is]
+func _palms(fig: KCharFigure, clip: String, moments := 11) -> Array:
+	var sk := fig.skeleton
+	var out := []
+	for i in moments:
+		sk.reset_bone_poses()
+		fig.player.play(clip, 0.0)
+		fig.player.seek(fig.player.get_animation(clip).length * i / moments, true)
+		var at := func(b: String) -> Vector3: return sk.get_bone_global_pose(sk.find_bone(b)).origin * 100.0
+		var points := []
+		var long := []
+		for side: String in ["Left", "Right"]:
+			var arm: Array[Vector3] = [at.call(side + "Arm"), at.call(side + "ForeArm"), at.call(side + "Hand")]
+			points.insert(points.size() / 2, arm[2].lerp(at.call(side + "HandMiddle1"), 0.7))
+			points.append(arm[1])
+			long.append(arm[0].distance_to(arm[2]) / (arm[0].distance_to(arm[1]) + arm[1].distance_to(arm[2])))
+		var near := points.map(func(p: Vector3) -> float:
+			return [["LeftUpLeg", "LeftLeg"], ["LeftLeg", "LeftFoot"], ["RightUpLeg", "RightLeg"], ["RightLeg", "RightFoot"]].map(func(b: Array) -> float:
+				return p.distance_to(Geometry3D.get_closest_point_to_segment(p, at.call(b[0]), at.call(b[1])))).min())
+		out.append(points.slice(0, 2) + near + long)
+	return out
+
+
 func _list(off: Array, good: String) -> String:
 	return good if off.is_empty() else "%d: %s" % [off.size(), ", ".join(PackedStringArray(off.slice(0, 6)))]
 
@@ -246,6 +287,37 @@ func _run() -> void:
 		var turned := _changing(fig, 0.0)
 		ok("%s of the neutral height: every chair clip is there" % who, sat.size() == CHAIRS.size() and moved.size() == DOWN_UP.size() + 1,
 			"%d of %d; the seat at %.1f to %.1f cm" % [sat.size(), CHAIRS.size(), sat.values().map(func(r: Array) -> float: return r[0].min()).min(), sat.values().map(func(r: Array) -> float: return r[0].max()).max()])
+		var in_it := []
+		var hangs := []
+		for clip: String in sat:
+			var low: float = sat[clip][0].min() - _seat_of(clip)
+			var high: float = sat[clip][0].max() - _seat_of(clip)
+			if not clip in GROUND and (low < -IN_IT or (body == "female" and high > IN_IT)):
+				in_it.append("%s %+.1f" % [clip, low if low < -IN_IT else high])
+			var lows: Array = (sat[clip][1] as Array).reduce(func(all: Array, at: Array) -> Array: return all + at, [])
+			if not clip in GROUND and (lows.min() < -DEEP_IN or lows.max() > ON_IT):
+				hangs.append("%s %.1f to %.1f" % [clip, lows.min(), lows.max()])
+		ok("... sits on the seat the worlds have for it, not in it", in_it.is_empty(), _list(in_it, "%d clips" % sat.size()))
+		ok("... with both soles on the floor", hangs.is_empty(), _list(hangs, ""))
+		var off_leg := []
+		for clip: String in LIES_ON:
+			var palms := _palms(fig, clip) if sat.has(clip) else []
+			for i in (4 if not palms.is_empty() else 0):
+				var middling := [2 + i, 6 + i % 2].map(func(what: int) -> float:
+					var all := palms.map(func(at: Array) -> float: return at[what])
+					all.sort()
+					return all[all.size() / 2])
+				if middling[0] > LIES_ON[clip][i]:
+					off_leg.append("%s's %s %.1f cm from it" % [clip, ["left hand", "right hand", "left elbow", "right elbow"][i], middling[0]])
+				elif i < 2 and LIES_ON[clip][i] < INF and middling[1] > STRAIGHT:
+					off_leg.append("%s's %s arm %.2f of its length" % [clip, ["left", "right"][i], middling[1]])
+		ok("... a hand or an elbow that lies on the leg lies on it, the arm not pulled straight", off_leg.is_empty(), _list(off_leg, ""))
+		var off_oar := 0.0
+		var strokes := _palms(fig, "row", 24) if sat.has("row") else []
+		for i in strokes.size():
+			for side in 2:
+				off_oar = maxf(off_oar, (strokes[i][side] as Vector3).distance_to(Ferry.palm([-1.0, 1.0][side], Ferry.ROW_CYCLE * i / 24.0) * 100.0))
+		ok("... and a rower's hands are on the oars", off_oar < HOLDS, "%.1f cm from the grips at the most" % off_oar)
 		for h: float in HEIGHTS:
 			var by := "%s, height %+.1f" % [who, h]
 			var off_seat := []
