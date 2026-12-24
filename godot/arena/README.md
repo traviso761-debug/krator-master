@@ -8,6 +8,7 @@ own; putting it in a town is the owner's choice.
 |---|---|
 | `arena/arena_plan.gd` | `KArenaPlan`: plain data and pure functions. The kit's geometry (pit, cage, gates), the re-raked rows and the box (each from sight lines), every place and its sight line, the stairs, the walk graph, the eight cards, the stage sets and their spots, the crews, the timetable and the crowd's schedule |
 | `thunderdome_arena.gd` / `.tscn` | the scene: the building from the post-apoc pack with its old stands cut out, the new stands, stairs, box and banners, the gate rigs, the stage pieces on their sledges and their hands, the bouts on the combat engine, the attendants who drag the fallen off, the crowd on the shared pool |
+| `arena/arena_gate.gd` | a gate of the arena: the Cauldron's portcullis rig, built wide and high enough for every set piece, and its bars |
 | `krator/sim/town/ktown_walk.gd` | the shared walk graph (RECONCILE step 5, the recon-walk session's file, taken as it stood: on a merge take theirs) |
 | `tests/arena/thunderdome_timetable_test.gd` | headless: the timetable, the stage swaps, the crowd's walk and the sight lines; `'--' --scene` also runs the scene's director for a session |
 
@@ -52,44 +53,57 @@ behind the stands and the box's stair. The off-stage points are on the plaza beh
 start and end every walk there. The box's guests walk in by the W gate and up the box's own stair like everyone else. The
 fallen are dragged off by pairs of attendants; survivors walk off.
 
-## The gates' bars
+## The gates and their bars
 
-The portcullis in the E and W gates is the Cauldron's rig (`drum_cauldron_arena_portcullis_rig`). Left to itself it only
-rocks its bars, by 0.16 m at the most, and everyone walked through them. Here the show moves them (`_step_bars`): the scene
-takes the bars and the windlass of its own two rigs over (`take_pivot` in `hero_station_rig.gd`), and the one in The Drum
-moves as it did.
+The portcullis in the E and W gates is the Cauldron's rig (`drum_cauldron_arena_portcullis_rig`), made big enough here for the
+set pieces (the owner's choice). The rig itself is 1.56 m clear between its piers and stays so in The Drum: `arena_gate.gd` cuts
+the arena's two gates at load out of the rig's own parts (`PARTS`), the same stone, steel and iron at the same scale, longer
+where the gate is wider or higher. The sizes are the plan's (`KArenaPlan`, from `GATEWAY` to `BARS_TOP`).
+
+**What fits.** The gate is clear for 3.16 m between its piers, 3.06 m between the two stops on them, and 3.40 m under its lintel.
+Everyone and everything that goes through it does so with room on every side (tested):
+
+| | wide, high (m) | room a side, and over it (m) |
+|---|---|---|
+| a man; the tiger; the pit lizard; the shell beetle | 0.60, 2.00; 0.95, 1.84; 0.95, 1.39; 1.52, 1.48 | 0.77 or more, 1.40 or more |
+| the boulder on its sledge, the widest and the highest of the fourteen pieces | 3.00, 3.31 | 0.03, 0.09 |
+| the others | from 1.04 (the brazier) to 2.90 (the rockfall); up to 3.11 (the skull totem) | 0.08 or more, 0.29 or more |
+
+A piece with its sledge is up to 5.7 m long. It is hauled straight on through the gate to 7.2 m from the pit's middle
+(`TURN_R`) and comes round by degrees on its way from there to its spot: turned any sooner it swings its tail into the piers.
+The pieces of a set follow one another at each gate as close as their lengths let them, 4 m apart (`piece_starts`, `FOLLOW_M`).
+In, the one for the farthest spot goes first, and out the nearest, so none is hauled through another. The longest haul is over in
+66 s of the 70 that half a change gives it.
+
+**The bars** are in two leaves, one behind the other, that run in guides on the piers. Down, they close the gate from the floor
+to the lintel. The lower one goes up on two cables, which run over sheaves to the windlass, whose wheel turns with them; 1.5 m
+up it lifts the upper one off its stops and takes it along. Up, their points are level with the lintel's underside and both
+leaves stand in a frame on top of it, in the open air over the corridor. The frame's top is at 5.45 m, under every seat's line to
+the fighting circle (tested). One leaf as high as the gate would stand 6.8 m high there, in the way of the seats.
 
 **When they move** (`KArenaPlan.step_bars`). They rise for whoever is on the road through the gate: fighters and beasts
-coming in, survivors walking out, the hands with the set, the attendants with the fallen. They start up 2.5 s before the
-first of them is between the piers, and are up in 1.6 s. They stay up if the next is no more than 6 s off, and over anyone
-who falls there until the body has been dragged clear; then they come down in 1.2 s. While a bout is fought they are down,
+coming in, survivors walking out, the hands with the set, the attendants with the fallen. They start up 3.2 s before the
+first of them is between the piers, and are up in 2.3 s. They stay up if the next is no more than 6 s off, and over anyone
+who falls there until the body has been dragged clear; then they come down in 1.7 s. While a bout is fought they are down,
 and stop whoever runs at them (`barred`). These are the show's seconds: `--pace` scales them.
 
-**Where they go.** Down, their points hang 0.74 m over the floor, as the rig has them. Up, the points are level with the
-underside of the rig's lintel, 3.04 m. There is only open air above the corridor, so the bars go up whole, through a slot in
-the lintel and into a frame that stands on it (`_build_headframe`), on a cable that runs over two sheaves to the windlass,
-whose wheel turns with them. The frame's top is at 5.92 m, below every seat's line to the fighting circle (tested). From the
-pit floor the raised bars show over the cage's ring and under the emblem plate.
+**The crowd** goes by on the north side, through the 0.69 m between the pier and the corridor's wall. The gong and the windlass
+are both on the south pier, out of its way.
 
-**What fits.** The rig is clear for 1.56 m between its piers (1.50 m at the windlass's wheel) and 3.04 m under its lintel.
+**Not right yet: the pit's own gate**, 2 m further in, which is the kit's and as it was. It is wide enough, 3.74 m, but only
+2.40 m high: the boulder, the stakes, the totem, the waterskin pole and (by a centimetre) the rock with the horns are drawn
+through its lintel. Its chain-link leaf hangs half open to 0.7 m from the middle of the road: the beetle brushes it, and every
+sledge but the brazier's goes through it.
 
-| | wide, high (m) | |
-|---|---|---|
-| a man; the tiger; the pit lizard | 0.6, 2.0; 0.95, 1.84; 0.95, 1.39 | go through |
-| the shell beetle | 1.52, 1.48 | goes through with 2 cm a side, and touches the windlass's wheel |
-| the brazier on its sledge | 1.04, 1.24 | goes through |
-| the other thirteen pieces on their sledges | from 1.70 (the bones) to 3.00 (the boulder) wide | do not: they are drawn through the piers, and the boulder (3.31 high) and the skull totem (3.11) through the lintel too |
-
-A rig for all of them would be 3.0 m wide and 3.4 m high in the clear; its size is the owner's choice. The pit's own gate,
-just inside, would not take them either. It is 3.74 m wide but only 2.40 m high, so the boulder, the stakes, the totem and
-the waterskin pole go through its lintel; and its chain-link leaf hangs half open to 0.7 m from the middle of the road, so
-the beetle brushes it and those thirteen sledges go through it. The rig stands on a plinth 0.18 m high, and everyone walks at
-the floor's height, their feet in it.
+**Nor is a fighter held in the pit.** One who breaks and runs in a bout, and is stopped by the bars, can still get out through the
+pit's wall beside the gate. At the end they come back in through a pier to leave by the gate. The test counts them (`strays`) and
+does not hold that against the piers; the bars it checks for them as for anyone.
 
 **Tested** (`thunderdome_timetable_test.gd`). On the plan: the bars are up over every set and its hands and down in every bout
-of two sessions, and right up for a runner, in and out, at three paces. With `'--' --scene`, off the bars as they are drawn,
-every frame at both gates: nobody is between the piers while the bars are lower than their head, and they are down while a
-bout is fought.
+of two sessions, and right up for a runner, in and out, at three paces; the sledges keep clear of the piers and of one another,
+and the crowd of the pier and the wall. With `'--' --scene`, off the gates as they are drawn, every frame at both of them: nobody
+and nothing is between the piers while the bars are lower than its head, or brushes a pier, and the bars are down while a bout is
+fought.
 
 ## The seats
 

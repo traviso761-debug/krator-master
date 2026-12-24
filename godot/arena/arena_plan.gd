@@ -138,7 +138,7 @@ const EMPTY_S := 80.0
 const INTERVAL_S := 6.0
 const BOUTS_PER_SESSION := 3
 const HAUL_MPS := 1.2             # a sledge hauled by two hands
-const PIECE_STAGGER_S := 2.5      # between one piece's start and the next's
+const FOLLOW_M := 4.0             # clear between one piece and the next at a gate: its tail is off the road before the next one's hands come
 ## where everyone not in the arena is: on the plaza just outside the rear screen (r 24.34) at an opening. No seat sees the
 ## ground there (the screen's top, 10.5 m, hides the plaza out to r 44 from the back row), so people come and go out of
 ## sight: nobody appears or vanishes in view
@@ -618,13 +618,14 @@ func build_walk() -> void:
 	for g: String in ["E", "W"]:
 		var sx := 1.0 if g == "E" else -1.0
 		var l1 := _wk_line([offstage(g), gate_pos(g, 25.6), gate_pos(g, 22.0)], 1.5, "corridor")
-		# the crowd's way down the corridor keeps to its north side, past the portcullis rig (3.24 m across the corridor's
-		# 5.5 at x 13.6); the fighters', the hands' and the attendants' way runs down its middle through the gate ("gate")
-		var l2 := _wk_line([gate_pos(g, 22.0), Vector3(sx * 16.6, 0, -2.2), Vector3(sx * 12.7, 0, -2.2)], 1.2, "corridor")
+		# the crowd's way down the corridor keeps to its north side, between the portcullis's pier and the wall; the fighters',
+		# the hands' and the attendants' way runs down its middle through the gate ("gate")
+		var by := (PIER_OUT + CORRIDOR_HALF) * 0.5
+		var l2 := _wk_line([gate_pos(g, 22.0), Vector3(sx * 16.0, 0, -by), Vector3(sx * 12.45, 0, -by)], 1.2, "corridor")
 		walk.link(int(l1[l1.size() - 1]), int(l2[0]), "walk")
 		walk_key["off:" + g] = l1[0]
 		walk_key["yard:" + g] = l1[l1.size() - 1]
-		walk.link(int(l2[l2.size() - 1]), _ring_at(atan2(-2.2, sx * 12.7)), "walk")
+		walk.link(int(l2[l2.size() - 1]), _ring_at(atan2(-2.9, sx * 12.2)), "walk")
 		var gl := _wk_line([gate_pos(g, 22.0), gate_pos(g, 14.8), gate_pos(g, GATE_R)], 1.2, "gate", "gate")
 		walk.link(int(l1[l1.size() - 1]), int(gl[0]), "gate")
 		walk_key["mouth:" + g] = gl[gl.size() - 1]
@@ -860,10 +861,11 @@ func stage_spots(stage: String, n_card: int) -> Array:
 
 func _set_stage(c: Dictionary, at: float) -> void:
 	var spots := stage_spots(String(c["stage"]), n_bouts)
+	var starts := piece_starts(spots, true)
 	for i in range(spots.size()):
 		var s: Dictionary = spots[i]
 		s["state"] = "in"
-		s["t0"] = at + float(i) * PIECE_STAGGER_S * pace
+		s["t0"] = at + float(starts[i])
 		s["passes"] = piece_passes(s)
 		s["hand"] = i                    # its two hands are the crew's 2i and 2i+1, in and out again
 		stage_now.append(s)
@@ -871,14 +873,36 @@ func _set_stage(c: Dictionary, at: float) -> void:
 
 
 func _strike_stage(at: float) -> void:
-	var i := 0
-	for s: Dictionary in stage_now:
-		if String(s["state"]) != "out":
-			s["state"] = "out"
-			s["t0"] = at + float(i) * PIECE_STAGGER_S * pace
-			s["passes"] = piece_passes(s)
-			i += 1
-	events.append({"t": clock, "kind": "stage_out", "n": i})
+	var going: Array = stage_now.filter(func(s: Dictionary) -> bool: return String(s["state"]) != "out")
+	var starts := piece_starts(going, false)
+	for i in range(going.size()):
+		var s: Dictionary = going[i]
+		s["state"] = "out"
+		s["t0"] = at + float(starts[i])
+		s["passes"] = piece_passes(s)
+	events.append({"t": clock, "kind": "stage_out", "n": going.size()})
+
+
+## when each piece of a set starts, seconds after the first (in: from off stage; out: its hands do). They follow one another at each gate
+## as close as their lengths let them, FOLLOW_M apart. In, the one that goes farthest round from the gate is first, and out the
+## nearest: so none is hauled through another, on the road or where it stands (a corner may brush its neighbour's as it is set down)
+func piece_starts(spots: Array, going_in: bool) -> Array:
+	var out: Array = spots.map(func(_s: Dictionary) -> float: return 0.0)
+	for g: String in ["E", "W"]:
+		var round_by := func(i: int) -> float: return (spots[i]["spot"] as Vector3).angle_to(gate_pos(g))
+		var mine: Array = range(spots.size()).filter(func(i: int) -> bool: return String(spots[i]["gate"]) == g)
+		mine.sort_custom(func(a: int, b: int) -> bool: return round_by.call(a) > round_by.call(b) if going_in else round_by.call(a) < round_by.call(b))
+		var before := -INF               # when the last one was at TURN_R, where their ways part (or meet, out)
+		var half := 0.0
+		for i: int in mine:
+			var tt := piece_times(spots[i])
+			var turn := (spots[i]["spot"] as Vector3).distance_to(gate_pos(g, TURN_R)) / HAUL_MPS * pace
+			var there := float(tt[0]) - turn if going_in else float(tt[1]) + turn
+			var at := maxf(there, before + (half + float(spots[i]["len_half"]) + FOLLOW_M) / HAUL_MPS * pace)
+			out[i] = at - there
+			before = at
+			half = float(spots[i]["len_half"])
+	return out
 
 
 ## a gate's mouth (where pieces and fighters come in), and a point outside it in its corridor
@@ -886,9 +910,13 @@ static func gate_pos(g: String, r: float = GATE_R) -> Vector3:
 	return Vector3(r if g == "E" else -r, 0, 0)
 
 
-## a piece's road: from off stage through its gate's corridor to the gate's mouth and across the sand to its spot
+## a piece's road: from off stage through its gate's corridor and straight on over the sand to TURN_R, and from there to its spot. (With
+## its sledge it is up to 5.7 m long: turned any sooner it swings its tail into the gate's piers and the pit's own gateposts)
+const TURN_R := 7.2
+
 func piece_road(s: Dictionary) -> Array:
-	return gate_road(String(s["gate"])) + [s["spot"]]
+	var g := String(s["gate"])
+	return gate_road(g) + [gate_pos(g, TURN_R), s["spot"]]
 
 
 ## a piece's haul and its hands' walk (seconds, at pace 1): [haul, walk]
@@ -937,7 +965,13 @@ func piece_at(s: Dictionary) -> Dictionary:
 		var ahead: Array = along(road, clampf(haul_f * L + (0.5 if going_in else -0.5), 0.0, L))
 		var dv: Vector3 = (ahead[0] as Vector3) - (at[0] as Vector3)
 		var dy := atan2(dv.x, dv.z) if Vector2(dv.x, dv.z).length() > 1e-4 else 0.0
-		# hauled long side first (its across-size along the way: the widest piece is 5.2 m, a gate 4 m between its posts)
+		# over the last stretch, from TURN_R to its spot, it comes round by degrees to lie as it will stand (and out again the same way)
+		var last := (road[-1] as Vector3).distance_to(road[-2])
+		if haul_f * L > L - last - 0.5:
+			var inward := -PI / 2 if String(s["gate"]) == "E" else PI / 2
+			var lie := float(s["yaw"]) - PI / 2
+			dy = lerp_angle(inward, lie if cos(lie - inward) >= 0.0 else lie + PI, smoothstep(L - last, L, haul_f * L)) + (0.0 if going_in else PI)
+		# hauled long side first (its across-size along the way: the widest piece is 5.2 m, a gate 3.2 m between its piers)
 		out["pos"] = at[0]
 		out["yaw"] = dy + PI / 2
 		out["dir_yaw"] = dy
@@ -962,9 +996,10 @@ func piece_at(s: Dictionary) -> Dictionary:
 ## how long a set takes to bring in (or strike) to the last hand off the floor, at pace 1
 func set_span(spots: Array) -> float:
 	var worst := 0.0
-	for i in range(spots.size()):
-		var tt := piece_times(spots[i])
-		worst = maxf(worst, float(i) * PIECE_STAGGER_S * pace + float(tt[0]) + float(tt[1]))
+	for starts: Array in [piece_starts(spots, true), piece_starts(spots, false)]:
+		for i in range(spots.size()):
+			var tt := piece_times(spots[i])
+			worst = maxf(worst, float(starts[i]) + float(tt[0]) + float(tt[1]))
 	return worst
 
 
@@ -980,21 +1015,25 @@ func pieces_in_circle() -> int:
 
 # ---------------------------------------------------------------------------- the gates' bars
 
-## The bars in the E and W gates (the scene draws them: the portcullis rig's own, and the frame they rise into). Down, they hang
-## where the rig hangs them. Up, their points are at the underside of the rig's lintel, 3.04 m, and the rest of them stands over
-## it: there is nothing but air above the corridor, and no seat's line to the floor comes as low as BARS_TOP there.
+## The E and W gates stand at |x| 13.6 in their corridors (the scene draws them: arena_gate.gd). Between the piers and under the lintel
+## there is room for the widest set piece on its sledge, 3 m, and the tallest, 3.31 m; the crowd goes by on the north side.
+##   The bars, down, reach the floor. Up, their points are at the lintel's underside and the rest of them stands over it: there is
+## nothing but air above the corridor, and no seat's line to the floor comes as low as BARS_TOP there.
 ##   They rise for whoever is on the road through the gate, in or out: they are up before the first of a party is between the
 ## piers, stay up for one who comes close behind, and go down once the gateway is clear. While a bout is fought they are down,
 ## and stop whoever runs at them.
-const GATEWAY := [13.29, 14.07]   # |x| between the rig's piers, from their pit side to their back
-const GATEWAY_HALF := 1.3         # |z| to the piers' outer faces
-const BARS_POINT := 0.74          # the bars' points over the floor when they are down, as the rig hangs them
-const BARS_LIFT := 2.3
-const BARS_TOP := 5.92            # the top of the frame over the lintel, BARS_HALF to each side of the gate's middle
-const BARS_HALF := 0.95
-const BARS_UP_S := 1.6            # (these four are the show's seconds: `pace` scales them)
-const BARS_DOWN_S := 1.2
-const BARS_LEAD_S := 2.5          # they start up this long before somebody is between the piers
+const GATEWAY := [13.29, 14.07]   # |x| between the piers, from their pit side to their back
+const PIER_IN := 1.58             # |z| to the piers' inner faces
+const PIER_OUT := 2.0             # ... and to their outer ones
+const CORRIDOR_HALF := 2.69       # ... and to the corridor's walls
+const LINTEL := 3.4               # the lintel's underside, over the floor
+const BARS_POINT := 0.08          # the bars' points over the floor when they are down
+const BARS_LIFT := 3.34
+const BARS_TOP := 5.46            # the top of the frame over the lintel, BARS_HALF to each side of the gate's middle
+const BARS_HALF := 1.92
+const BARS_UP_S := 2.3            # (these four are the show's seconds: `pace` scales them)
+const BARS_DOWN_S := 1.7
+const BARS_LEAD_S := 3.2          # they start up this long before somebody is between the piers
 const BARS_NEXT_S := 6.0          # and stay up if the next one is no further off than this
 var bars := {"E": 0.0, "W": 0.0}  # how far each gate's are up: 0 down, 1 up
 var _calls := {"E": false, "W": false}
@@ -1064,7 +1103,7 @@ static func gate_spans(g: String, road: Array, grow: float = 0.0) -> Array:
 		var f0 := maxf(0.0, minf(p, q))
 		var f1 := minf(1.0, maxf(p, q))
 		var L := a.distance_to(b)
-		if f0 <= f1 and absf(lerpf(a.z, b.z, f0)) < GATEWAY_HALF:
+		if f0 <= f1 and absf(lerpf(a.z, b.z, f0)) < PIER_OUT:
 			out.append([gone + f0 * L, gone + f1 * L])
 		gone += L
 	return out
@@ -1083,7 +1122,7 @@ func barred(at: Vector3, reach: float, head: float) -> Vector3:
 	var lo := float(GATEWAY[0]) - reach - 0.02
 	var hi := float(GATEWAY[1]) + reach + 0.02
 	var u := absf(at.x)
-	if u <= lo or u >= hi or absf(at.z) > GATEWAY_HALF or BARS_POINT + bars_lift("E" if at.x > 0.0 else "W") >= head:
+	if u <= lo or u >= hi or absf(at.z) > PIER_OUT or BARS_POINT + bars_lift("E" if at.x > 0.0 else "W") >= head:
 		return at
 	return Vector3(signf(at.x) * (lo if u < (lo + hi) * 0.5 else hi), at.y, at.z)
 

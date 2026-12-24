@@ -17,9 +17,9 @@ extends Node3D
 ##                canopy and chairs (BOX_COLOUR, used nowhere else in the arena), its own stair behind; its guests walk
 ##                in by the W gate and round the outer lane like everyone else
 ##   banners      hung at even steps from the cage's iron ring on the pit side, both ends on the ring
-##   the gates    the Cauldron's portcullis-and-gong rig (hero_station_rig.gd) in the E and W gate corridors, its bars drawn up
-##                into a frame over the lintel for whoever passes and down while a bout is fought (_step_bars), its gong
-##                struck as each bout's fighters come out; beast cages by the E (beast) gate
+##   the gates    a portcullis in the E and W gate corridors (arena/arena_gate.gd), wide and high enough for every set piece on its
+##                sledge, its bars drawn up into a frame over the lintel for whoever passes and down while a bout is fought
+##                (_step_bars), its gong struck as each bout's fighters come out; beast cages by the E (beast) gate
 ##   the stage    each card's pieces (props packs: rocks, a felled tree, barricades, stakes, braziers) hauled in on a sledge
 ##                through the E or W gate by two hands before the bout, and out after, outside the fighting circle
 ##   the bouts    each card's fighters (the captives_and_arena people, their tier's outfit and weapon) and beasts walk out of
@@ -28,6 +28,7 @@ extends Node3D
 ##                clap, rise and cheer when a fighter falls, and walk out; nobody sits where the floor cannot be seen
 
 const Plan := preload("res://arena/arena_plan.gd")
+const Gate := preload("res://arena/arena_gate.gd")
 const PartyCombat := preload("res://krator/party/kparty_combat.gd")
 const SkyScript := preload("res://krator/sky.gd")
 
@@ -52,8 +53,7 @@ var crowd: KratorSimCrowd = null
 var spawner: KratorCaravanSpawner = null
 var combat: Node = null
 var fighters: Array = []                 # [{node, side, kind, home (gate), creature}]
-var portcullis: Array = []
-var gate_bars := {}                      # gate -> its rig's bars and windlass, which the show moves, and the cable between: {slab, y (at rest), crank, cable}
+var portcullis := {}                     # gate -> its portcullis (arena/arena_gate.gd)
 var piece_nodes := {}                    # piece id -> {node, sledge}
 var _glb_cache := {}
 var _slots := {}
@@ -624,19 +624,15 @@ func _box_mat(key2: String) -> Material:
 	return KProcMesh.lib_mat("cloth.canvas", 0.8, BANNER_COLOURS[int(key2.trim_prefix("ban"))], 0.0, 0.9)
 
 
-## the portcullis-and-gong rigs in the E and W gate corridors, facing the pit; small beast cages by the E gate
+## the portcullises in the E and W gate corridors, facing the pit; small beast cages by the E gate
 func _build_gates() -> void:
 	for g: String in ["E", "W"]:
-		var x := 13.6 if g == "E" else -13.6
-		var yaw := -PI / 2 if g == "E" else PI / 2
-		var rig := KratorHeroStationRig.make("drum_cauldron_arena_portcullis_rig", Transform3D(Basis(Vector3.UP, yaw), Vector3(x, 0, 0)))
-		rig.name = "Portcullis" + g
-		add_child(rig)
-		portcullis.append(rig)
-		# the rig itself only rocks its bars, a hand's breadth: here the show moves them
-		var slab: Node3D = rig.call("take_pivot", "Pivot_BasaltSlab")
-		if slab != null:
-			gate_bars[g] = {"slab": slab, "y": slab.position.y, "crank": rig.call("take_pivot", "Pivot_WindlassCrank"), "cable": _build_headframe(rig)}
+		var sg := 1.0 if g == "E" else -1.0
+		var gate := Gate.make(sg)
+		gate.name = "Portcullis" + g
+		gate.transform = Transform3D(Basis(Vector3.UP, -sg * PI / 2), Vector3(sg * 13.6, 0, 0))
+		add_child(gate)
+		portcullis[g] = gate
 	var cage := _glb_node("res://data/props/trade/ironwood_arena_beast_cage.glb", "")
 	if cage != null:
 		for i in range(3):
@@ -649,48 +645,6 @@ func _build_gates() -> void:
 
 
 const MAN := Vector3(0.6, 2.0, 0.6)    # the room a man takes in a gateway, helmet and all
-const SHEAVE_Y := 5.78                 # the headframe's sheaves, over the floor
-const STEM_Y := 3.24                   # the top of the bars' stem, the bars down
-
-## what a gate's bars rise into: a slot through the rig's lintel and a frame standing on it, in the open air over the corridor
-## (up, 1.6 m of bars and their stem are over the lintel). Two posts they run between, stayed fore and aft, and a head of two
-## rails with a sheave at its middle and one at its end; the cable goes from the bars' stem over both and down through the lintel to
-## the windlass. In the rig's own space (+z the pit) and inside the plan's BARS_HALF and BARS_TOP, under every seat's line to the
-## floor. Returns the length of cable that hangs over the bars (_step_bars draws it out)
-func _build_headframe(rig: Node3D) -> MeshInstance3D:
-	var m := KProcMesh.new()
-	var z := -0.08                      # the bars' plane
-	for y: float in [3.03, 3.37]:
-		m.box("slot", Vector3(1.28, 0.02, 0.11), Transform3D(Basis.IDENTITY, Vector3(0, y, z)))
-		for sz: float in [-1.0, 1.0]:
-			m.box("iron", Vector3(1.4, 0.05, 0.03), Transform3D(Basis.IDENTITY, Vector3(0, y, z + sz * 0.07)))
-	for sx: float in [-1.0, 1.0]:
-		m.box("iron", Vector3(0.1, 2.32, 0.14), Transform3D(Basis.IDENTITY, Vector3(sx * 0.7, 4.52, z)))
-		for sz2: float in [-1.0, 1.0]:
-			_beam(m, "iron", Vector3(sx * 0.7, 4.9, z + sz2 * 0.06), Vector3(sx * 0.7, 3.36, z + sz2 * 0.36), 0.06)
-	for sz3: float in [-1.0, 1.0]:
-		m.box("iron", Vector3(1.66, 0.14, 0.05), Transform3D(Basis.IDENTITY, Vector3(-0.08, 5.74, z + sz3 * 0.095)))
-	for x: float in [-0.1, -0.76]:
-		m.ring("iron", 0.0, 0.1, -0.05, 0.05, 20, Transform3D(Basis.IDENTITY, Vector3(x, SHEAVE_Y, z)))
-	_beam(m, "cable", Vector3(-0.1, SHEAVE_Y + 0.105, z), Vector3(-0.76, SHEAVE_Y + 0.105, z), 0.025)
-	_beam(m, "cable", Vector3(-0.865, SHEAVE_Y, z), Vector3(-0.865, 3.36, z), 0.025)
-	rig.add_child(m.finish("Headframe", Callable(self, "_headframe_mat")))
-	var cable := MeshInstance3D.new()
-	var rope := BoxMesh.new()
-	rope.size = Vector3(0.025, 1.0, 0.025)
-	rope.material = _headframe_mat("cable")
-	cable.name = "Cable"
-	cable.mesh = rope
-	cable.position = Vector3(0, SHEAVE_Y, z)
-	rig.add_child(cable)
-	return cable
-
-
-func _headframe_mat(k: String) -> Material:
-	if k == "slot":
-		return KProcMesh.lib_mat("metal.iron", 1.0, "0c0a08", 0.0, 1.0)
-	return KProcMesh.lib_mat("metal.iron", 1.0, "8a857a" if k == "cable" else "4a4038", 0.4, 0.6)
-
 
 ## the gates' bars (KArenaPlan.step_bars draws them up and lets them down). The plan knows when the set and its hands pass; it is
 ## told here of the others: a fighter or a beast by the path it has before it, and at a bout's end by the one it will take
@@ -725,15 +679,8 @@ func _step_bars(step: float) -> void:
 	plan.step_bars(step, due)
 	for u: Array in up_and_about:
 		(u[0] as Node3D).position = plan.barred((u[0] as Node3D).position, (u[1] as Vector3).z * 0.5, (u[1] as Vector3).y)
-	for g2: String in gate_bars:
-		var b: Dictionary = gate_bars[g2]
-		var up := plan.bars_lift(g2)
-		(b["slab"] as Node3D).position.y = float(b["y"]) + up
-		if b["crank"] != null:
-			(b["crank"] as Node3D).rotation.z = -up / 0.32       # its wheel's radius
-		var cable := b["cable"] as Node3D
-		cable.scale.y = SHEAVE_Y - STEM_Y - up
-		cable.position.y = SHEAVE_Y - cable.scale.y * 0.5
+	for g2: String in portcullis:
+		portcullis[g2].call("draw_bars", plan.bars_lift(g2))
 
 
 # ---------------------------------------------------------------------------- props from the packs
@@ -939,8 +886,8 @@ func _spawn_fighters(c: Dictionary) -> void:
 			node.call("go_to", plan.gate_road(gate).slice(1) + [spot])
 			fighters.append({"node": node, "side": "party" if side_key == "a" else "foe", "kind": kind, "home": gate, "creature": spec.has("fauna")})
 			n_in += 1
-	for r: Node in portcullis:
-		r.call("trigger_interaction")
+	for gate2: Node3D in portcullis.values():
+		(gate2.get("rig") as Node).call("trigger_interaction")
 
 
 func _gladiator(kind: String, tier: String, at: Vector3, seed_v: int) -> Node3D:
@@ -1161,8 +1108,8 @@ func _process(dt: float) -> void:
 				(fo as Node3D).call("step", step)
 	var t_b := Time.get_ticks_usec()
 	_step_drags()
-	for r: Node in portcullis:
-		r.call("step_station", step)
+	for gate: Node3D in portcullis.values():
+		(gate.get("rig") as Node).call("step_station", step)
 	_step_bars(step)
 	var haul := _step_stage()
 	var t_c := Time.get_ticks_usec()

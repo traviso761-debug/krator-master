@@ -4670,7 +4670,7 @@ func _bind_animation_or_pivots(inst: Node3D) -> void:
 	_stamp_step = TAU / maxf(4.0, float(n_st))
 
 
-## a pivot of this one rig given over to its host, who moves it from now on (the Thunderdome's gates: thunderdome_arena.gd);
+## a pivot of this one rig given over to its host, who moves it from now on (the Thunderdome's gates: arena/arena_gate.gd);
 ## the station's own motion leaves it alone. null if the rig has no such pivot
 func take_pivot(nm: String) -> Node3D:
 	for pv_v: Variant in _pivots:
