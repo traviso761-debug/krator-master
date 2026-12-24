@@ -20,6 +20,7 @@ global uniform vec2 atm_wind;   // (water shaders do not include atmos.gdshaderi
 uniform float ssr_k = 0.0;
 uniform float ssr_far = 320.0;        // m: the march's reach
 uniform float ssr_gain = 1.0;
+uniform vec2 ssr_edge = vec2(0.06, 0.05);   // the share of the screen the mirror fades over at its sides, at its top
 uniform float ssr_distort = 0.06;     // screen UV per unit of the wave normal's lean (Sierra's reflection distortion)
 uniform float glint_k = 0.0;
 uniform float waves_k = 0.0;
@@ -62,6 +63,7 @@ vec4 ws_ssr(sampler2D dtex, sampler2D stex, mat4 P, mat4 IP, mat4 IV, vec3 pos, 
 	float t = t0;
 	float t_prev = 0.0;
 	bool hit = false;
+	bool last = false;
 	vec2 uv = vec2(0.0);
 	for (int i = 0; i < 32; i++) {
 		vec3 p = pos + R * t;
@@ -71,7 +73,28 @@ vec4 ws_ssr(sampler2D dtex, sampler2D stex, mat4 P, mat4 IP, mat4 IV, vec3 pos, 
 		}
 		uv = c.xy / c.w * 0.5 + 0.5;
 		if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) {
-			break;
+			// the step has left the screen: go back to the last of it that is on the screen and try there. (Given up here, a
+			// hit just inside the edge was lost by a whole step, tens of metres far out, and the mirrored cliff ended on the
+			// water in a hard curved line, before the fade at the screen's edge below could take it out)
+			float on = t_prev;
+			float off = t;
+			for (int j = 0; j < 6; j++) {
+				float m = 0.5 * (on + off);
+				vec4 cm = P * vec4(pos + R * m, 1.0);
+				vec2 um = cm.xy / max(cm.w, 1e-5) * 0.5 + 0.5;
+				if (cm.w > 0.0 && um.x >= 0.0 && um.x <= 1.0 && um.y >= 0.0 && um.y <= 1.0) {
+					on = m;
+					uv = um;
+				} else {
+					off = m;
+				}
+			}
+			if (on <= t_prev) {
+				break;
+			}
+			t = on;
+			p = pos + R * t;
+			last = true;
 		}
 		float d = textureLod(dtex, uv, 0.0).r;
 		if (d > 0.0) {
@@ -81,6 +104,9 @@ vec4 ws_ssr(sampler2D dtex, sampler2D stex, mat4 P, mat4 IP, mat4 IV, vec3 pos, 
 				hit = true;
 				break;
 			}
+		}
+		if (last) {
+			break;
 		}
 		t_prev = t;
 		t *= grow;
@@ -113,7 +139,7 @@ vec4 ws_ssr(sampler2D dtex, sampler2D stex, mat4 P, mat4 IP, mat4 IV, vec3 pos, 
 		uv = uw;
 	}
 	vec2 e = min(uv, 1.0 - uv);
-	trust *= smoothstep(0.0, 0.06, e.x) * smoothstep(0.0, 0.05, e.y);
+	trust *= smoothstep(0.0, ssr_edge.x, e.x) * smoothstep(0.0, ssr_edge.y, uv.y) * smoothstep(0.0, 0.05, 1.0 - uv.y);
 	trust *= 1.0 - smoothstep(ssr_far * 0.7, ssr_far, b);
 	// a rough surface and a long ray blur what is mirrored (the screen's mipmaps, as Sierra's footprint mip)
 	float lod = clamp(rough * 10.0 + log2(1.0 + b * 0.005), 0.0, 4.0);
