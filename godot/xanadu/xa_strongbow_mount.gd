@@ -532,7 +532,7 @@ func update(cam_global: Vector3) -> void:
 	if _task >= 0:
 		if not KWorkers.pump(_task):
 			return
-		WorkerThreadPool.wait_for_task_completion(_task)
+		KWorkers.join(_task)
 		_task = -1
 		_holder.add_child(self)
 		_open_hill()
@@ -546,6 +546,6 @@ func update(cam_global: Vector3) -> void:
 			return
 		_holder = get_parent()
 		_holder.remove_child(self)
-		_task = WorkerThreadPool.add_task(build_now, false, "strongbow")
+		_task = KWorkers.track(WorkerThreadPool.add_task(build_now, false, "strongbow"), "strongbow")
 	elif built and d > drop_r:
 		drop()

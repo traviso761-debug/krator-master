@@ -318,14 +318,14 @@ func update(cam_global: Vector3) -> void:
 	if _task >= 0:
 		if not KWorkers.pump(_task):
 			return
-		WorkerThreadPool.wait_for_task_completion(_task)
+		KWorkers.join(_task)
 		_task = -1
 		_finish()
 	var d := distance_to(cam_global)
 	if node == null and d < mount_r and not _failed:
 		_job = {"node": Node3D.new(), "t0": Time.get_ticks_msec(), "over": _bank_over()}
 		(_job["node"] as Node3D).name = "TheodigaTown"
-		_task = WorkerThreadPool.add_task(_build.bind(_job), false, "theodiga town")
+		_task = KWorkers.track(WorkerThreadPool.add_task(_build.bind(_job), false, "theodiga town"), "theodiga town")
 	elif node != null and d > drop_r:
 		node.queue_free()
 		node = null

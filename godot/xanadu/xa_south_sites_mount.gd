@@ -315,7 +315,7 @@ func update(cam_global: Vector3) -> void:
 		var S: Dictionary = S_v
 		if S["node"] != null and _centre_global(S).distance_to(cam_global) > float(S["drop_r"]):
 			if _task >= 0 and _job.get("site") == S:
-				WorkerThreadPool.wait_for_task_completion(_task)
+				KWorkers.join(_task)
 				_task = -1
 				_job = {}
 			(S["node"] as Node).queue_free()
@@ -325,7 +325,7 @@ func update(cam_global: Vector3) -> void:
 	if _task >= 0:
 		if not KWorkers.pump(_task):
 			return
-		WorkerThreadPool.wait_for_task_completion(_task)
+		KWorkers.join(_task)
 		_task = -1
 		_finish()
 	if not auto:
@@ -345,18 +345,18 @@ func update(cam_global: Vector3) -> void:
 			best_d = d
 	if _city == null and not _warm_failed and want_warm:
 		_job = {"warm": true, "t0": Time.get_ticks_msec()}
-		_task = WorkerThreadPool.add_task(_warm_worker.bind(_job), false, "south sites kit pack")
+		_task = KWorkers.track(WorkerThreadPool.add_task(_warm_worker.bind(_job), false, "south sites kit pack"), "south sites kit pack")
 		return
 	if not best.is_empty():
 		_job = _new_build_job(best)
-		_task = WorkerThreadPool.add_task(_build_worker.bind(_job), false, "south site " + str(best["key"]))
+		_task = KWorkers.track(WorkerThreadPool.add_task(_build_worker.bind(_job), false, "south site " + str(best["key"])), "south site " + str(best["key"]))
 
 
 func mount_now(only_key: String = "", near_global: Vector3 = Vector3.INF) -> void:
 	if holder == null or sites.is_empty():
 		return
 	if _task >= 0:
-		WorkerThreadPool.wait_for_task_completion(_task)
+		KWorkers.join(_task)
 		_task = -1
 		_finish()
 	if _city == null:

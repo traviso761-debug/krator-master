@@ -256,7 +256,7 @@ func update(cam_global: Vector3) -> void:
 	var d := distance_to(cam_global)
 	if node != null and d > drop_r:
 		if _task >= 0:
-			WorkerThreadPool.wait_for_task_completion(_task)
+			KWorkers.join(_task)
 			_task = -1
 			_job = {}
 		node.queue_free()
@@ -267,25 +267,25 @@ func update(cam_global: Vector3) -> void:
 	if _task >= 0:
 		if not KWorkers.pump(_task):
 			return
-		WorkerThreadPool.wait_for_task_completion(_task)
+		KWorkers.join(_task)
 		_task = -1
 		_finish()
 	if not auto or node != null or _failed:
 		return
 	if _city == null and not _warm_failed and d < maxf(mount_r * WARM_K, warm_r):
 		_job = {"warm": true, "t0": Time.get_ticks_msec()}
-		_task = WorkerThreadPool.add_task(_warm_worker.bind(_job), false, "erehwon city kit pack")
+		_task = KWorkers.track(WorkerThreadPool.add_task(_warm_worker.bind(_job), false, "erehwon city kit pack"), "erehwon city kit pack")
 		return
 	if d < mount_r:
 		_job = _new_build_job()
-		_task = WorkerThreadPool.add_task(_build_worker.bind(_job), false, "erehwon city")
+		_task = KWorkers.track(WorkerThreadPool.add_task(_build_worker.bind(_job), false, "erehwon city"), "erehwon city")
 
 
 func mount_now() -> void:
 	if holder == null or laid.is_empty() or node != null:
 		return
 	if _task >= 0:
-		WorkerThreadPool.wait_for_task_completion(_task)
+		KWorkers.join(_task)
 		_task = -1
 		_finish()
 		if node != null:

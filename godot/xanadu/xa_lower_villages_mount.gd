@@ -369,7 +369,7 @@ func update(cam_global: Vector3) -> void:
 	if _task >= 0:
 		if not KWorkers.pump(_task):
 			return
-		WorkerThreadPool.wait_for_task_completion(_task)
+		KWorkers.join(_task)
 		_task = -1
 		_finish()
 	if not auto:
@@ -390,18 +390,18 @@ func update(cam_global: Vector3) -> void:
 		return
 	if _city == null and not _warm_failed and best_d < maxf(float(best_v["mount_r"]) * WARM_K, float(best_v.get("warm_r", 0.0))):
 		_job = {"warm": true, "t0": Time.get_ticks_msec()}
-		_task = WorkerThreadPool.add_task(_warm_worker.bind(_job), false, "lower villages kit pack")
+		_task = KWorkers.track(WorkerThreadPool.add_task(_warm_worker.bind(_job), false, "lower villages kit pack"), "lower villages kit pack")
 		return
 	if best_d < float(best_v["mount_r"]):
 		_job = _new_build_job(best_v)
-		_task = WorkerThreadPool.add_task(_build_worker.bind(_job), false, "lower village " + str(best_v["key"]))
+		_task = KWorkers.track(WorkerThreadPool.add_task(_build_worker.bind(_job), false, "lower village " + str(best_v["key"])), "lower village " + str(best_v["key"]))
 
 
 func mount_now(only_key: String = "", near_cam: Vector3 = Vector3.INF) -> void:
 	if holder == null or villages.is_empty():
 		return
 	if _task >= 0:
-		WorkerThreadPool.wait_for_task_completion(_task)
+		KWorkers.join(_task)
 		_task = -1
 		_finish()
 	if _city == null:
