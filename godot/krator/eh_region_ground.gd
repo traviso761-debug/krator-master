@@ -593,12 +593,17 @@ func _tile_bicubic(rx: float, rz: float, lt: Variant = null) -> float:
 		var t := _tile(ti, tj, lt)
 		if t.is_empty():
 			return NAN
+		# (the four rows written out: this is most of what a height costs)
 		var hb: PackedByteArray = t["h"]
-		var wz := [wz0, wz1, wz2, wz3]
-		for r in range(4):
-			var o := ((lj - 1 + r) * t_n + li - 1) * 2
-			var row := wx0 * hb.decode_u16(o) + wx1 * hb.decode_u16(o + 2) + wx2 * hb.decode_u16(o + 4) + wx3 * hb.decode_u16(o + 6)
-			acc += float(wz[r]) * row
+		var o := ((lj - 1) * t_n + li - 1) * 2
+		var n2 := t_n * 2
+		acc = wz0 * (wx0 * hb.decode_u16(o) + wx1 * hb.decode_u16(o + 2) + wx2 * hb.decode_u16(o + 4) + wx3 * hb.decode_u16(o + 6))
+		o += n2
+		acc += wz1 * (wx0 * hb.decode_u16(o) + wx1 * hb.decode_u16(o + 2) + wx2 * hb.decode_u16(o + 4) + wx3 * hb.decode_u16(o + 6))
+		o += n2
+		acc += wz2 * (wx0 * hb.decode_u16(o) + wx1 * hb.decode_u16(o + 2) + wx2 * hb.decode_u16(o + 4) + wx3 * hb.decode_u16(o + 6))
+		o += n2
+		acc += wz3 * (wx0 * hb.decode_u16(o) + wx1 * hb.decode_u16(o + 2) + wx2 * hb.decode_u16(o + 4) + wx3 * hb.decode_u16(o + 6))
 		return h_lo + acc * h_k
 	var wzs := [wz0, wz1, wz2, wz3]
 	var wxs := [wx0, wx1, wx2, wx3]
@@ -621,10 +626,21 @@ static func vnoise(x: float, z: float, seed: int) -> float:
 	var fz := z - iz
 	var sx := fx * fx * (3.0 - 2.0 * fx)
 	var sz := fz * fz * (3.0 - 2.0 * fz)
-	var a := _vh(ix, iz, seed)
-	var b := _vh(ix + 1, iz, seed)
-	var c := _vh(ix, iz + 1, seed)
-	var d := _vh(ix + 1, iz + 1, seed)
+	# (_vh at the four corners, written out: the lattice's two products made once)
+	var hx := ix * 374761393 + seed * 2147483647
+	var hz := iz * 668265263
+	var v := (hx + hz) & 0xFFFFFFFF
+	v = ((v ^ (v >> 13)) * 1274126177) & 0xFFFFFFFF
+	var a := float((v ^ (v >> 16)) & 0xFFFFFF) / 16777215.0
+	v = (hx + 374761393 + hz) & 0xFFFFFFFF
+	v = ((v ^ (v >> 13)) * 1274126177) & 0xFFFFFFFF
+	var b := float((v ^ (v >> 16)) & 0xFFFFFF) / 16777215.0
+	v = (hx + hz + 668265263) & 0xFFFFFFFF
+	v = ((v ^ (v >> 13)) * 1274126177) & 0xFFFFFFFF
+	var c := float((v ^ (v >> 16)) & 0xFFFFFF) / 16777215.0
+	v = (hx + 374761393 + hz + 668265263) & 0xFFFFFFFF
+	v = ((v ^ (v >> 13)) * 1274126177) & 0xFFFFFFFF
+	var d := float((v ^ (v >> 16)) & 0xFFFFFF) / 16777215.0
 	return (a + (b - a) * sx) * (1.0 - sz) + (c + (d - c) * sx) * sz
 
 

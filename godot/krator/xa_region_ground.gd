@@ -226,7 +226,9 @@ func _cache_skip() -> Array:
 		# may fall before or after the settle (a lake's sheet is drawn by the stream), so they are not state
 		"_sheet_of", "_sheet_rows", "_lake_family", "lakes_dry",
 		# the town cuts' bins: town_cuts again, by square
-		"_town_bins"]
+		"_town_bins",
+		# the cuts' bins: the lists again, by square, made when a height is first asked
+		"_feat_bins", "_feat_sig", "_feat_mx"]
 
 
 func use_drawn() -> void:
@@ -362,10 +364,15 @@ func add_step(lip: Vector2, lip_h: float, d: Vector2, half: float, depth: float,
 	_invalidate_box(lip.x - r, lip.y - r, lip.x + r, lip.y + r)
 
 
+## how far from its lip a step reaches, each way
+static func step_far(S: Dictionary) -> float:
+	return float(S["run"]) + float(S["half"]) + float(S["depth"]) * float(S.get("flank_k", 1.6)) + float(S.get("rough", 0.0)) * 1.5 + 10.0
+
+
 static func step_h(S: Dictionary, x: float, z: float, h: float) -> float:
 	var p := Vector2(x, z) - (S["lip"] as Vector2)
 	# far from the cut (its run, its half and flanks, the walls' roughness): nothing (the noise below ran for every sample)
-	var far := float(S["run"]) + float(S["half"]) + float(S["depth"]) * float(S.get("flank_k", 1.6)) + float(S.get("rough", 0.0)) * 1.5 + 10.0
+	var far := step_far(S)
 	if absf(p.x) > far or absf(p.y) > far:
 		return h
 	var d: Vector2 = S["d"]
@@ -671,11 +678,52 @@ func _carve_h_towns(x: float, z: float, h: float, lv: int) -> float:
 	return t
 
 
+## THE CUTS NEAR A POINT (2026-12-24, the load's time: nearly all of it is heights asked one by one, and each asked every land,
+## scarp, step, shape and dug lake of the region in turn). [lands, scarps, steps, shapes, lake_carves] whose box meets the
+## point's FEAT_BIN square, each in its own order; null where none does. Made again when a list has grown (they only grow)
+const FEAT_BIN := 256.0
+var _feat_bins := {}
+var _feat_sig := Vector4i(-1, 0, 0, 0)      # the lists' sizes the bins were made from
+var _feat_mx := Mutex.new()
+
+
+func _feats_at(x: float, z: float) -> Variant:
+	if _feat_sig != Vector4i(lands.size() + scarps.size() * 65536, steps.size(), shapes.size(), lake_carves.size()):
+		_bin_feats()
+	return _feat_bins.get(Vector2i(floori(x / FEAT_BIN), floori(z / FEAT_BIN)))
+
+
+func _bin_feats() -> void:
+	_feat_mx.lock()
+	var sig := Vector4i(lands.size() + scarps.size() * 65536, steps.size(), shapes.size(), lake_carves.size())
+	if _feat_sig != sig:
+		var bins := {}
+		var lists := [lands, scarps, steps, shapes, lake_carves]
+		for k in lists.size():
+			for F: Dictionary in (lists[k] as Array):
+				var b: Rect2
+				if k == 2:
+					var far := step_far(F)
+					b = Rect2((F["lip"] as Vector2) - Vector2(far, far), Vector2(far, far) * 2.0)
+				else:
+					b = F["bb"] if k == 4 else F["box"]
+				b = b.grow(1.0)      # (a box's own test is in 32 bits)
+				for bi in range(floori(b.position.x / FEAT_BIN), floori(b.end.x / FEAT_BIN) + 1):
+					for bj in range(floori(b.position.y / FEAT_BIN), floori(b.end.y / FEAT_BIN) + 1):
+						var c := Vector2i(bi, bj)
+						if not bins.has(c):
+							bins[c] = [[], [], [], [], []]
+						((bins[c] as Array)[k] as Array).append(F)
+		_feat_bins = bins
+		_feat_sig = sig
+	_feat_mx.unlock()
+
+
 func _carve_h_world(x: float, z: float, h: float, lv: int) -> float:
 	if twins != null:
 		h += float(twins.call("offset_at", x, z))
-	var in_block := not dam.is_empty() and _in_dam_block(x, z)
 	var in_dam := not dam.is_empty() and (dam["box"] as Rect2).has_point(Vector2(x, z))
+	var in_block := in_dam and _in_dam_block(x, z)      # (the block lies inside the box: set_dam)
 	# (the basin's fill and Lake Theodiga's bowl stop at the dam's block: its gate on the height lifted the cut's walls where they
 	# passed -566..-544, a 6 m/m step 250 m above the dam. Past the block's ends, in the dam's box, the fill is laid on the ground
 	# before the dam's cut: laid after it, the cut easing out up the gorge passed through the gate and the fill stood 20 m up in
@@ -685,14 +733,16 @@ func _carve_h_world(x: float, z: float, h: float, lv: int) -> float:
 	if in_dam:
 		h = dam_h(x, z, h)
 	h = terrace_h(x, z, h)
-	for La: Dictionary in lands:
-		h = shape_h(La, x, z, h)
-	for Sc: Dictionary in scarps:
-		h = scarp_h(Sc, x, z, h)
-	for S: Dictionary in steps:
-		h = step_h(S, x, z, h)
-	for R: Dictionary in shapes:
-		h = shape_h(R, x, z, h)
+	var near: Variant = _feats_at(x, z)
+	if near != null:
+		for La: Dictionary in ((near as Array)[0] as Array):
+			h = shape_h(La, x, z, h)
+		for Sc: Dictionary in ((near as Array)[1] as Array):
+			h = scarp_h(Sc, x, z, h)
+		for S: Dictionary in ((near as Array)[2] as Array):
+			h = step_h(S, x, z, h)
+		for R: Dictionary in ((near as Array)[3] as Array):
+			h = shape_h(R, x, z, h)
 	if not basins.is_empty():
 		var bl: Variant = _basin_bins.get(Vector2i(floori(x / BASIN_BIN), floori(z / BASIN_BIN)))
 		if bl != null:
@@ -701,8 +751,8 @@ func _carve_h_world(x: float, z: float, h: float, lv: int) -> float:
 	if fill_on and not in_block and not in_dam:
 		h = theo_fill_h(x, z, h)
 	# (not in the dam's block: the page's canyon and its plateau are the ground there, Lake Theodiga's water their reservoir)
-	if lake_carves.size() > 0 and not in_block:
-		for K: Dictionary in lake_carves:
+	if near != null and not in_block:
+		for K: Dictionary in ((near as Array)[4] as Array):
 			h = lake_h(K, x, z, h)
 	var h_dry := h
 	var cut := gully_cut(x - carve_c.x, z - carve_c.y, carve_r, LEVEL_CELLS[lv]) if carve_r > 0.0 else 0.0
@@ -1846,17 +1896,17 @@ func _in_dam_lead(x: float, z: float, pad: float) -> bool:
 ## the ground at (x, z) under every bed near it: its flat, its banks, a steep foot at the reach (the cut's edge meets the ground)
 ## whether (x, z) stands on the table behind a step's lip while the bed is well under it: the beds below a fall leave the cliff
 ## behind it alone (their banks, RIV_GRADE over ~100 m, ate a ramp 100 m back into the Great Cataract's lip: the 500 m probe)
-func _behind_step(x: float, z: float, bed: float) -> bool:
+## The highest bed that is left alone there (one at or under it is): once a point, not once a river's segment
+func _behind_step(x: float, z: float) -> float:
+	var top := -INF
 	for S: Dictionary in steps:
-		if bed > float(S["lip_h"]) - 10.0:
-			continue
 		var v := Vector2(x, z) - (S["lip"] as Vector2)
 		if absf(v.x) > 1500.0 or absf(v.y) > 1500.0:
 			continue
 		var d: Vector2 = S["d"]
 		if v.dot(d) < -1.0 and absf(v.dot(Vector2(-d.y, d.x))) < float(S["half"]) + float(S["depth"]) * float(S.get("flank_k", 1.6)) + 60.0:
-			return true
-	return false
+			top = maxf(top, float(S["lip_h"]) - 10.0)
+	return top
 
 
 func river_h(x: float, z: float, h: float) -> float:
@@ -1869,6 +1919,7 @@ func river_h(x: float, z: float, h: float) -> float:
 		return h
 	var segs: PackedInt32Array = lst
 	var h0 := h
+	var behind := _behind_step(x, z) if not steps.is_empty() else -INF
 	for si in segs:
 		var o := si * RIV_STRIDE
 		var ax := riv_seg[o]
@@ -1884,7 +1935,7 @@ func river_h(x: float, z: float, h: float) -> float:
 		if d >= reach:
 			continue
 		var bed := lerpf(riv_seg[o + 4], riv_seg[o + 5], t)
-		if not steps.is_empty() and _behind_step(x, z, bed):
+		if bed <= behind:
 			continue
 		# the bank at RIV_GRADE, faded back to the ground over the reach's last RIV_FADE metres (a 400 m lift over 24 m there
 		# stood a wall up wherever the ground beside the bed rose over the bank's line: the dam's canyon below it)
@@ -1945,7 +1996,7 @@ func river_in_bed(x: float, z: float) -> bool:
 		var pz := az + dz * t - z
 		var keep := maxf(RIV_BED_KEEP, riv_seg[o + 7] + RIV_BED_KEEP - RIV_HALF)
 		if px * px + pz * pz < keep * keep:
-			if not steps.is_empty() and _behind_step(x, z, lerpf(riv_seg[o + 4], riv_seg[o + 5], t)):
+			if not steps.is_empty() and lerpf(riv_seg[o + 4], riv_seg[o + 5], t) <= _behind_step(x, z):
 				continue
 			return true
 	return false
