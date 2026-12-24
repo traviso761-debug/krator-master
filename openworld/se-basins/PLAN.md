@@ -93,15 +93,23 @@ Then (step 3) the sim on `krator/sim/town` (the one town sim), and caravans on t
 The owner (2026-12-23): "Layout the debris field, setpieces and settlement from confident Edison on the world map, and place all other
 planned settlements"; Kyrene **at true scale** in the 1:20 drawn world; every settlement a **full town build**.
 
-- **Where they stand:** `openworld/se-basins/settlements.json` lists all fifteen (Darling, Ostrukh-on-Water, Spindle Fan with the Weavers'
-  Cradle, Pit-Head 04 with its rim gantries, the Sill, Singing Gjar Quartz, the Scarp Pass tollhouse, the Leaner, the Halves' outlaws,
+- **Where they stand:** `openworld/se-basins/settlements.json` lists all fourteen (Darling, Ostrukh-on-Water, Spindle Fan with the Weavers'
+  Cradle, Pit-Head 04 with its rim gantries, the Sill, the Scarp Pass tollhouse, the Leaner, the Halves' outlaws,
   and Ricochet's homestead, bath claim, bandit shore camp, glass claim, ice refuge and bandit gate); `tools/places.py` carries them and
   Kyrene's pieces from model px to the drawn frame by the drawn world's own map (W.forward) into `godot/se_basins/places.json`, with the
   trail's 1,485 towers and a drawn-to-px lattice for the trail (`--check`: the lattice reads back to 0.001 px, with its negative).
+- **Not here:** Singing Gjar Quartz (px 1572,1643) is the High Rift's station 5 (`biomes/highrift/PLAN.md`), south of the Siphon Pits'
+  rows: its outpost goes with the High Rift's region, not this one.
 - **Kyrene** (`godot/se_basins/sb_kyrene.gd`, `sb_kyrene_host.gd`, `sb_kyrene_trail.gd`; `openworld/kyrene-fall/PLAN.md` K6): the ten pieces
   by Kyrene's own builder in place, at true scale, on the drawn ground; the trail along the whole track (48 km drawn) streamed round the eye.
   The wreck slides back down its groove until its nose clears the east wall; a piece on a station's page or a settlement's ground moves clear.
-- **The towns** (`godot/se_basins/sb_towns.gd`, `sb_town_plan.gd`, `sb_town_specs.gd`): each laid out on the drawn ground by a Godot-native
+- **The planned Yuni sites** (`openworld/PLAN-YUNI-SITES.md` 5.1, 5.3, 5.4; merged from the Yuni sites branch 2026-12-23): Spindle Fan,
+  Ostrukh-on-Water and Pit-Head 04 are drawn from their YSITES records as they stand (`tools/ysites_export.js` -> `godot/se_basins/ysites.json`;
+  the sites' own pieces in the `yuni-sites` pack, `python tools/kit_pack.py --export-glb yuni-sites --variants 4`), seated on the drawn ground;
+  the records' ground fills (benches, risers, terraces, ramps, the quay's fill, the water) are not drawn. Pit-Head's rim part stands at the
+  rim's point. Darling is Kyrene's (`PLAN-DARLING.md` replaces 5.2). The `yuni-sites` pack's coplanar check flags 22 pieces (the fills
+  worst; buildings a few dm2 each): a pass for the kit.
+- **The towns no one has planned** (`godot/se_basins/sb_towns.gd`, `sb_town_plan.gd`, `sb_town_specs.gd`): each laid out on the drawn ground by a Godot-native
   planner from its plan (main street on the contour, a square, lanes, the civic pieces round the square, its yards, its households from
   its people, a wall and towers where it is walled, pens and granaries outside), drawn from the kit packs on stone plinths with its streets,
   solid near the walker. A settlement whose station draws its edge (the polynya's quay, the scarp's tollhouse, Spindle Fan's homestead)

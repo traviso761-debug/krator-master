@@ -42,8 +42,6 @@ const SPECS := {
 	"the-sill": {"people": 250, "square": 34.0, "homes": [["tents", "tn-black-l", 0, 2.0], ["tents", "tn-black-m", 0, 2.0], ["tents", "tn-marquee-m", 0, 1.0], ["tents", "tn-dasri-bayt-long", 0, 1.0]],
 		"civic": [["tents", "tn-marquee-l", 0], ["post-apoc", "warehouse", 0], ["post-apoc", "granary", 0], ["tents", "tn-awning-m", 0], ["tents", "tn-awning-m", 0], ["post-apoc", "shop-general", 0]],
 		"wall": PALISADE, "outside": [["yuni", "prop_animal_pen", 0, 4]]},
-	"singing-gjar": {"people": 60, "square": 18.0, "homes": [["yuni", "poor_mud_house", 0, 2.0], ["yuni", "yu_mod_poor", 4, 1.0], ["yuni", "poor_egg_hut", 1, 1.0]],
-		"civic": [["yuni", "civic_chapter_house", 0], ["yuni", "prop_well", 0], ["yuni", "civic_archive", 0]], "yards": [["yuni", "trade_craft_shed", 1, "end"]]},
 	"scarp-toll": {"people": 40, "square": 26.0, "homes": [["yuni", "poor_mud_house", 1, 1.0], ["yuni", "yu_mod_poor", 5, 1.0]],
 		"civic": [["yuni", "trade_caravanserai", 0], ["yuni", "park_gatehouse", 0], ["yuni", "trade_tavern", 0], ["yuni", "prop_well", 0]],
 		"outside": [["yuni", "prop_animal_pen", 0, 2]]},

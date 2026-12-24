@@ -195,7 +195,7 @@ habitat Kyrene: `openworld/kyrene-fall/PLAN-DARLING.md`. The rest of this sectio
 | S4 | Darling and Ostrukh-on-Water | medium: **built 2026-12-21** (`YSITES.darling`, `ostrukh`) |
 | S5 | Sista Riba and Bissa | medium: **built 2026-12-21** (`YSITES.sistaRiba`, `bissa`; Bissa in the Geomancers' manner on the Yuni engine, not `kits/locus` yet) |
 | S6 | Pit-Head 04 and Lasso | small: **built 2026-12-21** (`YSITES.pitHead`, the floor camp and the rim drawn side by side; Lasso was built in 4.2) |
-| S7 | the Godot pass: each site's records exported and drawn natively; captured packs for YMOD and YFMOD exist | medium |
+| S7 | the Godot pass: each site's records exported and drawn natively; captured packs for YMOD and YFMOD exist | medium: **begun 2026-12-23** for the SE basin's sites (Spindle Fan, Ostrukh, Pit-Head) in `godot/se_basins_open.gd` (`openworld/se-basins/PLAN.md`, "Placed on the map"); the `yuni-sites` pack; rooms not yet entered in Godot |
 
 Each step: `node` tests for its hamlet or city records (each check with a negative), verify on the page that draws it,
 `tools/asbuilt` for interiors, and `port_baseline.py`.
