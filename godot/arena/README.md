@@ -9,8 +9,8 @@ own; putting it in a town is the owner's choice.
 | `arena/arena_plan.gd` | `KArenaPlan`: plain data and pure functions. The kit's geometry (pit, cage, gates), the re-raked rows and the box (each from sight lines), every place and its sight line, the stairs, the walk graph, the eight cards, the stage sets and their spots, what holds a bout in, the crews, the timetable and the crowd's schedule |
 | `thunderdome_arena.gd` / `.tscn` | the scene: the building from the post-apoc pack with its old stands cut out, the new stands, stairs, box and banners, the gate rigs, the stage pieces on their sledges and their hands, the bouts on the combat engine, the attendants who drag the fallen off, the crowd on the shared pool |
 | `krator/sim/town/ktown_walk.gd` | the shared walk graph (RECONCILE step 5, the recon-walk session's file, taken as it stood: on a merge take theirs) |
-| `tests/arena/thunderdome_timetable_test.gd` | headless: the timetable, the stage swaps, the pit's edge round each set, the crowd's walk and the sight lines; `'--' --scene` also runs the scene's director for a session |
-| `tests/arena/arena_cards_test.gd` | headless: the eight cards fought out on the combat engine, 24 of the scene's own bouts of each: every card comes out near its odds ("The odds", below), the bouts end, and nobody leaves the pit, not even one who breaks and runs; the terms they are fought on; and that a winner leaves the pit on his own feet, however he bled. Needs the git-ignored `data/characters/pieces/mpfb_male` |
+| `tests/arena/thunderdome_timetable_test.gd` | headless: the timetable, the floor's wait for whoever is still walking out, the stage swaps, the pit's edge round each set, the crowd's walk and the sight lines; `'--' --scene` also runs the scene's director for a session |
+| `tests/arena/arena_cards_test.gd` | headless: the eight cards fought out on the combat engine, 24 of the scene's own bouts of each: every card comes out near its odds ("The odds", below), the bouts end, and nobody leaves the pit, not even one who breaks and runs; the terms they are fought on; that a winner walks out of the pit on his own feet, however he bled, before anyone comes in by the gates; and that a bout called on time is over. Needs the git-ignored `data/characters/pieces/mpfb_male` |
 
 ## Run
 
@@ -31,9 +31,10 @@ pieces use (`metal.iron`, `metal.steel.brushed`, `wood.reclaimed`, `earth.floor.
 
 One session: the house fills (75 s) while the first card's set is hauled in; then three bouts, each enter (14 s: the
 fighters come from behind the screen through the E and W gates, the portcullis rigs work), fight (on `kparty_combat.gd`,
-until one side is down, 75 s at most), after (10 s: the crowd on its feet, the winners salute and walk out), change (140 s:
-the fallen dragged off by attendants and the set struck, then the next card's hauled in); after the third bout the house
-empties (80 s) while the floor is struck, a short interval, and the next session. `--pace=k` scales every time.
+until one side is down, 75 s at most), after (the crowd on its feet, whoever is still up walks out: until he is out of sight,
+10 s at least), change (140 s: the fallen dragged off by attendants and the set struck, then the next card's hauled in); after
+the third bout the house empties (80 s) while the floor is struck, a short interval, and the next session. `--pace=k` scales
+every time, but nobody walks the faster for it.
 
 The cards are Voth's (`settlements/voth/src/78j-life-arena.js`): one even duel, seven mismatches, weighted. A bout the engine
 cannot run (a missing rig) falls by Voth's roll, weighted by side strength to the 1.6.
@@ -151,17 +152,26 @@ set a number by. Set it at 60 steps and at 20, by other bouts at each (one bout 
 that test does. An outfit is armour in a fight (`KCombatStats.configure_from_kchar`): on the code before, men without theirs beat the beetle
 in 43 bouts of 100, and the men in the pit, who have theirs on, in all but 1 of 480.
 
-## The winner leaves on his feet
+## The winners walk out
 
 When a bout ends, those who won it have their wounds bound there and then, man or beast (`thunderdome_arena.gd` `tend`). Three seconds later
-they leave by their own gate (`_walk_out`), at a run, as anyone in the game goes whose way is longer than 6 m, and 6 to 11 s after the end
-they are out of sight. Left to bleed they dropped: of 831 winners on their feet at the end (2026-12-24, 80 bouts of each card), 207 were down
-ten seconds later, 53 of the duel's 80 among them, all of them by bleeding and more than half within five seconds. An attendant could not walk
-in so soon, so nobody is seen to do it.
+whoever is still up, one who gave up too, leaves by his own gate at a walk (`_walk_out`: 1.9 m/s, a beast about 1.6; `go_to` alone would have him
+run, his way being longer than 6 m, and until 2026-12-24 it did). Of two who go by one gate the nearer goes first, and the other as soon as he
+will not walk into him.
 
-The fallen lie until their attendants come. In 1 bout of 96 one who came to got up and the fight began again, and the winner, turned back by
-it, stood in the pit until the next. In those 96, fought in the scene on the code before this and on this, 85 of 122 winners got away before
-and all 122 do now, and the same side wins each.
+The floor waits for them (`KArenaPlan` `leaving`). It is changed once the last of them is out of the house's sight, 11 to 21 s after the end
+over 96 bouts, and the crew and the attendants, who need 7 s to come into sight themselves, meet nobody. With the floor changed after 10 s
+whatever they did, the crew came in on one who was still walking out in 9 bouts of 28, once within half a metre of him. After 45 s it is
+changed all the same, should something ever keep him.
+
+**A bout called on time is over** (`_call_off`): the fighters let each other be and walk out. Until 2026-12-24 nobody told them. They fought
+on, and those still up when the floor was changed stood in the pit until the next bout.
+
+Left to bleed, the winners dropped: of 831 on their feet at the end (2026-12-24, 80 bouts of each card), 207 were down ten seconds later, 53
+of the duel's 80 among them, all of them by bleeding and more than half within five seconds. An attendant could not walk in so soon, so
+nobody is seen to bind the wounds. The fallen lie until their attendants come: in 1 bout of 96 one who came to had got up and the fight began
+again, and the winner, turned back by it, stood in the pit until the next. In those 96 bouts 85 of 122 winners got away while that was so; now
+all 122 do, and the same side wins each.
 
 ## Frame cost
 

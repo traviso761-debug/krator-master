@@ -5,7 +5,8 @@ extends SceneTree
 ##   followed by empty and the interval, then the next session's fill); the house fills, stays full and empties; every
 ##   spectator walks in and out off the sand; each card's stage comes in before its bout and goes after it, outside the
 ##   fighting circle, and the next card's set replaces it; a beast hunt brings rocks and brush, a duel clears the floor;
-##   the pit holds a man and a beast clear of its wall and of the set, and lets them out by an open gate;
+##   the pit holds a man and a beast clear of its wall and of the set, and lets them out by an open gate; the floor waits for
+##   whoever is still walking out;
 ##   the crowd rises when a fighter falls. Each check has a fault it must catch (a piece put in the circle, a wall raised).
 ##   <godot> --headless --path godot --script res://tests/arena/thunderdome_timetable_test.gd
 ## With '--' --scene it also loads thunderdome_arena.tscn headless and runs its director for a session (the stage pieces,
@@ -230,6 +231,18 @@ func _plan_checks() -> void:
 	var sees := {"id": "fault", "kind": "boulder", "spot": Vector3(0, 0, -8.0), "yaw": 0.0, "gate": "E", "half": 1.4}
 	ok("a pit that does not know of a piece on its floor is caught (fault)", _in_set(P.hold(Vector3(0, 0, -8.0)), [sees]))
 	P.edge = PackedFloat32Array()
+
+	# the floor after a bout: changed in ten seconds, or as soon as whoever is up has walked out, or in the end whether he has or not
+	var waits: Array = []
+	for walks_s: float in [0.0, 20.0, INF]:
+		var W := Plan.new()
+		W._go("after")
+		while W.phase == "after" and W.t < 100.0:
+			W.leaving = W.t < walks_s
+			W.step(0.05)
+		waits.append(snappedf(W.clock, 0.1))
+	ok("the floor waits for whoever is still walking out, but not for ever", absf(waits[0] - Plan.AFTER_S) < 0.15 and absf(waits[1] - 20.0) < 0.15
+		and absf(waits[2] - Plan.AFTER_MAX_S) < 0.15, "changed after %s s" % str(waits))
 
 	# two sessions on a fast clock
 	var dt := 0.05

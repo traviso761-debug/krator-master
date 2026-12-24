@@ -36,6 +36,7 @@ const SPECTATOR_PEOPLES := [["hazmat_and_trades", 0.35], ["frogmen", 0.25], ["iz
 const HAULERS := 12
 const DRAGGERS := 8                    # four pairs of attendants who drag the fallen off
 const DRAG_MPS := 0.9
+const FILE_M := 0.6                    # what is left between two who go out by one gate, the one behind the other
 const WIN_CLIPS := ["fist_pump", "cheer_hands_up", "cheer_rally"]
 
 @export var show_pace := 1.0
@@ -70,7 +71,6 @@ var _perf_draws: Array = []
 var _perf_prims: Array = []
 var pool_max := 240
 var stats := {"arena_tris": 0, "pieces_drawn": 0, "bouts": [], "bouts_engine": 0, "crowd_max": 0, "fighters_missing": 0}
-var _after_walk := false
 var drags: Array = []                    # [{node, road, t0, pair}]: a fallen fighter or beast and the pair dragging it off
 var drag_hands := {}                     # attendant slot -> actor, this frame
 
@@ -816,7 +816,6 @@ func _bind(e: Dictionary, a: Dictionary, slot: int) -> void:
 
 func _spawn_fighters(c: Dictionary) -> void:
 	_clear_fighters()
-	_after_walk = false
 	var n_in := 0
 	for side_key: String in ["a", "b"]:
 		var gate := "W" if side_key == "a" else "E"
@@ -963,7 +962,7 @@ func _on_fight_over(w: String) -> void:
 
 
 ## the bout is over. Those who won it and are on their feet, man or beast, have their wounds bound there and then: left to bleed, one in four
-## dropped within ten seconds of winning (arena/README.md, "The winner leaves on his feet"). The fallen lie until their attendants come: one who came to
+## dropped within ten seconds of winning (arena/README.md, "The winners walk out"). The fallen lie until their attendants come: one who came to
 ## would have the fight begin again
 static func tend(fight: Node, won: String) -> void:
 	for f: Dictionary in fight.get("fighters"):
@@ -1096,16 +1095,45 @@ func _step_drags() -> void:
 	drags = keep
 
 
-## after the bout: the ones still standing turn to the box and salute, then walk back out through their own gate
-func _walk_out() -> void:
-	for f: Dictionary in fighters:
+## the bout's fighters who are up and where the house can see them
+func _still_in() -> Array:
+	return fighters.filter(func(f: Dictionary) -> bool:
 		var node: Node3D = f["node"] if is_instance_valid(f["node"]) else null
-		if not is_instance_valid(node) or _is_down(node):
+		return node != null and not _is_down(node) and Vector2(node.position.x, node.position.z).length() < Plan.SCREEN_R)
+
+
+## after the bout they walk back out, each by his own gate, the one nearest it first and the next as soon as he will not walk into him. One
+## whom something has stopped is sent on
+func _walk_out() -> void:
+	var line := _still_in()
+	# (before the gate he turns into its way with room for his whole length: one who made straight for it would be held off by the wall)
+	var turn := func(f: Dictionary) -> Vector3: return Plan.gate_pos(String(f["home"]), Plan.PIT_R - half_of(f["node"]))
+	var to_go := func(f: Dictionary) -> float: return (f["node"] as Node3D).position.distance_to(turn.call(f)) + half_of(f["node"])
+	line.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return to_go.call(a) < to_go.call(b))
+	var before := {}                       # gate -> the last one to go by it
+	for f: Dictionary in line:
+		var node := f["node"] as Node3D
+		if not f.has("off_at"):
+			var o: Dictionary = before.get(f["home"], {})
+			var room := 0.0 if o.is_empty() else half_of(o["node"]) + half_of(node) + FILE_M - float(to_go.call(f)) + float(to_go.call(o))
+			f["off_at"] = maxf(plan.t, float(o.get("off_at", 0.0)) + room / KCombatCreature.WALK)
+			node.call("stop")
+		before[f["home"]] = f
+		if plan.t < float(f["off_at"]) or not (node.get("path") as Array).is_empty():
 			continue
-		var g := String(f["home"])
-		var back: Array = plan.gate_road(g)
+		var back: Array = plan.gate_road(String(f["home"]))
 		back.reverse()
-		node.call("go_to", back)
+		node.call("go_to", [turn.call(f)] + back)
+		node.set("_run", false)            # (whoever has more than 6 m to go would run it)
+
+
+## the arena has called time on a bout nobody has won: those still up stand where they are and let each other be
+func _call_off() -> void:
+	for f: Dictionary in combat.get("fighters"):
+		if not (f["ai"] as KCombatAI).out:
+			combat.call("_set_side", f, "neutral")
+			(f["member"] as Node3D).call("stop")
+	tend(combat, "neutral")
 
 
 ## the ones no bout steps, held in by the pit all the same: who gave the bout up stands by until it is over, and in the change of the floor
@@ -1135,7 +1163,8 @@ func _process(dt: float) -> void:
 			"gong":
 				_start_fight()
 			"bout_over":
-				pass
+				if String(ev["winner"]) == "draw" and combat != null:
+					_call_off()
 			"phase":
 				if String(ev["phase"]) in ["change", "empty"]:
 					_start_drags()
@@ -1147,12 +1176,12 @@ func _process(dt: float) -> void:
 		combat.call("step", step)
 		_step_free(step)
 	elif plan.phase == "after":
-		if not _after_walk and plan.t > 3.0 * plan.pace:
-			_after_walk = true
+		if plan.t > 3.0 * plan.pace:
 			_walk_out()
 		if combat != null:
 			combat.call("step", step)
 		_step_free(step)
+		plan.leaving = not _still_in().is_empty()
 	elif plan.phase in ["change", "empty"]:
 		_step_free(step)
 	var t_b := Time.get_ticks_usec()

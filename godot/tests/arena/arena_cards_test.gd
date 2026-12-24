@@ -10,7 +10,8 @@ extends SceneTree
 ## line). Then the terms: a bout has dice of its own, the gates take turns at being called out first, the condemned man's hands are empty, a man
 ## of either gate whose heart fails him before men runs to the wall and gives up there, and before beasts he stands again. Last, the scene is
 ## run to the gong of two cards and everyone in its pit held against the test's: odds measured on some other fight are worth nothing. And two of
-## its bouts are won by one who is bleeding to death: he is to leave on his feet all the same, and who he beat to lie until his attendants come.
+## its bouts are won by one who is bleeding to death: he is to walk out on his own feet all the same, before anyone comes in by the gates, and
+## who he beat to lie until his attendants come. On a third the arena calls time, and all of them are to stop and walk out.
 ## Needs the man's pieces (data/characters/pieces/mpfb_male). PASS or FAIL per check; any FAIL exits 1.
 const PartyCombat := preload("res://krator/party/kparty_combat.gd")
 const Arena := preload("res://thunderdome_arena.gd")
@@ -267,8 +268,54 @@ func as_in_the_scene(card: Dictionary, n: int) -> void:
 	show.free()
 
 
+## the crew and the attendants, where the house can see them
+func hands(show: Show) -> Array:
+	var all := show.drag_hands.values()
+	for s: Dictionary in show.plan.stage_now:
+		all.append_array(show.plan.piece_at(s)["hands"])
+	return all.filter(func(h: Dictionary) -> bool: return off(h["pos"]) < KArenaPlan.SCREEN_R)
+
+
+func off(at: Vector3) -> float:
+	return Vector2(at.x, at.z).length()
+
+
+## a bout that has just ended in the scene, until the crew comes in, by the seconds since (-1: never): when each of `who` was gone from the
+## house's sight, when one of them fell or one who lay there got up, when the crew came in sight; the fastest any of them went, and the least
+## room between two of them in the E gateway. `stop_s`: something stops them on their way then
+func see_out(show: Show, who: Array, stop_s: float) -> Dictionary:
+	var out := {"gone": who.map(func(_n: Node3D) -> float: return -1.0), "fell": -1.0, "rose": -1.0, "crew": -1.0, "top": 0.0, "room": INF}
+	var lie: Array = (show.combat.get("fighters") as Array).filter(func(f: Dictionary) -> bool: return (f["ai"] as KCombatAI).out)
+	var t := 0.0
+	while t < 60.0 and out["crew"] < 0.0:
+		var was := who.map(func(n: Node3D) -> Vector3: return n.position)
+		show._process(0.05)
+		t += 0.05
+		if absf(t - stop_s) < 0.02:
+			for n: Node3D in who:
+				n.call("stop")
+		if not hands(show).is_empty():
+			out["crew"] = t
+		if out["rose"] < 0.0 and not lie.all(func(f: Dictionary) -> bool: return (f["ai"] as KCombatAI).out):
+			out["rose"] = t
+		for i in who.size():
+			var n := who[i] as Node3D
+			if out["gone"][i] < 0.0:
+				out["top"] = maxf(out["top"], (was[i] as Vector3).distance_to(n.position) / 0.05)
+			if out["gone"][i] < 0.0 and off(n.position) > KArenaPlan.SCREEN_R:
+				out["gone"][i] = t
+			if out["fell"] < 0.0 and show._is_down(n):
+				out["fell"] = t
+			for j in i:
+				var o := who[j] as Node3D
+				if out["gone"][i] < 0.0 and out["gone"][j] < 0.0 and minf(n.position.x, o.position.x) > KArenaPlan.PIT_R:
+					out["room"] = minf(out["room"], n.position.distance_to(o.position) - Arena.half_of(n) - Arena.half_of(o))
+	return out
+
+
 ## a bout of the scene's that `side` wins, and what becomes of them: he who wins it has a wound that would drain him in three seconds and no poise
-## left, and he who loses it is only stunned. The one is to leave on his own feet, the other to lie until his attendants have him
+## left, stands as far from his gate as he can and is stopped once on his way, and he who loses it is only stunned. The one is to walk out on his
+## own feet, the other to lie until his attendants have him, and they and the crew to come in when the one is gone
 func leaves(card: Dictionary, side: String) -> void:
 	var show: Show = await at_the_gong(card, 2)
 	var up: Dictionary = {}
@@ -286,22 +333,45 @@ func leaves(card: Dictionary, side: String) -> void:
 	show._process(0.05)
 	won.poise = 0.0
 	lost.pain = 0.0
+	node.position = Vector3(9.0 if side == "party" else -9.0, 0.0, 0.0)
 	var tired := String(show.combat.call("condition", node))
 	var fallen: bool = show._is_down(node)
-	var t := 0.0
-	var fell := -1.0
-	var rose := -1.0
-	var away := -1.0
-	while t < 30.0 and away < 0.0:
-		show._process(0.05)
-		t += 0.05
-		fell = t if fell < 0.0 and (up["ai"] as KCombatAI).out else fell
-		rose = t if rose < 0.0 and not (lies["ai"] as KCombatAI).out else rose
-		away = t if Vector2(node.position.x, node.position.z).length() > KArenaPlan.SCREEN_R else away
-	ok("%s: the winner leaves on his own feet, however he bled" % card["note"], fell < 0.0 and away > 0.0,
-		"fell after %.1f s" % fell if fell >= 0.0 else ("out of sight after %.1f s" % away if away > 0.0 else "still in after %.0f s" % t))
+	var seen := see_out(show, [node], 6.0)
+	var gone: float = seen["gone"][0]
+	ok("%s: the winner walks out on his own feet, however he bled" % card["note"], seen["fell"] < 0.0 and gone > 0.0,
+		"fell after %.1f s" % seen["fell"] if seen["fell"] >= 0.0 else ("out of sight after %.1f s" % gone if gone > 0.0 else "still in"))
+	ok("... and does not run", seen["top"] > 0.5 and seen["top"] < KFightBody.WALK + 0.05, "%.1f m/s at the most" % seen["top"])
+	ok("... and nobody comes in by the gates until the house has lost sight of him", gone > 0.0 and seen["crew"] > gone,
+		"in sight after %.1f s" % seen["crew"])
 	ok("... worn out, he is not taken for fallen", tired.contains("worn out") and not fallen, tired)
-	ok("... and who he beat lies until his attendants come", rose < 0.0, "never up" if rose < 0.0 else "up after %.1f s" % rose)
+	ok("... and who he beat lies until his attendants come", seen["rose"] < 0.0, "never up" if seen["rose"] < 0.0 else "up after %.1f s" % seen["rose"])
+	show.free()
+
+
+## a bout that nobody has won when the arena calls time: the fight is over, and all three walk out by their own gates, the beasts in file, though
+## the first of them stands beside the gate, by the wall, and the other has a straight way to it
+func called(card: Dictionary) -> void:
+	var show: Show = await at_the_gong(card, 2)
+	for i in 100:
+		show._process(0.05)
+	var all: Array = show.combat.get("fighters")
+	var who := all.map(func(f: Dictionary) -> Node3D: return f["member"])
+	var sides := all.map(func(f: Dictionary) -> String: return f["side"])
+	var blows := func() -> int: return all.reduce(func(n: int, f: Dictionary) -> int: return n + (f["ai"] as KCombatAI).attacks, 0)
+	show.plan.t = KArenaPlan.FIGHT_MAX_S
+	show._process(0.05)
+	(who[1] as Node3D).position = show._held(Vector3(6.0, 0.0, -7.0), who[1])
+	(who[2] as Node3D).position = Vector3(1.0, 0.0, 1.0)
+	var struck: int = blows.call()
+	var seen := see_out(show, who, 0.0)
+	ok("%s, and the arena calls time: nobody strikes after it" % card["note"], show.plan.winner == "draw" and struck > 0 and blows.call() == struck,
+		"%d blows before, %d after" % [struck, blows.call() - struck])
+	var home := range(3).all(func(i: int) -> bool:
+		return (who[i] as Node3D).position.x * (-1.0 if sides[i] == "party" else 1.0) > KArenaPlan.SCREEN_R)
+	ok("... all three walk out, each by his own gate", home and seen["fell"] < 0.0 and seen["top"] < KFightBody.WALK + 0.05,
+		"out of sight after %s s, %.1f m/s at the most" % [seen["gone"].map(func(s: float) -> float: return snappedf(s, 0.1)), seen["top"]])
+	ok("... the two beasts one behind the other", seen["room"] < INF and seen["room"] > 0.0, "%.1f m between them in the gateway" % seen["room"])
+	ok("... before the crew comes in", seen["crew"] > (seen["gone"] as Array).max(), "in sight after %.1f s" % seen["crew"])
 	show.free()
 
 
@@ -327,6 +397,7 @@ func _run() -> void:
 		await as_in_the_scene(card_of("mixed"), 4)
 		await leaves(card_of("duel"), "party")
 		await leaves(card_of("shell"), "foe")
+		await called(card_of("swarm"))
 	ok("nobody leaves the pit", far <= KArenaPlan.PIT_R, "%.1f m from the middle at the most; the wall is at %.1f m" % [far, KArenaPlan.PIT_R])
 	for kind: String in pool:
 		for fig: Node in pool[kind]:

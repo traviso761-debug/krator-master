@@ -22,9 +22,9 @@ extends RefCounted
 ## bout and taken out after, all outside the clear fighting circle (FIGHT_R).
 ##
 ## WHEN (one session, then the next): the house fills while the first card's stage is set; then each bout is enter (the
-## fighters walk out of their gates, the gong), fight, after (the winners' salute, the crowd on its feet), change (the
-## stage struck and the next one set); after the last bout the house empties while the floor is struck, and the next
-## session begins. Every time is in seconds of the show (`pace` scales them all).
+## fighters walk out of their gates, the gong), fight, after (the crowd on its feet; whoever is still up walks out, and the
+## floor waits for him: `leaving`), change (the stage struck and the next one set); after the last bout the house empties
+## while the floor is struck, and the next session begins. Every time is in seconds of the show (`pace` scales them all).
 ##
 ## THE CROWD (Voth's, rigged): each place is taken by one of the pool, its arrival and leaving hashed off the place (no
 ## draw order); it walks in from the nearest opening, round the ring corridor, up its aisle and along its row. Seated it
@@ -132,7 +132,8 @@ const STAGES := {
 const FILL_S := 75.0
 const ENTER_S := 14.0             # the fighters come in from outside the screen (OFFSTAGE_R) to their marks
 const FIGHT_MAX_S := 75.0
-const AFTER_S := 10.0
+const AFTER_S := 10.0             # at the least: nobody comes in by the gates while one of the bout is still on his way out (`leaving`) ...
+const AFTER_MAX_S := 45.0         # ... unless something keeps him so long
 const CHANGE_S := 140.0          # the old set out and the fallen dragged off (first half), the next set in (second half)
 const EMPTY_S := 80.0
 const INTERVAL_S := 6.0
@@ -201,6 +202,7 @@ var events: Array = []            # [{t, kind, ...}] since the host last took th
 var history: Array = []               # every phase change: {clock, phase, session, bout, card}
 var stage_now: Array = []         # the pieces of the set on the floor or coming/going: {id, kind, gate, spot, yaw, state, t0}
 var external_fights := false      # a fight engine decides the bout (bout_over is called); else Voth's roll
+var leaving := false              # one of the bout's fighters is still walking out, where the house can see him (its host says so)
 var edge := PackedFloat32Array()  # how far from the middle the sand is open to this bout, by direction (`edge_of` its set)
 
 
@@ -1096,7 +1098,7 @@ func step(dt: float) -> void:
 			elif t >= FIGHT_MAX_S * pace:
 				bout_over("draw")
 		"after":
-			if t >= AFTER_S * pace:
+			if t >= AFTER_S * pace and (not leaving or t >= AFTER_MAX_S * pace):
 				_strike_stage(clock)
 				if bout_i + 1 >= BOUTS_PER_SESSION:
 					_go("empty")
