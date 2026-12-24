@@ -58,7 +58,7 @@ cloth fell in on the first man.
 stands, and are written into its skeleton where its clip would be. Everything after that is the figure's: posture, cloth, hands, gaze,
 blinks. Thighs that would run into each other are parted as before, and the feet put back where they stand. It moves a figure on foot;
 in a saddle and in a fight its clips have it. It needs no garments of its own, so it is the first piece that can go to every player
-character. Tried on the man at three builds, about 1.45 m, 1.65 m and 2 m tall; the women's body is not in the checkout this was made in.
+character. Tried on the man at three builds, about 1.45 m, 1.65 m and 2 m tall, and on the woman.
 
 ### Numbers
 
@@ -67,17 +67,19 @@ character. Tried on the man at three builds, about 1.45 m, 1.65 m and 2 m tall; 
 | Triangles | 460,000 at four metres, 613,000 in a close-up |
 | Draws | 15, and as many again for each shadow split he is in |
 | Files | `hero.bin` 52 MB, 3.8 MB of textures; `fit.bin` 9.3 MB, every build there is |
-| Built in | about 1.3 s; 0.02 to 0.2 s more on another build |
-| Script time | about 1.2 ms a frame on a slow server core; the motion on a preset's figure adds 2 to 3 ms there. Not measured on a player's machine |
-| Graphics time | **not measured**: everything so far was drawn in software. The first run on a real card should be timed before this goes further |
+| Built in | 0.9 to 1.4 s, with the world; 0.02 to 0.2 s more on another build |
+| Script time | 1.0 to 1.5 ms a frame on the owner's laptop (2026-12-23); his motion on a preset's figure adds well under 1 ms there |
+| Graphics time | 3 ms or less of the card's there (RTX 5060 held at 40 W, 1920x1080, high tier). The whole slice, and what became of it: `PLAN.md`, step 0 |
 
 ### Tests
 
 `godot --headless --path godot --script res://tests/hero/hero_char_test.gd` : feet that hold, on the flat, on slopes and on rough ground;
 joints that never jump; starts, stops and turns. `.../hero_stand_in_test.gd` : the same in a physics world, with a ramp, a kerb, a moved
 origin and a saddle. `.../hero_fit_test.gd` : other builds, against points the tool worked out itself, and five of them walking, running and
-stopping. `.../hero_gait_test.gd` : Krator's own figure moving so, at three builds. `.../hero_walk_test.gd` : the scene as it is
-played, by its keys. `tests/hero/hero_perf.gd`, run with a window on a real card, times the whole and what each part of it saves.
+stopping. `.../hero_gait_test.gd` : Krator's own figures moving so, a man at three builds and a woman. `.../hero_walk_test.gd` : the scene as it is
+played, by its keys. `.../hero_pace_test.gd` : the look that is given up for a slow card, and, drawn (without `--headless`), that a settled
+frame makes the engine build nothing again. `tests/hero/hero_perf.gd`, run with a window on a real card, times the whole and what each part of
+it saves (`--ask=savings`: what each cheaper look saves).
 
 ### What he is not yet
 
@@ -131,6 +133,8 @@ drawn in a little so that it does not darken the lit side.
 `--hour= --day= --cover= --tier= --aa=smaa|fxaa|none --haze= --clouds=heaps|layers|volumes|off --debug=1|2|3` (colour, normal,
 masks), and trial values `--light=name:value,... --look=... --grade=... --set=...` (`--look` changes the tier's own settings, `--set`
 is the sky shader's own; with `--no-hero-ground` a sky alone takes some 5 seconds a frame even without a graphics card).
+Without `--tier` (or with `--tier=auto`) the scene begins with the whole look and gives things up, a rung at a time, until the card draws
+60 frames a second (`hero_pace.gd`; it prints what it settled on). A named tier, and every picture, is drawn as it is asked for.
 `hero_light.gd` options worth knowing: `shadow_near` (5: metres the sharpest shadow map covers), `shadow_steps`, `shadow_max`
 (400), `sun` (strength), `ambient`, `air_sun`, `air_away`, `sun_size`, `night` and `ring` (the light of the Giant and its ring on the
 shade at night and in an eclipse).
@@ -190,10 +194,9 @@ Heights: Krator's own scale model. Everything else (land, strata, grass, needles
 - Seen from a distance it has soft spots: the lip north of the path's end is bare of blocks and looks brushed; the wall's top 20 m shows pale
   vertical smears from 100 to 300 m; the plateau past a kilometre is soft; the beds of the southern escarpment are too even; from above, the
   gaps where blocks have fallen from the wall are too square.
-- **Not timed** (`tests/hero/hero_perf.gd` will). Of the land alone, the camera behind him at point 150 of the path draws 3.8 million
-  triangles and 1.3 million more for shadows; with him in it, where he starts, at least 5.2 and 2.8; the worst of 24 views along the path 5.2
-  million. The land is some 17,000 nodes, which is the first thing to look at on a real machine; the second is what the pixel does for the
-  far tussocks, the rift's trees and the river.
-- At 1920x1080 the last column of pixels came out too dark here, in software: the engine's own ambient occlusion does it (`"env":
-  {"ssao_enabled": false}` clears it, full-size occlusion does not, and at 1280 wide it is not there). Look for it on a real card.
+- **Too slow at the only timing there is** (the owner's laptop, 2026-12-23): 25 to 29 frames a second. The larger cause is found and gone, and
+  the slice now fits its look to the card; neither has been timed yet (`PLAN.md`, step 0). There is this much to draw: walking, 5.4 million
+  triangles in 940 draws and 2.7 million in 630 for the shadows, from 21,557 nodes.
+- At 1920 pixels across, not at 1280 or 1600, the engine's own SSAO and SSIL leave the last column too dark, by 11 to 14 of 255 on a real card
+  as in software. The grade gives it its neighbour's colour (`grade_apply.gdshaderinc`); with the grade off it is there again.
 - Only stills and one short clip have been judged: how levels of detail change under a walker, and the wind, want an eye on a real screen.

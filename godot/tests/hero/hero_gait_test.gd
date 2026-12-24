@@ -124,6 +124,11 @@ func _say(r: Dictionary) -> String:
 
 func _run() -> void:
 	await process_frame
+	# a turn too small for the engine's own Quaternion(from, to), which is then none: a held foot jumped by it
+	var a := Vector3(0.03, -1.0, 0.05).normalized()
+	var b := a.rotated(Vector3.RIGHT.cross(a).normalized(), deg_to_rad(0.02))
+	ok("a leg can be turned by a 50th of a degree", (Motion.arc(a, b) * a).distance_to(b) < 2.0e-6)
+	ok("  negative: the engine's own turn does not move it (once it does, arc() can go)", (Quaternion(a, b) * a).distance_to(b) > 2.0e-4)
 	_slab(Vector3(400, 1, 400), Vector3(0, -0.5, 0))
 	var up := deg_to_rad(15.0)
 	_slab(Vector3(8, 1, 30), Vector3(40, 15.0 * sin(up) - 0.5 / cos(up), 15.0 * cos(up)), -up)
@@ -154,7 +159,7 @@ func _run() -> void:
 			ok(tag + "his strides fit it", false)
 			continue
 		var hip := (rig.fig.skeleton.global_transform * rig.fig.skeleton.get_bone_global_pose(rig.fig._hips).origin).y
-		ok(tag + "it stands", not r["nan"] and r["slide"] < 40.0 and r["in"] < 14.0 and r["over"] < 14.0, "one of his metres is %.3f of its own, hips at %.2f m; %s" % [rig.strides.hero.metre, hip, _say(r)])
+		ok(tag + "it stands, and its feet do not creep", not r["nan"] and r["slide"] < 8.0 and r["in"] < 14.0 and r["over"] < 14.0, "one of his metres is %.3f of its own, hips at %.2f m; %s" % [rig.strides.hero.metre, hip, _say(r)])
 		r = await _go(w, rig, 3.0, Vector3(0, 0, 1.45))
 		ok(tag + "it walks, and the foot that bears it holds", not r["nan"] and r["slide"] < 70.0 and r["in"] < 14.0 and r["over"] < 18.0 and r["joint"] < 1300.0, _say(r))
 		r = await _go(w, rig, 3.0, Vector3(0, 0, 4.0))

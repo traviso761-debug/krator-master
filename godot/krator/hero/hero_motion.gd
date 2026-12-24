@@ -594,8 +594,16 @@ func _reach(s: int, t: Vector3, firm := 1.0) -> void:
 	_turn(k, Quaternion(ax, now - then))
 	_chain_leg(u)
 	var c2 := g[f].origin
-	_turn(u, Quaternion((c2 - a).normalized(), (t - a).normalized()))
+	_turn(u, arc((c2 - a).normalized(), (t - a).normalized()))
 	_chain_leg(u)
+
+
+# the shortest turn from one direction to another, both of length 1. The engine's own, Quaternion(from, to), is no turn at all under a 25th of
+# a degree: 0.6 mm at the end of a leg, which a standing foot showed as jumps of 40 mm a second
+static func arc(from: Vector3, to: Vector3) -> Quaternion:
+	var c := from.cross(to)
+	var w := 1.0 + from.dot(to)
+	return Quaternion(c.x, c.y, c.z, w).normalized() if w > 1e-4 else Quaternion(from, to)
 
 
 # under his heel and under the ball of his foot, as posed: the two ends of a sole that can bear him

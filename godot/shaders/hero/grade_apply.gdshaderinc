@@ -18,8 +18,10 @@ layout(push_constant, std430) uniform Params {
 float h12(vec2 q) { vec3 a = fract(vec3(q.xyx) * 0.1031); a += dot(a, a.yzx + 33.33); return fract((a.x + a.y) * a.z); }
 
 void main() {
-	ivec2 c = ivec2(gl_GlobalInvocationID.xy);
-	if (any(greaterThanEqual(c, ivec2(p.full)))) return;
+	ivec2 c = ivec2(gl_GlobalInvocationID.xy), size = ivec2(p.full);
+	// (the last column takes the one before it: at 1920 and 960 pixels across, not at 1280 or 1600, the engine's SSAO and SSIL get it
+	// wrong, a line some 14 of 255 too dark down the edge of the frame)
+	if (c.x >= size.x - 1 || c.y >= size.y) return;
 	vec2 uv = (vec2(c) + 0.5) / p.full;
 	vec4 q = imageLoad(col, c);
 	vec3 x = max(q.rgb, vec3(0.0)), x0 = x;
@@ -59,5 +61,7 @@ void main() {
 	x *= 1.0 - p.vignette * pow(dot(r, r) / 0.55, 1.3);
 	float n = h12(vec2(c) + p.seed * 61.7) + h12(vec2(c) * 1.31 + p.seed * 17.3 + 9.0) - 1.0;
 	x *= 1.0 + n * p.grain * mix(1.6, 0.6, smoothstep(0.02, 0.5, l));
-	imageStore(col, c, vec4(mix(x0, x, p.amount), q.a));
+	q.rgb = mix(x0, x, p.amount);
+	imageStore(col, c, q);
+	if (c.x == size.x - 2) imageStore(col, c + ivec2(1, 0), q);
 }

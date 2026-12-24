@@ -5,12 +5,15 @@ extends Node3D
 #                                  give y as "+1.6": metres above the ground there. A shot may carry "light", "grade", "sky"
 #                                  and "env": {name: value}, for that picture and the ones after it; and "off": what this one
 #                                  picture goes without, of grade, grass, rocks, plants, wall, far
-# Switches for A/B: --no-grade, --no-hero-ground, --no-grass, --no-rocks, --no-plants, --hour=17.25, --day=22, --cover=0.5, --tier=high, --aa=smaa|fxaa|none,
+# The look is the high tier's, less what this card cannot draw at 60 a second: hero_pace.gd times it for the first seconds. --tier=high
+# (low, photo) takes that tier as it is, and so does a shot list.
+# Switches for A/B: --no-grade, --no-hero-ground, --no-grass, --no-rocks, --no-plants, --hour=17.25, --day=22, --cover=0.5, --tier=auto, --aa=smaa|fxaa|none,
 # --haze=1, --clouds=heaps|layers|volumes|off, --debug=1|2|3 (ground and rock: albedo, normal, cover). For trials, name:value,...
 # with a vector as 1/2/3: --set= (the sky's shader), --light= (hero_light.gd's options), --look= (the tier's), --grade= (hero_grade.gd's).
 
 const HeroGround := preload("res://krator/hero/ground/hero_ground.gd")
 const HeroLight := preload("res://krator/hero/hero_light.gd")
+const HeroPace := preload("res://krator/hero/hero_pace.gd")
 
 var ground: Node3D
 var light: Dictionary
@@ -33,6 +36,9 @@ func _trial(n: String) -> Dictionary:
 	var out := {}
 	for q: String in str(_arg(n, "")).split(",", false):
 		var kv := q.split(":")
+		if kv.size() < 2:
+			push_warning("--%s wants name:number, not \"%s\"" % [n, q])
+			continue
 		out[kv[0]] = _value(Array(kv[1].split("/")).map(func(x: String) -> float: return float(x)))
 	return out
 
@@ -59,8 +65,9 @@ func _ready() -> void:
 	cam.far = 160000.0
 	add_child(cam)
 	cam.make_current()
+	var tier := str(_arg("tier", "auto"))
 	var o := {"sky": _trial("set"), "hour": float(_arg("hour", 17.25)), "day": float(_arg("day", 22.0)), "cover": float(_arg("cover", 0.5)),
-		"tier": str(_arg("tier", "high")), "aa": str(_arg("aa", "smaa")), "clouds": str(_arg("clouds", "heaps")), "haze": float(_arg("haze", 1.0)), "grade": _arg("no-grade") == null}
+		"tier": "high" if tier == "auto" else tier, "aa": str(_arg("aa", "smaa")), "clouds": str(_arg("clouds", "heaps")), "haze": float(_arg("haze", 1.0)), "grade": _arg("no-grade") == null}
 	o["look"] = _trial("look")
 	o.merge(_trial("light"), true)
 	light = HeroLight.setup(self, o)
@@ -93,6 +100,18 @@ func _ready() -> void:
 		_shoot.call_deferred()
 	else:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		if tier == "auto":
+			settle.call_deferred()
+
+
+## as much of the look as this card draws in time (hero_pace.gd); it stops where it is when a shot list or a test takes the scene over
+func settle() -> Dictionary:
+	if not _batch.is_empty():              # not begun, even: settling ends by stopping the card's clock, which a test may be reading
+		return {}
+	var got: Dictionary = await HeroPace.settle(light, get_viewport(), 60.0, func() -> bool: return is_inside_tree() and _batch.is_empty())
+	if got["says"] != "":
+		print("hero_rim: %s (the card's own time, rung by rung: %s ms)" % [got["says"], got["card_ms"]])
+	return got
 
 
 # a shot's own settings, on top of what stands

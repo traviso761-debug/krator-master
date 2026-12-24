@@ -62,11 +62,19 @@ static func setup(parent: Node3D, opts := {}) -> Dictionary:
 	for k: String in opts.get("look", {}):
 		spec[k] = opts["look"][k]
 	L["spec"] = spec
-	KratorLook.apply(spec, L["env"], L["sun"], parent.get_viewport() if parent.is_inside_tree() else null)
-	refresh(L)
+	dress(L, parent.get_viewport() if parent.is_inside_tree() else null)
 	if opts.get("grade", true) and ResourceLoader.exists(GRADE_PATH):
 		L["grade"] = load(GRADE_PATH).attach(L["world_env"], L)
 	return L
+
+
+# the tier's settings, with `over` in place of some (krator/hero/hero_pace.gd gives them up one by one)
+static func dress(L: Dictionary, vp: Viewport, over := {}) -> void:
+	KratorLook.apply((L["spec"] as Dictionary).merged(over, true), L["env"], L["sun"], vp)
+	# Here and never in refresh(): whatever quality is asked for, the one that stands too, the engine answers this call by throwing
+	# away every pipeline it has finished. Asked for each frame, as it was until 2026-12-24, each frame built them all again
+	RenderingServer.directional_soft_shadow_filter_set_quality(int(over.get("shadow_filter", RenderingServer.SHADOW_QUALITY_SOFT_HIGH)))
+	refresh(L)
 
 
 # the hero sky's own clouds on the shared sky's material: every other setting stays krator/sky.gd's
@@ -154,7 +162,6 @@ static func _shadow_maps(sun: DirectionalLight3D, o: Dictionary) -> void:
 	# looks for what stands before the sun over a disc that grows with that depth, with a few taps, so at the engine's 20 m a finger
 	# or a boot falls between them and the shade is full of lit specks
 	sun.directional_shadow_pancake_size = float(o.get("shadow_pancake", 1.0))
-	RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_HIGH)
 
 
 # a colour as light: the engine turns a lamp's colour to linear itself, a shader's own parameters must come so
@@ -244,6 +251,10 @@ static func bind(m: ShaderMaterial, L: Dictionary) -> void:
 
 
 static func _push(L: Dictionary) -> void:
+	# (a material set to what it already holds is written to the card again all the same, and the hour mostly stands still)
+	if L["look"] == L.get("pushed"):
+		return
+	L["pushed"] = (L["look"] as Dictionary).duplicate()
 	for m: ShaderMaterial in L["bound"]:
 		for k: String in L["look"]:
 			m.set_shader_parameter(k, L["look"][k])

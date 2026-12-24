@@ -2009,6 +2009,12 @@ class WalkerAvatarRig extends Node3D:
 			current_clip = fig._clip if fig._clip != "" else idle_clip
 			if fallback_mesh != null and is_instance_valid(fallback_mesh):
 				fallback_mesh.visible = false
+		_make_early.call_deferred()
+
+	# whoever was asked for is made with the rest of the world, not at his first step on screen, where it stopped the game for a second
+	func _make_early() -> void:
+		if _hero_here() == null and fig != null and is_instance_valid(fig):
+			_strides_here()
 
 	func snap_yaw(cam_yaw_rad: float) -> void:
 		current_yaw = wrapf(cam_yaw_rad + PI, -PI, PI)

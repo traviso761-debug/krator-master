@@ -37,19 +37,50 @@ Nothing changes in any world unless one of these is asked for.
 
 ### 0. Time it on the owner's card
 
-Nothing after this should start before it: nobody has seen the slice run on a graphics card. One command walks and runs him along the path
-at 1920x1080 and prints what the whole costs and what each part saves when it is left out (`tests/hero/hero_perf.gd` has the options):
+**Timed once, on 2026-12-23 at 4a3302e0d, and to be timed again:** what follows from it is built, and none of that has run on a card yet.
+The owner's laptop, an RTX 5060 held at 40 W with a Core Ultra 7 255H, at 1920x1080, other programs running beside it:
+
+| | High tier | Low tier |
+|---|---|---|
+| Frames a second | 25 to 29 | 26 to 30 |
+| The card | 29 to 38 ms | 13 to 16 ms |
+| The engine's own work on the processor | 30 to 34 ms | 30 to 35 ms |
+| His script | 1.0 to 1.5 ms | the same |
+| Video memory | 1,015 MB | 722 MB |
+
+It loads in 5.1 s (20.8 the first time, when the pictures are compressed) and stands at 21,557 nodes. What came of it:
+
+- **The processor's 30 ms: one line, called in every frame.** `hero_light.gd` told the engine how finely to read the sun's shadows, and the
+  engine answers that call by throwing away every pipeline it has finished, even if nothing changed. Counted (here): 75 pipelines built again
+  in each frame, none since the line runs only when the look changes. It fits what the timing could not explain, that the man cost 7 to 17 ms
+  to draw in the slice and nothing in the high rift, where nobody makes that call. How much of the 30 ms goes on the laptop has to be read
+  there. `tests/hero/hero_pace_test.gd` keeps it at none; `hero_perf.gd` prints it beside each time (`pipes`).
+- **The look now follows the card** (`hero_pace.gd`). A tier's name cannot know a laptop's power limit, so the slice takes the card's own
+  time at the start and gives things up a rung at a time until a frame fits 60 a second: finer edges and shadows first, then pixels (0.87,
+  0.77), then half the shadow maps. `--tier=high` still draws all of it, whatever it takes.
+- **He is built with the world**, not at his first step on screen, where building him stopped the game for about a second (`--hero-pc`).
+- **The standing foot that crept** (the gait test's one failure there, 57 mm/s on a tall, thin man). The engine's shortest turn between two
+  directions is no turn at all under a 25th of a degree. That is 0.6 mm at the end of a leg, and a held foot jumped by it. The legs now use
+  an exact one (`arc` in `hero_motion.gd`): 36 to 43 mm/s on four builds here before, 0 on five now.
+
+Left out one at a time on the high tier, the parts saved the card: the sun's shadows 10 to 15 ms, half the pixels 9 to 12, the grass 7 to 10;
+rocks, bushes, wall, far land and the man 3 or less each; the grade nothing. They overlap, so they do not add up. The sky alone takes 3 to 5.
+
+**The next run** (the first line fetches what it needs; the second is for the whole and its parts, the third prices each cheaper look
+`hero_pace.gd` could take, or, with `--ask=rungs --shots` in its place, each rung it does take, with its picture; the last lets the slice
+settle and times what it settled on):
 
 ```
 git lfs pull --include="godot/data/hero/**"
 python tools/harness.py lock --desc "hero slice timing" --priority --lane rtx '--' godot --path godot --resolution 1920x1080 --script res://tests/hero/hero_perf.gd
+python tools/harness.py lock --desc "hero slice savings" --priority --lane rtx '--' godot --path godot --resolution 1920x1080 --script res://tests/hero/hero_perf.gd '--' --ask=savings --view=walking
+python tools/harness.py lock --desc "hero slice settled" --priority --lane rtx '--' godot --path godot --resolution 1920x1080 --script res://tests/hero/hero_perf.gd '--' --tier=auto --view=walking
 ```
 
-For scale, `GROUND-SHADER-PERF.md` has the open world's ground alone at 10 to 11 ms on an RTX 5060 Laptop at 1600x900, so the rim has to
-come in as a replacement for that, not on top of it. If it does not fit, give things up in this order: the grass's far tiles, the sun's last
-shadow split, coarser rocks sooner, the cloth's middle points beyond a few metres. What there is to draw (here): behind him where he starts,
-at least 5.2 million triangles in 860 draws and 2.8 million more in 580 for the shadows, 0.46 million of it him, and as many again in each
-shadow map he is in.
+What to do next depends on it. If the processor is still over: the 9,762 rocks and their shadows are a node each, and the small ones could go
+in tiles. If the card is: a plainer copy of him for the shadow maps, where he is 1.0 to 1.45 of 2.3 to 2.9 million triangles; the grass
+thinned sooner; then the order of the rungs. For scale, `GROUND-SHADER-PERF.md` has the open world's ground alone at 10 to 11 ms on this same
+card at 1600x900, so the rim has to come in as a replacement for that, not on top of it.
 
 ### 1. The motion on every player character
 
@@ -67,8 +98,9 @@ speed and not switched, a lean into turns and stops, and heels that come down. (
 the man and the woman alike: a tiptoe. Worth a repair of its own, whatever becomes of this step.)
 
 `--hero-gait` holds on the man at three heights (about 1.45, 1.65 and 2 m) and on the woman (`tests/hero/hero_gait_test.gd`). Left: a look
-at each preset standing and walking, then on by default for walkers. It costs 2 to 3 ms a figure in script (here), so it is for the player
-and a few people near by. A crowd would need the solver moved out of script.
+at each preset standing and walking, then on by default for walkers. It adds well under 1 ms a figure in script on the owner's laptop (2 to
+3 ms here), so it is for the player and a few people near by. A crowd would need the solver moved out of script. (The figures themselves
+are the dearer part: about 6 ms of script for the player's and 13 to 16 for a party of three, with these changes or without.)
 
 ### 2. The shade and the grade in every world
 
@@ -117,6 +149,10 @@ The library has no human skin close up (`core/materials/PROMPTS-NEEDED.md`, sect
 hero's own head moves only its eyes and lids. `KCharFigure` already has talking and brow shapes; his head wants the same.
 
 ### 5. The land, region by region
+
+**Greater Xanadu has its own plan: `openworld/xanadu-sphere/PLAN-TERRAIN-ROLLOUT.md` (2026-12-23).** Points 1 and 2 below are built there
+as a table, a row a biome and a row a border, and run on the real land behind `-- --drawn --soils`. Its steps T2, T4 and T5 are points 4
+and 3.
 
 Most of the rim's recipe does not depend on the rim: six regraded soils laid over one another by their relief, grass and stones placed by
 the vertex stage from cover maps, scanned boulders with their light traced into them, the far land worked out in the pixel. To bring it

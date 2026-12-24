@@ -158,8 +158,8 @@ func hold() -> void:
 			out = Vector3.BACK - ax * ax.z
 		var x := (l1 * l1 - l2 * l2 + d * d) / (2.0 * d)
 		var knee := a + ax * x + out.normalized() * sqrt(maxf(0.0, l1 * l1 - x * x))
-		fig._turn(u, Quaternion((b - a).normalized(), (knee - a).normalized()))
+		fig._turn(u, Motion.arc((b - a).normalized(), (knee - a).normalized()))
 		b = fig._gp(k).origin
-		fig._turn(k, Quaternion((fig._gp(f).origin - b).normalized(), (c - b).normalized()))
+		fig._turn(k, Motion.arc((fig._gp(f).origin - b).normalized(), (c - b).normalized()))
 		var whole: Quaternion = gf.basis.get_rotation_quaternion() * _lay[Motion.FOOT[s]]
 		sk.set_bone_pose_rotation(f, (fig._gp(k).basis.get_rotation_quaternion().inverse() * whole).normalized())

@@ -100,6 +100,8 @@ func _run() -> void:
 
 	var w := _walker(Vector3(0, 0, -20))
 	var rig := PlayerAvatar.attach_to_walker(w, -DROP, null)
+	await process_frame
+	ok("he is made while the world loads, before he is first seen", rig.hero != null and not rig.visible and plain.hero == null)
 	rig.sync_walker(0.0, true, false, Vector3.ZERO, PI, false)
 	ok("asked for, he stands in its place", rig.hero != null and rig.hero.visible and rig.visible and (rig.fig == null or not rig.fig.visible))
 	if rig.hero == null:
