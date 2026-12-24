@@ -83,7 +83,8 @@ All of it is off unless a host asks (`far_mesh_dist` is 0 by default), so every 
    a distant crowd runs no animation of its own. A figure holding a prop, or playing a clip that plays once, keeps its
    own. Figures dressed alike share one `Skin`, so a shared skeleton feeds them from one upload.
 4. **A cap on the near pose** (`sim_crowd.near_ik_max`): at most so many figures a frame get the 150-microsecond near
-   pose; the rest within 18 m get the plain one.
+   pose; the rest within 18 m get the plain one. (Since 2026-12-24 the near pose is 30 to 40 microseconds: the garments' caps are
+   found once an outfit. A plain step that also hangs the clothes is 12 standing and 28 walking; before, it left them behind.)
 5. **`cull_dist`**: a host with far meshes can draw its people past the pool's 98 m (the bands: 160 m).
 
 `godot/tests/character/far_mesh_test.gd` (headless, 9/9) checks the mesh, the swap both ways, the shared poses, and that

@@ -126,7 +126,9 @@ against 0.98 and 1.38.
 - **A seated child's skirt or kilt lies on its lap at every distance**, as a grown figure's does
   (`godot/tests/character/CAPES.md`, "The lap"). Past the near radius the crowd left cloth chains at their rest, so a skirt
   hung down behind the sitter and the thighs came out bare. (The first cure, for children alone, covered them but stood a
-  skirt out stiff past the knees.)
+  skirt out stiff past the knees.) One who stands or walks has them hanging from the hips, as a grown figure does.
+- **The step a clip ends in** moves the hips by the child's shape too (`KCharFigure.step_crowd_lod`): for that one frame a child
+  stood as high as a grown figure.
 - **Cost.** A year's body is 1.8 MB, 7 ms to bake; all 19 pieces a boy can wear 2.6 MB, a girl's 20 3.7 MB. The middle and
   far meshes of a dressed child add up to 3.2 to 4.2 MB for its first year and 2.6 to 3.4 MB for each other one, where they
   are drawn. The first child of a body takes about 0.35 s more than the next (its shapes are read once, and kept).
@@ -136,8 +138,8 @@ against 0.98 and 1.38.
   have one. Before carrying it over, look at the boys' outfits of the Chichani and the Voth arcologies: eight have no top.
 - **Test**: `godot/tests/character/crowd_child_test.gd` (headless): head height, leg length, skin, clothes and ground of a
   crowd child against the same child by hand, both bodies, at 5, 9 and 12 years and three ages between; the middle, far
-  and shared-pose tiers; grown figures unchanged. The seated skirt: `crowd_lap_test.gd` beside it. Both need the git-ignored
-  character pieces.
+  and shared-pose tiers; grown figures unchanged. The seated skirt: `crowd_lap_test.gd` beside it; standing and walking:
+  `crowd_hang_test.gd`. All three need the git-ignored character pieces.
 
 ## The plan (the spike's, kept)
 

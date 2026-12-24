@@ -715,9 +715,15 @@ section with the same number; section 13 is new. Entries already in this file ar
   to the limb; the limb's top when it points along it): `kchar_skirt.gd` `step()`.
 - **The full chain step costs ~10 ms per robe per frame in GDScript** (`_cloth_step`, even with cloth off: rigid hang, collide,
   layer; `_layered` 4 ms, `_collide` 2 ms) → never call it for crowd figures. Crowd tiers: capes lean in the shader from the
-  figure's own air (`KCharCape.sway`: one transform, two uniforms); chains turn at their top joint by the lean plus a closed-form
-  clear of raised legs, theta = atan2(ko, kd) + asin(r / rho) (`KCharFigure._chains_sway`, `_chain_leg_points`): 0.06 ms per robe
-  running, 0 standing (30 Hz cap, settled-air skip).
+  figure's own air (`KCharCape.sway`: one transform, two uniforms); chains are hung in closed form on the pose the clip has just
+  left, from the hips, or along the lap of one who sits or kneels (`KCharFigure._crowd_cloth`, `_chains_hang`, `_chains_lap`;
+  `godot/tests/character/CAPES.md`): 0.03-0.04 ms a step at the near pose, past it 0.01 standing and 0.03 walking.
+- **A crowd figure's coat hangs swept back with the legs bare in front, its trousers pinch to spikes at the shins** → a chain
+  left on the spine rides the clip's lean (about 17 degrees), and the push shader's leg capsules stay where the last full step
+  left them. A tier that moves the legs hangs the chains from the hips and sets the capsules too (`_caps_set`).
+- **Measure cloth cover as it is drawn** → the push shader moves the cloth after the skinning, so a ray test on the posed
+  vertices alone reads losses that are not there (a walker's kilt: 83 % posed, 96 % drawn). Put `kc_push` in the probe, or read
+  a frame.
 - **Leg-clearing measured against the skeleton's global REST throws robes off standing figures** → REST has the legs apart, so a
   standing figure's knees read as inside the robe. Gate leg-clearing by how far the thigh or shin is raised from hanging.
 - **Simulate a garment without touching its skin or material** → CPU particles write two small RGBF textures (displacement,
