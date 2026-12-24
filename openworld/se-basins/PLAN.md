@@ -203,7 +203,15 @@ water and Ricochet alone grows boreal trees.
    does not set, and must not as it stands: each of the 18 basin looks would then rewrite the region's one environment
    (fog, aerial perspective) every frame for its own station. Wanted: the environment sync of the nearest station only,
    blended in by distance, as Greater Xanadu's site gate does for its stations.
-8. **No collision on plants or boulders**; no 3D grass.
+   Half done (2026-12-24): the decks meet the sky. `sb_sites.gd tick_fog` reads the sun from the region's `sky` (the sky
+   model's altitude, the light's direction) and hands every deck's sea and fog volume `u_daylight` (smoothstep over -6 to
+   +6 degrees) and `u_sun_dir`; at night the decks are dark, with no glow (the shader's default of 1 had lit them white).
+   Tested both ways (dark at 23 h, lit at 13 h; the shader default as negative). Still open: blending the nearest station's
+   fog colour into the region's environment.
+8. ~~No collision on plants or boulders~~ (2026-12-24): `sb_flora.gd` builds bodies for the streamed blocks within 160 m of
+   the eye (as `krock_stream.gd` does for the licensed rocks): every boulder of scale 0.8 and up a convex hull with its
+   scale baked in, every tree of stage 2 and up a trunk cylinder; past 200 m they are freed. Tested at Ring Lake (bodies, a
+   shape per record, hulls and trunks; the far blocks hold records and no bodies as negative). Still open: 3D grass.
 9. Long diagonal light stripes across the ground in the Ricochet aerials (volumetric fog shafts or the shadow cascades
    at that range): to trace. Thin white lines on the Loom overview (river ribbons seen from far, or a page's outline): to trace.
 10. **Ricochet was a plain with craters in it** (owner, 2026-12-21: "make ricochet peaks an actual region of peaks and
@@ -314,8 +322,14 @@ water and Ricochet alone grows boreal trees.
     - Tested: fog by the hour (dense at 06:30, gone at 13:00, forming at 23:00, an overcast dawn under half), no sea hangs
       past its station (with the builder's whole span as negative), no lake row hangs over dug ground (with the bake's rows
       as negative), each lake sheet one lake (the three-part key's mixed families as negative). Shots 21-27.
-    - Open: the fog at 09:00 is still full (Krator's sun climbs slower than the tuning's); the decks still need the
-      environment sync of issue 7 to colour the region's own fog.
+    - Fixed (2026-12-24): the fog at 09:00 was still full. At the SE (day 0) the sun peaks at 33 degrees and the giant
+      eclipses it near noon, and the budget charged the full night longwave loss by day, so the pool held until 14:30. By
+      day the sun-warmed floor now pays its own loss (`LW_DAY` 150 W/m2: the loss falls to none as the ground's absorbed
+      sun reaches it): the fog thins from 10, is gone by 11 to 12, and re-forms from 21 h. Tested: fog at 11 h under that at 9 h
+      and under half of dawn's. The dark at 11 h in the shots is the sky model's own eclipse, not the fog.
+    - Kyrene's far wreck and dome glowed white at night (shots `fog_polynya_*_32`): its shaders add the distance haze as
+      emission, dimmed only by the Kyrene page's own clock. `sb_kyrene.gd _haze_by_hour` now scales `haze_col` by the
+      region's daylight and eclipse (2% at night). Tested in `se_kyrene_open_test.gd` (3 h dim, 15 h full).
 11. Load time on this machine (15 GB, mostly paged out): the stations build in 20 s, but the first view's ground and plants
     took 2 to 13 minutes to settle while other sessions held the memory.
 
