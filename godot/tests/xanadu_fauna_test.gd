@@ -348,6 +348,24 @@ func _run() -> void:
 		"Oidong populate_hamlet_fauna populates ponds, apiaries, pens, orchards & ghats (%s)" % str(vf_by))
 	mock_people.free()
 
+	# A dairy's yaks stand outside its walls, whichever way it faces, and move round it when a neighbour stands behind
+	var flat := func(_x: float, _z: float) -> float: return 2090.0
+	var bad: Array = []
+	for t: int in range(8):
+		var a := float(t) * 0.8
+		var D := {"key": "xa_dairy", "x": 40.0, "y": 2090.0, "z": -30.0, "ry": a, "w": 10.0, "d": 7.0}
+		var behind := {"key": "xa_poor_a", "x": 40.0 - sin(a) * 9.0, "y": 2090.0, "z": -30.0 - cos(a) * 9.0, "ry": a, "w": 10.0, "d": 7.0}
+		for near: Array in [[D], [D, behind]]:
+			var yard: Array = OvVillage.dairy_yard(D, near, [], flat)
+			if yard.size() != 2:
+				bad.append("%d yaks" % yard.size())
+			for q: Vector3 in yard:
+				for h: Dictionary in near:
+					var dv := Vector2(q.x - float(h["x"]), q.z - float(h["z"]))
+					if absf(dv.dot(Vector2(cos(a), -sin(a)))) < 5.0 and absf(dv.dot(Vector2(sin(a), cos(a)))) < 4.1:
+						bad.append("in %s at ry %.1f" % [h["key"], a])
+	_chk(bad.is_empty(), "a dairy's two yaks stand outside it and its neighbour (%s)" % ", ".join(bad.slice(0, 4)))
+
 	var mock_cam := Camera3D.new()
 	root.add_child(mock_cam)
 	root.add_child(fw)
