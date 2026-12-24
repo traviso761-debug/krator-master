@@ -8,6 +8,8 @@
 // 2026-12-14 (the owner: Waterways-style rivers, a stronger Ālph): use_bake reads CUSTOM1 = (keep, foam, speed, 0) baked by
 // es_ground _ribbon (bars and rocks over the channel floor, fast water); flow_k scales the current (the dam's breach water,
 // xa_dam), foam_k adds white water over the whole surface by its slope and speed.
+// 2026-12-24 (the owner: "linear artifact"): use_thin (UV.x: the ribbon's width there, metres). Miles off, a river narrower than a pixel is caught
+// by one pixel and missed by the next, a row of blue dots over the plain: it goes as it comes down to a pixel's width.
 shader_type spatial;
 render_mode blend_mix, cull_disabled, depth_draw_opaque;
 
@@ -27,6 +29,7 @@ uniform vec2 flow_origin = vec2(0.0);
 uniform int cf_n = 0;
 uniform vec4 cf_disc[4];
 uniform bool use_bake = false;
+uniform bool use_thin = false;
 uniform float flow_k = 1.0;
 // THE VARIED RIPPLE (2026-12-16, the owner: the dam's water "repetitive at a certain distance"): the ripple is a few cosines, so
 // on a straight sheet its glints stood in an even lattice. vary_k (KWaterBake.vary_material) bends the field through a still
@@ -92,6 +95,10 @@ void fragment() {
 	float k = v_k;
 	for (int i = 0; i < cf_n; i++) {
 		k *= smoothstep(cf_disc[i].z - cf_disc[i].w, cf_disc[i].z, length(v_w - cf_disc[i].xy));
+	}
+	if (use_thin) {
+		vec2 across = vec2(-v_f.y, v_f.x) / max(length(v_f.xy), 1.0e-4);
+		k *= smoothstep(0.5, 1.5, UV.x / max(length(vec2(dot(dFdx(v_p), across), dot(dFdy(v_p), across))), 1.0e-4));
 	}
 	if (!transparent && k < 0.5) {
 		discard;

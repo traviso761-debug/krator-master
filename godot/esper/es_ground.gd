@@ -78,6 +78,7 @@ var mat_ground: ShaderMaterial = null
 var skirts := true
 var stats := {"ground_chunks": 0, "ground_tris": 0, "water_ribbons": 0}
 var water_steps := not OS.get_cmdline_user_args().has("--no-water-steps")   # _ribbon's rows over its bed's steps
+var water_thin := not OS.get_cmdline_user_args().has("--no-water-thin")     # a ribbon narrower than a pixel goes (water_flow.gdshader use_thin)
 ## a ribbon row's slope (its speed and its slope foam) over this many metres of its river, centred on it; 0: from its two
 ## neighbouring rows (a stepped bed then reads as steep rows between flat ones: bands of white water)
 var water_slope_run := 0.0
@@ -1054,6 +1055,7 @@ func _ribbon(parent: Node3D, name: String, line: Array, width: float, lift: floa
 	var N := PackedVector3Array()
 	var CU := PackedFloat32Array()
 	var CB := PackedFloat32Array()        # CUSTOM1: keep (1), baked foam, speed (m/s), 0
+	var UW := PackedVector2Array()        # UV: the row's width (m), 0
 	var I := PackedInt32Array()
 	var speed: float = KWaterBake.BASE_SPEED * flow_k
 	var baking := KWaterBake.on()           # --no-water-bake: the even current of before, no white water
@@ -1130,6 +1132,7 @@ func _ribbon(parent: Node3D, name: String, line: Array, width: float, lift: floa
 			var bank_d := rw * 0.5 - absf(off_m)
 			V.append(Vector3(vx, vy, vz))
 			N.append(Vector3.UP)
+			UW.append(Vector2(rw, 0.0))
 			# the current: fastest mid-channel, turned off ground that stands up over the channel's floor (down its fall line);
 			# the white water where that ground breaks the surface and where the water runs fast (krator/water_bake.gd, shared)
 			if baking:
@@ -1151,6 +1154,7 @@ func _ribbon(parent: Node3D, name: String, line: Array, width: float, lift: floa
 	arr[Mesh.ARRAY_NORMAL] = N
 	arr[Mesh.ARRAY_CUSTOM0] = CU
 	arr[Mesh.ARRAY_CUSTOM1] = CB
+	arr[Mesh.ARRAY_TEX_UV] = UW
 	arr[Mesh.ARRAY_INDEX] = I
 	# the flow texture (krator/water_bake.gd: Waterways' bake, round what breaks the surface and wakes behind it; --no-water-flowtex off)
 	var ftex: Dictionary = KWaterBake.flow_texture(V, CU, CB, stride, ground_fn, _water_salt(S), water_pillow) if baking and KWaterBake.tex_on() else {}
@@ -1164,6 +1168,7 @@ func _ribbon(parent: Node3D, name: String, line: Array, width: float, lift: floa
 	mat.shader = FLOW_SHADER
 	mat.set_shader_parameter("use_bake", baking)
 	mat.set_shader_parameter("use_keep", fade_a or fade_b)
+	mat.set_shader_parameter("use_thin", water_thin)
 	mat.set_shader_parameter("shallow", Vector3(shallow.r, shallow.g, shallow.b))
 	mat.set_shader_parameter("deep", Vector3(deep.r, deep.g, deep.b))
 	mat.set_shader_parameter("margin", mg)
