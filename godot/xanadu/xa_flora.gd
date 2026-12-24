@@ -70,6 +70,7 @@ func setup(p_scene: Node3D, p_ground: RefCounted, p_cam: Camera3D) -> bool:
 		return false
 	var h: Node3D = (get_script() as GDScript).new()
 	h.set("kit", kit)
+	h.set("maquis_on", maquis_on)
 	_lib_helper = h
 	_lib_task = WorkerThreadPool.add_task(func() -> void:
 		var t0 := Time.get_ticks_msec()
@@ -152,7 +153,7 @@ func setup(p_scene: Node3D, p_ground: RefCounted, p_cam: Camera3D) -> bool:
 					lp_st["cache_hits"] = int(KLPlantLibS.disk_stats["hits"]) - c0
 					h.set("lplant_stats", lp_st)
 			# Opal Valley's natives on KLPLANT (on by default; KRATOR_LPLANT_OPAL=0 keeps original, <species>,... swaps only those): baked here, adopted
-			# in _adopt_lib after the dresser. The mask is read on a hit too (_lib_from_cache), so loaded() holds either way
+			# in _finish_lib before the dresser, which passes them over. The mask is read on a hit too (_lib_from_cache), so loaded() holds either way
 			var lpop_env := OS.get_environment("KRATOR_LPLANT_OPAL").strip_edges()
 			if lpop_env != "0" and XaOpal.loaded() \
 					and not OS.get_environment("KRATOR_XA_SKIP").split(",", false).has("opal"):
@@ -162,6 +163,7 @@ func setup(p_scene: Node3D, p_ground: RefCounted, p_cam: Camera3D) -> bool:
 					var op_t0 := Time.get_ticks_msec()
 					h.set("_opal_lp_baked", Swap.bake(op_job, 7))
 					h.set("_opal_lp_ms", Time.get_ticks_msec() - op_t0)
+			h.call("_finish_lib")
 		h.set("lib_ms", Time.get_ticks_msec() - t0))
 	preload("res://krator/kworkers.gd").track(_lib_task, "xa_flora library read")
 	return true
@@ -347,6 +349,26 @@ func _prune_foreign_protos() -> void:
 			protos.erase(pkey)
 
 
+## THE LIBRARY'S LAST STEPS, ON ITS WORKER (2026-12-24): the maquis, Opal Valley's KLPLANT trees taken in and every part's material
+## dressed, all on the helper's own prototypes. On the main thread, in _adopt_lib, they held one frame 1.4 to 1.9 s
+func _finish_lib() -> void:
+	var KW: GDScript = preload("res://krator/kworkers.gd")
+	_lib_line = [lib_counts(protos), lib_signature(protos, by_species)]   # (the library as read or built, before these steps)
+	if maquis_on:
+		_add_maquis()
+	if not _opal_lp_baked.is_empty() and not KW.cancelled():
+		_opal_lp_st = Swap.adopt(protos, _opal_lp_baked, {"opal_dressed": true})
+	# KRATOR_XA_PASS=0 draws the library as it came (the look pass's before shots)
+	_dump_lib("adopted")
+	if OS.get_environment("KRATOR_XA_PASS") != "0" and not KW.cancelled():
+		_dress_lib()
+	_dump_lib("dressed")
+
+
+var _lib_line: Array = []           # [lib_counts, lib_signature] of the library as read or built
+var _opal_lp_st := {}
+
+
 ## the helper's read done: its prototypes are this node's, and the first lattice is asked for
 func _adopt_lib() -> void:
 	preload("res://krator/kworkers.gd").join(_lib_task, "xa_flora library read")
@@ -356,10 +378,11 @@ func _adopt_lib() -> void:
 	protos = _lib_helper.get("protos")
 	by_species = _lib_helper.get("by_species")
 	lib_cached = bool(_lib_helper.get("lib_cached"))
-	if lib_ok:
-		var lc := lib_counts(protos)
+	_lib_line = _lib_helper.get("_lib_line")
+	if lib_ok and not _lib_line.is_empty():
+		var lc: Vector3i = _lib_line[0]
 		print("xa_flora: the library %s in %d ms: %d prototypes, %d parts, %d vertices, signature %s" % ["read from the build cache" if lib_cached else "built",
-			lib_ms, lc.x, lc.y, lc.z, lib_signature(protos, by_species)])
+			lib_ms, lc.x, lc.y, lc.z, _lib_line[1]])
 	cypress_stats = _lib_helper.get("cypress_stats")
 	soft_stats = _lib_helper.get("soft_stats")
 	trumpet_stats = _lib_helper.get("trumpet_stats")
@@ -397,24 +420,18 @@ func _adopt_lib() -> void:
 			crown_stats.get("rods", 0), crown_stats["seated"], crown_stats.get("twigs", 0), crown_stats["meshes"], crown_stats["ms"]])
 	if not oriental_stats.is_empty():
 		print("xa_flora: built %d orientalist flora prototypes (%d species) in %d ms" % [oriental_stats["protos"], oriental_stats["species"], oriental_stats["ms"]])
-	var op_baked: Dictionary = _lib_helper.get("_opal_lp_baked")
+	var op_st: Dictionary = _lib_helper.get("_opal_lp_st")
 	var op_lp_ms := int(_lib_helper.get("_opal_lp_ms"))
+	dressed = _lib_helper.get("dressed")
 	_lib_helper.free()
-	if lib_ok and maquis_on:
-		_add_maquis()
 	_lib_helper = null
-	if lib_ok and not op_baked.is_empty():
-		var op_st: Dictionary = Swap.adopt(protos, op_baked, {"opal_dressed": true})
+	if lib_ok and not op_st.is_empty():
 		var op_far: Dictionary = op_st.get("far", {})
 		if not op_far.is_empty():
 			lplant_far.merge(op_far, true)
 		print("xa_flora: lplant opal: %d prototypes of %d species, %d triangles (old %d), in %d ms on worker, %d far impostors" % [op_st["protos"], op_st["species"], op_st["tris"], op_st["kit_tris"], op_lp_ms, op_far.size()])
-	# KRATOR_XA_PASS=0 draws the library as it came (the look pass's before shots)
-	_dump_lib("adopted")
 	if lib_ok and OS.get_environment("KRATOR_XA_PASS") != "0":
-		_dress_lib()
 		_ensure_dream_air()
-	_dump_lib("dressed")
 	# a lattice asked for while the library read was placed from no species: dropped, and the eye's asked for again (waited
 	# on before the library grows below: that lattice reads protos and by_species on its worker)
 	if _task != -1:
