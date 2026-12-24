@@ -206,6 +206,7 @@ func clip_library(data: Dictionary) -> AnimationLibrary:
 	var own := "%s/pieces/%s/anims.glb" % [dir, clips_of]
 	var files := PackedStringArray([own] if FileAccess.file_exists(own) else [])
 	files.append_array(clip_pack_paths(dir, clips_of))
+	var clips := {}
 	for path: String in files:
 		var scene := _scene(path)
 		var src: AnimationPlayer = scene.find_child("AnimationPlayer", true, false)
@@ -213,12 +214,13 @@ func clip_library(data: Dictionary) -> AnimationLibrary:
 			for lib_name in src.get_animation_library_list():
 				var from := src.get_animation_library(lib_name)
 				for nm in from.get_animation_list():
-					if lib.has_animation(nm):
+					if clips.has(nm):
 						continue
-					var a := KCharTread.mend(nm, _low_heel(nm, _cut_hold(nm, _retarget(from.get_animation(nm)))), skeleton, data, lib)
+					var a := _low_heel(nm, _cut_hold(nm, _retarget(from.get_animation(nm))))
 					a.loop_mode = Animation.LOOP_NONE if once.get(nm, false) else Animation.LOOP_LINEAR
-					lib.add_animation(nm, a)
+					clips[nm] = a
 		scene.free()
+	KCharTread.mend_all(clips, skeleton, data, lib)
 	_anim_lib_cache[anim_key] = lib
 	return lib
 

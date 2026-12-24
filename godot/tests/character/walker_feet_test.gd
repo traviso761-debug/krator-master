@@ -370,6 +370,30 @@ func _came(who: String, town: KCharFigure) -> void:
 			if now[side] < then[side] - 1.0:
 				moved.append("%s's %s foot %.1f cm up and not %.1f" % [clip, ["left", "right"][side], now[side], then[side]])
 	ok("%s sits as high as before, and lies with the feet up" % who, moved.is_empty(), ", ".join(PackedStringArray(moved)))
+	var others := _by_itself(town, [KCharTread.GUARD] + Array(town.player.get_animation_library("came").get_animation_list()))
+	ok("%s has each of them put right as it is by itself, for all that several are at a time" % who, others.is_empty(), ", ".join(PackedStringArray(others)))
+	var strikes := _strikes(town)
+	ok("... and a strike is not, without the guard it ends in", _by_itself(town, strikes).size() > 0.8 * strikes.size(), "%d strikes" % strikes.size())
+
+
+# `clips` as they came, put right here one after the other: -> those that are not, key by key, as the figure's library has them (KCharTread.mend_all)
+func _by_itself(fig: KCharFigure, clips: Array) -> Array:
+	var out := []
+	var came := _as_they_came(fig, clips)
+	var lib := AnimationLibrary.new()
+	for nm: String in clips:
+		if not came.has_animation(nm) or lib.has_animation(nm):
+			continue
+		var a := KCharTread.mend(nm, came.get_animation(nm), fig.skeleton, fig.clip_data, lib)
+		lib.add_animation(nm, a)
+		var b := fig.player.get_animation(nm)
+		var same := a.get_track_count() == b.get_track_count()
+		for t in a.get_track_count():
+			for k in a.track_get_key_count(t):
+				same = same and a.track_get_key_value(t, k) == b.track_get_key_value(t, k)
+		if not same:
+			out.append(nm)
+	return out
 
 
 # and every clip, in short: none that is put right goes far into the floor; a capture stands on its soles, and in any other clip but in water, on
