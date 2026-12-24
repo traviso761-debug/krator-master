@@ -196,12 +196,21 @@ func _physics_process(_dt: float) -> bool:
 			econ.call("advance_hours", 24.0)
 		var em: Dictionary = econ.get("metrics")
 		var rep: Dictionary = econ.call("get_ledger_report")
+		# (the registry rates, 2026-12-24: a chronicle is 80 scribe-hours a kilo, clockwork 50 hours, a mini-procrastinator 200)
 		ok("Econ: 24h production & meals (sutras=%.1f, chronicles=%.1f, meals=%.0f, crates=%d)" % [
 			float(em.get("sutras_printed", 0.0)), float(em.get("chronicles_printed", 0.0)), float(em.get("meals_served", 0.0)), int(em.get("chapterhouse_crates_sent", 0))],
-			float(em.get("sutras_printed", 0.0)) > 10.0 and float(em.get("chronicles_printed", 0.0)) > 2.0 and float(em.get("meals_served", 0.0)) > 100.0)
+			float(em.get("sutras_printed", 0.0)) > 10.0 and float(em.get("chronicles_printed", 0.0)) > 1.0 and float(em.get("meals_served", 0.0)) > 100.0)
+		# (each craft worked, and its output what its hand-hours make at the registry's time, whatever the governor's pace, 0.3 to
+		# 1.5: a kilo of clockwork is 50 hours, of gear 10, a mini-procrastinator 200)
+		var crafts_ok := true
+		for cr: Array in [["clockwork_crafted", "instruments", 50.0], ["order_gear_crafted", "order_gear", 10.0], ["mini_procrastinators_crafted", "mini_procrastinator", 200.0]]:
+			var hrs: float = float(((em.get("line_diag", {}) as Dictionary).get(cr[1], [0.0]) as Array)[0])
+			var worked: float = float(em.get(cr[0], 0.0)) * float(cr[2])
+			print("    %s: %.2f made, %.0f hand-hours, %.0f hours' worth" % [cr[1], float(em.get(cr[0], 0.0)), hrs, worked])
+			crafts_ok = crafts_ok and hrs > 0.0 and worked >= hrs * 0.25 and worked <= hrs * 1.55
 		ok("Econ: skilled artisanal crafting (clockwork=%.1f, order_gear=%.1f, mini_procrastinators=%.2f)" % [
 			float(em.get("clockwork_crafted", 0.0)), float(em.get("order_gear_crafted", 0.0)), float(em.get("mini_procrastinators_crafted", 0.0))],
-			float(em.get("clockwork_crafted", 0.0)) > 5.0 and float(em.get("order_gear_crafted", 0.0)) > 5.0 and float(em.get("mini_procrastinators_crafted", 0.0)) > 0.5)
+			crafts_ok)
 		ok("Econ: Gifts of Fealty & Esteem + Qiblai 8-Orders revenue (fealty=%d, esteem=%d, qiblai_shares=%d)" % [
 			int(em.get("gifts_of_fealty_received", 0)), int(em.get("gifts_of_esteem_received", 0)), int(em.get("qiblai_revenue_shares", 0))],
 			int(em.get("gifts_of_fealty_received", 0)) >= 1 and int(em.get("gifts_of_esteem_received", 0)) >= 1 and int(em.get("qiblai_revenue_shares", 0)) >= 2)

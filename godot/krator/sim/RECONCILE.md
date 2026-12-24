@@ -1329,6 +1329,34 @@ The audit comes first, so every later step is measured. Each step keeps every to
 8. **The thin layers.** Lizardmen and Warden take the shared crowd and books when they get a real economy; until then
    they are marked as display only.
 
+   **Longsong on the registry, and the shared line runner (2026-12-24, `claude/town-audit-adapters-c95cc8`; the owner:
+   Longsong and Erewhon next, for the open world build).**
+   - **`town/ktown_lines.gd` (KTownLines) is the one way a town after Esper runs the registry:** `place` reads a works'
+     lines (`[recipe, posts, station, power, {renames}]`) through the polity's gate, `split` deals the hands at work,
+     `run` works the hour (hands, inputs, room, the governor's pace) and `report` says what bounded each line.
+     Esper still has its own copy of this. Ten checks in `tests/sim/ktown_registry_test.gd` (41 / 0).
+   - **Four recipes added, estimates for the owner to confirm:** `butter_tea`, `order_gear`, `relic_seals`,
+     `mini_procrastinator` (the last three the Order's only).
+   - **The works at the registry's rates.** Twelve lines at the gardens, the orchard, the printing house, the refectory
+     and the Restoration Halls, none refused by the gate. Fuelwood takes charcoal's place; cloth, brass, lenses,
+     steel, fruit and dried fruit are goods now. A cook makes a tenth of what the old numbers gave, so there are thirty
+     cooks (12 before) and twenty-eight porters (16), and a porter carries 30 kg (25).
+   - **Food past three days' use.** The kitchens keep the Feast, and at the governor's usual cover their bins stood
+     empty after it: tsampa and butter tea have shelf stocks of 4.2 and 5.4 t. Six days: 2566 tries at a meal that
+     found none became 34.
+   - **Trade lands what the house uses:** at most four days of it, or the cart routes' keeps; a good another caravan
+     carries on lands as it fits. The gifts' barley and butter are all taken in, the rest of them by the same rule
+     (their ink alone was more than the presses use).
+   - **A guest whose purse is down to a day's meals goes home** and the next takes the berth with a purse of their own.
+   - **Checked.** Two days: 24 / 1 on its own audit (C9: one pilgrim; two people before), walking 14.4% (14.2%), 5687
+     meals, 0 short. Six days, the Feast in them: 23 / 2, C9 20 (servants and pilgrims, not traced), C6b 20.9%: 13.7
+     to 15.6% on every day but the Feast, whose procession is 49%. `oidong_monastery_full_test` fails the three it
+     failed before (M5, the caravans' headway, Cham); its day's thresholds for chronicles and for the crafts were the
+     old rates', and now ask for a kilo of chronicles, and for crafts that match their hand-hours at the
+     registry's times. No six-day run of the old code was made to compare.
+   - **Left open.** The treasury gains some 1400 T a day, the delegates' silver a large part of it. 30 t offered by
+     caravans in six days rides on unbought.
+
 ## 6. Keeping it from drifting again
 
 - **An ownership lint, `tools/check_sim_drift.py`.** A sim layer may not define a function whose job a shared module

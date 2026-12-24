@@ -1,12 +1,12 @@
 extends Node3D
 ## Longsong Monastery Economy, Double-Entry Ledger, Hauling Carts & Pack Caravans
 ## (modeled on Skywatch's sw_sim_layer.gd & Esper's es_sim_layer.gd):
-##   - 16 canonical Oidong/Order goods with dynamic scarcity pricing (72 h EMA memory, 0.7x..1.6x)
+##   - canonical Oidong/Order goods with dynamic scarcity pricing (72 h EMA memory, 0.7x..1.6x)
 ##   - Strict closed double-entry ledger: opening + made + imported - exported - consumed - spoiled = closing
 ##     (residual == 0.00000 across all places + vehicles in transit; treasury booked identically)
-##   - Workshops & recipes: Printing House (bark_paper + pine_ink -> sutras, chronicles), Refectory
-##     (barley + butter + tea_bricks + salt -> tsampa, butter_tea), Gardens/Orchard harvest,
-##     Assembly/Vault butter-lamp & incense consumption
+##   - Workshops on the shared registry (KTownLines): the Printing House's presses and scribes, the Refectory's kitchens,
+##     the Restoration Halls' benches, the Gardens' barley and the Orchard's fruit and firewood; Assembly/Vault
+##     butter-lamp & incense consumption
 ##   - 5 regional trade caravans (Xanadu Tea Train, Darling Paper Convoy, High Rift Salt Train,
 ##     Order Diplomatic Envoy Train, Pilgrim Supply Train) with real 3D yaks, mules, horses & carts
 ##     from godot/data/vehicles/{fauna,carts-sleds}.glb (0 placeholder boxes, >= 4.8 m sequential headway)
@@ -34,17 +34,20 @@ const PLAYER_STRENGTH := 40.0
 
 const ALL_GOODS := [
 	"barley", "butter", "tea_bricks", "salt", "yak_wool", "bark_paper",
-	"pine_ink", "incense", "lamp_oil", "timber", "charcoal",
+	"pine_ink", "incense", "lamp_oil", "timber", "fuelwood",
 	"tsampa", "butter_tea", "sutras", "chronicles", "relic_seals",
 	"reagents", "clockwork", "order_gear", "mini_procrastinator",
+	# (on the registry, 2026-12-24: what its works work up and the orchard's own)
+	"cloth", "brass", "lenses", "steel", "fruit", "dried_fruit",
 ]
 
 const BASE_PRICE := {
 	"barley": 0.45, "butter": 1.40, "tea_bricks": 2.60, "salt": 0.85,
 	"yak_wool": 1.50, "bark_paper": 1.80, "pine_ink": 2.20, "incense": 2.40,
-	"lamp_oil": 1.65, "timber": 0.70, "charcoal": 0.65, "tsampa": 0.90,
-	"butter_tea": 1.25, "sutras": 5.50, "chronicles": 12.00, "relic_seals": 18.00,
+	"lamp_oil": 1.65, "timber": 0.70, "fuelwood": 0.40, "tsampa": 0.90,
+	"butter_tea": 1.25, "sutras": 5.50, "chronicles": 18.00, "relic_seals": 18.00,
 	"reagents": 14.00, "clockwork": 28.00, "order_gear": 22.00, "mini_procrastinator": 180.00,
+	"cloth": 2.00, "brass": 1.60, "lenses": 6.00, "steel": 1.20, "fruit": 0.60, "dried_fruit": 1.60,
 }
 
 ## Goods are kg (godot/krator/CARGO.md, the owner 2026-12-04). The tables below were written in units (a sack, a
@@ -53,21 +56,24 @@ const BASE_PRICE := {
 ## hold what their kg and m3 allow.
 const UNIT_KG := {
 	"barley": 25.0, "butter": 10.0, "tea_bricks": 5.0, "salt": 25.0, "yak_wool": 10.0, "bark_paper": 5.0,
-	"pine_ink": 2.0, "incense": 2.0, "lamp_oil": 10.0, "timber": 40.0, "charcoal": 20.0,
+	"pine_ink": 2.0, "incense": 2.0, "lamp_oil": 10.0, "timber": 40.0, "fuelwood": 20.0,
 	"tsampa": 10.0, "butter_tea": 10.0, "sutras": 4.0, "chronicles": 3.0, "relic_seals": 1.0,
 	"reagents": 2.0, "clockwork": 3.0, "order_gear": 5.0, "mini_procrastinator": 8.0,
+	"cloth": 5.0, "brass": 2.0, "lenses": 1.0, "steel": 2.0, "fruit": 10.0, "dried_fruit": 5.0,
 }
 const KG_M3 := {
 	"barley": 750.0, "butter": 920.0, "tea_bricks": 350.0, "salt": 1200.0, "yak_wool": 300.0, "bark_paper": 550.0,
-	"pine_ink": 1080.0, "incense": 500.0, "lamp_oil": 920.0, "timber": 550.0, "charcoal": 250.0,
+	"pine_ink": 1080.0, "incense": 500.0, "lamp_oil": 920.0, "timber": 550.0, "fuelwood": 400.0,
 	"tsampa": 600.0, "butter_tea": 950.0, "sutras": 550.0, "chronicles": 550.0, "relic_seals": 1500.0,
 	"reagents": 700.0, "clockwork": 800.0, "order_gear": 600.0, "mini_procrastinator": 400.0,
+	"cloth": 300.0, "brass": 4000.0, "lenses": 1200.0, "steel": 4000.0, "fruit": 450.0, "dried_fruit": 650.0,
 }
 const CARGO_GOOD := {
 	"barley": "food", "butter": "cookingoil", "tea_bricks": "tea", "salt": "salt", "yak_wool": "wool", "bark_paper": "books",
-	"pine_ink": "lacquer", "incense": "incense", "lamp_oil": "cookingoil", "timber": "timber", "charcoal": "coal",
+	"pine_ink": "lacquer", "incense": "incense", "lamp_oil": "cookingoil", "timber": "timber", "fuelwood": "fuelwood",
 	"tsampa": "food", "butter_tea": "cookingoil", "sutras": "books", "chronicles": "books", "relic_seals": "pearls",
 	"reagents": "reagent", "clockwork": "archaeotech", "order_gear": "archaeotech", "mini_procrastinator": "archaeotech",
+	"cloth": "cloth", "brass": "iron", "lenses": "glass", "steel": "iron", "fruit": "fruit", "dried_fruit": "dates",
 }
 ## what each store holds: its containers ([kind, count, kg each, m3 each]); its cap is their sum (nothing holds more)
 const STORES := {
@@ -115,13 +121,29 @@ const BEAR_KG_M3 := KTownStore.BEAR_KG_M3
 const MEAL := {"tsampa": 0.25, "butter_tea": 0.35}
 ## what a person at prayer in the assembly hall burns an hour (kg): the butter lamps and the incense
 const BURN_PER_PRAYER_H := {"lamp_oil": 0.004, "incense": 0.003}
-## the crew a works runs at its full rate with (fewer at work: that share of it; nobody: nothing made)
-const CREW := {"gardens": 20.0, "orchard": 15.0, "printing_house": 12.0, "restoration_halls": 8.0, "refectory": 10.0, "assembly": 60.0}
+## THE REGISTRY (krator/sim/registry.json; KTownLines; RECONCILE.md "Longsong on the registry"): a works names the shared
+## recipes it runs, at which station on which power, and its posts (DEPOT_DEFS `lines`); the rates, inputs and outputs are
+## the registry's, gated by the Order's techs. NAMES: the registry's goods by the names Longsong's stores keep them under
+const KTownRegistry := preload("res://krator/sim/town/ktown_registry.gd")
+const KTownLines := preload("res://krator/sim/town/ktown_lines.gd")
+const POLITY := "order"
+const NAMES := {"grain": "barley", "tea": "tea_bricks", "paper": "bark_paper", "ink": "pine_ink", "cookingoil": "lamp_oil",
+	"reagent": "reagents", "instruments": "clockwork", "butter-tea": "butter_tea", "relic-seals": "relic_seals", "dried-fruit": "dried_fruit",
+	"order-gear": "order_gear", "mini-procrastinator": "mini_procrastinator"}
+## the hands a works has posts for (its lines' together; the assembly's are the monks at prayer)
+const CREW := {"gardens": 40.0, "orchard": 30.0, "printing_house": 40.0, "restoration_halls": 40.0, "refectory": 30.0, "assembly": 60.0}
 ## the share of a perishable's stock that rots each night (krator/sim/town/ktown_spoil.gd)
-const SPOIL := {"butter_tea": 0.25, "tsampa": 0.01, "butter": 0.01, "barley": 0.003}
+const SPOIL := {"fruit": 0.04, "butter_tea": 0.25, "tsampa": 0.01, "butter": 0.01, "barley": 0.003}
 ## the governor (krator/sim/town/ktown_govern.gd): a few days' cover, and a shelf stock kept of what is rarely used
-const GOVERN := {"cover": 3.0, "least": {"sutras": 120.0, "chronicles": 30.0, "relic_seals": 8.0, "clockwork": 20.0,
-	"order_gear": 20.0, "mini_procrastinator": 8.0}}
+# (tsampa and butter tea past three days' meals: the kitchens keep the Feast and the halls and stalls hold 1.6 and 2.2 t of
+# them, so at the usual cover the kitchens' own bins stood empty and the porters had nothing to load)
+const GOVERN := {"cover": 3.0, "least": {"tsampa": 4200.0, "butter_tea": 5400.0, "sutras": 120.0, "chronicles": 30.0, "relic_seals": 8.0, "clockwork": 20.0,
+	"order_gear": 20.0, "mini_procrastinator": 8.0, "fruit": 60.0, "dried_fruit": 40.0, "fuelwood": 400.0}}
+## the most the house holds of what a day's hands make far past its use (Esper's fodder)
+const GOVERN_POLICY := {"fuelwood": {"max": 2600.0}, "fruit": {"max": 300.0}}
+## what a caravan lands: at most this many days of what the house uses of a good past what it makes, or what its cart
+## routes keep, whichever is more (Erewhon's _import_want); a good another caravan carries on is landed as far as it fits
+const IMPORT_DAYS := 4.0
 ## a cart's bed (kg, m3) by its prototype, and what a pack beast carries (kg; its packs about 0.25 m3 each)
 const CART_BED := {"hl_rep_wagon": [900.0, 2.4], "hl_rep_farm_cart": [500.0, 1.4], "scyvoi_cart_supply": [600.0, 1.6],
 	"hl_rep_hand_cart": [120.0, 0.35], "xanadu_court_palanquin": [150.0, 0.4]}
@@ -153,13 +175,13 @@ const CARAVAN_TRADE := {
 	"darling_paper_convoy": {
 		"name": "Darling Bark-Paper & Timber Convoy",
 		"period_h": 16.0, "phase_h": 6.0, "beasts": 5, "beast_proto": "mule", "cart_proto": "hl_rep_farm_cart",
-		"in": {"bark_paper": 36.0, "barley": 65.0, "timber": 22.0},
+		"in": {"bark_paper": 18.0, "barley": 65.0, "cloth": 6.0},
 		"out": ["tsampa", "incense", "sutras"],
 	},
 	"highrift_salt_train": {
 		"name": "High Rift Salt & Wool Train",
 		"period_h": 22.0, "phase_h": 10.0, "beasts": 5, "beast_proto": "yak", "cart_proto": "scyvoi_cart_supply",
-		"in": {"salt": 35.0, "yak_wool": 26.0, "butter": 28.0, "charcoal": 30.0},
+		"in": {"salt": 35.0, "yak_wool": 26.0, "butter": 28.0, "fuelwood": 30.0},
 		"out": ["butter_tea", "chronicles", "tsampa"],
 	},
 	"order_envoy_train": {
@@ -171,14 +193,14 @@ const CARAVAN_TRADE := {
 	"pilgrim_supply_train": {
 		"name": "Oidong Valley Pilgrim Supply Train",
 		"period_h": 14.0, "phase_h": 4.0, "beasts": 4, "beast_proto": "mule", "cart_proto": "hl_rep_farm_cart",
-		"in": {"barley": 55.0, "butter": 20.0, "charcoal": 25.0},
-		"out": ["sutras", "incense"],
+		"in": {"barley": 55.0, "butter": 20.0, "fuelwood": 25.0},
+		"out": ["sutras", "incense", "dried_fruit"],
 	},
 	"rare_devisers_exchange": {
 		"name": "Rare Devisers Artifact & Reagent Convoy (Theodiga)",
 		"period_h": 28.0, "phase_h": 11.0, "beasts": 4, "beast_proto": "mule", "cart_proto": "scyvoi_cart_supply",
-		"in": {"reagents": 18.0, "lamp_oil": 14.0},
-		"out": ["clockwork", "chronicles", "order_gear"],
+		"in": {"reagents": 18.0, "lamp_oil": 14.0, "brass": 12.0, "lenses": 3.0, "steel": 3.0},
+		"out": ["clockwork", "chronicles", "order_gear", "relic_seals"],
 	},
 }
 
@@ -222,26 +244,17 @@ const DEPOT_DEFS := {
 	"serai_cart_yard": {"name": "Caravanserai Cart Yard", "kind": "yard", "pos": Vector3(132.0, -7.5, -186.0), "bay": Vector3(132.0, -7.5, -186.0), "cap": 0.0},
 	"granary": {"name": "The Great Granary & Stores", "kind": "store", "pos": Vector3(58.0, -7.5, -126.0), "bay": Vector3(52.0, -7.5, -138.0), "cap": 1400.0},
 	"gardens": {"name": "The Kitchen Gardens", "kind": "farm", "pos": Vector3(146.0, -7.5, -28.0), "bay": Vector3(128.0, -7.5, -42.0), "cap": 450.0,
-		"harvest": {"barley": 4.5, "bark_paper": 1.2}},
+		"outdoor": true, "lines": [["grain_field", 40, "field", "hand"]]},
 	"orchard": {"name": "The Ward's Orchard", "kind": "farm", "pos": Vector3(-146.0, -7.5, -28.0), "bay": Vector3(-126.0, -7.5, -44.0), "cap": 400.0,
-		"harvest": {"butter": 1.6, "timber": 1.8}},
+		# (its trees' fruit, dried on its racks for the pilgrims' road, and the kitchens' firewood)
+		"outdoor": true, "lines": [["orchard", 16, "field", "hand"], ["dried_fruit", 4, "drying_rack", "hand"], ["fuelwood", 10, "field", "hand"]]},
 	"printing_house": {"name": "The Printing House & Scriptorium", "kind": "workshop", "pos": Vector3(-152.0, -7.5, -134.0), "bay": Vector3(-136.0, -7.5, -134.0), "cap": 500.0,
-		"recipes": [
-			{"in": {"bark_paper": 2.0, "pine_ink": 0.5}, "out": {"sutras": 1.5}, "per_hour": 3.5},
-			{"in": {"bark_paper": 3.0, "pine_ink": 1.0, "lamp_oil": 0.4}, "out": {"chronicles": 1.0}, "per_hour": 1.4},
-		]},
+		# the presses print the sutras; the scribes copy the chronicles by hand, eighty hours a kilo
+		"lines": [["books_print", 14, "print_press", "hand", {"books": "sutras"}], ["books_scribe", 26, "scribe_desk", "hand", {"books": "chronicles"}]]},
 	"refectory": {"name": "The Refectory Kitchens", "kind": "workshop", "pos": Vector3(36.0, -7.5, -62.0), "bay": Vector3(28.0, -7.5, -72.0), "cap": 600.0,
-		"recipes": [
-			# roasted barley ground to flour (60 kg of grain to 48 kg of tsampa, a little butter and salt worked in); butter
-			# tea is the spring's water churned with a kilo of brick tea, 3 kg of butter and salt to 35 kg, on the charcoal
-			{"in": {"barley": 2.4, "butter": 0.2, "salt": 0.04}, "out": {"tsampa": 4.8}, "per_hour": 6.0},
-			{"in": {"tea_bricks": 0.2, "butter": 0.3, "salt": 0.02, "charcoal": 0.8}, "out": {"butter_tea": 3.5}, "per_hour": 5.0},
-		]},
+		"lines": [["tsampa", 20, "kitchen", "hand"], ["butter_tea", 10, "chai_kitchen", "hand"]]},
 	"market": {"name": "The Ward Market & Tea Houses", "kind": "market", "pos": Vector3(84.0, -7.5, -88.0), "bay": Vector3(72.0, -7.5, -94.0), "cap": 550.0},
-	"assembly": {"name": "The Great Assembly & Shrines", "kind": "temple", "pos": Vector3(0.0, -7.5, -18.0), "bay": Vector3(12.0, -7.5, -24.0), "cap": 300.0,
-		"recipes": [
-			{"in": {"incense": 0.6, "lamp_oil": 0.4}, "out": {"relic_seals": 0.25}, "per_hour": 0.8},
-		]},
+	"assembly": {"name": "The Great Assembly & Shrines", "kind": "temple", "pos": Vector3(0.0, -7.5, -18.0), "bay": Vector3(12.0, -7.5, -24.0), "cap": 300.0},   # (its seals are cut at the Restoration Halls' bench now)
 	# the serving stores where the food is eaten and the lamps burn, up on the rock (the refectory and the Great Assembly
 	# Hall, the sim's places): the porters carry their stock up from the kitchens and the shrine store in the ward
 	"refectory_hall": {"name": "The Refectory's serving vats", "kind": "hall", "pos": Vector3(40.0, 40.0, 40.0), "bay": Vector3(40.0, 40.0, 40.0), "cap": 0.0},
@@ -257,11 +270,8 @@ const DEPOT_DEFS := {
 	"hostel_stall": {"name": "The pilgrims' hostel's tea stall", "kind": "hall", "pos": Vector3(84.0, -7.5, -178.0), "bay": Vector3(84.0, -7.5, -178.0), "cap": 0.0},
 	# Light, highly skilled artisanal craftsmanship (no heavy industry): clockwork, operative gear, & finicky mini-procrastinators
 	"restoration_halls": {"name": "Restoration Halls & Artisans' Bench", "kind": "artisan", "pos": Vector3(-118.0, -7.5, -112.0), "bay": Vector3(-106.0, -7.5, -116.0), "cap": 280.0,
-		"recipes": [
-			{"in": {"timber": 1.0, "lamp_oil": 0.5, "reagents": 0.6}, "out": {"clockwork": 0.7}, "per_hour": 0.9},
-			{"in": {"yak_wool": 1.5, "pine_ink": 0.4, "reagents": 0.3}, "out": {"order_gear": 0.8}, "per_hour": 0.9},
-			{"in": {"clockwork": 2.0, "reagents": 1.5, "relic_seals": 0.5}, "out": {"mini_procrastinator": 0.15}, "per_hour": 0.35},
-		]},
+		"lines": [["instruments", 20, "clock_bench", "hand"], ["order_gear", 10, "tailor_bench", "hand"], ["relic_seals", 6, "goldsmith_bench", "hand"],
+			["mini_procrastinator", 4, "clock_bench", "hand"]]},
 }
 
 # Waypoints along the valley approach road & ward avenues (page frame)
@@ -285,7 +295,7 @@ var money := {"treasury": 2400.0, "opening": 2400.0, "revenue": 0.0, "expense": 
 var kmoney: RefCounted = null      # the accounts (krator/items/kmoney.gd): the Order's treasury, the tea houses' till, the purses
 var books: RefCounted = null       # the goods books by the day (ktown_books.gd)
 var governor: RefCounted = null    # ktown_govern.gd
-var gov_k: Dictionary = {}         # recipe id (depot#i, depot:harvest) -> the governor's multiplier
+var gov_k: Dictionary = {}         # line id (depot#line) -> the governor's multiplier
 var govern_enabled := true
 var spoil_enabled := true
 var staff_fn: Callable = Callable()     # (depot id) -> people at work there now (the people's sim); unset: full crews
@@ -307,6 +317,8 @@ var ops_wing: Node3D = null # optional ov_monastery_ops.gd receiver for caravan 
 var special_event_log: Array = []
 var info_trade_log: Array = []
 var qiblai_remit_accum_h := 0.0
+var _t_open := 0.0        # the minute the books opened (the first advance)
+var works_short := {}   # good -> kg the works wanted and had not
 var _crate_seq := 0
 
 var metrics := {
@@ -326,6 +338,7 @@ var metrics := {
 	"info_trades_completed": 0,
 	"expeditions_outfitted": 0,
 	"chapterhouse_crates_sent": 0,
+	"line_diag": {}, "batches": {}, "held_out": {},   # (KTownLines.run; the goods that came out of their hold)
 	"clockwork_crafted": 0.0,
 	"order_gear_crafted": 0.0,
 	"mini_procrastinators_crafted": 0.0,
@@ -376,6 +389,9 @@ func setup(p_monastery: RefCounted, start_hour: float = 13.0) -> bool:
 	return true
 
 
+var _reg: RefCounted = null
+
+
 func _init_depots_and_stocks() -> void:
 	for id: String in DEPOT_DEFS.keys():
 		var d: Dictionary = (DEPOT_DEFS[id] as Dictionary).duplicate(true)
@@ -392,27 +408,30 @@ func _init_depots_and_stocks() -> void:
 		d["containers"] = (STORES.get(id, []) as Array).duplicate(true)
 		d["cap_kg"] = ckg
 		d["cap_m3"] = cm3
-		if d.has("harvest"):
-			for hg: Variant in (d["harvest"] as Dictionary).keys():
-				d["harvest"][hg] = float(d["harvest"][hg]) * float(UNIT_KG[hg])
-		for r_v: Variant in (d.get("recipes", []) as Array):
-			for side: String in ["in", "out"]:
-				var m: Dictionary = (r_v as Dictionary)[side]
-				for rg: Variant in m.keys():
-					m[rg] = float(m[rg]) * float(UNIT_KG[rg])
+		d["hold"] = []
+		var specs: Array = d.get("lines", [])
+		d["lines"] = []
+		if not specs.is_empty():
+			if _reg == null:
+				_reg = KTownRegistry.shared()
+			var got: Dictionary = KTownLines.place(_reg, {"region": POLITY, "techs": _reg.call("techs", POLITY)}, specs, NAMES)
+			d["lines"] = got["lines"]
+			for why: String in got["refused"]:
+				push_warning("longsong: %s cannot run %s" % [id, why])
+				metrics["gate_refused"] = (metrics.get("gate_refused", []) as Array) + ["%s:%s" % [id, why]]
 		depots[id] = d
 
 	# Seed realistic initial monastery holdings
 	var seed_map := {
-		"granary": {"barley": 240.0, "butter": 90.0, "tea_bricks": 75.0, "salt": 110.0, "lamp_oil": 85.0, "charcoal": 120.0, "timber": 70.0, "yak_wool": 60.0},
-		"printing_house": {"bark_paper": 80.0, "pine_ink": 35.0, "lamp_oil": 20.0, "sutras": 32.0, "chronicles": 12.0},
-		"refectory": {"barley": 60.0, "butter": 32.0, "tea_bricks": 24.0, "salt": 18.0, "charcoal": 30.0, "tsampa": 70.0, "butter_tea": 55.0},
+		"granary": {"barley": 240.0, "butter": 90.0, "tea_bricks": 75.0, "salt": 110.0, "lamp_oil": 85.0, "fuelwood": 60.0, "yak_wool": 60.0},
+		"printing_house": {"bark_paper": 80.0, "pine_ink": 30.0, "cloth": 4.0, "sutras": 32.0, "chronicles": 12.0},
+		"refectory": {"barley": 60.0, "butter": 32.0, "tea_bricks": 24.0, "salt": 18.0, "fuelwood": 30.0, "tsampa": 70.0, "butter_tea": 55.0},
 		"market": {"tsampa": 45.0, "butter_tea": 35.0, "incense": 28.0, "sutras": 16.0, "yak_wool": 22.0, "salt": 24.0},
 		"caravanserai": {"barley": 50.0, "tea_bricks": 30.0, "salt": 30.0, "sutras": 20.0, "chronicles": 8.0, "yak_wool": 30.0, "bark_paper": 24.0},
 		"assembly": {"incense": 40.0, "lamp_oil": 45.0, "relic_seals": 14.0},
-		"restoration_halls": {"timber": 24.0, "lamp_oil": 18.0, "yak_wool": 22.0, "pine_ink": 12.0, "reagents": 28.0, "relic_seals": 8.0, "clockwork": 10.0, "order_gear": 8.0, "mini_procrastinator": 1.0},
-		"gardens": {"barley": 30.0, "bark_paper": 14.0},
-		"orchard": {"butter": 16.0, "timber": 20.0},
+		"restoration_halls": {"cloth": 12.0, "brass": 12.0, "lenses": 3.0, "steel": 2.0, "incense": 4.0, "reagents": 28.0, "relic_seals": 8.0, "clockwork": 10.0, "order_gear": 8.0, "mini_procrastinator": 1.0},
+		"gardens": {"barley": 30.0},
+		"orchard": {"fruit": 10.0, "dried_fruit": 6.0, "fuelwood": 30.0},
 	}
 	for pid: String in seed_map.keys():
 		var stk: Dictionary = (depots[pid] as Dictionary)["stock"]
@@ -610,6 +629,7 @@ func advance_to(to: float) -> void:
 	if _next_hour_min < 0.0:
 		_next_hour_min = (floorf(clock_min / 60.0) + 1.0) * 60.0
 		_last_day_seen = int(floorf(clock_min / 1440.0))
+		_t_open = clock_min
 	while clock_min < to - 1e-6:
 		var nxt := minf(to, floorf(clock_min + 1.0))
 		if nxt <= clock_min:
@@ -642,32 +662,22 @@ func _hourly() -> void:
 	books.observe(clock_min, _books_totals())
 	if not govern_enabled:
 		return
-	var recipes := {}
-	var ins := {}
-	var n_in := {}
-	for pid: String in depots.keys():
-		var d: Dictionary = depots[pid]
-		if d.has("harvest"):
-			recipes[pid + ":harvest"] = {"out": (d["harvest"] as Dictionary).keys()}
-		var rs: Array = d.get("recipes", [])
-		for i in range(rs.size()):
-			var r: Dictionary = rs[i]
-			var outs: Dictionary = r["out"]
-			recipes["%s#%d" % [pid, i]] = {"out": outs.keys()}
-			var o_sum := 0.0
-			for og: Variant in outs:
-				o_sum += float(outs[og])
-			for og2: Variant in outs:
-				if not ins.has(og2):
-					ins[og2] = {}
-				n_in[og2] = int(n_in.get(og2, 0)) + 1
-				for ig: Variant in (r["in"] as Dictionary):
-					ins[og2][ig] = float((ins[og2] as Dictionary).get(ig, 0.0)) + float(r["in"][ig]) / maxf(o_sum, 1e-6)
-	for og3: Variant in ins:
-		for ig2: Variant in ins[og3]:
-			ins[og3][ig2] = float(ins[og3][ig2]) / float(n_in[og3])
+	# (each line by itself, "depot#line": the presses and the scribes share a house, not a rate)
+	var works := {}
+	for pid: String in depots:
+		var ls: Array = (depots[pid] as Dictionary)["lines"]
+		for i in range(ls.size()):
+			var rc: Dictionary = (ls[i] as Dictionary)["rc"]
+			var nom: float = float((ls[i] as Dictionary)["nominal"])
+			var w := {"in": {}, "out": {}}
+			for side: String in ["in", "out"]:
+				var goods: Dictionary = rc[side] if side == "out" else KTownWork.pick_inputs(rc["in"], {})
+				for g0: String in goods:
+					w[side][g0] = float(goods[g0]) * nom
+			works["%s#%d" % [pid, i]] = w
+	var view := KTownLines.govern_view(works)
 	var pos := get_total_holdings()
-	gov_k = governor.look(clock_min, books, recipes, ins, func(g: Variant) -> float: return float(pos.get(g, 0.0)))
+	gov_k = governor.look(clock_min, books, view[0], view[1], func(g: Variant) -> float: return float(pos.get(g, 0.0)), GOVERN_POLICY)
 
 
 func _spoil_night() -> void:
@@ -681,17 +691,25 @@ func _spoil_night() -> void:
 
 ## what a store holds, in kg and m3, and the room it has for a good (kg)
 func held(pid: String) -> Vector2:
-	return KTownStore.held(depots[pid], KG_M3)
+	return KTownLines.held(depots[pid], KG_M3)   # (with what waits in its vats and drying racks)
 
 
 func room_for(pid: String, g: String) -> float:
-	return KTownStore.room_for(depots[pid], g, KG_M3)
+	var hv := KTownWork.hold_held((depots[pid] as Dictionary).get("hold", []), KG_M3)
+	return maxf(0.0, KTownStore.room_for(depots[pid], g, KG_M3) - maxf(hv.x, hv.y * float(KG_M3[g])))
 
 
-func _crew_share(pid: String) -> float:
-	if not CREW.has(pid) or not staff_fn.is_valid():
-		return 1.0
-	return KTownWork.crew_share(float(staff_fn.call(pid)), CREW[pid])
+## the hands at a works now (the people's sim); with none to ask, every post filled
+func _hands(pid: String) -> int:
+	if not staff_fn.is_valid():
+		return int(CREW.get(pid, 0.0))
+	return mini(int(staff_fn.call(pid)), int(CREW.get(pid, 0.0)))
+
+
+func _book_made(made: Dictionary) -> void:
+	for g: String in made:
+		if g != "water":
+			_book("made", g, float(made[g]))
 
 
 func _book(kind: String, g: String, n: float) -> void:
@@ -700,65 +718,40 @@ func _book(kind: String, g: String, n: float) -> void:
 
 func _step_economy_slice(dt_min: float) -> void:
 	var dt_h := dt_min / 60.0
-	# 1. Harvests & recipes, run by the crew at work there (nobody: nothing), at the governor's rate, into the room the
-	#    store's containers have
-	for pid: String in depots.keys():
+	# 1. The works' lines on the registry (KTownLines.run), by the crew at work there (nobody: nothing), at the governor's
+	#    rate, on the inputs in their stores and into the room their containers have; first what has waited out its hold (the
+	#    books' glue and ink dry a day, the fruit four on the racks)
+	var now_h := clock_min / 60.0
+	var h := fposmod(now_h, 24.0)
+	var stock := get_total_holdings()
+	var left := {}
+	for gp: String in GOVERN_POLICY:
+		left[gp] = maxf(0.0, float(GOVERN_POLICY[gp]["max"]) - float(stock.get(gp, 0.0)))
+	for pid: String in depots:
 		var d: Dictionary = depots[pid]
-		if not d.has("harvest") and not d.has("recipes"):
+		if (d["lines"] as Array).is_empty():
 			continue
-		var crew := _crew_share(pid)
-		if crew <= 0.0:
+		var due := KTownLines.come_due(d, now_h)
+		_book_made(due)
+		for gd: String in due:
+			(metrics["held_out"] as Dictionary)[gd] = float((metrics["held_out"] as Dictionary).get(gd, 0.0)) + float(due[gd])
+		var hands := _hands(pid)
+		if hands <= 0:
 			continue
-		var stk: Dictionary = d["stock"]
-		if d.has("harvest"):
-			var hk := float(gov_k.get(pid + ":harvest", 1.0))
-			var harv: Dictionary = d["harvest"]
-			for g: String in harv.keys():
-				var amt := minf(float(harv[g]) * dt_h * crew * hk, room_for(pid, g))
-				if amt > 1e-9:
-					stk[g] = float(stk[g]) + amt
-					_book("made", g, amt)
-		var rs: Array = d.get("recipes", [])
-		for i in range(rs.size()):
-			var r: Dictionary = rs[i]
-			var rate := float(r["per_hour"]) * dt_h * crew * float(gov_k.get("%s#%d" % [pid, i], 1.0))
-			var inp: Dictionary = r["in"]
-			var out: Dictionary = r["out"]
-			var scale := KTownWork.inputs_cap(inp, stk, rate, 1.0, 0.0, 1e-9)
-			# the room: what it makes less what it uses, in kg and m3
-			var dkg := 0.0
-			var dm3 := 0.0
-			for og: String in out.keys():
-				dkg += float(out[og]) * rate
-				dm3 += float(out[og]) * rate / float(KG_M3[og])
-			for ig2: String in inp.keys():
-				dkg -= float(inp[ig2]) * rate
-				dm3 -= float(inp[ig2]) * rate / float(KG_M3[ig2])
-			var h := held(pid)
-			if dkg > 1e-9:
-				scale = minf(scale, maxf(0.0, float(d["cap_kg"]) - h.x) / dkg)
-			if dm3 > 1e-12:
-				scale = minf(scale, maxf(0.0, float(d["cap_m3"]) - h.y) / dm3)
-			if scale <= 1e-6:
-				continue
-			for ig3: String in inp.keys():
-				var used := minf(float(stk[ig3]), float(inp[ig3]) * rate * scale)
-				stk[ig3] = float(stk[ig3]) - used
-				_book("consumed", ig3, used)
-			for og2: String in out.keys():
-				var prod := float(out[og2]) * rate * scale
-				stk[og2] = float(stk[og2]) + prod
-				_book("made", og2, prod)
-				if og2 == "sutras":
-					metrics["sutras_printed"] = float(metrics["sutras_printed"]) + prod
-				elif og2 == "chronicles":
-					metrics["chronicles_printed"] = float(metrics["chronicles_printed"]) + prod
-				elif og2 == "clockwork":
-					metrics["clockwork_crafted"] = float(metrics["clockwork_crafted"]) + prod
-				elif og2 == "order_gear":
-					metrics["order_gear_crafted"] = float(metrics["order_gear_crafted"]) + prod
-				elif og2 == "mini_procrastinator":
-					metrics["mini_procrastinators_crafted"] = float(metrics["mini_procrastinators_crafted"]) + prod
+		var out_d: bool = bool(d.get("outdoor", false))
+		var r: Dictionary = KTownLines.run(d, hands, {"now_h": now_h, "dt_h": dt_h, "table": _reg.call("table"), "dens": KG_M3, "left": left,
+			"k": func(li: int) -> float: return float(gov_k.get("%s#%d" % [pid, li], 1.0)) if govern_enabled else 1.0,
+			"space": {"indoor": not out_d, "windows": 0 if out_d else 1, "light": not out_d, "night": out_d and (h < 6.0 or h >= 19.0)},
+			"short": works_short, "diag": metrics["line_diag"], "batches": metrics["batches"]})
+		_book_made(r["made"])
+		for gu: String in r["used"]:
+			if gu != "water":
+				_book("consumed", gu, float(r["used"][gu]))
+	# (what the presses and benches have worked, kg, the day's drying not waited for)
+	var nb: Dictionary = metrics["batches"]
+	for mk: Array in [["sutras_printed", "books_print"], ["chronicles_printed", "books_scribe"], ["clockwork_crafted", "instruments"],
+			["order_gear_crafted", "order_gear"], ["mini_procrastinators_crafted", "mini_procrastinator"]]:
+		metrics[mk[0]] = float(nb.get(mk[1], 0.0))
 
 	# 2. Food is eaten by the eaters (serve_meal), the lamps burned by those at prayer (burn_for_prayer): the people's
 	#    sim draws them where they are. Without a people's sim, the old flat draw stands in
@@ -853,7 +846,7 @@ func take(pid: String, g: String, kg: float) -> float:
 
 
 func put(pid: String, g: String, kg: float) -> float:
-	return KTownStore.put(depots[pid], g, kg, KG_M3)
+	return KTownStore.put(depots[pid], g, minf(kg, room_for(pid, g)), KG_M3)
 
 
 ## Trade curated intelligence (SEEN / INFERRED dossiers from ov_monastery_ops.gd) to visiting delegates
@@ -867,7 +860,8 @@ func trade_information_with_delegate(delegate_id: String, dossier_summary: Strin
 		if not serai_stk.has(g):
 			continue
 		# the delegate's goods (in units) land at the Caravanserai as far as its containers take them
-		var qty := minf(float(goods_in[g]) * float(UNIT_KG[g]), room_for("caravanserai", g))
+		# (and no more than the house wants of it)
+		var qty := minf(minf(float(goods_in[g]) * float(UNIT_KG[g]), room_for("caravanserai", g)), _import_want(g))
 		if qty > 0.0:
 			serai_stk[g] = float(serai_stk[g]) + qty
 			_book("imported", g, qty)
@@ -902,17 +896,28 @@ func outfit_expedition(exp_id: String, provisions: Dictionary = {"tsampa": 4.0, 
 ## what is on its way there)
 const CART_ROUTES := [
 	["gardens", "granary", "barley", 12.0],
-	["gardens", "printing_house", "bark_paper", 6.0],
-	["orchard", "granary", "butter", 6.0],
-	["orchard", "granary", "timber", 8.0],
+	["orchard", "refectory", "fuelwood", 6.0],
+	["orchard", "caravanserai", "dried_fruit", 4.0],
 	["granary", "refectory", "barley", 14.0],
 	["granary", "refectory", "butter", 6.0],
 	["granary", "refectory", "tea_bricks", 5.0],
 	["granary", "refectory", "salt", 4.0],
-	["granary", "refectory", "charcoal", 8.0],
+	["granary", "refectory", "fuelwood", 8.0],
+	["caravanserai", "granary", "fuelwood", 8.0],
+	["caravanserai", "granary", "butter", 6.0],
 	["granary", "assembly", "lamp_oil", 6.0],
 	["caravanserai", "printing_house", "bark_paper", 8.0],
-	["caravanserai", "printing_house", "pine_ink", 5.0],
+	["caravanserai", "printing_house", "pine_ink", 2.0],
+	["caravanserai", "printing_house", "cloth", 2.0],
+	["caravanserai", "restoration_halls", "cloth", 4.0],
+	["caravanserai", "restoration_halls", "brass", 4.0],
+	["caravanserai", "restoration_halls", "lenses", 2.0],
+	["caravanserai", "restoration_halls", "steel", 2.0],
+	["caravanserai", "restoration_halls", "reagents", 4.0],
+	["caravanserai", "restoration_halls", "incense", 2.0],
+	["restoration_halls", "caravanserai", "clockwork", 2.0],
+	["restoration_halls", "caravanserai", "order_gear", 2.0],
+	["restoration_halls", "assembly", "relic_seals", 2.0],
 	["caravanserai", "granary", "barley", 16.0],
 	["caravanserai", "granary", "tea_bricks", 8.0],
 	["caravanserai", "granary", "salt", 10.0],
@@ -1118,6 +1123,19 @@ func _caravan_load(spec: Dictionary, goods: Dictionary) -> Dictionary:
 	return KTownStore.fit_load(kg, hold.x, hold.y, KG_M3)
 
 
+func _import_want(g: String) -> float:
+	for cv_id: String in CARAVAN_TRADE:
+		if g in (CARAVAN_TRADE[cv_id]["out"] as Array):
+			return INF
+	# (the ledger's consumed: the works' inputs and the meals, over the days run)
+	var use := maxf(0.0, float((ledger["consumed"] as Dictionary).get(g, 0.0)) - float((ledger["made"] as Dictionary).get(g, 0.0))) / maxf(0.5, (clock_min - _t_open) / 1440.0)
+	var keep := 0.0
+	for r: Array in CART_ROUTES:
+		if str(r[2]) == g:
+			keep += float(r[3]) * float(UNIT_KG[g]) * 3.5
+	return maxf(0.0, maxf(keep, IMPORT_DAYS * use) - float(get_total_holdings().get(g, 0.0)))
+
+
 func _execute_caravan_trade(cv: Dictionary) -> void:
 	var spec: Dictionary = cv["spec"]
 	var serai_stk: Dictionary = (depots["caravanserai"] as Dictionary)["stock"]
@@ -1127,7 +1145,10 @@ func _execute_caravan_trade(cv: Dictionary) -> void:
 	if sp_kind != "":
 		# Gifts of Fealty / Gifts of Esteem: tribute landed at the Caravanserai as far as its containers take it, and silver
 		for g: String in imports.keys():
-			var qty := put("caravanserai", g, float(imports[g]))
+			# (the food is all taken in; of the rest, what the house has a use for, as a bought good is: the gifts' ink alone
+			# was more than the presses use, and the rest rides on)
+			var give := float(imports[g]) if g in ["barley", "butter"] else minf(float(imports[g]), _import_want(g))
+			var qty := put("caravanserai", g, give)
 			unlanded += float(imports[g]) - qty
 			_book("imported", g, qty)
 		var silver := float(spec.get("tribute_silver", 0.0))
@@ -1151,7 +1172,7 @@ func _execute_caravan_trade(cv: Dictionary) -> void:
 	# the imports: landed as far as the Caravanserai's containers take them, and paid for from the treasury (what does
 	# not land, or cannot be paid for, rides on with the caravan)
 	for g: String in imports.keys():
-		var want := minf(float(imports[g]), room_for("caravanserai", g))
+		var want := minf(minf(float(imports[g]), room_for("caravanserai", g)), _import_want(g))
 		var afford := float(kmoney.balance(TREASURY)) / KMoney.MINOR / maxf(float(prices[g]), 1e-6)
 		var qty := put("caravanserai", g, minf(want, afford))
 		unlanded += float(imports[g]) - qty

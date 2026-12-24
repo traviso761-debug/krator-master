@@ -5,6 +5,7 @@ extends SceneTree
 ##   & <godot> --headless --path godot --script res://tests/sim/ktown_registry_test.gd
 
 const KTownRegistry := preload("res://krator/sim/town/ktown_registry.gd")
+const KTownLines := preload("res://krator/sim/town/ktown_lines.gd")
 const KTownWork := preload("res://krator/sim/town/ktown_work.gd")
 
 var passed := 0
@@ -116,5 +117,45 @@ func _initialize() -> void:
 	ok("hold: of two loaves' batches only the one due comes out (bread 3 h)", near(float(d1.get("bread", 0.0)), 1.4) and oven.size() == 1, str(d1))
 	ok("registry: dates_grove is a field recipe (estimate)", str((reg.call("recipe", "dates_grove") as Dictionary).get("basis", "")) == "estimate"
 		and "field" in ((reg.call("recipe", "dates_grove") as Dictionary).get("equipment", []) as Array))
+	_lines(reg)
 	print("ktown_registry: %d passed, %d failed" % [passed, failed])
 	quit(1 if failed > 0 else 0)
+
+
+## a works' lines as a town runs them (KTownLines: Erewhon, Longsong)
+func _lines(reg: RefCounted) -> void:
+	var order: Array = reg.call("techs", "order")
+	var at := {"region": "order", "techs": order}
+	var got: Dictionary = KTownLines.place(reg, at, [["books_print", 2, "print_press", "hand", {"books": "sutras"}], ["books_scribe", 1, "scribe_desk", "hand", {"books": "chronicles"}]],
+		{"paper": "bark_paper", "ink": "pine_ink"})
+	var rc0: Dictionary = got["lines"][0]["rc"]
+	ok("lines: a town's own names stand for the registry's goods, the kilos and minutes unchanged", (rc0["in"] as Dictionary).has("bark_paper") and (rc0["out"] as Dictionary).has("sutras")
+		and near(float(rc0["in"]["bark_paper"]), 1.05) and near(float(rc0["min"]), 360.0), str(rc0["in"]))
+	ok("lines (neg): the registry's own record keeps its names", ((reg.call("recipe", "books_print") as Dictionary)["out"] as Dictionary).has("books"))
+	var no: Dictionary = KTownLines.place(reg, {"region": "korona", "techs": reg.call("techs", "korona")}, [["relic_seals", 1, "goldsmith_bench", "hand"], ["no_such", 1, "field", "hand"]])
+	ok("lines (neg): the Order's seals are refused outside the Order, and an unknown recipe", (no["lines"] as Array).is_empty() and (no["refused"] as Array) == ["relic_seals:region", "no_such:recipe"], str(no["refused"]))
+	ok("lines: three hands go two to the presses, one to the desk; one hand to one line", KTownLines.split(3, got["lines"]) == [2, 1] and KTownLines.split(1, got["lines"]) == [1, 0])
+	var dens := {"bark_paper": 550.0, "pine_ink": 1080.0, "cloth": 300.0, "sutras": 550.0, "chronicles": 550.0}
+	var house := {"stock": {"bark_paper": 10.0, "pine_ink": 1.0, "cloth": 1.0}, "hold": [], "lines": got["lines"], "cap_kg": 100.0, "cap_m3": 1.0}
+	var o := {"now_h": 8.0, "table": reg.call("table"), "dens": dens, "space": {"indoor": true, "windows": 1, "light": true, "night": false}}
+	var r: Dictionary = KTownLines.run(house, 3, o)
+	var printed := 2.0 / 6.0
+	ok("lines: an hour's work takes its paper now; the scribe's page is out, the printed sheets wait to dry", near(float(r["used"]["bark_paper"]), 1.05 * (printed + 1.0 / 80.0))
+		and near(float(r["made"].get("chronicles", 0.0)), 1.0 / 80.0) and not (r["made"] as Dictionary).has("sutras") and (house["hold"] as Array).size() == 1, str(r))
+	o["now_h"] = 8.25
+	o["dt_h"] = 0.25
+	KTownLines.run(house, 3, o)
+	ok("lines: batches started within half an hour wait as one", (house["hold"] as Array).size() == 1 and near(float(house["hold"][0]["out"]["sutras"]), printed * 1.25), str(house["hold"]))
+	var due: Dictionary = KTownLines.come_due(house, 32.1)
+	ok("lines: they come due a day later, into the stock", near(float(due.get("sutras", 0.0)), printed * 1.25) and near(float(house["stock"]["sutras"]), printed * 1.25) and (house["hold"] as Array).is_empty(), str(due))
+	var bare := {"stock": {"bark_paper": 0.1, "pine_ink": 1.0, "cloth": 1.0}, "hold": [], "lines": got["lines"], "cap_kg": 100.0, "cap_m3": 1.0}
+	var short := {}
+	r = KTownLines.run(bare, 2, {"now_h": 8.0, "table": reg.call("table"), "dens": dens, "short": short})
+	ok("lines (neg): with a tenth of a kilo of paper, no more is used than there is, and the want is written down", float(r["used"]["bark_paper"]) <= 0.1 + 1e-9
+		and float(bare["stock"]["bark_paper"]) >= 0.0 and float(short.get("bark_paper", 0.0)) > 0.0, "%s short %s" % [r["used"], short])
+	var spring: Dictionary = KTownLines.place(reg, at, [["orchard", 4, "field", "hand"]])
+	var shed := {"stock": {}, "hold": [], "lines": spring["lines"], "cap_kg": 5.0, "cap_m3": 1.0}
+	r = KTownLines.run(shed, 4, {"now_h": 8.0, "table": reg.call("table"), "dens": {}})
+	ok("lines (neg): a full shed stops the pickers", near(float(shed["stock"].get("fruit", 0.0)), 5.0) and bool(r["full"]), str(shed["stock"]))
+	r = KTownLines.run({"stock": {}, "hold": [], "lines": spring["lines"], "cap_kg": 500.0, "cap_m3": 5.0}, 4, {"now_h": 8.0, "table": reg.call("table"), "dens": {}, "left": {"fruit": 2.0}})
+	ok("lines (neg): ... and so does what the town may still make", near(float(r["made"].get("fruit", 0.0)), 2.0), str(r["made"]))

@@ -6178,6 +6178,124 @@
    "note": "a served drink"
   },
   {
+   "id": "butter_tea",
+   "in": {
+    "tea": 0.029,
+    "butter": 0.086,
+    "salt": 0.014,
+    "water": 0.9,
+    "fuelwood": 0.1
+   },
+   "out": {
+    "butter-tea": 1.0
+   },
+   "min": 3.0,
+   "hold_h": 0.0,
+   "trade": "cooking",
+   "act": "WORK",
+   "tech": "food_1",
+   "tier": 1,
+   "culture_tech": [],
+   "region": [],
+   "equipment": [
+    "chai_kitchen"
+   ],
+   "lit": true,
+   "fine": false,
+   "outdoor": false,
+   "machine": 0.0,
+   "basis": "estimate",
+   "note": "brick tea boiled and churned with butter and salt: a served drink, as chai (Longsong, 2026-12-24)"
+  },
+  {
+   "id": "order_gear",
+   "in": {
+    "cloth": 1.1,
+    "instruments": 0.05
+   },
+   "out": {
+    "order-gear": 1.0
+   },
+   "min": 600.0,
+   "hold_h": 0.0,
+   "trade": "tailoring",
+   "act": "WORK",
+   "tech": "textiles_2",
+   "tier": 2,
+   "culture_tech": [],
+   "region": [
+    "order"
+   ],
+   "equipment": [
+    "tailor_bench"
+   ],
+   "lit": true,
+   "fine": true,
+   "outdoor": false,
+   "machine": 0.0,
+   "basis": "estimate",
+   "note": "the Order's field kit: sewn packs and harness with their brass fittings (Longsong, 2026-12-24)"
+  },
+  {
+   "id": "relic_seals",
+   "in": {
+    "brass": 1.02,
+    "incense": 0.2
+   },
+   "out": {
+    "relic-seals": 1.0
+   },
+   "min": 900.0,
+   "hold_h": 0.0,
+   "trade": "crafting",
+   "act": "WORK",
+   "tech": "jewellery_2",
+   "tier": 2,
+   "culture_tech": [],
+   "region": [
+    "order"
+   ],
+   "equipment": [
+    "goldsmith_bench"
+   ],
+   "lit": true,
+   "fine": true,
+   "outdoor": false,
+   "machine": 0.0,
+   "basis": "estimate",
+   "note": "the engraved seals of the Order's register (Longsong, 2026-12-24)"
+  },
+  {
+   "id": "mini_procrastinator",
+   "in": {
+    "instruments": 0.8,
+    "reagent": 0.4,
+    "relic-seals": 0.05
+   },
+   "out": {
+    "mini-procrastinator": 1.0
+   },
+   "min": 12000.0,
+   "hold_h": 0.0,
+   "trade": "crafting",
+   "act": "WORK",
+   "tech": "instruments_3",
+   "tier": 3,
+   "culture_tech": [],
+   "region": [
+    "order"
+   ],
+   "equipment": [
+    "clock_bench"
+   ],
+   "lit": true,
+   "fine": true,
+   "outdoor": false,
+   "machine": 0.0,
+   "basis": "estimate",
+   "note": "200 hours a kilo: four times an instrument's (Longsong, 2026-12-24)"
+  },
+  {
    "id": "tea",
    "in": {
     "tea-leaf": 4.5,

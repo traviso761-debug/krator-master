@@ -66,7 +66,7 @@ const WARD_Y_MAX := 20.0            # below this the ward (the rock's top is y 4
 static var MEAL_POL: Dictionary = KTownNeeds.meal_policy("fed_time", {"hungry_min": 390.0, "fed_day_min": 840.0,
 	"retry_min": 60.0, "hold_min": 180.0})
 const TEA_MEAL_AFTER_H := 3.0       # at a tea house the lay eat if this long since their last meal
-const PORTER_KG := 25.0
+const PORTER_KG := 30.0             # (a hand's load, as Erewhon's and Esper's)
 const PORTER_MEAL_H := 5            # a porter eats at the kitchens when he loads there this long after his last meal
 const WAGE_T := 0.35                # a day's wage, Talents (Skywatch's)
 const WORK_DAY_H := 9.0
@@ -79,10 +79,18 @@ const WHEEL_R := 10.6
 
 const SLEEP_ACTS := ["SLEEP", "REST", "REST_W", "REST_C", "LODGE"]
 const WORK_ACTS := ["WORK", "FARM", "TRADE"]
+## what the house's guests come with, Talents. The house pays them nothing, and they do not stay: when a purse is down to a
+## day's meals its owner goes home and the next takes the berth with their own (2026-12-24: over six days the same
+## pilgrims and scholars ate their purses up and went hungry)
+const GUEST_PURSE := {"caravan": 4.0, "pilgrim": 1.5, "scholar": 1.0}
+const GUEST_LEAVES_AT := 0.35
 const MONASTIC := ["monk", "novice", "elder", "operative", "master", "keeper", "warden"]
 const WAGED := ["servant", "artisan", "trader"]
 ## the people's jobs, dealt to the servants in order (the rest keep their schedules)
-const JOBS := [["cook", 12], ["porter", 16], ["carter", 6]]
+# (thirty cooks and twenty-eight porters, 2026-12-24: on the registry a cook roasts and grinds 6.7 kg of tsampa an hour or
+# churns 20 of butter tea, and the house eats some 1100 and 1500 a day, most of it carried up to the halls; the twelve cooks
+# made it at ten times that)
+const JOBS := [["cook", 30], ["porter", 28], ["carter", 6]]
 ## what the porters keep stocked up on the rock: [the store in the ward, the hall's store, {good: the level kept, kg}]
 const HAULS := [["refectory", "refectory_hall", {"tsampa": 600.0, "butter_tea": 800.0}],
 	["assembly", "assembly_hall", {"lamp_oil": 30.0, "incense": 24.0}],
@@ -109,7 +117,7 @@ const HALL_STORE := {"refectory": "refectory_hall", "assembly": "assembly_hall",
 ## the econ's works and who counts as at work there: [the sim's place, the activities, the people's jobs]
 const STAFF := {"gardens": [["gardens"], ["FARM"]], "orchard": [["orchard"], ["FARM"]],
 	"printing_house": [["workshops"], ["WORK"], 0], "restoration_halls": [["workshops"], ["WORK"], 1],
-	"refectory": [["kitchens"], ["WORK"]], "assembly": [["assembly"], ["PRAY"]]}
+	"refectory": [["kitchens"], ["WORK", "FARM"]], "assembly": [["assembly"], ["PRAY"]]}
 
 var monastery: RefCounted = null
 var econ: Node3D = null             # ov_monastery_econ.gd, driven on this clock (set by the host)
@@ -342,7 +350,7 @@ func bind_econ(p_econ: Node3D) -> void:
 			continue
 		var acc := "purse:" + str(p["id"])
 		km.call("account", {"id": acc, "owner": str(p["id"]), "kind": "household", "currency": "talent", "settlement": "longsong"})
-		var savings := {"trader": 3.0, "caravan": 4.0, "pilgrim": 1.5, "scholar": 1.0}.get(str(p["base_role"]), 0.6) as float
+		var savings := float(GUEST_PURSE.get(str(p["base_role"]), 3.0 if str(p["base_role"]) == "trader" else 0.6))
 		km.call("mint", acc, int(round(savings * 100.0)), "opening")
 		p["purse"] = acc
 
@@ -638,7 +646,7 @@ func _goal_for(p: Dictionary, act: String) -> Array:
 	if act == "STUDY_CELL" and bool(p["has_bed"]):
 		return ["place", str(p["home"]), p["bed_pos"], int(p["bed_node"])]   # (his texts learnt in his cell, by his berth)
 	var pid := ""
-	if act == "WORK" and job == "cook":
+	if job == "cook" and act in WORK_ACTS:   # (the weeks his fellows farm too: the house eats every day)
 		pid = "kitchens"
 	elif act == "EAT":
 		pid = _mess_for(p)
@@ -1401,6 +1409,10 @@ func _short_at(why: String) -> void:
 	var sa: Dictionary = metrics.get("short_at", {})
 	sa[why] = int(sa.get(why, 0)) + 1
 	metrics["short_at"] = sa
+	var sd: Dictionary = metrics.get("short_day", {})
+	var dk := "%d %s" % [int(now_min) / 1440, why]
+	sd[dk] = int(sd.get(dk, 0)) + 1
+	metrics["short_day"] = sd
 
 
 func _eat(p: Dictionary, store: String, pays: bool) -> void:
@@ -1469,6 +1481,12 @@ func _day_close() -> void:
 			var paid := int(km.call("pay", tre, str(p["purse"]), w, "wages"))
 			metrics["wages_paid_t"] = float(metrics["wages_paid_t"]) + float(paid) / 100.0
 		p["worked_h"] = 0.0
+		var gp: float = float(GUEST_PURSE.get(str(p["base_role"]), 0.0))
+		if gp > 0.0 and str(p["purse"]) != "":
+			var bal := int(km.call("balance", str(p["purse"])))
+			if bal < int(GUEST_LEAVES_AT * 100.0):
+				km.call("mint", str(p["purse"]), int(round(gp * 100.0)) - bal, "a new guest's purse")
+				metrics["guests_in"] = int(metrics.get("guests_in", 0)) + 1
 	var till := int(km.call("balance", "till:longsong_tea"))
 	if till > 0:
 		km.call("pay", "till:longsong_tea", tre, till, "takings")
