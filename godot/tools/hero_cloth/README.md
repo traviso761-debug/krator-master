@@ -90,6 +90,18 @@ than 53 degrees from the refit's it is led back to the refit's place, up to 12 i
 far the back of the skirt still goes through itself (cm of cut a moment, seen or not). Where that is a quarter and 3 cm more than the refit does, the
 skirt gets the refit's folds back at that gait, and the log says so: of four bodies tried, the heavy woman at a run (53 cm, the refit 16, as kept 15).
 
+**The player characters have theirs** (2026-12-24): the 28 of `krator/player_avatar.gd` (`RECRUITABLE_PC_SPECS`), 34 to 56 s each by four processes on four
+slow cores, 284 MB in all. Six of them have the refit's folds at a run, where their own went through themselves (Ogadei 64 cm, the refit 18; Dawron 36, Kira 24,
+Kiri 29, Rigo 31, Howl Trickster Runner 35, the refit 15 to 18). `tests/hero/hero_folds_test.gd` fails when a character of the roster has none, so a new one, or an
+old one with another build, wants these two lines:
+
+```
+python tools/harness.py lock --lane auto --stall 60 --desc hero -- godot --headless --path godot --script res://tools/hero_cloth/roster.gd -- --missing --out=<list.json>
+python regrade.py ... <list.json> --jobs 4
+```
+
+To see them, the studio takes a character by its id, and more beside it: `hero_studio.gd -- --body=pc_styv --beside="pc_kira;pc_ogadei"`.
+
 Measured on a heavy, strong, tall man (weight, muscle and height at 1), 2026-12-24, four slow cores with other jobs on them:
 
 | Seconds | Old | New |

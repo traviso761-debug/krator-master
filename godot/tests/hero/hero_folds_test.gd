@@ -121,6 +121,15 @@ func _initialize() -> void:
 		var w := worn(h)
 		ok("%s: walking and running, every amount is a number near what its tables hold" % n, not w["nan"] and w["over"] < 1.5 and w["moves"] > 0.0, "%.2f of its range past it; a frame of drive %.2f ms here, half of them under" % [w["over"], w["ms"]])
 		h.free()
+	# ---- the player characters
+	var roster: GDScript = load("res://tools/hero_cloth/roster.gd")
+	var without: Array[String] = []
+	var ids: PackedStringArray = roster.call("ids")
+	for id in ids:
+		if not FileAccess.file_exists(Fit.file_of(Fit.name_of(roster.call("record", id)))):
+			without.append(id)
+	ok("every recruitable character has folds of their own", ids.size() > 0 and without.is_empty(), "%d of them; without: %s" % [ids.size(), without])
+	ok("a build with a slider moved has none", not FileAccess.file_exists(Fit.file_of(Fit.name_of(_moved(roster.call("record", ids[0]))))))
 	# ---- what must be left alone
 	var none: RefCounted = Fit.of({"body": "mpfb_male", "morph": {"weight": 0.37}}, hero)
 	none.cloth("tunica")                   # its workers have done before the end of the test
@@ -136,6 +145,12 @@ func _initialize() -> void:
 		ok("nor one made before they were simulated anew", _spoilt(p, "anew", func(h: Dictionary) -> void: h["cloth"]["focale"]["from"][1] = int(h["cloth"]["focale"]["from"][1]) + 1, same, hero) == null)
 	print("hero_folds_test: %s" % ("PASS" if bad == 0 else "%d FAILED" % bad))
 	quit(bad)
+
+
+static func _moved(rec: Dictionary) -> Dictionary:
+	var r := rec.duplicate(true)
+	r["morph"]["weight"] = float(r["morph"].get("weight", 0.0)) + 0.31
+	return r
 
 
 # a file as it is but for its head, tried on a build

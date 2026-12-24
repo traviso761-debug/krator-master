@@ -7,8 +7,9 @@ extends Node3D
 #        him. "turn" is radians a second, + to his left. "reel": n takes n frames 1/30 s apart, out_0000.png and on
 # Switches: --no-grade, --no-sway, --engine-light (the shaders' other half: the engine's ambient and fog), --debug=1|2|3,
 # --set=name:value,... (any setting of his shaders, for trials),
-# --body=man|woman|giant and --build=height:-1,weight:1,... (the character creator's sliders, -1 to 1): him on another build,
-# --beside="woman|height:-1;giant|" more of him in a row to his left, --apart=1.0 metres from one to the next,
+# --body=man|woman|giant and --build=height:-1,weight:1,... (the character creator's sliders, -1 to 1): him on another build, or
+# --body=pc_styv on a recruitable character's (krator/player_avatar.gd),
+# --beside="woman|height:-1;giant|;pc_kira" more of him in a row to his left, --apart=1.0 metres from one to the next,
 # --hour=17.25, --cover=0.5, --clouds=layers, --sun-size=0.45 (degrees across: how soft shadows are), --no-shadow,
 # --slope=0.3 (the floor climbs so much a metre along +z), --shadow-near=5 (metres the sharpest shadow map covers; 0: the look tier's own), --shadow-q=4, --aa=smaa|fxaa|none
 
@@ -101,8 +102,10 @@ func _ready() -> void:
 		_shoot.call_deferred()
 
 
-# "woman" and "height:-1,weight:1" as the record of a character
+# "woman" and "height:-1,weight:1" as the record of a character, or "pc_styv" for his
 static func body_of(who: String, build: String) -> Dictionary:
+	if who.begins_with("pc_"):
+		return (load("res://tools/hero_cloth/roster.gd") as GDScript).call("record", who)
 	var m := {}
 	for x: String in build.split(",", false):
 		m[x.get_slice(":", 0)] = float(x.get_slice(":", 1))
