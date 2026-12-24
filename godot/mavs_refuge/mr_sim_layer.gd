@@ -30,6 +30,7 @@ const BEAST_LOW_G_FEED: float = 0.667
 const SLICE_MIN: float = 0.50
 const WALK_M_SIM_MIN: float = 3.30
 const PORTER_M_SIM_MIN: float = 2.70
+const STRAIGHT_WAY_M: float = 25.0   # as far as people walk to a new place: they go in a straight line, and one much longer leaves the ground
 const CONVOY_M_SIM_MIN: float = 2.60
 const CONVOY_HEADWAY_M: float = 6.8 # >= 4.8 m sequential headway (`pitfalls.md §19`)
 const EMBODY_RADIUS: float = 58.0
@@ -1968,6 +1969,7 @@ func _update_citizen_poses_for_hour(hr: float, dt_m: float = 0.0) -> void:
 			c["outdoor"] = false
 		else:
 			var want_soc: bool = (hr >= 18.0 and hr < 22.0 and sh == 0) or (hr >= 12.15 and hr < 13.15)
+			var act_was: String = str(c["act"])
 			c["act"] = "SOCIALIZE" if want_soc else "WORK"
 			var ci_num: int = int(c["idx"])
 			var work_sub_b: bool = fposmod(clock_min * 0.19 + float(ci_num) * 0.27, 1.0) > 0.56
@@ -1979,7 +1981,9 @@ func _update_citizen_poses_for_hour(hr: float, dt_m: float = 0.0) -> void:
 					seats_reg.call("release", cid_s)
 				_seat_claims.erase(cid_s)
 
-			if not bool(c["outdoor"]) or absf((c["pos"] as Vector3).y - tgt.y) > 4.5 or dt_m <= 0.0:
+			# (put there: from indoors, to another level, and, setting out for a place too far off for the straight way; everybody else walks)
+			var too_far: bool = str(c["act"]) != act_was and (c["pos"] as Vector3).distance_to(tgt) > STRAIGHT_WAY_M
+			if not bool(c["outdoor"]) or too_far or absf((c["pos"] as Vector3).y - tgt.y) > 4.5 or dt_m <= 0.0:
 				c["pos"] = tgt
 				c["moving"] = false
 			else:
@@ -2019,6 +2023,7 @@ func _update_nomad_poses_for_hour(hr: float, dt_m: float = 0.0) -> void:
 			nm["moving"] = false
 			nm["act"] = "TRANSIT"
 			continue
+		var act_was: String = str(nm["act"])
 		var ov_pos: Variant = nm.get("override_pos", null)
 		if ov_pos is Vector3:
 			var tgt_ov: Vector3 = ov_pos
@@ -2026,7 +2031,8 @@ func _update_nomad_poses_for_hour(hr: float, dt_m: float = 0.0) -> void:
 			nm["act"] = ov_act
 			nm["outdoor"] = true
 			var cp_ov: Vector3 = nm["pos"]
-			if absf(cp_ov.y - tgt_ov.y) > 4.5 or dt_m <= 0.0:
+			var ov_too_far: bool = ov_act != act_was and cp_ov.distance_to(tgt_ov) > STRAIGHT_WAY_M
+			if ov_too_far or absf(cp_ov.y - tgt_ov.y) > 4.5 or dt_m <= 0.0:
 				nm["pos"] = tgt_ov
 				nm["moving"] = false
 			elif cp_ov.distance_to(tgt_ov) > 0.18:
@@ -2051,7 +2057,8 @@ func _update_nomad_poses_for_hour(hr: float, dt_m: float = 0.0) -> void:
 			var sub_nm: bool = fposmod(clock_min * 0.17 + float(int(nm["nomad_idx"])) * 0.31, 1.0) > 0.62
 			var w_nm: Vector3 = (nm.get("work_pos_b", nm["work_pos"]) if sub_nm else nm["work_pos"]) as Vector3
 			var tgt: Vector3 = (nm["social_pos"] if want_soc_nomad else w_nm) as Vector3
-			if not bool(nm["outdoor"]) or absf((nm["pos"] as Vector3).y - tgt.y) > 4.5 or dt_m <= 0.0:
+			var too_far: bool = str(nm["act"]) != act_was and (nm["pos"] as Vector3).distance_to(tgt) > STRAIGHT_WAY_M          # (as the citizens; the trader's post is at the market)
+			if not bool(nm["outdoor"]) or too_far or absf((nm["pos"] as Vector3).y - tgt.y) > 4.5 or dt_m <= 0.0:
 				nm["pos"] = tgt
 				nm["moving"] = false
 			else:

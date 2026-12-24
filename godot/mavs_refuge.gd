@@ -359,7 +359,9 @@ func _current_sun_alt_rad() -> float:
 	return 0.45
 
 
-func _sync_sky_and_eclipse() -> void:
+## `gone_min`: the minutes the sky has gone on by itself since the town was last stepped; step_frame takes the town through them. If the
+## sky is anywhere else, somebody has set the hour (the slider, a shot, a test): the town's clock is put there at once, and its people
+func _sync_sky_and_eclipse(gone_min: float = 0.0) -> void:
 	if sky == null:
 		return
 	sky._update()
@@ -433,8 +435,10 @@ func _sync_sky_and_eclipse() -> void:
 	if mat_lib != null:
 		mat_lib.update_time_of_day(sa, _eclipse_factor, lighting_mode == "off", sdir_w)
 	if sim_layer != null and sky != null:
-		sim_layer.clock_min = sky.day * 1440.0 + sky.hour * 60.0
-		sim_layer._update_citizen_poses_for_hour(fposmod(sky.hour, 24.0), 0.0)
+		var sky_min: float = sky.day * 1440.0 + sky.hour * 60.0
+		if absf(sky_min - gone_min - sim_layer.clock_min) > 1e-4:
+			sim_layer.clock_min = sky_min
+			sim_layer._update_citizen_poses_for_hour(fposmod(sky.hour, 24.0), 0.0)
 		sim_layer.sync_room_occupancy_lights(lighting_mode == "off", true, 1.0)
 	if micro_fauna != null:
 		var r_k: float = 0.85 if weather_mode == "rain" else (1.0 if weather_mode == "storm" else 0.0)
@@ -1313,7 +1317,7 @@ func _process(dt: float) -> void:
 		if absf(sky.hour - _last_sky_update_h) > 0.0005 or absf(sky.day - _last_sky_update_d) > 0.0001:
 			_last_sky_update_h = sky.hour
 			_last_sky_update_d = sky.day
-			_sync_sky_and_eclipse()
+			_sync_sky_and_eclipse(dh * 60.0)
 
 	var active_cam: Camera3D = (party_mode.party_cam if (game_mode != null and game_mode.is_game() and party_mode != null) else cam)
 	var viewer_pos: Vector3 = active_cam.global_position if active_cam != null else Vector3.ZERO
