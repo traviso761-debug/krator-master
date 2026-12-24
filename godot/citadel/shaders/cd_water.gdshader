@@ -14,6 +14,7 @@ uniform float scale = 1.6;
 uniform float foam = 0.0;
 uniform float rough = 0.03;
 uniform float caustic = 0.6;
+uniform float depth = 0.0;              // how far down the bed is seen to lie; then `bed` is one picture of bed_size from UV 0, and what is past its edge is the pool's side
 uniform float scales = 0.0;             // a chute carved in scales, a hand wide: how white the water breaks on their lips (it runs along +V)
 global uniform vec3 cd_sun;             // the sun's light as it lies on the grounds (0 at night)
 varying vec3 wp;
@@ -45,8 +46,17 @@ void fragment() {
 	float far = clamp(length(CAMERA_POSITION_WORLD - wp) / 70.0, 0.0, 1.0);
 	NORMAL_MAP = vec3(clamp(0.5 - g * rip * (1.0 - 0.7 * far), 0.0, 1.0), 1.0);
 	NORMAL_MAP_DEPTH = 1.0;
-	vec2 b = (p + g * rip * 0.9) / bed_size;
-	vec3 under = texture(bed, b).rgb * bed_tint;
+	vec2 b = p + g * rip * 0.9;
+	if (depth > 0.0) {
+		vec3 r = refract(normalize(wp - CAMERA_POSITION_WORLD), vec3(0.0, 1.0, 0.0), 0.75);
+		b += r.xz / max(-r.y, 0.2) * depth + g * rip * depth;
+	}
+	b /= bed_size;
+	vec3 under = (depth > 0.0 ? texture(bed, clamp(b, 0.0, 1.0)).rgb : texture(bed, b).rgb) * bed_tint;
+	if (depth > 0.0) {
+		vec2 o = max(abs(b - 0.5) - 0.5, 0.0) * bed_size;
+		under = mix(under, vec3(0.006, 0.040, 0.075), smoothstep(0.0, 0.03, max(o.x, o.y)));
+	}
 	float c1 = gn(p * 3.1 + g * 0.25 + vec2(TIME * 0.31, -TIME * 0.23) - dir * run * TIME * 1.2);
 	float c2 = gn(p * 3.7 - g * 0.22 - vec2(TIME * 0.27, TIME * 0.19) - dir * run * TIME * 1.2);
 	float ca = pow(1.0 - min(1.0, abs(c1 + c2) * 1.9), 5.0);

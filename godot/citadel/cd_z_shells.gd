@@ -4,7 +4,7 @@ extends RefCounted
 ## (cd_shell.gd `behind`, data/panes.json).
 const Cd := preload("res://citadel/cd_kit.gd")
 const Plan := preload("res://citadel/cd_plan.gd")
-const PARTS := ["palace", "dome", "court", "temple", "gov"]
+const PARTS := ["palace", "dome", "court", "temple", "gov", "bath"]
 
 
 static func v2(x: float, y: float) -> Vector2:

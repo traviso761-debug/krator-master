@@ -12,6 +12,7 @@ extends "res://xanadu/xa_scene_base.gd"
 const Plan := preload("res://citadel/cd_plan.gd")
 const Mats := preload("res://citadel/cd_mats.gd")
 const Zone := preload("res://citadel/cd_zone.gd")
+const Kit := preload("res://citadel/cd_kit.gd")
 const Dress := preload("res://citadel/cd_dress.gd")
 const Light := preload("res://sanctum/sn_light.gd")
 const SnWalker := preload("res://sanctum/sn_walker.gd")
@@ -165,7 +166,10 @@ func _build_zones() -> void:
 		var how := ""
 		if _opt["gi"]:
 			Light.choose(z)
+			z.call("plain", true)
 			how = Light.bake(z, _opt["rebake"])
+			z.call("plain", false)
+			z.set_meta("gis", z.find_children("*", "VoxelGI", false, false))
 		zones[id] = z
 		for p: ReflectionProbe in (z.get("probes") as Array):
 			p.visible = false
@@ -200,7 +204,7 @@ func _place_figures(z: Node3D) -> void:
 func _place_props(z: Node3D) -> void:
 	var by := {}
 	for q: Dictionary in (z.get("props") as Array):
-		(by.get_or_add([q["key"], str(q["pal"])], []) as Array).append(q)
+		(by.get_or_add([q["key"], str(q["pal"]), Kit.side_of(z.get("cut"), q["p"])], []) as Array).append(q)
 	for kt: Array in by:
 		var key: String = kt[0]
 		var qs: Array = by[kt]
@@ -384,9 +388,27 @@ func _show_neighbours(eye: Vector3) -> void:
 			z.call("sun_at", daylight["to"], (daylight["sun"] as Vector3).length() / 1.7, sky.sun.light_color)
 		elif not on:
 			z.visible = false
+	_nearest_light(eye)
 	for id: String in zones:      # ... and what stands for a zone while it is put away
 		for q: String in (zones[id].get("stands") as Dictionary):
 			((zones[id].get("stands") as Dictionary)[q] as Node3D).visible = not (zones.has(q) and (zones[q] as Node3D).visible)
+
+
+## the engine takes eight boxes of bounced light into a picture and drops the rest as it likes: here the rooms one stands in come first, then what is nearest
+const BOXES := 8
+func _nearest_light(eye: Vector3) -> void:
+	var l: Array = []
+	for id: String in zones:
+		var z: Node3D = zones[id]
+		if z.visible:
+			for v: VoxelGI in z.get_meta("gis", []):
+				var d := ((v.global_transform.affine_inverse() * eye).abs() - v.size * 0.5).max(Vector3.ZERO).length()
+				l.append([d - (1e4 if id == active else 0.0), v])
+	if l.size() > BOXES:
+		l.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
+	for i in l.size():
+		if (l[i][1] as VoxelGI).visible != (i < BOXES):
+			(l[i][1] as VoxelGI).visible = i < BOXES
 
 
 const SORT_AFTER := 3

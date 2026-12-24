@@ -537,7 +537,7 @@ func strap(key: String, pts: PackedVector3Array, nrm: PackedVector3Array, w: flo
 		L[2].append(pts[j] + s * w * 0.42 + n * d)
 		L[3].append(pts[j] + s * w * 0.5 - n * sink)
 	for q in 3:
-		rule(key, L[q], L[q + 1], 1.0, false, crease)
+		rule(key, L[q], L[q + 1], -1.0, false, crease)
 
 
 ## the sides and the head of a way through a wall, from z0 to z1 (z1 > z0) of the frame: `l` is its outline, from its left foot over to its right one
@@ -1321,3 +1321,178 @@ func voussoirs(keys: Array, line: PackedVector2Array, wide: float, y0: float, z:
 		mould(gold, grow(from, 0.05, false), prof_rope(0.09, 0.05), false)
 		mould(gold, far_, prof_rope(0.09, 0.05), false)
 		pop()
+
+
+# ------------------------------------------------------------------ one light box a mesh
+## A MESH TAKES ITS BOUNCED LIGHT FROM TWO BOXES AND NO MORE (the engine, 4.7.2), and all that a zone has of one stuff is one mesh. So where a zone has three
+## boxes a third of its walls had none, with an edge ruled across the floor. Such a zone is therefore cut where its boxes meet, and each piece is a mesh of its
+## own (it is also culled on its own). The cut is the zone's `cut`, from `parting`: [axis, where, what lies below, what lies above], or a box's number.
+func build(parent: Node3D, mats: Object, body: CollisionObject3D, layers := 1) -> Dictionary:
+	var tree: Variant = parent.get("cut")
+	if not tree is Array:
+		return super(parent, mats, body, layers)
+	var was := [bufs, puts, cols]
+	var by := {}
+	for key: String in bufs:
+		_part(tree, bufs[key], key, by)
+	for nm: String in puts:
+		for x: Transform3D in puts[nm]:
+			var room: Array = by.get_or_add(side_of(tree, x.origin), [{}, {}])
+			((room[1] as Dictionary).get_or_add(nm, []) as Array).append(x)
+	var st := {}
+	var where := {}
+	var ids: Array = by.keys()
+	ids.sort()
+	for j: int in ids:
+		bufs = by[j][0]
+		puts = by[j][1]
+		var from := parent.get_child_count()
+		var s: Dictionary = super(parent, mats, body, layers)
+		cols = []
+		for q: String in s:
+			st[q] = int(st.get(q, 0)) + int(s[q])
+		var w: Dictionary = parent.get_meta("where")
+		for nm: String in w:
+			where[nm] = (where.get(nm, PackedVector3Array()) as PackedVector3Array) + (w[nm] as PackedVector3Array)
+		for i in range(from, parent.get_child_count()):
+			var c := parent.get_child(i)
+			c.name = str(c.name).trim_prefix("@").get_slice("@", 0) + "_r%d" % j
+	parent.set_meta("where", where)
+	bufs = was[0]
+	puts = was[1]
+	cols = was[2]
+	return st
+
+
+## how to cut a place so that each piece has one of the boxes to itself: always along the plane where they overlap least
+static func parting(boxes: Array, ids := []) -> Variant:
+	if ids.is_empty():
+		ids = range(boxes.size())
+	if ids.size() == 1:
+		return ids[0]
+	var best := []
+	var least := INF
+	for ax in 3:
+		var o := ids.duplicate()
+		o.sort_custom(func(a: int, b: int) -> bool: return (boxes[a] as AABB).get_center()[ax] < (boxes[b] as AABB).get_center()[ax])
+		for j in range(1, o.size()):
+			var lo := -INF
+			var hi := INF
+			for i in o.size():
+				if i < j:
+					lo = maxf(lo, (boxes[o[i]] as AABB).end[ax])
+				else:
+					hi = minf(hi, (boxes[o[i]] as AABB).position[ax])
+			if lo - hi < least:
+				least = lo - hi
+				best = [ax, (lo + hi) * 0.5, o.slice(0, j), o.slice(j)]
+	return [best[0], best[1], parting(boxes, best[2]), parting(boxes, best[3])]
+
+
+static func side_of(tree: Variant, p: Vector3) -> int:
+	while tree is Array:
+		tree = tree[2] if p[int(tree[0])] < float(tree[1]) else tree[3]
+	return int(tree) if tree != null else 0
+
+
+static func _part(tree: Variant, b: Buf, key: String, by: Dictionary) -> void:
+	if b.i.is_empty():
+		return
+	if not tree is Array:
+		var room: Array = by.get_or_add(int(tree), [{}, {}])
+		(room[0] as Dictionary)[key] = b
+		return
+	var two := cut_at(b, tree[0], tree[1])
+	_part(tree[2], two[0], key, by)
+	_part(tree[3], two[1], key, by)
+
+
+## the triangles of b below and above a level on one axis; those that cross it are cut in two there
+static func cut_at(b: Buf, ax: int, at: float) -> Array:
+	const E := 0.002
+	var lo := INF
+	var hi := -INF
+	for p in b.v:
+		lo = minf(lo, p[ax])
+		hi = maxf(hi, p[ax])
+	if hi <= at + E:
+		return [b, Buf.new()]
+	if lo >= at - E:
+		return [Buf.new(), b]
+	var two := [Buf.new(), Buf.new()]
+	var v := b.v
+	var ix := b.i
+	for s in 2:
+		var to: Buf = two[s]
+		var m := PackedInt32Array()
+		m.resize(v.size())
+		m.fill(-1)
+		var sg := 1.0 if s == 0 else -1.0
+		for q in range(0, ix.size(), 3):
+			var a0 := ix[q]
+			var a1 := ix[q + 1]
+			var a2 := ix[q + 2]
+			var d0 := (v[a0][ax] - at) * sg
+			var d1 := (v[a1][ax] - at) * sg
+			var d2 := (v[a2][ax] - at) * sg
+			var least := minf(d0, minf(d1, d2))
+			if maxf(d0, maxf(d1, d2)) <= E:
+				if s == 1 and least >= -E:      # (one that lies in the plane itself went below)
+					continue
+				if m[a0] < 0:
+					m[a0] = _same(to, b, a0)
+				if m[a1] < 0:
+					m[a1] = _same(to, b, a1)
+				if m[a2] < 0:
+					m[a2] = _same(to, b, a2)
+				to.i.append(m[a0])
+				to.i.append(m[a1])
+				to.i.append(m[a2])
+				continue
+			if least >= -E:
+				continue
+			var idx := [a0, a1, a2]
+			var ds := [d0, d1, d2]
+			var poly := PackedInt32Array()
+			for e in 3:
+				var a: int = idx[e]
+				var c: int = idx[(e + 1) % 3]
+				var da: float = ds[e]
+				var dc: float = ds[(e + 1) % 3]
+				if da <= 0.0:
+					if m[a] < 0:
+						m[a] = _same(to, b, a)
+					poly.append(m[a])
+				if (da < 0.0 and dc > 0.0) or (da > 0.0 and dc < 0.0):
+					poly.append(_between(to, b, a, c, ax, at))
+			for j in range(1, poly.size() - 1):
+				to.i.append(poly[0])
+				to.i.append(poly[j])
+				to.i.append(poly[j + 1])
+	return two
+
+
+static func _same(to: Buf, b: Buf, a: int) -> int:
+	to.v.append(b.v[a])
+	to.n.append(b.n[a])
+	to.u.append(b.u[a])
+	for j in 4:
+		to.t.append(b.t[a * 4 + j])
+	return to.v.size() - 1
+
+
+static func _between(to: Buf, b: Buf, a: int, c: int, ax: int, at: float) -> int:
+	if b.v[c] < b.v[a]:      # (the same way round for both triangles on an edge, so that they meet to the last bit)
+		var h := a
+		a = c
+		c = h
+	var f := clampf((at - b.v[a][ax]) / (b.v[c][ax] - b.v[a][ax]), 0.0, 1.0)
+	var p := b.v[a].lerp(b.v[c], f)
+	p[ax] = at
+	to.v.append(p)
+	to.n.append(b.n[a].lerp(b.n[c], f).normalized())
+	to.u.append(b.u[a].lerp(b.u[c], f))
+	for j in 3:
+		to.t.append(lerpf(b.t[a * 4 + j], b.t[c * 4 + j], f))
+	to.t.append(b.t[a * 4 + 3])
+	return to.v.size() - 1

@@ -304,6 +304,7 @@ static func rooms() -> Array:
 		_r("yard.families", "the married servants' houses", rect(144, 200, 162, 234), 0.4, 6.0, {"who": "s", "bed": 24}),
 		_r("yard.gate", "the Gate of Loads", rect(170, 237, 178, 246), 0.6, 6.0, {"who": "s"}),
 		_r("yard.yard", "the yard", rect(163.4, 146, 186.6, 236), 0.4, 20.0, {"who": "s", "open": true}),
+		_r("yard.fuel", "the fuel court", rect(178, 129.6, 202, 145.2), 0.4, 20.0, {"who": "s", "open": true}),
 		# the grounds
 		_r("night.garden", "the Night Garden", PackedVector2Array([Vector2(-155, 6), Vector2(-69.4, 6), Vector2(-69.4, 104.6), Vector2(-155, 104.6)]), -1.2, 30.0, {"who": "g", "open": true, "ground": true}),
 		_r("night.kiosk", "the Mingled Measure", ngon(8, 3.4, dm(0, -73)), -0.2, 5.0, {"who": "g", "open": true, "in": "night.garden"}),
@@ -517,7 +518,8 @@ const LINKS := [
 	["bath.warm", "bath.cold", 164.7, 112.2, 1.6, 2.6, "door", "g", {}],
 	["bath.hot", "bath.pool", 179, 111.4, 2.4, 2.8, "door", "h", {"litter": true}],
 	["bath.cold", "bath.pool", 170.7, 105, 1.4, 2.4, "door", "h", {}],
-	["bath.fire", "yard.yard", 187, 137, 1.6, 2.6, "stair", "s", {"deep": 20.0, "run": 6.0}],
+	["bath.fire", "yard.fuel", 191, 128.8, 1.8, 2.6, "stair", "s", {"deep": 1.6, "run": 6.0}],
+	["yard.fuel", "yard.yard", 182.4, 145.6, 3.0, 3.4, "gate", "s", {}],
 	["street.smoke", "yard.yard", 162.7, 146.6, 3.0, 4.0, "gate", "s", {}],
 	["street.smoke", "chasm.hill", 98.5, 146, 3.0, 3.0, "arch", "s", {}],
 	["yard.yard", "yard.granary", 187.3, 164, 2.4, 3.4, "door", "s", {}],

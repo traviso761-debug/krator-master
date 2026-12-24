@@ -19,6 +19,7 @@ var things: Array = []              # what one can use, read, open and take (cd_
 var wants: Array = []               # stuffs used by what is not in the kit (a mover's, a doorway's): to be read with the rest
 var more: Array = []                # [{kit, y, bit}]: kits drawn a second time, upside down under still water (`mirrored`)
 var _hour := [1.0, 0.0]
+var cut: Variant = null             # how its meshes are cut so that each room has its own light box (cd_kit.gd `parting`), if it has several
 var plants: RefCounted = null       # what grows here (cd_plants.gd), drawn when the zone is done
 
 
@@ -54,6 +55,11 @@ func grow() -> RefCounted:
 
 
 func finish(static_root: Node3D) -> void:
+	if not (gi_more as Array).is_empty() and KFxSwitch.on("cd_cut"):      # each room of it in its own light box (cd_kit.gd `build`)
+		var b: Array = []
+		for g: Dictionary in [gi_spec] + (gi_more as Array):
+			b.append(AABB((g["c"] as Vector3) - (g["s"] as Vector3) * 0.5, g["s"]))
+		cut = CdKit.parting(b)
 	super(static_root)
 	if plants != null:
 		var got: Dictionary = plants.build(self, layers(), body, float(get_meta("plants_far", 1.0)))
@@ -80,6 +86,7 @@ func finish(static_root: Node3D) -> void:
 	for m: Dictionary in more:
 		var n := Node3D.new()
 		n.name = "Room"
+		n.set_meta("room", true)
 		add_child(n)
 		var st: Dictionary = (m["kit"] as CdKit).build(n, mats, body, layers())
 		for q: String in st:
@@ -96,6 +103,16 @@ func mirrored(y: float, bit: int) -> CdKit:
 	var q := CdKit.new()
 	more.append({"kit": q, "y": y, "bit": bit})
 	return q
+
+
+## for the bake: what stands over still water hangs under nodes of its own, where the Sanctum's bake (sn_light.gd) does not think to look; in its own shaders it
+## would be taken for bright white
+func plain(on: bool) -> void:
+	for n: Node in get_children():
+		if n.has_meta("room"):
+			for c: Node in n.get_children():
+				if c is MeshInstance3D and c.has_meta("key"):
+					(c as MeshInstance3D).material_override = mats.call("gi", str(c.get_meta("key"))) if on else null
 
 
 ## the meshes under n once more, turned over about the level y of n's own axes
@@ -198,6 +215,65 @@ func beam(nm: String, fr: Transform3D, w: float, h: float, long: float, e: float
 	still.append([mi, o.get("col", Color(1.0, 0.95, 0.84)), e])
 
 
+# ------------------------------------------------------------------ the sun through a dome of glass stars
+var beams: Array = []      # what follows the sun there
+
+## From every star the sun stands on a beam goes down through the steam to the floor or a wall, and lies there as a star, and goes round as the day does.
+## list: [[place, its glass's way into the room, its radius, its Color]...]; room: {mid: Vector2, floor: y, n: how many walls, ap: how far they are from the middle,
+## turn: the way the first one lies, top: the highest star}; o: air, spot, breath: how bright the beams are, the stars they make, the short glow below each glass
+func stars(nm: String, list: Array, room: Dictionary, o := {}) -> void:
+	var vs := PackedVector3Array()
+	var ns := PackedVector3Array()
+	var uv := PackedVector2Array()
+	var u2 := PackedVector2Array()
+	var cs := PackedColorArray()
+	var ix := PackedInt32Array()
+	for j in list.size():
+		var q: Array = list[j]
+		var n := vs.size()
+		for c: Vector2 in [Vector2(-1, 0), Vector2(1, 0), Vector2(1, 1), Vector2(-1, 1)]:
+			vs.append(q[0])
+			ns.append(q[1])
+			uv.append(c)
+			u2.append(Vector2(q[2], j * 0.618))
+			cs.append(q[3])
+		ix.append_array([n, n + 1, n + 2, n, n + 2, n + 3])
+	var a := []
+	a.resize(Mesh.ARRAY_MAX)
+	a[Mesh.ARRAY_VERTEX] = vs
+	a[Mesh.ARRAY_NORMAL] = ns
+	a[Mesh.ARRAY_TEX_UV] = uv
+	a[Mesh.ARRAY_TEX_UV2] = u2
+	a[Mesh.ARRAY_COLOR] = cs
+	a[Mesh.ARRAY_INDEX] = ix
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+	var mid: Vector2 = room["mid"]
+	var ap: float = room["ap"]
+	mesh.custom_aabb = AABB(Vector3(mid.x - ap * 1.1, room["floor"], mid.y - ap * 1.1), Vector3(ap * 2.2, float(room["top"]) - float(room["floor"]) + 1.0, ap * 2.2))
+	for q: Array in [["Beams", "cd_starbeam", o.get("air", 0.10), 0.0], ["Lands", "cd_starspot", o.get("spot", 0.5), 0.0], ["Breath", "cd_starbeam", o.get("breath", 0.05), 1.0]]:
+		var m := ShaderMaterial.new()
+		m.shader = load("res://citadel/shaders/%s.gdshader" % q[1])
+		m.set_shader_parameter("energy", q[2])
+		m.set_shader_parameter("floor_y", room["floor"])
+		m.set_shader_parameter("mid", mid)
+		m.set_shader_parameter("ap", ap)
+		m.set_shader_parameter("sides", int(room.get("n", 8)))
+		m.set_shader_parameter("turn", float(room.get("turn", 0.0)))
+		if float(q[3]) > 0.0:
+			m.set_shader_parameter("own", 1.0)
+		m.render_priority = 2
+		var mi := MeshInstance3D.new()
+		mi.name = nm + str(q[0])
+		mi.mesh = mesh
+		mi.material_override = m
+		mi.layers = layers()
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+		add_child(mi)
+		beams.append(m)
+
+
 # ------------------------------------------------------------------ the sun through stained glass
 ## fr: the window's frame in the zone: x along the wall as one faces it from inside, y up, z into the room, the origin at the middle of the glass.
 ## w, h: the picture's size; art: its name in data/art; e: the light on the floor; lo, hi: the room (for its air and the patch), o: k (how thick the
@@ -238,6 +314,11 @@ func glass_sun(nm: String, fr: Transform3D, w: float, h: float, art: String, e: 
 ## to: the way to the sun (in the citadel's axes); bright: how strong it is now; col: its colour. The picture is drawn again when the sun has gone
 ## half a degree on
 func sun_at(to: Vector3, bright: float, col: Color) -> void:
+	if not beams.is_empty():
+		var way := (transform.basis.inverse() * to).normalized()
+		for m: ShaderMaterial in beams:
+			m.set_shader_parameter("to", way)
+			m.set_shader_parameter("col", Vector3(col.r, col.g, col.b) * bright)
 	for g: Dictionary in glass:
 		var fr: Transform3D = g["fr"]
 		var s := (transform.basis.inverse() * to).normalized()

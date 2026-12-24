@@ -218,6 +218,14 @@ const CD := {
 	"wa.black": {"cs": "cd_water", "lib": "stone.marble.black", "bed_size": Vector2(2.4, 2.4), "bed_tint": Vector3(0.4, 0.4, 0.4), "body": Vector3(0.002, 0.004, 0.005), "see": 0.25, "rip": 0.006, "scale": 0.7, "cast": false, "gi": Color(0.01, 0.01, 0.01)},
 	"wa.run": {"cs": "cd_water", "lib": "patterns/xanadu/haft-rangi", "bed_size": Vector2(1.0, 1.0), "bed_tint": Vector3(0.55, 1.05, 1.05), "body": Vector3(0.004, 0.090, 0.095), "see": 0.72, "flow": Vector2(0.0, -0.6), "rip": 0.035, "scale": 2.6, "cast": false, "gi": Color(0.02, 0.05, 0.05)},
 	"wa.still": {"cs": "cd_still", "cast": false, "gi": Color(0.004, 0.006, 0.006)},
+	"wa.cold": {"cs": "cd_still", "fall": Vector3(-5.6, -15.0, 0.30), "seen": 0.34, "deep": Vector3(0.0015, 0.0085, 0.0165), "cast": false, "gi": Color(0.01, 0.03, 0.05)},      # (the bath's cold pool, under its wave)
+	"wa.bed": {"cs": "cd_water", "art": "pi_bathbed", "lib": "stone.marble.calacatta", "bed_size": Vector2(9.6, 7.46), "depth": 1.05, "body": Vector3(0.002, 0.030, 0.034), "see": 0.94, "rip": 0.030, "scale": 0.9, "caustic": 0.75, "cast": false, "gi": Color(0.10, 0.22, 0.24)},      # (the Sultan's pool: its bed is a picture of itself)
+	"tow.0": {"cs": "cd_towel", "pat": 0, "gi": Color(0.62, 0.36, 0.34)}, "tow.1": {"cs": "cd_towel", "pat": 1, "gi": Color(0.62, 0.36, 0.34)}, "tow.2": {"cs": "cd_towel", "pat": 2, "gi": Color(0.62, 0.36, 0.34)}, "tow.3": {"cs": "cd_towel", "pat": 3, "gi": Color(0.70, 0.60, 0.56)}, "tow.4": {"cs": "cd_towel", "pat": 4, "gi": Color(0.50, 0.08, 0.08)},
+	"pearl": {"cs": "cd_pearl", "gi": Color(0.80, 0.72, 0.66)},
+	"paper": {"cs": "cd_paper", "share": 0.9, "lamp": Vector3(0.30, 0.20, 0.10), "gi": Color(0.6, 0.58, 0.5)},      # (mulberry paper with the shadows of leaves)
+	"agat": {"cs": "cd_agate", "gi": Color(0.42, 0.20, 0.09)}, "agat.2": {"cs": "cd_agate", "seed": 3.0, "leaf": Vector2(1.5, 3.4), "bands": 9.0, "gi": Color(0.42, 0.20, 0.09)},      # (sawn agate with a lamp behind it)
+	"lens.wh": {"cs": "cd_lens", "tint": Vector3(1.0, 0.96, 0.88), "cast": false, "gi": Color(0, 0, 0)}, "lens.go": {"cs": "cd_lens", "tint": Vector3(1.0, 0.74, 0.32), "cast": false, "gi": Color(0, 0, 0)}, "lens.ro": {"cs": "cd_lens", "tint": Vector3(1.0, 0.56, 0.50), "cast": false, "gi": Color(0, 0, 0)},
+	"lens.aq": {"cs": "cd_lens", "tint": Vector3(0.50, 0.95, 0.88), "cast": false, "gi": Color(0, 0, 0)}, "lens.sk": {"cs": "cd_lens", "tint": Vector3(0.46, 0.72, 1.0), "cast": false, "gi": Color(0, 0, 0)}, "lens.am": {"cs": "cd_lens", "tint": Vector3(1.0, 0.50, 0.12), "energy": 6.5, "cast": false, "gi": Color(0, 0, 0)},
 	"wa.foam": {"cs": "cd_water", "lib": "stone.marble.calacatta", "bed_size": Vector2(1.6, 1.6), "body": Vector3(0.05, 0.08, 0.08), "see": 0.2, "rip": 0.10, "scale": 3.4, "foam": 0.95, "cast": false, "gi": Color(0.3, 0.33, 0.33)},
 	"wa.maze": {"cs": "cd_water", "lib": "patterns/xanadu/zellige-star", "bed_size": Vector2(0.8, 0.8), "bed_tint": Vector3(0.40, 1.15, 1.20), "body": Vector3(0.004, 0.17, 0.18), "see": 0.62, "flow": Vector2(0.0, 0.36), "rip": 0.022, "scale": 2.2, "cast": false, "gi": Color(0.02, 0.09, 0.09)},      # (the court's: over turquoise tile)
 	"wa.swirl": {"cs": "cd_water", "lib": "patterns/xanadu/zellige-star", "bed_size": Vector2(0.8, 0.8), "bed_tint": Vector3(0.40, 1.0, 1.05), "body": Vector3(0.01, 0.12, 0.13), "see": 0.55, "flow": Vector2(0.0, 2.4), "rip": 0.06, "scale": 1.6, "foam": 0.42, "cast": false, "gi": Color(0.05, 0.10, 0.10)},
@@ -227,7 +235,7 @@ const CD := {
 	"wa.chute": {"cs": "cd_water", "lib": "stone.marble.calacatta", "bed_size": Vector2(1.6, 1.6), "bed_tint": Vector3(0.42, 0.78, 0.80), "body": Vector3(0.02, 0.09, 0.10), "see": 0.80, "flow": Vector2(0.0, 1.6), "rip": 0.045, "scale": 1.5, "foam": 0.06, "scales": 1.0, "caustic": 0.2, "cast": false, "gi": Color(0.42, 0.47, 0.47)},      # (a chute carved in scales, that the water breaks on)
 	"wa.milk": {"cs": "cd_water", "lib": "stone.marble.calacatta", "bed_size": Vector2(1.6, 1.6), "bed_tint": Vector3(0.6, 0.9, 0.9), "body": Vector3(0.24, 0.42, 0.44), "see": 0.10, "rip": 0.022, "scale": 0.9, "foam": 0.05, "rough": 0.10, "caustic": 0.0, "cast": false, "gi": Color(0.4, 0.5, 0.5)},      # (the Bowl's eye: hot, and white with what it has dissolved)
 	"wa.fall": {"cs": "cd_water", "lib": "stone.marble.calacatta", "bed_size": Vector2(1.6, 1.6), "bed_tint": Vector3(0.55, 0.62, 0.62), "body": Vector3(0.02, 0.05, 0.05), "see": 0.5, "flow": Vector2(0.0, 2.2), "rip": 0.12, "scale": 3.0, "foam": 0.55, "cast": false, "gi": Color(0.3, 0.33, 0.33)},
-	"mi": {"cs": "cd_mirror", "gi": Color(0.45, 0.45, 0.45)},
+	"mi": {"cs": "cd_mirror", "gi": Color(0.45, 0.45, 0.45)}, "mi.pool": {"cs": "cd_mirror", "cell": 0.72, "tilt": 0.012, "seam": 0.012, "gi": Color(0.35, 0.40, 0.42)},
 	# what else runs in the Dome: milk, honey, wine (*for he on honey-dew hath fed*), lying and falling
 	"li.milk": {"cs": "cd_water", "lib": "stone.marble.calacatta", "body": Vector3(0.62, 0.57, 0.49), "see": 0.0, "rip": 0.02, "scale": 1.2, "cast": false, "gi": Color(0.6, 0.56, 0.5)},
 	"li.milk.f": {"cs": "cd_water", "lib": "stone.marble.calacatta", "body": Vector3(0.66, 0.61, 0.53), "see": 0.0, "flow": Vector2(0.0, 1.3), "rip": 0.10, "scale": 3.0, "cast": false, "gi": Color(0.6, 0.56, 0.5)},
@@ -252,6 +260,7 @@ const CD := {
 	"ice.sun": {"cs": "cd_eclipse", "cast": false, "gi": Color(0, 0, 0), "emit": Color(0.72, 0.92, 1.0), "e": 0.6},
 	# a window seen from the court: dark polished glass by day, somebody's lamp by night
 	"win": {"s": "sn_glow", "lib": "stone.basalt.polished", "glow": Vector3(1.0, 0.56, 0.24), "energy": 1.5, "tile": 1.1, "lit": 1.0, "eve": 0.03},
+	"win.p": {"s": "sn_glow", "lib": "cloth.cotton.muslin", "glow": Vector3(1.0, 0.70, 0.40), "energy": 0.50, "tile": 1.0, "lit": 1.0, "eve": 0.03},      # (paper with a lamp behind it by night)
 	"win.r": {"s": "sn_glow", "lib": "stone.basalt.polished", "glow": Vector3(1.0, 0.20, 0.12), "energy": 1.3, "tile": 1.1, "lit": 1.0, "eve": 0.03},
 	"win.b": {"s": "sn_glow", "lib": "stone.basalt.polished", "glow": Vector3(0.22, 0.55, 1.0), "energy": 1.2, "tile": 1.1, "lit": 1.0, "eve": 0.03},
 	"win.g": {"s": "sn_glow", "lib": "stone.basalt.polished", "glow": Vector3(0.35, 0.95, 0.45), "energy": 1.1, "tile": 1.1, "lit": 1.0, "eve": 0.03},
@@ -439,7 +448,10 @@ func mat(key: String) -> Material:
 				var q := str(s["libs"][n]).split("/")
 				m.set_shader_parameter(n, tex(q[0], q[1]))
 		"cd_water":
-			m.set_shader_parameter("bed", tex(lib, "albedo"))
+			m.set_shader_parameter("bed", pic_ if pic_ != null else tex(lib, "albedo"))
+		"cd_paper", "cd_towel", "cd_lens":
+			m.set_shader_parameter("day", _day * float(s.get("share", 1.0)))
+			suns.append([m, float(s.get("share", 1.0)), s.get("lamp", Vector3.ZERO)])
 		"cd_rake":
 			m.set_shader_parameter("lib", tex(lib, "albedo"))
 			m.set_shader_parameter("lib_n", tex(lib, "normal"))

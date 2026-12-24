@@ -292,6 +292,23 @@ A.pi_lantern = [2048, 1024, (g, W, H) => { g.fillStyle = '#000'; g.fillRect(0, 0
   for (const y of [H * .475, H * .60]) for (let i = 0; i < 128; i++) { circ(g, (i + .5) * W / 128, y, 4.2); put(g, lite[(i >> 3) % 8]); }
   for (let i = 0; i < 64; i++) { g.save(); g.translate((i + .5) * W / 64, H * .622); g.scale(1, 1.5); star(g, 4, 11, 4.4, 0); put(g, lite[(i * 3) % 8]); g.restore(); } }];
 
+// the bed of the Sultan's pool: his pool, seen from above, with the Sultan in it, and on its bed his pool, seen from above, with the Sultan in it
+function floater(g, s, robe) { g.save(); g.scale(s, s);
+  for (const e of [-1, 1]) { g.beginPath(); g.ellipse(e * 24, 96, 15, 34, e * .12, 0, TAU); put(g, '#c98d62', 4, ST.line); g.beginPath(); g.ellipse(e * 78, -14, 15, 40, e * -.75, 0, TAU); put(g, robe, 4, ST.line); circ(g, e * 104, -40, 11); put(g, '#c98d62', 3, ST.line); }
+  circ(g, 0, 8, 78); put(g, robe, 5, ST.line); g.save(); circ(g, 0, 8, 75); g.clip(); for (let i = -4; i <= 4; i++) { g.beginPath(); g.ellipse(0, 8, Math.abs(i) * 19 + 4, 78, 0, 0, TAU); g.lineWidth = 6; g.strokeStyle = GOLD; if (i > 0) g.stroke(); } g.restore();
+  circ(g, 0, 8, 15); put(g, GOLD, 4, ST.line); circ(g, 0, -86, 30); put(g, '#c98d62', 4, ST.line); g.beginPath(); g.moveTo(-26, -76); g.quadraticCurveTo(0, -22, 26, -76); g.quadraticCurveTo(0, -60, -26, -76); put(g, ST.night, 3, ST.line);
+  for (const e of [-1, 1]) { g.beginPath(); g.arc(e * 11, -88, 6, .2, Math.PI - .2); g.lineWidth = 3; g.strokeStyle = ST.line; g.stroke(); } g.beginPath(); g.ellipse(0, -112, 37, 23, 0, 0, TAU); put(g, ST.white, 4, ST.line); for (let i = -2; i <= 2; i++) { g.beginPath(); g.moveTo(i * 13 - 7, -96); g.quadraticCurveTo(i * 13 + 5, -112, i * 9 + 9, -132); g.lineWidth = 3; g.strokeStyle = ST.red; g.stroke(); } circ(g, 0, -112, 7); put(g, ST.red, 2, GOLD); g.restore(); }
+function pool(g, W, H, n, robe) { const b = Math.min(W, H) * .115; g.fillStyle = ST.white; g.fillRect(-W / 2, -H / 2, W, H); const nx = Math.round(W / b * 1.5), ny = Math.round(H / b * 1.5);
+  for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) { if ((i + j) % 2) continue; g.fillStyle = (i * 3 + j) % 5 ? '#b9483a' : '#d8a53a'; g.fillRect(-W / 2 + W * i / nx, -H / 2 + H * j / ny, W / nx, H / ny); }
+  g.lineWidth = b * .10; g.strokeStyle = GOLD; g.strokeRect(-W / 2 + b * .06, -H / 2 + b * .06, W - b * .12, H - b * .12);
+  const w = W - 2 * b, h = H - 2 * b; g.fillStyle = ST.night; g.fillRect(-w / 2 - b * .12, -h / 2 - b * .12, w + b * .24, h + b * .24); g.save(); g.beginPath(); g.rect(-w / 2, -h / 2, w, h); g.clip();
+  const k = 34; for (let i = k; i > 0; i--) { g.beginPath(); for (let q = 0; q <= 96; q++) { const a = TAU * q / 96, r = i / k * .78, z = 1 + .025 * Math.sin(a * 9 + i * .9) + .015 * Math.sin(a * 16 - i); g.lineTo(Math.cos(a) * w * r * z, Math.sin(a) * h * r * z); } g.closePath(); g.fillStyle = ['#0f6f86', '#1a8d9c', '#38b3b4', '#8ad6cc', '#2a9ea8', '#13788f'][i % 6]; g.fill(); }
+  g.restore(); const E = 10; for (let i = 0; i < E; i++) { const t = (i + .5) / E, per = 2 * (W + H), d = t * per, m = b * .52; let x, y; if (d < W) { x = -W / 2 + d; y = -H / 2 + m; } else if (d < W + H) { x = W / 2 - m; y = -H / 2 + d - W; } else if (d < 2 * W + H) { x = W / 2 - (d - W - H); y = H / 2 - m; } else { x = -W / 2 + m; y = H / 2 - (d - 2 * W - H); }
+    const a = Math.atan2(-y / H, -x / W); g.save(); g.translate(x, y); g.rotate(a + TAU / 4); g.beginPath(); g.ellipse(0, 0, b * .36, b * .22, 0, 0, TAU); put(g, EIGHT[(i + n) % 8], b * .03, ST.line); circ(g, 0, 0, b * .17); put(g, i % 3 ? ST.white : GOLD, b * .03, ST.line); g.restore(); }
+  const a = -.55 + n * 1.38, R = .345; g.save(); g.translate(Math.cos(a) * w * R * 1.06, Math.sin(a) * h * R * 1.10); g.rotate(a + 1.9 + n * .7); floater(g, b * .0100, robe[n % robe.length]); g.restore();
+  if (n < 7) { g.save(); g.rotate(.17); pool(g, W * .47, H * .47, n + 1, robe); g.restore(); } else { circ(g, 0, 0, b); put(g, GOLD, b * .1, ST.line); } }
+A.pi_bathbed = [2048, 1592, (g, W, H) => { g.save(); g.translate(W / 2, H / 2); pool(g, W, H, 0, [ST.red, ST.violet, '#c26a1e', ST.blue]); g.restore(); g.fillStyle = 'rgba(10,20,26,.20)'; for (let x = 0; x < W; x += 11) g.fillRect(x, 0, 1.3, H); for (let y = 0; y < H; y += 11) g.fillRect(0, y, W, 1.3); }];
+
 // ------------------------------------------------------------------ carpets
 function border(g, W, H, w, cols) { const n = cols.length; cols.forEach((c, i) => { const q = w * i / n; g.fillStyle = c; g.fillRect(q, q, W - 2 * q, H - 2 * q); }); }
 A.rg_river = [1024, 1536, (g, W, H) => {      // a garden to unroll in winter: channels with fish, beds, a pool where they meet

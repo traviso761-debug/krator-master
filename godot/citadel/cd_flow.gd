@@ -157,9 +157,12 @@ func build(z: Node3D, nm: String, o := {}) -> MeshInstance3D:
 	s.shader = load(JET)
 	s.set_shader_parameter("flow_rate", o.get("rate", 1.5))
 	s.set_shader_parameter("flutter_amp", o.get("flutter", 0.012))
-	s.set_shader_parameter("opacity", o.get("opacity", 0.88))
-	if o.has("tint"):
-		s.set_shader_parameter("water_tint", o["tint"])
+	# (under a roof there is no sky for the rig's turquoise to stand against, and a jet came out dark: there it is nearly clear and nearly white)
+	var sp: Dictionary = z.get("spec")
+	var out := sp.is_empty() or bool(sp.get("out", false))      # (land and shells are no rooms of the plan)
+	s.set_shader_parameter("opacity", o.get("opacity", 0.88 if out else 0.55))
+	if o.has("tint") or not out:
+		s.set_shader_parameter("water_tint", o.get("tint", Vector3(0.78, 0.90, 0.94)))
 	if o.has("foam"):
 		s.set_shader_parameter("foam_tint", o["foam"])
 	var mi := MeshInstance3D.new()
