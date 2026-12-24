@@ -822,6 +822,7 @@ func _setup_world() -> void:
 		for a: String in OS.get_cmdline_user_args():
 			if a.begins_with("--west-only="):
 				ws_only = Array(a.trim_prefix("--west-only=").split(",", false))
+		west_sites.set("defer", defer_stations())
 		west_sites.call("place", region, ws_only)
 		metrics["west_sites"] = {"placed": west_sites.get("placed"), "missing": west_sites.get("missing"),
 			"notes": west_sites.get("notes"), "ms": Time.get_ticks_msec() - t_ws}

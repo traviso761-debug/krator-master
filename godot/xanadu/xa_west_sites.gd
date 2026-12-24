@@ -76,6 +76,8 @@ var placed := {"stations": 0}
 var missing: Array = []
 var notes: Array = []
 var _first := {}                       # builder path -> its first look (the shared assets' owner)
+var defer := false                     # xanadu_open defer_stations: each look's build waits for the eye (xa_site_gate.gd BUILD)
+var build_ms := {}                     # "kit:station" -> its build's time
 
 
 func report() -> Dictionary:
@@ -195,14 +197,11 @@ func place(p_region: RefCounted, only: Array = []) -> void:
 				missing.append(key)
 				notes.append("%s: no drawn ground at its pin" % key)
 				continue
-			var path: String = BUILDERS[kit]
-			var look: Node3D = (load(path) as GDScript).new()
+			var look: Node3D = (load(BUILDERS[kit]) as GDScript).new()
 			look.name = "West_%s_%s" % [kit, sid]
 			var dy: float = F.get("dy", 0.0)
 			look.position = Vector3(o.x, dy, o.y)
 			add_child(look)
-			if _first.has(path):
-				_share_assets(_first[path], look)
 			var smp := RegionSampler.new()
 			smp.region = region
 			smp.off = o
@@ -210,25 +209,45 @@ func place(p_region: RefCounted, only: Array = []) -> void:
 			smp.biome_id = kit
 			smp.station_id = sid
 			smp.core_box = F["box"]
-			var empty := Node3D.new()
-			empty.name = "EmptyPage"
-			look.add_child(empty)
-			var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
-			var stats: Dictionary
-			if WITH_KIT.has(kit):
-				stats = look.call("apply_station", kit, sid, empty, smp, cam)
-			else:
-				stats = look.call("apply_station", sid, empty, smp, cam)
-			empty.queue_free()
-			feathered += _feather_edge(look, smp.core_box)
-			if not _first.has(path):
-				_first[path] = look
 			looks[key] = look
-			SiteGate.register(look, smp.core_box)
-			records.append({"station": sid, "kit": kit, "at": [dp.x, hg, dp.y], "px": F["px"], "dy": dy, "stats": stats})
+			var rec := {"station": sid, "kit": kit, "at": [dp.x, hg, dp.y], "px": F["px"], "dy": dy, "stats": {}}
+			records.append(rec)
 			placed["stations"] += 1
 			placed[kit] += 1
+			# each builder's first look builds now even when deferring: it makes the shared assets (and the open country's Rift
+			# plants, rift_library), a freeze if left to the gate
+			if defer and _first.has(BUILDERS[kit]):
+				SiteGate.register_deferred(look, smp.core_box, _build_look.bind(look, key, smp, rec))
+			else:
+				SiteGate.register(look, smp.core_box)
+				_build_look(look, key, smp, rec)
 	set_process(true)
+
+
+## a station's own build (its builder's apply_station) on its placed look: in place, or when the gate first finds the eye near
+## it (defer), as xa_bowl_se_sites.gd does
+func _build_look(look: Node3D, key: String, smp: RegionSampler, rec: Dictionary) -> void:
+	var t0 := Time.get_ticks_msec()
+	var kit: String = rec["kit"]
+	var sid: String = rec["station"]
+	var path: String = BUILDERS[kit]
+	if _first.has(path):
+		_share_assets(_first[path], look)
+	var empty := Node3D.new()
+	empty.name = "EmptyPage"
+	look.add_child(empty)
+	var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
+	if WITH_KIT.has(kit):
+		rec["stats"] = look.call("apply_station", kit, sid, empty, smp, cam)
+	else:
+		rec["stats"] = look.call("apply_station", sid, empty, smp, cam)
+	empty.queue_free()
+	feathered += _feather_edge(look, smp.core_box)
+	if not _first.has(path):
+		_first[path] = look
+	build_ms[key] = Time.get_ticks_msec() - t0
+	if defer:
+		print("[stations] %s built in %d ms" % [key, build_ms[key]])
 
 
 ## A STATION'S PLANTS THIN OUT AT ITS PAGE'S EDGE (the first shots, 2026-12-22: each ended on a straight line). The builders
