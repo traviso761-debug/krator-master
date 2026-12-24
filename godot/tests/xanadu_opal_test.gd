@@ -39,7 +39,7 @@ func _process(_dt: float) -> bool:
 	if frame < 3:
 		return false
 	var fl: Node = scene.get("flora")
-	if (fl == null or not bool(fl.get("lib_ok")) or bool(fl.call("stale"))) and frame < 20000:
+	if (fl == null or not bool(fl.get("lib_ok")) or bool(fl.call("stale"))) and Time.get_ticks_msec() < 1500000:
 		return false
 	_audit(fl)
 	print("%d passed, %d failed" % [passes, fails])

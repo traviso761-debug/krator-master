@@ -152,7 +152,7 @@ func is_busy() -> bool:
 ## the bushes round a scene-frame point, placed and drawn now (a test, a jump)
 func rebuild(at: Vector2) -> void:
 	if _task >= 0:
-		WorkerThreadPool.wait_for_task_completion(_task)
+		preload("res://krator/kworkers.gd").join(_task)
 		_task = -1
 		_res = []
 	_last = at

@@ -50,7 +50,8 @@ func _process(_dt: float) -> bool:
 		return false
 	# the plants' library is read on a worker; the wildflower layer is made when it is adopted
 	var fl0: Node = scene.get("flora")
-	if fl0 != null and bool(fl0.call("loading")) and frame < 20000:
+	# (by the clock, not by frames: a headless frame is shorter than a millisecond, and the read took longer than 20,000 of them here)
+	if fl0 != null and bool(fl0.call("loading")) and Time.get_ticks_msec() < 1500000:
 		return false
 	_audit(region, ws)
 	print("%d passed, %d failed" % [passes, fails])

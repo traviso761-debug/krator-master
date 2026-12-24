@@ -304,10 +304,10 @@ func clear_all() -> void:
 func rebuild_now(cam_pos: Vector3) -> void:
 	# the cells in flight finished and kept; an assembly in flight dropped (this one replaces it)
 	for id: int in _cell_tasks.keys():
-		WorkerThreadPool.wait_for_task_completion(id)
+		preload("res://krator/kworkers.gd").join(id)
 	_cell_tasks.clear()
 	if _asm_task >= 0:
-		WorkerThreadPool.wait_for_task_completion(_asm_task)
+		preload("res://krator/kworkers.gd").join(_asm_task)
 		_asm_task = -1
 	_mutex.lock()
 	_asm_res = {}
@@ -334,7 +334,7 @@ func rebuild_now(cam_pos: Vector3) -> void:
 		var g := _gen
 		if workers_max > 1 and todo.size() > 1:
 			var gid := WorkerThreadPool.add_group_task(func(i: int) -> void: _cell_job(todo[i], g, smp_ref, ctx), todo.size(), workers_max, true)
-			WorkerThreadPool.wait_for_group_task_completion(gid)
+			preload("res://krator/kworkers.gd").join_group(gid)
 		else:
 			for k: Vector3i in todo:
 				_cell_job(k, g, smp_ref, ctx)

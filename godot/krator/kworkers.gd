@@ -14,6 +14,11 @@
 ## (krator/run_guard.gd) calls it as the tree closes, before the engine's own join. A tracked task can ask cancelled()
 ## between its steps and stop early: drain() sets it first.
 ##
+## A PLAIN WAIT HANGS ON A TASK THAT NEVER TOUCHES THE SERVER TOO (2026-12-24). The pool runs only three in ten of its threads'
+## worth of low-priority tasks at once (one on four cores), the rest wait their turn. So one worker waiting on the server holds up
+## every low-priority task behind it, and a main thread in a plain wait for any of those waits for ever: the plants' lattice, behind
+## Oidong's library. Wherever the main thread waits for a task or a group that may not have ended: join(), join_group().
+##
 ## THE OTHER HANG (2026-12-24). Godot 4.7.2 stops for ever in its own shutdown when low-priority tasks are still waiting for
 ## their turn at quit: the main thread waits on the pool, and every worker is asleep (12 such tasks: 5 runs of 5; one, which
 ## need not wait: 0 of 5). The shaders a scene builds in the background are such tasks, so quitting within moments of showing
@@ -51,6 +56,22 @@ static func join(id: int, label := "", max_ms := -1) -> bool:
 	_tracked.erase(id)
 	_mx.unlock()
 	return true
+
+
+## join() for a group task (WorkerThreadPool.add_group_task): a group waits its turn behind the low-priority tasks as a task does
+static func join_group(id: int, label := "") -> void:
+	if id < 0:
+		return
+	if OS.get_thread_caller_id() == OS.get_main_thread_id():
+		var t0 := Time.get_ticks_msec()
+		var warned := false
+		while not WorkerThreadPool.is_group_task_completed(id):
+			RenderingServer.force_sync()
+			OS.delay_usec(POLL_USEC)
+			if not warned and Time.get_ticks_msec() - t0 > WARN_MS:
+				warned = true
+				push_warning("KWorkers: group %d (%s) still running after %d ms of pumping" % [id, label, WARN_MS])
+	WorkerThreadPool.wait_for_group_task_completion(id)
 
 
 ## file a task for drain(); returns the id. A task joined later must be joined with join(), not a plain wait

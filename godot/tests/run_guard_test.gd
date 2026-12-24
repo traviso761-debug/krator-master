@@ -14,6 +14,9 @@ extends SceneTree
 ##   --queued   quits with twelve low-priority tasks waiting that nobody tracks, as the engine's background shader builds
 ##              do: the run exits 0 in seconds. Its negative, KRATOR_RUN_GUARD_DRAIN=0, is the 2026-12-24 hang (it never
 ##              exits: run it only under a timeout)
+##   --behind   the pool's low-priority places all taken by workers waiting on the render server, and a task and a group queued
+##              behind them: KWorkers.join and join_group see both through and the run exits 0. Its negative, --behind --plain-wait,
+##              waits as the engine has it and hangs (2026-12-24: it never exits, run it only under a stall limit)
 ##   --plain    passes and quits: exit 0 (the guard is quiet on a clean run)
 
 const KWorkers := preload("res://krator/kworkers.gd")
@@ -24,6 +27,7 @@ var untracked := false
 var task := -1
 var fail := false
 var sem := Semaphore.new()
+var behind := []
 
 
 func _initialize() -> void:
@@ -51,6 +55,19 @@ func _initialize() -> void:
 			print("worker: %d value-returning render-server calls answered" % n), false, "run_guard_test worker")
 		if not untracked:
 			KWorkers.track(task, "run_guard_test worker")
+	elif mode == "--behind":
+		var arr := []
+		arr.resize(Mesh.ARRAY_MAX)
+		arr[Mesh.ARRAY_VERTEX] = PackedVector3Array([Vector3.ZERO, Vector3.RIGHT, Vector3.UP])
+		for i in OS.get_processor_count():
+			KWorkers.track(WorkerThreadPool.add_task(func() -> void:
+				for j in 40:
+					var m := ArrayMesh.new()
+					m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+					RenderingServer.mesh_get_surface_count(m.get_rid())
+					OS.delay_msec(2)
+				, false, "run_guard_test ahead"), "run_guard_test ahead")
+		task = WorkerThreadPool.add_task(func() -> void: behind.append(1), false, "run_guard_test behind")
 	elif mode == "--queued":
 		for i in 12:
 			task = WorkerThreadPool.add_task(OS.delay_msec.bind(120), false, "run_guard_test queued %d" % i)      # (the engine's own call: a script's lambda left unclaimed at exit aborts by itself)
@@ -71,6 +88,24 @@ func _process(_dt: float) -> bool:
 		print("worker in flight at quit: %s" % (not WorkerThreadPool.is_task_completed(task)))
 		print("1 passed, 0 failed")
 		quit(0)
+		return true
+	elif mode == "--behind" and frame == 1:
+		var plain := OS.get_cmdline_user_args().has("--plain-wait")
+		var waiting := not WorkerThreadPool.is_task_completed(task)
+		print("the task behind still waiting: %s" % waiting)
+		if plain:
+			WorkerThreadPool.wait_for_task_completion(task)
+		else:
+			KWorkers.join(task, "behind")
+		var n := [0, 0, 0]
+		var gid := WorkerThreadPool.add_group_task(func(i: int) -> void: n[i] = 1, 3)
+		if plain:
+			WorkerThreadPool.wait_for_group_task_completion(gid)
+		else:
+			KWorkers.join_group(gid, "a group behind")
+		var ok: bool = waiting and behind.size() == 1 and n == [1, 1, 1]
+		print("1 passed, 0 failed" if ok else "FAIL the task ran %d times, the group %s\n0 passed, 1 failed" % [behind.size(), n])
+		quit(0 if ok else 1)
 		return true
 	elif mode == "--queued" and frame == 3:
 		print("the last of twelve still waiting at quit: %s" % (not WorkerThreadPool.is_task_completed(task)))

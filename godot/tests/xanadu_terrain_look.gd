@@ -147,7 +147,7 @@ func _view(v: Array) -> void:
 		var en := we.environment
 		print("  air: ambient %.2f of %s, the sky's share %.2f, exposure %.2f, contrast %.2f, saturation %.2f, brightness %.2f" % [en.ambient_light_energy, en.ambient_light_color,
 			en.ambient_light_sky_contribution, en.tonemap_exposure, en.adjustment_contrast, en.adjustment_saturation, en.adjustment_brightness])
-	_life(Vector2(e.x, e.y))
+	await _life(Vector2(e.x, e.y))
 	for s in states:
 		if s != "laid":
 			_ground(s)
@@ -174,8 +174,10 @@ func _life(at: Vector2) -> void:
 	var t0 := Time.get_ticks_msec()
 	var flora: Object = scene.get("flora")
 	if flora != null:
-		flora.call("settle")
-		flora.call("_request", flora.call("_eye"))
+		# the library read, the lattice laid round the eye, Oidong's and the High Rift's plants merged in: all come in between frames
+		while bool(flora.call("stale")) and Time.get_ticks_msec() - t0 < 1200000:
+			await process_frame
+		print("  plants %s after %.0f s" % ["still missing" if bool(flora.call("stale")) else "stand", (Time.get_ticks_msec() - t0) / 1000.0])
 		flora.call("settle")
 	var west: Object = scene.get("west_rocks")
 	if west != null:

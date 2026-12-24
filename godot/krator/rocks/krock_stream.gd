@@ -58,7 +58,7 @@ func setup(ground: Object, opts := {}) -> void:
 
 func _exit_tree() -> void:
 	if _task >= 0:
-		WorkerThreadPool.wait_for_task_completion(_task)
+		preload("res://krator/kworkers.gd").join(_task)
 		_task = -1
 
 
@@ -143,7 +143,7 @@ func plan_now(eye: Vector3, walker := Vector3(INF, 0.0, 0.0)) -> void:
 	if G == null:
 		return
 	if _task >= 0:
-		WorkerThreadPool.wait_for_task_completion(_task)
+		preload("res://krator/kworkers.gd").join(_task)
 		_task = -1
 	var e2 := Vector2(eye.x, eye.z)
 	_c_near = e2
@@ -167,7 +167,7 @@ func plan_now(eye: Vector3, walker := Vector3(INF, 0.0, 0.0)) -> void:
 		_rmutex.lock()
 		res[i] = one
 		_rmutex.unlock(), todo.size())
-	WorkerThreadPool.wait_for_group_task_completion(gt)
+	preload("res://krator/kworkers.gd").join_group(gt)
 	_rmutex.lock()
 	_results = []
 	_rmutex.unlock()
