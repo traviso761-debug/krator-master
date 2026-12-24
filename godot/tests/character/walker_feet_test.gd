@@ -289,11 +289,13 @@ func _clips(who: String, body: String) -> void:
 					out.append("%s %.1f under, %.1f over, %.1f from flat" % [clip, r["under"], r["over"], r["tilt"]])
 			ok("%s %s" % [what, how], out.is_empty(), "%d clips%s" % [PLACES[how][0].size(), "" if out.is_empty() else "; in cm " + ", ".join(PackedStringArray(out))])
 		out = []
-		for clip: String in KNEES:
+		var knees := _knees(f)
+		for clip: String in knees:
 			var r := _on_knee(f, clip, KNEES[clip][0], KNEES[clip][1], step)
 			if not _kneels(r):
 				out.append("%s %.1f to %.1f" % [clip, r["least"], r["most"]])
-		ok("%s kneels with the knee on the floor" % what, out.is_empty(), "%d clips%s" % [KNEES.size(), "" if out.is_empty() else "; in cm " + ", ".join(PackedStringArray(out))])
+		ok("%s kneels with the knee on the floor" % what, knees.size() >= KNEES.size() - 1 and out.is_empty(),
+			"%d clips of %d%s" % [knees.size(), KNEES.size(), "" if out.is_empty() else "; in cm " + ", ".join(PackedStringArray(out))])
 		out = []
 		for clip: String in CROUCHES:
 			var r := _on_knee(f, clip, 0.0, INF, step)
@@ -324,7 +326,7 @@ func _came(who: String, town: KCharFigure) -> void:
 	var clips := CLIPS.map(func(c: Array) -> String: return c[0])
 	for how: String in PLACES:
 		clips += PLACES[how][0]
-	town.player.add_animation_library("came", _as_they_came(town, clips + [BALLS[0]] + LEFT_UP + SEVERAL_WAYS + TOWNSFOLK + FIGHTERS + KNEES.keys() + _strikes(town)))
+	town.player.add_animation_library("came", _as_they_came(town, clips + [BALLS[0]] + LEFT_UP + SEVERAL_WAYS + TOWNSFOLK + FIGHTERS + _knees(town) + _strikes(town)))
 	var fair := []
 	for c: Array in CLIPS:
 		var t := _tread_of(town, "came/" + c[0], step)
@@ -354,7 +356,7 @@ func _came(who: String, town: KCharFigure) -> void:
 			fair.append("%s: on edge at %d of %d steps" % [clip, r["edged"], r["trod"]])
 	var hands := []
 	var grips := []
-	for clip: String in KNEES:
+	for clip: String in _knees(town):
 		var then := _on_knee(town, "came/" + clip, KNEES[clip][0], KNEES[clip][1], step)
 		if _kneels(then):
 			fair.append("%s: the knee %.1f to %.1f" % [clip, then["least"], then["most"]])
@@ -539,9 +541,10 @@ const FIGHTERS := ["jab_l", "punch_combo_1", "punch_combo_2", "punch_combo_3", "
 # the clips that go down on a knee, or on both, and from when to when they rest on it, in seconds; those of them that work with a hand near the
 # floor; and some that only crouch
 const KNEES := {"axe_chop": [0.0, 1.5], "harvest": [0.0, 4.6], "pick_fruit": [1.9, 5.2], "kneel": [0.0, 0.4], "throw": [0.2, 3.0], "ual_plant": [0.8, 1.7],
-	"ual_repair": [0.8, 4.1], "kneel_pray": [0.0, INF], "m2m_pray": [0.0, INF], "guari_captive_kneel_bound": [0.0, INF], "pilgrim_prostrate": [3.4, 4.0]}
+	"ual_repair": [0.8, 4.1], "kneel_pray": [0.0, INF], "m2m_pray": [0.0, INF], "guari_captive_kneel_bound": [0.0, INF], "pilgrim_prostrate": [3.4, 4.0],
+	"tent_peg_hammer": [0.0, INF], "sheep_shear": [0.0, INF], "voth_tufek_kneel_aim_fire": [1.1, 2.1]}      # (the shot rocks that knee up before)
 const AT_THE_FLOOR := ["axe_chop", "harvest", "pick_fruit", "ual_repair"]
-const CROUCHES := ["sheep_shear", "tent_peg_hammer", "reload_kneel"]
+const CROUCHES := ["reload_kneel", "ual_crouch", "collect"]
 const STRETCHED := ["ual_repair", "pilgrim_prostrate"]      # an arm reaches down as far as it goes there, and nothing is in both hands
 const GRIP := 0.75                         # cm: by how much two hands may come to lie otherwise to each other
 const KNEE := 1.5                          # cm: how far over the floor a knee that rests on it may be, or in it
@@ -549,6 +552,11 @@ const KNEE := 1.5                          # cm: how far over the floor a knee t
 
 func _keeps(r: Dictionary, to: Array) -> bool:
 	return r["under"] <= to[1] and r["over"] <= to[2] and r["tilt"] <= to[3]
+
+
+# those of KNEES that `fig` has: an older library has not the last of them
+func _knees(fig: KCharFigure) -> Array:
+	return KNEES.keys().filter(func(clip: String) -> bool: return fig.player.has_animation(clip))
 
 
 func _kneels(r: Dictionary) -> bool:

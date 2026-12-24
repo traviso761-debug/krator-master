@@ -50,7 +50,8 @@ const RIGS := {
 	"none": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
 }
 const UNTILTED := ["xp_stagger"]   # made by hand on a body thrown back and then set upright again, its feet with it
-const ON_KNEES := ["kneel"]      # down on a knee by its name, which the clip has well over the feet; in any other the knee itself tells (_kneel)
+# clips whose maker says they kneel, but which have that knee up to 0.12 m over the feet; in any other the knee itself tells (_kneel)
+const ON_KNEES := ["kneel", "tent_peg_hammer", "sheep_shear", "voth_tufek_kneel_aim_fire"]
 const FLOWN := {"hit_flyup": "fights", "ual_jump": "ual", "xp_frozen_strain": "ual", "m2m_sword_attack_air_vertical": "m2m"}   # in the
                                  # air all through, and the rig they are from, which their feet do not tell (_rig_of)
 const GUARD := "unarmed_guard"   # what a strike cut from a capture eases into at its end (a clip's mocap.settle)
