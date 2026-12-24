@@ -80,8 +80,14 @@ the manifest was rebuilt on 2026-12-13, the packs on 2026-12-10.
 
 **Found while testing, not fixed:**
 
-- `core/hamlet/rooms/rooms.json` (the furnished village houses) has been behind the catalogue since 2026-12-08, so `test-rooms.js` fails on "the bake is
-  current". A fresh bake refurnishes all 111 layouts and leaves six Qiblai homes short of a bed, a hearth or a container, so it needs its own look.
+- `core/hamlet/rooms/rooms.json` (the furnished village houses) had been behind the catalogue since 2026-12-08. **Done 2026-12-24:** all 37 house
+  kinds baked again (`45924fa3b`); a plain re-bake gave five kinds of home an incense stand, a smokehouse rack or a bakery oven for a hearth, so homes are
+  no longer offered those. `test-rooms.js` and `oidong_village_rooms_test` pass; old and new rooms side by side in the notes folder, `rooms-1..5.jpg`.
+- `oidong_test` with the kit packs present fails four checks, the same with the old rooms: each dairy has a yak standing in its kitchen
+  (`godot/oidong/ov_village.gd` `populate_hamlet_fauna`: two yaks round the lot's centre, which is indoors; two checks), and with the local Xanadu and
+  Qiblai packs fewer stand-in plants are found than the test expects (two checks). Without the packs those checks are skipped.
+- 35 of the 37 village house kinds get one and the same room from all three seeds, so two houses of a kind are furnished alike. The three web pages that
+  inline the rooms (Longsong, oidong-highrift, xanadu-oidong-highrift) were not rebuilt.
 - Failing with the old furniture and the new alike: `xa_theodiga_town_test` and `erewhon_test` (buildings drawn as plain massing; for Theodiga, the
   local Xanadu kit pack lacks the newer `xa_atl_*` houses), `xa_furnish_test` (Caves of Ice has 12 pieces of 18), `qiblai/lamps_test` (one lamp-pool
   check), `waves_abc_integration_test` (two station-placement checks).
