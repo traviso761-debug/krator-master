@@ -106,8 +106,8 @@ North at the top. The court of ceremony is the axis, pleasure and prayer lie wes
 | palace floor | +4.5 | platform, a *takht* of Andean polygonal ashlar 5 m high |
 | gardens | -1.0 to +1.2 | three terraces falling north, as the ground does |
 | forecourt | -1.5 | |
-| undercroft | -0.5 | kitchens, servants, the under-way |
-| ice pits, cistern walk | -8.5 | |
+| undercroft | -2.5 | kitchens, servants, the under-way |
+| ice pits; cistern walk | -9; -8.5 | |
 | cistern floor | -14 | water at -9.5 |
 | outfall | -10.5 | out of the cliff at Z -16 |
 
@@ -129,11 +129,15 @@ channel, 416 m, two tiers of arches), the **Water Tower** over the south gate. I
   Keeper turns it into a pipe**, the Chasm falls silent, and the turbine at its foot lights the lamps. The fall is the light. The Sultan wants the
   roar, the Vizier wants the lamps, and the hour at which it is turned is the oldest quarrel in the palace *(p)*.
 
-**The Threshers' Fountain** *(a mighty fountain momently was forced)*: a tank on a bell siphon in the stair's core fills for a minute and goes over all at once:
-35 seconds of five 12 m jets, on which hollow gilt balls leap and clatter (*huge fragments vaulted*). Then a breath, and again.
+**The Threshers' Fountain** *(a mighty fountain momently was forced)*: a bell siphon in the Water Tower (+17.6) fills for a minute and goes over all at once:
+35 seconds of five 12 m jets, on which hollow gilt balls leap and clatter (*huge fragments vaulted*). Then a breath, and again. The pipe runs 200 m under the
+palace, and so much water stopped at once would break it: so under the great stairs stands **the Lung**, a bronze surge vessel as tall as a house, with a valve that
+breathes in when the jets fall and out when they rise. One hears it from the court (*as if this earth in fast thick pants were breathing*). There is a door to it.
 
-**The Five Miles**: the fountain's overflow runs through the forecourt's paving in two stepped-fret channels a hand deep, 300 m each: the queue's
-line. Then the **Swallow**, the caves, and the **Sunless Sea**, the cistern under the court. Its spill leaves by the cliff and is the upper town's drinking water.
+**The Five Miles**: the fountain's overflow runs through the forecourt's paving in two stepped-fret channels a hand deep, 300 m each: the queue's line, and a
+place-stone every 0.6 m. Both arms end at **the Swallow**, a stone funnel three metres across just inside the gate: so the first thing a visitor sees of the Song's
+river is its end, turning once round and going down into the dark. The caves and the **Sunless Sea**, the cistern under the court, are what is under it. Its spill
+leaves by the cliff and is the upper town's drinking water.
 
 **Out.** What is dirty never meets what is sacred: kitchen, bath and privy water have their own drain down the Chasm's foot to a settling pit and a second mouth in the cliff. The
 baths' warm water passes under the Bowl of Climates first and warms it.

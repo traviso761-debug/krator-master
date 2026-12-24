@@ -1,0 +1,343 @@
+extends "res://sanctum/sn_mats.gd"
+## THE CITADEL'S MATERIALS (2026-12-24), on the Sanctum's table and loader (godot/sanctum/sn_mats.gd, in place): its keys all work here. New are
+##   CD          named surfaces: the Xanadui's own patterns (core/materials/patterns/xanadu, xanadu-atitlan), stones, tiles, pictures (tools/art.js)
+##   family.hue  a stuff in any colour of HUES: "pt.ma" is lime paint in madder, "sk.mg" silk in magenta. FAM says how each stuff takes a colour
+## A spec with "cs" is a shader of godot/citadel/shaders: "art": a picture of data/art, "libs": the four stones of an inlay.
+## hour(day, dark) sets what follows the clock: the light behind the stained glass, the sun on the water.
+
+const CS := "res://citadel/shaders/"
+const ART := "res://citadel/data/art/"
+const X := "patterns/xanadu/"
+const A := "patterns/xanadu-atitlan/"
+
+## the citadel's colours, as paint and dye (srgb). The eight of the wheel first
+const HUES := {"cr": "980a18", "sf": "e06a06", "go": "dc9c0c", "gr": "0f4a2c", "tq": "06867e", "bl": "0f2f94", "vi": "4c1a80", "wh": "ece4d2",
+	"ma": "80280f", "or": "d84a0a", "li": "93a608", "em": "046b44", "sy": "62aacb", "nv": "0c1a42", "mg": "a80a5c", "pk": "df6590", "cm": "e4d0a8", "bk": "131216",
+	"gy": "8e8a84", "br": "5c3a24", "sl": "4a525a", "oc": "c08a3a", "ro": "c98a78", "pl": "3a1636", "dg": "0e2f24", "ic": "cfe3e6"}
+
+## stuffs that take a colour: norm: the picture's own mean is divided out, so the hue is what one sees
+const FAM := {
+	"pt": {"lib": "plaster.white_stucco_02", "tile": 2.4, "sat": 0.0, "norm": true, "macro_k": 0.45, "nscale": 0.30, "calm": 0.25, "spec": 0.35},              # lime paint
+	"ta": {"lib": "plaster.white_stucco_02", "tile": 3.1, "sat": 0.0, "norm": true, "macro_k": 0.7, "nscale": 0.10, "calm": 0.35, "rough_mul": 0.35, "rough_add": 0.10, "spec": 0.5},   # polished lime (tadelakt)
+	"ad": {"lib": "earth.adobe.pale", "tile": 2.6, "sat": 0.25, "norm": true, "macro_k": 0.5, "nscale": 0.6, "spec": 0.2},                                       # adobe, painted
+	"gz": {"lib": "ceramic.glaze", "tile": 1.6, "sat": 0.0, "norm": true, "macro_k": 0.5, "nscale": 0.18, "rough_mul": 0.5, "rough_add": 0.04, "rough_min": 0.10, "spec": 0.6},   # glaze, a whole surface of it
+	"st": {"lib": "stone.stucco.yeseria", "tile": 1.5, "sat": 0.0, "norm": true, "macro_k": 0.2, "nscale": 1.1, "spec": 0.35},                                  # carved stucco
+	"gn": {"lib": "plaster.ganch.carved", "tile": 1.6, "sat": 0.0, "norm": true, "macro_k": 0.2, "nscale": 1.1, "spec": 0.35},                                  # carved ganch, star work
+	"cv": {"lib": "stone.dome.mamluk", "tile": 1.8, "sat": 0.0, "norm": true, "macro_k": 0.25, "nscale": 1.0, "spec": 0.35},                                    # a deep relief
+	"lq": {"lib": "wood.lacquer", "tile": 1.8, "sat": 0.0, "norm": true, "macro_k": 0.4, "nscale": 0.12, "calm": 0.55, "rough_mul": 0.55, "rough_add": 0.04, "rough_min": 0.12, "spec": 0.6},
+	"wd": {"lib": "wood.painted", "tile": 1.5, "sat": 0.0, "norm": true, "macro_k": 0.4, "nscale": 0.5, "spec": 0.4},
+	"sk": {"lib": "cloth.silk", "tile": 1.3, "sat": 0.0, "norm": true, "macro_k": 0.2, "nscale": 0.35, "rough_mul": 0.8, "rough_min": 0.34, "spec": 0.45, "both": true},
+	"vt": {"lib": "cloth.velvet", "tile": 1.4, "sat": 0.0, "norm": true, "macro_k": 0.2, "nscale": 0.4, "rough_add": 0.15, "spec": 0.14},
+	"da": {"lib": "cloth.brocade.damask", "tile": 1.2, "sat": 0.0, "norm": true, "macro_k": 0.15, "nscale": 0.4, "rough_add": 0.05, "spec": 0.3},
+	"mu": {"lib": "cloth.cotton.muslin", "tile": 1.4, "sat": 0.0, "norm": true, "macro_k": 0.2, "nscale": 0.4, "rough_add": 0.2, "spec": 0.14, "both": true},
+	"rp": {"lib": "cloth.rug.pile", "tile": 1.4, "sat": 0.0, "norm": true, "macro_k": 0.3, "nscale": 0.7, "rough_add": 0.2, "spec": 0.1},
+	"mb": {"lib": "stone.marble.calacatta", "tile": 2.6, "turn_k": 0.8, "sat": 0.0, "norm": true, "macro_k": 0.2, "nscale": 0.18, "rough_mul": 0.55, "spec": 0.5},      # a coloured marble
+	"cu": {"lib": "stone.cut", "tile": 2.4, "sat": 0.1, "norm": true, "macro_k": 0.5, "nscale": 0.6, "spec": 0.4},                                               # cut stone
+}
+
+const CD := {
+	# stones and earths
+	"net": {"lib": "plaster.white_stucco_02", "tile": 2.8, "tint": "fbf6ea", "macro_k": 0.25, "nscale": 0.18, "calm": 0.45, "rough_mul": 0.8, "spec": 0.4},           # the white of the vaults
+	"red": {"lib": "rock.sandstone.red", "tile": 2.6, "tint": "f0c8b4", "macro_k": 0.5, "nscale": 0.55, "sat": 1.05},
+	"reda": {"lib": "stone.sandstone.ashlar", "tile": 2.4, "tint": "c9604a", "macro_k": 0.6, "sat": 0.5, "gain": 1.1},                                               # red sandstone, coursed
+	"buff": {"lib": "stone.sandstone.ashlar", "tile": 2.4, "tint": "ecdcbc", "macro_k": 0.6, "sat": 0.8},
+	"poly": {"lib": "rock.basalt.polygonal", "tile": 3.6, "tint": "f4e8d8", "gain": 1.5, "macro_k": 0.6, "nscale": 0.8, "sat": 0.6},                                 # the platform: stones of many corners, fitted dry
+	"ablaq": {"lib": "masonry.ablaq.basalt", "tile": 2.4, "macro_k": 0.35, "nscale": 0.5},
+	"amaz": {"lib": "stone.amazonite", "tile": 1.8, "rough_mul": 0.6, "macro_k": 0.2, "nscale": 0.18, "sat": 0.95},
+	"ammo": {"lib": "stone.ammolite.opalshell", "tile": 1.5, "rough_mul": 0.5, "macro_k": 0.2, "nscale": 0.2, "gain": 1.3, "spec": 0.7},
+	"opal": {"lib": "rock.opal.matrix", "tile": 1.6, "rough_mul": 0.6, "macro_k": 0.2, "nscale": 0.4, "gain": 1.2},
+	"laz": {"lib": "stone.amazonite", "tile": 1.6, "sat": 0.0, "norm": true, "tint": "1b3a96", "rough_mul": 0.6, "macro_k": 0.2, "nscale": 0.15},                   # lazuli
+	"pdur": {"lib": "stone.pietra-dura", "tile": 1.6, "rough_mul": 0.6, "macro_k": 0.15, "nscale": 0.2},
+	"yes": {"lib": "stone.stucco.yeseria", "tile": 1.6, "macro_k": 0.2, "nscale": 1.0},
+	"maml": {"lib": "stone.dome.mamluk", "tile": 2.0, "macro_k": 0.3, "nscale": 1.0},
+	"adobe": {"lib": "earth.adobe.pale", "tile": 2.6, "macro_k": 0.6, "nscale": 0.7, "spec": 0.2, "tint": "f4dcc0"},
+	"ramm": {"lib": "earth.rammed", "tile": 2.8, "macro_k": 0.5, "nscale": 0.7, "spec": 0.2, "tint": "e8b088", "gain": 1.2},
+	"brk": {"lib": "brick.buff", "tile": 2.0, "macro_k": 0.6, "nscale": 0.8, "spec": 0.3},
+	"brkr": {"lib": "brick.red", "tile": 1.8, "macro_k": 0.6, "nscale": 0.8, "spec": 0.3},
+	"haz": {"lib": "brick.hazarbaf.buff_rose", "tile": 2.0, "macro_k": 0.4, "nscale": 0.8, "spec": 0.3},
+	"wetr": {"lib": "stone.ghat.wet", "tile": 2.4, "macro_k": 0.5, "nscale": 0.6},
+	"rock": {"lib": "rock.sandstone.red", "tile": 5.0, "tint": "e0b8a0", "macro_k": 0.6, "nscale": 1.0},
+	"terr": {"lib": "ceramic.terracotta", "tile": 1.4, "macro_k": 0.4, "nscale": 0.4, "spec": 0.3},
+	# tile
+	"haft": {"lib": X + "haft-rangi", "tile": 1.5, "macro_k": 0.15, "nscale": 0.35, "rough_mul": 0.7, "spec": 0.6},
+	"zell": {"lib": X + "zellige-star", "tile": 1.5, "macro_k": 0.15, "nscale": 0.4, "rough_mul": 0.7, "spec": 0.6},
+	"mbro": {"lib": X + "xanadu-mosaic-brocade", "tile": 1.6, "macro_k": 0.15, "nscale": 0.4, "rough_mul": 0.7, "spec": 0.6},
+	"opart": {"lib": X + "op-art-arcs", "tile": 2.0, "macro_k": 0.0, "nscale": 0.25, "rough_mul": 0.6, "spec": 0.6},
+	"moon": {"lib": X + "moonglass-opal", "tile": 1.4, "macro_k": 0.1, "nscale": 0.4, "rough_mul": 0.6, "spec": 0.6},
+	"bath": {"lib": "tile.bath.lens", "tile": 1.6, "macro_k": 0.2, "nscale": 0.4, "rough_mul": 0.7, "spec": 0.6},
+	"bann": {"lib": "tile.dome.bannai", "tile": 2.2, "macro_k": 0.3, "nscale": 0.5, "rough_mul": 0.8, "spec": 0.5},
+	"kash": {"lib": "tile.kashi.teal_relief", "tile": 1.4, "macro_k": 0.2, "nscale": 0.6, "rough_mul": 0.7, "spec": 0.6},
+	"mtur": {"lib": "tile.muqarnas.turquoise", "tile": 1.4, "macro_k": 0.2, "nscale": 0.5, "rough_mul": 0.7, "spec": 0.6},
+	"tren": {"lib": "mosaic.trencadis", "tile": 1.6, "macro_k": 0.2, "nscale": 0.5, "rough_mul": 0.7, "spec": 0.6},
+	"tabi": {"lib": "mosaic.trencadis.tabisti", "tile": 1.6, "macro_k": 0.2, "nscale": 0.5, "rough_mul": 0.7, "spec": 0.6},
+	"kale": {"lib": A + "kaleido-star", "tile": 1.6, "macro_k": 0.15, "nscale": 0.3, "spec": 0.4},
+	"lake": {"lib": A + "chev-lake", "tile": 1.6, "macro_k": 0.15, "nscale": 0.3, "spec": 0.4},
+	"greca": {"lib": A + "greca-sanjuan", "tile": 1.2, "macro_k": 0.15, "nscale": 0.3, "spec": 0.4},
+	"sfret": {"lib": A + "stepped-fret", "tile": 1.4, "macro_k": 0.15, "nscale": 0.3, "spec": 0.4},
+	"harl": {"lib": A + "harl-palopo", "tile": 1.4, "macro_k": 0.15, "nscale": 0.3, "spec": 0.4},
+	"geom": {"lib": A + "geometric-weave", "tile": 1.6, "macro_k": 0.15, "nscale": 0.3, "spec": 0.4},
+	"strp": {"lib": A + "stripes-palopo", "tile": 1.4, "macro_k": 0.15, "nscale": 0.3, "spec": 0.4},
+	# roofs
+	"rf.tq": {"lib": "roof.tile.zsolnay.teal", "tile": 2.0, "macro_k": 0.4, "nscale": 0.7, "rough_mul": 0.7},
+	"rf.cel": {"lib": "roof.tile.celadon", "tile": 2.0, "macro_k": 0.4, "nscale": 0.7, "rough_mul": 0.7},
+	"rf.go": {"lib": "roof.scale.gilt", "tile": 1.6, "metal": 0.9, "macro_k": 0.25, "nscale": 0.7, "rough_mul": 0.8, "rough_add": 0.05},
+	"rf.pb": {"lib": "metal.lead.sheet", "tile": 2.4, "metal": 0.6, "macro_k": 0.4, "nscale": 0.4},
+	# metal
+	"gilt": {"lib": "metal.gilt.leaf", "tile": 1.4, "metal": 1.0, "tint": "ffe0a0", "gain": 1.25, "rough_mul": 0.8, "rough_add": 0.06, "nscale": 0.3, "macro_k": 0.2, "gi": Color(0.42, 0.27, 0.08)},
+	"gilt.2": {"both": true, "lib": "metal.gilt.leaf", "tile": 1.4, "metal": 1.0, "tint": "ffe0a0", "gain": 1.25, "rough_mul": 0.8, "rough_add": 0.06, "nscale": 0.3, "macro_k": 0.2, "gi": Color(0.42, 0.27, 0.08)},
+	"gbeat": {"lib": "metal.gold.sheet.beaten", "tile": 1.2, "metal": 1.0, "rough_mul": 0.8, "rough_add": 0.08, "nscale": 0.6, "macro_k": 0.2, "gi": Color(0.42, 0.27, 0.08)},
+	"copr": {"lib": "metal.copper.mantra", "tile": 1.6, "metal": 0.95, "rough_mul": 0.8, "rough_add": 0.08, "nscale": 0.6, "macro_k": 0.25, "gi": Color(0.30, 0.13, 0.07)},
+	"copp": {"both": true, "lib": "metal.brass.burnished", "tile": 1.2, "metal": 1.0, "sat": 0.4, "tint": "ff9a70", "gain": 1.5, "calm": 0.5, "rough_mul": 0.6, "rough_add": 0.16, "nscale": 0.1, "macro_k": 0.2, "gi": Color(0.34, 0.15, 0.08)},      # a cook's copper
+	"bron": {"lib": "metal.bronze.cast", "tile": 1.6, "metal": 0.95, "rough_mul": 0.8, "rough_add": 0.1, "nscale": 0.4, "macro_k": 0.3, "gi": Color(0.16, 0.10, 0.05)},
+	# painted and made
+	"gceil": {"lib": X + "mughal-gilt-ceiling", "tile": 2.0, "macro_k": 0.1, "nscale": 0.4, "spec": 0.4},
+	"coff": {"lib": "ceiling.coffer.mandala", "tile": 2.4, "macro_k": 0.1, "nscale": 0.7},
+	"nstar": {"lib": "ceiling.night.stars", "tile": 2.6, "macro_k": 0.2, "nscale": 0.4},
+	"cedar": {"lib": "wood.cedar.moorish", "tile": 2.2, "macro_k": 0.15, "nscale": 0.6},
+	"carvw": {"lib": "wood.carved.reddish", "tile": 1.6, "macro_k": 0.3, "nscale": 0.9},
+	"maho": {"lib": "wood.mahogany", "tile": 1.6, "macro_k": 0.3, "nscale": 0.3, "rough_mul": 0.8},
+	"beam": {"lib": "wood.beam", "tile": 1.6, "macro_k": 0.4, "nscale": 0.7},
+	"gate": {"lib": "wood.gate.studded", "tile": 1.6, "macro_k": 0.3, "nscale": 0.9},
+	"muraD": {"lib": "wall.mural.dream", "tile": 3.0, "macro_k": 0.1, "nscale": 0.3},
+	"muraT": {"lib": "wall.mural.temple", "tile": 3.0, "macro_k": 0.1, "nscale": 0.3},
+	# cloth by the metre
+	"br.wheel": {"lib": X + "khalat-wheel-brocade", "tile": 1.0, "macro_k": 0.1, "nscale": 0.3, "rough_add": 0.05, "spec": 0.35, "both": true},
+	"br.horn": {"lib": X + "two-horns-brocade", "tile": 1.0, "macro_k": 0.1, "nscale": 0.3, "rough_add": 0.05, "spec": 0.35, "both": true},
+	"br.eight": {"lib": X + "prismarchy-eight-spoke", "tile": 1.1, "macro_k": 0.1, "nscale": 0.3, "rough_add": 0.05, "spec": 0.35, "both": true},
+	"br.pea": {"lib": X + "peacock-band", "tile": 1.0, "macro_k": 0.1, "nscale": 0.3, "rough_add": 0.05, "spec": 0.35, "both": true},
+	"br.pang": {"lib": X + "cholet-pangden-stripe", "tile": 1.0, "macro_k": 0.1, "nscale": 0.4, "rough_add": 0.1, "spec": 0.25, "both": true},
+	"br.gold": {"lib": "cloth.silk.golden_cable", "tile": 0.9, "macro_k": 0.1, "nscale": 0.4, "rough_add": 0.0, "spec": 0.4, "both": true},
+	"rugt": {"lib": "cloth.rug.temple", "tile": 1.8, "macro_k": 0.2, "nscale": 0.6, "rough_add": 0.15, "spec": 0.12},
+	# pictures in small tile (their true size is set by who lays them: `pic(...)`), painted ones, glass, carpets
+	"pi.peacock": {"cs": "cd_pic", "art": "pi_peacock", "size": Vector2(8.0, 9.6), "tess": 0.03},
+	"pi.dawn": {"cs": "cd_pic", "art": "pi_mand_dawn", "size": Vector2(4.0, 4.0), "tess": 0.0, "age": 0.3},
+	"pi.deep": {"cs": "cd_pic", "art": "pi_mand_deep", "size": Vector2(4.0, 4.0), "tess": 0.0, "age": 0.3},
+	"pi.ink": {"cs": "cd_pic", "art": "pi_mand_ink", "size": Vector2(4.0, 4.0), "tess": 0.0, "age": 0.15},
+	"pi.vase": {"cs": "cd_pic", "art": "pi_vase", "size": Vector2(1.2, 2.4), "tess": 0.0, "age": 0.35},
+	"pi.vaset": {"cs": "cd_pic", "art": "pi_vase", "size": Vector2(1.2, 2.4), "tess": 0.012, "age": 0.2},
+	"pi.mount": {"cs": "cd_pic", "art": "pi_mount", "size": Vector2(4.0, 2.0), "tess": 0.0, "age": 0.35},
+	"pi.glypt": {"cs": "cd_pic", "art": "pi_glypt", "size": Vector2(4.0, 2.0), "tess": 0.0, "age": 0.35},
+	"pi.band": {"cs": "cd_pic", "art": "pi_band", "size": Vector2(4.8, 0.6), "metres": true, "tess": 0.0, "age": 0.3},
+	"gl.wheel": {"cs": "cd_glass", "art": "gl_wheel", "size": Vector2(10.0, 10.0)},
+	"gl.warm": {"cs": "cd_glass", "art": "gl_rose_warm", "size": Vector2(2.0, 2.0)},
+	"gl.cool": {"cs": "cd_glass", "art": "gl_rose_cool", "size": Vector2(2.0, 2.0)},
+	"gl.river": {"cs": "cd_glass", "art": "gl_river", "size": Vector2(1.6, 3.2)},
+	"gl.tree": {"cs": "cd_glass", "art": "gl_tree", "size": Vector2(1.6, 3.2)},
+	"gl.flame": {"cs": "cd_glass", "art": "gl_flame", "size": Vector2(1.6, 3.2)},
+	"gl.oros": {"cs": "cd_glass", "art": "gl_orosi", "size": Vector2(0.9, 0.9), "metres": true},
+	"rg.river": {"cs": "cd_hang", "art": "rg_river", "size": Vector2(4.0, 6.0), "sway": 0.0, "fold": 0.0, "sheen": 0.15, "rough": 0.95, "gold": 0.0},
+	"rg.eye": {"cs": "cd_hang", "art": "rg_eye", "size": Vector2(3.0, 4.5), "sway": 0.0, "fold": 0.0, "sheen": 0.15, "rough": 0.95, "gold": 0.0},
+	"rg.andes": {"cs": "cd_hang", "art": "rg_andes", "size": Vector2(2.0, 3.0), "sway": 0.0, "fold": 0.0, "sheen": 0.15, "rough": 0.95, "gold": 0.0},
+	"rg.temple": {"cs": "cd_hang", "lib": "cloth.rug.temple", "size": Vector2(2.4, 2.4), "metres": true, "sway": 0.0, "fold": 0.0, "sheen": 0.15, "rough": 0.95, "gold": 0.0},
+	# hangings: the Song in pictures, and the Sultan as he would like it known
+	"hg.ice": {"cs": "cd_hang", "lib": X + "hanging-caves-of-ice", "size": Vector2(2.0, 3.0)},
+	"hg.damsel": {"cs": "cd_hang", "lib": X + "hanging-damsel-dulcimer", "size": Vector2(2.0, 3.0)},
+	"hg.dome": {"cs": "cd_hang", "lib": X + "hanging-pleasure-dome", "size": Vector2(2.0, 3.0)},
+	"hg.rills": {"cs": "cd_hang", "lib": X + "hanging-sinuous-rills", "size": Vector2(2.0, 3.0)},
+	"tp.ice": {"cs": "cd_hang", "lib": X + "tapestry-caves-of-ice", "size": Vector2(3.0, 2.0)},
+	"tp.damsel": {"cs": "cd_hang", "lib": X + "tapestry-damsel-dulcimer", "size": Vector2(3.0, 2.0)},
+	"tp.dome": {"cs": "cd_hang", "lib": X + "tapestry-pleasure-dome", "size": Vector2(3.0, 2.0)},
+	"tp.dome2": {"cs": "cd_hang", "lib": X + "tapestry-pleasure-dome.b", "size": Vector2(3.0, 2.0)},
+	"tp.rills": {"cs": "cd_hang", "lib": X + "tapestry-sinuous-rills", "size": Vector2(3.0, 2.0)},
+	"po.pensive": {"cs": "cd_hang", "lib": X + "portrait-sultan-pensive", "size": Vector2(1.6, 2.4), "sway": 0.0, "fold": 0.0},
+	"po.poet": {"cs": "cd_hang", "lib": X + "portrait-sultan-poet", "size": Vector2(1.6, 2.4), "sway": 0.0, "fold": 0.0},
+	"po.sitar": {"cs": "cd_hang", "lib": X + "portrait-sultan-sitar", "size": Vector2(1.6, 2.4), "sway": 0.0, "fold": 0.0},
+	"po.staff": {"cs": "cd_hang", "lib": X + "portrait-sultan-staff", "size": Vector2(1.6, 2.4), "sway": 0.0, "fold": 0.0},
+	"po.triumph": {"cs": "cd_hang", "lib": X + "portrait-sultan-triumphant", "size": Vector2(1.6, 2.4), "sway": 0.0, "fold": 0.0},
+	# floors of stone in stone: libs: the ground, then what the mask's red, green and blue are
+	"fi.hall": {"cs": "cd_inlay", "art": "fl_hall", "size": Vector2(32.0, 44.0), "libs": ["stone.marble.black", "stone.marble.calacatta", "stone.amazonite", "stone.amazonite"], "t0": Vector3(1.6, 1.6, 1.7), "t1": Vector3(0.95, 0.92, 0.86),
+		"t2": Vector3(1.0, 1.1, 1.1), "t3": Vector3(0.10, 0.22, 1.1), "slab": 1.1, "brass": 0.02, "rough": Vector4(0.14, 0.14, 0.12, 0.12), "gi": Color(0.10, 0.12, 0.13)},
+	"fi.rose": {"cs": "cd_inlay", "art": "fl_rose", "size": Vector2(6.0, 6.0), "libs": ["stone.marble.calacatta", "stone.marble.black", "stone.nephrite", "stone.onyx"], "slab": 0.0, "brass": 0.008},
+	"fi.star": {"cs": "cd_inlay", "art": "fl_star", "size": Vector2(1.6, 1.6), "metres": true, "libs": ["stone.marble.calacatta", "stone.marble.black", "stone.nephrite", "stone.onyx"], "slab": 0.0, "brass": 0.005, "calm": 0.6},
+	"fi.starb": {"cs": "cd_inlay", "art": "fl_star", "size": Vector2(1.6, 1.6), "metres": true, "libs": ["stone.amazonite", "stone.marble.calacatta", "stone.marble.black", "stone.onyx"], "slab": 0.0, "brass": 0.005, "t0": Vector3(0.9, 1.0, 1.0)},
+	"fi.wave": {"cs": "cd_inlay", "art": "fl_wave", "size": Vector2(2.4, 2.4), "metres": true, "libs": ["stone.marble.calacatta", "stone.marble.black", "stone.marble.black", "stone.marble.black"], "slab": 0.0, "brass": 0.0, "calm": 0.6},
+	"fi.chak": {"cs": "cd_inlay", "art": "fl_chak", "size": Vector2(1.8, 1.8), "metres": true, "libs": ["stone.travertine", "stone.marble.black", "rock.sandstone.red", "stone.onyx"], "slab": 0.0, "brass": 0.0, "calm": 0.5, "rough": Vector4(0.32, 0.2, 0.3, 0.2)},
+	# the Song (cd_kit.song): gilt on lazuli, gilt on crimson, ink on white, turquoise on brick
+	"ink.b": {"cs": "cd_ink", "lib": "ceramic.glaze", "tint": "1a3a9e", "gi": Color(0.10, 0.10, 0.16)},
+	"ink.r": {"cs": "cd_ink", "lib": "ceramic.glaze", "tint": "a01420", "gi": Color(0.16, 0.06, 0.04)},
+	"ink.t": {"cs": "cd_ink", "lib": "ceramic.glaze", "tint": "128a82", "gi": Color(0.08, 0.16, 0.13)},
+	"ink.k": {"cs": "cd_ink", "lib": "ceramic.glaze", "tint": "141218", "gi": Color(0.08, 0.06, 0.04)},
+	"ink.w": {"cs": "cd_ink", "lib": "plaster.white_stucco_02", "tint": "f0e8d8", "letter": Vector3(0.02, 0.018, 0.022), "letter_metal": 0.0, "rough": 0.6, "gi": Color(0.5, 0.48, 0.43)},
+	"ink.s": {"cs": "cd_ink", "lib": "stone.travertine", "tint": "e8dcc4", "letter": Vector3(0.03, 0.22, 0.22), "letter_metal": 0.0, "rough": 0.5, "gi": Color(0.4, 0.36, 0.3)},
+	# water, mirrors, screens
+	"wa.pool": {"cs": "cd_water", "lib": "patterns/xanadu/zellige-star", "bed_size": Vector2(1.6, 1.6), "bed_tint": Vector3(0.5, 0.75, 0.85), "body": Vector3(0.003, 0.035, 0.040), "see": 0.55, "rip": 0.05, "scale": 1.3, "cast": false, "gi": Color(0.02, 0.05, 0.05)},
+	"wa.black": {"cs": "cd_water", "lib": "stone.marble.black", "bed_size": Vector2(2.4, 2.4), "bed_tint": Vector3(0.4, 0.4, 0.4), "body": Vector3(0.002, 0.004, 0.005), "see": 0.25, "rip": 0.006, "scale": 0.7, "cast": false, "gi": Color(0.01, 0.01, 0.01)},
+	"wa.run": {"cs": "cd_water", "lib": "patterns/xanadu/haft-rangi", "bed_size": Vector2(1.0, 1.0), "bed_tint": Vector3(0.7, 0.8, 0.8), "body": Vector3(0.004, 0.040, 0.042), "see": 0.6, "flow": Vector2(0.0, -0.6), "rip": 0.09, "scale": 2.4, "cast": false, "gi": Color(0.02, 0.05, 0.05)},
+	"wa.fall": {"cs": "cd_water", "lib": "stone.marble.calacatta", "bed_size": Vector2(1.6, 1.6), "bed_tint": Vector3(0.55, 0.62, 0.62), "body": Vector3(0.02, 0.05, 0.05), "see": 0.5, "flow": Vector2(0.0, 2.2), "rip": 0.12, "scale": 3.0, "foam": 0.55, "cast": false, "gi": Color(0.3, 0.33, 0.33)},
+	"mi": {"cs": "cd_mirror", "gi": Color(0.45, 0.45, 0.45)},
+	"mi.h": {"cs": "cd_mirror", "cut": 1, "cell": 0.09, "tilt": 0.16, "gi": Color(0.45, 0.45, 0.45)},
+	"mi.g": {"cs": "cd_mirror", "tint": "f0c070", "plaster": Vector3(0.40, 0.24, 0.08), "gi": Color(0.42, 0.32, 0.16)},
+	"ja.w": {"cs": "cd_jali", "lib": "stone.marble.calacatta", "tile": 1.6, "gi": Color(0.4, 0.4, 0.4)},
+	"ja.r": {"cs": "cd_jali", "lib": "rock.sandstone.red", "tile": 1.6, "pat": 1, "gi": Color(0.2, 0.1, 0.07)},
+	"ja.g": {"cs": "cd_jali", "lib": "metal.gilt.leaf", "tile": 1.6, "metal": 1.0, "rough": 0.34, "pat": 1, "tint": "ffe0a0", "gi": Color(0.3, 0.2, 0.06)},
+	"ja.k": {"cs": "cd_jali", "lib": "wood.mahogany", "tile": 1.6, "pat": 0, "cell": 0.16, "bar": 0.022, "gi": Color(0.1, 0.05, 0.03)},
+	"ja.c": {"cs": "cd_jali", "lib": "stone.travertine", "tile": 1.6, "pat": 2, "cell": 0.42, "bar": 0.05, "gi": Color(0.35, 0.3, 0.25)},
+	"ja.wh": {"cs": "cd_jali", "lib": "stone.marble.calacatta", "tile": 1.6, "pat": 3, "cell": 0.5, "bar": 0.035, "gi": Color(0.4, 0.4, 0.4)},
+	# lamps
+	"g.oil": {"s": "sn_glow", "lib": "stone.alabaster", "glow": Vector3(1.0, 0.56, 0.22), "energy": 3.2, "tile": 0.5, "flick": 1.0, "lit": 1.0},
+	"g.ember": {"s": "sn_glow", "lib": "rock.wet.dark", "glow": Vector3(1.0, 0.26, 0.05), "energy": 3.0, "tile": 0.7, "flick": 1.0, "lit": 1.0},
+}
+
+var suns: Array = []      # what the hour turns up and down: [material, its share]
+var _day := Vector3(1, 1, 1)
+
+
+func spec(key: String) -> Dictionary:
+	if added.has(key):
+		return added[key]
+	if CD.has(key):
+		return CD[key]
+	if SPEC.has(key):
+		return SPEC[key]
+	var d := key.find(".")
+	if d > 0 and FAM.has(key.left(d)):
+		var hue := key.substr(d + 1).get_slice(".", 0)
+		if HUES.has(hue):
+			var s: Dictionary = (FAM[key.left(d)] as Dictionary).duplicate()
+			s["tint"] = HUES[hue]
+			if key.ends_with(".m"):      # matt
+				s["rough_add"] = float(s.get("rough_add", 0.0)) + 0.3
+			added[key] = s
+			return s
+	return {}
+
+
+## a picture's key at the size it is laid: pic("pi.vase", 1.1, 2.3) (a carpet, a hanging, a window: the weave and the tesserae keep their own size)
+func pic(key: String, w: float, h: float, more := {}) -> String:
+	var nm := "%s@%d.%d%s" % [key, roundi(w * 100), roundi(h * 100), "" if more.is_empty() else str(more.hash())]
+	if not added.has(nm):
+		var s := spec(key).duplicate()
+		s["size"] = Vector2(w, h)
+		s.merge(more, true)
+		added[nm] = s
+	return nm
+
+
+func load_all(keys: Array) -> void:
+	var all := keys.duplicate()
+	for key: String in keys:
+		for l: String in spec(key).get("libs", []):
+			added["lib:" + l] = {"lib": l}
+			all.append("lib:" + l)
+	super(all)
+
+
+func art(nm: String) -> Texture2D:
+	var id := "art:" + nm
+	if not _tex.has(id):
+		var t: Texture2D = null
+		for ext: String in [".jpg", ".png"]:
+			var p := ProjectSettings.globalize_path(ART + nm + ext)
+			if FileAccess.file_exists(p):
+				if ext == ".jpg":
+					var im := _read(p, "albedo")
+					_avg[id] = _mean(im)
+					t = ImageTexture.create_from_image(im)
+				else:      # (a mask: three numbers, not a colour)
+					var im := Image.load_from_file(p)
+					im.convert(Image.FORMAT_RGB8)
+					im.generate_mipmaps()
+					t = ImageTexture.create_from_image(im)
+				break
+		if t == null:
+			push_error("cd_mats: no picture " + nm + " (godot/citadel/tools/make_art.py)")
+		_tex[id] = t
+	return _tex[id]
+
+
+func mat(key: String) -> Material:
+	if _m.has(key):
+		return _m[key]
+	var s := spec(key)
+	if not s.has("cs"):
+		var m := super(key)
+		if s.get("norm", false) and m is ShaderMaterial:
+			var a := avg(s["lib"])
+			var l := maxf(0.02, a.r * 0.2126 + a.g * 0.7152 + a.b * 0.0722)
+			(m as ShaderMaterial).set_shader_parameter("tint", lin(s["tint"]) * float(s.get("gain", 1.0)) / l)
+		return m
+	var m := ShaderMaterial.new()
+	m.resource_name = key
+	m.shader = load(CS + str(s["cs"]) + ".gdshader")
+	var pic_: Texture2D = art(s["art"]) if s.has("art") else null
+	var lib: String = s.get("lib", "")
+	match str(s["cs"]):
+		"cd_pic":
+			m.set_shader_parameter("alb", pic_ if pic_ != null else tex(lib, "albedo"))
+			m.set_shader_parameter("grain", tex("plaster.white_stucco_02", "roughness"))
+		"cd_inlay":
+			m.set_shader_parameter("mask", pic_)
+			var L: Array = s["libs"]
+			for j in 4:
+				m.set_shader_parameter("alb%d" % j, tex(L[j], "albedo"))
+			m.set_shader_parameter("rgh0", tex(L[0], "roughness"))
+			var a := avg(L[0])
+			m.set_shader_parameter("mean0", Vector3(a.r, a.g, a.b))
+		"cd_ink":
+			m.set_shader_parameter("ink", _song())
+			m.set_shader_parameter("ground", tex(lib, "albedo"))
+			var a := avg(lib)
+			var l := maxf(0.02, (a.r + a.g + a.b) / 3.0)
+			m.set_shader_parameter("tint", lin(s["tint"]) / l / 1.6)
+		"cd_glass":
+			m.set_shader_parameter("alb", pic_ if pic_ != null else tex(lib, "albedo"))
+			m.set_shader_parameter("day", _day * float(s.get("share", 1.0)))
+			suns.append([m, float(s.get("share", 1.0))])
+		"cd_hang":
+			m.set_shader_parameter("alb", pic_ if pic_ != null else tex(lib, "albedo"))
+			m.set_shader_parameter("nrm", tex("cloth.rug.pile" if float(s.get("sway", 0.03)) == 0.0 and s.has("art") else "cloth.silk", "normal"))
+			m.set_shader_parameter("weave", tex("cloth.rug.pile" if float(s.get("sway", 0.03)) == 0.0 and s.has("art") else "cloth.silk", "roughness"))
+		"cd_leaf", "cd_jali":
+			m.set_shader_parameter("alb", tex(lib, "albedo"))
+		"cd_water":
+			m.set_shader_parameter("bed", tex(lib, "albedo"))
+	for k: String in s:
+		if k in ["cs", "art", "lib", "libs", "lit", "cast", "gi", "emit", "e", "gain", "both", "share"] or (k == "tint" and str(s["cs"]) == "cd_ink"):
+			continue
+		m.set_shader_parameter(k, lin(s[k]) * float(s.get("gain", 1.0)) if s[k] is String else s[k])
+	_m[key] = m
+	return m
+
+
+func _song() -> Texture2D:
+	if not _tex.has("song"):
+		var im := Image.load_from_file(ProjectSettings.globalize_path("res://citadel/data/song.png"))
+		im.convert(Image.FORMAT_L8)
+		im.generate_mipmaps()
+		_tex["song"] = ImageTexture.create_from_image(im)
+	return _tex["song"]
+
+
+## the light on the other side of the stained glass: a colour times a strength; what is in the materials already follows
+func daylight(c: Vector3) -> void:
+	_day = c
+	for q: Array in suns:
+		(q[0] as ShaderMaterial).set_shader_parameter("day", c * float(q[1]))
+
+
+func casts(key: String) -> bool:
+	var s := spec(key)
+	return bool(s.get("cast", not s.has("lit") and str(s.get("cs", "")) != "cd_glass"))
+
+
+func gi(key: String) -> StandardMaterial3D:
+	if _gi.has(key):
+		return _gi[key]
+	var s := spec(key)
+	if s.has("gi") or s.has("mat") or (s.has("lib") and not s.has("norm") and not s.has("art")):
+		return super(key)
+	var c := Color(0.5, 0.5, 0.5)
+	if s.has("norm"):
+		var t := lin(s["tint"]) * float(s.get("gain", 1.0))
+		c = Color(minf(t.x, 0.9), minf(t.y, 0.9), minf(t.z, 0.9))
+	elif s.has("art"):
+		if str(s["cs"]) == "cd_inlay":
+			c = avg((s["libs"] as Array)[0]).lerp(avg((s["libs"] as Array)[1]), 0.35)
+		else:
+			art(s["art"])
+			c = _avg.get("art:" + str(s["art"]), c)
+	c.a = 1.0
+	var m := StandardMaterial3D.new()
+	m.albedo_color = c.linear_to_srgb()
+	_gi[key] = m
+	return m

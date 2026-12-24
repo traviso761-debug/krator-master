@@ -280,3 +280,7 @@ kgd_params={
 "type": "vec4",
 "value": Vector4(0, 1, 6, 0)
 }
+cd_sun={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}

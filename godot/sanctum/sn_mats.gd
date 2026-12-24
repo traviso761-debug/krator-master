@@ -250,7 +250,8 @@ func casts(key: String) -> bool:
 
 
 static func _path(lib: String, kind: String) -> String:
-	var dir := ProjectSettings.globalize_path("res://").path_join("../core/materials/library/" + lib)
+	# (a set of the library by its name; "patterns/<people>/<set>": one of core/materials/patterns)
+	var dir := ProjectSettings.globalize_path("res://").path_join("../core/materials/" + ("" if lib.begins_with("patterns/") else "library/") + lib)
 	for ext: String in [".jpg", ".png"]:
 		var p := dir.path_join(kind + ext)
 		if FileAccess.file_exists(p):
@@ -283,10 +284,10 @@ func load_all(keys: Array) -> void:
 	means.resize(want.size())
 	var job := func(i: int) -> void:
 		var id: String = want[i]
-		var p := _path(id.get_slice("/", 0), id.get_slice("/", 1))
+		var p := _path(id.get_base_dir(), id.get_file())
 		if p == "":
 			return
-		var im := _read(p, id.get_slice("/", 1))
+		var im := _read(p, id.get_file())
 		if im == null:
 			return
 		if id.ends_with("albedo"):
@@ -299,7 +300,7 @@ func load_all(keys: Array) -> void:
 	for i in want.size():
 		_imgs[want[i]] = got[i]
 		if means[i] != null:
-			_avg[(want[i] as String).get_slice("/", 0)] = means[i]
+			_avg[(want[i] as String).get_base_dir()] = means[i]
 		if got[i] == null and not str(want[i]).ends_with("normal") and not str(want[i]).ends_with("roughness"):
 			missing.append(want[i])
 

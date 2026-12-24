@@ -18,14 +18,14 @@ const {chromium} = require('playwright');
   const got = await p.evaluate((lines) => {
     document.body.innerHTML = '<div id="all" data-tongue="xanadui" style="background:#000;padding:0;position:absolute;left:0;top:0;width:2100px"></div>';
     const st = document.createElement('style');
-    st.textContent = '#all .ink,#all .mk{stroke:#fff!important;stroke-width:3.0!important} #all .dotf{fill:#fff!important} #all .wh{stroke:#fff!important;stroke-width:3!important}'
-      + ' #all .row_{display:flex;gap:18px;align-items:flex-start;height:96px;position:relative;overflow:hidden;width:max-content;padding:2px 4px;background:#000} #all .word{display:flex;gap:1px} #all svg{display:block}';
+    st.textContent = 'html,body{background:#000!important} #all .ink,#all .mk{stroke:#fff!important;stroke-width:3.8!important} #all .dotf{fill:#fff!important} #all .wh{stroke:#fff!important;stroke-width:3.8!important}'
+      + ' #all .row_{display:flex;gap:18px;align-items:flex-start;height:70px;position:relative;overflow:hidden;width:max-content;padding:2px 4px;background:#000} #all .word{display:flex;gap:1px} #all svg{display:block}';
     document.head.appendChild(st);
     const all = document.getElementById('all'), rows = [];
     for (const [id, say] of lines) {
       const d = document.createElement('div'); d.className = 'row_ plain'; all.appendChild(d);
       KR.xanadui(say, d);
-      // one height for all: a syllable block is 96 units, 122 with a letter under it, 148 with two; the row takes 148 units in 92 px
+      // one height for all: a syllable block is 96 units, 122 with a letter under it; the row takes 113 units in 70 px (nothing stands lower)
       d.querySelectorAll('svg').forEach(s => { const v = s.getAttribute('viewBox').split(' ').map(Number); s.setAttribute('width', v[2] * 0.62); s.setAttribute('height', v[3] * 0.62); });
       const unk = d.querySelectorAll('.unk').length;
       rows.push([id, d.getBoundingClientRect().width, unk]);
@@ -33,9 +33,9 @@ const {chromium} = require('playwright');
     return rows;
   }, lines);
   const n = Math.ceil(lines.length / 2);
-  await p.evaluate((n) => { [...document.querySelectorAll('.row_')].forEach((d, i) => { d.style.position = 'absolute'; d.style.left = (i < n ? 0 : 1100) + 'px'; d.style.top = (i % n) * 100 + 'px'; }); }, n);
-  await p.setViewportSize({width: 2200, height: n * 100});
-  await p.screenshot({path: out, clip: {x: 0, y: 0, width: 2200, height: n * 100}});
+  await p.evaluate((n) => { [...document.querySelectorAll('.row_')].forEach((d, i) => { d.style.position = 'absolute'; d.style.left = (i < n ? 0 : 1100) + 'px'; d.style.top = (i % n) * 74 + 'px'; }); }, n);
+  await p.setViewportSize({width: 2200, height: n * 74});
+  await p.screenshot({path: out, clip: {x: 0, y: 0, width: 2200, height: n * 74}});
   console.log(JSON.stringify(got));
   await b.close();
 })();
@@ -57,7 +57,7 @@ with tempfile.TemporaryDirectory() as t:
         if w > 1096:
             sys.exit('%s: %d px long' % (rid, w))
         n = (len(got) + 1) // 2
-        a[rid] = {'x': (i // n) * 0.5, 'y': round((i % n) / n, 6), 'w': round(w / 2200, 6), 'h': round(1 / n, 6), 'long': round(w / 100, 3)}
+        a[rid] = {'x': (i // n) * 0.5, 'y': round((i % n) / n, 6), 'w': round(w / 2200, 6), 'h': round(1 / n, 6), 'long': round(w / 74, 3)}
     im.save(os.path.join(OUT, 'song.png'), optimize=True)
     io.open(os.path.join(OUT, 'song.json'), 'w', encoding='utf-8', newline='\n').write(json.dumps({'made_by': 'godot/citadel/tools/make_song.py', 'lines': a}, ensure_ascii=False, indent=1) + '\n')
     print(len(a), 'lines', im.size, os.path.getsize(os.path.join(OUT, 'song.png')) // 1024, 'KB; longest', max(v['long'] for v in a.values()))

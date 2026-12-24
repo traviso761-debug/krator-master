@@ -1,0 +1,50 @@
+shader_type spatial;
+render_mode cull_disabled, diffuse_burley, specular_schlick_ggx;
+// CLOTH: a picture woven or painted, or a stuff by the metre. It hangs in shallow folds and stirs a little (more at its foot; `sway` 0: a carpet, a
+// cushion). UV 0..1 over the picture, v from its head; or metres.
+uniform sampler2D alb : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D nrm : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D weave : hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform vec2 size = vec2(2.0, 3.0);
+uniform bool metres = false;
+uniform float sway = 0.03;
+uniform float fold = 0.25;
+uniform float folds = 2.2;              // a metre
+uniform vec3 tint = vec3(1.0);
+uniform float sat = 0.92;
+uniform float rough = 0.86;
+uniform float sheen = 0.35;             // silk: how much it lights up seen edge on
+uniform float gold = 1.0;               // whether the art's gold is gold thread
+uniform float wtile = 0.35;
+const vec3 GOLD = vec3(0.694, 0.376, 0.0144);
+
+void vertex() {
+	if (sway > 0.0) {
+		float k = metres ? 0.5 : UV.y * UV.y;
+		vec3 w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+		VERTEX += NORMAL * (sin(TIME * 0.6 + w.x * 0.9 + w.z * 0.7 + w.y * 0.5) + 0.4 * sin(TIME * 1.3 + w.y * 1.7 + w.x)) * sway * k;
+	}
+}
+
+void fragment() {
+	vec2 uv = metres ? UV / size : vec2(fract(UV.x), UV.y);
+	vec2 gx = metres ? dFdx(UV) / size : dFdx(UV);
+	vec2 gy = metres ? dFdy(UV) / size : dFdy(UV);
+	vec2 p = uv * size;
+	vec3 c = textureGrad(alb, uv, gx, gy).rgb;
+	float g = gold * (1.0 - smoothstep(0.08, 0.20, distance(c, GOLD)));
+	float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
+	float t = texture(weave, p / wtile).r;
+	vec3 q = mix(vec3(l), c, sat) * tint * (0.72 + 0.5 * t);
+	float f = cos(p.x * folds * 6.2832 + 1.3 * sin(p.x * 1.7)) * fold;
+	vec3 nm = texture(nrm, metres ? UV / size : p / wtile).rgb;
+	NORMAL_MAP = vec3(clamp(nm.xy + vec2(f * 0.5, 0.0), 0.0, 1.0), nm.z);
+	NORMAL_MAP_DEPTH = 0.8;
+	float rim = pow(1.0 - clamp(abs(dot(NORMAL, VIEW)), 0.0, 1.0), 2.0);
+	ALBEDO = mix(q * (1.0 + sheen * rim * 1.6), vec3(0.72, 0.46, 0.13), g);
+	METALLIC = g * 0.7;
+	ROUGHNESS = mix(rough, 0.42, g);
+	SPECULAR = 0.25;
+	BACKLIGHT = sway > 0.0 ? q * 0.18 : vec3(0.0);
+	if (!FRONT_FACING) { NORMAL = -NORMAL; }
+}
