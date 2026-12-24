@@ -101,6 +101,29 @@ func _initialize() -> void:
 		"%d colliders, %d ways drawn of %d, %d of them 6 m or more" % [S.get("colliders", 0), S["street_ways"], n_drawn, n_long])
 	ok("  the stair lanes' strips stop at each wall (none runs up a face)", n_drawn >= (T.laid["ways"] as Array).size() + 40,
 		"%d pieces from %d ways" % [n_drawn, (T.laid["ways"] as Array).size()])
+	# (by the wall's own line between its points, not stair_pieces' measure)
+	var up := [0, 0]
+	for on in 2:
+		for w_v: Variant in (T.stair_pieces(T.laid["ways"]) if on == 1 else T.laid["ways"]):
+			if str(w_v["cls"]) != "stair":
+				continue
+			for p_v: Variant in (w_v["pts"] as Array):
+				var p := Vector2(float(p_v[0]), float(p_v[(p_v as Array).size() - 1]))
+				for b_v: Variant in (T.laid["benches"] as Array):
+					var BP: Array = b_v["pts"]
+					for i in range(1, BP.size()):
+						var a := Vector2(float(BP[i - 1][0]), float(BP[i - 1][1]))
+						var c := Vector2(float(BP[i][0]), float(BP[i][1]))
+						var u := (p - a).dot(c - a) / maxf(0.001, a.distance_squared_to(c))
+						if u < 0.0 or u > 1.0 or a.distance_squared_to(p) > 3600.0:
+							continue
+						var K: Array = XaTown._courses(BP[i], float(b_v["w"]) * 0.5, float(b_v.get("apron", 0.0)))
+						var nd := Vector2(float(BP[i][3]), float(BP[i][4]))
+						var back := -(p - a.lerp(c, u)).dot(nd)
+						if back > float(K[0][0]) + 0.3 and back < float(K[-1][0]):
+							up[on] += 1
+	ok("  no scrap of a lane is left on a wall's face", up[1] == 0, "%d points" % up[1])
+	ok("  negative: uncut, the lanes run up the faces", up[0] > 60, "%d points" % up[0])
 	ok("  negative: the strips are the pieces between junctions, more than the ways (%d strips of %d ways, %d junction patches)" % [S["street_strips"], S["street_ways"], int(S.get("junction_patches", 0))],
 		int(S["street_strips"]) > int(S["street_ways"]) and int(S.get("junction_patches", 0)) > 0)
 	# seated: each lot's foot at its footprint's lowest ground

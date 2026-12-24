@@ -1178,11 +1178,13 @@ func build_streets_bridged(parent: Node3D) -> void:
 	_over_on = false
 
 
-## the ways as drawn: a stair lane is cut where it crosses a bench's wall (from the street's uphill edge to the back of the wall's
-## top course), so its strip stops at the wall's foot and goes on from the flights' head, not up the face (build_walls draws the
+## the ways as drawn: a stair lane is cut where it crosses a bench's wall (from the wall's foot to the back of its top course),
+## so its strip stops at the wall's foot and goes on from the flights' head, not up the face (build_walls draws the
 ## flights there). Other ways as they are
 func stair_pieces(ways: Array) -> Array:
-	var bands: Array = []   # [point on the bench's line, outward normal, from, to (m back along -nd)]
+	# each segment of a bench's line: [its ends, their outward normals, from, to (m back along -nd)] (by its points alone, 4 to 4.5 m
+	# apart, a lane's point between two of them passed, and a scrap of the lane stood up the wall's face: the shots, 2026-12-23)
+	var bands: Array = []
 	for b_v: Variant in (laid.get("benches", []) as Array):
 		var B: Dictionary = b_v
 		var P: Array = B["pts"]
@@ -1190,11 +1192,16 @@ func stair_pieces(ways: Array) -> Array:
 		var ap0 := float(B.get("apron", 0.0))
 		var bat := float(B["batter"])
 		var wt := float(B["wall_t"])
-		for i in range(P.size()):
-			var q: Array = P[i]
-			var CQ := _courses(q, hw0, ap0)
+		var ends: Array = []
+		for q_v: Variant in P:
+			var CQ := _courses(q_v, hw0, ap0)
 			var K: Array = CQ[CQ.size() - 1]
-			bands.append([Vector2(float(q[0]), float(q[1])), Vector2(float(q[3]), float(q[4])), hw0 - 0.2, float(K[0]) + (float(K[2]) - float(K[1])) * bat + wt + 0.6])
+			ends.append(Vector2(float((CQ[0] as Array)[0]) - 0.2, float(K[0]) + (float(K[2]) - float(K[1])) * bat + wt + 0.6))
+		for i in range(1, P.size()):
+			var qa: Array = P[i - 1]
+			var qb: Array = P[i]
+			bands.append([Vector2(float(qa[0]), float(qa[1])), Vector2(float(qb[0]), float(qb[1])), Vector2(float(qa[3]), float(qa[4])), Vector2(float(qb[3]), float(qb[4])),
+				minf((ends[i - 1] as Vector2).x, (ends[i] as Vector2).x), maxf((ends[i - 1] as Vector2).y, (ends[i] as Vector2).y)])
 	var g := {}
 	for i in range(bands.size()):
 		var c: Vector2 = bands[i][0]
@@ -1214,15 +1221,16 @@ func stair_pieces(ways: Array) -> Array:
 			var pp := Vector2(float((p_v as Array)[0]), float((p_v as Array)[1]))
 			var inside := false
 			var key := Vector2i(floori(pp.x / 8.0), floori(pp.y / 8.0))
-			for dx in range(-3, 4):
-				for dz in range(-3, 4):
+			for dx in range(-5, 6):
+				for dz in range(-5, 6):
 					for i_v: Variant in (g.get(key + Vector2i(dx, dz), []) as Array):
 						var bd: Array = bands[int(i_v)]
-						var rel := pp - (bd[0] as Vector2)
-						var nd: Vector2 = bd[1]
-						var along := absf(rel.x * nd.y - rel.y * nd.x)
-						var back := -rel.dot(nd)
-						if along < 1.6 and back > float(bd[2]) and back < float(bd[3]):
+						var ab := (bd[1] as Vector2) - (bd[0] as Vector2)
+						var u := (pp - (bd[0] as Vector2)).dot(ab) / maxf(ab.length_squared(), 0.001)
+						if u < -0.25 or u > 1.25:   # (a little past its ends: a bend opens a wedge behind it)
+							continue
+						var back := -(pp - (bd[0] as Vector2) - ab * u).dot((bd[2] as Vector2).lerp(bd[3], clampf(u, 0.0, 1.0)))
+						if back > float(bd[4]) and back < float(bd[5]):
 							inside = true
 			if inside:
 				if piece.size() >= 2:
