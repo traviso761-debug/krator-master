@@ -185,8 +185,8 @@ static func _goods(k: Cd, what: String, x0: float, x1: float, y: float, d: float
 				step = t + (0.002 if rng.randf() < 0.93 else 0.12)
 			"scrolls":
 				for q in 3:
-					k.lathe_z("mu.cm", Vector3(x + 0.045, y + 0.045 + 0.085 * q, d * 0.5), 0.042, d * 0.74, 12)
-					k.lathe_z("maho", Vector3(x + 0.045, y + 0.045 + 0.085 * q, d * 0.5), 0.016, d * 0.90, 8)
+					k.lathe_z("mu.cm", Vector3(x + 0.045, y + 0.045 + 0.085 * q, d * 0.12), 0.042, d * 0.74, 12)
+					k.lathe_z("maho", Vector3(x + 0.045, y + 0.045 + 0.085 * q, d * 0.05), 0.016, d * 0.90, 8)
 					if 0.09 * (q + 2) > room:
 						break
 				step = 0.092

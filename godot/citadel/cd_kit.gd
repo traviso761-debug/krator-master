@@ -1078,6 +1078,14 @@ func song(key: String, id: String, x: float, y: float, h: float, z := 0.0, len :
 	return L
 
 
+## a shallow disc on a wall, r across, its foot at c and its face d out of the wall towards +z, as everything on a wall here is drawn (the Sanctum's own
+## faces -z: used as it was, every medallion in this house showed its back, which is to say nothing)
+func lathe_z(key: String, c: Vector3, r: float, d: float, seg := 18) -> void:
+	push(Transform3D(Basis(Vector3.RIGHT, PI * 0.5), c))
+	lathe(key, PackedVector2Array([Vector2(r, 0.0), Vector2(r, d * 0.6), Vector2(r, d * 0.6), Vector2(r * 0.7, d), Vector2(0.0, d)]), seg)
+	pop()
+
+
 ## a part of a picture on a face of four corners: a, b its foot from left to right as one sees it, c, d its head from right to left; uv: which part
 func piece_of(key: String, a: Vector3, b: Vector3, c: Vector3, d: Vector3, uv: Rect2) -> void:
 	var bf := buf(key)

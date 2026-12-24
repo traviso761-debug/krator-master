@@ -14,6 +14,7 @@ const FOLK := 1 << 19               # the layer of people and of whatever moves 
 var sh: CdKit = null
 var clock: Array = []               # [lamp, energy, role, by, its own colour]
 var glass: Array = []
+var panes: Array = []             # its windows, in the world: {p: the middle of the sill in the inner face, n: outward, w, h, head, fill}
 var things: Array = []              # what one can use, read, open and take (cd_things.gd)
 var wants: Array = []               # stuffs used by what is not in the kit (a mover's, a doorway's): to be read with the rest
 var more: Array = []                # [{kit, y, bit}]: kits drawn a second time, upside down under still water (`mirrored`)

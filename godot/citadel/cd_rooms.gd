@@ -247,6 +247,8 @@ static func unit(z: Node3D, k: Cd, u: Dictionary, h: float) -> void:
 
 ## a window's own light: a panel of daylight just inside its glass; and what the sun may pass
 static func _window(z: Node3D, fr: Transform3D, op: Dictionary) -> void:
+	var pane := {"p": z.transform * (fr * Vector3(op["s"], float(op["y"]), 0.0)), "n": (z.transform.basis * -fr.basis.z), "w": op["w"], "h": op["h"], "head": op["head"], "fill": op.get("fill", "")}
+	(z.panes as Array).append(pane)      # (tools/dump_panes.gd writes them down for the walls outside: cd_z_shells.gd)
 	if op.has("lamp"):
 		var q: Array = op["lamp"]
 		var deep := float(op.get("fill_d", float(op.get("deep", 0.4)) * 0.7))

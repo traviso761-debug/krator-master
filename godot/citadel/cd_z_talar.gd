@@ -518,10 +518,10 @@ static func _things(z: Node3D, k: Cd) -> void:
 	p.bx("lq.cr", -1.36, 2.78, -0.12, 1.36, 3.0, 0.12, 0.03)
 	p.bx("gilt", -1.38, 2.86, -0.13, 1.38, 2.92, 0.13, 0.01)
 	for q: Array in [["copp", 0.90, 0.00, 0.05], ["gbeat", 0.84, 0.05, 0.012], ["copp", 0.60, 0.06, 0.012], ["gbeat", 0.54, 0.07, 0.014], ["copp", 0.27, 0.08, 0.03], ["gbeat", 0.21, 0.11, 0.05]]:
-		p.lathe_z(q[0], Vector3(0, 1.62, -float(q[2])), q[1], q[3], 56)
-	p.push(Transform3D(Basis(Vector3.UP, PI), Vector3(0, 1.62, 0)))
-	p.lathe_z("copp", Vector3.ZERO, 0.90, 0.03, 56)
-	p.pop()
+		p.push(Transform3D(Basis(Vector3.UP, PI), Vector3(0, 1.62, 0)))      # (it faces the court)
+		p.lathe_z(q[0], Vector3(0, 0, q[2]), q[1], q[3], 56)
+		p.pop()
+	p.lathe_z("copp", Vector3(0, 1.62, 0), 0.90, 0.03, 56)
 	for s: float in [-1.0, 1.0]:
 		p.tube("sk.cr", PackedVector3Array([Vector3(s * 0.45, 2.8, 0), Vector3(s * 0.42, 2.36, 0)]), 0.014, 6)
 	p.sol_box(-1.3, 0.0, -0.5, 1.3, 3.0, 0.5)

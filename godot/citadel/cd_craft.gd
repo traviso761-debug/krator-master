@@ -500,8 +500,8 @@ static func bookcase(k: Cd, w: float, h: float, n: int, seed_: int, o := {}) -> 
 			while x < w * 0.5 - 0.06:
 				for q in 3:
 					if 0.045 + 0.085 * q + 0.045 < step - 0.03 and rng.randf() < 0.9:
-						p.lathe_z("mu.cm", Vector3(x, y + 0.045 + 0.085 * q, d * 0.5), 0.041, d * 0.74, 10)
-						p.lathe_z("maho", Vector3(x, y + 0.045 + 0.085 * q, d * 0.5), 0.015, d * 0.90, 7)
+						p.lathe_z("mu.cm", Vector3(x, y + 0.045 + 0.085 * q, d * 0.12), 0.041, d * 0.74, 10)
+						p.lathe_z("maho", Vector3(x, y + 0.045 + 0.085 * q, d * 0.05), 0.015, d * 0.90, 7)
 				x += 0.09
 		else:
 			_books(p, -w * 0.5 + 0.045, w * 0.5 - 0.045, y, d, step - 0.03, rng, o.get("keys", SPINES))

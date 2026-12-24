@@ -380,7 +380,9 @@ static func _ends(z: Node3D, k: Cd) -> void:
 						if (i + j) % 2 == 0:
 							g.ball("gilt", Vector3(x0 + 0.34 + 0.38 * i, y - 0.68 + 0.34 * j, e * 0.07), 0.052, 10, 0.8)
 			var hx := (2.0 if s < 0.0 else 0.19) + x0
-			g.lathe_z("bron", Vector3(hx, 1.32, e * 0.075), 0.12, 0.05, 20)
+			g.push(Transform3D(Basis(Vector3.UP, 0.0 if e > 0.0 else PI), Vector3(hx, 1.32, e * 0.075)))
+			g.lathe_z("bron", Vector3.ZERO, 0.12, 0.05, 20)
+			g.pop()
 			var rg := PackedVector3Array()
 			for j in 25:
 				rg.append(Vector3(hx + sin(TAU * j / 24.0) * 0.15, 1.18 - cos(TAU * j / 24.0) * 0.15, e * 0.125))
