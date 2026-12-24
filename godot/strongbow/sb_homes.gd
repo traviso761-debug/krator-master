@@ -39,7 +39,7 @@ const WALLS := {
 	"xa_scrap_guild_salvage": [-17.0, -7.0, 5.0, 7.0, 0.1, 0.07, 3.2, 0], "xa_scrap_guild_hall": [-9.04, -7.54, 9.04, 7.53, 0.09, 0.08, 5.0, 0],
 	"xa_scrap_bazaar": [-15.0, -6.0, 15.0, 3.2, 0.0, 0.0, 0.0, 0], "xa_scrap_shacks": [-6.85, -2.04, 6.85, 2.08, 0.0, 0.0, 0.0, 0],
 	"xa_scrap_hull": [-3.3, -4.5, 3.3, 4.5, 0.3, 0.0, 3.0, 0], "xa_scrap_tower": [-4.49, -4.49, 4.49, 4.49, 0.07, 0.07, 2.2, 0],
-	"xa_scrap_bath": [-5.99, -13.0, 5.99, 6.9, 0.08, 0.0, 5.0, 0], "xa_scrap_tank_house": [-2.44, -2.44, 2.44, 0.0, 0.0, 0.0, 0.0, 1]}
+	"xa_scrap_bath": [-5.99, -13.0, 5.99, 6.9, 0.08, 0.0, 5.0, 0], "xa_scrap_tank_house": [-2.78, -2.78, 2.78, 0.0, 0.0, 0.0, 0.0, 1]}
 const MASK_CELL := 0.5
 const HOLD_STEP := 2.0                         # the stone holding the hill, in pieces this long at most
 ## the steps up to a door that stands over the street: from this drop on, before a yard no deeper than this; a riser, a tread, the landing's length, the flight's width, the terrace's top under

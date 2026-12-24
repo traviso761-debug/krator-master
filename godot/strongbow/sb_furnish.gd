@@ -63,7 +63,7 @@ static func plan(L: Dictionary) -> Dictionary:
 	return out
 
 
-## a lantern hung in each room without a lamp, a low table under it in one with nothing at all
+## a lantern hung in each room without a lamp, the brighter the higher it hangs, a low table under it in one with nothing at all
 static func _lanterns(p: Dictionary) -> void:
 	for R: Dictionary in p["rooms"]:
 		var id := str(R["id"])
@@ -79,7 +79,7 @@ static func _lanterns(p: Dictionary) -> void:
 			continue
 		var h: Vector3 = at.call(y1 - 0.55)
 		p["records"].append(SbRooms._lantern("xaset_post_lantern", h, id))
-		p["lamps"].append({"at": [h.x, h.y - 0.1, h.z], "amp": 0.6, "color": "#ffeacb", "radius": maxf(5.5, (y1 - y0) * 1.5), "hours": [17.5, 31.0], "kind": "bulb", "room": id, "key": "lantern"})
+		p["lamps"].append({"at": [h.x, h.y - 0.1, h.z], "amp": 0.6 * maxf(1.0, pow((y1 - y0) / 3.0, 2.0)), "color": "#ffeacb", "radius": maxf(5.5, (y1 - y0) * 2.0), "hours": [17.5, 31.0], "kind": "bulb", "room": id, "key": "lantern"})
 
 
 static func lamps_of(records: Array) -> Array:

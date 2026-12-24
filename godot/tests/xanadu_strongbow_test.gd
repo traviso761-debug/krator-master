@@ -552,6 +552,17 @@ func _homes(homes: Node3D, P: Array, k: float, X: Transform3D) -> void:
 	ok("  the walls it knows are the ones the kit draws (a house's %.2f m off, a row's %.2f)" % [fit.call("xa_scrap_house", "xa_scrap_house"), fit.call("xa_scrap_row", "xa_scrap_row")],
 		float(fit.call("xa_scrap_house", "xa_scrap_house")) < 0.25 and float(fit.call("xa_scrap_row", "xa_scrap_row")) < 0.25)
 	ok("  negative: a row's are not a house's (%.2f m off)" % fit.call("xa_scrap_house", "xa_scrap_row"), float(fit.call("xa_scrap_house", "xa_scrap_row")) > 2.0)
+	var tank := PackedVector3Array()
+	for id: String in faces:
+		if id.get_slice(" ", 0) == "xa_scrap_tank_house":
+			tank.append_array(faces[id])
+	var drum := TriangleMesh.new()
+	drum.create_from_faces(tank)
+	var off := 0.0
+	for i in 8:      # (its back half, from the middle out: the hill cut too narrow showed as grass up the wall inside)
+		var h := drum.intersect_segment(Vector3(0.0, 1.2, 0.0), Vector3(0.0, 1.2, 0.0) + Vector3(cos(PI + (i + 0.5) * PI / 8.0), 0.0, sin(PI + (i + 0.5) * PI / 8.0)) * 6.0)
+		off = maxf(off, absf(Vector2((h["position"] as Vector3).x, (h["position"] as Vector3).z).length() - SbHomes._walls("xa_scrap_tank_house").end.x) if not h.is_empty() else INF)
+	ok("  and a tank's drum (%.2f m off)" % off, off < 0.1)
 	ok("  their ground floors are boarded (%d rooms' floors)" % int(M.get("floors", 0)), int(M.get("floors", 0)) >= int(M["hollow"]) and homes.has_node("Floors"))
 	_inner(homes.get_node("Inner"), faces)
 	_hill(homes, P, k)
@@ -573,7 +584,7 @@ func _inner(inner: Node3D, faces: Dictionary) -> void:
 			var G: PackedVector3Array = F[key]
 			G.append_array(n.multimesh.mesh.get_faces())
 			F[key] = G
-	var n := {"doors": 0, "gap": 0, "shut": 0, "flights": 0, "lid": 0, "beside": 0, "rooms": 0, "hole": 0, "air": 0, "airless": 0}
+	var n := {"doors": 0, "gap": 0, "shut": 0, "flights": 0, "lid": 0, "beside": 0, "rooms": 0, "hole": 0, "air": 0, "airless": 0, "sheets": 0, "one": 0.0, "apart": 0.0}
 	var bad := []
 	var lids := []
 	var holes := []
@@ -618,6 +629,20 @@ func _inner(inner: Node3D, faces: Dictionary) -> void:
 					if tm.intersect_segment(at + q + nr * 0.3, at + q - nr * 0.45).is_empty():
 						n["gap"] += 1
 						bad.append("%s to %s" % [R["id"], d["to"]])
+		for h: float in (SbInner.data().get(key, {}) as Dictionary).get("sheets", []):
+			n["sheets"] += 1
+			var K: PackedVector3Array = F[key]
+			var ways := [0.0, 0.0]       # what looks up in that plane, and down: either alone does no harm
+			for i in range(0, K.size(), 3):
+				var y := (K[i].y + K[i + 1].y + K[i + 2].y) / 3.0 - h
+				if absf(y) > 0.012 or absf(K[i].y - K[i + 1].y) + absf(K[i].y - K[i + 2].y) > 0.001:
+					continue
+				var c := (K[i + 1] - K[i]).cross(K[i + 2] - K[i])
+				if absf(y) < 0.004:
+					ways[int(c.y > 0.0)] += c.length() * 0.5
+				else:
+					n["apart"] += c.length() * 0.5
+			n["one"] += minf(ways[0], ways[1])
 		for f: Array in (SbInner.data().get(key, {}) as Dictionary).get("flights", []):
 			n["flights"] += 1
 			var a := Vector3(f[0], f[2], f[1])
@@ -636,6 +661,7 @@ func _inner(inner: Node3D, faces: Dictionary) -> void:
 	ok("  the walls between their rooms are drawn beside and over each door (%d gaps at %d), the doors open (%d shut)" % [n["gap"], n["doors"], n["shut"]], int(n["doors"]) > 40 and int(n["gap"]) + int(n["shut"]) == 0, str(bad.slice(0, 8)))
 	ok("  and their stairs, up through open wells (%d of %d places not)" % [n["lid"], int(n["flights"]) * 4], int(n["flights"]) > 15 and int(n["lid"]) == 0, str(lids.slice(0, 12)))
 	ok("    negative: beside them the floor is whole (%d places)" % n["beside"], int(n["beside"]) > int(n["flights"]) * 3)
+	ok("  no floor lies in one plane with the ceiling under it (%.0f m2 in %d places; %.0f m2 set apart)" % [n["one"], n["sheets"], n["apart"]], int(n["sheets"]) > 10 and float(n["one"]) < 1.0 and float(n["apart"]) > 1000.0)
 	ok("  each open room upstairs has a drawn floor (%d of %d not)" % [n["hole"], n["rooms"]], int(n["rooms"]) > 20 and int(n["hole"]) == 0, str(holes.slice(0, 12)))
 	ok("    negative: of the %d kept shut, %d have none" % [n["airless"], n["air"]], int(n["air"]) >= 5)
 

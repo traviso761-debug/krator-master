@@ -3,6 +3,7 @@ extends RefCounted
 ## xanadu/xa_rooms.gd makes them solid, but nothing showed them, and each upper floor was drawn whole over the stairs up through it.
 ## sb_inner.json (tools/strongbow_inner.py, measured on the pack) has them for each kind of house: partitions out to the drawn walls and
 ## up to the drawn ceilings, the pieces over their doors, flights, and the wells cut in the floors (cut(), before the kit's meshes are made).
+## Where a floor's sheet and a ceiling's lie in one plane, and flickered, they are set APART.
 
 const SbHuman := preload("res://strongbow/sb_human.gd")
 const XaRooms := preload("res://xanadu/xa_rooms.gd")
@@ -12,6 +13,7 @@ const CHUNK_M := 80.0
 const FAR := 160.0                             # drawn this near (seen through a window or a door)
 const RISER := 0.2
 const TREAD_T := 0.22                          # a tread's block, deep enough to meet the next one's
+const APART := 0.008
 const LINED := 0.1                             # a floor thicker than this shows its edge round a well
 
 static var _doc := {}
@@ -32,8 +34,9 @@ static func cut(city: KratorMultikitCity, kit: String) -> int:
 	var n := 0
 	for key: String in data():
 		var P: Dictionary = city.protos.get("%s:%s#0" % [kit, key], {})
-		if P.is_empty() or wells(key).is_empty():
+		if P.is_empty():
 			continue
+		var sheets: Array = (data()[key] as Dictionary)["sheets"]
 		var all := []
 		for w: Array in wells(key):
 			var q := AABB(Vector3(w[0], w[4], w[1]), Vector3(w[2] - w[0], w[5] - w[4], w[3] - w[1]))
@@ -41,7 +44,8 @@ static func cut(city: KratorMultikitCity, kit: String) -> int:
 		var keep := []
 		for S: Dictionary in P["surfaces"]:
 			var arr: Array = S["arrays"]
-			var c := SbHuman.cut_arrays(arr, all)
+			_part(arr, sheets)
+			var c := SbHuman.cut_arrays(arr, all) if not all.is_empty() else 0
 			n += c
 			if c > 0:
 				S["tris"] = (arr[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
@@ -49,6 +53,25 @@ static func cut(city: KratorMultikitCity, kit: String) -> int:
 				keep.append(S)
 		P["surfaces"] = keep
 	return n
+
+
+## the level faces at any of these heights, those that look up a little up and those that look down a little down
+static func _part(arr: Array, sheets: Array) -> void:
+	if sheets.is_empty():
+		return
+	var V: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var N: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
+	var moved := false
+	for i in V.size():
+		if absf(N[i].y) < 0.95:
+			continue
+		for h: float in sheets:
+			if absf(V[i].y - h) < 0.003:
+				V[i].y += APART * signf(N[i].y)
+				moved = true
+				break
+	if moved:
+		arr[Mesh.ARRAY_VERTEX] = V
 
 
 ## the partitions and flights of every lot whose rooms stand open, drawn near

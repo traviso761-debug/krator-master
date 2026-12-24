@@ -7,6 +7,7 @@ draws the shell alone, each upper floor whole over the stairs. This writes, for 
            or the piece over a door
   flights  [x, z, y of its foot, x, z, y of its head, width]
   wells    [x0, z0, x1, z1, y0, y1]: what of the floor over a flight goes, from the ceiling under it to its boards
+  sheets   heights at which a floor's sheet and the ceiling's under it lie in one plane, over SHARED m2 or more, and flicker
 into godot/strongbow/sb_inner.json, which strongbow/sb_homes.gd draws. It lists the open rooms with no drawn floor (they must stay
 shut: XaRooms.SCRAP_OPEN). Run it again when the kit pack or the records change:  python tools/strongbow_inner.py [--check]
 """
@@ -24,6 +25,7 @@ DRAWN = 0.5      # a partition with this much of its face drawn already is the k
 THICK = 0.12     # as the records' rooms leave between them
 REACH = 1.4      # a partition's end is this far from the drawn wall at most
 SIDE = 0.45      # a well's half width
+SHARED = 15.0
 
 
 def kit():
@@ -80,6 +82,30 @@ def drawn(T, x0, x1, z0, z1, y0, y1):
             tot += 1
             hit += t is not None and t < (x1 - x0 if ax == 0 else z1 - z0) + 0.1
     return hit / tot
+
+
+def sheets(T):
+    n = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0])
+    a = np.linalg.norm(n, axis=1)
+    m = (a > 0.02) & (np.abs(n[:, 1]) > 0.99 * a)
+    T, up, y = T[m], n[m][:, 1] > 0, np.round(T[m][:, :, 1].mean(1), 3)
+    out = []
+    for h in sorted(set(y)):
+        q = y == h
+        if min(a[m][q & up].sum(), a[m][q & ~up].sum()) / 2 < SHARED:
+            continue
+        lo, hi = T[q].min((0, 1)), T[q].max((0, 1))
+        X = np.stack(np.meshgrid(np.linspace(lo[0], hi[0], 60), np.linspace(lo[2], hi[2], 40)), -1).reshape(-1, 2)
+        cov = []
+        for w in (q & up, q & ~up):
+            c = np.zeros(len(X), bool)
+            for f in T[w][:, :, [0, 2]]:
+                d = np.stack([(f[(i + 1) % 3][0] - f[i][0]) * (X[:, 1] - f[i][1]) - (f[(i + 1) % 3][1] - f[i][1]) * (X[:, 0] - f[i][0]) for i in range(3)])
+                c |= (d >= 0).all(0) | (d <= 0).all(0)
+            cov.append(c)
+        if (cov[0] & cov[1]).mean() * (hi[0] - lo[0]) * (hi[2] - lo[2]) >= SHARED:
+            out.append(h)
+    return out
 
 
 def floor_under(T, r):
@@ -186,8 +212,10 @@ def main():
         n = len([1 for r in items[key]['rooms'] for x in r['doors'] if x.get('to') != 'street']) // 2
         bare = [r['id'][len(key) + 1:] for r in items[key]['rooms'] if r['y'] > .3 and floor_under(K[k], r) < .9]
         print('%-24s %2d walls (%d inner doors), %d flights, %d wells%s' % (key, len(d['walls']), n, len(d['flights']), len(d['wells']), ('; NO FLOOR in ' + ', '.join(bare)) if bare else ''))
+        d = {a: [[round(float(x), 3) for x in q] for q in v] for a, v in d.items()}
+        d['sheets'] = [round(float(h), 3) for h in sheets(K[k])] if items[key]['rooms'] else []
         if any(d.values()):
-            doc[key] = {a: [[round(float(x), 3) for x in q] for q in v] for a, v in d.items()}
+            doc[key] = d
     text = '{\n' + ',\n'.join('"%s": {\n%s\n}' % (k, ',\n'.join('  "%s": [%s]' % (a, ',\n    '.join(json.dumps(q) for q in v)) for a, v in d.items())) for k, d in doc.items()) + '\n}\n'
     path = G / 'strongbow/sb_inner.json'
     if '--check' in sys.argv:
