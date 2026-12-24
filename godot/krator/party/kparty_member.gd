@@ -77,6 +77,7 @@ func setup(p_preset: Dictionary, p_ground: Callable) -> void:
 		# that overrides _process: set_process(false) before add_child alone left every member's figure posed twice a
 		# frame (its IK and cloth run twice, and its clip at double speed)
 		fig.ready.connect(fig.set_process.bind(false), CONNECT_ONE_SHOT)
+		fig.ground = ground_under
 		add_child(fig)
 		# what the character wears and holds are its items from the start
 		inv.wear_from(fig.record, fig.held)
@@ -133,6 +134,12 @@ func set_selected(on: bool) -> void:
 
 func feet() -> Vector3:
 	return global_position if is_inside_tree() else position
+
+
+## the ground under a point of the world, for its figure to lie on (KCharFigure.ground)
+func ground_under(p: Vector3) -> float:
+	var o := global_position - position
+	return (float(ground_y.call(p.x - o.x, p.z - o.z)) if ground_y.is_valid() else position.y) + o.y
 
 
 func place(at: Vector3, p_yaw: float = NAN) -> void:

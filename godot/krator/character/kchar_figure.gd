@@ -872,6 +872,7 @@ func apply(rec: Dictionary) -> void:
 	if crowd_lite:
 		set_process(false)
 	record = rec
+	var lay := _pose_it_lies_in()
 	var base_sc := float(kit.get("scale", 1.0))
 	var rec_sc := float(rec["scale"]) if rec.get("scale") != null else 1.0
 	# a child (CHILDREN.md; KCharFigure apply): its stature, its legs (the clips' hips motion, a quicker cadence), its head;
@@ -886,6 +887,9 @@ func apply(rec: Dictionary) -> void:
 	stride = size * hips_k
 	cadence = 1.0 / sqrt(maxf(0.1, size * hips_k))
 	skeleton.scale = Vector3.ONE * size
+	_let = -1.0                          # (another body, or other soles: how it lies is worked out anew, and at once)
+	if _lie != null:
+		_lie.clip = ""
 	_face_off.clear()
 	_jaw_set = false
 	_blink_mis_ready = false
@@ -1168,8 +1172,33 @@ func apply(rec: Dictionary) -> void:
 	KCharExtraplanar.sync(self, want, w)
 	if debug_mode != 0:
 		set_debug_mode(debug_mode)
-	if _clip == "":
+	if not lay.is_empty() and lay["size"] == size and lay["t"] == morph["t"]:
+		_lay_as(lay)
+	elif _clip == "":
 		rest_pose()
+
+
+## the pose of one who lies, and what stood it there: dead and stripped of its clothes it may be stepped no more, and the
+## clothes' rests are worked out on it upright. Nothing for one who does not lie
+func _pose_it_lies_in() -> Dictionary:
+	if not lying:
+		return {}
+	var at := PackedVector3Array()
+	var turned: Array[Quaternion] = []
+	for b in skeleton.get_bone_count():
+		at.append(skeleton.get_bone_pose_position(b))
+		turned.append(skeleton.get_bone_pose_rotation(b))
+	return {"at": at, "turned": turned, "y": skeleton.position.y, "shifted": _shifted.duplicate(true), "size": size, "t": morph["t"]}
+
+
+func _lay_as(lay: Dictionary) -> void:
+	for b in (lay["at"] as PackedVector3Array).size():
+		skeleton.set_bone_pose_position(b, lay["at"][b])
+		skeleton.set_bone_pose_rotation(b, lay["turned"][b])
+	# (its boots off, its joints stand lower: not where it lies)
+	var h := skeleton.get_bone_pose_position(_hips)
+	skeleton.set_bone_pose_position(_hips, h + skeleton.basis.inverse() * Vector3(0.0, float(lay["y"]) - skeleton.position.y, 0.0))
+	_shifted = lay["shifted"]
 
 
 func _lin(hex: String, g: float) -> Color:
@@ -1282,6 +1311,7 @@ func _tinted(mat: Material, role: String, part: Dictionary, rec: Dictionary, gai
 
 
 func rest_pose() -> void:
+	picked_up()
 	var J: Array = skel["joints"]
 	for i in J.size():
 		skeleton.set_bone_pose_rotation(i, KChar._q(J[i]["r"]))
@@ -1732,6 +1762,30 @@ func _unshift() -> void:
 	_shifted.clear()
 
 
+# ... nor do they turn every joint (a fighter's fall leaves the shoulders be, walk_head_basket the head, most kk_* clips
+# half the spine), and the player leaves such a joint as it stands: the passes turned it on from where they had left it,
+# step after step (the shoulders of one thrown went round five times a second, and stopped with the arms in the air). It
+# goes back to where they found it first, unless something else has turned it since. In a step that has no clip to
+# start from (dt below 0) it stays, as the other joints do
+const LOOSE := ["Spine", "Spine1", "Spine2", "Neck", "Head", "LeftShoulder", "LeftArm", "LeftForeArm", "LeftHand",
+		"RightShoulder", "RightArm", "RightForeArm", "RightHand", "LeftToeBase", "RightToeBase"]
+var _loose := {}                        # bone -> [its turn before the passes, the one they left it in]
+
+
+func _unturn(dt: float) -> void:
+	if _loose.is_empty():
+		for n: String in LOOSE:
+			if skeleton.find_bone(n) >= 0:
+				_loose[skeleton.find_bone(n)] = [null, null]
+	for b: int in _loose:
+		var e: Array = _loose[b]
+		var q := skeleton.get_bone_pose_rotation(b)
+		if e[1] == null or q != e[1]:
+			e[0] = q
+		elif dt >= 0.0 and _in_clip():
+			skeleton.set_bone_pose_rotation(b, e[0])
+
+
 func _turned(b: int) -> Quaternion:
 	return _gp(b).basis.get_rotation_quaternion() * skeleton.get_bone_global_rest(b).basis.get_rotation_quaternion().inverse()
 
@@ -1752,23 +1806,93 @@ func _pose_change() -> Dictionary:
 const LET_S := 0.3                      # it goes, or comes, over at least so long
 const LET_AT := [0.35, 0.65]            # the way from the hips to the neck climbs less than this of its length: it is down; more: up
 var _let := 0.0                         # how much of the posture is gone; below 0: what is due, at once
+var _stays := false                     # the clip is the one it stays down in
+var _give := 0.0                        # how far _let and what goes with it may move in this step
 
 
-func _let_go(dt: float) -> float:
+func _let_go(dt: float) -> void:
 	var to := 0.0
-	if _clip != "" and _clip == looping and (_at_end or player.get_animation(_clip).loop_mode == Animation.LOOP_NONE):
+	_stays = _in_a_fall()
+	if _stays:
 		var nk := skeleton.find_bone("Neck")
 		if nk >= 0:
 			to = 1.0 - smoothstep(LET_AT[0], LET_AT[1], (_gp(nk).origin - _gp(_hips).origin).normalized().y)
-	_let = to if _let < 0.0 else move_toward(_let, to, dt / LET_S)
-	return _let
+	_give = INF if _let < 0.0 else maxf(dt, 0.0) / LET_S
+	_let = move_toward(maxf(_let, 0.0), to, _give)
 
 
-func _posture(force := false, dt := 0.0) -> void:
+# ... and it lies on the ground: the clips of the falls end a hand's breadth over it, or in it. How the joints give for
+# the body to lie (kchar_lie.gd) is worked out as it goes down
+const KCharLie := preload("res://krator/character/kchar_lie.gd")
+var _lie: KCharLie = null
+## it lies on the ground, at rest: a host may leave it unstepped from here on. (KRagdoll and KCharLie.settle set it too)
+var lying := false
+## a point of the world -> the ground's height under it there, in the world. A host whose ground slopes sets it, and one
+## who stays down lies along the slope; without it the ground is this node's own floor
+var ground := Callable()
+
+
+## the clip it is in is one it stays in
+func _in_a_fall() -> bool:
+	return _clip != "" and _clip == looping and (_at_end or player.get_animation(_clip).loop_mode == Animation.LOOP_NONE)
+
+
+## in a fall it will stay down in, and not at rest yet
+func is_falling() -> bool:
+	return _stays and not lying and not (_at_end and (_lie == null or not _lie.lies))
+
+
+## its host has it from here on and poses it (bound, sat up): it lies no more, nor is it eased out of lying
+func picked_up() -> void:
+	if _lie != null:
+		_lie.let_go(self)
+		_lie = null
+	_rise = null
+	lying = false
+	_let = -1.0
+
+
+func _lie_down(dt: float) -> void:
+	lying = false
+	if _rise != null and _rise.held:     # (its host has it get up, and the get-up has not begun)
+		_rise.hold(self)
+		return
+	if _stays and (_lie == null or _lie.clip != _clip):
+		_lie = KCharLie.new()
+		_lie.fall(self, _clip)
+	if _lie != null:
+		if _stays:
+			_lie.bring_down(self, _let, _give, _at_end)
+			lying = _lie.rests and _rise == null
+		elif _let <= 0.0:
+			_lie.let_go(self)
+			_lie = null
+	if _rise != null and not _rise.step(self, dt):
+		_rise = null
+
+
+# ... and it gets up from there
+const KCharRise := preload("res://krator/character/kchar_rise.gd")
+var _rise: KCharRise = null
+
+
+## the next clip begins from the pose it lies in, wherever its host stands its node until then
+func gets_up() -> void:
+	_rise = KCharRise.new(self)
+
+
+## the yaw to stand its node with then: the get-ups lie with the head behind them
+func lying_yaw() -> float:
+	var on := skeleton.global_basis if is_inside_tree() else skeleton.basis
+	var d := on * (_gp(_hips).origin - _gp(skeleton.find_bone("Head")).origin)
+	return atan2(d.x, d.z)
+
+
+func _posture(force := false) -> void:
 	_unshift()
 	if posture.is_empty() or (not force and not _in_clip()):
 		return                              # the rest pose (the A-pose clothes are fitted in) stays as it is
-	var some := 1.0 if force else 1.0 - _let_go(dt)
+	var some := 1.0 if force else 1.0 - _let
 	if some <= 0.0:
 		return
 	var ch := {} if force else _pose_change()     # forced (the chains' rest): the body's angles alone
@@ -1901,11 +2025,28 @@ func _hold_seat() -> void:
 
 
 func _after_clip(dt: float) -> void:
-	_posture(false, dt)
+	# (a thing put in its hands or taken from them: over the pose the last step left. One who lies, or goes down, stays in
+	# that: laid down over again it went under the ground, and a body being stripped is stepped no more)
+	if dt < 0.0 and (lying or _lie != null or _in_a_fall()):
+		return
+	_unturn(dt)
+	_let_go(dt)
+	_posture()
+	_lie_down(dt)
 	_look(dt)
 	_nictitating_step(dt)
 	_arms2(dt)
+	# (the limbs of one who lies are where they lie: a robot's broad chest put its arms in the ground, and one thrown with
+	# its legs across each other had them part in the first step of its get-up)
+	var down := smoothstep(0.0, 1.0, _rise.left) if _rise != null else (_let if _lie != null and _lie.lies else 0.0)
+	var as_it_lies := {}
+	if down > 0.0:
+		for n: String in BF_TURNS:
+			var b := skeleton.find_bone(n)
+			as_it_lies[b] = skeleton.get_bone_pose_rotation(b)
 	_body_fix()
+	for b: int in as_it_lies:
+		skeleton.set_bone_pose_rotation(b, skeleton.get_bone_pose_rotation(b).slerp(as_it_lies[b], down))
 	_hold_seat()
 	_toes_flat()
 	_grip()
@@ -1920,6 +2061,8 @@ func _after_clip(dt: float) -> void:
 	if dt > 0.0:
 		_nh_t += dt
 	_digitigrade(dt)
+	if _lie != null:
+		_lie.bring_own(self, _let, true)
 	if not _kx.is_empty():
 		KCharExtraplanar.pre_cloth(self, dt)
 	_cloth_step(dt)
@@ -1931,6 +2074,8 @@ func _after_clip(dt: float) -> void:
 	_tassels(dt)
 	if not _kx.is_empty():
 		KCharExtraplanar.update(self, dt)
+	for b: int in _loose:
+		_loose[b][1] = skeleton.get_bone_pose_rotation(b)
 
 
 # twin of look in 50-figure.js: the head and the eyes turned toward a target ahead (clips.json look): look.ahead metres
@@ -5855,6 +6000,7 @@ const UPLOW := 0.7
 const BFRELAX := 0.25                    # the kept turns ease back to the clip's over this much clip time
 const BFSPEED := 2.5                     # a push turns a bone at most this many radians a clip second
 const BFARM := 1.2                       # an arm's kept turn at most (a thigh's LEGSWING)
+const BF_TURNS := ["LeftUpLeg", "RightUpLeg", "LeftArm", "RightArm", "LeftForeArm", "RightForeArm", "Left2Arm", "Right2Arm", "Left2ForeArm", "Right2ForeArm"]
 var _bf_kept := {}                       # bone name -> Quaternion: the turns kept from the frame before
 var _bf_clip := {}                       # bone name -> the clip's turn this frame, before bodyFix
 var _bf_last := -1.0
@@ -6785,6 +6931,12 @@ func play(clip: String) -> void:
 	_pose_from = _pose_change() if _clip != "" else posture_clips.get(clip, {})
 	_pose_fade = 0.0
 	_at_end = false
+	if player.has_animation(clip):
+		# (also from the pose it has got to as it gets up: struck down again)
+		if not _rise.held if _rise != null else (lying or _lie != null and _lie.lies and _let > 0.0):
+			gets_up()
+		if _rise != null:
+			_rise.begin(self)
 	_clip = clip
 	if clip == "" or not player.has_animation(clip):
 		_clip = ""
@@ -6799,7 +6951,10 @@ func play(clip: String) -> void:
 	if not once:
 		looping = clip
 	player.get_animation(clip).loop_mode = Animation.LOOP_NONE if once else Animation.LOOP_LINEAR
-	player.play(clip, 0.25)
+	if _rise == null:
+		player.play(clip, 0.25)
+	else:
+		player.play_section(clip, _rise.joins(clip), -1.0, 0.0)      # (a seek after play() poses the body at once, for a frame)
 	# _body_fix eases its turns by the clip's own time: from here on by the new one's (it took the way from one clip's
 	# time to the other's for time gone by and let every turn go at once: a hand or a foot jumped)
 	_bf_last = -1.0 if rested else player.current_animation_position
@@ -6840,6 +6995,10 @@ func stay_at_end() -> void:
 	_at_end = not player.is_playing()
 	_bf_last = -1.0                      # (and its arms out of the body at once, the posture let go)
 	_let = -1.0
+	if _rise != null and _rise.held:
+		_rise.hold(self)
+	else:
+		_rise = null
 
 
 # ---- blinks (the twin of blinks in 50-figure.js): drives mesh 'blink' shapes on animal heads (therians, lizards, frogs)
@@ -7964,7 +8123,6 @@ func step_crowd_lod(dt: float, near_ik: bool = true) -> void:
 		return
 	if not _shifted.is_empty():
 		_unshift()
-	_let = -1.0                          # (no posture here: a next step in full takes what is due of it)
 	skeleton.set_bone_pose_position(_hips, KChar._v(skel["joints"][_hips]["t"]))
 	var ran := player.is_playing()
 	player.advance(dt * cadence)
@@ -7972,6 +8130,10 @@ func step_crowd_lod(dt: float, near_ik: bool = true) -> void:
 	# (the morph moves the hips the clip has set, in the step a clip ends too: a child stood a grown one's height for it)
 	skeleton.set_bone_pose_position(_hips, _hips_clip() + morph["d"][_hips])
 	_clip_over(ran)
+	_let_go(dt)
+	_lie_down(dt)
+	if _lie != null:
+		_lie.bring_own(self, _let, false)
 	if near_ik and _clip != "":          # (in that step too: the hands left an axe by half a metre for it)
 		_grip()
 		if held["R"] != null or held["L"] != null:

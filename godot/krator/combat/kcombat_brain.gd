@@ -66,6 +66,7 @@ var clip_history: Array[String] = []
 var _downed_phase: int = 0
 var _getup_clip: String = "ual_get_up"
 var _getup_duration: float = 0.65
+var _fallen := false                     # its figure stays in the fall it is in (KCharFigure.looping) until it gets up
 
 # Active swing tracking & 4-arm mid-swing parry counter
 var active_attack_link: Dictionary = {}
@@ -487,7 +488,20 @@ func enter_downed(fall_clip: String = "knock_down", getup_clip: String = "ual_ge
 	_getup_clip = getup_clip if getup_clip != "" else "ual_get_up"
 	_getup_duration = maxf(0.25, getup_dur)
 	_set_state(State.DOWNED, maxf(0.30, fall_dur))
-	play_resolved_clip(fall_clip if fall_clip != "" else "knock_down")
+	var fall := play_resolved_clip(fall_clip if fall_clip != "" else "knock_down")
+	# (it lies where the fall ends: a clip played once goes back to the guard as it ends, and one down for longer than its
+	# fall stood up again before it got up. Not where the lookup put an idle in the fall's place)
+	if figure != null and figure._clip == fall and fall != resolve_clip(idle_clip):
+		_fallen = true
+		figure.looping = fall
+		figure.player.get_animation(fall).loop_mode = Animation.LOOP_NONE
+
+
+## no longer in its fall: its clips go back to its guard again
+func _off_the_ground() -> void:
+	if _fallen and figure != null:
+		figure.looping = resolve_clip(idle_clip)
+	_fallen = false
 
 
 func on_slot_promoted(defender: Node) -> void:
@@ -497,6 +511,8 @@ func on_slot_promoted(defender: Node) -> void:
 
 func _set_state(next_state: State, duration: float = 0.0) -> void:
 	var prev := state
+	if next_state != State.DOWNED:
+		_off_the_ground()
 	state = next_state
 	state_time = 0.0
 	state_duration = duration
@@ -617,6 +633,7 @@ func tick(dt: float) -> void:
 						stats.restore_post_guard_break_poise()
 					state_time = 0.0
 					state_duration = _getup_duration
+					_off_the_ground()
 					play_resolved_clip(_getup_clip)
 				else:
 					_return_to_idle_or_buffer()
