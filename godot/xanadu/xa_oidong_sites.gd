@@ -75,6 +75,9 @@ const FACE_LIP_OUT := 5.0            # all of it stands this far out over the dr
 const FACE_BATTER := 40.0            # the face's foot this far out from its rim (at full height), in steps of a flow
 const FACE_LEAN := 26.0              # and at least so far out at its foot, most of it soon under the rim (behind the water as the root of the depth, as the water goes): behind the curtain, in its slot
                                      # and under the rim it stood 3 to 10 m off the ground's cliff, and the ground's far draws came through it, pale
+const FACE_TALL := Vector2(60.0, 240.0)  # past SCARP_R0 the face keeps its depth by the drop itself (none under the first, all from the second): it
+const FACE_TALL_OUT := 45.0          # thinned with the plain's easing to FACE_LIP_OUT on a wall still 500 m tall, and the far ground's coarse cells stood out of it, a pale strip
+const FACE_CAP := [44.0, 28.0, 14.0, 6.0]     # the cap's rows, so far back from the rim, just under the ground: seen where a far, coarse cell falls away before the rim
 const FACE_FLOW := 22.0              # a lava flow's height: near sheer, then a ledge (the trap profile)
 const FACE_RELIEF := 10.0            # its bays and buttresses
 const FACE_COL := 3.2                # the flows' columns: their width, and how far one stands proud of the next
@@ -606,11 +609,20 @@ func _down(S: Dictionary, p: Vector2) -> Vector2:
 	return (-g).normalized() if g.length() > 1e-4 else Vector2.ZERO
 
 
+## how much of its depth the face has at p: all of it within SCARP_R0, past that by the scarp's fading or the drop there, the more
+func _full(S: Dictionary, p: Vector2) -> float:
+	var w := XaGround.scarp_w(S, p)
+	if w >= 1.0:
+		return w
+	var od := _down(S, p)
+	return maxf(w, smoothstep(FACE_TALL.x, FACE_TALL.y, _h(p - od * 6.0) - _h(p + od * FACE_TALL_OUT)))
+
+
 func _fade(S: Dictionary, p: Vector2) -> float:
 	var v := p - (S["fall"] as Vector2)
 	var dd: Vector2 = S["fall_dir"]
 	var c := absf(v.dot(Vector2(-dd.y, dd.x)))
-	return XaGround.scarp_w(S, p) * (FACE_SIDE.x * smoothstep(FACE_GAP.x, FACE_GAP.y, c) + (1.0 - FACE_SIDE.x) * smoothstep(FACE_GAP.y, FACE_SIDE.y, c))
+	return _full(S, p) * (FACE_SIDE.x * smoothstep(FACE_GAP.x, FACE_GAP.y, c) + (1.0 - FACE_SIDE.x) * smoothstep(FACE_GAP.y, FACE_SIDE.y, c))
 
 
 ## one strip of the face between two points of the scarp's line, rows down to the ground below
@@ -669,7 +681,7 @@ func _face_strip(st: SurfaceTool, S: Dictionary, a: Vector2, b: Vector2) -> bool
 		# its foot, the lowest of three points out: a shallow face's own reach fell short of the drop, on the table still, and it
 		# ended a few metres down (a bare strip 10 m wide, 70 m north of the fall)
 		var bot := INF
-		var lean := FACE_LEAN * XaGround.scarp_w(S, p)
+		var lean := FACE_LEAN * _full(S, p)
 		for more: float in [0.0, 8.0, 16.0]:
 			bot = minf(bot, _h(p + od * (stand + maxf(FACE_BATTER * w, lean) + more)))
 		bot -= 4.0
@@ -694,8 +706,9 @@ func _face_strip(st: SurfaceTool, S: Dictionary, a: Vector2, b: Vector2) -> bool
 		var stand: float = C2[5]
 		var col: Array = []
 		# a cap from the rim back onto the table (none behind the curtain: the water's own edge)
-		var in_p := p - od * 6.0 * float(C2[6])
-		col.append([Vector3(in_p.x, minf(_h(in_p) - 0.3, ctop + 0.8), in_p.y) if float(C2[6]) > 0.0 else Vector3(p.x + od.x * stand, ctop, p.y + od.y * stand), Color(0.8, 0.8, 0.8)])
+		for back: float in FACE_CAP:
+			var in_p := p - od * back * float(C2[6])
+			col.append([Vector3(in_p.x, minf(_h(in_p) - 0.3, ctop + 0.8) if back <= 6.0 else _h(in_p) - 0.5, in_p.y) if float(C2[6]) > 0.0 else Vector3(p.x + od.x * stand, ctop, p.y + od.y * stand), Color(0.8, 0.8, 0.8)])
 		var s_out := FACE_BATTER * w * FACE_FLOW / maxf(ctop - bot, FACE_FLOW)
 		for r in range(nr + 1):
 			var y := clampf(float(r0 - r) * FACE_ROW, bot, ctop)
@@ -727,7 +740,7 @@ func _face_strip(st: SurfaceTool, S: Dictionary, a: Vector2, b: Vector2) -> bool
 			col.append([Vector3(q.x, y + (0.8 * float(C2[6]) if y >= ctop else 0.0), q.y), Color(sh * tint.r, sh * tint.g, sh * tint.b)])
 		grid.append(col)
 	for k2 in range(FACE_SPLIT):
-		for r2 in range(nr + 1):
+		for r2 in range(nr + FACE_CAP.size()):
 			var A0: Array = grid[k2][r2]
 			var B0: Array = grid[k2 + 1][r2]
 			var A1: Array = grid[k2][r2 + 1]
