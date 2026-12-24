@@ -4320,6 +4320,7 @@ func _cloth_step(dt: float) -> void:
 					if k > 0 and ch.has("rest"):     # (the step below sets each joint on its point)
 						skeleton.set_bone_pose_position(ch["bones"][k], (ch["rest"][k] as Vector3) - (ch["rest"][k - 1] as Vector3))
 			c["reset"] = true
+			c["lap"] = 0.0
 		return
 	var W := []
 	for cp in _caps:
@@ -4382,21 +4383,32 @@ func _cloth_step(dt: float) -> void:
 			tilted = true
 			grav = dn.normalized() * (C_GRAV / size)
 			ground = -1e9
-	for c in items:
-		_place_chains(c, player != null and player.is_playing())
-		for ch in c["chains"]:
-			_rigid(ch)
-			if c["reset"] or ch["x"].size() != ch["p"].size() or (ch["tw"][0] - ch["x"][0]).length() > 0.4:
-				ch["x"] = ch["tw"].duplicate()
-				ch["xp"] = ch["tw"].duplicate()
-		_ease_follow(c)
-		c["reset"] = false
 	var ht_up: Transform3D = _gp(_hips) * (_binds[_hips] as Transform3D) if _binds.has(_hips) else _gp(_hips)
 	var hs_up := maxf(ht_up.basis.z.length(), 1e-6)
 	var hu_y_up := ht_up.basis.y.y / hs_up
 	var hm_up: float = ((_binds[_hips] as Transform3D).affine_inverse().origin.y if _binds.has(_hips) else skeleton.get_bone_global_rest(_hips).origin.y)
 	var hip_r_up := (_gp(_hips).origin.y + skeleton.position.y / size) / maxf(hm_up, 0.3)
 	var up_body := hu_y_up > 0.55 and hip_r_up > 0.60
+	var lap := _lap_frame(INF if tilted else hip_r_up)
+	var on_lap := 0                     # how many garments lie on the lap so far, the lowest first
+	for c in items:
+		_place_chains(c, player != null and player.is_playing())
+		var anew := []
+		for ch in c["chains"]:
+			_rigid(ch)
+			if c["reset"] or ch["x"].size() != ch["p"].size() or (ch["tw"][0] - ch["x"][0]).length() > 0.4:
+				ch["x"] = ch["tw"].duplicate()
+				ch["xp"] = ch["tw"].duplicate()
+				anew.append(ch)
+		_ease_follow(c)
+		c["laid"] = _lay_lap(c, lap, on_lap, ground)
+		if c["laid"]:
+			on_lap += 1
+			for ch in anew:
+				ch["x"] = ch["tw"].duplicate()
+				ch["xp"] = ch["tw"].duplicate()
+		c["lap"] = move_toward(float(c.get("lap", 0.0)), 1.0 if c["laid"] else 0.0, 1.0 if c["reset"] or not cloth else dt * 6.0)
+		c["reset"] = false
 	var seated := {} if tilted else _seated_shelf()
 	var max_step := 0.07 / size
 	# cloth off: no swing; each frame starts from the rigid rest and only the collisions move the chains
@@ -4425,9 +4437,14 @@ func _cloth_step(dt: float) -> void:
 					xp[k] = x[k]
 					var nx: Vector3 = x[k] + v * (1.0 - C_DAMP) + acc
 					x[k] = nx.lerp(ch["tw"][k], kS)
+					if ch["laid"]:
+						x[k].y = maxf(x[k].y, ground + LAP_FLOOR / size)
 		for c in items:
+			# (a garment laid on the lap lies where its targets are, clear of the legs: no layer pushed out from the body's upright
+			# axis, no seat's shelf, no strip held to hang straight, and its strips as far apart as the lap spreads them)
+			var down_lap: bool = c["laid"]
 			for it in 2:
-				if up_body:
+				if up_body and not down_lap:
 					_layered(c, items)
 				for ch in c["chains"]:
 					_keep_len(ch)
@@ -4438,15 +4455,22 @@ func _cloth_step(dt: float) -> void:
 					var d: float = (xa[k] - xb[k]).length()
 					var lo: float = r[3] * 0.6
 					var hi: float = r[3] * 1.2
+					if down_lap:
+						var dt_r: float = (r[0]["tw"][k] as Vector3).distance_to(r[1]["tw"][k])
+						lo = minf(lo, dt_r)
+						hi = maxf(hi, dt_r)
 					if d > hi or (d < lo and d > 1e-6):
 						var want := hi if d > hi else lo
 						var mv: Vector3 = (xb[k] - xa[k]) * ((d - want) / d * 0.5)
 						xa[k] += mv
 						xb[k] -= mv
 				for ch in c["chains"]:
-					_collide(ch, W, ground, up_body, seated)
+					if not ch["laid"]:
+						_collide(ch, W, ground, up_body, seated)
 			for ch in c["chains"]:
 				_keep_len(ch)
+				if ch["laid"]:
+					continue
 				_collide(ch, W, ground, up_body, seated)
 				var x: Array = ch["x"]
 				var tw_arr: Array = ch["tw"]
@@ -4465,6 +4489,10 @@ func _cloth_step(dt: float) -> void:
 				var d: float = (xa[k] - xb[k]).length()
 				var lo: float = r[3] * 0.6
 				var hi: float = r[3] * 1.2
+				if down_lap:
+					var dt_r: float = (r[0]["tw"][k] as Vector3).distance_to(r[1]["tw"][k])
+					lo = minf(lo, dt_r)
+					hi = maxf(hi, dt_r)
 				if d > hi or (d < lo and d > 1e-6):
 					var want := hi if d > hi else lo
 					var mv: Vector3 = (xb[k] - xa[k]) * ((d - want) / d * 0.5)
@@ -4473,32 +4501,497 @@ func _cloth_step(dt: float) -> void:
 			# the capsules once more after the ring: a neighbour round the skirt pulled a point back into the thigh the
 			# last collide had cleared (clothStep in 50-figure.js; Stage 8 round 6)
 			for ch in c["chains"]:
-				_collide(ch, W, ground, up_body, seated)
-			if up_body:
+				if not ch["laid"]:
+					_collide(ch, W, ground, up_body, seated)
+			if up_body and not down_lap:
 				_layered(c, items)
 	for c in items:
 		for ch in c["chains"]:
-			var M := _rigid(ch)
-			var rq := M.basis.get_rotation_quaternion()
-			var prev := _gp(ch["parent"]).basis.get_rotation_quaternion()
-			var bones: Array = ch["bones"]
-			for k in bones.size():
-				var tw_r: Array = ch.get("tw_rig", ch["tw"])      # (before the leg follow: the joints' rest way under M)
-				var r0: Vector3 = (tw_r[k + 1] - tw_r[k]).normalized()
-				var r1: Vector3 = (ch["x"][k + 1] - ch["x"][k]).normalized()
-				var wq := (Quaternion(r0, r1) if r0.dot(r1) < 0.99999 else Quaternion()) * rq
-				skeleton.set_bone_pose_rotation(bones[k], (prev.inverse() * wq).normalized())
-				# the joint where its point is (clothStep in 50-figure.js): its rest offset turned by this frame left it up to
-				# 30 cm off on the man at an idle, each joint a step: the skirts' staircase
-				# (a stretched segment gives a third of the stretch to the joint: all of it fell in the blend under the joint)
-				if k > 0:
-					var dv: Vector3 = (ch["x"][k] as Vector3) - (ch["x"][k - 1] as Vector3)
-					var dk := dv.length()
-					var lk: float = ch["len"][k - 1]
-					if dk > lk:
-						dv *= (lk + (0.5 if int(ch.get("layer", 0)) > 0 else 0.35) * (dk - lk)) / dk
-					skeleton.set_bone_pose_position(bones[k], prev.inverse() * dv)
-				prev = wq
+			_chain_pose(ch, _rigid(ch))
+
+
+## a chain's joints set on its points (ch.x); M: what carries its rest (_rigid)
+func _chain_pose(ch: Dictionary, M: Transform3D) -> void:
+	var rq := M.basis.get_rotation_quaternion()
+	var prev := _gp(ch["parent"]).basis.get_rotation_quaternion()
+	var bones: Array = ch["bones"]
+	for k in bones.size():
+		var tw_r: Array = ch.get("tw_rig", ch["tw"])      # (before the leg follow: the joints' rest way under M)
+		var r0: Vector3 = (tw_r[k + 1] - tw_r[k]).normalized()
+		var r1: Vector3 = (ch["x"][k + 1] - ch["x"][k]).normalized()
+		var wq := (Quaternion(r0, r1) if r0.dot(r1) < 0.99999 else Quaternion()) * rq
+		skeleton.set_bone_pose_rotation(bones[k], (prev.inverse() * wq).normalized())
+		# the joint where its point is (clothStep in 50-figure.js): its rest offset turned by this frame left it up to
+		# 30 cm off on the man at an idle, each joint a step: the skirts' staircase
+		# (a stretched segment gives a third of the stretch to the joint: all of it fell in the blend under the joint)
+		if k > 0:
+			var dv: Vector3 = (ch["x"][k] as Vector3) - (ch["x"][k - 1] as Vector3)
+			var dk := dv.length()
+			var lk: float = ch["len"][k - 1]
+			if dk > lk:
+				dv *= (lk + (0.5 if int(ch.get("layer", 0)) > 0 else 0.35) * (dk - lk)) / dk
+			skeleton.set_bone_pose_position(bones[k], prev.inverse() * dv)
+		prev = wq
+
+
+# ---- a lap: what hangs from the hips, on a seated body ----
+# A robe's or a coat's rest hangs straight down from the hips, and seated both thighs are out level under it: its targets
+# ran down through them and the seat. The stiffness drew each point of the front an eighth of the way there every step, the
+# collisions and the seat's shelf (_seated_shelf) threw it back out on top, _keep_len stretched the strip to its length
+# again, and it settled folded back and forth across the lap: ragged wings for a hem, their dark inside to the eye
+# (Skyroost's elders, 2026-12-24; the leg follow in _rigid is for one raised leg only). Seated, the garment is instead the
+# tube it hangs in, bent at the hips and again at the knees, as a coat sat down in is: its front along the top of the
+# thighs, over the knees and straight down before the shins; its sides along the thighs' outer sides; its back under them, sat
+# on. The section across both thighs is flat between their tops (and their undersides) and round over their outer sides, and
+# each strip keeps its own share of the way round it; along it, the strip's points lie its own segments apart, so nothing
+# is left over to fold. It lies so or it hangs: half way between the two is inside the thigh, and the cloth's own step
+# smooths the change
+static var cloth_lap := true             # false: hung as it was (a probe's switch)
+const LAP_A0 := 45.0                     # degrees both thighs are up from hanging: none of a seat
+const LAP_A1 := 66.0                     # and all of one
+const LAP_ON := 0.6                      # how much of a seat it takes to lay the lap (thighs at 57 degrees),
+const LAP_OFF := 0.3                     # and how little to take it off again (52)
+const LAP_EASE := 0.045                  # metres the cloth on a lap lies off the bare leg's capsule: what the leg wears, and the push's band
+const LAP_EASE_HIP := 0.02               # and at the hip joint, where the capsule is wider than the thigh
+const LAP_LAYER := 0.02                  # and this more for each garment worn over another there
+const LAP_SAG := 0.03                    # how far it hangs between the thighs, at most
+const LAP_FAR := 0.25                    # seconds from one look at whether it sits to the next, far off
+const LAP_SHORT := 0.06                  # what ends higher than this under the hips does not come down to a lap
+const LAP_RUN := 0.07                    # how far a hem runs out along the ground as it is,
+const LAP_RUN_MORE := 0.11               # and at most how much farther, gathered
+const LAP_TUCK := 0.14                   # how far under the knees a coat's hem may be and its back still be sat on whole
+const LAP_FLOOR := 0.024                 # how far off the ground its strips lie there: the cloth between two of them dips by up to 2 cm
+
+
+var _lapped := false                     # the body sits and what hangs from its hips lies on its lap (_lap_frame)
+var _lap_legs := []                      # where its legs were when the cheap step last laid it (_lap_keep)
+var _lap_wait := 0.0                     # seconds until the far step looks again (_chains_sway)
+
+
+## the lap of a body that sits (on a seat, or on the ground, cross-legged or not), in the skeleton's space; {} for one that
+## stands, rides, squats, leaps or lies down. hip_r: its hips' height, 1 as it stands
+func _lap_frame(hip_r: float) -> Dictionary:
+	var was := _lapped
+	_lapped = false
+	if not cloth_lap or not _dg.is_empty() or hip_r > 0.88:
+		return {}
+	var ul := [skeleton.find_bone("LeftUpLeg"), skeleton.find_bone("RightUpLeg")]
+	var kn := [skeleton.find_bone("LeftLeg"), skeleton.find_bone("RightLeg")]
+	var an := [skeleton.find_bone("LeftFoot"), skeleton.find_bone("RightFoot")]
+	var sp := skeleton.find_bone(TUCK_UP)
+	if sp < 0 or ul[0] < 0 or ul[1] < 0 or kn[0] < 0 or kn[1] < 0 or an[0] < 0 or an[1] < 0:
+		return {}
+	var H := [_gp(ul[0]).origin, _gp(ul[1]).origin]
+	var K := [_gp(kn[0]).origin, _gp(kn[1]).origin]
+	var A := [_gp(an[0]).origin, _gp(an[1]).origin]
+	var L: float = 0.5 * ((H[0] as Vector3).distance_to(K[0]) + (H[1] as Vector3).distance_to(K[1]))
+	if L < 1e-3:
+		return {}
+	var D := [((K[0] as Vector3) - H[0]).normalized(), ((K[1] as Vector3) - H[1]).normalized()]
+	var ang := minf(acos(clampf(-(D[0] as Vector3).y, -1.0, 1.0)), acos(clampf(-(D[1] as Vector3).y, -1.0, 1.0)))
+	var w := smoothstep(deg_to_rad(LAP_A0), deg_to_rad(LAP_A1), ang)
+	if w <= 0.0:
+		return {}
+	var hip := _gp(_hips).origin
+	var chest := _gp(sp).origin - hip
+	# the thighs out together, not astride; the trunk up; the hips down
+	w *= smoothstep(0.0, 0.18, (D[0] as Vector3).dot(D[1])) * smoothstep(0.35, 0.52, chest.normalized().y)
+	w *= 1.0 - smoothstep(0.78, 0.88, hip_r)
+	var fwd: Vector3 = (D[0] as Vector3) + (D[1] as Vector3)
+	fwd.y = 0.0
+	if fwd.length_squared() < 1e-4:
+		return {}
+	fwd = fwd.normalized()
+	# and sat: on the ground, or with the body's weight behind its heels, where only a seat holds it. (One who squats or crouches
+	# has it over the feet, and the back of the coat hangs free there. By how far out the feet are, a woman on a chair with
+	# hers drawn in under it stood up, and a crouched walk sat down for a step.) In thigh lengths before the hips: over every
+	# clip a seat's weight is 0.18 or more behind the heels, a crouch's 0.14 at most
+	var at_k: float = (((K[0] as Vector3) + (K[1] as Vector3)) * 0.5 - hip).dot(fwd) / L
+	var at_a: float = (((A[0] as Vector3) + (A[1] as Vector3)) * 0.5 - hip).dot(fwd) / L
+	var weight := 0.68 * chest.dot(fwd) / L + 0.09 * at_k + 0.06 * (at_k + at_a)      # trunk, head and arms; thighs; shins and feet
+	w *= maxf(smoothstep(0.08, 0.2, at_a - 0.1 - weight), 1.0 - smoothstep(0.28, 0.36, hip_r))
+	if w < (LAP_OFF if was else LAP_ON):
+		return {}
+	_lapped = true
+	# the legs' radii (both alike): at the hip, at the knee
+	var ra := 0.12 / size
+	var rk := 0.085 / size
+	# what of the legs lies on the ground before one who sits there: the shins, the feet, and the fold between shin and thigh
+	var low := []
+	for cp in _caps:
+		if cp.get("pa") != null:
+			continue
+		if int(cp["a"]) == int(ul[0]):
+			ra = float(cp["ra"])
+		elif int(cp["a"]) == int(kn[0]):
+			rk = float(cp["ra"])
+		var i := kn.find(int(cp["a"]))
+		if i >= 0 and hip_r < 0.4:
+			var rf := _foot_r(cp)
+			var ft := _foot_ends(i, rf, A[i], _gp(skeleton.find_bone(["LeftToeBase", "RightToeBase"][i])).origin)
+			low.append({"a": K[i], "b": A[i], "r": float(cp["r"])})
+			low.append({"a": ft[0], "b": ft[1], "r": rf})
+			low.append({"a": (H[i] + K[i]) * 0.5, "b": (K[i] + A[i]) * 0.5, "r": float(cp["rb"])})
+	var o: Vector3 = (H[0] as Vector3) - (H[1] as Vector3)
+	var mid_d: Vector3 = (((K[0] as Vector3) + (K[1] as Vector3)) - ((H[0] as Vector3) + (H[1] as Vector3))).normalized()
+	# up off the lap, square to it; and each thigh's outer side
+	var n := mid_d.cross((o - mid_d * o.dot(mid_d)).normalized()).normalized()
+	var O := []
+	var S := []
+	for i in 2:
+		var ds: Vector3 = D[i]
+		var ni := (n - ds * n.dot(ds)).normalized()
+		O.append(ni.cross(ds).normalized() * (1.0 if i == 0 else -1.0))
+		S.append(((A[i] as Vector3) - K[i]).normalized())
+	# the frame a garment hangs in from the hips: upright, turned the way they face (not the way the thighs go: crossed, those
+	# point well to one side, and strips laid out along the ground by them each dipped one edge under it)
+	var ht := _gp(_hips) * (_binds[_hips] as Transform3D) if _binds.has(_hips) else _gp(_hips)
+	var yaw := Basis(Vector3.UP, atan2(ht.basis.z.x, ht.basis.z.z))
+	var hm0: Vector3 = (_binds[_hips] as Transform3D).affine_inverse().origin if _binds.has(_hips) else skeleton.get_bone_global_rest(_hips).origin
+	var knee_y: float = (_binds[kn[0]] as Transform3D).affine_inverse().origin.y if _binds.has(kn[0]) else skeleton.get_bone_global_rest(kn[0]).origin.y
+	# (a boat's side, which the cloth keeps within: seat_clearance, as _seated_shelf)
+	var sc: Dictionary = seat_clearance if not seat_clearance.is_empty() else get_meta("seat_clearance", {})
+	var side: Vector3 = sc.get("outboard_dir", Vector3.ZERO)
+	side.y = 0.0
+	return {"H": H, "K": K, "D": D, "S": S, "O": O, "n": n, "mid": mid_d, "L": L, "ra": ra, "rk": rk,
+		"F": Transform3D(yaw, hip - yaw * hm0), "hy": hm0.y, "knee": knee_y, "ground": hip_r < 0.4, "low": low,
+		"hip": hip, "side": side.normalized(), "side_max": float(sc.get("outboard_max", INF)) / size}
+
+
+## a garment laid on the lap: each hanging strip's targets (ch.tw) moved there, its points its own segments apart along the
+## way it takes (_lap_path). rank: how many garments lie under it there; ground: the floor's height. ch.laid: whether that strip
+## was (not a cape's, hung from the shoulders: they fall behind the seat as they did). true: some were
+func _lay_lap(c: Dictionary, lap: Dictionary, rank: int, ground: float) -> bool:
+	var laid := false
+	for ch in c["chains"]:
+		ch["laid"] = false
+		var P: Array = ch["p"]
+		var np := P.size()
+		if lap.is_empty() or ch["whole"] or np < 2:
+			continue
+		var hy: float = lap["hy"]
+		if (P[0] as Vector3).y > hy + 0.34 / size or (P[np - 1] as Vector3).y > hy - LAP_SHORT / size:
+			continue
+		var tw: Array = ch["tw"]
+		var ln: Array = ch["len"]
+		var path := _lap_path(ch, lap, rank, ground + LAP_FLOOR / size)
+		var bend: int = ch["bend"]
+		var tuck := 1.0 if bend == 0 or lap["ground"] else _lap_tuck(path, bend, ln, (float(lap["knee"]) - (P[np - 1] as Vector3).y) * size)
+		var seg := 0
+		var at := path[0]
+		for k in range(1, np):
+			var lk: float = float(ln[k - 1]) * (1.0 if seg < bend else tuck)
+			# round the seat (as far as the way's point `bend`) the way itself is measured: a short first segment reached across
+			# that turn, straight forward under the thighs, or did not, by a few mm: one strip hung out alone behind the calves
+			while seg < bend and path[seg + 1].distance_to(at) < lk:
+				lk -= path[seg + 1].distance_to(at)
+				seg += 1
+				at = path[seg]
+				if seg == bend:
+					lk *= tuck
+			if seg < bend:
+				at = at.move_toward(path[seg + 1], lk)
+				tw[k] = at
+				continue
+			var prev := at
+			while seg < path.size() - 2 and path[seg + 1].distance_to(prev) < lk:
+				seg += 1
+				at = path[seg]
+			# where the way leaves the ball a segment's length round the last point
+			var d := path[seg + 1] - at
+			var v := at - prev
+			var A := maxf(d.length_squared(), 1e-9)
+			var B := d.dot(v)
+			at += d * ((-B + sqrt(maxf(0.0, B * B - A * (v.length_squared() - lk * lk)))) / A)
+			tw[k] = at
+		ch["laid"] = true
+		laid = true
+		if lap["ground"]:
+			_lap_gather(tw, path, size)
+		var side: Vector3 = lap["side"]
+		if side != Vector3.ZERO:
+			for k in range(1, np):
+				tw[k] = (tw[k] as Vector3) - side * maxf(0.0, ((tw[k] as Vector3) - (lap["hip"] as Vector3)).dot(side) - float(lap["side_max"]))
+		# (the lengths _keep_len keeps: its own, but where it is gathered or held in by a boat's side)
+		var ll := []
+		for k in range(1, np):
+			ll.append((tw[k] as Vector3).distance_to(tw[k - 1]))
+		ch["ll"] = ll
+	# (one who sits on the ground sits a finger or two into it, and the seat of the coat with them)
+	c["floor"] = ground + 0.004 / size if laid and lap["ground"] else -1e9
+	return laid
+
+
+## how much shorter the part of a side or back strip under the thighs is laid. A coat to the knees or a hand under them (below:
+## how far its hem is under them, in metres) is sat on whole: what was left over of its back hung down alone behind the calves,
+## the dark inside to the front. The back of a longer one falls over the seat's edge
+static func _lap_tuck(path: PackedVector3Array, bend: int, ln: Array, below: float) -> float:
+	var sb := 0.0                            # along the way, to the end of the turn round the seat,
+	var sc := 0.0                            # and to the edge of the seat, under the knee
+	for k in range(1, path.size() - 1):
+		sc += path[k].distance_to(path[k - 1])
+		if k == bend:
+			sb = sc
+	var l := 0.0
+	for v: float in ln:
+		l += v
+	var h := l - sc
+	return (sc - sb + h * smoothstep(LAP_TUCK, LAP_TUCK + 0.12, below)) / (l - sb) if h > 0.0 and sc > sb else 1.0
+
+
+## what of a strip lies out along the ground (the last leg of its way) gathered up, a long robe's more than a coat's: cloth is
+## no wider than it is, and spread at its full length an ankle robe lay in a disc two metres across
+static func _lap_gather(tw: Array, path: PackedVector3Array, sz: float) -> void:
+	var at := path[path.size() - 2]
+	var out := (path[path.size() - 1] - at).normalized()
+	var run := ((tw[tw.size() - 1] as Vector3) - at).dot(out)
+	var r0 := LAP_RUN / sz
+	if run <= r0:
+		return
+	var w := LAP_RUN_MORE / sz
+	var g := (r0 + w * (1.0 - exp((r0 - run) / w))) / run
+	for k in range(1, tw.size()):
+		var s := ((tw[k] as Vector3) - at).dot(out)
+		if s > 0.0 and absf((tw[k] as Vector3).y - at.y) < 1e-3 / sz:
+			tw[k] = at + out * (s * g)
+
+
+## the lap of a figure stepped cheaply (_chains_sway): set on the joints where the full step lets it settle, and left there until a
+## leg has moved a centimetre. true: its strips (ch.laid) lie there, not to be swayed
+func _lap_keep(legs: Array) -> bool:
+	var same := not _lap_legs.is_empty() and legs.size() == _lap_legs.size()
+	for i in (legs.size() if same else 0):
+		same = same and (legs[i][0] as Vector3).distance_squared_to(_lap_legs[i][0]) < 1e-4 / (size * size)
+	if same:
+		return _lapped
+	_lap_legs = legs
+	var was := _lapped
+	var hip_r := INF
+	if not legs.is_empty() and (not skeleton.is_inside_tree() or skeleton.global_transform.basis.y.normalized().y > 0.95):
+		var hm: Vector3 = (_binds[_hips] as Transform3D).affine_inverse().origin if _binds.has(_hips) else skeleton.get_bone_global_rest(_hips).origin
+		hip_r = (_gp(_hips).origin.y + skeleton.position.y / size) / maxf(hm.y, 0.3)
+	var lap := _lap_frame(hip_r)
+	if not _lapped and not was:
+		return false
+	var items := []
+	for key in _cloth:
+		if _cloth[key]["on"] and _cloth[key]["chains"].size():
+			items.append(_cloth[key])
+	items.sort_custom(func(a, b): return int(a["chains"][0].get("layer", 0)) < int(b["chains"][0].get("layer", 0)))
+	var on_lap := 0
+	for c in items:
+		var M := []
+		var hung := []                       # where the strips hang, from which their joints' turns are measured (_chain_pose)
+		for ch in c["chains"]:
+			M.append(_rigid(ch))
+			hung.append((ch["tw"] as Array).duplicate())
+		c["laid"] = _lay_lap(c, lap, on_lap, 0.008 - skeleton.position.y)
+		c["lap"] = 1.0 if c["laid"] else 0.0
+		on_lap += int(c["laid"])
+		for k in M.size():
+			var ch: Dictionary = c["chains"][k]
+			if ch["laid"]:
+				ch["x"] = ch["tw"]
+				ch["tw"] = hung[k]
+				_chain_pose(ch, M[k])
+			else:
+				skeleton.set_bone_pose_position(ch["bones"][0], skeleton.get_bone_rest(ch["bones"][0]).origin)
+	return _lapped
+
+
+## the way a hanging strip takes from its top over a lap: down the hip (one at the front goes straight onto the thigh), along
+## the thigh at its share of the way round the section, over the knee, and down; on the floor, out along that. ch.bend: the
+## last of its points round the seat, for a strip of the side or the back (0: of the front)
+func _lap_path(ch: Dictionary, lap: Dictionary, rank: int, floor_y: float) -> PackedVector3Array:
+	var low: Array = lap["low"]
+	var H: Array = lap["H"]
+	var K: Array = lap["K"]
+	var L: float = lap["L"]
+	var n: Vector3 = lap["n"]
+	var dm: Vector3 = lap["mid"]
+	var worn := LAP_LAYER * float(rank) / size
+	var P: Array = ch["p"]
+	var top: Vector3 = ch["tw"][0]
+	var hem: Vector3 = P[P.size() - 1]
+	var az := atan2(hem.x, hem.z)            # round the body from the front, + to its left
+	var q := absf(az) / PI
+	var i := 0 if az >= 0.0 else 1
+	var hj: Vector3 = H[i]
+	var kj: Vector3 = K[i]
+	var hm: Vector3 = ((H[0] as Vector3) + (H[1] as Vector3)) * 0.5
+	var km: Vector3 = ((K[0] as Vector3) + (K[1] as Vector3)) * 0.5
+	var ds: Vector3 = lap["D"][i]
+	var os: Vector3 = lap["O"][i]
+	var r_hip: float = float(lap["ra"]) + LAP_EASE_HIP / size + worn
+	var r_kn: float = float(lap["rk"]) + LAP_EASE / size + worn
+	# round the section across both thighs, from the middle of its top to the middle of its bottom: this strip's place at the
+	# knees, how far out toward its leg (tau, 1 over the leg), how high off the leg's middle (f) and how far out past it (g)
+	var a1 := kj.distance_to(km)
+	var u1 := q * (2.0 * a1 + PI * r_kn)
+	var tau1 := 1.0
+	var f1 := 0.0
+	var g1 := 0.0
+	if u1 <= a1:
+		tau1 = u1 / a1
+		f1 = r_kn - minf(LAP_SAG / size, 0.3 * maxf(0.0, a1 - 0.8 * r_kn)) * (1.0 - tau1) * (1.0 - tau1)
+	elif u1 < a1 + PI * r_kn:
+		var ph := (u1 - a1) / r_kn
+		f1 = r_kn * cos(ph)
+		g1 = r_kn * sin(ph)
+	else:
+		tau1 = clampf((2.0 * a1 + PI * r_kn - u1) / a1, 0.0, 1.0)
+		f1 = -r_kn
+	var over := f1 > 0.0
+	var k1: Vector3 = km.lerp(kj, tau1) + os * g1
+	var d1: Vector3 = dm.lerp(ds, tau1).normalized()
+	# the way it falls past the knee: straight down, but along the shin where that comes out before it (or, at the back,
+	# goes in behind it)
+	var sh: Vector3 = (((lap["S"][0] as Vector3) + (lap["S"][1] as Vector3)) * 0.5).lerp(lap["S"][i] as Vector3, tau1)
+	var dh := Vector3(d1.x, 0.0, d1.z)
+	dh = dh.normalized() if dh.length_squared() > 1e-6 else Vector3(0, 0, 1)
+	var tn := clampf(sh.dot(dh) / maxf(0.25, -sh.y), -1.2, 1.2)
+	var cf := clampf(f1 / r_kn, -1.0, 1.0)
+	var e := (Vector3.DOWN + dh * (cf * maxf(tn, 0.0) if over else -cf * minf(tn, 0.0))).normalized()
+	var n1 := (n - d1 * n.dot(d1)).normalized()
+	var beta := clampf(atan2(-e.dot(n1), e.dot(d1)), 0.0, 2.6)
+	var s_end := L if over else L + f1 * tan(minf(beta, 1.9) * 0.5)      # (the inner side of the bend turns before the knee)
+	var lie := (LAP_EASE + 0.01) / size + worn       # what lies on the ground lies this far off the shins and feet under it
+	var path := PackedVector3Array([top])
+	var from := top
+	ch["bend"] = 0
+	if over:
+		# one hung from higher up (a robe's front, from the chest) hangs down to the lap first
+		var ty := -1e9
+		for j in 2:
+			ty = maxf(ty, _capsule_top(from, H[j], K[j], r_hip, r_kn))
+		if from.y > ty + 0.05 / size and ty > -1e8:
+			from.y = ty + 0.02 / size
+			path.append(from)
+	else:
+		# the side's and the back's strips hang from the hips in the shape they were fitted in, round the seat, to where they
+		# go in under the thigh, or to the floor
+		var yb: float = floor_y if lap["ground"] else _lap_at(0.0, q, hj, kj, hm, km, n, os, r_hip, r_kn).y
+		var F: Transform3D = lap["F"]
+		var hy: float = lap["hy"]
+		var off0: Vector3 = top - F * (P[0] as Vector3)
+		var y0: float = (P[0] as Vector3).y
+		# (its top is off that shape, where the trunk leans or the pelvis has turned: one hung from a hand over the hips is back in
+		# it by the time it is down to them; one hung from lower rides the pelvis, down and in under the seat, and keeps as far
+		# off it all the way: brought back, it doubled back 9 cm behind the seat and came out as a dark fold)
+		var back := clampf((y0 - hy) * size / 0.1, 0.0, 1.0)
+		var y1 := minf(hy, y0 - 0.1 / size)
+		for k in range(1, P.size()):
+			var pk: Vector3 = P[k]
+			var at := F * pk + off0 * (1.0 - back * (1.0 - clampf((pk.y - y1) / (y0 - y1), 0.0, 1.0)))
+			var last := at.y <= yb
+			if last:
+				at = from.lerp(at, clampf((from.y - yb) / maxf(1e-5, from.y - at.y), 0.0, 1.0))
+			from = at
+			path.append(_off_capsule(at, hj, kj, r_hip, r_kn))
+			if last:
+				break
+		ch["bend"] = path.size() - 1
+		if lap["ground"]:
+			# and lie on that, spread round: sat on, they came out from under again here and there, each its own way
+			for k in range(1, path.size()):
+				path[k] = _lap_lift(path[k], low, lie, floor_y)
+			path.append(Vector3(from.x, floor_y, from.z))
+			path.append(path[path.size() - 1] + _lap_out(from, hm, km, F.basis * Vector3(sin(az), 0.0, cos(az))) * 1.6 / size)
+			return path
+	# along the thigh, from where it comes onto it: what it stands off its place there is gone over the next hand or two
+	var s := clampf((from - hm.lerp(hj, tau1)).dot(d1), -0.16 / size, L * 0.9)
+	var off := from - _lap_at(s / L, q, hj, kj, hm, km, n, os, r_hip, r_kn)
+	var sb := clampf(off.length() * 1.6, 0.06 / size, 0.34 / size)
+	var st := 0.045 / size
+	var s0 := s
+	while s < s_end - st * 0.5:
+		s = minf(s + st, s_end)
+		var p := _lap_at(s / L, q, hj, kj, hm, km, n, os, r_hip, r_kn) + off * (1.0 - smoothstep(0.0, sb, s - s0))
+		for j in 2:
+			p = _off_capsule(p, H[j], K[j], r_hip - 0.003 / size, r_kn - 0.003 / size)
+		path.append(p)
+	# over the knee, round it, and down (the underside's turn is the corner itself)
+	if over:
+		for j in range(1, 5):
+			var psi := beta * float(j) / 4.0
+			path.append(k1 + (n1 * cos(psi) + d1 * sin(psi)) * f1)
+	var last_p := path[path.size() - 1]
+	var fall := 1.6 / size
+	if not lap["ground"]:
+		path.append(last_p + e * fall)
+		return path
+	# on the ground: down over the shins and the feet that lie before it, out past them, down to the floor, and out along that
+	var fl := _lap_out(last_p, hm, km, dh)
+	for k in range(1, path.size()):
+		path[k] = _lap_lift(path[k], low, lie, floor_y)
+	last_p = path[path.size() - 1]
+	for j in 22:
+		if last_p.y <= floor_y + 1e-4:
+			break
+		var p := _lap_lift(last_p + e * st, low, lie, floor_y)
+		if p.y > last_p.y - 0.3 * st:
+			p = last_p + fl * st
+			p.y = last_p.y - 1.5 * st
+			p = _lap_lift(p, low, lie, floor_y)
+		path.append(p)
+		last_p = p
+	path.append(Vector3(last_p.x, floor_y, last_p.z))
+	path.append(path[path.size() - 1] + _lap_out(last_p, hm, km, fl) * fall)
+	return path
+
+
+## which way the hem runs from p along the ground: out from the middle of the lap, every strip from the same point, so that no
+## two cross (at a turned-out knee the one over it ran back past its neighbour from the hip, and the cloth between lay inside out)
+static func _lap_out(p: Vector3, hm: Vector3, km: Vector3, els: Vector3) -> Vector3:
+	var o := p - (hm + km) * 0.5
+	o.y = 0.0
+	return o.normalized() if o.length_squared() > 1e-4 else els
+
+
+## p lifted off the floor and over the limbs under it (low: capsules), lie metres clear of them
+static func _lap_lift(p: Vector3, low: Array, lie: float, floor_y: float) -> Vector3:
+	var y := maxf(p.y, floor_y)
+	for cp in low:
+		var r: float = float(cp["r"]) + lie
+		y = maxf(y, _capsule_top(p, cp["a"], cp["b"], r, r))
+	return Vector3(p.x, y, p.z)
+
+
+## a strip's place on the section across both thighs, sg of the way from the hip joints to the knees
+static func _lap_at(sg: float, q: float, hj: Vector3, kj: Vector3, hm: Vector3, km: Vector3, n: Vector3, os: Vector3, r_hip: float, r_kn: float) -> Vector3:
+	var hs := hj.lerp(kj, sg)
+	var ms := hm.lerp(km, sg)
+	var a := maxf(hs.distance_to(ms), 1e-5)
+	var r := lerpf(r_hip, r_kn, clampf(sg, 0.0, 1.0))
+	var u := q * (2.0 * a + PI * r)
+	if u <= a:
+		var ta := u / a
+		return ms.lerp(hs, ta) + n * (r - minf(0.35 * r, 0.3 * maxf(0.0, a - 0.8 * r)) * (1.0 - ta) * (1.0 - ta) * clampf(sg, 0.0, 1.0))
+	if u < a + PI * r:
+		var fi := (u - a) / r
+		return hs + n * (r * cos(fi)) + os * (r * sin(fi))
+	return ms.lerp(hs, clampf((2.0 * a + PI * r - u) / a, 0.0, 1.0)) - n * r
+
+
+## p moved straight out of a tapering capsule
+static func _off_capsule(p: Vector3, a: Vector3, b: Vector3, ra: float, rb: float) -> Vector3:
+	var ab := b - a
+	var t := clampf((p - a).dot(ab) / maxf(1e-9, ab.length_squared()), 0.0, 1.0)
+	var v := p - (a + ab * t)
+	var r := lerpf(ra, rb, t)
+	var l2 := v.length_squared()
+	return p - v + v * (r / sqrt(l2)) if l2 < r * r and l2 > 1e-8 else p
+
+
+## how high a tapering capsule's top stands over or under p (-1e9: p is beside it)
+static func _capsule_top(p: Vector3, a: Vector3, b: Vector3, ra: float, rb: float) -> float:
+	var ab := b - a
+	var h2 := ab.x * ab.x + ab.z * ab.z
+	var t := clampf(((p.x - a.x) * ab.x + (p.z - a.z) * ab.z) / h2, 0.0, 1.0) if h2 > 1e-8 else (1.0 if ab.y > 0.0 else 0.0)
+	var c := a + ab * t
+	var r := lerpf(ra, rb, t)
+	var d2 := (p.x - c.x) * (p.x - c.x) + (p.z - c.z) * (p.z - c.z)
+	return c.y + sqrt(r * r - d2) if d2 < r * r else -1e9
 
 
 func _seated_shelf() -> Dictionary:
@@ -4923,6 +5416,7 @@ func _garment(m2: BaseMaterial3D, part: Dictionary, rec: Dictionary, surf_fmt: i
 		var long_top: bool = top != null and top.get("loose", false) and top.get("long", false)
 		pm.set_shader_parameter("kcS", SQUEEZE if squeeze else SQUEEZE_FEET if slot_str == "feet" and long_top else 0.0)
 		pm.set_shader_parameter("kcSH", float(top.get("hem", 0.0)) if squeeze and not long_top else 1000.0)
+		pm.set_meta("cloth", part["key"])        # whose chains lie on a lap (kcLp)
 		_push_mats.append(pm)
 	return pm
 
@@ -4968,6 +5462,7 @@ func _fur(m: Material, it: Dictionary, band: Vector2, uv2 := false, colored := f
 			if pushed:
 				for p in ["tex", "albedo", "kcL", "kcP", "kcPO", "kcSl", "kcT", "kcS", "kcSH"]:
 					fm.set_shader_parameter(p, m.get_shader_parameter(p))
+				fm.set_meta("cloth", m.get_meta("cloth", ""))
 				_push_mats.append(fm)
 			elif m is BaseMaterial3D:
 				fm.set_shader_parameter("tex", (m as BaseMaterial3D).albedo_texture)
@@ -5489,6 +5984,9 @@ func _leg_caps() -> void:
 		pm.set_shader_parameter("kcE", E)
 		pm.set_shader_parameter("kcHm", _hem_low)
 		pm.set_shader_parameter("kcTl", tilt)
+		var on_lap: Dictionary = _cloth.get(pm.get_meta("cloth", ""), {})
+		pm.set_shader_parameter("kcLp", float(on_lap.get("lap", 0.0)))
+		pm.set_shader_parameter("kcLf", float(on_lap.get("floor", -1e9)))
 
 
 var _hem_low := 0.0
@@ -5873,11 +6371,12 @@ func _body_fix() -> void:
 
 func _keep_len(ch: Dictionary) -> void:
 	var x: Array = ch["x"]
+	var ln: Array = ch["ll"] if ch.get("laid", false) else ch["len"]
 	for k in range(1, x.size()):
 		var d: Vector3 = x[k] - x[k - 1]
 		var l := d.length()
 		if l > 1e-9:
-			x[k] = x[k - 1] + d * (float(ch["len"][k - 1]) / l)
+			x[k] = x[k - 1] + d * (float(ln[k - 1]) / l)
 
 
 # ---- the lower arms of a body with a second pair (a mod; the twin of arms2() in 50-figure.js) ----
@@ -7182,18 +7681,32 @@ func _chains_sway(dt: float) -> void:
 			if _cloth[key]["on"]:
 				_place_chains(_cloth[key], false)
 	if dt < 0.0 or not chain_sway:
-		# at rest (once): what the full step or the lean left on the bones goes
+		# at rest (once): what the full step or the lean left on the bones goes. But one who sits down out there has the lap
+		# laid, and one who gets up has it let go: looked at every quarter of a second (LAP_FAR)
 		_chain_has_prev = false
-		if _chain_leaning or _chain_fresh:
-			_chain_leaning = false
-			_chain_fresh = false
+		var once := _chain_leaning or _chain_fresh
+		_lap_wait -= absf(dt)
+		if not once and _lap_wait > 0.0:
+			return
+		_lap_wait = LAP_FAR
+		_chain_leaning = false
+		_chain_fresh = false
+		if once:
+			_lap_legs = []
+		var before := _lap_legs
+		var was := _lapped
+		var sits := _lap_keep(_chain_leg_points())
+		if once or was != sits:
 			for key in _cloth:
 				var c0: Dictionary = _cloth[key]
 				if not c0["on"]:
 					continue
 				for ch in c0["chains"]:
-					_chain_rest(ch)
+					if not (sits and ch.get("laid", false)):
+						_chain_rest(ch)
 				c0["reset"] = true
+		if once or was != sits or (sits and not is_same(before, _lap_legs)):
+			_leg_caps()
 		return
 	var xf := skeleton.global_transform
 	var air := Vector3.ZERO
@@ -7217,7 +7730,10 @@ func _chains_sway(dt: float) -> void:
 	_chain_still = legs.is_empty()
 	_chain_applied = _chain_air
 	_chain_leaning = true
+	if _chain_fresh:
+		_lap_legs = []
 	_chain_fresh = false
+	var sat := _lap_keep(legs)
 	var hip := _gp(_hips).origin
 	# each chain turned about its top point: the lean, and at least as far as it takes to clear a leg raised into it (the
 	# knee, the mid-shin, the ankle: the shader pushed the cloth through itself round a back leg kicked up, and a drape
@@ -7228,6 +7744,8 @@ func _chains_sway(dt: float) -> void:
 			continue
 		c["reset"] = true                           # (the full step starts again from the rest)
 		for ch in c["chains"]:
+			if sat and ch.get("laid", false):
+				continue
 			_chain_rest(ch)
 			var bones: Array = ch["bones"]
 			var n := bones.size()
@@ -7347,7 +7865,7 @@ func step_crowd_lod(dt: float, near_ik: bool = true) -> void:
 	else:
 		_capes_off()
 	_skirts_off()
-	_chains_sway(dt if near_ik else -1.0)
+	_chains_sway(dt if near_ik else -maxf(dt, 1e-4))
 	if _clip == "":
 		return
 	if not _shifted.is_empty():

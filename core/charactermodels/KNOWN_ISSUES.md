@@ -191,6 +191,13 @@
   the side of the point above it, so a seated lap or a raised arm is draped, but only points collide: a 20 cm segment
   whose two ends are clear can still cut through a knee's corner. In a deep crouch or on a seat, a long robe's layers
   can still show one through another for a frame or two where the chains swing.
+- **Godot lays the coat of one who sits over the lap** (2026-12-24, `kchar_figure.gd` `_lay_lap`, for Skyroost's elders; the
+  page's chains have no such step). What is left: as one sits down the coat is thrown up for a few frames before it is laid
+  (about 0.4 s into `ual_sit_down`), as it was before; the last second of the old `sit_down` clip does not count as a seat,
+  so a coat still bunches there; and at the ends of the height slider the cross-legged clip itself holds the body over the
+  ground (tall) or in it (short), coat and all. A seat is told by the body's balance (`_lap_frame`), not by the clip's name:
+  a new seated clip whose coat bunches, or a crouch whose coat is laid, is a case for its limits.
+  `godot/tests/character/seated_lap_test.gd` checks the Beast Riders' elders.
 - **In a stride a garment stands wider than it hangs.** The hull (`pushOut`, HANDOFF-GARMENT-DEFECTS.md round 4) keeps the legs inside by taking the cloth over them, so a long robe bells out in a walk and a run. Two tiers of one garment
   can show flecks of the lower through the upper where they meet; the Izani court cape shows more of the robe through it.
 - **No garment has a slit.** `torso_tube(slit=)` and the runtime's handling of it work and are unused: the four skirts cut with one looked worse than uncut once the bones were right.

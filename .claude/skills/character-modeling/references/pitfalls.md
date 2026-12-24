@@ -952,6 +952,7 @@ repeated. Each block goes at the end of the section with the same number.
 - **Godot twin: a stale skin-cover bin fails `refresh_base_cover.py --check`.** The hero branch's check failed in a checkout
   whose git-ignored `pieces/<body>/base_godot_native.gshapes.bin` dated from 12-02. Copying the refreshed bins from the
   checkout that made them (back up the old ones first) made it pass; a full `merge_native_overlay.py` was not needed.
+  Since 2026-12-24 a stale table no longer leaves skin drawn (the figure reads the items' own hides, below); stale regions can.
 - **Godot twin (OPEN): the teeth are untextured.** `TeethUpper` and `TeethLower` carry a plain `StandardMaterial3D` with no
   albedo texture, so `ehighlands_world_test`'s "zero untextured opaque non-metal StandardMaterial3D surfaces" fails. It
   predates the megalith and hero merges. Any world test running that audit over scenes with the figure (party, creator, the
@@ -1095,3 +1096,27 @@ repeated. Each block goes at the end of the section with the same number.
 - **Blender's glTF import of a skinned GLB under a scaled armature double-scales the mesh** (the raptor came back 2.3 times too long); Godot follows the spec and is right. Frame a Blender preview by the bounding box and never measure sizes there.
 - **Blender's Python has no PIL**: dump JSON inside Blender, plot or compose in system Python run with `-I`.
 - **PowerShell reports exit 9 or 255 when Blender (or `commit.py`) writes to stderr** though the job succeeded: read the job's own last line (`CARE DONE`, the commit hash), not `$?`.
+
+## Sweep 2026-12-24 additions (seated coats: Skyroost's elders)
+
+- **Skin shows through trousers at a bent knee** → look at the skin's cover before the push. `kcS` 0 on the trousers (no squeeze
+  toward the leg capsules) left the patches as they were: a sharply bent knee's skin stands outside the trousers from the
+  skinning alone (their rows are 6-7 cm apart there), so the skin under them has to be hidden. The figure read which regions
+  an item hides from a table in the git-ignored `base_godot_native.gshapes.bin`, and a bin older than the outfit hid nothing
+  under it. `KCharFigure._hidden_by` now asks the item's own `hide` bits. To see which it is, count the marks in the
+  figure's `hide_tex`, or shoot the figure with its skin mesh hidden.
+- **A seated coat is laid, not settled.** Its strips' targets hang plumb, so on one who sits they run through the thighs and the
+  seat, and the collisions leave the hem folded and inside out. `_lay_lap` puts each strip along the body instead (over the
+  thighs, down off the knees, under the seat) and `_chain_pose` turns the joints to it. Do not tune stiffness for a seat.
+- **Cloth between two push capsules that touch crumples** (under the seat, between the thighs): each pushes it out from its own
+  axis, the left one to the right and the right one back. On a lap the pair pushes as one, straight out (`jo` in `kc_push`).
+- **Three steps draw a crowd's cloth; shoot each.** `KratorSimCrowd` runs a figure in full within `cloth_hero_dist`, in the cheap
+  step (`step_crowd_lod(dt, true)`) to 18 m, in the far one past that. A fix seen on a talker says nothing of the one behind:
+  set `cloth_hero_dist` to 1000 for the first, 0 for the second, 0 with `near_ik_max` 0 for the third. Many towns set it to 0.
+- **The cheap and far steps hang the strips from the fitted rest** (`p`), not the postured one (`r`): they do not run `_posture`,
+  and with `r` a man's coat stood back off his legs in every crowd past the full step.
+- **A seat is told by the body's balance, not by the thighs' angle or the clip's name** (`_lap_frame`): a crouch and a crouched walk
+  have both thighs up as well, with the feet under the hips. Add a new seated clip to `SEATS` in
+  `godot/tests/character/seated_lap_test.gd`.
+- **Shooting old code beside new**: a second project folder of symlinks to `godot/`'s own entries, with real copies of the changed
+  files at HEAD's version (the folders above them real too), runs both in one session on the same pieces and import cache.

@@ -158,8 +158,12 @@ point, at most 30 times a second:
   its chains from their rest. Nothing is written while no leg is raised and the air has settled.
 - **The rest is the fitted one** (2026-12-24): these steps do not pose the trunk (`_posture` is the full step's), and from the
   rest worked out for that posture a man's coat was thrown back off his legs, standing and walking.
+- **One who sits has the lap laid here too** (2026-12-24, `_lap_keep`): the joints are set where the full step lets the coat
+  settle on the thighs, again only when a leg has moved a centimetre; farther off that is looked at four times a second.
 - Cost, a 21-chain robe: 0.06 ms a frame running, nothing standing.
 
 `chain_sway_test.gd` (headless, 7/7): at rest standing; the back swings out in a run and the front does not swing in;
 at rest when stopped, when far off and with it off. Still seen: a knee lifted forward makes a small notch at the front
 hem (the shader's capsule), as before.
+`seated_lap_test.gd` (headless, 70/70): the Beast Riders' elders on a stool and cross-legged, in the full, the cheap and the
+far step: the coat laid on the lap, no strip folded or under the ground, hanging again once up; no lap in a walk or a crouch.
