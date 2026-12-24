@@ -123,11 +123,10 @@ against 0.98 and 1.38.
   year. The box a figure is spoken to by is the child's height (`KCharFigure.stature`).
 - **Clothes** are baked the same way, so a child's piece needs its `.gshapes.bin` beside its `.glb`. A child whose top or
   bottom is not in the checkout is not drawn, with a warning.
-- **A seated child's skirt or kilt lies on its lap at every distance.** Past the near radius the crowd leaves cloth chains at
-  their rest, so a skirt hung down behind the sitter and the thighs came out bare. A child's chains are turned clear of its
-  raised legs wherever its own meshes are drawn (`step_crowd_lod`: up to 0.2 ms a step for a seated child in a skirt), and
-  its far mesh binds them to the hips, thighs and shins by the garment's own weights (`KCharFar._chains_on_legs`). Grown
-  figures are as they were: a seated woman's skirt covers a quarter to a third of her thighs there.
+- **A seated child's skirt or kilt lies on its lap at every distance**, as a grown figure's does
+  (`godot/tests/character/CAPES.md`, "The lap"). Past the near radius the crowd left cloth chains at their rest, so a skirt
+  hung down behind the sitter and the thighs came out bare. (The first cure, for children alone, covered them but stood a
+  skirt out stiff past the knees.)
 - **Cost.** A year's body is 1.8 MB, 7 ms to bake; all 19 pieces a boy can wear 2.6 MB, a girl's 20 3.7 MB. The middle and
   far meshes of a dressed child add up to 3.2 to 4.2 MB for its first year and 2.6 to 3.4 MB for each other one, where they
   are drawn. The first child of a body takes about 0.35 s more than the next (its shapes are read once, and kept).
@@ -137,7 +136,8 @@ against 0.98 and 1.38.
   have one. Before carrying it over, look at the boys' outfits of the Chichani and the Voth arcologies: eight have no top.
 - **Test**: `godot/tests/character/crowd_child_test.gd` (headless): head height, leg length, skin, clothes and ground of a
   crowd child against the same child by hand, both bodies, at 5, 9 and 12 years and three ages between; the middle, far
-  and shared-pose tiers; the seated skirt; grown figures unchanged. It needs the git-ignored character pieces.
+  and shared-pose tiers; grown figures unchanged. The seated skirt: `crowd_lap_test.gd` beside it. Both need the git-ignored
+  character pieces.
 
 ## The plan (the spike's, kept)
 

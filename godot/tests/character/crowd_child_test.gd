@@ -6,9 +6,9 @@ extends SceneTree
 ## A crowd figure's light meshes have no blend shapes, so a child's shape is baked into them by year of age
 ## (KCharFigure._build_child; core/charactermodels/CHILDREN.md, "In the crowd"). On both bodies, at 5, 9 and 12 years and
 ## between steps: the head joint's height above the ball of the foot and the leg's length are the hand-made child's, and so
-## are the drawn skin, the clothes and the ground under them; the middle, far and shared-pose tiers are a child's too, and a
-## seated child's skirt lies on its lap in them; two children of one age share their meshes, which are no bigger than a grown
-## figure's; a child whose clothes are not in the checkout is not drawn; a grown figure is as it was. PASS or FAIL per check;
+## are the drawn skin, the clothes and the ground under them; the middle, far and shared-pose tiers are a child's too; two
+## children of one age share their meshes, which are no bigger than a grown figure's; a child whose clothes are not in the
+## checkout is not drawn; a grown figure is as it was. (A seated one's skirt: crowd_lap_test.gd.) PASS or FAIL per check;
 ## without the git-ignored character pieces only the record's own numbers are checked.
 const KCharFar := preload("res://krator/character/kchar_far.gd")
 const KCharMid := preload("res://krator/character/kchar_mid.gd")
@@ -283,7 +283,6 @@ func _run() -> void:
 		_grown(by, b, hand)
 	_shared(by)
 	_tiers(by, hands)
-	_seated()
 	_unclothed()
 
 
@@ -351,72 +350,6 @@ func _unclothed() -> void:
 		var fig: KCharFigure = e["fig"]
 		var bare := KChar.item(fig.record, fig.kit, "torso") == null
 		ok("a child %s its top in this checkout is %s" % ["without" if lost else "with", "not drawn" if lost else "drawn"], bare == lost and fig.is_visible_in_tree() != lost)
-
-
-## a child that sits down past the crowd's near radius, where no cloth is stepped, in a kilt or a skirt: it lies on the lap in
-## its own meshes and in the far one (the cloth's chains at their rest hang down behind, and the legs came out bare)
-func _seated() -> void:
-	for b in BODIES.size():
-		var fig := KratorSimCrowd.create_cached_figure(BODIES[b])
-		root.add_child(fig)
-		var rec := KratorSimCrowd.build_child_record(6400 + b, fig.kit, PEOPLE, 9.0)
-		rec["hair"] = null
-		for slot: String in rec["armour"]:
-			rec["armour"][slot] = null
-		rec["armour"]["torso"] = ["beast_m_peasant_shirt", "beast_f_peasant_shirt"][b]
-		rec["armour"]["legs"] = ["voth_m_trade_kilt", "voth_f_trade_skirt"][b]
-		fig.apply(rec)
-		fig.cloth = false
-		fig.play("sit_floor")
-		for k in 12:
-			fig.step_crowd_lod(0.05, false)
-		var worn := _mesh_of(fig, "armour")
-		var near := _covered(fig, worn)
-		for mi: MeshInstance3D in fig._live.values():
-			mi.visible = worn.has(mi)
-		var far := _covered(fig, [KCharFar.build(fig)])
-		ok("%s: a seated nine-year-old's %s lies on its lap" % [BODIES[b], ["kilt", "skirt"][b]], worn.size() == 2 and near > 0.75 and far > 0.75,
-			"%d %% of the thighs' front and outside under cloth, %d %% in the far mesh" % [roundi(near * 100.0), roundi(far * 100.0)])
-		fig.free()
-
-
-## the share of a figure's thighs, from the front round to the outside, that has a garment before it as the figure stands
-func _covered(fig: KCharFigure, worn: Array) -> float:
-	var sk := fig.skeleton
-	var tri := PackedVector3Array()
-	for mi: MeshInstance3D in worn:
-		var M := []
-		for k in mi.skin.get_bind_count():
-			M.append(sk.get_bone_global_pose(mi.skin.get_bind_bone(k)) * mi.skin.get_bind_pose(k))
-		for s in mi.mesh.get_surface_count():
-			var a := mi.mesh.surface_get_arrays(s)
-			var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
-			var bones: PackedInt32Array = a[Mesh.ARRAY_BONES]
-			var wts: PackedFloat32Array = a[Mesh.ARRAY_WEIGHTS]
-			var per := bones.size() / v.size()
-			var at := PackedVector3Array()
-			for i in v.size():
-				var p := Vector3.ZERO
-				for q in per:
-					p += wts[i * per + q] * (M[bones[i * per + q]] * v[i])
-				at.append(p)
-			for i: int in a[Mesh.ARRAY_INDEX]:
-				tri.append(at[i])
-	var hit := 0
-	var n := 0
-	for side: String in ["Left", "Right"]:
-		var ul := sk.find_bone(side + "UpLeg")
-		var hip := sk.get_bone_global_pose(ul)
-		var knee := sk.get_bone_global_pose(sk.find_bone(side + "Leg")).origin
-		var turn := hip.basis.orthonormalized() * sk.get_bone_global_rest(ul).basis.orthonormalized().inverse()
-		for k in 6:
-			for d: Vector3 in [Vector3(0, 0, 1), Vector3(0.7 if side == "Left" else -0.7, 0, 0.7), Vector3(1 if side == "Left" else -1, 0, 0)]:
-				n += 1
-				for t in range(0, tri.size(), 3):
-					if Geometry3D.ray_intersects_triangle(hip.origin.lerp(knee, 0.12 + 0.13 * k), turn * d, tri[t], tri[t + 1], tri[t + 2]) != null:
-						hit += 1
-						break
-	return float(hit) / n
 
 
 ## a grown crowd figure stands on the default body in the grown meshes, whatever children were made beside it

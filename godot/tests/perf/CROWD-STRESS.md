@@ -69,11 +69,12 @@ All of it is off unless a host asks (`far_mesh_dist` is 0 by default), so every 
 
 1. **The far mesh** (`krator/character/kchar_far.gd`; `sim_crowd.far_mesh_dist`). Past 22 m a figure is drawn as one
    mesh on its own skeleton: every worn piece decimated to about 7 % of its triangles (`ImporterMesh`'s LODs; the
-   topology cached per piece), the skin hidden under the clothes dropped, each vertex coloured from its texture at its
-   UV, one surface, one material, one skin of about 22 binds (the fingers', the face's and the cloth chains' weights
-   folded onto the hand, the head and the spine). The figure's own meshes are hidden **and taken off the skeleton**:
-   hidden, they still took every pose. A far mesh takes about 12 ms to build once its pieces are cached; a host builds
-   them over the frames they are first wanted in (4 ms a frame), or all at once (`build_far_meshes()`).
+   topology cached per piece), the skin hidden under the clothes dropped, what a loose top or a skirt hangs over drawn
+   in a little under it, each vertex coloured from its texture at its UV, one surface, one material, one skin of about
+   22 binds (the fingers' and the face's weights folded onto the hand and the head, the cloth chains' onto the hips and
+   legs their garment is weighed to). The figure's own meshes are hidden **and taken off the skeleton**: hidden, they
+   still took every pose. A far mesh takes about 12 ms to build once its pieces are cached; a host builds them over the
+   frames they are first wanted in (4 ms a frame), or all at once (`build_far_meshes()`).
 2. **Pose pacing.** A far figure's pose runs thirty times a second to 38 m, ten to 60 m, five beyond, each figure on its
    own phase so the updates are spread over the frames (p95 fell from about 1.7 times the median to about 1.15). Past 60 m
    a figure is looked at every third frame.

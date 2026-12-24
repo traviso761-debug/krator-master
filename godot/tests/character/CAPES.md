@@ -155,9 +155,56 @@ point, at most 30 times a second:
 - The full step was tried for this (`_cloth_step` with `cloth` off: rigid hang, collisions, layering) and costs about
   10 ms a robe a frame in GDScript, mostly the layering and the collisions; not a crowd's.
 - Farther off, or with `chain_sway` off, the chains are put to their rest once; a figure stepped in full again starts
-  its chains from their rest. Nothing is written while no leg is raised and the air has settled.
+  its chains from their rest. Nothing is written while no leg is raised and the air has settled. (A seated figure's are
+  laid over its lap instead, at every distance: the next section.)
 - Cost, a 21-chain robe: 0.06 ms a frame running, nothing standing.
 
 `chain_sway_test.gd` (headless, 7/7): at rest standing; the back swings out in a run and the front does not swing in;
 at rest when stopped, when far off and with it off. Still seen: a knee lifted forward makes a small notch at the front
 hem (the shader's capsule), as before.
+
+## The lap: a seated crowd figure's cloth, `KCharFigure._chains_lap` (2026-12-24)
+
+Past its near pose a seated crowd figure's chains hung at their rest, down through the thighs: over 47 long garments (the
+hem a fifth of the shin past the knee or more; both bodies, six seats) 26 to 35 % of a sitter's thighs were under cloth. At
+its near pose each chain was turned as one line to clear the raised leg, and stood out past the knee like a tent, by up to
+1.7 lengths of the thigh.
+
+- **When** (`_seated`): both thighs more than 45 degrees out from hanging, neither behind the figure, the hips upright. Of
+  the 539 clips, 33 are seated throughout (sitting, riding, rowing, squatting); a walk or a run never is.
+- **What:** each chain is turned joint by joint. A link hangs from the one above it as the garment was cut, turned out from
+  the body by the least that keeps it off the thighs, the knees and the shins (balls along them), so the cloth lies along
+  the lap and falls from the knee. A chain over a thigh goes the thigh's way. The lean for the air is added as above.
+- **Where:** wherever the figure's own meshes are drawn, the near pose and the middle meshes. The lap is laid again only
+  when a knee or an ankle has moved 12 mm from the hips, at most 30 times a second, and the shader's leg capsules with it.
+- **The far mesh** (`KCharFar._cloth_rides`) hangs a chain's bones on the joints its garment is weighed to (the hips, the
+  thighs, the shins; the shares cubed, so the heaviest leads), not on the hips or the spine the chain hangs from. That
+  covers a sitter, and also a walker, whose legs came through a closed skirt there.
+- **What hangs under a loose garment is drawn in** by 8 % of the thigh there (`KCharFar._hems`, `UNDER_IN`; 3.5 cm on a man):
+  what the legs wear under a loose top, down to its hem, and the skin under both, to the knee at most. Near by the shader
+  keeps the layers apart; decimated and without it they cut through each other. Of the trousers under five long coats 13 to
+  47 % showed through, now 0 to 6 %; of the skin of grown thighs 9 to 44 % through four skirts and kilts and the top over
+  them, now 0 to 3 % (cross-legged and on a camel 6 and 8 % in one of them).
+- **Thighs under cloth, before and after** (means a seat): past the near pose, the 47 long garments 26-35 % and 92-100 %, 81
+  shorter ones 27-46 % and 78-83 %. In the far mesh, long garments: seated 26-37 % and 93-100 %, walking 81-87 % and 100 %
+  (after: 13 of them tried).
+- **Cost a step**, one garment, headless: past the near pose a sitter takes 11 to 14 microseconds (6 to 8 before), a rider on
+  a walking camel about 50 on average, anyone else in a garment with chains 7 to 9 (6 before); at the near pose a sitter
+  takes about 110 (150 before). A far mesh whose garments are cached takes about 6.1 ms to build (5.8 before).
+
+`crowd_lap_test.gd` (headless, 66/66; 40 of them before): grown men and women in a long coat, a kilt or a skirt, children of
+nine in the kilt or the skirt: the thighs covered and the cloth falling from the knees at the near pose and past it, the far
+mesh of a sitter and of a walker, nothing under a garment showing through it there, the cloth at its rest again once the
+figure stands or walks.
+
+**Older faults of the light step, seen on the way and left as they were:**
+
+- **A long coat hangs swept back on a figure that stands or walks**, 6.5 to 24 m off, the legs bare in front; the men's are
+  the worst. The chains hang rigidly from the spine, which leans about 17 degrees forward there, and their rest is the one
+  for the postured body (`_posed_rests`), where the light step applies no posture: at a man's hem the two are 0.35 to 0.40 m
+  apart. A skirt swings back the same way while its wearer sits down or stands up. Hung plumb by `_chains_lap` in a trial
+  (five garments, standing and walking, 10 and 21 m off) they hung right.
+- **A walker's tight trousers pinch to spikes at the shins** past the near pose: the push shader's leg capsules stay where
+  the last near step left them. `_leg_caps()` on every light step cured it in a trial.
+- Both trials together cost about 0.1 ms a step for a figure that stands and 0.25 ms for one that walks, with no pacing:
+  too much for a market square as they are.
