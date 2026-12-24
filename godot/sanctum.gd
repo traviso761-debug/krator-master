@@ -163,6 +163,7 @@ func _build_zones() -> void:
 	mats.call("load_all", keys)
 	mats.call("common")
 	for id: String in scripts:
+		mats.set("who", id)
 		scripts[id].call("materials", mats)
 	mats.call("load_all", keys)
 	var built := {}
@@ -172,6 +173,7 @@ func _build_zones() -> void:
 	for id: String in scripts:
 		var t1 := Time.get_ticks_msec()
 		var z: Node3D = Zone.new()
+		mats.set("who", id)
 		z.call("setup", id, frames[id], mats, self, 1 + ORDER.find(id))
 		interiors_root.add_child(z)
 		scripts[id].call("build", z)
@@ -183,6 +185,7 @@ func _build_zones() -> void:
 		var z: Node3D = built[id][0]
 		var t1 := Time.get_ticks_msec() - int(built[id][1])
 		var t2 := Time.get_ticks_msec()
+		mats.set("who", id)
 		z.call("finish", town_root)
 		_place_figures(z)
 		_place_props(z)
@@ -198,6 +201,7 @@ func _build_zones() -> void:
 		for q: String in tot:
 			tot[q] += int(st.get(q, 0))
 		print("  %s: %d ms drawn, %d ms made; %d tris, %d meshes, %d parts, %d colliders, %d lamps; light %s" % [id, t2 - t1, Time.get_ticks_msec() - t2, st["tris"], st["meshes"], st["parts"], st["cols"], (z.get("lamps") as Array).size(), how])
+	mats.set("who", "")
 	stats["sanctum"] = tot
 	for q: String in ["props", "missing_props", "missing_models"]:
 		if stats.has(q):

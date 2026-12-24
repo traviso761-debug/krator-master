@@ -40,6 +40,9 @@ const KEYS := ["cream", "ash", "ashd", "cal", "blk", "alab", "obs", "brz", "brzb
 	"f.pale", "f.black", "g.warm", "g.dim", "g.white", "g.neph", "g.off", "glass", "water", "hd.b", "hd.w", "hd.c", "hd.k", "brzd", "felt", "g.day"]
 
 
+const RING := {"s": "sn_glow", "lib": "stone.alabaster", "glow": Vector3(0.60, 0.86, 1.0), "energy": 0.9, "tile": 0.9, "lit": 0.4}      # the line of light round the couch (chamber(): the Long Quiet has one too)
+
+
 static func materials(mats: Object) -> void:
 	mats.call("add", "white", {"lib": "stone.marble.calacatta", "tile": 3.0, "tint": "f2eee6", "sat": 0.35, "calm": 0.75, "rough_add": 0.2, "gi": Color(0.84, 0.82, 0.78)})
 	# the colour of the four rooms is white, falling to grey, falling to black; nothing in them is amber but what the sun brings
@@ -49,7 +52,7 @@ static func materials(mats: Object) -> void:
 	mats.call("add", "rough", {"lib": "stone.travertine", "tile": 0.9, "tint": "f0ece4", "sat": 0.3, "rough_add": 0.3, "nscale": 1.6})
 	mats.call("add", "alab.l", {"s": "sn_glow", "lib": "stone.alabaster", "glow": Vector3(0.86, 0.92, 1.0), "energy": 0.16, "tile": 2.2, "lit": 0.6})
 	mats.call("add", "alab.b", {"s": "sn_glow", "lib": "stone.alabaster", "glow": Vector3(0.88, 0.94, 1.0), "energy": 0.85, "tile": 0.7, "lit": 0.4})
-	mats.call("add", "g.ring", {"s": "sn_glow", "lib": "stone.alabaster", "glow": Vector3(0.60, 0.86, 1.0), "energy": 0.9, "tile": 0.9, "lit": 0.4})
+	mats.call("add", "g.ring", RING)
 	mats.call("add", "mir.k", {"lib": "stone.alabaster", "tile": 4.0, "tint": "9aa0a6", "calm": 1.0, "macro_k": 0.0, "metal": 1.0, "rough_mul": 0.0, "rough_add": 0.03, "rough_min": 0.03, "nscale": 0.0})      # (rough_min: without it the house's stone stops at .2, and a mirror is a grey slab)
 	var r := ShaderMaterial.new()
 	r.shader = load("res://sanctum/shaders/sn_beam.gdshader")

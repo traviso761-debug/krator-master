@@ -4,6 +4,7 @@ extends SceneTree
 ## the Forum, a gold house, the last rites, the Quiet, the roof.
 ##   godot --headless --fixed-fps 60 --audio-driver Dummy --path godot --script res://tests/sanctum_walk_test.gd [-- --part=reach|walk]
 ## `--part=reach`: every room, prompt and resident's spot can be walked to; no unguarded drop, no leak, nobody's way through a wall.
+## `--part=names`: only that every zone draws with materials of its own (tools/key_clash.gd); in the reach part too.
 ## `--part=look`: from wherever one can stand, nobody sees the back of a face or out of the house through a crack (krator/look_audit.gd, a
 ##   million rays a zone). `--in=a,b`: only from these zones; `--rays=0.3`: fewer; `--verbose`: the small finds as well.
 ## `--part=walk`: the way itself, its doors and what they ask. `--from=<name>`, `--to=<name>`: only from one named step to another (gate,
@@ -16,6 +17,7 @@ const Throat := preload("res://sanctum/sn_z_throat.gd")
 const Audit := preload("res://krator/walk_audit.gd")
 const Look := preload("res://krator/look_audit.gd")
 const Light := preload("res://sanctum/sn_light.gd")
+const Clash := preload("res://sanctum/tools/key_clash.gd")
 
 var host: Node3D = null
 var a: RefCounted = null
@@ -73,6 +75,10 @@ func _physics_process(_dt: float) -> bool:
 		return true
 	frame += 1
 	if frame < 4:        # (the bodies are in the space from the second step on)
+		return false
+	if frame == 4 and part == "names":
+		_names()
+		_end()
 		return false
 	if frame == 4:
 		_flood()
@@ -228,6 +234,7 @@ func _reach() -> void:
 	ok("no floor that runs out of the plan", lk.is_empty(), _list(lk.map(func(q: Dictionary) -> String: return "%s, %d cells, on %s" % [l(q["p"]), q["n"], _thing(a.call("under", q["p"]))])))
 	_strays()
 	_drawn()
+	_names()
 	_bounce()
 	_people()
 
@@ -305,6 +312,20 @@ func _drawn() -> void:
 			if not gone.is_empty():
 				bad.append("%s: %d of %d \"%s\", one at (%.1f, %.1f, %.1f)" % [id, gone.size(), mids.size(), m.name, gone[0].x, gone[0].y, gone[0].z])
 	ok("every repeated part with a viewing distance (%d) is drawn for whoever stands beside it" % n, bad.is_empty(), _list(bad))
+
+
+## one table of materials serves every zone, and each adds its own by name (tools/key_clash.gd). The Long Quiet drew a ring with the Last Light's
+## material: right in every picture that had both, magenta in the one that had not; and its felt was everybody's felt, once it was loaded
+func _names() -> void:
+	var mats: Object = host.get("mats")
+	var zones: Dictionary = host.get("zones")
+	var half: Array = ((host.get_script() as Script).get_script_constant_map()["ORDER"] as Array).filter(func(id: String) -> bool:
+		return not zones.has(id) or int(((zones[id] as Node).get("stats") as Dictionary).get("tris", 0)) == 0)
+	ok("every zone was built to its end (%d)" % zones.size(), half.is_empty(), _list(half))      # (a script error in one stops it there and goes on)
+	var two := Clash.clashes(mats)
+	ok("no name of a material (%d given by the zones) stands for two" % (mats.get("gave") as Dictionary).size(), two.is_empty(), _list(two))
+	var not_own := Clash.borrowed(mats)
+	ok("every zone is drawn with materials of its own or the common ones (%d names)" % (mats.get("asked") as Dictionary).size(), not_own.is_empty(), _list(not_own))
 
 
 ## the engine takes 32 lamps into a room's bounced light, the neighbours' that reach in from next door among them (sn_light.gd): of more than

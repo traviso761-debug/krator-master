@@ -24,15 +24,15 @@ const NB := 6
 const WH := 4.5                  # the corridor's walls, and its crown
 const DN := Vector2(-0.5, -0.8660254)      # through the last door, toward the well
 
-const KEYS := ["g.cloth", "brass.l", "ash", "ashd", "blk", "bas", "brz", "brzb", "brass", "gilt", "verd", "obs", "mask", "musl", "dam", "velv", "blkc", "plas", "wood", "cel", "cal", "parch", "rug", "neph", "quilt", "felt", "carpet", "silk", "silk.wet", "parch.o", "parch.d", "w.sleep", "hd.w",
+const KEYS := ["g.cloth", "brass.l", "ash", "ashd", "blk", "bas", "brz", "brzb", "brass", "gilt", "verd", "obs", "mask", "musl", "dam", "velv", "blkc", "plas", "wood", "cel", "cal", "parch", "rug", "neph", "quilt", "felt.q", "carpet", "silk.wet", "parch.o", "parch.d", "w.sleep", "hd.w",
 	"f.black", "g.warm", "g.lamp", "g.dim", "g.neph", "g.white", "g.off", "glass"]
 
 
 static func materials(mats: Object) -> void:
+	mats.call("add", "g.ring", Last.RING)      # (Last.chamber draws it)
 	mats.call("add", "quilt", {"lib": "cloth.brocade.damask", "tile": 1.4, "tint": "d3d8d6", "gain": 1.9, "sat": 0.2, "rough_add": 0.2, "macro_k": 0.2})
-	mats.call("add", "felt", {"lib": "cloth.velvet", "tile": 1.6, "tint": "8d9896", "gain": 1.2, "sat": 0.12, "rough_add": 0.2})
+	mats.call("add", "felt.q", {"lib": "cloth.velvet", "tile": 1.6, "tint": "8d9896", "gain": 1.2, "sat": 0.12, "rough_add": 0.2})
 	mats.call("add", "carpet", {"lib": "cloth.damask.maze", "tile": 2.4, "tint": "a7adab", "sat": 0.2, "rough_add": 0.25})
-	mats.call("add", "silk", {"lib": "cloth.cotton.muslin", "tile": 0.8, "tint": "f2f0ea", "gain": 2.4, "sat": 0.0, "rough_add": 0.1, "nscale": 0.5})
 	mats.call("add", "silk.wet", {"lib": "cloth.cotton.muslin", "tile": 0.8, "tint": "3a434b", "gain": 1.0, "sat": 0.0, "rough_mul": 0.62, "nscale": 0.30, "spec": 0.35})      # (white, it was milk on the water)
 	mats.call("add", "parch.o", {"lib": "paper.parchment", "tile": 0.9, "tint": "bda679"})      # (thirty years in one place)
 	mats.call("add", "parch.d", {"lib": "paper.parchment", "tile": 0.9, "tint": "5c513b"})      # (between them: the dark of a stack of paper)
@@ -615,7 +615,7 @@ static func _way(k: Kit, z: Node3D) -> void:
 		k.sweep("ashd", PackedVector2Array([Vector2(s * w, 0), Vector2(s * w, ec)]), Kit.prof_coffer(3, 0.45, 0.30), WH, {"at": Vector2(0, -18)})
 		k.sweep("verd", PackedVector2Array([Vector2(s * (w - 0.42), 0), Vector2(s * (w - 0.42), ec)]), PackedVector2Array([Vector2(-0.01, 0), Vector2(0.040, 0), Vector2(0.040, 0.035), Vector2(-0.01, 0.035)]), WH + 0.262, {"at": Vector2(0, -18)})
 	# the crown: a slot of the same morning, crossed by the ribs
-	k.flat("felt", PackedVector2Array([Vector2(-0.9, 0), Vector2(0.9, 0), Vector2(0.9, -35.7), Vector2(-0.9, -36.7)]), WH + 0.90, false)
+	k.flat("felt.q", PackedVector2Array([Vector2(-0.9, 0), Vector2(0.9, 0), Vector2(0.9, -35.7), Vector2(-0.9, -36.7)]), WH + 0.90, false)
 	k.flat("g.slot", PackedVector2Array([Vector2(-0.20, 0), Vector2(0.20, 0), Vector2(0.20, -35.7), Vector2(-0.20, -36.2)]), WH + 0.88, false)
 	for s: float in [-1.0, 1.0]:                  # (the panes lie in a frame, a bar to every ell of them)
 		k.bx("verd", minf(s * 0.18, s * 0.25), WH + 0.80, -35.6, maxf(s * 0.18, s * 0.25), WH + 0.90, -0.1, 0.0, "tns")
@@ -658,7 +658,7 @@ static func _way(k: Kit, z: Node3D) -> void:
 	var pts := PackedVector3Array()
 	for zz: float in [-2.6, -9.0, -18.0, -27.0, -31.6]:
 		pts.append(P.call(0.35, 0.0, zz))
-	Servant.beat(z, Servant.steward(z, "Walker", k.at(pts[0]), {"cloth": "felt", "sash": "quilt", "holds": "lamp", "glow": "g.warm", "s": 0.96}), pts, 0.42, 15.0, 0.62)
+	Servant.beat(z, Servant.steward(z, "Walker", k.at(pts[0]), {"cloth": "felt.q", "sash": "quilt", "holds": "lamp", "glow": "g.warm", "s": 0.96}), pts, 0.42, 15.0, 0.62)
 
 
 ## one bay of one side: a padded door in a stepped frame, barred and sealed, a mouth for the post, cloth on either hand
@@ -672,8 +672,8 @@ static func _bay(k: Kit) -> String:
 	p.bx("brass", -0.95, 0.0, -0.56, 0.95, 0.012, -0.50, 0.0, "b")
 	for s: float in [-1.0, 1.0]:
 		var q := Kit.new()
-		quilt(q, "felt", 0.84, 2.86, 6, 20, 0.04)
-		var src: Kit = q.parts["quilt_felt_84_286"]
+		quilt(q, "felt.q", 0.84, 2.86, 6, 20, 0.04)
+		var src: Kit = q.parts["quilt_felt.q_84_286"]
 		_lay(p, src, Transform3D(Basis.IDENTITY, Vector3(s * 0.46, 0.12, -0.55)))
 		var c := Kit.new()
 		quilt(c, "quilt", 0.80, 3.3, 4, 14)

@@ -65,6 +65,7 @@ game's character pieces where `data/characters/pieces/` is installed, and plain 
 | `tools/culprit.gd` | stripes or a stain that no geometry explains: switches off effects and lamps one at a time and measures the mark, in a view or in a drawing (`cut`) |
 | `tools/shadow_cost.gd` | what a view asks for: draw calls for the picture and for the shadows, then every lamp that is drawn anew in every frame and what moves in its reach (`NOTES.md` 2) |
 | `tools/settle.gd` | goes from view to view and prints how a patch of the picture settles, frame by frame: reflections, bounce, fog |
+| `tools/key_clash.gd` | names of materials that two zones give to two stuffs (the last one loaded wins); the walk test's `--part=names` has it, and also finds what a zone draws with and only another gives |
 | `tools/grade_preview.py` | tries the colour table on pictures already taken |
 | `tools/zone_template.gd` | a room to start from |
 

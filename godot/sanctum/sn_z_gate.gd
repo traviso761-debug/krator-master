@@ -1001,9 +1001,10 @@ static func _light(k: Kit, z: Node3D) -> void:
 		z.call("spot", Vector3(s * 6.4, 0.7, 6.4), Vector3(0, 10.0, 0), Color(1.0, 0.84, 0.58), 5.5, 22.0, 30.0, {"att": 0.7, "fog": 0.5, "spec": 1.2, "shadow": true, "size": 0.2, "name": "OnTheDead%d" % int(s)})
 	z.call("omni", Vector3(0, 6.0, -23.6), warm, 1.3, 10.0, {"att": 0.9, "fog": 0.8, "spec": 0.0})
 	z.call("bounce", Vector3(0, 14.0, 12.0), Vector3(72.0, 34.0, 96.0), {"interior": false, "energy": 0.8, "prop": 0.5})
-	z.call("probe", Vector3(0, 14.0, 0), Vector3(66.0, 34.0, 60.0), {"off": Vector3(0, -11.0, 15.0), "interior": false, "far": 200.0, "box": true, "shadow": false})
-	z.call("probe", Vector3(0, 12.0, (ZF + ZI) * 0.5), Vector3(30.0, 27.0, L), {"off": Vector3(0, -8.0, 0), "far": 120.0, "blend": 1.5})
-	z.call("probe", Vector3(0, 16.0, 88.0), Vector3(130.0, 40.0, 84.0), {"off": Vector3(0, -12.0, -6.0), "interior": false, "far": 260.0, "blend": 6.0})
+	# (they look as far as the cloud, which hangs three kilometres off: with less, the wet floor mirrored a blue sky under a grey one)
+	z.call("probe", Vector3(0, 14.0, 0), Vector3(66.0, 34.0, 60.0), {"off": Vector3(0, -11.0, 15.0), "interior": false, "far": 3400.0, "box": true, "shadow": false})
+	z.call("probe", Vector3(0, 12.0, (ZF + ZI) * 0.5), Vector3(30.0, 27.0, L), {"off": Vector3(0, -8.0, 0), "far": 3400.0, "blend": 1.5})
+	z.call("probe", Vector3(0, 16.0, 88.0), Vector3(130.0, 40.0, 84.0), {"off": Vector3(0, -12.0, -6.0), "interior": false, "far": 3400.0, "blend": 6.0})
 	# mist on the ground, outside and in the court
 	for q: Array in [[Vector3(0, 2.6, 92.0), Vector3(150.0, 7.0, 100.0), 0.052], [Vector3(0, 0.6, 0.0), Vector3(60.0, 1.4, 56.0), 0.016]]:
 		var f := FogVolume.new()

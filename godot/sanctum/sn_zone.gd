@@ -174,6 +174,42 @@ func shafts(nm: String, fr: Transform3D, wins: Array, lamp: Light3D, lo: Vector3
 	return mi
 
 
+## THE LIGHT IN A WELL'S AIR (sn_fall.gdshader): a column of it standing at `c`, as wide as `foot` and `head` say ([how high, half its width], from c up),
+## in the lamp's colour. (The fog's cells are metres wide at such a distance; this has an edge.)
+func fall(nm: String, c: Vector3, foot: Vector2, head: Vector2, lamp: Light3D, o := {}) -> MeshInstance3D:
+	if not KFxSwitch.on("sn_shafts"):
+		return null
+	var cy := CylinderMesh.new()
+	cy.radial_segments = 32
+	cy.rings = 1
+	cy.height = head.x - foot.x
+	cy.top_radius = head.y * 1.02
+	cy.bottom_radius = foot.y * 1.02
+	var arr := cy.get_mesh_arrays()
+	var vs: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	for j in vs.size():
+		vs[j].y += (head.x + foot.x) * 0.5
+	arr[Mesh.ARRAY_VERTEX] = vs
+	var am := ArrayMesh.new()
+	am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	var m := ShaderMaterial.new()
+	m.shader = load("res://sanctum/shaders/sn_fall.gdshader")
+	var cl := lamp.light_color.srgb_to_linear()
+	for q: Array in [["foot", foot], ["head", head], ["col", Vector3(cl.r, cl.g, cl.b) * float(o.get("e", 1.0))], ["k", o.get("k", 0.01)], ["fwd", o.get("fwd", 0.35)],
+			["dust", o.get("dust", 0.35)], ["streak", o.get("streak", 0.5)], ["edge", o.get("edge", 0.45)]]:
+		m.set_shader_parameter(q[0], q[1])
+	var mi := MeshInstance3D.new()
+	mi.name = nm
+	mi.mesh = am
+	mi.material_override = m
+	mi.position = c
+	mi.layers = layers()
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	add_child(mi)
+	return mi
+
+
 ## a panel of light w by h at p, shining along d: a window, a lit screen, a light slot
 func area(p: Vector3, d: Vector3, w: float, h: float, col: Color, e: float, r: float, o := {}) -> Light3D:
 	var l := AreaLight3D.new()

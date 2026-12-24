@@ -50,6 +50,8 @@ And by walking the whole of it again: a visitor who could be wedged at any uprig
 And, last, by asking why a shuttered room had five small golden faults: the engine's allowance for shadows grows with the lamp's distance, and the sun, 150 m
 away, shone through a wall 1.4 m thick. The same distance had filled every closed room behind a sunlit one with a brown haze. The sleeping suite is blue now, the
 carving room black round its lamp, and what one sees of the sunlight in the air is worked out from the windows (`shaders/sn_shaft.gdshader`).
+And by asking what a view costs: the drum of the Last Light drew 6,400 shadows anew in every frame, because its people's robes breathe and its dust drifts. It is
+1,300 draw calls now, from 7,875, and the same picture (`tools/shadow_cost.gd`; the table is in `NOTES.md` 2).
 
 ## 3. Rubric (`VISUAL-BAR.md` section 7)
 

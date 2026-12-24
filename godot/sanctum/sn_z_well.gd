@@ -1148,7 +1148,9 @@ static func _light(z: Node3D) -> void:
 	var sun := Color(1.0, 0.95, 0.86)
 	var day := Color(0.86, 0.94, 1.0)
 	var am := Color(1.0, 0.82, 0.58)
-	z.call("spot", Vector3(0, 366.0, 0.01), Vector3(0, FY, 0), sun, 3.5, 420.0, 3.3, {"shadow": true, "fog": 1.6, "att": 0.0, "edge": 0.5, "size": 1.8, "gi": 1.6, "name": "Sunfall", "bias": 0.08, "nbias": 2.0})
+	var fall: Light3D = z.call("spot", Vector3(0, 366.0, 0.01), Vector3(0, FY, 0), sun, 3.5, 420.0, 3.3, {"shadow": true, "fog": 1.6, "att": 0.0, "edge": 0.5, "size": 1.8, "gi": 1.6, "name": "Sunfall", "bias": 0.08, "nbias": 2.0})
+	# ... and what one sees of it on its way: from hoop to hoop, on to the island and the clock
+	z.call("fall", "SunfallAir", Vector3.ZERO, Vector2(FY + 0.8, 7.0), Vector2(344.0, 14.4), fall, {"k": 0.012, "e": 1.0})
 	for q: Array in rings():      # what each hoop of leaves gives off
 		z.call("omni", Vector3(0, float(q[0]) - 3.0, 0), sun, 2.0, 44.0, {"att": 0.6, "fog": 0.05, "spec": 0.1, "nogi": true, "name": "Hoop%d" % int(q[0])})
 	z.call("omni", Vector3(0, 170.0, 0), sun, 1.9, 58.0, {"att": 0.6, "fog": 0.05, "spec": 0.1, "gi": 0.5})

@@ -134,6 +134,9 @@ const SPEC := {
 }
 
 var added := {}        # keys a zone makes for itself (add())
+var who := ""          # whose turn it is while the building is made (the host says): what each zone gives and asks for is kept for tools/key_clash.gd
+var gave := {}         # name -> {who: recipe}
+var asked := {}        # name -> {who: true}
 var _m := {}
 var _imgs := {}        # "lib/kind" -> Image
 var _tex := {}
@@ -242,6 +245,9 @@ func spec(key: String) -> Dictionary:
 ## a zone's own material: a spec as above, or {"mat": Material, "gi": Color, "emit": Color, "e": float, "cast": bool}
 func add(key: String, sp: Dictionary) -> void:
 	added[key] = sp
+	if not gave.has(key):
+		gave[key] = {}
+	gave[key][who] = sp
 
 
 func casts(key: String) -> bool:
@@ -432,6 +438,10 @@ static func lin(hex: String) -> Vector3:
 
 
 func mat(key: String) -> Material:
+	if who != "":
+		if not asked.has(key):
+			asked[key] = {}
+		asked[key][who] = true
 	if _m.has(key):
 		return _m[key]
 	var s := spec(key)

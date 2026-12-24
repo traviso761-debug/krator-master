@@ -135,6 +135,14 @@ What the second draft taught, beyond the single cures:
   source the reason: under a parallel camera Godot 4.7.2 looks its bounce light up at a point mirrored about the line of sight, so every plan and
   section had been lit by the wrong half of its room. The drawings are taken from four kilometres off now, through a lens as narrow as the sheet: the
   same picture to a millimetre, and the right light. **A drawing is checked against the room, not only for its look.**
+- **A picture does not show what it costs.** The noon drum was the best picture of the set, and it asked for 7,875 draw calls: 1,500 for what one sees, 6,400 for
+  shadows that were drawn again in every frame though nothing in them had moved. A robe that breathes moves by its shader, and the engine cannot tell by
+  how much, so every lamp that reaches the mesh starts anew; and the crowd was one mesh, as wide as the building. The dust in the sunbeam did the same. One small
+  shadow a head and dust that casts none: 1,300 in all, and the same picture. Nobody had complained, because on this machine a picture takes a minute
+  either way (`tools/shadow_cost.gd`). **Ask each view what it costs before calling it good.**
+- **A drawing is another test, because it is alone.** Every standard view loads a room with its neighbours. The plan of the Long Quiet was drawn by itself, and had a
+  bright magenta ring in it: that room drew with a material only its neighbour gives. The question "who else?" found that its felt had been
+  everybody's felt whenever it was loaded. Both are a step of the walk test now (`--part=names`). **What is right in company is to be seen alone once.**
 - **People were the least looked at.** Three rounds in the rooms did not show what one test room at one metre showed: a hole in every crown, a veil with
   ears, a sleeve that turned over in the elbow.
 - **The best new rooms answered no finding**: the workshop for the giant's hands, the servant's cell, the gardeners' tea room, the seed drawers. They came of
