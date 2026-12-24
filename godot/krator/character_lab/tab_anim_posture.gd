@@ -502,7 +502,8 @@ func play_clip(clip_key: String) -> void:
 			var anim: Animation = fg.player.get_animation(clip_key)
 			anim.loop_mode = Animation.LOOP_LINEAR
 			current_duration = maxf(0.05, anim.length)
-			fg.play(clip_key)
+			fg.player.stop()                         # (no fade: this tab only seeks, which never moves one on,
+			fg.play(clip_key)                        # and the figure stood in the clip before)
 			fg._pose_fade = KCharFigure.POSTURE_FADE
 	_sync_all_figures_to_time(0.0, 0.02)
 	_update_timeline_readout()
@@ -538,10 +539,12 @@ func _sync_all_figures_to_time(t_sec: float, step_dt: float) -> void:
 		if fg == null or fg.player == null or not fg.player.has_animation(current_clip):
 			continue
 		if fg._clip != current_clip or fg.player.current_animation != current_clip:
+			fg.player.stop()
 			fg.play(current_clip)
 		fg._pose_fade = KCharFigure.POSTURE_FADE
 		fg.skeleton.set_bone_pose_position(fg._hips, KChar._v(fg.skel["joints"][fg._hips]["t"]))
 		fg.player.seek(clampf(t_sec, 0.0, current_duration), true)
+		fg._at_end = not fg.player.is_playing()      # (scrubbed to its last frame: held there, with the posture)
 		fg.skeleton.set_bone_pose_position(fg._hips, fg.skeleton.get_bone_pose_position(fg._hips) + (fg.morph["d"][fg._hips] as Vector3))
 		fg._after_clip(step_dt)
 		if absf(extra_l_p) > 0.01:
