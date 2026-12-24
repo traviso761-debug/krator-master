@@ -23,6 +23,7 @@ extends RefCounted
 ## the guard as that stands now.
 ##
 ## tests/character/walker_feet_test.gd holds them to it, on every body.
+const KSeats := preload("res://krator/kseats.gd")
 
 # (and what is made on the legs of these: clips.json derive.from)
 const WALKS := ["walk", "walk_formal", "walk_carry", "crouch_walk", "walk_limp", "walk_injured", "walk_bucket", "bow_walk", "spear_walk",
@@ -92,15 +93,18 @@ const GOES := [50.0, 80.0]       # degrees an ankle, or the toes, are turned at 
 const FOLDS := [40.0, 25.0]      # and how near the shin a foot is folded up
 const SPUN := 100.0              # degrees: a thigh and a shin that both turn by more from one key to the next were turned about themselves
 const MENDED := "treads"         # the mark on a clip that has been put right
+const SEAT := "seat"             # and on one that sits on a chair, a stool or a bench: how far that has the hips under where they are at rest
 
 ## clip `nm`, its feet put right. `clip_data` is clips.json's clips by key; `lib` has the clips put right before this one
 static func mend(nm: String, a: Animation, sk: Skeleton3D, clip_data: Dictionary, lib: AnimationLibrary) -> Animation:
 	var of := PackedStringArray([nm])            # itself, what its legs were made on, what those were, back to the first
 	var stays := false                           # its hips keep their height
+	var sits := false                            # and that is a seat's
 	for i in 9:
 		var c: Dictionary = clip_data.get(of[-1], {})
 		var derive: Dictionary = c.get("derive", {})
-		stays = stays or of[-1] in SEATS or of[-1] in MOUNTS or c.has("scene") or HANDS_ON.any(func(on: String) -> bool: return derive.has(on))
+		sits = sits or of[-1] in SEATS or (c.get("scene") is Array and (c["scene"] as Array).any(func(on: Dictionary) -> bool: return KSeats.kind_of(String(on["key"])) == "seat"))
+		stays = stays or sits or of[-1] in MOUNTS or c.has("scene") or HANDS_ON.any(func(on: String) -> bool: return derive.has(on))
 		var from := String(derive.get("from", of[-1])).get_slice("@", 0)
 		if from == of[-1]:
 			break
@@ -129,9 +133,22 @@ static func mend(nm: String, a: Animation, sk: Skeleton3D, clip_data: Dictionary
 	var was := _first_key(a) if nm == GUARD else {}
 	if _level(a, sk, rig, stays, aloft, nm in MOUNTS) and not stays:
 		a.set_meta(MENDED, true)
+	if sits:
+		_sit(a, sk)
 	if nm == GUARD:
 		a.set_meta(GUARD, [was, _first_key(a)])
 	return a
+
+
+# how low a seat has the hips, at their lowest, said on the clip: KCharFigure keeps them there and brings the feet to the floor, whatever its legs
+static func _sit(a: Animation, sk: Skeleton3D) -> void:
+	var place := a.find_track(NodePath("Skeleton3D:Hips"), Animation.TYPE_POSITION_3D)
+	var low := INF
+	for k in (a.track_get_key_count(place) if place >= 0 else 0):
+		low = minf(low, (a.track_get_key_value(place, k) as Vector3).y)
+	var under := sk.get_bone_rest(sk.find_bone("Hips")).origin.y - low
+	if under > 0.05:
+		a.set_meta(SEAT, under)
 
 
 # a clip that says nothing of the toes left them as the last one had them, bent as at the end of a step: here they go with the foot

@@ -542,7 +542,7 @@ func _sync_all_figures_to_time(t_sec: float, step_dt: float) -> void:
 		fg.settle()
 		fg.skeleton.set_bone_pose_position(fg._hips, KChar._v(fg.skel["joints"][fg._hips]["t"]))
 		fg.player.seek(clampf(t_sec, 0.0, current_duration), true)
-		fg.skeleton.set_bone_pose_position(fg._hips, fg.skeleton.get_bone_pose_position(fg._hips) + (fg.morph["d"][fg._hips] as Vector3))
+		fg.skeleton.set_bone_pose_position(fg._hips, fg._hips_clip())
 		fg._after_clip(step_dt)
 		if absf(extra_l_p) > 0.01:
 			var bl: int = fg.skeleton.find_bone("LeftShoulder")
