@@ -824,7 +824,7 @@ func _route() -> void:
 		["use", "throat", "Drink", 0], ["use", "throat", "Look at what is left here", 0],
 		["go", "throat", past.call(0, 4.0)], ["do", func() -> void: host.set("pitch", 0.0)], ["wait", 1.6],
 		["ok", "the Closed Eye stays shut to a face that looks at it", func() -> bool: return float(door.call("throat", "eye_door")["open"]) < 0.02],
-		["use", "throat", "Lower your eyes", 0], ["until", "... and opens to a bowed one", func() -> bool: return float(door.call("throat", "eye_door")["open"]) > 0.6, 8.0],
+		["use", "throat", "Lower the eyes", 0], ["until", "... and opens to a bowed one", func() -> bool: return float(door.call("throat", "eye_door")["open"]) > 0.6, 8.0],
 		["go", "throat", past.call(0, 20.0)],
 		["go", "throat", past.call(1, 6.0)], ["use", "throat", "Take a mask", 0], ["ok", "one has a mask on", has.call("mask")],
 		["go", "throat", past.call(1, 47.0)],

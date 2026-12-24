@@ -61,10 +61,10 @@ static func build(z: Node3D) -> void:
 	_light(z)
 	var host: Node = z.get("host")
 	z.call("use", Vector3(0, 0.9, PLZ + 6.4), "Look at the Sleeper", func(_c: Dictionary) -> bool:
-		host.call("toast", "It was carved asleep", "The first of them to come down here, with lamps, found the water already lit from above. They cut a face to lie in the light, and shut its eyes, so that nobody should be the one who woke it.", 12.0)
+		host.call("toast", "It was carved asleep", "The first who came down here, with lamps, found the water already lit from above. They cut a face to lie in the light, and shut its eyes, so that nobody should have to be the one who woke it. It stands in no list of mine. The wardens do not know who it is either. They say so in a whisper, and ten paces off.", 12.0)
 		return true, {"sub": "Seven metres from chin to crown, and it is lying in the State's drinking water", "reach": 3.4})
 	z.call("use", Vector3(-1.96, 1.5 + rise(HZ - 10.6), HZ - 10.6), "Touch the line in the wall", func(_c: Dictionary) -> bool:
-		host.call("toast", "It is not warm", "One in five of them is still lit. The Heirs have measured it: whatever it carries, it has carried the same amount of it, to eleven places, since they began to measure.", 11.0)
+		host.call("toast", "It is not warm", "One in five of them is still lit. The Heirs have measured it: whatever it carries, it has carried the same amount, to eleven places, since they began to measure. Every other light in this house is in my books, with its oil, its wick and its hours. This one has a line to itself, and the line says: none required. I have never liked that line.", 11.0)
 		return true, {"sub": "The wall is older than everybody", "reach": 1.9})
 
 
@@ -402,7 +402,7 @@ static func _boat(z: Node3D) -> void:
 	z.call("use", Vector3(-4.5 - 1.55, STAGE + 1.0, zs + 1.43), "Ring for the boat", func(_c: Dictionary) -> bool:
 		st["called"] = true
 		host.call("sound", "bell", (z as Node3D).transform * Vector3(-6.0, 0.4, zs + 1.4), 0.6)
-		host.call("toast", "A small clear note", "Out between the piers the lamp stops, thinks about it, and comes on a little faster.", 7.0)
+		host.call("toast", "A small clear note", "Out between the piers the lamp stops, thinks about it, and comes on a little faster. It has gone that round since before there was a causeway. Until somebody thought of a bell, I suppose, it was simply waiting to be asked.", 7.0)
 		return true, {"sub": "It has a round to go. It will come when it comes", "reach": 2.4, "until": func() -> bool: return bool(st["called"]) or float(st["hold"]) > 0.0})
 	(z.get("pticks") as Array).append(func(dt: float) -> void:
 		var w: CharacterBody3D = host.get("walker")
@@ -412,7 +412,7 @@ static func _boat(z: Node3D) -> void:
 		var aboard: bool = absf(lp.x) < 0.75 and absf(lp.z) < 2.3 and lp.y > deck - 0.15 and lp.y < deck + 0.5
 		if aboard and not bool(st["told"]):
 			st["told"] = true
-			host.call("toast", "It takes your weight", "One does not look round. The lamp dips by the breadth of a finger, and comes level again.", 8.0)
+			host.call("toast", "It takes my weight", "One does not look round. The lamp dips by the breadth of a finger, and comes level again.", 8.0)
 		if aboard and not bool(st["aboard"]) and float(st["hold"]) > 2.5:
 			st["hold"] = 2.5
 		if aboard != bool(st["aboard"]):      # (aboard, one is carried here to the millimetre; the body's own reckoning of a floor that turns slips)
@@ -451,12 +451,12 @@ static func _boat(z: Node3D) -> void:
 			(g as GeometryInstance3D).set_instance_shader_parameter("dim", lerpf(0.22, 1.0, off))
 		if aboard and off < 0.35 and not bool(st["by"]):
 			st["by"] = true
-			host.call("toast", "The lamp is turned down", "As one does in a house where somebody is asleep. When the crown is behind you it comes up again.", 9.0)
+			host.call("toast", "The lamp is turned down", "As one does in a house where somebody is asleep. When the crown is behind us it comes up again.", 9.0)
 		# one who has got into the water is told what it is
 		if here.y < WY - 0.35 and absf(here.x) < HX and here.z < 0.0 and here.z > HZ and not bool(st["wet"]):
 			st["wet"] = true
 			host.call("sound", "water", w.global_position, 0.8)
-			host.call("toast", "It comes to the thigh, and it is cold", "This is what the State drinks. Somebody will have to write down that you stood in it. There are steps, on either side of the causeway.", 10.0))
+			host.call("toast", "It comes to the thigh, and it is cold", "This is what the capital drinks. Somebody will have to write down that I stood in it, and I know on which form. There are steps, on either side of the causeway.", 10.0))
 	Servant.stand(z, a)
 
 

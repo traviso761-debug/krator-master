@@ -34,7 +34,7 @@ const WALL := 2.4                # how thick the atrium's walls are
 const RIB := 5                   # ribs in the passage
 const RW := 1.10
 
-const KEYS := ["f.wet", "f.fore", "f.pass", "f.way", "holm", "l.holm", "moss.w", "shade.tree", "bark", "wood", "cer", "ash", "ashd", "cream", "blk", "bas", "brz", "brzb", "brass", "gilt", "verd", "iron", "cel", "cal", "velv", "f.court", "f.flag", "f.nave", "f.black", "g.warm", "g.lamp", "g.dim", "g.off", "scale", "obs", "parch", "mask", "musl", "dam", "blkc", "felt", "woods", "pack.a", "pack.b", "reed.mat", "silk", "hd.b", "hd.w", "hd.k"]
+const KEYS := ["f.wet", "f.fore", "f.pass", "f.way", "holm", "l.holm", "moss.w", "shade.tree", "bark", "wood", "cer", "ash", "ashd", "cream", "blk", "bas", "brz", "brzb", "brass", "gilt", "verd", "iron", "cel", "cal", "velv", "f.court", "f.flag", "f.nave", "f.black", "g.warm", "g.lamp", "g.dim", "g.off", "scale", "obs", "parch", "mask", "musl", "dam", "blkc", "felt", "woods", "pack.a", "pack.b", "reed.mat", "silk", "hd.b", "hd.w", "hd.k", "page.y"]
 
 
 static func materials(mats: Object) -> void:
@@ -501,10 +501,12 @@ static func _coats(k: Kit, z: Node3D) -> void:
 				k.bx("blkc" if (j + int(s)) % 3 != 0 else "felt", -0.040, 0.0, -0.13, 0.040, 0.035, 0.13, 0.012, "b")
 				k.bx("blkc" if (j + int(s)) % 3 != 0 else "felt", -0.038, 0.030, -0.13, 0.038, 0.115, -0.02, 0.018, "b")
 				k.pop()
-	z.call("use", k.xf * Vector3(0.55, 1.1, -3.7), "Give up your cloak", func(_c: Dictionary) -> bool:
+	z.call("use", k.xf * Vector3(0.55, 1.1, -3.7), "Give up the cloak", func(_c: Dictionary) -> bool:
 		(z.get("host") as Node).call("sound", "cloth", k_at(z, Vector3(0.55, 1.1, -4.1)), 0.3)
-		(z.get("host") as Node).call("toast", "A check for a cloak", "Brass, with a number, warm from the tray. Those with low numbers came yesterday. On the farther rail there are some that nobody has come back for; they have been brushed.", 9.0)
-		return true, {"sub": "It has been snowing since four", "reach": 2.4})
+		(z.get("host") as Node).call("set_flag", "cloak")
+		(z.get("host") as Node).call("give", "check")
+		(z.get("host") as Node).call("toast", "Forty-one", "The attendant looked at the cloth and not at my face, and for a moment did not know on which of the two rails it belongs. The check is brass, and warm from the tray. Those with low numbers came yesterday.", 9.0)
+		return true, {"sub": "It has been snowing since four", "reach": 2.4, "until": func() -> bool: return (z.get("host") as Node).call("has", "cloak")})
 
 
 ## (where a place of the cloakroom is in the zone: a use's own closure outlives the kit's pushed frame)
@@ -584,6 +586,11 @@ static func _wash(k: Kit, z: Node3D) -> void:
 	for i in 5:
 		for j in 3 + (i * 2) % 3:
 			k.bx("musl", A + 0.42 + 0.68 * i, 1.656 + 0.028 * j, -6.95, A + 0.74 + 0.68 * i, 1.683 + 0.028 * j, -6.79, 0.010, "b" if j == 0 else "")
+	# between the second spout and the third, where a glass would hang: a card in a frame, on the glass's two screws
+	k.bx("brass", 0.785, 1.315, -7.0, 1.105, 1.535, -6.975, 0.004, "n")
+	k.panel("page.y", Vector3(0.803, 1.333, -6.9735), Vector3(1.087, 1.333, -6.9735), Vector3(1.087, 1.517, -6.9735), Vector3(0.803, 1.517, -6.9735), Vector3.BACK)
+	for s: float in [-1.0, 1.0]:
+		k.ball("brz", Vector3(0.945 + s * 0.151, 1.425, -6.974), 0.0055, 8)
 	k.tube("brass", PackedVector3Array([Vector3(3.10, 1.30, -5.9), Vector3(3.10, 1.30, -4.3)]), 0.011, 8)
 	for zz: float in [-5.9, -4.3]:
 		k.tube("brass", PackedVector3Array([Vector3(3.10, 1.30, zz), Vector3(3.2, 1.30, zz)]), 0.014, 8)
@@ -604,9 +611,9 @@ static func _wash(k: Kit, z: Node3D) -> void:
 	k.pop()
 	Parts.drains(k, Vector2(-0.8, -6.0), Vector2(2.6, -6.0), 0.0)
 	k.put(Parts.bench(k, 1.6, "cel", "cel"), k.at(Vector3(2.05, 0, -2.86)))
-	z.call("use", side_frame(3) * Vector3(0.9, 1.0, -6.4), "Wash your hands", func(_c: Dictionary) -> bool:
+	z.call("use", side_frame(3) * Vector3(0.9, 1.0, -6.4), "Wash", func(_c: Dictionary) -> bool:
 		(z.get("host") as Node).call("sound", "water", side_frame(3) * Vector3(0.9, 0.9, -6.6), 0.5)
-		(z.get("host") as Node).call("toast", "Water, for the line", "Cold enough to hurt, and it does not stop. There is no glass over it. A card, neatly lettered, says that you look well.", 8.0)
+		(z.get("host") as Node).call("toast", "Water, for the line", "Cold enough to hurt, and it does not stop. The Works has twice offered taps. The Rites answered that whoever must turn the water off has to think about it, and that the line has enough to think about. I used to show that minute to new clerks, as an example of wit.", 8.0)
 		return true, {"sub": "Four spouts, and none of them has a tap", "reach": 2.2})
 
 
@@ -938,7 +945,7 @@ static func _stump(k: Kit, z: Node3D, c: Vector3) -> void:
 	k.sol_cyl(Vector3.ZERO, 0.16, 0.34)
 	k.pop()
 	z.call("use", c + Vector3(0, 0.3, 0), "Look at the stump", func(_c: Dictionary) -> bool:
-		(z.get("host") as Node).call("toast", "One of seventy", "It turned yellow one autumn. The rest are in leaf at midwinter; they were not asked either. Somebody has not reported the shoots.", 9.0)
+		(z.get("host") as Node).call("toast", "One of seventy", "It turned yellow one autumn. The other sixty-nine are in leaf at midwinter, and nobody asked them either. The gardeners' return to my office still says seventy, with one “resting”. There are shoots. Somebody has seen them and has not reported it, and now there are two of us.", 9.0)
 		return true, {"sub": "The cut is clean, and not old", "reach": 2.6})
 
 
@@ -990,7 +997,7 @@ static func _tea(k: Kit, z: Node3D) -> void:
 	k.pop()
 	z.call("use", c + Vector3(0.8, 1.1, 0.0), "Take a cup of tea", func(_c: Dictionary) -> bool:
 		(z.get("host") as Node).call("sound", "water", c + Vector3(0, 1.2, 0), 0.25)
-		(z.get("host") as Node).call("toast", "Tea, for the line", "Hot, and smoked over larch. Whoever waits may have it. It is the one thing here that nobody has to ask for.", 7.0)
+		(z.get("host") as Node).call("toast", "Tea, for the line", "Smoked over larch, and too hot to hold. In my second year the Revenue wanted a charge on it, the smallest coin there is. The Rites refused: whoever has paid for a cup has bought something, and may begin to feel owed a chair. It is the one thing on these steps that nobody has to ask for. People thank the urn.", 7.0)
 		return true, {"sub": "The urn has not been let go out since the gate was hung", "reach": 2.6})
 
 
@@ -1030,7 +1037,8 @@ static func _bread(k: Kit, z: Node3D) -> void:
 	z.call("omni", k.xf * Vector3(0.1, 1.95, 0.0), Color(1.0, 0.76, 0.46), 1.4, 8.0, {"att": 1.1, "fog": 1.4, "spec": 0.4, "far": 130.0})
 	k.pop()
 	z.call("use", c + Vector3(0.8, 1.15, -0.3), "Take a bun", func(_c: Dictionary) -> bool:
-		(z.get("host") as Node).call("toast", "Bread, for the line", "From the clerks' first sitting: what they did not finish. It is still warm in the lowest steamer. Those who have been here since yesterday take two and look at nobody.", 9.0)
+		(z.get("host") as Node).call("give", "bun")
+		(z.get("host") as Node).call("toast", "Bread, for the line", "What the clerks left at the first sitting. I have eaten at the first sitting for thirty-one years, and was taught on my first day, as everybody is, to leave a little, because it looks better. So this is what it looks like. The ones who have been here since yesterday take two and look at nobody. I took one, and did the same.", 9.0)
 		return true, {"sub": "One a head, says the board. Nobody counts", "reach": 2.6})
 
 
@@ -1090,7 +1098,7 @@ static func _letters(k: Kit, z: Node3D) -> void:
 		k.pop()
 	k.pop()
 	z.call("use", c + Vector3(-0.8, 1.15, 0.0), "Look at the letters", func(_c: Dictionary) -> bool:
-		(z.get("host") as Node).call("toast", "Written for those who cannot", "A name is asked for, and what was lost. The first line lies ready in a pile, for they all begin alike: To whom it may still concern. At the back there is a pigeonhole for each of those who were told to come back.", 11.0)
+		(z.get("host") as Node).call("toast", "Written for those who cannot", "One says what was lost, slowly, and the writer puts it into our words. The first line lies ready in a pile, for they all begin alike: “To whom it may still concern.” I know that line. I was twenty, I was asked for something that would suit every case, and I was told that nobody would ever need it. At the back is a pigeonhole for each of those who were told to come back. I had pictured fewer.", 11.0)
 		return true, {"sub": "The ink is wet", "reach": 2.6})
 
 
@@ -1377,7 +1385,7 @@ static func _checked(k: Kit, z: Node3D) -> void:
 	k.put(Parts.lamp(k, "g.warm", 3.0), k.at(Vector3(-7.5, 0, -27.7)))
 	z.call("omni", Vector3(-7.5, 2.75, -27.6), Color(1.0, 0.76, 0.46), 1.0, 8.5, {"att": 1.0, "fog": 0.6, "spec": 0.0, "shadow": true, "cube": true, "size": 0.08, "far": 90.0})
 	z.call("use", Vector3((X0 + X1) * 0.5, 1.1, ZB + D), "Look at the bundles", func(_c: Dictionary) -> bool:
-		(z.get("host") as Node).call("toast", "Left at the door", "Bedding, mostly. A pan. Somebody's basket has a lid tied down over something that weighs almost nothing. There is a brass check on each. The upper shelves are this week's. On the lowest the cloths have all gone the same colour.", 10.0)
+		(z.get("host") as Node).call("toast", "Left at the door", "Bedding, mostly. A pan. Somebody's basket has its lid tied down over something that weighs almost nothing. The upper shelves change over in a day. On the lowest the cloths have all gone the same colour. We used to keep a register of goods not called for. It was closed in my tenth year, because nobody had ever applied to see it.", 10.0)
 		return true, {"sub": "They were told it might be some time", "reach": 3.4})
 
 
@@ -1521,20 +1529,20 @@ static func _uses(k: Kit, z: Node3D) -> void:
 	for s: float in [-1.0, 1.0]:      # the two at the gate: they have not turned their heads in anyone's lifetime
 		Servant.stand(z, Servant.steward(z, "Warden%d" % int(s), k.at(Vector3(s * 7.4, 0, ZF + 1.9), PI - s * 0.12), {"cloth": "blkc", "sash": "dam", "glow": "g.warm", "s": 1.12}))
 	z.call("use", Vector3(0, 1.0, ZP + 4.0), "Step off the white stone", func(_c: Dictionary) -> bool:
-		host.call("toast", "The Heirs' way", "It comes from the far side of the city, four metres wide, goes in at the gate and down into the water before the giant, and comes out of it behind him. It has no wear in it at all.", 10.0)
+		host.call("toast", "The Heirs' way", "Nobody said anything. The whole line looked at my shoes. It comes from the far side of the city, four metres wide, goes in at the gate and down into the water before the giant, and comes out of it behind him, and there is no wear in it at all. The Rites has it scrubbed every night all the same. They send us the bill for the brushes.", 10.0)
 		return true, {"sub": "Nobody has said anything. Nobody needs to", "reach": 3.0})
 	z.call("use", Vector3(0, 1.2, 10.6), "Bow", func(_c: Dictionary) -> bool:
 		host.call("bow")
-		host.call("toast", "The Gatekeeper", "The hands are up, the palms are out, the eyes are shut. It means welcome. It is also how one stops a cart.", 9.0)
+		host.call("toast", "The Gatekeeper", "The hands are up, the palms are out, the eyes are shut. The ushers' handbook gives it as “welcome”. I once spent a month at the customs post on the lower river, and it is also how one stops a cart.", 9.0)
 		return true, {"sub": "Thirteen metres of gold leaf, in black water", "reach": 3.4})
 	# the porters' stone has on it what the boat has brought and nobody has carried in yet (sn_sim_plan.gd, near.dock): an hour's worth of
 	# bales in the morning, nothing by noon; and it is asked after accordingly
 	var bales := func() -> bool: return host.get("sim") != null and int((host.get("sim") as Node).call("pieces_at", "near.dock", "eternian_mulberry_paper_ream_bale")) > 0
 	z.call("use", Vector3(9.1, 0.9, -16.7), "Look at the bales", func(_c: Dictionary) -> bool:
-		host.call("toast", "This morning's", "Paper going in. Under your hand it is still cold from the canal. Nobody here has seen any come out.", 8.0)
+		host.call("toast", "This morning's", "Paper, in the bands of our own mill, cold from the canal. I have written this delivery down every working morning of my life, in the column for paper, and had never thought of it as a thing that somebody has to lift. Nobody on these steps has seen any of it come out again. They told me so without being asked. They took me for somebody from the mill.", 8.0)
 		return true, {"sub": "Those who bring it set it down here and go no farther", "reach": 2.8, "until": func() -> bool: return not bool(bales.call())})
 	z.call("use", Vector3(9.1, 0.9, -16.7), "Look at the stone", func(_c: Dictionary) -> bool:
-		host.call("toast", "The porters' stone", "What comes up from the canal is set down here at seven, and carried in from here by others before noon. The ones who bring it have never seen the hall. The ones who carry it in have never seen the boat.", 10.0)
+		host.call("toast", "The porters' stone", "What comes up from the canal is set down here at seven, and carried in from here by others before noon. The ones who bring it have never seen the hall. The ones who carry it in have never seen the boat. The manual calls this an economy. Each side is sure that the other has the easier half.", 10.0)
 		return true, {"sub": "Those who bring things set them down here and go no farther", "reach": 2.8, "until": bales})
 
 

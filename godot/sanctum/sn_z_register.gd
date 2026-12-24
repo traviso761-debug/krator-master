@@ -180,6 +180,15 @@ static func build(z: Node3D) -> void:
 				k.put(Parts.sconce(k), k.at(Vector3(s * 2.5, 1.9, zc - 2.0), -s * PI * 0.5))
 	k.flat("ash", Plan.rect(-2.5, -51, 2.5, HZ - 0.8), 5.0, false)
 	z.call("bronze", "PaperGate", k.at(Vector3(0, 0, HZ - 0.5)), 3.0, 4.4)
+	# the door's list, on the wall beside it: a board with the day's sheet under a clip, a brush on a cord
+	k.push(Transform3D(Basis.IDENTITY, Vector3(2.62, 1.18, HZ)))
+	k.bx("wood", -0.215, 0.0, 0.0, 0.215, 0.60, 0.018, 0.004, "n")
+	k.panel("page.f", Vector3(-0.180, 0.030, 0.0195), Vector3(0.180, 0.030, 0.0195), Vector3(0.180, 0.525, 0.0195), Vector3(-0.180, 0.525, 0.0195), Vector3.BACK)
+	k.bx("brass", -0.090, 0.515, 0.018, 0.090, 0.572, 0.030, 0.004, "n")
+	k.tube("brass", PackedVector3Array([Vector3(-0.070, 0.560, 0.030), Vector3(0.0, 0.592, 0.040), Vector3(0.070, 0.560, 0.030)]), 0.0045, 6)
+	k.tube("wood", PackedVector3Array([Vector3(0.252, 0.13, 0.016), Vector3(0.250, 0.33, 0.014)]), 0.0055, 7, true)
+	k.tube("musl", PackedVector3Array([Vector3(0.250, 0.33, 0.014), Vector3(0.258, 0.46, 0.022), Vector3(0.205, 0.575, 0.020)]), 0.0014, 4)
+	k.pop()
 	_tallies(k, z)
 	# the engines of the place
 	for s: float in [-1.0, 1.0]:
@@ -189,14 +198,14 @@ static func build(z: Node3D) -> void:
 	z.call("figure", "res://data/stations/eternian_state/eternian_talking_head_terminal_rig.glb", Vector3(3.4, 0, -3.2), -0.82, 2.2, {"solid": true})
 	_spine(k)
 	z.call("use", Vector3(3.4, 1.2, -3.2), "Ask the ancestor", func(_c: Dictionary) -> bool:
-		(z.get("host") as Node).call("toast", "A recorded precedent", "\"In the matter of a person asking who hears petitions: petitions are heard.\"  The jaw shuts. It has said this eleven thousand times.")
+		(z.get("host") as Node).call("toast", "A recorded precedent", "“In the matter of a person asking who hears petitions: petitions are heard.” The jaw shut. It has said this eleven thousand times. My office keeps the count, in case somebody should petition to know it. It is not a lie, and it is not the head's fault. Somebody once taught it the question and the answer on the same day.")
 		return true, {"sub": "It answers from what was said before"})
 	z.call("use", Vector3(-5.6, 1.2, HZ + 5.4), "Read the top capsule", func(_c: Dictionary) -> bool:
 		if (z.get("host") as Node).call("has", "tally"):
-			(z.get("host") as Node).call("toast", "Number 4,511", "It is yours. Received at the screen, sorted, copied twice, and marked for a floor higher than any on the board. As you put it back the tube takes it out of your hand.", 11.0)
+			(z.get("host") as Node).call("toast", "Number 4,511", "It is mine. Received at the screen, sorted, copied twice, and marked for a floor higher than any on our board. It has been in the house for less than an hour, and six people have handled it, every one of them correctly. As I put it back the tube took it out of my hand.", 11.0)
 			(z.get("host") as Node).call("sound", "capsule", (z as Node3D).transform * Vector3(-5.6, 1.6, HZ + 4.6), 1.2)
 			return true
-		(z.get("host") as Node).call("toast", "Routing slip", "Received at the screen. Sorted. Copied twice. Sent up. No reply is on file for any petition sent higher than the ninth floor.")
+		(z.get("host") as Node).call("toast", "Routing slip", "Received at the screen. Sorted. Copied twice. Sent up. At the foot is a line for the reply, with a date to be filled in. I went through the tray: always neatly ruled, and always empty. No reply is on file for any petition sent higher than the ninth floor. In my returns I put “not yet on file”.")
 		return true, {"sub": "Dispatch bank"})
 	_light(z)
 
@@ -365,9 +374,9 @@ static func _tallies(k: Kit, z: Node3D) -> void:
 	z.call("omni", mine + Vector3(0.0, 0.34, -0.50), Color(1.0, 0.90, 0.66), 0.30, 2.4, {"att": 1.0, "fog": 0.2, "far": 30.0})
 	z.call("use", mine + Vector3(0, 0.1, -0.05), "Find the last one", func(_c: Dictionary) -> bool:
 		if host.call("has", "tally"):
-			host.call("toast", "Number 4,511", "It is there already, at the end of the last row, and it is the only bright one. The first on the wall is green all over. Between the two of them eleven hooks are empty.", 12.0)
+			host.call("toast", "Number 4,511", "It is there already, at the end of the last row, and it is the only bright one. The first on the wall is green all over. Between the two of them eleven hooks are empty, and the wood behind them is paler. I have reported this wall every year as a number, and the number was right. I had thought of it as a drawer.", 12.0)
 		else:
-			host.call("toast", "Four thousand five hundred and ten", "They hang in the order they came. The first is green all over. Eleven hooks are empty, and the wood behind them is paler.", 11.0)
+			host.call("toast", "Four thousand five hundred and ten", "They hang in the order in which they came. The first is green all over. Eleven hooks are empty, and the wood behind them is paler. I have reported this wall every year as a number, and the number was right. I had thought of it as a drawer.", 11.0)
 		return true, {"sub": "A tag for every petition that is still being considered", "reach": 2.6})
 
 

@@ -84,6 +84,7 @@ const SPEC := {
 	"page.d": {"s": "sn_page", "lib": "paper.parchment", "tint": "f3ecda", "kind": 2, "written": 0.7, "cast": false},
 	"page.f": {"s": "sn_page", "lib": "paper.parchment", "tint": "f3ecda", "kind": 2, "size": Vector2(0.36, 0.495), "edge": Vector4(0.034, 0.036, 0.030, 0.030), "pitch": 0.0235, "high": 0.0155, "written": 0.45, "cast": false},
 	"page.l": {"s": "sn_page", "lib": "paper.parchment", "tint": "f3ecda", "size": Vector2(0.30, 0.42), "edge": Vector4(0.040, 0.050, 0.036, 0.10), "pitch": 0.0215, "high": 0.0130, "written": 0.8, "cast": false},
+	"page.y": {"s": "sn_page", "lib": "paper.parchment", "tint": "f3ecda", "size": Vector2(0.284, 0.184), "edge": Vector4(0.046, 0.062, 0.046, 0.062), "pitch": 0.060, "high": 0.040, "written": 1.0, "cast": false},      # (one line, in a large hand)
 	"page.a": {"s": "sn_page", "lib": "paper.parchment", "tint": "efe6d2", "size": Vector2(0.30, 0.305), "edge": Vector4(0.030, 0.034, 0.026, 0.040), "pitch": 0.0200, "high": 0.0130, "written": 0.35, "cast": false},
 	"page.s": {"s": "sn_page", "lib": "paper.parchment", "tint": "efe6d2", "metres": true, "size": Vector2(0.11, 0.17), "edge": Vector4(0.010, 0.012, 0.008, 0.030), "pitch": 0.0098, "high": 0.0070, "written": 0.55},
 	"moss": {"lib": "ground.moss001", "tile": 1.8, "macro_k": 0.4},

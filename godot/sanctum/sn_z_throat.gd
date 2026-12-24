@@ -235,7 +235,7 @@ static func _stair(k: Kit, z: Node3D) -> void:
 				k.pop()
 			var at := (a1 + a2) * 0.5
 			z.call("lean", Kit.radial(at, yl) * Vector3(14.95, 1.0, 0.0), Kit.radial(at, yl) * Vector3(13.9, 1.72, 0.0), Vector3(3.6, 26.0, 1.6), "Look down", "Lean out over the rail",
-				"Three hundred and ninety treads", "You came up along that thin line of light. On most of its landings there is somebody getting their breath, and none of them looks up: they are counting.", {"reach": 2.4})
+				"Three hundred and ninety treads", "I came up along that thin line of light. On most of its landings somebody is getting their breath, and none of them looks up: they are counting. My office is on the third floor. For twenty years I have thought of myself as a person who climbs stairs.", {"reach": 2.4})
 		# the line of light under its inner edge: from the floor it draws the whole climb
 		var gl := "g.warm" if y0 < 44.0 else "g.line"
 		k.helix_wall(gl, Vector2.ZERO, R0 - 0.20, 0.06, 0.13, a0, a1, int(int(f["n"]) / 3.0), func(a: float) -> float: return float(rail.call(a)) - 0.52, {"solid": false})
@@ -360,15 +360,15 @@ static func _rest(k: Kit, z: Node3D, i: int) -> void:
 		0:
 			z.call("use", fr * Vector3(0, 1.1, 0.5), "Drink", func(_c: Dictionary) -> bool:
 				host.call("sound", "water", (z as Node3D).transform * (fr * Vector3(0, 1.1, 0.2)), 0.5)
-				host.call("toast", "It tastes of iron", "It has come down ninety metres of pipe by its own weight, and it is very cold. The cup goes back on its hook.", 7.0)
+				host.call("toast", "It tastes of iron", "It has come down ninety metres of pipe by its own weight, and it is very cold. The cup is on a chain. That was my doing, after the fourth cup. It was pointed out to me then that nobody had stolen them. They had gone on up, and had not noticed that they were still holding on to something.", 7.0)
 				return true, {"sub": "Thirty treads. There are four hundred and twenty more", "reach": 2.6})
 		2:
 			z.call("use", fr * Vector3(0, 0.9, 0.5), "Look at what is left here", func(_c: Dictionary) -> bool:
-				host.call("toast", "A bundle and a stick", "The slip beside it has a number on it and a day. The day was some time ago. Nobody has moved it: it may be called for.", 9.0)
+				host.call("toast", "A bundle and a stick", "The slip beside it has a number on it and a day. The day was some time ago. Nobody has moved it: it may be called for. Whoever comes up to serve comes for life, and brings what they own, and by the third landing they have found out how much of it they need.", 9.0)
 				return true, {"sub": "Tied in a cloth, by somebody who ties things well", "reach": 2.6})
 		13:
 			z.call("use", fr * Vector3(0, 0.9, 0.5), "Look at the mask", func(_c: Dictionary) -> bool:
-				host.call("toast", "It fits everyone", "The inside of it is a little worn at the chin. Whoever it was had been read, and had a number and an open door, and thirty treads left.", 10.0)
+				host.call("toast", "It fits everyone", "The inside of it is a little worn at the chin. Whoever it was had been read, and had a number and an open door, and thirty treads left. It has been set down with care, as one sets down somebody else's cup. The form for this is “mask, returned”. It has no line for the reason. I drew it, and it never occurred to me that there would be one.", 10.0)
 				return true, {"sub": "Somebody has set it down with its face to the wall", "reach": 2.6})
 
 
@@ -413,7 +413,7 @@ static func _eye(k: Kit, z: Node3D) -> void:
 	var d: Dictionary = z.call("door", "ClosedEye", fr, 2.7, 5.2, func(q: Kit) -> void: half.call(q, -1.0), func(q: Kit) -> void: half.call(q, 1.0),
 		{"near": 5.0, "speed": 0.34, "travel": 0.94, "when": func() -> bool: return bool(host.call("bowed"))})
 	z.set_meta("eye_door", d)
-	z.call("use", t * Vector3(16.7, 1.5, 0.6), "Lower your eyes", func(_c: Dictionary) -> bool:
+	z.call("use", t * Vector3(16.7, 1.5, 0.6), "Lower the eyes", func(_c: Dictionary) -> bool:
 		host.call("bow")
 		return true, {"sub": "It does not open to a face that looks at it", "reach": 4.4, "until": func() -> bool: return float(d["open"]) > 0.3})
 	for s: float in [-1.0, 1.0]:
@@ -526,7 +526,7 @@ static func _visor(k: Kit, z: Node3D) -> void:
 			if float(st["t"]) > 3.2:
 				st["t"] = -1.0
 				host.call("set_flag", "read", true)
-				host.call("toast", "Read", "One mask. No name behind it that the Roll knows. You are given a number, and the door.", 7.0)
+				host.call("toast", "Read", "One mask, and no name behind it that the Roll knows. I am given a number, and the door.", 7.0)
 		var q := float(st["t"])
 		var on := 0.30 if q < 0.0 else (0.35 + 0.65 * absf(sin(q * 2.2)))
 		sm.transform = t * Transform3D(Basis.IDENTITY, Vector3(16.7, 0.02, (2.05 if q < 0.0 else 4.0 - 3.0 * absf(sin(q * 1.9)))))

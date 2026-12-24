@@ -23,16 +23,16 @@ const SCREEN_H := 18.4
 const DAIS := 1.6
 ## the ten forms, one kind to a stand: what is printed on it, what one may fill in, and what it is called afterwards
 const FORMS := [
-	["For bread", "The form gives the weight. You may write by when.", "for bread"],
+	["For bread", "The form gives the weight. One may write by when.", "for bread"],
 	["For the return of a person", "One line for the name. The box marked REASON FOR ABSENCE is already filled in: it says \"none given\".", "for the return of a person"],
-	["To be told whether the last one was read", "It has the smallest box of any of them.", "to be told whether the last one was read"],
-	["For a name to be taken off a list", "You are asked which list. There is not room for it.", "for a name to be taken off a list"],
-	["For leave to see one's father", "It asks for his floor. If you knew his floor you would not need the form.", "for leave to see one's father"],
+	["To be told whether the last one was read", "It has the smallest box of any of them. I drew it. I was proud of how little it would cost in ink.", "to be told whether the last one was read"],
+	["For a name to be taken off a list", "One is asked which list. There is not room for it.", "for a name to be taken off a list"],
+	["For leave to see one's father", "It asks for his floor. Whoever knew his floor would not need the form.", "for leave to see one's father"],
 	["For a grave to be moved", "In two copies, one of them for the grave.", "for a grave to be moved"],
-	["To know what one is accused of", "There is a space for you to say what you think it might be.", "to know what one is accused of"],
-	["For a name to be put on a list", "The same form as the other, printed on the back.", "for a name to be put on a list"],
-	["For a roof to be mended", "You are to enclose a piece of the roof.", "for a roof to be mended"],
-	["For nothing", "A blank one. They are the most used.", "with nothing written on it"],
+	["To know what one is accused of", "There is a space for what one thinks it might be.", "to know what one is accused of"],
+	["For a name to be put on a list", "The same form as the other, printed on the back. It saves nineteen bales a year.", "for a name to be put on a list"],
+	["For a roof to be mended", "A piece of the roof is to be enclosed. I remember why: there was a year of false roofs.", "for a roof to be mended"],
+	["For nothing", "A blank one. They are the most used. We print as many of these as of the other nine together.", "with nothing written on it"],
 ]
 const STAND := Vector2(3.3, -65.62)               # where the answers are read
 const TALLY := "4,511"
@@ -622,7 +622,7 @@ static func _hand(k: Kit, how: int, s: float) -> void:
 static func _lobby_props(k: Kit, z: Node3D) -> void:
 	var host: Node = z.get("host")
 	z.call("use", BENCH + Vector3(0, 1.75, -0.2), "Look at the hands", func(_c: Dictionary) -> bool:
-		host.call("toast", "Nine pairs, cut out of board", "Open, shut, one finger, two; one that points at somebody, one that plainly means: come here. The paint on them is as good as new. Only the pair that lies flat on the arm of a chair is worn through.", 11.0)
+		host.call("toast", "Nine pairs, cut out of board", "Open, shut, one finger, two; one that points at somebody, one that plainly means: come here. The paint on them is as good as new. Only the pair that lies flat on the arms of a chair is worn through. I have the entry in my head: “hands, painted, nine pair”. I had taken them for gloves.", 11.0)
 		return true, {"sub": "Every one it has ever had", "reach": 2.4})
 	for x: float in [20.25, 21.85]:
 		z.call("prop", "eternian_court_visor_case", Vector3(x, 0, ZB + 0.26), 0.0)
@@ -671,7 +671,7 @@ static func _wardrobe(k: Kit, z: Node3D) -> void:
 	k.pop()
 	var host: Node = z.get("host")
 	z.call("use", at * Vector3(0, 1.3, 0.4), "Look at the next one", func(_c: Dictionary) -> bool:
-		host.call("toast", "It has been dressed already", "A robe and a crown, damask on board, cut out by somebody with a fine saw. There is no face on it. The faces are on the shelf, and one of them is out.", 9.0)
+		host.call("toast", "It has been dressed already", "A robe and a crown, damask on board, cut out by somebody with a fine saw. There is no face on it. The faces are on the shelf, and one of them is out. Every schoolbook says that the Elder on the stone has sat there for six hundred years. It does not say that it is the same one. We are careful about that, in schoolbooks.", 9.0)
 		return true, {"sub": "It sits where it cannot be seen from the hall", "reach": 2.4})
 
 
@@ -699,19 +699,19 @@ static func _uses(z: Node3D, nod: Callable) -> void:
 		z.call("use", Vector3(s * 10.0, 1.1, pier_z(i % 5)), "Fill in a petition", func(_c: Dictionary) -> bool:
 			host.call("set_flag", "petition", i)
 			host.call("sound", "cloth", (z as Node3D).transform * Vector3(s * 10.0, 1.1, pier_z(i % 5)), 0.6)
-			host.call("toast", "\"%s\"" % f[0], "%s You write your line, and blot it." % f[1], 9.0)
+			host.call("toast", "\"%s\"" % f[0], "%s I was told to ask nothing here. I wrote one line, and blotted it." % f[1], 9.0)
 			return true, {"sub": "Printed at the top: \"%s\"" % f[0], "reach": 2.2, "until": func() -> bool: return host.call("has", "tally")})
 	z.call("use", Vector3(0.0, DAIS + 1.0, -54.3), "Give it up", func(_c: Dictionary) -> bool:
 		if host.call("has", "tally"):
-			host.call("toast", "Your number is %s" % TALLY, "They are hearing 118.", 6.0)
+			host.call("toast", "My number is %s" % TALLY, "They are hearing 118.", 6.0)
 		elif host.call("flag", "petition") == null:
-			host.call("toast", "Three brass trays", "The one on the left is for petitions. You have none. There are forms at the piers.", 7.0)
+			host.call("toast", "Three brass trays", "The one on the left is for petitions. The other two are there so that it should not look as if there were only one. I have none to give. There are forms at the piers.", 7.0)
 		else:
 			host.call("set_flag", "tally", true)
 			nod.call()
 			host.call("sound", "chime", (z as Node3D).transform * Vector3(0, DAIS + 9.0, Z1), 1.6)
 			host.call("bow")
-			host.call("toast", "\"HEARD.\"", "The giant bows its head, and the whole hall with it. Something drops into the tray: a brass tally, still warm. %s." % TALLY, 11.0)
+			host.call("toast", "“HEARD.”", "The giant bowed his head, and the whole hall with him. Something dropped into the tray: a brass tally, still warm. %s. I know that word. It is not an answer, it is a receipt. I have defended it before two commissions. I felt it in my knees all the same." % TALLY, 11.0)
 		return true, {"sub": "Kneeling is customary", "reach": 2.6})
 	# whoever walks between the lamp and the stone is on it too: and is heard to be
 	var once := [false]
@@ -721,14 +721,14 @@ static func _uses(z: Node3D, nod: Callable) -> void:
 		var v: Vector3 = (z as Node3D).transform.affine_inverse() * (host.call("eye_feet") as Vector3)
 		if absf(v.y - DAIS) < 1.0 and v.z > ARC.z + 0.9 and v.z < Z1 - 1.9 and absf(v.x) < 0.6 + 0.8 * (v.z - ARC.z):
 			once[0] = true
-			host.call("toast", "There are two of them now", "In the hall a second giant has stood up beside the first. On the other side of the stone, all at once, nobody is talking.", 9.0)
+			host.call("toast", "There are two of them now", "In the hall a second giant has stood up beside the first, and it is I. On the other side of the stone, all at once, nobody was talking. Nobody will ever file a report of it, since there is no box for it. I find that I stood quite straight.", 12.0)
 			var sim: Node = host.get("sim")
 			if sim != null and sim.has_method("hush"):
 				sim.call("hush", 3.0))
 	z.call("use", ARC + Vector3(0, 0.75, 0.42), "Nod its head for it", func(_c: Dictionary) -> bool:
 		nod.call()
 		host.call("sound", "chime", (z as Node3D).transform * Vector3(0, DAIS + 6.0, Z1), 1.0)
-		host.call("toast", "It weighs nothing", "A cut-out, damask on board, as thick as your hand. On the other side of the stone a hundred people have just been given an answer.", 9.0)
+		host.call("toast", "It weighs nothing", "A cut-out, damask on board, no thicker than my hand, and it goes forward at a touch. On the other side of the stone a hundred people have just been given an answer. The temptation is to do it again.", 9.0)
 		return true, {"sub": "The giant is a metre and thirty high, and flat", "reach": 2.3})
 
 

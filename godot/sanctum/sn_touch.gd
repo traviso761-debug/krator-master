@@ -24,6 +24,7 @@ const BIAS := {"take": -0.10, "store": -0.05, "use": 0.0, "read": 0.10, "talk": 
 const TALK_M := 11.0                   # as far off as people are outlined
 const TAKE_M := 22.0                   # and what can be taken
 const LEAVE_M := 2.6                   # from an open drawer it shuts itself
+const SHAPE := ["r", "max", "only", "seek", "box", "boxes", "flat", "like", "along"]      # how tools/outline_boxes.gd finds a thing
 
 var host: Node = null
 var hl: Node3D = null
@@ -48,12 +49,17 @@ var _ahead: Array = []
 static func furnish(z: Node3D) -> void:
 	for q: Dictionary in Lore.of(str(z.get("id"))):
 		var o := {"kind": q["kind"], "id": q["id"], "name": q["name"], "reach": float(q.get("reach", 3.0)), "sub": str(q.get("sub", "")), "note": q}
-		for s: String in ["wide", "until", "r", "max", "only", "seek", "box", "flat"]:
+		for s: String in ["wide", "until", "view"] + SHAPE:
 			if q.has(s):
 				o[s] = q[s]
 		z.call("use", q["p"], str(q["say"]), func(_c: Dictionary) -> bool:
 			((z.get("host") as Node).get("touch") as Node).call("tell", q)
 			return true, o)
+	for u: Dictionary in (z.get("uses") as Array):      # (and what the builders' own are called, and where their shapes are looked for)
+		var h: Dictionary = {} if u.has("note") else Lore.hint(str(z.get("id")), str(u["prompt"]), u["p"])
+		for s: String in h:
+			if s != "near" and not u.has(s):
+				u[s] = Lore.v3(h[s]) if s in ["seek", "along"] else h[s]
 	Goods.furnish(z)
 
 
@@ -328,6 +334,11 @@ func look_at_own(id: String) -> bool:
 
 
 # ------------------------------------------------------------------ taken, put down, opened
+## what somebody's act puts into one's hand (a check for a cloak, a bun): false when there is no room for it
+func receive(item: String, n := 1) -> bool:
+	return int(inv.call("add", Goods.PRE + item, n)) == 0
+
+
 ## (the act of a thing that lies here) into the bag, or it stays where it is
 func take(z: Node3D, u: Dictionary) -> bool:
 	var left := int(inv.call("add", u["item"], int(u["n"])))

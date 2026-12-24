@@ -1201,6 +1201,11 @@ func flag(what: String, d: Variant = null) -> Variant:
 	return flags.get(what, d)
 
 
+## (a room's act) something is put into the visitor's hand
+func give(item: String, n := 1) -> bool:
+	return touch != null and bool(touch.call("receive", item, n))
+
+
 ## is the head bowed: for half a second, by looking down or by the key. One who flies is not asked
 func bowed() -> bool:
 	return not walk_mode or _bow_held > 0.45
@@ -1215,7 +1220,7 @@ func wear_mask(on: bool) -> void:
 	flags["mask"] = on
 	_mask_t = 2.6 if on else 0.0
 	sound("mask", eye_feet() + Vector3(0, 1.6, 0), 1.0)
-	toast("The mask", "It is warm already. From here on nobody will look at you, and you will find that you do not mind.", 7.0)
+	toast("The mask", "It was warm already. From here on nobody looks at me. I had expected to mind.", 7.0)
 
 
 ## a closed car: the dark, the hum, another floor
