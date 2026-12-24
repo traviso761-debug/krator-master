@@ -68,7 +68,7 @@ func _swing(fig: KCharFigure) -> Dictionary:
 				keep[b] = [sk.get_bone_pose_rotation(b), sk.get_bone_pose_position(b)]
 				now[b] = sk.get_bone_global_pose(b).origin
 	fig._hang_on = false                      # (from the cut)
-	fig._chains_hang(fig._crowd_at, sk.get_bone_global_pose(hips), Vector3.ZERO)
+	fig._chains_hang(sk.get_bone_global_pose(hips), Vector3.ZERO)
 	for key in cl:
 		var c: Dictionary = cl[key]
 		if not c["on"]:

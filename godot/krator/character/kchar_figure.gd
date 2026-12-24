@@ -7461,12 +7461,14 @@ var _chain_fresh := true              # the full step (or a new outfit) last set
 var _chain_applied := Vector3.ZERO    # the air the bones were last turned for
 var _hang_on := false                 # the chains were last hung (or laid over the lap: _lap_on), not left by the full step
 var _hang_bent := false               # and some leaned: the links under their first are turned
+var _hang_q := Quaternion()           # how what hangs under the hips is turned from the cut: the way they face, no more, on one
+var _cloth_busy := false              # who is up, or with the body on one who lies. And some has not turned as far as it is to
 var _crowd_at := PackedVector3Array() # where the joints were then (CAP_JOINTS)
 # the outfit's, with _caps_prep's: one worn piece the cloth step is for (hidden while the far mesh is drawn); whether a mantle
 # or a poncho is worn, which a raised arm lifts; and the chains that hang, by the joint they are bound to: [joint, whether they
-# hang from a link further down, the joint's bind, the first hanging link turned back to its rest, those links, the places
-# they hang from, their upper joints' places, their ways out from the hips, the links under each, how each of those and of the
-# first are turned from the cut to clear a layer under them (none: null)]
+# hang from a link further down, the joint's bind, the first hanging links, the places they hang from, their upper joints'
+# places, their ways out from the hips, the links under each, how each of those and of the first are turned from the cut to
+# clear a layer under them (none: null)]
 var _cq_show: MeshInstance3D = null
 var _cq_arms := false
 var _cq_hang: Array = []
@@ -7511,19 +7513,25 @@ func _crowd_prep() -> void:
 		if k0 < bones.size() - 1 and (P[k0] as Vector3).y > float(ch["hip_y"]) * 1.2:
 			k0 += 1
 		ch["cut"] = P
+		# its way out from the body is its places' together: a wrap's edge starts near the body's axis, and from its top alone
+		# its way went right round as the hips tipped
+		var out := Vector3.ZERO
+		for k in range(1, P.size()):
+			out += Vector3(P[k].x - hip.x, 0.0, P[k].z - hip.z)
+		ch["out"] = out.normalized()
 		if k0 >= bones.size():
 			continue                          # it ends above them: a shoulder cape goes with the body
 		var C := _clear_of(ch, k0, worn, hip)
 		ch["cut"] = C
 		var id := joint * 2 + mini(k0, 1)
 		if not by.has(id):
-			by[id] = [joint, k0 > 0, ch["pbind"], Quaternion() if k0 > 0 else ch["q0"], [], [], [], [], [], []]
+			by[id] = [joint, k0 > 0, ch["pbind"], [], [], [], [], [], []]
 		var g: Array = by[id]
-		g[4].append(bones[k0])
-		g[5].append(C[k0])
-		g[6].append(P[k0 - 1] if k0 > 0 else Vector3.ZERO)
-		g[7].append(Vector3(C[k0].x - hip.x, 0.0, C[k0].z - hip.z).normalized())
-		g[8].append(PackedInt32Array(bones.slice(k0 + 1)))
+		g[3].append(bones[k0])
+		g[4].append(C[k0])
+		g[5].append(P[k0 - 1] if k0 > 0 else Vector3.ZERO)
+		g[6].append(ch["out"])
+		g[7].append(PackedInt32Array(bones.slice(k0 + 1)))
 		var turns: Variant = null
 		if not is_same(C, P):
 			turns = []
@@ -7535,11 +7543,11 @@ func _crowd_prep() -> void:
 				turns.append(last.inverse() * t)
 				last = t
 			ch["turns"] = turns
-		g[9].append(turns)
+		g[8].append(turns)
 	for id: int in by:
 		var g: Array = by[id]
-		_cq_hang.append([g[0], g[1], g[2], g[3], PackedInt32Array(g[4]), PackedVector3Array(g[5]), PackedVector3Array(g[6]),
-			PackedVector3Array(g[7]), g[8], g[9] if g[9].any(func(t: Variant) -> bool: return t != null) else null])
+		_cq_hang.append([g[0], g[1], g[2], PackedInt32Array(g[3]), PackedVector3Array(g[4]), PackedVector3Array(g[5]),
+			PackedVector3Array(g[6]), g[7], g[8] if g[8].any(func(t: Variant) -> bool: return t != null) else null])
 
 
 ## a chain's places as it was cut, from its k0th link down moved out clear of the layers it hangs over (_layered's rule, here
@@ -7596,14 +7604,17 @@ func _crowd_cloth(dt: float, near_ik: bool) -> void:
 		J[i] = skeleton.get_bone_global_pose(_cq_j[i]).origin
 		moved = moved or J[i].distance_squared_to(_crowd_at[i]) > eps * eps
 	var air := _crowd_air(dt, near_ik) if not _cq_hang.is_empty() else Vector3.ZERO
-	if not moved and not _lap_busy and air.distance_squared_to(_chain_applied) < CHAIN_AIR_EPS * CHAIN_AIR_EPS:
+	if not moved and not _cloth_busy and air.distance_squared_to(_chain_applied) < CHAIN_AIR_EPS * CHAIN_AIR_EPS:
 		return
 	_crowd_at = J
 	_chain_applied = air
 	var hT := skeleton.get_bone_global_pose(_hips)
 	if not _cq_hang.is_empty() and not spring_sim:
-		if not _chains_lap(J, hT, dt, _seated(J, hT)):
-			_chains_hang(J, hT, air)
+		var sits := _seated(J, hT)
+		var turning := _hang_way(J, hT, dt, sits)
+		if not _chains_lap(J, hT, dt, sits, turning):
+			_chains_hang(hT, air)
+			_cloth_busy = turning
 	_chain_fresh = false
 	_caps_set(J, hT, false)
 
@@ -7649,38 +7660,49 @@ func _chains_cut(hung: bool) -> void:
 				last = last * t
 
 
+## the way the cloth under the hips hangs (_hang_q): straight down, facing as the hips do; or, the thighs level (one lies down)
+## or the hips upside down (a roll), along the body as it was cut. It turns no faster than LAP_RATE: one is down on the ground
+## in a tenth of a second, and the hem went 80 centimetres in one step of it. True while it is still turning
+func _hang_way(J: PackedVector3Array, hT: Transform3D, dt: float, sits: bool) -> bool:
+	var fwd := (J[0] - J[4]).cross(Vector3.UP)
+	var to := Quaternion(Vector3.UP, atan2(fwd.x, fwd.z))
+	if not sits:
+		var legs := ((J[0] - J[1]).normalized() + (J[4] - J[5]).normalized()).y * 0.5
+		var stands := smoothstep(0.25, 0.5, legs) * smoothstep(-0.3, 0.05, hT.basis.y.normalized().y)
+		if stands < 1.0:
+			to = (hT.basis * _cq_hip_in.basis).get_rotation_quaternion().slerp(to, stands)
+	var far := _hang_q.angle_to(to)
+	var most := INF if _chain_fresh else LAP_RATE * dt
+	_hang_q = to if far <= most else _hang_q.slerp(to, most / far)
+	return far > most
+
+
 ## the chains hung: of each, the first link that ends below the hip joints turned to hang straight down, as it was cut but the
 ## way the hips face, from its own place on the hips (a shirt's are bound to the spine: with it they went back into the kilt
-## under them); the links above go with the body, those under it hang on in its line. One turn serves every chain of a joint.
-## Lying down, the thighs level, a garment lies along the body as it was cut
-func _chains_hang(J: PackedVector3Array, hT: Transform3D, air: Vector3) -> void:
+## under them); the links above go with the body, those under it hang on in its line. One turn serves every chain of a joint
+func _chains_hang(hT: Transform3D, air: Vector3) -> void:
 	if _chain_fresh or not _hang_on or _lap_on:
 		_chains_cut(true)
 		_hang_bent = false
 	_hang_on = true
 	_lap_on = false
-	var fwd := (J[0] - J[4]).cross(Vector3.UP)
-	var turn := Quaternion(Vector3.UP, atan2(fwd.x, fwd.z))
-	var stands := smoothstep(0.25, 0.5, ((J[0] - J[1]).normalized() + (J[4] - J[5]).normalized()).y * 0.5)
 	var on_hips := hT * _cq_hip_in
-	var wind := turn.inverse() * air * CHAIN_LEAN
+	var wind := _hang_q.inverse() * air * CHAIN_LEAN
 	var leans := wind.length_squared() > 1e-6
 	for g: Array in _cq_hang:
 		var joint: int = g[0]
 		var F := hT if joint == _hips else skeleton.get_bone_global_pose(joint)
 		if g[1]:
 			F = F * (g[2] as Transform3D)
-		var q := F.basis.get_rotation_quaternion().inverse() * turn
-		if stands < 1.0:
-			q = (g[3] as Quaternion).slerp(q, stands)
-		var bones: PackedInt32Array = g[4]
+		var q := F.basis.get_rotation_quaternion().inverse() * _hang_q
+		var bones: PackedInt32Array = g[3]
 		if joint != _hips:
 			var to := F.affine_inverse() * on_hips
-			var at: PackedVector3Array = g[5]
-			var from: PackedVector3Array = g[6]
+			var at: PackedVector3Array = g[4]
+			var from: PackedVector3Array = g[5]
 			for i in bones.size():
 				skeleton.set_bone_pose_position(bones[i], to * at[i] - from[i])
-		var cleared: Variant = g[9]
+		var cleared: Variant = g[8]
 		if not leans and not _hang_bent:
 			if cleared == null:
 				for b in bones:
@@ -7689,8 +7711,8 @@ func _chains_hang(J: PackedVector3Array, hT: Transform3D, air: Vector3) -> void:
 				for i in bones.size():
 					skeleton.set_bone_pose_rotation(bones[i], q * (cleared[i][0] as Quaternion) if cleared[i] != null else q)
 			continue
-		var outs: PackedVector3Array = g[7]
-		var tails: Array = g[8]
+		var outs: PackedVector3Array = g[6]
+		var tails: Array = g[7]
 		for i in bones.size():
 			var o := outs[i]
 			var tail: PackedInt32Array = tails[i]
@@ -7717,7 +7739,6 @@ const LAP_WAY := 0.6                  # how far a chain over a thigh is turned f
 const LAP_WIDE := 0.5                 # and of its radius a leg counts as wider for a chain that goes over it
 const LAP_RATE := 8.0                 # radians a second a link turns, at most: a jog's thigh
 var _lap_on := false                  # the chains were last laid over the lap
-var _lap_busy := false                # and some have not turned as far as they are to
 var _lap_turn := PackedFloat32Array() # how far each link of the worn chains is turned out from hanging
 var _lap_air := Vector3.ZERO          # in this air
 var _lap_was := PackedVector3Array()  # the hip joints, knees and ankles (left, right), from the hips, when it was laid
@@ -7744,13 +7765,13 @@ func _seated(J: PackedVector3Array, hT: Transform3D) -> bool:
 
 ## the chains laid over the lap of a figure that sits (left be if they lie there already), from hanging when it has just sat
 ## down; let down again as it gets up. False once they hang, and are _chains_hang's
-func _chains_lap(J: PackedVector3Array, hT: Transform3D, dt: float, sits: bool) -> bool:
+func _chains_lap(J: PackedVector3Array, hT: Transform3D, dt: float, sits: bool, turning: bool) -> bool:
 	var lies := _lap_on and not _chain_fresh
 	if not sits and not lies:
 		return false
 	var hip := hT.origin
 	var legs := PackedVector3Array([J[0] - hip, J[1] - hip, J[2] - hip, J[4] - hip, J[5] - hip, J[6] - hip])
-	if sits and lies and not _lap_busy and _chain_applied.distance_to(_lap_air) < CHAIN_AIR_EPS:
+	if sits and lies and not _cloth_busy and _chain_applied.distance_to(_lap_air) < CHAIN_AIR_EPS:
 		var moved := false
 		for i in 6:
 			moved = moved or legs[i].distance_squared_to(_lap_was[i]) > LAP_EPS * LAP_EPS
@@ -7761,18 +7782,23 @@ func _chains_lap(J: PackedVector3Array, hT: Transform3D, dt: float, sits: bool) 
 		_lap_turn.fill(0.0)
 	var most := INF if _chain_fresh else LAP_RATE * dt
 	_lap_on = true
-	_lap_busy = false
+	_cloth_busy = turning
 	_hang_on = true
 	_lap_was = legs
 	_lap_air = _chain_applied
 	var on_hips := hT * _cq_hip_in
-	var fwd := (legs[0] - legs[3]).cross(Vector3.UP)
-	var yaw := Basis(Vector3.UP, atan2(fwd.x, fwd.z))
-	var side := yaw * Vector3.RIGHT                 # (the figure's left is +x)
-	var way: Array[Vector3] = []                    # the way each thigh goes, on the level: the right's, the left's
+	var fwd := (legs[0] - legs[3]).cross(Vector3.UP).normalized()
+	var hangs := Basis(_hang_q)
+	var side := Vector3.UP.cross(fwd)               # (the figure's left)
+	# the way each thigh goes, on the level (the right's, the left's): forward, as far as it hangs or goes back (that of a
+	# thigh just off hanging is any way at all, and a chain that follows it sprang from the front to the back)
+	var way: Array[Vector3] = []
 	for i: int in [3, 0]:
 		var t := legs[i + 1] - legs[i]
-		way.append(Vector3(t.x, 0.0, t.z).normalized())
+		var l := t.length()
+		t = Vector3(t.x, 0.0, t.z)
+		t -= fwd * minf(t.dot(fwd), 0.0)
+		way.append((t + fwd * l * (1.0 - smoothstep(0.3, 0.7, t.length() / l))).normalized())
 	# the legs as balls a hand apart, their radii as the colliders taper
 	var balls := PackedVector4Array()
 	for e in 2:
@@ -7802,10 +7828,9 @@ func _chains_lap(J: PackedVector3Array, hT: Transform3D, dt: float, sits: bool) 
 			var on := on_hips if (P[0] as Vector3).y < hip_y * 1.2 else G * (ch["pbind"] as Transform3D)
 			var tp := on * (P[0] as Vector3)
 			skeleton.set_bone_pose_position(bones[0], G.affine_inverse() * tp)
-			var o := Vector3(tp.x - hip.x, 0.0, tp.z - hip.z)
-			if o.length_squared() < 1e-6:
+			var o := side * (ch["out"] as Vector3).x + fwd * (ch["out"] as Vector3).z
+			if o == Vector3.ZERO:
 				continue
-			o = o.normalized()
 			# a chain over a thigh goes the thigh's way (fanned out from the middle, the cloth was stretched across the knees)
 			var th := way[0].lerp(way[1], clampf(0.5 + 4.0 * o.dot(side), 0.0, 1.0)).normalized()
 			o = o.lerp(th, LAP_WAY * clampf(o.dot(th) * 1.5, 0.0, 1.0)).normalized()
@@ -7833,7 +7858,7 @@ func _chains_lap(J: PackedVector3Array, hT: Transform3D, dt: float, sits: bool) 
 			var qo := 0.0
 			for k in n:
 				# above the hip joints the cloth lies on the body and goes with it; below, it hangs
-				var B := body if (P[k + 1] as Vector3).y > hip_y else yaw
+				var B := body if (P[k + 1] as Vector3).y > hip_y else hangs
 				var v: Vector3 = B * ((P[k + 1] as Vector3) - (P[k] as Vector3))
 				var vo := v.x * o.x + v.z * o.z
 				var l := sqrt(v.y * v.y + vo * vo) * grow
@@ -7853,14 +7878,14 @@ func _chains_lap(J: PackedVector3Array, hT: Transform3D, dt: float, sits: bool) 
 				var had := _lap_turn[link + k]
 				if absf(turn - had) > most:
 					turn = had + (most if turn > had else -most)
-					_lap_busy = true
+					_cloth_busy = true
 				_lap_turn[link + k] = turn
 				qd += l * cos(a0 + turn)
 				qo += l * sin(a0 + turn)
 				var R := Basis(ax, turn) * B if turn > 1e-4 else B
 				skeleton.set_bone_pose_rotation(bones[k], (inv * R).get_rotation_quaternion())
 				inv = R.transposed()
-	return sits or _lap_busy
+	return sits or _cloth_busy
 
 
 # Fast C++ skeletal animation + distance-tiered garment/prop IK for ambient crowd NPCs

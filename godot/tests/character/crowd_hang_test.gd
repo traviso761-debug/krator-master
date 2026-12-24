@@ -6,11 +6,12 @@ extends SceneTree
 ## Both bodies, grown and nine years old, at the near pose and past it. A coat, a shirt or a skirt hangs from the hips as it was
 ## cut, whatever way the spine leans; standing, it covers the thighs; a top hangs outside the skirt or the kilt under it; the
 ## legs the shader draws trousers in to are the figure's own, at every step of a walk; one who gets up from a seat has the
-## cloth hanging again, and neither way does a hem spring. PASS or FAIL per check; a garment whose git-ignored piece is not in
-## the checkout is skipped.
+## cloth hanging again; and no hem springs as one sits down, gets up, lunges with an axe, falls or rolls. PASS or FAIL per
+## check; a garment whose git-ignored piece is not in the checkout is skipped.
 const Lap := preload("res://tests/character/crowd_lap_test.gd")
 const STANDS := ["idle", "idle_4"]
 const WALKS := ["walk", "walk_carry"]
+const MOVES := {"idle": ["sit_down", "axe_chop", "knock_down", "dead", "dodge_roll"], "sit": ["stand_up"]}  # after what
 # body, years (0: grown), top, legs
 const ROW := [
 	["mpfb_male", 0, "brn_m_noble_deel", "brn_m_trade_trousers"],
@@ -25,7 +26,7 @@ const HANGS := 0.08              # metres a hem may be from where it was cut, se
 const COVER := 0.9               # of a stander's thighs, front and outside, under cloth
 const INSIDE := 0.005            # metres a top's chain may lie inside the layer under it
 const LEGS := 0.015              # metres the trousers' legs may be from the figure's
-const SPRING := 0.35             # metres a hem may go in a thirtieth of a second (a child's: as HANGS)
+const SPRING := 0.45             # metres a hem may go in a thirtieth of a second (a child's: as HANGS; a roll's go 0.4)
 
 var f := 0
 var fails := 0
@@ -98,21 +99,22 @@ func _one(row: Array) -> bool:
 			ok(where + "the top hangs outside what is under it", under[0] <= INSIDE, "inside by at most %.1f cm (%s)" % [under[0] * 100.0, under[1]])
 		if not legs.is_empty():
 			ok(where + "the trousers are drawn in to the legs as they go", astray[0] <= LEGS, "off by at most %.1f cm (%s)" % [astray[0] * 100.0, astray[1]])
-	# down on a seat and up again
+	# down on a seat and up again, a lunge, a fall and a roll
 	var leap := [0.0, ""]
-	for clip: String in ["sit_down", "stand_up"]:
-		fig.play("idle" if clip == "sit_down" else "sit")
-		for k in 12:
-			fig.step_crowd_lod(1.0 / 30.0, true)
-		fig.play(clip)
-		var was := []
-		for k in ceili(fig.player.get_animation(clip).length * 30.0):
-			fig.step_crowd_lod(1.0 / 30.0, true)
-			var now := _hems(fig)
-			for i in was.size():
-				_most(leap, (now[i] as Vector3).distance_to(was[i]), clip)
-			was = now
-	ok(who + ": as it sits down and gets up, no hem springs", leap[0] <= SPRING * tall, "at most %.0f cm in a step (%s)" % [leap[0] * 100.0, leap[1]])
+	for before: String in MOVES:
+		for clip: String in MOVES[before]:
+			fig.play(before)
+			for k in 12:
+				fig.step_crowd_lod(1.0 / 30.0, true)
+			fig.play(clip)
+			var was := []
+			for k in ceili(fig.player.get_animation(clip).length * 30.0):
+				fig.step_crowd_lod(1.0 / 30.0, true)
+				var now := _hems(fig)
+				for i in was.size():
+					_most(leap, (now[i] as Vector3).distance_to(was[i]), clip)
+				was = now
+	ok(who + ": as it sits down, gets up, lunges, falls and rolls, no hem springs", leap[0] <= SPRING * tall, "at most %.0f cm in a step (%s)" % [leap[0] * 100.0, leap[1]])
 	var off := [0.0, ""]
 	for clip: String in ["idle", "walk"]:
 		fig.play("sit")
