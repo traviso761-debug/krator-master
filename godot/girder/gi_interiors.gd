@@ -7,6 +7,7 @@ extends RefCounted
 const CATALOG_GLB := "res://data/vehicles/catalog-props.glb"
 const CATALOG_JSON := "res://data/vehicles/catalog-props.glb.json"
 const KSeatsScript := preload("res://krator/kseats.gd")
+const KTownPlaces := preload("res://krator/sim/town/ktown_places.gd")
 
 const WANTED_PROTOS: Array[String] = [
 	"br_common_bed#0",
@@ -43,6 +44,7 @@ var _placements_indoor: Dictionary = {}
 var _placements_outdoor: Dictionary = {}
 
 var seats_reg: RefCounted = null
+var places: KTownPlaces = null             # where somebody can stand: clear of every piece placed here
 var bed_slots: Array[Dictionary] = []
 var workstation_slots: Array[Dictionary] = []
 var hold_anchors: Array[Dictionary] = []
@@ -67,6 +69,7 @@ func load_catalog(repo_root: String = "") -> void:
 	market_stalls.clear()
 	council_seats.clear()
 	seats_reg = KSeatsScript.new()
+	places = KTownPlaces.new()
 
 	if not FileAccess.file_exists(CATALOG_JSON) or not FileAccess.file_exists(CATALOG_GLB):
 		return
@@ -143,8 +146,10 @@ func place_prop(pkey: String, pos: Vector3, yaw: float = 0.0, scale_f: float = 1
 	stats["props_placed"] = int(stats["props_placed"]) + 1
 	if seats_reg != null:
 		var clean_k: String = pkey.split("#")[0]
+		var d3: Vector3 = (_proto_dims.get(pkey, Vector3(1.4, 0.75, 0.6)) as Vector3) * scale_f
+		if not (clean_k.contains("carpet") or clean_k.contains("rug")):
+			places.block(pos, yaw, d3)
 		if KSeatsScript.kind_of(clean_k) != "":
-			var d3: Vector3 = (_proto_dims.get(pkey, Vector3(1.4, 0.75, 0.6)) as Vector3) * scale_f
 			seats_reg.call("add_piece", clean_k, pos, yaw, d3, room_id, float(_seat_tops.get(pkey, NAN)) * scale_f)
 
 

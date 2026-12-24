@@ -15,6 +15,7 @@ const KSeatsScript := preload("res://krator/kseats.gd")
 const KCorpsesScript := preload("res://krator/kcorpses.gd")
 const KSimNames := preload("res://krator/ksim_names.gd")
 const MRLayout := preload("res://mavs_refuge/mr_layout.gd")
+const KTownPlaces := preload("res://krator/sim/town/ktown_places.gd")
 
 signal trade_completed(good: String, kg: float, talents: float)
 signal container_theft_attempted(hold_id: String, good: String, kg: float, pos: Vector3)
@@ -117,6 +118,7 @@ const RECIPES: Dictionary = {
 }
 
 var layout: RefCounted = null
+var ground_at: Callable                 # (x, z) -> how high the ground is drawn there, set by the scene: up to 1.5 m under `terrain_h` beside a stream
 var arch: RefCounted = null
 var interiors: RefCounted = null
 var fauna_stations: RefCounted = null
@@ -149,7 +151,7 @@ var stock_ema_72h: Dictionary = {}
 var target_stock: Dictionary = {}
 var dynamic_prices: Dictionary = {}
 var _slot_bindings: Dictionary = {}
-var _seat_claims: Dictionary = {}       # citizen id -> the seat he holds (KSeats.take), {} if there was none
+var _seat_claims: Dictionary = {}       # who -> the seat he holds (KSeats.take), {} if there was none
 
 var ledger: Dictionary = {}
 var money: Dictionary = {
@@ -442,13 +444,15 @@ func _populate_named_citizens_and_households() -> void:
 	var lifts_arr: Array = layout.get("lifts")
 	for li: int in range(lifts_arr.size()):
 		var lf: Dictionary = lifts_arr[li]
+		var beside := Vector3(lf["x"] + lf["ox"] * 4.5, 0.0, lf["z"] + 3.2)
+		beside.y = ground_at.call(beside.x, beside.z)
 		named_defs.append({
 			"id": "named_lift_master_%d" % li,
 			"name": "Capstan-Master #%d · %s" % [li + 1, str(lf["name"])],
 			"people": "beast_riders",
 			"tier": "girder_ruin_rigger",
 			"body": "mpfb_male" if li % 2 == 0 else "mpfb_female",
-			"pos": Vector3(float(lf["x"]) + float(lf["ox"]) * 4.5, float(lf["y0"]), float(lf["z"]) + 3.2),
+			"pos": beside,
 			"yaw": atan2(0.0, float(lf["ox"])),
 			"lines": ["Step onto the capstan cage and press [E] to ride smoothly between the Terrace Court (+34.8 m), Upper Dwellings (F26), and Sky-Roost Deck (+180.2 m)!"],
 		})
@@ -570,6 +574,8 @@ func _populate_named_citizens_and_households() -> void:
 			"outdoor": true,
 		})
 	metrics["named_npcs"] = named_npcs.size()
+	var places: KTownPlaces = interiors.get("places")
+	_seat_claims = places.hold_posts(named_npcs, seats_reg)
 
 	# Build Exact `650` 4-Kin Households (`150` Town = `600` pop + `500` Rural = `2,000` pop -> `2,600` Total!)
 	var ws_all: Array = interiors.get("workstation_slots")
@@ -689,6 +695,7 @@ func _populate_named_citizens_and_households() -> void:
 				social_pos = (c_seats[ci % c_seats.size()] as Dictionary)["pos"]
 			else:
 				social_pos = Vector3(cos(float(ci) * 0.63) * (24.0 + float(ci % 18)), 34.6, sin(float(ci) * 0.63) * (24.0 + float(ci % 18)))
+			social_pos = places.stand(social_pos, _square_floor)
 		else:
 			rural_cnt += 1
 			while site_idx < rural_sites.size() - 1 and site_used >= int(rural_sites[site_idx]["pop"]):
@@ -762,11 +769,11 @@ func _populate_named_citizens_and_households() -> void:
 			work_pos_b.y = float(layout.call("terrain_h", work_pos_b.x, work_pos_b.z))
 			# Every 5th rural resident visits Gördar's central market plaza during market/social hours!
 			if ci % 5 == 0 and not m_stalls.is_empty():
-				var ms_v: Dictionary = m_stalls[ci % m_stalls.size()]
-				social_pos = (ms_v["pos"] as Vector3) + Vector3(-1.5, 0.0, 1.5)
+				var ms_v: Dictionary = m_stalls[ci / 5 % m_stalls.size()]
+				social_pos = places.stand((ms_v["pos"] as Vector3) + Vector3(sin(ms_v["yaw"]), 0.0, cos(ms_v["yaw"])) * 2.2, _square_floor)
 			else:
 				social_pos = sp_base + Vector3(lerpf(-10.0, 10.0, MRLayout.hash2_i(ci, 47)), 0.0, lerpf(-9.0, 9.0, MRLayout.hash2_i(ci, 59)))
-				social_pos.y = float(layout.call("terrain_h", social_pos.x, social_pos.z))
+				social_pos = places.stand(social_pos, ground_at)
 
 		if is_izani:
 			izani_cnt += 1
@@ -836,6 +843,16 @@ func _populate_named_citizens_and_households() -> void:
 	metrics["households"] = households.size()
 	metrics["town_households"] = town_hh_cnt
 	metrics["rural_households"] = rural_hh_cnt
+
+
+## the floor where the townspeople meet: the hall's, and the square round it. Nobody stands in the hall's wall or on its porch and steps, where
+## everybody goes in and out
+func _square_floor(x: float, z: float) -> float:
+	var hall: Dictionary = layout.get("assembly_hall")
+	var r := Vector2(x - hall["x"], z - hall["z"]).length()
+	if r > hall["R"] + 1.7:
+		return hall["y"]
+	return hall["y"] + 0.56 if r < hall["rw"] - 0.6 else NAN
 
 
 # ---------------------------------------------------------------------------
@@ -2125,6 +2142,11 @@ func _update_crowd_embodiment(dt: float, viewer_pos: Vector3, reassign: bool) ->
 			e["world_pos"] = npos
 			e["yaw"] = float(nd2["yaw"])
 			e["moving"] = bool(nd2.get("moving", false))
+			var post: Variant = _seat_claims.get(nd2["id"])
+			if post and npos == post["pos"]:
+				KratorSimCrowd.seat_person(e, seats_reg, post["id"], "social", dt)
+				continue
+			e.erase("seat")
 			var nspec: Dictionary = _work_clip_and_prop(str(nd2.get("trade_key", "talk")), str(nd2.get("act", "WORK")), si2 + phase_step, false)
 			e["idle_clip"] = "talk_open" if si2 == 0 else str(nspec["clip"])
 			if npos.distance_to(viewer_pos) < 26.0:

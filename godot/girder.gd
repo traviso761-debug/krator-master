@@ -230,6 +230,7 @@ func _load_step(id: String) -> void:
 			sim_layer.name = "GirderSimLayer"
 			sim_root.add_child(sim_layer)
 			var immediate_spawns: bool = (not _batch_jobs.is_empty()) or (_shot_path != "") or (_cli_perf_s > 0.0) or _wants_load_screen()
+			sim_layer.ground_at = height_at
 			sim_layer.setup_simulation(layout, arch_builder, interiors, fauna_stations, mat_lib, sky.day, sky.hour, immediate_spawns)
 		"politics_party":
 			party_mode = PartyScript.new()

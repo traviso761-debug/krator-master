@@ -125,6 +125,7 @@ const RECIPES: Dictionary = {
 }
 
 var layout: MavsRefugeLayout = null
+var ground_at: Callable                 # (x, z) -> how high the ground is drawn there, set by the scene: up to 1.5 m under `terrain_h` beside a stream
 var arch: MavsRefugeArchBuilder = null
 var interiors: MavsRefugeInteriors = null
 var fauna_stations: MavsRefugeFaunaStations = null
@@ -159,7 +160,7 @@ var stock_ema_72h: Dictionary = {}     # good -> 72h EMA world stock
 var target_stock: Dictionary = {}      # good -> baseline equilibrium stock
 var dynamic_prices: Dictionary = {}    # good -> current Talent/kg price
 var _slot_bindings: Dictionary = {}    # crowd slot idx -> source dict ref
-var _seat_claims: Dictionary = {}      # citizen id -> the seat he holds (KSeats.take), {} if there was none
+var _seat_claims: Dictionary = {}      # who -> the seat he holds (KSeats.take), {} if there was none
 
 # Strict Double-Entry Conservation Ledger (`opening + produced + imported - exported - consumed - spoiled - stolen == closing`)
 var ledger: Dictionary = {}
@@ -495,7 +496,7 @@ func _populate_named_citizens_and_households() -> void:
 		 "barter_good": "dried_fish",
 		 "lines": ["Every fishing skiff and cargo canoe on Béesh Baatar calls here at Coterie Quay between the West Cataract portage and Lease Four!", "Watch the skiffs land river-catch while cargo barges ferry orchard grain, silk, and lamp-kerosene."]},
 		{"id": "named_silk_mother", "name": "Silk-Mother Ispaadar Sii · Arachneapolita", "people": "beast_riders", "tier": "noble", "body": "mpfb_female",
-		 "pos": Vector3(float(layout.plat_by_name["The Silk Loft"]["x"]) + 14.0, float(layout.plat_by_name["The Silk Loft"]["y"]), float(layout.plat_by_name["The Silk Loft"]["z"])), "yaw": -1.2,
+		 "pos": Vector3(float(layout.plat_by_name["The Silk Loft"]["x"]) + float(layout.plat_by_name["The Silk Loft"]["rt"]) + 5.0, float(layout.plat_by_name["The Silk Loft"]["y"]), float(layout.plat_by_name["The Silk Loft"]["z"])), "yaw": -1.2,
 		 "lines": ["Walk softly on the Silk Loft's galleries—our weavers read footsteps through the web-strands three tiers down.", "Without golden spider-cable, neither the trunk lifts nor a single Quetzal war-harness could hold the sky."]},
 		{"id": "named_wing_marshal", "name": "Wing-Marshal Bįtł'aa Khaan · The Rookery", "people": "beast_riders", "tier": "cataphract", "body": "mpfb_male",
 		 "pos": Vector3(float(layout.plat_by_name["The Rookery"]["x"]), float(layout.plat_by_name["The Rookery"]["y"]), float(layout.plat_by_name["The Rookery"]["z"]) + 22.0), "yaw": 0.0,
@@ -535,7 +536,8 @@ func _populate_named_citizens_and_households() -> void:
 			"id": "named_gate_warden_%d" % gi,
 			"name": ("Envoy Lift-Master · %s" % str(lf["name"])) if is_nm else ("Lift-Master Lǫtł'oolar #%d · %s" % [gi + 1, str(lf["name"])]),
 			"people": "beast_riders", "tier": "trade", "body": "mpfb_male",
-			"pos": Vector3(float(lf["x"]) + 4.2, float(lf["y0"]), float(lf["z"]) + 3.2), "yaw": float(lf["a"]),
+			# (on the lift's dock, beside the cage)
+			"pos": Vector3(float(lf["x"]), float(lf["y0"]), float(lf["z"])) + Vector3(4.2, 0.0, 2.2).rotated(Vector3.UP, -float(lf["a"])), "yaw": float(lf["a"]),
 			"lines": [
 				"Step onto the elevator cage and press [E] to ride straight between the Nomad Moot and Riders' Rest promenade (+192 m)!" if is_nm else "Press [E] to summon the Baobab cage or step aboard and press [E] to ride between Ground Yard and Canopy Promenade!",
 				"Counterweighted silk-and-cordage hoists—smooth, smoke-free, and built for envoys and freight alike.",
@@ -654,6 +656,11 @@ func _populate_named_citizens_and_households() -> void:
 			"outdoor": true,
 		})
 	metrics["named_npcs"] = named_npcs.size()
+	var places := interiors.places
+	_seat_claims = places.hold_posts(named_npcs, seats_reg)
+	for pad: Dictionary in layout.flyer_camp_berths:
+		places.block(pad["pos"], pad["yaw"], Vector3(11.0, 4.0, 8.0))          # (where the flying bands pitch their tents)
+	var crown_deck := func(_x: float, _z: float) -> float: return aud_rostrum.y
 
 	# 2. Build `~1,100` Households (`4` kin per household) & `4,400` Citizens (`880` = `20.0%` Assimilated Izani in Quetzal Tribe!)
 	var coterie_ws: Array[Dictionary] = []
@@ -759,19 +766,15 @@ func _populate_named_citizens_and_households() -> void:
 				)
 				role_s = "Quay Fisher & Canoe-Hand"
 				trade_key = "fish"
-			social_pos = Vector3(
-				iv_pos.x + lerpf(-18.0, 18.0, MavsRefugeLayout.hash2_i(ci, 83)),
-				layout.terrain_h(iv_pos.x, iv_pos.z),
-				iv_pos.z + lerpf(-14.0, 14.0, MavsRefugeLayout.hash2_i(ci, 97))
-			)
+			social_pos = iv_pos + Vector3(lerpf(-18.0, 18.0, MavsRefugeLayout.hash2_i(ci, 83)), 0.0, lerpf(-14.0, 14.0, MavsRefugeLayout.hash2_i(ci, 97)))
+			social_pos = places.stand(social_pos, ground_at)
 		elif is_geo and not layout.geomancer_enclave.is_empty():
 			var gp_o: Vector3 = layout.geomancer_enclave["pos"]
 			work_pos = gp_o + Vector3(lerpf(-32.0, 32.0, MavsRefugeLayout.hash2_i(ci, 17)), 0.0, lerpf(-22.0, 22.0, MavsRefugeLayout.hash2_i(ci, 29)))
 			work_pos.y = layout.terrain_h(work_pos.x, work_pos.z)
 			work_pos_b = gp_o + Vector3(lerpf(-26.0, 26.0, MavsRefugeLayout.hash2_i(ci, 31)), 0.0, lerpf(-16.0, 16.0, MavsRefugeLayout.hash2_i(ci, 37)))
 			work_pos_b.y = layout.terrain_h(work_pos_b.x, work_pos_b.z)
-			social_pos = gp_o + Vector3(8.0, 0.0, 6.0)
-			social_pos.y = layout.terrain_h(social_pos.x, social_pos.z)
+			social_pos = places.stand(gp_o + Vector3(8.0, 0.0, 6.0), ground_at)
 			role_s = "Lease IV Oil Refiner"
 			trade_key = "oil"
 		else:
@@ -804,10 +807,15 @@ func _populate_named_citizens_and_households() -> void:
 				trade_key = "farm" if (ci % 3 == 0) else "craft"
 			if ci % 6 == 0 and not interiors.council_seats.is_empty():
 				var cs_d: Dictionary = interiors.council_seats[ci % interiors.council_seats.size()]
-				social_pos = cs_d["pos"] as Vector3
+				social_pos = places.stand(cs_d["pos"], crown_deck)
 			else:
-				var social_nn: Dictionary = layout.nav_nodes[(ci * 29 + 7) % nav_cnt]
-				social_pos = social_nn["pos"] as Vector3
+				# (the next walkway node along that is nobody's; not a stair's foot or a corridor, where many have no floor, nor under a lift)
+				for k: int in range(nav_cnt):
+					var social_nn: Dictionary = layout.nav_nodes[(ci * 29 + 7 + k) % nav_cnt]
+					social_pos = social_nn["pos"]
+					if not str(social_nn["tag"]) in ["stairfoot", "corridor", "lift_ground"] and places.is_free(social_pos):
+						break
+				places.hold(social_pos)
 
 		var cid_str: String = "cit_%04d" % ci
 		var sex_want: String = "m" if hh_mem_i == 0 else ("f" if hh_mem_i == 1 else ("m" if ci % 2 == 0 else "f"))
@@ -2268,6 +2276,11 @@ func _update_crowd_embodiment(dt: float, viewer_pos: Vector3, reassign: bool) ->
 			e["world_pos"] = npos
 			e["yaw"] = float(nd2["yaw"])
 			e["moving"] = bool(nd2.get("moving", false))
+			var post: Variant = _seat_claims.get(nd2["id"])
+			if post and npos == post["pos"]:
+				KratorSimCrowd.seat_person(e, seats_reg, post["id"], "social", dt)
+				continue
+			e.erase("seat")
 			var nspec: Dictionary = _work_clip_and_prop(str(nd2.get("trade_key", "talk")), str(nd2.get("act", "WORK")), si2 + phase_step, false)
 			e["idle_clip"] = "talk_open" if si2 == 0 else str(nspec["clip"])
 			if npos.distance_to(viewer_pos) < 26.0:

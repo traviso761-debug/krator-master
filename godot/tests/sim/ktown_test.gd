@@ -7,6 +7,8 @@ const KTownGovern := preload("res://krator/sim/town/ktown_govern.gd")
 const KTownSpoil := preload("res://krator/sim/town/ktown_spoil.gd")
 const KTownMoney := preload("res://krator/sim/town/ktown_money.gd")
 const KTownRota := preload("res://krator/sim/town/ktown_rota.gd")
+const KTownPlaces := preload("res://krator/sim/town/ktown_places.gd")
+const KSeats := preload("res://krator/kseats.gd")
 
 var passed := 0
 var failed := 0
@@ -29,6 +31,7 @@ func _initialize() -> void:
 	_rota()
 	_abstract()
 	_trade()
+	_places()
 	print("ktown: %d passed, %d failed" % [passed, failed])
 	quit(1 if failed > 0 else 0)
 
@@ -191,3 +194,39 @@ func _trade() -> void:
 	ok("trade: the carrier made trips", rt.trips >= 5, str(rt.trips))
 	ok("trade: the city is fed from the farm", float(rt.carried.get("rice", 0.0)) > 300.0, str(rt.carried))
 	ok("trade: the city's shortfall is small", float(r["short"]) < 0.25 * (float(r["used"]) + float(r["short"])), str(r))
+
+
+## 60 people sent to the middle of a bench, on a floor that ends at a wall
+func _places() -> void:
+	var at := Vector3(3.0, 0.0, -2.0)
+	var floor_at := func(x: float, _z: float) -> float: return 0.0 if x < 5.0 else NAN
+	var crowd := func() -> Array:
+		var p := KTownPlaces.new()
+		p.block(at, 0.5, Vector3(4.0, 0.5, 0.6))
+		return range(60).map(func(_i: int) -> Vector3: return p.stand(at, floor_at))
+	var stood: Array = crowd.call()
+	var gap := INF
+	for i: int in stood.size():
+		for j: int in i:
+			gap = minf(gap, (stood[i] as Vector3).distance_to(stood[j]))
+	ok("places: no two on one spot", gap >= KTownPlaces.APART, str(gap))
+	ok("places: nobody where there is no floor", stood.all(func(q: Vector3) -> bool: return q.x < 5.0))
+	ok("places: who asks first stands nearest", stood[0].distance_to(at) < 0.8 and stood[59].distance_to(at) > 3.0, "%s %s" % [stood[0], stood[59]])
+	ok("places: the same places every time", crowd.call() == stood)
+
+	var p := KTownPlaces.new()
+	p.block(at, 0.5, Vector3(4.0, 0.5, 0.6))
+	var along := Basis(Vector3.UP, 0.5) * Vector3(1.9, 0.0, 0.0)
+	ok("places: not in the bench, whichever way it is turned", not p.is_free(at) and not p.is_free(at + along) and not p.is_free(at - along)
+		and p.is_free(at + along * Vector3(1.0, 0.0, -1.0)) and stood.all(p.is_free))
+	ok("places: on the roof over it", p.is_free(at + Vector3(0.0, 3.0, 0.0)))
+	p.hold(Vector3.ZERO)
+	ok("places: not beside somebody, but a storey over him", not p.is_free(Vector3(0.8, 0.0, 0.0)) and p.is_free(Vector3(1.0, 0.0, 0.0)) and p.is_free(Vector3(0.0, 3.0, 0.0)))
+
+	var seats := KSeats.new()
+	seats.add_piece("br_common_bench", at, 0.5, Vector3(2.0, 0.45, 0.5))
+	var named: Array[Dictionary] = [{"id": "elder", "duty_pos": at, "duty_yaw": 0.0}, {"id": "guard", "duty_pos": Vector3(9.0, 0.0, 9.0), "duty_yaw": 1.0}]
+	var sat := p.hold_posts(named, seats)
+	ok("places: whose post is a bench sits on it, and only he", sat.keys() == ["elder"] and named[0]["duty_pos"] == sat["elder"]["pos"] and named[1]["duty_yaw"] == 1.0, str(sat))
+	ok("places: a post and the front of a seat are somebody's", not p.is_free(Vector3(9.0, 0.0, 9.0)) and seats.seats.size() > 1
+		and seats.seats.all(func(s: Dictionary) -> bool: return not p.is_free(seats.stand_spot(s["id"]))))

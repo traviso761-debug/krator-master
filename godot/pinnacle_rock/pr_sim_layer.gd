@@ -35,18 +35,20 @@ func _populate_named_citizens_and_households() -> void:
 	if rural_beds.is_empty():
 		rural_beds.append({"pos": Vector3(-1060.0, 28.2, -320.0), "yaw": 0.0, "zone": "rural", "tribe": "threehorn", "indoor": true})
 
+	var hall_d: Dictionary = layout.get("assembly_hall")
+	var hall_p := Vector3(hall_d["x"], hall_d["y"], hall_d["z"])
 	var named_defs: Array[Dictionary] = [
 		{"id": "named_wingclaw_host_chief", "name": "Host-Chieftain · Wingclaw Seat of Tsé-Íí'áh", "people": "beast_riders", "tier": "noble", "body": "mpfb_male",
-		 "pos": Vector3(0.0, 250.56, -273.0), "yaw": 0.0, "barter_good": "leather_tack",
+		 "pos": hall_p + Vector3(0.0, 0.56, -5.0), "yaw": 0.0, "barter_good": "leather_tack",
 		 "lines": ["Welcome to Tsé-Íí'áh—Pinnacle Rock, northern seat of the twelve free Beast-Rider tribes!", "Three thousand townsfolk hold the three sandstone tiers and six floor terraces, while eighteen bands muster here every monsoon."]},
 		{"id": "named_quetzal_wing_commander", "name": "Sky-Marshal · Posted Quetzal East Wing", "people": "beast_riders", "tier": "lancer", "body": "mpfb_female",
-		 "pos": Vector3(240.0, 250.05, -42.0), "yaw": -1.57, "barter_good": "silk_cloth",
+		 "pos": Vector3(234.0, 250.05, -14.0), "yaw": -1.57, "barter_good": "silk_cloth",
 		 "lines": ["Our Quetzal Wing holds the three eastern sandstone fins overlooking the Dasri caravan trail to Shade.", "Mount any saddled Quetzalcoatlus or Wingclaw Archaeopteryx [E] and soar above the Heart's spires!"]},
 		{"id": "named_nightwing_captain", "name": "Dusk-Captain · Posted Nightwing West Wing", "people": "beast_riders", "tier": "stalker", "body": "mpfb_male",
 		 "pos": Vector3(-240.0, 250.05, 16.0), "yaw": 1.57, "barter_good": "bone_spears",
 		 "lines": ["At sundown our Nightwing giant-bat riders launch off the west cliff roosts toward Port Goto and the Painted-Men march.", "Ride the West Seep Capstan Lift [E] straight down to the cliff spring or climb the Great South Stair."]},
 		{"id": "named_deep_root_keeper", "name": "Sanctuary Speaker · The Deep Root Cavern", "people": "beast_riders", "tier": "noble", "body": "mpfb_female",
-		 "pos": Vector3(-128.0, 232.06, -142.0), "yaw": 1.57, "barter_good": "glow_fungus",
+		 "pos": (layout.get("deep_root_cavern")["center"] as Vector3) + Vector3(0.0, 0.06, 0.0), "yaw": 1.57, "barter_good": "glow_fungus",
 		 "lines": ["Beneath the twelve standing stones and stack-fig skylight lies the Deep Root—holiest sanctuary of all five Beast-Rider nature shrines.", "Every clan leaves offerings beside the subterranean rain pool before riding out on dry-season ventures."]},
 		{"id": "named_shade_dasri_factor", "name": "Caravan Syndic · Shade Oasis & Dasri Factor", "people": "dasri", "tier": "trade", "body": "mpfb_male",
 		 "pos": Vector3(64.0, 250.05, 366.0), "yaw": 3.14, "barter_good": "grain",
@@ -94,7 +96,7 @@ func _populate_named_citizens_and_households() -> void:
 			"people": "beast_riders",
 			"tier": "trade",
 			"body": "mpfb_female" if hi % 2 == 0 else "mpfb_male",
-			"pos": hp + Vector3(3.5, 0.0, -3.5),
+			"pos": Vector3(hp.x + 3.5, ground_at.call(hp.x + 3.5, hp.z - 3.5), hp.z - 3.5),
 			"yaw": 0.4,
 			"barter_good": "grain",
 			"lines": ["%s counts two hundred twenty-nine homesteaders sending fonio, millet, and dried fruit up the road to Tsé-Íí'áh." % str(hm["name"])],
@@ -118,14 +120,17 @@ func _populate_named_citizens_and_households() -> void:
 	var berths_arr: Array = layout.get("nomad_berths")
 	for bi_e: int in range(mini(12, berths_arr.size())):
 		var nb_e: Dictionary = berths_arr[bi_e]
+		var inward := -Vector3(nb_e["pos"].x, 0.0, nb_e["pos"].z).normalized()           # (the way the tents look)
+		var front: Vector3 = nb_e["pos"] + inward * 6.6
+		front.y = ground_at.call(front.x, front.z)
 		named_defs.append({
 			"id": "named_nomad_envoy_%d" % bi_e,
 			"name": "Band Chieftain · %s" % str(nb_e["name"]),
 			"people": "beast_riders",
 			"tier": "lancer" if bool(nb_e["is_flyer"]) else "trade",
 			"body": "mpfb_male" if bi_e % 2 == 0 else "mpfb_female",
-			"pos": (nb_e["pos"] as Vector3) + Vector3(0.0, 0.0, 3.2),
-			"yaw": 0.0,
+			"pos": front,
+			"yaw": atan2(inward.x, inward.z),
 			"barter_good": "roasted_meat" if not bool(nb_e["is_flyer"]) else "leather_tack",
 			"lines": ["Our %s camps at Tsé-Íí'áh in the wet monsoon and ranges out to %s in the dry season!" % [str(nb_e["name"]), str(nb_e["range_target"])]],
 		})
@@ -134,7 +139,8 @@ func _populate_named_citizens_and_households() -> void:
 	var fill_i: int = 0
 	while named_defs.size() < POOL_NAMED and not m_stalls.is_empty():
 		var ms: Dictionary = m_stalls[(fill_i * 3) % m_stalls.size()]
-		var sp_m: Vector3 = (ms["pos"] as Vector3) - Vector3(sin(float(ms["yaw"])), 0.0, cos(float(ms["yaw"]))) * 1.25
+		var sp_m: Vector3 = (ms["pos"] as Vector3) - Vector3(sin(float(ms["yaw"])), 0.0, cos(float(ms["yaw"]))) * 0.1   # (between the counter and the shelf)
+		sp_m.y = ground_at.call(sp_m.x, sp_m.z)
 		var factor_ppl: String = "izani" if fill_i % 4 == 0 else ("dasri" if fill_i % 5 == 1 else "beast_riders")
 		named_defs.append({
 			"id": "named_market_factor_%02d" % fill_i,
@@ -189,6 +195,10 @@ func _populate_named_citizens_and_households() -> void:
 			"outdoor": true,
 		})
 	metrics["named_npcs"] = named_npcs.size()
+	var places: KTownPlaces = interiors.get("places")
+	_seat_claims = places.hold_posts(named_npcs, seats_reg)
+	for beast: Dictionary in fauna_stations.get("mountable_beasts"):
+		places.block(beast["home_pos"], beast["home_yaw"], Vector3(4.2, 3.0, 7.6))          # (one stands beside the hall)
 
 	# Build Exact `979` 4-Kin Households (`750` Town = `3,000` pop + `229` Clearings = `916` pop -> `3,916` Total!)
 	var ws_all: Array = interiors.get("workstation_slots")
@@ -301,7 +311,8 @@ func _populate_named_citizens_and_households() -> void:
 			if ci % 6 == 0 and not c_seats.is_empty():
 				social_pos = (c_seats[ci % c_seats.size()] as Dictionary)["pos"]
 			else:
-				social_pos = Vector3(cos(float(ci) * 0.63) * 26.0, 250.0, -268.0 + sin(float(ci) * 0.63) * 26.0)
+				social_pos = hall_p + Vector3(cos(float(ci) * 0.63), 0.0, sin(float(ci) * 0.63)) * (24.0 + float(ci % 30))
+			social_pos = places.stand(social_pos, _square_floor)
 		else:
 			rural_cnt += 1
 			while site_idx < hamlets_arr.size() - 1 and site_used >= int((hamlets_arr[site_idx] as Dictionary)["pop"]):
@@ -351,7 +362,7 @@ func _populate_named_citizens_and_households() -> void:
 			work_pos.y = float(layout.call("terrain_h", work_pos.x, work_pos.z))
 			work_pos_b.y = float(layout.call("terrain_h", work_pos_b.x, work_pos_b.z))
 			social_pos = sp_base + Vector3(lerpf(-9.0, 9.0, MRLayout.hash2_i(ci, 47)), 0.0, lerpf(-8.0, 8.0, MRLayout.hash2_i(ci, 59)))
-			social_pos.y = float(layout.call("terrain_h", social_pos.x, social_pos.z))
+			social_pos = places.stand(social_pos, ground_at)
 
 		var crowd_people: String = "izani" if ethnic_key == "izani" else "beast_riders"
 		var cid_str: String = "pr_cit_%04d" % ci

@@ -1744,6 +1744,7 @@ func _build_palisade_market_and_town_civic(
 		var aw_m: SurfaceTool = aw_warm_st if si_m % 2 == 0 else aw_jade_st
 		var aw_dir_m: Vector3 = (sfwd * 2.85 - Vector3(0.0, 0.60, 0.0)).normalized()
 		MRTerrain._add_oriented_box_mesh(aw_m, sp + sfwd * 0.15 + Vector3(0.0, 2.66, 0.0), aw_dir_m, sright, 2.92, 0.07, 3.85)
+		interiors.get("places").block(sp, syaw, Vector3(3.4, 2.9, 2.4))
 		interiors.call("place_prop", "br_common_counter#0", sp + sfwd * 0.72, syaw, 1.0, false, str(sd["id"]))
 		if si_m % 2 == 0:
 			interiors.call("place_prop", "br_common_wall_shelves#0", sp - sfwd * 0.95, syaw, 0.95, false, str(sd["id"]))
@@ -1785,11 +1786,11 @@ func _build_palisade_market_and_town_civic(
 		})
 		interiors.call("register_civic_lot_sim_anchors", cv, interiors_root)
 		var t_off: float = float(cv.get("totem_off", 6.8)) # the big venue pieces set theirs past their front wall
-		MRArch._spawn_tlaai_totem_post(grp, mat_lib, cpos + Vector3(sin(cyaw) * t_off + cos(cyaw) * 4.2, 0.0, cos(cyaw) * t_off - sin(cyaw) * 4.2), str(cv["label"]), "quetzal")
+		MRArch._spawn_tlaai_totem_post(grp, mat_lib, cpos + Vector3(sin(cyaw) * t_off + cos(cyaw) * 4.2, 0.0, cos(cyaw) * t_off - sin(cyaw) * 4.2), str(cv["label"]), "quetzal", interiors.get("places"))
 	town_br_city = br_city.build_plan({"lots": br_lots})
 	town_br_city.name = "TownBeastRidersCivicPrecinct"
 	town_root.add_child(town_br_city)
-	MRArch._build_kit_lot_colliders(br_city, br_lots, town_br_city)
+	MRArch._build_kit_lot_colliders(br_city, br_lots, town_br_city, interiors.get("places"))
 	KratorMultikitCity.update_lighting(town_br_city, Vector3.ZERO, 0.4, KratorKitLighting.MODE_TRADITIONAL, 0.0)
 	stats["town_civic_lots"] = br_lots.size()
 

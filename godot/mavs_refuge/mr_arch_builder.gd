@@ -6,6 +6,8 @@ extends RefCounted
 ## Tribal-Trademarked Walkable Deck Buildings, 8 Ground Precincts, 4 Seasonal `KCAMP` Clan Grounds,
 ## and the Fenced Yuni Geomancer Licensed Oil Enclave (`yuni.oil.mavs`).
 
+const KTownPlaces := preload("res://krator/sim/town/ktown_places.gd")
+
 var canopy_door_rig: Dictionary = {}
 var ground_br_city: Node3D = null
 var clan_camp_tent_nodes: Array[Node3D] = []
@@ -534,6 +536,10 @@ func _build_platforms_stairs_and_rooms(
 				var sv_st: Vector3 = p_top - p_bot
 				var slen_st: float = sv_st.length()
 				var tan_v := Vector3(-sin(a_st), 0.0, cos(a_st))
+
+				# (nobody stands in the stairwell: a sector, taken as broad as it is at its outer end)
+				interiors.places.block(Vector3(p_bot.x + p_top.x, p_bot.y * 2.0, p_bot.z + p_top.z) * 0.5, atan2(cos(a_st), sin(a_st)),
+					Vector3((float(st_d["angB"]) - float(st_d["angA"])) * float(st_d["rTop"]), sv_st.y + 0.3, float(st_d["run"])))
 
 				# Smooth kinematic ramp collider + stringers + 14 treads
 				MavsRefugeTerrainTrees._add_oriented_box_collider(col_sb, (p_bot + p_top) * 0.5 - Vector3(0.0, 0.14, 0.0), sv_st / maxf(0.1, slen_st), tan_v, slen_st + 0.4, 0.28, w_st)
@@ -1552,6 +1558,7 @@ func _build_satellite_features(
 		MavsRefugeTerrainTrees._add_oriented_box_mesh(soffit_st, cpos + Vector3(0.0, hh - 0.05, 0.0), right_v, out_d, hr_s * 2.0 - 0.12, 0.06, hr_s * 2.0 - 0.12)
 		MavsRefugeTerrainTrees._add_oriented_box_mesh(trim_st, apex_s + Vector3(0.0, 0.25, 0.0), Vector3.UP, right_v, 0.65, 0.18, 0.18)
 		interiors.register_bed(cpos - out_d * (sz * 0.22), atan2(out_d.x, out_d.z), pid, tribe_k, "hammock", true)
+		interiors.places.block(cpos, atan2(out_d.x, out_d.z), Vector3(sz * 0.9 + 0.22, hh, sz * 0.9 + 0.22))
 
 	# Concentric raised bough-farm planter rings with lush green crops on agricultural satellites (`55-arch.js:885-895`!)
 	var suse: String = str(p.get("use", ""))
@@ -1585,6 +1592,7 @@ func _build_satellite_features(
 				MavsRefugeTerrainTrees._add_oriented_box_mesh(trim_st, Vector3(bxz.x, fy + 0.22, bxz.y), tan_b, rad_b, bed_l, 0.44, 1.45)
 				var crop_h: float = 0.85 if ((bi_c + ring_idx) % 3 == 0) else 0.48
 				MavsRefugeTerrainTrees._add_oriented_box_mesh(crp_c, Vector3(bxz.x, fy + 0.38 + crop_h * 0.5, bxz.y), tan_b, rad_b, bed_l - 0.28, crop_h, 1.18)
+				interiors.places.block(Vector3(bxz.x, fy, bxz.y), atan2(rad_b.x, rad_b.z), Vector3(bed_l, 0.38 + crop_h, 1.45))
 			r_ring += 2.65
 			ring_idx += 1
 		interiors.register_workstation("sat_farm_%d" % pid, "bough_farmer", Vector3(cx, fy, cz), 0.0, pid)
@@ -2770,7 +2778,7 @@ func _build_ground_precincts_camps_and_oil_enclave(
 			if cdr.get("root") != null:
 				(cdr["root"] as Node3D).visible = false
 			KratorKitDoors.clear_rig(cdr)
-		_build_kit_lot_colliders(c_city, camp_lots, c_node)
+		_build_kit_lot_colliders(c_city, camp_lots, c_node, interiors.places)
 		KratorMultikitCity.update_lighting(c_node, Vector3.ZERO, 0.4, KratorKitLighting.MODE_TRADITIONAL, 0.0)
 		clan_camp_tent_nodes.append(c_node)
 		clan_lot_count += camp_lots.size()
@@ -2785,7 +2793,7 @@ func _build_ground_precincts_camps_and_oil_enclave(
 		if dr_root != null:
 			dr_root.visible = false
 		KratorKitDoors.clear_rig(br_dr)
-	_build_kit_lot_colliders(br_city, br_lots, ground_br_city)
+	_build_kit_lot_colliders(br_city, br_lots, ground_br_city, interiors.places)
 	KratorMultikitCity.update_lighting(ground_br_city, Vector3.ZERO, 0.4, KratorKitLighting.MODE_TRADITIONAL, 0.0)
 	stats["ground_br_lots"] = br_lots.size() + clan_lot_count
 
@@ -2807,7 +2815,7 @@ func _build_ground_precincts_camps_and_oil_enclave(
 	geomancer_oil_city = oil_city.build_plan({"lots": oil_lots})
 	geomancer_oil_city.name = "YuniGeomancerOilEnclave"
 	outskirts_root.add_child(geomancer_oil_city)
-	_build_kit_lot_colliders(oil_city, oil_lots, geomancer_oil_city)
+	_build_kit_lot_colliders(oil_city, oil_lots, geomancer_oil_city, interiors.places)
 	KratorMultikitCity.update_lighting(geomancer_oil_city, Vector3.ZERO, 0.4, KratorKitLighting.MODE_ELECTRIFIED, 0.0)
 	stats["geomancer_lots"] = oil_lots.size()
 
@@ -2905,8 +2913,11 @@ static func _spawn_tlaai_totem_post(
 	mat_lib: MavsRefugeMaterials,
 	pos: Vector3,
 	tlaai_s: String,
-	tribe_s: String
+	tribe_s: String,
+	places: KTownPlaces = null
 ) -> void:
+	if places != null:
+		places.block(pos, 0.0, Vector3(0.44, 3.2, 0.44))
 	var post_m := CylinderMesh.new()
 	post_m.top_radius = 0.16
 	post_m.bottom_radius = 0.22
@@ -2924,16 +2935,20 @@ static func _spawn_tlaai_totem_post(
 	parent.add_child(plq_mi)
 
 
-static func _build_kit_lot_colliders(city_builder: KratorMultikitCity, lots: Array, parent: Node3D) -> void:
+## `places`: where nobody is to stand in these houses either
+static func _build_kit_lot_colliders(city_builder: KratorMultikitCity, lots: Array, parent: Node3D, places: KTownPlaces = null) -> void:
 	var sb := StaticBody3D.new()
 	sb.name = "KitBuildingsStaticBody"
 	parent.add_child(sb)
 
 	var shape_cache: Dictionary = {} # pid -> ConcavePolygonShape3D
+	var bounds: Dictionary = {} # pid -> AABB
 	for lot_v: Variant in lots:
 		var lot: Dictionary = lot_v
 		var parsed: Dictionary = KratorKits.parse_key(str(lot.get("key", "")), city_builder.default_kit)
 		var pid: String = str(parsed["qkey"]) + "#" + str(int(lot.get("v", 0)))
+		if not city_builder.protos.has(pid):
+			pid = str(parsed["qkey"]) + "#0"          # (what `build_plan` draws when the pack has not got that variant)
 		if not city_builder.protos.has(pid):
 			continue
 		if not shape_cache.has(pid):
@@ -2961,6 +2976,7 @@ static func _build_kit_lot_colliders(city_builder: KratorMultikitCity, lots: Arr
 				var tri := cm.create_trimesh_shape()
 				tri.backface_collision = true
 				shape_cache[pid] = tri
+				bounds[pid] = cm.get_aabb()
 			else:
 				shape_cache[pid] = null
 
@@ -2970,6 +2986,9 @@ static func _build_kit_lot_colliders(city_builder: KratorMultikitCity, lots: Arr
 			cs.shape = sh
 			cs.transform = KratorMultikitCity._lot_transform(lot)
 			sb.add_child(cs)
+			if places != null:
+				var box: AABB = bounds[pid]
+				places.block(cs.transform * (box.position + Vector3(box.size.x, 0.0, box.size.z) * 0.5), float(lot.get("ry", 0.0)), box.size)
 
 
 func _spawn_indoor_omni(parent: Node3D, pos: Vector3, is_cool: bool, energy: float, rng: float, room_id: String = "", room_kind: String = "apt") -> void:

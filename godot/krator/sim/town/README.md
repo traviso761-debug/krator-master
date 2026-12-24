@@ -22,6 +22,7 @@ no `class_name`.
 | `ktown_unrest.gd` | a people's unrest at midnight from its happiness pool by key: stages (grumble, demand, strike, treason), demands for goods or a new ruler answered by the host, strikes, the moods that follow | Loj Twenny `40-lt-sim.js` unrest |
 | `ktown_meetings.gd` | meetings on a calendar (the weekly loj meeting, the yearly Big Meeting): called ahead, sitting, hands counted, a cheer; `summon` a meeting out of the calendar (a steward's), `held_at` its record | Loj Twenny `40-lt-sim.js` meetings |
 | `ktown_crisis.gd` | crises (blight, flood, fever): a kind of works' output cut for some days, the mood it costs | Loj Twenny PLAN.md 1.2, the blight |
+| `ktown_places.gd` | places to stand, each for one person: beside the furniture, the stalls and the houses (`block`), 0.9 m from everybody else's, the nearest free one to where he wants to be (`stand`); the named people's posts and the fronts of the seats are held first (`hold_posts`). Girder, Mav's Refuge and Pinnacle Rock meet on it at lunch and in the evening | Esper's stand clash, `godot/esper/es_sim_layer.gd` |
 
 ## Skywatch (`godot/skywatch/sw_sim_layer.gd`)
 

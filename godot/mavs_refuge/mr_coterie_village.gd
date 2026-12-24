@@ -427,4 +427,4 @@ func step_village(dt: float, viewer_pos: Vector3, sun_alt_rad: float, lighting_o
 
 
 func _build_lot_colliders(city: KratorMultikitCity, lots: Array, parent_node: Node3D) -> void:
-	MavsRefugeArchBuilder._build_kit_lot_colliders(city, lots, parent_node)
+	MavsRefugeArchBuilder._build_kit_lot_colliders(city, lots, parent_node, interiors.places)

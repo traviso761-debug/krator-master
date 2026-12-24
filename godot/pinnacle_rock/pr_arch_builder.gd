@@ -1416,7 +1416,7 @@ func _build_mesa_dwellings_civic_and_floor_terraces(
 		town_br_city = br_city.build_plan({"lots": kit_lots})
 		town_br_city.name = "PinnacleKitCity"
 		grp.add_child(town_br_city)
-		MRArch._build_kit_lot_colliders(br_city, kit_lots, town_br_city)
+		MRArch._build_kit_lot_colliders(br_city, kit_lots, town_br_city, interiors.get("places"))
 		KratorMultikitCity.update_lighting(town_br_city, Vector3.ZERO, 0.4, KratorKitLighting.MODE_TRADITIONAL, 0.0)
 		# D. THE HOUSEHOLDS' LAMP PANES (the sim lights them while a household is up after dark,
 		# apply_room_occupancy_lights): two on each kit house's front, each laid on the house's own drawn wall (a ray from

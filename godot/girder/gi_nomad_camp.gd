@@ -851,8 +851,8 @@ func _update_band_positions_and_poses(dt: float) -> void:
 					var b_info: Dictionary = slot_d["band"]
 					var p_nm_e: String = str(nd.get("person_name", ""))
 					nd["name"] = ("%s · %s" % [p_nm_e, str(b_info["envoy_title"])]) if p_nm_e != "" else str(b_info["envoy_title"])
-					var duty_xz: Vector2 = cur_xz + Vector2(sin(cur_yaw) * 3.2, cos(cur_yaw) * 3.2) if moving else Vector2(p_pos.x + sin(p_yaw) * 3.4, p_pos.z + cos(p_yaw) * 3.4)
-					var duty_p := Vector3(duty_xz.x, float(layout.call("terrain_h", duty_xz.x, duty_xz.y)), duty_xz.y)
+					var duty_xz: Vector2 = cur_xz + Vector2(sin(cur_yaw) * 3.2, cos(cur_yaw) * 3.2) if moving else Vector2(p_pos.x + sin(p_yaw) * 6.6, p_pos.z + cos(p_yaw) * 6.6)   # (in front of the tent, the largest is 12 m deep)
+					var duty_p := Vector3(duty_xz.x, sim_layer.get("ground_at").call(duty_xz.x, duty_xz.y), duty_xz.y)
 					nd["duty_pos"] = duty_p
 					nd["duty_yaw"] = cur_yaw
 					if not asleep_hr:
