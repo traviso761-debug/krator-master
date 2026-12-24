@@ -144,7 +144,7 @@ Everyone and everything that goes through it does so with room on every side (te
 | | wide, high (m) | room a side, and over it (m) |
 |---|---|---|
 | a man; the tiger; the pit lizard; the shell beetle | 0.60, 2.00; 0.95, 1.84; 0.95, 1.39; 1.52, 1.48 | 0.77 or more, 1.40 or more |
-| the boulder on its sledge, the widest and the highest of the fourteen pieces | 3.00, 3.31 | 0.03, 0.09 |
+| the boulder on its sledge, the widest and the highest of the fourteen pieces | 3.00, 3.29 | 0.03, 0.11 |
 | the others | from 1.04 (the brazier) to 2.90 (the rockfall); up to 3.11 (the skull totem) | 0.08 or more, 0.29 or more |
 
 A piece with its sledge is up to 5.7 m long. It is hauled straight on through the gate to 7.2 m from the pit's middle
@@ -152,6 +152,9 @@ A piece with its sledge is up to 5.7 m long. It is hauled straight on through th
 The pieces of a set follow one another at each gate as close as their lengths let them, 4 m apart (`piece_starts`, `FOLLOW_M`).
 In, the one for the farthest spot goes first, and out the nearest, so none is hauled through another. The longest haul is over in
 66 s of the 70 that half a change gives it.
+
+The pieces' models carry collision boxes (`-convcolonly` nodes). They are for the editor's importer; read at run time they are drawn, and
+until 2026-12-24 each of the fourteen kinds stood inside its own. `_glb_scene` drops them (tested).
 
 **The bars** are in two leaves, one behind the other, that run in guides on the piers. Down, they close the gate from the floor
 to the lintel. The lower one goes up on two cables, which run over sheaves to the windlass, whose wheel turns with them; 1.5 m

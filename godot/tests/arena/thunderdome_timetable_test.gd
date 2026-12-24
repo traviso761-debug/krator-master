@@ -439,6 +439,11 @@ func _process(_dt: float) -> bool:
 		ok("scene: the arena building is drawn", int(st.get("arena_tris", 0)) > 10000, str(st.get("arena_tris", 0)))
 		ok("scene: the cage's chain-link is cut into see-through mesh (not solid sheet)", int(st.get("chain_surfaces", 0)) >= 1, str(st.get("chain_surfaces", 0)))
 		ok("scene: stage pieces were drawn and moved", int(st.get("pieces_drawn", 0)) > 0)
+		# (the props' models carry their collision boxes as meshes, which whoever reads them at run time has to drop)
+		for k: String in Plan.PIECES:
+			arena.call("_piece_node", {"id": "one of each " + k, "kind": k})
+		var boxes := arena.find_children("*colonly*", "MeshInstance3D", true, false).map(func(m: Node) -> String: return String(m.name))
+		ok("scene: every set piece is drawn as it is, not in its collision boxes", boxes.is_empty(), "%d kinds, %d boxes drawn %s" % [Plan.PIECES.size(), boxes.size(), boxes.slice(0, 3)])
 		ok("scene: a bout ran on the fight engine", int(st.get("bouts_engine", 0)) > 0, str(st.get("bouts", [])))
 		ok("scene: its fighters stayed in the pit", far > 0.0 and far <= Plan.PIT_R, "%.1f m from the middle at the most; the wall is at %.1f m" % [far, Plan.PIT_R])
 		ok("scene: the scene ran its session to the interval", ph == "interval", ph)

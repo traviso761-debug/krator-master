@@ -1164,7 +1164,7 @@ func pieces_in_circle() -> int:
 # ---------------------------------------------------------------------------- the gates' bars
 
 ## The E and W gates stand at |x| 13.6 in their corridors (the scene draws them: arena_gate.gd). Between the piers and under the lintel
-## there is room for the widest set piece on its sledge, 3 m, and the tallest, 3.31 m; the crowd goes by on the north side.
+## there is room for the widest set piece on its sledge, 3 m, and the tallest, 3.29 m; the crowd goes by on the north side.
 ##   The bars, down, reach the floor. Up, their points are at the lintel's underside and the rest of them stands over it: there is
 ## nothing but air above the corridor, and no seat's line to the floor comes as low as BARS_TOP there.
 ##   They rise for whoever is on the road through the gate, in or out: they are up before the first of a party is between the
