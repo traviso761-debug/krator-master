@@ -1077,12 +1077,15 @@ static func _chamber(c: Dictionary) -> void:
 		_b(c, "cal", cx - float(q[0]), q[2], q[1], cx + float(q[0]), q[3], za, 0.02, "bs")
 		_b(c, "gilt", cx - float(q[0]) - 0.006, float(q[2]) + 0.045, float(q[1]) - 0.006, cx + float(q[0]) + 0.006, float(q[2]) + 0.058, za, 0.0, "bts")
 		_s(c, cx - float(q[0]), float(q[2]) - 0.1, q[1], cx + float(q[0]), q[3], za)
-	# in the niche, a stand for a robe
+	# in the niche, what a small robe hangs on
 	k.push(_at(c, x1 - 0.30, 0.34, dz, 1.0))
 	k.prism("blk", Kit.cruci(0.42, 0.24, 2, 0.05), 0.0, 0.10)
 	k.prism("gilt", Kit.cruci(0.31, 0.17, 2, 0.04), 0.10, 0.12)
-	k.tube("brass", PackedVector3Array([Vector3(0, 0.12, 0), Vector3(0, 1.58, 0)]), 0.012, 8)
-	Parts.yoke(k, "brass", 1.572, 0.12, Vector2(0.042, 0.052))
+	if held:
+		Parts.form(k, "musl", "brass", "blkc", 1.46, 0.132, 0.12)
+	else:      # (under the robe nobody sees it, and the form came out through the front)
+		k.tube("brass", PackedVector3Array([Vector3(0, 0.12, 0), Vector3(0, 1.58, 0)]), 0.012, 8)
+		Parts.yoke(k, "brass", 1.572, 0.12, Vector2(0.042, 0.052))
 	k.pop()
 
 
@@ -1222,7 +1225,8 @@ static func _made(c: Dictionary) -> void:
 	_piece(c, "eternian_court_visor_case", Vector3(x1 + 0.38, 0, -23.08), PI * 0.5, Vector3(0.9, 1.8, 0.45))
 	_piece(c, "eternian_court_gallery_bench", Vector3(cx, 0.022, -21.55), PI, Vector3(1.8, 0.5, 0.5))
 	# in the niche: a robe on its stand, cut for somebody nine years old
-	k.put(Parts.cape(k, "musl", 0), _at(c, x1 - 0.30, 0.34 + 0.42, dz, 1.0) * Transform3D(Basis(Vector3.UP, PI * 0.5).scaled(Vector3(0.62, 0.62, 0.62)), Vector3.ZERO))
+	# (deeper than it is wide: one on a peg lies against its wall, one on a stand stands out)
+	k.put(Parts.cape(k, "musl", 0, false), _at(c, x1 - 0.30, 0.34 + 0.42, dz, 1.0) * Transform3D(Basis(Vector3.UP, PI * 0.5).scaled(Vector3(0.62, 0.62, 0.82)), Vector3.ZERO))
 
 
 ## a slab in whatever frame is pushed (`_b` is the mirror's)

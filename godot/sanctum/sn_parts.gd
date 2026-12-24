@@ -1062,18 +1062,17 @@ static func desk(k: Kit, v := 0) -> String:
 
 
 # ------------------------------------------------------------------ cloth
-## a hanging cloth w by h from its top edge at the origin, facing +z: folds, a little fuller at the foot
-## a robe on a hook: the hook at y 2.05, the hem a hand off the floor
-static func cape(k: Kit, key := "blkc", v := 0) -> String:
-	var nm := "cape_%s_%d" % [key, v]
+## a robe on a hook: the hook at y 2.05, the hem a hand off the floor (no `hook`: it stands on a yoke)
+static func cape(k: Kit, key := "blkc", v := 0, hook := true) -> String:
+	var nm := "cape_%s_%d%s" % [key, v, "" if hook else "_n"]
 	if k.has_part(nm):
 		return nm
-	cape_on(k.part(nm, 60.0), key, v)
+	cape_on(k.part(nm, 60.0), key, v, hook)
 	return nm
 
 
 ## the same, drawn into a kit at hand (a shop's window)
-static func cape_on(p: Kit, key: String, v := 0) -> void:
+static func cape_on(p: Kit, key: String, v := 0, hook := true) -> void:
 	var L := 1.33 + 0.08 * v
 	var top := 1.90
 	var rows: Array = []
@@ -1087,7 +1086,8 @@ static func cape_on(p: Kit, key: String, v := 0) -> void:
 	p.sheet(key, rows, true, -1.0)
 	for s: float in [-1.0, 1.0]:      # the sleeves, hanging
 		p.tube(key, Kit.bend(PackedVector3Array([Vector3(0, top - 0.115, s * 0.190), Vector3(0.0, top - 0.20, s * 0.262), Vector3(0.012 * s, top - 0.78 - 0.03 * v, s * 0.288)]), 0.07, 3), [0.045, 0.054, 0.060, 0.064, 0.074, 0.086], 10, true)
-	p.tube("brass", PackedVector3Array([Vector3(0, 1.925, 0), Vector3(0, 2.045, 0), Vector3(0.022, 2.075, 0), Vector3(0.030, 2.055, 0)]), 0.0055, 5)
+	if hook:
+		p.tube("brass", PackedVector3Array([Vector3(0, 1.925, 0), Vector3(0, 2.045, 0), Vector3(0.022, 2.075, 0), Vector3(0.030, 2.055, 0)]), 0.0055, 5)
 
 
 ## what a robe hangs on when nobody is in it: a yoke that falls away to either side as a pair of shoulders does, thick at the neck, and a turned block
@@ -1109,6 +1109,47 @@ static func yoke(k: Kit, key: String, y: float, w: float, neck: Vector2, r := 0.
 	k.lathe_at(key, Vector2.ZERO, turned, 20)
 
 
+## a dressmaker's form: what a small robe hangs on, and what is left in a lit niche when somebody has taken the robe. (There a yoke on a pole was a cross
+## first and then, its shoulders falling, a sword in a stone.) Linen over a carved body with no arms and no head: a turned cap in the neck, a plate
+## in either armhole, a tape round the waist and a seam down the front. x is its width, +z its front; `y` its shoulders, `w` half their width, `foot` where its pole stands
+static func form(k: Kit, cloth: String, metal: String, tape: String, y: float, w: float, foot: float) -> void:
+	var u := w / 0.136
+	var ring := func(q: Array, out: float) -> PackedVector3Array:
+		var o := PackedVector3Array()
+		for i in 41:
+			var a := TAU * (i % 40) / 40.0
+			o.append(Vector3(sin(a) * (float(q[1]) * u + out), y + float(q[0]) * u, cos(a) * (float(q[2]) * u + out) + float(q[3]) * u))
+		return o
+	var body := [[0.118, 0.041, 0.038, -0.004], [0.092, 0.043, 0.040, -0.003], [0.072, 0.060, 0.045, -0.002], [0.050, 0.096, 0.052, 0.0], [0.026, 0.124, 0.058, 0.002],
+		[0.0, 0.136, 0.064, 0.004], [-0.060, 0.131, 0.072, 0.006], [-0.140, 0.116, 0.077, 0.006], [-0.220, 0.104, 0.073, 0.004], [-0.300, 0.097, 0.068, 0.002],
+		[-0.380, 0.104, 0.073, 0.0], [-0.455, 0.113, 0.079, -0.002], [-0.475, 0.109, 0.075, -0.002]]
+	var rows: Array = []
+	var seam := PackedVector3Array()
+	for q: Array in body:
+		rows.append(ring.call(q, 0.0))
+		seam.append(rows[-1][0])
+	k.sheet(cloth, rows, true, -1.0)
+	k.tube(tape, seam, 0.0016, 5)
+	k.sheet(tape, [ring.call([-0.293, 0.0972, 0.0682, 0.002], 0.0014), ring.call([-0.307, 0.0972, 0.0682, 0.002], 0.0014)], true, -1.0)
+	var board := PackedVector2Array()
+	for i in 28:
+		board.append(Vector2(sin(TAU * i / 28.0) * 0.112 * u, (cos(TAU * i / 28.0) * 0.078 - 0.002) * u))
+	k.prism(metal, board, y - 0.488 * u, y - 0.473 * u)
+	k.tube(metal, PackedVector3Array([Vector3(0, foot, 0), Vector3(0, y - 0.48 * u, 0)]), 0.012, 10)
+	var turn := func(at: float, pr: Array) -> void:
+		var line := PackedVector2Array()
+		for q: Vector2 in pr:
+			line.append(Vector2(q.x * u, at + q.y * u))
+		k.lathe_at(metal, Vector2.ZERO, line, 20)
+	turn.call(y - 0.532 * u, [Vector2(0.012, 0.0), Vector2(0.021, 0.007), Vector2(0.023, 0.020), Vector2(0.034, 0.044)])
+	turn.call(y + 0.114 * u, [Vector2(0.041, 0.0), Vector2(0.046, 0.004), Vector2(0.045, 0.012), Vector2(0.030, 0.021), Vector2(0.013, 0.028), Vector2(0.010, 0.038), Vector2(0.014, 0.048), Vector2(0.0, 0.056)])
+	for s: float in [-1.0, 1.0]:
+		k.push(Transform3D(Basis(Vector3(0, -1.45 * s, 0), Vector3(s, 0, 0), Vector3(0, 0, 1)), Vector3(0.119 * u * s, y - 0.050 * u, 0.005 * u)))
+		k.lathe(metal, PackedVector2Array([Vector2(0.030, 0.0) * u, Vector2(0.030, 0.014) * u, Vector2(0.026, 0.018) * u, Vector2(0.0, 0.019) * u]), 20)
+		k.pop()
+
+
+## a hanging cloth w by h from its top edge at the origin, facing +z: folds, a little fuller at the foot
 static func curtain(p: Kit, key: String, w: float, h: float, folds := 5, amp := 0.07, seed := 1.0, from_hem := false) -> void:
 	var rows: Array = []
 	var nx := folds * 8

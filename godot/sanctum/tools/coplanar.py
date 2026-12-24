@@ -194,7 +194,7 @@ def main():
             if not a[1:] or x in a[1:] or y in a[1:]:
                 zone(d, x, float(o.get("gap", 0.0015)), float(o.get("min", 0.02)), y)
         return
-    zs = a[1:] or sorted(f[:-5] for f in os.listdir(d) if f.endswith(".json"))
+    zs = a[1:] or sorted(f[:-4] for f in os.listdir(d) if f.endswith(".bin"))
     for z in zs:
         zone(d, z, float(o.get("gap", 0.0015)), float(o.get("min", 0.02)))
 

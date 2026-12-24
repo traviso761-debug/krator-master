@@ -9,7 +9,8 @@ extends SceneTree
 ##            {"name": "b", "eye": 1.1, "set": [["Hoop", "light_energy", "*0.4"], ["@0,142,0", "light_color", "Color(1, 0.98, 0.95, 1)"],
 ##                                              ["gi", "interior", true], ["SunfallAir", "sp:k", 0.02]]}]}
 ##
-## A line of "set" is [who, what, value]. Who: a part of a node's name; "@x,y,z" the lamps within a metre of that place, in the zone's own axes; "gi" the
+## A line of "set" is [who, what, value]. Who: a part of a node's name; "@x,y,z" the lamps within a metre of that place, in the zone's own axes; "mat:l." every
+## material of the table whose name begins so (a parameter of its shader: ["mat:l.", "sp:back", 0.9]); "gi" the
 ## bounced light; "env" the picture's own settings (what the room's air sets is set again in every frame). What: a property, or "sp:<name>" a parameter of its shader. "*0.4" is four tenths of what it was at first; every mood starts from the
 ## first state. "eye" is the zone's own (how far the eye opens). "rest" is the frames before each picture: at 40 the first state comes back to a quarter of a
 ## step in 255, at 12 a picture still wears the eye and the fog of the one before it. Writes <out>/<mood>_<view>.png.
@@ -69,6 +70,9 @@ func _who(w: String) -> Array:
 		return [(zone.get("gi") as VoxelGI).data]
 	if w == "env":
 		return [(host.get("sky") as Object).get("env")]
+	if w.begins_with("mat:"):
+		var made: Dictionary = (host.get("mats") as Object).get("_m")
+		return made.keys().filter(func(k: String) -> bool: return k.begins_with(w.substr(4)) and made[k] is ShaderMaterial).map(func(k: String) -> Material: return made[k])
 	var out := []
 	for q: Node in zone.find_children("*", "Node3D", true, false):
 		if w.begins_with("@"):
@@ -81,7 +85,7 @@ func _who(w: String) -> Array:
 
 
 func _paint(q: Object) -> ShaderMaterial:
-	return (q as MeshInstance3D).material_override as ShaderMaterial if q is MeshInstance3D else null
+	return q as ShaderMaterial if q is ShaderMaterial else ((q as MeshInstance3D).material_override as ShaderMaterial if q is MeshInstance3D else null)
 
 
 func _put(q: Object, what: String, v: Variant) -> void:

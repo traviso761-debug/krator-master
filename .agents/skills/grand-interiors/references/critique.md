@@ -87,7 +87,7 @@ Another fresh agent, the same brief, the same views, and **not a word of the fir
 When nothing is left to cure, put the whole set in sheets of four and go through it once with a single question, which is not "is it good" but **"what would somebody who has never heard of this place take this for?"**
 Two critics and the maker had passed the Sanctum's pictures; this look found seven things in an hour, all small and none of them wanted:
 
-- two bare robe stands in lit niches (crosses), and then the stand's own shadow (a wheel round a pole);
+- two bare robe stands in lit niches (crosses), and then the stand's own shadow (a wheel round a pole), and then the smaller stand, cured, as a sword in a stone: **a cure is a new picture, so ask it the question again**;
 - the slabs behind every head in a lit niche, two by two, their joints crossing behind the ear;
 - a white face hung where the four panels of a double door meet (a crucifix, on the last door of the building);
 - the marks of a noon line, laid across it;
