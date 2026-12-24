@@ -3,10 +3,12 @@ extends SceneTree
 ## taken through its own code to its own figures, the hips measured over the highest thing drawn under them. Headless:
 ##   python tools/harness.py lock --desc "ground sitters" --lane auto --stall 60 -- <godot> --headless --path godot -s res://tests/ground_sitters_test.gd
 ## A band's household in the tent's shade (krator/bands/band_people.gd); a captive in the cage and in the cell, out cold and
-## come to (krator/party/kcaptives.gd); every meal in Skyroost, the packed lunches in the fields and on the bunds among them
-## (skyroost/sk_town.gd); Skywatch's porters at rest; the activities that name no furniture (activities.json).
-## Every measured place has its negative: the same figure in the same place with `sit_floor`, the clip these places used to
-## play, whose label says cross-legged and whose hips are at a stool's height (0.61 m on the man, 0.51 m on the woman).
+## come to (krator/party/kcaptives.gd); every meal in Skyroost, the packed lunches in the fields and on the bunds among them,
+## its elders in council and those who sit in the evening's company (skyroost/sk_town.gd); Skywatch's porters at rest; the
+## activities that name no furniture (activities.json).
+## Every measured place has its negative: the same figure in the same place with the clip it used to play, `sit_floor`, whose
+## label says cross-legged, or `ual_sit_talk`: both have the hips at a stool's height (0.61 m on the man, 0.51 m on the woman).
+## One part alone, so that two can run side by side: -- --only=skyroost (or band,captives; the clips named are always checked).
 ## SKIP for the figures where the character pieces are not in this checkout (git-ignored); the clips named are checked anyway.
 const Bands := preload("res://krator/catch_bowl_bands.gd")
 const KCaptives := preload("res://krator/party/kcaptives.gd")
@@ -19,6 +21,7 @@ const SwSim := preload("res://skywatch/sw_sim_layer.gd")
 
 const DIR := "res://data/characters"
 const STOOL := "sit_floor"
+const STOOL_TALK := "ual_sit_talk"
 const ON_IT := Vector2(0.05, 0.26)      # the hips' joint over what is under them, sat down on it (it is some 0.1 m inside the body)
 const OFF_IT := 0.42                    # and at a stool's height: the air under a sitter
 const SETTLE := 14                      # tenths of a second, for the crossfade from the clip before to run out
@@ -51,15 +54,22 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	var only := PackedStringArray(["band", "captives", "skyroost"])
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("--only="):
+			only = a.get_slice("=", 1).split(",")
 	for i in 3:
 		await process_frame                  # (a pose is not applied before the tree has run a frame)
 	_tables()
 	if not KratorSimCrowd.has_character_pieces():
 		print("SKIP  the hips: no character pieces in this checkout")
 	else:
-		_band()
-		await _captives()
-		_skyroost()
+		if only.has("band"):
+			_band()
+		if only.has("captives"):
+			await _captives()
+		if only.has("skyroost"):
+			_skyroost()
 	print("ground_sitters_test: %d passed, %d failed" % [passes, fails])
 	quit(1 if fails > 0 else 0)
 
@@ -106,8 +116,8 @@ static func _sat(h: float) -> bool:
 
 
 ## the figure's hips over the drawn meshes with the stool-height clip in the place of its own: the negative of its check
-func _neg(fig: KCharFigure, drawn: Array) -> float:
-	fig.play(STOOL)
+func _neg(fig: KCharFigure, drawn: Array, clip := STOOL) -> float:
+	fig.play(clip)
 	for k in SETTLE:
 		fig._process(0.1)
 	return _ray(drawn, _hips(fig), Vector3.DOWN)
@@ -122,7 +132,11 @@ func _tables() -> void:
 		if str((KCaptives.KINDS[kind] as Dictionary)["hold"]) == "sit":
 			held.append(kind)
 	ok("captives sit on the floor of %s in %s" % [" and ".join(held), KCaptives.SIT_CLIP], KCaptives.SIT_CLIP != STOOL and held.has("cage") and held.has("cell"))
-	ok("Skyroost eats sitting in %s" % SkTown.GROUND_SIT, SkTown.GROUND_SIT != STOOL)
+	var sk: Array = [SkTown.GROUND_SIT, SkTown.GROUND_TALK]
+	for r: Dictionary in SkTown.ROLES:
+		sk.append_array(r["clips"])
+	ok("Skyroost, with no seat drawn in it, eats sitting in %s and keeps company in %s, and no trade there works on a stool" % [SkTown.GROUND_SIT, SkTown.GROUND_TALK],
+		not sk.has(STOOL) and not sk.has(STOOL_TALK))
 	var rest: Array = []
 	for i in 5:
 		rest.append(SwSim._clip_for_citizen_activity({"role": "Dock Porter", "act": "WORK", "porter_state": "rest", "idx": i, "seed": i}))
@@ -295,7 +309,7 @@ func _legs_off(fig: KCharFigure) -> float:
 
 
 # ------------------------------------------------------------------------------------------------------------------
-# Skyroost's meals
+# Skyroost's meals, its elders in council, its evenings
 
 func _skyroost() -> void:
 	var L := SkLayout.new()
@@ -316,37 +330,21 @@ func _skyroost() -> void:
 	crowd.set_process(false)
 	var npcs: Array = crowd.get("npcs")
 	for meal: Array in [["the morning meal", 6.4], ["the midday meal", 12.3], ["the evening meal", 18.4]]:
-		var hour: float = meal[1]
-		town.warp(hour)
-		var done := {}
-		var lo := INF
-		var hi := -INF
-		var bad: Array = []
-		var places := {}
-		for i in town.people.size():
-			if done.has(i) or String(town.people[i]["act"]) != "eat":
-				continue
-			var eye: Vector3 = (town.people[i]["pos"] as Vector3) + Vector3(0.0, 1.2, 0.0)
-			for k in SETTLE:
-				town.step(0.1, hour, eye)
-			for j in town.people.size():
-				var p: Dictionary = town.people[j]
-				if done.has(j) or String(p["act"]) != "eat" or (p["pos"] as Vector3).distance_to(eye) > 12.0:
-					continue
-				done[j] = true
-				var h := _ray(drawn, _hips(npcs[j]["fig"]), Vector3.DOWN)
-				lo = minf(lo, h)
-				hi = maxf(hi, h)
-				var at_work := (p["pos"] as Vector3).distance_to((p["work"][1] as Dictionary)["at"]) < 0.1
-				var k2 := "%s, %s" % [p["role"], "at work" if at_work else ("on the threshing floor" if bool(p["farm"]) else "round the hearth")]
-				places[k2] = int(places.get(k2, 0)) + 1
-				if not _sat(h):
-					bad.append("%s %.2f" % [k2, h])
-		var told := PackedStringArray()
-		for k3: String in places:
-			told.append("%d %s" % [places[k3], k3])
-		ok("%s in Skyroost: all %d who sit to it are on the ground, the bund or the deck, hips %.2f to %.2f m over it" % [meal[0], done.size(), lo, hi],
-			done.size() >= 30 and bad.is_empty(), ("OFF IT: " + "; ".join(bad)) if not bad.is_empty() else "; ".join(told))
+		var m := _sitters(town, drawn, meal[1], func(p: Dictionary) -> bool: return String(p["act"]) == "eat")
+		ok("%s in Skyroost: all %d who sit to it are on the ground, the bund or the deck, hips %.2f to %.2f m over it" % [meal[0], m["n"], m["lo"], m["hi"]],
+			int(m["n"]) >= 30 and (m["bad"] as Array).is_empty(), m["told"])
+	# the four elders' first and last stretch of the day, and the evening: every other one sits, the rest stand and talk
+	var c := _sitters(town, drawn, 8.5, func(p: Dictionary) -> bool: return String(p["role"]) == "elder" and String(p["act"]) == "work")
+	ok("in council by day: all %d elders sit on their deck, hips %.2f to %.2f m over it" % [c["n"], c["lo"], c["hi"]],
+		int(c["n"]) == 4 and (c["bad"] as Array).is_empty(), c["told"])
+	var elder: int = c["last"]
+	if elder >= 0:
+		var he := _neg(npcs[elder]["fig"], drawn, STOOL_TALK)
+		ok("negative: with %s an elder in council sits %.2f m over the deck" % [STOOL_TALK, he], he > OFF_IT)
+	var v := _sitters(town, drawn, 19.1, func(p: Dictionary) -> bool: return String(p["act"]) == "company" and String(p["clip"]) != "ual_talk")
+	var up := town.people.filter(func(p: Dictionary) -> bool: return String(p["act"]) == "company" and String(p["clip"]) == "ual_talk").size()
+	ok("the evening's company: all %d who sit are on the ground or the deck, hips %.2f to %.2f m over it, with %d stood talking" % [v["n"], v["lo"], v["hi"], up],
+		int(v["n"]) >= 15 and up >= 15 and (v["bad"] as Array).is_empty(), v["told"])
 	# the packed lunch in the field, with the clip it used to have
 	town.warp(12.3)
 	for i in town.people.size():
@@ -368,3 +366,42 @@ func _skyroost() -> void:
 			break
 	town.queue_free()
 	world.queue_free()
+
+
+## those of the town whom `who` picks at this hour, each stepped from close by and measured over what is drawn under them:
+## how many, the lowest and the highest hips, who is off it, who sat where (told), and the last one's index
+func _sitters(town: SkTown, drawn: Array, hour: float, who: Callable) -> Dictionary:
+	var npcs: Array = town.crowd.get("npcs")
+	var out := {"n": 0, "lo": INF, "hi": -INF, "bad": [], "told": "", "last": -1}
+	var done := {}
+	var places := {}
+	town.warp(hour)
+	for i in town.people.size():
+		if done.has(i) or not bool(who.call(town.people[i])):
+			continue
+		var eye: Vector3 = (town.people[i]["pos"] as Vector3) + Vector3(0.0, 1.2, 0.0)
+		for k in SETTLE:
+			town.step(0.1, hour, eye)
+		for j in town.people.size():
+			var p: Dictionary = town.people[j]
+			if done.has(j) or not bool(who.call(p)) or (p["pos"] as Vector3).distance_to(eye) > 12.0:
+				continue
+			done[j] = true
+			out["last"] = j
+			var h := _ray(drawn, _hips(npcs[j]["fig"]), Vector3.DOWN)
+			out["lo"] = minf(out["lo"], h)
+			out["hi"] = maxf(out["hi"], h)
+			var at_work := false
+			for w: Dictionary in p["work"]:
+				at_work = at_work or (p["pos"] as Vector3).distance_to(w["at"]) < 0.1
+			var on := "round the hearth" if absf((p["pos"] as Vector3).y - town.hearth.y) < 1.0 else "on the council deck"
+			var k2 := "%s, %s" % [p["role"], "at work" if at_work else ("on the threshing floor" if bool(p["farm"]) else on)]
+			places[k2] = int(places.get(k2, 0)) + 1
+			if not _sat(h):
+				(out["bad"] as Array).append("%s %.2f" % [k2, h])
+	out["n"] = done.size()
+	var told := PackedStringArray()
+	for k3: String in places:
+		told.append("%d %s" % [places[k3], k3])
+	out["told"] = ("OFF IT: " + "; ".join(out["bad"])) if not (out["bad"] as Array).is_empty() else "; ".join(told)
+	return out

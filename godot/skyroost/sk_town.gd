@@ -31,6 +31,9 @@ const PAIR_NEAR_M := 60.0
 ## How they sit to eat: on the ground, the bund, the floor or the deck itself, for the town has no seat drawn anywhere
 ## (sit_floor, for all its name, is a stool's height: hips 0.61 m up; tests/ground_sitters_test.gd).
 const GROUND_SIT := "sit_crosslegged"
+## How they sit in company, the elders in council and half of the evening's: on the deck or the floor itself again, leaning
+## in, nodding and counting points off on the fingers (ual_sit_talk is sat on a stool, the hips as high).
+const GROUND_TALK := "monk_debate_listen_seated"
 
 ## Roles: count, trade key, clips and props at the two work spots, where they work, the crowd tier.
 const ROLES := [
@@ -40,7 +43,7 @@ const ROLES := [
 	{"role": "farmer", "n": 10, "where": "farm", "clips": ["ual_plant", "ual_water"], "props": [{"R": "hoe"}, {"R": "bucket"}], "tier": "peasant"},
 	{"role": "weaver", "n": 5, "where": "platforms", "clips": ["craft_bench", "ual_repair"], "props": [{}, {}], "tier": "trade"},
 	{"role": "child", "n": 6, "where": "play", "clips": ["laugh_stand", "pick_up"], "props": [{}, {}], "tier": "peasant"},
-	{"role": "elder", "n": 4, "where": "council", "clips": ["ual_sit_talk", "ual_talk"], "props": [{}, {}], "tier": "noble"},
+	{"role": "elder", "n": 4, "where": "council", "clips": [GROUND_TALK, "ual_talk"], "props": [{}, {}], "tier": "noble"},
 ]
 
 var layout: SkLayout
@@ -626,7 +629,7 @@ func _meal_seat(p: Dictionary) -> Dictionary:
 ## talking.
 func _company_seat(p: Dictionary) -> Dictionary:
 	var k: int = p["i"]
-	var clip := "ual_sit_talk" if k % 2 == 0 else "ual_talk"
+	var clip := GROUND_TALK if k % 2 == 0 else "ual_talk"
 	if bool(p["farm"]):
 		var fs: Dictionary = p["floor_seat"]
 		return {"at": fs["at"], "node": fs["node"], "face": fs["face"], "clip": clip}
