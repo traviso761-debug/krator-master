@@ -660,6 +660,9 @@ func _glb_scene(path: String) -> Node3D:
 		var st := GLTFState.new()
 		if doc.append_from_file(path, st) == OK:
 			root = doc.generate_scene(st) as Node3D
+			# (its collision boxes are meshes too, and would be drawn round it)
+			for box: Node in root.find_children("*-convcolonly", "", true, false):
+				box.free()
 	_glb_cache[path] = root
 	return root
 
