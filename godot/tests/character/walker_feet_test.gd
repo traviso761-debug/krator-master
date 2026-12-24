@@ -216,10 +216,11 @@ func _giant() -> KCharFigure:
 
 # the walking clips held to that by hand: [clip, the most its heel may be up in the middle half of a step (a solemn walk's long slow
 # step, a crouch's bent knee and a load that is dragged or shoved take it up sooner), whether it goes from heel to toe (the lame, the
-# laden and a walk backwards set the foot down flat, or toes first)]. ual_crouch_walk goes on the balls of its feet by design, and is not here
+# laden and a walk backwards set the foot down flat, or toes first)]. ual_crouch_walk goes on the balls of its feet: BALLS
 const CLIPS := [["walk", HEEL_UP, true], ["walk_sack", HEEL_UP, true], ["walk_carry", HEEL_UP, true], ["walk_formal", 3.5, true], ["crouch_walk", 5.5, true],
-	["spear_walk", 7.0, true], ["walk_shoot_high", HEEL_UP, true], ["walk_limp", HEEL_UP, false], ["walk_injured", 5.0, false], ["walk_bucket", 8.0, false],
+	["spear_walk", 7.0, true], ["walk_shoot_high", HEEL_UP, true], ["walk_shoot", HEEL_UP, true], ["walk_limp", HEEL_UP, false], ["walk_injured", 5.0, false], ["walk_bucket", 8.0, false],
 	["bow_walk", HEEL_UP, false], ["push", 4.5, false], ["ual_carry", HEEL_UP, false], ["ual_push", 5.5, false], ["walk_back", HEEL_UP, false]]
+const BALLS := ["ual_crouch_walk", 4.0]    # and that one's heel, cm, the most it may be up on average through a step
 
 
 # `fig` in `clip` through some steps of it, the ground going by as the feet that are on it do (back under a walk, forward under a step back)
@@ -271,6 +272,8 @@ func _clips(who: String, body: String) -> void:
 		var what := who if f == fig else who + " of a town's crowd"
 		for c: Array in CLIPS:
 			_treads("%s in %s" % [what, c[0]], _tread_of(f, c[0], step), c[1], c[2])
+		var crept := _tread_of(f, BALLS[0], step)
+		ok("%s in %s has the heel no higher than one who goes on the balls of the feet" % [what, BALLS[0]], _creeps(crept), _trod(crept))
 		var out := []
 		for clip: String in ["idle_3", "idle_4", "idle_5", "idle_6", "idle_11", "idle_13"]:
 			f.play(clip)
@@ -321,7 +324,7 @@ func _came(who: String, town: KCharFigure) -> void:
 	var clips := CLIPS.map(func(c: Array) -> String: return c[0])
 	for how: String in PLACES:
 		clips += PLACES[how][0]
-	town.player.add_animation_library("came", _as_they_came(town, clips + LEFT_UP + SEVERAL_WAYS + KNEES.keys() + _strikes(town)))
+	town.player.add_animation_library("came", _as_they_came(town, clips + [BALLS[0]] + LEFT_UP + SEVERAL_WAYS + TOWNSFOLK + FIGHTERS + KNEES.keys() + _strikes(town)))
 	var fair := []
 	for c: Array in CLIPS:
 		var t := _tread_of(town, "came/" + c[0], step)
@@ -329,6 +332,9 @@ func _came(who: String, town: KCharFigure) -> void:
 			fair.append("%s: %s" % [c[0], _trod(t)])
 		elif c[0] == "walk":
 			ok("%s in the walk as it came is found on tiptoe" % who, t["heel"] > 4.0, _trod(t))
+	var crept := _tread_of(town, "came/" + BALLS[0], step)
+	if _creeps(crept):
+		fair.append("%s: %s" % [BALLS[0], _trod(crept)])
 	var moved := []
 	for how: String in PLACES:
 		for clip: String in PLACES[how][0]:
@@ -342,7 +348,7 @@ func _came(who: String, town: KCharFigure) -> void:
 					most = maxf(most, absf(now[i] - r["hips"][i]))
 				if most > 0.3 or now.size() < 10:
 					moved.append("%s %.1f cm" % [clip, most])
-	for clip: String in SEVERAL_WAYS:
+	for clip: String in SEVERAL_WAYS + TOWNSFOLK + FIGHTERS:
 		var r := _on_floor(town, "came/" + clip, step)
 		if not _on_edge(r):
 			fair.append("%s: on edge at %d of %d steps" % [clip, r["edged"], r["trod"]])
@@ -442,6 +448,10 @@ func _every(who: String, town: KCharFigure) -> void:
 		"%d clips; at %.2f of 100 steps, of %d%s" % [others, 100.0 * edged / maxi(1, trod), trod, "" if edgy.is_empty() else "; " + ", ".join(PackedStringArray(edgy))])
 
 
+func _creeps(t: Dictionary) -> bool:
+	return t["heel"] <= BALLS[1] and t["under"] <= UNDER
+
+
 # whether a foot is on its edge, or stands with its toes up, for longer than it takes to set it down or pivot on it
 func _on_edge(r: Dictionary) -> bool:
 	return r["edged"] > 3 and r["edged"] * 10 > r["trod"]
@@ -493,6 +503,9 @@ const HEELED := 20.0
 const TAPS := ["ual_arms_folded"]
 const LEAPS := ["ual_jump"]
 const SEVERAL_WAYS := ["jab_r", "counterstrike", "wave_big", "idle_15", "xp_stagger"]       # some that stand several ways in one clip
+# and more who talk, cheer and fight: put right, they are held to what every clip is (_every)
+const TOWNSFOLK := ["orate", "agree", "shout", "fist_pump", "cheer_rally", "cheer_hands_up", "dance_joyful"]
+const FIGHTERS := ["jab_l", "punch_combo_1", "punch_combo_2", "punch_combo_3", "guard_block_1", "guard_block_2", "guard_block_3", "kick_roundhouse"]
 
 
 # the clips that go down on a knee, or on both, and from when to when they rest on it, in seconds; those of them that work with a hand near the
