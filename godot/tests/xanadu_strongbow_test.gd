@@ -234,6 +234,7 @@ func _wall() -> void:
 		c17.x > 0.5 and c19.x > 0.5 and maxf(c17.x, c19.x) < 12.0)
 	var step: Vector3 = cut.call("xd.river.17", -1.0)
 	ok("  negative: from the lip on, the cliff's own step reads as %.0f m" % step.x, step.x > 50.0)
+	_pool(os, lip, way)
 	# the plain sees it: a line from 3 m over the ground to a third and two thirds of the way up the curtain
 	var sees := func(top: Vector2, d: Vector2) -> Vector2i:
 		var good := 0
@@ -266,6 +267,70 @@ func _wall() -> void:
 	# (the drawn river's ravine climbs back from the line, so half way down it stands no farther off)
 	var was: Vector2 = _landless(func() -> Vector2: return worst.call(line.call()))
 	ok("  negative: without the land laid the cliff leaves the line by %.0f m (65 allowed)" % was.x, was.x > 65.0)
+
+
+## THE POOL takes the lakes' water, and the fall's dressing (KFallDress, where it is) stands on the curtain's own foot in it;
+## the rock behind the water leans out over the ground's cliff, inside the curtain
+func _pool(os: Node3D, lip: Vector2, way: Vector2) -> void:
+	var R: Dictionary = (os.get("records") as Array).filter(func(r: Dictionary) -> bool: return str(r["id"]) == "oidong.great_cataract")[0]
+	var k: KWater = os.get_script().call("fall_water", R)
+	var at := k.curtain_at(0.5, 1.0)
+	var f: Array = R["foot"]
+	var foot := Vector2(at[0], at[2])
+	var lake: Dictionary = rg.call("lake_at", foot.x, foot.y)
+	ok("the fall as the water's dressing reads it lands in the pool, %.1f m out, %.2f m off its level" % [(foot - lip).dot(way), at[1] - float(f[1])],
+		not lake.is_empty() and str(lake.get("id", "")).contains("cataract.pool") and absf(at[1] - float(f[1])) < 0.6)
+	var far := foot + way * 90.0
+	ok("  negative: 90 m farther out is no pool", (rg.call("lake_at", far.x, far.y) as Dictionary).is_empty())
+	# its water is the lakes' (no colour of its own), and the river out of it begins on it, not on its own bare bed
+	ok("  the pool is in the lakes' own colour", not lake.has("colour"))
+	var S: Dictionary = (rg.get("region_streams") as Array).filter(func(q: Dictionary) -> bool: return str(q["id"]) == "xd.river.17")[0]
+	var led := 0
+	for run: Array in rg.call("stream_runs", S):
+		var rows: Array = rg.call("_led_out", S, run)
+		if rows.size() == run.size():
+			continue
+		led += 1
+		var n := rows.size() - run.size()
+		var on := 0.0
+		var wet := true
+		for i in n:
+			wet = wet and absf(float(rows[i][2]) - float(lake["level"]) - 0.06) < 0.001 and str((rg.call("lake_at", rows[i][0], rows[i][1]) as Dictionary).get("id", "")) == str(lake["id"])
+			if i > 0:
+				on += Vector2(float(rows[i][0]) - float(rows[i - 1][0]), float(rows[i][1]) - float(rows[i - 1][1])).length()
+		var gap := Vector2(float(rows[n][0]) - float(rows[n - 1][0]), float(rows[n][1]) - float(rows[n - 1][1])).length()
+		ok("  the river out of it begins %.0f m back on its water, level with it, and goes on down its bed %.1f m past the edge" % [on, gap], wet and on >= 40.0 and gap < 14.0)
+		# past the edge its water eases down onto its bed: never standing deep over it (past the bed's brink it hung metres up), never climbing
+		var deep := 0.0
+		var climb := 0.0
+		for i in range(n, rows.size()):
+			deep = maxf(deep, float(rows[i][2]) - float(rg.call("height_at", rows[i][0], rows[i][1])))
+			climb = maxf(climb, minf(float(rows[i][2]) - float(rows[i - 1][2]), float(rows[i][2]) - float(run[i - n][2])))
+		ok("  below the pool it stands up to %.2f m over its bed, and nowhere climbs (%.2f m)" % [deep, climb], deep > 0.5 and deep < 1.45 and climb < 0.01)
+		var own: float = lake["lead_out"]
+		lake.erase("lead_out")
+		ok("  negative: a lake that does not ask leaves its river's run alone", (rg.call("_led_out", S, run) as Array).size() == run.size())
+		lake["lead_out"] = own
+	ok("  one run is begun so (%d)" % led, led == 1)
+	var dress := (os.get("placed") as Dictionary).has("fall_dress")
+	ok("  its mist is the dressing's or the station's own, one of them (%s)" % ("dressed" if dress else "the station's"), os.get_node("GreatCataract").has_node("CauldronMist") != dress)
+	var tm := TriangleMesh.new()
+	tm.create_from_faces((os.get_node("ScarpFace") as MeshInstance3D).mesh.get_faces())
+	var side := Vector2(-way.y, way.x)
+	var least := INF
+	var most := -INF
+	for u: float in [-60.0, -40.0, -25.0, -10.0, 0.0, 10.0, 25.0, 40.0, 60.0]:
+		for d: float in [40.0, 100.0, 200.0, 300.0, 400.0]:
+			var a := lip + side * u + way * 160.0
+			var b := lip + side * u - way * 30.0
+			var y := float(R["lip"][1]) - d
+			var h := tm.intersect_segment(Vector3(a.x, y, a.y), Vector3(b.x, y, b.y))
+			var q: Vector3 = h["position"] if not h.is_empty() else Vector3(b.x, y, b.y)
+			var out := (Vector2(q.x, q.z) - lip).dot(way)
+			least = minf(least, out - 20.0 * sqrt(d / 500.0))
+			if absf(u) < 20.0:
+				most = maxf(most, out - 80.0 * sqrt(d / 500.0))
+	ok("the rock leans out behind the fall and beside it (%.1f m past what hides the ground's cliff), and stays behind the water (%.1f m)" % [least, -most], least > 0.0 and most < -5.0)
 
 
 ## what `f` returns with the land that was laid out to the wall's line taken away

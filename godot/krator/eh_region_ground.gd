@@ -2322,6 +2322,63 @@ func _stream_extras(_holder: Node3D, _S: Dictionary) -> void:
 	pass
 
 
+## a run leaving a lake that asks for it ("lead_out": metres) begun that far back on the lake's own water: a ribbon fades in
+## over its first 40 m (_ribbon END_FADE), and trimmed to the shore it did so on its bare bed below the lake (the Great
+## Cataract's pool; the owner, 2026-12-23: "a distinct color/transparency difference with that water pool")
+const LEAD_FALL := 0.012
+const LEAD_DEEP := 1.4
+func _led_out(S: Dictionary, run: Array) -> Array:
+	var P: Array = S["pts"]
+	var i := 0
+	while i < P.size() and (absf(float(P[i][0]) - float(run[0][0])) > 0.01 or absf(float(P[i][1]) - float(run[0][1])) > 0.01):
+		i += 1
+	if i == 0 or i >= P.size():
+		return run
+	var a := Vector2(float(P[i - 1][0]), float(P[i - 1][1]))
+	var L := lake_at(a.x, a.y)
+	if not L.has("lead_out"):
+		return run
+	var b := Vector2(float(P[i][0]), float(P[i][1]))
+	for k in 8:
+		var m := a.lerp(b, 0.5)
+		if lake_at(m.x, m.y).is_empty():
+			b = m
+		else:
+			a = m
+	var rows: Array = [a]
+	var left := float(L["lead_out"])
+	for j in range(i - 1, -1, -1):
+		var q := Vector2(float(P[j][0]), float(P[j][1]))
+		if left <= 0.0 or str(lake_at(q.x, q.y).get("id", "")) != str(L["id"]):
+			break
+		if q.distance_to(rows[-1]) > 0.5:
+			left -= q.distance_to(rows[-1])
+			rows.append(q)
+	rows.reverse()
+	var out: Array = []
+	for q: Vector2 in rows:
+		var row := [q.x, q.y, float(L["level"]) + 0.06]
+		if (run[0] as Array).size() > 3:
+			row.append(run[0][3])
+		out.append(row)
+	# and past the edge its water eases down from the lake's to its own, LEAD_FALL a metre (over a flat bed under the lake's level it
+	# was a film, clear beside the lake), as far as the bed's brink: past LEAD_DEEP of water it falls with its bed
+	var on := 0.0
+	var ease := true
+	var last: Vector2 = rows[-1]
+	for r: Array in run:
+		var q2 := Vector2(float(r[0]), float(r[1]))
+		on += q2.distance_to(last)
+		last = q2
+		var y := float(L["level"]) + 0.06 - on * LEAD_FALL
+		ease = ease and y > float(r[2]) and y - float(r[2]) < LEAD_DEEP
+		if ease:
+			r = r.duplicate()
+			r[2] = y
+		out.append(r)
+	return out
+
+
 func _update_water(cam: Vector3) -> void:
 	var cp := Vector2(cam.x, cam.z)
 	if water_node == null or cp.distance_to(_last_water) < 400.0:
@@ -2386,6 +2443,7 @@ func _update_water(cam: Vector3) -> void:
 		for ln_v: Variant in runs:
 			var run_ln: Array = ln_v
 			if run_ln.size() >= 2:
+				run_ln = _led_out(S, run_ln)
 				# Extend downstream river mouth smoothly into any adjacent lake/sea within 420 m so zero dry gap separates river & coast!
 				var p_tail: Array = run_ln[run_ln.size() - 1]
 				var p_prev: Array = run_ln[run_ln.size() - 2]

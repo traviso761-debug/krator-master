@@ -35,7 +35,8 @@ const POOL := 0.0                    # the step's own hollow: none (the pool is 
 const POOL_RUN := 120.0
 const POOL_C := 92.0                 # THE PLUNGE POOL: a bowl dug in the cauldron's floor (add_basin), its centre this far out (its rim and blend clear of the lip)
 const POOL_R := 62.0                 # from the face, its radius, its depth; its water just under the floor round it (a laguna
-const POOL_DEPTH := 9.0              # over the step's whole floor stood as a pale sheet 0.7 m over it, edged by its box)
+const POOL_LEAD := 48.0              # the river leaving it starts this far back on its water, and fades in there (eh_region_ground _led_out)
+const POOL_DEPTH := 6.0              # over the step's whole floor stood as a pale sheet 0.7 m over it, edged by its box)
 const RUN := 700.0                   # the cut's length below the lip (the slope falls under the floor about 455 m out)
 const REACH_LEN := 700.0             # THE BROAD REACH above the lip (the owner, 2026-12-09: "size of the river seems small in
 const REACH_W := 44.0                # proportion to waterfall"): the drawn rivers are RIV_HALF 4 m a side, the curtain 70 m.
@@ -72,6 +73,8 @@ const FACE_SPUR_L := 150.0
 const FACE_LIP_OUT := 5.0            # all of it stands this far out over the drawn ground's own cliff (its far, coarse draws show through
                                      # a nearer one), 3 m behind the curtain
 const FACE_BATTER := 40.0            # the face's foot this far out from its rim (at full height), in steps of a flow
+const FACE_LEAN := 26.0              # and at least so far out at its foot, most of it soon under the rim (behind the water as the root of the depth, as the water goes): behind the curtain, in its slot
+                                     # and under the rim it stood 3 to 10 m off the ground's cliff, and the ground's far draws came through it, pale
 const FACE_FLOW := 22.0              # a lava flow's height: near sheer, then a ledge (the trap profile)
 const FACE_RELIEF := 10.0            # its bays and buttresses
 const FACE_COL := 3.2                # the flows' columns: their width, and how far one stands proud of the next
@@ -337,9 +340,10 @@ func place(p_region: RefCounted) -> void:
 	var lvl := floor_h - 1.1
 	var rr := POOL_R + 8.0
 	var bx := [pc.x - rr, pc.y - rr, pc.x + rr, pc.y + rr]
-	region.call("add_laguna", "xa.oidong.cataract.pool", lvl, bx)
+	# in the lakes' own colour, cut straight across its outlet (its box's corner lay down the river), the river begun on its water
+	region.call("add_laguna", "xa.oidong.cataract.pool", lvl, bx, [pc, dir, POOL_R + 3.0])
 	var lakes: Array = region.get("region_lakes")
-	(lakes[lakes.size() - 1] as Dictionary)["colour"] = Vector3(0.05, 0.16, 0.17)
+	(lakes[lakes.size() - 1] as Dictionary)["lead_out"] = POOL_LEAD
 	var out := FALL_M * 0.16
 	var foot := lip + dir * out
 	var R := {"id": "oidong.great_cataract", "kind": "cataract", "at": [lip.x, lip_h, lip.y], "lip": [lip.x, lip_h + 0.4, lip.y],
@@ -353,12 +357,48 @@ func place(p_region: RefCounted) -> void:
 	add_child(c)
 	c.build({"lip": R["lip"], "foot": R["foot"], "dir": R["dir"], "lip_w": REACH_W, "foot_w": REACH_W * 1.6, "pool_r": POOL_R, "mist_k": 0.6})
 	placed["cataract"] = 1
+	if _dress(c, R) != null:
+		placed["fall_dress"] = 1
 	if before_face.is_valid():
 		before_face.call()
 	if _scarp_face(SC) > 0:
 		placed["scarp_face"] = 1
 	print("xa_oidong_sites: the Great Cataract at %.0f, %.0f: lip %.1f, pool %.1f (%d m) in %d ms" % [lip.x, lip.y, lip_h, lvl,
 		int(FALL_M), Time.get_ticks_msec() - t0])
+
+
+## THE FALL'S DRESSING (the owner, 2026-12-23: "that waterfall pool needs to take the new water"): the boil, the foam apron, the
+## mist, the spray and the rainbow at the foot, krator/water_fx/kfall_dress.gd (KFallDress), as Theodiga's cascade has them. It is
+## fitted to a KWater's fall, which the station's own builder does not make, so the curtain is given as one here. Loaded by its
+## path: without it, headless, or without its licensed pack the fall keeps the station's own mist. (The pool's sheet is a laguna,
+## and takes the lakes' water with them: KWaterBake.clear_material)
+const DRESS := "res://krator/water_fx/kfall_dress.gd"
+const DRESS_FAR := 2600.0            # drawn this far off (the pack's own 1.5 drops, 760 m, is short of the shore's view)
+const DRESS_BOW := 18.0              # the curtain bows out up to 28 m in its middle at the foot (ov_cataract _curtain): the mean
+
+
+## the curtain as a KWater fall: its lip's two ends, the way it goes, its drop, and the speed that lands it where it is drawn
+static func fall_water(R: Dictionary) -> KWater:
+	var l: Array = R["lip"]
+	var f: Array = R["foot"]
+	var d := Vector2(float((R["dir"] as Array)[0]), float((R["dir"] as Array)[1]))
+	var a := Vector2(-d.y, d.x) * REACH_W * 0.5
+	var drop := float(l[1]) - float(f[1])
+	var out := Vector2(float(f[0]) - float(l[0]), float(f[2]) - float(l[2])).length() + DRESS_BOW
+	return KWater.from_record({"id": "oidong.great_cataract", "kind": "fall", "lip": [[float(l[0]) - a.x, float(l[2]) - a.y, float(l[1])], [float(l[0]) + a.x, float(l[2]) + a.y, float(l[1])]],
+		"dir": [d.x, d.y], "drop": drop, "speed": out / sqrt(2.0 * drop / KWater.G), "spread": REACH_W * 0.3}, {"presets": {"fall": {"plunge": {"share": 0.0}}}})
+
+
+func _dress(c: Node3D, R: Dictionary) -> Node3D:
+	if not ResourceLoader.exists(DRESS):
+		return null
+	var d: Node3D = (load(DRESS) as GDScript).call("on", c, fall_water(R), {"cull": DRESS_FAR})
+	if d != null:
+		# (the station's cloud stood over the boil and drifted across Strongbow's town; its spray, sized for 1,200 m, hung about in puffs)
+		for nm: String in ["CauldronMist", "CurtainSpray"]:
+			if c.has_node(nm):
+				c.get_node(nm).free()
+	return d
 
 
 ## THE SCARP: the table's edge round the fall made a cliff (xa_region_ground add_scarp). The ground under the lip's height that
@@ -403,8 +443,6 @@ func _reach(P: Array, lip: Vector2, lip_h: float, dir: Vector2) -> void:
 		var e: Vector2 = lip - dir * (REACH_W * 0.5 + 1.0) + Vector2(-dir.y, dir.x) * u * REACH_W * 0.45
 		region.call("add_basin", e, REACH_W * 0.26, lip_h - 0.2, REACH_DEPTH * 0.6, 6.0)
 	region.call("add_laguna", "xa.oidong.cataract.reach", lip_h - 0.45, bx, [lip, dir, -2.0])
-	var lakes: Array = region.get("region_lakes")
-	(lakes[lakes.size() - 1] as Dictionary)["colour"] = Vector3(0.06, 0.17, 0.17)
 	records.append({"id": "oidong.cataract.reach", "kind": "river_reach", "at": [lip.x, lip_h - 0.45, lip.y], "len": full,
 		"w": REACH_W, "tags": {"biome": "oidong", "feature": "Keb Riwā's broad reach above the Great Cataract"}})
 	print("xa_oidong_sites: the broad reach: %d bowls over %.0f m, %.0f m wide" % [n, minf(run, full), REACH_W])
@@ -631,12 +669,13 @@ func _face_strip(st: SurfaceTool, S: Dictionary, a: Vector2, b: Vector2) -> bool
 		# its foot, the lowest of three points out: a shallow face's own reach fell short of the drop, on the table still, and it
 		# ended a few metres down (a bare strip 10 m wide, 70 m north of the fall)
 		var bot := INF
+		var lean := FACE_LEAN * XaGround.scarp_w(S, p)
 		for more: float in [0.0, 8.0, 16.0]:
-			bot = minf(bot, _h(p + od * (stand + FACE_BATTER * w + more)))
+			bot = minf(bot, _h(p + od * (stand + maxf(FACE_BATTER * w, lean) + more)))
 		bot -= 4.0
 		# the top on the table's own ground just inside the line (a trim cuts through hills: a cliff that tall, not c0's)
 		var ct := maxf(top, maxf(_h(p - od * 6.0), maxf(_h(p - od * 12.0), _h(p - od * 20.0))) + 0.6) - FACE_UNDER * (1.0 - past)
-		cols.append([p, od, w, minf(bot, ct - 1.0), ct, stand, past])
+		cols.append([p, od, w, minf(bot, ct - 1.0), ct, stand, past, lean])
 	# its rows at whole FACE_ROWs of height, clamped to each column's own top and foot, so that two strips have the same points on
 	# the column they share (each with its own count of rows, the ground showed through the cracks as pale specks)
 	var r0 := -(1 << 30)
@@ -675,7 +714,7 @@ func _face_strip(st: SurfaceTool, S: Dictionary, a: Vector2, b: Vector2) -> bool
 			var spn := XaRG.vnoise((p.x - p.y) / FACE_SPUR_L, y / 300.0, 928)
 			rel += FACE_SPUR * w * smoothstep(0.0, 0.25, f) * spn * spn
 			var colj := FACE_COL_A * w * smoothstep(0.0, 0.06, f) * (XaRG.vnoise(p.x / FACE_COL, p.y / FACE_COL + fi * 13.0, 927) - 0.5)
-			var q := p + od * (stand + stair + rel + colj)
+			var q := p + od * (stand + maxf(stair + rel + colj, float(C2[7]) * pow(f, lerpf(0.5, 0.25, float(C2[6]))) + colj * 0.5))
 			var bed := floorf((y - c0) / FACE_BED + 0.35 * XaRG.vnoise(p.x / 90.0, p.y / 90.0, 923))
 			var sh := 0.74 + 0.38 * XaRG.vnoise(bed * 1.7, 3.3, 924)
 			sh *= 0.86 + 0.24 * XaRG.vnoise(floorf(bed / 4.0) * 2.3, 8.1, 925)
