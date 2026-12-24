@@ -17,6 +17,7 @@ const HUES := {"cr": "980a18", "sf": "e06a06", "go": "dc9c0c", "gr": "0f4a2c", "
 
 ## stuffs that take a colour: norm: the picture's own mean is divided out, so the hue is what one sees
 const FAM := {
+	"hide": {"lib": "hide.pachyderm", "tile": 0.9, "sat": 0.3, "norm": true, "macro_k": 0.4, "nscale": 1.0, "spec": 0.25},                                                        # a beast's skin
 	"pt": {"lib": "plaster.white_stucco_02", "tile": 2.4, "sat": 0.0, "norm": true, "macro_k": 0.45, "nscale": 0.30, "calm": 0.25, "spec": 0.35},              # lime paint
 	"ta": {"lib": "plaster.white_stucco_02", "tile": 3.1, "sat": 0.0, "norm": true, "macro_k": 0.7, "nscale": 0.10, "calm": 0.35, "rough_mul": 0.35, "rough_add": 0.10, "spec": 0.5},   # polished lime (tadelakt)
 	"tl": {"cs": "cd_pic", "art": "pi_tile", "size": Vector2(0.52, 0.52), "metres": true, "tess": 0.0, "age": 0.35, "rough": 0.20, "sat": 1.0},                    # glazed tile, a gilt seed in every star of it
@@ -248,6 +249,10 @@ const CD := {
 	"pearl": {"cs": "cd_pearl", "gi": Color(0.80, 0.72, 0.66)},
 	# the Envoys' House: the Republic's iron (plain, in riveted squares, bright, painted red), a beetle's back, a lizard's, the God's one eye, Voth's window, the pool made warm for a foe
 	"fe": {"lib": "metal.iron.pitted", "tile": 1.3, "metal": 0.62, "macro_k": 0.4, "nscale": 0.5, "gain": 0.9, "gi": Color(0.07, 0.07, 0.075)},
+	# the guard's: bright steel, blued steel, and the leaf their night watch sleeps under
+	"steel": {"lib": "metal.steel.brushed", "tile": 0.7, "metal": 1.0, "sat": 0.25, "tint": "eef2f6", "gain": 1.45, "rough_mul": 0.55, "rough_add": 0.10, "nscale": 0.12, "macro_k": 0.15, "calm": 0.5, "gi": Color(0.36, 0.37, 0.39)},
+	"blued": {"lib": "metal.steel.brushed", "tile": 0.7, "metal": 1.0, "sat": 0.25, "tint": "3b57b4", "gain": 1.2, "rough_mul": 0.55, "rough_add": 0.10, "nscale": 0.12, "macro_k": 0.15, "calm": 0.5, "gi": Color(0.05, 0.08, 0.18)},
+	"lily": {"s": "sn_glow", "lib": "cloth.silk", "glow": Vector3(0.16, 0.62, 0.18), "energy": 0.62, "tile": 1.6, "lit": 1.0, "eve": 0.62},
 	"fe.w": {"lib": "metal.iron", "tile": 2.0, "metal": 0.55, "macro_k": 0.4, "nscale": 0.9, "sat": 0.35, "gi": Color(0.10, 0.09, 0.085)},
 	"fe.b": {"lib": "metal.steel.hammered", "tile": 0.9, "metal": 0.88, "macro_k": 0.3, "nscale": 0.35, "rough_mul": 0.75, "both": true, "gi": Color(0.20, 0.20, 0.21)},
 	"fe.r": {"lib": "metal.steel.hammered", "tile": 1.2, "sat": 0.0, "norm": true, "tint": "a5161a", "metal": 0.25, "macro_k": 0.4, "nscale": 0.4, "both": true, "gi": Color(0.35, 0.02, 0.02)},
@@ -284,6 +289,12 @@ const CD := {
 	"bill.f": {"cs": "cd_bill", "wind": 0.0, "cast": false, "gi": Color(0.6, 0.57, 0.52)},      # (one that has come down)
 	"screen": {"cs": "cd_screen", "cast": false, "gi": Color(0.6, 0.55, 0.45)},
 	"inkb": {"cs": "cd_bottle", "cast": false, "lamp": Vector3(0.03, 0.02, 0.015), "gi": Color(0.3, 0.0, 0.01)},
+	# the household
+	"tail": {"cs": "cd_tail", "gi": Color(0.03, 0.10, 0.09)}, "gl.peye": {"cs": "cd_glass", "art": "gl_peye", "size": Vector2(0.64, 0.64)}, "gl.leaf": {"cs": "cd_glass", "art": "gl_leaf", "size": Vector2(24.0, 20.0)},
+	"pi.home": {"cs": "cd_pic", "art": "pi_home", "size": Vector2(53.2, 6.0), "tess": 0.0, "age": 0.22, "rough": 0.92, "sat": 1.0, "gi": Color(0.09, 0.09, 0.16)}, "pi.scene": {"cs": "cd_pic", "art": "pi_scene", "size": Vector2(6.6, 5.5), "tess": 0.0, "age": 0.15, "rough": 0.92, "sat": 1.0, "gi": Color(0.16, 0.20, 0.32)},
+	"pi.vale1": {"cs": "cd_pic", "art": "pi_vale1", "size": Vector2(32.6, 4.0), "tess": 0.0, "age": 0.18, "rough": 0.9, "sat": 1.0, "gi": Color(0.40, 0.46, 0.36)}, "pi.vale2": {"cs": "cd_pic", "art": "pi_vale2", "size": Vector2(32.6, 4.0), "tess": 0.0, "age": 0.18, "rough": 0.9, "sat": 1.0, "gi": Color(0.40, 0.46, 0.36)},
+	"pi.hen": {"cs": "cd_pic", "art": "pi_hen", "size": Vector2(1.5, 1.5), "metres": true, "tess": 0.0, "age": 0.1, "rough": 0.85, "sat": 1.0, "gi": Color(0.20, 0.14, 0.09)},
+	"pi.progress": {"cs": "cd_pic", "art": "pi_progress", "size": Vector2(17.0, 4.65), "tess": 0.0, "age": 0.30, "rough": 0.86, "sat": 1.0, "gi": Color(0.42, 0.36, 0.28)},      # (the stable's: the citadel out for a walk)
 	"pi.garden": {"cs": "cd_pic", "art": "pi_garden", "size": Vector2(13.2, 3.3), "metres": true, "tess": 0.0, "age": 0.22, "rough": 0.86, "sat": 1.0, "gi": Color(0.62, 0.60, 0.55)},
 	"pi.plan": {"cs": "cd_pic", "art": "pi_plan", "size": Vector2(42.0, 16.0), "tess": 0.0, "age": 0.55, "rough": 0.95, "sat": 1.0, "gi": Color(0.55, 0.53, 0.48)},
 	"pi.front": {"cs": "cd_pic", "art": "pi_front", "size": Vector2(31.0, 7.6), "tess": 0.0, "age": 0.30, "rough": 0.88, "sat": 1.0, "gi": Color(0.62, 0.60, 0.55)},

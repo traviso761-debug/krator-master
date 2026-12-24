@@ -286,6 +286,7 @@ func _tick_day(dt: float, now := false) -> void:
 	var s: Dictionary = sky.state
 	var c: Color = sky.sun.light_color
 	var sun: float = sky.sun.light_energy
+	_two_shadows(sun)
 	var night := clampf(float(L["night"]), 0.0, 1.0)
 	var to: Vector3 = s["sunDir"]
 	var bright := clampf(sun / SUN_FULL, 0.0, 1.2)
@@ -303,6 +304,19 @@ func _tick_day(dt: float, now := false) -> void:
 	_stop_down()
 
 const SUN_FULL := 2.2      # (the sky's own number at noon on the first day)
+
+
+## The sky gives the giant's light no shadow, and so by night it came through every wall and roof. Here it has one, and the sun puts its own away while it is down (at most
+## times one map is drawn, during an eclipse two). Off switch: cd_giant.
+func _two_shadows(sun: float) -> void:
+	var by_night: DirectionalLight3D = sky.shine
+	var on: bool = by_night.light_energy > 0.02 and KFxSwitch.on("cd_giant")
+	if on and not by_night.shadow_enabled:
+		for q: String in ["directional_shadow_mode", "directional_shadow_max_distance", "directional_shadow_fade_start", "directional_shadow_split_1", "directional_shadow_blend_splits",
+				"shadow_bias", "shadow_normal_bias", "shadow_blur", "light_angular_distance"]:
+			by_night.set(q, sky.sun.get(q))
+	by_night.shadow_enabled = on
+	sky.sun.shadow_enabled = sun > 0.004
 
 
 # ------------------------------------------------------------------ the eye and the air
@@ -577,7 +591,7 @@ func someone_near(t: Transform3D, hw: float, dz: float) -> bool:
 	return sim != null and bool(sim.call("someone_near", t, hw, dz))
 
 
-func toast(a: String, b: String, secs := 6.0) -> void:
+func toast(a: String, b := "", secs := 6.0) -> void:
 	if hud != null:
 		hud.call("show_toast", a, b, secs)
 

@@ -91,7 +91,7 @@ static func wall(z: Node3D, a: Vector2, b: Vector2, at: Vector2, y0: float, y1: 
 		for op: Dictionary in ops:
 			if op.get("door", false):
 				iv.append(v2(float(op["s"]) - float(op["w"]) * 0.5, float(op["s"]) + float(op["w"]) * 0.5))
-				k.sol_box(float(op["s"]) - float(op["w"]) * 0.5, float(op["h"]) * 0.9, -float(o.get("t", 0.5)), float(op["s"]) + float(op["w"]) * 0.5, H, 0.0)
+				k.sol_box(float(op["s"]) - float(op["w"]) * 0.5, float(op.get("y", 0.0)) + float(op["h"]) * 0.9, -float(o.get("t", 0.5)), float(op["s"]) + float(op["w"]) * 0.5, H, 0.0)      # (over the door: from its own floor, not the wall's foot)
 		for s: Vector2 in Cd._sub([v2(0.0, L)], iv):
 			k.sol_box(s.x, 0.0, -float(o.get("t", 0.5)), s.y, H, 0.0)
 	k.pop()

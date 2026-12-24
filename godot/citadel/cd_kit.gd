@@ -102,6 +102,22 @@ static func outline(kind: String, w: float, h: float, n := 8) -> PackedVector2Ar
 			return PackedVector2Array([Vector2(-a, 0), Vector2(-a, h), Vector2(a, h), Vector2(a, 0)])
 		"trap":
 			return PackedVector2Array([Vector2(-a, 0), Vector2(-a * 0.8, h), Vector2(a * 0.8, h), Vector2(a, 0)])
+		"hay":          # a cart with as much on it as it will hold, seen from behind
+			for s: float in [-1.0, 1.0]:
+				var q: Array = [[0.60, 0.0], [0.60, 0.20], [0.80, 0.215], [0.93, 0.32], [1.0, 0.46], [0.98, 0.60], [0.90, 0.74], [0.74, 0.86], [0.50, 0.95], [0.22, 0.99]]
+				if s > 0.0:
+					q.reverse()
+				for e: Array in q:
+					p.append(Vector2(s * float(e[0]) * a, float(e[1]) * h))
+			return p
+		"key":          # a keyhole, w wide at its foot
+			var r := a * 0.86
+			p.append(Vector2(-a, 0))
+			for j in n * 3 + 1:
+				var t := lerpf(deg_to_rad(228.8), deg_to_rad(-48.8), float(j) / (n * 3))
+				p.append(Vector2(cos(t) * r, h - r + sin(t) * r))
+			p.append(Vector2(a, 0))
+			return p
 		"circle":
 			for j in n * 4:
 				var t := TAU * j / (n * 4)

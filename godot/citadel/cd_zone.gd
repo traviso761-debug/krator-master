@@ -260,6 +260,10 @@ func stars(nm: String, list: Array, room: Dictionary, o := {}) -> void:
 		m.set_shader_parameter("ap", ap)
 		m.set_shader_parameter("sides", int(room.get("n", 8)))
 		m.set_shader_parameter("turn", float(room.get("turn", 0.0)))
+		m.set_shader_parameter("half_", room.get("half", Vector2.ZERO))
+		if str(q[1]) == "cd_starspot":
+			m.set_shader_parameter("kind", int(o.get("kind", 0)))
+			m.set_shader_parameter("tent", o.get("tent", Vector3.ZERO))
 		if float(q[3]) > 0.0:
 			m.set_shader_parameter("own", 1.0)
 		m.render_priority = 2

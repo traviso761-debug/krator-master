@@ -60,7 +60,7 @@ static func _off(x: float, z: float) -> float:
 static func _house(x: float, z: float) -> float:
 	var p := v2(x, z) - TEMPLE
 	var d := maxf(maxf(absf(p.x), absf(p.y)), (absf(p.x) + absf(p.y)) * 0.7071) - 14.6
-	for r: Array in [[-19.0, 21.4, 13.4, 35.0], [-41.0, 11.0, -21.4, 33.0], [-9.6, -15.0, 1.6, -8.0]]:
+	for r: Array in [[-19.0, 21.4, 13.4, 35.0], [-41.0, 11.0, -21.4, 33.0], [-9.6, -15.0, 1.6, -8.0], [-48.0, -6.8, -36.4, 2.8]]:      # (the last: a clearing before the guard's gate, or nobody would see who is looking at them)
 		d = minf(d, maxf(maxf(float(r[0]) - x, x - float(r[2])), maxf(float(r[1]) - z, z - float(r[3]))))
 	return d
 

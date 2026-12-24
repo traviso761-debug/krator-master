@@ -12,12 +12,18 @@ uniform float ap = 8.0;
 uniform int sides = 8;
 uniform float turn = 0.0;
 uniform float own = 0.0;
+uniform vec2 half_ = vec2(0.0);      // (a room with four corners: cd_starspot.gdshader)
 varying vec4 tint;
 varying vec2 seed;
 
 float land(vec3 p, vec3 d) {
 	float t = d.y < -0.01 ? (floor_y - p.y) / d.y : 60.0;
-	for (int j = 0; j < sides; j++) {
+	if (half_.x > 0.0) {
+		vec2 q = p.xz - mid;
+		if (abs(d.x) > 0.001) { t = min(t, (half_.x - q.x * sign(d.x)) / abs(d.x)); }
+		if (abs(d.z) > 0.001) { t = min(t, (half_.y - q.y * sign(d.z)) / abs(d.z)); }
+	}
+	for (int j = 0; j < (half_.x > 0.0 ? 0 : sides); j++) {
 		float a = turn + float(j) * 6.2831853 / float(sides);
 		vec2 n = vec2(cos(a), sin(a));
 		float v = dot(d.xz, n);
