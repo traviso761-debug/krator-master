@@ -1,4 +1,5 @@
 extends SceneTree
+const KWorkers := preload("res://krator/kworkers.gd")
 ## GREATER XANADU'S BUILT PLACES in the open world (xanadu/xa_placed_sites_mount.gd): each at its pin, on the drawn ground,
 ## clear of the stations; streamed; Mount Esper's sim running. Headless:
 ##   & <godot> --headless --path godot --script res://tests/xanadu_placed_sites_test.gd '--' --drawn --no-grass --start=28465,-38607
@@ -578,6 +579,7 @@ func _stream(only: Array) -> void:
 	# headless the worker is answered once a turn of this loop, not by the pump (krator/kworkers.gd): a big town takes minutes
 	var limit := 600000 if DisplayServer.get_name() == "headless" else 120000
 	while (S2["node"] == null or bool(S2["asleep"])) and Time.get_ticks_msec() - t0 < limit:
+		KWorkers._pump_frame = -1       # each turn stands for a frame: the pump's 2 ms are a frame's, and none runs in this loop
 		M.call("update", near)
 		RenderingServer.force_sync()    # no frame runs here: a worker's render calls wait on this (krator/kworkers.gd)
 		OS.delay_msec(5)

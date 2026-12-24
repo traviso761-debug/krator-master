@@ -75,6 +75,20 @@ func _process(_dt: float) -> bool:
 			ok("headless, the pump leaves the build to the frames (%d)" % n, finished and n >= CALLS / 3)
 		else:
 			ok("pumped, the same build takes a few frames (%d)" % n, finished and n * 5 <= plain, "%d without" % plain)
+		if DisplayServer.get_name() != "headless":
+			# join() answers back to back; the negative is the wait as it was, a sleep between the answers
+			id = WorkerThreadPool.add_task(_work)
+			var t1 := Time.get_ticks_usec()
+			while not WorkerThreadPool.is_task_completed(id):
+				RenderingServer.force_sync()
+				OS.delay_usec(KWorkers.POLL_USEC)
+			WorkerThreadPool.wait_for_task_completion(id)
+			var slept := (Time.get_ticks_usec() - t1) / 1000.0
+			id = WorkerThreadPool.add_task(_work)
+			t1 = Time.get_ticks_usec()
+			KWorkers.join(id)
+			var joined := (Time.get_ticks_usec() - t1) / 1000.0
+			ok("a join in a window does not sleep between the answers", finished and joined * 3.0 < slept, "%.1f ms, %.1f with the sleep" % [joined, slept])
 		ok("eight callers in one frame keep to one allowance", worst < KWorkers.PUMP_MS * 3.0, "%.1f ms at the most, the allowance %.1f" % [worst, KWorkers.PUMP_MS])
 		print("%d passed, %d failed" % [passes, fails])
 		quit(1 if fails > 0 else 0)

@@ -31,9 +31,13 @@ static func join(id: int, label := "", max_ms := -1) -> bool:
 	if OS.get_thread_caller_id() == OS.get_main_thread_id():
 		var t0 := Time.get_ticks_msec()
 		var warned := false
+		# in a window nothing else is waited for, so the calls are answered back to back: a sleep between them is a millisecond
+		# or more on Windows, and a town makes tens of thousands. Headless keeps the sleep, for the reason pump() gives
+		var tight := DisplayServer.get_name() != "headless"
 		while not WorkerThreadPool.is_task_completed(id):
 			RenderingServer.force_sync()
-			OS.delay_usec(POLL_USEC)
+			if not tight:
+				OS.delay_usec(POLL_USEC)
 			var el := Time.get_ticks_msec() - t0
 			if max_ms >= 0 and el > max_ms:
 				return false
