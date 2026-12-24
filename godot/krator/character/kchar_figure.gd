@@ -197,7 +197,7 @@ func clip_library(data: Dictionary) -> AnimationLibrary:
 	var anim_key := "%s|%s|%d" % [dir, clips_of, (skel["joints"] as Array).size()]
 	if _anim_lib_cache.has(anim_key):
 		return _anim_lib_cache[anim_key]
-	var lib := AnimationLibrary.new()
+	var clips := {}
 	var once := {}
 	for c: Dictionary in skel.get("clips", []):
 		once[c["name"]] = c.get("loop", true) == false
@@ -213,12 +213,16 @@ func clip_library(data: Dictionary) -> AnimationLibrary:
 			for lib_name in src.get_animation_library_list():
 				var from := src.get_animation_library(lib_name)
 				for nm in from.get_animation_list():
-					if lib.has_animation(nm):
+					if clips.has(nm):
 						continue
-					var a := KCharTread.mend(nm, _low_heel(nm, _cut_hold(nm, _retarget(from.get_animation(nm)))), skeleton, data)
+					var a := _low_heel(nm, _cut_hold(nm, _retarget(from.get_animation(nm))))
 					a.loop_mode = Animation.LOOP_NONE if once.get(nm, false) else Animation.LOOP_LINEAR
-					lib.add_animation(nm, a)
+					clips[nm] = a
 		scene.free()
+	KCharTread.mend(clips, skeleton, data)
+	var lib := AnimationLibrary.new()
+	for nm: StringName in clips:
+		lib.add_animation(nm, clips[nm])
 	_anim_lib_cache[anim_key] = lib
 	return lib
 
@@ -1823,6 +1827,8 @@ func _after_clip(dt: float) -> void:
 	_nictitating_step(dt)
 	_arms2(dt)
 	_body_fix()
+	if not feet.is_empty():
+		_feet_back(feet)                     # (a thigh pushed out of the other, or of an arm, takes its foot along)
 	if gait != null and dt >= 0.0:
 		gait.call("hold")
 	_hold_seat()
@@ -2497,18 +2503,29 @@ func _treads(clip: String) -> bool:
 	return player.has_animation(clip) and player.get_animation(clip).has_meta(KCharTread.MENDED)
 
 
-# the ankles, and how the feet are turned, as the clip has them
+# the ankles, how the feet are turned, and how high the hip joints are, as the clip has them
 func _feet() -> Array:
 	var out := []
 	for side: String in ["Left", "Right"]:
 		var g := _gp(skeleton.find_bone(side + "Foot"))
-		out.append([g.origin, g.basis.get_rotation_quaternion()])
+		out.append([g.origin, g.basis.get_rotation_quaternion(), _gp(skeleton.find_bone(side + "UpLeg")).origin.y])
 	return out
 
 
 # and the legs brought back to them: the posture tips the pelvis about the figure's own side axis, so where a clip has the hips turned
-# to one side (crouch_walk, idle_5) one foot sank by 2 or 3 cm and the other hung as high
+# to one side (crouch_walk, idle_5) one foot sank by 2 or 3 cm and the other hung as high. Where it has raised a hip over a leg that is
+# straight already (hook_l, shout: 2 to 3 cm), the hips come down by what that leg lacks
 func _feet_back(was: Array) -> void:
+	var by := 0.0
+	for i in 2:
+		var side: String = ["Left", "Right"][i]
+		var to: Vector3 = _gp(skeleton.find_bone(side + "UpLeg")).origin - was[i][0]
+		var raised: float = to.y + was[i][0].y - was[i][2]
+		if raised > by:
+			var long := skeleton.get_bone_pose_position(skeleton.find_bone(side + "Leg")).length() + skeleton.get_bone_pose_position(skeleton.find_bone(side + "Foot")).length() - 0.001
+			by = maxf(by, minf(raised, to.y - sqrt(maxf(0.0, long * long - to.x * to.x - to.z * to.z))))
+	if by > 0.0002:
+		skeleton.set_bone_pose_position(_hips, skeleton.get_bone_pose_position(_hips) - Vector3(0.0, by, 0.0))
 	for i in 2:
 		var side: String = ["Left", "Right"][i]
 		var foot := skeleton.find_bone(side + "Foot")

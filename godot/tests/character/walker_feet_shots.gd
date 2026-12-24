@@ -6,7 +6,9 @@ extends SceneTree
 ## FEET_VIEW: "step", the camera standing on the ground beside one step of the right foot, "side", going along with the hips, or
 ## "body", the whole figure going along (one that is dressed); several with commas ("step,side"). FEET_SPEED: metres a second (1.6).
 ## FEET_CLIP: clips to play in place of the pace's own, each at the speed its feet hold ("walk_formal,crouch_walk"), or standing (idle_4).
+## FEET_CAME=1: the upper half of each of those sheets is the clip as it came, before krator/character/kchar_tread.gd put it right.
 const Legs := preload("res://krator/character/kchar_stride.gd")
+const Feet := preload("res://tests/character/walker_feet_test.gd")
 const DIR := "res://data/characters"
 const DT := 1.0 / 60.0
 const COLS := 4
@@ -22,6 +24,7 @@ const WHO := {
 	"robe": ["mpfb_male", {"armour": {"torso": "order_m_monk_robe", "feet": "order_m_sandals"}}],
 }
 var cam: Camera3D
+var came := _env("FEET_CAME", "") != ""
 
 
 func _env(k: String, d: String) -> String:
@@ -100,6 +103,8 @@ func _run() -> void:
 	for who: String in _env("FEET_WHO", "man,woman,giant").split(","):
 		var fig := _figure(who)
 		fig.play("idle")
+		if came:
+			fig.player.add_animation_library("came", Feet._raw(fig))
 		var legs := Legs.new(fig)
 		for clip: String in _env("FEET_CLIP", "").split(","):
 			for view: String in _env("FEET_VIEW", "step,side").split(","):
@@ -111,15 +116,19 @@ func _run() -> void:
 
 
 func _sheet(fig: KCharFigure, legs: Legs, clip: String, speed: float, view: String, path: String) -> void:
-	var v := speed
+	var v := Vector3(0.0, 0.0, speed)
 	var rate := 1.0
+	var both: Array[String] = [clip]
 	if clip == "":
 		var p: Array = legs.pace(speed)
 		clip = p[0]
 		rate = p[1]
+		both = [clip]
 	elif fig.player.has_animation(clip):
-		v = float(legs._own(clip)[0])
-		v = v if v > 0.1 else 0.0
+		v = Feet._pace(fig, clip)
+		v = v if v.length() > 0.1 else Vector3.ZERO
+		if came:
+			both.push_front("came/" + clip)
 	else:
 		print("     no clip %s" % clip)
 		return
@@ -128,7 +137,7 @@ func _sheet(fig: KCharFigure, legs: Legs, clip: String, speed: float, view: Stri
 	var k := fig.size
 	var ball := fig.skeleton.find_bone("RightToeBase")
 	var step := func() -> void:
-		fig.position.z += v * DT
+		fig.position += v * DT
 		legs.step(DT, rate)
 	for i in 45:
 		step.call()
@@ -136,7 +145,7 @@ func _sheet(fig: KCharFigure, legs: Legs, clip: String, speed: float, view: Stri
 	var own := fig.player.get_animation(clip)
 	var turn := own.length / (rate * fig.cadence)
 	var n := maxi(COLS * ROWS, int(round(turn / DT)))
-	n = mini(n, 240)
+	n = mini(n, 240 if own.length < 6.0 else 600)
 	var went := []
 	var hips := fig.skeleton.find_bone("Hips")
 	var seat := INF                            # how low the hips come: "side" is of the legs, and ends under them
@@ -160,39 +169,50 @@ func _sheet(fig: KCharFigure, legs: Legs, clip: String, speed: float, view: Stri
 			most = m
 			first = i
 	var from := 0
-	var every := n / float(COLS * ROWS)
+	var shots := COLS * ROWS / both.size()
+	var every := n / float(shots)
 	var stands := 0.0
 	if view == "step" and most < n:
 		from = first - int(0.10 * n)
-		every = (most + 0.20 * n) / float(COLS * ROWS)
+		every = (most + 0.20 * n) / float(shots)
 		var mid := first + most / 2                    # (that step comes again a stride on, and another where the film begins past the seam)
-		stands = (went[mid % n] as Vector3).z + v * DT * n * (1 + mid / n + (1 if from < 0 else 0))
+		stands = (went[mid % n] as Vector3).z + v.z * DT * n * (1 + mid / n + (1 if from < 0 else 0))
 	from = posmod(from, n)
-	if own.loop_mode == Animation.LOOP_NONE:   # (a kick is over by now: from its start)
-		from = 0
-		fig.play(clip)
-	for i in from:
-		step.call()
 	var sheet: Image = null
-	var done := 0.0
-	for s in COLS * ROWS:
-		while done < s * every:
+	for b in both.size():
+		if b > 0 or both.size() > 1:           # (each of the two from the same place, as far into it)
+			fig.position = Vector3.ZERO
+			fig.play("")
+			fig.play(both[b])
+			for i in 45 + n:
+				step.call()
+		if own.loop_mode == Animation.LOOP_NONE:   # (a kick is over by now: from its start)
+			from = 0
+			fig.play("" if both.size() > 1 else clip)
+			fig.play(both[b])
+		for i in from:
 			step.call()
-			done += 1.0
-		var at := (fig.skeleton.global_transform * fig._gp(hips)).origin.z
-		if view == "step" and most < n:
-			_film(stands - 0.04 * k, 0.72 * k, 0.13 * k)
-		elif view == "body":
-			_film(at, 4.0 * k, 0.95 * k)
-		else:
-			_film(at, 1.5 * k, minf(0.32 * k, seat - 0.6 * k))
-		for i in 2:
-			await process_frame
-		await RenderingServer.frame_post_draw
-		var im := root.get_texture().get_image()
-		im.convert(Image.FORMAT_RGB8)
-		if sheet == null:
-			sheet = Image.create(im.get_width() * COLS, im.get_height() * ROWS, false, Image.FORMAT_RGB8)
-		sheet.blit_rect(im, Rect2i(Vector2i.ZERO, im.get_size()), Vector2i(s % COLS * im.get_width(), s / COLS * im.get_height()))
+		var done := 0.0
+		for s in shots:
+			while done < s * every:
+				step.call()
+				done += 1.0
+			var at := (fig.skeleton.global_transform * fig._gp(hips)).origin.z
+			if view == "step" and most < n:
+				_film(stands - 0.04 * k, 0.72 * k, 0.13 * k)
+			elif view == "body":
+				_film(at, 4.0 * k, 0.95 * k)
+			else:
+				_film(at, 1.5 * k, minf(0.32 * k, seat - 0.6 * k))
+			for i in 2:
+				await process_frame
+			await RenderingServer.frame_post_draw
+			var im := root.get_texture().get_image()
+			im.convert(Image.FORMAT_RGB8)
+			if sheet == null:
+				sheet = Image.create(im.get_width() * COLS, im.get_height() * ROWS, false, Image.FORMAT_RGB8)
+			var cell := b * shots + s
+			sheet.blit_rect(im, Rect2i(Vector2i.ZERO, im.get_size()), Vector2i(cell % COLS * im.get_width(), cell / COLS * im.get_height()))
 	sheet.save_png(path)
-	print("shot %s: %s at %.2f m/s, rate %.2f, the right foot down %.0f%% of a stride of %.2f s" % [path, clip, v, rate, 100.0 * most / n, turn])
+	print("shot %s: %s at %.2f m/s, rate %.2f, the right foot down %.0f%% of a stride of %.2f s%s" % [path, clip, v.length(), rate, 100.0 * most / n, turn,
+		"; above, as it came" if both.size() > 1 else ""])
