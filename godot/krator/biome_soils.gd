@@ -64,6 +64,11 @@ static func bed_order(rock: Dictionary) -> Array:
 	return at
 
 
+## whether a biome's high soil is a fell-field's fines: between them lies the rock the frost has broken, the biome's own scree in its patches' share
+static func broken_up(b: Dictionary) -> bool:
+	return str((b["high"] as Dictionary)["soil"]) == "fines"
+
+
 static func _lin(hex: String) -> Color:
 	return Color(hex).srgb_to_linear()
 
@@ -129,7 +134,8 @@ static func table(rules: Dictionary, map: Dictionary, pack: Dictionary) -> Image
 			float((b["hollow"] as Dictionary)["share"]), _cos((b["hollow"] as Dictionary)["level_deg"]) if (b["hollow"] as Dictionary).has("level_deg") else -1.0))
 		var pt: Dictionary = b["patch"]
 		var lv := patch_level(float(pt["share"]))
-		img.set_pixel(34, r, Color(lv - PATCH_SOFT, lv + PATCH_SOFT, 1.0 / float(pt["size_m"]), float(pt.get("drawn_out", 1.0))))
+		# (below nothing where the high soil is no fell-field's fines, which have the biome's scree lying in the same patches)
+		img.set_pixel(34, r, Color(lv - PATCH_SOFT, lv + PATCH_SOFT, 1.0 / float(pt["size_m"]), float(pt.get("drawn_out", 1.0)) * (1.0 if broken_up(b) else -1.0)))
 		img.set_pixel(35, r, Color(float((sw["rain_mm"] as Array)[0]), float((sw["rain_mm"] as Array)[1]), float(sw["share"]),
 			deg_to_rad(float(pt.get("along_deg", 0.0)))))
 		img.set_pixel(36, r, Color(float((sw["lush_mm"] as Array)[0]), float((sw["lush_mm"] as Array)[1]),

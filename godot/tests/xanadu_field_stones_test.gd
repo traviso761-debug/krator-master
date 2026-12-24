@@ -10,7 +10,7 @@ const Scatter := preload("res://krator/rocks/krock_scatter.gd")
 const Stream := preload("res://krator/rocks/krock_stream.gd")
 const Cat := preload("res://krator/rocks/krock_catalog.gd")
 ## the drawn world's own metres: the High Rift's cobbled floor, the Catch's gravel and dunes, a grassed vale of Xanadu
-const SPOTS := {"High Rift": Vector2(-155334.0, -59682.0), "Catch": Vector2(-212458.0, -81512.0), "Xanadu": Vector2(-240457.0, -59773.0)}
+const SPOTS := {"High Rift": Vector2(-155334.0, -59682.0), "Catch": Vector2(-212458.0, -81512.0), "Rift": Vector2(-240457.0, -59773.0), "Xanadu": Vector2(-236500.0, -61500.0)}
 const N := 5                      # cells of 64 m either way
 
 var fails := 0

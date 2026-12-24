@@ -18,6 +18,7 @@ biome is where. A new biome is a new row, never a new block in the shader. It is
 | T2 | Grass, bushes, trees and loose stones read the same rules | done 2026-12-24, with `--soils`; the licensed rocks unseen (section 5) |
 | T3 | On by default | after T1 and T2 |
 | T4 | Detailed land under all fifteen places | done 2026-12-24. **Each machine bakes its own** (section 5) |
+| T4b | The model's grid out of the SE's and the west's land, as out of the High Rift's | **needs the owner's word** (section 5) |
 | T5 | Shape near the eye: the ground, then the cliffs (their light and colour are done) | the ground: done 2026-12-24, with `--soils` (section 5). The cliffs: after T3; the biggest gain left |
 | T6 | Wear: trails, banks, runoff | after T3 |
 | T7 | The station scenes (the testbed) read the same table | last |
@@ -40,7 +41,7 @@ biome is where. A new biome is a new row, never a new block in the shader. It is
 | `godot/data/xanadu-sphere/terrain_rules.json` | **the rules: tune here.** Its `about` lines explain every key |
 | `openworld/xanadu-sphere/tools/bake_terrain_control.py` | bakes the map from the rules and the land (40 s; `--check` holds the committed map to them) |
 | `godot/data/xanadu-sphere/terrain_control.png`, `.json` | the map: 64 m cells; the nearest border, the metres to it, how hollow the ground is, the rain; and the frost line |
-| `godot/tools/pack_biome_soils.py` | packs 38 soils and rocks out of `core/materials/library` (512 px, 11.5 MB in Git LFS) |
+| `godot/tools/pack_biome_soils.py` | packs 38 soils and rocks out of `core/materials/library` (512 px, 11.3 MB in Git LFS) |
 | `godot/krator/biome_soils.gd` | loads it all into the ground's material |
 | `godot/shaders/lib/biome_soils.gdshaderinc` | draws it |
 
@@ -142,7 +143,7 @@ shader's own work was estimated with Mesa's compiler set to an AMD card of that 
 |---|---|---|
 | Today's | 28,400 | 94 |
 | The rules', first version | 86,600 | 194 |
-| The rules', now | 30,800 | 92 |
+| The rules', now | 30,900 | 94 |
 
 That is 8% more work in fewer registers, and an estimate, not a time. (Over about 96 registers the card runs fewer pixels at once and
 the estimate jumps by a quarter. What holds registers is any value worked out early and used again late, and the compiler joins equal
@@ -166,8 +167,16 @@ On Xanadu's hillside the two agree square by square (56% of the ground against 5
 - the bushes (`xanadu/xa_bushes.gd`), as strongly as the ground paints its far ones;
 - the trees (`xanadu/xa_flora.gd`): none on bare rock or scree, in any biome; outside the biomes with a kit of their own they stand as thick
   as the biome's woods, so there are none in the Catch, the Bowl, the Stalker Range and on the SE outer wall;
+- the undergrowth (`xa_flora.gd` too): none on bare rock or scree; Xanadu's own, where no kit has a list, as thick as the place is green,
+  and so its boulders, each under a mat of moss: on the Catch's dunes that was a dark plate on every stone;
 - the loose rocks (`krator/rocks/krock_scatter.gd`): talus from the biome's own scree angle, in its own kind and colour of rock. The rock
   packs are not in every checkout: `tests/third_party/rock_scatter_test.gd` checks it where they are, and **nobody has looked at it yet**.
+
+**Nothing grows where it is too cold, with or without `--soils`** (`--flora-in-the-cold`: as it was). East of the High Rift, at -17 °C and
+144 mm of rain, tree ferns, moss and toadstools stood on the snow: the plants' alpine zone ended at -13.5 °C and gave the ground back to the
+valley's lists, and the summits (0 mm, -40 °C) were taken for cells with no data and guessed at 10 °C. The high ground is read as it is now:
+the country's plants end between -8.5 and -13.5 °C, Oidong's and the High Rift's own floor between -15 and -22. On the drawn land that is at
+some 700 to 1,000 m. Below 340 m the climate's odd cold cell is not believed, as before.
 
 The western branch's own mask (`xa_west.gd`: `barren`, `palette_at`, the Rift's plants lent to the open country) still stands beside this and
 does no harm; it can go when T3 turns the rules on for good.
@@ -189,6 +198,8 @@ rift", and most of it was in every place on the coarse layer:
 |---|---|---|
 | straight creases, saw teeth along rims | a height every 128 m, joined by straight lines | seven tiles; and `xa_region_ground.gd` reads the coarse layer as a smooth surface (a cubic B-spline) wherever it still shows |
 | square and eight-sided pits, streams with corners | the scale model's own pixels, 100 m of drawn ground each | the tiles round its steps, let its outlines wander by less than a pixel, and stand each wall over its talus (`NaturalLand`) |
+| salt and pepper where snowy land folds away from the eye | a pixel there is sixty metres of ground long, and one look into it finds a drift or none | the mean of three looks along the pixel (`es_ground.gdshader`, the snow) |
+| a dead straight row of blue dots across a plain | a river six metres wide seen from six kilometres off is thinner than a pixel, caught by one and missed by the next | it fades as it comes down to a pixel's width (`shaders/water_flow.gdshader` `use_thin`; `--no-water-thin`) |
 | a stream in straight and 45 degree pieces, a gorge with ruled walls | the river's line is the model's, and its walls were one slope drawn along it | the line goes where the ground round it has wandered to, its corners rounded; the walls run in and out and are cut by gullies |
 | walls sunk under the lakes' rims | the shore's grading, made for hills, cut cones back into 2,500 m walls | it shapes a wall's foot alone |
 | a straight step of up to 924 m where the baked ground ends | nothing joined a tile's open side to the coarse layer | brought together: 0.15 m at most now |
@@ -200,6 +211,20 @@ Left as they are: the SE's tile (-12,-5) keeps its eight-sided pits and its terr
 run-on heights, and two western edge tiles, (-21,-7) and (-21,-6), end in steps of 300 m. All are other bakes' tiles, and stations stand on
 some: baking them again is the owner's word. The scree of the other rows was looked at for the same fault: none is as black against its rock
 but the Catch's (varnished, by its notes) and the Godthrone's (black by ruling).
+
+**T4b. The same cure for the other bakes' land: not begun, the owner's word first.** The High Rift's tiles are free of the model's grid; the
+older bakes' are not. Their streams keep the grid's headings, and where one crosses a scarp its cut stands like a gem, all flat faces.
+The Godthrone's corner (-16,-7), though baked here, has the same look: it lies between their tiles, where `NaturalLand` holds back.
+
+| Streams of | Straight for 200 m or more | On a 45 degree heading |
+|---|---|---|
+| the High Rift | 42% | 10% |
+| the SE bake | 92% | 47% |
+| the west bake | 88% | 40% |
+| the Godthrone's corner | 91% | 50% |
+
+It means baking the SE and the west again through `NaturalLand` and `HighRiftWorld.bank_envelope`, with the ground held as it is round every town,
+station and pin, and then looking at each of them. A stream moves by a pixel at most, 100 m drawn.
 
 **T5a. The ground underfoot: done 2026-12-24, on with `--soils`** (`--no-near-ground` leaves the flat ground, `--no-near-grass` only the
 blades). The owner: "i'd like to get the microterrain looking as impressive as the hero slice too". From a walker's eye the ground was a
@@ -213,9 +238,25 @@ flat sheet with stones painted on it. Within 58 m of the eye it now has a shape 
 - **Loose stones** in four sizes, from the hero slice's scans, lie where the soil is stony, in drifts, half sunk, in the biome's own rock.
 - **Grass:** tussocks and short growth where the rules paint grass, and in dry country single tussocks of bunchgrass.
 - **Past it** a plain was still a table top. From 1.7 m up a pixel 100 m off is 8 m of ground long, so only what stands up shows there. Field
-  stones do: single ones and clusters, 0.6 to 3 m across, out to 420 m, as many as the soil is stony (89 a hectare on the High Rift's cobbles, 14 on
-  Xanadu's grass), in the biome's own rubble. They are the repo's own seven scans in the rock stream (`krator/rocks/README.md`, "Field stones";
+  stones do: single ones and clusters, 0.6 to 3 m across, out to 420 m, as many as the soil is stony (89 a hectare on the High Rift's cobbles, 28 on
+  the Rift's floor, 5 on Xanadu's grass), in the biome's own rubble. They are the repo's own seven scans in the rock stream (`krator/rocks/README.md`, "Field stones";
   `--no-field-stones`). Under them the soils' wide reading and low swells of the land lean the light.
+- **Slopes** carried a noise cut at its middle: loops, each with a razor's edge for a rim. Water runs down, so the gullies do now
+  (`bs_gully` in `shaders/lib/biome_soils.gdshaderinc`): three sets, 180, 64 and 24 m apart, each laid along the fall of the land as the
+  wider ones have already cut it. The small ones run into the large from both sides, deep on the spurs, all but filled in the floors.
+  They are light and shade on the land, not cut into it: against the sky a slope is as smooth as before (T5b).
+- **Snow** lay in patches with straight sides and flat ends, all one way: its noises shared one grid. And they were laid in the frame that
+  moves with the walker, so every 4 km all the patches changed. It lies in drifts now, drawn out along the region's wind (24 degrees, as
+  the dunes), and stays longest between the swells, in the gullies' floors and in the shade. The ground beside it is wet. Where one row
+  of pixels lies many metres from the next on the ground its edge is soft, or it breaks into rows of dots.
+- **A drift is a thing, not a colour.** On foot some 12 cm of it stand over the bare ground, rippled across the wind, with the hollows the sun
+  melts. One function (`bs_snow`) tells the paint and the ground's shape where it lies. They had one each, and the shape's pressed stones
+  and relief flat in all snow country, drift or no drift: that was the grey carpet up there.
+- **The high bare ground** was churned sand: the scree's picture was rounded gravel, where the frost breaks slabs. It is the library's
+  `rock.basalt.frostshatter` now, standing 13 cm, and a biome whose high soil is fines has it for its patches up there: a fell field.
+- **Where the high soil begins** lay above the ground that stays frozen in three rows. The south-east outer wall's comes in from 5,900 to 7,700 m now,
+  Ricochet Peaks' and the borderland's from 5,700 to 7,300. And the High Rift's white spring crust covered half of every hollow, like a
+  cow's hide: a quarter of it now.
 
 Each soil's numbers are its `near` entry in `terrain_rules.json`; no bake. The field stones over a metre across are solid. The rest has no
 collider: the walker's feet stand on the land as before, and whatever lies under them is pressed flat.
@@ -223,10 +264,10 @@ collider: the walker's feet stand on the land as before, and whatever lies under
 **The soils' relief is new.** The library's normal maps were made from the photographs' brightness, so a dark stone was a hole and a pale one a
 bump: against the few sets that were really scanned they agree 0.12 (1 is the same, 0 is chance). A depth model reads the same photographs at 0.63 on
 cobbles. `pack_biome_soils.py --relief` makes them again (it needs the model, about 400 MB, outside the repo; its results are kept in
-`godot/data/ground_layers/biome-soils/relief/`, so nobody has to). The five sets that were scanned keep their own.
+`godot/data/ground_layers/biome-soils/relief/`, so nobody has to). The four sets that were scanned keep their own.
 
 **What it costs is not known yet**: it needs the laptop (T1's command, with `--states=on`, times it with everything on). By the compiler's estimate the shader of the
-ground underfoot takes 30,700 cycles in 94 registers against today's 28,600 in 95; the stones and the grass come on top.
+ground underfoot takes 30,900 cycles in 95 registers against today's 28,600 in 95; the stones and the grass come on top.
 
 **T5b. Cliffs.** Beds, cracks and ledges are drawn now, but only as light and colour: against the sky, or from 30 m, a face is still smooth.
 The western session found the same thing on its own and calls it the biggest gain left: detail that follows the fall line and the
@@ -250,9 +291,9 @@ world around it match.
 - `godot/tests/xanadu_terrain_rules_test.gd` (headless, 33 checks): the rules name real soils, the table holds what the rules say, the
   map and the shader agree, a patch covers the share it is given, and the snow line passes from biome to biome without a step.
 - `godot/tools/pack_biome_soils.py --check` (8 checks): where two soils meet each is drawn on its share, at any distance.
-- `godot/tests/xanadu_near_ground_test.gd` (23 checks on the real land, with their negatives; never headless, it reads the maps back off the card): it
-  stands on the land the chunks draw to 3 mm, the grass that stands is the grass that is painted, nothing of it lies in a yard, and the ground one
-  walks over stays as it lay.
+- `godot/tests/xanadu_near_ground_test.gd` (29 checks on the real land, with their negatives; never headless, it reads the maps back off the card): it
+  stands on the land the chunks draw to 3 mm, the grass that stands is the grass that is painted, nothing of it lies in a yard, the ground one
+  walks over stays as it lay, a snow drift has a thickness and no stones on it, and the plants ask the same ground.
 - `godot/tests/xanadu_field_stones_test.gd` (headless, 14 checks on the real land, with their negatives): the field stones lie where the soil is
   stony, seated, in their biome's colours, and none on a steep slope, in water or in a yard.
 - `godot/tests/xanadu_near_ground_look.gd`: the ground from a walker's eye at six spots of the real land, on and off, two to five minutes a spot

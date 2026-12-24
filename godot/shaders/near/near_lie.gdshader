@@ -14,6 +14,7 @@ render_mode unshaded, blend_disabled;
 uniform sampler2D ng_soils : filter_nearest, repeat_disable;     // a column a soil. Row 0: its picture's relief, metres; its shape's height, metres, cells of it in 256 m, kind. Row 1: how stony; how high a layer of it stands, metres; how much its ground heaves, metres. (Row 2: its grass, near_grass.) Row 3: the dry tussocks that stand on it; how deep rain cuts it
 uniform ivec3 ng_window = ivec3(0, 0, 4);                        // the first tile of the window, in tiles of .z metres of the scene
 uniform float macro_scale = 0.0035;
+uniform float snow_soft = 140.0;
 
 // gradient noise about 0 (some half either way), the same again after n cells
 vec2 ng_dir(ivec2 i, int n, int seed) {
@@ -164,6 +165,19 @@ float ng_shape(vec2 s, ivec2 X, vec2 f, vec4 p, float tx) {
 	return h * abs(p.y) * (kind == 2 && p.y < 0.0 ? -1.0 : 1.0) * fade;
 }
 
+// sun cups, the bowls the sun melts into old snow, one against the next with a sharp rim between: n of them in 256 m. 0 in a bowl's middle, 1 on a rim
+float ng_cups(vec2 s, int n) {
+	vec2 u = s * (float(n) / 256.0);
+	vec2 e0 = floor(u);
+	float best = 9.0;
+	for (int k = 0; k < 9; k++) {
+		ivec2 o = ivec2(k % 3 - 1, k / 3 - 1);
+		vec2 e = vec2(o) + 0.12 + 0.76 * ng_h2(((ivec2(e0) + o) % ivec2(n) + ivec2(n)) % ivec2(n) + ivec2(2711)) - (u - e0);
+		best = min(best, dot(e, e));
+	}
+	return min(1.8 * best, 1.0);
+}
+
 // loose stones lie in drifts, not strewn evenly: how many times its soil's share a place has
 float ng_drift(ivec2 X, vec2 f) {
 	return 0.25 + 1.50 * smoothstep(-0.18, 0.24, 0.40 * ng_tn(X, f, 4, 3, 38, 59) + 0.30 * ng_tn(X, f, 5, -12, 49, 61) + 0.40 * ng_tn(X, f, 15, 8, 23, 47) + 0.26 * ng_tn(X, f, 24, 7, 11, 53));
@@ -182,7 +196,7 @@ void fragment() {
 	float y = ng_land(s, n, leave, w);
 	float macro = vn(q * macro_scale) * 0.6 + vn(q * macro_scale * 3.7) * 0.4;
 	BsGround g = bs_ground(vec3(s.x, y, s.y), vec3(q.x + 0.004, y, q.y + 0.004), vec3(tx, 0.0, 0.0), vec3(0.0, 0.0, tx), n, n.y,
-		clamp(ng_air(s, w).x, 0.0, 1.0), 0.0, 0.0, macro);
+		clamp(ng_air(s, w).x, 0.0, 1.0), 0.0, 0.0, vec3(macro, 0.0, 0.0));
 	int la = int(bs_t(g.s1 & 63, g.s1 >> 6).x + 0.5);
 	int lb = int(bs_t(g.s2 & 63, g.s2 >> 6).x + 0.5);
 	vec4 a = texelFetch(ng_soils, ivec2(la, 0), 0);
@@ -227,13 +241,29 @@ void fragment() {
 	}
 	shape += 0.20 * creep;
 	stony = max(stony, foot * bare * smoothstep(0.02, 0.10, more.x));
-	// snow fills the hollows and hides the stones
-	float snow = g.snow_k * smoothstep(g.snow_y - 140.0, g.snow_y + 140.0, y) * smoothstep(0.35, 0.85, n.y);
+	// SNOW, where the ground's shader paints it (one function for both): a drift ends in a lip a few fingers high and rises behind it to a hand and a
+	// half, fills the hollows and buries the stones. Here the wind has carved it in ripples, there the sun has melted it into cups
+	float snow = 0.0;
+	float bank = 0.0;
+	if (y > g.snow_y - 2.4 * snow_soft) {
+		float rs = smoothstep(0.97, 0.80, n.y) * smoothstep(0.30, 0.55, n.y);
+		float hollow = rs > 0.001 ? rs * (0.50 * bs_gullies(q, n, macro, tx).z - 0.22) : 0.0;
+		float in_ = bs_snow(vec3(q.x, y, q.y), n, n.y, 0.5 * tx, 0.0, g.snow_y, snow_soft, g.snow_k, g.slow, 0.0, hollow).x;
+		snow = 1.0 / (1.0 + exp(-7.0 * in_));
+		if (snow > 0.002) {
+			in_ = max(in_, 0.0);
+			float sun = smoothstep(-0.12, 0.12, ng_tn(X, f, 3, 4, 31, 107) + 0.4 * ng_tn(X, f, 12, -5, 23, 109));
+			float cups = sun > 0.0 ? 0.085 * (ng_cups(s + 0.14 * vec2(ng_tn(X, f, 4, 3, 4, 113), ng_tn(X, f, 4, 3, 4, 127)), 480) - 0.42) : 0.0;
+			float blown = sun < 1.0 ? ng_shape(s, X, f, vec4(0.0, 0.034, 170.0, 1.0), tx) : 0.0;
+			bank = snow * (0.045 + 0.105 * (1.0 - exp(-in_ / 7.0)) + mix(blown, cups, sun) * (1.0 - exp(-in_ / 2.5)));
+		}
+	}
 	// and where the year is too dry for turf, here and there a tussock of dry grass, by the soil: none on salt, few on a dune
 	vec4 air = ng_air(s, w) * vec4(1.0, 4080.0, 63.75, 1.0) - vec4(0.0, 0.0, 40.0, 0.0);      // (rain in millimetres a year, warmth in degrees)
 	float scrub = mix(texelFetch(ng_soils, ivec2(la, 3), 0).x, texelFetch(ng_soils, ivec2(lb, 3), 0).x, g.share)
 		* smoothstep(40.0, 190.0, air.y) * smoothstep(-9.0, -3.0, air.z) * smoothstep(-0.10, 0.16, ng_tn(X, f, 5, 12, 83, 71) + 0.5 * ng_tn(X, f, 4, -3, 11, 73));
 	float grass = floor(clamp(max(g.sward, scrub), 0.0, 1.0) * bare * (1.0 - snow) * smoothstep(0.3, 0.9, leave) * 15.0 + 0.5);
-	COLOR = vec4(vec3(grain * (1.0 - 0.85 * snow) + shape * (1.0 - 0.45 * snow), shape * (1.0 - 0.45 * snow), stony * (1.0 - 0.85 * snow)) * leave,
+	shape = shape * (1.0 - 0.62 * snow) + bank;
+	COLOR = vec4(vec3(grain * (1.0 - snow) + shape, shape, stony * (1.0 - 0.94 * snow)) * leave,
 		grass + (scrub > g.sward ? 0.0 : 0.02 + 0.95 * clamp(g.lush, 0.0, 1.0)));
 }

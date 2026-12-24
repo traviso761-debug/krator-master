@@ -132,8 +132,11 @@ func _read(rules: Dictionary, map: Dictionary, img: Image, at: Vector2) -> void:
 		r.slope_c = _mean(b["slope"])
 		r.scree_c = _mean(b["scree"])
 		var pt: Dictionary = b["patch"]
+		var up_there := float(many[(b["high"] as Dictionary)["soil"]])
+		if BiomeSoils.broken_up(b):
+			up_there = lerpf(up_there, float(many[(b["scree"] as Dictionary)["soil"]]), float(pt["share"]))
 		r.stones = PackedFloat32Array([lerpf(float(many[(b["floor"] as Dictionary)["soil"]]), float(many[pt["soil"]]), float(pt["share"])), float(many[ho["soil"]]),
-			float(many[(b["slope"] as Dictionary)["soil"]]), float(many[(b["scree"] as Dictionary)["soil"]]), float(many[(b["high"] as Dictionary)["soil"]]), float(many[sw["soil"]])])
+			float(many[(b["slope"] as Dictionary)["soil"]]), float(many[(b["scree"] as Dictionary)["soil"]]), up_there, float(many[sw["soil"]])])
 		rows.append(r)
 	for p: Array in map["pairs"]:
 		_pairs.append(ids.find(p[0]))
@@ -328,6 +331,20 @@ func stand(x: float, z: float, y: float, up: float) -> Vector2:
 		var r := rows[int(p.x) if s == 0 else int(p.y)]
 		out.x += ks * smoothstep(r.scree.y, r.scree.x, up)
 		out.y += ks * r.woods * (1.0 - smoothstep(r.woods_to.x, r.woods_to.y, y) if r.woods_to.x < INF else 1.0)
+	return out
+
+
+## how green a place of the scene can be at all by its biome, its rain and its height: 0 in a desert, 1 where turf closes over the ground
+func green(x: float, z: float, y: float) -> float:
+	var p := biomes(x, z)
+	var rain := _smooth((x + off.x - _x0) / _cell, (z + off.y - _z0) / _cell, 3) * 16.0
+	var out := 0.0
+	for s in 2:
+		var ks := 1.0 - p.z if s == 0 else p.z
+		if ks <= 0.003:
+			continue
+		var r := rows[int(p.x) if s == 0 else int(p.y)]
+		out += ks * r.share * smoothstep(r.rain.x, r.rain.y, rain) * (1.0 - smoothstep(r.to.x, r.to.y, y))
 	return out
 
 

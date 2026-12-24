@@ -403,9 +403,12 @@ void fragment() {
 #ifdef BIOME_SOILS
 	// THE BIOMES' OWN GROUND, first of all: what is worked out before it is held all through it, and past 95 registers a pixel the card
 	// runs fewer of them at once and draws the ground a quarter slower. (The 4 mm: a place on a texel's very edge is on one side of it)
-	float macro = vn((v_w.xz + noise_off) * macro_scale) * 0.6 + vn((v_w.xz + noise_off) * macro_scale * 3.7) * 0.4;      // (the scene's place, so the bounds it moves stay put through a rebase)
+	vec3 broad = bs_vng((v_w.xz + noise_off) * macro_scale, 0.0) * 0.6;      // (the scene's place, so the bounds it moves stay put through a rebase)
+	vec3 broad2 = bs_vng((v_w.xz + noise_off) * macro_scale * 3.7, 0.0) * 0.4;
+	broad = vec3(broad.x + broad2.x, (broad.yz + 3.7 * broad2.yz) * macro_scale);
+	float macro = broad.x;
 	BsGround bs = bs_ground(vec3(p.x, v_w.y, p.y), vec3(v_w.x + (noise_off.x + 0.004), v_w.y, v_w.z + (noise_off.y + 0.004)), dFdx(v_w) * NG_SHARP, dFdy(v_w) * NG_SHARP, v_n, up,
-		clamp(v_c.r, 0.0, 1.0), eye_d0, (1.0 - clamp(v_c.b * 1.4, 0.0, 1.0)) * (1.0 - smoothstep(25.0, 140.0, eye_d0)), macro);
+		clamp(v_c.r, 0.0, 1.0), eye_d0, (1.0 - clamp(v_c.b * 1.4, 0.0, 1.0)) * (1.0 - smoothstep(25.0, 140.0, eye_d0)), broad);
 #endif
 	k_sun_shade = klight_sun(v_w);
 #ifdef BIOME_SOILS
@@ -528,6 +531,7 @@ void fragment() {
 	float wet = clamp(v_c.r, 0.0, 1.0) * (1.0 - rocky) * (climate_on > 0.5 ? smoothstep(0.86, 0.96, up) : 1.0);
 #ifdef BIOME_SOILS
 	wet = smoothstep(0.30, 0.55, wet * (1.0 + 3.0 * bs.slow));      // (its edge as ragged as the soils': from vertex to vertex it is a smear)
+	float hollow = 0.0;      // the rills' floors, where snow stays longest
 #endif
 	float snow = 0.0;
 	float forest_k = 0.0;
@@ -959,6 +963,11 @@ vec2 forest_tilt = vec2(0.0);
 				alb = mix(alb, alb * vec3(0.55, 0.62, 0.50), gk * 0.85);
 			}
 			if (rs > 0.001 && lf_r > 0.0) {
+#ifdef BIOME_SOILS
+				vec3 cut = bs_gullies(q, v_n, macro, length(fwidth(q)));      // (which way they tilt the slope, and how far down one the place lies)
+				float cav = cut.z;
+				relief_t = cut.xy * rs * lf_r;
+#else
 				vec2 fall = normalize(v_n.xz + vec2(1e-5, 0.0));
 				vec2 across = vec2(-fall.y, fall.x);
 				float cav = 0.0;
@@ -980,6 +989,7 @@ vec2 forest_tilt = vec2(0.0);
 				}
 				g *= 0.22;
 				relief_t = -(across * dot(g, across) + fall * dot(g, fall) * 0.33) * rs * lf_r;
+#endif
 				// on Abora the ground's own gullies (krator/xa_region_ground.gd gully_cut) light it near the eye: the painted
 				// relief at a third there, full again where the drawn rings are too coarse to hold them
 				if (forest_thin.z > 0.0) {
@@ -989,14 +999,44 @@ vec2 forest_tilt = vec2(0.0);
 				// (the gullies' floors, Abora's own cuts found again (gully(), bit for bit), are drawn above, outside the relief, so
 				// the far rings' lighter build keeps them)
 				alb *= 1.0 - 0.30 * rs * smoothstep(0.25, 0.75, cav) * lf_r * (0.5 + 0.5 * forest_k);
+#ifdef BIOME_SOILS
+				hollow = rs * lf_r * (0.50 * cav - 0.22);
+#endif
 			}
 		}
 		// THE SNOW: patches, not a coat: above the line a 160 m field and a 40 m one decide where it lies, thickening with the
 		// height (all of it 500 m up); the gentler ground only (a face steeper than ~35 degrees sheds it)
 		// (sn reaches at most 1.35 snow_soft, so 2.4 snow_soft under the line no patch lies: its fields are not worked out there)
 #ifdef BIOME_SOILS
-#define snow_line bs.snow_y
-#endif
+		// (here it is cut by the rules' own fields, biome_soils bs_snow, and near the eye its drifts have a thickness: shaders/near/near_lie)
+		float px_w = 0.5 * max(length(dFdx(v_w.xz * 2.0)), length(dFdy(v_w.xz * 2.0)));      // the metres of ground in a pixel (outside the branch, as px_m below)
+		if (v_w.y > bs.snow_y - 2.4 * snow_soft) {
+			// (on a swell seen edge-on a pixel lies sixty metres long and more, and one look into it drew the drifts there as salt and pepper: it is
+			// the mean of three along it, its length by the land's smooth slope and not the triangle's. For the registers: no square of eye_d0, which
+			// the compiler makes the sum it came from and holds from the top; and px_w a hair apart from look to look, so that what is made from it
+			// is worked out in each and not held through all three)
+			float away = max(eye_d0, 1.0);
+			float run = min(2.0 * away * away / (abs(PROJECTION_MATRIX[1][1]) * VIEWPORT_SIZE.y * max(abs(dot(v_n, v_w) - dot(v_n, INV_VIEW_MATRIX[3].xyz)), 0.004 * away)), 120.0);
+			bool flat_on = run > 8.0;
+			px_w = flat_on ? run / 3.0 : px_w;
+			float damp = 0.0;
+			for (int i = 0; i < 3; i++) {
+				float st = (i == 0 ? 0.0 : (i == 1 ? -1.0 : 1.0)) * px_w / away;
+				vec2 at = v_w.xz * (1.0 + st) - INV_VIEW_MATRIX[3].xz * st + noise_off;
+				vec2 sw = bs_snow(vec3(at.x, v_w.y, at.y), v_n, up, px_w * (i == 0 ? 1.0 : 0.999), eye_d0, bs.snow_y, snow_soft, bs.snow_k, bs.slow, bs.shelf, hollow);
+				// (whatever share of the ground is its own, it covers that in drifts, whole or bare: a share laid on as it is, is a veil. At one's
+				// feet a drift ends within a hand's breadth, and at its edge it is thin and the ground shows through)
+				float drift = (1.0 - 0.20 * exp(-max(sw.x, 0.0) / 6.0)) / (1.0 + exp(-sw.x * (1.0 + 6.0 * (1.0 - smoothstep(0.03, 0.70, px_w)))));
+				snow += drift;
+				damp += sw.y;
+				if (!flat_on) {
+					break;
+				}
+			}
+			snow /= flat_on ? 3.0 : 1.0;
+			alb *= 1.0 - 0.22 * smoothstep(0.0, flat_on ? 1.20 : 0.40, damp) * (1.0 - snow);      // (the ground it has just left is wet)
+		}
+#else
 		if (v_w.y > snow_line - 2.4 * snow_soft) {
 			float sn = (vn(v_w.xz * 0.004 + vec2(3.0, 9.0)) + 0.5 * vn(v_w.xz * 0.019 + vec2(13.0, 5.0)) - 0.75) * snow_soft * 1.8;
 			float above = smoothstep(snow_line - snow_soft, snow_line + snow_soft, v_w.y + sn);
@@ -1004,28 +1044,8 @@ vec2 forest_tilt = vec2(0.0);
 			float deep = clamp((v_w.y - snow_line) / 500.0, 0.0, 1.0);
 			// the slope's share as a wide ramp (a narrow one draws a sawtooth contour across a cliff's long triangles)
 			snow = above * smoothstep(0.62 - deep * 0.5, 0.74 - deep * 0.4, patchy) * pow(smoothstep(0.30, 0.97, up), 1.6);
-#ifdef BIOME_SOILS
-			// its edge breaks up from sixteen metres down to one, more of it lies on the side the sun leaves in the shade (the sun stands
-			// north, -z), and far off, where a patch is a few pixels wide, the edge softens, so it does not glitter; a dry year keeps none
-			patchy += 0.75 * bs.slow + 0.30 * clamp(v_n.z, -0.6, 0.6);
-			float se = mix(0.05, 0.34, smoothstep(1200.0, 6000.0, eye_d0));
-			// (by the ground's smooth slope: a triangle's own, which up takes on steep land, laid it in panels, a triangle each)
-			float su = mix(up, max(v_n.y, 0.0), smoothstep(0.30, 0.53, up));
-			snow = above * smoothstep(0.68 - deep * 0.45 - se, 0.68 - deep * 0.45 + se, patchy) * pow(smoothstep(0.30, 0.97, su + 0.5 * bs.shelf), 1.6) * bs.snow_k;      // (and on a cliff's ledges)
-			// where the rules say it is a glacier it lies whole from the line up, lower down a hollow and higher on a rib, on all but the walls
-			vec3 ice = bs_glacier_at(v_w.xz + noise_off);
-			if (ice.x > 0.0) {
-				// (it breaks off ragged at the wall's lip and at its foot: a slope's own slow ramp drew it as mist)
-				float lie = (v_w.y + 0.45 * sn - snow_line) / snow_soft + 0.9 * ice.z + bs.slow + 0.5 * (patchy - 0.5);
-				float hang = su + 0.40 * bs.slow + 0.14 * (patchy - 0.5) + 0.05 * ice.z + 0.30 * bs.shelf;
-				snow = mix(snow, smoothstep(-1.3 * se, 1.3 * se, lie) * smoothstep(0.545, 0.605, hang), ice.x);
-			}
-			// (and whatever share of the ground is its own, it covers that in drifts, whole or bare: a share laid on as it is, is a veil)
-			if (snow > 0.0) {
-				snow = bs_torn(snow, patchy - 0.5 + 0.6 * bs.slow, 2.2 * (1.0 - smoothstep(3000.0, 12000.0, eye_d0)));
-			}
-#endif
 		}
+#endif
 	}
 	alb *= mix(ground_tint, vec3(1.0), climate_on > 0.5 ? max(rocky, steep * 0.85) : 0.0);
 	float tw = clamp(v_terr.x, 0.0, 1.0);
@@ -1196,7 +1216,7 @@ vec2 forest_tilt = vec2(0.0);
 #endif
 	if (snow > 0.001) {
 #ifdef BIOME_SOILS
-		vec4 lies = vec4(snow_color * (0.92 + 0.12 * vn(v_w.xz * 0.05)), 0.42);
+		vec4 lies = vec4(snow_color * (0.87 + 0.18 * vn(mat2(vec2(0.0180, -0.0466), vec2(0.0080, 0.1047)) * (v_w.xz + noise_off) + bs.slow)), 0.42);
 		vec3 ice = bs_glacier_at(v_w.xz + noise_off);
 		if (ice.x > 0.0) {
 			lies = mix(lies, bs_glacier(vec3(v_w.x + noise_off.x, v_w.y, v_w.z + noise_off.y), v_n, up, ice.y, px_m), ice.x);
@@ -1219,7 +1239,7 @@ vec2 forest_tilt = vec2(0.0);
 	// top-projected detail: tilt the world normal by the texture's xy (the mesh has no tangents), then into view space
 #ifdef BIOME_SOILS
 	AO = mix(bs.occ, 1.0, snow) * ng.w;
-	vec3 nw = normalize(v_n + bs.lean * (1.0 - 0.8 * snow) + vec3(ng.x, 0.0, ng.y) + vec3(forest_tilt.x, 0.0, forest_tilt.y) * forest_k + vec3(relief_t.x, 0.0, relief_t.y) + vec3(sward_t.x, 0.0, sward_t.y));
+	vec3 nw = normalize(v_n + bs.lean * (1.0 - 0.6 * snow) + vec3(ng.x, 0.0, ng.y) + vec3(forest_tilt.x, 0.0, forest_tilt.y) * forest_k + vec3(relief_t.x, 0.0, relief_t.y) + vec3(sward_t.x, 0.0, sward_t.y));
 #else
 	vec3 nw = normalize(v_n + vec3(tn.x, 0.0, tn.y) * 0.55 + vec3(forest_tilt.x, 0.0, forest_tilt.y) * forest_k + vec3(relief_t.x, 0.0, relief_t.y) + vec3(sward_t.x, 0.0, sward_t.y));
 #endif

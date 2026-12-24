@@ -60,6 +60,27 @@ vec4 bs_t(int col, int row) { return texelFetch(bs_rules, ivec2(col, row), 0); }
 
 // a field finer than the pixels (pxm metres each) is its mean, .5: otherwise it glitters
 float bs_vn(vec2 p, float per_px) { return per_px > 0.7 ? 0.5 : mix(vn(p), 0.5, smoothstep(0.30, 0.70, per_px)); }
+// the same in x, to the bit, and in yz how it rises along p. (A slope told from one pixel to the next is no slope on a hillside running away
+// from the eye: the two steps lie almost along each other there, and it stood on its head from one row of pixels to the next, a comb)
+vec3 bs_vng(vec2 p, float per_px) {
+	if (per_px > 0.7) {
+		return vec3(0.5, 0.0, 0.0);
+	}
+	vec2 i = floor(p);
+	vec2 f = p - i;
+	vec2 u = f * f * (3.0 - 2.0 * f);
+	uint x0 = uint(int(i.x) * 73856093);
+	uint x1 = x0 + 73856093u;
+	uint z0 = uint(int(i.y) * 19349663);
+	uint z1 = z0 + 19349663u;
+	float a = hsh_fin(x0 ^ z0);
+	float b = hsh_fin(x1 ^ z0);
+	float c = hsh_fin(x0 ^ z1);
+	float d = hsh_fin(x1 ^ z1);
+	vec2 e = vec2(mix(a, b, u.x), mix(c, d, u.x));
+	float gone = smoothstep(0.30, 0.70, per_px);
+	return vec3(mix(mix(e.x, e.y, u.y), 0.5, gone), 6.0 * (1.0 - gone) * f * (1.0 - f) * vec2(mix(b - a, d - c, u.y), e.y - e.x));
+}
 
 // a crack's dark line, d metres from it, w metres wide: never drawn thinner than the pixels (px metres each), only fainter
 float bs_crack(float d, float w, float px) {
@@ -216,6 +237,49 @@ vec4 bs_bed(int row, vec3 ps, vec3 nrm, float pxm, float pxy, out vec3 face, out
 	return vec4(c * shade * streaks, (jointed ? dike > 0.5 : at == int(upto.w + 0.5)) && far < 0.5 ? 1.0 : 0.0);
 }
 
+// GULLIES down a slope: a wave from each corner of the cell, all with their crests down the fall line and each begun where chance has it, blended as
+// the noise blends its corners: where two disagree a gully forks or ends. p: the place in cells one gully wide, ac: the way across the slope.
+// Gives the wave's cosine (1 on the spur, -1 in the gully's floor) and its sine
+vec2 bs_gully(vec2 p, vec2 ac) {
+	vec2 i = floor(p);
+	vec2 f = p - i;
+	vec2 u = f * f * (3.0 - 2.0 * f);
+	uint x0 = uint(int(i.x) * 73856093);
+	uint x1 = x0 + 73856093u;
+	uint z0 = uint(int(i.y) * 19349663);
+	uint z1 = z0 + 19349663u;
+	vec4 turn = 6.2831853 * (vec4(hsh_fin(x0 ^ z0), hsh_fin(x1 ^ z0), hsh_fin(x0 ^ z1), hsh_fin(x1 ^ z1)) + dot(f, ac) - vec4(0.0, ac.x, ac.y, ac.x + ac.y));
+	vec4 w = vec4((1.0 - u.x) * (1.0 - u.y), u.x * (1.0 - u.y), (1.0 - u.x) * u.y, u.x * u.y);
+	vec2 cs = vec2(dot(cos(turn), w), dot(sin(turn), w));
+	return cs / (0.25 + 0.75 * length(cs));
+}
+
+// a slope's gullies, three sets of them. (A ridged noise cut at its middle was loops, their rims a razor's edge that broke up in steps. Water runs
+// down: each set here lies along the fall of the land as the wider sets have already cut it, so the small ones run into the large from both
+// sides, deep on their spurs and all but filled in their floors, and whole stretches are cut deeper than others.) q: the scene's place, macro:
+// the ground's broadest light and dark, px: the pixel's size along the ground. xy: which way they tilt the slope, z: how far down one the place lies
+vec3 bs_gullies(vec2 q, vec3 nrm, float macro, float px) {
+	float cav = -0.15;
+	vec2 way = nrm.xz / max(nrm.y, 0.2);
+	vec2 cut = vec2(0.0);
+	float spur = 0.62 * (0.35 + 0.81 * smoothstep(0.30, 0.62, macro));
+	for (int oc = 0; oc < 3; oc++) {
+		float wl = oc == 0 ? 180.0 : (oc == 1 ? 64.0 : 24.0);   // 24 m: the rills a walker crosses
+		float raa = 1.0 - smoothstep(0.12, 0.4, px / wl);
+		if (raa <= 0.0) {
+			break;
+		}
+		vec2 ac = normalize(vec2(-way.y, way.x) + vec2(1e-5, 0.0));
+		vec2 cs = bs_gully(q / wl + vec2(41.0, 3.0) * float(oc + 1) + (macro - 0.5) * vec2(1.1, -0.85), ac);
+		vec2 d = ac * (cs.y / (1.25 + cs.x) * raa * spur * (oc == 0 ? 1.1 : (oc == 1 ? 0.74 : 0.44)));
+		cut += d;
+		way += d;
+		cav += (0.5 - 0.5 * cs.x) * (oc == 0 ? 0.55 : (oc == 1 ? 0.35 : 0.18)) * raa;
+		spur *= oc == 0 ? 0.775 + 0.225 * cs.x : 0.725 + 0.275 * cs.x;
+	}
+	return vec3(cut, cav);
+}
+
 struct BsSoil {
 	vec3 c;      // its colour
 	float h;     // its relief here, 0 to 1
@@ -362,20 +426,21 @@ vec3 bs_mean(int s, float lush) {
 	return row < bs_pairs && col == 24 ? mix(m, bs_t(38, row).rgb, lush) : m;
 }
 
-// how much of the ground the biome's second soil takes here, in patches: drawn out along the wind, its share the rules' at any distance
+// how much of the ground the biome's second soil takes here, in patches: drawn out along the wind, its share the rules' at any distance.
+// Below nothing (less by the same) where its high soil has none of its scree in them
 float bs_patches(int row, vec2 qw, float pxm, float fray) {
 	vec4 p3 = bs_t(34, row);
-	if (p3.w > 1.0) {
+	if (abs(p3.w) > 1.0) {
 		float a = bs_t(35, row).w;
 		vec2 wn = vec2(cos(a), sin(a));
-		qw = vec2(dot(qw, wn) / p3.w, dot(qw, vec2(-wn.y, wn.x)));
+		qw = vec2(dot(qw, wn) / abs(p3.w), dot(qw, vec2(-wn.y, wn.x)));
 	}
 	float pn = 0.50 * vn(qw * p3.z + vec2(13.0, 29.0)) + 0.30 * bs_vn(qw * p3.z * 2.9 + vec2(41.0, 3.0), pxm * p3.z * 2.9)
 		+ 0.20 * bs_vn(qw * p3.z * 8.3 + vec2(7.0, 61.0), pxm * p3.z * 8.3);
 	float soft = 0.08 * smoothstep(0.2, 0.9, pxm * p3.z * 8.3);      // (the finest noise under a pixel is a softer edge, not a cleaner one)
 	float pa = smoothstep(p3.x - soft, p3.y + soft, pn + fray * 0.20);
 	float pf = smoothstep(0.25, 0.80, pxm * p3.z);
-	return pf > 0.0 ? mix(pa, 1.0 / (1.0 + exp((0.5 * (p3.x + p3.y) - 0.5) / BS_PATCH)), pf) : pa;
+	return sign(p3.w) * (pf > 0.0 ? mix(pa, 1.0 / (1.0 + exp((0.5 * (p3.x + p3.y) - 0.5) / BS_PATCH)), pf) : pa);
 }
 
 // (the maps are read again here, a hair to the side of where bs_ground() read them: read at the same place the compiler makes one read of the
@@ -412,18 +477,57 @@ vec4 bs_glacier(vec3 ps, vec3 nrm, float up, float ore, float px) {
 // the stones are too small to show. So it is torn by a field about 0 (rag), torn times as hard as its own softness: 2.5 near the eye. What of the
 // field is finer than a pixel softens the edges instead (left out, they are drawn with a pen, a camouflage), and past it all the share
 // itself is laid on. Its mean is the share
-float bs_torn(float s, float rag, float torn) {
+// (Its odds first: 0 on a drift's edge, and more the farther in)
+float bs_odds(float s, float rag, float torn) {
 	s = clamp(s, 1.0e-4, 0.9999);
-	return 1.0 / (1.0 + exp(-(log(s / (1.0 - s)) * sqrt(1.0 + torn * torn) + 9.2 * torn * rag)));
+	return log(s / (1.0 - s)) * sqrt(1.0 + torn * torn) + 9.2 * torn * rag;
 }
+float bs_torn(float s, float rag, float torn) { return 1.0 / (1.0 + exp(-bs_odds(s, rag, torn))); }
 
 // the same for a share whose limit is broken up by its own noise: only its ramp is made short
 float bs_short(float s, float torn) { return clamp((s - 0.5) * (1.0 + 0.67 * torn) + 0.5, 0.0, 1.0); }
 
+// THE SNOW, one for what is painted (esper/es_ground) and for what stands (shaders/near/near_lie). x its odds: 0 on a drift's edge and more the farther
+// in; y its share of the country round, before it is torn into drifts. ps: the place in the scene's frame, up: how level it lies, lay: the metres
+// of ground in a pixel, far: metres to the eye, soft: half the height the line comes in over, slow: bs_ground's, hollow: more of it in a rill's floor
+vec2 bs_snow(vec3 ps, vec3 nrm, float up, float lay, float far, float line, float soft, float k, float slow, float shelf, float hollow) {
+	// (four noises, each lying turned against the others and in the scene's own frame: a noise cut at a level shows its grid, and patches had
+	// straight sides and flat ends, all one way; and at a rebase every patch moved. The drifts are drawn out along the wind, the small ones bent.
+	// And a noise cut at a level breaks into dots, rows of them on ground flat to the eye, once it is but a few pixels long: each goes long before)
+	slow *= 1.0 - smoothstep(2.0, 7.0, lay);
+	vec2 sway = slow * vec2(0.9, -0.7);
+	float sn = (vn(mat2(vec2(0.003429, -0.002060), vec2(0.002060, 0.003429)) * ps.xz + vec2(3.0, 9.0))
+		+ 0.5 * bs_vn(mat2(vec2(0.008626, 0.016929), vec2(-0.016929, 0.008626)) * ps.xz + vec2(13.0, 5.0) + sway, lay * 0.057) - 0.75) * soft * 1.8;
+	float patchy = bs_vn(mat2(vec2(0.003197, -0.003864), vec2(0.001424, 0.008679)) * ps.xz + vec2(29.0, 3.0) + 0.5 * sway, lay * 0.008) * 0.65
+		+ bs_vn(mat2(vec2(0.009456, -0.020932), vec2(0.007388, 0.026792)) * ps.xz + vec2(5.0, 31.0) + sway, lay * 0.10) * 0.35;
+	// its edge breaks up from sixteen metres down to one, it stays longest between the swells and in the rills' floors, more of it lies on the
+	// side the sun leaves in the shade (the sun stands north, -z), and far off or flat to the eye, where the drifts themselves are a few
+	// pixels wide, the edge softens; a dry year keeps none
+	patchy += 0.30 * clamp(nrm.z, -0.6, 0.6) - 0.75 * slow + hollow;
+	float blur = smoothstep(24.0, 70.0, lay);
+	float se = mix(0.05, 0.34, max(smoothstep(1200.0, 6000.0, far), blur));
+	float over = ps.y - line;
+	float deep = clamp(over / 500.0, 0.0, 1.0);
+	// (by the ground's smooth slope: a triangle's own, which up takes on steep land, laid it in panels, a triangle each)
+	float su = mix(up, max(nrm.y, 0.0), smoothstep(0.30, 0.53, up));
+	float snow = smoothstep(-soft, soft, over + sn) * smoothstep(0.68 - deep * 0.45 - se, 0.68 - deep * 0.45 + se, patchy)
+		* pow(smoothstep(0.30, 0.97, su + 0.5 * shelf), 1.6) * k;      // (and on a cliff's ledges)
+	// where the rules say it is a glacier it lies whole from the line up, lower down a hollow and higher on a rib, on all but the walls
+	vec3 ice = bs_glacier_at(ps.xz);
+	if (ice.x > 0.0) {
+		// (it breaks off ragged at the wall's lip and at its foot: a slope's own slow ramp drew it as mist)
+		float lie = (over + 0.45 * sn) / soft + 0.9 * ice.z - slow + 0.5 * (patchy - 0.5);
+		float hang = su - 0.40 * slow + 0.14 * (patchy - 0.5) + 0.05 * ice.z + 0.30 * shelf;
+		snow = mix(snow, smoothstep(-1.3 * se, 1.3 * se, lie) * smoothstep(0.545, 0.605, hang), ice.x);
+	}
+	return vec2(snow > 0.0 ? bs_odds(snow, patchy - 0.5 - 0.6 * slow, 2.2 * (1.0 - smoothstep(3000.0, 12000.0, far)) * (1.0 - blur)) : -99.0, snow);
+}
+
 // the pixel's ground. pw: the place for the textures (camera-tiled), ps: the scene frame's place (the noise and the beds stay put
 // through a rebase), dx, dy: the place's screen derivatives, up: how level the ground stands (its sheer faces classed by themselves),
-// wet: the vertex's own wetness, detail: how much of the soils' grain turns the light here, own: the world's tree line and snow line
-BsGround bs_ground(vec3 pw, vec3 ps, vec3 dx, vec3 dy, vec3 nrm, float up, float wet, float eye, float detail, float macro) {
+// wet: the vertex's own wetness, detail: how much of the soils' grain turns the light here, broad: the ground's broadest light and dark,
+// and how it rises along x and z
+BsGround bs_ground(vec3 pw, vec3 ps, vec3 dx, vec3 dy, vec3 nrm, float up, float wet, float eye, float detail, vec3 broad) {
 	BsGround o;
 	vec2 q = ps.xz;
 	// (what must wait for the pictures waits in half the room: here the place's derivatives and the pixel's size along the ground and up a face)
@@ -434,7 +538,9 @@ BsGround bs_ground(vec3 pw, vec3 ps, vec3 dx, vec3 dy, vec3 nrm, float up, float
 	// THE NOISE, all of it here: what follows holds a dozen shares at once, and a noise works in a dozen numbers of its own
 	// (One size of drift to the next: 0.3 m at one's feet, 0.8, 3, 6, 16, 42. Each lies turned against the others and is bent by the next finer one: a noise is
 	// made on a grid, and cut at a level it shows, as squares like a soldier's coat where one size stands alone, as boxes where two grids agree)
+	float macro = broad.x;
 	float f3 = 0.0;
+	vec2 r3 = vec2(0.0);      // (r: how each rises along x and z, what it is bent by along with it)
 	float fray = 0.0;      // the soils' edges at a few metres and at one, where a walker sees them
 	if (pxm < 2.0) {
 		float f0 = 0.0;
@@ -442,27 +548,27 @@ BsGround bs_ground(vec3 pw, vec3 ps, vec3 dx, vec3 dy, vec3 nrm, float up, float
 			f0 = bs_vn(mat2(vec2(2.30, 2.35), vec2(-2.35, 2.30)) * q + vec2(13.0, 41.0), pxm * 3.29) - 0.5;
 		}
 		float f1 = bs_vn(mat2(vec2(1.089, -0.532), vec2(0.532, 1.089)) * q + vec2(5.0, 23.0) + f0 * vec2(0.6, -0.5), pxm * 1.21) - 0.5;
-		f3 = bs_vn(mat2(vec2(0.180, -0.312), vec2(0.312, 0.180)) * q + vec2(17.0, 3.0) + f1 * vec2(0.7, -0.55), pxm * 0.36) - 0.5;
+		mat2 m3 = mat2(vec2(0.180, -0.312), vec2(0.312, 0.180));
+		vec3 v3 = bs_vng(m3 * q + vec2(17.0, 3.0) + f1 * vec2(0.7, -0.55), pxm * 0.36);
+		f3 = v3.x - 0.5;
+		r3 = v3.yz * m3;
 		fray = 0.6 * f3 + 0.4 * f1 + 0.22 * f0;
 	}
-	float n6 = bs_vn(mat2(vec2(0.096, 0.128), vec2(-0.128, 0.096)) * q + vec2(11.0, 37.0) + f3 * vec2(0.65, -0.5), pxm * 0.16) - 0.5;
-	float n16 = bs_vn(mat2(vec2(0.0496, -0.0372), vec2(0.0372, 0.0496)) * q + vec2(3.0, 71.0) + n6 * vec2(0.65, -0.5), pxm * 0.062) - 0.5;
-	float n40 = bs_vn(q * 0.024 + vec2(31.0, 7.0) + n16 * vec2(0.5, -0.4), pxm * 0.024) - 0.5;
+	mat2 m6 = mat2(vec2(0.096, 0.128), vec2(-0.128, 0.096));
+	vec3 v6 = bs_vng(m6 * q + vec2(11.0, 37.0) + f3 * vec2(0.65, -0.5), pxm * 0.16);
+	float n6 = v6.x - 0.5;
+	vec2 r6 = v6.yz * m6 + dot(v6.yz, vec2(0.65, -0.5)) * r3;
+	mat2 m16 = mat2(vec2(0.0496, -0.0372), vec2(0.0372, 0.0496));
+	vec3 v16 = bs_vng(m16 * q + vec2(3.0, 71.0) + n6 * vec2(0.65, -0.5), pxm * 0.062);
+	float n16 = v16.x - 0.5;
+	vec2 r16 = v16.yz * m16 + dot(v16.yz, vec2(0.65, -0.5)) * r6;
+	vec3 v40 = bs_vng(q * 0.024 + vec2(31.0, 7.0) + n16 * vec2(0.5, -0.4), pxm * 0.024);
+	float n40 = v40.x - 0.5;
+	vec2 r40 = v40.yz * 0.024 + dot(v40.yz, vec2(0.5, -0.4)) * r16;
 	// SWELLS: the land's own posts are smooth from one to the next, and a plain drawn off them alone is a table top. It has low rises here, a
 	// foot or a yard high, where its drifts lie (the same noises), and between them hollows. Only how they lean is drawn: a low sun shows it
-	uint swell = 0u;
-#ifndef NEAR_LIE
-	float swells = smoothstep(14.0, 60.0, eye) * smoothstep(0.72, 0.94, up);
-	{
-		float lift = 1.9 * n40 + 0.75 * n16 + 0.22 * n6 + 4.0 * macro * (1.0 - smoothstep(16.0, 48.0, pxm));
-		vec2 gx = dFdx(q);
-		vec2 gy = dFdy(q);
-		float det = gx.x * gy.y - gx.y * gy.x;
-		det = abs(det) < 1.0e-7 ? 1.0e-7 : det;
-		vec2 h = vec2(dFdx(lift), dFdy(lift));
-		swell = packHalf2x16(clamp(vec2(h.y * gx.y - h.x * gy.y, h.x * gy.x - h.y * gx.x) / det, vec2(-0.30), vec2(0.30)) * swells);
-	}
-#endif
+	vec2 rise = 1.9 * r40 + 0.75 * r16 + 0.22 * r6 + 4.0 * (1.0 - smoothstep(16.0, 48.0, pxm)) * broad.yz;
+	uint swell = packHalf2x16(clamp(-rise, vec2(-0.30), vec2(0.30)) * smoothstep(14.0, 60.0, eye) * smoothstep(0.72, 0.94, up));
 	// WHERE: the two biomes, and the metres to their line
 	vec2 uv = (q - bs_box.xy) * bs_box.zw;
 	vec4 mp = textureLod(bs_map, uv, 0.0);
@@ -486,7 +592,8 @@ BsGround bs_ground(vec3 pw, vec3 ps, vec3 dx, vec3 dy, vec3 nrm, float up, float
 	int ra = int(q0.x + 0.5);
 	int rb = int(q0.y + 0.5);
 	// (over it all: past the first metres the grain alone reads as felt, and past the drawn stones the drifts have to say what they are)
-	o.slow = 0.38 * fray + 0.16 * n6 + 0.24 * n16 + 0.18 * n40 + (0.18 * n16 + 0.30 * n40) * smoothstep(30.0, 140.0, eye);
+	// (What hangs on the eye goes into the colour alone, below: the snow and the wet ground are cut by this one, and their edges crept as one came nearer)
+	o.slow = 0.38 * fray + 0.16 * n6 + 0.24 * n16 + 0.18 * n40;
 	// (the field that tears the shares, and how hard: drifts of forty metres, their banks broken at sixteen, at six, and frayed down to one.
 	// No size may be left out: where the next finer one falls under a pixel and nothing stands between, the banks are smooth, and drifts are spots)
 	uint tear = packHalf2x16(vec2(0.62 * n40 + 0.44 * n16 + 0.32 * n6 + 0.28 * fray, 2.5 * (1.0 - 0.27 * smoothstep(0.0, 11.0, pxm)) * (1.0 - smoothstep(12.5, 29.0, pxm))));
@@ -556,9 +663,14 @@ BsGround bs_ground(vec3 pw, vec3 ps, vec3 dx, vec3 dy, vec3 nrm, float up, float
 		float hi = (rest + sl) * hk;
 		sl *= 1.0 - hk;
 		rest *= 1.0 - hk;
+		// (a fell-field's fines lie between the rock the frost has broken: up there the patches are the biome's own scree)
+		float pa = s == 0 ? pat.x : pat.y;
+		float broken = hi * max(pa, 0.0);
+		sc += broken;
+		hi -= broken;
 		float ho = bs_torn(max(low * p2.z, bog), tr.x, tr.y) * rest * smoothstep(p2.w, p2.w + 0.0085, up);      // (a salt or a clay pan lies level; the others' limit is under any slope)
 		rest -= ho;
-		float pa = (s == 0 ? pat.x : pat.y) * rest;
+		pa = abs(pa) * rest;
 		rest -= pa;
 		// the grass stands on the gentler soils, by the rain, in patches, as high as the biome's air lets it
 		vec4 p4 = bs_t(35, row);
@@ -606,7 +718,7 @@ BsGround bs_ground(vec3 pw, vec3 ps, vec3 dx, vec3 dy, vec3 nrm, float up, float
 		bs_offer(pk, between * (1.0 - o.rock), pr * 64 + 2);
 		all = mix(all, bs_t(5, pr).rgb * (1.0 - o.rock), between);
 	}
-	all /= max(1.0 - o.rock, 0.004);
+	all *= (1.0 + (0.18 * n16 + 0.30 * n40) * smoothstep(30.0, 140.0, eye)) / max(1.0 - o.rock, 0.004);
 	// THE CLIMATE: the woods and the snow pass over a kilometre and more, not at the line, so they have a smooth map of their own
 	vec4 cl = textureLod(bs_climate, uv, 0.0);
 	o.snow_y = cl.r;
