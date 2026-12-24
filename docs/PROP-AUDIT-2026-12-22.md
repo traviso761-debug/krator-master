@@ -63,10 +63,28 @@ the manifest was rebuilt on 2026-12-13, the packs on 2026-12-10.
 - `vehicles_test` and `legacy_furniture_godot_test` pass. The first also expected 11 gallery cards; the settlement builder's, added on 2026-12-17, makes 12.
 - All 23 were looked at: textured, on the floor, in scale. The mirror of `yuni_court_brass_washstand` is a frame with nothing in it.
 
+**All furniture packs exported again** (`ad63a9d63`, 2026-12-23). The shared catalogue packs held the catalogue as it was on 2026-12-10.
+
+- 317 of the 4,158 pieces changed and 3,841 are the same to the vertex; 12 newer Xanadu pieces (eight shop signs, two stall canopies, a lantern
+  post, a goods cover) joined; none was lost. The 23 baths moved into the usual shards and `catalog-props-5.glb` is gone.
+- One piece of each kind of change was pictured before and after (54 pairs, and the 12 new pieces): `packs-before-after-1.jpg` to `-5.jpg`, `packs-new-pieces.jpg`.
+  Most are more detail (turned legs, hinges, chest feet, better statues). Faults that went away: a second carpet standing upright through the
+  glazier carpet, painted panels standing on edge on four tables and desks, the Vrivolci torc hearth's twisted base, the talovolci stele's buried
+  spirals, open-topped hats.
+- The four towns with a small pack of their own (`godot/data/` `halls/props`, `qiblai/chapels/props`, `theodiga/props`, `xanadu/props`) were exported
+  again too, same pieces. **Fix 1 had missed them:** 129 of their picture materials were still upside down. No tracked GLB has one now.
+- `godot/data/modhouse/furniture.json` follows: three generic pieces (poor chest, larder, locker) grew 1 to 3 cm and cost slightly more to build.
+
+- Tests: vehicles, legacy furniture, modhouse furniture and drawing, girder, battered port, esper, qiblai, guild halls, grand chapels, oidong and
+  theodiga pass. Five more fail, on the same lines with the old packs as with the new: see below.
+
 **Found while testing, not fixed:**
 
-- The rest of the catalogue packs are behind the catalogue too: at least 305 pieces have changed since 2026-12-10, and 12 newer Xanadu pieces
-  (shop signs, stall canopies, a lantern post, a goods cover) are not in the shared packs. It takes a full re-export (258 MB) and a look at what changes.
+- `core/hamlet/rooms/rooms.json` (the furnished village houses) has been behind the catalogue since 2026-12-08, so `test-rooms.js` fails on "the bake is
+  current". A fresh bake refurnishes all 111 layouts and leaves six Qiblai homes short of a bed, a hearth or a container, so it needs its own look.
+- Failing with the old furniture and the new alike: `xa_theodiga_town_test` and `erewhon_test` (buildings drawn as plain massing; for Theodiga, the
+  local Xanadu kit pack lacks the newer `xa_atl_*` houses), `xa_furnish_test` (Caves of Ice has 12 pieces of 18), `qiblai/lamps_test` (one lamp-pool
+  check), `waves_abc_integration_test` (two station-placement checks).
 - `xanadu_gold_stations_test` still fails on three older Strongwall collider overlaps.
 
 ## In short
