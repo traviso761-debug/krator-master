@@ -994,7 +994,7 @@ static func _can_stand(clip: String, fig: Variant, seated: bool) -> bool:
 	return true
 
 
-## an activity's prop in the hands for as long as the activity lasts, then what they held before it (e["act_base"]). A load
+## an activity's prop in the hands from this stop until the next one, then what they held before it (e["act_base"]). A load
 ## stays in the hand (_sync_carry's lock_hold), and a prop whose file is not in this checkout leaves the hands as they are
 static func _hold_for_act(e: Dictionary, prop: Variant) -> void:
 	var fig = e.get("fig")
