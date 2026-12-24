@@ -195,7 +195,8 @@ var session := 0
 var bout_i := 0                   # the bout in this session (0..BOUTS_PER_SESSION-1)
 var n_bouts := 0                  # bouts begun since the show began
 var card: Dictionary = {}
-var next_card: Dictionary = {}
+var next_card: Dictionary = {}    # the bout to come, once its set is in or on its way
+var called: Dictionary = {}       # the card somebody has called for that bout (`call_card`); empty, it goes by lot
 var winner := ""
 var fight_len := 0.0              # the self-resolving bout's length (no engine)
 var arousal := 0.0
@@ -237,6 +238,39 @@ func pick_card(n: int) -> Dictionary:
 		if r < acc:
 			return c2
 	return CARDS[0]
+
+
+## a card of one's own: who comes in by the W gate and who by the E, on the set that such a match has in CARDS
+static func own_card(a: Array, b: Array) -> Dictionary:
+	var beasts := (a + b).any(func(k: String) -> bool: return (KINDS[k] as Dictionary).has("fauna"))
+	var stage := ("posts" if (a + b).has("unarmed") else "hunt") if beasts else ("barricades" if a.size() + b.size() > 2 else "clear")
+	return {"key": "own", "w": 0, "note": "a match of one's own", "a": a, "b": b, "stage": stage}
+
+
+## the card of the bout to come: what it is to be by lot or by call, or, its set once in or on its way, what it is
+func coming() -> Dictionary:
+	if not next_card.is_empty():
+		return next_card
+	return pick_card(n_bouts) if called.is_empty() else called
+
+
+## the bout to come is to be `c`, or by lot again ({}). It has its own set as long as none is on its way in; after that its fighters meet
+## in the one that is there. Nothing starts sooner or later for it
+func call_card(c: Dictionary) -> void:
+	called = c
+	if next_card.is_empty():
+		return
+	var there: String = next_card["stage"]
+	next_card = {}
+	next_card = coming().merged({"stage": there}, true)
+	if phase == "fill":
+		card = next_card
+
+
+## how long the phase that is on has still to go, seconds (a bout is over sooner if somebody wins it)
+func left() -> float:
+	var whole: float = {"fill": FILL_S, "enter": ENTER_S, "fight": FIGHT_MAX_S, "after": AFTER_S, "change": CHANGE_S, "empty": EMPTY_S, "interval": INTERVAL_S}[phase]
+	return maxf(0.0, whole * pace - t)
 
 
 static func side_str(list: Array) -> float:
@@ -1249,7 +1283,7 @@ func step(dt: float) -> void:
 			# the old set out in the first half, the next card's in the second
 			if t >= CHANGE_S * pace * 0.5 and next_card.is_empty():
 				_prune_out()
-				next_card = pick_card(n_bouts)
+				next_card = coming()
 				_set_stage(next_card, clock)
 			if t >= CHANGE_S * pace:
 				bout_i += 1
@@ -1262,7 +1296,7 @@ func step(dt: float) -> void:
 			if t >= INTERVAL_S * pace:
 				session += 1
 				bout_i = 0
-				next_card = pick_card(n_bouts)
+				next_card = coming()
 				card = next_card
 				_go("fill")
 				_set_stage(card, clock)
@@ -1279,6 +1313,7 @@ func _prune_out() -> void:
 func _begin_bout() -> void:
 	card = next_card
 	next_card = {}
+	called = {}
 	winner = ""
 	n_bouts += 1
 	_go("enter")

@@ -362,8 +362,8 @@ From the integration round (`claude/merge-1205`, 2026-12-08; reds it found on `m
 - **Theodiga's open items**: `xnBand` over Xanadu-lineage hollow buildings; the Qiblai modular houses' triangle caps
   (`test-modular-draw.js` 13/2); a paddy drawer; `foliage.tea.clipped` (PROMPTS-NEEDED §107); the as-built probe's budgets
   and nightly run; `settlements/theodiga` has no build.py (check_stale NO-MANIFEST).
-- **The Thunderdome**: a full house's crowd costs about 50 ms a frame (`step_external_pool`); `tools/kit_pack.py` drops
-  canvas textures (post-apoc `chain`).
+- **The Thunderdome**: measure a full house's frame again on the RTX (its crowd took about 50 ms of it; most of that was one write to
+  the shared clips, gone since: `godot/arena/README.md`, "Frame cost"); `tools/kit_pack.py` drops canvas textures (post-apoc `chain`).
 - **Erehwon city_block with the full lake pack**: 33 fps at noon, render CPU 16-21 ms over about 7,500 draws
   (HANDOFF-OPEN-WORLD-PERF-2026-12-14.md, its 12-17 section).
 

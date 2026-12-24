@@ -6486,7 +6486,11 @@ func play(clip: String) -> void:
 			once = c.get("loop", true) == false
 	if not once:
 		looping = clip
-	player.get_animation(clip).loop_mode = Animation.LOOP_NONE if once else Animation.LOOP_LINEAR
+	# (written only when it differs: the clips are one library for every figure of this body, and any write to one makes each of their players
+	# build its whole cache of tracks anew, 0.25 ms a figure a write)
+	var loop := Animation.LOOP_NONE if once else Animation.LOOP_LINEAR
+	if player.get_animation(clip).loop_mode != loop:
+		player.get_animation(clip).loop_mode = loop
 	player.play(clip, 0.25)
 
 

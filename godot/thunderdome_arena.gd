@@ -2,8 +2,9 @@ extends Node3D
 ## THE THUNDERDOME, a working arena (job D of the asset-pack study, HANDOFF-PACK-LESSONS-2026-12-16.md; the owner chose the
 ## post-apoc kit's `arena`). A scene of its own: the building from the post-apoc kit pack, and on it the show that
 ## arena/arena_plan.gd keeps (KArenaPlan: the timetable, the cards, the stage sets, the places and the crowd's schedule).
-##   <godot> --path godot res://thunderdome_arena.tscn
-##   ... '--' --cam=seat|floor|box|high          where the camera stands (default high); keys 1-4 the same, Space pauses
+##   <godot> --path godot res://thunderdome_arena.tscn      with the shared toolbar: a camera to fly, who fights next, and a fighter
+##                                               to take in hand (arena/arena_host.gd, arena/arena_hand.gd); not with --shots or --perf
+##   ... '--' --cam=seat|floor|box|gate|high     where the camera stands at first (default high)
 ##   ... '--' --shots=<prefix> --at=30,80,...    a PNG at each show second (fixed 1/30 s steps), then quit
 ##   ... '--' --perf=<seconds> --perf-at=<s>     frame times measured for `perf` seconds from show second `perf-at`
 ##   ... '--' --pace=<k>                         every show time scaled by k (0.25: a session in about 2.5 minutes)
@@ -32,6 +33,8 @@ const Plan := preload("res://arena/arena_plan.gd")
 const Gate := preload("res://arena/arena_gate.gd")
 const PitGate := preload("res://arena/arena_pit_gate.gd")
 const Ways := preload("res://arena/arena_ways.gd")
+const Host := preload("res://arena/arena_host.gd")
+const FlyCamera := preload("res://krator/fly_camera.gd")
 const PartyCombat := preload("res://krator/party/kparty_combat.gd")
 const SkyScript := preload("res://krator/sky.gd")
 
@@ -60,6 +63,9 @@ var portcullis := {}                     # gate -> its portcullis (arena/arena_g
 var piece_nodes := {}                    # piece id -> {node, sledge}
 var _glb_cache := {}
 var _slots := {}
+var crowd_on := true                     # the spectators are drawn
+var crowd_waits := false                 # the crowd stands as it is in this frame (its time is made up in the next)
+var _crowd_dt := 0.0
 var paused := false
 var shots: Array = []
 var shot_prefix := ""
@@ -112,7 +118,17 @@ func _ready() -> void:
 	add_child(spawner)
 	_build_crowd()
 	_place_camera()
+	if shot_prefix == "" and perf_s <= 0.0 and not headless_test:
+		mount_host()
 	print("THUNDERDOME census=%s pool=%d" % [plan.census(), pool_max])
+
+
+## the toolbar and the player's controls (arena/arena_host.gd). Shots, measurements and tests run the show without them, or mount them themselves
+func mount_host() -> Node:
+	var host := Host.new()
+	host.name = "Host"
+	add_child(host)
+	return host
 
 
 func phase_name() -> String:
@@ -165,7 +181,7 @@ func _stage() -> void:
 	sand.material_override = sm2
 	sand.name = "PitSand"
 	add_child(sand)
-	cam = Camera3D.new()
+	cam = FlyCamera.new()
 	cam.fov = 60.0
 	cam.far = 900.0
 	add_child(cam)
@@ -679,7 +695,7 @@ func _step_bars(step: float) -> void:
 		var wait := 0.0
 		if plan.phase == "enter":
 			mps /= plan.pace
-		elif plan.phase == "after" and not _after_walk:
+		elif plan.phase == "after" and plan.t <= SALUTE_S * plan.pace:
 			wait = SALUTE_S * plan.pace - plan.t
 			way = plan.way_out(g, node.position)
 		due[g] = minf(due[g], wait + Plan.gate_ahead(g, node.position, way, size.z * 0.5) / mps)
@@ -829,9 +845,12 @@ func _people_for(i: int) -> String:
 func _step_crowd(dt: float, haul: Dictionary) -> void:
 	if crowd == null:
 		return
+	_crowd_dt += dt
+	if crowd_waits:
+		return
 	var npcs: Array = crowd.get("npcs")
 	_slots = {}
-	var acts: Array = plan.crowd_actors()
+	var acts: Array = plan.crowd_actors() if crowd_on else []
 	stats["crowd_max"] = maxi(int(stats["crowd_max"]), acts.size())
 	for a: Dictionary in acts:
 		var si: int = a["si"]
@@ -846,7 +865,8 @@ func _step_crowd(dt: float, haul: Dictionary) -> void:
 		if slot3 < npcs.size():
 			_bind(npcs[slot3], drag_hands[d], slot3)
 	var t_p := Time.get_ticks_usec()
-	crowd.call("step_external_pool", dt, cam.global_position, _slots)
+	crowd.call("step_external_pool", _crowd_dt, cam.global_position, _slots)
+	_crowd_dt = 0.0
 	_pool_ms = float(Time.get_ticks_usec() - t_p) / 1000.0
 
 
@@ -944,6 +964,9 @@ func _start_fight() -> void:
 		plan.external_fights = false
 		return
 	plan.external_fights = true
+	# (the bout is ticked by its own step(), below. Its director's _process, which Godot switches on as the node gets ready, ticked it a second
+	# time in every drawn frame: blows landed in half their time, and a paused bout went on)
+	(combat.get("director") as Node).set_process(false)
 	combat.connect("fight_over", Callable(self, "_on_fight_over"))
 	combat.connect("fighter_down", Callable(self, "_on_fighter_down"))
 	stats["bouts_engine"] = int(stats["bouts_engine"]) + 1
@@ -983,10 +1006,7 @@ func _clear_fighters() -> void:
 
 
 func _is_down(node: Node3D) -> bool:
-	if combat == null or not is_instance_valid(node):
-		return false
-	var cond := String(combat.call("condition", node)).to_lower()
-	return cond.contains("down") or cond.contains("dead") or cond.contains("out")
+	return combat != null and is_instance_valid(node) and String(combat.call("condition", node)) == "down"
 
 
 ## the fallen, each dragged off by a pair of attendants: they walk in from off stage through the fallen's own gate,
@@ -1064,13 +1084,7 @@ func _step_drags() -> void:
 func _walk_out() -> void:
 	for f: Dictionary in fighters:
 		var node: Node3D = f["node"] if is_instance_valid(f["node"]) else null
-		if not is_instance_valid(node):
-			continue
-		var down := false
-		if combat != null:
-			var cond := String(combat.call("condition", node))
-			down = cond.to_lower().contains("down") or cond.to_lower().contains("dead") or cond.to_lower().contains("out")
-		if down:
+		if node == null or _is_down(node):
 			continue
 		node.call("go_to", plan.way_out(String(f["home"]), node.position))
 
@@ -1183,7 +1197,13 @@ func _perf(dt: float) -> void:
 # ---------------------------------------------------------------------------- the camera
 
 func _place_camera() -> void:
-	match cam_mode:
+	var v := view_of(cam_mode)
+	cam.look_from(v[0], v[1])
+
+
+## one of the scene's views: [the eye, what it looks at]
+func view_of(mode: String) -> Array:
+	match mode:
 		"seat":
 			# a seated spectator's eye, the fourth row, the south-east quadrant, looking at the floor
 			# (a place nobody of the pool takes, so the eye is not inside a spectator)
@@ -1196,29 +1216,12 @@ func _place_camera() -> void:
 				if not taken.has(i6) and int(p["quad"]) == 0 and int(p["row"]) == 3 and float(p["aisle_d"]) > 2.0:
 					pl = p
 					break
-			var e: Vector3 = (pl.get("pos", Vector3(14, 5, 12)) as Vector3) + Vector3(0, Plan.EYE_SEATED, 0)
-			cam.position = e
-			cam.look_at(Vector3(-2, 0.8, -3), Vector3.UP)
+			return [(pl.get("pos", Vector3(14, 5, 12)) as Vector3) + Vector3(0, Plan.EYE_SEATED, 0), Vector3(-2, 0.8, -3)]
 		"floor":
-			cam.position = Vector3(-7.5, 1.65, 4.0)
-			cam.look_at(Vector3(4, 2.4, -6), Vector3.UP)
+			return [Vector3(-7.5, 1.65, 4.0), Vector3(4, 2.4, -6)]
 		"box":
 			# a box guest's eye, front chairs, between the middle two
-			cam.position = Vector3(0.0, Plan.box_deck() + Plan.BENCH_H - Plan.SEAT_UP + Plan.EYE_SEATED + 0.1, -(Plan.BOX_R0 + Plan.BOX_SEAT_IN + 0.35))
-			cam.look_at(Vector3(0, 0.8, 1.0), Vector3.UP)
+			return [Vector3(0.0, Plan.box_deck() + Plan.BENCH_H - Plan.SEAT_UP + Plan.EYE_SEATED + 0.1, -(Plan.BOX_R0 + Plan.BOX_SEAT_IN + 0.35)), Vector3(0, 0.8, 1.0)]
 		"gate":
-			cam.position = Vector3(-9.0, 1.7, -0.8)
-			cam.look_at(Vector3(12, 1.5, 0), Vector3.UP)
-		_:
-			cam.position = Vector3(0, 26, 38)
-			cam.look_at(Vector3(0, 1, -2), Vector3.UP)
-
-
-func _unhandled_input(ev: InputEvent) -> void:
-	if ev is InputEventKey and (ev as InputEventKey).pressed:
-		var k := (ev as InputEventKey).keycode
-		if k == KEY_SPACE:
-			paused = not paused
-		elif k >= KEY_1 and k <= KEY_5:
-			cam_mode = ["high", "seat", "floor", "box", "gate"][k - KEY_1]
-			_place_camera()
+			return [Vector3(-9.0, 1.7, -0.8), Vector3(12, 1.5, 0)]
+	return [Vector3(0, 26, 38), Vector3(0, 1, -2)]

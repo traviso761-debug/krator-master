@@ -523,7 +523,7 @@ const CURATED := {
 		"source": "godot/arena",
 		"tag": "Godot Native · Timetabled Bouts & Crowd",
 		"scene": "res://thunderdome_arena.tscn",
-		"blurb": "The post-apoc kit's arena with its show running: Voth's eight weighted fight cards on a timetable (fill, enter, fight, change, empty), stands re-raked so every seat sees the 6 m circle, a VIP box, stage crews hauling sets through the gates, the fallen dragged off, and a see-through chain-link cage. Keys 1-4: seat, floor, box, high."
+		"blurb": "The post-apoc kit's arena with its show running: Voth's eight weighted fight cards on a timetable (fill, enter, fight, change, empty), stands re-raked so every seat sees the 6 m circle, a VIP box, stage crews hauling sets through the gates, the fallen dragged off, and a see-through chain-link cage. Its toolbar has the camera and five views, chooses who fights next, and hands you one of the fighters (J)."
 	},
 	"native:girder": {
 		"name": "Girder (Gördar) — Cyclopean Steel-Ruin Refuge, Market & Rural Hub",

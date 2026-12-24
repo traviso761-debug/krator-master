@@ -810,7 +810,8 @@ func _movers(ph: String) -> Array:
 	var out: Array = []
 	var add := func(what: String, who: String, at: Vector3, yaw: float, size: Vector3, led: bool = true) -> void:
 		out.append([what, who, "E" if at.x > 0.0 else "W", _box(at, yaw, size.x, size.y), size.z, led])
-	var bout := ph == "fight" or ph == "after" and not bool(arena.get("_after_walk"))
+	var P := arena.get("plan") as KArenaPlan
+	var bout := ph == "fight" or ph == "after" and P.t <= float(arena.get("SALUTE_S")) * P.pace
 	for fd: Dictionary in arena.get("fighters"):
 		var node: Node3D = fd["node"] if is_instance_valid(fd["node"]) else null
 		if node == null:
@@ -827,7 +828,6 @@ func _movers(ph: String) -> Array:
 			add.call("strays" if stray else "fallen", fd["kind"], node.global_position, node.rotation.y - PI / 2, Vector3(maxf(big.z, 1.8) * 0.5, big.x * 0.5, minf(big.x, big.y)), led)
 		else:
 			add.call("strays" if stray else "fighters in" if ph in ["enter", "fight"] else "fighters out", fd["kind"], node.global_position, 0.0, Vector3(big.z * 0.5, big.x * 0.5, big.y), led)
-	var P := arena.get("plan") as KArenaPlan
 	var gone_for := func(whom: Dictionary) -> Array: return (arena.get("drags") as Array).filter(func(d: Dictionary) -> bool:
 		return P.clock >= float(d["t0"]) and is_instance_valid(d["node"]) and whom.has((d["node"] as Node3D).get_instance_id())).map(
 		func(d: Dictionary) -> int: return int(d["pair"]))

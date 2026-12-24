@@ -12,22 +12,76 @@ own; putting it in a town is the owner's choice.
 | `arena/arena_pit_gate.gd` | the gate in the pit's wall before it: the kit's cut out of the building's mesh, and one as high as the portcullis built in its place |
 | `arena/arena_ways.gd` | the crowd's ways in where the kit's walls stood in them: the doorways through the corridors' walls, the S tunnel and the S gate |
 | `arena/arena_kit_work.gd` | what the last two share: triangles taken out of the building's mesh, moved or cut, and new boxes drawn in the kit's manner |
+| `arena/arena_host.gd` | the toolbar: the shared one with its fly camera, and the arena's rows on it: who fights next, and whom to fight as |
+| `arena/arena_hand.gd` | a fighter in hand: the camera over its shoulder, its walk, its blows and its guard |
 | `krator/sim/town/ktown_walk.gd` | the shared walk graph (RECONCILE step 5, the recon-walk session's file, taken as it stood: on a merge take theirs) |
 | `tests/arena/thunderdome_timetable_test.gd` | headless: the timetable, the stage swaps, the crowd's walk and the sight lines; `'--' --scene` also runs the scene's director for a session |
+| `tests/arena/arena_host_test.gd` | headless: a card called at any point of the show; `'--' --scene` plays the scene by its keys and its mouse |
 
 ## Run
 
 ```
-godot --path godot res://thunderdome_arena.tscn                         # keys 1-5: high, seat, floor, box, gate
+godot --path godot res://thunderdome_arena.tscn                         # with the toolbar, as from the gallery
 godot --path godot res://thunderdome_arena.tscn -- --cam=seat --shots=shots/td --at=30,70,95
 godot --path godot res://thunderdome_arena.tscn -- --cam=floor --perf=10 --perf-at=75
 godot --headless --path godot --script res://tests/arena/thunderdome_timetable_test.gd
+godot --headless --path godot --script res://tests/arena/arena_host_test.gd
+godot --headless --fixed-fps 30 --path godot --script res://tests/arena/arena_host_test.gd -- --scene --part=pick
 ```
 
 Every run takes a lane (`python tools/harness.py lock --lane auto ...`; shots and perf on `--lane rtx`).
 The scene needs these git-ignored or LFS inputs in place: `data/kits/post-apoc.glb(.json)`, `data/props/{outlaws,world,ruins,trade}`,
 `data/stations/voth_arcologies`, `data/vehicles` (the beasts' rigs), `data/characters` and the library sets the scene's own
 pieces use (`metal.iron`, `metal.steel.brushed`, `wood.reclaimed`, `earth.floor.packed`, `cloth.velvet`, `cloth.canvas`).
+
+## The toolbar
+
+Opened from the gallery, or by its scene, the arena has the shared toolbar (`krator/host_ui.gd`) over the shared fly camera
+(`krator/fly_camera.gd`). `mount_host` puts it there. The runs with `--shots` or `--perf`, and the timetable's test, have none.
+
+- **The camera.** WASD, Q and E fly it, a drag turns it, the middle button carries it round what it looks at, the wheel takes it
+  nearer. Keys 1 to 4 are its speeds. The five views (over the arena, a seat, the pit floor, the box, the W gate) are in the
+  toolbar's list, and `,` and `.` step through them; the map (M) takes it anywhere.
+- **The show.** Space stops it and lets it go on. K hides the spectators. The hour is the sky's only.
+- **Who fights next.** "Next" has the lot, the eight cards and a match of one's own: up to three at each gate, the third a man (a
+  third beast would walk in inside the second). To choose anybody in the gates' rows makes it one's own. It is for the next bout
+  only, and nothing starts sooner or later for it (`KArenaPlan.call_card`, tested at 46 points of the show). It has its own set,
+  unless another is already on its way in: then they meet in that one.
+- **Bring them on** (N) runs the show at twelve times its pace, or what the machine can do, until the next bout's fighters come in.
+  Nothing is skipped: the set is hauled and the crowd walks as ever, the crowd in longer strides.
+- **Fight as** (J, or one of the buttons) takes a fighter in hand; between two bouts it books one of the next.
+
+## A fighter in hand
+
+Man or beast, over its shoulder. It comes in by its gate like the others with the camera behind it, and is the player's from the
+gong until it falls or the winners walk out. Then, or at J, Escape or the x of its window, it is its own again, and the camera is
+free where it stands. Shift+J goes on to the next who stands.
+
+| Key | What |
+|---|---|
+| WASD, Shift | walk, as the camera looks; run |
+| the mouse, its wheel | look round; the camera nearer or further |
+| left, right button | a light blow, a heavy one: where the cross is, if it is on somebody in reach, or else at whoever is nearest before it |
+| Q, C, F | parry; dodge; the guard up, and down |
+| Tab | the pointer free for the toolbar, and back |
+
+A blow on its way to it is a red ring closing on the cross. The engine lets a blow be parried in its last 0.08 to 0.22 s only, by
+the fighter's skill: there the ring is gold, and Q works, and opens the other to a riposte. Pressed too soon it costs breath and
+does not work again for a fifth of a second.
+
+The bout stays the engine's (`krator/party/kparty_combat.gd`). It is given the orders a party's member walked by hand gets, and the
+fighter has the skill, the breath and the wounds it had. Two things are different while it is in hand. It does not lose its nerve
+and run, which is the player's to do. And as the engine knows nothing of the pit, `arena_hand.gd` keeps it off the pit's wall, off
+the set and off the others. (The others are not held in the pit yet: see "Not right yet", below.)
+
+The camera stays over the sand, out of the pieces of the set, and in the gate under the raised bars; who gets between it and the
+fighter is not drawn as long as he is there.
+
+**Tested** (`arena_host_test.gd`; its head says what each of its six parts plays, by the same keys and mouse the player has).
+
+**Put right on the way.** A bout was ticked twice in every frame, by the scene and by its own director: blows landed in half their
+time, and it went on in a pause. It is ticked once now. And a fighter who was only worn out counted as fallen: he was left standing
+in the pit after his win, or dragged off.
 
 ## The show
 
@@ -175,9 +229,22 @@ place, flush with the floor.
 
 ## Frame cost
 
-With the house full (246: 240 spectators, the box's six) and on its feet after a bout, from the floor camera on the
-RTX 5060: 77-80 ms a frame at p50, 560 draw calls, 2.4 M primitives. Nearly all of it is the crowd's own step
-(`KratorSimCrowd.step_external_pool`, 50 ms a frame) for 246 figures cheering; the arena's binding of them costs 2 ms and
-the plan and the fight 18 ms. Far meshes are built for every figure (12 m) and shared poses from 16 m; sharing from
-10.5 m measured slower. The crowd module's cost for a full house is its owners' to cut (a follow-up), or the pool can be
-made smaller (`pool_max`).
+With the house full (246: 240 spectators, the box's six) and on its feet after a bout, from the floor camera on the RTX 5060, a
+frame took 77-80 ms at p50 (560 draw calls, 2.4 M primitives): 50 ms the crowd's own step (`KratorSimCrowd.step_external_pool`),
+18 the plan and the fight, 2 the arena's binding of the crowd. **To be measured again there: most of the crowd's 50 ms is gone.**
+
+It was one write. The clips are one library for every figure of a body, and `KCharFigure.play` set a clip's loop mode each time it
+began it. Any write to a clip has every player that holds it build its tracks anew, so with each spectator who rose or sat, all the
+others were built again. Now it is written only when it differs. In a cloud container, whose processor takes four times as long,
+without drawing, 60 frames each:
+
+| 246 spectators, the crowd's step in ms | before: p50, p95 | after: p50, p95 |
+|---|---|---|
+| a quiet house (a clip begun in every third frame) | 32, 89 | 4, 9 |
+| a house on its feet (two in every frame) | 201, 312 | 10, 19 |
+
+This is in the shared figure (`krator/character/kchar_figure.gd`), so every crowd in the project has it. `arena_host_test.gd` holds it.
+
+What is left is mostly the fighters' own: clothes, skirts and poses at full detail, 9-15 ms each in that container. Far meshes are
+built for every figure (12 m) and shared poses from 16 m; sharing from 10.5 m measured slower. A smaller pool (`pool_max`), or K, is
+cheaper still.

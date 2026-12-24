@@ -73,6 +73,7 @@ var _disp_bar: BarMeter
 var _combat_hdr_lbl: Label
 var _combat_bar_rows: Array = []   # [{lbl, bar}]
 var _limb_cells: Array = []        # [{lbl, bar}]
+var _need_hdr_lbl: Label
 var _need_cells: Array = []        # [{lbl, bar}]
 var _ties_box: VBoxContainer
 var _household_lbl: Label
@@ -331,7 +332,8 @@ func _init() -> void:
 	_det_box.add_child(_det_grid)
 
 	# Need Bars Section
-	_npc_box.add_child(_sec_lbl("NEED BARS (FULFILLMENT)"))
+	_need_hdr_lbl = _sec_lbl("NEED BARS (FULFILLMENT)")
+	_npc_box.add_child(_need_hdr_lbl)
 	var need_grid := GridContainer.new()
 	need_grid.columns = 2
 	need_grid.add_theme_constant_override("h_separation", 8)
@@ -576,6 +578,7 @@ func show_status(data: Dictionary, chrome_vis: bool = true) -> void:
 		_det_head.text = ("▾ " if det_open else "▸ ") + "KIT & SKILLS" + ("" if det_open else "  (%d)" % (_det_grid.get_child_count() / 2))
 
 		var nbars: Array = data.get("need_bars", []) as Array
+		_need_hdr_lbl.visible = not nbars.is_empty()      # (nobody's needs are sent for a fighter: no heading over nothing)
 		for ni: int in range(_need_cells.size()):
 			var ncell: Dictionary = _need_cells[ni] as Dictionary
 			var nlbl := ncell["lbl"] as Label
