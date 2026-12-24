@@ -397,6 +397,9 @@ func _indoor_split(P: Dictionary) -> int:
 ## piece's cut is its own (IndoorSplit is static, on that piece's arrays only), so a kit's pieces are cut as one group task
 ## across the pool. Returns the wall-clock microseconds; indoor_split_us still sums each piece's own time.
 ## --serial-indoor-split cuts them one by one as before (the A/B)
+## HALF THE POOL, NOT ALL OF IT (2026-12-24): the renderer culls and sorts each frame with tasks in this same pool, and the
+## main thread waits for them. With a task on every thread a frame stood still for as long as the kit's cut took (2.8 s in
+## xanadu.glb's 3.3 s, 1.3 of 1.5 in xanadu-atitlan's, 0.9 of 1.3 in qiblai's)
 func _indoor_split_all(Ps: Array) -> int:
 	if Ps.is_empty():
 		return 0
@@ -405,7 +408,7 @@ func _indoor_split_all(Ps: Array) -> int:
 		for P_v: Variant in Ps:
 			_indoor_split(P_v as Dictionary)
 		return Time.get_ticks_usec() - ts
-	var gid := WorkerThreadPool.add_group_task(_indoor_cut_at.bind(Ps), Ps.size(), -1, true, "indoor split")
+	var gid := WorkerThreadPool.add_group_task(_indoor_cut_at.bind(Ps), Ps.size(), maxi(2, OS.get_processor_count() / 2), true, "indoor split")
 	WorkerThreadPool.wait_for_group_task_completion(gid)
 	for P_v: Variant in Ps:
 		indoor_split_us += int((P_v as Dictionary).get("_cut_us", 0))
