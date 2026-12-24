@@ -16,6 +16,7 @@ const CliffLiftScript := preload("res://krator/cliff_lift.gd")
 const LineTrainScript := preload("res://krator/line_train_spline.gd")
 const SbSeat := preload("res://strongbow/sb_seat.gd")
 const SbHomes := preload("res://strongbow/sb_homes.gd")
+const SbRooms := preload("res://strongbow/sb_rooms.gd")
 const LIFTS := "res://data/strongbow/lifts.json"
 const PAGE := Vector3(0.0, -900.0, 31.876)
 const CLEAR_UNDER := 4.4              # the lowest ceiling over a car at its top stop, page metres (L1 under the first drum, 109.6 to 114)
@@ -27,6 +28,8 @@ const CARS := {
 	"L2a+L2b": {"at": Vector2(46.2, 84.8), "half": 2.3, "ry": -PI * 0.5, "edge": 3.4},
 	"W1": {"at": Vector2(-101.0, -3.754), "half": 2.8, "ry": -PI * 0.5, "edge": 3.7},
 }
+## the drums it passes: their lowest storeys (strongbow/sb_rooms.gd), page metres over the floor
+const DRUM_STOPS := {"L1": [[42.0, "Drum 6.1"], [75.0, "Drum 6.0"], [114.0, "Drum 5.1"]]}
 ## what of the shell a car would run through: T1's ring eave over L2 (page boxes)
 const SHAFT_CUTS := [AABB(Vector3(43.6, 115.6, 82.2), Vector3(5.2, 1.6, 5.2))]
 ## the doors a person passes on the way from the plaza to T1, opened to DOOR_H (page x, floor y, z; half width, half depth)
@@ -134,6 +137,9 @@ func _lifts() -> void:
 		var stops := []
 		for s: Dictionary in l["stops"]:
 			stops.append({"y": (float(s["y"]) - y0) * k, "label": str(s.get("label", ""))})
+		for s: Array in DRUM_STOPS.get(l["id"], []):
+			stops.append({"y": (float(s[0]) - y0) * k + SbRooms.UP_FLOOR, "label": s[1]})
+		stops.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a["y"]) < float(b["y"]))
 		var deck := float(C["half"]) * 2.0 * k
 		var n := CliffLiftScript.new()
 		n.name = "Lift_" + str(l["id"]).replace("+", "_")

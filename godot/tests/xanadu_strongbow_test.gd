@@ -9,8 +9,12 @@ const SbHuman := preload("res://strongbow/sb_human.gd")
 const SbSeat := preload("res://strongbow/sb_seat.gd")
 const SbRefit := preload("res://strongbow/sb_refit.gd")
 const SbHomes := preload("res://strongbow/sb_homes.gd")
-const SbMount := preload("res://xanadu/xa_strongbow_mount.gd")
+const SbFurnish := preload("res://strongbow/sb_furnish.gd")
+const SbRooms := preload("res://strongbow/sb_rooms.gd")
+const SbInner := preload("res://strongbow/sb_inner.gd")
+const XaFurnish := preload("res://xanadu/xa_furnish.gd")
 const XaRooms := preload("res://xanadu/xa_rooms.gd")
+const SbMount := preload("res://xanadu/xa_strongbow_mount.gd")
 
 var scene: Node3D = null
 var frame := 0
@@ -52,6 +56,7 @@ func _process(_d: float) -> bool:
 		if sb == null:
 			return _end()
 		_site()
+		_wall()
 		sb.call("build_now")
 		if not bool(sb.get("built")):
 			ok("the design's export builds", false)
@@ -59,6 +64,7 @@ func _process(_d: float) -> bool:
 		for l: Node in _refit().get("lifts"):
 			l.set_physics_process(false)
 		_refit().set_physics_process(false)
+		_stand_rooms()
 		built_at = Engine.get_physics_frames()
 		return false
 	if Engine.get_physics_frames() < built_at + 4:      # the bodies are in the space after a step
@@ -79,12 +85,14 @@ func _process(_d: float) -> bool:
 	_lifts()
 	_doors()
 	_steps()
+	_ways()
 	_scree()
 	_rooms()
+	_arcology()
 	_caravan()
 	_line()
 	hill_at = Engine.get_physics_frames()
-	print("report: ", _rep(["rows", "stalls", "doors", "cleared", "drape", "rock", "colliders", "phase_ms", "metrics"]))
+	print("report: ", _rep(["rows", "stalls", "doors", "cleared", "drape", "rock", "colliders", "phase_ms", "metrics", "rooms"]))
 	return false
 
 
@@ -147,6 +155,208 @@ func _site() -> void:
 	empty.call("build_now")
 	ok("  negative: a mount with no ground builds nothing", not bool(empty.get("built")) and empty.get_child_count() == 0)
 	empty.free()
+
+
+## THE WALL: the Great Cataract and the table's edge in line with Strongbow (the owner, 2026-12-23: "line it up"). In the mount's
+## frame, x south along the wall, z out from it
+func _wall() -> void:
+	var os: Node3D = scene.get("oidong_sites")
+	var F: Dictionary = os.get("fall")
+	var lip: Vector2 = F["lip"]
+	var inv := sb.transform.affine_inverse()
+	var L := inv * Vector3(lip.x, 0.0, lip.y)
+	var from: Vector2 = F["from"]
+	var L0 := inv * Vector3(from.x, 0.0, from.y)
+	var way: Vector2 = F["dir"]
+	var square := rad_to_deg(way.angle_to(Vector2(sb.transform.basis.z.x, sb.transform.basis.z.z)))
+	ok("the Great Cataract stands on Strongbow's wall: %.0f m south, %.0f m off its line, %.2f degrees off square" % [L.x, L.z, square],
+		absf(L.z) < 40.0 and absf(square) < 1.0 and L.x > 780.0 and L.x < 1200.0)
+	ok("  negative: the drawn lip is %.0f m behind it" % -L0.z, L0.z < -400.0)
+	# the cliff's line: where the ground passes half way down, walked in from the plain
+	var line := func() -> Array:
+		var out: Array = []
+		for i in range(60):
+			var x := 400.0 + float(i) * 20.0
+			var at := -INF
+			for k in range(70):
+				var z := 200.0 - float(k) * 10.0
+				if _drawn(x, z) > -300.0:
+					at = z
+					break
+			out.append(at)
+		return out
+	var worst := func(A: Array) -> Vector2:
+		var off := 0.0
+		var jog := 0.0
+		for i in A.size():
+			off = maxf(off, absf(float(A[i]) + 25.0))
+			if i > 0:
+				jog = maxf(jog, absf(float(A[i]) - float(A[i - 1])))
+		return Vector2(off, jog)
+	var now: Vector2 = worst.call(line.call())
+	ok("one cliff runs from Strongbow past the fall, 1.2 km: %.0f m off its line at most, no step over %.0f m" % [now.x, now.y], now.x <= 65.0 and now.y <= 40.0)
+	# no hollow under the lip's height on the table brought out, the river's own bed aside
+	var holes := 0
+	var n := 0
+	for i in range(56):
+		for j in range(25):
+			var x := 430.0 + float(i) * 20.0
+			if absf(x - L.x) < 90.0:
+				continue
+			n += 1
+			if _drawn(x, -80.0 - float(j) * 20.0) < float(F["lip_h"]) - 1.0:
+				holes += 1
+	ok("the table behind it is whole: %d of %d places under the lip's height" % [holes, n], holes == 0)
+	# the river goes over the lip, and from the pool on
+	var near := INF
+	var P: Array = []
+	for S: Dictionary in rg.get("region_streams"):
+		if str(S["id"]) == "xd.river.17":
+			P = S["pts"]
+	for q: Variant in P:
+		near = minf(near, Vector2(float(q[0]), float(q[1])).distance_to(lip))
+	ok("Keb Riwā runs over the lip (%.1f m from its line)" % near, near < 8.0)
+	# below the fall the two rivers run in beds, not trenches (on a steep hillside, or where they meet on a slope, they undercut
+	# their own banks: 17 and 25 m)
+	var cut := func(id: String, from_w: float) -> Vector3:
+		var most := Vector3.ZERO
+		for S: Dictionary in rg.get("region_streams"):
+			if str(S["id"]) != id:
+				continue
+			for q: Variant in S["pts"]:
+				var p := Vector2(float(q[0]), float(q[1]))
+				var w := (p - lip).dot(way)
+				if w < from_w or not (rg.call("lake_at", p.x, p.y) as Dictionary).is_empty():
+					continue
+				var bed := float(rg.call("height_at", p.x, p.y))
+				rg.set("riv_on", false)
+				var d := float(rg.call("height_at", p.x, p.y)) - bed
+				rg.set("riv_on", true)
+				if d > most.x:
+					most = Vector3(d, (p - lip).dot(Vector2(way.y, -way.x)), w)
+		return most
+	var c17: Vector3 = cut.call("xd.river.17", 20.0)
+	var c19: Vector3 = cut.call("xd.river.19", 20.0)
+	ok("below the fall Keb Riwā's bed is cut %.1f m deep at most (at %.0f, %.0f from the lip), Jeḍ Ḍrāi's %.1f m (%.0f, %.0f)" % [c17.x, c17.y, c17.z, c19.x, c19.y, c19.z],
+		c17.x > 0.5 and c19.x > 0.5 and maxf(c17.x, c19.x) < 12.0)
+	var step: Vector3 = cut.call("xd.river.17", -1.0)
+	ok("  negative: from the lip on, the cliff's own step reads as %.0f m" % step.x, step.x > 50.0)
+	_pool(os, lip, way)
+	# the plain sees it: a line from 3 m over the ground to a third and two thirds of the way up the curtain
+	var sees := func(top: Vector2, d: Vector2) -> Vector2i:
+		var good := 0
+		var all := 0
+		for i in range(8):
+			for j in range(8):
+				var x := 1400.0 + float(i) * 200.0
+				var z := 300.0 + float(j) * 200.0
+				var e := _drawn(x, z)
+				if e > -500.0:
+					continue
+				all += 1
+				var E := sb.transform * Vector3(x, 0.0, z)
+				E.y = e + 3.0
+				var clear := true
+				for f: float in [0.33, 0.67]:
+					var T := Vector3(top.x + d.x * 25.0, float(F["lip_h"]) - 500.0 * f, top.y + d.y * 25.0)
+					for k in range(2, 98):
+						var p := E.lerp(T, float(k) / 100.0)
+						if float(rg.call("height_at", p.x, p.z)) > p.y:
+							clear = false
+							break
+					if not clear:
+						break
+				if clear:
+					good += 1
+		return Vector2i(good, all)
+	var s1: Vector2i = sees.call(lip, way)
+	ok("the south shore sees the fall from %d of %d places" % [s1.x, s1.y], s1.y > 20 and float(s1.x) / float(s1.y) > 0.6)
+	# (the drawn river's ravine climbs back from the line, so half way down it stands no farther off)
+	var was: Vector2 = _landless(func() -> Vector2: return worst.call(line.call()))
+	ok("  negative: without the land laid the cliff leaves the line by %.0f m (65 allowed)" % was.x, was.x > 65.0)
+
+
+## THE POOL takes the lakes' water, and the fall's dressing (KFallDress, where it is) stands on the curtain's own foot in it;
+## the rock behind the water leans out over the ground's cliff, inside the curtain
+func _pool(os: Node3D, lip: Vector2, way: Vector2) -> void:
+	var R: Dictionary = (os.get("records") as Array).filter(func(r: Dictionary) -> bool: return str(r["id"]) == "oidong.great_cataract")[0]
+	var k: KWater = os.get_script().call("fall_water", R)
+	var at := k.curtain_at(0.5, 1.0)
+	var f: Array = R["foot"]
+	var foot := Vector2(at[0], at[2])
+	var lake: Dictionary = rg.call("lake_at", foot.x, foot.y)
+	ok("the fall as the water's dressing reads it lands in the pool, %.1f m out, %.2f m off its level" % [(foot - lip).dot(way), at[1] - float(f[1])],
+		not lake.is_empty() and str(lake.get("id", "")).contains("cataract.pool") and absf(at[1] - float(f[1])) < 0.6)
+	var far := foot + way * 90.0
+	ok("  negative: 90 m farther out is no pool", (rg.call("lake_at", far.x, far.y) as Dictionary).is_empty())
+	# its water is the lakes' (no colour of its own), and the river out of it begins on it, not on its own bare bed
+	ok("  the pool is in the lakes' own colour", not lake.has("colour"))
+	var S: Dictionary = (rg.get("region_streams") as Array).filter(func(q: Dictionary) -> bool: return str(q["id"]) == "xd.river.17")[0]
+	var led := 0
+	for run: Array in rg.call("stream_runs", S):
+		var rows: Array = rg.call("_led_out", S, run)
+		if rows.size() == run.size():
+			continue
+		led += 1
+		var n := rows.size() - run.size()
+		var on := 0.0
+		var wet := true
+		for i in n:
+			wet = wet and absf(float(rows[i][2]) - float(lake["level"]) - 0.06) < 0.001 and str((rg.call("lake_at", rows[i][0], rows[i][1]) as Dictionary).get("id", "")) == str(lake["id"])
+			if i > 0:
+				on += Vector2(float(rows[i][0]) - float(rows[i - 1][0]), float(rows[i][1]) - float(rows[i - 1][1])).length()
+		var gap := Vector2(float(rows[n][0]) - float(rows[n - 1][0]), float(rows[n][1]) - float(rows[n - 1][1])).length()
+		ok("  the river out of it begins %.0f m back on its water, level with it, and goes on down its bed %.1f m past the edge" % [on, gap], wet and on >= 40.0 and gap < 14.0)
+		# past the edge its water eases down onto its bed: never standing deep over it (past the bed's brink it hung metres up), never climbing
+		var deep := 0.0
+		var climb := 0.0
+		for i in range(n, rows.size()):
+			deep = maxf(deep, float(rows[i][2]) - float(rg.call("height_at", rows[i][0], rows[i][1])))
+			climb = maxf(climb, minf(float(rows[i][2]) - float(rows[i - 1][2]), float(rows[i][2]) - float(run[i - n][2])))
+		ok("  below the pool it stands up to %.2f m over its bed, and nowhere climbs (%.2f m)" % [deep, climb], deep > 0.5 and deep < 1.45 and climb < 0.01)
+		var own: float = lake["lead_out"]
+		lake.erase("lead_out")
+		ok("  negative: a lake that does not ask leaves its river's run alone", (rg.call("_led_out", S, run) as Array).size() == run.size())
+		lake["lead_out"] = own
+	ok("  one run is begun so (%d)" % led, led == 1)
+	var dress := (os.get("placed") as Dictionary).has("fall_dress")
+	ok("  its mist is the dressing's or the station's own, one of them (%s)" % ("dressed" if dress else "the station's"), os.get_node("GreatCataract").has_node("CauldronMist") != dress)
+	var tm := TriangleMesh.new()
+	tm.create_from_faces((os.get_node("ScarpFace") as MeshInstance3D).mesh.get_faces())
+	var side := Vector2(-way.y, way.x)
+	var least := INF
+	var most := -INF
+	for u: float in [-60.0, -40.0, -25.0, -10.0, 0.0, 10.0, 25.0, 40.0, 60.0]:
+		for d: float in [40.0, 100.0, 200.0, 300.0, 400.0]:
+			var a := lip + side * u + way * 160.0
+			var b := lip + side * u - way * 30.0
+			var y := float(R["lip"][1]) - d
+			var h := tm.intersect_segment(Vector3(a.x, y, a.y), Vector3(b.x, y, b.y))
+			var q: Vector3 = h["position"] if not h.is_empty() else Vector3(b.x, y, b.y)
+			var out := (Vector2(q.x, q.z) - lip).dot(way)
+			least = minf(least, out - 20.0 * sqrt(d / 500.0))
+			if absf(u) < 20.0:
+				most = maxf(most, out - 80.0 * sqrt(d / 500.0))
+	ok("the rock leans out behind the fall and beside it (%.1f m past what hides the ground's cliff), and stays behind the water (%.1f m)" % [least, -most], least > 0.0 and most < -5.0)
+
+
+## what `f` returns with the land that was laid out to the wall's line taken away
+func _landless(f: Callable) -> Variant:
+	var lands: Array = rg.get("lands")
+	var keep := lands.duplicate()
+	var lb: Rect2 = ((scene.get("oidong_sites") as Node3D).get("land") as Dictionary).get("box", Rect2())
+	lands.clear()
+	rg.call("_invalidate_box_all", lb.position.x, lb.position.y, lb.end.x, lb.end.y)
+	var out: Variant = f.call()
+	lands.append_array(keep)
+	rg.call("_invalidate_box_all", lb.position.x, lb.position.y, lb.end.x, lb.end.y)
+	return out
+
+
+## the drawn ground at a point of the mount's frame, scene metres
+func _drawn(x: float, z: float) -> float:
+	var w := sb.transform * Vector3(x, 0.0, z)
+	return float(rg.call("height_at", w.x, w.z))
 
 
 func _shell() -> void:
@@ -342,8 +552,198 @@ func _homes(homes: Node3D, P: Array, k: float, X: Transform3D) -> void:
 	ok("  the walls it knows are the ones the kit draws (a house's %.2f m off, a row's %.2f)" % [fit.call("xa_scrap_house", "xa_scrap_house"), fit.call("xa_scrap_row", "xa_scrap_row")],
 		float(fit.call("xa_scrap_house", "xa_scrap_house")) < 0.25 and float(fit.call("xa_scrap_row", "xa_scrap_row")) < 0.25)
 	ok("  negative: a row's are not a house's (%.2f m off)" % fit.call("xa_scrap_house", "xa_scrap_row"), float(fit.call("xa_scrap_house", "xa_scrap_row")) > 2.0)
+	var tank := PackedVector3Array()
+	for id: String in faces:
+		if id.get_slice(" ", 0) == "xa_scrap_tank_house":
+			tank.append_array(faces[id])
+	var drum := TriangleMesh.new()
+	drum.create_from_faces(tank)
+	var off := 0.0
+	for i in 8:      # (its back half, from the middle out: the hill cut too narrow showed as grass up the wall inside)
+		var h := drum.intersect_segment(Vector3(0.0, 1.2, 0.0), Vector3(0.0, 1.2, 0.0) + Vector3(cos(PI + (i + 0.5) * PI / 8.0), 0.0, sin(PI + (i + 0.5) * PI / 8.0)) * 6.0)
+		off = maxf(off, absf(Vector2((h["position"] as Vector3).x, (h["position"] as Vector3).z).length() - SbHomes._walls("xa_scrap_tank_house").end.x) if not h.is_empty() else INF)
+	ok("  and a tank's drum (%.2f m off)" % off, off < 0.1)
 	ok("  their ground floors are boarded (%d rooms' floors)" % int(M.get("floors", 0)), int(M.get("floors", 0)) >= int(M["hollow"]) and homes.has_node("Floors"))
+	_inner(homes.get_node("Inner"), faces)
 	_hill(homes, P, k)
+	_inside(homes)
+
+
+## WHAT IS SOLID INSIDE A HOUSE IS DRAWN (strongbow/sb_inner.gd): `faces`, a name beginning with its kind -> what the kit draws of it
+func _inner(inner: Node3D, faces: Dictionary) -> void:
+	var F := {}
+	for id: String in faces:
+		var K: PackedVector3Array = F.get(id.get_slice(" ", 0), PackedVector3Array())
+		K.append_array(faces[id])
+		F[id.get_slice(" ", 0)] = K
+	var had := {}
+	for n: MultiMeshInstance3D in inner.get_children():
+		var key: String = n.get_meta("key")
+		if not had.has(key) and F.has(key):
+			had[key] = true
+			var G: PackedVector3Array = F[key]
+			G.append_array(n.multimesh.mesh.get_faces())
+			F[key] = G
+	var n := {"doors": 0, "gap": 0, "shut": 0, "flights": 0, "lid": 0, "beside": 0, "rooms": 0, "hole": 0, "air": 0, "airless": 0, "sheets": 0, "one": 0.0, "apart": 0.0}
+	var bad := []
+	var lids := []
+	var holes := []
+	for key: String in F:
+		if not XaRooms.walkable(key, 0):
+			continue
+		var tm := TriangleMesh.new()
+		tm.create_from_faces(F[key])
+		var it: Dictionary = XaRooms.item(key, 0)
+		var by := {}
+		for R: Dictionary in it["rooms"]:
+			by[R["id"]] = R
+			if float(R["y"]) < 0.3:
+				continue
+			var b: Array = R["box"]
+			var under := 0
+			for i in 9:
+				var p := Vector3(lerpf(b[0], b[2], 0.15 + 0.35 * (i % 3)), float(R["y"]) + 0.3, lerpf(b[1], b[3], 0.15 + 0.35 * (i / 3)))
+				under += int(not tm.intersect_segment(p, p + Vector3.DOWN * 0.8).is_empty())
+			# (a well may take three of the nine)
+			if bool(R["open"]):
+				n["rooms"] += 1
+				if under < 6:
+					n["hole"] += 1
+					holes.append(R["id"])
+			else:
+				n["airless"] += 1
+				n["air"] += int(under < 6)
+		for R: Dictionary in it["rooms"]:
+			for d: Dictionary in R["doors"]:
+				var to: Dictionary = by.get(d["to"], {})
+				if to.is_empty() or not bool(R["open"]) or not bool(to["open"]):
+					continue
+				var at := Vector3(d["at"][0], float(R["y"]) + 1.2, d["at"][1])
+				var nr := Vector3(d["n"][0], 0.0, d["n"][1])
+				var al := Vector3(nr.z, 0.0, nr.x).abs()
+				n["doors"] += 1
+				if not tm.intersect_segment(at + nr * 0.3, at - nr * 0.45).is_empty():
+					n["shut"] += 1
+					bad.append("shut: %s to %s" % [R["id"], d["to"]])
+				for q: Vector3 in [al * (float(d["w"]) * 0.5 + 0.3), al * -(float(d["w"]) * 0.5 + 0.3), Vector3.UP * 1.1]:
+					if tm.intersect_segment(at + q + nr * 0.3, at + q - nr * 0.45).is_empty():
+						n["gap"] += 1
+						bad.append("%s to %s" % [R["id"], d["to"]])
+		for h: float in (SbInner.data().get(key, {}) as Dictionary).get("sheets", []):
+			n["sheets"] += 1
+			var K: PackedVector3Array = F[key]
+			var ways := [0.0, 0.0]       # what looks up in that plane, and down: either alone does no harm
+			for i in range(0, K.size(), 3):
+				var y := (K[i].y + K[i + 1].y + K[i + 2].y) / 3.0 - h
+				if absf(y) > 0.012 or absf(K[i].y - K[i + 1].y) + absf(K[i].y - K[i + 2].y) > 0.001:
+					continue
+				var c := (K[i + 1] - K[i]).cross(K[i + 2] - K[i])
+				if absf(y) < 0.004:
+					ways[int(c.y > 0.0)] += c.length() * 0.5
+				else:
+					n["apart"] += c.length() * 0.5
+			n["one"] += minf(ways[0], ways[1])
+		for f: Array in (SbInner.data().get(key, {}) as Dictionary).get("flights", []):
+			n["flights"] += 1
+			var a := Vector3(f[0], f[2], f[1])
+			var b := Vector3(f[3], f[5], f[4])
+			var al := Vector3(b.z - a.z, 0.0, b.x - a.x).normalized().abs()
+			for t: float in [0.3, 0.5, 0.7, 0.85]:
+				var p := a.lerp(b, t)
+				var h := tm.intersect_segment(Vector3(p.x, b.y + 0.5, p.z), Vector3(p.x, p.y - 0.5, p.z))
+				if h.is_empty() or absf((h["position"] as Vector3).y - p.y) > 0.16:
+					n["lid"] += 1
+					lids.append("%s %s: %s" % [key, p, h.get("position", "none")])
+				for sg: float in [-1.0, 1.0]:
+					var o := Vector3(p.x, b.y + 0.5, p.z) + al * sg * 0.75
+					var g := tm.intersect_segment(o, o + Vector3.DOWN * 1.0)
+					n["beside"] += int(not g.is_empty() and absf((g["position"] as Vector3).y - b.y) < 0.1)
+	ok("  the walls between their rooms are drawn beside and over each door (%d gaps at %d), the doors open (%d shut)" % [n["gap"], n["doors"], n["shut"]], int(n["doors"]) > 40 and int(n["gap"]) + int(n["shut"]) == 0, str(bad.slice(0, 8)))
+	ok("  and their stairs, up through open wells (%d of %d places not)" % [n["lid"], int(n["flights"]) * 4], int(n["flights"]) > 15 and int(n["lid"]) == 0, str(lids.slice(0, 12)))
+	ok("    negative: beside them the floor is whole (%d places)" % n["beside"], int(n["beside"]) > int(n["flights"]) * 3)
+	ok("  no floor lies in one plane with the ceiling under it (%.0f m2 in %d places; %.0f m2 set apart)" % [n["one"], n["sheets"], n["apart"]], int(n["sheets"]) > 10 and float(n["one"]) < 1.0 and float(n["apart"]) > 1000.0)
+	ok("  each open room upstairs has a drawn floor (%d of %d not)" % [n["hole"], n["rooms"]], int(n["rooms"]) > 20 and int(n["hole"]) == 0, str(holes.slice(0, 12)))
+	ok("    negative: of the %d kept shut, %d have none" % [n["airless"], n["air"]], int(n["air"]) >= 5)
+
+
+## THE ROOMS FURNISHED (strongbow/sb_furnish.gd): the town's houses and its farms
+func _inside(homes: Node3D) -> void:
+	var fu: Node3D = homes.get("rooms")
+	ok("the houses' rooms are furnished", fu != null)
+	if fu == null:
+		return
+	var Ls: Array = (fu.get("lots") as Array).filter(func(L: Dictionary) -> bool: return not L.has("storey"))
+	var St: Dictionary = fu.get("stats")
+	# every house standing is furnished or solid, and every farm is furnished
+	var all: Array = homes.get("lots")
+	var farms := all.filter(func(L: Dictionary) -> bool: return L["key"] == "xa_scrap_farm").size()
+	var n := {"rooms": 0, "bare": 0, "pieces": 0, "out": 0, "off": 0, "door": 0, "out1": 0, "lamps": 0, "astray": 0, "farms": 0, "dark": 0, "dim": 0}
+	var atmos: Node = (load("res://krator/atmos.gd") as GDScript).new()
+	var D: Dictionary = XaFurnish.dims()
+	for L: Dictionary in Ls:
+		var p: Dictionary = SbFurnish.plan(L)
+		var it: Dictionary = XaRooms.item(L["key"], 0)
+		var inv := XaRooms._xf(L).affine_inverse()
+		var by := {}
+		for R: Dictionary in it["rooms"]:
+			if bool(R["open"]):
+				by["%s.%s" % [L["id"], R["id"]]] = [R, 0]
+		n["farms"] += 1 if L["key"] == "xa_scrap_farm" else 0
+		for r: Dictionary in p["records"]:
+			var id := str(r["room"]).get_slice("~", 0)
+			n["pieces"] += 1
+			if str(r.get("layer", "")) == "ceiling":
+				continue
+			if not by.has(id):
+				n["out"] += 1
+				continue
+			by[id][1] += 1
+			var R: Dictionary = by[id][0]
+			var b: Array = R["box"]
+			var q: Vector3 = inv * Vector3(r["x"], r["y"], r["z"])
+			var dm: Vector2 = D[r["key"]] * 0.5
+			var h := Vector2(dm.y, dm.x) if int(r["q"]) % 2 == 1 else dm
+			var past := func(d: float) -> bool:
+				return q.x + d - h.x < float(b[0]) - 0.05 or q.x + d + h.x > float(b[2]) + 0.05 or q.z - h.y < float(b[1]) - 0.05 or q.z + h.y > float(b[3]) + 0.05
+			n["out"] += int(past.call(0.0))
+			n["out1"] += int(past.call(3.0))
+			n["off"] += int(absf(q.y - float(R["y"])) > 0.02)
+			if XaFurnish.height_of(r["key"]) < 0.12 or r["key"] in XaFurnish.RUGS:
+				continue
+			for d: Dictionary in R["doors"]:
+				# a person's width through each door, a step into the room
+				var at := Vector2(d["at"][0], d["at"][1]) + Vector2(d["n"][0], d["n"][1]) * 0.5
+				n["door"] += int(absf(q.x - at.x) < h.x + 0.3 and absf(q.z - at.y) < h.y + 0.3)
+		for id: String in by:
+			n["rooms"] += 1
+			n["bare"] += int(int(by[id][1]) == 0)
+		var fires := (p["lamps"] as Array).filter(func(l: Dictionary) -> bool: return l["key"] != "day")
+		n["dark"] += int(fires.is_empty() and not str(L["key"]) in ["xa_scrap_store"])
+		for hour: float in [7.5, 11.99, 12.01, 17.0, 22.0]:
+			var lit := (p["lamps"] as Array).filter(func(l: Dictionary) -> bool: return l["key"] == "day" and atmos.glow_lit(hour, l["hours"][0], l["hours"][1]) > 0.99).size()
+			n["dim"] += int(lit != ((p["rooms"] as Array).size() if hour < 20.0 else 0))
+		for l: Dictionary in p["lamps"]:
+			n["lamps"] += 1
+			n["astray"] += int(KratorLampPool.room_at(p["rooms"], Vector3(l["at"][0], l["at"][1], l["at"][2])) != str(l["room"]))
+	ok("  %d houses, %d of them farms: %d pieces in %d open rooms, %d rooms bare (%d are open sheds, and have none)" % [Ls.size(), n["farms"], n["pieces"], n["rooms"], n["bare"], St["shut"]],
+		not Ls.is_empty() and Ls.size() + int(St["shut"]) == all.size() and int(St["shut"]) == 3 and int(n["farms"]) == farms and farms > 0 and int(n["bare"]) == 0)
+	ok("  each inside its room (%d not), on its floor (%d not), no door blocked (%d)" % [n["out"], n["off"], n["door"]], int(n["out"]) + int(n["off"]) + int(n["door"]) == 0)
+	ok("  negative: 3 m along, %d are not" % n["out1"], int(n["out1"]) > int(n["pieces"]) / 2)
+	ok("  %d lamps and hearths, each in its own room (%d astray), no house without (%d)" % [n["lamps"], n["astray"], n["dark"]], int(n["lamps"]) > 1000 and int(n["astray"]) + int(n["dark"]) == 0)
+	atmos.free()
+	ok("  each room has its windows' light from morning to evening, one lamp at a time, and none at night (%d not)" % n["dim"], int(n["dim"]) == 0)
+	# furnished as the eye comes, cleared as it goes
+	var H: Dictionary = Ls.filter(func(q: Dictionary) -> bool: return q["key"] == "xa_scrap_farm")[0]
+	var eye := XaRooms._xf(H) * Vector3(-6.0, 1.6, -1.8)      # its living room
+	fu.call("update", eye, 0)
+	var near: Dictionary = (fu.get("stood") as Dictionary).duplicate()
+	var pool: KratorLampPool = fu.get("pool")
+	var lit := KratorLampPool.pick_rooms(pool.lamps, eye, 22.0, null, 48, pool.rooms)
+	var own := lit.filter(func(c: Array) -> bool: return str(c[1]["room"]).begins_with(str(H["id"]) + ".")).size()
+	ok("  from a farm's living room %d houses stand furnished, and %d lamps light it, all its own" % [near.size(), lit.size()],
+		near.has((fu.get("lots") as Array).find(H)) and near.size() < 25 and own > 0 and own == lit.size())
+	fu.call("update", eye + Vector3(0.0, 300.0, 0.0), 0)
+	ok("  300 m off none do (%d), and no lamp is left (%d)" % [(fu.get("stood") as Dictionary).size(), pool.lamps.size()], (fu.get("stood") as Dictionary).is_empty() and pool.lamps.is_empty())
 
 
 ## THE HOUSES IN THE HILL: the hill is not drawn, grown on or solid in them; stone holds it round them
@@ -571,7 +971,9 @@ func _ground() -> void:
 			ends += 1
 			hang = maxf(hang, -over.call(v.x, v.y, v.z) * 1.0)
 	ok("its plateau's east end hangs before no cliff (%d corners, the highest %.1f m over the ground)" % [ends, hang], hang < 12.0)
-	ok("  negative: a corner of the wedge that hung there stood %.0f m over it" % -over.call(540.0 / k, -163.0, -290.0), -over.call(540.0 / k, -163.0, -290.0) > 100.0)
+	# (the wedge that hung there once stands over the land laid out to the wall's line now: the same corner past that line)
+	var wedge := -float(over.call(540.0 / k, -163.0, 40.0 / k))
+	ok("  negative: a corner of it past the wall's line would hang %.0f m over it" % wedge, wedge > 100.0)
 	var S := SbSeat.rock_shape(rock).get_faces()
 	var F := rock.mesh.get_faces()
 	var down := Vector2i.ZERO
@@ -749,6 +1151,76 @@ func _steps() -> void:
 	ok("  they leave the streets open (%.2f m into the worst)" % into, into < 0.9)
 
 
+## THE WAY TO EVERY DOOR: from the street into each house's yard, over the level of it or by its steps, and through the yard to each of
+## its street doors (a person's capsule on a 0.4 m grid of the yard, filled from the way in; the yard's front half where it is deep)
+func _ways() -> void:
+	var homes: Node3D = sb.get("homes")
+	if homes == null:
+		return
+	const CELL := 0.4
+	var skip: Array[RID] = []
+	for n: String in ["_col_body", "_col_next"]:
+		var g: Variant = rg.get(n)
+		if g is StaticBody3D:
+			skip.append((g as StaticBody3D).get_rid())
+	var c := CapsuleShape3D.new()
+	c.radius = 0.3
+	c.height = 1.7
+	var doors_of := func(key: String) -> Array:
+		var o := []
+		for r: Dictionary in XaRooms.item(key, 0).get("rooms", []):
+			for d: Dictionary in r.get("doors", []):
+				if str(d.get("to", "")) == "street" and float(d["n"][1]) < -0.7 and float(r["y"]) < 1.0 and float(d["at"][1]) > -1.0:
+					o.append(d["at"])
+		return o
+	var fill := func(L: Dictionary, way_in: bool) -> Array:      # the street doors not come to
+		var E := float(L["edge"])
+		var Q := XaRooms._xf(L)
+		var doors: Array = doors_of.call(str(L["key"]))
+		if doors.is_empty():
+			return []
+		var stands := func(i: int, j: int) -> bool:
+			var p := Q * Vector3(float(i) * CELL, 0.0, E - 0.36 - float(j) * CELL)
+			return _under(p + Vector3(0.0, 0.5, 0.0), 0.8, skip) != -INF and _meets(c, p + Vector3(0.0, 0.93, 0.0), 0.0, skip).is_empty()
+		var seen := {}
+		var todo: Array[Vector2i] = []
+		for i in range(-34, 35):
+			var x := float(i) * CELL
+			var q := Q * Vector3(x, 0.0, E + 0.4)
+			var o := float(sb.call("land_at", q.x, q.z)) - q.y
+			var by_steps := (L.get("steps", []) as Array).any(func(s: Array) -> bool: return absf(float(s[0]) - x) < 0.5)
+			if way_in and (absf(o) < 0.35 or by_steps) and bool(stands.call(i, 0)):
+				# (nothing stands on the edge itself: the low wall)
+				if _meets(c, Q * Vector3(x, 1.25, E - 0.1), 0.0, skip).is_empty():
+					todo.append(Vector2i(i, 0))
+					seen[Vector2i(i, 0)] = true
+		var deep := int((E + 1.0) / CELL)
+		while not todo.is_empty():
+			var a: Vector2i = todo.pop_back()
+			for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+				var b := a + d
+				if b.y < 0 or b.y > deep or absi(b.x) > 40 or seen.has(b):
+					continue
+				if bool(stands.call(b.x, b.y)):
+					seen[b] = true
+					todo.append(b)
+		return doors.filter(func(d: Array) -> bool:
+			return not seen.keys().any(func(v: Vector2i) -> bool:
+				return absf(float(v.x) * CELL - float(d[0])) < 0.8 and absf(E - 0.36 - float(v.y) * CELL - float(d[1])) < 2.1))
+	var lost := []
+	var none := 0
+	var n := 0
+	for L: Dictionary in homes.get("lots"):
+		if not L.has("edge"):
+			continue
+		n += (doors_of.call(str(L["key"])) as Array).size()
+		for d: Array in fill.call(L, true):
+			lost.append("%s %s door %.1f, %.1f" % [L["id"], L["key"], d[0], d[1]])
+		none += int(L["key"] == "xa_scrap_farm" and not (fill.call(L, false) as Array).is_empty())
+	ok("every street door of the town is come to from its street (%d of %d are not)" % [lost.size(), n], n > 200 and lost.is_empty(), str(lost.slice(0, 20)))
+	ok("  negative: with no way into their yards the farms' are not (%d)" % none, none > 0)
+
+
 ## THE SCREE: the design stands the houses nearest the cliff on its scree; set on the ground under it they were sunk in it, to the
 ## eaves. Each stands on it, and none of it is left in their rooms (the walker meets the same mesh)
 func _scree() -> void:
@@ -873,6 +1345,243 @@ func _rooms() -> void:
 		if mt is StandardMaterial3D and (mt as StandardMaterial3D).albedo_texture == null and not (mt as StandardMaterial3D).emission_enabled:
 			untex += 1
 	ok("  every face of both is textured", untex == 0, str(untex))
+
+
+# ---------------------------------------------------------------- the arcology's own rooms (strongbow/sb_rooms.gd)
+
+## every storey's walls and floors in the space at once (the game stands those near the eye)
+func _stand_rooms() -> void:
+	var R: Node3D = sb.get("rooms")
+	R.set_process(false)
+	for F: Dictionary in R.get("flats"):
+		R.call("stand", F)
+
+
+## the places on the way through P (feet, this frame) where a person cannot stand or finds no floor within 0.3 m
+func _blocked(P: Array, lift := 0.06) -> Array:
+	var out := []
+	for i in P.size() - 1:
+		var a: Vector3 = P[i]
+		var b: Vector3 = P[i + 1]
+		var n := maxi(1, int(ceilf(a.distance_to(b) / 0.35)))
+		for j in n + 1:
+			var p := a.lerp(b, float(j) / float(n))
+			var f := _under(p + Vector3(0.0, 0.9, 0.0), 1.3)
+			if f == -INF:         # (a ray down the very joint of two floor pieces meets neither)
+				f = _under(p + Vector3(0.03, 0.9, 0.02), 1.3)
+			if f == -INF or absf(f - p.y) > 0.3:
+				out.append("%d: no floor (%.2f)" % [i, f - p.y])
+			elif not _stands(Vector3(p.x, f + lift, p.z)):
+				out.append("%d: %s %s" % [i, p - (P[0] as Vector3), _name_at(Vector3(p.x, f + lift, p.z))])
+	return out
+
+
+## what keeps a person from standing at p: the shell's piece, or a storey's own
+func _name_at(p: Vector3) -> String:
+	var c := CapsuleShape3D.new()
+	c.radius = 0.35
+	c.height = 1.8
+	for h: Dictionary in _meets(c, p + Vector3(0.0, 0.98, 0.0)):
+		return str((h["collider"] as Node).get_parent().name) if (h["collider"] as Node).name == "Walls" else _name(h)
+	return "nothing"
+
+
+## up a flight from a to b (its middle line)
+func _climbs(a: Vector3, b: Vector3) -> Array:
+	return _blocked([a, b], 0.2)
+
+
+func _arcology() -> void:
+	var R: Node3D = sb.get("rooms")
+	var k := float(sb.get("design_k"))
+	var Fs: Array = R.get("flats")
+	var Ls: Array = R.get("lots")
+	var by := {}
+	for F: Dictionary in Fs:
+		by[F["id"]] = F
+	var rooms := Ls.filter(func(L: Dictionary) -> bool: return not L.has("hall"))
+	var n := {"drum": 0, "ring": 0, "block": 0}
+	for L: Dictionary in rooms:
+		var c := str(L["storey"])
+		n["ring" if c.begins_with("T") else ("drum" if c[0] in ["5", "6"] else "block")] += 1
+	ok("the arcology has %d storeys of rooms: %d in the drums, %d in the pavilion rings, %d in the foot blocks" % [R.get("stats")["storeys"], n["drum"], n["ring"], n["block"]],
+		n["drum"] == 22 * 24 and n["ring"] == 3 * 29 and n["block"] == 1128)
+	var h := float(R.call("_drum_h"))
+	ok("  a drum's storey is %.2f m, %.2f clear; a block's %.2f" % [h, h - SbRooms.SLAB, SbRooms.BLOCK_H], h - SbRooms.SLAB > 3.0 and h - SbRooms.SLAB < 3.6)
+	# each room is clear of the shell, has its floor, and a person walks in by its door
+	var own: Array[RID] = []
+	for F: Dictionary in Fs:
+		own.append((F["body"] as StaticBody3D).get_rid())
+	var hit := []
+	var shut := []
+	var walls := 0
+	var through := 0
+	for L: Dictionary in rooms:
+		var W := XaRooms._xf(L)
+		var b: Array = L["bounds"]
+		var box := BoxShape3D.new()
+		box.size = Vector3(float(b[3]) * 2.0 - 0.1, float(b[4]) - 0.2, float(b[5]) * 2.0 - 0.1)
+		if not _meets(box, W * Vector3(0.0, float(b[4]) * 0.5, 0.0), float(L["ry"]), own).is_empty():
+			hit.append(L["id"])
+		var z := float(b[5])
+		var P := [W * Vector3(0.0, 0.0, z + 0.9), W * Vector3(0.0, 0.0, z - 1.0), W * Vector3(0.0, 0.0, 0.0)]
+		var side := (L["item"]["rooms"][0]["doors"] as Array).filter(func(d: Dictionary) -> bool: return d["to"] == "side")
+		if side.size() == 2:         # (no door on the garden: through the room, from the one before it to the one after)
+			var dz := float(side[0]["at"][1])
+			P = [W * Vector3(-float(b[3]) - 1.0, 0.0, dz), W * Vector3(0.0, 0.0, dz), W * Vector3(float(b[3]) + 1.0, 0.0, dz), W * Vector3(0.0, 0.0, dz), W * Vector3(0.0, 0.0, 0.0)]
+			through += 1
+		var q := _blocked(P)
+		if not q.is_empty():
+			shut.append("%s %s" % [L["id"], q[0]])
+		walls += int(not _stands(W * Vector3(1.4, 0.06, z + 0.1)))
+	ok("  no part of the shell stands in any room (%d do)" % hit.size(), hit.is_empty(), str(hit.slice(0, 12)))
+	ok("  a person walks in by the door of every room (%d not), and through the %d under the tower's foot" % [shut.size(), through], shut.is_empty() and through == 4, str(shut.slice(0, 8)))
+	ok("  negative: 1.4 m along from the door the wall stops them (%d of %d)" % [walls, rooms.size()], walls == rooms.size())
+	# the drums: round every gallery, up every flight, and on round to the next
+	var stuck := []
+	for id: String in SbRooms.DRUMS:
+		var top := int(SbRooms.DRUMS[id]["n"]) - 1
+		for i in top + 1:
+			var X: Transform3D = by["%s.%d" % [id, i]]["xf"]
+			var ring := []
+			for a in 49:         # (between the floor's joints)
+				ring.append(X * (Vector3(cos(TAU * (a + 0.4) / 48.0), 0.0, sin(TAU * (a + 0.4) / 48.0)) * 16.0))
+			var bad := _blocked(ring)
+			var r := SbRooms.STAIR_R
+			var z := SbRooms.STAIR_RUN * 0.5
+			var w := r + 1.75
+			bad += _blocked([X * Vector3(16.0, 0.0, 0.0), X * Vector3(w, 0.0, 0.0), X * Vector3(w, 0.0, -z - 0.8), X * Vector3(r, 0.0, -z - 0.8), X * Vector3(r, 0.0, -z - 0.2)])
+			if i < top:
+				bad += _climbs(X * Vector3(r, 0.0, -z), X * Vector3(r, h, z))
+				bad += _blocked([X * Vector3(r, h, z + 0.1), X * Vector3(r, h, z + 0.8), X * Vector3(w, h, z + 0.8), X * Vector3(w, h, 0.0)])
+			if not bad.is_empty():
+				stuck.append("%s.%d %s" % [id, i, bad[0]])
+	ok("  a person walks round every gallery of the four drums and climbs from the lowest to the highest", stuck.is_empty(), str(stuck.slice(0, 8)))
+	var over: Transform3D = by["6.1.2"]["xf"]
+	ok("  negative: the well at their middle has no floor", _under(over * Vector3(4.0, 1.0, 0.0), 3.0) == -INF)
+	# the lift's three stops in them
+	var way := []
+	for id: String in SbRooms.LIFT_DRUMS:
+		var o: Vector3 = R.call("at", SbRooms.LIFT.x, 0.0, SbRooms.LIFT.y)
+		o.y = float(R.call("_y", id))
+		var bad := _blocked([o + Vector3(0.0, 0.0, 2.9), o + Vector3(0.0, 0.0, 5.0)])
+		if not bad.is_empty():
+			way.append("%s %s" % [id, bad[0]])
+	ok("  lift L1 lets them out on the lowest storey of three", way.is_empty(), str(way))
+	# the neck, 5.1 to 5.0
+	var N: Dictionary = SbRooms.NECK
+	var a: Vector3 = R.call("at", N["x0"], 0.0, N["z"])
+	var b: Vector3 = R.call("at", N["x1"], 0.0, N["z"])
+	a.y = (by["5.1.4"]["xf"] as Transform3D).origin.y
+	b.y = (by["5.0.0"]["xf"] as Transform3D).origin.y
+	var up := _blocked([a + Vector3(1.6, 0.0, 0.0), a + Vector3(0.2, 0.0, 0.0)]) + _climbs(a, b) + _blocked([b, b - Vector3(1.0, 0.0, 0.0), b - Vector3(1.0, 0.0, 2.2)])
+	ok("  a stair climbs the neck from the fifth run's lower drum to its upper", up.is_empty(), str(up.slice(0, 5)))
+	# the pavilion rings: from the lift's landing through the way to the garden
+	for id: String in SbRooms.RINGS:
+		var Q: Dictionary = SbRooms.RINGS[id]
+		var X: Transform3D = by[id]["xf"]
+		var d := Vector3(cos(deg_to_rad(Q["door"])), 0.0, sin(deg_to_rad(Q["door"])))
+		var bad := _blocked([X * (d * (float(Q["r"]) * k + 1.6)), X * (d * (float(Q["r"]) * k - 0.8)), X * (d * (SbRooms.RING_IN * k - 1.5))])
+		ok("  a person walks through %s's ring from its rim to the garden" % id, bad.is_empty(), str(bad.slice(0, 5)))
+	# the blocks: in from the lobby, along the corridor to the concourse, through every strip, and up
+	for e: Array in SbRooms.ENTRIES:
+		var id := str(e[0])
+		var B: Dictionary = SbRooms.BLOCKS[id]
+		var X: Transform3D = by["%s.0.%d" % [id, e[1]]]["xf"]
+		var half := float(R.call("_block_len", id)) * 0.5
+		var strip := SbRooms.strip_w(id, k)
+		var lobby: Vector3
+		var P := []
+		if e[2] == "z1":
+			lobby = R.call("at", 0.0, 0.0, float(e[3]))
+			var off := float(e[4]) * k
+			P = [Vector3(off, X.origin.y, lobby.z + 1.5), X * Vector3(off, 0.0, strip * 0.5 - 0.6), X * Vector3(2.3, 0.0, strip * 0.5 - 1.6), X * Vector3(2.3, 0.0, 0.0)]
+		else:
+			var sx := 1.0 if e[2] == "x1" else -1.0
+			lobby = R.call("at", float(e[3]), 0.0, 0.0)
+			P = [Vector3(lobby.x + sx * 1.5, X.origin.y, X.origin.z), X * Vector3(sx * half, 0.0, 0.0), X * Vector3(sx * 2.3, 0.0, 0.0)]
+		var bad := _blocked(P)
+		ok("  a person walks from the lobby into the %s block" % {"w": "west", "e": "east", "back": "back"}[id], bad.is_empty(), str(bad.slice(0, 5)))
+		var no := []
+		for s in int(B["storeys"]):
+			var T0: Transform3D = by["%s.%d.0" % [id, s]]["xf"]
+			var T1: Transform3D = by["%s.%d.%d" % [id, s, int(B["strips"]) - 1]]["xf"]
+			no += _blocked([T0 * Vector3(2.3, 0.0, 0.0), T1 * Vector3(2.3, 0.0, 0.0)])
+			for i in int(B["strips"]):
+				var T: Transform3D = by["%s.%d.%d" % [id, s, i]]["xf"]
+				no += _blocked([T * Vector3(-half + 0.8, 0.0, 0.0), T * Vector3(-2.3, 0.0, 0.0)]) + _blocked([T * Vector3(2.3, 0.0, 0.0), T * Vector3(half - 0.8, 0.0, 0.0)])
+				if i in (B["stairs"] as Array):
+					var z := SbRooms.BLOCK_RUN * 0.5
+					if s < int(B["storeys"]) - 1:
+						no += _blocked([T * Vector3(2.3, 0.0, -z - 0.8), T * Vector3(0.0, 0.0, -z - 0.8), T * Vector3(0.0, 0.0, -z - 0.2)])
+						no += _climbs(T * Vector3(0.0, 0.0, -z), T * Vector3(0.0, SbRooms.BLOCK_H, z))
+						no += _blocked([T * Vector3(0.0, SbRooms.BLOCK_H, z + 0.1), T * Vector3(0.0, SbRooms.BLOCK_H, z + 0.8), T * Vector3(2.3, SbRooms.BLOCK_H, z + 0.8)])
+		ok("    and along its corridors and up its stairs, all %d storeys" % int(B["storeys"]), no.is_empty(), str(no.slice(0, 6)))
+	_arc_inside(Ls)
+
+
+## what stands in them (strongbow/sb_furnish.gd)
+func _arc_inside(Ls: Array) -> void:
+	var fu: Node3D = (sb.get("homes") as Node3D).get("rooms") if sb.get("homes") != null else null
+	ok("the arcology's rooms are the furnisher's too", fu != null and (fu.get("lots") as Array).size() >= Ls.size())
+	if fu == null:
+		return
+	var D: Dictionary = XaFurnish.dims()
+	var n := {"pieces": 0, "bare": 0, "out": 0, "off": 0, "door": 0, "along": 0, "lamps": 0, "astray": 0, "dark": 0, "halls": 0}
+	var bare := []
+	for L: Dictionary in Ls:
+		var p: Dictionary = SbFurnish.plan(L)
+		var laid := 0
+		for r: Dictionary in p["records"]:
+			if str(r.get("layer", "")) == "ceiling":
+				continue
+			laid += 1
+			n["pieces"] += 1
+			n["off"] += int(absf(float(r["y"]) - float(L["y"])) > 0.02)
+			if L.has("hall"):
+				continue
+			var b: Array = L["bounds"]
+			var q := XaRooms._xf(L).affine_inverse() * Vector3(r["x"], r["y"], r["z"])
+			var dm: Vector2 = D[r["key"]] * 0.5
+			var hf := Vector2(dm.y, dm.x) if int(r["q"]) % 2 == 1 else dm
+			n["out"] += int(absf(q.x) + hf.x > float(b[3]) + 0.05 or absf(q.z) + hf.y > float(b[5]) + 0.05)
+			n["along"] += int(absf(q.x + 3.0) + hf.x > float(b[3]) + 0.05)
+			if XaFurnish.height_of(r["key"]) >= 0.12 and not r["key"] in XaFurnish.RUGS:
+				for d: Dictionary in L["item"]["rooms"][0]["doors"]:
+					n["door"] += int(absf(q.x - float(d["at"][0]) - float(d["n"][0]) * 0.5) < hf.x + 0.3 and absf(q.z - float(d["at"][1]) - float(d["n"][1]) * 0.5) < hf.y + 0.3)
+		if L.has("hall"):
+			n["halls"] += 1
+		elif laid == 0:
+			n["bare"] += 1
+			bare.append("%s %s" % [L["id"], L["kind"]])
+		n["dark"] += int((p["lamps"] as Array).is_empty())
+		for l: Dictionary in p["lamps"]:
+			n["lamps"] += 1
+			n["astray"] += int(KratorLampPool.room_at(p["rooms"], Vector3(l["at"][0], l["at"][1], l["at"][2])) != str(l["room"]))
+	ok("  %d pieces in %d rooms and %d galleries and halls, %d rooms bare" % [n["pieces"], Ls.size() - int(n["halls"]), n["halls"], n["bare"]], int(n["bare"]) == 0 and int(n["pieces"]) > 6000, str(bare.slice(0, 8)))
+	ok("  each inside its room (%d not), on its floor (%d not), no door blocked (%d)" % [n["out"], n["off"], n["door"]], int(n["out"]) + int(n["off"]) + int(n["door"]) == 0)
+	ok("  negative: 3 m along, %d are not" % n["along"], int(n["along"]) > int(n["pieces"]) / 2)
+	ok("  %d lamps, each in its own room (%d astray), none dark (%d)" % [n["lamps"], n["astray"], n["dark"]], int(n["astray"]) + int(n["dark"]) == 0)
+	# from a gallery: its own storey's rooms stand, the next storeys' galleries, no more
+	var L0: Dictionary = Ls.filter(func(L: Dictionary) -> bool: return L["id"] == "arc.6.0.2.hall")[0]
+	var eye := XaRooms._xf(L0) * Vector3(14.0, 1.6, 0.0)
+	fu.call("update", eye, 0)
+	var all: Array = fu.get("lots")
+	var on := {}
+	for i: int in (fu.get("stood") as Dictionary):
+		on[all[i].get("storey", "house")] = int(on.get(all[i].get("storey", "house"), 0)) + 1
+	ok("  from a gallery its own storey's rooms stand furnished, and the galleries over and under it", int(on.get("6.0.2", 0)) >= 8 and int(on.get("6.0.1", 0)) == 1 and int(on.get("6.0.3", 0)) == 1 and on.size() == 3, str(on))
+	var pool: KratorLampPool = fu.get("pool")
+	for hour: float in [12.5, 22.0]:
+		var lit := KratorLampPool.pick_rooms(pool.lamps, eye, hour, null, 48, pool.rooms)
+		ok("    and %d lamps light it" % lit.size(), lit.size() >= 16)
+	fu.call("update", eye + Vector3(900.0, 0.0, 0.0), 0)
+	ok("  from afar none do", (fu.get("stood") as Dictionary).is_empty())
+	# their colliders come and go with the eye
+	var R: Node3D = sb.get("rooms")
+	R.call("update", eye, 0)
+	var near := (R.get("flats") as Array).filter(func(F: Dictionary) -> bool: return F["body"] != null).size()
+	ok("  %d of %d storeys keep their colliders round a person there" % [near, (R.get("flats") as Array).size()], near >= 7 and near < 20)
 
 
 ## the name of what a query met (the collider's shape)

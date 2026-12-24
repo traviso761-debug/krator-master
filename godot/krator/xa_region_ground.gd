@@ -406,6 +406,19 @@ var shapes: Array = []                # {c, ax, az, gx0, gz0, cell, nx, nz, H, W
 
 
 func add_shape(R: Dictionary) -> Dictionary:
+	return _lay(R, shapes)
+
+
+## LANDS: shapes laid before the scarps, so a cliff is cut into them as into the drawn ground (xanadu/xa_oidong_sites.gd: the
+## table brought out to Strongbow's line, the Great Cataract on its edge)
+var lands: Array = []
+
+
+func add_land(R: Dictionary) -> Dictionary:
+	return _lay(R, lands)
+
+
+func _lay(R: Dictionary, onto: Array) -> Dictionary:
 	var c: Vector2 = R["c"]
 	var ax: Vector2 = R["ax"]
 	var az: Vector2 = R["az"]
@@ -416,7 +429,7 @@ func add_shape(R: Dictionary) -> Dictionary:
 		for sz: float in [float(R["gz0"]), gz1]:
 			bx = bx.expand(c + ax * sx + az * sz)
 	R["box"] = bx
-	shapes.append(R)
+	onto.append(R)
 	_invalidate_box_all(bx.position.x, bx.position.y, bx.end.x, bx.end.y)
 	return R
 
@@ -481,19 +494,20 @@ static func scarp_h(S: Dictionary, x: float, z: float, h: float) -> float:
 	return c1 + (h - c1) * (c0 - drop - c1) / (c0 - c1)
 
 
-## whether p lies in a scarp's trim: the table cut back to its cliff's line there ("trim": [a0, k, c_max, side, c_start]: on
-## the side `side` of the fall's axis, out to c_max across, from a0 + k (c - c_start)+ (+ a ragged 30 m) out along it; k < 0
+## whether p lies in a scarp's trim: the table cut back to its cliff's line there ("trim": [a0, k, c_max, side, c_start, slant,
+## c_min], about the fall, "fall": its lip, "fall_dir": its way): on the side `side` of the fall's axis, from c_min to c_max across
+## (c_max drawing in by `slant` a metre out), from a0 + k (c - c_start)+ (+ a ragged 30 m) out along it; k < 0
 ## slants the cliff back behind the lip, an amphitheatre opening toward the plain). The Great Cataract's south
 ## spur ran ~1 km out before the lip and hid the curtain from the lake's shore (the owner, 2026-12-09: "trim the cliff that
 ## sticks out so the waterfall can be seen better from the south")
 static func scarp_trim(S: Dictionary, p: Vector2) -> bool:
 	var T: Array = S["trim"]
-	var v := p - (S["ctr"] as Vector2)
-	var dd: Vector2 = S["dir"]
+	var v := p - (S["fall"] as Vector2)
+	var dd: Vector2 = S["fall_dir"]
 	var c := v.dot(Vector2(-dd.y, dd.x)) * float(T[3])
-	if c < -30.0 or c > float(T[2]):
-		return false
 	var a := v.dot(dd)
+	if c < float(T[6]) or c > float(T[2]) - float(T[5]) * maxf(a, 0.0):
+		return false
 	var line := float(T[0]) + float(T[1]) * maxf(c - float(T[4]), 0.0) + 30.0 * (vnoise(c / 60.0, 2.3, 931) - 0.5) + 14.0 * (vnoise(c / 17.0, 5.1, 932) - 0.5)
 	return a > line
 
@@ -603,6 +617,9 @@ func _carve_box(x0: float, z0: float, x1: float, z1: float) -> bool:
 			return true
 	if trail_n > 0 and x1 > trail_box.position.x and x0 < trail_box.end.x and z1 > trail_box.position.y and z0 < trail_box.end.y:
 		return true
+	for La: Dictionary in lands:
+		if (La["box"] as Rect2).intersects(Rect2(x0, z0, x1 - x0, z1 - z0)):
+			return true
 	for Sc: Dictionary in scarps:
 		var sb: Rect2 = Sc["box"]
 		if x1 > sb.position.x and x0 < sb.end.x and z1 > sb.position.y and z0 < sb.end.y:
@@ -668,6 +685,8 @@ func _carve_h_world(x: float, z: float, h: float, lv: int) -> float:
 	if in_dam:
 		h = dam_h(x, z, h)
 	h = terrace_h(x, z, h)
+	for La: Dictionary in lands:
+		h = shape_h(La, x, z, h)
 	for Sc: Dictionary in scarps:
 		h = scarp_h(Sc, x, z, h)
 	for S: Dictionary in steps:
