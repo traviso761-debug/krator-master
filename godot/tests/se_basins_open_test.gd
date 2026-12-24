@@ -137,20 +137,20 @@ func _audit() -> void:
 		var placed: Dictionary = rep["placed"]
 		ok("the builders laid their flora, fauna and buildings", int(placed.get("flora", 0)) > 500 and int(placed.get("fauna", 0)) > 0 and int(placed.get("buildings", 0)) > 0, str(placed))
 		# the station-drawn camps sleep their census (krator/station_camps.gd; openworld/se-basins/settlements.json)
-		var cen: Dictionary = sites.get("census")
+		var camp_cen: Dictionary = sites.get("census")
 		var want_c := ["pioneer-homestead", "bandit-gate", "bath-claim", "bandit-shore", "glass-claim", "ice-refuge", "the-sill-yuni",
 			"the-sill-coyote", "scarp-toll", "halves-outlaws"]
 		var short_c := []
 		for cid: String in want_c:
-			var g: Dictionary = cen.get(cid, {})
+			var g: Dictionary = camp_cen.get(cid, {})
 			if g.is_empty() or int(g.housed) < int(g.people):
 				short_c.append("%s %s" % [cid, "missing" if g.is_empty() else "%d/%d" % [int(g.housed), int(g.people)]])
-		ok("every station-drawn camp sleeps its census (%d camps)" % want_c.size(), short_c.is_empty(), str(short_c) + " " + JSON.stringify(cen))
+		ok("every station-drawn camp sleeps its census (%d camps)" % want_c.size(), short_c.is_empty(), str(short_c) + " " + JSON.stringify(camp_cen))
 		var dw := 0
-		for cid: String in cen:
-			dw += int(cen[cid].dwellings_added)
-		ok("negative: without the dwellings laid, the camps sleep fewer than their census", cen.keys().any(func(k: String) -> bool:
-			return int(cen[k].housed) - int(cen[k].dwellings_added) * 4 < int(cen[k].people)) and dw > 0, "%d dwellings added" % dw)
+		for cid: String in camp_cen:
+			dw += int(camp_cen[cid].dwellings_added)
+		ok("negative: without the dwellings laid, the camps sleep fewer than their census", camp_cen.keys().any(func(k: String) -> bool:
+			return int(camp_cen[k].housed) - int(camp_cen[k].dwellings_added) * 4 < int(camp_cen[k].people)) and dw > 0, "%d dwellings added" % dw)
 		var n_el := 0
 		var seated := 0
 		var lifted_caught := 0
