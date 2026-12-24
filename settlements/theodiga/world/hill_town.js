@@ -388,6 +388,30 @@ module.exports = function hillTown(P) {
       const tmax = Math.min(Math.max(tup, ...idx.map(i => C[i][0])), Math.max(cap, ...idx.map(i => C[i][0])));
       const dy = c0[2] > 0 ? Math.max(0, tmax - c0[1] - (COURSE_MAX - .1)) : 0;   /* (the ledge raised so the upper course stays under COURSE_MAX) */
       for (const i of idx) C[i] = [tmax, c0[2] > 0 ? c0[1] + dy : tmax, c0[2] > 0 ? c0[2] + dy * WALL_BATTER + A[i] - A[j0] : 0]; }   /* (the upper foot as far behind the lower's as at j0: the lower set back where the bench curves) */
+    /* THE TOPS CARRIED ON BETWEEN THE FLIGHTS (2026-12-23): between the windows the top fell back to the raw hill behind the coping,
+       4 to 5 m under the next street, and that drop stood open over the wall as a bank of bare rock. Where the next street runs
+       just behind, the wall is carried up to it: one top for the bench's windows where they are within TOP_EVEN of each other,
+       and each point between takes its nearest window's, its own ledge kept where the upper course then stands under COURSE_MAX */
+    const TOP_EVEN = .6, inWin = new Map(); let carried = 0;
+    for (const [i0, idx] of flightWin) for (const i of idx) inWin.set(i, i0);
+    const raise = (c, top) => { if (!(c[2] > 0)) return [top, top, 0]; const dy = Math.max(0, top - c[1] - (COURSE_MAX - .03)); return [top, c[1] + dy, c[2] + dy * WALL_BATTER]; };
+    const fits = (c, deck) => c[2] > 0 ? c[0] - c[1] <= COURSE_MAX && c[1] - deck <= COURSE_MAX : c[0] - deck <= COURSE_MAX;
+    const winPts = [...inWin.keys()].sort((p, q) => C[q][0] - C[p][0]);
+    /* (evened to the lowest of a group: a top lowered a few cm keeps under every cap) */
+    for (let a = 0; a < winPts.length;) { const T0 = C[winPts[a]][0]; let e = a; while (e < winPts.length && T0 - C[winPts[e]][0] <= TOP_EVEN) e++;
+      const T = C[winPts[e - 1]][0]; for (; a < e; a++) { const c = C[winPts[a]]; C[winPts[a]] = c[2] > 0 ? [T, c[1], c[2]] : [T, T, 0]; } }
+    for (let i = 0; i < B.length && inWin.size; i++) { if (inWin.has(i)) continue; const q = B[i];
+      let jw = -1; for (const j of inWin.keys()) if (jw < 0 || Math.abs(j - i) < Math.abs(jw - i)) jw = j;
+      const w = C[jw], top = w[0]; if (top <= C[i][0]) continue;
+      const own = raise(C[i], top), like = [top, w[1], w[2] > 0 ? w[2] + A[i] - A[jw] : 0];
+      for (const c of [own, like]) { const back = c[2] > 0 ? c[2] + (c[0] - c[1]) * WALL_BATTER + WALL_T : hw + A[i] + (c[0] - q[2]) * WALL_BATTER + WALL_T;
+        if (!fits(c, q[2])) continue;
+        /* the next street within reach behind the coping (else the wall would stand over open hill) and not in the wall */
+        const x = q[0] - q[3] * back, z = q[1] - q[4] * back; let near = 1e9;
+        for (const R2 of rows) { if (R2 === R) continue; for (let k = 1; k < R2.B.length; k++) if (Math.abs(R2.B[k][2] - top) < 1.5) near = Math.min(near, segD([x, z], R2.B[k - 1], R2.B[k])); }
+        if (near < hw + .3 || near > hw + 8) continue;
+        C[i] = c; carried++; break; } }
+    rep.carried = (rep.carried || 0) + carried;
     for (let i = 0; i < B.length; i++) B[i].push(C[i][0], A[i], C[i][1], C[i][2]);
     benches.push({row: R.id, w: ROW_W, apron: APRON, wall_t: WALL_T, batter: WALL_BATTER, flights, pts: B.map(q => q.map(r3))});
   }

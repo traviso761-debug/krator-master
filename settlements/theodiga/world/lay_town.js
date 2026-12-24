@@ -149,6 +149,7 @@ if (HILL && HILL.benches.length) {
       const stepA = qa[8] > 0, stepB = qb[8] > 0;
       const back = q => q[8] > 0 ? q[8] + (q[5] - q[7]) * b.batter + b.wall_t : 0;
       const reach = Math.max(hw + Math.max(apA, apB) + b.wall_t + Math.max(qa[5] - qa[2], qb[5] - qb[2]) * b.batter, back(qa), back(qb)) + .3;
+      const lowBack = q => hw + (q[6] == null ? (b.apron || 0) : q[6]) + b.wall_t + (q[5] - q[2]) * b.batter, backA = Math.max(lowBack(qa), back(qa)), backB = Math.max(lowBack(qb), back(qb));
       const coping = q => hw + (q[6] == null ? (b.apron || 0) : q[6]) + ((q[7] == null ? q[5] : q[7]) - q[2]) * b.batter + b.wall_t;
       const K = [[a[0] - tg[0] * .6 + nd[0] * hw, a[1] - tg[1] * .6 + nd[1] * hw], [c[0] + tg[0] * .6 + nd[0] * hw, c[1] + tg[1] * .6 + nd[1] * hw],
         [c[0] + tg[0] * .6 - nd[0] * reach, c[1] + tg[1] * .6 - nd[1] * reach], [a[0] - tg[0] * .6 - nd[0] * reach, a[1] - tg[1] * .6 - nd[1] * reach]];
@@ -156,7 +157,10 @@ if (HILL && HILL.benches.length) {
       const j0 = Math.max(0, Math.floor((Math.min(...K.map(k => k[1])) - gz0) / CUT_CELL)), j1 = Math.min(n - 1, Math.ceil((Math.max(...K.map(k => k[1])) - gz0) / CUT_CELL));
       for (let j = j0; j <= j1; j++) for (let ii = i0; ii <= i1; ii++) { const px = gx0 + ii * CUT_CELL - a[0], pz = gz0 + j * CUT_CELL - a[1], t = px * tg[0] + pz * tg[1], d = px * nd[0] + pz * nd[1];
         if (t < -.6 || t > L + .6 || d > hw || d < -reach) continue;
-        const u = Math.max(0, Math.min(1, t / L)); let y = qa[2] + (qb[2] - qa[2]) * u;
+        const u = Math.max(0, Math.min(1, t / L));
+        /* (no deeper than the wall's own back here: cut to the segment's deeper end, a trench stood open behind the other) */
+        if (-d > backA + (backB - backA) * u + .3) continue;
+        let y = qa[2] + (qb[2] - qa[2]) * u;
         if ((stepA || stepB) && -d > coping(qa) + (coping(qb) - coping(qa)) * u) { const la = stepA ? qa[7] : qa[5], lb = stepB ? qb[7] : qb[5]; y = la + (lb - la) * u; }
         const k = j * n + ii; if (y < deck[k]) deck[k] = y; } } }
   /* THE WALK ALONG THE TOP (2026-12-22): over a flight's window (the points the bake held to the crossing's courses: its top) the
@@ -187,6 +191,8 @@ if (HILL && HILL.benches.length) {
       while (hi < P.length - 1 && Math.abs(P[hi + 1][5] - top) < 1e-6) hi++;
       for (let i = lo + 1; i <= hi; i++) { const qa = P[i - 1], qb = P[i], a = [qa[0], qa[1]], c = [qb[0], qb[1]], L = Math.hypot(c[0] - a[0], c[1] - a[1]); if (L < .01) continue;
         const tg = [(c[0] - a[0]) / L, (c[1] - a[1]) / L]; let nd = [qa[3] + qb[3], qa[4] + qb[4]]; const nl = Math.hypot(nd[0], nd[1]) || 1; nd = [nd[0] / nl, nd[1] / nl];
+        const by = (from, to) => { let m = -Infinity; for (let k = Math.max(lo, from); k <= Math.min(hi, to); k++) m = Math.max(m, cop(P[k])); return m; };
+        const capA = by(i - 4, i - 1), capB = by(i, i + 3);
         const ca = cop(qa), cb = cop(qb), reach = Math.max(ca, cb) + TOP_WALK + BANK_MAX / TOP_BANK;
         /* (past an inner joint the segment reaches on by a share of d: where the bench turns, the rectangles left a wedge at the
            outer corner, a cell no walk set, a hole in the walk) */
@@ -197,7 +203,8 @@ if (HILL && HILL.benches.length) {
         const j0 = Math.max(0, Math.floor((Math.min(...K.map(k => k[1])) - gz0) / CUT_CELL)), j1 = Math.min(n - 1, Math.ceil((Math.max(...K.map(k => k[1])) - gz0) / CUT_CELL));
         for (let j = j0; j <= j1; j++) for (let ii = i0; ii <= i1; ii++) { const px = gx0 + ii * CUT_CELL - a[0], pz = gz0 + j * CUT_CELL - a[1], t = px * tg[0] + pz * tg[1], d = -(px * nd[0] + pz * nd[1]);
           if (t < -.6 - xa * Math.max(0, d) || t > L + .6 + xb * Math.max(0, d)) continue;
-          const cp = ca + (cb - ca) * Math.max(0, Math.min(1, t / L));
+          /* (past its ends no nearer than the wall stands there: a shallower verge's walk ran out over a deeper one's face) */
+          const cp = t < -.6 ? capA : t > L + .6 ? capB : ca + (cb - ca) * Math.max(0, Math.min(1, t / L));
           if (d < cp - b.wall_t || d > reach) continue;
           const y = top + Math.max(0, d - cp - TOP_WALK) * TOP_BANK, k = j * n + ii;
           if (street[k] === 2) continue;

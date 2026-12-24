@@ -269,6 +269,7 @@ func paving() -> Dictionary:
 			p2.append([float((p_v as Array)[0]), float((p_v as Array)[2])])
 		w["pts"] = p2
 		ways.append(w)
+	ways.append_array(XaTown.top_walk_ways(D))   # (grass stood up through their flags)
 	var W: Variant = D.get("water", null)
 	if W is Dictionary:
 		for s_v: Variant in ((W as Dictionary).get("leat", []) as Array):
@@ -364,6 +365,26 @@ func mount_now() -> void:
 	_finish()
 
 
+## the falls' foam held to the river they land in (its apron ran on over the bank's grass): the river's width at the cascade's
+## foot from the region's lead (xa_dam.gd join_river)
+func _fit_falls() -> void:
+	var n: Node = holder
+	var lead: Dictionary = {}
+	while n != null and lead.is_empty():
+		var r: Variant = n.get("region")
+		if r is Object and (r as Object).get("dam") is Dictionary:
+			lead = ((r as Object).get("dam") as Dictionary).get("lead", {})
+		n = n.get_parent()
+	if lead.is_empty() or holder.get_parent() == null:
+		return
+	var w := INF
+	for i in mini(3, (lead["pts"] as Array).size()):
+		w = minf(w, float((lead["pts"] as Array)[i][3]))
+	for d: Node in holder.get_parent().find_children("FallDress_*", "Node3D", true, false):
+		if d is KFallDress:
+			stats["fall_apron"] = (d as KFallDress).hold_apron(w * 0.45)
+
+
 func _build(J: Dictionary) -> void:
 	var T := XaTown.new()
 	if not T.load_data():
@@ -395,6 +416,7 @@ func _finish() -> void:
 	town = _job["town"]
 	villages = _job.get("villages", null)
 	holder.add_child(node)
+	_fit_falls()
 	stats["mounted"] += 1
 	stats["build_ms"] = Time.get_ticks_msec() - int(_job["t0"])
 	stats["town"] = (town.get("stats") as Dictionary).duplicate()

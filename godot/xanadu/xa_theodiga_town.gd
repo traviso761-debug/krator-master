@@ -482,6 +482,34 @@ static func draw_ground(G: TownGround, L: Dictionary) -> PackedFloat32Array:
 	return A
 
 
+## the paved walks along the tops as ways ({w, pts [[x, z]]}, the town's frame): what xa_theodiga_mount.gd paving keeps the
+## open world's grass and plants off
+static func top_walk_ways(L: Dictionary) -> Array:
+	var out: Array = []
+	for b_v: Variant in (L.get("benches", []) as Array):
+		var B: Dictionary = b_v
+		var P: Array = B["pts"]
+		var SA: Array = [0.0]
+		for i in range(1, P.size()):
+			SA.append(float(SA[i - 1]) + Vector2(float(P[i][0]), float(P[i][1])).distance_to(Vector2(float(P[i - 1][0]), float(P[i - 1][1]))))
+		var seen := {}
+		for f_v: Variant in flight_plan(B, L.get("ways", []) as Array):
+			var span := _top_span(P, int((f_v as Dictionary)["i"]))
+			if seen.has(span):
+				continue
+			seen[span] = true
+			var pts: Array = []
+			var s := float(SA[span.x])
+			while s <= float(SA[span.y]):
+				var F := _bench_at(P, SA, s, 1.0)
+				var cop := _cop_at(P, SA, s, float(B["w"]) * 0.5, float(B.get("apron", 0.0)), float(B["batter"]), float(B["wall_t"]))
+				var v: Vector2 = (F[0] as Vector2) - (F[1] as Vector2) * (cop + WALK_PAVE * 0.5)
+				pts.append([v.x, v.y])
+				s += 2.0
+			out.append({"w": WALK_PAVE, "pts": pts})
+	return out
+
+
 ## the points about i0 held to its top (lay_town.js: a flight's window), first and last
 static func _top_span(P: Array, i0: int) -> Vector2i:
 	var top := float((P[i0] as Array)[5])
@@ -532,6 +560,7 @@ func build_walls(parent: Node3D) -> void:
 	var st_walk := SurfaceTool.new()
 	st_walk.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var walk_quads := 0
+	var walked := {}   # the current bench's spans already paved
 	var body := StaticBody3D.new()
 	body.name = "BenchWallsBody"
 	var n_seg := 0
@@ -558,6 +587,7 @@ func build_walls(parent: Node3D) -> void:
 		var bat := float(B["batter"])
 		# the flights' crossings first: no counterfort on a flight's or a landing's span
 		var plan := flight_plan(B, laid.get("ways", []) as Array)
+		walked.clear()
 		var arc := 0.0
 		var next_pier := BUTTRESS_EVERY * 0.5
 		for i in range(1, P.size()):
@@ -759,7 +789,11 @@ func build_walls(parent: Node3D) -> void:
 					route.append(at.call(u_back, _cop_at(P, SA, s0 + u_back * dirf, hw0, ap0, bat, wt) + TOP_WALK * 0.5, top_y))
 					u_back -= 3.0
 				route.append(at.call(0.0, _cop_at(P, SA, s0, hw0, ap0, bat, wt) + TOP_WALK * 0.5, top_y))
-				walk_quads += _top_walk(st_walk, P, SA, best, hw0, ap0, bat, wt, ground)
+				# (one walk a stretch of the top: the flights share it since the tops run on between them)
+				var span := _top_span(P, best)
+				if not walked.has(span):
+					walked[span] = true
+					walk_quads += _top_walk(st_walk, P, SA, best, hw0, ap0, bat, wt, ground)
 			flight_routes.append({"route": route, "foot": foot_i, "way": fp["way"], "bench": str(B.get("row", ""))})
 	if n_seg == 0:
 		body.free()

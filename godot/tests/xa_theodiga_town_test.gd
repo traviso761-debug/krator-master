@@ -101,6 +101,13 @@ func _initialize() -> void:
 		"%d colliders, %d ways drawn of %d, %d of them 6 m or more" % [S.get("colliders", 0), S["street_ways"], n_drawn, n_long])
 	ok("  the stair lanes' strips stop at each wall (none runs up a face)", n_drawn >= (T.laid["ways"] as Array).size() + 40,
 		"%d pieces from %d ways" % [n_drawn, (T.laid["ways"] as Array).size()])
+	# the walks along the walls' tops kept clear of grass: every coping point with a street behind is on one of their ways
+	var tw := XaTown.top_walk_ways(T.laid)
+	var tw_m := 0.0
+	for w_v: Variant in tw:
+		tw_m += 2.0 * ((w_v["pts"] as Array).size() - 1)
+	ok("the walks along the walls' tops run on between the flights, each paved once", tw.size() >= 8 and tw_m > 3000.0 and int(S["bench_walk_quads"]) < tw_m * 1.1 * ceili(XaTown.WALK_PAVE),
+		"%d walks, %.0f m, %d quads" % [tw.size(), tw_m, S["bench_walk_quads"]])
 	# (by the wall's own line between its points, not stair_pieces' measure)
 	var up := [0, 0]
 	for on in 2:

@@ -35,6 +35,7 @@ static var _present := -1
 var dress: Node3D = null     # the pack's StylizedWaterfall
 var cull := 160.0
 var slow := 1.0              # the particles' speed (a scaled-up fall's)
+var apron_half := 0.0        # hold_apron's (0: the pack's own width)
 var _t := 0.0
 
 
@@ -145,6 +146,25 @@ static func dress_falls(water_root: Node3D, opts := {}) -> Array:
 	return out
 
 
+## the foam apron drawn no wider than `half` metres each side of the fall's middle (the water it lands on: the pack's apron
+## takes its width from the fall's). Returns [its half width before, after] in metres
+func hold_apron(half: float) -> Array:
+	apron_half = half
+	return _fit_apron()
+
+
+func _fit_apron() -> Array:
+	if dress == null or apron_half <= 0.0:
+		return []
+	for c in dress.get_children(true):
+		if c is MeshInstance3D and String(c.name) == "_SwfRippleApron" and (c as MeshInstance3D).mesh != null:
+			var was := (c as MeshInstance3D).mesh.get_aabb().size.x * 0.5 * transform.basis.x.length()
+			var k := clampf(apron_half / maxf(was, 0.01), 0.05, 1.0)
+			(c as MeshInstance3D).scale.x = k
+			return [was, was * k]
+	return []
+
+
 func _hide_core() -> void:
 	# the pack builds its layers in its _ready (and again after a change to its numbers); its core curtain is Krator's
 	if dress == null:
@@ -168,6 +188,7 @@ func _process(dt: float) -> void:
 		return
 	_t = 0.5
 	_hide_core()
+	_fit_apron()
 	var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
 	if cam == null:
 		return

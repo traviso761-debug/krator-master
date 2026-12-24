@@ -185,6 +185,8 @@ func _make_stops() -> void:
 			var e3: Vector3 = dx * Vector3(1150.0, 720.0, -380.0)
 			var t3: Vector3 = dx * Vector3(1050.0, 560.0, 200.0)
 			stops.append(["theodiga", e3, t3])
+			# facing the town's terrace walls from 300 m (the finest ground, krator/kground_fine.gd: --no-fine-ground to compare)
+			stops.append(["theodiga-walls", dx * Vector3(250.0, 430.0, 330.0), dx * Vector3(560.0, 400.0, 290.0)])
 
 
 func _process(_dt: float) -> bool:

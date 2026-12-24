@@ -127,6 +127,9 @@ func run() -> void:
 				if is_nan(h) or h > p.y + 0.1:
 					out += 1
 					worst = maxf(worst, h - p.y)
+					if on == 1 and lv == 0:
+						var tp: Vector3 = (R["inv"] as Transform3D) * p
+						print("      through a face at (%.1f, %.1f, %.1f), %.1f m" % [tp.x, tp.y, tp.z, h - p.y])
 			got.append([out, worst, D])
 		print("      %d m cells: slowest chunk %d ms (%d ms before), %d triangles in %d chunks (%d before)" % [int(cell), ms[1], ms[0], tris[1], keys.size(), tris[0]])
 		ok("the %d m level's ground stands through no wall's face" % int(cell), int(got[1][0]) * (500 if lv == 0 else 50) <= pts.size(), "%d of %d points, worst %.1f m" % [got[1][0], pts.size(), got[1][1]])
