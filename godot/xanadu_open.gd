@@ -196,6 +196,21 @@ func _ready() -> void:
 	for s_v: Variant in steps:
 		line += "%s %d ms; " % [(s_v as Array)[0], int((s_v as Array)[1])]
 	print("[xanadu_open load] %d ms: %s" % [int(metrics["load_ms"]), line])
+	if _warmup_wanted():
+		# the pipelines of what stands at the start, compiled under a plain cover (krator/kwarmup.gd; --no-warmup skips it)
+		preload("res://krator/kwarmup.gd").warm(self, self, {"cover": true})
+
+
+## the warm-up runs for a player's start only: a shot would picture its cover, and a script run (a test, a perf harness)
+## times or reads the scene's own first frames
+func _warmup_wanted() -> bool:
+	var sys := OS.get_cmdline_args()
+	if sys.has("--script") or sys.has("-s"):
+		return false
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("--shot") or a == "--no-warmup":
+			return false
+	return true
 
 
 func _parse_cli_args() -> void:

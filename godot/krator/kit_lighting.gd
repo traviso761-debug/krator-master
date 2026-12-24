@@ -334,6 +334,26 @@ static func _build_default_room_tex() -> Dictionary:
 	}
 
 
+const KAudioRoomZoneS := preload("res://krator/audio/kaudio_room_zone.gd")
+const ROOM_ZONE_MIN_AREA := 60.0   # m2 of floor: below this an interior gets no reverb zone
+const ROOM_ZONE_MIN_H := 4.0       # m of height
+static var room_zones := not OS.get_cmdline_user_args().has("--no-room-zones")
+
+
+# THE LOOK'S SIDE OF EVERY RIG (krator/look.gd `apply` writes it; empty until a host applies a look): the tier's
+# area_portals, interior_probes and voxel_gi. create_rig takes the first two, so a host need not call
+# KratorLook.apply_rig after each rig it makes; look_voxel_gi reads the third
+static var rig_look := {}
+
+
+## a fixed, enclosed hero space's VoxelGI where the applied look asks for it (photo, --voxel-gi): bounds
+## [x0, y0, z0, x1, y1, z1] in the holder's frame, baked from bake_root. null when the look does not ask
+static func look_voxel_gi(holder: Node3D, bounds: Array, bake_root: Node = null) -> VoxelGI:
+	if not bool(rig_look.get("voxel_gi", false)):
+		return null
+	return attach_landmark_voxel_gi(holder, bounds, bake_root)
+
+
 static func create_rig(parent: Node3D = null, rig_name := "KitLightingRig") -> Dictionary:
 	var root := Node3D.new()
 	root.name = rig_name
@@ -349,8 +369,8 @@ static func create_rig(parent: Node3D = null, rig_name := "KitLightingRig") -> D
 		"indoor_mats": [],
 		"mode": MODE_AUTO,
 		"sun_alt": 0.65,
-		"area_portals": true,
-		"interior_probes": true,
+		"area_portals": bool(rig_look.get("area_portals", true)),
+		"interior_probes": bool(rig_look.get("interior_probes", true)),
 		"max_active_probes": 12,
 		"probe_dist_m": 42.0,
 		"total_fixtures": 0,
@@ -1041,6 +1061,18 @@ static func _add_building_lights_now(rig: Dictionary, info: Dictionary, register
 				pomni.shadow_enabled = false
 				holder.add_child(pomni)
 				portal_lights.append(pomni)
+
+	# A ROOM FOR THE EAR (krator/audio/kaudio_room_zone.gd): a large enclosed interior is a "hall" to the audio host, so
+	# steps and voices inside it take the hall's reverb. Small rooms stay dry (ROOM_ZONE_MIN_*). The zone is a child of
+	# the building's light holder: made and freed with it, and no cost where no audio host runs
+	if enclosed and room_zones:
+		var zb: Array = lmeta.get("interiorBox", b_arr) if lmeta.get("interiorBox") is Array and (lmeta.get("interiorBox") as Array).size() >= 6 else b_arr
+		var zs := Vector3(float(zb[3]) - float(zb[0]), float(zb[4]) - float(zb[1]), float(zb[5]) - float(zb[2]))
+		if zs.x * zs.z >= ROOM_ZONE_MIN_AREA and zs.y >= ROOM_ZONE_MIN_H:
+			var zone: Area3D = KAudioRoomZoneS.make("hall", zs)
+			zone.name = "RoomZone"
+			zone.position = Vector3((float(zb[0]) + float(zb[3])) * 0.5, (float(zb[1]) + float(zb[4])) * 0.5, (float(zb[2]) + float(zb[5])) * 0.5)
+			holder.add_child(zone)
 
 	# Box-projected interior ReflectionProbe (`interior = true` prevents sky bleed through roofs; activated only within probe_dist_m)
 	var interior_probe: ReflectionProbe = null

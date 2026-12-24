@@ -1581,6 +1581,9 @@ func build_plan(plan: Dictionary, lot_progress := {}) -> Node3D:
 		mass_node.material_override = mmat
 		root.add_child(mass_node)
 
+	# BUILDING OCCLUDERS (krator/occluders.gd): one merged occluder a chunk from the standing lots' solid ranges
+	KratorOccluders.plan_buildings(root, protos, batches, massing, chunk_m, plan)
+
 	root.set_meta("report", {
 		"standing_lots": standing.size(),
 		"used_kits": used_kits,

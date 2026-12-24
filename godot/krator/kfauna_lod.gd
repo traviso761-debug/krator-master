@@ -273,6 +273,9 @@ static func create_herd_tier(parent: Node3D, rigd: Dictionary, near_max_m := 35.
 		inst.name = "NearIKBeast_%d" % i
 		inst.visible = false
 		holder.add_child(inst)
+		# the near beasts bend the grass (krator/ktrample_feed.gd: a hidden pool slot is skipped)
+		inst.add_to_group(TRAMPLER_GROUP)
+		inst.set_meta("k_trample_r", trample_radius(rigd, 1.0))
 		var ik_state := KratorFaunaAutorig.attach_slope_ik(inst, rigd)
 		near_pool.append({"node": inst, "ik": ik_state})
 
@@ -371,6 +374,157 @@ static func update_herd_tier(tier: Dictionary, agents: Array, cam_pos: Vector3, 
 	tier["active_near"] = near_candidates.size()
 	tier["active_vat"] = n_vat
 	return {"near": near_candidates.size(), "vat": n_vat}
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# THE SLOPE FOOT-IK TIER FOR ANIMALS A HOST INSTANCES ONE BY ONE (docs/FEATURE-GAP-2026-12-21.md, "foot IK")
+# A herd whose animals are nodes of their own (guari/gu_fauna.gd: KratorFaunaAutorig.instance, one a head) calls
+# update_slope_ik_near once a frame, after it has moved them. The few nearest the camera then stand on the slope
+# (KratorFaunaAutorig.attach_slope_ik on first need, update_slope_ik when the animal has moved); the rest are as before.
+#   - near only: within `near_m` of the camera, at most `cap` a frame (the nearest)
+#   - standing only: a walking or running animal keeps its clip's legs (the IK pins every foot under the body, which
+#     would freeze a stride), and so does one scaled unevenly (the IK seats the body with one scale)
+#   - off on the look's low and legacy tiers (slope_ik_on), where a frame costs what it did
+# The near animals also join the group `k_trampler` (krator/ktrample_feed.gd), on every tier: the grass bends under them.
+# ---------------------------------------------------------------------------------------------------------------------
+
+const TRAMPLER_GROUP := &"k_trampler"
+const SLOPE_NEAR_M := 28.0
+const SLOPE_CAP := 6
+const SLOPE_MOVING := ["walk", "run", "trot", "gallop", "flee", "charge"]
+
+static var slope_ik_enabled := true     # a host's or a test's switch
+static var _slope_tier := ""            # the look's tier, read once (set_slope_tier names it outright)
+
+
+## the look's tier, for a host that knows it (KratorLook.apply's spec["tier"]); "" reads the command line again
+static func set_slope_tier(tier_name: String) -> void:
+	_slope_tier = tier_name
+
+
+## whether the slope IK runs: the switch on, and the look's tier neither low nor legacy. With no tier named the command
+## line's is taken (KratorLook.from_args: --look=<tier>, else the adapter's: low on an integrated one and headless)
+static func slope_ik_on() -> bool:
+	if not slope_ik_enabled:
+		return false
+	if _slope_tier == "":
+		_slope_tier = String(KratorLook.from_args(OS.get_cmdline_user_args()).get("tier", "high"))
+	return _slope_tier != "low" and _slope_tier != "legacy"
+
+
+## a rig's footprint as a trampler's radius, metres
+static func trample_radius(rigd: Dictionary, scale_f: float) -> float:
+	var bb: Variant = rigd.get("aabb")
+	if not (bb is AABB):
+		return 0.45
+	return clampf(0.35 * maxf((bb as AABB).size.x, (bb as AABB).size.z) * scale_f, 0.3, 1.6)
+
+
+## The animals the tier takes this frame: indices into `animals` ([{pos: Vector3, ...}]), the nearest first, those within
+## `near_m` of `cam_pos` and no more than `cap` of them. A record with `no_slope_ik` true is never taken (a bird on a perch).
+static func select_slope_ik(animals: Array, cam_pos: Vector3, near_m := SLOPE_NEAR_M, cap := SLOPE_CAP) -> PackedInt32Array:
+	var out := PackedInt32Array()
+	if cap <= 0 or near_m <= 0.0:
+		return out
+	var r2 := near_m * near_m
+	var cand := []
+	for i in animals.size():
+		var a: Variant = animals[i]
+		if not (a is Dictionary) or bool((a as Dictionary).get("no_slope_ik", false)):
+			continue
+		var p: Variant = (a as Dictionary).get("pos")
+		if not (p is Vector3):
+			continue
+		var d2 := (p as Vector3).distance_squared_to(cam_pos)
+		if d2 <= r2:
+			cand.append([d2, i])
+	cand.sort_custom(func(x, y): return float(x[0]) < float(y[0]) or (float(x[0]) == float(y[0]) and int(x[1]) < int(y[1])))
+	for k in mini(cand.size(), cap):
+		out.append(int(cand[k][1]))
+	return out
+
+
+## Call once a frame after the host has moved its animals.
+##   animals    [{node: Node3D, pos: Vector3 (world), yaw: float, scale: float, kind: String, state | clip: String}]; a
+##              record may carry its own `rigd` (KratorFaunaAutorig.rig's), else rigs[kind] is its rig
+##   terrain_h  Callable(x, z) -> the ground's height
+## Returns {near: animals taken, planted: of them on the IK now, solved: IK solves this frame, released: let go}.
+static func update_slope_ik_near(animals: Array, rigs: Dictionary, cam_pos: Vector3, terrain_h: Callable, near_m := SLOPE_NEAR_M, cap := SLOPE_CAP) -> Dictionary:
+	var out := {"near": 0, "planted": 0, "solved": 0, "released": 0}
+	var pick := select_slope_ik(animals, cam_pos, near_m, cap)
+	var ik_on := slope_ik_on() and terrain_h.is_valid()
+	var chosen := {}
+	for i in pick:
+		chosen[i] = true
+	out["near"] = pick.size()
+	for i in animals.size():
+		if not (animals[i] is Dictionary):
+			continue
+		var A: Dictionary = animals[i]
+		var node := A.get("node") as Node3D
+		if node == null or not is_instance_valid(node) or not node.is_inside_tree():
+			continue
+		var take := chosen.has(i)
+		# the grass under the near ones
+		if take != bool(A.get("slope_near", false)):
+			A["slope_near"] = take
+			if take:
+				node.add_to_group(TRAMPLER_GROUP)
+				node.set_meta("k_trample_r", trample_radius(_rig_of(A, rigs), float(A.get("scale", 1.0))))
+			else:
+				node.remove_from_group(TRAMPLER_GROUP)
+		var st: Dictionary = A.get("slope_ik", {})
+		var moving := SLOPE_MOVING.has(String(A.get("clip", A.get("state", ""))))
+		if take and ik_on and not moving and not bool(A.get("slope_ik_none", false)):
+			var p: Vector3 = A.get("pos", node.global_position)
+			var yaw := float(A.get("yaw", 0.0))
+			if st.is_empty():
+				var rigd := _rig_of(A, rigs)
+				var sc3 := node.global_transform.basis.get_scale()
+				var uneven := absf(sc3.x - sc3.y) > 0.02 * sc3.y or absf(sc3.z - sc3.y) > 0.02 * sc3.y
+				if not rigd.is_empty() and rigd.get("aabb") is AABB and not uneven and _stands_on_ground(rigd["aabb"], p, float(A.get("scale", 1.0)), terrain_h):
+					st = KratorFaunaAutorig.attach_slope_ik(node, rigd)
+				if st.is_empty():
+					# no rig, no legs to plant, an uneven scale, or not on the ground (a perch, a ledge): as it was
+					A["slope_ik_none"] = true
+					continue
+				A["slope_ik"] = st
+			if not bool(st.get("on", false)):
+				st["rest"] = node.global_transform
+				(st["ik_node"] as SkeletonModifier3D).active = true
+				st["on"] = true
+				st["at"] = Vector3(INF, INF, INF)
+			if not (st["at"] as Vector3).is_equal_approx(p) or not is_equal_approx(float(st.get("yaw", INF)), yaw):
+				KratorFaunaAutorig.update_slope_ik(st, Vector2(p.x, p.z), yaw, terrain_h, float(A.get("scale", 1.0)))
+				st["at"] = p
+				st["yaw"] = yaw
+				out["solved"] = int(out["solved"]) + 1
+			out["planted"] = int(out["planted"]) + 1
+		elif not st.is_empty() and bool(st.get("on", false)):
+			# let go: the modifier off, the body back where the host put it (its own scale, upright)
+			(st["ik_node"] as SkeletonModifier3D).active = false
+			st["on"] = false
+			var rest: Transform3D = st.get("rest", node.global_transform)
+			var p2: Vector3 = A.get("pos", rest.origin)
+			node.global_transform = Transform3D(Basis(Vector3.UP, float(A.get("yaw", 0.0))).scaled(rest.basis.get_scale()), p2)
+			out["released"] = int(out["released"]) + 1
+	return out
+
+
+# whether the host has the animal standing on terrain_h's ground (the IK would pull a perched bird down to it)
+static func _stands_on_ground(bb: AABB, p: Vector3, scale_f: float, terrain_h: Callable) -> bool:
+	var gy := float(terrain_h.call(p.x, p.z))
+	if not is_finite(gy):
+		return false
+	return absf(p.y - (gy - bb.position.y * scale_f)) <= maxf(0.5, 0.35 * bb.size.y * scale_f)
+
+
+static func _rig_of(A: Dictionary, rigs: Dictionary) -> Dictionary:
+	var r: Variant = A.get("rigd")
+	if r is Dictionary:
+		return r
+	r = rigs.get(String(A.get("kind", "")))
+	return r if r is Dictionary else {}
 
 
 ## `#version 450` Vulkan `RenderingDevice` GLSL compute-shader 3D boids flock/school (`gpu_boids.gdshader`)

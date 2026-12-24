@@ -1734,14 +1734,367 @@ func _hold_seat() -> void:
 		skeleton.set_bone_pose_position(_hips, (_seat["hips_p"] as Vector3) + morph["d"][_hips])
 
 
+# ---- locomotion (kchar_locomotion.gd, Godot only; nothing below runs unless a mover asks) ----
+# A mover that knows its body's ground speed calls, each frame before the figure is stepped, one of:
+#   loco_set(speed, blend)   the figure picks the clip (idle, walk, jog, run), its rate, and with blend a second clip
+#   loco_match(speed)        the clip stays the mover's own; only its rate is matched (a crowd walker)
+# and asks loco_natural_speed("walk") for the speed a gait wants. play() clears both.
+const KCharLocomotionScript := preload("res://krator/character/kchar_locomotion.gd")
+const KCharFootIKScript := preload("res://krator/character/kchar_foot_ik.gd")
+const LOCO_ORIGIN_N := 16                # samples of a gait clip its phase origin is measured from
+var clip_rate := 1.0                     # the clip's playback rate over cadence (a mover's speed match); 1 = as authored
+var lean := 0.0                          # rad, a mover's lean into its turn (KCharLocomotion.lean_angle; + = to the left)
+var _lean_now := 0.0
+var _loco := {}                          # the blend asked for: {b, w, b_idle, dphase}; empty = none
+var _loco_i := -1                        # the gait (pick) or pair (blend) in use: the hysteresis' memory
+var _loco_w := 0.0                       # the second clip's weight as drawn (eased to the one asked for)
+var _loco_tab := []                      # the body's gait table and what it was made for
+var _loco_tab_key := ""
+var _loco_sets := {}                     # clip -> {anim, rot: [[bone, track]], hips_pos: track or -1, origin: 0..1 or -1}
+var _loco_idle_t := 0.0                  # the idle's own time while it is the second clip
+var _clip_groups := {}                   # clip -> its skeleton.json group
+
+
+## the body's gaits, slowest first: [{gait, clip, speed (m/s on the ground at rate 1), period (s)}]
+func loco_table() -> Array:
+	var key := "%s|%.4f|%.4f" % [body, stride, cadence]
+	if key != _loco_tab_key and player != null:
+		_loco_tab_key = key
+		_loco_tab = KCharLocomotionScript.gaits(skel.get("clips", []), stride, cadence, player.has_animation)
+		for g in _loco_tab:                  # the clip's own length, not the list's rounded seconds
+			g["period"] = player.get_animation(String(g["clip"])).length / maxf(cadence, 1e-3)
+	return _loco_tab
+
+
+## the ground speed (m/s) this body's `gait` ("walk", "jog", "run", or a clip's name) wants; 0 if it has none
+func loco_natural_speed(gait := "walk") -> float:
+	var v: float = KCharLocomotionScript.natural_speed(loco_table(), gait)
+	if v <= 0.0:
+		v = KCharLocomotionScript.root_speed(skel.get("clips", []), gait) * stride * cadence
+	return v if v >= KCharLocomotionScript.MIN_ROOT_SPEED else 0.0
+
+
+## the clip in play kept, its rate matched to the body's ground speed (within KCharLocomotion's range). -> the rate
+func loco_match(speed: float) -> float:
+	_loco = {}
+	clip_rate = KCharLocomotionScript.match_rate(speed, loco_natural_speed(_clip)) if _clip != "" else 1.0
+	return clip_rate
+
+
+## the clip and rate for the body's ground speed (m/s, measured by the mover), and with blend_on the second clip of
+## the speed blend. -> KCharLocomotion.pick's or blend's result (slip: m/s the feet still slide)
+func loco_set(speed: float, blend_on := false, idle_clip := "idle") -> Dictionary:
+	if player == null:
+		return {}
+	var tab := loco_table()
+	var idle := idle_clip if player.has_animation(idle_clip) else "idle"
+	var r: Dictionary = KCharLocomotionScript.blend(tab, speed, _loco_i, idle) if blend_on \
+		else KCharLocomotionScript.pick(tab, speed, _loco_i)
+	_loco_i = int(r["index"])
+	var a := String(r["a"] if blend_on else r["clip"])
+	var old_b := String(_loco.get("b", ""))
+	var ph := _loco_phase()
+	if a == "":
+		if blend_on and ph >= 0.0 and not _loco.is_empty() and player.has_animation(idle):
+			# coming to a stand out of the blend: the idle eased over the gait, then the idle alone (no fade: the
+			# body is already there)
+			if old_b == idle and _loco_w >= 0.98:
+				_loco_swap(idle, _loco_idle_t)
+				return r
+			if old_b != idle:
+				_loco_w = 0.0
+			var per := 1.0
+			for g in tab:
+				if String(g["clip"]) == _clip:
+					per = float(g["period"])
+			_loco = {"b": idle, "w": 1.0, "b_idle": true, "dphase": KCharLocomotionScript.RATE_LO / per}
+			return r
+		# standing, or a body with no gait data: its walk as authored while it moves
+		a = "walk" if tab.is_empty() and absf(speed) >= KCharLocomotionScript.STOP_SPEED and player.has_animation("walk") else idle
+		if _clip != a and player.has_animation(a):
+			play(a)
+		_loco = {}
+		clip_rate = 1.0
+		return r
+	var b := String(r["b"]) if blend_on else ""
+	if b != "" and not player.has_animation(b):
+		b = ""
+	var w := float(r["w"]) if blend_on and b != "" else 0.0
+	if _clip != a:
+		if ph >= 0.0 and blend_on and not _loco.is_empty():
+			# gait to gait inside the blend, no fade: the pair above starts with none of its upper clip, the pair
+			# below with all of it (the clip that was the player's), and the weight eases from there
+			var sa := _loco_set_of(a, true)
+			var was := _clip
+			_loco_swap(a, KCharLocomotionScript.clip_time(ph, (sa["anim"] as Animation).length, float(sa["origin"])))
+			_loco_w = 1.0 if b == was else 0.0
+		else:
+			if _clip == idle and player.is_playing():
+				_loco_idle_t = player.current_animation_position
+			play(a)
+			if ph >= 0.0:                   # gait to gait: the fade starts on the same foot
+				var st := _loco_set_of(a, true)
+				player.seek(KCharLocomotionScript.clip_time(ph, (st["anim"] as Animation).length, float(st["origin"])), false)
+			_loco_w = w
+	elif b != old_b:
+		_loco_w = 0.0
+	clip_rate = float(r["rate"])
+	_loco = {}
+	if blend_on:
+		_loco = {"b": b, "w": w, "b_idle": bool(r["b_idle"]), "dphase": float(r["dphase"])}
+	return r
+
+
+# the clip seconds to advance the player by this frame
+func _loco_advance(dt: float) -> float:
+	if _loco.is_empty() or _clip == "" or not player.has_animation(_clip):
+		return dt * cadence * clip_rate
+	return float(_loco["dphase"]) * dt * player.get_animation(_clip).length
+
+
+# a clip's tracks by bone, and (a gait's) where in its cycle the left foot is furthest ahead
+func _loco_set_of(clip: String, gait: bool) -> Dictionary:
+	var st: Dictionary = _loco_sets.get(clip, {})
+	if st.is_empty():
+		var a := player.get_animation(clip)
+		var rot := []
+		var hp := -1
+		for k in a.get_track_count():
+			var bi := skeleton.find_bone(String(a.track_get_path(k).get_concatenated_subnames()))
+			if bi < 0:
+				continue
+			match a.track_get_type(k):
+				Animation.TYPE_ROTATION_3D:
+					rot.append([bi, k])
+				Animation.TYPE_POSITION_3D:
+					if bi == _hips:
+						hp = k
+		st = {"anim": a, "rot": rot, "hips_pos": hp, "origin": -1.0}
+		_loco_sets[clip] = st
+	if gait and float(st["origin"]) < 0.0:
+		var a2: Animation = st["anim"]
+		var by_bone := {}
+		for e in st["rot"]:
+			by_bone[int(e[0])] = int(e[1])
+		var lf := skeleton.find_bone("LeftFoot")
+		var rf := skeleton.find_bone("RightFoot")
+		var sig := PackedFloat32Array()
+		if lf >= 0 and rf >= 0:
+			for k in LOCO_ORIGIN_N:
+				var t := a2.length * float(k) / float(LOCO_ORIGIN_N)
+				sig.append(_loco_fk(a2, by_bone, lf, t).z - _loco_fk(a2, by_bone, rf, t).z)
+		st["origin"] = KCharLocomotionScript.phase_origin(sig)
+	return st
+
+
+# a bone's place under the hips at time t of a clip, by the clip's own rotations (rest for a bone it leaves alone)
+func _loco_fk(a: Animation, by_bone: Dictionary, bone: int, t: float) -> Vector3:
+	var p := skeleton.get_bone_rest(bone).origin
+	var b := skeleton.get_bone_parent(bone)
+	while b >= 0:
+		var q: Quaternion = a.rotation_track_interpolate(int(by_bone[b]), t) if by_bone.has(b) \
+			else skeleton.get_bone_rest(b).basis.get_rotation_quaternion()
+		p = q * p
+		if b == _hips:
+			break
+		p += skeleton.get_bone_rest(b).origin
+		b = skeleton.get_bone_parent(b)
+	return p
+
+
+# the gait phase (0..1) of the clip in play, -1 when it is no gait of this body's
+func _loco_phase() -> float:
+	if _clip == "" or not player.is_playing() or player.current_animation != _clip:
+		return -1.0
+	for g in loco_table():
+		if String(g["clip"]) == _clip:
+			var st := _loco_set_of(_clip, true)
+			return KCharLocomotionScript.phase_of(player.current_animation_position, (st["anim"] as Animation).length, float(st["origin"]))
+	return -1.0
+
+
+# the player's clip changed for another loop at time t of it, with no fade (the blend already has the body there)
+func _loco_swap(clip: String, t: float) -> void:
+	var a := player.get_animation(clip)
+	_pose_from = _pose_change()
+	_pose_fade = 0.0
+	_clip = clip
+	looping = clip
+	_loco = {}
+	clip_rate = 1.0
+	a.loop_mode = Animation.LOOP_LINEAR
+	player.play(clip, 0.0)
+	player.seek(fposmod(t, maxf(a.length, 1e-3)), false)
+
+
+# the second clip of the speed blend laid over what the player wrote: read at the player's clip's own gait phase
+# (the idle at its own time), each bone slerped by the weight, the hips' place with them. Before the hips' morph
+# and every pass of _after_clip, so those run on the blended pose
+func _loco_blend(dt: float) -> void:
+	var b := String(_loco.get("b", ""))
+	# the weight eases to what the mover asked for, so a body that stops or starts at once does not snap
+	_loco_w = KCharLocomotionScript.ease_to(_loco_w, float(_loco.get("w", 0.0)) if b != "" else 0.0, maxf(dt, 0.0), 12.0)
+	var w := clampf(_loco_w, 0.0, 1.0)
+	if b == "" or w <= 0.001 or b == _clip or not player.is_playing():
+		return
+	var idle := bool(_loco.get("b_idle", false))
+	var sb := _loco_set_of(b, not idle)
+	var ab: Animation = sb["anim"]
+	var t := 0.0
+	if idle:
+		_loco_idle_t = fposmod(_loco_idle_t + maxf(dt, 0.0) * cadence, maxf(ab.length, 1e-3))
+		t = _loco_idle_t
+	else:
+		var sa := _loco_set_of(_clip, true)
+		var ph: float = KCharLocomotionScript.phase_of(player.current_animation_position, (sa["anim"] as Animation).length, float(sa["origin"]))
+		t = KCharLocomotionScript.clip_time(ph, ab.length, float(sb["origin"]))
+	for e in sb["rot"]:
+		var bi := int(e[0])
+		skeleton.set_bone_pose_rotation(bi, skeleton.get_bone_pose_rotation(bi).slerp(ab.rotation_track_interpolate(int(e[1]), t), w))
+	var hp := int(sb["hips_pos"])
+	var pb: Vector3 = ab.position_track_interpolate(hp, t) if hp >= 0 else KChar._v(skel["joints"][_hips]["t"])
+	skeleton.set_bone_pose_position(_hips, skeleton.get_bone_pose_position(_hips).lerp(pb, w))
+
+
+# the lean into a turn: the lower spine rolled about the body's forward axis, eased (half on Spine, half on Spine1)
+func _lean_pass(dt: float) -> void:
+	if lean == 0.0 and _lean_now == 0.0:
+		return
+	if dt < 0.0 or player == null or not player.is_playing():
+		_lean_now = 0.0
+		return
+	_lean_now = KCharLocomotionScript.ease_to(_lean_now, lean, dt, 6.0)
+	if absf(_lean_now) < 1e-3:
+		if lean == 0.0:
+			_lean_now = 0.0
+		return
+	# a turn of +a about +Z tips the head toward -X (the body's right): the lean is to the left for a positive value
+	for nm in ["Spine", "Spine1"]:
+		var bi := skeleton.find_bone(nm)
+		if bi >= 0:
+			_turn(bi, Quaternion(Vector3(0.0, 0.0, 1.0), -0.5 * _lean_now))
+
+
+# ---- foot placement (kchar_foot_ik.gd): near humans on stairs and slopes; off unless a host sets foot_ik and
+# foot_ground. The pelvis comes down by the lower foot, the other ankle is lifted with the arms' own two-bone solve
+# (_reach_arm), each foot pitched to the slope; the amounts ease in and out
+var foot_ik := false                     # a host turns it on: the player, a figure within KCharFootIK.NEAR of the viewer
+var foot_ik_hold := false                # a host's veto while it rides, swims or is thrown (the ragdoll)
+var foot_ground := Callable()            # Callable(world: Vector3) -> float: the ground's height (world y) there, NAN for none
+var foot_ik_state := {"engaged": false, "pelvis": 0.0, "lift": [0.0, 0.0], "pitch": [0.0, 0.0]}
+var _fik_bones := []                     # [[up leg, leg, foot, toe] left, right]; [-1] when the body has no such legs
+var _fik_live := false                   # something is still eased in (the pass runs until it is out)
+
+
+func _clip_group() -> String:
+	if not _clip_groups.has(_clip):
+		var g := String(_clip_info().get("group", ""))
+		for c in skel.get("clips", []):
+			if c["name"] == _clip:
+				g = String(c.get("group", g))
+		_clip_groups[_clip] = g
+	return _clip_groups[_clip]
+
+
+func _ragdoll_live() -> bool:
+	for c in skeleton.get_children():
+		if c is PhysicalBoneSimulator3D and (c as PhysicalBoneSimulator3D).is_simulating_physics():
+			return true
+	return false
+
+
+func _foot_ik(dt: float) -> void:
+	if not foot_ik and not _fik_live:
+		return
+	var st := foot_ik_state
+	if skeleton == null or player == null or _hips < 0 or not is_inside_tree():
+		return
+	if _fik_bones.is_empty():
+		for sd in ["Left", "Right"]:
+			var row := [skeleton.find_bone(sd + "UpLeg"), skeleton.find_bone(sd + "Leg"), skeleton.find_bone(sd + "Foot"), skeleton.find_bone(sd + "ToeBase")]
+			if row.min() < 0:
+				_fik_bones = [-1]
+				break
+			_fik_bones.append(row)
+	if _fik_bones.size() != 2:
+		return
+	var ok: bool = dt >= 0.0 and foot_ik and foot_ground.is_valid() and player.is_playing() and KCharFootIKScript.allowed({
+		"on": true, "seated": seated_legs(), "riding": foot_ik_hold, "ragdoll": _ragdoll_live(),
+		"digitigrade": not _dg.is_empty(), "group": _clip_group()})
+	var gx := skeleton.global_transform
+	var inv := gx.affine_inverse()
+	var floor_y := (inv * global_position).y       # the root's plane in the skeleton's space
+	var feet := [_gp(int(_fik_bones[0][2])), _gp(int(_fik_bones[1][2]))]
+	var fwd := [Vector3.ZERO, Vector3.ZERO]
+	var off := [NAN, NAN]
+	var want_pitch := [0.0, 0.0]
+	const RUN := 0.12
+	if ok:
+		for k in 2:
+			var a: Vector3 = (feet[k] as Transform3D).origin
+			off[k] = _foot_ground_off(gx, inv, floor_y, a)
+			var f: Vector3 = _gp(int(_fik_bones[k][3])).origin - a
+			f.y = 0.0
+			if f.length_squared() > 1e-8:
+				fwd[k] = f.normalized()
+	var s: Dictionary = KCharFootIKScript.solve(off[0], off[1], st["engaged"]) if ok else KCharFootIKScript.solve(0.0, 0.0)
+	st["engaged"] = s["engaged"]
+	if s["engaged"]:
+		for k in 2:
+			if fwd[k] != Vector3.ZERO and not is_nan(off[k]):
+				var ahead := _foot_ground_off(gx, inv, floor_y, (feet[k] as Transform3D).origin + (fwd[k] as Vector3) * RUN)
+				want_pitch[k] = KCharFootIKScript.slope_pitch(float(off[k]), ahead, RUN)
+	var snap := dt < 0.0
+	st["pelvis"] = _fik_ease(float(st["pelvis"]), float(s["pelvis"]), dt, snap)
+	st["lift"][0] = _fik_ease(float(st["lift"][0]), float(s["lift_l"]), dt, snap)
+	st["lift"][1] = _fik_ease(float(st["lift"][1]), float(s["lift_r"]), dt, snap)
+	st["pitch"][0] = _fik_ease(float(st["pitch"][0]), float(want_pitch[0]), dt, snap)
+	st["pitch"][1] = _fik_ease(float(st["pitch"][1]), float(want_pitch[1]), dt, snap)
+	var pelvis := float(st["pelvis"])
+	_fik_live = bool(st["engaged"]) or pelvis != 0.0 or float(st["lift"][0]) != 0.0 or float(st["lift"][1]) != 0.0 \
+		or float(st["pitch"][0]) != 0.0 or float(st["pitch"][1]) != 0.0
+	if pelvis != 0.0:
+		var up := Vector3(0.0, pelvis, 0.0)
+		var hp := skeleton.get_bone_parent(_hips)
+		if hp >= 0:
+			up = _gp(hp).basis.get_rotation_quaternion().inverse() * up
+		skeleton.set_bone_pose_position(_hips, skeleton.get_bone_pose_position(_hips) + up)
+	for k in 2:
+		var lift := float(st["lift"][k])
+		var pitch := float(st["pitch"][k])
+		if lift == 0.0 and pitch == 0.0:
+			continue                          # the lower foot: the clip's own leg, come down with the hips
+		var ft: Transform3D = feet[k]
+		var q := ft.basis.get_rotation_quaternion()
+		if pitch != 0.0 and fwd[k] != Vector3.ZERO:
+			q = Quaternion((fwd[k] as Vector3).cross(Vector3.UP).normalized(), pitch) * q
+		_reach_arm(int(_fik_bones[k][0]), int(_fik_bones[k][1]), int(_fik_bones[k][2]), ft.origin + Vector3(0.0, pelvis + lift, 0.0), q)
+
+
+# the ground under a point of the skeleton's space, as a height over the root's plane (NAN for none)
+func _foot_ground_off(gx: Transform3D, inv: Transform3D, floor_y: float, p: Vector3) -> float:
+	var wp := gx * p
+	var gy = foot_ground.call(wp)
+	if not (gy is float or gy is int) or is_nan(float(gy)):
+		return NAN
+	return (inv * Vector3(wp.x, float(gy), wp.z)).y - floor_y
+
+
+static func _fik_ease(v: float, target: float, dt: float, snap: bool) -> float:
+	var out: float = target if snap else KCharLocomotionScript.ease_to(v, target, dt, KCharFootIKScript.EASE)
+	return 0.0 if target == 0.0 and absf(out) < 5e-4 else out
+
+
 func _after_clip(dt: float) -> void:
 	_posture()
+	_lean_pass(dt)
 	_look(dt)
 	_nictitating_step(dt)
 	_arms2(dt)
 	_body_fix()
 	_hold_seat()
 	_toes_flat()
+	_foot_ik(dt)
 	_grip()
 	_blade_clear(dt)
 	_stock_arm(dt)
@@ -6471,6 +6824,10 @@ func _jaw() -> void:
 
 
 func play(clip: String) -> void:
+	# a clip asked for by name is played as authored: a mover's speed match and blend (loco_set, loco_match) are
+	# set again after it, by the mover
+	_loco = {}
+	clip_rate = 1.0
 	_pose_from = _pose_change() if _clip != "" else posture_clips.get(clip, {})
 	_pose_fade = 0.0
 	_clip = clip
@@ -6981,13 +7338,15 @@ func _process(dt: float) -> void:
 	skeleton.set_bone_pose_position(_hips, KChar._v(skel["joints"][_hips]["t"]))
 	var c0 := _clip
 	var t0 := player.current_animation_position if player.is_playing() else -1.0
-	player.advance(dt * cadence)
+	player.advance(_loco_advance(dt))
 	if t0 >= 0.0:
 		_contacts(c0, t0, player.current_animation_position if player.is_playing() else player.get_animation(c0).length)
 	_pose_fade += dt * cadence
 	if not player.is_playing() and _clip != looping:
 		play(looping)
 		return
+	if not _loco.is_empty():
+		_loco_blend(dt)
 	# the clip writes the hips where the base body's are; the morph moves them
 	skeleton.set_bone_pose_position(_hips, _hips_clip() + morph["d"][_hips])
 	_after_clip(dt)
@@ -7342,7 +7701,7 @@ func step_crowd_lod(dt: float, near_ik: bool = true) -> void:
 	if not _shifted.is_empty():
 		_unshift()
 	skeleton.set_bone_pose_position(_hips, KChar._v(skel["joints"][_hips]["t"]))
-	player.advance(dt * cadence)
+	player.advance(_loco_advance(dt))
 	_pose_fade += dt * cadence
 	if not player.is_playing() and _clip != looping:
 		play(looping)
@@ -7350,6 +7709,8 @@ func step_crowd_lod(dt: float, near_ik: bool = true) -> void:
 	skeleton.set_bone_pose_position(_hips, _hips_clip() + morph["d"][_hips])
 	if not near_ik:
 		return
+	if foot_ik:                             # (off unless a host turns it on for a near figure)
+		_foot_ik(dt)
 	_grip()
 	_leg_caps()
 	if held["R"] != null or held["L"] != null:

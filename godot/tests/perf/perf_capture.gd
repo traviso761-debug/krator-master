@@ -58,6 +58,7 @@ var spike   # the spike (spike.gd), untyped so its loader and counters can be ca
 
 
 func _initialize() -> void:
+	KratorLook.dyn_res_hold = true   # a timing run: the 3D scale stays the tier's (--dyn-res times the controller)
 	var a := _args()
 	if a.has("cases"):
 		cases = str(a["cases"]).split(",", false)

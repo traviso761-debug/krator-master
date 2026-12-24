@@ -63,6 +63,7 @@ func step(dt: float) -> void:
 
 
 func blast(at: Vector3, radius: float, force: float) -> Array:
+	preload("res://krator/feel/kcam_feel.gd").add_trauma(clampf(force / 100.0, 0.2, 0.8), at, radius * 8.0)
 	var out: Array = []
 	for b: KDestructible in buildings:
 		out.append_array(b.blast(at, radius, force))
@@ -126,6 +127,8 @@ func swap_lot(city: KratorMultikitCity, buildings_root: Node, pid: String, lot_x
 				mm.set_instance_transform(k, Transform3D(Basis().scaled(Vector3.ONE * 0.001), t.origin))
 	var b := KDestructible.new()
 	b.name = ("Destruct_" + bid).validate_node_name()
+	if buildings_root.get_parent() != null:  # the swapped building can fall: it must stop hiding what stands behind it
+		KratorOccluders.remove_building_at(buildings_root.get_parent(), lot_xf.origin)
 	var oo := o.duplicate()
 	oo["id"] = bid
 	oo["xf"] = lot_xf

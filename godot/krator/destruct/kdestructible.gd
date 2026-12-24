@@ -1091,6 +1091,8 @@ static func support_near(C: PackedVector2Array, m: Vector2) -> Array:
 
 func _land(i: int, pivot: Node3D, speed: float, rest_xf: Transform3D) -> void:
 	var s: Dictionary = st[i]
+	if pivot != null and pivot.is_inside_tree():
+		preload("res://krator/feel/kcam_feel.gd").add_trauma(clampf(speed / 30.0, 0.0, 0.4), pivot.global_position, 35.0)
 	s["state"] = "rubble"
 	# (what falls out of a fire, or was warm in it, lies charred; what a blow brought down, dusted)
 	s["char"] = maxf(float(s["char"]), 0.85 if (bool(s["burnt"]) or float(s["warm"]) > 1.0) else 0.35)
