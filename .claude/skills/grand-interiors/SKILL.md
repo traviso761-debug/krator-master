@@ -5,7 +5,7 @@ description: Method, tools, light recipes and pitfall list for building a large 
 
 # Grand interiors
 
-How `godot/sanctum.tscn` (Fulcrum's arcology: 15 zones, 52 rooms, 467 residents, 117 things to do, one walk from the road to the roof) was made, so
+How `godot/sanctum.tscn` (Fulcrum's arcology: 15 zones, 52 rooms, 467 residents, 118 things to do, one walk from the road to the roof) was made, so
 that the next arcology, monastery or palace starts where it ended. The Sanctum's own facts are in `godot/sanctum/NOTES.md` and its
 plan in `godot/sanctum/PLAN.md`; read those two for a worked example, and these when you need them:
 

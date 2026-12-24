@@ -201,6 +201,10 @@ func _start_day(why: String) -> void:
 	for c: Dictionary in citizens:
 		if _pail_ahead(c):
 			_take_pail(c)
+		# (his day began before the visitor's: he is asked where this hour has him, and not from his bed. Asked there, whoever lived far
+		# from his post found that the walk was not worth it any more and sat down to eat: no writer, no keeper of the cloaks, nobody at
+		# the great main, the Roll and the Forum's tea without their keepers, and all of it at the hour the visit begins)
+		c["at_node"] = _node_of(_dest_for(c, str((c["sched"] as Array)[int(_block_at(c, clock_min)[0])][1])))
 		_choose_task(c)
 		_arrive_now(c)
 		KMover.warp(c, why)

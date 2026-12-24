@@ -1,7 +1,7 @@
 # The Sanctum, inside (Godot)
 
 The interior of Fulcrum's central arcology, the True Heirs' house, as one walk: from the forecourt under the clouds to the roof
-garden over them. 15 zones, 52 rooms, 117 things to do, 467 residents who live there by the sim layer's rules. `PLAN.md` says what it is and why;
+garden over them. 15 zones, 52 rooms, 118 things to do, 467 residents who live there by the sim layer's rules. `PLAN.md` says what it is and why;
 `NOTES.md` says how it was made; `DELTA.md` what a critic thought of it, before and after; the skill `.claude/skills/grand-interiors` turns that into a method for the next one.
 
 Its plan was `kits/ancients/targets/sanctum/PLAN-INTERIORS.md`; its outside is that folder's build. **Names, rites and numbers are
@@ -20,6 +20,9 @@ zone's bounce (some seconds) and keeps it in `user://sanctum/`.
 
 Walk with WASD, Shift to hurry, Space to jump, **[E]** to do what the line at the foot of the screen says; F to fly and back, H to
 hide the panel. At three rails [E] leans out over the drop, and the next step brings one back. The places in the menu go straight to a zone.
+
+If it ever stands still for good just after `SANCTUM ready` (seen on a machine of four cores, never tried on a larger one), every worker thread is waiting for
+one shader's lock: write `[threading]` and `worker_pool/max_threads=20` into a local `godot/override.cfg` and keep that file out of git.
 
 It needs these Git LFS files in place: `data/statues/eternian/`, `data/stations/eternian_state/`, `data/props/trade/`,
 `data/vehicles/catalog-props.glb`, `-1` and `-3` (and `-2`, `-4` if a zone comes to use a piece in them) and the library sets named by each zone's `KEYS`. The residents wear the

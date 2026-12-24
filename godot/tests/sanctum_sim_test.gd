@@ -53,6 +53,22 @@ func _process(_d: float) -> bool:
 	return true
 
 
+## who is somewhere else in the middle of a stretch of work, though he has the time to be there and back: {role: how many}
+func _stayed(sim: Node3D) -> Dictionary:
+	var out := {}
+	var t: float = sim.get("clock_min")
+	for c: Dictionary in sim.get("citizens"):
+		var b: Array = sim.call("_block_at", c, t)
+		var S: Array = c["sched"]
+		if str(S[b[0]][1]) != "WORK" or str(c["act"]) in ["WORK", "FETCH", "DELIVER", "SIT", "LEAN", "SOCIALIZE"]:
+			continue
+		var on: String = sim.call("_dest_for", c, str(S[(int(b[0]) + 1) % S.size()][1]))
+		if t < float(b[2]) - float(sim.call("walk_min", str(c["work"]), on)) - 2.0:
+			var k := "%s: %s" % [c["role"], c["act"]]
+			out[k] = int(out.get(k, 0)) + 1
+	return out
+
+
 func _run() -> void:
 	var pool := PoolStub.new()
 	root.add_child(pool)
@@ -73,6 +89,7 @@ func _run() -> void:
 			names[c["person_name"]] = true
 	ok("every one has a name of his people", named == cits.size() and names.size() > cits.size() * 0.6, "%d named, %d different" % [named, names.size()])
 	ok("and is found by it", not (sim.call("find_actors_by_name", str(cits[7]["person_name"])) as Array).is_empty())
+	ok("whoever works at this hour is at it", _stayed(sim).is_empty(), str(_stayed(sim)))
 	# ------------------------------------------------------------------ the mover, a frame at a time at the game's own pace
 	sim.set("side_seen", "far")
 	var eye := Vector3(55.0, 136.6, -90.0)

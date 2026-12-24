@@ -19,18 +19,42 @@ the skill `.claude/skills/grand-interiors`; the plan is `PLAN.md`; how to run an
 
 ## 2. What it weighs
 
-| | First draft | Second |
+| | First draft | Second, after both critics |
 |---|---|---|
-| Whole building, every zone built | 3.07 M triangles, 13,601 parts, 3,639 colliders, 374 residents | 4.91 M triangles, 18,556 parts, 6,161 colliders, 740 lamps, 465 residents |
-| Shown at once | the zone one is in and the ones it `sees`: 2 to 5 of 16 | the same |
+| Whole building, every zone built | 3.07 M triangles, 13,601 parts, 3,639 colliders, 374 residents | 6.19 M triangles, 19,071 parts, 6,487 colliders, 816 lamps, 467 residents |
+| Shown at once | the zone one is in and the ones it `sees`: 2 to 5 of 16 | the same; behind a lock whose outer door is shut, none |
 | Time to build | 13 to 16 s on this CPU; a zone's bake 1 to 4 s, once | the same |
-| A picture, software-rendered | 40 to 60 s to start, then 10 to 60 s a view at 1280 x 720 | the same |
-| Script | about 14,000 lines | about 22,000 lines, of which 4,300 (the kit, the zone, the parts, the bake, the walk audit, the tools) know nothing of the Sanctum |
+| A picture, software-rendered | 40 to 60 s to start, then 10 to 60 s a view at 1280 x 720 | a minute more a view, for the reflections to be made and the fog to settle |
+| Script | about 14,000 lines | 25,200 lines, with 2,200 of shaders, 3,200 of tools and 2,700 of tests; about 9,300 of all that (the kit, the zone, the parts, the bake, the audits, the tools) know nothing of the Sanctum |
 
-The heaviest zone is the well (1.37 M triangles, 162 lamps, seven storeys of it in sight at once), then the roof (1.05 M, nearly all of it leaves).
+The heaviest zone is the well (1.98 M triangles, 197 lamps, seven storeys of it in sight at once), then the roof (1.09 M, nearly all of it leaves).
 
-**Never measured: a frame's time on a GPU.** The likeliest costs, in the order to look: the volumetric fog's froxels on the Forum,
-shadowed area lights (the petitions' hall has two), 130 residents within sight on the Forum, SSR on black floors.
+**What a view asks for.** The heaviest of each zone's standard views: draw calls and million triangles, shadows included, when the lamps still drew their shadows anew in every
+frame, and now (pitfalls.md, "Shadows redrawn"; `tools/shadow_cost.gd` says for any view which lamps are drawn anew, and why).
+
+| Zone | Draw calls, then | now | M triangles, then | now |
+|---|---|---|---|---|
+| Gate | 3,046 | 1,875 | 6.2 | 3.9 |
+| Hall of Petitions | 4,751 | 2,654 | 10.0 | 5.6 |
+| Register | 4,539 | 1,690 | 7.4 | 3.1 |
+| Undercroft | 1,163 | 733 | 1.4 | 0.7 |
+| Throat | 1,553 | 418 | 1.3 | 0.7 |
+| Roll | 1,840 | 2,693 | 2.6 | 7.3 |
+| Well and Forum | 1,857 | 2,719 | 3.4 | 6.7 |
+| Refuge | 2,267 | 2,912 | 2.9 | 7.9 |
+| Gold House | 4,101 | 810 | 2.7 | 2.3 |
+| suite, kept | 4,170 | 3,231 | 3.5 | 5.4 |
+| suite, held | 4,170 | 1,986 | 3.5 | 1.6 |
+| Ancestors' Gallery | 5,949 | 1,321 | 3.6 | 2.3 |
+| Last Light | 7,875 | 1,220 | 5.8 | 1.9 |
+| Long Quiet | 1,872 | 736 | 2.2 | 2.2 |
+| roof | 2,456 | 3,344 | 5.5 | 10.9 |
+
+Textures in memory, uncompressed as these pictures were made: 1.9 GB at the most; compressed (the default) a quarter of that. Shadow maps 256 MB (`sn_atlas`).
+
+**Never measured: a frame's time on a GPU.** `tools/frame_time.gd` does it for all 67 standard views in one run and writes the table; it needs a machine with a card. The likeliest
+costs, in the order to look: the volumetric fog's froxels on the Forum, shadowed area lights (the petitions' hall has two), 130 residents within sight on the Forum, SSR on
+black floors.
 
 ## 3. Decisions, and why
 
@@ -180,7 +204,7 @@ One round of cures was made of it, and no third critic was asked: what is open n
   and, right at last, the bars of the windows behind the wall. The kit cuts what stands before such a lamp now, and `tools/folded.py` asks (pitfalls.md, "Ask from everywhere one can stand").
 - **A cure has a bill.** With no lamp shining through a wall any more, half of the sleeping suite's antechamber was black: its neighbours had been lighting it. Its eye is opened while it sleeps (`eye` in the
   zone's spec) and closes as the lamps come up. That costs nothing, and lights nothing that ought to be dark.
-- **Stand where the building sends people.** The standard views are the maker's, and the maker stands where it is good. A picture from every one of the 117 prompts, from where the body stands that presses it, cost
+- **Stand where the building sends people.** The standard views are the maker's, and the maker stands where it is good. A picture from every one of the prompts (117 then), from where the body stands that presses it, cost
   two hours of a machine without a graphics card and found: at the Forum's clock, past which every way over the square leads, nothing but milk; under it a net of light off the pool that had been built, tuned and written
   about and had never once been on (a lamp that projects a picture is dark unless it casts a shadow); black holes in the heap of letters nobody had claimed; the great dead of the Gallery made from the figure for a crowd
   forty metres off; and in the House, over the words "count the lamps", a blank board.
@@ -193,5 +217,8 @@ One round of cures was made of it, and no third critic was asked: what is open n
 - **Look at a thing while it is not there.** The lift is in five of the standard pictures, and each time the cage is at home. The pictures from the prompts "Call the lift" are the first that were taken at a landing without
   it: at the farms a gate alone on an open floor, and anybody could have walked in under the cage; on the walks, two hundred metres up, a gate with eighteen centimetres of air to each hand; and on the Balconies one of the
   guide's brackets lay across the floor and through the rail. Behind the air there was a collider, so every test had been green. It has gateposts now, a pit, a rail, and a lever to pull.
+- **Ask who ought to be there.** The letter-writer's counter stood empty in four rounds of pictures, before two critics and before me: nothing is wrong with a picture of an empty counter. The sim said why when it was asked.
+  At the start everyone had been put in bed and asked what to do, and whoever lived far from his work found that the walk was no longer worth it and sat down to eat: no writer, nobody at the cloaks, nobody at the great main, and the
+  Roll, the Forum's tea and two of its shops without their keepers, for the first hour and forty minutes of every visit. Eight of 467, and all of them people one goes to see.
 - **The cures are where the new faults are.** Of the last round's own work the tests found a counter nobody could get behind, a stand across a way, two doors drawn inside out, a slit in a ceiling and a
   clock without a body. All of it was in pictures that had been looked at and passed.

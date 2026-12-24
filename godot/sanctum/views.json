@@ -37,7 +37,7 @@
  {"name": "33_house_from_the_window", "build": "house,well,shell,suite_kept,suite_held", "zone": "house", "eye": [84.394, 256.62, -144.975], "at": [73.624, 263.2, -127.521], "fov": 72},
  {"name": "34_house_from_the_side", "build": "house,well,shell,suite_kept,suite_held", "zone": "house", "eye": [68.643, 256.62, -134.092], "at": [86.522, 260.5, -140.859], "fov": 74},
  {"name": "35_suite_kept_antechamber", "build": "house,well,shell,suite_kept,suite_held", "zone": "suite_kept", "eye": [71.489, 256.62, -153.95], "at": [65.742, 257.2, -158.608], "fov": 76},
- {"name": "36_suite_kept_audience_room", "build": "house,well,shell,suite_kept,suite_held", "zone": "suite_kept", "eye": [57.269, 256.62, -172.351], "at": [61.539, 257.6, -164.238], "fov": 74},
+ {"name": "36_suite_kept_audience_room", "build": "house,well,shell,suite_kept,suite_held", "zone": "suite_kept", "eye": [57.269, 256.62, -172.351], "at": [61.539, 257.6, -164.238], "fov": 74, "run": 13},
  {"name": "37_suite_kept_audience_to_the_star", "build": "house,well,shell,suite_kept,suite_held", "zone": "suite_kept", "eye": [63.832, 256.62, -158.65], "at": [60.957, 259.6, -166.397], "fov": 74},
  {"name": "38_suite_kept_screen_pushed", "build": "house,well,shell,suite_kept,suite_held", "zone": "suite_kept", "eye": [63.615, 256.62, -162.204], "at": [58.242, 257.0, -165.99], "fov": 76, "do": ["push"], "run": 4},
  {"name": "39_suite_kept_gallery_of_heads", "build": "house,well,shell,suite_kept,suite_held", "zone": "suite_kept", "eye": [55.077, 256.62, -172.409], "at": [45.376, 256.9, -183.32], "fov": 64},

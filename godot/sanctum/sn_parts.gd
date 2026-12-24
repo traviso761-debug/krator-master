@@ -7,6 +7,7 @@ extends RefCounted
 const Kit := preload("res://sanctum/sn_kit.gd")
 const Plan := preload("res://sanctum/sn_plan.gd")
 const Face := preload("res://sanctum/sn_face.gd")
+const Water := preload("res://krator/water_bake.gd")
 
 
 static func _hex(r: float, first := 0.0) -> PackedVector2Array:
@@ -1317,3 +1318,98 @@ static func tub(k: Kit, r := 1.4, h := 0.62, key := "ash", seat := false) -> Str
 			p.sol_box(-r * 0.46, 0.0, -0.22, r * 0.46, 0.48, 0.22)
 			p.pop()
 	return nm
+
+
+# ------------------------------------------------------------------ water one can wash in
+## a hand of clear water: the shared still water with its bed seen through it, and rings round every place something falls into it (`falls`: x, z in
+## the frame xf, in the order of x). The shader knows one fall, so each has a piece of its own; its rings are spent where the next piece begins
+static func basin(z: Node3D, xf: Transform3D, r: Rect2, y: float, falls: PackedVector2Array, tint := Vector3(0.030, 0.085, 0.060)) -> void:
+	var cuts := PackedFloat32Array([r.position.x])
+	for i in falls.size() - 1:
+		cuts.append((falls[i].x + falls[i + 1].x) * 0.5)
+	cuts.append(r.end.x)
+	for i in cuts.size() - 1:
+		var c := falls[i] if i < falls.size() else r.get_center()
+		var m := ShaderMaterial.new()
+		m.shader = load("res://shaders/water_still.gdshader")
+		for u: Array in [["colour", tint], ["roughness", 0.03], ["metal", 0.0], ["shore", true], ["shore_foam", 0.0], ["clear_sigma", Vector3(1.4, 0.35, 0.55)], ["glow", 0.5], ["fountain_local", true]]:
+			m.set_shader_parameter(u[0], u[1])
+		Water.clear_material(m, 1.1)
+		m.set_shader_parameter("caustic_scale", 2.6)
+		m.set_shader_parameter("caustic_k", 0.5)
+		if i < falls.size():
+			m.set_shader_parameter("wk_fountain", Vector4(0.0, 0.0, 1.0, 0.0))
+			m.set_shader_parameter("wk_fountain_k", Vector4(1.0 / 0.042, 2.4, 8.5, 0.0))      # (rings four centimetres apart, gone within a hand or two)
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		st.set_normal(Vector3.UP)
+		var q: Array = []
+		for e: Vector2 in [Vector2(cuts[i], r.position.y), Vector2(cuts[i + 1], r.position.y), Vector2(cuts[i + 1], r.end.y), Vector2(cuts[i], r.end.y)]:
+			q.append(xf.basis * Vector3(e.x - c.x, 0, e.y - c.y))      # (turned here and not by the node: the shader takes its rings for the world's)
+		for j: int in [0, 1, 2, 0, 2, 3]:
+			st.add_vertex(q[j])
+		_water_node(z, st.commit(), m, xf * Vector3(c.x, y, c.y), 0.0)
+
+
+## streams from spouts: clear where they leave, drawn thin by their own speed (as much goes by at the foot as at the mouth), broken only where they land
+static func streams(z: Node3D, xf: Transform3D, mouths: PackedVector3Array, v0: Vector3, y1: float, r: float) -> void:
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/fountain_jet.gdshader")
+	for u: Array in [["water_tint", Vector3(0.55, 0.70, 0.68)], ["flow_rate", 1.7], ["flutter_amp", 0.0010], ["opacity", 0.9]]:
+		m.set_shader_parameter(u[0], u[1])
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	const N := 16
+	const M := 10
+	var side := v0.cross(Vector3.UP).normalized()
+	var lay := func(a: Array, b: Array) -> void:
+		for q in M:
+			for w: Array in [a[q], a[q + 1], b[q + 1], a[q], b[q + 1], b[q]]:
+				st.set_normal((xf.basis * (w[1] as Vector3)).normalized())
+				st.set_uv(w[2])
+				st.set_color(w[3])
+				st.add_vertex(xf * (w[0] as Vector3))
+	for p: Vector3 in mouths:
+		var T := (v0.y + sqrt(v0.y * v0.y + 19.62 * (p.y - y1))) / 9.81
+		var prev: Array = []
+		for i in N + 1:
+			var u := float(i) / N
+			var t := T * u
+			var v := v0 + Vector3(0, -9.81 * t, 0)
+			var c := p + v0 * t + Vector3(0, -4.905 * t * t, 0)
+			var n := side.cross(v).normalized()
+			var rr := r * sqrt(v0.length() / v.length())
+			var foot := smoothstep(0.80, 1.0, u)
+			var ring: Array = []
+			for q in M + 1:
+				var b := TAU * q / M
+				var d := side * cos(b) + n * sin(b)
+				ring.append([c + d * rr, d, Vector2(float(q) / M, lerpf(0.10 * u, 0.5, foot)), Color(1.0, 0.02 + 0.6 * foot, lerpf(0.42, 0.62, foot))])
+			if i > 0:
+				lay.call(prev, ring)
+			prev = ring
+		# ... and the bubbles it carries under, a hand's breadth of them
+		var at := Vector3(p.x + v0.x * T, y1 + 0.0015, p.z + v0.z * T)
+		prev = []
+		for w: Vector2 in [Vector2(0.001, 0.80), Vector2(0.012, 0.72), Vector2(0.026, 0.40), Vector2(0.050, 0.0)]:
+			var ring: Array = []
+			for q in M + 1:
+				var b := TAU * q / M
+				ring.append([at + Vector3(cos(b), 0, sin(b)) * w.x, Vector3.UP, Vector2(float(q) / M, 0.45 + 8.0 * w.x), Color(1.0, 0.95, w.y)])
+			if not prev.is_empty():
+				lay.call(prev, ring)
+			prev = ring
+	_water_node(z, st.commit(), m, Vector3.ZERO, 0.3)
+
+
+static func _water_node(z: Node3D, mesh: Mesh, m: Material, at: Vector3, before: float) -> void:
+	var mi := MeshInstance3D.new()
+	mi.name = "Water"
+	mi.mesh = mesh
+	mi.material_override = m
+	mi.position = at
+	mi.sorting_offset = before
+	mi.layers = int(z.call("layers"))
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	z.add_child(mi)
