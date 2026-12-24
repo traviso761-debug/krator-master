@@ -86,7 +86,7 @@ key form `<kind>:<id>` and the `session` field. The pins from `openworld/north-b
 
 | Pin | Name | 5.1 px | Scene x, z (m) | Drawn ground (m) | Who places it |
 |---|---|---|---|---|---|
-| `settlement:s0zgu7u6yb` | Solta | 1169, 1150 | 34292, -40136 | -654 | place-existing |
+| `settlement:s0zgu7u6yb` | Solta | 1168, 1124 | 34122, -42800 | -620 | place-existing |
 | `settlement:sa5o6dvjdv` | Jabal | 1225, 1149 | 40029, -40096 | -674 | gx-new-settlements |
 | `settlement:sbabalhawa01` | Bab al-Hawa | 1027, 1258 | 19909, -29494 | 416 | place-existing |
 | `settlement:scyeauyek7` | Parabola | 970, 1186 | 13624, -37035 | -19 | place-existing |
@@ -238,7 +238,7 @@ The places that were built before the expansion was drawn, at their pins in the 
 | Mount Esper | its own builders, **with its sim** | its pin |
 | Mantis | its own builders, with its lake, springs and boats | 250 m south of its pin, so the Bowl's `mantis` station lies outside its wall |
 | Resinmonger Estates | Mantis's far village and hamlet | a place of their own 2.0 km SE of Mantis (5.5 km out at 1:1) |
-| Solta | its own builders, with its pans | 6 km NW of its pin, by the Bowl's lake (scene 30167, -44511) |
+| Solta | its own builders, with its pans | its pin, on the north shore of the Bowl's lake (moved 2026-12-23) |
 | Jabal | its own builders and works (`godot/jabal/`) | 1.5 km west of its pin |
 | Eidolon | its own builders, the Citadel in its pit, the garrison (`godot/eidolon/`) | 340 m NW of its pin, which is inside its walls |
 | Ruinsgate | its own builders, the severed arcology, its rain lake and cisterns (`godot/ruinsgate/`) | 1.2 km north of its pin ("Parabola") |
@@ -301,10 +301,11 @@ The places that were built before the expansion was drawn, at their pins in the 
 - **Not placed:** Parabola (Ruinsgate replaces it); Solta's salt lake, quarry
   and loading yard (they lie past its cut).
 - **Look issues (RTX shots, 2026-12-23).**
-  - Solta stood in savanna at its pin (815 mm over its ground, 656 at the pin). **Moved 2026-12-23 (owner: drier, and near the
-    lake):** 6 km north-west (`pin_at` 4125, 4375; `off_pin`), 324 mm, its pans 220 m from the lake. Its salt road runs 7.7 km round
-    the west shore to the highway outside Mantis (`SOLTA_ROAD`). The grass thins fully with the Bowl session's 300 mm steppe rule.
-    The map pin, the `jabal-solta` station and Solta's own scene stay where they were.
+  - Solta stood in savanna at its old pin (px 1169, 1150: 815 mm over its ground). **Moved with its pin 2026-12-23 (owner: drier,
+    near the lake, and in Jabal's land):** px 1168, 1124, 327 mm, its pans 230 m from the lake's north shore. Its salt road runs
+    5.7 km round the lake's east end to the highway north of Jabal (`SOLTA_ROAD`). The grass thins fully with the Bowl session's
+    300 mm steppe rule. The drawn index is git-ignored: after taking a pin change, a checkout runs `bake_se_expansion.py
+    --pins-only`. The master map's own pin (`tools/scale-model`) is the map session's edit; the `jabal-solta` station stays.
   - Leaves near a lit camp show square magenta patches by day: `shaders/realistic_tree.gdshader`'s leaf light assigns where it
     should add, so a lamp replaces the sun. Shared by every world; proposed as its own task.
   - Mantis's wall has a sharp corner on the lake side, and its spring rills run dead straight (the town's own plan).

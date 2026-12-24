@@ -284,7 +284,11 @@ func _run() -> void:
 		return sum
 	var mm: float = rain.call(so["origin"])
 	ok("Solta stands on dry ground", mm > 100.0 and mm < 340.0, "%.0f mm" % mm)
-	ok("  negative: at its pin it did not", float(rain.call(so["pin"])) > 500.0, "%.0f mm" % float(rain.call(so["pin"])))
+	# its pin before 2026-12-23 (px 1169, 1150), south of the lake in savanna
+	var was: Vector2 = region.call("sphere_to_scene", -203707.6, -104335.8)
+	ok("  negative: at its old pin it did not", float(rain.call(was)) > 500.0, "%.0f mm" % float(rain.call(was)))
+	ok("Solta stands at its pin", (so["pin"] as Vector2).distance_to(so["origin"]) < 1.0 and was.distance_to(so["pin"]) > 2000.0,
+		"%.1f m from it, %.0f m from the old one" % [(so["pin"] as Vector2).distance_to(so["origin"]), was.distance_to(so["pin"])])
 	# each of the Estates' two joins is one unbroken run, from the end of Mantis's track (or the upper hamlet) to the lane it is carried to
 	var est: Dictionary = M.call("site_of", "estates")
 	var mt: Dictionary = M.call("site_of", "mantis")
