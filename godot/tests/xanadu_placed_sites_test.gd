@@ -575,7 +575,9 @@ func _stream(only: Array) -> void:
 	var xf: Transform3D = (M.get("holder") as Node3D).global_transform * (S2["xf"] as Transform3D)
 	var near := xf * Vector3((S2["centre"] as Vector2).x, 60.0, (S2["centre"] as Vector2).y)
 	var t0 := Time.get_ticks_msec()
-	while (S2["node"] == null or bool(S2["asleep"])) and Time.get_ticks_msec() - t0 < 120000:
+	# headless the worker is answered once a turn of this loop, not by the pump (krator/kworkers.gd): a big town takes minutes
+	var limit := 600000 if DisplayServer.get_name() == "headless" else 120000
+	while (S2["node"] == null or bool(S2["asleep"])) and Time.get_ticks_msec() - t0 < limit:
 		M.call("update", near)
 		RenderingServer.force_sync()    # no frame runs here: a worker's render calls wait on this (krator/kworkers.gd)
 		OS.delay_msec(5)
