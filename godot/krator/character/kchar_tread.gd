@@ -21,6 +21,8 @@ extends RefCounted
 ## floor or sinks into it: its feet are laid flat key by key wherever they are near the floor, and the hips go up or down with the one that
 ## bears. Where the recording has a foot, or a whole leg, back to front for a while, it is turned round first. A strike cut from one goes into
 ## the guard as that stands now.
+## A figure on its knee, or on both, had it up to 12 cm over the floor, or in it. There the hips go down, or up, until it rests on the floor
+## (_kneel), and hands that work near the floor stay as high over it as they were, by the arms (_keep_hands).
 ##
 ## tests/character/walker_feet_test.gd holds them to it, on every body.
 
@@ -46,6 +48,7 @@ const RIGS := {
 	"none": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
 }
 const UNTILTED := ["xp_stagger"]   # made by hand on a body thrown back and then set upright again, its feet with it
+const ON_KNEES := ["kneel"]      # down on a knee by its name, which the clip has well over the feet; in any other the knee itself tells (_kneel)
 const FLOWN := {"hit_flyup": "fights", "ual_jump": "ual", "xp_frozen_strain": "ual", "m2m_sword_attack_air_vertical": "m2m"}   # in the
                                  # air all through, and the rig they are from, which their feet do not tell (_rig_of)
 const GUARD := "unarmed_guard"   # what a strike cut from a capture eases into at its end (a clip's mocap.settle)
@@ -82,6 +85,11 @@ const LAID := 0.04               # nor is one this far up with the hips no furth
 const LIES := 0.25               # this over it, nor two under a crouch: the figure lies;
 const KNEELS := 0.32             # and from here on it kneels, at the least
 const KNEE := 0.05               # and a knee comes no lower than this
+const RESTS := [0.043, 0.04]     # one that bears is so high, less so much as its shin slopes (times the sine);
+const BEARS := [0.03, 0.12]      # it is no further than this over the lower sole, or in one of ON_KNEES than that,
+const RISES := 0.25              # and out of it once it is this much higher
+const INSTEP := Vector3(0.0, 0.007, 0.058)   # from the ankle, on the foot at rest
+const HANDS := [0.2, 0.4]        # metres: hands no higher over the floor than this keep to it, and over this they go with the body (_keep_hands)
 const TOES_UP := 75.0            # degrees the toes bend up at the most, under a heel that is up
 const GIVES := 0.06              # metres the hips come down at the most where a leg is too short
 const LETS_GO := 0.3             # seconds after a stand, and before the next, a foot goes through the air as the clip has it
@@ -127,7 +135,7 @@ static func mend(nm: String, a: Animation, sk: Skeleton3D, clip_data: Dictionary
 	elif RIGS.has(source):
 		rig = source
 	var was := _first_key(a) if nm == GUARD else {}
-	if _level(a, sk, rig, stays, aloft, nm in MOUNTS) and not stays:
+	if _level(a, sk, rig, stays, aloft, nm in MOUNTS, nm in ON_KNEES) and not stays:
 		a.set_meta(MENDED, true)
 	if nm == GUARD:
 		a.set_meta(GUARD, [was, _first_key(a)])
@@ -429,9 +437,9 @@ static func _rig_of(legs: Array[Leg]) -> String:
 
 # any clip but a walk: each foot turned flat by one angle and the figure lifted or let down by one height all through it, and what that
 # still leaves a foot in the floor or over it, taken by the leg. `stays`: the hips keep their height. `aloft`: there is no floor. `hangs`:
-# there is one, but feet that keep still over it are not to go down to it.
+# there is one, but feet that keep still over it are not to go down to it. `on_knee`: it is down on a knee, that knee well over them or not.
 # -> whether the feet were put on a floor
-static func _level(a: Animation, sk: Skeleton3D, rig: String, stays: bool, aloft: bool, hangs: bool) -> bool:
+static func _level(a: Animation, sk: Skeleton3D, rig: String, stays: bool, aloft: bool, hangs: bool, on_knee: bool) -> bool:
 	var place := a.find_track(NodePath("Skeleton3D:Hips"), Animation.TYPE_POSITION_3D)
 	if place < 0:
 		return false
@@ -474,11 +482,12 @@ static func _level(a: Animation, sk: Skeleton3D, rig: String, stays: bool, aloft
 		high = _stands(legs, dt * each)
 		var lift := 0.0 if stays or is_nan(high) else _no_knee_under(legs, -high)
 		ups = _ups(legs, lift)
+		var knees := _on_knees(legs, on_knee, dt * each)
 		if goes == 0.0:
 			if not hangs:
 				_find_floating(legs, ups, dt * each)
 			_find_tilted(legs, ups, dt * each)
-		if _off(legs, ups, dt * each) or _on_edge(legs, ups, dt * each):
+		if not knees.is_empty() or _off(legs, ups, dt * each) or _on_edge(legs, ups, dt * each):
 			if each > 1:
 				var fine := _legs(a, sk, 1, true)
 				_find_down(fine, dt)
@@ -488,6 +497,7 @@ static func _level(a: Animation, sk: Skeleton3D, rig: String, stays: bool, aloft
 					_turn_flat(fine[i])
 				legs = fine
 				ups = _ups(legs, lift)
+				knees = _on_knees(legs, on_knee, dt)
 				if goes == 0.0:
 					if not hangs:
 						_find_floating(legs, ups, dt)
@@ -496,10 +506,14 @@ static func _level(a: Animation, sk: Skeleton3D, rig: String, stays: bool, aloft
 				for g in legs:
 					g.down[0] = maxi(g.down[0], g.down[-1])
 					g.down[-1] = g.down[0]
-			if _on_edge(legs, ups, dt):
+			var to := _kneel(legs, knees, ups, stays, dt)
+			if _on_edge(legs, to, dt):
 				for g in legs:
-					_lay_by_key(g, ups, dt)
-			_plant(a, legs, ups, stays, dt)
+					_lay_by_key(g, to, dt)
+				to = _kneel(legs, knees, ups, stays, dt)
+			if not knees.is_empty():
+				_keep_hands(a, sk, ups, to)
+			_plant(a, legs, to, stays, dt)
 			return true
 	for g in legs:
 		# (a turn from rest, taken into the bone's own space)
@@ -568,6 +582,209 @@ static func _ups(legs: Array[Leg], lift: float) -> PackedFloat32Array:
 	for k in n:
 		out.append(lift * smoothstep(0.35, 0.7, legs[0].hip[k].y / high))
 	return out
+
+
+# where the figure is on its knee, or on both: one that is as low as the soles, or lower, still, and the hips well over it, bears.
+# -> from which key to before which, by turns
+static func _on_knees(legs: Array[Leg], on_knee: bool, dt: float) -> PackedInt32Array:
+	var out := PackedInt32Array()
+	var n := legs[0].hip.size()
+	var since := -1
+	for k in n + 1:
+		var bears := false
+		if k < n:
+			var g := legs[0] if legs[0].knee[k].y < legs[1].knee[k].y else legs[1]
+			bears = g.hip[k].y > g.knee[k].y + LIES and _over_rest(g, g.knee[k], g.ankle[k]) < minf(minf(legs[0].sole[k], legs[1].sole[k]) + BEARS[int(on_knee)], FLOATS)
+		if bears and since < 0:
+			since = k
+		elif not bears and since >= 0:
+			if (k - since) * dt > SHOWN and legs.all(func(g: Leg) -> bool: return maxf(_goes(g.knee, since, k, dt), _goes(g.hip, since, k, dt)) < 2.0 * STILL):
+				out.append_array([since, k])
+			since = -1
+	return out
+
+
+# there the hips go down with the lower knee, or up (and only up where they `stay`), until it rests on the floor; before and after by as much
+# less as the knee is higher. The feet are put down by their legs. -> `ups` with that in it
+static func _kneel(legs: Array[Leg], knees: PackedInt32Array, ups: PackedFloat32Array, stays: bool, dt: float) -> PackedFloat32Array:
+	if knees.is_empty():
+		return ups
+	var n := ups.size()
+	var gaps := PackedFloat32Array()                 # how far the lower knee is over where it would rest,
+	var over := PackedFloat32Array()                 # and the hip over it
+	for k in n:
+		var g := legs[0] if legs[0].knee[k].y < legs[1].knee[k].y else legs[1]
+		gaps.append(_over_rest(g, g.knee[k], g.ankle[k]))
+		over.append(g.hip[k].y - g.knee[k].y)
+	for g in legs:
+		if g.bends.is_empty():
+			_knees(g)
+	var by := PackedFloat32Array()                   # how far the hips go up for it,
+	by.resize(n)
+	var left := PackedFloat32Array()                 # and how much of that is left
+	left.resize(n)
+	for i in range(0, knees.size(), 2):
+		var from := knees[i]
+		var end := knees[i + 1]
+		var stay := legs.map(func(g: Leg) -> bool: return _goes(g.toe, from, end, dt) < 2.0 * STILL)
+		var need := PackedFloat32Array()
+		for k in range(from, end):
+			for j in 2:
+				var g := legs[j]
+				_tucked(g, k)
+				if stay[j] and g.sole[k] - maxf(gaps[k], 0.0) < APART and g.hip[k].y > g.sole[k] + LIES:
+					g.down[k] = 1
+			need.append(_rests(legs, k, -gaps[k]))
+		need = _evened(need, maxi(1, roundi(EASE / dt)))
+		for k in range(from, end):
+			by[k] = need[k - from]
+			left[k] = _bearing(gaps[k] + by[k], over[k])
+	for i in range(0, knees.size() + 1, 2):          # (up to the first, between two, and from the last on)
+		var from := knees[i - 1] if i > 0 else 0
+		var end := knees[i] if i < knees.size() else n
+		var was := PackedFloat32Array()
+		var most := 0.0 if i == 0 else 1.0
+		for k in range(from, end):
+			most = minf(most, _bearing(gaps[k] + by[from - 1], over[k])) if i > 0 else 0.0
+			was.append(most)
+		most = 0.0 if i == knees.size() else 1.0
+		for k in range(end - 1, from - 1, -1):
+			most = minf(most, _bearing(gaps[k] + by[end], over[k])) if i < knees.size() else 0.0
+			var way := 1.0 if i == 0 else 0.0 if i == knees.size() else smoothstep(from - 1, end, k)
+			by[k] = (1.0 - way) * by[maxi(from - 1, 0)] + way * by[mini(end, n - 1)]
+			left[k] = lerpf(was[k - from], most, way)
+	var to := PackedFloat32Array()
+	for k in n:
+		to.append(lerpf(ups[k], by[k], left[k]))
+		if to[k] < ups[k] and gaps[k] + to[k] < BEARS[0]:
+			to[k] = minf(ups[k], maxf(to[k], _rests(legs, k, to[k])))
+		if stays:
+			to[k] = maxf(to[k], ups[k])
+	return to
+
+
+# how much of a figure's weight is on a knee that is `high` over where it rests, and the hip so far over it
+static func _bearing(high: float, over: float) -> float:
+	return (1.0 - smoothstep(0.0, RISES, high)) * smoothstep(0.0, LIES, over)
+
+
+# as high as the highest of those up to `wide` keys off, evened out: nowhere lower than it was
+static func _evened(x: PackedFloat32Array, wide: int) -> PackedFloat32Array:
+	var n := x.size()
+	var most := PackedFloat32Array()
+	for k in n:
+		var m := x[k]
+		for j in range(maxi(0, k - wide), mini(n, k + wide + 1)):
+			m = maxf(m, x[j])
+		most.append(m)
+	var out := PackedFloat32Array()
+	for k in n:
+		var sum := 0.0
+		for j in range(-wide, wide + 1):
+			sum += most[clampi(k + j, 0, n - 1)] * (wide + 1 - absi(j))
+		out.append(sum / ((wide + 1) * (wide + 1)))
+	return out
+
+
+# hips that are lifted by `now` and not by `was` take the hands with them; but hands that are near the floor, at work on it or resting there, stay
+# as high over it as they were: the arms bend, or stretch, both alike, for they may hold one thing
+static func _keep_hands(a: Animation, sk: Skeleton3D, was: PackedFloat32Array, now: PackedFloat32Array) -> void:
+	var place := a.find_track(NodePath("Skeleton3D:Hips"), Animation.TYPE_POSITION_3D)
+	var arms: Array[Leg] = []                        # (an arm bends as a leg does)
+	var low := PackedFloat32Array()                  # how high the lowest joint of a hand is
+	low.resize(was.size())
+	low.fill(INF)
+	var before: Array[Quaternion] = []               # how a shoulder is turned
+	for side: String in ["Left", "Right"]:
+		var g := Leg.new()
+		var chain := []                              # from the hips to the last joint of the middle finger: [track or -1, its place on the one before, its turn at rest]
+		for bone: String in ["Hips", "Spine", "Spine1", "Spine2", side + "Shoulder", side + "Arm", side + "ForeArm", side + "Hand", side + "HandMiddle1",
+				side + "HandMiddle2", side + "HandMiddle3"]:
+			var rest := sk.get_bone_rest(sk.find_bone(bone))
+			chain.append([a.find_track(NodePath("Skeleton3D:" + bone), Animation.TYPE_ROTATION_3D), rest.origin, rest.basis.get_rotation_quaternion()])
+		for i in range(5, 8):
+			g.tracks.append(chain[i][0])
+			if g.tracks[-1] < 0 or a.track_get_key_count(g.tracks[-1]) != was.size():
+				return
+		for k in was.size():
+			var t := a.track_get_key_time(place, k)
+			var at: Vector3 = a.track_get_key_value(place, k)
+			var turn := Quaternion()
+			for i in chain.size():
+				var b: Array = chain[i]
+				if i > 0:
+					at += turn * (b[1] as Vector3)
+				if i == 5:
+					before.append(turn)
+					g.hip.append(at)
+				elif i == 6:
+					g.knee.append(at)
+				elif i == 7:
+					g.ankle.append(at)
+				turn *= a.rotation_track_interpolate(b[0], t) if b[0] >= 0 else (b[2] as Quaternion)
+				if i == 5:
+					g.thigh.append(turn)
+				elif i == 6:
+					g.shin.append(turn)
+				elif i == 7:
+					g.foot.append(turn)
+				if i >= 7:
+					low[k] = minf(low[k], at.y + was[k])
+		arms.append(g)
+	for i in 2:
+		var g := arms[i]
+		_knees(g)
+		for k in was.size():
+			var by := (was[k] - now[k]) * (1.0 - smoothstep(HANDS[0], HANDS[1], low[k]))
+			if absf(by) < 1e-4:
+				continue
+			var bent := _bent(g, k, 0.0, g.ankle[k] + Vector3(0.0, by, 0.0))
+			var turns := [before[i * was.size() + k].inverse() * bent[0], (bent[0] as Quaternion).inverse() * bent[1], (bent[1] as Quaternion).inverse() * g.foot[k]]
+			for j in 3:
+				a.track_set_key_value(g.tracks[j], k, (turns[j] as Quaternion).normalized())
+
+
+# a foot behind the knee, its sole turned past upright: the toes are tucked under it, as far as they bend; further over it lies on its instep,
+# and they stay as they are. It is their ends, or the instep, that are lowest
+static func _tucked(g: Leg, k: int) -> void:
+	var over := _tilt(g.foot[k]).x
+	if over < 90.0:
+		return
+	var tucked := g.foot[k] * Quaternion(Vector3.RIGHT, -deg_to_rad(TOES_UP))
+	g.toes[k] = tucked.slerp(g.toes[k], smoothstep(115.0, 135.0, over))
+	var low := minf((g.foot[k] * g.joint + g.toes[k] * g.tip).y, (g.foot[k] * INSTEP).y)
+	g.sole[k] = g.ankle[k].y + minf(g.lowest(g.foot[k], g.toes[k]), low - SLACK / 4.0)
+
+
+# how fast something goes on average from one key to before another, metres a second
+static func _goes(at: PackedVector3Array, from: int, to: int, dt: float) -> float:
+	var way := 0.0
+	for k in range(from + 1, to):
+		way += at[k].distance_to(at[k - 1])
+	return way / (dt * maxi(to - from, 1))
+
+
+# how far a knee at `knee` is over where it rests on the floor
+static func _over_rest(g: Leg, knee: Vector3, ankle: Vector3) -> float:
+	return knee.y - RESTS[0] + RESTS[1] * clampf((ankle.y - knee.y) / g.shin_long, 0.0, 1.0)
+
+
+# how far the hips are to go up, about `up`, for the lower knee to rest there
+static func _rests(legs: Array[Leg], k: int, up: float) -> float:
+	for i in 4:
+		up -= minf(_knee_over(legs[0], k, up), _knee_over(legs[1], k, up))
+	return up
+
+
+# how far a knee is over that with the hips lifted by `up` and the foot where _plant will have it
+static func _knee_over(g: Leg, k: int, up: float) -> float:
+	var by := -g.sole[k] - up
+	if not g.down[k]:
+		by = maxf(by, 0.0)
+	var aside := Vector3.ZERO if g.aside.is_empty() else g.aside[k]
+	var bent := _bent(g, k, -up, g.ankle[k] + aside + Vector3(0.0, up + by, 0.0))
+	var knee := g.hip[k] + Vector3(0.0, up, 0.0) + (bent[0] as Quaternion) * (g.thigh[k].inverse() * (g.knee[k] - g.hip[k]))
+	return _over_rest(g, knee, bent[2])
 
 
 # in a crouch the clips do not bring the hips down as far as the legs fold, and both feet hang over the floor, still, one of them flat at

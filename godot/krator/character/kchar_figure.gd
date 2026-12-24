@@ -1814,10 +1814,14 @@ func _hold_seat() -> void:
 
 func _after_clip(dt: float) -> void:
 	var feet := _feet() if gait == null and _treads(_clip) else []
+	var kneels := 0.0 if feet.is_empty() else _kneels()
+	var hips := _hip_joints() if kneels > 0.0 else []
 	_posture()
 	if feet.is_empty():
 		_let = 0.0
 	else:
+		if kneels > 0.0:
+			_hips_back(hips, kneels)
 		_down_to(feet, dt)
 		_feet_back(feet)
 	if gait != null and dt >= 0.0:
@@ -2507,6 +2511,36 @@ func _feet() -> Array:
 		var g := _gp(skeleton.find_bone(side + "Foot"))
 		out.append([g.origin, g.basis.get_rotation_quaternion(), g.origin.distance_to(_gp(skeleton.find_bone(side + "UpLeg")).origin)])
 	return out
+
+
+# how much of the figure's weight is on a knee: one on the floor, the hip well over it
+func _kneels() -> float:
+	var out := 0.0
+	for side: String in ["Left", "Right"]:
+		var knee := _gp(skeleton.find_bone(side + "Leg")).origin.y
+		out = maxf(out, (1.0 - smoothstep(0.06, 0.1, knee + skeleton.position.y / size))
+			* smoothstep(0.1, 0.25, _gp(skeleton.find_bone(side + "UpLeg")).origin.y - knee))
+	return out
+
+
+# where the thighs hang from the hips: [the left one's joint, the right one's]
+func _hip_joints() -> Array:
+	return ["LeftUpLeg", "RightUpLeg"].map(func(b: String) -> Vector3: return _gp(skeleton.find_bone(b)).origin)
+
+
+# there the posture leans the pelvis about its own side axis, not the figure's: the joints `was` go back to where the clip has them (`by` so much),
+# and with them the knees, both of them. The thighs and the back keep their ways
+func _hips_back(was: Array, by: float) -> void:
+	var now := _hip_joints()
+	var turns := {}
+	for b: String in ["Spine", "LeftUpLeg", "RightUpLeg"]:
+		turns[b] = _gp(skeleton.find_bone(b)).basis.get_rotation_quaternion()
+	var back := Quaternion().slerp(Quaternion((now[0] - now[1]).normalized(), (was[0] - was[1]).normalized()), by)
+	_turn(_hips, back)
+	for b: String in turns:
+		skeleton.set_bone_pose_rotation(skeleton.find_bone(b), (_gp(_hips).basis.get_rotation_quaternion().inverse() * (turns[b] as Quaternion)).normalized())
+	now = _hip_joints()
+	skeleton.set_bone_pose_position(_hips, skeleton.get_bone_pose_position(_hips) + (was[0] + was[1] - now[0] - now[1]) / 2.0 * by)
 
 
 # the posture leans the pelvis about the figure's own side axis, so where a clip has the hips turned to one side (crouch_walk, idle_5, a
