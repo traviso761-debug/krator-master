@@ -27,6 +27,7 @@ var loader: KratorVehiclesLoader = null
 var glbs := {}
 var tex_seen := {}
 var count_only := false               # --count: no pictures, only <name>.json with each piece's textures
+var pack_dir := "res://data/vehicles"   # --packs=<dir>: a fresh export to compare with the shipped one
 
 
 func _initialize() -> void:
@@ -38,6 +39,7 @@ func _initialize() -> void:
 		elif a.begins_with("--list="): list_path = a.trim_prefix("--list=")
 		elif a.begins_with("--cell="): cell = int(v)
 		elif a == "--count": count_only = true
+		elif a.begins_with("--packs="): pack_dir = a.trim_prefix("--packs=")
 		elif a.begins_with("--cols="): cols = int(v)
 		elif a.begins_with("--rows="): rows = int(v)
 		elif a.begins_with("--groups="): groups = v.split(",")
@@ -332,11 +334,11 @@ func _piece(p: Dictionary) -> Node3D:
 	var rel := str(p["glb"])
 	if FileAccess.file_exists("res://data/" + rel + ".json") or str(p["group"]) == "catalogue":
 		if loader == null:
-			loader = KratorVehiclesLoader.new()
+			loader = KratorVehiclesLoader.new(pack_dir)
 		var col := "catalog-props" if str(p["group"]) == "catalogue" else rel.get_file().get_basename()
 		if loader.get_collection_info(col).size() > 0 or str(p["group"]) == "catalogue":
 			if not loader.loaded_collections.has(col) and loader.loaded_collections.size() > 0:
-				loader = KratorVehiclesLoader.new()     # one collection's textures at a time
+				loader = KratorVehiclesLoader.new(pack_dir)     # one collection's textures at a time
 			var pr := loader.get_proto(col, str(p["id"]), 0)
 			if pr.is_empty():
 				return null

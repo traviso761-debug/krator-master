@@ -2,7 +2,7 @@
 """Turn the drawn pictures of already exported vehicle and catalogue packs the right way up.
 
     python tools/fix_gen_tex_v.py --check [GLB ...]    # exit 1 if a pack still holds upside-down pictures
-    python tools/fix_gen_tex_v.py [GLB ...]            # turn them over in place (default: every pack in godot/data/vehicles)
+    python tools/fix_gen_tex_v.py [GLB ...]            # turn them over in place (default: every pack in godot/data/vehicles and the towns' props folders)
 
 Until 2026-12-22 tools/vehicles_pack.py copied three.js texture coordinates onto pictures it saved as PNG (`gen_tex/`), so
 every sign, banner, tapestry and sail stood on its head (docs/PROP-AUDIT-2026-12-22.md, fix 1). The exporter now does this itself.
@@ -97,7 +97,9 @@ def sidecar_bytes(path, old, new):
 def main():
     args = sys.argv[1:]
     check = '--check' in args
-    paths = [a for a in args if a != '--check'] or sorted(glob.glob(os.path.join(ROOT, 'godot', 'data', 'vehicles', '*.glb')))
+    paths = [a for a in args if a != '--check'] or sorted(set(
+        glob.glob(os.path.join(ROOT, 'godot', 'data', 'vehicles', '*.glb')) +
+        glob.glob(os.path.join(ROOT, 'godot', 'data', '**', 'props', '*.glb'), recursive=True)))
     bad = 0
     for p in paths:
         doc, rest = read(p)
