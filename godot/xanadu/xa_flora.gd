@@ -418,7 +418,7 @@ func _adopt_lib() -> void:
 	# a lattice asked for while the library read was placed from no species: dropped, and the eye's asked for again (waited
 	# on before the library grows below: that lattice reads protos and by_species on its worker)
 	if _task != -1:
-		WorkerThreadPool.wait_for_task_completion(_task)
+		preload("res://krator/kworkers.gd").join(_task)
 		_task = -1
 	# Oidong Valley's and the High Rift's own flora (xa_oh.gd: oh_flora.gd's five-stage species, already dressed), after the
 	# dresser so its passes never see their parts. Built on a worker into its own library (7.4 s on the main thread froze the
@@ -3302,12 +3302,30 @@ const HILL_VALE := 0.85
 const HILL_WOOD := 0.75
 
 
+## THE COLD (2026-12-24). East of the High Rift, at -17 C and 144 mm of rain, tree ferns, moss and toadstools stood on the snow. The alpine zone
+## ended at -13.5 C and gave the ground back to the valley's lists, the summits (0 mm, -40 C) were taken for cells with no data and guessed
+## at 10 C and 1,150 mm, and the Vale's cloud forest goes by the height over the lake alone. Now the high ground is read as it is, what is
+## colder than the alpine zone is alpine still, and past the cold any list has a plant for nothing stands (_too_cold).
+## --flora-in-the-cold: as it was
+const COLD := Vector2(-13.5, -8.5)       # none of the country's plants stand below the first, all of them over the second, C
+const COLD_OH := Vector2(-22.0, -15.0)   # and Oidong's and the High Rift's own floor: snow lotus, poppies, bead-caps
+var _cold_bare := not OS.get_cmdline_user_args().has("--flora-in-the-cold")
+
+
+func _too_cold(x: float, z: float, y: float, Z: Dictionary, to := COLD) -> bool:
+	if not _cold_bare or y < 255.0:
+		return false
+	# (low ground is warm whatever its cell says: zones' own gate)
+	var lives := lerpf(1.0, _sm(to.x, to.y, float(Z["temp"])), smoothstep(255.0, 340.0, y))
+	return KRand.unit(KRand.cell(SEED + 1433, int(floor(x / 3.0)), int(floor(z / 3.0)))) >= lives
+
+
 func zones(x: float, z: float, y: float) -> Dictionary:
 	var Z: Dictionary = super.zones(x, z, y)
 	var c: Vector3 = ground.call("clim_at", x, z)
 	# Guard against drawn-bake no-data cells (-40 C, 0 mm) and Abora's lowered lens (xanadu_open.gd:240, 526: Abora's flanks
 	# sit at +110..+240 m warm tea-estate elevation while the un-lensed climate grid still stores pre-lens summit cold!)
-	var clim_valid := c.x > 5.0 and c.y > -28.0
+	var clim_valid := (c.x > 5.0 and c.y > -28.0) or (_cold_bare and y >= 340.0)
 	var in_abora_lens := _abora_ctr.x != INF and Vector2(x - _abora_ctr.x, z - _abora_ctr.y).length() < _abora_r * 1.45 and y < 550.0
 	var lapse_temp := 20.0 - 0.0062 * maxf(0.0, y - LAKE)
 	var rain := c.x if clim_valid else 1150.0
@@ -3318,7 +3336,7 @@ func zones(x: float, z: float, y: float) -> Dictionary:
 	#   1. Cold subalpine treeline & high-alpine / subnival fell-field (ET/EF/Dsc: T < 6.5 C or a > 1,550 m)
 	#   2. Hot arid rain-shadow & sun-baked saline basin flats (BSk/XS: rain < 480 mm & warm T > 11 C)
 	var subalpine := maxf(_sm(7.2, 2.2, temp) * _sm(-3.5, 0.5, temp), smoothstep(0.46, 0.68, up_v) * _sm(2200.0, 1550.0, a_v))
-	var alpine := maxf(_sm(2.6, -2.5, temp) * _sm(-13.5, -8.5, temp), smoothstep(1750.0, 2450.0, a_v))
+	var alpine := maxf(_sm(2.6, -2.5, temp) * (1.0 if _cold_bare else _sm(-13.5, -8.5, temp)), smoothstep(1750.0, 2450.0, a_v))
 	# Lowland valley & tea-estate foothills below +340 m ASL (>2,300 m below the 2,640 m treeline) are warm (+20..+27 C) even where
 	# un-lensed 1:1 mountain cells in wide_clim.bin overlap drawn valleys (e.g. Viridian hillside at y ~ 245 m, +23.2 C)
 	if y < 340.0:
@@ -3590,7 +3608,7 @@ func _oh_cluster(x: float, z: float, y: float, u: float, u2: float, Z: Dictionar
 		return "?"
 	if u2 >= XaOH.FLOOR_SHARE:
 		return "?"
-	if u > 0.5 or float(Z["sl"]) > XaOH.MAX_SLOPE:
+	if u > 0.5 or float(Z["sl"]) > XaOH.MAX_SLOPE or _too_cold(x, z, y, Z, COLD_OH):
 		return ""
 	var sp := XaOH.floor_at(sp2.x, sp2.y, KRand.unit(KRand.mix32(hc + 2)), KRand.unit(KRand.mix32(hc + 1)))
 	if sp == "?" or sp == "":
@@ -3687,6 +3705,8 @@ func _tree_species(x: float, z: float, y: float, u: float, u2: float) -> String:
 		return oht
 	# (a biome with no kit of its own has the country's trees as thick as its rules have woods: the Catch and the Bowl none)
 	if by.y < 1.0 and KRand.unit(KRand.cell(SEED + 1423, int(floor(x / 3.0)), int(floor(z / 3.0)))) >= by.y:
+		return ""
+	if _too_cold(x, z, y, Z):
 		return ""
 
 	if _in_ring(x, z) and sl < 0.3:
@@ -3832,6 +3852,12 @@ func _tree_species(x: float, z: float, y: float, u: float, u2: float) -> String:
 	return "silkparasol"
 
 
+## with the biomes' rules: whether this 2 m cell of the country's own floor is grown, as often as they have the place green or water makes it so
+func _country_green(x: float, z: float, y: float, Z: Dictionary) -> bool:
+	return KRand.unit(KRand.cell(SEED + 1429, int(floor(x / 2.0)), int(floor(z / 2.0)))) \
+			< smoothstep(0.04, 0.40, float(lie.call("green", x, z, y)) + 0.5 * smoothstep(0.45, 0.80, float(Z["wet"])))
+
+
 func _cluster_species(x: float, z: float, y: float, u: float, u2: float) -> String:
 	var has_ori := by_species.has("xa_rainbowfern") and OS.get_environment("KRATOR_XA_PASS") != "0"
 	var has_ext := has_ori and by_species.has("xa_frostcushion")
@@ -3840,7 +3866,12 @@ func _cluster_species(x: float, z: float, y: float, u: float, u2: float) -> Stri
 		var pad0 := _opal_cluster(x, z, y, u, u2, {}, "xa_lotus")
 		return pad0 if pad0 != "?" else base
 	if base == "xa_boulder":
-		return base
+		# (a boulder under a mat of moss: with the biomes' rules it lies where the country is green. On the Catch's dunes the mat was a dark
+		# plate on every stone; the loose rock there is the rock stream's, krator/rocks)
+		if lie == null:
+			return base
+		var zb := zones(x, z, y)
+		return base if _country_green(x, z, y, zb) and not _too_cold(x, z, y, zb) else ""
 	if not has_ori:
 		return base
 
@@ -3859,6 +3890,9 @@ func _cluster_species(x: float, z: float, y: float, u: float, u2: float) -> Stri
 	var sl := float(Z["sl"])
 	if sl > 0.8 or float(Z["wet"]) > 0.985:
 		return base
+	# (where the ground is drawn by the biomes' rules nothing takes root on their bare rock and their scree, as for the trees)
+	if lie != null and KRand.unit(KRand.cell(SEED + 1427, int(floor(x / 2.0)), int(floor(z / 2.0)))) >= (lie.call("stand", x, z, y, 1.0 / sqrt(1.0 + sl * sl)) as Vector2).x:
+		return ""
 	var wc := _west_cluster(x, z, u, u2, Z)
 	if wc != "?":
 		return wc
@@ -3871,6 +3905,11 @@ func _cluster_species(x: float, z: float, y: float, u: float, u2: float) -> Stri
 	var ohc := _oh_cluster(x, z, y, u, u2, Z)
 	if ohc != "?":
 		return ohc
+	if _too_cold(x, z, y, Z):
+		return ""
+	# (and the country's own undergrowth as thick as they have the place green: none on the Catch's dunes)
+	if lie != null and not _country_green(x, z, y, Z):
+		return ""
 	var alpine := float(Z.get("alpine", 0.0))
 	var subalpine := float(Z.get("subalpine", 0.0))
 	var arid := float(Z.get("arid", 0.0))

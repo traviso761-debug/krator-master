@@ -12,6 +12,9 @@ extends SceneTree
 const REQUIRED := ["res://data/xanadu-drawn/index.json", "res://data/xanadu-flora/protos.json", "res://data/xanadu-flora/world.json",
 	"res://xanadu_open.tscn"]
 const FOOT_TOL := 1.5
+const KRand := preload("res://tests/rand/krand.gd")
+const BiomeLie := preload("res://krator/biome_lie.gd")
+const HIGH := Vector2(-146000.0, -58700.0)      # the foot of the ranges east of the High Rift, in the sphere's frame: all climates from +13 to -40 C
 
 var scene: Node3D = null
 var fails := 0
@@ -58,7 +61,7 @@ func _process(_dt: float) -> bool:
 		return false
 	# the library reads on a worker (xa_flora.gd setup): the frames run until its first lattice is applied
 	var fl: Node = scene.get("flora")
-	if fl != null and bool(fl.call("stale")) and frame < 20000:
+	if fl != null and bool(fl.call("stale")) and Time.get_ticks_msec() < 1500000:
 		if frame % 200 == 0:
 			print("waiting on the library, frame %d" % frame)
 		return false
@@ -240,6 +243,8 @@ func _checks() -> void:
 	var s3: Vector3 = region.call("local_to_scene", cam.global_position)
 	ok("the eye is the camera in the scene frame", eye.distance_to(Vector2(s3.x, s3.z)) < 0.01, "eye %s" % str(eye))
 	_stage_and_extreme_checks(flora, region, P)
+	_cold_checks(flora, region)
+	_boulder_checks(flora, region)
 	_grass_checks(scene.get("grass"), scene.get("sampler"), region, P, lake_mid)
 	_crown_palm_and_cypress_checks(flora)
 
@@ -389,15 +394,82 @@ func _stage_and_extreme_checks(flora: Node3D, region: RefCounted, P: Vector2) ->
 	ok("all 3 extreme-climate species (5 architectural stages each) and 2 extreme ground clusters load", ext_ok)
 	ok("  negative: an unknown extreme species key is absent", not by_sp.has("no_such_extreme_flora"))
 
-	# Climate-zone check: cold high-alpine sample (26544, -5688, T ~ -5 C) activates alpine zone while warm Vale meadow does not
-	var h_alp := float(region.call("height_at", 26544.0, -5688.0))
-	var z_alp: Dictionary = flora.call("zones", 26544.0, -5688.0, h_alp)
+	# Climate-zone check: a cold high-alpine place (-7 to -3 C, found by its climate) activates the alpine zone while warm Vale meadow does not
+	var alp := _place(region, flora, -7.0, -3.0)
+	var h_alp := float(region.call("height_at", alp.x, alp.y))
+	var z_alp: Dictionary = flora.call("zones", alp.x, alp.y, h_alp)
 	var h_val := float(region.call("height_at", P.x, P.y))
 	var z_val: Dictionary = flora.call("zones", P.x, P.y, h_val)
 	ok("cold high-alpine terrain activates the subnival/alpine zone", float(z_alp.get("alpine", 0.0)) > 0.45,
 		"alpine=%.2f, T=%.1f C" % [float(z_alp.get("alpine", 0.0)), float(z_alp.get("temp", 99.0))])
 	ok("  negative: warm Vale country point does not activate the subnival/alpine zone", float(z_val.get("alpine", 0.0)) < 0.15,
 		"alpine=%.2f" % float(z_val.get("alpine", 0.0)))
+
+
+## a place of the scene, high on the land and not steep, in the country (no kit's own list has a say there), whose climate lies between two
+## temperatures: the first of a grid of 300 m round HIGH
+func _place(region: RefCounted, flora: Node3D, from: float, to: float) -> Vector2:
+	for k in 41 * 41:
+		var at := HIGH + 300.0 * Vector2(k % 41 - 20, k / 41 - 20)
+		var p: Vector2 = region.call("sphere_to_scene", at.x, at.y)
+		var c: Vector3 = region.call("clim_at", p.x, p.y)
+		var y := float(region.call("height_at", p.x, p.y))
+		if c.y > from and c.y < to and y > 400.0 and float(flora.call("_slope", p.x, p.y, y)) < 0.3 and XaOidongHighRift.weight(at.x, at.y) == 0.0:
+			return p
+	return Vector2.INF
+
+
+## THE COUNTRY'S BOULDERS, each under a mat of moss: with the biomes' rules (--soils) they lie on Xanadu's hills and not on the Catch's dunes
+func _boulder_checks(flora: Node3D, region: RefCounted) -> void:
+	var count := func(spot: Vector2) -> int:
+		var mid: Vector2 = region.call("sphere_to_scene", spot.x, spot.y)
+		var n := 0
+		for j in 30:
+			for i in 30:
+				var x := mid.x + 5.0 * i
+				var z := mid.y + 5.0 * j
+				n += int(str(flora.call("_cluster_species", x, z, float(region.call("height_at", x, z)), 0.9995, 0.5)) == "xa_boulder")
+		return n
+	var dunes := Vector2(-212458.0, -81512.0)
+	var hills := Vector2(-238929.0, -61045.0)
+	var held: Variant = flora.get("lie")
+	flora.set("lie", BiomeLie.make(region.get("off")))
+	var on := [count.call(dunes), count.call(hills)]
+	flora.set("lie", null)
+	var off := [count.call(dunes), count.call(hills)]
+	flora.set("lie", held)
+	ok("with the biomes' rules the mossy boulders lie on Xanadu's hills and not on the Catch's dunes", on[0] == 0 and on[1] > 40, "%d and %d of 900 cells" % on)
+	ok("  negative: without them they lie on the dunes too", off[0] > 200 and off[1] == on[1], "%d and %d" % off)
+
+
+## THE COLD (xa_flora.gd _too_cold): past the cold the alpine list reaches, none of the country's plants stands on the ground
+func _cold_checks(flora: Node3D, region: RefCounted) -> void:
+	var at := _place(region, flora, -20.0, -15.0)
+	ok("there is ground at -20 to -15 C to look at", at != Vector2.INF, str(at))
+	if at == Vector2.INF:
+		return
+	var count := func(mid: Vector2) -> int:
+		var n := 0
+		for j in 40:
+			for i in 40:
+				var x := mid.x + 5.0 * i
+				var z := mid.y + 5.0 * j
+				var y := float(region.call("height_at", x, z))
+				var u := KRand.unit(KRand.cell(811, i, j))
+				var u2 := KRand.unit(KRand.cell(812, i, j))
+				var ug := str(flora.call("_cluster_species", x, z, y, u, u2))
+				n += 1 if ug != "" and ug != "xa_boulder" else 0
+				n += 1 if str(flora.call("_tree_species", x, z, y, u, u2)) != "" else 0
+		return n
+	var is_on: Variant = flora.get("_cold_bare")
+	flora.set("_cold_bare", true)
+	var cold: int = count.call(at)
+	var t := float((flora.call("zones", at.x, at.y, float(region.call("height_at", at.x, at.y))) as Dictionary)["temp"])
+	flora.set("_cold_bare", false)
+	var was: int = count.call(at)
+	flora.set("_cold_bare", is_on)
+	ok("where it is too cold for all of the country's lists nothing of theirs stands", cold == 0, "%d plants in 1,600 places at %.1f C" % [cold, t])
+	ok("  negative: --flora-in-the-cold plants the valley's there", was > 40, "%d plants" % was)
 
 
 ## THE SWARD (krator/biome_testbed_grass.gd with parent_frame, xanadu/xa_sampler.gd): built round the country point in the scene

@@ -14,6 +14,7 @@ const Bushes := preload("res://xanadu/xa_bushes.gd")
 ## where it is read, the drawn world's own metres: grass in patches on the Bowl's red ground, and Xanadu's own hillside
 const SPOTS := {"the Bowl": Vector2(-205970.0, -103633.0), "Xanadu": Vector2(-238929.0, -61045.0)}
 const DUNES := Vector2(-212458.0, -81512.0)      # and the Catch's
+const DRIFTS := Vector2(-144600.0, -58700.0)      # snow in drifts on bare ground, 6,700 m up beside the High Rift
 const FAR := Vector3(INF, 0.0, 0.0)
 
 var fails := 0
@@ -81,6 +82,7 @@ func _run() -> void:
 			_yard(near, yard)
 			await _walk(region, near, cam)
 			_off(region, near, cam)
+	await _snow(region, near, cam)
 	_plants(region, lie)
 	print("%d passed, %d failed" % [passes, fails])
 	quit(1 if fails > 0 else 0)
@@ -160,6 +162,56 @@ func _map(near: NearGround) -> Image:
 
 static func _px(v: float) -> int:
 	return posmod(floori(v / 0.125), 1024)
+
+
+# ---- the snow the ground is painted with stands on it: a drift has an edge and a thickness, and beside it the ground lies as it lay
+func _snow(region: RefCounted, near: NearGround, cam: Camera3D) -> void:
+	var paint := FileAccess.get_file_as_string("res://esper/es_ground.gdshader")
+	ok("what is painted and what stands are cut by one function", paint.count("bs_snow(") == 1 and FileAccess.get_file_as_string(NearGround.LIE).count("bs_snow(") == 1)
+	var got := {}
+	for id: String in ["the Bowl", "the drifts"]:
+		await _stand(region, near, cam, DRIFTS if id == "the drifts" else SPOTS[id])
+		var a := _map(near)
+		# the same place with a snow line no land reaches
+		var line := Image.create_empty(1, 1, false, Image.FORMAT_RGBAF)
+		line.set_pixel(0, 0, Color(99999.0, 0.0, 0.0, 0.0))
+		var was: Variant = _climate(near, ImageTexture.create_from_image(line))
+		await _settle(near, cam)
+		var b := _map(near)
+		_climate(near, was)
+		var org: Vector2 = region.get("origin")
+		var c := Vector2(cam.global_position.x + org.x, cam.global_position.z + org.y)
+		var n := 0
+		var high := 0
+		var same := 0
+		var sum := 0.0
+		for j in range(-160, 160):
+			for i in range(-160, 160):
+				var at := Vector2i(_px(c.x + i * 0.25), _px(c.y + j * 0.25))
+				var d := a.get_pixelv(at).g - b.get_pixelv(at).g
+				n += 1
+				same += int(absf(d) < 0.001)
+				if absf(d) > 0.03:
+					high += 1
+					sum += d
+		got[id] = [float(high) / n, float(same) / n, sum / maxi(high, 1)]
+	var g: Array = got["the drifts"]
+	ok("a snow drift stands on the ground, a hand and more thick", g[0] > 0.05 and g[2] > 0.06 and g[2] < 0.25, "%.0f%% of the ground, %.2f m" % [100.0 * g[0], g[2]])
+	ok("  and beside it the ground lies as it lay", g[1] > 0.05 and g[0] + g[1] > 0.80, "%.0f%% untouched, %.0f%% its edges" % [100.0 * g[1], 100.0 * (1.0 - g[0] - g[1])])
+	ok("  negative: in the Bowl, where none lies, nothing stands", got["the Bowl"][0] == 0.0 and got["the Bowl"][1] == 1.0, str(got["the Bowl"]))
+
+
+# another climate for the maps' pass; gives the one it had
+func _climate(near: NearGround, tex: Variant) -> Variant:
+	var was: Variant = null
+	for q: Variant in near.get("_sheets") as Array:
+		var m: ShaderMaterial = ((q.lie as SubViewport).get_child(0) as CanvasItem).material
+		was = m.get_shader_parameter("bs_climate")
+		m.set_shader_parameter("bs_climate", tex)
+		(q.held as Array).fill(NearGround.NOWHERE)
+		q.idle = false
+		q.whole = false
+	return was
 
 
 # ---- the grass the plants ask for against the grass the ground is painted with, by squares of 2 m; not: where none is let grow
@@ -342,3 +394,8 @@ func _plants(region: RefCounted, lie: RefCounted) -> void:
 	var wall: Vector2 = lie.call("stand", hill.x, hill.y, float(region.call("height_at", hill.x, hill.y)), cos(deg_to_rad(62.0)))
 	ok("no tree in the Catch, which has no woods, and none on a wall", none.y == 0.0 and wall.x == 0.0, "%s, %s" % [none, wall])
 	ok("  negative: on Xanadu's level ground they stand as they stood", all == Vector2.ONE, str(all))
+	# and how green the place is, which the country's own undergrowth is as thick as
+	var bare := float(lie.call("green", dune.x, dune.y, float(region.call("height_at", dune.x, dune.y))))
+	var lawn := float(lie.call("green", hill.x, hill.y, float(region.call("height_at", hill.x, hill.y))))
+	ok("the Catch's dunes are not green, and Xanadu's hills are", bare < 0.04 and lawn > 0.4, "%.2f, %.2f" % [bare, lawn])
+	ok("  negative: Xanadu's hills are not, 3 km up", float(lie.call("green", hill.x, hill.y, 3000.0)) == 0.0)
