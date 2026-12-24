@@ -1,0 +1,1570 @@
+extends RefCounted
+## THE CHASM (2026-12-24). *But oh! that deep romantic chasm which slanted down the green hill athwart a cedarn cover! A savage place! as holy and enchanted
+## as e'er beneath a waning moon was haunted by woman wailing for her demon-lover.*
+## One image: a red gash with a white voice in it. The sandstone under the citadel lies open here in its beds of red and cream; at the head a stack of the same
+## stone was left standing and carved, every bed of it running on through her face: a woman with her mouth open, whose hair falls thirty metres into the pool.
+## By day the river comes out of her mouth. At sunset the Keeper turns it into a pipe, the Chasm falls silent, a house at her feet lights every lamp in the
+## citadel, and what still leaks past the valve runs from her eyes. One light: the noon sun straight down the length of it. Two ways over: a bridge of grass for
+## officers, who swear their oath in the middle of it because it is not firm ground; a bridge of stone for soup. Under the kitchens' windows grow plants that
+## eat flies. Zone axes: x east, z south, y the world's; the floor falls from -6.6 at the pool to -8.6 at the caves; the green hill is at 1.0, the palace's terrace at 4.5.
+const Cd := preload("res://citadel/cd_kit.gd")
+const Rooms := preload("res://citadel/cd_rooms.gd")
+const Parts := preload("res://citadel/cd_parts.gd")
+const Sets := preload("res://citadel/cd_sets.gd")
+const Craft := preload("res://citadel/cd_craft.gd")
+const Flow := preload("res://citadel/cd_flow.gd")
+const Garden := preload("res://citadel/cd_garden.gd")
+const Plants := preload("res://citadel/cd_plants.gd")
+const WARM := Color(1.0, 0.78, 0.50)
+const EVE := {"role": "eve", "by": 0.0, "nogi": true}
+const X0 := -17.1
+const X1 := 18.2
+const Z0 := -68.0
+const Z1 := 76.0
+const P := Vector2(-3.4, 56.0)           # the pool's middle
+const POOL := -6.6
+const SHELF := -0.9                      # the lamp house's ledge, and the way behind the water
+const HER := Vector3(-3.0, 22.7, 63.3)   # her face's middle, on the plane it stands out from
+const HW := 3.7                          # half as wide as she is
+const DEEP := 3.9
+const BOW := 0.56                        # she is bent forward over the pool: the noon sun comes down across her face instead of into it
+const KITCHEN := -20.0                   # where the kitchens' bridge goes over
+const GRASS := -1.4                      # ... and the officers'
+const TILE := 7.5
+## how pale each forty-eighth of the stone's beds is: the pale ones are the hard ones, and stand out
+const BEDS := [0.11, 0.26, 0.71, 0.96, 1.0, 0.97, 0.97, 0.79, 0.37, 0.22, 0.14, 0.2, 0.17, 0.08, 0.1, 0.14, 0.36, 0.75, 0.68, 0.73, 0.84, 0.83, 0.95, 0.88, 0.66, 0.41, 0.21, 0.1, 0.12, 0.17, 0.16, 0.16, 0.12, 0.15, 0.33,
+	0.65, 0.83, 0.8, 0.72, 0.83, 0.79, 0.81, 0.81, 0.74, 0.17, 0.0, 0.11, 0.12]
+## the foot of the rock, round from the caves' west jamb by the south to the east one: [x, z, where its ground ends (x, z), how far the top lies back]
+const LOOP := [[-7.1, -58.9, -7.1, -68.0, 0.9], [-9.8, -58.5, -12.0, -68.0, 1.6], [-12.3, -56.2, -17.1, -68.0, 3.0], [-13.4, -51.0, -17.1, -52.0, 2.3], [-12.4, -43.0, -17.1, -43.0, 3.1], [-14.2, -36.0, -17.1, -36.0, 1.9],
+	[-15.5, -32.0, -17.1, -32.0, 1.2], [-15.6, -25.0, -17.1, -25.0, 1.1], [-13.4, -22.4, -17.1, -22.4, 2.6], [-11.6, -20.0, -17.1, -20.0, 3.8], [-13.2, -12.0, -17.1, -12.0, 2.4], [-14.2, -4.0, -17.1, -4.0, 1.6], [-12.6, 5.0, -17.1, 5.0, 3.0], [-11.0, 13.0, -17.1, 13.0, 4.4],
+	[-12.0, 21.0, -17.1, 21.0, 3.4], [-13.6, 29.0, -17.1, 29.0, 2.0], [-12.6, 37.0, -17.1, 37.0, 3.0], [-11.2, 44.0, -17.1, 44.0, 4.2], [-11.4, 50.0, -17.1, 52.0, 4.0], [-11.2, 56.0, -17.1, 62.0, 3.4],
+	[-9.2, 61.4, -17.1, 76.0, 2.0], [-6.4, 63.5, -8.0, 76.0, 0.7], [-3.2, 64.0, -3.2, 76.0, 0.5], [0.4, 63.4, 3.0, 76.0, 0.6], [3.2, 61.0, 18.2, 76.0, 0.7], [4.6, 57.0, 18.2, 63.0, 0.5],
+	[4.8, 51.0, 18.2, 53.0, 0.5], [5.6, 46.5, 18.2, 46.5, 1.6], [6.2, 43.0, 18.2, 43.0, 2.2], [6.3, 36.0, 18.2, 36.0, 2.2], [6.3, 28.0, 18.2, 28.0, 2.1], [6.3, 20.0, 18.2, 20.0, 2.3], [6.2, 12.0, 18.2, 12.0, 2.3],
+	[5.6, 6.0, 18.2, 6.0, 2.9], [4.2, 1.0, 18.2, 1.0, 4.0], [2.6, -5.0, 18.2, -5.0, 5.4], [3.6, -12.0, 18.2, -12.0, 4.6], [2.4, -20.0, 18.2, -20.0, 5.8], [1.2, -27.0, 18.2, -27.0, 6.6], [2.8, -35.0, 18.2, -35.0, 5.4],
+	[3.4, -43.0, 18.2, -43.0, 4.9], [2.2, -50.0, 18.2, -50.0, 5.8], [1.6, -54.8, 18.2, -58.0, 5.4], [0.4, -57.9, 18.2, -68.0, 3.0], [-0.9, -58.9, -0.9, -68.0, 0.9]]
+## the stream's middle, and how high it stands along the way: four small steps between the pool and the dark
+const STREAM := [Vector2(-3.2, 50.6), Vector2(-3.6, 48.4), Vector2(-4.6, 44), Vector2(-2.4, 37), Vector2(-4.8, 29.6), Vector2(-2.6, 22), Vector2(-3.8, 14), Vector2(-6.8, 6), Vector2(-7.6, -2), Vector2(-5.6, -9), Vector2(-7.2, -14.6),
+	Vector2(-9.0, -20), Vector2(-9.6, -27), Vector2(-7.6, -35), Vector2(-5.8, -43), Vector2(-5.4, -51), Vector2(-5.0, -56), Vector2(-4.9, -60.5)]
+const LEVEL := [[80.0, -6.6], [49.6, -6.6], [48.4, -7.05], [30.2, -7.18], [29.2, -7.42], [8.0, -7.53], [-13.6, -7.72], [-14.8, -8.05], [-40.0, -8.25], [-41.0, -8.5], [-62.0, -8.9]]
+const PATHS := [[Vector2(5.0, 11.6), Vector2(4.4, 7), Vector2(3.0, 2.4), Vector2(0.4, -2.6), Vector2(-0.8, -8), Vector2(0.2, -14), Vector2(-1.0, -20), Vector2(-2.8, -27), Vector2(-2.0, -35), Vector2(-0.8, -43), Vector2(-1.8, -51), Vector2(-2.4, -56), Vector2(-2.5, -61)],
+	[Vector2(4.4, 7), Vector2(3.2, 13), Vector2(2.7, 20), Vector2(2.6, 28), Vector2(2.9, 36), Vector2(2.6, 43), Vector2(1.2, 48.6)],
+	[Vector2(3.0, 14.4), Vector2(-0.4, 15.0), Vector2(-3.8, 14.4), Vector2(-7.4, 13.0), Vector2(-9.2, 9.0), Vector2(-10.6, 2.0), Vector2(-11.4, -6.0), Vector2(-11.0, -13.0), Vector2(-10.9, -18.0)]]
+## the terrace path: [from z, to z, height at the start, at the end]. Three flights of twelve, two ledges between them
+const HOUSE := Vector2(6.6, 56.0)        # the lamp house, built into the bank, half of it over the water
+const HR := 2.2
+const HEARTHS := [113.4, 118.0, 122.6, 127.2, 131.8]      # where the kitchens' five fires look out (the world's z): cd_shell_palace cuts them in the terrace
+const WALLWAY := [[46.6, 45.4, -0.9, -0.9], [45.4, 41.886, -0.9, -2.949], [41.886, 31.2, -2.949, -2.949], [31.2, 27.686, -2.949, -4.998], [27.686, 15.6, -4.998, -4.998], [15.6, 12.086, -4.998, -7.047]]
+
+static var _ns: FastNoiseLite = null
+static var _st: Garden.Near = null
+static var _pa: Garden.Near = null
+static var _side: Array = []            # for every quarter metre of z the two feet of the rock
+
+
+static func v2(x: float, y: float) -> Vector2:
+	return Vector2(x, y)
+
+
+static func _noise() -> FastNoiseLite:
+	if _ns == null:
+		_ns = FastNoiseLite.new()
+		_ns.seed = 1797
+		_ns.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+		_ns.frequency = 0.15
+		_ns.fractal_octaves = 4
+		_ns.fractal_gain = 0.48
+	return _ns
+
+
+static func _made() -> void:
+	if _st != null:
+		return
+	_st = Garden.Near.new(Rect2(-19, -70, 40, 148), 0.25)
+	_st.add(Garden.snake(STREAM, 0.5), 12.0)
+	_pa = Garden.Near.new(Rect2(-19, -70, 40, 148), 0.25)
+	for l: Array in PATHS:
+		_pa.add(Garden.snake(l, 0.5), 5.0)
+	_side = []
+	var st := stations(0.4)
+	for j in 500:
+		var z := -59.0 + j * 0.25
+		var xw := 99.0
+		var xe := 99.0
+		for i in st.size() - 1:
+			var a: Vector2 = st[i][0]
+			var b: Vector2 = st[i + 1][0]
+			if (a.y - z) * (b.y - z) <= 0.0 and absf(a.y - b.y) > 1e-6:
+				var x := lerpf(a.x, b.x, (z - a.y) / (b.y - a.y))
+				if b.y > a.y:
+					xw = x if xw > 90.0 else minf(xw, x)
+				else:
+					xe = x if xe > 90.0 else maxf(xe, x)
+		_side.append(v2(xw, xe) if xw < 90.0 and xe < 90.0 else v2(9.0, -9.0))
+
+
+## the rock's foot in steps: [place, outward, where its ground ends, how far back its top lies]
+static func stations(step: float) -> Array:
+	var pts := PackedVector2Array()
+	var more: Array = []
+	for j in LOOP.size() - 1:
+		var q0: Array = LOOP[maxi(j - 1, 0)]
+		var q1: Array = LOOP[j]
+		var q2: Array = LOOP[j + 1]
+		var q3: Array = LOOP[mini(j + 2, LOOP.size() - 1)]
+		var a := v2(q1[0], q1[1])
+		var b := v2(q2[0], q2[1])
+		var n := maxi(1, roundi(a.distance_to(b) / step))
+		for t in n:
+			var u := float(t) / n
+			pts.append(a.cubic_interpolate(b, v2(q0[0], q0[1]), v2(q3[0], q3[1]), u))
+			more.append([v2(lerpf(q1[2], q2[2], u), lerpf(q1[3], q2[3], u)), lerpf(q1[4], q2[4], u)])
+	pts.append(v2(LOOP[-1][0], LOOP[-1][1]))
+	more.append([v2(LOOP[-1][2], LOOP[-1][3]), float(LOOP[-1][4])])
+	var out: Array = []
+	for j in pts.size():
+		var d := (pts[mini(j + 1, pts.size() - 1)] - pts[maxi(j - 1, 0)]).normalized()
+		if j == 0 or j == pts.size() - 1:
+			d = v2(-1, 0)
+		out.append([pts[j], v2(-d.y, d.x), more[j][0], more[j][1]])
+	return out
+
+
+## a bed's own height at a place (cd_rock.gdshader has the same)
+static func bed_y(p: Vector3) -> float:
+	return p.y + 0.45 * sin(p.z * 0.045 + 0.6) + 0.25 * sin(p.x * 0.11)
+
+
+static func hard(p: Vector3) -> float:
+	var v := fposmod(-bed_y(p) / TILE, 1.0) * 48.0
+	var i := int(v)
+	return lerpf(float(BEDS[i % 48]), float(BEDS[(i + 1) % 48]), v - i)
+
+
+static func water(z: float) -> float:
+	for j in LEVEL.size() - 1:
+		if z >= float(LEVEL[j + 1][0]):
+			return lerpf(LEVEL[j + 1][1], LEVEL[j][1], (z - float(LEVEL[j + 1][0])) / (float(LEVEL[j][0]) - float(LEVEL[j + 1][0])))
+	return LEVEL[-1][1]
+
+
+## the bridge of soup: how high its way lies
+static func lane(x: float) -> float:
+	return lerpf(-2.5, 0.0, clampf((x + 20.0) / 39.0, 0.0, 1.0))
+
+
+## the walk along the green hill
+static func yw(z: float) -> float:
+	var y := lerpf(-0.9, 1.0, smoothstep(-66.0, -47.0, z))
+	return lerpf(lane(13.6), y, smoothstep(1.8, 13.0, absf(z - KITCHEN)))
+
+
+## the ground above the rock
+static func top(x: float, z: float) -> float:
+	var nb := _noise().get_noise_2d(x * 1.9, z * 1.9)
+	if (z > 63.2 and z < 66.4 and x > -8.8 or z > 46.7 and z <= 63.2 and x > 3.0) and x < 8.6:
+		return SHELF
+	if x > -7.2 and x < 1.2 and z >= 66.4 and z < 72.4:      # (where the room behind the water is)
+		return SHELF - 0.35
+	if x > 3.0 or z > 66.0 and x > 0.0:
+		var y := yw(z)
+		var gap := 1.0
+		for q: Array in [[GRASS, 1.8], [48.0, 1.5]]:
+			gap = minf(gap, smoothstep(float(q[1]), float(q[1]) + 1.8, absf(z - float(q[0]))))
+		gap *= smoothstep(2.0, 5.0, absf(z - KITCHEN)) * smoothstep(-66.0, -58.0, z) * (1.0 - smoothstep(62.0, 66.0, z))
+		y += smoothstep(12.0, 9.8, x) * gap * (0.95 + 1.1 * nb) + smoothstep(15.6, 17.6, x) * 0.12 * (1.0 + nb)
+		return lerpf(minf(lane(x) - 0.02, y), y, smoothstep(1.75, 2.1, absf(z - KITCHEN)))
+	var w := lerpf(-0.95 + 0.3 * nb, -3.35 + 0.4 * nb, smoothstep(-65.0, -60.0, z))
+	return lerpf(w, 1.10 + 0.25 * nb, smoothstep(60.0, 64.5, z))
+
+
+## the floor of it
+static func floor_y(x: float, z: float) -> float:
+	_made()
+	var w := water(z)
+	var s := _st.at(x, z)
+	var nb := _noise().get_noise_2d(x * 3.0 + 50.0, z * 3.0)
+	var y := w + 0.14 + 0.36 * smoothstep(1.1, 2.6, s) + 0.75 * smoothstep(3.0, 8.0, s) + 0.34 * nb * smoothstep(1.2, 2.4, s)
+	y = lerpf(w - 0.40, y, smoothstep(0.62, 1.30, s))
+	var on := w + lerpf(0.26, 0.47, smoothstep(-58.0, -50.0, z))
+	y = lerpf(on, y, maxf(smoothstep(0.75, 2.0, _pa.at(x, z)), 1.0 - smoothstep(0.9, 1.5, s)))
+	var d := v2(x, z).distance_to(P)
+	if d < 8.6 and z > 47.0:
+		y = lerpf(POOL - 1.3, maxf(y, POOL + 0.10 + 0.25 * maxf(nb, 0.0)), smoothstep(5.2, 6.9, d + 0.9 * nb))
+		if s < 1.3:
+			y = minf(y, lerpf(w - 0.40, y, smoothstep(0.62, 1.30, s)))
+	return y
+
+
+## what one walks on: the floor, the ground above, between them a wall one cannot climb
+static func land(x: float, z: float) -> float:
+	_made()
+	var j := clampi(roundi((z + 59.0) * 4.0), 0, _side.size() - 1)
+	var q: Vector2 = _side[j]
+	var d := maxf(q.x - x, x - q.y)
+	if q.x > q.y:
+		d = 9.0
+	if z < -58.9:      # (into the caves one may go)
+		d = maxf(maxf(-7.0 - x, x + 1.0), 0.0) if z > -62.0 else 9.0
+		if d <= 0.0:
+			return floor_y(x, -58.9)
+	elif z > 64.0:
+		d = maxf(d if q.x < q.y else 0.0, (z - 64.0) * 3.0)
+	if d <= 0.0:
+		return floor_y(x, z)
+	return minf(top(x, z), floor_y(clampf(x, -14.0, 6.0), clampf(z, -58.9, 63.0)) + d * 3.4)
+
+
+static func build(z: Node3D) -> void:
+	var k: Cd = z.k
+	z.set_meta("start", [Vector3(13.6, 1.05, 4.0), 40.0])
+	_ns = null
+	_st = null
+	_made()
+	_rock(z, k)
+	_floor(z, k)
+	_river(z, k)
+	_her(z, k)
+	_behind(z, k)
+	_second(z, k)
+	_lamphouse(z, k)
+	_wallway(z, k)
+	_grass(z, k)
+	_soup(z, k)
+	_kitchens(z, k)
+	_athwart(z, k)
+	_waiting(z, k)
+	_hill(z, k)
+	_cover(z, k)
+
+
+# ------------------------------------------------------------------ the rock
+static func _off(p: Vector3, h: float, wd: float, over: float) -> float:
+	var ns := _noise()
+	var o := wd * (0.16 * h + 0.42 * smoothstep(0.34, 0.45, h) + 0.42 * smoothstep(0.70, 0.80, h))      # it goes up in two great steps
+	o += 0.40 * (0.45 - hard(p))      # (a soft bed lies back, a hard one stands out)
+	o -= 0.85 * ns.get_noise_3d(p.x, p.y * 1.5, p.z) + 0.30 * absf(ns.get_noise_3d(p.x * 3.1, p.y * 1.2, p.z * 3.1 + 40.0))
+	o += 0.55 * exp(-pow((over - 0.55) / 0.55, 2.0))      # what the river has cut away at its foot
+	return o
+
+
+static func _rock(z: Node3D, k: Cd) -> void:
+	const K := 32
+	var st := stations(0.8)
+	var ups: Array = []      # one line up the rock for every step along its foot
+	var brink := PackedVector2Array()
+	for q: Array in st:
+		var p: Vector2 = q[0]
+		var n: Vector2 = q[1]
+		var wd: float = q[3]
+		var g := floor_y(p.x, p.y)
+		var e := p + n * wd
+		var T := top(e.x, e.y)
+		var line := PackedVector3Array()
+		for r in K + 1:
+			var y := lerpf(g - 0.9, T, float(r) / K)
+			var h := clampf((y - g) / maxf(T - g, 0.1), 0.0, 1.0)
+			var at := Vector3(p.x, y, p.y)
+			var o := _off(at + Vector3(n.x, 0, n.y) * wd * h, h, wd, y - water(p.y))
+			o = lerpf(wd, o, 1.0 - smoothstep(0.90, 1.0, h))      # (the brink itself is where it is said to be)
+			line.append(at + Vector3(n.x, 0, n.y) * o)
+		ups.append(line)
+		brink.append(e)
+	k.sheet("rockb", _turned(ups), false, -1.0)
+	# over the caves' mouth
+	var a: Array = st[-1]
+	var b: Array = st[0]
+	var over: Array = []
+	for r in K + 1:
+		var row := PackedVector3Array()
+		for c in 25:
+			var u := c / 24.0
+			var p := (a[0] as Vector2).lerp(b[0], u)
+			var g := floor_y(p.x, p.y)
+			var T := top(p.x, p.y - 0.9)
+			var arch := -8.5 + 4.25 * pow(maxf(1.0 - pow(absf(u * 2.0 - 1.0), 2.7), 0.0), 1.0 / 2.1)
+			var y0 := maxf(g - 0.9, arch) if c > 0 and c < 24 else g - 0.9
+			var y := lerpf(y0, T, float(r) / K)
+			var h := clampf((y - g) / maxf(T - g, 0.1), 0.0, 1.0)
+			var at := Vector3(p.x, y, p.y)
+			var o := lerpf(0.9, _off(at + Vector3(0, 0, -1) * 0.9 * h, h, 0.9, y - water(p.y)), 1.0 - smoothstep(0.90, 1.0, h))
+			o = lerpf(o, -0.25 + 0.2 * sin(u * 17.0), (1.0 - smoothstep(0.0, 0.16, float(r) / K)) * smoothstep(0.0, 0.12, u) * smoothstep(1.0, 0.88, u))
+			row.append(at + Vector3(0, 0, -1) * o)
+		over.append(row)
+	k.sheet("rockb", over, false, -1.0)
+	var lip: Array = []
+	var l0: PackedVector3Array = over[0]
+	for j in 3:
+		var row := PackedVector3Array()
+		for q in l0:
+			row.append(Vector3(q.x, q.y, lerpf(q.z, -62.2, j / 2.0)))
+		lip.append(row)
+	k.sheet("rockb", lip, false, 1.0)
+	# from the brink out: moss, and on the hill's side grass. (Where the ledge under the hill ends in a wall two rows lie close together)
+	const FAR := [0.0, 0.05, 0.11, 0.18, 0.26, 0.35, 0.45, 0.56, 0.68, 0.80, 0.90, 1.0]
+	var east := -1
+	var on := -1
+	for j in st.size():
+		var p: Vector2 = st[j][0]
+		if east < 0 and p.x > 3.0:
+			east = j
+		if east >= 0 and on < 0 and p.y < 46.7:
+			on = j
+	var outs: Array = []
+	for j in st.size():
+		var e: Vector2 = st[j][2]
+		var line := PackedVector3Array()
+		var step := -1.0      # how far along the ledge's wall stands
+		if j < on and brink[j].x > -8.6:
+			var d := e - brink[j]
+			step = 1.0
+			if d.x > 0.01:
+				step = minf(step, (8.6 - brink[j].x) / d.x)
+			if d.y > 0.01:
+				step = minf(step, (66.4 - brink[j].y) / d.y)
+		for r in 12:
+			var t: float = FAR[r]
+			if step > 0.0:
+				var s0 := step - 0.06 / brink[j].distance_to(e)
+				t = s0 * r / 4.0 if r < 5 else lerpf(step + 0.02 / brink[j].distance_to(e), 1.0, (r - 5) / 6.0)
+			elif e.x < -16.0 and e.y < 60.0:
+				t = r / 11.0
+			var p := brink[j].lerp(e, t)
+			line.append(Vector3(p.x, top(p.x, p.y), p.y))
+		outs.append(line)
+	var all := _turned(outs)
+	for q: Array in [["rockb", 0, east, 0, 11], ["rockb", east, on, 0, 5], ["lawn", east, on, 5, 11], ["rockb", on, st.size() - 1, 0, 3], ["lawn", on, st.size() - 1, 3, 11]]:
+		var some: Array = []
+		for r in range(int(q[3]), int(q[4]) + 1):
+			some.append((all[r] as PackedVector3Array).slice(int(q[1]), int(q[2]) + 1))
+		k.sheet(str(q[0]), some, false, -1.0)
+	# over the caves the ground goes on
+	var cap: Array = []
+	for r in 8:
+		var row := PackedVector3Array()
+		for c in 25:
+			var u := c / 24.0
+			var p := (a[0] as Vector2).lerp(b[0], u) + v2(0, -0.9)
+			p.y = lerpf(p.y, Z0, r / 7.0)
+			row.append(Vector3(p.x, top(p.x, p.y), p.y))
+		cap.append(row)
+	k.sheet("rockb", cap, false, -1.0)
+	Garden.floor_(z, -17.5, -68.5, 18.5, 76.5, 0.5, land, "Chasm")
+
+
+## lines made one way, taken the other: row r holds the r-th point of every line
+static func _turned(lines: Array) -> Array:
+	var out: Array = []
+	for r in (lines[0] as PackedVector3Array).size():
+		var row := PackedVector3Array()
+		for l: PackedVector3Array in lines:
+			row.append(l[r])
+		out.append(row)
+	return out
+
+
+static func _floor(z: Node3D, k: Cd) -> void:
+	var rows: Array = []
+	for j in 250:
+		var w := -59.6 + j * 0.5
+		var row := PackedVector3Array()
+		for i in 49:
+			var x := -15.6 + i * 0.5
+			row.append(Vector3(x, floor_y(x, w), w))
+		rows.append(row)
+	k.sheet("rockb", rows, false, -1.0)
+	# the way along it: flat stones out of the same beds, set in the shingle
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 77
+	for l: Array in PATHS:
+		var line := Garden.snake(l, 0.4)
+		var L := Garden.long(line)
+		var s := 0.5
+		while s < L - 0.3:
+			var q := Garden.along(line, s)
+			var p: Vector2 = q[0]
+			var d: Vector2 = q[1]
+			for t: float in ([-0.34, 0.36] if rng.randf() < 0.55 else [0.0]):
+				var at := p + d.orthogonal() * (t + rng.randf_range(-0.06, 0.06))
+				if _st.at(at.x, at.y) < 0.9:
+					continue
+				var up := Vector3(floor_y(at.x - 0.3, at.y) - floor_y(at.x + 0.3, at.y), 0.6, floor_y(at.x, at.y - 0.3) - floor_y(at.x, at.y + 0.3)).normalized()
+				k.put(_flag(k, rng.randi() % 5, "rockd"), Transform3D(Basis(Quaternion(Vector3.UP, up)) * Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(1, 1, 1) * (1.0 if t != 0.0 else 1.45)), Vector3(at.x, floor_y(at.x, at.y) + 0.03, at.y)))
+			s += rng.randf_range(0.62, 0.78)
+	# where the third way crosses the water: seven stepping stones
+	for j in 6:
+		var t := j / 5.0
+		var p := v2(lerpf(-1.9, -5.7, t), lerpf(14.9, 13.7, t))
+		k.put(_flag(k, j, "rockd"), Transform3D(Basis(Vector3.UP, j * 2.1).scaled(Vector3(1.25, 6.0, 1.25)), Vector3(p.x, water(p.y) + 0.13, p.y)))
+		k.sol_cyl(Vector3(p.x, water(p.y) - 0.5, p.y), 0.36, 0.63)
+	# what has come down from the brink
+	for q: Array in [[-10.2, 31.0, 1.9], [-8.6, 33.4, 1.1], [0.6, 24.6, 1.2], [-0.2, 41.5, 1.5], [-9.4, 40.0, 2.2], [-8.0, 46.0, 1.6], [2.4, -9.6, 1.3], [-10.6, 20.5, 1.8], [-1.0, 9.8, 1.0], [-4.6, -30.8, 1.1], [0.9, -30.6, 2.0],
+			[-9.8, -40.6, 1.9], [1.5, -47.0, 1.5], [-9.6, -52.8, 2.1], [-1.4, 32.6, 0.9], [-5.9, 25.0, 0.8], [-4.9, -4.6, 0.8], [-10.2, 25.8, 1.0], [-8.8, -10.2, 1.0], [2.9, 49.8, 1.3], [-9.0, 50.4, 1.9]]:
+		var s: float = q[2]
+		var y := floor_y(q[0], q[1])
+		k.put(Garden.boulder(k, int(absf(float(q[0]) * 7.0)), "rockd"), Transform3D(Basis(Vector3.UP, float(q[1])).scaled(Vector3(s * 1.5, s * 1.15, s * 1.35)), Vector3(q[0], y - 0.05, q[1])))
+		k.sol_cyl(Vector3(q[0], y - 0.2, q[1]), s * 0.66, s * 0.42 + 0.2)
+	for j in 260:
+		var x := rng.randf_range(-13.5, 4.5)
+		var w := rng.randf_range(-58.0, 50.0)
+		var s := rng.randf_range(0.10, 0.42)
+		if _pa.at(x, w) < 0.9 or _st.at(x, w) > 4.0 and rng.randf() < 0.5:
+			continue
+		k.put(Garden.boulder(k, j, "rockd"), Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s * 1.4, s, s * 1.2)), Vector3(x, floor_y(x, w) - s * 0.06, w)))
+
+
+## a flat stone about half a metre across, its top at 0
+static func _flag(k: Cd, j: int, key: String) -> String:
+	var nm := "flag_%s_%d" % [key, j % 5]
+	if k.has_part(nm):
+		return nm
+	var p := k.piece(nm)
+	var l := PackedVector2Array()
+	var n := 6 + j % 3
+	for i in n:
+		var a := TAU * i / n
+		l.append(v2(cos(a), sin(a)) * (0.30 + 0.05 * sin(i * 2.4 + j * 1.7)))
+	p.taper(key, l, -0.16, Cd.scaled(l, 0.94), 0.0, {"bot": false})
+	return nm
+
+
+# ------------------------------------------------------------------ the water
+static func _river(z: Node3D, k: Cd) -> void:
+	var line := Garden.snake(STREAM, 0.6)
+	var ys: Array = []
+	for p in line:
+		ys.append(water(p.y))
+	Flow.ribbon(k, "wa.brook", line, 2.5, ys)
+	k.flat("wa.tarn", Cd.ring(40, 7.6, P), POOL)
+	var f := Flow.new()
+	for q: Array in [[49.0, 0.44, -3.5], [29.7, 0.24, -4.7], [-14.2, 0.33, -7.1], [-40.5, 0.25, -6.3]]:      # the four small steps
+		var zz: float = q[0]
+		var e := PackedVector3Array()
+		for j in 9:
+			e.append(Vector3(float(q[2]) - 1.1 + 2.2 * j / 8.0, water(zz + 0.7) + 0.02, zz + 0.42 + 0.18 * sin(j * 1.9)))
+		f.sheet(e, Vector3(0, 0.15, -1.1), water(zz - 0.8), {"seg": 6, "dense": 0.8, "air": 0.45, "grain": 1.8})
+		Flow.foam(z, Vector3(q[2], water(zz - 0.9) + 0.03, zz - 0.45), 1.25)
+	f.build(z, "Steps", {"rate": 1.1, "opacity": 0.85, "far": 90.0})
+	# the Roar: out of her mouth by day (what is turned off with the sun hangs from one node)
+	var roar := Node3D.new()
+	roar.name = "Roar"
+	z.add_child(roar)
+	var tears := Node3D.new()
+	tears.name = "Weeping"
+	z.add_child(tears)
+	var lip := her(0.0, -1.10 * HW, 0.44 * DEEP)
+	var g := Flow.new()
+	var edge := PackedVector3Array()
+	for j in 13:
+		var t := j / 12.0 * 2.0 - 1.0
+		edge.append(lip + Vector3(0.74 * t, 0.16 * t * t, 0.0))
+	g.sheet(edge, Vector3(0, 0.10, -1.75), POOL, {"seg": 30, "dense": 0.95, "air": 0.28, "grain": 1.2})
+	g.sheet(edge, Vector3(0, 0.0, -1.45), POOL, {"seg": 26, "dense": 0.6, "air": 0.6, "grain": 2.1})
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 9
+	for j in 30:
+		g.arc(edge[rng.randi() % 13], Vector3(rng.randf_range(-0.34, 0.34), rng.randf_range(0.0, 0.5), -rng.randf_range(1.2, 2.2)), POOL, 0.05, rng.randf_range(0.10, 0.26), 5, 18)
+	g.build(z, "Fall", {"rate": 1.0, "opacity": 0.92, "far": 900.0, "on": roar})
+	var foot := Vector3(HER.x, POOL, lip.z - 1.7 * sqrt(2.0 * (lip.y - POOL) / 9.81))
+	for q: Array in [[Vector3(0, 0.04, 0), 2.7], [Vector3(-1.2, 0.05, 0.8), 1.7], [Vector3(1.3, 0.05, 0.6), 1.6], [Vector3(0.2, 0.05, -1.7), 1.8]]:
+		Flow.foam(z, foot + (q[0] as Vector3), q[1]).reparent(roar, false)
+	for q: Array in [[Vector3.ZERO, 1.9, {"amount": 240, "wide": 1.1, "spread": 52.0, "size": 1.5, "far": 160.0}], [Vector3(0, 8.0, 0.9), 0.0, {"amount": 120, "wide": 0.9, "spread": 60.0, "size": 1.2, "far": 160.0, "more": 1.2}]]:
+		Flow.spray(z, foot + (q[0] as Vector3), q[1], q[2]).reparent(roar, false)
+	for q: Array in [[Vector3(0, 1.0, -0.6), 3.0, 26, 4.2], [Vector3(0, 6.5, 0.6), 1.4, 14, 3.4]]:
+		Garden.steam(z, foot + (q[0] as Vector3), q[1], {"n": q[2], "size": q[3], "up": 0.55, "a": 0.13}).reparent(roar, false)
+	# by night what leaks past the valve finds its way to her eyes, and falls from her jaw
+	var w := Flow.new()
+	for s: float in [-1.0, 1.0]:
+		var jaw := her(-s * 0.47 * HW, -1.40 * HW, 0.24 * DEEP)
+		for j in 5:
+			w.arc(jaw + Vector3(0.05 * j - 0.1, 0.0, 0.0), Vector3(0.02 * s, 0.0, -0.45 - 0.05 * j), POOL, 0.035, 0.08, 5, 20)
+		Flow.foam(z, Vector3(jaw.x, POOL + 0.04, jaw.z - 1.15), 0.8).reparent(tears, false)
+	w.build(z, "Tears", {"rate": 0.9, "opacity": 0.8, "far": 200.0, "on": tears})
+	tears.visible = false
+	var t := [0.0]
+	var house: Node = z.get("host")
+	z.tick(func(dt: float) -> void:
+		t[0] = float(t[0]) - dt
+		if float(t[0]) > 0.0 or house == null:
+			return
+		t[0] = 1.0
+		var dark := float((house.get("daylight") as Dictionary).get("dark", 0.0))
+		roar.visible = dark < 0.5
+		tears.visible = dark >= 0.5)
+	for j in 3:
+		k.flat("mist.%d" % (j + 1), Cd.ring(40, 9.5 + 2.0 * j, v2(P.x, P.y - 1.5 * j)), POOL + 0.35 + 0.50 * j)
+	Garden.bow(z, Vector3(HER.x, 2.0, 57.0), Vector3(11.0, 13.0, 9.0), 0.55)
+	z.thing({"id": "chasm.fall", "p": Vector3(0.9, POOL + 1.6, 49.0), "kind": "look", "reach": 3.0})
+
+
+# ------------------------------------------------------------------ the one who wails
+static func _g(x: float, s: float) -> float:
+	return exp(-(x / s) * (x / s))
+
+
+static func _edge(y: float) -> float:
+	return 0.86 * pow(maxf(1.0 - pow(absf(y + 0.18) / 1.46, 2.7), 0.0), 1.0 / 2.4)
+
+
+## how far her face stands out at (x, y), both in half widths of it: the chin is at -1.62, the hair begins at 1.24
+static func wail(x: float, y: float) -> float:
+	var ax := absf(x)
+	var r := 1.0 - pow(ax / 0.86, 2.4) - pow(absf(y + 0.18) / 1.46, 2.7)
+	if r <= 0.0:
+		return 0.0
+	var h := pow(r, 0.42) * 0.62
+	# the brows: drawn together and up in the middle, as they go when one calls and nobody comes
+	var d := 0.60 - 0.24 * smoothstep(0.05, 0.74, ax) - y
+	h -= 0.135 * smoothstep(-0.01, 0.10, d) * smoothstep(-0.34, 0.08, y) * smoothstep(0.08, 0.22, ax) * (1.0 - smoothstep(0.56, 0.84, ax))
+	h += 0.052 * _g(d + 0.030, 0.055) * smoothstep(0.02, 0.10, ax) * (1.0 - smoothstep(0.60, 0.82, ax))
+	h += 0.034 * _g(ax - 0.060, 0.028) * _g(y - 0.70, 0.12) - 0.018 * _g(y - 0.92 + 0.10 * ax, 0.035) * (1.0 - smoothstep(0.30, 0.55, ax))
+	# the eyes: heavy lids that hang down outward, and under each an open slit
+	var ex := (ax - 0.39) / 0.275
+	var ey := (y - 0.13 + 0.06 * ex) / (0.165 if y > 0.13 - 0.06 * ex else 0.21)
+	h += 0.130 * pow(maxf(1.0 - ex * ex - ey * ey, 0.0), 0.85)
+	var near := 1.0 - smoothstep(0.78, 1.05, absf(ex))
+	var l := y - (0.045 - 0.060 * ex + 0.045 * ex * ex)
+	h += near * (0.018 * _g(l - 0.022, 0.022) - 0.070 * _g(l + 0.030, 0.026) - 0.022 * _g(y - 0.245 + 0.05 * ex * ex + 0.04 * ex, 0.018))
+	# the nose
+	var t := clampf((0.48 - y) / 0.78, 0.0, 1.0)
+	var e := clampf((ax - 0.022 - 0.030 * t) / (0.092 + 0.080 * t), 0.0, 1.0)
+	h += (0.078 + 0.225 * pow(t, 1.1)) * maxf(1.0 - e * e * (3.0 - 2.0 * e) * 0.55 - 0.45 * e, 0.0) * smoothstep(-0.46, -0.31, y + 0.35 * ax * ax) * (1.0 - smoothstep(0.36, 0.64, y))
+	h += 0.036 * _g(ax, 0.085) * _g(y + 0.27, 0.09) + 0.085 * _g(ax - 0.140, 0.058) * _g(y + 0.325, 0.075)
+	# the mouth, and what it does to the rest of the face
+	var m := v2(x / 0.245, (y + 0.86) / 0.315).length()
+	h += 0.095 * _g(m - 1.17, 0.145)
+	h -= 1.2 * (1.0 - smoothstep(0.88, 1.03, m))
+	h -= 0.050 * _g(ax - 0.22 - 0.22 * smoothstep(-0.30, -0.95, y), 0.050) * smoothstep(-1.15, -0.85, y) * (1.0 - smoothstep(-0.36, -0.26, y))
+	h += 0.060 * _g(ax - 0.50, 0.20) * _g(y + 0.14, 0.20) - 0.075 * _g(ax - 0.55, 0.15) * _g(y + 0.74, 0.30)
+	h += 0.085 * _g(ax, 0.20) * _g(y + 1.40, 0.13)
+	# two ways that water has worn down it
+	h -= 0.034 * _g(ax - 0.40 - 0.07 * smoothstep(0.0, -1.0, y), 0.032) * smoothstep(0.03, -0.05, y) * smoothstep(-1.52, -1.38, y)
+	return maxf(h, -0.55)
+
+
+## a place on her: x, y along her face, z out of it
+static func her(x: float, y: float, z: float) -> Vector3:
+	return Transform3D(Basis(Vector3.UP, PI) * Basis(Vector3.RIGHT, BOW), HER) * Vector3(x, y, z)
+
+
+static func _her(z: Node3D, k: Cd) -> void:
+	k.push(Transform3D(Basis(Vector3.UP, PI) * Basis(Vector3.RIGHT, BOW), HER))
+	var rows: Array = []
+	for r in 131:
+		var y := lerpf(-1.635, 1.26, r / 130.0)
+		var w := maxf(_edge(y), 0.02)
+		var row := PackedVector3Array()
+		for c in 81:
+			var u := c / 80.0 * 2.0 - 1.0
+			var x := w * (0.62 * u + 0.38 * u * u * u)      # (closer together in the middle)
+			row.append(Vector3(x * HW, y * HW, wail(x, y) * DEEP if absf(u) < 0.999 else -0.9))
+		rows.append(row)
+	k.sheet("rockf", rows, false, 1.0)
+	k.lathe_z("blk", Vector3(0, -0.86 * HW, -1.35), 0.95, 0.02, 24)
+	# she was painted once. What the weather has left of it: the lids' blue, the brows, a red mouth; the ways of her tears have been gilt again every spring
+	for s: float in [-1.0, 1.0]:
+		_paint(k, "pt.nv", 0.022, 22, 7, func(u: float, v: float) -> Vector2:      # the lid's edge, where the lashes were
+			var ex := lerpf(-0.98, 1.0, u)
+			return v2(s * (0.39 + 0.275 * ex), 0.045 - 0.060 * ex + 0.045 * ex * ex + lerpf(-0.034, 0.012, v)))
+		_paint(k, "gz.sy", 0.012, 22, 9, func(u: float, v: float) -> Vector2:      # the lid
+			var ex := lerpf(-0.86, 0.86, u)
+			var lo := 0.045 - 0.060 * ex + 0.045 * ex * ex + 0.030
+			return v2(s * (0.39 + 0.275 * ex), lerpf(lo, maxf(lo, 0.13 - 0.06 * ex + 0.150 * sqrt(1.0 - ex * ex)), v)))
+		_paint(k, "cu.bk", 0.016, 30, 5, func(u: float, v: float) -> Vector2:      # the brow
+			var ax := lerpf(0.07, 0.72, u)
+			return v2(s * ax, 0.645 - 0.24 * smoothstep(0.05, 0.74, ax) + lerpf(-0.036, 0.036, v) * (1.0 - 0.7 * u)))
+		_paint(k, "gilt", 0.010, 40, 5, func(u: float, v: float) -> Vector2:      # the way of the tears
+			var y := lerpf(-0.03, -1.40, u)
+			return v2(s * (0.40 + 0.07 * smoothstep(0.0, -1.0, y) + lerpf(-0.030, 0.030, v) * (0.6 + 0.4 * u)), y))
+	var lips: Array = []
+	for j in 5:
+		var row := PackedVector3Array()
+		for i in 49:
+			var a := TAU * i / 48.0
+			var m := lerpf(0.99, 1.24, j / 4.0)
+			var x := cos(a) * 0.245 * m
+			var y := -0.86 + sin(a) * 0.315 * m
+			row.append(Vector3(x * HW, y * HW, wail(x, y) * DEEP + 0.014))
+		lips.append(row)
+	k.sheet("pt.cr", lips, true, -1.0)
+	k.ball("gilt", Vector3(0, 0.80 * HW, wail(0.0, 0.80) * DEEP + 0.05), 0.24, 20)      # between the brows a boss of gold
+	k.pop()
+	# her hair: parted in the middle, it comes forward over her brow and hangs straight down on both sides of the water into the pool
+	var hair := [[[0.10, 27.35, 63.4], [1.35, 27.65, 61.7], [2.85, 26.75, 60.9], [3.90, 24.6, 60.9], [4.12, 21.6, 61.3], [3.95, 18.2, 61.5], [3.42, 14.6, 61.6], [3.66, 10.6, 61.7], [3.20, 6.6, 61.8], [3.50, 2.4, 61.9], [3.16, -2.0, 62.0], [3.40, -7.5, 62.0]],
+		[[0.10, 28.0, 64.5], [1.9, 28.1, 63.1], [3.70, 26.7, 62.3], [4.70, 24.0, 62.2], [4.92, 20.4, 62.5], [4.65, 16.6, 62.7], [4.85, 12.4, 62.9], [4.45, 8.0, 63.0], [4.72, 3.6, 63.1], [4.50, -1.0, 63.2], [4.75, -7.5, 63.2]],
+		[[0.10, 28.2, 66.0], [2.2, 28.0, 65.0], [4.30, 26.0, 64.4], [5.25, 22.6, 64.3], [5.35, 18.4, 64.5], [5.10, 13.6, 64.4], [5.32, 8.6, 63.9], [5.10, 3.8, 63.5], [5.45, -1.0, 63.3], [5.6, -7.5, 63.2]],
+		[[0.10, 28.0, 67.6], [2.6, 27.4, 67.1], [4.50, 24.8, 66.9], [5.20, 20.0, 66.9], [4.95, 14.0, 67.0], [5.15, 7.0, 67.1], [5.2, 0.6, 67.2]],
+		[[0.10, 27.4, 69.6], [2.9, 26.4, 69.4], [4.45, 22.6, 69.3], [4.85, 15.0, 69.3], [4.70, 7.0, 69.3], [5.0, 0.6, 69.3]],
+		[[0.10, 26.6, 71.8], [2.9, 25.2, 71.8], [4.20, 21.0, 71.8], [4.55, 12.0, 71.8], [4.75, 0.6, 71.8]]]
+	var R := [0.66, 0.74, 0.86, 1.02, 1.10, 1.15]
+	for s: float in [-1.0, 1.0]:
+		for i in hair.size():
+			var pts := PackedVector3Array()
+			var c: Array = hair[i]
+			for j in c.size() - 1:
+				var q0 := _v(c[maxi(j - 1, 0)], s)
+				var q1 := _v(c[j], s)
+				var q2 := _v(c[j + 1], s)
+				var q3 := _v(c[mini(j + 2, c.size() - 1)], s)
+				var n := maxi(3, roundi(q1.distance_to(q2) / 0.42))
+				for t in n:
+					pts.append(q1.cubic_interpolate(q2, q0, q3, float(t) / n))
+			pts.append(_v(c[-1], s))
+			_strand(k, pts, float(R[i]), i * 2 + (1 if s > 0.0 else 0), s)
+	# the stone she was cut from: it goes on behind her, up to the arches
+	var body: Array = []
+	for r in 34:
+		var y := lerpf(1.75, 27.4, r / 33.0)
+		var hw := lerpf(4.1, 3.7, r / 33.0) * (1.0 if y < 24.0 else sqrt(maxf(0.05, 1.0 - pow((y - 24.0) / 3.8, 2.0))))
+		var zf := lerpf(65.0, 66.2, smoothstep(1.75, 14.0, y)) - 1.9 * smoothstep(19.0, 24.0, y)
+		var row := PackedVector3Array()
+		for q: Array in [[-1.0, 76.0], [-1.03, 72.0], [-1.0, 68.6], [-0.86, zf + 0.6], [-0.5, zf], [0.0, zf - 0.1], [0.5, zf], [0.86, zf + 0.6], [1.0, 68.6], [1.03, 72.0], [1.0, 76.0]]:
+			var p := Vector3(HER.x + float(q[0]) * hw, y, q[1])
+			row.append(p + Vector3(p.x - HER.x, 0, 0).normalized() * 0.3 * _noise().get_noise_3d(p.x * 2.0, y * 2.0, p.z * 2.0))
+		body.append(row)
+	k.sheet("rockh", body, false, -1.0)
+	k.flat("rockh", PackedVector2Array([v2(-7.2, 65.4), v2(-5.0, 64.9), v2(-1.0, 64.9), v2(1.2, 65.4), v2(1.2, 76.0), v2(-7.2, 76.0)]), 1.76, false)
+	k.flat("rockh", PackedVector2Array([v2(-4.6, 65.0), v2(-1.4, 65.0), v2(-1.4, 76.0), v2(-4.6, 76.0)]), 27.3)
+	k.sol_box(-7.2, 1.76, 65.2, 1.2, 27.0, 76.0)
+	for s: float in [-1.0, 1.0]:
+		for q: Array in [[3.42, 62.0], [4.68, 63.2]]:
+			k.sol_cyl(Vector3(HER.x + s * float(q[0]), -7.5, q[1]), 0.72, 14.0)
+		k.sol_cyl(Vector3(HER.x + s * 5.35, -7.5, 63.3), 0.8, 14.0)
+	z.grow().put("cedar.s", Vector3(HER.x + 0.3, 27.1, 70.6), 0.6, 0.85)      # something has taken root on her head
+	z.thing({"id": "chasm.face", "p": Vector3(1.0, POOL + 1.6, 44.0), "kind": "look", "reach": 3.0})
+	z.thing({"id": "chasm.face2", "p": Vector3(13.6, 2.2, 45.0), "kind": "look", "reach": 3.0})
+
+
+## a skin of paint on her, `out` metres proud of the stone (her own measures: a half width is 1): f(u, v) -> where on her face, u along it, v up it
+static func _paint(k: Cd, key: String, out: float, nu: int, nv: int, f: Callable) -> void:
+	var rows: Array = []
+	var flip := 1.0
+	for j in nv:
+		var row := PackedVector3Array()
+		for i in nu:
+			var q: Vector2 = f.call(i / float(nu - 1), j / float(nv - 1))
+			row.append(Vector3(q.x * HW, q.y * HW, wail(q.x, q.y) * DEEP + out))
+		rows.append(row)
+	var a: PackedVector3Array = rows[0]
+	var b: PackedVector3Array = rows[nv - 1]
+	var m := nu >> 1
+	if (a[m + 1] - a[m]).cross(b[m] - a[m]).z < 0.0:
+		flip = -1.0
+	k.sheet(key, rows, false, flip)
+
+
+static func _v(q: Array, s: float) -> Vector3:
+	return Vector3(HER.x + s * float(q[0]), q[1], q[2])
+
+
+## a lock of it: r thick, grooved along its length, waving as it falls
+static func _strand(k: Cd, pts: PackedVector3Array, r: float, id: int, s: float) -> void:
+	var m := pts.size()
+	var rows: Array = []
+	for j in m:
+		var t := j / float(m - 1)
+		var d := (pts[mini(j + 1, m - 1)] - pts[maxi(j - 1, 0)]).normalized()
+		var out := Vector3(s * 0.55, 0.0, -1.0).normalized() if pts[j].z < 66.6 else Vector3(s, 0, -0.1).normalized()
+		if pts[j].y > 25.0:
+			out = out.lerp(Vector3.UP, smoothstep(25.0, 27.0, pts[j].y)).normalized()
+		var u := d.cross(out).normalized()
+		out = u.cross(d).normalized()
+		var y := pts[j].y
+		var c := pts[j] + u * 0.13 * sin(y * 0.62 + id * 1.9) + out * 0.12 * sin(y * 0.47 + id * 2.7)
+		var q := r * (0.35 + 0.65 * smoothstep(0.0, 0.10, t)) * (1.0 + 0.16 * sin(y * 0.8 + id * 1.3))
+		var row := PackedVector3Array()
+		for i in 25:
+			var a := TAU * i / 24.0
+			var g := 1.0 + 0.11 * cos(a * 6.0 + y * 0.35 + id) + 0.05 * cos(a * 12.0 - y * 0.2)      # its threads, that wind a little
+			row.append(c + u * cos(a) * q * 1.12 * g + out * sin(a) * q * 0.78 * g)
+		rows.append(row)
+	k.sheet("rockh", rows, true, -1.0)
+
+
+# ------------------------------------------------------------------ the room behind the water
+static func _behind(z: Node3D, k: Cd) -> void:
+	# the way in along the rock's back, wet; then a door as high as a man, and it is quiet
+	k.flat("wetr", PackedVector2Array([v2(-8.8, 64.3), v2(8.6, 64.3), v2(8.6, 66.2), v2(-8.8, 66.2)]), SHELF + 0.012)
+	k.sol_box(-8.8, SHELF - 0.5, 63.9, 8.6, SHELF + 0.012, 66.3)
+	var y := SHELF + 0.02
+	var r := Cd.rect2(-5.9, 66.7, -0.1, 70.9)
+	k.flat("rockp", r, y)
+	k.sol_box(-6.1, y - 0.6, 66.0, 0.1, y, 71.1)
+	var door := {"s": 0.0, "w": 1.1, "h": 2.05, "head": "round", "n": 10, "orders": [[0.16, 0.05, "rockp"]], "rev": "rockp", "deep": 0.5, "sill": "rockp"}
+	k.on_wall(v2(-7.2, 66.2), v2(1.2, 66.2), v2(-3.0, 60.0), y)      # its face, in the way behind the water
+	var o1 := door.duplicate(true)
+	o1["s"] = 4.2
+	k.opening(o1)
+	k.skin("rockh", 0.0, 8.4, 0.0, 2.75, [Cd.hole(o1)])
+	k.pop()
+	for q: Array in [[v2(-7.2, 66.2), v2(-3.55, 66.2)], [v2(-2.45, 66.2), v2(1.2, 66.2)]]:
+		k.sol_box((q[0] as Vector2).x, y, 66.15, (q[1] as Vector2).x, 2.0, 66.7)
+	k.sol_box(-3.55, y + 2.05, 66.15, -2.45, 2.0, 66.7)
+	for q: Array in [[1.2, 8.6], [-8.8, -7.2]]:
+		k.sb("poly", q[0], y - 0.6, 66.2, q[1], 1.06, 66.62, 0.0, "b")
+		k.bx("cal", q[0], 1.06, 66.12, q[1], 1.18, 66.7, 0.02, "")
+	const H := 1.62      # where its walls end; over them a small dome, polished, all its beds in rings
+	for j in 4:
+		k.on_wall(r[j], r[(j + 1) % 4], v2(-3.0, 68.8), y)
+		var L := r[j].distance_to(r[(j + 1) % 4])
+		var ops: Array = []
+		if j == 0:
+			var o2 := door.duplicate(true)
+			o2["s"] = L * 0.5
+			o2["orders"] = [[0.12, 0.04, "gilt.2"]]
+			o2["deep"] = 0.0
+			ops.append(Cd.hole(o2))
+			k.opening(o2)
+		else:
+			for s: float in ([L * 0.5 - 1.5, L * 0.5 + 1.5] if j == 2 else [L * 0.5]):
+				var op := {"s": s, "y": 1.02, "w": 0.52, "h": 0.74, "head": "persian", "n": 8, "orders": [[0.05, 0.02, "gilt.2"]], "niche": {"back": "rockp", "hood": "rockp", "deep": 0.26, "floor": "rockp"}}
+				ops.append(Cd.hole(op))
+				k.niche(op)
+				k.put(Parts.butter_lamps(k, 0.3, 3, 1), Transform3D(Basis.IDENTITY, Vector3(s, 1.03, -0.14)))
+		k.skin("rockp", 0.0, L, 0.0, H, ops)
+		k.pop()
+	k.sol_box(-6.3, y, 66.7, -5.9, 2.0, 71.0)
+	k.sol_box(-0.1, y, 66.7, 0.3, 2.0, 71.0)
+	k.sol_box(-6.1, y, 70.9, 0.1, 2.0, 71.3)
+	var dome: Array = []
+	for j in 12:
+		var t := j / 11.0
+		var row := PackedVector3Array()
+		for i in 49:
+			var a := TAU * i / 48.0
+			var c := cos(a)
+			var s := sin(a)
+			var sq := 1.0 / maxf(maxf(absf(c) / 2.9, absf(s) / 2.1), 1e-4)
+			var rd := lerpf(sq, 2.0, smoothstep(0.0, 0.35, t)) * cos(t * PI * 0.5)
+			row.append(Vector3(-3.0 + c * rd, y + H + sin(t * PI * 0.5) * 0.98, 68.8 + s * rd))
+		dome.append(row)
+	k.sheet("rockp", dome, true, 1.0)
+	# two seats that look at each other, a board between them; what is said here is heard by nobody at all
+	k.put(Parts.rug(k, "rg.andes", 2.2, 2.9, "vt.cr", "br.gold"), Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(-3.0, y + 0.004, 68.9)))
+	z.prop("xanadu_court_nard_table", Vector3(-3.0, y + 0.01, 68.9), 0.0)
+	for s: float in [-1.0, 1.0]:
+		for j in 3:
+			k.put(Parts.cushion(k, ["vt.cr", "vt.nv", "vt.oc"][j], 0.62, 0.62, 0.16, "br.gold"), Transform3D(Basis(Vector3.UP, 0.12 * j), Vector3(-3.0 + s * 1.62, y + 0.02 + 0.15 * j, 68.9)))
+	k.put(Parts.star_lamp(k, 0.24, 0.55, "g.amber", "gilt"), Transform3D(Basis.IDENTITY, Vector3(-3.0, y + H + 0.95, 68.8)))
+	z.omni(Vector3(-3.0, 1.0, 68.8), WARM, 1.5, 7.0, {"shadow": true, "cube": true, "size": 0.05, "nogi": true})
+	z.probe(Vector3(-3.0, 0.4, 68.8), Vector3(6.4, 3.4, 4.8), {"interior": true, "box": true, "ambc": Color(0.9, 0.55, 0.36), "ambe": 0.22, "off": Vector3(0, 0.2, 0)})
+	k.put(Parts.stand_lamp(k, 0.5, "g.oil", "bron"), Transform3D(Basis.IDENTITY, Vector3(5.6, SHELF, 65.4)))
+	z.omni(Vector3(5.6, 0.0, 65.3), WARM, 0.9, 6.0, {"nogi": true})
+	z.thing({"id": "chasm.behind", "p": Vector3(-3.0, 0.3, 68.9), "kind": "sit", "reach": 2.0})
+
+
+# ------------------------------------------------------------------ how the water comes to her: a second channel, hung on the first one's arches
+static func _second(z: Node3D, k: Cd) -> void:
+	var zz := 73.5      # (world 239.5)
+	var line := PackedVector2Array([v2(-67.4, zz), v2(-40.0, zz), v2(-6.6, zz)])
+	var ys := [19.45, 19.30, 19.12]
+	for q: Array in [[0.46, 0.62, "cal"], [-0.62, -0.46, "cal"]]:
+		for j in 2:
+			var a := Vector3(line[j].x, ys[j], zz)
+			var b := Vector3(line[j + 1].x, ys[j + 1], zz)
+			var o0 := Vector3(0, 0.24, q[0])
+			var o1 := Vector3(0, 0.24, q[1])
+			k.quad("cal", a + o0, b + o0, b + o1, a + o1, Vector3.UP)
+	for s: float in [-1.0, 1.0]:
+		for j in 2:
+			var a := Vector3(line[j].x, ys[j], zz + s * 0.62)
+			var b := Vector3(line[j + 1].x, ys[j + 1], zz + s * 0.62)
+			k.quad("reda", a + Vector3(0, -0.70, 0), b + Vector3(0, -0.70, 0), b + Vector3(0, 0.24, 0), a + Vector3(0, 0.24, 0), Vector3(0, 0, s))
+			a.z = zz + s * 0.46
+			b.z = zz + s * 0.46
+			k.quad("tl.tq", a + Vector3(0, -0.40, 0), b + Vector3(0, -0.40, 0), b + Vector3(0, 0.24, 0), a + Vector3(0, 0.24, 0), Vector3(0, 0, -s))
+	k.quad("reda", Vector3(line[0].x, 18.75, zz - 0.62), Vector3(line[2].x, 18.42, zz - 0.62), Vector3(line[2].x, 18.42, zz + 0.62), Vector3(line[0].x, 18.75, zz + 0.62), Vector3.DOWN)
+	Flow.ribbon(k, "wa.brook", line, 0.92, ys)
+	var pier := 205.0
+	while pier > 13.0:
+		if pier < 76.0:
+			var x := pier - 80.0
+			for j in 3:
+				k.bx("cal", x - 0.55 + 0.06 * j, 18.40 - 0.45 * (j + 1), zz - 0.66 + 0.42 * j, x + 0.55 - 0.06 * j, 18.44 - 0.45 * j, 74.5, 0.02, "s")
+		pier -= 192.0 / 23.0
+
+
+# ------------------------------------------------------------------ the lamp house
+static func _lamphouse(z: Node3D, k: Cd) -> void:
+	var c := HOUSE
+	var y := SHELF
+	# the ledge under the hill: what holds the hill back, what one stands on, a rope along the edge
+	k.sb("poly", 8.45, y - 0.5, 47.25, 8.85, 1.06, 66.3, 0.0, "b")
+	k.bx("cal", 8.38, 1.06, 47.25, 8.95, 1.18, 66.3, 0.02, "")
+	for q: Array in [[4.75, 47.1, 53.4], [4.9, 53.4, 59.4], [4.1, 59.4, 61.4], [2.5, 61.4, 63.95]]:
+		k.sol_box(q[0], y - 6.5, q[1], 8.6, y + 0.012, q[2])
+	# a round house of fitted stone standing in the pool, a gallery round it on brackets, a lantern of eight colours on its head: the first of all the lamps to be lit
+	k.lathe_at("poly", c, PackedVector2Array([v2(HR + 0.72, POOL - 1.2), v2(HR + 0.52, POOL + 1.6), v2(HR + 0.16, y - 0.9), v2(HR + 0.05, y - 0.02), v2(HR + 0.02, y + 1.1)]), 48)
+	k.lathe_at("reda", c, PackedVector2Array([v2(HR, y + 1.1), v2(HR - 0.03, y + 3.1)]), 48)
+	k.lathe_at("gz.tq", c, PackedVector2Array([v2(HR + 0.02, y + 1.06), v2(HR + 0.06, y + 1.08), v2(HR + 0.06, y + 1.22), v2(HR, y + 1.24)]), 48)
+	k.lathe_at("cal", c, PackedVector2Array([v2(HR - 0.03, y + 3.05), v2(HR + 0.24, y + 3.14), v2(HR + 0.24, y + 3.32), v2(HR - 0.2, y + 3.44), v2(1.2, y + 3.48)]), 48)
+	k.sol_cyl(Vector3(c.x, y - 6.0, c.y), HR + 0.04, 9.4)
+	for j in 24:      # beam ends under its cornice
+		var a := TAU * j / 24.0
+		k.push(Transform3D(Basis(Vector3.UP, PI * 0.5 - a), Vector3(c.x, y + 2.96, c.y)))
+		k.bx("cu.bk", -0.06, -0.10, HR - 0.06, 0.06, 0.08, HR + 0.20, 0.0, "nb")
+		k.pop()
+	var g0 := deg_to_rad(94.0)
+	var g1 := deg_to_rad(266.0)
+	for q: Array in [["cu.gy", HR, HR + 1.28, y + 0.02], ["cal", HR + 1.28, HR + 1.46, y + 0.05]]:
+		var o_ := PackedVector2Array()
+		var i_ := PackedVector2Array()
+		for j in 33:
+			var a := lerpf(g0, g1, j / 32.0)
+			i_.append(c + v2(cos(a), sin(a)) * float(q[1]))
+			o_.append(c + v2(cos(a), sin(a)) * float(q[2]))
+		for j in 32:
+			k.flat(str(q[0]), PackedVector2Array([i_[j], o_[j], o_[j + 1], i_[j + 1]]), q[3])
+	k.push(Transform3D(Basis.IDENTITY, Vector3(c.x, 0, c.y)))
+	k.lathe("cal", PackedVector2Array([v2(HR, y - 0.34), v2(HR + 1.30, y - 0.16), v2(HR + 1.46, y - 0.10), v2(HR + 1.46, y + 0.05)]), 40, g0, g1)
+	k.pop()
+	for j in 9:
+		var a := lerpf(g0 + 0.08, g1 - 0.08, j / 8.0)
+		k.push(Transform3D(Basis(Vector3.UP, PI * 0.5 - a), Vector3(c.x, y - 0.30, c.y)))
+		for i in 3:
+			k.bx("cu.gy", -0.15, -0.30 * (i + 1), HR - 0.1, 0.15, -0.30 * i + 0.02, HR + 1.12 - 0.36 * i, 0.03, "n")
+		k.pop()
+	for j in 12:
+		var pts := PackedVector3Array()
+		for i in 2:
+			var a := lerpf(g0, g1, (j + i) / 12.0)
+			for r: float in [HR - 0.2, HR + 1.5]:
+				for h: float in [y - 0.3, y + 0.03]:
+					pts.append(Vector3(c.x + cos(a) * r, h, c.y + sin(a) * r))
+		k.sol_hull(pts)
+	var edge := PackedVector3Array([Vector3(4.86, y, 47.15), Vector3(5.02, y, 50.2), Vector3(4.86, y, 52.95)])
+	for j in 9:
+		var a := deg_to_rad(lerpf(238.0, 122.0, j / 8.0))
+		edge.append(Vector3(c.x + cos(a) * (HR + 1.37), y + 0.04, c.y + sin(a) * (HR + 1.37)))
+	edge.append_array(PackedVector3Array([Vector3(4.65, y, 59.9), Vector3(4.05, y, 61.1), Vector3(2.9, y, 62.5), Vector3(1.75, y, 63.6), Vector3(1.0, y, 63.98)]))
+	_rail(k, edge)
+	# its window: the machine behind bars of bronze, warm at night; its door is shut
+	for q: Array in [[PI, 1.5, 1.75], [deg_to_rad(271.0), 1.0, 2.1]]:
+		var a: float = q[0]
+		var w: float = q[1]
+		k.push(Transform3D(Basis(Vector3.UP, PI * 0.5 - a), Vector3(c.x + cos(a) * (HR - 0.10), y, c.y + sin(a) * (HR - 0.10))))
+		var op := {"s": 0.0, "w": w, "h": q[2], "head": "persian", "n": 14, "orders": [[0.10, 0.34, "gilt.2"], [0.20, 0.24, "cal"]], "rev": "cu.bk", "deep": 0.02, "sill": "cal"}
+		if w > 1.2:
+			op["y"] = 0.85
+		k.opening(op)
+		k.plate("win.r" if w > 1.2 else "maho", Cd.hole(op), 0.02)
+		if w > 1.2:
+			for i in 6:
+				var x := -w * 0.5 + w * (i + 0.5) / 6.0
+				k.tube("bron", PackedVector3Array([Vector3(x, 0.88, 0.12), Vector3(x, 2.1, 0.12)]), 0.018, 6)
+			k.lathe_z("bron", Vector3(0, 1.55, 0.10), 0.46, 0.05, 28)
+			k.lathe_z("copr", Vector3(0, 1.55, 0.14), 0.32, 0.05, 28)
+		else:
+			for i in 4:
+				k.bx("bron", -0.46, 0.22 + 0.44 * i, 0.0, 0.46, 0.30 + 0.44 * i, 0.06, 0.005, "n")
+		k.pop()
+	k.lathe_at("gilt", c, PackedVector2Array([v2(1.24, y + 3.48), v2(1.40, y + 3.54), v2(1.40, y + 3.68), v2(1.24, y + 3.74)]), 32)
+	for j in 8:      # the lantern: a pane of each colour
+		var a0 := TAU * (j - 0.5) / 8.0
+		var a1 := TAU * (j + 0.5) / 8.0
+		var p0 := Vector3(c.x + cos(a0) * 1.24, 0, c.y + sin(a0) * 1.24)
+		var p1 := Vector3(c.x + cos(a1) * 1.24, 0, c.y + sin(a1) * 1.24)
+		var n := Vector3(cos(TAU * j / 8.0), 0, sin(TAU * j / 8.0))
+		k.quad("ln." + str(["cr", "sf", "go", "gr", "tq", "bl", "vi", "wh"][j]), p1 + Vector3(0, y + 3.72, 0), p0 + Vector3(0, y + 3.72, 0), p0 + Vector3(0, y + 5.5, 0), p1 + Vector3(0, y + 5.5, 0), n)
+		k.tube("gilt", PackedVector3Array([p0 + Vector3(0, y + 3.7, 0), p0 + Vector3(0, y + 5.55, 0)]), 0.05, 8)
+		for h: float in [4.3, 4.9]:
+			k.tube("gilt", PackedVector3Array([p0 + Vector3(0, y + h, 0), p1 + Vector3(0, y + h, 0)]), 0.024, 6)
+	k.lathe_at("copr", c, PackedVector2Array([v2(1.30, y + 5.44), v2(1.62, y + 5.50), v2(1.66, y + 5.60), v2(1.36, y + 5.76), v2(1.28, y + 6.1), v2(0.98, y + 6.75), v2(0.45, y + 7.22), v2(0.12, y + 7.5), v2(0.0, y + 7.9)]), 32)
+	k.lathe_at("gilt", c, PackedVector2Array([v2(0.0, y + 7.4), v2(0.16, y + 7.45), v2(0.22, y + 7.6), v2(0.16, y + 7.75), v2(0.05, y + 7.82), v2(0.04, y + 8.6), v2(0.0, y + 8.7)]), 16)
+	z.omni(Vector3(c.x, y + 4.6, c.y), Color(1.0, 0.86, 0.66), 5.0, 30.0, EVE)
+	z.omni(Vector3(c.x - 3.2, y + 1.9, c.y), WARM, 1.6, 9.0, EVE)
+	# the pipe that feeds it comes down beside her from the first channel; what it has done with the water it lets go into the pool
+	var pts := PackedVector3Array([Vector3(2.6, 18.0, 75.0), Vector3(2.6, 18.0, 73.4), Vector3(2.6, 2.6, 73.4), Vector3(10.2, 1.6, 72.0), Vector3(10.2, 1.6, 57.0), Vector3(10.2, 0.3, c.y), Vector3(8.5, 0.3, c.y)])
+	k.tube("bron", Cd.bend(pts, 0.6, 6), 0.21, 16)
+	for q: Array in [[Vector3(2.6, 14.0, 73.4), 1], [Vector3(2.6, 10.0, 73.4), 1], [Vector3(2.6, 6.0, 73.4), 1], [Vector3(6.4, 2.1, 72.7), 0], [Vector3(10.2, 1.6, 68.0), 2], [Vector3(10.2, 1.6, 62.0), 2]]:
+		var d := Vector3.UP if int(q[1]) == 1 else (Vector3(0, 0, 1) if int(q[1]) == 2 else Vector3(0.98, -0.13, -0.18).normalized())
+		var m: Vector3 = q[0]
+		k.tube("bron", PackedVector3Array([m - d * 0.09, m + d * 0.09]), 0.29, 16)
+		if int(q[1]) == 2:
+			k.bx("cu.gy", m.x - 0.35, 0.9, m.z - 0.28, m.x + 0.35, 1.42, m.z + 0.28, 0.03, "b")
+	k.tube("bron", PackedVector3Array([Vector3(c.x - HR + 0.2, -3.0, c.y), Vector3(c.x - HR - 0.75, -3.05, c.y)]), [0.30, 0.34], 16)
+	var node := Node3D.new()
+	node.name = "Tailrace"
+	z.add_child(node)
+	var f := Flow.new()
+	var e := PackedVector3Array()
+	for j in 7:
+		e.append(Vector3(c.x - HR - 0.77, -3.2 + 0.03 * absf(j - 3.0), c.y + (j - 3) * 0.085))
+	f.sheet(e, Vector3(-1.5, 0.05, 0), POOL, {"seg": 14, "dense": 0.9, "air": 0.45})
+	f.build(z, "Tail", {"rate": 1.1, "far": 160.0, "on": node})
+	Flow.foam(z, Vector3(c.x - HR - 2.0, POOL + 0.05, c.y), 1.2).reparent(node, false)
+	node.visible = false
+	var house: Node = z.get("host")
+	var t := [0.0]
+	z.tick(func(dt: float) -> void:
+		t[0] = float(t[0]) - dt
+		if float(t[0]) > 0.0 or house == null:
+			return
+		t[0] = 1.0
+		node.visible = float((house.get("daylight") as Dictionary).get("dark", 0.0)) >= 0.5)
+	z.prop("xanadu_common_penstock_valve", Vector3(7.5, y, 61.0), PI * 1.25)
+	z.prop("xanadu_common_stool", Vector3(7.7, y, 52.6), 0.4)
+	z.thing({"id": "chasm.lamphouse", "p": Vector3(c.x - HR - 0.3, y + 1.4, c.y), "kind": "look", "reach": 2.2})
+	z.thing({"id": "chasm.valve", "p": Vector3(7.2, y + 1.1, 60.7), "kind": "use", "reach": 2.0})
+
+
+## a rope along an edge, on posts of the red stone: what one leans on and cannot fall over. pts: where the posts' feet run
+static func _rail(k: Cd, pts: PackedVector3Array) -> void:
+	for j in pts.size() - 1:
+		var a := pts[j]
+		var b := pts[j + 1]
+		var n := maxi(1, roundi(a.distance_to(b) / 2.1))
+		for t in n + (1 if j == pts.size() - 2 else 0):
+			k.put(_post(k), Transform3D(Basis.IDENTITY, a.lerp(b, float(t) / n)))
+		for t in n:
+			var p := a.lerp(b, float(t) / n) + Vector3(0, 0.86, 0)
+			var q := a.lerp(b, float(t + 1) / n) + Vector3(0, 0.86, 0)
+			var sag := 0.055 * p.distance_to(q)
+			k.tube("rope", PackedVector3Array([p, p.lerp(q, 0.25) - Vector3(0, sag * 0.72, 0), p.lerp(q, 0.5) - Vector3(0, sag, 0), p.lerp(q, 0.75) - Vector3(0, sag * 0.72, 0), q]), 0.030, 7)
+		var side := Vector3(b.z - a.z, 0, a.x - b.x).normalized() * 0.06
+		k.sol_hull(PackedVector3Array([a - side, a + side, a - side + Vector3(0, 1.05, 0), a + side + Vector3(0, 1.05, 0), b - side, b + side, b - side + Vector3(0, 1.05, 0), b + side + Vector3(0, 1.05, 0)]))
+
+
+# ------------------------------------------------------------------ the way down
+static func _wallway(z: Node3D, k: Cd) -> void:
+	Sets.flight(z, Vector3(8.95, 1.0, 48.0), v2(-1, 0), 1.5, 1.9, 3.219, {"key": "cu.gy"})
+	k.sb("poly", 5.72, -1.4, 47.0, 9.4, SHELF + 0.01, 47.25, 0.0, "tb")
+	for s: float in [-1.0, 1.0]:      # the cut it lies in
+		var zz := 48.0 + s * 0.90
+		for j in 5:
+			var x0 := 5.95 + 0.67 * j
+			var h := minf(1.12, SHELF + 1.9 * (x0 + 0.67 - 5.73) / 3.219 + 0.75)
+			k.bx("poly", x0, SHELF, zz - 0.15, x0 + 0.67, h - 0.09, zz + 0.15, 0.0, "bt")
+			k.bx("cal", x0 - 0.02, h - 0.09, zz - 0.18, x0 + 0.69, h, zz + 0.18, 0.012, "")
+			k.sol_box(x0, SHELF, zz - 0.15, x0 + 0.67, h, zz + 0.15)
+	k.flat("cu.gy", Cd.rect2(4.55, 45.4, 6.4, 47.1), SHELF + 0.014)
+	k.sol_box(4.45, -8.0, 45.4, 7.0, SHELF + 0.014, 47.2)
+	var rail := PackedVector3Array()
+	for q: Array in WALLWAY:
+		var a: float = q[0]
+		var b: float = q[1]
+		var ya: float = q[2]
+		var yb: float = q[3]
+		var foot := floor_y(4.0, b) - 0.7
+		if ya == yb:
+			k.on_wall(v2(4.45, a), v2(4.45, b), v2(-9, (a + b) * 0.5), foot)
+			k.skin("poly", 0.0, a - b, 0.0, ya - foot - 0.12, [])
+			k.bx("cal", 0.0, ya - foot - 0.12, -0.3, a - b, ya - foot, 0.07, 0.015, "ewn")
+			k.pop()
+			if a < 46.0:
+				k.flat("cu.gy", Cd.rect2(4.45, b, 6.9, a), ya)
+				k.sol_box(4.45, foot, b, 7.2, ya, a)
+		else:
+			Sets.flight(z, Vector3(5.45, ya, a), v2(0, -1), 2.0, ya - yb, a - b, {"key": "cu.gy"})
+			_flank(k, 4.45, b, yb, a, ya, foot, -1.0)
+			k.sol_box(4.45, foot, b, 7.2, yb, a)
+		for y: Array in [[a, ya], [b, yb]]:
+			var p := Vector3(4.55, float(y[1]) + 0.02, y[0])
+			if rail.is_empty() or rail[-1].distance_to(p) > 0.3:
+				rail.append(p)
+	_rail(k, rail)
+	# on the first ledge: a grotto of ferns, somebody's small altar in it
+	_grotto(z, k, Vector3(6.35, -2.949, 36.6), 2.2, false)
+	k.put(Parts.chorten(k, 0.9, "cal.o", "gilt"), Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(6.75, -2.949 + 0.42, 36.6)))
+	k.put(Parts.butter_lamps(k, 0.7, 5, 1), Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(6.38, -2.949 + 0.43, 36.6)))
+	z.omni(Vector3(6.0, -2.0, 36.6), WARM, 0.8, 4.5, {"nogi": true})
+	z.thing({"id": "chasm.altar", "p": Vector3(6.3, -1.9, 36.6), "kind": "look", "reach": 2.2})
+	# on the second: the siphon that sobs. A basin fills behind the stone, goes over, and draws a breath after it
+	_grotto(z, k, Vector3(6.35, -4.998, 21.4), 2.0, true)
+	z.thing({"id": "chasm.siphon", "p": Vector3(6.2, -3.9, 21.4), "kind": "look", "reach": 2.2})
+	# a seat with a view of the face
+	k.put(Garden.bench(k, 1.6, "rockd"), Transform3D(Basis(Vector3.UP, PI * 1.25), Vector3(5.9, -4.998, 26.4)))
+	z.thing({"id": "chasm.bench", "p": Vector3(5.7, -4.4, 26.3), "kind": "sit", "reach": 1.8})
+	for q: Array in [[Vector3(6.3, SHELF, 46.4)], [Vector3(6.2, -2.949, 32.0)], [Vector3(6.2, -4.998, 16.4)]]:
+		Garden.lamp(z, q[0], 1.35, "g.amber", "bron", 1.3, 8.0)
+
+
+## the side of a straight stair that runs along z, seen from the west (look -1) or the east (1): from its foot (z zb, level yb) to its head
+static func _flank(k: Cd, x: float, zb: float, yb: float, za: float, ya: float, foot: float, look: float) -> void:
+	var n := maxi(1, roundi((ya - yb) / 0.17))
+	for j in n:
+		var z0 := lerpf(zb, za, float(j) / n)
+		var z1 := lerpf(zb, za, float(j + 1) / n)
+		var y := yb + (ya - yb) * j / n
+		k.quad("poly", Vector3(x, foot, z0), Vector3(x, foot, z1), Vector3(x, y, z1), Vector3(x, y, z0), Vector3(look, 0, 0))
+
+
+static func _post(k: Cd) -> String:
+	var nm := "chasm_post"
+	if k.has_part(nm):
+		return nm
+	var p := k.piece(nm)
+	p.taper("rockd", Cd.rect2(-0.09, -0.09, 0.09, 0.09), -0.05, Cd.rect2(-0.07, -0.07, 0.07, 0.07), 0.94, {"bot": false})
+	p.taper("cal", Cd.rect2(-0.10, -0.10, 0.10, 0.10), 0.94, Cd.rect2(-0.02, -0.02, 0.02, 0.02), 1.06, {"bot": false})
+	return nm
+
+
+## a hollow in the rock's foot: a stone hood, a basin or a sill. p: the middle of its foot on the wall's line; it looks west
+static func _grotto(z: Node3D, k: Cd, p: Vector3, w: float, wet: bool) -> void:
+	k.push(Transform3D(Basis(Vector3(0, 0, 1), Vector3.UP, Vector3(-1, 0, 0)), p))
+	var op := {"s": 0.0, "y": 0.42, "w": w, "h": 2.05, "head": "round", "n": 16, "orders": [[0.22, 0.10, "rockh"], [0.06, 0.05, "gilt.2"]], "niche": {"back": "wetr" if wet else "moss.n", "hood": "rockh", "deep": 0.62, "floor": "wetr"}}
+	k.niche(op)
+	k.skin("rockh", -w * 0.5 - 0.75, w * 0.5 + 0.75, 0.0, 3.0, [Cd.hole(op)], 0.10)
+	for s: float in [-1.0, 1.0]:
+		k.bx("rockh", s * (w * 0.5 + 0.75) - 0.18, 0.0, -0.6, s * (w * 0.5 + 0.75) + 0.18, 3.1, 0.24, 0.05, "nb")
+	k.bx("rockh", -w * 0.5 - 1.0, 3.0, -0.6, w * 0.5 + 1.0, 3.3, 0.34, 0.06, "n")
+	if wet:
+		var inn := Cd.rect2(-w * 0.5 + 0.12, 0.16, w * 0.5 - 0.12, 0.82)
+		k.prism("cu.gy", Cd.rect2(-w * 0.5 - 0.06, -0.02, w * 0.5 + 0.06, 1.0), 0.0, 0.52, {"top": false, "bot": false})
+		k.band("cal", Cd.rect2(-w * 0.5 - 0.08, -0.02, w * 0.5 + 0.08, 1.02), inn, 0.52)
+		k.prism("tl.tq", inn, 0.1, 0.52, {"top": false, "bot": false, "in": true})
+		k.flat("wa.pool", inn, 0.42)
+		k.sol_box(-w * 0.5 - 0.06, 0.0, -0.1, w * 0.5 + 0.06, 0.52, 1.0)
+		# the ear-shaped mouth it breathes through
+		k.lathe_z("bron", Vector3(0, 1.45, -0.50), 0.30, 0.10, 26)
+		k.lathe_z("blk", Vector3(0, 1.45, -0.44), 0.19, 0.055, 24)
+		k.tube("bron", PackedVector3Array([Vector3(0, 1.16, -0.52), Vector3(0, 1.0, -0.36), Vector3(0, 0.96, -0.16)]), [0.07, 0.06, 0.07], 10, true)
+	else:
+		k.bx("rockh", -w * 0.5 - 0.06, 0.0, -0.1, w * 0.5 + 0.06, 0.42, 0.16, 0.03, "nb")
+		k.sol_box(-w * 0.5 - 0.06, 0.0, -0.1, w * 0.5 + 0.06, 0.42, 0.16)
+	var g: RefCounted = z.grow()
+	for j in 26:
+		var s := g.rng.randf_range(-1.0, 1.0) as float
+		var hi: float = 3.32 if j % 3 > 0 else 0.44
+		var q := Vector3(s * (w * 0.5 + 0.8), hi, g.rng.randf_range(-0.35, 0.10) if hi > 1.0 else -0.45)
+		if hi < 1.0:
+			q.x = s * w * 0.40
+		if wet and hi < 1.0:
+			continue
+		g.put(["fern", "snail", "mossh", "ferng"][j % 4], k.xf * q, INF, 0.55 if hi < 1.0 else 0.8)
+	if wet:
+		var f := Flow.new()
+		for j in 3:
+			f.arc(k.xf * Vector3(0.02 * (j - 1), 0.95, -0.15), k.xf.basis * Vector3(0.05 * (j - 1), 0.1, 0.55), p.y + 0.42, 0.018, 0.05, 6, 10)
+		f.build(z, "Sob", {"rate": 1.0, "far": 60.0})
+	k.pop()
+
+
+# ------------------------------------------------------------------ the bridge of grass
+static func grass_y(t: float) -> float:
+	return lerpf(4.46, 1.03, t) - 4.0 * 1.45 * t * (1.0 - t)
+
+
+static func _grass(z: Node3D, k: Cd) -> void:
+	var a := -15.7
+	var b := 9.3
+	var at := func(t: float, side: float, up: float) -> Vector3: return Vector3(lerpf(a, b, t), grass_y(t) + up, GRASS + side)
+	const N := 50
+	# a landing on brackets on the palace's side; on the hill's two pillars, a lintel: one goes in to an oath by a door
+	k.sb("cal", -17.8, 4.22, GRASS - 2.0, a + 0.1, 4.49, GRASS + 2.0, 0.03, "")
+	for s: float in [-1.0, 1.0]:
+		k.sb("poly", -17.75, 4.49, GRASS + s * 1.86 - 0.14, a - 0.35, 5.42, GRASS + s * 1.86 + 0.14, 0.0, "b")
+		k.bx("cal", -17.75, 5.42, GRASS + s * 1.86 - 0.19, a - 0.33, 5.52, GRASS + s * 1.86 + 0.19, 0.02, "")
+	for s: float in [-1.4, 0.0, 1.4]:
+		for j in 3:
+			k.bx("cu.gy", -17.8, 4.22 - 0.42 * (j + 1), GRASS + s - 0.2, -15.9 - 0.62 * j, 4.23 - 0.42 * j, GRASS + s + 0.2, 0.03, "w")
+	for q: Array in [[a + 0.05, 4.49, 0], [b + 0.25, 1.0, 1]]:
+		for s: float in [-1.0, 1.0]:
+			var x: float = q[0]
+			var y: float = q[1]
+			k.push(Transform3D(Basis.IDENTITY, Vector3(x, y - (0.0 if int(q[2]) == 0 else 1.5), GRASS + s * 1.16)))
+			var h := 1.55 if int(q[2]) == 0 else 4.2
+			k.taper("poly", Cd.rect2(-0.42, -0.36, 0.42, 0.36), 0.0, Cd.rect2(-0.32, -0.27, 0.32, 0.27), h, {"bot": false, "topkey": "cal"})
+			k.sol_box(-0.42, 0.0, -0.36, 0.42, h, 0.36)
+			for u: float in ([0.55, 1.18] if int(q[2]) == 0 else [2.0, 2.62]):      # turns of the hand rope and of the foot rope round it
+				for i in 4:
+					var r := 0.44
+					var ring := PackedVector3Array()
+					for c in 13:
+						var th := TAU * c / 12.0
+						ring.append(Vector3(cos(th) * r, u - 0.13 + 0.075 * i, sin(th) * (r - 0.05)))
+					k.tube("rope", ring, 0.042, 6)
+			k.pop()
+	k.push(Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(b + 0.25, 3.7, GRASS)))
+	k.bx("poly", -1.72, 0.0, -0.36, 1.72, 0.52, 0.36, 0.04)
+	k.bx("cal", -1.86, 0.52, -0.44, 1.86, 0.66, 0.44, 0.03)
+	for s: float in [1.0, -1.0]:
+		k.push(Transform3D(Basis(Vector3.UP, 0.0 if s > 0.0 else PI), Vector3.ZERO))
+		var id := "chasm"
+		var h := 0.24
+		var L := k.song_long(id, h)
+		var cut := minf(L, 3.1)
+		k.song("ink.b", id, -cut * 0.5, 0.14, h * cut / L, 0.365, cut)
+		k.pop()
+	k.pop()
+	# four ropes under the foot, one for each hand, all of twisted grass
+	for q: Array in [[-0.60, -0.05, 0.062], [-0.20, -0.06, 0.062], [0.20, -0.06, 0.062], [0.60, -0.05, 0.062], [-0.80, 1.02, 0.058], [0.80, 1.02, 0.058]]:
+		var pts := PackedVector3Array()
+		for j in N + 1:
+			pts.append(at.call(j / float(N), q[0], q[1]))
+		k.tube("rope", pts, q[2], 9)
+		var tail := 1.0 if float(q[1]) > 0.5 else 0.0      # they run on to rings in the wall and in the ground
+		k.tube("rope", PackedVector3Array([pts[0], Vector3(a, 4.49 + tail * 1.12, pts[0].z * 1.0), Vector3(-17.6, 4.3 + tail * 0.5, pts[0].z)]), q[2], 7)
+		k.tube("rope", PackedVector3Array([pts[N], Vector3(b + 0.3, 1.02 + tail * 1.05, pts[N].z), Vector3(b + 2.6, 0.95, pts[N].z)]), q[2], 7)
+	# what one treads on: sticks across, a mat of plaited straw along
+	var mat: Array = []
+	for j in N * 2 + 1:
+		var t := j / float(N * 2)
+		mat.append(PackedVector3Array([at.call(t, -0.62, 0.045), at.call(t, 0.0, 0.030 + 0.012 * (j % 2)), at.call(t, 0.62, 0.045)]))
+	k.sheet("plait", mat, false, 1.0, true)
+	for j in N + 1:
+		var t := j / float(N)
+		k.tube("woodw", PackedVector3Array([at.call(t, -0.74, 0.0), at.call(t, 0.74, 0.0)]), 0.026, 6, true)
+	# the sides are laced
+	for s: float in [-1.0, 1.0]:
+		for j in N * 2:
+			var t0 := j / float(N * 2)
+			var t1 := (j + 1) / float(N * 2)
+			var up := j % 2 == 0
+			k.tube("rope", PackedVector3Array([at.call(t0, s * (0.62 if up else 0.80), 0.0 if up else 1.02), at.call(t1, s * (0.80 if up else 0.62), 1.02 if up else 0.0)]), 0.016, 5)
+		for j in 13:      # and hung with wool: a knot for every officer who has sworn here and is still alive
+			var t := (j + 0.5) / 13.0
+			var p: Vector3 = at.call(t, s * 0.84, 1.0)
+			k.put(_knot(k, ["cr", "sf", "go", "gr", "tq", "bl", "vi", "wh"][j % 8]), Transform3D(Basis(Vector3.UP, s * PI * 0.5 - PI * 0.5), p))
+	for j in 25:
+		var t0 := j / 25.0
+		var t1 := (j + 1) / 25.0
+		var pts := PackedVector3Array()
+		for t: float in [t0, t1]:
+			for s: float in [-0.78, 0.78]:
+				pts.append(at.call(t, s, 0.05))
+				pts.append(at.call(t, s, -0.25))
+		k.sol_hull(pts)
+		for s: float in [-1.0, 1.0]:
+			var w := PackedVector3Array()
+			for t: float in [t0, t1]:
+				for q: Array in [[0.76, 0.0], [0.90, 0.0], [0.76, 1.15], [0.90, 1.15]]:
+					w.append(at.call(t, s * float(q[0]), q[1]))
+			k.sol_hull(w)
+	# the stone that hangs from the middle of it and keeps it still
+	var mid: Vector3 = at.call(0.52, 0.0, 0.0)
+	for s: float in [-1.0, 1.0]:
+		k.tube("rope", PackedVector3Array([mid + Vector3(0, -0.06, s * 0.6), mid + Vector3(0, -1.5, s * 0.12), mid + Vector3(0, -1.9, 0)]), 0.03, 6)
+	k.put(Garden.boulder(k, 2, "rockd"), Transform3D(Basis(Vector3.UP, 0.7).scaled(Vector3(0.95, 1.3, 0.95)), mid + Vector3(0, -2.25, 0)))
+	z.thing({"id": "chasm.bridge", "p": Vector3(b + 0.9, 2.2, GRASS + 1.2), "kind": "look", "reach": 2.4})
+	z.thing({"id": "chasm.oath", "p": mid + Vector3(0, 1.0, 0.8), "kind": "use", "reach": 2.2})
+	Garden.lamp(z, Vector3(b + 1.5, 1.0, GRASS - 2.1), 1.5, "g.amber", "bron", 1.6, 9.0)
+	z.omni(Vector3(-16.4, 6.4, GRASS), WARM, 1.4, 8.0, EVE)
+	k.put(Parts.arm_lamp(k, "g.amber", "bron"), Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(-17.66, 6.3, GRASS - 2.2)))
+
+
+static func _knot(k: Cd, hue: String) -> String:
+	var nm := "oath_knot_" + hue
+	if k.has_part(nm):
+		return nm
+	var p := k.piece(nm)
+	p.ball("vt." + hue, Vector3(0, -0.06, 0), 0.055, 10)
+	for j in 7:
+		var a := TAU * j / 7.0
+		p.tube("vt." + hue, PackedVector3Array([Vector3(0, -0.10, 0), Vector3(cos(a) * 0.035, -0.20, sin(a) * 0.035), Vector3(cos(a) * 0.045, -0.34 - 0.03 * (j % 3), sin(a) * 0.045)]), 0.012, 4)
+	return nm
+
+
+# ------------------------------------------------------------------ the bridge of soup
+static func _soup(z: Node3D, k: Cd) -> void:
+	# two arches on a pier in the stream, whitewashed over, black where the smoke goes; its way climbs a hand in a metre and a half
+	const XA := -20.0
+	const XB := 19.0
+	var sl := 2.5 / 39.0
+	k.push(Transform3D(Basis(Vector3(1, sl, 0), Vector3.UP, Vector3(0, 0, 1)), Vector3(XA, -2.5, KITCHEN)))      # (sheared: x along it, y from its way up)
+	var arch := Cd.outline("persian", 7.6, 6.7, 20)
+	var h0 := -7.6
+	const END := 29.2      # (the parapets stop where the hill begins)
+	const ALL := 39.0
+	var holes: Array = []
+	for m: float in [10.9, 20.1]:
+		holes.append(Cd.moved(arch, v2(m, -7.32)))
+	for s: float in [1.0, -1.0]:
+		var hh: Array = []
+		for p: PackedVector2Array in holes:
+			var q := PackedVector2Array()
+			for u in p:
+				q.append(v2(u.x if s > 0.0 else ALL - u.x, u.y))
+			if s < 0.0:
+				q.reverse()
+			hh.append(q)
+		k.push(Transform3D(Basis(Vector3(s, 0, 0), Vector3.UP, Vector3(0, 0, s)), Vector3(0.0 if s > 0.0 else ALL, 0, s * 1.62)))
+		var from := 2.9 if s > 0.0 else ALL - END
+		var to := END if s > 0.0 else ALL - 2.9
+		k.skin("pt.wh", from, to, h0, -0.30, hh)
+		k.bx("cu.gy", from, -0.30, -0.2, to, -0.08, 0.13, 0.02, "n")
+		var bits: Array = [[from, to]] if s > 0.0 else [[from, ALL - 6.35], [ALL - 5.05, to]]      # (on its north side a gap: there the scullions go down)
+		for q: Array in bits:
+			k.skin("ad.oc", q[0], q[1], -0.08, 0.98)
+			k.bx("ad.oc", q[0], -0.08, -0.38, q[1], 0.98, -0.005, 0.0, "nb")
+			k.bx("terr", q[0], 0.98, -0.44, q[1], 1.08, 0.06, 0.02, "")
+		for q: PackedVector2Array in hh:
+			k.voussoirs(["reda", "cal"], q, 0.42, -4.45, 0.05, 0.40)
+		for j in 16:      # tiles in the parapet: an eye, a radish, an eye
+			var x := 4.1 + j * 1.6
+			if s < 0.0:
+				x = ALL - x
+				if x > ALL - 6.7 and x < ALL - 4.7:
+					continue
+			if j % 2 == 0:
+				k.lathe_z("gz.tq", Vector3(x, 0.46, 0.0), 0.19, 0.03, 18)
+				k.lathe_z("gz.wh", Vector3(x, 0.46, 0.02), 0.11, 0.025, 16)
+				k.lathe_z("gz.bk", Vector3(x, 0.46, 0.035), 0.055, 0.02, 12)
+			else:
+				k.push(Transform3D(Basis(Vector3(0, 0, 1), 0.5), Vector3(x, 0.40, 0.0)))
+				k.plate("gz.mg", PackedVector2Array([v2(0.0, -0.20), v2(0.09, -0.02), v2(0.08, 0.08), v2(-0.08, 0.08), v2(-0.09, -0.02)]), 0.03)
+				k.plate("gz.gr", PackedVector2Array([v2(-0.07, 0.09), v2(0.07, 0.09), v2(0.13, 0.27), v2(0.0, 0.17), v2(-0.13, 0.27)]), 0.03)
+				k.pop()
+		k.pop()
+		k.bx("cal", END - 0.25, -0.1, s * 1.43 - 0.26, END + 0.27, 1.28, s * 1.43 + 0.26, 0.03, "b")
+	for p: PackedVector2Array in holes:
+		k.throat("cu.gy", p, -1.62, 1.62)
+	k.flat("cobb", Cd.rect2(0.0, -1.24, ALL, 1.24), 0.01)
+	# the pier parts the water
+	k.prism("cu.gy", PackedVector2Array([v2(14.7, -1.7), v2(15.5, -2.9), v2(16.3, -1.7), v2(16.3, 1.7), v2(15.5, 2.9), v2(14.7, 1.7)]), h0, -4.0, {"topkey": "cal"})
+	k.pop()
+	# what one stands on, and what one cannot fall over
+	for q: Array in [[XA, XB, -1.62, 1.62, -0.3, 0.01], [XA, -15.0, -1.62, -1.24, 0.0, 1.1], [-13.7, 9.4, -1.62, -1.24, 0.0, 1.1], [XA, 9.4, 1.24, 1.62, 0.0, 1.1]]:
+		var pts := PackedVector3Array()
+		for x: float in [q[0], q[1]]:
+			for zz: float in [q[2], q[3]]:
+				pts.append(Vector3(x, lane(x) + float(q[4]), KITCHEN + zz))
+				pts.append(Vector3(x, lane(x) + float(q[5]), KITCHEN + zz))
+		k.sol_hull(pts)
+	k.sol_box(-5.3, -9.0, KITCHEN - 1.7, -3.7, -6.0, KITCHEN + 1.7)
+	# where the hill's own walk crosses it the parapets stop
+	z.thing({"id": "chasm.soup", "p": Vector3(-4.0, lane(-4.0) + 1.2, KITCHEN + 1.0), "kind": "look", "reach": 2.4})
+	for x: float in [-10.0, 6.0]:
+		Garden.lamp(z, Vector3(x, lane(x) + 1.06, KITCHEN - 1.43), 0.9, "g.oil", "bron", 1.2, 8.0)
+
+
+# ------------------------------------------------------------------ under the kitchens' windows
+static func _kitchens(z: Node3D, k: Cd) -> void:
+	# fire behind the five arches as long as the kitchens themselves are put away
+	var far: Cd = z.stand_in("kitchen")
+	far.quad("cu.bk", Vector3(-19.5, -4.4, -56.0), Vector3(-19.5, -4.4, -18.3), Vector3(-19.5, 4.2, -18.3), Vector3(-19.5, 4.2, -56.0), Vector3(1, 0, 0))
+	var dark: Cd = z.stand_in("sea")
+	var hole: Array = []
+	for j in 6:
+		var row := PackedVector3Array()
+		var t := j / 5.0
+		for i in 17:
+			var a := PI * i / 16.0
+			row.append(Vector3(-4.0 - 2.6 * t + cos(a) * lerpf(3.0, 1.2, t), lerpf(-9.2, -8.6, t) + sin(a) * lerpf(4.9, 2.2, t), -61.9 - 11.0 * t))
+		hole.append(row)
+	dark.sheet("cave", hole, false, 1.0)
+	dark.quad("blk", Vector3(-9.0, -9.6, -72.8), Vector3(-4.0, -9.6, -72.8), Vector3(-4.0, -5.0, -72.8), Vector3(-9.0, -5.0, -72.8), Vector3(0, 0, 1))
+	dark.quad("blk", Vector3(-9.0, -8.95, -61.8), Vector3(0.0, -8.95, -61.8), Vector3(0.0, -8.95, -73.0), Vector3(-9.0, -8.95, -73.0), Vector3.UP)
+	for Z: float in HEARTHS:
+		far.quad("win.r", Vector3(-19.4, -2.4, Z - 166.0 - 1.6), Vector3(-19.4, -2.4, Z - 166.0 + 1.6), Vector3(-19.4, 2.6, Z - 166.0 + 1.6), Vector3(-19.4, 2.6, Z - 166.0 - 1.6), Vector3(1, 0, 0))
+	for q: Array in [[118.0, 1.2], [128.0, 1.2]]:
+		z.omni(Vector3(-15.6, 0.6, float(q[0]) - 166.0), Color(1.0, 0.62, 0.32), q[1], 9.0, {"role": "eve", "by": 0.25, "nogi": true})
+	# a crane out of the wash-house door, a copper pail for the coldest water there is
+	var hz := 138.6 - 166.0
+	k.bx("woodw", -18.6, 0.62, hz - 0.11, -9.9, 0.86, hz + 0.11, 0.02)
+	k.tube("woodw", PackedVector3Array([Vector3(-16.8, -1.5, hz), Vector3(-12.6, 0.62, hz)]), 0.09, 8, true)
+	k.push(Transform3D(Basis.IDENTITY, Vector3(-10.1, 0.48, hz)))
+	k.lathe_z("bron", Vector3(0, 0, -0.05), 0.20, 0.10, 20)
+	k.pop()
+	var pail := Cd.new()
+	pail.lathe("copr", PackedVector2Array([v2(0.0, 0.0), v2(0.19, 0.0), v2(0.25, 0.42), v2(0.27, 0.44), v2(0.24, 0.44), v2(0.185, 0.03), v2(0.0, 0.03)]), 22)
+	pail.tube("bron", PackedVector3Array([Vector3(-0.25, 0.42, 0), Vector3(-0.17, 0.66, 0), Vector3(0, 0.74, 0), Vector3(0.17, 0.66, 0), Vector3(0.25, 0.42, 0)]), 0.014, 6)
+	pail.tube("rope", PackedVector3Array([Vector3(0, 0.74, 0), Vector3(0, 0.95, 0)]), 0.02, 6)
+	var low := water(hz) + 0.05
+	var mv: Node3D = z.mover("Pail", pail, Transform3D(Basis.IDENTITY, Vector3(-9.9, -2.2, hz)))
+	var line := MeshInstance3D.new()
+	line.name = "PailRope"
+	var cy := CylinderMesh.new()
+	cy.top_radius = 0.018
+	cy.bottom_radius = 0.018
+	cy.height = 1.0
+	cy.radial_segments = 6
+	cy.rings = 1
+	line.mesh = cy
+	line.material_override = z.mats.mat("rope")
+	line.layers = z.call("layers")
+	z.add_child(line)
+	var st := {"y": -2.2, "to": -2.2, "wait": 0.0}
+	z.tick(func(dt: float) -> void:
+		if float(st["wait"]) > 0.0:
+			st["wait"] = float(st["wait"]) - dt
+			if float(st["wait"]) <= 0.0:
+				st["to"] = -2.2
+		st["y"] = move_toward(st["y"], st["to"], dt * 1.1)
+		if float(st["y"]) <= low + 0.01 and float(st["wait"]) <= 0.0 and float(st["to"]) < -3.0:
+			st["wait"] = 2.0
+		mv.position.y = st["y"]
+		var up := 0.48
+		var dn := float(st["y"]) + 0.95
+		line.position = Vector3(-9.9, (up + dn) * 0.5, hz)
+		line.scale = Vector3(1, maxf(0.01, up - dn), 1))
+	z.thing({"id": "chasm.pail", "p": Vector3(-9.9, water(hz) + 1.5, hz + 0.8), "kind": "use", "reach": 2.6, "act": func() -> void: st["to"] = low})
+	# the scullions' steps, and the flat rocks where every pan in the house is laid out to dry: from the bridge a field of small suns
+	var sy := lane(-14.35) + 0.01
+	k.sb("cu.gy", -15.12, sy - 0.4, KITCHEN - 3.0, -13.62, sy, KITCHEN - 1.60, 0.02, "")
+	k.sb("poly", -15.05, -8.6, KITCHEN - 2.98, -13.68, sy - 0.4, KITCHEN - 1.62, 0.0, "tb")
+	var fz := KITCHEN - 3.0
+	var gy := floor_y(-14.35, fz - 9.0) + 0.02
+	var run := (sy - gy) * 12.0 / 7.0
+	Sets.flight(z, Vector3(-14.35, sy, fz), v2(0, -1), 1.25, sy - gy, run, {"key": "cu.gy", "rail": "bron", "sides": [1.0]})
+	_flank(k, -13.725, fz - run, gy, fz, sy, gy - 1.2, 1.0)
+	_flank(k, -14.975, fz - run, gy, fz, sy, gy - 1.2, -1.0)
+	k.tube("bron", PackedVector3Array([Vector3(-13.68, sy + 0.92, fz), Vector3(-13.68, sy + 0.92, KITCHEN - 1.62)]), 0.024, 8, true)
+	k.sol_box(-13.72, sy, fz, -13.64, sy + 1.0, KITCHEN - 1.62)
+	k.sol_box(-15.12, sy, fz, -15.04, sy + 1.0, KITCHEN - 1.62)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 21
+	for j in 46:
+		var x := -12.4 + rng.randf() * 2.2 + 0.5 * sin(j * 0.7)
+		var w := lerpf(-33.4, -46.0, (j + rng.randf()) / 46.0)
+		if _st.at(x, w) < 1.4:
+			x = -12.6
+		var r := rng.randf_range(0.14, 0.42)
+		var tilt := Basis(Vector3(rng.randf_range(-1, 1), 0, rng.randf_range(-1, 1)).normalized(), rng.randf_range(0.05, 0.35))
+		k.put(_pan(k, j % 4), Transform3D(tilt.scaled(Vector3.ONE * r), Vector3(x, floor_y(x, w) + 0.05 + 0.05 * r, w)))
+	z.prop("xanadu_common_bench", Vector3(-12.2, floor_y(-12.2, -32.0), -32.0), 0.3)
+	k.put(Garden.boulder(k, 1, "rockd"), Transform3D(Basis.from_scale(Vector3(2.6, 0.9, 1.9)), Vector3(-10.9, water(-36.0) - 0.1, -36.4)))
+	z.thing({"id": "chasm.pans", "p": Vector3(-11.6, -6.6, -37.0), "kind": "look", "reach": 3.0})
+
+
+## a pan a metre wide, face up: 0 a pan with a handle, 1 a cauldron on its side, 2 a tray, 3 a lid
+static func _pan(k: Cd, j: int) -> String:
+	var nm := "pan_%d" % j
+	if k.has_part(nm):
+		return nm
+	var p := k.piece(nm)
+	match j:
+		0:
+			p.lathe("copr", PackedVector2Array([v2(0.0, 0.0), v2(0.72, 0.0), v2(0.98, 0.34), v2(1.02, 0.36), v2(0.94, 0.35), v2(0.70, 0.05), v2(0.0, 0.05)]), 26)
+			p.tube("iron", PackedVector3Array([Vector3(0.95, 0.30, 0), Vector3(1.6, 0.44, 0), Vector3(2.3, 0.42, 0)]), [0.06, 0.045, 0.06], 7, true)
+		1:
+			p.push(Transform3D(Basis(Vector3(0, 0, 1), 1.15), Vector3(0, 0.62, 0)))
+			p.lathe("copr", PackedVector2Array([v2(0.0, -0.75), v2(0.55, -0.66), v2(0.90, -0.30), v2(0.95, 0.10), v2(0.78, 0.40), v2(0.84, 0.46), v2(0.74, 0.44), v2(0.86, 0.10), v2(0.80, -0.28), v2(0.48, -0.60), v2(0.0, -0.68)]), 26)
+			p.pop()
+		2:
+			p.lathe("copp", PackedVector2Array([v2(0.0, 0.02), v2(0.90, 0.02), v2(1.0, 0.09), v2(1.04, 0.09), v2(0.92, 0.0)]), 30)
+			p.lathe("copr", PackedVector2Array([v2(0.0, 0.05), v2(0.34, 0.03), v2(0.38, 0.02)]), 24)
+		_:
+			p.lathe("copp", PackedVector2Array([v2(1.0, 0.0), v2(0.96, 0.10), v2(0.60, 0.30), v2(0.12, 0.42), v2(0.10, 0.54), v2(0.15, 0.62), v2(0.0, 0.68)]), 26)
+	return nm
+
+
+# ------------------------------------------------------------------ athwart: the cedar that fell and has not noticed
+static func _athwart(z: Node3D, k: Cd) -> void:
+	var a := Vector3(11.0, 1.72, 22.6)
+	var b := Vector3(-15.4, -2.75, 19.4)
+	var d := (b - a).normalized()
+	var L := a.distance_to(b)
+	var side := d.cross(Vector3.UP).normalized()
+	var up := side.cross(d).normalized()
+	var rows: Array = []
+	for j in 61:
+		var t := j / 60.0
+		var c := a + d * L * t - Vector3(0, 0.55 * sin(t * PI), 0)
+		var r := lerpf(0.78, 0.46, t) * (1.0 + 0.55 * exp(-t * 26.0))
+		var row := PackedVector3Array()
+		for i in 33:
+			var th := TAU * i / 32.0
+			var q := r * (1.0 + 0.045 * cos(th * 9.0 + t * 5.0) + 0.03 * cos(th * 17.0 - t * 11.0) + 0.10 * exp(-t * 20.0) * cos(th * 5.0))
+			var y := sin(th) * q
+			y = minf(y, r * 0.80)      # (the top of it has been dressed with an adze to walk on)
+			row.append(c + side * cos(th) * q + up * y)
+		rows.append(row)
+	k.sheet("bark.c", rows, true, -1.0)
+	for e: Array in [[0, a], [60, b]]:
+		var c := Vector3.ZERO
+		var row: PackedVector3Array = rows[e[0]]
+		for q in row:
+			c += q / row.size()
+		var mid := PackedVector3Array()
+		for q in row:
+			mid.append(c + (q - c) * 0.02)
+		var fan: Array = [row, mid]
+		k.sheet("endg", fan, true, -1.0 if int(e[0]) == 60 else 1.0)
+	var walk: Array = []
+	for j in 41:
+		var t := lerpf(0.03, 0.985, j / 40.0)
+		var c := a + d * L * t - Vector3(0, 0.55 * sin(t * PI), 0)
+		var r := lerpf(0.78, 0.46, t)
+		var w := minf(0.40, r * 0.72)
+		walk.append(PackedVector3Array([c + side * -w + up * (r * 0.80 + 0.012), c + side * w + up * (r * 0.80 + 0.012)]))
+	k.sheet("woodw", walk, false, 1.0)
+	for j in 26:
+		var pts := PackedVector3Array()
+		for q: float in [j / 26.0, (j + 1) / 26.0]:
+			var c := a + d * L * q - Vector3(0, 0.55 * sin(q * PI), 0)
+			var r := lerpf(0.78, 0.46, q)
+			for s: float in [-0.55, 0.55]:
+				pts.append(c + side * s + up * r * 0.81)
+				pts.append(c + side * s - up * r * 0.5)
+		k.sol_hull(pts)
+	# its roots stand up on the hill, the earth still in them
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 6
+	k.push(Transform3D(Basis(side, up, -d), a - d * 0.30))
+	k.put(Garden.boulder(k, 1, "soil"), Transform3D(Basis.from_scale(Vector3(1.9, 1.75, 0.75)), Vector3(0, -0.85, 0.0)))
+	for j in 34:
+		var th := TAU * (j + rng.randf_range(-0.4, 0.4)) / 34.0
+		var o := Vector3(cos(th), sin(th), 0.0)
+		var l := rng.randf_range(0.9, 2.2) * (0.6 if sin(th) < -0.35 else 1.0)
+		var bend := Vector3(rng.randf_range(-0.45, 0.45), rng.randf_range(-0.45, 0.45), rng.randf_range(0.1, 0.9))
+		var r := rng.randf_range(0.05, 0.13)
+		var p0 := o * 0.45 + Vector3(0, 0, 0.15)
+		var p2 := o * (0.5 + l * 0.55) + bend * 0.45 * l
+		var p3 := o * (0.5 + l * 0.80) + bend * 0.95 * l + Vector3(0, -0.12 * l, 0)
+		k.tube("bark.c", PackedVector3Array([p0, o * (0.5 + l * 0.28) + bend * 0.10 * l, p2, p3]), [r * 1.5, r, r * 0.55, 0.012], 7)
+		for i in 2:
+			var off := Vector3(rng.randf_range(-0.6, 0.6), rng.randf_range(-0.7, 0.4), rng.randf_range(-0.2, 0.5)) * 0.5 * l
+			k.tube("bark.c", PackedVector3Array([p2, p2 + off * 0.5 + o * 0.12, p2 + off]), [r * 0.45, r * 0.28, 0.006], 5)
+	k.pop()
+	k.put(Garden.boulder(k, 3, "rockd"), Transform3D(Basis.from_scale(Vector3(1.6, 1.3, 1.6)), a - d * 0.55 + Vector3(0, -0.6, 0)))
+	k.sol_cyl(a - d * 0.7 - Vector3(0, 1.8, 0), 0.9, 3.2)
+	# a hand rope on iron pins along the north side
+	var last := Vector3.INF
+	for j in 12:
+		var t := lerpf(0.05, 0.96, j / 11.0)
+		var c := a + d * L * t - Vector3(0, 0.55 * sin(t * PI), 0)
+		var r := lerpf(0.78, 0.46, t)
+		var p := c + side * (-0.52 if side.z > 0.0 else 0.52) * (r / 0.62) + up * r * 0.55
+		k.tube("iron", PackedVector3Array([p, p + Vector3(0, 1.15, 0)]), 0.022, 7, true)
+		var h := p + Vector3(0, 1.12, 0)
+		if last != Vector3.INF:
+			k.tube("rope", PackedVector3Array([last, last.lerp(h, 0.5) - Vector3(0, 0.14, 0), h]), 0.026, 6)
+			k.sol_hull(PackedVector3Array([last, last - Vector3(0, 1.3, 0), h, h - Vector3(0, 1.3, 0), last + Vector3(0, 0, 0.05), h + Vector3(0, 0, 0.05), last + Vector3(0, -1.3, 0.05), h + Vector3(0, -1.3, 0.05)]))
+		last = h
+	# and out of its upper side have grown five young trees, straight up
+	var g: RefCounted = z.grow()
+	for q: Array in [[0.16, 0.95], [0.33, 1.2], [0.52, 0.8], [0.70, 1.05], [0.86, 0.75]]:
+		var t: float = q[0]
+		var c := a + d * L * t - Vector3(0, 0.55 * sin(t * PI), 0)
+		var r := lerpf(0.78, 0.46, t)
+		g.put("cedar.s", c + side * (0.62 if side.z > 0.0 else -0.62) * (r / 0.62) + up * r * 0.25, INF, q[1])
+	z.thing({"id": "chasm.cedar", "p": Vector3(11.8, 2.4, 24.6), "kind": "look", "reach": 2.8})
+
+
+## on the far side of it, where the trunk rests on the palace's own ledge, somebody has a seat; nobody knows who fills the second cup
+static func _waiting(z: Node3D, k: Cd) -> void:
+	var c := Vector3(-16.95, -2.44, 19.5)
+	k.sb("poly", X0 - 0.1, -4.6, 16.6, -14.6, c.y - 0.12, 22.6, 0.0, "tb")
+	k.sb("cu.gy", X0 - 0.1, c.y - 0.12, 16.55, -14.52, c.y, 22.65, 0.03, "b")
+	_rail(k, PackedVector3Array([Vector3(-16.7, c.y, 16.72), Vector3(-14.7, c.y, 16.72), Vector3(-14.7, c.y, 18.55)]))
+	_rail(k, PackedVector3Array([Vector3(-14.7, c.y, 20.35), Vector3(-14.7, c.y, 22.45), Vector3(-16.7, c.y, 22.45)]))
+	k.push(Transform3D(Basis(Vector3(0, 0, -1), Vector3.UP, Vector3(1, 0, 0)), c))
+	k.bx("rockd", -1.0, 0.0, -1.0, 1.0, 0.44, 0.34, 0.03, "b")
+	k.sol_box(-1.0, 0.0, -1.0, 1.0, 0.44, 0.34)
+	k.put(Parts.cushion(k, "vt.cr", 0.9, 0.62, 0.14, "br.gold"), Transform3D(Basis.IDENTITY, Vector3(-0.48, 0.44, -0.15)))
+	k.put(Parts.cushion(k, "vt.nv", 0.9, 0.62, 0.14, "br.gold"), Transform3D(Basis.IDENTITY, Vector3(0.48, 0.44, -0.15)))
+	k.put(Parts.cup(k, "gz.tq", 0.10), Transform3D(Basis.IDENTITY, Vector3(-0.06, 0.445, 0.20)))
+	k.put(Parts.cup(k, "gz.tq", 0.10), Transform3D(Basis.IDENTITY, Vector3(0.12, 0.445, 0.24)))
+	k.pop()
+	k.put(Parts.glass_lamp(k, 0.5, 0.8, "g.rose", "bron"), Transform3D(Basis.IDENTITY, Vector3(-16.45, 0.42, 19.5)))
+	k.tube("bron", PackedVector3Array([Vector3(-17.2, 0.30, 19.5), Vector3(-16.8, 0.52, 19.5), Vector3(-16.42, 0.45, 19.5)]), 0.022, 7, true)
+	z.omni(Vector3(-16.2, -0.5, 19.5), Color(1.0, 0.62, 0.50), 1.1, 6.0, {"nogi": true, "shadow": true, "cube": true})
+	z.thing({"id": "chasm.lover", "p": Vector3(-16.2, -1.8, 19.5), "kind": "sit", "reach": 2.2})
+
+
+# ------------------------------------------------------------------ the green hill
+static func _hill(z: Node3D, k: Cd) -> void:
+	# its walk: red gravel between two lines of stones, dipping to let the soup go by
+	for q: Array in [["grav.r", 12.45, 14.75, 0.012], ["cal", 12.27, 12.45, 0.035], ["cal", 14.75, 14.93, 0.035]]:
+		var rows: Array = []
+		for j in 134:
+			var w := lerpf(-67.8, 66.0, j / 133.0)
+			var y := yw(w) + float(q[3])
+			rows.append(PackedVector3Array([Vector3(q[1], y, w), Vector3(q[2], y, w)]))
+		k.sheet(str(q[0]), rows, false, -1.0)
+		if str(q[0]) == "cal":
+			for x: float in [q[1], q[2]]:
+				var side: Array = []
+				for j in 134:
+					var w := lerpf(-67.8, 66.0, j / 133.0)
+					side.append(PackedVector3Array([Vector3(x, yw(w) - 0.10, w), Vector3(x, yw(w) + 0.035, w)]))
+				k.sheet("cal", side, false, 1.0, true)
+	for q: Array in [[9.6, 12.27, GRASS, 1.6], [9.0, 12.27, 48.0, 1.5], [14.93, 18.2, 0.0, 1.6]]:      # and its three side ways: to the bridge, to the stair, to the Vizier's door
+		k.flat("grav.r", Cd.rect2(q[0], float(q[2]) - float(q[3]) * 0.5, q[1], float(q[2]) + float(q[3]) * 0.5), 1.014)
+	# seats that look over the edge; lamps
+	for w: float in [-34.0, 10.0, 34.0]:
+		k.put(Garden.bench(k, 1.7, "cal"), Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(15.5, yw(w) + 0.01, w)))
+		z.thing({"id": "chasm.hill.bench", "p": Vector3(15.3, yw(w) + 0.6, w), "kind": "sit", "reach": 1.8})
+	for w: float in [-52.0, -28.0, 14.0, 30.0, 45.0, 60.0]:
+		Garden.lamp(z, Vector3(15.2, yw(w), w), 1.5, "g.amber", "bron", 1.4, 9.0)
+	# a hedge along the ministries' side
+	for q: Array in [[-60.0, -24.0], [-16.4, -7.0]]:
+		z.grow().hedge(k, Vector3(17.7, top(17.7, (float(q[0]) + float(q[1])) * 0.5) - 0.1, q[0]), Vector3(17.7, top(17.7, (float(q[0]) + float(q[1])) * 0.5) - 0.1, q[1]), 0.8, 1.3)
+	var g: RefCounted = z.grow()
+	var ns := FastNoiseLite.new()
+	ns.seed = 3
+	ns.frequency = 0.10
+	Garden.field(z, Rect2(15.1, -60.0, 2.2, 126.0), 0.42, func(x: float, w: float) -> Variant:
+		if absf(w - KITCHEN) < 3.0 or absf(w) < 1.4 or absf(w + 34.0) < 1.3 or absf(w - 10.0) < 1.3 or absf(w - 34.0) < 1.3 or x < 15.4 and g.rng.randf() < 0.5:
+			return ""
+		var u := ns.get_noise_2d(x * 3.0, w)
+		return ["fireweed", 0.9] if u > 0.22 else (["lupin", 0.95] if u > 0.02 else (["snow", 0.9] if u > -0.20 else "tussock")), top)
+	Garden.field(z, Rect2(9.0, -60.0, 3.1, 126.0), 0.55, func(x: float, w: float) -> Variant:
+		if absf(w - KITCHEN) < 3.2 or absf(w - GRASS) < 1.7 or absf(w - 48.0) < 1.6 or w > 47.0 and x < 9.4 or absf(w - 22.6) < 1.5:
+			return ""
+		var u := ns.get_noise_2d(x * 2.0 + 90.0, w)
+		return "fern" if u > 0.10 else ("fireweed" if u > -0.02 else ("mossh" if g.rng.randf() < 0.4 else "")), top)
+
+
+# ------------------------------------------------------------------ what grows in it
+static func _cover(z: Node3D, k: Cd) -> void:
+	var g: RefCounted = z.grow()
+	var rng: RandomNumberGenerator = g.rng
+	# cedars on both brinks, leaning over until they meet
+	for q: Array in [[9.9, -62.0, 0.20, 1.0], [10.6, -52.0, 0.26, 1.15], [9.7, -42.0, 0.18, 0.9], [10.4, -31.0, 0.24, 1.2], [10.8, -10.5, 0.22, 1.0], [9.9, 7.0, 0.27, 1.2], [10.6, 14.5, 0.14, 0.85], [9.9, 27.6, 0.25, 1.15],
+			[10.4, 62.0, 0.10, 1.1], [-15.6, -52.0, -0.20, 0.8], [-15.5, -7.6, -0.24, 0.85], [-15.7, 6.0, -0.17, 0.95], [-15.2, 31.0, -0.23, 0.9], [-15.6, 41.0, -0.18, 1.1], [-15.4, 52.0, -0.22, 1.0], [-11.0, 68.5, 0.0, 1.15], [-14.6, 71.5, 0.0, 0.95],
+			[6.4, 71.0, 0.0, 1.05], [11.4, 72.6, 0.0, 1.2], [-9.0, -64.5, 0.0, 1.0], [2.2, -64.6, 0.05, 1.1]]:
+		var x: float = q[0]
+		var w: float = q[1]
+		var key: String = "pagfir" if int(absf(w)) % 3 != 1 else "cedar"
+		var s := float(q[3]) * (0.72 if key == "pagfir" else 0.60)
+		var p := Vector3(x, top(x, w) - 0.25, w)
+		if not g.at.has(key):
+			g.at[key] = []
+		(g.at[key] as Array).append(Transform3D(Basis(Vector3(0, 0, 1), q[2]) * Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * s), p))
+		g.body.append([p, 0.34 * float(q[3]), 2.6])
+		for j in 6:      # roots that hold on to the edge
+			var th := TAU * j / 6.0 + w
+			var l := rng.randf_range(0.8, 1.8)
+			var e := p + Vector3(cos(th) * l, 0, sin(th) * l)
+			k.tube("bark.c", PackedVector3Array([p + Vector3(cos(th) * 0.18, 0.55, sin(th) * 0.18), p + Vector3(cos(th) * 0.5, 0.30, sin(th) * 0.5), Vector3(e.x, top(e.x, e.z) - 0.12, e.z)]), [0.13, 0.10, 0.03], 7)
+	# ferns wherever the rock has a step: taken from its own two ledges
+	var st := stations(0.8)
+	for j in st.size():
+		var p: Vector2 = st[j][0]
+		var n: Vector2 = st[j][1]
+		var wd: float = st[j][3]
+		if wd < 1.2 or p.y > 44.0 and p.x > 0.0:
+			continue
+		var gy := floor_y(p.x, p.y)
+		var T := top(p.x + n.x * wd, p.y + n.y * wd)
+		for h: float in [0.46, 0.81]:
+			if p.x > 5.4 and p.y > 11.0 and p.y < 46.0 and h < 0.5:
+				continue
+			for i in 2:
+				var y := lerpf(gy, T, h)
+				var at := Vector3(p.x, y, p.y)
+				var o := _off(at + Vector3(n.x, 0, n.y) * wd * h, h, wd, y - water(p.y)) - 0.10
+				var key: String = ["fern", "ferng", "snail", "curtain2", "fern", "mossh"][rng.randi() % 6]
+				if rng.randf() < 0.72:
+					g.put(key, at + Vector3(n.x, 0, n.y) * o + Vector3(-n.y, 0, n.x) * rng.randf_range(-0.4, 0.4), INF, rng.randf_range(0.7, 1.25))
+	# the floor: ferns by the walls, stones by the water; and from the soup bridge down to the caves, where the kitchens' flies come, the ones that eat
+	var ns := FastNoiseLite.new()
+	ns.seed = 8
+	ns.frequency = 0.09
+	Garden.field(z, Rect2(-13.8, -57.5, 19.6, 107.0), 0.62, func(x: float, w: float) -> Variant:
+		var j := clampi(roundi((w + 59.0) * 4.0), 0, _side.size() - 1)
+		var q: Vector2 = _side[j]
+		var edge := minf(x - q.x, q.y - x)
+		var s := _st.at(x, w)
+		if edge < 0.15 or s < 1.25 or _pa.at(x, w) < 0.85 or x > 4.1 and w > 11.0 or x < -10.0 and w < -30.0 and w > -47.0 or x < -13.2 and w < -20.0:
+			return ""
+		var u := ns.get_noise_2d(x * 1.6, w)
+		if w < -6.0 and s < 4.6:
+			if u > 0.16:
+				return ["pitcher", 1.2]
+			if u > 0.02:
+				return ["cobra", 1.15]
+			if u > -0.10:
+				return ["trumpet", 1.25]
+			return ["wine", 1.0] if g.rng.randf() < 0.5 else ""
+		if edge < 2.6 and u > -0.22:
+			return ["fern", 1.25] if g.rng.randf() < 0.7 else ["ferng", 1.2]
+		return "snail" if u > 0.24 else "", floor_y)
+	# long green hair of its own, over the edges
+	for q: Array in [[-13.8, 60.4], [-9.4, 64.2], [2.6, 63.6]]:
+		for j in 5:
+			g.put("curtain", Vector3(float(q[0]) + rng.randf_range(-0.8, 0.8), top(q[0], q[1]) + 0.05, float(q[1]) + rng.randf_range(-0.5, 0.5)), INF, rng.randf_range(0.9, 1.4))
+	z.thing({"id": "chasm.eaters", "p": Vector3(-3.4, -7.0, -24.0), "kind": "look", "reach": 2.6})
+	z.thing({"id": "chasm.cave", "p": Vector3(-2.4, -7.0, -56.0), "kind": "look", "reach": 3.0})
+	z.dust(Vector3(-3.0, -3.0, 44.0), Vector3(16.0, 8.0, 26.0), 90, Color(0.9, 0.97, 1.0), 0.012)

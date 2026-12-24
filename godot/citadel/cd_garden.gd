@@ -480,6 +480,85 @@ static func bow(z: Node3D, c: Vector3, half: Vector3, k_ := 0.5) -> void:
 
 
 ## sunlight coming down through a gap in the leaves onto a round place at c, r wide, from h metres up
+## steam, or the smoke off a great fall: big soft puffs that rise, spread and go. wide: how far apart they start; o: n, size (metres across), up (metres a second), a (how thick), col, life
+static func steam(z: Node3D, p: Vector3, wide: float, o := {}) -> GPUParticles3D:
+	var g := GPUParticles3D.new()
+	g.name = "Steam"
+	g.position = p
+	g.amount = o.get("n", 20)
+	g.lifetime = o.get("life", 6.0)
+	g.preprocess = g.lifetime
+	g.randomness = 0.5
+	g.fixed_fps = 20
+	g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	g.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	g.layers = z.call("layers")
+	g.visibility_range_end = o.get("far", 160.0)
+	var size: float = o.get("size", 3.0)
+	var up: float = o.get("up", 0.4)
+	g.visibility_aabb = AABB(Vector3(-wide - size, -size, -wide - size), Vector3((wide + size) * 2.0, up * g.lifetime + size * 2.0, (wide + size) * 2.0))
+	var m := ParticleProcessMaterial.new()
+	m.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
+	m.emission_sphere_radius = wide
+	m.direction = Vector3.UP
+	m.spread = 24.0
+	m.initial_velocity_min = up * 0.6
+	m.initial_velocity_max = up * 1.3
+	m.gravity = Vector3.ZERO
+	m.angle_min = 0.0
+	m.angle_max = 360.0
+	m.angular_velocity_min = -6.0
+	m.angular_velocity_max = 6.0
+	m.scale_min = 0.6
+	m.scale_max = 1.25
+	var c: Color = o.get("col", Color(0.93, 0.96, 1.0))
+	var a: float = o.get("a", 0.12)
+	var q := Gradient.new()
+	q.offsets = PackedFloat32Array([0.0, 0.25, 0.65, 1.0])
+	q.colors = PackedColorArray([Color(c.r, c.g, c.b, 0.0), Color(c.r, c.g, c.b, a), Color(c.r, c.g, c.b, a * 0.6), Color(c.r, c.g, c.b, 0.0)])
+	var gt := GradientTexture1D.new()
+	gt.gradient = q
+	m.color_ramp = gt
+	g.process_material = m
+	var quad := QuadMesh.new()
+	quad.size = Vector2(size, size)
+	var mm := StandardMaterial3D.new()
+	mm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mm.shading_mode = BaseMaterial3D.SHADING_MODE_PER_VERTEX
+	mm.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
+	mm.vertex_color_use_as_albedo = true
+	mm.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	mm.billboard_keep_scale = true
+	mm.proximity_fade_enabled = true
+	mm.proximity_fade_distance = 0.8
+	mm.disable_receive_shadows = true
+	mm.albedo_texture = _puff()
+	quad.material = mm
+	g.draw_pass_1 = quad
+	z.add_child(g)
+	return g
+
+
+static var _puff_t: ImageTexture = null
+## one soft puff: thick in the middle, ragged at its edge
+static func _puff() -> ImageTexture:
+	if _puff_t != null:
+		return _puff_t
+	var ns := FastNoiseLite.new()
+	ns.seed = 12
+	ns.frequency = 0.030
+	ns.fractal_octaves = 4
+	var im := Image.create(128, 128, true, Image.FORMAT_RGBA8)
+	for y in 128:
+		for x in 128:
+			var d := v2(x - 63.5, y - 63.5).length() / 63.5
+			var n := ns.get_noise_2d(x, y)
+			im.set_pixel(x, y, Color(1, 1, 1, clampf(smoothstep(1.0, 0.15, d + 0.45 * n) * (0.75 + 0.5 * n), 0.0, 1.0) * smoothstep(1.0, 0.82, d)))
+	im.generate_mipmaps()
+	_puff_t = ImageTexture.create_from_image(im)
+	return _puff_t
+
+
 static func ray(z: Node3D, c: Vector3, r: float, h: float, k_ := 0.03) -> void:
 	var m := ShaderMaterial.new()
 	m.shader = load("res://citadel/shaders/cd_shaft.gdshader")

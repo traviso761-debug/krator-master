@@ -38,9 +38,9 @@ const PLACES := {
 	"dome": [-112.0, 60.0, 8.55, "the river of water, in the Dome's corner"],
 	# the wild one's
 	"mouth": [77.0, 234.0, 19.1, "the stone mouth"],
-	"head": [77.0, 224.0, -1.4, "the Chasm's head"],
+	"head": [77.0, 224.0, -6.6, "the Chasm's head"],
 	"turbine": [83.0, 222.0, -0.9, "the lamp house"],
-	"mid": [76.0, 160.0, -5.2, "the Chasm"],
+	"mid": [76.0, 160.0, -7.6, "the Chasm"],
 	"cave": [76.0, 106.0, -8.9, "the cave's mouth"],
 	"sea": [0.0, 50.0, -9.5, "the Sunless Sea"],
 	"outfall": [-11.5, -15.0, -10.75, "the outfall"],

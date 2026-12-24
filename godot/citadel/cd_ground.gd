@@ -103,7 +103,7 @@ static func inner(x: float, z: float) -> Vector2:
 static func dug(x: float, z: float) -> bool:
 	if absf(x) < 63.0 and z > 6.0 and z < 243.0 or absf(x) < 70.0 and z > 13.0 and z < 97.0 or absf(x) < 26.0 and z < 14.0:
 		return true
-	if x > 64.0 and x < 89.6 and z > 98.0 and z < 236.0 or v2(x - 168.0, z - 43.0).length() < 29.5:
+	if x > 62.0 and x < 89.6 and z > 98.0 and z < 242.0 or x > 62.0 and x < 98.0 and z > 232.0 and z < 242.0 or v2(x - 168.0, z - 43.0).length() < 29.5:
 		return true
 	var d := v2(x + 126.0, z - 70.0)
 	var a := (d.x + d.y) * 0.70711

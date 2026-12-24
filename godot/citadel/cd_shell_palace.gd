@@ -9,6 +9,7 @@ const Shell := preload("res://citadel/cd_shell.gd")
 const Parts := preload("res://citadel/cd_parts.gd")
 const Talar := preload("res://citadel/cd_z_talar.gd")
 const Plan := preload("res://citadel/cd_plan.gd")
+const Chasm := preload("res://citadel/cd_z_chasm.gd")
 
 const F := 4.5
 const EIGHT := ["cr", "sf", "go", "gr", "tq", "bl", "vi", "wh"]
@@ -527,11 +528,41 @@ static func _cups(z: Node3D) -> void:
 
 
 # ------------------------------------------------------------------ what it all stands on
+## on the east it stands on the brink of the Chasm, eight metres high, and behind it are the kitchens: five hearths look out, the wash-house has its hatch, its windows
+## and the door to the bridge
+static func _over_the_chasm(z: Node3D, k: Cd, x: float) -> void:
+	const FOOT := -4.4
+	var y1 := F - 0.12
+	var lean: float = TAKHT["lean"]
+	Shell.wall(z, v2(x + 0.44, 95.5), v2(x + 0.44, 101.0), v2(x + 30.0, 160.0), -1.5, y1, TAKHT, [], {"ends": [false, false], "t": 1.2})
+	var a := v2(x + (y1 - FOOT) * lean, 101.0)
+	var b := v2(x + (y1 - FOOT) * lean, 230.4)
+	var ops: Array = []
+	var mid := (a.y + b.y) * 0.5
+	for Z: float in Chasm.HEARTHS:
+		ops.append({"x": mid - Z, "y": -1.7 - FOOT, "w": 3.0, "h": 4.3, "head": "persian", "n": 16, "orders": [[0.34, 0.12, "cal"], [0.10, 0.04, "gz.tq"], [0.16, -0.02, "cu.bk"]], "rev": "cu.bk", "deep": 2.0, "sill": "cal"})
+	ops.append({"x": mid - 138.6, "y": -1.9 - FOOT, "w": 1.5, "h": 2.2, "head": "flat", "orders": [[0.16, 0.05, "cu.bk"]], "rev": "pt.wh", "deep": 2.2, "sill": "cal"})
+	ops.append({"x": mid - 142.0, "y": -1.2 - FOOT, "w": 1.1, "h": 1.7, "head": "trap", "orders": [[0.16, 0.05, "cu.bk"]], "rev": "pt.wh", "deep": 2.2, "sill": "cal"})
+	ops.append({"x": mid - 146.0, "y": -2.36 - FOOT, "w": 2.4, "h": 2.6, "head": "round", "n": 14, "orders": [[0.22, 0.08, "cal"], [0.08, 0.04, "gz.tq"]], "rev": "pt.wh", "deep": 2.2, "sill": "", "door": true})
+	Shell.wall(z, a, b, v2(x + 30.0, 160.0), FOOT, y1, TAKHT, ops, {"ends": [false, false], "t": 1.2})
+	k.on_wall(a, b, v2(x + 30.0, 160.0), FOOT)
+	for j in 5:      # a grate of bronze as high as one's belt before each fire, an eye over it: it turns away what the smoke brings
+		var s := b.y - float(Chasm.HEARTHS[j])
+		k.crest("bron", PackedVector2Array([v2(s - 1.45, -1.0), v2(s + 1.45, -1.0)]), -1.7 - FOOT, 0.30, 1.0, {"kind": "leaf", "t": 0.03})
+		k.lathe_z("gz.wh", Vector3(s, 7.55, -0.55), 0.30, 0.06, 24)
+		k.lathe_z("gz.tq", Vector3(s, 7.55, -0.50), 0.19, 0.05, 20)
+		k.lathe_z("gz.bk", Vector3(s, 7.55, -0.46), 0.09, 0.04, 16)
+	k.pop()
+
+
 static func _takht(z: Node3D) -> void:
 	var k: Cd = z.k
 	for s: float in [-1.0, 1.0]:
 		var x := s * 62.35
-		Shell.wall(z, v2(x + s * 0.44, 95.5), v2(x + s * 0.44, 230.4), v2(x + s * 30.0, 160.0), -1.5, F - 0.12, TAKHT, [], {"ends": [false, false], "t": 1.2})
+		if s < 0.0:
+			Shell.wall(z, v2(x - 0.44, 95.5), v2(x - 0.44, 230.4), v2(x - 30.0, 160.0), -1.5, F - 0.12, TAKHT, [], {"ends": [false, false], "t": 1.2})
+		else:
+			_over_the_chasm(z, k, x)
 		k.on_wall(v2(x, 95.5), v2(x, 230.4), v2(x + s * 30.0, 160.0), F - 0.12)
 		k.bx("cu.bk", 0.0, 0.0, -0.3, 134.9, 0.13, 0.22, 0.0, "nb")
 		k.pop()

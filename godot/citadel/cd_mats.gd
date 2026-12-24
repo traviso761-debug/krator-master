@@ -35,6 +35,7 @@ const FAM := {
 	"rp": {"lib": "cloth.rug.pile", "tile": 1.4, "sat": 0.0, "norm": true, "macro_k": 0.3, "nscale": 0.7, "rough_add": 0.2, "spec": 0.1},
 	"mb": {"lib": "stone.marble.calacatta", "tile": 2.6, "turn_k": 0.8, "sat": 0.0, "norm": true, "macro_k": 0.2, "nscale": 0.18, "rough_mul": 0.55, "spec": 0.5},      # a coloured marble
 	"sy": {"s": "sn_glow", "lib": "glass.frosted", "glows": 1.0, "energy": 0.9, "tile": 0.7, "lit": 1.0, "rim": 0.6},                                            # coloured glass or syrup with a lamp behind it
+	"ln": {"s": "sn_glow", "lib": "glass.frosted", "glows": 1.0, "energy": 1.5, "tile": 0.7, "lit": 1.0, "rim": 0.6, "eve": 0.05},                               # ... whose lamp is lit at dusk
 	"cu": {"lib": "stone.cut", "tile": 2.4, "sat": 0.1, "norm": true, "macro_k": 0.5, "nscale": 0.6, "spec": 0.4},                                               # cut stone
 }
 
@@ -67,6 +68,14 @@ const CD := {
 	"leafdark": {"lib": "surface.cushion", "tile": 0.8, "tint": "3c5a30", "rough_mul": 1.0},
 	"soil": {"lib": "ground.lichen.crust", "tile": 1.4, "tint": "5a4030", "rough_mul": 1.0},
 	# underfoot, out of doors
+	# the Chasm's stone: as it lies (rockb), a loose piece of it (rockd), carved (rockh), dressed and polished (rockp)
+	"rockb": {"cs": "cd_rock", "libs": {"band_a": "rock.sandstone.liesegang/albedo", "band_n": "rock.sandstone.liesegang/normal", "top_a": "ground.moss002/albedo", "top_n": "ground.moss002/normal", "low_a": "ground.shingle/albedo"}, "water": Vector2(-7.72, 0.0215), "fall": Vector4(-3.0, 60.5, 9.0, 3.0), "gi": Color(0.24, 0.13, 0.09)},
+	"rockd": {"cs": "cd_rock", "libs": {"band_a": "rock.sandstone.liesegang/albedo", "band_n": "rock.sandstone.liesegang/normal", "top_a": "ground.moss002/albedo", "top_n": "ground.moss002/normal", "low_a": "ground.shingle/albedo"}, "moss": 0.7, "tile": 2.6, "gi": Color(0.24, 0.13, 0.09)},
+	"rockh": {"cs": "cd_rock", "libs": {"band_a": "rock.sandstone.liesegang/albedo", "band_n": "rock.sandstone.liesegang/normal", "top_a": "ground.moss002/albedo", "top_n": "ground.moss002/normal", "low_a": "ground.shingle/albedo"}, "water": Vector2(-6.6, 0.0), "fall": Vector4(-3.0, 62.5, 6.0, 2.0), "moss": 0.45, "rough_k": 0.45, "gi": Color(0.26, 0.15, 0.10)},
+	"rockf": {"cs": "cd_rock", "libs": {"band_a": "rock.sandstone.liesegang/albedo", "band_n": "rock.sandstone.liesegang/normal", "top_a": "ground.moss002/albedo", "top_n": "ground.moss002/normal", "low_a": "ground.shingle/albedo"}, "moss": 0.0, "rough_k": 0.30, "calm": 0.62, "gain": 0.98, "gi": Color(0.30, 0.18, 0.12)},      # (her face: rubbed down, its beds only a blush in it)
+	"rockp": {"cs": "cd_rock", "libs": {"band_a": "rock.sandstone.liesegang/albedo", "band_n": "rock.sandstone.liesegang/normal", "top_a": "ground.moss002/albedo", "top_n": "ground.moss002/normal", "low_a": "ground.shingle/albedo"}, "moss": 0.0, "tile": 3.0, "rough_k": 0.12, "shine": 0.85, "gi": Color(0.26, 0.15, 0.10)},
+	"rope": {"lib": "fibre.rope.twist", "tile": 0.32, "tint": "d8b878", "macro_k": 0.2, "nscale": 1.2, "spec": 0.12},
+	"plait": {"lib": "straw.plaited", "tile": 0.9, "macro_k": 0.4, "nscale": 1.1, "spec": 0.12},
 	"moss": {"lib": "ground.moss002", "tile": 2.2, "macro_k": 0.7, "nscale": 0.9, "rough_mul": 1.0, "spec": 0.15},
 	"moss.n": {"lib": "ground.moss002", "tile": 2.2, "tint": "6c7a6c", "gain": 1.5, "macro_k": 0.8, "nscale": 0.9, "rough_mul": 1.0, "spec": 0.12},      # (by the Dome: moss that is nearly black)
 	"leaf.n": {"lib": "surface.cushion", "tile": 0.8, "tint": "1a2420", "rough_mul": 1.0},
@@ -75,7 +84,7 @@ const CD := {
 	"grav": {"lib": "ground.gravel019", "tile": 1.5, "tint": "fff4e4", "gain": 1.2, "macro_k": 0.5, "nscale": 0.8, "spec": 0.2},
 	"grav.r": {"lib": "ground.gravel019", "tile": 1.5, "tint": "f0a078", "gain": 1.1, "macro_k": 0.5, "nscale": 0.8, "spec": 0.2},
 	"cobb": {"lib": "paving.cobblestone_01", "tile": 2.4, "macro_k": 0.5, "nscale": 0.9, "spec": 0.25},
-	"bark.r": {"lib": "bark.cedar.red", "tile": 1.7, "tint": "a25a40", "gain": 1.25, "macro_k": 0.6, "nscale": 1.2, "spec": 0.12}, "bark.o": {"lib": "bark.mossy", "tile": 1.5, "macro_k": 0.6, "nscale": 1.1, "spec": 0.12},
+	"bark.r": {"lib": "bark.cedar.red", "tile": 1.7, "tint": "a25a40", "gain": 1.25, "macro_k": 0.6, "nscale": 1.2, "spec": 0.12}, "bark.c": {"lib": "bark.cedar.red", "tile": 1.7, "sat": 0.85, "macro_k": 0.6, "nscale": 1.4, "spec": 0.12}, "bark.o": {"lib": "bark.mossy", "tile": 1.5, "macro_k": 0.6, "nscale": 1.1, "spec": 0.12},
 	"endg": {"lib": "wood.endgrain", "tile": 1.0, "tint": "e0b088", "gain": 1.15, "macro_k": 0.2, "nscale": 0.7, "spec": 0.15},      # (one slice of a trunk to a metre: its middle at uv 0.5)
 	"gnarl": {"lib": "wood.gnarled", "tile": 2.3, "macro_k": 0.4, "nscale": 0.6, "rough_mul": 0.62, "spec": 0.4}, "gnarl.d": {"lib": "wood.gnarled", "tile": 1.3, "tint": "6a4a34", "macro_k": 0.6, "nscale": 0.8, "spec": 0.2},      # the inside of an old tree, rubbed by hands
 	"velm": {"lib": "organic.mossball", "tile": 1.3, "macro_k": 0.6, "nscale": 0.8, "rough_mul": 1.0, "spec": 0.12}, "boul": {"lib": "rock.granite.tor", "tile": 2.2, "macro_k": 0.6, "nscale": 0.8, "spec": 0.25},
@@ -213,6 +222,7 @@ const CD := {
 	"wa.maze": {"cs": "cd_water", "lib": "patterns/xanadu/zellige-star", "bed_size": Vector2(0.8, 0.8), "bed_tint": Vector3(0.40, 1.15, 1.20), "body": Vector3(0.004, 0.17, 0.18), "see": 0.62, "flow": Vector2(0.0, 0.36), "rip": 0.022, "scale": 2.2, "cast": false, "gi": Color(0.02, 0.09, 0.09)},      # (the court's: over turquoise tile)
 	"wa.swirl": {"cs": "cd_water", "lib": "patterns/xanadu/zellige-star", "bed_size": Vector2(0.8, 0.8), "bed_tint": Vector3(0.40, 1.0, 1.05), "body": Vector3(0.01, 0.12, 0.13), "see": 0.55, "flow": Vector2(0.0, 2.4), "rip": 0.06, "scale": 1.6, "foam": 0.42, "cast": false, "gi": Color(0.05, 0.10, 0.10)},
 	"wa.rill": {"cs": "cd_water", "lib": "patterns/xanadu/haft-rangi", "bed_size": Vector2(1.0, 1.0), "bed_tint": Vector3(0.55, 1.05, 1.05), "body": Vector3(0.004, 0.090, 0.095), "see": 0.72, "flow": Vector2(0.0, 0.45), "rip": 0.035, "scale": 2.6, "cast": false, "gi": Color(0.02, 0.05, 0.05)},      # (cd_flow.ribbon: along its line)
+	"wa.tarn": {"cs": "cd_water", "lib": "ground.wadi.cobble", "bed_size": Vector2(2.4, 2.4), "bed_tint": Vector3(0.30, 0.46, 0.42), "body": Vector3(0.004, 0.034, 0.034), "see": 0.34, "rip": 0.085, "scale": 1.1, "foam": 0.10, "cast": false, "gi": Color(0.02, 0.05, 0.05)},      # (the pool under the fall: deep, never still)
 	"wa.brook": {"cs": "cd_water", "lib": "ground.wadi.cobble", "bed_size": Vector2(2.4, 2.4), "bed_tint": Vector3(0.8, 0.9, 0.85), "body": Vector3(0.006, 0.040, 0.038), "see": 0.65, "flow": Vector2(0.0, 1.3), "rip": 0.10, "scale": 1.7, "foam": 0.30, "cast": false, "gi": Color(0.05, 0.08, 0.08)},
 	"wa.chute": {"cs": "cd_water", "lib": "stone.marble.calacatta", "bed_size": Vector2(1.6, 1.6), "bed_tint": Vector3(0.42, 0.78, 0.80), "body": Vector3(0.02, 0.09, 0.10), "see": 0.80, "flow": Vector2(0.0, 1.6), "rip": 0.045, "scale": 1.5, "foam": 0.06, "scales": 1.0, "caustic": 0.2, "cast": false, "gi": Color(0.42, 0.47, 0.47)},      # (a chute carved in scales, that the water breaks on)
 	"wa.fall": {"cs": "cd_water", "lib": "stone.marble.calacatta", "bed_size": Vector2(1.6, 1.6), "bed_tint": Vector3(0.55, 0.62, 0.62), "body": Vector3(0.02, 0.05, 0.05), "see": 0.5, "flow": Vector2(0.0, 2.2), "rip": 0.12, "scale": 3.0, "foam": 0.55, "cast": false, "gi": Color(0.3, 0.33, 0.33)},
@@ -423,7 +433,7 @@ func mat(key: String) -> Material:
 			m.set_shader_parameter("alb", tex(lib, "albedo"))
 		"cd_opal":
 			m.set_shader_parameter("grain", tex("stone.alabaster", "albedo"))
-		"cd_ice", "cd_hoar":
+		"cd_ice", "cd_hoar", "cd_rock":
 			for n: String in s["libs"]:
 				var q := str(s["libs"][n]).split("/")
 				m.set_shader_parameter(n, tex(q[0], q[1]))
