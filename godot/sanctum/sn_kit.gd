@@ -1144,9 +1144,157 @@ static func _mesh(k: Self, mats: Object, keys: Array) -> ArrayMesh:
 	return am
 
 
-## the zone's meshes under `parent`, one a material (so each keeps its own shadow and GI ways), its parts, and its colliders on `body`
-func build(parent: Node3D, mats: Object, body: CollisionObject3D, layers := 1) -> Dictionary:
+# ------------------------------------------------------------------ before a lamp whose shadow is folded
+## An area lamp's shadow, and a round lamp's unless it is a cube, is kept in a round map: the engine folds the CORNERS of a triangle into it and leaves all
+## between them straight ("the fastest but least correct way", says its own shader). A ceiling of two triangles thirty metres long is not where it should be in
+## that map. The light of the Forum's window went through it, through the storeys over it and through the floor under it, and lay on 1,000 m2 of the well with
+## the shadows of other windows in it. So whatever stands before such a lamp is laid in pieces no longer than SHARE of their way from it: at 0.3 a piece is a
+## hundredth of that way out of its place. tools/folded.py finds what gets through
+const SHARE := 0.3
+
+
+## lamps: [where it stands, its reach, which way it looks (ZERO: all round)]. How many triangles it came to. A part that stands in more than a dozen
+## places is left as it was laid: cut for one lamp it is cut everywhere (one tile of the Throat's, there 240 times, made more triangles than all the rest)
+func fit(lamps: Array, mats: Object) -> int:
+	var more := 0
+	for key: String in bufs:
+		if mats.call("casts", key):
+			more += _fit(bufs[key], lamps)
+	for name: String in puts:
+		if part_calm.has(name) or (puts[name] as Array).size() > 12:
+			continue
+		var pk: Self = parts[name]
+		var keys := pk.bufs.keys().filter(func(q: String) -> bool: return bool(mats.call("casts", q)))
+		var size := Vector2.ZERO      # (its longest side, and how far it goes from its own origin)
+		for key: String in keys:
+			size = size.max(_size(pk.bufs[key]))
+		if size.x < 1.0:
+			continue
+		var own := {}      # (the lamps as they stand to it, wherever it stands)
+		for x: Transform3D in puts[name]:
+			for l: Array in lamps:
+				var way := (l[0] as Vector3).distance_to(x.origin) - size.y
+				if way < float(l[1]) and size.x > SHARE * way:
+					var inv := x.affine_inverse()
+					var c: Vector3 = inv * (l[0] as Vector3)
+					own[c.snappedf(1.0)] = [c, float(l[1]) * inv.basis.get_scale().x, (inv.basis * (l[2] as Vector3)).normalized()]
+		if not own.is_empty() and own.size() <= 48:
+			for key: String in keys:
+				more += _fit(pk.bufs[key], own.values())
+	return more
+
+
+static func _size(b: Buf) -> Vector2:
+	var long := 0.0
+	var far := 0.0
+	for p: Vector3 in b.v:
+		far = maxf(far, p.length_squared())
+	for j in range(0, b.i.size(), 3):
+		var p := b.v[b.i[j]]
+		var q := b.v[b.i[j + 1]]
+		var r := b.v[b.i[j + 2]]
+		long = maxf(long, maxf(p.distance_squared_to(q), maxf(q.distance_squared_to(r), r.distance_squared_to(p))))
+	return Vector2(sqrt(long), sqrt(far))
+
+
+## is this triangle, its longest side `long`, too long for one of them?
+static func _too_long(p: Vector3, q: Vector3, r: Vector3, long: float, lamps: Array) -> bool:
+	for l: Array in lamps:
+		var c: Vector3 = l[0]
+		var way := c.distance_to(p)
+		if way - long > float(l[1]) or long * (1.0 + SHARE) <= SHARE * way:
+			continue
+		if (r - p).cross(q - p).dot(c - p) <= 0.0:      # (its back is to the lamp: it throws no shadow)
+			continue
+		var d: Vector3 = l[2]
+		if d != Vector3.ZERO and maxf(d.dot(p - c), maxf(d.dot(q - c), d.dot(r - c))) < 0.01:
+			continue
+		way = minf(way, minf(c.distance_to(q), c.distance_to(r)))
+		var m := (p + q) * 0.5 if p.distance_squared_to(q) >= long * long * 0.999 else ((q + r) * 0.5 if q.distance_squared_to(r) >= long * long * 0.999 else (r + p) * 0.5)
+		if long > maxf(minf(way, c.distance_to(m)) * SHARE, 0.2):
+			return true
+	return false
+
+
+static func _fit(b: Buf, lamps: Array) -> int:
+	var v := b.v
+	var ix := b.i
+	var out := PackedInt32Array()
+	var cut := PackedInt32Array()      # (those to be halved: three corners each)
+	for j in range(0, ix.size(), 3):
+		var p := v[ix[j]]
+		var q := v[ix[j + 1]]
+		var r := v[ix[j + 2]]
+		var long := maxf(p.distance_squared_to(q), maxf(q.distance_squared_to(r), r.distance_squared_to(p)))
+		if long > 0.04 and _too_long(p, q, r, sqrt(long), lamps):
+			cut.append(ix[j])
+			cut.append(ix[j + 1])
+			cut.append(ix[j + 2])
+		else:
+			out.append(ix[j])
+			out.append(ix[j + 1])
+			out.append(ix[j + 2])
+	if cut.is_empty():
+		return 0
+	var n := b.n
+	var t := b.t
+	var u := b.u
+	var was := ix.size() / 3
+	while not cut.is_empty():
+		var top := cut.size()
+		var i2 := cut[top - 1]
+		var i1 := cut[top - 2]
+		var i0 := cut[top - 3]
+		cut.resize(top - 3)
+		var p := v[i0]
+		var q := v[i1]
+		var r := v[i2]
+		var a := p.distance_squared_to(q)
+		var c := q.distance_squared_to(r)
+		var d := r.distance_squared_to(p)
+		if not _too_long(p, q, r, sqrt(maxf(a, maxf(c, d))), lamps):
+			out.append(i0)
+			out.append(i1)
+			out.append(i2)
+			continue
+		if c > a and c >= d:      # (the longest side first, the corner across from it last)
+			var k0 := i0
+			i0 = i1
+			i1 = i2
+			i2 = k0
+		elif d > a:
+			var k0 := i2
+			i2 = i1
+			i1 = i0
+			i0 = k0
+		var m := v.size()
+		v.append((v[i0] + v[i1]) * 0.5)
+		n.append((n[i0] + n[i1]).normalized())
+		u.append((u[i0] + u[i1]) * 0.5)
+		var ta := (Vector3(t[i0 * 4], t[i0 * 4 + 1], t[i0 * 4 + 2]) + Vector3(t[i1 * 4], t[i1 * 4 + 1], t[i1 * 4 + 2])).normalized()
+		t.append(ta.x)
+		t.append(ta.y)
+		t.append(ta.z)
+		t.append(t[i0 * 4 + 3])
+		for w: int in [i0, m, i2, m, i1, i2]:
+			cut.append(w)
+	b.v = v
+	b.n = n
+	b.t = t
+	b.u = u
+	b.i = out
+	return out.size() / 3 - was
+
+
+## the zone's meshes under `parent`, one a material (so each keeps its own shadow and GI ways), its parts, and its colliders on `body`; `folded`: the
+## lamps `fit` asks for
+func build(parent: Node3D, mats: Object, body: CollisionObject3D, layers := 1, folded := []) -> Dictionary:
 	var st := {"tris": 0, "meshes": 0, "parts": 0, "cols": 0}
+	var laid := {}      # (how many corners each had as it was laid: the bounced light is kept under that, and does not change with the cutting)
+	for key: String in bufs:
+		laid[key] = (bufs[key] as Buf).v.size()
+	if not folded.is_empty():
+		st["fitted"] = fit(folded, mats)
 	for key: String in bufs:
 		var am := _mesh(self, mats, [key])
 		if am.get_surface_count() == 0:
@@ -1154,6 +1302,7 @@ func build(parent: Node3D, mats: Object, body: CollisionObject3D, layers := 1) -
 		var mi := MeshInstance3D.new()
 		mi.name = "M_" + key.replace(".", "_")
 		mi.mesh = am
+		mi.set_meta("laid", laid[key])
 		mi.layers = layers
 		_dress(mi, mats, key)
 		parent.add_child(mi)

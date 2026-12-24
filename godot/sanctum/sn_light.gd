@@ -16,7 +16,7 @@ static func key_of(z: Node3D, g: Dictionary, n: int) -> String:
 	for c: Node in z.get_children():
 		if c is MeshInstance3D and (c as MeshInstance3D).mesh is ArrayMesh:
 			var am: ArrayMesh = (c as MeshInstance3D).mesh
-			h = hash([h, str(c.get_meta("key", "")), am.get_aabb().size.snappedf(0.01), am.surface_get_array_len(0) if am.get_surface_count() > 0 else 0])
+			h = hash([h, str(c.get_meta("key", "")), am.get_aabb().size.snappedf(0.01), c.get_meta("laid", am.surface_get_array_len(0)) if am.get_surface_count() > 0 else 0])
 			h = hash([h, _face(z, str(c.get_meta("key", "")))])
 		elif c is MultiMeshInstance3D:
 			h = hash([h, (c as MultiMeshInstance3D).multimesh.instance_count, (c as MultiMeshInstance3D).get_aabb().size.snappedf(0.01)])

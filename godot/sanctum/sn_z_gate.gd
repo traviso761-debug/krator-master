@@ -420,8 +420,10 @@ static func _room(k: Kit, z: Node3D, coats: bool) -> void:
 		k.pop()
 	_sign(k, z, "sign." + id, ["shirt", "home"] if coats else ["water", "privy"])
 	var warm := Color(1.0, 0.79, 0.52)
+	var tin := Parts.tin(k, 0.62, 0.24)
+	k.shadeless(tin)      # (only one lamp of the two has a shadow: over that one the ceiling had a cold round hole, and over the other none)
 	for x: float in [-1.6, 1.6]:
-		k.put(Parts.tin(k, 0.62, 0.24), k.at(Vector3(x, H, -4.7)))
+		k.put(tin, k.at(Vector3(x, H, -4.7)))
 		z.call("omni", k.xf * Vector3(x, H - 0.86, -4.7), warm, 1.55, 6.4, {"att": 1.0, "fog": 0.5, "spec": 0.35, "shadow": x < 0.0, "cube": true, "size": 0.10, "far": 60.0, "nogi": true, "name": "Room" + id})
 	z.call("omni", k.xf * Vector3(0.0, 2.35, -1.3), warm, 0.55, 3.2, {"att": 1.0, "fog": 0.3, "spec": 0.0, "far": 60.0, "nogi": true, "name": "Way" + id})
 	if coats:

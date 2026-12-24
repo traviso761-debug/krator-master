@@ -57,6 +57,7 @@ What was seen, why, and what cured it. Most cost an hour the first time.
 | Watchers behind a window are floating ovals | only their faces are lit, and the wall behind them is dark wood: no wash shows on it | a pale wall behind them, then a faint wash on that |
 | A shadow thrown by a wide lamp has a saw's edge | a cone of 74 degrees each way lays its shadow map across 49 m at 7 m: 5 cm a texel | `shadow_blur` 1.3 to 2.6, or a narrow lamp for the shadow that matters and a wide one for the rest |
 | A straight door throws a shadow with a round edge | an omni's shadow is by default folded into two bowls, and between far-apart corners a straight line comes out bent | `SHADOW_CUBE` for any small lamp beside walls and doors (six faces, drawn once while nothing moves) |
+| A ceiling carries the shadows of window bars, and no lamp stands where they could come from; a floor under a floor is lit | an area lamp's shadow is folded in the same way, always: the light goes **through** any face that is long beside its distance from the lamp | lay what stands before such a lamp in pieces of 0.3 of their way from it: `sn_kit.gd` does it by itself (`fit`). `tools/folded.py` finds what gets through ("Ask from everywhere", below) |
 | Cloth that hangs along a lamp's rays is covered in contour lines | the shadow's depth steps, seen edge on | `shadow_bias` 0.06 and `shadow_normal_bias` 2.4 on that lamp |
 | The one tree that stands in the sun is white | leaf cards are painted bright (mean 0.27) and shine through on top of that; a leaf gives back about a seventh | tint the card until its linear mean is 0.10 to 0.15; then the light through it may be generous |
 | Eighteen metres of glowing stone do not light the room before them | a shader's glow is no light, and the bounce is coarse | an area light of the wall's own size, facing the room |
@@ -167,6 +168,15 @@ finds mean and how to mend them; the picture finders are for looking at one.
   such lamp, from every place one can stand in its reach, whether it can see what it lights: 38 of 610 lit a room they are not in, and hardly anything in their own
   view of it. Three cures: a shadow (a small omni with `"cube": true`: for a lamp near a wall that is thin); a shorter reach; or, for a lamp that stands for a whole lit floor or pool and so has no
   one place to throw a shadow from, `"stands": "<what>"`: the check names it and lets it be. **Then look at the room that has lost its light: it wants a lamp of its own, that one can see.**
+- **So does a lamp with a shadow, if its shadow is folded.** The engine keeps an area lamp's shadow (and a round lamp's, unless it is a cube) in a round map, bends the corners of every triangle into it and leaves all between
+  them straight: "the fastest but least correct way", says its own shader. The vault of the Forum's walk was two triangles 31 m long, 4.5 m over the lamp in the great window. The light went through it, through the storeys
+  above and through the floor, and lay on 1,000 m2 of the well; on the Balconies' ceiling it drew the bars of the Balconies' own windows, from behind. **All twelve area lamps of the building leaked, 6,100 m2 between them**,
+  and no test asked, since the test of lamps asks only those without a shadow. `tools/folded.py` draws each such map twice, as the engine does and as it is, and names what is lit through what, in seconds, without an
+  engine. The kit now cuts what stands before such a lamp (2 % more triangles; a part that stands in many places is left alone, or it is cut in all of them): 420 m2 are left, nearly all under the open sky, a hundred
+  metres from the lamp.
+- **Name the shapes before naming the culprit.** Those marks had been explained twice: as somebody's shadow, then as the net of light off the pool, cast at the wrong size. It was at the wrong size, and was mended, and the
+  picture did not change by a hair. What found the lamp was asking what the shapes WERE. Two rails and three bars with a stepped end are not a balustrade but a window: so the light stood behind that wall, and lower. Then
+  a line drawn from there to the ceiling said what it had to go through. And lay the picture after a cure over the one before it: a cure that changes nothing has cured something else.
 - **A camera in a solid sees floating slabs.** Before believing a picture that shows the impossible, ask what stands where the camera does
   (`sanctum/tools/near.py`, nearest face first).
 

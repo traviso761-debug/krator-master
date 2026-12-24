@@ -53,7 +53,14 @@ func finish(static_root: Node3D) -> void:
 	body.name = "Body_" + id
 	body.transform = transform
 	static_root.add_child(body)
-	stats = k.build(self, mats, body, layers())
+	var folded: Array = []      # (the lamps whose shadow the engine folds: what stands before one is laid in small pieces. sn_kit.gd, `fit`)
+	for l: Light3D in lamps:
+		if l.shadow_enabled and KFxSwitch.on("sn_folds"):
+			if l is AreaLight3D:
+				folded.append([l.position, (l as AreaLight3D).area_range, -l.basis.z])
+			elif l is OmniLight3D and (l as OmniLight3D).omni_shadow_mode == OmniLight3D.SHADOW_DUAL_PARABOLOID:
+				folded.append([l.position, (l as OmniLight3D).omni_range, Vector3.ZERO])
+	stats = k.build(self, mats, body, layers(), folded)
 	for c: Array in cast_only:
 		var mi := MeshInstance3D.new()
 		var bm := BoxMesh.new()

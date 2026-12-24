@@ -50,6 +50,7 @@ game's character pieces where `data/characters/pieces/` is installed, and plain 
 | `tools/audit_plan.py` | the plan's arithmetic |
 | `docs/`, `tools/dump_plan.gd`, `tools/draw_plan.py` | the drawings: the route and the levels, then a section over a plan for each zone (`PLAN.md` 5) |
 | `tools/dump_tris.gd`, `tools/coplanar.py` | finds faces that lie in one plane and would flicker (the skill's pitfalls.md says how to read it) |
+| `tools/folded.py` | what an area lamp lights through a wall or a ceiling, because the engine folds its shadow: from the same `dump_tris.gd` |
 | `shaders/sn_page.gdshader` | everything written: the book of those withdrawn, forms, answers, letters, desk papers (`page.*` in `sn_mats.gd`) |
 | `../krator/walk_audit.gd`, `../krator/look_audit.gd` | know nothing of the Sanctum: every place where one can stand; what one sees and walks into from there (backs of faces, holes, things that are drawn and hollow); which lamps without a shadow light a room they are not in |
 | `views.json`, `tools/views.py` | the standard set of 65 views, as batches for the scene's own camera |
