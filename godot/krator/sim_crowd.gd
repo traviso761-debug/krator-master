@@ -555,15 +555,18 @@ func step_crowd(dt: float, hour_24: float, clock_rate: float, cam_pos: Vector3) 
 		_step_palanquin_parties(step_dt, cam_pos)
 
 
-## Before a standing person's clip starts. A figure goes back to its last loop when a clip that plays once is over, and for someone
-## who has just walked up that is the walk, on the spot: here they go back to "idle". Returns the seconds until the clip is to
-## start again: an activity's (a bite, a sip) after a rest of 2 to 5 s, any other never (0)
+## Before a standing person's clip starts. A figure goes back to its last loop when a clip that plays once is over: for someone who
+## has just walked up that is the walk, on the spot, and after an activity it is that work. Here they go back to "idle", unless the
+## last loop was one of the crowd's own gestures. Returns the seconds until the clip is to start again: an activity's (a bite, a
+## sip) after a rest of 2 to 5 s, any other never (0)
 static func _stand_ready(e: Dictionary, fig: Variant, clip: String) -> float:
 	if not fig is KCharFigure:
 		return 0.0
 	var kfig := fig as KCharFigure
-	kfig.looping = "idle"
-	if String(e.get("activity", "")) == "" or not kfig.player.has_animation(clip):
+	var active: bool = String(e.get("activity", "")) != ""
+	if active or not ACT_POOLS.values().any(func(pool: Array) -> bool: return pool.has(kfig.looping)):
+		kfig.looping = "idle"
+	if not active or not kfig.player.has_animation(clip):
 		return 0.0
 	var anim := kfig.player.get_animation(clip)
 	return anim.length + 2.0 + 3.0 * fmod(float(e["seed"]) * 0.137, 1.0) if anim.loop_mode == Animation.LOOP_NONE else 0.0

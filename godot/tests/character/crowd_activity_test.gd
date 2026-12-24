@@ -249,6 +249,17 @@ func _figures() -> void:
 			var got: String = one.call("_pick_idle_clip", {"seed": s, "people": "nobody", "fig": fig, "lock_hold": true}, _at(act))
 			if not player.has_animation(got):
 				lacking[act] = got
+	# what follows a clip that plays once (after one step: the first is a jump in time, at which everyone picks a clip afresh)
+	var after := {}
+	one.call("step_crowd", 1.0 / 30.0, 12.0, 1.0, cam.global_position)
+	for last: String in ["ual_talk", "walk", "hammer_anvil"]:
+		fig.call("play", last)
+		(one.get("npcs")[0] as Dictionary).merge({"dwell": 99.0, "idle_clip": "nod", "playing_clip": last}, true)
+		for k in 30 * 8:
+			one.call("step_crowd", 1.0 / 30.0, 12.0, 1.0, cam.global_position)
+		after[last] = fig.get("_clip")
+	ok("after a nod: the gesture before it, as ever, but not the walk, nor work they have left",
+		after == {"ual_talk": "ual_talk", "walk": "idle", "hammer_anvil": "idle"}, str(after))
 	one.free()
 	for act: String in ["TEST_LOST_PROP", "TEST_EMPTY_HANDS", "TEST_LOST_CLIP"]:
 		A.erase(act)
