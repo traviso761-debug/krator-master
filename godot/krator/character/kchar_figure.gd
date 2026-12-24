@@ -1317,6 +1317,15 @@ var _face_off := {}                      # face point -> its offset in the head 
 var _saved: Array[Quaternion] = []
 var _hold2 := 1.0
 const GAP := 0.1
+const OVER := 0.25                      # seconds the left hand takes round the right one to its other side (_two_hands), and a fist to close or open (_grip)
+const LEAD_IN := 0.2                    # seconds the hold takes into lead_left's (_slide): over before the last steps of the clips' 0.25 s fade, its longest
+const LEAD_OUT := 0.5                   # and back out of it: within the fade the hand's way round came on top of the fade's own steps
+const TURN := GAP * PI / 2.0            # half that way round, a circle of GAP
+const BAND := 0.05                      # metres short of the left arm's reach at which the limit it sets on the hand's place begins to let go
+const SLIDE := 3.0                      # metres a second the left hand slides along the haft at most (a step of a fade moved it 16 cm; at 2 the forearms closed to 5 cm as Blunt swing began)
+var _two_way := NAN                     # where the left hand is on its way along the haft and round the right one (_two_hands); NAN: nothing to remember
+var _lead := 0.0                        # how far the hold is over into lead_left's (0..1)
+var _afresh := true                     # the next step takes its clip's hold at once (_slide): hold() or rest_pose() has just put it in place, or the step before had no grip
 const MOVE := 0.45
 const TWIST := 0.5                      # the share of the hand's twist about the forearm the forearm takes (_untwist)
 var _h_ax := Vector3.ZERO                # the left hand's axis (wrist to knuckles) in its grip frame (_two_hands)
@@ -1908,7 +1917,7 @@ func _after_clip(dt: float) -> void:
 	_body_fix()
 	_hold_seat()
 	_toes_flat()
-	_grip()
+	_grip(dt)
 	_blade_clear(dt)
 	_stock_arm(dt)
 	_on_ground()
@@ -2194,13 +2203,13 @@ func _on_ground() -> void:
 		_reach_arm(int(arm[0]), int(arm[1]), hand, at - qh * gt.origin, qh)
 
 
-var _curled := {}                       # side -> the curl _grip set last frame
+var _curled := {}                       # side -> { curl: the curl _grip lays on its fingers, w: how far (0..1), own: while on the way, finger bone -> [its own pose, the one set] }
 
 
-func _grip() -> void:
+func _grip(dt: float) -> void:
 	if not skel.has("hands"):
 		return
-	_slide()
+	_slide(dt)
 	var J: Array = skel["joints"]
 	for side in _hands():
 		if side.length() > 1 and _holders.has(side):
@@ -2215,23 +2224,35 @@ func _grip() -> void:
 			var style: String = props.get(id, {}).get("grip", "fist") if id != null and held[side] != null else "fist"
 			if style != "flat":                 # flat: an open hand under a bowl, the clip's own fingers
 				curl = h["curls"].get(style, h["curls"]["fist"]) if h.has("curls") else h["curl"]
-		if curl == null:
-			# the fingers a curl set last frame go back to rest: a clip without finger tracks (Meshy's) does not
-			# write them, so they stayed a fist after a strike (the page starts every bone from the clip each frame).
-			# Those the clip has moved since are its own: put to rest, the hands of a punch with fingers of its own (UAL's)
-			# opened flat for one frame as it ended
-			if _curled.has(side):
-				for c in _curled[side]:
-					var fi: int = int(c[0])
-					var rest_q := KChar._q(J[fi]["r"])
-					if skeleton.get_bone_pose_rotation(fi).is_equal_approx(rest_q * Quaternion(c[1], c[2], c[3], c[4])):
-						skeleton.set_bone_pose_rotation(fi, rest_q)
-				_curled.erase(side)
+		var was: Dictionary = _curled.get(side, {})
+		if curl == null and was.is_empty():
 			continue
-		_curled[side] = curl
+		# closed and opened over OVER seconds (in one step the fingertips went 7 to 9 cm); at once with a thing put in the
+		# hand or taken from it (hold)
+		var to := 0.0 if curl == null else 1.0
+		var w := to if dt < 0.0 else move_toward(float(was.get("w", 0.0)), to, dt / OVER)
+		if curl == null:
+			curl = was["curl"]
+		var own: Dictionary = was.get("own", {})
 		for c in curl:
 			var i: int = int(c[0])
-			skeleton.set_bone_pose_rotation(i, KChar._q(J[i]["r"]) * Quaternion(c[1], c[2], c[3], c[4]))
+			var rest_q := KChar._q(J[i]["r"])
+			var q := rest_q * Quaternion(c[1], c[2], c[3], c[4])
+			if w < 1.0:
+				# what the curl lies over: the clip's own pose where the clip has written the finger since the step before,
+				# else what lay under it then, or rest. A clip without finger tracks (Meshy's) does not write them, so they
+				# stayed a fist after a strike (the page starts every bone from the clip each frame); and all of them put
+				# to rest, the hands of a punch with fingers of its own (UAL's) opened flat for one frame as it ended
+				var now := skeleton.get_bone_pose_rotation(i)
+				var had: Array = own.get(i, [rest_q, q])
+				var under: Quaternion = had[0] if now.is_equal_approx(had[1]) else now
+				q = under.slerp(q, w)
+				own[i] = [under, q]
+			skeleton.set_bone_pose_rotation(i, q)
+		if w <= 0.0:
+			_curled.erase(side)
+		else:
+			_curled[side] = {"curl": curl, "w": w, "own": own if w < 1.0 else {}}
 
 
 # a bone's pose in the skeleton's space, from the local poses (Skeleton3D's global cache refreshes on its own time)
@@ -2295,17 +2316,21 @@ func _turn(b: int, q: Quaternion) -> void:
 # twin of twoHands in 50-figure.js: the left hand onto the right's prop at the point of its support segment nearest
 # where the clip has it (within the arm's reach, a hand's width from the right hand), its handle axis along the
 # segment, fingers away from the shoulder; the right arm brings the prop in when the left cannot reach; a clip that
-# keeps the hands too far apart eases the arms back to its own pose
+# keeps the hands too far apart eases the arms back to its own pose.
+# The page's hand takes its place on the haft afresh each frame. This one keeps to the side of the right hand it was on,
+# and goes to the other over OVER seconds, off the haft and round the right hand (dt < 0: at once, nothing remembered)
 func _two_hands(dt: float) -> void:
 	var sp := _support()
 	if sp.is_empty():
 		_hold2 = 1.0
 		jaw_need = 0.0
+		_two_way = NAN
 		return
 	# a clip with two_when holds with both hands only in those spans (eased over 0.25 s): Pistol quick draw
 	var info := _clip_info()
 	var w2 := _span_weight(info["two_when"], 0.25, player.current_animation_position, player.current_animation_length) if info.has("two_when") else 1.0
 	if w2 <= 0.0:
+		_two_way = NAN
 		return
 	var h: Dictionary = skel["hands"]["L"]
 	var arm: Array = h["arm"]
@@ -2320,9 +2345,6 @@ func _two_hands(dt: float) -> void:
 	var R := _gp(int(skel["hands"]["R"]["bone"])) * _grip_t("R")
 	var A := R * Vector3(sp[0], sp[1], sp[2])
 	var B := R * Vector3(sp[3], sp[4], sp[5])
-	if _lead_left():
-		A = R * -Vector3(sp[0], sp[1], sp[2])
-		B = A
 	var O := R.origin
 	var gl := _grip_t("L")
 	var M := _gp(hand) * gl
@@ -2332,22 +2354,47 @@ func _two_hands(dt: float) -> void:
 	var far := l1 + l2 + 0.05
 	var Y := B - A
 	var L := Y.length()
-	var t := 0.0
+	var P := A
+	var out := 0.0                       # how far out from the haft the hand is, on its way round the right one
 	if L < 1e-4:
+		# one point to hold at: below the right hand, and as far above it in a clip with lead_left (_lead)
 		Y = R.basis.y.normalized()
+		P = O + (A - O) * cos(PI * _lead)
+		out = A.distance_to(O) * sin(PI * _lead)
+		_two_way = NAN
 	else:
 		Y /= L
-		t = clampf((M.origin - A).dot(Y), 0.0, L)
+		var o := (O - A).dot(Y)
+		var t := clampf((M.origin - A).dot(Y), 0.0, L)
 		var ts := (S - A).dot(Y)
 		var off := ((S - A) - Y * ts).length()
 		if off < far:
 			var hw := sqrt(far * far - off * off)
-			t = clampf(t, ts - hw, ts + hw)
-		var o := (O - A).dot(Y)
-		if absf(t - o) < GAP:
-			t = o + GAP if (o + GAP <= L if t >= o else o - GAP < 0.0) else o - GAP
-		t = clampf(t, 0.0, L)
-	var P := A + Y * t
+			# (the page lets go of this limit in the step the whole haft comes out of reach: 14 to 17 cm along a mace's in the idle)
+			t = lerpf(clampf(clampf(t, ts - hw, ts + hw), 0.0, L), t, smoothstep(far - BAND, far, off))
+		# the side of the right hand it was on, until the clip has it GAP past on the other; and never a side with less
+		# than GAP of haft (to a millimetre: a mace's butt is just GAP from the hand, and a rounding error chose for it)
+		var kept := dt >= 0.0 and not is_nan(_two_way)
+		var side := 1.0 if (_two_way if kept else t - o) >= 0.0 else -1.0
+		if (t - o) * side < 1e-3 - GAP:
+			side = -side
+		var room := o if side < 0.0 else L - o
+		if room < GAP - 1e-3 and room < L - room:
+			side = -side
+		# its way there: along the haft from GAP outward, and between the two sides round the right hand on a circle of GAP
+		var goal := side * (maxf((t - o) * side, GAP) - GAP + TURN)
+		if kept:
+			_two_way = move_toward(_two_way, goal, dt * (SLIDE if absf(_two_way) > TURN + 1e-3 else 2.0 * TURN / OVER))
+		else:
+			_two_way = goal
+		var along := signf(_two_way) * (absf(_two_way) - TURN + GAP)
+		if absf(_two_way) < TURN:
+			along = GAP * sin(_two_way / GAP)
+			out = GAP * cos(_two_way / GAP)
+		P = A + Y * clampf(o + along, 0.0, L)
+	if out > 0.0:
+		# round the side the right palm faces, where the left arm comes from: round the hand's back the forearms met
+		P += (R.basis.x - Y * R.basis.x.dot(Y)).normalized() * out
 	# the left grip frame is the right's mirrored (its +Y the little finger's side): Y runs back toward the butt, so
 	# the left hand's index side faces the head as the right's does. Taken from the clip's left hand it came out either
 	# way by body and by the clip before (the hand upside down round the haft)
@@ -2540,21 +2587,25 @@ func _clip_info() -> Dictionary:
 
 
 # twin of leadLeft and slide in 50-figure.js: a clip with lead_left takes a prop with a one-point support the other
-# way round (the prop slides half the support's offset up through the right hand; the left hand holds above it)
+# way round (the prop slides half the support's offset up through the right hand; the left hand holds above it). It goes
+# over into that hold in LEAD_IN seconds and back out of it in LEAD_OUT (the page's in one step), the left hand round the right one
 func _lead_left() -> bool:
 	var sp := _support()
 	return sp.size() == 6 and bool(_clip_info().get("lead_left", false)) and sp[0] == sp[3] and sp[1] == sp[4] and sp[2] == sp[5]
 
 
-func _slide() -> void:
+func _slide(dt: float) -> void:
+	var to := 1.0 if _lead_left() else 0.0
+	_lead = to if dt < 0.0 or _afresh else move_toward(_lead, to, dt / (LEAD_IN if to > 0.0 else LEAD_OUT))
+	_afresh = dt < 0.0
 	if not _holders.has("R") or _holders["R"].get_child_count() == 0:
 		return
 	var m := _holders["R"].get_child(0) as Node3D
 	if m == null:
 		return
-	if _lead_left():
-		var sp := _support()
-		m.position = Vector3(sp[0], sp[1], sp[2]) * -0.5
+	var sp := _support()
+	if _lead > 0.0 and sp.size() == 6:
+		m.position = Vector3(sp[0], sp[1], sp[2]) * -0.5 * _lead
 	else:
 		m.position = Vector3.ZERO
 
@@ -7961,6 +8012,8 @@ func step_crowd_lod(dt: float, near_ik: bool = true) -> void:
 		_capes_sway(dt)
 	else:
 		_capes_off()
+		_two_way = NAN                       # (no grip in this step: the next one with a grip begins afresh)
+		_afresh = true
 	_skirts_off()
 	if _clip == "":
 		return
@@ -7975,7 +8028,7 @@ func step_crowd_lod(dt: float, near_ik: bool = true) -> void:
 	skeleton.set_bone_pose_position(_hips, _hips_clip() + morph["d"][_hips])
 	_at_end = not player.is_playing() and (ran or _at_end)
 	if near_ik:                          # (in the step a clip ends too: the hands left an axe by half a metre for it)
-		_grip()
+		_grip(dt)
 		if held["R"] != null or held["L"] != null:
 			_two_hands(dt)
 			_to_face()

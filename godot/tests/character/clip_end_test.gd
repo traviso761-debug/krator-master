@@ -90,7 +90,7 @@ func _bare(body: String) -> void:
 			fade = maxf(fade, was.distance_to(_head(fig)[0]))
 		ok("%s: %s: the head goes no further into that step or out of it than in a step of the fade" % [body, clip],
 			not r.is_empty() and r["step"] <= fade, "%.0f mm, in the fade %.0f" % [INF if r.is_empty() else r["step"] * 1000.0, fade * 1000.0])
-	# (a fist opens in one step where the next clip has none: that is the grip's way. It may not open for that step only)
+	# (where the next clip has none a fist goes on to open in the steps after: the grip's way. It may not open for that step only)
 	var flash := [0.0, ""]
 	var fists := once.filter(func(n: String) -> bool: return fig.clip_data.get(n, {}).has("fist"))
 	for clip: String in fists:
@@ -118,7 +118,7 @@ func _bare(body: String) -> void:
 				what = "%s, %s" % [clip, JOINTS[r["at"]]]
 		ok("%s: nor do hands on an axe, %s" % [body, "stepped in full" if full else "in the crowd's light step"], good, "at most %.0f mm more (%s)" % [most * 1000.0, what])
 	# a two-handed parry has the left hand lead on a sword's hilt, the idle has it the other way round, and the parry has its
-	# way to its last pose. (They change over in the step after, at once, as when it starts: that is the hold's way)
+	# way to its last pose. (They change over in the half second after it: the hold's way, hands_steady_test.gd)
 	fig.hold({"R": "sword", "both": true})
 	for full: bool in [true, false]:
 		var r := _through(fig, "parry_2h", full, _joints)
