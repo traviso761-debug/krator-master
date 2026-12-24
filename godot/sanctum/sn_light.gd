@@ -190,6 +190,10 @@ static func _box(z: Node3D, g: Dictionary, n: int, force: bool) -> String:
 		var mats: Object = z.get("mats")
 		var was := z.visible
 		z.visible = true
+		var out: Array = g.get("without", [])
+		for c: Node in z.get_children():
+			if c is MeshInstance3D and out.has(str(c.get_meta("key", ""))):
+				(c as MeshInstance3D).gi_mode = GeometryInstance3D.GI_MODE_DISABLED      # (it gives none; it still gets its own)
 		for c: Node in z.get_children():
 			if c is MeshInstance3D and c.has_meta("key") and (c as MeshInstance3D).gi_mode == GeometryInstance3D.GI_MODE_STATIC:
 				(c as MeshInstance3D).material_override = mats.call("gi", str(c.get_meta("key")))

@@ -53,7 +53,7 @@ game's character pieces where `data/characters/pieces/` is installed, and plain 
 | `tools/folded.py` | what an area lamp lights through a wall or a ceiling, because the engine folds its shadow: from the same `dump_tris.gd` |
 | `shaders/sn_page.gdshader` | everything written: the book of those withdrawn, forms, answers, letters, desk papers (`page.*` in `sn_mats.gd`) |
 | `../krator/walk_audit.gd`, `../krator/look_audit.gd` | know nothing of the Sanctum: every place where one can stand; what one sees and walks into from there (backs of faces, holes, things that are drawn and hollow); which lamps without a shadow light a room they are not in |
-| `views.json`, `tools/views.py` | the standard set of 65 views, as batches for the scene's own camera |
+| `views.json`, `tools/views.py` | the standard set of 66 views, as batches for the scene's own camera |
 | `tools/near.py` | what stands at a place: every drawn face within reach of a point, nearest first |
 | `tools/flood_map.gd` | one place drawn by its floor, a letter a cell, and what is in the way there |
 | `tools/find_holes.gd`, `tools/holes.py` | looks round from the middle of every room (with `--corners` from its corners; and from the places a zone names in its `look` meta) for places one sees out of the building through; with `--backs`, for faces one sees from behind (same file); `--rooms=<start of a name>` asks only those |
@@ -65,11 +65,12 @@ game's character pieces where `data/characters/pieces/` is installed, and plain 
 | `tools/beside.py` | the approved picture beside the new one; or all pairs, the most changed first: after the last change, before saying "done" |
 | `tools/red.py` | the law that nothing is red, measured on pictures: the share of red in each, and where |
 | `tools/culprit.gd` | stripes or a stain that no geometry explains: switches off effects and lamps one at a time and measures the mark, in a view or in a drawing (`cut`) |
+| `tools/moods.gd` | one room in several lights from several places in one load, small and quick: any lamp's strength or colour by name, the bounced light, the eye. To choose a light by looking |
 | `tools/shadow_cost.gd` | what a view asks for: draw calls for the picture and for the shadows, then every lamp that is drawn anew in every frame and what moves in its reach (`NOTES.md` 2) |
 | `tools/settle.gd` | goes from view to view and prints how a patch of the picture settles, frame by frame: reflections, bounce, fog |
 | `tools/key_clash.gd` | names of materials that two zones give to two stuffs (the last one loaded wins); the walk test's `--part=names` has it, and also finds what a zone draws with and only another gives |
 | `tools/see_part.gd` | one thing out of the kit on a turntable, with one lamp and nothing round it: half a minute where its zone takes three |
-| `tools/frame_time.gd` | what each of the 65 views costs a real graphics card, in milliseconds, as a table. **Not run yet: there was no card** |
+| `tools/frame_time.gd` | what each of the 66 views costs a real graphics card, in milliseconds, as a table. **Not run yet: there was no card** |
 | `tools/grade_preview.py` | tries the colour table on pictures already taken |
 | `tools/zone_template.gd` | a room to start from |
 
@@ -99,7 +100,8 @@ python3 godot/sanctum/tools/audit_plan.py
 Each look that costs something can be left out: `--fx-off=<name>[,<name>]`. `sn_calm` the glitter's damping, `sn_depth32` the lamps' 32 bits of
 shadow depth, `sn_soft` 24 samples in a soft shadow, `sn_full` reflections and bounced light at the screen's full size, `sn_sorted` the choice of lamps
 that bounce, `sn_own` the visitor's shadow, `sn_round` the statues' rounding, `sn_grade` the colour table, `sn_airs` a room's own air, `sn_grille` the
-openwork rails, `sn_shafts` the light one sees in the air (a window's sun, the column down the well, the beam behind the lit screen), `sn_atlas` shadow maps given out by size in 256 MB in place of 64, `sn_sunbias` the shadow allowance that no longer grows with a lamp's distance, `sn_sunedge` the edge of a window's sun as wide as the real one's, `sn_sound` the sound.
+openwork rails, `sn_shafts` the light one sees in the air (a window's sun, the column down the well, the beam behind the lit screen), `sn_atlas` shadow maps given out by size in 256 MB in place of 64, `sn_sunbias` the shadow allowance that no longer grows with a lamp's distance, `sn_sunedge` the edge of a window's sun as wide as the real one's,
+`sn_folds` what stands before an area lamp laid in pieces, so that its light does not go through it, `sn_noon` the Forum's dim storeys behind the noon light, `sn_sound` the sound.
 
 A picture batch (`--shot-batch=<file>.json`) takes a list of `{zone, eye, at, fov, out}` in world metres. A line may also `use` prompts, `run` for some
 seconds, stage a state (`do`: `ring`, `wheel`, `show`, `tally`, `push`; `boat` with the metres it has gone, `bird` with the seconds since it was let go), wait `until` somebody comes by, say where the visitor stands whose shadow falls (`me`) or how strong the bounced light is

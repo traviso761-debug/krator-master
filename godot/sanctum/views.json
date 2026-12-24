@@ -24,6 +24,7 @@
  {"name": "22b_throat_the_visor", "build": "undercroft,register,throat", "zone": "throat", "eye": [-2.4, 62.12, -17.15], "at": [-7.54, 62.6, -14.93], "fov": 74},
  {"name": "23_roll_from_the_lift", "build": "well,roll,refuge,house,roof,shell", "zone": "roll", "eye": [12.6, 136.65, -21.824], "at": [28.0, 138.4, -48.498], "fov": 74},
  {"name": "24_roll_at_the_names", "build": "well,roll,refuge,house,roof,shell", "zone": "roll", "eye": [22.859, 136.62, -35.993], "at": [22.603, 137.6, -48.15], "fov": 66},
+ {"name": "24b_well_coming_in", "build": "well,roll,refuge,house,roof,shell", "zone": "well", "eye": [43.25, 136.62, -74.911], "at": [60, 142.5, -103.923], "fov": 76},
  {"name": "25_well_the_forum", "build": "well,roll,refuge,house,roof,shell", "zone": "well", "eye": [75.6, 136.62, -95.0], "at": [52, 146, -112], "fov": 78},
  {"name": "26_well_forum_people", "build": "well,roll,refuge,house,roof,shell", "zone": "well", "eye": [69.523, 136.62, -83.437], "at": [74.884, 136.5, -93.343], "fov": 50},
  {"name": "27_well_forum_arcade", "build": "well,roll,refuge,house,roof,shell", "zone": "well", "eye": [29.802, 136.62, -114.418], "at": [31.302, 136.5, -97.917], "fov": 58},

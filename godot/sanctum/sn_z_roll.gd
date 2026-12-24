@@ -155,6 +155,6 @@ static func _light(z: Node3D, bay: float) -> void:
 	z.call("omni", Vector3(0, 6.5, 1.2), Color(0.82, 0.95, 1.0), 1.0, 9.0, {"att": 1.0, "fog": 0.4, "spec": 0.10})
 	# the Forum's day, down the hall
 	z.call("area", Vector3(0, 4.4, L + 0.3), Vector3(0, -0.10, 1), 7.4, 8.0, Color(0.92, 0.98, 1.0), 1.1, 44.0, {"shadow": true, "fog": 1.3, "spec": 0.0, "name": "ForumDay"})
-	z.call("bounce", Vector3(0, 5.1, L * 0.5 + 1.0), Vector3(13.5, 11.5, absf(L) + 6.0), {"interior": true, "energy": 1.1, "prop": 0.5})
+	z.call("bounce", Vector3(0, 5.1, L * 0.5 + 1.0), Vector3(13.5, 11.5, absf(L) + 6.0), {"interior": true, "energy": 1.1, "prop": 0.5, "without": ["brass"]})      # (the brass is the two handrails)
 	z.call("probe", Vector3(0, 5.0, L * 0.5 + 1.5), Vector3(12.2, 10.6, absf(L) + 3.0), {"off": Vector3(0, -3.2, 14.0)})
 	z.call("dust", Vector3(0, 4.0, L + 12.0), Vector3(9, 8, 22), 260, Color(0.95, 0.98, 1.0), 0.016)

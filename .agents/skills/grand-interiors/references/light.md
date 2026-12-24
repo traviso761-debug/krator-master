@@ -160,7 +160,11 @@ A well 210 m deep and 50 m wide sees the noon sun for some minutes a year. The S
 - **The column of it in the air** (`z.fall`, `sn_fall.gdshader`): a cone from 14 m wide at the top to 5.6 at the floor, `k` 0.015, worked out along the line of sight, so that it has
   an edge at two hundred metres where the fog has cells metres wide.
 - **Five patches that have gone astray**, each from one leaf that hangs askew, lying among the tables with a thin leaning column of its own (`"xf"`). They do more than the great one: people sit in them.
-- What the lit floor throws back, as one weak lamp without shine 7 m over it.
+- **It is a contrast, so make the room darker and not the shaft thicker.** For two rounds the Forum's column was a haze. Three times its density made milk of it; a sharper edge changed nothing. What did it: the storeys
+  behind it lit a tenth as strongly (the hoops give off 2.0 at the crown and 0.2 low down, as daylight dies in a well), and the sky shut out of the bounced light (pitfalls.md, "A white square at the foot of a deep well").
+  The beams were there at once; they had been there all along. **Before adding a light, look for the one that drowns it**, and look at the room once with every fill lamp off (`tools/moods.gd`: any lamp's strength or colour by name, several moods from several places in one load).
+- What the lit floor throws back, as one lamp without shine 7 m over it, cool white (0.97, 0.985, 1.0) and **strong** (4.0, reach 32): the square is lit from its own sunlit stone, marble reads as marble, and none of it reaches
+  the storeys the beams stand before.
 - **The net of light that a pool lays on the ceilings round it**: a spot out of the pool with a picture in it (`light_projector`), swaying a hand's breadth a second. Make the picture as light does: rays bent by a
   dozen small waves and counted where they land (`sn_z_well.gd`, `caustic`: 256 px, no seam, 0.15 s). Then **reckon its size where it lands**: a lamp of 74 degrees spreads its picture over 2 x tan 74 = 7
   times the distance, so 256 px across a ceiling 18 m up were two to the metre and the meshes 11 m wide.

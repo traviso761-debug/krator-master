@@ -280,6 +280,10 @@ func bounce(c: Vector3, s: Vector3, o := {}) -> void:
 		"prop": o.get("prop", 0.7), "bias": o.get("bias", 1.5), "nbias": o.get("nbias", 1.0), "range": o.get("range", 2.0)}
 	if o.has("yaw"):
 		g["yaw"] = o["yaw"]
+	# "without": the stuffs its bake leaves out, for what is thinner than the grid. A cell is the box's longest side over 128 and always solid: a
+	# handrail of brass was a wall of it half a metre thick, and lay in the polished floor beside it as a yellow puddle
+	if o.has("without"):
+		g["without"] = o["without"]
 	if o.get("more", false):
 		gi_more.append(g)
 	else:

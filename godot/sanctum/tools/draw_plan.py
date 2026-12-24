@@ -20,7 +20,8 @@ import sys
 # brighter than one sees it (plan, section), how deep the plan looks; "x": the section beside the axis, where what stands on it is to be
 # seen and not cut open; "to": how much of the plan is shown on the right hand of the way, if less than "w"; "back": how far behind the cut
 # a section looks; "then": from this z on the drawing is made again, exposed for darker rooms (plan, section); "marks": where a room's number
-# goes when its middle is taken
+# goes when its middle is taken; "show": the heights the sheet shows, if fewer than were drawn; "hide": (z, z, y, y), a corner of the section
+# left black (the neighbour's stand-in walls under the roof)
 CUTS = {
     "gate": {"z": (124, -36), "y": (-4, 64), "w": 64, "cut": 2.4, "k": (1.0, 1.0), "deep": 6, "x": 7.0},
     "petitions": {"z": (4, -70), "y": (-2, 28), "w": 25, "cut": 3.8, "k": (2.6, 1.4), "deep": 8, "x": 2.4},
@@ -35,7 +36,7 @@ CUTS = {
     "quiet": {"z": (20, -30), "y": (-1.5, 8), "w": 40, "cut": 2.2, "k": (2.6, 2.8), "deep": 6},
     "well": {"z": (43, -43), "y": (130, 178), "w": 43, "cut": 137.4, "k": (1.0, 1.0), "deep": 8,
              "marks": {"well.forum": (0, -19), "well.arcade": (0, -30.4), "well.works": (-8.5, 0)}},
-    "roof": {"z": (70, -56), "y": (-6, 64), "w": 80, "cut": 3.2, "k": (0.8, 1.4), "deep": 12},
+    "roof": {"z": (70, -56), "y": (-6, 64), "w": 80, "cut": 3.2, "k": (0.8, 1.4), "deep": 12, "show": (-6, 48), "hide": (90, 33, -40, -1)},
 }
 TALL = {"well": {"y": (70, 352), "w": 42, "k": 1.2}, "throat": {"y": (-2, 92), "w": 21, "k": 2.4}}
 PLANS = {"throat": {"z": (21, -21), "w": 21, "cut": 31.0, "k": 2.8, "deep": 14}}
@@ -46,6 +47,7 @@ ROUTE = ["gate.fore", "gate.passage", "gate.atrium", "pet.portal", "pet.hall", "
 NUM = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV", "XV"]
 ORDER = ["gate", "petitions", "register", "undercroft", "throat", "roll", "well", "refuge", "house", "suite_kept", "gallery", "lastlight", "quiet", "roof"]
 CREAM, GOLD, DIM = (232, 222, 200), (212, 170, 96), (150, 142, 126)
+BLACK = (3, 4, 5)      # (what a cut leaves black comes out of the renderer as this: a page of pure black shows a rectangle round every drawing)
 
 
 def cuts(plan, out):
@@ -161,7 +163,7 @@ def zone_sheet(plan, shots, out, zone):
     if zone == "throat":
         t, p = TALL[zone], PLANS[zone]
         H = 1240
-        im = Image.new("RGB", (W, H), (0, 0, 0))
+        im = Image.new("RGB", (W, H), BLACK)
         d = ImageDraw.Draw(im)
         s = 1000 / (t["y"][1] - t["y"][0])
         k = long_.height / (t["y"][1] - t["y"][0])
@@ -194,11 +196,17 @@ def zone_sheet(plan, shots, out, zone):
             if os.path.exists(f"{shots}/{zone}_{kind}2.png"):
                 x = int(im_.width / 2 + (mid - c["then"][0]) * k)
                 im_.paste(Image.open(f"{shots}/{zone}_{kind}2.png").convert("RGB").crop((x, 0, im_.width, im_.height)), (x, 0))
+    ym = (c["y"][0] + c["y"][1]) / 2
+    if "hide" in c:
+        h = c["hide"]
+        ImageDraw.Draw(long_).rectangle([long_.width / 2 + (mid - h[0]) * k, long_.height / 2 + (ym - h[3]) * k, long_.width / 2 + (mid - h[1]) * k, long_.height / 2 + (ym - h[2]) * k], fill=BLACK)
+    ya, yb = c.get("show", c["y"])
+    hs = yb - ya
     cx = -17 if zone == "quiet" else 0
     top, foot = (c["w"], c.get("to", c["w"])) if zone != "quiet" else (21, 23.8)      # (how much of the plan is shown to the left of the way, and to its right)
     outlines(plan, plan_, zone, rooms, mid, cx, k)
     cw = min(L * k, long_.width)
-    sec = long_.crop((int(long_.width / 2 - cw / 2), int(long_.height / 2 - hs / 2 * k), int(long_.width / 2 + cw / 2), int(long_.height / 2 + hs / 2 * k)))
+    sec = long_.crop((int(long_.width / 2 - cw / 2), int(long_.height / 2 + (ym - yb) * k), int(long_.width / 2 + cw / 2), int(long_.height / 2 + (ym - ya) * k)))
     hp = top + foot
     pln = plan_.crop((int(plan_.width / 2 - cw / 2), int(plan_.height / 2 - top * k), int(plan_.width / 2 + cw / 2), int(plan_.height / 2 + foot * k)))
     s = min(s, 1500 / (hs + hp))
@@ -210,7 +218,7 @@ def zone_sheet(plan, shots, out, zone):
     y1 = y0 + sec.height + 46
     key_h = 34 + 26 * math.ceil(len(rooms) / 3)
     H = y1 + pln.height + key_h + 70
-    im = Image.new("RGB", (W, H), (0, 0, 0))
+    im = Image.new("RGB", (W, H), BLACK)
     im.paste(sec, (x0, y0))
     im.paste(pln, (x0, y1))
     d = ImageDraw.Draw(im)
@@ -270,7 +278,7 @@ def route(plan, out):
                 aside.append((rooms[q], u, max(p[1] for p in P) - min(p[1] for p in P)))
                 u += aside[-1][2]
     W, H = int((x + 40) * ppm + 60 * S), int(430 * ppm / 1.0 + 170 * S)
-    im = Image.new("RGB", (W, H), (0, 0, 0))
+    im = Image.new("RGB", (W, H), BLACK)
     d = ImageDraw.Draw(im)
     X = lambda v: 44 * S + v * ppm
     Y = lambda v: H - 74 * S - v * ppm
@@ -319,7 +327,7 @@ def levels(plan, out):
     from PIL import Image, ImageDraw
     S = 3
     side = 760
-    im = Image.new("RGB", (2 * side * S, (2 * side + 90) * S), (0, 0, 0))
+    im = Image.new("RGB", (2 * side * S, (2 * side + 90) * S), BLACK)
     d = ImageDraw.Draw(im)
     PAN = [("0 m: the podium, and the way in", -5, 60, None), ("75 to 135 m: the Throat's head, the Roll, the Forum, the Refuge", 74, 170, 0), ("255 and 285 m: a gold house, the galleries of the dead", 250, 300, 1), ("315 and 345 m: the Quiet, the roof", 310, 400, 2)]
     pal = {}
@@ -359,7 +367,7 @@ def well_tall(plan, shots, out):
     H = 1500
     s = H / (t["y"][1] - t["y"][0])
     im0 = im0.crop(((im0.width - cw) // 2, 0, (im0.width + cw) // 2, im0.height)).resize((int(cw / k * s), H), Image.LANCZOS)
-    im = Image.new("RGB", (1000, H + 170), (0, 0, 0))
+    im = Image.new("RGB", (1000, H + 170), BLACK)
     im.paste(im0, (90, 130))
     d = ImageDraw.Draw(im)
     for y, n in ((345, "the Lantern"), (315, "the Long Quiet"), (285, "the Ancestors' Gallery"), (255, "the Gold Houses"), (150, "the Balconies"), (135, "the Forum"), (105, "the Refuge"), (75, "the Hanging Farms")):

@@ -163,6 +163,9 @@ One round of cures was made of it, and no third critic was asked: what is open n
   stood. The plan had it, the residents used it, both critics judged the view. Every standard view is asked now whether one can stand in it; one that is to float would have to say why (`free` in `views.json`), and none does.
 - **The room that got the most furniture lost a mark.** The Forum had been given a clock, a lantern and six shops, and fell from 6.5 to 5.5: it had been given no sun. A column of noon, sent down the
   shaft from hoop to hoop of mirror leaves, did more for it than all of them. **Before furnishing a room again, ask what its one light is.**
+- **A shaft of light is a contrast.** For two rounds after that the column was still a haze. More dust in it made milk; a sharper edge did nothing. It was drowned by a light nobody had put there: the volume that keeps the square's
+  bounced light ends 170 m below the top of the well and was not marked as an interior, so every ray that left it came back with the sky, and the white floor was lit bluer than the bluest lamp in the place. With that shut out and the
+  fill lamps down to a tenth where the beams stand, they were there at once, the leaning ones too. They had been all along (`--fx-off=sn_noon` for the old state). **Before adding a light, look for the one that drowns it.**
 - **A complaint about a thing may be a complaint about the way to it.** "From the water the fallen head is a pile of steps." The model was cut again, with ears, and it did not help: the boat only ever
   came at it from behind. The boat goes round by the face now, and it is the best picture of that hall.
 - **A thing that looks flat may be a flat thing lit well.** The lit stone over the noon drum was a tiled stone stretched over one panel, whose UV runs from 0 to 1: a grey card. In metres, with a lamp at its foot
@@ -170,6 +173,9 @@ One round of cures was made of it, and no third critic was asked: what is open n
 - **A lamp that is right in its own room can be wrong in the next** (`DELTA.md` 2b, the amber wall). It is the third thing that only a check over the whole building could find, after the holes and the backs, and the
   least visible of them: the picture was good.
 - **The sun is not a lamp far away.** Its size, its bias, its haze and the depth of its shadow map have each been wrong once, and each time a rule of the engine that holds at three metres did not hold at 150.
+- **A lamp with a shadow can shine through a ceiling too.** The engine keeps an area lamp's shadow in a folded map, and a face that is long beside its distance from the lamp does not cover itself there. All
+  thirteen such lamps leaked, 6,100 m2 of other rooms' floors and ceilings between them. It took three explanations of the marks on one ceiling to find it: somebody's shadow; the net of light off the pool;
+  and, right at last, the bars of the windows behind the wall. The kit cuts what stands before such a lamp now, and `tools/folded.py` asks (pitfalls.md, "Ask from everywhere one can stand").
 - **A cure has a bill.** With no lamp shining through a wall any more, half of the sleeping suite's antechamber was black: its neighbours had been lighting it. Its eye is opened while it sleeps (`eye` in the
   zone's spec) and closes as the lamps come up. That costs nothing, and lights nothing that ought to be dark.
 - **The cures are where the new faults are.** Of the last round's own work the tests found a counter nobody could get behind, a stand across a way, two doors drawn inside out, a slit in a ceiling and a

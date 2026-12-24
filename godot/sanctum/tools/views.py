@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""THE STANDARD SET: the 65 views of `sanctum/views.json` (the ones the critic was given), as batches for the scene's own camera.
+"""THE STANDARD SET: the 66 views of `sanctum/views.json` (65 of them were what the critics were given; 24b, coming in to the Forum, is of the last round), as batches for the scene's own camera.
 
     python3 godot/sanctum/tools/views.py <out dir> [05,22b,roof ...] [--size=1280x720]
 

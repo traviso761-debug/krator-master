@@ -53,7 +53,7 @@ void fragment() {
 		float path = 2.0 * radius * max(-dot(n.xz, d1.xz) / hl, 0.0) / hl;
 		float up = d1.y > 1e-4 ? (surf - wp.y) / d1.y : 1e3;
 		float dn = d1.y < -1e-4 ? (foot - wp.y) / d1.y : 1e3;
-		float cut = min(up, dn);
+		float cut = max(min(up, dn), 0.0);      // (at an antialiased edge a varying lies outside its triangle: above the surface the way to it was negative, and the water gave red instead of eating it)
 		vec3 x = wp + d1 * min(path, cut);
 		vec3 back;
 		if (path < cut) {

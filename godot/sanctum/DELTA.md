@@ -63,7 +63,7 @@ of it, and nobody has marked the building since.
 | | Finding | What was done |
 |---|---|---|
 | A1 | The way on from the great hall cannot be found | The door beside the stone is the brightest thing at the end of its aisle, under a hood of three steps with a line of gold; the light behind it lies on the floor before it |
-| A2 | The Forum has no sun | It has one now: noon falls down the middle of the well, from hoop to hoop of mirror leaves, on to the clock and its island; and five leaves of the lowest hoop hang askew, so that five patches of it lie out among the tables, each with its thin leaning column in the dust |
+| A2 | The Forum has no sun | It has one now: noon falls down the middle of the well, from hoop to hoop of mirror leaves, on to the clock and its island; and five leaves of the lowest hoop hang askew, so that five patches of it lie out among the tables, each with its thin leaning column in the dust. For a while all of that was only a haze: the bounced light let the sky into a closed well, and the storeys behind were as bright as the beams. They are dim now, and the square is lit from its own sunlit stone (`--fx-off=sn_noon` for the old state) |
 | A3 | Reflections of lamps that are not there | A lamp nobody can see has no shine any more. In the sleeping suite the slits between the shutters are drawn, so that the cold bars in the black floor belong to something. Last found: the sky's own two lamps, ruled rectangles in the forecourt's puddles |
 | A4 | Black where the architecture should be | Nine places, each with a cure of its own: a line of metal along a skirting or round a black step, light thrown back by a lit floor, one lamp more where one can see it. 54 stays the blackest picture of all, as the critic asked |
 | B5 | The trick behind the screen cannot be read | The lamp's light can be seen in the dust, from the point of fire past the flat figure to the stone (`sn_throw`) |
@@ -76,7 +76,7 @@ of it, and nobody has marked the building since.
 | B12 | Nothing holds up the Forum | Its beams come to rest on three stones out of the wall, each a stride farther out than the one under it |
 | B13 | Lit doors that lead nowhere | A cloakroom and a washroom behind the atrium's two; **declined** for the two in the great hall: they lead to the hostel over the aisles, where residents live and are seen going home |
 | B14 | The noon ray never reaches the chair | It lies on the seat's back at noon, and can be seen in all three rooms |
-| B15 | Patches of light with hard edges | Each traced to its cause by switching off one thing at a time (`tools/culprit.gd`). The yellow one on the Roll's black floor was no lamp: a brass sill in daylight, mirrored by the bounced light |
+| B15 | Patches of light with hard edges | Each traced to its cause by switching off one thing at a time (`tools/culprit.gd`). The yellow one on the Roll's black floor was no lamp: the grid of the bounced light has cells of half a metre there and each is solid, so a handrail of brass was a yellow wall in it, and the floor mirrored that. (A first cure found a brass sill that did the same nearer the door, and left the handrails; this table said "done" for three rounds.) What is thinner than the grid is left out of it now |
 | B16 | Saw-tooth shadows | The shadow maps are given out by size, in four times the memory (`sn_atlas`) |
 | B17 | Water and marble that mirror nothing | The House's basin has a tiled floor under clear water and a strip of light under its rim; before the black arch of the Unrobing, a hole with a ghost in it, hangs a cloth |
 | B18 | The visor looks like a debug view | The grid is gone. The plane that reads a mask is a sheet of cold light stretched in its frame, brightest at the rim; a line goes down it, and at the height of a face are the two shut lids it wants to be shown. (It is not an overlay, which is how the critic took it: it hangs in the passage and one walks through it) |
@@ -111,6 +111,11 @@ Found in the last pictures, and neither critic had asked: the servants' passage 
 through 1.3 m of stone, as a lamp without a shadow does. Of 610 such lamps 38 lit a room they are not in; none does now (`--part=lamps`), and the passage has a lamp of its own. And the sun's
 patch on the library's floor was a stain of dots where the window's bars should have been: the engine gives every edge of a far spot's shadow one width, however near the bar, and the sun's own
 size at 150 m made that 25 cm. `spot()` takes the edge now (`soft`), and the bars lie on the floor (`--fx-off=sn_sunedge` for the old state).
+
+Found when the last set was looked at for the third time: grey marks on the Balconies' ceiling, a hard diagonal of light on the atrium's wall, ragged cold patches round the Forum. All of them were one fault of the engine: the
+shadow of a lamp with a surface is folded on to a flat map corner by corner, and a wall of thirty metres has its corners thirty metres apart, so it did not stand in the map where it stands in the room. All thirteen such
+lamps leaked, 6,100 m2 of floor, wall and ceiling between them. What stands before such a lamp is cut into pieces now (`Kit.fit`, 2% more triangles; `--fx-off=sn_folds` for the old state), and
+`tools/folded.py` says how much is left.
 
 ## 3. Rubric (`VISUAL-BAR.md` section 7)
 

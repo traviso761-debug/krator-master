@@ -1424,12 +1424,7 @@ static func _uses(c: Dictionary) -> void:
 		if l != null:
 			l.light_energy = 2.4 * thrown
 		if (host.get("zones") as Dictionary).has("well"):
-			var w: Node3D = (host.get("zones") as Dictionary)["well"]
-			var s := w.find_child("Sunfall", true, false) as Light3D
-			if s != null:
-				if not s.has_meta("e"):
-					s.set_meta("e", s.light_energy)
-				s.light_energy = float(s.get_meta("e")) * maxf(thrown, 0.02)
+			((host.get("zones") as Dictionary)["well"] as Node3D).get_meta("noon").call(thrown)
 	z.call("tick", func(dt: float) -> void:
 		if float(st["t"]) < 0.0:
 			return

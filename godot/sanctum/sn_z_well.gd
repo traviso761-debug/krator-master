@@ -1537,7 +1537,8 @@ static func _light(z: Node3D) -> void:
 	var am := Color(1.0, 0.82, 0.58)
 	var fall: Light3D = z.call("spot", Vector3(0, 366.0, 0.01), Vector3(0, FY, 0), sun, 5.2, 420.0, 3.0, {"shadow": true, "fog": 1.6, "att": 0.0, "edge": 0.5, "size": 1.8, "gi": 1.6, "name": "Sunfall", "bias": 0.08, "nbias": 2.0})
 	# ... and what one sees of it on its way: from hoop to hoop, on to the island and the clock
-	z.call("fall", "SunfallAir", Vector3.ZERO, Vector2(FY + 0.8, 5.6), Vector2(344.0, 14.4), fall, {"k": 0.015, "e": 1.0, "edge": 0.35, "streak": 0.6})
+	var thrown: Array = [fall]      # all that comes down from the mirrors: lamps, and what one sees of them in the air
+	thrown.append(z.call("fall", "SunfallAir", Vector3.ZERO, Vector2(FY + 0.8, 5.6), Vector2(344.0, 14.4), fall, {"k": 0.015, "e": 1.0, "edge": 0.35, "streak": 0.6}))
 	# five leaves of the lowest hoop hang askew, and each throws a patch of it out on to the floor, among the tables. (From under the leaves' own feet:
 	# put among them, a lamp saw the back of a mirror and nothing else)
 	for q: Array in [[0, 3.4, 19.6, 3.4], [2, -4.6, 20.4, 3.0], [3, 6.2, 22.6, 2.5], [5, -7.0, 21.6, 2.8], [1, 9.0, 23.0, 2.2]]:
@@ -1545,14 +1546,35 @@ static func _light(z: Node3D) -> void:
 		var from := Vector3(to.x, 0, to.z).normalized() * 8.0 + Vector3(0, 185.6, 0)
 		var one: Light3D = z.call("spot", from, to, sun, q[3], 80.0, 3.1, {"shadow": true, "fog": 0.6, "att": 0.0, "edge": 0.35, "size": 0.5, "gi": 1.0, "spec": 0.2, "name": "Astray%d" % int(q[0])})
 		var len := from.distance_to(to)
-		z.call("fall", "AstrayAir%d" % int(q[0]), Vector3.ZERO, Vector2(0.4, 2.7), Vector2(len, 0.7), one, {"k": 0.020, "e": 0.9, "edge": 0.5, "xf": Transform3D(Basis(Quaternion(Vector3.UP, (from - to).normalized())), to)})
+		thrown.append(one)
+		thrown.append(z.call("fall", "AstrayAir%d" % int(q[0]), Vector3.ZERO, Vector2(0.4, 2.7), Vector2(len, 0.7), one, {"k": 0.020, "e": 0.9, "edge": 0.5, "xf": Transform3D(Basis(Quaternion(Vector3.UP, (from - to).normalized())), to)}))
+	# A SHAFT OF LIGHT IS A CONTRAST. With the storeys behind it lit from the middle as brightly as itself it was a haze, whatever was done to it. So
+	# what the hoops give off dies on the way down, as daylight does in a well, and the square has its light from below: off the island the sun falls on
+	var dim := KFxSwitch.on("sn_noon")      # (off: the square as it was until 2026-12-24, even and blue)
+	var off := Color(0.97, 0.985, 1.0)
 	for q: Array in rings():      # what each hoop of leaves gives off
-		z.call("omni", Vector3(0, float(q[0]) - 3.0, 0), sun, 2.0, 44.0, {"att": 0.6, "fog": 0.05, "spec": 0.1, "nogi": true, "name": "Hoop%d" % int(q[0])})
-	z.call("omni", Vector3(0, 170.0, 0), sun, 1.9, 58.0, {"att": 0.6, "fog": 0.05, "spec": 0.1, "gi": 0.5})
+		var e := 0.2 + 1.8 * pow(clampf((float(q[0]) - 220.0) / 112.0, 0.0, 1.0), 1.5)
+		thrown.append(z.call("omni", Vector3(0, float(q[0]) - 3.0, 0), off if dim else sun, e if dim else 2.0, 44.0, {"att": 0.6, "fog": 0.05, "spec": 0.1, "nogi": true, "name": "Hoop%d" % int(q[0])}))
+	thrown.append(z.call("omni", Vector3(0, 170.0, 0), off if dim else sun, 0.28 if dim else 1.9, 58.0, {"att": 0.6, "fog": 0.05, "spec": 0.1, "gi": 0.5}))
 	# back off the square: what the lit pool and floor throw up
-	z.call("omni", Vector3(0, FY + 7.0, 0), sun, 1.0, 32.0, {"att": 0.8, "fog": 0.05, "spec": 0.0, "nogi": true})
+	thrown.append(z.call("omni", Vector3(0, FY + 7.0, 0), off if dim else sun, 4.0 if dim else 1.0, 32.0, {"att": 0.8, "fog": 0.05, "spec": 0.0, "nogi": true, "name": "OffTheIsland"}))
 	var ca: Light3D = z.call("spot", Vector3(0, FY + 0.4, 0), Vector3(0, FY + 30.0, 0.01), Color(0.86, 1.0, 0.95), 3.6, 48.0, 74.0, {"att": 0.5, "fog": 0.0, "spec": 0.0, "nogi": true, "name": "Caustic", "stands": "the water round the clock"})
 	ca.light_projector = caustic()
+	thrown.append(ca)
+	# how much of it comes: 1 at noon, 0 with every mirror turned away (sn_z_roof.gd, the wheel)
+	var leaves: ShaderMaterial = (z.get("mats") as Object).call("mat", "leaf.sun")
+	z.set_meta("noon", func(k: float) -> void:
+		leaves.set_shader_parameter("noon", k)
+		for q: Variant in thrown:
+			if q is Light3D:
+				if not (q as Light3D).has_meta("noon"):
+					(q as Light3D).set_meta("noon", (q as Light3D).light_energy)
+				(q as Light3D).light_energy = float((q as Light3D).get_meta("noon")) * maxf(k, 0.02)
+			elif q is MeshInstance3D:
+				var m := (q as MeshInstance3D).material_override as ShaderMaterial
+				if not m.has_meta("noon"):
+					m.set_meta("noon", m.get_shader_parameter("k"))
+				m.set_shader_parameter("k", float(m.get_meta("noon")) * k))
 	# it swims where it is (a hand's breadth a second at the Balconies), and turns a little. It casts no shadow: that costs nothing
 	var up := ca.basis
 	var swum := [0.0]
@@ -1565,7 +1587,8 @@ static func _light(z: Node3D) -> void:
 	for i in 6:
 		var a := deg_to_rad(FACES[i])
 		for x: float in [-11.2, 0.0, 11.2]:
-			z.call("omni", Kit.facing_in(a, FY + 6.4, 31.1) * Vector3(x, 0, 0), am, 0.75, 11.0, {"att": 1.0, "fog": 0.2, "far": 80.0, "gi": 0.7, "spec": 0.08})
+			# (paler than the lamps upstairs: with no white light over it, the arcade was orange)
+			z.call("omni", Kit.facing_in(a, FY + 6.4, 31.1) * Vector3(x, 0, 0), Color(1.0, 0.90, 0.74) if dim else am, 0.95 if dim else 0.75, 11.0, {"att": 1.0, "fog": 0.2, "far": 80.0, "gi": 0.7, "spec": 0.08, "name": "Arch%d_%d" % [i, roundi(x)]})
 		for y: float in [105.0, BALC, 255.0, 285.0, 315.0]:
 			var c: Color = {105.0: day, BALC: am, 255.0: am, 285.0: am, 315.0: Color(0.7, 0.82, 0.95)}[y]
 			var e: float = {105.0: 1.0, BALC: 0.8, 255.0: 1.0, 285.0: 0.42, 315.0: 0.30}[y]
@@ -1578,7 +1601,9 @@ static func _light(z: Node3D) -> void:
 	for i in 6:
 		z.call("omni", Kit.facing_in(deg_to_rad(FACES[i]), 78.2, 14.0) * Vector3.ZERO, Color(0.88, 1.0, 0.86), 2.2, 15.0, {"att": 0.9, "fog": 0.6, "far": 130.0, "nogi": true})
 		z.call("omni", Kit.facing_in(deg_to_rad(FACES[i]), 118.0, 15.0) * Vector3.ZERO, day, 1.6, 24.0, {"att": 0.7, "fog": 0.2, "nogi": true})
-	z.call("bounce", Vector3(0, 150.0, 0), Vector3(82.0, 44.0, 82.0), {"interior": false, "energy": 0.3, "prop": 0.55})
+	# (interior, though the well is open at the top: this box ends 170 m below it, and what is not "interior" gets the sky's light from wherever a ray
+	# leaves the box. The marble was lit half as blue again as the bluest lamp here)
+	z.call("bounce", Vector3(0, 150.0, 0), Vector3(82.0, 44.0, 82.0), {"interior": dim, "energy": 0.55 if dim else 0.3, "prop": 0.55})
 	z.call("probe", Vector3(0, FY + 14.0, 0), Vector3(82.0, 31.0, 82.0), {"off": Vector3(6.0, -10.0, 8.0), "interior": false, "box": false, "far": 240.0})
 	# ... and the shaft over it and under it: what a bronze post or a storey's floor shows there is the wall across from it, and the sky only straight
 	# up. Without these every one of them showed the sky, whichever way it faced: blue posts, and floors like water
