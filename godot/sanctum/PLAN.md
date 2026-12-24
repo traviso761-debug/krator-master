@@ -94,7 +94,7 @@ The drawing `docs/00_route.jpg` is this table to scale.
 | II | The Hall of Petitions | amber, from one screen | A queue down the middle of a black floor; a pneumatic stand at every pier; a giant's shadow that nods. **Fill in a petition, and give it up** |
 | | its near side | a bare arc lamp, a white line under the door | how it is done: a lamp, a flat wooden figure, a bow that one may work oneself; the visitor's own shadow beside it. The workshop with its nine pairs of hands; the porters' room |
 | III | The Register | green shades and brass | 41 clerks round a talking head; 4,511 tags on a wall for petitions not answered, the last one the visitor's. An usher comes through with a tube every half a minute or so and goes back with one |
-| IV | The Undercroft | black water, lamps along it, one cold shaft | one comes in three metres up and goes down to the water. 26 m high, piers of 5 m; the great main with a closed-eyed face over it; a ride in a lamp boat |
+| IV | The Undercroft | black water, lamps along it, one cold shaft | one comes in three metres up and goes down to the water. 26 m high, piers of 5 m; the great main with a closed-eyed face over it; a ride in a lamp boat, that goes past the face |
 | | the Cut | | 2.2 m wide between the podium and the stalk, so that what comes next is high |
 | V | The Throat | a drop of daylight at the top | 90 m, walked, with a landing for each thing taken from one: the eyes lowered, the robing (a petitioner's mask, or none), the visor. A trunk car for those who will not walk |
 | VI | The Roll | 5,000 names as a wall of small lamps | about 1,500 are lit: those at home. One changes while one watches |

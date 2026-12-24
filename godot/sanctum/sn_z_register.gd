@@ -184,7 +184,7 @@ static func build(z: Node3D) -> void:
 	# the engines of the place
 	for s: float in [-1.0, 1.0]:
 		z.call("figure", "res://data/stations/eternian_state/eternian_pneumatic_tube_dispatch_rig.glb", Vector3(s * 5.6, 0, HZ + 4.6), 0.0, 2.7, {"solid": true})
-	z.call("figure", "res://data/stations/eternian_state/eternian_anker_clock_parade_rig.glb", Vector3(0, GY, HZ + 1.2), 0.0, 3.4)
+	z.call("figure", "res://data/stations/eternian_state/eternian_anker_clock_parade_rig.glb", Vector3(0, GY, HZ + 0.80), 0.0, 3.4, {"solid": true})      # (against the wall, with a body: up there one walked through it)
 	z.call("figure", "res://data/stations/eternian_state/eternian_talking_head_terminal_rig.glb", Vector3(3.4, 0, -3.2), -0.82, 2.2, {"solid": true})
 	_spine(k)
 	z.call("use", Vector3(3.4, 1.2, -3.2), "Ask the ancestor", func(_c: Dictionary) -> bool:
@@ -390,7 +390,7 @@ static func _light(z: Node3D) -> void:
 		for i in 3:
 			z.call("omni", Vector3(s * (HX - 1.6), 3.6, -7.5 - 10.5 * i), am, 0.26, 7.0, {"att": 1.2, "fog": 0.4, "far": 50.0})
 			z.call("omni", Vector3(s * (HX - 1.6), GY + 3.4, -7.5 - 10.5 * i), am, 0.22, 7.0, {"att": 1.2, "fog": 0.4, "far": 50.0})
-	z.call("spot", Vector3(0, 10.5, HZ + 7.0), Vector3(0, GY + 1.6, HZ + 1.2), am, 2.4, 12.0, 26.0, {"shadow": true, "fog": 0.6})
+	z.call("spot", Vector3(0, 10.5, HZ + 7.0), Vector3(0, GY + 1.6, HZ + 0.8), am, 2.4, 12.0, 26.0, {"shadow": true, "fog": 0.6})
 	for i in 3:
 		z.call("omni", Vector3(0, 3.4, HZ - 4.4 - 4.0 * i), am, 0.5, 5.0, {"far": 40.0})
 	z.call("omni", Vector3(0, 1.3, HZ - 8.0), am.lerp(Color.WHITE, 0.35), 0.30, 13.0, {"att": 0.5, "fog": 0.0, "far": 40.0, "spec": 0.0, "nogi": true, "name": "Passage"})      # (what its six lamps throw back between two pale walls)

@@ -14,7 +14,7 @@
  {"name": "13_register_from_the_gallery", "build": "register,petitions,undercroft", "zone": "register", "eye": [-12.8, 6.92, 169.5], "at": [6.0, 2.0, 190.0], "fov": 74},
  {"name": "14_undercroft_from_the_door", "build": "undercroft,register,throat", "zone": "undercroft", "eye": [0.0, 2.12, 149.0], "at": [-0.3, 2.1, 110.0], "fov": 76},
  {"name": "15_undercroft_over_the_water", "build": "undercroft,register,throat", "zone": "undercroft", "eye": [3.0, -0.88, 98.0], "at": [-17.0, -0.1, 84.0], "fov": 72, "do": ["boat=30"], "run": 1},
- {"name": "16_undercroft_from_the_boat", "build": "undercroft,register,throat", "zone": "undercroft", "eye": [-17.5, -1.68, 84.4], "at": [-13.5, -1.2, 100.0], "fov": 74, "do": ["boat=38"], "run": 1},
+ {"name": "16_undercroft_from_the_boat", "build": "undercroft,register,throat", "zone": "undercroft", "eye": [-15.0, -1.68, 109.0], "at": [-1.0, 0.62, 107.6], "fov": 60, "do": ["boat=84"], "run": 1},
  {"name": "17_undercroft_foot_of_the_main", "build": "undercroft,register,throat", "zone": "undercroft", "eye": [1.4, -0.88, 67.5], "at": [-4.4, -0.9, 60.4], "fov": 70},
  {"name": "18_undercroft_the_cut", "build": "undercroft,register,throat", "zone": "undercroft", "eye": [0.4, -0.8, 55.0], "at": [0.0, 1.7, 19.0], "fov": 68},
  {"name": "19_throat_at_the_foot", "build": "undercroft,register,throat", "zone": "throat", "eye": [0.0, 2.1, 17.4], "at": [0.0, 16.0, -2.0], "fov": 80},

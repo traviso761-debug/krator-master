@@ -50,7 +50,7 @@ static func materials(mats: Object) -> void:
 		mats.call("add", q[0], {"lib": "stone.travertine", "tile": 2.4, "tint": q[1], "sat": 0.10, "calm": 0.45, "macro_k": 0.4, "rough_add": 0.08, "nscale": 0.55})
 	mats.call("add", "line.l", {"lib": "stone.nephrite", "tile": 1.3, "tint": "3c6455", "sat": 0.55, "calm": 0.35, "rough_mul": 0.35, "nscale": 0.05, "spec": 0.4})      # the living's line
 	mats.call("add", "rough", {"lib": "stone.travertine", "tile": 0.9, "tint": "f0ece4", "sat": 0.3, "rough_add": 0.3, "nscale": 1.6})
-	mats.call("add", "alab.l", {"s": "sn_glow", "lib": "stone.alabaster", "glow": Vector3(0.86, 0.92, 1.0), "energy": 0.16, "tile": 2.2, "lit": 0.6})
+	mats.call("add", "alab.l", {"s": "sn_glow", "lib": "stone.alabaster", "glow": Vector3(1.0, 0.80, 0.55), "energy": 0.30, "tile": 1.15, "near": Vector2(1.25, 0.26), "lit": 0.5})      # (a lamp stands on the lintel behind it)
 	mats.call("add", "alab.b", {"s": "sn_glow", "lib": "stone.alabaster", "glow": Vector3(0.88, 0.94, 1.0), "energy": 0.85, "tile": 0.7, "lit": 0.4})
 	mats.call("add", "g.ring", RING)
 	mats.call("add", "linen", (mats.call("spec", "musl") as Dictionary).merged({"tint": "cfd0ca", "tile": 1.1}, true))
@@ -200,9 +200,10 @@ static func _drum(k: Kit, z: Node3D) -> void:
 			k.wall("white", Vector2(-2.6, 0), Vector2(2.6, 0), 0.55, 0.0, 8.4, [way_in], {"at": Vector2(0, 4), "orders": 3, "od": 0.15, "os": 0.34, "revkey": "white", "sillkey": "brass"})
 			k.fillet("gilt", way_in, 0.0, 0.0, -0.45, 0.035, 0.02)
 			k.bx("white", -1.0, 3.6, -0.55, 1.0, 3.96, -0.41, 0.012, "ewn")      # the lintel, and over it a field of alabaster the light comes through
-			k.panel("alab.l", Vector3(-1.0, 3.96, -0.54), Vector3(1.0, 3.96, -0.54), Vector3(1.0, 6.32, -0.54), Vector3(-1.0, 6.32, -0.54), Vector3.BACK)
-			for x: float in [-0.333, 0.333]:
-				k.bx("gilt", x - 0.008, 3.96, -0.54, x + 0.008, 6.3, -0.525, 0.0, "nbt")
+			k.quad("alab.l", Vector3(-1.0, 3.96, -0.54), Vector3(1.0, 3.96, -0.54), Vector3(1.0, 6.32, -0.54), Vector3(-1.0, 6.32, -0.54), Vector3.BACK, Vector2(0.0, 3.96))      # (in metres and counted from its foot: stretched over the whole field it had no veins left, and was a grey card)
+			k.push(Transform3D(Basis.IDENTITY, Vector3(0, 0, -0.49)))
+			Parts.tracery(k, "brz", {"s": 0.0, "w": 2.0, "y": 3.96, "h": 2.34, "head": "step", "n": 2, "rise": 0.9}, 5, 0.40, 0.036, 0.07)
+			k.pop()
 			k.pop()
 		else:
 			k.wall("white", a, b, 0.8, 0.0, DH, [{"s": w, "w": 3.7, "y": 1.1, "h": 24.6, "head": "step", "n": 4, "rise": 2.6, "shut": true, "fill": "white", "fill_d": 0.72, "metres": true}],

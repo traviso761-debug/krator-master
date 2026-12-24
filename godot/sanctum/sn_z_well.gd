@@ -1130,6 +1130,11 @@ static func _walkways(k: Kit, lived: Array) -> void:
 	k.pop()
 	for q: Array in [[105.0, "cer", "anc", "f.cer", "ancd", "g.white"], [BALC, "cream", "cream", "f.pale", "brz", "g.warm"], [255.0, "cream", "cream", "f.pale", "gilt", "g.warm"], [285.0, "ashd", "ash", "f.black", "brzb", "g.dim"], [315.0, "dark", "ashd", "f.flag", "verd", "g.dim"]]:
 		var y: float = q[0]
+		# (where the lift runs there is no pier, and between the ends of the two beams one saw the floor overhead from its back: the key between them)
+		var cn := Vector2(cos(LIFT_A), sin(LIFT_A))
+		var e3 := Kit.facing_in(deg_to_rad(FACES[3]), 0.0, AP) * Vector3(14, 0, -0.45)
+		var e4 := Kit.facing_in(deg_to_rad(FACES[4]), 0.0, AP) * Vector3(-14, 0, -0.45)
+		k.prism(q[2], PackedVector2Array([cn * 28.0, Vector2(e3.x, e3.z), cn * ((AP + 0.45) / cos(PI / 6.0)), Vector2(e4.x, e4.z)]), y + 4.12, y + 4.55, {"top": false, "bot": true})
 		for i in 6:
 			var a := deg_to_rad(FACES[i])
 			var ops: Array = doors_at(y, i)

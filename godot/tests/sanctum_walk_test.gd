@@ -625,7 +625,7 @@ func _route() -> void:
 		["ok", "... and up out of it", func() -> bool: return _und().y > -0.1],
 		["use", "undercroft", "Look at the Sleeper", 0],
 		["go", "undercroft", Vector3(-3.4, 0, -70.0)], ["line", "undercroft", Vector3(-6.0, -0.8, -70.0)],
-		["until", "the boat lies at its stage", func() -> bool: return float(_boat()["hold"]) > 1.0, 130.0], ["line", "undercroft", Vector3(-6.94, -0.8, -70.3)], ["wait", 0.5],
+		["until", "the boat lies at its stage", func() -> bool: return float(_boat()["hold"]) > 1.0, 180.0], ["line", "undercroft", Vector3(-6.94, -0.8, -70.3)], ["wait", 0.5],
 		["ok", "... and one can step on", func() -> bool: return bool(_boat()["aboard"])],
 		["do", func() -> void: _boat().merge({"called": true, "yaw0": host.get("yaw"), "p0": _und()}, true)], ["wait", 14.0],
 		["ok", "... and is taken along", func() -> bool: return bool(_boat()["aboard"]) and _und().distance_to(_boat()["p0"]) > 9.0],

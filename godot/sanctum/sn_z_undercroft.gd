@@ -23,6 +23,7 @@ const GRID := 14.0
 const PLZ := -42.0        # the middle of the island
 const STEPS := [[1.0, -28.0], [-1.0, -70.0]]      # the water steps: on which side of the causeway, and where
 const STAGE := -0.80      # their stage over the water, and the deck of the boat
+const TURN := -34.2       # how far up the boat goes before it comes about
 const UP := 3.0           # the level of the hall before it, which is the landing's
 const CUT0 := -93.6       # the Cut climbs from here ...
 const CUT1 := -131.2      # ... to here, one in twelve and a half
@@ -352,15 +353,17 @@ static func _hull(p: Kit, key: String, rim: String, floor_: String, l0: float, l
 	p.quad(floor_, Vector3(-b0, y0 + 0.16, -l0), Vector3(b0, y0 + 0.16, -l0), Vector3(b0, y0 + 0.16, l0), Vector3(-b0, y0 + 0.16, l0), Vector3.UP)
 
 
-## the boat that goes round: a long way about two piers of the left side, and it waits at its stage. Whoever stands on it goes with it.
+## the boat that goes round: up the water between two rows of piers as far as the wheel, and back nearer in, past the Sleeper twice, the second
+## time at fifteen metres with the face before one. (On a shorter round it was only ever seen from behind, as a pile of steps.) It waits at its
+## stage, and whoever stands on it goes with it.
 static func _boat(z: Node3D) -> void:
 	var host: Node = z.get("host")
 	var X := -6.94
 	var zs: float = STEPS[1][1]
 	var way := PackedVector3Array()
-	var c := [Vector3(X, 0, zs - 14.0), Vector3(-17.5, 0, zs - 14.0), Vector3(-17.5, 0, zs + 14.0), Vector3(X, 0, zs + 14.0)]
 	way.append(Vector3(X, 0, zs))
-	way.append_array(Kit.bend(PackedVector3Array([Vector3(X, 0, zs), c[0], c[1], c[2], c[3], Vector3(X, 0, zs)]), 3.4, 12))
+	way.append_array(Kit.bend(PackedVector3Array([Vector3(X, 0, zs), Vector3(X, 0, zs - 14.0), Vector3(-19.8, 0, zs - 14.0), Vector3(-19.8, 0, TURN), Vector3(-15.0, 0, TURN),
+		Vector3(-15.0, 0, zs + 14.0), Vector3(X, 0, zs + 14.0), Vector3(X, 0, zs)]), 3.4, 12))
 	var run := PackedFloat32Array([0.0])
 	for j in range(1, way.size()):
 		run.append(run[j - 1] + way[j].distance_to(way[j - 1]))
@@ -393,7 +396,8 @@ static func _boat(z: Node3D) -> void:
 	var boat: Node3D = z.call("mover", "Boat", b, Transform3D(Basis.IDENTITY, Vector3(X, WY, zs)), true)
 	var a: Dictionary = Servant.steward(z, "Boatman", Transform3D.IDENTITY, {"cloth": "blkc", "sash": "velv", "holds": "lamp", "glow": "g.lamp"})
 	var lamp: Light3D = z.call("omni", Vector3(X, WY + 1.7, zs + 1.9), Color(1.0, 0.76, 0.46), 1.6, 12.0, {"nogi": true, "fog": 2.2, "att": 1.1, "name": "BoatLamp"})
-	var st := {"d": 0.0, "v": 0.0, "hold": 14.0, "yaw": PI, "called": false, "aboard": false, "t": 0.0, "told": false, "wet": false}
+	var st := {"d": 0.0, "v": 0.0, "hold": 14.0, "yaw": PI, "called": false, "aboard": false, "t": 0.0, "told": false, "wet": false, "by": false}
+	var glass: Array = (a["arms"] as Node).find_children("*", "GeometryInstance3D", true, false)
 	z.set_meta("boat", st)
 	z.call("use", Vector3(-4.5 - 1.55, STAGE + 1.0, zs + 1.43), "Ring for the boat", func(_c: Dictionary) -> bool:
 		st["called"] = true
@@ -420,7 +424,7 @@ static func _boat(z: Node3D) -> void:
 			st["hold"] = float(st["hold"]) - dt
 		else:
 			var left := L - d
-			var top := 1.9 if bool(st["called"]) else 0.85
+			var top := (1.9 if aboard else 2.6) if bool(st["called"]) else 0.95
 			st["v"] = move_toward(float(st["v"]), minf(top, sqrt(2.0 * 0.28 * left) + 0.02), dt * 0.35)
 			d += float(st["v"]) * dt
 			if d >= L - 0.004:
@@ -440,6 +444,14 @@ static func _boat(z: Node3D) -> void:
 			host.set("yaw", float(host.get("yaw")) + turn)
 		(a["root"] as Node3D).transform = boat.transform * Transform3D(Basis.IDENTITY, Vector3(0, deck, 1.35))
 		lamp.position = boat.transform * Vector3(0, deck + 1.35, 1.95)
+		# by the Sleeper the lamp goes down: the light that comes to that face is kept for it
+		var off := smoothstep(13.5, 21.0, Vector2(p.x, p.z - PLZ).length())
+		lamp.light_energy = 1.6 * lerpf(0.16, 1.0, off)
+		for g: Node in glass:
+			(g as GeometryInstance3D).set_instance_shader_parameter("dim", lerpf(0.22, 1.0, off))
+		if aboard and off < 0.35 and not bool(st["by"]):
+			st["by"] = true
+			host.call("toast", "The lamp is turned down", "As one does in a house where somebody is asleep. When the crown is behind you it comes up again.", 9.0)
 		# one who has got into the water is told what it is
 		if here.y < WY - 0.35 and absf(here.x) < HX and here.z < 0.0 and here.z > HZ and not bool(st["wet"]):
 			st["wet"] = true

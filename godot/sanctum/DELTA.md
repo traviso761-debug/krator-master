@@ -90,11 +90,17 @@ of it, and nobody has marked the building since.
 | B26 | Cables across the operating floor | They lie in trenches under glass |
 | B27 | The plants give the procedure away | Trees with trunks, twigs and leaves at life size (`sn_parts.gd`, `tree`) |
 | C28 | The unopened letters lie across the path from the bath | **Declined**: both pictures of this room are on the critic's own list of what must not be touched |
-| C29 to C33 | Runners, a rail, heads behind their jambs, the fallen head, a chair | done, all five |
+| C29 | Runners that lead nowhere, and a blank bay | Each runs to its door; a hanging of seven metres fills each of the two bays |
+| C30 | A causeway without a rail | A chain from bollard to bollard, open where the steps go down |
+| C31 | The heads hide behind their own niches | They stand forward in them, each a little turned to whoever comes in |
+| C32 | From the water the fallen head is a pile of steps | It has ears now, and they did not help: the boat only ever came at it from behind. So the boat's round was drawn again. It goes up between two rows of piers and comes back nearer in, past the whole face at fifteen metres, and the boatman turns the lamp down for it (16) |
+| C33 | A chair with its back to the desk | Turned |
 | C34 | The unanswered petitions are a flat print | They are not: 4,510 bronze tags, each on its own hook. From eleven metres they do look like a print, and that is the finding |
 | C35 | Forty black rods in front of the Register | One main down a row and four desks to a branch |
 | C36 | The same thing again and again | Three ways to stand and three to be wrapped, robes cut one by one, a carver's wall with five kinds of tool. **Declined** for the masks: that they are the same is what the room says |
-| C37 to C39 | Things that do not touch, a cheap surround, ruled edges in the sky | done |
+| C37 | Things that do not touch | The pipes' hangers end in plates on the stone; chips and stepping stones are out; the snow is thick where it meets a wall |
+| C38 | A cheap surround on the best wall | Three stepped jambs in the drum's own stone, a lintel, and over it a light of alabaster behind bronze, with the lamp at its foot |
+| C39 | Ruled edges in the sky | The towers go into the cloud over their last thirty metres |
 | C40 | Beams close to the forbidden sign | gone; there is nothing on the roof that fans out from a face |
 | C41 | The route drawing is incomplete | the lift and the Refuge are on it, and all areas come from the plan |
 
