@@ -15,6 +15,7 @@
 extends Node3D
 
 const PlayerAvatar := preload("res://krator/player_avatar.gd")
+const KCharStand := preload("res://krator/character/kchar_stand.gd")
 const DIR := "res://data/characters"
 const BODIES := ["mpfb_male", "mpfb_female", "mpfb_giant"]
 
@@ -1723,7 +1724,7 @@ static func _fk_pose_for_skel(skel_json: Dictionary, hips_delta: Vector3, fig_tu
 		local_r.append(KChar._q(J[i]["r"]))
 		local_t.append(KChar._v(J[i]["t"]))
 	var hips_i: int = int(name_to_idx.get("Hips", 0))
-	local_t[hips_i] += hips_delta
+	local_t[hips_i] += hips_delta * (local_t[hips_i].y / 1.004)          # (a man's, whose hips are 1.004 m up: a shorter body drops less)
 
 	var compute_globals := func() -> Array:
 		var gp_t: Array[Vector3] = []
@@ -1843,7 +1844,7 @@ static func _get_or_build_sweep_anim(body_id: String, skel_json: Dictionary) -> 
 	var tracked_bones := [
 		"Hips", "Spine", "Spine1", "Spine2", "Neck", "Head",
 		"LeftUpLeg", "LeftLeg", "LeftFoot", "RightUpLeg", "RightLeg", "RightFoot",
-		"LeftArm", "LeftForeArm", "RightArm", "RightForeArm",
+		"LeftShoulder", "LeftArm", "LeftForeArm", "LeftHand", "RightShoulder", "RightArm", "RightForeArm", "RightHand",
 	]
 	var nm_map: Dictionary = solved[0]["names"]
 	for bname in tracked_bones:
@@ -1857,6 +1858,10 @@ static func _get_or_build_sweep_anim(body_id: String, skel_json: Dictionary) -> 
 			var lr: Array = solved[ki]["local_r"]
 			anim.rotation_track_insert_key(r_trk, float(keyframes[ki]["t"]), lr[bi] as Quaternion)
 
+	# (one foot goes under him as he drops, and he turns on its ball; the other sweeps)
+	var bones := KCharStand.rig(skel_json)
+	KCharStand.put_down(anim, bones, {"Left": [[0.0, 0.03, 0.0], [0.15, 0.66, 0.40, 0.5], [0.86, 0.92, 0.92]], "Right": [[0.0, 0.02, 0.0], [0.88, 0.92, 0.92]]})
+	bones.free()
 	_sweep_anim_cache[body_id] = anim
 	return anim
 
@@ -1869,6 +1874,7 @@ static func _solve_spear_ik_keyframe(fg: KCharFigure, hips_delta: Vector3, body_
 		var bi: int = fg.skeleton.find_bone(String(step[0]))
 		if bi >= 0:
 			fg._turn(bi, step[1] as Quaternion)
+	fg.skeleton.set_bone_pose_position(hips_i, fg.skeleton.get_bone_pose_position(hips_i) - Vector3(0.0, KCharStand.over_floor(fg.skeleton), 0.0))
 
 	var r_arm: Array = fg.skel["hands"]["R"]["arm"]
 	var r_up: int = int(r_arm[0])
@@ -2013,6 +2019,11 @@ static func _get_or_build_spear_anims(body_id: String) -> Dictionary:
 		{"t": 0.54, "hips": Vector3(0, -0.05, 0.00), "turns": base_turns, "r_pos": r_idle, "shaft": s_idle},
 	])
 
+	# the back foot keeps its place, and the front one steps out into a thrust and back
+	var stays := [[0.0, 9.0, 0.0]]
+	var steps := {"spear_thrust_low": [[0.0, 0.18, 0.0], [0.38, 0.58, 0.42], [0.80, 0.86, 0.86]], "spear_quick_jab": [[0.0, 0.10, 0.0], [0.25, 0.34, 0.26], [0.54, 0.60, 0.60]]}
+	for nm: String in out:
+		KCharStand.put_down(out[nm], solver.skeleton, {"Left": steps.get(nm, stays), "Right": stays})
 	solver.free()
 	_spear_anim_cache[body_id] = out
 	return out
@@ -2034,9 +2045,11 @@ static func _get_or_build_knockdown_anim(body_id: String, skel_json: Dictionary)
 		return _knockdown_anim_cache[body_id]
 
 	var X := Vector3(1, 0, 0)
+	var Y := Vector3(0, 1, 0)
 	var Z := Vector3(0, 0, 1)
 
-	# Grounded backward mat-slam knockdown (replaces Meshy's broken Z-up flying knock_down!):
+	# Grounded backward mat-slam knockdown (replaces Meshy's broken Z-up flying knock_down!): his heels skid ahead of him, and he ends
+	# flat on his back, arms and heels on the floor
 	var keyframes := [
 		{"t": 0.00, "hips": Vector3(0.0, -0.06, 0.0), "turns": [
 			["Hips", _q_ax(X, -14.0)], ["Spine", _q_ax(X, -10.0)], ["Neck", _q_ax(X, 12.0)],
@@ -2045,26 +2058,33 @@ static func _get_or_build_knockdown_anim(body_id: String, skel_json: Dictionary)
 			["LeftArm", _q_ax(X, -20.0) * _q_ax(Z, -26.0)], ["LeftForeArm", _q_ax(X, -35.0)],
 			["RightArm", _q_ax(X, -20.0) * _q_ax(Z, 26.0)], ["RightForeArm", _q_ax(X, -35.0)],
 		]},
-		{"t": 0.22, "hips": Vector3(0.0, -0.44, -0.20), "turns": [
-			["Hips", _q_ax(X, -48.0)], ["Spine", _q_ax(X, -8.0)], ["Neck", _q_ax(X, 18.0)],
-			["LeftUpLeg", _q_ax(X, -12.0) * _q_ax(Z, 6.0)], ["LeftLeg", _q_ax(X, 34.0)],
-			["RightUpLeg", _q_ax(X, -8.0) * _q_ax(Z, -6.0)], ["RightLeg", _q_ax(X, 28.0)],
-			["LeftArm", _q_ax(X, 24.0) * _q_ax(Z, -32.0)], ["LeftForeArm", _q_ax(X, -26.0)],
-			["RightArm", _q_ax(X, 24.0) * _q_ax(Z, 32.0)], ["RightForeArm", _q_ax(X, -26.0)],
+		{"t": 0.20, "hips": Vector3(0.0, -0.40, -0.18), "turns": [
+			["Hips", _q_ax(X, -46.0)], ["Spine", _q_ax(X, -4.0)], ["Neck", _q_ax(X, 22.0)],
+			["LeftUpLeg", _q_ax(X, -14.0) * _q_ax(Z, 6.0)], ["LeftLeg", _q_ax(X, 36.0)],
+			["RightUpLeg", _q_ax(X, -10.0) * _q_ax(Z, -6.0)], ["RightLeg", _q_ax(X, 30.0)],
+			["LeftArm", _q_ax(X, 10.0) * _q_ax(Z, -10.0)], ["LeftForeArm", _q_ax(X, -10.0)],
+			["RightArm", _q_ax(X, 10.0) * _q_ax(Z, 10.0)], ["RightForeArm", _q_ax(X, -10.0)],
 		]},
-		{"t": 0.46, "hips": Vector3(0.0, -0.78, -0.34), "turns": [
-			["Hips", _q_ax(X, -82.0)], ["Spine", _q_ax(X, 6.0)], ["Neck", _q_ax(X, 20.0)],
-			["LeftUpLeg", _q_ax(X, 4.0) * _q_ax(Z, 8.0)], ["LeftLeg", _q_ax(X, 14.0)],
-			["RightUpLeg", _q_ax(X, 6.0) * _q_ax(Z, -8.0)], ["RightLeg", _q_ax(X, 10.0)],
-			["LeftArm", _q_ax(X, 58.0) * _q_ax(Z, -28.0)], ["LeftForeArm", _q_ax(X, -18.0)],
-			["RightArm", _q_ax(X, 58.0) * _q_ax(Z, 28.0)], ["RightForeArm", _q_ax(X, -18.0)],
+		{"t": 0.38, "hips": Vector3(0.0, -0.853, -0.34), "turns": [
+			["Hips", _q_ax(X, -80.0)], ["Spine", _q_ax(X, 6.0)], ["Neck", _q_ax(X, 20.0)],
+			["LeftUpLeg", _q_ax(Y, 7.0) * _q_ax(Z, -6.0)], ["LeftLeg", _q_ax(X, 18.0)], ["LeftFoot", _q_ax(X, 10.0)],
+			["RightUpLeg", _q_ax(X, 2.0) * _q_ax(Y, -7.0) * _q_ax(Z, 6.0)], ["RightLeg", _q_ax(X, 14.0)], ["RightFoot", _q_ax(X, 10.0)],
+			["LeftArm", _q_ax(X, 16.0)], ["LeftForeArm", _q_ax(X, 16.0)],
+			["RightArm", _q_ax(X, 16.0)], ["RightForeArm", _q_ax(X, 16.0)],
 		]},
-		{"t": 0.72, "hips": Vector3(0.0, -0.80, -0.36), "turns": [
-			["Hips", _q_ax(X, -83.0)], ["Spine", _q_ax(X, 8.0)], ["Neck", _q_ax(X, 18.0)],
-			["LeftUpLeg", _q_ax(X, 6.0) * _q_ax(Z, 9.0)], ["LeftLeg", _q_ax(X, 10.0)],
-			["RightUpLeg", _q_ax(X, 8.0) * _q_ax(Z, -9.0)], ["RightLeg", _q_ax(X, 8.0)],
-			["LeftArm", _q_ax(X, 62.0) * _q_ax(Z, -26.0)], ["LeftForeArm", _q_ax(X, -14.0)],
-			["RightArm", _q_ax(X, 62.0) * _q_ax(Z, 26.0)], ["RightForeArm", _q_ax(X, -14.0)],
+		{"t": 0.52, "hips": Vector3(0.0, -0.884, -0.36), "turns": [
+			["Hips", _q_ax(X, -90.0)], ["Spine", _q_ax(X, 2.0)], ["Neck", _q_ax(X, 4.0)],
+			["LeftUpLeg", _q_ax(X, 4.0) * _q_ax(Y, 8.0) * _q_ax(Z, -14.0)], ["LeftLeg", _q_ax(X, 8.0)], ["LeftFoot", _q_ax(X, 22.0)],
+			["RightUpLeg", _q_ax(X, 5.0) * _q_ax(Y, -8.0) * _q_ax(Z, 14.0)], ["RightLeg", _q_ax(X, 6.0)], ["RightFoot", _q_ax(X, 22.0)],
+			["LeftArm", _q_ax(X, 22.0)], ["LeftForeArm", _q_ax(X, 30.0)],
+			["RightArm", _q_ax(X, 22.0)], ["RightForeArm", _q_ax(X, 30.0)],
+		]},
+		{"t": 0.72, "hips": Vector3(0.0, -0.884, -0.36), "turns": [
+			["Hips", _q_ax(X, -90.0)], ["Neck", _q_ax(X, -8.0)],
+			["LeftUpLeg", _q_ax(X, 4.0) * _q_ax(Y, 9.0) * _q_ax(Z, -18.0)], ["LeftLeg", _q_ax(X, 7.0)], ["LeftFoot", _q_ax(X, 26.0)],
+			["RightUpLeg", _q_ax(X, 5.0) * _q_ax(Y, -9.0) * _q_ax(Z, 18.0)], ["RightLeg", _q_ax(X, 5.0)], ["RightFoot", _q_ax(X, 26.0)],
+			["LeftArm", _q_ax(X, 24.0)], ["LeftForeArm", _q_ax(X, 30.0)],
+			["RightArm", _q_ax(X, 24.0)], ["RightForeArm", _q_ax(X, 30.0)],
 		]},
 	]
 
@@ -2085,7 +2105,7 @@ static func _get_or_build_knockdown_anim(body_id: String, skel_json: Dictionary)
 	var tracked_bones := [
 		"Hips", "Spine", "Spine1", "Spine2", "Neck", "Head",
 		"LeftUpLeg", "LeftLeg", "LeftFoot", "RightUpLeg", "RightLeg", "RightFoot",
-		"LeftArm", "LeftForeArm", "RightArm", "RightForeArm",
+		"LeftShoulder", "LeftArm", "LeftForeArm", "LeftHand", "RightShoulder", "RightArm", "RightForeArm", "RightHand",
 	]
 	var nm_map: Dictionary = solved[0]["names"]
 	for bname: String in tracked_bones:
@@ -2099,6 +2119,9 @@ static func _get_or_build_knockdown_anim(body_id: String, skel_json: Dictionary)
 			var lr: Array = solved[ki]["local_r"]
 			anim.rotation_track_insert_key(r_trk, float(keyframes[ki]["t"]), lr[bi] as Quaternion)
 
+	var bones := KCharStand.rig(skel_json)
+	KCharStand.put_down(anim, bones, {})
+	bones.free()
 	_knockdown_anim_cache[body_id] = anim
 	return anim
 
