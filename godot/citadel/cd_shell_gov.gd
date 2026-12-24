@@ -40,8 +40,8 @@ static func _treasury(z: Node3D) -> void:
 	var k: Cd = z.k
 	var no := {"behind": false, "gold": "", "solid": true}
 	# the counting hall, with a lantern on it under a gilt roof
-	Shell.block(z, Cd.rect2(72.7, 32.9, 93.3, 58.85), G, 8.4, HOUSE, {3: Shell.row(5, 4.4, 5.0, 1.2, 1.9, {"brow": "go"}), 0: Shell.row(4, 4.4, 6.6, 1.1, 1.3, {"brow": "wh"}), 1: Shell.row(2, 9.0, 2.3, 1.1, 1.3, {"brow": "wh"})},
-		no.merged({"skip": [2], "from": {0: 4.6, 1: 4.3}}, true))
+	Shell.block(z, Cd.rect2(72.7, 32.9, 93.3, 58.85), G, 8.4, HOUSE, {3: Shell.row(5, 4.4, 5.0, 1.2, 1.9, {"brow": "go"}), 0: Shell.row(4, 4.4, 0.7, 1.1, 1.2, {"brow": ""}), 1: [Shell.window(4.4, 1.1, 1.1, 1.2, {"brow": ""}), Shell.window(8.6, 1.1, 1.1, 1.2, {"brow": ""})]},
+		no.merged({"skip": [2], "from": {0: 4.6, 1: 4.3}, "hole": Cd.rect2(77.4, 41.8, 88.6, 49.2)}, true))
 	Shell.block(z, Cd.rect2(77.0, 41.4, 89.0, 49.6), 7.8, 10.2, {"lean": 0.03, "foot": [], "body": "pt.ma", "frieze": {}, "cap": "cu.bk", "crest": ""},
 		{0: Shell.row(5, 2.1, 0.7, 1.1, 1.2, {"brow": ""}), 2: Shell.row(5, 2.1, 0.7, 1.1, 1.2, {"brow": ""}), 1: Shell.row(3, 2.1, 0.7, 1.1, 1.2, {"brow": ""}), 3: Shell.row(3, 2.1, 0.7, 1.1, 1.2, {"brow": ""})}, {"behind": false, "bare": true, "gold": "", "solid": true})
 	Shell.hipped(k, "rf.go", Vector3(83.0, 10.32, 45.5), 7.2, 5.3, 2.9, {"under": "lq.cr", "fin": 1.6})

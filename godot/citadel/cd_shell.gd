@@ -62,7 +62,15 @@ static func wall(z: Node3D, a: Vector2, b: Vector2, at: Vector2, y0: float, y1: 
 	for q: Array in st.get("foot", []):      # [stone, how high, how far out]
 		var h: float = q[1]
 		course(k, q[0], L, y, y + h, holes, q[2], e0, e1)
-		k.bx(str(q[0]), e0 * (y + h), y + h - 0.02, 0.0, L - e1 * (y + h), y + h + 0.05, float(q[2]) + 0.03, 0.02, "nb" if holes.is_empty() else "nb")
+		var gaps: Array = []      # (its ledge stops at whatever opening it meets)
+		for l: PackedVector2Array in holes:
+			var bb := Rect2(l[0], Vector2.ZERO)
+			for p in l:
+				bb = bb.expand(p)
+			if bb.position.y < y + h + 0.05 and bb.end.y > y + h - 0.02:
+				gaps.append(v2(bb.position.x, bb.end.x))
+		for s: Vector2 in Cd._sub([v2(e0 * (y + h), L - e1 * (y + h))], gaps):
+			k.bx(str(q[0]), s.x, y + h - 0.02, 0.0, s.y, y + h + 0.05, float(q[2]) + 0.03, 0.02, "nb")
 		y += h
 	var fz: Dictionary = st.get("frieze", {})
 	var top := H - (float(fz["h"]) + 0.36 if not fz.is_empty() else 0.0)

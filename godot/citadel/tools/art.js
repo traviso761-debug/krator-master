@@ -311,6 +311,38 @@ A.pi_bathbed = [2048, 1592, (g, W, H) => { g.save(); g.translate(W / 2, H / 2); 
 
 // ------------------------------------------------------------------ carpets
 function border(g, W, H, w, cols) { const n = cols.length; cols.forEach((c, i) => { const q = w * i / n; g.fillStyle = c; g.fillRect(q, q, W - 2 * q, H - 2 * q); }); }
+// the end wall of the servants' street, as far up as a child can reach: chalk on blue-black limewash, 2.8 m by 1.9
+function chalk(g, pts, col, w, r) {      // a line of chalk: it wanders, and skips where the wall is rough
+  for (let k = 0; k < 3; k++) { g.strokeStyle = col; g.globalAlpha = .42; g.lineWidth = w * (.5 + r() * .5); g.beginPath(); pts.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](p[0] + (r() - .5) * w * .9, p[1] + (r() - .5) * w * .9)); g.stroke(); }
+  g.globalAlpha = 1; g.fillStyle = 'rgba(38,46,64,.75)'; for (let i = 0; i + 1 < pts.length; i++) { const L = Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]), n = Math.ceil(L / 5);
+    for (let k = 0; k < n; k++) if (r() < .55) { const t = r(); g.fillRect(pts[i][0] + (pts[i + 1][0] - pts[i][0]) * t + (r() - .5) * w, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * t + (r() - .5) * w, 1 + r() * 2.2, 1 + r() * 2.2); } } }
+function ringpts(x, y, rx, ry, a0, a1, r, wob = .06) { const o = [], n = 26; for (let i = 0; i <= n; i++) { const a = a0 + (a1 - a0) * i / n; const q = 1 + (r() - .5) * wob; o.push([x + Math.cos(a) * rx * q, y + Math.sin(a) * ry * q]); } return o; }
+A.pi_chalk = [1400, 950, (g, W, H) => { const r = rng(77), Wh = '#efece2', P = '#e58aa0', Y = '#e6cf74', B = '#86b6da', G = '#96c592', O = '#e0955c', V = '#b79ad6';
+  g.fillStyle = '#262e40'; g.fillRect(0, 0, W, H); g.filter = 'blur(34px)'; for (let i = 0; i < 260; i++) { g.fillStyle = `rgba(${r() < .5 ? '150,160,175' : '12,16,26'},${.02 + r() * .05})`; circ(g, r() * W, r() * H, 20 + r() * 130); g.fill(); } g.filter = 'blur(5px)';
+  for (let i = 0; i < 26; i++) { g.save(); g.translate(r() * W, H * (.45 + r() * .5)); g.rotate(r() * 3); g.fillStyle = 'rgba(225,225,215,.045)'; g.fillRect(-60, -16, 120, 32); g.restore(); } g.filter = 'none';      // what a sleeve has rubbed out
+  const L = (p, c, w = 7) => chalk(g, p, c, w, r), O_ = (x, y, a, b, c, w = 7) => L(ringpts(x, y, a, b, -1.4, TAU - 1.2, r), c, w);
+  // the Sultan, as large as the sun, carried by four
+  O_(470, 390, 170, 158, Y, 10); for (let i = 0; i < 17; i++) { const a = TAU * i / 17 + .1; if (Math.sin(a) > .80) continue; L([[470 + Math.cos(a) * 192, 390 + Math.sin(a) * 180], [470 + Math.cos(a) * (236 + r() * 34), 390 + Math.sin(a) * (222 + r() * 34)]], i % 2 ? O : Y, 9); }
+  for (const e of [-1, 1]) { O_(470 + e * 52, 352, 13, 15, Wh, 7); L(ringpts(470 + e * 104, 412, 22, 18, 0, TAU, r), P, 8); } L(ringpts(470, 398, 92, 58, .35, Math.PI - .35, r), P, 9); L(ringpts(470, 392, 18, 12, 0, Math.PI, r), Wh, 6);
+  L([[388, 268], [410, 214], [446, 238], [470, 196], [494, 238], [530, 214], [552, 268], [388, 268]], P, 8); O_(470, 190, 11, 11, B, 7);
+  L([[250, 566], [690, 560]], Wh, 9); L([[330, 566], [336, 526], [604, 524], [612, 562]], O, 7);
+  [[268, 0], [330, 1], [612, 2], [676, 3]].forEach(([x, k]) => { const c = [Wh, G, B, V][k]; O_(x, 604, 17, 17, c, 6); L([[x, 622], [x + 2, 700]], c, 7); L([[x - 24, 570], [x, 640], [x + 24, 570]], c, 6); L([[x - 22, 764], [x + 2, 700], [x + 24, 766]], c, 7); L([[x - 6, 610], [x + 6, 610]], c, 4); for (let j = 0; j < 3; j++) L([[x + 24 + j * 9, 588 + j * 15], [x + 29 + j * 9, 600 + j * 15]], B, 4); });
+  // the dome that nobody has finished
+  L([[1010, 566], [1370, 560]], Wh, 9); for (let i = 0; i < 9; i++) { const x = 1026 + i * 41, h = 230 * Math.sqrt(Math.max(0, 1 - Math.pow((x - 1190) / 176, 2))); if (i < 5) L([[x, 562], [x + (1190 - x) * .10, 562 - h * .55], [x + (1190 - x) * .55, 562 - h * .95], [1190, 562 - 236]], Y, 7); else L([[x, 562], [x - 4, 562 - 34]], Y, 6); }
+  L([[1262, 560], [1300, 400]], Wh, 5); L([[1290, 560], [1326, 402]], Wh, 5); for (let i = 0; i < 7; i++) L([[1267 + i * 5.4, 540 - i * 22], [1295 + i * 5.4, 540 - i * 22]], Wh, 4); O_(1306, 372, 12, 12, P, 5); L([[1306, 386], [1308, 420]], P, 5);
+  // the beast, all wheels
+  L(ringpts(1070, 806, 150, 118, Math.PI, TAU, r), G, 9); L([[920, 808], [1222, 806]], G, 9); for (let j = 0; j < 3; j++) for (let i = 0; i < 6 - j; i++) { const x = 950 + i * 48 + j * 24, y = 780 - j * 38; if (Math.pow((x - 1070) / 142, 2) + Math.pow((y - 806) / 108, 2) < 1) O_(x, y, 17, 15, [Y, P, B][(i + j) % 3], 5); }
+  O_(1250, 786, 34, 28, G, 8); O_(1262, 778, 4, 4, Wh, 5); L([[1238, 800], [1262, 806], [1280, 796]], Wh, 5); for (const x of [958, 1010, 1130, 1184]) L([[x, 810], [x, 850], [x + 16, 852]], G, 9); L([[920, 800], [884, 786], [868, 748], [882, 720]], G, 8);
+  // a cat, larger than the beast's head and quite as important
+  O_(116, 700, 52, 74, O, 8); O_(120, 594, 40, 34, O, 8); L([[90, 572], [84, 536], [110, 560]], O, 7); L([[132, 560], [156, 534], [152, 574]], O, 7); for (const e of [-1, 1]) { L([[120 + e * 12, 588], [120 + e * 12, 598]], Wh, 6); for (let k = -1; k < 2; k++) L([[120 + e * 20, 604 + k * 5], [120 + e * 66, 602 + k * 15]], Wh, 3.5); } L([[166, 748], [212, 738], [222, 690], [200, 660]], O, 9);
+  // the river with its fish, a hopping game, hands
+  for (let j = 0; j < 3; j++) { const p = []; for (let i = 0; i <= 40; i++) p.push([20 + i * 34, 884 + j * 17 + Math.sin(i * .8 + j) * 9]); L(p, B, 7); }
+  for (let i = 0; i < 5; i++) { const x = 330 + i * 214 + r() * 40, y = 896 + r() * 18; L([[x, y], [x + 18, y - 9], [x + 36, y], [x + 18, y + 9], [x, y], [x - 12, y - 9], [x - 12, y + 9], [x, y]], [P, Y, Wh][i % 3], 5); }
+  for (let i = 0; i < 8; i++) { const y = 860 - i * 50, two = i % 3 === 1; for (const e of two ? [-1, 1] : [0]) L([[786 + e * 25 - 23, y], [786 + e * 25 + 23, y], [786 + e * 25 + 23, y - 46], [786 + e * 25 - 23, y - 46], [786 + e * 25 - 23, y]], [Wh, V][two ? 1 : 0], 5); }
+  for (let i = 0; i < 9; i++) { g.save(); g.translate(880 + (i % 5) * 104 + r() * 30, 640 + (i / 5 | 0) * 66 + r() * 16); g.rotate((r() - .5) * .8); g.scale(.62 + r() * .3, .62 + r() * .3); g.globalAlpha = .55; g.fillStyle = [P, B, Y, Wh, G][i % 5]; circ(g, 0, 0, 19); g.fill(); for (let f = 0; f < 5; f++) { g.save(); g.rotate(-1.0 + f * .42 - (f === 0 ? .35 : 0)); g.fillRect(-5, -46 + (f === 0 ? 12 : Math.abs(f - 2) * 4), 10, 40); g.restore(); } g.globalAlpha = 1; g.restore(); }
+  O_(884, 92, 44, 44, Wh, 7); O_(866, 84, 5, 5, Wh, 5); O_(900, 86, 5, 5, Wh, 5); L([[866, 106], [884, 114], [902, 104]], Wh, 5); for (let i = 0; i < 16; i++) { const x = 700 + r() * 660, y = 30 + r() * 210; if (Math.hypot(x - 884, y - 92) < 70) continue; for (let k = 0; k < 3; k++) { const a = k * TAU / 6 + r() * .3; L([[x - Math.cos(a) * 12, y - Math.sin(a) * 12], [x + Math.cos(a) * 12, y + Math.sin(a) * 12]], [Y, Wh][i % 2], 4); } }
+  L([[60, 420], [60, 320], [118, 262], [178, 320], [178, 420], [60, 420]], P, 7); L([[104, 420], [104, 368], [136, 368], [136, 420]], Y, 6); { const p = []; for (let i = 0; i < 20; i++) p.push([160 + i * 4 + Math.cos(i * .9) * 14, 262 - i * 11 + Math.sin(i * .9) * 10]); L(p, Wh, 5); }
+}];
 A.rg_river = [1024, 1536, (g, W, H) => {      // a garden to unroll in winter: channels with fish, beds, a pool where they meet
   border(g, W, H, 120, [C.nv, C.cr, C.cr, C.cr, C.cr, C.nv]); const b = 62; for (let i = 0; i < 40; i++) { const x = 60 + (W - 120) * i / 39; for (const y of [60, H - 60]) bloom(g, x, y, 17, 6, [round_(i / 13), C.wh], 1); } for (let i = 1; i < 60; i++) { const y = 60 + (H - 120) * i / 60; for (const x of [60, W - 60]) bloom(g, x, y, 17, 6, [round_(i / 13), C.wh], 1); }
   const x0 = 120, y0 = 120, w = W - 240, h = H - 240; g.fillStyle = '#143d2c'; g.fillRect(x0, y0, w, h); const r = rng(9);

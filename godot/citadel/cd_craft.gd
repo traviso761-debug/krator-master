@@ -539,7 +539,7 @@ static func book_wheel(k: Cd, r: float, h: float, hue: String, keys: Array, seed
 		var e := r / cos(PI / 8.0)
 		p.tube("gilt", PackedVector3Array([Vector3(0, 0.34, e - 0.05), Vector3(0, h - 0.5, e - 0.05)]), 0.055, 10)
 		p.tube("gilt", PackedVector3Array([Vector3(0, h + 0.62, 0.34), Vector3(0, h - 0.10, e * 0.62), Vector3(0, h - 0.33, e + 0.30), Vector3(0, h - 0.22, e + 0.52), Vector3(0, h - 0.02, e + 0.60)]), [0.03, 0.035, 0.035, 0.03, 0.008], 8, true)
-		p.lathe_at("brass", v2(0.0, e + 0.42), PackedVector2Array([v2(0.0, h - 0.36), v2(0.02, h - 0.37), v2(0.035, h - 0.46), v2(0.05, h - 0.50), v2(0.0, h - 0.49)]), 12)
+		p.lathe_at("brass", v2(0.0, e + 0.42), PackedVector2Array([v2(0.0, h - 0.49), v2(0.05, h - 0.50), v2(0.035, h - 0.46), v2(0.02, h - 0.37), v2(0.0, h - 0.36)]), 12)
 		p.pop()
 	return nm
 

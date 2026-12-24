@@ -79,7 +79,7 @@ static func _bs(k: int, t: float) -> float:
 ## [x0, z0, x1, z1, its ground]: what stands or grows there. Between them the ground runs from one to the next
 const INNER := [[-70, 5, 70, 96, -1.5], [-155, 6, -69.4, 104.6, -1.2], [-155, 110.4, -64, 163, -0.4], [-155, 169, -64, 234, 0.8], [-202, 26, -157, 103, 0.9], [-202, 111, -157, 166, 0.4], [-206, 176, -160, 224, 1.2],
 	[69.6, 60.4, 138, 72, -1.2], [74, 20, 116, 58, -1.1], [89, 73, 206, 97, -0.9], [102, 104, 132, 140, -0.3], [99, 143, 162, 149, 0.0], [133.6, 98, 143, 142, -0.3], [144, 98, 202, 128.2, 0.0],
-	[100, 160, 137, 230, 1.0], [144, 146, 203, 246, 0.4], [177, 128.9, 203, 146, 0.4], [89, 100, 98, 232, 1.0], [-62, 217, 62, 244, 4.4], [140, 15, 196, 71, -1.2]]
+	[100, 160, 137, 230, 1.0], [144, 146, 203, 246, 0.4], [177, 128.9, 203, 146, 0.4], [145, 130, 177.5, 141.8, 0.4], [89, 100, 98, 232, 1.0], [-62, 217, 62, 244, 4.4], [140, 15, 196, 71, -1.2]]
 
 
 ## the ground's height inside the walls, and how far inside one of those places the point lies (metres; less than 0: between them)
@@ -104,6 +104,8 @@ static func dug(x: float, z: float) -> bool:
 	if absf(x) < 63.0 and z > 6.0 and z < 243.0 or absf(x) < 70.0 and z > 13.0 and z < 97.0 or absf(x) < 26.0 and z < 14.0:
 		return true
 	if x > 62.0 and x < 89.6 and z > 98.0 and z < 242.0 or x > 62.0 and x < 98.0 and z > 232.0 and z < 242.0 or v2(x - 168.0, z - 43.0).length() < 29.5:
+		return true
+	if x > 189.0 and x < 193.0 and z > 127.0 and z < 136.0:      # (the ramp from the fuel court down to the furnace)
 		return true
 	var d := v2(x + 126.0, z - 70.0)
 	var a := (d.x + d.y) * 0.70711

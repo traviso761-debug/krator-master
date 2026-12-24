@@ -36,6 +36,10 @@ const FAM := {
 	"mb": {"lib": "stone.marble.calacatta", "tile": 2.6, "turn_k": 0.8, "sat": 0.0, "norm": true, "macro_k": 0.2, "nscale": 0.18, "rough_mul": 0.55, "spec": 0.5},      # a coloured marble
 	"sy": {"s": "sn_glow", "lib": "glass.frosted", "glows": 1.0, "energy": 0.9, "tile": 0.7, "lit": 1.0, "rim": 0.6},                                            # coloured glass or syrup with a lamp behind it
 	"ln": {"s": "sn_glow", "lib": "glass.frosted", "glows": 1.0, "energy": 1.5, "tile": 0.7, "lit": 1.0, "rim": 0.6, "eve": 0.05},                               # ... whose lamp is lit at dusk
+	"sd": {"lib": "fruit.seeds", "tile": 0.55, "sat": 0.0, "norm": true, "macro_k": 0.25, "nscale": 1.0, "spec": 0.3},                                            # grain, in the heap
+	"wo": {"lib": "wool.fleece", "tile": 0.22, "sat": 0.0, "norm": true, "macro_k": 0.2, "nscale": 1.0, "rough_add": 0.2, "spec": 0.1},                          # wool
+	"bu": {"lib": "cloth.weave.burlap", "tile": 0.30, "sat": 0.0, "norm": true, "macro_k": 0.4, "nscale": 0.8, "rough_add": 0.2, "spec": 0.1, "both": true},     # sacking
+	"pp": {"lib": "paper.parchment", "tile": 1.2, "sat": 0.3, "norm": true, "macro_k": 0.4, "nscale": 0.5, "rough_add": 0.1, "spec": 0.2, "both": true},         # paper on laths, painted
 	"cu": {"lib": "stone.cut", "tile": 2.4, "sat": 0.1, "norm": true, "macro_k": 0.5, "nscale": 0.6, "spec": 0.4},                                               # cut stone
 }
 
@@ -167,6 +171,7 @@ const CD := {
 	"pi.scale": {"cs": "cd_pic", "art": "pi_scale", "size": Vector2(4.0, 4.0), "metres": true, "tess": 0.0, "age": 0.1, "rough": 0.16, "sat": 0.95, "gi": Color(0.03, 0.10, 0.35)},      # (a peacock's neck: UV in feathers)
 	"pi.net": {"cs": "cd_pic", "art": "pi_net", "size": Vector2(19.3, 8.8), "metres": true, "tess": 0.0, "age": 0.2, "gi": Color(0.62, 0.62, 0.55)},      # (the hall's vault)
 	"pi.stair": {"cs": "cd_pic", "art": "pi_stair", "size": Vector2(4.5, 6.0), "tess": 0.0, "age": 0.12, "rough": 0.22, "sat": 1.12, "tint": Vector3(0.62, 0.62, 0.62), "gi": Color(0.30, 0.24, 0.26)},      # (thirty-six risers, a maker to each)
+	"pi.chalk": {"cs": "cd_pic", "art": "pi_chalk", "size": Vector2(2.8, 1.9), "tess": 0.0, "age": 0.25, "rough": 0.9, "sat": 1.0},      # (the servants' children's wall)
 	"pi.pips": {"cs": "cd_pic", "art": "pi_pips", "size": Vector2(1.2, 0.36), "tess": 0.0, "age": 0.35, "rough": 0.42, "sat": 1.0},      # (the place-stones' numbers)
 	"pi.band": {"cs": "cd_pic", "art": "pi_band", "size": Vector2(4.8, 0.6), "metres": true, "tess": 0.0, "age": 0.3},
 	"gl.wheel": {"cs": "cd_glass", "art": "gl_wheel", "size": Vector2(10.0, 10.0)},
@@ -220,6 +225,21 @@ const CD := {
 	"wa.still": {"cs": "cd_still", "cast": false, "gi": Color(0.004, 0.006, 0.006)},
 	"wa.cold": {"cs": "cd_still", "fall": Vector3(-5.6, -15.0, 0.30), "seen": 0.34, "deep": Vector3(0.0015, 0.0085, 0.0165), "cast": false, "gi": Color(0.01, 0.03, 0.05)},      # (the bath's cold pool, under its wave)
 	"wa.bed": {"cs": "cd_water", "art": "pi_bathbed", "lib": "stone.marble.calacatta", "bed_size": Vector2(9.6, 7.46), "depth": 1.05, "body": Vector3(0.002, 0.030, 0.034), "see": 0.94, "rip": 0.030, "scale": 0.9, "caustic": 0.75, "cast": false, "gi": Color(0.10, 0.22, 0.24)},      # (the Sultan's pool: its bed is a picture of itself)
+	# the yard: dye, what has been in it, suds; the beasts' armour, soap, laths, ash
+	"dye": {"cs": "cd_dye", "mode": 0, "lib": "plaster.white_stucco_02", "cast": false, "gi": Color(0.2, 0.1, 0.1)}, "dye.p": {"cs": "cd_dye", "mode": 1, "lib": "plaster.white_stucco_02", "gi": Color(0.5, 0.4, 0.35)}, "dye.w": {"cs": "cd_dye", "mode": 2, "lib": "plaster.white_stucco_02", "gi": Color(0.3, 0.2, 0.2)},
+	"dyed": {"cs": "cd_dyed", "n": 57.0, "gi": Color(0.4, 0.1, 0.15)},
+	"suds": {"cs": "cd_suds", "gi": Color(0.8, 0.82, 0.85)}, "bubb": {"cs": "cd_bubble", "cast": false, "gi": Color(0.5, 0.5, 0.5)},
+	"li.d0": {"cs": "cd_water", "lib": "stone.marble.calacatta", "body": Vector3(0.36, 0.012, 0.012), "see": 0.0, "flow": Vector2(0.0, 0.5), "rip": 0.07, "scale": 3.4, "cast": false, "gi": Color(0.3, 0.02, 0.02)},
+	"li.d1": {"cs": "cd_water", "lib": "stone.marble.calacatta", "body": Vector3(0.70, 0.26, 0.006), "see": 0.0, "flow": Vector2(0.0, 0.62), "rip": 0.07, "scale": 3.4, "cast": false, "gi": Color(0.6, 0.2, 0.02)},
+	"li.d2": {"cs": "cd_water", "lib": "stone.marble.calacatta", "body": Vector3(0.004, 0.20, 0.22), "see": 0.0, "flow": Vector2(0.0, 0.44), "rip": 0.07, "scale": 3.4, "cast": false, "gi": Color(0.02, 0.2, 0.2)},
+	"li.d3": {"cs": "cd_water", "lib": "stone.marble.calacatta", "body": Vector3(0.012, 0.024, 0.20), "see": 0.0, "flow": Vector2(0.0, 0.56), "rip": 0.07, "scale": 3.4, "cast": false, "gi": Color(0.02, 0.03, 0.2)},
+	"li.d4": {"cs": "cd_water", "lib": "stone.marble.calacatta", "body": Vector3(0.40, 0.012, 0.11), "see": 0.0, "flow": Vector2(0.0, 0.50), "rip": 0.07, "scale": 3.4, "cast": false, "gi": Color(0.4, 0.02, 0.1)},
+	"glyp": {"lib": "shell.glyptodont", "tile": 0.95, "macro_k": 0.4, "nscale": 1.2, "spec": 0.3, "tint": "f0dfc0"},
+	"hide": {"lib": "hide.pachyderm", "tile": 0.9, "sat": 0.4, "norm": true, "tint": "8a7360", "macro_k": 0.4, "nscale": 1.0, "spec": 0.25},
+	"soap": {"lib": "wax.tallow", "tile": 0.7, "macro_k": 0.5, "nscale": 0.4, "spec": 0.4, "tint": "efe2b4"}, "soap.g": {"lib": "wax.tallow", "tile": 0.7, "sat": 0.0, "norm": true, "tint": "8d9a5a", "macro_k": 0.5, "nscale": 0.4, "spec": 0.4},
+	"lath": {"lib": "wood.bamboo_wall", "tile": 0.8, "macro_k": 0.2, "nscale": 0.6, "spec": 0.3, "tint": "f2dcae"}, "reedm": {"lib": "fibre.reedmat", "tile": 1.2, "macro_k": 0.3, "nscale": 0.9, "spec": 0.15, "tint": "efdcb0"},
+	"bamb": {"lib": "bark.bamboo.jade", "tile": 0.8, "macro_k": 0.2, "nscale": 0.6, "spec": 0.4}, "ashe": {"lib": "ash.hearth", "tile": 1.1, "macro_k": 0.4, "nscale": 0.9, "spec": 0.1}, "husk": {"lib": "organic.husk.dry", "tile": 0.4, "sat": 0.2, "norm": true, "tint": "d9c08a", "macro_k": 0.2, "nscale": 0.8, "spec": 0.15, "both": true},
+	"rutt": {"lib": "ground.road.ruts", "tile": 3.0, "macro_k": 0.4, "nscale": 0.9, "spec": 0.15}, "hay": {"lib": "straw.bedding", "tile": 1.1, "macro_k": 0.4, "nscale": 1.1, "spec": 0.12, "tint": "f2cf74", "gain": 1.25}, "meado": {"lib": "ground.moss001", "tile": 2.2, "macro_k": 0.6, "nscale": 0.8, "spec": 0.1, "tint": "a9b060"},
 	"tow.0": {"cs": "cd_towel", "pat": 0, "gi": Color(0.62, 0.36, 0.34)}, "tow.1": {"cs": "cd_towel", "pat": 1, "gi": Color(0.62, 0.36, 0.34)}, "tow.2": {"cs": "cd_towel", "pat": 2, "gi": Color(0.62, 0.36, 0.34)}, "tow.3": {"cs": "cd_towel", "pat": 3, "gi": Color(0.70, 0.60, 0.56)}, "tow.4": {"cs": "cd_towel", "pat": 4, "gi": Color(0.50, 0.08, 0.08)},
 	"pearl": {"cs": "cd_pearl", "gi": Color(0.80, 0.72, 0.66)},
 	"paper": {"cs": "cd_paper", "share": 0.9, "lamp": Vector3(0.30, 0.20, 0.10), "gi": Color(0.6, 0.58, 0.5)},      # (mulberry paper with the shadows of leaves)
@@ -334,14 +354,15 @@ func spec(key: String) -> Dictionary:
 	var d := key.find(".")
 	if d > 0 and FAM.has(key.left(d)):
 		var hue := key.substr(d + 1).get_slice(".", 0)
-		if HUES.has(hue):
+		var hex: String = hue.substr(1) if hue.begins_with("#") else str(HUES.get(hue, ""))      # ("sd.#7a1420": any colour at all)
+		if hex != "":
 			var s: Dictionary = (FAM[key.left(d)] as Dictionary).duplicate()
 			if s.has("glows"):
-				var c: Vector3 = lin(HUES[hue])
+				var c: Vector3 = lin(hex)
 				s["glow"] = c / maxf(0.02, maxf(c.x, maxf(c.y, c.z)))
 				s.erase("glows")
 			else:
-				s["tint"] = HUES[hue]
+				s["tint"] = hex
 			if key.ends_with(".m"):      # matt
 				s["rough_add"] = float(s.get("rough_add", 0.0)) + 0.3
 			added[key] = s
@@ -449,6 +470,8 @@ func mat(key: String) -> Material:
 				m.set_shader_parameter(n, tex(q[0], q[1]))
 		"cd_water":
 			m.set_shader_parameter("bed", pic_ if pic_ != null else tex(lib, "albedo"))
+		"cd_dye":
+			m.set_shader_parameter("grain", tex(lib, "roughness"))
 		"cd_paper", "cd_towel", "cd_lens":
 			m.set_shader_parameter("day", _day * float(s.get("share", 1.0)))
 			suns.append([m, float(s.get("share", 1.0)), s.get("lamp", Vector3.ZERO)])

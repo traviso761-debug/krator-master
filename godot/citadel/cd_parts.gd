@@ -619,7 +619,7 @@ static func glyptodont(k: Cd, l := 2.4, shell := G, skin := "brz", trim := G) ->
 			var q := pow(cos(a), 0.62)
 			r.append(Vector3(cos(b) * R.x * q, y0 + R.y * pow(sin(a), 0.9), sin(b) * R.z * q - 0.02 * s))
 		rows.append(r)
-	p.sheet(shell, rows, true, 1.0)
+	p.sheet(shell, rows, true, -1.0)
 	var rim := PackedVector3Array()
 	for i in 33:
 		var b := TAU * i / 32.0
