@@ -353,6 +353,7 @@ func _came(who: String, town: KCharFigure) -> void:
 		if not _on_edge(r):
 			fair.append("%s: on edge at %d of %d steps" % [clip, r["edged"], r["trod"]])
 	var hands := []
+	var grips := []
 	for clip: String in KNEES:
 		var then := _on_knee(town, "came/" + clip, KNEES[clip][0], KNEES[clip][1], step)
 		if _kneels(then):
@@ -360,7 +361,18 @@ func _came(who: String, town: KCharFigure) -> void:
 		var now := _on_knee(town, clip, KNEES[clip][0], KNEES[clip][1], step)
 		if clip in AT_THE_FLOOR and absf(now["hand"] - then["hand"]) > 2.0 * KNEE:
 			hands.append("%s %.1f, not %.1f" % [clip, now["hand"], then["hand"]])
+		var by := 0.0
+		for i in now["grip"].size():
+			by = maxf(by, (now["grip"][i] as Vector3).distance_to(then["grip"][i]))
+		if by > GRIP and not clip in STRETCHED:
+			grips.append("%s's hands %.1f cm" % [clip, by])
 	ok("%s keeps the hands that work near the floor as high over it" % who, hands.is_empty(), ", ".join(PackedStringArray(hands)))
+	var came := town.player.get_animation_library("came")
+	for clip: String in came.get_animation_list():
+		if not clip in KNEES and not _holds(came.get_animation(clip), town.player.get_animation(clip)):
+			grips.append(clip)
+	ok("%s keeps hold of a weapon, and of what is in both hands: nothing above the legs is turned, and two hands move as one" % who, grips.is_empty(), ", ".join(PackedStringArray(grips)))
+	ok("... and the arms of one who chops on a knee are found to be", not _holds(came.get_animation("axe_chop"), town.player.get_animation("axe_chop")))
 	ok("%s in each of these clips as it came is found at fault" % who, fair.is_empty(), ", ".join(PackedStringArray(fair)))
 	var went := {}
 	for clip: String in _strikes(town):
@@ -448,6 +460,19 @@ func _every(who: String, town: KCharFigure) -> void:
 		"%d clips; at %.2f of 100 steps, of %d%s" % [others, 100.0 * edged / maxi(1, trod), trod, "" if edgy.is_empty() else "; " + ", ".join(PackedStringArray(edgy))])
 
 
+# whether all but the legs is turned in `b` as it is in `a`, key by key
+func _holds(a: Animation, b: Animation) -> bool:
+	for t in a.get_track_count():
+		var bone := String(a.track_get_path(t).get_concatenated_subnames())
+		if a.track_get_type(t) != Animation.TYPE_ROTATION_3D or "Leg" in bone or "Foot" in bone or "Toe" in bone:
+			continue
+		var u := b.find_track(a.track_get_path(t), Animation.TYPE_ROTATION_3D)
+		for k in a.track_get_key_count(t):
+			if a.track_get_key_value(t, k) != b.track_get_key_value(u, k):
+				return false
+	return true
+
+
 func _creeps(t: Dictionary) -> bool:
 	return t["heel"] <= BALLS[1] and t["under"] <= UNDER
 
@@ -514,6 +539,8 @@ const KNEES := {"axe_chop": [0.0, 1.5], "harvest": [0.0, 4.6], "pick_fruit": [1.
 	"ual_repair": [0.8, 4.1], "kneel_pray": [0.0, INF], "m2m_pray": [0.0, INF], "guari_captive_kneel_bound": [0.0, INF], "pilgrim_prostrate": [3.4, 4.0]}
 const AT_THE_FLOOR := ["axe_chop", "harvest", "pick_fruit", "ual_repair"]
 const CROUCHES := ["sheep_shear", "tent_peg_hammer", "reload_kneel"]
+const STRETCHED := ["ual_repair", "pilgrim_prostrate"]      # an arm reaches down as far as it goes there, and nothing is in both hands
+const GRIP := 0.75                         # cm: by how much two hands may come to lie otherwise to each other
 const KNEE := 1.5                          # cm: how far over the floor a knee that rests on it may be, or in it
 
 
@@ -534,13 +561,15 @@ func _on_knee(fig: KCharFigure, clip: String, from: float, to: float, by: Callab
 	var least := INF
 	var most := -INF
 	var hand := INF
+	var grip := PackedVector3Array()             # how the left hand lies to the right
 	var steps := 0
 	fig.play(clip)
-	for i in 6:                                  # (blended in)
+	for i in ceili(6.0 / fig.cadence):           # (blended in: a giant takes longer)
 		by.call(STEP)
 	fig.player.seek(0.0, true)
 	for i in int(minf(to, fig.player.get_animation(clip).length) / (STEP * fig.cadence)) - 1:
 		by.call(STEP)
+		grip.append((sk.get_bone_global_pose(sk.find_bone("LeftHand")).origin - sk.get_bone_global_pose(sk.find_bone("RightHand")).origin) * 100.0)
 		if (i + 1) * STEP * fig.cadence < from:
 			continue
 		var low := INF
@@ -552,7 +581,7 @@ func _on_knee(fig: KCharFigure, clip: String, from: float, to: float, by: Callab
 		least = minf(least, low)
 		most = maxf(most, low)
 		steps += 1
-	return {"least": least, "most": most, "hand": hand, "steps": steps}
+	return {"least": least, "most": most, "hand": hand, "grip": grip, "steps": steps}
 
 
 # `fig` once through `clip`, in cm for a figure of a man's size: how deep in the floor a sole gets, how far off it both are at once, how
