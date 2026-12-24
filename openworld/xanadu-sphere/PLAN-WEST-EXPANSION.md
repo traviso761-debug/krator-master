@@ -2,7 +2,7 @@
 
 Session 4 of the owner's Greater Xanadu wave (2026-12-21), on `claude/gx-west-bbdc7f`, cut from the SE expansion's branch
 (`claude/gx-bowl-se-00be0a`). Godot only. The method is the SE expansion's (`PLAN-SE-EXPANSION.md`): this file says what
-differs. Nothing here is pushed or merged.
+differs. How the terrain is made, for another session: `handoffs/HANDOFF-TERRAIN-WEST.md`. Not merged as of 2026-12-23.
 
 ## 1. The ground
 
@@ -233,6 +233,8 @@ ground" is metres in the drawn frame. Stations are built by this session; every 
 
 - **The Rift's east wall is a ramp at the seam** ((-17,-5) east: 473.5 m over 8 km). The honest fix is to re-bake Greater
   Xanadu's two west edge tiles from the scale model too, which changes tiles other sessions build on: not done.
+- **The two far-west tiles are smeared west of drawn x about -324.8 km** ((-21,-7) and (-21,-6), some 11 km each): the scale model ends at
+  px 0 and `Land.base` repeats its edge column. No pin stands there. Found 2026-12-23 (`handoffs/HANDOFF-TERRAIN-WEST.md`).
 - **A straight pink wall about 5 km long stands in the far west** (tile (-21,-7), drawn z about -97408, x -324 to -319 km):
   it was in the scale model. Fixed there by edit 56 (d5e897cc9b on `claude/map-keeper`, not merged as of 2026-12-23); the bake
   here is older and still has it. Section 7, "With scale-model edit 56".
