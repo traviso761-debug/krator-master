@@ -1159,3 +1159,60 @@ func tent(keys: Array, poly: PackedVector2Array, y: float, c: Vector2, h: float,
 				sg = -1.0
 			sheet(str(keys[g % keys.size()]), rows, false, sg, true)
 			g += 1
+
+
+## the Song along a line of any kind: at(s) -> [the point on the letters' foot, the way up from it], s metres along; n the side it is read from. From s0, line
+## after line, `gap` of bare ground between; returns where it ended
+func song_along(key: String, ids: Array, h: float, at: Callable, n: Callable, s0 := 0.0, gap := 0.6, step := 0.12) -> float:
+	var s := s0
+	var bf := buf(key)
+	for j in ids.size() * 2:
+		var c: Dictionary = Song.cut(ids[j / 2]) if j % 2 == 0 else {"x": 1.02, "w": gap / h * ROW / SHEET.x, "y": 0.0, "h": ROW / SHEET.y, "long": gap / h}
+		var L := float(c["long"]) * h
+		var m := maxi(1, ceili(L / step))
+		for i in m + 1:
+			var q: Array = at.call(s + L * i / m)
+			var N: Vector3 = (xf.basis * (n.call(s + L * i / m) as Vector3)).normalized()
+			var up: Vector3 = q[1]
+			var T := (xf.basis * up).normalized().cross(N)
+			var b := bf.v.size()
+			for e in 2:
+				bf.v.append(xf * ((q[0] as Vector3) + up.normalized() * h * e))
+				bf.n.append(N)
+				bf.t.append_array(PackedFloat32Array([T.x, T.y, T.z, 1.0]))
+				bf.u.append(Vector2(float(c["x"]) + float(c["w"]) * i / m, float(c["y"]) + float(c["h"]) * (1.0 - e)))
+			if i > 0:
+				var cw := (bf.v[b] - bf.v[b - 2]).cross(bf.v[b + 1] - bf.v[b - 2]).dot(N) < 0.0
+				bf.i.append_array(PackedInt32Array([b - 2, b, b + 1, b - 2, b + 1, b - 1] if cw else [b - 2, b + 1, b, b - 2, b - 1, b + 1]))
+		s += L
+	return s
+
+
+## a dome seen from under it whose gores turn as they rise: keys by turns, n gores, `turn` how far they go round (radians); r, its rise h, from height y; a rib of
+## `rib` between them
+func whirl(keys: Array, c: Vector2, r: float, h: float, y: float, n: int, turn: float, rib := "gilt", o := {}) -> void:
+	var rows: int = o.get("rows", 18)
+	var sub: int = o.get("sub", 3)
+	var r_end: float = o.get("eye", 0.0)
+	var at := func(t: float, a: float) -> Vector3:
+		var q := lerpf(0.0, PI * 0.5, t)
+		var R := maxf(r_end, r * cos(q))
+		var b := a + turn * pow(t, 0.8)
+		return Vector3(c.x + cos(b) * R, y + h * sin(q), c.y + sin(b) * R)
+	for g in n:
+		var a0 := TAU * g / n
+		var sheet_rows: Array = []
+		for j in rows + 1:
+			var row := PackedVector3Array()
+			for i in sub + 1:
+				row.append(at.call(float(j) / rows * 0.985, a0 + TAU / n * i / sub))
+			sheet_rows.append(row)
+		var probe_ := sheet_rows[1] as PackedVector3Array
+		var nn := ((sheet_rows[0] as PackedVector3Array)[1] - (sheet_rows[0] as PackedVector3Array)[0]).cross(probe_[0] - (sheet_rows[0] as PackedVector3Array)[0])
+		var inward := Vector3(c.x, y, c.y) - (sheet_rows[0] as PackedVector3Array)[0]
+		sheet(str(keys[g % keys.size()]), sheet_rows, false, 1.0 if nn.dot(inward) > 0.0 else -1.0)
+		if rib != "":
+			var line := PackedVector3Array()
+			for j in rows + 1:
+				line.append((at.call(float(j) / rows * 0.985, a0) as Vector3).move_toward(Vector3(c.x, y, c.y), 0.012))
+			tube(rib, line, float(o.get("rw", 0.03)), 6)

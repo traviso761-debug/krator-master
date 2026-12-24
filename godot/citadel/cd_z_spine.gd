@@ -76,7 +76,7 @@ static func _part(z: Node3D, rid: String, xs: Array, which: int) -> void:
 					"niche": {"back": h, "hood": ["gn.wh", h], "edge": "gilt", "deep": 0.32, "tiers": 4, "cells": 5, "floor": "cal"}, "bay": what})
 	var st := {
 		"bands": [[0.0, 0.14, "blk"], [0.14, 0.86, "cal"], [0.86, 0.92, "gilt"], [0.92, 3.5, "ta.wh"], [3.5, 3.56, "gilt"], [3.56, 99.0, "gn.wh"]], "wall_h": Y,
-		"at": {"chasm.hill": {"h": 3.6, "head": "persian"}, "wheel.gold": {"orders": [[0.09, -0.05, "gilt"], [0.26, 0.05, "gn.go"], [0.07, 0.07, "gilt"]]}}}
+		"at": {"divan.lattice": {"deep": 0.42}, "chasm.hill": {"h": 3.6, "head": "persian"}, "wheel.gold": {"orders": [[0.09, -0.05, "gilt"], [0.26, 0.05, "gn.go"], [0.07, 0.07, "gilt"]]}}}
 	var win := {}
 	if which == 0:
 		win = {3: [{"x": 0.0, "y": 1.1, "w": 2.6, "h": 4.3, "head": "persian", "orders": [[0.06, -0.03, "gilt"], [0.2, 0.05, "ta.ma"], [0.05, 0.05, "gilt"]], "rev": "ta.go", "fill": "gl.flame", "pic": true, "lamp": [Color(1.0, 0.72, 0.42), 3.2, 16.0, 0.8]}]}

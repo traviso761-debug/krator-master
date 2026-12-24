@@ -310,3 +310,265 @@ static func _taper(n: int, a: float, b: float) -> Array:
 	for j in n:
 		out.append(lerpf(a, b, float(j) / (n - 1)))
 	return out
+
+
+# ------------------------------------------------------------------ the council's things
+## a seat of an office: a low broad throne 1.25 across, its back cut in a shape of its own (one of Cd.outline's), a gilt sign on it (part's name, or "")
+static func seat_of_state(k: Cd, hue: String, head: String, sign_ := "") -> String:
+	var nm := "seat_%s_%s_%s" % [hue, head, sign_]
+	if k.has_part(nm):
+		return nm
+	var bed := Parts.cushion(k, "vt." + hue, 1.06, 0.80, 0.16, "gilt")
+	var pillow := Parts.bolster(k, "br.gold", 0.085, 0.62)
+	var p := k.piece(nm)
+	p.sb("lq." + hue, -0.62, 0.06, -0.50, 0.62, 0.34, 0.44, 0.012)
+	p.bx("gilt", -0.635, 0.29, -0.51, 0.635, 0.325, 0.455, 0.0, "tb")
+	for q: Array in [[-0.55, -0.42], [0.55, -0.42], [-0.55, 0.37], [0.55, 0.37]]:
+		p.lathe_at("gilt", v2(q[0], q[1]), PackedVector2Array([v2(0.0, 0.0), v2(0.05, 0.0), v2(0.055, 0.03), v2(0.035, 0.07)]), 12)
+	var l := Cd.moved(Cd.outline(head, 1.22, 1.36, 8), v2(0.0, 0.32))
+	p.push(Transform3D(Basis(Vector3.RIGHT, -0.10), Vector3(0, 0.0, -0.44)))
+	Parts.raised(p, "lq." + hue, l, -0.04, 0.03)
+	p.push(Transform3D(Basis(Vector3.UP, PI), Vector3(0, 0, -0.08)))
+	var back := PackedVector2Array()
+	for j in range(l.size() - 1, -1, -1):
+		back.append(l[j] * v2(-1.0, 1.0))
+	p.plate("lq." + hue, back, -0.04)
+	p.pop()
+	p.mould("gilt", l, Cd.prof_rope(0.075, 0.06), true)
+	p.plate("da." + hue, Cd.moved(Cd.outline(head, 0.86, 1.02, 8), v2(0.0, 0.44)), 0.045)
+	p.mould("gilt", Cd.moved(Cd.outline(head, 0.86, 1.02, 8), v2(0.0, 0.44)), Cd.prof_rope(0.03, 0.03), true)
+	p.pop()
+	if sign_ != "":
+		p.put_flat(sign_, Transform3D(Basis(Vector3.RIGHT, -0.10).scaled(Vector3.ONE * 0.15), Vector3(0, 1.10, -0.445)), k)
+	p.put_flat(bed, Transform3D(Basis.IDENTITY, Vector3(0, 0.33, 0.0)), k)
+	p.put_flat(pillow, Transform3D(Basis.IDENTITY, Vector3(0, 0.49, -0.30)), k)
+	return nm
+
+
+## the realm cut in stone, r across from the middle: its hills in malachite and white, the Alph let into it in silver, the city a pin of gold; its floor at 0
+static func realm(k: Cd, r: float) -> String:
+	var nm := "realm_%d" % roundi(r * 100)
+	if k.has_part(nm):
+		return nm
+	var p := k.piece(nm)
+	var nz := FastNoiseLite.new()
+	nz.seed = 404
+	nz.frequency = 1.15 / r
+	nz.fractal_octaves = 4
+	var river := func(t: float) -> Vector2:      # (from the hills in the south to the lake in the north)
+		return v2(0.16 * r * sin(t * 7.0) * (1.0 - 0.5 * t) + 0.20 * r * (1.0 - t), lerpf(0.86, -0.50, t) * r)
+	var high := func(q: Vector2) -> float:
+		var d := 9.0
+		for j in 25:
+			d = minf(d, q.distance_to(river.call(j / 24.0)))
+		var e := q.length() / r
+		var hills := pow(clampf(0.5 + 0.9 * nz.get_noise_2d(q.x, q.y), 0.0, 1.0), 1.7)
+		var south := clampf((q.y / r + 0.75) * 0.75, 0.10, 1.25)
+		var lake := smoothstep(0.30, 0.46, q.distance_to(v2(0.0, -0.66 * r)) / r)
+		return (0.02 + 0.30 * r * 0.55 * hills * south * smoothstep(0.03, 0.30, d / r)) * lake * (1.0 - smoothstep(0.93, 1.0, e)) + 0.004
+	var nr := 26
+	var na := 84
+	var H: Array = []
+	for i in nr + 1:
+		var row := PackedVector3Array()
+		for j in na + 1:
+			var a := TAU * (j % na) / na
+			var q := v2(cos(a), sin(a)) * r * maxf(0.002, float(i) / nr)
+			row.append(Vector3(q.x, high.call(q), q.y))
+		H.append(row)
+	for i in nr:
+		for j in na:
+			var a: Vector3 = H[i][j]
+			var b: Vector3 = H[i][j + 1]
+			var c: Vector3 = H[i + 1][j + 1]
+			var d: Vector3 = H[i + 1][j]
+			var m := (a + b + c + d) * 0.25
+			var n := (d - a).cross(b - a)
+			if n.y < 0.0:
+				n = -n
+			n = n.normalized()
+			var steep := n.y < 0.72
+			var key := "laz" if m.y < 0.007 else ("cal" if m.y > 0.085 * r else ("gz.dg" if steep else ("gz.em" if m.y < 0.045 * r else "gz.go")))
+			p.quad(key, a, b, c, d, n)
+	var line := PackedVector3Array()
+	for j in 40:
+		var q: Vector2 = river.call(j / 39.0)
+		line.append(Vector3(q.x, float(high.call(q)) + 0.004, q.y))
+	p.tube("silv", line, 0.010, 6)
+	p.lathe_at("gilt", river.call(0.86) + v2(0.05, 0.0), PackedVector2Array([v2(0.0, 0.085), v2(0.014, 0.06), v2(0.020, 0.045), v2(0.016, 0.03), v2(0.016, 0.0)]), 12)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 12
+	for j in 19:      # pins: red where something is owed, black where somebody has not written
+		var a := rng.randf() * TAU
+		var q := v2(cos(a), sin(a)) * r * sqrt(rng.randf_range(0.05, 0.75))
+		var y: float = high.call(q)
+		p.tube("brass", PackedVector3Array([Vector3(q.x, y, q.y), Vector3(q.x, y + 0.09, q.y)]), 0.0022, 5)
+		p.ball("gz.cr" if j % 4 != 3 else "blk", Vector3(q.x, y + 0.095, q.y), 0.011, 8, 1.0)
+	return nm
+
+
+## a counting frame w by h on a wall, foot at the origin: red lacquer, brass rods, and on each rod seven beads: jade and ivory for what there is, coral for what is owed
+static func abacus(k: Cd, w: float, h: float, rods: int, seed_ := 1) -> String:
+	var nm := "abacus_%d_%d_%d_%d" % [roundi(w * 100), roundi(h * 100), rods, seed_]
+	if k.has_part(nm):
+		return nm
+	var bead := {}
+	var b := h / 9.6
+	for key: String in ["gz.cr", "ic", "gz.em"]:
+		var q := k.piece("bead_%s_%d" % [key, roundi(b * 1000)])
+		q.lathe("gz.wh" if key == "ic" else key, PackedVector2Array([v2(0.018, -b * 0.42), v2(b * 0.30, -b * 0.40), v2(b * 0.60, 0.0), v2(b * 0.30, b * 0.40), v2(0.018, b * 0.42)]), 18)
+		bead[key] = "bead_%s_%d" % [key, roundi(b * 1000)]
+	var p := k.piece(nm)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 900 + seed_
+	for q: Array in [[-w * 0.5, 0.0, w * 0.5, 0.16], [-w * 0.5, h - 0.16, w * 0.5, h], [-w * 0.5, 0.0, -w * 0.5 + 0.16, h], [w * 0.5 - 0.16, 0.0, w * 0.5, h], [-w * 0.5, h * 0.69, w * 0.5, h * 0.69 + 0.09]]:
+		p.bx("lq.cr", q[0], q[1], 0.02, q[2], q[3], 0.20, 0.012)
+	p.bx("lq.bk", -w * 0.5 + 0.1, 0.1, 0.0, w * 0.5 - 0.1, h - 0.1, 0.03, 0.0, "n")
+	for y: float in [0.16, h - 0.18]:
+		p.bx("gilt", -w * 0.5 + 0.16, y, 0.03, w * 0.5 - 0.16, y + 0.02, 0.205, 0.0)
+	for j in rods:
+		var x := -w * 0.5 + 0.16 + (w - 0.32) * (j + 0.5) / rods
+		p.tube("brass", PackedVector3Array([Vector3(x, 0.14, 0.12), Vector3(x, h - 0.14, 0.12)]), 0.012, 7)
+		var up := rng.randi_range(0, 5)
+		var red := j > rods * 0.45 and rng.randf() < 0.8
+		for i in 5:
+			var y := 0.18 + b * (i + 0.5) if i < 5 - up else h * 0.69 - b * (4.5 - i)
+			p.put_flat(bead["gz.cr" if red else ("ic" if i % 2 == 0 else "gz.em")], Transform3D(Basis.IDENTITY, Vector3(x, y, 0.12)), k)
+		var top := rng.randi_range(0, 2)
+		for i in 2:
+			p.put_flat(bead["gz.cr" if red else "gz.em"], Transform3D(Basis.IDENTITY, Vector3(x, h * 0.69 + 0.10 + b * (i + 0.5) if i < top else h - 0.18 - b * (1.5 - i), 0.12)), k)
+	for s: float in [-1.0, 1.0]:
+		for y: float in [0.08, h - 0.08]:
+			p.lathe_z("gilt", Vector3(s * (w * 0.5 - 0.08), y, 0.205), 0.045, 0.02, 14)
+	return nm
+
+
+# ------------------------------------------------------------------ books
+const SPINES := ["maho", "vt.cr", "lq.gr", "lq.nv", "vt.pk", "da.go", "terr", "vt.or", "lq.tq", "vt.vi", "mu.cm"]
+
+
+## a run of books w long, room high, d deep, from the origin along x, backs to +z
+static func _books(p: Cd, x0: float, x1: float, y: float, d: float, room: float, rng: RandomNumberGenerator, keys: Array) -> void:
+	var x := x0
+	var set_ := 0
+	var key := ""
+	var hh := 0.3
+	var t := 0.05
+	while x < x1 - 0.03:
+		if set_ <= 0:
+			set_ = rng.randi_range(1, 7)
+			key = keys[rng.randi() % keys.size()]
+			hh = minf(room * 0.93, rng.randf_range(0.21, 0.36))
+			t = rng.randf_range(0.030, 0.068)
+		set_ -= 1
+		var h2 := hh * rng.randf_range(0.985, 1.0)
+		if rng.randf() < 0.035:      # (a gap, or a few laid flat)
+			var n := rng.randi_range(2, 4)
+			if x + 0.30 < x1:
+				for q in n:
+					p.bx(keys[rng.randi() % keys.size()], x + 0.012 * (q % 2), y + 0.05 * q, d * 0.20, x + 0.27, y + 0.05 * q + 0.046, d * 0.84, 0.0, "b")
+				x += 0.30
+			set_ = 0
+			continue
+		p.bx(key, x, y, d * 0.24, x + t - 0.002, y + h2, d * (0.86 + 0.03 * rng.randf()), 0.0, "bn")
+		x += t
+
+
+## one bay of the library's walls: w wide, h high, n shelves; `kind`: which books
+static func bookcase(k: Cd, w: float, h: float, n: int, seed_: int, o := {}) -> String:
+	var wood: String = o.get("wood", "plank")
+	var d: float = o.get("d", 0.38)
+	var nm := "bookbay_%d_%d_%d_%d_%s" % [roundi(w * 100), roundi(h * 100), n, seed_, wood]
+	if k.has_part(nm):
+		return nm
+	var p := k.piece(nm)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5000 + seed_
+	for s: float in [-1.0, 1.0]:
+		p.bx(wood, minf(s * w * 0.5, s * (w * 0.5 - 0.035)), 0.0, 0.0, maxf(s * w * 0.5, s * (w * 0.5 - 0.035)), h, d, 0.0, "bn")
+	p.bx(wood, -w * 0.5, 0.0, 0.0, w * 0.5, 0.10, d + 0.02, 0.0, "bn")
+	p.bx(wood, -w * 0.5, h - 0.06, 0.0, w * 0.5, h, d + 0.04, 0.0, "n")
+	p.bx("gilt", -w * 0.5, h - 0.075, d - 0.002, w * 0.5, h - 0.06, d + 0.03, 0.0, "n")
+	p.quad("lq.bk", Vector3(-w * 0.5, 0.1, 0.012), Vector3(w * 0.5, 0.1, 0.012), Vector3(w * 0.5, h, 0.012), Vector3(-w * 0.5, h, 0.012), Vector3(0, 0, 1))
+	var step := (h - 0.16) / n
+	for i in n:
+		var y := 0.10 + step * i
+		if i > 0:
+			p.bx(wood, -w * 0.5 + 0.03, y - 0.028, 0.012, w * 0.5 - 0.03, y, d - 0.01, 0.0, "new")
+		if o.get("scrolls", false) and (i + seed_) % 3 == 0:
+			var x := -w * 0.5 + 0.09
+			while x < w * 0.5 - 0.06:
+				for q in 3:
+					if 0.045 + 0.085 * q + 0.045 < step - 0.03 and rng.randf() < 0.9:
+						p.lathe_z("mu.cm", Vector3(x, y + 0.045 + 0.085 * q, d * 0.5), 0.041, d * 0.74, 10)
+						p.lathe_z("maho", Vector3(x, y + 0.045 + 0.085 * q, d * 0.5), 0.015, d * 0.90, 7)
+				x += 0.09
+		else:
+			_books(p, -w * 0.5 + 0.045, w * 0.5 - 0.045, y, d, step - 0.03, rng, o.get("keys", SPINES))
+	return nm
+
+
+## a wheel of books: an eight-sided press r to its faces' middle, h high, that turns on a pivot when it is pushed. `keys`: its bindings; hue: its lacquer
+static func book_wheel(k: Cd, r: float, h: float, hue: String, keys: Array, seed_ := 1) -> String:
+	var nm := "bookwheel_%s_%d_%d" % [hue, roundi(r * 100), seed_]
+	if k.has_part(nm):
+		return nm
+	var w := 2.0 * r * tan(PI / 8.0) - 0.14
+	var wheel := k.wheel_part("gilt", 8)
+	var made: Array = []
+	for j in 8:
+		made.append(bookcase(k, w, h - 1.55, roundi((h - 1.55) / 0.41), seed_ * 10 + j, {"wood": "lq." + hue, "keys": keys, "d": 0.36, "scrolls": true}))
+	var p := k.piece(nm)
+	var ring := func(q: float) -> PackedVector2Array: return Cd.ring(8, q / cos(PI / 8.0), Vector2.ZERO, PI / 8.0)
+	p.prism("lq." + hue, ring.call(r), 0.34, 0.92, {"top": true, "bot": true})
+	p.prism("gilt", ring.call(r + 0.03), 0.86, 0.92, {"top": true, "bot": true})
+	p.prism("gilt", ring.call(r + 0.03), 0.34, 0.40, {"top": true, "bot": true})
+	p.prism("lq." + hue, ring.call(r + 0.10), h - 0.60, h - 0.42, {"top": true, "bot": true})
+	p.prism("gilt", ring.call(r + 0.14), h - 0.42, h - 0.36, {"top": true, "bot": true})
+	p.taper("rf.go", ring.call(r + 0.42), h - 0.38, ring.call(0.34), h + 0.62, {"top": true, "bot": true})
+	p.lathe("gilt", PackedVector2Array([v2(0.34, h + 0.60), v2(0.40, h + 0.68), v2(0.22, h + 0.86), v2(0.30, h + 1.02), v2(0.10, h + 1.24), v2(0.05, h + 1.6), v2(0.0, h + 1.7)]), 24)
+	for j in 8:
+		var a := TAU * j / 8.0
+		p.push(Transform3D(Basis(Vector3.UP, a), Vector3.ZERO))
+		p.put_flat(made[j], Transform3D(Basis.IDENTITY, Vector3(0, 0.92, r - 0.34)), k)
+		p.put_flat(wheel, Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * 0.18), Vector3(0, 0.63, r)), k)
+		# a bar to push it by, a little bell under the eave
+		p.tube("maho", PackedVector3Array([Vector3(-w * 0.36, 1.02, r + 0.02), Vector3(-w * 0.36, 1.02, r + 0.20), Vector3(w * 0.36, 1.02, r + 0.20), Vector3(w * 0.36, 1.02, r + 0.02)]), 0.022, 8, true)
+		p.pop()
+		p.push(Transform3D(Basis(Vector3.UP, a + PI / 8.0), Vector3.ZERO))
+		var e := r / cos(PI / 8.0)
+		p.tube("gilt", PackedVector3Array([Vector3(0, 0.34, e - 0.05), Vector3(0, h - 0.5, e - 0.05)]), 0.055, 10)
+		p.tube("gilt", PackedVector3Array([Vector3(0, h + 0.62, 0.34), Vector3(0, h - 0.10, e * 0.62), Vector3(0, h - 0.33, e + 0.30), Vector3(0, h - 0.22, e + 0.52), Vector3(0, h - 0.02, e + 0.60)]), [0.03, 0.035, 0.035, 0.03, 0.008], 8, true)
+		p.lathe_at("brass", v2(0.0, e + 0.42), PackedVector2Array([v2(0.0, h - 0.36), v2(0.02, h - 0.37), v2(0.035, h - 0.46), v2(0.05, h - 0.50), v2(0.0, h - 0.49)]), 12)
+		p.pop()
+	return nm
+
+
+## a library ladder, its foot at the origin, leaning back (-z) to height h
+static func ladder(k: Cd, h: float, lean := 0.62) -> String:
+	var nm := "ladder_%d" % roundi(h * 100)
+	if k.has_part(nm):
+		return nm
+	var p := k.piece(nm)
+	for s: float in [-0.22, 0.22]:
+		p.tube("maho", PackedVector3Array([Vector3(s, 0.05, 0), Vector3(s, h, -lean)]), 0.024, 8, true)
+		p.lathe_z("brass", Vector3(s, 0.045, 0.0), 0.045, 0.03, 12)
+	var n := int(h / 0.29)
+	for j in range(1, n):
+		var t := float(j) / n
+		p.tube("maho", PackedVector3Array([Vector3(-0.22, h * t, -lean * t), Vector3(0.22, h * t, -lean * t)]), 0.016, 7)
+	return nm
+
+
+## an ear trumpet a metre long, its bell at the origin opening to -z: a brass flower at a lattice
+static func ear(k: Cd) -> String:
+	if k.has_part("ear"):
+		return "ear"
+	var p := k.piece("ear")
+	p.push(Transform3D(Basis(Vector3.RIGHT, -PI * 0.5), Vector3.ZERO))
+	p.lathe("brass", PackedVector2Array([v2(0.17, 0.0), v2(0.12, -0.05), v2(0.075, -0.13), v2(0.045, -0.26), v2(0.028, -0.45)]), 24)
+	p.lathe("brass", PackedVector2Array([v2(0.17, 0.0), v2(0.12, -0.05), v2(0.075, -0.13), v2(0.045, -0.26), v2(0.028, -0.45)]), 24, 0.0, TAU, true)
+	p.pop()
+	p.tube("brass", PackedVector3Array([Vector3(0, 0, 0.44), Vector3(0, -0.02, 0.60), Vector3(0.02, -0.10, 0.74), Vector3(0.05, -0.12, 0.88), Vector3(0.06, -0.08, 0.98)]), [0.028, 0.024, 0.02, 0.016, 0.013], 10, true)
+	p.ball("cal", Vector3(0.06, -0.075, 0.99), 0.018, 10, 1.0)
+	return "ear"

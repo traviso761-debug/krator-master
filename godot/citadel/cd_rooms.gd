@@ -75,7 +75,7 @@ static func doors(r: Dictionary, a: Vector2, b: Vector2, st: Dictionary) -> Arra
 		op["h"] = float(op.get("h", l["h"]))
 		if (l["o"] as Dictionary).has("at_y"):
 			op["y"] = float(l["o"]["at_y"]) - float((_by[r["id"]] as Dictionary)["y"])
-		op["deep"] = maxf(off, 0.12)
+		op["deep"] = float(op.get("deep", maxf(off, 0.12)))
 		op["link"] = l
 		out.append(op)
 	return out

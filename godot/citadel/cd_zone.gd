@@ -132,6 +132,43 @@ func hour(day: float, dark: float, tint: Color) -> void:
 			l.light_energy = float(q[1]) * lerpf(float(q[3]), 1.0, dark)
 		l.set_meta("e", l.light_energy)
 		l.visible = l.light_energy > 0.002
+	for q: Array in still:
+		(q[0] as Node3D).visible = day > 0.02
+		var c: Color = (q[1] as Color) * tint
+		((q[0] as MeshInstance3D).material_override as ShaderMaterial).set_shader_parameter("col", Vector3(c.r, c.g, c.b) * float(q[2]) * day)
+
+
+var still: Array = []      # [the beam, its colour, its strength]
+
+
+## a beam of daylight that stands still (sent down a shaft by a mirror): its mouth's frame (z the way it goes), w by h across, long; e: how bright in the air
+func beam(nm: String, fr: Transform3D, w: float, h: float, long: float, e: float, o := {}) -> void:
+	var c := fr * Vector3(0, 0, long * 0.5)
+	var half := (fr.basis.x * w * 0.5).abs() + (fr.basis.y * h * 0.5).abs() + (fr.basis.z * long * 0.5).abs()
+	var m := ShaderMaterial.new()
+	m.shader = load("res://citadel/shaders/cd_shaft.gdshader")
+	if o.has("art"):
+		m.set_shader_parameter("pic", mats.call("art", str(o["art"])))
+	m.set_shader_parameter("half_size", Vector2(w, h) * 0.5)
+	m.set_shader_parameter("round_", o.get("round", true))
+	m.set_shader_parameter("to_win", Projection(fr.affine_inverse() * Transform3D(Basis.IDENTITY, c)))
+	m.set_shader_parameter("sun", Vector3(0, 0, -1))
+	m.set_shader_parameter("lo", -half)
+	m.set_shader_parameter("hi", half)
+	m.set_shader_parameter("k", o.get("k", 0.02))
+	m.set_shader_parameter("dust", o.get("dust", 0.55))
+	var cube := BoxMesh.new()
+	cube.size = half * 2.0
+	var mi := MeshInstance3D.new()
+	mi.name = nm
+	mi.mesh = cube
+	mi.material_override = m
+	mi.position = c
+	mi.layers = layers()
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	add_child(mi)
+	still.append([mi, o.get("col", Color(1.0, 0.95, 0.84)), e])
 
 
 # ------------------------------------------------------------------ the sun through stained glass

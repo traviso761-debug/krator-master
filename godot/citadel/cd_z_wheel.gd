@@ -200,7 +200,7 @@ static func _saffron(z: Node3D) -> void:
 	var a := o.duplicate()
 	a["sides"] = [-1.0]
 	var b := o.duplicate()
-	b["sides"] = [1.0]
+	b["sides"] = [-1.0]
 	Sets.flight(z, Vector3(20.3, 3.7, -21.12), v2(-1, 0), 1.7, 3.7, 7.04, a)
 	k.sb("mb.go", 20.3, 3.42, -21.97, 21.97, 3.7, -20.3, 0.0)
 	Sets.flight(z, Vector3(21.12, 7.4, -13.26), v2(0, -1), 1.7, 3.7, 7.04, b)
@@ -278,13 +278,13 @@ static func _opal(z: Node3D) -> void:
 	var k: Cd = z.k
 	var r := Rooms.dress(z, "wheel.opal", {
 		"floor": {"key": "cal", "border": [[0.32, "amaz"], [0.04, "brass"]], "pic": ["fi.wave", 6.4, 6.4, "round"]},
-		"bands": [[0.0, 0.18, "amaz"], [0.18, 1.1, "gz.tq"], [1.1, 1.17, "gilt"], [1.17, 4.5, "mtur"], [4.5, 4.58, "gilt"], [4.58, 5.3, "ink.w"], [5.3, 99.0, "ta.tq"]],
-		"frieze": {"ids": ["sea"], "y": 4.61, "h": 0.66, "key": "ink.w"},
+		"bands": [[0.0, 0.18, "amaz"], [0.18, 1.1, "gz.tq"], [1.1, 1.17, "gilt"], [1.17, 3.76, "mtur"], [3.76, 3.82, "gilt"], [3.82, 4.40, "ink.w"], [4.40, 99.0, "ta.tq"]], "wall_h": 4.95,
+		"frieze": {"ids": ["sea"], "y": 3.84, "h": 0.54, "key": "ink.w"},
 		"door": {"g": {"orders": [[0.08, -0.05, "gilt"], [0.24, 0.05, "opal"], [0.06, 0.06, "gilt"]], "rev": "ta.tq"}},
 		"wall": [{"what": "niche", "w": 0.74, "h": 1.5, "y": 1.45, "head": "persian", "gap": 0.42, "orders": [[0.05, -0.03, "gilt"], [0.10, 0.04, "gz.wh"]], "niche": {"back": "vt.bk", "hood": ["gz.tq", "gz.wh"], "edge": "gilt", "deep": 0.32, "tiers": 3, "cells": 5, "floor": "blk"}}],
-		"corn": {"honey": ["gz.wh", "gz.tq", "opal"], "edge": "gilt", "tiers": 4, "wide": 0.40, "hi": 0.28, "out": 0.19},
-		"ceil": {"k": "dome", "r": 3.7, "soffit": "ta.tq", "ring": ["opal", "gz.tq"], "tiers": 2, "hi": 0.3, "out": 0.2, "keys": ["opal"], "gores": 16, "lobe": 0.05, "h": 2.4, "rib": "gilt", "eye": "gilt", "eye_r": 0.35}},
-		{"win": {3: [{"x": 0.0, "y": 0.9, "w": 2.6, "h": 3.9, "head": "persian", "orders": [[0.05, -0.03, "gilt"], [0.18, 0.05, "gz.tq"], [0.05, 0.05, "gilt"]], "rev": "gz.wh", "fill": "gl.river", "fill_d": 0.4, "pic": true, "lamp": [DAY, 1.5, 11.0, 0.6]}]}})
+		"corn": {"honey": ["gz.wh", "gz.tq", "opal"], "edge": "gilt", "tiers": 2, "wide": 0.40, "hi": 0.26, "out": 0.19},
+		"ceil": {"k": "dome", "r": 3.7, "soffit": "ta.tq", "ring": ["opal", "gz.tq"], "tiers": 2, "hi": 0.24, "out": 0.2, "keys": ["opal"], "gores": 16, "lobe": 0.05, "h": 1.4, "rib": "gilt", "eye": "gilt", "eye_r": 0.35}},
+		{"win": {3: [{"x": 0.0, "y": 0.6, "w": 2.3, "h": 2.85, "head": "persian", "orders": [[0.05, -0.03, "gilt"], [0.18, 0.05, "gz.tq"], [0.05, 0.05, "gilt"]], "rev": "gz.wh", "fill": "gl.river", "fill_d": 0.4, "pic": true, "lamp": [DAY, 1.5, 11.0, 0.6]}]}})
 	# a stone in each niche, on black velvet, its own small light over it
 	Sets.niches(z, r, func(j: int, u: Dictionary) -> void:
 		var w: float = u["w"]
@@ -338,11 +338,11 @@ static func _blue(z: Node3D) -> void:
 	var k: Cd = z.k
 	var r := Rooms.dress(z, "wheel.blue", {
 		"floor": {"key": "rp.nv", "border": [[0.35, "laz"], [0.04, "silv"]]},
-		"bands": [[0.0, 0.2, "blk"], [0.2, 0.28, "silv"], [0.28, 4.6, "vt.nv"], [4.6, 4.68, "silv"], [4.68, 99.0, "ta.nv"]],
+		"bands": [[0.0, 0.2, "blk"], [0.2, 0.28, "silv"], [0.28, 4.06, "vt.nv"], [4.06, 4.14, "silv"], [4.14, 99.0, "ta.nv"]], "wall_h": 4.6,
 		"door": {"g": {"orders": [[0.08, -0.05, "silv"], [0.24, 0.05, "gn.bl"], [0.06, 0.06, "silv"]], "rev": "ta.bl"}, "h": {"orders": [[0.08, -0.05, "silv"], [0.24, 0.05, "gn.bl"], [0.06, 0.06, "silv"]], "rev": "ta.bl"}},
 		"wall": [{"what": "niche", "w": 0.9, "h": 2.3, "y": 0.9, "head": "cusp", "gap": 0.9, "orders": [[0.05, -0.03, "silv"]], "niche": {"back": "nstar", "deep": 0.36, "floor": "blk"}}],
 		"corn": {"mould": "silv", "h": 0.24, "d": 0.16},
-		"ceil": {"k": "dome", "r": 5.0, "soffit": "ta.nv", "ring": ["ta.bl", "ta.nv"], "edge": "silv", "tiers": 2, "hi": 0.26, "out": 0.2, "keys": ["nstar"], "gores": 12, "h": 2.6, "rib": "silv", "rw": 0.05, "eye": "silv", "eye_r": 0.3}})
+		"ceil": {"k": "dome", "r": 5.0, "soffit": "ta.nv", "ring": ["ta.bl", "ta.nv"], "edge": "silv", "tiers": 2, "hi": 0.26, "out": 0.2, "keys": ["nstar"], "gores": 12, "h": 1.75, "rib": "silv", "rw": 0.05, "eye": "silv", "eye_r": 0.3}})
 	Sets.fill(z, r, ["lamp", "books", "bloom:night"], {"light": [Color(0.60, 0.72, 1.0), 0.35, 3.0], "jar": "gz.nv", "trim": "silv", "s": 0.7})
 	# six couches with their heads to the wall and their feet to the lamp
 	var lamp := Rooms.p3(r, 0, 0, 0)
@@ -523,6 +523,16 @@ static func _crimson(z: Node3D) -> void:
 		"door": {"h": {"orders": [[0.08, -0.05, "gilt"], [0.24, 0.05, "gn.cr"], [0.06, 0.06, "gilt"]], "rev": "ta.cr"}, "g": {"orders": [[0.08, -0.05, "gilt"], [0.24, 0.05, "gn.cr"], [0.06, 0.06, "gilt"]], "rev": "ta.cr"}},
 		"wall": [], "corn": {"mould": "gilt", "h": 0.34, "d": 0.22},
 		"ceil": {"k": "beams", "beam": "lq.cr", "bracket": "lq.go", "gap": 1.1, "board": "gceil", "wells": [Cd.rect2(-19.6, -17.8, -16.4, -14.2)]}})
+	# the fat red column in the corner: the winders' own stair is in it, and nobody asks why it is so fat
+	var fat := v2(-14.4, -11.0)
+	k.lathe_at("lq.cr", fat, PackedVector2Array([v2(0.98, 0.0), v2(0.98, 6.4)]), 40)
+	for y: float in [0.0, 1.2, 4.35, 6.2]:
+		k.lathe_at("gilt", fat, PackedVector2Array([v2(0.98, y), v2(1.05, y + 0.03), v2(1.05, y + 0.15), v2(0.98, y + 0.18)]), 40)
+	for q in 24:
+		k.push(Transform3D(Basis(Vector3.UP, TAU * q / 24.0), Vector3(fat.x, 2.75, fat.y)))
+		k.put(k.wheel_part("gilt", 8, 0.08), Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * 0.10), Vector3(0, 0.55 * (q % 3 - 1), 0.985)))
+		k.pop()
+	k.sol_cyl(Vector3(fat.x, 0, fat.y), 1.0, 6.4)
 	# the hoist: a floor of cedar on four chains, carried up to the bedchamber's door with the litter on it
 	var c := Vector3(-18.0, 0, -16.0)
 	k.bx("cedar", c.x - 1.5, 0.004, c.z - 1.7, c.x + 1.5, 0.06, c.z + 1.7, 0.01, "b")
