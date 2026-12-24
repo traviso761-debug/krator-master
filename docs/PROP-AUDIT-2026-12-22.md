@@ -86,8 +86,9 @@ the manifest was rebuilt on 2026-12-13, the packs on 2026-12-10.
 - Each Oidong dairy had a yak standing in its kitchen. **Done 2026-12-24** (`6e5ee6c95`): both yaks stand behind the dairy (`dairy_yard` in
   `godot/oidong/ov_village.gd`), checked by `oidong_test` and `xanadu_fauna_test`; the six dairies in `dairy-yaks.jpg` in the notes folder.
 - `oidong_test` still fails two checks (111 pass): with the local Xanadu and Qiblai packs fewer stand-in plants are found than the test expects.
-- `oidong.tscn` crashed twice on the RTX 5060 out of video memory ("Can't create buffer", VkResult -2), once with the plants on and once with
-  `--no-flora`; it ran with `--no-flora --no-monastery --no-shrines --no-life`. Not looked into.
+- `oidong.tscn` ran out of video memory on the 8 GB RTX 5060 and crashed. **Done 2026-12-24** (`657473395`): placing one roadside set piece loaded
+  all 39 kits (`krator/trailside_setpieces.gd`), about 6 GB of textures; fix 2's mipmaps (a third more) took it over the edge, and with
+  `KRATOR_GLB_MIPS=0` it still loaded. A kit now loads when a piece of it is placed: over 8.2 GB before, 2.7 GB after, everything on.
 - The Oidong yard yaks were crude figures of plain ellipsoids. **Done 2026-12-24** (`7bf3562c0`): the villages take the caravans' skinned, grazing yak
   (`XaFauna.use_rigs`); `village-yaks.jpg` in the notes folder. The other scenes that call `xa_fauna.gd` for a yak still get the built figure.
 - 35 of the 37 village house kinds get one and the same room from all three seeds, so two houses of a kind are furnished alike. The three web pages that
