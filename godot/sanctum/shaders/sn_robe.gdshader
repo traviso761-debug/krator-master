@@ -17,18 +17,10 @@ uniform float rough = 0.9;
 uniform float depth = 0.18;
 varying vec4 tone;
 
-vec2 turn(vec2 q, float a) {
-	float c = cos(a);
-	float s = sin(a);
-	return vec2(c * q.x - s * q.y, s * q.x + c * q.y);
-}
+#include "res://sanctum/shaders/sn_pose.gdshaderinc"
 
 void vertex() {
 	float walk = INSTANCE_CUSTOM.x;
-	float stride = INSTANCE_CUSTOM.y;
-	float bow = INSTANCE_CUSTOM.z;
-	float sit = max(INSTANCE_CUSTOM.w, 0.0);
-	float kneel = max(-INSTANCE_CUSTOM.w, 0.0);
 	vec3 o = MODEL_MATRIX[3].xyz;
 	float ph = o.x * 1.7 + o.z * 2.3;
 	if (walk > 0.001) {
@@ -38,36 +30,7 @@ void vertex() {
 	float x0 = VERTEX.x;
 	vec3 v = VERTEX;
 	vec3 n = NORMAL;
-	if (sit > 0.0) {
-		// down and back onto the seat: the knees go first, the back after them
-		float k = smoothstep(0.0, 1.0, clamp(sit * 1.25 - 0.25 * smoothstep(0.2, 1.4, h0), 0.0, 1.0));
-		v = mix(v, CUSTOM0.xyz, k);
-		n = mix(n, CUSTOM2.xyz, k);
-	}
-	if (kneel > 0.0) {
-		float k = smoothstep(0.0, 1.0, kneel);
-		v = mix(v, CUSTOM1.xyz, k);
-		n = mix(n, CUSTOM3.xyz, k);
-	}
-	// the walk: a knee pushes the front of the robe, the other leg lets it fall back; the shoulders answer the hips
-	float low = smoothstep(0.98, 0.05, h0) * walk;
-	float side = clamp(x0 / 0.17, -1.0, 1.0);
-	float leg = sin(stride) * side;
-	v.z += low * (leg * 0.155 - 0.035);
-	v.y += low * 0.030 * max(0.0, leg) * smoothstep(-0.1, 0.25, v.z);
-	v.x *= 1.0 - 0.10 * low * (1.0 - abs(sin(stride)));
-	float tw = walk * 0.075 * sin(stride) * smoothstep(0.85, 1.25, h0);
-	v.zx = turn(v.zx, -tw);
-	n.zx = turn(n.zx, -tw);
-	v.x += walk * 0.014 * cos(stride);
-	v.y += walk * (0.016 * abs(cos(stride)) - 0.012);
-	// the bow: the back from the hips, the neck after it
-	float hip = mix(mix(0.95, 0.54, sit), 0.24, kneel);
-	float lean = bow * 0.62 * smoothstep(hip - 0.04, hip + 0.40, v.y) + walk * 0.045 * smoothstep(0.2, 1.4, h0);
-	vec2 q = turn(vec2(v.y - hip, v.z), lean);
-	v.y = hip + q.x;
-	v.z = q.y;
-	n.yz = turn(n.yz, lean);
+	pose(v, n, INSTANCE_CUSTOM, CUSTOM0.xyz, CUSTOM1.xyz, CUSTOM2.xyz, CUSTOM3.xyz);
 	// it hangs, and there is somebody breathing in it
 	float hang = clamp(1.0 - h0, 0.0, 1.0);
 	v.xz += vec2(sin(TIME * 0.9 + ph + VERTEX.z * 5.0), cos(TIME * 0.7 + ph * 1.3 + x0 * 5.0)) * hem * hang * hang * (1.0 + walk);

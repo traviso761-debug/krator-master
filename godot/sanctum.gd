@@ -191,6 +191,9 @@ func _build_zones() -> void:
 			Light.choose(z)
 			how = Light.bake(z, _opt["rebake"])
 		zones[id] = z
+		for p: ReflectionProbe in (z.get("probes") as Array):
+			p.visible = false
+		take(z.get("probes"))
 		var st: Dictionary = z.get("stats")
 		for q: String in tot:
 			tot[q] += int(st.get(q, 0))
@@ -222,7 +225,9 @@ func _build_sim() -> void:
 		folk.call("setup", sim, self, mats, 0xFFFFF & ~(1 << (1 + ORDER.find("shell"))))      # (never lit by the sun that shines on the star outside)
 		add_child(folk)
 		if KFxSwitch.on("sn_own"):
-			_own = Folk.lone("asker2", mats, 0xFFFFF & ~(1 << (1 + ORDER.find("shell"))))
+			_own = Folk.shade("asker2", 0, mats, 0xFFFFF & ~(1 << (1 + ORDER.find("shell"))))
+			_own.name = "Own"
+			_own_lies = [_own, Transform3D(Basis(), Vector3(0, -9000, 0)), Color()]
 			add_child(_own)
 	print("SANCTUM %d residents in %d ms%s" % [(sim.get("citizens") as Array).size(), Time.get_ticks_msec() - t, "" if crowd != null else "; robed figures only"])
 
@@ -251,6 +256,7 @@ func _tick_sim(dt: float) -> void:
 ## one's own shadow: a robed body like the others, never drawn, but every lamp finds it. Two rooms are about it (the near side of the
 ## screen, and the disc in the Hall of Last Light where one turns), and everywhere else it says that one is there
 var _own: MultiMeshInstance3D = null
+var _own_lies: Array = []
 var _own_at := Vector3.INF
 var _own_how := Color(0, 0, 0, 0)
 var _own_put: Array = []
@@ -272,8 +278,7 @@ func _tick_own(dt: float) -> void:
 	_own_how.r = move_toward(_own_how.r, 1.0 if go > 0.004 else 0.0, dt * 3.2)
 	_own_how.g = fposmod(_own_how.g + go * TAU / Folk.STRIDE_M, TAU)
 	_own_how.b = lerpf(_own_how.b, 0.92 if _bow_t > 0.7 else clampf((-pitch - 0.45) * 0.5, 0.0, 0.35), clampf(dt * 3.0, 0.0, 1.0))
-	_own.multimesh.set_instance_transform(0, Transform3D(Basis(Vector3.UP, look), at))
-	_own.multimesh.set_instance_custom_data(0, _own_how)
+	Folk.lay(_own_lies, Transform3D(Basis(Vector3.UP, look), at), _own_how)
 
 
 ## is the zone a point is in drawn just now
@@ -636,6 +641,7 @@ func _enter(id: String, now := false) -> void:
 	var out: bool = sp.get("sun_out", false)
 	sky.sun.visible = bool(sp.get("sun", open)) and (not out or zones.has("shell"))
 	sky.sun.light_cull_mask = int((zones["shell"] as Node3D).call("layers")) if out and zones.has("shell") else 0xFFFFF
+	sky.sun.shadow_caster_mask = sky.sun.light_cull_mask      # (else every room is drawn into a shadow map that only the star's outside looks up)
 	sky.sun.light_volumetric_fog_energy = 0.0 if out else 1.0
 	sky.shine.visible = false
 	if _far0 < 0.0:
@@ -825,6 +831,13 @@ func _process(dt: float) -> void:
 	_tick_own(dt)
 	_tick_prompt()
 	_tick_title(dt)
+	_tick_probes(eye)
+	if _rest > 0:
+		_rest -= 1
+		_batch_wait += 1
+		if _rest == 0:
+			get_viewport().scaling_3d_scale = _full
+			_fog_n = 0
 	_tick_shots_and_cam(dt, "THE SANCTUM · Fulcrum", "%s\n%s" % [str(Plan.ZONES.get(active, {}).get("title", "")), str(Plan.ZONES.get(active, {}).get("sub", ""))])
 	if not _cut.is_empty():
 		cam.global_transform = _cut["xf"]
@@ -835,6 +848,51 @@ func _process(dt: float) -> void:
 		sky.sun.directional_shadow_fade_start = 1.0
 	_tick_fog()
 	_sort_lamps()
+
+
+## THE REFLECTIONS ARE TAKEN ONE PROBE AT A TIME, eighteen frames each (its six faces, then the blurred ones), and the engine takes them in the
+## order its threads came upon them. The stone one stands on may be the tenth in line: for three seconds after one has come in it mirrors
+## what the light's grid makes of the room, and then it changes. So a probe waits out of sight for its turn, and the turn goes to the nearest.
+## Each is taken once; `take` puts those in line again whose room has changed (a probe draws itself anew when one of its properties moves)
+const TAKE := 18
+var _line: Array = []
+var _take_n := 0
+func take(ps: Array) -> void:
+	for p: ReflectionProbe in ps:
+		if not _line.has(p):
+			_line.append(p)
+
+
+func _tick_probes(eye: Vector3) -> void:
+	_take_n -= 1
+	if _take_n > 0 or _line.is_empty():
+		return
+	var next := -1
+	var least := INF
+	for i in _line.size():
+		var p: ReflectionProbe = _line[i]
+		if not (p.get_parent() as Node3D).is_visible_in_tree():
+			continue
+		var out := (p.global_transform.affine_inverse() * eye).abs() - p.size * 0.5
+		var d := out.max(Vector3.ZERO).length() + p.size.length() * 0.001
+		if d < least:
+			least = d
+			next = i
+	if next < 0:
+		return
+	var p: ReflectionProbe = _line[next]
+	_line.remove_at(next)
+	if p.visible:
+		p.origin_offset += Vector3(0.0, 0.002 if p.origin_offset.y < 0.0 else -0.002, 0.0)
+	else:
+		p.visible = true
+	_take_n = TAKE
+
+
+## a picture waits for them: so many frames are drawn at an eighth of the size before those that count (a batch's "rest")
+const REST := 60
+var _rest := 0
+var _full := 1.0
 
 
 ## the fog remembers: nine tenths of every frame is the one before. Walking, that is what keeps it still; after a jump (a lift, a
@@ -933,6 +991,10 @@ func _dry(on: bool) -> void:
 var _cam0 := []
 func _on_batch_hook(j: Dictionary) -> void:
 	_fixed_zone = str(j.get("zone", ""))
+	_rest = int(j.get("rest", REST))
+	if get_viewport().scaling_3d_scale > 0.2:
+		_full = get_viewport().scaling_3d_scale
+	get_viewport().scaling_3d_scale = 0.125 if _rest > 0 else _full
 	cam.fov = float(j.get("fov", 70.0))
 	_set_cut(j)
 	if ui != null:

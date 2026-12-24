@@ -13,6 +13,7 @@ extends SceneTree
 ##       set:<name>:<property>=<value>     once the lamp is known: the same lamp with one thing about it altered (set:Ten:shadow_normal_bias=0.0)
 ## It prints one line a step and keeps each crop five times enlarged in <out>: look at them side by side, the number is only a pointer.
 ## A drawing (views with "cut": see sanctum.gd, _set_cut) can be looked at as well: give cut, c, size, deep, bright in place of eye and at.
+## "first": [{eye, at, fov}, ...] looks at these places before, half a minute of frames each: some faults stand there only on a second visit.
 ## "whole": true keeps the whole picture of each step as well. (The fog needs some forty frames to forget what a lamp gave it: a step that
 ## changes only a lamp's light in the fog shows nothing here. Shoot two pictures for that)
 var host: Node = null
@@ -34,18 +35,18 @@ func _initialize() -> void:
 	root.add_child(host)
 
 
-func _go() -> void:
+func _go(v: Dictionary) -> void:
 	host.set("walk_mode", false)
-	if job.has("cut"):
-		host.call("_on_batch_hook", job)
+	if v.has("cut"):
+		host.call("_on_batch_hook", v)
 		return
-	var e := Vector3(job["eye"][0], job["eye"][1], job["eye"][2])
-	var a := Vector3(job["at"][0], job["at"][1], job["at"][2])
+	var e := Vector3(v["eye"][0], v["eye"][1], v["eye"][2])
+	var a := Vector3(v["at"][0], v["at"][1], v["at"][2])
 	var d := (a - e).normalized()
 	host.set("yaw", atan2(-d.x, -d.z))
 	host.set("pitch", asin(d.y))
 	(host.get("cam") as Camera3D).global_position = e
-	(host.get("cam") as Camera3D).fov = float(job.get("fov", 72.0))
+	(host.get("cam") as Camera3D).fov = float(v.get("fov", 72.0))
 
 
 # what is left of a crop when its own soft tones are taken away, in thousandths
@@ -90,8 +91,12 @@ func _process(_d: float) -> bool:
 	n += 1
 	for c: Node in host.find_children("*", "CanvasLayer", true, false):
 		(c as CanvasLayer).visible = false
+	if n == 3 and not (job.get("first", []) as Array).is_empty():
+		_go((job["first"] as Array).pop_front())
+		n = -27
+		return false
 	if n == 3:
-		_go()
+		_go(job)
 	if n < 14:
 		return false
 	if n == 14:

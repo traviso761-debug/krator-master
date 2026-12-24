@@ -206,6 +206,7 @@ static func _lock(k: Kit, z: Node3D) -> void:
 	d1 = z.call("door", "LockOut", k.at(Vector3(0, 0, 0.25)), 3.0, 3.4, func(q: Kit) -> void: _leaf(q, -1.0), func(q: Kit) -> void: _leaf(q, 1.0), {"near": 3.4, "speed": 1.4, "when": func() -> bool: return float(d2.get("open", 0.0)) <= 0.0})
 	d2 = z.call("door", "LockIn", k.at(Vector3(0, 0, end - 0.42)), 3.0, 3.4, func(q: Kit) -> void: _leaf(q, -1.0), func(q: Kit) -> void: _leaf(q, 1.0), {"near": 7.0, "speed": 1.2, "when": func() -> bool: return float(d1.get("open", 0.0)) <= 0.0 and float(st["inn"]) > 1.6})
 	var mist := GPUParticles3D.new()
+	mist.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mist.name = "Mist"
 	mist.amount = 90
 	mist.lifetime = 1.8

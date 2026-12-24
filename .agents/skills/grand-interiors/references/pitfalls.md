@@ -8,6 +8,7 @@ What was seen, why, and what cured it. Most cost an hour the first time.
 |---|---|---|
 | Light on a wall no lamp in this room can reach | a lamp without a shadow in the next room | a render layer a zone; lamps cull to it (light.md) |
 | Dark bands across a window's sun | another zone's cornices, outside, cast into it | `shadow_caster_mask` as well as `light_cull_mask` |
+| The sky's sun lights only the exterior's layer, and every room is drawn for it all the same | a sun's `light_cull_mask` says what it lights, not what is drawn into its shadow map | `shadow_caster_mask` there too: a fifth of all draw calls in the drum were for a sun that no room sees |
 | The lower half of a room black under a pendant | the lamp stood inside its lantern, whose floor shaded everything | the lamp 0.3 to 0.6 m under the lantern |
 | A niche's sides burnt white | a lamp inside the niche | a small spot in the niche's head, aimed at the figure |
 | A hard dark line below a coffer | an area light above the coffer's lowest edge | set it level with that edge |
@@ -61,6 +62,8 @@ What was seen, why, and what cured it. Most cost an hour the first time.
 | Eighteen metres of glowing stone do not light the room before them | a shader's glow is no light, and the bounce is coarse | an area light of the wall's own size, facing the room |
 | A room meant to be white is yellow | lamp, bounce, tone curve and grade each add a little | lamps slightly cool (0.95, 0.975, 1.0); gilt then wants a white lamp of its own |
 | A saw's edge of light down a wall | a lip of 2 cm over it, lit from straight above | no overhang: let the rail into the coping |
+| A line of light under a ledge is a dotted line along the ledge's edge | the strip has a front, a millimetre or two of it, and a standing eye sees that | draw only the strip's under side (`bx` with the letters of the faces to leave out) |
+| Polished stone just after one comes into a room shows brown smears where it should show the room; the same picture is right a second later. Or a picture of a batch differs from the last one in its reflections alone | reflection probes set to be made once are made one at a time, 18 frames each (six faces, six sides of the first blur, six blurs), only when first in sight, and in whatever order the engine's threads came upon them: with seven of them the floor one stands on can be the last, two seconds on | hand them over oneself, the one whose box one stands in first (`take`, `_tick_probes` in `sanctum.gd`), and let a picture wait for all of them (`rest` in a batch: 60 cheap frames at an eighth of the size). `tools/settle.gd` prints how a patch of the picture settles, frame by frame |
 | A pale wall across the room is ruled with fine grey lines, like a barcode | not light: its own recesses, three steps of 14 cm, 4 pixels each at 14 m | two broad steps (0.24). `tools/pixel.py` names what lies behind a pixel: ask it before switching lamps off |
 | White marble floors drown the square | it lies where the whole well's light falls | a darker honed stone there |
 | A hard line across floor and ceiling, a stride before a door | the bounced light (VoxelGI) of the room behind it: its box lights whatever stands inside, and knows no render layers | the box ends inside the wall |
@@ -307,6 +310,23 @@ zones must be dumped too; meshes that only cast shadows do not count; the hidden
 | The first cook takes minutes | the compressor is slow and uses every core | one thread, one map at a time, a rest after each, stopped on leaving |
 | Things that were certainly put there are nowhere to be seen, or go out as one walks up to them | a repeated part (one `MultiMesh`) with a viewing distance: the engine measures to the middle of the whole group and hides all of it. Seventeen palms on two walks 150 m above one another, the loose leaves of a hundred and seventy hedges and most of the heads on the front were never drawn, in no draft, and nobody missed them | groups by where they stand, half a viewing distance wide, the group's own reach added to its distance, and the distance multiplied by the size a piece is set up at (`herd`, `_seen_from` in `sn_kit.gd`). Then count: for every copy, is it drawn for somebody three metres off? (`_drawn` in `tests/sanctum_walk_test.gd`) |
 | A doorway across the court is a pale empty rectangle | the room behind it is not drawn from that far off, and it took its door leaves with it | each such room says what its doorway looks like from afar (`blind(k)` in its script: the door, shut), and that stands there exactly while the room is away. A finder that shows every room never sees this: shoot across the court from every level |
+
+### Shadows that are drawn again in every frame
+
+A lamp's shadow map is kept until something in its reach moves. That is what makes fifty shadowed lamps in one building possible at all, and it is lost
+without a word. The drum of the Last Light asked for 550 draw calls for its picture and **6,379 for shadows, in every frame**, with nobody in it. No
+picture shows this, and no test did. `tools/shadow_cost.gd` prints both numbers for any view, then each lamp that is drawn anew and what moves in its reach.
+What counts as "moved":
+
+| It counts as moved | Why | Cure |
+|---|---|---|
+| Anything whose shader uses `TIME` in `vertex()`, in every frame, whether it sways or not | the engine cannot know | plants, cloth and drops that sway cast nothing, or stand out of the reach of the lamps that matter; the breathing of a robe needs no shadow of its own |
+| ... and not where the thing is but where its **box** is | a crowd in one `MultiMesh` has a box as wide as the building: the breathing of 21 such robes was in the reach of every lamp there is | a shadow a head, one small node each (`Folk.shade` in `sn_folk.gd`: no clock in its shader, a box a person wide), moved only when its person has moved (3 mm, a third of a degree) |
+| A cloud of particles, each and every frame, even motes that are far too thin to throw a shadow | the same | `cast_shadow = OFF` on every one of them |
+| Not counted, though it should be: the copies of a `MultiMesh` with a box of its own (`custom_aabb`) | the lamps are told of the node, not of its copies | move the node, or do not give it a box; setting the same transform again is ignored |
+
+So: 6,379 to 1,526 with a shadow a head, to 595 with the dust's switched off; those are one Withdrawn on their way through the noon light, which is what a
+shadow is for. A lamp that did change is drawn twice, once for what the camera can see of it and then whole.
 
 ## Working
 

@@ -581,7 +581,7 @@ static func _heads(c: Dictionary) -> void:
 	# and over the names, the length of the wall, a nosing, and in that the lamp they are read by
 	for s: float in [-1.0, 1.0]:
 		k.bx("brz", minf(s * w, s * (w - 0.055)), 0.965, zb + 0.10, maxf(s * w, s * (w - 0.055)), 1.0, za - 0.10, 0.006, "e" if s > 0.0 else "w")
-		k.bx(_g(c, 2), minf(s * (w - 0.012), s * (w - 0.040)), 0.9605, zb + 0.14, maxf(s * (w - 0.012), s * (w - 0.040)), 0.9660, za - 0.14, 0.0, "t")
+		k.bx(_g(c, 2), minf(s * (w - 0.012), s * (w - 0.040)), 0.9605, zb + 0.14, maxf(s * (w - 0.012), s * (w - 0.040)), 0.9660, za - 0.14, 0.0, "tnsew")      # (from above, its edge was a dotted line)
 	var r := Plan.rect(-w, zb, w, za)
 	k.sweep("cream", r, Kit.prof_coffer(4, 0.36, 0.25), 5.0, {"closed": true})
 	for q in 4:

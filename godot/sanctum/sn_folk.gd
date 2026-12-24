@@ -15,6 +15,8 @@ const CUTS := 3
 const NEAR_M := 17.0
 const SHADE_M := 45.0                  # whose shadow is drawn: one slimmer, simple shape for near and far alike (a fine figure in every
                                        # lamp's shadow map is dear, and its own pleats would speckle it)
+const SLIM := Vector3(0.90, 0.985, 0.90)
+const REACH := AABB(Vector3(-0.85, -0.15, -0.85), Vector3(1.7, 2.35, 1.7))      # nobody's shadow has more to it than this, however he bows
 const FAR_M := 170.0
 const BODIES := 10
 const STRIDE_M := 1.36                 # two steps
@@ -32,6 +34,9 @@ var _mm := {}                          # key -> MultiMesh
 var _n := {}                           # key -> how many this frame
 var _st := {}                          # citizen id -> its pose as drawn
 var _solid: Array = []
+var _shades := {}                      # citizen id -> his shadow while it is drawn: what lay() keeps, his dress and cut, the frame
+var _idle := {}                        # dress and cut -> shadows nobody needs just now
+var _layers := 0
 var _packs: Array = []                 # a MultiMesh a kind of bundle
 var _pack_n := PackedInt32Array()
 var _frame := 0
@@ -41,24 +46,25 @@ func setup(p_sim: Node3D, p_host: Node3D, p_mats: Object, layers: int) -> void:
 	sim = p_sim
 	host = p_host
 	mats = p_mats
+	_layers = layers
 	name = "Residents"
 	var most := {}
 	for c: Dictionary in sim.get("citizens"):
 		var k := "%s_%d" % [c["look"], int(c["i"]) % CUTS]
 		most[k] = int(most.get(k, 0)) + 1
 	for k: String in most:
-		for lod in [1, 0, 2]:
+		for lod in [1, 0]:
 			var mm := MultiMesh.new()
 			mm.transform_format = MultiMesh.TRANSFORM_3D
 			mm.use_colors = true
 			mm.use_custom_data = true
-			mm.mesh = shape(k.get_slice("_", 0), int(k.get_slice("_", 1)), mini(lod, 1) if lod < 2 else 0, mats)
+			mm.mesh = shape(k.get_slice("_", 0), int(k.get_slice("_", 1)), lod, mats)
 			mm.instance_count = int(most[k])
 			mm.visible_instance_count = 0
 			mm.custom_aabb = AABB(Vector3(-700, -100, -700), Vector3(1400, 700, 1400))
 			var mi := MultiMeshInstance3D.new()
-			mi.name = "%s_%s" % [k, ["far", "near", "shade"][lod]]
-			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if lod == 2 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			mi.name = "%s_%s" % [k, ["far", "near"][lod]]
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF      # (their shadows are things by themselves: shade())
 			mi.multimesh = mm
 			mi.layers = layers
 			mi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED     # (they take the light of the room and give none back)
@@ -134,26 +140,90 @@ static func shape(kind: String, cut: int, lod: int, p_mats: Object) -> ArrayMesh
 		am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], {}, fl)
 		am.surface_set_material(am.get_surface_count() - 1, p_mats.call("mat", mk))
 	_shapes[key] = am
+	if lod == 0:      # ... and the same as one plain thing, which is all a shadow asks for
+		_shapes["%s_%d_shade" % [kind, cut]] = _merged(ks)
 	return am
 
 
-## one body by itself, of which only the shadow is drawn: the visitor's own (sanctum.gd `_tick_own`)
-static func lone(kind: String, p_mats: Object, layers: int) -> MultiMeshInstance3D:
+static var _dark: ShaderMaterial = null
+static func _merged(ks: Array) -> ArrayMesh:
+	var stood := PackedVector3Array()
+	var sat := PackedVector3Array()
+	var knelt := PackedVector3Array()
+	var ix := PackedInt32Array()
+	for mk: String in ks[0]:
+		var at := stood.size()
+		for q: int in ks[0][mk].i:
+			ix.append(at + q)
+		stood.append_array(ks[0][mk].v)
+		sat.append_array(ks[1][mk].v)
+		knelt.append_array(ks[2][mk].v)
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = stood
+	arr[Mesh.ARRAY_CUSTOM0] = _floats(sat)
+	arr[Mesh.ARRAY_CUSTOM1] = _floats(knelt)
+	arr[Mesh.ARRAY_INDEX] = ix
+	if _dark == null:
+		_dark = ShaderMaterial.new()
+		_dark.shader = load("res://sanctum/shaders/sn_shade.gdshader")
+	var am := ArrayMesh.new()
+	am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], {}, (Mesh.ARRAY_CUSTOM_RGB_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT) | (Mesh.ARRAY_CUSTOM_RGB_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT))
+	am.surface_set_material(0, _dark)
+	return am
+
+
+## A SHADOW BY ITSELF, one body's, of which nothing else is drawn: a resident's, and the visitor's own (sanctum.gd `_tick_own`). A lamp keeps its
+## shadows from frame to frame until something in its light changes. The shadows of the whole crowd drawn as one thing had one box, as wide as
+## wherever any of them might be, and breathed with them by the shader's clock: so they lay in the light of every lamp of the building, and each
+## of those drew its whole room again in every frame, for nobody (the drum of the Last Light: 550 draw calls for what one sees, 6,379 for
+## shadows). Hence a box a body, a shape without a clock, and lay(), which says nothing to the lamps when nothing has changed.
+static func shade(kind: String, cut: int, p_mats: Object, layers: int) -> MultiMeshInstance3D:
+	shape(kind, cut, 0, p_mats)
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.use_colors = true
 	mm.use_custom_data = true
-	mm.mesh = shape(kind, 0, 0, p_mats)
+	mm.mesh = _shapes["%s_%d_shade" % [kind, cut]]
+	mm.custom_aabb = REACH
 	mm.instance_count = 1
-	mm.set_instance_color(0, Color.WHITE)
-	mm.custom_aabb = AABB(Vector3(-700, -100, -700), Vector3(1400, 700, 1400))
+	mm.set_instance_transform(0, Transform3D())
 	var mi := MultiMeshInstance3D.new()
-	mi.name = "Own"
 	mi.multimesh = mm
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 	mi.layers = layers
 	mi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 	return mi
+
+
+## puts a shadow where its body is, in its body's pose, if that is more than a hair from where and how it lies. `q`: [the thing, where, how];
+## moving the thing is what tells the lamps in reach, so a bow on the spot moves it too, by less than anybody will ever see
+static func lay(q: Array, xf: Transform3D, how: Color) -> void:
+	var was: Transform3D = q[1]
+	var old: Color = q[2]
+	if was.origin.distance_squared_to(xf.origin) < 1.0e-5 and was.basis.z.distance_squared_to(xf.basis.z) < 2.0e-5 and absf(how.b - old.b) + absf(how.a - old.a) + absf(how.r - old.r) \
+			+ absf(angle_difference(how.g, old.g)) * how.r < 0.012:
+		return
+	var mi: MultiMeshInstance3D = q[0]
+	mi.multimesh.set_instance_custom_data(0, how)
+	mi.transform = xf if mi.transform != xf else xf.translated(Vector3(0.0, 0.0002, 0.0))
+	q[1] = xf
+	q[2] = how
+
+
+func _shade(id: String, key: String, xf: Transform3D, how: Color) -> void:
+	var q: Array = _shades.get(id, [])
+	if q.is_empty():
+		var idle: Array = _idle.get_or_add(key, [])
+		if idle.is_empty():
+			var mi := shade(key.get_slice("_", 0), int(key.get_slice("_", 1)), mats, _layers)
+			mi.name = "Shade_%s_%d" % [key, get_child_count()]
+			add_child(mi)
+			idle.append(mi)
+		q = [idle.pop_back(), Transform3D(Basis(), Vector3(0, -9000, 0)), Color(), key, 0]
+		(q[0] as Node3D).visible = true
+		_shades[id] = q
+	q[4] = _frame
+	lay(q, xf, how)
 
 
 ## WHAT THEY HAVE BROUGHT: they were told it might be some time. A bundle a kind, its foot at y 0, drawn in the kit's own strokes; the
@@ -310,12 +380,7 @@ func draw(dt: float, eye: Vector3, shows: Callable) -> void:
 		mm.set_instance_custom_data(j, how)
 		mm.set_instance_color(j, s["tone"])
 		if d < SHADE_M:
-			key = key.left(-1) + "2"
-			j = _n[key]
-			mm = _mm[key]
-			_n[key] = j + 1
-			mm.set_instance_transform(j, Transform3D(b * Basis.from_scale(Vector3(0.90, 0.985, 0.90)), s["at"]))
-			mm.set_instance_custom_data(j, how)
+			_shade(c["id"], key.left(-2), Transform3D(b * Basis.from_scale(SLIM), s["at"]), how)
 		if d < PACK_M:
 			_draw_pack(c, s, b)
 			_draw_load(c, s, b)
@@ -325,6 +390,12 @@ func draw(dt: float, eye: Vector3, shows: Callable) -> void:
 		(_mm[k] as MultiMesh).visible_instance_count = _n[k]
 	for j in LOADS:
 		(_packs[j] as MultiMesh).visible_instance_count = _pack_n[j]
+	for id: String in _shades.keys():
+		var q: Array = _shades[id]
+		if q[4] != _frame:      # (gone in, gone off, or behind a door)
+			(q[0] as Node3D).visible = false
+			(_idle[q[3]] as Array).append(q[0])
+			_shades.erase(id)
 	_solids(near, eye, dt)
 
 

@@ -301,6 +301,9 @@ static func clock(k: Kit, z: Node3D, fy: float) -> void:
 	body.layers = int(z.call("layers"))
 	body.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 	man.add_child(body)
+	for n: Node in [water, man]:      # (he is never still, and his lamp throws no shadow: he throws none either, or the sun would be drawn anew for him in every frame)
+		for g: GeometryInstance3D in n.find_children("*", "GeometryInstance3D", true, false):
+			g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var st := {"t": 0.0, "lv": -1.0}
 	z.call("tick", func(dt: float) -> void:
 		st["t"] = float(st["t"]) + dt

@@ -63,6 +63,8 @@ game's character pieces where `data/characters/pieces/` is installed, and plain 
 | `tools/beside.py` | the approved picture beside the new one; or all pairs, the most changed first: after the last change, before saying "done" |
 | `tools/red.py` | the law that nothing is red, measured on pictures: the share of red in each, and where |
 | `tools/culprit.gd` | stripes or a stain that no geometry explains: switches off effects and lamps one at a time and measures the mark, in a view or in a drawing (`cut`) |
+| `tools/shadow_cost.gd` | what a view asks for: draw calls for the picture and for the shadows, then every lamp that is drawn anew in every frame and what moves in its reach (`NOTES.md` 2) |
+| `tools/settle.gd` | goes from view to view and prints how a patch of the picture settles, frame by frame: reflections, bounce, fog |
 | `tools/grade_preview.py` | tries the colour table on pictures already taken |
 | `tools/zone_template.gd` | a room to start from |
 
@@ -95,7 +97,8 @@ openwork rails, `sn_shafts` the sunlight one sees in a room's air, `sn_sunbias` 
 
 A picture batch (`--shot-batch=<file>.json`) takes a list of `{zone, eye, at, fov, out}` in world metres. A line may also `use` prompts, `run` for some
 seconds, stage a state (`do`), wait `until` somebody comes by, say where the visitor stands whose shadow falls (`me`) or how strong the bounced light is
-in this one picture (`gi`, a factor).
+in this one picture (`gi`, a factor). Before each picture the view is drawn 60 times at an eighth of its size (`rest`, a number), until every reflection in
+sight has been made; then `wait` frames at full size, for the fog and the edges.
 
 ## Known limits
 

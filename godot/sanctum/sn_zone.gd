@@ -212,10 +212,10 @@ func probe(c: Vector3, s: Vector3, o := {}) -> ReflectionProbe:
 
 
 ## what the polished stone shows is taken once, when the zone is first drawn. A room whose lamps have changed since asks for it again
-## (a probe draws itself anew when one of its properties moves)
+## (sanctum.gd take(): one probe after another, the nearest first)
 func look_again() -> void:
-	for p: ReflectionProbe in probes:
-		p.origin_offset += Vector3(0.0, 0.002 if p.origin_offset.y < 0.0 else -0.002, 0.0)
+	if host != null and host.has_method("take"):
+		host.call("take", probes)
 
 
 ## the zone's bounce: a VoxelGI box, baked from plain-coloured stand-ins (sn_light.gd)
@@ -428,6 +428,7 @@ func dust(c: Vector3, s: Vector3, n: int, col := Color(1.0, 0.92, 0.8), size := 
 	g.preprocess = 12.0
 	g.position = c
 	g.visibility_aabb = AABB(-s * 0.6, s * 1.2)
+	g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF      # (else every lamp the motes drift through draws its whole room anew, every frame)
 	var pm := ParticleProcessMaterial.new()
 	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
 	pm.emission_box_extents = s * 0.5
