@@ -52,6 +52,7 @@ func _process(_d: float) -> bool:
 		if sb == null:
 			return _end()
 		_site()
+		_wall()
 		sb.call("build_now")
 		if not bool(sb.get("built")):
 			ok("the design's export builds", false)
@@ -147,6 +148,143 @@ func _site() -> void:
 	empty.call("build_now")
 	ok("  negative: a mount with no ground builds nothing", not bool(empty.get("built")) and empty.get_child_count() == 0)
 	empty.free()
+
+
+## THE WALL: the Great Cataract and the table's edge in line with Strongbow (the owner, 2026-12-23: "line it up"). In the mount's
+## frame, x south along the wall, z out from it
+func _wall() -> void:
+	var os: Node3D = scene.get("oidong_sites")
+	var F: Dictionary = os.get("fall")
+	var lip: Vector2 = F["lip"]
+	var inv := sb.transform.affine_inverse()
+	var L := inv * Vector3(lip.x, 0.0, lip.y)
+	var from: Vector2 = F["from"]
+	var L0 := inv * Vector3(from.x, 0.0, from.y)
+	var way: Vector2 = F["dir"]
+	var square := rad_to_deg(way.angle_to(Vector2(sb.transform.basis.z.x, sb.transform.basis.z.z)))
+	ok("the Great Cataract stands on Strongbow's wall: %.0f m south, %.0f m off its line, %.2f degrees off square" % [L.x, L.z, square],
+		absf(L.z) < 40.0 and absf(square) < 1.0 and L.x > 780.0 and L.x < 1200.0)
+	ok("  negative: the drawn lip is %.0f m behind it" % -L0.z, L0.z < -400.0)
+	# the cliff's line: where the ground passes half way down, walked in from the plain
+	var line := func() -> Array:
+		var out: Array = []
+		for i in range(60):
+			var x := 400.0 + float(i) * 20.0
+			var at := -INF
+			for k in range(70):
+				var z := 200.0 - float(k) * 10.0
+				if _drawn(x, z) > -300.0:
+					at = z
+					break
+			out.append(at)
+		return out
+	var worst := func(A: Array) -> Vector2:
+		var off := 0.0
+		var jog := 0.0
+		for i in A.size():
+			off = maxf(off, absf(float(A[i]) + 25.0))
+			if i > 0:
+				jog = maxf(jog, absf(float(A[i]) - float(A[i - 1])))
+		return Vector2(off, jog)
+	var now: Vector2 = worst.call(line.call())
+	ok("one cliff runs from Strongbow past the fall, 1.2 km: %.0f m off its line at most, no step over %.0f m" % [now.x, now.y], now.x <= 65.0 and now.y <= 40.0)
+	# no hollow under the lip's height on the table brought out, the river's own bed aside
+	var holes := 0
+	var n := 0
+	for i in range(56):
+		for j in range(25):
+			var x := 430.0 + float(i) * 20.0
+			if absf(x - L.x) < 90.0:
+				continue
+			n += 1
+			if _drawn(x, -80.0 - float(j) * 20.0) < float(F["lip_h"]) - 1.0:
+				holes += 1
+	ok("the table behind it is whole: %d of %d places under the lip's height" % [holes, n], holes == 0)
+	# the river goes over the lip, and from the pool on
+	var near := INF
+	var P: Array = []
+	for S: Dictionary in rg.get("region_streams"):
+		if str(S["id"]) == "xd.river.17":
+			P = S["pts"]
+	for q: Variant in P:
+		near = minf(near, Vector2(float(q[0]), float(q[1])).distance_to(lip))
+	ok("Keb Riwā runs over the lip (%.1f m from its line)" % near, near < 8.0)
+	# below the fall the two rivers run in beds, not trenches (on a steep hillside, or where they meet on a slope, they undercut
+	# their own banks: 17 and 25 m)
+	var cut := func(id: String, from_w: float) -> Vector3:
+		var most := Vector3.ZERO
+		for S: Dictionary in rg.get("region_streams"):
+			if str(S["id"]) != id:
+				continue
+			for q: Variant in S["pts"]:
+				var p := Vector2(float(q[0]), float(q[1]))
+				var w := (p - lip).dot(way)
+				if w < from_w or not (rg.call("lake_at", p.x, p.y) as Dictionary).is_empty():
+					continue
+				var bed := float(rg.call("height_at", p.x, p.y))
+				rg.set("riv_on", false)
+				var d := float(rg.call("height_at", p.x, p.y)) - bed
+				rg.set("riv_on", true)
+				if d > most.x:
+					most = Vector3(d, (p - lip).dot(Vector2(way.y, -way.x)), w)
+		return most
+	var c17: Vector3 = cut.call("xd.river.17", 20.0)
+	var c19: Vector3 = cut.call("xd.river.19", 20.0)
+	ok("below the fall Keb Riwā's bed is cut %.1f m deep at most (at %.0f, %.0f from the lip), Jeḍ Ḍrāi's %.1f m (%.0f, %.0f)" % [c17.x, c17.y, c17.z, c19.x, c19.y, c19.z],
+		c17.x > 0.5 and c19.x > 0.5 and maxf(c17.x, c19.x) < 12.0)
+	var step: Vector3 = cut.call("xd.river.17", -1.0)
+	ok("  negative: from the lip on, the cliff's own step reads as %.0f m" % step.x, step.x > 50.0)
+	# the plain sees it: a line from 3 m over the ground to a third and two thirds of the way up the curtain
+	var sees := func(top: Vector2, d: Vector2) -> Vector2i:
+		var good := 0
+		var all := 0
+		for i in range(8):
+			for j in range(8):
+				var x := 1400.0 + float(i) * 200.0
+				var z := 300.0 + float(j) * 200.0
+				var e := _drawn(x, z)
+				if e > -500.0:
+					continue
+				all += 1
+				var E := sb.transform * Vector3(x, 0.0, z)
+				E.y = e + 3.0
+				var clear := true
+				for f: float in [0.33, 0.67]:
+					var T := Vector3(top.x + d.x * 25.0, float(F["lip_h"]) - 500.0 * f, top.y + d.y * 25.0)
+					for k in range(2, 98):
+						var p := E.lerp(T, float(k) / 100.0)
+						if float(rg.call("height_at", p.x, p.z)) > p.y:
+							clear = false
+							break
+					if not clear:
+						break
+				if clear:
+					good += 1
+		return Vector2i(good, all)
+	var s1: Vector2i = sees.call(lip, way)
+	ok("the south shore sees the fall from %d of %d places" % [s1.x, s1.y], s1.y > 20 and float(s1.x) / float(s1.y) > 0.6)
+	# (the drawn river's ravine climbs back from the line, so half way down it stands no farther off)
+	var was: Vector2 = _landless(func() -> Vector2: return worst.call(line.call()))
+	ok("  negative: without the land laid the cliff leaves the line by %.0f m (65 allowed)" % was.x, was.x > 65.0)
+
+
+## what `f` returns with the land that was laid out to the wall's line taken away
+func _landless(f: Callable) -> Variant:
+	var lands: Array = rg.get("lands")
+	var keep := lands.duplicate()
+	var lb: Rect2 = ((scene.get("oidong_sites") as Node3D).get("land") as Dictionary).get("box", Rect2())
+	lands.clear()
+	rg.call("_invalidate_box_all", lb.position.x, lb.position.y, lb.end.x, lb.end.y)
+	var out: Variant = f.call()
+	lands.append_array(keep)
+	rg.call("_invalidate_box_all", lb.position.x, lb.position.y, lb.end.x, lb.end.y)
+	return out
+
+
+## the drawn ground at a point of the mount's frame, scene metres
+func _drawn(x: float, z: float) -> float:
+	var w := sb.transform * Vector3(x, 0.0, z)
+	return float(rg.call("height_at", w.x, w.z))
 
 
 func _shell() -> void:
@@ -571,7 +709,9 @@ func _ground() -> void:
 			ends += 1
 			hang = maxf(hang, -over.call(v.x, v.y, v.z) * 1.0)
 	ok("its plateau's east end hangs before no cliff (%d corners, the highest %.1f m over the ground)" % [ends, hang], hang < 12.0)
-	ok("  negative: a corner of the wedge that hung there stood %.0f m over it" % -over.call(540.0 / k, -163.0, -290.0), -over.call(540.0 / k, -163.0, -290.0) > 100.0)
+	# (the wedge that hung there once stands over the land laid out to the wall's line now: the same corner past that line)
+	var wedge := -float(over.call(540.0 / k, -163.0, 40.0 / k))
+	ok("  negative: a corner of it past the wall's line would hang %.0f m over it" % wedge, wedge > 100.0)
 	var S := SbSeat.rock_shape(rock).get_faces()
 	var F := rock.mesh.get_faces()
 	var down := Vector2i.ZERO
