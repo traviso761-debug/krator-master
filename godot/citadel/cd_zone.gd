@@ -37,6 +37,15 @@ func stand_in(nm: String) -> CdKit:
 	return stands[nm]
 
 
+## a zone may ask for several boxes of bounced light, one after the other. (The Sanctum's `bounce` keeps the last one only, unless it is told
+## `more`: the Dome's hall, the council and half the Waiting stood without any until that was seen.)
+func bounce(c: Vector3, s: Vector3, o := {}) -> void:
+	var q: Dictionary = o.duplicate()
+	if not (gi_spec as Dictionary).is_empty():
+		q["more"] = true
+	super(c, s, q)
+
+
 ## the zone's garden: z.grow().put("cherry", at), .bed([...], poly, y) ...
 func grow() -> RefCounted:
 	if plants == null:
@@ -47,9 +56,12 @@ func grow() -> RefCounted:
 func finish(static_root: Node3D) -> void:
 	super(static_root)
 	if plants != null:
-		var got: Dictionary = plants.build(self, layers(), body)
+		var got: Dictionary = plants.build(self, layers(), body, float(get_meta("plants_far", 1.0)))
 		stats["plants"] = got["plants"]
 		plants = null
+	if (gi_spec as Dictionary).is_empty():      # a place under the sky takes no light from the bakes of the rooms beside it: their boxes reach out through the walls
+		for c: Node in find_children("*", "GeometryInstance3D", true, false):
+			(c as GeometryInstance3D).gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 	if not sh.bufs.is_empty():
 		var n := Node3D.new()
 		n.name = "Shade"

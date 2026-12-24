@@ -73,6 +73,9 @@ static func open_side(k: Cd) -> void:
 		xs.append(-float(zs[n - j]))
 	Sets.arcade(k, xs, 3.55, 6.05, {"t": 0.42, "key": "ta.wh", "edge": "gilt", "rev": "gn.wh", "gap": 0.40})
 	k.pop()
+	for j in n:      # and between the ropes a rail, but where the stair comes up from the garden
+		if j != 7:
+			k.parapet("cu.cm", "ja.w", PackedVector3Array([Vector3(x, 0, clampf(zs[j], -25.2, 25.8) + 0.2), Vector3(x, 0, clampf(zs[j + 1], -25.2, 25.8) - 0.2)]), 0.92, {"gold": "gilt", "bay": 1.6})
 	for j in n:
 		if j == 7:
 			continue

@@ -737,6 +737,10 @@ func niche(op: Dictionary, o := {}) -> void:
 	for j in 19:
 		fl.append(Vector2(cos(PI + PI * j / 18), sin(PI + PI * j / 18)) * r)
 	flat(str(o.get("floor", back)), fl, 0.003, true)
+	if up < 0.08:      # (a level head: no room for a hood)
+		flat(back, fl, h, false)
+		pop()
+		return
 	var tiers: int = o.get("tiers", maxi(3, roundi(up / 0.24)))
 	var hi := up / (tiers - 1) if tiers > 1 else up
 	var rs := PackedFloat32Array([r])

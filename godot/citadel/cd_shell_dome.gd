@@ -86,7 +86,7 @@ static func _block(z: Node3D) -> void:
 			arch["y"] = foot
 			arch["h"] = maxf(17.0 - foot, 6.1)      # (no lower than its own head)
 		k.opening(arch)
-		k.skin("cal", m - B, m + B, foot, T, [Cd.hole(arch)])
+		k.skin("cal.o", m - B, m + B, foot, T, [Cd.hole(arch)])
 		var w := 1.30      # the Song on black round it, white
 		for s: float in [-1.0, 1.0]:
 			k.push(Transform3D(Basis(Vector3.BACK, -s * PI * 0.5), Vector3(m + s * (B - 0.45 - w), foot + 0.3 if s < 0.0 else T - 0.45 - w, 0.0)))
@@ -103,7 +103,7 @@ static func _block(z: Node3D) -> void:
 		k.pop()
 		for s: float in [-1.0, 1.0]:      # its sides
 			var x := m + s * B
-			k.quad("cal", Vector3(x, foot, 0), Vector3(x, foot, P), Vector3(x, T, P), Vector3(x, T, 0), Vector3(s, 0, 0))
+			k.quad("cal.o", Vector3(x, foot, 0), Vector3(x, foot, P), Vector3(x, T, P), Vector3(x, T, 0), Vector3(s, 0, 0))
 			holes.append(PackedVector2Array())
 		holes = holes.filter(func(h: PackedVector2Array) -> bool: return not h.is_empty())
 		k.bx("cal", m - B, TOP - 0.7, -1.3, m + B, T, 0.0, 0.0, "s")
@@ -116,7 +116,7 @@ static func _block(z: Node3D) -> void:
 				k.opening(op)
 				holes.append(Cd.hole(op))
 		# the wall itself: white, a black line under each storey, the black band and the gilt under the slates
-		for q: Array in [[0.0, 0.62, "blk", 0.04], [0.62, 9.3, "cal", 0.0], [9.3, 9.75, "blk", 0.03], [9.75, 17.9, "cal", 0.0], [17.9, 18.95, "ink.k", 0.02], [18.95, 19.08, "gilt", 0.06], [19.08, TOP, "blk", 0.03]]:
+		for q: Array in [[0.0, 0.62, "blk", 0.04], [0.62, 9.3, "cal.o", 0.0], [9.3, 9.75, "blk", 0.03], [9.75, 17.9, "cal.o", 0.0], [17.9, 18.95, "ink.k", 0.02], [18.95, 19.08, "gilt", 0.06], [19.08, TOP, "blk", 0.03]]:
 			k.skin(q[2], 0.0, L, q[0], q[1], holes, q[3])
 		k.pop()
 		# the foot: black, leaning, with the grilles it breathes by

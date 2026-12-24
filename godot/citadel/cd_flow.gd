@@ -103,6 +103,17 @@ func jet(p: Vector3, h: float, y1: float, o := {}) -> void:
 		arc(from, w, y1, 0.035, rng.randf_range(0.07, 0.13), 4, 12)
 
 
+## a small jet that opens like a tulip: n threads of water, h high, that come down in a ring `wide` across. For rows of them
+func tulip(p: Vector3, h: float, y1: float, n := 8, wide := 0.5) -> void:
+	var up := sqrt(2.0 * G * h)
+	var t := up / G + sqrt(2.0 * maxf(0.01, p.y + h - y1) / G)
+	for j in n:
+		var a := TAU * j / n + p.z
+		var s := wide * 0.5 / t
+		arc(p + Vector3(cos(a), 0, sin(a)) * 0.02, Vector3(cos(a) * s, up * (0.95 + 0.05 * sin(j * 2.6)), sin(a) * s), y1, 0.005, 0.011, 4, 14)
+	arc(p, Vector3(0.02, up * 1.10, 0.01), y1, 0.007, 0.014, 5, 12)
+
+
 ## a sheet that leaves the edge (points in order) at w and falls to y1. thin: how much one sees through it
 func sheet(edge: PackedVector3Array, w: Vector3, y1: float, o := {}) -> void:
 	var seg: int = o.get("seg", 8)

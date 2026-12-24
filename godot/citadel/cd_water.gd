@@ -30,9 +30,9 @@ const PLACES := {
 	# the gardens'
 	"leat": [-112.0, 238.0, 19.2, "the leat over the temple's wheels"],
 	"tail": [-112.0, 222.0, 1.5, "the tailrace"],
-	"rills1": [-108.0, 158.0, 0.05, "the first garden"],
-	"rills2": [-108.0, 136.0, -0.5, "the second garden"],
-	"rills3": [-108.0, 116.0, -1.0, "the third garden"],
+	"rills1": [-108.0, 162.0, 0.05, "the wall of lamps"],
+	"rills2": [-108.0, 136.0, -0.5, "the golden tree's pool"],
+	"rills3": [-108.0, 113.6, -1.07, "the garden's sieve"],
 	"pool": [-94.0, 38.0, -1.25, "the Dome's pool"],
 	"sill": [-78.0, 21.0, -1.52, "under the pool's sill"],
 	"dome": [-112.0, 60.0, 8.55, "the river of water, in the Dome's corner"],

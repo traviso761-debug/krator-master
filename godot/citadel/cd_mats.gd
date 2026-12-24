@@ -66,6 +66,31 @@ const CD := {
 	"rock": {"lib": "rock.sandstone.red", "tile": 5.0, "tint": "e0b8a0", "macro_k": 0.6, "nscale": 1.0},
 	"leafdark": {"lib": "surface.cushion", "tile": 0.8, "tint": "3c5a30", "rough_mul": 1.0},
 	"soil": {"lib": "ground.lichen.crust", "tile": 1.4, "tint": "5a4030", "rough_mul": 1.0},
+	# underfoot, out of doors
+	"moss": {"lib": "ground.moss002", "tile": 2.2, "macro_k": 0.7, "nscale": 0.9, "rough_mul": 1.0, "spec": 0.15},
+	"moss.n": {"lib": "ground.moss002", "tile": 2.2, "tint": "6c7a6c", "gain": 1.5, "macro_k": 0.8, "nscale": 0.9, "rough_mul": 1.0, "spec": 0.12},      # (by the Dome: moss that is nearly black)
+	"leaf.n": {"lib": "surface.cushion", "tile": 0.8, "tint": "1a2420", "rough_mul": 1.0},
+	"cal.o": {"lib": "stone.marble.calacatta", "tile": 2.6, "turn_k": 0.8, "rough_mul": 1.3, "rough_add": 0.10, "macro_k": 0.1, "nscale": 0.18},      # (marble that has stood out in the weather)
+	"lawn": {"lib": "ground.leafy_grass", "tile": 1.7, "tint": "d8ffb0", "macro_k": 0.7, "nscale": 0.8, "spec": 0.12},
+	"grav": {"lib": "ground.gravel019", "tile": 1.5, "tint": "fff4e4", "gain": 1.2, "macro_k": 0.5, "nscale": 0.8, "spec": 0.2},
+	"grav.r": {"lib": "ground.gravel019", "tile": 1.5, "tint": "f0a078", "gain": 1.1, "macro_k": 0.5, "nscale": 0.8, "spec": 0.2},
+	"cobb": {"lib": "paving.cobblestone_01", "tile": 2.4, "macro_k": 0.5, "nscale": 0.9, "spec": 0.25},
+	"bark.r": {"lib": "bark.cedar.red", "tile": 1.7, "tint": "a25a40", "gain": 1.25, "macro_k": 0.6, "nscale": 1.2, "spec": 0.12}, "bark.o": {"lib": "bark.mossy", "tile": 1.5, "macro_k": 0.6, "nscale": 1.1, "spec": 0.12},
+	"endg": {"lib": "wood.endgrain", "tile": 1.0, "tint": "e0b088", "gain": 1.15, "macro_k": 0.2, "nscale": 0.7, "spec": 0.15},      # (one slice of a trunk to a metre: its middle at uv 0.5)
+	"gnarl": {"lib": "wood.gnarled", "tile": 2.3, "macro_k": 0.4, "nscale": 0.6, "rough_mul": 0.62, "spec": 0.4}, "gnarl.d": {"lib": "wood.gnarled", "tile": 1.3, "tint": "6a4a34", "macro_k": 0.6, "nscale": 0.8, "spec": 0.2},      # the inside of an old tree, rubbed by hands
+	"velm": {"lib": "organic.mossball", "tile": 1.3, "macro_k": 0.6, "nscale": 0.8, "rough_mul": 1.0, "spec": 0.12}, "boul": {"lib": "rock.granite.tor", "tile": 2.2, "macro_k": 0.6, "nscale": 0.8, "spec": 0.25},
+	"needl": {"lib": "ground.needles", "tile": 2.4, "tint": "b98a64", "gain": 1.9, "macro_k": 0.7, "nscale": 0.9, "spec": 0.12},
+	"till": {"lib": "ground.tilled", "tile": 2.2, "macro_k": 0.6, "nscale": 1.0, "spec": 0.1},
+	"dung": {"lib": "ground.stable.yard", "tile": 2.6, "macro_k": 0.6, "nscale": 0.9, "spec": 0.1},
+	"rake": {"cs": "cd_rake", "lib": "ground.sand.black"},
+	"smok": {"cs": "cd_smoke", "cast": false, "gi": Color(0, 0, 0)},
+	"gauz": {"cs": "cd_gauze", "cast": false, "gi": Color(0, 0, 0)}, "gauz.go": {"cs": "cd_gauze", "tint": Color(0.98, 0.76, 0.36), "cast": false, "gi": Color(0, 0, 0)}, "gauz.vi": {"cs": "cd_gauze", "tint": Color(0.66, 0.50, 0.90), "cast": false, "gi": Color(0, 0, 0)},
+	"pi.kora1": {"cs": "cd_pic", "art": "pi_kora1", "size": Vector2(8.8, 9.3), "tess": 0.0, "age": 0.32, "rough": 0.34, "sat": 1.0, "gi": Color(0.38, 0.30, 0.24)}, "pi.kora2": {"cs": "cd_pic", "art": "pi_kora2", "size": Vector2(8.8, 9.3), "tess": 0.0, "age": 0.32, "rough": 0.34, "sat": 1.0, "gi": Color(0.34, 0.30, 0.26)},      # (the kora's floor: UV 0..1 over four strips)
+	"g.nook": {"s": "sn_glow", "lib": "plaster.white_stucco_02", "glow": Vector3(1.0, 0.58, 0.26), "energy": 0.55, "tile": 1.6, "flick": 1.0, "lit": 1.0},      # (a niche with a lamp in it)
+	"woodw": {"lib": "wood.weathered_brown_planks", "tile": 2.0, "tint": "c8b8a8", "macro_k": 0.5, "nscale": 0.8, "spec": 0.25}, "wetm": {"lib": "wood.tarred", "tile": 1.6, "tint": "7a8a58", "gain": 1.5, "rough_mul": 0.45, "macro_k": 0.5, "nscale": 0.8, "spec": 0.5},      # (timber by the water, and in it)
+	"leath": {"lib": "leather.buckskin", "tile": 1.2, "macro_k": 0.3, "nscale": 0.6, "spec": 0.25}, "strapl": {"lib": "leather.polished", "tile": 0.5, "macro_k": 0.2, "nscale": 0.4, "rough_mul": 1.0, "spec": 0.35},
+	"relic": {"lib": "metal.titanium", "tile": 1.1, "metal": 0.9, "rough_mul": 0.9, "rough_add": 0.18, "macro_k": 0.5, "nscale": 0.5, "gain": 0.8, "gi": Color(0.10, 0.10, 0.11)},
+	"gl.lantern": {"cs": "cd_glass", "art": "pi_lantern", "size": Vector2(7.5, 3.75), "share": 0.0, "lamp": Vector3(1.0, 0.80, 0.56) * 3.2},
 	"cave": {"lib": "rock.limestone.karst", "tile": 4.2, "tint": "fff0dc", "macro_k": 0.6, "nscale": 1.1, "rough_mul": 0.72},
 	"cavef": {"lib": "stone.travertine.tufa", "tile": 3.0, "tint": "e8d8c0", "macro_k": 0.6, "nscale": 1.0, "rough_mul": 0.7},
 	"terr": {"lib": "ceramic.terracotta", "tile": 1.4, "macro_k": 0.4, "nscale": 0.4, "spec": 0.3},
@@ -263,6 +288,7 @@ const CD := {
 	"g.violet": {"s": "sn_glow", "lib": "stone.alabaster", "glow": Vector3(0.42, 0.12, 1.0), "energy": 2.0, "tile": 0.5, "flick": 1.0, "lit": 1.0},
 	"g.cove": {"s": "sn_glow", "lib": "plaster.white_stucco_02", "glow": Vector3(1.0, 0.62, 0.28), "energy": 1.5, "tile": 1.6, "lit": 1.0},      # plaster with a lamp behind a lip
 	"g.dice": {"s": "sn_glow", "lib": "stone.alabaster", "glow": Vector3(1.0, 0.72, 0.42), "energy": 0.95, "tile": 0.7, "lit": 1.0},      # a lamp inside a block of alabaster
+	"g.moon": {"s": "sn_glow", "lib": "stone.alabaster", "glow": Vector3(0.74, 0.86, 1.0), "energy": 0.66, "tile": 0.8, "lit": 1.0, "eve": 0.02},      # an alabaster disc with a lamp behind it, once it is dark
 	"g.star": {"s": "sn_glow", "lib": "metal.steel.hammered", "glow": Vector3(0.52, 0.70, 1.0), "energy": 0.55, "tile": 0.5, "lit": 1.0},      # a lamp of pierced silver, seen from outside
 	"g.ember": {"s": "sn_glow", "lib": "rock.wet.dark", "glow": Vector3(1.0, 0.17, 0.03), "energy": 1.7, "tile": 0.7, "flick": 1.0, "lit": 1.0},
 }
@@ -403,6 +429,9 @@ func mat(key: String) -> Material:
 				m.set_shader_parameter(n, tex(q[0], q[1]))
 		"cd_water":
 			m.set_shader_parameter("bed", tex(lib, "albedo"))
+		"cd_rake":
+			m.set_shader_parameter("lib", tex(lib, "albedo"))
+			m.set_shader_parameter("lib_n", tex(lib, "normal"))
 	for k: String in s:
 		if k in ["cs", "art", "lib", "libs", "lit", "cast", "gi", "emit", "e", "gain", "both", "share", "lamp"] or (k == "tint" and str(s["cs"]) == "cd_ink"):
 			continue
