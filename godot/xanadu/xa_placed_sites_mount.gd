@@ -726,12 +726,8 @@ func _lay_roads(src: Array) -> void:
 			var a: Vector2 = Vector2(float(e[0]), float(e[1])) + (S["origin"] as Vector2)
 			if _in_site(a):
 				continue               # (Solta's pans road ends at the pans)
-			var best := Vector2.INF
-			for M_v: Variant in main:
-				for q: Vector2 in ((M_v as Dictionary)["pts"] as Array):
-					if q.distance_squared_to(a) < best.distance_squared_to(a) and _clear_line(a, q):
-						best = q
-			if best != Vector2.INF and best.distance_to(a) < SPUR_MAX:
+			var best := _spur_end(a, main)
+			if best != Vector2.INF:
 				_add_road("spur.%s.%s" % [S["key"], id], "highway", [a, best])
 	# the lanes a place's record adds between its own hamlets, and the neighbour's track that ends short of it, carried to its lane
 	for S_v: Variant in sites:
@@ -748,6 +744,23 @@ func _lay_roads(src: Array) -> void:
 				var way: Array = [Vector2(float(tr[-1][0]), float(tr[-1][1])) + (T["origin"] as Vector2)]
 				way.append_array((by[2] as Array).map(func(q: Array) -> Vector2: return o + Vector2(q[0], q[1])))
 				_add_road("spur.%s.%s" % [S["key"], by[1]], "highway", way, true)
+
+
+## the nearest road point within SPUR_MAX that a straight line reaches clear of the stations and places; INF: none. Nearest
+## first, so the first clear one is it: walking every road's points with a line test each, near and far, was 138 s of the open
+## world's load (2026-12-24)
+func _spur_end(a: Vector2, from: Array) -> Vector2:
+	var near: Array = []
+	for M_v: Variant in from:
+		for q: Vector2 in ((M_v as Dictionary)["pts"] as Array):
+			var d := q.distance_squared_to(a)
+			if d < SPUR_MAX * SPUR_MAX:
+				near.append([d, near.size(), q])
+	near.sort()
+	for n: Array in near:
+		if _clear_line(a, n[2]):
+			return n[2]
+	return Vector2.INF
 
 
 func _clear_line(a: Vector2, b: Vector2) -> bool:
