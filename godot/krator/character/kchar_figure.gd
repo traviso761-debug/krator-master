@@ -1747,7 +1747,7 @@ func _pose_change() -> Dictionary:
 
 func _posture(force := false) -> void:
 	_unshift()
-	if posture.is_empty() or (not force and (player == null or not player.is_playing())):
+	if posture.is_empty() or (not force and not _in_clip()):
 		return                              # the rest pose (the A-pose clothes are fitted in) stays as it is
 	var ch := {} if force else _pose_change()     # forced (the chains' rest): the body's angles alone
 	var pf: String = posture_frame if force else str(posture_clip_frames.get(_clip, posture_frame))
@@ -2231,7 +2231,7 @@ var _toe_local := {}
 
 
 func _toes_flat() -> void:
-	if player == null or not player.is_playing():
+	if not _in_clip():
 		return
 	if _toe_local.is_empty():
 		for sd in ["Left", "Right"]:
@@ -3939,7 +3939,7 @@ func _cloth_rest(want: Dictionary, w: PackedFloat64Array) -> void:
 					ch["whole"] = false
 		_posed_rests(c, pbind)
 		c["posed"] = null
-		_place_chains(c, player != null and player.is_playing())
+		_place_chains(c, _in_clip())
 	if spring_sim:
 		_sim_build()
 
@@ -4235,7 +4235,7 @@ func _rigid(ch: Dictionary) -> Transform3D:
 	var tw := []
 	for p in ch["rest"]:
 		tw.append(M * (p as Vector3))
-	if ch.get("bw") == null or player == null or not player.is_playing():
+	if ch.get("bw") == null or not _in_clip():
 		ch["tw"] = tw
 		return M
 	var binds: Dictionary = ch["binds"]
@@ -4524,7 +4524,7 @@ func _cloth_step(dt: float) -> void:
 			grav = dn.normalized() * (C_GRAV / size)
 			ground = -1e9
 	for c in items:
-		_place_chains(c, player != null and player.is_playing())
+		_place_chains(c, _in_clip())
 		for ch in c["chains"]:
 			_rigid(ch)
 			if c["reset"] or ch["x"].size() != ch["p"].size() or (ch["tw"][0] - ch["x"][0]).length() > 0.4:
@@ -6548,7 +6548,7 @@ func _digitigrade(dt: float) -> void:
 	if _dg.is_empty():
 		return
 	_digi_rest()
-	if _clip == "" or player == null or not player.is_playing():
+	if _clip == "" or not _in_clip():
 		_dg["hip_drop"] = 0.0
 		for st_r in _dg["state"]:
 			st_r["uh"] = null
@@ -6759,8 +6759,10 @@ func _jaw() -> void:
 
 
 func play(clip: String) -> void:
+	var rested := _clip == ""
 	_pose_from = _pose_change() if _clip != "" else posture_clips.get(clip, {})
 	_pose_fade = 0.0
+	_at_end = false
 	_clip = clip
 	if clip == "" or not player.has_animation(clip):
 		_clip = ""
@@ -6776,6 +6778,43 @@ func play(clip: String) -> void:
 		looping = clip
 	player.get_animation(clip).loop_mode = Animation.LOOP_NONE if once else Animation.LOOP_LINEAR
 	player.play(clip, 0.25)
+	# _body_fix eases its turns by the clip's own time: from here on by the new one's (it took the way from one clip's
+	# time to the other's for time gone by and let every turn go at once: a hand or a foot jumped)
+	_bf_last = -1.0 if rested else player.current_animation_position
+
+
+# ---- a clip's end. One that plays once goes back to the last loop (`looping`), or stays in its last pose where it is
+# itself the one to go back to (a fall: krator/party/kparty_combat.gd). The step it ends in shows that last pose, and the
+# passes go over it as over any other: without them the posture dropped for a frame and the head flicked 10 cm forward
+var _at_end := false                     # the clip is over and its last pose held
+
+
+## the body is in a clip's pose: one plays, or is over and held where it ended. Not at rest, nor once a host has stopped
+## the player: nothing writes the pose afresh there, and a pass that turns a joint would turn it further every step
+func _in_clip() -> bool:
+	return player != null and (player.is_playing() or _at_end)
+
+
+## the clip has been moved on (`ran`: it was playing until then): what comes after it, if it is over
+func _clip_over(ran: bool) -> void:
+	if player.is_playing():
+		return
+	if _clip != looping:
+		play(looping)
+	elif ran:
+		_at_end = true
+
+
+## the playing clip's last pose at once, and held there as if it had been played through (one who is down already)
+func stay_at_end() -> void:
+	if _clip == "" or not player.has_animation(_clip):
+		return
+	looping = _clip
+	var a := player.get_animation(_clip)
+	a.loop_mode = Animation.LOOP_NONE
+	player.seek(a.length, true)
+	_at_end = not player.is_playing()
+	_bf_last = -1.0                      # (and its arms out of the body at once)
 
 
 # ---- blinks (the twin of blinks in 50-figure.js): drives mesh 'blink' shapes on animal heads (therians, lizards, frogs)
@@ -7275,8 +7314,8 @@ func _process(dt: float) -> void:
 	_pose_fade += dt * cadence
 	# the clip writes the hips where the base body's are; the morph moves them (in the step a clip ends too)
 	skeleton.set_bone_pose_position(_hips, _hips_clip() + morph["d"][_hips])
-	if not player.is_playing() and _clip != looping:
-		play(looping)
+	_clip_over(t0 >= 0.0)
+	if _clip == "":                      # (no loop to go back to: play() has put it at rest)
 		return
 	_after_clip(dt)
 	_capes_step(dt)
@@ -7901,14 +7940,13 @@ func step_crowd_lod(dt: float, near_ik: bool = true) -> void:
 	if not _shifted.is_empty():
 		_unshift()
 	skeleton.set_bone_pose_position(_hips, KChar._v(skel["joints"][_hips]["t"]))
+	var ran := player.is_playing()
 	player.advance(dt * cadence)
 	_pose_fade += dt * cadence
 	# (the morph moves the hips the clip has set, in the step a clip ends too: a child stood a grown one's height for it)
 	skeleton.set_bone_pose_position(_hips, _hips_clip() + morph["d"][_hips])
-	var ended := not player.is_playing() and _clip != looping
-	if ended:
-		play(looping)
-	elif near_ik:
+	_clip_over(ran)
+	if near_ik and _clip != "":          # (in that step too: the hands left an axe by half a metre for it)
 		_grip()
 		if held["R"] != null or held["L"] != null:
 			_two_hands(dt)
@@ -7916,7 +7954,7 @@ func step_crowd_lod(dt: float, near_ik: bool = true) -> void:
 			_stand_up()
 		_hands_on(dt)                      # (nothing unless a host laid the hands on a load)
 	_crowd_cloth(dt, near_ik)
-	if ended or not near_ik:
+	if not near_ik:
 		return
 	if not _hangs.is_empty():
 		_hang(dt)
