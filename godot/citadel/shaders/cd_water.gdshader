@@ -14,6 +14,7 @@ uniform float scale = 1.6;
 uniform float foam = 0.0;
 uniform float rough = 0.03;
 uniform float caustic = 0.6;
+uniform float scales = 0.0;             // a chute carved in scales, a hand wide: how white the water breaks on their lips (it runs along +V)
 global uniform vec3 cd_sun;             // the sun's light as it lies on the grounds (0 at night)
 varying vec3 wp;
 
@@ -51,6 +52,18 @@ void fragment() {
 	float ca = pow(1.0 - min(1.0, abs(c1 + c2) * 1.9), 5.0);
 	under *= 0.55 + caustic * ca * 2.4 * clamp(dot(cd_sun, vec3(0.4)), 0.0, 1.0);
 	float white = foam > 0.0 ? smoothstep(0.62 - foam * 0.9, 0.95 - foam * 0.35, 0.5 + 0.7 * h + 0.25 * gn(p * vec2(14.0, 9.0) - dir * run * TIME * 9.0)) : 0.0;
+	if (scales > 0.0) {
+		vec2 q = p / vec2(0.40, 0.29) + g * rip * 0.35;
+		float lip = 0.0;
+		for (int j = 0; j < 2; j++) {      // (each scale hangs from the row above it: an arc whose foot is its lip)
+			float row = floor(q.y) - float(j);
+			vec2 f = vec2(fract(q.x + 0.5 * mod(row, 2.0)) - 0.5, (q.y - row) * 0.60);
+			float r = length(f);
+			lip = max(lip, smoothstep(0.36, 0.49, r) * (1.0 - smoothstep(0.50, 0.60, r)) * step(0.0, 0.56 - r));
+		}
+		white = max(white, scales * lip * smoothstep(-0.75, 0.35, h + 0.35 * gn(p * vec2(6.0, 3.0) - dir * run * TIME * 4.0)));
+		white = mix(white, 0.42 * scales, smoothstep(0.35, 0.9, far));
+	}
 	ALBEDO = mix(mix(body, under, see), vec3(0.78, 0.84, 0.84), white);
 	ROUGHNESS = mix(rough, 0.55, white);
 	SPECULAR = 0.26;      // (water gives back two parts in a hundred, looked at squarely)

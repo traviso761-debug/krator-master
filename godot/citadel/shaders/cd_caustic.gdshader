@@ -7,6 +7,8 @@ uniform float scale = 0.9;
 uniform float speed = 0.22;
 uniform vec3 at = vec3(0.0);            // the water's middle, in the world; reach: how far from it the light gets
 uniform float reach = 9.0;
+uniform float by_sun = 0.0;             // 1: it is the sun's own light and goes with it
+global uniform vec3 cd_sun;
 varying vec3 wp;
 void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
 float net(vec2 p, float t) {
@@ -21,5 +23,5 @@ float net(vec2 p, float t) {
 }
 void fragment() {
 	float d = distance(wp, at);
-	ALBEDO = col * energy * net(UV * scale * 3.0, TIME * speed * 6.0) * smoothstep(reach, reach * 0.25, d);
+	ALBEDO = col * energy * mix(vec3(1.0), cd_sun, by_sun) * net(UV * scale * 3.0, TIME * speed * 6.0) * smoothstep(reach, reach * 0.25, d);
 }

@@ -19,6 +19,7 @@ const HUES := {"cr": "980a18", "sf": "e06a06", "go": "dc9c0c", "gr": "0f4a2c", "
 const FAM := {
 	"pt": {"lib": "plaster.white_stucco_02", "tile": 2.4, "sat": 0.0, "norm": true, "macro_k": 0.45, "nscale": 0.30, "calm": 0.25, "spec": 0.35},              # lime paint
 	"ta": {"lib": "plaster.white_stucco_02", "tile": 3.1, "sat": 0.0, "norm": true, "macro_k": 0.7, "nscale": 0.10, "calm": 0.35, "rough_mul": 0.35, "rough_add": 0.10, "spec": 0.5},   # polished lime (tadelakt)
+	"tl": {"cs": "cd_pic", "art": "pi_tile", "size": Vector2(0.52, 0.52), "metres": true, "tess": 0.0, "age": 0.35, "rough": 0.20, "sat": 1.0},                    # glazed tile, a gilt seed in every star of it
 	"ad": {"lib": "earth.adobe.pale", "tile": 2.6, "sat": 0.25, "norm": true, "macro_k": 0.5, "nscale": 0.6, "spec": 0.2},                                       # adobe, painted
 	"gz": {"lib": "ceramic.glaze", "tile": 1.6, "sat": 0.0, "norm": true, "calm": 0.7, "macro_k": 0.5, "nscale": 0.18, "rough_mul": 0.5, "rough_add": 0.04, "rough_min": 0.10, "spec": 0.6},   # glaze, a whole surface of it
 	"st": {"lib": "stone.stucco.yeseria", "tile": 1.5, "sat": 0.0, "norm": true, "macro_k": 0.2, "nscale": 1.1, "spec": 0.35},                                  # carved stucco
@@ -130,7 +131,8 @@ const CD := {
 	"pi.glypt": {"cs": "cd_pic", "art": "pi_glypt", "size": Vector2(4.0, 2.0), "tess": 0.0, "age": 0.35},
 	"pi.scale": {"cs": "cd_pic", "art": "pi_scale", "size": Vector2(4.0, 4.0), "metres": true, "tess": 0.0, "age": 0.1, "rough": 0.16, "sat": 0.95, "gi": Color(0.03, 0.10, 0.35)},      # (a peacock's neck: UV in feathers)
 	"pi.net": {"cs": "cd_pic", "art": "pi_net", "size": Vector2(19.3, 8.8), "metres": true, "tess": 0.0, "age": 0.2, "gi": Color(0.62, 0.62, 0.55)},      # (the hall's vault)
-	"pi.stair": {"cs": "cd_pic", "art": "pi_stair", "size": Vector2(4.5, 6.0), "tess": 0.0, "age": 0.12, "rough": 0.22, "sat": 0.95, "gi": Color(0.30, 0.24, 0.26)},      # (thirty-six risers, a maker to each)
+	"pi.stair": {"cs": "cd_pic", "art": "pi_stair", "size": Vector2(4.5, 6.0), "tess": 0.0, "age": 0.12, "rough": 0.22, "sat": 1.12, "tint": Vector3(0.62, 0.62, 0.62), "gi": Color(0.30, 0.24, 0.26)},      # (thirty-six risers, a maker to each)
+	"pi.pips": {"cs": "cd_pic", "art": "pi_pips", "size": Vector2(1.2, 0.36), "tess": 0.0, "age": 0.35, "rough": 0.42, "sat": 1.0},      # (the place-stones' numbers)
 	"pi.band": {"cs": "cd_pic", "art": "pi_band", "size": Vector2(4.8, 0.6), "metres": true, "tess": 0.0, "age": 0.3},
 	"gl.wheel": {"cs": "cd_glass", "art": "gl_wheel", "size": Vector2(10.0, 10.0)},
 	"gl.warm": {"cs": "cd_glass", "art": "gl_rose_warm", "size": Vector2(2.0, 2.0)},
@@ -182,6 +184,11 @@ const CD := {
 	"wa.run": {"cs": "cd_water", "lib": "patterns/xanadu/haft-rangi", "bed_size": Vector2(1.0, 1.0), "bed_tint": Vector3(0.55, 1.05, 1.05), "body": Vector3(0.004, 0.090, 0.095), "see": 0.72, "flow": Vector2(0.0, -0.6), "rip": 0.035, "scale": 2.6, "cast": false, "gi": Color(0.02, 0.05, 0.05)},
 	"wa.still": {"cs": "cd_still", "cast": false, "gi": Color(0.004, 0.006, 0.006)},
 	"wa.foam": {"cs": "cd_water", "lib": "stone.marble.calacatta", "bed_size": Vector2(1.6, 1.6), "body": Vector3(0.05, 0.08, 0.08), "see": 0.2, "rip": 0.10, "scale": 3.4, "foam": 0.95, "cast": false, "gi": Color(0.3, 0.33, 0.33)},
+	"wa.maze": {"cs": "cd_water", "lib": "patterns/xanadu/zellige-star", "bed_size": Vector2(0.8, 0.8), "bed_tint": Vector3(0.40, 1.15, 1.20), "body": Vector3(0.004, 0.17, 0.18), "see": 0.62, "flow": Vector2(0.0, 0.36), "rip": 0.022, "scale": 2.2, "cast": false, "gi": Color(0.02, 0.09, 0.09)},      # (the court's: over turquoise tile)
+	"wa.swirl": {"cs": "cd_water", "lib": "patterns/xanadu/zellige-star", "bed_size": Vector2(0.8, 0.8), "bed_tint": Vector3(0.40, 1.0, 1.05), "body": Vector3(0.01, 0.12, 0.13), "see": 0.55, "flow": Vector2(0.0, 2.4), "rip": 0.06, "scale": 1.6, "foam": 0.42, "cast": false, "gi": Color(0.05, 0.10, 0.10)},
+	"wa.rill": {"cs": "cd_water", "lib": "patterns/xanadu/haft-rangi", "bed_size": Vector2(1.0, 1.0), "bed_tint": Vector3(0.55, 1.05, 1.05), "body": Vector3(0.004, 0.090, 0.095), "see": 0.72, "flow": Vector2(0.0, 0.45), "rip": 0.035, "scale": 2.6, "cast": false, "gi": Color(0.02, 0.05, 0.05)},      # (cd_flow.ribbon: along its line)
+	"wa.brook": {"cs": "cd_water", "lib": "ground.wadi.cobble", "bed_size": Vector2(2.4, 2.4), "bed_tint": Vector3(0.8, 0.9, 0.85), "body": Vector3(0.006, 0.040, 0.038), "see": 0.65, "flow": Vector2(0.0, 1.3), "rip": 0.10, "scale": 1.7, "foam": 0.30, "cast": false, "gi": Color(0.05, 0.08, 0.08)},
+	"wa.chute": {"cs": "cd_water", "lib": "stone.marble.calacatta", "bed_size": Vector2(1.6, 1.6), "bed_tint": Vector3(0.42, 0.78, 0.80), "body": Vector3(0.02, 0.09, 0.10), "see": 0.80, "flow": Vector2(0.0, 1.6), "rip": 0.045, "scale": 1.5, "foam": 0.06, "scales": 1.0, "caustic": 0.2, "cast": false, "gi": Color(0.42, 0.47, 0.47)},      # (a chute carved in scales, that the water breaks on)
 	"wa.fall": {"cs": "cd_water", "lib": "stone.marble.calacatta", "bed_size": Vector2(1.6, 1.6), "bed_tint": Vector3(0.55, 0.62, 0.62), "body": Vector3(0.02, 0.05, 0.05), "see": 0.5, "flow": Vector2(0.0, 2.2), "rip": 0.12, "scale": 3.0, "foam": 0.55, "cast": false, "gi": Color(0.3, 0.33, 0.33)},
 	"mi": {"cs": "cd_mirror", "gi": Color(0.45, 0.45, 0.45)},
 	# what else runs in the Dome: milk, honey, wine (*for he on honey-dew hath fed*), lying and falling
@@ -218,6 +225,7 @@ const CD := {
 	"mist.1": {"cs": "cd_mist", "seed": 0.0, "cast": false, "gi": Color(0, 0, 0)},
 	"mist.2": {"cs": "cd_mist", "seed": 1.7, "cast": false, "gi": Color(0, 0, 0)},
 	"mist.3": {"cs": "cd_mist", "seed": 4.1, "cast": false, "gi": Color(0, 0, 0)},
+	"cau.sun": {"cs": "cd_caustic", "col": Vector3(1.0, 0.93, 0.80), "energy": 0.26, "scale": 0.42, "speed": 0.16, "at": Vector3(0.0, 0.0, 0.0), "reach": 1000.0, "by_sun": 1.0, "cast": false, "gi": Color(0, 0, 0)},      # (the sun, thrown up off water)
 	"mi.h": {"cs": "cd_mirror", "cut": 1, "cell": 0.09, "tilt": 0.16, "gi": Color(0.45, 0.45, 0.45)},
 	"mi.g": {"cs": "cd_mirror", "tint": "f0c070", "plaster": Vector3(0.40, 0.24, 0.08), "gi": Color(0.42, 0.32, 0.16)},
 	"ja.w": {"cs": "cd_jali", "lib": "stone.marble.calacatta", "tile": 1.6, "gi": Color(0.4, 0.4, 0.4)},

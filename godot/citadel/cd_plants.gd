@@ -45,6 +45,9 @@ const CARDS := {
 	"pad": ["card.lotus", 3, "pad", 0.55, 0.55, 1, {}], "victoria": ["card.lily.victoria", 1, "pad", 1.7, 1.7, 1, {}], "lotus": ["card.lotus.bloom", 3, "bloom", 0.42, 0.42, 1, {}], "rainbowlily": ["card.lily.iridescent", 1, "pad", 0.62, 0.62, 1, {"back": 0.9}],
 	"creeper": ["card.creeper.beach", 3, "mat", 0.62, 0.62, 5, {}], "night": ["card.sunrosette", 3, "mat", 0.26, 0.26, 5, {}], "jadeplant": ["card.jade", 3, "mat", 0.42, 0.42, 5, {}],
 	"curtain": ["card.vine.hanging.2", 1, "hang", 1.8, 1.4, 3, {}], "curtain2": ["card.vine.hanging.5", 1, "hang", 1.6, 1.3, 3, {}],
+	# (the climbers on the arches: a white blossom, dyed)
+	"boon.cr": ["card.snowball", 3, "mat", 0.30, 0.30, 2, {"tint": Vector3(0.641, 0.017, 0.022), "tint2": Vector3(0.952, 0.044, 0.051), "sway": 0.008}], "boon.sf": ["card.snowball", 3, "mat", 0.30, 0.30, 2, {"tint": Vector3(0.764, 0.219, 0.009), "tint2": Vector3(1.000, 0.338, 0.033), "sway": 0.008}], "boon.go": ["card.snowball", 3, "mat", 0.30, 0.30, 2, {"tint": Vector3(0.764, 0.464, 0.010), "tint2": Vector3(1.000, 0.694, 0.035), "sway": 0.008}], "boon.gr": ["card.snowball", 3, "mat", 0.30, 0.30, 2, {"tint": Vector3(0.236, 0.475, 0.036), "tint2": Vector3(0.363, 0.710, 0.073), "sway": 0.008}],
+	"boon.tq": ["card.snowball", 3, "mat", 0.30, 0.30, 2, {"tint": Vector3(0.024, 0.475, 0.412), "tint2": Vector3(0.056, 0.710, 0.619), "sway": 0.008}], "boon.bl": ["card.snowball", 3, "mat", 0.30, 0.30, 2, {"tint": Vector3(0.024, 0.105, 0.591), "tint2": Vector3(0.056, 0.173, 0.878), "sway": 0.008}], "boon.vi": ["card.snowball", 3, "mat", 0.30, 0.30, 2, {"tint": Vector3(0.219, 0.059, 0.542), "tint2": Vector3(0.338, 0.106, 0.808), "sway": 0.008}], "boon.wh": ["card.snowball", 3, "mat", 0.30, 0.30, 2, {"tint": Vector3(0.778, 0.742, 0.681), "tint2": Vector3(1.000, 1.000, 1.000), "sway": 0.008}],
 	"sprig": ["card.croptree.glossy", 3, "mat", 0.34, 0.34, 1, {"sway": 0.006}], "box": ["card.juniper", 1, "mat", 0.32, 0.32, 1, {"sway": 0.005}],
 }
 
@@ -72,6 +75,32 @@ func put(key: String, p: Vector3, yaw := INF, s := 1.0) -> void:
 	(at[key] as Array).append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU if yaw == INF else yaw).scaled(Vector3.ONE * size), p))
 	if t.size() > 3 and key != "bush":
 		body.append([p, 0.16 + 0.22 * size, 2.6])
+
+
+## what climbs along a line on a wall: `green` leaves with blossoms of `key` among them, wide metres broad, thickest in the middle of its way. fr: the wall's frame
+## (its z out of the wall), line: in the wall's own x and y
+func climb(fr: Transform3D, line: PackedVector2Array, wide: float, key: String, o := {}) -> void:
+	var green: String = o.get("green", "sprig")
+	var gap: float = o.get("gap", 0.17)
+	var deep: float = o.get("deep", 0.16)
+	var share: float = o.get("share", 0.55)
+	for j in line.size() - 1:
+		var a := line[j]
+		var d := line[j + 1] - a
+		var L := d.length()
+		var side := Vector2(-d.y, d.x) / maxf(L, 1e-4)
+		for i in ceili(L * wide / (gap * gap)):
+			var u := rng.randf()
+			var w := rng.randfn(0.0, 0.42)
+			var p := a + d * u + side * w * wide
+			var out := deep * rng.randf_range(0.25, 1.0) * (1.0 - 0.6 * minf(1.0, absf(w)))
+			var n := (Vector3(side.x * w * 0.9, side.y * w * 0.9 + 0.25, 1.0)).normalized()
+			var x := Vector3.UP.cross(n).normalized()
+			var turn := Basis(x, n, x.cross(n)) * Basis(Vector3.UP, rng.randf() * TAU)
+			var nm := key if rng.randf() < share else green
+			if not at.has(nm):
+				at[nm] = []
+			(at[nm] as Array).append(fr * Transform3D(turn.scaled(Vector3.ONE * rng.randf_range(0.7, 1.25) * float(o.get("s", 1.0))), Vector3(p.x, p.y, out)))
 
 
 ## a bed: keys turn about in drifts (o.drift metres across), `gap` metres apart, over a polygon at height y (a number or a Callable(x, z)), but where

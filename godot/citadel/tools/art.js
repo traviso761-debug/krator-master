@@ -203,13 +203,29 @@ A.pi_stair = [2048, 2736, (g, W, H) => {
     (y, a, b, c) => { for (let x = h * .4, i = 0; x < W + h; x += h * .8, i++) { circ(g, x, y + h / 2, h * .34); put(g, null, h * .09, b); circ(g, x, y + h / 2, h * .13); put(g, i % 2 ? c : b); circ(g, x + h * .4, y + h * .16, h * .06); put(g, c); circ(g, x + h * .4, y + h * .84, h * .06); put(g, c); } }];
   for (let j = 0; j < n; j++) {
     const y = j * h, t = 1 - (j + .5) / n, base = t > .9 ? mix(C.vi, C.wh, .82) : round_(Math.min(t * .97, .875) - .0), flip = j % 3 === 1;
-    const lite = mix(base, '#fff6e0', .80), deep = mix(base, '#06060c', .62), a = flip ? lite : base, b = flip ? base : lite, c = flip ? deep : (j % 2 ? GOLD : deep);
+    const lite = mix(base, '#fff6e0', .74), deep = mix(base, '#06060c', .66), a = flip ? mix(base, '#06060c', .34) : base, b = flip ? base : (j % 4 === 2 ? mix(base, '#06060c', .40) : lite), c = flip ? lite : (j % 2 ? GOLD : deep);
     g.save(); g.beginPath(); g.rect(0, y, W, h); g.clip(); g.fillStyle = a; g.fillRect(0, y, W, h);
     bands[(j * 7 + 3) % 18](y, a, b, c);
     g.fillStyle = deep; g.fillRect(0, y, W, h * .035); g.fillRect(0, y + h * .965, W, h * .035); g.fillStyle = GOLD; g.fillRect(0, y + h * .035, W, h * .03); g.fillRect(0, y + h * .935, W, h * .03);
     g.restore();
   }
 }];
+// a tile for any glaze (its own colour is the glaze's): a star and a cross in low relief, a gilt seed in each star
+A.pi_tile = [512, 512, (g, W) => {
+  const S = W / 2; g.fillStyle = '#d8d8d8'; g.fillRect(0, 0, W, W);
+  for (let y = -1; y < 3; y++) for (let x = -1; x < 3; x++) {
+    const X = (x + (y & 1) * 0) * S + S / 2, Y = y * S + S / 2;
+    g.save(); g.translate(X, Y); star(g, 8, S * .49, S * .375, TAU / 16); put(g, '#f2f2f2', 7, '#5c5c5c'); star(g, 8, S * .33, S * .25, TAU / 16); put(g, '#bdbdbd', 4, '#6e6e6e');
+    star(g, 8, S * .17, S * .10, 0); put(g, GOLD, 3, '#5c5c5c'); g.restore();
+    g.save(); g.translate(X + S / 2, Y + S / 2); g.rotate(TAU / 8); g.fillStyle = '#8f8f8f'; g.fillRect(-S * .05, -S * .15, S * .10, S * .30); g.fillRect(-S * .15, -S * .05, S * .30, S * .10); g.restore();
+  } }];
+// nought to nine brass pips let into a stone: how the place-stones of the court are numbered (three of these to a stone)
+A.pi_pips = [2560, 512, (g, W, H) => {
+  const S = 256, at = { 0: [], 1: [[0, 0]], 2: [[0, -1], [0, 1]], 3: [[0, -1.5], [0, 0], [0, 1.5]], 4: [[-1, -1], [1, -1], [-1, 1], [1, 1]], 5: [[-1, -1.4], [1, -1.4], [0, 0], [-1, 1.4], [1, 1.4]], 6: [[-1, -1.7], [1, -1.7], [-1, 0], [1, 0], [-1, 1.7], [1, 1.7]],
+    7: [[-1, -1.7], [1, -1.7], [-1, 0], [1, 0], [-1, 1.7], [1, 1.7], [0, -.85]], 8: [[-1, -2.1], [1, -2.1], [-1, -.7], [1, -.7], [-1, .7], [1, .7], [-1, 2.1], [1, 2.1]], 9: [[-1, -2.1], [1, -2.1], [-1, -.7], [1, -.7], [-1, .7], [1, .7], [-1, 2.1], [1, 2.1], [0, 0]] };
+  g.fillStyle = '#e6d9bf'; g.fillRect(0, 0, W, H);
+  for (let n = 0; n < 10; n++) { const X = n * S + S / 2; g.strokeStyle = 'rgba(70,52,34,.55)'; g.lineWidth = 5; g.beginPath(); g.moveTo(n * S + 2, 40); g.lineTo(n * S + 2, H - 40); g.stroke();
+    for (const [x, y] of at[n]) { circ(g, X + x * 46, H / 2 + y * 78, 27); put(g, '#3a2a18'); circ(g, X + x * 46, H / 2 + y * 78, 23); put(g, GOLD); } } }];
 A.pi_band = [2048, 256, (g, W, H) => { fret(g, 0, 0, W, H * .22, GOLD, C.nv, 32); fret(g, 0, H * .78, W, H * .22, GOLD, C.nv, 32); g.fillStyle = C.tq; g.fillRect(0, H * .22, W, H * .56); for (let i = 0; i < 8; i++) { const x = (i + .5) * W / 8; for (let k = 6; k > 0; k--) { circ(g, x, H * .5, k * 11.4); put(g, [C.cr, C.wh, C.sf, C.nv, C.go, C.pk][(k + i) % 6], 2.5, GOLD); } for (const s of [-1, 1]) { g.save(); g.translate(x + s * W / 16, H * .5); chakana(g, 0, 0, 44); put(g, i % 2 ? C.vi : C.bl, 4, GOLD); chakana(g, 0, 0, 20); put(g, C.go, 2, GOLD); g.restore(); } } }];
 
 // ------------------------------------------------------------------ carpets

@@ -1,0 +1,244 @@
+extends RefCounted
+## WATER THAT MOVES (2026-12-24): what leaps, falls and runs in the citadel, on the shared water's own shaders (shaders/fountain_jet, water_plunge) and
+## the citadel's (cd_water). A `Flow` gathers threads, plumes and sheets into one mesh; each is laid along the path a drop takes, so an arc thrown at
+## 5 m/s lands where it would. `ribbon` lays running water along a channel, whichever way it turns.
+const Cd := preload("res://citadel/cd_kit.gd")
+const Rig := preload("res://krator/kit_fountains.gd")
+const JET := "res://shaders/fountain_jet.gdshader"
+const PLUNGE := "res://shaders/water_plunge.gdshader"
+const G := 9.8
+
+var v := PackedVector3Array()
+var n := PackedVector3Array()
+var u := PackedVector2Array()
+var c := PackedColorArray()
+var i := PackedInt32Array()
+
+
+## rings round a path: how thick at each point, how white at each (0..1), how dense
+func _tube(pts: PackedVector3Array, rad: PackedFloat32Array, air: PackedFloat32Array, thick: float, sides: int, turn := 0.0) -> void:
+	var m := pts.size()
+	var base := v.size()
+	var x := Vector3.RIGHT
+	for j in m:
+		var d := (pts[mini(j + 1, m - 1)] - pts[maxi(j - 1, 0)]).normalized()
+		x = (x - d * x.dot(d)).normalized() if absf(x.dot(d)) < 0.98 else d.cross(Vector3.FORWARD).normalized()
+		var y := d.cross(x)
+		for q in sides + 1:
+			var a := TAU * q / sides
+			var o := x * cos(a) + y * sin(a)
+			v.append(pts[j] + o * rad[j])
+			n.append(o)
+			u.append(Vector2(float(q) / sides + turn, float(j) / (m - 1)))
+			c.append(Color(1.0, air[j], thick))
+	for j in m - 1:
+		for q in sides:
+			var a := base + j * (sides + 1) + q
+			i.append_array(PackedInt32Array([a, a + 1, a + sides + 1, a + 1, a + sides + 2, a + sides + 1]))
+
+
+## a thread of water that leaves p at w (metres a second) and lands at the height y1. -> where it lands
+func arc(p: Vector3, w: Vector3, y1: float, r0 := 0.014, r1 := 0.05, sides := 5, seg := 12) -> Vector3:
+	var t1 := (w.y + sqrt(maxf(0.0, w.y * w.y + 2.0 * G * (p.y - y1)))) / G
+	var pts := PackedVector3Array()
+	var rad := PackedFloat32Array()
+	var air := PackedFloat32Array()
+	for j in seg + 1:
+		var s := float(j) / seg
+		var t := t1 * s
+		pts.append(p + w * t - Vector3(0, 0.5 * G * t * t, 0))
+		rad.append(lerpf(r0, r1, s * s))
+		air.append(clampf(0.12 + s * 0.85, 0.0, 1.0))
+	_tube(pts, rad, air, 0.95, sides, p.x * 0.37 + p.z * 0.61)
+	return pts[seg]
+
+
+## the speed that carries a drop h metres up
+static func up_to(h: float) -> float:
+	return sqrt(2.0 * G * h)
+
+
+## a column h high: the core that climbs, the mantle that falls back round it
+func plume(p: Vector3, h: float, r := 0.35, r0 := 0.05) -> void:
+	var a := PackedVector3Array()
+	var ra := PackedFloat32Array()
+	var ai := PackedFloat32Array()
+	for j in 11:
+		var s := j / 10.0
+		a.append(p + Vector3(0, h * s, 0))
+		ra.append(lerpf(r0, r * 0.62, pow(s, 1.4)) * (1.0 if j < 10 else 0.25))
+		ai.append(lerpf(0.25, 1.0, s))
+	_tube(a, ra, ai, 1.0, 9)
+	var b := PackedVector3Array()
+	var rb := PackedFloat32Array()
+	var bi := PackedFloat32Array()
+	for j in 11:
+		var s := j / 10.0
+		b.append(p + Vector3(0, h * (1.02 - 0.98 * s * s), 0))
+		rb.append(r * lerpf(0.30, 1.25, sqrt(s)))
+		bi.append(1.0)
+	_tube(b, rb, bi, 0.42, 11, 0.3)
+
+
+## a sheet that leaves the edge (points in order) at w and falls to y1. thin: how much one sees through it
+func sheet(edge: PackedVector3Array, w: Vector3, y1: float, o := {}) -> void:
+	var seg: int = o.get("seg", 8)
+	var m := edge.size()
+	var base := v.size()
+	var L := 0.0
+	var dense: float = o.get("dense", 0.9)
+	for q in m:
+		if q > 0:
+			L += edge[q].distance_to(edge[q - 1])
+		var t1 := (w.y + sqrt(maxf(0.0, w.y * w.y + 2.0 * G * (edge[q].y - y1)))) / G
+		for j in seg + 1:
+			var s := float(j) / seg
+			var t := t1 * s
+			var p := edge[q] + w * t - Vector3(0, 0.5 * G * t * t, 0)
+			v.append(p)
+			var d := (w - Vector3(0, G * t, 0)).normalized()
+			var e := (edge[mini(q + 1, m - 1)] - edge[maxi(q - 1, 0)]).normalized()
+			var nn := e.cross(d).normalized()
+			n.append(nn if nn.dot(Vector3(w.x, 0.0, w.z)) >= 0.0 else -nn)
+			u.append(Vector2(L * float(o.get("grain", 0.8)), s))
+			c.append(Color(1.0, lerpf(float(o.get("air", 0.15)), 0.95, s * s), dense))
+	for q in m - 1:
+		for j in seg:
+			var a := base + q * (seg + 1) + j
+			i.append_array(PackedInt32Array([a, a + seg + 1, a + 1, a + 1, a + seg + 1, a + seg + 2]))
+
+
+## -> the mesh, in the zone (o: rate, flutter, opacity, tint, foam, far, on: the node it hangs from)
+func build(z: Node3D, nm: String, o := {}) -> MeshInstance3D:
+	var m := ArrayMesh.new()
+	var a := []
+	a.resize(Mesh.ARRAY_MAX)
+	a[Mesh.ARRAY_VERTEX] = v
+	a[Mesh.ARRAY_NORMAL] = n
+	a[Mesh.ARRAY_TEX_UV] = u
+	a[Mesh.ARRAY_COLOR] = c
+	a[Mesh.ARRAY_INDEX] = i
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+	var s := ShaderMaterial.new()
+	s.shader = load(JET)
+	s.set_shader_parameter("flow_rate", o.get("rate", 1.5))
+	s.set_shader_parameter("flutter_amp", o.get("flutter", 0.012))
+	s.set_shader_parameter("opacity", o.get("opacity", 0.88))
+	if o.has("tint"):
+		s.set_shader_parameter("water_tint", o["tint"])
+	if o.has("foam"):
+		s.set_shader_parameter("foam_tint", o["foam"])
+	var mi := MeshInstance3D.new()
+	mi.name = nm
+	mi.mesh = m
+	mi.material_override = s
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	mi.layers = z.call("layers")
+	mi.visibility_range_end = o.get("far", 260.0)
+	(o.get("on", z) as Node3D).add_child(mi)
+	return mi
+
+
+## the white water where something falls: a disc on the pool at p
+static func foam(z: Node3D, p: Vector3, r: float) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.name = "Plunge"
+	mi.mesh = Rig._build_basin_disc(r, 24, r * 2.0, r * 2.0, "circle")
+	mi.position = p
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	mi.layers = z.call("layers")
+	mi.visibility_range_end = 140.0
+	var m := ShaderMaterial.new()
+	m.shader = load(PLUNGE)
+	m.set_shader_parameter("plunge_local", true)
+	m.set_shader_parameter("wk_plunge", Vector4(0.0, 0.0, r * 0.72, 0.0))
+	m.set_shader_parameter("wk_plunge_k", Vector2(1.0 / clampf(r * 0.32, 0.18, 0.65), 0.75))
+	m.set_shader_parameter("plunge_fade", Vector3(0.0, 0.0, r))
+	mi.material_override = m
+	z.add_child(mi)
+	return mi
+
+
+## drops: thrown h metres up from p, or (h 0) smoking off a fall. o: amount, spread (degrees), wide (where they start), size, far
+static func spray(z: Node3D, p: Vector3, h: float, o := {}) -> GPUParticles3D:
+	Rig._ensure_particle_assets()
+	var g := GPUParticles3D.new()
+	g.name = "Spray"
+	g.position = p
+	g.amount = o.get("amount", 40)
+	var up := up_to(maxf(h, 0.12))
+	g.lifetime = clampf(2.0 * up / G + float(o.get("more", 0.0)), 0.5, 3.4)
+	g.randomness = 0.4
+	g.fixed_fps = 30
+	g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	g.visibility_range_end = o.get("far", 90.0)
+	g.layers = z.call("layers")
+	var wide: float = o.get("wide", 0.08)
+	g.visibility_aabb = AABB(Vector3(-3.0 - wide, -2.5, -3.0 - wide), Vector3(6.0 + wide * 2.0, h + 5.0, 6.0 + wide * 2.0))
+	var m := ParticleProcessMaterial.new()
+	m.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
+	m.emission_sphere_radius = wide
+	m.direction = o.get("way", Vector3.UP)
+	m.spread = o.get("spread", 12.0)
+	m.initial_velocity_min = up * 0.78
+	m.initial_velocity_max = up * 1.03
+	m.gravity = Vector3(0.0, -G, 0.0)
+	m.damping_min = 0.2
+	m.damping_max = 0.6
+	m.scale_min = 0.5 * float(o.get("size", 1.0))
+	m.scale_max = 1.3 * float(o.get("size", 1.0))
+	var q := Gradient.new()
+	q.offsets = PackedFloat32Array([0.0, 0.2, 0.8, 1.0])
+	q.colors = PackedColorArray([Color(0.9, 0.97, 1.0, 0.6), Color(0.95, 0.99, 1.0, 0.8), Color(0.9, 0.97, 1.0, 0.5), Color(0.85, 0.95, 1.0, 0.0)])
+	var gt := GradientTexture1D.new()
+	gt.gradient = q
+	m.color_ramp = gt
+	g.process_material = m
+	g.draw_pass_1 = Rig._particle_quad
+	z.add_child(g)
+	return g
+
+
+## running water along a line on the plan: w wide, its face at y (a number, or a height for each point). UV: across, and along as it runs
+static func ribbon(k: Cd, key: String, line: PackedVector2Array, w: float, y: Variant, o := {}) -> void:
+	var b = k.buf(key)
+	var m := line.size()
+	var closed: bool = o.get("closed", false)
+	var L: float = o.get("from", 0.0)
+	for j in m - (0 if closed else 1):
+		var p := line[j]
+		var q := line[(j + 1) % m]
+		var d := (q - p).normalized()
+		var s := Vector2(-d.y, d.x)
+		var pre := line[(j + m - 1) % m] if j > 0 or closed else p - d
+		var nxt := line[(j + 2) % m] if j < m - 2 or closed else q + d
+		var a := _mitre(pre, p, q) * w * 0.5
+		var e := _mitre(p, q, nxt) * w * 0.5
+		var ya := float(y[j]) if y is PackedFloat32Array or y is Array else float(y)
+		var yb := float(y[(j + 1) % m]) if y is PackedFloat32Array or y is Array else float(y)
+		var one := p.distance_to(q)
+		var base: int = b.v.size()
+		var T := Vector3(s.x, 0, s.y)
+		var N := T.cross(Vector3(d.x * one, yb - ya, d.y * one)).normalized()
+		if N.y < 0.0:
+			N = -N
+		for t: Array in [[p + a, ya, w * 0.5, L + a.dot(d)], [p - a, ya, -w * 0.5, L - a.dot(d)], [q - e, yb, -w * 0.5, L + one - e.dot(d)], [q + e, yb, w * 0.5, L + one + e.dot(d)]]:
+			b.v.append(k.xf * Vector3((t[0] as Vector2).x, t[1], (t[0] as Vector2).y))
+			b.n.append((k.xf.basis * N).normalized())
+			var tt := (k.xf.basis * T).normalized()
+			b.t.append_array(PackedFloat32Array([tt.x, tt.y, tt.z, 1.0]))
+			b.u.append(Vector2(t[2], t[3]))
+		var cw: bool = (b.v[base + 1] - b.v[base]).cross(b.v[base + 2] - b.v[base]).dot(b.n[base]) < 0.0
+		b.i.append_array(PackedInt32Array([base, base + 1, base + 2, base, base + 2, base + 3] if cw else [base, base + 2, base + 1, base, base + 3, base + 2]))
+		L += one
+
+
+static func _mitre(a: Vector2, b: Vector2, c2: Vector2) -> Vector2:
+	var d0 := (b - a).normalized()
+	var d1 := (c2 - b).normalized()
+	var s0 := Vector2(-d0.y, d0.x)
+	var s1 := Vector2(-d1.y, d1.x)
+	var h := (s0 + s1).normalized()
+	return h / maxf(0.35, h.dot(s0))

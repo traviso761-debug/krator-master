@@ -1078,6 +1078,23 @@ func song(key: String, id: String, x: float, y: float, h: float, z := 0.0, len :
 	return L
 
 
+## a part of a picture on a face of four corners: a, b its foot from left to right as one sees it, c, d its head from right to left; uv: which part
+func piece_of(key: String, a: Vector3, b: Vector3, c: Vector3, d: Vector3, uv: Rect2) -> void:
+	var bf := buf(key)
+	var base := bf.v.size()
+	var N := (xf.basis * (b - a).cross(d - a)).normalized()
+	var T := (xf.basis * (b - a)).normalized()
+	var P := [a, b, c, d]
+	var U := [Vector2(uv.position.x, uv.end.y), uv.end, Vector2(uv.end.x, uv.position.y), uv.position]
+	for j in 4:
+		bf.v.append(xf * (P[j] as Vector3))
+		bf.n.append(N)
+		bf.t.append_array(PackedFloat32Array([T.x, T.y, T.z, 1.0]))
+		bf.u.append(U[j])
+	var cw := (bf.v[base + 1] - bf.v[base]).cross(bf.v[base + 2] - bf.v[base]).dot(N) < 0.0
+	bf.i.append_array(PackedInt32Array([base, base + 1, base + 2, base, base + 2, base + 3] if cw else [base, base + 2, base + 1, base, base + 3, base + 2]))
+
+
 ## a frieze of lines, one after the other and again, a gilt wheel between them, over L metres from x
 func frieze(key: String, ids: Array, x: float, L: float, y: float, h: float, z := 0.0, o := {}) -> void:
 	var wheel := wheel_part(str(o.get("gold", "gilt")), 8)
