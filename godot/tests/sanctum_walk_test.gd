@@ -14,6 +14,8 @@ const SimPlan := preload("res://sanctum/sn_sim_plan.gd")
 const Kit := preload("res://sanctum/sn_kit.gd")
 const Well := preload("res://sanctum/sn_z_well.gd")
 const Throat := preload("res://sanctum/sn_z_throat.gd")
+const Register := preload("res://sanctum/sn_z_register.gd")
+const Roof := preload("res://sanctum/sn_z_roof.gd")
 const Audit := preload("res://krator/walk_audit.gd")
 const Look := preload("res://krator/look_audit.gd")
 const Light := preload("res://sanctum/sn_light.gd")
@@ -155,6 +157,8 @@ func _flood() -> void:
 				again = true
 	for q: Array in open:
 		ok("%s can be got to" % q[0], false, l(q[1]))
+	# (the Register's two winding stairs are 1.15 m from post to rail: a body goes up them, as `walk` shows, and a grid of half a metre does not)
+	a.call("flood", [w("register", Vector3(-(Register.HX - Register.GD * 0.5), Register.GY + 0.1, -20.0))])
 	# (a door a metre wide leaves a body 28 cm to pass in, and that falls between cells half a metre apart: the suites, whose servitors have
 	# such doors, once more on a grid four times as fine)
 	for id: String in ["suite_kept", "suite_held"]:
@@ -222,6 +226,24 @@ func _reach() -> void:
 			if not met:
 				bad.append("%s \"%s\" at %s" % [id, u["prompt"], l(p)])
 	ok("every prompt (%d) is within reach of somewhere one can stand" % many, bad.is_empty(), _list(bad))
+	# the pictures the house is judged by. (The square was looked at for two drafts from a storey where no lift stopped: two critics wrote about
+	# that view, and nobody could ever have had it. "free" in views.json says why one of them may be from somewhere else)
+	var off: Array = []
+	var taken := 0
+	for v: Dictionary in (JSON.parse_string(FileAccess.get_file_as_string("res://sanctum/views.json")) as Array):
+		if v.has("free"):
+			continue
+		taken += 1
+		var e := Vector3(v["eye"][0], v["eye"][1], v["eye"][2])
+		var stood := false
+		for f: RefCounted in [a] + fine:
+			stood = stood or int(f.call("near", e - Vector3(0, 1.62, 0), 0.85, 0.95)) >= 0
+		for id: String in zones:      # (or got to by leaning out over a rail, from where one stands)
+			for q: Vector3 in ((zones[id] as Node3D).get("leans") as Array):
+				stood = stood or ((zones[id] as Node3D).transform * q).distance_to(e) < 0.15
+		if not stood:
+			off.append("%s: %s" % [v["name"], l(e)])
+	ok("every standard view (%d) is from where one can stand" % taken, off.is_empty(), _list(off))
 	# edges and holes
 	var dr: Array = Audit.gathered(a.get("drops"), 1.6)
 	dr.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return int(x["n"]) > int(y["n"]))
@@ -593,7 +615,9 @@ func _route() -> void:
 		["use", "petitions", "Give it up", 0], ["ok", "a tally is given for it", has.call("tally")],
 		["use", "petitions", "Nod its head for it", 0],
 		["name", "register"],
-		["use", "register", "Ask the ancestor", 0], ["use", "register", "Read the top capsule", 0],
+		["use", "register", "Ask the ancestor", 0], ["use", "register", "Read the top capsule", 0]]
+	steps.append_array(_spiral())
+	steps.append_array([
 		["name", "undercroft"],
 		["go", "undercroft", Vector3(3.4, 0, -28.0)], ["line", "undercroft", Vector3(6.05, -0.8, -28.0)], ["line", "undercroft", Vector3(5.9, -1.6, -24.6)],
 		["ok", "one can go down into the water", func() -> bool: return _und().y < -1.45],
@@ -622,9 +646,17 @@ func _route() -> void:
 		["name", "roll"],
 		["use", "roll", "Read the open page", 0],
 		["name", "forum"],
-		["use", "well", "Look at the masks", 0], ["use", "well", "Read the water", 0], ["use", "well", "Take a bowl of tea", 0]]
+		["use", "well", "Look at the masks", 0], ["use", "well", "Read the water", 0], ["use", "well", "Take a bowl of tea", 0]])
 	steps.append_array(_ride(2, 3))
 	steps.append_array([
+		["name", "balconies"],
+		["go", "well", Kit.facing_in(deg_to_rad(Well.FACES[4]), Well.BALC + 0.05, Well.AP) * Vector3(0.4, 0, 1.3)],
+		["ok", "one stands out over the square", func() -> bool: return Vector2(_well_at().x, _well_at().z).length() < Well.AP - 0.9 and absf(_well_at().y - Well.BALC) < 0.2],
+		["use", "well", "Fold one and let it go", 0], ["ok", "... and a paper bird is in the air", func() -> bool: return host.call("has", "bird_let_go") and _fliers() > 0],
+		["wait", 1.0]])
+	steps.append_array(_ride(3, 4))
+	steps.append_array([
+		["use", "well", "Pick it up", 0],
 		["name", "house"],
 		["use", "house", "Put your hands in the water", 0], ["use", "house", "Look out", 0], ["use", "house", "Pour a cup", 0],
 		["name", "kept"],
@@ -641,7 +673,7 @@ func _route() -> void:
 		["use", "suite_held", "Push the screen", 0], ["wait", 2.0], ["line", "suite_held", Vector3(2.1, 0, -17.5)], ["line", "suite_held", Vector3(2.1, 0, -14.6)],
 		["go", "house", Vector3(3.1, 0, -5.2)]])
 	steps.append(["name", "gallery"])
-	steps.append_array(_ride(3, 4))
+	steps.append_array(_ride(4, 5))
 	steps.append_array([
 		["use", "gallery", "Look up", 0], ["use", "gallery", "Bow", 0], ["use", "gallery", "Read the plate", 0],
 		["name", "lastlight"],
@@ -655,13 +687,17 @@ func _route() -> void:
 		["use", "quiet", "Push", 0], ["wait", 2.0], ["ok", "the last door does not open to the one it keeps", func() -> bool: return _open("quiet", "Inward") < 0.02 or host.call("has", "proxy")],
 		["use", "quiet", "Put on the proxy's face", 0], ["use", "quiet", "Push", 0], ["until", "... and opens to a proxy", func() -> bool: return _open("quiet", "Inward") > 0.8, 8.0],
 		["name", "ring"]])
-	steps.append_array(_ride(5, 6))
+	steps.append_array(_ride(6, 7))
 	steps.append_array([
 		["name", "roof"],
 		["use", "roof", "Turn the wheel", 0], ["use", "roof", "Read the table", 0], ["use", "roof", "Take a leaf of the tea", 0], ["use", "roof", "Look down", 0],
+		["until", "... the eye goes out over the rail and looks down the well", func() -> bool: return _over() < 0.05 and float(host.get("pitch")) < -0.8, 4.0],
+		["go", "roof", Vector3(-31.5, 0.05, 0.0)], ["ok", "... and comes back when one walks on", func() -> bool: return _over() > 5.0 and (host.get("_lean") as Dictionary).is_empty()],
+		["go", "roof", _stairhead(52.0, 0.05)], ["line", "roof", _stairhead(58.0, Roof.TER)], ["ok", "the stair behind the choir goes up to its terrace", func() -> bool: return absf(_at_in("roof").y - Roof.TER) < 0.15],
+		["use", "roof", "Lay a hand on its back", 0], ["line", "roof", _stairhead(58.0, Roof.TER)], ["line", "roof", _stairhead(52.0, 0.05)],
 		["until", "the mirrors come to rest, and one may be seen", func() -> bool: return _offered("roof", "Let yourself be seen"), 30.0], ["use", "roof", "Let yourself be seen", 0],
 		["name", "down"]])
-	steps.append_array(_ride(6, 1))
+	steps.append_array(_ride(7, 1))
 	steps.append_array([["use", "refuge", "Touch one of the hands", 0], ["use", "refuge", "Look at the one in the chair", 0], ["use", "refuge", "Look up", 0]])
 	steps.append_array(_ride(1, 0))
 	steps.append(["go", "well", _far(75.0)])
@@ -673,15 +709,67 @@ func _route() -> void:
 		for f: Array in [["petition", 3, "petitions"], ["tally", true, "petitions"], ["mask", true, "throat"], ["read", true, "throat"]]:      # what one has by then
 			if steps.find(["name", f[2]]) < at:
 				host.call("set_flag", f[0], f[1])
-		var z: Dictionary = {"forum": "well", "kept": "suite_kept", "held": "suite_held", "gallery": "house", "ring": "well", "down": "roof"}
+		var z: Dictionary = {"forum": "well", "balconies": "well", "spiral": "register", "kept": "suite_kept", "held": "suite_held", "gallery": "house", "ring": "well", "down": "roof"}
 		var id: String = z.get(from, from)
 		var st: Array = (host.get("zones") as Dictionary)[id].get_meta("start")
 		if from == "gallery":
 			st = [Vector3(0, 0.1, -3.0), 180.0]
+		if from == "balconies":
+			st = [_cage(float(Well.STOPS[3][2]) * 2.7, 3), 0.0]
 		if from == "ring":
-			st = [_cage(float(Well.STOPS[5][2]) * 2.7, 5), 0.0]
+			st = [_cage(float(Well.STOPS[6][2]) * 2.7, 6), 0.0]
 		host.call("stand", id, st[0], st[1])
 	print("  the way: %d steps" % steps.size())
+
+
+## up one of the Register's two winding stairs to its gallery, to the far end of that, and down again
+func _spiral() -> Array:
+	var c := Vector2(-(Register.HX - 1.55), -1.85)
+	var out: Array = [["name", "spiral"], ["go", "register", Vector3(c.x + 1.7, 0.05, c.y + 0.62)]]
+	var up: Array = []
+	for j in 19:
+		var a := PI * 0.5 + TAU * 1.5 * j / 18.0
+		up.append(["line", "register", Vector3(c.x + cos(a) * 0.68, Register.GY * j / 18.0, c.y + sin(a) * 0.68)])
+	out.append_array(up)
+	out.append_array([["line", "register", Vector3(c.x, Register.GY, -4.2)], ["ok", "the Register's winding stair goes up to its gallery", func() -> bool: return absf(_at_in("register").y - Register.GY) < 0.15],
+		["line", "register", Vector3(-12.8, Register.GY, -32.5)], ["ok", "... and the gallery to its far end", func() -> bool: return _at_in("register").distance_to(Vector3(-12.8, Register.GY, -32.5)) < 0.6],
+		["line", "register", Vector3(c.x, Register.GY, -4.2)]])
+	up.reverse()
+	out.append_array(up)
+	out.append_array([["line", "register", Vector3(c.x + 1.7, 0.05, c.y + 0.62)], ["ok", "... and down again", func() -> bool: return absf(_at_in("register").y) < 0.15]])
+	return out
+
+
+## r from the middle of the well, on the middle of the way up behind the choir: in the roof's axes
+func _stairhead(r: float, y: float) -> Vector3:
+	var away: float = ((host.get("zones") as Dictionary)["roof"] as Node3D).get_meta("away")
+	return Vector3(cos(away) * r, y, sin(away) * r)
+
+
+## how far the eye is from the nearest place one gets to by leaning out
+func _over() -> float:
+	var d := INF
+	for z: Node3D in (host.get("zones") as Dictionary).values():
+		for q: Vector3 in (z.get("leans") as Array):
+			d = minf(d, (z.transform * q).distance_to((host.get("cam") as Camera3D).global_position))
+	return d
+
+
+func _at_in(zone: String) -> Vector3:
+	return ((host.get("frames") as Dictionary)[zone] as Transform3D).affine_inverse() * (host.get("walker") as Node3D).global_position
+
+
+## where one is, on the well's own axes; and how many paper birds are out
+func _well_at() -> Vector3:
+	return _at_in("well")
+
+
+func _fliers() -> int:
+	var n := 0
+	for c: Node in ((host.get("zones") as Dictionary)["well"] as Node).get_children():
+		if str(c.name).begins_with("Flier") and (c as Node3D).visible:
+			n += 1
+	return n
 
 
 ## across the ring from the lift, at the height y

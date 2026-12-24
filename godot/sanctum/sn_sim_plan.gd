@@ -630,9 +630,19 @@ func _gallery(y: float, public: bool) -> void:
 		link("%s.core%d" % [L, c], "core.%d.%d" % [c, int(y)])
 	if public:
 		var p := place("rail.%d" % int(y), "yard", "the parapet at %d m" % int(y), "well", "%s.0.0" % L, {"acts": ["WORK", "SOCIALIZE", "LEAN"], "posts": 0})
+		# (in the middle of a bay, not behind a column: six of the seven, and which one is left out goes round with the side and the floor. On
+		# the Balconies it is always the middle one; there two stand out on the balcony itself, on every other side)
 		for i in 6:
-			for j in 6:
-				spot(p, w(i, -10.0 + 4.0 * j, 24.78, y), wyaw(i), "%s.%d.%d" % [L, i, -8 + 4 * j if j < 5 else 12])
+			for j in 7:
+				if j == (3 if y == 150.0 else (i * 2 + int(y / 5.0)) % 7):
+					continue
+				spot(p, w(i, -12.0 + 4.0 * j, 24.78, y), wyaw(i), "%s.%d.%d" % [L, i, -12 + 4 * j])
+			if y == 150.0:
+				node("%s.out%d" % [L, i], w(i, 0.0, 23.7, y))
+				link("%s.%d.0" % [L, i], "%s.out%d" % [L, i])
+				if i % 2 == 1:
+					for x: float in [-0.75, 0.75]:
+						spot(p, w(i, x, 22.72, y), wyaw(i), "%s.out%d" % [L, i])
 
 
 func _square() -> void:

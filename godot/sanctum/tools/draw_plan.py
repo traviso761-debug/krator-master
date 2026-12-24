@@ -362,11 +362,11 @@ def well_tall(plan, shots, out):
     im = Image.new("RGB", (1000, H + 170), (0, 0, 0))
     im.paste(im0, (90, 130))
     d = ImageDraw.Draw(im)
-    for y, n in ((345, "the Lantern"), (315, "the Long Quiet"), (285, "the Ancestors' Gallery"), (255, "the Gold Houses"), (135, "the Forum"), (105, "the Refuge"), (75, "the Hanging Farms")):
+    for y, n in ((345, "the Lantern"), (315, "the Long Quiet"), (285, "the Ancestors' Gallery"), (255, "the Gold Houses"), (150, "the Balconies"), (135, "the Forum"), (105, "the Refuge"), (75, "the Hanging Farms")):
         Y = 130 + (t["y"][1] - y) * s
         d.line([(90 + im0.width + 10, Y), (90 + im0.width + 50, Y)], fill=GOLD, width=2)
         d.text((90 + im0.width + 60, Y), f"{y} m   {n}", font=font(20), fill=CREAM, anchor="lm")
-    head(d, 1000, NUM[ORDER.index("well")], "The Well", "seven stops of the lift")
+    head(d, 1000, NUM[ORDER.index("well")], "The Well", "eight stops of the lift")
     im.save(f"{out}/07_well_section.jpg", quality=90)
 
 

@@ -98,7 +98,8 @@ The drawing `docs/00_route.jpg` is this table to scale.
 | | the Cut | | 2.2 m wide between the podium and the stalk, so that what comes next is high |
 | V | The Throat | a drop of daylight at the top | 90 m, walked, with a landing for each thing taken from one: the eyes lowered, the robing (a petitioner's mask, or none), the visor. A trunk car for those who will not walk |
 | VI | The Roll | 5,000 names as a wall of small lamps | about 1,500 are lit: those at home. One changes while one watches |
-| VII | The Forum | the Sunfall, 2,500 lx and moving | the first full daylight since the gate. A water clock, a hanging lantern, a green line of beds, tea, four shops one can look into, six more; a lift with seven stops |
+| VII | The Forum | the Sunfall, 2,500 lx and moving | the first full daylight since the gate. A water clock, a hanging lantern, a green line of beds, tea, four shops one can look into, six more; a lift with eight stops |
+| | the Balconies, five storeys up | paper windows with a lamp behind them, and the square's own light from below | the walk of those who live over the square; six balconies of glass, from which one sees all of it. **Fold a form, and let it go** |
 | | the Hanging Farms, at its foot | what is left of the Sunfall | six walls of beds on six kinds of works: tanks, mushroom racks, drying lofts, a wall of seed drawers. One drawer is open, and has no label |
 | VIII | The Refuge | one white lamp | a theatre: a man in a chair under a rig of six arms, two of them at work; twelve who watch from behind glass and are not named; a gallery from which one looks on, too |
 | IX | A Gold House | 10:00, the seam's sun through 28 m of glass | the shared solar: trees, a rill, a fountain, five storeys of balconies, forty-two doors of which nine are lit; a gold face on onyx, seen from the window |
@@ -108,7 +109,7 @@ The drawing `docs/00_route.jpg` is this table to scale.
 | XI | The Ancestors' Gallery | one lamp in ten | 79 m long; walking past, one is lit to the next. Half way a crossing under a round eye. The last bays are uncut |
 | XII | The Hall of Last Light | noon | the last window, and one ray that goes from it through three doors to a stone (section 2); the Unrobing, the Carving Room, the Chamber |
 | XIII | The Long Quiet | an onyx ceiling with no window behind it | someone breathing. The petition from II is here, in a tube nobody opened. The way out passes through the proxy's room and a mask one may put on |
-| XIV | The Lantern | noon, 40,000 lx | a wheel that turns the mirrors away from the square 210 m below; hedges, a tea garden and the gardeners' room, where one petition is answered; the tops of the clouds one walked in under. The white stripe from the gate ends at the north parapet, where a face looks out |
+| XIV | The Lantern | noon, 40,000 lx | a wheel that turns the mirrors away from the square 210 m below; hedges, a stair to the terrace behind the mirrors, two places to lean out over the well, a tea garden and the gardeners' room, where one petition is answered; the tops of the clouds one walked in under. The white stripe from the gate ends at the north parapet, where a face looks out |
 
 ## 4. The rooms
 

@@ -233,6 +233,9 @@ static func _stair(k: Kit, z: Node3D) -> void:
 				k.bx("brzb", -0.018, 0.12, -0.018, 0.018, 1.10, 0.018, 0.0, "tb")
 				k.sol_box(-0.10, 0.0, -0.08, 0.10, 1.15, 0.08)
 				k.pop()
+			var at := (a1 + a2) * 0.5
+			z.call("lean", Kit.radial(at, yl) * Vector3(14.95, 1.0, 0.0), Kit.radial(at, yl) * Vector3(13.9, 1.72, 0.0), Vector3(3.6, 26.0, 1.6), "Look down", "Lean out over the rail",
+				"Three hundred and ninety treads", "You came up along that thin line of light. On most of its landings there is somebody getting their breath, and none of them looks up: they are counting.", {"reach": 2.4})
 		# the line of light under its inner edge: from the floor it draws the whole climb
 		var gl := "g.warm" if y0 < 44.0 else "g.line"
 		k.helix_wall(gl, Vector2.ZERO, R0 - 0.20, 0.06, 0.13, a0, a1, int(int(f["n"]) / 3.0), func(a: float) -> float: return float(rail.call(a)) - 0.52, {"solid": false})

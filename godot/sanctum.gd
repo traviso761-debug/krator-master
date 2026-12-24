@@ -66,6 +66,7 @@ var _bow_held := 0.0             # how long the head has been down
 var _mask_t := 0.0
 var _mask_k := 0.0
 var _ride := {}
+var _lean := {}                 # an eye that has gone out over a rail: {eye, from, yaw0, pitch0, yaw, pitch, t, out}
 var sim: Node3D = null           # the residents (sanctum/sn_sim_layer.gd), and who draws them
 var folk: Node3D = null
 var audio: Node3D = null         # what is heard (sanctum/sn_audio.gd)
@@ -819,6 +820,7 @@ func _physics_process(dt: float) -> void:
 func _process(dt: float) -> void:
 	if not _cut.is_empty():
 		cam.global_position = _cut["at"]      # (the rooms go on for someone who stands at the cut; the camera that draws them is kilometres off)
+	_tick_lean(dt)
 	var eye := cam.global_position
 	_enter(_zone_at(eye))
 	if active != "":
@@ -1059,6 +1061,12 @@ func _on_batch_hook(j: Dictionary) -> void:
 					c.call(0.05)
 
 
+## (a batch's "do") the Balconies: a paper bird in the air before one, let go so many seconds ago
+func do_bird(t: float) -> void:
+	if zones.has("well"):
+		((zones["well"] as Node3D).get_meta("bird") as Callable).call(t)
+
+
 ## (a batch's "do") ring for the held suite's steward
 func do_ring() -> void:
 	if zones.has("suite_held"):
@@ -1222,6 +1230,41 @@ func _tick_body(dt: float) -> void:
 		var vs := get_viewport().get_visible_rect().size
 		_view.set_shader_parameter("aspect", vs.x / maxf(vs.y, 1.0))
 		_view_rect.visible = _mask_k > 0.004 or fade > 0.004
+
+
+## out over the rail, or back if one is out already (sn_zone.gd, lean): is one on the way out
+func lean(eye: Vector3, at: Vector3) -> bool:
+	if bool(_lean.get("out", false)):
+		_lean["out"] = false
+		return false
+	var d := at - eye
+	_lean = {"eye": eye, "from": walker.global_position, "yaw0": yaw, "pitch0": pitch, "yaw": atan2(-d.x, -d.z), "pitch": clampf(atan2(d.y, Vector2(d.x, d.z).length()), -1.45, 1.45), "t": float(_lean.get("t", 0.0)), "out": true}
+	sound("cloth", eye, 0.5)
+	return true
+
+
+func _tick_lean(dt: float) -> void:
+	if _lean.is_empty():
+		return
+	if not walk_mode or _ride.has("t"):
+		_lean = {}
+		return
+	if walker.global_position.distance_to(_lean["from"]) > 0.06:
+		_lean["out"] = false
+	var out: bool = _lean["out"]
+	var was: float = _lean["t"]
+	var t := move_toward(was, 1.0 if out else 0.0, dt / (0.9 if out else 0.45))
+	_lean["t"] = t
+	var s := smoothstep(0.0, 1.0, t)
+	if out and was < 1.0:      # (once out there one looks where one likes)
+		yaw = lerp_angle(_lean["yaw0"], _lean["yaw"], s)
+		pitch = lerpf(_lean["pitch0"], _lean["pitch"], s)
+	var from := walker.global_position + Vector3(0.0, 1.62, 0.0)
+	if not first_person:
+		from += Vector3(sin(yaw) * cos(pitch), -sin(pitch), cos(yaw) * cos(pitch)).normalized() * 3.8
+	cam.global_position = from.lerp(_lean["eye"], s)
+	if t <= 0.0:
+		_lean = {}
 
 
 func lift_arrived(_y: float, nm: String) -> void:

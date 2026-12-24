@@ -26,6 +26,7 @@ var pticks: Array = []           # ... and on the physics clock, before the walk
 var props: Array = []            # {key, x, y, z, ry, s}: catalogue pieces, placed by the host
 var figures: Array = []          # {glb, pos, ry, h, solid}: statues, stations, servitors
 var uses: Array = []             # what a person can do here: {pos, r, prompt, sub, act, title, body}
+var leans: Array = []            # where an eye gets to by leaning out over a rail (lean)
 var doors: Array = []
 var stats := {}
 var cast_only: Array = []        # [Transform3D, Vector3 size]: walls the sun must not pass, drawn as shadow only
@@ -283,6 +284,19 @@ func use(p: Vector3, prompt: String, act: Callable, o := {}) -> Dictionary:
 	u.merge(o, true)
 	uses.append(u)
 	return u
+
+
+## a rail one can lean out over. From `p` [E] takes the eye to `eye` (an arm's length past the rail and no farther) and turns it to `at`; the first
+## step brings it back. (A rail is as high as it has to be, and what is worth seeing lies straight under it: without this the best view of a shaft
+## is one that only a camera ever has. The walk test holds every standard view to the floor, or to one of these)
+func lean(p: Vector3, eye: Vector3, at: Vector3, prompt: String, sub: String, title: String, text: String, o := {}) -> void:
+	leans.append(eye)
+	var u := {"sub": sub, "reach": 2.2}
+	u.merge(o, true)
+	use(p, prompt, func(_c: Dictionary) -> bool:
+		if bool(host.call("lean", transform * eye, transform * at)):
+			host.call("toast", title, text, 11.0)
+		return true, u)
 
 
 func tick(c: Callable) -> void:

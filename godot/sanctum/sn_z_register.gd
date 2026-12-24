@@ -17,7 +17,7 @@ const GY := 4.8          # the gallery's floor
 const GD := 3.2          # its depth
 const TOP := 13.2
 
-const KEYS := ["frost.r", "cream", "ash", "blk", "brz", "brzb", "brass", "wood", "parch", "velv", "blkc", "musl", "obs", "g.neph", "g.warm", "g.dim", "f.pale", "f.reg", "f.loz", "f.black", "carve", "gilt", "gilt.t", "rug", "dark", "g.shade", "woods", "mask", "tag0", "tag1", "tag2", "tag3", "tag4"]
+const KEYS := ["frost.r", "cream", "ash", "blk", "brz", "brzb", "brass", "brass.l", "wood", "parch", "velv", "blkc", "musl", "obs", "g.neph", "g.warm", "g.dim", "f.pale", "f.reg", "f.loz", "f.black", "carve", "gilt", "gilt.t", "rug", "dark", "g.shade", "woods", "mask", "tag0", "tag1", "tag2", "tag3", "tag4"]
 const TAGS := 4511
 const COLS := 56
 const ROWS := 41
@@ -105,6 +105,14 @@ static func build(z: Node3D) -> void:
 		k.sb("ash", c.x - 0.72, GY - 0.12, -3.44, c.x + 0.72, GY, -2.92, 0.0, "s")
 		k.flat("f.pale", Plan.rect(c.x - 0.72, -3.4, c.x + 0.72, -2.92), GY + 0.006)
 		k.bx("brass", c.x - 0.72, GY - 0.12, -2.92, c.x + 0.72, GY + 0.008, -2.90, 0.0, "n")
+		# ... and a place to arrive on, out to the newel: the last tread ended at a corner with nothing beyond it, and one step too many went down
+		# the stair's own well (the flood found it, once it was asked to begin up here)
+		var h0 := minf(c.x, c.x - s * 0.72)
+		var h1 := maxf(c.x, c.x - s * 0.72)
+		k.sb("ash", h0, GY - 0.12, -2.90, h1, GY, -1.95, 0.0, "n")
+		k.flat("f.pale", Plan.rect(h0, -2.90, h1, -1.95), GY + 0.006)
+		Parts.rails(k, Vector2(c.x - s * 0.14, -1.99), Vector2(c.x - s * 0.68, -1.99), GY, 1.0)
+		Parts.rails(k, Vector2(c.x - s * 0.68, -1.99), Vector2(c.x - s * 0.68, -3.46), GY, 1.0)
 		for q: Array in [[HX - GD, c.x * s - 0.72], [c.x * s + 0.72, HX]]:
 			Parts.rails(k, Vector2(s * float(q[0]), -3.46), Vector2(s * float(q[1]), -3.46), GY, 1.0)
 	# the shelves: two floors of boxes
@@ -249,6 +257,12 @@ static func _shelver(k: Kit, z: Node3D) -> void:
 	k.tube("brass", PackedVector3Array([Vector3(-0.41, top + 0.48, 0.56), Vector3(-0.41, top + 0.48, 1.20), Vector3(0.41, top + 0.48, 1.20)]), 0.010, 7)
 	for q: Array in [[-0.41, top, rh], [0.41, top, rh], [1.25, 0.95, 1.92]]:
 		k.tube("brass", PackedVector3Array([Vector3(q[0], q[1], 1.20), Vector3(q[0], q[2], 1.20)]), 0.013, 8)
+	# a lamp of its own, hooked over the rail's corner: up there between the desks' light and the clerestory's it is night all day
+	var bulb := Vector3(-0.22, rh + 0.60, 1.04)
+	k.tube("brass", Kit.bend(PackedVector3Array([Vector3(-0.41, rh - 0.10, 1.22), Vector3(-0.41, rh + 0.70, 1.22), Vector3(-0.22, rh + 0.72, 1.04), bulb + Vector3(0, 0.05, 0)]), 0.10, 5), 0.009, 7)
+	k.lathe_at("brass.l", Vector2(bulb.x, bulb.z), PackedVector2Array([Vector2(0.105, bulb.y - 0.05), Vector2(0.095, bulb.y), Vector2(0.045, bulb.y + 0.05), Vector2(0.018, bulb.y + 0.08)]), 16)
+	k.lathe_at("g.warm", Vector2(bulb.x, bulb.z), PackedVector2Array([Vector2(0.0, bulb.y - 0.055), Vector2(0.034, bulb.y - 0.03), Vector2(0.034, bulb.y), Vector2(0.0, bulb.y + 0.02)]), 12)
+	z.call("spot", f * (bulb + Vector3(0, -0.06, 0)), f * Vector3(0.10, top + 0.95, 0.42), Color(1.0, 0.78, 0.50), 2.2, 4.2, 62.0, {"nogi": true, "shadow": false, "fog": 0.2, "spec": 0.5, "att": 1.0, "far": 45.0})
 	k.sol_box(-0.46, 0.0, 0.46, 0.46, top, 1.26)
 	k.sol_hull(PackedVector3Array([Vector3(0.44, 0, 0.5), Vector3(2.16, 0, 0.5), Vector3(0.44, top, 0.5), Vector3(0.44, 0, 1.24), Vector3(2.16, 0, 1.24), Vector3(0.44, top, 1.24), Vector3(2.16, 0.98, 1.24), Vector3(2.16, 0.98, 0.5)]))
 	# the box, already off its board

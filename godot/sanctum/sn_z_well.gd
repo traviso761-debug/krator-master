@@ -3,7 +3,7 @@ extends RefCounted
 ## sky, and the public square that hangs across it at a hundred and thirty-five, a ring with a hole in it. One reads the State up
 ## its walls: machines, the white Refuge, the crowd, gunmetal, bronze, silver, gold, the dead, the sealed.
 ##   THE SUNFALL: the roof's mirrors throw the sun straight down; six hoops of alabaster leaves catch it on the way.
-##   the way up is a cage on a wire at one corner: it stops at the seven floors a visitor may see.
+##   the way up is a cage on a wire at one corner: it stops at the eight floors a visitor may see.
 ## Local axes: the well's middle is the origin, y is the world's; +z lies toward the building's axis (the Roll), -z toward the valley.
 
 const Kit := preload("res://sanctum/sn_kit.gd")
@@ -22,11 +22,12 @@ const CORES := [0, 2, 5]      # the faces with a core of cars behind them (sn_si
 const FACES := [30.0, 90.0, 150.0, 210.0, 270.0, 330.0]    # 1: the Roll; 3: the N prow's way; 4: the valley; 5: the Refuge
 const LIFT_A := -2.0943951    # the cage's corner: between the faces 3 and 4
 const LIFT_R := 25.9
-const STOPS := [[75.0, "the Hanging Farms", -1], [105.0, "the Refuge", 1], [135.0, "the Forum", -1], [255.0, "the Gold Houses", 1], [285.0, "the Ancestors' Gallery", 1], [315.0, "the Long Quiet", 1], [345.0, "the Lantern", 1]]
+const STOPS := [[75.0, "the Hanging Farms", -1], [105.0, "the Refuge", 1], [135.0, "the Forum", -1], [150.0, "the Balconies", 1], [255.0, "the Gold Houses", 1], [285.0, "the Ancestors' Gallery", 1], [315.0, "the Long Quiet", 1], [345.0, "the Lantern", 1]]
+const BALC := 150.0          # the storey one looks back from, fifteen metres over the square
 const KEYS := ["gr.brz", "brass.l", "gr.iron", "gr.ancd", "gr.gilt", "gr.anc", "cream", "ash", "ashd", "sand", "dark", "blk", "bas", "brz", "brzb", "brass", "gilt", "gilt.t", "iron", "verd", "scale", "anc", "ancd", "cer", "cel", "neph", "dam", "velv", "musl", "wood", "carve", "alab", "obs", "cal",
 	"f.pale", "f.ring", "f.check", "f.flag", "f.black", "f.cer", "f.loz", "g.warm", "g.white", "g.farm", "g.baf", "g.cyan", "g.dim", "g.neph", "g.day", "soil", "moss", "bark", "parch", "rug",
 	"l.ginkgo", "l.willow", "l.fern", "l.frond", "l.palm", "l.greens", "l.tea", "l.grain", "l.vine0", "l.vine1", "l.vine4", "l.lotus",
-	"cal", "alab", "obs", "wood", "mask", "blkc", "felt", "pack.a", "pack.b", "glass", "g.lamp"]      # (the last line: what the Forum's shops sell, sn_forum.gd)
+	"cal", "alab", "obs", "wood", "mask", "blkc", "felt", "pack.a", "pack.b", "glass", "g.lamp", "scr", "bird.w", "brass.r"]      # (the last line: what the Forum's shops sell, sn_forum.gd)
 
 
 static func materials(mats: Object) -> void:
@@ -57,6 +58,12 @@ static func materials(mats: Object) -> void:
 	ward.call("w.public", "stone.marble.ashlar", "efe6d4", {"lit": 0.72, "kind": 1, "energy": 1.5})
 	ward.call("w.white", "cyber.ceramic.surgical", "ffffff", {"lit": 0.42, "kind": 2, "energy": 1.7, "glow": Vector3(0.82, 0.95, 1.0), "trim": Vector3(0.30, 0.32, 0.33), "tile": 2.0})
 	ward.call("w.log", "stone.marble.ashlar", "efe6d4", {"lit": 0.62, "kind": 4, "energy": 1.15})
+	var sc := ShaderMaterial.new()      # the paper screens of the one public floor one can walk, and who is behind them
+	sc.shader = load("res://sanctum/shaders/sn_screen.gdshader")
+	sc.set_shader_parameter("alb", mats.call("tex", "paper.parchment", "albedo"))
+	sc.set_shader_parameter("foot", BALC)
+	mats.call("add", "scr", {"mat": sc, "gi": Color(0.62, 0.52, 0.38), "emit": Color(1.0, 0.74, 0.46), "e": 0.35, "lit": 1.0})
+	mats.call("add", "bird.w", {"s": "sn_glow", "lib": "paper.parchment", "glow": Vector3(1.0, 0.96, 0.88), "energy": 0.26, "tile": 0.4, "rim": 1.0, "lit": 1.0})
 	var sl := ShaderMaterial.new()
 	sl.shader = load("res://sanctum/shaders/sn_sunleaf.gdshader")
 	sl.set_shader_parameter("alb", mats.call("tex", "stone.alabaster", "albedo"))
@@ -80,10 +87,10 @@ static func build(z: Node3D) -> void:
 	sp.merge({"sky": true, "sun": false, "ambe": 0.22, "skyc": 0.6, "haze": 0.0, "foglen": 160.0}, true)
 	z.set("spec", sp)
 	z.set_meta("start", [Vector3(0, FY + 0.1, 21.0), 0.0])
-	# (the four walkways are no rooms of the plan's, and the arcade's middle is the middle of the court; the tools that look for faults
+	# (the five walkways are no rooms of the plan's, and the arcade's middle is the middle of the court; the tools that look for faults
 	# have eyes in both all the same)
 	var look: Array = []
-	for y: float in [105.0, 255.0, 285.0, 315.0]:
+	for y: float in [105.0, BALC, 255.0, 285.0, 315.0]:
 		for i in 6:
 			look.append(["well.at%d" % int(y), Kit.facing_in(deg_to_rad(FACES[i]), y + 1.62, AP) * Vector3(-4.0, 0, -1.2)])
 	for i in 6:
@@ -97,13 +104,15 @@ static func build(z: Node3D) -> void:
 	_farm(k)
 	var lived: Array = []      # (the doors of these walks that somebody uses have a curtain)
 	for d: Dictionary in ((z.call("sim_plan") as RefCounted).get("doors") as Array):
-		if str(d["zone"]) == "well" and d["kind"] == "leaf":
-			lived.append(z.transform.affine_inverse() * (d["xf"] as Transform3D).origin)
+		var at := z.transform.affine_inverse() * (d["xf"] as Transform3D).origin
+		if str(d["zone"]) == "well" and (d["kind"] == "leaf" or absf(at.y - BALC) < 1.0):
+			lived.append(at)
 	_walkways(k, lived)
 	_sunfall(k)
 	z.call("portieres", k, {"ward": ["port", "brz", 0.12, Vector2.ZERO, "cream", 0.02], "leaf": ["port", "brz", 0.12, Vector2.ZERO, "cream", 0.02],
 		"core.g": ["port.k", "brass", 0.16, Vector2(3.44, 4.05), "cream", 0.02], "core.f": ["port.k", "brz", 0.10, Vector2(2.9, 4.4), "ashd", 0.32], "core": ["port.k", "brass", 0.20, Vector2(5.56, 6.9), "cream", 0.02]})
 	z.call("stores")
+	_birds(z)
 	_lift(z)
 	Forum.lantern(k, z, Kit.radial(LIFT_A, FY, LIFT_R), STOPS)
 	_light(z)
@@ -264,12 +273,15 @@ static func _bays(k: Kit) -> void:
 				var c := g.randf()
 				if garden(i, y) >= 0:
 					continue
-				if a < share and not ((j == 0 or j == 6) and n in [2, 3]):      # (a banner hangs on the pier there)
+				var out := y == BALC and j == 3      # (the bay with the balcony)
+				if a < share and not ((j == 0 or j == 6) and n in [2, 3]) and not out:      # (a banner hangs on the pier there)
 					k.put("awn%d" % ([0, 0, 0, 2, 2, 1, 3][int(a / share * 6.99)]), f)
-				if b < share * 0.95:
+				if b < share * 0.95 and not (y == BALC and j % 2 == 1):      # (that floor has its own lamps, in every other bay)
 					k.put("hung", f)
 				if c < 0.10 + 0.10 * share:
-					k.put("airing%d" % int(b * 2.999), f * Transform3D(Basis.IDENTITY, Vector3(g.randf_range(-0.9, 0.9), 0, 0)))
+					var dx := g.randf_range(-0.9, 0.9)
+					if not out:
+						k.put("airing%d" % int(b * 2.999), f * Transform3D(Basis.IDENTITY, Vector3(dx, 0, 0)))
 
 
 ## A storey of the works: an iron frame, two pipes, and behind them what the farm is for. The tanks it drinks from; the shelves that want
@@ -423,7 +435,7 @@ static func _walls(k: Kit, z: Node3D) -> void:
 			elif y < 145.0:
 				nm = ""
 			elif y < 165.0:
-				nm = "st_pub"
+				nm = "st_pub" if y != BALC else ""      # (that one is built: _walkways)
 			elif y < 195.0:
 				nm = "st_gun1" if y < 176.0 else "st_gun2"
 			elif y < 225.0:
@@ -477,7 +489,11 @@ static func _walls(k: Kit, z: Node3D) -> void:
 		var y := 146.0 + 5.0 * (g.randi() % 24)
 		if i == 4 and y > 254.0 or garden(i, y - 1.0) >= 0:
 			continue
-		k.put(Parts.vine(k, 1.8, 2.8 + g.randi() % 2, q % 3), Kit.facing_in(deg_to_rad(FACES[i]), y + 0.05, AP) * Transform3D(Basis.IDENTITY, Vector3(g.randf_range(-12.5, 12.5), 0, 0.32)))
+		var tall := 2.8 + g.randi() % 2
+		var x := g.randf_range(-12.5, 12.5)
+		if y == BALC + 1.0 and absf(x) < 3.4 or y == BALC + 6.0 and absf(x) < 2.6:      # (nor in front of the balcony)
+			continue
+		k.put(Parts.vine(k, 1.8, tall, q % 3), Kit.facing_in(deg_to_rad(FACES[i]), y + 0.05, AP) * Transform3D(Basis.IDENTITY, Vector3(x, 0, 0.32)))
 
 
 # ------------------------------------------------------------------ the arcade
@@ -911,8 +927,208 @@ static func _shut(k: Kit, key: String) -> String:
 	return nm
 
 
+# ------------------------------------------------------------------ the Balconies
+## the outline of the bay that is pushed out, x along the side, y out over the square; drawn in by d. Its corners are cut at sixty degrees, as
+## everything is here, and its back stays in the wall
+static func _bay(d := 0.0, back := 0.20) -> PackedVector2Array:
+	var e := 2.20 - d
+	var f := 2.24 - d
+	var c := 2.5253 - d      # (how far the cut is from the middle of the wall)
+	var ze := (c - 0.8660254 * e) / 0.5
+	var xf := (c - 0.5 * f) / 0.8660254
+	return PackedVector2Array([Vector2(-e, back), Vector2(e, back), Vector2(e, ze), Vector2(xf, f), Vector2(-xf, f), Vector2(-e, ze)])
+
+
+## A BALCONY (third draft). The storey one looks down from had a rail and a lattice, and the first thing one saw of the square was those two; and
+## nobody could have stood there, because the lift did not stop. So it stops, and on each side of the well one bay is pushed out by two metres:
+## glass instead of the lattice, one rail five centimetres thick, and nothing else between a visitor and the whole of the Forum. It rests on the
+## columns' line, on three stones to each side, as the gardens above it do
+static func _balcony(k: Kit) -> String:
+	if k.has_part("balcony"):
+		return "balcony"
+	var p := k.part("balcony", 0.0)
+	p.flat("f.pale", _bay(), 0.0)
+	p.prism("cream", _bay(), -0.16, 0.0, {"top": false, "bot": true})
+	p.prism("brz", _bay(0.05), -0.19, -0.16, {"top": false})
+	p.prism("cream", _bay(0.09), -0.40, -0.19, {"top": false, "bot": true})
+	p.prism("cream", _bay(0.66), -0.58, -0.40, {"top": false, "bot": true})
+	p.sol_floor(_bay(), 0.0, 0.5)
+	for s: float in [-1.0, 1.0]:
+		for q: Array in [[-0.40, -0.74, 1.10], [-0.74, -1.10, 0.72], [-1.10, -1.50, 0.38]]:
+			p.bx("cream", s * 2.0 - 0.165, q[1], 0.0, s * 2.0 + 0.165, q[0], q[2], 0.0, "tn")
+	# its lamp is under it: what lies below has the light, and what stands on it is not dazzled
+	var hex := func(r: float) -> PackedVector2Array:
+		var o := PackedVector2Array()
+		for v: Vector2 in Plan.hexagon(r):
+			o.append(v + Vector2(0.0, 0.92))
+		return o
+	p.prism("brz", hex.call(0.36), -0.63, -0.58, {"top": false})
+	p.band("brz", hex.call(0.36), hex.call(0.28), -0.63, false)
+	p.flat("g.lantern", hex.call(0.285), -0.615, false)
+	# glass on a shoe of bronze; four thin posts where the panes turn; the rail
+	var g := _bay(0.07, 0.0)
+	var way: Array[Vector2] = [g[1], g[2], g[3], g[4], g[5], g[0]]
+	var rail := PackedVector3Array()
+	for j in 6:
+		var c := way[j]
+		rail.append(Vector3(c.x, 1.05, c.y))
+		if j in [1, 2, 3, 4]:
+			p.tube("brz", PackedVector3Array([Vector3(c.x, 0.0, c.y), Vector3(c.x, 1.03, c.y)]), 0.011, 6)
+		if j == 5:
+			continue
+		var n := way[j + 1]
+		var m := (c + n) * 0.5
+		var h := c.distance_to(n) * 0.5
+		var d := (n - c).normalized()
+		p.push(Transform3D(Basis(Vector3.UP, atan2(-d.y, d.x)), Vector3(m.x, 0, m.y)))
+		p.bx("brz", -h, 0.0, -0.026, h, 0.075, 0.026, 0.0, "bwe")
+		p.quad("glass", Vector3(-h, 0.075, 0), Vector3(h, 0.075, 0), Vector3(h, 1.03, 0), Vector3(-h, 1.03, 0), Vector3.BACK)
+		p.sol_box(-h - 0.02, 0.0, -0.045, h + 0.02, 1.1, 0.045)
+		p.pop()
+	p.tube("brass.r", rail, 0.025, 10, true)
+	# and what people come out here for: a stand, the forms on it, and a few folded already
+	p.push(Transform3D(Basis(Vector3.UP, 0.62), Vector3(-1.56, 0, 0.86)))
+	p.prism("brz", Parts._hex(0.17), 0.0, 0.035)
+	p.prism("brz", Parts._hex(0.12), 0.035, 0.06)
+	p.tube("brz", PackedVector3Array([Vector3(0, 0.06, 0), Vector3(0, 0.90, 0)]), 0.020, 8)
+	p.bx("brz", -0.22, 0.90, -0.16, 0.22, 0.915, 0.16, 0.0, "")
+	for q: Array in [[-0.22, -0.16, 0.22, -0.145], [-0.22, 0.145, 0.22, 0.16], [-0.22, -0.145, -0.205, 0.145], [0.205, -0.145, 0.22, 0.145]]:
+		p.bx("brass", q[0], 0.915, q[1], q[2], 0.955, q[3], 0.0, "b")
+	for j in 5:
+		p.push(Transform3D(Basis(Vector3.UP, 0.05 * (j % 3 - 1)), Vector3(-0.085 + 0.004 * j, 0.9152 + 0.0016 * j, 0.01)))
+		p.bx("parch", -0.095, 0.0, -0.125, 0.095, 0.0015, 0.125, 0.0, "b")
+		p.pop()
+	for q: Array in [[0.12, 0.952, -0.05, 0.4], [0.10, 0.952, 0.09, 2.5]]:
+		p.push(Transform3D(Basis(Vector3.UP, q[3]), Vector3(q[0], q[1], q[2])))
+		Parts.bird(p, "bird.w")
+		p.pop()
+	p.sol_cyl(Vector3.ZERO, 0.15, 1.0)
+	p.pop()
+	return "balcony"
+
+
+## the parapet of the storeys round it, to stand behind: x0..x1 at the height y, on a side's own axes
+static func _parapet(k: Kit, x0: float, x1: float, y: float, trim: String) -> void:
+	for z: float in [0.050, 0.098]:
+		k.quad("gr." + trim, Vector3(x0, y, z), Vector3(x1, y, z), Vector3(x1, y + 0.94, z), Vector3(x0, y + 0.94, z), Vector3.BACK)
+	k.bx(trim, x0, y, 0.03, x1, y + 0.055, 0.12, 0.0, "b")
+	k.bx(trim, x0, y + 0.94, 0.04, x1, y + 0.96, 0.11, 0.0, "")
+	k.bx(trim, x0, y + 1.02, 0.0, x1, y + 1.05, 0.15, 0.0, "")
+	k.sol_box(x0, y, 0.0, x1, y + 1.1, 0.15)
+
+
+## the windows of the storey people live on: one to a bay, where no door is, paper behind bronze, and a bench under every other one
+static func _screens(k: Kit, y: float, zb: float, xb: float, doors: Array, trim: String) -> Array:
+	var out: Array = []
+	for j in 7:
+		var c := -12.0 + 4.0 * j
+		if doors.any(func(x: float) -> bool: return absf(x - c) < 1.95):
+			continue
+		var op := {"s": c, "w": 1.9, "y": y + 0.62, "h": 2.7, "head": "step", "n": 3, "rise": 0.78, "even": true}
+		k.push(Transform3D(Basis.IDENTITY, Vector3(0, 0, zb - 0.215)))
+		Parts.tracery(k, trim, op, 3, 0.54, 0.032, 0.05)
+		k.pop()
+		if j % 2 == 0 and absf(c) < 11.0 or j == 3:
+			k.put(Parts.bench(k, 2.2, "cal", "cream"), Transform3D(Basis.IDENTITY, Vector3(c, y, zb + 0.33)))
+		var w := op.duplicate()
+		w.merge({"s": xb + c, "fill": "scr", "fill_d": 0.27, "metres": true, "shut": true}, true)
+		out.append(w)
+	return out
+
+
+## PAPER BIRDS (*proposed*). On this floor they have stopped queueing: they fold the form, and let it go over the square. Each is a glider: it
+## turns once round the well while it sinks fifteen metres, in and out of the noon light, and comes down on the pool round the clock, where it
+## stays until it is needed again. A visitor lets one go himself; otherwise somebody does, now and then, from another side
+const FORMS := ["\"Could the lamp outside ward six be mended.\"", "\"My name is spelt wrong in the Register. I have begun to answer to it.\"",
+	"\"Nothing is the matter. I wanted somebody to read this.\"", "\"This is my ninth. I handed in the others.\""]
+static func _birds(z: Node3D) -> void:
+	var host: Node = z.get("host")
+	var g := RandomNumberGenerator.new()
+	g.seed = 1912
+	var fly: Array = []
+	for j in 6:
+		var q := Kit.new()
+		q.push(Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * 1.5), Vector3.ZERO))
+		Parts.bird(q, "bird.w")
+		q.pop()
+		var n: Node3D = z.call("mover", "Flier%d" % j, q, Transform3D(Basis.IDENTITY, Vector3(0, FY - 30.0, 0)))
+		n.visible = false
+		fly.append({"n": n, "t": -1.0, "went": -1.0e9 + j})
+	var st := {"next": 9.0, "form": 0, "t": 0.0}
+	var step := func(b: Dictionary, dt: float) -> void:
+		var n: Node3D = b["n"]
+		b["t"] = float(b["t"]) + dt
+		var f: float = float(b["t"]) / float(b["T"])
+		if f >= 1.0:      # on the water: it turns with whatever turns there
+			n.transform = Transform3D(Basis(Vector3.UP, float(b["yaw"]) + 0.05 * (float(b["t"]) - float(b["T"]))).scaled(Vector3.ONE), Vector3(cos(b["a"]) * float(b["r1"]), FY + 0.335, sin(b["a"]) * float(b["r1"])))
+			return
+		var sink: float = (float(b["r0"]) - float(b["r1"])) / float(b["T"])
+		var r: float = float(b["r0"]) - sink * float(b["t"])
+		var along := sqrt(maxf(0.04, 2.1 * 2.1 - sink * sink))
+		b["a"] = float(b["a"]) + float(b["way"]) * along / maxf(r, 2.2) * dt
+		var a: float = b["a"]
+		var bob := 0.24 * sin(float(b["t"]) * 1.15 + float(b["ph"])) * smoothstep(0.0, 0.08, f) * smoothstep(1.0, 0.86, f)
+		var y: float = lerpf(b["y0"], FY + 0.335, f) + bob
+		var dir := Vector3(-sin(a), 0, cos(a)) * float(b["way"]) * along - Vector3(cos(a), 0, sin(a)) * sink
+		dir.y = (FY + 0.335 - float(b["y0"])) / float(b["T"]) * 0.5 + bob * 0.9
+		b["yaw"] = atan2(-dir.x, -dir.z)
+		var roll: float = float(b["way"]) * -0.30 + 0.22 * sin(float(b["t"]) * 1.9 + float(b["ph"]) * 2.0)
+		n.transform = Transform3D(Basis.looking_at(dir.normalized(), Vector3.UP) * Basis(Vector3.BACK, roll), Vector3(cos(a) * r, y, sin(a) * r))
+	var go := func(i: int, dx := 0.0) -> Dictionary:
+		var b: Dictionary = fly[0]
+		for q: Dictionary in fly:
+			if float(q["went"]) < float(b["went"]):
+				b = q
+		var from := Kit.facing_in(deg_to_rad(FACES[i]), BALC + 1.42, AP - 2.42) * Vector3(dx, 0, 0)
+		b.merge({"t": 0.0, "T": g.randf_range(25.0, 30.0), "went": st["t"], "r0": Vector2(from.x, from.z).length(), "r1": g.randf_range(2.15, 3.1), "a": atan2(from.z, from.x), "y0": from.y,
+			"way": 1.0 if g.randf() < 0.5 else -1.0, "ph": g.randf() * TAU, "yaw": 0.0}, true)
+		(b["n"] as Node3D).visible = true
+		step.call(b, 0.0)
+		return b
+	z.call("tick", func(dt: float) -> void:
+		st["t"] = float(st["t"]) + dt
+		for b: Dictionary in fly:
+			if float(b["t"]) >= 0.0:
+				step.call(b, dt)
+		var e: Vector3 = z.to_local(host.call("eye_feet"))
+		if e.y < FY - 6.0 or e.y > BALC + 30.0:
+			return      # (nobody is there to see it)
+		st["next"] = float(st["next"]) - dt
+		if float(st["next"]) <= 0.0:
+			st["next"] = g.randf_range(19.0, 38.0)
+			var i := g.randi() % 6
+			if e.y > BALC - 3.0 and Kit.facing_in(deg_to_rad(FACES[i]), BALC, AP - 1.5).origin.distance_to(e) < 9.0:
+				i = (i + 3) % 6      # (it comes from somebody else's side)
+			go.call(i, g.randf_range(-0.8, 0.8)))
+	for i in 6:
+		z.call("use", Kit.facing_in(deg_to_rad(FACES[i]), BALC + 1.0, AP) * Vector3(-1.56, 0, 0.86), "Fold one and let it go", func(_c: Dictionary) -> bool:
+			go.call(i)
+			host.call("set_flag", "bird_let_go", true)
+			host.call("sound", "cloth", z.transform * (Kit.facing_in(deg_to_rad(FACES[i]), BALC + 1.3, AP - 2.2).origin), 0.35)
+			var n: int = st["form"]
+			st["form"] = n + 1
+			host.call("toast", "It goes out over the square", "On the wing it said: %s%s" % [FORMS[n % 4], "" if n > 0 else " Nobody who lives up here queues any more. The forms are good paper."], 9.0)
+			return true, {"sub": "Petition forms", "reach": 2.4})
+	# (a batch's "do": one in the air before the balcony one stands on, so many seconds out)
+	z.set_meta("bird", func(t: float) -> void:
+		var b: Dictionary = go.call(4, 0.4)
+		b["way"] = 1.0
+		for q in int(t / 0.05):
+			step.call(b, 0.05))
+	# the warm air in the well goes up; one that has been carried as far as the Gold Houses, and what somebody did with it
+	z.call("use", Kit.facing_in(deg_to_rad(FACES[4]), 255.05, AP) * LOST, "Pick it up", func(_c: Dictionary) -> bool:
+		host.call("toast", "A form, folded into a bird", "The air in the well goes up at night, and now and then takes one along. This one has been opened, smoothed flat, and folded again along the same lines by somebody who was learning how.", 12.0)
+		return true, {"sub": "On the floor by the rail", "reach": 2.0})
+
+
+const LOST := Vector3(9.3, 0.0, -0.72)      # where on the House's walk it lies
+
+
 static func _walkways(k: Kit, lived: Array) -> void:
-	for q: Array in [[105.0, "cer", "anc", "f.cer", "ancd", "g.white"], [255.0, "cream", "cream", "f.pale", "gilt", "g.warm"], [285.0, "ashd", "ash", "f.black", "brzb", "g.dim"], [315.0, "dark", "ashd", "f.flag", "verd", "g.dim"]]:
+	k.push(Kit.facing_in(deg_to_rad(FACES[4]), 255.0, AP) * Transform3D(Basis(Vector3.UP, 0.8).scaled(Vector3.ONE * 1.5), LOST + Vector3(0, 0.035, 0)))
+	Parts.bird(k, "bird.w")
+	k.pop()
+	for q: Array in [[105.0, "cer", "anc", "f.cer", "ancd", "g.white"], [BALC, "cream", "cream", "f.pale", "brz", "g.warm"], [255.0, "cream", "cream", "f.pale", "gilt", "g.warm"], [285.0, "ashd", "ash", "f.black", "brzb", "g.dim"], [315.0, "dark", "ashd", "f.flag", "verd", "g.dim"]]:
 		var y: float = q[0]
 		for i in 6:
 			var a := deg_to_rad(FACES[i])
@@ -936,7 +1152,7 @@ static func _walkways(k: Kit, lived: Array) -> void:
 					Vector3(w1 + (1.74 if w1 > 13.9 else 0.0), y + 4.55, -3), Vector3(w0 - (1.74 if w0 < -13.9 else 0.0), y + 4.55, -3)]), Vector3.DOWN)
 				k.bx(q[2], w0, y + 4.12, -0.45, w1, y + 4.55, 0.10, 0.0, ("t" if big else "twe"))
 			if not big:
-				if y > 254.0 and y < 256.0 or y == 105.0:
+				if y in [105.0, BALC, 255.0]:
 					pass
 				else:
 					k.bx(q[2], -14, y + 4.55, -0.3, 14, y + 5.0, 0.0, 0.0, "twe")
@@ -950,7 +1166,14 @@ static func _walkways(k: Kit, lived: Array) -> void:
 				wd[0]["s"] = xb
 				wd[0]["deep"] = 0.32 if big else 0.25
 				ops = wd.duplicate()
-			for x: float in [-10.5, -5.4, 5.4, 10.5]:
+			var mine: Array = []      # (the doors people have on this side, by their place along it)
+			if y == BALC:
+				for v: Vector3 in lived:
+					var lp := k.xf.affine_inverse() * v
+					if absf(lp.y - y) < 1.0 and absf(lp.z + 3.0) < 0.5 and absf(lp.x) < 14.0:
+						mine.append(lp.x)
+				wd = _screens(k, y, zb, xb, mine, q[4])
+			for x: float in ([-10.5, -5.4, 5.4, 10.5] if y != BALC else []):
 				var s := xb + x
 				var clash := false
 				for op: Dictionary in ops:
@@ -959,8 +1182,8 @@ static func _walkways(k: Kit, lived: Array) -> void:
 					continue
 				wd.append({"s": s, "w": 1.9, "y": y, "h": 3.4, "fill": "brzb" if y > 256.0 or y < 254.0 else "brz", "metres": true, "fill_d": 0.34, "shut": true})
 			# in each of them its two leaves: white glaze over the clinic, bronze by the House, black bronze where the dead stand, green at the top
-			var leaves: String = {105.0: "cel", 255.0: "brz", 285.0: "brzb", 315.0: "verd"}[y]
-			for op: Dictionary in ([{"s": xb - 10.5, "shut": true}, {"s": xb + 10.5, "shut": true}] if big else wd):
+			var leaves: String = {105.0: "cel", BALC: "", 255.0: "brz", 285.0: "brzb", 315.0: "verd"}[y]
+			for op: Dictionary in ([{"s": xb - 10.5, "shut": true}, {"s": xb + 10.5, "shut": true}] if big else (wd if leaves != "" else [])):
 				var foot3 := Vector3(float(op["s"]) - xb, y + 0.008, zb - 0.24)
 				if op.get("shut", false) and not lived.any(func(p: Vector3) -> bool: return p.distance_to(k.xf * foot3) < 1.0):
 					k.put(_shut(k, leaves), Transform3D(Basis.IDENTITY, foot3))
@@ -978,6 +1201,15 @@ static func _walkways(k: Kit, lived: Array) -> void:
 				var m: float = float(ops[0]["s"]) - xb
 				var hw: float = float(ops[0]["w"]) * 0.5 + 0.2
 				foot = [Vector2(-xb, m - hw), Vector2(m + hw, xb)]
+			if y == BALC:      # (it stops at the frame of a door with a curtain; the cars' have a wide one)
+				foot = []
+				var from := -xb
+				mine.sort()
+				for x: float in mine:
+					var hw := 0.80 if x > -11.5 else 1.72
+					foot.append(Vector2(from, x - hw))
+					from = x + hw
+				foot.append(Vector2(from, xb))
 			for g: Vector2 in foot:
 				k.sweep(q[4], PackedVector2Array([Vector2(g.x, zb), Vector2(g.y, zb)]), Kit.prof_skirt(0.3, 0.06), y, {"at": Vector2(0, 9), "caps": true})
 			# columns and the rail; at the lift's corner the rail stops short
@@ -987,7 +1219,12 @@ static func _walkways(k: Kit, lived: Array) -> void:
 				x0 = -12.9
 			elif i == 3:
 				x1 = 12.9
-			Parts.rails(k, Vector2(x0, 0.1), Vector2(x1, 0.1), y, 2.0, q[4])
+			if y == BALC:
+				_parapet(k, x0, -2.13, y, q[4])
+				_parapet(k, 2.13, x1, y, q[4])
+				k.put(_balcony(k), Transform3D(Basis.IDENTITY, Vector3(0, y, 0)))
+			else:
+				Parts.rails(k, Vector2(x0, 0.1), Vector2(x1, 0.1), y, 2.0, q[4])
 			for x: float in ([-10.0, -6.0, -2.0, 2.0, 6.0, 10.0] if not big else [-10.0, 10.0]):
 				k.bx(q[2], x - 0.20, y, -0.45, x + 0.20, y + 4.12, 0.0, 0.0, "tb")
 				k.bx(q[2], x - 0.40, y + 3.55, -0.45, x + 0.40, y + 3.85, 0.04, 0.0, "")
@@ -998,7 +1235,7 @@ static func _walkways(k: Kit, lived: Array) -> void:
 				if big and x == 0.0:
 					continue
 				k.put(Parts.drum(k, 1.1, 0.17, q[5]), Kit.facing_in(a, y + 4.55, AP + 1.6) * Transform3D(Basis.IDENTITY, Vector3(x, 0, 0)))
-			if y in [105.0, 255.0]:
+			if y in [105.0, BALC, 255.0]:
 				# a palm in the corner between this side and the next, as far in as it goes. (Two to a corner, along the walls, stood across from
 				# the corner's pier: the way round that was two hands wide, and nobody had noticed as long as one could walk through the pier)
 				var b := (i + 1) % 6
@@ -1265,9 +1502,9 @@ static func _light(z: Node3D) -> void:
 		var a := deg_to_rad(FACES[i])
 		for x: float in [-11.2, 0.0, 11.2]:
 			z.call("omni", Kit.facing_in(a, FY + 6.4, 31.1) * Vector3(x, 0, 0), am, 0.75, 11.0, {"att": 1.0, "fog": 0.2, "far": 80.0, "gi": 0.7, "spec": 0.08})
-		for y: float in [105.0, 255.0, 285.0, 315.0]:
-			var c: Color = {105.0: day, 255.0: am, 285.0: am, 315.0: Color(0.7, 0.82, 0.95)}[y]
-			var e: float = {105.0: 1.0, 255.0: 1.0, 285.0: 0.42, 315.0: 0.30}[y]
+		for y: float in [105.0, BALC, 255.0, 285.0, 315.0]:
+			var c: Color = {105.0: day, BALC: am, 255.0: am, 285.0: am, 315.0: Color(0.7, 0.82, 0.95)}[y]
+			var e: float = {105.0: 1.0, BALC: 0.8, 255.0: 1.0, 285.0: 0.42, 315.0: 0.30}[y]
 			for x: float in [-8.0, 8.0]:
 				z.call("omni", Kit.facing_in(a, y + 3.1, AP + 1.6) * Vector3(x, 0, 0), c, e, 8.5, {"att": 1.0, "fog": 0.2, "far": 45.0, "nogi": true})
 	# the House's day, out through its open door on to the walk (and the walk's lamps go in: sn_z_house.gd, _light)
@@ -1285,6 +1522,6 @@ static func _light(z: Node3D) -> void:
 		z.call("probe", Vector3(0, y, 0), Vector3(82.0, 62.0, 82.0), {"off": Vector3(3.4, -4.0, 2.2), "interior": false, "box": false, "far": 200.0, "blend": 4.0})
 	# a walkway has a ceiling: what its polished floor shows is the well, not the sky (the black one was as blue as a lake); and the bounced
 	# light of the room behind a door ends in the door (it ended in the middle of the walk, in a line)
-	for q: Array in [[105.0, Color(0.84, 0.92, 1.0), 0.24], [255.0, Color(1.0, 0.94, 0.84), 0.24], [285.0, Color(0.86, 0.90, 1.0), 0.15], [315.0, Color(0.78, 0.87, 1.0), 0.10]]:
+	for q: Array in [[105.0, Color(0.84, 0.92, 1.0), 0.24], [BALC, Color(1.0, 0.94, 0.84), 0.24], [255.0, Color(1.0, 0.94, 0.84), 0.24], [285.0, Color(0.86, 0.90, 1.0), 0.15], [315.0, Color(0.78, 0.87, 1.0), 0.10]]:
 		z.call("probe", Vector3(0, float(q[0]) + 2.05, 0), Vector3(65.0, 5.3, 57.0), {"off": Vector3(3.0, -0.3, 2.0), "box": false, "far": 70.0, "blend": 0.25, "ambc": q[1], "ambe": q[2]})
 	z.call("dust", Vector3(0, FY + 16.0, 0), Vector3(20, 32, 20), 700, Color(1.0, 0.97, 0.9), 0.03)

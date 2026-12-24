@@ -453,6 +453,8 @@ static func _terrace(k: Kit, nm := "terrace", runs := [[0, 40]]) -> String:
 		p.arc("f.flag", Vector2.ZERO, 57.6, 66.6, a0, a1, TER, TER, m, {"edge": "ash", "under": "", "outer": true, "solid": false})
 		for q: Array in [[0.0, 0.5, 0.16, "bas"], [TER - 0.22, TER + 0.05, 0.16, "ash"], [TER - 0.42, TER - 0.36, 0.07, "gilt"]]:
 			p.arc(q[3], Vector2.ZERO, 57.6 - float(q[2]), 57.8, a0, a1, q[1], float(q[1]) - float(q[0]), m, {"edge": q[3], "under": q[3] if float(q[0]) > 0.0 else "", "solid": false})
+		for q: Array in [[65.62, 66.2, 0.0, 0.38, "ash"], [65.5, 66.2, 0.38, 0.46, "cal"], [66.14, 66.6, 0.0, 0.96, "ash"], [66.10, 66.64, 0.96, 1.06, "cal"]]:      # the seat and its back
+			p.arc(q[4], Vector2.ZERO, q[0], q[1], a0, a1, TER + float(q[3]), float(q[3]) - float(q[2]), m, {"edge": q[4], "under": q[4] if float(q[2]) > 0.0 else "", "outer": true, "solid": false})
 	return nm
 
 
@@ -492,6 +494,7 @@ static func _choir(c: Dictionary) -> void:
 	c["at2"] = at2
 	var away := atan2(-s.z, -s.x)
 	c["away"] = away
+	z.set_meta("away", away)
 	k.put(_terrace(k), Transform3D(Basis(Vector3.UP, -away), Vector3.ZERO))
 	for j in 26:      # its collider, coarser
 		var a := away + deg_to_rad(-87.0 + 7.0 * j)
@@ -501,22 +504,55 @@ static func _choir(c: Dictionary) -> void:
 			for q: Vector2 in [Vector2(57.6, a), Vector2(66.7, a), Vector2(66.7, b), Vector2(57.6, b)]:
 				pts.append(Vector3(cos(q.y) * q.x, y, sin(q.y) * q.x))
 		k.sol_hull(pts)
-	k.push(Kit.radial(away))      # the way up
-	for i in 8:
-		k.sb("ash", 54.88 + 0.34 * i, 0.0, -1.5, 57.7, 0.3 * (i + 1) - 0.008, 1.5, 0.0, "be")
+	# the way up: fourteen risers between two stepped cheeks, a rail to each hand. (It was eight of thirty centimetres, which looked like a stair and
+	# was a ladder: for two drafts nobody could get up to the place one of the two pictures this house is judged by is taken from)
+	k.push(Kit.radial(away))
+	var run := 0.32
+	var up := TER / 14.0
+	var foot := 57.6 - 14.0 * run
+	for i in 14:
+		var x := foot + run * i
+		k.bx("ash", x, 0.0, -1.5, 57.7 if i == 13 else x + run + 0.03, up * (i + 1) - (0.008 if i == 13 else 0.0), 1.5, 0.0, "bens")
+		k.bx("brass", x - 0.006, up * (i + 1) - 0.045, -1.44, x + 0.055, up * (i + 1) + 0.005, 1.44, 0.0, "be")
+	k.sol_hull(PackedVector3Array([Vector3(foot - run * 0.5, 0, -1.5), Vector3(foot - run * 0.5, 0, 1.5), Vector3(57.7, 0, -1.5), Vector3(57.7, 0, 1.5),
+		Vector3(57.7, TER, -1.5), Vector3(57.7, TER, 1.5), Vector3(57.6 - run * 0.5, TER, -1.5), Vector3(57.6 - run * 0.5, TER, 1.5)]))
 	for t: float in [-1.0, 1.0]:
-		k.sb("ash", 54.4, 0.0, minf(t * 1.5, t * 2.0), 57.7, TER + 0.05, maxf(t * 1.5, t * 2.0), 0.03, "b")
-		# (a tub at the head of the stair with something clipped in it: empty, it was a black box nobody could name)
-		k.put(Parts.tub(k, 0.42, 0.5, "cal"), Transform3D(Basis.IDENTITY, Vector3(55.1, TER + 0.05, t * 1.75)))
-		k.put(_ball(k), Transform3D(Basis(Vector3.UP, t * 1.1), Vector3(55.1, TER + 0.46, t * 1.75)))
+		for q: Array in [[foot - 0.12, 54.6, 0.92], [54.6, 56.1, 1.72], [56.1, 57.7, TER + 0.05]]:
+			k.bx("ash", q[0], 0.0, minf(t * 1.5, t * 2.0), q[1], float(q[2]) - 0.09, maxf(t * 1.5, t * 2.0), 0.0, "be" if float(q[1]) < 57.0 else "b")
+			k.bx("cal", float(q[0]) - 0.03, float(q[2]) - 0.09, minf(t * 1.47, t * 2.03), q[1], q[2], maxf(t * 1.47, t * 2.03), 0.015, "be" if float(q[1]) < 57.0 else "b")
+		k.sol_box(foot - 0.12, 0.0, minf(t * 1.5, t * 2.0), 57.7, 0.92, maxf(t * 1.5, t * 2.0))
+		k.sol_hull(PackedVector3Array([Vector3(foot, 0, t * 1.54), Vector3(foot, 0, t * 1.64), Vector3(57.7, 0, t * 1.54), Vector3(57.7, 0, t * 1.64),
+			Vector3(foot, 1.0, t * 1.54), Vector3(foot, 1.0, t * 1.64), Vector3(57.7, TER + 1.0, t * 1.54), Vector3(57.7, TER + 1.0, t * 1.64)]))
+		k.put(Parts.tub(k, 0.42, 0.5, "cal"), Transform3D(Basis.IDENTITY, Vector3(foot + 0.36, 0.92, t * 1.75)))
+		k.put(_ball(k), Transform3D(Basis(Vector3.UP, t * 1.1), Vector3(foot + 0.36, 0.92 + 0.41, t * 1.75)))
+		var hand := PackedVector3Array()
+		for q: Vector2 in [Vector2(foot + 0.95, 0.92), Vector2(54.95, 1.72), Vector2(56.35, TER + 0.05), Vector2(57.5, TER + 0.05)]:
+			var y := minf(TER, up * ((q.x - foot) / run + 0.5)) + 0.92
+			hand.append(Vector3(q.x, y, t * 1.58))
+			k.tube("brz", PackedVector3Array([Vector3(q.x, q.y - 0.02, t * 1.58), Vector3(q.x, y, t * 1.58)]), 0.014, 6)
+		k.tube("brass", hand, 0.021, 8, true)
 	k.pop()
-	var n := 0
-	for j in 84:      # a low hedge on its brink
-		var a := deg_to_rad(-86.0 + 2.16 * j)
-		if absf(a) < 0.045 or a > deg_to_rad(94.0):
-			continue
-		n += 1
-		_plant(k, Kit.radial(away + a, TER, 58.9) * Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3.ZERO), 0.45, j)
+	for t: float in [-1.0, 1.0]:      # a low hedge on its brink, from the stair's cheeks to either end
+		for j in 60:
+			var b := 2.0 / 58.9 + deg_to_rad(1.08 + 2.16 * j)
+			if b > deg_to_rad(86.0 if t < 0.0 else 94.0):
+				break
+			_plant(k, Kit.radial(away + t * b, TER, 58.9) * Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3.ZERO), 0.45, j + (0 if t < 0.0 else 41))
+	# behind the back row a stone seat the whole way round, its back the terrace's own edge: whoever keeps the mirrors sits here between two hours
+	for j in 26:
+		var a := away + deg_to_rad(-87.0 + 7.0 * j)
+		var b := a + deg_to_rad(7.0)
+		for q: Array in [[65.5, 66.6, 0.46], [66.14, 66.6, 1.06]]:
+			var pts := PackedVector3Array()
+			for y: float in [TER, TER + float(q[2])]:
+				for v: Vector2 in [Vector2(q[0], a), Vector2(q[1], a), Vector2(q[1], b), Vector2(q[0], b)]:
+					pts.append(Vector3(cos(v.y) * v.x, y, sin(v.y) * v.x))
+			k.sol_hull(pts)
+	for t: Array in [[-87.0, 1.0], [95.0, -1.0]]:      # ... and across its two ends
+		k.push(Kit.radial(away + deg_to_rad(float(t[0])), TER))
+		k.sb("ash", 57.7, 0.0, minf(0.0, float(t[1]) * 0.46), 66.5, 0.96, maxf(0.0, float(t[1]) * 0.46), 0.02, "b")
+		k.bx("cal", 57.66, 0.96, minf(-0.03 * float(t[1]), float(t[1]) * 0.49), 66.5, 1.06, maxf(-0.03 * float(t[1]), float(t[1]) * 0.49), 0.02, "")
+		k.pop()
 	# the steps of whoever keeps them, pushed aside between two, and what one does it with
 	k.put(_steps(k), Transform3D(Basis(Vector3.UP, PI * 0.5 - away - deg_to_rad(15.0)), Vector3(cos(away + deg_to_rad(15.0)), 0, sin(away + deg_to_rad(15.0))) * 48.1))
 	# raked gravel at their feet, a ring of moss round each foot
@@ -1462,6 +1498,10 @@ static func _uses(c: Dictionary) -> void:
 		host.call("toast", "Sky, seven times over", "Each piece is a different blue. It is set to look at the sun and at the crown, and at nothing lower: you would have to be carried up here on somebody's shoulders.", 10.0)
 		return true, {"sub": "Seven mirrors in one frame, each trimmed by hand", "reach": 3.0})
 	for a: float in [-PI / 3.0, PI]:
-		z.call("use", Vector3(cos(a), 0.0, sin(a)) * 24.9 + Vector3(0, 1.0, 0), "Look down", func(_c: Dictionary) -> bool:
-			host.call("toast", "Two hundred and seventy metres", "Six rings of alabaster leaf, and at the bottom of them a coin of light with people on it. None of them is looking up. It would be like looking at the sun.", 10.0)
-			return true, {"reach": 2.0})
+		var out := Vector3(cos(a), 0.0, sin(a))
+		z.call("lean", out * 25.2 + Vector3(0, 1.0, 0), out * 24.2 + Vector3(0, 1.75, 0), out * 2.9 + Vector3(0, -34.0, 0), "Look down", "Lean out over the rail",
+			"Two hundred and ten metres", "Six rings of alabaster leaf, and at the bottom of them a coin of light with people on it. None of them is looking up. It would be like looking at the sun.")
+	# the head of the terrace's stair, and the back of the mirror that stands there
+	z.call("use", Vector3(cos(c["away"]), 0.0, sin(c["away"])) * 60.9 + Vector3(0, TER + 1.2, 0), "Lay a hand on its back", func(_c: Dictionary) -> bool:
+		host.call("toast", "Cold", "The other side of it is holding the sun. Through the bronze comes a slow ticking, as of a ship at anchor: the metal, growing on one side and not on the other.", 11.0)
+		return true, {"sub": "From up here the whole choir has its back to you", "reach": 2.4})
