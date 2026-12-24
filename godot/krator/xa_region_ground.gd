@@ -224,7 +224,7 @@ func _cache_skip() -> Array:
 		"mat_near", "_near_names", "_near_seen", "_near_eye", "_near_built", "near_lite_on",
 		# the lakes' sheet index and the dry list: built from region_lakes and the ground when a lake is first drawn, which
 		# may fall before or after the settle (a lake's sheet is drawn by the stream), so they are not state
-		"_sheet_of", "_sheet_rows", "_lake_family", "lakes_dry",
+		"_sheet_of", "_sheet_rows", "_lake_family", "lakes_dry", "_wet_sheet",
 		# the town cuts' bins: town_cuts again, by square
 		"_town_bins",
 		# the cuts' bins: the lists again, by square, made when a height is first asked
@@ -2889,6 +2889,7 @@ const LAKE_DRY := 3.0
 const LAKE_PERCHED := 12.0           # a lake this far over a river's water upstream of it is dry (carve_rivers); a backwater's
                                       # bed lies at most RIV_SINK and a few metres under its lake (Lake Erehwon's flats: 2-5 m)
 var lakes_dry: Array = []
+var _wet_sheet := {}                  # sheet key -> true: found to hold water since the last scan
 var _dry_ids := {}                    # lake id -> true: judged dry once, on the ground the beds are cut from (judge_dry_lakes)
 
 
@@ -2950,6 +2951,10 @@ func _lake(parent: Node3D, L: Dictionary) -> void:
 	var grp: Array = _lake_family.get(fam_key, [L]) as Array
 	# (a row of a lake whose family is not indexed, --lake-rows, is never judged alone: a mid-lake row has no shore of its own)
 	var judged := fam_key == "" or _lake_family.has(fam_key)
+	# another row of a lake drawn just now: its sheet is its first row's, and the lake is not judged again for each of its rows
+	if key != "" and _wet_sheet.has(key) and not _dry_ids.has(str(L["id"])) and str(((_sheet_rows[key] as Array)[0] as Dictionary)["id"]) != str(L["id"]):
+		_lake_stub(parent, L)
+		return
 	if _dry_ids.has(str(L.get("id", ""))) or (judged and not OS.get_cmdline_user_args().has("--keep-dry-lakes") and _basinless(grp)):
 		var dry := Node3D.new()
 		dry.name = str(L["id"])
@@ -2963,12 +2968,23 @@ func _lake(parent: Node3D, L: Dictionary) -> void:
 		return
 	var rows: Array = _sheet_rows[key]
 	if str((rows[0] as Dictionary)["id"]) != str(L["id"]):
-		# the lake's other rows: drawn by its first row's sheet (a node all the same, so the water's scan holds them drawn)
-		var stub := Node3D.new()
-		stub.name = str(L["id"])
-		parent.add_child(stub)
+		_wet_sheet[key] = true
+		_lake_stub(parent, L)
 		return
+	_wet_sheet[key] = true
 	_lake_sheet(parent, key, rows)
+
+
+## a lake's other rows: drawn by its first row's sheet (a node all the same, so the water's scan holds them drawn)
+func _lake_stub(parent: Node3D, L: Dictionary) -> void:
+	var stub := Node3D.new()
+	stub.name = str(L["id"])
+	parent.add_child(stub)
+
+
+func _scan_water(cp: Vector2) -> void:
+	_wet_sheet.clear()      # (the ground may have been cut since: judged again)
+	super._scan_water(cp)
 
 
 ## whether a clipped laguna leaves (x, z) out (add_laguna's clip)
