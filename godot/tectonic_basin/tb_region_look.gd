@@ -1021,7 +1021,8 @@ static func curated_hero_override(biome_id: String, station_id: String, sampler:
 ## THE CAMPS' CENSUS (openworld/se-basins/settlements.json): the settlement a station's builder draws the heart of, housed round it in
 ## its culture's dwellings by krator/station_camps.gd, through this builder's own place_yuni_piece (its seating and hillside plinths)
 const CAMPS := {
-	"scarp": [{"id": "scarp-toll", "people": 40, "at": Vector2(-585.0, -185.0), "side": 0,
+	# the pass is a ravine under the fault wall: its houses stand on place_yuni_piece's ashlar terrace plinths (6 m of fall)
+	"scarp": [{"id": "scarp-toll", "people": 40, "at": Vector2(-585.0, -185.0), "side": 0, "step": 6.0, "reach": 240.0,
 		"homes": [["yuni", "poor_mud_house#0", 6], ["yuni", "poor_shack#0", 4], ["yuni", "poor_mud_house#1", 6]]}],
 	"halves": [{"id": "halves-outlaws", "people": 80, "at": Vector2(335.0, 435.0), "side": 0,
 		"homes": [["yuni", "poor_musgum#1", 5], ["tents", "tn-dress-yuni#0", 5], ["yuni", "poor_shack#1", 4], ["tents", "tn-dress-yuni#1", 5]]}],

@@ -9,7 +9,7 @@ extends RefCounted
 const StationCamps := preload("res://krator/station_camps.gd")
 ## the stations' camps by their census (krator/station_camps.gd): the Sill's two halves, divided at x = 0 by the boundary stones
 const CAMPS := {
-	"sill": [{"id": "the-sill-yuni", "people": 150, "at": Vector2(-50.0, 22.0), "side": -1,
+	"sill": [{"id": "the-sill-yuni", "people": 150, "at": Vector2(-50.0, 22.0), "side": -1, "reach": 240.0,
 		"homes": [["yuni", "poor_mud_house#0", 6], ["yuni", "mid_djenne_house#0", 8], ["yuni", "poor_musgum#1", 5], ["yuni", "poor_mud_house#1", 6]]},
 		{"id": "the-sill-coyote", "people": 100, "at": Vector2(42.0, 22.0), "side": 1,
 		"homes": [["coyote", "cy_house_poor#0", 6], ["coyote", "cy_house_mid#0", 8], ["coyote", "cy_room#1", 4], ["coyote", "cy_house_poor#1", 6]]}],

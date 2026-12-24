@@ -7,7 +7,8 @@ extends RefCounted
 ## Used by ricochetpeaks/rp_flora_and_craters.gd and greatchasm/gc_flora_and_landforms.gd. [G data] for the layout; draws through
 ## KitPbrHydrator.
 ##
-## camps: [{id, people, at: Vector2, side: -1 | 0 | 1 (x's sign), homes: [[kit name, proto key, sleeps, flag], ...]}]
+## camps: [{id, people, at: Vector2, side: -1 | 0 | 1 (x's sign), homes: [[kit name, proto key, sleeps, flag], ...]}], and optionally
+## step (the most a footprint's ground may fall: a builder that seats on terrace plinths takes more) and reach (the rings' last radius)
 ## kits: kit name -> the hydrated protos. b_specs: the builder's set pieces ([kit, key, x, z, ...]): their beds count first (CAP).
 ## on_home: Callable(inst: Node3D, flag: bool, n: int) -> bool, after each dwelling (a snow over-roof); true counts it in "dressed".
 ## spawn: Callable(kit name, proto key "key#v", x, z, yaw) -> Node3D, for a builder that seats its pieces its own way (the basins'
@@ -47,7 +48,9 @@ static func house(grp: Node3D, station_id: String, camps: Array, kits: Dictionar
 		var n := 0
 		var ring := 0
 		var r := RING0
-		while housed[ci] < int(c.people) and r < REACH:
+		var step := float(c.get("step", STEP))
+		var reach := float(c.get("reach", REACH))
+		while housed[ci] < int(c.people) and r < reach:
 			var steps := maxi(6, int(TAU * r / 13.0))
 			var a0 := float(absi(hash("%s/%d/%d" % [station_id, ci, ring])) % 1000) / 1000.0 * TAU
 			for si: int in steps:
@@ -56,7 +59,7 @@ static func house(grp: Node3D, station_id: String, camps: Array, kits: Dictionar
 				var a := a0 + TAU * float(si) / float(steps)
 				var x := at.x + cos(a) * r
 				var z := at.y + sin(a) * r
-				if not spot_ok(x, z, FOOT, int(c.side), sampler, avoid_2d, page):
+				if not spot_ok(x, z, FOOT, int(c.side), sampler, avoid_2d, page, step):
 					continue
 				var h: Array = homes[(ring + si) % homes.size()]
 				var yaw := atan2(at.x - x, at.y - z)
@@ -96,7 +99,7 @@ static func _nearest(camps: Array, x: float, z: float) -> int:
 
 
 ## a dwelling's spot: on the page, on its camp's side, dry, its footprint's ground falling at most STEP, clear of what is set
-static func spot_ok(x: float, z: float, fr: float, side: int, sampler: RefCounted, avoid_2d: Array, page: float) -> bool:
+static func spot_ok(x: float, z: float, fr: float, side: int, sampler: RefCounted, avoid_2d: Array, page: float, step: float = STEP) -> bool:
 	if absf(x) > page or absf(z) > page:
 		return false
 	if side != 0 and signf(x) != float(side):
@@ -114,4 +117,4 @@ static func spot_ok(x: float, z: float, fr: float, side: int, sampler: RefCounte
 		lo = minf(lo, h)
 		if wet and float(sampler.call("water_h", x + q.x, z + q.y)) > h - 0.3:
 			return false
-	return hi - lo <= STEP
+	return hi - lo <= step
