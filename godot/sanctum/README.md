@@ -7,6 +7,8 @@ garden over them. 15 zones, 52 rooms, 118 things to do, 467 residents who live t
 Its plan was `kits/ancients/targets/sanctum/PLAN-INTERIORS.md`; its outside is that folder's build. **Names, rites and numbers are
 proposals**; nothing here is in `LORE.md`.
 
+![The way through the house, to scale](docs/00_route.jpg)
+
 ## Run
 
 ```

@@ -176,6 +176,12 @@ From the same data the scene is built on (`sn_plan.gd`; `tools/draw_plan.py room
 
 ## 5. The drawings
 
+To begin with: [the route](docs/00_route.jpg), [the well from its farms to its garden](docs/07_well_section.jpg), [the Hall of Petitions](docs/02_petitions.jpg) and
+[the kept suite](docs/10_suite_kept.jpg). Then [the levels](docs/00_levels.jpg), [the Gate](docs/01_gate.jpg), [the Register](docs/03_register.jpg),
+[the Undercroft](docs/04_undercroft.jpg), [the Throat](docs/05_throat.jpg), [the Roll](docs/06_roll.jpg), [the well's plan](docs/07_well.jpg), [the Refuge](docs/08_refuge.jpg),
+[the Gold House](docs/09_house.jpg), [the Ancestors' Gallery](docs/11_gallery.jpg), [the Last Light](docs/12_lastlight.jpg), [the Long Quiet](docs/13_quiet.jpg) and
+[the Lantern](docs/14_roof.jpg).
+
 `docs/` holds a sheet a zone: the section above its plan at one scale, with names, areas and a scale bar. They are not drawn by
 hand: the scene's own camera looks square on at a cutting plane from four kilometres off (a parallel camera would be lit by the wrong half of each room:
 `NOTES.md` 5), and the walls, being one-sided, come out black. The hairline round each room is the plan's data laid over what was built. A
