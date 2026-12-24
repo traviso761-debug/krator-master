@@ -449,13 +449,17 @@ static func stalls(design: Node3D, k: float, clear := Rect2()) -> Dictionary:
 
 ## cut boxes (AABBs, design metres) out of the shell's faces: what of a face lies in a box goes, the rest stays as it was; an
 ## instance whose middle or whole sheet covers a box (the scrap glass hung over the lobby's door) goes. Returns faces cut.
-## `rounds` ([middle x, z, radius, y0, y1]) are cut out of the faces alike, as upright drums of 64 sides
+## `rounds` are cut out of the faces alike: [middle x, z, radius, y0, y1], an upright drum of 64 sides, or [its corners (x, z), y0, y1],
+## an upright prism of any convex plan
 static func carve(design: Node3D, boxes: Array, rounds: Array = []) -> Dictionary:
 	var rep := {"cut": 0, "sheets": 0}
 	var all := []                          # [its box, its planes]
 	for q: AABB in boxes:
 		all.append([q, _sides(q)])
 	for r: Array in rounds:
+		if r[0] is PackedVector2Array:
+			all.append(_prism(r[0], float(r[1]), float(r[2])))
+			continue
 		var q := AABB(Vector3(r[0] - r[2], r[3], r[1] - r[2]), Vector3(r[2] * 2.0, r[4] - r[3], r[2] * 2.0))
 		var pl := [Plane(Vector3.DOWN, -float(r[3])), Plane(Vector3.UP, float(r[4]))]
 		for i in 64:
@@ -489,6 +493,21 @@ static func carve(design: Node3D, boxes: Array, rounds: Array = []) -> Dictionar
 		if hit:
 			mm.buffer = B
 	return rep
+
+
+static func _prism(P: PackedVector2Array, y0: float, y1: float) -> Array:
+	var q := AABB(Vector3(P[0].x, y0, P[0].y), Vector3(0.0, y1 - y0, 0.0))
+	var mid := Vector2.ZERO
+	for p: Vector2 in P:
+		q = q.expand(Vector3(p.x, y0, p.y))
+		mid += p / float(P.size())
+	var pl := [Plane(Vector3.DOWN, -y0), Plane(Vector3.UP, y1)]
+	for i in P.size():
+		var n := (P[(i + 1) % P.size()] - P[i]).orthogonal().normalized()
+		if n.dot(mid - P[i]) > 0.0:
+			n = -n
+		pl.append(Plane(Vector3(n.x, 0.0, n.y), n.dot(P[i])))
+	return [q, pl]
 
 
 static func _sides(q: AABB) -> Array:

@@ -56,8 +56,14 @@ const RINGS := {
 const RING_SECT := 30
 const RING_IN := 39.4                 # its garden wall (page metres)
 const RING_H := 2.9                   # (T1's and T3's outer rooms lie under the floor of the drum over them, 3.05 m up)
-## what of the shell stays standing in a ring's rooms and is no room's: the slope of the tower's foot, a stay's bracket (T3)
-const RING_SHUT := {"T3": [15, 25, 26, 27, 28, 29]}
+## the wedges the tower's foot slopes through, inside their walls: it is cut out of them (rounds)
+const RING_CUT := {"T3": [25, 26, 27, 28, 29]}
+## where it comes down over the garden before their doors they have none there, but one from each to the next: from the room before the
+## first of them, through to the way in after the last
+const RING_LINK := {"T3": [26, 27, 28, 29]}
+const LINK_AT := 1.5                  # a side door's middle, from the garden wall
+## a stay's bracket comes in by the rim: the room's outer wall stands before it, so far in (metres)
+const RING_SHORT := {"T3": {15: 2.45}}
 const RING_TOP := 4.6                 # the garden wall runs up to the pavilion's roof
 
 ## the wedges that lie under the drum over them: their garden wall ends at their ceiling (4.6 m up it stood in the drum's rooms)
@@ -74,8 +80,8 @@ const BLOCK_H := 4.15
 const BLOCK_RUN := 6.6
 const BAY := 5.0
 const CORR := 1.2                     # half a corridor
-## the rooms the west block's corner tower stands in: [storeys under, strip, bay, wing, side]
-const BLOCK_SHUT := {"w": [3, 0, [4, 5], -1.0, -1.0]}
+## the corner tower's part inside the west block's walls, cut out of its rooms: page box [x0, x1, z0, z1, y0, y1]
+const CORNER := [-159.8, -150.7, 120.2, 124.7, 0.31, 14.6]
 ## the ways in from the lobby: [block, strip, side ("x0", "x1", "z1"), the lobby's glass there (page), how far off the middle (page x)]
 const ENTRIES := [["w", 0, "x1", -59.6, 0.0], ["e", 5, "x0", 55.0, 0.0], ["back", 2, "z1", 68.6, 3.0]]     # (a column stands at x 0)
 
@@ -127,22 +133,26 @@ static func cuts(kk: float) -> Array:
 
 
 ## what the terraces send through the drums, inside their walls where nothing sees it (the pavilion's roof through 5.1's lowest storey,
-## the corbel under T2 through 5.0's highest): [middle x, z, radius, y0, y1], the design's
-static func rounds() -> Array:
+## the corbel under T2 through 5.0's highest, the tower's foot through T3's ring, the west block's corner tower): the design's
+static func rounds(kk: float) -> Array:
 	var out := []
 	for id: String in ["5.1", "5.0"]:
 		var d: Dictionary = DRUMS[id]
 		var c: Vector2 = d["c"]
 		out.append([c.x + PAGE.x, c.y + PAGE.z, 35.15, float(d["y"]) + 0.06 + PAGE.y, float(d["y"]) + float(d["h"]) - 0.05 + PAGE.y])
+	var o := Vector2(PAGE.x, PAGE.z)
+	for id: String in RING_CUT:
+		var R: Dictionary = RINGS[id]
+		var c: Vector2 = (R["c"] as Vector2) + o
+		for i: int in RING_CUT[id]:
+			var a := Vector2.from_angle(deg_to_rad(float(R["door"]) + (float(i) - 0.5) * 360.0 / RING_SECT)) / cos(PI / RING_SECT)
+			var b := Vector2.from_angle(deg_to_rad(float(R["door"]) + (float(i) + 0.5) * 360.0 / RING_SECT)) / cos(PI / RING_SECT)
+			var r1 := _rim(id, kk) / kk
+			out.append([PackedVector2Array([c + a * RING_IN, c + a * r1, c + b * r1, c + b * RING_IN]), float(R["y"]) + 0.06 + PAGE.y,
+				float(R["y"]) + (UP_FLOOR + RING_H + 0.07) / kk + PAGE.y])
+	out.append([PackedVector2Array([Vector2(CORNER[0], CORNER[2]) + o, Vector2(CORNER[1], CORNER[2]) + o, Vector2(CORNER[1], CORNER[3]) + o,
+		Vector2(CORNER[0], CORNER[3]) + o]), float(CORNER[4]) + PAGE.y, float(CORNER[5]) + PAGE.y])
 	return out
-
-
-## a room of a strip that the shell fills: its wing (sx), side (sz) and bay
-static func _shut(id: String, storey: int, i: int, sx: float, sz: float, b: int) -> bool:
-	if not BLOCK_SHUT.has(id):
-		return false
-	var S: Array = BLOCK_SHUT[id]
-	return storey < int(S[0]) and i == int(S[1]) and b in (S[2] as Array) and sx == float(S[3]) and sz == float(S[4])
 
 
 ## a strip's middle line (page z) and width (metres)
@@ -474,6 +484,7 @@ func _ring_part(id: String) -> Part:
 	var ri := RING_IN * k
 	var ro := _ring_out(id)
 	var step := 360.0 / RING_SECT
+	var linked: Array = RING_LINK.get(id, [])
 	for i in RING_SECT:
 		var T := turned(float(R["door"]) + float(i) * step)
 		var a := Vector2.from_angle(deg_to_rad(float(R["door"]) + (float(i) - 0.5) * step))
@@ -483,27 +494,36 @@ func _ring_part(id: String) -> Part:
 		P.slab("flagstone" if i == 0 else "timber_floor", "", q, -0.07, 0.0)
 		P.slab("terrace_stone", "ganch_plaster", q, RING_H, RING_H + 0.08, false)
 		var top := RING_H + 0.08 if i in (RING_LOW.get(id, []) as Array) else RING_TOP
-		if i in (RING_SHUT.get(id, []) as Array):
-			_wall(P, "white_stucco", T, ri, 0.18, (ri + 0.18) * 2.0 * t, top, [])
-		elif i > 0:
-			_wall(P, "white_stucco", T, ri, 0.18, (ri + 0.18) * 2.0 * t, top, [DOOR.x * 0.5, 0.0, DOOR.y])
+		if i > 0:
+			_wall(P, "white_stucco", T, ri, 0.18, (ri + 0.18) * 2.0 * t, top, [] if i in linked else [DOOR.x * 0.5, 0.0, DOOR.y])
 			for sg: float in [-1.0, 1.0]:       # a window each side of the door, on the garden
 				P.box("glass", T, Vector3(ri - 0.01, 1.6, sg * 1.75), Vector3(0.03, 1.2, 1.1), false)
 				P.box("glass", T, Vector3(ri + 0.19, 1.6, sg * 1.75), Vector3(0.03, 1.2, 1.1), false)
 				for e: float in [-1.0, 1.0]:
 					P.box("timber_beam", T, Vector3(ri + 0.09, 1.6 + e * 0.62, sg * 1.75), Vector3(0.28, 0.07, 1.24), false)
 					P.box("timber_beam", T, Vector3(ri + 0.09, 1.6, sg * 1.75 + e * 0.58), Vector3(0.28, 1.2, 0.07), false)
-			_wall(P, "white_stucco", T, ro - 0.15, 0.15, ro * 2.0 * t, RING_H, [])
+			var rim := ro - float((RING_SHORT.get(id, {}) as Dictionary).get(i, 0.0))
+			_wall(P, "white_stucco", T, rim - 0.15, 0.15, rim * 2.0 * t, RING_H, [])
 		else:
 			P.box("white_stucco", T, Vector3(ri + 0.09, (2.7 + RING_TOP) * 0.5, 0.0), Vector3(0.18, RING_TOP - 2.7, (ri + 0.18) * 2.0 * t))
 		var S := turned(float(R["door"]) + (float(i) + 0.5) * step)
-		P.box("white_stucco", S, Vector3((ri + 0.1 + ro) * 0.5, RING_H * 0.5, 0.0), Vector3(ro - ri - 0.1, RING_H, WALL))
+		if not i in linked and not (i + 1) in linked:
+			P.box("white_stucco", S, Vector3((ri + 0.1 + ro) * 0.5, RING_H * 0.5, 0.0), Vector3(ro - ri - 0.1, RING_H, WALL))
+			continue
+		var d := ri + 0.18 + LINK_AT
+		_wall(P, "white_stucco", S * Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(d, 0.0, 0.0)), -WALL * 0.5, WALL, 2.0 * (d - ri - 0.1), RING_H, [DOOR.x * 0.5, 0.0, DOOR.y])
+		var e := 2.0 * d - ri - 0.1
+		P.box("white_stucco", S, Vector3((e + ro) * 0.5, RING_H * 0.5, 0.0), Vector3(ro - e, RING_H, WALL))
 	return P
 
 
 ## the ring's outer lining: its outer face on each room's axis, its corners inside the shell's round wall
 func _ring_out(id: String) -> float:
-	var r := float(RINGS[id]["r"]) * k - 0.05
+	return _rim(id, k)
+
+
+static func _rim(id: String, kk: float) -> float:
+	var r := float(RINGS[id]["r"]) * kk - 0.05
 	return r * cos(PI / RING_SECT) - 0.01
 
 
@@ -543,10 +563,7 @@ func _strip_part(id: String, i: int, storey: int) -> Part:
 				var x := sx * (cw + (float(b) + 0.5) * BAY)
 				# (a wall runs along its frame's z, its thickness along x: turned to run along the corridor)
 				var T := Transform3D(turned(90.0 * sz).basis, Vector3(x, 0.0, 0.0))
-				var no := _shut(id, storey, i, sx, sz, b)
-				_wall(P, "white_stucco", T, CORR, WALL, BAY, ch, [] if no else [DOOR.x * 0.5, 0.0, DOOR.y])
-				if no:
-					continue
+				_wall(P, "white_stucco", T, CORR, WALL, BAY, ch, [DOOR.x * 0.5, 0.0, DOOR.y])
 				if outer:
 					_wall(P, "white_stucco", T, w * 0.5 - 0.15, 0.15, BAY, ch, [1.2, 1.0, 2.7], true)
 				else:
@@ -763,12 +780,33 @@ func _drum_rooms(F: Dictionary, id: String, storey: int) -> void:
 
 func _ring_rooms(F: Dictionary, id: String) -> void:
 	var r0 := RING_IN * k + 0.18
-	var r1 := _ring_out(id) - 0.15
 	for i in range(1, RING_SECT):
-		if i in (RING_SHUT.get(id, []) as Array):
-			continue
+		var r1 := _ring_out(id) - 0.15 - float((RING_SHORT.get(id, {}) as Dictionary).get(i, 0.0))
 		var T := turned(float(RINGS[id]["door"]) + float(i) * 360.0 / RING_SECT) * Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3((r0 + r1) * 0.5, 0.0, 0.0))
 		_room(F, str(i), HOMES[i % HOMES.size()], "mid", T, Vector2(r0 * tan(PI / RING_SECT) - 0.09, (r1 - r0) * 0.5), RING_H, true, "")
+		var linked: Array = RING_LINK.get(id, [])
+		if i in linked or (i + 1) in linked:
+			_side_doors(lots[lots.size() - 1], i in linked, i in linked, (i + 1) in linked or i in linked, "arc.%s.%%d.r" % id, i)
+
+
+## a ring's room joined to its neighbours: before it (its -x), after it; `own`: it has no door on the garden
+func _side_doors(L: Dictionary, own: bool, before: bool, after: bool, name: String, i: int) -> void:
+	var R: Dictionary = L["item"]["rooms"][0]
+	var b: Array = L["bounds"]
+	var z := float(b[5]) - LINK_AT
+	if own:
+		(R["doors"] as Array).clear()
+		(L["rec"]["doors"] as Array).clear()
+	for sg: float in [-1.0, 1.0]:
+		if not (before if sg < 0.0 else after):
+			continue
+		(R["doors"] as Array).append({"at": [sg * float(b[3]), z], "n": [-sg, 0.0], "w": DOOR.x, "h": DOOR.y, "to": "side"})
+		var j := i + int(sg)
+		if j < RING_SECT:
+			(L["rec"]["portals"] as Array).append(name % j)
+		else:
+			var p := (L["rec"]["inv_xf"] as Transform3D).affine_inverse() * Vector3(float(b[3]), 1.0, z)
+			(L["rec"]["doors"] as Array).append([p.x, p.y, p.z])
 
 
 ## who has a strip's wing: [kinds, wealth] (the page's parts)
@@ -798,8 +836,6 @@ func _strip_rooms(F: Dictionary, id: String, storey: int, i: int) -> void:
 		for sx: float in [-1.0, 1.0]:
 			var U := _use(id, storey, i, sx < 0.0)
 			for b in int(B["bays"]):
-				if _shut(id, storey, i, sx, sz, b):
-					continue
 				var x := sx * (cw + (float(b) + 0.5) * BAY)
 				var T := Transform3D(Basis(Vector3.UP, PI if sz > 0.0 else 0.0), Vector3(x + (-sx * 0.04 if b == int(B["bays"]) - 1 else 0.0), 0.0, sz * (z0 + z1) * 0.5))
 				var kinds: Array = U[0]

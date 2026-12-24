@@ -357,7 +357,7 @@ func build_now() -> void:
 	houses = (report["town"] as Dictionary)["plots"]
 	SbHuman.level(houses, land, BURY / k)
 	report["stalls"] = SbHuman.stalls(d, k, SbRefit.lobby_rect(k))
-	report["doors"] = SbHuman.carve(d, SbRefit.cuts(k) + SbRooms.cuts(k), SbRooms.rounds())
+	report["doors"] = SbHuman.carve(d, SbRefit.cuts(k) + SbRooms.cuts(k), SbRooms.rounds(k))
 	report["cleared"] = SbRefit.clear(d)
 	var t1b := Time.get_ticks_msec()
 	report["drape"] = SbSeat.drape(d, ground, SbSeat.HILL_FOOT, houses)
