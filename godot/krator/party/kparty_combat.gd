@@ -306,7 +306,7 @@ func enlist(m: Node3D, side: String, skill: float = 1.0, stats: Dictionary = {})
 	# "manual_arms" its arms fire only by the player's hand, "all_moves" every style's strikes are its: the test wizard)
 	if stats.is_empty() and m.has_meta("combat_stats"):
 		stats = m.get_meta("combat_stats")
-	# its skills: `stats` given ({martial_arts, melee_atk, melee_def, dodge, toughness, strength, dexterity}), or its preset's
+	# its skills: `stats` given ({martial_arts, melee_atk, melee_def, dodge, toughness, strength, dexterity} and `armour`), or its preset's
 	var spec := {"stats": stats} if not stats.is_empty() else PlayerAvatar.build_combat_spec_from_preset(m.get("preset") as Dictionary)
 	var st := KCombatStats.new("human", 100.0)
 	var br := KCombatBrain.new()
@@ -331,6 +331,8 @@ func enlist(m: Node3D, side: String, skill: float = 1.0, stats: Dictionary = {})
 	st.stealth = float(m.get("stealth")) if m.get("stealth") != null else float(sd.get("stealth", 50.0)) * skill
 	st.sneaking = m.get("sneaking") == true
 	st.leadership = float(sd.get("leadership", 35.0)) * skill
+	if sd.has("armour"):
+		st.clad(sd["armour"])                      # (what it wears, as a beast's hide is given: [cut, pierce, blunt])
 	st.morale = float(m.get_meta("morale", 70.0))
 	st.limb_damaged.connect(func(_l: String, _hp: float, _mx: float, dmg: float): KCombatMorale.shift(st, -dmg * KCombatMorale.HURT_K))
 	var band := String(m.get_meta("band", "")) if m.has_meta("band") else _side_band(side)
@@ -1666,6 +1668,7 @@ func add_creature(c: KCombatCreature, side: String, skill: float = 1.0) -> Dicti
 	c.brain = br
 	var ai := KCombatAI.new().setup(br, c, side, String(c.spec["style"]), c.who)
 	ai.route = func(from: Vector3, to: Vector3) -> Array: return _round_known(from, [to], side)
+	ai.give_s = float(c.spec.get("give_s", KCombatAI.GIVE_S))
 	var f := {"member": c, "brain": br, "stats": st, "ai": ai, "side": side, "down_t": 0.0}
 	if c.crew != null:
 		f["crew"] = c.crew
@@ -2975,6 +2978,7 @@ func _on_contact(ex: Dictionary, report: Dictionary) -> void:
 # ---------------------------------------------------------------------------
 
 var routs := true                    # NPC bands break as a whole and leave the field (a test may hold them)
+var breaks: Array = ["foe"]          # the sides whose bands do (both, where neither is the player's: the arena's men)
 var _band_broken: Dictionary = {}    # band -> true once it has broken (fighters carry "band": a raid's, or their side's)
 var _band_gen: Dictionary = {}       # side -> the number of its present band, for one that comes without a band
 
@@ -3071,7 +3075,7 @@ func _step_morale(dt: float) -> void:
 	var bands := {}
 	for f_v: Variant in fighters:
 		var o: Dictionary = f_v
-		if String(o["side"]) == "foe" and not (o["stats"] as KCombatStats).fearless:
+		if breaks.has(String(o["side"])) and not (o["stats"] as KCombatStats).fearless:
 			bands[String(o.get("band", ""))] = String(o["side"])
 	for s: String in bands:
 		var all := fighters.filter(func(o): return String(o.get("band", "")) == s and not (o["stats"] as KCombatStats).fearless)

@@ -78,21 +78,12 @@ statuses ran twice as fast; and a fight went on through a pause. It is ticked on
 takes about twice as long as it did. What fighters think, wait and walk between blows was never doubled, so a bout in the arena is up to
 three fifths longer, not twice as long.
 
-One thing it tipped. From one blow to the next less of the shell beetle's time is that clock's than of a man's (1.8 s to 2.4), so he used
-to get in a quarter more blows than it, and now they strike as often: with the arena's weapons one blade beat it in 39 bouts of 40, and
-then in 10, where the arena's own odds (`arena_plan.gd` `STR`) give him 14. So its blows are a twenty-fifth lighter than its bulk makes them
-(2026-12-24, at the owner's word; `hit`, in its row in `kcombat_bestiary.gd`), and he wins 17 of those 40, or 53 of 140 with a hundred more.
-Its shell and its hit points are what they were, so a ridden one is as hard to kill.
-
-The champion's card against that beetle and a lizard was not the beetle's to mend. He goes for the beetle, the nearer of the two, and is
-felled while he is still at its shell: he won 6 bouts of 140, where the odds give him 35, and none of 40 against a beetle whose blows did no
-harm at all. So he is tougher in the arena, 90 where he was 70 (the same day, at the owner's word; `thunderdome_arena.gd` `_skills`), and
-wins 31 of 140. More are drawn, 20 where it was 8: he breaks and outruns them more often. His other two cards he still loses every time.
-
-Then, the same day and at the owner's word, the pit was made to hold its fighters, and no fighter gives ground for ever any more
-(`arena/README.md`, "The pit holds its fighters"; `kcombat_ai.gd`, `kcombat_director.gd`). Hardly a bout goes undecided now, at 60 steps a
-second or at the 20 of a full house. But he can no longer outrun them, and beasts strike more often: he won 16 bouts of 100. So his guard in
-the arena is 84 where it was 66, and he wins 24 of those 100, or 54 of 240 in all. The man against the beetle wins 52 of 120.
+One thing it tipped, the arena's cards: from one blow to the next less of the shell beetle's time is that clock's than of a man's (1.8 s to
+2.4). At the owner's word (2026-12-24) the beetle's blows were made a twenty-fifth lighter than its bulk makes them (`hit`, in its row in
+`kcombat_bestiary.gd`) and the champion tougher; then the pit was made to hold its fighters, and no fighter gives ground for ever any more
+(`arena/README.md`, "The pit holds its fighters"; `kcombat_ai.gd`, `kcombat_director.gd`). The counts all this was set by were fought by men
+without their outfits, and an outfit is armour in a fight. So the same day all eight cards were set once more, on the arena's own bouts and
+each to its odds, by numbers that are the pit's alone (`thunderdome_arena.gd` `_skills`, `_beast`): `arena/README.md`, "The odds".
 
 What the captured motion still adds: feet that hold to under half a centimetre and lie on the ground as it slopes, gaits blended with the
 speed and not switched, a lean into turns and stops, and heels that come down. (The walk clip carries each bearing heel 8 to 9 cm up, on

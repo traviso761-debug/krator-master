@@ -97,7 +97,7 @@ const FAUNA := {
 	"lodestar_moth": ["small", [0.45, 0.24, 0.34]],
 	"slot_glider": ["small", [2.60, 0.38, 1.23]],
 	"br_ridge_raptor": ["lizard", [1.18, 2.05, 3.15]],
-	# (the arena's shell beetle: one blade beats it in 38 bouts of 100, near the 36 of arena_plan.gd's STR; at 1 it is 25)
+	# (its blows a twenty-fifth lighter than its bulk makes them, at the owner's word; the arena's own strikes harder: thunderdome_arena.gd `_beast`)
 	"br_staghorn_beetle": ["armoured", [1.52, 1.48, 2.75], {"hit": 0.96}],
 	"br_threehorn_tricorn": ["grazer", [1.68, 2.15, 3.85]],
 	"br_loyalist_land_crab": ["crab", [1.62, 1.18, 1.54]],
@@ -216,11 +216,7 @@ static func stats_for(spec: Dictionary) -> KCombatStats:
 	st.dexterity = float(sk.get("dexterity", 30))
 	st.perception = float(sk.get("perception", 40))
 	st.ranged = 0.0
-	var a: Array = spec.get("armour", [0.0, 0.0, 0.0])
-	for l: String in KCombatStats.LIMBS:
-		st.limbs[l]["armor_cut"] = float(a[0])
-		st.limbs[l]["armor_pierce"] = float(a[1])
-		st.limbs[l]["armor_blunt"] = float(a[2])
+	st.clad(spec.get("armour", [0.0, 0.0, 0.0]))
 	# a beast's limbs are not cut off as a man's are; a machine's are plate
 	st.sever_mode = "never" if String(spec.get("kind")) in ["fauna", "flora"] else "rare"
 	st.armor_weight_kg = 0.0

@@ -836,7 +836,7 @@ func _spawn_fighters(c: Dictionary) -> void:
 					cr.position = outside
 					node = cr
 			else:
-				node = _gladiator(kind, String(spec.get("tier", "")), outside, 7000 + plan.n_bouts * 13 + i * 3 + (0 if side_key == "a" else 50))
+				node = _gladiator(kind, outside, 7000 + plan.n_bouts * 13 + i * 3 + (0 if side_key == "a" else 50))
 			if node == null:
 				stats["fighters_missing"] = int(stats["fighters_missing"]) + 1
 				continue
@@ -848,11 +848,21 @@ func _spawn_fighters(c: Dictionary) -> void:
 		r.call("trigger_interaction")
 
 
-func _gladiator(kind: String, tier: String, at: Vector3, seed_v: int) -> Node3D:
+## one of the arena's people as his kind comes out: his looks, his tier's outfit (which is his armour too), what he holds
+static func dress(kind: String, seed_v: int, kit: Dictionary) -> Dictionary:
+	var rec := KratorSimCrowd.build_cultural_record(seed_v, kit, Plan.FIGHTER_PEOPLE, String((Plan.KINDS[kind] as Dictionary).get("tier", "")))
+	# (the condemned man's tier names nothing for his hands, and then a stranger keeps what he was drawn with: a sickle, an oar, a sword and
+	# shield. He is to have no blade)
+	if kind == "unarmed":
+		rec["hold"] = null
+	return rec
+
+
+func _gladiator(kind: String, at: Vector3, seed_v: int) -> Node3D:
 	if not KratorSimCrowd.has_character_pieces():
 		return null
 	var fig := KratorSimCrowd.create_cached_figure("mpfb_male" if seed_v % 5 != 0 else "mpfb_female")
-	var rec := KratorSimCrowd.build_cultural_record(seed_v, fig.kit, Plan.FIGHTER_PEOPLE, tier)
+	var rec := dress(kind, seed_v, fig.kit)
 	if not rec.is_empty():
 		fig.apply(rec)
 		if rec.get("hold") is Dictionary and fig.has_method("hold"):
@@ -881,13 +891,9 @@ func _start_fight() -> void:
 	combat.name = "Bout%d" % plan.n_bouts
 	add_child(combat)
 	combat.call("setup", null, false)
+	call_out(combat, fighters, plan.n_bouts, plan.show_seed)
 	var sides := {"party": 0, "foe": 0}
 	for f: Dictionary in fighters:
-		var node: Node3D = f["node"] if is_instance_valid(f["node"]) else null
-		if bool(f["creature"]):
-			combat.call("add_creature", node, f["side"])
-		else:
-			combat.call("add_body", node, f["side"], 1.0, _skills(String(f["kind"])))
 		sides[f["side"]] = int(sides[f["side"]]) + 1
 	combat.set("fence", _held)
 	if int(sides["party"]) == 0 or int(sides["foe"]) == 0:
@@ -897,6 +903,45 @@ func _start_fight() -> void:
 	combat.connect("fight_over", Callable(self, "_on_fight_over"))
 	combat.connect("fighter_down", Callable(self, "_on_fighter_down"))
 	stats["bouts_engine"] = int(stats["bouts_engine"]) + 1
+
+
+## a bout's fighters called out on the combat engine, on the arena's own terms, so that each card comes out near its odds (arena/README.md,
+## "The odds"). `who`: [{node, side ("party" the W gate, "foe" the E), kind, creature}]
+static func call_out(fight: Node, who: Array, bout: int, show: int) -> void:
+	# (every fight in the game starts from the same dice, and a fighter's own go by his name: a tiger would do the same things in the same order
+	# each time it was let in. A bout has its own, all of them, or one run of luck leans every bout of a card the same way)
+	var dice := "bout|%d|%d" % [show, bout]
+	(fight.get("director") as KCombatDirector).rng.seed = hash(dice)
+	# (of two who come within reach together, the one called out first strikes first: the gates take turns at it)
+	var first := "party" if bout % 2 == 0 else "foe"
+	var called := who.filter(func(f: Dictionary) -> bool: return f["side"] == first)
+	called.append_array(who.filter(func(f: Dictionary) -> bool: return f["side"] != first))
+	# (men against men: one of either gate whose heart fails him gives up, alone. Against beasts no man gives up: there is nobody to give up to)
+	var men := who.all(func(f: Dictionary) -> bool: return not bool(f["creature"]))
+	if men:
+		fight.set("breaks", ["party", "foe"])
+	for i in called.size():
+		var f: Dictionary = called[i]
+		var node: Node3D = f["node"] if is_instance_valid(f["node"]) else null
+		if node == null:
+			continue
+		var kind := String(f["kind"])
+		var one: Dictionary
+		if bool(f["creature"]):
+			var own := _beast(kind, who.filter(func(o: Dictionary) -> bool: return o["side"] != f["side"]).size())
+			var spec := (node as KCombatCreature).spec
+			for k: String in own:
+				if k == "skills":
+					(spec["skills"] as Dictionary).merge(own["skills"], true)
+				else:
+					spec[k] = own[k]
+			one = fight.call("add_creature", node, f["side"])
+		else:
+			if men:
+				node.set_meta("band", String(node.name))
+			one = fight.call("add_body", node, f["side"], 1.0, _skills(kind))
+		if not one.is_empty():
+			(one["ai"] as KCombatAI).roll(hash("%s|%d" % [dice, i]))
 
 
 ## the bout is held in by the pit wall and the set (arena_plan.gd `hold`); the gates are open again when it is over
@@ -923,13 +968,32 @@ func _on_fighter_down(_m: Node3D, _by: Node3D, _z: String) -> void:
 static func _skills(kind: String) -> Dictionary:
 	match kind:
 		"champion":
-			# (so he beats the beetle and the lizard about as often as the plan's STR says, 25 bouts in 100; with a guard of 66 it was 16)
-			return {"melee_atk": 72.0, "melee_def": 84.0, "dodge": 55.0, "toughness": 90.0, "strength": 70.0}
+			# (two men at once are far more than twice one: it takes his blade, his harness and his nerve to hold them near the odds)
+			return {"melee_atk": 90.0, "melee_def": 84.0, "dodge": 55.0, "toughness": 90.0, "strength": 70.0, "dexterity": 90.0, "leadership": 80.0,
+				"armour": [0.46, 0.82, 0.39]}
 		"unarmed":
-			return {"melee_atk": 28.0, "melee_def": 22.0, "dodge": 35.0, "toughness": 35.0, "strength": 45.0}
+			# (his fists go by martial_arts: left out it is 60, better than the armed man's blade)
+			return {"martial_arts": 40.0, "melee_atk": 28.0, "melee_def": 22.0, "dodge": 35.0, "toughness": 35.0, "strength": 45.0}
 		"netter":
 			return {"melee_atk": 58.0, "melee_def": 52.0, "dodge": 60.0, "toughness": 50.0, "strength": 55.0}
 	return {"melee_atk": 56.0, "melee_def": 54.0, "dodge": 45.0, "toughness": 58.0, "strength": 60.0}
+
+
+## what the pit's own beasts have over the wild ones of their kind (kcombat_bestiary.gd), by how many men they are let in on. Two tigers are
+## kept: an old slow one for a condemned man alone, and a killer, thick of hide, for two men. Neither gives ground (`give_s`): a tiger's
+## reach is the longer, and when it backed off from a man who came on, the frame rate settled who struck first
+static func _beast(kind: String, against: int) -> Dictionary:
+	match kind:
+		"tiger":
+			if against < 2:
+				return {"skills": {"dodge": 35.0, "dexterity": 40.0}, "hit": 0.74, "give_s": 0.0}
+			return {"skills": {"toughness": 84.0}, "armour": [0.28, 0.25, 0.28], "hit": 1.25, "give_s": 0.0}
+		"lizard":
+			return {"skills": {"toughness": 90.0}, "armour": [0.30, 0.75, 0.12], "hit": 1.8}
+		"beetle":
+			# (both its blows go for the legs, where a man of the pit wears greaves)
+			return {"hit": 1.41}
+	return {}
 
 
 func _clear_fighters() -> void:

@@ -82,7 +82,8 @@ const QUADS := [[0.2, PI / 2 - 0.34], [PI / 2 + 0.34, PI - 0.2], [PI + 0.2, 1.5 
 ## each quadrant's opening: the axis angle its people come in on (SE, SW from the S tunnel; NW by the W gate; NE by the E)
 const QUAD_DOOR := [PI / 2, PI / 2, PI, 0.0]
 
-## the strength of each kind (Voth's ARENA_STR), the fighters' kinds and what each is drawn as
+## the strength of each kind (Voth's ARENA_STR; bouts fought on the engine are tuned to it: README.md, "The odds"), the fighters' kinds and
+## what each is drawn as
 const STR := {"armed": 1.0, "netter": 1.1, "champion": 1.35, "unarmed": 0.42, "tiger": 1.8, "lizard": 1.2, "beetle": 1.45}
 const KINDS := {
 	"armed": {"tier": "span_bone_myrmillo"}, "netter": {"tier": "arena_retiarius_netter"},
@@ -244,11 +245,16 @@ static func side_str(list: Array) -> float:
 	return s
 
 
-## Voth's roll: side a wins with probability sa^1.6 / (sa^1.6 + sb^1.6)
-static func roll_winner(c: Dictionary, u: float) -> String:
+## the odds that side a of a card wins it: sa^1.6 / (sa^1.6 + sb^1.6)
+static func odds(c: Dictionary) -> float:
 	var wa := pow(side_str(c["a"]), 1.6)
 	var wb := pow(side_str(c["b"]), 1.6)
-	return "a" if u < wa / (wa + wb) else "b"
+	return wa / (wa + wb)
+
+
+## Voth's roll
+static func roll_winner(c: Dictionary, u: float) -> String:
+	return "a" if u < odds(c) else "b"
 
 
 # ---------------------------------------------------------------------------- the stands

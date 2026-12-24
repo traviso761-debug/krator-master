@@ -153,6 +153,14 @@ func _init_limbs(base_hp: float = 100.0) -> void:
 		}
 
 
+## one hide or plate on every limb: the share it turns of a cut, of a point and of a blow (a limb better covered already keeps what it has)
+func clad(a: Array) -> void:
+	for l: String in LIMBS:
+		limbs[l]["armor_cut"] = maxf(float(limbs[l]["armor_cut"]), float(a[0]))
+		limbs[l]["armor_pierce"] = maxf(float(limbs[l]["armor_pierce"]), float(a[1]))
+		limbs[l]["armor_blunt"] = maxf(float(limbs[l]["armor_blunt"]), float(a[2]))
+
+
 func configure_from_kchar(rec: Dictionary, kit: Dictionary = {}) -> void:
 	char_record = rec
 	char_kit = kit

@@ -52,6 +52,7 @@ var _rng := RandomNumberGenerator.new()
 var _think := 0.5                # seconds before it may strike again
 var _repath := 0.0
 var _gave := 0.0                 # seconds it has given ground since it last struck
+var give_s := GIVE_S             # ... of so many (0: it stands, however near its enemy comes)
 var _ran := 0.0                  # seconds it has run
 var at_bay := false              # shut in, it has run as far as it can
 var _next: Dictionary = {}       # the strike it means to throw
@@ -66,9 +67,14 @@ func setup(p_brain: KCombatBrain, p_body: Node3D, p_side: String, p_style: Strin
 	style = p_style
 	label = p_label
 	# (its own stream: the same fighters meet the same way every time)
-	_rng.seed = hash("%s|%s|%s" % [p_side, p_label, p_style])
-	_think = 0.35 + _rng.randf() * 0.5
+	roll(hash("%s|%s|%s" % [p_side, p_label, p_style]))
 	return self
+
+
+## its own dice: when it first strikes, which strike it throws, how long it waits between two
+func roll(from: int) -> void:
+	_rng.seed = from
+	_think = 0.35 + _rng.randf() * 0.5
 
 
 func pos() -> Vector3:
@@ -205,7 +211,7 @@ func step(dt: float, everyone: Array) -> void:
 	var rooted := brain.stats != null and brain.stats.status.rooted()
 	# (one who could strike gives ground to an enemy that is too near, but not for ever: one whose arm is the shorter comes on as fast as it
 	# backs off, and the two of them would walk so, never striking, until something parted them)
-	var give := d < stand - TOO_CLOSE and (_gave < GIVE_S or not room)
+	var give := d < stand - TOO_CLOSE and (_gave < give_s or not room)
 	if rooted:
 		body.call("stop")                     # (held: it strikes what is in reach, and walks nowhere)
 		if d > stand + REACH_TOL:

@@ -1,27 +1,25 @@
 extends SceneTree
-## The arena's two cards with its shell beetle (arena/arena_plan.gd CARDS) are fights either side may win, fought to an end in its pit, headless:
+## The arena's eight cards (arena/arena_plan.gd CARDS) come out near its own odds, fought to an end in its pit, headless:
 ##   <godot> --headless --path godot --script res://tests/arena/arena_cards_test.gd
-## By the arena's own odds (arena_plan.gd STR) the man wins 36 bouts in 100 of "shell", one blade against the beetle, and 25 of "swarm", a
-## champion against the beetle and a lizard. Here 24 bouts of each are fought out, everyone set down where thunderdome_arena.gd sets them,
-## with the arms and the skills it gives them, held in by the pit wall and the card's set, half of them at 60 steps a second and half at 20
-## (a full house). So few can only show that neither side walks over the other; to set a number by, fight some hundreds.
-## Then a man of each gate breaks: he runs to the wall and no further, and there the W gate's stands again and the E gate's gives up. One
-## whom two beasts hem in at the wall, so that he runs from each towards the other, stands again as well.
+##   ... '--' --bouts=200 --from=1001 --cards=hunt,swarm --fps=20     so many bouts of these cards from that one on, at that rate, and no more
+## The odds are the plan's (`KArenaPlan.odds`, Voth's roll). A bout is the scene's own of that number (thunderdome_arena.gd), blow for blow: its
+## set and its marks, everyone dressed and armed as he comes out there (`dress`; as data, so the garments themselves need not be here: an outfit
+## is armour in a fight) and called out on the same terms (`call_out`). Half of a card's 24 are fought at 60 steps a second and half at 20 (a
+## full house). So few can only show that a card is not far off: its band is 2.6 standard deviations either way, and a change to how anyone
+## fights rolls every bout anew, so a card just past its band may be chance. To set a number by, fight it some hundreds of times (the second
+## line). Then the terms: a bout has dice of its own, the gates take turns at being called out first, the condemned man's hands are empty, a man
+## of either gate whose heart fails him before men runs to the wall and gives up there, and before beasts he stands again. Last, the scene is
+## run to the gong of two cards and everyone in its pit held against the test's: odds measured on some other fight are worth nothing.
 ## Needs the man's pieces (data/characters/pieces/mpfb_male). PASS or FAIL per check; any FAIL exits 1.
 const PartyCombat := preload("res://krator/party/kparty_combat.gd")
 const Arena := preload("res://thunderdome_arena.gd")
 const BOUTS := 24
-const MOST := 20
+const WIDE := 2.6
 const OPEN := 2                  # so many of them may still be going when the arena calls time
-## what a man of each kind holds (data/characters/peoples.json, captives_and_arena)
-const HOLDS := {
-	"armed": {"R": "msh_arena_span_bone_gladius", "L": "msh_izani_legion_scutum"},
-	"champion": {"R": "iziz_ornate_sword", "L": "msh_centurion_shield"},
-}
-
 
 var plan := KArenaPlan.new()
 var spawner := KratorCaravanSpawner.new()
+var pool := {}                   # figures of each kind that no bout has now
 var far := 0.0                   # the furthest from the middle that anyone has stood
 var bad := 0
 
@@ -37,42 +35,93 @@ class Unposed extends KCharFigure:
 		pass
 
 
+## the scene itself, with nobody in its stands and its people as data (`dressed`)
+class Show extends "res://thunderdome_arena.gd":
+	var dressed: Callable
+
+	func _build_crowd() -> void:
+		pass
+
+	func _gladiator(kind: String, at: Vector3, seed_v: int) -> Node3D:
+		var holder := Node3D.new()
+		add_child(holder)
+		holder.position = at
+		var fig: KCharFigure = dressed.call(kind, seed_v)
+		holder.add_child(fig)
+		var man := KFightBody.new().take(holder, fig, "%s %d" % [kind, seed_v], Callable(self, "_ground"))
+		add_child(man)
+		return man
+
+
 func flat0(_x: float, _z: float) -> float:
 	return 0.0
 
 
-## bout `n` of a card about to begin, its fighters set down in the pit
+func card_of(key: String) -> Dictionary:
+	return KArenaPlan.CARDS.filter(func(c: Dictionary) -> bool: return c["key"] == key)[0]
+
+
+func figure(kind: String) -> Node3D:
+	return dressed(kind, 7001) if (pool.get(kind, []) as Array).is_empty() else (pool[kind] as Array).pop_back()
+
+
+func dressed(kind: String, seed_v: int) -> Node3D:
+	var fig := Unposed.new()
+	fig.load_body("res://data/characters", "mpfb_male")
+	fig.apply(KChar.blank(fig.kit))
+	fig.record = Arena.dress(kind, seed_v, fig.kit)
+	if fig.record.get("hold") is Dictionary:
+		fig.held.merge(fig.record["hold"], true)
+	fig.set_meta("kind", kind)
+	return fig
+
+
+## bout `n` of a card about to begin, its fighters at their marks in the pit, facing each other, and called out
 func set_down(card: Dictionary, n: int) -> Node:
 	var c := PartyCombat.new()
 	root.add_child(c)
 	c.setup(null, false)
-	plan.edge = KArenaPlan.edge_of(plan.stage_spots(String(card["stage"]), n))
-	c.fence = func(at: Vector3, m: Node3D) -> Vector3: return plan.hold(at, Arena.half_of(m))
+	plan.edge = KArenaPlan.edge_of(plan.stage_spots(String(card["stage"]), n - 1))      # (a set goes up when the bout before it is over)
+	var who: Array = []
 	for side: Array in [["a", "party", -1.0], ["b", "foe", 1.0]]:
 		var kinds: Array = card[side[0]]
+		var mouth: Vector3 = plan.gate_road("W" if side[0] == "a" else "E")[-1]
 		for i in kinds.size():
 			var kind := String(kinds[i])
 			var at := Vector3(side[2] * (3.2 + 0.4 * float(i % 2)), 0.0, (float(i) - float(kinds.size() - 1) * 0.5) * 2.2)
+			var yaw := atan2(at.x - mouth.x, at.z - mouth.z)                # as he walked in
 			var drawn: Dictionary = KArenaPlan.KINDS[kind]
+			var node: Node3D = null
 			if drawn.has("fauna"):
 				var beast := KCombatCreature.fauna(spawner, String(drawn["fauna"]), flat0)
-				beast.who = "%s %d" % [kind, n]
+				beast.who = "%s %d" % [kind, i + 1]
 				c.add_child(beast)
 				beast.position = at
-				c.add_creature(beast, side[1])
-				continue
-			var fig := Unposed.new()
-			fig.load_body("res://data/characters", "mpfb_male")
-			fig.apply(KChar.blank(fig.kit))
-			fig.held.merge(HOLDS[kind], true)
-			var holder := Node3D.new()
-			c.add_child(holder)
-			holder.position = at
-			holder.add_child(fig)
-			var man := KFightBody.new().take(holder, fig, "%s %d" % [kind, n], flat0)
-			c.add_child(man)
-			c.add_body(man, side[1], 1.0, Arena._skills(kind))
+				beast.yaw = yaw
+				node = beast
+			else:
+				var holder := Node3D.new()
+				c.add_child(holder)
+				holder.position = at
+				holder.rotation.y = yaw
+				var fig := figure(kind)
+				holder.add_child(fig)
+				node = KFightBody.new().take(holder, fig, "%s %d" % [kind, 7000 + n * 13 + i * 3 + (0 if side[0] == "a" else 50)], flat0)
+				c.add_child(node)
+			who.append({"node": node, "side": side[1], "kind": kind, "creature": drawn.has("fauna")})
+	Arena.call_out(c, who, n, plan.show_seed)
+	c.fence = func(at: Vector3, m: Node3D) -> Vector3: return plan.hold(at, Arena.half_of(m))
 	return c
+
+
+## a bout done with, its figures kept for the next
+func clear(c: Node) -> void:
+	for h: Node in c.get_children():
+		for fig: Node in h.get_children():
+			if fig is Unposed:
+				h.remove_child(fig)
+				(pool.get_or_add(fig.get_meta("kind"), []) as Array).append(fig)
+	c.free()
 
 
 func step(c: Node, dt: float) -> void:
@@ -91,40 +140,63 @@ func bout(card: Dictionary, n: int, fps: float) -> String:
 	while won[0] == "" and t < KArenaPlan.FIGHT_MAX_S:
 		step(c, 1.0 / fps)
 		t += 1.0 / fps
-	c.free()
+	clear(c)
 	return won[0]
 
 
-func _initialize() -> void:
-	if not FileAccess.file_exists("res://data/characters/pieces/mpfb_male/base.glb"):
-		print("FAIL  the man's pieces are in this checkout (data/characters/pieces/mpfb_male)")
-		quit(1)
-		return
-	root.add_child(spawner)
-	for card: Dictionary in KArenaPlan.CARDS:
-		if not String(card["key"]) in ["shell", "swarm"]:
-			continue
-		var won := {"party": 0, "foe": 0, "": 0}
-		for n in BOUTS:
-			won[bout(card, n, 60.0 if n % 2 == 0 else 20.0)] += 1
-		ok("%s: neither side wins more than %d bouts of %d" % [card["note"], MOST, BOUTS], maxi(won["party"], won["foe"]) <= MOST, "the man %d, the beasts %d" % [won["party"], won["foe"]])
-		ok("... and they are fought to an end, all but %d at the most" % OPEN, won[""] <= OPEN, "%d not over in %.0f s" % [won[""], KArenaPlan.FIGHT_MAX_S])
+func fight(card: Dictionary, from: int, bouts: int, fps: float) -> void:
+	var p := KArenaPlan.odds(card)
+	var off := WIDE * sqrt(p * (1.0 - p) * bouts)
+	var least := maxi(0, ceili(p * bouts - off))
+	var most := mini(bouts, floori(p * bouts + off))
+	var won := {"party": 0, "foe": 0, "": 0}
+	for n in range(from, from + bouts):
+		won[bout(card, n, fps if fps > 0.0 else (60.0 if n % 4 < 2 else 20.0))] += 1
+	ok("%s: the W gate wins %d to %d bouts of %d" % [card["note"], least, most, bouts], won["party"] >= least and won["party"] <= most,
+		"%d, or %d in 100; by the odds %d" % [won["party"], roundi(100.0 * won["party"] / bouts), roundi(100.0 * p)])
+	var open := maxi(OPEN, bouts * OPEN / BOUTS)
+	ok("... and they are fought to an end, all but %d at the most" % open, won[""] <= open, "%d not over in %.0f s" % [won[""], KArenaPlan.FIGHT_MAX_S])
+
+
+## the first of a side: his heart fails him. How far from the middle he got before he gave up or stood again, which of the two, and when
+func breaks(card: Dictionary, side: String) -> Array:
+	var c := set_down(card, 2)
+	var f: Dictionary = (c.get("fighters") as Array).filter(func(o: Dictionary) -> bool: return o["side"] == side)[0]
+	var st := f["stats"] as KCombatStats
+	KCombatMorale.shift(st, -100.0)
+	var t := 0.0
+	var ran := 0.0
+	var stood := 0
+	while (c.get("fighters") as Array).has(f) and stood < 5 and t < 20.0:
+		step(c, 0.05)
+		t += 0.05
+		ran = maxf(ran, Vector2((f["member"] as Node3D).position.x, (f["member"] as Node3D).position.z).length())
+		stood = 0 if st.routed else stood + 1
+	var end := "stood again" if stood == 5 else ("ran on" if (c.get("fighters") as Array).has(f) else "gave up")
+	clear(c)
+	return [ran > KArenaPlan.PIT_R - 1.2, end, "%s %.1f m from the middle after %.1f s" % [end, ran, t]]
+
+
+func terms() -> void:
+	var duel := card_of("duel")
+	var seen: Array = []
+	for n: int in [2, 1, 2]:
+		var c := set_down(duel, n)
+		seen.append([(c.get("director") as KCombatDirector).rng.seed, (c.get("fighters") as Array)[0]["side"]])
+		clear(c)
+	ok("a bout has dice of its own, and the same ones each time it is fought", seen[0][0] != seen[1][0] and seen[0][0] == seen[2][0], str(seen))
+	ok("the gates take turns at being called out first", seen[0][1] == "party" and seen[1][1] == "foe", "%s, then %s" % [seen[0][1], seen[1][1]])
+	var man := figure("unarmed") as KCharFigure
+	var bare := range(100).filter(func(n: int) -> bool: return Arena.dress("unarmed", 7000 + n * 13, man.kit).get("hold") == null).size()
+	(pool.get_or_add("unarmed", []) as Array).append(man)
+	ok("the condemned man has nothing in his hands, whoever he is", bare == 100, "%d of 100" % bare)
 	for side: String in ["party", "foe"]:
-		var c := set_down(KArenaPlan.CARDS[0], 0)
-		var f: Dictionary = (c.get("fighters") as Array).filter(func(o: Dictionary) -> bool: return o["side"] == side)[0]
-		var st := f["stats"] as KCombatStats
-		KCombatMorale.shift(st, -100.0)
-		var t := 0.0
-		var ran := 0.0
-		while (st.routed or side == "foe") and (c.get("fighters") as Array).has(f) and t < 20.0:
-			step(c, 0.05)
-			t += 0.05
-			ran = Vector2((f["member"] as Node3D).position.x, (f["member"] as Node3D).position.z).length()
-		var left := not (c.get("fighters") as Array).has(f)
-		ok("a man of the %s gate who breaks runs to the wall, and there %s" % (["W", "stands again"] if side == "party" else ["E", "gives up"]), absf(ran - KArenaPlan.PIT_R + 0.5) < 0.5 and left == (side == "foe") and (left or not st.routed),
-			"%.1f m from the middle after %.1f s" % [ran, t])
-		c.free()
-	var h := set_down(KArenaPlan.CARDS.filter(func(o: Dictionary) -> bool: return o["key"] == "swarm")[0], 0)
+		var b := breaks(duel, side)
+		ok("a man of the %s gate who breaks before a man runs to the wall, and there gives up" % ("W" if side == "party" else "E"),
+			b[0] and b[1] == "gave up", b[2])
+	var s := breaks(card_of("shell"), "party")
+	ok("one who breaks before a beast runs to the wall, and there stands again", s[0] and s[1] == "stood again", s[2])
+	var h := set_down(card_of("swarm"), 2)
 	var three: Array = h.get("fighters")
 	for i in 3:
 		(three[i]["member"] as Node3D).position = [Vector3(10.2, 0.0, 0.0), Vector3(7.1, 0.0, 2.0), Vector3(6.5, 0.0, -1.2)][i]
@@ -135,7 +207,82 @@ func _initialize() -> void:
 		step(h, 0.05)
 		ht += 0.05
 	ok("one hemmed in at the wall by two beasts stands again as well", not hemmed.routed and not (three[0]["ai"] as KCombatAI).out, "after %.1f s" % ht)
-	h.free()
+	clear(h)
+	var pair := set_down(card_of("three_two"), 2)
+	var foes: Array = (pair.get("fighters") as Array).filter(func(o: Dictionary) -> bool: return o["side"] == "foe")
+	(foes[1]["stats"] as KCombatStats).pain = 2.0 * KCombatStats.KO_PAIN
+	for i in 10:
+		step(pair, 0.05)
+	var champion := foes[0]["stats"] as KCombatStats
+	ok("the champion fights on when the unarmed man beside him falls", (foes[1]["ai"] as KCombatAI).out and not champion.routed,
+		"heart %.0f" % champion.morale)
+	clear(pair)
+
+
+## everyone in a bout, in the order they were called out, by all that tells in it; and what the bout itself has
+func muster(c: Node, edge: PackedFloat32Array) -> Array:
+	var out := [str([c.get("breaks"), (c.get("director") as KCombatDirector).rng.seed, edge])]
+	for f: Dictionary in c.get("fighters"):
+		var st := f["stats"] as KCombatStats
+		var ai := f["ai"] as KCombatAI
+		var m := f["member"] as Node3D
+		out.append(str([f["side"], ai.style, ai.give_s, ai._rng.seed, "at %.1f %.1f, %.1f" % [m.position.x, m.position.z, m.get("yaw")],
+			st.skill_xp.keys().map(func(k: String) -> float: return st.get_skill(k)), st.perception, st.max_poise, st.max_stamina,
+			st.limbs.values().map(func(l: Dictionary) -> Array: return [l["max_hp"], l["armor_cut"], l["armor_pierce"], l["armor_blunt"]]),
+			ai.moves().map(func(l: Dictionary) -> Array: return [l["attack"], l.get("base_dmg")])]))
+	return out
+
+
+## bout `n` of a card in the scene itself, from the walk in to the gong, and here
+func as_in_the_scene(card: Dictionary, n: int) -> void:
+	var show := Show.new()
+	show.dressed = dressed
+	root.add_child(show)
+	show.set_process(false)
+	await process_frame
+	show.plan.set_pool(0)
+	show.plan.n_bouts = n - 1
+	show.plan.next_card = card
+	show.plan.stage_now = []
+	show.plan._set_stage(card, 0.0)
+	var t := 0.0
+	while show.plan.phase != "fight" and t < 200.0:
+		show._process(0.05)
+		t += 0.05
+	var there := muster(show.combat, show.plan.edge) if show.combat != null else ["no fight"]
+	var c := set_down(card, n)
+	step(c, 0.05)                  # (the scene has fought the step in which the gong went)
+	var here := muster(c, plan.edge)
+	var odd := range(maxi(there.size(), here.size())).filter(func(i: int) -> bool: return i >= there.size() or i >= here.size() or there[i] != here[i])
+	ok("%s: the scene's bout %d is this test's" % [card["note"], n], odd.is_empty(), "%d fighters alike" % (here.size() - 1) if odd.is_empty() else
+		"there %s, here %s" % [there[odd[0]] if odd[0] < there.size() else "nobody", here[odd[0]] if odd[0] < here.size() else "nobody"])
+	clear(c)
+	show.free()
+
+
+func _initialize() -> void:
+	if not FileAccess.file_exists("res://data/characters/pieces/mpfb_male/base.glb"):
+		print("FAIL  the man's pieces are in this checkout (data/characters/pieces/mpfb_male)")
+		quit(1)
+		return
+	_run()
+
+
+func _run() -> void:
+	root.add_child(spawner)
+	var args := {}
+	for a: String in OS.get_cmdline_user_args():
+		args[a.get_slice("=", 0)] = a.get_slice("=", 1)
+	for card: Dictionary in KArenaPlan.CARDS:
+		if not args.has("--cards") or String(args["--cards"]).split(",").has(String(card["key"])):
+			fight(card, int(args.get("--from", 1)), int(args.get("--bouts", BOUTS)), float(args.get("--fps", 0)))
+	if args.is_empty():
+		terms()
+		await as_in_the_scene(card_of("three_two"), 7)
+		await as_in_the_scene(card_of("mixed"), 4)
 	ok("nobody leaves the pit", far <= KArenaPlan.PIT_R, "%.1f m from the middle at the most; the wall is at %.1f m" % [far, KArenaPlan.PIT_R])
+	for kind: String in pool:
+		for fig: Node in pool[kind]:
+			fig.free()
 	print("arena_cards_test: %s" % ("PASS" if bad == 0 else "FAIL %d" % bad))
 	quit(0 if bad == 0 else 1)
