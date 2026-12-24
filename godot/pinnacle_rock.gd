@@ -141,7 +141,6 @@ func _load_step(id: String) -> void:
 
 
 func _setup_sky() -> void:
-	sky_sets_town = true           # (as it was: it costs the town a sixth of its day at 1x, half at 5x. Without it the town makes and delivers more: the owner decides)
 	super._setup_sky()
 	sky.site_px = PRLayoutScript.PR_SITE_PX
 	sky.pressure = PRLayoutScript.PR_PRESSURE_ATM

@@ -1,11 +1,11 @@
 extends SceneTree
-## A town lives through every minute of its day, and its people walk where they go. Girder and Mav's Refuge step their sims to where
-## the sky is (step_frame), but until 2026-12-24 the sky's upkeep first put the town's clock there itself, whenever the sky had moved
+## A town lives through every minute of its day, and its people walk where they go. Girder, Mav's Refuge and Pinnacle Rock step their sims
+## to where the sky is (step_frame), but until 2026-12-24 the sky's upkeep first put the town's clock there itself, whenever the sky had moved
 ## 0.0005 h: at 60 frames a second the town lost a sixth of its time at 1x and half of it at 5x, at 30 frames and 5x all of it, and
 ## everybody was put at his goal each time instead of walking there. Setting the hour must still take the town there at once.
 ##   godot --headless --path godot --script res://tests/clock/town_clock_test.gd [-- --town=girder]
 
-const TOWNS := {"girder": "res://girder.tscn", "mavs_refuge": "res://mavs_refuge.tscn"}
+const TOWNS := {"girder": "res://girder.tscn", "mavs_refuge": "res://mavs_refuge.tscn", "pinnacle_rock": "res://pinnacle_rock.tscn"}
 const PACES := [[60, 1.0, 2.0], [30, 1.0, 2.0], [30, 2.0, 2.0], [60, 5.0, 4.0], [30, 5.0, 4.0]]      # [frames a second, clock rate, game minutes]
 const PUT_M := 1.0            # nobody walks so far in one frame, at any of these paces
 const STOREY_M := 4.5         # the sims put whoever goes to another level straight there

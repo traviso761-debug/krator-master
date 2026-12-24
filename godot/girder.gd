@@ -122,7 +122,6 @@ var _slow_tick_acc: float = 99.0
 var _eclipse_factor: float = 0.0
 var _last_sky_update_h: float = -999.0
 var _last_sky_update_d: float = -9999.0
-var sky_sets_town: bool = false             # (true: also the sky going on by itself puts the town's clock where it is, as Pinnacle Rock still has it)
 var has_pin: bool = false
 var pin_pos: Vector3 = Vector3.ZERO
 var _poly_pts: Array[Vector3] = []
@@ -1252,7 +1251,7 @@ func _process(dt: float) -> void:
 		if absf(sky.hour - _last_sky_update_h) > 0.0005 or absf(sky.day - _last_sky_update_d) > 0.0001:
 			_last_sky_update_h = sky.hour
 			_last_sky_update_d = sky.day
-			_sync_sky_and_eclipse(0.0 if sky_sets_town else dh * 60.0)
+			_sync_sky_and_eclipse(dh * 60.0)
 
 	var active_cam: Camera3D = (party_mode.party_cam if (game_mode != null and game_mode.is_game() and party_mode != null) else cam)
 	var viewer_pos: Vector3 = active_cam.global_position if active_cam != null else Vector3.ZERO
