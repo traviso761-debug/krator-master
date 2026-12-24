@@ -16,6 +16,7 @@ extends Node3D
 
 const KCorpses := preload("res://krator/kcorpses.gd")
 const KratorSimCrowdScript := preload("res://krator/sim_crowd.gd")
+const KCharLie := preload("res://krator/character/kchar_lie.gd")
 
 const TOWN_REACH := 520.0         # metres from the centre: the town's own ground (the walls, the fields, the halt)
 static var BEAR_M_MIN: float = 0.9 / KGamePace.game_min_per_s()   # two carrying a litter, metres a game minute (0.9 m/s)
@@ -23,7 +24,7 @@ const WAIT_MIN := 40.0            # a bearer waits this long for the other befor
 const FUNERAL_AFTER := 20.0       # minutes after the body is laid out
 const FUNERAL_MIN := 45.0
 const MOURNERS_MAX := 10
-const LITTER_Y := 0.85            # the body's hips above the ground while borne
+const LITTER_Y := 0.73            # the litter, and the body on it, above the ground while borne (at the bearers' hands)
 
 class Body extends Node3D:
 	## a body as the world sees it: the party's search (kparty_law) reads fig and feet(), as of any member
@@ -99,6 +100,10 @@ func _mat(c: Color, rough: float) -> StandardMaterial3D:
 func _h(x: float, z: float) -> float:
 	var g: RefCounted = sim.get("ground")
 	return float(g.call("height_at", x, z)) if g != null else 0.0
+
+
+func _ground_under(p: Vector3) -> float:
+	return _h(p.x, p.z)
 
 
 ## a spot `r` from the centre roughly along `dir`, clear of every field (45 m from a field's middle) and the tracks' camps
@@ -197,6 +202,9 @@ func from_fallen(src: KCharFigure, holder: Node3D, who: String, side: String, of
 	mount.global_transform = src.global_transform
 	for i in range(mini(src.skeleton.get_bone_count(), copy.skeleton.get_bone_count())):
 		copy.skeleton.set_bone_pose(i, src.skeleton.get_bone_pose(i))
+	copy.skeleton.basis = src.skeleton.basis     # (it leans with the ground it lies on)
+	if not src.lying:                            # (taken over before it had come to rest)
+		KCharLie.settle(copy, _ground_under)
 	b.fig = copy
 	b.who = who
 	b.axis_yaw = atan2(head_w.x - hips_w.x, head_w.z - hips_w.z)
@@ -413,6 +421,8 @@ func _set_down(id: String, j: Dictionary, now: float) -> void:
 		b.rotation.y = 0.0
 		if b.litter != null:
 			b.litter.position.y = -LITTER_Y + 0.05
+		if b.fig != null:
+			KCharLie.settle(b.fig, _ground_under)
 	# the funeral: those of the house, the friends (of the people, living near), the bearers
 	var mourners := {}
 	for b_v: Variant in (rec.get("by", []) as Array):
@@ -503,17 +513,19 @@ func _litter(b: Body) -> void:
 		pm.size = Vector3(0.05, 0.05, 2.6)
 		pole.mesh = pm
 		pole.material_override = _mat_wood
-		pole.position = Vector3(s, -0.12, 0.0)
+		pole.position = Vector3(s, 0.0, 0.0)
 		l.add_child(pole)
 	var cloth := MeshInstance3D.new()
 	var cm := BoxMesh.new()
 	cm.size = Vector3(0.62, 0.02, 1.9)
 	cloth.mesh = cm
 	cloth.material_override = _mat_cloth
-	cloth.position = Vector3(0.0, -0.13, 0.0)
+	cloth.position = Vector3(0.0, -0.01, 0.0)
 	l.add_child(cloth)
 	l.rotation.y = b.axis_yaw
 	b.litter = l
+	if b.fig != null:                            # (flat on the cloth, however the ground sloped where it fell)
+		KCharLie.settle(b.fig, func(_p: Vector3) -> float: return b.global_position.y)
 
 
 ## a body no longer there to be searched (borne away, buried, rotted): out of the party's things
@@ -565,15 +577,23 @@ func _ensure_figs() -> void:
 		var enemy := str(rec["side"]) == "enemy"
 		fig.apply(KratorSimCrowdScript.build_cultural_record(9100 + n * 17, fig.kit, "dasri", "dune_raider" if enemy else "peasant"))
 		fig.set_process(false)
-		if fig.player.has_animation("knock_down"):
-			fig.player.play("knock_down", 0.0)
-			fig.player.seek(fig.player.get_animation("knock_down").length, true)
-			fig.player.advance(0.0)
 		b.rotation.y = float(rec["yaw"])
+		if fig.player.has_animation("knock_down"):
+			fig.play("knock_down")
+			fig.stay_at_end()
+			fig._process(0.02)
+			# (the hips over its place and the head the record's way, as from_fallen has them: the clip throws the body
+			# 1.7 m back, and it was carried beside its litter)
+			var hips := fig.skeleton.get_bone_global_pose(fig.skeleton.find_bone("Hips")).origin * fig.size
+			var head := fig.skeleton.get_bone_global_pose(fig.skeleton.find_bone("Head")).origin * fig.size
+			b.axis_yaw = atan2(head.x - hips.x, head.z - hips.z)
+			b.rotation.y -= b.axis_yaw
+			fig.position = Vector3(-hips.x, 0.0, -hips.z)
+			fig.ground = _ground_under
+			fig._process(0.02)
 		b.fig = fig
 		b.who = str(rec["who"])
 		b.cid = id
-		b.axis_yaw = 0.0
 		bodies[id] = b
 		if str(rec["state"]) == "borne":
 			_litter(b)

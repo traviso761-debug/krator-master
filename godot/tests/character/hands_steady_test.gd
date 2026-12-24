@@ -16,6 +16,7 @@ extends SceneTree
 ## everything in its place at once, whatever was on its way, and a clip begun with hold() has its hold from the first step.
 ## A still (the clip put at a moment of it and a step of no time: the Character Lab's slider, clip_strip_shots.gd) has that
 ## moment's hold, whatever was shown before; and in a step of no time with the clip where it was, a pause, nothing moves.
+## So has one laid down at once where its fall ends, which its host may step once and no more (KCharFigure.stay_at_end).
 ## PASS or FAIL per check. The tools are stand-ins (they are git-ignored; where the hands go is in props.json).
 const BODIES := ["mpfb_male", "mpfb_female"]
 const TOOLS := ["mace", "warhammer"]
@@ -62,6 +63,8 @@ func _process(_dt: float) -> bool:
 			_fist(fig, "%s: jab_l, %s" % [body, _how(full)], full)
 			_stills(fig, "%s: a still of" % body, full)
 		_at_once(fig, body)
+		for full: bool in [true, false]:
+			_laid(fig, body, full)
 		fig.free()
 	print("hands_steady_test: %d passed, %d failed" % [passes, fails])
 	quit(1 if fails > 0 else 0)
@@ -337,6 +340,30 @@ func _at_once(fig: KCharFigure, body: String) -> void:
 		ok("%s: one of the crowd met again from far off in %s has the left hand in its place at once" % [body, c[0]],
 			met["off"] <= OFF and met["apart"] >= NEAR and (c[1] == "mace" or met["along"] > NEAR),
 			"%.1f cm along the haft, %.1f off it, %.1f from the right hand" % [met["along"] * 100.0, met["off"] * 100.0, met["apart"] * 100.0])
+	fig.hold({})
+
+
+## struck down at once in the middle of a clip with another hold, and stepped once (krator/party/kparty_combat.gd unboard,
+## esper/es_dead.gd): the hands as they are after FADE steps more
+func _laid(fig: KCharFigure, body: String, full: bool) -> void:
+	var worst := [0.0, ""]
+	for c: Array in [["axe_chop", "mace", 22], ["blunt_swing", "warhammer", 25], ["parry_2h", "sword", 25], ["jab_l", "", 20]]:
+		fig.hold({"R": c[1], "both": true} if c[1] != "" else {})
+		_stand(fig, full)
+		fig.play(c[0])
+		for k in int(c[2]):
+			_one_step(fig, full)
+		fig.play("knock_down")
+		fig.stay_at_end()
+		_one_step(fig, full)
+		var once := _look(fig)
+		for k in FADE:
+			_one_step(fig, full)
+		var off := _hold_off(once, _look(fig), c[1] != "")
+		if off > worst[0]:
+			worst = [off, c[0]]
+	ok("%s: laid down at once, %s: the hold it keeps, from the first step" % [body, _how(full)], fig.lying and worst[0] <= 0.005,
+		"%.1f cm off it at most (%s)" % [worst[0] * 100.0, worst[1]])
 	fig.hold({})
 
 
