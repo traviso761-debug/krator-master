@@ -741,6 +741,10 @@ func order_interact(id: String, who: Array = [], haul: bool = false) -> Dictiona
 			var z := L * (0.0 if n <= 4 else lerpf(-0.6, 0.6, float(k / 2) / maxf(1.0, float((n - 3) / 2))))
 			offsets.append(Vector3(sx * (W + float(apart[1]) * tall + 0.05), 0.0, z))
 			grips.append({("R" if sx > 0.0 else "L"): Vector3(sx * (W - 0.02), grip_y, z + 0.12)})
+	var front := (who[1] as Node3D).get("fig") as KCharFigure if n > 1 else null
+	if front != null:                                # (she has it behind her, and holds it where her arms hang back to it)
+		for side: String in grips[1]:
+			grips[1][side].y = clampf(grip_y + front.holds_behind() - ride, minf(0.05, grip_y), grip_y)
 	var h := {"thing": id, "members": who.duplicate(), "offsets": offsets, "grips": grips, "path": [], "yaw": lie, "turn": rest_yaw - lie, "state": "gathering",
 		"need": mass, "have": float(cl["have"]), "at": 0, "lift": maxf(ride - grip_y, 0.05), "up": 0.0}
 	hauls.append(h)

@@ -2591,9 +2591,10 @@ func _team_hands(c: Dictionary, npc_e: Dictionary) -> void:
 			var fwd: Vector3 = tp["fwd"]
 			var left: Vector3 = tp["left"]
 			var gw: float = minf(float(tp["wid"]), 0.24)
-			# the lead holds the front end (behind her), the mate the rear end (before her); the wrists a little short
+			# the lead holds the front end (behind her, where her arms hang back to it), the mate the rear end (before her); the wrists a little short
 			var end_s: float = 1.0 if role == "lead" else -1.0
-			var at: Vector3 = (tp["center"] as Vector3) + fwd * (end_s * (float(tp["len"]) - 0.02 + 0.07)) + Vector3(0.0, float(tp["grip_y"]), 0.0)
+			var hold_y: float = float(tp["grip_y"]) - (maxf(TEAM_GRIP_H - kf.holds_behind(), 0.0) if role == "lead" else 0.0)
+			var at: Vector3 = (tp["center"] as Vector3) + fwd * (end_s * (float(tp["len"]) - 0.02 + 0.07)) + Vector3(0.0, hold_y, 0.0)
 			goals = {"L": at + left * gw, "R": at - left * gw}
 	if not goals.is_empty():
 		kf.hands_on = goals

@@ -235,13 +235,16 @@ func _run() -> void:
 		var fa: Variant = sim.call("get_citizen_figure", int(pa["idx"]), true)
 		var fb: Variant = sim.call("get_citizen_figure", int(pb["idx"]), true)
 		var hands3 := false
+		var off3 := 0.0                         # how far the wrist that misses its hold the most is from it, metres
 		if fa is KCharFigure and fb is KCharFigure:
 			var ha: Dictionary = (fa as KCharFigure).hands_on
 			var hb: Dictionary = (fb as KCharFigure).hands_on
 			hands3 = ha.has("R") and ha.has("L") and hb.has("R") and hb.has("L") and (ha["R"] as Vector3).distance_to(hb["R"] as Vector3) > float(tp3["len"]) and (fa as KCharFigure).held.get("R") == null
+			for f3: KCharFigure in [fa, fb]:
+				off3 = maxf(off3, maxf(f3.hands_short["R"], f3.hands_short["L"]))
 		var crate3: bool = th2.get("node") is Node3D and (th2["node"] as Node3D).visible
 		ok("carried as a litter: the mate the crate's length behind the lead (%.2f m), both facing the way they go" % gap3, form3)
-		ok("and drawn so: both figures' hands on the crate's ends, their own hands empty, the crate between them", hands3 and crate3, "figures %s %s, hands %s, crate %s" % [str(fa is KCharFigure), str(fb is KCharFigure), str(hands3), str(crate3)])
+		ok("and drawn so: both figures' hands on the crate's ends, their own hands empty, the crate between them", hands3 and off3 < 0.02 and crate3, "figures %s %s, hands %s, %.0f mm off, crate %s" % [str(fa is KCharFigure), str(fb is KCharFigure), str(hands3), off3 * 1000.0, str(crate3)])
 		ok("the crate stays on the ground while the second porter walks to it (%.1f m off, the lead standing by it %.2f minutes); with both at its ends it is lifted; then they set off together" % [far0, wait],
 			g1 and g2 and g3 and wait > 0.08, "walking to it %s, lifting %s, off %s" % [str(g1), str(g2), str(g3)])
 		sim.call("_end_team", pa)

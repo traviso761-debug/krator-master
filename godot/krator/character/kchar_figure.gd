@@ -1683,7 +1683,8 @@ func _pose_change() -> Dictionary:
 	return out
 
 
-func _posture(force := false) -> void:
+# (`share`: how much of it, for a figure that comes to it by degrees)
+func _posture(force := false, share := 1.0) -> void:
 	_unshift()
 	if posture.is_empty() or (not force and (player == null or not player.is_playing())):
 		return                              # the rest pose (the A-pose clothes are fitted in) stays as it is
@@ -1693,7 +1694,7 @@ func _posture(force := false) -> void:
 	posture_joint = pf == "joint"
 	var p := {}
 	for k in POSTURE_KEYS:
-		p[k] = float(posture.get(k, 0.0)) + float(ch.get(k, 0.0))
+		p[k] = (float(posture.get(k, 0.0)) + float(ch.get(k, 0.0))) * share
 	var arms := {}
 	for n in ["LeftArm", "RightArm"]:
 		var ai := skeleton.find_bone(n)
@@ -3048,6 +3049,28 @@ func aim_hold(xf: Transform3D, pole := Vector3.ZERO, pole_l := Vector3.ZERO, sup
 	return short
 
 
+# where the elbow of an arm on a load goes, from the line between its shoulder and its wrist: out, down and back, as a hanging arm's does.
+# (Left on the side it has in the clip, whose arms are held out before her, it bent forward over a load behind her, her upper arm
+# wrung half round, and her sleeve stood up beside her ear)
+const HANDS_ELBOW := Vector3(0.6, -0.5, -1.0)
+const HANG_BACK := 0.14                  # how far over where her wrists hang she holds a load behind her, on legs of the body's plain length
+var _behind := [null, 0.0]
+
+
+## how high over the ground she holds a load that is behind her, metres: as low as her arms, near straight, reach back to it (INF for a
+## body whose hands are not laid on loads)
+func holds_behind() -> float:
+	if not is_same(_behind[0], morph):
+		var arm: Array = skel.get("hands", {}).get("L", {}).get("arm", [])
+		if arm.is_empty():
+			return INF
+		var t: Array = morph["t"]
+		var shoulder: Vector3 = KChar.fk(skel, t)["P"][int(arm[0])]
+		var hang := shoulder.y - (t[int(arm[1])] as Vector3).length() - (t[int(arm[2])] as Vector3).length()
+		_behind = [morph, (hang + HANG_BACK * legs_k) * size + skeleton.position.y]
+	return _behind[1]
+
+
 func _hands_on(dt: float) -> void:
 	if hands_on.is_empty() and float(_hands_w["R"]) <= 0.0 and float(_hands_w["L"]) <= 0.0:
 		return
@@ -3073,7 +3096,14 @@ func _hands_on(dt: float) -> void:
 		var hand := int(arm[2])
 		var target: Vector3 = to_skel * (_hands_at[side] as Vector3)
 		var from := _gp(hand).origin
-		_reach_arm(int(arm[0]), int(arm[1]), hand, from.lerp(target, smoothstep(0.0, 1.0, w)), _gp(hand).basis.get_rotation_quaternion())
+		var there := smoothstep(0.0, 1.0, w)
+		var elbow := HANDS_ELBOW * Vector3(1.0 if side == "L" else -1.0, 1.0, 1.0)
+		var own := skeleton.get_bone_pose_rotation(hand)
+		_reach_arm(int(arm[0]), int(arm[1]), hand, from.lerp(target, there), _gp(hand).basis.get_rotation_quaternion(), elbow, there)
+		# (a hand on a load before her points ahead, as in the clip; one that reaches behind her goes on from the forearm)
+		var behind := there * smoothstep(0.05, 0.15, _gp(int(arm[0])).origin.z - target.z)
+		if behind > 0.0:
+			skeleton.set_bone_pose_rotation(hand, skeleton.get_bone_pose_rotation(hand).slerp(own, behind))
 		hands_short[side] = _gp(hand).origin.distance_to(target) * size if w >= 1.0 else 0.0
 
 
@@ -7549,6 +7579,9 @@ func step_crowd_lod(dt: float, near_ik: bool = true) -> void:
 	skeleton.set_bone_pose_position(_hips, _hips_clip() + morph["d"][_hips])
 	if not near_ik:
 		return
+	var on_load := maxf(float(_hands_w["R"]), float(_hands_w["L"]))
+	if on_load > 0.0:                      # (leaning back as the clip alone has her, her arms don't reach the load)
+		_posture(false, smoothstep(0.0, 1.0, on_load))
 	_grip()
 	_leg_caps()
 	if held["R"] != null or held["L"] != null:

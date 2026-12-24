@@ -1,9 +1,9 @@
 extends "res://tests/character/walker_feet_test.gd"
 # The feet of those who carry loads, and of a town's people, hold the ground they are moved over: the party's haulers and the one
 # between a cart's shafts (krator/party/kparty.gd), the crowd's walkers and haulers in each of the ways it steps them
-# (krator/sim_crowd.gd), the bearers of a palanquin and Skywatch's people with its carts. Measured as walker_feet_test.gd measures the
-# player's: how far the foot that bears moves over the floor, step by step, on the skeleton as posed. And the walk fits the load: the
-# legs of two with a crate between them stay out of it, their hands on it and their backs still.
+# (krator/sim_crowd.gd), the bearers of a palanquin and Skywatch's people with its carts and crates. Measured as walker_feet_test.gd
+# measures the player's: how far the foot that bears moves over the floor, step by step, on the skeleton as posed. And the walk fits the
+# load: the legs of two with a crate between them stay out of it, their hands on it, their elbows bent back and their backs still.
 #   python tools/harness.py lock --lane auto --stall 60 --desc "carriers' feet" -- godot --headless --path godot --script res://tests/character/carrier_feet_test.gd
 const KParty := preload("res://krator/party/kparty.gd")
 const SkywatchSim := preload("res://skywatch/sw_sim_layer.gd")
@@ -33,6 +33,7 @@ func _run() -> void:
 		_pool(who[0], who[1])
 		_far(who[0], who[1])
 		_routes(who[0], who[1])
+		_crate_of_skywatch(who[0], who[1])
 	if walked > 0:
 		_cheap()
 		_bearers()
@@ -144,36 +145,48 @@ func _hauls(who: String, g: String) -> void:
 	pair.queue_free()
 
 
-# the shoulders go up and down with every step and the crate between the two does not: it is their elbows that give, not their backs
 func _clear(who: String, g: String) -> void:
 	var party := _party_of([g, g])
 	if not _lifted(party, KParty.KInventory.lift_cap_kg(party.members[0].strength)):
 		ok("two of the party lift a crate", false)
 		return
-	for i in 180:                              # (they straighten up once it is off the ground)
-		party.step(DT)
 	var crate: Dictionary = party.things[party.hauls[0]["thing"]]
+	_between("%s of two with a crate between them" % who, [party.members[0].fig, party.members[1].fig], func() -> Vector3:
+		party.step(DT)
+		return crate["pos"])
+	party.queue_free()
+
+
+# two who walk along +Z with a crate, the one behind it first: `step` takes them on and says where the middle of its foot is. The
+# shoulders go up and down with every step and the crate does not: it is their elbows that give, not their backs
+func _between(who: String, figs: Array, step: Callable) -> void:
+	for i in 180:                              # (they straighten up once it is off the ground)
+		step.call()
 	var room := [INF, INF]                     # from each one's legs to the crate's end, metres
 	var short := [0.0, 0.0]
+	var elbow := [-INF, -INF]                  # how far an elbow is ahead of the line from its shoulder to its wrist, metres
 	var tips := [PackedVector2Array(), PackedVector2Array()]     # how far each back is tipped, sideways and forward, degrees
 	for i in int(HEAVY / DT):
-		party.step(DT)
+		var crate: Vector3 = step.call()
 		for k in 2:
-			var fig: KCharFigure = party.members[k].fig
+			var fig: KCharFigure = figs[k]
 			var sk := fig.skeleton
 			for side: String in ["Left", "Right"]:
 				var at := []
 				for joint: String in ["UpLeg", "Leg", "Foot"]:
-					at.append(sk.global_transform * sk.get_bone_global_pose(sk.find_bone(side + joint)).origin - (crate["pos"] as Vector3))
+					at.append(sk.global_transform * sk.get_bone_global_pose(sk.find_bone(side + joint)).origin - crate)
 				for s in 16:
 					var p: Vector3 = (at[0] as Vector3).lerp(at[1], s / 8.0) if s < 8 else (at[1] as Vector3).lerp(at[2], s / 8.0 - 1.0)
 					if p.y > 0.0 and p.y < CRATE.y * 2.0:
 						room[k] = minf(room[k], absf(p.z) - LEG - CRATE.z)
+				var shoulder := sk.get_bone_global_pose(sk.find_bone(side + "Arm")).origin
+				var to_wrist := sk.get_bone_global_pose(sk.find_bone(side + "Hand")).origin - shoulder
+				elbow[k] = maxf(elbow[k], (sk.get_bone_global_pose(sk.find_bone(side + "ForeArm")).origin - shoulder).slide(to_wrist.normalized()).z)
 			var back := sk.get_bone_global_pose(sk.find_bone("Neck")).origin - sk.get_bone_global_pose(sk.find_bone("Spine")).origin
 			tips[k].append(Vector2(rad_to_deg(atan2(back.x, back.y)), rad_to_deg(atan2(back.z, back.y))))
 			short[k] = maxf(short[k], maxf(fig.hands_short["R"], fig.hands_short["L"]))
 	for k in 2:
-		var one := "%s of two with a crate between them, the one %s" % [who, ["behind", "before"][k]]
+		var one := "%s, the one %s" % [who, ["behind", "before"][k]]
 		var tip: PackedVector2Array = tips[k]
 		var sway := 0.0                          # within a stride: he goes on straightening up for some seconds, a degree in each
 		var jerk := 0.0
@@ -188,7 +201,7 @@ func _clear(who: String, g: String) -> void:
 		ok("%s: the legs stay out of it" % one, room[k] > 0.0, "%.1f cm to spare" % (room[k] * 100.0))
 		ok("%s: the hands on it, the back still" % one, short[k] < 0.01 and sway < 8.0 and jerk < 3.0,
 			"a hand %.0f mm off; the back swings %.1f degrees within a stride, %.1f between two frames" % [short[k] * 1000.0, sway, jerk])
-	party.queue_free()
+		ok("%s: the elbows bent back" % one, elbow[k] < 0.0, "%.1f cm behind the line from shoulder to wrist at the least" % (elbow[k] * -100.0))
 
 
 func _cart(who: String, g: String) -> void:
@@ -387,6 +400,35 @@ func _bearers() -> void:
 	for k: int in [0, 3]:
 		var step := func() -> void: c.step_crowd(DT, 12.0, 0.0, (pp["world_pos"] as Vector3) + Vector3(12.0, 0.0, 0.0))
 		_holds("a bearer of a palanquin (%s)" % pp["porters"][k]["key"], _walk(pp["porters"][k]["fig"], step, STRIDES))
+	c.queue_free()
+
+
+# its porters with a crate between them, as the town lays their hands on it. It has the crowd step everybody the cheap way, however near
+func _crate_of_skywatch(who: String, g: String) -> void:
+	var sim: Node = SkywatchSim.new()
+	sim._team_crate_half = CRATE
+	var rear := Vector3(0.0, 0.0, -2.0 * CRATE.z - SkywatchSim.TEAM_STAND_OFF[0] - SkywatchSim.TEAM_STAND_OFF[1])
+	var pair: Array[Dictionary] = [{"idx": 0, "pos": Vector3.ZERO, "yaw": 0.0, "team_role": "lead"},
+		{"idx": 1, "pos": rear, "yaw": 0.0, "team_role": "mate", "team_lead": 0}]
+	var team := {"lead": 0, "mate": 1, "carried": true, "up": 1.0}
+	sim.citizens = pair
+	sim.team_hauls = [team]
+	var specs: Array[Dictionary] = [_person(g, 4100, [KratorSimCrowd._wp(Vector3.ZERO, 5.0)]), _person(g, 4137, [KratorSimCrowd._wp(rear, 5.0)])]
+	var c := _crowd(specs)
+	c.cloth_hero_dist = 0.0
+	var step := func() -> Vector3:
+		for i in 2:
+			pair[i]["pos"] += Vector3(0.0, 0.0, SkywatchSim.WALK_M_PER_MIN / 60.0 * DT)
+			c.npcs[i].merge({"world_pos": pair[i]["pos"], "exact_y": true, "moving": true, "move_clip": "walk_carry"}, true)
+		for i in 2:
+			sim._team_hands(pair[i], c.npcs[i])
+		c.step_external_pool(DT, (pair[0]["pos"] as Vector3) + Vector3(2.5, 1.6, 0.0), {0: "one", 1: "two"})
+		return sim._team_pose(team)["center"]
+	var two := "%s of Skywatch's porters with a crate between them" % who
+	for k in 2:
+		_holds("%s, the one %s" % [two, ["behind", "before"][k]], _walk(c.npcs[1 - k]["fig"], step, STRIDES))
+	_between(two, [c.npcs[1]["fig"], c.npcs[0]["fig"]], step)
+	sim.free()
 	c.queue_free()
 
 
