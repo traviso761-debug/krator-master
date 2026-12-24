@@ -1456,23 +1456,77 @@ static func _lift(z: Node3D) -> void:
 
 
 # ------------------------------------------------------------------ light
+## The net of light that moving water throws on a ceiling, made as light makes it: a sheet of rays, each bent by the slope of a dozen small waves
+## and counted where it lands. The waves go a whole number of times into the tile, so it has no seam; it is laid four by four, and its meshes are a
+## good metre wide on the Balconies' ceiling, 18 m over the pool. (The first net was cells of noise, eleven metres wide up there: it read as blots)
 static func caustic() -> ImageTexture:
-	var n := 256
-	var im := Image.create(n, n, false, Image.FORMAT_RGBA8)
-	var fn := FastNoiseLite.new()
-	fn.seed = 12
-	fn.noise_type = FastNoiseLite.TYPE_CELLULAR
-	fn.frequency = 0.045
-	fn.cellular_return_type = FastNoiseLite.RETURN_DISTANCE2_SUB
-	fn.domain_warp_enabled = true
-	fn.domain_warp_amplitude = 12.0
-	fn.domain_warp_frequency = 0.02
-	for y in n:
-		for x in n:
-			var v := clampf(1.0 - absf(fn.get_noise_2d(x, y) + 1.0) * 2.6, 0.0, 1.0)
-			var r := Vector2(x - n * 0.5, y - n * 0.5).length() / (n * 0.5)
-			v = pow(v, 1.6) * smoothstep(1.0, 0.7, r)
-			im.set_pixel(x, y, Color(v, v, v, 1.0))
+	const N := 256
+	const LAID := 4
+	const WAVES := 12
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 12
+	var dx := PackedFloat32Array()
+	var dy := PackedFloat32Array()
+	var sum := PackedFloat32Array()
+	var co := PackedFloat32Array()
+	var si := PackedFloat32Array()
+	dx.resize(N * N)
+	dy.resize(N * N)
+	sum.resize(N * N)
+	co.resize(N)
+	si.resize(N)
+	for w in WAVES:
+		var dir := TAU * (w + rng.randf()) / WAVES
+		var k := lerpf(15.0, 27.0, rng.randf())
+		var kx := roundf(k * cos(dir))
+		var ky := roundf(k * sin(dir))
+		var ph := rng.randf() * TAU
+		var amp := 0.36 * N / TAU / (kx * kx + ky * ky)
+		for x in N:
+			co[x] = cos(TAU * kx * x / N + ph)
+			si[x] = sin(TAU * kx * x / N + ph)
+		for y in N:
+			var cy := cos(TAU * ky * y / N) * amp
+			var sy := sin(TAU * ky * y / N) * amp
+			for x in N:
+				var g := si[x] * cy + co[x] * sy
+				dx[y * N + x] += kx * g
+				dy[y * N + x] += ky * g
+	for y in N:
+		for x in N:
+			var px := x + dx[y * N + x]
+			var py := y + dy[y * N + x]
+			var x0 := posmod(floori(px), N)
+			var y0 := posmod(floori(py), N)
+			var fx := px - floorf(px)
+			var fy := py - floorf(py)
+			var x1 := (x0 + 1) % N
+			var y1 := (y0 + 1) % N
+			sum[y0 * N + x0] += (1.0 - fx) * (1.0 - fy)
+			sum[y0 * N + x1] += fx * (1.0 - fy)
+			sum[y1 * N + x0] += (1.0 - fx) * fy
+			sum[y1 * N + x1] += fx * fy
+	# as many rays as there are pixels leave fine dotted lines where they thin out: once over it, 1 2 1, along the rows and then down the columns
+	var soft := PackedFloat32Array()
+	soft.resize(N * N)
+	for y in N:
+		for x in N:
+			soft[y * N + x] = sum[y * N + x] * 0.5 + (sum[y * N + (x + 1) % N] + sum[y * N + (x + N - 1) % N]) * 0.25
+	var px8 := PackedByteArray()
+	px8.resize(N * N * 4)
+	px8.fill(255)
+	for y in N:
+		for x in N:
+			var i := y * N + x
+			var lit := soft[i] * 0.5 + (soft[(i + N) % (N * N)] + soft[(i + N * N - N) % (N * N)]) * 0.25
+			var v := int(255.0 * minf(1.0, pow(lit * 0.31, 1.3)))
+			px8[i * 4] = v
+			px8[i * 4 + 1] = v
+			px8[i * 4 + 2] = v
+	var one := Image.create_from_data(N, N, false, Image.FORMAT_RGBA8, px8)
+	var im := Image.create(N * LAID, N * LAID, false, Image.FORMAT_RGBA8)
+	for q in LAID * LAID:
+		im.blit_rect(one, Rect2i(0, 0, N, N), Vector2i(q % LAID, q / LAID) * N)
 	im.generate_mipmaps()
 	return ImageTexture.create_from_image(im)
 
@@ -1499,8 +1553,13 @@ static func _light(z: Node3D) -> void:
 	z.call("omni", Vector3(0, FY + 7.0, 0), sun, 1.0, 32.0, {"att": 0.8, "fog": 0.05, "spec": 0.0, "nogi": true})
 	var ca: Light3D = z.call("spot", Vector3(0, FY + 0.4, 0), Vector3(0, FY + 30.0, 0.01), Color(0.86, 1.0, 0.95), 3.6, 48.0, 74.0, {"att": 0.5, "fog": 0.0, "spec": 0.0, "nogi": true, "name": "Caustic", "stands": "the water round the clock"})
 	ca.light_projector = caustic()
+	# it swims where it is (a hand's breadth a second at the Balconies), and turns a little. It casts no shadow: that costs nothing
+	var up := ca.basis
+	var swum := [0.0]
 	z.call("tick", func(dt: float) -> void:
-		ca.rotate_object_local(Vector3.BACK, dt * 0.035))
+		swum[0] += dt
+		var t: float = swum[0]
+		ca.basis = up * Basis(Vector3.BACK, t * 0.003) * Basis(Vector3.RIGHT, 0.016 * sin(t * 0.61)) * Basis(Vector3.UP, 0.016 * sin(t * 0.47 + 1.3)))
 	var sw: Transform3D = z.get_meta("sun_window")
 	z.call("area", sw.origin, sw.basis.z, 7.2, 8.0, day, 0.55, 26.0, {"shadow": true, "fog": 0.8, "spec": 0.0, "name": "SunWindow"})      # (more, and every step of the arches has a white line under it)
 	for i in 6:

@@ -105,6 +105,8 @@ two zones stand; they cost half a minute each, and the critic's best findings ca
   section). The lamps stay as they are, only the exposure rises: 1 to 1.5 for a lit room, 3 to 6 for a black floor. The walls come out black by themselves, because their
   faces are one-sided.
 - **The plan's data lies over what was built as a hairline.** Dark rooms can be read, and where the two differ one of them is wrong.
+- **Light is part of the drawing**, a little more than one sees of it: window shafts and the shaft down the well 1.5 times as strong, a single ray that the rooms are laid out on 2.5 times. (At six and ten times
+  a hall fills with milk, and the ray is a white pipe.)
 - `"x"`: the section stands beside the axis wherever a figure stands on it. Cut through its middle a statue shows its hollow inside, eyeballs and all.
 - `"then"`: a bright hall and the dark rooms behind it are drawn twice and joined in the wall between them.
 - The camera stands kilometres off and is not a parallel one (pitfalls.md, "Working": the engine mirrors the bounced light under it). Draw each zone alone, without its neighbours.

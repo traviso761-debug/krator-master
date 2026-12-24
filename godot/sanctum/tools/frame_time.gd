@@ -22,7 +22,13 @@ var i := -1
 var n := -30
 var t0 := 0
 var last := 0
-var got := {}
+var told := 0
+# one list a clock. (Not in a dictionary: `(d["gpu"] as PackedFloat64Array).append(x)` appends to a copy, and the view never ends)
+var gpu := PackedFloat64Array()
+var cpu := PackedFloat64Array()
+var frame := PackedFloat64Array()
+var see := 0
+var shade := 0
 
 
 func _arg(k: String, d := "") -> String:
@@ -55,7 +61,11 @@ func _next() -> void:
 	var v: Dictionary = views[i]
 	n = 0
 	t0 = 0
-	got = {"gpu": PackedFloat64Array(), "cpu": PackedFloat64Array(), "frame": PackedFloat64Array(), "see": 0, "shade": 0}
+	gpu.clear()
+	cpu.clear()
+	frame.clear()
+	see = 0
+	shade = 0
 	host.set("walk_mode", false)
 	(host.get("cam") as Camera3D).fov = float(v.get("fov", 72.0))
 	host.call("_look_from", Vector3(v["eye"][0], v["eye"][1], v["eye"][2]), Vector3(v["at"][0], v["at"][1], v["at"][2]))
@@ -63,6 +73,9 @@ func _next() -> void:
 
 func _process(_d: float) -> bool:
 	n += 1
+	if i < views.size() and Time.get_ticks_msec() - told > 20000:      # a slow machine says that it is alive (the harness ends a silent job)
+		told = Time.get_ticks_msec()
+		print("  %d s: view %d of %d, frame %d" % [told / 1000, maxi(i, 0) + 1, views.size(), n])
 	if i < 0:
 		if n >= 0:
 			_next()
@@ -77,19 +90,19 @@ func _process(_d: float) -> bool:
 		last = now
 		return false
 	var vp := root.get_viewport_rid()
-	(got["gpu"] as PackedFloat64Array).append(RenderingServer.viewport_get_measured_render_time_gpu(vp))
-	(got["cpu"] as PackedFloat64Array).append(RenderingServer.viewport_get_measured_render_time_cpu(vp))
-	(got["frame"] as PackedFloat64Array).append((now - last) / 1000.0)
-	got["see"] = maxi(got["see"], RenderingServer.viewport_get_render_info(vp, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE, RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME))
-	got["shade"] = maxi(got["shade"], RenderingServer.viewport_get_render_info(vp, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_SHADOW, RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME))
+	gpu.append(RenderingServer.viewport_get_measured_render_time_gpu(vp))
+	cpu.append(RenderingServer.viewport_get_measured_render_time_cpu(vp))
+	frame.append((now - last) / 1000.0)
+	see = maxi(see, RenderingServer.viewport_get_render_info(vp, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE, RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME))
+	shade = maxi(shade, RenderingServer.viewport_get_render_info(vp, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_SHADOW, RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME))
 	last = now
-	if now - t0 >= int(measure * 1e6) and (got["gpu"] as PackedFloat64Array).size() >= 5:
-		var r := {"name": views[i]["name"], "see": got["see"], "shade": got["shade"], "mem": Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0}
-		for k: String in ["gpu", "cpu", "frame"]:
-			var a: PackedFloat64Array = got[k]
+	if now - t0 >= int(measure * 1e6) and gpu.size() >= 5:
+		var r := {"name": views[i]["name"], "see": see, "shade": shade, "mem": Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0}
+		for q: Array in [["gpu", gpu], ["cpu", cpu], ["frame", frame]]:
+			var a: PackedFloat64Array = q[1]
 			a.sort()
-			r[k] = a[a.size() / 2]
-			r[k + "95"] = a[int((a.size() - 1) * 0.95)]
+			r[q[0]] = a[a.size() / 2]
+			r[q[0] + "95"] = a[int((a.size() - 1) * 0.95)]
 		rows.append(r)
 		print("FRAME %-36s gpu %6.2f ms (95%%: %6.2f)  cpu %5.2f  frame %6.2f  draws %5d + %5d" % [r["name"], r["gpu"], r["gpu95"], r["cpu"], r["frame"], r["see"], r["shade"]])
 		_next()

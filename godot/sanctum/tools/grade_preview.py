@@ -41,3 +41,4 @@ if __name__ == '__main__':
         a = np.asarray(Image.open(f).convert('RGB').resize((800, 450), Image.LANCZOS)) / 255.0
         rows.append(np.concatenate([a, grade(a)], 1))
     Image.fromarray((np.concatenate(rows, 0) * 255 + 0.5).astype('uint8')).save(sys.argv[1])
+    print('%s: %d pictures, as they were (left) and graded (right)' % (sys.argv[1], len(rows)))

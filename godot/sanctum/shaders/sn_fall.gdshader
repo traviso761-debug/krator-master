@@ -32,7 +32,7 @@ void vertex() {
 
 void fragment() {
 	// (a drawing's camera stands kilometres off and looks through a gap: the light counts from the plane of the cut on; see sn_shaft)
-	bool drawn = PROJECTION_MATRIX[1][1] > 40.0;
+	bool drawn = abs(PROJECTION_MATRIX[1][1]) > 40.0;
 	vec3 d = normalize(lp - cam);
 	vec4 cut = INV_PROJECTION_MATRIX * vec4(0.0, 0.0, 1.0, 1.0);
 	float skip = drawn ? -cut.z / cut.w / max(dot(d, way), 0.001) : 0.0;
@@ -77,5 +77,5 @@ void fragment() {
 		float mu = d.y;                                                    // looking up, one looks toward where it comes from
 		sum *= dt * (1.0 - fwd * fwd) / pow(1.0 + fwd * fwd - 2.0 * fwd * mu, 1.5);
 	}
-	ALBEDO = col * (1.0 - exp(-k * sum * (drawn ? 3.0 : 1.0)));
+	ALBEDO = col * (1.0 - exp(-k * sum * (drawn ? 1.6 : 1.0)));
 }

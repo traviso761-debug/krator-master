@@ -53,7 +53,7 @@ void vertex() {
 }
 
 void fragment() {
-	bool drawn = PROJECTION_MATRIX[1][1] > 40.0;      // (a drawing's camera: see sn_shaft)
+	bool drawn = abs(PROJECTION_MATRIX[1][1]) > 40.0;      // (a drawing's camera: see sn_shaft)
 	vec3 d = normalize(lp - cam);
 	vec4 cut = INV_PROJECTION_MATRIX * vec4(0.0, 0.0, 1.0, 1.0);
 	float skip = drawn ? -cut.z / cut.w / max(dot(d, way), 0.001) : 0.0;
