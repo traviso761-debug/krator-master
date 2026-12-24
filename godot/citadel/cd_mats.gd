@@ -32,6 +32,7 @@ const FAM := {
 	"mu": {"lib": "cloth.cotton.muslin", "tile": 1.4, "sat": 0.0, "norm": true, "macro_k": 0.2, "nscale": 0.4, "rough_add": 0.2, "spec": 0.14, "both": true},
 	"rp": {"lib": "cloth.rug.pile", "tile": 1.4, "sat": 0.0, "norm": true, "macro_k": 0.3, "nscale": 0.7, "rough_add": 0.2, "spec": 0.1},
 	"mb": {"lib": "stone.marble.calacatta", "tile": 2.6, "turn_k": 0.8, "sat": 0.0, "norm": true, "macro_k": 0.2, "nscale": 0.18, "rough_mul": 0.55, "spec": 0.5},      # a coloured marble
+	"sy": {"s": "sn_glow", "lib": "glass.frosted", "glows": 1.0, "energy": 0.9, "tile": 0.7, "lit": 1.0, "rim": 0.6},                                            # coloured glass or syrup with a lamp behind it
 	"cu": {"lib": "stone.cut", "tile": 2.4, "sat": 0.1, "norm": true, "macro_k": 0.5, "nscale": 0.6, "spec": 0.4},                                               # cut stone
 }
 
@@ -129,6 +130,7 @@ const CD := {
 	"pi.glypt": {"cs": "cd_pic", "art": "pi_glypt", "size": Vector2(4.0, 2.0), "tess": 0.0, "age": 0.35},
 	"pi.scale": {"cs": "cd_pic", "art": "pi_scale", "size": Vector2(4.0, 4.0), "metres": true, "tess": 0.0, "age": 0.1, "rough": 0.16, "sat": 0.95, "gi": Color(0.03, 0.10, 0.35)},      # (a peacock's neck: UV in feathers)
 	"pi.net": {"cs": "cd_pic", "art": "pi_net", "size": Vector2(19.3, 8.8), "metres": true, "tess": 0.0, "age": 0.2, "gi": Color(0.62, 0.62, 0.55)},      # (the hall's vault)
+	"pi.stair": {"cs": "cd_pic", "art": "pi_stair", "size": Vector2(4.5, 6.0), "tess": 0.0, "age": 0.12, "rough": 0.22, "sat": 0.95, "gi": Color(0.30, 0.24, 0.26)},      # (thirty-six risers, a maker to each)
 	"pi.band": {"cs": "cd_pic", "art": "pi_band", "size": Vector2(4.8, 0.6), "metres": true, "tess": 0.0, "age": 0.3},
 	"gl.wheel": {"cs": "cd_glass", "art": "gl_wheel", "size": Vector2(10.0, 10.0)},
 	"gl.warm": {"cs": "cd_glass", "art": "gl_rose_warm", "size": Vector2(2.0, 2.0)},
@@ -182,6 +184,40 @@ const CD := {
 	"wa.foam": {"cs": "cd_water", "lib": "stone.marble.calacatta", "bed_size": Vector2(1.6, 1.6), "body": Vector3(0.05, 0.08, 0.08), "see": 0.2, "rip": 0.10, "scale": 3.4, "foam": 0.95, "cast": false, "gi": Color(0.3, 0.33, 0.33)},
 	"wa.fall": {"cs": "cd_water", "lib": "stone.marble.calacatta", "bed_size": Vector2(1.6, 1.6), "bed_tint": Vector3(0.55, 0.62, 0.62), "body": Vector3(0.02, 0.05, 0.05), "see": 0.5, "flow": Vector2(0.0, 2.2), "rip": 0.12, "scale": 3.0, "foam": 0.55, "cast": false, "gi": Color(0.3, 0.33, 0.33)},
 	"mi": {"cs": "cd_mirror", "gi": Color(0.45, 0.45, 0.45)},
+	# what else runs in the Dome: milk, honey, wine (*for he on honey-dew hath fed*), lying and falling
+	"li.milk": {"cs": "cd_water", "lib": "stone.marble.calacatta", "body": Vector3(0.62, 0.57, 0.49), "see": 0.0, "rip": 0.02, "scale": 1.2, "cast": false, "gi": Color(0.6, 0.56, 0.5)},
+	"li.milk.f": {"cs": "cd_water", "lib": "stone.marble.calacatta", "body": Vector3(0.66, 0.61, 0.53), "see": 0.0, "flow": Vector2(0.0, 1.3), "rip": 0.10, "scale": 3.0, "cast": false, "gi": Color(0.6, 0.56, 0.5)},
+	"li.honey": {"cs": "cd_water", "lib": "stone.marble.calacatta", "body": Vector3(0.42, 0.17, 0.012), "see": 0.0, "rip": 0.012, "scale": 0.8, "cast": false, "gi": Color(0.4, 0.17, 0.02)},
+	"li.honey.f": {"cs": "cd_water", "lib": "stone.marble.calacatta", "body": Vector3(0.52, 0.22, 0.016), "see": 0.0, "flow": Vector2(0.0, 0.16), "rip": 0.06, "scale": 2.0, "cast": false, "gi": Color(0.5, 0.21, 0.02)},
+	"li.wine": {"cs": "cd_water", "lib": "stone.marble.calacatta", "body": Vector3(0.085, 0.004, 0.012), "see": 0.0, "rip": 0.03, "scale": 1.2, "cast": false, "gi": Color(0.1, 0.01, 0.02)},
+	"li.wine.f": {"cs": "cd_water", "lib": "stone.marble.calacatta", "body": Vector3(0.19, 0.008, 0.022), "see": 0.0, "flow": Vector2(0.0, 1.7), "rip": 0.11, "scale": 3.0, "cast": false, "gi": Color(0.2, 0.01, 0.03)},
+	# the Caves of Ice: a block as it is sawn, one with a lamp behind the pile, one low in the bowl; a pane one looks into; snow, straw
+	"ice": {"cs": "cd_ice", "libs": {"face": "ice.clear/albedo", "face_n": "ice.clear/normal"}, "energy": 0.10, "gi": Color(0.35, 0.52, 0.62)},
+	"ice.l": {"cs": "cd_ice", "libs": {"face": "ice.clear/albedo", "face_n": "ice.clear/normal"}, "energy": 1.7, "top_y": -2.4, "fade": 4.8, "gi": Color(0.35, 0.52, 0.62), "emit": Color(0.10, 0.46, 0.80), "e": 0.35},
+	"ice.w": {"cs": "cd_ice", "libs": {"face": "ice.glacier/albedo", "face_n": "ice.glacier/normal"}, "energy": 0.55, "glow": Vector3(0.42, 0.72, 0.86), "gi": Color(0.45, 0.58, 0.64), "emit": Color(0.42, 0.72, 0.86), "e": 0.4},
+	"ice.p": {"cs": "cd_iceglass", "cast": false, "gi": Color(0, 0, 0)},
+	"hoar": {"cs": "cd_hoar", "tint": "a5aab6", "libs": {"alb": "brick.buff/albedo", "nrm": "brick.buff/normal", "rgh": "brick.buff/roughness", "ice": "ground.snow.drift/albedo", "ice_n": "ground.snow.drift/normal"}, "gi": Color(0.20, 0.22, 0.26)},
+	"hoar.f": {"cs": "cd_hoar", "tint": "9aa2b0", "libs": {"alb": "stone.ghat.wet/albedo", "nrm": "stone.ghat.wet/normal", "rgh": "stone.ghat.wet/roughness", "ice": "ground.snow.drift/albedo", "ice_n": "ground.snow.drift/normal"}, "tile": 2.4, "reach": 5.4, "more": -0.25, "gi": Color(0.12, 0.14, 0.17)},
+	"mist.i1": {"cs": "cd_mist", "reach": 15.0, "seed": 2.3, "thick": 0.13, "tint": Vector3(0.40, 0.66, 1.0), "cast": false, "gi": Color(0, 0, 0)},
+	"mist.i2": {"cs": "cd_mist", "reach": 15.0, "seed": 7.9, "thick": 0.13, "tint": Vector3(0.40, 0.66, 1.0), "cast": false, "gi": Color(0, 0, 0)},
+	"hoar.c": {"cs": "cd_hoar", "tint": "a5aab6", "libs": {"alb": "brick.buff/albedo", "nrm": "brick.buff/normal", "rgh": "brick.buff/roughness", "ice": "ground.snow.drift/albedo", "ice_n": "ground.snow.drift/normal"},
+		"pit0": Vector3(0, 1.0, 0), "pit1": Vector3(0, 1.0, 0), "pit2": Vector3(0, 1.0, 0), "reach": 9.5, "gi": Color(0.26, 0.29, 0.34)},      # (a vault that hangs over a pit: a part, so its own middle is the pit's)
+	"hoar.v": {"cs": "cd_hoar", "tint": "a5aab6", "libs": {"alb": "brick.buff/albedo", "nrm": "brick.buff/normal", "rgh": "brick.buff/roughness", "ice": "ground.snow.drift/albedo", "ice_n": "ground.snow.drift/normal"},
+		"pit0": Vector3(0, 1.0, 0), "pit1": Vector3(0, 1.0, 0), "pit2": Vector3(0, 1.0, 0), "reach": 6.4, "gi": Color(0.17, 0.18, 0.20)},
+	"ice.o": {"cs": "cd_iceglass", "pond": Vector4(-10.66, 0.22, 0.0, 3.7), "cast": false, "gi": Color(0.05, 0.09, 0.12)},
+	"ice.sun": {"cs": "cd_eclipse", "cast": false, "gi": Color(0, 0, 0), "emit": Color(0.72, 0.92, 1.0), "e": 0.6},
+	# a window seen from the court: dark polished glass by day, somebody's lamp by night
+	"win": {"s": "sn_glow", "lib": "stone.basalt.polished", "glow": Vector3(1.0, 0.56, 0.24), "energy": 1.5, "tile": 1.1, "lit": 1.0, "eve": 0.03},
+	"win.r": {"s": "sn_glow", "lib": "stone.basalt.polished", "glow": Vector3(1.0, 0.20, 0.12), "energy": 1.3, "tile": 1.1, "lit": 1.0, "eve": 0.03},
+	"win.b": {"s": "sn_glow", "lib": "stone.basalt.polished", "glow": Vector3(0.22, 0.55, 1.0), "energy": 1.2, "tile": 1.1, "lit": 1.0, "eve": 0.03},
+	"win.g": {"s": "sn_glow", "lib": "stone.basalt.polished", "glow": Vector3(0.35, 0.95, 0.45), "energy": 1.1, "tile": 1.1, "lit": 1.0, "eve": 0.03},
+	"gl.wheel.o": {"cs": "cd_glass", "art": "gl_wheel", "size": Vector2(10.0, 10.0), "share": 0.22},      # (the hall's window from the court)
+	"g.ice": {"s": "sn_glow", "lib": "glass.frosted", "glow": Vector3(0.62, 0.88, 1.0), "energy": 0.95, "tile": 1.4, "lit": 1.0},
+	"snow": {"lib": "ground.snow.drift", "tile": 2.2, "macro_k": 0.2, "nscale": 0.9, "gain": 1.1},
+	"straw": {"lib": "straw.bedding", "tile": 1.3, "macro_k": 0.4, "nscale": 1.0, "spec": 0.15},
+	"mist.1": {"cs": "cd_mist", "seed": 0.0, "cast": false, "gi": Color(0, 0, 0)},
+	"mist.2": {"cs": "cd_mist", "seed": 1.7, "cast": false, "gi": Color(0, 0, 0)},
+	"mist.3": {"cs": "cd_mist", "seed": 4.1, "cast": false, "gi": Color(0, 0, 0)},
 	"mi.h": {"cs": "cd_mirror", "cut": 1, "cell": 0.09, "tilt": 0.16, "gi": Color(0.45, 0.45, 0.45)},
 	"mi.g": {"cs": "cd_mirror", "tint": "f0c070", "plaster": Vector3(0.40, 0.24, 0.08), "gi": Color(0.42, 0.32, 0.16)},
 	"ja.w": {"cs": "cd_jali", "lib": "stone.marble.calacatta", "tile": 1.6, "gi": Color(0.4, 0.4, 0.4)},
@@ -224,6 +260,7 @@ const CD := {
 }
 
 var suns: Array = []      # what the hour turns up and down: [material, its share]
+var eves: Array = []      # windows seen from outside, lit from dusk to dawn: [material, its energy, the share of it left by day]
 var _day := Vector3(1, 1, 1)
 
 
@@ -239,7 +276,12 @@ func spec(key: String) -> Dictionary:
 		var hue := key.substr(d + 1).get_slice(".", 0)
 		if HUES.has(hue):
 			var s: Dictionary = (FAM[key.left(d)] as Dictionary).duplicate()
-			s["tint"] = HUES[hue]
+			if s.has("glows"):
+				var c: Vector3 = lin(HUES[hue])
+				s["glow"] = c / maxf(0.02, maxf(c.x, maxf(c.y, c.z)))
+				s.erase("glows")
+			else:
+				s["tint"] = HUES[hue]
 			if key.ends_with(".m"):      # matt
 				s["rough_add"] = float(s.get("rough_add", 0.0)) + 0.3
 			added[key] = s
@@ -261,7 +303,10 @@ func pic(key: String, w: float, h: float, more := {}) -> String:
 func load_all(keys: Array) -> void:
 	var all := keys.duplicate()
 	for key: String in keys:
-		for l: String in spec(key).get("libs", []):
+		var libs: Variant = spec(key).get("libs", [])
+		if libs is Dictionary:      # ({uniform: "stuff/picture"}: read when the shader is made)
+			continue
+		for l: String in libs:
 			added["lib:" + l] = {"lib": l}
 			all.append("lib:" + l)
 	super(all)
@@ -300,6 +345,8 @@ func mat(key: String) -> Material:
 			var a := avg(s["lib"])
 			var l := maxf(0.02, a.r * 0.2126 + a.g * 0.7152 + a.b * 0.0722)
 			(m as ShaderMaterial).set_shader_parameter("tint", lin(s["tint"]) * float(s.get("gain", 1.0)) / l)
+		if s.has("eve"):
+			eves.append([m, float(s["energy"]), float(s["eve"])])
 		return m
 	var m := ShaderMaterial.new()
 	m.resource_name = key
@@ -336,6 +383,10 @@ func mat(key: String) -> Material:
 			m.set_shader_parameter("alb", tex(lib, "albedo"))
 		"cd_opal":
 			m.set_shader_parameter("grain", tex("stone.alabaster", "albedo"))
+		"cd_ice", "cd_hoar":
+			for n: String in s["libs"]:
+				var q := str(s["libs"][n]).split("/")
+				m.set_shader_parameter(n, tex(q[0], q[1]))
 		"cd_water":
 			m.set_shader_parameter("bed", tex(lib, "albedo"))
 	for k: String in s:
@@ -360,6 +411,9 @@ func daylight(c: Vector3) -> void:
 	_day = c
 	for q: Array in suns:
 		(q[0] as ShaderMaterial).set_shader_parameter("day", c * float(q[1]))
+	var night := 1.0 - smoothstep(0.03, 0.30, c.dot(Vector3(0.2126, 0.7152, 0.0722)))
+	for q: Array in eves:
+		(q[0] as ShaderMaterial).set_shader_parameter("energy", float(q[1]) * lerpf(float(q[2]), 1.0, night))
 
 
 func casts(key: String) -> bool:

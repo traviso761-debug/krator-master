@@ -528,3 +528,29 @@ static func wheel_of_rugs(z: Node3D, r: Dictionary, keys: Array, n: int, x: floa
 	for j in n:
 		var a := a0 + TAU * j / n
 		carpet(z, r, str(keys[j % keys.size()]), w, l, x + sin(a) * (r0 + l * 0.5), z_ + cos(a) * (r0 + l * 0.5), rad_to_deg(a), str(edges[j % edges.size()]), 0.004 * (j % 2))
+
+
+## a stair down round a square well: S its side, w the flights', c its middle, y the floor it leaves. n flights of `drop`, clockwise as one looks down, from the
+## corner (-x, -z) toward +x; landings in the corners, four posts from top to bottom, a rail toward the shaft. Returns the hole to cut in the floor above
+static func square_stair(z: Node3D, c: Vector2, y: float, S: float, w: float, n: int, drop: float, o := {}) -> PackedVector2Array:
+	var k: Cd = z.k
+	var key: String = o.get("key", "plank")
+	var post: String = o.get("post", "beam")
+	var h := S * 0.5
+	var run := S - 2.0 * w
+	var ways := [Vector2(1, 0), Vector2(0, 1), Vector2(-1, 0), Vector2(0, -1)]
+	var corner := [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]
+	for j in n:
+		var d: Vector2 = ways[j % 4]
+		var a: Vector2 = c + (corner[j % 4] as Vector2) * (h - w * 0.5) + d * w * 0.5
+		var y0 := y - drop / n * j
+		flight(z, Vector3(a.x, y0, a.y), d, w, drop / n, run, {"key": key, "nose": o.get("nose", "brass"), "open": true, "soffit": o.get("soffit", key), "rail": o.get("rail", "brass"), "sides": [1.0]})
+		if j > 0:
+			var m: Vector2 = c + (corner[j % 4] as Vector2) * (h - w * 0.5)
+			k.sb(key, m.x - w * 0.5, y0 - 0.16, m.y - w * 0.5, m.x + w * 0.5, y0, m.y + w * 0.5, 0.0)
+	for q: Vector2 in corner:
+		var m := c + q * (h - w + 0.06)
+		k.bx(post, m.x - 0.06, y - drop, m.y - 0.06, m.x + 0.06, y + 1.1, m.y + 0.06, 0.008)
+		k.sol_box(m.x - 0.06, y - drop, m.y - 0.06, m.x + 0.06, y + 1.1, m.y + 0.06)
+	var hole := PackedVector2Array([c + Vector2(-h + w, -h), c + Vector2(h, -h), c + Vector2(h, h), c + Vector2(-h, h), c + Vector2(-h, -h + w), c + Vector2(-h + w, -h + w)])
+	return hole

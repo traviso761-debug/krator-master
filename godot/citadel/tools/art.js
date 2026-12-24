@@ -178,6 +178,38 @@ A.pi_net = [2048, 934, (g, W, H) => {      // the hall's vault between its ribs,
     const i = (y * W + x) * 4; px[i] = c[0]; px[i + 1] = c[1]; px[i + 2] = c[2]; px[i + 3] = 255; }
   g.putImageData(im, 0, 0); const pk = []; const st = .08; for (let Z = 0; Z < b; Z += st) for (let X = .2; X < w - .2; X += st) { const d = D(X, Z); if (d < .32) continue; let top = true; for (let a = 0; a < 12 && top; a++) for (const r of [st, st * 2.5, st * 5]) if (D(X + Math.cos(a * TAU / 12) * r, Z + Math.sin(a * TAU / 12) * r) > d + 1e-6) { top = false; break; } if (top && !pk.some(q => Math.hypot(q[0] - X, q[1] - Z) < .4)) pk.push([X, Z, d]); }
   for (const q of pk) for (const o of [-1, 0, 1]) { const r = Math.min(q[2] * .78, .72) * m, e = Math.abs(q[0] / w * 2 - 1); g.save(); g.translate(q[0] * m, (q[1] + o * b) * m); star(g, 8, r, r * .70); put(g, mix(C.bl, C.tq, 1 - e), m * .035, GOLD); star(g, 8, r * .74, r * .50, TAU / 16); put(g, '#fbf5e6', m * .02, GOLD); sym(g, 8, i => { petal(g, r * .08, r * .56, r * .11); put(g, i % 2 ? C.cr : GOLD); }); circ(g, 0, 0, r * .12); put(g, C.sf, m * .015, GOLD); g.restore(); } }];
+// the thirty-six risers of the twin stairs, half of one (4.5 m, from its middle outward; the other half is its mirror): the eight colours from the foot to the
+// head, and no two rows by one hand
+A.pi_stair = [2048, 2736, (g, W, H) => {
+  const n = 36, h = H / n, u = h / 76;
+  const bands = [
+    (y, a, b, c) => fret(g, 0, y, W, h, b, a, 16),
+    (y, a, b, c) => { for (let x = -h; x < W + h; x += h * .8) { poly(g, [[x, y + h], [x + h * .4, y], [x + h * .8, y + h]]); put(g, b); poly(g, [[x + h * .2, y + h], [x + h * .4, y + h * .5], [x + h * .6, y + h]]); put(g, c); } },
+    (y, a, b, c) => { [b, c, b].forEach((q, k) => { g.beginPath(); for (let x = 0; x <= W; x += 3) g[x ? 'lineTo' : 'moveTo'](x, y + h * (.28 + .22 * k) + Math.sin(x / (h * 1.3) * TAU) * h * .16); g.lineWidth = h * .11; g.strokeStyle = q; g.stroke(); }); },
+    (y, a, b, c) => { for (let x = h * .5; x < W + h; x += h) { star(g, 8, h * .47, h * .29, TAU / 16); g.save(); g.translate(x, y + h / 2); star(g, 8, h * .47, h * .29, TAU / 16); put(g, b); star(g, 8, h * .24, h * .13); put(g, c); g.restore(); } },
+    (y, a, b, c) => { for (let k = 2; k >= 0; k--) for (let x = (k % 2) * h * .3; x < W + h; x += h * .6) { circ(g, x, y + h * (.02 + k * .34), h * .33); put(g, k % 2 ? b : a, 2.2 * u, c); } },
+    (y, a, b, c) => { for (let x = h * .6; x < W + h; x += h * 1.2) [[.58, .48, b], [.40, .33, a], [.24, .20, c]].forEach(q => { poly(g, [[x - h * q[0], y + h / 2], [x, y + h / 2 - h * q[1]], [x + h * q[0], y + h / 2], [x, y + h / 2 + h * q[1]]]); put(g, q[2]); }); },
+    (y, a, b, c) => { for (let x = h; x < W + h; x += h * 2) eye(g, x, y + h / 2, h * .40, [c, b, a], 2 * u); },
+    (y, a, b, c) => { const q = h / 4; for (let j = 0; j < 4; j++) for (let i = 0; i * q < W; i++) if ((i + j) % 2) { g.fillStyle = (i + j * 3) % 8 < 2 ? c : b; g.fillRect(i * q, y + j * q, q + .5, q + .5); } },
+    (y, a, b, c) => { for (let x = h * .6, i = 0; x < W + h; x += h * 1.15, i++) { g.beginPath(); for (let t = 0; t < 30; t++) { const th = t * .42, r = h * .035 * Math.exp(th * .195); g[t ? 'lineTo' : 'moveTo'](x + Math.cos(th) * r * (i % 2 ? -1 : 1), y + h / 2 + Math.sin(th) * r); } g.lineWidth = h * .10; g.strokeStyle = i % 2 ? b : c; g.stroke(); } },
+    (y, a, b, c) => { for (let x = 0; x < W + h; x += h * .5) { poly(g, [[x, y], [x + h * .5, y], [x + h * .25, y + h * .5]]); put(g, b); poly(g, [[x, y + h], [x + h * .5, y + h], [x + h * .25, y + h * .5]]); put(g, c); } },
+    (y, a, b, c) => { for (let x = h * .55; x < W + h; x += h * 1.1) bloom(g, x, y + h / 2, h * .48, 8, [b, c, C.go], 1.4 * u); },
+    (y, a, b, c) => { for (let x = h * .8, i = 0; x < W + h; x += h * 1.5, i++) { g.save(); g.translate(x, y + h / 2); if (i % 2) g.scale(1, -1); g.beginPath(); g.moveTo(-h * .5, 0); g.quadraticCurveTo(0, -h * .52, h * .42, 0); g.quadraticCurveTo(0, h * .52, -h * .5, 0); put(g, i % 2 ? b : c); poly(g, [[h * .34, 0], [h * .66, -h * .28], [h * .66, h * .28]]); put(g, i % 2 ? b : c); circ(g, -h * .26, -h * .05, h * .06); put(g, a); g.restore(); } },
+    (y, a, b, c) => { for (let x = h * .6, i = 0; x < W + h; x += h * 1.1, i++) { chakana(g, x, y + h / 2, h * .44); put(g, i % 2 ? c : b); circ(g, x, y + h / 2, h * .11); put(g, a); } },
+    (y, a, b, c) => { for (let x = -h, i = 0; x < W + h; x += h * .36, i++) { poly(g, [[x, y + h], [x + h * .18, y + h], [x + h * .74, y], [x + h * .56, y]]); put(g, i % 3 ? b : c); } },
+    (y, a, b, c) => { for (let x = h * .62; x < W + h; x += h * 1.24) { [[.6, b], [.44, a], [.28, c]].forEach(q => { g.beginPath(); g.arc(x, y + h, h * q[0], Math.PI, TAU); put(g, q[1]); }); for (let i = 1; i < 8; i++) { const t = Math.PI * (1 + i / 8); g.beginPath(); g.moveTo(x + Math.cos(t) * h * .64, y + h + Math.sin(t) * h * .64); g.lineTo(x + Math.cos(t) * h * .92, y + h + Math.sin(t) * h * .92); g.lineWidth = h * .06; g.strokeStyle = c; g.stroke(); } } },
+    (y, a, b, c) => { for (let x = h * .7, i = 0; x < W + h; x += h * 1.4, i++) { g.save(); g.translate(x, y + h * .5); g.beginPath(); g.moveTo(-h * .62, -h * .22); g.quadraticCurveTo(-h * .3, -h * .42, 0, h * .06); g.quadraticCurveTo(h * .3, -h * .42, h * .62, -h * .22); g.quadraticCurveTo(h * .26, -h * .06, h * .08, h * .34); g.lineTo(-h * .08, h * .34); g.quadraticCurveTo(-h * .26, -h * .06, -h * .62, -h * .22); put(g, i % 2 ? b : c); g.restore(); } },
+    (y, a, b, c) => { const q = h / 4; for (let i = 0; i * q < W; i++) { const k = i % 8, t = k < 4 ? k + 1 : 8 - k; g.fillStyle = b; g.fillRect(i * q, y + h - t * q, q + .5, t * q); g.fillStyle = c; g.fillRect(i * q, y + h - t * q, q + .5, q * .5); } },
+    (y, a, b, c) => { for (let x = h * .4, i = 0; x < W + h; x += h * .8, i++) { circ(g, x, y + h / 2, h * .34); put(g, null, h * .09, b); circ(g, x, y + h / 2, h * .13); put(g, i % 2 ? c : b); circ(g, x + h * .4, y + h * .16, h * .06); put(g, c); circ(g, x + h * .4, y + h * .84, h * .06); put(g, c); } }];
+  for (let j = 0; j < n; j++) {
+    const y = j * h, t = 1 - (j + .5) / n, base = t > .9 ? mix(C.vi, C.wh, .82) : round_(Math.min(t * .97, .875) - .0), flip = j % 3 === 1;
+    const lite = mix(base, '#fff6e0', .80), deep = mix(base, '#06060c', .62), a = flip ? lite : base, b = flip ? base : lite, c = flip ? deep : (j % 2 ? GOLD : deep);
+    g.save(); g.beginPath(); g.rect(0, y, W, h); g.clip(); g.fillStyle = a; g.fillRect(0, y, W, h);
+    bands[(j * 7 + 3) % 18](y, a, b, c);
+    g.fillStyle = deep; g.fillRect(0, y, W, h * .035); g.fillRect(0, y + h * .965, W, h * .035); g.fillStyle = GOLD; g.fillRect(0, y + h * .035, W, h * .03); g.fillRect(0, y + h * .935, W, h * .03);
+    g.restore();
+  }
+}];
 A.pi_band = [2048, 256, (g, W, H) => { fret(g, 0, 0, W, H * .22, GOLD, C.nv, 32); fret(g, 0, H * .78, W, H * .22, GOLD, C.nv, 32); g.fillStyle = C.tq; g.fillRect(0, H * .22, W, H * .56); for (let i = 0; i < 8; i++) { const x = (i + .5) * W / 8; for (let k = 6; k > 0; k--) { circ(g, x, H * .5, k * 11.4); put(g, [C.cr, C.wh, C.sf, C.nv, C.go, C.pk][(k + i) % 6], 2.5, GOLD); } for (const s of [-1, 1]) { g.save(); g.translate(x + s * W / 16, H * .5); chakana(g, 0, 0, 44); put(g, i % 2 ? C.vi : C.bl, 4, GOLD); chakana(g, 0, 0, 20); put(g, C.go, 2, GOLD); g.restore(); } } }];
 
 // ------------------------------------------------------------------ carpets

@@ -1216,3 +1216,74 @@ func whirl(keys: Array, c: Vector2, r: float, h: float, y: float, n: int, turn: 
 			for j in rows + 1:
 				line.append((at.call(float(j) / rows * 0.985, a0) as Vector3).move_toward(Vector3(c.x, y, c.y), 0.012))
 			tube(rib, line, float(o.get("rw", 0.03)), 6)
+
+
+## the part of a band between two rings (corner for corner alike) that lies on `floor_`, in m sectors: [polygon...]
+static func clip_band(a: PackedVector2Array, b: PackedVector2Array, floor_: PackedVector2Array, m := 16) -> Array:
+	var out: Array = []
+	var n := a.size()
+	var e := n / m
+	for q in m:
+		var p := PackedVector2Array()
+		for j in e + 1:
+			p.append(a[(q * e + j) % n])
+		for j in range(e, -1, -1):
+			p.append(b[(q * e + j) % n])
+		for part: PackedVector2Array in Geometry2D.intersect_polygons(p, floor_):
+			if part.size() > 2 and absf(area2(part)) > 1e-4:
+				out.append(part)
+	return out
+
+
+## an arch's stones, in the wall's frame: along `line` (an outline, from its left foot over the crown), from the height y0 up, `wide` broad, proud of the wall by z;
+## each `step` long, the keys turn about. through: how deep the arch goes: its underside, and its stones on the other face, are laid with them
+func voussoirs(keys: Array, line: PackedVector2Array, wide: float, y0: float, z: float, step: float, through := 0.0, gold := "gilt") -> void:
+	var out := grow(line, wide, false)
+	var run := 0.0
+	var total := 0.0
+	for j in line.size() - 1:
+		if minf(line[j].y, line[j + 1].y) >= y0 - 1e-4:
+			total += line[j].distance_to(line[j + 1])
+	var n := maxi(3, roundi(total / step))
+	n += 1 - n % 2
+	var each := total / n
+	for j in line.size() - 1:
+		if minf(line[j].y, line[j + 1].y) < y0 - 1e-4:
+			if maxf(line[j].y, line[j + 1].y) <= y0 + 1e-4:
+				continue
+		var L := line[j].distance_to(line[j + 1])
+		if L < 1e-6:
+			continue
+		var at := 0.0
+		while at < L - 1e-6:
+			var i := int((run + at) / each + 1e-6)
+			var end := minf(L, each * (i + 1) - run)
+			if end <= at + 1e-6:
+				end = L
+			var a0 := line[j].lerp(line[j + 1], at / L)
+			var a1 := line[j].lerp(line[j + 1], end / L)
+			var b0 := out[j].lerp(out[j + 1], at / L)
+			var b1 := out[j].lerp(out[j + 1], end / L)
+			var key := str(keys[i % keys.size()])
+			quad(key, Vector3(a0.x, a0.y, z), Vector3(a1.x, a1.y, z), Vector3(b1.x, b1.y, z), Vector3(b0.x, b0.y, z), Vector3(0, 0, 1))
+			var t := (a1 - a0).normalized()
+			var inn := Vector3(t.y, -t.x, 0.0)
+			quad(key, Vector3(b0.x, b0.y, 0.0), Vector3(b1.x, b1.y, 0.0), Vector3(b1.x, b1.y, z), Vector3(b0.x, b0.y, z), -inn)
+			var back := -through - z if through > 0.0 else 0.0
+			quad(key, Vector3(a0.x, a0.y, z), Vector3(a1.x, a1.y, z), Vector3(a1.x, a1.y, back), Vector3(a0.x, a0.y, back), inn)
+			if through > 0.0:
+				quad(key, Vector3(a0.x, a0.y, back), Vector3(a1.x, a1.y, back), Vector3(b1.x, b1.y, back), Vector3(b0.x, b0.y, back), Vector3(0, 0, -1))
+				quad(key, Vector3(b0.x, b0.y, -through), Vector3(b1.x, b1.y, -through), Vector3(b1.x, b1.y, back), Vector3(b0.x, b0.y, back), -inn)
+			at = end
+		run += L
+	if gold != "":
+		push(Transform3D(Basis.IDENTITY, Vector3(0, 0, z)))
+		var from := PackedVector2Array()
+		var far_ := PackedVector2Array()
+		for j in line.size():
+			if line[j].y >= y0 - 1e-3:
+				from.append(line[j])
+				far_.append(out[j])
+		mould(gold, grow(from, 0.05, false), prof_rope(0.09, 0.05), false)
+		mould(gold, far_, prof_rope(0.09, 0.05), false)
+		pop()
