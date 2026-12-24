@@ -1642,6 +1642,7 @@ func _push_crowd_poses(dt: float, viewer_world: Vector3) -> void:
 		e["world_pos"] = monastery.call("to_world", draw_pos(p))
 		e["yaw"] = float(p["yaw"]) + mry
 		e["moving"] = bool(p["moving"])
+		e.erase("seat_h")
 		var act := str(p["doing"])
 		var sid := str(p["seat"])
 		if sid != "" and str(p["mode"]) == "at" and str(p["place_id"]) == str(p["seat_pid"]) and not bool(p["moving"]):
@@ -1650,6 +1651,7 @@ func _push_crowd_poses(dt: float, viewer_world: Vector3) -> void:
 			var clip := str(S.call("clip_at", sid, str(SIT_FOR.get(act, "sit"))))
 			e["world_pos"] = monastery.call("to_world", S.call("origin", sid, clip))
 			e["yaw"] = float(S.call("facing", sid)) + mry
+			e["seat_h"] = S.call("height", sid)
 			e["moving"] = false
 			e["idle_clip"] = clip
 			bound[i] = str(p["id"])

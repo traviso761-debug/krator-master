@@ -88,6 +88,8 @@ var eye_window := false                  # a worn head piece leaves the eyes cle
 var _shadow_casting := true
 var _kx := {}                            # Extraplanar VFX runtime state (KCharExtraplanar)
 var seat_clearance: Dictionary = {}      # Optional bench/hull support clamp (seat_y, floor_y, max_lat, outboard_dir, outboard_max)
+var seat_h := NAN                        # how high the seat it sits on is over the floor it stands on, metres (KSeats.frame says): the hips go there, and
+                                         # the feet stay on the floor. NAN: as high as the one its clip was made on
 
 
 static func _ensure_char_globals() -> void:
@@ -824,6 +826,7 @@ func apply(rec: Dictionary) -> void:
 	cadence = 1.0 / sqrt(maxf(0.1, size * hips_k))
 	skeleton.scale = Vector3.ONE * size
 	_face_off.clear()
+	_legs_held.clear()
 	_jaw_set = false
 	_blink_mis_ready = false
 	_capes_set = false
@@ -1221,7 +1224,7 @@ func rest_pose() -> void:
 	for i in J.size():
 		skeleton.set_bone_pose_rotation(i, KChar._q(J[i]["r"]))
 	skeleton.set_bone_pose_position(_hips, morph["t"][_hips])
-	_sat = Vector2.ZERO
+	_sat = Vector3.ZERO
 	_after_clip(-1.0)
 
 
@@ -1632,7 +1635,7 @@ var posture_clips := {}                 # clip -> degrees added while it plays
 var _pose_from := {}                    # the clip change when the last play() began
 var _pose_fade := POSTURE_FADE          # clip seconds since then
 var _hips_from := 1.0                   # and the hips_scale it went by then,
-var _sat_from := Vector2.ZERO           # and how it sat (_seat_in)
+var _sat_from := Vector3.ZERO           # and how it sat (_seat_in)
 var _shifted := []                      # [bone, position before, position set] of the joints shifted last frame
 
 
@@ -1825,7 +1828,7 @@ func _after_clip(dt: float) -> void:
 			_feet_back(_feet())
 	else:
 		_down_to(feet, dt)
-		_feet_back(feet)
+		_legs_back(feet)
 	if gait != null and dt >= 0.0:
 		gait.call("pose")
 	_look(dt)
@@ -2499,22 +2502,35 @@ func _hips_clip() -> Vector3:
 
 
 const DEEPER := 0.06                    # of what its legs are longer by: so much thicker the body is, too, from the hips' joints down to the seat
-var _sat := Vector2.ZERO                # how much of the pose sits on a chair, 0 to 1, and how much lower the hips are for it than the legs would have them
+var _sat := Vector3.ZERO                # how much of the pose sits on a chair, 0 to 1, how much lower the hips are for it than the legs would have them, and
+                                        # how much higher than on a chair of KSeats.CLIP_SEAT
 var _hips_as := NAN                     # how high the clip has just put the hips; none once the feet have been brought to the floor for that
 
 
-# whether `clip` sits on a chair, for a figure with other legs than the clip was made on. In a saddle (seat_legs), or on strides of its
-# own, it does not
+# whether `clip` sits on a chair, for a figure with other legs than the clip was made on or on a seat of another height. In a saddle
+# (seat_legs), or on strides of its own, it does not
 func _sits(clip: String) -> bool:
-	return legs_up != 0.0 and gait == null and _seat.is_empty() and player.has_animation(clip) and player.get_animation(clip).has_meta(KCharTread.SEAT)
+	return (legs_up != 0.0 or not is_nan(seat_h)) and gait == null and _seat.is_empty() and player.has_animation(clip) and player.get_animation(clip).has_meta(KCharTread.SEAT)
+
+
+## how much higher the seat is than the one `clip` has this figure on, metres (lower: less than 0; none where it does not sit). That one is as high as
+## the clip was made for, in the figure's own size, and a child's lower still
+func seat_up(clip: String) -> float:
+	if is_nan(seat_h) or not player.has_animation(clip) or not player.get_animation(clip).has_meta(KCharTread.SEAT):
+		return 0.0
+	var young := (morph["d"][_hips] as Vector3).y - legs_up + (1.0 - hips_scale(clip)) * (float(player.get_animation(clip).get_meta(KCharTread.SEAT)) + KCharTread.KSeats.HIP_OVER)
+	return seat_h - (KCharTread.KSeats.made_for(clip) + young) * size
 
 
 # what _sat is in `clip` at `t`: lower by nothing while it still stands, by all of it once it is down
-func _seat_in(clip: String, t: float) -> Vector2:
+func _seat_in(clip: String, t: float) -> Vector3:
 	if not _sits(clip):
-		return Vector2.ZERO
+		return Vector3.ZERO
 	var down := KChar._v(skel["joints"][_hips]["t"]).y - _hips_in(clip, t).y
-	return Vector2(1.0, legs_up * (1.0 - DEEPER) * smoothstep(0.0, float(player.get_animation(clip).get_meta(KCharTread.SEAT)), down))
+	var on := smoothstep(0.0, float(player.get_animation(clip).get_meta(KCharTread.SEAT)), down)
+	var up := seat_up(clip) / size
+	var over := maxf(0.0, up + KCharTread.KSeats.made_for(clip) - KCharTread.KSeats.CLIP_SEAT)
+	return Vector3(1.0, (legs_up * (1.0 - DEEPER) - up) * on, over * smoothstep(0.6, 1.0, on))
 
 
 # where `clip` has the hips at `t`, on the body it was made on
@@ -2556,9 +2572,12 @@ func _feet() -> Array:
 
 # on a chair the hips are as high as on the body the clip was made on, over longer or shorter legs: each sole goes as high over the floor
 # as that body has it, its bones turned as these are. A foot crossed over the other leg goes up or down with that one's. A leg too short
-# for so far out puts its foot down nearer, back to under the knee; where the seat is too high even for that, it hangs
+# for so far out puts its foot down nearer, back to under the knee; where the seat is too high even for that, it hangs.
+# On a seat higher than the clips' the thighs come to lie on its edge: they slope no further, the heel comes up, and then the foot hangs
 const OVER := [0.06, 0.14]               # metres over the other foot: crossed from there on, and wholly so
 const SEATED := 0.3                      # of _sat: the feet are the chair's from there on, for the legs are bent before the hips are down
+const SLOPES := 12.5                     # degrees: so far down a thigh may slope on a high seat, or as far as it does on one of KSeats.CLIP_SEAT
+const TIPTOE := 30.0                     # and the most a foot points down from it
 func _feet_sat(feet: Array) -> void:
 	var high := []
 	var up := []
@@ -2576,7 +2595,17 @@ func _feet_sat(feet: Array) -> void:
 		var hip := _gp(skeleton.find_bone(side + "UpLeg")).origin
 		var to: Vector3 = feet[i][0] - hip
 		to.y += lerpf(up[i], up[1 - i], smoothstep(OVER[0], OVER[1], high[i] - high[1 - i]))
-		var long := maxf(feet[i][2], ((morph["t"][shin] as Vector3).length() + (morph["t"][skeleton.find_bone(side + "Foot")] as Vector3).length()) * KCharTread.BENT)
+		var thigh_long := (morph["t"][shin] as Vector3).length()
+		var shin_long := (morph["t"][skeleton.find_bone(side + "Foot")] as Vector3).length()
+		if _sat.z > 0.0:
+			var ahead := Vector2(to.x, to.z).length() - thigh_long * cos(deg_to_rad(SLOPES))
+			var reach := thigh_long * sin(deg_to_rad(SLOPES)) + sqrt(maxf(0.0, shin_long * shin_long - ahead * ahead))
+			var heel := maxf(0.0, -to.y - maxf(-to.y - _sat.z, reach))
+			to.y += heel + maxf(0.0, -high[i])         # (with the heel up _on_soles would not see that it was under the floor)
+			var tip := _on_ball(side, feet[i][1], heel)
+			feet[i][1] = tip[0]
+			feet[i].append(tip[1])
+		var long := maxf(feet[i][2], (thigh_long + shin_long) * KCharTread.BENT)
 		if to.length_squared() > long * long:
 			var knee := _gp(shin).origin - hip
 			var out := Vector2(to.x, to.z).length()
@@ -2585,6 +2614,20 @@ func _feet_sat(feet: Array) -> void:
 				to = Vector3(to.x * near / out, to.y, to.z * near / out)
 		feet[i][0] = (feet[i][0] as Vector3).lerp(hip + to, smoothstep(0.0, SEATED, _sat.x))
 	_hips_as = NAN
+
+
+# a foot turned as `q`, its ankle `up` higher than the sole needs to lie on the floor, pointed down until the ball of it does, or as far as it goes:
+# how it is turned then, and its toes, which stay flat on the floor for as long as they reach it
+func _on_ball(side: String, q: Quaternion, up: float) -> Array:
+	var s := _sole(side)
+	var about := (q * (s[2] as Vector3)).normalized()
+	var ball := q * (s[1] as Vector3)
+	var out := Vector2(Vector2(ball.x, ball.z).length(), -ball.y)
+	var down := clampf(asin(minf(1.0, (out.y + up) / out.length())) - out.angle(), 0.0, deg_to_rad(TIPTOE))
+	var over := maxf(0.0, out.y + up - out.length() * sin(out.angle() + down))
+	var toes := q * skeleton.get_bone_pose_rotation(skeleton.find_bone(side + "ToeBase"))
+	var dips := asin(clampf(-(toes * (s[5] as Vector3)).y, -1.0, 1.0))
+	return [Quaternion(about, down) * q, Quaternion(about, minf(down, asin(minf(1.0, over / KCharTread.TOES)) - dips)) * toes]
 
 
 # the posture leans the pelvis about the figure's own side axis, so where a clip has the hips turned to one side (crouch_walk, idle_5, a
@@ -2620,7 +2663,8 @@ var _mixed := 1.0                        # how much of that quarter second is ov
 var _mix := 1.0                          # and the new clip's part in the pose, as the player weighs the two
 var _sole_from := {}                     # side -> how deep the sole was under the floor as it began, metres, and how it leant, radians
 var _sole_to := {}                       # side -> and as it ends
-var _soles := {}                         # side -> from the ankle, in the foot's own frame: to under the heel and under the ball; its left, up and ahead
+var _soles := {}                         # side -> from the ankle, in the foot's own frame: to under the heel and under the ball; its left, up and ahead;
+                                         # and ahead in the toes' own
 var _soles_as := {}                      # side -> and to under the heel and the ball of the body the clips were made on
 var _soles_of := [null, 0.0]             # the morph those are for, and how high the figure stands on its boots
 
@@ -2638,7 +2682,8 @@ func _sole(side: String) -> Array:
 		var rest := KChar.fk(skel, morph["t"])
 		for sd: String in ["Left", "Right"]:
 			var back := (rest["R"][skeleton.find_bone(sd + "Foot")] as Quaternion).inverse()
-			_soles[sd] = _under(rest, sd) + [back * Vector3.RIGHT, back * Vector3.UP, back * Vector3.BACK]
+			var toes := (rest["R"][skeleton.find_bone(sd + "ToeBase")] as Quaternion).inverse()
+			_soles[sd] = _under(rest, sd) + [back * Vector3.RIGHT, back * Vector3.UP, back * Vector3.BACK, toes * Vector3.BACK]
 	return _soles[side]
 
 
@@ -2738,6 +2783,8 @@ func _feet_back(feet: Array) -> void:
 		var thigh := skeleton.find_bone(side + "UpLeg")
 		var shin := skeleton.find_bone(side + "Leg")
 		var foot := skeleton.find_bone(side + "Foot")
+		if feet[i].size() > 3:
+			skeleton.set_bone_pose_rotation(skeleton.find_bone(side + "ToeBase"), ((feet[i][1] as Quaternion).inverse() * (feet[i][3] as Quaternion)).normalized())
 		var to: Vector3 = feet[i][0]
 		var g := _gp(thigh)
 		var knee := _gp(shin).origin
@@ -2751,6 +2798,64 @@ func _feet_back(feet: Array) -> void:
 		_turn(thigh, turns[0])
 		_turn(shin, turns[1])
 		skeleton.set_bone_pose_rotation(foot, (_gp(shin).basis.get_rotation_quaternion().inverse() * (feet[i][1] as Quaternion)).normalized())
+
+
+# the poses in the skeleton's space of `bones`, each the next one's parent, the first a child of the one that has `from`
+func _along(from: Transform3D, bones: Array) -> Array[Transform3D]:
+	var out: Array[Transform3D] = []
+	for b: int in bones:
+		from *= skeleton.get_bone_pose(b)
+		out.append(from)
+	return out
+
+
+# and the hands that lie on a leg (KCharTread.LIES_ON) go with it and turn with it, as they would sink into it on a low seat
+func _legs_back(feet: Array) -> void:
+	if is_nan(seat_h) or _sat.x == 0.0:
+		_feet_back(feet)
+		return
+	var hips := _gp(_hips)
+	var legs := []
+	var was := []
+	for side: String in ["Left", "Right"]:
+		legs.append(["UpLeg", "Leg", "Foot"].map(func(b: String) -> int: return skeleton.find_bone(side + b)))
+		was.append(_along(hips, legs[-1]))
+	_feet_back(feet)
+	var went := []                       # [the bone as it was, where it ended, and how it has gone since], of either thigh and shin
+	for i in 2:
+		var now := _along(hips, legs[i].slice(0, 2))
+		for k in 2:
+			went.append([was[i][k].origin, was[i][k + 1].origin, now[k] * (was[i][k] as Transform3D).affine_inverse()])
+	for side: String in ["Left", "Right"]:
+		var bones := [skeleton.find_bone(side + "Hand")]
+		for up in 2:
+			bones.push_front(skeleton.get_bone_parent(bones[0]))
+		var over := _gp(skeleton.get_bone_parent(bones[0]))
+		var at := _along(over, bones)
+		var palm := at[2] * (skeleton.get_bone_rest(skeleton.find_bone(side + "HandMiddle1")).origin * 0.7)
+		var near := INF
+		var sum := 0.0
+		var by := Vector3.ZERO
+		var turn := Quaternion()
+		for leg: Array in went:
+			var off := palm.distance_to(Geometry3D.get_closest_point_to_segment(palm, leg[0], leg[1]))
+			near = minf(near, off)
+			var w := pow(maxf(0.0, KCharTread.LIES_ON[1] - off), 2.0)
+			if w > 0.0:
+				sum += w
+				by = by.lerp((leg[2] as Transform3D) * palm - palm, w / sum)
+				turn = turn.slerp((leg[2] as Transform3D).basis.get_rotation_quaternion(), w / sum)
+		if sum == 0.0:
+			continue
+		var on := 1.0 - smoothstep(KCharTread.LIES_ON[0], KCharTread.LIES_ON[1], near)
+		turn = Quaternion().slerp(turn, on)
+		var wrist := palm + by * on - turn * (palm - at[2].origin)
+		var turns := KCharTread.bend(at[0].origin, at[1].origin, at[2].origin, wrist, at[1].origin - at[0].origin.lerp(at[2].origin, 0.5))
+		var upper: Quaternion = turns[0] * at[0].basis.get_rotation_quaternion()
+		var fore: Quaternion = turns[1] * turns[0] * at[1].basis.get_rotation_quaternion()
+		skeleton.set_bone_pose_rotation(bones[0], (over.basis.get_rotation_quaternion().inverse() * upper).normalized())
+		skeleton.set_bone_pose_rotation(bones[1], (upper.inverse() * fore).normalized())
+		skeleton.set_bone_pose_rotation(bones[2], (fore.inverse() * turn * at[2].basis.get_rotation_quaternion()).normalized())
 
 
 func _face_point(nm: String) -> Array:
@@ -6860,6 +6965,8 @@ func play(clip: String) -> void:
 			once = c.get("loop", true) == false
 	if not once:
 		looping = clip
+	elif KCharTread.KSeats.THEN.has(clip):
+		looping = KCharTread.KSeats.THEN[clip]       # (sat down it does not stand up again, nor sit down once it has got up)
 	player.get_animation(clip).loop_mode = Animation.LOOP_NONE if once else Animation.LOOP_LINEAR
 	player.play(clip, 0.25)
 
@@ -7555,7 +7662,8 @@ func _capes_off() -> void:
 # pose, each chain now leans out from the body by the air the figure's own motion makes on its side (the air from in
 # front of a runner pushes the back of a robe out behind it; a chain the air comes onto from behind does not lean in:
 # the legs are there), the lean shared down the chain so it curves, and eased in and out. Farther off, or with
-# `chain_sway` off, the chains hang at their rest. A figure stepped in full again starts its chains from their rest.
+# `chain_sway` off, the chains hang at their rest (one who sits keeps them laid on the thighs: _legs_far). A figure stepped
+# in full again starts its chains from their rest.
 var chain_sway := true
 const CHAIN_LEAN := 0.11              # radians a chain leans a (m/s) of air onto its side
 const CHAIN_LEAN_MAX := 0.75          # radians at most, the whole chain
@@ -7612,6 +7720,9 @@ func _chains_sway(dt: float) -> void:
 	_chain_leaning = true
 	_chain_fresh = false
 	var hip := _gp(_hips).origin
+	# (sat lower than the clips' seat the thighs come up by so much more: cloth that ends on them with them, a long skirt falls over the knees)
+	var thigh := (morph["t"][skeleton.find_bone("LeftLeg")] as Vector3).length()
+	var up := maxf(0.0, _sat.y) / thigh
 	# each chain turned about its top point: the lean, and at least as far as it takes to clear a leg raised into it (the
 	# knee, the mid-shin, the ankle: the shader pushed the cloth through itself round a back leg kicked up, and a drape
 	# over a skirt showed through it; the full step's collisions cost 10 ms a robe in GDScript, this a few hundredths)
@@ -7645,6 +7756,7 @@ func _chains_sway(dt: float) -> void:
 				lean = minf(CHAIN_LEAN * on, CHAIN_LEAN_MAX)
 			# the least turn out that leaves each leg point outside the chain's line by its radius
 			var pad := CHAIN_LEG_PAD + CHAIN_LAYER_GAP * float(int(ch.get("layer", 0)) % 3)
+			var most := CHAIN_CLEAR_MAX + up * clampf(3.0 - 2.0 * L / thigh, 0.0, 1.0)
 			var clear := 0.0
 			for lp: Array in legs:
 				if float(lp[1]) <= 0.0:
@@ -7659,9 +7771,12 @@ func _chains_sway(dt: float) -> void:
 				var rp := sqrt(R * R - maxf(kl2, 0.0))
 				var rho := sqrt(kd * kd + ko * ko)
 				if rho <= rp + 1e-4:
+					# (one who sits: the lower the seat the higher the thigh, up to where the chain hangs from; the cloth lies along it)
+					if _sat.x > 0.0:
+						clear = most
 					continue
 				clear = maxf(clear, atan2(ko, kd) + asin(rp / rho))
-			clear = minf(clear, CHAIN_CLEAR_MAX)
+			clear = minf(clear, most)
 			var top := maxf(lean * (0.35 if n > 1 else 1.0), clear)
 			var each := lean * (0.65 if n > 1 else 0.0) / float(maxi(n - 1, 1))
 			if top <= 1e-4 and each <= 1e-4:
@@ -7740,7 +7855,8 @@ func step_crowd_lod(dt: float, near_ik: bool = true) -> void:
 	else:
 		_capes_off()
 	_skirts_off()
-	_chains_sway(dt if near_ik else -1.0)
+	if near_ik or _sat.x == 0.0:             # (further off, what one who sits wears stays as _legs_far laid it)
+		_chains_sway(dt if near_ik else -1.0)
 	if _clip == "":
 		return
 	if not _shifted.is_empty():
@@ -7754,14 +7870,40 @@ func step_crowd_lod(dt: float, near_ik: bool = true) -> void:
 	skeleton.set_bone_pose_position(_hips, _hips_clip())
 	if near_ik:
 		_after_clip_lod(dt)
+	elif _sat.x > 0.0:
+		_legs_far()
 	if over:
 		play(looping)
+
+
+# the legs of one who sits, further off: brought to the floor once, the clothes laid on them, and for as long as nothing changes turned by as much from
+# where the clip has them
+var _legs_held := []                     # [the clip, the seat, [bone, how far it turns], ..]
+
+
+func _legs_far() -> void:
+	var still := _clip == looping and _mix >= 1.0 and _pose_fade >= POSTURE_FADE       # (the clip is all there, and the hips have come down to the seat)
+	if still and not _legs_held.is_empty() and _legs_held[0] == _clip and is_same(_legs_held[1], seat_h):
+		for k in range(2, _legs_held.size()):
+			var b: int = _legs_held[k][0]
+			skeleton.set_bone_pose_rotation(b, (skeleton.get_bone_pose_rotation(b) * (_legs_held[k][1] as Quaternion)).normalized())
+		return
+	var was := SEAT_BONES.map(func(b: String) -> Quaternion: return skeleton.get_bone_pose_rotation(skeleton.find_bone(b)))
+	_feet_back(_feet())
+	_chains_sway(1.0)
+	_leg_caps()
+	_legs_held.clear()
+	if still:
+		_legs_held = [_clip, seat_h]
+		for i in SEAT_BONES.size():
+			var b := skeleton.find_bone(SEAT_BONES[i])
+			_legs_held.append([b, (was[i] as Quaternion).inverse() * skeleton.get_bone_pose_rotation(b)])
 
 
 # what is put right after the clip on a crowd's figure near enough for it to be seen
 func _after_clip_lod(dt: float) -> void:
 	if _mix < 1.0 or _sat.x > 0.0:
-		_feet_back(_feet())
+		_legs_back(_feet())
 	_grip()
 	_leg_caps()
 	if held["R"] != null or held["L"] != null:

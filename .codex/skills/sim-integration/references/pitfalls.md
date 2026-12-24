@@ -19,6 +19,8 @@
   only when an eater takes it there.
 - **Diners in the sit clip on the bare floor**: 640 diners on 120 spots. Seat them on the bake's seats (KSeats) and
   count C10.
+- **Feet in the floor, or over it, on a seat that is not 48 cm high**: give the crowd's entry the seat's height too
+  (`e["seat_h"]`, from `KSeats.frame` or `KSeats.height`) and erase it from everyone who does not sit.
 - **I3 timing**: a citizen's act is completed a step after they reach the place. Record `last_done = [act, place,
   clock]` and accept the use within 1.5 minutes.
 - **Stacked people (C11)**:

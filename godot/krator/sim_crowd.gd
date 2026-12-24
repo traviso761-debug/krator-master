@@ -192,6 +192,8 @@ func _process(dt: float) -> void:
 	step_crowd(dt, hr, rt, cam_pos)
 
 
+## the host says of each entry where it stands (`world_pos`, `yaw`), what it does (`idle_clip`, `moving`) and, of one who sits, how high the seat
+## is over the floor there (`seat_h`, from KSeats.frame; taken off again when it gets up)
 func step_external_pool(dt: float, cam_pos: Vector3, bound_slots: Dictionary) -> void:
 	var clamped_dt: float = clampf(dt, 0.0, 0.1)
 	_sim_clock_sec += clamped_dt
@@ -251,6 +253,8 @@ func step_external_pool(dt: float, cam_pos: Vector3, bound_slots: Dictionary) ->
 		var cam_dist: float = pos_ref.distance_to(cam_pos)
 		var is_prio: bool = bool(e.get("priority", false))
 		var want_clip: String = String(TALK_STEP_CLIPS[posmod(int(e.get("talk_step_idx", 0)), TALK_STEP_CLIPS.size())]) if is_talking else (String(e.get("move_clip", "walk")) if bool(e["moving"]) else String(e["idle_clip"]))
+		if fig is KCharFigure:
+			(fig as KCharFigure).seat_h = float(e.get("seat_h", NAN))
 		if cam_dist >= (maxf(115.0, cull_dist) if is_prio else cull_dist) and not is_talking:
 			if String(e["playing_clip"]) != want_clip:
 				fig.play(_resolve_anim(fig, want_clip))
@@ -274,6 +278,7 @@ func step_external_pool(dt: float, cam_pos: Vector3, bound_slots: Dictionary) ->
 			(e["far_pose_ref"] as Dictionary)["used"] = _far_frame
 			if not actor.visible:
 				actor.visible = true
+			pos_ref.y += (fig as KCharFigure).seat_up(want_clip)       # (the pose is every seat's, so here all of the figure goes up or down with it)
 			if actor.position != pos_ref:
 				actor.position = pos_ref
 			var yaw_far: float = float(e["yaw"])
@@ -348,6 +353,7 @@ func step_external_pool(dt: float, cam_pos: Vector3, bound_slots: Dictionary) ->
 						e["far_pose_ref"] = pose
 					e["far_pose_clip"] = want_clip
 					e["far_yaw"] = INF
+					actor.position.y = pos_ref.y + (fig as KCharFigure).seat_up(want_clip)
 					pose["used"] = _far_frame
 					continue
 				if shared:
