@@ -101,6 +101,13 @@
   their GLBs as build-manifest.json has them (the 2026-11-06 garment checkpoint), so `make_mpfb.py hides` refreshed the
   other 52 man's and 45 woman's tops and the giant's harness (2026-11-26) and left these. The next whole build
   (`tools/rebuild.sh`) or a `hides` run on those pieces takes them.
+- **The made garments' cuffs and long sleeves look hollow at the wrist up close** (2026-12-24, Skyroost's elders: a dark ring
+  round the wrist inside the council cuffs). `garments/core.py` `assemble_garment`, which the native compiler uses too, hides
+  the arm to 1 or 2 cm inside the rim, for `torso` and for `gloves`, and never takes the 4 cm of `open_sleeves`: about 770
+  coats and tops and 220 cuffs a body stop at the wrist. Put through `open_sleeves` the elders' two cuffs and two coats lost
+  the ring, with no skin through them seated. Not done: it moves the kit's hides, so every checkout's skin regions have to be
+  rebuilt with it (`merge_native_overlay.py`; `refresh_base_cover.py --check` fails until then). Where the base's table was
+  older than an outfit the arm was drawn there until `_hidden_by`, so there the ring is new.
 - **The elbow limit is a fixed hinge.** `make_pieces.elbow_limit` reads the elbow's bend about an axis fixed in the
   upper arm at rest; an upper arm turned far on its own axis (an overhead wind-up) reads as a bend backwards, so
   readings past 45 degrees backwards are left alone, and the runtime passes (two-hand solve, `bodyFix`) can still
