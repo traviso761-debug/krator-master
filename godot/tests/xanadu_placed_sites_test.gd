@@ -1,5 +1,4 @@
 extends SceneTree
-const KWorkers := preload("res://krator/kworkers.gd")
 ## GREATER XANADU'S BUILT PLACES in the open world (xanadu/xa_placed_sites_mount.gd): each at its pin, on the drawn ground,
 ## clear of the stations; streamed; Mount Esper's sim running. Headless:
 ##   & <godot> --headless --path godot --script res://tests/xanadu_placed_sites_test.gd '--' --drawn --no-grass --start=28465,-38607
@@ -12,7 +11,7 @@ const KWorkers := preload("res://krator/kworkers.gd")
 ##   - Mantis's lake is held in by its ground all round (negative: 40 m more water spills)
 ##   - there is one Mantis (the station leaves the houses to the town) and one Bani Qaht (the sim's camp, at its pin)
 ##   - no road goes near the ruin, and nothing under it carries a name or a label
-##   - places are freed out of range and built again; Esper sleeps and wakes with the same sim
+##   - places are freed out of range and built again, over real frames as in play; Esper sleeps and wakes with the same sim
 ##   - Esper's sim runs a day in the region, its people on the drawn ground, its goods and money books closed
 
 const FORD_DEEP := 2.5        # a river may cross a place's ground no deeper than this (m), its bank this near (Solta's brook)
@@ -26,6 +25,17 @@ var fails := 0
 var passes := 0
 var M: RefCounted = null
 var region: RefCounted = null
+# the return runs over real frames: a freed town goes only as a frame ends, the pump's time is a frame's, and the render server
+# gives memory back only as frames are drawn. In a loop of its own (as it was until 2026-12-24) the first Eidolon stayed while the
+# second was built, 16 GB in all on a machine of 15.4, and the build came to a stand in the page file
+const SETTLE := 6
+enum {BUILD, FREED, BACK, DRAIN}
+var phase := BUILD
+var waited := 0
+var back_only: Array = []
+var back_key := ""
+var back_t0 := 0
+var sim_before: Variant = null
 
 
 func ok(name: String, good: bool, detail: String = "") -> void:
@@ -43,13 +53,34 @@ func _initialize() -> void:
 
 func _process(_dt: float) -> bool:
 	frame += 1
+	M = scene.get("placed_sites_mount")
+	if M != null:
+		M.set("auto", false)      # the scene streams none of its own: only what this test asks for is built
 	if frame < 3:
 		return false
-	M = scene.get("placed_sites_mount")
-	region = scene.get("region")
-	ok("the mount is up", M != null)
-	if M != null:
-		_run()
+	match phase:
+		BUILD:
+			region = scene.get("region")
+			ok("the mount is up", M != null)
+			if M != null:
+				_run()
+				phase = FREED
+				return false
+		FREED:
+			waited += 1
+			if waited < SETTLE:
+				return false
+			_back_begin()
+			phase = BACK
+			return false
+		BACK:
+			if _back_step():
+				phase = DRAIN
+			return false
+		DRAIN:                      # the worker is not left running at the end
+			if bool(M.call("is_busy")):
+				M.call("update", Vector3(0, 60000, 0))
+				return false
 	print("%d passed, %d failed" % [passes, fails])
 	quit(1 if fails > 0 else 0)
 	return true
@@ -331,7 +362,8 @@ func _run() -> void:
 	_one_each()
 	if only.has("esper"):
 		_sim()
-	_stream(only)
+	back_only = only
+	_leave()
 
 
 func _lake_spills(S: Dictionary, up: float) -> int:
@@ -549,8 +581,8 @@ func _ledger(sim: Node, when: String) -> void:
 	ok("Esper's books close %s" % when, bool(L.get("ok", false)) and absf(float(L.get("max_abs_residual", 1.0))) < 1e-3, "goods %s money %s" % [L.get("max_abs_residual"), L.get("money_residual")])
 
 
-func _stream(only: Array) -> void:
-	var sim: Variant = M.get("sim")
+func _leave() -> void:
+	sim_before = M.get("sim")
 	var far := Vector3(0, 60000, 0)
 	M.call("update", far)
 	var left: Array = []
@@ -568,30 +600,33 @@ func _stream(only: Array) -> void:
 		M.call("mount_now", "esper")
 		ok("mount_now wakes Esper", not bool(es3["asleep"]) and (es3["node"] as Node3D).visible)
 		M.call("_wake", es3, false)
-	# back near one: built again on its worker
-	var key: String = "ranger_hq" if only.has("ranger_hq") else str(only[0])
-	if only.has("esper"):
-		key = "esper"
-	var S2: Dictionary = M.call("site_of", key)
-	var xf: Transform3D = (M.get("holder") as Node3D).global_transform * (S2["xf"] as Transform3D)
-	var near := xf * Vector3((S2["centre"] as Vector2).x, 60.0, (S2["centre"] as Vector2).y)
-	var t0 := Time.get_ticks_msec()
-	# headless the worker is answered once a turn of this loop, not by the pump (krator/kworkers.gd): a big town takes minutes
+
+
+## back near one: built again on its worker, a step a frame
+func _back_begin() -> void:
+	ok("the freed places are gone", (M.get("holder") as Node3D).find_children("Placed_*", "Node3D", false, false).all(func(n: Node) -> bool: return n.name == "Placed_esper"),
+			str((M.get("holder") as Node3D).find_children("Placed_*", "Node3D", false, false).map(func(n: Node) -> String: return str(n.name))))
+	back_key = "ranger_hq" if back_only.has("ranger_hq") else str(back_only[0])
+	if back_only.has("esper"):
+		back_key = "esper"
+	back_t0 = Time.get_ticks_msec()
+
+
+func _back_step() -> bool:
+	var S: Dictionary = M.call("site_of", back_key)
+	var xf: Transform3D = (M.get("holder") as Node3D).global_transform * (S["xf"] as Transform3D)
+	var near := xf * Vector3((S["centre"] as Vector2).x, 60.0, (S["centre"] as Vector2).y)
+	# headless the worker is answered once a frame, not by the pump (krator/kworkers.gd): a big town takes longer
 	var limit := 600000 if DisplayServer.get_name() == "headless" else 120000
-	while (S2["node"] == null or bool(S2["asleep"])) and Time.get_ticks_msec() - t0 < limit:
-		KWorkers._pump_frame = -1       # each turn stands for a frame: the pump's 2 ms are a frame's, and none runs in this loop
-		M.call("update", near)
-		RenderingServer.force_sync()    # no frame runs here: a worker's render calls wait on this (krator/kworkers.gd)
-		OS.delay_msec(5)
-	ok("back in range %s stands again" % key, S2["node"] != null and (S2["node"] as Node3D).visible, "%d ms" % (Time.get_ticks_msec() - t0))
-	if key == "esper" and sim != null:
-		ok("Esper wakes with the same sim", M.get("sim") == sim and is_instance_valid(sim))
+	M.call("update", near)
+	if (S["node"] == null or bool(S["asleep"])) and Time.get_ticks_msec() - back_t0 < limit:
+		return false
+	ok("back in range %s stands again" % back_key, S["node"] != null and (S["node"] as Node3D).visible, "%d ms" % (Time.get_ticks_msec() - back_t0))
+	var sim: Variant = M.get("sim")
+	if back_key == "esper" and sim != null:
+		ok("Esper wakes with the same sim", sim == sim_before and is_instance_valid(sim))
 		var cm: float = (sim as Node).get("clock_min")
 		M.call("tick", 0.05, floorf(cm / 1440.0) + 2.0, 9.0, near)
 		ok("and catches up with the clock", float((sim as Node).get("clock_min")) > cm + 1000.0)
 		_ledger(sim as Node, "after its sleep")
-	# the worker is not left running at the end
-	while bool(M.call("is_busy")):
-		M.call("update", far)
-		RenderingServer.force_sync()
-		OS.delay_msec(5)
+	return true
