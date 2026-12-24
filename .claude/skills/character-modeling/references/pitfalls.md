@@ -456,6 +456,18 @@ area you are about to change.
   joint not in `LOOSE` adds it there, and one that moves a joint files it in `_shifted`.
 - **Never read a joint's scale back to write it again**: a rounding error a step grew into a head 18 m off (`KRagdoll`,
   a body left lying in a ruin). Keep the size it began with.
+- **A clip's frame put on the bones by hand is the bare clip**: no pass has run (the posture, the hips of its build, the
+  arms out of the trunk, the cloth, the eyes), and what is aimed on top of it goes where that pose leads. A captive out
+  cold had the head bent over the back, or in the trunk, and the coat hung straight as on one who stands. One held still
+  is stepped as any other: `fig.hold_out_cold(clip, at)`, then `_process` each frame. Its head is let down from the
+  *chest* (55 degrees from its rest there puts the chin on it on every build), not aimed at the world's down. The next
+  `play()` is its coming to; posed anew at that moment, its coat flew up.
+- **`Skeleton3D.reset_bone_poses()` gives a figure the plain body's joints**: what its build moves (its height, a child's
+  years) is in the bones' *poses*, not in their rests. One tied up, carried or let go had the knees up to 13 cm off, and
+  kept them so until it was next dressed. `fig.rest_joints()`; or keep the places and put them back (`KRagdoll.stop`).
+- **NOTIFICATION_TRANSFORM_CHANGED comes later in the frame**: what a node carries along by it is not there yet when the
+  next line reads its bones. A raider put down (`KFightBody`, its figure on a holder of its own) lay near where he had
+  first fallen, 2.7 m under the ground. `set_notify_local_transform(true)`: that one is told at once.
 - **A player that is only sought never leaves a fade**: after `play(clip, 0.25)`, `seek()` moves the new clip and not the
   fade, so the clip before shows at full weight until the new one ends (the Character Lab stood in its first clip
   whatever was chosen). `player.stop()` first.
