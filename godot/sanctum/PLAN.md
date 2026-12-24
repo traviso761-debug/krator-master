@@ -4,7 +4,7 @@ The Sanctum is the True Heirs' arcology at the middle of Fulcrum. Its interior w
 `kits/ancients/targets/sanctum/PLAN-INTERIORS.md` (2026-12-08, "a plan, nothing built"). This file says what an audit of that
 plan found, what was changed and why, and what now stands in `godot/sanctum.tscn`.
 
-**Built:** one continuous way through the building, from the forecourt to the roof garden: 15 zones, 50 rooms, one worked
+**Built:** one continuous way through the building, from the forecourt to the roof garden: 15 zones, 52 rooms, one worked
 example of each of the source plan's seven grammars. **Not built:** the rest of its 9.7 M m2 (the Ministries, the Seals, the
 Conclave, the Works' plant halls, twenty-nine of the thirty houses).
 

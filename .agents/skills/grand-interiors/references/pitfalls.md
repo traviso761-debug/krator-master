@@ -69,6 +69,14 @@ What was seen, why, and what cured it. Most cost an hour the first time.
 | A hard line across floor and ceiling, a stride before a door | the bounced light (VoxelGI) of the room behind it: its box lights whatever stands inside, and knows no render layers | the box ends inside the wall |
 | A black polished floor under a roof is as blue as a lake; bronze posts look painted blue | in a zone that is open to the sky every surface outside a probe mirrors the sky, through any ceiling, whichever way it faces | probes for the whole of an open court or shaft, stacked, `interior` off (they show the walls across, and the sky only straight up); a smaller one for each covered walk, with an ambient of its own (`ambc`, `ambe` in `sn_zone.gd`) |
 | The wet floor of an open court mirrors a blue sky under a grey one | the grey sky is a mesh (a lid of cloud on a dome 3 km off), and a probe looks no farther than its `max_distance` | the probes that see out look farther than the farthest thing that stands for the sky |
+| A ruled bright polygon lies on wet paving or a polished floor, and nothing overhead has that shape | an `AreaLight3D` that stands for the sky is mirrored as what it is: a rectangle | `spec` 0 on every lamp that stands for something else. What a floor mirrors of the sky comes from the probe and the sky itself |
+| A patch of strong yellow on a black floor, no lamp near it, and it stays with every lamp's shine off | the **bounced light** is mirrored too: a brass sill in daylight, 14 m off, lay in the floor as a patch | a sill that daylight falls on is of stone. Found by switching off one thing at a time (`culprit.gd`): it went with the lamp that lit the sill and with nothing else |
+| The edge of a low sun is a comb, whatever the filter | how large a lamp's shadow map is goes by the size of its cone on the screen **at the end of its range**. A sun 150 m off with a narrow cone gets the smallest share of the atlas | give the atlas out by hand: 8192 with quadrants of 4, 16, 16 and 64 in place of 4096 (`_deep` in `sanctum.gd`, switch `sn_atlas`; 256 MB) |
+| A lamp put among the things that hang (mirror leaves, a chandelier's glass) lights nothing | they shade it on every side | under their feet, aimed at where the light is to lie |
+| The face everybody is to look at is a white card; with a weaker lamp it is a grey one | stone of albedo 0.8 under the one strong shaft in the room | a darker stone for that one figure and the lamp as it was: the light stays, the features come back |
+| White steps on a white wall are loose chips in a row | of each step only the end is in another light | a line of metal along the edge of each, or the whole reveal in a darker stone |
+| Water is a hole in the floor; a black polished arch is a hole with a ghost in it | both mirror what little is on the screen and nothing else | water gets a bed one can see (light tiles, 40 cm down, a strip of light under the rim); before the arch hangs a cloth |
+| A lamp nobody can see comes to light in the marble, the glass, the varnish | it was put there to fill, and shines like any other | `spec` 0 on all of them; and every lamp that does shine has a thing one can see it come from |
 
 ## Geometry
 
@@ -112,6 +120,14 @@ What was seen, why, and what cured it. Most cost an hour the first time.
 | A cloth over a head is an egg | a lathe has no folds | tight on the crown, straight across from ear to shoulder, then folds that begin where it stops touching: round outside, tight inside, unevenly spaced (`Parts._shroud`) |
 | Three small steps on a corner flicker lit and dark | each step has one face to the lamp and one away | one deep step |
 | A crown or hood has a black dot on top | the last row has shrunk to a point and has no normal of its own | set that normal by hand; and wind a lofted sheet one way round for all of it, never quad by quad from its normals |
+| A stepped arch falls apart into dashes from across the square | steps cut out of a true arc are as wide as they like, and two shallow orders double them | steps of one width, 30 cm at the least; two deep orders at the most; the reveal darker than the wall; one unbroken line of metal round the whole (`even` in `Kit.wall`, `Kit.fillet`) |
+| Hanging cloth is corrugated sheet | a sine | loops: a crest that leans now to one side, now to the other, no two folds as deep, gathered at the rings and free at the hem (`Parts.curtain`). Judge it with the light from the side |
+| Over a niche in a coffered room is a slit one sees the outside through | its outer order ends higher than the wall: height + orders x step | keep that sum under the wall's top. No picture showed it, `--part=look` did |
+| Clipped trees are green boxes, or a cloud of loose leaves | a texture on a cube; cards with nothing behind them | a dark body, over it a skin of leaf, and a few cards always drawn for the outline; twigs that carry leaves of life size |
+| A tower in the cloud ends in ruled lines and smears | fog pales its faces, not its edges | dissolve it upward over its last 30 m into the cloud's own colour |
+| A colossus is crude, though every part of it is modelled | it was cut for being seen from two metres and is seen from forty | cut it again for the distance: few large planes, one deep shadow under the brow and one under the hood, the smallest thing on it no smaller than two pixels from where one stands |
+| One storey twenty-two times | a shaft is built by a loop | once in every rank two storeys are thrown into one, on each face a storey higher than on the last: an event that climbs. And the dress goes from public at the foot to sealed at the top |
+| One draws a pool's bed and it cannot be seen | the shared fountain lays its own sheet of water over it | look what a shared rig draws before writing the second one: here it had everything one needed, switched off |
 
 ## Ask from everywhere one can stand
 
@@ -282,6 +298,9 @@ zones must be dumped too; meshes that only cast shadows do not count; the hidden
 | A floor's collider sticks out into the next room | it ran on through the wall | end every floor at its own wall |
 | A gardener walks through hedges | the way was laid as a radius | through the gap at each corner, and behind whatever stands on the ring |
 | Residents walk through a planter that was never in their way | the planter stood off the wall, the way off the parapet, and the wall had since been moved forward | nothing on a walk under 2.4 m; the reach test after every wall that moves, not only after the ones on the visitor's way |
+| Nobody can get behind a counter, and every picture of it is lovely | 60 to 90 cm between it and the shelves: enough for a chair in a drawing, not for a body 72 cm wide | 1.3 m from solid to solid, and a way round its end. **Run the reach test after every room that has been furnished, not after every wall** |
+| A stand, a tub or a bench sits across a way residents take | it was set out against the picture and the nearest door | the walk graph is part of the plan: draw it into the sheet one furnishes from, or let the reach test sweep it (`nobody's way goes through one`) |
+| One stands inside a door leaf that is ajar | a leaf turned by hand has no body | give each leaf a box in its own turned frame; the ones folded back too |
 
 ## People
 
@@ -301,6 +320,8 @@ zones must be dumped too; meshes that only cast shadows do not count; the hidden
 | At one metre a robe tears at the elbow, a veil has ears, a crown a hole | nobody had stood that near | a test room with every dress in every pose, looked at from one metre: `--try=<zone>=<script>` puts them on a real floor in real light |
 | Hands in someone's sleeves stick out behind the elbow | the sleeve's rings were each turned by themselves | carry one frame along the arm, wrist to shoulder |
 | A resident goes home through a blank wall | the wall had been moved and the curtained door had not: the wall is drawn by the room, the door by the residents' plan | whatever two layers both need (a wall's line, a floor's height) is one function in the plan, and both ask it. The coplanar check found this one: the curtain's frame lay in the plane of the wall's back |
+| A line of eighty-four is one man eighty-four times | one pose, one wrap, one place for the hands | three ways to stand and three to be wrapped are nine people, and nobody counts to nine. One sitting on a bale and one bent over a bag do the rest |
+| Two new residents and the audit says two sleep rough | the wards had a bed for everybody there was | whoever is hired gets a bed in the same edit; the shared audit (C8) counts them |
 
 ## Cost
 
@@ -350,3 +371,6 @@ shadow is for. A lamp that did change is drawn twice, once for what the camera c
 | One thing is bright magenta, in one picture of a room and in no other | the rooms share one table of materials and add theirs to it by name. This one drew with a name that only its neighbour gives, and the picture was taken without the neighbour | every zone gives what it draws with, also for a part it borrows from another's script. `mats.gave` and `mats.asked` keep who did what, and the walk test asks (`--part=names`, 20 seconds) |
 | A felt mat is another felt than yesterday | the same table: two zones gave one name to two stuffs, and the last one loaded wins, for the whole building | the same test; `tools/key_clash.gd` lists the clashes alone |
 | The last picture set differs from the approved one in a room nobody touched | a group was killed for memory and an old picture lay in the folder | the new set goes into an empty folder, and the count is checked before anything is compared |
+| A loop that alters an array through `(a[i] as PackedVector3Array)[j] = v` does nothing, and nothing complains | the cast makes a copy | take it out, change it, put it back |
+| A lit door in a picture is asked for by everybody who sees it | light says there is something | a room behind it, or no lamp over it |
+| Three rounds of a whole zone, a minute's loading each, to shape one curtain | the thing was judged in its room | put it on the turntable first (`tools/see_part.gd`: one part, one lamp, half a minute) |

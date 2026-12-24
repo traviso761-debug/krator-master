@@ -5,7 +5,7 @@ description: Method, tools, light recipes and pitfall list for building a large 
 
 # Grand interiors
 
-How `godot/sanctum.tscn` (Fulcrum's arcology: 15 zones, 50 rooms, 465 residents, 101 things to do, one walk from the road to the roof) was made, so
+How `godot/sanctum.tscn` (Fulcrum's arcology: 15 zones, 52 rooms, 467 residents, 107 things to do, one walk from the road to the roof) was made, so
 that the next arcology, monastery or palace starts where it ended. The Sanctum's own facts are in `godot/sanctum/NOTES.md` and its
 plan in `godot/sanctum/PLAN.md`; read those two for a worked example, and these when you need them:
 
@@ -36,6 +36,7 @@ Each step has a gate. Do not start the next one with the gate open: every fault 
 | 8 | **The building draws itself**: plans and sections by the scene's own camera, kilometres off, at a cut (`tools/draw_plan.py`) | an architect could read the sheets |
 | 9 | **A fresh agent's critique** of 50 to 70 views and the sheets, with the brief of critique.md. Give it the idea and the laws, not your own list of faults | a ranked list you did not write |
 | 10 | **Second draft**: fix by rank; layout before light, light before dressing; shoot the same views again. It cost as much as the first draft and is worth more | each finding fixed, or answered with a reason |
+| 11 | **A second fresh critic**, who hears nothing of the first (critique.md 3b), and one round of cures | steps 7 and 7b once more, all of it: small cures all over a building break more than a new wing does |
 
 Commit and push at the end of steps 4, 6, 7 and 10 at least. A cloud container can vanish.
 
@@ -92,6 +93,8 @@ Commit and push at the end of steps 4, 6, 7 and 10 at least. A cloud container c
 | The same views after every round | `sanctum/views.json`, `sanctum/tools/views.py`; `beside.py` lays each beside the one that was approved |
 | Drawings | `sanctum/tools/dump_plan.gd`, `draw_plan.py` |
 | What a view costs, and when it has come to rest | `sanctum/tools/shadow_cost.gd` (draw calls for the picture and for the shadows, the lamps drawn anew in every frame and what moves in their reach: run it once per zone, no picture shows this), `settle.gd` (a patch of a view, frame by frame, after one has come from elsewhere) |
+| Shaping one thing | `sanctum/tools/see_part.gd`: a statue, a curtain, a tree on a turntable, half a minute a try |
+| What a view costs a real card | `sanctum/tools/frame_time.gd` (a table in milliseconds; needs a GPU) |
 | Finding what is wrong with a picture | `sanctum/tools/`: `pixel.py` (what is behind this pixel: ask first), `near.py` (what stands at this place), then `culprit.gd` (which lamp or effect makes the mark); `dump_tris.gd` with `coplanar.py`, `plane.py`, `inside_out.py`, `stretched.py`; `flood_map.gd` (one place, drawn by its floor); `find_holes.gd` with `holes.py`, `who.py` (the look test's finds as pictures) |
 
 These still live in the Sanctum's folder because it is their only user. **The second building to use them moves them** to

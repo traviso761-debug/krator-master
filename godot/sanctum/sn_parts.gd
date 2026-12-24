@@ -859,7 +859,8 @@ static func _in_sets(p: Kit, g: RandomNumberGenerator, x0: float, x1: float, y: 
 			if tt < 0.016:
 				x = x1
 				break
-			_book(p, key, x, tt, y, bh, 0.368, lab, (1 if i == 0 else 0) + (2 if i == n - 1 else 0), 0.17 + 0.3 * bh)
+			var last := i == n - 1 or x1 - 0.003 - (x + tt) < 0.016      # (or there is no room for another: then this one's side is seen beside the upright)
+			_book(p, key, x, tt, y, bh, 0.368, lab, (1 if i == 0 else 0) + (2 if last else 0), 0.17 + 0.3 * bh)
 			x += tt
 
 
@@ -1098,10 +1099,12 @@ static func curtain(p: Kit, key: String, w: float, h: float, folds := 5, amp := 
 			var u := float(i) / nx
 			# the rings are at one distance from each other; further down each fold goes where it likes, takes from the one beside it, and no two
 			# are as deep. And a fold is a loop, wider at its crest than where it comes from: a sine is a sheet of tin
-			var way := u + t * (0.30 * sin(u * 11.0 + seed * 4.1) + 0.17 * sin(u * 23.0 + seed * 1.7)) / folds * smoothstep(0.0, 0.06, u) * smoothstep(1.0, 0.94, u)
-			var a := amp * (0.40 + 0.60 * sqrt(t)) * (0.84 + 0.22 * sin(u * 9.0 + seed * 3.0) + 0.16 * t * sin(u * 31.0 + seed * 5.0))
+			var way := u + t * (0.34 * sin(u * 11.0 + seed * 4.1) + 0.21 * sin(u * 23.0 + seed * 1.7)) / folds * smoothstep(0.0, 0.06, u) * smoothstep(1.0, 0.94, u)
+			var a := amp * (0.38 + 0.62 * sqrt(t)) * (0.74 + 0.30 * sin(u * 9.0 + seed * 3.0) + 0.26 * t * sin(u * 31.0 + seed * 5.0))
 			var f := way * TAU * folds + seed + 0.5 * sin(t * 2.0 + seed)
-			row.append(Vector3((u - 0.5) * w * (1.0 + 0.03 * t) - minf(0.34 * a, 0.13 * w / folds) * sin(2.0 * f), -h * t, (sin(f) + 0.14 * sin(3.0 * f)) * a))
+			# (round on its crest and leaning to one side, now this one, now that; with its top cut flat it was a row of boards)
+			var lean := 0.24 * sin(u * 17.0 + seed * 2.0 + 0.8 * t)
+			row.append(Vector3((u - 0.5) * w * (1.0 + 0.03 * t) - minf(0.30 * a, 0.09 * w / folds) * sin(2.0 * f), -h * t, (sin(f) + lean * sin(2.0 * f + 0.7)) * a + 0.25 * amp * t * sin(u * 5.0 + seed)))
 		rows.append(row)
 	if from_hem:
 		rows.reverse()

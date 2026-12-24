@@ -1,8 +1,9 @@
 # The Sanctum, inside: delta log and rubric (`VISUAL-BAR.md`)
 
-The first draft was marked by a fresh agent that had seen neither the plan nor the notes: 65 pictures, 17 drawings, 56 findings
-(7 that broke the place, 26 that weakened a room, 23 finishing). This file is what became of them. The layout findings have a table of
-their own in `PLAN.md` 2; how the second draft was made is in `NOTES.md` 5.
+Two fresh agents have marked this building, neither of whom had seen the plan, the notes or the other's report. The first saw the first draft: 65 pictures,
+17 drawings, 56 findings (7 that broke the place, 26 that weakened a room, 23 finishing). The second saw the second draft, the same 65 views and 17 drawings: 41
+findings (4, 23 and 14). This file is what became of them. The first one's layout findings have a table of their own in `PLAN.md` 2; how the
+second draft was made is in `NOTES.md` 5.
 
 All pictures are software-rendered (Mesa's lavapipe, 1280 x 720). None has been taken on a GPU.
 
@@ -11,9 +12,9 @@ All pictures are software-rendered (Mesa's lavapipe, 1280 x 720). None has been 
 | Frame | View | What it must show |
 |---|---|---|
 | ground level | `petitions`: eye 0, 1.62, -9.5 at 0, 6.5, -60, fov 70 | a hall as wide as a street, black and wet-looking underfoot; one burning stone; a giant on it; people as tall as its hand; and the tubes that carry what they ask for up beside it |
-| vista | `roof`: eye 15, 4.02, 59.6 at -10, 9.5, -30, fov 76 | a garden over the clouds under a sky with another world in it; mirrors that show that sky; and the glass they throw it on |
+| vista | `roof`: eye 0, 4.02, 60.6 at 0, 10.6, 0, fov 76 (`views.json`, `61_roof_behind_the_choir`) | a garden over the clouds under a sky with another world in it; mirrors that show that sky; and the glass they throw it on |
 
-## 2. Delta loop (first draft to second)
+## 2. Delta loop, first draft to second
 
 Ranked by what each took from the picture, or from the walk.
 
@@ -33,7 +34,7 @@ Ranked by what each took from the picture, or from the walk.
 8. ~~**The Refuge was an empty white box**~~ *(fixed: dressing)*: one patient, one lamp, twelve faces at a window. It had the lowest mark of the fifteen.
 9. ~~**One box of props, one kind of shop, no sign that anyone uses the place**~~ *(fixed in part: dressing)*: six shops one can tell apart, a workshop for the giant's hands, a tea room, a
    servant's cell; tracks worn by feet, mats, drains, dropped forms, a drawer left open. Still short of `VISUAL-BAR.md`'s 7 for variety: too many of the lamps are one lamp.
-10. **Residents in the game's own bodies** *(open: characters)*: here the character pieces are not installed, so all 465 wear plain robes. The path that dresses them has been run with a stand-in only.
+10. **Residents in the game's own bodies** *(open: characters)*: here the character pieces are not installed, so all 467 wear plain robes. The path that dresses them has been run with a stand-in only.
 
 Found since by the tools the critique led to, in no picture anyone had complained of: 3,000 m2 of faces in one plane (`tools/coplanar.py`), holes in all
 zones but two (`tools/holes.py`), and the parapets of a staircase built inside out since the first hour (`tools/holes.py --backs`, `tools/who.py`).
@@ -53,46 +54,99 @@ carving room black round its lamp, and what one sees of the sunlight in the air 
 And by asking what a view costs: the drum of the Last Light drew 6,400 shadows anew in every frame, because its people's robes breathe and its dust drifts. It is
 1,300 draw calls now, from 7,875, and the same picture (`tools/shadow_cost.gd`; the table is in `NOTES.md` 2).
 
+## 2b. Delta loop, the second look
+
+Its verdict: "It works as a building, and better still as a story ... An architect would admire the sequence and about a dozen of the rooms, and would then
+find the joints." It put the Forum last, a mark below what the first critic had given it: "a hotel atrium in the evening with no sun in it". Ranked as it ranked them; one round was made
+of it, and nobody has marked the building since.
+
+| | Finding | What was done |
+|---|---|---|
+| A1 | The way on from the great hall cannot be found | The door beside the stone is the brightest thing at the end of its aisle, under a hood of three steps with a line of gold; the light behind it lies on the floor before it |
+| A2 | The Forum has no sun | It has one now: noon falls down the middle of the well, from hoop to hoop of mirror leaves, on to the clock and its island; and five leaves of the lowest hoop hang askew, so that five patches of it lie out among the tables, each with its thin leaning column in the dust |
+| A3 | Reflections of lamps that are not there | A lamp nobody can see has no shine any more. In the sleeping suite the slits between the shutters are drawn, so that the cold bars in the black floor belong to something. Last found: the sky's own two lamps, ruled rectangles in the forecourt's puddles |
+| A4 | Black where the architecture should be | Nine places, each with a cure of its own: a line of metal along a skirting or round a black step, light thrown back by a lit floor, one lamp more where one can see it. 54 stays the blackest picture of all, as the critic asked |
+| B5 | The trick behind the screen cannot be read | The lamp's light can be seen in the dust, from the point of fire past the flat figure to the stone (`sn_throw`) |
+| B6 | One storey stacked twenty-two times | On each face, once in every rank, two storeys are thrown into one behind a terrace with trees, each a storey above its neighbour's: they climb the well as a stair does. And the dress of the storeys goes from public at the foot to sealed at the top |
+| B7 | The gallery built for looking down hides the square | Open in this checkpoint: the storey it was seen from cannot be reached at all. The lift is to stop there and each side to get a glass balcony |
+| B8 | The Cut does not squeeze | Three frames, one inside the other, bring it down from 4.4 by 7 m to 2.2 by 3 for its last 23 m, before the ninety metres of the Throat |
+| B9 | Steps of 32 cm | Ten risers of 16 in place of five |
+| B10 | The roof stands in its own view | Hedges at 0.6 m, the wheel moved beside the axis |
+| B11 | An empty forecourt of green boxes | A line of 84 with what they carry; tea, bread, a writer of letters; trees that are trees |
+| B12 | Nothing holds up the Forum | Its beams come to rest on three stones out of the wall, each a stride farther out than the one under it |
+| B13 | Lit doors that lead nowhere | A cloakroom and a washroom behind the atrium's two; **declined** for the two in the great hall: they lead to the hostel over the aisles, where residents live and are seen going home |
+| B14 | The noon ray never reaches the chair | It lies on the seat's back at noon, and can be seen in all three rooms |
+| B15 | Patches of light with hard edges | Each traced to its cause by switching off one thing at a time (`tools/culprit.gd`). The yellow one on the Roll's black floor was no lamp: a brass sill in daylight, mirrored by the bounced light |
+| B16 | Saw-tooth shadows | The shadow maps are given out by size, in four times the memory (`sn_atlas`) |
+| B17 | Water and marble that mirror nothing | The House's basin has a tiled floor under clear water and a strip of light under its rim; before the black arch of the Unrobing, a hole with a ghost in it, hangs a cloth |
+| B18 | The visor looks like a debug view | Redrawn: what the mask sees is the shaft in its own lead lines, with two readings |
+| B19 | The thing to look at is burnt out | The white face under its shaft is cut from a darker stone, which keeps its features where a weaker lamp only made it grey |
+| B20 | Lamps that light nothing, roof lights that are out | A light in every lantern with its pool on floor and ceiling; the panes at the crown of the vault are lit stone, a few of them alive |
+| B21 | The gold colossus is crude | Cut again for the distance it is seen from: a crowned bust over the gate, a figure 14 m high in its pool |
+| B22 | The stepped arches fall apart into dashes | Steps of one width, a deeper order, a darker reveal and one unbroken gold line, at the gate, the hall and the arcade |
+| B23 | The gate's lit stone does not meet at its corners | Mitred |
+| B24 | Ringing the bell returns the same picture | The woken screen shows an empty chair, with a paper bird on it: the lamp is lit and nobody has hung the robe |
+| B25 | Grime and rust | Clean panels and brushed brass in the servants' passage, brass for the message tubes. Two narrow riveted strips in 22b are left |
+| B26 | Cables across the operating floor | They lie in trenches under glass |
+| B27 | The plants give the procedure away | Trees with trunks, twigs and leaves at life size (`sn_parts.gd`, `tree`) |
+| C28 | The unopened letters lie across the path from the bath | **Declined**: both pictures of this room are on the critic's own list of what must not be touched |
+| C29 to C33 | Runners, a rail, heads behind their jambs, the fallen head, a chair | done, all five |
+| C34 | The unanswered petitions are a flat print | They are not: 4,510 bronze tags, each on its own hook. From eleven metres they do look like a print, and that is the finding |
+| C35 | Forty black rods in front of the Register | One main down a row and four desks to a branch |
+| C36 | The same thing again and again | Three ways to stand and three to be wrapped, robes cut one by one, a carver's wall with five kinds of tool. **Declined** for the masks: that they are the same is what the room says |
+| C37 to C39 | Things that do not touch, a cheap surround, ruled edges in the sky | done |
+| C40 | Beams close to the forbidden sign | gone; there is nothing on the roof that fans out from a face |
+| C41 | The route drawing is incomplete | the lift and the Refuge are on it, and all areas come from the plan |
+
+Found on the way, in no picture: the letter-writer could not get behind their own counter, the cloakroom's keeper could not get to their place, and the stand with the
+letters stood across a way residents use. The reach test found all three in half a minute; the pictures of both rooms had been looked at and passed.
+
 ## 3. Rubric (`VISUAL-BAR.md` section 7)
 
-The first column is the critic's. The second is the maker's own and should be read as such.
+The first and third columns are the two critics', of the first and of the second draft. The middle one is what the maker had given the second draft before the
+second critic was asked. It was too kind by a mark on average, and by a mark and a half for water and plants: **the maker's own column is worth nothing**, and
+is left here to show by how much. The last round answers most of what the last column asks; nobody but the maker has seen it.
 
-| Row | First | Second | The next change worth two points |
-|---|---:|---:|---|
-| Terrain and geology | - | - | Not an interior's row; the cloud sea and the pinnacles are scenery |
-| Buildings up close | 6 | 7.5 | A second scale of ornament within arm's reach: the mouldings are right from three metres and plain from one |
-| Tree and plant fidelity | 5.5 | 6.5 | The biome kits' own trees in the Forum and the solar, in place of cards on stems |
-| Variety and clumping | 5 | 6.5 | A third and fourth lamp, bench and rail; two houses of the thirty instead of one |
-| Ground detail density | 4 | 6 | Wear that follows the residents' own paths, painted from the sim's walk graph |
-| Light transport | 5.5 | 7.5 | Bounce at twice the resolution in the three largest rooms, on a GPU that can pay for it |
-| Atmosphere and sky | 6.5 | 7.5 | Weather that comes and goes: a day when the roof is in the cloud |
-| Distance fidelity | 4 | 7 | People and lamps on the far galleries that are the sim's, not specks |
-| Water | 5.5 | 6.5 | Ripples from what falls into it: the jet, the boat, the drop from the vault |
-| Motion | 5 | 6.5 | Judge it moving: nobody has yet seen this building at more than a frame every ten seconds |
-| Colour script and composition | 8 | 8.5 | Nothing before the owner has walked it |
-| Performance | - | - | Unmeasured. `sn_full`, `sn_soft` and `sn_depth32` are the first to leave out if it is slow |
+| Row | First critic | The maker | Second critic | The change it asks for |
+|---|---:|---:|---:|---|
+| Terrain and geology | - | - | - | Not an interior's row; the cloud sea and the pinnacles are scenery |
+| Buildings up close | 6 | 7.5 | 6.5 | Arches in two or three orders of at least 30 cm, mitred: done at the gate, the hall and the arcade |
+| Tree and plant fidelity | 5.5 | 6.5 | 5 | Twigs with leaves at life size: done |
+| Variety and clumping | 5 | 6.5 | 6 | Break the well's equal storeys: done. A third and fourth lamp, bench and rail: open |
+| Ground detail density | 4 | 6 | 5.5 | Matt tracks where people walk, taken from the sim's walk graph: open |
+| Light transport | 5.5 | 7.5 | 6.5 | No shine on any fill light: done. Bounce at twice the resolution in the three largest rooms: open, for a GPU |
+| Atmosphere and sky | 6.5 | 7.5 | 7.5 | A shaft of sun in the Forum's air: done |
+| Distance fidelity | 4 | 7 | 6.5 | Simpler far versions of arches, tags and storeys: in part (each repeated part has a distance, none has a second model) |
+| Water | 5.5 | 6.5 | 5 | A lit floor 40 cm under the surface: done in both basins. Falling water as a sheet: open |
+| Motion | 5 | 6.5 | 4.5 | More than one pose in the line: done. Judge it moving: nobody has yet |
+| Colour script and composition | 8 | 8.5 | 8 | The Forum as the turn from lamplight to daylight: done |
+| Performance | - | - | - | Unmeasured on a GPU; `NOTES.md` 2 has what each view asks for, `tools/frame_time.gd` measures it |
 
 ## 4. Room by room
 
-| Zone | Critic | Its one change | Done |
-|---|---:|---|---|
-| I The South Gate | 5 | a queue in the forecourt | yes, from the road; with a tea stand, mats, a rack, families |
-| II The Hall of Petitions | 7.5 | the giant's cause | yes, though not by a lens |
-| III The Register | 7 | daylight of one colour from every window | yes |
-| IV The Undercroft | 7.5 | go down to it, 3 m, to one side | yes |
-| V The Throat | 6.5 | a landing every 30 treads, every second one with something on it | yes; every one of the fifteen has |
-| VI The Roll | 7.5 | plates grouped by house; one goes out as one passes | yes |
-| VII The Forum and the well | 6.5 | open to its foot; something in its middle | yes: a water clock, a lantern, a green line one can read |
-| VIII The Refuge | 4 | a grey floor, one pool of light, masks watching | yes |
-| IX A Gold House | 7.5 | no fog on the window, no ruled cut in the sun | yes; and a front on the Well |
-| X The suite, kept | 7 | the robe in the chair, the lamp beyond it | yes |
-| X The suite, held | 6.5 | pegs without masks, a stripped bed, locked doors | yes |
-| XI The Ancestors' Gallery | 5 | closed eyes one can see, lit from above | yes |
-| XII The Hall of Last Light | 5 | one opening on the sun's line, ending in the basin | yes: three on one slope, ending on the carver's chair |
-| XIII The Long Quiet | 5.5 | close the shell, raise the light | yes |
-| XIV The Lantern | 6 | mirrors that reflect | yes |
+| Zone | First | Second | The change the second one asks for | Done |
+|---|---:|---:|---|---|
+| I The South Gate | 5 | 6 | the colossus sculpted properly, the crowd camped round its foot | yes |
+| II The Hall of Petitions | 7.5 | 8 | a door one can see from the queue | yes |
+| II Its near side, store and porters' room | | 6 | the beam visible from lamp to figure to shadow | yes |
+| III The Register | 7 | 8 | fewer rods before the tags | yes |
+| IV The Undercroft | 7.5 | 8 (the Cut 5) | the white face with its features; a narrower Cut | yes |
+| V The Throat | 6.5 | 7 | the visor's view without its grid | yes |
+| VI The Roll | 7.5 | 8 | a dim spill from the names on the floor and on the readers' backs | yes |
+| VII The Forum and the well | 6.5 | 5.5 | the sun, as one shaft that reaches the tables | yes |
+| VII The Hanging Farms | | 7 | light boxes lit along their whole length | yes |
+| VIII The Refuge | 4 | 6.5 | light thrown back by the lit floor | yes |
+| IX A Gold House | 7.5 | 8 | water with something in it, leaves at life size | yes |
+| X The suite, kept | 7 | 8 | clean edges to the sun | yes |
+| X The suite, held | 6.5 | 7 | the slits drawn between the shutters, the bars gone from the floor | yes |
+| XI The Ancestors' Gallery | 5 | 6.5 | a gold line along both skirtings, a vault one can make out | yes |
+| XII The Hall of Last Light | 5 | 7.5 | the ray seen in all three rooms, ending on the chair | yes |
+| XIII The Long Quiet | 5.5 | 8 | the letters at the foot of the bath | no (C28) |
+| XIV The Lantern | 6 | 6.5 (belvedere 8) | hedges at 0.6 m, the wheel out of the lift's way | yes |
 
-Five things it said must not be touched. They were shot again after every round, and this is what became of them:
+"Yes" says that it was done and can be seen in the picture, not that anybody has given it the two marks.
+
+Five things the first one said must not be touched. They were shot again after every round, and this is what became of them:
 
 - *The giant over the black floor (05).* The picture is the same. What makes it is not: a lamp and a flat figure throw that shadow now.
 - *The look back through the Register's door (12).* The stone burns in the doorway as it did, with the doll before it, which nobody could make out before.
@@ -103,9 +157,28 @@ Five things it said must not be touched. They were shot again after every round,
 - *The wall of masks with one gap (35); the sheeted room that wakes to amber (45, 46).* As they were, and the antechamber's floor and runner can be seen.
 - *The House's axis, both ways (32, 33).* As it was; the gold mask over the door keeps its features, where the sun had burnt them out.
 
+Of the second critic's own five, four are on this list again (the giant with the figure in the doorway, the white face, the House's axis) or stand as they were (the Roll's lit
+names, the Long Quiet).
+
 ## 5. Declined
 
 - **A lens before the giant's lamp.** A lens explains the shadow to a physicist; a bare lamp explains it to anyone.
 - **A lower noon sun, to suit the openings.** The site is where it is. The openings moved.
 - **The Heir's chair turned to face the petitioners.** Nobody sits in it, and it faces the stone they see from the other side.
 - **Less black.** The Roll, the Chamber and the carriage of the Long Quiet stay as dark as they were. They have edges now.
+- **Masks that differ.** Thirty alike on a wall are what the wall is there to say.
+- **The hostel's doors taken out.** They are doors: people come home through them.
+- **The letters moved to the bath's foot.** The room is on the list of what is not to be touched, and it is right.
+
+## 6. The next round, if there is one
+
+In the order of what they would bring.
+
+1. Walk it on a GPU, with the characters installed. Everything here has been judged from stills of a building whose people move, whose water falls and whose dust drifts.
+2. Worn tracks on the floors from the sim's own walk graph: it knows where people go.
+3. Falling water as a sheet, and rings where something drops into still water.
+4. A second model for what is seen from afar (arches, tags, storeys): the parts have distances, not levels.
+5. A third and a fourth lamp, bench and rail; a porter with a chest on their shoulder.
+6. The rest of the plan: nine more bays of the Refuge, the other three wells, the houses of the other eleven.
+7. Small things known and left: a faint hatching of light beside some pilasters, a wobbly edge of light on one pier of the great hall, reflections on the side aisles' floors that end in a hard line
+   (the engine's, for what is off the screen), a dark ring on the ceiling over two hanging lamps, and rivets on two narrow strips of the visor.

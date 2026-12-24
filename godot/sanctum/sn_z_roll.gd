@@ -103,7 +103,7 @@ static func build(z: Node3D) -> void:
 		return true, {"sub": "Down to the Visor", "reach": 3.0})
 	# the way out to the light
 	# (as deep as leaves the last twenty centimetres to the Forum's own wall)
-	k.wall("dark", Vector2(-HX, L), Vector2(HX, L), 0.357, 0.0, 10.3, [{"s": HX, "w": 7.6, "h": 8.4, "head": "step", "n": 5, "rise": 2.6}], {"at": Vector2(0, -20), "orders": 2, "od": 0.14, "os": 0.2, "sillkey": "brass", "revkey": "bas"})
+	k.wall("dark", Vector2(-HX, L), Vector2(HX, L), 0.357, 0.0, 10.3, [{"s": HX, "w": 7.6, "h": 8.4, "head": "step", "n": 5, "rise": 2.6}], {"at": Vector2(0, -20), "orders": 2, "od": 0.14, "os": 0.2, "sillkey": "bas", "revkey": "bas"})      # (a sill of brass under that much day lay in the black floor as a yellow patch nobody could explain: the bounced light mirrors it)
 	# the keeper's lectern, a third of the way: the book of those who have withdrawn
 	k.push(Transform3D(Basis.IDENTITY, Vector3(0, 0, -20.0)))
 	k.prism("blk", Kit.cruci(0.62, 0.42, 3, 0.07), 0.0, 0.14)
@@ -146,7 +146,7 @@ static func _light(z: Node3D, bay: float) -> void:
 	var len := absf(L) - 5.0
 	for s: float in [-1.0, 1.0]:
 		for i in 2:
-			z.call("area", Vector3(s * (HX - 0.1), 4.4, -2.6 - len * (0.25 + 0.5 * i)), Vector3(-s, 0, 0), len * 0.5, 6.4, am, 0.030, 14.0, {"fog": 1.2, "spec": 0.0, "nogi": true})
+			z.call("area", Vector3(s * (HX - 0.1), 4.4, -2.6 - len * (0.25 + 0.5 * i)), Vector3(-s, 0, 0), len * 0.5, 6.4, am, 0.044, 14.0, {"fog": 1.2, "spec": 0.0, "nogi": true})      # (what three hundred lit names shed on the floor before them and on the backs of those who read the others)
 		for i in BAYS:
 			z.call("spot", Vector3(s * (HX - 0.55), 0.60, -2.6 - bay * (i + 1.0)), Vector3(s * (HX - 1.1), 0.0, -2.6 - bay * (i + 1.0)), am, 1.1, 3.0, 62.0, {"far": 45.0, "nogi": true, "fog": 0.0, "spec": 0.0})
 	# the keeper's lamp: warm on the page, green through the shade

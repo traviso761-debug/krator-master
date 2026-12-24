@@ -1,7 +1,7 @@
 # The Sanctum, inside (Godot)
 
 The interior of Fulcrum's central arcology, the True Heirs' house, as one walk: from the forecourt under the clouds to the roof
-garden over them. 15 zones, 50 rooms, 101 things to do, 465 residents who live there by the sim layer's rules. `PLAN.md` says what it is and why;
+garden over them. 15 zones, 52 rooms, 107 things to do, 467 residents who live there by the sim layer's rules. `PLAN.md` says what it is and why;
 `NOTES.md` says how it was made; `DELTA.md` what a critic thought of it, before and after; the skill `.claude/skills/grand-interiors` turns that into a method for the next one.
 
 Its plan was `kits/ancients/targets/sanctum/PLAN-INTERIORS.md`; its outside is that folder's build. **Names, rites and numbers are
@@ -30,7 +30,7 @@ game's character pieces where `data/characters/pieces/` is installed, and plain 
 | Frame | Zone | Eye (zone's own metres) | Looks at | FOV |
 |---|---|---|---|---|
 | ground level | `petitions`, the nave | 0, 1.62, -9.5 | 0, 6.5, -60 | 70 |
-| vista | `roof`, from behind the choir | 15, 4.02, 59.6 | -10, 9.5, -30 | 76 |
+| vista | `roof`, from behind the choir | 0, 4.02, 60.6 | 0, 10.6, 0 | 76 |
 
 ## Files
 
@@ -40,6 +40,7 @@ game's character pieces where `data/characters/pieces/` is installed, and plain 
 | `sn_plan.gd` | the plan as data: zones, frames, rooms, ways, and its own audit |
 | `sn_kit.gd`, `sn_parts.gd`, `sn_mats.gd`, `shaders/` | the mason's kit, its repeated parts, the materials |
 | `sn_face.gd`, `sn_smooth.gd` | faces, modelled (never a skull, eyes always shut); rough low-poly statues made round at load, their edges kept |
+| `sn_colossus.gd` | the two gold colossi, cut for being seen from forty metres: the crowned head on the gate and the figure in the atrium's pool |
 | `sn_zone.gd`, `sn_light.gd`, `sn_grade.gd` | a zone's lamps, bake, probes, doors, movers; the bake and its cache; the last colour table (no red) |
 | `sn_z_<zone>.gd`, `sn_forum.gd` | the rooms themselves; the Forum's shops, water clock, lantern and green line |
 | `sn_sim_plan.gd`, `sn_sim_layer.gd` | the residents' plan, and their sim on the shared town modules |
@@ -66,6 +67,8 @@ game's character pieces where `data/characters/pieces/` is installed, and plain 
 | `tools/shadow_cost.gd` | what a view asks for: draw calls for the picture and for the shadows, then every lamp that is drawn anew in every frame and what moves in its reach (`NOTES.md` 2) |
 | `tools/settle.gd` | goes from view to view and prints how a patch of the picture settles, frame by frame: reflections, bounce, fog |
 | `tools/key_clash.gd` | names of materials that two zones give to two stuffs (the last one loaded wins); the walk test's `--part=names` has it, and also finds what a zone draws with and only another gives |
+| `tools/see_part.gd` | one thing out of the kit on a turntable, with one lamp and nothing round it: half a minute where its zone takes three |
+| `tools/frame_time.gd` | what each of the 65 views costs a real graphics card, in milliseconds, as a table. **Not run yet: there was no card** |
 | `tools/grade_preview.py` | tries the colour table on pictures already taken |
 | `tools/zone_template.gd` | a room to start from |
 
@@ -94,7 +97,7 @@ python3 godot/sanctum/tools/audit_plan.py
 Each look that costs something can be left out: `--fx-off=<name>[,<name>]`. `sn_calm` the glitter's damping, `sn_depth32` the lamps' 32 bits of
 shadow depth, `sn_soft` 24 samples in a soft shadow, `sn_full` reflections and bounced light at the screen's full size, `sn_sorted` the choice of lamps
 that bounce, `sn_own` the visitor's shadow, `sn_round` the statues' rounding, `sn_grade` the colour table, `sn_airs` a room's own air, `sn_grille` the
-openwork rails, `sn_shafts` the sunlight one sees in a room's air, `sn_sunbias` the shadow allowance that no longer grows with a lamp's distance, `sn_sound` the sound.
+openwork rails, `sn_shafts` the light one sees in the air (a window's sun, the column down the well, the beam behind the lit screen), `sn_atlas` shadow maps given out by size in 256 MB in place of 64, `sn_sunbias` the shadow allowance that no longer grows with a lamp's distance, `sn_sound` the sound.
 
 A picture batch (`--shot-batch=<file>.json`) takes a list of `{zone, eye, at, fov, out}` in world metres. A line may also `use` prompts, `run` for some
 seconds, stage a state (`do`), wait `until` somebody comes by, say where the visitor stands whose shadow falls (`me`) or how strong the bounced light is

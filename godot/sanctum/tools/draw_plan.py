@@ -248,6 +248,7 @@ def route(plan, out):
     x = 0.0
     boxes = []
     last = None
+    aside = []                                          # rooms off the way: (what it is, where it starts, where the way to it leaves)
     for rid in ROUTE:
         r = rooms[rid]
         P = [local(plan, r["zone"], *q) for q in r["poly"]]
@@ -256,12 +257,18 @@ def route(plan, out):
             ln = 40.0
         if rid == "gate.fore":
             ln = 60.0
-        lift = last is not None and abs(r["y"] - last["y"]) > 8 and rid != "thr.shaft" and last["id"] != "thr.shaft"
+        lift = last is not None and abs(r["y"] - last["y"]) > 8 and rid != "thr.shaft"
         if lift:
             x += 9.0
         boxes.append((r, x, ln, lift))
         x += ln
         last = r
+        if rid == "well.arcade":
+            u = x + 9.0
+            for q in ("ref.lock", "ref.theatre"):
+                P = [local(plan, "refuge", *p) for p in rooms[q]["poly"]]
+                aside.append((rooms[q], u, max(p[1] for p in P) - min(p[1] for p in P)))
+                u += aside[-1][2]
     W, H = int((x + 40) * ppm + 60 * S), int(430 * ppm / 1.0 + 170 * S)
     im = Image.new("RGB", (W, H), (0, 0, 0))
     d = ImageDraw.Draw(im)
@@ -274,9 +281,9 @@ def route(plan, out):
     for i, (r, a, ln, lift) in enumerate(boxes):
         z = plan["zones"][r["zone"]]
         col = lux_col(float(z.get("lux", 40)))
-        y, h = r["y"], min(r["h"], 60)
-        if lift:
-            d.line([(X(a - 4.5), Y(pts[-1][1])), (X(a - 4.5), Y(y + 0.0))], fill=GOLD, width=2 * S)
+        y, h = r["y"], min(r["h"], 90)
+        if lift:      # (from the Throat's highest landing the Trunk's own car)
+            d.line([(X(a - 4.5), Y(75.0 if boxes[i - 1][0]["id"] == "thr.shaft" else pts[-1][1])), (X(a - 4.5), Y(y + 0.0))], fill=GOLD, width=2 * S)
         if r["id"] == "thr.shaft":
             d.rectangle([X(a), Y(y + h), X(a + ln), Y(y)], fill=(30, 25, 22), outline=DIM)
             n = 7
@@ -288,8 +295,13 @@ def route(plan, out):
             d.rectangle([X(a + 10), Y(345), X(a + ln - 10), Y(75)], outline=(96, 88, 70), width=S)
             d.rectangle([X(a), Y(y + h), X(a + ln), Y(y)], fill=col, outline=(0, 0, 0))
         pts.append((a + ln, y))
-    for r, a, ln, lift in boxes:      # (the names over all the rooms: one drawn with its own room went under the next)
-        y, h = r["y"], min(r["h"], 60)
+    if aside:
+        y1, a = aside[0][0]["y"], aside[0][1]
+        d.line([(X(a - 4.5), Y(135.0)), (X(a - 4.5), Y(y1)), (X(a), Y(y1))], fill=(140, 112, 66), width=2 * S)
+        for r, a, ln in aside:
+            d.rectangle([X(a), Y(r["y"] + r["h"]), X(a + ln), Y(r["y"])], fill=lux_col(float(plan["zones"][r["zone"]].get("lux", 40))), outline=(0, 0, 0))
+    for r, a, ln, lift in boxes + [(*q, False) for q in aside]:      # (the names over all the rooms: one drawn with its own room went under the next)
+        y, h = r["y"], min(r["h"], 90)
         if ln > 14 or r["id"] in ("fun.unrobe", "fun.carve", "gal.round"):
             t = Image.new("L", (520 * S, 20 * S), 0)
             ImageDraw.Draw(t).text((0, 0), r["name"], font=font(13 * S), fill=255)
@@ -297,7 +309,7 @@ def route(plan, out):
             im.paste(Image.new("RGB", t.size, CREAM), (int(X(a + ln / 2) - 6 * S), int(Y(y + h) - t.height - 5 * S)), t)
     d.line([(X(0), Y(0)), (X(x), Y(0))], fill=DIM, width=S)
     d.text((44 * S, 24 * S), "The way through, unrolled", font=font(30 * S), fill=CREAM)
-    d.text((44 * S, 62 * S), "every room at its own length and height, coloured by how much light it is kept in; gold is a climb or a lift", font=font(16 * S, italic=True), fill=DIM)
+    d.text((44 * S, 62 * S), "every room at its own length and height, coloured by how much light it is kept in; gold is a climb or a lift, dull gold the way aside to the Refuge", font=font(16 * S, italic=True), fill=DIM)
     scale_bar(d, 44 * S, H - 42 * S, ppm, 50)
     im.resize((W // S, H // S), Image.LANCZOS).save(f"{out}/00_route.jpg", quality=92)
 

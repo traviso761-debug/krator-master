@@ -136,12 +136,13 @@ static func bust(k: Kit, at: Transform3D, key := "gold.cast") -> void:
 
 
 ## the cloth from the crown to the shoulders, in one piece round the back, in pleats, a cord along either edge. long: as far as the edge of the
-## shoulders themselves (a bust seen from under it shows the sky between a hem and what the hem does not reach)
+## shoulders themselves and down behind them to the plinth (a bust seen from under it shows the sky between a hem and what the hem does not
+## reach; and with its plinth behind a parapet it hovers)
 static func hood(p: Kit, key: String, hw: float, long := false) -> void:
 	var rows: Array = []
 	var cut := [[1.02, 0.93, 0.02, 1.36], [0.62, 1.04, -0.04, 1.47], [0.12, 1.17, -0.14, 1.55], [-0.50, 1.30, -0.20, 1.55], [-1.12, 1.40, -0.18, 1.47], [-1.66, 1.46, -0.06, 1.38], [-2.02, 1.47, 0.05, 1.34]]
 	if long:
-		cut.append_array([[-2.28, 1.59, 0.03, 1.42], [-2.50, 1.66, 0.01, 1.47]])
+		cut.append_array([[-2.28, 1.59, 0.03, 1.42], [-2.50, 1.66, 0.01, 1.47], [-2.68, 1.69, 0.00, 1.49], [-2.81, 1.70, 0.00, 1.50]])
 	for q: Array in cut:
 		var row := PackedVector3Array()
 		for i in 105:

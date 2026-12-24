@@ -36,7 +36,7 @@ const BEAM := 0.55                       # half the height of the shaft that get
 const SW := 1.1                          # ... and its width
 const BORE := 0.62                       # half the shaft's own bore: the light does not touch it
 
-const KEYS := ["cream", "ash", "ashd", "cal", "blk", "alab", "obs", "obs.v", "brz", "brzb", "brass", "gilt", "iron", "verd", "neph", "musl", "velv", "dam", "blkc", "mask", "wood", "cel", "parch", "rug",
+const KEYS := ["cream", "ash", "ashd", "cal", "blk", "alab", "obs", "obs.v", "brz", "brzb", "brass", "gilt", "iron", "verd", "neph", "musl", "velv", "dam", "blkc", "mask", "wood", "woods", "cel", "parch", "rug",
 	"f.pale", "f.black", "g.warm", "g.dim", "g.white", "g.neph", "g.off", "glass", "water", "hd.b", "hd.w", "hd.c", "hd.k", "brzd", "felt", "g.day"]
 
 
@@ -575,17 +575,50 @@ static func _carving(k: Kit, z: Node3D) -> void:
 	z.call("bronze", "Withdraw", d3, 1.6, 2.9, {"near": 2.2, "when": _only(z, d3), "key": "brz"})
 
 
-## sixty chisels, by width, in green velvet
-static func _chisels(k: Kit, j: int) -> void:
+## what he works with, a kind to a rail: below, the mallets, heads up, and what he measures with; then the chisels, a flat one and a toothed one by
+## turns, from the broad one down to the one for eyelids; over them rasps and rifflers. One hook is empty: that one is in his hand
+static func _chisels(k: Kit, _j: int) -> void:
 	for r in 3:
-		for q in 15:
-			var x := -1.66 + 0.237 * q
-			var l := 0.52 - 0.016 * q - 0.03 * r
-			var y := 1.42 + 0.92 * r
-			k.bx("brass", x - 0.012 - 0.0007 * q, y, -0.39, x + 0.012 + 0.0007 * q, y + l * 0.62, -0.365, 0.003)
-			k.bx("wood", x - 0.020, y + l * 0.62, -0.395, x + 0.020, y + l, -0.355, 0.008)
-			k.bx("brz", x - 0.018 - 0.0012 * q, y - 0.05, -0.386, x + 0.018 + 0.0012 * q, y, -0.372, 0.0)
 		k.bx("brz", -1.8, 1.60 + 0.92 * r, -0.40, 1.8, 1.63 + 0.92 * r, -0.345, 0.004, "n")
+	k.bx("brz", -1.76, 1.60, -0.312, 0.02, 1.63, -0.300, 0.0, "")      # (the mallets hang in a slot)
+	for x: float in [-1.76, -0.87, 0.02]:
+		k.bx("brz", x - 0.008, 1.60, -0.35, x + 0.008, 1.63, -0.300, 0.0, "")
+	for q in 5:
+		var m := 1.0 - 0.10 * q
+		k.push(Transform3D(Basis(Vector3.UP, q * 1.7), Vector3(-1.56 + 0.345 * q, 1.63, -0.328)))
+		k.lathe("wood", PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.034, 0.0), Vector2(0.050 * m, 0.012), Vector2(0.058 * m, 0.115 * m), Vector2(0.052 * m, 0.150 * m), Vector2(0.030 * m, 0.168 * m), Vector2(0.0, 0.170 * m)]), 18)
+		k.lathe("woods", PackedVector2Array([Vector2(0.0, -0.24 * m), Vector2(0.013, -0.238 * m), Vector2(0.0145, -0.17 * m), Vector2(0.0115, -0.03), Vector2(0.0115, 0.0)]), 10)
+		k.pop()
+	for q in 4:      # callipers, each set to something
+		var x := 0.36 + 0.38 * q
+		var o := 0.105 - 0.014 * q
+		var gap: float = [0.030, 0.012, 0.045, 0.004][q]
+		for e: float in [-1.0, 1.0]:
+			k.tube("brass", Kit.bend(PackedVector3Array([Vector3(x, 1.612, -0.330), Vector3(x + e * o, 1.53, -0.330), Vector3(x + e * o, 1.36 + 0.02 * q, -0.330), Vector3(x + e * gap, 1.24 + 0.03 * q, -0.330)]), 0.07, 5), 0.0052, 6, true)
+		k.push(Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3(x, 1.612, -0.342)))
+		k.lathe("gilt", PackedVector2Array([Vector2(0.016, 0.0), Vector2(0.016, 0.020), Vector2(0.0, 0.022)]), 14)
+		k.pop()
+	for q in 15:
+		var x := -1.66 + 0.237 * q
+		var y := 2.34
+		if q != 9:
+			var l := 0.50 - 0.014 * q
+			var w := lerpf(0.034, 0.007, q / 14.0)
+			k.bx("iron", x - 0.0085, y, -0.387, x + 0.0085, y + l * 0.62, -0.369, 0.003)
+			k.bx("wood", x - 0.018, y + l * 0.62, -0.396, x + 0.018, y + l, -0.360, 0.008)
+			k.bx("brass", x - 0.0195, y + l * 0.62 - 0.004, -0.3975, x + 0.0195, y + l * 0.62 + 0.014, -0.3585, 0.0)
+			k.bx("brz", x - w, y - 0.055, -0.384, x + w, y, -0.372, 0.0)
+			if q % 2 == 1 and w > 0.012:
+				for e in 3:
+					k.bx("brz", x + (e - 1) * w * 0.70 - w * 0.22, y - 0.072, -0.384, x + (e - 1) * w * 0.70 + w * 0.22, y - 0.055, -0.372, 0.0)
+		y = 3.24
+		var h: float = [0.52, 0.40, 0.31, 0.46, 0.34][q % 5]
+		if q % 3 == 2:      # a riffler: round, and bent at its end
+			k.tube("iron", PackedVector3Array([Vector3(x, y + 0.24, -0.378), Vector3(x, y + 0.26 - h * 0.62, -0.378), Vector3(x + 0.010, y + 0.22 - h * 0.76, -0.372), Vector3(x + 0.026, y + 0.20 - h * 0.86, -0.368)]), [0.007, 0.0075, 0.0085, 0.003], 7)
+		else:
+			var w := 0.021 - 0.008 * float(q % 2)
+			k.bx("iron", x - w, y + 0.24 - h * 0.80, -0.385, x + w, y + 0.24, -0.373, 0.0)
+		k.lathe_at("woods" if q % 2 == 0 else "wood", Vector2(x, -0.377), PackedVector2Array([Vector2(0.0, y + 0.225), Vector2(0.011, y + 0.225), Vector2(0.018, y + 0.25), Vector2(0.0205, y + 0.31), Vector2(0.014, y + 0.36), Vector2(0.0, y + 0.368)]), 12)
 
 
 ## what has been made here: heads on a shelf, the newest still white, and a space for the next

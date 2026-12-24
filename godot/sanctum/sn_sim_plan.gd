@@ -382,9 +382,7 @@ func _near_side() -> void:
 				link(nn, nn + "n")
 				link("fore.%s.%dg" % [s, i - 1], nn + "g")
 		link("fore.%s.1" % s, "fore.%s.1g" % s)      # (between the benches)
-		link("fore.%s.2" % s, "fore.%s.2g" % s)
-		if s == "e":
-			link("fore.e.0", "fore.e.0g")
+		link("fore.%s.2" % s, "fore.%s.2g" % s)      # (and none at the first pair of masts: there stand the tea and the letters)
 	# the line itself (sn_z_gate.gd `line`), each to be reached from the nearest node of the lane behind it
 	node("fore.w.la", at("gate", Vector3(-5.8, -0.5, 62.4)))
 	node("fore.w.lb", at("gate", Vector3(-5.8, -0.5, 73.6)))
@@ -433,11 +431,11 @@ func _near_side() -> void:
 	for q: Array in [[-13.95, 78.1, -0.5, "w.2"], [-13.9, 79.4, -0.44, "w.2"]]:
 		spot(fc, at("gate", Vector3(q[0], -0.5, q[1])), yaw_of("gate", PI * float(q[2])), "fore." + str(q[3]))
 	node("fore.let.a", at("gate", Vector3(13.7, -0.5, 56.1)))
-	node("fore.let.b", at("gate", Vector3(16.15, -0.5, 56.1)))
-	node("fore.let", at("gate", Vector3(16.15, -0.38, 58.4)))
+	node("fore.let.b", at("gate", Vector3(16.06, -0.5, 56.1)))
+	node("fore.let", at("gate", Vector3(16.06, -0.38, 58.4)))
 	chain(["fore.e.0", "fore.let.a", "fore.let.b", "fore.let"])
 	var lt := place("near.letters", "post", "the counter where letters are written", "gate", "fore.let", {"side": "near", "posts": 1})
-	spot(lt, at("gate", Vector3(16.15, -0.38, 58.55)), yaw_of("gate", -PI * 0.5), "fore.let")
+	spot(lt, at("gate", Vector3(16.06, -0.38, 58.55)), yaw_of("gate", -PI * 0.5), "fore.let")
 	for x: float in [-0.62, 0.62]:
 		seat("sn_letter_stool", at("gate", Vector3(13.98, -0.5, 58.6 + x)), yaw_of("gate", PI * 0.5), Vector3(0.42, 0.45, 0.42), "near.fore", 0.45, "fore.e.0")
 	var am := place("near.atrium", "yard", "the south atrium", "gate", "gate.a4", {"side": "near", "acts": ["READ", "SOCIALIZE"]})
@@ -459,14 +457,14 @@ func _near_side() -> void:
 	node("gate.cl.o", at("gate", f2 * Vector3(0.0, 0, 1.4)))
 	node("gate.cl.i", at("gate", f2 * Vector3(0.55, 0, -3.1)))
 	node("gate.cl.f", at("gate", f2 * Vector3(2.45, 0, -3.4)))
-	node("gate.cl.g", at("gate", f2 * Vector3(2.45, 0, -4.72)))
-	node("gate.cl.k", at("gate", f2 * Vector3(0.0, 0, -4.72)))
+	node("gate.cl.g", at("gate", f2 * Vector3(2.45, 0, -5.02)))
+	node("gate.cl.k", at("gate", f2 * Vector3(0.0, 0, -5.02)))
 	chain(["gate.a2", "gate.cl.o", "gate.cl.i", "gate.cl.f", "gate.cl.g", "gate.cl.k"])
 	node("gate.wa.o", at("gate", f3 * Vector3(0.0, 0, 1.4)))
 	node("gate.wa.i", at("gate", f3 * Vector3(0.6, 0, -4.4)))
 	chain(["gate.a4", "gate.wa.o", "gate.wa.i"])
 	var ck := place("near.cloaks", "post", "the cloakroom", "gate", "gate.cl.k", {"side": "near", "posts": 1})
-	spot(ck, at("gate", f2 * Vector3(-0.35, 0, -4.72)), yaw_of("gate", f2.basis.get_euler().y), "gate.cl.k")
+	spot(ck, at("gate", f2 * Vector3(-0.35, 0, -4.96)), yaw_of("gate", f2.basis.get_euler().y), "gate.cl.k")
 	spot(am, at("gate", f2 * Vector3(0.55, 0, -3.44)), yaw_of("gate", f2.basis.get_euler().y + PI), "gate.cl.i")
 	for x: float in [0.48, 2.34]:
 		spot(am, at("gate", f3 * Vector3(x, 0, -6.02)), yaw_of("gate", f3.basis.get_euler().y + PI), "gate.wa.i")
@@ -531,8 +529,8 @@ func _near_side() -> void:
 		for h in 3:
 			var b: Array = []
 			var yb := 21.4 if s < 0.0 else 24.6
-			for j in 11:
-				b.append(R.call(-10.5 + 2.1 * j, 3.6 + 2.2 * h, yb))
+			for j in 11 + int(h == 2):      # (the last row has one more: whoever writes letters at the gate and whoever minds the cloaks live here as well)
+				b.append(R.call(-10.5 + 2.1 * j - 1.05 * int(h == 2), 3.6 + 2.2 * h, yb))
 			home("home.ward.%s%d" % [nm, h + 1], "the clerks' %s ward, %s row" % ["lower" if s < 0.0 else "upper", ["first", "second", "third"][h]], "near", last, R.call(s * 6.0, 2.7 + 2.2 * h, yb), b, "register")
 	# the Paper Gate and the undercroft
 	node("paper.a", R.call(0.0, -37.6))

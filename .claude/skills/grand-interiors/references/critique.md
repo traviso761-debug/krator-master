@@ -62,6 +62,22 @@ Ask for (5). It is what stops a second draft from curing the best things to deat
 7. Then ask what the building still lacks that no critic would ask for. The second draft's best rooms (a workshop, a servant's cell, a tea room on the
    roof) answered no finding: they came of having to think about the place again.
 
+## 3b. A second critic, after the second draft
+
+Another fresh agent, the same brief, the same views, and **not a word of the first report**.
+
+- **It marks what the maker can no longer see.** The maker had given the second draft marks of its own first. They were a mark too high on average, and a mark and a half for
+  the water and the plants. Ask for the marks of somebody else, or write none.
+- **It can sink a room one has just worked on.** The square had been given a clock, a lantern and six shops, and fell from 6.5 to 5.5: it had been given no sun. A room that sinks between two
+  critics has been furnished and not cured.
+- **What two strangers say without knowing of each other is the building's habit.** Eight of its 41 findings had been on the first list too, in other rooms or half cured: a way on that is not shown, black with
+  nothing to hold it, ruled edges of light, an empty forecourt, a rail that hides the square, a twin room, rust, beams too near a forbidden sign. Look for those eight in every room, not where the critic
+  happened to see them. The other thirty-three had been under the first list all the time (steps of 32 cm, one storey twenty-two times).
+- **Both lists of what must not be touched hold.** When a finding of the second stands against the second's own list (letters to be moved in a room it calls untouchable), the list wins.
+- **Then stop.** One round of cures, checked with the tools, and no third critic: by then the finds are matters of taste, and what is really open (how it moves, how it runs) no still can say.
+- **The cures want checking more than the first draft did.** They are small, quick and all over the building. This round's made a counter nobody could get behind, a stand across a way, two doors drawn
+  inside out and a slit in a ceiling, all in pictures that had been looked at and passed; the reach and look tests had them in eight minutes.
+
 ## 4. What it will probably say
 
 These are the findings a next building can have cured before it is shown. In the order of what they cost the Sanctum.
@@ -90,6 +106,10 @@ These are the findings a next building can have cured before it is shown. In the
 **Dressing**
 
 - One box of props. One object in every zone that occurs nowhere else, and one set of lamps that tells whose room it is.
+- The way on is a door like any other. It must be the brightest thing at the end of its aisle, and its light lie on the floor before it.
+- Things repeated by a loop: storeys, robes, tools, veins in the marble. An event every few of them, not a random tint.
+- Stairs whose risers were cut to fit the corner. Count them: 15 to 17 cm, and the run they need goes into the wall.
+- The place in front of the building is a car park with trees. Whoever waits there needs tea, bread, somewhere for their coat, and a reason to talk to somebody.
 - Shops with nothing in them. A box behind the pane, its own lamp, ten goods of one trade.
 - Things that read as something else from ten metres (folded papers as petals, a mask as an egg, a capsule as a candle). Look at the thing at the size it
   has in the picture, not in its test room.

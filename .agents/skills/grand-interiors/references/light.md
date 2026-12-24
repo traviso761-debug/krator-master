@@ -136,6 +136,29 @@ A figure a metre high thrown eighteen metres tall on a screen (the Sanctum's gia
 - an area light as large as the lit stone, facing the room: the stone's glow alone lights nothing;
 - the visitor needs a shadow too, and it should fall on the same stone.
 
+## A beam in the dust
+
+A shadow theatre behind a screen cannot be read from beside it: one sees a lamp, a figure and a wall. What joins them is the light between, and the fog's cells are too coarse to
+hold its edge. `sn_throw.gdshader` draws it: a pyramid from the point of fire to the four corners of the stone; for each pixel ten samples along the line of sight inside it, each asking the
+figure's own outline whether it is in its shadow. It costs one draw call and fades out by itself where one stands in it (its last metres before the eye). A lamp's
+beam in a small room is nearer than one thinks: fade it over 0.5 to 3 m, not over 1.5 to 9.
+
+## The sun at the bottom of a shaft
+
+A well 210 m deep and 50 m wide sees the noon sun for some minutes a year. The Sanctum's square was "a hotel atrium in the evening" until it was given one:
+
+- **A thing that brings it down**: mirrors on the roof, and hoops of mirror leaves hung under the opening. They can be seen, and that is what makes the light believed.
+- **One lamp far up** (spot, attenuation 0, 3 degrees, shadowed, 5.2, `gi` 1.6), nearly white (1.0, 0.985, 0.95): after five rooms of amber and green anything warmer is one lamp more.
+- **The column of it in the air** (`z.fall`, `sn_fall.gdshader`): a cone from 14 m wide at the top to 5.6 at the floor, `k` 0.015, worked out along the line of sight, so that it has
+  an edge at two hundred metres where the fog has cells metres wide.
+- **Five patches that have gone astray**, each from one leaf that hangs askew, lying among the tables with a thin leaning column of its own (`"xf"`). They do more than the great one: people sit in them.
+- What the lit floor throws back, as one weak lamp without shine 7 m over it.
+
+## Slits between shutters
+
+A room asleep at noon: a blade of cold light the full height between each two leaves (drawn, 3 cm, glowing), a shadowed lamp behind it, its bar on the floor. **Draw the slit first.** With the
+lamps alone the bars on the black floor were the brightest things in the room and belonged to nothing.
+
 ## Glass, water, mirrors
 
 - **A lit window is not a white card.** One colour to a room; the glass 0.4 m back in its reveal; half the strength one first gives it (.55, not
@@ -147,6 +170,8 @@ A figure a metre high thrown eighteen metres tall on a screen (the Sanctum's gia
   `gi_set_use_half_resolution`). In a house of polished floors and narrow reeds ask for both at full size, behind a switch.
 - **A black way needs a lamp at foot height.** A ramp lit from its vault stays black: the floor sees the lamp at a glancing angle and throws it on.
   A lamp at the foot of every rib shows the slope and gives the walk a beat.
+- **A basin that shows something**: pale tiles with a pattern, 40 cm down; under the rim a strip of light 2 cm high with a small lamp every metre and a half (0.62, range 1.7 m) that
+  runs down the tiles beneath it and out over the floor; clear water over it (`KWaterBake.clear_material`, `clear_sigma` 1.4, 0.35, 0.55) and the net of light a moving surface lays on a bed.
 - **Coloured glass is what it does**: multiply what is behind it (`blend_mul`, unshaded, deeper at a glancing angle), never a tinted surface.
 - **A tall glass of water is a lens**: bend the ray twice and read the screen where it then points (`sn_column.gdshader`).
 - **A mirror computes its own reflection** when one must be able to trust it: the sky, the sun, the ground, as formulas (`sn_mirror.gdshader`). A probe

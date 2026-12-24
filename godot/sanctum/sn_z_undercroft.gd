@@ -622,6 +622,12 @@ static func _stalk(k: Kit) -> void:
 			k.bx("g.cyan" if j == 3 else "obs", minf(s * (u + 0.12), s * (u + 0.15)), 0.34, z0, maxf(s * (u + 0.12), s * (u + 0.15)), v + 0.15, z0 + 0.012, 0.0, "n")
 		k.quad("anc", Vector3(-u, v, z0), Vector3(u, v, z0), Vector3(u, ph, z0), Vector3(-u, ph, z0), Vector3.BACK)
 		k.bx("g.cyan" if j == 3 else "obs", -u - 0.12, v + 0.12, z0, u + 0.12, v + 0.15, z0 + 0.012, 0.0, "nwe")
+	# where it meets the Throat's wall: the opening there is as wide as the frames, and a hand narrower than the walls between them
+	var eu: float = CUT_W[3] - 0.12
+	var ev: float = CUT_H[3] - 0.12 + 0.056      # (the floor still climbs here, five centimetres to go: the opening's head is level)
+	for s: float in [-1.0, 1.0]:
+		k.quad("anc", Vector3(minf(s * eu, s * CUT_W[3]), 0, CUT_Z[4] + 0.002), Vector3(maxf(s * eu, s * CUT_W[3]), 0, CUT_Z[4] + 0.002), Vector3(maxf(s * eu, s * CUT_W[3]), CUT_H[3], CUT_Z[4] + 0.002), Vector3(minf(s * eu, s * CUT_W[3]), CUT_H[3], CUT_Z[4] + 0.002), Vector3.BACK)
+	k.quad("anc", Vector3(-eu, ev, CUT_Z[4] + 0.002), Vector3(eu, ev, CUT_Z[4] + 0.002), Vector3(eu, CUT_H[3], CUT_Z[4] + 0.002), Vector3(-eu, CUT_H[3], CUT_Z[4] + 0.002), Vector3.BACK)
 	for i in 6:      # a band of basalt from side to side, for the foot; and over it a rib, with a lamp at each foot: a slope in the dark, and one looks where one treads
 		var zz := HZ - 4.6 - 6.0 * i
 		var j := mini(i + 1, 3)

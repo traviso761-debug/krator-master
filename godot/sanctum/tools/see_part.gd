@@ -7,6 +7,7 @@ extends SceneTree
 ##
 ## --of     a file and a static function in it, called with a kit and --args (JSON)
 ## --put    the function makes a part and returns its name: stand it at the origin
+## --up     lift it so many metres: what hangs from its origin (a curtain, a lamp) is under the floor else
 ## --zone   whose `materials()` to add to the common table (more than one: a comma between them)
 ## --eyes   from where: [eye x, y, z, at x, y, z, fov] each
 
@@ -31,6 +32,7 @@ func _initialize() -> void:
 		(load(f) as Script).call("materials", mats)
 	var at := str(o["of"]).rsplit(":", true, 1)
 	var k := Kit.new()
+	k.push(Transform3D(Basis.IDENTITY, Vector3(0, float(o.get("up", "0")), 0)))
 	var made: Variant = (load(at[0]) as Script).callv(at[1], [k] + (JSON.parse_string(o["args"]) as Array))
 	if o.has("put"):
 		k.put(str(made), Transform3D.IDENTITY)

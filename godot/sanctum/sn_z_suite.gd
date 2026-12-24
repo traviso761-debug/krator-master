@@ -565,7 +565,8 @@ static func _heads(c: Dictionary) -> void:
 		for j in 4:
 			var back := "ony.nh" if c["held"] else "ony.nk"
 			ops.append({"s": 1.42 + 2.55 * j, "w": 1.45, "y": 1.05, "h": 1.75, "head": "step", "n": 3, "rise": 0.36, "fill": back, "fill_d": 0.62, "shut": true})
-			ops.append({"s": 1.42 + 2.55 * j, "w": 1.0, "y": 3.32, "h": 1.5, "head": "step", "n": 3, "rise": 0.32, "fill": back, "fill_d": 0.52, "shut": true})
+			# (with its two orders it has to end under the ceiling's first step, or one looks out over it)
+			ops.append({"s": 1.42 + 2.55 * j, "w": 1.0, "y": 3.32, "h": 1.33, "head": "step", "n": 3, "rise": 0.32, "fill": back, "fill_d": 0.52, "shut": true})
 		k.wall("blk", Vector2(s * w, za), Vector2(s * w, zb), 0.8, 0.0, 5.0, ops, {"at": Vector2(0, -30), "orders": 2, "od": 0.09, "os": 0.13, "revkey": "blk", "sillkey": "brz"})
 		for j in 4:
 			var zz := za - 1.42 - 2.55 * j
