@@ -17,7 +17,8 @@ const MUZZLE := 0.08             # ... or the chest and a muzzle or a beak, whic
 const SUNK := 0.02               # and that the chin may be in it (flesh gives)
 const THERE := 0.02              # metres its hips lie from the spot it is laid on at most
 const OWN := 0.001               # ... and a joint may be off where its build has it on its parent
-const UP := 35.0                 # degrees the head of one awake is down at most
+const UP := 35.0                 # degrees the head of one awake is down on its neck at most,
+const NOSE := 10.0               # ... and its face up from level
 const START := 0.04              # metres a joint may go in a step as one comes to
 const CELL := 0.02               # the chest is felt for in squares of this
 
@@ -103,8 +104,11 @@ func _held(body: String, kind: String) -> void:
 		if k >= 90:
 			lids = minf(lids, fig.blink_open)
 	var a := _nod(fig)
-	ok(who + ": it comes to, lifts its head and opens its eyes, and nothing jumps", most <= START and absf(a.x) <= UP and lids < 0.1,
-		"a joint goes %.0f mm at most in a step; two seconds on the head is %.0f degrees down, the lids %.2f shut" % [most * 1000.0, a.x, lids])
+	var face := fig.global_basis * fig.face_forward()
+	var rise := rad_to_deg(asin(face.normalized().y))
+	ok(who + ": it comes to, lifts its head and opens its eyes, and nothing jumps", most <= START and a.x <= UP and rise <= NOSE and lids < 0.1,
+		"a joint goes %.0f mm at most in a step; two seconds on the head is %.0f degrees down on the neck, the face %.0f %s, the lids %.2f shut" % [
+			most * 1000.0, a.x, absf(rise), "up" if rise > 0.0 else "down", lids])
 	_gone(m)
 
 

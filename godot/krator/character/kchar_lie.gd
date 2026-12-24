@@ -536,13 +536,17 @@ func _leg(s: String, o: String) -> void:
 
 ## a beast leg (kit mods digitigrade): as the leg lies, then let down joint by joint
 func _beast(fig: KCharFigure, s: String) -> void:
+	_as_leg(fig, s)
+	for one: Array in [["DigiThigh", LEG, 0.15], ["DigiShin", KNEE, 0.06], ["DigiHock", KNEE, 0.05], ["DigiPaw", WRIST, 0.03]]:
+		_let_down(s + String(one[0]), s + String(one[0]), one[1], one[2])
+
+
+func _as_leg(fig: KCharFigure, s: String) -> void:
 	for nm: String in BEAST:
 		var a: int = ix[s + String(BEAST[nm])]
 		var b: int = ix[s + nm]
 		var as_leg := G[a].basis * fig.skeleton.get_bone_global_rest(a).basis.inverse() * fig.skeleton.get_bone_global_rest(b).basis
 		_move(b, as_leg * G[b].basis.inverse(), G[b].origin)
-	for one: Array in [["DigiThigh", LEG, 0.15], ["DigiShin", KNEE, 0.06], ["DigiHock", KNEE, 0.05], ["DigiPaw", WRIST, 0.03]]:
-		_let_down(s + String(one[0]), s + String(one[0]), one[1], one[2])
 
 
 func _arm(s: String) -> void:

@@ -30,13 +30,16 @@ const RANSOM_ITEM := "silver"             # what a ransom is paid in (KItems goo
 const VITAL := ["head", "chest", "stomach"]
 const HAND_M := 2.4                       # walked by hand: a body this near is picked up, a restraint this far past its reach dealt with
 const KNEEL_CLIP := "guari_captive_kneel_bound"
-const SIT_CLIP := "sit_floor"
+const FLOOR_CLIP := "sit_crosslegged"
+const BENCH_CLIP := "ual_sit"
 const GETUP_CLIP := "ual_get_up"
-## a restraint's places: where each captive is held, in its own frame (+Z its front), and how he is held there
+## a restraint's places: where each captive is held, in its own frame (+Z its front), on what he kneels or sets his feet,
+## and how he is held there: "seat", what he sits on, over that (0: he sits on that itself); "back", how far behind the
+## place his back is, 0.1 m off the wall; "room", how far to each side his clothes may lie, inside the bars
 const KINDS := {
 	"pole": {"label": "prisoner pole", "places": [Vector3(0.0, 0.0, 0.42)], "hold": "kneel", "r": 0.75, "h": 0.7, "verb": "Tie %s to the pole"},
-	"cage": {"label": "cage", "places": [Vector3(0.0, 0.08, -0.15)], "hold": "sit", "r": 0.95, "h": 0.8, "verb": "Lock %s in the cage"},
-	"cell": {"label": "cell", "places": [Vector3(-0.9, 0.06, -0.65), Vector3(0.0, 0.06, -0.7), Vector3(0.9, 0.06, -0.65)], "hold": "sit", "r": 1.5, "h": 1.0, "verb": "Lock %s in the cell"},
+	"cage": {"label": "cage", "places": [Vector3(0.0, 0.14, 0.0)], "hold": "sit", "seat": 0.0, "room": 0.76, "r": 0.95, "h": 0.8, "verb": "Lock %s in the cage"},
+	"cell": {"label": "cell", "places": [Vector3(-0.9, 0.06, -0.62), Vector3(0.0, 0.06, -0.62), Vector3(0.9, 0.06, -0.62)], "hold": "sit", "seat": 0.39, "back": 0.38, "r": 1.5, "h": 1.0, "verb": "Lock %s in the cell"},
 }
 
 signal said(text: String)
@@ -562,7 +565,8 @@ func ransom_value(m: Node3D) -> int:
 	return int(round((60.0 + 240.0 * skill + gear * 4.0) / 10.0)) * 10
 
 
-## one out cold put where he is held: kneeling bound at the pole, sitting in a cage or cell, his head on his chest
+## one out cold put where he is held: kneeling bound at the pole, sitting on the planks of a cage or the bench of a cell,
+## his head on his chest
 func _hold_pose(rec: Dictionary) -> void:
 	var m: Node3D = rec["m"]
 	var r: Dictionary = restraints[str(rec["restraint"])]
@@ -570,7 +574,8 @@ func _hold_pose(rec: Dictionary) -> void:
 	var place: Vector3 = (spec["places"] as Array)[int(rec["place"])]
 	var b := Basis(Vector3.UP, float(r["yaw"]))
 	var at: Vector3 = (r["at"] as Vector3) + b * place
-	at.y = float((party.get("ground_y") as Callable).call(at.x, at.z)) + place.y
+	var sits := str(spec["hold"]) == "sit"       # (on the restraint's own floor, level where the ground is not)
+	at.y = place.y + ((r["at"] as Vector3).y if sits else float((party.get("ground_y") as Callable).call(at.x, at.z)))
 	var fig := m.get("fig") as KCharFigure
 	if fig != null and fig.skeleton != null:
 		fig.hold({})
@@ -582,9 +587,11 @@ func _hold_pose(rec: Dictionary) -> void:
 	if fig == null or fig.skeleton == null:
 		return
 	fig.rest_joints()
-	var clip := KNEEL_CLIP if str(spec["hold"]) == "kneel" else SIT_CLIP
+	var clip := KNEEL_CLIP if not sits else (BENCH_CLIP if float(spec["seat"]) > 0.0 else FLOOR_CLIP)
 	if not fig.player.has_animation(clip):
-		clip = "kneel" if str(spec["hold"]) == "kneel" and fig.player.has_animation("kneel") else ("sit_crosslegged" if fig.player.has_animation("sit_crosslegged") else "idle")
+		clip = "kneel" if not sits and fig.player.has_animation("kneel") else "idle"
+	elif sits:
+		fig.sits_on(clip, float(spec["seat"]), float(spec.get("back", INF)), float(spec.get("room", INF)))
 	rec["clip"] = clip
 	fig.hold_out_cold(clip, 0.35)                # (his head on his chest)
 

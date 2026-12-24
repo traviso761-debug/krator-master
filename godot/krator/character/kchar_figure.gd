@@ -890,6 +890,8 @@ func apply(rec: Dictionary) -> void:
 	_let = -1.0                          # (another body, or other soles: how it lies is worked out anew, and at once)
 	if _lie != null:
 		_lie.clip = ""
+	if _sits != null:                    # (and how it sits)
+		_sits = KCharSit.new(_sits.clip, _sits.high, _sits.back, _sits.room)
 	_face_off.clear()
 	_jaw_set = false
 	_blink_mis_ready = false
@@ -1856,6 +1858,7 @@ func picked_up() -> void:
 		_lie.let_go(self)
 		_lie = null
 	_rise = null
+	_sits = null
 	lying = false
 	_let = -1.0
 
@@ -1888,6 +1891,7 @@ var _rise: KCharRise = null
 func gets_up() -> void:
 	_rise = KCharRise.new(self)
 	_droop = 0.0                         # (its head lay)
+	_sits = null
 
 
 ## the yaw to stand its node with then: the get-ups lie with the head behind them
@@ -2033,6 +2037,33 @@ func _hold_seat() -> void:
 		skeleton.set_bone_pose_position(_hips, (_seat["hips_p"] as Vector3) + morph["d"][_hips])
 
 
+# ---- one its host has sat down (krator/party/kcaptives.gd: in a cage, on the bench of a cell; Godot only, off unless a game
+# asks): it sits on what is there, whatever its build (kchar_sit.gd)
+const KCharSit := preload("res://krator/character/kchar_sit.gd")
+const SIT_EASE := 0.25                   # seconds, as play() fades from a clip to the next
+var _sits: KCharSit = null
+
+
+## in `clip`, which is put on next and at once (hold_out_cold), it sits on something `high` metres over what its node stands
+## on (0: on that itself), with its back so many metres behind its node, or (INF) in the middle of its place, and its clothes
+## at most `room` metres to each side
+func sits_on(clip: String, high: float, back := INF, room := INF) -> void:
+	_sits = KCharSit.new(clip, high, back, room)
+
+
+func _sit(dt: float) -> void:
+	if _sits == null or dt < 0.0:        # (then it is in the pose the last step left)
+		return
+	var on := _clip == _sits.clip
+	if on and not _sits.worked:
+		_sits.work(self)
+	_sits.k = move_toward(_sits.k, 1.0 if on else 0.0, dt / SIT_EASE)
+	if _sits.worked and _sits.k > 0.0:
+		_sits.put(self, smoothstep(0.0, 1.0, _sits.k))
+	else:
+		_sits = null
+
+
 # ---- one out cold, held upright (krator/party/kcaptives.gd: tied to a pole, shut in a cage; Godot only, off unless a game
 # asks): the body stays as a clip has it at one moment, gone through the passes as any other pose, its head hangs on its
 # chest and its eyes are shut. The next clip played is its coming to: it lifts the head in LIFT_S seconds and looks up
@@ -2047,6 +2078,8 @@ var _droop := 0.0                        # how far the head hangs: 0 to 1
 func hold_out_cold(clip: String, at: float) -> void:
 	if not player.has_animation(clip):
 		return
+	if _sits != null and _sits.clip != clip:
+		_sits = null
 	player.stop()                        # (or it would stay in the fade from the clip before)
 	play(clip)
 	player.seek(player.get_animation(clip).length * clampf(at, 0.0, 1.0), true)
@@ -2098,6 +2131,7 @@ func _after_clip(dt: float) -> void:
 	for b: int in as_it_lies:
 		skeleton.set_bone_pose_rotation(b, skeleton.get_bone_pose_rotation(b).slerp(as_it_lies[b], down))
 	_hold_seat()
+	_sit(dt)
 	_toes_flat()
 	_grip()
 	_blade_clear(dt)
@@ -2113,6 +2147,8 @@ func _after_clip(dt: float) -> void:
 	_digitigrade(dt)
 	if _lie != null:
 		_lie.bring_own(self, _let, true)
+	if _sits != null and _sits.worked:
+		_sits.bring_own(self, smoothstep(0.0, 1.0, _sits.k), true)
 	if not _kx.is_empty():
 		KCharExtraplanar.pre_cloth(self, dt)
 	_cloth_step(dt)
@@ -2217,6 +2253,8 @@ func _rest_q(b: int) -> Quaternion:
 
 
 func _look_on() -> float:
+	if _sits != null and _clip == _sits.clip and _sits.off_a_bench():      # (the clip there leans forward, its nose in the air)
+		return 1.0
 	if look.is_empty() or _clip == "" or look.get("not", []).has(_clip):
 		return 0.0
 	return 1.0 if look.get("groups", []).has(_clip_info().get("group", "")) or look.get("clips", []).has(_clip) else 0.0
@@ -4740,14 +4778,19 @@ func _cloth_step(dt: float) -> void:
 			tilted = true
 			grav = dn.normalized() * (C_GRAV / size)
 			ground = -1e9
+	var round_it: KCharSit = _sits if _sits != null and _sits.lies_round() and not tilted else null
 	for c in items:
 		_place_chains(c, _in_clip())
 		for ch in c["chains"]:
 			_rigid(ch)
+		if round_it != null:
+			round_it.lay(self, c, W, ground)
+		for ch in c["chains"]:
 			if c["reset"] or ch["x"].size() != ch["p"].size() or (ch["tw"][0] - ch["x"][0]).length() > 0.4:
 				ch["x"] = ch["tw"].duplicate()
 				ch["xp"] = ch["tw"].duplicate()
-		_ease_follow(c)
+		if round_it == null:
+			_ease_follow(c)
 		c["reset"] = false
 	var ht_up: Transform3D = _gp(_hips) * (_binds[_hips] as Transform3D) if _binds.has(_hips) else _gp(_hips)
 	var hs_up := maxf(ht_up.basis.z.length(), 1e-6)
@@ -4836,13 +4879,19 @@ func _cloth_step(dt: float) -> void:
 				_layered(c, items)
 	for c in items:
 		for ch in c["chains"]:
+			var flat: bool = round_it != null and not (ch["laid"] as PackedVector3Array).is_empty()
+			if flat:                     # (where it was laid)
+				ch["x"] = (ch["tw"] as Array).duplicate()
+				ch["xp"] = (ch["tw"] as Array).duplicate()
 			var M := _rigid(ch)
 			var rq := M.basis.get_rotation_quaternion()
 			var prev := _gp(ch["parent"]).basis.get_rotation_quaternion()
 			var bones: Array = ch["bones"]
+			if flat:                     # (it bends from how it hangs on one who stands)
+				rq = rq.slerp((ch["turn"] as Basis).get_rotation_quaternion(), smoothstep(0.0, 1.0, round_it.k))
 			for k in bones.size():
 				var tw_r: Array = ch.get("tw_rig", ch["tw"])      # (before the leg follow: the joints' rest way under M)
-				var r0: Vector3 = (tw_r[k + 1] - tw_r[k]).normalized()
+				var r0: Vector3 = (tw_r[k + 1] - tw_r[k]).normalized() if not flat else rq * ((ch["p"][k + 1] as Vector3) - (ch["p"][k] as Vector3)).normalized()
 				var r1: Vector3 = (ch["x"][k + 1] - ch["x"][k]).normalized()
 				var wq := (Quaternion(r0, r1) if r0.dot(r1) < 0.99999 else Quaternion()) * rq
 				skeleton.set_bone_pose_rotation(bones[k], (prev.inverse() * wq).normalized())
@@ -4853,14 +4902,14 @@ func _cloth_step(dt: float) -> void:
 					var dv: Vector3 = (ch["x"][k] as Vector3) - (ch["x"][k - 1] as Vector3)
 					var dk := dv.length()
 					var lk: float = ch["len"][k - 1]
-					if dk > lk:
+					if dk > lk and not flat:
 						dv *= (lk + (0.5 if int(ch.get("layer", 0)) > 0 else 0.35) * (dk - lk)) / dk
 					skeleton.set_bone_pose_position(bones[k], prev.inverse() * dv)
 				prev = wq
 
 
 func _seated_shelf() -> Dictionary:
-	if skeleton == null or _hips < 0:
+	if skeleton == null or _hips < 0 or _sits != null and not _sits.off_a_bench():      # (on the floor itself it has no edge to hang over)
 		return {}
 	var ul_l := skeleton.find_bone("LeftUpLeg")
 	var ul_r := skeleton.find_bone("RightUpLeg")
@@ -6808,7 +6857,7 @@ func _digitigrade(dt: float) -> void:
 		var fore_aft := Vector2(a_c.x - h_c.x, a_c.z - h_c.z).length()
 		load_max = maxf(load_max, st * (1.0 - clampf((fore_aft - 0.06) / 0.22, 0.0, 1.0)))
 		reach_max = maxf(reach_max, st * clampf((fore_aft - 0.20) / 0.24, 0.0, 1.0))
-	var want_drop := st_max * (0.018 + 0.014 * load_max + 0.024 * reach_max) * (hip_rest_h / 0.95)
+	var want_drop := st_max * (0.018 + 0.014 * load_max + 0.024 * reach_max) * (hip_rest_h / 0.95) if _sits == null else 0.0     # (its seat bears it)
 	var k_drop := 1.0 - exp(-dt / 0.06) if dt > 0.0 else 1.0
 	_dg["hip_drop"] = float(_dg["hip_drop"]) + (want_drop - float(_dg["hip_drop"])) * k_drop
 	if float(_dg["hip_drop"]) > 1e-5:
