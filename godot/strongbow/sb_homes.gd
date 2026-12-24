@@ -15,6 +15,7 @@ extends Node3D
 ##     stand over it: stone steps go up to those (_steps), beside the terrace's edge, uphill.
 
 const SbHuman := preload("res://strongbow/sb_human.gd")
+const SbFurnish := preload("res://strongbow/sb_furnish.gd")
 const XaRooms := preload("res://xanadu/xa_rooms.gd")
 const XaShapeBody := preload("res://xanadu/xa_shape_body.gd")
 const XaPbrMaterials := preload("res://xanadu/xa_pbr_materials.gd")
@@ -57,6 +58,7 @@ const STEPS_AT := {"xa_scrap_bazaar": {-13.7: -12.0, -7.7: -7.2, -1.7: -1.4, 4.3
 var metrics := {}
 var lots: Array = []                           # KratorMultikitCity's, in this node's frame
 var city_root: Node3D = null
+var rooms: Node3D = null                       # what stands in them (sb_furnish.gd); null without the furniture's pack
 var mask := {}                                 # x0, z0, cell, nx, nz, D (xa_region_ground.gd set_house_mask), this node's x, z
 var _wait := 0.0
 
@@ -139,6 +141,11 @@ func build(plots: Array, X: Transform3D, k: float, feet := false, ground := Call
 	_collide(body, serai, meta["xa_scrap_serai#0"], k)
 	if ground.is_valid():
 		_steps(ground)
+	if SbFurnish.has_pack():
+		rooms = SbFurnish.new()
+		rooms.name = "Rooms"
+		rooms.call("setup", lots)
+		add_child(rooms)
 	var rep: Dictionary = city_root.get_meta("report")
 	metrics.merge({"houses": lots.size(), "massing": int(rep["massing_lots"]) + int((serai.get_meta("report") as Dictionary)["massing_lots"]), "in_hill": in_hill,
 		"multimeshes": int(rep["multimesh_nodes"]), "ms": Time.get_ticks_msec() - t0})

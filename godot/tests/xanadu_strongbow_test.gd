@@ -9,8 +9,10 @@ const SbHuman := preload("res://strongbow/sb_human.gd")
 const SbSeat := preload("res://strongbow/sb_seat.gd")
 const SbRefit := preload("res://strongbow/sb_refit.gd")
 const SbHomes := preload("res://strongbow/sb_homes.gd")
-const SbMount := preload("res://xanadu/xa_strongbow_mount.gd")
+const SbFurnish := preload("res://strongbow/sb_furnish.gd")
+const XaFurnish := preload("res://xanadu/xa_furnish.gd")
 const XaRooms := preload("res://xanadu/xa_rooms.gd")
+const SbMount := preload("res://xanadu/xa_strongbow_mount.gd")
 
 var scene: Node3D = null
 var frame := 0
@@ -547,6 +549,85 @@ func _homes(homes: Node3D, P: Array, k: float, X: Transform3D) -> void:
 	ok("  negative: a row's are not a house's (%.2f m off)" % fit.call("xa_scrap_house", "xa_scrap_row"), float(fit.call("xa_scrap_house", "xa_scrap_row")) > 2.0)
 	ok("  their ground floors are boarded (%d rooms' floors)" % int(M.get("floors", 0)), int(M.get("floors", 0)) >= int(M["hollow"]) and homes.has_node("Floors"))
 	_hill(homes, P, k)
+	_inside(homes)
+
+
+## THE ROOMS FURNISHED (strongbow/sb_furnish.gd): the town's houses and its farms
+func _inside(homes: Node3D) -> void:
+	var fu: Node3D = homes.get("rooms")
+	ok("the houses' rooms are furnished", fu != null)
+	if fu == null:
+		return
+	var Ls: Array = fu.get("lots")
+	var St: Dictionary = fu.get("stats")
+	# every house standing is furnished or solid, and every farm is furnished
+	var all: Array = homes.get("lots")
+	var farms := all.filter(func(L: Dictionary) -> bool: return L["key"] == "xa_scrap_farm").size()
+	var n := {"rooms": 0, "bare": 0, "pieces": 0, "out": 0, "off": 0, "door": 0, "out1": 0, "lamps": 0, "astray": 0, "farms": 0, "dark": 0, "dim": 0}
+	var atmos: Node = (load("res://krator/atmos.gd") as GDScript).new()
+	var D: Dictionary = XaFurnish.dims()
+	for L: Dictionary in Ls:
+		var p: Dictionary = SbFurnish.plan(L)
+		var it: Dictionary = XaRooms.item(L["key"], 0)
+		var inv := XaRooms._xf(L).affine_inverse()
+		var by := {}
+		for R: Dictionary in it["rooms"]:
+			if bool(R["open"]):
+				by["%s.%s" % [L["id"], R["id"]]] = [R, 0]
+		n["farms"] += 1 if L["key"] == "xa_scrap_farm" else 0
+		for r: Dictionary in p["records"]:
+			var id := str(r["room"]).get_slice("~", 0)
+			n["pieces"] += 1
+			if not by.has(id):
+				n["out"] += 1
+				continue
+			by[id][1] += 1
+			var R: Dictionary = by[id][0]
+			var b: Array = R["box"]
+			var q: Vector3 = inv * Vector3(r["x"], r["y"], r["z"])
+			var dm: Vector2 = D[r["key"]] * 0.5
+			var h := Vector2(dm.y, dm.x) if int(r["q"]) % 2 == 1 else dm
+			var past := func(d: float) -> bool:
+				return q.x + d - h.x < float(b[0]) - 0.05 or q.x + d + h.x > float(b[2]) + 0.05 or q.z - h.y < float(b[1]) - 0.05 or q.z + h.y > float(b[3]) + 0.05
+			n["out"] += int(past.call(0.0))
+			n["out1"] += int(past.call(3.0))
+			n["off"] += int(absf(q.y - float(R["y"])) > 0.02)
+			if XaFurnish.height_of(r["key"]) < 0.12 or r["key"] in XaFurnish.RUGS:
+				continue
+			for d: Dictionary in R["doors"]:
+				# a person's width through each door, a step into the room
+				var at := Vector2(d["at"][0], d["at"][1]) + Vector2(d["n"][0], d["n"][1]) * 0.5
+				n["door"] += int(absf(q.x - at.x) < h.x + 0.3 and absf(q.z - at.y) < h.y + 0.3)
+		for id: String in by:
+			n["rooms"] += 1
+			n["bare"] += int(int(by[id][1]) == 0)
+		var fires := (p["lamps"] as Array).filter(func(l: Dictionary) -> bool: return l["key"] != "day")
+		n["dark"] += int(fires.is_empty() and not str(L["key"]) in ["xa_scrap_store"])
+		for hour: float in [7.5, 11.99, 12.01, 17.0, 22.0]:
+			var lit := (p["lamps"] as Array).filter(func(l: Dictionary) -> bool: return l["key"] == "day" and atmos.glow_lit(hour, l["hours"][0], l["hours"][1]) > 0.99).size()
+			n["dim"] += int(lit != ((p["rooms"] as Array).size() if hour < 20.0 else 0))
+		for l: Dictionary in p["lamps"]:
+			n["lamps"] += 1
+			n["astray"] += int(KratorLampPool.room_at(p["rooms"], Vector3(l["at"][0], l["at"][1], l["at"][2])) != str(l["room"]))
+	ok("  %d houses, %d of them farms: %d pieces in %d open rooms, %d rooms bare (%d houses the kit fills solid stay shut)" % [Ls.size(), n["farms"], n["pieces"], n["rooms"], n["bare"], St["shut"]],
+		not Ls.is_empty() and Ls.size() + int(St["shut"]) == all.size() and int(n["farms"]) == farms and farms > 0 and int(n["bare"]) == 0)
+	ok("  each inside its room (%d not), on its floor (%d not), no door blocked (%d)" % [n["out"], n["off"], n["door"]], int(n["out"]) + int(n["off"]) + int(n["door"]) == 0)
+	ok("  negative: 3 m along, %d are not" % n["out1"], int(n["out1"]) > int(n["pieces"]) / 2)
+	ok("  %d lamps and hearths, each in its own room (%d astray), no house without (%d)" % [n["lamps"], n["astray"], n["dark"]], int(n["lamps"]) > 1000 and int(n["astray"]) + int(n["dark"]) == 0)
+	atmos.free()
+	ok("  each room has its windows' light from morning to evening, one lamp at a time, and none at night (%d not)" % n["dim"], int(n["dim"]) == 0)
+	# furnished as the eye comes, cleared as it goes
+	var H: Dictionary = Ls.filter(func(q: Dictionary) -> bool: return q["key"] == "xa_scrap_farm")[0]
+	var eye := XaRooms._xf(H) * Vector3(-6.0, 1.6, -1.8)      # its living room
+	fu.call("update", eye, 0)
+	var near: Dictionary = (fu.get("stood") as Dictionary).duplicate()
+	var pool: KratorLampPool = fu.get("pool")
+	var lit := KratorLampPool.pick_rooms(pool.lamps, eye, 22.0, null, 48, pool.rooms)
+	var own := lit.filter(func(c: Array) -> bool: return str(c[1]["room"]).begins_with(str(H["id"]) + ".")).size()
+	ok("  from a farm's living room %d houses stand furnished, and %d lamps light it, all its own" % [near.size(), lit.size()],
+		near.has(Ls.find(H)) and near.size() < 25 and own > 0 and own == lit.size())
+	fu.call("update", eye + Vector3(0.0, 300.0, 0.0), 0)
+	ok("  300 m off none do (%d), and no lamp is left (%d)" % [(fu.get("stood") as Dictionary).size(), pool.lamps.size()], (fu.get("stood") as Dictionary).is_empty() and pool.lamps.is_empty())
 
 
 ## THE HOUSES IN THE HILL: the hill is not drawn, grown on or solid in them; stone holds it round them
