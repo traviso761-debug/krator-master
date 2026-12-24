@@ -1,0 +1,388 @@
+extends RefCounted
+## THE CITADEL'S PLANTS (2026-12-24). What grows here was brought here: the Sultans' gardeners have been to Oidong, to the Opal Valley, down the Rift and
+## round the Ring Sea. Four ways to grow a thing, all drawn as MultiMeshes in tiles, with ranges, in the layer of the zone that holds them:
+##   lp     a tree or a shrub of the plant library (godot/krator/lplant: xa. Xanadu's, oi. Oidong's, rs. the Ring Sea's, fb. the Firebliss')
+##   ov rf  the Opal Valley's and the Rift's own (their stations' builders, in place)
+##   card   flowers, leaves and pads on cards (core/materials/library card.*), in clumps drawn here (shaders/cd_leaf.gdshader)
+##   hedge  clipped green: a dark body in a coat of leaves
+## A zone's builder says z.grow().put("cherry", at, yaw, size), .bed([...], poly, ...), .row(...), .hedge(...), .pot(...); the zone draws them when it is done.
+const Lib := preload("res://krator/lplant/lplant_lib.gd")
+const LEAF := preload("res://citadel/shaders/cd_leaf.gdshader")
+const TILE := 24.0
+
+## lp: [preset, how many kinds, least and greatest size, far, how far the last goes]
+const TREES := {
+	"wisteria": ["xa.wisteria", 2, 0.42, 0.58], "parrotia": ["xa.parrotia", 2, 0.50, 0.75], "flame": ["xa.flamecypress", 2, 0.42, 0.62], "lantern": ["xa.lanterntree", 2, 0.40, 0.60],
+	"willow": ["xa.frostwillow", 2, 0.40, 0.58], "prismgum": ["xa.prismgum", 2, 0.42, 0.60], "amethyst": ["xa.amethystgiant", 1, 0.32, 0.46], "pompom": ["xa.pompomspire", 2, 0.42, 0.62],
+	"agate": ["xa.agatetree", 2, 0.42, 0.62], "topiary": ["xa.topiary", 2, 0.36, 0.52], "haze": ["xa.hazeblossom", 2, 0.45, 0.65], "redwood": ["xa.dawnredwood", 1, 0.50, 0.75],
+	"braid": ["xa.braidcloud", 2, 0.42, 0.60], "cacao": ["xa.cacao", 2, 0.60, 0.85], "arbutus": ["xa.arbutus", 2, 0.45, 0.65], "swirl": ["xa.swirlpine", 1, 0.45, 0.62],
+	"cherry": ["oi.cherry", 2, 0.55, 0.80], "maple": ["oi.maple", 2, 0.50, 0.72], "jade": ["oi.jade_bamboo", 2, 0.45, 0.62], "bell": ["oi.bellpod", 2, 0.45, 0.65],
+	"chalice": ["oi.chalice", 2, 0.45, 0.65], "stupa": ["oi.stupa", 1, 0.45, 0.60], "bodhi": ["oi.bodhi", 1, 0.45, 0.60], "shangri": ["oi.shangri_cherry", 2, 0.45, 0.65],
+	"mossball": ["oi.mossball", 2, 0.45, 0.65], "lattice": ["oi.lattice", 1, 0.45, 0.60], "cloud": ["oi.cloudpad", 2, 0.45, 0.62],
+	"veil": ["rs.th_pink_veil_tree", 2, 0.45, 0.65], "candelabra": ["rs.hj_candelabra_cecropia", 1, 0.45, 0.62], "bliss": ["fb.blisspine", 1, 0.40, 0.55],
+	"bush": ["bush", 3, 0.8, 1.2],
+}
+const OPAL := {"opalbark": "opalbark_hero", "nacre": "nacrepagoda", "sinter": "sintercandelabra", "cryo": "cryospire", "prism": "prismkrummholz", "prismfern": "ov_prismfern", "nacrelily": "ov_nacrelily", "hyalite": "ov_hyalitecushion"}
+const RIFT := {"lacecap": "lacecap_pagoda", "frill": "abyssal_frill_column", "maw": "maw_trumpet_colony", "chimney": "reef_chimney_coral", "hood": "mantle_hood_palm", "comb": "glass_comb_frill", "beard": "cloud_beard_lantern", "horst": "horst_table_pine", "thornwhip": "rf_thornwhip_aroid", "crown": "rf_crown_barrel", "mistfern": "rf_cloud_mist_fern", "bladepear": "rf_blade_pear"}
+
+## card: [set, grid, form, height, width, n, {cells, tint, tint2, up, sway, back, sat}]. Forms: tuft (cards across one another), leaf (leaves out of a crown,
+## bending over), pad (flat on the water), bloom (a flower that lies on the water, petals up), mat (low, on the ground), hang (down from an edge)
+const CARDS := {
+	"flag": ["card.flower.bluebell", 3, "tuft", 0.62, 0.55, 3, {}], "firelily": ["card.firelily", 3, "tuft", 0.78, 0.60, 3, {}], "saffron": ["card.crop.saffron", 3, "tuft", 0.24, 0.26, 3, {}],
+	"fireweed": ["card.fireweed", 3, "tuft", 1.05, 0.70, 3, {}], "spike": ["card.flowerspike", 3, "tuft", 0.80, 0.55, 3, {}], "lobelia": ["card.lobelia.lantern", 3, "tuft", 1.30, 0.80, 3, {}],
+	"spider": ["card.flower.spiderlily", 3, "tuft", 0.55, 0.60, 3, {"up": 0.4}], "triplet": ["card.triplets", 3, "tuft", 0.95, 1.0, 3, {}], "snow": ["card.snowball", 3, "tuft", 0.60, 0.50, 2, {}],
+	"fan.r": ["card.fan.rainbow", 3, "tuft", 0.62, 0.66, 3, {"cells": [0, 8, 6]}], "fan.g": ["card.fan.rainbow", 3, "tuft", 0.62, 0.66, 3, {"cells": [1, 5]}], "fan.t": ["card.fan.rainbow", 3, "tuft", 0.66, 0.70, 3, {"cells": [2, 5]}],
+	"fan.b": ["card.fan.rainbow", 3, "tuft", 0.62, 0.66, 3, {"cells": [3, 7]}], "fan.o": ["card.fan.rainbow", 3, "tuft", 0.62, 0.66, 3, {"cells": [4, 6]}], "lace": ["card.fan.lace", 3, "tuft", 0.50, 0.56, 3, {}],
+	"lupin": ["card.flower.bloom.highland", 3, "tuft", 0.62, 0.52, 3, {"cells": [0, 4]}], "penst": ["card.flower.bloom.highland", 3, "tuft", 0.60, 0.52, 3, {"cells": [1, 3]}], "poppy": ["card.flower.bloom.highland", 3, "tuft", 0.42, 0.50, 3, {"cells": [2, 7]}],
+	"daisy": ["card.flower.bloom.highland", 3, "tuft", 0.36, 0.44, 3, {"cells": [5, 6]}], "aster": ["card.flower.bloom.highland", 3, "tuft", 0.40, 0.46, 3, {"cells": [8]}],
+	"stipa": ["card.stipa", 3, "tuft", 0.80, 0.95, 3, {}], "themeda": ["card.grass.themeda", 1, "tuft", 1.10, 1.10, 3, {}], "ember": ["card.streamer", 3, "tuft", 0.55, 0.42, 3, {}],
+	"trumpet": ["card.pitcher.trumpet", 3, "tuft", 0.58, 0.50, 3, {}], "coral": ["card.flora.coral", 3, "tuft", 0.42, 0.46, 3, {}], "bulb": ["card.bulbheath", 3, "tuft", 0.46, 0.44, 3, {}],
+	"treelily": ["card.treelily", 3, "tuft", 0.85, 0.80, 3, {}], "flax": ["card.crop.flax", 3, "tuft", 0.55, 0.42, 3, {}], "osmanthus": ["card.osmanthus", 3, "tuft", 0.80, 0.80, 4, {}], "berry": ["card.starberry", 3, "tuft", 0.55, 0.62, 3, {}],
+	"palmfan": ["card.palm.fan", 3, "leaf", 1.7, 1.3, 9, {}], "paddle": ["card.paddle", 3, "leaf", 1.5, 0.72, 9, {}], "snail": ["card.begonia.escargot", 3, "leaf", 0.55, 0.40, 11, {"back": 0.9}], "fern": ["card.fern", 1, "leaf", 0.95, 0.62, 10, {}],
+	"iris": ["card.irisfern", 3, "leaf", 0.62, 0.46, 11, {}], "blood": ["card.frond.frill", 3, "leaf", 0.80, 0.42, 11, {"back": 0.8}], "silver": ["card.rosette.crownsilver", 3, "leaf", 0.55, 0.22, 16, {}], "glassfin": ["card.fin.glass", 3, "leaf", 0.75, 0.55, 8, {"back": 0.9}],
+	"petal": ["card.petal.coral", 3, "leaf", 0.42, 0.26, 14, {"back": 0.9}], "crest": ["card.feather.crest", 1, "leaf", 0.85, 0.75, 5, {}], "pleat": ["card.hood.pleat", 3, "leaf", 0.75, 0.62, 8, {}],
+	"trumpetflower": ["card.flower.angeltrumpet", 3, "hang", 0.36, 0.36, 1, {}], "bloom": ["card.flower.bloom", 3, "tuft", 0.22, 0.26, 2, {"up": 0.5}],
+	"pad": ["card.lotus", 3, "pad", 0.55, 0.55, 1, {}], "victoria": ["card.lily.victoria", 1, "pad", 1.7, 1.7, 1, {}], "lotus": ["card.lotus.bloom", 3, "bloom", 0.42, 0.42, 1, {}], "rainbowlily": ["card.lily.iridescent", 1, "pad", 0.62, 0.62, 1, {"back": 0.9}],
+	"creeper": ["card.creeper.beach", 3, "mat", 0.62, 0.62, 5, {}], "night": ["card.sunrosette", 3, "mat", 0.26, 0.26, 5, {}], "jadeplant": ["card.jade", 3, "mat", 0.42, 0.42, 5, {}],
+	"curtain": ["card.vine.hanging.2", 1, "hang", 1.8, 1.4, 3, {}], "curtain2": ["card.vine.hanging.5", 1, "hang", 1.6, 1.3, 3, {}],
+	"sprig": ["card.croptree.glossy", 3, "mat", 0.34, 0.34, 1, {"sway": 0.006}], "box": ["card.juniper", 1, "mat", 0.32, 0.32, 1, {"sway": 0.005}],
+}
+
+static var _species := {}           # key -> {kinds: [[ [mesh, material, casts], ...] a LOD], far: [m...], h, r, s0, s1}
+static var _mats := {}
+static var _ov := {}
+static var _rf := {}
+
+var at := {}                        # key -> [Transform3D...]
+var body: Array = []                # trunks to stand in the way: [place, radius, height]
+var rng := RandomNumberGenerator.new()
+
+
+func _init(seed_ := 1816) -> void:
+	rng.seed = seed_
+
+
+# ------------------------------------------------------------------ to plant
+## one plant standing at p (in the zone's axes). s: its size over its kind's own
+func put(key: String, p: Vector3, yaw := INF, s := 1.0) -> void:
+	var t: Array = TREES.get(key, [])
+	var size := s * (rng.randf_range(t[2], t[3]) if t.size() > 3 else rng.randf_range(0.86, 1.16))
+	if not at.has(key):
+		at[key] = []
+	(at[key] as Array).append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU if yaw == INF else yaw).scaled(Vector3.ONE * size), p))
+	if t.size() > 3 and key != "bush":
+		body.append([p, 0.16 + 0.22 * size, 2.6])
+
+
+## a bed: keys turn about in drifts (o.drift metres across), `gap` metres apart, over a polygon at height y (a number or a Callable(x, z)), but where
+## `keep` (Callable(x, z) -> bool) says no
+func bed(keys: Array, poly: PackedVector2Array, y: Variant, gap := 0.34, o := {}) -> void:
+	var b := Rect2(poly[0], Vector2.ZERO)
+	for q in poly:
+		b = b.expand(q)
+	var ns := FastNoiseLite.new()
+	ns.seed = rng.randi() % 9999
+	ns.frequency = 1.0 / float(o.get("drift", 3.0))
+	var keep: Callable = o.get("keep", Callable())
+	var nx := ceili(b.size.x / gap)
+	var nz := ceili(b.size.y / gap)
+	for i in nx:
+		for j in nz:
+			var p := b.position + Vector2((i + 0.5 + (0.5 if j % 2 == 1 else 0.0) + rng.randf_range(-0.36, 0.36)) * gap, (j + 0.5 + rng.randf_range(-0.36, 0.36)) * gap)
+			if not Geometry2D.is_point_in_polygon(p, poly) or keep.is_valid() and bool(keep.call(p.x, p.y)):
+				continue
+			var u := clampf(ns.get_noise_2d(p.x, p.y) * 0.95 + 0.5, 0.0, 0.999)
+			var key: String = keys[int(u * keys.size())]
+			put(key, Vector3(p.x, float((y as Callable).call(p.x, p.y)) if y is Callable else float(y), p.y), INF, o.get("s", 1.0))
+
+
+## from a to b, `gap` metres apart, keys turn about
+func row(keys: Array, a: Vector3, b: Vector3, gap: float, s := 1.0, wander := 0.0) -> void:
+	var n := maxi(1, roundi(a.distance_to(b) / gap))
+	for j in n + 1:
+		put(keys[j % keys.size()], a.lerp(b, float(j) / n) + Vector3(rng.randf_range(-1, 1), 0, rng.randf_range(-1, 1)) * wander, INF, s)
+
+
+## clipped green over a box from a to b (its foot's middle line), w wide, h high: the coat only; the body is the kit's (`hedge_body`)
+func hedge(k: RefCounted, a: Vector3, b: Vector3, w := 0.6, h := 0.8, key := "sprig", solid := true) -> void:
+	var d := b - a
+	var L := Vector2(d.x, d.z).length()
+	var f := Vector3(d.x, 0, d.z) / maxf(L, 1e-4)
+	var r := Vector3(-f.z, 0, f.x)
+	var xf := Transform3D(Basis(f, Vector3.UP, r), (a + b) * 0.5)
+	k.push(xf)
+	k.bx("leafdark", -L * 0.5 + 0.05, 0.0, -w * 0.5 + 0.05, L * 0.5 - 0.05, h - 0.05, w * 0.5 - 0.05, 0.0, "b")
+	if solid:
+		k.sol_box(-L * 0.5, 0.0, -w * 0.5, L * 0.5, h, w * 0.5)
+	k.pop()
+	var step := 0.17
+	for side: Array in [[Vector3.UP, L, w, 0], [r, L, h, 1], [-r, L, h, 1], [f, w, h, 2], [-f, w, h, 2]]:
+		var n: Vector3 = side[0]
+		var m0 := ceili(float(side[1]) / step)
+		var m1 := ceili(float(side[2]) / step)
+		for i in m0:
+			for j in m1:
+				var u := (i + rng.randf()) / m0 - 0.5
+				var v := (j + rng.randf()) / m1
+				var p := xf.origin
+				match int(side[3]):
+					0:
+						p += f * u * L + r * (v - 0.5) * w + Vector3.UP * h
+					1:
+						p += f * u * L + n * w * 0.5 + Vector3.UP * v * h
+					2:
+						p += r * u * w + n * L * 0.5 + Vector3.UP * v * h
+				var up := (n + Vector3(rng.randf_range(-0.5, 0.5), rng.randf_range(-0.2, 0.5), rng.randf_range(-0.5, 0.5))).normalized()
+				var bs := Basis(Quaternion(Vector3.UP, up)) if up.dot(Vector3.UP) > -0.99 else Basis.IDENTITY
+				if not at.has(key):
+					at[key] = []
+				(at[key] as Array).append(Transform3D((bs * Basis(Vector3.UP, rng.randf() * TAU)).scaled(Vector3.ONE * rng.randf_range(0.8, 1.15)), p - n * 0.03))
+
+
+# ------------------------------------------------------------------ the kinds
+static func _tex(set_: String) -> Texture2D:
+	var root := ProjectSettings.globalize_path("res://").path_join("../core/materials/library").path_join(set_)
+	for f: String in ["albedo.png", "albedo.webp", "albedo.jpg"]:
+		var p := root.path_join(f)
+		if FileAccess.file_exists(p):
+			var im := Image.new()
+			if im.load(p) != OK:
+				return null
+			if maxi(im.get_width(), im.get_height()) > 1024:
+				im.resize(1024, 1024, Image.INTERPOLATE_LANCZOS)
+			im.fix_alpha_edges()
+			im.generate_mipmaps()
+			return ImageTexture.create_from_image(im)
+	return null
+
+
+static func _card_mat(key: String) -> ShaderMaterial:
+	if _mats.has(key):
+		return _mats[key]
+	var c: Array = CARDS[key]
+	var o: Dictionary = c[6]
+	var m := ShaderMaterial.new()
+	m.shader = LEAF
+	var tk := "tex " + str(c[0])
+	if not _mats.has(tk):
+		_mats[tk] = _tex(str(c[0]))
+	m.set_shader_parameter("alb", _mats[tk])
+	m.set_shader_parameter("grid", Vector2(c[1], c[1]))
+	var form: String = c[2]
+	m.set_shader_parameter("pin", 2.0 if form == "hang" else (1.0 if form in ["tuft", "leaf"] else 0.0))
+	m.set_shader_parameter("sway", float(o.get("sway", 0.004 if form in ["pad", "bloom"] else 0.030 * float(c[3]))))
+	m.set_shader_parameter("back", float(o.get("back", 0.5)))
+	m.set_shader_parameter("up", float(o.get("up", 0.75 if form in ["tuft", "leaf"] else 0.25)))
+	m.set_shader_parameter("sat", float(o.get("sat", 1.0)))
+	m.set_shader_parameter("tint", o.get("tint", Vector3.ONE * 0.92))
+	m.set_shader_parameter("tint2", o.get("tint2", Vector3.ONE * 1.08))
+	var cells: Array = o.get("cells", [])
+	if not cells.is_empty():
+		m.set_shader_parameter("pick", Vector4(cells[0], cells[1 % cells.size()], cells[2 % cells.size()], cells[3 % cells.size()]))
+	_mats[key] = m
+	return m
+
+
+## a clump of cards: UV.x's whole part numbers the card (the shader gives it a cell of the sheet), v runs down
+static func _clump(key: String, few := false) -> ArrayMesh:
+	var c: Array = CARDS[key]
+	var form: String = c[2]
+	var h: float = c[3]
+	var w: float = c[4]
+	var n: int = c[5]
+	if few:
+		n = maxi(1, n / 2) if form != "tuft" else 2
+	var g := RandomNumberGenerator.new()
+	g.seed = hash(key)
+	var V := PackedVector3Array()
+	var N := PackedVector3Array()
+	var U := PackedVector2Array()
+	var I := PackedInt32Array()
+	for j in n:
+		var a := TAU * j / n + g.randf_range(-0.3, 0.3)
+		var rows: Array = []      # [left, right] from the foot (v 1) to the head (v 0)
+		match form:
+			"tuft":
+				a = PI * j / n + g.randf_range(-0.2, 0.2)
+				var r := Vector3(cos(a), 0, sin(a)) * w * 0.5
+				var off := Vector3(-r.z, 0, r.x) * g.randf_range(-0.25, 0.25)
+				var lean := Vector3(-r.z, 0, r.x).normalized() * h * g.randf_range(-0.16, 0.16)
+				for q in 3:
+					var t := q / 2.0
+					rows.append([off - r + lean * t * t + Vector3.UP * (h * t - 0.02), off + r + lean * t * t + Vector3.UP * (h * t - 0.02)])
+			"leaf":
+				var out := Vector3(cos(a), 0, sin(a))
+				var r := Vector3(-out.z, 0, out.x) * w * 0.5
+				var rise := g.randf_range(0.55, 1.15)
+				var long := h * g.randf_range(0.8, 1.1)
+				for q in 5:
+					var t := q / 4.0
+					rows.append([out * long * (0.04 + 0.72 * t) + Vector3.UP * long * (sin(rise * 1.25 * minf(t * 1.25, 1.0) + 0.1) * 0.62 * sqrt(t) - 0.24 * t * t * t) - r * (0.55 + 0.45 * sin(PI * t)), out * long * (0.04 + 0.72 * t) + Vector3.UP * long * (sin(rise * 1.25 * minf(t * 1.25, 1.0) + 0.1) * 0.62 * sqrt(t) - 0.24 * t * t * t) + r * (0.55 + 0.45 * sin(PI * t))])
+			"pad":
+				rows = [[Vector3(-w * 0.5, 0.012, w * 0.5), Vector3(w * 0.5, 0.012, w * 0.5)], [Vector3(-w * 0.5, 0.012, -w * 0.5), Vector3(w * 0.5, 0.012, -w * 0.5)]]
+			"bloom":
+				rows = [[Vector3(-w * 0.5, 0.05, w * 0.42), Vector3(w * 0.5, 0.05, w * 0.42)], [Vector3(-w * 0.5, 0.05 + h * 0.62, -w * 0.10), Vector3(w * 0.5, 0.05 + h * 0.62, -w * 0.10)]]
+			"mat":
+				var at_ := Vector3(cos(a), 0, sin(a)) * w * (0.32 if n > 1 else 0.0)
+				var b := Basis(Vector3.UP, a * 1.7) * Basis(Vector3.RIGHT, g.randf_range(0.12, 0.5))
+				rows = [[at_ + b * Vector3(-w * 0.5, 0.03, h * 0.5), at_ + b * Vector3(w * 0.5, 0.03, h * 0.5)], [at_ + b * Vector3(-w * 0.5, 0.05, -h * 0.5), at_ + b * Vector3(w * 0.5, 0.05, -h * 0.5)]]
+			"hang":
+				a = PI * j / maxi(n, 1) * 0.5 - 0.4
+				var r := Vector3(cos(a), 0, sin(a)) * w * 0.5
+				var off := Vector3(-r.z, 0, r.x) * 0.2 * j
+				rows = [[off - r - Vector3.UP * h, off + r - Vector3.UP * h], [off - r, off + r]]
+		var base := V.size()
+		var m := rows.size()
+		for q in m:
+			for s in 2:
+				V.append(rows[q][s])
+				U.append(Vector2(j + (0.001 if s == 0 else 0.999), 1.0 - float(q) / (m - 1)))
+				var tan_: Vector3 = (rows[mini(q + 1, m - 1)][s] as Vector3) - (rows[maxi(q - 1, 0)][s] as Vector3)
+				var nn := ((rows[q][1] as Vector3) - (rows[q][0] as Vector3)).cross(tan_).normalized()
+				N.append(nn if nn.y >= 0.0 else -nn)
+		for q in m - 1:
+			I.append_array(PackedInt32Array([base + q * 2, base + q * 2 + 2, base + q * 2 + 1, base + q * 2 + 1, base + q * 2 + 2, base + q * 2 + 3]))
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = V
+	arr[Mesh.ARRAY_NORMAL] = N
+	arr[Mesh.ARRAY_TEX_UV] = U
+	arr[Mesh.ARRAY_INDEX] = I
+	var out_ := ArrayMesh.new()
+	out_.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	return out_
+
+
+static func _station(which: String, name_: String) -> Array:
+	var st: Dictionary = _ov if which == "ov" else _rf
+	if st.is_empty():
+		var S: GDScript = load("res://opalvalley/ov_opal_flora.gd" if which == "ov" else "res://rift/rf_alien_flora.gd")
+		var protos := {}
+		var by := {}
+		S.call("build_prototypes", protos, by)
+		S.call("dress_materials", protos, ProjectSettings.globalize_path("res://").path_join("..").simplify_path(), {}, 0.35)
+		st["protos"] = protos
+		st["by"] = by
+	var by_: Dictionary = (st["by"] as Dictionary).get(name_, {})
+	var protos_: Dictionary = st["protos"]
+	var out: Array = []
+	for level: Array in ([["hero", "ug"], ["mid"]] as Array):
+		for l: String in level:
+			var keys: Array = by_.get(l, [])
+			if keys.is_empty():
+				continue
+			var kinds: Array = []
+			for pk: String in keys.slice(0, 2):
+				kinds.append(protos_[pk])
+			out.append(kinds)
+			break
+	return out
+
+
+static func species(key: String) -> Dictionary:
+	if _species.has(key):
+		return _species[key]
+	var d := {"kinds": [], "far": [], "h": 1.0}
+	if TREES.has(key):
+		var t: Array = TREES[key]
+		var lib: Array = Lib.variants(t[0], 1816, t[1], 3)
+		for v: Dictionary in lib:
+			var lods: Array = []
+			for li in (v["meshes"] as Array).size():
+				var parts: Array = [[v["meshes"][li], v["material"], li == 0]]
+				var fr: Array = v.get("fruit_meshes", [])
+				if li < 2 and li < fr.size() and (fr[li] as ArrayMesh).get_surface_count() > 0:
+					parts.append([fr[li], v["fruit_material"] if li == 0 else v["fruit_mid_material"], li == 0])
+				lods.append(parts)
+			(d["kinds"] as Array).append(lods)
+			d["h"] = maxf(d["h"], float(v["height"]))
+		d["far"] = [26.0, 70.0, 420.0]
+	elif CARDS.has(key):
+		var m := _card_mat(key)
+		(d["kinds"] as Array).append([[[_clump(key), m, float(CARDS[key][3]) > 0.7]], [[_clump(key, true), m, false]]])
+		d["far"] = [16.0, 90.0]
+		d["h"] = CARDS[key][3]
+	else:
+		var ov := OPAL.has(key)
+		var lv := _station("ov" if ov else "rf", str((OPAL if ov else RIFT)[key]))
+		for v in (lv[0] as Array).size() if not lv.is_empty() else 0:
+			var lods: Array = []
+			for l: Array in lv:
+				var pr: Dictionary = l[v % l.size()]
+				var parts: Array = []
+				for p: Variant in pr["parts"]:
+					var mesh: Mesh = p["mesh"] if p is Dictionary else p[0]
+					var mat: Variant = (p.get("mat_res", p.get("material")) if p is Dictionary else p[1])
+					parts.append([mesh, mat if mat is Material else null, lods.is_empty()])
+				lods.append(parts)
+			(d["kinds"] as Array).append(lods)
+		d["far"] = [40.0, 260.0] if lv.size() > 1 else [70.0]
+		d["h"] = 6.0
+	_species[key] = d
+	return d
+
+
+# ------------------------------------------------------------------ drawing them
+## -> {plants, nodes}. far: how much farther than their kind's own ranges they are drawn
+func build(parent: Node3D, layers: int, solid: CollisionObject3D = null, far := 1.0) -> Dictionary:
+	var root := Node3D.new()
+	root.name = "Plants"
+	root.set_meta("moves", true)
+	parent.add_child(root)
+	var st := {"plants": 0, "nodes": 0}
+	for key: String in at:
+		var sp := species(key)
+		var kinds: Array = sp["kinds"]
+		if kinds.is_empty():
+			push_warning("plants: nothing for " + key)
+			continue
+		var tiles := {}
+		var list: Array = at[key]
+		for i in list.size():
+			var p: Vector3 = (list[i] as Transform3D).origin
+			var tk := Vector3i(floori(p.x / TILE), floori(p.z / TILE), i % kinds.size())
+			if not tiles.has(tk):
+				tiles[tk] = []
+			(tiles[tk] as Array).append(list[i])
+		st["plants"] += list.size()
+		for tk: Vector3i in tiles:
+			var L: Array = tiles[tk]
+			var c := Vector3.ZERO
+			for t: Transform3D in L:
+				c += t.origin / L.size()
+			var lods: Array = kinds[tk.z]
+			for li in lods.size():
+				for part: Array in lods[li]:
+					var mm := MultiMesh.new()
+					mm.transform_format = MultiMesh.TRANSFORM_3D
+					mm.mesh = part[0]
+					mm.instance_count = L.size()
+					for q in L.size():
+						var t: Transform3D = L[q]
+						mm.set_instance_transform(q, Transform3D(t.basis, t.origin - c))
+					var n := MultiMeshInstance3D.new()
+					n.multimesh = mm
+					n.name = "%s_%d_%d" % [key.replace(".", "_"), li, st["nodes"]]
+					n.position = c
+					n.layers = layers
+					if part[1] != null:
+						n.material_override = part[1]
+					n.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+					n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if part[2] else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+					var F: Array = sp["far"]
+					n.visibility_range_begin = 0.0 if li == 0 else float(F[li - 1]) * far
+					n.visibility_range_end = float(F[mini(li, F.size() - 1)]) * far if li < lods.size() - 1 else float(F[-1]) * far
+					n.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
+					root.add_child(n)
+					st["nodes"] += 1
+	if solid != null:
+		for b: Array in body:
+			var cs := CollisionShape3D.new()
+			var cy := CylinderShape3D.new()
+			cy.radius = b[1]
+			cy.height = b[2]
+			cs.shape = cy
+			cs.position = (b[0] as Vector3) + Vector3.UP * float(b[2]) * 0.5
+			solid.add_child(cs)
+	at.clear()
+	return st

@@ -393,8 +393,8 @@ static func ceiling(z: Node3D, r: Dictionary, top: PackedVector2Array, y: float,
 				var e1 := Cd.inset(e, 0.09)
 				p.band(str(keys[0]), e, e1, -0.22, false)
 				var up: float = c.get("deep", 0.36)
-				p.sweep(str(keys[0]), e1, PackedVector2Array([Vector2(0, -0.22), Vector2(0, -0.10), Vector2(0.10, -0.10), Vector2(0.10, 0.02)]), 0.0, {"closed": true, "flip": true})
-				p.sweep(str(keys[1]), e1, PackedVector2Array([Vector2(0.10, 0.02), Vector2(0.20, 0.02), Vector2(0.20, up - 0.22)]), 0.0, {"closed": true, "flip": true})
+				p.sweep(str(keys[0]), e1, PackedVector2Array([Vector2(0, -0.22), Vector2(0, -0.10), Vector2(0.10, -0.10), Vector2(0.10, 0.02)]), 0.0, {"closed": true})
+				p.sweep(str(keys[1]), e1, PackedVector2Array([Vector2(0.10, 0.02), Vector2(0.20, 0.02), Vector2(0.20, up - 0.22)]), 0.0, {"closed": true})
 				p.flat(str(keys[2]), Cd.inset(e1, 0.20), up - 0.22, false)
 				if keys.size() > 3:
 					var sr := minf(w, d) * 0.22

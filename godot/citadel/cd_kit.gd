@@ -80,7 +80,7 @@ static func head(kind: String, a: float, n := 8) -> PackedVector2Array:
 				for j in range(1, m + 1):
 					var t := float(j) / (m if q < 4 else m * 2)
 					var w := PI * (1.0 - t)
-					p.append(mid + (a1 - a0) * 0.5 * -cos(w) + out * sin(w) * a0.distance_to(a1) * 0.42)
+					p.append(mid + (a1 - a0) * 0.5 * cos(w) + out * sin(w) * a0.distance_to(a1) * 0.42)
 			p[p.size() - 1].x = 0.0
 		_:
 			p.append(Vector2(a, 0))

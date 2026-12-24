@@ -59,6 +59,8 @@ const CD := {
 	"haz": {"lib": "brick.hazarbaf.buff_rose", "tile": 2.0, "macro_k": 0.4, "nscale": 0.8, "spec": 0.3},
 	"wetr": {"lib": "stone.ghat.wet", "tile": 2.4, "macro_k": 0.5, "nscale": 0.6},
 	"rock": {"lib": "rock.sandstone.red", "tile": 5.0, "tint": "e0b8a0", "macro_k": 0.6, "nscale": 1.0},
+	"leafdark": {"lib": "surface.cushion", "tile": 0.8, "tint": "3c5a30", "rough_mul": 1.0},
+	"soil": {"lib": "ground.lichen.crust", "tile": 1.4, "tint": "5a4030", "rough_mul": 1.0},
 	"cave": {"lib": "rock.limestone.karst", "tile": 4.2, "tint": "fff0dc", "macro_k": 0.6, "nscale": 1.1, "rough_mul": 0.72},
 	"cavef": {"lib": "stone.travertine.tufa", "tile": 3.0, "tint": "e8d8c0", "macro_k": 0.6, "nscale": 1.0, "rough_mul": 0.7},
 	"terr": {"lib": "ceramic.terracotta", "tile": 1.4, "macro_k": 0.4, "nscale": 0.4, "spec": 0.3},
@@ -202,7 +204,8 @@ const CD := {
 	"food.soup": {"lib": "ceramic.glaze", "tile": 0.5, "sat": 0.0, "norm": true, "tint": "b04a0c", "macro_k": 0.3, "nscale": 0.05, "spec": 0.6},
 	"food.date": {"lib": "ceramic.glaze", "tile": 0.4, "sat": 0.0, "norm": true, "tint": "4a1e0c", "macro_k": 0.0, "nscale": 0.3, "rough_add": 0.15, "spec": 0.5},
 	# lamps
-	"g.oil": {"s": "sn_glow", "lib": "stone.alabaster", "glow": Vector3(1.0, 0.56, 0.22), "energy": 3.2, "tile": 0.5, "flick": 1.0, "lit": 1.0},
+	"g.oil": {"s": "sn_glow", "lib": "stone.alabaster", "glow": Vector3(1.0, 0.50, 0.17), "energy": 1.9, "tile": 0.5, "flick": 1.0, "lit": 1.0},
+	"g.flame": {"s": "sn_glow", "lib": "stone.alabaster", "glow": Vector3(1.0, 0.62, 0.24), "energy": 6.0, "tile": 0.5, "flick": 1.0, "lit": 1.0},
 	"g.ember": {"s": "sn_glow", "lib": "rock.wet.dark", "glow": Vector3(1.0, 0.26, 0.05), "energy": 3.0, "tile": 0.7, "flick": 1.0, "lit": 1.0},
 }
 

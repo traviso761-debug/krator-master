@@ -12,6 +12,7 @@ uniform float sway = 0.03;
 uniform float back = 0.5;
 uniform float cut = 0.36;
 uniform float up = 0.0;
+uniform vec4 pick = vec4(-1.0);      // the cells it may take, if not any
 varying float own;
 
 float h1(float n) { return fract(sin(mod(n, 4096.0) * 12.9898 + 4.1) * 43758.5453); }
@@ -30,6 +31,10 @@ void fragment() {
 	float id = floor(UV.x);
 	vec2 u = vec2(clamp(fract(UV.x), 0.012, 0.988), clamp(UV.y, 0.012, 0.988));
 	vec2 c = floor(vec2(h1(id + own * 91.0) * grid.x, h1(id + 17.0 + own * 57.0) * grid.y));
+	if (pick.x >= 0.0) {
+		float one = pick[int(floor(h1(id + own * 91.0) * 3.999))];
+		c = vec2(mod(one, grid.x), floor(one / grid.x));
+	}
 	vec2 gx = dFdx(vec2(UV.x, UV.y)) / grid;
 	vec2 gy = dFdy(vec2(UV.x, UV.y)) / grid;
 	vec4 t = textureGrad(alb, (c + u) / grid, gx, gy);

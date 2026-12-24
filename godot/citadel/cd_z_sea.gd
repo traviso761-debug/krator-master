@@ -18,6 +18,7 @@ const WEB := 2.84                  # half the vault's own curve
 const FALL := Vector2(0.0, -21.0)
 const WARM := Color(1.0, 0.70, 0.38)
 const COLD := Color(0.62, 0.82, 1.0)
+const NICHES := [-21.0, -9.0, 3.0, 15.0]
 
 
 static func v2(x: float, y: float) -> Vector2:
@@ -31,6 +32,7 @@ static func build(z: Node3D) -> void:
 	_quays(z, w)
 	_fall(z, w)
 	_boat(z)
+	_afloat(z)
 	_keeper(z, w)
 	_mouth(z)
 	_adit(z)
@@ -247,12 +249,12 @@ static func _columns(w: Cd) -> void:
 ## THE ONE THAT STANDS ON ITS HEAD: some old kingdom's colossus, set crown down for a foot, so that only the water shows her the right way up
 static func _queen(w: Cd, at: Vector3) -> void:
 	var p := w.piece("seaqueen")
-	p.push(Transform3D(Basis(Vector3.RIGHT, PI) * Basis(Vector3.UP, PI), Vector3(0, WATER + 0.10, 0.10)))
+	p.push(Transform3D(Basis(Vector3.RIGHT, PI) * Basis(Vector3.UP, PI), Vector3(0, WATER + 0.60, 0.10)))
 	SnFace.head(p, "red", 0.50, 34, 52, true)
 	p.pop()
-	p.loft("red", [[Cd.ring(28, 0.34, v2(0, -0.14)), WATER + 0.62], [Cd.ring(28, 0.33, v2(0, -0.10)), WATER + 1.05], [Cd.ring(28, 0.40, v2(0, -0.04)), WATER + 1.22], [Cd.ring(28, 0.44), WATER + 1.30]])
-	p.lathe("red", PackedVector2Array([v2(0.44, WATER + 1.30), v2(0.44, WATER + 1.40), v2(0.0, WATER + 1.40)]), 28)
-	p.lathe("cal", PackedVector2Array([v2(0.34, WATER + 1.38), v2(0.35, WATER + 1.46), v2(0.28, WATER + 1.50), v2(0.27, 1.15)]), 28)
+	p.loft("red", [[Cd.ring(28, 0.34, v2(0, -0.14)), WATER + 1.10], [Cd.ring(28, 0.33, v2(0, -0.10)), WATER + 1.40], [Cd.ring(28, 0.40, v2(0, -0.04)), WATER + 1.52], [Cd.ring(28, 0.44), WATER + 1.58]])
+	p.lathe("red", PackedVector2Array([v2(0.44, WATER + 1.58), v2(0.44, WATER + 1.67), v2(0.0, WATER + 1.67)]), 28)
+	p.lathe("cal", PackedVector2Array([v2(0.34, WATER + 1.65), v2(0.35, WATER + 1.73), v2(0.28, WATER + 1.77), v2(0.27, 1.15)]), 28)
 	p.loft("gz.tq", [[Cd.ring(28, 0.30), 1.12], [Cd.fluted(0.36, 12, 0.10, 0.0, 4, true), 1.30], [Cd.fluted(0.47, 12, 0.13, 0.0, 4, true), SP - 0.27]])
 	p.taper("cu.cm", Cd.rect2(-0.36, -0.36, 0.36, 0.36), SP - 0.29, Cd.rect2(-0.47, -0.47, 0.47, 0.47), SP - 0.08, {"bot": true, "top": false})
 	p.prism("cu.cm", Cd.rect2(-0.47, -0.47, 0.47, 0.47), SP - 0.08, SP + 0.01, {"top": true})
@@ -313,7 +315,13 @@ static func _quays(z: Node3D, w: Cd) -> void:
 	var keep: Cd = z.k
 	z.k = w
 	var r := Rooms.rec(z, "sea.water")
-	Rooms.walls(z, r, {"bands": [[0.0, 0.34, "wetr"], [0.34, 0.40, "cu.cm"], [0.40, 99.0, "haz"]], "wall_h": 4.60, "cut": ["sea.mouth"]}, {"more": {}, "win": {}})
+	var lit: Array = []
+	for nz: float in NICHES:
+		lit.append({"x": -nz, "y": 0.98, "w": 0.72, "h": 1.05, "head": "persian", "orders": [[0.10, 0.03, "cu.cm"]], "niche": {"back": "gz.tq", "hood": ["haz", "gz.tq"], "edge": "cu.cm", "deep": 0.34, "tiers": 2, "cells": 3, "floor": "cu.cm"}})
+	Rooms.walls(z, r, {"bands": [[0.0, 0.34, "wetr"], [0.34, 0.40, "cu.cm"], [0.40, 99.0, "haz"]], "wall_h": 4.60, "cut": ["sea.mouth"], "at": {"sea.mouth": {"head": "persian", "orders": [[0.22, -0.03, "cu.cm"]], "rev": "cu.cm"}}}, {"more": {3: lit}, "win": {}})
+	for nz: float in NICHES:
+		w.put(Parts.butter_lamps(w, 0.46, 3, 2), Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(-18.17, 1.02, nz)))
+		z.lamp_under(z.omni(Vector3(-17.55, 1.50, nz), WARM, 1.05, 7.5, {"gi": 1.5, "fog": 0.7, "name": "Niche%d" % roundi(nz)}), WATER, FAR_BIT)
 	z.k = keep
 	for q4: Array in [[v2(-18, -30), v2(-18, 30), v2(1, 0)], [v2(18, -30), v2(18, 30), v2(-1, 0)], [v2(-18, 30), v2(18, 30), v2(0, -1)], [v2(-18, -30), v2(-11.5, -30), v2(0, 1)], [v2(-10.0, -30), v2(18, -30), v2(0, 1)]]:
 		var a: Vector2 = q4[0]
@@ -449,6 +457,52 @@ static func _boat(z: Node3D) -> void:
 	z.k.sol_box(-STEPS, -1.0, 26.30, STEPS, 0.6, 26.42)
 
 
+# ------------------------------------------------------------------ the lamps afloat
+## Whoever has lost someone to the river sets a lamp on the water at the landing. They go up the middle aisle, round the fall, and out over the sill,
+## some twenty minutes in all; no one has ever seen one founder (cd_lore.gd `sea.lamps`)
+const WAY := [Vector2(0.9, 24.4), Vector2(0.4, 21.0), Vector2(0.0, 12.0), Vector2(0.3, 3.0), Vector2(-0.2, -6.0), Vector2(-1.2, -13.0), Vector2(-5.6, -15.4), Vector2(-9.0, -21.0), Vector2(-10.8, -26.5), Vector2(-10.75, -30.3)]
+static func _afloat(z: Node3D) -> void:
+	var line := Curve3D.new()
+	for j in WAY.size():
+		var a: Vector2 = WAY[maxi(j - 1, 0)]
+		var b: Vector2 = WAY[mini(j + 1, WAY.size() - 1)]
+		var t := (b - a) / 6.0
+		line.add_point(Vector3(WAY[j].x, WATER, WAY[j].y), Vector3(-t.x, 0, -t.y), Vector3(t.x, 0, t.y))
+	var L := line.get_baked_length()
+	var n := 13
+	var all: Array = []
+	for j in n:
+		var p := Cd.new()
+		var hue: String = ["lq.cr", "lq.go", "lq.gr", "lq.tq", "lq.vi"][j % 5]
+		p.loft(hue, [[Cd.fluted(0.05, 8, 0.12, 0.0, 4, true), -0.02], [Cd.fluted(0.12, 8, 0.16, 0.0, 4, true), 0.0], [Cd.fluted(0.165, 8, 0.24, 0.0, 4, true), 0.05]])
+		p.lathe("gilt", PackedVector2Array([v2(0.0, 0.012), v2(0.10, 0.014), v2(0.13, 0.036)]), 16)
+		p.lathe("brass", PackedVector2Array([v2(0.045, 0.012), v2(0.05, 0.05), v2(0.03, 0.055), v2(0.0, 0.05)]), 14)
+		p.lathe("g.flame", PackedVector2Array([v2(0.0, 0.055), v2(0.011, 0.066), v2(0.0125, 0.082), v2(0.006, 0.106), v2(0.0, 0.122)]), 10)
+		for q: String in p.bufs:
+			if not z.wants.has(q):
+				z.wants.append(q)
+		var b: Node3D = z.mover("Afloat%d" % j, p, Transform3D(Basis.IDENTITY, Vector3(0, WATER, 0)), false)
+		var l: OmniLight3D = z.omni(Vector3(0, WATER + 0.25, 0), WARM, 0.62, 6.5, {"nogi": true, "fog": 0.9, "att": 1.3, "spec": 0.7, "name": "Afloat%dLamp" % j})
+		all.append([b, l, z.lamp_under(l, WATER, FAR_BIT), p])
+	z.set_meta("afloat", all)
+	z.ticks.append(func(_dt: float) -> void:
+		var t := Time.get_ticks_msec() * 0.001
+		for j in n:
+			var q: Array = all[j]
+			if not is_instance_valid(q[0]):
+				continue
+			var d := fposmod(L * j / n + t * 0.05 + 0.8 * sin(j * 2.4), L)
+			var at := line.sample_baked(d)
+			at.x += 0.16 * sin(t * 0.11 + j * 1.7)
+			(q[0] as Node3D).transform = Transform3D(Basis(Vector3.UP, t * 0.05 + j), at + Vector3(0, 0.004 * sin(t * 1.3 + j), 0))
+			var f := (0.62 + 0.10 * sin(t * 5.1 + j * 3.0) * sin(t * 2.3 + j)) * smoothstep(0.0, 1.2, minf(d, L - d))
+			(q[1] as Light3D).position = at + Vector3(0, 0.24, 0)
+			(q[2] as Light3D).position = at - Vector3(0, 0.24, 0)
+			(q[1] as Light3D).light_energy = f
+			(q[2] as Light3D).light_energy = f)
+	z.thing({"id": "sea.lamps", "p": Vector3(1.8, 0.1, 27.0), "kind": "use", "reach": 2.2})
+
+
 # ------------------------------------------------------------------ the Keeper's corner
 static func _keeper(z: Node3D, w: Cd) -> void:
 	# the Staff: a post of white marble standing in the water by the landing, a band of enamel for every span, counted downward
@@ -463,6 +517,10 @@ static func _keeper(z: Node3D, w: Cd) -> void:
 	z.thing({"id": "sea.staff", "p": at + Vector3(0, 1.2, 0), "kind": "look"})
 	z.thing({"id": "sea.queen", "p": Vector3(-9.0, -0.7, 24.5), "kind": "look", "reach": 4.5})
 	z.thing({"id": "sea.columns", "p": Vector3(-15.0, 1.2, 12.0), "kind": "look"})
+	# someone always leaves lamps before the one who stands on her head
+	w.put(Parts.butter_lamps(w, 1.1, 7, 2), Transform3D(Basis(Vector3.UP, PI), Vector3(-10.9, 0.0, 27.0)))
+	var lb: OmniLight3D = z.omni(Vector3(-9.7, 0.55, 26.45), WARM, 1.6, 7.5, {"gi": 1.0, "fog": 0.8, "name": "Offered"})
+	z.lamp_under(lb, WATER, FAR_BIT)
 	# her desk in the corner by the adit, out of the wind
 	z.prop("xanadu_works_scribe_desk", Vector3(-12.6, 0, 29.25), PI)
 	z.prop("xanadu_common_stool", Vector3(-12.6, 0, 28.35), 0.3)
@@ -470,6 +528,8 @@ static func _keeper(z: Node3D, w: Cd) -> void:
 	z.prop("xanadu_common_tea_copper", Vector3(-8.5, 0, 29.35), PI)
 	z.prop("xanadu_common_scroll_rack", Vector3(-6.7, 0, 29.6), PI)
 	z.prop("xanadu_common_bench", Vector3(5.2, 0, 29.5), PI)
+	w.put(Parts.glass_lamp(w, 1.7, 0.8), Transform3D(Basis.IDENTITY, Vector3(-12.0, 4.0, 28.6)))
+	z.lamp_under(z.omni(Vector3(-12.0, 1.95, 28.6), WARM, 1.1, 7.5, {"gi": 1.4, "fog": 0.7, "name": "Desk"}), WATER, FAR_BIT)
 	z.thing({"id": "sea.book", "p": Vector3(-12.6, 0.9, 29.2), "kind": "read"})
 	# coils of rope, a spare pole, jars along the wall
 	for j in 5:
@@ -529,7 +589,7 @@ static func _mouth(z: Node3D) -> void:
 	k.sol_box(-11.72, y, z0, -11.66 + 0.5, y + 1.0, z1 - 5.2)
 	k.sol_box(c1, y, z0, c1 + 0.1, y + 1.0, z1)
 	# its vault, and the wall it begins in
-	var sp := y + 1.10
+	var sp := -0.12
 	k.push(Transform3D(Basis.IDENTITY, Vector3(-11.5, 0, 0)))
 	k.barrel("haz", "persian", 3.5, sp, z0, z1, {"n": 10})
 	for j in 6:
@@ -543,15 +603,15 @@ static func _mouth(z: Node3D) -> void:
 		k.strap("cu.cm", pts, nr, 0.62, 0.16)
 	for s: float in [-1.0, 1.0]:
 		k.quad("haz", Vector3(s * 3.5, y, z0), Vector3(s * 3.5, y, z1), Vector3(s * 3.5, sp, z1), Vector3(s * 3.5, sp, z0), Vector3(-s, 0, 0))
-		k.sol_box(s * 3.5, y, z0, s * 4.0, y + 4.4, z1)
-	var gate := Cd.outline("persian", 3.0, 2.3, 10)
+		k.sol_box(s * 3.5, y, z0, s * 4.0, y + 5.2, z1)
+	var gate := Cd.outline("persian", 3.0, 2.9, 10)
 	k.throat("cu.cm", gate, z1 - 0.02, -30.5)
 	gate[0] = v2(-1.5, y)
 	gate[-1] = v2(1.5, y)
 	for s: float in [-1.0, 1.0]:      # (under the sill: the sides of the river's own way)
 		k.quad("wetr", Vector3(s * 1.5, y, z1), Vector3(s * 1.5, y, -30.0), Vector3(s * 1.5, 0.0, -30.0), Vector3(s * 1.5, 0.0, z1), Vector3(-s, 0, 0))
 	k.push(Transform3D(Basis(Vector3.UP, PI), Vector3(0, 0, z1 + 0.02)))
-	k.skin("haz", -3.5, 3.5, y, 2.6, [gate], 0.0)
+	k.skin("haz", -3.5, 3.5, y, 3.4, [gate], 0.0)
 	k.pop()
 	k.pop()
 	# the end of it: a rail of bronze, and nothing beyond
@@ -567,7 +627,7 @@ static func _mouth(z: Node3D) -> void:
 	var day: SpotLight3D = z.spot(Vector3(-11.9, 0.9, -34.0), Vector3(-12.2, 0.3, 0.0), COLD, 4.2, 36.0, 15.0, {"role": "day", "shadow": true, "att": 0.7, "size": 1.2, "fog": 0.6, "gi": 0.6, "spec": 0.8, "name": "Slot"})
 	z.lamp_under(day, WATER, FAR_BIT)
 	# the grille it shuts with is up in the vault; its shutters keep the sun off what has no window
-	z.sh.flat("shade", Cd.rect2(-16, z0 + 0.2, -7, z1), 2.75, true)
+	z.sh.flat("shade", Cd.rect2(-16, z0 + 0.2, -7, z1), 3.7, true)
 	z.sh.quad("shade", Vector3(-15.4, y - 0.5, z0), Vector3(-15.4, y - 0.5, z1), Vector3(-15.4, 2.8, z1), Vector3(-15.4, 2.8, z0), Vector3.RIGHT)
 	z.sh.quad("shade", Vector3(-7.6, y - 0.5, z0), Vector3(-7.6, y - 0.5, z1), Vector3(-7.6, 2.8, z1), Vector3(-7.6, 2.8, z0), Vector3.RIGHT)
 

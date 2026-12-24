@@ -18,6 +18,7 @@ var things: Array = []              # what one can use, read, open and take (cd_
 var wants: Array = []               # stuffs used by what is not in the kit (a mover's, a doorway's): to be read with the rest
 var more: Array = []                # [{kit, y, bit}]: kits drawn a second time, upside down under still water (`mirrored`)
 var _hour := [1.0, 0.0]
+var plants: RefCounted = null       # what grows here (cd_plants.gd), drawn when the zone is done
 
 
 func setup(p_id: String, xform: Transform3D, p_mats: Object, p_host: Node, p_bit: int) -> void:
@@ -27,8 +28,19 @@ func setup(p_id: String, xform: Transform3D, p_mats: Object, p_host: Node, p_bit
 	sh = CdKit.new()
 
 
+## the zone's garden: z.grow().put("cherry", at), .bed([...], poly, y) ...
+func grow() -> RefCounted:
+	if plants == null:
+		plants = preload("res://citadel/cd_plants.gd").new(hash(id))
+	return plants
+
+
 func finish(static_root: Node3D) -> void:
 	super(static_root)
+	if plants != null:
+		var got: Dictionary = plants.build(self, layers(), body)
+		stats["plants"] = got["plants"]
+		plants = null
 	if not sh.bufs.is_empty():
 		var n := Node3D.new()
 		n.name = "Shade"
