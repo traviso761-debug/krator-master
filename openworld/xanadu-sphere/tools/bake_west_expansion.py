@@ -21,6 +21,7 @@ Writes godot/data/xanadu-drawn-west/ (git-ignored) and merges into godot/data/xa
   - the lithology (WestLand): Greater Xanadu's one five-class palette, sorted by region: the Rift and its rims as Greater
     Xanadu's own Land.litho (the same volcanic country), the Labyrinth's canyon maze red rock walls over pale floors, the
     Firebliss Range dark lava and red scoria, the Copper Glacier's ground pale till under dark faces;
+  - the land past the scale model's west edge (px 0, drawn x about -325 km) is made up here (EdgeLand): the model is not changed;
   - the real grid is cut at px 790 east (Greater Xanadu's own tiles start there; the margin of the easternmost new tiles
     is inside).
 """
@@ -133,12 +134,167 @@ def region_w(key, X, Z):
     return ndimage.map_coordinates(m, [XG.ORIGIN_PX[1] + np.asarray(Z) / XG.M, XG.ORIGIN_PX[0] + np.asarray(X) / XG.M], order=1, mode='nearest')
 
 
+# ------------------------------------------------------------------------------------------------ the land past the map's edge
+# The scale model's canvas stops at px 0 (drawn x about -325 km), and XG.Land clamps to its edge column: every column past it
+# was the same one, 11 km of east-west streaks in (-21,-7) and (-21,-6) (found 2026-12-23). The model itself is not changed:
+# this bake lengthens its own copy of the rasters by EDGE_PAD made-up columns, and the land past EDGE_PX (the real grid's
+# west edge) is read off that copy with XG.Land's own relief. East of EDGE_PX every value is the model's, as before.
+EDGE_PX = 8.0                   # the real grid starts here (38, Firebliss's west point, less REAL_PAD_PX)
+EDGE_PAD = 260                  # px: the wide layer's west edge is at about px -213
+EDGE_V = 'edge v1'
+# the made-up relief's octaves (wavelength in px, amplitude in real metres): the model's own over its first 20 columns
+EDGE_OCT = ((48.0, 950.0), (24.0, 620.0), (12.0, 360.0), (6.0, 90.0))
+
+
+def _edge_noise(px, py, wl, seed):
+    """value noise in -0.5..0.5 on a lattice turned off the map's axes (an unturned one draws its own rows and columns)"""
+    a = 0.55 + 0.7 * seed
+    u, v = px * math.cos(a) - py * math.sin(a), px * math.sin(a) + py * math.cos(a)
+    return XG.EB.vnoise(u / wl + 7.3 * seed, v / wl - 3.1 * seed, XG.SEED + 900 + seed) - 0.5
+
+
+def _lengthen(A, amp):
+    """EDGE_PAD columns before A's first: the edge column's shape along the map, blurred more the further out it is carried,
+    plus AMP (rows x EDGE_PAD, zero at the edge)"""
+    e = A[:, :3].mean(1)
+    d = np.arange(EDGE_PAD, 0, -1).astype(float)             # px past the edge, west to east
+    sig = [0.0, 2.0, 5.0, 12.0, 28.0]
+    B = np.stack([e] + [ndimage.gaussian_filter1d(e, q, mode='nearest') for q in sig[1:]], 1)
+    t = np.interp(0.55 * d, sig, np.arange(len(sig)))
+    k = np.clip(t.astype(int), 0, len(sig) - 2)
+    base = B[:, k] * (1.0 - (t - k)) + B[:, k + 1] * (t - k)
+    base += (A[:, :1] - e[:, None]) * np.exp(-d / 2.0)       # the edge column itself where they meet
+    return np.concatenate([base + amp, A], 1)
+
+
+class EdgeLand(XG.Land):
+    """XG.Land on rasters lengthened west (in the sphere's frame, as XG.Land)"""
+
+    def __init__(self):
+        L = XG.land()
+        self.__dict__.update(L.__dict__)
+        self.__dict__.pop('_lvd', None)
+        L.water_level(np.zeros(1), np.zeros(1))
+        self._lvd = np.pad(L._lvd, ((0, 0), (EDGE_PAD, 0)), constant_values=-1e4)      # no lake past the edge
+        E = np.asarray(L.E, float)
+        d = np.arange(EDGE_PAD, 0, -1).astype(float)
+        px, py = np.meshgrid(-d, np.arange(E.shape[0]).astype(float))
+        n = np.zeros(px.shape)
+        for q, (wl, a) in enumerate(EDGE_OCT):
+            v = _edge_noise(px, py, wl, q + 1)
+            n += a * (0.45 - 1.9 * np.abs(v) if q % 2 else 1.7 * v)                    # ridges on every other octave
+        ease = 1.0 - np.exp(-(d / 9.0) ** 2)                      # flat at the edge: no crease there
+        g = ndimage.gaussian_filter1d(E[:, 0] - E[:, 12], 10.0, mode='nearest') / 12.0  # the ground's rise toward the edge
+        amp = n * ease + g[:, None] * 9.0 * (1.0 - np.exp(-d / 9.0))
+        self.E = _lengthen(E, amp)
+        over = self.E[:, :EDGE_PAD] - _lengthen(E, 0.0)[:, :EDGE_PAD]
+        self.TM = _lengthen(np.asarray(L.TM, float), -XG.LAPSE * over)                 # the air cools as the ground rises
+        wet = 1.0 + 0.5 * _edge_noise(px, py, 30.0, 7) * ease
+        self.RAIN = _lengthen(np.asarray(L.RAIN, float), 0.0)
+        self.RAIN[:, :EDGE_PAD] *= wet
+
+    def model(self, A, X, Z):
+        return ndimage.map_coordinates(A, [XG.ORIGIN_PX[1] + np.asarray(Z) / XG.M, XG.ORIGIN_PX[0] + EDGE_PAD + np.asarray(X) / XG.M],
+                                       order=1, mode='nearest')
+
+    def base(self, X, Z):
+        px, py = XG.ORIGIN_PX[0] + EDGE_PAD + np.asarray(X) / XG.M, XG.ORIGIN_PX[1] + np.asarray(Z) / XG.M
+        return XG.EB.bicubic(self.E, np.clip(px, 2, self.E.shape[1] - 3), np.clip(py, 2, self.E.shape[0] - 3))
+
+    def water_level(self, X, Z):
+        return ndimage.map_coordinates(self._lvd, [XG.ORIGIN_PX[1] + np.asarray(Z) / XG.M, XG.ORIGIN_PX[0] + EDGE_PAD + np.asarray(X) / XG.M],
+                                       order=0, mode='nearest')
+
+
+_E = {}
+
+
+def edge_land():
+    if 'L' not in _E:
+        _E['L'] = EdgeLand()
+    return _E['L']
+
+
+def edge_grid():
+    """the ground past EDGE_PX beside the real grid (its rows and cell), and its climate at CLIM_CELL: cached in
+    _work/edge_*.npy by EDGE_V, the lithology's version and the model's own first columns"""
+    if 'h' in _E:
+        return _E
+    import hashlib
+    G = SE.real_grid()
+    x1, z0, z1 = G['box'][0], G['box'][1], G['box'][3]
+    nx = int((EDGE_PX + EDGE_PAD - 6) * XG.M / CLIM_CELL)
+    x0 = x1 - nx * CLIM_CELL
+    L = edge_land()
+    want = {'v': EDGE_V, 'litho': LITHO_V, 'x0': x0, 'box': list(G['box']), 'cell': SE.REAL_CELL,
+            'model': hashlib.sha1(np.round(XG.land().E[:, :16], 2).tobytes()).hexdigest()}
+    ph, pc, pm = (os.path.join(WORK, q) for q in ('edge_h.npy', 'edge_clim.npy', 'edge.json'))
+    if not (all(os.path.exists(q) for q in (ph, pc, pm)) and json.load(open(pm, encoding='utf-8')) == want):
+        t0 = time.time()
+        # the last column is the real grid's own first
+        xs = x1 - np.arange(int(round((x1 - x0) / SE.REAL_CELL)), -1, -1) * SE.REAL_CELL
+        zs = z0 + np.arange(G['h'].shape[0]) * SE.REAL_CELL
+        H = np.empty((len(zs), len(xs)), np.float32)
+        for r in range(0, len(zs), 64):
+            X, Z = np.meshgrid(xs, zs[r:r + 64])
+            H[r:r + 64] = XG.chunked(L.raw, X, Z)
+        np.save(ph, H)
+        X, Z = np.meshgrid(x0 + np.arange(nx + 1) * CLIM_CELL, z0 + np.arange(int(round((z1 - z0) / CLIM_CELL)) + 1) * CLIM_CELL)
+        Hc = ndimage.map_coordinates(H, [(Z - z0) / SE.REAL_CELL, (X - xs[0]) / SE.REAL_CELL], order=1, mode='nearest')
+        np.save(pc, XG.clim_bytes(WestLand(L), X, Z, Hc, 0.8))
+        json.dump(want, open(pm, 'w', encoding='utf-8'))
+        print('  the land past the map\'s edge: %d x %d cells (%.0f s)' % (len(xs), len(zs), time.time() - t0), flush=True)
+    H = np.load(ph)
+    _E.update(h=H, c=np.load(pc), hx0=x1 - (H.shape[1] - 1) * SE.REAL_CELL, x0=x0, x1=x1, z0=z0, z1=z1)
+    return _E
+
+
+CLIM_CELL = SE.CLIM_CELL
+_real_h0, _real_clim0 = SE.real_h, SE.real_clim
+
+
+def real_h(xs, zs):
+    """SE.real_h; past EDGE_PX the lengthened land: its grid beside the real grid's rows, its base north and south of them"""
+    xs, zs = np.asarray(xs, float).ravel(), np.asarray(zs, float).ravel()
+    x1 = SE.real_grid()['box'][0]
+    past = xs < x1
+    if not past.any():
+        return _real_h0(xs, zs)
+    G = edge_grid()
+    h = np.empty(xs.shape)
+    if (~past).any():
+        h[~past] = _real_h0(xs[~past], zs[~past])
+    m = past & (zs >= G['z0']) & (zs <= G['z1'])
+    if m.any():
+        h[m] = ndimage.map_coordinates(G['h'], [(zs[m] - G['z0']) / SE.REAL_CELL, (xs[m] - G['hx0']) / SE.REAL_CELL], order=1, mode='nearest')
+    m = past & ~m
+    if m.any():
+        h[m] = edge_land().base(xs[m], zs[m])
+    return h
+
+
+def real_clim(xs, zs):
+    out = _real_clim0(xs, zs)
+    xs, zs = np.asarray(xs, float), np.asarray(zs, float)
+    past = xs < SE.real_grid()['box'][0]
+    if past.any():
+        G = edge_grid()
+        fj, fi = (zs[past] - G['z0']) / CLIM_CELL, (xs[past] - G['x0']) / CLIM_CELL
+        for q in range(10):
+            out[past, q] = np.clip(np.round(ndimage.map_coordinates(G['c'][..., q].astype(np.float32), [fj, fi], order=0 if q == 2 else 1,
+                                                                    mode='nearest')), 0, 255)
+    return out
+
+
+SE.real_h, SE.real_clim = real_h, real_clim
+
+
 class WestLand:
     """XG.Land's climate; the lithology in Greater Xanadu's five palette classes (u < 0.26 dark rock, < 0.46 weathered rock
     and scree, < 0.66 pale floors, < 0.84 red, else sand), by region (the module's docstring)"""
 
-    def __init__(self):
-        self.L = XG.land()
+    def __init__(self, land=None):
+        self.L = land or XG.land()
 
     def climate(self, X, Z, H):
         return self.L.climate(X, Z, H)
@@ -522,16 +678,6 @@ def extend_wide(idx, W):
         ja = np.round((bx[1] + np.arange(a0, a1 + 1) * ccell - j * TILE) / CCELL).astype(int)
         ia = np.round((WIDE_X0 + np.arange(b0, b1 + 1) * ccell - i * TILE) / CCELL).astype(int)
         C[a0:a1 + 1, b0:b1 + 1] = c[np.ix_(ja, ia)]
-    # past the scale model's west edge (its canvas ends near drawn x -325 km) there is no map: its last column runs on, and drew
-    # straight ridges 20 km long. They ease over 6 km into a smooth upland (10 km along the edge)
-    ex, _, _ = D.u_to_x(*np.meshgrid(WIDE_X0 + np.arange(add) * cell, bx[1] + np.arange(0, nz, 8) * cell))
-    past = np.median(XG.ORIGIN_PX[0] + np.asarray(ex).reshape(-1, add) / XG.M, axis=0) < 2.0
-    if past.any():
-        ce = int(np.nonzero(past)[0].max()) + 1
-        t_ = np.clip((ce - np.arange(ce)) * cell / 6000.0, 0.0, 1.0)
-        t_ = t_ * t_ * (3.0 - 2.0 * t_)
-        H[:, :ce] = H[:, :ce] * (1.0 - t_) + ndimage.gaussian_filter1d(H[:, :ce], 80.0, axis=0, mode='nearest') * t_
-        print('  the model ends at drawn x %.0f km: %d columns past it eased' % ((WIDE_X0 + ce * cell) / 1e3, ce))
     dj = np.abs(HN[:, add:add + ov] - H0f[:, :ov])
     print('  the join: the two bakes differ by %.1f m (median) and %.0f m (p95) over the %d columns eased' % (np.median(dj), np.percentile(dj, 95), ov))
     print('  the steepest 128 m step of the bake\'s own next 100 columns: %.0f m' % np.abs(np.diff(H0f[:, ov:ov + 100], axis=1)).max())
@@ -591,6 +737,23 @@ def merge():
 
 
 # ---------------------------------------------------------------------------------------------------------------- the checks
+SMEAR_BLOCK = 64                # cells a side: 1 km of a tile, 8 km of the wide layer
+SMEAR_RATIO = 0.08
+
+
+def smeared(H):
+    """the blocks of a height grid that repeat a column (or a row): the ground changes from cell to cell one way and hardly at
+    all the other (the rasters' edge carried on: SMEAR_RATIO of it or less). Level ground and water change neither way and
+    do not count. Returns (smeared, blocks that change)"""
+    n = SMEAR_BLOCK
+    H = np.asarray(H, float)[:H.shape[0] // n * n + 1, :H.shape[1] // n * n + 1]
+    a = np.abs(np.diff(H, axis=1))[:-1].reshape(H.shape[0] // n, n, H.shape[1] // n, n).mean((1, 3))
+    b = np.abs(np.diff(H, axis=0))[:, :-1].reshape(H.shape[0] // n, n, H.shape[1] // n, n).mean((1, 3))
+    lo, hi = np.minimum(a, b), np.maximum(a, b)
+    live = hi > 0.25
+    return int((live & (lo < SMEAR_RATIO * hi)).sum()), int(live.sum())
+
+
 def check():
     W = BC.world(K)
     P = SE.polygons()
@@ -668,6 +831,26 @@ def check():
     west_edge = min(t[0] for t in we['tiles']) * TILE
     good &= report(wb['box'][0] < west_edge and hn.size == wb['h']['n'][0] * wb['h']['n'][1], 'the far land reaches past the west tiles', 'from %.0f, tiles from %.0f' % (wb['box'][0], west_edge))
     good &= report(not (wb.get('own') or wb)['box'][0] < west_edge, 'negative: the bake\'s own far land did not')
+    # no ground made of one column repeated (the scale model's edge carried on: the smear of 2026-12-23)
+    sm = {t: smeared(H(*t)) for t in sorted(mine)}
+    good &= report(all(v[0] <= max(1, v[1] // 100) for v in sm.values()), 'no tile repeats a column or a row of the map', 'smeared blocks by tile: %s' % (
+        {'%d,%d' % t: '%d of %d' % v for t, v in sm.items() if v[0]} or 'none'))
+    hf = hn.reshape(wb['h']['n'][1], wb['h']['n'][0]).astype(float) / 65535.0 * (idx['h_range'][1] - idx['h_range'][0]) + idx['h_range'][0]
+    far = hf[:, :int(round((west_edge + 2 * TILE - wb['box'][0]) / wb['h']['cell']))]
+    # the model ends to the south as well (its last row, drawn z about -46 km here): the far layer past it repeats that row over
+    # its whole width, and so do Greater Xanadu's four south tiles (j -3) from about -38 km. That is bake_drawn_ground.py's
+    # ground, not this bake's: noted here, not failed
+    zs = wb['box'][1] + np.arange(far.shape[0]) * wb['h']['cell']
+    _x, rz = W.inverse(np.full(zs.size, west_edge), zs)
+    south = int(np.searchsorted(XG.ORIGIN_PX[1] + np.asarray(rz) / XG.M, XG.land().E.shape[0] - 3.0))
+    q = smeared(far[:south])
+    good &= report(q[1] > 20 and q[0] <= q[1] // 50, 'nor does the far land past the west tiles', '%d of %d blocks north of drawn z %.0f km' % (q + (zs[min(south, zs.size - 1)] / 1e3,)))
+    q = smeared(hf[south:])
+    print('NOTE  the far layer past the model\'s south edge repeats its last row: %d of %d blocks (not this bake\'s; PLAN-WEST-EXPANSION.md section 5)' % q)
+    t = H(*sorted(mine)[0]).copy()
+    t[:, :500] = t[:, 500:501]
+    q = smeared(t)
+    good &= report(q[0] > 60, 'negative: a tile with its columns repeated is caught', '%d of %d blocks' % q)
     good &= report(bad <= max(2, nl // 50), 'the expansion\'s lakes stand over their beds', '%d of %d rows over dry ground' % (bad, nl))
 
     def h_at(x, z):

@@ -55,9 +55,10 @@ Each tile is baked alone with a 1,536 m margin that is dropped. Everything rando
 
 ## 5. Where it is weak (the useful part)
 
-1. **The far-west tiles are smeared.** West of drawn x about -324.8 km, some 11 km of (-21,-7) and (-21,-6) is east-west streaks: heights change
-   0.02 m a cell across and 2 m a cell down. The scale model ends there (pixel 0) and `Land.base` clamps to its edge column. Found while writing this. No pin stands on it,
-   and I have not checked how far off it shows in the game. Options: drop or fade those columns, or make up ground past the edge. Not decided.
+1. **The map's south edge is smeared** (the west edge was too; fixed 2026-12-24). Past the scale model's canvas `Land.base` clamps, so the last row or column
+   repeats as streaks. West of drawn x -325 km this bake now makes land up (`EdgeLand`: the map's rasters lengthened, relief on top, the model unchanged). South of
+   about z -38 to -45 km nothing does: the far layer, and some 6 km of Greater Xanadu's tiles (-16,-3) to (-13,-3), are streaks. `EdgeLand`'s method would serve
+   there, in `bake_drawn_ground.py`; those tiles are shared, so ask the owner first.
 2. **A 473 m ramp at the Rift's east wall**: tile (-17,-5) against (-16,-5), feathered over 8 km. The two bakes disagree about where the wall stands. The honest
    fix re-bakes Greater Xanadu's two west edge tiles, which other sessions build on: ask the owner first.
 3. **A straight 5 km wall** near (-21,-7)'s south edge came from the scale model. Fixed there by edit 56 (`d5e897cc9b`, `claude/map-keeper`, not on this branch).
@@ -91,6 +92,6 @@ they may be hard links shared by other checkouts.
 
 - Existing tiles, station sites and 75 pins stand on these heights. A change to height moves them: run `west_pin_probe.py` and `xanadu_west_test.gd` after.
 - `Land.raw`, `bake_drawn_ground.py` and the shader are shared by every region. Keep additions off by default (`west_on` is the pattern) and compare another region before and after.
-- Judge by a hillshade first (seconds), then a game shot. The checks passed with the smear in item 1 in place: they test seams, water and pins, not whether the land looks like land.
-- State on this branch: bake checks 94 pass (2026-12-22), west test 54 of 54 (2026-12-23). The branch is not merged. It starts from the Bowl and SE outer wall
+- Judge by a hillshade first (seconds), then a game shot. The checks test seams, water, pins and, since 2026-12-24, repeated columns and rows; not whether the land looks like land.
+- State on this branch: bake checks 97 pass and west test 54 of 54 (2026-12-24; the bake does not have scale-model edit 56). The branch is not merged. It starts from the Bowl and SE outer wall
   session's work, so that session's first two commits are in its history. The integration session (`claude/merge-1205`, not on the remote under that name) has been asked to merge it.

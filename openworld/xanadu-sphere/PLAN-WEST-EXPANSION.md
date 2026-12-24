@@ -233,11 +233,20 @@ ground" is metres in the drawn frame. Stations are built by this session; every 
 
 - **The Rift's east wall is a ramp at the seam** ((-17,-5) east: 473.5 m over 8 km). The honest fix is to re-bake Greater
   Xanadu's two west edge tiles from the scale model too, which changes tiles other sessions build on: not done.
-- **The two far-west tiles are smeared west of drawn x about -324.8 km** ((-21,-7) and (-21,-6), some 11 km each): the scale model ends at
-  px 0 and `Land.base` repeats its edge column. No pin stands there. Found 2026-12-23 (`handoffs/HANDOFF-TERRAIN-WEST.md`).
+- **Fixed 2026-12-24: the two far-west tiles were smeared west of drawn x about -324.8 km** ((-21,-7) and (-21,-6), some 11 km
+  each, and the far layer past them): the scale model ends at px 0 and `Land.base` repeats its edge column. In the game it was hard to see on
+  foot; from the air it was long parallel ridges and a flat western horizon. The bake now lengthens its own copy of the map
+  (`EdgeLand` in `bake_west_expansion.py`; the scale model is not changed): the edge's shape blurred further out, four octaves of made-up relief and
+  `XG.Land`'s own relief on top, read west of px 8. It meets the old ground at 0.00 m; every other tile, and these two east of the join,
+  are the bytes they were. `--check` now fails on ground that repeats a column or row (`smeared`).
+- **The same fault to the south, NOT fixed (not the west's ground)**: the scale model also ends at its last row. South of drawn z about -38 to
+  -45 km the far layer repeats that row over its whole width, and so do about 6 km of Greater Xanadu's own four south tiles, (-16,-3) to (-13,-3).
+  Those come from `bake_drawn_ground.py`, and other sessions build on them. `--check` prints it as a NOTE.
+- **The scale model has no climate near its west edge** (rain 0, -90 C): its first 0 to 19 columns on most rows, up to 270 on some. The
+  ground there takes those values, as before; the made-up land carries on whatever the edge has.
 - **A straight pink wall about 5 km long stands in the far west** (tile (-21,-7), drawn z about -97408, x -324 to -319 km):
   it was in the scale model. Fixed there by edit 56 (d5e897cc9b on `claude/map-keeper`, not merged as of 2026-12-23); the bake
-  here is older and still has it. Section 7, "With scale-model edit 56".
+  here is older and still has it, the two tiles baked again on 2026-12-24 too (x -324 to -319 km). Section 7, "With scale-model edit 56".
 - **From more than about 900 m up, the ground under the camera shows square patches** of another green (`rift_1`, `lake_1`).
   `xa_region_ground.gd` `_near_step` picks the near material by flat distance and ignores the eye's height. Not
   changed: it would alter the look of every region.
@@ -277,6 +286,12 @@ Results. The three Godot tests ran on the final code on 2026-12-23, after the cr
 | `xanadu_bowl_se_test.gd` | 22 passed, 0 failed |
 | `xanadu_twins_test.gd` | 18 passed, 0 failed |
 | Shots (RTX, each inspected) | 28, then 12 reshot after the fixes, then 4 of the vent; no shader errors |
+
+**Run again on 2026-12-24, after the far-west smear fix**: the bake check 97 PASS, 0 FAIL (three new checks); `xanadu_west_test` 54 of 54;
+`xanadu_bowl_se_test` 22 of 22; `xanadu_twins_test` not run again. `xanadu_open_test --drawn --no-grass`: 23 passed, 2 failed. The same two
+fail with the same numbers on the ground from before the fix, so they are older and still open: two places stand off their recorded ground
+(`smarchw0001` -46.0 against -48.1, `sbeacon00001` 6.0 against -24.7), and four rivers have samples above the fall line
+(Guli rrija 38 of 1287, Vapora Riba 3 of 2563, Gould Guli 4 of 231, Longa Bruk 3 of 106).
 
 The west test's process peaks at 6.2 GB of committed memory (sampled every 45 s).
 
@@ -319,5 +334,5 @@ The crash fix (d61fd01fee) and the air test (f07de8f9f7) are already on `claude/
 Merge the edit before the west is baked. The bake does not notice a changed model: `_work/real_h.npy` and `real_clim.npy` are keyed by box and
 cell only, and a tile on disk is kept. In a `godot/data/xanadu-drawn-west/` baked before the edit (this branch's is), first
 delete `_work/real_h.*`, `_work/real_clim.*` and the files of four tiles, `tiles/t_<i>_<j>_{h,c,w}.z` and `_work/tile_<i>_<j>.json`
-for (-21,-7), (-20,-7), (-21,-6), (-20,-6); then run `bake_west_expansion.py` with no arguments (its merge redoes the far layer,
+for (-21,-7), (-20,-7), (-21,-6), (-20,-6) (the land past the edge, `_work/edge*`, notices the changed map by itself); then run `bake_west_expansion.py` with no arguments (its merge redoes the far layer,
 `extend_wide`) and `--check`. A checkout that never baked the west needs none of this. Not run yet.
