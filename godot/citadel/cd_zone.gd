@@ -1,0 +1,315 @@
+extends "res://sanctum/sn_zone.gd"
+## ONE ZONE OF THE CITADEL (2026-12-24): the Sanctum's zone (godot/sanctum/sn_zone.gd, in place) with the citadel's plan and kit, and three things more:
+##   the clock       a lamp made with {"role": "day"} follows the daylight, {"role": "eve"} is lit at dusk (its `by`: how much of it burns by day)
+##   the shade       `sh`, a second kit whose faces are never seen: they keep the real sun out of a room, but for the openings cut in them. They lie on
+##                   layer 0, which no lamp of a zone looks at
+##   the glass sun   `glass_sun`: what the sun throws through a stained window. A lamp far off along the sun's own line, the window's picture in it
+##                   (pressed together as the window is seen from up there), its beam drawn in the air (shaders/cd_shaft.gdshader), the light of the
+##                   patch on the floor given back by a lamp that wanders with it
+const CdPlan := preload("res://citadel/cd_plan.gd")
+const CdKit := preload("res://citadel/cd_kit.gd")
+const FAR := 150.0
+const FOLK := 1 << 19               # the layer of people and of whatever moves between zones: every lamp lights it
+
+var sh: CdKit = null
+var clock: Array = []               # [lamp, energy, role, by, its own colour]
+var glass: Array = []
+var things: Array = []              # what one can use, read, open and take (cd_things.gd)
+var wants: Array = []               # stuffs used by what is not in the kit (a mover's, a doorway's): to be read with the rest
+var more: Array = []                # [{kit, y, bit}]: kits drawn a second time, upside down under still water (`mirrored`)
+var _hour := [1.0, 0.0]
+
+
+func setup(p_id: String, xform: Transform3D, p_mats: Object, p_host: Node, p_bit: int) -> void:
+	super(p_id, xform, p_mats, p_host, p_bit)
+	spec = (CdPlan.ZONES.get(id, {}) as Dictionary).duplicate(true)
+	k = CdKit.new()
+	sh = CdKit.new()
+
+
+func finish(static_root: Node3D) -> void:
+	super(static_root)
+	if not sh.bufs.is_empty():
+		var n := Node3D.new()
+		n.name = "Shade"
+		add_child(n)
+		sh.build(n, mats, null, 1)
+		for c: Node in n.get_children():
+			(c as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+			(c as GeometryInstance3D).gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	sh = null
+	for m: Dictionary in more:
+		var n := Node3D.new()
+		n.name = "Room"
+		add_child(n)
+		var st: Dictionary = (m["kit"] as CdKit).build(n, mats, body, layers())
+		for q: String in st:
+			stats[q] = int(stats.get(q, 0)) + int(st[q])
+		upside_down(n, float(m["y"]), int(m["bit"]))
+		m.erase("kit")
+
+
+# ------------------------------------------------------------------ still water
+## ROOMS THAT STAND IN BLACK WATER see themselves in it whole. The screen's own reflections lose whatever the frame cuts off, so here what stands over the
+## water is drawn again under it, upside down, in the layer of some zone far off (`bit`), with lamps of its own (`lamp_under`); the water's surface
+## (cd_still.gdshader) lets it be seen the more the flatter one looks. -> the kit for all that is to be seen in it
+func mirrored(y: float, bit: int) -> CdKit:
+	var q := CdKit.new()
+	more.append({"kit": q, "y": y, "bit": bit})
+	return q
+
+
+## the meshes under n once more, turned over about the level y of n's own axes
+func upside_down(n: Node3D, y: float, bit: int) -> Node3D:
+	var r := Node3D.new()
+	r.name = "Under"
+	r.transform = Transform3D(Basis.from_scale(Vector3(1, -1, 1)), Vector3(0, 2.0 * y, 0))
+	for c: Node in n.get_children():
+		if not c is GeometryInstance3D:
+			continue
+		var d := c.duplicate() as GeometryInstance3D
+		d.layers = 1 << bit
+		d.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+		r.add_child(d)
+	n.add_child(r)
+	return r
+
+
+## a lamp's own reflection: it lights what is under the water as the lamp lights what is over it
+func lamp_under(l: Light3D, y: float, bit: int) -> Light3D:
+	var d := l.duplicate() as Light3D
+	d.name = l.name + "Under"
+	d.position = Vector3(l.position.x, 2.0 * y - l.position.y, l.position.z)
+	if not l is OmniLight3D:
+		var f := -l.basis.z
+		var v := Vector3(f.x, -f.y, f.z)
+		d.basis = Basis.looking_at(v, Vector3.UP if absf(v.y) < 0.95 else Vector3.RIGHT)
+	d.light_cull_mask = 1 << bit
+	d.shadow_caster_mask = 1 << bit
+	d.light_volumetric_fog_energy = 0.0
+	d.light_bake_mode = Light3D.BAKE_DISABLED
+	l.get_parent().add_child(d)
+	for q: Array in clock:
+		if q[0] == l:
+			clock.append([d, q[1], q[2], q[3], q[4]])
+			break
+	return d
+
+
+## what a room of the plan is in this zone's own axes
+func rec(rid: String) -> Dictionary:
+	return preload("res://citadel/cd_rooms.gd").rec(self, rid if rid.contains(".") else id + "." + rid)
+
+
+# ------------------------------------------------------------------ the clock
+func _lamp(l: Light3D, col: Color, e: float, o: Dictionary) -> void:
+	super(l, col, e, o)
+	if o.has("role"):
+		clock.append([l, e, str(o["role"]), float(o.get("by", 0.0)), col])
+
+
+## day: 0 at night, 1 in full daylight; dark: 1 when the lamps are lit; tint: the colour of the light outside
+func hour(day: float, dark: float, tint: Color) -> void:
+	_hour = [day, dark]
+	for q: Array in clock:
+		var l: Light3D = q[0]
+		if str(q[2]) == "day":
+			l.light_energy = float(q[1]) * day
+			l.light_color = (q[4] as Color) * tint
+		else:
+			l.light_energy = float(q[1]) * lerpf(float(q[3]), 1.0, dark)
+		l.set_meta("e", l.light_energy)
+		l.visible = l.light_energy > 0.002
+
+
+# ------------------------------------------------------------------ the sun through stained glass
+## fr: the window's frame in the zone: x along the wall as one faces it from inside, y up, z into the room, the origin at the middle of the glass.
+## w, h: the picture's size; art: its name in data/art; e: the light on the floor; lo, hi: the room (for its air and the patch), o: k (how thick the
+## air), round (the window is a circle), back (how much the floor gives back), floor (its height), mean (the picture's colour)
+func glass_sun(nm: String, fr: Transform3D, w: float, h: float, art: String, e: float, lo: Vector3, hi: Vector3, o := {}) -> Dictionary:
+	var ang := rad_to_deg(atan(maxf(w, h) * 0.5 * 1.12 / FAR))
+	var l := spot(fr.origin + fr.basis.z * -FAR, fr.origin, Color(1, 1, 1), e, FAR * 1.75, ang, {"shadow": true, "att": 0.0, "edge": 14.0, "size": 0.0093 * FAR, "fog": 0.0, "nogi": true, "spec": 0.5, "name": nm, "blur": 1.0})
+	var mean: Color = o.get("mean", Color(1.0, 0.62, 0.42))
+	var back := omni(fr.origin, mean, 1.0, float(o.get("back_r", 16.0)), {"name": nm + "Back", "att": 1.0, "spec": 0.0, "fog": 0.0})
+	var g := {"lamp": l, "back": back, "fr": fr, "w": w, "h": h, "art": art, "e": e, "lo": lo, "hi": hi, "o": o, "at": Vector3.ZERO, "air": null, "img": null}
+	if o.get("k", 0.0) > 0.0:
+		var b := AABB(lo, hi - lo)
+		var cube := BoxMesh.new()
+		cube.size = b.size
+		var m := ShaderMaterial.new()
+		m.shader = load("res://citadel/shaders/cd_shaft.gdshader")
+		m.set_shader_parameter("pic", mats.call("art", art))
+		m.set_shader_parameter("half_size", Vector2(w, h) * 0.5)
+		m.set_shader_parameter("round_", bool(o.get("round", false)))
+		m.set_shader_parameter("to_win", Projection(fr.affine_inverse() * Transform3D(Basis.IDENTITY, b.get_center())))
+		m.set_shader_parameter("lo", -b.size * 0.5)
+		m.set_shader_parameter("hi", b.size * 0.5)
+		m.set_shader_parameter("k", o["k"])
+		var mi := MeshInstance3D.new()
+		mi.name = nm + "Air"
+		mi.mesh = cube
+		mi.material_override = m
+		mi.position = b.get_center()
+		mi.layers = layers()
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+		add_child(mi)
+		g["air"] = mi
+	glass.append(g)
+	return g
+
+
+## to: the way to the sun (in the citadel's axes); bright: how strong it is now; col: its colour. The picture is drawn again when the sun has gone
+## half a degree on
+func sun_at(to: Vector3, bright: float, col: Color) -> void:
+	for g: Dictionary in glass:
+		var fr: Transform3D = g["fr"]
+		var s := (transform.basis.inverse() * to).normalized()
+		var in_front := -s.dot(fr.basis.z)      # (1: the sun stands square before the window; the glass takes it from about 80 degrees off)
+		var on := bright * smoothstep(0.06, 0.24, in_front) if s.y > 0.02 else 0.0
+		var l: SpotLight3D = g["lamp"]
+		var back: OmniLight3D = g["back"]
+		l.visible = on > 0.004
+		back.visible = l.visible
+		if g["air"] != null:
+			(g["air"] as Node3D).visible = l.visible
+		if not l.visible:
+			continue
+		l.light_energy = float(g["e"]) * on
+		l.light_color = col
+		if (g["at"] as Vector3).dot(s) < cos(deg_to_rad(0.4)) or g["img"] == null:
+			g["at"] = s
+			l.transform = Transform3D(Basis.looking_at(-s, Vector3.UP), fr.origin + s * FAR)
+			_press(g, l)
+			var lo: Vector3 = g["lo"]
+			var hi: Vector3 = g["hi"]
+			var fl: float = (g["o"] as Dictionary).get("floor", lo.y)
+			var p := fr.origin - s * ((fr.origin.y - fl) / maxf(0.05, s.y))
+			var t := 1.0      # (where the beam's middle meets the floor, or before that a wall)
+			for ax in [0, 2]:
+				var d: float = p[ax] - fr.origin[ax]
+				if d > 0.0 and p[ax] > hi[ax] - 0.4:
+					t = minf(t, (hi[ax] - 0.4 - fr.origin[ax]) / d)
+				elif d < 0.0 and p[ax] < lo[ax] + 0.4:
+					t = minf(t, (lo[ax] + 0.4 - fr.origin[ax]) / d)
+			p = fr.origin.lerp(p, t)
+			g["spot"] = p
+			back.position = p + (s * 0.9 + Vector3(0, 0.5, 0) if t >= 1.0 else s * 1.4)
+			if g["air"] != null:
+				((g["air"] as MeshInstance3D).material_override as ShaderMaterial).set_shader_parameter("sun", fr.basis.inverse() * s)
+		back.light_energy = float((g["o"] as Dictionary).get("back", 0.6)) * on
+		if g["air"] != null:
+			((g["air"] as MeshInstance3D).material_override as ShaderMaterial).set_shader_parameter("col", Vector3(col.r, col.g, col.b) * float(g["e"]) * on)
+
+
+## the window's picture as the lamp sees it: turned about (it looks at the glass from outside), pressed and slanted, black round it
+const PRESS := 512
+func _press(g: Dictionary, l: SpotLight3D) -> void:
+	if not g.has("src"):
+		var im: Image = (mats.call("art", g["art"]) as Texture2D).get_image().duplicate()
+		im.clear_mipmaps()
+		im.convert(Image.FORMAT_RGBA8)
+		if (g["o"] as Dictionary).get("flip", true):
+			im.flip_x()
+		im.resize(PRESS, PRESS, Image.INTERPOLATE_LANCZOS)
+		im.adjust_bcs(1.0, 1.08, 1.45)      # (what the marble gives back is paler than the glass)
+		var lead: float = (g["o"] as Dictionary).get("pale", 0.0)
+		if lead > 0.0:
+			im.adjust_bcs(1.0 + lead, 1.0, 1.0 - lead * 0.5)
+		g["src"] = im
+	var fr: Transform3D = g["fr"]
+	var r := l.basis.x
+	var u := l.basis.y
+	var half := FAR * tan(deg_to_rad(l.spot_angle))
+	# (a point of the glass (a, b), metres along its own x and y, is seen at (a x.r + b y.r, a x.u + b y.u); y.r is 0 where the wall is upright)
+	var ax := fr.basis.x.dot(r)
+	var au := fr.basis.x.dot(u)
+	var bu := fr.basis.y.dot(u)
+	var W: float = g["w"]
+	var H: float = g["h"]
+	var pw := clampi(roundi(absf(ax) * W / (2.0 * half) * PRESS), 2, PRESS)
+	var ph := clampi(roundi(absf(bu) * H / (2.0 * half) * PRESS), 2, PRESS)
+	var s := (g["src"] as Image).duplicate() as Image
+	s.resize(pw, ph, Image.INTERPOLATE_BILINEAR)
+	var out := Image.create_empty(PRESS, PRESS, false, Image.FORMAT_RGBA8)
+	out.fill(Color(0, 0, 0, 1))
+	var slant := au / ax if absf(ax) > 1e-3 else 0.0
+	var x0 := (PRESS - pw) / 2
+	for j in pw:
+		var off := (j + 0.5 - pw * 0.5) * slant      # (pixels up)
+		out.blit_rect(s, Rect2i(j, 0, 1, ph), Vector2i(x0 + j, roundi((PRESS - ph) * 0.5 - off)))
+	out.generate_mipmaps()
+	g["was"] = g["img"]      # (the lamp still holds it: freed first, the renderer complains)
+	g["img"] = ImageTexture.create_from_image(out)
+	l.light_projector = g["img"]
+
+
+# ------------------------------------------------------------------ doors on hinges
+## two leaves (or one: `one`) hung at the sides of a way w wide: make(kit, side) draws a leaf from its hinge at x = 0 toward the middle (side -1: the left
+## one as one stands on the frame's +z). They swing to the frame's -z (`way` -1: to +z) for whoever comes: the visitor, one of the house, or a use. o: near,
+## full (how far, in radians), speed, sound, own ([keys] they wear), when (Callable -> bool), stay (they stand open), solid
+func leaves(nm: String, xform: Transform3D, w: float, h: float, make: Callable, o := {}) -> Dictionary:
+	var hinge: Array = []
+	var leaf: Array = []
+	var way: float = o.get("way", 1.0)
+	for s: float in ([-1.0] if o.get("one", false) else [-1.0, 1.0]):
+		var q := CdKit.new()
+		make.call(q, s)
+		if o.get("solid", true):
+			q.sol_box(0.0 if s < 0.0 else -w * 0.5, 0.0, -0.05, w * 0.5 if s < 0.0 else 0.0, h, 0.05)
+		hinge.append([xform * Transform3D(Basis.IDENTITY, Vector3(s * w * 0.5, 0, 0)), s])
+		var m := mover("%s%s" % [nm, "L" if s < 0.0 else "R"], q, hinge[-1][0], bool(o.get("solid", true)))
+		for c: Node in m.get_children():
+			if c is GeometryInstance3D:
+				(c as GeometryInstance3D).layers = FOLK
+		leaf.append(m)
+	var d := {"name": nm, "open": -1.0, "held": 0.0, "look": 0.0, "folk": false, "want": o.get("stay", false), "xf": xform, "w": w, "h": h}
+	var full: float = o.get("full", 1.72)
+	var near: float = o.get("near", 1.9)
+	var set_at := func(e: float) -> void:
+		for i in leaf.size():
+			(leaf[i] as Node3D).transform = (hinge[i][0] as Transform3D) * Transform3D(Basis(Vector3.UP, -float(hinge[i][1]) * way * full * e), Vector3.ZERO)
+	set_at.call(0.0)
+	tick(func(dt: float) -> void:
+		var lp: Vector3 = (transform * xform).affine_inverse() * (host.call("eye_feet") as Vector3)
+		d["look"] = float(d["look"]) - dt
+		if float(d["look"]) <= 0.0:
+			d["look"] = 0.2
+			d["folk"] = host.call("someone_near", transform * xform, w * 0.5 + 0.5, near)
+		var may: bool = not o.has("when") or bool((o["when"] as Callable).call())
+		if d["want"] or d["folk"] or may and absf(lp.x) < w * 0.5 + 0.7 and absf(lp.z) < near and absf(lp.y) < 2.5:
+			d["held"] = 1.2
+		d["held"] = maxf(0.0, float(d["held"]) - dt)
+		var was: float = maxf(0.0, d["open"])
+		var now := move_toward(was, 1.0 if float(d["held"]) > 0.0 else 0.0, dt * float(o.get("speed", 1.1)))
+		if now == float(d["open"]):
+			return
+		if was == 0.0 and now > 0.0:
+			host.call("sound", "door", transform * xform.origin, o.get("sound", 0.5))
+		d["open"] = now
+		set_at.call(now * now * (3.0 - 2.0 * now)))
+	doors.append(d)
+	return d
+
+
+# ------------------------------------------------------------------ furniture in the house's own colours
+## pal: which colours a piece's own are exchanged for: {"cr": "gr"} makes its crimson parts green (cd_mats.gd HUES)
+func prop(key: String, p: Vector3, yaw := 0.0, s := 1.0, pal := {}) -> void:
+	props.append({"key": key, "p": p, "ry": yaw, "s": s, "pal": pal})
+
+
+func thing(o: Dictionary) -> Dictionary:
+	things.append(o)
+	return o
+
+
+func sim_town() -> RefCounted:
+	return null
+
+
+func stores() -> void:
+	pass
+
+
+func portieres(_kit: Kit, _o: Dictionary) -> void:
+	pass

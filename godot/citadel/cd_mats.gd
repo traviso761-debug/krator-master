@@ -20,7 +20,7 @@ const FAM := {
 	"pt": {"lib": "plaster.white_stucco_02", "tile": 2.4, "sat": 0.0, "norm": true, "macro_k": 0.45, "nscale": 0.30, "calm": 0.25, "spec": 0.35},              # lime paint
 	"ta": {"lib": "plaster.white_stucco_02", "tile": 3.1, "sat": 0.0, "norm": true, "macro_k": 0.7, "nscale": 0.10, "calm": 0.35, "rough_mul": 0.35, "rough_add": 0.10, "spec": 0.5},   # polished lime (tadelakt)
 	"ad": {"lib": "earth.adobe.pale", "tile": 2.6, "sat": 0.25, "norm": true, "macro_k": 0.5, "nscale": 0.6, "spec": 0.2},                                       # adobe, painted
-	"gz": {"lib": "ceramic.glaze", "tile": 1.6, "sat": 0.0, "norm": true, "macro_k": 0.5, "nscale": 0.18, "rough_mul": 0.5, "rough_add": 0.04, "rough_min": 0.10, "spec": 0.6},   # glaze, a whole surface of it
+	"gz": {"lib": "ceramic.glaze", "tile": 1.6, "sat": 0.0, "norm": true, "calm": 0.7, "macro_k": 0.5, "nscale": 0.18, "rough_mul": 0.5, "rough_add": 0.04, "rough_min": 0.10, "spec": 0.6},   # glaze, a whole surface of it
 	"st": {"lib": "stone.stucco.yeseria", "tile": 1.5, "sat": 0.0, "norm": true, "macro_k": 0.2, "nscale": 1.1, "spec": 0.35},                                  # carved stucco
 	"gn": {"lib": "plaster.ganch.carved", "tile": 1.6, "sat": 0.0, "norm": true, "macro_k": 0.2, "nscale": 1.1, "spec": 0.35},                                  # carved ganch, star work
 	"cv": {"lib": "stone.dome.mamluk", "tile": 1.8, "sat": 0.0, "norm": true, "macro_k": 0.25, "nscale": 1.0, "spec": 0.35},                                    # a deep relief
@@ -36,7 +36,9 @@ const FAM := {
 }
 
 const CD := {
+	"shade": {"cs": "cd_shade", "gi": Color(0.02, 0.02, 0.02)},      # (never drawn: cd_zone.gd `sh`)
 	# stones and earths
+	"glass": {"cs": "cd_clear", "cast": false, "gi": Color(0.5, 0.55, 0.52)},      # clear glass, a little green
 	"net": {"lib": "plaster.white_stucco_02", "tile": 2.8, "tint": "fbf6ea", "macro_k": 0.25, "nscale": 0.18, "calm": 0.45, "rough_mul": 0.8, "spec": 0.4},           # the white of the vaults
 	"red": {"lib": "rock.sandstone.red", "tile": 2.6, "tint": "f0c8b4", "macro_k": 0.5, "nscale": 0.55, "sat": 1.05},
 	"reda": {"lib": "stone.sandstone.ashlar", "tile": 2.4, "tint": "c9604a", "macro_k": 0.6, "sat": 0.5, "gain": 1.1},                                               # red sandstone, coursed
@@ -57,6 +59,8 @@ const CD := {
 	"haz": {"lib": "brick.hazarbaf.buff_rose", "tile": 2.0, "macro_k": 0.4, "nscale": 0.8, "spec": 0.3},
 	"wetr": {"lib": "stone.ghat.wet", "tile": 2.4, "macro_k": 0.5, "nscale": 0.6},
 	"rock": {"lib": "rock.sandstone.red", "tile": 5.0, "tint": "e0b8a0", "macro_k": 0.6, "nscale": 1.0},
+	"cave": {"lib": "rock.limestone.karst", "tile": 4.2, "tint": "fff0dc", "macro_k": 0.6, "nscale": 1.1, "rough_mul": 0.72},
+	"cavef": {"lib": "stone.travertine.tufa", "tile": 3.0, "tint": "e8d8c0", "macro_k": 0.6, "nscale": 1.0, "rough_mul": 0.7},
 	"terr": {"lib": "ceramic.terracotta", "tile": 1.4, "macro_k": 0.4, "nscale": 0.4, "spec": 0.3},
 	# tile
 	"haft": {"lib": X + "haft-rangi", "tile": 1.5, "macro_k": 0.15, "nscale": 0.35, "rough_mul": 0.7, "spec": 0.6},
@@ -80,11 +84,11 @@ const CD := {
 	# roofs
 	"rf.tq": {"lib": "roof.tile.zsolnay.teal", "tile": 2.0, "macro_k": 0.4, "nscale": 0.7, "rough_mul": 0.7},
 	"rf.cel": {"lib": "roof.tile.celadon", "tile": 2.0, "macro_k": 0.4, "nscale": 0.7, "rough_mul": 0.7},
-	"rf.go": {"lib": "roof.scale.gilt", "tile": 1.6, "metal": 0.9, "macro_k": 0.25, "nscale": 0.7, "rough_mul": 0.8, "rough_add": 0.05},
+	"rf.go": {"lib": "roof.scale.gilt", "tile": 1.6, "metal": 0.95, "tint": "ffd888", "gain": 1.8, "sat": 1.15, "gi": Color(0.40, 0.26, 0.08), "macro_k": 0.25, "nscale": 0.7, "rough_mul": 0.8, "rough_add": 0.05},
 	"rf.pb": {"lib": "metal.lead.sheet", "tile": 2.4, "metal": 0.6, "macro_k": 0.4, "nscale": 0.4},
 	# metal
-	"gilt": {"lib": "metal.gilt.leaf", "tile": 1.4, "metal": 1.0, "tint": "ffe0a0", "gain": 1.25, "rough_mul": 0.8, "rough_add": 0.06, "nscale": 0.3, "macro_k": 0.2, "gi": Color(0.42, 0.27, 0.08)},
-	"gilt.2": {"both": true, "lib": "metal.gilt.leaf", "tile": 1.4, "metal": 1.0, "tint": "ffe0a0", "gain": 1.25, "rough_mul": 0.8, "rough_add": 0.06, "nscale": 0.3, "macro_k": 0.2, "gi": Color(0.42, 0.27, 0.08)},
+	"gilt": {"lib": "metal.gilt.leaf", "calm": 0.65, "tile": 1.4, "metal": 1.0, "tint": "ffe0a0", "gain": 1.25, "rough_mul": 0.8, "rough_add": 0.06, "nscale": 0.3, "macro_k": 0.2, "gi": Color(0.42, 0.27, 0.08)},
+	"gilt.2": {"both": true, "lib": "metal.gilt.leaf", "calm": 0.65, "tile": 1.4, "metal": 1.0, "tint": "ffe0a0", "gain": 1.25, "rough_mul": 0.8, "rough_add": 0.06, "nscale": 0.3, "macro_k": 0.2, "gi": Color(0.42, 0.27, 0.08)},
 	"gbeat": {"lib": "metal.gold.sheet.beaten", "tile": 1.2, "metal": 1.0, "rough_mul": 0.8, "rough_add": 0.08, "nscale": 0.6, "macro_k": 0.2, "gi": Color(0.42, 0.27, 0.08)},
 	"copr": {"lib": "metal.copper.mantra", "tile": 1.6, "metal": 0.95, "rough_mul": 0.8, "rough_add": 0.08, "nscale": 0.6, "macro_k": 0.25, "gi": Color(0.30, 0.13, 0.07)},
 	"copp": {"both": true, "lib": "metal.brass.burnished", "tile": 1.2, "metal": 1.0, "sat": 0.4, "tint": "ff9a70", "gain": 1.5, "calm": 0.5, "rough_mul": 0.6, "rough_add": 0.16, "nscale": 0.1, "macro_k": 0.2, "gi": Color(0.34, 0.15, 0.08)},      # a cook's copper
@@ -94,7 +98,7 @@ const CD := {
 	"coff": {"lib": "ceiling.coffer.mandala", "tile": 2.4, "macro_k": 0.1, "nscale": 0.7},
 	"nstar": {"lib": "ceiling.night.stars", "tile": 2.6, "macro_k": 0.2, "nscale": 0.4},
 	"cedar": {"lib": "wood.cedar.moorish", "tile": 2.2, "macro_k": 0.15, "nscale": 0.6},
-	"carvw": {"lib": "wood.carved.reddish", "tile": 1.6, "macro_k": 0.3, "nscale": 0.9},
+	"carvw": {"lib": "wood.carved.reddish", "tint": "a8714e", "tile": 1.6, "macro_k": 0.3, "nscale": 0.9},
 	"maho": {"lib": "wood.mahogany", "tile": 1.6, "macro_k": 0.3, "nscale": 0.3, "rough_mul": 0.8},
 	"beam": {"lib": "wood.beam", "tile": 1.6, "macro_k": 0.4, "nscale": 0.7},
 	"gate": {"lib": "wood.gate.studded", "tile": 1.6, "macro_k": 0.3, "nscale": 0.9},
@@ -117,6 +121,8 @@ const CD := {
 	"pi.vaset": {"cs": "cd_pic", "art": "pi_vase", "size": Vector2(1.2, 2.4), "tess": 0.012, "age": 0.2},
 	"pi.mount": {"cs": "cd_pic", "art": "pi_mount", "size": Vector2(4.0, 2.0), "tess": 0.0, "age": 0.35},
 	"pi.glypt": {"cs": "cd_pic", "art": "pi_glypt", "size": Vector2(4.0, 2.0), "tess": 0.0, "age": 0.35},
+	"pi.scale": {"cs": "cd_pic", "art": "pi_scale", "size": Vector2(4.0, 4.0), "metres": true, "tess": 0.0, "age": 0.1, "rough": 0.16, "sat": 0.95, "gi": Color(0.03, 0.10, 0.35)},      # (a peacock's neck: UV in feathers)
+	"pi.net": {"cs": "cd_pic", "art": "pi_net", "size": Vector2(19.3, 8.8), "metres": true, "tess": 0.0, "age": 0.2, "gi": Color(0.62, 0.62, 0.55)},      # (the hall's vault)
 	"pi.band": {"cs": "cd_pic", "art": "pi_band", "size": Vector2(4.8, 0.6), "metres": true, "tess": 0.0, "age": 0.3},
 	"gl.wheel": {"cs": "cd_glass", "art": "gl_wheel", "size": Vector2(10.0, 10.0)},
 	"gl.warm": {"cs": "cd_glass", "art": "gl_rose_warm", "size": Vector2(2.0, 2.0)},
@@ -145,7 +151,8 @@ const CD := {
 	"po.staff": {"cs": "cd_hang", "lib": X + "portrait-sultan-staff", "size": Vector2(1.6, 2.4), "sway": 0.0, "fold": 0.0},
 	"po.triumph": {"cs": "cd_hang", "lib": X + "portrait-sultan-triumphant", "size": Vector2(1.6, 2.4), "sway": 0.0, "fold": 0.0},
 	# floors of stone in stone: libs: the ground, then what the mask's red, green and blue are
-	"fi.hall": {"cs": "cd_inlay", "art": "fl_hall", "size": Vector2(32.0, 44.0), "libs": ["stone.marble.black", "stone.marble.calacatta", "stone.amazonite", "stone.amazonite"], "t0": Vector3(1.6, 1.6, 1.7), "t1": Vector3(0.95, 0.92, 0.86),
+	"jad": {"lib": "stone.nephrite", "tile": 1.6, "sat": 0.35, "norm": true, "tint": "2c5c48", "rough_mul": 0.6, "macro_k": 0.25, "nscale": 0.18, "spec": 0.55},      # the dadoes' green: nephrite as it is where the light is behind one
+	"fi.hall": {"cs": "cd_inlay", "art": "fl_hall", "size": Vector2(32.0, 44.0), "metres": true, "libs": ["stone.marble.black", "stone.marble.calacatta", "stone.amazonite", "stone.amazonite"], "t0": Vector3(1.6, 1.6, 1.7), "t1": Vector3(0.95, 0.92, 0.86),
 		"t2": Vector3(1.0, 1.1, 1.1), "t3": Vector3(0.10, 0.22, 1.1), "slab": 1.1, "brass": 0.02, "rough": Vector4(0.14, 0.14, 0.12, 0.12), "gi": Color(0.10, 0.12, 0.13)},
 	"fi.rose": {"cs": "cd_inlay", "art": "fl_rose", "size": Vector2(6.0, 6.0), "libs": ["stone.marble.calacatta", "stone.marble.black", "stone.nephrite", "stone.onyx"], "slab": 0.0, "brass": 0.008},
 	"fi.star": {"cs": "cd_inlay", "art": "fl_star", "size": Vector2(1.6, 1.6), "metres": true, "libs": ["stone.marble.calacatta", "stone.marble.black", "stone.nephrite", "stone.onyx"], "slab": 0.0, "brass": 0.005, "calm": 0.6},
@@ -162,7 +169,9 @@ const CD := {
 	# water, mirrors, screens
 	"wa.pool": {"cs": "cd_water", "lib": "patterns/xanadu/zellige-star", "bed_size": Vector2(1.6, 1.6), "bed_tint": Vector3(0.5, 0.75, 0.85), "body": Vector3(0.003, 0.035, 0.040), "see": 0.55, "rip": 0.05, "scale": 1.3, "cast": false, "gi": Color(0.02, 0.05, 0.05)},
 	"wa.black": {"cs": "cd_water", "lib": "stone.marble.black", "bed_size": Vector2(2.4, 2.4), "bed_tint": Vector3(0.4, 0.4, 0.4), "body": Vector3(0.002, 0.004, 0.005), "see": 0.25, "rip": 0.006, "scale": 0.7, "cast": false, "gi": Color(0.01, 0.01, 0.01)},
-	"wa.run": {"cs": "cd_water", "lib": "patterns/xanadu/haft-rangi", "bed_size": Vector2(1.0, 1.0), "bed_tint": Vector3(0.7, 0.8, 0.8), "body": Vector3(0.004, 0.040, 0.042), "see": 0.6, "flow": Vector2(0.0, -0.6), "rip": 0.09, "scale": 2.4, "cast": false, "gi": Color(0.02, 0.05, 0.05)},
+	"wa.run": {"cs": "cd_water", "lib": "patterns/xanadu/haft-rangi", "bed_size": Vector2(1.0, 1.0), "bed_tint": Vector3(0.55, 1.05, 1.05), "body": Vector3(0.004, 0.090, 0.095), "see": 0.72, "flow": Vector2(0.0, -0.6), "rip": 0.035, "scale": 2.6, "cast": false, "gi": Color(0.02, 0.05, 0.05)},
+	"wa.still": {"cs": "cd_still", "cast": false, "gi": Color(0.004, 0.006, 0.006)},
+	"wa.foam": {"cs": "cd_water", "lib": "stone.marble.calacatta", "bed_size": Vector2(1.6, 1.6), "body": Vector3(0.05, 0.08, 0.08), "see": 0.2, "rip": 0.10, "scale": 3.4, "foam": 0.95, "cast": false, "gi": Color(0.3, 0.33, 0.33)},
 	"wa.fall": {"cs": "cd_water", "lib": "stone.marble.calacatta", "bed_size": Vector2(1.6, 1.6), "bed_tint": Vector3(0.55, 0.62, 0.62), "body": Vector3(0.02, 0.05, 0.05), "see": 0.5, "flow": Vector2(0.0, 2.2), "rip": 0.12, "scale": 3.0, "foam": 0.55, "cast": false, "gi": Color(0.3, 0.33, 0.33)},
 	"mi": {"cs": "cd_mirror", "gi": Color(0.45, 0.45, 0.45)},
 	"mi.h": {"cs": "cd_mirror", "cut": 1, "cell": 0.09, "tilt": 0.16, "gi": Color(0.45, 0.45, 0.45)},
@@ -173,6 +182,25 @@ const CD := {
 	"ja.k": {"cs": "cd_jali", "lib": "wood.mahogany", "tile": 1.6, "pat": 0, "cell": 0.16, "bar": 0.022, "gi": Color(0.1, 0.05, 0.03)},
 	"ja.c": {"cs": "cd_jali", "lib": "stone.travertine", "tile": 1.6, "pat": 2, "cell": 0.42, "bar": 0.05, "gi": Color(0.35, 0.3, 0.25)},
 	"ja.wh": {"cs": "cd_jali", "lib": "stone.marble.calacatta", "tile": 1.6, "pat": 3, "cell": 0.5, "bar": 0.035, "gi": Color(0.4, 0.4, 0.4)},
+	# what is eaten
+	"food.rice": {"lib": "plaster.white_stucco_02", "tile": 0.35, "sat": 0.0, "norm": true, "tint": "ecc060", "macro_k": 0.0, "nscale": 1.0, "spec": 0.35},
+	"food.ruby": {"lib": "ceramic.glaze", "tile": 0.5, "sat": 0.0, "norm": true, "tint": "8a0614", "macro_k": 0.0, "nscale": 0.1, "spec": 0.6},
+	"food.saff": {"lib": "ceramic.glaze", "tile": 0.5, "sat": 0.0, "norm": true, "tint": "e08a08", "macro_k": 0.0, "nscale": 0.1, "rough_add": 0.2, "spec": 0.45},
+	"food.green": {"lib": "ceramic.glaze", "tile": 0.5, "sat": 0.0, "norm": true, "tint": "3a6a18", "macro_k": 0.0, "nscale": 0.1, "rough_add": 0.3, "spec": 0.4},
+	"food.nut": {"lib": "ceramic.terracotta", "tile": 0.3, "sat": 0.0, "norm": true, "tint": "a8763c", "macro_k": 0.0, "nscale": 0.5, "spec": 0.3},
+	"food.roast": {"lib": "ceramic.terracotta", "tile": 0.3, "sat": 0.0, "norm": true, "tint": "8a3e12", "macro_k": 0.6, "nscale": 0.6, "rough_mul": 0.5, "spec": 0.5},
+	"food.pome": {"lib": "ceramic.terracotta", "tile": 0.4, "sat": 0.0, "norm": true, "tint": "a01a1c", "macro_k": 0.7, "nscale": 0.3, "rough_mul": 0.6, "spec": 0.5},
+	"food.orange": {"lib": "ceramic.terracotta", "tile": 0.2, "sat": 0.0, "norm": true, "tint": "e2700c", "macro_k": 0.2, "nscale": 0.8, "rough_mul": 0.6, "spec": 0.5},
+	"food.pear": {"lib": "ceramic.terracotta", "tile": 0.4, "sat": 0.0, "norm": true, "tint": "aab43a", "macro_k": 0.6, "nscale": 0.3, "rough_mul": 0.7, "spec": 0.4},
+	"food.plum": {"lib": "ceramic.glaze", "tile": 0.5, "sat": 0.0, "norm": true, "tint": "3a1244", "macro_k": 0.3, "nscale": 0.1, "rough_add": 0.25, "spec": 0.4},
+	"food.rose": {"lib": "plaster.white_stucco_02", "tile": 0.4, "sat": 0.0, "norm": true, "tint": "e88aa0", "macro_k": 0.0, "nscale": 0.4, "spec": 0.3},
+	"food.pist": {"lib": "plaster.white_stucco_02", "tile": 0.4, "sat": 0.0, "norm": true, "tint": "9ab860", "macro_k": 0.0, "nscale": 0.4, "spec": 0.3},
+	"food.white": {"lib": "plaster.white_stucco_02", "tile": 0.4, "sat": 0.0, "norm": true, "tint": "f4ead8", "macro_k": 0.0, "nscale": 0.4, "spec": 0.35},
+	"food.bread": {"lib": "earth.adobe.pale", "tile": 0.4, "sat": 0.0, "norm": true, "tint": "d8a058", "macro_k": 0.8, "nscale": 0.6, "spec": 0.2},
+	"food.rind": {"lib": "ceramic.glaze", "tile": 0.5, "sat": 0.0, "norm": true, "tint": "4a7a22", "macro_k": 0.4, "nscale": 0.2, "rough_add": 0.2, "spec": 0.4},
+	"food.melon": {"lib": "plaster.white_stucco_02", "tile": 0.4, "sat": 0.0, "norm": true, "tint": "f0843a", "macro_k": 0.0, "nscale": 0.4, "rough_mul": 0.5, "spec": 0.5},
+	"food.soup": {"lib": "ceramic.glaze", "tile": 0.5, "sat": 0.0, "norm": true, "tint": "b04a0c", "macro_k": 0.3, "nscale": 0.05, "spec": 0.6},
+	"food.date": {"lib": "ceramic.glaze", "tile": 0.4, "sat": 0.0, "norm": true, "tint": "4a1e0c", "macro_k": 0.0, "nscale": 0.3, "rough_add": 0.15, "spec": 0.5},
 	# lamps
 	"g.oil": {"s": "sn_glow", "lib": "stone.alabaster", "glow": Vector3(1.0, 0.56, 0.22), "energy": 3.2, "tile": 0.5, "flick": 1.0, "lit": 1.0},
 	"g.ember": {"s": "sn_glow", "lib": "rock.wet.dark", "glow": Vector3(1.0, 0.26, 0.05), "energy": 3.0, "tile": 0.7, "flick": 1.0, "lit": 1.0},

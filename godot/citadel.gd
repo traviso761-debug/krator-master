@@ -1,0 +1,824 @@
+extends "res://xanadu/xa_scene_base.gd"
+## THE CITADEL OF EREHWON (2026-12-24): the Sultan of Xanadu's palace, his Pleasure Dome, the household's, the Vizier's house, the bath, the ministries and
+## the gardens inside the wall on the bluff. Godot-native, a scene of its own; every place is where the open world has it (citadel/cd_mount.gd sets it
+## there). The plan is data (citadel/cd_plan.gd, audited), the water too (cd_water.gd), and the Song on its walls (cd_song.gd); each zone is a builder
+## (citadel/cd_z_*.gd) on the citadel's kit (cd_kit.gd, on the Sanctum's). citadel/PLAN.md says why, citadel/README.md how to run and shoot it.
+##   godot --path godot res://citadel.tscn                    -- --hour=9.5 --day=3
+##   ... -- --zones=decree,talar        build only these       --no-gi  no baked bounce     --rebake  bake again     --try=<zone>=<script>
+##   ... -- --shot-batch=<abs>.json     [{"zone", "eye", "at", "fov", "wait", "out", "hour", "day"}]: eye and at in the plan's own metres
+##   and a drawing instead of a view: {"cut": "plan"|"long"|"cross", "c": [x, y, z], "size", "deep", "bright"} (citadel/tools/draw_plan.py lays them out)
+##   ... -- --fx-off=fog,ssr,glow       an effect left out, for the A/B shot
+
+const Plan := preload("res://citadel/cd_plan.gd")
+const Mats := preload("res://citadel/cd_mats.gd")
+const Zone := preload("res://citadel/cd_zone.gd")
+const Dress := preload("res://citadel/cd_dress.gd")
+const Light := preload("res://sanctum/sn_light.gd")
+const SnWalker := preload("res://sanctum/sn_walker.gd")
+const PROMPT := preload("res://krator/interact_prompt.gd")
+
+const B := "res://citadel/cd_z_"
+## the builders, in the order one is likely to come to them. What is not a zone of the plan ("land", "shell_...") is drawn always
+const ORDER := ["land", "walls", "shells", "gate", "court", "talar", "decree", "waiting", "feast", "spine", "wheel", "sultan", "divan", "cups", "upper", "tower", "kitchen", "under", "way",
+	"dome", "ice", "harem", "sea", "temple", "envoys", "guard", "mint", "seals", "vizier", "bath", "yard", "night", "rills", "forest", "chasm", "bowl", "street"]
+
+var mats: RefCounted = null
+var dress: RefCounted = null
+var zones := {}                  # id -> cd_zone node
+var active := ""
+var rooms: Array = []            # the plan's rooms
+var boxes := {}                  # id -> AABB of a zone
+var frames := {}
+var hud: CanvasLayer = null
+var picker := KInteract.Picker.new()
+var ctx_now := {}
+var safe := Vector3.ZERO
+var flags := {}
+var sim: Node3D = null
+var folk: Node3D = null
+var audio: Node3D = null
+var sim_day := Plan.DAY          # the residents' clock, the sky's and the lamps'
+var sim_hour := Plan.HOUR
+var clock_on := true
+var daylight := {"day": 1.0, "dark": 0.0, "to": Vector3.UP, "sun": Vector3.ONE, "exp": 1.0}
+var _opt := {"zones": "", "gi": true, "rebake": false, "try": {}}
+var _env := {}
+var _title: Label = null
+var _subt: Label = null
+var _title_t := 0.0
+var _seen := {}
+var _fixed_zone := ""
+
+
+func _ready() -> void:
+	var t0 := Time.get_ticks_msec()
+	_parse_base_cli()
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("--zones="):
+			_opt["zones"] = a.get_slice("=", 1)
+		elif a == "--no-gi":
+			_opt["gi"] = false
+		elif a == "--rebake":
+			_opt["rebake"] = true
+		elif a.begins_with("--try="):
+			_opt["try"][a.get_slice("=", 1)] = a.get_slice("=", 2)
+	process_priority = 10
+	if _cli_day >= 0.0:
+		sim_day = floorf(_cli_day)
+	if _cli_hour >= 0.0:
+		sim_hour = _cli_hour
+	_fine(true)
+	_setup_sky_and_roots(Plan.SITE_PX, 1.0, sim_hour, 260.0)
+	sky.day = sim_day
+	sky.hour = sim_hour
+	_setup_environment()
+	for id: String in Plan.ZONES:
+		frames[id] = Plan.frame(id)
+	rooms = Plan.rooms()
+	for r: Dictionary in rooms:
+		var lo := float(r["y"]) - float(r.get("deep", 0.0))
+		var b := AABB(Vector3((r["poly"][0] as Vector2).x, lo, (r["poly"][0] as Vector2).y), Vector3(0, float(r["h"]) + float(r.get("deep", 0.0)), 0))
+		for p: Vector2 in r["poly"]:
+			b = b.expand(Vector3(p.x, lo, p.y))
+		boxes[r["zone"]] = (boxes[r["zone"]] as AABB).merge(b) if boxes.has(r["zone"]) else b
+	mats = Mats.new()
+	dress = Dress.new(mats)
+	_build_zones()
+	print("CITADEL built in %d ms" % (Time.get_ticks_msec() - t0))
+	_tick_day(0.0, true)
+	_setup_player_and_camera()
+	SnWalker.round_foot(walker)
+	cam.near = 0.08
+	cam.cull_mask = 0xFFFFF
+	cam.fov = 70.0
+	_setup_standard_hud(_pois())
+	hud = PROMPT.new()
+	add_child(hud)
+	_setup_title()
+	picker.add("citadel", _uses_provider)
+	var first := _start()
+	if _cli_walk.x == INF:
+		_cli_walk = Vector2((first[0] as Vector3).x, (first[0] as Vector3).z)
+	_apply_cli_view_or_batch(_cli_walk, float(first[1]))
+	if _batch_jobs.is_empty() and not _cli_has_eye:
+		_place_walker((first[0] as Vector3).x, (first[0] as Vector3).z, (first[0] as Vector3).y)
+	safe = walker.global_position
+	_enter(_zone_at(cam.global_position if not walk_mode else walker.global_position + Vector3(0, 1.0, 0)), true)
+	print("CITADEL ready in %d ms: %s" % [Time.get_ticks_msec() - t0, str(stats.get("citadel", {}))])
+	if _batch_jobs.is_empty() and _shot_path == "" and DisplayServer.get_name() != "headless":
+		mats.call("cook_rest")
+
+
+func height_at(_x: float, _z: float) -> float:
+	return -400.0
+
+
+# ------------------------------------------------------------------ the zones
+func _want(id: String) -> bool:
+	var s: String = _opt["zones"]
+	return s == "" or (id in s.split(","))
+
+
+func _build_zones() -> void:
+	var made := {}
+	var tot := {"tris": 0, "meshes": 0, "parts": 0, "cols": 0}
+	var keys := {"common": true}
+	keys.clear()
+	var want := {}
+	for id: String in ORDER:
+		var path: String = (_opt["try"] as Dictionary).get(id, B + id + ".gd")
+		if not _want(id) or not ResourceLoader.exists(path):
+			continue
+		var t := Time.get_ticks_msec()
+		var z: Node3D = Zone.new()
+		z.call("setup", id, frames.get(id, Transform3D.IDENTITY), mats, self, int((Plan.ZONES.get(id, {}) as Dictionary).get("bit", 0)))
+		interiors_root.add_child(z)
+		(load(path) as Script).call("build", z)
+		for kit: RefCounted in [z.get("k")] + (z.get("more") as Array).map(func(m: Dictionary) -> RefCounted: return m["kit"]):
+			for q: String in kit.get("bufs"):
+				keys[q] = true
+			for p: String in kit.get("parts"):
+				for q: String in (kit.get("parts")[p] as RefCounted).get("bufs"):
+					keys[q] = true
+		for q: String in (z.get("wants") as Array):
+			keys[q] = true
+		for q: Dictionary in (z.get("props") as Array):
+			want[q["key"]] = true
+		made[id] = [z, Time.get_ticks_msec() - t]
+	var t0 := Time.get_ticks_msec()
+	dress.call("fetch", want.keys())
+	for id: String in made:
+		for q: Dictionary in (made[id][0].get("props") as Array):
+			for g: String in dress.call("wears", q["key"], q["pal"]):
+				keys[g] = true
+	mats.call("load_all", keys.keys())
+	print("CITADEL %d stuffs read in %d ms; missing %s; furniture missing %s" % [keys.size(), Time.get_ticks_msec() - t0, str(mats.get("missing")), str(dress.get("missing"))])
+	for id: String in made:
+		var z: Node3D = made[id][0]
+		var t1 := Time.get_ticks_msec()
+		z.call("finish", town_root)
+		_place_figures(z)
+		_place_props(z)
+		var how := ""
+		if _opt["gi"]:
+			Light.choose(z)
+			how = Light.bake(z, _opt["rebake"])
+		zones[id] = z
+		for p: ReflectionProbe in (z.get("probes") as Array):
+			p.visible = false
+		take(z.get("probes"))
+		var st: Dictionary = z.get("stats")
+		for q: String in tot:
+			tot[q] += int(st.get(q, 0))
+		print("  %s: %d ms drawn, %d ms made; %d tris, %d meshes, %d parts, %d colliders, %d lamps, %d pieces; light %s" % [id, made[id][1], Time.get_ticks_msec() - t1, st["tris"], st["meshes"], st["parts"], st["cols"], (z.get("lamps") as Array).size(), (z.get("props") as Array).size(), how])
+	stats["citadel"] = tot
+
+
+## models of their own (a great prayer wheel, a statue): at the height the builder gives, on their zone's layer
+func _place_figures(z: Node3D) -> void:
+	for f: Dictionary in (z.get("figures") as Array):
+		var path: String = f["glb"]
+		if not FileAccess.file_exists(path) or FileAccess.open(path, FileAccess.READ).get_length() < 2048:
+			(stats.get_or_add("missing_models", []) as Array).append(path)
+			continue
+		var n := place_runtime_glb(z, path, "F_" + path.get_file().get_basename(), Vector3.ZERO, 0.0, 1.0, Vector3.ZERO)
+		if n == null:
+			continue
+		var box := _bounds(n)
+		var s := float(f["h"]) / maxf(box.size.y, 0.01) if float(f["h"]) > 0.0 else 1.0
+		n.transform = Transform3D(Basis(Vector3.UP, float(f["ry"])).scaled(Vector3.ONE * s), (f["p"] as Vector3) - Vector3(0, box.position.y * s, 0))
+		for g: Node in n.find_children("*", "GeometryInstance3D", true, false):
+			(g as GeometryInstance3D).layers = z.call("layers")
+			(g as GeometryInstance3D).gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+		f["node"] = n
+
+
+## the catalogue's pieces: one MultiMesh for all of a kind in a zone, a box of the piece's own size to walk round
+func _place_props(z: Node3D) -> void:
+	var by := {}
+	for q: Dictionary in (z.get("props") as Array):
+		(by.get_or_add([q["key"], str(q["pal"])], []) as Array).append(q)
+	for kt: Array in by:
+		var key: String = kt[0]
+		var qs: Array = by[kt]
+		var xfs: Array = qs.map(func(q: Dictionary) -> Transform3D: return Transform3D(Basis(Vector3.UP, float(q["ry"])).scaled(Vector3.ONE * float(q["s"])), q["p"]))
+		var mt: Dictionary = dress.call("meta", key)
+		if mt.is_empty():
+			continue
+		var b: Array = mt.get("bounds", [-0.4, 0, -0.4, 0.4, 1, 0.4])
+		var lo := Vector3(b[0], b[1], b[2])
+		var hi := Vector3(b[3], b[4], b[5])
+		for q: Array in dress.call("mesh", key, qs[0]["pal"]):
+			var mm := MultiMesh.new()
+			mm.transform_format = MultiMesh.TRANSFORM_3D
+			mm.mesh = q[0]
+			mm.instance_count = xfs.size()
+			for i in xfs.size():
+				mm.set_instance_transform(i, xfs[i])
+			var mi := MultiMeshInstance3D.new()
+			mi.name = "C_" + key + ("" if q[1] else "_lit")
+			mi.multimesh = mm
+			mi.layers = z.call("layers")
+			mi.gi_mode = GeometryInstance3D.GI_MODE_STATIC
+			if not q[1]:
+				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			mi.visibility_range_end = 45.0 + (hi - lo).length() * 16.0
+			mi.set_meta("key", "maho")
+			if DisplayServer.get_name() == "headless":
+				mi.set_meta("xfs", xfs)
+			z.add_child(mi)
+		if str(mt.get("anchor", "floor")) != "floor" or (hi.y - lo.y) < 0.2:
+			continue
+		for i in xfs.size():
+			if float(qs[i].get("y0", 0.0)) > 0.0 or qs[i].get("free", false):
+				continue
+			var xf: Transform3D = xfs[i]
+			var cs := CollisionShape3D.new()
+			var sh := BoxShape3D.new()
+			sh.size = (hi - lo) * xf.basis.get_scale()
+			cs.shape = sh
+			cs.transform = Transform3D(xf.basis.orthonormalized(), xf * ((lo + hi) * 0.5))
+			(z.get("body") as Node).add_child(cs)
+
+
+static func _bounds(n: Node3D) -> AABB:
+	var out := AABB()
+	var first := true
+	for g: Node in n.find_children("*", "MeshInstance3D", true, false):
+		var t := Transform3D.IDENTITY
+		var p: Node = g
+		while p != null and p != n:
+			t = (p as Node3D).transform * t if p is Node3D else t
+			p = p.get_parent()
+		var b := t * (g as MeshInstance3D).get_aabb()
+		out = b if first else out.merge(b)
+		first = false
+	return out
+
+
+# ------------------------------------------------------------------ the day
+## the sky's hour is the residents'. What follows it: the light behind the stained glass, the lamps, the sun's pictures on the floors
+var _day_t := 0.0
+var _day_h := -99.0
+func _tick_day(dt: float, now := false) -> void:
+	if clock_on and not now:
+		sim_hour += dt * KGamePace.game_min_per_s() / 60.0
+		while sim_hour >= 24.0:
+			sim_hour -= 24.0
+			sim_day += 1.0
+	_day_t -= dt
+	var h := sim_day * 24.0 + sim_hour
+	if not now and (_day_t > 0.0 or absf(h - _day_h) < 0.008):
+		return
+	_day_t = 0.2
+	_day_h = h
+	sky.hour = sim_hour
+	sky.day = sim_day
+	sky._update()
+	var L: Dictionary = sky.look_now
+	var s: Dictionary = sky.state
+	var c: Color = sky.sun.light_color
+	var sun: float = sky.sun.light_energy
+	var night := clampf(float(L["night"]), 0.0, 1.0)
+	var to: Vector3 = s["sunDir"]
+	var bright := clampf(sun / SUN_FULL, 0.0, 1.2)
+	var day := clampf(0.28 * (1.0 - night) + 0.72 * bright, 0.0, 1.1) if to.y > -0.1 else 0.0
+	day = maxf(day, 0.02 * night)
+	var dark := smoothstep(0.42, 0.12, day)
+	daylight = {"day": day, "dark": dark, "to": to, "sun": Vector3(c.r, c.g, c.b) * bright, "exp": sky.env.tonemap_exposure, "night": night, "tint": Color(1, 1, 1).lerp(c, 0.5)}
+	RenderingServer.global_shader_parameter_set("cd_sun", Vector3(c.r, c.g, c.b) * bright)
+	mats.call("daylight", Vector3(1.0, 0.98, 0.94).lerp(Vector3(c.r, c.g, c.b), 0.5) * day * 1.0 + Vector3(0.010, 0.016, 0.030) * night)
+	for id: String in zones:
+		var z: Node3D = zones[id]
+		z.call("hour", day, dark, daylight["tint"])
+		if z.visible:
+			z.call("sun_at", to, bright, c)
+	_stop_down()
+
+const SUN_FULL := 2.2      # (the sky's own number at noon on the first day)
+
+
+# ------------------------------------------------------------------ the eye and the air
+func _setup_environment() -> void:
+	var env: Environment = sky.env
+	env.tonemap_mode = Environment.TONE_MAPPER_AGX
+	env.tonemap_white = 8.0
+	env.ssao_enabled = true
+	env.ssao_radius = 1.1
+	env.ssao_intensity = 1.8
+	env.ssao_power = 1.4
+	env.ssao_light_affect = 0.1
+	env.ssr_enabled = KFxSwitch.on("ssr")
+	env.ssr_max_steps = 96
+	env.ssr_fade_in = 0.1
+	env.ssr_fade_out = 2.0
+	env.ssr_depth_tolerance = 0.4
+	env.glow_enabled = KFxSwitch.on("glow")
+	env.glow_intensity = 0.55
+	env.glow_bloom = 0.03
+	env.glow_hdr_threshold = 1.15
+	env.glow_hdr_scale = 1.6
+	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SCREEN
+	env.volumetric_fog_enabled = KFxSwitch.on("fog")
+	env.volumetric_fog_length = 90.0
+	env.volumetric_fog_detail_spread = 1.6
+	env.volumetric_fog_anisotropy = 0.35
+	env.volumetric_fog_emission_energy = 0.0
+	env.volumetric_fog_gi_inject = 0.4
+	env.volumetric_fog_ambient_inject = 0.0
+	env.volumetric_fog_temporal_reprojection_enabled = true
+	env.volumetric_fog_temporal_reprojection_amount = FOG_KEEP
+	env.adjustment_enabled = true
+	env.adjustment_contrast = 1.05
+	env.adjustment_saturation = 1.10
+	RenderingServer.environment_set_volumetric_fog_volume_size(112, 112)
+	RenderingServer.environment_set_volumetric_fog_filter_active(true)
+	RenderingServer.environment_set_ssao_quality(RenderingServer.ENV_SSAO_QUALITY_MEDIUM, true, 0.5, 2, 50.0, 300.0)
+
+
+func _spec(id: String) -> Dictionary:
+	return (zones[id] as Node3D).get("spec") if zones.has(id) else {}
+
+
+func _enter(id: String, now := false) -> void:
+	if id == "" or not zones.has(id) or id == active:
+		return
+	active = id
+	var sp := _spec(id)
+	_show_neighbours(cam.global_position)
+	_set_air(sp, 1.0 if now else 0.0)
+	if audio != null:
+		audio.call("enter", id)
+	if not _seen.has(id) and str(sp.get("title", "")) != "":
+		_seen[id] = true
+		_show_title(str(sp.get("title", id)), str(sp.get("sub", "")))
+
+
+## what is drawn: all that has no roof (unless one is under the ground), the zone one is in, those it sees, and any other whose box is near enough to be
+## looked into (`far`: a room with a great door can be seen from farther off)
+const DEEP := ["sea", "ice", "under", "kitchen", "way"]
+func _show_neighbours(eye: Vector3) -> void:
+	var sp := _spec(active)
+	var sees: Array = sp.get("sees", [])
+	var inside := not bool(sp.get("out", false))
+	var buried := active in DEEP and not bool(sp.get("open", false))
+	for id: String in zones:
+		var on := id == active or id in sees or id == "land"
+		if not on:
+			var q := _spec(id)
+			var out: bool = q.get("out", not Plan.ZONES.has(id))
+			if out:
+				on = not buried or id in sees
+			elif id in DEEP:
+				on = false
+			elif boxes.has(id):
+				var d := (eye - (boxes[id] as AABB).get_center()).abs() - (boxes[id] as AABB).size * 0.5
+				on = not inside and not buried and d.max(Vector3.ZERO).length() < float(q.get("far", 12.0))
+		var z: Node3D = zones[id]
+		if on and not z.visible:
+			_sort = SORT_AFTER
+			z.visible = true
+			z.call("sun_at", daylight["to"], (daylight["sun"] as Vector3).length() / 1.7, sky.sun.light_color)
+		elif not on:
+			z.visible = false
+
+
+const SORT_AFTER := 3
+var _sort := SORT_AFTER * 2
+func _sort_lamps() -> void:      # (sanctum.gd: a bounce volume is told again which lamps are not its business)
+	if _sort <= 0:
+		return
+	_sort -= 1
+	if _sort > 0:
+		return
+	for id: String in zones:
+		if (zones[id] as Node3D).visible:
+			for l: Light3D in ((zones[id] as Node3D).get("lamps") as Array):
+				if l.light_bake_mode == Light3D.BAKE_DISABLED:
+					l.light_bake_mode = Light3D.BAKE_DISABLED
+
+
+func _room_air(z: Node3D, eye: Vector3) -> Dictionary:
+	var sp: Dictionary = z.get("spec")
+	if not z.has_meta("airs"):
+		return sp
+	var p := z.transform.affine_inverse() * eye
+	for a: Dictionary in z.get_meta("airs"):
+		if (a["box"] as AABB).has_point(p):
+			return sp.merged(a, true)
+	return sp
+
+
+## exp: how wide the eye opens in there (outdoors a share of the sky's own setting); fog: the air's thickness in thousandths; amb: a room under the ground
+## has this much light from nowhere instead of the sky's
+func _set_air(sp: Dictionary, k: float) -> void:
+	var out: bool = sp.get("out", false)
+	var want := {"exp": float(sp.get("exp", 1.0 if out else 1.25)), "fog": float(sp.get("fog", 0.4 if out else 3.0)) * 0.001, "gif": float(sp.get("gif", 0.35)), "sky": 1.0 if out else 0.0, "under": 1.0 if sp.has("amb") else 0.0}
+	for q: String in want:
+		_env[q] = lerpf(float(_env.get(q, want[q])), want[q], k)
+	var env: Environment = sky.env
+	env.volumetric_fog_density = _env["fog"]
+	env.volumetric_fog_albedo = sp.get("fogc", Color(0.94, 0.90, 0.84))
+	env.volumetric_fog_gi_inject = _env["gif"]
+	env.volumetric_fog_length = float(sp.get("foglen", 90.0))
+	_stop_down(sp)
+
+
+func _stop_down(sp := {}) -> void:
+	if _env.is_empty():
+		return
+	if sp.is_empty():
+		sp = _spec(active)
+	var env: Environment = sky.env
+	env.tonemap_exposure = float(_env["exp"]) * lerpf(1.0, float(daylight["exp"]), float(_env["sky"]))
+	if sp.has("amb"):
+		env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+		env.ambient_light_color = sp.get("ambc", Color(0.7, 0.8, 1.0))
+		env.ambient_light_energy = float(sp["amb"])
+		env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
+	else:
+		env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+		env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
+
+
+## the zone a point is in: the smallest room of the plan that holds it, the present zone kept while it still does
+func _zone_at(p: Vector3) -> String:
+	if _fixed_zone != "":
+		return _fixed_zone
+	var best := ""
+	var bv := INF
+	for r: Dictionary in rooms:
+		var id: String = r["zone"]
+		if not zones.has(id):
+			continue
+		var y := float(r["y"])
+		if p.y < y - float(r.get("deep", 0.0)) - 1.0 or p.y > y + float(r["h"]) + 0.6 or not Geometry2D.is_point_in_polygon(Vector2(p.x, p.z), r["poly"]):
+			continue
+		var v := Plan.area(r["poly"]) * float(r["h"])
+		if v < bv:
+			bv = v
+			best = id
+	if best == "":
+		if zones.has("walls") and p.y > -6.0:
+			return "walls"
+		if active == "" and not zones.is_empty():
+			best = zones.keys()[0]
+	return best
+
+
+# ------------------------------------------------------------------ the walk
+func _start() -> Array:
+	for id: String in ["gate", "court", "talar", "decree"] + ORDER:
+		if zones.has(id) and (zones[id] as Node3D).has_meta("start"):
+			var s: Array = (zones[id] as Node3D).get_meta("start")
+			return [(zones[id] as Node3D).transform * (s[0] as Vector3), float(s[1]) + rad_to_deg((zones[id] as Node3D).transform.basis.get_euler().y)]
+	return [Vector3(0, 1, 0), 180.0]
+
+
+func _pois() -> Array:
+	var out: Array = []
+	for id: String in ORDER:
+		if zones.has(id) and (zones[id] as Node3D).has_meta("start"):
+			var z: Node3D = zones[id]
+			var s: Array = z.get_meta("start")
+			out.append({"label": str(_spec(id).get("title", id)), "walk": true, "walk_pos": z.transform * (s[0] as Vector3), "yaw_deg": float(s[1]) + rad_to_deg(z.transform.basis.get_euler().y), "pitch_deg": 2.0})
+	return out
+
+
+func _physics_process(dt: float) -> void:
+	for id: String in zones:
+		if (zones[id] as Node3D).visible:
+			for c: Callable in ((zones[id] as Node3D).get("pticks") as Array):
+				c.call(dt)
+	_physics_step_walker(dt)
+	if walk_mode:
+		if walker.is_on_floor():
+			safe = walker.global_position
+		elif walker.global_position.y < safe.y - 60.0:
+			walker.global_position = safe + Vector3(0, 0.3, 0)
+			walker.velocity = Vector3.ZERO
+
+
+func _process(dt: float) -> void:
+	if not _cut.is_empty():
+		cam.global_position = _cut["at"]
+	var eye := cam.global_position
+	_enter(_zone_at(eye))
+	if active != "":
+		if Engine.get_frames_drawn() % 6 == 0:
+			_show_neighbours(eye)
+		_set_air(_room_air(zones[active], eye), clampf(dt * 1.6, 0.0, 1.0))
+		for id: String in zones:
+			if (zones[id] as Node3D).visible:
+				for c: Callable in ((zones[id] as Node3D).get("ticks") as Array):
+					c.call(dt)
+	_tick_day(dt)
+	_tick_prompt()
+	_tick_title(dt)
+	_tick_probes(eye)
+	if _rest > 0:
+		_rest -= 1
+		_batch_wait += 1
+		if _rest == 0:
+			get_viewport().scaling_3d_scale = _full
+			_shot_t[1] = Time.get_ticks_msec()
+	_tick_shots_and_cam(dt, "THE CITADEL · Erehwon", "%s\n%s" % [str(_spec(active).get("title", "")), str(_spec(active).get("sub", ""))])
+	if not _cut.is_empty():
+		cam.global_transform = _cut["xf"]
+		sky.env.background_mode = Environment.BG_COLOR
+		sky.env.background_color = Color.BLACK
+		sky.env.tonemap_exposure = float(_cut["bright"])
+		sky.env.fog_enabled = false
+		sky.sun.directional_shadow_max_distance = cam.far
+		sky.sun.directional_shadow_fade_start = 1.0
+	_tick_fog()
+	_sort_lamps()
+
+
+## where the walker's feet are (the eye less a person's height, when one flies)
+func eye_feet() -> Vector3:
+	return walker.global_position if walk_mode else cam.global_position - Vector3(0, 1.62, 0)
+
+
+func sound(what: String, at: Vector3, k: float) -> void:
+	if audio != null:
+		audio.call("cue", what, at, k)
+
+
+func someone_near(t: Transform3D, hw: float, dz: float) -> bool:
+	return sim != null and bool(sim.call("someone_near", t, hw, dz))
+
+
+func toast(a: String, b: String, secs := 6.0) -> void:
+	if hud != null:
+		hud.call("show_toast", a, b, secs)
+
+
+func stand(zone: String, lp: Vector3, lyaw := 0.0) -> void:
+	var g: Vector3 = (frames.get(zone, Transform3D.IDENTITY) as Transform3D) * lp
+	_place_walker(g.x, g.z, g.y)
+	safe = g
+	yaw = (frames.get(zone, Transform3D.IDENTITY) as Transform3D).basis.get_euler().y + deg_to_rad(lyaw)
+	pitch = 0.0
+	cam.global_position = g + Vector3(0, 1.62, 0)
+	_enter(_zone_at(g + Vector3(0, 1.0, 0)), true)
+
+
+func _uses_provider(c: Dictionary) -> Array:
+	var out: Array = []
+	var v: Vector3 = c["viewer"]
+	for id: String in zones:
+		var z: Node3D = zones[id]
+		if not z.visible:
+			continue
+		for u: Dictionary in (z.get("uses") as Array):
+			if u.get("off", false) or (u.has("until") and bool((u["until"] as Callable).call())):
+				continue
+			var p := z.transform * (u["p"] as Vector3)
+			if absf(p.y - v.y) > 3.0:
+				continue
+			var f := KInteract.facing(c, p)
+			if f.x > float(u["reach"]) or (f.y < 0.1 and f.x > 1.2):
+				continue
+			out.append(KInteract.cand("use", KInteract.score(f.x, f.y, 1.15), str(u["prompt"]), str(u["sub"]), u["act"]))
+	return out
+
+
+func _tick_prompt() -> void:
+	if hud == null:
+		return
+	hud.set("suppressed", not _batch_jobs.is_empty() or _shot_path != "")
+	ctx_now = KInteract.ctx(cam.global_position - Vector3(0, 1.62, 0), -cam.global_transform.basis.z, {}, {"hud": hud, "host": self})
+	var b := picker.pick(ctx_now) if walk_mode else {}
+	if b.is_empty():
+		hud.call("set_prompt", "")
+	else:
+		hud.call("set_prompt", str(b["prompt"]), str(b["sub"]), KInput.glyph("k_interact"))
+
+
+func _unhandled_input(ev: InputEvent) -> void:
+	super._unhandled_input(ev)
+	if ev is InputEventKey and (ev as InputEventKey).pressed and not (ev as InputEventKey).echo and walk_mode:
+		if (ev as InputEventKey).keycode == KEY_E:
+			picker.interact(ctx_now)
+
+
+func _setup_title() -> void:
+	var cl := CanvasLayer.new()
+	cl.layer = 17
+	add_child(cl)
+	var vb := VBoxContainer.new()
+	vb.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	vb.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	vb.position.y -= 190.0
+	vb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cl.add_child(vb)
+	_title = Label.new()
+	_subt = Label.new()
+	for l: Label in [_title, _subt]:
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		l.add_theme_color_override("font_color", Color(0.98, 0.90, 0.74))
+		l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.8))
+		l.add_theme_constant_override("shadow_offset_y", 2)
+		l.modulate.a = 0.0
+		vb.add_child(l)
+	_title.add_theme_font_size_override("font_size", 30)
+	_subt.add_theme_font_size_override("font_size", 16)
+
+
+func _show_title(a: String, b: String) -> void:
+	if _title == null:
+		return
+	_title.text = a.to_upper()
+	_subt.text = b
+	_title_t = 6.0
+
+
+func _tick_title(dt: float) -> void:
+	if _title == null or _title_t <= 0.0:
+		return
+	_title_t -= dt
+	var a := clampf(minf(6.0 - _title_t, _title_t) / 1.2, 0.0, 1.0)
+	_title.modulate.a = a
+	_subt.modulate.a = a * 0.8
+
+
+# ------------------------------------------------------------------ reflections one at a time, and the fog's memory (as in sanctum.gd, where the reasons are)
+const TAKE := 18
+var _line: Array = []
+var _take_n := 0
+func take(ps: Array) -> void:
+	for p: ReflectionProbe in ps:
+		if not _line.has(p):
+			_line.append(p)
+
+
+func _tick_probes(eye: Vector3) -> void:
+	_take_n -= 1
+	if _take_n > 0 or _line.is_empty():
+		return
+	var next := -1
+	var least := INF
+	for i in _line.size():
+		var p: ReflectionProbe = _line[i]
+		if not (p.get_parent() as Node3D).is_visible_in_tree():
+			continue
+		var out := (p.global_transform.affine_inverse() * eye).abs() - p.size * 0.5
+		var d := out.max(Vector3.ZERO).length() + p.size.length() * 0.001
+		if d < least:
+			least = d
+			next = i
+	if next < 0:
+		return
+	var p: ReflectionProbe = _line[next]
+	_line.remove_at(next)
+	if p.visible:
+		p.origin_offset += Vector3(0.0, 0.002 if p.origin_offset.y < 0.0 else -0.002, 0.0)
+	else:
+		p.visible = true
+	_take_n = TAKE
+
+
+const FOG_KEEP := 0.92
+var _fog_n := 99
+var _fog_eye := Vector3.INF
+func _tick_fog() -> void:
+	var p := cam.global_position
+	if p.distance_to(_fog_eye) > 4.0:
+		_fog_n = 0
+	_fog_eye = p
+	if _fog_n < 14:
+		sky.env.volumetric_fog_temporal_reprojection_amount = minf(FOG_KEEP, float(_fog_n) / float(_fog_n + 1))
+		_fog_n += 1
+
+
+# ------------------------------------------------------------------ pictures
+const REST := 44
+var _rest := 0
+var _shot_t := [0, 0]
+var _full := 1.0
+func _on_batch_hook(j: Dictionary) -> void:
+	_fixed_zone = str(j.get("zone", ""))
+	clock_on = false
+	_rest = int(j.get("rest", REST))
+	_shot_t = [Time.get_ticks_msec(), Time.get_ticks_msec()]
+	if get_viewport().scaling_3d_scale > 0.2:
+		_full = get_viewport().scaling_3d_scale
+	get_viewport().scaling_3d_scale = 0.125 if _rest > 0 else _full
+	cam.fov = float(j.get("fov", 70.0))
+	_set_cut(j)
+	if ui != null:
+		ui.visible = not bool(j.get("hide_ui", true))
+	if _title != null:
+		_title.visible = false
+		_subt.visible = false
+	sim_hour = float(j.get("hour", sim_hour))
+	sim_day = float(j.get("day", sim_day))
+	if j.has("eye"):
+		cam.global_position = Vector3(j["eye"][0], j["eye"][1], j["eye"][2])
+	active = ""
+	_enter(_fixed_zone if _fixed_zone != "" else _zone_at(cam.global_position), true)
+	_tick_day(0.0, true)
+	for id: String in zones:
+		var how: Array = [(zones[id] as Node3D).get("gi_spec")] + ((zones[id] as Node3D).get("gi_more") as Array)
+		for i in how.size():
+			var v := (zones[id] as Node3D).get_node_or_null("GI" if i == 0 else "GI%d" % (i + 1)) as VoxelGI
+			if v != null and v.data != null:
+				v.data.energy = float(how[i]["energy"]) * float(j.get("gi", 1.0))
+	if j.has("do"):
+		for d: String in (j["do"] as Array):
+			var q := d.split("=")
+			if has_method("do_" + q[0]):
+				if q.size() > 1:
+					call("do_" + q[0], float(q[1]))
+				else:
+					call("do_" + q[0])
+	for e: String in (j.get("eval", []) as Array):      # (a question put to the scene from the batch, for finding faults: an Expression on this node)
+		var x := Expression.new()
+		if x.parse(e, ["dbg"]) == OK:
+			print("  eval ", e, " -> ", x.execute([load("res://citadel/tools/dbg.gd").new()], self))
+		else:
+			print("  eval ", e, ": ", x.get_error_text())
+	if j.has("run"):      # so many seconds go by before the shot
+		for i in int(float(j["run"]) / 0.05):
+			for id: String in zones:
+				if (zones[id] as Node3D).visible:
+					for q: String in ["ticks", "pticks"]:
+						for c: Callable in ((zones[id] as Node3D).get(q) as Array):
+							c.call(0.05)
+
+
+func _capture(out: String) -> void:
+	super(out)
+	print("  (settled in %.1f s, drawn in %.1f s)" % [(_shot_t[1] - _shot_t[0]) * 0.001, (Time.get_ticks_msec() - _shot_t[1]) * 0.001])
+	print("  %s %05.2f: day %.2f sun %.2f exp %.2f; %d draw calls, %.2f M triangles; %d MB of textures, %d MB of buffers" % [active, sim_hour, daylight["day"], sky.sun.light_energy, sky.env.tonemap_exposure, Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
+		Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME) / 1e6, Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0, Performance.get_monitor(Performance.RENDER_BUFFER_MEM_USED) / 1048576.0])
+
+
+var _cut := {}                   # a drawing being made: where the camera stands, square on, and how bright
+var _cam0 := []
+var _shown: Array = []
+## a drawing: the building cut open and seen square on from four kilometres (sanctum.gd `_set_cut` says why not with a parallel camera). North is at the
+## top of a plan; a long section looks west, a cross section south
+func _set_cut(j: Dictionary) -> void:
+	var was := not _cut.is_empty()
+	_cut = {}
+	if not j.has("cut"):
+		if was:
+			cam.projection = Camera3D.PROJECTION_PERSPECTIVE
+			cam.near = _cam0[0]
+			cam.far = _cam0[1]
+			sky.sun.directional_shadow_fade_start = _cam0[2]
+			sky.sun.directional_shadow_max_distance = 260.0
+			for q: Array in _shown:
+				if is_instance_valid(q[0]):
+					(q[0] as Node).set(q[1], q[2])
+			_shown.clear()
+			sky.env.volumetric_fog_enabled = KFxSwitch.on("fog")
+			sky.env.ssr_enabled = KFxSwitch.on("ssr")
+			sky.env.glow_enabled = KFxSwitch.on("glow")
+			sky.env.background_mode = Environment.BG_SKY
+			sky.env.fog_enabled = true
+		return
+	if not was:
+		_cam0 = [cam.near, cam.far, sky.sun.directional_shadow_fade_start]
+		for n: Node in find_children("*", "VisualInstance3D", true, false):
+			if n is Light3D and not n is DirectionalLight3D and (n as Light3D).distance_fade_enabled:
+				_shown.append([n, "distance_fade_enabled", true])
+				(n as Light3D).distance_fade_enabled = false
+			elif n is GeometryInstance3D and (n as GeometryInstance3D).visibility_range_end > 0.0:
+				_shown.append([n, "visibility_range_end", (n as GeometryInstance3D).visibility_range_end])
+				(n as GeometryInstance3D).visibility_range_end = 0.0
+	var c: Array = j["c"]
+	var b: Basis = {"plan": Basis(Vector3(1, 0, 0), Vector3(0, 0, -1), Vector3(0, 1, 0)), "long": Basis(Vector3(0, 0, -1), Vector3(0, 1, 0), Vector3(1, 0, 0)),
+		"cross": Basis(Vector3(-1, 0, 0), Vector3(0, 1, 0), Vector3(0, 0, -1))}[j["cut"]]
+	var at := Transform3D(b, Vector3(c[0], c[1], c[2]))
+	var off := 4000.0 if j["cut"] == "plan" else maxf(4000.0, float(j["size"]) * 60.0)
+	_cut = {"at": at.origin, "xf": at.translated_local(Vector3(0, 0, off)), "bright": float(j.get("bright", 1.0))}
+	cam.projection = Camera3D.PROJECTION_FRUSTUM
+	cam.size = float(j["size"])
+	cam.far = off + float(j.get("deep", 60.0))
+	cam.near = off
+	sky.env.volumetric_fog_enabled = false
+	sky.env.ssr_enabled = false
+	sky.env.glow_enabled = false
+
+
+func _fine(on: bool) -> void:      # (sanctum.gd `_deep`: finer shadow maps, calmer grain, softer edges, whole reflections)
+	var vp := get_viewport()
+	if vp != null:
+		vp.positional_shadow_atlas_16_bits = not on
+	RenderingServer.screen_space_roughness_limiter_set_active(true, 1.0 if on else 0.25, 0.40 if on else 0.18)
+	RenderingServer.positional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_HIGH if on else RenderingServer.SHADOW_QUALITY_SOFT_LOW)
+	RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_HIGH if on else RenderingServer.SHADOW_QUALITY_SOFT_LOW)
+	RenderingServer.environment_set_ssr_half_size(not on)
+	RenderingServer.gi_set_use_half_resolution(not on)
+
+
+func _exit_tree() -> void:
+	_fine(false)
+	RenderingServer.environment_set_ssr_half_size(bool(ProjectSettings.get_setting("rendering/environment/screen_space_reflection/half_size", true)))
+	RenderingServer.gi_set_use_half_resolution(bool(ProjectSettings.get_setting("rendering/global_illumination/gi/use_half_resolution", false)))
+	if mats != null:
+		mats.call("stop_cooking")

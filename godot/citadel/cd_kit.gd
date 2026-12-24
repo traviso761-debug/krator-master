@@ -451,11 +451,14 @@ static func prof_flat(g: float, w: float, d: float, c := 0.012) -> PackedVector2
 ## a whole wall: bands [[y0, y1, key(, how far it stands out)]] with the openings cut through all of them. o: t (its colliders' depth), solid,
 ## caps (true: the bands that stand out get an upper edge), keep_foot
 func wall2(a: Vector2, b: Vector2, at: Vector2, y0: float, y1: float, ops: Array, bands: Array, o := {}) -> void:
-	var L := on_wall(a, b, at, y0)
+	var L := on_wall(a, b, at, y0 + float(o.get("foot", 0.0)))
 	var holes: Array = []
 	for op: Dictionary in ops:
 		holes.append(hole(op))
-		opening(op)
+		if op.has("niche"):
+			niche(op, op["niche"])
+		else:
+			opening(op)
 	for q: Array in bands:
 		var z: float = q[3] if q.size() > 3 else 0.0
 		skin(str(q[2]), o.get("x0", 0.0), L - float(o.get("x1", 0.0)), float(q[0]) - y0, float(q[1]) - y0, holes, z)
@@ -532,6 +535,11 @@ func strap(key: String, pts: PackedVector3Array, nrm: PackedVector3Array, w: flo
 		rule(key, L[q], L[q + 1], 1.0, false, crease)
 
 
+## the sides and the head of a way through a wall, from z0 to z1 (z1 > z0) of the frame: `l` is its outline, from its left foot over to its right one
+func throat(key: String, l: PackedVector2Array, z0: float, z1: float) -> void:
+	rule(key, up3(l, z0), up3(l, z1), 1.0, false, 0.8)
+
+
 ## a vault over x from -a to a whose section is a head, run along z: seen from below. rows: where along z it is cut
 func barrel(key: String, kind: String, a: float, y: float, z0: float, z1: float, o := {}) -> void:
 	var l := _vault_line(kind, a, y, o.get("n", 8))
@@ -540,7 +548,7 @@ func barrel(key: String, kind: String, a: float, y: float, z0: float, z1: float,
 	for p in l:
 		A.append(Vector3(p.x, p.y, z0))
 		B.append(Vector3(p.x, p.y, z1))
-	rule(key, A, B, float(o.get("sg", 1.0)) * signf(z1 - z0) * -1.0, false, 0.6)
+	rule(key, A, B, float(o.get("sg", 1.0)) * signf(z1 - z0), false, 0.6)
 
 
 static func _vault_line(kind: String, a: float, y: float, n: int) -> PackedVector2Array:
@@ -888,7 +896,7 @@ func column(kind: String, h: float, r: float, o := {}) -> String:
 			var rows: Array = []
 			var y0 := r * 1.45
 			var y1 := h - cap * 0.95
-			var nn := maxi(10, int((y1 - y0) / (r * 0.6)))
+			var nn := maxi(10, int((y1 - y0) / (r * 0.95)))
 			for j in nn + 1:
 				var t := float(j) / nn
 				rows.append([fluted(r * lerpf(1.0, 0.90, t), o.get("ropes", 8), 0.20, t * (y1 - y0) / r * 0.42 * float(o.get("way", 1.0)), 5, true), lerpf(y0, y1, t)])

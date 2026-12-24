@@ -1,0 +1,814 @@
+extends RefCounted
+## WHAT THE CITADEL IS FURNISHED WITH, beyond the catalogue's own pieces (2026-12-24): cloth, cushions, carpets, lamps, prayer wheels, feasts, finials,
+## chortens, kiosks, the glyptodont. Each makes a part of the kit it is given and returns its name; its foot is at the origin, its front is +z (what
+## hangs on a wall: x along the wall, y up, z out of it).
+const Cd := preload("res://citadel/cd_kit.gd")
+const G := "gilt"
+
+
+static func v2(a: Array) -> PackedVector2Array:
+	var p := PackedVector2Array()
+	for q: Array in a:
+		p.append(Vector2(q[0], q[1]))
+	return p
+
+
+## a turned thing: [(r, y)...] up its outside
+static func turn(p: Cd, key: String, prof: Array, seg := 20, at := Vector3.ZERO) -> void:
+	p.push(Transform3D(Basis.IDENTITY, at))
+	p.lathe(key, v2(prof), seg)
+	p.pop()
+
+
+# ------------------------------------------------------------------ cloth
+## a cloth w by h, its head at y = 0 and its foot at -h, nx by ny; `f` (u 0..1, v 0..1) -> the point of it. UV: its picture (or metres)
+static func cloth(p: Cd, key: String, w: float, h: float, nx: int, ny: int, f: Callable, metres := false, both := false) -> void:
+	var P: Array = []
+	for j in ny + 1:
+		var row := PackedVector3Array()
+		for i in nx + 1:
+			row.append(f.call(float(i) / nx, float(j) / ny))
+		P.append(row)
+	var b := p.buf(key)
+	var base := b.v.size()
+	for j in ny + 1:
+		for i in nx + 1:
+			var r: PackedVector3Array = P[j]
+			var du := r[mini(i + 1, nx)] - r[maxi(i - 1, 0)]
+			var dv: Vector3 = (P[mini(j + 1, ny)] as PackedVector3Array)[i] - (P[maxi(j - 1, 0)] as PackedVector3Array)[i]
+			var n := (p.xf.basis * dv.cross(du)).normalized()
+			var t := (p.xf.basis * du).normalized()
+			b.v.append(p.xf * r[i])
+			b.n.append(n)
+			b.t.append_array(PackedFloat32Array([t.x, t.y, t.z, 1.0]))
+			b.u.append(Vector2(float(i) / nx * w, float(j) / ny * h) if metres else Vector2(p.pid + clampf(float(i) / nx, 0.001, 0.999), float(j) / ny))
+	if not metres:
+		p.pid += 1
+	for j in ny:
+		for i in nx:
+			var a := base + j * (nx + 1) + i
+			for tri: Array in [[a, a + 1, a + nx + 2], [a, a + nx + 2, a + nx + 1]]:
+				var c := (b.v[tri[1]] - b.v[tri[0]]).cross(b.v[tri[2]] - b.v[tri[0]])
+				if c.dot(b.n[tri[0]]) < 0.0:
+					b.i.append_array(PackedInt32Array(tri))
+				else:
+					b.i.append_array(PackedInt32Array([tri[0], tri[2], tri[1]]))
+	if both:
+		var n0 := b.v.size()
+		for q in range(base, n0):
+			b.v.append(b.v[q])
+			b.n.append(-b.n[q])
+			b.t.append_array(PackedFloat32Array([b.t[q * 4], b.t[q * 4 + 1], b.t[q * 4 + 2], -b.t[q * 4 + 3]]))
+			b.u.append(b.u[q])
+		var last := b.i.size()
+		for q in range(last - nx * ny * 6, last, 3):
+			b.i.append_array(PackedInt32Array([b.i[q] - base + n0, b.i[q + 2] - base + n0, b.i[q + 1] - base + n0]))
+
+
+## a tassel, its head at y = 0
+static func tassel(p: Cd, key: String, at: Vector3, s := 1.0) -> void:
+	turn(p, G, [[0.0, -0.045 * s], [0.012 * s, -0.045 * s], [0.017 * s, -0.030 * s], [0.012 * s, -0.012 * s], [0.004 * s, 0.0]], 8, at)
+	turn(p, key, [[0.0, -0.15 * s], [0.021 * s, -0.15 * s], [0.017 * s, -0.09 * s], [0.010 * s, -0.045 * s]], 8, at)
+
+
+## a picture hung from a rod: its hem at y = 0, its rod at y = h, in the wall's frame
+static func hanging(k: Cd, key: String, w: float, h: float, rod := G, way := 0.0, tail := "vt.cr") -> String:
+	var nm := "hanging_%s_%d_%d" % [key, int(w * 100), int(h * 100)]
+	if k.has_part(nm):
+		return nm
+	var p := k.piece(nm)
+	cloth(p, key, w, h, 14, 8, func(u: float, v: float) -> Vector3:
+		return Vector3((u - 0.5) * w, h - 0.03 - v * (h - 0.03), 0.050 + 0.012 * sin(u * 19.0 + way) * (0.3 + v) + 0.010 * sin(u * 7.0 + v * 2.0)))
+	p.tube(rod, PackedVector3Array([Vector3(-w * 0.5 - 0.10, h, 0.05), Vector3(w * 0.5 + 0.10, h, 0.05)]), 0.018, 8)
+	for s: float in [-1.0, 1.0]:
+		p.ball(rod, Vector3(s * (w * 0.5 + 0.11), h, 0.05), 0.034, 10)
+		p.bx(rod, s * w * 0.42 - 0.012, h - 0.02, 0.0, s * w * 0.42 + 0.012, h + 0.02, 0.05, 0.0, "s")
+		tassel(p, tail, Vector3(s * (w * 0.5 + 0.085), h - 0.02, 0.05), 1.6)
+	p.tube(rod, PackedVector3Array([Vector3(-w * 0.5, 0.0, 0.052), Vector3(w * 0.5, 0.0, 0.052)]), 0.012, 6)
+	return nm
+
+
+## a carpet lying down, l long in z: its picture's head at -z
+static func rug(k: Cd, key: String, w: float, l: float, edge := "rp.cr", fringe := "mu.cm") -> String:
+	var nm := "rug_%s_%d_%d" % [key, int(w * 100), int(l * 100)]
+	if k.has_part(nm):
+		return nm
+	var p := k.piece(nm)
+	var a := w * 0.5
+	var b := l * 0.5
+	var y := 0.016
+	p.panel(key, Vector3(-a, y, b), Vector3(a, y, b), Vector3(a, y, -b), Vector3(-a, y, -b), Vector3.UP)
+	p.bx(edge, -a, 0.0, -b, a, y - 0.0005, b, 0.0, "tb")
+	if fringe != "":
+		var n := maxi(8, roundi(w / 0.045))
+		for s: float in [-1.0, 1.0]:
+			for j in n:
+				var x := -a + w * (j + 0.5) / n
+				var d := 0.004 * sin(j * 2.4)
+				p.quad(fringe, Vector3(x - 0.009, y * 0.7, s * b), Vector3(x + 0.009, y * 0.7, s * b), Vector3(x + 0.005 + d, 0.005, s * (b + 0.085)), Vector3(x - 0.005 + d, 0.005, s * (b + 0.085)), Vector3.UP)
+	return nm
+
+
+## two falls of cloth tied back at an opening's sides, a pelmet over them: w by h, clear between. They hang at z = 0 (they fill +-0.12)
+static func drapes(k: Cd, key: String, w: float, h: float, o := {}) -> String:
+	var line: String = o.get("line", key)
+	var nm := "drapes_%s_%s_%d_%d" % [key, line, int(w * 100), int(h * 100)]
+	if k.has_part(nm):
+		return nm
+	var p := k.piece(nm)
+	var tie: float = o.get("tie", clampf(h * 0.36, 0.9, 1.5))
+	var full: float = o.get("full", 0.46)
+	for s: float in [-1.0, 1.0]:
+		cloth(p, key, w * 0.7, h, 26, 16, func(u: float, v: float) -> Vector3:
+			var y := h - v * (h - 0.02)
+			var t := clampf((h - y) / (h - tie), 0.0, 1.0) if y > tie else 1.0
+			var wide := lerpf(w * full, w * 0.115, pow(t, 1.7)) if y > tie else lerpf(w * 0.115, w * 0.17, clampf((tie - y) / 0.5, 0.0, 1.0))
+			var amp := lerpf(0.030, 0.052, t)
+			var e := u if s < 0.0 else 1.0 - u      # (0 at the jamb; along the cloth one always goes to the right)
+			return Vector3(s * (w * 0.5 - e * wide), y - 0.10 * sin(PI * e) * (1.0 - t) * v, amp * sin(e * TAU * 4.5 + s) + 0.02 * sin(v * 5.0 + e * 3.0)), true, true)
+		var ring_ := PackedVector3Array()
+		for j in 13:
+			var a := TAU * j / 12.0
+			ring_.append(Vector3(s * (w * 0.5 - w * 0.06 + cos(a) * w * 0.066), tie + 0.03 * sin(a), sin(a) * 0.075))
+		p.tube(G, ring_, 0.014, 6)
+		tassel(p, str(o.get("tail", line)), Vector3(s * (w * 0.5 - w * 0.115), tie - 0.02, 0.085), 2.0)
+	p.tube(G, PackedVector3Array([Vector3(-w * 0.5, h, 0.0), Vector3(w * 0.5, h, 0.0)]), 0.022, 8)
+	valance(p, line, w, float(o.get("drop", minf(0.45, h * 0.13))), Vector3(0, h + 0.03, 0.095))
+	return nm
+
+
+## a scalloped pelmet, its head at `at`
+static func valance(p: Cd, key: String, w: float, d: float, at: Vector3, tail := "") -> void:
+	var n := maxi(3, roundi(w / 0.42))
+	cloth(p, key, w, d, n * 6, 3, func(u: float, v: float) -> Vector3:
+		var f := absf(sin(PI * u * n))
+		return at + Vector3((u - 0.5) * w, -v * d * (0.52 + 0.48 * pow(f, 0.7)), 0.012 * sin(u * TAU * n * 1.5)), true, true)
+	p.tube(G, PackedVector3Array([at + Vector3(-w * 0.5, 0, 0), at + Vector3(w * 0.5, 0, 0)]), 0.013, 6)
+	for j in n + 1:
+		tassel(p, tail if tail != "" else key, at + Vector3((float(j) / n - 0.5) * w * 0.985, -d * 0.50, 0.004), 1.1)
+
+
+## a square cushion lying on its back
+static func cushion(k: Cd, key: String, w := 0.6, d := 0.6, h := 0.18, edge := G) -> String:
+	var nm := "cushion_%s_%s_%d_%d_%d" % [key, edge, int(w * 100), int(d * 100), int(h * 100)]
+	if k.has_part(nm):
+		return nm
+	var p := k.piece(nm, 60.0)
+	_puff(p, key, w, d, h, edge)
+	return nm
+
+
+static func _puff(p: Cd, key: String, w: float, d: float, h: float, edge: String) -> void:
+	var at := func(u: float, v: float, up: float) -> Vector3:
+		return Vector3(u * w * 0.5 * (1.0 - 0.09 * (1.0 - v * v)), h * 0.5 + up * h * 0.5 * pow(maxf(0.0, (1.0 - u * u) * (1.0 - v * v)), 0.36), v * d * 0.5 * (1.0 - 0.09 * (1.0 - u * u)))
+	const U := [-1.0, -0.93, -0.7, -0.35, 0.0, 0.35, 0.7, 0.93, 1.0]
+	for up: float in [1.0, -1.0]:
+		var rows: Array = []
+		for v: float in U:
+			var r := PackedVector3Array()
+			for u: float in U:
+				r.append(at.call(u, v, up))
+			rows.append(r)
+		p.sheet(key, rows, false, -up)
+	var seam := PackedVector3Array()
+	for q: Array in [[-1, -1, 1, 0], [1, -1, 0, 1], [1, 1, -1, 0], [-1, 1, 0, -1]]:
+		for j in 5:
+			seam.append(at.call(q[0] + q[2] * j * 0.4, q[1] + q[3] * j * 0.4, 0.0))
+	seam.append(seam[0])
+	p.tube(edge, seam, 0.008, 5)
+	for q: Array in [[-1, -1], [1, -1], [1, 1], [-1, 1]]:
+		var c: Vector3 = at.call(q[0], q[1], 0.0)
+		p.ball(edge, c, 0.02, 6)
+
+
+## a long round cushion along x
+static func bolster(k: Cd, key: String, r := 0.13, l := 0.8, edge := G) -> String:
+	var nm := "bolster_%s_%s_%d_%d" % [key, edge, int(r * 100), int(l * 100)]
+	if k.has_part(nm):
+		return nm
+	var p := k.piece(nm, 60.0)
+	p.push(Transform3D(Basis(Vector3.BACK, -PI * 0.5), Vector3(-l * 0.5, r, 0)))
+	p.lathe(key, v2([[r * 0.80, 0.03], [r * 0.95, 0.055], [r, 0.12], [r * 1.02, l * 0.5], [r, l - 0.12], [r * 0.95, l - 0.055], [r * 0.80, l - 0.03]]), 18)
+	p.pop()
+	for s: float in [-1.0, 1.0]:
+		p.push(Transform3D(Basis(Vector3.BACK, -PI * 0.5 * s), Vector3(s * (l * 0.5 - 0.035), r, 0)))
+		p.lathe(edge, v2([[r * 0.88, -0.012], [r * 0.90, 0.006], [r * 0.80, 0.014]]), 18)
+		p.lathe(key, v2([[r * 0.80, 0.012], [r * 0.5, 0.028], [r * 0.16, 0.012]]), 18)
+		p.lathe(edge, v2([[r * 0.18, 0.010], [r * 0.18, 0.03], [0.0, 0.042]]), 10)
+		p.pop()
+	return nm
+
+
+## a banquette along a wall, in the wall's frame (call it inside on_wall): from x0 to x1, d deep: a carved front, a mattress, cushions against the wall
+static func banquette(k: Cd, x0: float, x1: float, o := {}) -> void:
+	var d: float = o.get("d", 0.85)
+	var h: float = o.get("h", 0.26)
+	var base: String = o.get("base", "carvw")
+	var bed: String = o.get("bed", "vt.cr")
+	var cs: Array = o.get("cushions", ["da.go", "da.bl", "sk.mg"])
+	var z0: float = o.get("z", 0.0)
+	var w := x1 - x0
+	k.bx(base, x0, 0.0, z0, x1, h, z0 + d, 0.01, "bn")
+	for q: Array in [[0.0, 0.035], [h - 0.04, h]]:
+		k.bx(G, x0 - 0.004, q[0], z0, x1 + 0.004, q[1], z0 + d + 0.012, 0.004, "bn")
+	var n := maxi(1, roundi(w / 1.9))
+	for j in n:
+		var nm := "mattress_%s_%d_%d" % [bed, int(w / n * 100), int(d * 100)]
+		if not k.has_part(nm):
+			var p := k.piece(nm)
+			var hw := w / n * 0.5 - 0.006
+			var ol := v2([[-hw + 0.05, 0.0], [hw - 0.05, 0.0], [hw, 0.05], [hw, d - 0.05], [hw - 0.05, d], [-hw + 0.05, d], [-hw, d - 0.05], [-hw, 0.05]])
+			p.loft(bed, [[ol, 0.0], [Cd.scaled(ol, 1.004, Vector2(0, d * 0.5)), 0.05], [ol, 0.12], [Cd.scaled(ol, 0.965, Vector2(0, d * 0.5)), 0.152]])
+			p.flat(bed, Cd.scaled(ol, 0.965, Vector2(0, d * 0.5)), 0.152)
+		k.put(nm, Transform3D(Basis.IDENTITY, Vector3(x0 + w * (j + 0.5) / n, h, z0 + 0.01)))
+	var m := maxi(1, floori(w / 0.72))
+	for j in m:
+		var c := cushion(k, str(cs[j % cs.size()]), 0.62, 0.55, 0.19)
+		var lean := Transform3D(Basis(Vector3.RIGHT, deg_to_rad(74.0)), Vector3(x0 + w * (j + 0.5) / m, h + 0.41, z0 + 0.10 + 0.012 * sin(j * 2.1))) * Transform3D(Basis(Vector3.UP, 0.05 * sin(j * 3.7)), Vector3.ZERO)
+		k.put(c, lean)
+	for x: float in ([x0 + 0.42, x1 - 0.42] if w > 2.4 else []):
+		k.put(bolster(k, str(o.get("roll", cs[0])), 0.11, 0.62), Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(x, h + 0.15, z0 + d * 0.52)))
+	k.sol_box(x0, 0.0, z0, x1, h + 0.16, z0 + d)
+
+
+# ------------------------------------------------------------------ lamps
+## a glass lamp of the mosque kind hung from y = 0: a flared neck, a round body, a foot, three chains; its flame about y = -drop
+static func glass_lamp(k: Cd, drop := 2.0, s := 1.0, glow := "g.oil", chain := G) -> String:
+	var nm := "glamp_%s_%d_%d" % [glow, int(drop * 100), int(s * 100)]
+	if k.has_part(nm):
+		return nm
+	var p := k.piece(nm)
+	p.shadeless(nm)
+	k.shadeless(nm)
+	var y := -drop
+	turn(p, glow, [[0.045 * s, y - 0.17 * s], [0.12 * s, y - 0.12 * s], [0.155 * s, y - 0.03 * s], [0.135 * s, y + 0.05 * s], [0.085 * s, y + 0.10 * s], [0.10 * s, y + 0.17 * s], [0.145 * s, y + 0.25 * s]], 20)
+	turn(p, G, [[0.0, y - 0.215 * s], [0.055 * s, y - 0.215 * s], [0.062 * s, y - 0.20 * s], [0.040 * s, y - 0.175 * s], [0.052 * s, y - 0.165 * s]], 16)
+	turn(p, G, [[0.147 * s, y + 0.243 * s], [0.155 * s, y + 0.25 * s], [0.147 * s, y + 0.262 * s], [0.138 * s, y + 0.255 * s]], 20)
+	turn(p, G, [[0.086 * s, y + 0.092 * s], [0.094 * s, y + 0.10 * s], [0.087 * s, y + 0.108 * s]], 20)
+	tassel(p, "sk.cr", Vector3(0, y - 0.21 * s, 0), 1.5 * s)
+	var hub := Vector3(0, y + 0.75 * s, 0)
+	for j in 3:
+		var a := TAU * j / 3.0
+		p.tube(chain, PackedVector3Array([Vector3(cos(a) * 0.15 * s, y - 0.01 * s, sin(a) * 0.15 * s), Vector3(cos(a) * 0.155 * s, y + 0.25 * s, sin(a) * 0.155 * s), hub]), 0.0045, 4)
+	turn(p, G, [[0.0, hub.y - 0.03], [0.022, hub.y - 0.01], [0.022, hub.y + 0.01], [0.0, hub.y + 0.03]], 8)
+	p.tube(chain, PackedVector3Array([hub, Vector3.ZERO]), 0.005, 4)
+	return nm
+
+
+## a wheel of lamps, r across its rim, hung from y = 0 by four chains; the rim at -drop. n little cups on the rim (and half as many on an inner one)
+static func wheel_lamp(k: Cd, r := 1.2, n := 16, drop := 5.0, o := {}) -> String:
+	var glow: String = o.get("glow", "g.oil")
+	var nm := "wlamp_%d_%d_%d_%s" % [int(r * 100), n, int(drop * 100), glow]
+	if k.has_part(nm):
+		return nm
+	var p := k.piece(nm)
+	k.shadeless(nm)
+	var y := -drop
+	var th := maxf(0.05, r * 0.045)
+	turn(p, G, [[r - th, y], [r, y], [r + th * 0.5, y + th * 0.7], [r + th * 0.5, y + th * 1.5], [r, y + th * 2.2], [r - th, y + th * 2.2], [r - th, y]], 48)
+	if r > 0.7:
+		turn(p, G, [[r * 0.52 - th * 0.7, y + 0.01], [r * 0.52 + th * 0.4, y + 0.01], [r * 0.52 + th * 0.4, y + th * 1.4], [r * 0.52 - th * 0.7, y + th * 1.4], [r * 0.52 - th * 0.7, y + 0.01]], 36)
+	turn(p, G, [[0.0, y - r * 0.20], [r * 0.03, y - r * 0.18], [r * 0.05, y - r * 0.12], [r * 0.03, y - r * 0.07], [r * 0.09, y], [r * 0.13, y + th], [r * 0.09, y + th * 2.4], [r * 0.035, y + th * 3.6], [r * 0.05, y + th * 4.6], [0.0, y + th * 5.4]], 20)
+	for j in 8:
+		var a := TAU * j / 8.0
+		p.push(Transform3D(Basis(Vector3.UP, -a), Vector3(0, y + th * 0.6, 0)))
+		p.bx(G, r * 0.10, 0.0, -th * 0.22, r - th * 0.9, th * 0.8, th * 0.22, 0.0, "ew")
+		p.ball(G, Vector3(r * 0.74, th * 0.4, 0), th * 0.62, 8)
+		p.pop()
+	var cup := func(q: Cd, c: Vector3) -> void:
+		turn(q, glow, [[0.018, 0.0], [0.040, 0.03], [0.046, 0.085], [0.054, 0.12]], 10, c)
+		turn(q, G, [[0.0, -0.03], [0.022, -0.02], [0.030, 0.0], [0.022, 0.012]], 8, c)
+	for j in n:
+		var a := TAU * (j + 0.5) / n
+		cup.call(p, Vector3(cos(a) * r, y + th * 2.2 + 0.03, sin(a) * r))
+	if r > 0.7:
+		for j in n / 2:
+			var a := TAU * (j + 0.5) / (n / 2)
+			cup.call(p, Vector3(cos(a) * r * 0.52, y + th * 1.4 + 0.03, sin(a) * r * 0.52))
+	for j in 4:
+		var a := TAU * (j + 0.5) / 4.0
+		p.tube(G, PackedVector3Array([Vector3(cos(a) * r, y + th * 2.0, sin(a) * r), Vector3(0, y + r * 1.25, 0)]), 0.009, 5)
+	turn(p, G, [[0.0, y + r * 1.25 - 0.05], [0.05, y + r * 1.25], [0.0, y + r * 1.25 + 0.05]], 10)
+	p.tube(G, PackedVector3Array([Vector3(0, y + r * 1.25, 0), Vector3.ZERO]), 0.012, 5)
+	return nm
+
+
+## a standing lamp h high: a turned stem on a lotus, a bowl of fire or a glass globe on it
+static func stand_lamp(k: Cd, h := 1.5, glow := "g.oil", key := G) -> String:
+	var nm := "stand_%s_%s_%d" % [glow, key, int(h * 100)]
+	if k.has_part(nm):
+		return nm
+	var p := k.piece(nm)
+	k.shadeless(nm)
+	turn(p, key, [[0.0, 0.0], [0.20, 0.0], [0.21, 0.025], [0.17, 0.05], [0.09, 0.075], [0.05, 0.13], [0.035, 0.18], [0.055, 0.22], [0.030, 0.26], [0.024, h * 0.45], [0.045, h * 0.5], [0.024, h * 0.55], [0.022, h - 0.22], [0.05, h - 0.19], [0.03, h - 0.16], [0.085, h - 0.12], [0.10, h - 0.09]], 20)
+	p.loft(key, [[Cd.fluted(0.10, 8, 0.10, 0.0, 4, true), h - 0.115], [Cd.fluted(0.155, 8, 0.14, 0.0, 4, true), h - 0.05], [Cd.fluted(0.135, 8, 0.12, 0.0, 4, true), h - 0.055]])
+	turn(p, glow, [[0.02, h - 0.08], [0.095, h - 0.045], [0.12, h + 0.04], [0.09, h + 0.13], [0.03, h + 0.19], [0.0, h + 0.20]], 18)
+	p.sol_cyl(Vector3.ZERO, 0.16, h)
+	return nm
+
+
+## a star of coloured glass hung from y = 0, twelve points, its middle at -drop
+static func star_lamp(k: Cd, r := 0.32, drop := 2.0, glow := "g.oil", key := G) -> String:
+	var nm := "star_%s_%d_%d" % [glow, int(r * 100), int(drop * 100)]
+	if k.has_part(nm):
+		return nm
+	var p := k.piece(nm)
+	k.shadeless(nm)
+	var c := Vector3(0, -drop, 0)
+	var g := (1.0 + sqrt(5.0)) * 0.5
+	var ico: Array = []
+	for s0: float in [-1.0, 1.0]:
+		for s1: float in [-1.0, 1.0]:
+			ico.append(Vector3(0, s0, s1 * g).normalized())
+			ico.append(Vector3(s0, s1 * g, 0).normalized())
+			ico.append(Vector3(s1 * g, 0, s0).normalized())
+	var near := 2.0 / sqrt(1.0 + g * g) + 0.02
+	for a in 12:
+		for b in range(a + 1, 12):
+			if (ico[a] as Vector3).distance_to(ico[b]) > near:
+				continue
+			for d in range(b + 1, 12):
+				if (ico[a] as Vector3).distance_to(ico[d]) > near or (ico[b] as Vector3).distance_to(ico[d]) > near:
+					continue
+				var A: Vector3 = ico[a] * r * 0.56
+				var B: Vector3 = ico[b] * r * 0.56
+				var D: Vector3 = ico[d] * r * 0.56
+				var tip := (A + B + D).normalized() * r
+				for e: Array in [[A, B], [B, D], [D, A]]:
+					var N := ((e[1] - e[0]) as Vector3).cross(tip - e[0]).normalized()
+					if N.dot(tip) < 0.0:
+						N = -N
+					p.face(glow, PackedVector3Array([c + e[0], c + e[1], c + tip]), N)
+					p.tube(key, PackedVector3Array([c + e[0], c + tip]), 0.006, 4)
+				for e: Array in [[A, B], [B, D], [D, A]]:
+					p.tube(key, PackedVector3Array([c + e[0], c + e[1]]), 0.006, 4)
+	turn(p, key, [[0.03, -drop + r * 0.9], [0.05, -drop + r * 0.95], [0.02, -drop + r * 1.08], [0.0, -drop + r * 1.12]], 10)
+	p.tube(key, PackedVector3Array([Vector3(0, -drop + r * 1.1, 0), Vector3.ZERO]), 0.006, 4)
+	tassel(p, "sk.cr", c - Vector3(0, r * 0.95, 0), 1.6)
+	return nm
+
+
+## a lamp on the wall: a leaf of gilt, an arm, a glass cup (the wall's frame, its arm at y = 0)
+static func arm_lamp(k: Cd, glow := "g.oil", key := G) -> String:
+	var nm := "arm_%s_%s" % [glow, key]
+	if k.has_part(nm):
+		return nm
+	var p := k.piece(nm)
+	k.shadeless(nm)
+	var l := Cd.moved(Cd.outline("almond", 0.17, 0.52, 6), Vector2(0, -0.24))
+	p.plate(key, l, 0.018)
+	p.rule(key, Cd.up3(l, 0.018), Cd.up3(l, 0.0), -1.0, true)
+	p.mould(key, Cd.grow(l, -0.028, true), Cd.prof_rope(0.022, 0.032), true)
+	p.tube(key, Cd.bend(PackedVector3Array([Vector3(0, -0.06, 0.02), Vector3(0, -0.13, 0.15), Vector3(0, 0.0, 0.26)]), 0.10, 5), 0.013, 7)
+	turn(p, key, [[0.0, -0.02], [0.05, -0.005], [0.058, 0.012], [0.03, 0.03]], 12, Vector3(0, 0, 0.26))
+	turn(p, glow, [[0.028, 0.02], [0.062, 0.06], [0.070, 0.13], [0.052, 0.19], [0.066, 0.235]], 14, Vector3(0, 0, 0.26))
+	return nm
+
+
+## a row of butter lamps on a stepped stand, w long: `n` a step, three steps
+static func butter_lamps(k: Cd, w := 1.6, n := 9, steps := 3) -> String:
+	var nm := "butter_%d_%d_%d" % [int(w * 100), n, steps]
+	if k.has_part(nm):
+		return nm
+	var p := k.piece(nm, 70.0)
+	k.shadeless(nm)
+	for s in steps:
+		var y := 0.62 + 0.13 * s
+		var z := 0.16 - 0.16 * s
+		p.bx("lq.cr", -w * 0.5, 0.0, z - 0.08, w * 0.5, y, z + 0.08, 0.004, "bn")
+		p.bx(G, -w * 0.5 - 0.004, y - 0.03, z + 0.08, w * 0.5 + 0.004, y - 0.008, z + 0.086, 0.0, "n")
+		for j in n:
+			var c := Vector3((float(j) + 0.5) / n * w - w * 0.5, y, z)
+			turn(p, "brass", [[0.030, 0.0], [0.014, 0.012], [0.010, 0.030], [0.034, 0.058], [0.038, 0.072], [0.030, 0.070]], 10, c)
+			turn(p, "g.oil", [[0.0, 0.066], [0.008, 0.072], [0.007, 0.092], [0.0, 0.116]], 6, c)
+	p.sol_box(-w * 0.5, 0, -0.16 * (steps - 1) + 0.08, w * 0.5, 0.62 + 0.13 * steps, 0.24)
+	return nm
+
+
+# ------------------------------------------------------------------ the sacred things of a palace
+## the drum of a prayer wheel r by h, its foot at y = 0; it turns about its own middle
+static func drum(k: Cd, r := 0.22, h := 0.5, key := "copr") -> String:
+	var nm := "pwheel_%s_%d_%d" % [key, int(r * 100), int(h * 100)]
+	if k.has_part(nm):
+		return nm
+	drum_into(k.piece(nm), r, h, key)
+	return nm
+
+
+static func drum_into(p: Cd, r: float, h: float, key := "copr", seg := 32) -> void:
+	turn(p, key, [[r * 0.965, h * 0.17], [r * 0.965, h * 0.83]], seg)
+	for y: float in [h * 0.07, h * 0.83]:
+		turn(p, G, [[r * 0.93, y], [r, y + h * 0.02], [r * 1.02, y + h * 0.05], [r, y + h * 0.08], [r * 0.93, y + h * 0.10]], seg)
+	turn(p, G, [[0.0, 0.0], [r * 0.5, 0.0], [r * 0.93, h * 0.07]], seg)
+	turn(p, G, [[r * 0.93, h * 0.93], [r * 0.5, h * 0.99], [r * 0.16, h * 1.01], [r * 0.12, h * 1.06], [r * 0.2, h * 1.10], [r * 0.12, h * 1.14], [0.0, h * 1.18]], seg)
+	for j in 8:
+		var a := TAU * j / 8
+		p.push(Transform3D(Basis(Vector3.UP, a), Vector3(0, 0, 0)))
+		p.bx(G, -r * 0.03, h * 0.17, r * 0.95, r * 0.03, h * 0.83, r * 1.0, 0.0, "ntb")
+		p.pop()
+	for j in 4:
+		var a := TAU * (j + 0.5) / 4
+		p.tube("wood", PackedVector3Array([Vector3(cos(a) * r * 0.5, h * 0.02, sin(a) * r * 0.5), Vector3(cos(a) * r * 1.22, h * 0.02, sin(a) * r * 1.22)]), r * 0.055, 6, true)
+
+
+## a white chorten h high
+static func chorten(k: Cd, h := 2.4, key := "pt.wh", trim := G) -> String:
+	var nm := "chorten_%s_%d" % [key, int(h * 100)]
+	if k.has_part(nm):
+		return nm
+	var p := k.piece(nm)
+	var s := h / 2.4
+	for q: Array in [[0.62, 0.0, 0.16, key], [0.54, 0.16, 0.22, "cv.wh"], [0.60, 0.38, 0.06, trim], [0.56, 0.44, 0.10, key], [0.49, 0.54, 0.10, key], [0.42, 0.64, 0.10, key], [0.35, 0.74, 0.08, key]]:
+		p.prism(str(q[3]), Cd.cruci(q[0] * s, q[0] * s, 2, 0.06 * s), q[1] * s, (q[1] + q[2]) * s, {"bot": true})
+	turn(p, key, [[0.27 * s, 0.82 * s], [0.31 * s, 0.86 * s], [0.40 * s, 1.18 * s], [0.40 * s, 1.27 * s], [0.31 * s, 1.36 * s], [0.0, 1.38 * s]], 32)
+	turn(p, trim, [[0.402 * s, 1.17 * s], [0.415 * s, 1.20 * s], [0.402 * s, 1.23 * s]], 32)
+	p.prism(key, Cd.cruci(0.13 * s, 0.13 * s, 1, 0.03 * s), 1.37 * s, 1.50 * s)
+	var pr: Array = []
+	for j in 13:
+		var r := lerpf(0.125, 0.045, j / 12.0) * s
+		pr.append([r * 0.80, (1.50 + 0.046 * j) * s])
+		pr.append([r, (1.512 + 0.046 * j) * s])
+		pr.append([r, (1.532 + 0.046 * j) * s])
+	turn(p, trim, pr, 20)
+	turn(p, trim, [[0.04 * s, 2.10 * s], [0.17 * s, 2.12 * s], [0.15 * s, 2.17 * s], [0.03 * s, 2.20 * s], [0.02 * s, 2.24 * s]], 20)
+	turn(p, trim, [[0.0, 2.24 * s], [0.055 * s, 2.29 * s], [0.055 * s, 2.32 * s], [0.02 * s, 2.37 * s], [0.0, 2.40 * s]], 14)
+	var nl := Cd.outline("persian", 0.24 * s, 0.30 * s, 5)
+	for j in 4:
+		p.push(Transform3D(Basis(Vector3.UP, PI * 0.5 * j), Vector3.ZERO) * Transform3D(Basis(Vector3.RIGHT, 0.20), Vector3(0, 0.89 * s, 0.345 * s)))
+		p.mould(trim, nl, Cd.prof_rope(0.05 * s, 0.045 * s), false)
+		p.plate("lq.nv", nl, 0.012 * s)
+		p.pop()
+	p.sol_cyl(Vector3.ZERO, 0.62 * s, h)
+	return nm
+
+
+## a gilt finial h high: balls on a rod, and a wheel or a crescent on them
+static func finial(k: Cd, h := 1.6, key := G, wheel := true) -> String:
+	var nm := "finial_%s_%d_%d" % [key, int(h * 100), int(wheel)]
+	if k.has_part(nm):
+		return nm
+	var p := k.piece(nm)
+	turn(p, key, [[h * 0.16, 0.0], [h * 0.17, h * 0.02], [h * 0.10, h * 0.05], [h * 0.05, h * 0.09], [h * 0.035, h * 0.13], [h * 0.09, h * 0.18], [h * 0.115, h * 0.235], [h * 0.09, h * 0.29], [h * 0.03, h * 0.34], [h * 0.055, h * 0.385], [h * 0.07, h * 0.42], [h * 0.055, h * 0.455], [h * 0.02, h * 0.50], [h * 0.034, h * 0.53], [h * 0.02, h * 0.56], [h * 0.012, h * 0.62], [h * 0.008, h * (0.66 if wheel else 1.0)]], 24)
+	if wheel:
+		var w := Cd.new()
+		var nm2 := w.wheel_part(key, 8, 0.12)
+		p.put_flat(nm2, Transform3D(Basis.from_scale(Vector3.ONE * h * 0.17), Vector3(0, h * 0.82, 0)), w)
+		p.put_flat(nm2, Transform3D(Basis(Vector3.UP, PI).scaled(Vector3.ONE * h * 0.17), Vector3(0, h * 0.82, 0)), w)
+	return nm
+
+
+# ------------------------------------------------------------------ the table
+## something to eat: what in pilaf, birds, fruit, sweets, bread, melon, soup, nuts: a dish of it r across at y = 0
+static func dish(k: Cd, what: String, r := 0.24, ware := "gz.wh") -> String:
+	var nm := "dish_%s_%s_%d" % [what, ware, int(r * 100)]
+	if k.has_part(nm):
+		return nm
+	var p := k.piece(nm, 40.0)
+	var g := RandomNumberGenerator.new()
+	g.seed = hash(what) + int(r * 100)
+	turn(p, ware, [[r * 0.5, 0.0], [r * 0.52, 0.012], [r * 0.7, 0.022], [r * 0.97, 0.045], [r, 0.050], [r * 0.97, 0.054], [r * 0.68, 0.032], [0.0, 0.028]], 24)
+	turn(p, G, [[r * 0.985, 0.0475], [r * 1.006, 0.050], [r * 0.985, 0.0552]], 24)
+	match what:
+		"pilaf":
+			var pr: Array = []
+			for j in 9:
+				var t := j / 8.0
+				pr.append([r * 0.76 * cos(t * PI * 0.5) * (1.0 + 0.05 * sin(j * 2.3)), 0.03 + r * 0.62 * sin(t * PI * 0.5)])
+			turn(p, "food.rice", pr, 20)
+			for j in 46:
+				var a := g.randf() * TAU
+				var t := g.randf_range(0.1, 1.45)
+				p.ball(["food.ruby", "food.saff", "food.green", "food.nut"][j % 4], Vector3(cos(a) * cos(t) * r * 0.76, 0.032 + sin(t) * r * 0.62, sin(a) * cos(t) * r * 0.76), r * g.randf_range(0.028, 0.045), 5)
+		"birds":
+			for j in 5:
+				var a := TAU * j / 5.0
+				p.push(Transform3D(Basis(Vector3.UP, -a), Vector3(cos(a) * r * 0.45, 0.05, sin(a) * r * 0.45)))
+				p.ball("food.roast", Vector3(0, 0.030, 0), r * 0.25, 10, 0.72)
+				p.ball("food.roast", Vector3(-r * 0.20, 0.040, 0), r * 0.13, 8)
+				for s: float in [-1.0, 1.0]:
+					p.tube("food.roast", PackedVector3Array([Vector3(r * 0.10, 0.03, s * r * 0.16), Vector3(r * 0.24, 0.055, s * r * 0.10), Vector3(r * 0.33, 0.075, s * r * 0.05)]), [r * 0.07, r * 0.05, r * 0.02], 6, true)
+				p.pop()
+			for j in 12:
+				var a := g.randf() * TAU
+				p.ball("food.green", Vector3(cos(a) * r * g.randf_range(0.1, 0.7), 0.045, sin(a) * r * g.randf_range(0.1, 0.7)), 0.018, 5, 0.5)
+		"fruit":
+			var kinds := ["food.pome", "food.orange", "food.pear", "food.plum", "food.saff"]
+			for lv: Array in [[8, 0.62, 0.0], [7, 0.44, 0.09], [4, 0.24, 0.17], [1, 0.0, 0.25]]:
+				for j in int(lv[0]):
+					var a := TAU * (j + 4.0 * float(lv[2])) / int(lv[0])
+					var s := r * g.randf_range(0.17, 0.21)
+					var c := Vector3(cos(a) * r * float(lv[1]), 0.045 + s + r * float(lv[2]) * 1.5, sin(a) * r * float(lv[1]))
+					var kd: String = kinds[g.randi() % kinds.size()]
+					p.ball(kd, c, s, 9, 0.94 if kd != "food.pear" else 1.2)
+					if kd == "food.pome":
+						turn(p, kd, [[s * 0.16, s * 0.86], [s * 0.20, s * 1.0], [s * 0.30, s * 1.16]], 6, c)
+		"sweets":
+			for lv in 6:
+				var n := 7 - lv
+				for j in n:
+					for i in 2:
+						var a := TAU * (j + 0.5 * lv) / n
+						var c := Vector3(cos(a), 0, sin(a)) * r * (0.66 - 0.115 * lv) * (1.0 - 0.4 * i)
+						p.bx(["food.rose", "food.pist", "food.white", "food.saff"][(j + lv + i) % 4], c.x - 0.02, 0.034 + 0.034 * lv, c.z - 0.02, c.x + 0.02, 0.034 + 0.034 * (lv + 1), c.z + 0.02, 0.006)
+			p.ball(G, Vector3(0, 0.034 * 7 + 0.02, 0), 0.02, 8)
+		"bread":
+			for j in 6:
+				var c := Vector3(g.randf_range(-0.03, 0.03), 0.034 + 0.017 * j, g.randf_range(-0.03, 0.03))
+				turn(p, "food.bread", [[r * 0.70, 0.0], [r * 0.78, 0.006], [r * 0.76, 0.015], [r * 0.60, 0.016], [r * 0.30, 0.012], [0.0, 0.014]], 18, c)
+		"melon":
+			for j in 9:
+				var a := TAU * j / 9.0
+				p.push(Transform3D(Basis(Vector3.UP, -a), Vector3(cos(a) * r * 0.45, 0.04, sin(a) * r * 0.45)))
+				var A := PackedVector3Array()
+				var B := PackedVector3Array()
+				for i in 9:
+					var t := PI * i / 8.0
+					A.append(Vector3(-cos(t) * r * 0.30, sin(t) * r * 0.26, 0.022))
+					B.append(Vector3(-cos(t) * r * 0.30, sin(t) * r * 0.26, -0.022))
+				p.rule("food.rind", A, B, -1.0)
+				for s: float in [-1.0, 1.0]:
+					var f := PackedVector2Array()
+					for q in A:
+						f.append(Vector2(q.x, q.y))
+					p.plate("food.melon", f, s * 0.021, {"back": s < 0.0})
+				p.pop()
+		"soup":
+			turn(p, ware, [[r * 0.40, 0.03], [r * 0.62, 0.05], [r * 0.80, 0.12], [r * 0.84, 0.16], [r * 0.80, 0.162], [r * 0.74, 0.13]], 22)
+			p.flat("food.soup", Cd.ring(22, r * 0.775), 0.140)
+			for j in 9:
+				var a := g.randf() * TAU
+				p.ball("food.green" if j % 2 else "food.white", Vector3(cos(a), 0, sin(a)) * r * g.randf_range(0.1, 0.6) + Vector3(0, 0.141, 0), 0.014, 5, 0.4)
+		_:
+			for j in 60:
+				var a := g.randf() * TAU
+				var q := sqrt(g.randf())
+				p.ball(["food.nut", "food.pist", "food.date"][j % 3], Vector3(cos(a) * r * 0.66 * q, 0.036 + r * 0.30 * (1.0 - q) * g.randf_range(0.6, 1.0), sin(a) * r * 0.66 * q), 0.015, 5, 0.8)
+	return nm
+
+
+## a ewer h high, a cup, a goblet
+static func ewer(k: Cd, h := 0.34, key := G) -> String:
+	var nm := "ewer_%s_%d" % [key, int(h * 100)]
+	if k.has_part(nm):
+		return nm
+	var p := k.piece(nm, 40.0)
+	turn(p, key, [[h * 0.17, 0.0], [h * 0.18, h * 0.03], [h * 0.09, h * 0.08], [h * 0.08, h * 0.12], [h * 0.20, h * 0.22], [h * 0.25, h * 0.34], [h * 0.22, h * 0.47], [h * 0.11, h * 0.58], [h * 0.065, h * 0.68], [h * 0.06, h * 0.80], [h * 0.09, h * 0.86], [h * 0.08, h * 0.90], [h * 0.03, h * 0.96], [h * 0.035, h * 0.98], [0.0, h]], 20)
+	p.tube(key, Cd.bend(PackedVector3Array([Vector3(h * 0.22, h * 0.34, 0), Vector3(h * 0.40, h * 0.42, 0), Vector3(h * 0.36, h * 0.66, 0), Vector3(h * 0.48, h * 0.80, 0)]), h * 0.08, 4), h * 0.026, 7)
+	p.tube(key, Cd.bend(PackedVector3Array([Vector3(-h * 0.20, h * 0.40, 0), Vector3(-h * 0.40, h * 0.52, 0), Vector3(-h * 0.34, h * 0.82, 0), Vector3(-h * 0.07, h * 0.82, 0)]), h * 0.12, 4), h * 0.018, 6)
+	return nm
+
+
+static func cup(k: Cd, key := G, h := 0.09) -> String:
+	var nm := "cup_%s_%d" % [key, int(h * 100)]
+	if k.has_part(nm):
+		return nm
+	var p := k.piece(nm, 25.0)
+	turn(p, key, [[h * 0.30, 0.0], [h * 0.12, h * 0.08], [h * 0.10, h * 0.30], [h * 0.30, h * 0.42], [h * 0.42, h * 0.66], [h * 0.44, h], [h * 0.40, h], [h * 0.36, h * 0.66], [0.0, h * 0.5]], 14)
+	return nm
+
+
+## a round tray on folding legs, r across
+static func tray_table(k: Cd, r := 0.42, h := 0.42, key := "brass") -> String:
+	var nm := "tray_%s_%d_%d" % [key, int(r * 100), int(h * 100)]
+	if k.has_part(nm):
+		return nm
+	var p := k.piece(nm, 60.0)
+	turn(p, key, [[r * 0.94, h - 0.012], [r, h + 0.012], [r * 1.01, h + 0.022], [r * 0.985, h + 0.022], [r * 0.93, h], [0.0, h]], 32)
+	p.flat(key, Cd.ring(32, r * 0.94), h - 0.012, false)
+	for j in 6:
+		var a := TAU * j / 6.0
+		var b := a + TAU / 6.0 * 2.0
+		p.tube("maho", PackedVector3Array([Vector3(cos(a), 0, sin(a)) * r * 0.72, Vector3(cos(b) * r * 0.72, h - 0.012, sin(b) * r * 0.72)]), 0.014, 6)
+	p.sol_cyl(Vector3.ZERO, r * 0.9, h)
+	return nm
+
+
+# ------------------------------------------------------------------ jars, beasts
+## a big jar h high in glaze, its neck and foot of another
+static func jar(k: Cd, h := 0.9, key := "gz.tq", trim := "gz.nv") -> String:
+	var nm := "jar_%s_%s_%d" % [key, trim, int(h * 100)]
+	if k.has_part(nm):
+		return nm
+	var p := k.piece(nm)
+	turn(p, trim, [[h * 0.17, 0.0], [h * 0.18, h * 0.02], [h * 0.17, h * 0.05], [h * 0.20, h * 0.12]], 28)
+	turn(p, key, [[h * 0.20, h * 0.12], [h * 0.29, h * 0.34], [h * 0.335, h * 0.54], [h * 0.31, h * 0.70], [h * 0.22, h * 0.81]], 28)
+	turn(p, G, [[h * 0.335, h * 0.53], [h * 0.345, h * 0.54], [h * 0.335, h * 0.555]], 28)
+	turn(p, trim, [[h * 0.22, h * 0.81], [h * 0.16, h * 0.86], [h * 0.15, h * 0.92], [h * 0.19, h * 0.98], [h * 0.195, h], [h * 0.17, h], [h * 0.13, h * 0.92], [h * 0.12, h * 0.8]], 28)
+	p.flat("obs", Cd.ring(20, h * 0.13), h * 0.86)
+	p.sol_cyl(Vector3.ZERO, h * 0.33, h)
+	return nm
+
+
+## the beast of the salt road: a glyptodont l long from its nose to its tail, facing +z. shell, skin: its stuffs; trim: the studs' rings
+static func glyptodont(k: Cd, l := 2.4, shell := G, skin := "brz", trim := G) -> String:
+	var nm := "glypt_%s_%s_%d" % [shell, skin, int(l * 100)]
+	if k.has_part(nm):
+		return nm
+	var p := k.piece(nm)
+	var s := l / 3.0
+	var R := Vector3(0.62, 0.78, 0.86) * s        # the shell: half its width, its height over its rim, half its length
+	var y0 := 0.42 * s
+	var rows: Array = []
+	for j in 11:
+		var t := j / 10.0
+		var a := t * PI * 0.5
+		var r := PackedVector3Array()
+		for i in 33:
+			var b := TAU * i / 32.0
+			var q := pow(cos(a), 0.62)
+			r.append(Vector3(cos(b) * R.x * q, y0 + R.y * pow(sin(a), 0.9), sin(b) * R.z * q - 0.02 * s))
+		rows.append(r)
+	p.sheet(shell, rows, true, 1.0)
+	var rim := PackedVector3Array()
+	for i in 33:
+		var b := TAU * i / 32.0
+		rim.append(Vector3(cos(b) * R.x * 1.01, y0, sin(b) * R.z * 1.01 - 0.02 * s))
+	p.tube(trim, rim, 0.045 * s, 8)
+	for i in 30:      # a fringe of bosses round the rim, and the rosettes of its plates in rows
+		var b := TAU * (i + 0.5) / 30.0
+		p.ball(trim, Vector3(cos(b) * R.x * 1.03, y0 + 0.01 * s, sin(b) * R.z * 1.03 - 0.02 * s), 0.055 * s, 8, 0.9)
+	for lv in 7:
+		var a := (lv + 0.75) / 7.6 * PI * 0.5
+		var q := pow(cos(a), 0.62)
+		var n := maxi(6, roundi(22.0 * q))
+		for i in n:
+			var b := TAU * (i + 0.5 * (lv % 2)) / n
+			var c := Vector3(cos(b) * R.x * q, y0 + R.y * pow(sin(a), 0.9), sin(b) * R.z * q - 0.02 * s)
+			var N := Vector3(cos(b) * q / R.x, sin(a) / R.y, sin(b) * q / R.z).normalized()
+			var side := N.cross(Vector3.UP if absf(N.y) < 0.95 else Vector3.RIGHT).normalized()
+			p.push(Transform3D(Basis(side, N, side.cross(N)), c))
+			p.lathe(trim if (lv + i) % 3 == 0 else shell, v2([[0.086 * s, -0.012 * s], [0.078 * s, 0.012 * s], [0.046 * s, 0.016 * s], [0.020 * s, 0.032 * s], [0.0, 0.034 * s]]), 7)
+			p.pop()
+	p.push(Transform3D(Basis.from_scale(Vector3(1, 1, 1)), Vector3.ZERO))
+	p.flat(skin, _oval(R.x * 0.97, R.z * 0.97, -0.02 * s), y0 - 0.005, false)
+	for sx: float in [-1.0, 1.0]:
+		for sz: float in [-1.0, 1.0]:      # stout legs, three toes a foot
+			var c := Vector3(sx * 0.36 * s, 0, sz * 0.46 * s)
+			turn(p, skin, [[0.155 * s, 0.0], [0.165 * s, 0.05 * s], [0.13 * s, 0.14 * s], [0.14 * s, 0.30 * s], [0.18 * s, 0.46 * s]], 14, c)
+			for t in 3:
+				p.ball(skin, c + Vector3((t - 1) * 0.085 * s, 0.035 * s, 0.13 * s), 0.05 * s, 8, 0.8)
+	# the head: deep and blunt, under a cap of its own plates
+	var hd := Vector3(0, y0 + 0.06 * s, R.z + 0.10 * s)
+	var hr: Array = []
+	for j in 8:
+		var t := j / 7.0
+		var z := hd.z - 0.18 * s + 0.50 * s * t
+		var w: float = s * float([0.19, 0.215, 0.22, 0.205, 0.185, 0.17, 0.14, 0.0][j])
+		var h2: float = s * float([0.20, 0.23, 0.235, 0.22, 0.20, 0.175, 0.13, 0.0][j])
+		var r := PackedVector3Array()
+		for i in 17:
+			var b := TAU * i / 16.0
+			r.append(Vector3(cos(b) * w, hd.y + sin(b) * h2 * (1.0 if sin(b) > 0.0 else 1.12) - 0.05 * s * t, z))
+		hr.append(r)
+	p.sheet(skin, hr, true, 1.0)
+	for sx: float in [-1.0, 1.0]:
+		p.ball("obs", Vector3(sx * 0.185 * s, hd.y + 0.06 * s, hd.z + 0.10 * s), 0.028 * s, 8)
+		p.ball(skin, Vector3(sx * 0.15 * s, hd.y + 0.17 * s, hd.z - 0.09 * s), 0.055 * s, 8, 1.2)
+		p.ball("obs", Vector3(sx * 0.06 * s, hd.y - 0.02 * s, hd.z + 0.305 * s), 0.024 * s, 6)
+	for lv in 3:
+		for i in 4 - lv:
+			p.ball(trim, Vector3((i - (3 - lv) * 0.5) * 0.085 * s, hd.y + (0.215 - 0.016 * absf(i - (3 - lv) * 0.5)) * s - 0.028 * s * lv, hd.z - 0.04 * s + 0.11 * s * lv), 0.05 * s, 8, 0.6)
+	# the tail, in rings
+	for j in 6:
+		var t := j / 5.0
+		var c := Vector3(0, y0 + (0.05 - 0.17 * t) * s, -R.z - (0.02 + 0.52 * t) * s)
+		p.push(Transform3D(Basis(Vector3.RIGHT, -PI * 0.5 - 0.35), c))
+		var r := lerpf(0.17, 0.075, t) * s
+		p.lathe(shell, v2([[r * 0.8, -0.05 * s], [r, -0.03 * s], [r, 0.03 * s], [r * 0.8, 0.07 * s], [0.0, 0.075 * s]]), 14)
+		p.lathe(trim, v2([[r, -0.012 * s], [r * 1.10, 0.0], [r, 0.012 * s]]), 14)
+		p.pop()
+	p.pop()
+	p.sol_box(-R.x, 0.0, -R.z, R.x, y0 + R.y, R.z + 0.4 * s)
+	return nm
+
+
+static func _oval(a: float, b: float, dz: float) -> PackedVector2Array:
+	var o := PackedVector2Array()
+	for j in 24:
+		o.append(Vector2(cos(TAU * j / 24) * a, sin(TAU * j / 24) * b + dz))
+	return o
+
+
+# ------------------------------------------------------------------ small buildings
+## a kiosk on n columns round a floor r across, its eaves at h, a dome on it. o: col, dome (keys), soffit, gores, drum, base (its plinth's height)
+static func kiosk(k: Cd, r := 1.6, h := 2.6, n := 8, o := {}) -> String:
+	var nm := "kiosk_%d_%d_%d_%s" % [int(r * 100), int(h * 100), n, str(o.get("name", ""))]
+	if k.has_part(nm):
+		return nm
+	var p := k.piece(nm)
+	var col: String = o.get("col", "pt.wh")
+	var gold: String = o.get("gold", G)
+	var b: float = o.get("base", 0.25)
+	p.prism(str(o.get("plinth", col)), Cd.ring(n, r * 1.18 / cos(PI / n), Vector2.ZERO, PI / n), 0.0, b)
+	var cr := r * 0.062
+	var q := Cd.new()
+	var cn := q.column("twist" if o.get("twist", false) else "flute", h - b, cr, {"key": col, "gold": gold, "cap": cr * 1.9})
+	for j in n:
+		var a := TAU * (j + 0.5) / n
+		p.put_flat(cn, Transform3D(Basis(Vector3.UP, -a), Vector3(cos(a) * r, b, sin(a) * r)), q)
+		p.sol_cyl(Vector3(cos(a) * r, 0, sin(a) * r), cr * 1.3, h)
+	var ar: float = 2.0 * r * sin(PI / n)
+	var head: String = o.get("head", "persian")
+	var up := Cd.rise_of(head, ar * 0.84)
+	for j in n:      # arches between them, seen from both sides
+		var a := TAU * j / n
+		var c := r * cos(PI / n)
+		p.push(Transform3D(Basis(Vector3.UP, PI * 0.5 - a), Vector3(cos(a) * c, h, sin(a) * c)))
+		var hole := Cd.moved(Cd.outline(head, ar * 0.84, up + 0.5, 6), Vector2(0, -0.5))
+		p.skin(str(o.get("face", col)), -ar * 0.5, ar * 0.5, 0.0, up + 0.16, [hole], cr * 0.8)
+		p.push(Transform3D(Basis(Vector3.UP, PI), Vector3.ZERO))
+		p.skin(str(o.get("face", col)), -ar * 0.5, ar * 0.5, 0.0, up + 0.16, [hole], cr * 0.8)
+		p.pop()
+		var l := PackedVector3Array()
+		var l2 := PackedVector3Array()
+		for v in hole:
+			if v.y > -0.01:
+				l.append(Vector3(v.x, v.y, cr * 0.8))
+				l2.append(Vector3(v.x, v.y, -cr * 0.8))
+		p.rule(gold, l, l2, -1.0)
+		p.pop()
+	var ev := h + up + 0.16
+	var ro := Cd.ring(n, r * 1.42 / cos(PI / n), Vector2.ZERO, 0.0)
+	var ri := Cd.ring(n, r * 1.0 / cos(PI / n), Vector2.ZERO, 0.0)
+	p.taper(str(o.get("eave", "rf.tq")), ro, ev - 0.16, ri, ev + 0.12, {"top": false})      # wide eaves against the sun
+	p.taper(gold, ro, ev - 0.20, ro, ev - 0.16, {"top": false})
+	p.flat(str(o.get("soffit", "pt.cr")), ro, ev - 0.20, false)
+	var dr := r * 0.86
+	var dh: float = o.get("drum", 0.3)
+	turn(p, str(o.get("dkey", col)), [[dr * 1.02, ev + 0.10], [dr * 1.02, ev + 0.12 + dh]], n * 4)
+	turn(p, gold, [[dr * 1.02, ev + 0.04 + dh], [dr * 1.08, ev + 0.08 + dh], [dr * 1.08, ev + 0.13 + dh], [dr * 0.98, ev + 0.17 + dh]], n * 4)
+	var keys: Array = o.get("dome", ["gz.tq"])
+	p.dome(keys, Vector3(0, ev + 0.14 + dh, 0), Cd.dome_prof(str(o.get("kind", "onion")), dr, dr * float(o.get("tall", 1.25)), 12), int(o.get("gores", n * 2)), {"lobe": o.get("lobe", 0.06), "per": 3})
+	var f := Cd.new()
+	p.put_flat(finial(f, r * 0.8, gold), Transform3D(Basis.IDENTITY, Vector3(0, ev + 0.10 + dh + dr * float(o.get("tall", 1.25)), 0)), f)
+	return nm
+
+
+## an oriel on brackets, w wide, out 0.9 m, its floor at y = 0, in the wall's frame: three lattice windows under a gilt roof
+static func oriel(k: Cd, w := 2.4, h := 2.6, o := {}) -> String:
+	var body: String = o.get("key", "maho")
+	var ja: String = o.get("ja", "ja.k")
+	var nm := "oriel_%s_%s_%d_%d" % [body, ja, int(w * 100), int(h * 100)]
+	if k.has_part(nm):
+		return nm
+	var p := k.piece(nm)
+	var d := 0.9
+	var ol := v2([[-w * 0.5, 0.0], [-w * 0.5 + 0.35, d], [w * 0.5 - 0.35, d], [w * 0.5, 0.0]])
+	for j in 4:      # brackets: the floor rides on four steps
+		var t := (j + 1) / 4.0
+		p.taper(body, Cd.scaled(ol, 0.30 + 0.62 * j / 4.0, Vector2(0, 0)), -0.20 * (4 - j), Cd.scaled(ol, 0.30 + 0.62 * t, Vector2(0, 0)), -0.20 * (3 - j), {"top": true, "bot": true})
+	p.prism(G, Cd.scaled(ol, 1.03, Vector2.ZERO), -0.02, 0.05, {"bot": true})
+	p.prism(body, ol, 0.05, 0.85, {"top": false})
+	p.prism(G, Cd.scaled(ol, 1.02, Vector2.ZERO), 0.85, 0.90, {"bot": true})
+	for j in 3:
+		var a := ol[j]
+		var b := ol[j + 1]
+		var L := p.on_wall(a, b, Vector2(0, 20), 0.0)
+		p.pop()
+		p.push(Cd.wall_frame(a, b, (a + b) * 0.5 + Vector2((a + b).x, d) * 4.0, 0.90))
+		var op := {"s": L * 0.5, "y": 0.10, "w": L - 0.30, "h": h - 1.35, "head": "cusp", "deep": 0.10, "rev": body, "fringe": G}
+		p.skin(body, 0.0, L, 0.0, h - 1.0, [Cd.hole(op)])
+		p.opening(op)
+		p.quad(ja, Vector3(0.12, 0.05, -0.09), Vector3(L - 0.12, 0.05, -0.09), Vector3(L - 0.12, h - 1.2, -0.09), Vector3(0.12, h - 1.2, -0.09), Vector3.BACK)
+		p.quad("obs", Vector3(0.02, 0.0, -0.40), Vector3(L - 0.02, 0.0, -0.40), Vector3(L - 0.02, h - 1.0, -0.40), Vector3(0.02, h - 1.0, -0.40), Vector3.BACK)
+		p.pop()
+	var ov := Cd.scaled(ol, 1.22, Vector2.ZERO)
+	p.taper(str(o.get("roof", "rf.go")), ov, h - 0.12, Cd.scaled(ol, 0.35, Vector2.ZERO), h + 0.55, {"top": true})
+	p.prism(G, ov, h - 0.18, h - 0.12, {"bot": true})
+	var f := Cd.new()
+	p.put_flat(finial(f, 0.7, G, false), Transform3D(Basis.IDENTITY, Vector3(0, h + 0.53, 0.16)), f)
+	return nm
+
+
+## a folding screen of n leaves, w wide in all, h high, standing in a zigzag along x
+static func screen(k: Cd, ja := "ja.g", w := 2.4, h := 1.9, n := 4, frame := "lq.cr") -> String:
+	var nm := "screen_%s_%s_%d_%d_%d" % [ja, frame, int(w * 100), int(h * 100), n]
+	if k.has_part(nm):
+		return nm
+	var p := k.piece(nm)
+	var lw := w / n
+	for j in n:
+		var a := 0.30 if j % 2 == 0 else -0.30
+		p.push(Transform3D(Basis(Vector3.UP, a), Vector3(-w * 0.5 + lw * (j + 0.5), 0, 0)))
+		var hw := lw * 0.5 / cos(0.30)
+		for s: float in [-1.0, 1.0]:
+			p.bx(frame, minf(s * hw, s * (hw - 0.05)), 0.0, -0.02, maxf(s * hw, s * (hw - 0.05)), h, 0.02, 0.005)
+		for q: Array in [[0.08, 0.16], [h * 0.34, h * 0.34 + 0.05], [h - 0.08, h]]:
+			p.bx(frame, -hw + 0.05, q[0], -0.018, hw - 0.05, q[1], 0.018, 0.0, "ew")
+		p.quad(ja, Vector3(-hw + 0.05, h * 0.34 + 0.05, 0), Vector3(hw - 0.05, h * 0.34 + 0.05, 0), Vector3(hw - 0.05, h - 0.08, 0), Vector3(-hw + 0.05, h - 0.08, 0), Vector3.BACK)
+		p.bx(frame, -hw + 0.05, 0.16, -0.010, hw - 0.05, h * 0.34, 0.010, 0.0, "tbew")
+		p.pop()
+	p.sol_box(-w * 0.5, 0, -0.18, w * 0.5, h, 0.18)
+	return nm
+
+
+## a rope of beads or flowers sagging from a to b
+static func garland(k: Cd, a: Vector3, b: Vector3, sag: float, keys: Array, r := 0.05) -> void:
+	var L := a.distance_to(b) * 1.06
+	var n := maxi(4, roundi(L / (r * 2.4)))
+	for j in n + 1:
+		var t := float(j) / n
+		var nm := "bead_%s_%d" % [str(keys[j % keys.size()]), int(r * 1000)]
+		if not k.has_part(nm):
+			k.piece(nm, 50.0).ball(str(keys[j % keys.size()]), Vector3.ZERO, r, 7)
+		k.put(nm, Transform3D(Basis(Vector3.UP, j * 1.3), a.lerp(b, t) - Vector3(0, sag * 4.0 * t * (1.0 - t), 0)))

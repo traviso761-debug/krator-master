@@ -4,6 +4,7 @@ extends SceneTree
 ##     --rendering-driver vulkan --audio-driver Dummy --path godot --resolution 1400x860 -s res://citadel/tools/sheet.gd -- <out folder> [set ...]
 const Kit := preload("res://citadel/cd_kit.gd")
 const Mats := preload("res://citadel/cd_mats.gd")
+const Parts := preload("res://citadel/cd_parts.gd")
 const SETS := ["cols", "front", "honey", "dome", "tiles", "cloth"]
 var mats: RefCounted
 var out := "."
@@ -177,3 +178,69 @@ func _cloth(k: Kit) -> void:
 	for q: Array in [["rg.river", 4.0, 6.0, -8.0], ["rg.eye", 3.0, 4.5, -3.0], ["rg.andes", 2.0, 3.0, 0.8], ["fi.rose", 4.0, 4.0, 3.6]]:
 		k.panel(mats.pic(q[0], q[1], q[2]), Vector3(q[3], 0.02, z + q[2]), Vector3(q[3] + q[1], 0.02, z + q[2]), Vector3(q[3] + q[1], 0.02, z), Vector3(q[3], 0.02, z), Vector3.UP)
 	_look(Vector3(0, 7.0, 16), Vector3(0, 3.6, 0))
+
+
+func _things(k: Kit) -> void:
+	var at := func(nm: String, x: float, y: float, z: float, yaw := 0.0) -> void:
+		k.put(nm, Transform3D(Basis(Vector3.UP, yaw), Vector3(x, y, z)))
+	k.bx("pt.cm", -9.0, 0.0, -1.2, 9.0, 5.0, -1.0)
+	k.push(Transform3D(Basis.IDENTITY, Vector3(0, 0, -1.0)))
+	at.call(Parts.hanging(k, mats.pic("hg.dome", 1.6, 2.4), 1.6, 2.4), -7.6, 1.3, 0.0)
+	at.call(Parts.drapes(k, "da.cr", 2.2, 3.4, {"line": "sk.go"}), -4.9, 0.0, 0.12)
+	at.call(Parts.arm_lamp(k), -6.4, 2.2, 0.0)
+	at.call(Parts.arm_lamp(k), -3.4, 2.2, 0.0)
+	at.call(Parts.oriel(k, 2.4, 2.6), 6.6, 2.2, 0.0)
+	Parts.banquette(k, -2.9, 1.6)
+	k.pop()
+	at.call(Parts.glass_lamp(k, 1.2, 1.4), -2.2, 4.2, 0.4)
+	at.call(Parts.wheel_lamp(k, 1.2, 16, 1.6), 0.6, 5.2, 0.6)
+	at.call(Parts.star_lamp(k, 0.34, 1.2), 3.0, 4.2, 0.4)
+	at.call(Parts.stand_lamp(k, 1.5), 2.2, 0.0, 0.2)
+	at.call(Parts.butter_lamps(k), 3.6, 0.0, -0.4)
+	at.call(Parts.chorten(k, 2.4), 5.4, 0.0, 0.6)
+	at.call(Parts.drum(k, 0.30, 0.7), 7.2, 0.5, 0.8)
+	at.call(Parts.jar(k, 1.0), 8.3, 0.0, 0.4)
+	at.call(Parts.glyptodont(k, 2.6), 6.2, 0.0, 3.0, -0.7)
+	at.call(Parts.screen(k), -7.6, 0.0, 1.0, 0.2)
+	at.call(Parts.rug(k, mats.pic("rg.eye", 2.6, 3.9), 2.6, 3.9), -4.6, 0.0, 2.2, PI * 0.5)
+	at.call(Parts.cushion(k, "da.bl", 0.7, 0.7, 0.2), -5.8, 0.02, 1.8, 0.3)
+	at.call(Parts.cushion(k, "sk.sf", 0.7, 0.7, 0.2), -5.0, 0.02, 2.4, 0.9)
+	at.call(Parts.bolster(k, "vt.gr", 0.14, 0.9), -3.8, 0.02, 1.7, 0.2)
+	at.call(Parts.tray_table(k), -0.6, 0.0, 1.6)
+	at.call(Parts.ewer(k), -0.75, 0.42, 1.6)
+	at.call(Parts.cup(k), -0.45, 0.42, 1.75)
+	Parts.garland(k, Vector3(-3.0, 4.4, -0.6), Vector3(1.6, 4.4, -0.6), 0.5, ["food.orange", "food.orange", "food.white"])
+	var x := 0.4
+	for w: String in ["pilaf", "birds", "fruit", "sweets", "bread", "melon", "soup", "nuts"]:
+		at.call(Parts.dish(k, w, 0.26), x, 0.02, 2.6)
+		x += 0.62
+	_look(Vector3(-0.4, 2.9, 10.6), Vector3(-0.3, 2.1, 0))
+
+
+func _near(k: Kit) -> void:
+	_things(k)
+	_look(Vector3(2.3, 1.5, 5.0), Vector3(2.9, 0.35, 2.4))
+
+
+func _kiosk(k: Kit) -> void:
+	k.put(Parts.kiosk(k, 1.8, 2.7, 8, {"dome": ["gz.tq", "gz.bl"], "twist": true}), Transform3D(Basis.IDENTITY, Vector3(-4, 0, 0)))
+	k.put(Parts.kiosk(k, 1.4, 2.5, 4, {"name": "b", "dome": ["pt.wh", "gz.bk"], "col": "cal", "head": "cusp", "eave": "rf.go"}), Transform3D(Basis.IDENTITY, Vector3(1.0, 0, 0)))
+	k.put(Parts.finial(k, 2.4), Transform3D(Basis.IDENTITY, Vector3(4.4, 0, 0)))
+	k.put(Parts.glyptodont(k, 3.0, "gz.tq", "cu.gy"), Transform3D(Basis(Vector3.UP, 0.8), Vector3(7.0, 0, 0)))
+	_look(Vector3(1.4, 2.6, 13.5), Vector3(1.4, 2.8, 0))
+
+
+const Regalia := preload("res://citadel/cd_regalia.gd")
+func _throne(k: Kit) -> void:
+	k.put(Regalia.throne(k), Transform3D(Basis(Vector3.UP, 0.42), Vector3(-2.2, 0, 0)))
+	k.put(Regalia.umbrella(k), Transform3D(Basis.IDENTITY, Vector3(-2.2, 5.6, -0.4)))
+	k.put(Regalia.litter(k), Transform3D(Basis(Vector3.UP, 0.9), Vector3(3.2, 0, -0.6)))
+	k.put(Regalia.standard(k, "cr"), Transform3D(Basis.IDENTITY, Vector3(6.4, 0, 0.6)))
+	k.put(Regalia.standard(k, "tq"), Transform3D(Basis.IDENTITY, Vector3(7.4, 0, 0.6)))
+	_look(Vector3(1.6, 2.6, 9.6), Vector3(1.4, 2.0, 0))
+
+
+func _bird(k: Kit) -> void:
+	k.put(Regalia.peacock(k), Transform3D(Basis(Vector3.UP, 1.0), Vector3(-0.8, 0.0, 0)))
+	k.put(Regalia.throne(k), Transform3D(Basis(Vector3.UP, -0.25), Vector3(2.2, 0.0, -1.6)))
+	_look(Vector3(0.7, 1.9, 4.0), Vector3(0.55, 0.95, 0))

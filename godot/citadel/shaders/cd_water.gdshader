@@ -53,6 +53,6 @@ void fragment() {
 	float white = foam > 0.0 ? smoothstep(0.62 - foam * 0.9, 0.95 - foam * 0.35, 0.5 + 0.7 * h + 0.25 * gn(p * vec2(14.0, 9.0) - dir * run * TIME * 9.0)) : 0.0;
 	ALBEDO = mix(mix(body, under, see), vec3(0.78, 0.84, 0.84), white);
 	ROUGHNESS = mix(rough, 0.55, white);
-	SPECULAR = 0.55;
+	SPECULAR = 0.26;      // (water gives back two parts in a hundred, looked at squarely)
 	METALLIC = 0.0;
 }
