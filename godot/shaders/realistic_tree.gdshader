@@ -67,6 +67,9 @@ uniform float scattering_exposure = 1.0;
 uniform vec3 scatter_tint : source_color = vec3(1.0);
 // KRATOR 2
 uniform float ambient_k : hint_range(0.0, 1.0, 0.01) = 0.55;
+// KRATOR 11 (off unless a scene asks): a leaf takes every light's share, and a lamp's only as far as the lamp reaches. As it was, each light replaced the
+// last one's and none fell under directional_shadows_power, so a tree with lamps about it stood lit as by a floodlight at night.
+uniform bool lamp_light = false;
 
 group_uniforms trunk_textures;
 
@@ -300,6 +303,9 @@ float SchlickFresnel(float u)
 void light() {
 	float light_dot = dot(NORMAL, LIGHT);
 	float camera_light_dot = dot(VIEW, LIGHT);
+	bool lamp = lamp_light && !LIGHT_IS_DIRECTIONAL;
+	vec3 lit_before = lamp_light ? DIFFUSE_LIGHT : vec3(0.0);
+	vec3 spec_before = lamp_light ? SPECULAR_LIGHT : vec3(0.0);
 
 	if (is_wood(vertex_color)) {
 		// Physical Burley diffuse matching bark.gdshader / klight_std
@@ -311,7 +317,7 @@ void light() {
 		float FdV = 1.0 + fd90_m1 * SchlickFresnel(cNdotV);
 		float FdL = 1.0 + fd90_m1 * SchlickFresnel(cNdotL);
 		float crown_sh = mix(0.80, 1.0, clamp(distance_factor * 0.55 + 0.45, 0.0, 1.0));
-		DIFFUSE_LIGHT += LIGHT_COLOR * ((1.0 / PI) * FdV * FdL * cNdotL) * clamp(ATTENUATION, 0.08, 1.0) * crown_sh;
+		DIFFUSE_LIGHT += LIGHT_COLOR * ((1.0 / PI) * FdV * FdL * cNdotL) * (lamp ? ATTENUATION : clamp(ATTENUATION, 0.08, 1.0)) * crown_sh;
 		if (v_fk > 0.0) {
 			vec3 frost_d = vec3(clamp(light_dot, 0.0, 1.0) * 0.85 + 0.15) * LIGHT_COLOR * clamp(ATTENUATION, 0.35, 1.0);
 			DIFFUSE_LIGHT = mix(DIFFUSE_LIGHT, frost_d, v_fk);
@@ -332,11 +338,11 @@ void light() {
 		float factor = distance_factor - dot(LIGHT, normalize(screen_vertex)) * 0.3;
 		vec3 light_color = texture(light_gradient, vec2(factor)).rgb;
 
-		DIFFUSE_LIGHT *= clamp(ATTENUATION, directional_shadows_power, 1.0) * light_color * distance_from_center_power;
+		DIFFUSE_LIGHT *= (lamp ? ATTENUATION : clamp(ATTENUATION, directional_shadows_power, 1.0)) * light_color * distance_from_center_power;
 
 		float subsurface_scattering_factor = clamp(-light_dot * 2.0 - 1.0, 0.0, 1.0);
 		vec3 subsurface_scattering_color = LIGHT_COLOR * texture(leaf_scattering_texture, atlas_uv).rgb * scatter_tint * light_color;
-		DIFFUSE_LIGHT += vertex_color.g * (subsurface_scattering_factor * subsurface_scattering_color) * clamp(-camera_light_dot * (1.0 + back_scattering_curve) - back_scattering_curve, back_scattering_minimum_power, 1.0) * back_scattering_power;
+		DIFFUSE_LIGHT += (lamp ? ATTENUATION : 1.0) * vertex_color.g * (subsurface_scattering_factor * subsurface_scattering_color) * clamp(-camera_light_dot * (1.0 + back_scattering_curve) - back_scattering_curve, back_scattering_minimum_power, 1.0) * back_scattering_power;
 
 		DIFFUSE_LIGHT *= scattering_exposure;
 		// KRATOR 10: snow is lit as an opaque surface in the sun, not as a leaf's edge-lit glow (that left it a grey-blue)
@@ -360,6 +366,7 @@ void light() {
 		vec3 F = f0 + (f90 - f0) * LdotH5;
 
 		vec3 specularBRDF = max(NdotL * D * G * F, 0.0);
-		SPECULAR_LIGHT = specularBRDF * LIGHT_COLOR * ATTENUATION;
+		SPECULAR_LIGHT = specularBRDF * LIGHT_COLOR * ATTENUATION + spec_before;
+		DIFFUSE_LIGHT += lit_before;
 	}
 }

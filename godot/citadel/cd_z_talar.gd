@@ -477,6 +477,14 @@ static func _chadar(z: Node3D, k: Cd) -> void:
 	k.flat("wa.pool", p0, -DOWN + 0.16)
 	k.flat("wa.foam", Cd.rect2(-WIDE, -18.0, WIDE, -17.1), -DOWN + 0.165)
 	k.sol_box(-4.02, -DOWN, -21.42, 4.02, -DOWN + 0.40, -17.1)
+	# and goes out of it over a gilt lip in the kerb, into the channel that runs to the fountain
+	k.bx("blk", -0.42, -DOWN + 0.15, -21.426, 0.42, -DOWN + 0.31, -21.40, 0.0)
+	k.bx("gilt", -0.47, -DOWN + 0.10, -21.60, 0.47, -DOWN + 0.15, -21.40, 0.012)
+	for x: float in [-0.47, 0.42]:
+		k.bx("gilt", x, -DOWN + 0.10, -21.60, x + 0.05, -DOWN + 0.33, -21.40, 0.01)
+	var lip := Flow.new()
+	lip.sheet(PackedVector3Array([Vector3(-0.40, -DOWN + 0.17, -21.59), Vector3(0.40, -DOWN + 0.17, -21.59)]), Vector3(0, 0, -0.55), -DOWN - 0.04)
+	lip.build(z, "KerbLip", {"rate": 1.4, "opacity": 0.8})
 
 
 # ------------------------------------------------------------------ the palace's foot over the court

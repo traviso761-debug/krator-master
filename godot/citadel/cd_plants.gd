@@ -308,6 +308,15 @@ static func _station(which: String, name_: String) -> Array:
 	return out
 
 
+## the trees' own material, a copy that takes lamps as lamps (shaders/realistic_tree.gdshader, KRATOR 11)
+static func _by_lamplight(m: Variant) -> Variant:
+	if not m is ShaderMaterial:
+		return m
+	var own := (m as ShaderMaterial).duplicate() as ShaderMaterial
+	own.set_shader_parameter("lamp_light", true)
+	return own
+
+
 static func species(key: String) -> Dictionary:
 	if _species.has(key):
 		return _species[key]
@@ -317,8 +326,9 @@ static func species(key: String) -> Dictionary:
 		var lib: Array = Lib.variants(t[0], 1816, t[1], 3)
 		for v: Dictionary in lib:
 			var lods: Array = []
+			var leafy: Variant = _by_lamplight(v["material"])
 			for li in (v["meshes"] as Array).size():
-				var parts: Array = [[v["meshes"][li], v["material"], li == 0]]
+				var parts: Array = [[v["meshes"][li], leafy, li == 0]]
 				var fr: Array = v.get("fruit_meshes", [])
 				if li < 2 and li < fr.size() and (fr[li] as ArrayMesh).get_surface_count() > 0:
 					parts.append([fr[li], v["fruit_material"] if li == 0 else v["fruit_mid_material"], li == 0])

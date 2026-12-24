@@ -135,7 +135,7 @@ static func rooms() -> Array:
 	var W := WHEEL
 	return [
 		# the way in
-		_r("gate.terrace", "the Balcony of the Lake", rect(-30, -26, 30, -10.6), YC, 30.0, {"who": "g", "open": true}),
+		_r("gate.terrace", "the Balcony of the Lake", PackedVector2Array([Vector2(-30, -26), Vector2(-4.5, -26), Vector2(-4.5, -38), Vector2(4.5, -38), Vector2(4.5, -26), Vector2(30, -26), Vector2(30, -10.6), Vector2(-30, -10.6)]), YC, 30.0, {"who": "g", "open": true}),
 		_r("gate.passage", "the Throat", rect(-4, -10, 4, 13.4), YC, 10.0, {"who": "g"}),
 		_r("gate.wheel_w", "the Wheel of Going In", rect(-24, -7.5, -10.5, 6), YC, 21.0, {"who": "g"}),
 		_r("gate.wheel_e", "the Wheel of Going Out", rect(10.5, -7.5, 24, 6), YC, 21.0, {"who": "g"}),

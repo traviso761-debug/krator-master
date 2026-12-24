@@ -80,6 +80,29 @@ func plume(p: Vector3, h: float, r := 0.35, r0 := 0.05) -> void:
 	_tube(b, rb, bi, 0.42, 11, 0.3)
 
 
+## a jet as one sees it: a thin core that whitens as it climbs, and at every height threads that have lost their way and fall back round it, down to y1
+func jet(p: Vector3, h: float, y1: float, o := {}) -> void:
+	var r: float = o.get("r", 0.16)
+	var m: int = o.get("n", 26)
+	var a := PackedVector3Array()
+	var ra := PackedFloat32Array()
+	var ai := PackedFloat32Array()
+	for j in 13:
+		var s := j / 12.0
+		a.append(p + Vector3(0.03 * sin(j * 2.1), h * (1.0 - pow(1.0 - s, 1.35)), 0.03 * cos(j * 1.7)))
+		ra.append(r * (0.32 + 0.68 * s) * (1.0 + 0.25 * sin(j * 1.9)) * (1.0 if j < 12 else 0.2))
+		ai.append(lerpf(0.2, 1.0, sqrt(s)))
+	_tube(a, ra, ai, 1.0, 7)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = int(h * 100.0) + m
+	for j in m:
+		var th := TAU * j * 0.381966
+		var s := sqrt((j + 0.5) / m)
+		var from := p + Vector3(cos(th) * r * 0.5, h * lerpf(0.52, 0.99, s), sin(th) * r * 0.5)
+		var w := Vector3(cos(th), 0.0, sin(th)) * rng.randf_range(0.35, 1.0) * float(o.get("wide", 1.0)) + Vector3(0, rng.randf_range(0.4, 1.9), 0)
+		arc(from, w, y1, 0.035, rng.randf_range(0.07, 0.13), 4, 12)
+
+
 ## a sheet that leaves the edge (points in order) at w and falls to y1. thin: how much one sees through it
 func sheet(edge: PackedVector3Array, w: Vector3, y1: float, o := {}) -> void:
 	var seg: int = o.get("seg", 8)

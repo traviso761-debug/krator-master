@@ -30,6 +30,7 @@ const FAM := {
 	"sk": {"lib": "cloth.silk", "tile": 1.3, "sat": 0.0, "norm": true, "macro_k": 0.2, "nscale": 0.35, "rough_mul": 0.8, "rough_min": 0.34, "spec": 0.45, "both": true},
 	"vt": {"lib": "cloth.velvet", "tile": 1.4, "sat": 0.0, "norm": true, "macro_k": 0.2, "nscale": 0.4, "rough_add": 0.15, "spec": 0.14},
 	"da": {"lib": "cloth.brocade.damask", "tile": 1.2, "sat": 0.0, "norm": true, "macro_k": 0.15, "nscale": 0.4, "rough_add": 0.05, "spec": 0.3},
+	"fl": {"cs": "cd_hang", "lib": "cloth.silk", "size": Vector2(1.3, 1.3), "metres": false, "sway": 0.32, "fold": 0.12, "sat": 0.0, "gold": 0.0, "gain": 1.7, "rough": 0.55, "sheen": 0.6, "both": true},      # a flag: silk that the wind has (UV: v from where it is held, 0..1)
 	"mu": {"lib": "cloth.cotton.muslin", "tile": 1.4, "sat": 0.0, "norm": true, "macro_k": 0.2, "nscale": 0.4, "rough_add": 0.2, "spec": 0.14, "both": true},
 	"rp": {"lib": "cloth.rug.pile", "tile": 1.4, "sat": 0.0, "norm": true, "macro_k": 0.3, "nscale": 0.7, "rough_add": 0.2, "spec": 0.1},
 	"mb": {"lib": "stone.marble.calacatta", "tile": 2.6, "turn_k": 0.8, "sat": 0.0, "norm": true, "macro_k": 0.2, "nscale": 0.18, "rough_mul": 0.55, "spec": 0.5},      # a coloured marble
