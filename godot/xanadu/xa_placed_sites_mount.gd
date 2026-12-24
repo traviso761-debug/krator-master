@@ -41,15 +41,13 @@ const FULL := 0.97               # a cut's weight at which the ground is the tow
 ## the river stood on a wall 25 m high, and nearer still its banks (RIV_GRADE) cut the town's ground away
 const ESPER_RIVER := [[-521, -719], [-580, -600], [-610, -400], [-620, -150], [-620, 150], [-610, 360], [-540, 490], [-330, 620],
 	[-290, 690], [-56, 880], [300, 912], [960, 904]]
-## Solta stands 6 km north-west of its pin (the owner, 2026-12-23: "can we move it to a drier spot", and near the lake: "almost 1 km
-## is a long way to haul salt water"): 325 mm of rain a year there against 815 over its ground at the pin, its pans 220 m from the
-## Bowl's lake, no river within 340 m, and its plan's own ground nearer the drawn one (34 m at the worst against 58). `off_pin`: how
-## far a place may stand from its pin. The lake lies between it and the highway, so its salt road goes round the west shore: from
-## the pans to the highway outside Mantis (town's frame; the least-climb line over the drawn ground, 12 % at the steepest)
-const SOLTA_ROAD := [[-390, 1468], [-291, 1510], [-291, 1623], [-387, 1847], [-515, 1911], [-643, 1911], [-1123, 1687], [-1635, 1687],
-	[-1891, 1623], [-2147, 1751], [-2371, 2135], [-2467, 2487], [-2467, 2711], [-2595, 2967], [-2595, 3095], [-2883, 3607],
-	[-3171, 3863], [-3267, 4055], [-3267, 4247], [-3203, 4375], [-3075, 4503], [-2883, 4599], [-2339, 4631], [-1763, 4919],
-	[-1507, 5015], [-1091, 5431]]
+## Solta and its pin stand on the north shore of the Bowl's lake, in Jabal's land (the owner, 2026-12-23: "can we move it to a drier
+## spot", near the lake: "almost 1 km is a long way to haul salt water", "Move the pin", "Jabal's shore"): 327 mm of rain a year
+## against 815 over its ground at the old pin (px 1169, 1150), its pans 230 m from the water, no river within 280 m. The lake lies
+## between it and the highway, so its salt road goes round the east end: from the pans to the highway north of Jabal (town's frame;
+## the least-climb line over the drawn ground, 6.5 % at the steepest)
+const SOLTA_ROAD := [[-390, 1468], [-310, 1512], [234, 1448], [1834, 1480], [2218, 1288], [2602, 1160], [2986, 1096], [4714, 1096],
+	[4938, 1160], [5162, 1320]]
 const SITES := [
 	{"key": "esper", "name": "Mount Esper", "pin": "settlement:sq11desertw7", "kind": "town", "data": "esper", "laid": "esper-laid.json",
 		"rects": [[-400, -340, 420, 320]], "ease": 160.0, "half": 640.0, "mask_cell": 10.0, "track_m": 1500.0,
@@ -62,7 +60,7 @@ const SITES := [
 		"ease": 180.0, "half": 1088.0, "mask_cell": 16.0, "track_m": 0.0,
 		"lanes": {"upper": [[6356.8, 5257.7], [5753.0, 5645.8]]}, "met_by": ["mantis", "izani", [[5318.0, 5575.0], [5326.0, 5549.5], [5339.4, 5552.5]]]},
 	{"key": "solta", "name": "Solta", "pin": "settlement:s0zgu7u6yb", "kind": "town", "data": "solta", "laid": "solta-laid.json",
-		"pin_at": [4125.0, 4375.0], "off_pin": 6100.0, "lanes": {"salt": SOLTA_ROAD}, "rects": [[-170, -130, 190, 160], [-1560, 1130, -330, 1630], [-430, 100, 40, 1140]], "ease": 160.0, "half": 1840.0,
+		"lanes": {"salt": SOLTA_ROAD}, "rects": [[-170, -130, 190, 160], [-1560, 1130, -330, 1630], [-430, 100, 40, 1140]], "ease": 160.0, "half": 1840.0,
 		"mask_cell": 20.0, "track_m": 1500.0, "bias": 12.0},
 	{"key": "ranger_hq", "name": "Ranger HQ", "pin": "settlement:sz85a8i5js", "kind": "glb", "rects": [[-134, -70, 88, 70]], "ease": 90.0,
 		"half": 240.0, "mask_cell": 8.0},
