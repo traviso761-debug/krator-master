@@ -146,23 +146,27 @@ static func dress_falls(water_root: Node3D, opts := {}) -> Array:
 	return out
 
 
-## the foam apron drawn no wider than `half` metres each side of the fall's middle (the water it lands on: the pack's apron
-## takes its width from the fall's). Returns [its half width before, after] in metres
-func hold_apron(half: float) -> Array:
+## the water at the foot (the foam apron, the boil and its billows) drawn no wider than `half` metres each side of the fall's
+## middle, the water it lands on: the pack takes their width from the fall's, and Theodiga's boil churned 27 m out over each
+## bank's grass. Returns {layer: [its half width before, after]} in metres
+const FOOT_LAYERS := ["_SwfRippleApron", "_SwfBoilMound", "_SwfBoilBillows"]
+
+func hold_apron(half: float) -> Dictionary:
 	apron_half = half
 	return _fit_apron()
 
 
-func _fit_apron() -> Array:
+func _fit_apron() -> Dictionary:
+	var out := {}
 	if dress == null or apron_half <= 0.0:
-		return []
+		return out
 	for c in dress.get_children(true):
-		if c is MeshInstance3D and String(c.name) == "_SwfRippleApron" and (c as MeshInstance3D).mesh != null:
+		if c is MeshInstance3D and String(c.name) in FOOT_LAYERS and (c as MeshInstance3D).mesh != null:
 			var was := (c as MeshInstance3D).mesh.get_aabb().size.x * 0.5 * transform.basis.x.length()
 			var k := clampf(apron_half / maxf(was, 0.01), 0.05, 1.0)
 			(c as MeshInstance3D).scale.x = k
-			return [was, was * k]
-	return []
+			out[String(c.name)] = [was, was * k]
+	return out
 
 
 func _hide_core() -> void:
