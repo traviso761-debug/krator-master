@@ -36,6 +36,7 @@ var parts := {}               # name -> kit
 var puts := {}                # name -> [Transform3D]
 var part_far := {}            # name -> metres past which it is not drawn
 var part_calm := {}           # name -> true: it throws no shadow (small, many, or flat against what does)
+var part_stands := {}         # name -> true: it is in STANDS too
 var pid := 0                  # the next panel's number: it stands in the whole part of a panel's u
 var _st: Array = []
 
@@ -1092,6 +1093,17 @@ func has_part(name: String) -> bool:
 	return parts.has(name)
 
 
+## A LAYER OF ITS OWN FOR WHAT STANDS ABOUT ON A FLOOR: tables, stools, tubs, trees (people have every layer). A wide lamp from above stands for a sky or
+## a lit ceiling, and without a shadow all of these hover; with one it draws the whole room again whenever anybody takes a step. Given
+## `"casts": Kit.STANDS` it draws only what is asked for here: k.put(k.stands("table"), ...)
+const STANDS := 1 << 17
+
+
+func stands(name: String) -> String:
+	part_stands[name] = true
+	return name
+
+
 ## a part that throws no shadow: a thousand letters, a quilt that hangs flat against a wall
 func shadeless(name: String) -> void:
 	part_calm[name] = true
@@ -1334,7 +1346,7 @@ func build(parent: Node3D, mats: Object, body: CollisionObject3D, layers := 1, f
 				var mmi := MultiMeshInstance3D.new()
 				mmi.name = "P_" + name + ("" if casts else "_lit") + ("_h%d" % h if h > 0 else "")
 				mmi.multimesh = mm
-				mmi.layers = layers
+				mmi.layers = layers | (STANDS if part_stands.has(name) else 0)
 				mmi.gi_mode = GeometryInstance3D.GI_MODE_STATIC
 				mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if casts else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				if far > 0.0:

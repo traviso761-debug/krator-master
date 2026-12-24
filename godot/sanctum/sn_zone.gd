@@ -83,7 +83,7 @@ func _lamp(l: Light3D, col: Color, e: float, o: Dictionary) -> void:
 	l.light_energy = e
 	l.shadow_enabled = o.get("shadow", false)
 	l.light_cull_mask = layers() | (1 << 19)
-	l.shadow_caster_mask = l.light_cull_mask      # (the star's own cornices stand in the way of every window's sun; a room has blockers of its own)
+	l.shadow_caster_mask = o.get("casts", l.light_cull_mask)      # (the star's own cornices stand in the way of every window's sun; a room has blockers of its own)
 	l.light_specular = o.get("spec", 0.5)
 	l.light_size = o.get("size", 0.0)
 	l.light_volumetric_fog_energy = o.get("fog", 1.0)

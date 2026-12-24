@@ -10,7 +10,7 @@ extends SceneTree
 ##                                              ["gi", "interior", true], ["SunfallAir", "sp:k", 0.02]]}]}
 ##
 ## A line of "set" is [who, what, value]. Who: a part of a node's name; "@x,y,z" the lamps within a metre of that place, in the zone's own axes; "gi" the
-## bounced light. What: a property, or "sp:<name>" a parameter of its shader. "*0.4" is four tenths of what it was at first; every mood starts from the
+## bounced light; "env" the picture's own settings (what the room's air sets is set again in every frame). What: a property, or "sp:<name>" a parameter of its shader. "*0.4" is four tenths of what it was at first; every mood starts from the
 ## first state. "eye" is the zone's own (how far the eye opens). "rest" is the frames before each picture: at 40 the first state comes back to a quarter of a
 ## step in 255, at 12 a picture still wears the eye and the fog of the one before it. Writes <out>/<mood>_<view>.png.
 ##
@@ -67,6 +67,8 @@ func _go(v: Dictionary) -> void:
 func _who(w: String) -> Array:
 	if w == "gi":
 		return [(zone.get("gi") as VoxelGI).data]
+	if w == "env":
+		return [(host.get("sky") as Object).get("env")]
 	var out := []
 	for q: Node in zone.find_children("*", "Node3D", true, false):
 		if w.begins_with("@"):

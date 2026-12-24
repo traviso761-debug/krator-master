@@ -776,12 +776,14 @@ func _route() -> void:
 	steps.append_array(_ride(6, 7))
 	steps.append_array([
 		["name", "roof"],
-		["use", "roof", "Turn the wheel", 0], ["use", "roof", "Read the table", 0], ["use", "roof", "Take a leaf of the tea", 0], ["use", "roof", "Look down", 0],
+		["use", "roof", "Turn the wheel", 0], ["until", "... and the square two hundred metres down goes dark", func() -> bool: return _noon().y < 0.05, 8.0],
+		["use", "roof", "Read the table", 0], ["use", "roof", "Take a leaf of the tea", 0], ["use", "roof", "Look down", 0],
 		["until", "... the eye goes out over the rail and looks down the well", func() -> bool: return _over() < 0.05 and float(host.get("pitch")) < -0.8, 4.0],
 		["go", "roof", Vector3(-31.5, 0.05, 0.0)], ["ok", "... and comes back when one walks on", func() -> bool: return _over() > 5.0 and (host.get("_lean") as Dictionary).is_empty()],
 		["go", "roof", _stairhead(52.0, 0.05)], ["line", "roof", _stairhead(58.0, Roof.TER)], ["ok", "the stair behind the choir goes up to its terrace", func() -> bool: return absf(_at_in("roof").y - Roof.TER) < 0.15],
 		["use", "roof", "Lay a hand on its back", 0], ["line", "roof", _stairhead(58.0, Roof.TER)], ["line", "roof", _stairhead(52.0, 0.05)],
-		["until", "the mirrors come to rest, and one may be seen", func() -> bool: return _offered("roof", "Let yourself be seen"), 30.0], ["use", "roof", "Let yourself be seen", 0],
+		["until", "the mirrors come to rest, and one may be seen", func() -> bool: return _offered("roof", "Let yourself be seen"), 30.0],
+		["ok", "... and it is noon in the square again, to the last lamp", func() -> bool: return _noon().x > 0.999], ["use", "roof", "Let yourself be seen", 0],
 		["name", "down"]])
 	steps.append_array(_ride(7, 1))
 	steps.append_array([["use", "refuge", "Touch one of the hands", 0], ["use", "refuge", "Look at the one in the chair", 0], ["use", "refuge", "Look up", 0]])
@@ -843,6 +845,18 @@ func _over() -> float:
 
 func _at_in(zone: String) -> Vector3:
 	return ((host.get("frames") as Dictionary)[zone] as Transform3D).affine_inverse() * (host.get("walker") as Node3D).global_position
+
+
+## what is left of the noon in the Forum: the least and the most, over every lamp that has its light from the mirrors on the roof
+func _noon() -> Vector2:
+	var r := Vector2(INF, -INF)
+	var n := 0
+	for l: Light3D in (((host.get("zones") as Dictionary)["well"] as Node).get("lamps") as Array):
+		if l.has_meta("noon"):
+			var k := l.light_energy / float(l.get_meta("noon"))
+			r = Vector2(minf(r.x, k), maxf(r.y, k))
+			n += 1
+	return r if n > 9 else Vector2(-1, 2)
 
 
 ## where one is, on the well's own axes; and how many paper birds are out

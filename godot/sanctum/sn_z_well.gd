@@ -749,8 +749,8 @@ static func _deck(k: Kit, z: Node3D) -> void:
 		if absf(angle_difference(th, LIFT_A)) < 0.1:
 			continue
 		var c := Vector3(cos(th) * 22.2, FY, sin(th) * 22.2)
-		k.put(Parts.tub(k, 1.7, 0.64, "cal", true), k.at(c, 0.0))
-		k.put(Parts.tree(k, "l.ginkgo", 8.4, 3.0, j, 0.62), k.at(c + Vector3(0, 0.5, 0), 1.1 * j))
+		k.put(k.stands(Parts.tub(k, 1.7, 0.64, "cal", true)), k.at(c, 0.0))
+		k.put(k.stands(Parts.tree(k, "l.ginkgo", 8.4, 3.0, j, 0.62)), k.at(c + Vector3(0, 0.5, 0), 1.1 * j))
 		for q in 5:
 			var a := TAU * q / 5.0 + j
 			k.put(Parts.clump(k, "l.fern", 0.9, 0.7, 9, q % 3), k.at(c + Vector3(cos(a) * 0.95, 0.52, sin(a) * 0.95), a))
@@ -759,13 +759,13 @@ static func _deck(k: Kit, z: Node3D) -> void:
 		var f := Kit.facing_in(a, FY, 16.2)
 		if j in gaps:
 			for s: float in [-1.0, 1.0]:
-				k.put(Parts.lamp(k, "g.warm", 3.1), f * Transform3D(Basis.IDENTITY, Vector3(s * 2.5, 0, 1.6)))
-				k.put(Parts.tub(k, 0.85, 0.6, "cal"), f * Transform3D(Basis.IDENTITY, Vector3(s * 5.4, 0, 1.2)))
+				k.put(k.stands(Parts.lamp(k, "g.warm", 3.1)), f * Transform3D(Basis.IDENTITY, Vector3(s * 2.5, 0, 1.6)))
+				k.put(k.stands(Parts.tub(k, 0.85, 0.6, "cal")), f * Transform3D(Basis.IDENTITY, Vector3(s * 5.4, 0, 1.2)))
 				for q in 3:
-					k.put(Parts.clump(k, "l.willow", 0.8, 0.95, 8, q), f * Transform3D(Basis(Vector3.UP, q * 2.0), Vector3(s * 5.4 + 0.25 * cos(q * 2.1), 0.5, 1.2 + 0.25 * sin(q * 2.1))))
+					k.put(k.stands(Parts.clump(k, "l.willow", 0.8, 0.95, 8, q)), f * Transform3D(Basis(Vector3.UP, q * 2.0), Vector3(s * 5.4 + 0.25 * cos(q * 2.1), 0.5, 1.2 + 0.25 * sin(q * 2.1))))
 			continue
 		for s: float in [-1.0, 1.0]:
-			k.put(Parts.bench(k, 2.4, "blk", "cal"), f * Transform3D(Basis.IDENTITY, Vector3(s * 4.0, 0, 1.6)))
+			k.put(k.stands(Parts.bench(k, 2.4, "blk", "cal")), f * Transform3D(Basis.IDENTITY, Vector3(s * 4.0, 0, 1.6)))
 		if j == 4:
 			_kiosk(k, z, f * Transform3D(Basis.IDENTITY, Vector3(0.0, 0, -4.2)))
 			continue
@@ -813,36 +813,36 @@ static func _game(k: Kit, t: Transform3D) -> void:
 			p.sol_box(-0.2, 0.0, 0.78, 0.2, 0.46, 1.18)
 			p.pop()
 		p.sol_box(-0.5, 0.0, -0.5, 0.5, 0.72, 0.5)
-	k.put("game", t)
+	k.put(k.stands("game"), t)
 
 
 ## the tea kiosk: four bronze posts, a stepped roof, a counter round three sides, the brazier, jars
 static func _kiosk(k: Kit, z: Node3D, t: Transform3D) -> void:
-	k.push(t)
+	var p := k.part("kiosk", 0.0)
 	for sx: float in [-1.0, 1.0]:
 		for sz: float in [-1.0, 1.0]:
-			k.pier("brz", Vector2(sx * 1.7, sz * 1.3), 0.0, 2.75, 0.09, 0.09, 2, 0.025, {"base": 2, "bs": 0.04, "bh": 0.1, "head": 2, "hs": 0.05, "hh": 0.08})
+			p.pier("brz", Vector2(sx * 1.7, sz * 1.3), 0.0, 2.75, 0.09, 0.09, 2, 0.025, {"base": 2, "bs": 0.04, "bh": 0.1, "head": 2, "hs": 0.05, "hh": 0.08})
 	for j in 5:
 		var gx := 2.35 - 0.42 * j
 		var gz := 1.95 - 0.36 * j
-		k.bx("verd" if j % 2 == 0 else "brz", -gx, 2.75 + 0.20 * j, -gz, gx, 2.95 + 0.20 * j, gz, 0.02, "")
-	k.bx("gilt", -0.12, 3.75, -0.12, 0.12, 4.15, 0.12, 0.02, "b")
-	k.sb("wood", -1.7, 0.0, 0.95, 1.7, 0.98, 1.30, 0.015, "b")
-	k.sb("wood", -1.7, 0.0, -1.3, -1.35, 0.98, 0.95, 0.015, "b")
-	k.sb("wood", 1.35, 0.0, -1.3, 1.7, 0.98, 0.95, 0.015, "b")
-	k.bx("blk", -1.78, 0.98, 0.88, 1.78, 1.04, 1.40, 0.012)
-	k.bx("blk", -1.78, 0.98, -1.3, -1.28, 1.04, 0.88, 0.012)
-	k.bx("blk", 1.28, 0.98, -1.3, 1.78, 1.04, 0.88, 0.012)
+		p.bx("verd" if j % 2 == 0 else "brz", -gx, 2.75 + 0.20 * j, -gz, gx, 2.95 + 0.20 * j, gz, 0.02, "")
+	p.bx("gilt", -0.12, 3.75, -0.12, 0.12, 4.15, 0.12, 0.02, "b")
+	p.sb("wood", -1.7, 0.0, 0.95, 1.7, 0.98, 1.30, 0.015, "b")
+	p.sb("wood", -1.7, 0.0, -1.3, -1.35, 0.98, 0.95, 0.015, "b")
+	p.sb("wood", 1.35, 0.0, -1.3, 1.7, 0.98, 0.95, 0.015, "b")
+	p.bx("blk", -1.78, 0.98, 0.88, 1.78, 1.04, 1.40, 0.012)
+	p.bx("blk", -1.78, 0.98, -1.3, -1.28, 1.04, 0.88, 0.012)
+	p.bx("blk", 1.28, 0.98, -1.3, 1.78, 1.04, 0.88, 0.012)
 	var g := RandomNumberGenerator.new()
 	g.seed = 8
 	for j in 11:
-		k.push(Transform3D(Basis.IDENTITY, Vector3(-1.5 + 0.3 * j, 1.04, 1.16 + g.randf_range(-0.1, 0.1))))
+		p.push(Transform3D(Basis.IDENTITY, Vector3(-1.5 + 0.3 * j, 1.04, 1.16 + g.randf_range(-0.1, 0.1))))
 		if j % 3 == 0:
-			k.lathe("cel", PackedVector2Array([Vector2(0.05, 0.0), Vector2(0.11, 0.06), Vector2(0.12, 0.16), Vector2(0.07, 0.24), Vector2(0.05, 0.27), Vector2(0.08, 0.28), Vector2(0.0, 0.33)]), 14)
+			p.lathe("cel", PackedVector2Array([Vector2(0.05, 0.0), Vector2(0.11, 0.06), Vector2(0.12, 0.16), Vector2(0.07, 0.24), Vector2(0.05, 0.27), Vector2(0.08, 0.28), Vector2(0.0, 0.33)]), 14)
 		else:
-			k.lathe("cel" if j % 2 == 0 else "cal", PackedVector2Array([Vector2(0.025, 0.0), Vector2(0.03, 0.02), Vector2(0.055, 0.07), Vector2(0.05, 0.07), Vector2(0.0, 0.02)]), 12)
-		k.pop()
-	k.pop()
+			p.lathe("cel" if j % 2 == 0 else "cal", PackedVector2Array([Vector2(0.025, 0.0), Vector2(0.03, 0.02), Vector2(0.055, 0.07), Vector2(0.05, 0.07), Vector2(0.0, 0.02)]), 12)
+		p.pop()
+	k.put(k.stands("kiosk"), t)
 	z.call("prop", "et_common_tea_brazier", t * Vector3(-0.62, 0, -0.35), 0.0)
 	z.call("use", t * Vector3(0, 1.2, 1.5), "Take a bowl of tea", func(_c: Dictionary) -> bool:
 		(z.get("host") as Node).call("toast", "Tea", "Grown sixty metres under your feet, smoked over larch. Nobody asks for money. Nobody is there to ask.", 6.0)
@@ -1557,9 +1557,10 @@ static func _light(z: Node3D) -> void:
 		thrown.append(z.call("omni", Vector3(0, float(q[0]) - 3.0, 0), off if dim else sun, e if dim else 2.0, 44.0, {"att": 0.6, "fog": 0.05, "spec": 0.1, "nogi": true, "name": "Hoop%d" % int(q[0])}))
 	thrown.append(z.call("omni", Vector3(0, 170.0, 0), off if dim else sun, 0.28 if dim else 1.9, 58.0, {"att": 0.6, "fog": 0.05, "spec": 0.1, "gi": 0.5}))
 	# what else comes down a well: the sky, on whatever lies flat. From high up and no wider than the square, so that floor, tables, hoods and trees have it
-	# and the storeys do not. (Without it one could not see the people at the tables for the sun behind them)
+	# and the storeys do not. (Without it one could not see the people at the tables for the sun behind them; and without its shadows they hovered)
 	if dim:
-		thrown.append(z.call("spot", Vector3(0, FY + 45.0, 0.01), Vector3(0, FY, 0), Color(0.92, 0.965, 1.0), 1.1, 100.0, 36.0, {"att": 0.0, "edge": 0.6, "fog": 0.0, "spec": 0.15, "gi": 0.8, "name": "DownTheWell", "stands": "the sky over the well"}))
+		thrown.append(z.call("spot", Vector3(0, FY + 45.0, 0.01), Vector3(0, FY, 0), Color(0.92, 0.965, 1.0), 1.1, 100.0, 36.0, {"shadow": true, "casts": Kit.STANDS, "soft": 0.12,
+			"att": 0.0, "edge": 0.6, "fog": 0.0, "spec": 0.15, "gi": 0.8, "name": "DownTheWell", "stands": "the sky over the well"}))
 	# back off the square: what the lit pool and floor throw up
 	thrown.append(z.call("omni", Vector3(0, FY + 7.0, 0), off if dim else sun, 4.0 if dim else 1.0, 32.0, {"att": 0.8, "fog": 0.05, "spec": 0.0, "nogi": true, "name": "OffTheIsland"}))
 	var ca: Light3D = z.call("spot", Vector3(0, FY + 0.4, 0), Vector3(0, FY + 30.0, 0.01), Color(0.86, 1.0, 0.95), 3.6, 48.0, 74.0, {"att": 0.5, "fog": 0.0, "spec": 0.0, "nogi": true, "name": "Caustic", "stands": "the water round the clock"})
