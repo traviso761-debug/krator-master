@@ -675,7 +675,7 @@ static func _tower(z: Node3D, k: Cd, e: float) -> void:
 	var ops := {0: cut.call(1.0, -off), 2: cut.call(1.0, off)}      # (north: its frame runs from east to west)
 	ops[3 if warm else 1] = cut.call(1.0, 0.0)
 	var side := 1 if warm else 3      # (the side that stands on the gate's middle: upright, and drawn from its roof up)
-	Shell.block(z, poly, 0.0, TOP, st, ops, {"roof": "adobe", "gold": metal, "skip": [side], "t": 0.7, "solid": false})
+	Shell.block(z, poly, 0.0, TOP, st, ops, {"roof": "adobe", "gold": metal, "skip": [side], "t": 0.7, "solid": false, "behind": false})
 	var up := st.duplicate()
 	up["lean"] = 0.0
 	up["foot"] = []

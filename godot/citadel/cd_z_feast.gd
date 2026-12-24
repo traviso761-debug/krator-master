@@ -330,16 +330,7 @@ static func _balcony(z: Node3D) -> void:
 	Rooms.floor_(z, r, {"key": "zell", "border": [[0.3, "blk"], [0.05, "brass"]]})
 	Rooms.walls(z, r, {"bands": [[0.0, 0.3, "blk"], [0.3, 1.4, "geom"], [1.4, 1.48, "gilt"], [1.48, 99.0, "ta.or"]], "door": {"g": {"head": "step", "orders": neon(0.15, 0), "rev": "ta.or"}},
 		"wall": [{"what": "hang", "key": "tp.damsel", "w": 2.7, "h": 1.8, "y": 2.3, "gap": 1.2}]}, {"only": [0, 2, 3], "h": 9.0})
-	var xs: Array = []
-	for j in 10:
-		xs.append(-19.0 + 0.25 + 37.5 * j / 9.0)
-	for j in 10:
-		k.put(k.column("andes", 5.0, 0.24, {"bands": [NEON[j % 4], NEON[(j + 1) % 4], NEON[(j + 2) % 4]], "key": "ta.or", "base": "blk", "bell": NEON[(j + 2) % 4], "cap": 0.56, "name": "bal%d" % (j % 4)}), Transform3D(Basis.IDENTITY, Vector3(20.6, 0, -float(xs[j]))))
-	k.push(Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(20.6, 0, 0)))
-	Sets.arcade(k, xs, 5.0, 9.05, {"t": 0.5, "head": "step", "key": "ta.wh", "rev": "ta.mg", "edge": "gilt", "gap": 1.1})
-	k.pop()
-	for j in 9:
-		k.parapet("ta.pl", "ja.g", PackedVector3Array([Vector3(20.6, 0, -float(xs[j]) - 0.34), Vector3(20.6, 0, -float(xs[j + 1]) + 0.34)]), 1.0, {"gold": "gilt"})
+	open_side(k)
 	Rooms.ceiling(z, r, r["poly"], 9.0, {"k": "beams", "beam": "lq.mg", "bracket": "lq.or", "gap": 1.2, "board": "gceil"})
 	for j in 4:
 		Sets.hung(z, r, "star", 0.0, -14.0 + 9.4 * j, 9.0, 4.6, 1.2, 8.0, {"r": 0.36, "glow": ["g.amber", "g.rose", "g.lime", "g.sky"][j], "col": [Color(1.0, 0.50, 0.16), Color(1.0, 0.24, 0.52), Color(0.72, 1.0, 0.30), Color(0.40, 0.78, 1.0)][j]})
@@ -350,6 +341,20 @@ static func _balcony(z: Node3D) -> void:
 	z.area(Vector3(20.4, 3.0, 0.0), Vector3(-1, -0.12, 0), 37.0, 4.4, DAY, 0.55, 14.0, {"role": "day", "gi": 1.5, "fog": 0.2, "spec": 0.3})
 	z.probe(Vector3(18.7, 4.4, 0.0), Vector3(4.8, 9.4, 38.4), {"box": true})
 	z.thing({"id": "feast.chasm", "p": Vector3(20.6, 1.2, 0.2), "kind": "look", "reach": 3.0})
+
+
+## its open side: nine stepped arches on columns of four colours (cd_z_shells.gd draws this again for those who look from the other side of the chasm)
+static func open_side(k: Cd) -> void:
+	var xs: Array = []
+	for j in 10:
+		xs.append(-19.0 + 0.25 + 37.5 * j / 9.0)
+	for j in 10:
+		k.put(k.column("andes", 5.0, 0.24, {"bands": [NEON[j % 4], NEON[(j + 1) % 4], NEON[(j + 2) % 4]], "key": "ta.or", "base": "blk", "bell": NEON[(j + 2) % 4], "cap": 0.56, "name": "bal%d" % (j % 4)}), Transform3D(Basis.IDENTITY, Vector3(20.6, 0, -float(xs[j]))))
+	k.push(Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(20.6, 0, 0)))
+	Sets.arcade(k, xs, 5.0, 9.05, {"t": 0.5, "head": "step", "key": "ta.wh", "rev": "ta.mg", "edge": "gilt", "gap": 1.1})
+	k.pop()
+	for j in 9:
+		k.parapet("ta.pl", "ja.g", PackedVector3Array([Vector3(20.6, 0, -float(xs[j]) - 0.34), Vector3(20.6, 0, -float(xs[j + 1]) + 0.34)]), 1.0, {"gold": "gilt"})
 
 
 # ------------------------------------------------------------------ the servery

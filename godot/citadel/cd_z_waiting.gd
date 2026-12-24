@@ -38,6 +38,26 @@ static func _loggia(z: Node3D) -> void:
 	Rooms.walls(z, r, {"bands": [[0.0, 0.14, "mb.gr"], [0.14, 1.5, "haft"], [1.5, 1.62, "gilt"], [1.62, 4.7, "ta.cm"], [4.7, 5.35, "ink.k"], [5.35, 99.0, "ta.cm"]],
 		"frieze": {"ids": ["rills", "air", "incense"], "y": 4.72, "h": 0.60, "key": "ink.k"},
 		"wall": [{"what": "hang", "key": "tp.rills", "w": 2.4, "h": 1.6, "y": 1.95, "gap": 1.0}, {"what": "hang", "key": "hg.damsel", "w": 1.4, "h": 2.1, "y": 1.95, "gap": 1.0}, {"what": "hang", "key": "tp.dome", "w": 2.4, "h": 1.6, "y": 1.95, "gap": 1.0}]}, {"only": [0, 1, 2], "h": 6.0})
+	open_side(k)
+	Rooms.ceiling(z, r, r["poly"], 6.0, {"k": "beams", "beam": "lq.cr", "bracket": "lq.tq", "gap": 1.14, "w": 0.16, "h": 0.22, "board": "gceil"})
+	for j in 5:
+		var zz := -20.6 + 10.28 * j
+		Sets.hung(z, r, "glass", 0.0, zz - 0.3, 6.0, 2.1, 1.2, 7.5, {"glow": "g.oil"})
+	for j in 4:      # the birds have the garden on one side and the merchants on the other
+		z.prop("xanadu_court_birdcage", Vector3(-18.35, 0, [-21.6, -5.6, 5.0, 24.6][j]), PI * 0.5)
+	for j in 6:
+		z.prop("xanadu_common_bench", Vector3(-18.25, 0, [-13.4, -11.0, 8.2, 11.2, 14.2, 17.6][j]), -PI * 0.5, 1.0, {"cr": HUES[j]})
+	for j in 8:
+		Sets.pot(z, r, ["osmanthus", "snail", "iris", "paddle", "firelily", "blood", "fern", "silver"][j], -1.05, -24.4 + 6.85 * j, 0.62, "gz." + str(HUES[(j * 3) % 8]), "gilt", 0.8)
+	z.area(Vector3(-20.6, 2.9, 0.3), Vector3(1, -0.12, 0), 50.0, 4.0, DAY, 0.55, 14.0, {"role": "day", "gi": 1.5, "fog": 0.2, "spec": 0.3})
+	z.probe(Vector3(-19.4, 3.0, 0.3), Vector3(3.6, 6.6, 52.0), {"interior": false, "box": true})
+	z.sh.flat("shade", Cd.rect2(-21.4, -25.8, -17.4, 26.4), 6.6, true)
+	z.thing({"id": "waiting.birds", "p": Vector3(-18.35, 1.4, -5.6), "kind": "look"})
+	z.thing({"id": "waiting.columns", "p": Vector3(-20.9, 1.6, -4.9), "kind": "look"})
+
+
+## its garden side (cd_z_shells.gd draws this again for those who look from the garden)
+static func open_side(k: Cd) -> void:
 	# the open side: sixteen ropes of stone in the eight colours, arches, the garden
 	var n := 15
 	var zs: Array = []
@@ -57,21 +77,6 @@ static func _loggia(z: Node3D) -> void:
 		if j == 7:
 			continue
 		k.parapet("cu.cm", "ja.w", PackedVector3Array([Vector3(x, 0, float(zs[j]) + 0.24), Vector3(x, 0, float(zs[j + 1]) - 0.24)]), 0.92, {"gold": "gilt"})
-	Rooms.ceiling(z, r, r["poly"], 6.0, {"k": "beams", "beam": "lq.cr", "bracket": "lq.tq", "gap": 1.14, "w": 0.16, "h": 0.22, "board": "gceil"})
-	for j in 5:
-		var zz := -20.6 + 10.28 * j
-		Sets.hung(z, r, "glass", 0.0, zz - 0.3, 6.0, 2.1, 1.2, 7.5, {"glow": "g.oil"})
-	for j in 4:      # the birds have the garden on one side and the merchants on the other
-		z.prop("xanadu_court_birdcage", Vector3(-18.35, 0, [-21.6, -5.6, 5.0, 24.6][j]), PI * 0.5)
-	for j in 6:
-		z.prop("xanadu_common_bench", Vector3(-18.25, 0, [-13.4, -11.0, 8.2, 11.2, 14.2, 17.6][j]), -PI * 0.5, 1.0, {"cr": HUES[j]})
-	for j in 8:
-		Sets.pot(z, r, ["osmanthus", "snail", "iris", "paddle", "firelily", "blood", "fern", "silver"][j], -1.05, -24.4 + 6.85 * j, 0.62, "gz." + str(HUES[(j * 3) % 8]), "gilt", 0.8)
-	z.area(Vector3(-20.6, 2.9, 0.3), Vector3(1, -0.12, 0), 50.0, 4.0, DAY, 0.55, 14.0, {"role": "day", "gi": 1.5, "fog": 0.2, "spec": 0.3})
-	z.probe(Vector3(-19.4, 3.0, 0.3), Vector3(3.6, 6.6, 52.0), {"interior": false, "box": true})
-	z.sh.flat("shade", Cd.rect2(-21.4, -25.8, -17.4, 26.4), 6.6, true)
-	z.thing({"id": "waiting.birds", "p": Vector3(-18.35, 1.4, -5.6), "kind": "look"})
-	z.thing({"id": "waiting.columns", "p": Vector3(-20.9, 1.6, -4.9), "kind": "look"})
 
 
 # ------------------------------------------------------------------ rust and felt

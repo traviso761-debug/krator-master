@@ -443,6 +443,7 @@ static func _library(z: Node3D) -> void:
 	k.pop()
 	k.pop()
 	Rooms.shade_top(z, r["poly"], 10.5)
+	(z.panes as Array).append({"p": z.transform * Vector3(c.x, 12.0, c.y), "n": Vector3.ZERO, "w": eye * 2.0, "h": 0.0, "head": "eye", "fill": ""})
 	z.beam("Reading", Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3(c.x, 11.9, c.y)), eye * 1.75, eye * 1.75, 11.1, 1.0, {"k": 0.05, "dust": 0.6})
 	z.spot(Vector3(c.x, 13.0, c.y), Vector3(c.x, 0.0, c.y), DAY, 26.0, 16.0, 5.6, {"role": "day", "shadow": true, "att": 0.0, "edge": 6.0, "size": 0.05, "fog": 0.0, "spec": 0.6, "name": "Heliostat", "gi": 2.0})
 	z.omni(Vector3(c.x, 1.9, c.y), DAY, 1.6, 9.0, {"role": "day", "gi": 1.0, "fog": 0.4, "spec": 0.0})

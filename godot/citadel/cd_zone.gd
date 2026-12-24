@@ -29,6 +29,14 @@ func setup(p_id: String, xform: Transform3D, p_mats: Object, p_host: Node, p_bit
 	sh = CdKit.new()
 
 
+## what stands for the zone `id` while that zone is not drawn: a kit to draw it with (citadel.gd shows one or the other)
+var stands: Dictionary = {}
+func stand_in(nm: String) -> CdKit:
+	if not stands.has(nm):
+		stands[nm] = CdKit.new()
+	return stands[nm]
+
+
 ## the zone's garden: z.grow().put("cherry", at), .bed([...], poly, y) ...
 func grow() -> RefCounted:
 	if plants == null:
@@ -51,6 +59,12 @@ func finish(static_root: Node3D) -> void:
 			(c as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 			(c as GeometryInstance3D).gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 	sh = null
+	for nm: String in stands:
+		var n := Node3D.new()
+		n.name = "StandIn_" + nm
+		add_child(n)
+		(stands[nm] as CdKit).build(n, mats, null, layers())
+		stands[nm] = n
 	for m: Dictionary in more:
 		var n := Node3D.new()
 		n.name = "Room"

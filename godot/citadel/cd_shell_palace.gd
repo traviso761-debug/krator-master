@@ -1,0 +1,544 @@
+extends RefCounted
+## THE PALACE FROM WITHOUT (2026-12-24). A madder-red hall stands up out of white wings, as the red house of a holy city stands out of its white one. Its front is a
+## gate of glaze over the porch's roof: eight arches one in the other, each its own colour, and in the innermost the wheel of glass that lights the Hall. As one comes
+## up the court the wheel goes down behind the eave like a sun and the rainbow is left. Over it stands THE DOME IN AIR: thirty-two sockets, a gilt rib for every
+## Sultan there has been, and there have been seventeen: just the half that faces the court, so that from the court it is whole and from the garden behind one sees
+## that it is not. Round this the other domes: one like a turban, one ribbed, one all stars. No two agree. In the world's own axes; F is the palace's floor.
+const Cd := preload("res://citadel/cd_kit.gd")
+const Shell := preload("res://citadel/cd_shell.gd")
+const Parts := preload("res://citadel/cd_parts.gd")
+const Talar := preload("res://citadel/cd_z_talar.gd")
+const Plan := preload("res://citadel/cd_plan.gd")
+
+const F := 4.5
+const EIGHT := ["cr", "sf", "go", "gr", "tq", "bl", "vi", "wh"]
+const PORCH := 15.9            # the porch's roof
+const HEAD := 21.2             # the front, over it
+const HALF := 16.9
+const FRONT := 105.0
+const HALL := 31.8             # the Hall's roof
+const WARM := Color(1.0, 0.78, 0.50)
+
+const RED := {"lean": 0.03, "foot": [], "body": "pt.ma", "frieze": {"key": "pt.nv", "h": 1.4, "disc": 3.1}, "cap": "cu.bk", "crest": ""}
+const WHITE := {"lean": 0.045, "foot": [["poly", 1.1, 0.10]], "body": "pt.wh", "frieze": {"key": "pt.ma", "h": 0.95, "disc": 2.6}, "cap": "cu.bk", "crest": ""}
+const OCHRE := {"lean": 0.045, "foot": [["poly", 1.1, 0.10]], "body": "ad.oc", "frieze": {"key": "pt.ma", "h": 1.1, "disc": 2.4}, "cap": "cu.bk", "crest": ""}
+const ROSE := {"lean": 0.045, "foot": [["poly", 1.1, 0.10]], "body": "ad.ro", "frieze": {"key": "pt.ma", "h": 0.7, "disc": 0.0}, "cap": "cu.bk", "crest": ""}
+const LOUD := {"lean": 0.0, "foot": [["blk", 1.2, 0.08]], "body": "pt.or", "frieze": {"key": "pt.mg", "h": 1.2, "disc": 2.3, "line": "pt.sy", "end": "pt.li"}, "cap": "cu.bk", "crest": ""}
+const TAKHT := {"lean": 0.075, "foot": [], "body": "poly", "frieze": {}, "cap": "cu.bk", "crest": ""}
+
+
+static func v2(x: float, y: float) -> Vector2:
+	return Vector2(x, y)
+
+
+static func draw(z: Node3D) -> void:
+	_front(z)
+	_dome_in_air(z)
+	for s: float in [-1.0, 1.0]:
+		_tower(z, s)
+	_hall(z)
+	_west(z)
+	_east(z)
+	_spine(z)
+	_wheel(z)
+	_divan(z)
+	_cups(z)
+	_takht(z)
+
+
+# ------------------------------------------------------------------ the front
+## a frame round an opening of the wall: from half-breadth a to b, under and over the heights ta and tb
+static func _frame(k: Cd, key: String, m: float, a: float, b: float, ta: float, tb: float, zz: float) -> void:
+	k.skin(key, m - b, m - a, 0.0, tb, [], zz)
+	k.skin(key, m + a, m + b, 0.0, tb, [], zz)
+	k.skin(key, m - a, m + a, ta, tb, [], zz)
+
+
+static func _rope(k: Cd, m: float, a: float, ta: float, w := 0.16) -> void:
+	k.mould("gilt", PackedVector2Array([v2(m - a, 0.0), v2(m - a, ta), v2(m + a, ta), v2(m + a, 0.0)]), Cd.prof_rope(w, w * 0.9), false)
+
+
+static func _front(z: Node3D) -> void:
+	var k: Cd = z.k
+	var m := HALF
+	k.on_wall(v2(-HALF, FRONT), v2(HALF, FRONT), v2(0, 0), PORCH)
+	var orders: Array = [[0.14, -0.12, "gilt"]]
+	for h: String in EIGHT:
+		orders.append([0.50, 0.28, "tl." + h, "gz." + h])
+	orders.append([0.12, 0.08, "gilt"])
+	var arch := {"s": m, "w": 12.2, "h": 12.4, "head": "persian", "n": 24, "orders": orders, "deep": 2.46, "rev": "gz.nv", "sill": ""}
+	k.opening(arch)
+	k.skin("tl.nv", m - 13.3, m + 13.3, 0.0, 17.7, [Cd.hole(arch)])
+	# in the two corners over the arch: a wheel and the two moons of the Decree
+	for s: float in [-1.0, 1.0]:
+		var c := Vector3(m + s * 10.2, 14.6, 0.02)
+		k.lathe_z("gz.tq", c, 1.75, 0.07, 48)
+		k.put(k.wheel_part("gilt", 8, 0.12), Transform3D(Basis.IDENTITY.scaled(Vector3(1.62, 1.62, 1.2)), c + Vector3(0, 0, 0.06)))
+		for j in 16:
+			var a := TAU * j / 16.0
+			k.lathe_z(["gz.cr", "gz.wh"][j % 2], c + Vector3(cos(a) * 2.12, sin(a) * 2.12, 0.0), 0.19, 0.09, 18)
+	_rope(k, m, 13.38, 17.78)
+	_frame(k, "haft", m, 13.46, 13.92, 17.86, 18.32, 0.0)
+	_frame(k, "gilt", m, 13.92, 13.98, 18.32, 18.38, 0.03)
+	_frame(k, "gilt", m, 15.72, 15.78, 20.12, 20.18, 0.03)
+	_frame(k, "haft", m, 15.78, 16.24, 20.18, 20.64, 0.0)
+	_rope(k, m, 16.32, 20.72)
+	_frame(k, "cv.cm", m, 16.40, HALF, 20.80, HEAD, 0.0)
+	# the Song goes up one side, over and down the other: in Xanadu, the decree, the river
+	var b := 1.74
+	k.push(Transform3D(Basis(Vector3.BACK, PI * 0.5), Vector3(m - 13.98, 0.0, 0.0)))
+	k.frieze("ink.b", ["xanadu"], 0.0, 18.38, 0.0, b, 0.012)
+	k.pop()
+	k.push(Transform3D(Basis(Vector3.BACK, -PI * 0.5), Vector3(m + 13.98, 18.38, 0.0)))
+	k.frieze("ink.b", ["alph"], 0.0, 18.38, 0.0, b, 0.012)
+	k.pop()
+	k.frieze("ink.b", ["decree"], m - 13.98, 27.96, 18.38, b, 0.012)
+	for s: float in [-1.0, 1.0]:
+		var x := m + s * (13.98 + b * 0.5)
+		k.plate("gz.cr", Cd.rect2(x - b * 0.5, 18.38, x + b * 0.5, 18.38 + b), 0.012)
+		k.put(k.wheel_part("gilt", 8, 0.12), Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * b * 0.44), Vector3(x, 18.38 + b * 0.5, 0.01)))
+	# at the back of the arches a night sky, and the sun in it
+	k.push(Transform3D(Basis.IDENTITY, Vector3(0, 0, -2.44)))
+	var W := Plan.WHEEL_WIN
+	var mid := W.x + F - PORCH
+	var sun := {"s": m, "y": mid - W.y, "w": W.y * 2.0, "h": W.y * 2.0, "head": "circle", "n": 28, "deep": 1.35, "rev": "cu.cm", "shut": true, "fill": "gl.wheel.o", "fill_d": 0.9, "pic": true,
+		"orders": [[0.08, -0.10, "gilt"], [0.46, 0.14, "mbro"], [0.08, 0.10, "gilt"]]}
+	k.opening(sun)
+	k.skin("nstar", m - 6.4, m + 6.4, 0.0, 12.9, [Cd.hole(sun)])
+	for j in 32:      # its rays
+		var a := TAU * (j + 0.5) / 32.0
+		var d := v2(cos(a), sin(a))
+		var n := v2(-d.y, d.x) * 0.20
+		var p := v2(m, mid) + d * 5.66
+		var q := v2(m, mid) + d * (6.7 if j % 2 == 0 else 6.2)
+		if absf(q.x - m) > 6.0 or q.y < 0.05:
+			continue
+		k.face("gilt", PackedVector3Array([Vector3(p.x + n.x, p.y + n.y, 0.02), Vector3(q.x, q.y, 0.02), Vector3(p.x - n.x, p.y - n.y, 0.02)]), Vector3(0, 0, 1))
+	k.push(Transform3D(Basis.IDENTITY, Vector3(m, mid, -0.42)))      # its stone: sixteen thin spokes, two rounds
+	for j in 16:
+		k.push(Transform3D(Basis(Vector3.BACK, TAU * j / 16.0), Vector3.ZERO))
+		k.bx("pt.wh", -0.075, 0.9, -0.16, 0.075, 5.0, 0.16, 0.02, "tb")
+		k.pop()
+	for q: Array in [[0.98, 0.26], [3.05, 0.17]]:
+		k.mould("pt.wh", Cd.outline("circle", q[0] * 2.0, q[0] * 2.0, 28).duplicate(), Cd.prof_rope(q[1], 0.34), true)
+	k.pop()
+	k.pop()
+	k.pop()
+	# its two sides, its back, its head: three rows of cells stepping out, slates, a row of leaves
+	for s: float in [-1.0, 1.0]:
+		var L := k.on_wall(v2(s * HALF, FRONT), v2(s * HALF, 108.4), v2(s * 40.0, 106.0), PORCH)
+		k.skin("cv.cm", 0.0, L, 0.0, HEAD)
+		k.pop()
+		k.on_wall(v2(s * HALF, 107.5), v2(s * 18.6, 107.5), v2(s * 17.0, 0.0), PORCH - 0.4)
+		k.skin("pt.ma", 0.0, 1.7, 0.0, HALL - PORCH + 0.4)
+		k.pop()
+	var L2 := k.on_wall(v2(-HALF, 108.4), v2(HALF, 108.4), v2(0, 150), HALL - 0.8)
+	k.skin("pt.wh", 0.0, L2, 0.0, PORCH + HEAD - HALL + 0.8)
+	k.pop()
+	for x: float in [-11.0, 0.0, 11.0]:      # it is only a front: three stepped buttresses hold it up from the roof
+		for q: Array in [[3.8, 0.4], [2.6, 2.2], [1.4, 4.0]]:
+			k.bx("pt.wh", x - 0.9, HALL - 0.7, 108.3, x + 0.9, HALL + float(q[1]), 108.4 + float(q[0]), 0.0, "bn")
+			k.bx("cu.bk", x - 1.0, HALL + float(q[1]), 108.3, x + 1.0, HALL + float(q[1]) + 0.10, 108.5 + float(q[0]), 0.0, "bn")
+	var path := PackedVector2Array([v2(-HALF, 108.4), v2(-HALF, FRONT), v2(HALF, FRONT), v2(HALF, 108.4)])
+	k.honey(["gz.wh", "gz.tq", "gz.nv"], "gilt", path, PORCH + HEAD, 3, 0.62, 0.36, 0.30, {"closed": false, "at": v2(0, -400.0)})
+	var y1 := PORCH + HEAD + 1.08
+	var lid := Cd.rect2(-HALF - 1.0, FRONT - 1.0, HALF + 1.0, 108.8)
+	k.prism("cu.bk", lid, y1, y1 + 0.26, {"bot": true})
+	k.crest("gilt", PackedVector2Array([v2(-HALF - 0.8, FRONT - 0.75), v2(HALF + 0.8, FRONT - 0.75)]), y1 + 0.26, 0.92, 1.15, {"kind": "leaf", "t": 0.16})
+	for s: float in [-1.0, 1.0]:
+		k.crest("gilt", PackedVector2Array([v2(s * (HALF + 0.8), FRONT - 0.4), v2(s * (HALF + 0.8), 108.6)]), y1 + 0.26, 0.92, 1.15, {"kind": "leaf", "t": 0.16})
+	k.put(Parts.finial(k, 3.4, "gilt"), Transform3D(Basis.IDENTITY, Vector3(0, y1 + 1.2, FRONT - 0.2)))
+	# (the porch's roof has a back edge where the front does not stand on it)
+	for s: float in [-1.0, 1.0]:
+		k.on_wall(v2(s * 18.5, 107.42), v2(s * 30.9, 107.42), v2(s * 24.0, 130.0), 12.6)
+		k.skin("pt.wh", 0.0, 12.4, 0.0, 3.4)
+		k.pop()
+		k.on_wall(v2(s * 30.0, 107.3), v2(s * 30.0, 109.8), v2(s * 50.0, 108.0), F)
+		k.skin("cv.cm", 0.0, 2.5, 0.0, 11.45)
+		k.pop()
+	# at night the Hall's lamps come out through the wheel and lie on the porch's roof in eight colours
+	for j in 8:
+		var a := TAU * (j + 0.5) / 8.0
+		z.omni(Vector3(cos(a) * 3.4, F + W.x + sin(a) * 3.4, FRONT - 0.9), [Color(1, 0.12, 0.10), Color(1, 0.50, 0.10), Color(1, 0.78, 0.25), Color(0.2, 0.9, 0.35), Color(0.1, 0.85, 0.85), Color(0.15, 0.35, 1.0), Color(0.6, 0.2, 1.0), Color(1, 0.95, 0.85)][j], 1.6, 11.0, {"role": "eve", "by": 0.0, "nogi": true, "spec": 0.2})
+
+
+# ------------------------------------------------------------------ the Dome in Air
+static func _dome_in_air(z: Node3D) -> void:
+	var k: Cd = z.k
+	var c := v2(0.0, 120.2)
+	var y := HALL - 0.6
+	var foot := y + 6.4
+	k.prism("cu.gy", Cd.ring(8, 12.2, c, PI / 8), y, y + 1.3)
+	k.sweep("cu.bk", Cd.ring(8, 12.2, c, PI / 8), PackedVector2Array([v2(0.0, 1.12), v2(-0.16, 1.18), v2(-0.16, 1.36), v2(0.4, 1.40)]), y, {"closed": true})
+	k.lathe_at("pt.wh", c, PackedVector2Array([v2(10.25, y + 1.3), v2(10.25, y + 1.7), v2(10.05, y + 1.85), v2(9.95, y + 6.0)]), 96)
+	k.lathe_at("pt.wh", c, PackedVector2Array([v2(8.5, y + 6.4), v2(8.5, y + 1.4)]), 64)
+	k.flat("cu.wh", Cd.ring(64, 8.55, c), y + 1.42)
+	var ids := ["air", "caves", "air"]
+	var R := 10.02
+	var h := 1.55
+	var long := 0.0
+	for id: String in ids:
+		long += Cd.song_long(id, h)
+	k.lathe_at("gilt", c, PackedVector2Array([v2(9.98, y + 2.62), v2(10.10, y + 2.66), v2(10.10, y + 2.74), v2(9.98, y + 2.78)]), 96)
+	k.song_along("ink.b", ids, h, func(s: float) -> Array:
+		var a := -s / R - PI * 0.5 + long / R * 0.5 + (TAU - long / R) / 6.0
+		return [Vector3(c.x + cos(a) * R, y + 2.78, c.y + sin(a) * R), Vector3.UP], func(s: float) -> Vector3:
+		var a := -s / R - PI * 0.5 + long / R * 0.5 + (TAU - long / R) / 6.0
+		return Vector3(cos(a), 0, sin(a)), 0.0, (TAU * R - long) / 3.0, 0.3)
+	k.lathe_at("gilt", c, PackedVector2Array([v2(9.98, y + 4.33), v2(10.10, y + 4.37), v2(10.10, y + 4.45), v2(9.98, y + 4.49)]), 96)
+	k.lathe_at("cu.bk", c, PackedVector2Array([v2(9.95, y + 5.95), v2(10.35, y + 6.12), v2(10.35, y + 6.36), v2(8.4, y + 6.40)]), 96)
+	# the feet: seventeen shod in their Sultan's colour, fifteen sockets with a lid of brass
+	var prof := Cd.dome_prof("persian", 9.2, 13.0, 26)
+	var at := Vector3(c.x, foot, c.y)
+	for j in 32:
+		var a := -PI * j / 16.0      # (from the east by the north to the west, as the sun goes)
+		k.push(Transform3D(Basis(Vector3.UP, -a), at))
+		if j <= 16:
+			k.bx("gz." + str(EIGHT[j % 8]), 8.75, 0.0, -0.42, 9.65, 0.85, 0.42, 0.05, "b")
+			k.bx("gilt", 8.70, 0.85, -0.47, 9.70, 1.0, 0.47, 0.03)
+		else:
+			k.bx("cu.gy", 8.80, 0.0, -0.34, 9.60, 0.42, 0.34, 0.04, "b")
+			k.bx("brass", 8.90, 0.42, -0.24, 9.50, 0.50, 0.24, 0.02, "b")
+		k.pop()
+		if j > 16:
+			continue
+		var pts := PackedVector3Array()
+		var rs := PackedFloat32Array()
+		for i in prof.size():
+			var r := maxf(prof[i].x, 0.85)
+			pts.append(at + Vector3(cos(a) * r, prof[i].y + 0.9 * (1.0 - float(i) / prof.size()), sin(a) * r))
+			rs.append(lerpf(0.27, 0.12, float(i) / (prof.size() - 1)))
+			if prof[i].x < 0.85:
+				break
+		k.tube("gilt", pts, Array(rs), 8)
+		for q: float in [0.30, 0.55, 0.78]:      # beads, where it was joined
+			var i := int(q * (pts.size() - 1))
+			k.ball("gilt", pts[i], 0.36 - 0.12 * q, 12, 0.8)
+	for q: int in [8, 14, 19, 23]:      # hoops tie those that stand to one another
+		var r := prof[q].x
+		var hoop := PackedVector3Array()
+		for i in 49:
+			var a := -PI * i / 48.0
+			hoop.append(at + Vector3(cos(a) * r, prof[q].y + 0.9 * (1.0 - float(q) / prof.size()), sin(a) * r))
+		k.tube("gilt", hoop, 0.065, 6)
+	k.push(Transform3D(Basis.IDENTITY, at + Vector3(0, 12.86, 0)))
+	k.lathe("gilt", PackedVector2Array([v2(1.05, -0.12), v2(1.15, 0.0), v2(1.05, 0.14), v2(0.75, 0.14), v2(0.70, 0.0), v2(0.80, -0.12), v2(1.05, -0.12)]), 32)
+	k.lathe("gz.cr", PackedVector2Array([v2(0.0, 0.05), v2(0.70, 0.10), v2(0.60, 0.42), v2(0.22, 0.62), v2(0.0, 0.62)]), 24)
+	k.put(Parts.finial(k, 4.2, "gilt"), Transform3D(Basis.IDENTITY, Vector3(0, 0.6, 0)))
+	k.pop()
+	k.sol_cyl(Vector3(c.x, y, c.y), 10.2, 6.4)
+	for j in 6:      # by night there is a lamp in it, as if somebody were at home
+		var a := -PI * (j + 0.5) / 6.0
+		z.omni(at + Vector3(cos(a) * 6.8, 1.0, sin(a) * 6.8), WARM, 3.0, 13.0, {"role": "eve", "by": 0.0, "nogi": true, "spec": 0.6})
+
+
+# ------------------------------------------------------------------ the two towers where the wind says the Song
+static func _tower(z: Node3D, s: float) -> void:
+	var k: Cd = z.k
+	var c := v2(s * 21.0, 110.3)
+	var h := 2.35
+	var st := {"lean": 0.024, "foot": [], "body": "pt.wh", "frieze": {"key": "pt.nv" if s < 0.0 else "pt.ma", "h": 1.0, "disc": 1.3}, "cap": "cu.bk", "crest": ""}
+	var slits: Array = []
+	for j in 3:
+		slits.append(Shell.window(0.0, 5.0 + 4.6 * j, 0.85, 1.9, {"brow": ["cr", "wh", "tq"][j]}))
+	var ops := {}
+	for e in 4:
+		var l: Array = []
+		for op: Dictionary in slits:
+			l.append(op.duplicate())
+		ops[e] = l
+	Shell.block(z, Cd.rect2(c.x - h, c.y - h, c.x + h, c.y + h), 12.4, 33.6, st, ops, {"behind": false, "gold": "", "roof": "maho"})
+	var y := 33.75
+	for q: Array in [[-1, -1], [1, -1], [1, 1], [-1, 1]]:
+		k.put(k.column("andes", 4.9, 0.17, {"key": "lq.cr", "gold": "gilt", "base": "cu.bk", "bell": "lq.nv", "cap": 0.5, "name": "tow", "far": 160.0}), Transform3D(Basis.IDENTITY, Vector3(c.x + q[0] * 1.42, y - 0.6, c.y + q[1] * 1.42)))
+	for e in 4:
+		k.push(Transform3D(Basis(Vector3.UP, PI * 0.5 * e), Vector3(c.x, y + 4.3, c.y)))
+		k.bx("lq.nv", -1.9, 0.0, 1.27, 1.9, 0.30, 1.57, 0.02)
+		k.bx("gilt", -1.95, 0.30, 1.22, 1.95, 0.38, 1.62, 0.01)
+		k.pop()
+	Shell.hipped(k, "rf.go" if s > 0.0 else "rf.tq", Vector3(c.x, y + 4.75, c.y), 2.75, 2.75, 2.5, {"fin": 2.2})
+	# the drum turns by itself, faster when there is wind
+	var p := Cd.new()
+	Parts.drum_into(p, 1.02, 3.6, "copr" if s < 0.0 else "bron", 40)
+	for j in 2:
+		Talar._letters(p, ["air", "circle"][j] if s < 0.0 else ["sea", "thread"][j], 1.025, 1.02 + 0.92 * j, 0.72)
+	for j in 6:      # six cups of beaten copper catch it
+		var t := TAU * j / 6.0
+		p.tube("iron", PackedVector3Array([Vector3(cos(t) * 0.9, 3.42, sin(t) * 0.9), Vector3(cos(t) * 1.55, 3.42, sin(t) * 1.55)]), 0.03, 6)
+		p.push(Transform3D(Basis(Vector3.UP, -t), Vector3(cos(t) * 1.62, 3.42, sin(t) * 1.62)))
+		p.ball("copp", Vector3.ZERO, 0.24, 14, 1.0)
+		p.pop()
+	var mv: Node3D = z.mover("WindDrum%s" % ("W" if s < 0.0 else "E"), p, Transform3D(Basis.IDENTITY, Vector3(c.x, y + 0.05, c.y)), false)
+	var t := {"t": 3.0 * s}
+	z.tick(func(dt: float) -> void:
+		t["t"] = float(t["t"]) + dt
+		mv.rotate_y(-dt * (0.35 + 0.30 * sin(float(t["t"]) * 0.11) * sin(float(t["t"]) * 0.037 + 1.0))))
+	z.omni(Vector3(c.x, y + 3.6, c.y), WARM, 2.2, 7.0, {"role": "eve", "by": 0.0, "nogi": true})
+
+
+# ------------------------------------------------------------------ the Hall
+static func _hall(z: Node3D) -> void:
+	var k: Cd = z.k
+	var ops := {}
+	for e: int in [1, 3]:      # eight blind windows a side, a colour of glaze in each
+		var l: Array = []
+		for j in 8:
+			l.append({"x": (j - 3.5) * 6.7, "y": 9.8, "w": 1.7, "h": 6.6, "head": "trap", "shut": true, "rev": "pt.bk", "deep": 0.55, "fill": "tl." + str(EIGHT[j if e == 1 else 7 - j]), "fill_d": 0.5, "pic": false,
+				"orders": [[0.34, -0.04, "pt.bk"], [0.08, 0.09, "gilt"]], "brow": "wh"})
+		ops[e] = l
+	var ls: Array = []
+	for j in 3:
+		ls.append({"x": (j - 1) * 9.0, "y": 9.8, "w": 1.7, "h": 6.6, "head": "trap", "shut": true, "rev": "pt.bk", "deep": 0.55, "fill": "tl." + ["tq", "go", "bl"][j], "fill_d": 0.5, "pic": false, "orders": [[0.34, -0.04, "pt.bk"], [0.08, 0.09, "gilt"]], "brow": "wh"})
+	ops[2] = ls
+	Shell.block(z, Cd.rect2(-18.6, 107.4, 18.6, 163.6), 11.0, HALL, RED, ops, {"behind": false, "skip": [0], "solid": true, "t": 1.5})
+	# where the throne is, a roof of the old kind: beaten gold, turned up at its corners as if it were about to leave
+	var c := Vector3(0, HALL - 0.6, 148.6)
+	k.sb("pt.ma", -8.6, c.y, c.z - 5.4, 8.6, c.y + 2.5, c.z + 5.4, 0.0, "tb")
+	for e in 4:
+		var hw := 8.6 if e % 2 == 0 else 5.4
+		var hd := 5.4 if e % 2 == 0 else 8.6
+		k.push(Transform3D(Basis(Vector3.UP, PI * 0.5 * e), Vector3(0, c.y, c.z)))
+		k.bx("pt.nv", -hw - 0.05, 1.5, hd, hw + 0.05, 2.35, hd + 0.08, 0.0, "nb")
+		var n := int(hw * 2.0 / 1.7)
+		for j in n:
+			k.put(k.wheel_part("gilt", 8, 0.14), Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * 0.30), Vector3((j - (n - 1) * 0.5) * hw * 2.0 / n, 1.92, hd + 0.09)))
+			k.bx("lq.cr", (j - (n - 1) * 0.5) * hw * 2.0 / n - 0.09, 2.35, hd - 0.1, (j - (n - 1) * 0.5) * hw * 2.0 / n + 0.09, 2.55, hd + 1.1, 0.01)
+		k.pop()
+	Shell.hipped(k, "rf.go", c + Vector3(0, 2.75, 0), 10.6, 7.3, 4.6, {"ridge": 5.0, "fin": 2.6, "lift": 0.9})
+
+
+# ------------------------------------------------------------------ the west wing: where one waits
+static func _west(z: Node3D) -> void:
+	var k: Cd = z.k
+	# the front on the terrace: white, quiet, five windows under their cloths, two great hangings
+	var up: Array = []
+	for x: float in [-55.6, -45.4, -40.4, -35.4]:
+		up.append(Shell.window(-(x + 38.5), 5.0, 1.15, 1.8, {"brow": "wh"}))
+	Shell.block(z, Cd.rect2(-58.5, 109.5, -18.5, 163.0), F, 13.0, WHITE, {0: up}, {"skip": [1], "from": {2: 10.9, 3: 10.5}, "brow": ["cr", "tq", "go"], "hue": "or", "solid": true})
+	Shell.block(z, Cd.rect2(-38.3, 150.6, -18.5, 163.1), 11.8, 17.4, WHITE.merged({"foot": []}, true), {3: Shell.row(3, 3.4, 1.6, 1.0, 1.7, {"brow": "sf"}), 0: Shell.row(4, 4.2, 1.6, 1.0, 1.7, {"brow": "sf"})}, {"skip": [1], "behind": false, "gold": "gilt"})
+	for q: Array in [[-47.7, "hg.dome"], [-42.9, "hg.damsel"], [-37.9, "hg.ice"]]:
+		var fr := Shell.frame(v2(-58.5, 109.5), v2(-18.5, 109.5), v2(-38, 0), F, 0.045)
+		k.push(fr)
+		k.put(Parts.hanging(k, q[1], 1.9, 2.85, "gilt"), Transform3D(Basis.IDENTITY, Vector3(-(float(q[0]) + 18.5), 1.45, 0.02)))
+		k.pop()
+	# the loggia's roof is a walk along the garden
+	_eave_of(z, v2(-62.35, 109.5), v2(-62.35, 163.0), v2(-90, 136), 10.55, 1.0, "pt.nv", "gz.tq")
+	k.flat("ramm", Cd.rect2(-62.2, 109.5, -58.0, 163.0), 10.72)
+	k.on_wall(v2(-62.35, 109.5), v2(-58.4, 109.5), v2(-60, 0), F)
+	var gate := {"s": 2.0, "w": 2.6, "h": 3.4, "head": "persian", "n": 10, "deep": 0.52, "rev": "gn.wh", "sill": "cu.bk", "orders": [[0.08, -0.05, "gilt"], [0.28, 0.08, "gz.tq"], [0.06, 0.05, "gilt"]]}
+	k.opening(gate)
+	for q: Array in [[0.0, 1.1, "poly"], [1.1, 6.1, "pt.wh"], [6.1, 7.0, "pt.nv"]]:
+		k.skin(q[2], 0.0, 3.95, q[0], q[1], [Cd.hole(gate)])
+	k.bx("cu.bk", -0.12, 7.0, -0.4, 4.0, 7.16, 0.22, 0.01)
+	k.pop()
+	# over the Tile Room a dome of nothing but stars; over the Felt Room the hole its smoke goes out by; over the Glass Room four ribs of iron and the sky
+	Shell.cupola(z, v2(-50.3, 134.1), 12.3, {"r": 6.1, "drum": 3.4, "n": 16, "win": [0.85, 1.35, 1.15], "glass": ["gl.river"], "dkey": "tl.nv", "jamb": "gz.wh", "dome": ["persian", 6.2, 7.4], "keys": ["tl.bl", "tl.nv"], "gores": 16,
+		"lobe": 0.04, "rib": "gilt", "rw": 0.10, "fin": 2.2})
+	k.push(Transform3D(Basis.IDENTITY, Vector3(-50.3, 12.3, 118.5)))
+	k.lathe("ad.or", PackedVector2Array([v2(1.35, 0.0), v2(1.25, 1.7), v2(1.38, 1.8), v2(1.30, 2.05), v2(1.02, 2.12)]), 32)
+	for j in 6:
+		var a := TAU * j / 6.0
+		k.tube("lq.cr", PackedVector3Array([Vector3(cos(a) * 1.1, 2.0, sin(a) * 1.1), Vector3(cos(a) * 1.1, 2.9, sin(a) * 1.1)]), 0.06, 8)
+	k.lathe("copp", PackedVector2Array([v2(1.62, 2.86), v2(1.10, 3.06), v2(0.55, 3.55), v2(0.0, 3.80)]), 32)
+	k.lathe("copp", PackedVector2Array([v2(0.0, 3.0), v2(1.62, 2.84)]), 32)
+	k.pop()
+
+
+## the edge of a roof that is walked on: a band of cloth-coloured brushwood, beam ends, a pierced parapet
+static func _eave_of(z: Node3D, a: Vector2, b: Vector2, at: Vector2, y: float, h: float, key: String, trim: String) -> void:
+	var k: Cd = z.k
+	var L := k.on_wall(a, b, at, y)
+	k.skin("cu.bk", 0.0, L, 0.0, 0.16, [], 0.04)
+	k.skin(key, 0.0, L, 0.16, h, [], 0.08)
+	k.quad("cu.bk", Vector3(0, 0, -0.3), Vector3(L, 0, -0.3), Vector3(L, 0, 0.08), Vector3(0, 0, 0.08), Vector3.DOWN)
+	k.bx("cu.bk", 0.0, h, -0.5, L, h + 0.14, 0.30, 0.0, "ew")
+	k.bx("gilt", 0.0, h - 0.05, 0.08, L, h, 0.12, 0.0, "ewnb")
+	var n := maxi(1, int(L / 2.4))
+	for j in n:
+		var x := L * (j + 0.5) / n
+		k.put(k.wheel_part("gilt", 8, 0.14), Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * h * 0.33), Vector3(x, h * 0.56, 0.09)))
+		k.lathe_z(trim, Vector3(x + L / n * 0.5, h * 0.56, 0.085), h * 0.12, 0.03, 16)
+	k.pop()
+
+
+# ------------------------------------------------------------------ the east wing: the Hall of the Two Horns, which is loud, and means to be
+static func _east(z: Node3D) -> void:
+	var k: Cd = z.k
+	var NEON := ["or", "mg", "li", "sy"]
+	var rings: Array = [[0.10, -0.06, "gilt"]]
+	for j in 4:
+		rings.append([0.17, 0.07, "gz." + str(NEON[j]), "gz." + str(NEON[(j + 1) % 4])])
+	rings.append([0.06, 0.05, "gilt"])
+	var tall := func(x: float, j: int) -> Dictionary:
+		var o: Array = [[0.08, -0.08, "gilt"]]
+		for i in 3:
+			o.append([0.17, 0.07, "gz." + str(NEON[(j + i) % 4]), "gz." + str(NEON[(j + i + 1) % 4])])
+		return {"x": x, "y": 1.5, "w": 2.1, "h": 5.0, "head": "step", "shut": true, "rev": "gz.mg", "deep": 0.42, "fill": "mi.g", "fill_d": 0.34, "pic": false, "orders": o}
+	var disc := func(x: float) -> Dictionary:
+		return {"x": x, "y": 8.0, "w": 2.2, "h": 2.2, "head": "circle", "n": 24, "shut": true, "rev": "gz.mg", "deep": 0.42, "fill": "mi.g", "fill_d": 0.34, "pic": false, "orders": rings}
+	# (the wall's middle is at x 38.8; seen from the north its frame runs from east to west)
+	var front: Array = []
+	for j in 3:
+		var X := 46.0 + 4.3 * j
+		front.append(tall.call(38.8 - X, j))
+		front.append(disc.call(38.8 - X))
+	front.append(tall.call(38.8 - 32.2, 1))
+	front.append(disc.call(38.8 - 32.2))
+	var neon: Array = [[0.10, -0.10, "gilt"]]
+	for j in 4:
+		neon.append([0.26, 0.10, "gz." + str(NEON[j]), "gz." + str(NEON[(j + 1) % 4])])
+	Shell.block(z, Cd.rect2(20.4, 109.5, 57.2, 150.2), F, 19.2, LOUD, {0: front}, {"skip": [3], "from": {1: 13.5, 2: 10.0}, "look": {"circle": {"orders": rings, "rev": "gz.mg"}}, "doors": {"feast.hall": {"head": "step", "orders": neon, "rev": "ta.or"}}})
+	k.on_wall(v2(20.4, 109.5), v2(57.2, 109.5), v2(39, 0), F)
+	# over the door the stepped cross, as big as a house, a round mirror in its middle
+	k.put(Parts.chakana(k, 5.4, 5.4, ["gz.mg", "gz.or", "gz.li", "gz.sy"], 5, 3, "mi.h"), Transform3D(Basis.IDENTITY.scaled(Vector3(1, 1, 1.6)), Vector3(57.2 - 39.0, 9.15, 0.10)))
+	for x: float in [57.2 - 43.6, 57.2 - 48.15, 57.2 - 52.45, 57.2 - 34.4]:      # pilasters that change colour three times on the way up
+		for q: Array in [[1.2, 4.6, "gz.sy"], [4.6, 8.0, "gz.li"], [8.0, 11.8, "gz.or"]]:
+			k.bx(q[2], x - 0.30, q[0], -0.02, x + 0.30, q[1], 0.26, 0.05, "n")
+			k.bx("gilt", x - 0.40, float(q[1]) - 0.10, -0.02, x + 0.40, float(q[1]) + 0.10, 0.36, 0.03, "n")
+	k.pop()
+	# two horns on its roof
+	for s: float in [-1.0, 1.0]:
+		var pts := PackedVector3Array()
+		var rs: Array = []
+		for j in 15:
+			var t := j / 14.0
+			var a := lerpf(-0.35, 2.05, t)
+			pts.append(Vector3(38.8 + s * (0.9 + 5.2 * sin(a) + 0.0), 19.1 + 0.9 + 4.7 * (1.0 - cos(a)) * 0.92, 112.0))
+			rs.append(0.72 * pow(1.0 - t, 0.72) + 0.03)
+		k.tube("gilt", pts, rs, 14, true)
+		for q: int in [3, 5, 7]:
+			k.tube("gz." + str(NEON[q % 4]), PackedVector3Array([pts[q].lerp(pts[q + 1], 0.0), pts[q].lerp(pts[q + 1], 0.35)]), float(rs[q]) + 0.06, 14, true)
+	k.sb("blk", 36.6, 18.4, 110.9, 41.0, 20.3, 113.1, 0.05, "b")
+	k.lathe_z("gilt", Vector3(38.8, 0, 0), 0.0, 0.0, 6)
+	k.push(Transform3D(Basis(Vector3.UP, PI), Vector3(38.8, 20.6, 110.85)))
+	k.lathe_z("gilt", Vector3.ZERO, 0.85, 0.14, 36)
+	k.lathe_z("mi.h", Vector3(0, 0, 0.1), 0.66, 0.08, 36)
+	k.pop()
+	# the balcony's roof; its north end, with a way in from the terrace; the servery and the passage behind it
+	_eave_of(z, v2(62.35, 109.5), v2(62.35, 150.0), v2(90, 130), 13.6, 1.0, "pt.mg", "gz.li")
+	k.flat("ramm", Cd.rect2(56.8, 109.5, 62.2, 150.0), 13.78)
+	k.on_wall(v2(57.2, 109.5), v2(62.35, 109.5), v2(60, 0), F)
+	var gate := {"s": 62.35 - 59.6, "w": 2.0, "h": 3.0, "head": "step", "deep": 0.6, "rev": "ta.or", "sill": "blk", "orders": [[0.08, -0.08, "gilt"], [0.18, 0.07, "gz.mg"], [0.18, 0.07, "gz.li"], [0.05, 0.05, "gilt"]]}
+	k.opening(gate)
+	for q: Array in [[0.0, 1.2, "blk"], [1.2, 9.2, "pt.or"], [9.2, 10.1, "pt.mg"]]:
+		k.skin(q[2], 0.0, 5.15, q[0], q[1], [Cd.hole(gate)])
+	k.bx("cu.bk", -0.12, 10.1, -0.4, 5.2, 10.26, 0.22, 0.01)
+	k.pop()
+	Shell.block(z, Cd.rect2(20.4, 150.2, 62.3, 163.2), F, 10.4, WHITE, {1: Shell.row(2, 5.0, 2.2, 1.1, 1.7, {"brow": "wh"})}, {"skip": [0, 2, 3], "behind": false, "gold": ""})
+
+
+# ------------------------------------------------------------------ the passage across
+static func _spine(z: Node3D) -> void:
+	var k: Cd = z.k
+	Shell.block(z, Cd.rect2(-62.3, 162.9, 62.3, 169.4), F, 11.4, WHITE, {}, {"skip": [0, 2], "brow": "", "gold": "gilt", "solid": true})
+	for q: Array in [[-62.3, -59.5], [-25.0, -23.5], [23.5, 25.6], [59.4, 62.3]]:      # (the slits of it that show between the houses to the south)
+		k.on_wall(v2(q[0], 169.4), v2(q[1], 169.4), v2((float(q[0]) + float(q[1])) * 0.5, 200.0), F)
+		k.skin("pt.wh", 0.0, float(q[1]) - float(q[0]), 0.0, 6.9)
+		k.pop()
+	# its eyes: little lanterns of coloured glass along the roof
+	for q: Array in Shell.eyes("spine"):
+		_lantern(k, v2(q[0], q[2]), 10.75, float(q[5]) * 0.5, str(q[8]) + ".o")
+
+
+static func _lantern(k: Cd, c: Vector2, y: float, r: float, glass: String) -> void:
+	k.push(Transform3D(Basis.IDENTITY, Vector3(c.x, y, c.y)))
+	k.lathe("pt.wh", PackedVector2Array([v2(r + 0.34, 0.0), v2(r + 0.30, 0.5), v2(r + 0.36, 0.55), v2(r + 0.36, 0.66), v2(r + 0.05, 0.68)]), 32)
+	k.lathe(glass, PackedVector2Array([v2(r + 0.08, 0.66), v2(r * 0.94 + 0.05, 0.66 + r * 0.30), v2(r * 0.70, 0.66 + r * 0.62), v2(r * 0.36, 0.66 + r * 0.82), v2(0.0, 0.66 + r * 0.88)]), 24)
+	for j in 8:
+		var a := TAU * j / 8.0
+		var pts := PackedVector3Array()
+		for q: Array in [[r + 0.09, 0.66], [r * 0.94 + 0.06, 0.66 + r * 0.30], [r * 0.70 + 0.01, 0.67 + r * 0.62], [r * 0.36, 0.67 + r * 0.82], [0.0, 0.67 + r * 0.88]]:
+			pts.append(Vector3(cos(a) * float(q[0]), q[1], sin(a) * float(q[0])))
+		k.tube("gilt", pts, 0.028, 5)
+	k.ball("gilt", Vector3(0, 0.70 + r * 0.88, 0), 0.10, 10, 1.2)
+	k.pop()
+
+
+# ------------------------------------------------------------------ the Wheel House
+static func _wheel(z: Node3D) -> void:
+	var k: Cd = z.k
+	var body := WHITE.duplicate(true)
+	body["bands"] = [[6.7, 6.86, "cu.bk", 0.05], [6.86, 7.02, "gilt", 0.03]]
+	Shell.block(z, Cd.rect2(-23.6, 169.4, 23.6, 216.4), F, 18.3, body, {}, {"from": {0: 11.0}, "brow": ["cr", "sf", "go", "gr", "tq", "bl", "vi", "wh"], "hue": "bl", "t": 0.8,
+		"hole": Cd.ring(16, 7.4, v2(0, 193.0), PI / 16)})
+	k.bx("pt.wh", 23.0, F, 190.9, 26.2, 8.7, 195.1, 0.0, "b")
+	k.bx("cu.bk", 23.0, 8.7, 190.7, 26.2, 8.86, 195.3, 0.0, "b")
+	# the great ribbed dome: turquoise, forty lobes, a band of letters under it as tall as a child
+	var c := v2(0, 193.0)
+	k.prism("cu.gy", Cd.ring(8, 11.2, c, PI / 8), 17.7, 18.9, {"in": Cd.ring(16, 7.4, c, PI / 16)})
+	Shell.cupola(z, c, 18.7, {"r": 8.3, "drum": 6.0, "n": 16, "win": [1.05, 2.0, 1.75], "glass": ["gl.warm", "gl.cool"], "dkey": "haft", "jamb": "gz.wh", "line": ["miracle"], "line_h": 1.15, "ink": "ink.b", "eave": "gz.wh",
+		"dome": ["onion", 8.9, 12.0], "rows": 26, "keys": ["gz.tq"], "gores": 40, "lobe": 0.13, "per": 5, "fin": 3.4, "a0": PI / 16.0})
+	for q: Array in [[-1, -1], [1, -1], [1, 1], [-1, 1]]:      # a kiosk on each corner, to sit in when there is wind
+		k.put(Parts.kiosk(k, 1.75, 3.0, 8, {"name": "wh", "col": "lq.cr", "gold": "gilt"}), Transform3D(Basis.IDENTITY, Vector3(q[0] * 19.0, 17.7, 193.0 + q[1] * 19.4)))
+
+
+# ------------------------------------------------------------------ the Divan and the Library
+static func _divan(z: Node3D) -> void:
+	var k: Cd = z.k
+	Shell.block(z, Cd.rect2(-59.6, 169.4, -37.3, 191.8), F, 15.6, OCHRE, {}, {"skip": [], "from": {0: 11.0, 1: 11.2, 2: 15.4}, "brow": ["gr", "sf"], "t": 0.8})
+	Shell.block(z, Cd.rect2(-37.3, 169.4, -25.0, 191.8), F, 11.7, OCHRE, {1: Shell.row(3, 5.2, 1.6, 1.0, 1.6, {"brow": "gr"})}, {"skip": [0, 2, 3], "behind": false, "gold": ""})
+	Shell.block(z, Cd.rect2(-59.6, 191.8, -25.0, 215.6), F, 16.0, WHITE, {}, {"from": {0: 11.3}, "brow": ["go"], "t": 0.8})
+	# the council's dome is wound like a turban, green and black
+	Shell.cupola(z, v2(-48.0, 181.0), 14.9, {"r": 8.7, "drum": 3.1, "n": 16, "dkey": "gz.dg", "line": ["savage", "wailing"], "line_h": 1.3, "ink": "ink.k", "eave": "cu.bk",
+		"dome": ["onion", 8.9, 11.4], "rows": 30, "keys": ["gz.em", "gz.dg", "gz.gr", "gz.bk"], "gores": 24, "lobe": 0.16, "turn": 1.25, "fin": 3.0})
+	# the Library's one hole, and the mirror that follows the sun for it
+	for q: Array in Shell.eyes("divan"):
+		var e := v2(q[0], q[2])
+		var r := float(q[5]) * 0.5
+		k.lathe_at("pt.wh", e, PackedVector2Array([v2(r + 0.7, 15.4), v2(r + 0.62, 16.5), v2(r + 0.72, 16.58), v2(r + 0.72, 16.74), v2(r, 16.76), v2(r, 15.4)]), 40)
+		for s: float in [-1.0, 1.0]:
+			k.tube("brass", PackedVector3Array([Vector3(e.x + s * 1.34, 16.7, e.y), Vector3(e.x + s * 1.34, 18.0, e.y)]), 0.045, 8)
+		k.push(Transform3D(Basis(Vector3.RIGHT, -0.75), Vector3(e.x, 17.9, e.y)))
+		k.lathe_z("mi", Vector3(0, 0, 0.0), 1.22, 0.05, 40)
+		k.push(Transform3D(Basis(Vector3.UP, PI), Vector3.ZERO))
+		k.lathe_z("brass", Vector3(0, 0, 0.0), 1.30, 0.10, 40)
+		k.pop()
+		k.pop()
+
+
+# ------------------------------------------------------------------ the Court of Cups and the two rooms by it
+static func _cups(z: Node3D) -> void:
+	var k: Cd = z.k
+	var heads := [11.4, 11.9, 10.8, 14.1]
+	var out := Cd.rect2(25.5, 169.5, 59.5, 195.5)
+	var inn := Cd.rect2(27.0, 171.0, 58.0, 194.0)
+	var nor := [v2(0, -1), v2(1, 0), v2(0, 1), v2(-1, 0)]
+	for e in 4:
+		var a := out[e]
+		var b := out[(e + 1) % 4]
+		var n: Vector2 = nor[e]
+		var foot := F if e % 2 == 1 else (11.0 if e == 0 else 10.2)
+		var st: Dictionary = ROSE.duplicate(true)
+		st["lean"] = 0.0
+		if e % 2 == 0:
+			st["foot"] = []
+			st["frieze"] = {}
+		if float(heads[e]) - foot > 0.05:
+			Shell.wall(z, a, b, (a + b) * 0.5 + n * 9.0, foot, float(heads[e]), st, Shell.row(4, 5.6, 2.4, 1.0, 1.6, {"brow": "cr"}) if e == 1 else [], {"solid": e % 2 == 1, "ends": [false, false]})
+		k.on_wall(a, b, (a + b) * 0.5 + n * 9.0, float(heads[e]))
+		k.bx("cu.dg", -0.2 if e % 2 == 1 else 0.0, 0.0, -1.62, a.distance_to(b) + (0.2 if e % 2 == 1 else 0.0), 0.15, 0.24, 0.0, "")
+		k.pop()
+		if inn.is_empty():
+			pass
+	Shell.block(z, Cd.rect2(25.5, 195.5, 59.5, 215.6), F, 10.4, ROSE, {2: Shell.row(3, 4.2, 1.7, 1.0, 1.6, {"brow": "cr"}).map(func(q: Dictionary) -> Dictionary:
+		q["x"] = float(q["x"]) + 7.8
+		return q), 1: Shell.row(3, 4.6, 1.7, 1.0, 1.6, {"brow": "cr"})}, {"skip": [0], "brow": "cr", "hole": Cd.ring(8, 2.05, v2(50.2, 204.8), PI / 8)})
+	_lantern(k, v2(50.2, 204.8), 9.8, 1.75, "gl.frost.o")
+
+
+# ------------------------------------------------------------------ what it all stands on
+static func _takht(z: Node3D) -> void:
+	var k: Cd = z.k
+	for s: float in [-1.0, 1.0]:
+		var x := s * 62.35
+		Shell.wall(z, v2(x + s * 0.44, 95.5), v2(x + s * 0.44, 230.4), v2(x + s * 30.0, 160.0), -1.5, F - 0.12, TAKHT, [], {"ends": [false, false], "t": 1.2})
+		k.on_wall(v2(x, 95.5), v2(x, 230.4), v2(x + s * 30.0, 160.0), F - 0.12)
+		k.bx("cu.bk", 0.0, 0.0, -0.3, 134.9, 0.13, 0.22, 0.0, "nb")
+		k.pop()
+	Shell.wall(z, v2(-62.8, 230.4), v2(62.8, 230.4), v2(0, 260.0), -0.6, F - 0.12, TAKHT, [], {"ends": [false, false], "t": 0.6, "solid": false})
+	# the strips of floor nobody else draws: a walk outside the Divan, the wells between the houses
+	for q: Array in [[-62.35, 163.0, -59.4, 217.6], [59.3, 163.0, 62.35, 217.6], [-25.2, 169.3, -23.4, 217.6], [23.4, 169.3, 25.7, 217.6], [-59.6, 215.4, -23.4, 217.6], [23.4, 215.4, 59.6, 217.6], [-23.6, 216.2, -1.6, 217.6], [1.6, 216.2, 23.6, 217.6]]:
+		k.flat("cu.gy", Cd.rect2(q[0], q[1], q[2], q[3]), F - 0.012)
+		k.sol_floor(Cd.rect2(q[0], q[1], q[2], q[3]), F - 0.012, 0.5)
+	for s: float in [-1.0, 1.0]:
+		k.parapet("cu.cm", "ja.w", PackedVector3Array([Vector3(s * 62.15, F, 163.2 if s < 0.0 else 169.4), Vector3(s * 62.15, F, 217.4)]), 1.0, {"gold": "gilt", "bay": 1.9})

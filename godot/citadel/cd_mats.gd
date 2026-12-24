@@ -219,7 +219,6 @@ const CD := {
 	"win.r": {"s": "sn_glow", "lib": "stone.basalt.polished", "glow": Vector3(1.0, 0.20, 0.12), "energy": 1.3, "tile": 1.1, "lit": 1.0, "eve": 0.03},
 	"win.b": {"s": "sn_glow", "lib": "stone.basalt.polished", "glow": Vector3(0.22, 0.55, 1.0), "energy": 1.2, "tile": 1.1, "lit": 1.0, "eve": 0.03},
 	"win.g": {"s": "sn_glow", "lib": "stone.basalt.polished", "glow": Vector3(0.35, 0.95, 0.45), "energy": 1.1, "tile": 1.1, "lit": 1.0, "eve": 0.03},
-	"gl.wheel.o": {"cs": "cd_glass", "art": "gl_wheel", "size": Vector2(10.0, 10.0), "share": 0.22},      # (the hall's window from the court)
 	"g.ice": {"s": "sn_glow", "lib": "glass.frosted", "glow": Vector3(0.62, 0.88, 1.0), "energy": 0.95, "tile": 1.4, "lit": 1.0},
 	"snow": {"lib": "ground.snow.drift", "tile": 2.2, "macro_k": 0.2, "nscale": 0.9, "gain": 1.1},
 	"straw": {"lib": "straw.bedding", "tile": 1.3, "macro_k": 0.4, "nscale": 1.0, "spec": 0.15},
@@ -276,6 +275,12 @@ var _day := Vector3(1, 1, 1)
 func spec(key: String) -> Dictionary:
 	if added.has(key):
 		return added[key]
+	if key.begins_with("gl.") and key.ends_with(".o"):      # a coloured window from without: all but black by day, by night somebody's lamp behind it
+		var s := spec(key.trim_suffix(".o")).duplicate()
+		s["share"] = 0.045
+		s["lamp"] = Vector3(1.0, 0.76, 0.50) * (1.25 if key != "gl.wheel.o" else 1.9)
+		added[key] = s
+		return s
 	if CD.has(key):
 		return CD[key]
 	if SPEC.has(key):
@@ -383,7 +388,7 @@ func mat(key: String) -> Material:
 		"cd_glass":
 			m.set_shader_parameter("alb", pic_ if pic_ != null else tex(lib, "albedo"))
 			m.set_shader_parameter("day", _day * float(s.get("share", 1.0)))
-			suns.append([m, float(s.get("share", 1.0))])
+			suns.append([m, float(s.get("share", 1.0)), s.get("lamp", Vector3.ZERO)])
 		"cd_hang":
 			m.set_shader_parameter("alb", pic_ if pic_ != null else tex(lib, "albedo"))
 			m.set_shader_parameter("nrm", tex("cloth.rug.pile" if float(s.get("sway", 0.03)) == 0.0 and s.has("art") else "cloth.silk", "normal"))
@@ -399,7 +404,7 @@ func mat(key: String) -> Material:
 		"cd_water":
 			m.set_shader_parameter("bed", tex(lib, "albedo"))
 	for k: String in s:
-		if k in ["cs", "art", "lib", "libs", "lit", "cast", "gi", "emit", "e", "gain", "both", "share"] or (k == "tint" and str(s["cs"]) == "cd_ink"):
+		if k in ["cs", "art", "lib", "libs", "lit", "cast", "gi", "emit", "e", "gain", "both", "share", "lamp"] or (k == "tint" and str(s["cs"]) == "cd_ink"):
 			continue
 		m.set_shader_parameter(k, lin(s[k]) * float(s.get("gain", 1.0)) if s[k] is String else s[k])
 	_m[key] = m
@@ -418,9 +423,9 @@ func _song() -> Texture2D:
 ## the light on the other side of the stained glass: a colour times a strength; what is in the materials already follows
 func daylight(c: Vector3) -> void:
 	_day = c
-	for q: Array in suns:
-		(q[0] as ShaderMaterial).set_shader_parameter("day", c * float(q[1]))
 	var night := 1.0 - smoothstep(0.03, 0.30, c.dot(Vector3(0.2126, 0.7152, 0.0722)))
+	for q: Array in suns:
+		(q[0] as ShaderMaterial).set_shader_parameter("day", c * float(q[1]) + (q[2] as Vector3) * night)
 	for q: Array in eves:
 		(q[0] as ShaderMaterial).set_shader_parameter("energy", float(q[1]) * lerpf(float(q[2]), 1.0, night))
 

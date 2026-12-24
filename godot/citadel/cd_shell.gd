@@ -5,6 +5,7 @@ extends RefCounted
 const Cd := preload("res://citadel/cd_kit.gd")
 const Rooms := preload("res://citadel/cd_rooms.gd")
 const Parts := preload("res://citadel/cd_parts.gd")
+const Plan := preload("res://citadel/cd_plan.gd")
 
 const WHITE := {"lean": 0.05, "foot": [["poly", 1.5, 0.10]], "body": "pt.wh", "frieze": {"key": "pt.ma", "h": 1.0, "disc": 2.6}, "cap": "cu.bk", "crest": ""}
 const PLAIN := {"lean": 0.04, "foot": [["cu.gy", 0.9, 0.06]], "body": "pt.wh", "frieze": {}, "cap": "cu.bk", "crest": ""}
@@ -133,6 +134,78 @@ static func brow(k: Cd, w: float, hue := "wh") -> String:
 	return nm
 
 
+static var _panes: Array = []
+static var _by: Dictionary = {}
+static var _rooms: Dictionary = {}
+
+
+static func _read() -> void:
+	if _panes.is_empty():
+		_by = JSON.parse_string(FileAccess.get_file_as_string("res://citadel/data/panes.json"))
+		for id: String in _by:
+			_panes.append_array(_by[id])
+		_rooms = Plan.by_id(Plan.rooms())
+
+
+## a zone's skylights: [x, y, z, 0, 0, across, 0, "eye", the glass]
+static func eyes(id: String) -> Array:
+	_read()
+	return (_by.get(id, []) as Array).filter(func(q: Array) -> bool: return q[7] == "eye")
+
+
+## what the rooms behind a wall ask of it: their windows (data/panes.json: tools/dump_panes.gd) and the doors that lead out through it, as openings.
+## o: reach, brow: a hue or one for each, doors: {link's room: an opening's own look}
+static func behind(z: Node3D, a: Vector2, b: Vector2, at: Vector2, y0: float, y1: float, st: Dictionary, o := {}) -> Array:
+	_read()
+	var fr: Transform3D = z.transform * frame(a, b, at, y0, st.get("lean", 0.05))
+	var inv := fr.affine_inverse()
+	var L := a.distance_to(b)
+	var H := y1 - y0
+	var reach: float = o.get("reach", 3.2)
+	var out: Array = []
+	var brow: Variant = o.get("brow", "wh")
+	for q: Array in _panes:
+		var p := inv * Vector3(q[0], q[1], q[2])
+		if Vector3(q[3], 0, q[4]).dot(fr.basis.z) < 0.85 or p.x < 0.3 or p.x > L - 0.3 or p.y < -0.05 or p.y + float(q[6]) > H or p.z > 0.2 or p.z < -reach:
+			continue
+		var fill := str(q[8])
+		if fill == "":
+			continue
+		var round_ := str(q[7]) in ["circle", "oct", "foil", "star", "almond"]
+		var op := {"x": p.x - L * 0.5, "y": p.y, "w": q[5], "h": q[6], "head": q[7], "n": 24 if round_ else 8, "shut": true, "rev": "pt.bk", "deep": 0.46, "fill_d": 0.36, "fill": fill,
+			"orders": [[0.24 if not round_ else 0.10, -0.03, "pt.bk"], [0.06, 0.08, "gilt"]]}
+		if fill.begins_with("gl."):
+			op["fill"] = fill + ".o"
+		elif fill.begins_with("ja."):
+			op["glow"] = "win"
+		if not round_ and str(brow if brow is String else "wh") != "":
+			op["brow"] = brow if brow is String else (brow as Array)[out.size() % (brow as Array).size()]
+		op.merge((o.get("look", {}) as Dictionary).get(q[7], {}), true)
+		out.append(op)
+	for l: Array in Plan.LINKS:
+		var A: Dictionary = _rooms.get(l[0], {})
+		var B: Dictionary = _rooms.get(l[1], {})
+		if A.is_empty() or B.is_empty():
+			continue
+		var ia := not bool(A.get("open", false))
+		var ib := not bool(B.get("open", false))
+		if ia == ib:
+			continue
+		var room: Dictionary = A if ia else B
+		var p := inv * Vector3(l[2], room["y"], l[3])
+		if p.x < 0.2 or p.x > L - 0.2 or p.z > 1.2 or p.z < -reach or p.y < -0.3 or p.y > H - 1.0:
+			continue
+		var great := str(l[7]) in ["g", "h"]
+		var hue := str((o.get("hue", "tq")))
+		var op := {"x": p.x - L * 0.5, "w": l[4], "h": l[5], "head": "persian" if great else "flat", "n": 12, "door": true, "shut": false, "rev": "cu.cm", "deep": maxf(0.3, -p.z + 0.03), "sill": "cu.bk",
+			"orders": [[0.09, -0.05, "gilt"], [0.34, 0.09, "gz." + hue], [0.07, 0.05, "gilt"], [0.18, 0.06, "gz.wh"], [0.05, 0.04, "gilt"]] if great else [[0.20, -0.03, "pt.bk"], [0.05, 0.06, "gilt"]]}
+		if p.y > 0.03:
+			op["y"] = p.y
+		op.merge((o.get("doors", {}) as Dictionary).get(room["id"], {}), true)
+		out.append(op)
+	return out
+
+
 ## a window of the house's kind: black frame, lattice, a lamp behind it at night
 static func window(x: float, y: float, w := 1.1, h := 1.7, o := {}) -> Dictionary:
 	var op := {"x": x, "y": y, "w": w, "h": h, "head": "trap", "orders": [[0.20, -0.03, "pt.bk"]], "rev": "pt.bk", "deep": 0.42, "fill": "ja.k", "fill_d": 0.16, "pic": false, "shut": true, "glow": "win", "brow": "wh"}
@@ -149,7 +222,8 @@ static func row(n: int, gap: float, y: float, w := 1.1, h := 1.7, o := {}) -> Ar
 
 
 ## a whole block on `poly` (its corners as seen from above, either way round). ops: {edge: [openings]}; o: {skip: [edges that stand against something], roof, gold: corners' finials,
-## bare: true: no roof}
+## bare: true: no roof, from: {edge: the height of the lower roof it rises from}, reach: how far behind the wall its rooms may be; behind: false = plain, whatever is there}.
+## The windows and doors of the rooms behind it are cut in it by themselves (`behind`)
 static func block(z: Node3D, poly: PackedVector2Array, y0: float, y1: float, st: Dictionary, ops := {}, o := {}) -> Array:
 	var k: Cd = z.k
 	var lean: float = st.get("lean", 0.05)
@@ -161,13 +235,24 @@ static func block(z: Node3D, poly: PackedVector2Array, y0: float, y1: float, st:
 	for j in poly.size():
 		if skip.has(j):
 			continue
-		var a := poly[j]
-		var b := poly[(j + 1) % poly.size()]
+		var foot := y0
+		var ring := poly
+		var st2 := st
+		if (o.get("from", {}) as Dictionary).has(j):      # (it is seen from a lower roof up)
+			foot = float((o["from"] as Dictionary)[j])
+			ring = inset(poly, lean * (foot - y0), skip)
+			st2 = st.duplicate()
+			st2["foot"] = []
+		var a := ring[j]
+		var b := ring[(j + 1) % poly.size()]
 		var m := (a + b) * 0.5
 		var n := (b - a).orthogonal().normalized()
-		if Geometry2D.is_point_in_polygon(m + n * 0.05, poly):
+		if Geometry2D.is_point_in_polygon(m + n * 0.05, ring):
 			n = -n
-		out.append(wall(z, a, b, m + n * 5.0, y0, y1, st, ops.get(j, []), {"ends": [not skip.has((j + poly.size() - 1) % poly.size()), not skip.has((j + 1) % poly.size())], "t": o.get("t", 0.5), "solid": o.get("solid", true)}))
+		var all: Array = ops.get(j, []).duplicate()
+		if o.get("behind", true):
+			all.append_array(behind(z, a, b, m + n * 5.0, foot, y1, st2, o))
+		out.append(wall(z, a, b, m + n * 5.0, foot, y1, st2, all, {"ends": [not skip.has((j + poly.size() - 1) % poly.size()), not skip.has((j + 1) % poly.size())], "t": o.get("t", 0.5), "solid": o.get("solid", true)}))
 	var top := inset(poly, lean * (y1 - y0), skip)
 	coping(z, top, y1, st, o)
 	return out
@@ -189,6 +274,138 @@ static func inset(poly: PackedVector2Array, d: float, skip: Array) -> PackedVect
 		var hit: Variant = Geometry2D.line_intersects_line(p + n0, e0, q + n1, e1)
 		out.append(hit if hit != null else q + n0)
 	return out
+
+
+## A DOME ON ITS DRUM, as it stands over the roofs: a drum of n flat sides with a window in each, a line of the Song round it, a cornice, and then the dome,
+## of any of the forms. o: r (the drum's), drum (its height), n, win: [w, h, sill], glass, dkey, line: an id of the Song, ink, dome: [form, r, h], keys, gores, lobe,
+## rib, turn (radians: a dome wound like a turban), fin (the finial's height), gold, base: a step under the drum
+static func cupola(z: Node3D, c: Vector2, y: float, o: Dictionary) -> float:
+	var k: Cd = z.k
+	var r: float = o["r"]
+	var dh: float = o["drum"]
+	var n: int = o.get("n", 16)
+	var dkey := str(o.get("dkey", "pt.wh"))
+	var gold := str(o.get("gold", "gilt"))
+	var ring := Cd.ring(n, r / cos(PI / n), c, float(o.get("a0", 0.0)) + PI / n)
+	var win: Array = o.get("win", [])
+	var lh: float = o.get("line_h", 0.8 if o.has("line") else 0.0)
+	for j in n:
+		var a := ring[j]
+		var b := ring[(j + 1) % n]
+		var L := k.on_wall(a, b, (a + b) - c, y)
+		var holes: Array = []
+		if not win.is_empty():
+			var op := {"s": L * 0.5, "y": win[2], "w": win[0], "h": win[1], "head": o.get("head", "persian"), "n": 8, "shut": true, "deep": 0.5, "rev": dkey, "fill_d": 0.4, "fill": str((o["glass"] as Array)[j % (o["glass"] as Array).size()]) + ".o",
+				"orders": [[0.05, -0.04, gold], [0.14, 0.06, str(o.get("jamb", "gz.wh"))]]}
+			k.opening(op)
+			holes.append(Cd.hole(op))
+		k.skin(dkey, 0.0, L, 0.0, dh - lh - 0.25, holes)
+		k.pop()
+	var top := dh - lh - 0.25
+	var m := maxi(48, n * 4)
+	if o.has("line"):
+		k.lathe_at(gold, c, PackedVector2Array([v2(r + 0.02, y + top - 0.04), v2(r + 0.09, y + top - 0.02), v2(r + 0.09, y + top + 0.03), v2(r + 0.0, y + top + 0.04)]), m)
+		var long := 0.0
+		var ids: Array = o["line"]
+		for id: String in ids:
+			long += Cd.song_long(id, lh) + lh
+		var R := r / cos(PI / n) + 0.03
+		var times := maxi(1, floori(TAU * R / long))
+		var gap := (TAU * R - times * (long - ids.size() * lh)) / (times * ids.size())
+		var all: Array = []
+		for t in times:
+			all.append_array(ids)
+		k.song_along(str(o.get("ink", "ink.b")), all, lh, func(s: float) -> Array:
+			var a := -s / R      # (it reads from left to right to one who stands outside)
+			return [Vector3(c.x + cos(a) * R, y + top, c.y + sin(a) * R), Vector3.UP], func(s: float) -> Vector3: return Vector3(cos(-s / R), 0, sin(-s / R)), 0.0, gap, 0.3)
+	k.lathe_at(str(o.get("eave", "pt.wh")), c, PackedVector2Array([v2(r + 0.05, y + dh - 0.27), v2(r + 0.24, y + dh - 0.22), v2(r + 0.26, y + dh - 0.12), v2(r + 0.42, y + dh - 0.06), v2(r + 0.42, y + dh + 0.06), v2(r - 0.3, y + dh + 0.09)]), m)
+	k.lathe_at(gold, c, PackedVector2Array([v2(r + 0.40, y + dh + 0.05), v2(r + 0.47, y + dh + 0.10), v2(r + 0.38, y + dh + 0.16), v2(r + 0.2, y + dh + 0.12)]), m)
+	var dm: Array = o["dome"]
+	var prof := Cd.dome_prof(str(dm[0]), dm[1], dm[2], int(o.get("rows", 18)))
+	var at := Vector3(c.x, y + dh, c.y)
+	if o.has("turn"):
+		_wound(k, o["keys"], at, prof, o["gores"], o["turn"], o.get("lobe", 0.12), str(o.get("rib", "")), o.get("rw", 0.07))
+	else:
+		var more := {"lobe": o.get("lobe", 0.0), "per": o.get("per", 4)}
+		if o.has("rib"):
+			more["rib"] = o["rib"]
+			more["rw"] = o.get("rw", 0.09)
+			more["every"] = o.get("every", 1)
+		k.dome(o["keys"], at, prof, o["gores"], more)
+	if o.get("fin", 0.0) > 0.0:
+		k.put(Parts.finial(k, float(o["fin"]), gold), Transform3D(Basis.IDENTITY, at + Vector3(0, float(dm[2]) - 0.12, 0)))
+	if o.get("solid", true):
+		k.sol_cyl(Vector3(c.x, y, c.y), r, dh + float(dm[2]) * 0.4)
+	return y + dh + float(dm[2])
+
+
+## a dome wound like a turban: gores that swell and lean over as they rise
+static func _wound(k: Cd, keys: Array, at: Vector3, prof: PackedVector2Array, gores: int, turn: float, lobe: float, rib: String, rw: float) -> void:
+	var m := prof.size() - 1
+	for g in gores:
+		var rows: Array = []
+		var line := PackedVector3Array()
+		for j in m + 1:
+			var row := PackedVector3Array()
+			var lean := turn * float(j) / m
+			for i in 5:
+				var t := i / 4.0
+				var a := TAU * (g + t) / gores + lean
+				var r := prof[j].x * (1.0 + lobe * (sin(PI * t) - 0.5))
+				row.append(at + Vector3(cos(a) * r, prof[j].y, sin(a) * r))
+			rows.append(row)
+			line.append(row[0])
+		k.sheet(str(keys[g % keys.size()]), rows, false, -1.0)
+		if rib != "":
+			k.tube(rib, line, rw, 6)
+
+
+## A ROOF OF THE OLD KIND: hipped, hollow as a tent is hollow, its corners turned up; gilt tiles, a ridge with its finial. hw, hd: half its eaves; h: to the ridge
+static func hipped(k: Cd, key: String, c: Vector3, hw: float, hd: float, h: float, o := {}) -> void:
+	var rl: float = o.get("ridge", maxf(0.0, hw - hd) + hd * 0.12)      # half the ridge, along x
+	var lift: float = o.get("lift", h * 0.16)
+	var gold := str(o.get("gold", "gilt"))
+	var at := func(side: int, u: float, t: float) -> Vector3:
+		var e := [v2(u * hw, -hd), v2(hw, u * hd), v2(-u * hw, hd), v2(-hw, -u * hd)][side] as Vector2
+		var i := [v2(u * rl, 0.0), v2(rl, 0.0), v2(-u * rl, 0.0), v2(-rl, 0.0)][side] as Vector2
+		var p := e.lerp(i, t)
+		return c + Vector3(p.x, h * (0.42 * t + 0.58 * t * t) + lift * pow(absf(u), 5.0) * pow(1.0 - t, 2.0), p.y)
+	for side in 4:
+		var rows: Array = []
+		for j in 9:
+			var row := PackedVector3Array()
+			for i in 13:
+				row.append(at.call(side, i / 6.0 - 1.0, j / 8.0))
+			rows.append(row)
+		var q0: PackedVector3Array = rows[0]
+		var q1: PackedVector3Array = rows[1]
+		var up := (q0[1] - q0[0]).cross(q1[0] - q0[0]).y
+		k.sheet(key, rows, false, 1.0 if up > 0.0 else -1.0)
+		var low: Array = []      # its under side, of boards
+		for j in 3:
+			var row := PackedVector3Array()
+			for i in 13:
+				var p: Vector3 = at.call(side, i / 6.0 - 1.0, 0.0)
+				row.append(p.lerp(Vector3(c.x + (p.x - c.x) * 0.55, c.y - 0.05, c.z + (p.z - c.z) * 0.55), j / 2.0) - Vector3(0, 0.10, 0))
+			low.append(row)
+		var l0: PackedVector3Array = low[0]
+		var l1: PackedVector3Array = low[1]
+		k.sheet(str(o.get("under", "lq.cr")), low, false, -1.0 if (l0[1] - l0[0]).cross(l1[0] - l0[0]).y > 0.0 else 1.0)
+		var edge := PackedVector3Array()
+		var hip := PackedVector3Array()
+		for i in 13:
+			edge.append((at.call(side, i / 6.0 - 1.0, 0.0) as Vector3) - Vector3(0, 0.05, 0))
+		for j in 9:
+			hip.append(at.call(side, 1.0, j / 8.0))
+		k.tube(gold, edge, 0.075, 6)
+		k.tube(gold, hip, 0.09, 6)
+		var tip: Vector3 = at.call(side, 1.0, 0.0)
+		var out := (tip - c) * Vector3(1, 0, 1)
+		out = out.normalized()
+		k.tube(gold, PackedVector3Array([tip, tip + out * 0.35 + Vector3(0, 0.12, 0), tip + out * 0.55 + Vector3(0, 0.42, 0), tip + out * 0.42 + Vector3(0, 0.66, 0)]), [0.10, 0.09, 0.06, 0.02], 8)
+	k.tube(gold, PackedVector3Array([c + Vector3(-rl - 0.1, h, 0), c + Vector3(rl + 0.1, h, 0)]), 0.13, 8, true)
+	for x: float in ([0.0] if rl < 1.0 else [-rl, 0.0, rl]):
+		k.put(Parts.finial(k, float(o.get("fin", 1.5)) * (1.0 if x == 0.0 else 0.62), gold), Transform3D(Basis.IDENTITY, c + Vector3(x, h + 0.05, 0)))
 
 
 ## what is on top: a slate coping, a low wall behind it, the flat roof, gilt on the corners

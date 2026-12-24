@@ -223,4 +223,5 @@ static func _eye(z: Node3D, x: float, R: float, glass: String) -> void:
 	k.pop()
 	var disc := Cd.ring(40, R, v2(x, ZC))
 	k.flat(z.mats.call("pic", glass, R * 2.0, R * 2.0, {"metres": true}), disc, y + 0.05, false, Vector2(R - x, R + ZC))
+	(z.panes as Array).append({"p": z.transform * Vector3(x, y, ZC), "n": Vector3.ZERO, "w": R * 2.0, "h": 0.0, "head": "eye", "fill": glass})
 	z.area(Vector3(x, y - 0.02, ZC), Vector3(0, -1, 0), R * 1.7, R * 1.7, Color(1.0, 0.95, 0.88), 5.0 if R > 1.0 else 9.0, 10.0, {"role": "day", "gi": 1.6, "fog": 0.5, "spec": 0.5})

@@ -384,6 +384,9 @@ func _show_neighbours(eye: Vector3) -> void:
 			z.call("sun_at", daylight["to"], (daylight["sun"] as Vector3).length() / 1.7, sky.sun.light_color)
 		elif not on:
 			z.visible = false
+	for id: String in zones:      # ... and what stands for a zone while it is put away
+		for q: String in (zones[id].get("stands") as Dictionary):
+			((zones[id].get("stands") as Dictionary)[q] as Node3D).visible = not (zones.has(q) and (zones[q] as Node3D).visible)
 
 
 const SORT_AFTER := 3
