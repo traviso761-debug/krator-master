@@ -7,10 +7,14 @@ extends RefCounted
 ##     Prison Rock-Cut Spur, and Alph Meltwater Channel blend seamlessly into the open-world terrain;
 ##   - Stamps all lots, 8 m Public & Temple Gardens, ways, and organic hillside focal squares into
 ##     `flora.trail_bins` (`keep_plants`);
-##   - Warms kit GLBs ahead and builds `ErehwonCity` on a serialized `WorkerThreadPool` task.
+##   - Warms kit GLBs ahead and builds `ErehwonCity` on a serialized `WorkerThreadPool` task;
+##   - Runs the city's sim (`xa_placed_erehwon_sim.gd`, about 15,000 people) once the city stands: its plain data made on
+##     the worker, its nodes over the next frames; it outlives the drawn city, asleep while that is dropped. `--no-erehwon-sim`.
 
 const KWorkers := preload("res://krator/kworkers.gd")
 const XaErehwonCityTown := preload("res://xanadu/xa_erehwon_city_town.gd")
+const PlacedErehwonSim := preload("res://xanadu/xa_placed_erehwon_sim.gd")
+const SIM_ON_WORKER := ["climate", "nav", "lots", "gathering", "depots", "containers_open", "containers", "keeps", "people_open", "people", "posts", "stocks", "accounts", "ledger", "clock", "supply", "warm"]
 
 const LAID_PATH := "res://data/erehwon-city/town-laid.json"
 const GROUND_META_PATH := "res://data/erehwon-city/town-ground.json"
@@ -38,6 +42,14 @@ var keep_bins := {}
 var cut_record: Dictionary = {}
 var auto := DisplayServer.get_name() != "headless"
 var stats := {"mounted": 0, "dropped": 0, "failed": 0, "build_ms": 0, "keep_bins": 0}
+
+var with_sim := not OS.get_cmdline_user_args().has("--no-erehwon-sim")
+var with_crowd := true
+var sim: Node3D = null            # the city's people once they are up (kept when the drawn city is dropped)
+var crowd: Node3D = null
+var people: Node3D = null         # what holds them, in the town's frame beside the city's node
+var _sim_new: Node3D = null       # the sim while its setup runs, and the steps still to do
+var _sim_steps: Array = []
 
 var _city: KratorMultikitCity = null
 var _task := -1
@@ -263,7 +275,10 @@ func update(cam_global: Vector3) -> void:
 		node = null
 		town = null
 		stats["dropped"] += 1
+		_sim_awake(false)
 		return
+	if _task < 0 and not _sim_steps.is_empty():
+		_run_sim_steps(1)
 	if _task >= 0:
 		if not KWorkers.pump(_task):
 			return
@@ -282,13 +297,17 @@ func update(cam_global: Vector3) -> void:
 
 
 func mount_now() -> void:
-	if holder == null or laid.is_empty() or node != null:
+	if holder == null or laid.is_empty():
+		return
+	if node != null:
+		_sim_now()
 		return
 	if _task >= 0:
 		KWorkers.join(_task)
 		_task = -1
 		_finish()
 		if node != null:
+			_sim_now()
 			return
 	if _city == null:
 		var T0 := XaErehwonCityTown.new()
@@ -300,6 +319,7 @@ func mount_now() -> void:
 	_job = _new_build_job()
 	_build_worker(_job)
 	_finish()
+	_sim_now()
 
 
 func _new_build_job() -> Dictionary:
@@ -329,6 +349,10 @@ func _build_worker(J: Dictionary) -> void:
 func _finish() -> void:
 	if _job.is_empty():
 		return
+	if bool(_job.get("sim", false)):
+		stats["sim_worker_ms"] = Time.get_ticks_msec() - int(_job["t0"])
+		_job = {}
+		return
 	if bool(_job.get("warm", false)):
 		_city = _job.get("city")
 		if _city == null:
@@ -352,3 +376,106 @@ func _finish() -> void:
 	stats["build_ms"] = Time.get_ticks_msec() - int(_job["t0"])
 	stats["town"] = (town.get("stats") as Dictionary).duplicate()
 	_job = {}
+	if with_sim:
+		if people == null:
+			_start_sim()
+		else:
+			_sim_awake(true)
+
+
+# ------------------------------------------------------------------------------------------------- the city's people
+func _start_sim() -> void:
+	people = Node3D.new()
+	people.name = "ErehwonPeople"
+	people.transform = xf
+	holder.add_child(people)
+	var cr: Node3D = null
+	if with_crowd and KratorSimCrowd.has_character_pieces():
+		cr = KratorSimCrowd.new()
+		cr.name = "ErehwonSimCrowd"
+		cr.set("mode", "erewhon")
+		cr.set("ground_fn", Callable(self, "height_in_town_frame"))
+		cr.set("cloth_hero_dist", 0.0)
+	_sim_new = PlacedErehwonSim.new()
+	_sim_new.name = "ErehwonSim"
+	_sim_new.set("budget_ms", PlacedErehwonSim.TICK_MS)
+	var day := 30.0
+	var hour := 9.5
+	var host := holder.get_parent()
+	while host != null and not ("sky" in host and host.get("sky") != null):
+		host = host.get_parent()
+	if host != null:
+		day = float((host.get("sky") as Object).get("day"))
+		hour = float((host.get("sky") as Object).get("hour"))
+	var a: Array = PlacedErehwonSim.adapt(laid, Callable(self, "height_in_town_frame"))
+	var on_worker: Array = []
+	for st: Array in _sim_new.call("setup_steps", a[0], a[1], day, hour, cr):
+		if SIM_ON_WORKER.has(str(st[0])):
+			on_worker.append(st)
+			continue
+		if str(st[0]) == "caravans":
+			# (its rigs are nodes of the sim's: it is in the tree from here)
+			_sim_steps.append(func() -> void: people.add_child(_sim_new))
+		_sim_steps.append(_sim_new.call.bind("run_step", st))
+	_sim_steps.append(func() -> void:
+		if cr != null:
+			people.add_child(cr)
+		crowd = cr
+		sim = _sim_new
+		_sim_new = null
+		_tell_floors())
+	_job = {"sim": true, "t0": Time.get_ticks_msec()}
+	_task = KWorkers.track(WorkerThreadPool.add_task(_sim_worker.bind(_sim_new, on_worker), false, "erehwon city people"), "erehwon city people")
+
+
+## the setup's plain data: no node is made and nothing here is in the tree
+func _sim_worker(sm: Node3D, steps: Array) -> void:
+	for st: Array in steps:
+		sm.call("run_step", st)
+
+
+func _run_sim_steps(n: int) -> void:
+	for _k in range(mini(n, _sim_steps.size())):
+		var t := Time.get_ticks_usec()
+		(_sim_steps.pop_front() as Callable).call()
+		stats["sim_step_ms_max"] = maxf(float(stats.get("sim_step_ms_max", 0.0)), (Time.get_ticks_usec() - t) / 1000.0)
+	if sim != null and _sim_steps.is_empty():
+		stats["sim"] = sim.call("city_report")
+
+
+## the people up at once (a shot, a test)
+func _sim_now() -> void:
+	if _task >= 0:
+		KWorkers.join(_task)
+		_task = -1
+		_finish()
+	_run_sim_steps(_sim_steps.size())
+
+
+## the drawn city's solid bodies nobody stands on: all but its plinths and its garden paving
+const FLOORS := ["PlinthColliders", "GardenColliders"]
+func _tell_floors() -> void:
+	if sim == null or node == null:
+		return
+	var out: Array[RID] = []
+	for b: Node in node.find_children("*", "CollisionObject3D", true, false):
+		if not FLOORS.has(str(b.name)):
+			out.append((b as CollisionObject3D).get_rid())
+	sim.set("not_floor", out)
+
+
+## asleep while the drawn city is dropped, its books and its people as they were; awake, the clock's next tick moves them on
+func _sim_awake(on: bool) -> void:
+	if people == null:
+		return
+	if on:
+		_tell_floors()
+	people.visible = on
+	people.process_mode = Node.PROCESS_MODE_INHERIT if on else Node.PROCESS_MODE_DISABLED
+
+
+## the city's day: its sim stepped to the world's clock, seen from the eye in the town's own frame
+func tick(dt: float, day: float, hour: float, cam: Vector3) -> void:
+	if sim == null or node == null or not is_instance_valid(sim) or not people.visible:
+		return
+	sim.call("tick_frame", dt, day, hour, people.global_transform.affine_inverse() * cam)

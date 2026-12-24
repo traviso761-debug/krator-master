@@ -173,41 +173,83 @@ func _h(a: int, b: int, c: int = 0) -> float:
 
 
 func setup_simulation(p_town: RefCounted, p_ground: RefCounted, day: float, hour: float, p_crowd: Node3D, p_water_root: Node3D = null) -> void:
+	for st: Array in setup_steps(p_town, p_ground, day, hour, p_crowd, p_water_root):
+		run_step(st)
+
+
+## one step of the setup, timed: the longest of its name in metrics["step_ms"], and its total in metrics["ms_<total>"]
+func run_step(st: Array) -> void:
+	var t := Time.get_ticks_usec()
+	(st[1] as Callable).call()
+	var ms := (Time.get_ticks_usec() - t) / 1000.0
+	var by: Dictionary = metrics.get_or_add("step_ms", {})
+	by[st[0]] = maxf(float(by.get(st[0], 0.0)), ms)
+	metrics["ms_" + str(st[2])] = float(metrics.get("ms_" + str(st[2]), 0.0)) + ms
+
+
+## the setup as [name, call, total] in order (as es_sim_layer.gd's): run at once by setup_simulation, or a few a frame where
+## the town comes up beside the player. Lots and homes are taken LOTS_N a step: the same steps give the same town either way
+const LOTS_N := 8
+func setup_steps(p_town: RefCounted, p_ground: RefCounted, day: float, hour: float, p_crowd: Node3D, p_water_root: Node3D = null) -> Array:
 	town = p_town
 	ground = p_ground
 	laid = town.get("laid")
 	gmeta = ground.get("meta")
 	crowd = p_crowd
 	water_root = p_water_root
+	var out: Array = [
+		["climate", func() -> void:
+			climate = EsperClimate.new()
+			var gpx: Array = gmeta.get("px", [841.0, 1507.9])
+			metrics["climate_loaded"] = climate.load_region(float(gpx[0]), float(gpx[1])), "climate"],
+		["nav", _build_nav, "nav"],
+	]
+	var lots: Array = laid.get("lots", [])
+	var n_places := lots.size()
+	for k in range(0, lots.size(), LOTS_N):
+		out.append(["lots", func() -> void:
+			for i in range(k, mini(k + LOTS_N, lots.size())):
+				_register_lot(lots[i] as Dictionary), "people"])
+	out.append(["gathering", _register_gathering, "people"])
+	out.append(["containers_open", _containers_open, "people"])
+	for k in range(0, n_places, LOTS_N):
+		out.append(["containers", func() -> void:
+			for i in range(k, mini(k + LOTS_N, n_places)):
+				_lay_place(str(place_ids[i])), "people"])
+	out.append(["keeps", func() -> void:
+		for i in range(n_places, place_ids.size()):
+			_lay_place(str(place_ids[i]))
+		_index_stores()
+		_set_keeps(), "people"])
+	out.append(["people_open", _people_open, "people"])
+	for k in range(0, n_places, LOTS_N * 4):
+		out.append(["people", func() -> void:
+			for i in range(k, mini(k + LOTS_N * 4, n_places)):
+				_people_of(str(place_ids[i])), "people"])
+	out.append(["posts", _people_close, "people"])
+	out.append(["stocks", _seed_stocks, "people"])
+	out.append(["accounts", _open_money, "people"])
+	out.append(["goods", _register_goods, "people"])
+	out.append(["ledger", reset_ledger, "people"])
+	out.append(["clock", func() -> void:
+		clock_min = day * 1440.0 + hour * 60.0
+		_last_hour_bucket = int(clock_min / 60.0)
+		_last_day_bucket = int(clock_min / 1440.0), "warm"])
+	out.append(["warm", _warm, "warm"])
+	out.append(["caravans", func() -> void:
+		_setup_caravans()
+		_spawn_due_caravans(true), "warm"])
+	out.append(["last", func() -> void:
+		_setup_watercraft()
+		_configure_pool()
+		metrics["population"] = citizens.size(), "warm"])
+	return out
 
-	climate = EsperClimate.new()
-	var gpx: Array = gmeta.get("px", [841.0, 1507.9])
-	metrics["climate_loaded"] = climate.load_region(float(gpx[0]), float(gpx[1]))
 
-	var t := Time.get_ticks_msec()
-	_build_nav()
-	metrics["ms_nav"] = Time.get_ticks_msec() - t
-
-	t = Time.get_ticks_msec()
-	_register_places()
-	_populate()
-	_seed_stocks()
-	_open_money()
-	reset_ledger()
-	metrics["ms_people"] = Time.get_ticks_msec() - t
-
-	clock_min = day * 1440.0 + hour * 60.0
-	_last_hour_bucket = int(clock_min / 60.0)
-	_last_day_bucket = int(clock_min / 1440.0)
-
+## every citizen given a task for now
+func _warm() -> void:
 	for c_v: Variant in citizens:
 		_choose_task(c_v as Dictionary)
-
-	_setup_caravans()
-	_spawn_due_caravans(true)
-	_setup_watercraft()
-	_configure_pool()
-	metrics["population"] = citizens.size()
 
 
 # ---------------------------------------------------------------------------------------------------------- Navigation
@@ -223,6 +265,12 @@ func nav_pt(i: int) -> Vector2:
 
 static func _side(p: Vector2) -> String:
 	return "isle" if p.y < -300.0 else "main"
+
+
+## (a town of its own ground sets these before the setup: the opening treasury and what the governor holds of each good)
+var opening_treasury := 2400.0
+var govern_cfg: Dictionary = GOVERN
+var govern_policy: Dictionary = GOVERN_POLICY
 
 
 func _build_nav() -> void:
@@ -276,50 +324,55 @@ func _lot_local(L: Dictionary, u: float, v: float) -> Vector2:
 	return Vector2(float(L["x"]) + u * c + v * s, float(L["z"]) - u * s + v * c)
 
 
-func _register_places() -> void:
-	for L_v: Variant in (laid.get("lots", []) as Array):
-		var L: Dictionary = L_v
-		var key := str(L["key"])
-		var r: Dictionary = VENUE_ROLE.get(str(L["id"]), ROLE.get(key, {"kind": "house", "acts": ["SLEEP", "EAT", "RELAX"], "hours": [0, 24], "posts": 0}))
-		var door := _lot_local(L, 0.0, float(L.get("d", 10.0)) * 0.5 + 1.8)
-		var cen := Vector2(float(L["x"]), float(L["z"]))
-		var ppl_cap := maxi(2, int(L.get("people", 4)))
-		var beds: Array = []
-		# the drawn beds of the furnishing plan (XaFurnish, the records er_interiors lays), a place a sleeper; the grid
-		# only for a lot with none drawn
-		var fbeds: Array = XaFurnish.plan_lot(L)["beds"]
-		if not fbeds.is_empty():
-			# one sleeper a point: the plan can give a point twice (a shared room's beds laid over the room's own), and
-			# two sleepers were put on it (C8)
-			var seen_b := {}
-			for bp: Vector2 in fbeds:
-				var kb := Vector2i(roundi(bp.x * 20.0), roundi(bp.y * 20.0))
-				if not seen_b.has(kb):
-					seen_b[kb] = true
-					beds.append(bp)
-			metrics["bed_points_twice"] = int(metrics.get("bed_points_twice", 0)) + fbeds.size() - beds.size()
-		else:
-			for bi in range(ppl_cap):
-				beds.append(_lot_local(L, (float(bi % 3) - 1.0) * 1.8, (float(bi / 3) - 0.5) * 1.6))
-		# the forecourt's standing spots: three rows of six before the door (KTownPlaces deals a slot a person, the later
-		# rounds in rings round them; with one row a crowded shop's rings ran past 12 m, its goods handed over that far)
-		var spots: Array = []
-		for row in range(3):
-			for si in range(6):
-				spots.append(_lot_local(L, (float(si) - 2.5) * 1.6, float(L.get("d", 10.0)) * 0.5 + 2.4 + 1.2 * float(row)))
-		var id := str(L["id"])
-		places[id] = {
-			"id": id, "key": key, "kind": str(r["kind"]), "acts": r["acts"], "hours": r["hours"],
-			"posts": int(r.get("posts", 0)), "outdoor": bool(r.get("outdoor", false)),
-			"shop": r.get("shop", []), "recipe": {}, "lines": [], "hold": [], "keep": (r.get("keep", {}) as Dictionary).duplicate(),
-			"store": bool(r.get("store", false)),
-			"door": door, "centre": cen, "beds": beds, "spots": spots, "taken": {},
-			"residents": [], "workers": [], "stock": {}, "cash": 40.0, "lot": L,
-			"is_isle": cen.y < -300.0,
-		}
-		place_ids.append(id)
-		_place_lines(places[id], r.get("lines", []), r.has("posts"))
+## what a lot is in the town's life: its ROLE row, a venue's by its lot id, a house for the rest
+func _role_of(L: Dictionary) -> Dictionary:
+	return VENUE_ROLE.get(str(L["id"]), ROLE.get(str(L["key"]), {"kind": "house", "acts": ["SLEEP", "EAT", "RELAX"], "hours": [0, 24], "posts": 0}))
 
+
+func _register_lot(L: Dictionary) -> void:
+	var key := str(L["key"])
+	var r: Dictionary = _role_of(L)
+	var door := _lot_local(L, 0.0, float(L.get("d", 10.0)) * 0.5 + 1.8)
+	var cen := Vector2(float(L["x"]), float(L["z"]))
+	var ppl_cap := maxi(2, int(L.get("people", 4)))
+	var beds: Array = []
+	# the drawn beds of the furnishing plan (XaFurnish, the records er_interiors lays), a place a sleeper; the grid
+	# only for a lot with none drawn
+	var fbeds: Array = XaFurnish.plan_lot(L)["beds"]
+	if not fbeds.is_empty():
+		# one sleeper a point: the plan can give a point twice (a shared room's beds laid over the room's own), and
+		# two sleepers were put on it (C8)
+		var seen_b := {}
+		for bp: Vector2 in fbeds:
+			var kb := Vector2i(roundi(bp.x * 20.0), roundi(bp.y * 20.0))
+			if not seen_b.has(kb):
+				seen_b[kb] = true
+				beds.append(bp)
+		metrics["bed_points_twice"] = int(metrics.get("bed_points_twice", 0)) + fbeds.size() - beds.size()
+	else:
+		for bi in range(ppl_cap):
+			beds.append(_lot_local(L, (float(bi % 3) - 1.0) * 1.8, (float(bi / 3) - 0.5) * 1.6))
+	# the forecourt's standing spots: three rows of six before the door (KTownPlaces deals a slot a person, the later
+	# rounds in rings round them; with one row a crowded shop's rings ran past 12 m, its goods handed over that far)
+	var spots: Array = []
+	for row in range(3):
+		for si in range(6):
+			spots.append(_lot_local(L, (float(si) - 2.5) * 1.6, float(L.get("d", 10.0)) * 0.5 + 2.4 + 1.2 * float(row)))
+	var id := str(L["id"])
+	places[id] = {
+		"id": id, "key": key, "kind": str(r["kind"]), "acts": r["acts"], "hours": r["hours"],
+		"posts": int(r.get("posts", 0)), "outdoor": bool(r.get("outdoor", false)),
+		"shop": r.get("shop", []), "recipe": {}, "lines": [], "hold": [], "keep": (r.get("keep", {}) as Dictionary).duplicate(),
+		"store": bool(r.get("store", false)),
+		"door": door, "centre": cen, "drawn_beds": not fbeds.is_empty(), "beds": beds, "spots": spots, "taken": {},
+		"residents": [], "workers": [], "stock": {}, "cash": 40.0, "lot": L,
+		"is_isle": cen.y < -300.0,
+	}
+	place_ids.append(id)
+	_place_lines(places[id], r.get("lines", []), r.has("posts"))
+
+
+func _register_gathering() -> void:
 	# Add open Market Square & Great Caravan Halt gathering places
 	places["er.square"] = {
 		"id": "er.square", "key": "er.square", "kind": "square", "acts": ["SOCIALIZE", "PLAY", "DRINK"],
@@ -337,8 +390,6 @@ func _register_places() -> void:
 		"taken": {}, "residents": [], "workers": [], "stock": {}, "cash": 0.0, "is_isle": false,
 	}
 	place_ids.append("er.halt")
-	_lay_containers()
-	_set_keeps()
 
 
 ## a works' lines from the registry (KTownLines.place): read, gated by the polity's techs, its posts theirs when it names
@@ -398,37 +449,48 @@ func _set_keeps() -> void:
 
 ## each place that keeps goods holds them in drawn containers (er_goods.gd: its room's chests, bins and barrels and the
 ## store pieces laid along its free walls; the quay's and the racks' on their lots): its room is what they hold (I4)
-func _lay_containers() -> void:
-	var n_laid := 0
+var _drawn_y := {}
+func _containers_open() -> void:
+	metrics["store_pieces_laid"] = 0
 	# (each lot at the height the town draws it, its footing over the ground: the laid plan's y is its middle's ground,
 	# up to 2.8 m off on a slope, and a piece seated by it stood under a teahouse's floor or a citadel's rooms)
-	var drawn_y := {}
+	_drawn_y = {}
 	if town != null and town.has_method("_plan_lots"):
 		for DL_v: Variant in (town.call("_plan_lots") as Array):
-			drawn_y[str((DL_v as Dictionary).get("id", ""))] = float((DL_v as Dictionary).get("y", 0.0))
+			_drawn_y[str((DL_v as Dictionary).get("id", ""))] = float((DL_v as Dictionary).get("y", 0.0))
+
+
+func _lay_place(id: String) -> void:
+	var p: Dictionary = places[id]
+	if not p.has("lot"):
+		p["containers"] = []
+		p["cap_kg"] = 0.0
+		p["cap_m3"] = 0.0
+		return
+	var Lc: Dictionary = p["lot"]
+	if _drawn_y.has(str(Lc.get("id", ""))):
+		Lc = Lc.duplicate()
+		Lc["y"] = _drawn_y[str(Lc.get("id", ""))]
+	var recs: Array = ErGoods.containers(Lc, str(p["kind"]) if _keeps(p) else "", bool(p["outdoor"]), ground)
+	var kg := 0.0
+	var m3 := 0.0
+	for r_v: Variant in recs:
+		kg += float((r_v as Dictionary)["kg"])
+		m3 += float((r_v as Dictionary)["m3"])
+		if bool((r_v as Dictionary)["laid"]):
+			metrics["store_pieces_laid"] += 1
+	p["containers"] = recs
+	p["cap_kg"] = kg
+	p["cap_m3"] = m3
+
+
+## the places with containers, in place_ids' order: nothing else ever holds stock, so a search for goods reads only these
+var stock_ids: Array = []
+func _index_stores() -> void:
+	stock_ids.clear()
 	for id: String in place_ids:
-		var p: Dictionary = places[id]
-		if not p.has("lot"):
-			p["containers"] = []
-			p["cap_kg"] = 0.0
-			p["cap_m3"] = 0.0
-			continue
-		var Lc: Dictionary = p["lot"]
-		if drawn_y.has(str(Lc.get("id", ""))):
-			Lc = Lc.duplicate()
-			Lc["y"] = drawn_y[str(Lc.get("id", ""))]
-		var recs: Array = ErGoods.containers(Lc, str(p["kind"]) if _keeps(p) else "", bool(p["outdoor"]), ground)
-		var kg := 0.0
-		var m3 := 0.0
-		for r_v: Variant in recs:
-			kg += float((r_v as Dictionary)["kg"])
-			m3 += float((r_v as Dictionary)["m3"])
-			if bool((r_v as Dictionary)["laid"]):
-				n_laid += 1
-		p["containers"] = recs
-		p["cap_kg"] = kg
-		p["cap_m3"] = m3
-	metrics["store_pieces_laid"] = n_laid
+		if float((places[id] as Dictionary).get("cap_kg", 0.0)) > 0.0:
+			stock_ids.append(id)
 
 
 ## a place that keeps goods: a shop, a store, a works
@@ -491,9 +553,12 @@ func _tier_for_place(p: Dictionary, i: int) -> String:
 	return "town"
 
 
-func _populate() -> void:
-	var mainland_works: Array = []
-	var isle_works: Array = []
+var _works := {false: [], true: []}      # the posts to deal (an entry a post), the mainland's and the isle's
+var _lot_n := {}                          # home -> how many live there
+var _bed_at: Array = []
+func _people_open() -> void:
+	var mainland_works: Array = _works[false]
+	var isle_works: Array = _works[true]
 	for id: String in place_ids:
 		var p: Dictionary = places[id]
 		var posts := int(p["posts"])
@@ -505,7 +570,7 @@ func _populate() -> void:
 
 	# a house holds as many as its drawn beds: the lot's census ran past them in some houses, and the rest shared a bed
 	# (beds[k % beds.size()], C8 85). Those over are lodged in houses of the same shore with beds to spare
-	var lot_n := {}
+	var lot_n: Dictionary = _lot_n
 	var over := {false: 0, true: 0}
 	for id: String in place_ids:
 		var p0: Dictionary = places[id]
@@ -528,71 +593,79 @@ func _populate() -> void:
 
 	# the beds by home (KTownPlaces: one bed a sleeper, dealt in the order the furnishing plan lays them)
 	var bed_home: Array = []
-	var bed_at: Array = []
+	var bed_at: Array = _bed_at
 	for id_b: String in place_ids:
 		for b_v: Variant in (places[id_b] as Dictionary)["beds"]:
 			bed_home.append(id_b)
 			bed_at.append(b_v)
 	places_reg.beds_open(bed_home)
-	var iwi := 0
-	var isle_free: Array = isle_works.duplicate()
-	var ci := 0
-	for id: String in place_ids:
-		var p: Dictionary = places[id]
-		if not p.has("lot"):
-			continue
-		var L: Dictionary = p["lot"]
-		var n := int(lot_n.get(id, 0))
-		if n <= 0 or (p["beds"] as Array).is_empty():
-			continue
-		var is_isle := bool(p.get("is_isle", false))
-		var hh := {
-			"id": "hh.%d" % households.size(),
+
+
+## a home's household and its people, a bed each
+func _people_of(id: String) -> void:
+	var p: Dictionary = places[id]
+	if not p.has("lot"):
+		return
+	var L: Dictionary = p["lot"]
+	var n := int(_lot_n.get(id, 0))
+	if n <= 0 or (p["beds"] as Array).is_empty():
+		return
+	var is_isle := bool(p.get("is_isle", false))
+	var ci := citizens.size()
+	var hh := {
+		"id": "hh.%d" % households.size(),
+		"home": id,
+		"members": [],
+		"pantry": {"grain": 10.0, "fish": 6.0, "fruit": 6.0, "water": 20.0},
+		"purse": 45.0 + 40.0 * _h(ci, 7),
+		"surname": ["Qorban", "Salim", "Vardhaman", "Tashkent", "Miras", "Kiran", "Oidong", "Shamsi"][households.size() % 8],
+	}
+	households.append(hh)
+	_hh_by[str(hh["id"])] = hh
+	for k in range(n):
+		var age := "child" if k >= 2 and _h(ci, 1) < 0.35 else ("elder" if k >= 2 and _h(ci, 2) < 0.15 else "adult")
+		var tier := _tier_for_place(p, ci)
+		var w := ""             # (dealt below, once everyone is housed)
+		var c := {
+			"id": "er.cit.%d" % ci,
 			"home": id,
-			"members": [],
-			"pantry": {"grain": 10.0, "fish": 6.0, "fruit": 6.0, "water": 20.0},
-			"purse": 45.0 + 40.0 * _h(ci, 7),
-			"surname": ["Qorban", "Salim", "Vardhaman", "Tashkent", "Miras", "Kiran", "Oidong", "Shamsi"][households.size() % 8],
+			"hh": hh["id"],
+			"bed": _bed_at[places_reg.bed_take(id)],   # (n is at most the house's beds: lot_n above)
+			"age": age,
+			"people": "xanadu",
+			"tier": tier,
+			"body": "mpfb_male" if _h(ci, 9) < 0.52 else "mpfb_female",
+			"role": tier,
+			"group": "town",
+			"work": w,
+			"shift": "early" if _h(ci, 5) < 0.6 else "late",
+			"needs": {"eat": 0.75, "drink": 0.75, "sleep": 0.65, "social": 0.65, "rest": 0.75},
+			"act": "IDLE",
+			"place": id,
+			"spot": p["door"],
+			"pos": p["door"],
+			"path": [],
+			"t0": 0.0,
+			"t1": 0.0,
+			"task_end": 0.0,
+			"name": "%s %s" % [["Ayan", "Zara", "Sorab", "Meera", "Khosrow", "Laleh", "Darius", "Nadia"][ci % 8], hh["surname"]],
+			"seed": ci,
+			"heat": 0.0,
+			"exposure": "home",
+			"is_isle": is_isle,
 		}
-		households.append(hh)
-		for k in range(n):
-			var age := "child" if k >= 2 and _h(ci, 1) < 0.35 else ("elder" if k >= 2 and _h(ci, 2) < 0.15 else "adult")
-			var tier := _tier_for_place(p, ci)
-			var w := ""             # (dealt below, once everyone is housed)
-			var c := {
-				"id": "er.cit.%d" % ci,
-				"home": id,
-				"hh": hh["id"],
-				"bed": bed_at[places_reg.bed_take(id)],   # (n is at most the house's beds: lot_n above)
-				"age": age,
-				"people": "xanadu",
-				"tier": tier,
-				"body": "mpfb_male" if _h(ci, 9) < 0.52 else "mpfb_female",
-				"role": tier,
-				"group": "town",
-				"work": w,
-				"shift": "early" if _h(ci, 5) < 0.6 else "late",
-				"needs": {"eat": 0.75, "drink": 0.75, "sleep": 0.65, "social": 0.65, "rest": 0.75},
-				"act": "IDLE",
-				"place": id,
-				"spot": p["door"],
-				"pos": p["door"],
-				"path": [],
-				"t0": 0.0,
-				"t1": 0.0,
-				"task_end": 0.0,
-				"name": "%s %s" % [["Ayan", "Zara", "Sorab", "Meera", "Khosrow", "Laleh", "Darius", "Nadia"][ci % 8], hh["surname"]],
-				"seed": ci,
-				"heat": 0.0,
-				"exposure": "home",
-				"is_isle": is_isle,
-			}
-			citizens.append(c)
-			(hh["members"] as Array).append(c["id"])
-			ci += 1
+		citizens.append(c)
+		(hh["members"] as Array).append(c["id"])
+		ci += 1
+
+
+func _people_close() -> void:
+	var isle_works: Array = _works[true]
+	var isle_free: Array = isle_works.duplicate()
+	var iwi := 0
 	# the posts, dealt shortest walk first over the whole town (RECONCILE step 2: at the one pace a walk across the city
 	# takes hours; posts were dealt in list order, which sent some a kilometre to work)
-	_deal_posts(false, mainland_works)
+	_deal_posts(false, _works[false])
 	_deal_posts(true, isle_free)
 	# (on the isle, more hands than posts: the rest share them, as before)
 	for c_r: Dictionary in citizens:
@@ -648,7 +721,7 @@ const RAW_SEED := {"iron": 20.0, "timber": 10.0, "charcoal": 20.0, "fuelwood": 8
 ## the opening stocks, into the containers (what does not fit is not there): what each place keeps (_set_keeps), then the
 ## stores' own, then a works' first wares
 func _seed_stocks() -> void:
-	money["treasury"] = 2400.0
+	money["treasury"] = opening_treasury
 	for id: String in place_ids:
 		var p: Dictionary = places[id]
 		for gk: String in (p["keep"] as Dictionary):
@@ -666,7 +739,7 @@ func _seed_stocks() -> void:
 			for go: String in (rc["out"] as Dictionary):
 				KTownStore.put(p, go, float((l_v as Dictionary)["nominal"]) * float(rc["out"][go]) * 9.0, ErGoods.KG_M3)
 	books = KTownBooks.new()
-	governor = KTownGovern.new(GOVERN)
+	governor = KTownGovern.new(govern_cfg)
 
 
 func _sum_goods() -> Dictionary:
@@ -744,6 +817,10 @@ func _open_money() -> void:
 	for id2: String in kmoney.get("order"):
 		_mirror(id2)
 	kmoney.call("open_books")
+
+
+## the goods' rows in the item book every town shares (KItems, so on the main thread; the accounts are the town's own)
+func _register_goods() -> void:
 	var specs := {}
 	for g: String in PRICE:
 		specs["er_" + g] = {"label": g.replace("_", " ").capitalize(), "unit_kg": 1.0, "food": FOOD.has(g), "stack": 50}
@@ -769,10 +846,8 @@ func _mirror(id: String) -> void:
 		if not p.is_empty():
 			p["cash"] = v
 	elif id.begins_with("hh:"):
-		for hh: Dictionary in households:
-			if str(hh["id"]) == id.substr(3):
-				hh["purse"] = v
-				return
+		if _hh_by.has(id.substr(3)):
+			_hh_by[id.substr(3)]["purse"] = v
 	elif id.begins_with("cv:"):
 		for cv: Dictionary in caravans:
 			if str(cv["id"]) == id.substr(3):
@@ -843,19 +918,17 @@ func _hour_of(t: float) -> float:
 	return fposmod(t / 60.0, 24.0)
 
 
+var _hh_by := {}                  # household id -> its record
 func _hh(c: Dictionary) -> Dictionary:
-	for hh_v: Variant in households:
-		if str((hh_v as Dictionary)["id"]) == str(c["hh"]):
-			return hh_v as Dictionary
-	return households[0] as Dictionary
+	return _hh_by.get(str(c["hh"]), households[0])
 
 
 func _store_for(g: String) -> Dictionary:
-	for id: String in place_ids:
+	for id: String in stock_ids:
 		var p: Dictionary = places[id]
 		if bool(p.get("store", false)) and float((p["stock"] as Dictionary).get(g, 0.0)) > 0.0:
 			return p
-	for id: String in place_ids:
+	for id: String in stock_ids:
 		var p2: Dictionary = places[id]
 		if (p2.get("shop", []) as Array).has(g):
 			return p2
@@ -867,7 +940,7 @@ func _food_near(c: Dictionary) -> Dictionary:
 	var at: Vector2 = c["spot"] as Vector2
 	var best: Dictionary = {}
 	var bd := INF
-	for id: String in place_ids:
+	for id: String in stock_ids:
 		var p: Dictionary = places[id]
 		# (on its own side of the water: the isle's folk buy on the isle, the mainland's on the mainland)
 		if bool(p.get("is_isle", false)) != bool(c.get("is_isle", false)) or not (bool(p.get("store", false)) or not (p.get("shop", []) as Array).is_empty()):
@@ -1042,8 +1115,19 @@ func _assign(c: Dictionary, dest: String, act: String, dur: float, at: Variant =
 		if ring > int(metrics.get("slot_ring_max", 0)):
 			metrics["slot_ring_max"] = ring
 			metrics["slot_ring_at"] = "%s (%s, %s)" % [dest, str(p["key"]), act]
-	var route := find_route(here, p["door"] if not bool(p["outdoor"]) else target)
-	if not bool(p["outdoor"]):
+	# (a building by its door; so a garden, its spots each side of a terrace's wall, when it says "by_door")
+	var by_door: bool = not bool(p["outdoor"]) or bool(p.get("by_door", false))
+	var route: Array = []
+	var from: Dictionary = places.get(str(c["place"]), {}) if leave_by_door and not was_moving else {}
+	if not from.is_empty() and str(from["id"]) == dest:
+		route = [here]                          # (across the room, not out by the streets)
+		by_door = true
+	elif not from.is_empty() and (not bool(from["outdoor"]) or bool(from.get("by_door", false))):
+		route = [here]
+		route.append_array(find_route(from["door"], p["door"] if by_door else target))
+	else:
+		route = find_route(here, p["door"] if by_door else target)
+	if by_door:
 		route.append(target)
 	var L := 0.0
 	for i in range(route.size() - 1):
@@ -1072,12 +1156,12 @@ const DOLE_FLOOR := 100.0
 ## enough of `c`'s household are on a BUY or carrying a bag with a meal in it: one shopper for every eight in the house (a
 ## bag feeds about that many a day; a barracks sends several)
 func _food_coming(c: Dictionary) -> bool:
-	var hid := str(c["hh"])
 	var want: int = maxi(1, ceili(float((_hh(c)["members"] as Array).size()) / 8.0))
 	var going := 0
-	for o: Dictionary in citizens:
-		if str(o["id"]) == str(c["id"]) or str(o["hh"]) != hid:
+	for oid: String in (_hh(c)["members"] as Array):
+		if oid == str(c["id"]):
 			continue
+		var o: Dictionary = citizens[int(oid.get_slice(".", 2))]      # (er.cit.<its index>)
 		var bag: Dictionary = o.get("bag", {})
 		var fed := str(o["act"]) == "BUY"
 		for g: String in FOOD:
@@ -1196,7 +1280,7 @@ func _books_totals() -> Dictionary:
 ## what the places (not the houses' pantries) and the hands with a load hold of every good
 func _town_stock() -> Dictionary:
 	var pos := {}
-	for id: String in place_ids:
+	for id: String in stock_ids:
 		var st: Dictionary = (places[id] as Dictionary)["stock"]
 		for g: String in st:
 			pos[g] = float(pos.get(g, 0.0)) + float(st[g])
@@ -1217,7 +1301,7 @@ func _govern_hour() -> void:
 			works[id] = places[id]["recipe"]
 	var view := KTownLines.govern_view(works)
 	var pos := _town_stock()
-	gov_k = governor.call("look", clock_min, books, view[0], view[1], func(g: Variant) -> float: return float(pos.get(g, 0.0)), GOVERN_POLICY)
+	gov_k = governor.call("look", clock_min, books, view[0], view[1], func(g: Variant) -> float: return float(pos.get(g, 0.0)), govern_policy)
 
 
 ## the hour's work, on the registry: first what has waited out its hold comes out, then each works' lines run for the hands
@@ -1227,8 +1311,8 @@ func _produce_hour() -> void:
 	var present := KTownWork.present_by_place(citizens, clock_min)
 	var left := {}
 	var stock := _town_stock()
-	for gp: String in GOVERN_POLICY:
-		left[gp] = maxf(0.0, float(GOVERN_POLICY[gp]["max"]) - float(stock.get(gp, 0.0)))
+	for gp: String in govern_policy:
+		left[gp] = maxf(0.0, float(govern_policy[gp]["max"]) - float(stock.get(gp, 0.0)))
 	if not metrics.has("line_diag"):
 		metrics["line_diag"] = {}
 		metrics["batches"] = {}
@@ -1278,7 +1362,7 @@ func _spare(p: Dictionary, g: String) -> float:
 func _source_for(g: String, but: String) -> Dictionary:
 	var best: Dictionary = {}
 	var bq := 0.05
-	for id: String in place_ids:
+	for id: String in stock_ids:
 		var p: Dictionary = places[id]
 		if id == but or bool(p.get("is_isle", false)) or not (p["stock"] as Dictionary).has(g):
 			continue
@@ -1292,7 +1376,7 @@ func _source_for(g: String, but: String) -> Dictionary:
 ## the hour's wants: each place under three quarters of its keep of a good, as many loads as fill it
 func _plan_jobs() -> void:
 	KTownCarry.reopen(book)
-	for id: String in place_ids:
+	for id: String in stock_ids:
 		var p: Dictionary = places[id]
 		if bool(p.get("is_isle", false)):
 			continue
@@ -1396,7 +1480,7 @@ func _import_want(g: String) -> float:
 	var rt: Dictionary = books.call("rate", g, clock_min, ["used", "made"])
 	var use := maxf(0.0, float(rt.get("used", 0.0)) - float(rt.get("made", 0.0)))
 	var floor_kg := 0.0
-	for id: String in place_ids:
+	for id: String in stock_ids:
 		floor_kg += float(((places[id] as Dictionary)["keep"] as Dictionary).get(g, 0.0))
 	return maxf(0.0, maxf(floor_kg * 1.3, IMPORT_DAYS * use) - float(_town_stock().get(g, 0.0)))
 
@@ -1405,7 +1489,7 @@ func _import_want(g: String) -> float:
 func _halt_store(cv: Dictionary) -> Dictionary:
 	var end: Vector2 = (cv["route"] as Array)[-1]
 	var best: Dictionary = {}
-	for id: String in place_ids:
+	for id: String in stock_ids:
 		var p: Dictionary = places[id]
 		if bool(p.get("store", false)) and float(p.get("cap_kg", 0.0)) > 0.0 and not bool(p.get("is_isle", false)):
 			if best.is_empty() or end.distance_to(p["door"]) < end.distance_to(best["door"]):
@@ -1422,7 +1506,7 @@ const SPOIL := {"fruit": 0.04, "fish": 0.25, "salted-fish": 0.004, "grain": 0.00
 
 func _end_of_day() -> void:
 	var stores: Array = []
-	for id_s: String in place_ids:
+	for id_s: String in stock_ids:
 		stores.append((places[id_s] as Dictionary)["stock"])
 	var rot: Dictionary = KTownSpoil.night(stores, SPOIL, {"whole": false})
 	for g_s: Variant in rot:
@@ -1599,9 +1683,16 @@ func _tick_caravans() -> void:
 
 
 func _trade_caravan(cv: Dictionary) -> void:
+	if _trade_in(cv):
+		_trade_out(cv)
+		metrics["caravan_trades"] += 1
+
+
+## what the town buys of a train, set down in the store at the halt -> false when there is none there
+func _trade_in(cv: Dictionary) -> bool:
 	var store := _halt_store(cv)
 	if store.is_empty():
-		return
+		return false
 	for g: String in (cv["cargo"] as Dictionary).keys():
 		# (what the store's containers have room for, and the treasury can pay)
 		var q := minf(minf(float((cv["cargo"] as Dictionary)[g]), room_for(store, g)), _import_want(g))
@@ -1609,6 +1700,11 @@ func _trade_caravan(cv: Dictionary) -> void:
 		q = _put(store, g, pay / maxf(float(PRICE[g]) * 0.85, 0.01))
 		(cv["cargo"] as Dictionary)[g] = float((cv["cargo"] as Dictionary)[g]) - q
 		_pay(TREASURY, _acct_cv(cv), q * float(PRICE[g]) * 0.85, "caravan goods")
+	return true
+
+
+## what the train buys of the town's make
+func _trade_out(cv: Dictionary) -> void:
 	# what it buys is carried to the halt by the hands at work where it is kept, HAUL_KG a hand, and paid for as it comes
 	# aboard (_haul_done). Before, it went from the store into the packs at once, 400-500 m off (RECONCILE step 2a). Each
 	# hand's load is a want on the one book (KTownCarry), from the store to the halt for this train, claimed by the hand
@@ -1644,7 +1740,6 @@ func _trade_caravan(cv: Dictionary) -> void:
 			var bp: Dictionary = _caravan_pose(cv, int(metrics.get("caravan_hauls", 0)) % n_b, float(cv["t_arrive"]))
 			_assign(c_h, halt, "HAUL", 3.0, bp.get("pos", null))
 			metrics["caravan_hauls"] = int(metrics.get("caravan_hauls", 0)) + 1
-	metrics["caravan_trades"] += 1
 
 
 # ---------------------------------------------------------------------------------------------------------- the isle's boat
@@ -2094,14 +2189,42 @@ func _want_pos(c: Dictionary) -> Dictionary:
 	return {"pos": c["spot"], "yaw": float(int(c["seed"]) % 360) * 0.0174533, "moving": false, "outdoor": not indoor}
 
 
+## those out of doors within EMBODY_RADIUS of the eye, [distance, id]; metrics["outdoor"] all who are out
+func _embody_cands(vp: Vector2) -> Array:
+	var cands: Array = []
+	var outdoor := 0
+	for c_v: Variant in citizens:
+		var c: Dictionary = c_v
+		var cp := citizen_pos(c)
+		if not bool(cp["outdoor"]):
+			continue
+		outdoor += 1
+		var d: float = (cp["pos"] as Vector2).distance_to(vp)
+		if d < EMBODY_RADIUS:
+			cands.append([d, c["id"]])
+	metrics["outdoor"] = outdoor
+	return cands
+
+
+## a walk out of a building starts at its door (a great house's far rooms are nearer the street behind it), one within a place
+## keeps off the streets: on in the city, whose halls are 60 m deep
+var leave_by_door := false
+
+
+## the clock set, not walked through (a step past jump_min, or back): everyone chooses again where the hour finds them
+var jump_min := 720.0
+func _jump_to(target: float) -> void:
+	clock_min = target
+	for c_v: Variant in citizens:
+		_choose_task(c_v as Dictionary)
+		KMover.warp(c_v as Dictionary, "jump")
+
+
 func tick_frame(dt: float, day: float, hour: float, viewer_pos: Vector3) -> void:
 	var target: float = day * 1440.0 + hour * 60.0
 	var clock_was: float = clock_min
-	if target < clock_min - 1.0 or target - clock_min > 720.0:
-		clock_min = target
-		for c_v: Variant in citizens:
-			_choose_task(c_v as Dictionary)
-			KMover.warp(c_v as Dictionary, "jump")       # (the clock set, not walked through)
+	if target < clock_min - 1.0 or target - clock_min > jump_min:
+		_jump_to(target)
 	elif target > clock_min:
 		step_minutes(target - clock_min)
 	time_moves = absf(clock_min - clock_was) > 1e-7
@@ -2118,18 +2241,8 @@ func tick_frame(dt: float, day: float, hour: float, viewer_pos: Vector3) -> void
 	var npcs: Array = crowd.get("npcs")
 	var vp := Vector2(viewer_pos.x, viewer_pos.z)
 	if reassign:
-		var cands: Array = []
-		var outdoor := 0
-		for c_v: Variant in citizens:
-			var c: Dictionary = c_v
-			var cp := citizen_pos(c)
-			if not bool(cp["outdoor"]):
-				continue
-			outdoor += 1
-			var d: float = (cp["pos"] as Vector2).distance_to(vp)
-			if d < EMBODY_RADIUS:
-				cands.append([d, c["id"]])
-		metrics["outdoor"] = outdoor
+		var cands: Array = _embody_cands(vp)
+		var outdoor := int(metrics["outdoor"])
 		cands.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
 		_slot_to_cit = {}
 		for i in range(mini(npcs.size(), cands.size())):
@@ -2169,12 +2282,19 @@ func tick_frame(dt: float, day: float, hour: float, viewer_pos: Vector3) -> void
 			e["idle_clip"] = str(fr["clip"])
 			continue
 		e.erase("seat_k")
-		e["exact_y"] = false
-		e["world_pos"] = Vector3(pos2.x, ground.height_at(pos2.x, pos2.y), pos2.y)
+		var gy: float = ground.height_at(pos2.x, pos2.y)
+		var sy := _stand_y(pos2, gy)
+		e["exact_y"] = absf(sy - gy) > 0.03     # (on a plinth: the ground's own height is under it)
+		e["world_pos"] = Vector3(pos2.x, sy, pos2.y)
 		e["yaw"] = float(cp2["yaw"])
 		e["moving"] = bool(cp2["moving"]) and time_moves
 		e["idle_clip"] = "idle"
 	crowd.call("step_external_pool", dt, viewer_pos, _slot_to_cit)
+
+
+## where the feet of one drawn at `p` are, over ground of height `gy`: the ground, unless the town knows what is laid on it
+func _stand_y(_p: Vector2, gy: float) -> float:
+	return gy
 
 
 # ---------------------------------------------------------------------------------------------------------- Host / Test Hooks

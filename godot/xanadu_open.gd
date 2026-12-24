@@ -1760,6 +1760,8 @@ func _process(dt: float) -> void:
 			tt_busy = bool(twins_tubes_mount.call("is_busy"))
 		if placed_sites_mount != null and bool(placed_sites_mount.get("auto")) and not lt_busy and not ph_busy and not tb_busy and not er_busy and not ci_busy and not ss_busy and not tt_busy:
 			placed_sites_mount.call("update", cam.global_position)
+	if erehwon_mount != null:
+		erehwon_mount.call("tick", dt, float(sky.day), float(sky.hour), cam.global_position)
 	if placed_sites_mount != null:
 		placed_sites_mount.call("tick", dt, float(sky.day), float(sky.hour), cam.global_position)
 	if twins_tubes_mount != null:

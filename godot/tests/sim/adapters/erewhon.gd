@@ -307,7 +307,7 @@ func stores() -> Variant:
 ## the shoppers carrying their bags home (BAG_KG) and the hands carrying a caravan's purchase to the halt (HAUL_KG)
 func carriers() -> Variant:
 	var out: Array = []
-	var cm: Dictionary = (sim.get_script() as GDScript).get_script_constant_map()
+	var cm: Dictionary = (ErSim as GDScript).get_script_constant_map()
 	for c: Dictionary in cits:
 		if not (c.get("bag", {}) as Dictionary).is_empty():
 			out.append({"id": str(c["id"]) + " (bag)", "kg": float(sim.call("_bag_kg", c)), "cap_kg": float(cm["BAG_KG"])})

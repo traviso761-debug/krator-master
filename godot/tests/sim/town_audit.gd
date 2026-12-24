@@ -30,6 +30,7 @@ const ADAPTERS := {
 	"skywatch": "res://tests/sim/adapters/skywatch.gd",
 	"battered_port": "res://tests/sim/adapters/battered_port.gd",
 	"erewhon": "res://tests/sim/adapters/erewhon.gd",
+	"erehwon_city": "res://tests/sim/adapters/erehwon_city.gd",
 	"girder": "res://tests/sim/adapters/girder.gd",
 	"mavs_refuge": "res://tests/sim/adapters/mavs_refuge.gd",
 	"pinnacle_rock": "res://tests/sim/adapters/pinnacle_rock.gd",

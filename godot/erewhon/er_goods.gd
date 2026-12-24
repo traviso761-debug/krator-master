@@ -32,6 +32,7 @@ const STORE_PIECES := {
 	"market": ["xanadu_trade_barrel", 6],
 	"harbour": ["xanadu_trade_barrel", 4],
 	"shade": ["xanadu_trade_barrel", 3],      # the palace garden's fruit and honey
+	"depot": ["xanadu_trade_bin", 16],        # a district's market in Erehwon City (xanadu/xa_placed_erehwon_sim.gd), its trains' and barges' goods
 }
 
 

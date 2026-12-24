@@ -1395,7 +1395,47 @@ The audit comes first, so every later step is measured. Each step keeps every to
   pack and draw 135 to 218 boxes each); `data/xanadu-drawn` (the open world's ground: copy it, then `bake_se_expansion.py
   --pins-only`). `--no-life` also leaves out the plants, so the placed sites test's two plant checks fail with it.
 - **A town's sim in the open world has a pattern now:** Esper's, in `xanadu/xa_placed_sites_mount.gd` `_start_sim` and
-  `xa_placed_esper_sim.gd`. Erewhon's city is drawn there (`xa_erehwon_city_mount.gd`) without its sim; Longsong is not.
+  `xa_placed_esper_sim.gd`. Erehwon City has its own now (below); Longsong is not placed there.
+
+**Erehwon City's people in the open world (2026-12-24, `claude/town-audit-adapters-c95cc8`; the owner: "the whole city").**
+`xanadu/xa_placed_erehwon_sim.gd` is Erewhon's sim (`er_sim_layer.gd`) on the 1,524 buildings the open world draws. The mount
+(`xa_erehwon_city_mount.gd`) starts it when the city stands; `--no-erehwon-sim` leaves it out.
+
+- **Who.** 15,014 people, one a drawn bed; the other 18,574 of the census are totals (`KTownAbstract`), fed apart.
+- **Roles** by a building's piece without its variant (`ROLES`). The kilns, quarry, mint, lacquer works, mills, generators and
+  dock yards have hands at posts and make nothing: their goods are not among Erewhon's yet.
+- **District markets.** Six quays and thirty more buildings, chosen to be near the most people, then by the streets for
+  houses a terrace wall cuts off. A barge or a pack train a day to each, sized to what it is short of; its porters
+  carry on to the shops and works round it.
+- **Suppliers are a list** (`SUPPLIERS`: the road's end, what it can send). The farms round the city and the upland hamlets
+  the owner plans are rows to add. `sends` is unlimited for now and is not read yet.
+- **The books are not balanced on purpose** (the owner, until the kingdom is there): the treasury (90,000 qud) is filled back
+  each night and booked as imported, about 8,000 qud a day.
+- **Time.** Tasks end off a list by the minute, needs are drained when a task ends, the hour's work runs a piece a frame, all
+  within 4 ms a frame (`TICK_MS`). The setup's plain data and the 150 minutes lived before the start run on a worker. Out of
+  range the people sleep; back in range they choose again at the clock, and nobody lived the time between.
+- **Erewhon's own scene is unchanged:** its setup is the same work in named steps; two days 25 / 0 with the same goods,
+  people and walking as before the split, `erewhon_test` 45 / 0.
+- **Checked.** `town_audit --town=erehwon_city --days=1` 23 / 1 / 1, walking 7.3%, about seven minutes to run.
+  `tests/xanadu_erehwon_sim_test.gd -- --drawn` 24 / 0: 0.12-0.18 ms a frame on average and 4-14 ms the longest (headless, no
+  crowd drawn), 1.5-8 s of setup on the worker and 66-140 ms the longest frame of it, 47-65 ms the longest frame when the city
+  is come back to (145 ms once, with the machine out of memory). The figures move with what else the machine is doing.
+- **Feet.** The bare ground height sank those beside a house in its plinth (195 of 203 on one). `_stand_y` casts a ray down
+  on the plinths, the garden paving and the ground, past the houses' bodies. In shots at 11:00 people walk the streets clothed
+  and on the ground. The crowd draws the 60 nearest; about 174 were in reach of the chorten.
+- **Left open.**
+  - C6a: 5 of 15,014 walked past the 107-minute bound. 28 houses have no food within 400 m by the streets and no building
+    near that could be a market.
+  - C10: nobody sits. The city's houses are not furnished inside in the open world, so neither the stores' containers nor
+    anyone indoors is drawn; the capacities are those of the furnishing plan.
+  - The barges are not drawn moving, and six beasts serve whichever train is nearest the eye.
+  - The isle's pleasure dome, ghat and teahouse have no beds, so no staff.
+  - Not audited past one day.
+  - Chorten `er:lm:545` stands against a shop row and all its standing spots are inside it (1 of 433 standing people, at 11:00).
+  - The open-world shots and a headless town test together ran this machine out of memory: a kit `.glb` failed to load and
+    `erewhon_test` failed 5 lake-town checks on massing. Alone it is 45 / 0. Look for `"mem" is null` before believing one.
+  - **Dropping the drawn city (13 km off) blocks a frame for about 82 s headless**, the sim's part 0.2 s. It was so before the
+    sim. Not timed in a windowed run; cause not found.
 
 ## 6. Keeping it from drifting again
 
