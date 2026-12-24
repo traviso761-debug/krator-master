@@ -265,8 +265,7 @@ ground" is metres in the drawn frame. Stations are built by this session; every 
     python openworld/xanadu-sphere/tools/west_shot_jobs.py <out dir>
     python tools/harness.py lock --priority --desc "<who>: west shots" --lane rtx -- <godot> --path godot res://xanadu_open.tscn -- --drawn --start=-22243,-6921 --shot-batch=<out dir>/jobs.json
 
-Results. The Bowl/SE and Twins tests ran on 20f925b01; after it only the west's files, the shader's `west_on` blocks and one
-moved call in `xanadu_open.gd` (`lend_rift`) changed.
+Results. The three Godot tests ran on the final code on 2026-12-23, after the crash fix; the bake check and the shots are of 2026-12-22.
 
 | Test | Result |
 |---|---|
@@ -292,7 +291,8 @@ cache off ran clean; `tests/atmos/atmos_library_read_test.gd` repeats the race.
 
 ## 7. Merging this branch
 
-A trial merge with `claude/merge-1205` (2026-12-23, `git merge-tree`; nothing written, nothing run) conflicts in three files. Keep both sides in each:
+A trial merge with `claude/merge-1205` (2026-12-23, `git merge-tree`; nothing written, nothing run) conflicts in three code files, and at the end of the
+two skill files (sections added on both sides: keep all, fix the numbers in `.claude/skills`, then `tools/sync_skills.py`). Keep both sides in each:
 
 | File | What meets |
 |---|---|
