@@ -2756,6 +2756,10 @@ func _invalidate_box_all(x0: float, z0: float, x1: float, z1: float) -> void:
 ## water, the ground's own contour. Lake Erehwon and the big lakes keep their rows (their shores are the bake's banks).
 ##   --lake-rows draws every lake as its rows (the before)
 const SHEET_MAX_M2 := 10.0e6
+const SHEET_MAX_REACH := 2.5e5        # height reads a sheet may cost: the cells its rows reach (see _sheet_index)
+const SHEET_MAX_GRID := 1.6e6         # and the cells of the box they lie in (three bytes each while it is built)
+const SHEET_WIDE_M2 := 2.4e7          # the west expansion's waters (gxw.*) are sheets to this area, on cells to SHEET_WIDE_CELL
+const SHEET_WIDE_CELL := 16.0
 const SHEET_REACH := 40.0            # metres past a row's box the flood may reach (the bake's grown cells and a cell's slack)
 const SHEET_CELLS := 160.0           # the grid's cells across the lake's longest side (between 4 and 10 m a cell)
 var _sheet_of := {}                  # row id -> the lake's key ("xd.lake.<k>"), for rows of lakes drawn as one sheet
@@ -2785,11 +2789,40 @@ func _sheet_index() -> void:
 		for L2: Dictionary in groups[key]:
 			var b: Array = L2["box"]
 			area += (float(b[2]) - float(b[0])) * (float(b[3]) - float(b[1]))
-		if area > SHEET_MAX_M2:
+		var wide := key.begins_with("gxw.")
+		if area > (SHEET_WIDE_M2 if wide else SHEET_MAX_M2):
+			continue
+		# A SHEET'S COST (the west expansion, 2026-12-22): _lake_sheet reads the ground at every cell its rows reach, on a grid
+		# over their whole box. A family of a bake that names its lakes by tile makes a column of tiles one lake 60 km long,
+		# whose grid alone is 10 million cells: over either limit the water is drawn by its rows, as the large lakes are
+		var bx0 := INF
+		var bz0 := INF
+		var bx1 := -INF
+		var bz1 := -INF
+		for L4: Dictionary in groups[key]:
+			var b4: Array = L4["box"]
+			bx0 = minf(bx0, float(b4[0]))
+			bz0 = minf(bz0, float(b4[1]))
+			bx1 = maxf(bx1, float(b4[2]))
+			bz1 = maxf(bz1, float(b4[3]))
+		var c4 := _sheet_cell(key, maxf(bx1 - bx0, bz1 - bz0), area)
+		var reads := 0.0
+		for L5: Dictionary in groups[key]:
+			var b5: Array = L5["box"]
+			reads += (float(b5[2]) - float(b5[0]) + 2.0 * SHEET_REACH) * (float(b5[3]) - float(b5[1]) + 2.0 * SHEET_REACH) / (c4 * c4)
+		if reads > SHEET_MAX_REACH or (bx1 - bx0 + 2.0 * SHEET_REACH) * (bz1 - bz0 + 2.0 * SHEET_REACH) / (c4 * c4) > SHEET_MAX_GRID:
 			continue
 		_sheet_rows[key] = groups[key]
 		for L3: Dictionary in groups[key]:
 			_sheet_of[str(L3["id"])] = key
+
+
+## a sheet's cell: 4 to 10 m by the lake's length; a wide water of the west expansion 16 m (its edge follows the ground either
+## way: a ring of cells runs in under the bank)
+func _sheet_cell(key: String, span: float, area: float) -> float:
+	if key.begins_with("gxw.") and area > 5.0e6:
+		return SHEET_WIDE_CELL
+	return clampf(span / SHEET_CELLS, 4.0, 10.0)
 
 
 ## A LAKE WITH NO BASIN (2026-12-14): a bake's lake whose ground has since been cut away under it (the dam's gorge below
@@ -2998,7 +3031,11 @@ func _lake_sheet(parent: Node3D, key: String, rows: Array) -> void:
 		z0 = minf(z0, float(b[1]))
 		x1 = maxf(x1, float(b[2]))
 		z1 = maxf(z1, float(b[3]))
-	var cell := clampf(maxf(x1 - x0, z1 - z0) / SHEET_CELLS, 4.0, 10.0)
+	var area := 0.0
+	for R1_v: Variant in rows:
+		var b1: Array = (R1_v as Dictionary)["box"]
+		area += (float(b1[2]) - float(b1[0])) * (float(b1[3]) - float(b1[1]))
+	var cell := _sheet_cell(key, maxf(x1 - x0, z1 - z0), area)
 	x0 -= SHEET_REACH + cell
 	z0 -= SHEET_REACH + cell
 	x1 += SHEET_REACH + cell
@@ -3010,26 +3047,21 @@ func _lake_sheet(parent: Node3D, key: String, rows: Array) -> void:
 	var reach := PackedByteArray()
 	reach.resize(nx * nz)
 	var seeds: Array = []
-	for j in nz:
-		for i in nx:
-			var cx := x0 + (float(i) + 0.5) * cell
+	# row by row, each cell its box reaches (SHEET_REACH past it) read once; the seeds are the cells inside a row over ground
+	# under the level (a cell counts by its centre)
+	for R2_v: Variant in rows:
+		var b2: Array = (R2_v as Dictionary)["box"]
+		for j in range(maxi(int(ceil((float(b2[1]) - SHEET_REACH - z0) / cell - 0.5)), 0), mini(int(floor((float(b2[3]) + SHEET_REACH - z0) / cell - 0.5)), nz - 1) + 1):
 			var cz := z0 + (float(j) + 0.5) * cell
-			var near := false
-			var inside := false
-			for R2_v: Variant in rows:
-				var b2: Array = (R2_v as Dictionary)["box"]
-				if cx >= float(b2[0]) - SHEET_REACH and cx <= float(b2[2]) + SHEET_REACH and cz >= float(b2[1]) - SHEET_REACH and cz <= float(b2[3]) + SHEET_REACH:
-					near = true
-					if cx >= float(b2[0]) and cx <= float(b2[2]) and cz >= float(b2[1]) and cz <= float(b2[3]):
-						inside = true
-						break
-			if not near:
-				continue
-			reach[j * nx + i] = 1
-			if height_at(cx, cz) < level:
-				under[j * nx + i] = 1
-				if inside:
-					seeds.append(j * nx + i)
+			for i in range(maxi(int(ceil((float(b2[0]) - SHEET_REACH - x0) / cell - 0.5)), 0), mini(int(floor((float(b2[2]) + SHEET_REACH - x0) / cell - 0.5)), nx - 1) + 1):
+				var kc := j * nx + i
+				var cx := x0 + (float(i) + 0.5) * cell
+				if reach[kc] == 0:
+					reach[kc] = 1
+					if height_at(cx, cz) < level:
+						under[kc] = 1
+				if under[kc] == 1 and cx >= float(b2[0]) and cx <= float(b2[2]) and cz >= float(b2[1]) and cz <= float(b2[3]):
+					seeds.append(kc)
 	# the flood from the rows over ground under the level
 	var wet := PackedByteArray()
 	wet.resize(nx * nz)
