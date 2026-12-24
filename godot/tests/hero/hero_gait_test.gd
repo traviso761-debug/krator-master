@@ -8,6 +8,7 @@ const Motion := preload("res://krator/hero/hero_motion.gd")
 const DIR := "res://data/characters"
 const DT := 1.0 / 60.0
 const DROP := 0.9
+const FLAT := 3.0                          # degrees a foot that bears it may lie over to a side, on level ground
 const WEAR := {"torso": ["iziz_m_trade_coat"], "legs": ["iziz_m_trade_trousers"], "feet": ["iziz_m_trade_boots"]}
 var bad := 0
 
@@ -67,7 +68,7 @@ func _figure(body: String, morph: Dictionary) -> KCharFigure:
 
 # walk him for so long; what the skeleton as drawn did: its bones, not the motion's idea of them
 func _go(w: CharacterBody3D, rig: Node3D, secs: float, pace: Vector3) -> Dictionary:
-	var out := {"slide": 0.0, "in": 0.0, "over": 0.0, "joint": 0.0, "which": "", "nan": false, "ms": 0.0}
+	var out := {"slide": 0.0, "in": 0.0, "over": 0.0, "edge": 0.0, "joint": 0.0, "which": "", "nan": false, "ms": 0.0}
 	var fig: KCharFigure = rig.fig
 	var sk := fig.skeleton
 	var was: Array[Quaternion] = []
@@ -102,6 +103,11 @@ func _go(w: CharacterBody3D, rig: Node3D, secs: float, pace: Vector3) -> Diction
 			var bone := sk.get_bone_global_pose(g._bone[Motion.FOOT[s]])
 			# the sole's two ends ride the foot bone, in the motion's metres and its bone's axes
 			var p: Vector3 = sk.global_transform * (bone.origin + bone.basis.get_rotation_quaternion() * g._lay[Motion.FOOT[s]].inverse() * (m._under[s][k] as Vector3) * g.metre / fig.size)
+			if m.contact[s] > 0.8 and i > 30:                        # how far foot and toes lie over to a side: at rest they are flat
+				for l: int in [Motion.FOOT[s], Motion.TOE[s]]:
+					var to := sk.get_bone_global_pose(g._bone[l]).basis.get_rotation_quaternion() * sk.get_bone_global_rest(g._bone[l]).basis.get_rotation_quaternion().inverse()
+					var across := (sk.global_transform.basis * (to * Vector3.RIGHT)).normalized()
+					out["edge"] = maxf(out["edge"], rad_to_deg(absf(PI / 2.0 - across.angle_to(rig.strides._normal(p.x, p.z)))))
 			held[s] = held[s] + 1 if m._held[s] and m._down[s] > 0.98 and k == end[s] else 0
 			end[s] = k
 			if held[s] > 6 and i > 30:
@@ -157,8 +163,10 @@ func _run() -> void:
 		ok(tag + "it stands", not r["nan"] and r["slide"] < 40.0 and r["in"] < 14.0 and r["over"] < 14.0, "one of his metres is %.3f of its own, hips at %.2f m; %s" % [rig.strides.hero.metre, hip, _say(r)])
 		r = await _go(w, rig, 3.0, Vector3(0, 0, 1.45))
 		ok(tag + "it walks, and the foot that bears it holds", not r["nan"] and r["slide"] < 70.0 and r["in"] < 14.0 and r["over"] < 18.0 and r["joint"] < 1300.0, _say(r))
+		var edge: float = r["edge"]
 		r = await _go(w, rig, 3.0, Vector3(0, 0, 4.0))
 		ok(tag + "it runs", not r["nan"] and r["slide"] < 90.0 and r["in"] < 30.0, _say(r))
+		ok(tag + "and in both that foot lies flat from side to side", edge < FLAT and r["edge"] < FLAT, "%.1f and %.1f degrees over at the most" % [edge, r["edge"]])
 		r = await _go(w, rig, 1.5, Vector3.ZERO)
 		w.position = Vector3(40, DROP + 0.02, -1.0)
 		r = await _go(w, rig, 4.0, Vector3(0, 0, 1.45))

@@ -39,7 +39,7 @@ the game.
 **The motion** is five gaits and an idle, captured from people, on one stride clock. Speed picks the two nearest. On top of them: the hips
 lead a turn and the shoulders follow, he leans into a change of pace, his head stays steadier than his chest and looks where he is going,
 his fingers close as he runs. A planted foot is held where it came down, by the heel and then by the ball; it lies along the ground,
-rises before a kerb, and lets the hips sink on a slope.
+flat from side to side where the captures stand on its outer edge, rises before a kerb, and lets the hips sink on a slope.
 
 **The skin** has pores and fine lines at their true size, light that bleeds a few millimetres past the edge of a shadow and comes red
 through the ears. **The hair** is strands, 25,000 of crop and 8,200 of beard, each a ribbon turned to the eye and never thinner than the

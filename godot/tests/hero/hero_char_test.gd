@@ -2,13 +2,14 @@ extends SceneTree
 # The hero's body, clothes and motion without a renderer.
 #   godot --headless --path godot --script res://tests/hero/hero_char_test.gd
 # He is walked over flat ground, a slope and rough ground, started, stopped, turned and run. Measured: how far a planted foot
-# slides, how well soles meet the ground, whether knees stay knees, and whether any joint jumps between two frames.
+# slides, how well soles meet the ground, from side to side too, whether knees stay knees, and whether any joint jumps between two frames.
 
 const HeroChar := preload("res://krator/hero/hero_char.gd")
 const Walker := preload("res://krator/hero/hero_walker.gd")
 const Pack := preload("res://krator/hero/hero_pack.gd")
 const M := preload("res://krator/hero/hero_motion.gd")
 const DT := 1.0 / 60.0
+const FLAT := 3.0                          # degrees a foot that bears him may lie over to a side, on level ground
 
 var bad := 0
 
@@ -34,7 +35,7 @@ static func normal(f: Callable) -> Callable:
 func walk(h: Node3D, f: Callable, paces: Array) -> Dictionary:
 	h.position = Vector3.ZERO
 	h.stand(f, normal(f))
-	var out := {"slide": 0.0, "sink": 0.0, "float": 0.0, "jump": 0.0, "bone": "", "knee": 180.0, "steps": 0, "nan": false}
+	var out := {"slide": 0.0, "sink": 0.0, "float": 0.0, "edge": 0.0, "jump": 0.0, "bone": "", "knee": 180.0, "steps": 0, "nan": false}
 	var was: Array[Quaternion] = []
 	var at := [Vector3.INF, Vector3.INF]
 	var end := [-1, -1]
@@ -63,6 +64,9 @@ func walk(h: Node3D, f: Callable, paces: Array) -> Dictionary:
 						lo = minf(lo, g.y - float(f.call(g.x, g.z)))
 					out["sink"] = maxf(out["sink"], -lo)
 					out["float"] = maxf(out["float"], lo)
+					for b: int in [M.FOOT[s], M.TOE[s]]:                  # how far it lies over to a side
+						var across: Vector3 = h.transform.basis * ((m.g[b] as Transform3D).basis * ((m.rest_i[b] as Transform3D).basis * Vector3.RIGHT))
+						out["edge"] = maxf(out["edge"], rad_to_deg(absf(PI / 2.0 - across.angle_to(normal(f).call(w.x, w.z)))))
 				if not m._held[s] and at[s] != Vector3.INF:
 					out["steps"] += 1
 				at[s] = w if m._held[s] else Vector3.INF
@@ -132,6 +136,7 @@ func _initialize() -> void:
 	var w := walk(h, flat, [[1.0, 0.0, 0.0], [5.0, 1.4, 0.0], [2.0, 0.0, 0.0]])
 	ok("walking, the foot that bears him stays put", w["slide"] < 0.08, "%.1f mm/s at the worst, over the three frames in which a landing settles" % (w["slide"] * 1000))
 	ok("on the ground, neither in it nor over it", w["sink"] < 0.008 and w["float"] < 0.014, "%.0f mm in, %.0f mm over" % [w["sink"] * 1000, w["float"] * 1000])
+	ok("flat from side to side, not on its edge", w["edge"] < FLAT, "%.1f degrees over at the most" % w["edge"])
 	ok("and no joint jumps between two frames", w["jump"] < 900.0, "%s, %.0f degrees a second at the fastest" % [w["bone"], w["jump"]])
 	var loose := unlocked(h)
 	ok("which is the foot lock's doing: without it a foot slides", loose > 0.10, "%.0f mm/s" % (loose * 1000))
@@ -139,6 +144,8 @@ func _initialize() -> void:
 	ok("walk to run to stand: the bearing foot holds", r["slide"] < 0.08 and r["sink"] < 0.008 and r["float"] < 0.014, "%.1f mm/s, %.0f mm in, %.0f mm over" % [r["slide"] * 1000, r["sink"] * 1000, r["float"] * 1000])
 	ok("and nothing jumps", r["jump"] < 1300.0, "%s, %.0f degrees a second" % [r["bone"], r["jump"]])
 	ok("knees bend one way and never shut", r["knee"] > 50.0 and w["knee"] > 80.0, "%.0f degrees at the tightest, running" % r["knee"])
+	var c := walk(h, flat, [[1.0, 0.0, 0.0], [1.5, 1.4, 0.0], [4.0, 3.6, 0.8]])
+	ok("running, and leaning into a turn, the bearing foot lies flat from side to side", r["edge"] < FLAT and c["edge"] < FLAT, "%.1f and %.1f degrees over at the most" % [r["edge"], c["edge"]])
 	var u := walk(h, ramp, [[1.0, 0.0, 0.0], [5.0, 1.3, 0.0], [1.5, 0.0, 0.0]])
 	ok("up a slope of 17 degrees his feet keep to the ground", u["sink"] < 0.025 and u["float"] < 0.025 and u["slide"] < 0.15, "%.0f mm in, %.0f mm over, %.0f mm/s" % [u["sink"] * 1000, u["float"] * 1000, u["slide"] * 1000])
 	var d := walk(h, func(_x: float, z: float) -> float: return -z * 0.30, [[1.0, 0.0, 0.0], [5.0, 1.3, 0.0], [1.5, 0.0, 0.0]])
@@ -147,6 +154,13 @@ func _initialize() -> void:
 	ok("on rough ground, turning", o["sink"] < 0.02 and o["float"] < 0.02 and o["slide"] < 0.10, "%.0f mm in, %.0f mm over, %.0f mm/s" % [o["sink"] * 1000, o["float"] * 1000, o["slide"] * 1000])
 	var t := walk(h, flat, [[1.0, 0.0, 0.0], [1.6, 0.0, 1.9], [1.5, 0.0, 0.0]])
 	ok("turned on the spot he steps round, one foot at a time", t["steps"] >= 4 and t["slide"] < 0.02 and t["jump"] < 900.0, "%d steps, %.1f mm/s, %s %.0f degrees a second" % [t["steps"], t["slide"] * 1000, t["bone"], t["jump"]])
+	var dead := {"jump": 0.0, "bone": ""}
+	for k in 16:                           # the keys let go: from a walk to nothing in one frame, at sixteen moments of his stride
+		walk(h, flat, [[2.0 + k * 0.07, 1.4, 0.0]])
+		var x := walk(h, flat, [[0.8, 0.0, 0.0]])
+		if x["jump"] > dead["jump"]:
+			dead = x
+	ok("stopped dead at any moment of a stride, he comes to a stand without a jerk", dead["jump"] < 900.0, "%s, %.0f degrees a second at the fastest" % [dead["bone"], dead["jump"]])
 	ok("never a broken number", not (w["nan"] or r["nan"] or u["nan"] or d["nan"] or o["nan"]))
 	h.free()
 	_player()
