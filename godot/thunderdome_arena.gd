@@ -958,7 +958,22 @@ static func half_of(who: Node3D) -> float:
 
 
 func _on_fight_over(w: String) -> void:
+	tend(combat, w)
 	plan.bout_over("a" if w == "party" else "b")
+
+
+## the bout is over. Those who won it and are on their feet, man or beast, have their wounds bound there and then: left to bleed, one in four
+## dropped within ten seconds of winning (arena/README.md, "The winner leaves on his feet"). The fallen lie until their attendants come: one who came to
+## would have the fight begin again
+static func tend(fight: Node, won: String) -> void:
+	for f: Dictionary in fight.get("fighters"):
+		if (f["ai"] as KCombatAI).out:
+			f["ko_t"] = -INF
+		elif f["side"] == won:
+			var st := f["stats"] as KCombatStats
+			for limb: Dictionary in st.limbs.values():
+				limb["bleed_rate"] = 0.0
+			KCombatWounds.treat(st, st.wounds.size())
 
 
 func _on_fighter_down(_m: Node3D, _by: Node3D, _z: String) -> void:
@@ -1011,10 +1026,7 @@ func _clear_fighters() -> void:
 
 
 func _is_down(node: Node3D) -> bool:
-	if combat == null or not is_instance_valid(node):
-		return false
-	var cond := String(combat.call("condition", node)).to_lower()
-	return cond.contains("down") or cond.contains("dead") or cond.contains("out")
+	return combat != null and is_instance_valid(node) and String(combat.call("condition", node)) == "down"
 
 
 ## the fallen, each dragged off by a pair of attendants: they walk in from off stage through the fallen's own gate,
@@ -1088,13 +1100,7 @@ func _step_drags() -> void:
 func _walk_out() -> void:
 	for f: Dictionary in fighters:
 		var node: Node3D = f["node"] if is_instance_valid(f["node"]) else null
-		if not is_instance_valid(node):
-			continue
-		var down := false
-		if combat != null:
-			var cond := String(combat.call("condition", node))
-			down = cond.to_lower().contains("down") or cond.to_lower().contains("dead") or cond.to_lower().contains("out")
-		if down:
+		if not is_instance_valid(node) or _is_down(node):
 			continue
 		var g := String(f["home"])
 		var back: Array = plan.gate_road(g)

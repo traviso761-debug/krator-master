@@ -10,7 +10,7 @@ own; putting it in a town is the owner's choice.
 | `thunderdome_arena.gd` / `.tscn` | the scene: the building from the post-apoc pack with its old stands cut out, the new stands, stairs, box and banners, the gate rigs, the stage pieces on their sledges and their hands, the bouts on the combat engine, the attendants who drag the fallen off, the crowd on the shared pool |
 | `krator/sim/town/ktown_walk.gd` | the shared walk graph (RECONCILE step 5, the recon-walk session's file, taken as it stood: on a merge take theirs) |
 | `tests/arena/thunderdome_timetable_test.gd` | headless: the timetable, the stage swaps, the pit's edge round each set, the crowd's walk and the sight lines; `'--' --scene` also runs the scene's director for a session |
-| `tests/arena/arena_cards_test.gd` | headless: the eight cards fought out on the combat engine, 24 of the scene's own bouts of each: every card comes out near its odds ("The odds", below), the bouts end, and nobody leaves the pit, not even one who breaks and runs; and the terms they are fought on. Needs the git-ignored `data/characters/pieces/mpfb_male` |
+| `tests/arena/arena_cards_test.gd` | headless: the eight cards fought out on the combat engine, 24 of the scene's own bouts of each: every card comes out near its odds ("The odds", below), the bouts end, and nobody leaves the pit, not even one who breaks and runs; the terms they are fought on; and that a winner leaves the pit on his own feet, however he bled. Needs the git-ignored `data/characters/pieces/mpfb_male` |
 
 ## Run
 
@@ -150,6 +150,18 @@ are fought to an end now. So many are good to 5 in 100 either way, and 160 to 8.
 set a number by. Set it at 60 steps and at 20, by other bouts at each (one bout starts from the same dice at both), and by the scene's own, as
 that test does. An outfit is armour in a fight (`KCombatStats.configure_from_kchar`): on the code before, men without theirs beat the beetle
 in 43 bouts of 100, and the men in the pit, who have theirs on, in all but 1 of 480.
+
+## The winner leaves on his feet
+
+When a bout ends, those who won it have their wounds bound there and then, man or beast (`thunderdome_arena.gd` `tend`). Three seconds later
+they leave by their own gate (`_walk_out`), at a run, as anyone in the game goes whose way is longer than 6 m, and 6 to 11 s after the end
+they are out of sight. Left to bleed they dropped: of 831 winners on their feet at the end (2026-12-24, 80 bouts of each card), 207 were down
+ten seconds later, 53 of the duel's 80 among them, all of them by bleeding and more than half within five seconds. An attendant could not walk
+in so soon, so nobody is seen to do it.
+
+The fallen lie until their attendants come. In 1 bout of 96 one who came to got up and the fight began again, and the winner, turned back by
+it, stood in the pit until the next. In those 96, fought in the scene on the code before this and on this, 85 of 122 winners got away before
+and all 122 do now, and the same side wins each.
 
 ## Frame cost
 

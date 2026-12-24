@@ -9,7 +9,8 @@ extends SceneTree
 ## fights rolls every bout anew, so a card just past its band may be chance. To set a number by, fight it some hundreds of times (the second
 ## line). Then the terms: a bout has dice of its own, the gates take turns at being called out first, the condemned man's hands are empty, a man
 ## of either gate whose heart fails him before men runs to the wall and gives up there, and before beasts he stands again. Last, the scene is
-## run to the gong of two cards and everyone in its pit held against the test's: odds measured on some other fight are worth nothing.
+## run to the gong of two cards and everyone in its pit held against the test's: odds measured on some other fight are worth nothing. And two of
+## its bouts are won by one who is bleeding to death: he is to leave on his feet all the same, and who he beat to lie until his attendants come.
 ## Needs the man's pieces (data/characters/pieces/mpfb_male). PASS or FAIL per check; any FAIL exits 1.
 const PartyCombat := preload("res://krator/party/kparty_combat.gd")
 const Arena := preload("res://thunderdome_arena.gd")
@@ -233,8 +234,8 @@ func muster(c: Node, edge: PackedFloat32Array) -> Array:
 	return out
 
 
-## bout `n` of a card in the scene itself, from the walk in to the gong, and here
-func as_in_the_scene(card: Dictionary, n: int) -> void:
+## the scene itself, from the walk in to the gong of bout `n` of a card
+func at_the_gong(card: Dictionary, n: int) -> Show:
 	var show := Show.new()
 	show.dressed = dressed
 	root.add_child(show)
@@ -249,6 +250,12 @@ func as_in_the_scene(card: Dictionary, n: int) -> void:
 	while show.plan.phase != "fight" and t < 200.0:
 		show._process(0.05)
 		t += 0.05
+	return show
+
+
+## bout `n` of a card in the scene, and here
+func as_in_the_scene(card: Dictionary, n: int) -> void:
+	var show: Show = await at_the_gong(card, n)
 	var there := muster(show.combat, show.plan.edge) if show.combat != null else ["no fight"]
 	var c := set_down(card, n)
 	step(c, 0.05)                  # (the scene has fought the step in which the gong went)
@@ -257,6 +264,44 @@ func as_in_the_scene(card: Dictionary, n: int) -> void:
 	ok("%s: the scene's bout %d is this test's" % [card["note"], n], odd.is_empty(), "%d fighters alike" % (here.size() - 1) if odd.is_empty() else
 		"there %s, here %s" % [there[odd[0]] if odd[0] < there.size() else "nobody", here[odd[0]] if odd[0] < here.size() else "nobody"])
 	clear(c)
+	show.free()
+
+
+## a bout of the scene's that `side` wins, and what becomes of them: he who wins it has a wound that would drain him in three seconds and no poise
+## left, and he who loses it is only stunned. The one is to leave on his own feet, the other to lie until his attendants have him
+func leaves(card: Dictionary, side: String) -> void:
+	var show: Show = await at_the_gong(card, 2)
+	var up: Dictionary = {}
+	var lies: Dictionary = {}
+	for f: Dictionary in show.combat.get("fighters"):
+		if f["side"] == side:
+			up = f
+		else:
+			lies = f
+	var won := up["stats"] as KCombatStats
+	var lost := lies["stats"] as KCombatStats
+	var node := up["member"] as Node3D
+	won.limbs["left_leg"]["bleed_rate"] = 20.0
+	lost.pain = 2.0 * KCombatStats.KO_PAIN
+	show._process(0.05)
+	won.poise = 0.0
+	lost.pain = 0.0
+	var tired := String(show.combat.call("condition", node))
+	var fallen: bool = show._is_down(node)
+	var t := 0.0
+	var fell := -1.0
+	var rose := -1.0
+	var away := -1.0
+	while t < 30.0 and away < 0.0:
+		show._process(0.05)
+		t += 0.05
+		fell = t if fell < 0.0 and (up["ai"] as KCombatAI).out else fell
+		rose = t if rose < 0.0 and not (lies["ai"] as KCombatAI).out else rose
+		away = t if Vector2(node.position.x, node.position.z).length() > KArenaPlan.SCREEN_R else away
+	ok("%s: the winner leaves on his own feet, however he bled" % card["note"], fell < 0.0 and away > 0.0,
+		"fell after %.1f s" % fell if fell >= 0.0 else ("out of sight after %.1f s" % away if away > 0.0 else "still in after %.0f s" % t))
+	ok("... worn out, he is not taken for fallen", tired.contains("worn out") and not fallen, tired)
+	ok("... and who he beat lies until his attendants come", rose < 0.0, "never up" if rose < 0.0 else "up after %.1f s" % rose)
 	show.free()
 
 
@@ -280,6 +325,8 @@ func _run() -> void:
 		terms()
 		await as_in_the_scene(card_of("three_two"), 7)
 		await as_in_the_scene(card_of("mixed"), 4)
+		await leaves(card_of("duel"), "party")
+		await leaves(card_of("shell"), "foe")
 	ok("nobody leaves the pit", far <= KArenaPlan.PIT_R, "%.1f m from the middle at the most; the wall is at %.1f m" % [far, KArenaPlan.PIT_R])
 	for kind: String in pool:
 		for fig: Node in pool[kind]:
