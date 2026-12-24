@@ -608,6 +608,27 @@ static func step_person(e: Dictionary, dt: float, whole: bool, near_ik := true) 
 		fig.player.speed_scale = 1.0
 
 
+## the figure of somebody who is in the seat `id` of `seats` (krator/kseats.gd), each frame, `dt` seconds on: drawn last at the spot in front
+## of the seat, it turns its back to it and sits down; drawn anywhere else (it is his only now, or the hour was set), it is sat already. By a clock
+## of its own: the town's may be held or hurried meanwhile. The host erases the entry's "seat" when he is in none
+static func seat_person(e: Dictionary, seats: RefCounted, id: String, purpose: String, dt: float) -> void:
+	var s: Dictionary = e.get("seat", {})
+	if s.get("id") == id:
+		s["t"] += dt
+	else:
+		var actor: Node3D = e["actor"]
+		var walked_up := actor.position.distance_to(seats.call("stand_spot", id)) < SIT_FROM_M
+		s = {"id": id, "t": 0.0 if walked_up else INF, "pos": actor.position, "yaw": actor.rotation.y}
+		e["seat"] = s
+	var f: Dictionary = seats.call("frame", id, purpose, s["t"])
+	var turned := smoothstep(0.0, SIT_TURN_S, s["t"])
+	e["world_pos"] = (s["pos"] as Vector3).lerp(f["pos"], turned)
+	e["yaw"] = lerp_angle(s["yaw"], f["yaw"], turned)
+	e["idle_clip"] = f["clip"]
+	if e["fig"] is KCharFigure:                # (the clip that sits down plays once: what he goes on in when it is done)
+		e["fig"].looping = seats.call("clip_at", id, purpose)
+
+
 # how fast a clip that covers `own` metres a second is to play for as long as `secs` seconds, so that it takes somebody over the `way` he has
 # come in them; -1 for one who stands, or whose clip goes nowhere: that has a time of its own. At a walker's speeds a clip that is slow in
 # itself is not raced to keep up; past a brisk walk it is the clock that hurries, and the legs with it. `of`, an entry or a pose that many
@@ -1276,6 +1297,8 @@ const GOES_AT := 1.4                        # metres a second: how fast somebody
 const BRISK := 1.5                          # past this it is the clock that is hurried on,
 const RACES := 8.0                          # and no clip plays faster than so many times its pace
 const RESTS := 0.3                          # seconds in one place after which somebody is taken to stand there, not to wait for his next move
+const SIT_FROM_M := 0.5                     # as near to the spot in front of a seat as a figure that has walked up to it was last drawn
+const SIT_TURN_S := 0.35                    # seconds it takes to turn its back to the seat
 
 static func _ensure_peoples() -> void:
 	if _activities_table.is_empty():

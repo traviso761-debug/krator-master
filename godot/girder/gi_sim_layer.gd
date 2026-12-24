@@ -149,7 +149,7 @@ var stock_ema_72h: Dictionary = {}
 var target_stock: Dictionary = {}
 var dynamic_prices: Dictionary = {}
 var _slot_bindings: Dictionary = {}
-var _seat_claims: Dictionary = {}
+var _seat_claims: Dictionary = {}       # citizen id -> the seat he holds (KSeats.take), {} if there was none
 
 var ledger: Dictionary = {}
 var money: Dictionary = {
@@ -1845,8 +1845,7 @@ func _update_citizen_poses_for_hour(hr: float, dt_m: float = 0.0) -> void:
 
 		if asleep and not refuge_bell_active:
 			if _seat_claims.has(cid_s):
-				if str(_seat_claims[cid_s]) != "" and seats_reg != null:
-					seats_reg.call("release", cid_s)
+				seats_reg.call("release", cid_s)
 				_seat_claims.erase(cid_s)
 			c["act"] = "SLEEP"
 			c["pos"] = c["bed_pos"]
@@ -1854,7 +1853,7 @@ func _update_citizen_poses_for_hour(hr: float, dt_m: float = 0.0) -> void:
 			c["moving"] = false
 			c["outdoor"] = false
 		else:
-			var want_soc: bool = refuge_bell_active or (hr >= 18.0 and hr < 22.0 and sh == 0) or (hr >= 12.15 and hr < 13.15)
+			var want_soc: bool = not refuge_bell_active and ((hr >= 18.0 and hr < 22.0 and sh == 0) or (hr >= 12.15 and hr < 13.15))
 			var act_was: String = str(c["act"])
 			c["act"] = "REFUGE" if refuge_bell_active else ("SOCIALIZE" if want_soc else "WORK")
 			var ci_num: int = int(c["idx"])
@@ -1863,13 +1862,23 @@ func _update_citizen_poses_for_hour(hr: float, dt_m: float = 0.0) -> void:
 			var tgt: Vector3 = (c["refuge_pos"] if refuge_bell_active else (c["social_pos"] if want_soc else w_tgt)) as Vector3
 			c["hauling"] = (not want_soc) and (not refuge_bell_active) and work_sub_b
 			if not want_soc and _seat_claims.has(cid_s):
-				if str(_seat_claims[cid_s]) != "" and seats_reg != null:
-					seats_reg.call("release", cid_s)
+				seats_reg.call("release", cid_s)
 				_seat_claims.erase(cid_s)
+			# One in 20, come to where he meets the others, looks once for a seat near by. While he holds one that is his goal: the spot in front of
+			# it, and from there the seat (his figure sits down: KratorSimCrowd.seat_person)
+			var seat: Variant = null
+			if want_soc and ci_num % 20 == 0 and seats_reg != null:
+				if not _seat_claims.has(cid_s) and (c["pos"] as Vector3).distance_to(tgt) <= 0.18:
+					_seat_claims[cid_s] = seats_reg.call("take", cid_s, "social", tgt, 6.5)
+				seat = _seat_claims.get(cid_s)
+				if seat:
+					tgt = seat["stand"]
 
 			# (put there: from indoors, to another level, and, setting out for a place too far off for the straight way; everybody else walks)
 			var too_far: bool = str(c["act"]) != act_was and (c["pos"] as Vector3).distance_to(tgt) > STRAIGHT_WAY_M
-			if not bool(c["outdoor"]) or too_far or absf((c["pos"] as Vector3).y - tgt.y) > 4.5 or dt_m <= 0.0:
+			if seat and c["pos"] == seat["pos"]:
+				pass                                       # (he sits)
+			elif not bool(c["outdoor"]) or too_far or absf((c["pos"] as Vector3).y - tgt.y) > 4.5 or dt_m <= 0.0:
 				c["pos"] = tgt
 				c["moving"] = false
 			else:
@@ -1885,15 +1894,9 @@ func _update_citizen_poses_for_hour(hr: float, dt_m: float = 0.0) -> void:
 				else:
 					c["pos"] = tgt
 					c["moving"] = false
-					if want_soc and seats_reg != null and not _seat_claims.has(cid_s) and ci_num % 20 == 0:
-						var sid_claim: String = str(seats_reg.call("find", "social", tgt, "", 6.5))
-						if sid_claim != "" and bool(seats_reg.call("claim", sid_claim, cid_s)):
-							var sf: Dictionary = seats_reg.call("frame", sid_claim, "social", 2.0)
-							_seat_claims[cid_s] = str(sf.get("clip", "ual_sit_talk"))
-							c["pos"] = sf["pos"] as Vector3
-							c["yaw"] = float(sf["yaw"])
-						else:
-							_seat_claims[cid_s] = ""
+			if seat and c["pos"] == tgt:
+				c["pos"] = seat["pos"]
+				c["yaw"] = seat["yaw"]
 			c["outdoor"] = true
 	_update_nomad_poses_for_hour(hr, dt_m)
 
@@ -2131,7 +2134,7 @@ func _update_crowd_embodiment(dt: float, viewer_pos: Vector3, reassign: bool) ->
 			var src: Dictionary = binfo["src"]
 			var is_p: bool = bool(binfo["porter"])
 			var cid_emb: String = str(src.get("id", ""))
-			var seat_clip: String = str(_seat_claims.get(cid_emb, ""))
+			var seat: Variant = _seat_claims.get(cid_emb)
 			var wpos_s: Vector3 = src["pos"] as Vector3
 			var is_mv: bool = is_p or bool(src.get("moving", false))
 			var is_haul: bool = is_p or bool(src.get("hauling", false))
@@ -2140,11 +2143,12 @@ func _update_crowd_embodiment(dt: float, viewer_pos: Vector3, reassign: bool) ->
 			e["yaw"] = float(src["yaw"])
 			e["moving"] = is_mv
 			e["move_clip"] = ("walk_carry" if (si2 % 2 == 0) else "walk_sack") if is_haul else "walk"
-			if not is_p and seat_clip != "":
-				e["idle_clip"] = seat_clip
+			if seat and not is_mv:
+				KratorSimCrowd.seat_person(e, seats_reg, seat["id"], "social", dt)
 				if wpos_s.distance_to(viewer_pos) < 26.0:
 					_sync_worker_prop(e, {})
 			else:
+				e.erase("seat")
 				var cspec: Dictionary = _work_clip_and_prop(str(src.get("trade_key", "craft")), str(src.get("act", "WORK")), int(src.get("idx", si2)) + phase_step, is_p)
 				e["idle_clip"] = str(cspec["clip"])
 				if wpos_s.distance_to(viewer_pos) < 26.0:

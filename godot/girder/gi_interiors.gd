@@ -38,6 +38,7 @@ const WANTED_PROTOS: Array[String] = [
 
 var _loaded_protos: Dictionary = {}
 var _proto_dims: Dictionary = {}
+var _seat_tops: Dictionary = {}            # pkey -> how high one sits on it (KSeats.seat_height)
 var _placements_indoor: Dictionary = {}
 var _placements_outdoor: Dictionary = {}
 
@@ -57,6 +58,7 @@ var stats: Dictionary = {
 func load_catalog(repo_root: String = "") -> void:
 	_loaded_protos.clear()
 	_proto_dims.clear()
+	_seat_tops.clear()
 	_placements_indoor.clear()
 	_placements_outdoor.clear()
 	bed_slots.clear()
@@ -125,6 +127,8 @@ func load_catalog(repo_root: String = "") -> void:
 		if not surfs.is_empty():
 			_loaded_protos[pkey] = surfs
 			_proto_dims[pkey] = (bmax - bmin).max(Vector3(0.55, 0.48, 0.55))
+			if KSeatsScript.kind_of(pkey.split("#")[0]) == "seat":
+				_seat_tops[pkey] = KSeatsScript.seat_height(surfs.map(func(sf: Dictionary) -> Array: return sf["arrays"]))
 
 	scene.free()
 	stats["catalog_protos_loaded"] = _loaded_protos.size()
@@ -141,7 +145,7 @@ func place_prop(pkey: String, pos: Vector3, yaw: float = 0.0, scale_f: float = 1
 		var clean_k: String = pkey.split("#")[0]
 		if KSeatsScript.kind_of(clean_k) != "":
 			var d3: Vector3 = (_proto_dims.get(pkey, Vector3(1.4, 0.75, 0.6)) as Vector3) * scale_f
-			seats_reg.call("add_piece", clean_k, pos, yaw, d3, room_id)
+			seats_reg.call("add_piece", clean_k, pos, yaw, d3, room_id, float(_seat_tops.get(pkey, NAN)) * scale_f)
 
 
 func register_hold_anchor(hid: String, hkind: String, pos: Vector3, goods: Array, parent_root: Node3D, zone_id: String = "town") -> void:
