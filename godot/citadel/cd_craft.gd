@@ -572,3 +572,97 @@ static func ear(k: Cd) -> String:
 	p.tube("brass", PackedVector3Array([Vector3(0, 0, 0.44), Vector3(0, -0.02, 0.60), Vector3(0.02, -0.10, 0.74), Vector3(0.05, -0.12, 0.88), Vector3(0.06, -0.08, 0.98)]), [0.028, 0.024, 0.02, 0.016, 0.013], 10, true)
 	p.ball("cal", Vector3(0.06, -0.075, 0.99), 0.018, 10, 1.0)
 	return "ear"
+
+
+# ------------------------------------------------------------------ the eight dues
+## THE EIGHT SIGNS of what the realm owes and is owed: 0 a hand (work), 1 a fleece (wool), 2 a coin, 3 a leaf (tea), 4 an opal eye (the Fifth), 5 a drop (water by the hour),
+## 6 a shut eye (a dream, from whoever has nothing else), 7 a cone (salt). In a circle of radius s, t proud of the plane z 0; `line`: what its lines are made of
+static func sign_of(k: Cd, j: int, key: String, s := 0.4, t := 0.03, line := "gilt") -> String:
+	var nm := "due_%d_%s_%d_%d_%s" % [j, key, roundi(s * 100), roundi(t * 1000), line]
+	if k.has_part(nm):
+		return nm
+	var p := k.piece(nm)
+	var put := func(poly: PackedVector2Array, what: String, z1: float) -> void:
+		Parts.raised(p, what, Cd.scaled(poly, s), 0.0, z1)
+	var oval := func(c: Vector2, a: float, b: float, turn: float, n: int) -> PackedVector2Array:
+		var out := PackedVector2Array()
+		for i in n:
+			var u := TAU * i / n
+			out.append(c + v2(cos(u) * a, sin(u) * b).rotated(turn))
+		return out
+	match j:
+		0:
+			put.call(PackedVector2Array([v2(-0.30, -0.90), v2(0.30, -0.90), v2(0.42, -0.40), v2(0.40, 0.02), v2(-0.40, 0.02), v2(-0.42, -0.40)]), key, t)
+			for q: Array in [[-0.32, 0.36, 0.42, 0.06], [-0.11, 0.46, 0.50, 0.02], [0.11, 0.44, 0.48, -0.02], [0.32, 0.30, 0.38, -0.07]]:
+				put.call(oval.call(v2(q[0], q[1]), 0.098, q[2], q[3], 14), key, t * 0.99)
+			put.call(oval.call(v2(0.58, -0.18), 0.105, 0.36, -0.72, 14), key, t * 0.98)
+			put.call(oval.call(v2(0.0, -0.40), 0.17, 0.17, 0.0, 16), line, t * 1.25)
+		1:
+			var o := PackedVector2Array()
+			for i in 64:
+				var u := TAU * i / 64.0
+				o.append(v2(cos(u), sin(u)) * (0.74 + 0.13 * absf(sin(u * 4.0))))
+			put.call(o, key, t)
+			var w := PackedVector3Array()
+			for i in 40:
+				var u := i * 0.42
+				w.append(Vector3(cos(u), sin(u), 0) * (0.06 + 0.016 * i) * s + Vector3(0, 0, t))
+			p.tube(line, w, s * 0.034, 6)
+		2:
+			put.call(oval.call(Vector2.ZERO, 0.86, 0.86, 0.0, 40), key, t)
+			put.call(oval.call(Vector2.ZERO, 0.70, 0.70, 0.0, 36), line, t * 1.2)
+			put.call(oval.call(Vector2.ZERO, 0.62, 0.62, 0.0, 36), key, t * 1.35)
+			put.call(PackedVector2Array([v2(-0.2, -0.2), v2(0.2, -0.2), v2(0.2, 0.2), v2(-0.2, 0.2)]), "blk", t * 1.5)
+		3:
+			var l := PackedVector2Array()
+			for i in 13:
+				l.append(v2(-0.46 * sin(PI * i / 12.0), -0.78 + 1.62 * i / 12.0))
+			for i in range(1, 12):
+				l.append(v2(0.46 * sin(PI * (12 - i) / 12.0), -0.78 + 1.62 * (12 - i) / 12.0))
+			put.call(l, key, t)
+			p.tube(line, PackedVector3Array([Vector3(0.0, -0.98 * s, t * 0.6), Vector3(0, -0.4 * s, t), Vector3(0, 0.74 * s, t)]), s * 0.026, 6)
+			for i in 5:
+				var y := -0.44 + 0.24 * i
+				var x := 0.36 * sin(PI * (y + 0.98) / 1.62)
+				for e: float in [-1.0, 1.0]:
+					p.tube(line, PackedVector3Array([Vector3(0, y * s, t), Vector3(e * x * s, (y + 0.20) * s, t)]), s * 0.016, 5)
+		4, 6:
+			var e := PackedVector2Array()
+			for i in 17:
+				e.append(v2(0.92 - 1.84 * i / 16.0, 0.50 * pow(sin(PI * i / 16.0), 0.8)))
+			for i in range(1, 16):
+				e.append(v2(-0.92 + 1.84 * i / 16.0, -0.50 * pow(sin(PI * i / 16.0), 0.8)))
+			put.call(e, key, t)
+			if j == 4:
+				put.call(oval.call(Vector2.ZERO, 0.38, 0.38, 0.0, 28), line, t * 1.25)
+				p.ball("opal", Vector3(0, 0, t), s * 0.31, 18, 1.0)
+			else:
+				var lid := PackedVector3Array()
+				for i in 15:
+					lid.append(Vector3((-0.84 + 1.68 * i / 14.0) * s, (0.06 - 0.32 * sin(PI * i / 14.0)) * s, t * 1.05))
+				p.tube(line, lid, s * 0.034, 6)
+				for i in 7:
+					var b := lid[2 * i + 1]
+					p.tube(line, PackedVector3Array([b, b + Vector3((i - 3) * 0.055, -0.26, 0) * s]), s * 0.020, 5)
+		5:
+			var d := PackedVector2Array()
+			for i in 25:
+				var u := deg_to_rad(lerpf(28.0, -208.0, i / 24.0))
+				d.append(v2(cos(u) * 0.56, -0.30 + sin(u) * 0.56))
+			d.append(v2(-0.20, 0.42))
+			d.append(v2(0.0, 0.94))
+			d.append(v2(0.20, 0.42))
+			d.reverse()
+			put.call(d, key, t)
+			var g := PackedVector3Array()
+			for i in 9:
+				var u := deg_to_rad(lerpf(200.0, 290.0, i / 8.0))
+				g.append(Vector3(cos(u) * 0.36 * s, (-0.30 + sin(u) * 0.36) * s, t))
+			p.tube(line, g, s * 0.030, 6)
+		_:
+			put.call(PackedVector2Array([v2(-0.62, -0.66), v2(0.62, -0.66), v2(0.20, 0.62), v2(0.10, 0.76), v2(-0.10, 0.76), v2(-0.20, 0.62)]), key, t)
+			for y: float in [-0.44, -0.12, 0.20]:
+				var x := lerpf(0.62, 0.20, (y + 0.66) / 1.28)
+				p.tube(line, PackedVector3Array([Vector3(-x * s, y * s, t), Vector3(x * s, y * s, t)]), s * 0.022, 5)
+			put.call(PackedVector2Array([v2(-0.80, -0.82), v2(0.80, -0.82), v2(0.80, -0.72), v2(-0.80, -0.72)]), line, t)
+	return nm

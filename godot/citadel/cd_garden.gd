@@ -385,6 +385,37 @@ static func lies(plant: String) -> bool:
 	return Plants.CARDS.has(plant) and str(Plants.CARDS[plant][2]) in ["mat", "pad"]
 
 
+## A PIECE OF WALL WITH A WAY THROUGH IT: fr's x runs along the wall, its z looks out of its front, its origin lies in the middle of its foot. op: an opening (Cd's), cut
+## right through, the same from both sides. o: key, foot, cap, frieze (stuffs), foot_h, crest: [kind, stuff, a leaf's width, its height]
+static func arch(k: Cd, fr: Transform3D, hw: float, h: float, t: float, op: Dictionary, o := {}) -> void:
+	var key: String = o.get("key", "pt.wh")
+	var fh: float = o.get("foot_h", 0.55)
+	var band: String = o.get("frieze", "cu.cm")
+	var bh: float = o.get("band", 0.36)
+	var q := op.duplicate(true)
+	q["s"] = 0.0
+	q["deep"] = t * 0.5
+	for side in 2:
+		k.push(fr * Transform3D(Basis(Vector3.UP, PI * side), Vector3(0, 0, t * (0.5 if side == 0 else -0.5))))
+		var holes := [Cd.hole(q)]
+		k.skin(o.get("foot", "poly"), -hw, hw, -0.3, fh, holes)
+		k.skin(key, -hw, hw, fh, h - bh, holes)
+		k.skin(band, -hw, hw, h - bh, h, holes)
+		k.opening(q)
+		k.pop()
+	k.push(fr)
+	for s: float in [-1.0, 1.0]:
+		for b: Array in [[-0.3, fh, o.get("foot", "poly")], [fh, h - bh, key], [h - bh, h, band]]:
+			k.quad(b[2], Vector3(s * hw, b[0], t * 0.5), Vector3(s * hw, b[0], -t * 0.5), Vector3(s * hw, b[1], -t * 0.5), Vector3(s * hw, b[1], t * 0.5), Vector3(s, 0, 0))
+		k.sol_box(minf(s * hw, s * float(op["w"]) * 0.5), -0.3, -t * 0.5, maxf(s * hw, s * float(op["w"]) * 0.5), h, t * 0.5)
+	k.sol_box(-float(op["w"]) * 0.5, float(op["h"]) + float(op.get("y", 0.0)), -t * 0.5, float(op["w"]) * 0.5, h, t * 0.5)
+	k.bx(o.get("cap", "cu.bk"), -hw - 0.07, h - 0.01, -t * 0.5 - 0.10, hw + 0.07, h + 0.13, t * 0.5 + 0.10, 0.02)
+	if o.has("crest"):
+		var c: Array = o["crest"]
+		k.crest(c[1], PackedVector2Array([v2(-hw + 0.1, 0.0), v2(hw - 0.1, 0.0)]), h + 0.13, c[2], c[3], {"kind": c[0], "t": minf(0.4, t * 0.5)})
+	k.pop()
+
+
 ## a round lamp cut in a pattern, on a chain h long
 static func censer(k: Cd, h := 0.7) -> String:
 	var nm := "censer_%d" % int(h * 100)

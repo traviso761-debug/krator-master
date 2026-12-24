@@ -282,7 +282,7 @@ static func rooms() -> Array:
 		_r("mint.press", "the court mint", rect(94, 47.6, 116, 58), -1.0, 6.0, {"who": "o"}),
 		_r("mint.office", "the Treasurer's room", rect(74, 20, 92, 32.6), -1.0, 5.0, {"who": "o", "bed": 1}),
 		_r("seals.hall", "the hall of seals", rect(102, 104, 120, 127), -0.3, 8.0, {"who": "o"}),
-		_r("seals.maps", "the province tables", rect(121.4, 104, 132, 140), -0.3, 6.0, {"who": "o"}),
+		_r("seals.maps", "the province tables", rect(121.4, 104, 132, 140), -0.3, 8.0, {"who": "o"}),
 		_r("seals.wax", "wax and parchment", rect(102, 128.4, 120, 140), -0.3, 5.0, {"who": "o", "bed": 2}),
 		_r("vizier.ante", "the anteroom", rect(100, 160, 112, 172), 1.0, 5.0, {"who": "o"}),
 		_r("vizier.court", "the court of one tree", rect(113.4, 160, 127, 186), 1.0, 20.0, {"who": "o", "open": true}),

@@ -68,6 +68,13 @@ const CARDS := {
 	"clover": ["card.crop.clover", 3, "tuft", 0.17, 0.24, 2, {}], "turf": ["card.turf.native", 3, "tuft", 0.20, 0.28, 2, {"tint": Vector3(0.80, 1.05, 0.55), "tint2": Vector3(1.0, 1.15, 0.62)}],
 	"tussock": ["card.slotgrass", 3, "tuft", 0.55, 0.60, 3, {}], "mondo": ["card.slotgrass", 3, "tuft", 0.24, 0.34, 3, {"tint": Vector3(0.10, 0.07, 0.12), "tint2": Vector3(0.20, 0.13, 0.22)}],
 	"lash": ["card.ichu", 3, "tuft", 0.95, 0.62, 3, {"tint": Vector3(0.035, 0.030, 0.045), "tint2": Vector3(0.10, 0.07, 0.13)}],
+	"quin": ["card.crop.plume", 3, "tuft", 1.30, 0.86, 3, {}], "quin.cr": ["card.crop.plume", 3, "tuft", 1.30, 0.86, 3, {"tint": Vector3(0.82, 0.05, 0.08), "tint2": Vector3(1.05, 0.15, 0.14)}],
+	"quin.sf": ["card.crop.plume", 3, "tuft", 1.30, 0.86, 3, {"tint": Vector3(1.02, 0.33, 0.04), "tint2": Vector3(1.12, 0.52, 0.10)}], "quin.go": ["card.crop.plume", 3, "tuft", 1.30, 0.86, 3, {"tint": Vector3(1.00, 0.68, 0.06), "tint2": Vector3(1.12, 0.88, 0.18)}],
+	"quin.vi": ["card.crop.plume", 3, "tuft", 1.30, 0.86, 3, {"tint": Vector3(0.48, 0.12, 0.72), "tint2": Vector3(0.72, 0.26, 0.95)}], "rice": ["card.crop.rice", 3, "tuft", 0.95, 0.80, 3, {"cells": [6, 7, 8]}],
+	"thule.vi": ["card.crop.thule", 3, "tuft", 0.86, 0.80, 3, {"cells": [0, 1, 2]}], "thule.pk": ["card.crop.thule", 3, "tuft", 0.80, 0.76, 3, {"cells": [3, 4, 5]}], "thule.go": ["card.crop.thule", 3, "tuft", 0.84, 0.76, 3, {"cells": [6, 7, 8]}],
+	"annatto": ["card.crop.annatto", 3, "tuft", 1.05, 0.96, 3, {}], "cane": ["card.crop.cane", 3, "tuft", 1.90, 0.95, 3, {}], "flaxb": ["card.crop.flax", 3, "tuft", 0.74, 0.66, 3, {}], "indigo": ["card.crop.indigo", 3, "tuft", 0.90, 0.86, 3, {}],
+	"woad": ["card.crop.woad", 3, "tuft", 0.76, 0.70, 3, {}], "umbra": ["card.crop.umbrella", 3, "tuft", 1.70, 0.96, 3, {}], "yam": ["card.crop.yam", 3, "tuft", 1.60, 0.72, 3, {}],
+	"cabb.vi": ["card.crop.greens", 3, "tuft", 0.42, 0.50, 3, {"cells": [0, 1, 5], "tint": Vector3(0.95, 0.24, 0.95), "tint2": Vector3(1.10, 0.42, 1.12)}], "cabb.bl": ["card.crop.greens", 3, "tuft", 0.42, 0.50, 3, {"cells": [0, 1, 5], "tint": Vector3(0.62, 0.92, 1.60), "tint2": Vector3(0.86, 1.10, 1.80)}],
 	# (what hangs in the tunnels: one white raceme, dyed)
 	"rac.wh": ["card.blossom", 3, "hang", 0.90, 0.46, 2, {"cells": [6, 7, 8], "tint": Vector3(1.02, 1.03, 1.05), "tint2": Vector3(1.2, 1.2, 1.2)}],
 	"rac.pk": ["card.blossom", 3, "hang", 0.90, 0.46, 2, {"cells": [6, 7, 8], "tint": Vector3(1.10, 0.42, 0.58), "tint2": Vector3(1.20, 0.60, 0.74)}],
