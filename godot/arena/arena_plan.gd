@@ -910,6 +910,17 @@ static func gate_pos(g: String, r: float = GATE_R) -> Vector3:
 	return Vector3(r if g == "E" else -r, 0, 0)
 
 
+## the way out by a gate from where one is. In the pit one comes before the gate first, and goes straight out through it: who made
+## for its middle from beside it would cut the corner, through its post
+const BEFORE_R := 9.4
+
+func way_out(g: String, from: Vector3) -> Array:
+	var out := gate_road(g)
+	out.reverse()
+	var beside := absf(from.z) > 0.9 or from.x * signf(gate_pos(g).x) < BEFORE_R
+	return ([gate_pos(g, BEFORE_R)] if beside and Vector2(from.x, from.z).length() < PIT_R else []) + out
+
+
 ## a piece's road: from off stage through its gate's corridor and straight on over the sand to TURN_R, and from there to its spot. (With
 ## its sledge it is up to 5.7 m long: turned any sooner it swings its tail into the gate's piers and the pit's own gateposts)
 const TURN_R := 7.2
@@ -967,6 +978,7 @@ func piece_at(s: Dictionary) -> Dictionary:
 		var dy := atan2(dv.x, dv.z) if Vector2(dv.x, dv.z).length() > 1e-4 else 0.0
 		# over the last stretch, from TURN_R to its spot, it comes round by degrees to lie as it will stand (and out again the same way)
 		var last := (road[-1] as Vector3).distance_to(road[-2])
+		var turning := haul_f * L > L - last
 		if haul_f * L > L - last - 0.5:
 			var inward := -PI / 2 if String(s["gate"]) == "E" else PI / 2
 			var lie := float(s["yaw"]) - PI / 2
@@ -976,12 +988,16 @@ func piece_at(s: Dictionary) -> Dictionary:
 		out["yaw"] = dy + PI / 2
 		out["dir_yaw"] = dy
 		out["moving"] = true
-		var fwd := Vector3(sin(dy), 0, cos(dy))
-		var side := Vector3(fwd.z, 0, -fwd.x)
 		var pc: Array = PIECES[s["kind"]]
 		var lead := float(pc[2]) + 1.6
+		var mid := (at[0] as Vector3) + Vector3(sin(dy), 0, cos(dy)) * lead
+		if turning and not going_in:
+			mid = _hands_out(s, (L - haul_f * L) / last, lead)
+			dy = atan2(mid.x - (at[0] as Vector3).x, mid.z - (at[0] as Vector3).z)
+		var side := Vector3(cos(dy), 0, -sin(dy))
 		for sg: float in [-1.0, 1.0]:
-			(out["hands"] as Array).append({"pos": (at[0] as Vector3) + fwd * lead + side * (0.55 * sg), "yaw": dy, "clip": "pull", "moving": true})
+			var p := mid + side * (0.55 * sg)
+			(out["hands"] as Array).append({"pos": p.limit_length(HANDS_R) if turning and going_in else p, "yaw": dy, "clip": "pull", "moving": true})
 	elif walk_d >= 0.0:
 		var w: Array = along(road, clampf(walk_d, 0.0, L))
 		var towards_spot := not going_in
@@ -991,6 +1007,22 @@ func piece_at(s: Dictionary) -> Dictionary:
 		for sg2: float in [-1.0, 1.0]:
 			(out["hands"] as Array).append({"pos": (w[0] as Vector3) + side2 * (0.5 * sg2) - dirv * (0.6 if sg2 > 0.0 else 0.0), "yaw": yaw, "clip": "walk", "moving": true})
 	return out
+
+
+## where the two hands who haul a piece out are, midway between them, while it comes round from its spot (q 0) to TURN_R (q 1). They set
+## off with it, `lead` metres ahead of it as it lies, and end as far ahead of it on the gate's axis. Between, they take a curve that comes
+## to the axis before the gate: straight ahead of a long piece as it swings round they would go through the gate's post
+const HANDS_R := 10.5             # and as they set a piece down, or take it up, they keep off the wall
+
+func _hands_out(s: Dictionary, q: float, lead: float) -> Vector3:
+	var g := String(s["gate"])
+	var spot: Vector3 = s["spot"]
+	var lie := Vector3(-cos(float(s["yaw"])), 0, sin(float(s["yaw"])))
+	var from := (spot + lie * lead * (1.0 if lie.dot(gate_pos(g)) >= 0.0 else -1.0)).limit_length(HANDS_R - 0.55)
+	var way := gate_pos(g, TURN_R) - spot
+	var to := gate_pos(g, TURN_R + lead)
+	var before := gate_pos(g, TURN_R + lead - way.length() * 0.2)
+	return from.bezier_interpolate(from + way / 3.0, before, to, q)
 
 
 ## how long a set takes to bring in (or strike) to the last hand off the floor, at pace 1
@@ -1035,6 +1067,13 @@ const BARS_UP_S := 2.3            # (these four are the show's seconds: `pace` s
 const BARS_DOWN_S := 1.7
 const BARS_LEAD_S := 3.2          # they start up this long before somebody is between the piers
 const BARS_NEXT_S := 6.0          # and stay up if the next one is no further off than this
+## The pit's own gates, E and W, are the ways through its wall, 2 m before the portcullises and as high as they are (the scene raises the
+## kit's: arena_pit_gate.gd). What is over the opening goes up in steps, each as far back as the seats' lines to the floor ask
+const PIT_GATE := [10.78, 11.86]  # |x| from its posts' pit side to their back
+const PIT_GATE_IN := 1.79         # |z| to its posts' inner faces
+const PIT_GATE_OUT := 2.13        # ... and to their outer ones
+const PIT_STEPS := [[10.6, 3.17], [10.98, 3.45], [11.4, 3.68]]   # each step's pit side (|x|) and its top
+const PIT_LEAF := [Vector2(10.64, 1.94), Vector2(10.15, 3.75)]   # its leaf, laid back on the wall: its hinge and its far end (|x|, and z: south at E, north at W)
 var bars := {"E": 0.0, "W": 0.0}  # how far each gate's are up: 0 down, 1 up
 var _calls := {"E": false, "W": false}
 

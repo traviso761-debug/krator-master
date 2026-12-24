@@ -19,7 +19,8 @@ extends Node3D
 ##   banners      hung at even steps from the cage's iron ring on the pit side, both ends on the ring
 ##   the gates    a portcullis in the E and W gate corridors (arena/arena_gate.gd), wide and high enough for every set piece on its
 ##                sledge, its bars drawn up into a frame over the lintel for whoever passes and down while a bout is fought
-##                (_step_bars), its gong struck as each bout's fighters come out; beast cages by the E (beast) gate
+##                (_step_bars), its gong struck as each bout's fighters come out; beast cages by the E (beast) gate. The pit's own
+##                gates before them, which the kit has too low for the set, are raised as high (arena/arena_pit_gate.gd)
 ##   the stage    each card's pieces (props packs: rocks, a felled tree, barricades, stakes, braziers) hauled in on a sledge
 ##                through the E or W gate by two hands before the bout, and out after, outside the fighting circle
 ##   the bouts    each card's fighters (the captives_and_arena people, their tier's outfit and weapon) and beasts walk out of
@@ -29,6 +30,7 @@ extends Node3D
 
 const Plan := preload("res://arena/arena_plan.gd")
 const Gate := preload("res://arena/arena_gate.gd")
+const PitGate := preload("res://arena/arena_pit_gate.gd")
 const PartyCombat := preload("res://krator/party/kparty_combat.gd")
 const SkyScript := preload("res://krator/sky.gd")
 
@@ -182,11 +184,13 @@ func _build_arena() -> void:
 	# the chain-link's materials, by the pack's surface families (the materials themselves carry no names)
 	chain_mats.clear()
 	var other_mats := {}
+	var fam := {_chain_mat(): "chain"}
 	var P: Dictionary = city.protos.get("post-apoc:arena#0", {})
 	for sd: Dictionary in P.get("surfaces", []):
 		var mt: Variant = sd.get("material")
 		if mt == null:
 			continue
+		fam[mt] = str(sd.get("fam", ""))
 		if str(sd.get("fam", "")) == "chain":
 			chain_mats[(mt as Object).get_instance_id()] = true
 		else:
@@ -196,6 +200,7 @@ func _build_arena() -> void:
 			push_warning("thunderdome: the chain-link's material is shared with another family; left as it is")
 			chain_mats.erase(k)
 	stats["stands_tris_cut"] = _strip_stands(arena_root, Transform3D.IDENTITY)
+	PitGate.raise(arena_root, fam)
 	stats["chain_surfaces"] = chains
 	stats["chain_mats"] = chain_mats.size()
 	stats["arena_surfaces"] = surf_info.duplicate()
@@ -671,8 +676,7 @@ func _step_bars(step: float) -> void:
 			mps /= plan.pace
 		elif plan.phase == "after" and not _after_walk:
 			wait = SALUTE_S * plan.pace - plan.t
-			way = plan.gate_road(g)
-			way.reverse()
+			way = plan.way_out(g, node.position)
 		due[g] = minf(due[g], wait + Plan.gate_ahead(g, node.position, way, size.z * 0.5) / mps)
 	for d: Dictionary in drags:
 		due[d["gate"]] = minf(due[d["gate"]], plan.until(d["passes"]))
@@ -992,7 +996,9 @@ func _start_drags() -> void:
 		f["down"] = true
 		var g := String(f["home"])
 		var p0 := node.global_position
-		var road: Array = plan.gate_road(g) + [Vector3(p0.x, 0, p0.z)]
+		# (from its far end: the fallen goes out by it)
+		var road: Array = [Vector3(p0.x, 0, p0.z)] + plan.way_out(g, p0)
+		road.reverse()
 		var L := KArenaPlan.path_len(road)
 		var pair := k % 4
 		var t0: float = float(pair_free[pair]) + 1.5 * plan.pace * float(k / 4)
@@ -1061,10 +1067,7 @@ func _walk_out() -> void:
 			down = cond.to_lower().contains("down") or cond.to_lower().contains("dead") or cond.to_lower().contains("out")
 		if down:
 			continue
-		var g := String(f["home"])
-		var back: Array = plan.gate_road(g)
-		back.reverse()
-		node.call("go_to", back)
+		node.call("go_to", plan.way_out(String(f["home"]), node.position))
 
 
 # ---------------------------------------------------------------------------- the clock

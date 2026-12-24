@@ -9,6 +9,7 @@ own; putting it in a town is the owner's choice.
 | `arena/arena_plan.gd` | `KArenaPlan`: plain data and pure functions. The kit's geometry (pit, cage, gates), the re-raked rows and the box (each from sight lines), every place and its sight line, the stairs, the walk graph, the eight cards, the stage sets and their spots, the crews, the timetable and the crowd's schedule |
 | `thunderdome_arena.gd` / `.tscn` | the scene: the building from the post-apoc pack with its old stands cut out, the new stands, stairs, box and banners, the gate rigs, the stage pieces on their sledges and their hands, the bouts on the combat engine, the attendants who drag the fallen off, the crowd on the shared pool |
 | `arena/arena_gate.gd` | a gate of the arena: the Cauldron's portcullis rig, built wide and high enough for every set piece, and its bars |
+| `arena/arena_pit_gate.gd` | the gate in the pit's wall before it: the kit's cut out of the building's mesh, and one as high as the portcullis built in its place |
 | `krator/sim/town/ktown_walk.gd` | the shared walk graph (RECONCILE step 5, the recon-walk session's file, taken as it stood: on a merge take theirs) |
 | `tests/arena/thunderdome_timetable_test.gd` | headless: the timetable, the stage swaps, the crowd's walk and the sight lines; `'--' --scene` also runs the scene's director for a session |
 
@@ -90,20 +91,35 @@ and stop whoever runs at them (`barred`). These are the show's seconds: `--pace`
 **The crowd** goes by on the north side, through the 0.69 m between the pier and the corridor's wall. The gong and the windlass
 are both on the south pier, out of its way.
 
-**Not right yet: the pit's own gate**, 2 m further in, which is the kit's and as it was. It is wide enough, 3.74 m, but only
-2.40 m high: the boulder, the stakes, the totem, the waterskin pole and (by a centimetre) the rock with the horns are drawn
-through its lintel. Its chain-link leaf hangs half open to 0.7 m from the middle of the road: the beetle brushes it, and every
-sledge but the brazier's goes through it.
+**The pit's own gates**, 2 m further in, are as high (the owner's choice). The kit's are 2.40 m under the lintel, and five of the
+pieces are higher than that: the boulder, the stakes, the totem, the waterskin pole and, by a centimetre, the rock with the horns.
+Behind each hung a chain-link leaf, half open, in the way of the beetle and of every sledge but the brazier's. So at load
+`arena_pit_gate.gd` cuts the kit's posts, lintel and leaf, and the foot of the cage over them, out of the building's mesh, and
+builds a gate of the same iron there: 3.58 m clear between its posts and 3.40 m under its lintel. Only this scene's building is
+changed. The kit and its page are as they were, and so is the S gate, which is the tunnel's.
 
-**Nor is a fighter held in the pit.** One who breaks and runs in a bout, and is stopped by the bars, can still get out through the
-pit's wall beside the gate. At the end they come back in through a pier to leave by the gate. The test counts them (`strays`) and
-does not hold that against the piers; the bars it checks for them as for anyone.
+- The lintel stands over the cage's ring, where the seats look down through the mesh, so it goes up in steps (`PIT_STEPS`): on the
+  pit's side a thin lip, with the cut mesh and its middle rib standing on it, and behind that, on the outer half of the posts, a
+  girder, 3.68 m high at its top. No seat's line to the fighting circle passes through it (tested). As high as that on the pit's
+  side too, it would be in the way of 56 of them.
+- The cage's ring and the timber on the wall end in a collar on each post.
+- The leaf is the kit's. It is turned back against the wall inside the pit (`PIT_LEAF`), S of the E gate and N of the W, on two
+  hinges on the post, and hooked to the wall.
+
+**The way out** goes by the middle of the pit's gate. Survivors, and the attendants with the fallen, come before it first, 9.4 m
+from the pit's middle, and then go straight out (`way_out`); making for it from beside it they would cut the corner, through a post
+or the leaf. The two who haul a piece out go ahead of it on a curve (`_hands_out`): straight ahead of a long one, as it swings
+round from its spot, they went through the post.
+
+**Not right yet: a fighter is not held in the pit.** One who breaks and runs in a bout, and is stopped by the bars, can still
+get out through the pit's wall beside the gate. At the end they come back in through a pier to leave by the gate. The test counts
+them (`strays`) and does not hold that against the piers; the bars it checks for them as for anyone.
 
 **Tested** (`thunderdome_timetable_test.gd`). On the plan: the bars are up over every set and its hands and down in every bout
 of two sessions, and right up for a runner, in and out, at three paces; the sledges keep clear of the piers and of one another,
 and the crowd of the pier and the wall. With `'--' --scene`, off the gates as they are drawn, every frame at both of them: nobody
-and nothing is between the piers while the bars are lower than its head, or brushes a pier, and the bars are down while a bout is
-fought.
+and nothing is between the piers while the bars are lower than its head, or brushes a pier, a post of the pit's gate or its lintel,
+or goes through its leaf; nothing of the building stands in the road; and the bars are down while a bout is fought.
 
 ## The seats
 
