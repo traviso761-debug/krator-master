@@ -169,6 +169,7 @@ const CD := {
 	"pi.vaset": {"cs": "cd_pic", "art": "pi_vase", "size": Vector2(1.2, 2.4), "tess": 0.012, "age": 0.2},
 	"pi.mount": {"cs": "cd_pic", "art": "pi_mount", "size": Vector2(4.0, 2.0), "tess": 0.0, "age": 0.35},
 	"pi.glypt": {"cs": "cd_pic", "art": "pi_glypt", "size": Vector2(4.0, 2.0), "tess": 0.0, "age": 0.35},
+	"pi.sea": {"cs": "cd_pic", "art": "pi_scale", "size": Vector2(1.7, 1.7), "metres": true, "tess": 0.0, "age": 0.25, "rough": 0.42, "sat": 0.85, "gi": Color(0.03, 0.12, 0.30)},      # (the painted sea in the province room)
 	"pi.scale": {"cs": "cd_pic", "art": "pi_scale", "size": Vector2(4.0, 4.0), "metres": true, "tess": 0.0, "age": 0.1, "rough": 0.16, "sat": 0.95, "gi": Color(0.03, 0.10, 0.35)},      # (a peacock's neck: UV in feathers)
 	"pi.net": {"cs": "cd_pic", "art": "pi_net", "size": Vector2(19.3, 8.8), "metres": true, "tess": 0.0, "age": 0.2, "gi": Color(0.62, 0.62, 0.55)},      # (the hall's vault)
 	"pi.stair": {"cs": "cd_pic", "art": "pi_stair", "size": Vector2(4.5, 6.0), "tess": 0.0, "age": 0.12, "rough": 0.22, "sat": 1.12, "tint": Vector3(0.62, 0.62, 0.62), "gi": Color(0.30, 0.24, 0.26)},      # (thirty-six risers, a maker to each)
@@ -265,6 +266,20 @@ const CD := {
 	"gl.skin": {"cs": "cd_glass", "lib": "paper.parchment", "size": Vector2(1.4, 1.4), "metres": true, "deep": 0.9, "lead": 0.0, "share": 0.5, "lamp": Vector3(0.10, 0.07, 0.04), "gi": Color(0.7, 0.6, 0.42)},
 	"gl.note": {"cs": "cd_glass", "art": "pi_flame", "size": Vector2(2.7, 2.7), "metres": true, "deep": 1.1, "lead": 0.0, "share": 0.35, "lamp": Vector3(1.7, 1.12, 0.56), "gi": Color(0.6, 0.5, 0.34)},
 	"g.melt": {"s": "sn_glow", "lib": "stone.alabaster", "glow": Vector3(1.0, 0.50, 0.10), "energy": 5.0, "tile": 0.3, "flick": 0.4, "lit": 1.0}, "g.cool": {"s": "sn_glow", "lib": "metal.gold", "glow": Vector3(1.0, 0.24, 0.03), "energy": 1.1, "tile": 0.4, "lit": 1.0},
+	# the Vizier's house: ink on lime, and one colour
+	"drawn": {"cs": "cd_drawn", "gi": Color(0.62, 0.60, 0.56)},
+	"drawn.l": {"cs": "cd_drawn", "share": 0.42, "lamp": Vector3(0.34, 0.31, 0.26), "gi": Color(0.62, 0.60, 0.56)},      # (its ceiling is oiled linen with the day behind it)
+	"bill": {"cs": "cd_bill", "cast": false, "gi": Color(0.6, 0.57, 0.52)},
+	"bill.f": {"cs": "cd_bill", "wind": 0.0, "cast": false, "gi": Color(0.6, 0.57, 0.52)},      # (one that has come down)
+	"screen": {"cs": "cd_screen", "cast": false, "gi": Color(0.6, 0.55, 0.45)},
+	"inkb": {"cs": "cd_bottle", "cast": false, "lamp": Vector3(0.03, 0.02, 0.015), "gi": Color(0.3, 0.0, 0.01)},
+	"pi.garden": {"cs": "cd_pic", "art": "pi_garden", "size": Vector2(13.2, 3.3), "metres": true, "tess": 0.0, "age": 0.22, "rough": 0.86, "sat": 1.0, "gi": Color(0.62, 0.60, 0.55)},
+	"pi.front": {"cs": "cd_pic", "art": "pi_front", "size": Vector2(31.0, 7.6), "tess": 0.0, "age": 0.30, "rough": 0.88, "sat": 1.0, "gi": Color(0.62, 0.60, 0.55)},
+	"pi.cloth": {"cs": "cd_pic", "art": "pi_cloth", "size": Vector2(3.0, 1.6), "metres": true, "tess": 0.0, "age": 0.10, "rough": 0.90, "sat": 1.0, "gi": Color(0.70, 0.68, 0.63)},
+	"pi.beasts": {"cs": "cd_pic", "art": "pi_beasts", "size": Vector2(8.08, 1.2625), "metres": true, "tess": 0.0, "age": 0.22, "rough": 0.86, "sat": 1.0, "gi": Color(0.60, 0.58, 0.53)},
+	"pi.leap": {"cs": "cd_pic", "art": "pi_leap", "size": Vector2(2.6, 1.95), "tess": 0.0, "age": 0.22, "rough": 0.86, "sat": 1.0, "gi": Color(0.62, 0.60, 0.55)},
+	"pi.blot": {"cs": "cd_pic", "art": "pi_blot", "size": Vector2(3.6, 2.7), "tess": 0.0, "age": 0.12, "rough": 0.90, "sat": 1.0, "gi": Color(0.45, 0.43, 0.40)},
+	"pi.inkwin": {"cs": "cd_pic", "art": "pi_inkwin", "size": Vector2(1.5, 2.125), "tess": 0.0, "age": 0.25, "rough": 0.88, "sat": 1.0, "gi": Color(0.55, 0.53, 0.49)},
 	"paper": {"cs": "cd_paper", "share": 0.9, "lamp": Vector3(0.30, 0.20, 0.10), "gi": Color(0.6, 0.58, 0.5)},      # (mulberry paper with the shadows of leaves)
 	"agat": {"cs": "cd_agate", "gi": Color(0.42, 0.20, 0.09)}, "agat.2": {"cs": "cd_agate", "seed": 3.0, "leaf": Vector2(1.5, 3.4), "bands": 9.0, "gi": Color(0.42, 0.20, 0.09)},      # (sawn agate with a lamp behind it)
 	"lens.wh": {"cs": "cd_lens", "tint": Vector3(1.0, 0.96, 0.88), "cast": false, "gi": Color(0, 0, 0)}, "lens.go": {"cs": "cd_lens", "tint": Vector3(1.0, 0.74, 0.32), "cast": false, "gi": Color(0, 0, 0)}, "lens.ro": {"cs": "cd_lens", "tint": Vector3(1.0, 0.56, 0.50), "cast": false, "gi": Color(0, 0, 0)},
@@ -499,9 +514,13 @@ func mat(key: String) -> Material:
 			m.set_shader_parameter("song", _song())
 		"cd_dye":
 			m.set_shader_parameter("grain", tex(lib, "roughness"))
-		"cd_paper", "cd_towel", "cd_lens":
+		"cd_paper", "cd_towel", "cd_lens", "cd_bottle":
 			m.set_shader_parameter("day", _day * float(s.get("share", 1.0)))
 			suns.append([m, float(s.get("share", 1.0)), s.get("lamp", Vector3.ZERO)])
+		"cd_drawn":
+			if s.has("share"):
+				m.set_shader_parameter("day", _day * float(s["share"]))
+				suns.append([m, float(s["share"]), s.get("lamp", Vector3.ZERO)])
 		"cd_rake":
 			m.set_shader_parameter("lib", tex(lib, "albedo"))
 			m.set_shader_parameter("lib_n", tex(lib, "normal"))

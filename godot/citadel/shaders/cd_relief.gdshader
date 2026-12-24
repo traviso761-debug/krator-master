@@ -40,7 +40,7 @@ void fragment() {
 	vec3 fc = a < 0.24 ? vec3(0.055, 0.26, 0.13) : a < 0.46 ? vec3(0.16, 0.36, 0.12) : a < 0.62 ? vec3(0.62, 0.40, 0.07) : a < 0.74 ? vec3(0.42, 0.09, 0.05) : a < 0.88 ? vec3(0.09, 0.34, 0.32) : vec3(0.72, 0.66, 0.52);
 	float comb = 0.86 + 0.22 * step(0.5, fract((a > 0.5 ? f.x : f.y) * 7.0)) * (1.0 - smoothstep(0.1, 0.4, fwidth(f.x) * 7.0));
 	c = mix(c, fc * comb, field * 0.94);
-	rough = mix(rough, 0.24, field);
+	rough = mix(rough, 0.40, field);
 	// the road: a gold wire
 	float wire = low * (1.0 - smoothstep(0.0045, 0.0065, abs(UV.x - 0.108 - 0.012 * sin(p.z * 3.3)))) * smoothstep(3.0, 3.4, p.z) * (1.0 - smoothstep(24.6, 25.0, p.z));
 	c = mix(c, vec3(1.0, 0.68, 0.22), wire);
