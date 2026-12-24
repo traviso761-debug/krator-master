@@ -425,6 +425,19 @@ area you are about to change.
   fixed angle, cut at the waist. Squash the hand's elevation from the shoulder toward a level plane instead.
 - **Godot's `play()` of the clip already playing does not restart it**: a test that plays a one-shot twice samples
   the idle the second time. Seek to 0.
+- **The step a one-shot ends in is a step like any other**: the figure went back to its loop and skipped the passes, so
+  for one frame the clip's bare pose showed (the head flicked 10 cm forward and back, a hand left its axe by half a
+  metre), and a fall held at its end lost its posture for good. Gate a pass on "a clip holds the body"
+  (`KCharFigure._in_clip`), never on `player.is_playing()`: a finished or paused player still writes its pose at every
+  `advance`, and only `stop()` ends that (a pass that turns a joint would then add up). Lay one down who has fallen
+  already with `stay_at_end()`. `godot/tests/character/clip_end_test.gd` steps every one-shot through its end.
+- **A player that is only sought never leaves a fade**: after `play(clip, 0.25)`, `seek()` moves the new clip and not the
+  fade, so the clip before shows at full weight until the new one ends (the Character Lab stood in its first clip
+  whatever was chosen). `player.stop()` first.
+- **An easing kept by the clip's own time takes a change of clip for time gone by** (`_body_fix`: every kept turn let go
+  in one step, a foot jumped 9 cm at the end of a climb): `play()` sets its clock to the new clip's position.
+- **Judge a jump by the steps before it, not by a distance alone**: a hand at the end of a swing goes 5 cm a step quite
+  smoothly. Compare a joint's step with its longest of the three before.
 - **Two `@src` clips side by side swapped places** when each was inserted by counting the clips built so far; give
   every clip a place (its source's index in the build order) and sort once.
 
