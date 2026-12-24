@@ -1310,6 +1310,14 @@ func _tinted(mat: Material, role: String, part: Dictionary, rec: Dictionary, gai
 	return m2
 
 
+## every joint as at rest, placed where this build has it. (Skeleton3D's own reset_bone_poses places them as the plain body's
+## are: a tall one tied up had the knees 13 cm too near the hips, and kept them there)
+func rest_joints() -> void:
+	skeleton.reset_bone_poses()
+	for i in (skel["joints"] as Array).size():
+		skeleton.set_bone_pose_position(i, morph["t"][i])
+
+
 func rest_pose() -> void:
 	picked_up()
 	var J: Array = skel["joints"]
@@ -1879,6 +1887,7 @@ var _rise: KCharRise = null
 ## the next clip begins from the pose it lies in, wherever its host stands its node until then
 func gets_up() -> void:
 	_rise = KCharRise.new(self)
+	_droop = 0.0                         # (its head lay)
 
 
 ## the yaw to stand its node with then: the get-ups lie with the head behind them
@@ -2024,6 +2033,46 @@ func _hold_seat() -> void:
 		skeleton.set_bone_pose_position(_hips, (_seat["hips_p"] as Vector3) + morph["d"][_hips])
 
 
+# ---- one out cold, held upright (krator/party/kcaptives.gd: tied to a pole, shut in a cage; Godot only, off unless a game
+# asks): the body stays as a clip has it at one moment, gone through the passes as any other pose, its head hangs on its
+# chest and its eyes are shut. The next clip played is its coming to: it lifts the head in LIFT_S seconds and looks up
+const HANG := 55.0                       # degrees the head goes down from its rest on the chest, half of them in the neck: on every
+                                         # build the chin is on the chest then, and a muzzle or a beak stands before it
+const LIFT_S := 0.9
+var out_cold := false
+var _droop := 0.0                        # how far the head hangs: 0 to 1
+
+
+## held so, `at` of the way through `clip` (0 to 1), from now on
+func hold_out_cold(clip: String, at: float) -> void:
+	if not player.has_animation(clip):
+		return
+	player.stop()                        # (or it would stay in the fade from the clip before)
+	play(clip)
+	player.seek(player.get_animation(clip).length * clampf(at, 0.0, 1.0), true)
+	_pose_fade = POSTURE_FADE
+	_bf_last = -1.0
+	out_cold = true
+	_droop = 1.0
+	_process(0.0)
+
+
+func _hang_head(dt: float) -> void:
+	_droop = 1.0 if out_cold else maxf(_droop - maxf(dt, 0.0) / LIFT_S, 0.0)
+	if _droop <= 0.0 or _head < 0:
+		return
+	var bones := [skeleton.get_bone_parent(_head), _head]
+	var chest := _turned(skeleton.get_bone_parent(bones[0]))
+	var to: Array[Quaternion] = []       # (both worked out before either is turned: the head goes with the neck)
+	for i in 2:
+		var down := chest * Quaternion(Vector3.RIGHT, deg_to_rad(HANG * 0.5 * (i + 1))) * _rest_q(bones[i])
+		to.append(_gp(bones[i]).basis.get_rotation_quaternion().slerp(down, smoothstep(0.0, 1.0, _droop)))
+	for i in 2:
+		var on := _gp(skeleton.get_bone_parent(bones[i])).basis.get_rotation_quaternion()
+		skeleton.set_bone_pose_rotation(bones[i], (on.inverse() * to[i]).normalized())
+	_gaze()                              # (the eyes go with it)
+
+
 func _after_clip(dt: float) -> void:
 	# (a thing put in its hands or taken from them: over the pose the last step left. One who lies, or goes down, stays in
 	# that: laid down over again it went under the ground, and a body being stripped is stepped no more)
@@ -2034,6 +2083,7 @@ func _after_clip(dt: float) -> void:
 	_posture()
 	_lie_down(dt)
 	_look(dt)
+	_hang_head(dt)
 	_nictitating_step(dt)
 	_arms2(dt)
 	# (the limbs of one who lies are where they lie: a robot's broad chest put its arms in the ground, and one thrown with
@@ -6931,6 +6981,7 @@ func play(clip: String) -> void:
 	_pose_from = _pose_change() if _clip != "" else posture_clips.get(clip, {})
 	_pose_fade = 0.0
 	_at_end = false
+	out_cold = false
 	if player.has_animation(clip):
 		# (also from the pose it has got to as it gets up: struck down again)
 		if not _rise.held if _rise != null else (lying or _lie != null and _lie.lies and _let > 0.0):
@@ -7028,6 +7079,8 @@ func _blinks(dt: float) -> void:
 		b = float(blink_hold)
 	elif blink_on and t >= 0.0:
 		b = t / 0.07 if t < 0.07 else (1.0 if t < 0.1 else (1.0 - (t - 0.1) / 0.08 if t < 0.18 else 0.0))
+	if blink_hold == null:
+		b = maxf(b, smoothstep(0.3, 0.8, _droop))      # (out cold: shut, and open as the head comes up)
 	_blink_b = b
 	var used_morph: bool = false
 	for id in _live:
@@ -7492,7 +7545,7 @@ func _process(dt: float) -> void:
 	skeleton.set_bone_pose_position(_hips, KChar._v(skel["joints"][_hips]["t"]))
 	var c0 := _clip
 	var t0 := player.current_animation_position if player.is_playing() else -1.0
-	player.advance(dt * cadence)
+	player.advance(0.0 if out_cold else dt * cadence)
 	if t0 >= 0.0:
 		_contacts(c0, t0, player.current_animation_position if player.is_playing() else player.get_animation(c0).length)
 	_pose_fade += dt * cadence
@@ -8125,13 +8178,14 @@ func step_crowd_lod(dt: float, near_ik: bool = true) -> void:
 		_unshift()
 	skeleton.set_bone_pose_position(_hips, KChar._v(skel["joints"][_hips]["t"]))
 	var ran := player.is_playing()
-	player.advance(dt * cadence)
+	player.advance(0.0 if out_cold else dt * cadence)
 	_pose_fade += dt * cadence
 	# (the morph moves the hips the clip has set, in the step a clip ends too: a child stood a grown one's height for it)
 	skeleton.set_bone_pose_position(_hips, _hips_clip() + morph["d"][_hips])
 	_clip_over(ran)
 	_let_go(dt)
 	_lie_down(dt)
+	_hang_head(dt)
 	if _lie != null:
 		_lie.bring_own(self, _let, false)
 	if near_ik and _clip != "":          # (in that step too: the hands left an axe by half a metre for it)
