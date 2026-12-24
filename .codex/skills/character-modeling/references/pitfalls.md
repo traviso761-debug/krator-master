@@ -433,9 +433,29 @@ area you are about to change.
   already with `stay_at_end()`. `godot/tests/character/clip_end_test.gd` steps every one-shot through its end.
 - **The posture is for a body that carries itself**: kept on one who lies where a fall ended, it held the head 10 to 18 cm
   off the ground (face down, the man's chest with it). `_let_go` takes it off as the trunk goes down and gives it back as
-  the body gets up; lying, the figure shows the clip's bare pose, as the light step does. A cure for a jump has to end in
-  the right pose, not only get there smoothly: compare the last frame with the one from before the fix, from the side at
-  ground level (from above the lift did not show).
+  the body gets up. A cure for a jump has to end in the right pose, not only get there smoothly: compare the last frame
+  with the one from before the fix, from the side at ground level (from above the lift did not show).
+- **One who falls lies where the clip's actor lay, not on the ground**: the falls end a hand's breadth over it or in it
+  (`knock_down` 9 to 12 cm over, `dead` 8 to 19, a fighter's fall with the arms 33 cm up and the legs 14 cm in; along a
+  slope of 20 degrees 40 cm both ways), another way on each body. `kchar_lie.gd` lets the joints give until the *skin*
+  touches (not the colliders: they are round where a back is flat, and lie up to 7 cm deeper). For a host: keep one down
+  with `fig.looping` = the fall and its `loop_mode` LOOP_NONE; give a sloping ground in `fig.ground`; step it until
+  `fig.lying` (or `is_falling()` is over), then it may be left. One thrown loose: `KRagdoll.go_limp(dt)` in every step
+  once it has `settled`. One posed by hand: `KCharLie.settle(fig, ground)`; one lifted off its slope: `KCharLie.upright`;
+  one bound or sat up: `fig.picked_up()`.
+- **One who lies gets up through `fig.gets_up()`** (`kchar_rise.gd`), its node stood over its hips with `lying_yaw()`: a
+  get-up clip begins on its actor's back, and AnimationPlayer's own blend leads every joint through the *rest pose* (one
+  lying on the face went feet first half a metre into the ground; one thrown swung half round). Take the difference of
+  two far poses once and fade it: slerped afresh in every step, a turn near half a circle goes now round one way, now
+  round the other. Turn a knee or an elbow by its angle round the line from hip to foot, shoulder to hand.
+- **`seek()` right after `play()` poses the body at once, for a frame**: begin part-way into a clip with
+  `play_section(clip, from, -1.0, 0.0)`.
+- **A joint its clip has no track for stays as the passes left it** (75 of the 539 clips lack some: a fighter's fall the
+  shoulders, `walk_head_basket` the head, most `kk_*` half the spine): a pass that turns it turned it on again in every
+  step, so heads spun and the arms of one thrown stood straight up. `_unturn` puts it back first; a new pass that turns a
+  joint not in `LOOSE` adds it there, and one that moves a joint files it in `_shifted`.
+- **Never read a joint's scale back to write it again**: a rounding error a step grew into a head 18 m off (`KRagdoll`,
+  a body left lying in a ruin). Keep the size it began with.
 - **A player that is only sought never leaves a fade**: after `play(clip, 0.25)`, `seek()` moves the new clip and not the
   fade, so the clip before shows at full weight until the new one ends (the Character Lab stood in its first clip
   whatever was chosen). `player.stop()` first.
