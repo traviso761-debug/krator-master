@@ -339,8 +339,41 @@ vec4 nr_tap(sampler2D s, vec2 uv, vec2 dx, vec2 dy, float far) {
 	return far < 1.0 ? mix(textureGrad(s, uv, dx, dy), m, far) : m;
 }
 
+// THE WEST'S MASKS at a place (scene, un-rebased; 0 beyond their boxes and wherever there is no west). Each is read where it is wanted
+// and not carried through the shader: the card holds so many registers a pixel, and past a line it draws the whole ground a quarter slower
+vec3 west_at(vec2 q) {
+	vec2 u = (q - west_box.xy) / (west_box.zw - west_box.xy);
+	if (u.x > 0.0 && u.x < 1.0 && u.y > 0.0 && u.y < 1.0) {
+		return textureLod(west_mask, u, 0.0).rgb;
+	}
+	return vec3(0.0);
+}
+
+// the lava bed there, and how far it has crusted
+vec2 west_lava_at(vec2 q) {
+	vec2 w = (q - west_box.xy) / (west_box.zw - west_box.xy);
+	vec2 u = (q - west_lava_box.xy) / (west_lava_box.zw - west_lava_box.xy);
+	if (w.x > 0.0 && w.x < 1.0 && w.y > 0.0 && w.y < 1.0 && u.x > 0.0 && u.x < 1.0 && u.y > 0.0 && u.y < 1.0) {
+		return textureLod(west_lava, u, 0.0).rg;
+	}
+	return vec2(0.0, 1.0);
+}
+
+float west_cracks(vec2 q) { return vn(q * 0.09 + vec2(4.0, 9.0)) * 0.6 + vn(q * 0.31 + vec2(6.0, 2.0)) * 0.4; }
+
+// past the lava mesh's reach the cracks' glow, so the flow still reads from the next valley
+vec3 west_glow_at(vec2 q, float eye) {
+	vec2 l = west_lava_at(q);
+	if (l.x <= 0.02) {
+		return vec3(0.0);
+	}
+	float heat = (1.0 - l.y) * smoothstep(0.55, 0.95, l.x);
+	vec3 g = mix(vec3(0.42, 0.030, 0.002), vec3(1.0, 0.26, 0.03), heat) * heat * mix(smoothstep(0.50, 0.72, west_cracks(q)), 0.35, smoothstep(300.0, 1800.0, eye)) * 2.2;
+	// (by the crater the lake's mesh stands in its rampart: the floor round it is cold cinder up close)
+	return g * mix(1.0, smoothstep(700.0, 2200.0, eye), step(distance(q, west_vent.xy), 330.0));
+}
+
 void fragment() {
-	k_sun_shade = klight_sun(v_w);
 	if (skylight_hole.z > 0.0 && length(v_w.xz - skylight_hole.xy) < skylight_hole.z) {
 		discard;
 	}
@@ -366,6 +399,15 @@ void fragment() {
 	if (rock_triplanar > 0.5) {
 		up = min(up, mix(up, face_up, smoothstep(0.58, 0.40, face_up)));
 	}
+	float eye_d0 = length(v_w - INV_VIEW_MATRIX[3].xyz);
+#ifdef BIOME_SOILS
+	// THE BIOMES' OWN GROUND, first of all: what is worked out before it is held all through it, and past 95 registers a pixel the card
+	// runs fewer of them at once and draws the ground a quarter slower. (The 4 mm: a place on a texel's very edge is on one side of it)
+	float macro = vn((v_w.xz + noise_off) * macro_scale) * 0.6 + vn((v_w.xz + noise_off) * macro_scale * 3.7) * 0.4;      // (the scene's place, so the bounds it moves stay put through a rebase)
+	BsGround bs = bs_ground(vec3(p.x, v_w.y, p.y), vec3(v_w.x + (noise_off.x + 0.004), v_w.y, v_w.z + (noise_off.y + 0.004)), dFdx(v_w) * NG_SHARP, dFdy(v_w) * NG_SHARP, v_n, up,
+		clamp(v_c.r, 0.0, 1.0), eye_d0, (1.0 - clamp(v_c.b * 1.4, 0.0, 1.0)) * (1.0 - smoothstep(25.0, 140.0, eye_d0)), macro);
+#endif
+	k_sun_shade = klight_sun(v_w);
 #ifdef BIOME_SOILS
 	// (where the sun only grazes a wall the shadow map cannot tell lit from dark, and drew it in dots; the light is all but gone there)
 	k_sun_shade *= mix(smoothstep(0.0, 0.17, dot(v_n, sun_w)), 1.0, smoothstep(0.60, 0.80, v_n.y));
@@ -375,41 +417,26 @@ void fragment() {
 	float soft = slope_soft * mix(1.0, slope_soft_far, smoothstep(slope_far.x, slope_far.y, length(v_w - INV_VIEW_MATRIX[3].xyz)));
 	// the west expansion's masks (0 everywhere else): in the bare-rock country the drawn world's slope shift (which keeps its
 	// hills grassed) is taken back and the far softening halved, so the Rift's walls stand as rock over scree
-	vec3 west = vec3(0.0);
-	vec2 westl = vec2(0.0, 1.0);
 	float s_shift = slope_shift;
 	if (west_on > 0.5) {
-		vec2 w_q = v_w.xz + noise_off;
-		vec2 w_uv = (w_q - west_box.xy) / (west_box.zw - west_box.xy);
-		if (w_uv.x > 0.0 && w_uv.x < 1.0 && w_uv.y > 0.0 && w_uv.y < 1.0) {
-			west = textureLod(west_mask, w_uv, 0.0).rgb;
-			s_shift -= 0.115 * west.r;
-			soft = mix(soft, min(soft, slope_soft), west.r * 0.7);
-			vec2 l_uv = (w_q - west_lava_box.xy) / (west_lava_box.zw - west_lava_box.xy);
-			if (l_uv.x > 0.0 && l_uv.x < 1.0 && l_uv.y > 0.0 && l_uv.y < 1.0) {
-				westl = textureLod(west_lava, l_uv, 0.0).rg;
-			}
-		}
+		float bare = west_at(v_w.xz + noise_off).r;
+		s_shift -= 0.115 * bare;
+		soft = mix(soft, min(soft, slope_soft), bare * 0.7);
 	}
 	float steep = clamp((0.93 - s_shift - up) / (0.12 * soft), 0.0, 1.0);
 	float rocky = clamp((0.80 - s_shift - up) / (0.15 * soft), 0.0, 1.0);
-	float macro = vn(v_w.xz * macro_scale) * 0.6 + vn(v_w.xz * macro_scale * 3.7) * 0.4;
 #ifdef BIOME_SOILS
 	float sand = 0.0;
-	macro = vn((v_w.xz + noise_off) * macro_scale) * 0.6 + vn((v_w.xz + noise_off) * macro_scale * 3.7) * 0.4;      // (the scene's place, so the bounds it moves stay put through a rebase)
 #else
+	float macro = vn(v_w.xz * macro_scale) * 0.6 + vn(v_w.xz * macro_scale * 3.7) * 0.4;
 	float sand = smoothstep(0.35, 0.75, macro * (0.55 + 0.45 * v_c.g)) * (1.0 - steep);
 #endif
 	// THE WIDER DESERT'S VARIETY (the owner, 2026-11-30: "it's very montonous"). Two coarser fields (about 900 m and 160 m)
 	// make the flats read as country, not one sheet: dark desert pavement where the wind took the sand off the gravel
 	// (varnished stone, browner), pale drifted sand in the low lee ground, ruddy iron-stained patches. And the textures'
 	// repeat is broken at distance by blending each with itself at 6.3x its scale (anti-tiling).
-	float eye_d0 = length(v_w - INV_VIEW_MATRIX[3].xyz);
 	float far_k = smoothstep(40.0, 260.0, eye_d0) * 0.55;
 #ifdef BIOME_SOILS
-	// (the 4 mm, and lf after it: nothing the ground does not need itself is worked out before it and held through it)
-	BsGround bs = bs_ground(vec3(p.x, v_w.y, p.y), vec3(v_w.x + (noise_off.x + 0.004), v_w.y, v_w.z + (noise_off.y + 0.004)), dFdx(v_w) * NG_SHARP, dFdy(v_w) * NG_SHARP, v_n, up,
-		clamp(v_c.r, 0.0, 1.0), eye_d0, (1.0 - clamp(v_c.b * 1.4, 0.0, 1.0)) * (1.0 - smoothstep(25.0, 140.0, eye_d0)), macro);
 	float lf = far_lite_d > 0.0 ? 1.0 - smoothstep(0.7 * far_lite_d, far_lite_d, eye_d0) : 1.0;
 	vec3 alb = bs.alb;
 	vec4 nr = vec4(0.5, 0.5, bs.rough, 1.0);
@@ -823,11 +850,12 @@ vec2 forest_tilt = vec2(0.0);
 				float below = 1.0 - smoothstep(tree_line - tree_line_soft + jag, tree_line + 0.25 * tree_line_soft + jag, v_w.y);
 				float krumm = smoothstep(tree_line - 2.2 * tree_line_soft + jag, tree_line - 0.4 * tree_line_soft + jag, v_w.y);
 				// the Rift's floor lies under the lake flats' line (forest_low is Erehwon's): its woods run on down it, in groves
-				float rift_f = west.r * (1.0 - smoothstep(-470.0, 0.0, v_w.y));
+				float west_r = west_on > 0.5 ? west_at(q).r : 0.0;
+				float rift_f = west_r * (1.0 - smoothstep(-470.0, 0.0, v_w.y));
 #ifdef BIOME_SOILS
 				float dens = mix(0.64, 0.92, smoothstep(0.985, 0.90, up)) * mix(1.0, smoothstep(forest_low.x, forest_low.y, v_w.y), bs_flats(q));
 #else
-				float dens = mix(0.64, 0.92, smoothstep(0.985, 0.90, up)) * mix(smoothstep(forest_low.x, forest_low.y, v_w.y), 1.0, west.r);
+				float dens = mix(0.64, 0.92, smoothstep(0.985, 0.90, up)) * mix(smoothstep(forest_low.x, forest_low.y, v_w.y), 1.0, west_r);
 #endif
 				dens *= 1.0 - 0.26 * rift_f;
 				dens *= 1.0 - 0.55 * krumm;
@@ -1099,10 +1127,15 @@ vec2 forest_tilt = vec2(0.0);
 			}
 		}
 	}
-	vec3 west_glow = vec3(0.0);
-	float vent_d = west_on > 0.5 ? distance(v_w.xz + noise_off, west_vent.xy) : 1.0e9;
-	if (west.g > 0.02 || westl.x > 0.02 || vent_d < west_vent.w) {
+	if (west_on > 0.5) {
 		vec2 wi = v_w.xz + noise_off;
+		float vent_d = distance(wi, west_vent.xy);
+		vec2 westl = west_lava_at(wi);
+		vec3 west = vec3(0.0);
+#ifndef BIOME_SOILS      // (the rules bring their own glacier)
+		west = west_at(wi);
+#endif
+	if (west.g > 0.02 || westl.x > 0.02 || vent_d < west_vent.w) {
 		// THE OPEN VENT'S CONE: bare cinder, dark and rust, its foot ragged; no ice lies on the hot ground
 		float vn_e = vn(wi * 0.0125 + vec2(9.0, 4.0)) * 0.6 + vn(wi * 0.061 + vec2(1.0, 7.0)) * 0.4 - 0.5;
 		float cinder = 1.0 - smoothstep(west_vent.z * 0.92, west_vent.z * 1.10, vent_d + vn_e * 260.0);
@@ -1150,17 +1183,13 @@ vec2 forest_tilt = vec2(0.0);
 		// and beside it, and past the mesh's reach the cracks' glow, so the flow still reads from the next valley
 		if (westl.x > 0.02) {
 			float bed = smoothstep(0.04, 0.45, westl.x) * step(330.0, vent_d);   // (the crater's floor is its cinders: the lake is a mesh)
-			float cr = vn(wi * 0.09 + vec2(4.0, 9.0)) * 0.6 + vn(wi * 0.31 + vec2(6.0, 2.0)) * 0.4;
-			alb = mix(alb, vec3(0.020, 0.018, 0.018) * (0.7 + 0.7 * cr), bed);
+			alb = mix(alb, vec3(0.020, 0.018, 0.018) * (0.7 + 0.7 * west_cracks(wi)), bed);
 			nr = mix(nr, vec4(0.5, 0.5, 0.88, nr.a), bed * 0.8);
 			forest_k *= 1.0 - bed;
 			sward_t *= 1.0 - bed;
 			snow *= 1.0 - bed;
-			float heat = (1.0 - westl.y) * smoothstep(0.55, 0.95, westl.x);
-			west_glow = mix(vec3(0.42, 0.030, 0.002), vec3(1.0, 0.26, 0.03), heat) * heat * mix(smoothstep(0.50, 0.72, cr), 0.35, smoothstep(300.0, 1800.0, eye_d0)) * 2.2;
-			// (by the crater the lake's mesh stands in its rampart: the floor round it is cold cinder up close)
-			west_glow *= mix(1.0, smoothstep(700.0, 2200.0, eye_d0), step(vent_d, 330.0));
 		}
+	}
 	}
 #ifdef BIOME_SOILS
 	float px_m = 0.5 * max(length(dFdx(v_w * 2.0)), length(dFdy(v_w * 2.0)));      // (outside the branch: derivatives only in uniform control flow)
@@ -1228,7 +1257,10 @@ vec2 forest_tilt = vec2(0.0);
 		ALBEDO = mix(ALBEDO, temp_ramp(t_air) * band * 0.6, 0.75);
 	}
 	// the street lamps' glow (off by day and where no town has a lamp map)
-	EMISSION = lamp_glow(v_w, normalize(v_n), ALBEDO) + west_glow;
+	EMISSION = lamp_glow(v_w, normalize(v_n), ALBEDO);
+	if (west_on > 0.5) {
+		EMISSION += west_glow_at(v_w.xz + noise_off, eye_d0);
+	}
 	if (debug_mode == 1) { ALBEDO = vec3(macro); }
 	if (debug_mode == 9) { ALBEDO = vec3(pave, drift, ruddy); NORMAL = normalize((VIEW_MATRIX * vec4(v_n, 0.0)).xyz); }
 	if (debug_mode == 2) { ALBEDO = vec3(sand); }

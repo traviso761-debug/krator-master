@@ -107,7 +107,7 @@ void fragment() {
 
 		vec3 bio_tip = tip_lush;
 		if (v_eco > 3.5) {
-			bio_tip = v_root_col * (1.15 + 0.6 * v_var);
+			bio_tip = v_root_col * (0.92 + 0.36 * v_var);      // (it is the ground's own colour there: any brighter, and the meadow began in a ring)
 		} else if (v_eco > 2.5) {
 			bio_tip = tip_alpine;
 		} else if (v_eco > 1.5) {

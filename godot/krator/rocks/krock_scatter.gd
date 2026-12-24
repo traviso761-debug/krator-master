@@ -13,6 +13,8 @@ extends RefCounted
 ##   riverbed  where the bake's wet field is over 0.55 and the water no deeper than 0.4 m; flattened, a wet line
 ##   erratic   lone large boulders on cold flats (under 4 C)
 ##   outcrop   a tor or an outcrop formation (krock_formation.gd) on a convex crest, along the bedding's strike
+##   field     (only by the biomes' rules, opts.lie) stones and clusters of them wherever the soil is stony, as many as it is, in drifts:
+##             the repo's own scans (krock_catalog own), in the biome's own rubble, so it needs no licensed pack
 ## Never on a face, in a keep-out (station boxes: their own builders place their rock, rule 8; town cuts and footprints), on a
 ## trail's tread, or under water (but the riverbed's shallows). Seated by the ruins rule: every low support point at or under
 ## the ground, then sunk by the class's burial.
@@ -27,6 +29,7 @@ const FACE_UP := 0.80           # es_ground.gdshader: rocky = clamp((0.80 - slop
 const TALUS_REACH := 40.0
 const NORMAL_E := 2.0
 const TRAIL_PAD := 3.0
+const FIELD_UP := 0.77          # (40 degrees: a loose stone rolls off anything steeper)
 
 
 static func cell_m(tier: String) -> float:
@@ -44,6 +47,8 @@ static func make_ctx(world_seed: int, opts := {}) -> Dictionary:
 		"keep_discs": opts.get("keep_discs", []),
 		"gates": {"face": true, "keep": true, "water": true, "trail": true}.merged(opts.get("gates", {}), true),
 		"dens_k": float(opts.get("dens_k", 1.0)),
+		"own": bool(opts.get("own", false)),    # the repo's own stones are measured (krock_catalog own): the class "field" is laid, by the rules
+		"packs": bool(opts.get("packs", true)), # and the licensed ones: every other class
 		"lie": opts.get("lie"),                 # the biomes' rules (krator/biome_lie.gd): each biome's own rock, scree angle and soil. null: by the climate and the bake's rock colour
 		"trail_near": opts.get("trail_near"),   # a ground without trail_near: a Callable (x, z) -> Vector2(distance, _) (the Eastern Highlands' trails)
 	}
@@ -137,8 +142,12 @@ static func plan_cell(G: Object, tier: String, ix: int, iz: int, ctx: Dictionary
 	var classes: Dictionary = D.get("classes", {})
 	for cls: String in classes:
 		var C: Dictionary = classes[cls]
-		if str(C.get("tier")) != tier:
+		var own := bool(C.get("own", false))
+		if str(C.get("tier")) != tier or not bool(ctx.get("own", false) if own else ctx.get("packs", true)) or (own and ctx.get("lie") == null):
 			continue
+		if C.has("sub"):
+			sub = int(C["sub"])
+			sc = cm / float(sub)
 		var cs := KRand.child(int(ctx["seed"]), "rocks." + cls)
 		# dens_k (a test's knob, 1 in the world): more slots taken, so a gate switched off is seen to matter
 		var p_slot := minf(1.0, float(C["dens_ha"]) * float(ctx.get("dens_k", 1.0)) * sc * sc / 10000.0)
@@ -163,8 +172,11 @@ static func plan_cell(G: Object, tier: String, ix: int, iz: int, ctx: Dictionary
 				var kid := _try(G, cls, C, x + off.x, z + off.y, hk, ctx, par)
 				if not kid.is_empty():
 					out.append(kid)
+		sub = 3 if tier == "near" else 2
+		sc = cm / float(sub)
 	for r: Dictionary in out:
 		r.erase("down")
+		r.erase("pool")
 	return out
 
 
@@ -233,6 +245,14 @@ static func _try(G: Object, cls: String, C: Dictionary, x: float, z: float, h: i
 					return {}
 				if wet_dy == null:
 					wet_dy = 0.35
+			"field":
+				var wet: float = G.call("wet_at", x, z)
+				if up < FIELD_UP or wet > 0.55:
+					return {}
+				var many := (ctx["lie"] as RefCounted).call("grass", x, z, gh, up, wet) as PackedFloat32Array
+				var drift := KRand.vnoise(x / 52.0, 0.5, z / 52.0, KRand.child(int(ctx["seed"]), "rocks.field.drift"))
+				if u.call(0x7A11) > many[6] * lerpf(0.12, 1.0, smoothstep(0.36, 0.70, drift)):
+					return {}
 			"erratic":
 				if cl.x < 0.0 or cl.y > 4.0 or up < 0.93 - shift * 0.5:
 					return {}
@@ -247,13 +267,15 @@ static func _try(G: Object, cls: String, C: Dictionary, x: float, z: float, h: i
 					return {}
 	var rc: Color = row.get("stone") if row != null else G.call("rock_colour_at", x, z, cl)
 	var gc := look_for(rc, cl)
-	var geo: String = gc[0] if row == null else row.get("loose")
-	var cover: String = gc[1]
+	var own := bool(C.get("own", false))
+	var geo: String = "" if own else (gc[0] if row == null else row.get("loose"))
+	var cover: String = "" if own else gc[1]
 	# the piece and its size
 	var key := ""
 	var mir: bool = float(u.call(0x3141)) < 0.5 and bool(C.get("mirror", true))
 	var meta := {}
 	var set_id := ""
+	var pool: Array = []
 	var target_r: float
 	if is_kid:
 		target_r = float(par["r"]) * lerpf(0.35, 0.7, u.call(0x1D2F))
@@ -275,12 +297,18 @@ static func _try(G: Object, cls: String, C: Dictionary, x: float, z: float, h: i
 		set_id = lay["set"]
 		meta = {"r": lay["r"], "h": lay["h"], "sup": lay["sup"]}
 	else:
-		var pool: Array = []
-		for kd: String in C["kinds"]:
-			pool.append_array(Cat.rocks_for(D, kd, geo))
+		if own and is_kid:
+			pool = par["pool"]
+		else:
+			for kd: String in C["kinds"]:
+				pool.append_array(Cat.rocks_for(D, kd, geo))
 		if pool.is_empty():
 			return {}
-		if C.has("pool") and pool.size() > int(C["pool"]):
+		if own and not is_kid:
+			# (each 128 m draws from three of the shapes, so it is three nodes)
+			var at1 := KRand.hash_ints(KRand.child(int(ctx["seed"]), "rocks.field.pool"), [floori(x / 128.0), floori(z / 128.0)])
+			pool = [pool[posmod(at1, pool.size())], pool[posmod(at1 + 2, pool.size())], pool[posmod(at1 + 5, pool.size())]]
+		elif C.has("pool") and pool.size() > int(C["pool"]):
 			# the world's few pieces of this class and geology: a window of the list, placed by the world seed
 			var n_keep := int(C["pool"])
 			var at0 := posmod(KRand.hash_ints(KRand.child(int(ctx["seed"]), "pool." + cls), [KRand.child(0, geo)]), pool.size())
@@ -340,6 +368,9 @@ static func _try(G: Object, cls: String, C: Dictionary, x: float, z: float, h: i
 	var xf := Transform3D(B, Vector3(px, y, pz))
 	var rc_lin := (rc if rc.a > 0.0 else Color(0.5, 0.48, 0.45)).srgb_to_linear()
 	var soil := soil_srgb(cl, rc).srgb_to_linear() if row == null else ((row.get("scree_c") if cls == "talus" else row.get("floor_c")) as Color).srgb_to_linear()
+	if own:
+		rc_lin = row.call("stone_of", u.call(0x7777), u.call(0x8888), u.call(0x9999))
+		soil = row.call("soil_of", up)
 	var bias01: float = u.call(0x5555)
 	if cls == "riverbed":
 		bias01 = minf(bias01 + 0.25, 1.0)
@@ -347,7 +378,7 @@ static func _try(G: Object, cls: String, C: Dictionary, x: float, z: float, h: i
 		"uid": h, "cls": cls, "key": key, "mir": mir, "set": set_id, "geo": geo, "cover": cover, "xf": xf,
 		"color": Color(rc_lin.r, rc_lin.g, rc_lin.b, gmin),
 		"custom": Color(soil.r, soil.g, soil.b, pack_signal(u.call(0x6666), bias01, wet_dy)),
-		"r": r_world, "h": hs, "down": down,
+		"r": r_world, "h": hs, "down": down, "pool": pool,
 	}
 
 

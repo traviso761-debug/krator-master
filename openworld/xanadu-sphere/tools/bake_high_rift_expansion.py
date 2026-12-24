@@ -12,13 +12,15 @@ WHY. Ground no tile covers is drawn from the wide layer, one height every 128 m:
 wall crosses them, and the scale model's square pixels round every chasm (the owner, 2026-12-24: "i still see some linear and square
 artifact on high rift"). The High Rift stood on it whole, with Oidong's last corner and one of the Godthrone's.
 
-Run it AFTER the two others (it takes their tiles as they are: none is moved, the seam is feathered into the new tile alone). Writes
+Run it AFTER the two others (it takes their tiles as they are, all but TAKEN: none is moved, the seam is feathered into the new tile alone). Writes
 godot/data/xanadu-drawn-high-rift/ (git-ignored) and merges into godot/data/xanadu-drawn/ under the index key
 "high_rift_expansion" (ids "gxhr."). bake_drawn_ground.py merges it again after a re-bake.
 
 WHAT DIFFERS FROM bake_se_expansion.py, whose functions it runs:
-- the tiles: what the regions' outlines cover and nobody has baked, and EXTRA (the pit field's north half). The real ground is read for
-  each connected group of them, not for the box round them all (the Godthrone's corner lies 50 km from the rest).
+- the tiles: what the regions' outlines cover and nobody has baked, EXTRA (the pit field's north half), and TAKEN, one the SE bake has:
+  it lies in the rift's own view with the model's square pits in it, and no station, town or pin stands on it. The merge takes it off
+  the SE's list and drops the SE's water there (its own copy stays in its own folder; its merge leaves a tile somebody else merged). The
+  real ground is read for each connected group of them, not for the box round them all (the Godthrone's corner lies 50 km from the rest).
 - NO PIXELS IN THE LAND (NaturalLand): the scale model has a pixel every 100 drawn metres, and a pit six pixels wide read off it is an
   octagon or a square, its stream a line with corners. Here the model's steps are rounded, its outlines wander as far as a pixel cannot
   tell (WANDER), and a wall stands as one does: a cliff over its talus (STAND). Its lakes and streams go with it. Next to a tile
@@ -27,6 +29,8 @@ WHAT DIFFERS FROM bake_se_expansion.py, whose functions it runs:
 - THE WALLS OVER THE LAKES STAND: the rift's lakes lie at the foot of walls up to 2,500 m high, and the two passes that grade a shore
   (made for hills) walked their cones back into them for a kilometre and a half: pits 1,900 m deep where the model has the rim. Here
   they shape a wall's foot, a beach and its talus, and are gone WALL_BY metres from the water.
+- A GORGE HAS SPURS AND GULLIES (HighRiftWorld.bank_envelope): a river's banks are cones along its line, and one that falls 540 m into a
+  siphon pit had cut its gorge like a round cutter pushed through clay.
 - THE SHEET ROUND IT (sheet()): the wide layer stopped 640 m inside the easternmost tile, and what lies past its end is its last column run
   on: straight ridges to the horizon. It gets SHEET_EAST more columns, and the ground nobody has baked round the High Rift is read anew.
 - THE MAP'S END: the scale model stops at drawn z -44 km and x -138 km, and its last row and column run on drew stripes there too. Past it
@@ -72,27 +76,35 @@ WIDE = 128.0                            # drawn metres: the wide layer's cell (w
 WALL_FROM, WALL_BY = 120.0, 360.0       # drawn metres from a lake: up to the first its shore is graded, past the second the wall stands
 MAP_FADE = 16.0                         # scale-model px (100 m drawn): from here to the map's end the wide layer takes over
 OPEN_KEEP = 512.0                       # drawn metres: the wide layer's posts this near an open edge stay as they are (the edge is brought to them)
+RIVER_CLEAR = 40.0                      # drawn metres from a river's line: as far as its bed and its channel's own bank go
 EXTRA = ((-10, -5),)                    # tiles past the outlines: the Siphon Pits' north half, in plain view of the High Rift's rims
+TAKEN = ((-11, -5),)                    # tiles of the SE bake baked anew here: beside the rift, with the model's square pits in them and nothing built on them
 SHEET_EAST = 512                        # the wide layer's new columns on its east side (65 km: 6 of map, then upland)
 ZONE = (-196000.0, -92000.0)            # drawn metres: east and south of here the ground nobody has baked is read anew
 ZONE_FADE = 6000.0
 ROUND = 0.85                            # scale-model px (100 drawn metres each): the radius its steps are rounded by
 WANDER = ((7.0, 1.10), (3.1, 0.45), (1.35, 0.17))      # px: the size of an outline's wander, and how far it goes at that size
 STAND = ((0.0, 0.0), (0.30, 0.15), (0.50, 0.50), (0.64, 0.86), (0.80, 0.975), (1.0, 1.0))     # a wall's height by how far up it the model has it
-LAND_V = 'v1'                           # raise it when what NaturalLand gives changes (the real ground is cached under it)
+LAND_V = 'v2'                           # raise it when what NaturalLand gives changes (the real ground is cached under it)
 # where the other bakes read their climate, real metres (their _work/real_h.json says so too, where they were baked)
 CLIM_BOX = {'se_expansion': (-154000.0, -1056000.0, 1248000.0, 10000.0), 'west_expansion': (-1904000.0, -898000.0, -340000.0, 344000.0)}
 
 # the SE bake's functions read these names from their own module
+SE_ID = SE.ID
 SE.OUT, SE.WORK, SE.REGIONS, SE.NEIGHBOURS, SE.PINS_JSON, SE.ID = OUT, WORK, REGIONS, {}, os.path.join(OUT, 'no-pins.json'), ID
 report = SE.report
 
 
 def fixed_tiles(idx=None):
-    """the tiles this bake never moves: every tile of the drawn index that is not its own"""
+    """the tiles this bake never moves: every tile of the drawn index that is not its own, nor to be"""
     idx = idx or SE.gx_index()
-    mine = {tuple(t) for t in (idx.get(KEY) or {}).get('tiles', [])}
+    mine = {tuple(t) for t in (idx.get(KEY) or {}).get('tiles', [])} | set(TAKEN)
     return {tuple(t) for t in idx['tile']['list']} - mine
+
+
+def se_tiles(idx=None):
+    """the SE bake's tiles that stay its own"""
+    return [tuple(q) for q in ((idx or SE.gx_index()).get('se_expansion') or {}).get('tiles', []) if tuple(q) not in TAKEN]
 
 
 SE.gx_own_tiles = fixed_tiles
@@ -110,7 +122,7 @@ def region_tiles(W, P):
         x, z = SE.px_to_real(*pts[Path(poly).contains_points(pts)].T)
         d = W.forward(x, z)
         out |= set(zip(np.floor(d[0] / TILE).astype(int).tolist(), np.floor(d[1] / TILE).astype(int).tolist()))
-    return out | set(EXTRA)
+    return out | set(EXTRA) | set(TAKEN)
 
 
 def groups(tiles):
@@ -588,7 +600,7 @@ def sheet():
         # what other bakes have baked: their own ground (the SE's was never put in the sheet), every tile's own climate
         Q = {'x0': x0, 'z0': z0, 'cell': cell, 'ccell': ccell, 'lo': lo, 'k': (hi - lo) / 65535.0}
         U = np.clip(np.round((H - lo) / Q['k']), 0, 65535).astype('<u2')
-        into_sheet(U, C, Q, [tuple(q_) for q_ in (idx.get('se_expansion') or {}).get('tiles', [])], GX)
+        into_sheet(U, C, Q, se_tiles(idx), GX)
         into_sheet(U, C, Q, sorted(fixed_tiles(idx)), GX, heights=False)
         H = U * Q['k'] + lo
         past_end(H, x, z, cell, True)
@@ -615,7 +627,7 @@ def sheet():
 
 def land_key():
     """what the ground read anew depends on, short: a change of it bakes everything again"""
-    q = (LAND_V, ZONE, ZONE_FADE, ROUND, WANDER, STAND, sorted(fixed_tiles()))
+    q = (LAND_V, ZONE, ZONE_FADE, ROUND, WANDER, STAND, GULLIES, sorted(fixed_tiles()))
     return hashlib.md5(json.dumps(q).encode('utf-8')).hexdigest()[:10]
 
 
@@ -645,7 +657,38 @@ def open_edge(i, j, side):
     return e
 
 
+GULLIES = ((390.0, 120.0, 71), (170.0, 38.0, 72), (80.0, 10.0, 73))      # drawn metres from one to the next, metres deep at most, seed
+
+
 class HighRiftWorld(SE.SEWorld):
+    def bank_envelope(self, bed, line):
+        """the rivers' banks as the other bakes cut them, a cone from every point of the line, and where such a cone goes up through a high
+        wall no longer one: spurs, and gullies that run down between them to the water, the finer ones joining the larger. (The Westa Klira
+        falls 540 m into a siphon pit: its gorge stood as if a round cutter had been pushed along the line)"""
+        E, d = super().bank_envelope(bed, line), self.river_d
+        x, z = np.meshgrid(self.s0 + np.arange(E.shape[1]) * self.cell, self.t0 + np.arange(E.shape[0]) * self.cell)
+        k = XG.smooth(RIVER_CLEAR, 260.0, d) * anew(x, z, (600.0, 3000.0))
+        there = np.isfinite(E)
+        if not (there & (k > 0.0)).any():
+            return E
+        off, at = ndimage.distance_transform_edt(~there, return_indices=True)       # (the cones end a little over the ground: they go on here)
+        E = E[at[0], at[1]] + BD.BANK_FAR * self.cell * off
+        # the wall itself stands nearer here and farther there
+        w = k * 0.42 * np.maximum(d - RIVER_CLEAR, 0.0) / self.cell
+        jj, ii = np.indices(E.shape)
+        E = ndimage.map_coordinates(E, [jj + w * gnoise(x / 430.0 + 3.3, z / 430.0 + 17.1, 9403), ii + w * gnoise(x / 430.0 + 61.9, z / 430.0 + 8.4, 9404)], order=1, mode='nearest')
+        # the pattern is drawn out down the wall: a place reads it most of the way back to the water
+        s = ndimage.gaussian_filter(d, 64.0 / self.cell, mode='nearest')
+        gz, gx = np.gradient(s, self.cell)
+        u, v = x - 0.62 * s * gx, z - 0.62 * s * gz
+        a, b = u + 46.0 * gnoise(x / 190.0, z / 190.0, 9401), v + 46.0 * gnoise(x / 190.0 + 31.7, z / 190.0 + 5.9, 9402)
+        for size, deep, seed in GULLIES:
+            if size > 3.0 * self.cell:
+                r = np.clip(1.0 - np.abs(gnoise(a / size, b / size, 9400 + seed)) * 1.5, 0.0, 1.0)      # 1 along a gully's bed
+                E = E - np.minimum(0.45 * d, deep) * k * (r * r - 0.35)
+        E = E + (ndimage.gaussian_filter(E, 1.0, mode='nearest') - E) * k      # (what is narrower than two cells drew their rims as combs)
+        return np.where(off * self.cell < 160.0, E, np.inf)
+
     def _foot_only(self, grade, floor):
         """a pass that grades the shores, its cut kept to the wall's foot"""
         H0 = self.H.copy()
@@ -679,7 +722,7 @@ class HighRiftLand:
         X, Z = np.meshgrid((np.arange(0, nx + n, n) - XG.ORIGIN_PX[0]) * XG.M, (np.arange(0, ny + n, n) - XG.ORIGIN_PX[1]) * XG.M)
         d = BC.world(K).forward(X.ravel(), Z.ravel())
         self.n, self.d = n, beside_fixed(np.asarray(d[0]).reshape(X.shape), np.asarray(d[1]).reshape(X.shape),
-                                         [tuple(q) for q in (SE.gx_index().get('se_expansion') or {}).get('tiles', [])] or [(9999, 9999)])
+                                         se_tiles() or [(9999, 9999)])
 
     def to_se(self, X, Z):
         """drawn metres to the nearest of the SE bake's tiles"""
@@ -741,6 +784,16 @@ def far_land(tiles, have):
     SE._write(os.path.join(GX, 'wide_clim.bin'), C.tobytes())
 
 
+def on_taken(r):
+    """is this a lake's row or a river's run that the SE bake laid on a tile this one has taken?"""
+    q = str(r.get('id', '')).split('.')
+    if q[0] != SE_ID:
+        return False
+    if q[1] == 'river':
+        return (int(q[2]), int(q[3])) in TAKEN
+    return q[1] == 'lake' and (int(math.floor(r['x'] / TILE)), int(math.floor(r['z'] / TILE))) in TAKEN
+
+
 def merge():
     """this bake's tiles and records into Greater Xanadu's drawn bake. Idempotent; the other expansions are left as they are."""
     own_p = os.path.join(OUT, 'index.json')
@@ -753,7 +806,9 @@ def merge():
     fx = fixed_tiles(idx)
     idx['tile']['list'] = [t for t in idx['tile']['list'] if tuple(t) in fx]
     for key in ('lakes', 'rivers', 'streams_lines'):
-        idx[key] = [r for r in idx[key] if not str(r.get('id', '')).startswith(ID + '.')]
+        idx[key] = [r for r in idx[key] if not str(r.get('id', '')).startswith(ID + '.') and not on_taken(r)]
+    if idx.get('se_expansion'):
+        idx['se_expansion']['tiles'] = [list(t) for t in se_tiles(idx)]
     os.makedirs(os.path.join(GX, 'tiles'), exist_ok=True)
     added = []
     for i, j in me['tiles']:
@@ -825,6 +880,12 @@ def check():
     good &= report(bool(mine) and not (mine & fixed_tiles(idx)), 'its tiles are its own', '%d tiles' % len(mine))
     files = all(os.path.exists(os.path.join(GX, 'tiles', 't_%d_%d_%s.z' % (i, j, s))) for i, j in mine for s in 'hcw')
     good &= report(files, 'every one is on disk in the drawn bake')
+    left = [r['id'] for k in ('lakes', 'rivers', 'streams_lines') for r in idx[k] if on_taken(r)]
+    good &= report(set(TAKEN) <= mine and not left, 'on the tiles it took from the SE bake lies its own land and water', '%d of the SE\'s rows left there' % len(left))
+    se_own = os.path.join(ROOT, 'godot', 'data', 'xanadu-drawn-se', 'index.json')
+    if os.path.exists(se_own):
+        q = json.load(open(se_own, encoding='utf-8'))
+        good &= report(any(on_taken(r) for k in ('lakes', 'rivers') for r in q[k]), 'negative: the SE bake itself has rows there')
     for k in ('se_expansion', 'west_expansion'):
         t = (idx.get(k) or {}).get('tiles', [])
         good &= report(bool(t) and all(tuple(q) in have for q in t), 'the %s\'s tiles are still in the index' % k, '%d' % len(t))

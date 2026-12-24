@@ -29,7 +29,7 @@ class Row:
 	var to := Vector2.ZERO
 	var dry := Color.BLACK
 	var green := Color.BLACK
-	var soil := ""                    # the grass's soil, whose `near.grass` says how tall it is
+	var tall := 0.0                   # metres a tussock of its grass stands (the soil's `near.grass`)
 	var woods := 0.0                  # how many trees it has beside the fullest woods, 0 to 1, and the drawn heights they end between
 	var woods_to := Vector2(INF, INF)
 	var face := 0.0                   # the cosine past which its ground is bare rock
@@ -38,6 +38,22 @@ class Row:
 	var floor_c := Color.GRAY
 	var slope_c := Color.GRAY
 	var scree_c := Color.GRAY
+	var stones := PackedFloat32Array([0.0, 0.0, 0.0, 0.0, 0.0, 0.0])      # how stony (0 to 1) its floor and patches are, its hollow, slope, scree and high soil, its grass
+	var rubble := PackedColorArray()  # (linear) its scree's dark and light, then its rock's beds
+	var upto := PackedFloat32Array()  # the beds' shares, added up
+
+	## the colour (linear) of one loose stone, as the near ground's stones take theirs (shaders/near/near_stone): of its scree, and now and then
+	## a piece of one of its beds. a, b, c: three draws, 0 to 1
+	func stone_of(a: float, b: float, c: float) -> Color:
+		if a < 0.28 and not upto.is_empty():
+			for k in upto.size():
+				if b < upto[k]:
+					return rubble[2 + k]
+		return rubble[0].lerp(rubble[1], 0.15 + 0.85 * c)
+
+	## and of the soil it lies in, on ground whose normal stands `up` high
+	func soil_of(up: float) -> Color:
+		return floor_c.srgb_to_linear().lerp(slope_c.srgb_to_linear(), smoothstep(slope.x, slope.y, up)).lerp(scree_c.srgb_to_linear(), smoothstep(scree.x, scree.y, up))
 
 
 var off := Vector2.ZERO               # the scene's origin in the sphere's frame
@@ -68,6 +84,12 @@ static func make(at: Vector2) -> RefCounted:
 func _read(rules: Dictionary, map: Dictionary, img: Image, at: Vector2) -> void:
 	off = at
 	ids = map["biomes"]
+	var tall := {}
+	var many := {}
+	for s: Dictionary in rules["soils"]:
+		var nr: Dictionary = s.get("near", {})
+		tall[s["id"]] = float((nr.get("grass", {}) as Dictionary).get("tall_m", 0.3))
+		many[s["id"]] = float(nr.get("stones", 0.35))      # (rock laid as a soil, as krator/near_ground.gd soils_table has it)
 	for id: String in ids:
 		var b: Dictionary = (rules["biomes"] as Dictionary)[id]
 		var r := Row.new()
@@ -85,7 +107,7 @@ func _read(rules: Dictionary, map: Dictionary, img: Image, at: Vector2) -> void:
 		r.to = _heights(rules, sw["to_m"])
 		r.dry = Color(sw["dry"]).srgb_to_linear()
 		r.green = Color(sw["lush"]).srgb_to_linear()
-		r.soil = str(sw["soil"])
+		r.tall = float(tall.get(sw["soil"], 0.3))
 		var wd: Dictionary = b["woods"]
 		r.woods = clampf(1.6 * float(wd["share"]), 0.0, 1.0)
 		if wd["to_m"] != null and r.woods > 0.0:
@@ -94,15 +116,24 @@ func _read(rules: Dictionary, map: Dictionary, img: Image, at: Vector2) -> void:
 		r.rock = _cosines(rk["deg"])
 		r.face = 0.5 * (r.rock.x + r.rock.y)
 		var c := Color(0.0, 0.0, 0.0)
+		var sum := 0.0
+		r.rubble.append(Color((b["scree"] as Dictionary)["dark"]).srgb_to_linear())
+		r.rubble.append(Color((b["scree"] as Dictionary)["light"]).srgb_to_linear())
 		for k in (rk["beds"] as Array).size():
 			var bed: Array = (rk["beds"] as Array)[k]
 			c += Color(float(bed[0]), float(bed[1]), float(bed[2])) * float((rk["shares"] as Array)[k])
+			sum += float((rk["shares"] as Array)[k])
+			r.rubble.append(Color(float(bed[0]), float(bed[1]), float(bed[2])))
+			r.upto.append(sum)
 		c.a = 1.0
 		r.stone = c.linear_to_srgb()
 		r.loose = LOOSE.get(rk["soil"], "granite")
 		r.floor_c = _mean(b["floor"])
 		r.slope_c = _mean(b["slope"])
 		r.scree_c = _mean(b["scree"])
+		var pt: Dictionary = b["patch"]
+		r.stones = PackedFloat32Array([lerpf(float(many[(b["floor"] as Dictionary)["soil"]]), float(many[pt["soil"]]), float(pt["share"])), float(many[ho["soil"]]),
+			float(many[(b["slope"] as Dictionary)["soil"]]), float(many[(b["scree"] as Dictionary)["soil"]]), float(many[(b["high"] as Dictionary)["soil"]]), float(many[sw["soil"]])])
 		rows.append(r)
 	for p: Array in map["pairs"]:
 		_pairs.append(ids.find(p[0]))
@@ -215,8 +246,8 @@ func _line(gx: float, gz: float, pr: int, a: int, b: int) -> float:
 	return sum / got if got > 0.0 else 0.0
 
 
-## how much of the ground here is grass (0 to 1), and its colour (linear): [share, r, g, b, lush]. x, z: the scene's; y its drawn height,
-## up how level it lies (the normal's y), wet the land's own wetness
+## how much of the ground here is grass (0 to 1), its colour (linear), how tall it stands (metres) and how stony the place is (0 to 1):
+## [share, r, g, b, lush, tall, stony]. x, z: the scene's; y its drawn height, up how level it lies (the normal's y), wet the land's own wetness
 func grass(x: float, z: float, y: float, up: float, wet: float) -> PackedFloat32Array:
 	var n6 := vn(0.096 * x - 0.128 * z + 11.0, 0.128 * x + 0.096 * z + 37.0) - 0.5
 	var n16 := vn(0.0496 * x + 0.0372 * z + 3.0 + n6 * 0.65, -0.0372 * x + 0.0496 * z + 71.0 - n6 * 0.5) - 0.5
@@ -236,31 +267,42 @@ func grass(x: float, z: float, y: float, up: float, wet: float) -> PackedFloat32
 	var lush := 0.35 * dish + (gn - 0.5) * 1.1 + wet * 0.4
 	gn -= 0.10 * n6
 	var rag := 0.62 * n40 + 0.44 * n16 + 0.32 * n6
-	var out := PackedFloat32Array([0.0, 0.0, 0.0, 0.0, 0.0])
+	var out := PackedFloat32Array([0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
 	for s in 2:
 		var ks := 1.0 - p.z if s == 0 else p.z
 		if ks <= 0.003:
 			continue
 		var r := rows[int(p.x) if s == 0 else int(p.y)]
-		var rest := 1.0 - _short(1.0 - smoothstep(r.rock.y, r.rock.x, up_j), 2.5)
-		rest -= _short(1.0 - smoothstep(r.scree.y, r.scree.x, up_j), 2.5) * rest
-		var sl := _short(1.0 - smoothstep(r.slope.y, r.slope.x, up_j), 2.5) * rest
-		rest -= sl
-		var hk := _torn(smoothstep(r.high.x, r.high.y, yj), rag, 2.5)
-		sl *= 1.0 - hk
-		rest *= 1.0 - hk
-		var ho := _torn(maxf(low * r.hollow, bog), rag, 2.5) * rest * smoothstep(r.level, r.level + 0.0085, up)
-		rest -= ho
+		var on := _soils(r, up, up_j, yj, low, bog, rag)
 		var gc := clampf((r.share * smoothstep(r.rain.x, r.rain.y, rain) + 0.12 * dish) * (1.0 - smoothstep(r.to.x, r.to.y, yj)), 0.004, 0.996)
 		var gt := 0.5 + GRASS_EDGE * log(gc / (1.0 - gc))
-		var g := lerpf(smoothstep(gn - 0.06, gn + 0.06, gt), gc, 0.30) * (rest + sl * 0.75 + ho * 0.35) * ks
+		var g := lerpf(smoothstep(gn - 0.06, gn + 0.06, gt), gc, 0.30) * (on.x + on.z * 0.75 + on.y * 0.35)
+		var q := r.stones
+		var high := maxf(1.0 - _short(1.0 - smoothstep(r.rock.y, r.rock.x, up_j), 2.5) - on.x - on.y - on.z - on.w, 0.0)
+		out[6] += lerpf(on.x * q[0] + on.y * q[1] + on.z * q[2] + on.w * q[3] + high * q[4], q[5], g) * ks
 		var lu := clampf(smoothstep(r.lush.x, r.lush.y, rain) + lush, 0.0, 1.0)
-		out[0] += g
+		out[0] += g * ks
 		out[1] += lerpf(r.dry.r, r.green.r, lu) * ks
 		out[2] += lerpf(r.dry.g, r.green.g, lu) * ks
 		out[3] += lerpf(r.dry.b, r.green.b, lu) * ks
 		out[4] += lu * ks
+		out[5] += r.tall * ks
 	return out
+
+
+# the shares of a row's soils at a place, as the ground's shader deals them (lib/biome_soils bs_ground): x its floor and patches, y its
+# hollow, z its slope, w its scree; what is left of them is its high soil and its bare rock
+static func _soils(r: Row, up: float, up_j: float, yj: float, low: float, bog: float, rag: float) -> Vector4:
+	var rest := 1.0 - _short(1.0 - smoothstep(r.rock.y, r.rock.x, up_j), 2.5)
+	var sc := _short(1.0 - smoothstep(r.scree.y, r.scree.x, up_j), 2.5) * rest
+	rest -= sc
+	var sl := _short(1.0 - smoothstep(r.slope.y, r.slope.x, up_j), 2.5) * rest
+	rest -= sl
+	var hk := _torn(smoothstep(r.high.x, r.high.y, yj), rag, 2.5)
+	sl *= 1.0 - hk
+	rest *= 1.0 - hk
+	var ho := _torn(maxf(low * r.hollow, bog), rag, 2.5) * rest * smoothstep(r.level, r.level + 0.0085, up)
+	return Vector4(rest - ho, ho, sl, sc)
 
 
 ## one of the control map's four numbers between its cells, 0 to 255

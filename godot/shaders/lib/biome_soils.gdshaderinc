@@ -253,7 +253,7 @@ vec3 bs_dye(vec3 c, vec3 dk, vec3 lt, float keep) {
 }
 
 // its grain: the lean along the picture, roughness, occlusion
-vec4 bs_grain(vec4 t0, float rough, vec2 uv, vec2 gx, vec2 gy, float detail) {
+vec4 bs_grain(vec4 t0, float rough, vec2 uv, vec2 gx, vec2 gy, float eye, float detail) {
 	vec4 g = vec4(0.0, 0.0, rough, 1.0);
 	if (detail > 0.0) {
 		vec4 n = textureGrad(bs_n, vec3(uv * t0.y, t0.x), gx * t0.y, gy * t0.y);
@@ -269,6 +269,14 @@ vec4 bs_grain(vec4 t0, float rough, vec2 uv, vec2 gx, vec2 gy, float detail) {
 		}
 #endif
 	}
+	// (and the wide reading's, whose stones are hummocks and whose cracks are runnels: what a plain has between the last blade that is drawn
+	// and where it all runs together. Without it that stretch was painted on)
+	float wide = smoothstep(16.0, 60.0, eye) * (1.0 - smoothstep(260.0, 620.0, eye));
+	if (wide > 0.0) {
+		vec4 n = textureGrad(bs_n, vec3(uv * t0.w + vec2(0.37, 0.61), t0.x), gx * t0.w, gy * t0.w);
+		g.xy += (n.rg * 2.0 - 1.0) * wide;
+		g.w *= mix(1.0, n.a, wide);
+	}
 	return g;
 }
 
@@ -282,7 +290,7 @@ BsSoil bs_soil(int s, float lush, vec2 uv, uvec3 grad, float eye, float detail) 
 	BsSoil o;
 	vec4 c = bs_read(t0, uv, gx, gy, eye);
 	o.h = c.a;
-	o.g = bs_grain(t0, bs_t(at + 2, row).a, uv, gx, gy, detail);
+	o.g = bs_grain(t0, bs_t(at + 2, row).a, uv, gx, gy, eye, detail);
 	if (at == 24) {
 		vec3 g = mix(bs_t(37, row).rgb, bs_t(38, row).rgb, lush);
 		o.c = bs_dye(c.rgb, g * 0.34, g * 1.92, t0.z);
@@ -302,7 +310,7 @@ float bs_over(float s, float ha, float hb, uvec3 grad) {
 	vec2 foot = vec2(length(unpackHalf2x16(grad.x)), length(unpackHalf2x16(grad.y)));
 	float px = max(min(foot.x, foot.y), 0.25 * max(foot.x, foot.y));
 	float near = 1.0 - smoothstep(0.015, 0.09, px);      // (past that a stone is no longer seen, and what the relief would draw is its picture's own repeat, a weave)
-	float rough = 4.83 * near / (1.0 + 21.0 * px);       // how far two reliefs differ, in the .06 over which one gives way
+	float rough = 4.83 * near / (1.0 + 3.2 * px);       // how far two reliefs differ, in the .06 over which one gives way
 	return 1.0 / (1.0 + exp(-(log(s / (1.0 - s)) * sqrt(1.0 + rough * rough) + 28.4 * near * (hb - ha))));
 }
 
@@ -440,6 +448,21 @@ BsGround bs_ground(vec3 pw, vec3 ps, vec3 dx, vec3 dy, vec3 nrm, float up, float
 	float n6 = bs_vn(mat2(vec2(0.096, 0.128), vec2(-0.128, 0.096)) * q + vec2(11.0, 37.0) + f3 * vec2(0.65, -0.5), pxm * 0.16) - 0.5;
 	float n16 = bs_vn(mat2(vec2(0.0496, -0.0372), vec2(0.0372, 0.0496)) * q + vec2(3.0, 71.0) + n6 * vec2(0.65, -0.5), pxm * 0.062) - 0.5;
 	float n40 = bs_vn(q * 0.024 + vec2(31.0, 7.0) + n16 * vec2(0.5, -0.4), pxm * 0.024) - 0.5;
+	// SWELLS: the land's own posts are smooth from one to the next, and a plain drawn off them alone is a table top. It has low rises here, a
+	// foot or a yard high, where its drifts lie (the same noises), and between them hollows. Only how they lean is drawn: a low sun shows it
+	uint swell = 0u;
+#ifndef NEAR_LIE
+	float swells = smoothstep(14.0, 60.0, eye) * smoothstep(0.72, 0.94, up);
+	{
+		float lift = 1.9 * n40 + 0.75 * n16 + 0.22 * n6 + 4.0 * macro * (1.0 - smoothstep(16.0, 48.0, pxm));
+		vec2 gx = dFdx(q);
+		vec2 gy = dFdy(q);
+		float det = gx.x * gy.y - gx.y * gy.x;
+		det = abs(det) < 1.0e-7 ? 1.0e-7 : det;
+		vec2 h = vec2(dFdx(lift), dFdy(lift));
+		swell = packHalf2x16(clamp(vec2(h.y * gx.y - h.x * gy.y, h.x * gy.x - h.y * gx.x) / det, vec2(-0.30), vec2(0.30)) * swells);
+	}
+#endif
 	// WHERE: the two biomes, and the metres to their line
 	vec2 uv = (q - bs_box.xy) * bs_box.zw;
 	vec4 mp = textureLod(bs_map, uv, 0.0);
@@ -462,7 +485,8 @@ BsGround bs_ground(vec3 pw, vec3 ps, vec3 dx, vec3 dy, vec3 nrm, float up, float
 	float rain = mp.a * 4080.0;
 	int ra = int(q0.x + 0.5);
 	int rb = int(q0.y + 0.5);
-	o.slow = 0.38 * fray + 0.16 * n6 + 0.24 * n16 + 0.18 * n40;      // (over it all: past the first metres the grain alone reads as felt)
+	// (over it all: past the first metres the grain alone reads as felt, and past the drawn stones the drifts have to say what they are)
+	o.slow = 0.38 * fray + 0.16 * n6 + 0.24 * n16 + 0.18 * n40 + (0.18 * n16 + 0.30 * n40) * smoothstep(30.0, 140.0, eye);
 	// (the field that tears the shares, and how hard: drifts of forty metres, their banks broken at sixteen, at six, and frayed down to one.
 	// No size may be left out: where the next finer one falls under a pixel and nothing stands between, the banks are smooth, and drifts are spots)
 	uint tear = packHalf2x16(vec2(0.62 * n40 + 0.44 * n16 + 0.32 * n6 + 0.28 * fray, 2.5 * (1.0 - 0.27 * smoothstep(0.0, 11.0, pxm)) * (1.0 - smoothstep(12.5, 29.0, pxm))));
@@ -617,7 +641,8 @@ BsGround bs_ground(vec3 pw, vec3 ps, vec3 dx, vec3 dy, vec3 nrm, float up, float
 			vec4 c = bs_read(t0, side, gx, gy, eye);
 			r.h = c.a;
 			r.c = mix(bs_dye(c.rgb, bd.rgb * 0.5, bd.rgb * 1.69, t0.z), r.c, far);
-			r.g = bs_grain(t0, r.g.z, side, gx, gy, unpackHalf2x16(edge).x);
+			// (without the wide reading's lean: past 16 m a face has its own beds, joints and ledges, and over them it read as laid cobbles)
+			r.g = bs_grain(t0, r.g.z, side, gx, gy, min(eye, 16.0), unpackHalf2x16(edge).x);
 			face += 0.75 * (east ? vec3(0.0, -r.g.y, r.g.x) : vec3(r.g.x, -r.g.y, 0.0));
 			o.grain = dot(r.c, BS_LUM) / max(dot(bd.rgb, BS_LUM), 1.0e-4);
 		}
@@ -658,6 +683,7 @@ BsGround bs_ground(vec3 pw, vec3 ps, vec3 dx, vec3 dy, vec3 nrm, float up, float
 	o.rockc = r.c;
 	o.alb = mix(a.c, r.c, k) * (1.0 + o.slow * (1.0 - 0.7 * o.rock));
 	o.lean = mix(vec3(a.g.x, 0.0, a.g.y) * 0.75, vec3(unpackHalf2x16(rock_held.y), unpackHalf2x16(rock_held.z).x), k);
+	o.lean.xz += unpackHalf2x16(swell) * (1.0 - k);
 	o.rough = mix(a.g.z, unpackHalf2x16(rock_held.w).x, k);
 	o.occ = mix(a.g.w, unpackHalf2x16(rock_held.w).y, k);
 	o.grain = unpackHalf2x16(rock_held.x).x;

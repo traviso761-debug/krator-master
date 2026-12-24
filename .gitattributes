@@ -85,3 +85,4 @@ godot/data/lower-lake-survey/*.bin binary
 godot/data/hero/**/*.bin filter=lfs diff=lfs merge=lfs -text
 # the terrain rules' control map (openworld/xanadu-sphere/tools/bake_terrain_control.py)
 godot/data/xanadu-sphere/terrain_control.png filter=lfs diff=lfs merge=lfs -text
+godot/data/ground_layers/biome-soils/relief/*.png filter=lfs diff=lfs merge=lfs -text

@@ -4,12 +4,19 @@
 shader_type canvas_item;
 render_mode unshaded, blend_disabled;
 #include "res://shaders/lib/klight.gdshaderinc"
+#define NG_TUFTS
 #include "res://shaders/lib/near_ground.gdshaderinc"
 
 uniform ivec3 ng_window = ivec3(0, 0, 4);      // as in near_lie
 uniform sampler2D ng_here : filter_linear, repeat_enable;      // the map this one shades
 uniform vec3 sun_w = vec3(0.0, 1.0, 0.0);
 uniform vec2 noise_off = vec2(0.0);      // the local frame's zero in the scene's
+uniform sampler2D bs_map_id : filter_nearest, repeat_disable;      // whose grass it is, as in near_grass
+uniform sampler2D bs_rules : filter_nearest, repeat_disable;
+uniform sampler2D ng_soils : filter_nearest, repeat_disable;
+uniform vec4 bs_box = vec4(0.0, 0.0, 1.0, 1.0);
+uniform int bs_pairs = 0;
+uniform float ng_tufts = 1.0;            // 0: no grass is drawn
 
 void fragment() {
 	ivec2 px = ivec2(floor(FRAGCOORD.xy));
@@ -65,6 +72,38 @@ void fragment() {
 			sun *= 1.0 - 0.92 * dark * min(r / tx, 1.0);
 			sky *= 1.0 - 0.62 * exp(-max(length(e) - 0.85 * r, 0.0) / (0.38 * r)) * min(r / tx, 1.0);
 		}
+	}
+	// the tussocks: each a ball of blades that lets some of the sun through. (Seven cells a way: a clump draws its own in by more than one)
+	if (ng_tufts > 0.5) {
+		vec2 at = vec2(t * ng_window.z) + (vec2(px & ivec2(127)) + 0.5) * tx;
+		vec2 pair = textureLod(bs_map_id, (at - bs_box.xy) * bs_box.zw, 0.0).rg * 255.0;
+		vec4 pr = texelFetch(bs_rules, ivec2(0, bs_pairs + int(pair.x + 0.5)), 0);
+		int soil = int(texelFetch(bs_rules, ivec2(24, int((pair.y < 128.0 ? pr.x : pr.y) + 0.5)), 0).x + 0.5);
+		vec4 kind = texelFetch(ng_soils, ivec2(soil, 2), 0);
+		float rank = ng_rank(s);
+		ivec2 c = ivec2(floor(s / NEAR_TUFT));
+		float through = 1.0;
+		for (int k = 0; k < 49; k++) {
+			vec2 b;
+			vec3 q = ng_tuft(c + ivec2(k % 7 - 3, k / 7 - 3), b);
+			vec2 e = s - q.xy;
+			if (dot(e, e) > 1.44) {
+				continue;
+			}
+			vec3 g = ng_grass(texelFetch(ng_wide, ivec2(floor(q.xy * 8.0)) & ivec2(1023), 0).a);
+			float H = ng_tall(b, g.x, rank, g.z > 0.5 ? NG_BUNCH : kind);
+			if (H < 0.05) {
+				continue;
+			}
+			// its middle 0.36 up; its shadow is that ball's, drawn out along the ground by the sun's slant
+			float r = 0.50 * H;
+			float slant = min(1.0 / max(climb, 0.05), 3.0);
+			float along = (-dot(e, dir) - 0.36 * H * slant) / (r * sqrt(1.0 + slant * slant * 0.7));
+			float side = dot(e, vec2(-dir.y, dir.x)) / r;
+			through *= 1.0 - 0.55 * exp(-1.6 * (along * along + side * side)) * min(H / 0.25, 1.0);
+			sky *= 1.0 - 0.42 * exp(-dot(e, e) / (0.20 * H * H)) * min(H / 0.25, 1.0);
+		}
+		sun *= max(through, 0.30);
 	}
 	// (by night the light comes from the moons and the giant, any way: only the sky counts. The ranges' and the clouds' shade is here for the
 	// blades and the stones, which would each ask for it a hundred times over)

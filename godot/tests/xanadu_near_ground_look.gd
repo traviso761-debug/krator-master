@@ -1,6 +1,7 @@
 extends SceneTree
-## THE GROUND AT A WALKER'S FEET, ALONE (krator/near_ground.gd): the drawn world's own land with the biomes' soils and the near ground, a
-## sun and a sky, and nothing else: no towns, stations, plants or carved rivers. For tuning a soil's relief and stones (`near` in
+## THE GROUND AT A WALKER'S FEET, ALONE (krator/near_ground.gd): the drawn world's own land with the biomes' soils, the near ground and the
+## field stones past it (krator/rocks; --no-field-stones), a sun and a sky, and nothing else: no towns, stations, plants, other rocks or
+## carved rivers. For tuning a soil's relief and stones (`near` in
 ## data/xanadu-sphere/terrain_rules.json) in a minute a round; the world itself is shot by tests/xanadu_terrain_look.gd. Never headless:
 ##   python tools/harness.py lock --priority --lane rtx -- <godot> --path godot --resolution 1280x720 --script res://tests/xanadu_near_ground_look.gd -- --out=<dir>
 ## --only=a,b            these spots (VIEWS)
@@ -14,6 +15,8 @@ extends SceneTree
 const Region := preload("res://krator/xa_region_ground.gd")
 const BiomeSoils := preload("res://krator/biome_soils.gd")
 const NearGround := preload("res://krator/near_ground.gd")
+const BiomeLie := preload("res://krator/biome_lie.gd")
+const Rocks := preload("res://krator/rocks/krock_stream.gd")
 ## name, the eye's place (the drawn world's own metres), its height over the ground, the place looked at, the view's angle
 const VIEWS := [
 	["high_rift", -155334.0, -59682.0, 1.7, -155450.0, -59500.0, 60.0],
@@ -25,6 +28,7 @@ const VIEWS := [
 ]
 
 var out_dir := ""
+var stones: Node3D = null
 
 
 func _initialize() -> void:
@@ -97,6 +101,11 @@ func _run() -> void:
 	root.add_child(near)
 	var laid := near.setup(region, {})
 	_try(near)
+	stones = Rocks.new()
+	anchor.add_child(stones)
+	stones.call("setup", region, {"slope_shift": 0.15, "lie": BiomeLie.make(region.get("off"))})
+	if stones.get("G") != null:
+		(stones.get("ctx") as Dictionary)["packs"] = false
 	print("near ground ", laid, "; world ", Time.get_ticks_msec() - t0, " ms")
 	if not laid:
 		quit(1)
@@ -157,6 +166,8 @@ func _view(v: Array, region: RefCounted, near: NearGround, cam: Camera3D, sun: D
 	var t1 := Time.get_ticks_msec()
 	RenderingServer.render_loop_enabled = true
 	(region.get("mat_ground") as ShaderMaterial).set_shader_parameter("noise_off", org)
+	stones.call("plan_now", Vector3(from.x, y + float(v[3]), from.y))
+	print("%s: field stones %s" % [v[0], (stones.get("stats") as Dictionary).get("by_class")])
 	for s: String in _arg("states", "on,off").split(","):
 		near.on = s == "on"
 		root.disable_3d = true      # (only the maps are drawn until they are whole: a picture a frame would take a software card minutes)

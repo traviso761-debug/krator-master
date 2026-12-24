@@ -14,8 +14,16 @@ const KTP := preload("res://krator/kthirdparty.gd")
 const DATA_PATH := "res://assets/third-party/rocks/rocks.json"
 const RockMeta := preload("res://tools/rock_meta.gd")
 
+## the scanned stones that lie in the repo itself (the hero slice's), one more set: they need no licensed pack
+const OWN := "own"
+const OWN_FILE := "res://data/hero/ground/rocks.bin"
+const OWN_SCAN := "res://data/hero/ground/tex/scan_b3_"
+const OWN_LOOK := preload("res://shaders/near/field_stone.gdshader")
+const HeroGround := preload("res://krator/hero/ground/hero_ground.gd")
+
 static var _data := {}
 static var _variants := {}
+static var _own_mat: ShaderMaterial = null
 
 
 static func data() -> Dictionary:
@@ -30,6 +38,38 @@ static func data() -> Dictionary:
 				if m != null:
 					meta[key] = RockMeta.measure(m)
 	return _data
+
+
+## the repo's own stones measured into data(), as the licensed ones are: is there any? (Main thread, before the planner runs)
+static func own() -> bool:
+	var D := data()
+	if (D.get("sets", {}) as Dictionary).has(OWN):
+		return _own_mat != null
+	var c := Image.load_from_file(OWN_SCAN + "c.webp") if FileAccess.file_exists(OWN_SCAN + "c.webp") else null
+	var n := Image.load_from_file(OWN_SCAN + "n.webp") if c != null else null
+	var b := HeroGround.blob(OWN_FILE) if n != null else {}
+	if D.is_empty() or b.is_empty():
+		push_warning("krock_catalog: none of the repo's own stones (%s, %s*.webp: git lfs pull)" % [OWN_FILE, OWN_SCAN])
+		return false
+	(D["sets"] as Dictionary)[OWN] = {"on": true, "scale": {"*": [0.1, 4.0]}, "aniso_max": 1.35}
+	var S: Array = b["head"]["surfaces"]
+	var M := HeroGround.meshes(b)
+	for i in S.size():
+		var id := str((S[i] as Dictionary)["name"])
+		if not id.begins_with("stone"):
+			continue
+		var key := OWN + "/" + id
+		(D["rocks"] as Dictionary)[key] = {"kind": OWN, "geo": []}
+		(D["meta"] as Dictionary)[key] = RockMeta.measure(M[i])
+		var cs := M[i].create_convex_shape(true, true)
+		_variants[key] = {"mesh": M[i], "hull": cs.points if cs != null else PackedVector3Array(), "arrays": [], "lods": ((S[i] as Dictionary).get("lods", []) as Array).size()}
+	c.generate_mipmaps()
+	n.generate_mipmaps()
+	_own_mat = ShaderMaterial.new()
+	_own_mat.shader = OWN_LOOK
+	_own_mat.set_shader_parameter("scan_c", ImageTexture.create_from_image(c))
+	_own_mat.set_shader_parameter("scan_n", ImageTexture.create_from_image(n))
+	return true
 
 
 static func set_on(set_id: String) -> bool:
@@ -69,6 +109,8 @@ static func look_record(D: Dictionary, geo: String, cover: String) -> Dictionary
 
 
 static func material(set_id: String, geo: String, cover: String) -> ShaderMaterial:
+	if set_id == OWN:
+		return _own_mat
 	var D := data()
 	var has_maps := not (((KTP.cfg().get("rock_sets", {}) as Dictionary).get(set_id, {}) as Dictionary).get("mesh_maps", {}) as Dictionary).is_empty()
 	return KTP.rock_material_def(set_id, "scatter:%s_%s" % [geo, cover], look_record(D, geo, cover),

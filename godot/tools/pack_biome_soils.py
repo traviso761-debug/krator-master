@@ -6,6 +6,8 @@ the rules can lay any biome's colours on any of them, with the relief that decid
   python3 godot/tools/pack_biome_soils.py            every soil the rules name, 512 px (the committed pack)
   python3 godot/tools/pack_biome_soils.py --size=1024   sharper, about 60 MB on disk and 104 MB of video memory: for a trial
   python3 godot/tools/pack_biome_soils.py --check    the pack against the rules, with its negatives
+  python3 godot/tools/pack_biome_soils.py --relief [id ...]   what the pictures stand for in height, by the depth model (only for a new
+                soil or a new picture: the results are committed). Needs tools/textures/depth.py's setup and its Python
 
 Out: godot/data/ground_layers/biome-soils/
   tex/<id>_c.webp   rgb: the picture's hue times its tone (sRGB; the tone, linear, runs 0 to 1 with the same mean in every set, so a
@@ -13,7 +15,12 @@ Out: godot/data/ground_layers/biome-soils/
                 same way about 0.5, so where two soils meet each shows on its own share of the ground (over())
   tex/<id>_n.webp   rg: the normal's lean toward +u and +v (v runs down the picture), b: roughness, a: occlusion
   soils.json    the order of the layers, each one's tile, mean hue and roughness
-The library has no height maps, so the relief is the normals integrated (as the hero rim's, tools/hero_ground/bake_tex.py load).
+  relief/<id>.png   the height the depth model reads in a picture, white high (.gdignore: only this script reads them)
+The library has no height maps. A scanned set's relief is its normals integrated (as the hero rim's, tools/hero_ground/bake_tex.py load).
+Every other set's normals were made from the picture's brightness (tools/textures/process.py step 4), where a black cobble is a pit and a
+pale one a plateau, both flat: lit, they are noise. Those take their shapes from the depth model (tools/textures/trials/npu-normals: on
+scanned cobbles it agrees with the truth 0.63, brightness 0.12) and only their finest grain from brightness; their normals are made anew,
+as steep as the soil stands (`near.rise`).
 """
 import json
 import os
@@ -30,6 +37,8 @@ LIB = os.path.join(ROOT, 'core', 'materials', 'library')
 RULES = os.path.join(ROOT, 'godot', 'data', 'xanadu-sphere', 'terrain_rules.json')
 OUT = os.path.join(ROOT, 'godot', 'data', 'ground_layers', 'biome-soils')
 TEX = os.path.join(OUT, 'tex')                 # in Git LFS (.gitattributes, godot/data/**/tex/*.webp)
+RELIEF = os.path.join(OUT, 'relief')           # and these
+GRAIN = 0.10                                   # how much of brightness's grain lies on the depth model's shapes
 SIZE = int(next((a[7:] for a in sys.argv[1:] if a.startswith('--size=')), '512'))
 TONE = 0.42                                    # the mean of every set's tone, linear
 LUM = np.array([0.2126, 0.7152, 0.0722])
@@ -65,12 +74,49 @@ def by_rank(h):
     return np.clip(0.5 + 0.2 * ndtri(r), 0, 1).reshape(h.shape)
 
 
+def blur(h, s):
+    return ndimage.gaussian_filter(h, s, mode='wrap')
+
+
+def scanned(row):
+    """whether a set's normals are measured, not made from its picture"""
+    with open(os.path.join(LIB, row['lib'], 'meta.json'), encoding='utf-8') as f:
+        return (json.load(f).get('processing') or {}).get('script') != 'tools/textures/process.py'
+
+
+def even(x):
+    return (x - x.mean()) / max(x.std(), 1e-9)
+
+
+def shapes(d, L):
+    """a relief as by_rank has it (0.2 a deviation about 0.5): the depth model's heights d (relief/<id>.png) with the picture's own bulge
+    taken out, and brightness L's finest grain on them. The few deepest and highest spots are drawn in, none is cut flat"""
+    s = d.shape[0]
+    d = blur(2.2 * np.arctanh(np.clip(d * 2 - 1, -0.997, 0.997)), s / 512)
+    g = L - blur(L, s / 24)
+    h = even(even(d - blur(d, s / 14)) + GRAIN * even(g - blur(g, s / 340)))
+    return 0.5 + 0.2 * 3.0 * np.tanh(h / 3.0)
+
+
+def stand(row):
+    """metres from a soil's lowest grain to its highest"""
+    return row['near']['rise'] if 'near' in row else 0.022 * row['tile']
+
+
+def normals(h, m, tile):
+    """the lean of a relief h that stands m metres over a tile, as a normal map has it (0 to 1, +y up the picture)"""
+    k = m * h.shape[0] / (2.0 * tile)
+    gx, gy = (np.roll(h, -1, 1) - np.roll(h, 1, 1)) * k, (np.roll(h, -1, 0) - np.roll(h, 1, 0)) * k
+    w = np.sqrt(gx ** 2 + gy ** 2 + 1.0)
+    return np.dstack([0.5 - 0.5 * gx / w, 0.5 + 0.5 * gy / w, 0.5 + 0.5 / w])
+
+
 def over(s, ha, hb, px):
     """the shader's bs_over: how much of the second soil is drawn where its share is s and the two reliefs are ha and hb; px: the
     metres of ground in a pixel"""
     t = np.clip((px - 0.015) / 0.075, 0, 1)
     near = 1.0 - t * t * (3.0 - 2.0 * t)
-    rough = 4.83 * near / (1.0 + 21.0 * px)
+    rough = 4.83 * near / (1.0 + 3.2 * px)
     return 1.0 / (1.0 + np.exp(-(np.log(s / (1.0 - s)) * np.sqrt(1.0 + rough ** 2) + 28.4 * near * (hb - ha))))
 
 
@@ -109,8 +155,14 @@ def pack(row):
     over = rgb.max(-1)                          # a hue too strong for its tone is let go toward grey, the tone kept
     k = np.where(over > 1.0, (1.0 - t) / np.maximum(over - t, 1e-6), 1.0)
     rgb = t[..., None] + (rgb - t[..., None]) * k[..., None]
-    h = relief(n)
-    ao = np.clip(1 - 1.6 * np.maximum(0, ndimage.gaussian_filter(h, SIZE / 90, mode='wrap') - h), 0, 1)
+    f = os.path.join(RELIEF, row['id'] + '.png')
+    if scanned(row):
+        h = relief(n)
+        ao = np.clip(1 - 1.6 * np.maximum(0, blur(h, SIZE / 90) - h), 0, 1)
+    else:
+        h = shapes(np.asarray(Image.open(f).convert('L').resize((SIZE, SIZE), Image.LANCZOS)) / 255.0, L)
+        n = normals(h, stand(row), row['tile'])
+        ao = np.clip(1 - 1.1 * np.maximum(0, blur(h, SIZE / 90) - h) - 0.8 * np.maximum(0, blur(h, SIZE / 30) - h), 0, 1)
     a = np.dstack([srgb(rgb), by_rank(h)])
     b = np.dstack([n[..., 0], 1.0 - n[..., 1], np.clip(r, 0.2, 1), ao])
     size = 0
@@ -122,7 +174,27 @@ def pack(row):
         size += os.path.getsize(p)
     mean = (rgb.reshape(-1, 3).mean(0) / t.mean())
     return {'id': row['id'], 'lib': row['lib'], 'tile': row['tile'], 'rock': bool(row.get('rock', False)), 'hue': [round(float(v), 3) for v in mean],
-            'rough': round(float(np.clip(r, 0.2, 1).mean()), 3), 'tone': round(float(t.mean()), 3), 'bytes': size}
+            'rough': round(float(np.clip(r, 0.2, 1).mean()), 3), 'tone': round(float(t.mean()), 3),
+            'relief': 'scan' if scanned(row) else 'depth model', 'bytes': size}
+
+
+def read_relief(rows):
+    """the depth model's reading of every picture whose normals are not measured, into relief/"""
+    sys.path.insert(0, os.path.join(ROOT, 'tools', 'textures'))
+    import depth
+    os.makedirs(RELIEF, exist_ok=True)
+    open(os.path.join(RELIEF, '.gdignore'), 'w').close()
+    for row in rows:
+        if scanned(row):
+            continue
+        a = np.asarray(Image.open(os.path.join(LIB, row['lib'], 'albedo.jpg')).convert('RGB').resize((1024, 1024), Image.LANCZOS)) / 255.0
+        d, on = depth.height(a)
+        d = d.reshape(512, 2, 512, 2).mean((1, 3))
+        d = 0.5 + 0.5 * np.tanh(even(d - blur(d, 512 / 6)) / 2.2)       # (eight bits: finest where most of the ground lies; shapes undoes it)
+        p = os.path.join(RELIEF, row['id'] + '.png')
+        Image.fromarray(np.round(d * 255).astype(np.uint8), 'L').save(p + '.tmp', 'PNG', optimize=True)
+        os.replace(p + '.tmp', p)
+        print('%-12s %s, %d KB' % (row['id'], on, os.path.getsize(p) // 1024), flush=True)
 
 
 def check(rows):
@@ -193,6 +265,9 @@ def main():
     rows = json.load(open(RULES, encoding='utf-8'))['soils']
     if '--check' in sys.argv:
         sys.exit(check(rows))
+    if '--relief' in sys.argv:
+        only = [a for a in sys.argv[1:] if not a.startswith('--')]
+        return read_relief([r for r in rows if not only or r['id'] in only])
     os.makedirs(TEX, exist_ok=True)
     with ProcessPoolExecutor(int(os.environ.get('SOILS_WORKERS', '3'))) as ex:
         got = list(ex.map(pack, rows))

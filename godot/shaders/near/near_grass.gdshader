@@ -10,6 +10,7 @@ shader_type spatial;
 render_mode cull_disabled, skip_vertex_transform, specular_disabled;
 
 #include "res://shaders/lib/klight.gdshaderinc"
+#define NG_TUFTS
 #include "res://shaders/lib/near_ground.gdshaderinc"
 
 uniform sampler2D bs_map_id : filter_nearest, repeat_disable;      // the biomes' map and their table (krator/biome_soils.gd)
@@ -20,12 +21,12 @@ uniform int bs_pairs = 0;
 uniform vec2 noise_off = vec2(0.0);      // the local frame's zero in the scene's
 uniform vec3 ng_eye = vec3(0.0);
 uniform vec3 sun_w = vec3(0.0, 1.0, 0.0);
-uniform float px_angle = 0.0013;         // radians a pixel covers at the middle of the frame
+uniform float px_angle = 0.0013;         // radians a pixel covers at the middle of the frame, as it is drawn (before any upscaling)
+uniform float thread = 0.36;             // half of what a blade is drawn at least, in pixels: as wide as the samples lie apart, or it breaks into dots
 instance uniform vec2 reach = vec2(-1.0, 9.0);      // metres from the eye this level is drawn over
 instance uniform float level = 0.0;
 instance uniform float last = 0.0;       // 1 on the level past which there are no more blades
 
-const float NEAR_TUFT = 0.4;             // metres a tussock has to itself: 640 of them in 256 m
 const float NEAR_TURF = 0.32;            // a square of the short growth: 800
 
 varying vec3 v_n;
@@ -33,67 +34,48 @@ varying vec3 v_c;
 varying vec4 v_k;        // open to the sky, sun reaching it past the others, light it lets through, the gleam along it
 varying float v_far;     // the sun past the ranges and the clouds
 
-// value noise, the same again after 256 m: cells of it in them
-float ng_vn(vec2 s, int cells, int seed) {
-	vec2 u = s * (float(cells) / 256.0);
-	vec2 f = floor(u);
-	ivec2 i = ivec2(f);
-	f = u - f;
-	f = f * f * (3.0 - 2.0 * f);
-	ivec2 n = ivec2(cells);
-	ivec2 p = (i % n + n) % n;
-	ivec2 q = (p + 1) % n;
-	float a = float(ng_h(p + seed) >> 8u);
-	float b = float(ng_h(ivec2(q.x, p.y) + seed) >> 8u);
-	float c = float(ng_h(ivec2(p.x, q.y) + seed) >> 8u);
-	float d = float(ng_h(q + seed) >> 8u);
-	return mix(mix(a, b, f.x), mix(c, d, f.x), f.y) / 16777216.0;
-}
-
 void vertex() {
 	bool turf = level < -0.5;
 	float cs = turf ? NEAR_TURF : NEAR_TUFT;
 	float id = COLOR.r;
 	float at = UV.y;
 	ivec2 c = ivec2(floor((MODEL_MATRIX[3].xz + ng_shift) / cs));
-	ivec2 n = ivec2(turf ? 800 : 640);
-	ivec2 cw = (c % n + n) % n;
-	vec2 a = ng_h2(cw + (turf ? 517 : 3307));
-	vec2 b = ng_h2(cw + ivec2(911, 357));
-	vec2 toe = vec2(c) + 0.5;
+	vec2 b;
+	vec2 toe;
 	float num;
 	if (turf) {
+		ivec2 cw = (c % ivec2(800) + ivec2(800)) % ivec2(800);
+		vec2 a = ng_h2(cw + 517);
+		b = ng_h2(cw + ivec2(911, 357));
 		vec2 f = a.y > 0.5 ? UV2.yx : UV2;
-		toe += f * vec2(fract(a.x * 5.3) > 0.5 ? 1.0 : -1.0, fract(a.y * 7.1) > 0.5 ? 1.0 : -1.0);
+		toe = (vec2(c) + 0.5 + f * vec2(fract(a.x * 5.3) > 0.5 ? 1.0 : -1.0, fract(a.y * 7.1) > 0.5 ? 1.0 : -1.0)) * cs;
 		num = a.x;
 	} else {
-		// (they draw together in clumps, four cells to a clump, with lanes between)
-		vec2 m = ng_h2((cw >> ivec2(2)) + 4111);
-		toe += (a - 0.5) * 0.96;
-		toe += (vec2(c - (cw & ivec2(3))) + (0.2 + 0.6 * m) * 4.0 - toe) * (0.10 + 0.34 * fract(m.x * 9.7));
-		num = fract(a.x * 17.31 + b.x * 7.13);
+		vec3 t = ng_tuft(c, b);
+		toe = t.xy;
+		num = t.z;
 	}
-	toe *= cs;
-	float g = texelFetch(ng_wide, ivec2(floor(toe * 8.0)) & ivec2(1023), 0).a;
-	float lush = clamp((fract(g) - 0.02) / 0.95, 0.0, 1.0);
-	g = floor(g) / 15.0;
+	vec3 here = ng_grass(texelFetch(ng_wide, ivec2(floor(toe * 8.0)) & ivec2(1023), 0).a);
+	float g = here.x;
+	float lush = here.y;
 	// the biome whose ground this is, and its grass
 	vec2 w = toe - ng_shift;
 	vec2 pair = textureLod(bs_map_id, (w + noise_off - bs_box.xy) * bs_box.zw, 0.0).rg * 255.0;
 	vec4 pr = texelFetch(bs_rules, ivec2(0, bs_pairs + int(pair.x + 0.5)), 0);
 	int row = int((pair.y < 128.0 ? pr.x : pr.y) + 0.5);
 	int soil = int(texelFetch(bs_rules, ivec2(24, row), 0).x + 0.5);
-	vec4 kind = texelFetch(ng_soils, ivec2(soil, 2), 0);
-	float thick = smoothstep(0.24, 0.76, 0.6 * ng_vn(toe, 74, 17) + 0.4 * ng_vn(toe, 222, 3));      // the field's own patches, rank and thin
+	vec4 kind = here.z > 0.5 ? NG_BUNCH : texelFetch(ng_soils, ivec2(soil, 2), 0);
+	float thick = ng_rank(toe);
 	float H;
 	float many;
 	if (turf) {
 		// (where there is little of it, it stands in tufts with bare ground between, not as a blade here and a blade there)
 		H = kind.z * mix(0.55, 1.35, thick) * (0.70 + 0.30 * g);
-		many = kind.w * mix(0.66, 1.08, thick) * smoothstep(-0.10, 0.14, 1.45 * g - 0.12 - 0.65 * ng_vn(toe, 600, 43) - 0.35 * ng_vn(toe, 1500, 57)) * step(0.02, g);
+		many = kind.w * mix(0.66, 1.08, thick) * smoothstep(-0.10, 0.14, 1.45 * g - 0.12 - 0.65 * ng_vn(toe, 600, 43) - 0.35 * ng_vn(toe, 1500, 57));
+		// (and where there is next to none none of it is drawn: a lone blade is a bright speck from ten steps off)
+		many *= smoothstep(0.09, 0.22, g) * mix(1.0, smoothstep(0.16, 0.42, g), smoothstep(6.0, 16.0, distance(toe - ng_shift, ng_eye.xz)));
 	} else {
-		H = kind.x * mix(0.26, 1.12, pow(b.x, 1.9)) * (0.60 + 0.40 * g) * mix(0.76, 1.18, thick);
-		H *= step(b.y, min(g * mix(0.45, 1.55, thick), 0.96) * kind.y) * step(0.05, g);
+		H = ng_tall(b, g, thick, kind);
 		many = clamp(0.34 + 1.5 * H, 0.0, 1.0);             // a tussock keeps as many of its blades as its size asks
 	}
 	float head = step(0.75, COLOR.g);
@@ -108,7 +90,7 @@ void vertex() {
 	H *= step(reach.x, d) * step(d, reach.y) * (last > 0.5 ? 1.0 - smoothstep(0.62, 1.0, s) : 1.0) * smoothstep(0.0, 0.2, ng_reach.y - d);
 	float dry = 1.0 - lush;
 	// only tall, dry grass sets seed
-	float seed = texelFetch(ng_soils, ivec2(soil, 1), 0).g * smoothstep(0.10, 0.70, dry + 0.5 * (fract(num * 3.3) - 0.5)) * smoothstep(0.35, 0.60, H / max(kind.x, 0.01));
+	float seed = (here.z > 0.5 ? 0.50 : texelFetch(ng_soils, ivec2(soil, 1), 0).g) * smoothstep(0.10, 0.70, dry + 0.5 * (fract(num * 3.3) - 0.5)) * smoothstep(0.35, 0.60, H / max(kind.x, 0.01));
 	if (H * own < 0.008 || (stalk > 0.5 && seed < b1)) {
 		VERTEX = vec3(0.0);
 		NORMAL = vec3(0.0, 1.0, 0.0);
@@ -174,7 +156,9 @@ void vertex() {
 		vec3 across = normalize(cross(along, eye) + vec3(1.0e-5));
 		across *= sign(dot(across, sd) + 1.0e-4);
 		sd = normalize(mix(sd, across, smoothstep(1.4, 0.5, hw / px)));
-		wpos += sd * sign(UV.x) * max(hw, px * (0.32 + 0.05 * abs(level)) * step(1.0e-5, hw));
+		float least = px * (thread + 0.05 * abs(level));
+		float thin = clamp(hw / least, 0.0, 1.0);
+		wpos += sd * sign(UV.x) * max(hw, least * step(1.0e-5, hw));
 		// the light on it: a blade turns its own way, but a tussock is round and is lit as one
 		vec3 bn = normalize(cross(along, sd));
 		bn *= sign(dot(bn, eye) + 1.0e-4);
@@ -224,7 +208,8 @@ void vertex() {
 		col = mix(col * vec3(0.72, 0.66, 0.56), col, smoothstep(0.0, 0.35, at));
 		// (far off a blade is a pixel's worth of the field: it takes the colour the ground has there, or the meadow ends in a ring)
 		vec3 field = mix(texelFetch(bs_rules, ivec2(37, row), 0).rgb, texelFetch(bs_rules, ivec2(38, row), 0).rgb, lush);
-		col = mix(col, field * (1.15 + 0.35 * at + 0.30 * (fract(id * 11.9) - 0.5)), 0.85 * smoothstep(7.0, 34.0, dist));
+		// (and one drawn broader than it is gives back what light it has too much)
+		col = mix(col, field * (1.15 + 0.35 * at + 0.30 * (fract(id * 11.9) - 0.5)), max(0.85 * smoothstep(7.0, 34.0, dist), 0.6 * (1.0 - thin)));
 		v_c = col * mix(0.62, 1.0, open);
 		// a dry blade is glossy along its length
 		vec3 hv = normalize(sun_w + eye);

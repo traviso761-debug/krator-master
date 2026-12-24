@@ -489,6 +489,34 @@
         1.0,
         1.0
       ]
+    },
+    "field": {
+      "tier": "near",
+      "own": true,
+      "sub": 8.0,
+      "dens_ha": 70.0,
+      "kids": [
+        0.0,
+        5.0
+      ],
+      "r": [
+        0.3,
+        1.5
+      ],
+      "kinds": [
+        "own"
+      ],
+      "mirror": false,
+      "lean": 0.7,
+      "tilt_deg": 22.0,
+      "bury": [
+        0.22,
+        0.45
+      ],
+      "sy": [
+        0.65,
+        1.05
+      ]
     }
   },
   "small_any_rotation_r": 0.9,

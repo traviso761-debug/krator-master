@@ -1406,6 +1406,7 @@ const F_SY := [Vector2(0.80, 0.45), Vector2(0.88, 0.42), Vector2(0.95, 0.45), Ve
 const F_LAT := [1.0, 2.0, 4.0, 1.0]            # the ring's height lattice (the sampler's 1 m; lod_sampler's 2 and 4 m)
 const F_NK := [2, 1, 1, 2]                     # the normal's half span in lattice nodes (terrain_normal's 1.5-2.5 m)
 const F_GRID := [2.0, 4.0, 8.0, 2.0]           # the wet and colour grid
+const F_TALL := [0.48, 0.56, 0.64, 0.76]       # metres the clumps of a ring stand (_out_mesh): by the biomes' rules they stand as their grass does
 var fast_cells := true                         # false: every cell a blade at a time (a test's negative)
 
 
@@ -1466,6 +1467,7 @@ static func _build_cell_fast(base: RefCounted, ring: RefCounted, ctx: Dictionary
 	var plume := li == 3
 	# the biomes' rules (the sampler's `lie`, krator/biome_lie.gd): how much of the ground is grass at each node, and its colour there
 	var R := PackedFloat32Array()
+	var own := m * m * 4
 	var lie: Variant = base.get(&"lie")
 	if lie != null:
 		R = _rules_fields(lie, F, H, GX, GZ, Vector3(fx0, fz0, g), m, Vector3(i0, j0, c), Vector2i(n, nk), ny)
@@ -1586,6 +1588,12 @@ static func _build_cell_fast(base: RefCounted, ring: RefCounted, ctx: Dictionary
 			var h6 := float((hn ^ (hn >> 16)) & 0xFFFFFF) / 16777216.0
 			var sxz := sxz_v.x + sxz_v.y * h5
 			var sy := sy0 * (sy_v.x + sy_v.y * h6)
+			if lie != null:
+				# (a biome's tussock is as tall as that at the most: the near ground's stand so, and past them a taller meadow was a ring)
+				var t := lerpf(lerpf(R[own + (b0 >> 2)], R[own + (b1 >> 2)], ux), lerpf(R[own + (b2 >> 2)], R[own + (b3 >> 2)], ux), uz) * 0.80 / float(F_TALL[li])
+				sy0 *= t
+				sy *= t
+				sxz *= sqrt(minf(t, 1.0))
 			var up := Vector3.UP
 			if plume:
 				sxz = sy0 * (sxz_v.x + sxz_v.y * h5)
@@ -1621,12 +1629,12 @@ static func _build_cell_fast(base: RefCounted, ring: RefCounted, ctx: Dictionary
 	return {L_NAME[li]: buf}
 
 
-## at each node of a cell's colour grid (from.x, from.y, from.z apart, m a side) the grass by the biomes' rules: [share, r, g, b]. H, GX, GZ:
-## the cell's heights and their differences over ny, a lattice of n a side from (at.x, at.y), at.z apart
+## at each node of a cell's colour grid (from.x, from.y, from.z apart, m a side) the grass by the biomes' rules: [share, r, g, b], and after them
+## all how tall it stands at each. H, GX, GZ: the cell's heights and their differences over ny, a lattice of n a side from (at.x, at.y), at.z apart
 static func _rules_fields(lie: RefCounted, F: PackedFloat32Array, H: PackedFloat32Array, GX: PackedFloat32Array, GZ: PackedFloat32Array,
 		from: Vector3, m: int, at: Vector3, size: Vector2i, ny: float) -> PackedFloat32Array:
 	var R := PackedFloat32Array()
-	R.resize(m * m * 4)
+	R.resize(m * m * 5)
 	for j in m:
 		for i in m:
 			var x := from.x + float(i) * from.z
@@ -1636,6 +1644,7 @@ static func _rules_fields(lie: RefCounted, F: PackedFloat32Array, H: PackedFloat
 			var q: PackedFloat32Array = lie.call(&"grass", x, z, H[a], ny / sqrt(GX[a] * GX[a] + ny * ny + GZ[a] * GZ[a]), F[k])
 			for o in 4:
 				R[k + o] = q[o]
+			R[m * m * 4 + j * m + i] = q[5]
 	return R
 
 

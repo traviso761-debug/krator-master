@@ -16,7 +16,8 @@
     0.191
    ],
    "rough": 0.947,
-   "tone": 0.42
+   "tone": 0.42,
+   "relief": "depth model"
   },
   {
    "id": "turf",
@@ -29,7 +30,8 @@
     0.552
    ],
    "rough": 0.913,
-   "tone": 0.42
+   "tone": 0.42,
+   "relief": "depth model"
   },
   {
    "id": "steppe",
@@ -42,7 +44,8 @@
     0.743
    ],
    "rough": 0.925,
-   "tone": 0.42
+   "tone": 0.42,
+   "relief": "depth model"
   },
   {
    "id": "puna",
@@ -55,7 +58,8 @@
     0.558
    ],
    "rough": 0.924,
-   "tone": 0.42
+   "tone": 0.42,
+   "relief": "depth model"
   },
   {
    "id": "tundra",
@@ -68,7 +72,8 @@
     0.656
    ],
    "rough": 0.904,
-   "tone": 0.42
+   "tone": 0.42,
+   "relief": "depth model"
   },
   {
    "id": "moss",
@@ -81,7 +86,8 @@
     0.153
    ],
    "rough": 0.922,
-   "tone": 0.42
+   "tone": 0.42,
+   "relief": "scan"
   },
   {
    "id": "peat",
@@ -94,7 +100,8 @@
     0.627
    ],
    "rough": 0.739,
-   "tone": 0.42
+   "tone": 0.42,
+   "relief": "depth model"
   },
   {
    "id": "litter",
@@ -107,7 +114,8 @@
     0.485
    ],
    "rough": 0.954,
-   "tone": 0.42
+   "tone": 0.42,
+   "relief": "depth model"
   },
   {
    "id": "lichen",
@@ -120,7 +128,8 @@
     0.641
    ],
    "rough": 0.904,
-   "tone": 0.42
+   "tone": 0.42,
+   "relief": "depth model"
   },
   {
    "id": "fines",
@@ -133,7 +142,8 @@
     0.893
    ],
    "rough": 0.907,
-   "tone": 0.42
+   "tone": 0.42,
+   "relief": "depth model"
   },
   {
    "id": "scree",
@@ -146,7 +156,8 @@
     0.761
    ],
    "rough": 0.907,
-   "tone": 0.42
+   "tone": 0.42,
+   "relief": "scan"
   },
   {
    "id": "gravel",
@@ -159,7 +170,8 @@
     0.676
    ],
    "rough": 0.907,
-   "tone": 0.42
+   "tone": 0.42,
+   "relief": "scan"
   },
   {
    "id": "cobble",
@@ -172,7 +184,8 @@
     0.663
    ],
    "rough": 0.847,
-   "tone": 0.42
+   "tone": 0.42,
+   "relief": "depth model"
   },
   {
    "id": "shingle",
@@ -185,7 +198,8 @@
     0.978
    ],
    "rough": 0.772,
-   "tone": 0.42
+   "tone": 0.42,
+   "relief": "depth model"
   },
   {
    "id": "grit",
@@ -198,7 +212,8 @@
     0.477
    ],
    "rough": 0.957,
-   "tone": 0.42
+   "tone": 0.42,
+   "relief": "scan"
   },
   {
    "id": "dune",
@@ -211,7 +226,8 @@
     0.707
    ],
    "rough": 0.938,
-   "tone": 0.42
+   "tone": 0.42,
+   "relief": "depth model"
   },
   {
    "id": "salt",
@@ -224,7 +240,8 @@
     0.774
    ],
    "rough": 0.889,
-   "tone": 0.42
+   "tone": 0.42,
+   "relief": "depth model"
   },
   {
    "id": "playa",
@@ -237,7 +254,8 @@
     0.658
    ],
    "rough": 0.899,
-   "tone": 0.42
+   "tone": 0.42,
+   "relief": "depth model"
   },
   {
    "id": "scoria",
@@ -250,7 +268,8 @@
     0.803
    ],
    "rough": 0.959,
-   "tone": 0.42
+   "tone": 0.42,
+   "relief": "depth model"
   },
   {
    "id": "aa",
@@ -263,7 +282,8 @@
     0.89
    ],
    "rough": 0.919,
-   "tone": 0.42
+   "tone": 0.42,
+   "relief": "depth model"
   },
   {
    "id": "ash",
@@ -276,7 +296,8 @@
     0.591
    ],
    "rough": 0.96,
-   "tone": 0.42
+   "tone": 0.42,
+   "relief": "depth model"
   },
   {
    "id": "sinter",
@@ -289,7 +310,8 @@
     0.611
    ],
    "rough": 0.837,
-   "tone": 0.42
+   "tone": 0.42,
+   "relief": "depth model"
   },
   {
    "id": "ironstone",
@@ -302,7 +324,8 @@
     0.619
    ],
    "rough": 0.725,
-   "tone": 0.42
+   "tone": 0.42,
+   "relief": "depth model"
   },
   {
    "id": "mat",
@@ -315,7 +338,8 @@
     0.363
    ],
    "rough": 0.306,
-   "tone": 0.42
+   "tone": 0.42,
+   "relief": "depth model"
   },
   {
    "id": "tuff",
@@ -328,7 +352,8 @@
     0.7
    ],
    "rough": 0.867,
-   "tone": 0.42
+   "tone": 0.42,
+   "relief": "depth model"
   },
   {
    "id": "gneiss",
@@ -341,7 +366,8 @@
     0.906
    ],
    "rough": 0.555,
-   "tone": 0.42
+   "tone": 0.42,
+   "relief": "depth model"
   },
   {
    "id": "granite",
@@ -354,7 +380,8 @@
     0.813
    ],
    "rough": 0.891,
-   "tone": 0.42
+   "tone": 0.42,
+   "relief": "depth model"
   },
   {
    "id": "marble",
@@ -367,7 +394,8 @@
     1.099
    ],
    "rough": 0.813,
-   "tone": 0.42
+   "tone": 0.42,
+   "relief": "scan"
   },
   {
    "id": "basalt",
@@ -380,7 +408,8 @@
     1.019
    ],
    "rough": 0.832,
-   "tone": 0.42
+   "tone": 0.42,
+   "relief": "depth model"
   },
   {
    "id": "flowband",
@@ -393,7 +422,8 @@
     1.126
    ],
    "rough": 0.918,
-   "tone": 0.42
+   "tone": 0.42,
+   "relief": "depth model"
   },
   {
    "id": "redbed",
@@ -406,7 +436,8 @@
     0.551
    ],
    "rough": 0.843,
-   "tone": 0.42
+   "tone": 0.42,
+   "relief": "depth model"
   },
   {
    "id": "badland",
@@ -419,7 +450,8 @@
     0.818
    ],
    "rough": 0.896,
-   "tone": 0.42
+   "tone": 0.42,
+   "relief": "depth model"
   },
   {
    "id": "opal",
@@ -432,7 +464,8 @@
     0.605
    ],
    "rough": 0.846,
-   "tone": 0.42
+   "tone": 0.42,
+   "relief": "depth model"
   },
   {
    "id": "megabreccia",
@@ -445,7 +478,8 @@
     0.746
    ],
    "rough": 0.85,
-   "tone": 0.42
+   "tone": 0.42,
+   "relief": "depth model"
   },
   {
    "id": "karst",
@@ -458,7 +492,8 @@
     0.609
    ],
    "rough": 0.835,
-   "tone": 0.42
+   "tone": 0.42,
+   "relief": "depth model"
   },
   {
    "id": "obsidian",
@@ -471,7 +506,8 @@
     0.999
    ],
    "rough": 0.2,
-   "tone": 0.42
+   "tone": 0.42,
+   "relief": "depth model"
   },
   {
    "id": "mirror",
@@ -484,7 +520,8 @@
     1.037
    ],
    "rough": 0.202,
-   "tone": 0.42
+   "tone": 0.42,
+   "relief": "depth model"
   },
   {
    "id": "malachite",
@@ -497,7 +534,8 @@
     0.838
    ],
    "rough": 0.766,
-   "tone": 0.42
+   "tone": 0.42,
+   "relief": "depth model"
   }
  ]
 }

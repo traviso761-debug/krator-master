@@ -7,9 +7,8 @@ render_mode cull_back, skip_vertex_transform;
 
 #include "res://shaders/lib/klight.gdshaderinc"
 #include "res://shaders/lib/near_ground.gdshaderinc"
+#include "res://shaders/lib/loose_stone.gdshaderinc"
 
-uniform sampler2D scan_c : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
-uniform sampler2D scan_n : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D bs_map_id : filter_nearest, repeat_disable;      // the biomes' map and their table (krator/biome_soils.gd)
 uniform sampler2D bs_rules : filter_nearest, repeat_disable;
 uniform vec4 bs_box = vec4(0.0, 0.0, 1.0, 1.0);
@@ -87,33 +86,13 @@ void vertex() {
 void fragment() {
 	k_sun_shade = v_sun;
 	vec3 n = normalize(v_n);
-	vec4 sc = texture(scan_c, UV);
-	vec4 sn = texture(scan_n, UV);
-	// (the shapes carry no tangents: the picture's own way round, from the pixel's neighbours)
-	vec3 dxw = dFdx(v_w);
-	vec3 dyw = dFdy(v_w);
-	vec2 du = dFdx(UV);
-	vec2 dv = dFdy(UV);
-	vec3 pa = cross(dyw, n);
-	vec3 pb = cross(n, dxw);
-	float det = dot(dxw, pa);
-	vec3 T = (pa * du.x + pb * dv.x) * sign(det);
-	vec3 B = (pa * du.y + pb * dv.y) * sign(det);
-	float inv = 1.0 / sqrt(max(max(dot(T, T), dot(B, B)), 1.0e-20));
-	vec2 t = sn.xy * 2.0 - 1.0;
-	vec3 nw = normalize(n + (T * t.x - B * t.y) * inv);
-	float tone = dot(sc.rgb, vec3(0.333)) / 0.29;
-	float up = clamp(nw.y, 0.0, 1.0);
-	float low = smoothstep(-0.05, 0.50, v_low);
-	vec3 c = v_rock * (0.80 + 0.45 * fract(v_id * 17.3));
-	c = mix(c, v_dust, 0.30 + 0.25 * up * up + 0.25 * (1.0 - low));      // (dust on top, and more of it at the foot)
-	c *= 0.40 + 0.60 * tone;
-	NORMAL = normalize((VIEW_MATRIX * vec4(nw, 0.0)).xyz);
-	ALBEDO = c * mix(0.62, 1.0, low);
+	float open;
+	ALBEDO = loose_stone(v_w, UV, v_rock, v_dust, v_id, v_low, n, open);
+	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
 	ROUGHNESS = 0.90;
 	SPECULAR = 0.30;
 	k_specular = SPECULAR;
-	AO = mix(0.35, 1.0, low) * sn.a;
+	AO = open;
 }
 
 void light() {

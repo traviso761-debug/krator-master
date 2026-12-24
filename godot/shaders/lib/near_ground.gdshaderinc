@@ -88,3 +88,49 @@ vec4 ng_stone(ivec2 c, int o, float many) {
 	float on = step(b.y, many * (o == 0 ? 0.55 : (o == 1 ? 0.62 : (o == 2 ? 0.80 : 0.26)))) * step(0.004, many);
 	return vec4(0.5 + (a - 0.5) * 0.80, r * on, fract(a.y * 13.7 + b.x * 5.9));
 }
+
+#ifdef NG_TUFTS
+// ---- the tussocks, by cells of the land too: near_grass stands them, near_shade darkens the ground under them
+const float NEAR_TUFT = 0.4;             // metres a tussock has to itself: 640 of them in 256 m
+// the bunchgrass of dry country, as a soil's own row 2 (krator/near_ground.gd soils_table): how tall, how many of its cells have a tussock,
+// and nothing growing between. A soil's `scrub` is its share
+const vec4 NG_BUNCH = vec4(0.72, 1.0, 0.0, 0.0);
+// of a texel's a, as near_lie wrote it: how much grass (0 to 1), how lush, and 1 where it is bunchgrass
+vec3 ng_grass(float a) {
+	float f = a - floor(a);
+	return vec3(floor(a) / 15.0, clamp((f - 0.02) / 0.95, 0.0, 1.0), step(f, 0.01));
+}
+// value noise, the same again after 256 m: cells of it in them
+float ng_vn(vec2 s, int cells, int seed) {
+	vec2 u = s * (float(cells) / 256.0);
+	vec2 f = floor(u);
+	ivec2 i = ivec2(f);
+	f = u - f;
+	f = f * f * (3.0 - 2.0 * f);
+	ivec2 n = ivec2(cells);
+	ivec2 p = (i % n + n) % n;
+	ivec2 q = (p + 1) % n;
+	float a = float(ng_h(p + seed) >> 8u);
+	float b = float(ng_h(ivec2(q.x, p.y) + seed) >> 8u);
+	float c = float(ng_h(ivec2(p.x, q.y) + seed) >> 8u);
+	float d = float(ng_h(q + seed) >> 8u);
+	return mix(mix(a, b, f.x), mix(c, d, f.x), f.y) / 16777216.0;
+}
+// a cell's tussock: xy where its foot is (metres, in the cells' frame), z its own number; b: two more of them
+vec3 ng_tuft(ivec2 c, out vec2 b) {
+	ivec2 cw = (c % ivec2(640) + ivec2(640)) % ivec2(640);
+	vec2 a = ng_h2(cw + 3307);
+	b = ng_h2(cw + ivec2(911, 357));
+	// (they draw together in clumps, four cells to a clump, with lanes between)
+	vec2 m = ng_h2((cw >> ivec2(2)) + 4111);
+	vec2 toe = vec2(c) + 0.5 + (a - 0.5) * 0.96;
+	toe += (vec2(c - (cw & ivec2(3))) + (0.2 + 0.6 * m) * 4.0 - toe) * (0.10 + 0.34 * fract(m.x * 9.7));
+	return vec3(toe * NEAR_TUFT, fract(a.x * 17.31 + b.x * 7.13));
+}
+// the field's own patches, rank and thin
+float ng_rank(vec2 toe) { return smoothstep(0.24, 0.76, 0.6 * ng_vn(toe, 74, 17) + 0.4 * ng_vn(toe, 222, 3)); }
+// how tall it stands, metres, 0 where there is none: g the grass at its foot (0 to 1), kind its soil's row 2
+float ng_tall(vec2 b, float g, float rank, vec4 kind) {
+	return kind.x * mix(0.26, 1.12, pow(b.x, 1.9)) * (0.60 + 0.40 * g) * mix(0.76, 1.18, rank) * step(b.y, min(g * mix(0.45, 1.55, rank), 0.96) * kind.y) * step(0.05, g);
+}
+#endif

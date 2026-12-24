@@ -43,14 +43,17 @@ var _c_far := Vector2(INF, INF)
 var stats := {"blocks": 0, "instances": 0, "nodes": 0, "bodies": 0, "shapes": 0, "plan_ms": 0.0, "cells": 0, "by_class": {}}
 
 
-## without the licensed submodule (a public checkout) the streamer stays idle: G stays null, update and plan_now return
+## without the licensed submodule (a public checkout) the streamer has only the repo's own stones to lay, and those go by the biomes' rules:
+## without them (opts.lie), or with --no-field-stones, it stays idle: G stays null, update and plan_now return
 func setup(ground: Object, opts := {}) -> void:
-	if not Cat.KTP.licensed_present():
+	var packs := Cat.KTP.licensed_present()
+	var own: bool = opts.get("lie") != null and not OS.get_cmdline_user_args().has("--no-field-stones") and Cat.own()
+	if not packs and not own:
 		stats["off"] = "no licensed packs"
 		return
 	G = ground
 	Cat.data()
-	ctx = Scatter.make_ctx(int(opts.get("seed", 0x524F434B)), opts)
+	ctx = Scatter.make_ctx(int(opts.get("seed", 0x524F434B)), opts.merged({"own": own, "packs": packs}))
 
 
 func _exit_tree() -> void:
@@ -65,7 +68,7 @@ static func _bkey(tier: String, bx: int, bz: int) -> String:
 
 func _want(eye: Vector2) -> Array:
 	var keys: Array = []
-	for t: Array in [["n", NEAR_BLOCK, NEAR_R], ["f", FAR_BLOCK, FAR_R]]:
+	for t: Array in [["n", NEAR_BLOCK, NEAR_R], ["f", FAR_BLOCK, FAR_R]].slice(0, 2 if bool(ctx["packs"]) else 1):
 		var bs: float = t[1]
 		var R: float = t[2]
 		for bz in range(floori((eye.y - R) / bs), floori((eye.y + R) / bs) + 1):

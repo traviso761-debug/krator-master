@@ -2,13 +2,14 @@
 
 The rock placement research (2026-12-15, phases A-E) made real. The meshes are the third-party rock sets
 (`godot/assets/third-party/licensed/rocks`, the private submodule; INTAKE.md section 5) on `rock_triplanar.gdshader`.
-Without the submodule (a public checkout) the streamer stays idle and the tests print SKIP.
+Without the submodule (a public checkout) the streamer has only the repo's own stones to lay ("Field stones" below), and
+only where a scene gives it the biomes' rules; without those it stays idle. The packs' own tests print SKIP.
 
 | File | What |
 |---|---|
 | `krock_catalog.gd` | `rocks.json` (hand data plus the measured `meta`), the draw variants (mirror twins with their winding kept, no vertex colours, tangents or a baked CUSTOM0 occlusion and curvature, generated LODs, a convex hull), the scatter's materials (`use_instance` on) |
 | `krock_formation.gd` | tor, outcrop and rubble: `layout()` is pure data (the planner seats a formation like a rock), `bake()` merges the parts into one mesh with a hull a part, in memory only |
-| `krock_scatter.gd` | the planner: `plan_cell(G, tier, ix, iz, ctx)` gives a cell's records from the ground's own queries, the same in any order. Classes talus, meadow, riverbed (near, 64 m cells), erratic and outcrop (far, 256 m). Never on a face (`up < 0.80 - slope_shift`, the ground shader's own line), in a keep-out, on a trail or under water. Seated with every low support point at or under the ground, then buried by class and slope |
+| `krock_scatter.gd` | the planner: `plan_cell(G, tier, ix, iz, ctx)` gives a cell's records from the ground's own queries, the same in any order. Classes talus, meadow, riverbed, field (near, 64 m cells), erratic and outcrop (far, 256 m). Never on a face (`up < 0.80 - slope_shift`, the ground shader's own line), in a keep-out, on a trail or under water. Seated with every low support point at or under the ground, then buried by class and slope |
 | `krock_stream.gd` | the streamer under `SceneAnchor`: 128 m near blocks to 420 m, 512 m far blocks to 2.2 km, planned on a worker; one MultiMesh per piece, mirror and look a block, ranges from on-screen size, shadows from 0.5 m (near) and 2 m (far), convex bodies within 96 m of the walker; `krator_records` on each node |
 
 The landform pass of a station (`krator/biome_testbed_landforms.gd`) draws its boulders on these meshes when
@@ -25,10 +26,21 @@ at `tint_mix`), `COLOR.a` the ground's height for the skirt, `INSTANCE_CUSTOM.rg
 packed jitter, cover bias and wet line (`krock_scatter.pack_signal`). The soil colour is an approximation from the climate:
 the region has no ground-colour query.
 
+**Field stones** (2026-12-24, the class `field`): single stones and clusters of up to five more, 0.6 to 3 m across, wherever
+the soil is stony, out to 420 m. What a walker sees of a plain past 60 m is only what stands up on it. The stones are the
+repo's own: the seven scanned shapes of the hero slice (`data/hero/ground/rocks.bin`, measured at start-up by
+`krock_catalog.own()` with `tools/rock_meta.gd`), so no licensed pack is needed; with the packs they lie among those.
+How many lie at a place is how stony its soils are there (`krator/biome_lie.gd`: `near.stones` of
+`data/xanadu-sphere/terrain_rules.json`, less under grass), in drifts 50 m wide; each takes the colour of its biome's
+scree or of one of its rock's beds and the dust of the soil it lies in (`shaders/near/field_stone.gdshader`, which shares
+`shaders/lib/loose_stone.gdshaderinc` with the stones at a walker's feet). Every 128 m draws from three of the shapes, so
+it is three nodes. Only with the biomes' rules (`--soils`); `--no-field-stones` turns them off.
+Test: `tests/xanadu_field_stones_test.gd` (headless, on the drawn world, no licensed pack needed).
+
 **Tests**: `tests/third_party/rock_scatter_test.gd` (headless; each rule with its negative), `rock_scatter_shots.gd` (windowed
 on a GPU lane). `tools/rock_meta.gd` rewrites `rocks.json`'s `meta` after a rock set changes.
 
-**Not done yet**: field stones round hamlets (no hamlet records reach the region), hero rocks by site record, far
+**Not done yet**: walls and heaps of field stones round hamlets (no hamlet records reach the region), hero rocks by site record, far
 impostors (the LODs and ranges carry the far tier), one material per set through texture arrays (it is one per set and
 look now), and the per-land-style palettes the research names (the region has no style query: geology comes from the
 rock colour, cover from the climate).

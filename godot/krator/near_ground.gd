@@ -204,7 +204,17 @@ func _sheet(m: int) -> Sheet:
 	b.shader = load(SHADE)
 	q.shade = _pass("Shade%d" % m, b, false)
 	b.set_shader_parameter("ng_here", q.lie.get_texture())
+	b.set_shader_parameter("ng_tufts", 0.0 if OS.get_cmdline_user_args().has("--no-near-grass") else 1.0)
+	_rules_to(b)
 	return q
+
+
+# the biomes' map and table, and what their soils are like, on a pass that reads them
+func _rules_to(m: ShaderMaterial) -> void:
+	var g: ShaderMaterial = region.get("mat_ground")
+	for k: String in ["bs_map_id", "bs_rules", "bs_box", "bs_pairs"]:
+		m.set_shader_parameter(k, g.get_shader_parameter(k))
+	m.set_shader_parameter("ng_soils", ImageTexture.create_from_image(soils_table()))
 
 
 func _pass(n: String, m: ShaderMaterial, deep: bool) -> SubViewport:
@@ -258,7 +268,7 @@ static func soils_table() -> Image:
 		img.set_pixel(i, 0, Color(float(d["rise"]), float(d["m"]), roundf(256.0 / float(d["wide"])), float(KINDS[d["shape"]])))
 		var gr: Dictionary = d.get("grass", {})
 		img.set_pixel(i, 1, Color(float(d["stones"]), float(gr.get("seed", 0.0)), float(d.get("bank", 0.0)), float(d.get("heave", 0.0))))
-		img.set_pixel(i, 3, Color(float(d.get("scrub", 0.0)), 0.0, 0.0, 0.0))
+		img.set_pixel(i, 3, Color(float(d.get("scrub", 0.0)), float(d.get("rills", 0.0)), 0.0, 0.0))
 		img.set_pixel(i, 2, Color(float(gr.get("tall_m", 0.0)), float(gr.get("tufts", 0.0)), float(gr.get("turf_m", 0.0)), float(gr.get("turf", 0.0))))
 	return img
 
@@ -268,7 +278,8 @@ func set_soils(table: Image) -> void:
 	for m in _mats:
 		m.set_shader_parameter("ng_soils", ImageTexture.create_from_image(table))
 	for q in _sheets:
-		((q.lie.get_child(0) as Brush).material as ShaderMaterial).set_shader_parameter("ng_soils", ImageTexture.create_from_image(table))
+		for v: SubViewport in [q.lie, q.shade]:
+			((v.get_child(0) as Brush).material as ShaderMaterial).set_shader_parameter("ng_soils", ImageTexture.create_from_image(table))
 		q.held.fill(NOWHERE)
 		q.idle = false
 		q.whole = false
@@ -630,10 +641,7 @@ func _make_grass() -> void:
 		return
 	var m := ShaderMaterial.new()
 	m.shader = GRASS
-	var g: ShaderMaterial = region.get("mat_ground")
-	for k: String in ["bs_map_id", "bs_rules", "bs_box", "bs_pairs"]:
-		m.set_shader_parameter(k, g.get_shader_parameter(k))
-	m.set_shader_parameter("ng_soils", ImageTexture.create_from_image(soils_table()))
+	_rules_to(m)
 	_mats.append(m)
 	_bind(m, true)
 	for turf in [false, true]:
@@ -723,8 +731,10 @@ func step(eye: Vector3, feet: Vector3, dt: float) -> void:
 	if draw:
 		_follow(eye, roundf(y / 16.0) * 16.0)
 		var on_foot := feet.x != INF and feet.is_finite()
-		var c := get_viewport().get_camera_3d()
-		var px := 2.0 * tan(deg_to_rad(c.fov) * 0.5) / maxf(get_viewport().get_visible_rect().size.y, 1.0) if c != null else 0.0013
+		var vp := get_viewport()
+		var c := vp.get_camera_3d()
+		var px := 2.0 * tan(deg_to_rad(c.fov) * 0.5) / maxf(vp.get_visible_rect().size.y * vp.scaling_3d_scale, 1.0) if c != null else 0.0013
+		var thread := 0.5 if vp.msaa_3d == Viewport.MSAA_DISABLED else (0.36 if vp.msaa_3d == Viewport.MSAA_2X else 0.31)
 		var sun: Variant = (region.get("mat_ground") as ShaderMaterial).get_shader_parameter("sun_w")
 		for m: ShaderMaterial in [mat] + _mats:
 			m.set_shader_parameter("ng_eye", eye)
@@ -732,6 +742,7 @@ func step(eye: Vector3, feet: Vector3, dt: float) -> void:
 			m.set_shader_parameter("ng_feet", Vector3(feet.x, feet.z, 1.0) if on_foot else Vector3(1.0e6, 1.0e6, 0.0))
 			if m != mat:
 				m.set_shader_parameter("px_angle", px)
+				m.set_shader_parameter("thread", thread)
 				m.set_shader_parameter("sun_w", sun)
 			if moved or not _drawn_now:
 				m.set_shader_parameter("ng_shift", Vector2(fposmod(org.x, 256.0), fposmod(org.y, 256.0)))

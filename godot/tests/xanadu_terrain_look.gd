@@ -141,6 +141,13 @@ func _view(v: Array) -> void:
 	while not bool(region.call("is_settled")) and Time.get_ticks_msec() - t0 < 240000:
 		await process_frame
 	print("%s: settled %s in %.0f s, the eye %.0f m up at %.0f m" % [v[0], region.call("is_settled"), (Time.get_ticks_msec() - t0) / 1000.0, v[3], ye])
+	for l: DirectionalLight3D in root.find_children("*", "DirectionalLight3D", true, false):
+		print("  light %s: %.2f of %s from %s, shown %s" % [l.name, l.light_energy, l.light_color, l.global_basis.z.snappedf(0.01), l.is_visible_in_tree()])
+	for we: WorldEnvironment in root.find_children("*", "WorldEnvironment", true, false):
+		var en := we.environment
+		print("  air: ambient %.2f of %s, the sky's share %.2f, exposure %.2f, contrast %.2f, saturation %.2f, brightness %.2f" % [en.ambient_light_energy, en.ambient_light_color,
+			en.ambient_light_sky_contribution, en.tonemap_exposure, en.adjustment_contrast, en.adjustment_saturation, en.adjustment_brightness])
+	_life(Vector2(e.x, e.y))
 	for s in states:
 		if s != "laid":
 			_ground(s)
@@ -159,6 +166,26 @@ func _view(v: Array) -> void:
 		var g := gpu.slice(mini(3, gpu.size() - 1))
 		g.sort()
 		print("  %s_%s.png  gpu %.2f ms a frame, %.1f s for %d frames" % [v[0], s, g[g.size() / 2], (Time.get_ticks_msec() - t1) / 1000.0, frames])
+
+
+## what grows and lies about round the eye stands before a picture is taken, as the scene's own shots have it (xanadu_open.gd); at is
+## the eye in the scene's frame. Nothing with --no-life, --no-flora, --no-rocks
+func _life(at: Vector2) -> void:
+	var t0 := Time.get_ticks_msec()
+	var flora: Object = scene.get("flora")
+	if flora != null:
+		flora.call("settle")
+		flora.call("_request", flora.call("_eye"))
+		flora.call("settle")
+	var west: Object = scene.get("west_rocks")
+	if west != null:
+		west.call("settle_at", at)
+	var rocks: Object = scene.get("rocks")
+	if rocks != null:
+		rocks.call("plan_now", Vector3(at.x, 0.0, at.y))
+		print("  rocks ", rocks.get("stats"))
+	if flora != null or rocks != null:
+		print("  what grows and lies about stands after %.1f s" % ((Time.get_ticks_msec() - t0) / 1000.0))
 
 
 ## the near ground's maps drawn and the meadow grown, where the scene has them (only the maps are drawn meanwhile)

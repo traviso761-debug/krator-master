@@ -11,7 +11,7 @@ render_mode unshaded, blend_disabled;
 #include "res://shaders/lib/biome_soils.gdshaderinc"
 #include "res://shaders/lib/near_ground.gdshaderinc"
 
-uniform sampler2D ng_soils : filter_nearest, repeat_disable;     // a column a soil. Row 0: its picture's relief, metres; its shape's height, metres, cells of it in 256 m, kind. Row 1: how stony; how high a layer of it stands, metres; how much its ground heaves, metres. (Row 2: its grass, near_grass.) Row 3: the dry tussocks that stand on it
+uniform sampler2D ng_soils : filter_nearest, repeat_disable;     // a column a soil. Row 0: its picture's relief, metres; its shape's height, metres, cells of it in 256 m, kind. Row 1: how stony; how high a layer of it stands, metres; how much its ground heaves, metres. (Row 2: its grass, near_grass.) Row 3: the dry tussocks that stand on it; how deep rain cuts it
 uniform ivec3 ng_window = ivec3(0, 0, 4);                        // the first tile of the window, in tiles of .z metres of the scene
 uniform float macro_scale = 0.0035;
 
@@ -33,8 +33,8 @@ float ng_gn(vec2 u, int n, int seed) {
 	return mix(mix(a, b, w.x), mix(c, d, w.x), w.y);
 }
 
-// the same on a lattice turned by the angle of (a, b), its cells d / |(a, b)| metres, and never coming round: X the place's whole metres in
-// the scene, f what is left of it. (Noises laid one on another along the same two axes drew the ground in rows and squares)
+// the same on a lattice turned by the angle of (a, b), its cells d / |(a, b)| metres, and coming round only after
+// 4096 of them: X the place's whole metres in the scene, f what is left of it. (Noises laid one on another along the same two axes drew the ground in rows and squares)
 float ng_tn(ivec2 X, vec2 f, int a, int b, int d, int seed) {
 	ivec2 k = ivec2(X.x * a + X.y * b, X.y * a - X.x * b);
 	ivec2 i = k / d;
@@ -52,6 +52,37 @@ float ng_tn(ivec2 X, vec2 f, int a, int b, int d, int seed) {
 		g = q == 0 ? vec4(v, g.yzw) : (q == 1 ? vec4(g.x, v, g.zw) : (q == 2 ? vec4(g.xy, v, g.w) : vec4(g.xyz, v)));
 	}
 	return mix(mix(g.x, g.y, w.x), mix(g.z, g.w, w.x), w.y);
+}
+
+// rills, the small channels rain cuts down a slope: waves across the fall line, one from each point of a strewn lattice (as ng_tn's) and laid
+// into one another by nearness, so they turn with the slope and part and join. down: the fall line; apart: metres from one to the next.
+// Out: 1 on a rib to -1 in a channel's bed, and which way that rises
+vec3 ng_rills(ivec2 X, vec2 f, vec2 down, int a, int b, int d, float apart, int seed) {
+	ivec2 k = ivec2(X.x * a + X.y * b, X.y * a - X.x * b);
+	ivec2 i = k / d;
+	k -= i * d;
+	vec2 r = vec2(float(a), float(b));
+	float len = length(r);
+	r /= len;
+	vec2 u = (vec2(k) + vec2(f.x * float(a) + f.y * float(b), f.y * float(a) - f.x * float(b))) / float(d);
+	vec2 c = floor(u);
+	i += ivec2(c);
+	u -= c;
+	vec2 side = vec2(-down.y * r.x + down.x * r.y, down.x * r.x + down.y * r.y);
+	float turn = 6.2831853 * float(d) / (len * apart);
+	vec3 sum = vec3(0.0);
+	float all = 1.0e-5;
+	for (int q = 0; q < 9; q++) {
+		ivec2 o = ivec2(q % 3 - 1, q / 3 - 1);
+		vec2 e = u - vec2(o) - 0.15 - 0.70 * ng_h2(i + o + ivec2(seed * 57, seed * 131));
+		float w = max(1.0 - dot(e, e) / 1.3, 0.0);
+		w *= w * w;
+		float ph = dot(e, side) * turn;
+		sum += w * vec3(cos(ph), -sin(ph) * side);
+		all += w;
+	}
+	sum /= all;
+	return vec3(sum.x, sum.y * r.x - sum.z * r.y, sum.z * r.x + sum.y * r.y);
 }
 
 // a soil's own shape at s, metres about 0; p: its row. tx: a texel, metres. X, f: the same place as ng_tn has it
@@ -165,6 +196,19 @@ void fragment() {
 	// one soil lies on another: turf stands on its own bank over the bare ground, and the frost and the wash have heaved it all
 	shape += (more.z + more.w * (1.35 * ng_tn(X, f, 3, 4, 17, 61) + 0.75 * ng_tn(X, f, 12, -5, 19, 67))) * bare;
 	float stony = clamp(more.x * ng_drift(X, f), 0.0, 1.0) * bare;
+	// on a slope the rain has cut it: large rills, and small ones running down into them. Stones gather in their beds
+	float cut = mix(texelFetch(ng_soils, ivec2(la, 3), 0).y, texelFetch(ng_soils, ivec2(lb, 3), 0).y, g.share) * bare * (1.0 - 0.7 * clamp(g.sward, 0.0, 1.0))
+		* smoothstep(0.12, 0.50, length(n.xz) / max(n.y, 0.05)) * (0.45 + 0.95 * smoothstep(-0.20, 0.25, ng_tn(X, f, 3, -4, 47, 83)));
+	if (cut > 0.01) {
+		vec2 down = normalize(n.xz);
+		vec3 big = ng_rills(X, f, down, 4, 3, 19, 2.1, 89);
+		vec3 mid = ng_rills(X, f, normalize(down - 0.8 * big.yz), 12, 5, 21, 0.85, 97);
+		vec3 low = ng_rills(X, f, normalize(down - 0.6 * big.yz - 0.6 * mid.yz), 8, -15, 11, 0.34, 101);
+		vec3 bed = 0.5 - 0.5 * vec3(big.x, mid.x, low.x);
+		bed *= bed;
+		shape += cut * (0.05 - 0.21 * bed.x - 0.085 * bed.y - 0.030 * bed.z);
+		stony = clamp(stony + cut * 0.35 * bed.x * bed.x * step(0.02, more.x), 0.0, 1.0);
+	}
 	// a boulder lies among its own rubble, with the soil crept up round it
 	float foot = 0.0;
 	float creep = 0.0;
@@ -186,11 +230,10 @@ void fragment() {
 	// snow fills the hollows and hides the stones
 	float snow = g.snow_k * smoothstep(g.snow_y - 140.0, g.snow_y + 140.0, y) * smoothstep(0.35, 0.85, n.y);
 	// and where the year is too dry for turf, here and there a tussock of dry grass, by the soil: none on salt, few on a dune
-	vec4 air = ng_air(s, w);
+	vec4 air = ng_air(s, w) * vec4(1.0, 4080.0, 63.75, 1.0) - vec4(0.0, 0.0, 40.0, 0.0);      // (rain in millimetres a year, warmth in degrees)
 	float scrub = mix(texelFetch(ng_soils, ivec2(la, 3), 0).x, texelFetch(ng_soils, ivec2(lb, 3), 0).x, g.share)
-		* smoothstep(40.0, 190.0, air.y) * smoothstep(-2.0, 4.0, air.z) * smoothstep(-0.10, 0.16, ng_tn(X, f, 5, 12, 83, 71) + 0.5 * ng_tn(X, f, 4, -3, 11, 73));
-	g.sward = max(g.sward, scrub);
-	float grass = floor(clamp(g.sward, 0.0, 1.0) * bare * (1.0 - snow) * smoothstep(0.3, 0.9, leave) * 15.0 + 0.5);
+		* smoothstep(40.0, 190.0, air.y) * smoothstep(-9.0, -3.0, air.z) * smoothstep(-0.10, 0.16, ng_tn(X, f, 5, 12, 83, 71) + 0.5 * ng_tn(X, f, 4, -3, 11, 73));
+	float grass = floor(clamp(max(g.sward, scrub), 0.0, 1.0) * bare * (1.0 - snow) * smoothstep(0.3, 0.9, leave) * 15.0 + 0.5);
 	COLOR = vec4(vec3(grain * (1.0 - 0.85 * snow) + shape * (1.0 - 0.45 * snow), shape * (1.0 - 0.45 * snow), stony * (1.0 - 0.85 * snow)) * leave,
-		grass + 0.02 + 0.95 * clamp(g.lush, 0.0, 1.0));
+		grass + (scrub > g.sward ? 0.0 : 0.02 + 0.95 * clamp(g.lush, 0.0, 1.0)));
 }
