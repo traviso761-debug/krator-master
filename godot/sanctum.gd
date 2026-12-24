@@ -8,6 +8,7 @@ extends "res://xanadu/xa_scene_base.gd"
 ##   ... -- --shot-batch=<abs>.json        [{"zone", "eye", "at", "fov", "wait", "out"}]
 ##   and a drawing instead of a view: {"zone", "cut": "plan"|"long"|"cross", "c": [x, y, z] in the zone's axes, "size": metres high,
 ##   "deep": metres looked into, "bright": exposure}: the room cut open there and seen square on (sanctum/tools/draw_plan.py)
+##   "gi": 0.5 in a line of the batch: that view with the bounced light at half of what its zones ask for (to find the right `energy`)
 ##   ... -- --fx-off=fog,dust,ssr,glow     an effect left out, for the A/B shot
 
 const Plan := preload("res://sanctum/sn_plan.gd")
@@ -187,6 +188,7 @@ func _build_zones() -> void:
 		_place_props(z)
 		var how := ""
 		if _opt["gi"]:
+			Light.choose(z)
 			how = Light.bake(z, _opt["rebake"])
 		zones[id] = z
 		var st: Dictionary = z.get("stats")
@@ -675,27 +677,29 @@ func _show_neighbours(y: float) -> void:
 		var was := zn.visible
 		zn.visible = on
 		if on and not was:
-			_asleep[zn] = WAKE_AFTER
+			_sort = SORT_AFTER
 	for o: String in _blinds:
 		(_blinds[o] as Node3D).visible = not (zones.has(o) and (zones[o] as Node3D).visible)
 
 
-## the engine's bounce volumes come back dark after they have been hidden (4.7.2: the hall one enters second has no bounced light at
-## all, however long one waits). Giving a volume its own data again makes the renderer set it up anew, but only once it has been drawn:
-## so a zone just shown is woken some frames later
-const WAKE_AFTER := 3
-var _asleep := {}
-func _wake() -> void:
-	for z: Node3D in _asleep.keys():
-		_asleep[z] = int(_asleep[z]) - 1
-		if int(_asleep[z]) > 0:
+## A bounce volume that is set up, as each is when its zone is shown, takes every lamp in its reach into its bounce, the neighbours' too and those as
+## well that are marked to stay out of it (4.7.2 looks at the mark, BAKE_DISABLED, only when it is the lamp that is set up), and it has room for 32: the
+## same hall was brighter or darker by a third with the way one had come. Which lamps are to bounce is chosen once (`choose` in sn_light.gd); some frames
+## after a zone is shown, when its volumes have settled, each of the others is told once more what it is
+const SORT_AFTER := 3
+var _sort := SORT_AFTER * 2      # (also once after the building is made)
+func _sort_lamps() -> void:
+	if _sort <= 0:
+		return
+	_sort -= 1
+	if _sort > 0 or not KFxSwitch.on("sn_sorted"):
+		return
+	for id: String in zones:
+		if not (zones[id] as Node3D).visible:
 			continue
-		_asleep.erase(z)
-		if not z.visible:
-			continue
-		for c: Node in z.get_children():
-			if c is VoxelGI and (c as VoxelGI).data != null:
-				(c as VoxelGI).data = (c as VoxelGI).data
+		for l: Light3D in ((zones[id] as Node3D).get("lamps") as Array):
+			if l.light_bake_mode == Light3D.BAKE_DISABLED:
+				l.light_bake_mode = Light3D.BAKE_DISABLED
 
 
 ## the air of the room one stands in: a zone's own, and over it what meta `airs` says of the room ([{box: AABB in the zone's axes, fog,
@@ -825,7 +829,7 @@ func _process(dt: float) -> void:
 		sky.env.background_mode = Environment.BG_COLOR      # (what is cut through is black, and so is the sky)
 		sky.env.tonemap_exposure = float(_env.get("exp", 1.0)) * float(_cut["bright"])
 	_tick_fog()
-	_wake()
+	_sort_lamps()
 
 
 ## the fog remembers: nine tenths of every frame is the one before. Walking, that is what keeps it still; after a jump (a lift, a
@@ -902,6 +906,12 @@ func _on_batch_hook(j: Dictionary) -> void:
 		_title.visible = false
 		_subt.visible = false
 	_own_put = []
+	for id: String in zones:
+		var how: Array = [(zones[id] as Node3D).get("gi_spec")] + ((zones[id] as Node3D).get("gi_more") as Array)
+		for i in how.size():
+			var v := (zones[id] as Node3D).get_node_or_null("GI" if i == 0 else "GI%d" % (i + 1)) as VoxelGI
+			if v != null and v.data != null:
+				v.data.energy = float(how[i]["energy"]) * float(j.get("gi", 1.0))
 	if j.has("me"):      # [zone, x, y, z, which way in degrees]: where the one who looks stands, for the shadow
 		var f: Transform3D = frames[j["me"][0]]
 		_own_put = [f * Vector3(j["me"][1], j["me"][2], j["me"][3]), f.basis.get_euler().y + deg_to_rad(float(j["me"][4]))]

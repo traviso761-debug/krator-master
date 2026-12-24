@@ -7,7 +7,7 @@ the skill `.claude/skills/grand-interiors`; the plan is `PLAN.md`; how to run an
 
 | Hours in | What | What it taught |
 |---|---|---|
-| 0 to 0.5 | Read the source plan, the exterior's geometry, the lore, the nearest finished interiors. Audited the plan by arithmetic | the plan's two loveliest rooms could not both exist (17 findings, `PLAN.md` 2). Half an hour here saved the Forum from being built on a floor that shuts its own light |
+| 0 to 0.5 | Read the source plan, the exterior's geometry, the lore, the nearest finished interiors. Audited the plan by arithmetic | the plan's two loveliest rooms could not both exist (18 findings in the end, `PLAN.md` 2). Half an hour here saved the Forum from being built on a floor that shuts its own light |
 | 0.5 to 1.2 | The renderer in a container; materials; the mason's kit; the plan as data with its own audit | SDFGI is nearly black indoors and LightmapGI cannot be called: VoxelGI from plain stand-ins, cached by a hash, is the way |
 | 1.2 to 2.7 | Two zones to the end (the Hall of Petitions, the Undercroft), then five more; the residents on `KMover` and the shared town modules | a zone takes 25 to 40 minutes once the kit exists: 300 to 600 lines, three to five rounds of pictures |
 | 2.7 to 4.4 | The other eight zones; sounds; the way joined up; the flood test | the flood test found 23 faults in a building that looked finished: ways 2 m wide in the plan and 0.6 m wide in fact, a lift that stood 1.2 m off its door |
@@ -18,13 +18,13 @@ the skill `.claude/skills/grand-interiors`; the plan is `PLAN.md`; how to run an
 
 | | First draft | Second |
 |---|---|---|
-| Whole building, every zone built | 3.07 M triangles, 13,601 parts, 3,639 colliders, 374 residents | 4.64 M triangles, 18,154 parts, 4,009 colliders, 717 lamps, 465 residents |
+| Whole building, every zone built | 3.07 M triangles, 13,601 parts, 3,639 colliders, 374 residents | 4.91 M triangles, 18,556 parts, 6,161 colliders, 740 lamps, 465 residents |
 | Shown at once | the zone one is in and the ones it `sees`: 2 to 5 of 16 | the same |
 | Time to build | 13 to 16 s on this CPU; a zone's bake 1 to 4 s, once | the same |
 | A picture, software-rendered | 40 to 60 s to start, then 10 to 60 s a view at 1280 x 720 | the same |
 | Script | about 14,000 lines | about 22,000 lines, of which 4,300 (the kit, the zone, the parts, the bake, the walk audit, the tools) know nothing of the Sanctum |
 
-The heaviest zone is the well (1.28 M triangles, 161 lamps, seven storeys of it in sight at once), then the roof (1.01 M, nearly all of it leaves).
+The heaviest zone is the well (1.37 M triangles, 162 lamps, seven storeys of it in sight at once), then the roof (1.05 M, nearly all of it leaves).
 
 **Never measured: a frame's time on a GPU.** The likeliest costs, in the order to look: the volumetric fog's froxels on the Forum,
 shadowed area lights (the petitions' hall has two), 130 residents within sight on the Forum, SSR on black floors.
@@ -67,8 +67,12 @@ What the second draft taught, beyond the single cures:
   figure and the visitor's own shadow stood on one line, the room behind it went from a store with a story attached to the best discovery in the building.
 - **The ray first, then the openings.** The noon light through the funerary rooms had been placed by eye and could not have happened at any latitude. Drawn
   as `y(z)` it fixed three rooms, their doors and their lobbies in an hour. (And then a pinnacle of our own roof turned out to stand in front of the window.)
-- **Four real faults were in the engine's defaults, not in the lamps**: 16 bits of depth for a lamp's shadow, eight samples for a soft one, a baked bounce
-  that comes back dark after its zone has been hidden, a fog that remembers the last room. Each looked like bad taste until it was measured.
+- **Four real faults were in the engine's defaults, not in the lamps**: 16 bits of depth for a lamp's shadow, eight samples for a soft one, a bounce
+  that has room for 32 lamps, a fog that remembers the last room. Each looked like bad taste until it was measured.
+- **A cure that works is not yet an explanation.** Halls entered second had no bounced light. "The engine loses it when a room is hidden", we wrote, set
+  the volume up again each time, and it helped. It helped because that gave out the 32 places anew. The next hall was still dark beside a great
+  neighbour, and only a probe with one gallery and a row of dark lamps (8, 28, 48 of them) showed the rule. Then every room could be given its own light,
+  on purpose, and the cure was taken out again.
 - **Faces in one plane** were everywhere (3,000 m2 in the well alone) and in no still. A tool finds them (`tools/dump_tris.gd`, `tools/coplanar.py`).
 - **Holes** were in every zone but two, mostly floors missing in the thickness of a wall, and the two pale strips over the nave that
   everybody took for rooflights. Another tool finds those (`tools/find_holes.gd`, `tools/holes.py`).
@@ -114,6 +118,10 @@ What the second draft taught, beyond the single cures:
 - **A thing made solid changes the way round it.** The first pier that got a body cut the Refuge off: a palm tub stood across from it, and what everybody had
   taken for the way round had led through the stone. Eight residents' ways went through the tub's next place. It took three tries to put six palms where a
   palace has them, in the corners.
+- **The last look is a comparison.** With everything done, all 65 views were shot once more and each laid beside the one that had been approved
+  (`tools/beside.py`). Nobody had meant to change any of these: the great hall was eleven steps brighter, in the very picture that was not to be touched; the
+  giant's shadow had gone pale on its lamp's side; the held suite still woke at the old strength, because its animation had that number written into it a
+  second time. **Good is not a state a building stays in.**
 - **People were the least looked at.** Three rounds in the rooms did not show what one test room at one metre showed: a hole in every crown, a veil with
   ears, a sleeve that turned over in the elbow.
 - **The best new rooms answered no finding**: the workshop for the giant's hands, the servant's cell, the gardeners' tea room, the seed drawers. They came of

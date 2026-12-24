@@ -32,6 +32,130 @@ static func _face(z: Node3D, key: String) -> String:
 	return "%s %s %.3f" % [m.albedo_color.to_html(false), m.emission.to_html(false) if m.emission_enabled else "-", m.emission_energy_multiplier]
 
 
+## WHICH LAMPS BOUNCE. The engine takes 32 lamps into a volume and no more (4.7.2, measured): the room's own, the sun, and whatever reaches
+## in from next door through the volume's box in WORLD axes, which for a room standing askew is twice the room. Which 32 is a matter of the
+## order they were set up in. So a hall with seventy lamps bounced one lot of them when one started there and another when one walked in, and
+## the small gallery beside the great well bounced the well's lamps and stayed dark. Therefore each zone chooses: `MOST` of its lamps, or as
+## many as its spec says ("bounces"), spread over the room, and each of them carries the light of those it stands for, so that none is lost.
+## `over()` counts the places taken; the walk test wants none over 32, with every zone and its neighbours lit
+const MOST := 20
+const PLACES := 32
+
+
+## how much light a lamp gives a room, roughly: its light at an ordinary distance, times the surface that gets it. A lamp that stands for the
+## sun counts as more than any other
+static func strength(l: Light3D) -> float:
+	var e: float = float(l.get_meta("e", l.light_energy)) * l.light_indirect_energy * l.light_color.srgb_to_linear().get_luminance()
+	if l is OmniLight3D:
+		return e * 4.0 * PI * pow(minf(5.0, (l as OmniLight3D).omni_range * 0.5), 2.0 - (l as OmniLight3D).omni_attenuation)
+	if l is SpotLight3D:
+		var s := l as SpotLight3D
+		return SUN if s.spot_attenuation == 0.0 else e * TAU * (1.0 - cos(deg_to_rad(s.spot_angle))) * pow(minf(5.0, s.spot_range * 0.5), 2.0 - s.spot_attenuation)
+	if l.is_class("AreaLight3D"):
+		var a: Vector2 = l.get("area_size")
+		return e * a.x * a.y * PI
+	return 0.0
+
+const SUN := 1e6
+
+
+## how far one lamp is from standing for another: the metres between them, and ten more for one of another sort or one that shines elsewhere
+static func _apart(a: Light3D, b: Light3D) -> float:
+	var d := a.position.distance_to(b.position)
+	if a.get_class() != b.get_class():
+		return d + 10.0
+	return d if a is OmniLight3D else d + 10.0 * (1.0 - a.basis.z.dot(b.basis.z))
+
+
+static func _boxes(z: Node3D) -> Array:
+	var out: Array = []
+	for g: Dictionary in [z.get("gi_spec")] + (z.get("gi_more") as Array):
+		if not g.is_empty():
+			out.append(z.global_transform * Transform3D(Basis(Vector3.UP, float(g.get("yaw", 0.0))), g["c"]) * AABB(-(g["s"] as Vector3) * 0.5, g["s"]))
+	return out
+
+
+static func choose(z: Node3D) -> void:
+	var boxes := _boxes(z)
+	if boxes.is_empty() or not KFxSwitch.on("sn_sorted"):
+		return
+	var l: Array[Light3D] = []
+	var w := PackedFloat32Array()
+	var on := PackedByteArray()
+	var left := int((z.get("spec") as Dictionary).get("bounces", MOST))
+	for q: Light3D in (z.get("lamps") as Array):
+		if q.light_bake_mode == Light3D.BAKE_DISABLED:
+			continue
+		q.light_bake_mode = Light3D.BAKE_DISABLED
+		var b := q.global_transform * q.get_aabb()
+		if not boxes.any(func(x: AABB) -> bool: return x.intersects(b)):
+			continue
+		var s := strength(q)
+		if s == SUN:      # (the sun stands for itself)
+			q.light_bake_mode = Light3D.BAKE_STATIC
+			left -= 1
+		elif s > 0.0:
+			l.append(q)
+			w.append(s)
+			on.append(0)
+	var n := l.size()
+	var d := PackedFloat32Array()
+	for i in n:
+		for j in n:
+			d.append(_apart(l[i], l[j]))
+	# one after the other, the lamp that brings most light nearer to one that stands for it
+	var near := PackedFloat32Array()
+	near.resize(n)
+	near.fill(20.0)
+	for step in mini(left, n):
+		var best := -1
+		var most := -1.0
+		for i in n:
+			if on[i] == 0:
+				var gain := 0.0
+				for j in n:
+					var x := minf(near[j], d[i * n + j])
+					gain += w[j] * (near[j] * near[j] - x * x)
+				if gain > most:
+					most = gain
+					best = i
+		on[best] = 1
+		for j in n:
+			near[j] = minf(near[j], d[best * n + j])
+	var sum := PackedFloat32Array()
+	sum.resize(n)
+	for j in n:
+		var to := j if on[j] == 1 else -1
+		if to < 0:
+			for i in n:
+				if on[i] == 1 and (to < 0 or d[i * n + j] < d[to * n + j]):
+					to = i
+		if to >= 0:
+			sum[to] += w[j]
+	for i in n:
+		if on[i] == 1:
+			l[i].light_bake_mode = Light3D.BAKE_STATIC
+			l[i].light_indirect_energy *= sum[i] / w[i]
+
+
+## the places taken in every zone's volume while one stands in `here` (a zone's name) and sees what one sees from there: [[zone, places]...]
+static func places(zones: Dictionary, here: String) -> Array:
+	var seen: Array = [here]
+	for q: String in ((zones[here] as Node3D).get("spec") as Dictionary).get("sees", []):
+		if zones.has(q):
+			seen.append(q)
+	var out: Array = []
+	for id: String in seen:
+		for box: AABB in _boxes(zones[id]):
+			var n := 0
+			for q: String in seen:
+				for l: Light3D in ((zones[q] as Node3D).get("lamps") as Array):
+					if l.light_bake_mode != Light3D.BAKE_DISABLED and box.intersects(l.global_transform * l.get_aabb()):
+						n += 1
+			out.append([id, n])
+	return out
+
+
 ## the zone's VoxelGI (or two), from the store or baked now (0.5 to 2 s). Returns what happened: "" (none asked), "kept", "baked"
 static func bake(z: Node3D, force := false) -> String:
 	if (z.get("gi_spec") as Dictionary).is_empty():

@@ -19,7 +19,7 @@ const RISE := 1.0 / 6.0
 const DTH := -0.017964        # a tread's angle: 0.30 m on the middle line
 const T0 := 1.22173           # 70 degrees: the first tread, to the right of the door
 const KEYS := ["dark", "ash", "ashd", "cream", "anc", "ancd", "blk", "bas", "brz", "brzb", "brass", "gilt", "carve", "mask", "musl", "blkc", "velv", "cer", "obs", "felt", "wood", "parch", "water", "g.lamp",
-	"f.flag", "f.black", "f.cer", "g.warm", "g.dim", "g.cyan", "g.white", "g.day"]
+	"f.flag", "f.black", "f.cer", "g.warm", "g.dim", "g.cyan", "g.white", "g.line", "g.day"]
 
 ## the climb: flights of thirty treads, and after each a landing. Four landings are thresholds and have a name; the eleven others are for
 ## getting one's breath back, and each has a small thing on its wall (a stair of four hundred and fifty treads without a place to stop
@@ -65,6 +65,7 @@ static func y_at(a: float) -> float:
 
 static func materials(mats: Object) -> void:
 	mats.call("add", "musl.t", (mats.call("spec", "musl") as Dictionary).merged({"both": true}, true))
+	mats.call("add", "g.line", (mats.call("spec", "g.white") as Dictionary).merged({"energy": 1.9}, true))      # (the line under the parapet: one leans over it, a hand's breadth away)
 	mats.call("add", "g.wake", {"s": "sn_glow", "lib": "stone.alabaster", "glow": Vector3(0.10, 0.80, 1.0), "energy": 0.03, "tile": 0.8, "lit": 0.5, "gi": Color(0.05, 0.10, 0.12)})
 
 
@@ -229,7 +230,7 @@ static func _stair(k: Kit, z: Node3D) -> void:
 				k.sol_box(-0.10, 0.0, -0.08, 0.10, 1.15, 0.08)
 				k.pop()
 		# the line of light under its inner edge: from the floor it draws the whole climb
-		var gl := "g.warm" if y0 < 44.0 else "g.white"
+		var gl := "g.warm" if y0 < 44.0 else "g.line"
 		k.helix_wall(gl, Vector2.ZERO, R0 - 0.20, 0.06, 0.13, a0, a1, int(int(f["n"]) / 3.0), func(a: float) -> float: return float(rail.call(a)) - 0.52, {"solid": false})
 		k.helix_wall(gl, Vector2.ZERO, R0 - 0.20, 0.06, 0.13, a1, a2, mm, func(_a: float) -> float: return yl - 0.52, {"solid": false})
 		# a stepped string of brackets where the stair meets the wall
@@ -609,7 +610,7 @@ static func _light(z: Node3D) -> void:
 			var a := 2.1 * i
 			(run[i] as Node3D).position = Vector3(cos(a) * 3.2, 9.0 + (q if i % 2 == 0 else 82.0 - q), sin(a) * 3.2)
 			(run[i] as Light3D).light_energy = 1.4 * smoothstep(0.0, 6.0, q) * smoothstep(82.0, 74.0, q))
-	z.call("bounce", Vector3(0, 46.0, 0), Vector3(39.0, 95.0, 39.0), {"interior": true, "energy": 0.9, "prop": 0.6})
+	z.call("bounce", Vector3(0, 46.0, 0), Vector3(39.0, 95.0, 39.0), {"interior": true, "energy": 0.63, "prop": 0.6})
 	z.call("probe", Vector3(0, 46.0, 0), Vector3(38.0, 94.0, 38.0), {"off": Vector3(8.0, -40.0, 0)})
 	z.call("dust", Vector3(0, 40.0, 0), Vector3(26, 80, 26), 500, Color(0.95, 0.96, 1.0), 0.02)
 

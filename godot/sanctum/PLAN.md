@@ -181,8 +181,8 @@ python3 tools/harness.py lock --desc "the Sanctum's plan" --lane auto -- \
   godot --headless --path godot --script res://sanctum/tools/dump_plan.gd -- --out=<dir>/plan.json
 python3 godot/sanctum/tools/draw_plan.py cuts <dir>/plan.json <dir>
 python3 tools/harness.py lock --desc "the Sanctum's drawings" --priority --lane rtx -- \
-  godot --path godot --resolution 1280x720 res://sanctum.tscn -- --zones=<the zones asked for> --shot-batch=<dir>/wide.json
-#   and tall.json at 720x1280
+  godot --path godot --resolution 1920x1080 res://sanctum.tscn -- --zones=<the zones asked for> --shot-batch=<dir>/wide.json
+#   and tall.json at 1080x1920; on 16 GB two or three zones at a time
 python3 godot/sanctum/tools/draw_plan.py sheets <dir>/plan.json <dir> godot/sanctum/docs
 python3 godot/sanctum/tools/draw_plan.py rooms <dir>/plan.json godot/sanctum/PLAN.md
 ```

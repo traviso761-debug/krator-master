@@ -105,7 +105,9 @@ func _work() -> void:
 		_mx.unlock()
 		if Workers.cancelled():
 			break
-	stats["ms"] = Time.get_ticks_msec() - t0
+	_mx.lock()
+	_done.append(["", Time.get_ticks_msec() - t0])      # (how long it took, handed over like the rest: `stats` is the main thread's)
+	_mx.unlock()
 
 
 ## the room one is in now
@@ -139,6 +141,9 @@ func _process(dt: float) -> void:
 	_done = []
 	_mx.unlock()
 	for q: Array in got:
+		if q[0] == "":
+			stats["ms"] = q[1]
+			continue
 		_streams[q[0]] = q[1]
 		stats["made"] = int(stats["made"]) + 1
 		if q[0] in BEDS:

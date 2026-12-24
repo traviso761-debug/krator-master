@@ -160,19 +160,19 @@ static func frames() -> Dictionary:
 ## exp: the eye's setting; fog: density x 1000; amb: the constant fill of a room without a sky; sees: what is drawn from it;
 ## grammar: PLAN-INTERIORS section 5; lux: what the room is lit to (the plan's, not a measurement); rev: [room size, wet]
 const ZONES := {
-	"gate": {"title": "The South Gate", "sub": "Midwinter. The sun is behind the building.", "grammar": "public", "hour": 8.6, "exp": 1.0, "fog": 1.6, "sees": ["shell", "petitions"], "lux": 4000, "rev": [0.35, 0.05]},
+	"gate": {"bounces": 24, "title": "The South Gate", "sub": "Midwinter. The sun is behind the building.", "grammar": "public", "hour": 8.6, "exp": 1.0, "fog": 1.6, "sees": ["shell", "petitions"], "lux": 4000, "rev": [0.35, 0.05]},
 	"petitions": {"title": "The Hall of Petitions", "sub": "The far side of the screen", "grammar": "public", "hour": 8.8, "exp": 1.0, "fog": 3.5, "sees": ["gate", "register"], "lux": 40, "rev": [0.9, 0.34]},
 	"register": {"title": "The Register", "sub": "The near side of the screen", "grammar": "government", "hour": 8.8, "exp": 1.0, "fog": 6.0, "sees": ["petitions", "undercroft"], "lux": 150, "rev": [0.5, 0.18]},
-	"undercroft": {"title": "The Undercroft", "sub": "What the star stands on", "grammar": "infrastructure", "hour": 9.0, "exp": 1.0, "fog": 11.0, "sees": ["register", "throat"], "lux": 15, "rev": [1.0, 0.5]},
-	"throat": {"title": "The Throat", "sub": "Three thresholds. No lift passes them.", "grammar": "threshold", "hour": 9.2, "exp": 1.0, "fog": 4.0, "sees": ["undercroft"], "lux": 60, "rev": [0.95, 0.42]},
+	"undercroft": {"bounces": 26, "title": "The Undercroft", "sub": "What the star stands on", "grammar": "infrastructure", "hour": 9.0, "exp": 1.0, "fog": 11.0, "sees": ["register", "throat"], "lux": 15, "rev": [1.0, 0.5]},
+	"throat": {"bounces": 28, "title": "The Throat", "sub": "Three thresholds. No lift passes them.", "grammar": "threshold", "hour": 9.2, "exp": 1.0, "fog": 4.0, "sees": ["undercroft"], "lux": 60, "rev": [0.95, 0.42]},
 	"roll": {"far": 45.0, "title": "The Roll", "sub": "Five thousand names. The lit ones are at home.", "grammar": "government", "hour": 9.6, "exp": 1.0, "fog": 6.0, "sees": ["well"], "lux": 20, "rev": [0.7, 0.3]},
-	"well": {"title": "The Forum", "sub": "A square with a hole in it", "grammar": "public", "hour": 9.8, "exp": 1.0, "fog": 3.6, "sees": ["roll", "refuge", "house", "gallery", "quiet", "roof"], "lux": 2500, "rev": [1.0, 0.38]},
+	"well": {"bounces": 24, "title": "The Forum", "sub": "A square with a hole in it", "grammar": "public", "hour": 9.8, "exp": 1.0, "fog": 3.6, "sees": ["roll", "refuge", "house", "gallery", "quiet", "roof"], "lux": 2500, "rev": [1.0, 0.38]},
 	"refuge": {"title": "The Refuge", "sub": "Cybernetics, the first bay", "grammar": "bays", "hour": 9.8, "exp": 1.0, "fog": 4.0, "sees": ["well"], "lux": 900, "rev": [0.45, 0.16]},
-	"house": {"far": 62.0, "title": "A Gold House", "sub": "One solar, forty-two suites, nine lit", "grammar": "suites", "hour": 10.0, "exp": 1.0, "fog": 6.0, "sees": ["well", "shell", "suite_kept", "suite_held"], "lux": 1200, "rev": [0.6, 0.2]},
-	"suite_kept": {"title": "A Gold Suite, Kept", "sub": "Someone is at home. No one is here.", "grammar": "suites", "hour": 10.0, "exp": 1.0, "fog": 5.0, "sees": ["house", "shell"], "lux": 120, "rev": [0.45, 0.1]},
-	"suite_held": {"title": "A Gold Suite, Held", "sub": "Everything is ready", "grammar": "suites", "hour": 10.0, "exp": 1.0, "fog": 5.0, "sees": ["house", "shell"], "lux": 20, "rev": [0.45, 0.08]},
-	"gallery": {"title": "The Ancestors' Gallery", "sub": "One lamp in ten", "grammar": "galleries", "hour": 11.6, "exp": 1.0, "fog": 8.0, "sees": ["well", "lastlight"], "lux": 8, "rev": [0.85, 0.42]},
-	"lastlight": {"title": "The Hall of Last Light", "sub": "The living turn at every door. The light goes straight.", "grammar": "funerary", "hour": 12.0, "exp": 1.0, "fog": 9.0, "sees": ["gallery", "shell", "quiet"], "lux": 3000, "rev": [0.8, 0.36]},
+	"house": {"far": 62.0, "bounces": 14, "title": "A Gold House", "sub": "One solar, forty-two suites, nine lit", "grammar": "suites", "hour": 10.0, "exp": 1.0, "fog": 6.0, "sees": ["well", "shell", "suite_kept", "suite_held"], "lux": 1200, "rev": [0.6, 0.2]},
+	"suite_kept": {"bounces": 12, "title": "A Gold Suite, Kept", "sub": "Someone is at home. No one is here.", "grammar": "suites", "hour": 10.0, "exp": 1.0, "fog": 5.0, "sees": ["house", "shell"], "lux": 120, "rev": [0.45, 0.1]},
+	"suite_held": {"bounces": 11, "title": "A Gold Suite, Held", "sub": "Everything is ready", "grammar": "suites", "hour": 10.0, "exp": 1.0, "fog": 5.0, "sees": ["house", "shell"], "lux": 20, "rev": [0.45, 0.08]},
+	"gallery": {"bounces": 13, "title": "The Ancestors' Gallery", "sub": "One lamp in ten", "grammar": "galleries", "hour": 11.6, "exp": 1.0, "fog": 8.0, "sees": ["well", "lastlight"], "lux": 8, "rev": [0.85, 0.42]},
+	"lastlight": {"bounces": 16, "title": "The Hall of Last Light", "sub": "The living turn at every door. The light goes straight.", "grammar": "funerary", "hour": 12.0, "exp": 1.0, "fog": 9.0, "sees": ["gallery", "shell", "quiet"], "lux": 3000, "rev": [0.8, 0.36]},
 	"quiet": {"title": "The Long Quiet", "sub": "It opens only inward", "grammar": "suites", "hour": 12.2, "exp": 1.0, "fog": 6.0, "sees": ["well", "lastlight"], "lux": 25, "rev": [0.6, 0.24]},
 	"roof": {"title": "The Lantern", "sub": "Where the light is caught", "grammar": "public", "hour": 12.0, "exp": 1.0, "fog": 0.6, "sees": ["shell", "well"], "lux": 40000, "rev": [0.1, 0.02]},
 }

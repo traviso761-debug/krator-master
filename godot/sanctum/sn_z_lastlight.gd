@@ -713,7 +713,7 @@ static func chamber(k: Kit, at: Vector2, door: Vector2) -> void:
 		else:
 			k.wall("obs", a, b, 0.3, 0.0, VH, [], {"at": at})
 		var c := at + (a - at) * 0.985
-		k.prism("gilt", Kit.scaled(Plan.hexagon(0.022, 0.0, c), 1.0, c), 0.0, VH, {"top": false})
+		k.prism("gilt.t", Kit.scaled(Plan.hexagon(0.022, 0.0, c), 1.0, c), 0.0, VH, {"top": false})
 	# a shallow dome of black glass with the winter sky pricked in it
 	var rows: Array = []
 	for q in 6:
@@ -778,6 +778,15 @@ static func chamber(k: Kit, at: Vector2, door: Vector2) -> void:
 	k.pop()
 
 
+## ... and what one sees it by, the same down here and up there
+static func chamber_light(z: Node3D, at: Vector2) -> void:
+	# what comes down is no more than a starlit night has, and it lies on the couch
+	z.call("spot", Vector3(at.x, VH + 0.55, at.y + 0.2), Vector3(at.x, 0.4, at.y), Color(0.86, 0.93, 1.0), 2.1, 5.5, 33.0, {"shadow": true, "fog": 0.5, "spec": 0.5, "att": 0.6, "edge": 0.9, "size": 0.12, "name": "Couch"})
+	# ... and from the ring in the floor comes as much as draws the room: sixteen gold threads, a line of brass, the edge of a step. (It stands in the
+	# middle of the couch, so that no patch of floor gives it away, and has no gloss: every wall is a mirror)
+	z.call("omni", Vector3(at.x, 0.55, at.y), Color(0.80, 0.90, 1.0), 1.4, 5.6, {"att": 0.8, "fog": 0.05, "spec": 0.0, "name": "Ring"})
+
+
 # ------------------------------------------------------------------ noon
 static func _light(k: Kit, z: Node3D) -> void:
 	var co: Array = z.get("cast_only")
@@ -830,9 +839,7 @@ static func _light(k: Kit, z: Node3D) -> void:
 		var u := CC + d * (CAP - 1.75)
 		var r := CC + d * (CAP + 0.1)
 		z.call("spot", Vector3(u.x, 3.9, u.y), Vector3(r.x, 1.65, r.y), wh, 6.0, 5.0, 46.0, {"shadow": true, "fog": 0.2, "spec": 0.7, "att": 0.8, "edge": 0.6, "size": 0.05, "name": "Shelf%d" % int(a)})
-	# the Chamber: what comes down is no more than a starlit night has, and it lies on the couch
-	z.call("spot", Vector3(VC.x, VH + 0.55, VC.y + 0.2), Vector3(VC.x, 0.4, VC.y), Color(0.86, 0.93, 1.0), 2.1, 5.5, 33.0, {"shadow": true, "fog": 0.5, "spec": 0.5, "att": 0.6, "edge": 0.9, "size": 0.12, "name": "Couch"})
-	z.call("omni", Vector3(VC.x, 1.5, VC.y), Color(0.80, 0.90, 1.0), 0.30, 5.0, {"att": 0.9, "fog": 0.1, "spec": 0.0, "nogi": true})
+	chamber_light(z, VC)
 	z.call("bounce", Vector3(0, 14.0, -20.4), Vector3(25.5, 32.0, 66.0), {"interior": true, "energy": 0.5, "prop": 0.55})
 	for q: Array in [[Vector3(0, 14.4, 0), Vector3(23.0, 30.0, 23.4), -10.0], [Vector3(0, 7.4, UC.y), Vector3(13.0, 16.0, 11.3), -5.4], [Vector3(0, 3.8, CC.y), Vector3(12.6, 8.6, 10.9), -1.8], [Vector3(0, 2.2, VC.y), Vector3(8.2, 5.2, 8.2), -0.6],
 			[Vector3(7.0, 2.2, -14.4), Vector3(4.4, 4.8, 10.4), -0.7], [Vector3(-6.2, 2.0, -28.5), Vector3(2.8, 4.4, 9.8), -0.5], [Vector3(6.0, 1.8, -43.4), Vector3(3.4, 4.0, 11.6), -0.4]]:

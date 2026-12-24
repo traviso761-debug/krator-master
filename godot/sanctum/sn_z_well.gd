@@ -1176,7 +1176,7 @@ static func _light(z: Node3D) -> void:
 	for i in 6:
 		z.call("omni", Kit.facing_in(deg_to_rad(FACES[i]), 78.2, 14.0) * Vector3.ZERO, Color(0.88, 1.0, 0.86), 2.2, 15.0, {"att": 0.9, "fog": 0.6, "far": 130.0, "nogi": true})
 		z.call("omni", Kit.facing_in(deg_to_rad(FACES[i]), 118.0, 15.0) * Vector3.ZERO, day, 1.6, 24.0, {"att": 0.7, "fog": 0.2, "nogi": true})
-	z.call("bounce", Vector3(0, 150.0, 0), Vector3(82.0, 44.0, 82.0), {"interior": false, "energy": 1.0, "prop": 0.55})
+	z.call("bounce", Vector3(0, 150.0, 0), Vector3(82.0, 44.0, 82.0), {"interior": false, "energy": 0.3, "prop": 0.55})
 	z.call("probe", Vector3(0, FY + 14.0, 0), Vector3(82.0, 31.0, 82.0), {"off": Vector3(6.0, -10.0, 8.0), "interior": false, "box": false, "far": 240.0})
 	# ... and the shaft over it and under it: what a bronze post or a storey's floor shows there is the wall across from it, and the sky only straight
 	# up. Without these every one of them showed the sky, whichever way it faced: blue posts, and floors like water

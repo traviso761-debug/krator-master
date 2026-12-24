@@ -131,7 +131,7 @@ static func build(z: Node3D) -> void:
 	_round(k, z)
 	_fresh(k, z)
 	_light(k, z)
-	z.call("bounce", Vector3(0, 7.0, -(L + 1.2) * 0.5), Vector3(14.6, 15.6, L + 1.8), {"interior": true, "energy": 1.1, "prop": 0.5})
+	z.call("bounce", Vector3(0, 7.0, -(L + 1.2) * 0.5), Vector3(14.6, 15.6, L + 1.8), {"interior": true, "energy": 0.8, "prop": 0.5})
 	for q: Array in [[-7.7, 18.6], [-25.2, 17.4], [-53.8, 17.6], [-70.4, 18.0]]:
 		z.call("probe", Vector3(0, 5.0, q[0]), Vector3(9.4, 10.4, q[1]), {"off": Vector3(0, -3.3, 0), "far": 60.0, "blend": 1.5})
 	z.call("probe", Vector3(0, 7.0, RC), Vector3(12.6, 14.4, 12.6), {"off": Vector3(3.6, -4.8, 3.6), "far": 60.0, "blend": 1.0})
@@ -376,7 +376,7 @@ static func _light(_k: Kit, z: Node3D) -> void:
 	# ... and what is left of both between two lamps, lying along the vault: a dark wall is still a wall, not a hole in the picture (it
 	# throws no shadow and shows in no floor)
 	for q: Array in [[-17.2, 29.0], [-62.2, 31.0]]:
-		z.call("area", Vector3(0, H - 0.5, q[0]), Vector3.DOWN, 2.4, q[1], Color(0.60, 0.74, 1.0), 0.012, 12.0, {"fog": 0.0, "spec": 0.0, "nogi": true, "name": "Between"})
+		z.call("area", Vector3(0, H - 0.5, q[0]), Vector3.DOWN, 2.4, q[1], Color(0.60, 0.74, 1.0), 0.020, 12.0, {"fog": 0.0, "spec": 0.0, "nogi": true, "name": "Between"})
 	var low: Array = []
 	var high: Array = []
 	for j in 8:

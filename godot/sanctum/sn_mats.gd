@@ -21,6 +21,7 @@ const SPEC := {
 	"dark": {"lib": "stone.ashlar.tuff", "tile": 2.4, "tint": "6e6a64", "macro_k": 0.7, "sat": 0.4},
 	"cal": {"lib": "stone.marble.calacatta", "tile": 2.6, "turn_k": 0.8, "rough_mul": 0.6, "macro_k": 0.1, "nscale": 0.18},
 	"blk": {"lib": "stone.marble.black", "tile": 2.6, "turn_k": 0.8, "rough_mul": 0.55, "macro_k": 0.2, "nscale": 0.18},
+	"blk.h": {"lib": "stone.marble.black", "tile": 2.6, "turn_k": 0.8, "rough_mul": 0.8, "rough_min": 0.44, "macro_k": 0.2, "nscale": 0.18},      # honed: where one sits
 	"bas": {"lib": "stone.basalt.polished", "tile": 2.2, "turn_k": 0.7, "rough_mul": 0.9, "macro_k": 0.3, "nscale": 0.25},
 	"ony": {"lib": "stone.onyx", "tile": 2.2, "rough_mul": 0.6, "macro_k": 0.2, "nscale": 0.18},
 	"alab": {"lib": "stone.alabaster", "tile": 1.8, "rough_mul": 0.8, "macro_k": 0.2, "nscale": 0.25},
@@ -46,6 +47,11 @@ const SPEC := {
 	"brass.s": {"lib": "metal.brass.burnished", "tile": 1.4, "metal": 0.45, "gain": 1.5, "rough_mul": 0.75, "rough_add": 0.12, "nscale": 0.10, "macro_k": 0.2, "calm": 0.55},      # (a stem: thin, under its own shade; all metal, it shows the dark behind it, and the shade floats)
 	"brass.l": {"lib": "metal.brass.burnished", "tile": 1.4, "metal": 1.0, "rough_mul": 0.75, "rough_add": 0.07, "nscale": 0.10, "macro_k": 0.25, "calm": 0.55, "cast": false},      # (the frame of a shade: its lamp glows all over, so a ring a hand from the light throws no bar across the room)
 	"gilt": {"lib": "metal.gilt.leaf", "tile": 1.4, "metal": 1.0, "rough_mul": 0.8, "rough_add": 0.04, "nscale": 0.35, "macro_k": 0.2},
+	# (matt gold beside burnished, as a gilder does it: the flat parts of a frame, which would throw the sun back in one's eyes)
+	"gilt.m": {"lib": "metal.gilt.leaf", "tile": 1.4, "metal": 1.0, "rough_mul": 0.6, "rough_add": 0.36, "nscale": 0.35, "macro_k": 0.2},
+	# (a gold thread on black glass. No lamp in such a room may have a gloss, or it stands in every wall as an egg; and all metal, without a gloss to
+	# answer to, would be a black thread)
+	"gilt.t": {"lib": "metal.gilt.leaf", "tile": 1.4, "metal": 0.35, "gain": 1.4, "rough_mul": 0.8, "rough_add": 0.2, "nscale": 0.2, "macro_k": 0.2},
 	"iron": {"lib": "metal.pewter", "tile": 1.6, "metal": 0.9, "tint": "6a7076", "macro_k": 0.4},
 	"silv": {"lib": "metal.pewter", "tile": 1.2, "metal": 0.9, "tint": "d3d6d6", "gain": 1.5, "macro_k": 0.15, "nscale": 0.12, "rough_mul": 0.8},
 	# (what the Ancients left. Old it may be, rusty it may not: here somebody has washed it every day for three hundred years)
@@ -147,6 +153,7 @@ func common() -> void:
 	tb.set_shader_parameter("alb", tex("metal.brass.burnished", "albedo"))
 	tb.set_shader_parameter("rgh", tex("metal.brass.burnished", "roughness"))
 	add("tube", {"mat": tb, "gi": Color(0.35, 0.25, 0.1)})
+	add("tube.l", {"mat": tb, "gi": Color(0.35, 0.25, 0.1), "cast": false})
 	var wide := tb.duplicate() as ShaderMaterial
 	wide.set_shader_parameter("every", 9.0)
 	wide.set_shader_parameter("glass", 2.2)

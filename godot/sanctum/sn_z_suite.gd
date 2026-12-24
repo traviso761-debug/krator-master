@@ -578,6 +578,10 @@ static func _heads(c: Dictionary) -> void:
 			k.bx("gilt", minf(s * w, s * (w - 0.012)), 0.80, zz - 0.36, maxf(s * w, s * (w - 0.012)), 0.93, zz + 0.36, 0.0, "e" if s > 0.0 else "w")
 	k.sweep("gilt", PackedVector2Array([Vector2(-w, za), Vector2(-w, zb)]), PackedVector2Array([Vector2(0, 0), Vector2(0.03, 0), Vector2(0.03, 0.03), Vector2(0, 0.03)]), 3.02, {"at": Vector2(0, -30)})
 	k.sweep("gilt", PackedVector2Array([Vector2(w, za), Vector2(w, zb)]), PackedVector2Array([Vector2(0, 0), Vector2(0.03, 0), Vector2(0.03, 0.03), Vector2(0, 0.03)]), 3.02, {"at": Vector2(0, -30)})
+	# and over the names, the length of the wall, a nosing, and in that the lamp they are read by
+	for s: float in [-1.0, 1.0]:
+		k.bx("brz", minf(s * w, s * (w - 0.055)), 0.965, zb + 0.10, maxf(s * w, s * (w - 0.055)), 1.0, za - 0.10, 0.006, "e" if s > 0.0 else "w")
+		k.bx(_g(c, 2), minf(s * (w - 0.012), s * (w - 0.040)), 0.9605, zb + 0.14, maxf(s * (w - 0.012), s * (w - 0.040)), 0.9660, za - 0.14, 0.0, "t")
 	var r := Plan.rect(-w, zb, w, za)
 	k.sweep("cream", r, Kit.prof_coffer(4, 0.36, 0.25), 5.0, {"closed": true})
 	for q in 4:
@@ -1567,7 +1571,9 @@ static func _light(c: Dictionary) -> void:
 		_lit(c, z.call("area", q[0], q[1], q[2], 0.10, Color(1.0, 0.83, 0.58), 5.2, 5.0, {"spec": 0.1, "fog": 0.2, "far": 30.0}), -3.6)
 	_lit(c, z.call("area", Vector3(-m * 4.72, 4.0, -3.95), Vector3(-m * 0.22, -1, 0), 3.2, 0.10, warm, 9.0, 4.2, {"spec": 0.4, "fog": 0.3}), -4.0)
 	for x: float in [-4.35, 4.35]:
-		_lit(c, z.call("omni", Vector3(x, 2.05, -7.0 if x * m > 0.0 else -0.62), warm, 1.0, 5.6, {"att": 1.1, "fog": 0.2, "spec": 0.3}), -3.5)
+		_lit(c, z.call("omni", Vector3(x, 2.05, -7.0 if x * m > 0.0 else -0.62), warm, 1.5, 6.4, {"att": 1.0, "fog": 0.2, "spec": 0.2}), -3.5)
+	# (and down through the foot of the lantern: its own bottom plate, a hand under the lamp in it, kept the whole floor in shadow)
+	_lit(c, z.call("spot", Vector3(0, 5.36, -3.75), Vector3(0, 0.0, -3.76), Color(1.0, 0.84, 0.60), 3.1, 9.5, 58.0, {"shadow": true, "fog": 0.3, "spec": 0.12, "att": 0.8, "edge": 1.3, "size": 0.12, "blur": 1.4, "name": "Under"}), -3.5)
 	# (on the leaves of the door one goes on by, from the beam before it: where to)
 	_lit(c, z.call("spot", Vector3(0, 7.9, -4.6), Vector3(0, 2.0, -7.5), Color(1.0, 0.82, 0.56), 5.0, 9.0, 21.0, {"shadow": true, "fog": 0.2, "spec": 0.8, "att": 0.7, "edge": 0.9, "size": 0.06, "name": "OnDoor"}), -3.5)
 	# the audience room: the lit stone in front, the bare lamp behind it
@@ -1605,7 +1611,7 @@ static func _light(c: Dictionary) -> void:
 		z.call("omni", LAMP + Vector3(0, 0.16, 0), Color(1.0, 0.93, 0.85), 0.24, 3.4, {"att": 0.9, "fog": 0.0, "spec": 0.0})      # (what comes through the porcelain)
 		var gap := Vector3(JIB + 0.47, 1.22, float(BED[2]) - 0.10)
 		z.call("area", gap, Vector3(0.80, 0, -0.60), 0.13, 2.3, Color(1.0, 0.955, 0.89), 1.1, 3.4, {"fog": 0.5, "spec": 0.2, "shadow": true, "name": "Ajar"})
-	z.call("bounce", Vector3(-m * 6.0, 7.0, -12.4 if held else -29.2), Vector3(26.5, 17.0, 29.4 if held else 63.0), {"interior": true, "energy": 0.62, "prop": 0.55, "sub": VoxelGI.SUBDIV_128})
+	z.call("bounce", Vector3(-m * 6.0, 7.0, -12.4 if held else -29.2), Vector3(26.5, 17.0, 29.4 if held else 63.0), {"interior": true, "energy": 0.52 if held else 0.40, "prop": 0.55, "sub": VoxelGI.SUBDIV_128})
 	var rooms: Array = [[Vector3(0, 4.4, -3.75), Vector3(10.6, 9.4, 8.6), -2.6], [Vector3(0, 7.0, -16.5), Vector3(10.6, 15.0, 16.8), -5.2], [Vector3(-12.85 * m, 2.6, -18.75), Vector3(8.6, 5.4, 11.8), -0.9]]
 	if not held:
 		rooms.append_array([[Vector3(0, 3.0, -30.75), Vector3(5.4, 6.4, 11.4), -1.3], [Vector3(0, 4.0, -41.6), Vector3(9.4, 8.6, 9.2), -2.2], [Vector3(0, 4.4, -52.75), Vector3(10.6, 9.4, 12.4), -2.6], [Vector3(-15.85, 1.25, -10.75), Vector3(2.5, 2.7, 3.1), 0.2]])
@@ -1628,8 +1634,10 @@ static func _light_on(c: Dictionary) -> void:
 		for s: float in [-1.0, 1.0]:
 			z.call("spot", Vector3(s * 1.70, 3.14, zz), Vector3(s * 2.55, 1.66, zz), Color(1.0, 0.86, 0.66), 4.2, 3.2, 36.0, {"att": 0.9, "fog": 0.3, "spec": 0.35, "edge": 0.7})
 			z.call("spot", Vector3(s * 1.70, 4.97, zz), Vector3(s * 2.50, 3.80, zz), Color(1.0, 0.86, 0.66), 2.6, 2.8, 36.0, {"att": 0.9, "fog": 0.2, "spec": 0.3, "edge": 0.7})
-	# and the ceiling, lit from behind its lowest step, so that there is something over all this black, and something for it to give back
+	# and the ceiling, lit from behind its lowest step, so that there is something over all this black, and something for it to give back;
+	# the names, and with them the foot of the wall and the brass in the floor
 	for s: float in [-1.0, 1.0]:
+		z.call("area", Vector3(s * 2.17, 0.955, -30.75), Vector3(-s * 0.45, -1, 0), 10.2, 0.03, Color(1.0, 0.84, 0.60), 6.5, 3.2, {"spec": 0.10, "fog": 0.2, "far": 30.0, "name": "Names"})
 		z.call("area", Vector3(s * 2.12, 5.10, -30.75), Vector3(-s * 0.42, 1, 0), 10.0, 0.10, Color(1.0, 0.84, 0.60), 6.0, 5.0, {"spec": 0.05, "fog": 0.1, "far": 40.0})
 	# the visor's room
 	_lit(c, z.call("spot", Vector3(VC.x, 7.8, VC.y), Vector3(VC.x, 0.0, VC.y), Color(0.95, 0.97, 1.0), 4.0, 10.0, 24.0, {"shadow": true, "fog": 2.2, "att": 0.6, "edge": 0.6, "size": 0.2, "name": "Eye"}), -40.0)
@@ -1737,17 +1745,25 @@ static func _held(c: Dictionary) -> void:
 	var slits: Array = []
 	for l: Array in _windows(c):
 		var a: Light3D = z.call("area", Vector3(m * (HX + 0.40), float(l[2]) + float(l[3]) * 0.5, l[0]), Vector3(-m, -0.12, 0.0), 0.16, float(l[3]), Color(0.52, 0.72, 1.0), 1.0, 13.0, {"fog": 2.4, "spec": 1.0, "live": true, "nogi": true})
-		slits.append(a)
+		slits.append([a, 4.2])
+	# ... and what little of it crosses the antechamber to the wall of pegs, or nobody would see where the masks have hung: the cloth is darker there
+	slits.append([z.call("area", Vector3(m * (HX - 0.30), 2.6, -3.95), Vector3(-m, -0.05, 0.0), 1.2, 3.0, Color(0.55, 0.74, 1.0), 0.0, 12.0, {"fog": 0.0, "spec": 0.15, "live": true, "nogi": true, "name": "Pegs"}), 1.7])
+	# (a gap a finger wide lets a thirtieth of the sun's disc through: spread over the sheets that is not a light but a grain of dots, one here, one
+	# there. While the shutters are shut the sun is a point, and draws a line)
+	var ten: Light3D = z.get_node("Ten")
 	# the bounce was baked with the lamps lit: asleep, there is none to speak of, in the rooms or in their dust
 	var air := func(k: float) -> void:
 		var gi: VoxelGI = z.get("gi")
 		if gi != null and gi.data != null:
-			gi.data.energy = lerpf(0.0, 0.62, k)
+			gi.data.energy = float((z.get("gi_spec") as Dictionary)["energy"]) * k
 		var sp: Dictionary = z.get("spec")
 		sp["ambe"] = lerpf(0.20, 0.05, k)
 		sp["gif"] = 0.6 * k
-		for a: Light3D in slits:
-			a.light_energy = 4.2 * (1.0 - k)          # (a slit is there only while the leaves are shut)
+		for a: Array in slits:
+			(a[0] as Light3D).light_energy = float(a[1]) * (1.0 - k)          # (a slit is there only while the leaves are shut)
+		ten.light_size = 1.3 * smoothstep(0.15, 0.6, k)
+		ten.shadow_normal_bias = lerpf(3.0, 0.8, k)          # (and the sheets, which it only grazes, do not shade themselves in scratches)
+		ten.light_specular = 0.35 * k          # (nor does the bevel of every post, thinner than a pixel, answer it with a dotted line)
 	var ease_ := func(at_z: float, dur: float, t: float) -> float:
 		return smoothstep(0.0, 1.0, clampf((t - 2.2 - absf(at_z) / rate) / dur, 0.0, 1.0))
 	z.call("tick", func(dt: float) -> void:

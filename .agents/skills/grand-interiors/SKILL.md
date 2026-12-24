@@ -89,7 +89,7 @@ Commit and push at the end of steps 4, 6, 7 and 10 at least. A cloud container c
 | People | `sn_sim_layer.gd` (the town modules, `KMover`), `sn_folk.gd` (the near crowd), `KratorSimCrowd` where the character pieces are installed |
 | Sound without recordings | `sanctum/sn_audio.gd` |
 | Tests | `krator/walk_audit.gd` (where one can stand), `krator/look_audit.gd` (what one sees and walks into from there), `tests/sanctum_walk_test.gd` (reach, walk, look), `tests/sanctum_sim_test.gd`, `tests/sim/town_audit.gd` |
-| The same views after every round | `sanctum/views.json`, `sanctum/tools/views.py` |
+| The same views after every round | `sanctum/views.json`, `sanctum/tools/views.py`; `beside.py` lays each beside the one that was approved |
 | Drawings | `sanctum/tools/dump_plan.gd`, `draw_plan.py` |
 | Finding what is wrong with a picture | `sanctum/tools/`: `pixel.py` (what is behind this pixel: ask first), `near.py` (what stands at this place), then `culprit.gd` (which lamp or effect makes the mark); `dump_tris.gd` with `coplanar.py`, `plane.py`, `inside_out.py`, `stretched.py`; `flood_map.gd` (one place, drawn by its floor); `find_holes.gd` with `holes.py`, `who.py` (the look test's finds as pictures) |
 

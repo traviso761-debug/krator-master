@@ -32,6 +32,7 @@ const NAMES := {
 	"sn_full": "the Sanctum's reflections and bounced light at the screen's full size, not half (sanctum.gd _deep)",
 	"sn_depth32": "the Sanctum's lamps: 32 bits of depth in their shadows, not 16 (sanctum.gd _deep)",
 	"sn_own": "the Sanctum: the visitor throws a shadow like anybody else (sanctum.gd _tick_own)",
+	"sn_sorted": "the Sanctum's bounced light: lamps marked to stay out of it do, on a second visit as well (sanctum.gd _wake)",
 	"sn_grille": "the Sanctum's well: its parapets openwork near by, not plates of bronze (sanctum/shaders/sn_grille.gdshader)",
 	"sn_airs": "the Sanctum's air room by room: how thick it is and how far the eye opens (sanctum.gd _room_air)",
 }

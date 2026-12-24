@@ -17,6 +17,8 @@ uniform float fig_h = 15.0;             // the giant's height; or how far above 
 uniform float talk = 0.0;
 uniform float skin = 0.42;              // how much of its own colour the room's light picks out on it (little: the shadow stays dark)
 uniform float front = 0.0;              // 1: the side the lamp is on. The same shadow there, thrown on the stone's face and not seen through it
+uniform float carry = 0.10;             // ... and how much of the light the stone itself carries sideways into that shadow
+uniform float foot = 0.0;               // ... and how much more of it lies along its foot, thrown up there by the boards the lamp shines on
 uniform float nod = 0.0;                // how far the doll before the lamp bows toward the stone, in radians ...
 uniform float mag = 3.25;               // ... and its height over its distance from the lamp: a bow of a hand's breadth takes metres off the giant
 
@@ -93,8 +95,9 @@ void fragment() {
 		float s = giant(q);
 		float pen = mix(0.006, 0.02, clamp(q.y, 0.0, 1.0));
 		s = smoothstep(-pen, pen, s);
-		lit *= mix(0.03, 1.0, s);
-		shade = mix(1.0, mix(0.10, 1.0, s), front);
+		float c = min(1.0, carry + foot * exp(-p.y * 0.55));
+		lit *= mix(mix(0.03, c, front), 1.0, s);
+		shade = mix(1.0, mix(c, 1.0, s), front);
 	}
 	if (figure == 2) {
 		lit *= mix(0.05, 1.0, smoothstep(-0.05, 0.13, sleeper(p - vec2(0.0, fig_h))));

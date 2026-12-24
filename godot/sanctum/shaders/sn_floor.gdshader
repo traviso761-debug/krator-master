@@ -65,6 +65,9 @@ void fragment() {
 	float sel = 0.0;
 	float edge = 1e3;
 	vec2 g = m / slab;
+	if (grain > 0.5) {      // boards end where they end, each row somewhere else
+		if (slab.x < slab.y) { g.y += h1(vec2(floor(g.x), 5.0)); } else { g.x += h1(vec2(5.0, floor(g.y))); }
+	}
 	if (pat == 1) {
 		vec2 q = vec2(m.x + m.y, m.y - m.x) / p0;
 		g = q;

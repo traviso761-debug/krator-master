@@ -10,6 +10,8 @@ with it, and what it will probably say, so that the next first draft does not ha
   the one thing in the room, and one ugly one (along a wall, up at the ceiling, into a corner). Leave out no room because it is weak.
 - Write the cameras in each **room's own axes** (across, up from its floor, along the way in) and turn them into the world by the plan. When a
   room moves in the second draft its views move with it, and the same picture can be taken again.
+- After the last change shoot every view again and lay each beside the approved one (`tools/beside.py`; without numbers it lists all pairs, the
+  most changed first). What a change made for one room has done to another is found here, or by the owner.
 - A picture that needs something to have happened says so: a prompt pressed (`use`), a state set (`do`), a person waited for (`until`).
 - Freeze the draft that is under review (a copy of the project folder), or half the pictures will show the next one.
 - Add the building's own drawings. The best findings came from holding a picture against the section.
@@ -54,7 +56,10 @@ Ask for (5). It is what stops a second draft from curing the best things to deat
    own story, a workshop here and a place to take one's shoes off there, and the furniture followed.)
 4. Write what was done beside each finding, and why where nothing was.
 5. **Shoot the same views again**, all of them, and look at both. A cure that does not show in the picture is not one.
-6. Then ask what the building still lacks that no critic would ask for. The second draft's best rooms (a workshop, a servant's cell, a tea room on the
+6. **Put each new picture beside the old one of the same view**, the five that must not be touched first. In the Sanctum two of those five had lost
+   something by a cure in another room: a stone that burned less once its lamp was a real one, a view from a door that was black since one came in three
+   metres higher. When the place one stands changes, light what is now in view, and check that the old cameras do not stand in a wall (`near.py`).
+7. Then ask what the building still lacks that no critic would ask for. The second draft's best rooms (a workshop, a servant's cell, a tea room on the
    roof) answered no finding: they came of having to think about the place again.
 
 ## 4. What it will probably say

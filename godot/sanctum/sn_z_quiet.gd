@@ -748,7 +748,7 @@ static func _light(k: Kit, z: Node3D) -> void:
 	var cool := Color(0.72, 0.85, 1.0)
 	var warm := Color(1.0, 0.76, 0.48)
 	# the car: as it was
-	z.call("omni", Vector3(CAR.x, 0.16, CAR.y), cool, 0.55, 4.2, {"att": 0.9, "fog": 0.5, "spec": 0.06})      # (black glass round it: a glossy lamp stands in it twice, as an egg)
+	Last.chamber_light(z, CAR)
 	# the morning
 	z.call("area", Vector3(0, 4.72, 5.85), Vector3.DOWN, 8.2, 3.7, cool, 0.17, 9.0, {"fog": 0.8, "spec": 0.5, "shadow": true})
 	z.call("spot", Vector3(-3.11, 1.94, 4.73), Vector3(-3.35, 0.64, 5.06), Color(1.0, 0.94, 0.84), 2.6, 3.2, 40.0, {"att": 0.8, "fog": 0.5, "spec": 0.5, "shadow": true, "size": 0.03, "edge": 1.4, "name": "OnTheWater"})

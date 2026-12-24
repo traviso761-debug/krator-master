@@ -48,7 +48,7 @@ static func materials(mats: Object) -> void:
 	mats.call("add", "onyx.big", {"s": "sn_onyx", "lib": "stone.onyx", "size": Vector2(SCREEN_W + 0.04, SCREEN_H), "slab": Vector2(3.0, 3.0), "tile": 4.4, "figure": 1, "fig_h": 17.2,
 		"lamp": Vector4(0, 9.0, 9.5, 1.0), "energy": 3.4, "dark": 0.04, "lit": 1.0, "gi": Color(0.5, 0.3, 0.12), "emit": Color(1.0, 0.52, 0.17), "e": 0.8})
 	# the same stone from the lamp's side: the lamp lies on its face, and so does the shadow
-	mats.call("add", "onyx.in", {"s": "sn_onyx", "lib": "stone.onyx", "size": Vector2(SCREEN_W + 0.04, SCREEN_H - 1.0), "slab": Vector2(3.0, 3.0), "tile": 4.4, "figure": 1, "fig_h": 17.2, "front": 1.0, "skin": 0.95,
+	mats.call("add", "onyx.in", {"s": "sn_onyx", "lib": "stone.onyx", "size": Vector2(SCREEN_W + 0.04, SCREEN_H - 1.0), "slab": Vector2(3.0, 3.0), "tile": 4.4, "figure": 1, "fig_h": 17.2, "front": 1.0, "carry": 0.13, "foot": 0.70, "skin": 0.95,
 		"lamp": Vector4(0, 9.0, 9.5, 1.0), "energy": 0.30, "dark": 0.05, "lit": 1.0, "gi": Color(0.5, 0.3, 0.12), "emit": Color(1.0, 0.58, 0.24), "e": 0.5})
 	# (behind the screen the stone is a theatre's: near black, and grey rather than brown, so that what is lit is the shadow's stone)
 	mats.call("add", "stage", {"lib": "stone.ashlar.tuff", "tile": 2.4, "tint": "5c6470", "macro_k": 0.7, "sat": 0.20, "gi": Color(0.10, 0.105, 0.11)})
@@ -214,7 +214,12 @@ static func _screen(k: Kit) -> void:
 			var xc := 12.05 - 0.27 * i
 			var yt := 14.4 + 0.92 * i - (1.6 if i > 7 else 0.0) * 0.0
 			var path := PackedVector3Array([Vector3(s * 10.35, 1.05, zp), Vector3(s * 11.0, 1.05, zp), Vector3(s * x, 1.6, zp), Vector3(s * x, y, zp), Vector3(s * x, y, Z1 + 0.42), Vector3(s * xc, y, Z1 + 0.42), Vector3(s * xc, yt, Z1 + 0.42), Vector3(s * xc, yt, Z1 - 0.2)])
-			k.tube("tube", Kit.bend(path, 0.34, 5), 0.072, 9)
+			var bent := Kit.bend(path, 0.34, 5)
+			var up := 0      # where it has left the desk and stands along the pier: the screen's light grazes that stone, and a shadow so thin and long comes out as specks
+			while up < bent.size() - 1 and bent[up].y < y - 0.36:
+				up += 1
+			k.tube("tube.l", bent.slice(0, up + 1), 0.072, 9)
+			k.tube("tube", bent.slice(up), 0.072, 9)
 			k.sol_box(minf(s * 10.35, s * 11.62), 0.95, zp - 0.07, maxf(s * 10.35, s * 11.62), 1.2, zp + 0.07)
 			k.sol_box(minf(s * 11.48, s * 11.62), 0.95, zp - 0.07, maxf(s * 11.48, s * 11.62), 3.0, zp + 0.07)
 		for i in 5:   # the brackets that carry the run
@@ -404,7 +409,7 @@ static func _lobbies(k: Kit) -> void:
 		for q: float in [-0.07, 0.07]:
 			if (j * 3) % 7 != 5:
 				k.put(_overshoe(k), f * Transform3D(Basis(Vector3.UP, 0.10 * sin(j * 3.1 + q * 9.0)), Vector3(-2.4 + 0.53 * j + q, 0.23, 0.30)))
-	k.flat("blkc", Plan.rect(19.0, -64.0, 21.9, -60.9), 0.012)
+	k.flat("felt", Plan.rect(19.0, -64.0, 21.9, -60.9), 0.012)
 
 
 const BENCH := Vector3(-16.05, 0.0, -59.4)      # the middle of the wall it stands against (Z1 - 1.0)
@@ -686,7 +691,7 @@ static func _light(z: Node3D) -> void:
 	var amber := Color(1.0, 0.72, 0.44)
 	var lamp := Color(1.0, 0.82, 0.60)
 	# the screen: a panel of light as large as itself
-	z.call("area", Vector3(0, DAIS + 1.3 + 8.0, Z1 + 0.6), Vector3(0, 0, 1), 16.0, 15.0, amber, 0.34, 62.0, {"shadow": true, "size": 1.0, "fog": 2.0, "nogi": true, "spec": 0.0})
+	z.call("area", Vector3(0, DAIS + 1.3 + 8.0, Z1 + 0.6), Vector3(0, 0, 1), 16.0, 15.0, amber, 0.34, 62.0, {"shadow": true, "size": 1.0, "fog": 2.0, "spec": 0.0, "name": "Stone"})
 	# the day at one's back, through the portal
 	z.call("area", Vector3(0, 5.0, Z0 + 0.2), Vector3(0, -0.12, -1), 4.6, 9.5, Color(0.62, 0.78, 1.0), 0.8, 26.0, {"shadow": true, "fog": 1.0, "spec": 0.3})
 	for s: float in [-1.0, 1.0]:
@@ -694,7 +699,7 @@ static func _light(z: Node3D) -> void:
 			var zc := pier_z(i) - 5.0
 			(z.get("k") as Kit).put(Parts.pendant(z.get("k"), 2.6, 0.34), Transform3D(Basis.IDENTITY, Vector3(s * 18.4, 10.4, zc)))
 			# (the aisles are paler than the nave, or their stone reads as wood; a white figure takes a third less than a dark one)
-			z.call("omni", Vector3(s * 18.4, 7.5, zc), Color(1.0, 0.89, 0.72), 0.46, 9.5, {"att": 1.4, "fog": 0.6, "far": 60.0})
+			z.call("omni", Vector3(s * 18.4, 7.5, zc), Color(1.0, 0.89, 0.72), 0.46, 9.5, {"att": 1.4, "fog": 0.6, "far": 60.0, "gi": 1.8})
 			z.call("spot", Vector3(s * 19.6, 8.4, zc), Vector3(s * 23.6, 3.4, zc), Color(1.0, 0.92, 0.80), 1.5 if i != 3 else 0.75, 9.0, 30.0, {"far": 60.0, "fog": 0.0, "nogi": true})
 	# over the bench its own lamp, whiter than any of the others
 	(z.get("k") as Kit).put(Parts.tin(z.get("k"), 2.35, 0.24, "g.lamp"), Transform3D(Basis.IDENTITY, Vector3(BENCH.x + 0.1, 5.0, BENCH.z - 0.62)))
@@ -725,6 +730,6 @@ static func _light(z: Node3D) -> void:
 	z.call("omni", Vector3(0, DAIS + 13.0, -62.6), Color(1.0, 0.72, 0.42), 0.8, 14.0, {"att": 1.0, "fog": 0.3, "spec": 0.0})
 	for s: float in [-1.0, 1.0]:
 		z.call("omni", Vector3(s * 9.6, DAIS + 2.4, -63.4), lamp, 0.55, 6.0, {"att": 1.3, "fog": 0.4, "spec": 0.0})
-	z.call("bounce", Vector3(0, 12.4, -31.5), Vector3(48.5, 27.0, 56.0), {"interior": true, "energy": 0.7, "prop": 0.45})
+	z.call("bounce", Vector3(0, 12.4, -31.5), Vector3(48.5, 27.0, 56.0), {"interior": true, "energy": 0.8, "prop": 0.45})
 	z.call("probe", Vector3(0, 9.0, -31.4), Vector3(25.6, 25.0, 54.0), {"off": Vector3(0, -6.0, 6.0)})
 	z.call("dust", Vector3(0, 6.0, -32.0), Vector3(22, 12, 50), 420, Color(1.0, 0.75, 0.45), 0.02)

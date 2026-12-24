@@ -24,7 +24,7 @@ const SUN := Vector3(0.0, 0.3827, -0.9239)     # toward the sun, in the room's o
 const FACE_Y := 9.4
 const LIT := [2, 5, 9, 12, 16, 19, 23, 26, 29]   # which of the loggias have somebody in them
 
-const KEYS := ["g.bowl", "cream", "ash", "ashd", "cal", "blk", "carve", "gilt", "brz", "brass", "wood", "plas", "dam", "velv", "rug", "musl", "cel", "neph", "alab", "obs", "soil", "moss", "bark", "parch", "iron",
+const KEYS := ["gilt.m", "blk.h", "g.bowl", "cream", "ash", "ashd", "cal", "blk", "carve", "gilt", "brz", "brass", "wood", "plas", "dam", "velv", "rug", "musl", "cel", "neph", "alab", "obs", "soil", "moss", "bark", "parch", "iron",
 	"f.loz", "f.pale", "f.black", "l.ginkgo", "l.palm", "l.frond", "l.fern", "l.vine0", "l.vine1", "l.vine4", "l.willow", "g.warm", "g.dim", "g.off", "g.neph", "g.gold", "verd", "mask"]
 
 
@@ -84,8 +84,8 @@ static func _floor(k: Kit, z: Node3D) -> void:
 	k.taper("cal", a, 0.0, a, 0.12, {"top": false})
 	k.band("cal", a, b, 0.12)
 	k.taper("cal", b, 0.12, b, 0.40, {"top": false})
-	k.band("blk", Plan.hexagon(2.66, 30.0), c, 0.46)
-	k.taper("blk", Plan.hexagon(2.66, 30.0), 0.40, Plan.hexagon(2.66, 30.0), 0.46, {"top": false})
+	k.band("blk.h", Plan.hexagon(2.66, 30.0), c, 0.46)
+	k.taper("blk.h", Plan.hexagon(2.66, 30.0), 0.40, Plan.hexagon(2.66, 30.0), 0.46, {"top": false})
 	k.band("blk", Plan.hexagon(2.66, 30.0), b, 0.40, false)
 	for j in 6:
 		var p := c[j]
@@ -409,16 +409,16 @@ static func _face(k: Kit) -> void:
 	Parts.face(k, "gilt", h, 1.25, 52, 76)
 	var y := 1.22 * h
 	for q: Array in [[2.42, 0.62, 0.62], [1.90, 0.60, 0.70], [1.30, 0.62, 0.62], [0.62, 0.95, 0.46]]:
-		k.bx("gilt", -q[0], y - 0.12, -0.3, q[0], y + float(q[1]) - 0.10, q[2], 0.05, "n")      # (with its underside: it is seen from the floor, thirteen metres down)
+		k.bx("gilt.m", -q[0], y - 0.12, -0.3, q[0], y + float(q[1]) - 0.10, q[2], 0.05, "n")      # (with its underside: it is seen from the floor, thirteen metres down)
 		k.bx("obs", -float(q[0]) + 0.16, y + 0.10, float(q[2]) - 0.01, float(q[0]) - 0.16, y + 0.17, float(q[2]) + 0.012, 0.0, "nb")
 		y += float(q[1])
 	for s: float in [-1.0, 1.0]:
 		for q in 3:
-			k.bx("gilt", s * 2.62 - 0.30 + 0.05 * q, -3.55 + 0.5 * q, -0.3, s * 2.62 + 0.30 - 0.05 * q, 2.9, 0.28 + 0.10 * q, 0.04, "n")
+			k.bx("gilt.m", s * 2.62 - 0.30 + 0.05 * q, -3.55 + 0.5 * q, -0.3, s * 2.62 + 0.30 - 0.05 * q, 2.9, 0.28 + 0.10 * q, 0.04, "n")
 		for q in 9:
 			k.bx("obs", s * 2.62 - 0.17, -2.2 + 0.52 * q, 0.47, s * 2.62 + 0.17, -2.13 + 0.52 * q, 0.492, 0.0, "n")
 	for q in 3:
-		k.bx("gilt", -1.9 - 0.42 * q, -3.62 - 0.0 * q, -0.3, 1.9 + 0.42 * q, -3.30 - 0.10 * q, 0.62 - 0.14 * q, 0.03, "n")
+		k.bx("gilt.m", -1.9 - 0.42 * q, -3.62 - 0.0 * q, -0.3, 1.9 + 0.42 * q, -3.30 - 0.10 * q, 0.62 - 0.14 * q, 0.03, "n")
 
 
 # ------------------------------------------------------------------ the ceiling
@@ -540,7 +540,7 @@ static func _doors(k: Kit, z: Node3D) -> void:
 static func _light(z: Node3D) -> void:
 	var sun := Color(1.0, 0.80, 0.50)
 	var to := Vector3(0, 10.0, -13.0)
-	z.call("spot", to + SUN * 150.0, to, sun, 6.4, 260.0, 6.0, {"shadow": true, "fog": 0.9, "att": 0.0, "edge": 0.25, "size": 1.3, "gi": 1.0, "bias": 0.03, "nbias": 1.0, "blur": 0.8, "name": "Ten"})      # (size: the sun's own disc at that distance)
+	z.call("spot", to + SUN * 150.0, to, sun, 6.4, 260.0, 6.0, {"shadow": true, "fog": 0.9, "att": 0.0, "edge": 0.25, "size": 1.3, "gi": 1.0, "spec": 0.26, "bias": 0.03, "nbias": 1.0, "blur": 0.8, "name": "Ten"})      # (size: the sun's own disc at that distance)
 	z.call("area", Vector3(0, 12.5, -D - 1.2), Vector3(0, -0.12, 1), 7.6, 22.0, Color(0.74, 0.86, 1.0), 0.13, 34.0, {"fog": 0.4, "spec": 0.5, "att": 0.9, "nogi": true})
 	for s: float in [-1.0, 1.0]:
 		for zz: float in [-4.07, -16.33]:

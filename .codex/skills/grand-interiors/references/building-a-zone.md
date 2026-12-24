@@ -9,6 +9,29 @@ godot --path godot res://sanctum.tscn -- --zones=refuge --try=refuge=res://sanct
 
 (every Godot run goes through `python3 tools/harness.py lock`, see `CLAUDE.md`).
 
+## The first hour on a machine without a graphics card
+
+All of the Sanctum was made in a container of four cores and 16 GB. Nothing about the method needs a GPU; the frame's cost does, and stays unknown until one has seen it.
+
+```
+git lfs pull --include="core/materials/library/<set>/*,..."      # only the sets the zones' KEYS name; a pointer file draws flat grey
+godot --headless --path godot --import                           # once in a fresh checkout, some minutes
+printf '[threading]\n\nworker_pool/max_threads=20\n' > godot/override.cfg      # four workers can all wait for one lock (pitfalls.md, "Working")
+echo godot/override.cfg >> .git/info/exclude                     # this machine's own: never in git
+export VK_ICD_FILENAMES=/opt/lavapipe/lvp_icd.json KRATOR_VRAM=none      # Vulkan on the processor; textures left as they are, not packed at every start
+python3 tools/harness.py lock --desc "a first picture" --priority --lane rtx --stall 10 -- xvfb-run -a -s "-screen 0 1920x1200x24" \
+  godot --rendering-driver vulkan --audio-driver Dummy --path godot --resolution 960x540 res://sanctum.tscn -- --zones=petitions --shot-batch=<batch>.json
+```
+
+- A line of a batch is `{zone, eye, at, fov, out}`, eye and at in world metres. It may also press a prompt (`use`), set a state (`do`), let time pass
+  (`run`), wait for somebody (`until`), say where the visitor stands whose shadow falls (`me`), or try the bounced light weaker or stronger in that one picture (`gi`).
+- Keep the log of a run that died: one of the Sanctum's six hundred did, exit 134, and the next run had written over the only witness.
+- The scene says at its start `168 stones read in 2225 ms; missing []`. What stands between the brackets has not been pulled.
+- Reckon with 30 to 90 s before the first picture, then 10 to 70 s each at 1280 x 720 (the open roof up to 170). 1.5 GB for the engine and up to 1.7 GB for a large zone.
+- One render, and beside it one headless job: the tests, the dumps and every check of geometry run without a renderer, in seconds to three minutes.
+- A picture made this way is the same renderer's picture (Forward+, the same shaders). What it cannot tell is the frame time, and whether a driver of a
+  real card reads a shader otherwise. Say so in every report.
+
 ## Axes and order
 
 - One comes in at the zone's origin and walks along **-z**; +x is to the right; y is up from the zone's own floor. The zone's frame
@@ -47,7 +70,7 @@ every other thing on that strip out of the 3 to 5 mm where a threshold lies.
 | Call | For |
 |---|---|
 | `omni`, `spot`, `area` | lamps; energies in light.md. They light this zone only |
-| `bounce(centre, size, o)` | the VoxelGI box, baked once and cached; `yaw` turns it, `more: true` adds a second for another axis |
+| `bounce(centre, size, o)` | the VoxelGI box, baked once and cached; `yaw` turns it, `more: true` adds a second for another axis. How many of the zone's lamps go into it: `"bounces"` in the plan (light.md, "Which lamps bounce") |
 | `probe(centre, size, o)` | what a polished floor reflects. Taken once: after a room has changed for good (woken, lit), call `look_again()`. `ambc`, `ambe`: inside this box that ambient light and no other (a covered walk round an open court). In a zone under the sky every place needs one, or it mirrors the sky |
 | `use(p, prompt, callable, o)` | something to do. The callable returns true when it did something |
 | `door(...)`, `bronze(...)`, `swing(...)` | leaves that open for the visitor and for residents: into the wall, into the wall heavily, on hinges (`rest`: how far ajar they stand) |

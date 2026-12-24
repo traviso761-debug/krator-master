@@ -80,11 +80,16 @@ static func _landing(k: Kit, z: Node3D) -> void:
 	k.sol_box(-4.5, UP - 0.62, -2.55, 4.5, UP, 0.0)
 	k.sol_box(-2.4, UP - 0.62, -4.4, 2.4, UP, -2.55)
 	Parts.rails(k, Vector2(-2.32, -4.32), Vector2(2.32, -4.32), UP, 2.32)
+	# ... under whose hand rail runs a line of light, for the floor one is about to stand on
+	k.bx("g.warm", -2.24, UP + 0.968, -4.294, 2.24, UP + 0.990, -4.262, 0.0, "tn")
+	z.call("area", Vector3(0, UP + 0.95, -4.25), Vector3(0, -1.0, 0.42), 4.4, 0.05, am, 5.0, 4.2, {"att": 1.0, "fog": 0.2, "spec": 0.4, "far": 40.0, "nogi": true, "name": "RailLight"})
 	for s: float in [-1.0, 1.0]:
 		k.pier("bas", Vector2(s * 1.95, -3.95), 0.0, UP - 0.62, 0.26, 0.26, 2, 0.07, {"base": 2, "bs": 0.06, "bh": 0.10, "head": 3, "hs": 0.09, "hh": 0.12})
 		k.sol_box(s * 1.95 - 0.30, 0.0, -4.25, s * 1.95 + 0.30, UP, -3.65)
 		Parts.rails(k, Vector2(s * 4.42, -2.47), Vector2(s * 2.32, -2.47), UP, 2.1)
 		Parts.rails(k, Vector2(s * 2.32, -2.47), Vector2(s * 2.32, -4.32), UP, 1.85)
+		k.bx("g.warm", s * 3.37 - 0.98, UP + 0.968, -2.444, s * 3.37 + 0.98, UP + 0.990, -2.412, 0.0, "tn")
+		z.call("area", Vector3(s * 3.37, UP + 0.95, -2.40), Vector3(0, -1.0, 0.42), 2.0, 0.05, am, 5.0, 3.6, {"att": 1.0, "fog": 0.2, "spec": 0.4, "far": 40.0, "nogi": true, "name": "RailLight"})
 		# the flight, eighteen risers, and its cheek, that comes down in six
 		k.push(k.at(Vector3(s * 9.9, 0, -1.15), s * PI * 0.5))
 		k.stair("ashd", 0.0, 0.0, 0.0, 2.3, UP / 18.0, 0.30, 18, {"nose": "brz"})
@@ -547,7 +552,7 @@ static func _stalk(k: Kit) -> void:
 		for i in 6:
 			var zz := HZ - 4.6 - 6.0 * i
 			k.bx("anc", minf(s * 2.2, s * 1.98), 0.0, zz - 0.6, maxf(s * 2.2, s * 1.98), 7.0, zz + 0.6, 0.05, "tb" + bk)
-			k.bx("g.cyan" if (i == 1 and s < 0) or (i == 4 and s > 0) else "ancd", minf(s * 1.98, s * 1.96), 1.0, zz - 0.03, maxf(s * 1.98, s * 1.96), 6.2, zz + 0.03, 0.0)
+			k.bx("g.cyan" if (i == 1 and s < 0) or (i == 4 and s > 0) else "obs", minf(s * 1.98, s * 1.96), 1.0, zz - 0.03, maxf(s * 1.98, s * 1.96), 6.2, zz + 0.03, 0.0)
 			# a lamp at its foot: this is a slope in the dark, and one looks where one treads
 			k.bx("ancd", minf(s * 1.98, s * 1.89), 0.40, zz - 0.42, maxf(s * 1.98, s * 1.89), 0.46, zz + 0.42, 0.01, bk)
 			k.bx("g.warm", minf(s * 1.98, s * 1.965), 0.33, zz - 0.36, maxf(s * 1.98, s * 1.965), 0.395, zz + 0.36, 0.0, "tns" + bk)
@@ -569,7 +574,7 @@ static func _light(z: Node3D) -> void:
 	for i in 6:
 		var zz := -7.0 - GRID * i
 		for s: float in [-1.0, 1.0]:
-			z.call("spot", Vector3(s * 14.2, -0.6, zz + 6.6), Vector3(s * 11.5, 17.0, zz), cold, 4.2, 30.0, 42.0, {"fog": 0.25, "att": 0.9, "far": 90.0})
+			z.call("spot", Vector3(s * 14.2, -0.6, zz + 6.6), Vector3(s * 11.5, 17.0, zz), cold, 9.5 if i < 3 else 7.0, 30.0, 42.0, {"fog": 0.12, "att": 0.9, "far": 90.0})
 			if i % 2 == 0:
 				z.call("omni", Vector3(s * 31.5, 3.0, zz - 7.0), cold, 2.0, 26.0, {"att": 0.9, "fog": 0.4})
 	for q: Array in [[-17.5, -11.0], [17.5, -25.0], [-31.5, -53.0], [17.5, -67.0], [31.5, -11.0]]:
@@ -593,6 +598,6 @@ static func _light(z: Node3D) -> void:
 			var q := fposmod(float(t[0]) * 14.0 + 27.0 * i, 124.0)
 			(run[i] as Node3D).position.z = -q if i < 2 else -92.0 + q
 			(run[i] as Light3D).light_energy = 0.8 if q < 90.0 else 0.0)
-	z.call("bounce", Vector3(0, 11.5, -46.0), Vector3(92.0, 29.0, 94.0), {"interior": true, "energy": 1.3, "prop": 0.6})
+	z.call("bounce", Vector3(0, 11.5, -46.0), Vector3(92.0, 29.0, 94.0), {"interior": true, "energy": 0.85, "prop": 0.6})
 	z.call("probe", Vector3(0, 11.0, -46.0), Vector3(91.0, 26.0, 92.0), {"off": Vector3(0, -8.0, 24.0)})
 	z.call("dust", Vector3(0, 11.0, PLZ), Vector3(7, 24, 7), 500, Color(0.85, 0.94, 1.0), 0.022)

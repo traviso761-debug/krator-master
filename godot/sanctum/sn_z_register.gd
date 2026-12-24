@@ -301,6 +301,6 @@ static func _light(z: Node3D) -> void:
 	z.call("spot", Vector3(0, 10.5, HZ + 7.0), Vector3(0, GY + 1.6, HZ + 1.2), am, 2.4, 12.0, 26.0, {"shadow": true, "fog": 0.6})
 	for i in 3:
 		z.call("omni", Vector3(0, 3.4, HZ - 4.4 - 4.0 * i), am, 0.5, 5.0, {"far": 40.0})
-	z.call("bounce", Vector3(0, 7.2, -18.0), Vector3(31.5, 16.0, 37.0), {"interior": true, "energy": 0.6, "prop": 0.4})
+	z.call("bounce", Vector3(0, 7.2, -18.0), Vector3(31.5, 16.0, 37.0), {"interior": true, "energy": 0.30, "prop": 0.4})
 	z.call("probe", Vector3(0, 7.0, -18.0), Vector3(30.0, 14.0, 36.0), {"off": Vector3(0, -3.0, 4.0)})
 	z.call("dust", Vector3(0, 5.0, -18.0), Vector3(26, 9, 32), 240, Color(1.0, 0.85, 0.6))

@@ -15,6 +15,7 @@ const Well := preload("res://sanctum/sn_z_well.gd")
 const Throat := preload("res://sanctum/sn_z_throat.gd")
 const Audit := preload("res://krator/walk_audit.gd")
 const Look := preload("res://krator/look_audit.gd")
+const Light := preload("res://sanctum/sn_light.gd")
 
 var host: Node3D = null
 var a: RefCounted = null
@@ -227,6 +228,7 @@ func _reach() -> void:
 	ok("no floor that runs out of the plan", lk.is_empty(), _list(lk.map(func(q: Dictionary) -> String: return "%s, %d cells, on %s" % [l(q["p"]), q["n"], _thing(a.call("under", q["p"]))])))
 	_strays()
 	_drawn()
+	_bounce()
 	_people()
 
 
@@ -303,6 +305,22 @@ func _drawn() -> void:
 			if not gone.is_empty():
 				bad.append("%s: %d of %d \"%s\", one at (%.1f, %.1f, %.1f)" % [id, gone.size(), mids.size(), m.name, gone[0].x, gone[0].y, gone[0].z])
 	ok("every repeated part with a viewing distance (%d) is drawn for whoever stands beside it" % n, bad.is_empty(), _list(bad))
+
+
+## the engine takes 32 lamps into a room's bounced light, the neighbours' that reach in from next door among them (sn_light.gd): of more than
+## that it is chance which ones count, and a room is one brightness on one day and another on the next
+func _bounce() -> void:
+	var zones: Dictionary = host.get("zones")
+	for id: String in zones:
+		Light.choose(zones[id])
+	var bad: Array = []
+	var most := 0
+	for id: String in zones:
+		for q: Array in Light.places(zones, id):
+			most = maxi(most, int(q[1]))
+			if int(q[1]) > Light.PLACES:
+				bad.append("%s while one stands in %s: %d" % [q[0], id, q[1]])
+	ok("no room's bounced light has more than %d lamps to take in, its neighbours' among them (the most: %d)" % [Light.PLACES, most], bad.is_empty(), _list(bad))
 
 
 ## the tower's own skin hangs before the great windows of the House, the suites and the Last Light, turned outward: from inside it is not there

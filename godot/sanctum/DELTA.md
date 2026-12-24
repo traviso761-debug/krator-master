@@ -43,6 +43,9 @@ looked from the corners of the rooms and no longer from the middle: four slits f
 corners open behind their piers, the Long Quiet's way out without its first half metre of wall and the last corner of its ceiling, a palm, a hedge's
 leaf and every second bust that were drawn only for people who stood a long way off. The last tool asked each small thing for its volume, and found
 that the kit's smooth prism had been inside out from the first day: the collar of every giant, the pilgrims' packs, every basket.
+And by asking why one gallery was always darker beside the Well than alone: the engine lets 32 lamps into a room's bounced light, the neighbours' among
+them, and which 32 it was had hung on the way one came. Eight zones of the fifteen had been over (the kept suite with 79). Every zone names its lamps now, each carrying the
+light of those it stands for, and every room was matched again by eye.
 And by walking the whole of it again: a visitor who could be wedged at any upright edge in the building until they jumped (`tests/walker_corner_test.gd`).
 
 ## 3. Rubric (`VISUAL-BAR.md` section 7)
@@ -84,9 +87,16 @@ The first column is the critic's. The second is the maker's own and should be re
 | XIII The Long Quiet | 5.5 | close the shell, raise the light | yes |
 | XIV The Lantern | 6 | mirrors that reflect | yes |
 
-What it said must not be touched (the giant over the black floor; the look back through the Register's door; the shaft of light on the
-shut-eyed face and the main; the wall of masks with one gap and the room that wakes; the House's axis both ways) was shot again after every
-round and is as it was, but for what the light rules changed in all rooms.
+Five things it said must not be touched. They were shot again after every round, and this is what became of them:
+
+- *The giant over the black floor (05).* The picture is the same. What makes it is not: a lamp and a flat figure throw that shadow now.
+- *The look back through the Register's door (12).* The stone burns in the doorway as it did, with the doll before it, which nobody could make out before.
+  It had been lost for a while: once the giant's shadow was a real one it fell on just that part of the stone. The light the boards throw up at the
+  stone's foot brought it back.
+- *The shaft of light on the shut-eyed face, and the amber against the cyan at the main (14, 17).* The face is met from a landing three metres up and
+  no longer from the water's level, because the room had to be gone down to. The stepped heads over it can be made out; they were black.
+- *The wall of masks with one gap (35); the sheeted room that wakes to amber (45, 46).* As they were, and the antechamber's floor and runner can be seen.
+- *The House's axis, both ways (32, 33).* As it was; the gold mask over the door keeps its features, where the sun had burnt them out.
 
 ## 5. Declined
 

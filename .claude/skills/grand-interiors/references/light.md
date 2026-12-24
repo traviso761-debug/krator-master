@@ -39,6 +39,29 @@ for a room of the same size, and scale by area.
 whatever greying, tint and gain its shader applies, in that order. Print the list once and read it: a wood that is brown on the wall and
 orange in the list will turn the room orange, and it will look like a lamp's fault.
 
+## Which lamps bounce: thirty-two, and you choose them
+
+The engine takes **32 lamps into a volume's bounce and no more** (4.7.2, measured: with 28 dark lamps set up before its own seventeen a gallery
+fell from 132 to 87 of 255; without them it was back at 132). The Undercroft has 84 that could, the kept suite 68. Three things make it worse:
+
+- **Which 32 is chance**: the ones set up first. The same hall is one brightness when one starts there and another when one walks in.
+- **The neighbours' lamps take places too**, whatever reaches into the volume's box *in world axes*. A room standing askew has a box twice its size:
+  the solar counted 41 lamps of the two suites beside it. A lamp's layers do not keep it out (tried).
+- **A volume that is set up takes in every lamp, those marked `BAKE_DISABLED` as well**; the mark is read only when the lamp itself is set up. So a
+  zone that has just been shown is brighter than after a restart, until each such lamp has been told once more what it is.
+
+What to do, and where it is done:
+
+1. **Each zone names its lamps** (`choose()` in `sn_light.gd`; how many: `"bounces"` in the plan, 20 if it says nothing, 11 to 14 for rooms that crowd each
+   other, 24 to 28 for a great hall alone). It picks them spread over the room, and **each carries the light of those it stands for**
+   (`light_indirect_energy`), so nothing is lost: of forty lamps along a causeway eight bounce, each for five.
+2. **Count the places** with each zone and all it sees lit (`places()`); the reach half of the walk test fails at 33.
+3. Tell the others again once a volume has been set up, that is some frames after its zone is shown (`_sort_lamps()` in `sanctum.gd`).
+4. Look at every lamp marked to stay out of the bounce. The great stone of the Hall of Petitions, the largest light in the building, had carried the mark
+   from an early draft and had bounced all the same, by the fault above: with the fault gone, the hall lost its gold.
+5. Only then tune `energy`, zone by zone: shoot each view at 0.4, 1 and 2.2 of it in one batch (`"gi": 0.4` in a line) and choose by eye. Tuned before,
+   it is tuned to an accident.
+
 ## A lamp that stands for the sun
 
 A room cannot have a `DirectionalLight3D` of its own, so the sun in it is a `SpotLight3D` far out on the ray. Five things make it a sun:
