@@ -19,7 +19,7 @@ const WALK_TO := 2.9            # m/s on legs a metre long, and with the root of
 const KEEP := 0.9               # and a walk again under this much of it, so a speed near the line does not flicker between the two
 const SLOWEST := 0.4            # a clip slower than this looks stopped, not slow
 const FASTEST := 1.6            # five steps a second, a sprinter's most: past 9 m/s a man's feet slide again, for want of a longer stride
-const SHUFFLE := 2.0            # but the captured carrying walk, whose steps are so slow: two a second even so
+const SHUFFLE := 2.0            # but walk_carry, whose steps are so slow: two a second even so
 # the clips somebody on the move goes from the one into the other of, in the middle of a stride
 const GAITS := ["walk", "run", "walk_carry", "walk_laden", "walk_sack", "pull_handcart"]
 const SAMPLES := 48             # of each stride

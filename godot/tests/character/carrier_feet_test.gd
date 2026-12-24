@@ -50,7 +50,7 @@ func _holds(what: String, r: Dictionary, size := 1.0) -> void:
 
 # ---- the walk with a load (krator/character/kchar_laden.gd)
 
-# its back, its head and its hands are where the captured carrying walk has them, on average over the clip; its knees bend forward; and
+# its back, its head and its hands are where walk_carry has them, on average over the clip; its knees bend forward; and
 # whoever goes from the one into the other, or from a walk with nothing in his hands, goes on with the same foot ahead
 func _load(who: String, g: String) -> void:
 	var fig := KratorSimCrowd.create_cached_figure("mpfb_" + g)
@@ -78,7 +78,7 @@ func _load(who: String, g: String) -> void:
 	var off := []
 	for k in 4:
 		off.append((held[0][k] as Vector3).distance_to(held[1][k]))
-	ok("%s at a walk with a load holds himself and it as in the captured clip" % who, off.max() < 3.0, "the neck %.1f cm off, the head %.1f, the hands %.1f and %.1f" % off)
+	ok("%s at a walk with a load holds himself and it as in walk_carry" % who, off.max() < 3.0, "the neck %.1f cm off, the head %.1f, the hands %.1f and %.1f" % off)
 	ok("%s with a load bends no knee backwards" % who, bent > 0.0, "%.1f cm forward at the least" % bent)
 	var legs := KCharStride.new(fig)
 	for c: Array in [["walk_carry", "walk_laden"], ["walk_laden", "walk_carry"], ["walk", "walk_laden"]]:

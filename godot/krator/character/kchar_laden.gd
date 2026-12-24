@@ -1,12 +1,12 @@
 extends RefCounted
 ## The walk of somebody with a load, made once as the clips are loaded (KCharFigure.clip_library), for everybody on that body.
 ##
-## The captured carrying walk (walk_carry) is a shuffle: six small steps in six and a half seconds, a third of a metre a second. At the
+## Meshy's walk with a heavy load (walk_carry) is a shuffle: six small steps in six and a half seconds, a third of a metre a second. At the
 ## pace a porter goes at it would have to run four times as fast. So there is a second one for a walker's pace, walk_laden: the hips and
 ## the legs of `walk` under the back, the head and the arms of walk_carry, its steps shorter and lower: the load hangs where the knees
 ## would come up. Which of the two a carrier takes goes by the speed (KCharStride.gait); who asks for walk_carry need not know.
 ##
-## The load stays where the captured clip holds it: the lowest joint of the spine keeps its turn in the figure's own space whatever the
+## The load stays where walk_carry holds it: the lowest joint of the spine keeps its turn in the figure's own space whatever the
 ## hips under it do, and every joint above it its own turn. The two clips go step for step: at any share of their length the same foot is
 ## ahead and the load at the same place in its swing, so a carrier goes from the one into the other in the middle of a stride.
 const KCharTread := preload("res://krator/character/kchar_tread.gd")
@@ -16,7 +16,7 @@ const MADE := {"walk_laden": {"legs": "walk", "load": "walk_carry", "strides": 3
 # and the clip of a load -> the walk with it
 const WALK_WITH := {"walk_carry": "walk_laden"}
 const LEGS := ["Hips", "LeftUpLeg", "LeftLeg", "LeftFoot", "LeftToeBase", "RightUpLeg", "RightLeg", "RightFoot", "RightToeBase"]
-# how much of the captured swing of the trunk and the arms is left. A porter's strides come 1.7 times as fast as the shuffle's: swung a
+# how much of the swing its trunk and its arms have there is left. A porter's strides come 1.7 times as fast as the shuffle's: swung a
 # third as far, the load pulls at him no harder
 const SWING := 0.35
 # the steps are so much of the walk's steps long, the foot rolls so much of its roll from heel to toe, and it swings no higher than so many
@@ -150,7 +150,7 @@ static func _step_short(a: Animation, sk: Skeleton3D) -> void:
 	KCharTread._solve(a, legs, drop)
 
 
-# the key of the walk at which the captured clip begins, so that the same foot is ahead in both all through; -1 if they cannot be told
+# the key of the walk at which the clip of the load begins, so that the same foot is ahead in both all through; -1 if they cannot be told
 static func _first(legs: Animation, load: Animation, strides: int, sk: Skeleton3D) -> int:
 	var walk := _apart(KCharTread._legs(legs, sk))
 	var haul := _apart(KCharTread._legs(load, sk))
