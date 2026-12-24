@@ -357,8 +357,8 @@ func update(cam_global: Vector3) -> void:
 		stats["dropped"] += 1
 
 
-## four times a second: the far houses' shadows by their boxes (XaTown._tune_city), the town's and the villages' (the open
-## world's own tick, esper.gd _process, reaches the town's buildings alone, and only within 1200 m)
+## four times a second: the far houses joined (XaTown._merge_far) and their shadows by their boxes (XaTown._tune_city), the
+## town's and the villages' (the open world's own tick, esper.gd _process, reaches the town's buildings alone, and only within 1200 m)
 func _shadow_boxes(cam_global: Vector3) -> void:
 	var now := Time.get_ticks_msec()
 	if node == null or now < _boxes_at:
@@ -368,6 +368,7 @@ func _shadow_boxes(cam_global: Vector3) -> void:
 		var cr: Node3D = (T as Object).get("city_root") if T != null else null
 		if cr != null and is_instance_valid(cr) and cr.is_inside_tree():
 			KratorMultikitCity.update_shadow_stand_ins(cr, cam_global)
+			(T as Object).call("update_far", cam_global)
 
 
 ## at once on the main thread (a shot's jump, a test)

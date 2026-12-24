@@ -285,6 +285,40 @@ func _initialize() -> void:
 	ok("from afar the houses' shadows are cast by their boxes alone", cast1[0] == 0 and cast1[1] == int(S["shadow_chunks"]) and cast1[1] > 10, "%s surfaces and boxes near, %s far" % [str(cast0), str(cast1)])
 	ok("  come back, the near chunks' surfaces cast again and the far ones' boxes", cast2[0] > 0 and cast2[0] < cast0[0] and cast2[1] > 0 and cast2[1] < cast1[1], str(cast2))
 	ok("  negative: near, every casting surface is its own", cast0[0] > 100 and cast0[0] == int(S["shadow_casters"]) and cast0[1] == 0 and int(S["shadow_casters_split"]) == 0, str(cast0))
+	# the far houses joined (XaTown._merge_far): every house in one far batch; past the range the joined stand for the pieces
+	# and near again the pieces alone, never both, never neither
+	var far_n := 0
+	var by_design := {}
+	for L_v: Variant in lots:
+		var dk := str((L_v as Dictionary)["kit"]) + ":" + str((L_v as Dictionary)["key"]) + "#" + str(int((L_v as Dictionary).get("v", 0)))
+		by_design[T.far_meshes.get(dk)] = int(by_design.get(T.far_meshes.get(dk), 0)) + 1
+	var tri_bad := 0
+	for F_v: Variant in T.far_chunks:
+		for fn: MultiMeshInstance3D in ((F_v as Dictionary)["far"] as Array):
+			far_n += fn.multimesh.instance_count
+			by_design[fn.multimesh.mesh] = int(by_design.get(fn.multimesh.mesh, 0)) - fn.multimesh.instance_count
+	var state := func() -> Array:   # [chunks by their pieces, chunks joined, chunks both or neither]
+		var a: Array = [0, 0, 0]
+		for F_v: Variant in T.far_chunks:
+			var fine: Array = (F_v as Dictionary)["fine"]
+			var far: Array = (F_v as Dictionary)["far"]
+			var nf := fine.filter(func(m: Node3D) -> bool: return m.visible).size()
+			var nj := far.filter(func(m: Node3D) -> bool: return m.visible).size()
+			a[0 if nf == fine.size() and nj == 0 else (1 if nf == 0 and nj == far.size() else 2)] += 1
+		return a
+	for pid: String in T.far_meshes:
+		tri_bad += 0 if (T.far_meshes[pid] as ArrayMesh).get_surface_count() == 1 else 1
+	var fs0: Array = state.call()
+	T.update_far(mid + Vector3(0.0, 9000.0, 0.0))
+	var fs1: Array = state.call()
+	T.update_far(mid)
+	var fs2: Array = state.call()
+	ok("every house has its joined far one, one surface a design", far_n + int(by_design.get(null, 0)) == lots.size() and int(by_design.get(null, 0)) <= 5
+		and by_design.keys().all(func(k: Variant) -> bool: return k == null or by_design[k] == 0) and tri_bad == 0 and T.far_meshes.size() > 50,
+		"%d of %d houses (%d of designs with nothing over 6 m), %d designs; %d far batches for %d, %d tris, made in %d ms" % [far_n, lots.size(), int(by_design.get(null, 0)), T.far_meshes.size(), S["far_batches"], S["far_for"], S["far_tris"], S["ms_far_merge"]])
+	ok("  the far batches are a tenth of the pieces' or fewer", int(S["far_batches"]) * 10 <= int(S["far_for"]), "%d for %d" % [S["far_batches"], S["far_for"]])
+	ok("from afar every chunk is drawn joined, come back the near ones by their pieces", fs1[1] == T.far_chunks.size() and fs1[2] == 0 and fs2[0] > 0 and fs2[1] > 0 and fs2[2] == 0, "%s far, %s back" % [str(fs1), str(fs2)])
+	ok("  negative: at first every chunk is drawn by its pieces", fs0[0] == T.far_chunks.size() and fs0[1] == 0, str(fs0))
 	# no box stands through its own roof (each cell it covers has its roof over the box's top)
 	var through := [0, 0, 0]   # boxes checked, boxes through a roof, pieces whose one box of 0.72 of the height would be
 	for pid: String in T.roof_boxes:

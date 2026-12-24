@@ -276,6 +276,247 @@ func _cull_ready(inst_parent: Node) -> void:
 	stats["shadow_chunks"] = ((city_root.get_meta("shadow_chunks") as Dictionary)["chunks"] as Array).size()
 	stats["shadow_casters"] = n
 	stats["shadow_casters_split"] = lost   # (0: the chunks are the pass's own cells)
+	if not OS.get_cmdline_user_args().has("--no-far-merge"):
+		_merge_far(inst_parent)
+
+
+## THE FAR HOUSES MERGED (2026-12-24): 420 houses of 97 designs were some 6,500 opaque batches, a surface a chunk, and the
+## calls were most of what the buildings still cost facing the terraces. Each design's opaque surfaces that es_town draws at
+## any distance (the ones under 6 m have gone by 260 m) are joined into one mesh, each surface's colour (its map's mean x its
+## tint) in the vertices, on the library's own shader so sun, snow and weather fall on it as on the pieces. A chunk past
+## FAR_M draws its designs by these. Glass and glow stay their own: the lit windows at night. A mural keeps its own too.
+## --no-far-merge: every surface at any distance, as before (A/B)
+const FAR_M := 260.0
+const FAR_HYST_M := 16.0
+const FAR_SIZE_M := 6.0   # es_town's _cull_ready: a surface under this ends at 260 m
+var far_chunks: Array = []   # [{c: the chunk's middle, near, fine: the nodes the far ones stand for, far: [node]}]
+var far_meshes := {}   # proto id -> its joined ArrayMesh
+
+
+static func _far_joins(surf: Dictionary) -> bool:
+	if bool(surf.get("glass", false)) or bool(surf.get("emissive", false)) or str(surf.get("fam", "")).contains("xatM_"):
+		return false
+	var m: Material = surf.get("material")
+	if m is ShaderMaterial:
+		var sh := (m as ShaderMaterial).shader
+		return (sh == KratorKmat.LIB or sh == KratorKmat.LIB_TWOSIDED) and (m as ShaderMaterial).get_shader_parameter("unlit") != true
+	return m is BaseMaterial3D and (m as BaseMaterial3D).transparency == BaseMaterial3D.TRANSPARENCY_DISABLED and not (m as BaseMaterial3D).emission_enabled
+
+
+static var _means := {}   # texture -> its mean colour, linear
+
+
+static func _tex_mean(t: Texture2D) -> Color:
+	if t == null:
+		return Color.WHITE
+	if _means.has(t):
+		return _means[t]
+	var out := Color.WHITE
+	var im := t.get_image()
+	if im != null and not im.is_empty():
+		im = im.duplicate()
+		if im.is_compressed():
+			im.decompress()
+		im.convert(Image.FORMAT_RGBA8)
+		im.clear_mipmaps()
+		var s := Vector3.ZERO
+		var n := 0
+		for y in range(0, im.get_height(), maxi(1, im.get_height() / 48)):
+			for x in range(0, im.get_width(), maxi(1, im.get_width() / 48)):
+				var c := im.get_pixel(x, y).srgb_to_linear()
+				s += Vector3(c.r, c.g, c.b)
+				n += 1
+		out = Color(s.x / n, s.y / n, s.z / n)
+	_means[t] = out
+	return out
+
+
+## a surface's colour (linear) and whether its vertices tint it
+static func _far_colour(m: Material) -> Array:
+	if m is ShaderMaterial:
+		var sm := m as ShaderMaterial
+		var c := Color.WHITE
+		if sm.get_shader_parameter("has_albedo") != false:
+			c = _tex_mean(sm.get_shader_parameter("albedo_tex") as Texture2D)
+		var k: Variant = sm.get_shader_parameter("colour")
+		if k is Vector3:
+			c = Color(c.r * (k as Vector3).x, c.g * (k as Vector3).y, c.b * (k as Vector3).z)
+		elif k is Color:
+			c = Color(c.r * (k as Color).r, c.g * (k as Color).g, c.b * (k as Color).b)
+		return [c, sm.get_shader_parameter("tint") != false]
+	var st := m as BaseMaterial3D
+	var a := st.albedo_color.srgb_to_linear()
+	return [a * _tex_mean(st.albedo_texture), st.vertex_color_use_as_albedo]
+
+
+static func _far_material() -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = KratorKmat.LIB_TWOSIDED
+	m.set_shader_parameter("has_albedo", false)
+	m.set_shader_parameter("has_normal", false)
+	m.set_shader_parameter("has_rough", false)
+	m.set_shader_parameter("tint", true)
+	m.set_shader_parameter("roughness_k", 0.85)
+	m.set_shader_parameter("specular_k", 0.35)
+	m.set_shader_parameter("weather_k", Vector4(0.9, 0.8, 0.3, 0.5))
+	return m
+
+
+## the surfaces given (a design's), joined: null where none has arrays
+static func _join(surfs: Array, mat: Material) -> ArrayMesh:
+	var V := PackedVector3Array()
+	var N := PackedVector3Array()
+	var C := PackedColorArray()
+	var I := PackedInt32Array()
+	for s_v: Variant in surfs:
+		var s: Dictionary = s_v
+		var a: Array = s.get("arrays", [])
+		var base := V.size()
+		var vs: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+		V.append_array(vs)
+		N.append_array(a[Mesh.ARRAY_NORMAL])
+		var kc := _far_colour(s["material"])
+		var k: Color = kc[0]
+		k.a = 1.0
+		var cs := PackedColorArray()
+		cs.resize(vs.size())
+		cs.fill(k)
+		if bool(kc[1]) and a[Mesh.ARRAY_COLOR] is PackedColorArray:
+			var src: PackedColorArray = a[Mesh.ARRAY_COLOR]
+			for i in vs.size():
+				cs[i] = k * src[i]
+		C.append_array(cs)
+		if a[Mesh.ARRAY_INDEX] is PackedInt32Array and not (a[Mesh.ARRAY_INDEX] as PackedInt32Array).is_empty():
+			var ix: PackedInt32Array = (a[Mesh.ARRAY_INDEX] as PackedInt32Array).duplicate()
+			for i in ix.size():
+				ix[i] += base
+			I.append_array(ix)
+		else:
+			I.append_array(PackedInt32Array(range(base, V.size())))
+	if I.is_empty():
+		return null
+	var arrs := []
+	arrs.resize(Mesh.ARRAY_MAX)
+	arrs[Mesh.ARRAY_VERTEX] = V
+	arrs[Mesh.ARRAY_NORMAL] = N
+	arrs[Mesh.ARRAY_COLOR] = C
+	arrs[Mesh.ARRAY_INDEX] = I
+	var im := ImporterMesh.new()
+	im.add_surface(Mesh.PRIMITIVE_TRIANGLES, arrs, [], {}, mat)
+	im.generate_lods(25.0, 60.0, [])
+	var out := im.get_mesh()
+	KratorCook.upload_throttle(KratorCook.mesh_bytes(arrs) * 2)
+	return out
+
+
+func _merge_far(inst_parent: Node) -> void:
+	var t0 := Time.get_ticks_msec()
+	var mat := _far_material()
+	var joined := {}   # a surface's mesh -> true: the far meshes stand for it
+	var tris := 0
+	for pid: String in roof_boxes:   # (every design the lots lay)
+		var take: Array = []
+		for s_v: Variant in ((city.protos[pid] as Dictionary)["surfaces"] as Array):
+			var s: Dictionary = s_v
+			if not _far_joins(s):
+				continue
+			for mk: String in ["_sm_", "_sm_in", "_sm_ex"]:
+				var sm: ArrayMesh = s.get(mk, null)
+				if sm == null:
+					continue
+				# (measured as es_town's pass measures it: a cut surface's two parts each by its own size)
+				var sz := sm.get_aabb().get_longest_axis_size()
+				if sz < FAR_SIZE_M:
+					continue
+				var part: Array = s.get("arrays", []) if mk == "_sm_" else ((s.get("indoor", {}) as Dictionary).get(mk.substr(4), []) as Array)
+				if part.is_empty() or not (part[Mesh.ARRAY_NORMAL] is PackedVector3Array):
+					continue   # (cannot be joined: it stays drawn)
+				joined[sm] = true
+				take.append({"arrays": part, "material": s["material"]})
+		var jm := _join(take, mat)
+		if jm != null:
+			far_meshes[pid] = jm
+			for t_v: Variant in take:
+				var ta: Array = (t_v as Dictionary)["arrays"]
+				tris += (ta[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3 if ta[Mesh.ARRAY_INDEX] is PackedInt32Array else 0
+	# the chunks: the nodes the far meshes stand for, and the far ones
+	var by := {}   # cell -> {fine, lots: {pid: [Transform3D]}, sum, n}
+	for L_v: Variant in _plan_lots():
+		var L: Dictionary = L_v
+		var pid := str(L.get("kit", default_kit)) + ":" + str(L["key"]) + "#" + str(int(L.get("v", 0)))
+		if not far_meshes.has(pid):
+			continue
+		var xf := KratorMultikitCity._lot_transform(L)
+		var ck := Vector2i(floori(xf.origin.x / CHUNK_M), floori(xf.origin.z / CHUNK_M))
+		if not by.has(ck):
+			by[ck] = {"fine": [], "lots": {}, "sum": Vector3.ZERO, "n": 0}
+		var B: Dictionary = by[ck]
+		if not (B["lots"] as Dictionary).has(pid):
+			B["lots"][pid] = []
+		(B["lots"][pid] as Array).append(xf)
+		B["sum"] = (B["sum"] as Vector3) + xf.origin
+		B["n"] = int(B["n"]) + 1
+	var n_fine := 0
+	for ch: Node in inst_parent.get_children():
+		var mmi := ch as MultiMeshInstance3D
+		if mmi == null or mmi.is_queued_for_deletion() or mmi.multimesh == null or mmi.material_override != null \
+				or not joined.has(mmi.multimesh.mesh) or mmi.multimesh.instance_count == 0:
+			continue
+		# its chunk is in its name (build_plan's "_c<i>_<j>"): headless a MultiMesh gives no transforms back
+		var nc := str(mmi.name).rsplit("_c", true, 1)
+		var ij := nc[1].split("_") if nc.size() == 2 else PackedStringArray()
+		if ij.size() != 2 or not ij[0].is_valid_int() or not ij[1].is_valid_int():
+			continue
+		var ck := Vector2i(ij[0].to_int(), ij[1].to_int())
+		if by.has(ck):
+			(by[ck]["fine"] as Array).append(mmi)
+			n_fine += 1
+	var n_far := 0
+	for ck: Vector2i in by:
+		var B: Dictionary = by[ck]
+		var far: Array = []
+		for pid: String in (B["lots"] as Dictionary):
+			var xfs: Array = B["lots"][pid]
+			var mm := MultiMesh.new()
+			mm.transform_format = MultiMesh.TRANSFORM_3D
+			mm.mesh = far_meshes[pid]
+			mm.instance_count = xfs.size()
+			for i in xfs.size():
+				mm.set_instance_transform(i, xfs[i])
+			var fn := MultiMeshInstance3D.new()
+			fn.name = ("Far_%s_c%d_%d" % [pid, ck.x, ck.y]).validate_node_name()
+			fn.multimesh = mm
+			fn.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF   # (the boxes cast: _fit_boxes)
+			fn.visible = false
+			inst_parent.add_child(fn)
+			far.append(fn)
+			n_far += 1
+		far_chunks.append({"c": (B["sum"] as Vector3) / float(B["n"]), "near": true, "fine": B["fine"], "far": far})
+	stats["far_batches"] = n_far
+	stats["far_for"] = n_fine
+	stats["far_tris"] = tris
+	stats["ms_far_merge"] = Time.get_ticks_msec() - t0
+
+
+## each chunk by its pieces near the eye and by its joined houses past FAR_M (xa_theodiga_mount.gd, four times a second).
+## Returns the chunks now drawn joined
+func update_far(cam_global: Vector3) -> int:
+	var n := 0
+	if city_root == null or not city_root.is_inside_tree():
+		return n
+	for F_v: Variant in far_chunks:
+		var F: Dictionary = F_v
+		var near := bool(F["near"])
+		var d := (city_root.global_transform * (F["c"] as Vector3)).distance_to(cam_global)
+		var want := d < FAR_M + (FAR_HYST_M if near else -FAR_HYST_M)
+		if want != near:
+			F["near"] = want
+			for m: Node3D in (F["fine"] as Array):
+				m.visible = want
+			for m: Node3D in (F["far"] as Array):
+				m.visible = not want
+		n += 0 if want else 1
+	return n
 
 
 ## THE BOXES UNDER THE ROOFS: the kit city's stand-in is one box a building, 0.72 of its bounds' height, and a rooftop room or
