@@ -6,7 +6,7 @@ extends SceneTree
 ##     of 16 m cells, K 20): Erehwon's seat is the scene's zero (negative: a frame 1 px off moves it 2 km)
 ##   - every tile the four regions touch is baked and loads (negative: a tile past the box is not in the index)
 ##   - each station's pin stands on its model ground carried to the drawn scale (negative: read 2 km off, most disagree)
-##   - every station (23) is built by its own builder, none missing; their pieces stand on the drawn ground (negative: the same
+##   - every station (24: the 23 SE stations and the Great Chasm's sill) is built by its own builder, none missing; their pieces stand on the drawn ground (negative: the same
 ##     pieces lifted 6 m are caught)
 ##   - the plants between the stations keep the cliff rule (trees n.y >= 0.72, the rest >= 0.56), none in a lake or a station's
 ##     box, and the rule fired on the real ground (negative: cliff rejections counted); Ricochet grows trees, the basins none of
@@ -107,7 +107,7 @@ func _audit() -> void:
 	ok("the stations are built", sites != null)
 	if sites != null:
 		var rep: Dictionary = sites.call("report")
-		ok("every station is built by its own builder (23), none missing", int((rep["placed"] as Dictionary).get("stations", 0)) == 23 and (rep["missing"] as Array).is_empty(),
+		ok("every station is built by its own builder (24: the 23 SE stations and the Great Chasm's sill), none missing", int((rep["placed"] as Dictionary).get("stations", 0)) == 24 and (rep["missing"] as Array).is_empty(),
 			"%s missing %s" % [str(rep["placed"]), str(rep["missing"])])
 		for r_v: Variant in rep["records"]:
 			var rr: Dictionary = r_v

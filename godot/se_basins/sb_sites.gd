@@ -15,18 +15,25 @@ extends Node3D
 
 const TbRegionLook := preload("res://tectonic_basin/tb_region_look.gd")
 const RpRegionLook := preload("res://ricochetpeaks/rp_region_look.gd")
+const GcRegionLook := preload("res://greatchasm/gc_region_look.gd")
 const RpFauna := preload("res://ricochetpeaks/rp_fauna.gd")
 const KitPbrHydrator := preload("res://krator/kit_pbr_hydrator.gd")
 const SiteGate := preload("res://xanadu/xa_site_gate.gd")
 const SbFog := preload("res://se_basins/sb_inversion_fog.gd")
 const TESTBED := "res://data/biome-testbed/"
-const KITS := ["loom-chasms", "siphon-pits", "slabfields", "ricochetpeaks"]
+const KITS := ["loom-chasms", "siphon-pits", "slabfields", "ricochetpeaks", "greatchasm"]
 const STATIONS := {
 	"loom-chasms": ["loom", "cradle", "monocline", "caelum", "whiteloom", "spindle-fan"],
 	"siphon-pits": ["pitfloor", "terraces", "scarp", "arete", "polynya", "gjar-siphon-hinge"],
 	"slabfields": ["foot", "leaner", "halves", "siphon-breach", "warp-head", "relay-corridor"],
 	"ricochetpeaks": ["ringlake", "notch", "vents", "glasssheet", "highbowl"],
+	# the Great Chasm's sill (px 1697,1028) lies inside the Loom Chasms' box: its station is the Sill trade post (the Yuni half, the Coyote
+	# half, the qanat cistern, the boundary stones), built by the Great Chasm's own builder in place (the owner, 2026-12-23)
+	"greatchasm": ["sill"],
 }
+## stations the SE bake's index does not carry: their drawn point is a settlement's in places.json (openworld/se-basins/tools/places.py)
+const EXTRA_PINS := {"sill": "the-sill"}
+const PLACES := "res://se_basins/places.json"
 const WANT := ["stations", "flora", "fauna", "buildings", "cargo", "landforms"]
 const SEAT_TOL := 2.5                  # metres: a piece this near the drawn ground is seated (tests/se_basins_open_test.gd)
 ## stations whose page ground is laid into the drawn ground before their builder runs (_lay_ground): the Loom's slot canyon
@@ -144,6 +151,11 @@ func frames_for(p_region: RefCounted) -> Dictionary:
 		var kit: String = ks[0]
 		var sid: String = ks[1]
 		var dp: Vector2 = p_region.call("station_point", sid)
+		if dp.x == INF and EXTRA_PINS.has(sid) and FileAccess.file_exists(PLACES):
+			var pl: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(PLACES))
+			var rec: Dictionary = (pl.get("settlements", {}) as Dictionary).get(EXTRA_PINS[sid], {})
+			if rec.has("drawn"):
+				dp = p_region.call("sphere_to_scene", float(rec.drawn[0]), float(rec.drawn[1]))
 		var meta := station_meta(kit, sid)
 		if dp.x == INF or meta.is_empty():
 			continue
@@ -204,9 +216,10 @@ func place(p_region: RefCounted, only: Array = [], cam: Camera3D = null, hazard_
 		var F: Dictionary = frames[sid]
 		var o: Vector2 = F["origin"]
 		var dy: float = F["dy"]
-		var is_rp := kit == "ricochetpeaks"
-		var bk := "rp" if is_rp else "tb"
-		var look: Node3D = (RpRegionLook if is_rp else TbRegionLook).new()
+		var is_gc := kit == "greatchasm"
+		var is_rp := kit == "ricochetpeaks" or is_gc          # the Great Chasm's builder takes Ricochet's call and stats
+		var bk := "gc" if is_gc else ("rp" if is_rp else "tb")
+		var look: Node3D = (GcRegionLook if is_gc else (RpRegionLook if is_rp else TbRegionLook)).new()
 		look.name = "%s_%s" % [kit.replace("-", "_"), sid.replace("-", "_")]
 		look.position = Vector3(o.x, dy, o.y)
 		add_child(look)
@@ -265,7 +278,8 @@ func place(p_region: RefCounted, only: Array = [], cam: Camera3D = null, hazard_
 			placed["fauna"] += int(stats.get("fauna_total", 0))
 			placed["buildings"] += int(stats.get("buildings_placed", 0))
 			placed["cargo"] += int(stats.get("trade_cargo_placed", 0))
-			placed["landforms"] += int(stats.get("shatter_tors", 0)) + int(stats.get("fumarole_pools", 0)) + \
+			placed["landforms"] += int(stats.get("cistern_built", 0)) + int(stats.get("qanat_shafts", 0)) + int(stats.get("boundary_stones", 0)) + \
+				int(stats.get("dike_fins", 0)) + int(stats.get("shatter_tors", 0)) + int(stats.get("fumarole_pools", 0)) + \
 				int(stats.get("erebus_chimneys", 0)) + int(stats.get("feni_veins", 0))
 		else:
 			placed["flora"] += int(stats.get("alien_flora", 0)) + int(stats.get("yuni_flora", 0))
@@ -521,7 +535,7 @@ func _reseat(sid: String, look: Node3D, o: Vector2, dy: float) -> int:
 	if pg == null:
 		return 0
 	var moved := 0
-	for root_nm: String in ["TectonicBasinCohesivePass", "RicochetPeaksRegionPassRoot"]:
+	for root_nm: String in ["TectonicBasinCohesivePass", "RicochetPeaksRegionPassRoot", "GreatChasmRegionPassRoot"]:
 		var root := look.get_node_or_null(root_nm) as Node3D
 		if root == null:
 			continue
@@ -686,7 +700,7 @@ func elements() -> Array:
 	var out: Array = []
 	for sid: String in looks.keys():
 		var look: Node3D = looks[sid]
-		for root_nm: String in ["TectonicBasinCohesivePass", "RicochetPeaksRegionPassRoot"]:
+		for root_nm: String in ["TectonicBasinCohesivePass", "RicochetPeaksRegionPassRoot", "GreatChasmRegionPassRoot"]:
 			var root := look.get_node_or_null(root_nm) as Node3D
 			if root == null:
 				continue

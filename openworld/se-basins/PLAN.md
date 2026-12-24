@@ -109,20 +109,25 @@ planned settlements"; Kyrene **at true scale** in the 1:20 drawn world; every se
   the records' ground fills (benches, risers, terraces, ramps, the quay's fill, the water) are not drawn. Pit-Head's rim part stands at the
   rim's point. Darling is Kyrene's (`PLAN-DARLING.md` replaces 5.2). The `yuni-sites` pack's coplanar check flags 22 pieces (the fills
   worst; buildings a few dm2 each): a pass for the kit.
-- **The towns no one has planned** (`godot/se_basins/sb_towns.gd`, `sb_town_plan.gd`, `sb_town_specs.gd`): each laid out on the drawn ground by a Godot-native
+- **Drawn by their stations' own builders** (godot/CLAUDE.md rule 8; `settlements.json` `drawn_by` says who draws each): the Sill (the Great
+  Chasm's sill station, `greatchasm/gc_region_look.gd`, added to `sb_sites.gd` with its drawn point from `places.json`: the Yuni half,
+  the Coyote half from the `coyote` pack, the qanat cistern and the boundary stones), the Scarp Pass tollhouse (scarp), the Halves' fortress
+  (halves), and Ricochet's camps (ringlake: the homestead; notch: the Skippers' toll-gate; vents: the bath claim and the Skippers' shore
+  camp; glasssheet: the Glass-Pan assay post; highbowl: the refuge). Each is drawn at its station's size: the bath claim's 90 people are
+  one house and a tent there, the Skippers' 50 a tower and a tent. Growing them to their census is the station builders' next pass.
+- **The one no one has planned** (`godot/se_basins/sb_towns.gd`, `sb_town_plan.gd`, `sb_town_specs.gd`): the Leaner's hamlet (the
+  leaner station draws only the tilted watch ruin), laid out on the drawn ground by a Godot-native
   planner from its plan (main street on the contour, a square, lanes, the civic pieces round the square, its yards, its households from
   its people, a wall and towers where it is walled, pens and granaries outside), drawn from the kit packs on stone plinths with its streets,
   solid near the walker. A settlement whose station draws its edge (the polynya's quay, the scarp's tollhouse, Spindle Fan's homestead)
   stands just outside the station's page.
 - **Tests:** `godot/tests/se_kyrene_open_test.gd`, `godot/tests/se_towns_open_test.gd` (each check with a negative).
 
-**Kits the towns want** (stand-ins until they exist; `sb_town_specs.gd` names each):
+**Kits the towns want** (the Ropers' kettles are Pit-Head's record's own, in the yuni-sites pack):
 1. the frontier Yuni families (YFMOD: basalt, rammed earth, turf, felt; `kits/yuni` 59f-59h) as a pack: the city Yuni pack stands in;
 2. Ricochet's boreal Yuni (snow-shingle hoods over the adobe; `biomes/ricochetpeaks/PLAN.md` section 5): no kit;
-3. the Coyote Men's trade post at the Sill: no kit (tents and the post-apoc palisade stand in);
-4. the Ropers' rendering kettles and ingot racks (`kits/catalog`) in a pack;
-5. rooms for the Yuni pieces (`res://data/hamlet-rooms/rooms.json` has Xanadu's and Qiblai's only), so the towns' houses can be entered;
-6. the sims (step 3) on `krator/sim/town`.
+3. rooms for the Yuni pieces (and the yuni-sites pieces' own: YSROOMS is in ysites.json, not yet entered) (`res://data/hamlet-rooms/rooms.json` has Xanadu's and Qiblai's only), so the towns' houses can be entered;
+4. the sims (step 3) on `krator/sim/town`.
 
 ## Look: state and open issues
 
