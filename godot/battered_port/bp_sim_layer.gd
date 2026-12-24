@@ -4338,6 +4338,7 @@ func _update_embodiment(viewer: Vector3, dt: float, reassign: bool) -> void:
 			moving = bool(dr2["moving"])
 			y = float(dr2.get("y", NAN))
 			e["idle_clip"] = str(dr2.get("clip", "idle"))
+			e["goes_with"] = false
 		else:
 			var c2 := _cit(cid)
 			if c2.is_empty():
@@ -4348,6 +4349,7 @@ func _update_embodiment(viewer: Vector3, dt: float, reassign: bool) -> void:
 			moving = bool(cp2["moving"])
 			y = float(cp2.get("y", NAN))
 			e["idle_clip"] = "idle"
+			e["goes_with"] = str(c2["act"]) in ["CART", "BEAR"]     # (his cart is drawn where he is here, and so is a body between its bearers)
 			if e.has("talk_lines"):
 				e.erase("talk_lines")
 				e.erase("priority")

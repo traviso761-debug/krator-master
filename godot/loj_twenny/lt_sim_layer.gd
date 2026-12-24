@@ -51,6 +51,7 @@ const MEAL := {"fungus": 0.30, "grain": 0.10, "water": 0.40}
 const MEALS_DAY := 3.0
 const CARRY_KG := {"adult": 30.0, "elder": 12.0, "child": 6.0}
 const CART_KG := 250.0                      # a hand trolley's bed (tg_trolley)
+const TROLLEY_AHEAD := 0.9                  # metres in front of whoever pushes it
 const CART_M3 := 0.6
 ## chits a kg the loj pays and is paid; the market sells at MARKUP
 const PRICE := {"fungus": 0.6, "grain": 1.0, "water": 0.0, "wax": 3.0, "ore": 0.5, "plate": 4.0, "ice": 0.5}
@@ -1572,6 +1573,18 @@ func cart_world(ct: Dictionary) -> Vector3:
 	return ct["p3"]
 
 
+## where a trolley is drawn and which way it faces: in the hands of whoever pushes it. Who turns goes round step by step (KratorSimCrowd.turn_person),
+## and for as long is drawn a little off his place here, his trolley with him
+func cart_drawn(ct: Dictionary) -> Array:
+	var slot: Variant = _slot_to_cit.find_key(ct["by"]) if crowd != null and str(ct["by"]) != "" else null
+	if slot != null:
+		var e: Dictionary = (crowd.get("npcs") as Array)[slot]
+		if e.has("turn"):
+			var by: Node3D = e["actor"]
+			return [by.position + Vector3(sin(by.rotation.y), 0.0, cos(by.rotation.y)) * TROLLEY_AHEAD, by.rotation.y]
+	return [cart_world(ct), float(ct["yaw"])]
+
+
 func _cart_follow(c: Dictionary) -> void:
 	if int(c["cart"]) < 0:
 		return
@@ -1579,7 +1592,7 @@ func _cart_follow(c: Dictionary) -> void:
 	var cp := citizen_pos(c)
 	var p3: Vector3 = cp["pos3"]
 	var yw := float(cp["yaw"])
-	ct["p3"] = p3 + Vector3(sin(yw), 0.0, cos(yw)) * 0.9
+	ct["p3"] = p3 + Vector3(sin(yw), 0.0, cos(yw)) * TROLLEY_AHEAD
 	ct["pos"] = Vector2(p3.x, p3.z)
 	ct["yaw"] = yw
 

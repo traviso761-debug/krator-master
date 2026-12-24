@@ -1642,6 +1642,7 @@ func _push_crowd_poses(dt: float, viewer_world: Vector3) -> void:
 		e["world_pos"] = monastery.call("to_world", draw_pos(p))
 		e["yaw"] = float(p["yaw"]) + mry
 		e["moving"] = bool(p["moving"])
+		e["goes_with"] = str(p["mode"]) == "ride"     # (a carter keeps at the side of his cart)
 		var act := str(p["doing"])
 		var sid := str(p["seat"])
 		if sid != "" and str(p["mode"]) == "at" and str(p["place_id"]) == str(p["seat_pid"]) and not bool(p["moving"]):

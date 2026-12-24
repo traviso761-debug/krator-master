@@ -9478,14 +9478,19 @@ func _spawn_caravaneer_actors() -> void:
 		carts_mmi.visible = false
 
 
-func _step_caravaneer_actor(ce: Dictionary, pos_w: Vector3, yaw_r: float, is_mv: bool, idle_clip_s: String, viewer_pos: Vector3, dt: float, move_clip_s: String = "walk") -> bool:
+## (`by_itself`: not beside a wagon, whose turns are its crew's too: whoever walks alone turns round step by step, as everybody in town does)
+func _step_caravaneer_actor(ce: Dictionary, pos_w: Vector3, yaw_r: float, is_mv: bool, idle_clip_s: String, viewer_pos: Vector3, dt: float, move_clip_s: String = "walk", by_itself: bool = false) -> bool:
 	var actor := ce.get("actor", null) as Node3D
 	if actor == null:
 		return false
 	var cam_dist: float = pos_w.distance_to(viewer_pos)
-	actor.rotation.y = yaw_r
-	KratorSimCrowdScript.move_person(ce, pos_w)
 	ce["moving"] = is_mv
+	ce["idle_clip"] = idle_clip_s
+	var turn: KratorSimCrowdScript.KCharTurn = KratorSimCrowdScript.turn_person(ce, pos_w, yaw_r, clampf(dt, 0.0, 0.1)) if by_itself and ce.get("fig", null) != null else null
+	if turn == null:
+		KratorSimCrowdScript.put_round(ce)
+	actor.rotation.y = turn.yaw if turn != null else yaw_r
+	KratorSimCrowdScript.move_person(ce, turn.at if turn != null else pos_w)
 	if cam_dist >= 108.0:
 		ce.erase("way")
 		actor.visible = false
@@ -9500,8 +9505,11 @@ func _step_caravaneer_actor(ce: Dictionary, pos_w: Vector3, yaw_r: float, is_mv:
 	if fig.has_method("set_shadow_casting"):
 		fig.set_shadow_casting(cam_dist <= 30.0)
 	var want_clip: String = KratorSimCrowdScript.gait_of(ce, move_clip_s if is_mv else idle_clip_s)
+	if turn != null:
+		want_clip = turn.clip(want_clip)
+		turn.looked_at(cam_dist < KratorSimCrowdScript.FEET_SEEN)
 	var clamped_dt: float = clampf(dt, 0.0, 0.1)
-	if str(ce["playing_clip"]) != want_clip and not KratorSimCrowdScript.change_clip(ce, want_clip):
+	if str(ce["playing_clip"]) != want_clip and not KratorSimCrowdScript.change_clip(ce, want_clip) and turn == null:
 		var init_dt: float = 0.05 + fmod(float(ce["seed"]) * 0.037, 0.30)
 		if cam_dist < 7.5:
 			fig.cloth = true
@@ -9849,7 +9857,7 @@ func _update_embodiment(viewer_pos: Vector3, dt: float, force_reassign: bool) ->
 							act_t.visible = false
 					else:
 						var t_idle: String = "ual_talk" if bool(in_town["has_look"]) else ("drink" if str(in_town["task"]) == "tavern" else "idle_5")
-						if _step_caravaneer_actor(caravaneer_actors[esc_idx], in_town["pos"] as Vector3, float(in_town["yaw"]), bool(in_town["moving"]), t_idle, viewer_pos, dt):
+						if _step_caravaneer_actor(caravaneer_actors[esc_idx], in_town["pos"] as Vector3, float(in_town["yaw"]), bool(in_town["moving"]), t_idle, viewer_pos, dt, "walk", true):
 							rigged_caravaneer_vis += 1
 				elif _step_caravaneer_actor(caravaneer_actors[esc_idx], escort_p, wyaw, is_cv_mv, esc_idle, viewer_pos, dt):
 					rigged_caravaneer_vis += 1

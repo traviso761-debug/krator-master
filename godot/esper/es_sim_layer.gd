@@ -3744,6 +3744,7 @@ func _update_embodiment(viewer: Vector3, dt: float, reassign: bool) -> void:
 			moving = bool(dr2["moving"])
 			e["idle_clip"] = str(dr2.get("clip", "idle"))
 			e["carry"] = ""
+			e["goes_with"] = false
 			ride = bool(dr2.get("ride", false))
 		else:
 			var c2 := _cit(cid)
@@ -3756,6 +3757,7 @@ func _update_embodiment(viewer: Vector3, dt: float, reassign: bool) -> void:
 			e["idle_clip"] = "idle"
 			# what the bag holds is in the hand (the crowd's carry_props): a sack, a basket or a waterskin while it has goods
 			e["carry"] = carry_prop(c2.get("bag", {}))
+			e["goes_with"] = str(c2["act"]) == "BEAR"     # (the body between the bearers is drawn where they are here: es_dead.gd)
 			# (a hero is his own figure, talked to through esper's heroes: nobody in the pool has lines)
 			if e.has("talk_lines"):
 				e.erase("talk_lines")

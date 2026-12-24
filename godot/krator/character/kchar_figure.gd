@@ -80,6 +80,7 @@ var head_k := 1.0                        # a child's head over the adult's: the 
 var stride := 1.0                        # size x hips_k: a game moving a figure by a clip's root speed scales that by it
 var body_fix_off := false                # tools: the clip without _body_fix
 var gait: Node3D = null                  # krator/hero/hero_gait.gd, if it moves this figure: captured strides and feet that hold, over the clip's pose
+var goes_round: RefCounted = null        # krator/character/kchar_turn.gd, while a town's crowd has it turn round step by step: where its feet are
 var four_arms := false                   # a mod gives it a second pair of arms (KChar.arms)
 var debug_mode := 0                      # 0=PBR, 1=RGB Layer Audit, 2=Normals, 3=ORM, 4=Edge Bevel/Crease
 var _debug_mats: Array = []
@@ -1818,7 +1819,10 @@ func _hold_seat() -> void:
 
 
 func _after_clip(dt: float) -> void:
-	var feet := _feet() if gait == null and _treads(_clip) else []
+	var rounds: bool = goes_round != null and gait == null and goes_round.call("poses")
+	var feet := _feet() if gait == null and (rounds or _treads(_clip)) else []
+	if rounds:
+		goes_round.call("feet", feet, dt)
 	_posture()
 	if feet.is_empty():
 		_let = 0.0
@@ -7577,6 +7581,11 @@ func step_crowd_lod(dt: float, near_ik: bool = true) -> void:
 		play(looping)
 		return
 	skeleton.set_bone_pose_position(_hips, _hips_clip() + morph["d"][_hips])
+	if goes_round != null and goes_round.call("poses"):
+		var feet := _feet()
+		goes_round.call("feet", feet, dt)
+		_down_to(feet, dt)
+		_feet_back(feet)
 	if not near_ik:
 		return
 	var on_load := maxf(float(_hands_w["R"]), float(_hands_w["L"]))
