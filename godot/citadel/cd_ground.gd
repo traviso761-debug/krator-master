@@ -1,0 +1,168 @@
+extends RefCounted
+## THE GROUND the citadel stands on (2026-12-24): the town's own heights (godot/data/erehwon-city/town-ground.bin, a cell every four metres) in the citadel's frame,
+## and what turns them into something to look at. Only the standalone scene draws them (cd_z_land.gd); in the open world the region's ground is there already.
+const DATA := "res://data/erehwon-city/town-ground.bin"
+const N := 801
+const STEP := 4.0
+const X0 := -1600.0
+const Z0 := -2004.0            # (the town's z is the citadel's and 404 more)
+const LAKE := -170.0
+
+static var _b := PackedByteArray()
+
+
+static func _at(i: int, j: int) -> float:
+	return _b.decode_s16((clampi(j, 0, N - 1) * N + clampi(i, 0, N - 1)) * 2) * 0.1 + LAKE
+
+
+## the drawn height outside the walls, straight between the cells' corners
+static func town(x: float, z: float) -> float:
+	if _b.is_empty():
+		_b = FileAccess.get_file_as_bytes(DATA)
+		if _b.size() < N * N * 2:
+			push_error("cd_ground: %s is not there" % DATA)
+			_b.resize(N * N * 2)
+	var u := clampf((x - X0) / STEP, 0.0, N - 1.001)
+	var v := clampf((z - Z0) / STEP, 0.0, N - 1.001)
+	var i := int(u)
+	var j := int(v)
+	return lerpf(lerpf(_at(i, j), _at(i + 1, j), u - i), lerpf(_at(i, j + 1), _at(i + 1, j + 1), u - i), v - j)
+
+
+# ------------------------------------------------------------------ farther off
+const FAR_CELL := 260.0          # what two kilometres of the scale model are here: the open world, too, is drawn smaller than it is
+static var _f: Array = []
+static var _fn := 0
+static var _nz: FastNoiseLite = null
+
+
+## the mountains over the lake: the scale model's own heights about Erehwon (data/far.json) with ridges upon them; the town's ground where it is known
+static func far(x: float, z: float) -> float:
+	if _f.is_empty():
+		var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://citadel/data/far.json"))
+		_f = d["h"]
+		_fn = int(d["n"])
+		_nz = FastNoiseLite.new()
+		_nz.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+		_nz.fractal_type = FastNoiseLite.FRACTAL_RIDGED
+		_nz.fractal_octaves = 5
+		_nz.frequency = 1.0 / 1400.0
+		_nz.seed = 7
+	var u := clampf(x / FAR_CELL + (_fn - 1) * 0.5, 1.0, _fn - 2.001)
+	var v := clampf((z + 404.0) / FAR_CELL + (_fn - 1) * 0.5, 1.0, _fn - 2.001)
+	var i := int(u)
+	var j := int(v)
+	var fu := u - i
+	var fv := v - j
+	var h := 0.0
+	for b in 4:      # (a cubic spline over sixteen of them)
+		var row := 0.0
+		for a in 4:
+			row += _bs(a, fu) * float(_f[(j + b - 1) * _fn + i + a - 1])
+		h += _bs(b, fv) * row
+	h *= lerpf(0.30, 0.60, smoothstep(-500.0, 1500.0, z))
+	h += clampf(h, 0.0, 420.0) * 0.55 * _nz.get_noise_2d(x, z)
+	h = (h if h > 0.0 else h * 0.4 - 4.0) + LAKE
+	var t := smoothstep(1340.0, 1590.0, maxf(absf(x), absf(z + 404.0)))
+	return h if t >= 1.0 else lerpf(town(x, z), h, t)
+
+
+static func _bs(k: int, t: float) -> float:
+	match k:
+		0: return (1.0 - t) * (1.0 - t) * (1.0 - t) / 6.0
+		1: return (3.0 * t * t * t - 6.0 * t * t + 4.0) / 6.0
+		2: return (-3.0 * t * t * t + 3.0 * t * t + 3.0 * t + 1.0) / 6.0
+	return t * t * t / 6.0
+
+
+# ------------------------------------------------------------------ inside the walls
+## [x0, z0, x1, z1, its ground]: what stands or grows there. Between them the ground runs from one to the next
+const INNER := [[-70, 5, 70, 96, -1.5], [-155, 6, -69.4, 104.6, -1.2], [-155, 110.4, -64, 163, -0.4], [-155, 169, -64, 234, 0.8], [-202, 26, -157, 103, 0.9], [-202, 111, -157, 166, 0.4], [-206, 176, -160, 224, 1.2],
+	[69.6, 60.4, 138, 72, -1.2], [74, 20, 116, 58, -1.1], [89, 73, 206, 97, -0.9], [102, 104, 132, 140, -0.3], [99, 143, 162, 149, 0.0], [133.6, 98, 143, 142, -0.3], [144, 98, 202, 128.2, 0.0],
+	[100, 160, 137, 230, 1.0], [144, 146, 203, 246, 0.4], [89, 100, 98, 232, 1.0], [-62, 217, 62, 244, 4.4], [140, 15, 196, 71, -1.2]]
+
+
+## the ground's height inside the walls, and how far inside one of those places the point lies (metres; less than 0: between them)
+static func inner(x: float, z: float) -> Vector2:
+	var sw := 0.0
+	var sh := 0.0
+	var deep := -1e9
+	for q: Array in INNER:
+		var dx := maxf(float(q[0]) - x, x - float(q[2]))
+		var dz := maxf(float(q[1]) - z, z - float(q[3]))
+		deep = maxf(deep, -maxf(dx, dz))
+		var d := v2(maxf(dx, 0.0), maxf(dz, 0.0)).length()
+		var w := 1.0 / (d * d + 0.02)
+		w *= w
+		sw += w
+		sh += w * float(q[4])
+	return v2(sh / sw, deep)
+
+
+## under what one may go down into, the ground is not drawn at all
+static func dug(x: float, z: float) -> bool:
+	if absf(x) < 63.0 and z > 6.0 and z < 243.0 or absf(x) < 70.0 and z > 13.0 and z < 97.0 or absf(x) < 26.0 and z < 14.0:
+		return true
+	if x > 64.0 and x < 89.6 and z > 98.0 and z < 236.0 or v2(x - 168.0, z - 43.0).length() < 29.5:
+		return true
+	var d := v2(x + 126.0, z - 70.0)
+	var a := (d.x + d.y) * 0.70711
+	var b := (d.y - d.x) * 0.70711
+	return absf(a) < 22.0 and absf(b) < 23.0 or v2(a - 37.5, b).length() < 8.5
+
+
+static func v2(x: float, y: float) -> Vector2:
+	return Vector2(x, y)
+
+
+## a mesh over a rectangle, a corner every `cell` metres; `f(x, z)` gives each its place, `c(x, z)` its colour; cells whose middle lies in one of `holes` are left out
+static func patch(x0: float, z0: float, x1: float, z1: float, cell: float, holes: Array, f: Callable, c: Callable) -> ArrayMesh:
+	var nx := roundi((x1 - x0) / cell) + 1
+	var nz := roundi((z1 - z0) / cell) + 1
+	var V := PackedVector3Array()
+	var C := PackedColorArray()
+	V.resize(nx * nz)
+	C.resize(nx * nz)
+	for j in nz:
+		for i in nx:
+			var x := x0 + i * cell
+			var z := z0 + j * cell
+			V[j * nx + i] = f.call(x, z)
+			C[j * nx + i] = c.call(x, z)
+	var M := PackedVector3Array()
+	M.resize(nx * nz)
+	for j in nz:
+		for i in nx:
+			var a := V[j * nx + maxi(0, i - 1)]
+			var b := V[j * nx + mini(nx - 1, i + 1)]
+			var p := V[maxi(0, j - 1) * nx + i]
+			var q := V[mini(nz - 1, j + 1) * nx + i]
+			M[j * nx + i] = (q - p).cross(b - a).normalized()
+	var I := PackedInt32Array()
+	for j in nz - 1:
+		for i in nx - 1:
+			var m := Vector2(x0 + (i + 0.5) * cell, z0 + (j + 0.5) * cell)
+			var out := false
+			for h: Rect2 in holes:
+				if h.has_point(m):
+					out = true
+			if out:
+				continue
+			var a := j * nx + i
+			if V[a].y < -900.0 or V[a + 1].y < -900.0 or V[a + nx].y < -900.0 or V[a + nx + 1].y < -900.0:      # (f says: nothing here)
+				continue
+			# (cut along the shorter way, or a cliff shows its teeth)
+			if V[a].distance_squared_to(V[a + nx + 1]) < V[a + 1].distance_squared_to(V[a + nx]):
+				I.append_array(PackedInt32Array([a, a + 1, a + nx + 1, a, a + nx + 1, a + nx]))
+			else:
+				I.append_array(PackedInt32Array([a, a + 1, a + nx, a + 1, a + nx + 1, a + nx]))
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = V
+	arr[Mesh.ARRAY_NORMAL] = M
+	arr[Mesh.ARRAY_COLOR] = C
+	arr[Mesh.ARRAY_INDEX] = I
+	var mesh := ArrayMesh.new()
+	if I.size() > 0:
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	return mesh

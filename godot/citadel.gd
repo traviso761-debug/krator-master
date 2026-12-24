@@ -465,7 +465,7 @@ func _zone_at(p: Vector3) -> String:
 			bv = v
 			best = id
 	if best == "":
-		if zones.has("walls") and p.y > -6.0:
+		if zones.has("walls") and (p.y > -6.0 or p.z < -10.0):
 			return "walls"
 		if active == "" and not zones.is_empty():
 			best = zones.keys()[0]

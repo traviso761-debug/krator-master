@@ -85,7 +85,7 @@ static func v3(a: Array) -> Vector3:
 
 
 static func frame(id: String) -> Transform3D:
-	var z: Dictionary = ZONES[id]
+	var z: Dictionary = ZONES.get(id, {"at": [0.0, 0.0, 0.0]})
 	return Transform3D(Basis(Vector3.UP, deg_to_rad(float(z.get("yaw", 0.0)))), v3(z["at"]))
 
 

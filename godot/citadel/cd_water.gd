@@ -44,7 +44,7 @@ const PLACES := {
 	"cave": [76.0, 106.0, -8.9, "the cave's mouth"],
 	"sea": [0.0, 50.0, -9.5, "the Sunless Sea"],
 	"outfall": [-11.5, -15.0, -10.75, "the outfall"],
-	"city": [-11.5, -34.0, -26.0, "the upper town's basin"],
+	"city": [-11.5, -41.6, -29.0, "the upper town's basin"],
 	# the servants', and what comes of it
 	"tank": [-6.0, 240.0, 17.4, "the servants' tank"],
 	"kitchens": [40.0, 130.0, -1.4, "the kitchens"],
